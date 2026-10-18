@@ -50,8 +50,9 @@ internal sealed class DivisorNimFixedBoardDocument : IScribeDocumentDefinition
                         + "the fixed sum. Deleting the sole fixed heap leaves a singleton of actual "
                         + "value n, which exceeds this bound on the tail and does not affect the mex. "
                         + "Full gcd-length blocks sampled at the same forcing phase lie in a finite "
-                        + "set. Two equal blocks propagate by the exact native recurrence and give "
-                        + "a positive period."))),
+                        + "set. The bounded mex period-propagation theorem applies to the "
+                        + "actual sequence, with every premise established from its native "
+                        + "moves and fixed-successor induction, and gives a positive period."))),
                 DescribeRole.Theorem),
             Node("least-period", "Divisibility of the least period", "fixed_board_least_period",
                 "For every positive nonempty A, leastTailPeriod A is positive, is an eventual "

@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.Games.DivisorNimGcdSixSource
 import Mathlib.Algebra.Order.BigOperators.Group.Multiset
-import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Tactic.Choose
 import Mathlib.Tactic.Positivity
 
@@ -323,59 +322,14 @@ theorem fixed_board_eventually_periodic {A : Position} (hp : Positive A) (ha : A
       obtain ⟨N₀, hN₀⟩ := fixed_values_tail hp hH (dvd_mul_right J C) htail
       let N := N₀ + 2 * A.sum + A.gcd + 1
       have hD : 0 < A.gcd := gcd_positive hp ha
-      have hsignal : ∀ n, N ≤ n → ∀ k,
-          fixedValues A (n + T * k) = fixedValues A n := by
-        intro n hn k
-        induction k with
-        | zero => simp
-        | succ k ih =>
-          rw [Nat.mul_succ, ← Nat.add_assoc, hN₀ (n + T * k) (by dsimp [N] at hn; omega), ih]
-      let state (i : ℕ) : Fin A.gcd → Fin (2 * A.sum + 1) := fun k =>
-        ⟨fixedSequence A (N + T * i + k.val), by
-          have hb := fixedSequence_bound hp ha (show A.sum < N + T * i + k.val by
-            dsimp [N]; omega)
-          omega⟩
-      obtain ⟨i, j, hneij, heq⟩ := Finite.exists_ne_map_eq_of_infinite state
-      have collision : ∃ i j, i < j ∧ state i = state j := by
-        rcases lt_or_gt_of_ne hneij with hij | hji
-        · exact ⟨i, j, hij, heq⟩
-        · exact ⟨j, i, hji, heq.symm⟩
-      obtain ⟨i, j, hij, heq⟩ := collision
-      have propagate : ∀ t,
-          fixedSequence A (N + T * j + t) = fixedSequence A (N + T * i + t) := by
-        intro t
-        induction t using Nat.strong_induction_on with
-        | h t ih =>
-          by_cases ht : t < A.gcd
-          · exact congrArg (fun v : Fin (2 * A.sum + 1) => v.val)
-              (congrFun heq ⟨t, ht⟩).symm
-          · rw [fixed_tail_recurrence hp ha (show 2 * A.sum < N + T * j + t by dsimp [N]; omega),
-              fixed_tail_recurrence hp ha (show 2 * A.sum < N + T * i + t by dsimp [N]; omega)]
-            have hF : fixedValues A (N + T * j + t) = fixedValues A (N + T * i + t) := by
-              have h₁ := hsignal (N + t) (by omega) j
-              have h₂ := hsignal (N + t) (by omega) i
-              simpa only [Nat.add_right_comm] using h₁.trans h₂.symm
-            rw [hF]
-            congr 2
-            apply Finset.image_congr
-            intro d hd
-            have hd0 := Nat.pos_of_mem_divisors hd
-            have hdD := Nat.le_of_dvd hD (Nat.mem_divisors.mp hd).1
-            have htd : d ≤ t := by omega
-            have hstep := ih (t - d) (by omega)
-            simpa only [Nat.add_sub_assoc htd] using hstep
-      refine ⟨T * (j - i), Nat.mul_pos hT (by omega), N + T * i, ?_⟩
-      intro n hn
-      have hstep := propagate (n - (N + T * i))
-      have he : N + T * j + (n - (N + T * i)) = n + T * (j - i) := by
-        have hmul : T * j = T * i + T * (j - i) := by
-          rw [← Nat.mul_add, Nat.add_sub_of_le (by omega : i ≤ j)]
-        omega
-      have he' : N + T * i + (n - (N + T * i)) = n := Nat.add_sub_of_le hn
-      rw [he, he'] at hstep
-      have hn0 : n ≠ 0 := by dsimp [N] at hn; omega
-      have hnp0 : n + T * (j - i) ≠ 0 := by omega
-      simpa only [fixedSequence, adjoinHeap, if_neg hn0, if_neg hnp0] using hstep
+      obtain ⟨p, hpPeriod, M, hM⟩ := bounded_mex_recurrence_eventually_periodic
+        (fixedSequence A) A.gcd.divisors (fixedValues A) N A.gcd (2 * A.sum) T hT
+        (fun d hd => ⟨Nat.pos_of_mem_divisors hd,
+          Nat.le_of_dvd hD (Nat.mem_divisors.mp hd).1⟩)
+        (fun n hn => fixedSequence_bound hp ha (by dsimp [N] at hn; omega))
+        (fun n hn => hN₀ n (by dsimp [N] at hn; omega))
+        (fun n hn => fixed_tail_recurrence hp ha (by dsimp [N] at hn; omega))
+      exact ⟨p, hpPeriod, tail_period_iff_fixed_sequence.mpr ⟨M, hM⟩⟩
   obtain ⟨T, hT, hperiod⟩ := main A.sum A rfl hp ha
   exact ⟨T, hT, tail_period_iff_fixed_sequence.mp hperiod⟩
 

@@ -60,7 +60,7 @@ Lean statement: `D5/S3/Combinatorics/Games/DivisorNimFixedBoard.fixed_board_even
 
 For every positive nonempty multiset A there is a positive natural T and a threshold N such that g((n+T) adjoined to A)=g(n adjoined to A) for all n at least N. Induction on the total fixed stones supplies periods for all nonempty fixed successors. Their periods and every legal removal amount have a common positive multiple. A single threshold works for the finitely many fixed moves.
 
-The uniform bound confines tail values to zero through twice the fixed sum. Deleting the sole fixed heap leaves a singleton of actual value n, which exceeds this bound on the tail and does not affect the mex. Full gcd-length blocks sampled at the same forcing phase lie in a finite set. Two equal blocks propagate by the exact native recurrence and give a positive period.
+The uniform bound confines tail values to zero through twice the fixed sum. Deleting the sole fixed heap leaves a singleton of actual value n, which exceeds this bound on the tail and does not affect the mex. Full gcd-length blocks sampled at the same forcing phase lie in a finite set. The bounded mex period-propagation theorem applies to the actual sequence, with every premise established from its native moves and fixed-successor induction, and gives a positive period.
 
 **Theorem 1.5 (Divisibility of the least period).**
 

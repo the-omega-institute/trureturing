@@ -14,7 +14,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Games.DivisorNimGrundy
 
-open D5.S0.Certificates.Games.CrimGrundyRefutation (mex mex_spec mex_unique)
+open D5.S0.Certificates.Games.CrimGrundyRefutation (mex mex_spec)
 
 private theorem residue_of_depth {n k : ℕ} (hn : 0 < n) :
     (k ≤ valuation n ↔ 2 ^ k ∣ n) ∧
@@ -339,17 +339,39 @@ private theorem mex_zero_pair (x : ℕ) : mex {0, x} = if x = 1 then 2 else 1 :=
   classical
   by_cases hx : x = 1
   · rw [if_pos hx, hx]
-    apply mex_unique
-    · simp
-    · intro m hm
+    have hbelow : ∀ m < 2, m ∈ ({0, 1} : Finset ℕ) := by
+      intro m hm
       have : m = 0 ∨ m = 1 := by omega
       rcases this with rfl | rfl <;> simp
-  · rw [if_neg hx]
-    apply mex_unique
-    · simp [hx, Ne.symm hx]
+    rw [mex]
+    apply (Finset.min'_eq_iff _ _ 2).2
+    constructor
+    · refine Finset.mem_sdiff.mpr ⟨?_, ?_⟩
+      · have hsub : Finset.range 2 ⊆ ({0, 1} : Finset ℕ) :=
+          fun m hm => hbelow m (Finset.mem_range.mp hm)
+        have hc := Finset.card_le_card hsub
+        simp only [Finset.card_range] at hc
+        exact Finset.mem_range.mpr (by omega)
+      · simp
     · intro m hm
+      exact le_of_not_gt (fun h => (Finset.mem_sdiff.mp hm).2 (hbelow m h))
+  · rw [if_neg hx]
+    have hbelow : ∀ m < 1, m ∈ ({0, x} : Finset ℕ) := by
+      intro m hm
       have : m = 0 := by omega
       simp [this]
+    rw [mex]
+    apply (Finset.min'_eq_iff _ _ 1).2
+    constructor
+    · refine Finset.mem_sdiff.mpr ⟨?_, ?_⟩
+      · have hsub : Finset.range 1 ⊆ ({0, x} : Finset ℕ) :=
+          fun m hm => hbelow m (Finset.mem_range.mp hm)
+        have hc := Finset.card_le_card hsub
+        simp only [Finset.card_range] at hc
+        exact Finset.mem_range.mpr (by omega)
+      · simp [hx, Ne.symm hx]
+    · intro m hm
+      exact le_of_not_gt (fun h => (Finset.mem_sdiff.mp hm).2 (hbelow m h))
 
 private theorem phase_transition (x : ℕ) (S : Finset ℕ) :
     let a := mex {0, x}
@@ -366,47 +388,112 @@ private theorem phase_transition (x : ℕ) (S : Finset ℕ) :
       have hb : mex ({0, 2} ∪ S) ≠ 1 := by
         intro he
         exact (mex_spec _).1 (by rw [he]; simp [h1])
-      apply mex_unique
-      · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨by decide, by decide, Ne.symm hb⟩
-      · intro m hm
+      have hbelow : ∀ m < 1, m ∈ ({0, 2, mex ({0, 2} ∪ S)} : Finset ℕ) := by
+        intro m hm
         have : m = 0 := by omega
         simp [this]
+      rw [mex]
+      apply (Finset.min'_eq_iff _ _ 1).2
+      constructor
+      · refine Finset.mem_sdiff.mpr ⟨?_, ?_⟩
+        · have hsub : Finset.range 1 ⊆ ({0, 2, mex ({0, 2} ∪ S)} : Finset ℕ) :=
+            fun m hm => hbelow m (Finset.mem_range.mp hm)
+          have hc := Finset.card_le_card hsub
+          simp only [Finset.card_range] at hc
+          exact Finset.mem_range.mpr (by omega)
+        · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+          exact ⟨by decide, by decide, Ne.symm hb⟩
+      · intro m hm
+        exact le_of_not_gt (fun h => (Finset.mem_sdiff.mp hm).2 (hbelow m h))
     · rw [if_neg h1]
       have hb : mex ({0, 2} ∪ S) = 1 := by
-        apply mex_unique
-        · simp [h1]
-        · intro m hm
+        have hbelow : ∀ m < 1, m ∈ ({0, 2} ∪ S : Finset ℕ) := by
+          intro m hm
           have : m = 0 := by omega
           simp [this]
+        rw [mex]
+        apply (Finset.min'_eq_iff _ _ 1).2
+        constructor
+        · refine Finset.mem_sdiff.mpr ⟨?_, ?_⟩
+          · have hsub : Finset.range 1 ⊆ ({0, 2} ∪ S : Finset ℕ) :=
+              fun m hm => hbelow m (Finset.mem_range.mp hm)
+            have hc := Finset.card_le_card hsub
+            simp only [Finset.card_range] at hc
+            exact Finset.mem_range.mpr (by omega)
+          · simp [h1]
+        · intro m hm
+          exact le_of_not_gt (fun h => (Finset.mem_sdiff.mp hm).2 (hbelow m h))
       rw [hb]
-      apply mex_unique
-      · simp
-      · intro m hm
+      have hbelow : ∀ m < 3, m ∈ ({0, 2, 1} : Finset ℕ) := by
+        intro m hm
         interval_cases m <;> simp
+      rw [mex]
+      apply (Finset.min'_eq_iff _ _ 3).2
+      constructor
+      · refine Finset.mem_sdiff.mpr ⟨?_, ?_⟩
+        · have hsub : Finset.range 3 ⊆ ({0, 2, 1} : Finset ℕ) :=
+            fun m hm => hbelow m (Finset.mem_range.mp hm)
+          have hc := Finset.card_le_card hsub
+          simp only [Finset.card_range] at hc
+          exact Finset.mem_range.mpr (by omega)
+        · simp
+      · intro m hm
+        exact le_of_not_gt (fun h => (Finset.mem_sdiff.mp hm).2 (hbelow m h))
   · simp only [if_neg hx]
     by_cases h2 : 2 ∈ S
     · rw [if_pos h2]
       have hb : mex ({0, 1} ∪ S) ≠ 2 := by
         intro he
         exact (mex_spec _).1 (by rw [he]; simp [h2])
-      apply mex_unique
-      · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨by decide, by decide, Ne.symm hb⟩
-      · intro m hm
+      have hbelow : ∀ m < 2, m ∈ ({0, 1, mex ({0, 1} ∪ S)} : Finset ℕ) := by
+        intro m hm
         interval_cases m <;> simp
+      rw [mex]
+      apply (Finset.min'_eq_iff _ _ 2).2
+      constructor
+      · refine Finset.mem_sdiff.mpr ⟨?_, ?_⟩
+        · have hsub : Finset.range 2 ⊆ ({0, 1, mex ({0, 1} ∪ S)} : Finset ℕ) :=
+            fun m hm => hbelow m (Finset.mem_range.mp hm)
+          have hc := Finset.card_le_card hsub
+          simp only [Finset.card_range] at hc
+          exact Finset.mem_range.mpr (by omega)
+        · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+          exact ⟨by decide, by decide, Ne.symm hb⟩
+      · intro m hm
+        exact le_of_not_gt (fun h => (Finset.mem_sdiff.mp hm).2 (hbelow m h))
     · rw [if_neg h2]
       have hb : mex ({0, 1} ∪ S) = 2 := by
-        apply mex_unique
-        · simp [h2]
-        · intro m hm
+        have hbelow : ∀ m < 2, m ∈ ({0, 1} ∪ S : Finset ℕ) := by
+          intro m hm
           interval_cases m <;> simp
+        rw [mex]
+        apply (Finset.min'_eq_iff _ _ 2).2
+        constructor
+        · refine Finset.mem_sdiff.mpr ⟨?_, ?_⟩
+          · have hsub : Finset.range 2 ⊆ ({0, 1} ∪ S : Finset ℕ) :=
+              fun m hm => hbelow m (Finset.mem_range.mp hm)
+            have hc := Finset.card_le_card hsub
+            simp only [Finset.card_range] at hc
+            exact Finset.mem_range.mpr (by omega)
+          · simp [h2]
+        · intro m hm
+          exact le_of_not_gt (fun h => (Finset.mem_sdiff.mp hm).2 (hbelow m h))
       rw [hb]
-      apply mex_unique
-      · simp
-      · intro m hm
+      have hbelow : ∀ m < 3, m ∈ ({0, 1, 2} : Finset ℕ) := by
+        intro m hm
         interval_cases m <;> simp
-
+      rw [mex]
+      apply (Finset.min'_eq_iff _ _ 3).2
+      constructor
+      · refine Finset.mem_sdiff.mpr ⟨?_, ?_⟩
+        · have hsub : Finset.range 3 ⊆ ({0, 1, 2} : Finset ℕ) :=
+            fun m hm => hbelow m (Finset.mem_range.mp hm)
+          have hc := Finset.card_le_card hsub
+          simp only [Finset.card_range] at hc
+          exact Finset.mem_range.mpr (by omega)
+        · simp
+      · intro m hm
+        exact le_of_not_gt (fun h => (Finset.mem_sdiff.mp hm).2 (hbelow m h))
 /-- Every gcd-two fixed board with at least two occurrences has its actual
 comparison spacing as a full SG period. The least-period multiplier is one. -/
 theorem gcd_two_spacing {A : Position} (hp : Positive A) (hc : 2 ≤ A.card)
