@@ -250,11 +250,11 @@ structure Labels where
   B : List Side
   Y : List Side
 
-private def Fits (E : BlockCut α) (C : Labels) : Prop :=
+def Fits (E : BlockCut α) (C : Labels) : Prop :=
   C.X.length = E.X.length ∧ C.A.length = E.A.length ∧
     C.B.length = E.B.length ∧ C.Y.length = E.Y.length
 
-private def oldMask (C : Labels) : List Side := C.X ++ C.A ++ C.B ++ C.Y
+def oldMask (C : Labels) : List Side := C.X ++ C.A ++ C.B ++ C.Y
 private def newMask (C : Labels) : List Side := C.X ++ C.B ++ C.A ++ C.Y
 
 private def labels (E : BlockCut α) (N : List Side) : Labels where
@@ -275,7 +275,7 @@ def Commuting (E : BlockCut α) (N : List Side) : Prop :=
     projection .second E.B C.B ++ projection .second E.A C.A)
 
 /-- Exact pure blocks and exterior boundaries encode a maximal separating exchange. -/
-private def EndpointExchange (E : BlockCut α) (M : List Side) : Prop :=
+def EndpointExchange (E : BlockCut α) (M : List Side) : Prop :=
   E.A ≠ [] ∧ E.B ≠ [] ∧ ∃ C : Labels, Fits E C ∧ M = oldMask C ∧
     ((C.A = List.replicate E.A.length .first ∧
       C.B = List.replicate E.B.length .second ∧
@@ -367,7 +367,7 @@ def Admissible (E : BlockCut α) (M : List Side) : Prop :=
      (C.A = List.replicate E.A.length .second ∧
       C.B = List.replicate E.B.length .first ∧ C.X.getLast? = some .first))
 
-private theorem admissible_endpoints (E : BlockCut α) (M : List Side) :
+theorem admissible_endpoints (E : BlockCut α) (M : List Side) :
     Admissible E M ↔ EndpointExchange E M := by
   constructor
   · rintro ⟨ha,hb,C,hf,hM,hsplit,hcase⟩

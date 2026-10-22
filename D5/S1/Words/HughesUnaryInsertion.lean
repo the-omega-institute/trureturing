@@ -50,7 +50,7 @@ theorem reverse_gap_iff (a : α) (n : Nat) (cs : List α)
   rw [← native_gap_iff a .first n cs h w ha hh]
   simp only [Sh, Set.mem_setOf_eq, mask_projections, ↓reduceIte]
 
-private theorem rho_positive (b : List Side) (hb : 0 < b.count .first) : 0 < rho b := by
+theorem rho_positive (b : List Side) (hb : 0 < b.count .first) : 0 < rho b := by
   induction b with
   | nil => simp at hb
   | cons t b ih =>
@@ -139,13 +139,13 @@ theorem reverse_trace_lower (a : α) {cs : List α} {h e : List Nat}
     simpa [internalOccupied] using Nat.add_le_add hb htail
 
 
-private theorem starts_rep (p q : Side) (n : Nat) :
+theorem starts_rep (p q : Side) (n : Nat) :
     starts p (List.replicate n q) = if n = 0 then 0 else step p q := by
   by_cases hn : n = 0
   · simp [hn, starts]
   · simpa [hn] using starts_pure p q n (by omega)
 
-private theorem last_rep (p q : Side) (n : Nat) :
+theorem last_rep (p q : Side) (n : Nat) :
     lastSide p (List.replicate n q) = if n = 0 then p else q := by
   cases n <;> simp [lastSide, List.getLast?_replicate]
 
@@ -585,7 +585,7 @@ private theorem internal_shape (b : List Side)
     have he := zero_bracket b (by simpa [hp] using hz)
     exact ⟨b.length,0,by simpa [hc] using he⟩
 
-private theorem terminal_zero (b : List Side) (hz : starts .first b = 0) :
+theorem terminal_zero (b : List Side) (hz : starts .first b = 0) :
     ∃ x y : Nat, b = List.replicate x .first ++ List.replicate y .second := by
   induction b with
   | nil => exact ⟨0,0,rfl⟩
