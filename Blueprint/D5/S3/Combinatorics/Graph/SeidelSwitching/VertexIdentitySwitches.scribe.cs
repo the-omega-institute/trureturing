@@ -14,6 +14,14 @@ internal sealed class VertexIdentitySwitchesDocument : IScribeDocumentDefinition
         "A finite nonempty simple graph has every vertex as an identity Seidel switch if and only if it has one vertex. Edge-count preservation forces regularity, and switching at a vertex changes the degree of each other vertex by one.",
         H("Every vertex an identity Seidel switch"),
         Blocks(
+            Describe.Lean(DescribeId.Create("singleton-off-degree"), DeclarationHandle.Create(Prefix + "vertex_degree_off"),
+                H("Degree change away from a singleton"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "For every finite V, graph G and distinct v,y, the degree of y in seidelSwitch G {v}, plus two if G.Adj y v and zero otherwise, equals its original degree plus one. Thus an original neighbor loses one neighbor and an original nonneighbor gains one."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("singleton-edge-balance"), DeclarationHandle.Create(Prefix + "vertex_edge_balance"),
+                H("Singleton edge-count balance"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "For every finite V, graph G and v:V, the edge count of seidelSwitch G {v} plus twice degree G v equals the edge count of G plus card V minus one, with the last difference in the naturals. Nonincident edges are unchanged and the old and new incident edges partition all other vertices."))), DescribeRole.Theorem),
             Node("switch", "Seidel switching across a subset", "seidelSwitch", SwitchFormula(),
                 "Theorem 2.6, page 6: \"Let G be a graph and S a non-empty subset of V(G). Then S(G) is obtained from G by deleting all edges xy with x ∈ S and y ∈ V(G) ∖ S, and adding all non-edges xy with x ∈ S and y ∈ V(G) ∖ S. Edges with both ends in S or both ends in V(G) ∖ S remain unchanged.\" The displayed adjacency relation is the subset switch: different membership in S negates G.Adj, equal membership preserves it, and x ≠ y excludes loops. For the empty subset the relation is G.Adj, agreeing with the source's empty-switch convention on page 6. Section 2.1, page 3: \"Let G be a graph and v ∈ V(G). The Seidel switch of G by v, denoted v(G), is the graph obtained from G by deleting all edges vy where y ∈ N_G(v) and adding all edges vz where z ∈ V(G) ∖ N_G(v) and z ≠ v. In other words, we complement the adjacency relation between v and the rest of the vertex set, while leaving all other adjacencies unchanged.\" Taking S = {v} gives this vertex switch.",
                 AssessedProvenance.FromLiterature(Source)),

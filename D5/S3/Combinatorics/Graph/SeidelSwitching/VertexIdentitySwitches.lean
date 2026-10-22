@@ -95,7 +95,7 @@ private theorem vertex_degree_at [Fintype V]
     G.card_neighborFinset_eq_degree] at h
   omega
 
-private theorem vertex_degree_off [Fintype V]
+theorem vertex_degree_off [Fintype V]
     (G : SimpleGraph V) (v y : V) (hy : y ≠ v) :
     (seidelSwitch G {v}).degree y + (if G.Adj y v then 2 else 0) =
       G.degree y + 1 := by
@@ -118,7 +118,7 @@ private theorem vertex_degree_off [Fintype V]
   rw [hA, hC] at h
   by_cases ha : G.Adj y v <;> simpa [ha] using h
 
-private theorem vertex_edge_balance [Fintype V]
+theorem vertex_edge_balance [Fintype V]
     (G : SimpleGraph V) (v : V) :
     (seidelSwitch G {v}).edgeFinset.card + 2 * G.degree v =
       G.edgeFinset.card + (Fintype.card V - 1) := by
