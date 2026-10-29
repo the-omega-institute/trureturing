@@ -73,7 +73,7 @@ def familyRegistration : DependentFamily.Registration arena sourceScope where
       exact Empty.elim i
   dependence := by
     intro i
-    refine ⟨(), thirdPoint, 0, ?_⟩
+    refine ⟨(), thirdPoint, (0 : DyadicSolenoid), ?_⟩
     change sigma thirdPoint ≠ sigma 0
     intro he
     obtain ⟨_, _, _, _, _, _, hn, _⟩ := dyadic_time_separation
