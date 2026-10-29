@@ -53,7 +53,7 @@ private theorem continuous_flow : Continuous realFlow := by
   exact continuous_pi fun n => (AddCircle.continuous_mk' (1 : ℝ)).comp
     (continuous_id.div_const ((2 : ℝ)^n))
 
-private theorem coordinates (x : DyadicSolenoid) (n k : ℕ) :
+theorem coordinates (x : DyadicSolenoid) (n k : ℕ) :
     (2 ^ k : ℕ) • x.1 (n + k) = x.1 n := by
   induction k with
   | zero => simp
