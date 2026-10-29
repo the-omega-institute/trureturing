@@ -10,7 +10,6 @@ import D5.S1.Solenoid.DyadicTimeSeparation
 import Mathlib.Analysis.Normed.Group.AddCircle
 import Mathlib.Dynamics.TopologicalEntropy.Semiconj
 import Mathlib.Dynamics.TopologicalEntropy.NetEntropy
-import Mathlib.Tactic
 
 /-! Classical natural-extension entropy on the existing product-subspace carrier.
 The circle grid estimates and the cofinal family of coordinate entourages are
@@ -19,7 +18,7 @@ used together; a single coordinate does not induce the solenoid uniformity. -/
 noncomputable section
 
 open Set Filter Function Dynamics
-open scoped Uniformity SetRel
+open scoped Uniformity SetRel ENNReal
 
 namespace D5.S1.Solenoid.DyadicSolenoid
 
@@ -49,7 +48,7 @@ private theorem torsion_separates (n : ℕ) (x : Circle) (hx : x ≠ 0)
     (h : (2 ^ n : ℕ) • x = 0) :
     ∃ k < n, ‖(2 ^ k : ℕ) • x‖ = 1 / 2 := by
   induction n generalizing x with
-  | zero => simp at h; exact (hx h).elim
+  | zero => simp only [pow_zero, one_smul] at h; exact (hx h).elim
   | succ n ih =>
     by_cases hd : 2 • x = 0
     · exact ⟨0, by omega, by simpa using half_of_two_torsion x hx hd⟩
@@ -67,11 +66,11 @@ private theorem torsionGrid_card (n : ℕ) : (torsionGrid n).card = 2 ^ n := by
 
 private theorem torsionGrid_killed (n : ℕ) (x : Circle) (hx : x ∈ torsionGrid n) :
     (2 ^ n : ℕ) • x = 0 := by
-  letI : NeZero (2 ^ n) := ⟨pow_ne_zero _ (by norm_num)⟩
+  haveI : NeZero (2 ^ n) := ⟨pow_ne_zero _ (by norm_num)⟩
   obtain ⟨j, _, rfl⟩ := Finset.mem_map.mp hx
   change (2 ^ n : ℕ) • ZMod.toAddCircle j = 0
   rw [← map_nsmul]
-  simp [ZModModule.char_nsmul_eq_zero]
+  simp
 
 private theorem torsionGrid_net (n : ℕ) :
     IsDynNetIn doubleCircle univ (closeCircle (1 / 8)) n (torsionGrid n) := by
@@ -107,7 +106,7 @@ private theorem circle_entropy_lower :
     (Metric.dist_mem_uniformity (by norm_num : (0 : ℝ) < 1 / 8)))
 
 private def spanningGrid (q : ℕ) : Finset Circle :=
-  (Finset.range q).image fun j => ((j : ℝ) / q : ℝ)
+  (Finset.range q).image fun j : ℕ => (((j : ℝ) / q : ℝ) : Circle)
 
 private theorem spanningGrid_cover (M : ℕ) (hM : 0 < M) (n : ℕ) :
     IsDynCoverOf doubleCircle univ (closeCircle (1 / (M : ℝ))) n
@@ -129,7 +128,7 @@ private theorem spanningGrid_cover (M : ℕ) (hM : 0 < M) (n : ℕ) :
     exact sub_nonneg.mpr ((div_le_iff₀ hqr).mpr hjle)
   have hδ1 : t - (j : ℝ) / q < 1 / q := by
     apply (lt_div_iff₀ hqr).mpr
-    have he : (t - (j : ℝ) / q) * q = t * q - j := by field_simp; ring
+    have he : (t - (j : ℝ) / q) * q = t * q - j := by field_simp
     rw [he]
     linarith
   refine ⟨((j : ℝ) / q : ℝ), ?_, ?_⟩
@@ -150,7 +149,7 @@ private theorem spanningGrid_cover (M : ℕ) (hM : 0 < M) (n : ℕ) :
       _ ≤ (2 ^ k : ℝ) * (t - (j : ℝ) / q) := by push_cast; gcongr
       _ ≤ (2 ^ n : ℝ) * (t - (j : ℝ) / q) := mul_le_mul_of_nonneg_right hpow hδ0
       _ < (2 ^ n : ℝ) * (1 / q) := mul_lt_mul_of_pos_left hδ1 (pow_pos (by norm_num) _)
-      _ = 1 / (M : ℝ) := by dsimp [q]; push_cast; field_simp; ring
+      _ = 1 / (M : ℝ) := by dsimp [q]; push_cast; field_simp
 
 private theorem circle_entropy_upper (F : Set Circle) (V : SetRel Circle Circle)
     (hV : V ∈ 𝓤 Circle) : coverEntropyEntourage doubleCircle F V ≤ (Real.log 2 : EReal) := by
@@ -166,12 +165,15 @@ private theorem circle_entropy_upper (F : Set Circle) (V : SetRel Circle Circle)
     have hcF : IsDynCoverOf doubleCircle F V n (spanningGrid (M * 2 ^ n)) :=
       fun x hx => hc (mem_univ x)
     apply hcF.coverMincard_le_card.trans
-    exact_mod_cast ((Finset.card_image_le).trans_eq (Finset.card_range (M * 2 ^ n)))
+    exact_mod_cast (show (spanningGrid (M * 2 ^ n)).card ≤ M * 2 ^ n from by
+      unfold spanningGrid
+      exact Finset.card_image_le.trans_eq (Finset.card_range _))
   have hg : ExpGrowth.expGrowthSup (fun n => (coverMincard doubleCircle F V n).toENNReal) ≤
       ExpGrowth.expGrowthSup (fun n : ℕ => (2 : ℝ≥0∞) ^ n) := by
     apply ExpGrowth.expGrowthSup_le_of_eventually_le (b := (M : ℝ≥0∞)) (by simp)
     exact Eventually.of_forall fun n => by
-      simpa only [ENat.toENNReal_coe, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using
+      simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, ENat.toENNReal_mul,
+        ENat.toENNReal_pow, ENat.toENNReal_ofNat, ENat.toENNReal_coe] using
         ENat.toENNReal_mono (hbound n)
   change ExpGrowth.expGrowthSup (fun n => (coverMincard doubleCircle F V n).toENNReal) ≤ _
   refine hg.trans_eq ?_
@@ -208,7 +210,7 @@ private theorem native_uniformity :
 
 private theorem coordinate_cofinal (U : SetRel DyadicSolenoid DyadicSolenoid)
     (hU : U ∈ 𝓤 DyadicSolenoid) :
-    ∃ N (V : SetRel Circle Circle), V ∈ 𝓤 Circle ∧
+    ∃ (N : ℕ) (V : SetRel Circle Circle), V ∈ 𝓤 Circle ∧
       (Prod.map (coordinate N) (coordinate N)) ⁻¹' V ⊆ U := by
   have hd : Directed (· ≥ ·) coordinateFilter := fun i j =>
     ⟨max i j, coordinateFilter_le i (max i j) (le_max_left _ _),
@@ -224,13 +226,14 @@ private theorem coordinate_semiconj (N : ℕ) :
   rfl
 
 private theorem coordinate_uniform (N : ℕ) : UniformContinuous (coordinate N) :=
-  (uniformContinuous_apply N).comp uniformContinuous_subtype_val
+  (Pi.uniformContinuous_proj (fun _ : ℕ => Circle) N).comp uniformContinuous_subtype_val
 
 private theorem coordinate_zero_surjective : Function.Surjective (coordinate 0) := by
   intro z
   obtain ⟨t, ht⟩ := QuotientAddGroup.mk'_surjective (AddSubgroup.zmultiples (1 : ℝ)) z
   refine ⟨realFlow t, ?_⟩
-  simpa only [coordinate, realFlow, AddMonoidHom.coe_mk, ZeroHom.coe_mk, pow_zero, div_one] using ht
+  simpa only [coordinate, realFlow, AddMonoidHom.coe_mk, ZeroHom.coe_mk, pow_zero,
+    div_one, QuotientAddGroup.mk'_apply] using ht
 
 /-- The exact Bowen-Dinaburg cover entropy of doubling, for the native product-subspace
 uniformity of the existing dyadic solenoid. -/
