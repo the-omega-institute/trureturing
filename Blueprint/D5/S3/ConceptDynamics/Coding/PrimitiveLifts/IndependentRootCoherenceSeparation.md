@@ -40,7 +40,22 @@ In this exact quotient G and for every natural m>1, the subtype of all x with m*
 
 Consequently, finite-root-fiber compactness cannot be applied to these full root-choice sets: its finiteness hypothesis fails at every degree m>1 in the original counterexample. Infinite fibers alone do not exclude coherent roots. Here the separate proved facts that every additive map Q->G is zero and c is nonzero supply the actual obstruction to rational coherence. This coordinate argument is a repository derivation for the displayed group; it makes no claim of literature novelty or a new general compactness theorem.
 
+**Theorem 1.3 (The exact quotient contains a split countable direct sum of m-torsion for every m>1).**
+
+$$\forall m \in Nat,\; (1 < m) \implies \exists F \in \operatorname{AddHom}\left(\operatorname{DirectSum}\left(Nat, \operatorname{ZMod}\left(m\right)\right), G\right), R \in \operatorname{AddHom}\left(G, \operatorname{DirectSum}\left(Nat, \operatorname{ZMod}\left(m\right)\right)\right),\; ((\operatorname{comp}\left(R, F\right) = \operatorname{id}\left(\operatorname{DirectSum}\left(Nat, \operatorname{ZMod}\left(m\right)\right)\right)) \land (\forall z \in \operatorname{DirectSum}\left(Nat, \operatorname{ZMod}\left(m\right)\right),\; \operatorname{nsmul}\left(m, \operatorname{F}\left(z\right)\right) = 0))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/ConceptDynamics/Coding/PrimitiveLifts/IndependentRootCoherenceSeparation.split_torsion_direct_sum` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each natural m>1, the theorem supplies actual additive homomorphisms F from the countable direct sum of ZMod(m) into the original quotient G and R back to that direct sum. Their composition is the identity on the source, and every image F(z) is annihilated by m. The construction uses s_n=1+m(n+1), j_n=m*s_n-1, and a_n=s_n*root(j_n)-root(m-1). The residual projection to the direct sum of ZMod(j+1) is restricted along the injective coordinates j_n and reduced by the divisibility m | (j_n+1); it sends a_n to the n-th coordinate 1. Cyclic lifts and DirectSum.toAddMonoid assemble F.
+
+This is an algebraic ZMod(m)-module split summand and yields arbitrarily large independent finite m-torsion configurations for each fixed m, including composite and even m. It asserts no free-abelian or integer-linear independence, topology, or novelty claim. The retraction kills c because the selected coordinates omit m-1, so this torsion summand does not provide a rational-time action reaching nonzero c. The existing no-Q-homomorphism theorem remains the noncoherence obstruction.
+
 ## References
 
 - Truth anchor: `D5/S3/ConceptDynamics/Coding/PrimitiveLifts/IndependentRootCoherenceSeparation.independent_roots_without_rational_coherence`
 - Truth anchor: `D5/S3/ConceptDynamics/Coding/PrimitiveLifts/IndependentRootCoherenceSeparation.infinite_root_fiber`
+- Truth anchor: `D5/S3/ConceptDynamics/Coding/PrimitiveLifts/IndependentRootCoherenceSeparation.split_torsion_direct_sum`

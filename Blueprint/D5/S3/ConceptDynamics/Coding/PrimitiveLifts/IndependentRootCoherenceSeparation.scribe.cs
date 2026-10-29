@@ -25,6 +25,19 @@ internal sealed class IndependentRootCoherenceSeparationDocument : IScribeDocume
             Call("Infinite", Call("Subtype", Seq(LambdaLower, Sp, I("x"), Colon, Sp,
                 I("G"), Comma, Sp, Equal(Smul(I("m"), I("x")), I("c")))))),
         B("m", I("Nat")));
+    private static Formula SplitTorsionStatement()
+    {
+        var source = Call("DirectSum", I("Nat"), Call("ZMod", I("m")));
+        var fType = Call("AddHom", source, I("G"));
+        var rType = Call("AddHom", I("G"), source);
+        var splitLaw = And(
+            Equal(Call("comp", I("R"), I("F")), Call("id", source)),
+            All(Equal(Smul(I("m"), Call("F", I("z"))), D(0)), B("z", source)));
+        return All(
+            Seq(Open, D(1), Sp, F.Lt, Sp, I("m"), Close, Sp, Implies, Sp,
+                Ex(splitLaw, B("F", fType), B("R", rType))),
+            B("m", I("Nat")));
+    }
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An explicit reduced abelian group contains a nonzero element with independently chosen roots of every positive degree.",
@@ -44,6 +57,13 @@ internal sealed class IndependentRootCoherenceSeparationDocument : IScribeDocume
             H("Every nontrivial root fiber is infinite"), StatementSource.FromAuthor(Disp(InfiniteFiberStatement)),
             AssessedProvenance.FromRepo(), Blocks(
                 Paragraph(Text("In this exact quotient G and for every natural m>1, the subtype of all x with m*x=c is infinite. An explicit injection from Nat sends n to u_n=(n+1)*b_(m*(n+1)-1). The defining relation gives m*u_n=c. Under the same residual projection pi, its only possibly nonzero coordinate is i_n=m*(n+1)-1, with coefficient n+1 modulo m*(n+1). Since 0<n+1<m*(n+1), that coefficient is nonzero. The indices i_n are distinct, so evaluation at i_n distinguishes u_n from every u_k with k different from n. This proves infinitude at every nontrivial degree, rather than at just one degree. Degree one has the unique root c. No integer linear independence is asserted: all these roots satisfy the common equation m*u_n=c.")),
-                Paragraph(Text("Consequently, finite-root-fiber compactness cannot be applied to these full root-choice sets: its finiteness hypothesis fails at every degree m>1 in the original counterexample. Infinite fibers alone do not exclude coherent roots. Here the separate proved facts that every additive map Q->G is zero and c is nonzero supply the actual obstruction to rational coherence. This coordinate argument is a repository derivation for the displayed group; it makes no claim of literature novelty or a new general compactness theorem."))), DescribeRole.Theorem)
+                Paragraph(Text("Consequently, finite-root-fiber compactness cannot be applied to these full root-choice sets: its finiteness hypothesis fails at every degree m>1 in the original counterexample. Infinite fibers alone do not exclude coherent roots. Here the separate proved facts that every additive map Q->G is zero and c is nonzero supply the actual obstruction to rational coherence. This coordinate argument is a repository derivation for the displayed group; it makes no claim of literature novelty or a new general compactness theorem."))), DescribeRole.Theorem),
+        Describe.Lean(DescribeId.Create("split-torsion-direct-sum"),
+            DeclarationHandle.Create("D5/S3/ConceptDynamics/Coding/PrimitiveLifts/IndependentRootCoherenceSeparation.split_torsion_direct_sum"),
+            H("The exact quotient contains a split countable direct sum of m-torsion for every m>1"),
+            StatementSource.FromAuthor(Disp(SplitTorsionStatement())),
+            AssessedProvenance.FromRepo(), Blocks(
+                Paragraph(Text("For each natural m>1, the theorem supplies actual additive homomorphisms F from the countable direct sum of ZMod(m) into the original quotient G and R back to that direct sum. Their composition is the identity on the source, and every image F(z) is annihilated by m. The construction uses s_n=1+m(n+1), j_n=m*s_n-1, and a_n=s_n*root(j_n)-root(m-1). The residual projection to the direct sum of ZMod(j+1) is restricted along the injective coordinates j_n and reduced by the divisibility m | (j_n+1); it sends a_n to the n-th coordinate 1. Cyclic lifts and DirectSum.toAddMonoid assemble F.")),
+                Paragraph(Text("This is an algebraic ZMod(m)-module split summand and yields arbitrarily large independent finite m-torsion configurations for each fixed m, including composite and even m. It asserts no free-abelian or integer-linear independence, topology, or novelty claim. The retraction kills c because the selected coordinates omit m-1, so this torsion summand does not provide a rational-time action reaching nonzero c. The existing no-Q-homomorphism theorem remains the noncoherence obstruction."))), DescribeRole.Theorem)
         )));
 }
