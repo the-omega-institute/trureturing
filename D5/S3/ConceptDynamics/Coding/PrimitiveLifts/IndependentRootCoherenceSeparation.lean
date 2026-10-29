@@ -318,23 +318,14 @@ private def splitEmbedding (m : ℕ) (hm : 1 < m) :
 private theorem splitSelection_single (m n : ℕ) (hm : 1 < m) (x : ZMod (splitJ m n + 1)) :
     splitSelection m hm (DirectSum.of (fun t : ℕ => ZMod (t + 1)) (splitJ m n) x) =
       DirectSum.of (fun t : ℕ => ZMod m) n (splitReduction m n hm x) := by
-  ext k
-  by_cases hkn : k = n
-  · subst k
-    change splitReduction m n hm
-      ((DirectSum.of (fun t : ℕ => ZMod (t + 1)) (splitJ m n) x)
-        (splitJ m n)) = _
-    rw [DirectSum.of_eq_same]
-    rw [DirectSum.of_eq_same]
-  · have hj : splitJ m k ≠ splitJ m n := by
-      intro h
-      exact hkn (splitJ_injective m hm h)
-    change splitReduction m k hm
-      ((DirectSum.of (fun t : ℕ => ZMod (t + 1)) (splitJ m n) x)
-        (splitJ m k)) = _
-    rw [DirectSum.of_eq_of_ne _ _ _ hj]
-    rw [DirectSum.of_eq_of_ne _ _ _ hkn]
-    simp
+  change (DFinsupp.mapRange.addMonoidHom (fun k => splitReduction m k hm))
+      (DFinsupp.comapDomain (splitJ m) (splitJ_injective m hm)
+        (DFinsupp.single (β := fun t : ℕ => ZMod (t + 1)) (splitJ m n) x)) =
+      DFinsupp.single n (splitReduction m n hm x)
+  rw [DFinsupp.comapDomain_single]
+  change DFinsupp.mapRange (fun k y => splitReduction m k hm y)
+      (fun k => (splitReduction m k hm).map_zero) (DFinsupp.single n x) = _
+  rw [DFinsupp.mapRange_single]
 
 private theorem splitRetraction_A (m n : ℕ) (hm : 1 < m) :
     splitRetraction m hm (splitA m n) =

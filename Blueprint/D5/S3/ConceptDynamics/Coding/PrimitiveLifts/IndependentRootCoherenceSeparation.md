@@ -52,7 +52,7 @@ $$\forall m \in Nat,\; (1 < m) \implies \exists F \in \operatorname{AddHom}\left
 
 For each natural m>1, the theorem supplies actual additive homomorphisms F from the countable direct sum of ZMod(m) into the original quotient G and R back to that direct sum. Their composition is the identity on the source, and every image F(z) is annihilated by m. The construction uses s_n=1+m(n+1), j_n=m*s_n-1, and a_n=s_n*root(j_n)-root(m-1). The residual projection to the direct sum of ZMod(j+1) is restricted along the injective coordinates j_n and reduced by the divisibility m | (j_n+1); it sends a_n to the n-th coordinate 1. Cyclic lifts and DirectSum.toAddMonoid assemble F.
 
-This is an algebraic ZMod(m)-module split summand and yields arbitrarily large independent finite m-torsion configurations for each fixed m, including composite and even m. It asserts no free-abelian or integer-linear independence, topology, or novelty claim. The retraction kills c because the selected coordinates omit m-1, so this torsion summand does not provide a rational-time action reaching nonzero c. The existing no-Q-homomorphism theorem remains the noncoherence obstruction.
+The image H=im(F) is an additive direct summand of the original quotient G, and it is a free ZMod(m)-module of countable rank. The module splitting restricts to the m-torsion subgroup G[m]={g | m*g=0}; on this subgroup every additive map in the split is ZMod(m)-linear. The ambient group G itself is not m-annihilated: for example, m*root(m-1)=c≠0. The retraction kills c because the selected coordinates omit m-1, so this torsion summand does not provide a rational-time action reaching nonzero c. The existing no-Q-homomorphism theorem remains the noncoherence obstruction.
 
 ## References
 
