@@ -229,4 +229,146 @@ theorem infinite_root_fiber (m : ℕ) (hm : 1 < m) : Infinite {x : G // m • x 
   rw [ZMod.val_natCast_of_lt hlt, ZMod.val_zero] at hv
   omega
 
+private def splitS (m n : ℕ) : ℕ := n + 1
+
+private def splitJ (m n : ℕ) : ℕ := m * splitS m n - 1
+
+private theorem splitJ_succ (m n : ℕ) (hm : 1 < m) :
+    splitJ m n + 1 = m * splitS m n := by
+  dsimp [splitJ, splitS]
+  exact Nat.sub_add_cancel (by omega)
+
+private theorem splitJ_injective (m : ℕ) (hm : 1 < m) :
+    Function.Injective (splitJ m) := by
+  intro n k h
+  have hmul : m * splitS m n = m * splitS m k := by
+    rw [← splitJ_succ m n hm, ← splitJ_succ m k hm, h]
+  have hs : splitS m n = splitS m k :=
+    (mul_left_cancel₀ (by omega : m ≠ 0)) hmul
+  dsimp [splitS] at hs
+  omega
+
+private theorem splitJ_ne_star (m n : ℕ) (hm : 1 < m) :
+    splitJ m n ≠ m - 1 := by
+  intro h
+  have hmul : m * splitS m n = m := by
+    rw [← splitJ_succ m n hm, h]
+    exact Nat.sub_add_cancel (by omega)
+  have hs : splitS m n = 1 :=
+    (mul_left_cancel₀ (by omega : m ≠ 0)) hmul
+  dsimp [splitS] at hs
+  omega
+
+private theorem splitJ_star_succ (m : ℕ) (hm : 1 < m) : m - 1 + 1 = m := by
+  omega
+
+private theorem projection_root (j : ℕ) :
+    projection (root j) = DirectSum.of (fun t : ℕ => ZMod (t + 1)) j 1 := by
+  change beta (generator j) = _
+  simp [beta, generator, reduction]
+
+private def splitA (m n : ℕ) : G :=
+  splitS m n • root (splitJ m n) - root (m - 1)
+
+private theorem splitA_annihilated (m n : ℕ) (hm : 1 < m) :
+    m • splitA m n = 0 := by
+  rw [splitA, nsmul_sub, ← mul_nsmul', splitJ_succ m n hm,
+    root_relation, ← root_relation (m - 1), splitJ_star_succ m hm, sub_self]
+
+private theorem splitA_projection (m n : ℕ) (hm : 1 < m) :
+    projection (splitA m n) =
+      splitS m n • DirectSum.of (fun t : ℕ => ZMod (t + 1)) (splitJ m n) 1 -
+        DirectSum.of (fun t : ℕ => ZMod (t + 1)) (m - 1) 1 := by
+  rw [splitA, map_sub, map_nsmul, projection_root, projection_root]
+
+private def splitReduction (m n : ℕ) (hm : 1 < m) :
+    ZMod (splitJ m n + 1) →+ ZMod m :=
+  (ZMod.castHom (by rw [splitJ_succ m n hm]; exact dvd_mul_right m (splitS m n))
+    (ZMod m)).toAddMonoidHom
+
+private def splitSelection (m : ℕ) (hm : 1 < m) : D →+ (⨁ n : ℕ, ZMod m) :=
+  (DFinsupp.mapRange.addMonoidHom (fun n => splitReduction m n hm)).comp
+    (DFinsupp.comapDomain.addMonoidHom (splitJ m)
+      (splitJ_injective m hm))
+
+private def splitRetraction (m : ℕ) (hm : 1 < m) : G →+ (⨁ n : ℕ, ZMod m) :=
+  (splitSelection m hm).comp projection
+
+private def splitComponent (m n : ℕ) (hm : 1 < m) : ZMod m →+ G :=
+  ZMod.lift m ⟨zmultiplesHom G (splitA m n), by
+    change (m : ℤ) • splitA m n = 0
+    simpa using splitA_annihilated m n hm⟩
+
+private def splitEmbedding (m : ℕ) (hm : 1 < m) :
+    (⨁ n : ℕ, ZMod m) →+ G :=
+  DirectSum.toAddMonoid (splitComponent m · hm)
+
+private theorem splitSelection_single (m n : ℕ) (hm : 1 < m) (x : ZMod (splitJ m n + 1)) :
+    splitSelection m hm (DirectSum.of (fun t : ℕ => ZMod (t + 1)) (splitJ m n) x) =
+      DirectSum.of (fun t : ℕ => ZMod m) n (splitReduction m n hm x) := by
+  simp [splitSelection, splitReduction]
+
+private theorem splitRetraction_A (m n : ℕ) (hm : 1 < m) :
+    splitRetraction m hm (splitA m n) =
+      DirectSum.of (fun t : ℕ => ZMod m) n 1 := by
+  rw [splitRetraction, splitA_projection]
+  have hne : splitJ m n ≠ m - 1 := splitJ_ne_star m n hm
+  have hsel : splitSelection m hm
+      (DirectSum.of (fun t : ℕ => ZMod (t + 1)) (m - 1) 1) = 0 := by
+    ext k
+    simp [splitSelection, hne, splitJ_injective m hm]
+  rw [map_sub, hsel, sub_zero]
+  have hfirst : splitSelection m hm
+      (splitS m n • DirectSum.of (fun t : ℕ => ZMod (t + 1)) (splitJ m n) 1) =
+        DirectSum.of (fun t : ℕ => ZMod m) n 1 := by
+    rw [map_nsmul, splitSelection_single]
+    congr 1
+    change (ZMod.castHom _ (ZMod m)).toAddMonoidHom
+        (splitS m n • (1 : ZMod (splitJ m n + 1))) = 1
+    rw [map_nsmul, ZMod.castHom_apply]
+    change ((splitS m n : ℕ) : ZMod m) = 1
+    dsimp [splitS]
+    rw [Nat.cast_add, Nat.cast_one, Nat.cast_mul]
+    simp
+  exact hfirst
+
+private theorem splitRetraction_component (m n : ℕ) (hm : 1 < m) (z : ZMod m) :
+    splitRetraction m hm (splitComponent m n hm z) =
+      DirectSum.of (fun t : ℕ => ZMod m) n z := by
+  obtain ⟨k, rfl⟩ := ZMod.intCast_surjective z
+  rw [splitComponent, ZMod.lift_coe, map_zsmul, splitRetraction_A]
+  change k • (DirectSum.of (fun t : ℕ => ZMod m) n 1) =
+    DirectSum.of (fun t : ℕ => ZMod m) n (k : ZMod m)
+  rw [← DirectSum.of_zsmul]
+  rfl
+
+private theorem split_retraction_embedding (m : ℕ) (hm : 1 < m) :
+    (splitRetraction m hm).comp (splitEmbedding m hm) =
+      AddMonoidHom.id _ := by
+  apply DirectSum.addHom_ext
+  intro n z
+  rw [AddMonoidHom.comp_apply, splitEmbedding, DirectSum.toAddMonoid_of,
+    splitRetraction_component]
+  rfl
+
+private theorem split_embedding_annihilated (m : ℕ) (hm : 1 < m)
+    (z : ⨁ n : ℕ, ZMod m) :
+    m • splitEmbedding m hm z = 0 := by
+  rw [splitEmbedding]
+  rw [← map_nsmul]
+  apply DirectSum.addHom_ext
+  intro n x
+  rw [DirectSum.toAddMonoid_of, map_nsmul]
+  have hx : m • x = 0 := by
+    ext
+    simp [DFinsupp.nsmul_apply, ZMod.natCast_self]
+  rw [hx, map_zero]
+
+theorem split_torsion_direct_sum : ∀ m : Nat, 1 < m → ∃ F : (⨁ n : Nat, ZMod m) →+ G,
+    ∃ R : G →+ (⨁ n : Nat, ZMod m),
+      R.comp F = AddMonoidHom.id _ ∧ ∀ z : (⨁ n : Nat, ZMod m), m • F z = 0 := by
+  intro m hm
+  exact ⟨splitEmbedding m hm, splitRetraction m hm,
+    split_retraction_embedding m hm, split_embedding_annihilated m hm⟩
+
 end D5.S3.ConceptDynamics.Coding.PrimitiveLifts.IndependentRootCoherenceSeparation
