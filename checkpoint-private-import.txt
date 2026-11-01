@@ -1,0 +1,1 @@
+Repair WIP: restore direct import for consumed private Gaussian helpers
