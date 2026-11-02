@@ -8,7 +8,24 @@
 
 import D5.S3.FiniteGroups.BajnokBeattyCayleyNecessity
 
-/-! Integer square representatives and relation-lattice compression. -/
+/-! Integer square representatives and relation-lattice compression.
+
+The Lee-ball count, finite endomorphism argument, and determinant/index laws are
+classical. No literature novelty or current-publication priority is claimed.
+
+proof_shape: square_hole_forces_radius_divisibility: content.
+escape_witness: the two neighboring parity-fiber representatives force opposite
+extreme first coordinates and a lattice displacement of 2(s+1).
+proof_shape: kernel_coordinates_dvd: bind-only; consumer: arbitrary_pair_upper_bound.
+proof_shape: large_index_square_lift: content.
+escape_witness: the hole-induced scaled cover has radius q-1 and contradicts
+the actual quotient-index threshold, with the radius-two exception excluded.
+proof_shape: arbitrary_pair_upper_bound: content.
+escape_witness: residue_rectangle yields the shortest progression bound for the
+actual relation lattice of every covering pair; integer parity sharpens the order.
+admission_basis: escape-witness.
+The private counting and index adapters are consumed on these proof paths.
+-/
 
 set_option autoImplicit false
 
@@ -35,7 +52,7 @@ private theorem parity_preimage (z : Plane) (hz : 2 ∣ z 0 + z 1) :
   fin_cases i <;> simp [sumDiff] <;> omega
 
 private theorem covered_range (K : Submodule ℤ Plane) {s : ℤ}
-    (hcover : ∀ z : Plane, ∃ r : Plane, |r 0|+|r 1| ≤ s ∧ z-r ∈ K)
+    (hcover : ∀ z : Plane, ∃ r : Plane, |r 0| + |r 1| ≤ s ∧ z-r ∈ K)
     {z : Plane} (hz : 2 ∣ z 0+z 1) :
     ∃ r : Plane, (|r 0| ≤ s ∧ |r 1| ≤ s) ∧ z-r ∈ K.map sumDiff := by
   obtain ⟨w, hw⟩ := parity_preimage z hz
@@ -48,7 +65,7 @@ any odd common coordinate divisor of the original relation lattice. -/
 theorem square_hole_forces_radius_divisibility
     (K : Submodule ℤ Plane) {c s : ℤ} (hc : Odd c)
     (hdiv : ∀ z ∈ K, c ∣ z 0 ∧ c ∣ z 1)
-    (hcover : ∀ z : Plane, ∃ r : Plane, |r 0|+|r 1| ≤ s ∧ z-r ∈ K)
+    (hcover : ∀ z : Plane, ∃ r : Plane, |r 0| + |r 1| ≤ s ∧ z-r ∈ K)
     (hhole : ¬ SquareCovers (K.map sumDiff) s) : c ∣ s+1 := by
   classical
   obtain ⟨z, hz⟩ := not_forall.mp hhole
@@ -57,11 +74,11 @@ theorem square_hole_forces_radius_divisibility
     exact hz (covered_range K hcover hp)
   have hpminus : 2 ∣ (z-(![1,0] : Plane)) 0 + (z-(![1,0] : Plane)) 1 := by
     simp only [Pi.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, sub_zero]
+      sub_zero]
     omega
   have hpplus : 2 ∣ (z+(![1,0] : Plane)) 0 + (z+(![1,0] : Plane)) 1 := by
     simp only [Pi.add_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, add_zero]
+      add_zero]
     omega
   obtain ⟨a, ha, hma⟩ := covered_range K hcover hpminus
   obtain ⟨b, hb, hmb⟩ := covered_range K hcover hpplus
@@ -70,23 +87,23 @@ theorem square_hole_forces_radius_divisibility
     apply hz
     refine ⟨a+![1,0], ?_, ?_⟩
     · simpa only [Pi.add_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, add_zero] using
+        add_zero] using
         (show |a 0+1| ≤ s ∧ |a 1| ≤ s from ⟨by
           have := abs_le.mp ha.1
           apply abs_le.mpr
           omega, ha.2⟩)
-    · convert hma using 1 <;> abel
+    · convert hma using 1; abel
   have hbx : b 0 = -s := by
     by_contra hn
     apply hz
     refine ⟨b-![1,0], ?_, ?_⟩
     · simpa only [Pi.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, sub_zero] using
+        sub_zero] using
         (show |b 0-1| ≤ s ∧ |b 1| ≤ s from ⟨by
           have := abs_le.mp hb.1
           apply abs_le.mpr
           omega, hb.2⟩)
-    · convert hmb using 1 <;> abel
+    · convert hmb using 1; abel
   obtain ⟨u, hu, heu⟩ := hma
   obtain ⟨v, hv, hev⟩ := hmb
   have hdu : c ∣ (sumDiff u) 0 := (hdiv u hu).1.add (hdiv u hu).2
@@ -169,7 +186,7 @@ private def decodeLee (r : ℕ) : LeeCode r → Plane
   | .inr (a,b) => ![(a : ℤ)+(b : ℤ)+1-r, (a : ℤ)-(b : ℤ)]
 
 private theorem leeCode_complete {r : ℕ} {z : Plane}
-    (hz : |z 0|+|z 1| ≤ (r : ℤ)) : ∃ a : LeeCode r, decodeLee r a = z := by
+    (hz : |z 0| + |z 1| ≤ (r : ℤ)) : ∃ a : LeeCode r, decodeLee r a = z := by
   have hs := (lee_iff_square _ _ _).mp hz
   have h0 := abs_le.mp hs.1
   have h1 := abs_le.mp hs.2
@@ -195,8 +212,8 @@ private def dilation (c : ℤ) : Plane →ₗ[ℤ] Plane := c • LinearMap.id
 
 private theorem scaled_cover (K : Submodule ℤ Plane) {c q : ℤ} (hc : 0 < c)
     (hdiv : ∀ z ∈ K, c ∣ z 0 ∧ c ∣ z 1)
-    (hcover : ∀ z : Plane, ∃ r : Plane, |r 0|+|r 1| ≤ c*q-1 ∧ z-r ∈ K) :
-    ∀ z : Plane, ∃ r : Plane, |r 0|+|r 1| ≤ q-1 ∧
+    (hcover : ∀ z : Plane, ∃ r : Plane, |r 0| + |r 1| ≤ c*q-1 ∧ z-r ∈ K) :
+    ∀ z : Plane, ∃ r : Plane, |r 0| + |r 1| ≤ q-1 ∧
       z-r ∈ K.comap (dilation c) := by
   intro z
   obtain ⟨w, hw, hm⟩ := hcover (c • z)
@@ -215,8 +232,8 @@ private theorem scaled_cover (K : Submodule ℤ Plane) {c q : ℤ} (hc : 0 < c)
     ext i
     fin_cases i <;> simp [hx,hy]
   refine ⟨![x,y], ?_, ?_⟩
-  · change |x|+|y| ≤ q-1
-    have hw' : c*(|x|+|y|) ≤ c*q-1 := by
+  · change |x| + |y| ≤ q-1
+    have hw' : c*(|x| + |y|) ≤ c*q-1 := by
       simpa [he, abs_mul, abs_of_pos hc, mul_add] using hw
     nlinarith
   · change c • (z-![x,y]) ∈ K
@@ -224,7 +241,7 @@ private theorem scaled_cover (K : Submodule ℤ Plane) {c q : ℤ} (hc : 0 < c)
     exact hm
 
 private theorem lee_index_bound (K : Submodule ℤ Plane) {r : ℕ}
-    (hcover : ∀ z : Plane, ∃ w : Plane, |w 0|+|w 1| ≤ (r : ℤ) ∧ z-w ∈ K) :
+    (hcover : ∀ z : Plane, ∃ w : Plane, |w 0| + |w 1| ≤ (r : ℤ) ∧ z-w ∈ K) :
     K.toAddSubgroup.index ≤ (r+1)^2+r^2 := by
   let f : LeeCode r → Plane ⧸ K := fun a => Submodule.Quotient.mk (decodeLee r a)
   have hf : Function.Surjective f := by
@@ -286,14 +303,14 @@ lifts to a cover by the full integer square. The radius-two boundary is excluded
 theorem large_index_square_lift (K : Submodule ℤ Plane) {c s : ℤ}
     (hc : 3 ≤ c) (hcodd : Odd c) (hs : 3 ≤ s)
     (hdiv : ∀ z ∈ K, c ∣ z 0 ∧ c ∣ z 1)
-    (hcover : ∀ z : Plane, ∃ r : Plane, |r 0|+|r 1| ≤ s ∧ z-r ∈ K)
+    (hcover : ∀ z : Plane, ∃ r : Plane, |r 0| + |r 1| ≤ s ∧ z-r ∈ K)
     (hindex : 2*s^2 < (K.toAddSubgroup.index : ℤ)) :
     SquareCovers (K.map sumDiff) s := by
   by_contra hh
   obtain ⟨q,hq⟩ := square_hole_forces_radius_divisibility K hcodd hdiv hcover hh
   have hqpos : 1 ≤ q := by nlinarith
   let L := K.comap (dilation c)
-  have hcovL : ∀ z : Plane, ∃ r : Plane, |r 0|+|r 1| ≤ q-1 ∧ z-r ∈ L := by
+  have hcovL : ∀ z : Plane, ∃ r : Plane, |r 0| + |r 1| ≤ q-1 ∧ z-r ∈ L := by
     apply scaled_cover K (by omega) hdiv
     intro z
     obtain ⟨r,hr,hm⟩ := hcover z
@@ -368,7 +385,7 @@ private theorem residue_rectangle (M : Submodule ℤ Plane) {c s : ℤ} (hc : 0 
     have hv : (![a,a] : Plane) i = a := by fin_cases i <;> rfl
     change c ∣ (![a,a] : Plane) i+c*z i-r i at hd
     rw [hv] at hd
-    convert ht.sub hd using 1 <;> ring
+    convert ht.sub hd using 1; ring
   obtain ⟨x,hx⟩ := hcoord 0 hd0
   obtain ⟨y,hy⟩ := hcoord 1 hd1
   have hb0 := abs_le.mp hr.1
@@ -400,7 +417,7 @@ private theorem mapped_index (K : Submodule ℤ Plane) :
 private theorem lattice_compression_bound (K : Submodule ℤ Plane) {c s : ℤ}
     (hc : 2 ≤ c) (hs : 3 ≤ s)
     (hdiv : ∀ z ∈ K, c ∣ z 0 ∧ c ∣ z 1)
-    (hcover : ∀ z : Plane, ∃ r : Plane, |r 0|+|r 1| ≤ s ∧ z-r ∈ K)
+    (hcover : ∀ z : Plane, ∃ r : Plane, |r 0| + |r 1| ≤ s ∧ z-r ∈ K)
     (hindex : 2*s^2 < (K.toAddSubgroup.index : ℤ)) :
     2*(K.toAddSubgroup.index : ℤ) ≤ (c*((2*s+1)/c))^2 := by
   let M := K.map sumDiff
@@ -437,7 +454,7 @@ target, including the exceptional odd-divisor constraint above the baseline. -/
 theorem arbitrary_pair_upper_bound {c k : ℕ} {s : ℤ}
     (hc : 2 ≤ c) (_hk : 1 ≤ k) (hs : 3 ≤ s) (a b : Target c k)
     (hcover : ∀ g : Target c k, ∃ x y : ℤ,
-      |x|+|y| ≤ s ∧ x • a+y • b = g) :
+      |x| + |y| ≤ s ∧ x • a+y • b = g) :
     (c : ℤ)^2*k ≤ 2*s^2 ∨
       (Odd (c : ℤ) ∧ (c : ℤ) ∣ 2*s+1 ∧
         2*((c : ℤ)^2*k) ≤ (2*s+1)^2-(c : ℤ)^2) := by
@@ -458,7 +475,7 @@ theorem arbitrary_pair_upper_bound {c k : ℕ} {s : ℤ}
   have hKdiv : ∀ z ∈ K, (c : ℤ) ∣ z 0 ∧ (c : ℤ) ∣ z 1 := by
     intro z hz
     exact kernel_coordinates_dvd (by omega) f hf hz
-  have hKcover : ∀ z : Plane, ∃ r : Plane, |r 0|+|r 1| ≤ s ∧ z-r ∈ K := by
+  have hKcover : ∀ z : Plane, ∃ r : Plane, |r 0| + |r 1| ≤ s ∧ z-r ∈ K := by
     intro z
     obtain ⟨x,y,hxy,he⟩ := hcover (f z)
     refine ⟨![x,y],hxy,?_⟩
