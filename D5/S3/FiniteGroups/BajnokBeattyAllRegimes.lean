@@ -145,12 +145,12 @@ private theorem odd_integer_cover (t : ℤ) (ht : 0 ≤ t)
   have hzlo := (abs_le.mp hz).1
   have hzhi := (abs_le.mp hz).2
   have hS : 0 < 2*t+1 := by omega
-  rcases (show ε = 0 ∨ ε = 1 by fin_cases ε <;> simp) with rfl | rfl
+  rcases (show ε = 0 ∨ ε = 1 by fin_cases ε <;> first | exact Or.inl rfl | exact Or.inr rfl) with rfl | rfl
   · let q := (z+t)/(2*t+1)
     let w := (z+t)%(2*t+1)-t
     have hr0 := Int.emod_nonneg (z+t) (ne_of_gt hS)
     have hr1 := Int.emod_lt_of_pos (z+t) hS
-    have hdiv := Int.emod_add_ediv (z+t) (2*t+1)
+    have hdiv := Int.emod_add_mul_ediv (z+t) (2*t+1)
     have hqw : z+t = (2*t+1)*q+(w+t) := by
       dsimp [q, w]
       nlinarith [hdiv]
@@ -165,8 +165,7 @@ private theorem odd_integer_cover (t : ℤ) (ht : 0 ≤ t)
         nlinarith [hqw, hw.1]
     refine ⟨q-w, q+w, ?_, ?_, ?_⟩
     · rw [show q-w+(q+w) = 2*q by ring]
-      push_cast
-      norm_num
+      exact ZMod.intCast_eq_zero_iff_even.mpr ⟨q, by ring⟩
     · nlinarith [hqw]
     · have hh := lee_of_sum_diff (q-w) (q+w) (2*t)
           (by constructor <;> linarith [hq.1, hq.2])
@@ -178,7 +177,7 @@ private theorem odd_integer_cover (t : ℤ) (ht : 0 ≤ t)
     have hr1 : r < 2*t+1 := Int.emod_lt_of_pos z hS
     have hdiv : z = (2*t+1)*q+r := by
       dsimp [q, r]
-      nlinarith [Int.emod_add_ediv z (2*t+1)]
+      nlinarith [Int.emod_add_mul_ediv z (2*t+1)]
     have hq : -t-1 ≤ q ∧ q ≤ t := by
       constructor
       · by_contra h
@@ -189,8 +188,7 @@ private theorem odd_integer_cover (t : ℤ) (ht : 0 ≤ t)
         nlinarith
     refine ⟨q+1-r+t, q+r-t, ?_, ?_, ?_⟩
     · rw [show q+1-r+t+(q+r-t) = 2*q+1 by ring]
-      push_cast
-      norm_num
+      exact ZMod.intCast_eq_one_iff_odd.mpr ⟨q, by ring⟩
     · nlinarith [hdiv]
     · apply lee_of_sum_diff
       · constructor <;> linarith [hq.1, hq.2]
@@ -235,7 +233,7 @@ private theorem even_integer_cover (t : ℤ) (ht : 1 ≤ t)
       (((x+(y+c) : ℤ)) : ZMod 2) = ((x+y : ℤ) : ZMod 2)+(c : ZMod 2) := by push_cast; ring
       _ = ε := by rw [he]; abel
   · nlinarith [hxy]
-  · have hh := abs_add y c
+  · have hh := abs_add_le y c
     omega
 
 /- Balanced lifts are REUSED from pinned Mathlib, not assumed or re-proved. -/
@@ -287,7 +285,7 @@ private theorem odd_positive (k t : ℕ) (hk : 0 < k)
     (1, (((t : ℤ)+1 : ℤ) : ZMod (2*k))), consecutive_distinct k hk t, ?_⟩
   have hh := finite_cover k hk t ((t : ℤ)+1) (2*(t : ℤ)*((t : ℤ)+1))
     (2*(t : ℤ)+1) hkt (odd_integer_cover t (by positivity))
-  simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] using hh
+  simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one] using hh
 
 private theorem even_positive (k t : ℕ) (hk : 0 < k) (ht : 1 ≤ t)
     (hkt : (k : ℤ) ≤ 2*(t : ℤ)^2-(t : ℤ)) : PairCovers k (2*t) := by
