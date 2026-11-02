@@ -3,6 +3,7 @@ bibkey: bajnokbeatty2024cayleydiameteroriginal
 authors: B. Bajnok and W. K. Beatty
 year: 2024
 title: On the Diameter of Undirected Cayley Graphs of Finite Abelian Groups
+doi: null
 url: https://arxiv.org/abs/2406.04045v1
 claim: Original Conjecture 4.1 gives the four-clause two-generator signed-radius classification for Z2 times Z2k; Theorems 4.2–4.4 give the order bound and low regimes.
 strata_touched:

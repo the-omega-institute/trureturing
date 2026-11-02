@@ -1,6 +1,7 @@
 ---
 slug: bajnok-beatty-original-conjecture-4-1
 bibkey: bajnokbeatty2024cayleydiameteroriginal
+doi: null
 url: https://arxiv.org/abs/2406.04045v1
 triage: theorem
 motivation_gids:
@@ -40,7 +41,7 @@ A positive $k,s$ and a genuine two-element signed spanning set outside all four 
 
 ## Evidence
 
-The mathematical evidence is the compiled Lean declaration and its exact-statement and axiom report. The Blueprint describes the proof, and its Reg mirror binds the full original iff to the observed generating-pair predicate.
+The mathematical evidence is the compiled Lean declaration and its exact-statement and axiom report. The Blueprint describes the proof. The Reg mirror supplies compiled equivalence, variation, sensitivity and dependence proofs for the full original iff and its observed generating-pair predicate. Its producer assessment remains `declared_unresolved`: `IE-C050 ClosedTruthReadout`, `reason=unclassified_form`, `rule=source.observation_data`, tracked under [#25500](https://github.com/the-omega-institute/trureturing/issues/25500). The three exposed necessity helpers have `declared_validated` registrations. The consumed determinant/index supplier retains its separate unresolved `Int.natAbs` audit under [#25489](https://github.com/the-omega-institute/trureturing/issues/25489).
 
 ## Triage
 
