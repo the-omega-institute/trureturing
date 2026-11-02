@@ -56,5 +56,5 @@ internal sealed class LeeSquareCompressionDocument : IScribeDocumentDefinition
                 + "in the stated invariant-factor targets. Matching constructions and the "
                 + "transfer from abstract finite groups are separate conclusions. The source "
                 + "comparison is arXiv:2406.04045v1; the revised body has not been read, and "
-                + "no current-publication novelty or priority claim is made."))), DescribeRole.Theorem))));
+                + "no current-publication novelty or priority claim is made. The audit for arbitrary_pair_upper_bound remains unresolved at source.state_binder; see https://github.com/the-omega-institute/trureturing/issues/25572. No validated audit is claimed for that endpoint."))), DescribeRole.Theorem))));
 }

@@ -44,6 +44,6 @@ internal sealed class BajnokBeattyCayleyNecessityDocument : IScribeDocumentDefin
                     + "top strip of Bajnok–Beatty Conjecture 4.1. The source comparison is "
                     + "arXiv:2406.04045v1, Theorems 4.2–4.4; the revised paper has not been read. "
                     + "The theorem alone is not the full conjecture or a classification outside "
-                    + "this range, and it makes no claim of literature novelty."))),
+                    + "this range, and it makes no claim of literature novelty. The helper audits for sumDiff_injective (source.function_operand) and sumDiff_index (source.state_or_output) remain unresolved; see https://github.com/the-omega-institute/trureturing/issues/25572. The inherited span_pair_index audit at Int.natAbs is disclosed under https://github.com/the-omega-institute/trureturing/issues/25489. No validated audit is claimed for these unresolved bindings."))),
             DescribeRole.Theorem))));
 }
