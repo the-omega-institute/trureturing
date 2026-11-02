@@ -15,7 +15,8 @@ All intermediate helpers are private and consumed by that endpoint.
 Proof shape: content, through exact rectangle representatives and explicit
 integer-cylinder covers; the top strip consumes the existing necessity
 and sufficiency constructions. No new determinant result is claimed.
-Direct frozen project dependencies: none.
+Direct frozen project dependencies: BajnokBeattyCayleyNecessity.top_strip_necessity
+and BajnokBeattyCayleySufficiency.result.
 -/
 
 import D5.S3.FiniteGroups.BajnokBeattyCayleyNecessity

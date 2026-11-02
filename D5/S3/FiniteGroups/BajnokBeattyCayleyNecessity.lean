@@ -14,7 +14,10 @@ import Mathlib.Data.ZMod.Basic
 /- proof_shape: top_strip_necessity: content.
    escape_witness: oddLattice_cover (every affine odd coset has an exact square
    representative), and kernel_not_four (the full relation kernel is not divisible by four).
-   admission_basis: escape-witness. Direct frozen dependencies: none.
+   admission_basis: escape-witness. Direct frozen dependencies:
+   NearSquareLatticeRigidity.near_square_rigidity and NearSquareLatticeRigidity.span_pair_index.
+   The public helpers kernel_even, oddLattice_index and oddLattice_cover are
+   consumed by BajnokBeattyAllRegimes.result.
    This proves only the top-strip necessary direction, for arbitrary pairs. -/
 
 set_option autoImplicit false
