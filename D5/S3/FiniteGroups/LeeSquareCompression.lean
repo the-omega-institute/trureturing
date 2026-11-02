@@ -326,4 +326,189 @@ theorem large_index_square_lift (K : Submodule ℤ Plane) {c s : ℤ}
       nlinarith
   omega
 
+private theorem rectangle_index_bound (L : Submodule ℤ Plane) {m : ℤ}
+    (hcover : RectangleCovers L m m) : (L.toAddSubgroup.index : ℤ) ≤ m^2 := by
+  classical
+  have hm : 0 < m := by
+    obtain ⟨x,y,hx,hxm,hy,hym,_⟩ := hcover 0
+    omega
+  let f : Fin m.toNat × Fin m.toNat → Plane ⧸ L :=
+    fun a => Submodule.Quotient.mk ![(a.1 : ℤ),(a.2 : ℤ)]
+  have hf : Function.Surjective f := by
+    intro g
+    obtain ⟨z,rfl⟩ := Submodule.Quotient.mk_surjective L g
+    obtain ⟨x,y,hx,hxm,hy,hym,hmem⟩ := hcover z
+    refine ⟨(⟨x.toNat, by omega⟩,⟨y.toNat, by omega⟩), ?_⟩
+    change Submodule.Quotient.mk ![(x.toNat : ℤ),(y.toNat : ℤ)] = Submodule.Quotient.mk z
+    simp only [Int.toNat_of_nonneg hx, Int.toNat_of_nonneg hy]
+    exact (Submodule.Quotient.eq L).mpr (by simpa only [neg_sub] using L.neg_mem hmem)
+  have hi := Nat.card_le_card_of_surjective f hf
+  simp only [Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_fin] at hi
+  change Nat.card (Plane ⧸ L) ≤ _ at hi
+  have hiZ := Int.ofNat_le.mpr hi
+  push_cast at hiZ
+  rw [Int.toNat_of_nonneg (by omega)] at hiZ
+  change (Nat.card (Plane ⧸ L) : ℤ) ≤ _
+  nlinarith
+
+private theorem residue_rectangle (M : Submodule ℤ Plane) {c s : ℤ} (hc : 0 < c)
+    (hdiv : ∀ z ∈ M, c ∣ z 0 ∧ c ∣ z 1)
+    (hcover : ∀ z : Plane, ∃ r : Plane, (|r 0| ≤ s ∧ |r 1| ≤ s) ∧
+      (![(-s+(2*s+1)%c),(-s+(2*s+1)%c)] + c • z)-r ∈ M) :
+    RectangleCovers (M.comap (dilation c)) ((2*s+1)/c) ((2*s+1)/c) := by
+  intro z
+  obtain ⟨r,hr,hm⟩ := hcover z
+  let a := -s+(2*s+1)%c
+  have hrem0 : 0 ≤ (2*s+1)%c := Int.emod_nonneg _ (by omega)
+  have hremc : (2*s+1)%c < c := Int.emod_lt_of_pos _ hc
+  have he := Int.mul_ediv_add_emod (2*s+1) c
+  obtain ⟨hd0,hd1⟩ := hdiv _ hm
+  have hcoord (i : Fin 2) (hd : c ∣ (![a,a]+c • z-r) i) : c ∣ r i-a := by
+    have ht : c ∣ c*z i := dvd_mul_right c (z i)
+    have hv : (![a,a] : Plane) i = a := by fin_cases i <;> rfl
+    change c ∣ (![a,a] : Plane) i+c*z i-r i at hd
+    rw [hv] at hd
+    convert ht.sub hd using 1 <;> ring
+  obtain ⟨x,hx⟩ := hcoord 0 hd0
+  obtain ⟨y,hy⟩ := hcoord 1 hd1
+  have hb0 := abs_le.mp hr.1
+  have hb1 := abs_le.mp hr.2
+  have hx0 : 0 ≤ x := by dsimp [a] at hx; nlinarith
+  have hy0 : 0 ≤ y := by dsimp [a] at hy; nlinarith
+  have hxm : x < (2*s+1)/c := by dsimp [a] at hx; nlinarith
+  have hym : y < (2*s+1)/c := by dsimp [a] at hy; nlinarith
+  refine ⟨x,y,hx0,hxm,hy0,hym,?_⟩
+  change c • (z-![x,y]) ∈ M
+  convert hm using 1
+  ext i
+  fin_cases i
+  · change c*(z 0-x) = (-s+(2*s+1)%c)+c*z 0-r 0
+    dsimp [a] at hx
+    nlinarith
+  · change c*(z 1-y) = (-s+(2*s+1)%c)+c*z 1-r 1
+    dsimp [a] at hy
+    nlinarith
+
+private theorem mapped_index (K : Submodule ℤ Plane) :
+    (K.map sumDiff).toAddSubgroup.index = K.toAddSubgroup.index*2 := by
+  have hi := AddSubgroup.index_map_of_injective
+    (H := K.toAddSubgroup) (f := sumDiff.toAddMonoidHom) sumDiff_injective
+  change (K.map sumDiff).toAddSubgroup.index =
+    K.toAddSubgroup.index*sumDiff.range.toAddSubgroup.index at hi
+  rwa [sumDiff_index] at hi
+
+private theorem lattice_compression_bound (K : Submodule ℤ Plane) {c s : ℤ}
+    (hc : 2 ≤ c) (hs : 3 ≤ s)
+    (hdiv : ∀ z ∈ K, c ∣ z 0 ∧ c ∣ z 1)
+    (hcover : ∀ z : Plane, ∃ r : Plane, |r 0|+|r 1| ≤ s ∧ z-r ∈ K)
+    (hindex : 2*s^2 < (K.toAddSubgroup.index : ℤ)) :
+    2*(K.toAddSubgroup.index : ℤ) ≤ (c*((2*s+1)/c))^2 := by
+  let M := K.map sumDiff
+  have hMdiv : ∀ z ∈ M, c ∣ z 0 ∧ c ∣ z 1 := by
+    rintro z ⟨w,hw,rfl⟩
+    exact ⟨(hdiv w hw).1.add (hdiv w hw).2,
+      (hdiv w hw).1.sub (hdiv w hw).2⟩
+  have hrect : RectangleCovers (M.comap (dilation c)) ((2*s+1)/c) ((2*s+1)/c) := by
+    apply residue_rectangle M (by omega) hMdiv
+    rcases Int.even_or_odd c with heven | hodd
+    · intro z
+      apply covered_range K hcover
+      obtain ⟨d,hd⟩ := heven
+      refine ⟨(-s+(2*s+1)%c)+d*(z 0+z 1), ?_⟩
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
+        Matrix.cons_val_one]
+      rw [hd]
+      ring
+    · have hc3 : 3 ≤ c := by obtain ⟨d,hd⟩ := hodd; omega
+      intro z
+      exact large_index_square_lift K hc3 hodd hs hdiv hcover hindex _
+  have hb := rectangle_index_bound _ hrect
+  have hi := scaled_index M (c := c) (by omega) hMdiv
+  have hiZ := congrArg (fun n : ℕ => (n : ℤ)) hi
+  have hmap := congrArg (fun n : ℕ => (n : ℤ)) (mapped_index K)
+  push_cast at hiZ hmap
+  rw [abs_of_pos (show 0 < c by omega)] at hiZ
+  have hb' := mul_le_mul_of_nonneg_right hb (sq_nonneg c)
+  change (M.toAddSubgroup.index : ℤ) = _ at hmap
+  nlinarith
+
+/-- Uniform upper bound for every signed covering pair in the invariant-factor
+target, including the exceptional odd-divisor constraint above the baseline. -/
+theorem arbitrary_pair_upper_bound {c k : ℕ} {s : ℤ}
+    (hc : 2 ≤ c) (_hk : 1 ≤ k) (hs : 3 ≤ s) (a b : Target c k)
+    (hcover : ∀ g : Target c k, ∃ x y : ℤ,
+      |x|+|y| ≤ s ∧ x • a+y • b = g) :
+    (c : ℤ)^2*k ≤ 2*s^2 ∨
+      (Odd (c : ℤ) ∧ (c : ℤ) ∣ 2*s+1 ∧
+        2*((c : ℤ)^2*k) ≤ (2*s+1)^2-(c : ℤ)^2) := by
+  let f : Plane →+ Target c k := {
+    toFun := fun z => z 0 • a+z 1 • b
+    map_zero' := by simp
+    map_add' := by
+      intro z w
+      change (z 0+w 0) • a+(z 1+w 1) • b =
+        (z 0 • a+z 1 • b)+(w 0 • a+w 1 • b)
+      rw [add_zsmul, add_zsmul]
+      abel }
+  have hf : Function.Surjective f := by
+    intro g
+    obtain ⟨x,y,_,he⟩ := hcover g
+    exact ⟨![x,y],he⟩
+  let K := f.toIntLinearMap.ker
+  have hKdiv : ∀ z ∈ K, (c : ℤ) ∣ z 0 ∧ (c : ℤ) ∣ z 1 := by
+    intro z hz
+    exact kernel_coordinates_dvd (by omega) f hf hz
+  have hKcover : ∀ z : Plane, ∃ r : Plane, |r 0|+|r 1| ≤ s ∧ z-r ∈ K := by
+    intro z
+    obtain ⟨x,y,hxy,he⟩ := hcover (f z)
+    refine ⟨![x,y],hxy,?_⟩
+    change f (z-![x,y]) = 0
+    rw [map_sub]
+    change f z-(x • a+y • b) = 0
+    rw [he, sub_self]
+  have hi : (K.toAddSubgroup.index : ℤ) = (c : ℤ)^2*k := by
+    exact_mod_cast kernel_index f hf
+  by_cases hlow : (c : ℤ)^2*k ≤ 2*s^2
+  · exact Or.inl hlow
+  right
+  have hcomp := lattice_compression_bound K (c := c) (by exact_mod_cast hc) hs
+    hKdiv hKcover (by omega)
+  rw [hi] at hcomp
+  let m := (2*s+1)/(c : ℤ)
+  let r := (2*s+1)%(c : ℤ)
+  have hcZ : 2 ≤ (c : ℤ) := by exact_mod_cast hc
+  have hm : 0 ≤ m := Int.ediv_nonneg (by omega) (by omega)
+  have hr0 : 0 ≤ r := Int.emod_nonneg _ (by omega)
+  have hrc : r < c := Int.emod_lt_of_pos _ (by omega)
+  have hn : (c : ℤ)*m+r = 2*s+1 := Int.mul_ediv_add_emod _ _
+  have hr : r = 0 := by
+    by_contra hne
+    have hr1 : 1 ≤ r := by omega
+    have ht : 0 ≤ (c : ℤ)*m := mul_nonneg (by omega) hm
+    have hu : (c : ℤ)*m ≤ 2*s := by omega
+    have hprod := mul_nonneg (show 0 ≤ 2*s-(c : ℤ)*m by omega)
+      (show 0 ≤ 2*s+(c : ℤ)*m by positivity)
+    change 2*((c : ℤ)^2*k) ≤ ((c : ℤ)*m)^2 at hcomp
+    nlinarith
+  have hn' : (c : ℤ)*m = 2*s+1 := by omega
+  have hoddprod : Odd ((c : ℤ)*m) := by rw [hn']; exact ⟨s, by ring⟩
+  have hcodd := (Int.odd_mul.mp hoddprod).1
+  have hmodd := (Int.odd_mul.mp hoddprod).2
+  refine ⟨hcodd, ⟨m, hn'.symm⟩, ?_⟩
+  have hkbound : 2*(k : ℤ) ≤ m^2 := by
+    apply (mul_le_mul_iff_right₀ (sq_pos_of_pos (show 0 < (c : ℤ) by omega))).mp
+    change 2*((c : ℤ)^2*k) ≤ ((c : ℤ)*m)^2 at hcomp
+    nlinarith only [hcomp]
+  have hround : 2*(k : ℤ) ≤ m^2-1 := by
+    obtain ⟨d,hd⟩ := hmodd
+    have heven : Even (m^2-1) := by
+      refine ⟨2*d*(d+1),?_⟩
+      rw [hd]
+      ring
+    obtain ⟨e,he⟩ := heven
+    omega
+  have hbound := mul_le_mul_of_nonneg_left hround (sq_nonneg (c : ℤ))
+  have hsq := congrArg (fun x : ℤ => x^2) hn'
+  nlinarith only [hbound, hsq]
+
 end D5.S3.FiniteGroups.LeeSquareCompression
