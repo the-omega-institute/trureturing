@@ -11,6 +11,12 @@ import Mathlib.Data.ZMod.Basic
 
 /-! The affine odd coset and its actual relation lattice for arbitrary generating pairs. -/
 
+/- proof_shape: top_strip_necessity: content.
+   escape_witness: oddLattice_cover (every affine odd coset has an exact square
+   representative), and kernel_not_four (the full relation kernel is not divisible by four).
+   admission_basis: escape-witness. Direct frozen dependencies: none.
+   This proves only the top-strip necessary direction, for arbitrary pairs. -/
+
 set_option autoImplicit false
 
 namespace D5.S3.FiniteGroups.BajnokBeattyCayleyNecessity
@@ -104,7 +110,9 @@ private theorem kernel_not_four {k : ℕ} (f : Plane →+ Target k)
   rw [he, map_nsmul] at hh
   change (2 : ℕ) • (f ![x, y]).1 = 1 at hh
   have htwo : (2 : ZMod 2) = 0 := by decide
-  simp only [nsmul_eq_mul, htwo, zero_mul] at hh
+  rw [nsmul_eq_mul] at hh
+  change (2 : ZMod 2) * (f ![x, y]).1 = 1 at hh
+  rw [htwo, zero_mul] at hh
   exact zero_ne_one hh
 
 private theorem sumDiff_injective : Function.Injective sumDiff := by
@@ -114,7 +122,11 @@ private theorem sumDiff_injective : Function.Injective sumDiff := by
   change x 0 + x 1 = y 0 + y 1 at h0
   change x 0 - x 1 = y 0 - y 1 at h1
   ext i
-  fin_cases i <;> omega
+  fin_cases i
+  · change x 0 = y 0
+    omega
+  · change x 1 = y 1
+    omega
 
 private theorem sumDiff_range : sumDiff.range =
     Submodule.span ℤ (Set.range ![![(1 : ℤ), 1], ![(1 : ℤ), -1]]) := by
@@ -208,5 +220,99 @@ private theorem oddLattice_cover {k : ℕ} (f : Plane →+ Target k) {t : ℤ}
         (z 0 - t - (z 1 - t)) - w 1
       omega
   rw [he, map_sub, hfw, sub_self]
+
+private def fourPlane : Submodule ℤ Plane where
+  carrier := {z | 4 ∣ z 0 ∧ 4 ∣ z 1}
+  zero_mem' := ⟨dvd_zero _, dvd_zero _⟩
+  add_mem' hx hy := ⟨dvd_add hx.1 hy.1, dvd_add hx.2 hy.2⟩
+  smul_mem' c z hz := ⟨dvd_mul_of_dvd_right hz.1 c, dvd_mul_of_dvd_right hz.2 c⟩
+
+private theorem hom_top_strip_necessity {k : ℕ} {t r : ℤ}
+    (ht : 1 ≤ t) (hr : 0 ≤ r) (hrt : r < t)
+    (hk : (k : ℤ) = 2 * t ^ 2 - r)
+    (f : Plane →+ Target k) (hcover : LeeCovers f (2*t)) :
+    2 ∣ r ∧ (Odd t → 4 ∣ r) := by
+  have hf : Function.Surjective f := fun g => by
+    obtain ⟨z, _, hz⟩ := hcover g
+    exact ⟨z, hz⟩
+  have hkpos : 0 < k := by
+    have : (0 : ℤ) < k := by nlinarith [sq_nonneg (t-1)]
+    exact_mod_cast this
+  have hi : ((oddLattice f).toAddSubgroup.index : ℤ) = (2*t)^2 - 2*r := by
+    rw [oddLattice_index hkpos f hf]
+    push_cast
+    nlinarith
+  obtain ⟨a, b, ε, ha, han, hb, hbn, hε, hab, hL⟩ := near_square_rigidity
+    (oddLattice f) (by omega) (by omega) (by omega) hi (oddLattice_cover f hcover)
+  have hu : ![2*t, -ε*b] ∈ oddLattice f := by
+    rw [hL]
+    exact Submodule.subset_span ⟨0, rfl⟩
+  have hv : ![-a, ε*(2*t)] ∈ oddLattice f := by
+    rw [hL]
+    exact Submodule.subset_span ⟨1, rfl⟩
+  have h2b : 2 ∣ b := by
+    have h := oddLattice_parity f hf hu
+    change 2 ∣ 2*t + -ε*b at h
+    rcases hε with rfl | rfl <;> omega
+  have h2a : 2 ∣ a := by
+    have h := oddLattice_parity f hf hv
+    change 2 ∣ -a + ε*(2*t) at h
+    rcases hε with rfl | rfl <;> omega
+  obtain ⟨u, hau⟩ := h2a
+  obtain ⟨v, hbv⟩ := h2b
+  have hrprod : r = 2*(u*v) := by
+    rw [hau, hbv] at hab
+    nlinarith [hab]
+  refine ⟨⟨u*v, hrprod⟩, ?_⟩
+  intro htodd
+  by_contra hr4
+  have huodd : u % 2 = 1 := by
+    by_contra h
+    have hu2 : 2 ∣ u := by omega
+    obtain ⟨w, hw⟩ := hu2
+    apply hr4
+    rw [hw] at hrprod
+    exact ⟨w*v, by nlinarith⟩
+  have hvodd : v % 2 = 1 := by
+    by_contra h
+    have hv2 : 2 ∣ v := by omega
+    obtain ⟨w, hw⟩ := hv2
+    apply hr4
+    rw [hw] at hrprod
+    exact ⟨u*w, by nlinarith⟩
+  have htmod : t % 2 = 1 := by obtain ⟨w, hw⟩ := htodd; omega
+  have hle : oddLattice f ≤ fourPlane.comap sumDiff := by
+    rw [hL]
+    apply Submodule.span_le.mpr
+    rintro z ⟨i, rfl⟩
+    fin_cases i
+    · change 4 ∣ 2*t + -ε*b ∧ 4 ∣ 2*t - -ε*b
+      rcases hε with rfl | rfl <;> constructor <;> omega
+    · change 4 ∣ -a + ε*(2*t) ∧ 4 ∣ -a - ε*(2*t)
+      rcases hε with rfl | rfl <;> constructor <;> omega
+  apply kernel_not_four f hf
+  intro z hz
+  have hzmem : z ∈ (oddLattice f).map sumDiff := by
+    rw [oddLattice_map f hf]
+    exact hz
+  obtain ⟨w, hw, rfl⟩ := hzmem
+  exact hle hw
+
+/-- Every signed Cayley pair covering the top strip satisfies the necessary congruences. -/
+theorem top_strip_necessity {k : ℕ} {t r : ℤ}
+    (ht : 1 ≤ t) (hr : 0 ≤ r) (hrt : r < t)
+    (hk : (k : ℤ) = 2 * t ^ 2 - r)
+    (a b : Target k)
+    (hcover : ∀ g : Target k, ∃ x y : ℤ,
+      |x| + |y| ≤ 2*t ∧ x • a + y • b = g) :
+    2 ∣ r ∧ (Odd t → 4 ∣ r) := by
+  let f : Plane →+ Target k := {
+    toFun := fun z => z 0 • a + z 1 • b
+    map_zero' := by simp
+    map_add' := by intro z w; simp only [Pi.add_apply, add_zsmul]; abel }
+  apply hom_top_strip_necessity ht hr hrt hk f
+  intro g
+  obtain ⟨x, y, hxy, he⟩ := hcover g
+  exact ⟨![x,y], hxy, he⟩
 
 end D5.S3.FiniteGroups.BajnokBeattyCayleyNecessity

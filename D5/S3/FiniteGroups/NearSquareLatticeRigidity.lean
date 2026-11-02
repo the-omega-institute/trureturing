@@ -15,6 +15,14 @@ import Mathlib.Tactic
 
 /-! Square covering rigidity in the integer plane, measured by the actual finite quotient. -/
 
+/- proof_shape: span_pair_index: bind-only; consumers: index_dvd_det, span_eq_of_det,
+   BajnokBeattyCayleyNecessity.sumDiff_index.
+   proof_shape: near_square_rigidity: content.
+   escape_witness: rigid_vectors (the least positive and negative column displacements
+   force their sum to be n and one horizontal displacement to be n).
+   admission_basis: escape-witness. Direct frozen dependencies: none.
+   The determinant-index identity is supplied by pinned Mathlib; it is not new content. -/
+
 set_option autoImplicit false
 
 namespace D5.S3.FiniteGroups.NearSquareLatticeRigidity
@@ -76,7 +84,10 @@ private theorem span_eq_of_det (L : Submodule ℤ Plane) {u v : Plane}
   letI : L.toAddSubgroup.FiniteIndex := ⟨hidx⟩
   have he := AddSubgroup.eq_of_index_dvd_index
     (H := (Submodule.span ℤ (Set.range ![u, v])).toAddSubgroup)
-    (K := L.toAddSubgroup) hle (by rw [span_pair_index u v hd, hi])
+    (K := L.toAddSubgroup) hle (by
+      rw [span_pair_index u v hd]
+      change (det2 u v).natAbs ∣ L.toAddSubgroup.index
+      rw [hi])
   exact Submodule.toAddSubgroup_injective he.symm
 
 private theorem positive_multiple_eq {d D N : ℤ} (hd : 0 < d) (hD : 0 < D)
@@ -88,8 +99,8 @@ private theorem positive_multiple_eq {d D N : ℤ} (hd : 0 < d) (hD : 0 < D)
   simp [this]
 
 /-- The two adjacent-column intervals must overlap or touch. -/
-private theorem adjacent_intervals {n b c : ℤ} (hn : 0 < n)
-    (hb : 0 < b) (hc : 0 < c) (hc' : c < n)
+private theorem adjacent_intervals {n b c : ℤ} (_hn : 0 < n)
+    (_hb : 0 < b) (hc : 0 < c) (hc' : c < n)
     (h : ∀ y : ℤ, 0 ≤ y → y < n → y ≤ n - 1 - b ∨ c ≤ y) :
     b + c ≤ n := by
   by_contra hbc
