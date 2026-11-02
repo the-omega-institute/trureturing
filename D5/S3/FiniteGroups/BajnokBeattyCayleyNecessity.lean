@@ -58,7 +58,7 @@ private theorem modTwo_surjective (k : ℕ) : Function.Surjective (modTwo k) := 
   · rfl
   · exact ha
 
-private theorem kernel_even {k : ℕ} (f : Plane →+ Target k)
+theorem kernel_even {k : ℕ} (f : Plane →+ Target k)
     (hf : Function.Surjective f) {z : Plane} (hz : f z = 0) :
     2 ∣ z 0 ∧ 2 ∣ z 1 := by
   let g := (modTwo k).comp f
@@ -163,7 +163,7 @@ private theorem oddLattice_map {k : ℕ} (f : Plane →+ Target k)
       fin_cases i <;> simp [sumDiff] <;> omega
     exact ⟨![x+y, x-y], by change f (sumDiff _) = 0; rw [he]; exact hz, he⟩
 
-private theorem oddLattice_index {k : ℕ} (hk : 0 < k) (f : Plane →+ Target k)
+theorem oddLattice_index {k : ℕ} (hk : 0 < k) (f : Plane →+ Target k)
     (hf : Function.Surjective f) : (oddLattice f).toAddSubgroup.index = 2 * k := by
   have hi := AddSubgroup.index_map_of_injective
     (H := (oddLattice f).toAddSubgroup) (f := sumDiff.toAddMonoidHom) sumDiff_injective
@@ -183,7 +183,7 @@ private theorem oddLattice_parity {k : ℕ} (f : Plane →+ Target k)
   have he := (kernel_even f hf hz).1
   simpa [sumDiff] using he
 
-private theorem oddLattice_cover {k : ℕ} (f : Plane →+ Target k) {t : ℤ}
+theorem oddLattice_cover {k : ℕ} (f : Plane →+ Target k) {t : ℤ}
     (hcover : LeeCovers f (2 * t)) : RectangleCovers (oddLattice f) (2*t) (2*t) := by
   have hf : Function.Surjective f := fun g => by obtain ⟨z, _, hz⟩ := hcover g; exact ⟨z, hz⟩
   intro z
