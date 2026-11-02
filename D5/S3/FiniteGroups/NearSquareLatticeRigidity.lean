@@ -228,7 +228,7 @@ private theorem rigid_vectors (L : Submodule ℤ Plane) {n δ : ℤ}
       · convert L.sub_mem hu hv using 1 <;> ext i <;> fin_cases i <;> simp [hr] <;> omega
 
 /-- Near maximal square covers force a two-vector lattice basis, with at most one reflection. -/
-theorem near_square_rigidity (L : Submodule ℤ Plane) {n δ : ℤ}
+theorem near_square_rigidity {n δ : ℤ} (L : Submodule ℤ Plane)
     (hn : 2 ≤ n) (hδ : 0 ≤ δ) (hδn : δ < n)
     (hindex : (L.toAddSubgroup.index : ℤ) = n ^ 2 - δ)
     (hcover : RectangleCovers L n n) :

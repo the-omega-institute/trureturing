@@ -299,7 +299,7 @@ private theorem hom_top_strip_necessity {k : ℕ} {t r : ℤ}
   exact hle hw
 
 /-- Every signed Cayley pair covering the top strip satisfies the necessary congruences. -/
-theorem top_strip_necessity {k : ℕ} {t r : ℤ}
+theorem top_strip_necessity {t r : ℤ} {k : ℕ}
     (ht : 1 ≤ t) (hr : 0 ≤ r) (hrt : r < t)
     (hk : (k : ℤ) = 2 * t ^ 2 - r)
     (a b : Target k)
