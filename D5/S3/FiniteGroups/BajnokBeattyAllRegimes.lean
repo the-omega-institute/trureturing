@@ -24,6 +24,9 @@ import Mathlib.Data.ZMod.ValMinAbs
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic
 
+/-! The original four-regime classification, using arbitrary-pair necessity
+and the uniform sufficient construction in the top strip. -/
+
 namespace D5.S3.FiniteGroups.BajnokBeattyAllRegimes
 
 open NearSquareLatticeRigidity BajnokBeattyCayleyNecessity
@@ -330,10 +333,8 @@ private theorem top_positive (k t : ℕ) (hk : 0 < k) (ht : 1 ≤ t)
   rw [hmodulus] at hh
   simpa only [PairCovers, Target, Nat.cast_mul, Nat.cast_ofNat] using hh
 
-/- The sole proposed public mathematical endpoint. All four clauses and all
-positive k,s are literal. Known low cases and arithmetic wrappers have real
-consumers above; none is proposed as independent novelty or a separate freeze.
-The statement uses the original four regimes without additional assumptions. -/
+/-- The literal original Conjecture 4.1, including every positive k and s
+and the strict lower edge of both even top-strip regimes. -/
 theorem result (k s : ℕ) (hk : 0 < k) (hs : 0 < s) :
     (∃ a b : ZMod 2 × ZMod (2*k), a ≠ b ∧ ∀ g, ∃ x y : ℤ,
       g = x • a + y • b ∧ |x|+|y| ≤ (s : ℤ)) ↔

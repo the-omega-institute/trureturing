@@ -114,10 +114,10 @@ private theorem sampleMap_surjective : Function.Surjective sampleMap := by
 private theorem sampleMap_cover : LeeCovers sampleMap (2 * (1 : ℤ)) := by
   rintro ⟨a, b⟩
   fin_cases a <;> fin_cases b
-  · exact ⟨![0, 0], by norm_num, by norm_num [sampleMap]⟩
-  · exact ⟨![0, 1], by norm_num, by norm_num [sampleMap]⟩
-  · exact ⟨![1, 0], by norm_num, by norm_num [sampleMap]⟩
-  · exact ⟨![1, 1], by norm_num, by norm_num [sampleMap]⟩
+  · exact ⟨![0, 0], by norm_num, by norm_num [sampleMap] <;> rfl⟩
+  · exact ⟨![0, 1], by norm_num, by norm_num [sampleMap] <;> rfl⟩
+  · exact ⟨![1, 0], by norm_num, by norm_num [sampleMap] <;> rfl⟩
+  · exact ⟨![1, 1], by norm_num, by norm_num [sampleMap] <;> rfl⟩
 
 abbrev kernelSignature : Signature where
   Params := Unit
