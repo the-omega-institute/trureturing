@@ -1,0 +1,3 @@
+WIP: compile arbitrary-field unitriangular Lang inverse
+
+Scoped Lean build and report pass for the actual Uplus Lang criterion. Parent review remains required before freeze or publication.
