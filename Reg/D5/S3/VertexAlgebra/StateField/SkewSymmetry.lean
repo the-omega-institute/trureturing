@@ -72,6 +72,18 @@ theorem bounded_source_bridge :
     (type_of% (@reversal_bounded V _ _)) ↔ (boundedArena (V := V)).Law boundedReadout :=
   Iff.rfl
 
+def involutiveArena : Arena where
+  signature := equalitySignature (HahnSeries ℤ V)
+  Law R := ∀ (T : Module.End ℂ V) (s : HahnSeries ℤ V),
+    R.readout () () (reversal T (reversal T s), s)
+
+/-- Exact reconstruction only; full-family realization and dependence remain
+unregistered under the source owner's issue #21836. No fiber is discarded. -/
+theorem involutive_source_bridge :
+    (type_of% (@reversal_involutive V _ _)) ↔
+      (involutiveArena (V := V)).Law (equalityReadout (HahnSeries ℤ V)) :=
+  Iff.rfl
+
 /-- A degenerate fiber really has constant equality readout. This is an audit
 obstruction for this attempted per-fiber arena, not a restriction on skew symmetry. -/
 theorem degenerate_equality_readout (W : Type u) [Subsingleton W] :

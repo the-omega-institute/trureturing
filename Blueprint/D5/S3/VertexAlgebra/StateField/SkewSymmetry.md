@@ -8,6 +8,8 @@ Let V be any complex module and A a StateFieldVertexAlgebra. The normalized mode
 
 The reversal construction uses the original Hahn-series support: at exponent k, only finitely many j can have s_(k-j) nonzero, and the result is zero below the original order. Thus exp(zT) means the coefficient convolution with T^j/j!, never a numerical exponential or a nilpotence premise.
 
+Applying this reversal twice recovers every lower-bounded Hahn series for any complex-linear endomorphism T. Before summing, a nonzero raw double term at indices j,l requires j+l <= k-order(s). Hence the actual joint support lies in a finite triangle. Expand the inner reversal using its finite support, regroup by n=j+l, and use the coefficient of exp(X)exp(-X)=1 over the complex scalars. The diagonal operator is T^n; only n=0 survives. This includes coefficients below order(s), the zero series, the zero module and nonnilpotent T. It asserts no inequality between the orders of the two series, since the order convention for zero would invalidate that claim.
+
 For the actual lattice construction use A=actualVertexAlgebra(D), its original state-field Y, vacuum and charge-sensitive translation. For charges alpha,beta and arbitrary oscillator descendants u,v, canonical(D,alpha,beta,u)_n v equals the finite sum of (-1)^(n+j+1)/j! times sectorT(D,alpha+beta)^j applied to canonical(D,beta,alpha,v)_(n+j) u. The equality beta+alpha=alpha+beta identifies the output label. Inclusion into the full carrier, single_canonical, and induction from single_sectorT transport the entire translation power, then projection recovers the charge-sector statement. This exact specialization is compiled transient evidence and introduces no orphan binding declaration. It preserves the actual canonical field rather than replacing it by a cocycle model.
 
 No positivity, nonsingularity, homogeneous or primary restriction is imposed. Rank zero, zero states, the vacuum and arbitrary translation descendants remain in scope. This standard algebraic law is not a claim of literature novelty, coherent tensor-category braiding, a Monster realization, analytic CFT, string theory or AdS/CFT completion.
@@ -72,7 +74,19 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/SkewSymmetry.reversal`
 
 A Hahn series with the supported convolution coefficients. This uses no numerical operator exponential or local nilpotence.
 
-**Theorem 1.6 (All-state skew symmetry).**
+**Theorem 1.6 (Reversal on arbitrary supported series is an involution).**
+
+Lean statement: `D5/S3/VertexAlgebra/StateField/SkewSymmetry.reversal_involutive`
+
+*Proof.* Machine-checked in Lean as `D5/S3/VertexAlgebra/StateField/SkewSymmetry.reversal_involutive` (`✓ std3`). ∎
+
+*Citation.* Atsushi Matsuo; Kiyokazu Nagatomo (1997). *On axioms for a vertex algebra and the locality of quantum fields*. URL: <https://arxiv.org/abs/hep-th/9706118v1>.
+
+*Commentary.*
+
+For every complex module V, every complex-linear endomorphism T and every Hahn series s indexed by the integers, reversal T (reversal T s) = s. The support proof concerns the raw two-index composition before cancellation. The classical scalar exponential inverse identity is reused from pinned mathlib; no finite-dimensionality, topology or local nilpotence is assumed.
+
+**Theorem 1.7 (All-state skew symmetry).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/SkewSymmetry.skew_symmetry`
 
@@ -95,5 +109,6 @@ Sources are Matsuo-Nagatomo, hep-th/9706118, and Bakalov-Kac, math/0402315. The 
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/SkewSymmetry.reversalTerm`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/SkewSymmetry.reversal_bounded`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/SkewSymmetry.reversal_finite`
+- Truth anchor: `D5/S3/VertexAlgebra/StateField/SkewSymmetry.reversal_involutive`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/SkewSymmetry.skew_symmetry`
 - Dependency: [D5/S3/VertexAlgebra/LatticeActualVertexAlgebra](../LatticeActualVertexAlgebra.md)
