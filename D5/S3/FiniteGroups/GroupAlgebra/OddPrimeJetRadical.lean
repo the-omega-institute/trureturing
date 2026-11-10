@@ -34,56 +34,56 @@ def commutantAlgebra (q : K →ₗ[F] K) : Subalgebra F (Module.End F V) where
 
 variable (q : K →ₗ[F] K) (hq : q 1 = 0)
 
-def leadingScalar (q : K →ₗ[F] K) (x : commutantAlgebra (p := p) q) : K := coefficientZero (p := p) (x.val (constantLinear (p := p) 1))
+def leadingScalar (q : K →ₗ[F] K) (x : commutantAlgebra (p := p) (K := K) q) : K := coefficientZero (p := p) (K := K) (x.val (constantLinear (p := p) (K := K) 1))
 
 
-private theorem constant_action (X : (commutantAlgebra (p := p) q)) (z : K) :
-    X.val (constantLinear (p := p) z) = constantLinear (p := p) (leadingScalar (p := p) q X * z) := by
-  obtain ⟨c,T,hc,he⟩ := (actual_commutant_normal_form q hq X.val).mp X.property
-  have hlead : leadingScalar (p := p) q X = c (leadingIndex (p := p)) := by
-    simp [leadingScalar (p := p), he, toeplitzDegree_constant, coefficientZero (p := p), constantLinear (p := p)]
-  rw [he, toeplitzDegree_constant, hlead]
+private theorem constant_action (X : (commutantAlgebra (p := p) (K := K) q)) (z : K) :
+    X.val (constantLinear (p := p) (K := K) z) = constantLinear (p := p) (K := K) (leadingScalar (p := p) (K := K) q X * z) := by
+  obtain ⟨c,T,hc,he⟩ := (actual_commutant_normal_form (p := p) (K := K) q hq X.val).mp X.property
+  have hlead : leadingScalar (p := p) (K := K) q X = c (leadingIndex (p := p)) := by
+    simp [leadingScalar (p := p) (K := K), he, toeplitzDegree_constant (p := p) (K := K), coefficientZero (p := p) (K := K), constantLinear (p := p) (K := K)]
+  rw [he, toeplitzDegree_constant (p := p) (K := K), hlead]
 
 /-- Restriction to the constant line gives the actual leading ring homomorphism. -/
-def leadingHom : (commutantAlgebra (p := p) q) →+* K where
-  toFun := leadingScalar (p := p) q
-  map_one' := by simp [leadingScalar (p := p), coefficientZero (p := p), constantLinear (p := p)]
-  map_zero' := by simp [leadingScalar (p := p)]
-  map_add' X Y := by simp [leadingScalar (p := p)]
+def leadingHom : (commutantAlgebra (p := p) (K := K) q) →+* K where
+  toFun := leadingScalar (p := p) (K := K) q
+  map_one' := by simp [leadingScalar (p := p) (K := K), coefficientZero (p := p) (K := K), constantLinear (p := p) (K := K)]
+  map_zero' := by simp [leadingScalar (p := p) (K := K)]
+  map_add' X Y := by simp [leadingScalar (p := p) (K := K)]
   map_mul' X Y := by
-    change coefficientZero (p := p) (X.val (Y.val (constantLinear (p := p) 1))) = _
+    change coefficientZero (p := p) (K := K) (X.val (Y.val (constantLinear (p := p) (K := K) 1))) = _
     rw [constant_action (p := p) q hq Y, mul_one, constant_action (p := p) q hq X]
-    simp [coefficientZero (p := p), constantLinear (p := p)]
+    simp [coefficientZero (p := p) (K := K), constantLinear (p := p) (K := K)]
 
 /-- The leading-zero ideal of the actual commutant. -/
-def radical : Ideal (commutantAlgebra (p := p) q) := (leadingHom (p := p) q hq).ker
+def radical : Ideal (commutantAlgebra (p := p) (K := K) q) := (leadingHom (p := p) (K := K) q hq).ker
 
-private theorem radical_constants (X : (commutantAlgebra (p := p) q)) (hX : X ∈ radical (p := p) q hq) (z : K) :
-    X.val (constantLinear (p := p) z) = 0 := by
+private theorem radical_constants (X : (commutantAlgebra (p := p) (K := K) q)) (hX : X ∈ radical (p := p) (K := K) q hq) (z : K) :
+    X.val (constantLinear (p := p) (K := K) z) = 0 := by
   rw [constant_action (p := p) q hq]
-  change leadingScalar (p := p) q X = 0 at hX
+  change leadingScalar (p := p) (K := K) q X = 0 at hX
   simp [hX]
 
-private theorem commutes_derivative (X : (commutantAlgebra (p := p) q)) (v : V) : X.val (D v) = D (X.val v) :=
-  ((actual_commutant_generated_bridge q hq X.val).mp X.property).1 v
+private theorem commutes_derivative (X : (commutantAlgebra (p := p) (K := K) q)) (v : V) : X.val (D v) = D (X.val v) :=
+  ((actual_commutant_generated_bridge (p := p) (K := K) q hq X.val).mp X.property).1 v
 
-private theorem radical_normal_form (X : (commutantAlgebra (p := p) q)) (hX : X ∈ radical (p := p) q hq) :
+private theorem radical_normal_form (X : (commutantAlgebra (p := p) (K := K) q)) (hX : X ∈ radical (p := p) (K := K) q hq) :
     ∃ (c : Fin p → K) (T : K →ₗ[F] K), c 0 = 0 ∧
-      c (leadingIndex (p := p)) = 0 ∧ X.val = toeplitzDegree c T := by
-  obtain ⟨c,T,hc,he⟩ := (actual_commutant_normal_form q hq X.val).mp X.property
+      c (leadingIndex (p := p)) = 0 ∧ X.val = toeplitzDegree (p := p) (K := K) c T := by
+  obtain ⟨c,T,hc,he⟩ := (actual_commutant_normal_form (p := p) (K := K) q hq X.val).mp X.property
   refine ⟨c,T,hc,?_,he⟩
-  change leadingScalar (p := p) q X = 0 at hX
-  simpa [leadingScalar (p := p), he, toeplitzDegree_constant, coefficientZero (p := p), constantLinear (p := p)] using hX
+  change leadingScalar (p := p) (K := K) q X = 0 at hX
+  simpa [leadingScalar (p := p) (K := K), he, toeplitzDegree_constant (p := p) (K := K), coefficientZero (p := p) (K := K), constantLinear (p := p) (K := K)] using hX
 
 /-- The leading-zero ideal is commutative even though its ambient algebra need not be. -/
-theorem radical_commute (X Y : (commutantAlgebra (p := p) q)) (hX : X ∈ radical (p := p) q hq) (hY : Y ∈ radical (p := p) q hq) :
+theorem radical_commute (X Y : (commutantAlgebra (p := p) (K := K) q)) (hX : X ∈ radical (p := p) (K := K) q hq) (hY : Y ∈ radical (p := p) (K := K) q hq) :
     Commute X Y := by
   obtain ⟨c,T,hc,hcl,heX⟩ := radical_normal_form (p := p) q hq X hX
   obtain ⟨d,U,hd,hdl,heY⟩ := radical_normal_form (p := p) q hq Y hY
   change X * Y = Y * X
   apply Subtype.ext
   change X.val * Y.val = Y.val * X.val
-  rw [heX, heY, toeplitzDegree_mul, toeplitzDegree_mul]
+  rw [heX, heY, toeplitzDegree_mul (p := p) (K := K), toeplitzDegree_mul (p := p) (K := K)]
   have hf : productFamily c d = productFamily d c := by
     funext j
     unfold productFamily
@@ -98,19 +98,19 @@ theorem radical_commute (X Y : (commutantAlgebra (p := p) q)) (hX : X ∈ radica
     zero_add, add_zero, hf, ht]
 
 /-- Each actual radical element is p-nilpotent, using the derivative-filtration supplier. -/
-theorem radical_element_pow (X : (commutantAlgebra (p := p) q)) (hX : X ∈ radical (p := p) q hq) : X ^ p = 0 := by
+theorem radical_element_pow (X : (commutantAlgebra (p := p) (K := K) q)) (hX : X ∈ radical (p := p) (K := K) q hq) : X ^ p = 0 := by
   apply Subtype.ext
-  exact nilpotent_of_constants_zero X.val (commutes_derivative (p := p) q hq X)
+  exact nilpotent_of_constants_zero (p := p) (K := K) X.val (commutes_derivative (p := p) q hq X)
     (radical_constants (p := p) q hq X hX)
 
-private def vanishingIdeal (r : ℕ) : Ideal (commutantAlgebra (p := p) q) where
+private def vanishingIdeal (r : ℕ) : Ideal (commutantAlgebra (p := p) (K := K) q) where
   carrier := {X | ∀ v : V, (D ^ r) v = 0 → X.val v = 0}
   zero_mem' := by intro v hv; rfl
   add_mem' := by intro X Y hX hY v hv; simp [hX v hv, hY v hv]
   smul_mem' := by intro X Y hY v hv; change X.val (Y.val v) = 0; rw [hY v hv, map_zero]
 
 private theorem radical_pow_vanish (r : ℕ) :
-    radical (p := p) q hq ^ r ≤ vanishingIdeal (p := p) q r := by
+    radical (p := p) (K := K) q hq ^ r ≤ vanishingIdeal (p := p) q r := by
   induction r with
   | zero =>
       intro X hX v hv
@@ -124,13 +124,13 @@ private theorem radical_pow_vanish (r : ℕ) :
         rw [← commutes_derivative (p := p) q hq Y]
         apply ih hY
         simpa only [pow_succ, Module.End.mul_apply] using hv
-      have he : Y.val v = constantLinear (p := p) ((Y.val v : K[X]).coeff 0) :=
+      have he : Y.val v = constantLinear (p := p) (K := K) ((Y.val v : K[X]).coeff 0) :=
         Subtype.ext (derivative_kernel _ hYv)
       change X.val (Y.val v) = 0
       rw [he, radical_constants (p := p) q hq X hX]
 
 /-- Joint ideal-power nilpotence, rather than only elementwise p-nilpotence. -/
-theorem radical_pow_eq_bot : radical (p := p) q hq ^ p = ⊥ := by
+theorem radical_pow_eq_bot : radical (p := p) (K := K) q hq ^ p = ⊥ := by
   apply le_antisymm _ bot_le
   intro X hX
   change X = 0

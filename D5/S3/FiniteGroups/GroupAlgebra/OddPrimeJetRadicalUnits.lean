@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.FieldTheory.Finite.Basic, mathlib/module/Mathlib.LinearAlgebra.FiniteDimensional.Lemmas]
    utility: none
-   digest: The actual radical principal units, exponent and exact cardinality. -/
+   digest: The actual radical (p := p) (K := K) principal units, exponent and exact cardinality. -/
 import D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetRadical
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -21,86 +21,86 @@ local notation "F" => ZMod p
 local notation "V" => Polynomial.degreeLT K p
 variable (q : K →ₗ[F] K) (hq : q 1 = 0)
 /-- Principal units inside the units of the actual commutant algebra. -/
-def principalUnits : Subgroup (commutantAlgebra (p := p) q)ˣ :=
-  ((leadingHom (p := p) q hq).toMonoidHom.unitsMap).ker
+def principalUnits : Subgroup (commutantAlgebra (p := p) (K := K) q)ˣ :=
+  ((leadingHom (p := p) (K := K) q hq).toMonoidHom.unitsMap).ker
 
-private theorem principalUnits_sub_one (x : principalUnits (p := p) q hq) :
-    (x.val : (commutantAlgebra (p := p) q)) - 1 ∈ radical (p := p) q hq := by
-  change leadingHom (p := p) q hq ((x.val : (commutantAlgebra (p := p) q)) - 1) = 0
-  have h : leadingHom (p := p) q hq (x.val : (commutantAlgebra (p := p) q)) = 1 :=
+private theorem principalUnits_sub_one (x : principalUnits (p := p) (K := K) q hq) :
+    (x.val : (commutantAlgebra (p := p) (K := K) q)) - 1 ∈ radical (p := p) (K := K) q hq := by
+  change leadingHom (p := p) (K := K) q hq ((x.val : (commutantAlgebra (p := p) (K := K) q)) - 1) = 0
+  have h : leadingHom (p := p) (K := K) q hq (x.val : (commutantAlgebra (p := p) (K := K) q)) = 1 :=
     congrArg (fun z : Kˣ => (z : K)) x.property
   simp [h]
 
 /-- All principal units commute as actual invertible endomorphisms. -/
-theorem principalUnits_commute (x y : principalUnits (p := p) q hq) : x * y = y * x := by
+theorem principalUnits_commute (x y : principalUnits (p := p) (K := K) q hq) : x * y = y * x := by
   apply Subtype.ext
   apply Units.ext
-  have h := radical_commute (p := p) q hq ((x.val : (commutantAlgebra (p := p) q)) - 1) ((y.val : (commutantAlgebra (p := p) q)) - 1)
+  have h := radical_commute (p := p) q hq ((x.val : (commutantAlgebra (p := p) (K := K) q)) - 1) ((y.val : (commutantAlgebra (p := p) (K := K) q)) - 1)
     (principalUnits_sub_one (p := p) q hq x) (principalUnits_sub_one (p := p) q hq y)
   have he := h.eq
   simp only [sub_mul, mul_sub, one_mul, mul_one] at he
-  change (x.val : (commutantAlgebra (p := p) q)) * (y.val : (commutantAlgebra (p := p) q)) = (y.val : (commutantAlgebra (p := p) q)) * (x.val : (commutantAlgebra (p := p) q))
-  have he' : (x.val : (commutantAlgebra (p := p) q)) * (y.val : (commutantAlgebra (p := p) q)) + (-(x.val : (commutantAlgebra (p := p) q)) - (y.val : (commutantAlgebra (p := p) q)) + 1) =
-      (y.val : (commutantAlgebra (p := p) q)) * (x.val : (commutantAlgebra (p := p) q)) + (-(x.val : (commutantAlgebra (p := p) q)) - (y.val : (commutantAlgebra (p := p) q)) + 1) := by
+  change (x.val : (commutantAlgebra (p := p) (K := K) q)) * (y.val : (commutantAlgebra (p := p) (K := K) q)) = (y.val : (commutantAlgebra (p := p) (K := K) q)) * (x.val : (commutantAlgebra (p := p) (K := K) q))
+  have he' : (x.val : (commutantAlgebra (p := p) (K := K) q)) * (y.val : (commutantAlgebra (p := p) (K := K) q)) + (-(x.val : (commutantAlgebra (p := p) (K := K) q)) - (y.val : (commutantAlgebra (p := p) (K := K) q)) + 1) =
+      (y.val : (commutantAlgebra (p := p) (K := K) q)) * (x.val : (commutantAlgebra (p := p) (K := K) q)) + (-(x.val : (commutantAlgebra (p := p) (K := K) q)) - (y.val : (commutantAlgebra (p := p) (K := K) q)) + 1) := by
     convert he using 1 <;> abel
   exact add_right_cancel he'
 
 /-- The principal units have exponent dividing p, for every odd prime including three. -/
-theorem principalUnits_pow (x : principalUnits (p := p) q hq) : x ^ p = 1 := by
-  letI : Nontrivial V := ⟨⟨constantLinear (p := p) 1, 0, by
+theorem principalUnits_pow (x : principalUnits (p := p) (K := K) q hq) : x ^ p = 1 := by
+  letI : Nontrivial V := ⟨⟨constantLinear (p := p) (K := K) 1, 0, by
     intro h
     have he := congrArg (fun v : V => (v : K[X]).coeff 0) h
-    simpa [constantLinear (p := p)] using he⟩⟩
+    simpa [constantLinear (p := p) (K := K)] using he⟩⟩
   letI : CharP K p := charP_of_injective_algebraMap (algebraMap F K).injective p
   letI : CharP (Module.End F V) p := inferInstance
-  letI : CharP (commutantAlgebra (p := p) q) p := inferInstance
+  letI : CharP (commutantAlgebra (p := p) (K := K) q) p := inferInstance
   apply Subtype.ext
   apply Units.ext
-  change (x.val : (commutantAlgebra (p := p) q)) ^ p = 1
-  have hn := radical_element_pow (p := p) q hq ((x.val : (commutantAlgebra (p := p) q)) - 1) (principalUnits_sub_one (p := p) q hq x)
-  have he := add_pow_char_of_commute p (Commute.one_left ((x.val : (commutantAlgebra (p := p) q)) - 1))
+  change (x.val : (commutantAlgebra (p := p) (K := K) q)) ^ p = 1
+  have hn := radical_element_pow (p := p) q hq ((x.val : (commutantAlgebra (p := p) (K := K) q)) - 1) (principalUnits_sub_one (p := p) q hq x)
+  have he := add_pow_char_of_commute p (Commute.one_left ((x.val : (commutantAlgebra (p := p) (K := K) q)) - 1))
   simpa only [one_add_sub_cancel, one_pow, hn, add_zero] using he
 
-private def principalOfRadical (j : radical (p := p) q hq) : principalUnits (p := p) q hq := by
-  have hn : IsNilpotent (j.val : (commutantAlgebra (p := p) q)) := ⟨p, radical_element_pow (p := p) q hq j.val j.property⟩
+private def principalOfRadical (j : radical (p := p) (K := K) q hq) : principalUnits (p := p) (K := K) q hq := by
+  have hn : IsNilpotent (j.val : (commutantAlgebra (p := p) (K := K) q)) := ⟨p, radical_element_pow (p := p) q hq j.val j.property⟩
   let h := hn.isUnit_one_add
   refine ⟨h.unit, ?_⟩
   apply Units.ext
-  change leadingHom (p := p) q hq (h.unit : (commutantAlgebra (p := p) q)) = 1
+  change leadingHom (p := p) (K := K) q hq (h.unit : (commutantAlgebra (p := p) (K := K) q)) = 1
   rw [h.unit_spec, map_add, map_one]
-  have hj : leadingHom (p := p) q hq j.val = 0 := j.property
+  have hj : leadingHom (p := p) (K := K) q hq j.val = 0 := j.property
   rw [hj, add_zero]
 
-private def principalRadicalEquiv : principalUnits (p := p) q hq ≃ radical (p := p) q hq where
-  toFun x := ⟨(x.val : (commutantAlgebra (p := p) q)) - 1, principalUnits_sub_one (p := p) q hq x⟩
+private def principalRadicalEquiv : principalUnits (p := p) (K := K) q hq ≃ radical (p := p) (K := K) q hq where
+  toFun x := ⟨(x.val : (commutantAlgebra (p := p) (K := K) q)) - 1, principalUnits_sub_one (p := p) q hq x⟩
   invFun := principalOfRadical (p := p) q hq
   left_inv x := by
     apply Subtype.ext
     apply Units.ext
-    change ((principalOfRadical (p := p) q hq ⟨(x.val : (commutantAlgebra (p := p) q)) - 1, _⟩).val : (commutantAlgebra (p := p) q)) = (x.val : (commutantAlgebra (p := p) q))
+    change ((principalOfRadical (p := p) q hq ⟨(x.val : (commutantAlgebra (p := p) (K := K) q)) - 1, _⟩).val : (commutantAlgebra (p := p) (K := K) q)) = (x.val : (commutantAlgebra (p := p) (K := K) q))
     simp only [principalOfRadical (p := p), IsUnit.unit_spec, add_sub_cancel]
     abel
   right_inv j := by
     apply Subtype.ext
-    change ((principalOfRadical (p := p) q hq j).val : (commutantAlgebra (p := p) q)) - 1 = j.val
+    change ((principalOfRadical (p := p) q hq j).val : (commutantAlgebra (p := p) (K := K) q)) - 1 = j.val
     simp only [principalOfRadical (p := p), IsUnit.unit_spec]
     abel
 
-private theorem leading_coordinates (X : (commutantAlgebra (p := p) q)) :
-    leadingScalar (p := p) q X = ((coordinatesEquiv q hq) ⟨X.val, X.property⟩).1.val
+private theorem leading_coordinates (X : (commutantAlgebra (p := p) (K := K) q)) :
+    leadingScalar (p := p) (K := K) q X = ((coordinatesEquiv (p := p) (K := K) q hq) ⟨X.val, X.property⟩).1.val
       (leadingIndex (p := p)) := by
-  let z := (coordinatesEquiv q hq) ⟨X.val, X.property⟩
-  have he := congrArg Subtype.val ((coordinatesEquiv q hq).symm_apply_apply
+  let z := (coordinatesEquiv (p := p) (K := K) q hq) ⟨X.val, X.property⟩
+  have he := congrArg Subtype.val ((coordinatesEquiv (p := p) (K := K) q hq).symm_apply_apply
     (⟨X.val, X.property⟩ : {Y : Module.End F V // commutesOriginal q Y}))
-  change toeplitzDegree z.1.val z.2 = X.val at he
-  simp [leadingScalar (p := p), ← he, toeplitzDegree_constant, coefficientZero (p := p), constantLinear (p := p)]
+  change toeplitzDegree (p := p) (K := K) z.1.val z.2 = X.val at he
+  simp [leadingScalar (p := p) (K := K), ← he, toeplitzDegree_constant (p := p) (K := K), coefficientZero (p := p) (K := K), constantLinear (p := p) (K := K)]
 
-private def radicalCoordinatesEquiv : radical (p := p) q hq ≃
+private def radicalCoordinatesEquiv : radical (p := p) (K := K) q hq ≃
     {z : {c : Fin p → K // c 0 = 0} × (K →ₗ[F] K) //
       z.1.val (leadingIndex (p := p)) = 0} :=
-  (coordinatesEquiv q hq).subtypeEquiv (by
+  (coordinatesEquiv (p := p) (K := K) q hq).subtypeEquiv (by
     intro X
-    change leadingScalar (p := p) q (⟨X.val,X.property⟩ : (commutantAlgebra (p := p) q)) = 0 ↔ _
+    change leadingScalar (p := p) (K := K) q (⟨X.val,X.property⟩ : (commutantAlgebra (p := p) (K := K) q)) = 0 ↔ _
     rw [leading_coordinates (p := p) q hq])
 
 private def freeCoordinatesEquiv :
@@ -160,7 +160,7 @@ private def freeCoordinatesEquiv :
 /-- The exact order counts all unrestricted prime-field-linear top maps. -/
 theorem principalUnits_cardinality [Fintype K] {n : ℕ}
     (hK : Fintype.card K = p ^ n) :
-    Nat.card (principalUnits (p := p) q hq) = p ^ (n * (p-2) + n*n) := by
+    Nat.card (principalUnits (p := p) (K := K) q hq) = p ^ (n * (p-2) + n*n) := by
   have hdim : Module.finrank F K = n :=
     Nat.pow_right_injective (Fact.out : p.Prime).one_lt
       ((FiniteField.pow_finrank_eq_card p K).trans hK)
