@@ -1,0 +1,10 @@
+omega-cache-c-facets: {"target": "/Users/macstudio/omega/trureturing-group-action-derived-tmp-01a15528-20261111", "status": "unavailable", "repaired": 0, "rejected": 0, "existing": 0, "reason": "[Errno 2] No such file or directory: '/Users/macstudio/omega/trureturing-group-action-derived-tmp-01a15528-20261111/.lake'"}
+LEAN_CACHE {"status":"seeded","worktree":"/Users/macstudio/omega/trureturing-group-action-derived-tmp-01a15528-20261111","donor":"/Users/macstudio/omega/trureturing","method":"clonefile","reason":null,"stamp_miss":null,"pin_sha256":"sha256:6e263543ee0c576b796667fc05a69ec232d3f1236a2ab6a8be8e3e1976459fb8","clonefile_errno":null,"clonefile_errnos":[],"clonefile_attempts":1,"clonefile_cleanup_error":null,"mathlib_missing_olean_files":0,"mathlib_missing_olean_samples":[],"archive_status":"not_attempted","archive_mode":null,"archive_skip_reason":"linked worktree: release archive disabled","archive_reason":null,"archive_producer_commit_sha":null,"archive_workflow_run_id":null,"mathlib_olean_state":"warm","mathlib_olean_probe_error":null,"project_olean_state":"warm","project_olean_probe_error":null}
+✔ [3297/3301] Built D5.S3.FiniteGroups.GroupAlgebra.FiniteJetCoefficients (20s)
+✔ [3298/3305] Built D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetDeformation (16s)
+✔ [3300/3307] Built D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetCommutantCore (10s)
+✔ [3301/3307] Built D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetDerivationRigidity (6.9s)
+✔ [3302/3307] Built D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetCommutant (6.5s)
+✔ [3304/3307] Built D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetPairClassification (9.5s)
+✔ [3306/3307] Built D5.S3.FiniteGroups.GroupAlgebra.FiniteJetClassification (4.7s)
+✔ [3423/3427] Built D5.S3.FiniteGroups.Semilinear.WeightedFixedSets (5.7s)
