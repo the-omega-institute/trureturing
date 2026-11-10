@@ -1,0 +1,1 @@
+Repair unused scalar-extension helper and stale native-proof docstring
