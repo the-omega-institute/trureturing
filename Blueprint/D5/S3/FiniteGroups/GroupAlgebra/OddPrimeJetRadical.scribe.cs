@@ -28,5 +28,9 @@ internal sealed class OddPrimeJetRadicalDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("odd-prime-jet-principal-pow"),
                 DeclarationHandle.Create(Prefix + "principalUnits_pow"), H("Prime exponent"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Every principal unit u satisfies u^p=1. Write u=1+j with j in J, use the commuting characteristic-p binomial identity, and apply j^p=0. This includes p=3 and uses no logarithm or exponential construction. The result is an application of classical nilpotent-ideal and characteristic-p calculus; no literature novelty is asserted."))), DescribeRole.Theorem)))));
+                Blocks(Paragraph(Text("Every principal unit u satisfies u^p=1. Write u=1+j with j in J, use the commuting characteristic-p binomial identity, and apply j^p=0. This includes p=3 and uses no logarithm or exponential construction. The result is an application of classical nilpotent-ideal and characteristic-p calculus; no literature novelty is asserted."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("odd-prime-jet-principal-cardinality"),
+                DeclarationHandle.Create(Prefix + "principalUnits_cardinality"), H("The exact order"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("If K is finite of order p^n, the principal unit group has order p^(n(p−2)+n²). Subtracting the identity identifies its underlying set with J. The existing actual commutant coordinate equivalence leaves p−2 free K-valued coefficients and one arbitrary F-linear endomorphism of K. The latter space has prime-field dimension n². No condition is placed on the top map's value at one or its trace."))), DescribeRole.Theorem)))));
 }
