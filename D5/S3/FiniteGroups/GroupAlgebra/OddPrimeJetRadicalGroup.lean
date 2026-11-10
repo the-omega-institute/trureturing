@@ -5,7 +5,7 @@
    anchors: []
    utility: none
    digest: Principal units embedded in the actual original-label kernel. -/
-import D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetRadical
+import D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetRadicalUnits
 import D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetGroup
 
 set_option autoImplicit false
@@ -18,7 +18,6 @@ variable {K : Type u} [Field K] [Algebra (ZMod p) K]
 local notation "F" => ZMod p
 local notation "V" => Polynomial.degreeLT K p
 variable (q : K →ₗ[F] K)
-local notation "C" => commutantAlgebra q
 
 private theorem kernel_commutes (x : (project q).ker) :
     OddPrimeJetCommutant.commutesOriginal q x.val.val.1.toLinearMap := by
@@ -28,7 +27,7 @@ private theorem kernel_commutes (x : (project q).ker) :
   rw [hlabel] at h
   exact h
 
-private def unitToKernel : Cˣ →* (project q).ker where
+private def unitToKernel : (commutantAlgebra (p := p) q)ˣ →* (project q).ker where
   toFun x := ⟨⟨(LinearMap.GeneralLinearGroup.toLinearEquiv
       (Units.map (commutantAlgebra q).val.toMonoidHom x), 1), x.val.property⟩, rfl⟩
   map_one' := by
@@ -44,7 +43,7 @@ private def unitToKernel : Cˣ →* (project q).ker where
     · ext v; rfl
     · rfl
 
-private def kernelToUnit (x : (project q).ker) : Cˣ where
+private def kernelToUnit (x : (project q).ker) : (commutantAlgebra (p := p) q)ˣ where
   val := ⟨x.val.val.1.toLinearMap, kernel_commutes q x⟩
   inv := ⟨(x⁻¹).val.val.1.toLinearMap, kernel_commutes q x⁻¹⟩
   val_inv := by
@@ -59,7 +58,7 @@ private def kernelToUnit (x : (project q).ker) : Cˣ where
     exact x.val.val.1.symm_apply_apply v
 
 /-- A native group equivalence with the actual label-projection kernel. -/
-def commutantUnitsEquiv : Cˣ ≃* (project q).ker :=
+def commutantUnitsEquiv : (commutantAlgebra (p := p) q)ˣ ≃* (project q).ker :=
   MulEquiv.ofBijective (unitToKernel q) ⟨by
     intro x y h
     apply Units.ext

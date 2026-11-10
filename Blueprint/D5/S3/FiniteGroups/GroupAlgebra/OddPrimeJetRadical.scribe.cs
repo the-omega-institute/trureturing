@@ -20,17 +20,5 @@ internal sealed class OddPrimeJetRadicalDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("odd-prime-jet-radical-joint-pow"),
                 DeclarationHandle.Create(Prefix + "radical_pow_eq_bot"), H("Joint ideal-power nilpotence"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The entire ideal power J^p is zero. For each r, every element of J^r annihilates the kernel of D^r. To advance this assertion, write a generator of J^(r+1) as XY with X in J and Y in J^r. If D^(r+1)v=0, then D(Yv)=Y(Dv)=0, so Yv is constant and X annihilates it. Ideal closure extends the assertion to sums. Finally D^p=0 on the original polynomial carrier."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("odd-prime-jet-principal-commute"),
-                DeclarationHandle.Create(Prefix + "principalUnits_commute"), H("Abelian principal units"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The principal units are the units of the actual commutant whose leading scalar is one. For two such units, subtracting the identity yields elements of J; their commutativity proves that the original units commute."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("odd-prime-jet-principal-pow"),
-                DeclarationHandle.Create(Prefix + "principalUnits_pow"), H("Prime exponent"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Every principal unit u satisfies u^p=1. Write u=1+j with j in J, use the commuting characteristic-p binomial identity, and apply j^p=0. This includes p=3 and uses no logarithm or exponential construction. The result is an application of classical nilpotent-ideal and characteristic-p calculus; no literature novelty is asserted."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("odd-prime-jet-principal-cardinality"),
-                DeclarationHandle.Create(Prefix + "principalUnits_cardinality"), H("The exact order"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("If K is finite of order p^n, the principal unit group has order p^(n(p−2)+n²). Subtracting the identity identifies its underlying set with J. The existing actual commutant coordinate equivalence leaves p−2 free K-valued coefficients and one arbitrary F-linear endomorphism of K. The latter space has prime-field dimension n². No condition is placed on the top map's value at one or its trace."))), DescribeRole.Theorem)))));
+                Blocks(Paragraph(Text("The entire ideal power J^p is zero. For each r, every element of J^r annihilates the kernel of D^r. To advance this assertion, write a generator of J^(r+1) as XY with X in J and Y in J^r. If D^(r+1)v=0, then D(Yv)=Y(Dv)=0, so Yv is constant and X annihilates it. Ideal closure extends the assertion to sums. Finally D^p=0 on the original polynomial carrier."))), DescribeRole.Theorem)))));
 }

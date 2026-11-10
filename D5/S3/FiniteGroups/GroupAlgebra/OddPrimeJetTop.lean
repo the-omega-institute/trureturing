@@ -21,7 +21,6 @@ variable {K : Type u} [Field K] [Algebra (ZMod p) K]
 local notation "F" => ZMod p
 local notation "V" => Polynomial.degreeLT K p
 variable (q : K →ₗ[F] K)
-local notation "C" => commutantAlgebra q
 
 variable (hq : q 1 = 0)
 private theorem top_commutes (T : K →ₗ[F] K) : commutesOriginal q (topMap T) := by
@@ -29,7 +28,7 @@ private theorem top_commutes (T : K →ₗ[F] K) : commutesOriginal q (topMap T)
   refine ⟨0,T,rfl,?_⟩
   simp [toeplitzDegree, scalarMap]
 
-private def topElement (T : K →ₗ[F] K) : C := ⟨topMap T, top_commutes q hq T⟩
+private def topElement (T : K →ₗ[F] K) : (commutantAlgebra q) := ⟨topMap T, top_commutes q hq T⟩
 
 private theorem topElement_mul (T U : K →ₗ[F] K) :
     topElement q hq T * topElement q hq U = 0 :=
@@ -44,7 +43,7 @@ private theorem topElement_zero : topElement q hq 0 = 0 := by
   ext v
   simp [topElement, topMap]
 
-private def topUnit (T : K →ₗ[F] K) : Cˣ where
+private def topUnit (T : K →ₗ[F] K) : (commutantAlgebra (p := p) q)ˣ where
   val := 1 + topElement q hq T
   inv := 1 - topElement q hq T
   val_inv := by
@@ -54,7 +53,7 @@ private def topUnit (T : K →ₗ[F] K) : Cˣ where
     simp only [sub_mul, mul_add, one_mul, mul_one, topElement_mul]
     abel
 
-private def topUnitsHom : Multiplicative (K →ₗ[F] K) →* Cˣ where
+private def topUnitsHom : Multiplicative (K →ₗ[F] K) →* (commutantAlgebra (p := p) q)ˣ where
   toFun T := topUnit q hq T.toAdd
   map_one' := by apply Units.ext; simp [topUnit, topElement_zero]
   map_mul' T U := by
@@ -72,7 +71,7 @@ def topEmbedding : Multiplicative (K →ₗ[F] K) →* (project q).ker :=
 private theorem topEmbedding_injective : Function.Injective (topEmbedding q hq) := by
   intro T U h
   have he := (commutantUnitsEquiv q).injective h
-  have hv := congrArg (fun x : Cˣ => (x.val : Module.End F V)) he
+  have hv := congrArg (fun x : (commutantAlgebra (p := p) q)ˣ => (x.val : Module.End F V)) he
   change 1 + topMap T.toAdd = 1 + topMap U.toAdd at hv
   have ht := add_left_cancel hv
   have ht' : toeplitzDegree (p := p) (0 : Fin p → K) T.toAdd =
