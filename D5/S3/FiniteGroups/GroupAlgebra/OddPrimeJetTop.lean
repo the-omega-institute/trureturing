@@ -143,5 +143,90 @@ theorem offDiagonalTop_cardinality :
     Nat.card_fin, Nat.card_eq_fintype_card (α := K), hK, ← Nat.pow_mul]
   simp
 
+private def scalarConjugate (a : Kˣ) (T : K →ₗ[F] K) : K →ₗ[F] K :=
+  (fieldScalar (a : K)).comp (T.comp (fieldScalar ((a⁻¹ : Kˣ) : K)))
+
+private def character (a : Kˣ) (i : Fin n) : K :=
+  (a : K) * (((a⁻¹ : Kˣ) : K)) ^ (p ^ i.val)
+
+private theorem linearized_conjugate (a : Kˣ) (b : Fin n → K) :
+    scalarConjugate a (linearizedMap (p := p) b) =
+      linearizedMap (fun i => character (p := p) a i * b i) := by
+  ext x
+  change (a : K) * (linearizedMap (p := p) b (((a⁻¹ : Kˣ) : K)*x)) = _
+  simp only [linearizedMap_apply, mul_pow, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i hi
+  dsimp [character]
+  ring
+
+private theorem inverse_conjugate (a : Kˣ) (T : K →ₗ[F] K) :
+    (linearizedEquiv hn hK).symm (scalarConjugate a T) =
+      fun i => character (p := p) a i * (linearizedEquiv hn hK).symm T i := by
+  apply (linearizedEquiv hn hK).injective
+  rw [LinearEquiv.apply_symm_apply]
+  have he : linearizedMap (p := p) ((linearizedEquiv hn hK).symm T) = T :=
+    (linearizedEquiv hn hK).apply_symm_apply T
+  rw [← he, linearized_conjugate]
+  rfl
+
+/-- Scalar-conjugation differences contain no identity-Frobenius coefficient. -/
+theorem scalar_difference_mem (a : Kˣ) (T : K →ₗ[F] K) :
+    scalarConjugate a T - T ∈ offDiagonal hn hK := by
+  change (linearizedEquiv hn hK).symm (scalarConjugate a T - T) ⟨0, by omega⟩ = 0
+  rw [map_sub, inverse_conjugate]
+  simp [character]
+
+private theorem exists_full_character : ∃ a : Kˣ,
+    ∀ i : Fin n, i.val ≠ 0 → character (p := p) a i - 1 ≠ 0 := by
+  obtain ⟨a,ha⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Kˣ)
+  have hcard : Nat.card Kˣ = p^n-1 := by
+    rw [Nat.card_units, Nat.card_eq_fintype_card (α := K), hK]
+  refine ⟨a, ?_⟩
+  intro i hi hz
+  have hp : p.Prime := Fact.out
+  have he : character (p := p) a i = 1 := sub_eq_zero.mp hz
+  have hm : 1 < p^i.val := by
+    exact Nat.one_lt_pow (by omega) hp.one_lt
+  have hlt : p^i.val-1 < orderOf a := by
+    rw [ha,hcard]
+    have hpow : p^i.val < p^n := Nat.pow_lt_pow_right hp.one_lt i.isLt
+    omega
+  have hne : a^(p^i.val-1) ≠ 1 := pow_ne_one_of_lt_orderOf (by omega) hlt
+  apply hne
+  have he' : (a : K) / (a : K)^(p^i.val) = 1 := by
+    simpa [character, inv_pow, div_eq_mul_inv] using he
+  have hpow : a^(p^i.val) = a := by
+    apply Units.ext
+    exact ((div_eq_one_iff_eq (pow_ne_zero _ a.ne_zero)).mp he').symm
+  apply mul_right_cancel (b := a)
+  rw [one_mul, ← pow_succ, show p^i.val-1+1 = p^i.val by omega, hpow]
+
+/-- Every off-diagonal top map is a scalar-conjugation difference, with one scalar
+working simultaneously for every nonidentity Frobenius summand. -/
+theorem offDiagonal_scalar_difference : ∃ a : Kˣ,
+    ∀ T ∈ offDiagonal hn hK, ∃ S : K →ₗ[F] K, scalarConjugate a S - S = T := by
+  obtain ⟨a,ha⟩ := exists_full_character hK
+  refine ⟨a, ?_⟩
+  intro T hT
+  let c := (linearizedEquiv hn hK).symm T
+  have hc : c ⟨0, by omega⟩ = 0 := hT
+  let b : Fin n → K := fun i => c i / (character (p := p) a i - 1)
+  refine ⟨linearizedEquiv hn hK b, ?_⟩
+  apply (linearizedEquiv hn hK).symm.injective
+  rw [map_sub, inverse_conjugate, LinearEquiv.symm_apply_apply]
+  funext i
+  change character (p := p) a i * b i - b i = c i
+  by_cases hi : i.val = 0
+  · have he : i = (⟨0, by omega⟩ : Fin n) := Fin.ext hi
+    subst i
+    simp [b, hc]
+  · dsimp [b]
+    field_simp [ha i hi]
+    ring
+
+#print axioms scalar_difference_mem
+#print axioms offDiagonal_scalar_difference
+
 #print axioms offDiagonalTop_cardinality
 end D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetTop
