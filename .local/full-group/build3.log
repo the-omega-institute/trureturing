@@ -1,0 +1,85 @@
+LEAN_CACHE {"status":"present","worktree":"/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111","donor":null,"method":"none","reason":null,"stamp_miss":null,"pin_sha256":"sha256:6e263543ee0c576b796667fc05a69ec232d3f1236a2ab6a8be8e3e1976459fb8","clonefile_errno":null,"clonefile_errnos":[],"clonefile_attempts":0,"clonefile_cleanup_error":null,"mathlib_missing_olean_files":0,"mathlib_missing_olean_samples":[],"archive_status":"not_attempted","archive_mode":null,"archive_skip_reason":"linked worktree: release archive disabled","archive_reason":null,"archive_producer_commit_sha":null,"archive_workflow_run_id":null,"mathlib_olean_state":"warm","mathlib_olean_probe_error":null,"project_olean_state":"warm","project_olean_probe_error":null}
+error: build failed
+✖ [3426/3426] Building D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetGroup (25s)
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean: imports `Mathlib.GroupTheory.SemidirectProduct` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean: imports `Mathlib.LinearAlgebra.FreeModule.Finite.Matrix` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+trace: .> LEAN_PATH=/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/Cli/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/batteries/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/Qq/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/aesop/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/importGraph/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/plausible/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/mathlib/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/build/lib/lean /Users/macstudio/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean -j1 /Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean -o /Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/build/lib/lean/D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.olean -i /Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/build/lib/lean/D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.ilean -c /Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/build/ir/D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.c --setup /Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/build/ir/D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.setup.json --json
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:19:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:83:47: missing space in the source
+
+This part of the code
+  '(n-1)) :'
+should be written as
+  '(n - 1))'
+
+
+Note: This linter can be disabled with `set_option linter.style.whitespace false`
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:115:32: Unknown constant `MulEquiv.mul_apply`
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:115:2: Type mismatch: After simplification, term
+  H
+ has type
+  @Eq K (Multiplicative.toAdd (↑g (↑h (Multiplicative.ofAdd a))))
+    (↑(labelScalar hn hK A g) *
+      ((labelSigma hn hK A g) ↑(labelScalar hn hK A h) * (labelSigma hn hK A g) ((labelSigma hn hK A h) a)))
+but is expected to have type
+  @Eq K (Multiplicative.toAdd ((↑g * ↑h) (Multiplicative.ofAdd a)))
+    (↑(labelScalar hn hK A g) *
+      ((labelSigma hn hK A g) ↑(labelScalar hn hK A h) * (labelSigma hn hK A g) ((labelSigma hn hK A h) a)))
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:127:2: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:201:32: This simp argument is unused:
+  inv_pow
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:224:13: This simp argument is unused:
+  coherentLift
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:224:27: This simp argument is unused:
+  LinearEquiv.trans_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coherentLift, LinearEquiv.apply_symm_apply]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:249:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:255:71: unsolved goals
+case snd
+p : ℕ
+inst✝⁴ : Fact (Nat.Prime p)
+inst✝³ : Fact (2 < p)
+K : Type u
+inst✝² : Field K
+inst✝¹ : Algebra F K
+inst✝ : Fintype K
+n : ℕ
+hn : 1 ≤ n
+hK : Fintype.card K = p ^ n
+A : Fin (n - 1) → K
+g : ↥(labelGroup (Q n A))
+x : ↥(commutantUnits A)
+x✝ : E
+⊢ Multiplicative.toAdd
+      ((↑(((project (Q n A)).ker.subtype.comp (MulEquiv.toMonoidHom ((kernelAction hn hK A) g))) x)).2 x✝) =
+    Multiplicative.toAdd
+      ((↑(((MulEquiv.toMonoidHom (MulAut.conj ((sectionHom hn hK A) g))).comp (project (Q n A)).ker.subtype) x)).2 x✝)
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:265:13: declaration uses `sorry`
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:270:6: Unused tactic linter: `change x.left.val = y.left.val` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Some required targets logged failures:
+- D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetGroup
+make: *** [lean] Error 1

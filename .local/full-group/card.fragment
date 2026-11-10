@@ -1,0 +1,131 @@
+private abbrev UnitCoordinates :=
+  {c : Fin p → K // c 0 = 0 ∧ c (leadingIndex (p := p)) ≠ 0} × (K →ₗ[F] K)
+
+private def kernelOfCoordinates (x : UnitCoordinates (p := p) (K := K)) :
+    commutantUnits (p := p) A := by
+  let f := toeplitzDegree (p := p) x.1.val x.2
+  have hf : IsUnit f := (toeplitzDegree_isUnit_iff _ _).mpr x.1.property.2
+  let P := LinearMap.GeneralLinearGroup.toLinearEquiv hf.unit
+  have hP : P.toLinearMap = f := by
+    change (hf.unit : V →ₗ[F] V) = f
+    exact hf.unit_spec
+  refine ⟨⟨(P, 1), ?_⟩, rfl⟩
+  intro g v
+  change P.toLinearMap (originalRepresentation q g v) = originalRepresentation q g (P.toLinearMap v)
+  rw [hP]
+  exact (actual_commutant_normal_form q (coefficientMap (p := p) n A).property f).mpr
+    ⟨x.1.val, x.2, x.1.property.1, rfl⟩ g v
+
+private theorem kernelOfCoordinates_bijective :
+    Function.Bijective (kernelOfCoordinates (p := p) A) := by
+  have hmap (x : UnitCoordinates (p := p) (K := K)) :
+      (kernelOfCoordinates A x).val.val.1.toLinearMap = toeplitzDegree x.1.val x.2 := by
+    exact ((toeplitzDegree_isUnit_iff x.1.val x.2).mpr x.1.property.2).unit_spec
+  constructor
+  · intro x y h
+    have hh := congrArg (fun z : commutantUnits (p := p) A => z.val.val.1.toLinearMap) h
+    rw [hmap, hmap] at hh
+    have he := toeplitzDegree_injective _ _ x.1.property.1 y.1.property.1 _ _ hh
+    exact Prod.ext (Subtype.ext he.1) he.2
+  · intro z
+    have hz : z.val.val.2 = 1 := congrArg Subtype.val z.property
+    have hc : commutesOriginal q z.val.val.1.toLinearMap := by
+      intro g v
+      simpa only [hz, MulEquiv.one_apply] using z.val.property g v
+    obtain ⟨c,T,hc0,he⟩ :=
+      (actual_commutant_normal_form q (coefficientMap (p := p) n A).property _).mp hc
+    have hu : IsUnit z.val.val.1.toLinearMap :=
+      ⟨LinearMap.GeneralLinearGroup.ofLinearEquiv z.val.val.1, rfl⟩
+    have hlead : c (leadingIndex (p := p)) ≠ 0 :=
+      (toeplitzDegree_isUnit_iff c T).mp (he ▸ hu)
+    refine ⟨(⟨c, hc0, hlead⟩,T), ?_⟩
+    apply Subtype.ext
+    apply Subtype.ext
+    apply Prod.ext
+    · apply LinearEquiv.toLinearMap_injective
+      exact (hmap _).trans he.symm
+    · exact hz.symm
+
+private def scalarCoordinatesEquiv :
+    {c : Fin p → K // c 0 = 0 ∧ c (leadingIndex (p := p)) ≠ 0} ≃
+      {a : K // a ≠ 0} × (Fin (p-2) → K) where
+  toFun c := (⟨c.val (leadingIndex (p := p)), c.property.2⟩,
+    fun i => c.val ⟨i.val+1, by have hp : 2 < p := Fact.out; omega⟩)
+  invFun x := ⟨fun j => if j = 0 then 0 else if j = leadingIndex (p := p) then x.1.val
+    else x.2 ⟨j.val-1, by
+      have hp : 2 < p := Fact.out
+      have hj := j.isLt
+      have hj0 : j ≠ 0 := by assumption
+      have hjt : j ≠ leadingIndex (p := p) := by assumption
+      have h0 : j.val ≠ 0 := fun h => hj0 (Fin.ext h)
+      have ht : j.val ≠ p-1 := fun h => hjt (Fin.ext h)
+      omega⟩, by
+    constructor
+    · simp
+    · have ht : leadingIndex (p := p) ≠ (0 : Fin p) := by
+        intro h
+        have hp : 2 < p := Fact.out
+        have := congrArg Fin.val h
+        simp only [leadingIndex, Fin.val_zero] at this
+        omega
+      simpa only [if_neg ht, if_pos rfl] using x.1.property⟩
+  left_inv c := by
+    apply Subtype.ext
+    funext j
+    dsimp
+    split_ifs with h0 ht
+    · simpa only [h0] using c.property.1.symm
+    · exact congrArg c.val ht.symm
+    · congr 1
+      apply Fin.ext
+      have hj : j.val ≠ 0 := fun h => h0 (Fin.ext h)
+      simp only [Fin.val_mk]
+      omega
+  right_inv x := by
+    apply Prod.ext
+    · apply Subtype.ext
+      dsimp
+      split_ifs with h
+      · have hp : 2 < p := Fact.out
+        have := congrArg Fin.val h
+        simp only [leadingIndex, Fin.val_zero] at this
+        omega
+      · rfl
+    · funext i
+      dsimp
+      split_ifs with h0 ht
+      · have := congrArg Fin.val h0
+        simp at this
+      · have := congrArg Fin.val ht
+        have hi := i.isLt
+        dsimp [leadingIndex] at this
+        omega
+      · congr 1
+        apply Fin.ext
+        simp
+
+/-- Every unrestricted F-linear top map contributes n squared prime-field coordinates. -/
+theorem commutant_cardinality :
+    Nat.card (commutantUnits (p := p) A) = (p^n-1)*p^(n*(p-2)+n*n) := by
+  let e := (Equiv.ofBijective (kernelOfCoordinates (p := p) A)
+    (kernelOfCoordinates_bijective (p := p) A)).symm
+  have hdim : finrank F K = n :=
+    Nat.pow_right_injective (Fact.out : p.Prime).one_lt
+      ((FiniteField.pow_finrank_eq_card p K).trans hK)
+  have htop : Nat.card (K →ₗ[F] K) = p^(n*n) := by
+    rw [Module.natCard_eq_pow_finrank (K := F),
+      Module.finrank_linearMap, hdim, Nat.card_eq_fintype_card, ZMod.card]
+  have hunit : Nat.card {a : K // a ≠ 0} = p^n-1 := by
+    rw [Nat.card_congr (Equiv.unitsEquivNeZero (α := K)).symm,
+      Nat.card_units, Nat.card_eq_fintype_card, hK]
+  rw [Nat.card_congr e]
+  change Nat.card ({c : Fin p → K // c 0 = 0 ∧ c (leadingIndex (p := p)) ≠ 0} ×
+    (K →ₗ[F] K)) = _
+  rw [Nat.card_prod, Nat.card_congr (scalarCoordinatesEquiv (p := p) (K := K)),
+    Nat.card_prod, hunit, Nat.card_fun, Nat.card_fin, Nat.card_eq_fintype_card (α := K),
+    hK, htop, ← Nat.pow_mul, ← mul_assoc, ← Nat.pow_add, Nat.mul_assoc]
+
+/-- The true full-group count includes its entire weighted label stabilizer. -/
+theorem full_cardinality :
+    Nat.card (originalGroup q) = (p^n-1)*p^(n*(p-2)+n*n)*Nat.card S := by
+  rw [full_card_factorization hn hK A, commutant_cardinality hn hK A]

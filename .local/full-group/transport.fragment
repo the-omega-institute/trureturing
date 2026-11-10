@@ -1,0 +1,104 @@
+section WeightedTransport
+variable {L : Type} [Field L] [Fintype L] [Algebra F L] (e : K ≃ₐ[F] L)
+
+private def originalLabelMap : WeightedSemilinear.Group F L →* (E ≃* E) where
+  toFun g := parameterAutomorphism (Units.map e.symm.toMonoidHom g.left)
+    (e.trans (g.right.trans e.symm))
+  map_one' := by
+    ext x
+    apply Multiplicative.toAdd.injective
+    change e.symm (1 : L) * e.symm (e (Multiplicative.toAdd x)) = Multiplicative.toAdd x
+    simp
+  map_mul' g h := by
+    ext x
+    apply Multiplicative.toAdd.injective
+    change e.symm ((g*h).left : L) * e.symm ((g*h).right (e (Multiplicative.toAdd x))) =
+      e.symm (g.left : L) * e.symm (g.right
+        (e (e.symm (h.left : L) * e.symm (h.right (e (Multiplicative.toAdd x))))))
+    simp [SemidirectProduct.mul_left, SemidirectProduct.mul_right,
+      WeightedSemilinear.unitsAut, map_mul, mul_assoc]
+
+private theorem originalLabelMap_apply (g : WeightedSemilinear.Group F L) (x : K) :
+    Multiplicative.toAdd (originalLabelMap e g (Multiplicative.ofAdd x)) =
+      e.symm (g.left : L) * e.symm (g.right (e x)) := rfl
+
+private theorem originalLabelMap_injective : Function.Injective (originalLabelMap e) := by
+  intro g h he
+  have hf (x : K) := congrArg
+    (fun φ : E ≃* E => Multiplicative.toAdd (φ (Multiplicative.ofAdd x))) he
+  simp only [originalLabelMap_apply] at hf
+  have hc : g.left = h.left := by
+    apply Units.ext
+    apply e.symm.injective
+    simpa using hf 1
+  apply SemidirectProduct.ext hc
+  ext x
+  apply e.symm.injective
+  have H := hf (e.symm x)
+  simp only [AlgEquiv.apply_symm_apply, hc] at H
+  exact mul_left_cancel₀ (fun h0 => h.left.ne_zero
+    (e.symm.injective (h0.trans (map_zero e.symm).symm))) H
+
+/-- The native weighted stabilizer, transported from the original field. -/
+def weightedStabilizer : Subgroup (WeightedSemilinear.Group F L) :=
+  letI := WeightedSemilinear.weightedAction (F := F) (K := L) (weight p n)
+  MulAction.stabilizer (WeightedSemilinear.Group F L) (fun i => e (A i))
+
+private theorem weighted_mem (g : WeightedSemilinear.Group F L) :
+    g ∈ weightedStabilizer A e ↔ originalLabelMap e g ∈ S := by
+  constructor
+  · intro hg
+    change WeightedSemilinear.act (weight p n) g (fun i => e (A i)) =
+      (fun i => e (A i)) at hg
+    have hi (i : Fin (n-1)) := congrArg (fun B => e.symm (B i)) hg
+    have hrel : Intertwines q q (originalLabelMap e g) := by
+      apply (fixed_automorphism_coefficients_iff hn hK A A _).mpr
+      refine ⟨Units.map e.symm.toMonoidHom g.left, e.trans (g.right.trans e.symm),
+        fun _ => rfl, ?_⟩
+      intro i
+      simpa [WeightedSemilinear.act, map_mul, map_pow] using (hi i).symm
+    obtain ⟨P,hP⟩ := hrel
+    exact ⟨⟨(P,originalLabelMap e g),hP⟩,rfl⟩
+  · intro hg
+    let s : S := ⟨originalLabelMap e g,hg⟩
+    have hf := label_formula hn hK A s
+    have hc : (labelScalar hn hK A s : K) = e.symm (g.left : L) := by
+      have H := hf 1
+      simpa only [s, originalLabelMap_apply, map_one, mul_one] using H.symm
+    have hs (x : K) : labelSigma hn hK A s x = e.symm (g.right (e x)) := by
+      apply mul_left_cancel₀ (labelScalar hn hK A s).ne_zero
+      rw [← hf, hc]
+      rfl
+    change WeightedSemilinear.act (weight p n) g (fun i => e (A i)) =
+      (fun i => e (A i))
+    funext i
+    apply e.symm.injective
+    have H := label_fixed hn hK A s i
+    rw [hs, show (((labelScalar hn hK A s)⁻¹ : Kˣ) : K) =
+      (e.symm (g.left : L))⁻¹ from congrArg Inv.inv hc] at H
+    simpa [WeightedSemilinear.act, map_mul, map_pow, map_inv] using H.symm
+
+/-- A faithful equivalence with the existing native weighted stabilizer. -/
+def weightedStabilizerEquiv : weightedStabilizer A e ≃* S := by
+  let f : weightedStabilizer A e →* S :=
+    ((originalLabelMap e).comp (weightedStabilizer A e).subtype).codRestrict S
+      (fun g => (weighted_mem hn hK A e g.val).mp g.property)
+  apply MulEquiv.ofBijective f
+  constructor
+  · intro g h he
+    apply Subtype.ext
+    exact originalLabelMap_injective e (congrArg Subtype.val he)
+  · intro s
+    let g : WeightedSemilinear.Group F L :=
+      ⟨Units.map e.toMonoidHom (labelScalar hn hK A s),
+        e.symm.trans ((labelSigma hn hK A s).trans e)⟩
+    have he : originalLabelMap e g = s.val := by
+      ext x
+      apply Multiplicative.toAdd.injective
+      change Multiplicative.toAdd (originalLabelMap e g
+        (Multiplicative.ofAdd (Multiplicative.toAdd x))) = _
+      rw [originalLabelMap_apply, label_formula hn hK A s]
+      simp [g]
+    refine ⟨⟨g, (weighted_mem hn hK A e g).mpr (he ▸ s.property)⟩, ?_⟩
+    exact Subtype.ext he
+end WeightedTransport

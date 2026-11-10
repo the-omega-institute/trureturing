@@ -1,0 +1,658 @@
+omega-cache-c-facets: {"target": "/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111", "status": "unavailable", "repaired": 0, "rejected": 0, "existing": 0, "reason": "[Errno 2] No such file or directory: '/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake'"}
+LEAN_CACHE {"status":"seeded","worktree":"/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111","donor":"/Users/macstudio/omega/trureturing","method":"clonefile","reason":null,"stamp_miss":null,"pin_sha256":"sha256:6e263543ee0c576b796667fc05a69ec232d3f1236a2ab6a8be8e3e1976459fb8","clonefile_errno":null,"clonefile_errnos":[],"clonefile_attempts":1,"clonefile_cleanup_error":null,"mathlib_missing_olean_files":0,"mathlib_missing_olean_samples":[],"archive_status":"not_attempted","archive_mode":null,"archive_skip_reason":"linked worktree: release archive disabled","archive_reason":null,"archive_producer_commit_sha":null,"archive_workflow_run_id":null,"mathlib_olean_state":"warm","mathlib_olean_probe_error":null,"project_olean_state":"warm","project_olean_probe_error":null}
+✔ [3297/3300] Built D5.S3.FiniteGroups.GroupAlgebra.FiniteJetCoefficients (16s)
+✔ [3298/3304] Built D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetDeformation (14s)
+✔ [3300/3306] Built D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetCommutant (13s)
+✔ [3301/3306] Built D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetDerivationRigidity (6.6s)
+✔ [3303/3306] Built D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetPairClassification (10s)
+✔ [3305/3326] Built D5.S3.FiniteGroups.GroupAlgebra.FiniteJetClassification (3.4s)
+✔ [3422/3426] Built D5.S3.FiniteGroups.Semilinear.WeightedFixedSets (4.4s)
+✔ [3423/3426] Built D5.S3.FiniteGroups.Semilinear.WeightedArithmetic (4.3s)
+✔ [3424/3426] Built D5.S3.FiniteGroups.Semilinear.WeightedOrbits (3.8s)
+✔ [3425/3426] Built D5.S3.FiniteGroups.GroupAlgebra.FiniteJetOrbits (5.1s)
+✖ [3426/3426] Building D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetGroup (13s)
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean: imports `Mathlib.GroupTheory.SemidirectProduct` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean: imports `Mathlib.LinearAlgebra.FreeModule.Finite.Matrix` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+trace: .> LEAN_PATH=/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/Cli/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/batteries/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/Qq/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/aesop/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/importGraph/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/plausible/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/packages/mathlib/.lake/build/lib/lean:/Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/build/lib/lean /Users/macstudio/.elan/toolchains/leanprover--lean4---v4.35.0/bin/lean -j1 /Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean -o /Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/build/lib/lean/D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.olean -i /Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/build/lib/lean/D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.ilean -c /Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/build/ir/D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.c --setup /Users/macstudio/omega/trureturing-group-action-full-group-tmp-01a15528-20261111/.lake/build/ir/D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.setup.json --json
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:13:0: The module doc-string for a file should be the first command after the imports
+and any necessary `set_option` commands.
+Please, add a module doc-string (`/-! ... -/`) before `set_option autoImplicit false`.
+
+Hint: Type `m(odule docstring) + [tab]` to insert a template via snippet.
+
+Note: This linter can be disabled with `set_option linter.style.header false`
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:17:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:65:45: Unknown identifier `hn`
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:65:48: Unknown identifier `hK`
+warning: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:60:16: `label_data` does not use the following hypothesis in its type:
+  • [Fintype K] (#7)
+
+Consider replacing this hypothesis with the corresponding instance of `Finite` and using `Fintype.ofFinite` in the proof, or removing it entirely.
+
+Note: This linter can be disabled with `set_option linter.unusedFintypeInType false`
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:73:55: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.43 ?m.45))
+of sort `Type ?u.41` in the application
+  label_data ?m.45 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:73:52: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.43 - 1) → ?m.39
+of sort `Type ?u.41` in the application
+  label_data hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:74:61: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.47 ?m.49))
+of sort `Type ?u.43` in the application
+  label_data ?m.49 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:74:58: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.47 - 1) → ?m.43
+of sort `Type ?u.43` in the application
+  label_data hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:77:22: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.47 ?m.49))
+of sort `Type ?u.52` in the application
+  labelScalar ?m.49 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:77:50: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.58 ?m.60))
+of sort `Type ?u.56` in the application
+  labelSigma ?m.60 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:77:47: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.58 - 1) → Fin (n - 1) → K
+of sort `Type u` in the application
+  labelSigma hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:80:28: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.49 ?m.51))
+of sort `Type ?u.57` in the application
+  labelScalar ?m.51 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:81:20: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.60 ?m.62))
+of sort `Type ?u.61` in the application
+  labelSigma ?m.62 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:81:17: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.60 - 1) → Fin (n - 1) → K
+of sort `Type u` in the application
+  labelSigma hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:84:50: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.29 ?m.31))
+of sort `Type ?u.37` in the application
+  labelScalar ?m.31 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:84:47: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.29 - 1) → ?m.26
+of sort `Type ?u.37` in the application
+  labelScalar hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:86:47: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.29 ?m.31))
+of sort `Type ?u.36` in the application
+  labelSigma ?m.31 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:86:52: failed to synthesize instance of type class
+  OfNat (Fin (n - 1)) 1
+numerals are polymorphic in Lean, but the numeral `1` cannot be used in a context where the expected type is
+  Fin (n - 1)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:86:33: failed to synthesize instance of type class
+  Field (Fin (n - 1) → K)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:86:44: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.29 - 1) → Fin (n - 1) → K
+of sort `Type u` in the application
+  labelSigma hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:91:20: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.51 ?m.53))
+of sort `Type ?u.47` in the application
+  labelScalar ?m.53 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:92:22: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.63 ?m.65))
+of sort `Type ?u.56` in the application
+  labelScalar ?m.65 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:92:50: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.75 ?m.77))
+of sort `Type ?u.61` in the application
+  labelSigma ?m.77 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:92:47: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.75 - 1) → Fin (n - 1) → K
+of sort `Type u` in the application
+  labelSigma hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:99:18: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.51 ?m.53))
+of sort `Type ?u.46` in the application
+  labelSigma ?m.53 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:99:24: Type mismatch
+  g * h
+has type
+  ↥(labelGroup (Q n A))
+of sort `Type u` but is expected to have type
+  Fin (n - 1)
+of sort `Type`
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:99:4: failed to synthesize instance of type class
+  Field (Fin (n - 1) → K)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:99:45: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.69 ?m.71))
+of sort `Type ?u.59` in the application
+  labelSigma ?m.71 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:99:31: failed to synthesize instance of type class
+  Field (Fin (n - 1) → K)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:99:68: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.82 ?m.84))
+of sort `Type ?u.65` in the application
+  labelSigma ?m.84 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:99:54: failed to synthesize instance of type class
+  Field (Fin (n - 1) → K)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:99:65: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.82 - 1) → Fin (n - 1) → K
+of sort `Type u` in the application
+  labelSigma hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:110:42: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.59 ?m.61))
+of sort `Type ?u.48` in the application
+  labelSigma ?m.61 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:110:28: failed to synthesize instance of type class
+  Field (Fin (n - 1) → K)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:111:36: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.104 ?m.106))
+of sort `Type ?u.61` in the application
+  labelScalar ?m.106 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:112:35: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.140 ?m.142))
+of sort `Type ?u.79` in the application
+  labelScalar ?m.142 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:112:32: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.140 - 1) → ?m.137
+of sort `Type ?u.79` in the application
+  labelScalar hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:115:19: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.43 ?m.45))
+of sort `Type ?u.48` in the application
+  degreeLift ?m.45 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:116:22: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.63 ?m.65))
+of sort `Type ?u.66` in the application
+  labelScalar ?m.65 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:117:22: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.76 ?m.78))
+of sort `Type ?u.71` in the application
+  labelSigma ?m.78 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:117:19: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.76 - 1) → Fin (n - 1) → K
+of sort `Type u` in the application
+  labelSigma hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:122:47: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.29 ?m.31))
+of sort `Type ?u.36` in the application
+  degreeLift ?m.31 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:122:44: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.29 - 1) → ?m.26
+of sort `Type ?u.36` in the application
+  degreeLift hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:131:18: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.51 ?m.53))
+of sort `Type ?u.46` in the application
+  degreeLift ?m.53 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:131:45: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.66 ?m.68))
+of sort `Type ?u.57` in the application
+  degreeLift ?m.68 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:131:68: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.82 ?m.84))
+of sort `Type ?u.66` in the application
+  degreeLift ?m.84 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:131:65: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.82 - 1) → ?m.79
+of sort `Type ?u.66` in the application
+  degreeLift hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:147:43: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.91 ?m.93))
+of sort `Type ?u.54` in the application
+  degreeLift ?m.93 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:147:40: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.91 - 1) → ?m.88
+of sort `Type ?u.54` in the application
+  degreeLift hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:149:51: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.29 ?m.31))
+of sort `Type ?u.36` in the application
+  coherentLift ?m.31 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:149:48: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.29 - 1) → ?m.26
+of sort `Type ?u.36` in the application
+  coherentLift hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:154:20: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.51 ?m.53))
+of sort `Type ?u.46` in the application
+  coherentLift ?m.53 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:154:49: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.66 ?m.68))
+of sort `Type ?u.57` in the application
+  coherentLift ?m.68 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:154:74: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.82 ?m.84))
+of sort `Type ?u.66` in the application
+  coherentLift ?m.84 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:154:71: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.82 - 1) → ?m.79
+of sort `Type ?u.66` in the application
+  coherentLift hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:159:23: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.45 ?m.47))
+of sort `Type ?u.51` in the application
+  labelScalar ?m.47 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:159:51: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.56 ?m.58))
+of sort `Type ?u.55` in the application
+  labelSigma ?m.58 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:160:36: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.84 ?m.86))
+of sort `Type ?u.77` in the application
+  labelScalar ?m.86 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:160:64: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.100 ?m.102))
+of sort `Type ?u.86` in the application
+  labelSigma ?m.102 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:161:20: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.124 ?m.126))
+of sort `Type ?u.110` in the application
+  labelScalar ?m.126 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:162:20: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.150 ?m.152))
+of sort `Type ?u.128` in the application
+  labelSigma ?m.152 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:162:17: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.150 - 1) → Fin (n - 1) → K
+of sort `Type u` in the application
+  labelSigma hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:182:18: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.42 ?m.44))
+of sort `Type ?u.47` in the application
+  degreeLift ?m.44 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:183:23: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.57 ?m.59))
+of sort `Type ?u.65` in the application
+  labelScalar ?m.59 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:183:49: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.69 ?m.71))
+of sort `Type ?u.70` in the application
+  labelSigma ?m.71 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:184:25: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.99 ?m.101))
+of sort `Type ?u.89` in the application
+  degreeLift ?m.101 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:185:23: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.118 ?m.120))
+of sort `Type ?u.111` in the application
+  labelScalar ?m.120 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:185:55: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.144 ?m.146))
+of sort `Type ?u.129` in the application
+  labelSigma ?m.146 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:186:33: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.224 ?m.226))
+of sort `Type ?u.192` in the application
+  degreeLift ?m.226 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:186:30: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.224 - 1) → ?m.221
+of sort `Type ?u.192` in the application
+  degreeLift hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:197:20: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.42 ?m.44))
+of sort `Type ?u.47` in the application
+  coherentLift ?m.44 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:198:58: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.75 ?m.77))
+of sort `Type ?u.64` in the application
+  coherentLift ?m.77 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:198:55: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.75 - 1) → ?m.72
+of sort `Type ?u.64` in the application
+  coherentLift hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:221:31: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.60 ?m.62))
+of sort `Type ?u.47` in the application
+  coherentLift ?m.62 hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:221:47: Unknown identifier `coherentLift_intertwines`
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:224:20: Unknown identifier `coherentLift_one`
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:227:20: Unknown identifier `coherentLift_mul`
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:221:28: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.60 - 1) → ?m.57
+of sort `Type ?u.47` in the application
+  coherentLift hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:230:29: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.51 ?m.53))
+of sort `Type ?u.44` in the application
+  (sectionHom ?m.53) hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:230:26: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.51 - 1) → ?m.48
+of sort `Type ?u.44` in the application
+  sectionHom hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:236:32: typeclass instance problem is stuck
+  Algebra (ZMod ?m.33) K
+
+Note: Lean will not try to resolve this typeclass instance problem because the first and third type arguments to `Algebra` contain metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:243:43: Unknown identifier `kernelAction`
+
+Note: It is not possible to treat `kernelAction` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:244:64: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.83 ?m.85))
+of sort `Type ?u.52` in the application
+  (sectionHom ?m.85) hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:244:71: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:249:58: Unknown identifier `factorHom`
+
+Note: It is not possible to treat `factorHom` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:250:2: Tactic `constructor` failed: no applicable constructor found
+
+⊢ Function.Bijective sorry
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:277:30: Application type mismatch: The argument
+  hK
+has type
+  Fintype.card K = p ^ n
+of sort `Prop` but is expected to have type
+  ↥(labelGroup (Q ?m.62 ?m.64))
+of sort `Type ?u.54` in the application
+  (sectionHom ?m.64) hK
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:277:27: Application type mismatch: The argument
+  hn
+has type
+  1 ≤ n
+of sort `Prop` but is expected to have type
+  Fin (?m.62 - 1) → ?m.59
+of sort `Type ?u.54` in the application
+  sectionHom hn
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:286:60: Unknown identifier `kernelAction`
+
+Note: It is not possible to treat `kernelAction` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:287:25: Unknown identifier `factorHom`
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:287:45: Unknown identifier `factorHom_bijective`
+error: D5/S3/FiniteGroups/GroupAlgebra/OddPrimeJetGroup.lean:291:43: typeclass instance problem is stuck
+  Algebra (ZMod ?m.33) K
+
+Note: Lean will not try to resolve this typeclass instance problem because the first and third type arguments to `Algebra` contain metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+Some required targets logged failures:
+- D5.S3.FiniteGroups.GroupAlgebra.OddPrimeJetGroup
+error: build failed
+make: *** [lean] Error 1

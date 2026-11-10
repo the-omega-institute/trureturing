@@ -1,0 +1,3 @@
+WIP: construct coherent original jet group section and semidirect factorization
+
+Preserve the full original pair group and unrestricted commutant kernel in the original field universe. Add fixed-shear degree lifts, unique kernel-times-section decomposition and native semidirect construction. Finite counts and weighted transport remain under selected compilation; no new-module freeze or admission is claimed.
