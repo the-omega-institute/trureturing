@@ -43,7 +43,7 @@ namespace CenteredComparison
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {a b : ℝ}, -a ≤ b → b ≤ a → 
+  Law R := ∀ {a b : ℝ}, -a ≤ b → b ≤ a →
     R.readout () () ((a ^ 4 + 4 * a ^ 2 * b ^ 2 + (4 / 9) * b ^ 4) ^ 3)
       ((a ^ 3 + 3 * a * b ^ 2) ^ 4)
 
@@ -151,7 +151,7 @@ namespace NoiseComparison
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {lam x y : ℝ}, lam ^ 2 = 2 / 3 → 0 ≤ x → 0 ≤ y → 
+  Law R := ∀ {lam x y : ℝ}, lam ^ 2 = 2 / 3 → 0 ≤ x → 0 ≤ y →
     R.readout () ()
       (((((1 + lam) / 2 * x + (1 - lam) / 2 * y) ^ 4 +
         ((1 - lam) / 2 * x + (1 + lam) / 2 * y) ^ 4) / 2) ^ 3)
