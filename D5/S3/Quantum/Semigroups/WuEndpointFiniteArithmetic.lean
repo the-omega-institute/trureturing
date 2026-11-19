@@ -1,3 +1,11 @@
+/- GID: D5/S3/Quantum/Semigroups/WuEndpointFiniteArithmetic
+   generality: I
+   mirror-B: D5/B/S3/Quantum/Semigroups/WuEndpointFiniteArithmetic
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Strict one-bit moment comparison and signed endpoint projection weights. -/
+
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
