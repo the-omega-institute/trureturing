@@ -28,12 +28,14 @@ internal sealed class ReflectingHeatInterpolationDocument : IScribeDocumentDefin
             Claim("reflecting-nodal-imaginary-growth", "norm_omittedPolynomial_eval",
                 "Growth of the omitted polynomial on the imaginary axis", Growth(),
                 "The second-kind polynomial expands as a finite geometric sum in the outer Joukowski root. Removing a node supplies the exact distance in the denominator, including at zero frequency."),
-            Claim("reflecting-interpolant-moments", "momentInterpolant_at_node",
-                "Values of the Fourier-side interpolant at the moment nodes", Node(),
-                "At −iqₖ the polynomial is evaluated at qₖ. The other modes vanish and the diagonal value is the normalization product times the multiplier there."),
+            Paragraph(Text("The Fourier-side interpolant is "),
+                Math(Seq(App(Psi, Z), Eq, App(Omitted, Seq(I, Sp, Z)), Sp, App(M, Z))),
+                Text(". At −iqₖ the omitted polynomial is evaluated at qₖ. Mathlib’s Lagrange.eval_nodal gives the product of gaps on the diagonal, and Lagrange.eval_nodal_at_node gives zero off the diagonal.")),
+            Paragraph(Math(NodeValue(J, Seq(Gap, Sp, App(M, MinNode(J))))), Text(" and "),
+                Math(Seq(K, Neq, Sp, J, Sp, Rightarrow, Sp, NodeValue(K, D(0)))), Text(".")),
             Claim("reflecting-interpolant-l2-bound", "momentInterpolant_L2_bound",
                 "Square-integrable envelope for the moment interpolant", L2(),
-                "Assume the restriction of M to the real axis is measurable. The multiplier envelope has inverse radius to power n, while the omitted polynomial has radius to power n−1. The remaining inverse radius controls the linear factor in frequency. Squaring gives two integrable Cauchy kernels. Their integrals and the lower bound on qⱼ give the uniform squared-norm estimate."))));
+                "The multiplier envelope has inverse radius to power n, while the omitted polynomial has radius to power n−1. The remaining inverse radius controls the linear factor in frequency. Squaring gives two integrable Cauchy kernels. Their integrals and the lower bound on qⱼ give the uniform squared-norm estimate."))));
 
     private static DocumentBlock Claim(string id, string declaration, string heading, Formula statement,
         string explanation) =>
@@ -45,6 +47,7 @@ internal sealed class ReflectingHeatInterpolationDocument : IScribeDocumentDefin
     private static Formula J => F.Id("j");
     private static Formula K => F.Id("k");
     private static Formula W => F.Id("w");
+    private static Formula Z => F.Id("z");
     private static Formula A => F.Id("A");
     private static Formula B => F.Id("B");
     private static Formula I => F.Id("i");
@@ -54,6 +57,7 @@ internal sealed class ReflectingHeatInterpolationDocument : IScribeDocumentDefin
     private static Formula Gap => Sub(F.Id("D"), J);
     private static Formula Omitted => Sub(F.Id("Q"), Seq(N, Comma, J));
     private static Formula Psi => Sub(F.Psi, Seq(N, Comma, J));
+    private static Formula RealLine => Seq(Mathbb, Grp(F.Id("R")));
     private static Formula Sub(Formula value, Formula index) => Seq(value, Underscore, Grp(index));
     private static Formula App(Formula function, params Formula[] args) => new Formula.Apply(function, [.. args]);
     private static Formula Pow(Formula value, Formula exponent) => new Formula.Power(value, exponent);
@@ -88,17 +92,16 @@ internal sealed class ReflectingHeatInterpolationDocument : IScribeDocumentDefin
         FracOf(Seq(N, Sp, Pow(AbsOf(Zeta), NMinusOne)),
             Seq(Sqrt, Grp(Pow(Q(J), D(2)), Plus, Pow(Omega, D(2)))))));
 
-    private static Formula Node() => Disp(Seq(
-        K, Eq, J, Sp, Rightarrow, Sp, App(Psi, MinNode(K)), Eq, Gap, Sp, App(M, MinNode(K)),
-        RowBreak, K, Neq, Sp, J, Sp, Rightarrow, Sp, App(Psi, MinNode(K)), Eq, D(0)));
+    private static Formula NodeValue(Formula k, Formula value) => Seq(App(Psi, MinNode(k)), Eq, value);
 
     private static Formula L2() => Disp(Seq(
-        Forall, Sp, Omega, Comma, Sp, Exists, Sp, Zeta, Comma, Sp,
-        RootConditions, Sp, Land, Sp, AbsOf(App(M, Omega)), Le, Sp,
-        FracOf(Seq(A, Par(D(1), Plus, B, Sp, AbsOf(Omega))), Pow(AbsOf(Zeta), N)),
+        App(Seq(Operatorname, Grp(F.Id("Measurable"))), Seq(M, Rvert, Underscore, Grp(RealLine))),
+        Sp, Land, Sp, Par(Forall, Sp, Omega, Comma, Sp, Exists, Sp, Zeta, Comma, Sp,
+            RootConditions, Sp, Land, Sp, AbsOf(App(M, Omega)), Le, Sp,
+            FracOf(Seq(A, Par(D(1), Plus, B, Sp, AbsOf(Omega))), Pow(AbsOf(Zeta), N))),
         RowBreak, Rightarrow, Sp, Psi, InMacro, Sp,
-        App(Pow(F.Id("L"), D(2)), Seq(Mathbb, Grp(F.Id("R")))), Sp, Land, Sp,
-        Int, Underscore, Grp(Mathbb, Grp(F.Id("R"))), Sp,
+        App(Pow(F.Id("L"), D(2)), RealLine), Sp, Land, Sp,
+        Int, Underscore, Grp(RealLine), Sp,
         Pow(AbsOf(App(Psi, Omega)), D(2)), Sp, F.Id("d"), Sp, Omega, Le, Sp,
         D(2), Pow(Par(N, A), D(2)), Sp, Pi,
         Par(FracOf(Pow(N, D(2)), D(4)), Plus, D(2), Pow(B, D(2)))));
