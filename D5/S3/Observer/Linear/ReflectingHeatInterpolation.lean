@@ -9,6 +9,7 @@
 import D5.S3.Observer.Linear.ReflectingHeatStripBound
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.LinearAlgebra.Lagrange
 
 /-! # Chebyshev interpolation at the reflecting heat rates
 
@@ -30,11 +31,11 @@ private theorem mode_lt_cells {n : ℕ} (j : Mode n) : j.val + 1 < n := by
   omega
 
 /-- The monic nodal polynomial on the positive reflecting modes. -/
-def nodalPolynomial (n : ℕ) : ℝ[X] := ∏ k : Mode n, (X - C (rate n k))
+def nodalPolynomial (n : ℕ) : ℝ[X] := Lagrange.nodal Finset.univ (rate n)
 
 /-- The complex nodal polynomial with mode `j` omitted. -/
 def omittedPolynomial (n : ℕ) (j : Mode n) : ℂ[X] :=
-  ∏ k ∈ Finset.univ.erase j, (X - C (rate n k : ℂ))
+  Lagrange.nodal (Finset.univ.erase j) (fun k => (rate n k : ℂ))
 
 /-- The real normalization at the omitted mode. -/
 def nodalDerivative (n : ℕ) (j : Mode n) : ℝ :=
@@ -83,14 +84,8 @@ theorem nodalPolynomial_eq_chebyshev (n : ℕ) :
     exact hc.trans hd.symm
   rw [(splits_iff_card_roots.mpr hcard).eq_prod_roots_of_monic hp, hr]
   change nodalPolynomial n = ∏ x ∈ nodes, (X - C x)
-  unfold nodalPolynomial nodes
+  unfold nodalPolynomial Lagrange.nodal nodes
   rw [Finset.prod_image (fun a _ b _ h => hinj h)]
-
-private theorem nodal_eval_factor (n : ℕ) (j : Mode n) (w : ℝ) :
-    (nodalPolynomial n).eval w =
-      (w - rate n j) * ∏ k ∈ Finset.univ.erase j, (w - rate n k) := by
-  simp only [nodalPolynomial, eval_prod, eval_sub, eval_X, eval_C]
-  exact (Finset.mul_prod_erase _ _ (Finset.mem_univ j)).symm
 
 /-- The exact magnitude of the product of gaps, for every positive reflecting mode. -/
 theorem abs_nodalDerivative (n : ℕ) (j : Mode n) :
@@ -102,15 +97,16 @@ theorem abs_nodalDerivative (n : ℕ) (j : Mode n) :
   have hw : HasDerivAt w (2 * Real.sin t) t := by
     simpa [w] using (hasDerivAt_const t (2 : ℝ)).fun_sub ((Real.hasDerivAt_cos t).const_mul 2)
   have hval : w t = rate n j := rfl
-  have hwt : w t - rate n j = 0 := by rw [hval, sub_self]
+  have hderiv : (nodalPolynomial n).derivative.eval (rate n j) = nodalDerivative n j := by
+    rw [nodalPolynomial, Lagrange.eval_nodal_derivative_eval_node_eq (Finset.mem_univ j),
+      Lagrange.eval_nodal, nodalDerivative]
   have hf : HasDerivAt (fun s => (nodalPolynomial n).eval (w s))
       (2 * Real.sin t * nodalDerivative n j) t := by
-    have hp : DifferentiableAt ℝ
-        (fun s => ∏ k ∈ Finset.univ.erase j, (w s - rate n k)) t :=
-      DifferentiableAt.fun_finsetProd (fun k _ => (hw.sub_const (rate n k)).differentiableAt)
-    convert (hw.sub_const (rate n j)).mul hp.hasDerivAt using 1
-    · exact funext (fun s => nodal_eval_factor n j (w s))
-    · simp [nodalDerivative, hval]
+    simpa only [Function.comp_def, hval, hderiv, mul_comm] using
+      ((nodalPolynomial n).hasDerivAt (w t)).comp t hw
+  have hzero : (nodalPolynomial n).eval (w t) = 0 := by
+    rw [hval, nodalPolynomial]
+    exact Lagrange.eval_nodal_at_node (Finset.mem_univ j)
   have hn : ((n - 1 : ℕ) : ℝ) + 1 = n := by
     exact_mod_cast (show n - 1 + 1 = n by have := mode_lt_cells j; omega)
   have htrig : (fun s => (nodalPolynomial n).eval (w s) * Real.sin s) =
@@ -128,8 +124,7 @@ theorem abs_nodalDerivative (n : ℕ) (j : Mode n) :
   rw [htrig] at hd₁
   have he := hd₁.unique hd₂
   have htN : (n : ℝ) * t = ((j.val + 1 : ℕ) : ℝ) * Real.pi := angle_mul_cells n j
-  rw [nodal_eval_factor, hwt, zero_mul, zero_mul, add_zero, htN,
-    Real.cos_nat_mul_pi] at he
+  rw [hzero, zero_mul, add_zero, htN, Real.cos_nat_mul_pi] at he
   have habs := congrArg abs he
   simp only [abs_mul, abs_of_nonneg hs.le, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) n),
     abs_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num), abs_unit_intCast,
@@ -265,10 +260,11 @@ theorem endpoint_normalization (n : ℕ) (j : Mode n) :
           mul_le_mul (le_of_not_ge hq₂) hw (by positivity) (rate_pos n j).le
 
 private theorem complex_nodal_eval (n : ℕ) (w : ℂ) :
-    (∏ k : Mode n, (w - (rate n k : ℂ))) = (U ℂ (↑(n - 1 : ℕ))).eval ((w - 2) / 2) := by
+    (Lagrange.nodal Finset.univ (fun k => (rate n k : ℂ))).eval w =
+      (U ℂ (↑(n - 1 : ℕ))).eval ((w - 2) / 2) := by
   have h := congrArg (Polynomial.map Complex.ofRealHom) (nodalPolynomial_eq_chebyshev n)
   have he := congrArg (Polynomial.eval w) h
-  simpa only [nodalPolynomial, Polynomial.map_prod, Polynomial.map_sub, Polynomial.map_C,
+  simpa only [nodalPolynomial, Lagrange.nodal, Polynomial.map_prod, Polynomial.map_sub, Polynomial.map_C,
     Polynomial.map_X, Polynomial.map_comp, Polynomial.map_mul, map_U, eval_prod, eval_comp,
     eval_mul, eval_sub, eval_X, eval_C, Complex.ofRealHom_eq_coe, Complex.ofReal_ofNat,
     Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_inv, div_eq_mul_inv, one_mul,
@@ -310,9 +306,11 @@ theorem norm_omittedPolynomial_eval (n : ℕ) (j : Mode n) (ω : ℝ) (ζ : ℂ)
       (n : ℝ) * ‖ζ‖ ^ (n - 1) / Real.sqrt (rate n j ^ 2 + ω ^ 2) := by
   let w := (ω : ℂ) * Complex.I
   have hfactor : (w - (rate n j : ℂ)) * (omittedPolynomial n j).eval w =
-      ∏ k : Mode n, (w - (rate n k : ℂ)) := by
-    simp only [omittedPolynomial, eval_prod, eval_sub, eval_X, eval_C]
-    exact Finset.mul_prod_erase Finset.univ (fun k => w - (rate n k : ℂ)) (Finset.mem_univ j)
+      (Lagrange.nodal Finset.univ (fun k => (rate n k : ℂ))).eval w := by
+    have h := Lagrange.nodal_eq_mul_nodal_erase
+      (v := fun k => (rate n k : ℂ)) (Finset.mem_univ j)
+    simpa only [omittedPolynomial, eval_mul, eval_sub, eval_X, eval_C] using
+      (congrArg (Polynomial.eval w) h).symm
   have hdist : ‖w - (rate n j : ℂ)‖ = Real.sqrt (rate n j ^ 2 + ω ^ 2) := by
     rw [Complex.norm_def, Complex.normSq_apply]
     simp [w, Complex.mul_re, Complex.mul_im, ← sq]
@@ -338,19 +336,6 @@ theorem norm_omittedPolynomial_eval (n : ℕ) (j : Mode n) (ω : ℝ) (ζ : ℂ)
 /-- The Fourier-side moment interpolant formed with the omitted nodal factor. -/
 def momentInterpolant (n : ℕ) (j : Mode n) (M : ℂ → ℂ) (z : ℂ) : ℂ :=
   (omittedPolynomial n j).eval (z * Complex.I) * M z
-
-/-- The interpolant vanishes at every other moment node and has the exact diagonal value. -/
-theorem momentInterpolant_at_node (n : ℕ) (j k : Mode n) (M : ℂ → ℂ) :
-    momentInterpolant n j M (-(rate n k : ℂ) * Complex.I) =
-      if k = j then (nodalDerivative n j : ℂ) * M (-(rate n k : ℂ) * Complex.I) else 0 := by
-  have harg : (-(rate n k : ℂ) * Complex.I) * Complex.I = rate n k := by
-    rw [mul_assoc, Complex.I_mul_I, mul_neg_one, neg_neg]
-  simp only [momentInterpolant, harg, omittedPolynomial, eval_prod, eval_sub, eval_X, eval_C]
-  by_cases h : k = j
-  · subst k
-    simp [nodalDerivative, Complex.ofReal_prod, Complex.ofReal_sub]
-  · rw [ite_eq_right h, Finset.prod_eq_zero
-      (Finset.mem_erase.mpr ⟨h, Finset.mem_univ k⟩) (sub_self _), zero_mul]
 
 private theorem abs_le_joukowski_radius (ω : ℝ) (ζ : ℂ)
     (hroot : ζ + ζ⁻¹ = (ω : ℂ) * Complex.I - 2) (hunit : 1 ≤ ‖ζ‖) :
