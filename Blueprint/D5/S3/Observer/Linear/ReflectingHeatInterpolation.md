@@ -66,21 +66,13 @@ $$\zeta\neq 0 \land \zeta+\zeta^{-1}=i \omega-2 \land 1\le \left|\zeta\right| \R
 
 The second-kind polynomial expands as a finite geometric sum in the outer Joukowski root. Removing a node supplies the exact distance in the denominator, including at zero frequency.
 
-**Theorem 1.6 (Values of the Fourier-side interpolant at the moment nodes).**
+The Fourier-side interpolant is $\psi_{n,j}\left(z\right)=Q_{n,j}\left(i z\right) M\left(z\right)$. At −iqₖ the omitted polynomial is evaluated at qₖ. Mathlib’s Lagrange.eval_nodal gives the product of gaps on the diagonal, and Lagrange.eval_nodal_at_node gives zero off the diagonal.
 
-$$k=j \Rightarrow \psi_{n,j}\left(-i q_{k}\right)=D_{j} M\left(-i q_{k}\right)\\k\neq j \Rightarrow \psi_{n,j}\left(-i q_{k}\right)=0$$
+$\psi_{n,j}\left(-i q_{j}\right)=D_{j} M\left(-i q_{j}\right)$ and $k\neq j \Rightarrow \psi_{n,j}\left(-i q_{k}\right)=0$.
 
-*Proof.* Machine-checked in Lean as `D5/S3/Observer/Linear/ReflectingHeatInterpolation.momentInterpolant_at_node` (`✓ std3`). ∎
+**Theorem 1.6 (Square-integrable envelope for the moment interpolant).**
 
-*Source.* Repository-derived.
-
-*Commentary.*
-
-At −iqₖ the polynomial is evaluated at qₖ. The other modes vanish and the diagonal value is the normalization product times the multiplier there.
-
-**Theorem 1.7 (Square-integrable envelope for the moment interpolant).**
-
-$$\forall \omega, \exists \zeta, \zeta\neq 0 \land \zeta+\zeta^{-1}=i \omega-2 \land 1\le \left|\zeta\right| \land \left|M\left(\omega\right)\right|\le \frac{A(1+B \left|\omega\right|)}{\left|\zeta\right|^{n}}\\\Rightarrow \psi_{n,j}\in \left(L^{2}\right)\left(\mathbb{R}\right) \land \int_{\mathbb{R}} \left|\psi_{n,j}\left(\omega\right)\right|^{2} d \omega\le 2(nA)^{2} \pi(\frac{n^{2}}{4}+2B^{2})$$
+$$\operatorname{Measurable}\left(M\rvert_{\mathbb{R}}\right) \land (\forall \omega, \exists \zeta, \zeta\neq 0 \land \zeta+\zeta^{-1}=i \omega-2 \land 1\le \left|\zeta\right| \land \left|M\left(\omega\right)\right|\le \frac{A(1+B \left|\omega\right|)}{\left|\zeta\right|^{n}})\\\Rightarrow \psi_{n,j}\in \left(L^{2}\right)\left(\mathbb{R}\right) \land \int_{\mathbb{R}} \left|\psi_{n,j}\left(\omega\right)\right|^{2} d \omega\le 2(nA)^{2} \pi(\frac{n^{2}}{4}+2B^{2})$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Observer/Linear/ReflectingHeatInterpolation.momentInterpolant_L2_bound` (`✓ std3`). ∎
 
@@ -88,14 +80,13 @@ $$\forall \omega, \exists \zeta, \zeta\neq 0 \land \zeta+\zeta^{-1}=i \omega-2 \
 
 *Commentary.*
 
-Assume the restriction of M to the real axis is measurable. The multiplier envelope has inverse radius to power n, while the omitted polynomial has radius to power n−1. The remaining inverse radius controls the linear factor in frequency. Squaring gives two integrable Cauchy kernels. Their integrals and the lower bound on qⱼ give the uniform squared-norm estimate.
+The multiplier envelope has inverse radius to power n, while the omitted polynomial has radius to power n−1. The remaining inverse radius controls the linear factor in frequency. Squaring gives two integrable Cauchy kernels. Their integrals and the lower bound on qⱼ give the uniform squared-norm estimate.
 
 ## References
 
 - Truth anchor: `D5/S3/Observer/Linear/ReflectingHeatInterpolation.abs_nodalDerivative`
 - Truth anchor: `D5/S3/Observer/Linear/ReflectingHeatInterpolation.endpoint_normalization`
 - Truth anchor: `D5/S3/Observer/Linear/ReflectingHeatInterpolation.momentInterpolant_L2_bound`
-- Truth anchor: `D5/S3/Observer/Linear/ReflectingHeatInterpolation.momentInterpolant_at_node`
 - Truth anchor: `D5/S3/Observer/Linear/ReflectingHeatInterpolation.nodalPolynomial_eq_chebyshev`
 - Truth anchor: `D5/S3/Observer/Linear/ReflectingHeatInterpolation.norm_omittedPolynomial_eval`
 - Truth anchor: `D5/S3/Observer/Linear/ReflectingHeatInterpolation.uniform_nodal_factors`
