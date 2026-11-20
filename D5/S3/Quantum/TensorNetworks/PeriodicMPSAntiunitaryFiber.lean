@@ -1,4 +1,11 @@
-import D5.S3.Quantum.TensorNetworks.PeriodicMPSExchangeSymmetry
+/- GID: D5/S3/Quantum/TensorNetworks/PeriodicMPSAntiunitaryFiber
+   generality: I
+   mirror-B: D5/B/S3/Quantum/TensorNetworks/PeriodicMPSAntiunitaryFiber
+   mirror-E: none(waiver:static-algebraic-identifiability)
+   anchors: [lake/module/D5.S3.Quantum.TensorNetworks.PeriodicMPS.Reflection.PeriodicMPSExchangeSymmetry, lake/module/D5.S3.Quantum.TensorNetworks.PeriodicMPSAmbiguityDensity]
+   utility: none
+   digest: Actual periodic reflections at zero chirality. -/
+import D5.S3.Quantum.TensorNetworks.PeriodicMPS.Reflection.PeriodicMPSExchangeSymmetry
 import D5.S3.Quantum.TensorNetworks.PeriodicMPSAmbiguityDensity
 
 set_option autoImplicit false

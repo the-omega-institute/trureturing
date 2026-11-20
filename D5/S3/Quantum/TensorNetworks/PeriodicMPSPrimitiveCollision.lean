@@ -1,4 +1,11 @@
-import D5.S3.Quantum.TensorNetworks.PeriodicMPSPrimitiveCollisionRank
+/- GID: D5/S3/Quantum/TensorNetworks/PeriodicMPSPrimitiveCollision
+   generality: I
+   mirror-B: D5/B/S3/Quantum/TensorNetworks/PeriodicMPSPrimitiveCollision
+   mirror-E: none(waiver:static-algebraic-identifiability)
+   anchors: [lake/module/D5.S3.Quantum.TensorNetworks.PeriodicMPS.PeriodicMPSPrimitiveCollisionRank, lake/module/D5.S3.Quantum.TensorNetworks.PeriodicMPSAmbiguityDensity]
+   utility: none
+   digest: Two-site ambiguity at primitive periodic matrix product states. -/
+import D5.S3.Quantum.TensorNetworks.PeriodicMPS.PeriodicMPSPrimitiveCollisionRank
 import D5.S3.Quantum.TensorNetworks.PeriodicMPSAmbiguityDensity
 
 /-! The Ising-weight collision of distinct actual trace rays with primitive transfer. -/
