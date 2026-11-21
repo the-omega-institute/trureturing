@@ -254,7 +254,8 @@ private theorem rare_bounds {m : ℕ} (hm : 0 < m)
   exact ⟨sub_nonneg.mp (spectrum_nonneg_of_nonneg hDl.nonneg hl),
     sub_nonneg.mp (spectrum_nonneg_of_nonneg hUp hU)⟩
 
-private theorem exact_extrema {m : ℕ} (hm : 0 < m)
+/-- Exact least and greatest eigenvalues before and after the split. -/
+theorem exact_extrema {m : ℕ} (hm : 0 < m)
     {a b c θ : ℝ} (hc : 0 < c) (hcb : c < b) (hba : b < a) (har : a ≤ r m) :
     let α := p m / Z a b
     let β := r m / Z a b
