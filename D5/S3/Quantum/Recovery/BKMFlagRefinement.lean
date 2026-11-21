@@ -7,7 +7,7 @@
    digest: Faithful classical flag refinement preserves the actual marginal and physical BKM defects. -/
 
 import D5.S3.Quantum.Recovery.BKMDiagonalStability
-import D5.S3.Quantum.Divergence.FannesRootFidelityHolevo
+import D5.S3.Quantum.FixedAlgebra.RecordFixedAlgebraDecomposition
 import D5.S3.Quantum.Information.PartialTraceMutualInformation
 import D5.S3.Quantum.Information.StrongSubadditivity.Physlib.ForMathlib.HermitianMat.LogExp
 
@@ -22,7 +22,6 @@ open D5.S3.Quantum.Recovery.BKMRelativeDensity (omega continuous_mpow)
 open D5.S3.Quantum.Information.PartialTraceMutualInformation (partialTraceRight trace_partialTraceRight)
 
 open private omega_smul_reference from D5.S3.Quantum.Recovery.BKMDiagonalStability
-open private cfc_blockDiagonal from D5.S3.Quantum.Divergence.FannesRootFidelityHolevo
 
 namespace D5.S3.Quantum.Recovery.BKMFlagRefinement
 
@@ -98,9 +97,43 @@ theorem joint_posDef (T : ι → Matrix n n ℂ) (hT : ∀ i, (T i).PosDef) :
   rw [← hj]
   exact (hT i).eigenvalues_pos j
 
+/-- The star algebra embedding of the flag blocks, reindexed to retained space first. -/
+private def blockHom : (ι → Matrix n n ℂ) →⋆ₐ[ℂ] Matrix (n × ι) (n × ι) ℂ := by
+  let φ : (ι → Matrix n n ℂ) →ₐ[ℂ] Matrix (n × ι) (n × ι) ℂ :=
+    (Matrix.reindexAlgEquiv ℂ ℂ
+      ((Equiv.sigmaEquivProd ι n).trans (Equiv.prodComm ι n))).toAlgHom.comp
+        (D5.S3.Quantum.FixedAlgebra.RecordFixedAlgebraDecomposition.blockDiagonalAlgHom
+          (fun _ : ι => n))
+  have he : Matrix.blockDiagonal = ⇑φ := by
+    exact Matrix.blockDiagonal_inj.mp rfl
+  exact
+    { φ.toRingHom.copy Matrix.blockDiagonal he with
+      commutes' := by
+        intro z
+        exact (congrFun he _).trans (φ.commutes z)
+      map_star' := by
+        intro A
+        exact (Matrix.blockDiagonal_conjTranspose A).symm }
+
+theorem cfc_joint (f : ℝ → ℝ) (T : ι → Matrix n n ℂ)
+    (hT : ∀ i, (T i).IsHermitian) :
+    cfc f (joint T) = joint (fun i => cfc f (T i)) := by
+  let : ContinuousFunctionalCalculus ℝ (ι → Matrix n n ℂ) IsSelfAdjoint :=
+    IsSelfAdjoint.instContinuousFunctionalCalculus
+  have hSA : IsSelfAdjoint T := Pi.isSelfAdjoint.mpr hT
+  have hJ : IsSelfAdjoint (blockHom T) := hSA.map _
+  have hf : ContinuousOn f (spectrum ℝ T) := by
+    rw [Pi.spectrum_eq]
+    exact (Set.finite_iUnion (fun i => (T i).finite_real_spectrum)).continuousOn _
+  have hc : Continuous (blockHom (n := n) (ι := ι)) :=
+    (blockHom (n := n) (ι := ι)).toLinearMap.continuous_of_finiteDimensional
+  have hm := (blockHom (n := n) (ι := ι)).map_cfc f T hf hc hSA hJ
+  rw [cfc_map_pi (S := ℂ) f T (by simpa only [Pi.spectrum_eq] using hf) hSA hT] at hm
+  exact hm.symm
+
 theorem mpow_joint (T : ι → Matrix n n ℂ) (hT : ∀ i, (T i).IsHermitian) (t : ℝ) :
     mpow (joint T) t = joint (fun i => mpow (T i) t) :=
-  cfc_blockDiagonal (fun x => x ^ t) T hT
+  cfc_joint (fun x => x ^ t) T hT
 
 private theorem integrable_bkm (A X : Matrix n n ℂ) (hA : A.PosDef) :
     IntervalIntegrable (fun t : ℝ => mpow A t * X * mpow A (1 - t)) volume 0 1 := by
@@ -136,7 +169,7 @@ theorem logDefect_joint (T : ι → Matrix n n ℂ) (hT : ∀ i, (T i).PosDef)
     (K : Matrix n n ℂ) :
     logDefect (joint T) K = ∑ i, logBlockTerm (marginal T) (T i) K := by
   unfold logDefect logBlockTerm CFC.log comm
-  rw [cfc_blockDiagonal _ T (fun i => (hT i).isHermitian)]
+  rw [cfc_joint _ T (fun i => (hT i).isHermitian)]
   simp only [lift_eq_joint, joint, ← Matrix.blockDiagonal_sub, ← Matrix.blockDiagonal_mul]
   rw [Matrix.blockDiagonal_conjTranspose, ← Matrix.blockDiagonal_mul,
     ← Matrix.blockDiagonal_mul, Matrix.trace_blockDiagonal, Complex.re_sum]

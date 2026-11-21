@@ -4,12 +4,12 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Classical flag refinement preserves binary testing and intertwines actual partial-trace Petz recovery. -/
+   digest: Binary testing and ordinary Petz under classical flag refinement. -/
 
 import D5.S3.Quantum.Recovery.BKMFlagRefinement
 import D5.S3.Quantum.Entanglement.ConicalDesignConcurrenceComparability
 
-/-! # Classical flag refinement preserves binary testing and intertwines actual partial-trace Petz recovery -/
+/-! # Binary testing and ordinary Petz under classical flag refinement -/
 
 noncomputable section
 
@@ -21,23 +21,23 @@ open D5.S3.Quantum.Information.PartialTraceMutualInformation (partialTraceRight)
 open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm)
 open D5.S3.Quantum.Entanglement.ConicalDesignConcurrenceComparability (traceNorm_smul_nonneg)
 
-open private cfc_blockDiagonal from D5.S3.Quantum.Divergence.FannesRootFidelityHolevo
-
 namespace D5.S3.Quantum.Recovery.BKMFlagRefinement
 
 variable {n ι : Type*} [Fintype n] [DecidableEq n] [Fintype ι] [DecidableEq ι]
 
+omit [DecidableEq n] in
 theorem traceNorm_joint (S : ι → Matrix n n ℂ) :
     traceNorm (joint S) = ∑ i, traceNorm (S i) := by
+  classical
   let Q : ι → Matrix n n ℂ := fun i => (S i)ᴴ * S i
   have hQ (i : ι) : (Q i).PosSemidef := Matrix.posSemidef_conjTranspose_mul_self _
   have hgram : (joint S)ᴴ * joint S = joint Q := by
     simp only [joint, Matrix.blockDiagonal_conjTranspose, ← Matrix.blockDiagonal_mul]
     rfl
-  simp only [traceNorm, hgram]
+  simp only [Foundation.FiniteTraceDistance.traceNorm, hgram]
   rw [CFC.sqrt_eq_real_sqrt _ (hgram ▸ (Matrix.posSemidef_conjTranspose_mul_self _).nonneg),
     cfcₙ_eq_cfc (hf := Real.continuous_sqrt.continuousOn) (hf0 := Real.sqrt_zero),
-    cfc_blockDiagonal _ Q (fun i => (hQ i).isHermitian), Matrix.trace_blockDiagonal, map_sum]
+    cfc_joint _ Q (fun i => (hQ i).isHermitian), Matrix.trace_blockDiagonal, map_sum]
   exact Finset.sum_congr rfl fun i _ => by
     rw [CFC.sqrt_eq_real_sqrt _ (hQ i).nonneg,
       cfcₙ_eq_cfc (hf := Real.continuous_sqrt.continuousOn) (hf0 := Real.sqrt_zero)]
@@ -67,7 +67,7 @@ theorem relativeEntropyOfMatrices_joint (S T : ι → Matrix n n ℂ)
     relativeEntropyOfMatrices (joint S) (joint T) =
       ∑ i, relativeEntropyOfMatrices (S i) (T i) := by
   unfold relativeEntropyOfMatrices CFC.log
-  rw [cfc_blockDiagonal _ S hS, cfc_blockDiagonal _ T hT]
+  rw [cfc_joint _ S hS, cfc_joint _ T hT]
   simp only [joint, ← Matrix.blockDiagonal_sub, ← Matrix.blockDiagonal_mul,
     Matrix.trace_blockDiagonal, Complex.re_sum]
   rfl
@@ -109,10 +109,12 @@ section Weighted
 
 variable {J : ι → Type*} [∀ i, Fintype (J i)] [∀ i, DecidableEq (J i)]
 
+omit [DecidableEq n] in
 theorem refine_traceNorm (w : ∀ i, J i → ℝ)
     (hw : ∀ i j, 0 ≤ w i j) (hs : ∀ i, ∑ j, w i j = 1)
     (S : ι → Matrix n n ℂ) :
     traceNorm (joint (refinedBlocks w S)) = traceNorm (joint S) := by
+  classical
   rw [traceNorm_joint, traceNorm_joint, Fintype.sum_sigma]
   apply Finset.sum_congr rfl
   intro i _
@@ -122,6 +124,7 @@ theorem refine_traceNorm (w : ∀ i, J i → ℝ)
   simp_rw [h]
   rw [← Finset.sum_mul, hs, one_mul]
 
+omit [DecidableEq n] in
 /-- The Helstrom weighted difference has exactly the same trace norm for every
 prior. Together with the trace-one hypotheses this gives equal binary Bayes risk. -/
 theorem refine_binary_testing (w : ∀ i, J i → ℝ)
