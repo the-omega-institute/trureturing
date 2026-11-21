@@ -191,7 +191,8 @@ def chargedField (D : LatticeData) (hu : IsUnit D.G.det) (charge : Charge D) :
     by_contra hbound
     exact hexponent (hlower exponent (by omega)))
 
-private theorem creation_zero (D : LatticeData) (charge : Charge D) :
+/-- The constant coefficient of the half-Fock creation exponential is one. -/
+theorem creation_zero (D : LatticeData) (charge : Charge D) :
     halfCreationCoeff D charge 0 = 1 := by
   have constant : PowerSeries.constantCoeff (halfCreationSeries D charge) = 0 := by
     simp [halfCreationSeries, ← PowerSeries.coeff_zero_eq_constantCoeff_apply]

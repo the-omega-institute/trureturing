@@ -34,7 +34,6 @@ open LatticeTwistedGroundRealization LatticeTwistedGroundRealization.SignQuotien
 open MvPolynomial
 
 open private current_coeff from D5.S3.VertexAlgebra.LatticeHalfFockCurrentBorcherds
-open private creation_zero from D5.S3.VertexAlgebra.LatticeHalfFockChargedTensorCoefficients
 
 private theorem currents_mem (D : LatticeData) (hu : IsUnit D.G.det)
     (S : Submodule ℂ (ActualTensor D hu))

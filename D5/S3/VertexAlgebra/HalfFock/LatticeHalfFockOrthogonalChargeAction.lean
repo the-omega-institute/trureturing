@@ -1,4 +1,19 @@
-import Batteries.Tactic.OpenPrivate
+/- GID: D5/S3/VertexAlgebra/HalfFock/LatticeHalfFockOrthogonalChargeAction
+   generality: I
+   mirror-B: D5/B/S3/VertexAlgebra/HalfFock/LatticeHalfFockOrthogonalChargeAction
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Fixed charge pairs transport the actual ground along charge-orthogonal oscillators. -/
+
+/- proof_shape: correctedField_charge_pair_orthogonal_one_oscillator: content
+   proof_shape: groundAction_mem_of_fixedParitySlice_stable: content
+   admission_basis: escape-witness
+   escape_witness: For a charge-orthogonal polarization, the linear combination of
+   annihilation corrections vanishes at the native leading exponent. The two
+   charge terms then act by the same nonzero scalar times the actual ground action.
+   Literature status: classical twisted lattice construction, with no novelty claim. -/
+
 import D5.S3.VertexAlgebra.HalfFock.LatticeHalfFockParityField
 
 set_option autoImplicit false
@@ -18,10 +33,6 @@ open MvPolynomial (X)
 open scoped BigOperators TensorProduct VertexOperator
 
 noncomputable section
-
--- The vacuum normalization is private in LatticeHalfFockChargedTensorCoefficients.
--- Reuse it through the same API as HalfFock.ActualFieldIrreducible.
-open private creation_zero from D5.S3.VertexAlgebra.LatticeHalfFockChargedTensorCoefficients
 
 /-- The creator correction for a single frequency factors through the Gram pairing. -/
 private theorem oscillatorCoefficient_X_sum (D : LatticeData) (charge : Charge D)
