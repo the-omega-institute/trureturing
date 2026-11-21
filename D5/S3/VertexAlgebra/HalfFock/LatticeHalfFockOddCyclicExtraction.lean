@@ -1,4 +1,19 @@
-import Batteries.Tactic.OpenPrivate
+/- GID: D5/S3/VertexAlgebra/HalfFock/LatticeHalfFockOddCyclicExtraction
+   generality: I
+   mirror-B: D5/B/S3/VertexAlgebra/HalfFock/LatticeHalfFockOddCyclicExtraction
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Native fixed modes extract a nonzero one-oscillator tensor in negative parity. -/
+
+/- proof_shape: nonzero_fixedParitySlice_stable_submodule_contains_one_oscillator: content
+admission_basis: escape-witness
+escape_witness: An even word of partial derivatives leaves a nonzero linear oscillator
+coordinate and forces every surviving exponent in every ground coordinate to have
+degree one. A number operator then isolates a nonzero pure tensor in the submodule.
+Literature status: classical twisted lattice orbifold theory; no novelty claim.
+-/
+import D5.S3.VertexAlgebra.LatticeHalfFockCurrentBorcherds
 import D5.S3.VertexAlgebra.HalfFock.LatticeHalfFockFixedCyclicReduction
 import D5.S3.VertexAlgebra.ActualTensorGroundIntersection
 
@@ -14,7 +29,7 @@ open LatticeAllStateField (occurrences vacuum)
 open LatticeHalfFock (tensorCurrent tensorEnd)
 open LatticeHalfFockChargedTensorCoefficients (ActualGround ActualTensor groundRank)
 open LatticeHalfFockCorrectedField (correctedField)
-open private current_coeff from D5.S3.VertexAlgebra.LatticeHalfFockCurrentBorcherds
+open LatticeHalfFockCurrentBorcherds (current_coeff)
 open LatticeHalfFockParityField (fixedParitySlice paritySpace)
 open LatticeHalfFockParityT (actualParity)
 open LatticeHalfFockFixedCyclicReduction (current_after_odd_coeff_mem_fixedParitySlice_span)
@@ -151,7 +166,7 @@ set_option maxHeartbeats 1000000 in
 -- The finite-coordinate descent and the tensor identification share the same witness.
 /-- A nonzero submodule of the actual odd tensor space closed under pairs of partials
 and the oscillator number operators contains a nonzero one-oscillator pure tensor. -/
-theorem extract_one_oscillator_of_paired_partials
+private theorem extract_one_oscillator_of_paired_partials
     (D : LatticeData) (hu : IsUnit D.G.det) (S : Submodule ℂ (ActualTensor D hu))
     (hS : S ≠ ⊥) (hodd : S ≤ paritySpace D hu (-1))
     (hpair : ∀ a b : Index D, ∀ t ∈ S,

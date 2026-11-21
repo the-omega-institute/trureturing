@@ -22,7 +22,7 @@ open TwistedGround.OriginalFourMChargeCoset (oscillatorCoordinate oscillatorCoor
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily LeanInformationAudit
 open scoped TensorProduct VertexOperator
 
-open private current_coeff from D5.S3.VertexAlgebra.LatticeHalfFockCurrentBorcherds
+open _root_.D5.S3.VertexAlgebra.LatticeHalfFockCurrentBorcherds (current_coeff)
 
 noncomputable section
 
