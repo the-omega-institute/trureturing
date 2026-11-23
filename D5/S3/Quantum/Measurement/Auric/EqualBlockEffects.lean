@@ -31,11 +31,13 @@ private def band (p q : ℕ) (hq : q ≤ Fintype.card n) : Finset n :=
   ((Finset.Ico p q).attachFin fun _ hi => (Finset.mem_Ico.mp hi).2.trans_le hq).map
     (spectralOrder (n := n)).toEmbedding
 
+omit [DecidableEq n] in
 private theorem mem_band {p q : ℕ} {hq : q ≤ Fintype.card n} {i : n} :
     i ∈ band p q hq ↔ p ≤ (spectralOrder.symm i).val ∧ (spectralOrder.symm i).val < q := by
   rw [band, Finset.mem_map_equiv]
   simp [Finset.mem_Ico]
 
+omit [DecidableEq n] in
 private theorem card_band (p q : ℕ) (hq : q ≤ Fintype.card n) :
     (band (n := n) p q hq).card = q - p := by
   simp [band, Nat.card_Ico]
@@ -65,6 +67,7 @@ private theorem eigenvalues_zero_off {A : Matrix n n ℂ} (hA : A.PosSemidef)
   rw [Fintype.card_fin, ← hA.isHermitian.rank_eq_card_non_zero_eigs] at h
   omega
 
+omit [Fintype n] in
 private theorem effect_le_one (A : Fin 3 → Matrix n n ℂ)
     (hp : ∀ j, (A j).PosSemidef) (hs : ∑ j, A j = 1) (j : Fin 3) : A j ≤ 1 := by
   apply Matrix.le_iff.mpr
@@ -73,7 +76,8 @@ private theorem effect_le_one (A : Fin 3 → Matrix n n ℂ)
 
 private theorem sum_eigenvalues_re_trace {A : Matrix n n ℂ} (hA : A.IsHermitian) :
     ∑ i, hA.eigenvalues i = (trace A).re := by
-  rw [hA.trace_eq_sum_eigenvalues, Complex.re_sum] <;> rfl
+  rw [hA.trace_eq_sum_eigenvalues, Complex.re_sum]
+  rfl
 
 private theorem trace_conjugate (U : Matrix.unitaryGroup n ℂ) (A : Matrix n n ℂ) :
     trace (Unitary.conjStarAlgAut ℂ _ U A) = trace A := by
@@ -193,8 +197,8 @@ private theorem tail_mass_le (A : Fin 3 → Matrix n n ℂ)
         have hord : (spectralOrder.symm k).val ≤ (spectralOrder.symm i).val := by
           by_contra! h
           exact hk (mem_band.mpr ⟨hi'.1.trans h.le, hk'⟩)
-        simpa [a, hiJ, hkJ, e] using
-          (hp j).isHermitian.eigenvalues₀_antitone hord
+        simp only [a, ite_eq_left hiJ, ite_eq_left hkJ]
+        exact sub_le_sub_left ((hp j).isHermitian.eigenvalues₀_antitone hord) 1
       · simpa [a, hkJ] using ha i
     have hbound := weighted_sum_le_top a w b K
       (by rw [hKcard, min_eq_left (hb.trans hm)]) htop ha hw0 hw1 hwt.le
@@ -339,10 +343,11 @@ private theorem effect_entropy_le (c : Bool) {m : ℕ} (A : Fin 3 → Matrix n n
     have hmass : (∑ i ∈ J \ K, e j i) =
         (d : ℝ) / 3 - ∑ i ∈ K, e j i := by
       linarith only [(hsplit (e j)).trans (hs j)]
-    rw [hmass, hreal] at hhead
-    dsimp only [p, q, u, v, f] at hhead hlast ⊢
+    rw [hmass] at hhead
+    have hscaled := congrArg (fun z : ℝ => p * z) hreal
+    dsimp only [p, q, u, v, f] at hhead hlast hscaled ⊢
     push_cast
-    nlinarith only [hhead, hlast]
+    nlinarith only [hhead, hlast, hscaled]
   let δ (j : Fin 3) := (∑ i ∈ K, e j i) - (b : ℝ) / 3
   have hδ : ∑ j, δ j ≤ 0 := by
     dsimp [δ]
@@ -407,17 +412,22 @@ private theorem effect_entropy_attains (c : Bool) {m : ℕ}
   have hp (j : Fin 3) : (A j).PosSemidef := by
     apply Matrix.PosSemidef.diagonal
     intro i
+    change (0 : ℂ) ≤ (v j i : ℂ)
     rw [Complex.nonneg_iff]
     refine ⟨?_, by simp⟩
     change 0 ≤ diagonalWitness (E i) j
-    cases E i <;> simp only [diagonalWitness] <;> split_ifs <;> norm_num
+    cases E i with
+    | inl y =>
+      simp only [diagonalWitness]
+      split <;> norm_num
+    | inr y => norm_num [diagonalWitness]
   have hs : ∑ j, A j = 1 := by
     ext i k
     by_cases hik : i = k
     · subst k
       simp only [Matrix.sum_apply, A, diagonal_apply_eq, one_apply_eq, ← Complex.ofReal_sum, v]
       rw [sum_witness, Complex.ofReal_one]
-    · simp [A, hik, Matrix.sum_apply, Matrix.one_apply]
+    · simp [A, hik, Matrix.sum_apply]
   have hv (f : ℝ → ℝ) (hf : f 0 = 0) (j : Fin 3) :
       (∑ i, f (v j i)) = ((2 * ell : ℕ) : ℝ) * f (1 / 2) + (b : ℝ) * f (1 / 3) :=
     (Fintype.sum_equiv E _ _ fun _ => rfl).trans (sum_witness_function f hf j)
@@ -428,7 +438,6 @@ private theorem effect_entropy_attains (c : Bool) {m : ℕ}
       hv']
     have hreal : (d : ℝ) = 3 * (ell : ℝ) + b := by exact_mod_cast hdb
     push_cast
-    simp only [id_eq]
     linarith
   have hr (j : Fin 3) : (A j).rank ≤ m := by
     let count (x : ℝ) : ℝ := if x = 0 then 0 else 1
