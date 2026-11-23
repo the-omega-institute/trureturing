@@ -42,15 +42,9 @@ private theorem card_band (p q : ℕ) (hq : q ≤ Fintype.card n) :
 
 private theorem eigenvalues_mem_unit {A : Matrix n n ℂ} (hA : A.PosSemidef)
     (hA1 : A ≤ 1) (i : n) : hA.isHermitian.eigenvalues i ∈ Set.Icc (0 : ℝ) 1 := by
-  let T := Unitary.conjStarAlgAut ℂ _ (star hA.isHermitian.eigenvectorUnitary)
-  have h : T A ≤ 1 := by simpa using (OrderHomClass.mono T hA1)
-  have hd := hA.isHermitian.conjStarAlgAut_star_eigenvectorUnitary
-  have hi := (Complex.nonneg_iff.mp ((Matrix.le_iff.mp h).diag_nonneg (i := i))).1
-  change 0 ≤ ((1 - T A) i i).re at hi
-  change T A = _ at hd
-  rw [hd] at hi
-  exact ⟨hA.eigenvalues_nonneg i, by
-    simpa [Matrix.sub_apply, Function.comp_def, sub_nonneg] using hi⟩
+  exact ⟨hA.eigenvalues_nonneg i,
+    (Matrix.PosSemidef.le_smul_one_of_eigenvalues_iff hA.isHermitian 1).mpr
+      (by simpa using hA1) i⟩
 
 private theorem eigenvalues_zero_off {A : Matrix n n ℂ} (hA : A.PosSemidef)
     {m : ℕ} (hm : m ≤ Fintype.card n) (hr : A.rank ≤ m)
@@ -75,12 +69,11 @@ private theorem effect_le_one (A : Fin 3 → Matrix n n ℂ)
     (hp : ∀ j, (A j).PosSemidef) (hs : ∑ j, A j = 1) (j : Fin 3) : A j ≤ 1 := by
   apply Matrix.le_iff.mpr
   rw [← hs, ← Finset.sum_erase_add _ _ (Finset.mem_univ j), add_sub_cancel_right]
-  exact Matrix.posSemidef_sum fun k _ => hp k
+  exact Matrix.posSemidef_sum _ fun k _ => hp k
 
 private theorem sum_eigenvalues_re_trace {A : Matrix n n ℂ} (hA : A.IsHermitian) :
     ∑ i, hA.eigenvalues i = (trace A).re := by
-  rw [hA.trace_eq_sum_eigenvalues, Complex.re_sum]
-  rfl
+  rw [hA.trace_eq_sum_eigenvalues, Complex.re_sum] <;> rfl
 
 private theorem trace_conjugate (U : Matrix.unitaryGroup n ℂ) (A : Matrix n n ℂ) :
     trace (Unitary.conjStarAlgAut ℂ _ U A) = trace A := by
@@ -89,12 +82,11 @@ private theorem trace_conjugate (U : Matrix.unitaryGroup n ℂ) (A : Matrix n n 
 private theorem projector_apply (S : Submodule ℂ (EuclideanSpace ℂ n))
     (x : EuclideanSpace ℂ n) :
     toEuclideanLin (HermitianMat.projector S).mat x = S.starProjection x := by
+  change toEuclideanLin
+      (LinearMap.toMatrix (PiLp.basisFun 2 ℂ n) (PiLp.basisFun 2 ℂ n)
+        (S.subtypeL.comp S.orthogonalProjectionOnto)) x = _
   rw [show toEuclideanLin = toLpLin (2 : ENNReal) (2 : ENNReal) from rfl,
-    toLpLin_eq_toLin]
-  change (toLin _ _ (LinearMap.toMatrix _ _
-    (S.subtypeL.comp S.orthogonalProjectionOnto : EuclideanSpace ℂ n →ₗ[ℂ] EuclideanSpace ℂ n))) x = _
-  rw [Matrix.toLin_toMatrix]
-  rfl
+    toLpLin_eq_toLin, Matrix.toLin_toMatrix] <;> rfl
 
 private theorem tail_mass_le (A : Fin 3 → Matrix n n ℂ)
     (hp : ∀ j, (A j).PosSemidef) (hs : ∑ j, A j = 1)
@@ -127,7 +119,10 @@ private theorem tail_mass_le (A : Fin 3 → Matrix n n ℂ)
   let v' : Fin b → EuclideanSpace ℂ n := fun i => (v i).val
   have hv' : LinearIndependent ℂ v' := hv.map' F.ker.subtype (by simp)
   let S := Submodule.span ℂ (Set.range v')
-  have hSF : S ≤ F.ker := Submodule.span_le.mpr (Set.range_subset_iff.mpr fun i => (v i).prop)
+  have hSF : S ≤ F.ker := by
+    apply Submodule.span_le.mpr
+    rintro _ ⟨i, rfl⟩
+    exact (v i).prop
   have hSb : Module.finrank ℂ S = b := by
     simpa [S] using (finrank_span_eq_card hv')
   let P := (HermitianMat.projector S).mat
@@ -139,6 +134,7 @@ private theorem tail_mass_le (A : Fin 3 → Matrix n n ℂ)
     rw [← h, add_sub_cancel_left]
     exact (HermitianMat.mat_nonneg (HermitianMat.projector_nonneg Sᗮ)).posSemidef
   have hPtr : (trace P).re = b := by
+    change RCLike.re (HermitianMat.projector S).mat.trace = _
     rw [← HermitianMat.trace_eq_re_trace, HermitianMat.trace_projector, hSb]
   have hKcard : K.card = b := by simp [K, card_band, Nat.sub_sub_self hb]
   have tail (j : Fin 3) : (∑ i ∈ K, e j i) ≤ (trace (P * A j)).re := by
@@ -160,14 +156,16 @@ private theorem tail_mass_le (A : Fin 3 → Matrix n n ℂ)
           exact S.starProjection_apply_mem x)
         exact congrFun (LinearMap.mem_ker.mp hx) (j, ⟨i, hi⟩)
       have hrow (k : n) : (star (U j : Matrix n n ℂ) * P) i k = 0 := by
-        have hr := row (EuclideanSpace.single k 1)
-        change ((toLpLin 2 2 (star (U j : Matrix n n ℂ)))
-          ((toLpLin 2 2 P) (EuclideanSpace.single k 1))).ofLp i = 0 at hr
-        rw [← LinearMap.comp_apply, ← toLpLin_mul_same] at hr
-        simpa [PiLp.ofLp_single, mulVec_single_one] using hr
+        have hm := congrArg
+          (fun L : EuclideanSpace ℂ n →ₗ[ℂ] EuclideanSpace ℂ n =>
+            (L (EuclideanSpace.single k 1)).ofLp i)
+          (toLpLin_mul_same (2 : ENNReal) (star (U j : Matrix n n ℂ)) P)
+        have hr := hm.trans (row (EuclideanSpace.single k 1))
+        simpa only [toLpLin_apply, WithLp.ofLp_toLp, PiLp.ofLp_single,
+          mulVec_single_one, col_apply] using hr
       have hz : G i i = 0 := by
-        change (star (U j : Matrix n n ℂ) * P * (U j : Matrix n n ℂ)) i i = 0
-        rw [Matrix.mul_apply]
+        change (Unitary.conjStarAlgAut ℂ _ (star (U j)) P) i i = 0
+        rw [Unitary.conjStarAlgAut_star_apply, Matrix.mul_apply]
         simp [hrow]
       simp [w, hz]
     have hwt : ∑ i, w i = b := by
@@ -324,30 +322,41 @@ private theorem effect_entropy_le (c : Bool) {m : ℕ} (A : Fin 3 → Matrix n n
   have hsplit (g : n → ℝ) :
       (∑ i ∈ J \ K, g i) + (∑ i ∈ K, g i) = ∑ i ∈ J, g i :=
     Finset.sum_sdiff hKJ
+  have hreal : (d : ℝ) = 3 * (ell : ℝ) + b := by exact_mod_cast hdb
   have hlocal (j : Fin 3) :
       (∑ i, f (e j i)) ≤ ((2 * ell : ℕ) : ℝ) * f u + (b : ℝ) * f v +
-        p * ((d : ℝ) / 3 - (∑ i ∈ K, e j i) - (ell : ℝ)) +
-        q * ((∑ i ∈ K, e j i) - (b : ℝ) / 3) := by
-    rw [← Finset.sum_subset (Finset.subset_univ J) (fun i _ hi => by
-      rw [he0 j i hi]; exact integrand_zero c), ← hsplit _]
+        (q - p) * ((∑ i ∈ K, e j i) - (b : ℝ) / 3) := by
+    have hzero (i : n) (_ : i ∈ (Finset.univ : Finset n)) (hi : i ∉ J) :
+        f (e j i) = 0 := by
+      rw [he0 j i hi]
+      exact integrand_zero c
+    rw [← Finset.sum_subset (Finset.subset_univ J) hzero, ← hsplit (fun i => f (e j i))]
     have hm (i : n) := eigenvalues_mem_unit (hA.1 j) (effect_le_one A hA.1 hA.2.1 j) i
     have hhead := Finset.sum_le_sum (s := J \ K) fun i _ => integrand_support c hu (hm i)
     have hlast := Finset.sum_le_sum (s := K) fun i _ => integrand_support c hv (hm i)
-    simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum,
-      Finset.sum_sub_distrib, hH, hK, Nat.cast_mul, Nat.cast_ofNat] at hhead hlast ⊢
-    have hmass := (hsplit (e j)).trans (hs j)
-    dsimp [p, q, u, v, f] at *
-    nlinarith only [hhead, hlast, hmass, congrArg (fun z : ℝ => deriv (entropyIntegrand c) (1 / 2) * z) hmass]
+    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib,
+      Finset.sum_const, nsmul_eq_mul, hH, hK, Nat.cast_mul, Nat.cast_ofNat] at hhead hlast
+    have hmass : (∑ i ∈ J \ K, e j i) =
+        (d : ℝ) / 3 - ∑ i ∈ K, e j i := by
+      linarith only [(hsplit (e j)).trans (hs j)]
+    rw [hmass, hreal] at hhead
+    dsimp only [p, q, u, v, f] at hhead hlast ⊢
+    push_cast
+    nlinarith only [hhead, hlast]
+  let δ (j : Fin 3) := (∑ i ∈ K, e j i) - (b : ℝ) / 3
+  have hδ : ∑ j, δ j ≤ 0 := by
+    dsimp [δ]
+    simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul, Nat.cast_ofNat]
+    linarith only [htail]
   have h := Finset.sum_le_sum (fun j (_ : j ∈ (Finset.univ : Finset (Fin 3))) => hlocal j)
-  change (∑ j, ∑ i, f (e j i)) ≤ _
+  change (∑ j, ∑ i, f (e j i)) ≤
+    3 * ((2 * ell : ℕ) : ℝ) * f u + 3 * (b : ℝ) * f v
   apply h.trans
-  simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, Fintype.card_fin,
-    Finset.card_univ, Nat.cast_ofNat, ← Finset.mul_sum, Finset.sum_sub_distrib,
-    entropyBound, ← show Fintype.card n = d from rfl]
-  change _ ≤ 3 * ((2 * ell : ℕ) : ℝ) * f u + 3 * (b : ℝ) * f v
-  have hreal : (d : ℝ) = 3 * (ell : ℝ) + b := by exact_mod_cast hdb
-  have herr := mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hq) (sub_nonpos.mpr htail)
-  nlinarith only [herr, congrArg (fun z : ℝ => p * z) hreal]
+  change (∑ j, (((2 * ell : ℕ) : ℝ) * f u + (b : ℝ) * f v + (q - p) * δ j)) ≤ _
+  simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul, Nat.cast_ofNat, ← Finset.mul_sum]
+  nlinarith only [mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hq) hδ]
 
 private def diagonalWitness {ell b : ℕ} (x : (Fin 3 × Fin ell) ⊕ Fin b)
     (j : Fin 3) : ℝ :=
@@ -413,8 +422,10 @@ private theorem effect_entropy_attains (c : Bool) {m : ℕ}
       (∑ i, f (v j i)) = ((2 * ell : ℕ) : ℝ) * f (1 / 2) + (b : ℝ) * f (1 / 3) :=
     (Fintype.sum_equiv E _ _ fun _ => rfl).trans (sum_witness_function f hf j)
   have ht (j : Fin 3) : (trace (A j)).re = (d : ℝ) / 3 := by
+    have hv' := hv (fun x => x) rfl j
+    change (∑ i, v j i) = _ at hv'
     rw [show (trace (A j)).re = ∑ i, v j i by simp [A, trace_diagonal, Complex.re_sum],
-      hv id rfl]
+      hv']
     have hreal : (d : ℝ) = 3 * (ell : ℝ) + b := by exact_mod_cast hdb
     push_cast
     simp only [id_eq]
@@ -423,12 +434,15 @@ private theorem effect_entropy_attains (c : Bool) {m : ℕ}
     let count (x : ℝ) : ℝ := if x = 0 then 0 else 1
     have hh := hv count (by simp [count]) j
     have hcard : ((A j).rank : ℝ) = ∑ i, count (v j i) := by
-      rw [A, Matrix.rank_diagonal, Fintype.card_subtype, Finset.sum_filter]
-      push_cast
-      simp [count]
+      change ((diagonal fun i => (v j i : ℂ)).rank : ℝ) = _
+      rw [Matrix.rank_diagonal, Fintype.card_subtype, Finset.natCast_card_filter]
+      apply Finset.sum_congr rfl
+      intro i _
+      by_cases hi : v j i = 0 <;> simp [count, hi]
     rw [← hcard] at hh
     norm_num [count] at hh
-    have hr' : (A j).rank = 2 * ell + b := by exact_mod_cast hh
+    have hr' : (A j).rank = 2 * ell + b := by
+      exact_mod_cast hh
     rw [hr']
     dsimp [ell, b] at *
     omega
@@ -451,6 +465,8 @@ theorem isGreatest_effectEntropy (c : Bool) (m : ℕ)
   refine ⟨effect_entropy_attains c hd, ?_⟩
   rintro s ⟨A, hA, rfl⟩
   exact effect_entropy_le c A hA hd
+
+#print axioms isGreatest_effectEntropy
 
 end
 end D5.S3.Quantum.Measurement.Auric.EqualBlockEffects
