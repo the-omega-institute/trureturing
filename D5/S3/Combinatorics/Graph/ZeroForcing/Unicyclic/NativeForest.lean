@@ -130,20 +130,6 @@ private theorem residual_roots_eq {c : G.Walk a a} (hc : UniqueCycle c)
   | cons hadj p =>
     exact ((deleteEdges_adj.mp hadj).2 (h List.mem_cons_self)).elim
 
-/-- Deleting the unique cycle produces trees with exactly one cycle vertex each. -/
-private theorem residual_components {c : G.Walk a a} (hG : G.Connected) (hc : UniqueCycle c)
-    (T : (residual c).ConnectedComponent) :
-    T.toSimpleGraph.IsTree ∧ ∃! v : V, v ∈ c.support ∧ v ∈ T.supp := by
-  refine ⟨(residual_acyclic hc).isTree_connectedComponent T, ?_⟩
-  obtain ⟨w, hw⟩ := T.nonempty_supp
-  obtain ⟨r, hr, hp⟩ := residual_reaches_root hG (c := c) w
-  have hrT : r ∈ T.supp := by
-    rw [ConnectedComponent.mem_supp_iff] at hw ⊢
-    exact (ConnectedComponent.sound hp).symm.trans hw
-  refine ⟨r, ⟨hr, hrT⟩, ?_⟩
-  intro x hx
-  exact residual_roots_eq hc hx.1 hr (T.reachable_of_mem_supp hx.2 hrT)
-
 end
 
 section
@@ -222,17 +208,6 @@ private theorem cycleVertex_adj_iff (hc : UniqueCycle c) (hlen : c.length = m + 
     · exact he
   · exact c.adj_of_mem_edges
 
-/-- The native induced graph on the cycle vertices is precisely the indexed cycle. -/
-private noncomputable def cycleIso (hc : UniqueCycle c) (hlen : c.length = m + 3) :
-    cycleGraph (m + 3) ≃g G.induce {x | x ∈ c.support} where
-  toEquiv := Equiv.ofBijective
-    (fun i => ⟨cycleVertex c i, c.getVert_mem_support i⟩)
-    ⟨fun _ _ h => cycleVertex_injective hc.1 hlen (congrArg Subtype.val h), by
-      intro ⟨x, hx⟩
-      obtain ⟨i, hi⟩ := (mem_cycleSupport_iff hlen x).mp hx
-      exact ⟨i, Subtype.ext hi⟩⟩
-  map_rel_iff' := cycleVertex_adj_iff hc hlen _ _
-
 /-- The native root of a vertex, found in the actual edge-deleted graph. -/
 private noncomputable def root (c : G.Walk a a) (hG : G.Connected) (v : V) : V :=
   (residual_reaches_root (c := c) hG v).choose
@@ -251,11 +226,6 @@ private theorem root_eq_of_reachable (hc : UniqueCycle c) (hG : G.Connected) {v 
 private theorem root_eq_self (hc : UniqueCycle c) (hG : G.Connected) {v : V} (hv : v ∈ c.support) :
     root c hG v = v :=
   residual_roots_eq hc (root_mem_support hG v) hv (reachable_root hG v).symm
-
-private theorem root_eq_iff_reachable (hc : UniqueCycle c) (hG : G.Connected) (v w : V) :
-    root c hG v = root c hG w ↔ (residual c).Reachable v w :=
-  ⟨fun h => (reachable_root hG v).trans (h ▸ (reachable_root hG w).symm),
-   root_eq_of_reachable hc hG⟩
 
 private theorem adj_iff_residual_or_indexed_cycle (hc : UniqueCycle c) (hlen : c.length = m + 3)
     (v w : V) :
@@ -413,14 +383,6 @@ private theorem two_selected_cycle_vertices [Fintype V] [DecidableEq V]
     exact mem_otherRootComponents.mp hw (hall v hv)
   obtain ⟨w, hw⟩ := hF.1
   exact IsFort.not_black_of_disjoint G S _ hF hd hw (hS.2 w)
-
-/-- Every legal chronological run from a connected selection starts on at least two cycle vertices. -/
-private theorem chronological_two_selected_cycle_vertices [Fintype V] [DecidableEq V]
-    (hG : G.Connected) (hc : UniqueCycle c) (hlen : c.length = m + 3)
-    {S : Finset V} (hS : (G.induce (S : Set V)).Connected)
-    (hrun : ∃ L, LegalRun G S L Finset.univ) : 2 ≤ (selectedIndices (m := m) c S).card :=
-  two_selected_cycle_vertices hG hc hlen
-    ⟨hS, (chronological_iff_zero_forcing G S).mp hrun⟩
 
 private theorem lift_cycle_walk [DecidableEq V] (hc : UniqueCycle c) (hlen : c.length = m + 3)
     {S : Finset V} {u v : (S : Set V)} (p : (G.induce (S : Set V)).Walk u v)

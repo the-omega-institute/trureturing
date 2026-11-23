@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic;
 
@@ -32,26 +33,26 @@ internal sealed class UnicyclicPolynomialDocument : IScribeDocumentDefinition
 
     private static Formula ResultFormula()
     {
-        Formula v = Id("V"), g = Id("G"), a = Id("a"), c = Id("c"), h = Id("h"), k = Id("k");
+        Formula v = F.Id("V"), g = F.Id("G"), a = F.Id("a"), c = F.Id("c"), h = F.Id("h"), k = F.Id("k");
         Formula body = new Formula.Relation(
             Call("coeff", Call("unicyclicPolynomial", c, h), k),
             FormulaRelationOperator.Equal, Call("coefficient", g, k));
-        body = All("k", Seq(Mathbb, Grp(Id("N"))), body);
+        body = All("k", Seq(Mathbb, Grp(F.Id("N"))), body);
         body = All("hc", Call("UniqueCycle", c), body);
         body = All("c", Call("Walk", g, a, a), body);
         body = All("h", Call("Connected", g), body);
+        body = Inst(Call("Fintype", v), Inst(Call("DecidableEq", v), body));
         body = All("a", v, body);
         body = All("G", Call("SimpleGraph", v), body);
-        body = Inst(Call("Fintype", v), Inst(Call("DecidableEq", v), body));
-        return Disp(All("V", Seq(Id("Type"), Sp, Id("u")), body));
+        return Disp(All("V", Seq(F.Id("Type"), Sp, F.Id("u")), body));
     }
 
     private static Formula All(string name, Formula type, Formula body) =>
-        Seq(Forall, Sp, Open, Id(name), Sp, Colon, Sp, type, Close, Comma, Sp, body);
+        Seq(Forall, Sp, Open, F.Id(name), Sp, Colon, Sp, type, Close, Comma, Sp, body);
 
     private static Formula Inst(Formula type, Formula body) =>
         Seq(OpenBracket, type, CloseBracket, Comma, Sp, body);
 
     private static Formula Call(string name, params Formula[] args) =>
-        new Formula.Apply(Seq(Operatorname, Grp(Id(name))), [.. args]);
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
 }

@@ -12,15 +12,23 @@ import D5.S3.Combinatorics.Graph.ZeroForcing.ConnectedForcingCrossingRefutation
 import Mathlib.Algebra.Polynomial.Coeff
 import D5.S3.Combinatorics.Graph.ZeroForcing.CycleConnectedForcing
 import D5.S3.Combinatorics.Graph.ZeroForcing.ContingentThreshold
-
 import Batteries.Tactic.OpenPrivate
 
 namespace D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic
 
-open private residual_adj_or_cycle_edge cycleVertex cycleVertex_injective mem_cycleSupport_iff cycleVertex_adj_iff root root_mem_support root_eq_of_reachable root_eq_self selectedIndices mem_selectedIndices isFort_of_second_neighbor two_selected_cycle_vertices selectedIndices_full_or_arc Child Descendant depth_eq_zero_iff descendant_root child_subtree_boundary descendant_of_root native_adj_iff_child_or_cycle ParentClosed AtMostOneWhiteChild parentClosed_of_connected ParentClosed.ancestor_mem ParentClosed.root_mem connected_of_parentClosed_and_cycle atMostOneWhiteChild_of_forces force_after_cycle chronological_force_after_cycle
+open private residual_adj_or_cycle_edge cycleVertex cycleVertex_injective mem_cycleSupport_iff
+    cycleVertex_adj_iff root root_mem_support root_eq_of_reachable root_eq_self selectedIndices
+    mem_selectedIndices isFort_of_second_neighbor two_selected_cycle_vertices
+    selectedIndices_full_or_arc Child Descendant depth_eq_zero_iff descendant_root
+    child_subtree_boundary descendant_of_root native_adj_iff_child_or_cycle ParentClosed
+    AtMostOneWhiteChild parentClosed_of_connected ParentClosed.ancestor_mem ParentClosed.root_mem
+    connected_of_parentClosed_and_cycle atMostOneWhiteChild_of_forces force_after_cycle
+    chronological_force_after_cycle
   from D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic.NativeForest
 
-open private enumerator enumerator_coeff restrict mem_restrict packedFamily mem_packedFamily_iff_restrict enumerator_packedFamily UnaryBelow RootedValid validFamily rootStateFamily mem_rootStateFamily rootStatePolynomial rootPolynomial computedRoot_eq computedRootState_eq
+open private enumerator enumerator_coeff restrict mem_restrict packedFamily mem_packedFamily_iff_restrict
+    enumerator_packedFamily UnaryBelow RootedValid validFamily rootStateFamily mem_rootStateFamily
+    rootStatePolynomial rootPolynomial computedRoot_eq computedRootState_eq
   from D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic.RootedEnumeration
 
 section
@@ -57,11 +65,6 @@ private theorem gapIndex_injOn (b : Fin (m + 3)) {i j : ℕ}
     (hi : i < m + 3) (hj : j < m + 3) (he : gapIndex b i = gapIndex b j) : i = j := by
   have h := congrArg (fun x : Fin (m + 3) => x.val) (add_left_cancel he)
   simpa [Fin.val_natCast, Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] using h
-
-private theorem gapVertex_injOn (hc : UniqueCycle c) (hlen : c.length = m + 3) (b : Fin (m + 3))
-    {i j : ℕ} (hi : i < m + 3) (hj : j < m + 3) (he : gapVertex c b i = gapVertex c b j) :
-    i = j :=
-  gapIndex_injOn b hi hj (cycleVertex_injective hc.1 hlen he)
 
 private theorem cycle_support_iff_gapVertex (hlen : c.length = m + 3) (b : Fin (m + 3)) (v : V) :
     v ∈ c.support ↔ ∃ i < m + 3, gapVertex c b i = v := by
@@ -231,7 +234,7 @@ private theorem separated_blocks_fort [Fintype V] [DecidableEq V] [DecidableRel 
         · have h0 := (depth_eq_zero_iff (hG := hG) hc u).mpr huC
           have := hch.2
           omega
-        · simp only [if_neg (by omega : k ≠ 0)] at hl
+        · simp only [ite_eq_right (by omega : k ≠ 0)] at hl
           subst u
           by_cases hki : k - 1 = i
           · rw [hki]
@@ -315,7 +318,7 @@ private theorem sweep_from_left (hc : UniqueCycle c) (hlen : c.length = m + 3)
       have hp : Black G S (gapVertex c b (if i = 0 then m + 2 else i-1)) := by
         by_cases he : i = 0
         · simpa [he] using hlast
-        · rw [if_neg he]
+        · rw [ite_eq_right he]
           exact ih (i-1) (by omega) (fun k hk => hfree k (by omega))
       exact gap_force_next hc hlen hi hp (hfree i (by omega))
 
@@ -567,7 +570,7 @@ private theorem mem_cycleFamily_iff (hc : UniqueCycle c) (hlen : c.length = m + 
     · cases he : flags i with
       | none => simp [cycleChoices, hi, he]
       | some b =>
-        simp only [cycleChoices, hi, if_true, he, mem_rootStateFamily, Option.some.injEq,
+        simp only [cycleChoices, hi, ite_true, he, mem_rootStateFamily, Option.some.injEq,
           forall_eq']
         rw [← cone_whiteChild_iff (c := c) (hG := hG) S i]
         rfl
@@ -605,7 +608,7 @@ private theorem mem_cycleFamily_iff (hc : UniqueCycle c) (hlen : c.length = m + 
         exact ((hP i _).mp (hsel i hi).1.1).1
   · rintro ⟨hparent, hwhite, hA, hflags⟩ i
     by_cases hi : i ∈ A
-    · rw [if_pos hi]
+    · rw [ite_eq_left hi]
       have hS : cycleVertex c i ∈ S := mem_selectedIndices.mp (hA ▸ hi : _)
       refine ⟨⟨(hP i _).mpr ⟨hS, memSelf i⟩, ?_, ?_, ?_⟩, hflags i hi⟩
       · intro v hv
@@ -615,7 +618,7 @@ private theorem mem_cycleFamily_iff (hc : UniqueCycle c) (hlen : c.length = m + 
       · intro u x y hu hx hxW hy hyW
         exact hwhite hx (fun h => hxW ((hP i x).mpr ⟨h, memChild hu hx⟩))
           hy (fun h => hyW ((hP i y).mpr ⟨h, memChild hu hy⟩))
-    · rw [if_neg hi]
+    · rw [ite_eq_right hi]
       exact no_selection_in_omitted_cone hparent (fun h => hi (hA ▸ h))
 
 private theorem enumerator_cycleFamily (hc : UniqueCycle c) (hlen : c.length = m + 3)
@@ -655,8 +658,6 @@ private def ProperArc (m : ℕ) := {p : Fin (m + 3) × Fin (m + 3) // 2 ≤ p.2.
 noncomputable instance properArcFintype (m : ℕ) : Fintype (ProperArc m) := by
   unfold ProperArc
   exact Fintype.ofFinite _
-
-noncomputable instance properArcDecidableEq (m : ℕ) : DecidableEq (ProperArc m) := Classical.decEq _
 
 namespace ProperArc
 
@@ -711,15 +712,6 @@ private theorem vertices_injective : Function.Injective (vertices : ProperArc m 
   apply Subtype.ext
   exact Prod.ext ha (Fin.ext hl)
 
-/-- The right endpoint of the aligned gap is the first vertex of the selected arc. -/
-private theorem right_eq_start (p : ProperArc m) : p.right = p.start := by
-  have hk := p.two_le_length
-  have hl := p.length_lt
-  have hs : p.length - 1 + (p.gapSize + 1) = m + 3 := by unfold gapSize; omega
-  unfold right gapBase gapIndex
-  rw [add_assoc, ← Nat.cast_add, hs]
-  simp
-
 private def state (p : ProperArc m) (f : Bool × Bool) (i : Fin (m + 3)) : Option Bool :=
   if i = p.left then some f.1 else if i = p.right then some f.2 else none
 
@@ -768,7 +760,7 @@ private theorem flaggedBlock_iff (p : ProperArc m) (flags : Bool × Bool) {S : F
     rcases (p.gap_index_mem (hi.trans_lt p.right_lt)).mp hj with e | e
     · exact hzero e
     · exact hright (le_antisymm hi e)
-  simp only [flaggedBlock, hzero, hright, if_false, Blocked]
+  simp only [flaggedBlock, hzero, hright, ite_false, Blocked]
   exact ⟨fun ⟨w, hw⟩ => ⟨w, hw, fun h => hnot (hP hw h)⟩,
     fun ⟨w, hw, _⟩ => ⟨w, hw⟩⟩
 
@@ -831,7 +823,7 @@ private theorem mem_gapCaseFamily_iff (hc : UniqueCycle c) (hlen : c.length = m 
     · exact (Finset.notMem_empty _ h).elim
   · rintro ⟨hP, hW, hA, hgap, hL, hR⟩
     have hu : OmittedPaths c hG p.vertices := hA ▸ omittedPaths_of_whiteChild hP hW
-    rw [gapCaseFamily, if_pos ⟨hu, (gapTest_iff_gapGood p f hP hA hL hR).mpr hgap⟩]
+    rw [gapCaseFamily, ite_eq_left ⟨hu, (gapTest_iff_gapGood p f hP hA hL hR).mpr hgap⟩]
     exact (mem_cycleFamily_iff hc hlen hu).mpr
       ⟨hP, hW, hA, (endpoint_states_iff (c := c) (hG := hG) p f S).mpr ⟨hL, hR⟩⟩
 

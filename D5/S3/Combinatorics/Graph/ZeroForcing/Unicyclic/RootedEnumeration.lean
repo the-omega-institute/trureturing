@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic.NativeForest
 import Mathlib.Algebra.Polynomial.Coeff
-
 import Batteries.Tactic.OpenPrivate
 
 namespace D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic
@@ -458,14 +457,6 @@ private theorem rootState_one [Fintype V] [DecidableEq V] (hc : UniqueCycle c) (
   refine Finset.prod_congr rfl fun j hj => ?_
   have hne : j ≠ i := (Finset.mem_erase.mp hj).1
   simp [childChoices, hne, rootPolynomial]
-
-private theorem leaf_states [Fintype V] [DecidableEq V] (hc : UniqueCycle c) (w : V)
-    (hw : ∀ v, ¬ Child c hG w v) :
-    rootStatePolynomial c hG w false = X ∧ rootStatePolynomial c hG w true = 0 := by
-  classical
-  let : IsEmpty {v : V // Child c hG w v} := ⟨fun i => hw i.val i.property⟩
-  rw [rootState_zero hc, rootState_one hc]
-  simp [pathChildren]
 
 end
 
