@@ -1,0 +1,27 @@
+---
+bibkey: aberg2006superposition
+authors: Johan Åberg
+year: 2006
+title: Quantifying Superposition
+doi: null
+url: https://arxiv.org/abs/quant-ph/0612146
+claim: Relative entropy of superposition for an orthogonal decomposition is the entropy gain under the corresponding block pinching.
+strata_touched:
+  - D5/S3/Quantum/Measurement/Auric/EqualBlockEffects
+license: citation-only
+triage: anchor
+---
+
+# Entropy gain under block pinching
+
+Section II.1 defines relative entropy of superposition as the minimum
+relative entropy to the block-diagonal states. The difference of the
+entropy after block pinching and the entropy before block pinching
+is the resulting measure. Bischof, Kampermann and Bruß extend the
+construction to POVMs via a projective embedding in
+[Resource theory of coherence based on positive-operator-valued measures](https://arxiv.org/abs/1812.00018),
+equation (5) and supplementary Proposition 3.
+
+This identifies the physical entropy objective associated with the
+three-block problem. The equal trace and rank-capped maximization of the
+two matrix spectral sums is a separate derivation.
