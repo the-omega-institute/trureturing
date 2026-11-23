@@ -5,10 +5,11 @@ year: 2026
 title: On the connected zero forcing polynomial of finite trees
 doi: 10.48550/arXiv.2611.10985
 url: https://arxiv.org/abs/2611.10985v1
-claim: Problem 5.3 asks for a fixed ordered low-index <= and high-index >= coefficient crossing for every pair of same-order trees, without a common leaf count.
+claim: Problem 5.2 asks for the unicyclic connected zero forcing polynomial and its coefficientwise extrema. Problem 5.3 asks for a fixed ordered low-index <= and high-index >= coefficient crossing for every pair of same-order trees, without a common leaf count.
 strata_touched:
   - D5/S3/Combinatorics/Graph/ZeroForcing/ConnectedForcingCrossingRefutation
   - D5/S3/Combinatorics/Graph/ZeroForcing/CrossingSmallestOrder
+  - D5/S3/Combinatorics/Graph/ZeroForcing/Unicyclic/Polynomial
 license: CC-BY-4.0
 triage: anchor
 ---
@@ -20,6 +21,22 @@ triage: anchor
 DOI: 10.48550/arXiv.2611.10985
 
 https://arxiv.org/abs/2611.10985v1 ; primary HTML https://arxiv.org/html/2611.10985v1#S5.Thmtheorem3 ; PDF https://arxiv.org/pdf/2611.10985v1 . Version 1, Section 5, Problem 5.3, PDF page 21. The source HTML identifies the license as CC BY 4.0.
+
+## Problem 5.2
+
+> Determine the connected zero forcing polynomial of a unicyclic graph.
+
+This first sentence concerns all coefficients of the connected zero forcing polynomial for each
+individual unicyclic graph. The coefficient of degree k counts initial connected zero forcing
+sets of size k. A unicyclic graph is connected and has exactly one undirected simple cycle.
+The second sentence asks for coefficientwise extrema at fixed order and number of pendant vertices.
+[Version 1, Section 5, Problem 5.2, printed page 21](https://arxiv.org/html/2611.10985v1#S5.Thmtheorem2)
+
+Brimkov and Hicks use the cycle and its attached paths in their minimum connected forcing result.
+Brimkov gives the bare-cycle polynomial in Proposition 7.8 of his thesis. Brimkov, Davila and
+Schuerger enumerate connected forcing sets of finite trees. The unicyclic formula uses the actual
+endpoint omission flags to combine rooted selections along a proper cycle arc.
+[Brimkov–Hicks](https://doi.org/10.1016/j.dam.2017.05.016) · [Brimkov's thesis](https://hdl.handle.net/1911/102270) · [Brimkov–Davila–Schuerger](https://arxiv.org/abs/2507.11194)
 
 ## Problem 5.3
 
