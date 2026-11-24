@@ -19,14 +19,16 @@ triage: anchor
 
 https://arxiv.org/abs/quant-ph/0612146
 
-Section II.1 defines relative entropy of superposition as the minimum
+Section II.A, equations (2)–(4), defines relative entropy of superposition as the minimum
 relative entropy to the block-diagonal states. The difference of the
 entropy after block pinching and the entropy before block pinching
-is the resulting measure. Bischof, Kampermann and Bruß extend the
-construction to POVMs via a projective embedding in
+is the resulting measure. Equation (5) and supplementary Proposition 3 of
 [Resource theory of coherence based on positive-operator-valued measures](https://arxiv.org/abs/1812.00018),
-equation (5) and supplementary Proposition 3.
+by Bischof, Kampermann and Bruß, give the block-projective entropy identity.
+Their Lemma 1, equation (7), and Appendix C extend the construction to POVMs
+via a projective embedding.
 
-This identifies the physical entropy objective associated with the
-three-block problem. The equal trace and rank-capped maximization of the
-two matrix spectral sums is a separate derivation.
+The three-block projection theorem applies the block-projective entropy
+identity to the normalized projection state. Its proof establishes the
+relation to the rank-capped matrix effects and realizes the maximum at the
+prescribed physical diagonal.
