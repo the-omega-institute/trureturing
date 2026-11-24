@@ -208,10 +208,12 @@ private theorem effect_spectrum_unit {A : Fin 3 → Matrix n n ℂ}
     (Matrix.PosSemidef.le_smul_one_of_eigenvalues_iff (hp j).isHermitian 1).mpr
       (by simpa using hle) i⟩
 
-private def multiplicity (l : Fin 3 → ℕ) (b : ℕ) : Fin 4 → ℕ :=
+/-- Number of coordinates of each of the three missing types and the common type. -/
+def multiplicity (l : Fin 3 → ℕ) (b : ℕ) : Fin 4 → ℕ :=
   ![l 0, l 1, l 2, b]
 
-private def allocation (t : Fin 3 → Fin 4 → ℝ) (j : Fin 3) (c : Fin 4) : ℝ :=
+/-- Set each row to zero on its excluded column type. -/
+def allocation (t : Fin 3 → Fin 4 → ℝ) (j : Fin 3) (c : Fin 4) : ℝ :=
   if c = j.castSucc then 0 else t j c
 
 private theorem weighted_le_of_prefix (g w : Fin 4 → ℝ) (j : Fin 3)
@@ -585,6 +587,71 @@ theorem isGreatest_direct (m : Fin 3 → ℕ) (τ : Fin 3 → ℝ) (w : Fin 3 �
     (fun j c => by rw [← hslope]; unfold Real.negMulLog; ring)
     (weight_columns w hw hwt) hrow
 
+private theorem complement_support {y x : ℝ} (hy : 0 < y) (hx : x ∈ Set.Icc (0 : ℝ) 1) :
+    let t := max 0 (1 - y)
+    Real.negMulLog (1 - x) ≤ (Real.log y + 1) * x +
+      (Real.negMulLog (1 - t) - (Real.log y + 1) * t) := by
+  dsimp only
+  by_cases h : y ≤ 1
+  · rw [max_eq_right (sub_nonneg.mpr h)]
+    have hsup := entropy_support hy (sub_nonneg.mpr hx.2)
+    rw [show 1 - (1 - y) = y by ring, show Real.negMulLog y = -y * Real.log y from rfl]
+    linarith
+  · rw [max_eq_left (sub_nonpos.mpr (le_of_not_ge h))]
+    simp only [sub_zero, Real.negMulLog_one, mul_zero, add_zero]
+    have hh := Real.negMulLog_le_one_sub_self (sub_nonneg.mpr hx.2)
+    have hl := Real.log_nonneg (le_of_not_ge h)
+    nlinarith [mul_nonneg hl hx.1]
+
+/-- Scalar entries for the complementary entropy, using multiplicative
+parameters for one minus each entry. -/
+def complementEntries (w : Fin 3 → ℝ) (k : Fin 4 → ℝ) (j : Fin 3) (c : Fin 4) : ℝ :=
+  max 0 (1 - w j * k c)
+
+/-- The complementary entropy has an attained maximum whenever positive
+parameters with increasing column scales give the prescribed allocation. -/
+theorem isGreatest_complement (m : Fin 3 → ℕ) (τ : Fin 3 → ℝ) (w : Fin 3 → ℝ)
+    (k : Fin 4 → ℝ) (hcap : ∑ j, (Fintype.card n - m j) ≤ Fintype.card n)
+    (hw : ∀ j, 0 < w j) (hk : ∀ c, 0 < k c) (hord : Monotone k)
+    (hcol : ∀ c, ∑ j, allocation (complementEntries w k) j c = 1)
+    (hrow : ∀ j, (∑ c, (multiplicity (fun j => Fintype.card n - m j)
+      (Fintype.card n - ∑ i, (Fintype.card n - m i)) c : ℝ) *
+        allocation (complementEntries w k) j c) = τ j) :
+    IsGreatest {v : ℝ | ∃ A : Fin 3 → Matrix n n ℂ, ∃ hA : Feasible m τ A,
+      spectralSum (fun x => Real.negMulLog (1 - x)) A hA.1 = v}
+      (allocationValue (fun x => Real.negMulLog (1 - x)) (fun j => Fintype.card n - m j)
+        (Fintype.card n - ∑ j, (Fintype.card n - m j)) (complementEntries w k)) := by
+  let f (x : ℝ) := Real.negMulLog (1 - x)
+  let l (j : Fin 3) := Fintype.card n - m j
+  let b := Fintype.card n - ∑ j, l j
+  let t := complementEntries w k
+  let p (j : Fin 3) := Real.log (w j) + 1
+  let s (c : Fin 4) := Real.log (k c)
+  let g (j : Fin 3) (c : Fin 4) := f (t j c) - (p j + s c) * t j c
+  have hd : ∑ c, multiplicity l b c = Fintype.card n := by
+    simpa [Fin.sum_univ_four, multiplicity, ← Fin.sum_univ_three l, b] using
+      Nat.add_sub_of_le hcap
+  have ht (j : Fin 3) (c : Fin 4) : t j c ∈ Set.Icc (0 : ℝ) 1 :=
+    ⟨le_max_left _ _, max_le zero_le_one (sub_le_self _ (mul_pos (hw j) (hk c)).le)⟩
+  have hs (j : Fin 3) (c : Fin 4) (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) 1) :
+      f x ≤ (p j + s c) * x + g j c := by
+    have hp : Real.log (w j * k c) + 1 = p j + s c := by
+      rw [Real.log_mul (hw j).ne' (hk c).ne']
+      dsimp [s, p]
+      ring
+    simpa only [hp, f, g, t, complementEntries] using complement_support (mul_pos (hw j) (hk c)) hx
+  have hg (j : Fin 3) : Antitone (g j) := by
+    intro a c hac
+    have hm := Real.strictMonoOn_log.monotoneOn (show k a ∈ Set.Ioi (0 : ℝ) from hk a)
+      (show k c ∈ Set.Ioi (0 : ℝ) from hk c) (hord hac)
+    have hh := hs j a (t j c) (ht j c)
+    have hdiff := mul_nonneg (sub_nonneg.mpr hm) (ht j c).1
+    change 0 ≤ (s c - s a) * t j c at hdiff
+    dsimp only [g] at hh ⊢
+    linarith
+  exact isGreatest_of_support f (by simp [f]) m τ l b (fun _ => rfl) hd p s g t
+    (fun j c => (ht j c).1) hg hs (fun j c => by dsimp [g]; ring) hcol hrow
+
 /-- The exact unnormalized maximum for capacities 3, 4, 4 in dimension five,
 with trace masses 15/11, 20/11, 20/11. -/
 theorem isGreatest_three_four_four :
@@ -710,6 +777,7 @@ theorem isGreatest_three_four_four :
   exact hh
 
 #print axioms isGreatest_direct
+#print axioms isGreatest_complement
 #print axioms isGreatest_three_four_four
 
 end

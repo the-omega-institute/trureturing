@@ -20,6 +20,16 @@ internal sealed class UnequalBlockEffectsDocument : IScribeDocumentDefinition
                     Paragraph(Text("Select ℓⱼ zero eigenvectors of each effect. Pad the spans of successive prefixes to a nested flag, then take differences of its orthogonal projections. The diagonal overlaps of these layers in each effect eigenbasis give the weights for the scalar supporting lines. Each selected zero eigenvector has all its layer mass in its flag prefix, so the ordered intercepts bound the excluded contribution from below. The linear terms sum using the prescribed traces and the identity sum of the three effects. The bound allows arbitrary intersections among the original kernels and holds when a layer has zero dimension."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("is-greatest-complement"),
+                DeclarationHandle.Create("D5/S3/Quantum/Measurement/Auric/UnequalBlockEffects.isGreatest_complement"),
+                H("Attained complementary entropy with ordered scales"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Use the same rank caps, real traces, PSD conditions and identity sum. The objective is the sum of φ(x) = −(1 − x) log(1 − x) over the three spectra. Fix a positive multiplier for each row and positive nondecreasing scales for the three missing column types and the common type. Every allowed entry is the maximum of zero and one minus the product of its row multiplier and column scale. An excluded entry is zero. Assume each column sums to one and the weighted row sums are the prescribed traces.")),
+                    Paragraph(Text("The scalar allocation attains the greatest spectral sum. A supporting line at each allowed entry uses the logarithm of the product plus one as its slope. The zero cutoff supplies the supporting line at an endpoint, including for excluded entries when the product is at least one. Increasing column scales decrease the intercepts, which supplies the ordering used in the same projection argument."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("is-greatest-three-four-four"),
                 DeclarationHandle.Create("D5/S3/Quantum/Measurement/Auric/UnequalBlockEffects.isGreatest_three_four_four"),
                 H("Exact maximum for caps 3, 4, 4"),
