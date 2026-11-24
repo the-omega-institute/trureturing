@@ -86,7 +86,7 @@ def directAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "fn", "fn"]
+        "body", "body", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
