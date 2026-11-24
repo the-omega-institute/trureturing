@@ -6,7 +6,6 @@ set_option autoImplicit false
 namespace Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinTransferCertificates
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape
-open _root_.Reg.Support (SingleDependentReadout)
 open scoped BigOperators
 
 namespace ColumnAction
@@ -17,7 +16,7 @@ open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinColumnContinuations (C
 open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinActualTransfers (C)
 
 abbrev signature : DependentFamily.Signature :=
-  SingleDependentReadout.signature (Σ h : ℕ, Fin (3 ^ (h + 1)) → ℤ)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ h : ℕ, Fin (3 ^ (h + 1)) → ℤ)
     (fun hv => Fin (3 ^ (hv.1 + 1))) (fun _ => ℤ)
 
 def actual : DependentFamily.Realization signature :=
@@ -59,7 +58,8 @@ def family : DependentFamily.Registration arena sourceScope where
   actual := actual
   bridge := source_bridge
   variation := ⟨source_bridge.mp (@column_action), altered, altered_fails⟩
-  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual altered altered_fails
   dependence := actual_dependence
 
 noncomputable def registration :
@@ -106,7 +106,7 @@ open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinTransferCertificates
 open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinActualTransfers (Word wordTransfer)
 
 abbrev signature : DependentFamily.Signature :=
-  SingleDependentReadout.signature (Σ _ : Bool, Σ k : ℕ, Fin (3 ^ (k + 1)) → ℤ)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : Bool, Σ k : ℕ, Fin (3 ^ (k + 1)) → ℤ)
     (fun dkv => Fin (3 ^ (dkv.2.1 + 1))) (fun _ => ℤ)
 
 def actual : DependentFamily.Realization signature :=
@@ -149,7 +149,8 @@ def family : DependentFamily.Registration arena sourceScope where
   actual := actual
   bridge := source_bridge
   variation := ⟨source_bridge.mp (@word_action), altered, altered_fails⟩
-  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual altered altered_fails
   dependence := actual_dependence
 
 noncomputable def registration :

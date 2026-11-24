@@ -295,7 +295,6 @@ end Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinColumnPolynomia
 namespace Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinColumnPolynomials
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape
-open _root_.Reg.Support (SingleDependentReadout)
 open scoped BigOperators
 
 namespace LagTransportAudit
@@ -305,7 +304,7 @@ open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinColumnPolynomials
 open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinActualTransfers (IsLagRelation)
 
 abbrev signature : DependentFamily.Signature :=
-  SingleDependentReadout.signature (Σ d : ℕ, Fin d → ℤ) (fun p => Fin p.1) (fun _ => ℤ)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ d : ℕ, Fin d → ℤ) (fun p => Fin p.1) (fun _ => ℤ)
 
 def actual : DependentFamily.Realization signature :=
   DependentFamily.realize signature
@@ -349,7 +348,8 @@ def family : DependentFamily.Registration arena sourceScope where
   actual := actual
   bridge := source_bridge
   variation := ⟨source_bridge.mp (@transportLag), altered, altered_fails⟩
-  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual altered altered_fails
   dependence := actual_dependence
 
 noncomputable def registration :

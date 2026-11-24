@@ -78,7 +78,6 @@ set_option autoImplicit false
 namespace Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinColumnContinuations
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape
-open _root_.Reg.Support (SingleDependentReadout)
 open scoped BigOperators
 
 open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport (stripGraph)
@@ -88,7 +87,7 @@ namespace TailCount
 open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinColumnContinuations
 
 abbrev signature : DependentFamily.Signature :=
-  SingleDependentReadout.signature (Σ _ : ℕ, ℕ) (fun hk => Column hk.1) (fun _ => Nat)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℕ, ℕ) (fun hk => Column hk.1) (fun _ => Nat)
 
 def actual : DependentFamily.Realization signature :=
   DependentFamily.realize signature
@@ -129,7 +128,8 @@ def family : DependentFamily.Registration arena sourceScope where
   actual := actual
   bridge := source_bridge
   variation := ⟨source_bridge.mp (@tail_count), altered, altered_fails⟩
-  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual altered altered_fails
   dependence := actual_dependence
 
 noncomputable def registration :
@@ -174,7 +174,7 @@ namespace GraphCount
 open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinColumnContinuations
 
 abbrev signature : DependentFamily.Signature :=
-  SingleDependentReadout.signature (Σ _ : ℕ, ℕ) (fun hk => Column hk.1) (fun _ => Nat)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℕ, ℕ) (fun hk => Column hk.1) (fun _ => Nat)
 
 def actual : DependentFamily.Realization signature :=
   DependentFamily.realize signature
@@ -211,7 +211,8 @@ def family : DependentFamily.Registration arena sourceScope where
   actual := actual
   bridge := source_bridge
   variation := ⟨source_bridge.mp (@graph_count), altered, altered_fails⟩
-  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual altered altered_fails
   dependence := actual_dependence
 
 noncomputable def registration :
@@ -256,7 +257,7 @@ namespace TailLocal
 open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinColumnContinuations
 
 abbrev signature : DependentFamily.Signature :=
-  SingleDependentReadout.signature (Σ h : ℕ, Σ k : ℕ, Fin (k + 1) → Column h)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ h : ℕ, Σ k : ℕ, Fin (k + 1) → Column h)
     (fun p => Fin p.2.1 → Column p.1) (fun _ => Bool)
 
 def actual : DependentFamily.Realization signature :=
@@ -298,7 +299,8 @@ def family : DependentFamily.Registration arena sourceScope where
   actual := actual
   bridge := source_bridge
   variation := ⟨source_bridge.mp (@tail_local), altered, altered_fails⟩
-  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual altered altered_fails
   dependence := actual_dependence
 
 noncomputable def registration :

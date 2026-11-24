@@ -246,7 +246,6 @@ set_option autoImplicit false
 namespace Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape
-open _root_.Reg.Support (SingleDependentReadout)
 open scoped BigOperators
 
 set_option maxRecDepth 100000
@@ -259,7 +258,7 @@ open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer
 private def flat : Col := (0, 0, 0, 0, 0, 0)
 
 abbrev signature : DependentFamily.Signature :=
-  SingleDependentReadout.signature Col (fun _ => Fin 51) (fun _ => ℤ)
+  _root_.Reg.Support.SingleDependentReadout.signature Col (fun _ => Fin 51) (fun _ => ℤ)
 
 def actual : DependentFamily.Realization signature :=
   DependentFamily.realize signature
@@ -297,7 +296,8 @@ def family : DependentFamily.Registration arena sourceScope where
   actual := actual
   bridge := source_bridge
   variation := ⟨source_bridge.mp (@quotient_rows), altered, altered_fails⟩
-  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual altered altered_fails
   dependence := actual_dependence
 
 noncomputable def registration :
@@ -370,7 +370,7 @@ private theorem positiveLoop (m : ℕ) :
         (fun j _ => mul_nonneg (row j) (nonnegative m j)) (Finset.mem_univ 1))
 
 abbrev signature : DependentFamily.Signature :=
-  SingleDependentReadout.signature Unit (fun _ => Fin 51) (fun _ => ℤ)
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => Fin 51) (fun _ => ℤ)
 
 def actual : DependentFamily.Realization signature :=
   DependentFamily.realize signature
@@ -409,7 +409,8 @@ def family : DependentFamily.Registration arena sourceScope where
   actual := actual
   bridge := source_bridge
   variation := ⟨source_bridge.mp (@power_polynomial), altered, altered_fails⟩
-  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual altered altered_fails
   dependence := actual_dependence
 
 noncomputable def registration :
