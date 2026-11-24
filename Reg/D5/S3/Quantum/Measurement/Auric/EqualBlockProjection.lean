@@ -33,7 +33,8 @@ abbrev arena : Arena where
     (_ : ∀ j, Fintype.card {i // c i = j} = m) (_ : r ≤ 3 * m),
     R.readout () () {s : ℝ | ∃ P : Matrix ι ι ℂ, ∃ hP : FlatProjection r P,
       gain c (flatState hr hP) = s}
-      (entropyBound (decide (3 * m - r < r)) m (min r (3 * m - r)) / r)
+      (entropyBound (@decide (3 * m - r < r) (Classical.propDecidable _))
+        m (min r (3 * m - r)) / r)
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h

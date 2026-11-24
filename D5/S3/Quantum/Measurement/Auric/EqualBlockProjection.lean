@@ -584,12 +584,13 @@ private theorem effectEntropy_congr (flip : Bool) {A B : Fin 3 → Matrix n n �
 /-- Exact maximum of the entropy gain of the original coordinate pinching for
 a flat projection of fixed rank and constant diagonal. -/
 theorem isGreatest_flat_record_gain (c : ι → Fin 3) (m r : ℕ) (hm : 0 < m) (hr : 0 < r)
-    (hc : ∀ j, Fintype.card {i // c i = j} = m) (hrN : r ≤ 3*m) :
+    (hc : ∀ j, Fintype.card {i // c i = j} = m) (hrN : r ≤ 3 * m) :
     IsGreatest {s : ℝ | ∃ P : Matrix ι ι ℂ, ∃ hP : FlatProjection r P,
       gain c (flatState hr hP) = s}
-      (entropyBound (decide (3*m-r < r)) m (min r (3*m-r)) / r) := by
+      (entropyBound (@decide (3 * m - r < r) (Classical.propDecidable _))
+        m (min r (3 * m - r)) / r) := by
   classical
-  let flip := decide (3*m-r < r)
+  let flip := @decide (3 * m - r < r) (Classical.propDecidable _)
   let d := min r (3*m-r)
   let E := coordinateBlocks c hc
   have hN := capacity_card c hc
