@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/quant-ph/0612146
 claim: Relative entropy of superposition for an orthogonal decomposition is the entropy gain under the corresponding block pinching.
 strata_touched:
   - D5/S3/Quantum/Measurement/Auric/EqualBlockEffects
+  - D5/S3/Quantum/Measurement/Auric/EqualBlockProjection
 license: citation-only
 triage: anchor
 ---
