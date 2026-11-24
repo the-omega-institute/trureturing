@@ -337,7 +337,7 @@ theorem altered_fails : ¬ arena.Law altered := by
   have bad := h I I id (fun _ _ => rfl) 0 (fun _ : Fin 1 => 1) relation
   change IsLagRelation I 0 (fun _ : Fin 1 => 0) at bad
   have eq := congrFun bad 0
-  simp [IsLagRelation, I] at bad
+  simp [IsLagRelation, I] at eq
 
 theorem actual_dependence : DependentFamily.ObservationalDependence signature actual := by
   intro role

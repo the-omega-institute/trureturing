@@ -284,7 +284,7 @@ def altered : DependentFamily.Realization signature :=
 
 theorem altered_fails : ¬ arena.Law altered := by
   intro h
-  have eq := (h (h := 0) 0 (fun _ _ => 0)).mpr Fin.elim0
+  have eq := (h (h := 0) 0 (fun _ _ => 0)).mpr (fun j => Fin.elim0 j)
   change false = true at eq
   contradiction
 

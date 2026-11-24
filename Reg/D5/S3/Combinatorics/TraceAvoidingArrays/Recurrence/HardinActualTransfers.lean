@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Group.ULift
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
@@ -819,7 +820,7 @@ def arena : DependentFamily.Arena where
     (∑ p : Word k, f p.val) =
       ∑ p : Row k, if proper p then R.readout () ⟨k, A, f⟩ p else 0
 
-abbrev sourceScope := type_of% (@sum_words)
+abbrev sourceScope := type_of% (@sum_words.{u})
 
 theorem source_bridge : sourceScope ↔ arena.Law actual := Iff.rfl
 
@@ -847,7 +848,7 @@ theorem actual_dependence : DependentFamily.ObservationalDependence signature ac
 def family : DependentFamily.Registration arena sourceScope where
   actual := actual
   bridge := source_bridge
-  variation := ⟨source_bridge.mp (@sum_words), altered, altered_fails⟩
+  variation := ⟨source_bridge.mp (@sum_words.{u}), altered, altered_fails⟩
   sensitivity := by
     refine ⟨fun role => ⟨altered, ?_, ?_, altered_fails⟩, fun anchor => nomatch anchor⟩
     · intro other distinct
@@ -858,7 +859,7 @@ def family : DependentFamily.Registration arena sourceScope where
 
 noncomputable def registration :
     LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,_,0,0}
-      (@sum_words) (DependentFamily.Realization signature) Unit Unit where
+      (@sum_words.{u}) (DependentFamily.Realization signature) Unit Unit where
   unitName := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinActualTransfers.sum_words.__information_unit
   realizationName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers.WordSumAudit.family
   realizationSource := none
