@@ -240,3 +240,213 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 end ClassRep
 end
 end Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer
+
+set_option autoImplicit false
+
+namespace Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer
+
+open _root_.D5.S3.ConceptDynamics.InformationEscape
+open _root_.Reg.Support (SingleDependentReadout)
+open scoped BigOperators
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 3000000
+
+namespace QuotientRows
+
+open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer
+
+private def flat : Col := (0, 0, 0, 0, 0, 0)
+
+abbrev signature : DependentFamily.Signature :=
+  SingleDependentReadout.signature Col (fun _ => Fin 51) (fun _ => ℤ)
+
+def actual : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ b s => Q (cls b) s)
+    (fun anchor => nomatch anchor)
+
+def arena : DependentFamily.Arena where
+  signature := signature
+  Law := fun R => ∀ (b : Col) (s : Fin 51),
+    (∑ c : Col, if compatible b c ∧ cls c = s then (1 : ℤ) else 0) =
+      R.readout () b s
+
+abbrev sourceScope := type_of% (@quotient_rows)
+
+theorem source_bridge : sourceScope ↔ arena.Law actual := Iff.rfl
+
+def altered : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ _ _ => 0)
+    (fun anchor => nomatch anchor)
+
+theorem altered_fails : ¬ arena.Law altered := by
+  intro h
+  have eq := (quotient_rows flat 1).symm.trans (h flat 1)
+  have nonzero : Q (cls flat) 1 ≠ 0 := by decide +kernel
+  exact nonzero eq
+
+theorem actual_dependence : DependentFamily.ObservationalDependence signature actual := by
+  intro role
+  cases role
+  refine ⟨flat, 0, 1, ?_⟩
+  decide +kernel
+
+def family : DependentFamily.Registration arena sourceScope where
+  actual := actual
+  bridge := source_bridge
+  variation := ⟨source_bridge.mp (@quotient_rows), altered, altered_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  dependence := actual_dependence
+
+noncomputable def registration :
+    LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
+      (@quotient_rows) (DependentFamily.Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer.quotient_rows.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer.QuotientRows.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (DependentFamily.realize signature
+    (fun _ b s => Q (cls b) s)
+    (fun anchor => nomatch anchor))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end QuotientRows
+
+namespace PowerPolynomial
+
+open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer
+
+private theorem nonnegative (m : ℕ) (i : Fin 51) :
+    0 ≤ ((Q ^ m).mulVec (1 : Fin 51 → ℤ)) i := by
+  have entries : ∀ i j : Fin 51, 0 ≤ Q i j := by decide +kernel
+  induction m generalizing i with
+  | zero => simp
+  | succ m ih =>
+      rw [pow_succ', ← Matrix.mulVec_mulVec]
+      exact Finset.sum_nonneg fun j _ => mul_nonneg (entries i j) (ih j)
+
+private theorem zeroRow (m : ℕ) :
+    ((Q ^ (m + 1)).mulVec (1 : Fin 51 → ℤ)) 0 = 0 := by
+  have entries : ∀ j : Fin 51, Q 0 j = 0 := by decide +kernel
+  rw [pow_succ', ← Matrix.mulVec_mulVec]
+  simp [Matrix.mulVec, dotProduct, entries]
+
+private theorem positiveLoop (m : ℕ) :
+    0 < ((Q ^ m).mulVec (1 : Fin 51 → ℤ)) 1 := by
+  have row : ∀ j : Fin 51, 0 ≤ Q 1 j := by decide +kernel
+  have loop : 0 < Q 1 1 := by decide +kernel
+  induction m with
+  | zero => simp
+  | succ m ih =>
+      rw [pow_succ', ← Matrix.mulVec_mulVec]
+      change 0 < ∑ j : Fin 51, Q 1 j * ((Q ^ m).mulVec (1 : Fin 51 → ℤ)) j
+      exact (mul_pos loop ih).trans_le (Finset.single_le_sum
+        (f := fun j : Fin 51 => Q 1 j * ((Q ^ m).mulVec (1 : Fin 51 → ℤ)) j)
+        (fun j _ => mul_nonneg (row j) (nonnegative m j)) (Finset.mem_univ 1))
+
+abbrev signature : DependentFamily.Signature :=
+  SingleDependentReadout.signature Unit (fun _ => Fin 51) (fun _ => ℤ)
+
+def actual : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ _ s => ((Q ^ (1 + 24)).mulVec (1 : Fin 51 → ℤ)) s)
+    (fun anchor => nomatch anchor)
+
+def arena : DependentFamily.Arena where
+  signature := signature
+  Law := fun R => R.readout () () =
+    ∑ j : Fin 24, coefficients j • (Q ^ (1 + j.val)).mulVec (1 : Fin 51 → ℤ)
+
+abbrev sourceScope := type_of% (@power_polynomial)
+
+theorem source_bridge : sourceScope ↔ arena.Law actual := Iff.rfl
+
+def altered : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ _ _ => 0)
+    (fun anchor => nomatch anchor)
+
+theorem altered_fails : ¬ arena.Law altered := by
+  intro h
+  have eq := congrFun (power_polynomial.trans h.symm) 1
+  exact (ne_of_gt (positiveLoop 25)) eq
+
+theorem actual_dependence : DependentFamily.ObservationalDependence signature actual := by
+  intro role
+  cases role
+  refine ⟨(), 0, 1, ?_⟩
+  change ((Q ^ (1 + 24)).mulVec (1 : Fin 51 → ℤ)) 0 ≠
+    ((Q ^ (1 + 24)).mulVec (1 : Fin 51 → ℤ)) 1
+  rw [show 1 + 24 = 24 + 1 by decide, zeroRow]
+  exact ne_of_lt (positiveLoop 25)
+
+def family : DependentFamily.Registration arena sourceScope where
+  actual := actual
+  bridge := source_bridge
+  variation := ⟨source_bridge.mp (@power_polynomial), altered, altered_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  dependence := actual_dependence
+
+noncomputable def registration :
+    LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
+      (@power_polynomial) (DependentFamily.Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer.power_polynomial.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer.PowerPolynomial.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (DependentFamily.realize signature
+    (fun _ _ s => ((Q ^ (1 + 24)).mulVec (1 : Fin 51 → ℤ)) s)
+    (fun anchor => nomatch anchor))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["fn", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end PowerPolynomial
+
+end Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer

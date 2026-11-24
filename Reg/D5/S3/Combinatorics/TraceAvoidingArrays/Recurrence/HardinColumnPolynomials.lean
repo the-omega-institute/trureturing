@@ -1,3 +1,4 @@
+import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.HardinLagAudit
 import D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinColumnPolynomials
@@ -289,4 +290,103 @@ def registration_1 :
 end RowSix
 
 end
+end Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinColumnPolynomials
+
+namespace Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinColumnPolynomials
+
+open _root_.D5.S3.ConceptDynamics.InformationEscape
+open _root_.Reg.Support (SingleDependentReadout)
+open scoped BigOperators
+
+namespace LagTransportAudit
+
+open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinColumnPolynomials
+
+open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinActualTransfers (IsLagRelation)
+
+abbrev signature : DependentFamily.Signature :=
+  SingleDependentReadout.signature (Σ d : ℕ, Fin d → ℤ) (fun p => Fin p.1) (fun _ => ℤ)
+
+def actual : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ p i => p.2 i)
+    (fun anchor => nomatch anchor)
+
+def arena : DependentFamily.Arena where
+  signature := signature
+  Law := fun R => ∀ {A B : Type} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    (T : Matrix A A ℤ) (Q : Matrix B B ℤ) (cls : A → B),
+    (∀ m a, (T ^ m).mulVec (1 : A → ℤ) a = (Q ^ m).mulVec (1 : B → ℤ) (cls a)) →
+    ∀ (b : ℕ) {d : ℕ} (c : Fin d → ℤ), IsLagRelation Q b c →
+      IsLagRelation T b (R.readout () ⟨d, c⟩)
+
+abbrev sourceScope := type_of% (@transportLag)
+
+theorem source_bridge : sourceScope ↔ arena.Law actual := Iff.rfl
+
+def altered : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ _ _ => 0)
+    (fun anchor => nomatch anchor)
+
+theorem altered_fails : ¬ arena.Law altered := by
+  intro h
+  let I : Matrix (Fin 1) (Fin 1) ℤ := 1
+  have relation : IsLagRelation I 0 (fun _ : Fin 1 => 1) := by
+    simp [IsLagRelation, I]
+  have bad := h I I id (fun _ _ => rfl) 0 (fun _ : Fin 1 => 1) relation
+  change IsLagRelation I 0 (fun _ : Fin 1 => 0) at bad
+  have eq := congrFun bad 0
+  simp [IsLagRelation, I] at bad
+
+theorem actual_dependence : DependentFamily.ObservationalDependence signature actual := by
+  intro role
+  cases role
+  refine ⟨⟨2, fun i => (i.val : ℤ)⟩, 0, 1, ?_⟩
+  decide +kernel
+
+def family : DependentFamily.Registration arena sourceScope where
+  actual := actual
+  bridge := source_bridge
+  variation := ⟨source_bridge.mp (@transportLag), altered, altered_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  dependence := actual_dependence
+
+noncomputable def registration :
+    LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
+      (@transportLag) (DependentFamily.Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinColumnPolynomials.transportLag.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinColumnPolynomials.LagTransportAudit.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (DependentFamily.realize signature
+    (fun _ p i => p.2 i)
+    (fun anchor => nomatch anchor))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinColumnPolynomials
+    definition := none
+    coordinates := #[11, 12]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end LagTransportAudit
+
 end Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinColumnPolynomials

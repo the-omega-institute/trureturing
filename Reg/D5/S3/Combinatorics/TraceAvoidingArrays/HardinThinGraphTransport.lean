@@ -242,3 +242,186 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 
 end
 end Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.TransitionCounts
+
+set_option autoImplicit false
+
+namespace Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport
+
+open _root_.D5.S3.ConceptDynamics.InformationEscape
+open _root_.Reg.Support (SingleDependentReadout)
+open scoped BigOperators
+
+namespace TailCount
+
+open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport
+
+abbrev signature : DependentFamily.Signature :=
+  SingleDependentReadout.signature (Σ _ : ℕ, Σ _ : Bool, ℕ) (fun kdn => Row kdn.1) (fun _ => Nat)
+
+def actual : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ kdn p => continuation kdn.2.1 kdn.2.2 p)
+    (fun anchor => nomatch anchor)
+
+def arena : DependentFamily.Arena where
+  signature := signature
+  Law := fun R => ∀ {k : ℕ} (d : Bool) (n : ℕ) (p : Row k),
+    (∑ f : Fin n → Row k, if tailGood d p f then 1 else 0) =
+      R.readout () ⟨k, d, n⟩ p
+
+abbrev sourceScope := type_of% (@tail_count)
+
+theorem source_bridge : sourceScope ↔ arena.Law actual := Iff.rfl
+
+def altered : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ _ _ => 0)
+    (fun anchor => nomatch anchor)
+
+theorem altered_fails : ¬ arena.Law altered := by
+  intro h
+  have eq := h (k := 0) false 0 (fun _ => 0)
+  rw [tail_count false 0 (fun _ : Fin 1 => (0 : Fin 3))] at eq
+  simp [altered, DependentFamily.realize, continuation] at eq
+
+theorem actual_dependence : DependentFamily.ObservationalDependence signature actual := by
+  intro role
+  cases role
+  refine ⟨⟨1, false, 1⟩, (fun _ => 0),
+    (fun i => if i.val = 0 then 0 else 1), ?_⟩
+  change continuation false 1 (fun _ : Fin 2 => (0 : Fin 3)) ≠
+    continuation false 1 (fun i : Fin 2 => if i.val = 0 then (0 : Fin 3) else 1)
+  decide +kernel
+
+def family : DependentFamily.Registration arena sourceScope where
+  actual := actual
+  bridge := source_bridge
+  variation := ⟨source_bridge.mp (@tail_count), altered, altered_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  dependence := actual_dependence
+
+noncomputable def registration :
+    LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
+      (@tail_count) (DependentFamily.Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.tail_count.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.TailCount.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (DependentFamily.realize signature
+    (fun _ kdn p => continuation kdn.2.1 kdn.2.2 p)
+    (fun anchor => nomatch anchor))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end TailCount
+
+namespace GraphCount
+
+open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport
+
+abbrev signature : DependentFamily.Signature :=
+  SingleDependentReadout.signature (Σ _ : Bool, Σ _ : ℕ, ℕ) (fun dnk => Row dnk.2.2) (fun _ => Nat)
+
+def actual : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ dnk p => continuation dnk.1 dnk.2.1 p)
+    (fun anchor => nomatch anchor)
+
+def arena : DependentFamily.Arena where
+  signature := signature
+  Law := fun R => ∀ (d : Bool) (n k : ℕ),
+    Nat.card ((stripGraph d n k).Coloring (Fin 3)) =
+      ∑ p : Row k, if proper p then R.readout () ⟨d, n, k⟩ p else 0
+
+abbrev sourceScope := type_of% (@graph_count)
+
+theorem source_bridge : sourceScope ↔ arena.Law actual := Iff.rfl
+
+def altered : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ _ _ => 0)
+    (fun anchor => nomatch anchor)
+
+theorem altered_fails : ¬ arena.Law altered := by
+  intro h
+  have eq := (graph_count false 0 0).symm.trans (h false 0 0)
+  change (∑ p : Row 0, if proper p then continuation false 0 p else 0) =
+    ∑ p : Row 0, if proper p then (0 : ℕ) else 0 at eq
+  simp [proper, continuation] at eq
+
+theorem actual_dependence : DependentFamily.ObservationalDependence signature actual := by
+  intro role
+  cases role
+  refine ⟨⟨false, 1, 1⟩, (fun _ => 0),
+    (fun i => if i.val = 0 then 0 else 1), ?_⟩
+  change continuation false 1 (fun _ : Fin 2 => (0 : Fin 3)) ≠
+    continuation false 1 (fun i : Fin 2 => if i.val = 0 then (0 : Fin 3) else 1)
+  decide +kernel
+
+def family : DependentFamily.Registration arena sourceScope where
+  actual := actual
+  bridge := source_bridge
+  variation := ⟨source_bridge.mp (@graph_count), altered, altered_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  dependence := actual_dependence
+
+noncomputable def registration :
+    LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
+      (@graph_count) (DependentFamily.Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.graph_count.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.GraphCount.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (DependentFamily.realize signature
+    (fun _ dnk p => continuation dnk.1 dnk.2.1 p)
+    (fun anchor => nomatch anchor))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "arg", "arg", "body", "fn", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end GraphCount
+
+end Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport

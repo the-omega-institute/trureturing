@@ -1,3 +1,4 @@
+import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 import D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers
@@ -597,3 +598,299 @@ noncomputable def registration :
   options := #[]
 
 end Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers.RowFibres
+
+namespace Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers
+
+open _root_.D5.S3.ConceptDynamics.InformationEscape
+open _root_.Reg.Support (SingleDependentReadout)
+open scoped BigOperators
+
+namespace WordPowerAudit
+
+open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinActualTransfers
+
+open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport (continuation proper)
+
+private def alternating : Word 2 := ⟨![0, 1, 0], by decide +kernel⟩
+private def distinct : Word 2 := ⟨![0, 1, 2], by decide +kernel⟩
+
+abbrev signature : DependentFamily.Signature :=
+  SingleDependentReadout.signature (Σ _ : Bool, Σ _ : ℕ, ℕ)
+    (fun dkm => Word dkm.2.1) (fun _ => ℤ)
+
+def actual : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ dkm p => (continuation dkm.1 dkm.2.2 p.val : ℤ))
+    (fun anchor => nomatch anchor)
+
+def arena : DependentFamily.Arena where
+  signature := signature
+  Law := fun R => ∀ (d : Bool) (k m : ℕ) (p : Word k),
+    ((wordTransfer d k) ^ m).mulVec (1 : Word k → ℤ) p =
+      R.readout () ⟨d, k, m⟩ p
+
+abbrev sourceScope := type_of% (@word_power)
+
+theorem source_bridge : sourceScope ↔ arena.Law actual := Iff.rfl
+
+def altered : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ _ _ => 0)
+    (fun anchor => nomatch anchor)
+
+theorem altered_fails : ¬ arena.Law altered := by
+  intro h
+  have eq := h false 2 0 alternating
+  change ((wordTransfer false 2) ^ (0 : ℕ)).mulVec (1 : Word 2 → ℤ) alternating = 0 at eq
+  simp at eq
+
+theorem actual_dependence : DependentFamily.ObservationalDependence signature actual := by
+  intro role
+  cases role
+  refine ⟨⟨false, 2, 1⟩, alternating, distinct, ?_⟩
+  change (continuation false 1 alternating.val : ℤ) ≠ continuation false 1 distinct.val
+  decide +kernel
+
+def family : DependentFamily.Registration arena sourceScope where
+  actual := actual
+  bridge := source_bridge
+  variation := ⟨source_bridge.mp (@word_power), altered, altered_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  dependence := actual_dependence
+
+noncomputable def registration :
+    LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
+      (@word_power) (DependentFamily.Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinActualTransfers.word_power.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers.WordPowerAudit.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (DependentFamily.realize signature
+    (fun _ dkm p => (continuation dkm.1 dkm.2.2 p.val : ℤ))
+    (fun anchor => nomatch anchor))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end WordPowerAudit
+
+namespace CrossAudit
+
+open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinActualTransfers
+
+open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinColumnContinuations (Column cross)
+
+abbrev signature : DependentFamily.Signature :=
+  SingleDependentReadout.signature (Σ h : ℕ, Column h) (fun p => Column p.1) (fun _ => Bool)
+
+def actual : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ p q => decide (cross p.2 q))
+    (fun anchor => nomatch anchor)
+
+def arena : DependentFamily.Arena where
+  signature := signature
+  Law := fun R => ∀ {h : ℕ} (p q : Column h),
+    (R.readout () ⟨h, p⟩ q = true) ↔ ∀ r s : Fin (h + 1),
+      (r.val ≤ s.val + 1 ∧ s.val ≤ r.val + 1) → p r ≠ q s
+
+abbrev sourceScope := type_of% (@cross_iff)
+
+theorem source_bridge : sourceScope ↔ arena.Law actual := by
+  change (∀ {h : ℕ} (p q : Column h), cross p q ↔ ∀ r s : Fin (h + 1),
+    (r.val ≤ s.val + 1 ∧ s.val ≤ r.val + 1) → p r ≠ q s) ↔ _
+  simp [arena, actual, DependentFamily.realize]
+
+def altered : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ _ _ => false)
+    (fun anchor => nomatch anchor)
+
+theorem altered_fails : ¬ arena.Law altered := by
+  intro h
+  have eq := (h (h := 0) (fun _ => 0) (fun _ => 1)).mpr
+    (fun _ _ _ => by decide)
+  change false = true at eq
+  contradiction
+
+theorem actual_dependence : DependentFamily.ObservationalDependence signature actual := by
+  intro role
+  cases role
+  refine ⟨⟨0, fun _ => 0⟩, (fun _ => 0), (fun _ => 1), ?_⟩
+  decide +kernel
+
+def family : DependentFamily.Registration arena sourceScope where
+  actual := actual
+  bridge := source_bridge
+  variation := ⟨source_bridge.mp (@cross_iff), altered, altered_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual altered altered_fails
+  dependence := actual_dependence
+
+noncomputable def registration :
+    LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
+      (@cross_iff) (DependentFamily.Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinActualTransfers.cross_iff.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers.CrossAudit.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (DependentFamily.realize signature
+    (fun _ p q => decide (cross p.2 q))
+    (fun anchor => nomatch anchor))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := true }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end CrossAudit
+
+namespace WordSumAudit
+
+open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinActualTransfers
+
+open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport (Row proper)
+open _root_.Reg.Support (SingleDependentReadout)
+
+universe u
+
+private def zeroRow (k : ℕ) : Row k := fun _ => 0
+
+private def testValue (p : Row 0) : ULift.{u} ℕ :=
+  ⟨if p 0 = 0 then 1 else 0⟩
+
+abbrev signature : DependentFamily.Signature where
+  Params := Σ k : ℕ, Σ A : Type u, Row k → A
+  State kAf := Row kAf.1
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ kAf := kAf.2.1
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ kAf p => kAf.2.2 p)
+    (fun anchor => nomatch anchor)
+
+def arena : DependentFamily.Arena where
+  signature := signature
+  Law := fun R => ∀ {k : ℕ} {A : Type u} [AddCommMonoid A] (f : Row k → A),
+    (∑ p : Word k, f p.val) =
+      ∑ p : Row k, if proper p then R.readout () ⟨k, A, f⟩ p else 0
+
+abbrev sourceScope := type_of% (@sum_words)
+
+theorem source_bridge : sourceScope ↔ arena.Law actual := Iff.rfl
+
+def altered : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun _ kAf _ => kAf.2.2 (zeroRow kAf.1))
+    (fun anchor => nomatch anchor)
+
+theorem altered_fails : ¬ arena.Law altered := by
+  intro h
+  have eq := h (k := 0) testValue
+  rw [sum_words testValue] at eq
+  change (∑ p : Row 0, if proper p then testValue p else 0) =
+    ∑ p : Row 0, if proper p then testValue (zeroRow 0) else 0 at eq
+  have impossible : (∑ p : Row 0, if proper p then testValue p else 0) ≠
+      ∑ p : Row 0, if proper p then testValue (zeroRow 0) else 0 := by decide +kernel
+  exact impossible eq
+
+theorem actual_dependence : DependentFamily.ObservationalDependence signature actual := by
+  intro role
+  cases role
+  refine ⟨⟨0, ULift.{u} ℕ, testValue⟩, zeroRow 0, (fun _ => 1), ?_⟩
+  decide +kernel
+
+def family : DependentFamily.Registration arena sourceScope where
+  actual := actual
+  bridge := source_bridge
+  variation := ⟨source_bridge.mp (@sum_words), altered, altered_fails⟩
+  sensitivity := by
+    refine ⟨fun role => ⟨altered, ?_, ?_, altered_fails⟩, fun anchor => nomatch anchor⟩
+    · intro other distinct
+      exact (distinct (Subsingleton.elim other role)).elim
+    · funext anchor
+      exact nomatch anchor
+  dependence := actual_dependence
+
+noncomputable def registration :
+    LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,_,0,0}
+      (@sum_words) (DependentFamily.Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinActualTransfers.sum_words.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers.WordSumAudit.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (DependentFamily.realize signature
+    (fun _ kAf p => kAf.2.2 p)
+    (fun anchor => nomatch anchor))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers
+    definition := none
+    coordinates := #[0, 1, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg", "arg", "body", "fn", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end WordSumAudit
+
+end Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers
