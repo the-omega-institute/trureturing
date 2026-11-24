@@ -117,7 +117,7 @@ private theorem complementRejected : ¬ complementArena.{u}.Law rejected := by
   have hk (c : Fin 4) : 0 < k c := by fin_cases c <;> norm_num [k]
   have hkm : Monotone k := by
     intro a b hab
-    fin_cases a <;> fin_cases b <;> (norm_num [k, Fin.le_def] at hab; norm_num [k])
+    fin_cases a <;> fin_cases b <;> (norm_num [Fin.le_def] at hab <;> norm_num [k])
   have hc (c : Fin 4) : ∑ j, allocation (complementEntries w k) j c = 1 := by
     fin_cases c <;> norm_num [Fin.sum_univ_three, allocation, complementEntries, w, k,
       Fin.ext_iff, Fin.val_castSucc, max_def]
