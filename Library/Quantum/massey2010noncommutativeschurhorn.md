@@ -14,6 +14,12 @@ triage: anchor
 
 # Block-diagonal Schur–Horn feasibility
 
+## Verified locator
+
+https://doi.org/10.1080/03081080802677615
+
+https://arxiv.org/abs/0712.2246
+
 Section 3.1, Theorem 3.2, gives a block-diagonal conditional expectation
 description via additive spectral inequalities. This supplies context
 for feasibility given global and block spectra. The equal cap entropy

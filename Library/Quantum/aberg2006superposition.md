@@ -14,6 +14,10 @@ triage: anchor
 
 # Entropy gain under block pinching
 
+## Verified locator
+
+https://arxiv.org/abs/quant-ph/0612146
+
 Section II.1 defines relative entropy of superposition as the minimum
 relative entropy to the block-diagonal states. The difference of the
 entropy after block pinching and the entropy before block pinching
