@@ -48,6 +48,7 @@ The numerical sum helpers are consumed by the connected theorem and its actual s
 
 import D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233251TriangleStrip
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+import Mathlib.Data.Fintype.CardEmbedding
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 
