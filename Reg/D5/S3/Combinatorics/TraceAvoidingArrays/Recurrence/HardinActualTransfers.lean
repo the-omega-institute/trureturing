@@ -705,9 +705,39 @@ open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinColumnContinuations (C
 abbrev signature : DependentFamily.Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Σ h : ℕ, Column h) (fun p => Column p.1) (fun _ => Bool)
 
+private def structuralNatEq : (a b : ℕ) → Decidable (a = b)
+  | 0, 0 => isTrue rfl
+  | 0, _ + 1 => isFalse (fun h => Nat.noConfusion h)
+  | _ + 1, 0 => isFalse (fun h => Nat.noConfusion h)
+  | a + 1, b + 1 =>
+      match structuralNatEq a b with
+      | isTrue eq => isTrue (congrArg Nat.succ eq)
+      | isFalse ne => isFalse (fun eq => ne (Nat.succ.inj eq))
+
+private def structuralNe (a b : Fin 3) : Decidable (a ≠ b) :=
+  match structuralNatEq a.val b.val with
+  | isTrue eq => isFalse (fun ne => ne (Fin.ext eq))
+  | isFalse ne => isTrue (fun eq => ne (congrArg Fin.val eq))
+
+private def structuralForall : (n : ℕ) → (P : Fin n → Prop) →
+    (∀ i, Decidable (P i)) → Decidable (∀ i, P i)
+  | 0, _, _ => isTrue (fun i => Fin.elim0 i)
+  | n + 1, P, dec =>
+      let first : Fin (n + 1) := ⟨0, Nat.zero_lt_succ n⟩
+      match dec first, structuralForall n (fun i => P i.succ) (fun i => dec i.succ) with
+      | isTrue hfirst, isTrue htail => isTrue (Fin.forall_fin_succ.mpr ⟨hfirst, htail⟩)
+      | isFalse hfirst, _ => isFalse (fun h => hfirst (h first))
+      | _, isFalse htail => isFalse (fun h => htail (fun i => h i.succ))
+
+private def structuralCross {h : ℕ} (p q : Column h) : Decidable (cross p q) :=
+  @instDecidableAnd _ _
+    (structuralForall (h + 1) _ (fun i => structuralNe (p i) (q i)))
+    (structuralForall h _ (fun i => @instDecidableAnd _ _
+      (structuralNe (p i.castSucc) (q i.succ)) (structuralNe (p i.succ) (q i.castSucc))))
+
 def actual : DependentFamily.Realization signature :=
   DependentFamily.realize signature
-    (fun _ p q => decide (cross p.2 q))
+    (fun _ p q => @decide (cross p.2 q) (structuralCross p.2 q))
     (fun anchor => nomatch anchor)
 
 def arena : DependentFamily.Arena where
@@ -739,7 +769,12 @@ theorem actual_dependence : DependentFamily.ObservationalDependence signature ac
   intro role
   cases role
   refine ⟨⟨0, fun _ => 0⟩, (fun _ => 0), (fun _ => 1), ?_⟩
-  decide +kernel
+  have hsame : ¬ cross (h := 0) (fun _ => 0) (fun _ => 0) := by
+    intro h
+    exact ((@cross_iff 0 _ _).mp h 0 0 (by decide)) rfl
+  have hdiff : cross (h := 0) (fun _ => 0) (fun _ => 1) :=
+    (@cross_iff 0 _ _).mpr (fun _ _ _ => by decide)
+  simp [actual, DependentFamily.realize, hsame, hdiff]
 
 def family : DependentFamily.Registration arena sourceScope where
   actual := actual
@@ -764,7 +799,7 @@ noncomputable def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (DependentFamily.realize signature
-    (fun _ p q => decide (cross p.2 q))
+    (fun _ p q => @decide (cross p.2 q) (structuralCross p.2 q))
     (fun anchor => nomatch anchor))
   variation := .absent
   sensitivity := .absent
