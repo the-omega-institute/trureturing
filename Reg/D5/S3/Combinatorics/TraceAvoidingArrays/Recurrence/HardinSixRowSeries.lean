@@ -32,7 +32,7 @@ def actual : Realization signature :=
 def shifted : Realization signature :=
   realize signature (fun _ _ n => literalCoefficient n + 1) (fun e => nomatch e)
 
-abbrev arena : Arena where
+def arena : Arena where
   signature := signature
   Law R := ∀ n : ℕ, R.readout () () n =
     coeff n (rescale 64 numerator * (C (48 : ℚ) * rescale 64 denominator)⁻¹)
@@ -43,7 +43,9 @@ private theorem shifted_fails : ¬ arena.Law shifted := by
   have shifted_eq := h 0
   change literalCoefficient 0 + 1 =
     coeff 0 (rescale 64 numerator * (C (48 : ℚ) * rescale 64 denominator)⁻¹) at shifted_eq
-  linarith only [actual_eq, shifted_eq]
+  have hzero : (literalCoefficient 0) + 0 = literalCoefficient 0 + 1 :=
+    (add_zero _).trans (actual_eq.trans shifted_eq.symm)
+  exact zero_ne_one (add_left_cancel hzero)
 
 private theorem actual_dependence : actual.readout () () 2 ≠ actual.readout () () 3 := by
   have h2 := counting_bridge (n := 2) (by decide)
@@ -66,12 +68,16 @@ def family : Registration arena (type_of% @rational_coefficients) where
   bridge := Iff.rfl
   variation := ⟨rational_coefficients, shifted, shifted_fails⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
-    arena.Law actual shifted shifted_fails
-  dependence := fun () => ⟨(), (2 : ℕ), (3 : ℕ), actual_dependence⟩
+    (P := Unit) (X := fun _ => ℕ) (Y := fun _ => ℚ) arena.Law actual shifted shifted_fails
+  dependence := by
+    intro i
+    cases i
+    exact ⟨(), (2 : ℕ), (3 : ℕ), actual_dependence⟩
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-    (@rational_coefficients) (Realization signature) Type Unit where
-  unitName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinSixRowSeries.unit
+    (@rational_coefficients) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinSixRowSeries.rational_coefficients.__information_unit
   realizationName :=
     `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinSixRowSeries.family
   realizationSource := none
@@ -96,7 +102,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
       path := #["body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
