@@ -240,7 +240,7 @@ private abbrev arena : Arena where
       (_ : rows.toArray.map (List.map Fin.val) = wordRows)
       (powers : Vector (Vector ℤ 20) 21)
       (_ : powers.toArray.map Vector.toArray = powerTable)
-      (c : Fin 20 → ℤ) (_ : coefficients.toList = List.ofFn c),
+      (c : Fin 20 → ℤ) (_ : coefficients = (Vector.ofFn c).toArray),
     R.readout () powers 0 = 1 ∧
       (∀ i : Fin 20, asPowerTable powers i.succ =
         (quotientTransfer rows).mulVec (asPowerTable powers i.castSucc)) ∧

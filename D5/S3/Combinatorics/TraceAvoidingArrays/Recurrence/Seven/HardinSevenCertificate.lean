@@ -23,7 +23,6 @@ set_option maxRecDepth 100000
 set_option maxHeartbeats 6000000
 
 namespace Arithmetic
-
 private def columnClasses : Array Nat := #[
   0, 1, 1, 2, 3, 4, 2, 4, 3, 5, 6, 4, 6, 7, 8, 4, 4, 4, 5, 4, 6, 4, 4, 4, 6, 8, 7, 9, 10, 11, 10, 12, 4, 4, 4, 4, 13, 10, 4, 14,
   7, 15, 4, 16, 17, 4, 4, 4, 4, 4, 4, 4, 4, 4, 9, 11, 10, 4, 4, 4, 10, 4, 12, 4, 4, 4, 4, 4, 4, 4, 4, 4, 13, 4, 10, 4, 17, 16, 14, 15,
@@ -213,18 +212,13 @@ private def wordRows : Array (List Nat) := #[
   [0, 0, 1, 1, 1, 1, 6, 6, 6, 6, 7, 7, 8, 9, 9, 17, 18, 18, 19, 19]]
 
 private def digit (a i : Nat) : Nat := a / 3^i % 3
-
 private def proper (a : Nat) : Bool := (List.range 6).all fun i => digit a i != digit a (i+1)
-
 private def bond (word : Bool) (i j : Nat) : Bool :=
   if word then i+1 == j || j+1 == i else decide (i ≤ j+1) && decide (j ≤ i+1)
-
 private def choices (word : Bool) (a j : Nat) : List Nat :=
   [0,1,2].filter fun c => (List.range 7).all fun i => !bond word i j || digit a i != c
-
 private def extend (word : Bool) (a : Nat) (partialCodes : List Nat) (j : Nat) : List Nat :=
   partialCodes.flatMap fun p => (choices word a j).map fun c => p + c * 3^j
-
 private def successors (word : Bool) (a : Nat) : List Nat :=
   if word && !proper a then [] else
     let ls := (List.range 7).foldl (extend word a) [0]
@@ -233,7 +227,6 @@ private def successors (word : Bool) (a : Nat) : List Nat :=
 private def eraseOne (x : Nat) : List Nat → Option (List Nat)
   | [] => none
   | y :: ys => if x == y then some ys else (eraseOne x ys).map (List.cons y)
-
 private def sameBag : List Nat → List Nat → Bool
   | [], ys => ys.isEmpty
   | x :: xs, ys => match eraseOne x ys with
@@ -246,10 +239,8 @@ private def check (word : Bool) (a : Nat) : Bool :=
     let rows := if word then wordRows else columnRows
     let cs := (successors word a).map fun q => labels[q]!
     sameBag cs rows[labels[a]!]!
-
 private def checkBlock (word : Bool) (i : Nat) : Bool :=
   (List.range 27).all fun j => check word (i*27+j)
-
 private theorem wordBlock0 : checkBlock true 0 = true := by rfl
 private theorem wordBlock1 : checkBlock true 1 = true := by rfl
 private theorem wordBlock2 : checkBlock true 2 = true := by rfl
@@ -346,7 +337,6 @@ private theorem wordBlocks : (List.range 81).all (checkBlock true) = true := by
     wordBlock64, wordBlock65, wordBlock66, wordBlock67, wordBlock68, wordBlock69, wordBlock70, wordBlock71,
     wordBlock72, wordBlock73, wordBlock74, wordBlock75, wordBlock76, wordBlock77, wordBlock78, wordBlock79,
     wordBlock80]
-
 private theorem allCodes (a : Nat) (ha : a < 2187) : check true a = true := by
   have hd : a / 27 < 81 := by omega
   have hm : a % 27 < 27 := Nat.mod_lt _ (by decide)
@@ -354,7 +344,6 @@ private theorem allCodes (a : Nat) (ha : a < 2187) : check true a = true := by
   have hindex := List.all_eq_true.mp hblock (a % 27) (List.mem_range.mpr hm)
   have he : a / 27 * 27 + a % 27 = a := by omega
   simpa only [he] using hindex
-
 private theorem allProperWordCodes (a : Nat) (ha : a < 2187) (hp : proper a = true) :
     sameBag ((successors true a).map fun q => wordClasses[q]!) wordRows[wordClasses[a]!]! = true := by
   simpa [check, hp] using allCodes a ha
@@ -362,7 +351,6 @@ private theorem allProperWordCodes (a : Nat) (ha : a < 2187) (hp : proper a = tr
 private theorem digit_eq_mod (a i : Nat) : digit a i = a % 3^(i+1) / 3^i := by
   unfold digit
   rw [Nat.pow_succ, Nat.mod_mul_right_div_self]
-
 private theorem digit_restrict (a i n : Nat) (hi : i < n) :
     digit (a % 3^n) i = digit a i := by
   rw [digit_eq_mod, digit_eq_mod]
@@ -371,17 +359,14 @@ private theorem digit_restrict (a i n : Nat) (hi : i < n) :
     congr 1
     omega
   rw [e, Nat.mod_mul_right_mod]
-
 private theorem digit_top (p d n : Nat) (hp : p < 3^n) (hd : d < 3) :
     digit (p + d*3^n) n = d := by
   unfold digit
   rw [Nat.add_mul_div_right _ _ (Nat.pow_pos (by decide)), Nat.div_eq_of_lt hp,
     Nat.zero_add, Nat.mod_eq_of_lt hd]
-
 private theorem digit_lower (p d i n : Nat) (hp : p < 3^n) (hi : i < n) :
     digit (p + d*3^n) i = digit p i := by
   rw [← digit_restrict (p+d*3^n) i n hi, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hp]
-
 private theorem choice_bound (word : Bool) (a j d : Nat) (h : d ∈ choices word a j) : d < 3 := by
   unfold choices at h
   have h0 := (List.mem_filter.mp h).1
@@ -390,7 +375,6 @@ private theorem choice_bound (word : Bool) (a j d : Nat) (h : d ∈ choices word
 
 private def enumerate (word : Bool) (a n : Nat) : List Nat :=
   (List.range n).foldl (extend word a) [0]
-
 private theorem enumerate_succ (word : Bool) (a n : Nat) :
     enumerate word a (n+1) = (enumerate word a n).flatMap
       (fun p => (choices word a n).map fun d => p + d*3^n) := by
@@ -455,16 +439,11 @@ private theorem choose_nodup (word : Bool) (a j : Nat) : (choices word a j).Nodu
   unfold choices
   exact (show ([0,1,2] : List Nat).Nodup by decide).filter _
 
-private theorem enumerate_succ' (word : Bool) (a n : Nat) :
-    enumerate word a (n+1) = (enumerate word a n).flatMap
-      (fun p => (choices word a n).map fun d => p + d*3^n) := by
-  simp [enumerate, List.range_succ, extend]
-
 private theorem enumerate_nodup (word : Bool) (a n : Nat) : (enumerate word a n).Nodup := by
   induction n with
   | zero => simp [enumerate]
   | succ n ih =>
-    rw [enumerate_succ']
+    rw [enumerate_succ]
     change List.Pairwise (fun x y : Nat => x ≠ y) _
     rw [List.pairwise_flatMap]
     constructor
@@ -483,7 +462,6 @@ private theorem enumerate_nodup (word : Bool) (a n : Nat) : (enumerate word a n)
       have h := congrArg (fun z : Nat => z % 3^n) hxy
       simp only [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hpb, Nat.mod_eq_of_lt hqb] at h
       exact hpq h
-
 private theorem successors_nodup (word : Bool) (a : Nat) : (successors word a).Nodup := by
   cases word
   · simpa [successors, enumerate] using enumerate_nodup false a 7
@@ -492,7 +470,6 @@ private theorem successors_nodup (word : Bool) (a : Nat) : (successors word a).N
     · simp [successors, h]
 
 private theorem digit_bound (a i : Nat) : digit a i < 3 := Nat.mod_lt _ (by decide)
-
 private theorem proper_iff (a : Nat) : proper a = true ↔ ∀ i, i < 6 → digit a i ≠ digit a (i+1) := by
   unfold proper
   simp only [List.all_eq_true, List.mem_range, bne_iff_ne]
@@ -612,36 +589,28 @@ private def powerTable : Array (Array Int) := #[
   #[167551569487924694876136402, 133983044133194274442386074, 98757889103113033246901428, 54442671215233310340895715, 20593083577398214764109361, 50508611104262704559081198, 114509805218569521803301007, 128477119378474607743279444, 84037471475457233227164594, 55369950886159200017050821, 66658994339735296539038385, 14914976859038637418155315, 4881019256217174046752733, 46973998293931659262641063, 19597825759948450775823508, 1306331602405203633438280, 32274018780556296619922522, 39351237102052283217511060, 101292351942112790528843662, 113063325583654970419209758]]
 
 private def coefficients : Array Int := #[42, -590, 3167, -1918, -37505, 95138, 67348, -449955, 266387, 629595, -841378, -28007, 588908, -332461, 7999, 44409, -11184, -342, 380, -32]
-
 private def quotientStep (t j : Nat) : Int :=
   (wordRows[j]!).foldl (fun z k => z + (powerTable[t]!)[k]!) 0
-
 private def terminalLag (j : Nat) : Int :=
   (List.range 20).foldl (fun z k => z + coefficients[k]! * (powerTable[20-(k+1)]!)[j]!) 0
 
 private theorem tableShape : powerTable.size = 21 ∧ coefficients.size = 20 := by decide
 
 private theorem initialChecked : (List.range 20).all (fun j => (powerTable[0]!)[j]! == 1) = true := by rfl
-
 private theorem initial (j : Nat) (hj : j < 20) : (powerTable[0]!)[j]! = 1 := by
   simpa using (List.all_eq_true.mp initialChecked j (List.mem_range.mpr hj))
-
 private theorem stepsChecked : (List.range 20).all (fun t =>
     (List.range 20).all (fun j => (powerTable[t+1]!)[j]! == quotientStep t j)) = true := by rfl
-
 private theorem everyStep (t j : Nat) (ht : t < 20) (hj : j < 20) :
     (powerTable[t+1]!)[j]! = quotientStep t j := by
   simpa using (List.all_eq_true.mp (List.all_eq_true.mp stepsChecked t (List.mem_range.mpr ht)) j (List.mem_range.mpr hj))
-
 private theorem lagChecked : (List.range 20).all (fun j => (powerTable[20]!)[j]! == terminalLag j) = true := by rfl
-
 private theorem everyTerminalLag (j : Nat) (hj : j < 20) : (powerTable[20]!)[j]! = terminalLag j := by
   simpa using (List.all_eq_true.mp lagChecked j (List.mem_range.mpr hj))
 
 end Arithmetic
 
 namespace PackedColumns
-
 open Arithmetic (columnClasses columnRows successors column_membership)
 
 -- Six bits per label. The following theorem checks every digit against the
@@ -651,7 +620,6 @@ private def label (a : Nat) : Nat := (packedLabels >>> (6*a)) % 64
 
 private theorem unpacked :
     (List.range 2187).map label = columnClasses.toList := by rfl
-
 private theorem label_eq (a : Nat) (ha : a < 2187) : label a = columnClasses[a]! := by
   have hr : a < ((List.range 2187).map label).length := by simpa
   have ht : a < columnClasses.size := by
@@ -668,10 +636,8 @@ private theorem label_eq (a : Nat) (ha : a < 2187) : label a = columnClasses[a]!
 
 private def check (a : Nat) : Bool :=
   Arithmetic.sameBag ((successors false a).map label) columnRows[label a]!
-
 private def block (b : Nat) : Bool :=
   (List.range 27).all fun j => check (27*b+j)
-
 private theorem block0 : block 0 = true := by rfl
 private theorem block1 : block 1 = true := by rfl
 private theorem block2 : block 2 = true := by rfl
@@ -765,7 +731,6 @@ private theorem blocks : (List.range 81).all block = true := by
     block54, block55, block56, block57, block58, block59, block60, block61, block62,
     block63, block64, block65, block66, block67, block68, block69, block70, block71,
     block72, block73, block74, block75, block76, block77, block78, block79, block80]
-
 private theorem permutations (a : Nat) (ha : a < 2187) :
     List.Perm ((successors false a).map (fun q => columnClasses[q]!))
       columnRows[columnClasses[a]!]! := by
@@ -787,10 +752,8 @@ private theorem permutations (a : Nat) (ha : a < 2187) :
 end PackedColumns
 
 namespace Successors
-
 private theorem digit_eq (a : Fin 2187) (i : Fin 7) :
     ((code 7).symm a i).val = Arithmetic.digit a.val i.val := rfl
-
 private theorem proper_iff (a : Fin 2187) :
     HardinThinGraphTransport.proper ((code 7).symm a) ↔
       Arithmetic.proper a.val = true := by
@@ -844,7 +807,6 @@ private theorem word_mem (a q : Fin 2187) :
     simp only [Fintype.mem_piFinset, Finset.mem_filter, Finset.mem_univ, true_and, hp]
     exact ⟨fun h => ⟨h.2, fun i j => h.1 j i⟩, fun h => ⟨fun j i => h.2 i j, h.1⟩⟩
   · simp only [Finset.notMem_empty, hp, false_and]
-
 private theorem diagonal_word_mem (a q : Fin 2187) :
     q ∈ wordSuccessors true 6 a ↔ q.val ∈ Arithmetic.successors true a.val := by
   rw [word_mem, Arithmetic.word_membership, proper_iff, proper_iff]
@@ -859,7 +821,6 @@ private theorem diagonal_word_mem (a q : Fin 2187) :
     exact h i.val i.isLt j.val j.isLt hij (congrArg Fin.val he)
 
 private def codeValue : Fin 2187 ↪ Nat := ⟨Fin.val, Fin.val_injective⟩
-
 private theorem map_val_eq {s : Finset (Fin 2187)} {l : List Nat}
     (hl : l.Nodup) (bound : ∀ q ∈ l, q < 2187)
     (same : ∀ q : Fin 2187, q ∈ s ↔ q.val ∈ l) :
@@ -883,7 +844,6 @@ private theorem column_values (a : Fin 2187) :
   map_val_eq (Arithmetic.successors_nodup false a.val)
     (fun q h => (Arithmetic.column_membership a.val q |>.mp h).1)
     (column_mem a)
-
 private theorem word_values (a : Fin 2187) :
     (wordSuccessors true 6 a).val.map Fin.val =
       (Arithmetic.successors true a.val : Multiset Nat) :=
@@ -954,19 +914,11 @@ theorem word_bag
 open Arithmetic (powerTable wordRows coefficients)
 
 private theorem coefficients_value (c : Fin 20 → ℤ)
-    (coefficients_ordered : coefficients.toList = List.ofFn c) (i : Fin 20) : coefficients[i.val]! = c i := by
-  have h : i.val < coefficients.size := by
-    rw [Arithmetic.tableShape.2]
-    exact i.isLt
-  have hlist : i.val < coefficients.toList.length := by simpa using h
-  have hofn : i.val < (List.ofFn c).length := by simp
-  have he := congrArg (fun xs : List Int => xs[i.val]!) coefficients_ordered
-  change coefficients.toList[i.val]! = (List.ofFn c)[i.val]! at he
-  rw [getElem!_pos coefficients.toList i.val hlist,
-    getElem!_pos (List.ofFn c) i.val hofn] at he
-  exact (getElem!_pos coefficients i.val h).trans
-    ((Array.getElem_toList hlist).symm.trans (he.trans (List.getElem_ofFn hofn)))
-
+    (coefficients_ordered : coefficients = (Vector.ofFn c).toArray) (i : Fin 20) :
+    coefficients[i.val]! = c i := by
+  rw [coefficients_ordered, Vector.toArray_ofFn]
+  have h : i.val < (Array.ofFn c).size := by simpa using i.isLt
+  exact (getElem!_pos (Array.ofFn c) i.val h).trans (Array.getElem_ofFn h)
 private theorem powers_value (powers : Vector (Vector ℤ 20) 21)
     (powers_ordered : powers.toArray.map Vector.toArray = powerTable) (i : Fin 21) (j : Fin 20) :
     (powerTable[i.val]!)[j.val]! = asPowerTable powers i j := by
@@ -987,9 +939,8 @@ private theorem quotientStep_eq (rows : Vector (List (Fin 20)) 20)
   have hp (k : Fin 20) : (powerTable[i.val]!)[k.val]! =
       asPowerTable powers i.castSucc k := powers_value powers powers_ordered i.castSucc k
   simp only [hp, List.foldl_map]
-
 private theorem terminalLag_eq (c : Fin 20 → ℤ)
-    (coefficients_ordered : coefficients.toList = List.ofFn c)
+    (coefficients_ordered : coefficients = (Vector.ofFn c).toArray)
     (powers : Vector (Vector ℤ 20) 21)
     (powers_ordered : powers.toArray.map Vector.toArray = powerTable) (j : Fin 20) :
     Arithmetic.terminalLag j.val =
@@ -1017,7 +968,7 @@ theorem word_power_table
     (rowData : rows.toArray.map (List.map Fin.val) = wordRows)
     (powers : Vector (Vector ℤ 20) 21)
     (powerData : powers.toArray.map Vector.toArray = powerTable)
-    (c : Fin 20 → ℤ) (lagData : coefficients.toList = List.ofFn c) :
+    (c : Fin 20 → ℤ) (lagData : coefficients = (Vector.ofFn c).toArray) :
     asPowerTable powers 0 = 1 ∧
       (∀ i : Fin 20, asPowerTable powers i.succ =
         (quotientTransfer rows).mulVec (asPowerTable powers i.castSucc)) ∧
