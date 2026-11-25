@@ -216,7 +216,7 @@ abbrev signature : Signature :=
 def actual : Realization signature :=
   realize signature (fun _ _ n => (L n : ℤ)) (fun e => nomatch e)
 def rejected : Realization signature :=
-  realize signature (fun _ _ n => (L n : ℤ) + if n = 12 then 1 else 0) (fun e => nomatch e)
+  realize signature (fun _ _ n => (L n : ℤ) + n) (fun e => nomatch e)
 abbrev arena : Arena where
   signature := signature
   Law R := (R.readout () () (12) + 6) =
@@ -225,12 +225,12 @@ abbrev arena : Arena where
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have ha := pair_base
-  have hb := h
-  change ((L 12 : ℤ) + 1 + 6) =
-    16 * ((L 11 : ℤ) + 0 + 6) - 64 * ((L 10 : ℤ) + 0 + 6) + 76 * ((L 9 : ℤ) + 0 + 6) +
-    17 * ((L 8 : ℤ) + 0 + 6) - 84 * ((L 7 : ℤ) + 0 + 6) + 48 * ((L 6 : ℤ) + 0 + 6) - 8 * ((L 5 : ℤ) + 0 + 6) at hb
-  norm_num only [Nat.zero_add, add_zero] at ha hb
-  linarith only [ha, hb]
+  change ((L 12 : ℤ) + 12 + 6) =
+    16 * ((L 11 : ℤ) + 11 + 6) - 64 * ((L 10 : ℤ) + 10 + 6) +
+    76 * ((L 9 : ℤ) + 9 + 6) + 17 * ((L 8 : ℤ) + 8 + 6) -
+    84 * ((L 7 : ℤ) + 7 + 6) + 48 * ((L 6 : ℤ) + 6 + 6) -
+    8 * ((L 5 : ℤ) + 5 + 6) at h
+  linarith only [ha, h]
 private theorem actual_dependence :
     actual.readout () () 0 ≠ actual.readout () () 1 := by
   have h0 : L 0 = 1 := by decide +kernel

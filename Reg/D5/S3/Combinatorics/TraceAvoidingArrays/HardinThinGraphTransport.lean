@@ -87,10 +87,11 @@ private def selection : Contract.SourceSelection where
       stateOperand := none, booleanPredicate := false }]
 
 private def observe (i : Fin 4) (n : ℕ) : ℕ :=
-  Fin.cases (Nat.card ((stripGraph true n 1).Coloring (Fin 3)))
-    (Fin.cases (Nat.card ((stripGraph false n 1).Coloring (Fin 3)))
-      (Fin.cases (Nat.card ((stripGraph true n 2).Coloring (Fin 3)))
-        (fun _ => Nat.card ((stripGraph false n 2).Coloring (Fin 3))))) i
+  match i.val with
+  | 0 => Nat.card ((stripGraph true n 1).Coloring (Fin 3))
+  | 1 => Nat.card ((stripGraph false n 1).Coloring (Fin 3))
+  | 2 => Nat.card ((stripGraph true n 2).Coloring (Fin 3))
+  | _ => Nat.card ((stripGraph false n 2).Coloring (Fin 3))
 
 def actual : Realization signature :=
   realize signature (fun i _ n => observe i n) (fun e => nomatch e)
@@ -144,10 +145,11 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 namespace Normalized
 
 private def observe (i : Fin 4) (n : ℕ) : ℕ :=
-  Fin.cases (Nat.card (literalStrip true n 1))
-    (Fin.cases (_root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233123SquareStrip.a (n+1))
-      (Fin.cases (Nat.card (literalStrip true n 2))
-        (fun _ => _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233124SquareStrip.a (n+1)))) i
+  match i.val with
+  | 0 => Nat.card (literalStrip true n 1)
+  | 1 => _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233123SquareStrip.a (n + 1)
+  | 2 => Nat.card (literalStrip true n 2)
+  | _ => _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233124SquareStrip.a (n + 1)
 
 def actual : Realization signature :=
   realize signature (fun i _ n => observe i n) (fun e => nomatch e)

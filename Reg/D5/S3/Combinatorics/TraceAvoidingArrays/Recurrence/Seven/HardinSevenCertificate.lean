@@ -52,7 +52,7 @@ private abbrev arena : Arena where
   Law R := ∀ (classes : Vector (Fin 50) 2187) (rows : Vector (List (Fin 50)) 50),
     classes.toArray.map Fin.val = columnClasses →
     rows.toArray.map (List.map Fin.val) = columnRows →
-    ∀ (a : Fin 2187), 
+    ∀ (a : Fin 2187),
       R.readout () classes a = (rows[classes[a.val].val] : Multiset (Fin 50))
 
 private theorem classes_match : c7ClassCodes.toArray.map Fin.val = columnClasses := by
@@ -147,7 +147,7 @@ private abbrev arena : Arena where
   Law R := ∀ (classes : Vector (Fin 20) 2187) (rows : Vector (List (Fin 20)) 20),
     classes.toArray.map Fin.val = wordClasses →
     rows.toArray.map (List.map Fin.val) = wordRows →
-    ∀ (a : Fin 2187), proper ((code 7).symm a) → 
+    ∀ (a : Fin 2187), proper ((code 7).symm a) →
       R.readout () classes a = (rows[classes[a.val].val] : Multiset (Fin 20))
 
 private theorem classes_match : r7ClassCodes.toArray.map Fin.val = wordClasses := by
