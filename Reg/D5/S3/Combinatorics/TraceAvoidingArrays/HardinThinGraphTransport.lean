@@ -8,70 +8,116 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 noncomputable section
 
-abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => ℕ × ℕ × ℕ × ℕ)
-def actual : Realization signature :=
-  realize signature (fun _ _ n =>
-    (Nat.card ((stripGraph true n 1).Coloring (Fin 3)),
-     Nat.card ((stripGraph false n 1).Coloring (Fin 3)),
-     Nat.card ((stripGraph true n 2).Coloring (Fin 3)),
-     Nat.card ((stripGraph false n 2).Coloring (Fin 3)))) (fun e => nomatch e)
-def rejected : Realization signature :=
-  realize signature (fun _ _ _ => (0, 1, 0, 0)) (fun e => nomatch e)
-abbrev arena : Arena where
+private abbrev signature : Signature where
+  Params := Unit
+  State _ := ℕ
+  Role := Fin 4
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℕ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ n, (R.readout () () n).1 = (R.readout () () n).2.1 ∧
-    (R.readout () () n).2.2.1 = (R.readout () () n).2.2.2
+  Law R := ∀ (n : ℕ), R.readout 0 () n = R.readout 1 () n ∧
+    R.readout 2 () n = R.readout 3 () n
 
-private theorem rejected_law : ¬ arena.Law rejected := by
+private def perturbed (actual : Realization signature) (i : Fin 4) : Realization signature :=
+  realize signature (fun j _ n =>
+    if j = i then actual.readout j () n + 1 else actual.readout j () n) (fun e => nomatch e)
+
+private theorem perturbed_not_law (actual : Realization signature)
+    (law : arena.Law actual) (i : Fin 4) : ¬ arena.Law (perturbed actual i) := by
   intro h
-  have h0 := (h 0).1
-  change (0 : ℕ) = 1 at h0
-  omega
+  rcases law 0 with ⟨left, right⟩
+  have changed := h 0
+  fin_cases i
+  · have bad : actual.readout 0 () 0 + 1 = actual.readout 1 () 0 := by
+      simpa [perturbed, realize] using changed.1
+    exact Nat.succ_ne_self _ (bad.trans left.symm)
+  · have bad : actual.readout 0 () 0 = actual.readout 1 () 0 + 1 := by
+      simpa [perturbed, realize] using changed.1
+    exact Nat.succ_ne_self _ (bad.symm.trans left)
+  · have bad : actual.readout 2 () 0 + 1 = actual.readout 3 () 0 := by
+      simpa [perturbed, realize] using changed.2
+    exact Nat.succ_ne_self _ (bad.trans right.symm)
+  · have bad : actual.readout 2 () 0 = actual.readout 3 () 0 + 1 := by
+      simpa [perturbed, realize] using changed.2
+    exact Nat.succ_ne_self _ (bad.symm.trans right)
 
-/-- Exact positive law and full-family intervention. -/
-def variation : Variation arena actual := by
-  exact ⟨result, rejected, rejected_law⟩
-
-/-- Sensitivity of the selected complete count vector under a whole-family intervention. -/
-def sensitivity : Sensitivity arena actual :=
-  _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
-
-/-- The raw count-vector law has the full original quantifier and both widths. -/
-def bridge : (type_of% @result) ↔ arena.Law actual := Iff.rfl
-
-private theorem small_counts :
-    Nat.card ((stripGraph true 0 1).Coloring (Fin 3)) = 6 ∧
-    Nat.card ((stripGraph true 1 1).Coloring (Fin 3)) = 18 := by
+private theorem sensitivity (actual : Realization signature)
+    (law : arena.Law actual) : Sensitivity arena actual := by
   constructor
-  · rw [Nat.card_congr (colouringEquiv true 0 1), Nat.card_eq_fintype_card,
-      Fintype.card_subtype]
-    decide +kernel
-  · rw [Nat.card_congr (colouringEquiv true 1 1), Nat.card_eq_fintype_card,
-      Fintype.card_subtype]
-    decide +kernel
+  · intro i
+    refine ⟨perturbed actual i, ?_, ?_, perturbed_not_law actual law i⟩
+    · intro j hj
+      funext p n
+      cases p
+      simp only [perturbed, realize, if_neg hj]
+    · funext e
+      exact nomatch e
+  · intro e
+    exact nomatch e
 
-/-- Actual observations differ at heights one and two, independently of interventions. -/
-def dependence : ObservationalDependence signature actual := by
+private theorem dependence (actual : Realization signature) (law : arena.Law actual)
+    (first : actual.readout 0 () 0 ≠ actual.readout 0 () 1)
+    (second : actual.readout 2 () 0 ≠ actual.readout 2 () 1) :
+    ObservationalDependence signature actual := by
   intro i
-  refine ⟨(),0,1,?_⟩
-  intro he
-  have h := congrArg (fun x : ℕ × ℕ × ℕ × ℕ => x.1) he
-  change Nat.card ((stripGraph true 0 1).Coloring (Fin 3)) =
-    Nat.card ((stripGraph true 1 1).Coloring (Fin 3)) at h
-  rw [small_counts.1,small_counts.2] at h
-  omega
+  refine ⟨(), 0, 1, ?_⟩
+  fin_cases i
+  · exact first
+  · exact fun h => first ((law 0).1.trans (h.trans (law 1).1.symm))
+  · exact second
+  · exact fun h => second ((law 0).2.trans (h.trans (law 1).2.symm))
 
-/-- Complete typed family obligations; the raw source occurrence binding is separate. -/
+private def selection : Contract.SourceSelection where
+  owner := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport
+  definition := none
+  coordinates := #[]
+  readouts := #[
+    { path := #["body", "fn", "arg", "fn", "arg"], stateBinder := 0, functionOperand := false,
+      stateOperand := none, booleanPredicate := false },
+    { path := #["body", "fn", "arg", "arg"], stateBinder := 0, functionOperand := false,
+      stateOperand := none, booleanPredicate := false },
+    { path := #["body", "arg", "fn", "arg"], stateBinder := 0, functionOperand := false,
+      stateOperand := none, booleanPredicate := false },
+    { path := #["body", "arg", "arg"], stateBinder := 0, functionOperand := false,
+      stateOperand := none, booleanPredicate := false }]
+
+private def observe (i : Fin 4) (n : ℕ) : ℕ :=
+  if i = 0 then Nat.card ((stripGraph true n 1).Coloring (Fin 3))
+  else if i = 1 then Nat.card ((stripGraph false n 1).Coloring (Fin 3))
+  else if i = 2 then Nat.card ((stripGraph true n 2).Coloring (Fin 3))
+  else Nat.card ((stripGraph false n 2).Coloring (Fin 3))
+
+def actual : Realization signature :=
+  realize signature (fun i _ n => observe i n) (fun e => nomatch e)
+
+private theorem first_differs :
+    actual.readout 0 () 0 ≠ actual.readout 0 () 1 := by
+  change Nat.card ((stripGraph true 0 1).Coloring (Fin 3)) ≠
+    Nat.card ((stripGraph true 1 1).Coloring (Fin 3))
+  rw [Nat.card_congr (colouringEquiv true 0 1), Nat.card_congr (colouringEquiv true 1 1),
+    Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_subtype, Fintype.card_subtype]
+  decide +kernel
+
+private theorem second_differs :
+    actual.readout 2 () 0 ≠ actual.readout 2 () 1 := by
+  change Nat.card ((stripGraph true 0 2).Coloring (Fin 3)) ≠
+    Nat.card ((stripGraph true 1 2).Coloring (Fin 3))
+  rw [Nat.card_congr (colouringEquiv true 0 2), Nat.card_congr (colouringEquiv true 1 2),
+    Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_subtype, Fintype.card_subtype]
+  decide +kernel
+
 def family : Registration arena (type_of% @result) where
   actual := actual
-  bridge := bridge
-  variation := variation
-  sensitivity := sensitivity
-  dependence := dependence
+  bridge := Iff.rfl
+  variation := ⟨@result, perturbed actual 0, perturbed_not_law actual result 0⟩
+  sensitivity := Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.sensitivity actual result
+  dependence := Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.dependence actual result first_differs second_differs
 
-/-- The raw source has four count occurrences, rather than a count-vector occurrence.
-Exact source selection is unresolved under the source-owner issue #30456. -/
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     (@result) (Realization signature) Type Unit where
   unitName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.auditUnit
@@ -85,62 +131,49 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ n =>
-    (Nat.card ((stripGraph true n 1).Coloring (Fin 3)),
-     Nat.card ((stripGraph false n 1).Coloring (Fin 3)),
-     Nat.card ((stripGraph true n 2).Coloring (Fin 3)),
-     Nat.card ((stripGraph false n 2).Coloring (Fin 3)))) (fun e => nomatch e))
+  readout := some (realize signature (fun i _ n => observe i n) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
   escapeFrom := none
-  sourceSelection := none
+  sourceSelection := some selection
   continuation := .unknown
   familyRecord := none
   options := #[]
 
 namespace Normalized
-abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => ℕ × ℕ × ℕ × ℕ)
+
+private def observe (i : Fin 4) (n : ℕ) : ℕ :=
+  if i = 0 then Nat.card (literalStrip true n 1)
+  else if i = 1 then
+    _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233123SquareStrip.a (n+1)
+  else if i = 2 then Nat.card (literalStrip true n 2)
+  else _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233124SquareStrip.a (n+1)
+
 def actual : Realization signature :=
-  realize signature (fun _ _ n =>
-    (Nat.card (literalStrip true n 1),
-     _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233123SquareStrip.a (n+1),
-     Nat.card (literalStrip true n 2),
-     _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233124SquareStrip.a (n+1))) (fun e => nomatch e)
-def rejected : Realization signature :=
-  realize signature (fun _ _ _ => (0,1,0,0)) (fun e => nomatch e)
-abbrev arena : Arena where
-  signature := signature
-  Law R := ∀ n, (R.readout () () n).1 = (R.readout () () n).2.1 ∧
-    (R.readout () () n).2.2.1 = (R.readout () () n).2.2.2
-private theorem rejected_law : ¬ arena.Law rejected := by
-  intro h
-  have h0 := (h 0).1
-  change (0 : ℕ) = 1 at h0
-  omega
-private theorem first_counts :
-    _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233123SquareStrip.a 1 = 1 ∧
-    _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233123SquareStrip.a 2 = 8 := by
-  constructor <;>
-    unfold _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233123SquareStrip.a <;>
-    decide +kernel
+  realize signature (fun i _ n => observe i n) (fun e => nomatch e)
+
+private theorem first_differs :
+    actual.readout 0 () 0 ≠ actual.readout 0 () 1 := by
+  change Nat.card (literalStrip true 0 1) ≠ Nat.card (literalStrip true 1 1)
+  rw [(normalized_result 0).1, (normalized_result 1).1]
+  unfold _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233123SquareStrip.a
+  decide +kernel
+
+private theorem second_differs :
+    actual.readout 2 () 0 ≠ actual.readout 2 () 1 := by
+  change Nat.card (literalStrip true 0 2) ≠ Nat.card (literalStrip true 1 2)
+  rw [(normalized_result 0).2, (normalized_result 1).2]
+  unfold _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233124SquareStrip.a
+  decide +kernel
 
 def family : Registration arena (type_of% @normalized_result) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨normalized_result, rejected, rejected_law⟩
-  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
-  dependence := by
-    intro i
-    refine ⟨(),0,1,?_⟩
-    intro he
-    have h := congrArg (fun x : ℕ × ℕ × ℕ × ℕ => x.1) he
-    change Nat.card (literalStrip true 0 1) = Nat.card (literalStrip true 1 1) at h
-    rw [(normalized_result 0).1,(normalized_result 1).1,first_counts.1,first_counts.2] at h
-    omega
+  variation := ⟨@normalized_result, perturbed actual 0, perturbed_not_law actual normalized_result 0⟩
+  sensitivity := Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.sensitivity actual normalized_result
+  dependence := Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.dependence actual normalized_result first_differs second_differs
 
-/-- The family obligations are proved; exact raw occurrence selection is unresolved. -/
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     (@normalized_result) (Realization signature) Type Unit where
   unitName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.Normalized.auditUnit
@@ -154,12 +187,12 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature (fun i _ n => observe i n) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
   escapeFrom := none
-  sourceSelection := none
+  sourceSelection := some selection
   continuation := .unknown
   familyRecord := none
   options := #[]
