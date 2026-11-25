@@ -353,12 +353,6 @@ private theorem nonnegative (m : ℕ) (i : Fin 51) :
       change 0 ≤ ∑ j : Fin 51, Q i j * ((Q ^ m).mulVec (1 : Fin 51 → ℤ)) j
       exact Finset.sum_nonneg fun j _ => mul_nonneg (entries i j) (ih j)
 
-private theorem zeroRow (m : ℕ) :
-    ((Q ^ (m + 1)).mulVec (1 : Fin 51 → ℤ)) 0 = 0 := by
-  have entries : ∀ j : Fin 51, Q 0 j = 0 := by decide +kernel
-  rw [pow_succ', ← Matrix.mulVec_mulVec]
-  simp [Matrix.mulVec, dotProduct, entries]
-
 private theorem positiveLoop (m : ℕ) :
     0 < ((Q ^ m).mulVec (1 : Fin 51 → ℤ)) 1 := by
   have row : ∀ j : Fin 51, 0 ≤ Q 1 j := by decide +kernel
@@ -373,17 +367,17 @@ private theorem positiveLoop (m : ℕ) :
         (fun j _ => mul_nonneg (row j) (nonnegative m j)) (Finset.mem_univ 1))
 
 abbrev signature : DependentFamily.Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => Fin 51) (fun _ => ℤ)
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => Fin 24) (fun _ => ℤ)
 
 def actual : DependentFamily.Realization signature :=
   DependentFamily.realize signature
-    (fun _ _ s => ((Q ^ (1 + 24)).mulVec (1 : Fin 51 → ℤ)) s)
+    (fun _ _ j => coefficients j)
     (fun anchor => nomatch anchor)
 
 def arena : DependentFamily.Arena where
   signature := signature
-  Law := fun R => R.readout () () =
-    ∑ j : Fin 24, coefficients j • (Q ^ (1 + j.val)).mulVec (1 : Fin 51 → ℤ)
+  Law := fun R => (Q ^ (1 + 24)).mulVec (1 : Fin 51 → ℤ) =
+    ∑ j : Fin 24, R.readout () () j • (Q ^ (1 + j.val)).mulVec (1 : Fin 51 → ℤ)
 
 abbrev sourceScope := type_of% (@power_polynomial)
 
@@ -396,17 +390,16 @@ def altered : DependentFamily.Realization signature :=
 
 theorem altered_fails : ¬ arena.Law altered := by
   intro h
-  have eq := congrFun (power_polynomial.trans h.symm) 1
+  have zero : (Q ^ (1 + 24)).mulVec (1 : Fin 51 → ℤ) = 0 := by
+    simpa [arena, altered, DependentFamily.realize] using h
+  have eq : ((Q ^ 25).mulVec (1 : Fin 51 → ℤ)) 1 = 0 := congrFun zero 1
   exact (ne_of_gt (positiveLoop 25)) eq
 
 theorem actual_dependence : DependentFamily.ObservationalDependence signature actual := by
   intro role
   cases role
   refine ⟨(), 0, 1, ?_⟩
-  change ((Q ^ (1 + 24)).mulVec (1 : Fin 51 → ℤ)) 0 ≠
-    ((Q ^ (1 + 24)).mulVec (1 : Fin 51 → ℤ)) 1
-  rw [show 1 + 24 = 24 + 1 by decide, zeroRow]
-  exact ne_of_lt (positiveLoop 25)
+  decide +kernel
 
 def family : DependentFamily.Registration arena sourceScope where
   actual := actual
@@ -431,7 +424,7 @@ noncomputable def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (DependentFamily.realize signature
-    (fun _ _ s => ((Q ^ (1 + 24)).mulVec (1 : Fin 51 → ℤ)) s)
+    (fun _ _ j => coefficients j)
     (fun anchor => nomatch anchor))
   variation := .absent
   sensitivity := .absent
@@ -442,9 +435,9 @@ noncomputable def registration :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["fn", "arg"]
+      path := #["arg", "arg", "body", "fn", "arg"]
       stateBinder := 0
-      functionOperand := true
+      functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
