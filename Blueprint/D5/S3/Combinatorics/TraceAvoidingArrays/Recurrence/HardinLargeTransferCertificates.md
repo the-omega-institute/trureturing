@@ -84,3 +84,4 @@ For every natural m at least 21, apply R7^(m − 21) to the width-seven vector r
 - Truth anchor: `D5/S3/Combinatorics/TraceAvoidingArrays/Recurrence/HardinLargeTransferCertificates.wordSevenCoefficients`
 - Dependency: [D5/S3/Combinatorics/TraceAvoidingArrays/Recurrence/HardinColumnPolynomials](HardinColumnPolynomials.md)
 - Dependency: [D5/S3/Combinatorics/TraceAvoidingArrays/Recurrence/HardinHeightSevenSuffixPowers](HardinHeightSevenSuffixPowers.md)
+- Dependency: [D5/S3/Combinatorics/TraceAvoidingArrays/Recurrence/Seven/HardinSevenCertificate](Seven/HardinSevenCertificate.md)

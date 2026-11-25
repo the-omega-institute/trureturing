@@ -8,6 +8,7 @@
 
 import D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinHeightSevenSuffixPowers
 import D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinColumnPolynomials
+import D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.Seven.HardinSevenCertificate
 
 /-! Every source state is checked against its class's full multiset of successor
 classes. The small quotient power tables are checked independently of their construction. -/
@@ -387,9 +388,11 @@ set_option maxHeartbeats 6000000 in
 theorem rowSeven :
     IsLagRelation (C 6) 1 rowSevenCoefficients ∧ (∑ j, rowSevenCoefficients j) = 1 := by
   refine ⟨lag_from_column_quotient 6 c7ClassCodes c7QuotientRows ?_ rowSevenCoefficients ?_, by decide⟩
-  · apply check_blocks (m := 81) (n := 27)
-    intro i
-    fin_cases i <;> (apply check_indices; decide +kernel)
+  · apply HardinSevenCertificate.column_bag
+    · rw [← Array.toList_inj, Array.toList_map]
+      rfl
+    · rw [← Array.toList_inj, Array.toList_map]
+      rfl
   · apply lag_of_table _ 1 _ (asPowerTable c7Powers)
     · exact List.ofFn_inj.mp rfl
     · exact heightSevenSteps
@@ -406,13 +409,14 @@ set_option maxHeartbeats 6000000 in
 theorem wordSeven :
     IsLagRelation (wordTransfer true 6) 0 wordSevenCoefficients ∧ (∑ j, wordSevenCoefficients j) = 1 := by
   refine ⟨lag_from_word_quotient 6 r7ClassCodes r7QuotientRows ?_ wordSevenCoefficients ?_, by decide⟩
-  · apply check_blocks (m := 81) (n := 27)
-    intro i
-    fin_cases i <;> (apply check_indices; decide +kernel)
-  · apply lag_of_table _ 0 _ (asPowerTable r7Powers)
-    · exact List.ofFn_inj.mp rfl
-    · intro k
-      fin_cases k <;> (apply List.ofFn_inj.mp; simp only [List.ofFn, quotient_mulVec]; rfl)
-    · exact List.ofFn_inj.mp rfl
+  · apply HardinSevenCertificate.word_bag
+    · rw [← Array.toList_inj, Array.toList_map]
+      rfl
+    · rw [← Array.toList_inj, Array.toList_map]
+      rfl
+  · have checked := HardinSevenCertificate.word_power_table r7QuotientRows
+      (by rw [← Array.toList_inj, Array.toList_map]; rfl) r7Powers
+      (by rw [← Array.toList_inj, Array.toList_map]; rfl) wordSevenCoefficients rfl
+    exact lag_of_table _ 0 _ (asPowerTable r7Powers) checked.1 checked.2.1 checked.2.2
 
 end D5.S3.Combinatorics.TraceAvoidingArrays.HardinLargeTransferCertificates

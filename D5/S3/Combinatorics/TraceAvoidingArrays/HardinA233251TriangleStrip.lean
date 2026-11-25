@@ -206,13 +206,13 @@ private theorem tail_iff {n : ℕ} (s : Seen) (p : B) (f : Fin n → WidthRow k)
       · intro h
         constructor
         · intro hn
-          simpa only [edge, Fin.tail, Fin.succ] using h.1 (by omega)
+          exact (edge _ _).mp (h.1 (by omega))
         · intro i hi
           exact h.2 i (by omega)
       · rintro ⟨h0, ht⟩
         constructor
         · intro hn
-          simpa only [edge, Fin.tail, Fin.succ] using h0 (by omega)
+          exact (edge _ _).mpr (h0 (by omega))
         · intro i hi
           exact ht i (by omega)
     rw [hb]
