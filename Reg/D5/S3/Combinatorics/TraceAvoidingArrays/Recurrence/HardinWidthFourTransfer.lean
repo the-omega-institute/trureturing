@@ -23,19 +23,18 @@ private def returning : Word 3 := ⟨![0, 1, 2, 0], by decide⟩
 namespace PowerAction
 
 abbrev signature : DependentFamily.Signature where
-  Params := (Fin 4 → Int) × Nat
+  Params := Unit
   State := fun _ => Word 3
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output := fun _ _ => Int
+  Output := fun _ _ => Fin 4
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : DependentFamily.Realization signature :=
   DependentFamily.realize signature
-    (fun _ k p => ((wordTransfer true 3)^k.2).mulVec
-      (fun q => k.1 (sourceClass (true, true) q.val)) p)
+    (fun _ _ p => sourceClass (true, true) p.val)
     (fun e => nomatch e)
 
 def erased : DependentFamily.Realization signature :=
@@ -44,7 +43,8 @@ def erased : DependentFamily.Realization signature :=
 def arena : DependentFamily.Arena where
   signature := signature
   Law := fun R => ∀ (v : Fin 4 → Int) (m : Nat) (p : Word 3),
-    R.readout () (v, m) p = (quotient ^ m).mulVec v (sourceClass (true, true) p.val)
+    ((wordTransfer true 3) ^ m).mulVec (fun q => v (sourceClass (true, true) q.val)) p =
+      (quotient ^ m).mulVec v (R.readout () () p)
 
 abbrev sourceScope := type_of% (@power_action)
 
@@ -52,19 +52,16 @@ theorem source_bridge : sourceScope ↔ arena.Law actual := Iff.rfl
 
 theorem erased_fails : ¬ arena.Law erased := by
   intro bad
-  have h := bad (1 : Fin 4 → Int) 0 alternating
-  change (0 : Int) = (quotient ^ 0).mulVec (1 : Fin 4 → Int)
-    (sourceClass (true, true) alternating.val) at h
-  simp at h
+  let v : Fin 4 → Int := fun i => if i = 0 then 0 else 1
+  have h := ((power_action v 0 alternating).symm.trans (bad v 0 alternating))
+  change (quotient ^ 0).mulVec v (sourceClass (true, true) alternating.val) =
+    (quotient ^ 0).mulVec v 0 at h
+  have different : v (sourceClass (true, true) alternating.val) ≠ v 0 := by
+    decide +kernel
+  exact different (by simpa using h)
 
 theorem state_dependence :
-    actual.readout () ((1 : Fin 4 → Int), 1) alternating ≠
-      actual.readout () ((1 : Fin 4 → Int), 1) returning := by
-  change ((wordTransfer true 3)^1).mulVec
-      (fun q => (1 : Fin 4 → Int) (sourceClass (true, true) q.val)) alternating ≠
-    ((wordTransfer true 3)^1).mulVec
-      (fun q => (1 : Fin 4 → Int) (sourceClass (true, true) q.val)) returning
-  rw [power_action, power_action]
+    actual.readout () () alternating ≠ actual.readout () () returning := by
   decide +kernel
 
 def family : DependentFamily.Registration arena sourceScope where
@@ -82,7 +79,7 @@ def family : DependentFamily.Registration arena sourceScope where
   dependence := by
     intro i
     cases i
-    exact ⟨((1 : Fin 4 → Int), 1), alternating, returning, state_dependence⟩
+    exact ⟨(), alternating, returning, state_dependence⟩
 
 noncomputable def registration :
     LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
@@ -99,8 +96,7 @@ noncomputable def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (DependentFamily.realize signature
-    (fun _ k p => ((wordTransfer true 3)^k.2).mulVec
-      (fun q => k.1 (sourceClass (true, true) q.val)) p)
+    (fun _ _ p => sourceClass (true, true) p.val)
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
@@ -109,9 +105,9 @@ noncomputable def registration :
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinWidthFourTransfer
     definition := none
-    coordinates := #[0, 1]
+    coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
