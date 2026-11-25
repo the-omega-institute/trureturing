@@ -9,6 +9,8 @@
 import D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers
 import D5.S3.StatisticalMechanics.Potts.CrossedStripDefects.HardinA229530Strip
 
+/-! The original saturated scanner supplies the proper-word quotient on every power. -/
+
 open scoped BigOperators
 
 namespace D5.S3.Combinatorics.TraceAvoidingArrays.HardinWidthFourTransfer
@@ -24,12 +26,13 @@ def quotient : Matrix (Fin 4) (Fin 4) ℤ :=
   ![![1, 0, 0, 0], ![0, 3, 1, 4], ![0, 1, 1, 2], ![0, 2, 1, 3]]
 
 private theorem class_ne_zero (p : Row 3) : sourceClass (true, true) p ≠ 0 := by
-  simp only [sourceClass, Bool.true_eq_false, if_false]
+  simp only [sourceClass, Bool.true_eq_false, ite_false]
   split_ifs <;> decide
 
 private theorem quotient_entry :
     ∀ i j : Fin 4, i ≠ 0 → quotient i j = M i j / 16 := by
-  decide +kernel
+  intro i j hi
+  fin_cases i <;> fin_cases j <;> first | exact (hi rfl).elim | decide +kernel
 
 private theorem row_fibres (p : Word 3) (j : Fin 4) :
     (∑ q : Word 3, if sourceClass (true, true) q.val = j then wordTransfer true 3 p q else 0) =

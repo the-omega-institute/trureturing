@@ -1,9 +1,11 @@
 import Mathlib.Algebra.Group.ULift
-import Reg.Support.DependentFamily
+import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinWidthFourTransfer
 
 set_option autoImplicit false
+
+/-! The width-four power action and continuation recurrence have separate source readouts. -/
 
 namespace Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinWidthFourTransfer
 
@@ -173,18 +175,9 @@ def family : DependentFamily.Registration arena sourceScope where
   actual := actual
   bridge := source_bridge
   variation := ⟨source_bridge.mp continuation_recurrence, erased, erased_fails⟩
-  sensitivity := by
-    constructor
-    · intro i
-      refine ⟨erased, ?_, rfl, erased_fails⟩
-      intro j distinct
-      exact (distinct (@Subsingleton.elim Unit _ j i)).elim
-    · intro e
-      exact nomatch e
-  dependence := by
-    intro i
-    cases i
-    exact ⟨0, alternating, returning, state_dependence⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    (P := Nat) (X := fun _ => Word 3) (Y := fun _ => Int) arena.Law actual erased erased_fails
+  dependence := fun () => ⟨(0 : Nat), alternating, returning, state_dependence⟩
 
 noncomputable def registration :
     LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
