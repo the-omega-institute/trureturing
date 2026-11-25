@@ -116,6 +116,7 @@ import D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233253TriangleStrip
 import D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233254TriangleStrip
 import D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233255LiteralBridge
 import D5.S3.Observer.Separation.BooleanRankThreeK4
+import Batteries.Tactic.OpenPrivate
 import Mathlib.Tactic.FinCases
 import Lean.Elab.Tactic.Omega
 
