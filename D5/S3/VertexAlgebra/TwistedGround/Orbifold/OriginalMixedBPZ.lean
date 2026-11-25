@@ -5,8 +5,11 @@
    anchors: []
    utility: none
    digest: Mixed BPZ for the original odd coefficients by finite stress transposition. -/
+
 import D5.S3.VertexAlgebra.TwistedGround.Orbifold.OriginalOrbifoldTranslation
 import Batteries.Tactic.OpenPrivate
+
+/-! Finite and algebraic BPZ identities for the original mixed coefficients. -/
 
 set_option autoImplicit false
 set_option maxRecDepth 4096
