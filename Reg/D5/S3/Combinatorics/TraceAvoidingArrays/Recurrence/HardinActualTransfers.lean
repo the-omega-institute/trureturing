@@ -799,7 +799,7 @@ private def zeroRow (k : ℕ) : Row k := fun _ => 0
 private def testValue (p : Row 0) : ULift.{u} ℕ :=
   ⟨if p 0 = 0 then 1 else 0⟩
 
-abbrev signature : DependentFamily.Signature where
+abbrev signature : DependentFamily.Signature.{u + 1, 0, 0, u, 0} where
   Params := Σ k : ℕ, Σ A : Type u, Row k → A
   State kAf := Row kAf.1
   Role := Unit
@@ -809,57 +809,57 @@ abbrev signature : DependentFamily.Signature where
   Anchor := Empty
   finiteAnchor := inferInstance
 
-def actual : DependentFamily.Realization signature :=
+def actual : DependentFamily.Realization signature.{u} :=
   DependentFamily.realize signature
     (fun _ kAf p => kAf.2.2 p)
     (fun anchor => nomatch anchor)
 
-def arena : DependentFamily.Arena where
-  signature := signature
+def arena : DependentFamily.Arena.{u + 1, 0, 0, u, 0} where
+  signature := signature.{u}
   Law := fun R => ∀ {k : ℕ} {A : Type u} [AddCommMonoid A] (f : Row k → A),
     (∑ p : Word k, f p.val) =
       ∑ p : Row k, if proper p then R.readout () ⟨k, A, f⟩ p else 0
 
 abbrev sourceScope := type_of% (@sum_words.{u})
 
-theorem source_bridge : sourceScope ↔ arena.Law actual := Iff.rfl
+theorem source_bridge : sourceScope.{u} ↔ (arena.{u}).Law actual.{u} := Iff.rfl
 
-def altered : DependentFamily.Realization signature :=
+def altered : DependentFamily.Realization signature.{u} :=
   DependentFamily.realize signature
     (fun _ kAf _ => kAf.2.2 (zeroRow kAf.1))
     (fun anchor => nomatch anchor)
 
-theorem altered_fails : ¬ arena.Law altered := by
+theorem altered_fails : ¬ (arena.{u}).Law altered.{u} := by
   intro h
-  have eq := h (k := 0) testValue
-  rw [sum_words testValue] at eq
-  change (∑ p : Row 0, if proper p then testValue p else 0) =
-    ∑ p : Row 0, if proper p then testValue (zeroRow 0) else 0 at eq
-  have impossible : (∑ p : Row 0, if proper p then testValue p else 0) ≠
-      ∑ p : Row 0, if proper p then testValue (zeroRow 0) else 0 := by decide +kernel
+  have eq := h (k := 0) testValue.{u}
+  rw [sum_words testValue.{u}] at eq
+  change (∑ p : Row 0, if proper p then testValue.{u} p else 0) =
+    ∑ p : Row 0, if proper p then testValue.{u} (zeroRow 0) else 0 at eq
+  have impossible : (∑ p : Row 0, if proper p then testValue.{u} p else 0) ≠
+      ∑ p : Row 0, if proper p then testValue.{u} (zeroRow 0) else 0 := by decide +kernel
   exact impossible eq
 
-theorem actual_dependence : DependentFamily.ObservationalDependence signature actual := by
+theorem actual_dependence : DependentFamily.ObservationalDependence signature.{u} actual.{u} := by
   intro role
   cases role
-  refine ⟨⟨0, ULift.{u} ℕ, testValue⟩, zeroRow 0, (fun _ => 1), ?_⟩
+  refine ⟨⟨0, ULift.{u} ℕ, testValue.{u}⟩, zeroRow 0, (fun _ => 1), ?_⟩
   decide +kernel
 
-def family : DependentFamily.Registration arena sourceScope where
+def family : DependentFamily.Registration arena.{u} sourceScope.{u} where
   actual := actual
   bridge := source_bridge
   variation := ⟨source_bridge.mp (@sum_words.{u}), altered, altered_fails⟩
   sensitivity := by
     refine ⟨fun role => ⟨altered, ?_, ?_, altered_fails⟩, fun anchor => nomatch anchor⟩
     · intro other distinct
-      exact (distinct (Subsingleton.elim other role)).elim
+      exact (distinct (Subsingleton.elim (α := Unit) other role)).elim
     · funext anchor
       exact nomatch anchor
   dependence := actual_dependence
 
 noncomputable def registration :
     LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,_,0,0}
-      (@sum_words.{u}) (DependentFamily.Realization signature) Unit Unit where
+      (@sum_words.{u}) (DependentFamily.Realization signature.{u}) Unit Unit where
   unitName := `D5.S3.Combinatorics.TraceAvoidingArrays.HardinActualTransfers.sum_words.__information_unit
   realizationName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinActualTransfers.WordSumAudit.family
   realizationSource := none

@@ -1,4 +1,5 @@
 import Reg.Support.SingleDependentReadout
+import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinHeightSevenPrefixPowers
 
 set_option autoImplicit false

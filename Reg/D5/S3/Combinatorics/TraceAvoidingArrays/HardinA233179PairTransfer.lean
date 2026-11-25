@@ -343,11 +343,14 @@ open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233179PairTransfer
 
 private theorem nonnegative (m : ℕ) (i : Fin 51) :
     0 ≤ ((Q ^ m).mulVec (1 : Fin 51 → ℤ)) i := by
-  have entries : ∀ i j : Fin 51, 0 ≤ Q i j := by decide +kernel
+  have entries : ∀ i j : Fin 51, 0 ≤ Q i j := by
+    intro i
+    fin_cases i <;> decide +kernel
   induction m generalizing i with
   | zero => simp
   | succ m ih =>
       rw [pow_succ', ← Matrix.mulVec_mulVec]
+      change 0 ≤ ∑ j : Fin 51, Q i j * ((Q ^ m).mulVec (1 : Fin 51 → ℤ)) j
       exact Finset.sum_nonneg fun j _ => mul_nonneg (entries i j) (ih j)
 
 private theorem zeroRow (m : ℕ) :
