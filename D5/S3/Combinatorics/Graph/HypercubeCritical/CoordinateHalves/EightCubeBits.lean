@@ -22,6 +22,8 @@ open Finset
 open scoped BigOperators symmDiff
 open BalancedCriticalSpectrum (Q flip)
 open D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.BinaryCubeHalfKernel (adjacency)
+open private adjacency_add from
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.BinaryCubeHalfKernel
 
 abbrev Vertex := Fin (2 ^ 8)
 
@@ -248,15 +250,10 @@ theorem asFunction_symmDiff (u v : Word) :
   by_cases hu : cube.symm x ∈ u <;> by_cases hv : cube.symm x ∈ v <;>
     simp [hu, hv, (show (1 : ZMod 2) + 1 = 0 by decide)]
 
-theorem adjacency_sum (f g : Q 8 → ZMod 2) :
-    adjacency (f + g) = adjacency f + adjacency g := by
-  funext z
-  simp only [adjacency, Pi.add_apply, sum_add_distrib]
-
 /-- A binary adjacency row is additive under symmetric difference. -/
 theorem row_symmDiff (A B : Word) (r : Vertex) :
     row (A ∆ B) r = row A r + row B r := by
-  rw [← adjacency_asFunction (A ∆ B), asFunction_symmDiff, adjacency_sum]
+  rw [← adjacency_asFunction (A ∆ B), asFunction_symmDiff, adjacency_add]
   simp only [Pi.add_apply, adjacency_asFunction]
 
 private theorem shell_xor_card_at_origin :

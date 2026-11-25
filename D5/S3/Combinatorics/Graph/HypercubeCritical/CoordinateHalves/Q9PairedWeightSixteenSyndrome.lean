@@ -41,9 +41,6 @@ def pairedVertex (t : Fin 16) : Vertex :=
 def distanceTwoNeighbors (S : Word) (x : Vertex) : Word :=
   S.filter fun y => distance x y = 2
 
-theorem D_card : D.card = 12 := by
-  decide +kernel
-
 set_option maxRecDepth 32768 in
 set_option maxHeartbeats 4000000 in
 theorem oddRows_D : oddRows D = pairedSyndrome := by
@@ -54,7 +51,7 @@ theorem pairedSyndrome_affine :
   decide +kernel
 
 theorem oddRows_D_card : (oddRows D).card = 16 := by
-  rw [oddRows_D]
+  rw [oddRows_D, pairedSyndrome_affine]
   decide +kernel
 
 set_option maxRecDepth 32768 in
