@@ -211,8 +211,15 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 end Result
 
 namespace PairBase
-abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => ℤ)
+abbrev signature : Signature where
+  Params := Unit
+  State _ := ℕ
+  Role := Unit
+  finiteRole := ⟨⟨([()] : List Unit), by decide⟩, by rintro ⟨⟩; simp⟩
+  nonemptyRole := ⟨()⟩
+  Output _ _ := ℤ
+  Anchor := Empty
+  finiteAnchor := ⟨⟨([] : List Empty), by decide⟩, fun e => nomatch e⟩
 def actual : Realization signature :=
   realize signature (fun _ _ n => (L n : ℤ)) (fun e => nomatch e)
 def rejected : Realization signature :=
@@ -242,8 +249,14 @@ def family : Registration arena (type_of% @pair_base) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@pair_base, rejected, rejected_law⟩
-  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
-    arena.Law actual rejected rejected_law
+  sensitivity := by
+    constructor
+    · intro i
+      refine ⟨rejected, ?_, funext (fun e => nomatch e), rejected_law⟩
+      intro j h
+      exact (h (Subsingleton.elim j i)).elim
+    · intro e
+      exact nomatch e
   dependence := by
     intro i
     exact ⟨(), 0, 1, actual_dependence⟩

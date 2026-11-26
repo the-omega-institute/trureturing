@@ -8,41 +8,46 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 noncomputable section
 
+private inductive StripSide where
+  | diagonalTwo | squareTwo | diagonalThree | squareThree
+  deriving DecidableEq
+
 private abbrev signature : Signature where
   Params := Unit
   State _ := ℕ
-  Role := Fin 4
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
+  Role := StripSide
+  finiteRole := ⟨⟨([.diagonalTwo, .squareTwo, .diagonalThree, .squareThree] : List StripSide),
+    by decide⟩, by intro i; cases i <;> decide⟩
+  nonemptyRole := ⟨.diagonalTwo⟩
   Output _ _ := ℕ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (n : ℕ), R.readout 0 () n = R.readout 1 () n ∧
-    R.readout 2 () n = R.readout 3 () n
+  Law R := ∀ (n : ℕ), R.readout .diagonalTwo () n = R.readout .squareTwo () n ∧
+    R.readout .diagonalThree () n = R.readout .squareThree () n
 
-private def perturbed (actual : Realization signature) (i : Fin 4) : Realization signature :=
+private def perturbed (actual : Realization signature) (i : StripSide) : Realization signature :=
   realize signature (fun j _ n =>
     if j = i then actual.readout j () n + 1 else actual.readout j () n) (fun e => nomatch e)
 
 private theorem perturbed_not_law (actual : Realization signature)
-    (law : arena.Law actual) (i : Fin 4) : ¬ arena.Law (perturbed actual i) := by
+    (law : arena.Law actual) (i : StripSide) : ¬ arena.Law (perturbed actual i) := by
   intro h
   rcases law 0 with ⟨left, right⟩
   have changed := h 0
-  fin_cases i
-  · have bad : actual.readout 0 () 0 + 1 = actual.readout 1 () 0 := by
+  cases i
+  · have bad : actual.readout .diagonalTwo () 0 + 1 = actual.readout .squareTwo () 0 := by
       simpa [perturbed, realize] using changed.1
     exact Nat.succ_ne_self _ (bad.trans left.symm)
-  · have bad : actual.readout 0 () 0 = actual.readout 1 () 0 + 1 := by
+  · have bad : actual.readout .diagonalTwo () 0 = actual.readout .squareTwo () 0 + 1 := by
       simpa [perturbed, realize] using changed.1
     exact Nat.succ_ne_self _ (bad.symm.trans left)
-  · have bad : actual.readout 2 () 0 + 1 = actual.readout 3 () 0 := by
+  · have bad : actual.readout .diagonalThree () 0 + 1 = actual.readout .squareThree () 0 := by
       simpa [perturbed, realize] using changed.2
     exact Nat.succ_ne_self _ (bad.trans right.symm)
-  · have bad : actual.readout 2 () 0 = actual.readout 3 () 0 + 1 := by
+  · have bad : actual.readout .diagonalThree () 0 = actual.readout .squareThree () 0 + 1 := by
       simpa [perturbed, realize] using changed.2
     exact Nat.succ_ne_self _ (bad.symm.trans right)
 
@@ -61,12 +66,12 @@ private theorem sensitivity (actual : Realization signature)
     exact nomatch e
 
 private theorem dependence (actual : Realization signature) (law : arena.Law actual)
-    (first : actual.readout 0 () 0 ≠ actual.readout 0 () 1)
-    (second : actual.readout 2 () 0 ≠ actual.readout 2 () 1) :
+    (first : actual.readout .diagonalTwo () 0 ≠ actual.readout .diagonalTwo () 1)
+    (second : actual.readout .diagonalThree () 0 ≠ actual.readout .diagonalThree () 1) :
     ObservationalDependence signature actual := by
   intro i
   refine ⟨(), 0, 1, ?_⟩
-  fin_cases i
+  cases i
   · exact first
   · exact fun h => first ((law 0).1.trans (h.trans (law 1).1.symm))
   · exact second
@@ -86,18 +91,18 @@ private def selection : Contract.SourceSelection where
     { path := #["body", "arg", "arg"], stateBinder := 0, functionOperand := false,
       stateOperand := none, booleanPredicate := false }]
 
-private def observe (i : Fin 4) (n : ℕ) : ℕ :=
-  match i.val with
-  | 0 => Nat.card ((stripGraph true n 1).Coloring (Fin 3))
-  | 1 => Nat.card ((stripGraph false n 1).Coloring (Fin 3))
-  | 2 => Nat.card ((stripGraph true n 2).Coloring (Fin 3))
-  | _ => Nat.card ((stripGraph false n 2).Coloring (Fin 3))
+private def observe (i : StripSide) (n : ℕ) : ℕ :=
+  match i with
+  | .diagonalTwo => Nat.card ((stripGraph true n 1).Coloring (Fin 3))
+  | .squareTwo => Nat.card ((stripGraph false n 1).Coloring (Fin 3))
+  | .diagonalThree => Nat.card ((stripGraph true n 2).Coloring (Fin 3))
+  | .squareThree => Nat.card ((stripGraph false n 2).Coloring (Fin 3))
 
 def actual : Realization signature :=
   realize signature (fun i _ n => observe i n) (fun e => nomatch e)
 
 private theorem first_differs :
-    actual.readout 0 () 0 ≠ actual.readout 0 () 1 := by
+    actual.readout .diagonalTwo () 0 ≠ actual.readout .diagonalTwo () 1 := by
   change Nat.card ((stripGraph true 0 1).Coloring (Fin 3)) ≠
     Nat.card ((stripGraph true 1 1).Coloring (Fin 3))
   rw [Nat.card_congr (colouringEquiv true 0 1), Nat.card_congr (colouringEquiv true 1 1),
@@ -105,7 +110,7 @@ private theorem first_differs :
   decide +kernel
 
 private theorem second_differs :
-    actual.readout 2 () 0 ≠ actual.readout 2 () 1 := by
+    actual.readout .diagonalThree () 0 ≠ actual.readout .diagonalThree () 1 := by
   change Nat.card ((stripGraph true 0 2).Coloring (Fin 3)) ≠
     Nat.card ((stripGraph true 1 2).Coloring (Fin 3))
   rw [Nat.card_congr (colouringEquiv true 0 2), Nat.card_congr (colouringEquiv true 1 2),
@@ -115,7 +120,7 @@ private theorem second_differs :
 def family : Registration arena (type_of% @result) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@result, perturbed actual 0, perturbed_not_law actual result 0⟩
+  variation := ⟨@result, perturbed actual .diagonalTwo, perturbed_not_law actual result .diagonalTwo⟩
   sensitivity := Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.sensitivity actual result
   dependence := Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.dependence actual result first_differs second_differs
 
@@ -144,25 +149,25 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 
 namespace Normalized
 
-private def observe (i : Fin 4) (n : ℕ) : ℕ :=
-  match i.val with
-  | 0 => Nat.card (literalStrip true n 1)
-  | 1 => _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233123SquareStrip.a (n + 1)
-  | 2 => Nat.card (literalStrip true n 2)
-  | _ => _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233124SquareStrip.a (n + 1)
+private def observe (i : StripSide) (n : ℕ) : ℕ :=
+  match i with
+  | .diagonalTwo => Nat.card (literalStrip true n 1)
+  | .squareTwo => _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233123SquareStrip.a (n + 1)
+  | .diagonalThree => Nat.card (literalStrip true n 2)
+  | .squareThree => _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233124SquareStrip.a (n + 1)
 
 def actual : Realization signature :=
   realize signature (fun i _ n => observe i n) (fun e => nomatch e)
 
 private theorem first_differs :
-    actual.readout 0 () 0 ≠ actual.readout 0 () 1 := by
+    actual.readout .diagonalTwo () 0 ≠ actual.readout .diagonalTwo () 1 := by
   change Nat.card (literalStrip true 0 1) ≠ Nat.card (literalStrip true 1 1)
   rw [(normalized_result 0).1, (normalized_result 1).1]
   unfold _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233123SquareStrip.a
   decide +kernel
 
 private theorem second_differs :
-    actual.readout 2 () 0 ≠ actual.readout 2 () 1 := by
+    actual.readout .diagonalThree () 0 ≠ actual.readout .diagonalThree () 1 := by
   change Nat.card (literalStrip true 0 2) ≠ Nat.card (literalStrip true 1 2)
   rw [(normalized_result 0).2, (normalized_result 1).2]
   unfold _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233124SquareStrip.a
@@ -171,7 +176,7 @@ private theorem second_differs :
 def family : Registration arena (type_of% @normalized_result) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@normalized_result, perturbed actual 0, perturbed_not_law actual normalized_result 0⟩
+  variation := ⟨@normalized_result, perturbed actual .diagonalTwo, perturbed_not_law actual normalized_result .diagonalTwo⟩
   sensitivity := Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.sensitivity actual normalized_result
   dependence := Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinThinGraphTransport.dependence actual normalized_result first_differs second_differs
 
