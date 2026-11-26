@@ -9,7 +9,10 @@ import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.Notation.Defs
 import Mathlib.Data.Fintype.Defs
 import Mathlib.Data.Matrix.Mul
+import Mathlib.Tactic.Linarith
 import Reg.Support.SingleDependentReadout
+
+/-! The leading transfer exponent controls the source recurrence's comparison term. -/
 
 namespace Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233178Chromatic
 open _root_.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233178Chromatic
@@ -19,37 +22,41 @@ open scoped BigOperators
 
 noncomputable section
 abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature (Column → ℤ) (fun _ => ℕ) (fun _ => ℤ)
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => ℕ)
 def actual : Realization signature :=
-  realize signature (fun _ w n => dotProduct w (v n)) (fun e => nomatch e)
+  realize signature (fun _ _ n => n + 11) (fun e => nomatch e)
 def rejected : Realization signature :=
-  realize signature (fun _ w n => actual.readout () w n + if n = 11 then 1 else 0)
-    (fun e => nomatch e)
+  realize signature (fun _ _ n => n + 10) (fun e => nomatch e)
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (w : Column → ℤ) (n : ℕ), R.readout () w (n+11) =
-      6 * R.readout () w (n+10) + 31 * R.readout () w (n+9) -
-      97 * R.readout () w (n+8) - 163 * R.readout () w (n+7) +
-      417 * R.readout () w (n+6) + 93 * R.readout () w (n+5) -
-      514 * R.readout () w (n+4) + 192 * R.readout () w (n+3) +
-      72 * R.readout () w (n+2) - 36 * R.readout () w (n+1)
+  Law R := ∀ (w : Column → ℤ) (n : ℕ), dotProduct w (v (R.readout () () n)) =
+      6 * dotProduct w (v (n+10)) + 31 * dotProduct w (v (n+9)) -
+      97 * dotProduct w (v (n+8)) - 163 * dotProduct w (v (n+7)) +
+      417 * dotProduct w (v (n+6)) + 93 * dotProduct w (v (n+5)) -
+      514 * dotProduct w (v (n+4)) + 192 * dotProduct w (v (n+3)) +
+      72 * dotProduct w (v (n+2)) - 36 * dotProduct w (v (n+1))
+
+private def firstCoordinate : Column → ℤ := fun p => if p = 0 then 1 else 0
+
+private theorem firstCoordinate_apply (x : Column → ℤ) :
+    dotProduct firstCoordinate x = x 0 := by
+  simp only [firstCoordinate, dotProduct, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true]
+
+set_option maxRecDepth 30000 in
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have ha := result (fun _ => 0) 0
-  have hb := h (fun _ => 0) 0
-  norm_num [rejected, actual, realize, dotProduct] at hb
-set_option maxRecDepth 30000 in
-private theorem actual_dependence :
-    actual.readout () (fun p => if p = 0 then 1 else 0) 0 ≠
-    actual.readout () (fun p => if p = 0 then 1 else 0) 1 := by
-  change dotProduct (fun p : Column => if p = 0 then (1 : ℤ) else 0) (v 0) ≠
-    dotProduct (fun p : Column => if p = 0 then (1 : ℤ) else 0) (v 1)
-  simp only [dotProduct, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true]
-  change (T ^ (0 : Fin 12).val).mulVec (1 : Column → ℤ) 0 ≠
-    (T ^ (1 : Fin 12).val).mulVec (1 : Column → ℤ) 0
-  rw [powers_table (0 : Fin 12), powers_table (1 : Fin 12)]
-  decide +kernel
+  have good := result firstCoordinate 0
+  have bad := h firstCoordinate 0
+  simp only [firstCoordinate_apply] at good
+  simp only [firstCoordinate_apply, rejected, realize] at bad
+  have different : v 11 0 ≠ v 10 0 := by
+    change (T ^ (11 : Fin 12).val).mulVec (1 : Column → ℤ) 0 ≠
+      (T ^ (10 : Fin 12).val).mulVec (1 : Column → ℤ) 0
+    rw [powers_table (11 : Fin 12), powers_table (10 : Fin 12)]
+    decide +kernel
+  apply different
+  linarith only [good, bad]
 
 def family : Registration arena (type_of% @result) where
   actual := actual
@@ -59,7 +66,7 @@ def family : Registration arena (type_of% @result) where
     arena.Law actual rejected rejected_law
   dependence := by
     intro i
-    exact ⟨(fun p => if p = 0 then 1 else 0), 0, 1, actual_dependence⟩
+    exact ⟨(), 0, 1, by change (11 : ℕ) ≠ 12; decide⟩
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     (@result) (Realization signature) Type Unit where
   unitName := `Reg.D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233178Chromatic.auditUnit
@@ -73,7 +80,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ w n => dotProduct w (v n)) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ n => n + 11) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -81,12 +88,12 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.TraceAvoidingArrays.FiveRow.HardinA233178Chromatic
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "fn", "arg"]
-      stateBinder := 0
+      path := #["body", "body", "fn", "arg", "arg", "arg"]
+      stateBinder := 1
       functionOperand := false
-      stateOperand := some #["arg", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
