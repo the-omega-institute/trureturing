@@ -58,10 +58,14 @@ sum_fields_by_kind: proof_shape=bind-only; consumers=KingDifference.count_by_kin
 count_by_kind: proof_shape=bind-only; consumers=KingClosedForm.closed_form,KingClosedForm.width_three,KingClosedForm.width_two
 -/
 import D5.S3.StatisticalMechanics.Potts.KingDefects.KingGrid
+import Mathlib.GroupTheory.Nilpotent
 import Mathlib.GroupTheory.SpecificGroups.KleinFour
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Order.Monotone.Basic
+import OmegaBuild.Commands
+
+compile_only_with_mathlib
 
 /-! Discrete derivatives, exact integration and local rainbow rigidity. -/
 namespace D5.S3.StatisticalMechanics.Potts.KingDefects.KingDifference
@@ -81,7 +85,53 @@ theorem nz_pair_card : Nat.card NZPair = 6 := by
 private noncomputable def colourEquiv : Fin 4 ≃ K :=
   Fintype.equivOfCardEq (by simp [K])
 
-private theorem neg_self (a : K) : -a = a := by
+-- Preserve the instance expression in the frozen type of this private lemma.
+private theorem neg_self (a : K) :
+    @Neg.neg K (@Prod.instNeg (ZMod 2) (ZMod 2)
+      (@NegZeroClass.toNeg (ZMod 2)
+        (@SubNegZeroMonoid.toNegZeroClass (ZMod 2)
+          (@SubtractionMonoid.toSubNegZeroMonoid (ZMod 2)
+            (@SubtractionCommMonoid.toSubtractionMonoid (ZMod 2)
+              (@AddCommGroup.toDivisionAddCommMonoid (ZMod 2)
+                (@instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent (ZMod 2)
+                  (@AddGroupWithOne.toAddGroup (ZMod 2)
+                    (@Ring.toAddGroupWithOne (ZMod 2)
+                      (@DivisionRing.toRing (ZMod 2) (@Field.toDivisionRing (ZMod 2)
+                        (@ZMod.instField 2 Nat.fact_prime_two)))))
+                  (@ZMod.instIsSimpleAddGroup 2 Nat.fact_prime_two)
+                  (@AddCommGroup.isNilpotent (ZMod 2)
+                    (@AddGroupWithOne.toAddGroup (ZMod 2)
+                      (@Ring.toAddGroupWithOne (ZMod 2)
+                        (@DivisionRing.toRing (ZMod 2) (@Field.toDivisionRing (ZMod 2)
+                          (@ZMod.instField 2 Nat.fact_prime_two)))))
+                    (@IsAddCyclic.isAddCommutative (ZMod 2)
+                      (@AddGroupWithOne.toAddGroup (ZMod 2)
+                        (@Ring.toAddGroupWithOne (ZMod 2)
+                          (@DivisionRing.toRing (ZMod 2) (@Field.toDivisionRing (ZMod 2)
+                            (@ZMod.instField 2 Nat.fact_prime_two)))))
+                      (ZMod.instIsAddCyclic 2)))))))))
+      (@NegZeroClass.toNeg (ZMod 2)
+        (@SubNegZeroMonoid.toNegZeroClass (ZMod 2)
+          (@SubtractionMonoid.toSubNegZeroMonoid (ZMod 2)
+            (@SubtractionCommMonoid.toSubtractionMonoid (ZMod 2)
+              (@AddCommGroup.toDivisionAddCommMonoid (ZMod 2)
+                (@instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent (ZMod 2)
+                  (@AddGroupWithOne.toAddGroup (ZMod 2)
+                    (@Ring.toAddGroupWithOne (ZMod 2)
+                      (@DivisionRing.toRing (ZMod 2) (@Field.toDivisionRing (ZMod 2)
+                        (@ZMod.instField 2 Nat.fact_prime_two)))))
+                  (@ZMod.instIsSimpleAddGroup 2 Nat.fact_prime_two)
+                  (@AddCommGroup.isNilpotent (ZMod 2)
+                    (@AddGroupWithOne.toAddGroup (ZMod 2)
+                      (@Ring.toAddGroupWithOne (ZMod 2)
+                        (@DivisionRing.toRing (ZMod 2) (@Field.toDivisionRing (ZMod 2)
+                          (@ZMod.instField 2 Nat.fact_prime_two)))))
+                    (@IsAddCyclic.isAddCommutative (ZMod 2)
+                      (@AddGroupWithOne.toAddGroup (ZMod 2)
+                        (@Ring.toAddGroupWithOne (ZMod 2)
+                          (@DivisionRing.toRing (ZMod 2) (@Field.toDivisionRing (ZMod 2)
+                            (@ZMod.instField 2 Nat.fact_prime_two)))))
+                      (ZMod.instIsAddCyclic 2)))))))))) a = a := by
   exact IsAddKleinFour.neg_eq_self a
 
 @[simp] private theorem self_add (a : K) : a + a = 0 := by

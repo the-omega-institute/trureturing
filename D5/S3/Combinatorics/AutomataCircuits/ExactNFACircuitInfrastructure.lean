@@ -80,7 +80,15 @@ Escape audit unfinished: https://github.com/the-omega-institute/trureturing/issu
 -/
 
 import D5.S3.Observer.Separation.BooleanRankThreeK4
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Computability.NFA
+import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.LinearAlgebra.AffineSpace.AffineMap
+import Mathlib.RingTheory.MvPolynomial.Groebner
+import Mathlib.RingTheory.MvPolynomial.MonomialOrder.DegLex
+import OmegaBuild.Commands
+
+compile_only_with_mathlib
 
 /-! Exact automata and polynomial obstructions for sparse languages. -/
 

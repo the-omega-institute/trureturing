@@ -54,6 +54,8 @@ Escape audit unfinished: https://github.com/the-omega-institute/trureturing/issu
 -/
 
 import D5.S3.Combinatorics.AutomataCircuits.ExactNFACircuitInfrastructure
+import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Computability.NFA
 
 /-! Arbitrary-alphabet lower bounds for low exact automatic complexity. -/
 
