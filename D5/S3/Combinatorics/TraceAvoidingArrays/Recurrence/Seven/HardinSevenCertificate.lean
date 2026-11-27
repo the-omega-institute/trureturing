@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/TraceAvoidingArrays/Recurrence/Seven/HardinSevenCertificate
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=gid:D5/S3/Combinatorics/TraceAvoidingArrays/Recurrence/HardinLargeTransferCertificates.rowSeven; instance=D5/S3/Combinatorics/TraceAvoidingArrays/Recurrence/HardinLargeTransferCertificates.rowSeven
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/TraceAvoidingArrays/Recurrence/HardinLargeTransferCertificates.rowSeven; instance=D5/S3/Combinatorics/TraceAvoidingArrays/Recurrence/HardinLargeTransferCertificates.rowSeven
    digest: Exact successor multisets and the width-seven quotient power certificate. -/
 import D5.S3.Combinatorics.TraceAvoidingArrays.Recurrence.HardinHeightSevenSuffixPowers
 
