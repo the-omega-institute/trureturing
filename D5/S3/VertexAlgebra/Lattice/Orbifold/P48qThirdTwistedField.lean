@@ -1,6 +1,6 @@
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qTwistedChargeAction
 import D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdEigenspacePairingDraft
-import D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdTwistedContraction
+import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qNativeContraction
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Algebra.Polynomial.Coeff
@@ -22,7 +22,7 @@ namespace D5.S3.VertexAlgebra.Lattice.Orbifold.P48qThirdTwistedField
 open LatticeGeneratingFieldLocality (Charge bilinear)
 open P48qTwistedChargeAction (lattice g g_cube g_isometry Momentum U)
 open ThirdEigenspacePairing
-open ThirdTwistedContraction (fourierComponent)
+open P48qNativeContraction (fourierComponent)
 open P48qFixedRankCertificateDraft (nebeOrderThree)
 open P48qGramCertificateDraft (nebeGram gram_isometry_certificate)
 open Module MvPolynomial

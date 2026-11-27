@@ -274,7 +274,7 @@ theorem orderedChargedProduct_single
       (creationExponential B b)) =
       yExpansion (PowerSeries.mapAlgHom polyC (creationExponential B b)) *
         orderedContraction a b := by
-    rw [translated_creationExponential_eq_contraction, ThirdTwistedContraction.scalar_contraction,
+    rw [translated_creationExponential_eq_contraction, P48qNativeContraction.scalar_contraction,
       map_mul, orderedContraction]
   simp only [orderedChargedProduct, Finsupp.lsum_single, LinearMap.comp_apply,
     Finsupp.lsingle_apply, LinearMap.mulLeft_apply, ThirdTwistedChargeAction.shift_add,

@@ -15,7 +15,7 @@ namespace D5.S3.VertexAlgebra.Lattice.Orbifold.P48qThirdTwistedField
 open LatticeGeneratingFieldLocality (Charge)
 open P48qTwistedChargeAction (lattice)
 open ThirdEigenspacePairing (p48qAction p48qForm p48qBasis p48qOppositeBasis)
-open ThirdTwistedContraction (complexPairing contractionExponent fourierComponent)
+open P48qNativeContraction (complexPairing contractionExponent fourierComponent)
 open Module
 open scoped BigOperators
 
@@ -296,10 +296,10 @@ theorem translationShift_eq_contractionExponent (B : FixedDualBases) (a b : Char
   cases n with
   | zero =>
     simp only [PowerSeries.coeff_zero_eq_constantCoeff_apply, constantCoeff_translationShift,
-      ThirdTwistedContraction.constantCoeff_contractionExponent]
+      P48qNativeContraction.constantCoeff_contractionExponent]
   | succ m =>
     rw [coeff_translationShift_succ, sum_creationCoordinate_mul_annihilationPairing,
-      ThirdTwistedContraction.coeff_contractionExponent_opposite a b (Nat.succ_ne_zero m)]
+      P48qNativeContraction.coeff_contractionExponent_opposite a b (Nat.succ_ne_zero m)]
     let r : ℂ := (m.succ : ℂ) / 3
     let pairing : ℂ := complexPairing (fourierComponent (ζ ^ (m.succ % 3)) a)
       (fourierComponent ((ζ ^ (m.succ % 3)) ^ 2) b)
@@ -320,7 +320,7 @@ theorem translated_creationExponential_eq_contraction
 @[simp] theorem constantCoeff_contraction_atCoverRatio (a b : Charge lattice) :
     PowerSeries.constantCoeff
       (atCoverRatio ((PowerSeries.exp ℂ).subst (contractionExponent a b))) = 1 := by
-  have h := constantCoeff_formalExp (ThirdTwistedContraction.constantCoeff_contractionExponent a b)
+  have h := constantCoeff_formalExp (P48qNativeContraction.constantCoeff_contractionExponent a b)
   change PowerSeries.constantCoeff ((PowerSeries.exp ℂ).subst (contractionExponent a b)) = 1 at h
   rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_atCoverRatio,
     PowerSeries.coeff_zero_eq_constantCoeff_apply, h, pow_zero, map_one, one_mul]

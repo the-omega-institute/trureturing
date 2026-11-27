@@ -1,6 +1,5 @@
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qThirdTwistedField
 import D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdTwistedContractionReciprocity
-import D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdTwistedCocycleExchange
 
 /-!
 The common rational prefactor of the two radial orders of the native P48q

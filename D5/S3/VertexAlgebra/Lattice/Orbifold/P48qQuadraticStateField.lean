@@ -36,7 +36,7 @@ open private formSymmetric from
 open private currentPair_eq_sum from
   D5.S3.VertexAlgebra.Lattice.Orbifold.P48qConformalVectorDecomposition
 open private current_product from
-  D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdTwistedIterate
+  D5.S3.VertexAlgebra.Lattice.Orbifold.P48qMovingPairIterate
 
 attribute [local instance] LieRing.ofAssociativeRing
 

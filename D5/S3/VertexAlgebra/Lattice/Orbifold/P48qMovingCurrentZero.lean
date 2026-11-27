@@ -1,5 +1,5 @@
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qTwistedStateEnergy
-import D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdTwistedIterate
+import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qMovingPairIterate
 import Batteries.Tactic.OpenPrivate
 
 /-! The moving current pairs on the full P48q polynomial and momentum state. -/
@@ -27,7 +27,7 @@ open private zetaPrimitive formSymmetric from
 open private numberTerm_support from
   D5.S3.VertexAlgebra.Lattice.Orbifold.P48qTwistedStateEnergy
 open private current_product oneThirdBinomial_two from
-  D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdTwistedIterate
+  D5.S3.VertexAlgebra.Lattice.Orbifold.P48qMovingPairIterate
 
 noncomputable section
 
@@ -308,7 +308,7 @@ abbrev secondCurrent (i : Fin 16) : Carrier lattice := currentAlong lattice (sec
 
 abbrev TwistedStateField := Carrier lattice →ₗ[ℂ] ℤ → Module.End ℂ State
 
-/-- The zero-coefficient instance of `ThirdTwistedIterate.pairIterate` on `State`. -/
+/-- The zero-coefficient instance of `ThirdTwistedIterate.nativePairIterate` on `State`. -/
 def PairIterateAtZero (i : Fin 16) (Ytw : TwistedStateField) : Prop :=
   ∀ w : State,
     (∑ᶠ k ∈ residue 1,

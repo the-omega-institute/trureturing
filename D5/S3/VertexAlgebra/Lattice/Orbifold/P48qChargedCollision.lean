@@ -1,5 +1,6 @@
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qChargedLocality
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qTwistedCurrentDiagonal
+import Batteries.Tactic.OpenPrivate
 
 /-!
 The charged collision in the coordinate `t = (x/y)^3 - 1`. The variable of
@@ -20,6 +21,9 @@ open scoped BigOperators LaurentSeries
 
 open private formalExp formalExp_add from
   D5.S3.VertexAlgebra.Lattice.Orbifold.P48qChargedExponentialReordering
+
+open private homogeneousContraction_clear from
+  D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdTwistedScalarLocality
 
 noncomputable section
 
@@ -217,7 +221,7 @@ theorem diagonalChargedContraction_clear (a b : Charge lattice) (N : ℕ)
   have hp : (∏ j ∈ Finset.range 3, r ^ e a b j) = r ^ (∑ j ∈ Finset.range 3, e a b j) := by
     simp only [Finset.prod_range_succ, Finset.prod_range_zero, Finset.sum_range_succ,
       Finset.sum_range_zero, one_mul, zero_add, zpow_add₀ hr]
-  have h := ThirdTwistedContraction.homogeneousContraction_clear lattice g scalar
+  have h := homogeneousContraction_clear lattice g scalar
     ThirdTwistedChargeCocycle.zeta ThirdTwistedChargeCocycle.zeta_primitive a b N hN r 1
     (by rw [one_pow, hc]; exact embed_X_ne_zero)
   simpa only [one_pow, hc, hs, mul_zpow, Finset.prod_mul_distrib, hp,

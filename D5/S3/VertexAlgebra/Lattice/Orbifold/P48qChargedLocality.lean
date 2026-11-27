@@ -1,6 +1,7 @@
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qChargedOrderedProduct
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qOrderedScalarExchange
 import D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdTwistedScalarLocality
+import Batteries.Tactic.OpenPrivate
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
@@ -23,6 +24,9 @@ open ThirdTwistedContraction (clearedContractionNumerator clearedContractionNume
   contractionLocalityOrder contractionLocalityOrder_add_nonneg
   contractionOrbitExponent reciprocityPhase)
 open scoped BigOperators
+
+open private sum_orbitPairing from
+  D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdTwistedContractionReciprocity
 
 noncomputable section
 
@@ -523,7 +527,7 @@ private theorem clearedOrderedProduct_single (B : FixedDualBases) (a b : Charge 
   split_ifs with hq
   · let t := ∑ j ∈ Finset.range 3, orbitExponent a b j
     have ht : t = bilinear lattice (ThirdTwistedChargeAction.N lattice g a) b :=
-      ThirdTwistedContraction.sum_orbitPairing lattice g a b
+      sum_orbitPairing lattice g a b
     have hd :
         momentumExponent (a + b) p + 3 * bilinear lattice a b - momentumExponent b p =
           momentumExponent a p + t := by

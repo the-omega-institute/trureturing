@@ -1,6 +1,6 @@
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qMomentumEnergy
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qTwistedStateEnergy
-import D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdTwistedIterate
+import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qMovingPairIterate
 import Mathlib.RingTheory.Binomial
 
 /-!
