@@ -17,8 +17,9 @@ open LatticeGeneratingFieldLocality (Charge bilinear)
 open P48qTwistedChargeAction (lattice g Momentum)
 open HahnSeries (single)
 open PowerSeries (C coeff)
-open ThirdTwistedContraction (contractionLocalityOrder_add_nonneg
-  clearedContractionNumerator clearedContractionNumerator_eval sum_orbitPairing)
+open ThirdTwistedContraction (clearedContractionNumerator clearedContractionNumerator_eval)
+open private sum_orbitPairing from
+  D5.S3.VertexAlgebra.Lattice.Orbifold.ThirdTwistedContractionReciprocity
 open private diagonalXOverYUnit coe_diagonalXOverYUnit mapScalarToFock
   embed_unit_zpow embed_X_ne_zero from
   D5.S3.VertexAlgebra.Lattice.Orbifold.P48qChargedCollision
@@ -370,7 +371,7 @@ private theorem normalizedScalarNumerator (a b : Charge lattice) (p : Momentum) 
   let s := ∑ j ∈ Finset.range 3, orbitExponent a b j
   have hs : momentumExponent a p + s = momentumExponent a (shift b p) := by
     dsimp [s]
-    rw [sum_orbitPairing, momentumExponent_shift]
+    rw [sum_orbitPairing lattice g a b, momentumExponent_shift]
   have hne : ι diagonalXOverY ≠ 0 := by
     intro hz
     have hu := congrArg ι (diagonalXOverY_mul_q)
@@ -411,7 +412,7 @@ private theorem normalizedDiagonalNumerator (a b : Charge lattice) (p : Momentum
   let s := ∑ j ∈ Finset.range 3, orbitExponent a b j
   have hs : momentumExponent a p + s = momentumExponent a (shift b p) := by
     dsimp [s]
-    rw [sum_orbitPairing, momentumExponent_shift]
+    rw [sum_orbitPairing lattice g a b, momentumExponent_shift]
   have hr : momentumExponent a p + momentumExponent b p + (3 * (N : ℤ) + s) =
       momentumExponent (a + b) p + 3 * ((N : ℤ) + bilinear lattice a b) := by
     have := momentumExponent_ordered a b p
