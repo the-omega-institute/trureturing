@@ -37,6 +37,32 @@ open scoped VertexOperator
 
 noncomputable section
 
+section Modes
+
+variable {G : Type*} [Group G]
+  (D : LatticeData) (K : Subgroup G) (ρ : Representation ℂ G (Carrier D))
+  (hmode : ∀ (g : G) (a b : Carrier D) (q : ℤ),
+    ρ g (((Y D a)[[q]]) b) = ((Y D (ρ g a))[[q]]) (ρ g b))
+
+private def modeRepHom (a : ρ.invariants) (q : ℤ) : Rep.of ρ ⟶ Rep.of ρ :=
+  Rep.ofHom ⟨(Y D (a : Carrier D))[[q]], fun g => LinearMap.ext fun b => by
+    change ((Y D (a : Carrier D))[[q]]) (ρ g b) = ρ g (((Y D (a : Carrier D))[[q]]) b)
+    simpa only [a.property g] using (hmode g (a : Carrier D) b q).symm⟩
+
+/-- A `G`-fixed state's actual lattice mode restricted to `V^K`. -/
+def invariantMode (a : ρ.invariants) (q : ℤ) :
+    Module.End ℂ ↥(Representation.invariants (ρ.comp K.subtype)) :=
+  ((Y D (a : Carrier D))[[q]]).restrict
+    (p := Representation.invariants (ρ.comp K.subtype))
+    (q := Representation.invariants (ρ.comp K.subtype)) fun b hb k => by
+      have hkb : ρ (k : G) b = b := hb k
+      change ρ (k : G) (((Y D (a : Carrier D))[[q]]) b) = ((Y D (a : Carrier D))[[q]]) b
+      simpa only [a.property (k : G), hkb] using hmode (k : G) (a : Carrier D) b q
+
+end Modes
+
+section InducedEvaluation
+
 variable {G : Type} [Group G]
 
 local notation "IndTrivial" K => Rep.ind (Subgroup.subtype K) (Rep.trivial ℂ ↥K ℂ)
@@ -67,24 +93,9 @@ def evaluate : ((IndTrivial K) ⟶ Rep.of ρ) ≃ₗ[ℂ]
 variable (hmode : ∀ (g : G) (a b : Carrier D) (q : ℤ),
     ρ g (((Y D a)[[q]]) b) = ((Y D (ρ g a))[[q]]) (ρ g b))
 
-private def modeRepHom (a : ρ.invariants) (q : ℤ) : Rep.of ρ ⟶ Rep.of ρ :=
-  Rep.ofHom ⟨(Y D (a : Carrier D))[[q]], fun g => LinearMap.ext fun b => by
-    change ((Y D (a : Carrier D))[[q]]) (ρ g b) = ρ g (((Y D (a : Carrier D))[[q]]) b)
-    simpa only [a.property g] using (hmode g (a : Carrier D) b q).symm⟩
-
 /-- A fixed state's actual mode acts on the multiplicity space by postcomposition. -/
 def postcompMode (a : ρ.invariants) (q : ℤ) : Module.End ℂ ((IndTrivial K) ⟶ Rep.of ρ) :=
   Linear.rightComp ℂ (IndTrivial K) (modeRepHom D ρ hmode a q)
-
-/-- A `G`-fixed state's actual lattice mode restricted to `V^K`. -/
-def invariantMode (a : ρ.invariants) (q : ℤ) :
-    Module.End ℂ ↥(Representation.invariants (ρ.comp K.subtype)) :=
-  ((Y D (a : Carrier D))[[q]]).restrict
-    (p := Representation.invariants (ρ.comp K.subtype))
-    (q := Representation.invariants (ρ.comp K.subtype)) fun b hb k => by
-      have hkb : ρ (k : G) b = b := hb k
-      change ρ (k : G) (((Y D (a : Carrier D))[[q]]) b) = ((Y D (a : Carrier D))[[q]]) b
-      simpa only [a.property (k : G), hkb] using hmode (k : G) (a : Carrier D) b q
 
 /-- Evaluation intertwines postcomposition with the actual mode on the fixed lattice carrier. -/
 theorem evaluate_postcompMode (a : ρ.invariants) (q : ℤ) (f : (IndTrivial K) ⟶ Rep.of ρ) :
@@ -129,6 +140,13 @@ theorem postcompMode_mem_grade
   rw [evaluate_postcompMode]
   exact positive_actual_mode_grade D hD m n q (a : Carrier D) (evaluate D K ρ f)
     ha ((evaluate_mem_grade_iff D K ρ hgrade f n).mpr hf)
+
+end InducedEvaluation
+
+variable {G : Type*} [Group G]
+  (D : LatticeData) (K : Subgroup G) (ρ : Representation ℂ G (Carrier D))
+  (hmode : ∀ (g : G) (a b : Carrier D) (q : ℤ),
+    ρ g (((Y D a)[[q]]) b) = ((Y D (ρ g a))[[q]]) (ρ g b))
 
 /-- The left coset representation, acting by pullback along inverse translation. -/
 def cosetFunctions (K : Subgroup G) : Representation ℂ G ((G ⧸ K) → ℂ) where
@@ -195,7 +213,7 @@ private theorem cosetOrbit_smul (v : Representation.invariants (ρ.comp K.subtyp
 
 section NeutralEvaluation
 
-variable {A : Type} [CommRing A] [Algebra ℂ A]
+variable {A : Type*} [CommRing A] [Algebra ℂ A]
 
 /-- The complex representation underlying the action on the neutral algebra. -/
 abbrev neutralRep (η : G →* (A ≃ₐ[ℂ] A)) : Rep ℂ G :=
@@ -203,6 +221,8 @@ abbrev neutralRep (η : G →* (A ≃ₐ[ℂ] A)) : Rep ℂ G :=
 
 variable (η : G →* (A ≃ₐ[ℂ] A)) (coord : A ≃ₐ[ℂ] ((G ⧸ K) → ℂ))
   (hCoord : ∀ (g : G) (a : A) (q : G ⧸ K), coord (η g a) q = coord a (g⁻¹ • q))
+
+local notation "NeutralHom" => Representation.IntertwiningMap (Rep.ρ (neutralRep η)) ρ
 
 private def neutralDelta (q : G ⧸ K) : A := coord.symm (cosetDelta K q)
 
@@ -217,11 +237,11 @@ private theorem neutralDelta_smul (g : G) (q : G ⧸ K) :
   exact congrFun (cosetFunctions_delta K g q) r
 
 include hCoord in
-private theorem neutralHom_delta (f : neutralRep η ⟶ Rep.of ρ) (g : G) :
-    f.hom (neutralDelta K coord (QuotientGroup.mk g)) =
-      ρ g (f.hom (neutralDelta K coord (QuotientGroup.mk 1))) := by
-  have h := Rep.hom_comm_apply f g (neutralDelta K coord (QuotientGroup.mk 1))
-  change f.hom (η g (neutralDelta K coord (QuotientGroup.mk 1))) = _ at h
+private theorem neutralHom_delta (f : NeutralHom) (g : G) :
+    f (neutralDelta K coord (QuotientGroup.mk g)) =
+      ρ g (f (neutralDelta K coord (QuotientGroup.mk 1))) := by
+  have h := f.isIntertwining _ _ g (neutralDelta K coord (QuotientGroup.mk 1))
+  change f (η g (neutralDelta K coord (QuotientGroup.mk 1))) = _ at h
   rwa [neutralDelta_smul K η coord hCoord, MulAction.Quotient.smul_mk, smul_eq_mul, mul_one] at h
 
 variable [Finite (G ⧸ K)]
@@ -238,10 +258,10 @@ private theorem neutralBasis_apply (q : G ⧸ K) :
     AlgEquiv.coe_toLinearEquiv, cosetDelta_eq_single]
 
 private def extendNeutral (v : Representation.invariants (ρ.comp K.subtype)) :
-    neutralRep η ⟶ Rep.of ρ := by
+    NeutralHom := by
   let b := neutralBasis K coord
   let F := b.constr ℂ (cosetOrbit D K ρ v)
-  refine Rep.ofHom ⟨F, fun g => b.ext fun q => ?_⟩
+  refine ⟨F, fun g => b.ext fun q => ?_⟩
   change F (η g (b q)) = ρ g (F (b q))
   have h : η g (b q) = b (g • q) := by
     simp only [b, neutralBasis_apply, neutralDelta_smul K η coord hCoord]
@@ -250,15 +270,15 @@ private def extendNeutral (v : Representation.invariants (ρ.comp K.subtype)) :
 
 private theorem extendNeutral_delta (v : Representation.invariants (ρ.comp K.subtype))
     (q : G ⧸ K) :
-    (extendNeutral D K ρ η coord hCoord v).hom (neutralDelta K coord q) = cosetOrbit D K ρ v q := by
+    extendNeutral D K ρ η coord hCoord v (neutralDelta K coord q) = cosetOrbit D K ρ v q := by
   rw [← neutralBasis_apply K coord q]
   exact (neutralBasis K coord).constr_basis ℂ (cosetOrbit D K ρ v) q
 
 /-- Equivariant maps from the neutral algebra to the lattice carrier are identified
 with the subgroup-fixed states by evaluation at the identity-coset idempotent. -/
-def evaluateNeutral : (neutralRep η ⟶ Rep.of ρ) ≃ₗ[ℂ]
+def evaluateNeutral : NeutralHom ≃ₗ[ℂ]
     ↥(Representation.invariants (ρ.comp K.subtype)) where
-  toFun f := ⟨f.hom (neutralDelta K coord (QuotientGroup.mk 1)), fun k => by
+  toFun f := ⟨f (neutralDelta K coord (QuotientGroup.mk 1)), fun k => by
     have hk : (QuotientGroup.mk (k : G) : G ⧸ K) = QuotientGroup.mk 1 :=
       QuotientGroup.eq.mpr (by simp [K.inv_mem k.property])
     have h := neutralHom_delta D K ρ η coord hCoord f (k : G)
@@ -266,7 +286,6 @@ def evaluateNeutral : (neutralRep η ⟶ Rep.of ρ) ≃ₗ[ℂ]
     exact h.symm⟩
   invFun := extendNeutral D K ρ η coord hCoord
   left_inv f := by
-    apply Rep.hom_ext
     apply Representation.IntertwiningMap.ext
     apply (neutralBasis K coord).ext
     intro q
@@ -276,31 +295,31 @@ def evaluateNeutral : (neutralRep η ⟶ Rep.of ρ) ≃ₗ[ℂ]
     exact (neutralHom_delta D K ρ η coord hCoord f g).symm
   right_inv v := by
     apply Subtype.ext
-    change (extendNeutral D K ρ η coord hCoord v).hom (neutralDelta K coord (QuotientGroup.mk 1)) =
+    change extendNeutral D K ρ η coord hCoord v (neutralDelta K coord (QuotientGroup.mk 1)) =
       (v : Carrier D)
     rw [extendNeutral_delta]
     exact LinearMap.congr_fun (map_one ρ) (v : Carrier D)
   map_add' _ _ := Subtype.ext rfl
   map_smul' _ _ := Subtype.ext rfl
 
-@[simp] theorem evaluateNeutral_apply (f : neutralRep η ⟶ Rep.of ρ) :
+@[simp] theorem evaluateNeutral_apply (f : NeutralHom) :
     (evaluateNeutral D K ρ η coord hCoord f : Carrier D) =
-      f.hom (coord.symm (cosetDelta K (QuotientGroup.mk 1))) := rfl
+      f (coord.symm (cosetDelta K (QuotientGroup.mk 1))) := rfl
 
 /-- The inverse sends the idempotent of `gK` to the translate of the fixed state by `g`. -/
 theorem evaluateNeutral_symm_apply (v : Representation.invariants (ρ.comp K.subtype)) (g : G) :
-    ((evaluateNeutral D K ρ η coord hCoord).symm v).hom
+    (evaluateNeutral D K ρ η coord hCoord).symm v
       (coord.symm (cosetDelta K (QuotientGroup.mk g))) = ρ g (v : Carrier D) :=
   extendNeutral_delta D K ρ η coord hCoord v (QuotientGroup.mk g)
 
 /-- A fixed state's actual mode acts on maps out of the neutral algebra by postcomposition. -/
 def neutralPostcompMode (a : ρ.invariants) (q : ℤ) :
-    Module.End ℂ (neutralRep η ⟶ Rep.of ρ) :=
-  Linear.rightComp ℂ (neutralRep η) (modeRepHom D ρ hmode a q)
+    Module.End ℂ NeutralHom :=
+  Representation.IntertwiningMap.llcomp (neutralRep η).ρ ρ ρ (modeRepHom D ρ hmode a q).hom
 
 /-- Evaluation at the neutral idempotent intertwines postcomposition by modes
 with the actual modes on the subgroup-fixed lattice states. -/
-theorem evaluateNeutral_postcompMode (a : ρ.invariants) (q : ℤ) (f : neutralRep η ⟶ Rep.of ρ) :
+theorem evaluateNeutral_postcompMode (a : ρ.invariants) (q : ℤ) (f : NeutralHom) :
     evaluateNeutral D K ρ η coord hCoord (neutralPostcompMode D ρ hmode η a q f) =
       invariantMode D K ρ hmode a q (evaluateNeutral D K ρ η coord hCoord f) := by
   apply Subtype.ext
@@ -310,13 +329,13 @@ theorem evaluateNeutral_postcompMode (a : ρ.invariants) (q : ℤ) (f : neutralR
 fixed state lies in grade `n`. -/
 theorem evaluateNeutral_mem_grade_iff
     (hgrade : ∀ (g : G) (n : ℤ) (v : Carrier D), v ∈ grade D n → ρ g v ∈ grade D n)
-    (f : neutralRep η ⟶ Rep.of ρ) (n : ℤ) :
+    (f : NeutralHom) (n : ℤ) :
     (evaluateNeutral D K ρ η coord hCoord f : Carrier D) ∈ grade D n ↔
-      ∀ x : A, f.hom x ∈ grade D n := by
+      ∀ x : A, f x ∈ grade D n := by
   rw [evaluateNeutral_apply]
   constructor
   · intro hv x
-    have hb (q : G ⧸ K) : f.hom (neutralBasis K coord q) ∈ grade D n := by
+    have hb (q : G ⧸ K) : f (neutralBasis K coord q) ∈ grade D n := by
       refine QuotientGroup.induction_on q fun g => ?_
       rw [neutralBasis_apply, neutralHom_delta D K ρ η coord hCoord]
       exact hgrade g n _ hv
@@ -330,11 +349,11 @@ theorem evaluateNeutral_mem_grade_iff
 /-- The actual mode shifts the grading of the full image of a neutral intertwiner. -/
 theorem neutralPostcompMode_mem_grade
     (hD : Matrix.PosDef (D.G.map (Int.cast : ℤ → ℝ)))
-    (a : ρ.invariants) (f : neutralRep η ⟶ Rep.of ρ) (m n q : ℤ)
-    (ha : (a : Carrier D) ∈ grade D m) (hf : ∀ x : A, f.hom x ∈ grade D n) :
-    ∀ x : A, (neutralPostcompMode D ρ hmode η a q f).hom x ∈ grade D (m + n - q - 1) := by
+    (a : ρ.invariants) (f : NeutralHom) (m n q : ℤ)
+    (ha : (a : Carrier D) ∈ grade D m) (hf : ∀ x : A, f x ∈ grade D n) :
+    ∀ x : A, neutralPostcompMode D ρ hmode η a q f x ∈ grade D (m + n - q - 1) := by
   intro x
-  exact positive_actual_mode_grade D hD m n q (a : Carrier D) (f.hom x) ha (hf x)
+  exact positive_actual_mode_grade D hD m n q (a : Carrier D) (f x) ha (hf x)
 
 end NeutralEvaluation
 

@@ -10,6 +10,7 @@ import D5.S3.FiniteGroups.CosetActions.TwistedGradedCorner
 import D5.S3.FiniteGroups.TwistedFixedCosetSections
 import D5.S3.VertexAlgebra.Lattice.Orbifold.InducedVacuumBranching
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qFiniteActionObstruction
+import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qIntegralChargeAction
 import OmegaMath.LinearAlgebra.Eigenspace.Intertwining
 import OmegaBuild.Commands
 
@@ -23,9 +24,10 @@ identifies their grades for a grading-preserving action. A realization of that
 branch supplies the fixed-state inclusion via inverse evaluation.
 
 The finite graded algebra comparison recovers the vacuum subgroup from the
-neutral algebra and detects the occupied cubic degrees. Its cubic branch uses
-a conformal map from the extension to the twisted module, as in induction
-adjunction.
+neutral algebra and detects the occupied cubic degrees. Inverse evaluation
+at the identity-coset idempotent then transports the neutral branching
+inclusion to the fixed lattice states. The cubic branch uses a conformal map
+from the extension to the twisted module, as in induction adjunction.
 -/
 
 compile_only_with_mathlib
@@ -40,23 +42,29 @@ open FiniteGroups.CosetActions.TwistedGradedCorner
 open FiniteGroups.TwistedFixedCosetSections
   (degreeSections exists_section_identity_support transportOfCochain)
 open ExtremalC48 (SL47)
-open HalfFockSpectralFiberSource (actualInverse)
+open HalfFockSpectralFiberSource (actualInverse actualInverse_left)
+open InducedVacuumBranching (neutralRep evaluateNeutral evaluateNeutral_mem_grade_iff)
 open LatticeActualConformalState (omega)
 open LatticeGeneratingFieldLocality (Carrier Charge bilinear)
 open LatticePositiveEnergy (grade)
 open DiagonalCharacterConjugacy (PreservesModes)
 open P48qFiniteActionObstruction (p48q_finite_action_obstruction)
+open P48qGramCertificate (gram_inverse_certificate)
+open P48qIntegralChargeAction (realization realization_injective realization_preserves_bilinear)
 open P48qOrderThreeSpectrumTransport (CubicTwistedModuleLaw conformalZeroMode)
 open P48qTwistedChargeAction (lattice)
 open scoped VertexOperator
 
+open private grade_preserved from
+  D5.S3.VertexAlgebra.Lattice.Automorphisms.ConformalGroundTransport
+
 universe u v
 
 local notation "V" => Carrier lattice
+local notation "latticeRep(" U ")" =>
+  MonoidHom.comp LinearEquiv.automorphismGroup.toLinearMapMonoidHom U
 local notation "fixedStates(" U ", " K ")" =>
-  Representation.invariants
-    (MonoidHom.comp (MonoidHom.comp LinearEquiv.automorphismGroup.toLinearMapMonoidHom U)
-      (Subgroup.subtype K))
+  Representation.invariants (MonoidHom.comp (latticeRep(U)) (Subgroup.subtype K))
 
 /-- The conformal data of a realized cubic branch. The field uses the actual
 lattice states and satisfies the cubic vacuum, residue, Borcherds and translation
@@ -183,14 +191,10 @@ theorem p48q_holomorphic_extension_obstruction
 
 open scoped Classical in
 /-- The finite extension algebra determines the vacuum subgroup and occupied degrees
-from its regular trace. The neutral and cubic VOA comparisons are premises. The
-former embeds the fixed weight-two states and the latter maps the extension to
-an actual cubic twisted module when an order-three degree is occupied. -/
+from its regular trace. A single graded inclusion of the neutral multiplicity
+space embeds the fixed weight-two states for the resulting subgroup. An occupied
+order-three degree supplies a conformal map to an actual cubic twisted module. -/
 theorem p48q_holomorphic_extension_obstruction_of_regular_trace
-    (realization : Additive SL47 →+ AddAut (Charge lattice))
-    (hFaithful : Function.Injective realization)
-    (hIsometry : ∀ s : Additive SL47, ∀ a b,
-      bilinear lattice (realization s a) (realization s b) = bilinear lattice a b)
     (hExhaustive : ∀ s : AddAut (Charge lattice),
       (∀ a b, bilinear lattice (s a) (s b) = bilinear lattice a b) → ∃ k, realization k = s)
     {G : Type*} [Group G] [Fintype G]
@@ -222,12 +226,10 @@ theorem p48q_holomorphic_extension_obstruction_of_regular_trace
     {W : Type v} [AddCommGroup W] [Module ℂ W] (L_W : Module.End ℂ W)
     (hGraded : (⨆ n : ℤ, L_W.eigenspace (n : ℂ)) = ⊤)
     [FiniteDimensional ℂ (L_W.eigenspace (2 : ℂ))]
-    (hVacuum : ∀ (H : Subgroup G) (coord : A ≃ₐ[ℂ] ((G ⧸ H) → ℂ)),
-      (∀ (g : G) (a : A) (q : G ⧸ H), coord (ρ g a) q = coord a (g⁻¹ • q)) →
-      ∃ inclusion : fixedStates(U, H) →ₗ[ℂ] W,
-        Function.Injective inclusion ∧
-          ∀ x : fixedStates(U, H), (x : V) ∈ grade lattice 2 →
-            inclusion x ∈ L_W.eigenspace (2 : ℂ))
+    (neutralInclusion : ((neutralRep ρ).ρ.IntertwiningMap (latticeRep(U))) →ₗ[ℂ] W)
+    (hNeutralInjective : Function.Injective neutralInclusion)
+    (hNeutralWeight : ∀ f, (∀ a : A, f a ∈ grade lattice 2) →
+      neutralInclusion f ∈ L_W.eigenspace (2 : ℂ))
     (hCubic : ∀ g : G, orderOf g = 3 → grading g ≠ ⊥ →
       ∃ (M : Type u) (_ : AddCommGroup M) (_ : Module ℂ M)
         (field : V →ₗ[ℂ] VertexOperator ℂ M) (lower : ℝ),
@@ -241,13 +243,27 @@ theorem p48q_holomorphic_extension_obstruction_of_regular_trace
       decomposition dimension mul_mem trace_pairing twisted_assoc normalized
       neutral neutral_mul neutral_one ρ hScalar hCommute hBraiding
   obtain ⟨_, _, _, hDichotomy⟩ :=
-    p48q_finite_action_obstruction.{u} realization hFaithful hIsometry hExhaustive
+    p48q_finite_action_obstruction.{u} realization realization_injective
+      realization_preserves_bilinear hExhaustive
       (U.comp H.subtype) (hU.comp Subtype.val_injective)
       (fun h => hMode h) (fun h => hOmega h)
-  rcases hDichotomy with ⟨q, hGrade, hFixed, hIndependent⟩ | ⟨k, hOrder, _, hSpectrum⟩
-  · obtain ⟨inclusion, hInjective, hWeight⟩ := hVacuum H coord hCoord
-    exact two_le_finrank_of_fixed_weight_two H U L_W inclusion hInjective hWeight
-      q hGrade hFixed hIndependent
+  rcases hDichotomy with ⟨q, hQuadraticGrade, hFixed, hIndependent⟩ | ⟨k, hOrder, _, hSpectrum⟩
+  · have hGrade (g : G) (n : ℤ) (x : V) (hx : x ∈ grade lattice n) :
+        latticeRep(U) g x ∈ grade lattice n :=
+      grade_preserved lattice (actualInverse lattice)
+        (actualInverse_left lattice (Matrix.isUnit_det_of_left_inverse gram_inverse_certificate))
+        (U g) (fun a m b => hMode g a b m) (hOmega g) n x hx
+    let evaluation := evaluateNeutral lattice H (latticeRep(U)) ρ coord hCoord
+    let inclusion := neutralInclusion.comp evaluation.symm.toLinearMap
+    have hWeight (x : fixedStates(U, H)) (hx : (x : V) ∈ grade lattice 2) :
+        inclusion x ∈ L_W.eigenspace (2 : ℂ) := by
+      apply hNeutralWeight (evaluation.symm x)
+      apply (evaluateNeutral_mem_grade_iff lattice H (latticeRep(U)) ρ coord hCoord
+        hGrade (evaluation.symm x) 2).mp
+      change (evaluation (evaluation.symm x) : V) ∈ grade lattice 2
+      simpa only [LinearEquiv.apply_symm_apply] using hx
+    exact two_le_finrank_of_fixed_weight_two H U L_W inclusion
+      (hNeutralInjective.comp evaluation.symm.injective) hWeight q hQuadraticGrade hFixed hIndependent
   · let g : G := k
     have hOrderG : orderOf g = 3 :=
       (orderOf_injective H.subtype Subtype.val_injective k).trans hOrder
