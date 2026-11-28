@@ -49,6 +49,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/actions/lean-cache-shards/pin-source.py --skip-published compiler
+      - name: Report an already published compiler cache
+        if: steps.pin.outputs.already_published == 'true' && steps.pin.outputs.superseded != 'true'
+        run: echo 'Compiler cache release already published (100%).' | tee -a "$GITHUB_STEP_SUMMARY"
       - if: steps.pin.outputs.upload == 'true'
         uses: actions/upload-artifact@v6
         with:
