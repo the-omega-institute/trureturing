@@ -1,8 +1,8 @@
 ---
 slug: manna-mandal-tura-2026-cograph-laplacian-cospectrality
-bibkey: mannamandaltura2026cographdistance
+bibkey: mannamandaltura2026cographcospectrality
 doi: null
-url: https://arxiv.org/pdf/2611.06981v1#page=22
+url: https://arxiv.org/pdf/2611.06981v1#page=23
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/SpectralGraph/NormalizedCographCotree.exists_cotree
@@ -91,6 +91,7 @@ establishes the ordinary Laplacian bounds via the avoiding population.
 `MannaMandalTuraLaplacianCospectrality.distanceLaplacian_charpoly_eq_iff`
 identifies the two connected spectral comparisons by
 `DL = 2nI − 2J − L` and reflection off the constant line.
+[Corollary 9.2(c), printed p. 18](https://arxiv.org/pdf/2611.06981v1#page=18)
 
 ## Triage
 
@@ -99,9 +100,11 @@ identifies the two connected spectral comparisons by
 The exceptional proportions decay to zero for ordinary Laplacian
 cospectrality on all unlabeled cographs and for both Laplacians on the
 connected population. The argument uses a finite replaceable pair and a
-bound on the size of the avoiding population. The classification of
-cographs determined by their L-, Q-, D- or S-spectrum is the second sentence
-of Open Problem 14.7 and remains open here.
+bound on the size of the avoiding population. This bounds the density of
+cographs determined by their ordinary Laplacian within the cograph population.
+Identifying the individual classes determined by their L-, Q-, D- or
+S-spectrum is the separate classification question in the second sentence of
+Open Problem 14.7, outside the scope of these bounds.
 
 ## ASSUMED-UNVERIFIED
 

@@ -8,8 +8,10 @@ internal sealed class MannaMandalTuraLaplacianCospectralityDocument : IScribeDoc
 {
     private const string Owner =
         "D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraLaplacianCospectrality.";
-    private static readonly LibraryNoteRef Survey =
-        LibraryNoteRef.Create("D5/L/QuadraticForms/mannamandaltura2026cographdistance");
+    private static readonly LibraryNoteRef CospectralityQuestion =
+        LibraryNoteRef.Create("D5/L/QuadraticForms/mannamandaltura2026cographcospectrality");
+    private static readonly LibraryNoteRef DistanceLaplacianTransfer =
+        LibraryNoteRef.Create("D5/L/QuadraticForms/mannamandaltura2026distancelaplacian");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The proportion of unlabeled cographs with a Laplacian-cospectral cograph mate tends to one.",
@@ -26,7 +28,7 @@ internal sealed class MannaMandalTuraLaplacianCospectralityDocument : IScribeDoc
                 DeclarationHandle.Create(Owner + "distanceLaplacian_charpoly_eq_iff"),
                 H("Ordinary and distance Laplacian cospectrality at fixed connected order"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Survey),
+                AssessedProvenance.FromLiterature(DistanceLaplacianTransfer),
                 Blocks(Paragraph(Text("For any two connected cographs on n vertices, equality of the "
                     + "distance-Laplacian characteristic polynomials over the integers is equivalent "
                     + "to equality of the ordinary Laplacian characteristic polynomials over the integers. "
@@ -44,7 +46,7 @@ internal sealed class MannaMandalTuraLaplacianCospectralityDocument : IScribeDoc
                 DeclarationHandle.Create(Owner + "result"),
                 H("Vanishing singleton proportions"),
                 StatementSource.FromAuthor(Disp(ResultFormula())),
-                AssessedProvenance.FromRepo(Survey),
+                AssessedProvenance.FromRepo(CospectralityQuestion),
                 Blocks(
                     Paragraph(Text("C(n) is the set of all isomorphism classes at order n and K(n) is its "
                         + "connected subset. B(n) and S(n) are the singleton fibers of the integer "
@@ -80,8 +82,10 @@ internal sealed class MannaMandalTuraLaplacianCospectralityDocument : IScribeDoc
                         + "point s between the two radii. Summability of A(n)s^n gives A(n)/H(n) tending "
                         + "to zero. Fixed-order polynomial transfer gives exactly the same singleton "
                         + "count for the connected distance Laplacian as for the connected ordinary "
-                        + "Laplacian. The spectrum classification in the second sentence of "
-                        + "Open Problem 14.7 remains open."))),
+                        + "Laplacian. This bounds the density of cographs determined by their ordinary "
+                        + "Laplacian within the cograph population. The second sentence of Open Problem "
+                        + "14.7 asks which individual cographs are determined by their L-, Q-, D- or "
+                        + "S-spectrum, a classification outside the scope of these bounds."))),
                 DescribeRole.Theorem))));
 
     private static Formula Nat() => Seq(Mathbb, Grp(F.Id("N")));
