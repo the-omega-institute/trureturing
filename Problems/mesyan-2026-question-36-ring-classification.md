@@ -138,9 +138,32 @@ The equivalence answers the classification clause of Question 36 for all
 associative rings using Definition 4's ordered positive finite sums. The zero
 ring and zero primary components use zero as their identity. The separate
 existence witness realizes the nonzero case with infinitely many nonzero
-primary components and no global identity. General semirings and alternative
-zero conventions remain open here.
+primary components and no global identity.
 [Definition 4](https://arxiv.org/html/2611.31109v1#Thmtheorem4) · [Question 36](https://arxiv.org/html/2611.31109v1#Thmtheorem36) · [Existence witness](https://github.com/the-omega-institute/trureturing/issues/35254#issuecomment-7237620771)
+
+The same classification extends to associative semirings with cancellative
+addition. The cyclic-multiplier criterion characterizes two-sided units of
+the binary additive-submonoid product even without multiplicative
+associativity. For idempotent addition, such a binary unit exists exactly when
+the carrier has a two-sided multiplicative identity.
+[Cancellative classification and binary criterion](../Blueprint/D5/S3/Arith/ResidueRings/MesyanCancellative.md) · [Idempotent classification](../Blueprint/D5/S3/Arith/ResidueRings/MesyanIdempotent.md)
+
+For associative semirings in which every sum of two nonzero elements is the
+same nonzero element \(t\), the additive-submonoid product has a unit exactly
+when the semiring is a model of a category with zero morphisms and nonzero
+identities. The model identifies the zero morphisms with \(t\) and adjoins a
+separate additive zero. The product unit consists of zero, \(t\), and the
+identity arrows. The semiring itself has a multiplicative identity exactly
+when the category has at most one object. The general structural classification
+for noncancellative semirings outside the proved cases, and alternative zero
+conventions, remain open here.
+[Constant-nonzero-sum classification](../Blueprint/D5/S3/Arith/ResidueRings/MesyanConstantSums.md) · [Issue #35361](https://github.com/the-omega-institute/trureturing/issues/35361)
+
+Lawson's semigroup consolidation inserts a chosen connector to multiply
+arrows, yielding local units by Lemma 3.5. The semiring proof derives local
+identities from the constant-sum law and the product unit. Distinct local
+identities multiply to \(t\), which also represents all zero morphisms.
+[Lawson, arXiv:0904.3848v2, pp. 3 and 11](https://arxiv.org/abs/0904.3848v2)
 
 ## ASSUMED-UNVERIFIED
 
