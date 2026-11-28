@@ -53,7 +53,10 @@ internal sealed class SharpSteinIncrementDocument : IScribeDocumentDefinition
                         + "positive since the prefix contains p₀ and the death rates strictly "
                         + "increase. The first balance and total mass one give both the value at "
                         + "j=1 and the stated upper bound on p₀."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("desalvo-sharp-bessel-increment"),
+                    ResolutionKind.Proved))));
     private static DocumentBlock SourceQuote()
     {
         var j = F.Id("j");
