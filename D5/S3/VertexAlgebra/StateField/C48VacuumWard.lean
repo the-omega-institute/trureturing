@@ -863,7 +863,8 @@ private theorem word_valid (block : Fin 7) (p : Fin (words block).length) :
   revert block p
   decide +kernel
 
-private theorem word_weight (block : Fin 7) (q : Fin (words block).length) :
+/-- The certificate columns have the homogeneous weight of their block. -/
+theorem word_weight (block : Fin 7) (q : Fin (words block).length) :
     (word block q).sum = weight block := by
   revert block q
   decide +kernel

@@ -8,8 +8,9 @@
 
 import D5.S3.VertexAlgebra.StateField.C48LowerPairTrace
 import D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum
+import D5.S3.VertexAlgebra.StateField.C48VacuumWard
 
-/-! Ordinary one-point coefficients as explicit inputs to the finite grade-three trace. -/
+/-! Ordinary grade-three traces and the c=48 Jacobi rank from vacuum trace design. -/
 
 set_option autoImplicit false
 
@@ -27,6 +28,8 @@ noncomputable section
 
 variable {V : Type*} [AddCommGroup V] [Module ℂ V]
 variable {F : StateFieldVertexAlgebra V} (G : Grading F)
+
+local notation "μ" => modesOfStateField F.stateField
 
 /-- The ordinary grade-three one-point coefficient of the iterate state a_(i-1)b. -/
 def onePoint {h k : ℤ} {a b : V} (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
@@ -105,7 +108,6 @@ variable {P U R : Type*} [AddCommGroup P] [Module ℂ P] [FiniteDimensional ℂ 
   {s : BilinForm ℂ P} {B : (⋀[ℂ]^2 P) →ₗ[ℂ] P} {D : (⋀[ℂ]^2 P) →ₗ[ℂ] R}
 variable (ope : LocalOPE (Q := U) F s B D)
 
-local notation "μ" => modesOfStateField F.stateField
 local notation "vacuumLine" => μ (-2) ope.conformal F.vacuum
 
 private theorem trace_prod_diagonal (T : Module.End ℂ (P × ℂ)) :
@@ -466,6 +468,184 @@ theorem jacobi_full_rank_c48_of_one_point_traces (hn : s.Nondegenerate) (hs : s.
 
 end Primary
 
+section VacuumDesign
+
+open C48VacuumWard
+open StateFieldResidueReconstruction (integerBinomial epsilon)
+
+/-- The Höhn trace-design identity and the vacuum word spans at the weights
+used by the grade-three Ward calculation. -/
+structure VacuumTraceDesign (ω : V) where
+  projection : V →ₗ[ℂ] V
+  fix_vacuum : projection F.vacuum = F.vacuum
+  map_grade : ∀ {d : ℤ} {v : V}, v ∈ G.grade d → projection v ∈ G.grade d
+  commute_positive : ∀ r > (0 : ℤ), ∀ x, μ (r + 1) ω (projection x) = projection (μ (r + 1) ω x)
+  trace_design : ∀ (block : Fin 7) {v : V} (hv : v ∈ G.grade (weight block)),
+    LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) =
+      LinearMap.trace ℂ (G.grade 3) (G.modeBlock (map_grade hv) 3 3)
+  spanning_words : ∀ (block : Fin 7) {v : V}, v ∈ G.grade (weight block) →
+    ∃ α : Fin (words block).length → ℂ,
+      projection v = ∑ q, α q • vacuumWord F ω (word block q)
+
+private theorem primary_commutator {ω a : V} {h : ℤ}
+    (translate : ∀ n : ℤ, ∀ v x : V, μ n (F.translation v) x = -(n : ℂ) • μ (n - 1) v x)
+    (LminusOne : μ 0 ω a = F.translation a)
+    (weight_eq : μ 1 ω a = (h : ℂ) • a)
+    (highest : ∀ r > (0 : ℤ), μ (r + 1) ω a = 0)
+    (m j : ℤ) (x : V) :
+    μ (m + 1) ω (μ j a x) - μ j a (μ (m + 1) ω x) =
+      (((m + 1) * (h - 1) - j : ℤ) : ℂ) • μ (m + j) a x := by
+  classical
+  have raw := (F.borcherds ω a x (m + 1) j 0).2.2.2
+  change (∑ᶠ i : ℕ, integerBinomial (m + 1) i • μ (m + 1 + j - i) (μ (0 + i) ω a) x) =
+    ∑ᶠ i : ℕ, ((-1 : ℂ) ^ i * integerBinomial 0 i) •
+      (μ (m + 1 + 0 - i) ω (μ (j + i) a x) -
+        epsilon 0 • μ (j + 0 - i) a (μ (m + 1 + i) ω x)) at raw
+  let term (i : ℕ) := integerBinomial (m + 1) i • μ (m + 1 + j - i) (μ (0 + i) ω a) x
+  have support : Function.support term ⊆ Finset.range 2 := by
+    intro i hi
+    by_contra hout
+    have hi₂ : 2 ≤ i := Nat.le_of_not_gt (fun hp => hout (Finset.mem_range.mpr hp))
+    have hz : μ (0 + (i : ℤ)) ω a = 0 := by
+      simpa only [show (i : ℤ) - 1 + 1 = 0 + i by omega] using
+        highest ((i : ℤ) - 1) (by omega)
+    exact hi (by simp only [term, hz, map_zero, LinearMap.zero_apply, smul_zero])
+  change (∑ᶠ i, term i) = _ at raw
+  rw [finsum_eq_sum_of_support_subset _ support, finsum_eq_single _ 0] at raw
+  · simp [term, Finset.sum_range_succ, integerBinomial, epsilon, LminusOne, weight_eq,
+      translate, show m + 1 + j - 1 = m + j by omega] at raw
+    rw [← raw]
+    push_cast
+    module
+  · intro i hi
+    simp [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hi)]
+
+open C48MixedPrimaryOPE (LocalOPE ModePairings)
+
+variable {P U R : Type*} [AddCommGroup P] [Module ℂ P] [FiniteDimensional ℂ P]
+  [AddCommGroup U] [Module ℂ U] [AddCommGroup R] [Module ℂ R]
+  {s : BilinForm ℂ P} {B : (⋀[ℂ]^2 P) →ₗ[ℂ] P} {D : (⋀[ℂ]^2 P) →ₗ[ℂ] R}
+  (ope : LocalOPE (Q := U) F s B D)
+
+/-- The ordinary trace-design identity on the Virasoro vacuum projection
+implies full Jacobi rank at c=48 under the local conformal mode laws. -/
+theorem jacobi_full_rank_c48_of_vacuum_trace_design
+    (hn : s.Nondegenerate) (hs : s.IsSymm)
+    (t : BilinForm ℂ R) (ht : t.Nondegenerate) (hp : ModePairings ope t)
+    (hd : Module.finrank ℂ P = 42987519) (h₁ : G.grade 1 = ⊥)
+    (hP : ∀ a, ope.iP a ∈ G.grade 3) (hR : ∀ b, ope.iR b ∈ G.grade 5)
+    (e : (P × ℂ) ≃ₗ[ℂ] G.grade 3)
+    (coords : ∀ z : P × ℂ, (e z : V) = ope.iP z.1 + z.2 • μ (-2) ope.conformal F.vacuum)
+    {form : BilinForm ℂ V} (grades : LowerGrades G ope.conformal form)
+    (pairingThree : ∀ a b : P, form (ope.iP a) (ope.iP b) = s a b)
+    (pairingFive : ∀ a b : R, form (ope.iR a) (ope.iR b) = t a b)
+    (vir : ∀ (m n : ℤ) (x : V),
+      μ (m + 1) ope.conformal (μ (n + 1) ope.conformal x) =
+        μ (n + 1) ope.conformal (μ (m + 1) ope.conformal x) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ope.conformal x + (central m n : ℂ) • x)
+    (translate : F.translation = μ 0 ope.conformal)
+    (highestP : ∀ (a : P) (r : ℤ), 0 < r → μ (r + 1) ope.conformal (ope.iP a) = 0)
+    (highestR : ∀ (b : R) (r : ℤ), 0 < r → μ (r + 1) ope.conformal (ope.iR b) = 0)
+    (weightFive : ∀ b : R, μ 1 ope.conformal (ope.iR b) = (5 : ℂ) • ope.iR b)
+    (virAdj : ∀ (r : ℤ) (x y : V),
+      form (μ (1 - r) ope.conformal x) y = form x (μ (r + 1) ope.conformal y))
+    (adjP : ∀ (a : P) (j : ℤ) (x y : V),
+      form (μ j (ope.iP a) x) y = -form x (μ (2 * 3 - 2 - j) (ope.iP a) y))
+    (adjR : ∀ (b : R) (j : ℤ) (x y : V),
+      form (μ j (ope.iR b) x) y = -form x (μ (2 * 5 - 2 - j) (ope.iR b) y))
+    (design : VacuumTraceDesign G ope.conformal) :
+    Module.finrank ℂ (LinearMap.range ope.jacobiDefect) = 923963373393921 := by
+  let ω := ope.conformal
+  have homega : ω ∈ G.grade 2 := by rw [grades.conformal_span]; exact Submodule.mem_span_singleton_self _
+  have hvac : F.vacuum ∈ G.grade 0 := by rw [grades.vacuum_span]; exact Submodule.mem_span_singleton_self _
+  have vacAdj (r : ℤ) (x : V) :
+      form F.vacuum (μ (1 - r) ω x) = form (μ (r + 1) ω F.vacuum) x := by
+    rw [grades.symmetric.eq F.vacuum, virAdj, grades.symmetric.eq x]
+  have commP (a : P) := primary_commutator ope.translation_mode
+    (ope.conformal_translation a) (h := 3) (by simpa using ope.conformal_weight a) (highestP a)
+  have modesP (a : P) : OddPrimaryModes F ω form 3 (ope.iP a) :=
+    ⟨fun m j => commP a m j F.vacuum, adjP a⟩
+  have commR (b : R) := primary_commutator ope.translation_mode (by rw [translate])
+    (h := 5) (by simpa using weightFive b) (highestR b)
+  have modesR (b : R) : OddPrimaryModes F ω form 5 (ope.iR b) :=
+    ⟨fun m j => commR b m j F.vacuum, adjR b⟩
+  have ward {h k : ℤ} {a b : V} (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
+      (aModes : OddPrimaryModes F ω form h a)
+      (comm : ∀ r > (0 : ℤ), ∀ j, μ (r + 1) ω (μ j a b) - μ j a (μ (r + 1) ω b) =
+        (((r + 1) * (h - 1) - j : ℤ) : ℂ) • μ (r + j) a b)
+      (primary : ∀ r > (0 : ℤ), μ (r + 1) ω b = 0)
+      (block : Fin 7) (i : ℕ) (hw : weight block = h + k - i) :
+      onePoint G ha hb i =
+        (wardCoefficient block h ((i : ℤ) - 1) : ℂ) * form b (μ (h - k - 1) a F.vacuum) := by
+    have hi : weight block + ((i : ℤ) - 1) = h + k - 1 := by omega
+    have hv : μ ((i : ℤ) - 1) a b ∈ G.grade (weight block) := by
+      simpa only [show h + k - ((i : ℤ) - 1) - 1 = weight block by omega] using
+        G.mode_mem ha hb ((i : ℤ) - 1)
+    have readout : onePoint G ha hb i = G.zeroModeTrace (weight block) (μ ((i : ℤ) - 1) a b) := by
+      rw [G.zeroModeTrace_eq hv]
+      unfold onePoint
+      apply congrArg (LinearMap.trace ℂ (G.grade 3))
+      apply LinearMap.ext
+      intro x
+      apply Subtype.ext
+      change μ (h + k - i + 3 - 3 - 1) (μ ((i : ℤ) - 1) a b) x =
+        μ (weight block + 3 - 3 - 1) (μ ((i : ℤ) - 1) a b) x
+      rw [hw]
+    have wordTrace (q : Fin (words block).length) := by
+      have hu := vacuumWord_mem_grade G homega hvac (word block q)
+      have fact := certificate_wordTrace ope.iP e coords hd vir translate highestP ope.conformal_weight
+        homega h₁ grades.vacuum_span (form F.vacuum) grades.vacuum_norm block q hu
+      rw [← G.zeroModeTrace_eq hu, word_weight block q] at fact
+      exact fact
+    rw [readout]
+    exact projected_iterate_trace grades ha hb aModes comm primary vacAdj vir design.projection
+      design.fix_vacuum design.commute_positive block _ hi (G.zeroModeTrace (weight block))
+      (by rw [G.zeroModeTrace_eq hv, G.zeroModeTrace_eq (design.map_grade hv)]
+          exact design.trace_design block hv)
+      (design.spanning_words block hv) wordTrace
+  have equal_pair {h : ℤ} (a b : V) :
+      form b (μ (h - h - 1) a F.vacuum) = form b a := by
+    rw [sub_self, zero_sub, show μ (-1) a F.vacuum = a from F.creation a]
+  have mixed_pair (a : P) (b : R) :
+      form (ope.iR b) (μ (3 - 5 - 1) (ope.iP a) F.vacuum) = 0 := by
+    have create : μ (-3) (ope.iP a) F.vacuum =
+        (2 : ℂ)⁻¹ • F.translation (F.translation (ope.iP a)) := by
+      change VertexOperator.ncoeff (F.stateField (ope.iP a)) (-3) F.vacuum = _
+      simpa only [show (-(2 : ℤ) - 1) = -3 by decide, show (2 : ℕ).factorial = 2 by decide,
+        Nat.cast_ofNat, pow_two, Module.End.mul_apply] using SkewSymmetry.creation_coeff F (ope.iP a) 2
+    have move (x : V) : form (F.translation x) (ope.iR b) = 0 := by
+      rw [translate, show (0 : ℤ) = 1 - 1 by decide, virAdj 1, highestR b 1 (by decide), map_zero]
+    rw [show (3 - 5 - 1 : ℤ) = -3 by decide, create, grades.symmetric.eq (ope.iR b),
+      form.map_smul₂, move, smul_zero]
+  obtain ⟨c₀, c₁, c₂, d₀, d₁, d₂, d₃, d₄⟩ := one_point_scalar_table
+  apply jacobi_full_rank_c48_of_one_point_traces G ope hn hs t ht hp hd h₁ hP hR e coords
+    grades pairingThree modesP modesR
+  · intro a b
+    have row (block : Fin 7) (i : ℕ) (hw : weight block = 3 + 3 - i) :=
+      (ward (hP a) (hP b) (modesP a) (fun r _ j => commP a r j (ope.iP b))
+        (highestP b) block i hw).trans (by rw [equal_pair, pairingThree, hs.eq b a])
+    refine ⟨?_, ?_, ?_⟩
+    · simpa [c₀] using row 2 0 (by decide)
+    · simpa [c₁] using row 1 1 (by decide)
+    · simpa [c₂] using row 0 2 (by decide)
+  · intro a b
+    have row (block : Fin 7) (i : ℕ) (hw : weight block = 5 + 5 - i) :=
+      (ward (hR a) (hR b) (modesR a) (fun r _ j => commR a r j (ope.iR b))
+        (highestR b) block i hw).trans (by rw [equal_pair, pairingFive])
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · simpa [d₀] using row 6 0 (by decide)
+    · simpa [d₁] using row 5 1 (by decide)
+    · simpa [d₂] using row 4 2 (by decide)
+    · simpa [d₃] using row 3 3 (by decide)
+    · simpa [d₄] using row 2 4 (by decide)
+  · intro a b i hi
+    let block : Fin 7 := ⟨4 - i, by omega⟩
+    have hw : weight block = 3 + 5 - i := by dsimp [block, weight]; omega
+    rw [ward (hP a) (hR b) (modesP a) (fun r _ j => commP a r j (ope.iR b))
+      (highestR b) block i hw, mixed_pair, mul_zero]
+
+end VacuumDesign
+
 #print axioms trace_weightThree_pair
 #print axioms trace_weightFive_pair
 #print axioms trace_mixed_pair
@@ -479,6 +659,7 @@ end Primary
 #print axioms jacobi_full_rank_c48_of_mode_traces
 #print axioms weightFive_block
 #print axioms jacobi_full_rank_c48_of_one_point_traces
+#print axioms jacobi_full_rank_c48_of_vacuum_trace_design
 
 end
 
