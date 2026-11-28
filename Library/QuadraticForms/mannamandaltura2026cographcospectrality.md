@@ -12,6 +12,12 @@ license: citation-only
 triage: anchor
 ---
 
+## Verified locator
+
+Source: https://arxiv.org/pdf/2611.06981v1#page=23
+
+arXiv:2611.06981v1, Open Problem 14.7, first sentence, printed p. 23.
+
 ## Open Problem 14.7, first sentence
 
 > Do almost all cographs have a Laplacian-cospectral (equivalently, by Corollary 9.2(c), distance Laplacian-cospectral) mate?

@@ -12,6 +12,12 @@ license: citation-only
 triage: anchor
 ---
 
+## Verified locator
+
+Source: https://arxiv.org/pdf/2611.06981v1#page=18
+
+arXiv:2611.06981v1, Corollary 9.2(c), cospectrality equivalence for connected cographs of the same order, printed p. 18.
+
 ## Corollary 9.2(c)
 
 For connected cographs of equal order, equality of distance Laplacian spectra
