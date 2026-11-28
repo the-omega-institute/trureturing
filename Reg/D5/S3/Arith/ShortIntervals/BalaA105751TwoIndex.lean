@@ -88,7 +88,7 @@ noncomputable def registration :
   variation := .evidence ⟨(show True from trivial)⟩ trivial
   sensitivity := .evidence ⟨(show True from trivial)⟩ trivial
   partialSensitivity := none
-  escapeFrom := some (ℕ : Type)
+  escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Arith.ShortIntervals.BalaA105751TwoIndex
     definition := none
