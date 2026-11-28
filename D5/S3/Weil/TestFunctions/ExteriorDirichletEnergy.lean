@@ -52,8 +52,8 @@ private theorem complement_swap {α : Type*} [MeasurableSpace α] (μ : Measure 
     (∫⁻ y in Iᶜ, g y ∂μ) ≤ ∫⁻ y in Sᶜ, g y ∂μ := by
   have hQ : μ (I ∩ S) ≠ ∞ := ne_top_of_le_ne_top hfinite (measure_mono inter_subset_left)
   have hB : μ (S \ I) ≤ μ (I \ S) := by
-    have hAeq : I \ S = I \ (I ∩ S) := by ext y; simp; tauto
-    have hBeq : S \ I = S \ (I ∩ S) := by ext y; simp; tauto
+    have hAeq : I \ S = I \ (I ∩ S) := by ext y; simp only [mem_diff, mem_inter_iff]; tauto
+    have hBeq : S \ I = S \ (I ∩ S) := by ext y; simp only [mem_diff, mem_inter_iff]; tauto
     rw [hAeq, hBeq,
       measure_sdiff inter_subset_left (hI.inter hS).nullMeasurableSet hQ,
       measure_sdiff inter_subset_right (hI.inter hS).nullMeasurableSet hQ]
@@ -65,8 +65,14 @@ private theorem complement_swap {α : Type*} [MeasurableSpace α] (μ : Measure 
       _ ≤ c * μ (I \ S) := mul_le_mul_left' hB c
       _ = ∫⁻ _y in I \ S, c ∂μ := (setLIntegral_const _ _).symm
       _ ≤ _ := setLIntegral_mono' (hI.diff hS) fun y hy => hin y hy.1
-  have hIc : Iᶜ = (S \ I) ∪ (Iᶜ \ S) := by ext y; simp; tauto
-  have hSc : Sᶜ = (I \ S) ∪ (Iᶜ \ S) := by ext y; simp; tauto
+  have hIc : Iᶜ = (S \ I) ∪ (Iᶜ \ S) := by
+    ext y
+    simp only [mem_compl_iff, mem_union, mem_diff]
+    tauto
+  have hSc : Sᶜ = (I \ S) ∪ (Iᶜ \ S) := by
+    ext y
+    simp only [mem_compl_iff, mem_union, mem_diff]
+    tauto
   have hd1 : Disjoint (S \ I) (Iᶜ \ S) := by rw [disjoint_left]; intro y hy hz; exact hz.2 hy.1
   have hd2 : Disjoint (I \ S) (Iᶜ \ S) := by rw [disjoint_left]; intro y hy hz; exact hz.1 hy.1
   rw [hIc, hSc, lintegral_union (hI.compl.diff hS) hd1,
@@ -101,7 +107,7 @@ theorem radial_complement_lower (κ : ℝ≥0 → ℝ≥0∞) (hκ : Antitone κ
     rw [← lintegral_indicator hI.compl]
     unfold tail
     rw [← lintegral_indicator measurableSet_Ioo.compl]
-    have htrans := lintegral_add_left_eq_self
+    have htrans := lintegral_add_left_eq_self (μ := volume)
       ((Ioo (-(r : ℝ)) r)ᶜ.indicator (fun y : ℝ => κ ‖y‖₊)) (-x)
     convert htrans using 1
     apply lintegral_congr
@@ -137,7 +143,11 @@ theorem twice_exterior_le_energy (κ : ℝ≥0 → ℝ≥0∞) (hκ : Measurable
     simp only [F, radial, nnnorm_sub_rev, normSq_sub_swap]
   have hCross : (∫⁻ x in Sᶜ, ∫⁻ y in S, F x y) = ∫⁻ x in S, ∫⁻ y in Sᶜ, F x y := by
     rw [lintegral_lintegral_swap hFm.aemeasurable]
-    simp_rw [hSym]
+    apply lintegral_congr
+    intro x
+    apply lintegral_congr
+    intro y
+    exact hSym y x
   have hbound : (∫⁻ x in S, ∫⁻ y in Sᶜ, F x y) +
       (∫⁻ x in Sᶜ, ∫⁻ y in S, F x y) ≤ energy κ f := by
     unfold energy
@@ -183,4 +193,8 @@ theorem radial_energy_lower (κ : ℝ≥0 → ℝ≥0∞) (hκ : Antitone κ)
     _ ≤ _ := twice_exterior_le_energy κ hκ.measurable f hf S hS hsupp
 
 end
+#print axioms radial_complement_lower
+#print axioms twice_exterior_le_energy
+#print axioms radial_energy_lower
+
 end D5.S3.Weil.TestFunctions.ExteriorDirichletEnergy

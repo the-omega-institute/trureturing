@@ -240,4 +240,6 @@ theorem support_volume_jump_energy_lower (f : WeilTestFunction)
   simpa only [ENNReal.inv_mul_cancel_left (by norm_num : (2 : ℝ≥0∞) ≠ 0)
     (by norm_num : (2 : ℝ≥0∞) ≠ ∞)] using hHalf
 
+#print axioms support_volume_jump_energy_lower
+
 end D5.S3.Weil.Separator.WeilExteriorSupportEnergy
