@@ -330,6 +330,7 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
         run: |
           bash .github/actions/lean-compile-layer/measure.sh --compile \
+            python3 .github/actions/lean-compile-layer/prepare-phases.py \
             python3 tools/scripts/workflow/ci_checks.py current pr-lean --scope-file "$RUNNER_TEMP/current-lean-plan.json"
       - id: checked
         name: Confirm selected current checks succeeded
