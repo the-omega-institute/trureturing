@@ -69,6 +69,12 @@ the product of two source submonoids. The preregistration records the
 dependent-family template and the missing evidence.
 [Escape audit in #35458](https://github.com/the-omega-institute/trureturing/issues/35458#escape-audit)
 
+The §3.9 audit for `ringEquiv_of_submodule_iso` remains incomplete. Lean checked
+the dependent-family proof with the lifted \(\mathbb F_3^3\) shear. The scoped
+report recorded `declared_unresolved` because source binding could not capture
+the `Fact p.Prime` proof required by the original submodule types.
+[Source-binding evidence in #35458](https://github.com/the-omega-institute/trureturing/issues/35458#issuecomment-7245649753)
+
 ## Triage
 
 ### What the settlement shows
