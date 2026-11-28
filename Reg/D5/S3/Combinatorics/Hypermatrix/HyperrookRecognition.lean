@@ -91,7 +91,8 @@ def family : Registration arena.{u} (type_of% @result.{u}) where
   dependence := dependence
 
 noncomputable def orbitRegistration :
-    Contract.Registration (@result.{u}) (Realization signature.{u}) Type Unit where
+    Contract.Registration.{_, _, _, 0, 0, 0, u+1, 0, 0, 0, 0, 0}
+      (@result.{u}) (Realization signature.{u}) Type Unit where
   unitName := `D5.S3.Combinatorics.Hypermatrix.HyperrookRecognition.result.__information_unit
   realizationName := `Reg.D5.S3.Combinatorics.Hypermatrix.HyperrookRecognition.family
   realizationSource := none
