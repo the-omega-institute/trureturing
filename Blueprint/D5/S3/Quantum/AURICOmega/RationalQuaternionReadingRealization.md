@@ -20,6 +20,8 @@ Choose positive rational parameters A and B in a quaternion algebra. The group c
 
 Choose y with real component 2t − 1. For t below one, take the component of z along 1 − y to be d times (1 − y) divided by 2(1 − t). A perpendicular coordinate fills the remaining square norm 1 − d²/(1 − t). The real component of z is d, which gives the two complementary readings. At t equal to one, d is zero. Take y to be the identity and z to be the unit imaginary quaternion j of square −1. Both readings then equal one half. The group and the kernel may depend on (t, d).
 
+The range of K forces t to be nonnegative. For example, t = −1 and d = 0 satisfy the squared bound, but K(1, y) cannot be negative. The squared bound also cannot simply be dropped. For t = d = 1, separation forces y = 1, whereas the prescribed probe readings would assign both one and zero to K(1, z). This obstruction shows why the unrestricted assertion fails. The theorem supplies a sufficient region for this group construction.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/RationalQuaternionReadingRealization.exists_rational_group_kernel_with_readings`
