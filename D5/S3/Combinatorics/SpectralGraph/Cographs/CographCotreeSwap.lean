@@ -196,7 +196,8 @@ theorem lap_charpoly_iso [Fintype V] [Fintype W] (e : G ≃g H) :
   rw [← hlap]
   exact (Matrix.charpoly_reindex e.toEquiv _).symm
 
-private theorem p4Free_sum {L : SimpleGraph V} {R : SimpleGraph W}
+/-- A disjoint sum of two graphs excluding induced four-vertex paths also excludes them. -/
+theorem p4Free_sum {L : SimpleGraph V} {R : SimpleGraph W}
     (hL : L.IsP4Free) (hR : R.IsP4Free) : (L ⊕g R).IsP4Free := by
   intro a b c d hab hbc hcd hac had hbd
   cases a <;> cases b <;> cases c <;> cases d <;>

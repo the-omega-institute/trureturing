@@ -6,181 +6,238 @@
    utility: none
    digest: Two nonisomorphic disconnected cographs with the same Laplacian polynomial. -/
 
-module
-
-import OmegaBuild.Commands
-public import D5.S3.Combinatorics.Graph.Cographs.CographSeinsche
-public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-import Mathlib.Tactic.FinCases
+import D5.S3.Combinatorics.SpectralGraph.Cographs.CographCotreeSwap
 import Mathlib.Tactic.Ring
 
 /-!
 # A disconnected Laplacian-cospectral cograph pair
 
-The witnesses are the disjoint unions of a triangle with a claw and of a
-three-vertex path with a paw. Their integer Laplacians have the same
-characteristic polynomial. Claw containment distinguishes the graphs.
-
-This is the finite witness for the cotree substitution in Manna, Mandal and
-Tura, Open Problem 14.7. See issue #35187.
+Adding a universal vertex shifts the Laplacian factors off the constant
+line. Combining this shift with the product for a disjoint sum gives a
+polynomial identity for two unions of connected cographs. At seven
+vertices the components are a triangle and a claw versus a path and a paw.
 -/
-
-compile_only_with_mathlib
 
 namespace CographLaplacianPair
 
 open Matrix Polynomial SimpleGraph
+open D5.S3.Combinatorics.SpectralGraph.NormalizedCographCotree
 
-private def graphOfEdges (edges : List (Fin 7 × Fin 7)) : SimpleGraph (Fin 7) :=
-  SimpleGraph.fromRel (fun i j => (i, j) ∈ edges)
+noncomputable section
 
-local instance (edges : List (Fin 7 × Fin 7)) : DecidableRel (graphOfEdges edges).Adj :=
-  fun i j => inferInstanceAs (Decidable (i ≠ j ∧ ((i, j) ∈ edges ∨ (j, i) ∈ edges)))
+attribute [local instance] Classical.propDecidable
 
-private abbrev U : SimpleGraph (Fin 7) :=
-  graphOfEdges [(0, 1), (0, 2), (1, 2), (3, 4), (3, 5), (3, 6)]
+private abbrev emptyGraph (V : Type) : SimpleGraph V := ⊥
+private abbrev clique (V : Type) : SimpleGraph V := ⊤
 
-private abbrev V : SimpleGraph (Fin 7) :=
-  graphOfEdges [(0, 1), (1, 2), (3, 4), (3, 5), (4, 5), (3, 6)]
+private def cone {V : Type} (G : SimpleGraph V) : SimpleGraph (Fin 1 ⊕ V) :=
+  (emptyGraph (Fin 1) ⊕g Gᶜ)ᶜ
 
-private def eigenvalues : Fin 7 → ℤ := ![0, 0, 1, 1, 3, 3, 4]
+private abbrev star (V : Type) := cone (emptyGraph V)
 
-private def spectrumDiagonal : Matrix (Fin 7) (Fin 7) ℤ :=
-  Matrix.diagonal eigenvalues
+private theorem empty_p4Free (V : Type) : (emptyGraph V).IsP4Free := by
+  intro a b c d hab _ _ _ _ _
+  exact hab
 
-private def basisU : Matrix (Fin 7) (Fin 7) ℤ :=
-  !![1, 0, 0, 0, 1, 1, 0;
-  1, 0, 0, 0, -1, 1, 0;
-  1, 0, 0, 0, 0, -2, 0;
-  0, 1, 0, 0, 0, 0, -3;
-  0, 1, 1, 1, 0, 0, 1;
-  0, 1, -1, 1, 0, 0, 1;
-  0, 1, 0, -2, 0, 0, 1]
+private theorem clique_p4Free (V : Type) : (clique V).IsP4Free := by
+  simpa using (empty_p4Free V).compl
 
-private def basisV : Matrix (Fin 7) (Fin 7) ℤ :=
-  !![1, 0, 1, 0, 1, 0, 0;
-  1, 0, 0, 0, -2, 0, 0;
-  1, 0, -1, 0, 1, 0, 0;
-  0, 1, 0, 0, 0, 0, -3;
-  0, 1, 0, 1, 0, 1, 1;
-  0, 1, 0, 1, 0, -1, 1;
-  0, 1, 0, -2, 0, 0, 1]
+private theorem cone_p4Free {V : Type} {G : SimpleGraph V} (h : G.IsP4Free) :
+    (cone G).IsP4Free :=
+  (p4Free_sum (empty_p4Free (Fin 1)) h.compl).compl
 
-private def gramU : Fin 7 → ℤ := ![3, 4, 2, 6, 2, 6, 12]
-private def gramV : Fin 7 → ℤ := ![3, 4, 2, 6, 6, 2, 12]
+private theorem cone_center_adj {V : Type} (G : SimpleGraph V) (v : V) :
+    (cone G).Adj (.inl 0) (.inr v) := by
+  simp [cone, compl_adj]
 
-set_option maxRecDepth 4096 in
-private theorem uCograph : U.IsP4Free := by
-  unfold SimpleGraph.IsP4Free
-  decide +kernel
+private theorem cone_preconnected {V : Type} (G : SimpleGraph V) : (cone G).Preconnected := by
+  have reaches (v : Fin 1 ⊕ V) : (cone G).Reachable (.inl 0) v := by
+    cases v with
+    | inl i => rw [Subsingleton.elim i 0]
+    | inr v => exact (cone_center_adj G v).reachable
+  exact fun u v => (reaches u).symm.trans (reaches v)
 
-set_option maxRecDepth 4096 in
-private theorem vCograph : V.IsP4Free := by
-  unfold SimpleGraph.IsP4Free
-  decide +kernel
+private theorem star_triangle_free {V : Type} (a b c : Fin 1 ⊕ V) :
+    (star V).Adj a b → (star V).Adj b c → ¬ (star V).Adj a c := by
+  cases a <;> cases b <;> cases c <;>
+    simp [cone, compl_adj, Fin.fin_one_eq_zero]
 
-private theorem notConnectedOfCut (G : SimpleGraph (Fin 7))
-    (h : ∀ i j, G.Adj i j → (i.val < 3 ↔ j.val < 3)) : ¬ G.Connected := by
-  intro hc
-  have connected := (G.reachable_iff_reflTransGen 0 3).mp (hc.preconnected 0 3)
-  have stays {j : Fin 7} (walk : Relation.ReflTransGen G.Adj 0 j) : j.val < 3 := by
-    induction walk with
-    | refl => decide
-    | tail _ edge ih => exact (h _ _ edge).mp ih
-  exact (show ¬ (3 : Fin 7).val < 3 by decide) (stays connected)
-
-private theorem uDisconnected : ¬ U.Connected :=
-  notConnectedOfCut U (by decide)
-
-private theorem vDisconnected : ¬ V.Connected :=
-  notConnectedOfCut V (by decide)
-
-set_option maxRecDepth 4096 in
-private theorem vHasNoClaw :
-    ∀ a b c d : Fin 7, ¬ (V.Adj a b ∧ V.Adj a c ∧ V.Adj a d ∧
-      b ≠ c ∧ b ≠ d ∧ c ≠ d ∧ ¬ V.Adj b c ∧ ¬ V.Adj b d ∧ ¬ V.Adj c d) := by
-  decide +kernel
-
-private theorem vNeighborsAdjacent :
-    ∀ a b c d : Fin 7, V.Adj a b → V.Adj a c → V.Adj a d →
-      b ≠ c → b ≠ d → c ≠ d → V.Adj b c ∨ V.Adj b d ∨ V.Adj c d := by
-  intro a b c d hab hac had hbc hbd hcd
-  by_contra h
-  obtain ⟨hn₁, hn₂₃⟩ := not_or.mp h
-  obtain ⟨hn₂, hn₃⟩ := not_or.mp hn₂₃
-  exact vHasNoClaw a b c d ⟨hab, hac, had, hbc, hbd, hcd, hn₁, hn₂, hn₃⟩
-
-private theorem uNotIsoV : ¬ Nonempty (U ≃g V) := by
-  rintro ⟨f⟩
-  obtain h | h | h := vNeighborsAdjacent (f 3) (f 4) (f 5) (f 6)
-    (f.map_adj_iff.mpr (show U.Adj 3 4 by decide))
-    (f.map_adj_iff.mpr (show U.Adj 3 5 by decide))
-    (f.map_adj_iff.mpr (show U.Adj 3 6 by decide))
-    (fun e => (show (4 : Fin 7) ≠ 5 by decide) (f.injective e))
-    (fun e => (show (4 : Fin 7) ≠ 6 by decide) (f.injective e))
-    (fun e => (show (5 : Fin 7) ≠ 6 by decide) (f.injective e))
-  · exact (show ¬ U.Adj 4 5 by decide) (f.map_adj_iff.mp h)
-  · exact (show ¬ U.Adj 4 6 by decide) (f.map_adj_iff.mp h)
-  · exact (show ¬ U.Adj 5 6 by decide) (f.map_adj_iff.mp h)
-
-private theorem det_ne_zero_of_gram {P : Matrix (Fin 7) (Fin 7) ℤ}
-    {d : Fin 7 → ℤ} (h : P.transpose * P = Matrix.diagonal d)
-    (hd : ∀ i, d i ≠ 0) : P.det ≠ 0 := by
-  have hProduct : (P.transpose * P).det ≠ 0 := by
-    rw [h, Matrix.det_diagonal]
-    exact Finset.prod_ne_zero_iff.mpr fun i _ => hd i
-  intro hP
-  apply hProduct
-  rw [Matrix.det_mul, hP, mul_zero]
-
-private theorem spectrumDiagonal_charpoly :
-    spectrumDiagonal.charpoly = (X : ℤ[X]) ^ 2 * (X - 1) ^ 2 * (X - 3) ^ 2 * (X - 4) := by
-  rw [spectrumDiagonal, Matrix.charpoly_diagonal]
-  simp [eigenvalues, Fin.prod_univ_succ]
+/-- Reflect the factors off the constant line and retain one factor X. -/
+private theorem compl_charpoly_of_factor {V : Type} [Fintype V] [Nonempty V]
+    (G : SimpleGraph V) (q : ℤ[X]) (h : lapCharpoly G = X * q) :
+    lapCharpoly Gᶜ =
+      X * ((-1) ^ (Fintype.card V + 1) * q.comp (C (Fintype.card V : ℤ) - X)) := by
+  apply mul_left_cancel₀ (X_sub_C_ne_zero (Fintype.card V : ℤ))
+  have hreflect := compl_charpoly_identity G (Classical.arbitrary V)
+  rw [← lapCharpoly_eq, ← lapCharpoly_eq] at hreflect
+  rw [hreflect, h, mul_comp, X_comp, pow_succ]
   ring
 
-private theorem uCharpoly :
-    (U.lapMatrix ℤ).charpoly = (X : ℤ[X]) ^ 2 * (X - 1) ^ 2 * (X - 3) ^ 2 * (X - 4) := by
-  have hGram : basisU.transpose * basisU = Matrix.diagonal gramU := by
-    ext i j : 1
-    fin_cases i <;> fin_cases j <;> decide
-  have hIntertwine : U.lapMatrix ℤ * basisU = basisU * spectrumDiagonal := by
-    ext i j : 1
-    fin_cases i <;> fin_cases j <;> decide
-  rw [Matrix.charpoly_eq_of_mul_eq_mul (det_ne_zero_of_gram hGram (by decide)) hIntertwine]
-  exact spectrumDiagonal_charpoly
+private theorem sum_charpoly {V W : Type} [Fintype V] [Fintype W]
+    (G : SimpleGraph V) (H : SimpleGraph W) :
+    lapCharpoly (G ⊕g H) = lapCharpoly G * lapCharpoly H := by
+  have h := lapMatrix_charpoly_sum G H
+  rwa [← lapCharpoly_eq, ← lapCharpoly_eq, ← lapCharpoly_eq] at h
 
-private theorem vCharpoly :
-    (V.lapMatrix ℤ).charpoly = (X : ℤ[X]) ^ 2 * (X - 1) ^ 2 * (X - 3) ^ 2 * (X - 4) := by
-  have hGram : basisV.transpose * basisV = Matrix.diagonal gramV := by
-    ext i j : 1
-    fin_cases i <;> fin_cases j <;> decide
-  have hIntertwine : V.lapMatrix ℤ * basisV = basisV * spectrumDiagonal := by
-    ext i j : 1
-    fin_cases i <;> fin_cases j <;> decide
-  rw [Matrix.charpoly_eq_of_mul_eq_mul (det_ne_zero_of_gram hGram (by decide)) hIntertwine]
-  exact spectrumDiagonal_charpoly
+private theorem empty_charpoly (V : Type) [Fintype V] :
+    lapCharpoly (emptyGraph V) = X ^ Fintype.card V := by
+  rw [lapCharpoly_eq, lapMatrix_bot, charpoly_zero]
 
-private theorem lapMatrix_decider_irrel (G : SimpleGraph (Fin 7)) (d d' : DecidableRel G.Adj) :
-    @SimpleGraph.lapMatrix (Fin 7) ℤ inferInstance G d inferInstance inferInstance =
-      @SimpleGraph.lapMatrix (Fin 7) ℤ inferInstance G d' inferInstance inferInstance := by
-  have h : d = d' := funext fun i => funext fun j => Subsingleton.elim (d i j) (d' i j)
-  subst d'
-  rfl
+/-- The universal vertex adds its order as a root and shifts the remaining
+factors off the constant line by one. -/
+private theorem cone_charpoly {V : Type} [Fintype V] [Nonempty V]
+    (G : SimpleGraph V) (q : ℤ[X]) (h : lapCharpoly G = X * q) :
+    lapCharpoly (cone G) =
+      X * (X - C (1 + (Fintype.card V : ℤ))) * q.comp (X - 1) := by
+  have hsum : lapCharpoly ((emptyGraph (Fin 1)) ⊕g Gᶜ) =
+      X * (X * ((-1) ^ (Fintype.card V + 1) *
+        q.comp (C (Fintype.card V : ℤ) - X))) := by
+    rw [sum_charpoly, empty_charpoly, compl_charpoly_of_factor G q h]
+    simp
+  have hsign : (-1 : ℤ[X]) ^ (1 + Fintype.card V + 1) *
+      (-1) ^ (Fintype.card V + 1) = -1 := by
+    rw [← pow_add, show 1 + Fintype.card V + 1 + (Fintype.card V + 1) =
+      2 * (Fintype.card V + 1) + 1 by omega, pow_succ, pow_mul]
+    simp
+  have hshift : C (Fintype.card V : ℤ) - (C (1 + (Fintype.card V : ℤ)) - X) =
+      (X - 1 : ℤ[X]) := by
+    simp only [map_add, map_one]
+    ring
+  rw [cone, compl_charpoly_of_factor _ _ hsum]
+  simp only [Fintype.card_sum, Fintype.card_fin, Nat.cast_add, Nat.cast_one,
+    mul_comp, X_comp, pow_comp, neg_comp, one_comp, comp_assoc, sub_comp, C_comp, hshift]
+  calc
+    _ = X * (((-1) ^ (1 + Fintype.card V + 1) * (-1) ^ (Fintype.card V + 1)) *
+        (C (1 + (Fintype.card V : ℤ)) - X) * q.comp (X - 1)) := by ring
+    _ = _ := by rw [hsign]; ring
 
-open Classical in
+private theorem clique_charpoly (m : ℕ) :
+    lapCharpoly (clique (Fin (m + 1))) = X * (X - C (m + 1 : ℤ)) ^ m := by
+  have h : lapCharpoly (emptyGraph (Fin (m + 1))) = X * X ^ m := by
+    rw [empty_charpoly, Fintype.card_fin, pow_succ, mul_comm]
+  have hp := compl_charpoly_of_factor (emptyGraph (Fin (m + 1))) _ h
+  simp only [compl_bot, Fintype.card_fin, Nat.cast_add, Nat.cast_one, pow_comp, X_comp] at hp
+  have hsign : (-1 : ℤ[X]) ^ (m + 1 + 1) = (-1) ^ m := by
+    rw [pow_succ, pow_succ]
+    ring
+  rw [hp, hsign, ← mul_pow, neg_one_mul, neg_sub]
+
+private theorem star_charpoly (m : ℕ) :
+    lapCharpoly (star (Fin (m + 1))) =
+      X * (X - C (1 + (m + 1 : ℤ))) * (X - 1) ^ m := by
+  have h : lapCharpoly (emptyGraph (Fin (m + 1))) = X * X ^ m := by
+    rw [empty_charpoly, Fintype.card_fin, pow_succ, mul_comm]
+  simpa only [Fintype.card_fin, Nat.cast_add, Nat.cast_one, pow_comp, X_comp] using
+    cone_charpoly (emptyGraph (Fin (m + 1))) _ h
+
+private abbrev UVertices (k : ℕ) := Fin (k + 3) ⊕ (Fin 1 ⊕ Fin (k + 3))
+private abbrev VVertices (k : ℕ) := (Fin 1 ⊕ Fin (k + 2)) ⊕ (Fin 1 ⊕ (Fin 1 ⊕ Fin (k + 2)))
+
+private abbrev leftGraph (k : ℕ) : SimpleGraph (UVertices k) :=
+  clique (Fin (k + 3)) ⊕g star (Fin (k + 3))
+
+private abbrev rightBase (k : ℕ) : SimpleGraph (Fin 1 ⊕ Fin (k + 2)) :=
+  emptyGraph (Fin 1) ⊕g clique (Fin (k + 2))
+
+private abbrev rightGraph (k : ℕ) : SimpleGraph (VVertices k) :=
+  star (Fin (k + 2)) ⊕g cone (rightBase k)
+
+/-- A clique and a star balance a smaller star and a cone over a clique
+with one isolated vertex. The factor identity holds at every size. -/
+private theorem pair_charpoly (k : ℕ) :
+    lapCharpoly (leftGraph k) = lapCharpoly (rightGraph k) := by
+  have hBase : lapCharpoly (rightBase k) =
+      X * (X * (X - C (k + 1 + 1 : ℤ)) ^ (k + 1)) := by
+    rw [sum_charpoly, empty_charpoly, clique_charpoly (k + 1)]
+    simp
+  have hCone := cone_charpoly (rightBase k) _ hBase
+  simp only [Fintype.card_sum, Fintype.card_fin, Nat.cast_add, Nat.cast_one,
+    mul_comp, pow_comp, sub_comp, X_comp, C_comp] at hCone
+  rw [sum_charpoly (clique _) (star _), sum_charpoly (star _) (cone _),
+    clique_charpoly (k + 2), star_charpoly (k + 2), star_charpoly (k + 1), hCone]
+  push_cast
+  have shift : (X - 1 - C (k + 1 + 1 : ℤ) : ℤ[X]) = X - C (k + 3 : ℤ) := by
+    rw [show (k + 3 : ℤ) = k + 1 + 1 + 1 by ring]
+    simp only [map_add, map_one]
+    ring
+  rw [show (k + 2 + 1 : ℤ) = k + 3 by ring,
+    show (1 + (k + 3 : ℤ)) = k + 4 by ring,
+    show (1 + (k + 1 + 1 : ℤ)) = k + 3 by ring,
+    show (1 + (1 + (k + 2 : ℤ))) = k + 4 by ring, shift,
+    show k + 2 = (k + 1) + 1 by omega, pow_succ (X - C (k + 3 : ℤ)),
+    pow_succ (X - 1 : ℤ[X])]
+  ring
+
+/-- An isomorphism cannot map a vertex of the smaller left component into
+a larger connected right component. Restricting its inverse would inject
+that entire right component into the smaller component. -/
+private theorem left_maps_left {A B C D : Type} [Fintype A] [Fintype D]
+    {G : SimpleGraph A} {H : SimpleGraph B} {G' : SimpleGraph C} {H' : SimpleGraph D}
+    (e : G ⊕g H ≃g G' ⊕g H') (hH' : H'.Preconnected) (hcard : Fintype.card A < Fintype.card D)
+    (a : A) : ∃ c : C, e (.inl a) = .inl c := by
+  cases he : e (.inl a) with
+  | inl c => exact ⟨c, rfl⟩
+  | inr d =>
+    have preimage (v : D) : ∃ u : A, e.symm (.inr v) = .inl u := by
+      cases hv : e.symm (.inr v) with
+      | inl u => exact ⟨u, rfl⟩
+      | inr w =>
+        have hr : (G' ⊕g H').Reachable (e (.inl a)) (e (e.symm (.inr v))) := by
+          rw [he, e.apply_symm_apply]
+          exact (hH' d v).map Embedding.sumInr.toHom
+        have hab := Iso.reachable_iff.mp hr
+        rw [hv] at hab
+        exact (not_reachable_sum_inl_inr _ _ hab).elim
+    choose f hf using preimage
+    have hfInj : Function.Injective f := by
+      intro u v huv
+      exact Sum.inr.inj (e.symm.injective ((hf u).trans ((congrArg Sum.inl huv).trans (hf v).symm)))
+    exact (hcard.not_ge (Fintype.card_le_of_injective f hfInj)).elim
+
+private theorem pair_not_iso (k : ℕ) : ¬ Nonempty (leftGraph k ≃g rightGraph k) := by
+  rintro ⟨e⟩
+  change (clique (Fin (k + 3)) ⊕g star (Fin (k + 3))) ≃g
+    (star (Fin (k + 2)) ⊕g cone (rightBase k)) at e
+  have image (a : Fin (k + 3)) := left_maps_left e (cone_preconnected (rightBase k))
+    (by simp; omega) a
+  let a : Fin (k + 3) := ⟨0, by omega⟩
+  let b : Fin (k + 3) := ⟨1, by omega⟩
+  let c : Fin (k + 3) := ⟨2, by omega⟩
+  obtain ⟨a', ha⟩ := image a
+  obtain ⟨b', hb⟩ := image b
+  obtain ⟨c', hc⟩ := image c
+  have adj {u v : Fin (k + 3)} {u' v' : Fin 1 ⊕ Fin (k + 2)}
+      (hu : e (.inl u) = .inl u') (hv : e (.inl v) = .inl v') (hne : u.val ≠ v.val) :
+      (star (Fin (k + 2))).Adj u' v' := by
+    have h := e.map_adj_iff.mpr (show (leftGraph k).Adj (.inl u) (.inl v) from
+      (top_adj u v).mpr (fun eq => hne (congrArg Fin.val eq)))
+    rwa [hu, hv] at h
+  exact star_triangle_free a' b' c' (adj ha hb (by simp [a, b]))
+    (adj hb hc (by simp [b, c])) (adj ha hc (by simp [a, c]))
+
 /-- Two nonisomorphic disconnected seven-vertex cographs with equal integer
 Laplacian characteristic polynomials. -/
-public theorem exists_disconnected_cograph_lapCospectral_pair :
+theorem exists_disconnected_cograph_lapCospectral_pair :
     ∃ U V : SimpleGraph (Fin 7),
       U.IsP4Free ∧ V.IsP4Free ∧ ¬ U.Connected ∧ ¬ V.Connected ∧
       ¬ Nonempty (U ≃g V) ∧ (U.lapMatrix ℤ).charpoly = (V.lapMatrix ℤ).charpoly := by
-  have h : (U.lapMatrix ℤ).charpoly = (V.lapMatrix ℤ).charpoly :=
-    uCharpoly.trans vCharpoly.symm
-  have hU := lapMatrix_decider_irrel U (Classical.decRel U.Adj) inferInstance
-  have hV := lapMatrix_decider_irrel V (Classical.decRel V.Adj) inferInstance
-  exact ⟨U, V, uCograph, vCograph, uDisconnected, vDisconnected, uNotIsoV,
-    (congrArg Matrix.charpoly hU).trans (h.trans (congrArg Matrix.charpoly hV).symm)⟩
+  let eU : UVertices 0 ≃ Fin 7 := Fintype.equivFinOfCardEq (by simp)
+  let eV : VVertices 0 ≃ Fin 7 := Fintype.equivFinOfCardEq (by simp)
+  let f := (Iso.comap eU.symm (leftGraph 0)).symm
+  let g := (Iso.comap eV.symm (rightGraph 0)).symm
+  have hU : (leftGraph 0).IsP4Free :=
+    p4Free_sum (clique_p4Free _) (cone_p4Free (empty_p4Free _))
+  have hV : (rightGraph 0).IsP4Free :=
+    p4Free_sum (cone_p4Free (empty_p4Free _))
+      (cone_p4Free (p4Free_sum (empty_p4Free _) (clique_p4Free _)))
+  refine ⟨_, _, hU.comap eU.symm, hV.comap eV.symm,
+    fun hc => not_connected_sum (f.connected_iff.mpr hc),
+    fun hc => not_connected_sum (g.connected_iff.mpr hc), ?_, ?_⟩
+  · rintro ⟨iso⟩
+    exact pair_not_iso 0 ⟨(f.trans iso).trans g.symm⟩
+  · rw [← lapCharpoly_eq, ← lapCharpoly_eq, ← lap_charpoly_iso f, ← lap_charpoly_iso g]
+    exact pair_charpoly 0
+
+end
 
 end CographLaplacianPair

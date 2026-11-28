@@ -35,8 +35,9 @@ internal sealed class MannaMandalTuraLaplacianCospectralityDocument : IScribeDoc
                     + "DL = 2nI − 2J − L. Both Laplacians vanish on the constant line. "
                     + "On the quotient by that line their operators differ by the reflection x ↦ 2n − x. "
                     + "The determinant identity removes one copy of the constant-line factor and "
-                    + "preserves all other multiplicities. This is Theorem 9.1 and Corollary 9.2(c) "
-                    + "of the survey, printed pp. 17–18."))),
+                    + "preserves all other multiplicities. The survey gives the spectrum formula "
+                    + "in Theorem 9.1 on printed p. 17 and the fixed-order equivalence in Corollary "
+                    + "9.2(c) on printed p. 18."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cograph-laplacian-cospectrality-result"),
@@ -53,7 +54,13 @@ internal sealed class MannaMandalTuraLaplacianCospectralityDocument : IScribeDoc
                         + "members of a connected comparison are connected.")),
                     Paragraph(Text("The disjoint union of a triangle with a three-leaf star and the "
                         + "disjoint union of a three-vertex path with a paw are nonisomorphic disconnected "
-                        + "cographs with the same Laplacian characteristic polynomial. At any rooted occurrence "
+                        + "cographs with the same Laplacian characteristic polynomial. More generally, "
+                        + "for a at least three, take the clique of order a and the star of order a + 1. "
+                        + "On the other side take the star of order a and the graph obtained by adjoining "
+                        + "a universal vertex to a clique of order a − 1 and one isolated vertex. "
+                        + "Adding a universal vertex shifts the factors off the constant line by one "
+                        + "and adds a root at the new graph order. The products of the two component "
+                        + "polynomials agree on both sides. At any rooted occurrence "
                         + "of the first unsigned seven-leaf hierarchy, replace it by the second with the "
                         + "same root operation. Disjoint sum preserves the polynomial by the block "
                         + "determinant product. Complementation reflects the polynomial on the quotient "

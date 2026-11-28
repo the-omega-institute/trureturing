@@ -129,7 +129,8 @@ public theorem reflected_charpoly_identity (M N : Matrix V V ℤ) (a : V) (c k :
   rw [hdetA] at h
   simpa only [charpoly] using h
 
-private theorem compl_charpoly_identity (G : SimpleGraph V) [DecidableRel G.Adj] (a : V) :
+/-- Complement reflection with the constant-line factors kept explicit. -/
+public theorem compl_charpoly_identity (G : SimpleGraph V) [DecidableRel G.Adj] (a : V) :
     (X - C (Fintype.card V : ℤ)) * (Gᶜ.lapMatrix ℤ).charpoly =
       X * ((-1) ^ Fintype.card V *
         (G.lapMatrix ℤ).charpoly.comp (C (Fintype.card V : ℤ) - X)) :=

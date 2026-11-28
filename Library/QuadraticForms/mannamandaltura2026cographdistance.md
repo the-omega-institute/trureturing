@@ -41,10 +41,15 @@ The first sentence, printed p. 23 of [arXiv:2611.06981v1](https://arxiv.org/pdf/
 
 > Do almost all cographs have a Laplacian-cospectral (equivalently, by Corollary 9.2(c), distance Laplacian-cospectral) mate?
 
-Theorem 9.1, printed p. 17, gives the distance-Laplacian spectrum of a
+Theorem 9.1 gives the distance-Laplacian spectrum of a
 connected cograph of order $n \ge 2$. It has a zero on constants and the
 eigenvalues $2n-\mu_i$ for the ordinary Laplacian eigenvalues on the
-orthogonal complement of the constants, with multiplicity. Corollary
-9.2(c), printed p. 18, gives the equivalence for pairs of connected
-cographs of the same order. The second sentence of Open Problem 14.7 asks
+orthogonal complement of the constants, with multiplicity.
+[Theorem 9.1, printed p. 17](https://arxiv.org/pdf/2611.06981v1#page=17)
+
+Corollary 9.2(c) gives the equivalence for pairs of connected cographs of
+the same order.
+[Corollary 9.2(c), printed p. 18](https://arxiv.org/pdf/2611.06981v1#page=18)
+
+The second sentence of Open Problem 14.7 asks
 which cographs are determined by their $L$-, $Q$-, $D$- or $S$-spectrum.
