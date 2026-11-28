@@ -74,9 +74,18 @@ internal sealed class DetourDistanceDocument : IScribeDocumentDefinition
                 + "Collisions force integer midpoints and force k to be selected when an index d+2k "
                 + "is selected. Consecutive selected indices therefore have a common odd gap, "
                 + "and index d is excluded. For n at most d the largest feasible interval gives "
-                + "the least order when d is at least three. For n greater than d, a pair with "
-                + "an odd prime gap straddling d is maximal when d is at least three. For d equal "
-                + "to two a prime-indexed singleton on the tail supplies a maximal set of order two.",
+                + "the least order when d is at least three. For 3 ≤ d < n, the proof chooses "
+                + "an odd prime p and a pair a, b = a+p with 1 ≤ a < d < b ≤ n, a of the same "
+                + "parity as d, a ≤ p, and b+p > n. Since a is below d and b has parity opposite "
+                + "to d, the pair avoids the mixed-index closure trigger. Any feasible progression "
+                + "containing the pair has positive gap dividing p. Gap 1 would include the "
+                + "forbidden index d. With gap p, a and b exhaust the progression because "
+                + "a−p ≤ 0 and b+p > n. For d = 2 and n ≥ 1, the proof chooses an odd prime p "
+                + "with n+2 < 2p and p ≤ n+2. The upper bound places the positive index p−2 on "
+                + "the tail, with p = 3 giving index 1 when n = 1. Any feasible progression of "
+                + "at least two terms has first index s and gap c = s+2. Containing p−2 then "
+                + "forces c to divide p. Since c > 1, the gap must be p and the second index "
+                + "2p−2 exceeds n. Thus the singleton supplies a maximal set of order two.",
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("alsinai-ahmed-lollipop-lower-detour-number"),

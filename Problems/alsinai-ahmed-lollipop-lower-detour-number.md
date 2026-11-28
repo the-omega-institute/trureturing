@@ -49,9 +49,19 @@ sources recorded in the preregistration. [Issue #35518](https://github.com/the-o
    including the obstruction at $k=0$.
 3. Successive gaps in a feasible set of at least two tail indices are
    equal and odd. When $n\le d$, the maximal feasible tail is
-   $1,\ldots,\min(n,d-1)$. When $d\ge3$ and $n>d$, an odd
-   prime gap straddling $d$ gives a maximal pair. When $d=2$, a
-   prime-based construction gives a maximal singleton.
+   $1,\ldots,\min(n,d-1)$. When $3\le d<n$, choose an odd prime $p$ and
+   a pair $a,b=a+p$ with $1\le a<d<b\le n$, $a\equiv d\pmod{2}$,
+   $a\le p$, and $b+p>n$. Since $a$ is below $d$ and $b$ has parity opposite
+   to $d$, the pair avoids the mixed-index closure trigger. Any feasible
+   progression containing the pair has positive gap dividing $p$. Gap $1$
+   would include the forbidden index $d$. With gap $p$, the pair exhausts
+   the progression because $a-p\le0$ and $b+p>n$.
+   When $d=2$ and $n\ge1$, choose an odd prime $p$ with $n+2<2p$ and
+   $p\le n+2$. The upper bound places the positive singleton index $p-2$
+   on the tail, with $p=3$ giving index $1$ when $n=1$. Any feasible
+   progression of at least two terms has first index $s$ and gap $c=s+2$,
+   so containing $p-2$ forces $c$ to divide $p$. Since $c>1$, we have $c=p$,
+   and the second index $2p-2$ exceeds $n$. The singleton is therefore maximal.
 
 ## Falsifier
 
