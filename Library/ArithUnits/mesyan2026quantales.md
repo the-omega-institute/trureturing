@@ -5,7 +5,7 @@ year: 2026
 title: Quantales Arising From Rings
 doi: 10.48550/arXiv.2611.31109
 url: https://arxiv.org/abs/2611.31109v1
-claim: Question 36 asks whether a nonunital (semi)ring can have a unital quantale of additive submonoids and asks for a classification.
+claim: Question 33 asks about reconstructing unital rings from additive-submonoid quantales in odd prime characteristic. Question 36 asks when such quantales of nonunital (semi)rings have a unit.
 strata_touched: []
 license: citation-only
 triage: anchor

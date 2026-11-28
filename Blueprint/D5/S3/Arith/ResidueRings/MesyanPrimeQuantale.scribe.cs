@@ -19,7 +19,7 @@ internal sealed class MesyanPrimeQuantaleDocument : IScribeDocumentDefinition
             AssessedProvenance.FromRepo(LibraryNoteRef.Create(Source)),
             Blocks(
                 Paragraph(Text("Let R and S be associative unital rings of prime characteristics p and q, "
-                    + "respectively. Their carriers can lie in different universes. The rings may be noncommutative "
+                    + "respectively. The carrier universe levels u and v are independent. The rings may be noncommutative "
                     + "and have infinite dimension over their prime fields. AddSubmonoid denotes the lattice of all "
                     + "additive submonoids, ordered by inclusion. "
                     + "Its product is the least additive submonoid containing the ordered pairwise products. "
