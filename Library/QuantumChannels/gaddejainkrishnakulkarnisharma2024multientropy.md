@@ -10,6 +10,7 @@ strata_touched:
   - D5/S3/Quantum/Information/MultiEntropyPositivityRefutation
   - D5/S3/Quantum/Information/MultiEntropy/CQReplicaCoarseGraining
   - D5/S3/Quantum/Information/MultiEntropy/TripartiteReplicaCoarseGraining
+  - D5/S3/Quantum/Information/MultiEntropy/TripartiteReplicaSaturation
 license: citation-only
 triage: anchor
 ---
@@ -90,3 +91,25 @@ Priority beyond the reviewed sources remains undetermined.
 [Tasuki, §2.3](https://arxiv.org/html/2611.34715v1#S2.SS3) ·
 [Bourin and Lee](https://arxiv.org/abs/1911.10573v1) ·
 [Watrous](https://arxiv.org/abs/quant-ph/0411077v1)
+
+## Equality for all three mergers
+
+Section 1.2 asks whether tripartite coarse graining saturates exactly
+when the two merged parties have zero mutual information. For every
+normalized finite tripartite pure state and integer replica order
+$n\ge2$, equality in the original moment inequality is equivalent to
+factorization of the reduced density on the merged pair into its two
+marginals. The same condition characterizes equality in the
+absolute-moment bound. For finite states the product condition is
+equivalent to zero mutual information.
+
+Writing $G=VV^\dagger$, Schur triangularization bounds the trace of
+$(PG)^n$ by the power sum of the column norms through scalar Jensen.
+Equality forces the triangular matrix to be diagonal. Normality of
+$PG$ and uniqueness of the positive square root give $PG=GP$.
+The Gram entries are tensor powers of the merged marginal, so
+invariance under cycling the labels of one party forces factorization.
+Conversely, factorization gives commutation and $P^n=I$ gives the
+original moment equality. The argument permits singular marginal states.
+
+[Gadde et al., §1.2](https://arxiv.org/html/2308.16247v1#S1.SS2)
