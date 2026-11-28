@@ -50,5 +50,19 @@ internal sealed class FiniteStateWorkCapacityRefutationDocument : IScribeDocumen
                     + "is at most log S plus J times log lambda. Here delta is the product of the stage "
                     + "floors and lambda equals M minus (M minus one) times delta, so one is at most lambda "
                     + "and lambda is strictly below M. The bound holds for every deterministic block list."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("fixed-engine-work-rate-gap"),
+                DeclarationHandle.Create(Module + ".finiteTime_workRate_limsup_lt"),
+                H("A fixed finite-time engine has a strict work-rate gap"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Take any positive block length and finite alphabet with at least two symbols. "
+                    + "Each stage has its own nonempty finite memory, a finite Gibbs-balanced generator "
+                    + "at fixed dimensionless energies, and a nonnegative interaction time. The row kernel "
+                    + "is its matrix exponential and each stage preserves all inactive memory coordinates. "
+                    + "The reversible half-time kernel gives a uniform full-time diagonal floor equal to "
+                    + "the minimum normalized Gibbs probability of the stage. For any initial joint "
+                    + "memory law and deterministic one-sided tape, the limsup of mean extracted work "
+                    + "per symbol in units of kT is strictly below the log alphabet size. The strict "
+                    + "ceiling depends on the engine."))), DescribeRole.Theorem))));
 }

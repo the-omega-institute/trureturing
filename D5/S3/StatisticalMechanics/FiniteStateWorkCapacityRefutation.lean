@@ -13,6 +13,8 @@ public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.Logic.Equiv.Prod
 public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.EReal.Basic
+public import Mathlib.Order.LiminfLimsup
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -731,7 +733,7 @@ variable {A : Type*} [Fintype A] [DecidableEq A]
 variable {m : ℕ} [Nonempty R] [Fintype R] [DecidableEq R]
 
 /-- The ceiling for the work per symbol is uniform over input prefixes of the fixed engine. -/
-theorem workRate_eventually_le (hm : 0 < m) (hA : 1 < Fintype.card A)
+private theorem workRate_eventually_le (hm : 0 < m) (hA : 1 < Fintype.card A)
     (stages : List (Ratchet ((Fin m → A) × R))) (a : A)
     (μ : R → ℝ) (hμ : ∀ u, 0 ≤ μ u) (hμsum : ∑ u, μ u = 1) :
     ∃ ceiling : ℝ, ceiling < Real.log (Fintype.card A : ℝ) ∧
@@ -783,7 +785,7 @@ def finiteTimeStages [Nonempty A] {L : ℕ} (S : Fin L → Type*)
 
 /-- The physical finite-time engine has an eventual work-rate ceiling strictly below the
 log alphabet size, uniformly in the input prefix. -/
-theorem finiteTime_workRate_eventually_le (hm : 0 < m) (hA : 1 < Fintype.card A)
+private theorem finiteTime_workRate_eventually_le (hm : 0 < m) (hA : 1 < Fintype.card A)
     (a : A) {L : ℕ} (S : Fin L → Type*)
     [∀ r, Fintype (S r)] [∀ r, DecidableEq (S r)] [∀ r, Nonempty (S r)]
     (G : (r : Fin L) → Generator ((Fin m → A) × S r))
@@ -797,7 +799,70 @@ theorem finiteTime_workRate_eventually_le (hm : 0 < m) (hA : 1 < Fintype.card A)
   let _ : Nonempty A := ⟨a⟩
   exact workRate_eventually_le hm hA (finiteTimeStages S G τ hτ) a μ hμ hμsum
 
+/-- The first J aligned blocks of a deterministic one-sided tape. -/
+def alignedBlocks (tape : ℕ → A) (m J : ℕ) : List (Fin m → A) :=
+  List.ofFn fun i : Fin J => fun j : Fin m => tape (m * i.val + j.val)
+
+/-- Even on an arbitrary deterministic tape, the fixed finite-time engine's limsup of
+mean extracted work per symbol is strictly below the log alphabet size. -/
+theorem finiteTime_workRate_limsup_lt (hm : 0 < m) (hA : 1 < Fintype.card A)
+    (a : A) {L : ℕ} (S : Fin L → Type*)
+    [∀ r, Fintype (S r)] [∀ r, DecidableEq (S r)] [∀ r, Nonempty (S r)]
+    (G : (r : Fin L) → Generator ((Fin m → A) × S r))
+    (τ : Fin L → ℝ) (hτ : ∀ r, 0 ≤ τ r)
+    (μ : ((r : Fin L) → S r) → ℝ) (hμ : ∀ u, 0 ≤ μ u) (hμsum : ∑ u, μ u = 1)
+    (tape : ℕ → A) :
+    let stages := @finiteTimeStages A _ _ m ⟨a⟩ L S _ _ _ G τ hτ
+    Filter.limsup (fun J : ℕ =>
+      ((meanWork (stages.map Ratchet.toCycle) (alignedBlocks tape m J) (fun _ => a) μ /
+        ((m : ℝ) * (J : ℝ)) : ℝ) : EReal)) Filter.atTop <
+      (Real.log (Fintype.card A : ℝ) : EReal) := by
+  dsimp only
+  obtain ⟨ceiling, hceiling, h⟩ :=
+    finiteTime_workRate_eventually_le hm hA a S G τ hτ μ hμ hμsum
+  refine lt_of_le_of_lt ?_ (EReal.coe_lt_coe hceiling)
+  apply (Filter.limsup_le_iff (f := Filter.atTop)).2
+  intro y hy
+  obtain ⟨z, hz, hzy⟩ := EReal.exists_between_coe_real hy
+  obtain ⟨N, hN⟩ := h (z - ceiling) (sub_pos.mpr (EReal.coe_lt_coe_iff.mp hz))
+  filter_upwards [Filter.eventually_ge_atTop N] with J hJ
+  refine lt_of_le_of_lt (EReal.coe_le_coe ?_) hzy
+  have hlen : (alignedBlocks tape m J).length = J := by simp [alignedBlocks]
+  simpa only [hlen, show ceiling + (z - ceiling) = z by ring] using
+    hN (alignedBlocks tape m J) (hlen.symm ▸ hJ)
+
 end WorkRate
+
+/--
+info: 'D5.S3.StatisticalMechanics.FiniteStateWorkCapacityRefutation.blockRestriction_colSum_le'
+depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms blockRestriction_colSum_le
+/--
+info: 'D5.S3.StatisticalMechanics.FiniteStateWorkCapacityRefutation.physical_pathSum'
+depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms physical_pathSum
+/--
+info: 'D5.S3.StatisticalMechanics.FiniteStateWorkCapacityRefutation.tapePathProbability_sum'
+depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tapePathProbability_sum
+/--
+info: 'D5.S3.StatisticalMechanics.FiniteStateWorkCapacityRefutation.meanWork_le'
+depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms meanWork_le
+/--
+info: 'D5.S3.StatisticalMechanics.FiniteStateWorkCapacityRefutation.finiteTime_workRate_limsup_lt'
+depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms finiteTime_workRate_limsup_lt
 
 end
 
