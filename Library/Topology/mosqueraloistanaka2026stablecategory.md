@@ -2066,3 +2066,34 @@ mod-two homology and the same cycle-rank bound. Question 6.3 remains
 open in general.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
 [Strong collapses](https://arxiv.org/abs/0907.2954)
+
+## A finite relative core for a block of bounded cycle rank
+
+Let a biconnected dual block of a triangulated PL `d`-ball have cycle
+rank `r ≥ 2`. Fix any one of its facets. The block strongly collapses
+relative to that facet onto a pure induced subcomplex with at most
+`d + 4r − 3` vertices and `5r − 3` facets. A rank-five block in
+dimension four therefore reduces to at most 21 vertices and 22 facets.
+
+Retain the prescribed facet and the facets of dual degree at least
+three. The sum of the excess degrees over two is `2r − 2`, so at most
+`2r − 1` dual vertices are selected. Each dual path between selected
+facets whose interior has degree two is traversed by a link cycle.
+Its endpoints share the `d − 1` vertices of that cycle's centre.
+Ordering the selected facets along a spanning tree of these paths
+bounds their vertex union by `d + 1 + 2(2r − 2)`. Each vertex outside
+this union occurs only on one path, by connected supports. A vertex
+of the link centre dominates it and belongs to the retained union.
+Deleting the dominated vertices gives the induced subcomplex.
+
+On a path with at least three dual edges, the surviving vertices of
+its simplicial link segment belong to the two end facets. Every
+surviving link edge is in one of those facets. A path with two dual
+edges can contribute one internal facet. Suppression of degree-two
+vertices preserves cycle rank, so there are at most `3r − 2` such
+paths, including direct edges. This gives the facet bound. Lean
+checks the extension of the colouring and the resulting cover
+under the local fold and exceptional-edge hypotheses. The
+relative retraction transports the two-colour problem on a prescribed
+interface in both directions. The finite-core reduction is a paper
+argument and leaves the rank-five local colouring question open.
