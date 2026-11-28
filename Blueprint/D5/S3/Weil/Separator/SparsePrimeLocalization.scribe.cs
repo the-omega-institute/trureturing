@@ -9,7 +9,7 @@ internal sealed class SparsePrimeLocalizationDocument : IScribeDocumentDefinitio
     private const string Prefix = "D5/S3/Weil/Separator/SparsePrimeLocalization.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Five narrow source cells select exactly four possible logarithmic prime shifts.",
+        "Five narrow source cells confine the logarithmic prime samples to four dyadic shifts.",
         H("Dyadic localization of the Weil prime term"),
         Blocks(
             Describe.Lean(
