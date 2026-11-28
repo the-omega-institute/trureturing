@@ -42,19 +42,7 @@ Lean statement: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.secondFor
 
 The pairing of the normal with the derivative of a tangent frame vector.
 
-**Theorem 1.4 (Pullback metric in the Hermitian frame).**
-
-Lean statement: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.metric4_eq_gram`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.metric4_eq_gram` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-At each positive definite chart point the ambient pullback equals the Gram matrix of the Hermitian frame.
-
-**Theorem 1.5 (Outward normal differential).**
+**Theorem 1.4 (Outward normal differential).**
 
 Lean statement: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.immersion4_shape_derivative`
 
@@ -66,7 +54,7 @@ Lean statement: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.immersion
 
 When n > 0, the derivative of the outward normal at a positive definite chart point is the ambient shape operator applied to the differential of the scaled immersion.
 
-**Theorem 1.6 (Second form from the ambient shape).**
+**Theorem 1.5 (Second form from the ambient shape).**
 
 Lean statement: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.secondForm4_eq_shape`
 
@@ -78,7 +66,7 @@ Lean statement: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.secondFor
 
 When n > 0 at a positive definite chart point, each second form entry is minus the pairing of its first frame vector with the ambient shape applied to its second frame vector.
 
-**Theorem 1.7 (Scalar curvature from the ambient shape).**
+**Theorem 1.6 (Scalar curvature from the ambient shape).**
 
 Lean statement: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.scalarCurvature_metric4_eq_shape`
 
@@ -94,7 +82,6 @@ When n > 0 at a positive definite chart point, the scalar curvature of the actua
 
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.immersion4_shape_derivative`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.metric4`
-- Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.metric4_eq_gram`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.scalarCurvature_metric4_eq_shape`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.secondForm4`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.secondForm4_eq_shape`

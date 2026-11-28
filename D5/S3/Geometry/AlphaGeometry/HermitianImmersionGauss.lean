@@ -430,33 +430,5 @@ theorem coordinate_shape_gauss {n : ℕ} (C : OrientedImmersion n) (hn : 0 < n) 
 
 end OrientedImmersion
 
-section
-variable {m : ℕ}
-private lemma christoffel_congr_nhds (g h : (Fin m → ℝ) → (Matrix (Fin m) (Fin m) ℝ)) (x : (Fin m → ℝ)) (heq : g =ᶠ[𝓝 x] h)
-    (k i j : Fin m) : christoffel g x k i j = christoffel h x k i j := by
-  have hd (a b : Fin m) : fderiv ℝ (fun t => g t a b) x = fderiv ℝ (fun t => h t a b) x := by
-    have hh : (fun t => g t a b) =ᶠ[𝓝 x] (fun t => h t a b) := heq.mono (fun _ hz => congrArg (fun A : (Matrix (Fin m) (Fin m) ℝ) => A a b) hz)
-    exact hh.fderiv_eq
-  unfold christoffel
-  rw [heq.eq_of_nhds]
-  simp_rw [hd]
-private lemma christoffel_eventually_congr (g h : (Fin m → ℝ) → (Matrix (Fin m) (Fin m) ℝ)) (x : (Fin m → ℝ)) (heq : g =ᶠ[𝓝 x] h)
-    (k i j : Fin m) :
-    (fun t => christoffel g t k i j) =ᶠ[𝓝 x] (fun t => christoffel h t k i j) := by
-  filter_upwards [heq.eventuallyEq_nhds] with t ht
-  exact christoffel_congr_nhds g h t ht k i j
-private lemma ricci_congr_nhds (g h : (Fin m → ℝ) → (Matrix (Fin m) (Fin m) ℝ)) (x : (Fin m → ℝ)) (heq : g =ᶠ[𝓝 x] h)
-    (i j : Fin m) : ricci g x i j = ricci h x i j := by
-  have hd (a b c : Fin m) :
-      fderiv ℝ (fun t => christoffel g t a b c) x = fderiv ℝ (fun t => christoffel h t a b c) x :=
-    (christoffel_eventually_congr g h x heq a b c).fderiv_eq
-  unfold ricci
-  simp_rw [hd,christoffel_congr_nhds g h x heq]
-theorem scalarCurvature_congr_nhds (g h : (Fin m → ℝ) → (Matrix (Fin m) (Fin m) ℝ)) (x : (Fin m → ℝ)) (heq : g =ᶠ[𝓝 x] h) :
-    scalarCurvature g x = scalarCurvature h x := by
-  unfold scalarCurvature
-  rw [heq.eq_of_nhds]
-  simp_rw [ricci_congr_nhds g h x heq]
-end
 
 end D5.S3.Geometry.AlphaGeometry.HermitianImmersionGauss

@@ -31,7 +31,7 @@ private lemma pairing_symm {n : ℕ} (U V : Herm n) :
     pairing n U V = pairing n V U :=
   herm_inner_symm U.val V.val
 
-def s6 {n : ℕ} (Y : Herm n) : ℝ := pairing n (cube Y) (cube Y)
+private def s6 {n : ℕ} (Y : Herm n) : ℝ := pairing n (cube Y) (cube Y)
 
 private lemma s6_eq_moment {n : ℕ} (Y : Herm n) :
     s6 Y = ∑ i, Y.property.isHermitian.eigenvalues i ^ 6 := by
@@ -50,7 +50,7 @@ private lemma s6_pos {n : ℕ} (hn : 0 < n) (Y : Herm n) (hY : Y.val.PosDef) :
   · let : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
     exact Finset.univ_nonempty
 
-def normal4 {n : ℕ} (Y : Herm n) : Herm n :=
+private def normal4 {n : ℕ} (Y : Herm n) : Herm n :=
   (Real.sqrt (s6 Y))⁻¹ • cube Y
 
 -- Reuse the existing derivative of the cube on the real Hermitian space.
@@ -146,7 +146,7 @@ def metric4 {n : ℕ} (x : Coordinates n) : Matrix (Fin (n ^ 2 - 1)) (Fin (n ^ 2
     (fderiv ℝ (alphaEmbed4 ∘ rho) x (Pi.single i 1))
     (fderiv ℝ (alphaEmbed4 ∘ rho) x (Pi.single j 1))
 
-lemma metric4_eq_gram {n : ℕ} (x : Coordinates n)
+private lemma metric4_eq_gram {n : ℕ} (x : Coordinates n)
     (hx : (rho x).PosDef) :
     metric4 x =
       Matrix.of (fun i j => herm_inner (coordinateFrame x i).val (coordinateFrame x j).val) := by
@@ -293,7 +293,7 @@ theorem scalarCurvature_metric4_eq_shape {n : ℕ} (hn : 0 < n) (x : Coordinates
   have he : metric4 =ᶠ[𝓝 x] C.rootMetric := by
     filter_upwards [(positive_chart_open n).mem_nhds hx] with t ht
     exact metric4_eq_gram t ht
-  rw [HermitianImmersionGauss.scalarCurvature_congr_nhds _ _ _ he]
+  rw [scalarCurvature_congr_nhds _ _ _ he]
   exact C.coordinate_shape_gauss hn x hx (shape4 (root4 (rhoH x)))
     (shape4_kills_normal _ (chartRoot_s6_pos hn x hx))
     (fun v => (immersion4_shape_derivative hn x v hx).symm)

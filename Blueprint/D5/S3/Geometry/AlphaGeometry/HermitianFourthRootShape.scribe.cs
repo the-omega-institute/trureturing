@@ -25,8 +25,6 @@ internal sealed class HermitianFourthRootShapeDocument : IScribeDocumentDefiniti
             Node("secondForm4", "Second fundamental form",
                 "The pairing of the normal with the derivative of a tangent frame vector.",
                 DescribeRole.Definition),
-            Node("metric4_eq_gram", "Pullback metric in the Hermitian frame",
-                "At each positive definite chart point the ambient pullback equals the Gram matrix of the Hermitian frame."),
             Node("immersion4_shape_derivative", "Outward normal differential",
                 "When n > 0, the derivative of the outward normal at a positive definite chart point is the ambient shape operator applied to the differential of the scaled immersion."),
             Node("secondForm4_eq_shape", "Second form from the ambient shape",

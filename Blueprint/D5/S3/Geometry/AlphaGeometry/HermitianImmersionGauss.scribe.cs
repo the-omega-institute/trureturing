@@ -21,9 +21,7 @@ internal sealed class HermitianImmersionGaussDocument : IScribeDocumentDefinitio
             Node("rootMetric", "Induced metric",
                 "The Gram matrix of the immersion's derivatives along the coordinate basis.", DescribeRole.Definition),
             Node("coordinate_shape_gauss", "Gauss identity",
-                "At a point of the region in positive dimension, the scalar curvature equals the square of the ambient shape trace minus the trace of its square."),
-            Node("scalarCurvature_congr_nhds", "Local dependence of scalar curvature",
-                "Two coordinate metrics agreeing on a neighborhood of a point have equal scalar curvature there.")),
+                "At a point of the region in positive dimension, the scalar curvature equals the square of the ambient shape trace minus the trace of its square.")),
         []));
 
     private static DocumentBlock Node(

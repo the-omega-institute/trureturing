@@ -633,6 +633,46 @@ lemma jordan_conjugation {n : ℕ} (e : (Matrix (Fin n) (Fin n) ℂ) ≃⋆ₐ[�
   change e Y.val * e (e.symm V.val) + e (e.symm V.val) * e Y.val = _
   rw [e.apply_symm_apply]
 
+/-- For positive definite `Y`, the Jordan operator `V ↦ Y * V + V * Y` is injective. -/
+lemma positive_jordan_injective {n : ℕ}
+    (Y : selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) (hY : Y.val.PosDef) :
+    Function.Injective (jordan Y) := by
+  apply (LinearMap.ker_eq_bot).mp
+  apply LinearMap.ker_eq_bot'.mpr
+  intro V hV
+  have hV' : jordan Y V = 0 := hV
+  let e := Unitary.conjStarAlgAut ℂ (Matrix (Fin n) (Fin n) ℂ)
+    hY.isHermitian.eigenvectorUnitary
+  let ec := hermitianConj e
+  let D := diagonalH hY.isHermitian.eigenvalues
+  have hEY : ec D = Y := by
+    apply Subtype.ext
+    exact hY.isHermitian.spectral_theorem.symm
+  let z := ec.symm V
+  have hzker : jordan D z = 0 := by
+    apply ec.injective
+    have hc := congrArg (fun f : Module.End ℝ (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) => f V)
+      (jordan_conjugation e D)
+    change ec (jordan D (ec.symm V)) = jordan (ec D) V at hc
+    rw [hEY, hV'] at hc
+    simpa only [map_zero] using hc
+  let c := readoutEquiv n
+  have he := congrArg
+    (fun f : (Fin n × Fin n → ℝ) →ₗ[ℝ] (Fin n × Fin n → ℝ) => f (c z))
+    (diagonal_conjugated_jordan hY.isHermitian.eigenvalues)
+  change c (jordan D (c.symm (c z))) = _ at he
+  rw [c.symm_apply_apply, hzker, map_zero] at he
+  have hcz : c z = 0 := by
+    ext ⟨i,j⟩
+    have hij := congrFun he (i,j)
+    have hij' : (hY.isHermitian.eigenvalues i + hY.isHermitian.eigenvalues j) *
+        c z (i,j) = 0 := by
+      simpa [Matrix.toLin'_apply, Matrix.mulVec, dotProduct, Matrix.diagonal] using hij.symm
+    exact (mul_eq_zero.mp hij').resolve_left
+      (ne_of_gt (add_pos (hY.eigenvalues_pos i) (hY.eigenvalues_pos j)))
+  have hz : z = 0 := c.injective (by simpa only [map_zero] using hcz)
+  exact ec.symm.injective (by simpa only [map_zero] using hz)
+
 private lemma jordan_trace {n : ℕ} (Y : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) :
     LinearMap.trace ℝ ((selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) (jordan Y).toLinearMap = 2*n*∑ i, Y.property.isHermitian.eigenvalues i := by
   let e := Unitary.conjStarAlgAut ℂ ((Matrix (Fin n) (Fin n) ℂ)) Y.property.isHermitian.eigenvectorUnitary

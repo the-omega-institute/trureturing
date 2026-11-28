@@ -36,45 +36,6 @@ private lemma pow4_hasFDerivAt {n : ℕ} (Y : Herm n) :
     HasFDerivAt pow4 (pow4Deriv Y) Y :=
   (square_hasFDerivAt (square Y)).comp Y (square_hasFDerivAt Y)
 
-private lemma jordan_diagonal_injective {n : ℕ} (y : Fin n → ℝ)
-    (hy : ∀ i, 0 < y i) : Function.Injective (jordan (diagonalH y)) := by
-  intro V W hVW
-  apply (readoutEquiv n).injective
-  funext p
-  have hcoord (H : Herm n) :
-      readoutEquiv n (jordan (diagonalH y) H) p =
-        (y p.1 + y p.2) * readoutEquiv n H p := by
-    have h := congrArg
-      (fun L : Module.End ℝ (Fin n × Fin n → ℝ) => L (readoutEquiv n H) p)
-      (diagonal_conjugated_jordan y)
-    simpa only [LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply,
-      ContinuousLinearMap.coe_coe,
-      Matrix.toLin'_apply, Matrix.mulVec_diagonal] using h
-  have h := congrArg (fun H : Herm n => readoutEquiv n H p) hVW
-  rw [hcoord V, hcoord W] at h
-  exact mul_left_cancel₀ (ne_of_gt (add_pos (hy p.1) (hy p.2))) h
-
-private lemma jordan_injective {n : ℕ} (Y : Herm n) (hY : Y.val.PosDef) :
-    Function.Injective (jordan Y) := by
-  let hH : Y.val.IsHermitian := Y.property.isHermitian
-  let e := Unitary.conjStarAlgAut ℂ (Matrix (Fin n) (Fin n) ℂ) hH.eigenvectorUnitary
-  let E := hermitianConj e
-  have hYeq : E (diagonalH hH.eigenvalues) = Y :=
-    Subtype.ext hH.spectral_theorem.symm
-  have hconj := jordan_conjugation e (diagonalH hH.eigenvalues)
-  change E.conj (jordan (diagonalH hH.eigenvalues)).toLinearMap =
-    (jordan (E (diagonalH hH.eigenvalues))).toLinearMap at hconj
-  rw [hYeq] at hconj
-  intro V W hVW
-  have h : E (jordan (diagonalH hH.eigenvalues) (E.symm V)) =
-      E (jordan (diagonalH hH.eigenvalues) (E.symm W)) := by
-    change (E.conj (jordan (diagonalH hH.eigenvalues)).toLinearMap) V =
-      (E.conj (jordan (diagonalH hH.eigenvalues)).toLinearMap) W
-    rw [hconj]
-    exact hVW
-  exact E.symm.injective
-    (jordan_diagonal_injective _ hY.eigenvalues_pos (E.injective h))
-
 private lemma square_posdef {n : ℕ} (Y : Herm n) (hY : Y.val.PosDef) :
     (square Y).val.PosDef := by
   change (Y.val ^ 2).PosDef
@@ -84,8 +45,8 @@ private lemma square_posdef {n : ℕ} (Y : Herm n) (hY : Y.val.PosDef) :
 private def pow4Equiv {n : ℕ} (Y : Herm n) (hY : Y.val.PosDef) :
     Herm n ≃L[ℝ] Herm n :=
   (LinearEquiv.ofInjectiveEndo (pow4Deriv Y).toLinearMap
-    ((jordan_injective (square Y) (square_posdef Y hY)).comp
-      (jordan_injective Y hY))).toContinuousLinearEquiv
+    ((positive_jordan_injective (square Y) (square_posdef Y hY)).comp
+      (positive_jordan_injective Y hY))).toContinuousLinearEquiv
 
 private lemma pow4_contDiff (n : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (@pow4 n) :=
   (square_contDiff n).comp (square_contDiff n)

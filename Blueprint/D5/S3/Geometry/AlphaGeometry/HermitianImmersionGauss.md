@@ -42,22 +42,9 @@ Lean statement: `D5/S3/Geometry/AlphaGeometry/HermitianImmersionGauss.coordinate
 
 At a point of the region in positive dimension, the scalar curvature equals the square of the ambient shape trace minus the trace of its square.
 
-**Theorem 1.4 (Local dependence of scalar curvature).**
-
-Lean statement: `D5/S3/Geometry/AlphaGeometry/HermitianImmersionGauss.scalarCurvature_congr_nhds`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/AlphaGeometry/HermitianImmersionGauss.scalarCurvature_congr_nhds` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Two coordinate metrics agreeing on a neighborhood of a point have equal scalar curvature there.
-
 ## References
 
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianImmersionGauss.OrientedImmersion`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianImmersionGauss.coordinate_shape_gauss`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianImmersionGauss.rootMetric`
-- Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianImmersionGauss.scalarCurvature_congr_nhds`
 - Dependency: [D5/S3/Geometry/AlphaGeometry/HermitianCubeDerivative](HermitianCubeDerivative.md)
