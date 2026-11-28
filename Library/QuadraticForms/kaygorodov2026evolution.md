@@ -5,7 +5,7 @@ year: 2026
 title: "Evolution algebras: a survey of results and a list of open problems"
 doi: 10.48550/arXiv.2610.22248
 url: https://arxiv.org/abs/2610.22248v1
-claim: "Conjecture 4 asks for the simple complex evolution-algebra automorphism maximum max{n!, n(2^n-1)}; Theorem 4 and Conjecture 3 concern perfect algebra automorphisms; Question 46 asks whether dense square forces uniqueness of a Hilbert natural orthonormal basis; Question 14 asks whether an infinite natural-basis quotient can coexist with finite full automorphisms; Question 31 asks about realizing arbitrary linear algebraic groups as full evolution-algebra automorphism groups or group schemes; Question 12 asks whether intrinsic heredity is preserved by direct sums."
+claim: "Conjecture 4 asks for the simple complex evolution-algebra automorphism maximum max{n!, n(2^n-1)}; Theorem 4 and Conjecture 3 concern perfect algebra automorphisms; Question 46 asks whether dense square forces uniqueness of a Hilbert natural orthonormal basis; Question 14 asks whether an infinite natural-basis quotient can coexist with finite full automorphisms; Question 31 asks about realizing arbitrary linear algebraic groups as full evolution-algebra automorphism groups or group schemes; Question 12 asks whether intrinsic heredity is preserved by tensor products and direct sums."
 strata_touched:
   - D5/S3/QuadraticForms/EvolutionAlgebras/SimpleEvolutionAutomorphismMaximum
   - D5/S3/QuadraticForms/EvolutionAlgebras/FiniteAutomorphismsInfiniteNaturalBases
@@ -16,6 +16,7 @@ strata_touched:
   - D5/S3/QuadraticForms/EvolutionAlgebras/EvolutionAutomorphismTangentBridge
   - D5/S3/QuadraticForms/EvolutionAlgebras/AlgebraicGroupRealizationRefutation
   - D5/S3/QuadraticForms/EvolutionAlgebras/DirectSumHeredityRefutation
+  - D5/S3/QuadraticForms/EvolutionAlgebras/TensorProductHeredityRefutation
   - D5/S3/QuadraticForms/EvolutionAlgebras/DerivationRadicalQuotient
 license: citation-only
 triage: anchor
@@ -148,6 +149,15 @@ is repository-derived. It uses rational hereditary factors of dimensions four
 and three whose direct sum contains a subalgebra with no intrinsic natural basis.
 The characterization, graph-detection, tensor-product and ideal clauses remain
 open in this result.
+
+## Question 12: tensor products
+
+The tensor-product clause in [Question 12](https://arxiv.org/html/2610.22248v1#Thmquestion12)
+is formalized in `D5/S3/QuadraticForms/EvolutionAlgebras/TensorProductHeredityRefutation`.
+The two factors are the same two-dimensional hereditary algebra over the
+field with two elements. Their algebraic tensor product contains a
+multiplication-closed subspace in which all squares vanish and one mixed
+product is nonzero. Such a subspace admits no natural basis.
 
 ## Zero-annihilator derivations and simple ideals
 
