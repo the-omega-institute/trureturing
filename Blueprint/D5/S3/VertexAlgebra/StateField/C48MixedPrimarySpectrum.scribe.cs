@@ -44,6 +44,14 @@ internal sealed class C48MixedPrimarySpectrumDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text("For the normalized Jacobi four-form operator F = −(Q − C), the Ward contractions give C = (8/88941)(F + (325/8)Id)(F − (3/8)Id). The two factors kill the D* image and the common kernel, respectively, and the polynomial acts by 104725/8 on the B* image."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("c48-jacobi-four-form-bracket-sign"),
+                DeclarationHandle.Create(Source + "bracket_eq_or_eq_neg_of_jacobiOperator_eq"),
+                H("Recovering the primary product up to sign"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Two Ward-normalized primary brackets with the same Jacobi operator have equal Gram operators. Their adjoints differ by an isometry T of P. The two cyclic pairings imply that T commutes with the commutator of the first bracket actions. The mixed factorization and invertibility of Q then give commutation with every W(u). In dimension at least three, these identities force T to be scalar, and preservation of the bilinear form forces the scalar to be 1 or −1."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("c48-mixed-primary-jacobi-full-rank"),
                 DeclarationHandle.Create(Source + "jacobi_full_rank_c48"),
                 H("Exact Jacobi rank"),
