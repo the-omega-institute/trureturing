@@ -62,7 +62,7 @@ private theorem complement_swap {α : Type*} [MeasurableSpace α] (μ : Measure 
     calc
       _ ≤ ∫⁻ _y in S \ I, c ∂μ := setLIntegral_mono' (hS.diff hI) fun y hy => hout y hy.2
       _ = c * μ (S \ I) := setLIntegral_const _ _
-      _ ≤ c * μ (I \ S) := mul_le_mul_of_nonneg_left hB (zero_le c)
+      _ ≤ c * μ (I \ S) := mul_le_mul_of_nonneg_left hB zero_le
       _ = ∫⁻ _y in I \ S, c ∂μ := (setLIntegral_const _ _).symm
       _ ≤ _ := setLIntegral_mono' (hI.diff hS) fun y hy => hin y hy.1
   have hIc : Iᶜ = (S \ I) ∪ (Iᶜ \ S) := by
@@ -113,7 +113,9 @@ theorem radial_complement_lower (κ : ℝ≥0 → ℝ≥0∞) (hκ : Antitone κ
     apply lintegral_congr
     intro y
     have hm : y ∈ Iᶜ ↔ -x + y ∈ (Ioo (-(r : ℝ)) r)ᶜ := by
-      simp only [I, mem_compl_iff, mem_Ioo]; constructor <;> intro h <;> contrapose! h <;> constructor <;> linarith [h.1, h.2]
+      simp only [I, mem_compl_iff, mem_Ioo]
+      constructor <;> intro h <;> contrapose! h <;>
+        constructor <;> linarith [h.1, h.2]
     by_cases hy : y ∈ Iᶜ
     · rw [indicator_of_mem hy, indicator_of_mem (hm.mp hy)]
       unfold radial
@@ -192,7 +194,7 @@ theorem radial_energy_lower (κ : ℝ≥0 → ℝ≥0∞) (hκ : Antitone κ)
         ∫⁻ y in Sᶜ, radial κ x y) := by
       exact mul_le_mul_of_nonneg_left
         (lintegral_mono fun x => mul_le_mul_of_nonneg_left
-          (radial_complement_lower κ hκ S hS x r hvol) (zero_le _)) (zero_le _)
+          (radial_complement_lower κ hκ S hS x r hvol) zero_le) zero_le
     _ ≤ _ := twice_exterior_le_energy κ hκ.measurable f hf S hS hsupp
 
 end

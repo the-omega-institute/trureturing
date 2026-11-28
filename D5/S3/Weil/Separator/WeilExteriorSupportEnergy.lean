@@ -236,7 +236,7 @@ theorem support_volume_jump_energy_lower (f : WeilTestFunction)
     extendedJumpKernel extendedJumpKernel_antitone (f : ℝ → ℂ) f.continuous.measurable
       S hS hsupp r hvol
   rw [extended_tail_eq_native r hr, hMass, extended_radial_energy_eq f] at h
-  have hHalf := mul_le_mul_of_nonneg_left h (zero_le ((2 : ℝ≥0∞)⁻¹))
+  have hHalf := mul_le_mul_of_nonneg_left h (show (0 : ℝ≥0∞) ≤ (2 : ℝ≥0∞)⁻¹ from zero_le)
   simpa only [ENNReal.inv_mul_cancel_left (by norm_num : (2 : ℝ≥0∞) ≠ 0)
     (by norm_num : (2 : ℝ≥0∞) ≠ ∞)] using hHalf
 
