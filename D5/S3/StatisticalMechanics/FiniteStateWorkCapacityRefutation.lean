@@ -1,10 +1,10 @@
 /- GID: D5/S3/StatisticalMechanics/FiniteStateWorkCapacityRefutation
    generality: G
    mirror-B: D5/B/S3/StatisticalMechanics/FiniteStateWorkCapacityRefutation
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: none
-   digest: The physical path sum of a finite fixed-energy cascade has a strict work bound. -/
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/StatisticalMechanics/FiniteStateWorkCapacityRefutation.claim; result=D5/S3/StatisticalMechanics/FiniteStateWorkCapacityRefutation.result; claim=D5/S3/StatisticalMechanics/FiniteStateWorkCapacityRefutation.claim
+   digest: A constant tape has full work capacity and every fixed finite-time engine falls short. -/
 
 module
 
@@ -463,7 +463,8 @@ private def gibbsWeight (Q : Cycle X) (x : X) : ℝ :=
 variable [Nonempty X]
 
 private theorem gibbsWeight_pos (Q : Cycle X) (x : X) : 0 < gibbsWeight Q x :=
-  div_pos (Real.exp_pos _) (Finset.sum_pos (fun _ _ => Real.exp_pos _) Finset.univ_nonempty)
+  div_pos (Real.exp_pos _)
+    (Finset.sum_pos (fun _ _ => Real.exp_pos _) Finset.univ_nonempty)
 
 omit [Nonempty X] in
 private theorem gibbsWeight_le_square_diagonal (Q : Cycle X)
@@ -834,7 +835,141 @@ theorem finiteTime_workRate_limsup_lt (hm : 0 < m) (hA : 1 < Fintype.card A)
 end WorkRate
 
 
+section Reset
+
+open scoped Matrix.Norms.Operator
+
+variable [Fintype X] [Nonempty X]
+
+private def resetProb (energy : X → ℝ) (x : X) : ℝ :=
+  Real.exp (-energy x) / ∑ y, Real.exp (-energy y)
+
+private theorem resetProb_pos (energy : X → ℝ) (x : X) : 0 < resetProb energy x :=
+  div_pos (Real.exp_pos _)
+    (Finset.sum_pos (fun y _ => Real.exp_pos (-energy y)) Finset.univ_nonempty)
+
+private theorem resetProb_sum (energy : X → ℝ) : ∑ x, resetProb energy x = 1 := by
+  unfold resetProb
+  rw [← Finset.sum_div, div_self]
+  exact (Finset.sum_pos (fun y _ => Real.exp_pos (-energy y)) Finset.univ_nonempty).ne'
+
+private def resetMatrix (energy : X → ℝ) : Matrix X X ℝ :=
+  fun _ y => resetProb energy y
+
+variable [DecidableEq X]
+
+private def resetGenerator (energy : X → ℝ) : Generator X where
+  energy := energy
+  rates := resetMatrix energy - 1
+  offDiagonal_nonneg x y hxy := by
+    simpa [Matrix.sub_apply, Matrix.one_apply, hxy, resetMatrix] using
+      (resetProb_pos energy y).le
+  rowSum_zero x := by
+    change (∑ y : X, (resetProb energy y - (1 : Matrix X X ℝ) x y)) = 0
+    simp [Finset.sum_sub_distrib, resetProb_sum, Matrix.one_apply]
+  balance x y := by
+    by_cases h : x = y
+    · subst y
+      rfl
+    · simp only [Matrix.sub_apply, Matrix.one_apply, ite_eq_right h, ite_eq_right (Ne.symm h),
+        sub_zero, resetMatrix, resetProb]
+      ring
+
+omit [Nonempty X] in
+private theorem exp_smul_idempotent_real (Q : Matrix X X ℝ) (hQ : IsIdempotentElem Q)
+    (t : ℝ) : NormedSpace.exp (t • Q) = 1 + (Real.exp t - 1) • Q := by
+  have hs := NormedSpace.expSeries_summable' (𝕂 := ℝ) t
+  have hs' : Summable (fun k : ℕ => (((k + 1).factorial : ℝ)⁻¹) * t ^ (k + 1)) := by
+    simpa only [smul_eq_mul] using (summable_nat_add_iff 1).mpr hs
+  have ht : (∑' k : ℕ, (((k + 1).factorial : ℝ)⁻¹) * t ^ (k + 1)) = Real.exp t - 1 := by
+    rw [Real.exp_eq_exp_ℝ, congrFun (NormedSpace.exp_eq_tsum ℝ) t, hs.tsum_eq_zero_add]
+    simp [smul_eq_mul]
+  ext x y
+  have hseries := exp_hasSum_entry (t • Q) x y
+  have hcoeff (k : ℕ) :
+      (((k + 1).factorial : ℝ)⁻¹) * ((t • Q) ^ (k + 1)) x y =
+        (((k + 1).factorial : ℝ)⁻¹ * t ^ (k + 1)) * Q x y := by
+    rw [smul_pow, hQ.pow_succ_eq, Matrix.smul_apply, smul_eq_mul, mul_assoc]
+  rw [← hseries.tsum_eq, hseries.summable.tsum_eq_zero_add]
+  simp_rw [hcoeff]
+  rw [hs'.tsum_mul_right, ht]
+  simp
+
+private theorem resetKernel (energy : X → ℝ) (t : ℝ) :
+    NormedSpace.exp (t • (resetGenerator energy).rates) =
+      Real.exp (-t) • (1 : Matrix X X ℝ) + (1 - Real.exp (-t)) • resetMatrix energy := by
+  let P := resetMatrix energy
+  have hP : IsIdempotentElem P := by
+    ext x y
+    change (∑ z, resetProb energy z * resetProb energy y) = resetProb energy y
+    rw [← Finset.sum_mul, resetProb_sum, one_mul]
+  have hsmul : t • (resetGenerator energy).rates = (-t) • (1 - P) := by
+    change t • (P - 1) = _
+    module
+  rw [hsmul, exp_smul_idempotent_real _ hP.one_sub]
+  module
+
+end Reset
+
+section OneStage
+
+variable [Fintype B] [DecidableEq B] [Fintype R] [DecidableEq R]
+
+private def pathMean [Fintype X] [DecidableEq X] (cycles : List (Cycle X)) (x : X) : ℝ :=
+  ∑ p : Path X cycles.length, pathProbability cycles x p * pathWork cycles x p
+
+private theorem pathMean_cons [Fintype X] [DecidableEq X] (cycle : Cycle X)
+    (cycles : List (Cycle X)) (x : X) :
+    pathMean (cycle :: cycles) x =
+      ∑ y, cycle.kernel x y * (cycle.work x y + pathMean cycles y) := by
+  have hmass (y : X) : (∑ p, pathProbability cycles y p) = 1 := by
+    have h := pathSum_eq_mulVec 0 cycles y (1 : X → ℝ)
+    rw [Matrix.one_vecMul_of_mem_rowStochastic (cycleProduct_zero_stochastic cycles)] at h
+    simpa using h
+  change (∑ p : X × Path X cycles.length, _) = _
+  rw [Fintype.sum_prod_type]
+  apply Finset.sum_congr rfl
+  intro y _
+  simp only [pathProbability, pathWork]
+  simp_rw [mul_assoc, ← Finset.mul_sum, mul_add, Finset.sum_add_distrib,
+    ← Finset.sum_mul, hmass, one_mul, pathMean]
+  exact mul_add _ _ _
+
+private theorem oneStage_pathMean [Subsingleton R] (cycle : Cycle (B × R))
+    (b : B) (r : R) (J : ℕ) (x : B × R) :
+    pathMean (tapeCycles [cycle] (List.replicate J b)) x =
+      (J : ℝ) * (∑ y, cycle.kernel (b, r) y * cycle.work (b, r) y) := by
+  induction J generalizing x with
+  | zero => simp [tapeCycles, pathMean, pathWork]
+  | succ J ih =>
+    rw [List.replicate_succ, tapeCycles]
+    change pathMean (loadBlock b :: cycle :: tapeCycles [cycle] (List.replicate J b)) x = _
+    rw [pathMean_cons]
+    simp only [loadBlock, Cycle.work, sub_self, zero_add, ite_mul, one_mul, zero_mul,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    rw [show x.2 = r from Subsingleton.elim _ _, pathMean_cons]
+    simp_rw [ih]
+    conv_lhs =>
+      simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul,
+        Matrix.sum_row_of_mem_rowStochastic cycle.stochastic, one_mul]
+    rw [Nat.cast_succ, add_mul, one_mul]
+    exact add_comm _ _
+
+private theorem oneStage_meanWork [Subsingleton R] (cycle : Cycle (B × R))
+    (b initialBlock : B) (r : R) (μ : R → ℝ) (hμ : ∑ u, μ u = 1) (J : ℕ) :
+    meanWork [cycle] (List.replicate J b) initialBlock μ =
+      (J : ℝ) * (∑ y, cycle.kernel (b, r) y * cycle.work (b, r) y) := by
+  unfold meanWork
+  rw [Fintype.sum_prod_type]
+  simp only [tapePathProbability, tapePathWork, mul_assoc, ← Finset.mul_sum]
+  change (∑ u, μ u * pathMean (tapeCycles [cycle] (List.replicate J b)) (initialBlock, u)) = _
+  simp_rw [oneStage_pathMean cycle b r J, ← Finset.sum_mul, hμ, one_mul]
+
+end OneStage
+
 section Capacity
+
+universe u
 
 variable {A : Type u} [Fintype A] [DecidableEq A]
 
@@ -897,13 +1032,17 @@ private theorem classCapacity_le [Nonempty A] {m s : ℕ} (hm : 0 < m)
   have hJ' : (0 : ℝ) < J := by exact_mod_cast (Nat.zero_lt_succ N).trans_le hJ
   have hNJ : (N : ℝ) ≤ J := by exact_mod_cast (Nat.le_succ N).trans hJ
   have hs : Real.log (s : ℝ) ≤ ε * m * J :=
-    ((div_lt_iff₀ (mul_pos hε hm')).mp (hN.trans_le hNJ)).le
+    by simpa only [mul_comm (ε * (m : ℝ))] using
+      ((div_lt_iff₀ (mul_pos hε hm')).mp (hN.trans_le hNJ)).le
   let stages := finiteTimeStages E.val.memory E.val.generator E.val.time E.val.time_nonneg
   have hw := meanWork_le stages (alignedBlocks tape m J)
     (fun _ => Classical.choice ‹Nonempty A›) E.val.initial E.val.initial_nonneg E.val.initial_sum hB
   dsimp only at hw
   have hlog := Real.log_le_log (zero_lt_one.trans_le hw.1) hw.2.1.le
-  rw [hcard, Nat.cast_pow, Real.log_pow] at hlog
+  have hlogB : Real.log (Fintype.card (Fin m → A) : ℝ) =
+      m * Real.log (Fintype.card A : ℝ) := by
+    rw [hcard, Nat.cast_pow, Real.log_pow]
+  rw [hlogB] at hlog
   have hmemo : Real.log (Fintype.card ((r : Fin E.val.stageCount) → E.val.memory r) : ℝ)
       ≤ Real.log s :=
     Real.log_le_log (by exact_mod_cast Fintype.card_pos) (by exact_mod_cast E.property)
@@ -938,7 +1077,229 @@ private theorem not_attainsCapacity_of_constant [Nonempty A] (hA : 1 < Fintype.c
     (u := fun J : ℕ => (E.val.workRate (fun _ => a) J : EReal))
   exact (hliminf.trans_lt hgap).not_ge ((hE (fun _ => a)).symm ▸ hcap)
 
+open scoped Matrix.Norms.Operator
+
+private def resetEnergy {X : Type*} [DecidableEq X] (b : X) (height : ℝ) (x : X) : ℝ :=
+  if x = b then 0 else height
+
+private theorem sum_excluding_point {X : Type*} [Fintype X] [DecidableEq X] (b : X)
+    (x y : ℝ) : (∑ a : X, if a = b then x else y) = x + ((Fintype.card X : ℝ) - 1) * y := by
+  have hcard : 0 < Fintype.card X := Fintype.card_pos_iff.mpr ⟨b⟩
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ b)]
+  have hsum : (∑ a ∈ (Finset.univ : Finset X).erase b, (if a = b then x else y)) =
+      ∑ _a ∈ (Finset.univ : Finset X).erase b, y := by
+    exact Finset.sum_congr rfl fun a ha => ite_eq_right (Finset.ne_of_mem_erase ha)
+  rw [hsum, Finset.sum_const, nsmul_eq_mul, Finset.card_erase_of_mem (Finset.mem_univ b),
+    Finset.card_univ, Nat.cast_sub (Nat.one_le_of_lt hcard)]
+  simp [add_comm]
+
+private theorem resetProb_at_point {X : Type*} [Fintype X] [DecidableEq X] (b : X)
+    (height : ℝ) :
+    resetProb (resetEnergy b height) b =
+      1 / (1 + ((Fintype.card X : ℝ) - 1) * Real.exp (-height)) := by
+  unfold resetProb
+  have h (x : X) : Real.exp (-resetEnergy b height x) =
+      if x = b then 1 else Real.exp (-height) := by
+    by_cases hx : x = b <;> simp [resetEnergy, hx]
+  simp only [h, eq_self, ite_true, sum_excluding_point]
+
+private def resetEngine [Nonempty A] (m : ℕ) (b : Fin m → A) (height t : ℝ) (ht : 0 ≤ t) :
+    EngineClass A m 1 :=
+  ⟨{ stageCount := 1
+     memory := fun _ => PUnit.{u + 1}
+     generator := fun _ => resetGenerator (resetEnergy (b, (PUnit.unit : PUnit.{u + 1})) height)
+     time := fun _ => t
+     time_nonneg := fun _ => ht
+     initial := fun _ => 1
+     initial_nonneg := fun _ => zero_le_one
+     initial_sum := by simp }, by simp⟩
+
+private theorem resetEngine_workRate [Nonempty A] {m J : ℕ} (hm : 0 < m) (hJ : 0 < J)
+    (a : A) (height t : ℝ) (ht : 0 ≤ t) :
+    let b : Fin m → A := fun _ => a
+    let x₀ : (Fin m → A) × PUnit.{u + 1} := (b, PUnit.unit)
+    let p := resetProb (resetEnergy x₀ height) x₀
+    (resetEngine m b height t ht).val.workRate (fun _ => a) J =
+      (1 - Real.exp (-t)) * (1 - p) * height / m := by
+  dsimp only
+  let b : Fin m → A := fun _ => a
+  let energy : (Fin m → A) × PUnit.{u + 1} → ℝ := resetEnergy (b, (PUnit.unit : PUnit.{u + 1})) height
+  let E := (resetEngine m b height t ht).val
+  let stages := finiteTimeStages E.memory E.generator E.time E.time_nonneg
+  let S : Fin 1 → Type u := fun _ => PUnit
+  let mem : (r : Fin 1) → S r := fun _ => PUnit.unit
+  let start : Fin m → A := fun _ => Classical.choice ‹Nonempty A›
+  let x₀ : (Fin m → A) × PUnit.{u + 1} := (b, PUnit.unit)
+  let split := (Equiv.prodCongr (Equiv.refl (Fin m → A))
+    (Equiv.piSplitAt (0 : Fin 1) S)).trans
+      (Equiv.prodAssoc (Fin m → A) (S 0) ((j : { j : Fin 1 // j ≠ 0 }) → S j)).symm
+  let C := ((resetGenerator energy).ratchet t ht).lift split
+  have hstages : stages.map Ratchet.toCycle = [C.toCycle] := rfl
+  have halign : alignedBlocks (fun _ => a) m J = List.replicate J b := by
+    simp [alignedBlocks, b, List.ofFn_const]
+  change meanWork (stages.map Ratchet.toCycle) (alignedBlocks (fun _ => a) m J)
+      (fun _ => Classical.choice ‹Nonempty A›) E.initial / ((m : ℝ) * J) = _
+  rw [hstages, halign]
+  change meanWork [C.toCycle] (List.replicate J b) start
+    (fun _ : (r : Fin 1) → S r => 1) / ((m : ℝ) * J) = _
+  rw [oneStage_meanWork C.toCycle b start mem _ (by simp [S]) J]
+  have hsum : (∑ y, C.kernel (b, mem) y * C.toCycle.work (b, mem) y) =
+      (1 - Real.exp (-t)) * (1 - resetProb energy x₀) * height := by
+    let toLocal : (Fin m → A) × ((r : Fin 1) → S r) ≃ (Fin m → A) × PUnit.{u + 1} :=
+      Equiv.prodCongr (Equiv.refl _) (Equiv.ofUnique _ _)
+    have hlocal (x : (Fin m → A) × ((r : Fin 1) → S r)) :
+        (split x).1 = toLocal x :=
+      Prod.ext rfl (Subsingleton.elim _ _)
+    have hstart : toLocal (b, mem) = x₀ := rfl
+    let f (y : (Fin m → A) × PUnit.{u + 1}) : ℝ :=
+      if y = x₀ then 0 else (1 - Real.exp (-t)) * resetProb energy y * height
+    have hpoint (y : (Fin m → A) × ((r : Fin 1) → S r)) :
+        C.kernel (b, mem) y * C.toCycle.work (b, mem) y = f (toLocal y) := by
+      have hkernel : C.kernel (b, mem) y =
+          NormedSpace.exp (t • (resetGenerator energy).rates) x₀ (toLocal y) := by
+        change (if (split (b, mem)).2 = (split y).2 then
+          NormedSpace.exp (t • (resetGenerator energy).rates) (split (b, mem)).1 (split y).1
+          else 0) = _
+        rw [ite_eq_left (Subsingleton.elim (split (b, mem)).2 (split y).2),
+          hlocal, hlocal, hstart]
+      have hwork : C.toCycle.work (b, mem) y = energy (toLocal y) - energy x₀ := by
+        change energy (split y).1 - energy (split (b, mem)).1 = _
+        rw [hlocal, hlocal, hstart]
+      rw [hkernel, hwork, resetKernel]
+      have hzero : energy x₀ = 0 := by simp [energy, x₀, resetEnergy]
+      by_cases hy : toLocal y = x₀
+      · simp [f, hy]
+      · have hheight : energy (toLocal y) = height := ite_eq_right hy
+        simp [f, hy, hzero, hheight, Matrix.add_apply, Matrix.smul_apply,
+          Matrix.one_apply, Ne.symm hy, resetMatrix]
+    simp_rw [hpoint]
+    rw [toLocal.sum_comp]
+    have hf (y : (Fin m → A) × PUnit.{u + 1}) : f y =
+        (1 - Real.exp (-t)) * (resetProb energy y -
+          (if y = x₀ then resetProb energy x₀ else 0)) * height := by
+      by_cases hy : y = x₀ <;> simp [f, hy]
+    simp_rw [hf, ← Finset.sum_mul, ← Finset.mul_sum, Finset.sum_sub_distrib,
+      resetProb_sum, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  change ((J : ℝ) * (∑ y, C.kernel (b, mem) y * C.toCycle.work (b, mem) y)) /
+      ((m : ℝ) * J) = (1 - Real.exp (-t)) * (1 - resetProb energy x₀) * height / m
+  rw [hsum]
+  have hm' : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
+  have hJ' : (J : ℝ) ≠ 0 := by exact_mod_cast hJ.ne'
+  field_simp
+
+private theorem classCapacity_ge_reset [Nonempty A] {m : ℕ} (hm : 0 < m) (a : A)
+    (height t : ℝ) (ht : 0 ≤ t) :
+    let b : Fin m → A := fun _ => a
+    let x₀ : (Fin m → A) × PUnit.{u + 1} := (b, PUnit.unit)
+    let p := resetProb (resetEnergy x₀ height) x₀
+    (((1 - Real.exp (-t)) * (1 - p) * height / m : ℝ) : EReal) ≤
+      classCapacity (fun _ => a) m 1 := by
+  dsimp only
+  apply Filter.le_liminf_of_le (by isBoundedDefault)
+  filter_upwards [Filter.eventually_ge_atTop 1] with J hJ
+  rw [← resetEngine_workRate hm hJ a height t ht]
+  exact le_iSup (fun E : EngineClass A m 1 => (E.val.workRate (fun _ => a) J : EReal))
+    (resetEngine m (fun _ => a) height t ht)
+
+/-- A constant tape has capacity log alphabet size in units of kT per symbol. -/
+theorem constant_capacity [Nonempty A] (hA : 1 < Fintype.card A) (a : A) :
+    capacity (fun _ => a) = (Real.log (Fintype.card A : ℝ) : EReal) := by
+  refine le_antisymm (capacity_le hA _) (le_of_not_gt fun h => ?_)
+  obtain ⟨z, hz, hzlog⟩ := EReal.exists_between_coe_real h
+  let q : ℝ := Fintype.card A
+  have hq : 2 ≤ q := by
+    change (2 : ℝ) ≤ (Fintype.card A : ℝ)
+    exact_mod_cast (show 2 ≤ Fintype.card A from hA)
+  have hlog : 0 < Real.log q := Real.log_pos (by linarith)
+  let c := (max z 0 + Real.log q) / 2
+  have hz' : z < Real.log q := EReal.coe_lt_coe_iff.mp hzlog
+  have hmax : max z 0 < Real.log q := max_lt hz' hlog
+  have hcpos : 0 < c := by dsimp [c]; linarith [le_max_right z 0]
+  have hclog : c < Real.log q := by dsimp [c]; linarith
+  have hzc : z < c := by dsimp [c]; linarith [le_max_left z 0]
+  let δ := min (1 / 2 : ℝ) ((c - z) / (4 * c))
+  have hδ : 0 < δ := lt_min (by norm_num) (div_pos (sub_pos.mpr hzc) (by positivity))
+  have hδhalf : δ ≤ 1 / 2 := min_le_left _ _
+  have htight : δ * (4 * c) ≤ c - z :=
+    (le_div_iff₀ (by positivity)).mp (min_le_right _ _)
+  have hcoef : z < (1 - δ) * (1 - δ) * c := by
+    nlinarith [mul_pos hδ hcpos, mul_nonneg (sq_nonneg δ) hcpos.le]
+  let t := -Real.log δ
+  have ht : 0 ≤ t := neg_nonneg.mpr (Real.log_nonpos hδ.le (by linarith))
+  have hexp : Real.exp (-t) = δ := by simp [t, Real.exp_log hδ]
+  obtain ⟨n, hn⟩ := exists_nat_gt ((Real.log q + t) / (Real.log q - c))
+  let m := n + 1
+  have hm : 0 < m := Nat.zero_lt_succ n
+  let height := (m : ℝ) * c
+  have hheight : 0 ≤ height := mul_nonneg (Nat.cast_nonneg _) hcpos.le
+  have hscale : height + t ≤ (n : ℝ) * Real.log q := by
+    have hn' := (div_lt_iff₀ (sub_pos.mpr hclog)).mp hn
+    dsimp [height, m]
+    push_cast
+    nlinarith only [hn', hclog]
+  let b : Fin m → A := fun _ => a
+  let x₀ : (Fin m → A) × PUnit.{u + 1} := (b, PUnit.unit)
+  let p := resetProb (resetEnergy x₀ height) x₀
+  have hcount : q ^ n ≤ (Fintype.card ((Fin m → A) × PUnit.{u + 1}) : ℝ) - 1 := by
+    have hpow : 1 ≤ q ^ n := one_le_pow₀ (by linarith)
+    have hcard : (Fintype.card ((Fin m → A) × PUnit.{u + 1}) : ℝ) = q ^ m := by
+      simp [q]
+    rw [hcard]
+    change q ^ n ≤ q ^ (n + 1) - 1
+    rw [pow_succ]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hpow) (show 0 ≤ q - 2 by linarith)]
+  have hden : Real.exp t ≤
+      1 + ((Fintype.card ((Fin m → A) × PUnit.{u + 1}) : ℝ) - 1) * Real.exp (-height) := by
+    have hh := Real.exp_le_exp.mpr hscale
+    rw [Real.exp_add, Real.exp_nat_mul (Real.log q) n,
+      Real.exp_log (show 0 < q by linarith)] at hh
+    have hdiv : Real.exp t ≤ q ^ n / Real.exp height :=
+      (le_div_iff₀ (Real.exp_pos height)).2 (by rwa [mul_comm])
+    rw [div_eq_mul_inv, ← Real.exp_neg] at hdiv
+    linarith [mul_le_mul_of_nonneg_right hcount (Real.exp_pos (-height)).le]
+  have hp : p ≤ δ := by
+    dsimp [p]
+    rw [resetProb_at_point, ← hexp, Real.exp_neg t, ← one_div]
+    exact one_div_le_one_div_of_le (Real.exp_pos _) hden
+  have hrate := classCapacity_ge_reset hm a height t ht
+  change (((1 - Real.exp (-t)) * (1 - p) * height / m : ℝ) : EReal) ≤
+    classCapacity (fun _ => a) m 1 at hrate
+  rw [hexp] at hrate
+  have hcomp : (1 - δ) * (1 - δ) * c ≤ (1 - δ) * (1 - p) * height / m := by
+    have hm' : (0 : ℝ) < m := by exact_mod_cast hm
+    rw [show (1 - δ) * (1 - p) * height / m =
+        (1 - δ) * (1 - p) * c by dsimp [height]; field_simp]
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (sub_le_sub_left hp 1) (by linarith)) hcpos.le
+  have houter : classCapacity (fun _ => a) m 1 ≤ capacity (fun _ => a) :=
+    le_iSup_of_le ⟨m, hm⟩ (le_iSup_of_le ⟨1, Nat.one_pos⟩ le_rfl)
+  exact hz.not_ge ((EReal.coe_le_coe (hcoef.le.trans hcomp)).trans (hrate.trans houter))
+
+/-- The Section 9 question across all finite alphabets of size at least two. -/
+def claim : Prop :=
+  ∃ (A : Type u) (f : Fintype A) (d : DecidableEq A) (n : Nonempty A),
+    @Fintype.card A f > 1 ∧ @AttainsCapacity A f d n
+
+/-- No fixed finite-time engine attains capacity on every deterministic tape. -/
+theorem result : ¬ claim.{u} := by
+  rintro ⟨A, f, d, n, hA, hE⟩
+  let a : A := Classical.choice n
+  exact @not_attainsCapacity_of_constant A f d n hA a (@constant_capacity A f d n hA a).ge hE
+
 end Capacity
+
+/--
+info: 'D5.S3.StatisticalMechanics.FiniteStateWorkCapacityRefutation.constant_capacity'
+depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms constant_capacity
+/--
+info: 'D5.S3.StatisticalMechanics.FiniteStateWorkCapacityRefutation.result'
+depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms result
 
 /--
 info: 'D5.S3.StatisticalMechanics.FiniteStateWorkCapacityRefutation.blockRestriction_colSum_le'

@@ -7,7 +7,7 @@ internal sealed class FiniteStateWorkCapacityRefutationDocument : IScribeDocumen
     private const string Module = "D5/S3/StatisticalMechanics/FiniteStateWorkCapacityRefutation";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "merhav-fixed-engine-work-bound", H("Finite path bound for fixed-energy information engines"),
+        "merhav-fixed-engine-work-bound", H("Work capacity and fixed finite-time information engines"),
         Blocks(
             Describe.Lean(DescribeId.Create("excluded-diagonal-mass"),
                 DeclarationHandle.Create(Module + ".blockRestriction_colSum_le"),
@@ -64,5 +64,35 @@ internal sealed class FiniteStateWorkCapacityRefutationDocument : IScribeDocumen
                     + "the minimum normalized Gibbs probability of the stage. For any initial joint "
                     + "memory law and deterministic one-sided tape, the limsup of mean extracted work "
                     + "per symbol in units of kT is strictly below the log alphabet size. The strict "
-                    + "ceiling depends on the engine."))), DescribeRole.Theorem))));
+                    + "ceiling depends on the engine."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("constant-tape-capacity"),
+                DeclarationHandle.Create(Module + ".constant_capacity"),
+                H("The constant tape has full work capacity"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For each letter of a finite alphabet of size q at least two, the constant tape has "
+                    + "dimensionless work capacity log q. For fixed block length and memory budget, "
+                    + "Definition 1 takes the liminf of the prefixwise supremum over finite-time engines. "
+                    + "The outer supremum ranges over positive block lengths and memory budgets. The "
+                    + "finite path bound limits the prefixwise supremum by log q plus log of the memory "
+                    + "budget divided by the number of input symbols.")),
+                    Paragraph(Text(
+                    "The lower bound uses one stage with singleton memory. The reset generator to the "
+                    + "normalized Gibbs law has a finite-time kernel that mixes the identity with a "
+                    + "Gibbs draw. Assign energy zero to the constant block and energy m times c to every "
+                    + "other block, where c lies strictly between zero and log q. For any finite reset "
+                    + "time, the equilibrium mass of the constant block can be made smaller than "
+                    + "the residual identity weight by increasing m. Since every segment starts at "
+                    + "the same block, the exact normalized mean work is the energy per symbol times "
+                    + "the finite-time probability of leaving that block. Varying c, time and block "
+                    + "length makes these rates approach log q."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("fixed-engine-capacity-refutation"),
+                DeclarationHandle.Create(Module + ".result"),
+                H("No fixed finite-time engine attains capacity on every tape"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "This is the negation of the Section 9 existential for finite alphabets of size at "
+                    + "least two, positive segment lengths and positive memory budgets. On any constant "
+                    + "tape, the fixed-engine liminf is at most its limsup, which is strictly below log q. "
+                    + "That tape has capacity log q."))), DescribeRole.Theorem))));
 }
