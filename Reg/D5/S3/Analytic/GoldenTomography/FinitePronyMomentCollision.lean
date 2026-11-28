@@ -49,7 +49,10 @@ private theorem rejected_law : ¬ law rejected := by
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
   cases role
-  exact ⟨0, 1 / 2, 1 / 3, by decide⟩
+  refine ⟨0, 1 / 2, 1 / 3, ?_⟩
+  change (↑(2 * 0 + 1).factorial : ℚ) * (1 / 2) ^ (2 * 0 + 1) / 2 ^ (2 * 0) ≠
+    (↑(2 * 0 + 1).factorial : ℚ) * (1 / 3) ^ (2 * 0 + 1) / 2 ^ (2 * 0)
+  norm_num [Nat.factorial]
 
 def family : Registration arena (type_of% @finite_prony_moment_collision) where
   actual := actual
