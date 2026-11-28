@@ -1,0 +1,119 @@
+using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.QuadraticForms.EvolutionAlgebras;
+
+internal sealed class RepresentationAutomorphismRefutationDocument : IScribeDocumentDefinition
+{
+    private const string Directory = "D5/S3/QuadraticForms/EvolutionAlgebras/";
+    private const string Prefix = Directory + "RepresentationAutomorphismRefutation.";
+    private const string Shared = Directory + "TightPAlgebraHopfRefutation.";
+    private static readonly LibraryNoteRef Survey =
+        LibraryNoteRef.Create("D5/L/QuadraticForms/kaygorodov2026evolution");
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "A perfect evolution algebra with nontrivial automorphisms admits no faithful representation.",
+        H("Automorphisms and faithful representations in Question 38"),
+        Blocks(
+            Paragraph(Text("The representation law of §4 uses the four coefficients of "),
+                Ref(Shared + "Coeff"), Text(" and the shared product "), Ref(Shared + "pProduct"),
+                Text(". The map s.hom is the multiplicative linear involution.")),
+            new DocumentBlock.DisplayFormula(RepresentationProduct()),
+            DescribeNode("TrivialAut", TrivialAutFormula(),
+                "Every multiplicative K-linear equivalence of V with itself is the identity.",
+                AssessedProvenance.FromRepo(), DescribeRole.Definition),
+            DescribeNode("NoFaithfulRepresentation", NoFaithfulRepresentationFormula(),
+                "The target ranges over all associative commutative K-algebras in Type 0, including nonunital, nonreduced and infinite-dimensional ones. The representation law holds for every ordered pair of source elements.",
+                AssessedProvenance.FromRepo(), DescribeRole.Definition),
+            DescribeNode("claim", Equal(Name("claim"), ClaimBody()),
+                "Question 38 asks “Is Aut(A)=1 equivalent to the non-existence of faithful associative commutative representations?” The source field and space are in Type 0. The conditions on μ require a natural basis and that the span of all products be the whole space.",
+                AssessedProvenance.FromLiterature(Survey), DescribeRole.Definition,
+                Seq(Name("claim"), Sp, Colon, Sp, Name("Prop"))),
+            DescribeNode("result", Seq(Neg, Sp, Name("claim")),
+                "Over 𝔽₂ take a natural basis e₀, e₁, f with e₀² = e₀, e₁² = e₁ and f² = e₀ + e₁ + f. The squares span the space. Swapping e₀ and e₁ and fixing f is a nonidentity multiplicative linear automorphism. The subalgebra on x = e₀ + e₁ and y = f has x² = x, y² = x + y and xy = yx = 0. This is the A₃,₁ obstruction of Cabrera Casado et al., Theorem 3.10. For every coefficient quadruple the corresponding image equations force the image of x to vanish, which contradicts injectivity.",
+                AssessedProvenance.FromRepo(Survey), DescribeRole.Theorem))));
+
+    private static DocumentBlock DescribeNode(string name, Formula formula, string prose,
+        AssessedProvenance provenance, DescribeRole role, Formula? type = null) => Describe.Lean(
+            DescribeId.Create(name.ToLowerInvariant()), DeclarationHandle.Create(Prefix + name),
+            H(name), StatementSource.FromAuthor(Disp(formula)), provenance,
+            type is null
+                ? Blocks(Paragraph(Text(prose)))
+                : Blocks(new DocumentBlock.DisplayFormula(type), Paragraph(Text(prose))),
+            role);
+
+    private static Formula K => F.Id("K");
+    private static Formula V => F.Id("V");
+    private static Formula B => F.Id("B");
+    private static Formula P => F.Id("p");
+    private static Formula G => F.Id("g");
+    private static Formula A => F.Id("a");
+    private static Formula C => F.Id("b");
+    private static Formula Rho => F.Rho;
+    private static Formula S => F.Id("s");
+    private static Formula SmallType => Seq(Name("Type"), Sp, D(0));
+    private static Formula Name(string name) => Seq(Operatorname, Grp(F.Id(name)));
+    private static Formula App(Formula f, params Formula[] args) => new Formula.Apply(f, [.. args]);
+    private static Formula Named(string name, params Formula[] args) => App(Name(name), args);
+    private static Formula Paren(Formula body) => Seq(Open, body, Close);
+    private static Formula All(Formula x, Formula type, Formula body) =>
+        Seq(Forall, Sp, Paren(Seq(x, Sp, Colon, Sp, type)), Comma, Sp, Paren(body));
+    private static Formula Instance(Formula type, Formula body) => Seq(OpenBracket, type, CloseBracket, Sp, body);
+    private static Formula Imp(Formula a, Formula b) =>
+        new Formula.Logic(Paren(a), FormulaLogicOperator.Implies, Paren(b));
+    private static Formula LMap(Formula source, Formula target) => Named("LinearMap", K, source, target);
+    private static Formula Product => LMap(V, LMap(V, V));
+
+    private static Formula SourceContext(Formula fieldType, Formula spaceType, Formula body) =>
+        All(K, fieldType, All(V, spaceType, Instance(Named("Field", K),
+            Instance(Named("AddCommGroup", V), Instance(Named("Module", K, V), body)))));
+
+    private static Formula TrivialAutFormula()
+    {
+        var multiplicative = All(A, V, All(C, V,
+            Equal(App(G, App(Mu, A, C)), App(Mu, App(G, A), App(G, C)))));
+        var trivial = All(G, Named("LinearEquiv", K, V, V),
+            Imp(multiplicative, Equal(G, App(Seq(Name("LinearEquiv"), Dot, Name("refl")), K, V))));
+        return SourceContext(Name("Type"), Name("Type"), All(Mu, Product,
+            Equal(Named("TrivialAut", Mu), trivial)));
+    }
+
+    private static Formula NoFaithfulRepresentationFormula()
+    {
+        var law = All(A, V, All(C, V,
+            Equal(App(Rho, App(Mu, A, C)), Named("pProduct", P, S, App(Rho, A), App(Rho, C)))));
+        var injective = App(Seq(Name("Function"), Dot, Name("Injective")), Rho);
+        var excluded = All(P, Named("Coeff", K), All(S, Named("Involution", K, B),
+            All(Rho, LMap(V, B), Imp(injective, Imp(law, Name("False"))))));
+        var targets = All(B, SmallType, Instance(Named("NonUnitalCommRing", B),
+            Instance(Named("Module", K, B), Instance(Named("IsScalarTower", K, B, B),
+                Instance(Named("SMulCommClass", K, B, B), excluded)))));
+        return SourceContext(SmallType, Name("Type"), All(Mu, Product,
+            Equal(Named("NoFaithfulRepresentation", Mu), targets)));
+    }
+
+    private static Formula ClaimBody()
+    {
+        var equivalence = new Formula.Logic(Named("TrivialAut", Mu), FormulaLogicOperator.Iff,
+            Named("NoFaithfulRepresentation", Mu));
+        return SourceContext(SmallType, SmallType, Instance(Named("FiniteDimensional", K, V),
+            All(Mu, Product,
+                Imp(Named("IsEvolutionAlgebra", Mu),
+                    Imp(Equal(Named("square", Mu), Name("top")), equivalence)))));
+    }
+
+    private static Formula RepresentationProduct()
+    {
+        var x = F.Id("x");
+        var y = F.Id("y");
+        var hom = Seq(S, Dot, Name("hom"));
+        var sx = App(hom, x);
+        var sy = App(hom, y);
+        return Equal(Named("pProduct", P, S, x, y),
+            Add(Add(Add(Term(0, x, y), Term(1, x, sy)), Term(2, sx, y)), Term(3, sx, sy)));
+    }
+
+    private static Formula Term(byte i, Formula x, Formula y) =>
+        Seq(App(P, D(i)), Sp, Cdot, Sp, Paren(Seq(x, Sp, Times, Sp, y)));
+}
