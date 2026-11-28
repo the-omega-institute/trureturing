@@ -8,9 +8,9 @@
 
 /-
 admission_basis: open-problem-resolution (#35398, Refuted by result)
-escape_witness: none for every declaration below
+escape_witness: none claimed for admission
 
-Direct frozen dependencies (GID and declaration statement_id):
+Frozen support (GID and declaration statement_id):
   Hereditary = D5/S3/QuadraticForms/EvolutionAlgebras/DirectSumHeredityRefutation.Hereditary
     sha256:68370288b9162834ea70e856535c91f47458770d6628e919efa2e399627ef6bc
   inheritedProduct =
@@ -20,7 +20,7 @@ Direct frozen dependencies (GID and declaration statement_id):
     D5/S3/QuadraticForms/EvolutionAlgebras/DerivationAnnihilatorObstruction.IsEvolutionAlgebra
     sha256:a405b0a97a285d91b9883661fe6a634975c919dac810b457c81496045475810d
 
-Declaration | proof_shape | direct frozen dependencies | consumers
+Declaration | proof_shape | explicit frozen references in source | consumers
 tensorProduct | bind-only | none | claim, tensorProduct_tmul, product
 tensorProduct_tmul | bind-only | none | product_eq_dot
 claim | bind-only | Hereditary, IsEvolutionAlgebra | result
@@ -33,7 +33,7 @@ factorProduct | bind-only | none | factorProduct_basis, factor_evolution, produc
 factorBasis | bind-only | none | factorProduct_basis, factor_hereditary, tensorBasis, product_eq_dot
 factorProduct_basis | bind-only | none | factor_evolution, factor_hereditary, product_eq_dot
 factor_evolution | bind-only | IsEvolutionAlgebra | factor_hereditary, result
-factor_hereditary | bind-only | Hereditary, inheritedProduct, IsEvolutionAlgebra | result
+factor_hereditary | bind-only | Hereditary, inheritedProduct | result
 tensorBasis | bind-only | none | coords, coords_basis, product_eq_dot
 coords | bind-only | none | coords_w, coords_basis, product_eq_dot, parity, leftVector, rightVector
 w | bind-only | none | coords_w, product_eq_dot, parity_w, even_product_nonzero
@@ -53,19 +53,14 @@ rightCoordinates | bind-only | none | rightVector, even_product_nonzero
 leftVector | bind-only | none | even_product_nonzero
 rightVector | bind-only | none | even_product_nonzero
 even_product_nonzero | bind-only | inheritedProduct | even_not_evolution
-even_not_evolution | bind-only | inheritedProduct, IsEvolutionAlgebra | result
-result | bind-only | Hereditary, inheritedProduct, IsEvolutionAlgebra | none
+even_not_evolution | bind-only | IsEvolutionAlgebra | result
+result | bind-only | none | none
 
-TensorProduct.map₂_apply_tmul gives the pure-tensor law. The factor's whole
-space uses its coordinate natural basis and its proper subspaces have dimension
-at most one. Tensor multiplication is the coordinate dot product times w.
-Over ZMod 2, w has coordinate sum zero, so every product belongs to the even
-subspace. The parity condition on x makes x² zero in that subspace. The two
-specified even vectors have dot product one and product w, whose (0, 0)
-coordinate is one. A natural basis would also make all off-diagonal products
-zero. Applying Basis.ext twice would then force multiplication to vanish,
-contradicting the nonzero product. The finite evaluations and basis-coordinate
-identities serve as normalization in this specialization.
+The result reaches Hereditary, inheritedProduct, and IsEvolutionAlgebra
+through the claim and local helpers. TensorProduct.map₂_apply_tmul supplies
+the pure-tensor law. The counterexample uses two copies of a two-dimensional
+hereditary factor over ZMod 2 whose tensor product has a closed even-parity
+hyperplane with all squares zero and a nonzero mixed product.
 -/
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.DirectSumHeredityRefutation

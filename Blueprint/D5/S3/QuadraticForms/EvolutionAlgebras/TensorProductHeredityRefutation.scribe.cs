@@ -21,13 +21,16 @@ internal sealed class TensorProductHeredityRefutationDocument : IScribeDocumentD
                 AssessedProvenance.FromLiterature(Source), DescribeRole.Definition),
             Node("result", Seq(Neg, Sp, Parenthesized(ClaimBody())),
                 "Over the field with two elements take both factors with coordinate basis e₀, e₁, zero mixed products and both squares equal to e₀ + e₁. The whole factor has this natural basis, and every proper subspace has dimension at most one. In the tensor basis ordered as (0,0), (0,1), (1,0), (1,1), multiplication is the coordinate dot product times the tensor w = (e₀ + e₁) ⊗ (e₀ + e₁), whose coordinates are all one. The kernel of the coordinate sum is closed because w belongs to it. Every square in that kernel vanishes. The vectors with coordinates (1,1,0,0) and (0,1,1,0) have product w, which is nonzero. In a natural basis all mixed products would vanish as well, so bilinearity would make the product identically zero.",
-                AssessedProvenance.FromRepo(Source), DescribeRole.Theorem))));
+                AssessedProvenance.FromRepo(Source), DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create("kmv-q12-tensor-heredity"), ResolutionKind.Refuted)))));
 
     private static DocumentBlock Node(string name, Formula formula, string prose,
-        AssessedProvenance provenance, DescribeRole role) => Describe.Lean(
+        AssessedProvenance provenance, DescribeRole role,
+        OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
             DescribeId.Create(name.ToLowerInvariant()), DeclarationHandle.Create(Prefix + name), H(name),
             StatementSource.FromAuthor(Disp(formula)), provenance,
-            Blocks(Paragraph(DefinitionDsl.Text(prose))), role);
+            Blocks(Paragraph(DefinitionDsl.Text(prose))), role,
+            openProblemResolutionClaim: resolution);
 
     private static Formula X(string name) => F.Id(name);
     private static Formula Name(string name) => Seq(Operatorname, Grp(X(name)));
