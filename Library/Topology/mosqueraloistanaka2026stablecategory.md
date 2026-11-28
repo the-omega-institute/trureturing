@@ -1696,3 +1696,64 @@ argument yields an exact sequence of relative covering numbers:
 no finite cover at depth zero, \(d\) at depth one, and two at every
 later depth.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Extending two inherited traces across a cone
+
+Suppose the ambient poset is covered by two lower regions. The retained
+region retracts onto the old poset by an order-map fence fixing the old
+points. The other region is a cone face poset, and the retained
+retraction identifies the intersection with the cone base and the
+specified old interface. Each of the two prescribed old lower regions
+then determines a trace on this base. For an adjoined maximum, Lean
+constructs this decomposition at every positive ordinary depth. At
+the next depth, the chains of cone faces containing the apex form
+the next cone. The cone faces other than the apex singleton enlarge
+the retained region after subdivision. Erasing the apex identifies
+the two regions' intersection with the subdivided old interface.
+For an elementary simplex expansion after deletion of its free
+facet, this interface is the subdivided horn.
+
+If the first trace is full, an exterior face that meets its vertex set
+can first be trimmed to those vertices while retaining the apex. It
+then drops the apex to land in the first trace. The other exterior
+faces, including the apex singleton, can be handled by a vertex in the
+second trace that spans every nonempty base face supported entirely
+outside the first trace. These comparisons preserve every old point
+assigned to their respective piece.
+
+Lean converts the resulting point cover into a lower two-cover after
+two ordinary subdivisions. Each piece meets the twice-subdivided old
+region exactly in its twice-subdivided prescribed old region, and the
+relative fence fixes that trace throughout. If the old inclusions are
+categorical, their lifted contractions make the new pieces categorical
+at this same depth. The unconstrained connected mixed-interface
+extension remains open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Moving the anchor inside the cone base
+
+The exclusive faces can move before the apex is removed. On the
+second retained region, take an order fence from the identity through
+self-maps that send each wholly exclusive base face inside the
+actual cone base. Extend a row by coning each moved base face and
+fixing the apex. A retained point below a coned face is below its
+base, which makes this extension monotone. At the endpoint, insert
+an anchor spanning the moved faces in the second trace, then remove
+the apex. The resulting map lands in the second retained region.
+
+The two categorical point regions can have moving old points in
+their contractions. Two ordinary subdivisions still give exact old
+intersections. In the chain construction, require wholly old chains
+to lie in the prescribed old piece, and trim every chain to the
+points of its assigned region before applying the lifted categorical
+contraction.
+
+For a positively subdivided example, take the old path from vertex
+0 to vertex 6, the horn subpath from 0 to 4, and the two old regions
+from 4 to 6 and from 0 to 4. The exclusive subpath has disjoint
+edges `01` and `23`, so no vertex spans both. Folding 0 onto 1
+and then 1 onto 2 moves the exclusive subpath into the edge
+`23`, where vertex 3 serves as anchor. For general shellings the
+remaining problem is to find a compatible deformation in the
+retained piece for each new horn.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
