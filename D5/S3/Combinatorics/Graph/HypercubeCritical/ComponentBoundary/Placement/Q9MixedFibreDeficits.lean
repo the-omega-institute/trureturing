@@ -7,8 +7,9 @@
    digest: The occupied parity and directional edge totals constrain the mixed-fibre deficits. -/
 
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PureFibreEdgeCapacity
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ExposedFibreEdgeCapacity
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9FibreStarIncidence
-import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9StarDeficitArithmetic
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9StarDeficitArithmetic
 
 /-! Mixed and pure fibre deficits in the 258-point triangle-complement geometry. -/
 
@@ -45,8 +46,10 @@ open private directedPairCount_symm from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9WeightedCutEnergy
 
 open private freeEdges_eq_sum_directionEdges mixed_fibre_deficit_with_large_bank_exposure
-  at_most_one_pure_interior five_axis_parity_fibre_card from
+  at_most_one_pure_interior from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PureFibreEdgeCapacity
+open private five_axis_parity_fibre_card from
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ExposedFibreEdgeCapacity
 
 set_option maxHeartbeats 2200000 in
 -- The proof elaborates both vertex and edge projections over the four-cube.
@@ -351,8 +354,8 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       · subst l
         simpa [project] using congrArg Bool.not hcoord
       · simpa [project, BalancedCriticalSpectrum.flip, hl, g.injective.ne hl] using hcoord
-    have hb := (adjacent_fibre_exposed_edge_capacity b hxS hxb hST e (hout q)
-      hj hk hjk hmj hmk hbal hdeg).2.2
+    have hb := (Q9ExposedFibreEdgeCapacity.adjacent_fibre_exposed_edge_capacity
+      b hxS hxb hST e (hout q) hj hk hjk hmj hmk hbal hdeg).2.2
     change (freeEdges T ((restrictToFibre T A (BalancedCriticalSpectrum.flip x (g q))).filter _) A).card ≤
       F (((restrictToFibre univ A (BalancedCriticalSpectrum.flip x (g q))).filter _).card) at hb
     rw [← hbank T (BalancedCriticalSpectrum.flip x (g q)), hprojFlip, hholes T p (BalancedCriticalSpectrum.flip x (g q)) hprojFlip] at hb

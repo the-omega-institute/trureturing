@@ -112,7 +112,7 @@ internal sealed class Q9InactiveContactFibreDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("q9-six-pure-star-obstruction"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9StarDeficitArithmetic.no_pure_star"),
+                DeclarationHandle.Create(Placement + "Q9StarDeficitArithmetic.no_pure_star"),
                 H("Six pure fibres cannot contain a pure centre with four pure neighbours"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(

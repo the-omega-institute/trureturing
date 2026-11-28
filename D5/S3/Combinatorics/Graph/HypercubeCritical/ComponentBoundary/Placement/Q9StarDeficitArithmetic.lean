@@ -1,8 +1,8 @@
-/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9StarDeficitArithmetic
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9StarDeficitArithmetic
    generality: G
    mirror-B: none(waiver:covered-by-q9-inactive-contact-fibre-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Archive.Sensitivity]
+   anchors: [mathlib/module/Mathlib.Data.Fin.VecNotation]
    utility: none
    digest: Hole and free-edge counts exclude a pure star among six pure fibres. -/
 
@@ -19,7 +19,7 @@ import Lean.Elab.Tactic.Omega
 open Finset
 open scoped BigOperators
 
-namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9StarDeficitArithmetic
+namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9StarDeficitArithmetic
 
 /-- Free-edge cap of a pure boundary fibre with `h` holes. -/
 def boundaryCap (h : Nat) : Nat :=
@@ -206,4 +206,4 @@ theorem no_pure_star (c q t e : Nat) (h u : Fin 4 → Nat)
 
 #print axioms no_pure_star
 
-end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9StarDeficitArithmetic
+end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9StarDeficitArithmetic
