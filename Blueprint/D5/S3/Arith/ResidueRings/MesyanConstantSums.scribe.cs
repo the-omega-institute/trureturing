@@ -70,11 +70,12 @@ internal sealed class MesyanConstantSumsDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(ClassificationStatement()),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create(Source)),
                 Blocks(
-                    Paragraph(Text("The quantifiers range over arbitrary carriers and small categories "
-                        + "in a common universe. Here A(J) denotes the category model, t(J) its common "
-                        + "sum, and i(j) the arrow of the identity of j. The category structure c and "
-                        + "zero morphisms z determine A(J,c,z) and t(J,c,z). The equivalence p preserves "
-                        + "zero, addition and multiplication, and sends t to t(J).")),
+                    Paragraph(Text("The object type J and its hom types lie in the same universe as R. "
+                        + "The dependent zero and identity notation uses the chosen category structure c "
+                        + "and its zero-morphism data z. These also determine the model A(J,c,z) and its "
+                        + "common sum t(J,c,z). Here i(j) is the arrow constructor applied to the identity "
+                        + "of j with the proof that this identity is nonzero. The equivalence p preserves "
+                        + "zero, addition and multiplication, and sends t to t(J,c,z).")),
                     Paragraph(Text("Use "), Ref(Criterion), Text(" to obtain local fixers from the "
                         + "cyclic-preserving multipliers. An additive endomorphism that is nonzero "
                         + "on just one nonzero input fixes t by evaluating the doubled input. "
@@ -87,7 +88,7 @@ internal sealed class MesyanConstantSumsDocument : IScribeDocumentDefinition
                         + "two distinct objects multiply to t in either order. Their local "
                         + "fixers imply their idempotence, and orthogonality and associativity give "
                         + "each element outside {0, t} unique left and right fixing objects. "
-                        + "Between two objects the homs are the positive elements fixed by the "
+                        + "Between two objects the homs are the nonzero elements of R fixed by the "
                         + "two specified objects on their respective sides, with t the zero "
                         + "morphism. Composition is multiplication in written order. When the "
                         + "two middle objects differ, their product is t and this forces the "
