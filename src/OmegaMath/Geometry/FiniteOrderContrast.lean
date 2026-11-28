@@ -7,7 +7,8 @@ import Mathlib.Tactic
 Omega original.
 
 A rational relation between two finite-order complex endomorphisms forces
-the contrast coefficient to be one half when it lies strictly between zero and one.
+the contrast coefficient to be one half when it is positive, below three halves,
+and different from one.
 -/
 
 compile_only_with_mathlib
@@ -101,8 +102,8 @@ private theorem denominator_bound {u v : ℂ} {m n p q : ℕ}
   · apply F.val.injective
     simpa [uF, vF] using hrel
 
-/-- A rational scalar strictly between zero and one in the spectral relation is one half. -/
-private theorem rational_eq_half {u v : ℂ} {m n : ℕ} {d : ℚ} (hd : 0 < d) (hd' : d < 1)
+private theorem rational_eq_half {u v : ℂ} {m n : ℕ} {d : ℚ}
+    (hd : 0 < d) (hdUpper : d < 3 / 2) (hdOne : d ≠ 1)
     (hm : m ≠ 0) (hn : n ≠ 0) (hu : u ^ m = 1) (hv : v ^ n = 1) (hu' : u ≠ 1)
     (hrel : 1 - u = (d : ℂ) * (v - u / v)) : d = 1 / 2 := by
   let p := d.num.natAbs
@@ -114,15 +115,9 @@ private theorem rational_eq_half {u v : ℂ} {m n : ℕ} {d : ℚ} (hd : 0 < d) 
       (p : ℚ) / q = (d.num : ℚ) / (d.den : ℚ) := by rw [← hpn, Int.cast_natCast]
       _ = d := by simpa only [Rat.divInt_eq_div, Int.cast_natCast] using d.num_div_den
   have hq : q ≠ 0 := d.den_ne_zero
-  have hpq : 0 < p ∧ p < q := by
-    have hqQ : (0 : ℚ) < q := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hq)
-    have hfrac_lt : (p : ℚ) / q < 1 := by rwa [hdfrac]
-    have hlo : 0 < p := Nat.pos_of_ne_zero (by
-      intro hp
-      have : d = 0 := by simpa [hp] using hdfrac.symm
-      exact hd.ne' this)
-    have hhi : (p : ℚ) < q := by simpa using (div_lt_iff₀ hqQ).mp hfrac_lt
-    exact ⟨hlo, by exact_mod_cast hhi⟩
+  have hpPos : 0 < p := Nat.pos_of_ne_zero (by
+    intro hp
+    exact hd.ne' (by simpa [hp] using hdfrac.symm))
   have hfracC : (d : ℂ) = (p : ℂ) / q := by
     simpa only [Rat.cast_div, Rat.cast_natCast] using
       congrArg (fun r : ℚ => (r : ℂ)) hdfrac.symm
@@ -130,12 +125,57 @@ private theorem rational_eq_half {u v : ℂ} {m n : ℕ} {d : ℚ} (hd : 0 < d) 
     rw [hrel, hfracC]
     field_simp
   have hq2 := denominator_bound hm hn hq d.reduced hu hv hu' hrel'
+  have hpUpper : 2 * p < 3 * q := by
+    have hqQ : (0 : ℚ) < q := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hq)
+    rw [← hdfrac] at hdUpper
+    have h := (div_lt_iff₀ hqQ).mp hdUpper
+    exact_mod_cast (show (2 : ℚ) * p < 3 * q by linarith only [h])
+  have hpNe : p ≠ q := by
+    intro hp
+    apply hdOne
+    rw [← hdfrac, hp, div_self (Nat.cast_ne_zero.mpr hq)]
   have hp : p = 1 := by omega
   have hq' : q = 2 := by omega
   rw [← hdfrac, hp, hq']
   norm_num
 
 open Module Polynomial
+
+/-- Each vector lies in the finite-dimensional span of its orbit under a finite-order map. -/
+private theorem iSup_eigenspace_eq_top_of_pow_eq_one {E : Type*}
+    [AddCommGroup E] [Module ℂ E] {V : End ℂ E} {n : ℕ} (hn : n ≠ 0)
+    (hV : V ^ n = 1) : (⨆ v : ℂ, V.eigenspace v) = ⊤ := by
+  apply top_unique
+  intro x _
+  let orbit (i : Fin n) := (V ^ (i : ℕ)) x
+  let S := Submodule.span ℂ (Set.range orbit)
+  have hS : ∀ y ∈ S, V y ∈ S := by
+    suffices S ≤ S.comap V from fun _ hy ↦ this hy
+    rw [Submodule.span_le]
+    rintro _ ⟨i, rfl⟩
+    change V ((V ^ (i : ℕ)) x) ∈ S
+    rw [← End.mul_apply, ← pow_succ', pow_eq_pow_mod _ hV]
+    exact Submodule.subset_span
+      (Set.mem_range_self (f := orbit) ⟨(i + 1 : ℕ) % n, Nat.mod_lt _ (Nat.pos_of_ne_zero hn)⟩)
+  let W : End ℂ S := V.restrict hS
+  have hW : W ^ n = 1 := by
+    ext y
+    rw [End.pow_restrict]
+    change (V ^ n) (y : E) = y
+    rw [hV, End.one_apply]
+  have : FiniteDimensional ℂ S := FiniteDimensional.span_of_finite _ (Set.finite_range orbit)
+  have hss : W.IsSemisimple := by
+    apply End.isSemisimple_of_squarefree_aeval_eq_zero (p := X ^ n - C (1 : ℂ))
+      (separable_X_pow_sub_C 1 (Nat.cast_ne_zero.mpr hn) one_ne_zero).squarefree
+    simp [hW]
+  have hle : (⨆ v : ℂ, W.eigenspace v) ≤ (⨆ v : ℂ, V.eigenspace v).comap S.subtype := by
+    refine iSup_le fun v y hy ↦ le_iSup (fun v : ℂ ↦ V.eigenspace v) v ?_
+    exact V.eigenspace_restrict_le_eigenspace hS v ⟨y, hy, rfl⟩
+  rw [hss.iSup_eigenspace_eq_top] at hle
+  have hx : x ∈ S := by
+    simpa [orbit] using Submodule.subset_span (R := ℂ)
+      (Set.mem_range_self (f := orbit) ⟨0, Nat.pos_of_ne_zero hn⟩)
+  exact hle (Submodule.mem_top (x := (⟨x, hx⟩ : S)))
 
 private theorem eigenvalue_pow_eq_one {E : Type*} [AddCommGroup E] [Module ℂ E]
     {L : End ℂ E} {n : ℕ} (hn : L ^ n = 1) {a : ℂ} {x : E}
@@ -144,30 +184,26 @@ private theorem eigenvalue_pow_eq_one {E : Type*} [AddCommGroup E] [Module ℂ E
   apply smul_left_injective ℂ hx
   simpa [hn] using (hev.pow_apply n).symm
 
-/-- A finite-order spectral reduction of the translated reflection identity.
-The identity has been left-multiplied by V and rearranged to avoid an inverse. -/
-theorem rational_eq_half_of_endomorphisms {E : Type*} [AddCommGroup E] [Module ℂ E]
-    [FiniteDimensional ℂ E] {U V : End ℂ E} {m n : ℕ} {d : ℚ}
-    (hd : 0 < d) (hd' : d < 1) (hm : m ≠ 0) (hn : n ≠ 0)
+/-- In the translated reflection identity, finite order forces a positive rational
+coefficient below three halves and different from one to equal one half. -/
+theorem rational_eq_half_of_endomorphisms_of_ne_one {E : Type*} [AddCommGroup E] [Module ℂ E]
+    {U V : End ℂ E} {m n : ℕ} {d : ℚ}
+    (hd : 0 < d) (hdUpper : d < 3 / 2) (hdOne : d ≠ 1) (hm : m ≠ 0) (hn : n ≠ 0)
     (hU : U ^ m = 1) (hV : V ^ n = 1) (hU' : U ≠ 1)
     (hrel : ∀ x, V (U x) - (d : ℂ) • U x = V x - (d : ℂ) • V (V x)) :
     d = 1 / 2 := by
-  have hdnorm : ‖(d : ℂ)‖ < 1 := by
+  have hdnorm : ‖(d : ℂ)‖ ≠ 1 := by
     have hpos : (0 : ℝ) < d := by exact_mod_cast hd
     rw [Complex.norm_ratCast, abs_of_nonneg hpos.le]
-    exact_mod_cast hd'
+    exact_mod_cast hdOne
   have hdnotroot : (d : ℂ) ^ n ≠ 1 :=
-    fun h ↦ hdnorm.ne (Complex.norm_eq_one_of_pow_eq_one h hn)
-  have hss : V.IsSemisimple := by
-    apply End.isSemisimple_of_squarefree_aeval_eq_zero (p := X ^ n - C (1 : ℂ))
-      (separable_X_pow_sub_C 1 (Nat.cast_ne_zero.mpr hn) one_ne_zero).squarefree
-    simp [hV]
+    fun h ↦ hdnorm (Complex.norm_eq_one_of_pow_eq_one h hn)
   obtain ⟨v, x, hxv, hxU⟩ : ∃ v x, x ∈ V.eigenspace v ∧ U x ≠ x := by
     by_contra! h
     have hle : (⨆ v : ℂ, V.eigenspace v) ≤ U.eigenspace 1 := by
       refine iSup_le fun v x hx ↦ End.mem_eigenspace_iff.mpr ?_
       simpa using h v x hx
-    rw [hss.iSup_eigenspace_eq_top] at hle
+    rw [iSup_eigenspace_eq_top_of_pow_eq_one hn hV] at hle
     apply hU'
     ext x
     simpa using End.mem_eigenspace_iff.mp (hle (Submodule.mem_top (x := x)))
@@ -206,6 +242,17 @@ theorem rational_eq_half_of_endomorphisms {E : Type*} [AddCommGroup E] [Module �
   have hscalar : 1 - u = (d : ℂ) * (v - u / v) := by
     field_simp
     linear_combination -hu_def
-  exact rational_eq_half hd hd' hm hn (eigenvalue_pow_eq_one hU hx0 hux) hvroot hu0 hscalar
+  exact rational_eq_half hd hdUpper hdOne hm hn
+    (eigenvalue_pow_eq_one hU hx0 hux) hvroot hu0 hscalar
+
+/-- The translated reflection identity for a rational coefficient strictly between zero and one. -/
+theorem rational_eq_half_of_endomorphisms {E : Type*} [AddCommGroup E] [Module ℂ E]
+    [FiniteDimensional ℂ E] {U V : End ℂ E} {m n : ℕ} {d : ℚ}
+    (hd : 0 < d) (hd' : d < 1) (hm : m ≠ 0) (hn : n ≠ 0)
+    (hU : U ^ m = 1) (hV : V ^ n = 1) (hU' : U ≠ 1)
+    (hrel : ∀ x, V (U x) - (d : ℂ) • U x = V x - (d : ℂ) • V (V x)) :
+    d = 1 / 2 :=
+  rational_eq_half_of_endomorphisms_of_ne_one hd (by linarith only [hd']) hd'.ne
+    hm hn hU hV hU' hrel
 
 end Omega.Geometry.FiniteGroupContrast

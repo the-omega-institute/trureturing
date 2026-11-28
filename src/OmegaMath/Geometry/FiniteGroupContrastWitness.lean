@@ -4,8 +4,8 @@ import Mathlib.Data.ZMod.Basic
 /-!
 Omega original.
 
-The rational circulant kernel on the cyclic group of order six and the
-identity matrix on the group of order two realize the signed boundary.
+A single rational circulant kernel on the cyclic group of order six
+realizes all five signed boundary pairs.
 -/
 
 namespace Omega.Geometry.FiniteGroupContrast
@@ -56,27 +56,6 @@ private theorem c6_separates (a b : ZMod 6) (hab : a ≠ b) : c6Kernel a b < 1 :
   change (c6Value (b - a) : ℝ) < (1 : ℝ)
   exact_mod_cast h (b - a) (sub_ne_zero.mpr hab.symm)
 
-private theorem c6_readings :
-    c6Kernel 0 1 = 3 / 4 ∧
-    c6Kernel 0 5 - c6Kernel 1 5 = 1 / 2 ∧
-    c6Kernel 0 2 - c6Kernel 1 2 = -1 / 2 ∧ c6Kernel 0 3 = 0 := by
-  have h : c6Value (1 - 0) = 3 / 4 ∧
-      c6Value (5 - 0) - c6Value (5 - 1) = 1 / 2 ∧
-      c6Value (2 - 0) - c6Value (2 - 1) = -1 / 2 ∧ c6Value (3 - 0) = 0 := by
-    decide +kernel
-  unfold c6Kernel
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · have hc := congrArg (fun q : ℚ ↦ (q : ℝ)) h.1
-    push_cast at hc
-    exact hc
-  · have hc := congrArg (fun q : ℚ ↦ (q : ℝ)) h.2.1
-    push_cast at hc
-    exact hc
-  · have hc := congrArg (fun q : ℚ ↦ (q : ℝ)) h.2.2.1
-    push_cast at hc
-    exact hc
-  · exact_mod_cast h.2.2.2
-
 /-- Realizability by a finite group with a normalized, nonnegative, bi-invariant
 PSD matrix whose entries are rational, which separates points and attains zero. -/
 def Realizable (t d : ℚ) : Prop :=
@@ -88,13 +67,14 @@ def Realizable (t d : ℚ) : Prop :=
     (∀ a b, a ≠ b → K a b < 1) ∧ (∃ a b, K a b = 0) ∧
     ∃ g h, K 1 g = (t : ℝ) ∧ K 1 h - K g h = (d : ℝ)
 
-private theorem realizable_of_c6 {d : ℚ}
-    (probe : ZMod 6) (hd : c6Kernel 0 probe - c6Kernel 1 probe = (d : ℝ)) :
-    Realizable (3 / 4) d := by
+private theorem realizable_of_c6 {t d : ℚ} (g h : ZMod 6)
+    (ht : c6Value (g - 0) = t) (hd : c6Value (h - 0) - c6Value (h - g) = d) :
+    Realizable t d := by
+  have hzero : c6Value (3 - 0) = 0 := by decide +kernel
   refine ⟨Multiplicative (ZMod 6), inferInstance, inferInstance, c6Kernel,
     c6_psd, c6_normalized, c6_nonnegative, ?_, ?_, ?_,
-    c6_separates, ⟨1, Multiplicative.ofAdd 3, c6_readings.2.2.2⟩,
-    Multiplicative.ofAdd 1, Multiplicative.ofAdd probe, ?_, hd⟩
+    c6_separates, ⟨1, Multiplicative.ofAdd 3, ?_⟩,
+    Multiplicative.ofAdd g, Multiplicative.ofAdd h, ?_, ?_⟩
   · intro c a b
     change c6Kernel (c.toAdd + a.toAdd) (c.toAdd + b.toAdd) = c6Kernel a.toAdd b.toAdd
     simp [c6Kernel, add_comm c.toAdd, add_sub_add_right_eq_sub]
@@ -102,48 +82,24 @@ private theorem realizable_of_c6 {d : ℚ}
     change c6Kernel (a.toAdd + c.toAdd) (b.toAdd + c.toAdd) = c6Kernel a.toAdd b.toAdd
     simp [c6Kernel, add_sub_add_right_eq_sub]
   · exact fun a b ↦ ⟨c6Value (b.toAdd - a.toAdd), rfl⟩
-  · change c6Kernel 0 1 = ((3 / 4 : ℚ) : ℝ)
-    simpa using c6_readings.1
+  · change (c6Value (3 - 0) : ℝ) = 0
+    exact_mod_cast hzero
+  · change (c6Value (g - 0) : ℝ) = (t : ℝ)
+    exact_mod_cast ht
+  · change (c6Value (h - 0) : ℝ) - (c6Value (h - g) : ℝ) = (d : ℝ)
+    exact_mod_cast hd
 
-private theorem realizable_of_delta {t d : ℚ} (g h : Multiplicative (ZMod 2))
-    (ht : (1 : Matrix (Multiplicative (ZMod 2)) _ ℝ) 1 g = t)
-    (hd : (1 : Matrix (Multiplicative (ZMod 2)) _ ℝ) 1 h -
-      (1 : Matrix (Multiplicative (ZMod 2)) _ ℝ) g h = d) :
-    Realizable t d := by
-  let G := Multiplicative (ZMod 2)
-  let u : G := Multiplicative.ofAdd 1
-  have hu : (1 : G) ≠ u := by decide +kernel
-  refine ⟨G, inferInstance, inferInstance, 1, Matrix.PosSemidef.one, ?_, ?_,
-    ?_, ?_, ?_, ?_, ⟨1, u, by simp [hu]⟩, g, h, ht, hd⟩
-  · intro a
-    simp
-  · intro a b
-    simp only [Matrix.one_apply]
-    split <;> norm_num
-  · intro c a b
-    simp [Matrix.one_apply]
-  · intro c a b
-    simp [Matrix.one_apply]
-  · intro a b
-    by_cases hab : a = b
-    · exact ⟨1, by simp [Matrix.one_apply, hab]⟩
-    · exact ⟨0, by simp [hab]⟩
-  · intro a b hab
-    simp [hab]
-
-/-- Each of the five signed boundary pairs admits a separated rational kernel
-on a finite group, with an attained zero. -/
+/-- The same separated rational kernel on the six-cycle realizes each
+of the five signed boundary pairs and attains zero. -/
 theorem realizable_of_boundary_pair {t d : ℚ}
     (h : (t = 0 ∧ (d = -1 ∨ d = 1)) ∨
       (t = 3 / 4 ∧ (d = -1 / 2 ∨ d = 1 / 2)) ∨ (t = 1 ∧ d = 0)) :
     Realizable t d := by
-  let u : Multiplicative (ZMod 2) := Multiplicative.ofAdd 1
-  have hu : (1 : Multiplicative (ZMod 2)) ≠ u := by decide +kernel
   rcases h with ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩
-  · exact realizable_of_delta u u (by simp [hu]) (by simp [hu])
-  · exact realizable_of_delta u 1 (by simp [hu]) (by simp [Ne.symm hu])
-  · exact realizable_of_c6 2 (by simpa using c6_readings.2.2.1)
-  · exact realizable_of_c6 5 (by simpa using c6_readings.2.1)
-  · exact realizable_of_delta 1 u (by simp) (by simp)
+  · exact realizable_of_c6 3 3 (by decide +kernel) (by decide +kernel)
+  · exact realizable_of_c6 3 0 (by decide +kernel) (by decide +kernel)
+  · exact realizable_of_c6 1 2 (by decide +kernel) (by decide +kernel)
+  · exact realizable_of_c6 1 5 (by decide +kernel) (by decide +kernel)
+  · exact realizable_of_c6 0 3 (by decide +kernel) (by decide +kernel)
 
 end Omega.Geometry.FiniteGroupContrast

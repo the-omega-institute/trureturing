@@ -95,10 +95,11 @@ private theorem act_profile {G : Type*} [Group G] {K : G → G → ℝ}
     act hl a (profile K k) = profile K (a * k) :=
   Subtype.ext (shift_profile hl a k)
 
-private theorem half_of_profile_relation {G : Type*} [Group G] [Fintype G]
+private theorem half_of_profile_relation {G : Type*} [Group G] [Finite G]
     {K : G → G → ℝ} (hdiag : ∀ a, K a a = 1)
     (hl : ∀ c a b, K (c * a) (c * b) = K a b)
-    {g h : G} {d : ℚ} (hd : 0 < d) (hd' : d < 1) (ht : K 1 g ≠ 1)
+    {g h : G} {d : ℚ} (hd : 0 < d) (hdUpper : d < 3 / 2) (hdOne : d ≠ 1)
+    (ht : K 1 g ≠ 1)
     (heq : ∀ a b, K a b - K (g * a) b =
       (d : ℝ) * (K (h * a) b - K ((h⁻¹ * g) * a) b)) : d = 1 / 2 := by
   let A := act hl
@@ -144,7 +145,7 @@ private theorem half_of_profile_relation {G : Type*} [Group G] [Fintype G]
       change L (c • ⟨f, hf⟩) = 0
       rw [map_smul, ihf, smul_zero]
   have hL : ∀ x : profileSpan K, L x = 0 := fun x ↦ hL_aux x.val x.property
-  refine rational_eq_half_of_endomorphisms hd hd'
+  refine rational_eq_half_of_endomorphisms_of_ne_one hd hdUpper hdOne
     (orderOf_pos g).ne' (orderOf_pos h).ne' hu hv hu1 ?_
   intro x
   apply sub_eq_zero.mp
@@ -164,13 +165,15 @@ private theorem gram_vectors {G : Type*} [Fintype G] {K : Matrix G G ℝ}
   simp [mul_comm]
 
 /-- Positive boundary rigidity for real PSD bi-invariant kernels with rational contrast. -/
-private theorem positive_boundary_of_psd {G : Type*} [Group G] [Fintype G] (K : Matrix G G ℝ)
-    (hPSD : K.PosSemidef) (hdiag : ∀ a, K a a = 1) (hnonneg : ∀ a b, 0 ≤ K a b)
+private theorem positive_boundary_of_psd {G : Type*} [Group G] [Finite G] (K : Matrix G G ℝ)
+    (hPSD : K.PosSemidef) (hdiag : ∀ a, K a a = 1)
     (hl : ∀ c a b, K (c * a) (c * b) = K a b)
     (hr : ∀ c a b, K (a * c) (b * c) = K a b)
-    {g h : G} {d : ℚ} (hd : 0 < d) (hd' : d < 1)
+    {g h : G} {d : ℚ} (hreflect : 0 ≤ K h (h⁻¹ * g))
+    (hd : 0 < d) (hdUpper : d < 3 / 2) (hdOne : d ≠ 1)
     (hd_def : (d : ℝ) = K 1 h - K g h) (heq : (d : ℝ) ^ 2 = 1 - K 1 g) :
     d = 1 / 2 ∧ K 1 g = 3 / 4 := by
+  let := Fintype.ofFinite G
   obtain ⟨v, hgram⟩ := gram_vectors hPSD
   have hsymm (a b : G) : K a b = K b a := by
     rw [← hgram a b, ← hgram b a, real_inner_comm]
@@ -180,10 +183,10 @@ private theorem positive_boundary_of_psd {G : Type*} [Group G] [Fintype G] (K : 
   obtain ⟨_, hv⟩ := reflection_equality (x := v 1) (y := v g) (z := v h) (w := v (h⁻¹ * g))
     hdR.ne' (hunit 1) (hunit g) (hunit h) (hunit (h⁻¹ * g))
     (by simpa only [hgram] using ha) (by simpa only [hgram] using hb)
-    (by simpa only [hgram] using hd_def) (by rw [hgram]; exact hnonneg _ _)
+    (by simpa only [hgram] using hd_def) (by simpa only [hgram] using hreflect)
     (by simpa only [hgram] using heq)
   have ht : K 1 g ≠ 1 := by nlinarith only [heq, sq_pos_of_ne_zero hdR.ne']
-  have hhalf := half_of_profile_relation (h := h) hdiag hl hd hd' ht (fun a b ↦ by
+  have hhalf := half_of_profile_relation (h := h) hdiag hl hd hdUpper hdOne ht (fun a b ↦ by
     have hrow := congrArg (fun x => ⟪x, v (b * a⁻¹)⟫_ℝ) hv
     simp only [inner_sub_left, real_inner_smul_left, hgram] at hrow
     have hr' (c : G) : K (c * a) b = K c (b * a⁻¹) := by
@@ -196,39 +199,49 @@ private theorem positive_boundary_of_psd {G : Type*} [Group G] [Fintype G] (K : 
   norm_num at heq
   linarith
 
-/-- The signed boundary admits only the two endpoints and the two half-contrasts. -/
-theorem signed_boundary_of_psd {G : Type*} [Group G] [Fintype G] (K : Matrix G G ℝ)
-    (hPSD : K.PosSemidef) (hdiag : ∀ a, K a a = 1) (hnonneg : ∀ a b, 0 ≤ K a b)
+/-- On the rational contrast boundary, nonnegativity of the reflected overlap
+suffices to force the five cases for a normalized bi-invariant PSD kernel. -/
+theorem signed_boundary_of_psd_of_reflected_nonneg {G : Type*} [Group G] [Finite G]
+    (K : Matrix G G ℝ) (hPSD : K.PosSemidef) (hdiag : ∀ a, K a a = 1)
     (hl : ∀ c a b, K (c * a) (c * b) = K a b)
     (hr : ∀ c a b, K (a * c) (b * c) = K a b)
-    {g h : G} {d : ℚ}
+    {g h : G} {d : ℚ} (hreflect : 0 ≤ K h (h⁻¹ * g))
     (hd_def : (d : ℝ) = K 1 h - K g h) (heq : (d : ℝ) ^ 2 = 1 - K 1 g) :
     (K 1 g = 0 ∧ (d = -1 ∨ d = 1)) ∨
     (K 1 g = 3 / 4 ∧ (d = -1 / 2 ∨ d = 1 / 2)) ∨ (K 1 g = 1 ∧ d = 0) := by
-  have habs : |(d : ℝ)| ≤ 1 := by
-    apply (sq_le_sq₀ (abs_nonneg _) zero_le_one).mp
-    rw [sq_abs, heq]
-    linarith only [hnonneg 1 g]
-  have hlo : -1 ≤ d := by exact_mod_cast (abs_le.mp habs).1
-  have hhi : d ≤ 1 := by exact_mod_cast (abs_le.mp habs).2
   by_cases hd0 : d = 0
   · right; right
     refine ⟨?_, hd0⟩
     rw [hd0] at heq
     norm_num at heq
     linarith
-  rcases eq_or_lt_of_le hlo with hneg | hneg
+  by_cases hneg : d = -1
   · left
-    refine ⟨?_, Or.inl hneg.symm⟩
-    rw [← hneg] at heq
+    refine ⟨?_, Or.inl hneg⟩
+    rw [hneg] at heq
     norm_num at heq
     linarith
-  rcases eq_or_lt_of_le hhi with hpos | hpos
+  by_cases hpos : d = 1
   · left
     refine ⟨?_, Or.inr hpos⟩
     rw [hpos] at heq
     norm_num at heq
     linarith
+  have hK : -1 ≤ K 1 g := by
+    let := Fintype.ofFinite G
+    obtain ⟨v, hgram⟩ := gram_vectors hPSD
+    have hunit (a : G) : ‖v a‖ ^ 2 = 1 := by
+      rw [← real_inner_self_eq_norm_sq, hgram, hdiag]
+    have hsum := norm_add_sq_real (v 1) (v g)
+    rw [hunit, hunit, hgram] at hsum
+    linarith only [hsum, sq_nonneg ‖v 1 + v g‖]
+  have habs : |d| < (3 / 2 : ℚ) := by
+    have hreal : |(d : ℝ)| < (3 / 2 : ℝ) := by
+      apply (sq_lt_sq₀ (abs_nonneg _) (by norm_num)).mp
+      rw [sq_abs, heq]
+      linarith only [hK]
+    apply (Rat.cast_lt (K := ℝ)).mp
+    simpa only [Rat.cast_abs, Rat.cast_div, Rat.cast_ofNat] using hreal
   right; left
   rcases lt_or_gt_of_ne hd0 with hd | hd
   · have hsymm (a b : G) : K a b = K b a := by
@@ -236,11 +249,36 @@ theorem signed_boundary_of_psd {G : Type*} [Group G] [Fintype G] (K : Matrix G G
     obtain ⟨hb, ha⟩ := reflection_swaps K hsymm hl hr g h
     have hdneg : ((-d : ℚ) : ℝ) = K 1 (h⁻¹ * g) - K g (h⁻¹ * g) := by
       rw [hb, ha, Rat.cast_neg, hd_def, neg_sub]
-    obtain ⟨hhalf, ht⟩ := positive_boundary_of_psd K hPSD hdiag hnonneg hl hr
-      (neg_pos.mpr hd) (by linarith only [hneg]) hdneg (by simpa using heq)
+    let w := h⁻¹ * g
+    have hsame : K w (w⁻¹ * g) = K h w := by
+      calc
+        K w (w⁻¹ * g) = K h⁻¹ (g⁻¹ * h) := by
+          simpa [w, mul_assoc] using (hr g⁻¹ w (w⁻¹ * g)).symm
+        _ = K 1 (h * (g⁻¹ * h)) := by
+          simpa using (hl h h⁻¹ (g⁻¹ * h)).symm
+        _ = K w h := by
+          simpa [w, mul_assoc] using (hr w 1 (h * (g⁻¹ * h))).symm
+        _ = K h w := hsymm w h
+    have hreflect' : 0 ≤ K w (w⁻¹ * g) := hsame.symm ▸ hreflect
+    obtain ⟨hhalf, ht⟩ := positive_boundary_of_psd K hPSD hdiag hl hr hreflect'
+      (neg_pos.mpr hd) (by linarith only [(abs_lt.mp habs).1])
+      (by intro he; apply hneg; linarith) hdneg (by simpa using heq)
     exact ⟨ht, Or.inl (by linarith only [hhalf])⟩
   · obtain ⟨hhalf, ht⟩ :=
-      positive_boundary_of_psd K hPSD hdiag hnonneg hl hr hd hpos hd_def heq
+      positive_boundary_of_psd K hPSD hdiag hl hr hreflect hd (abs_lt.mp habs).2 hpos hd_def heq
     exact ⟨ht, Or.inr hhalf⟩
+
+-- The original interface takes a Fintype instance and entrywise nonnegativity.
+set_option linter.unusedFintypeInType false in
+/-- The signed boundary classification for entrywise nonnegative kernels. -/
+theorem signed_boundary_of_psd {G : Type*} [Group G] [Fintype G] (K : Matrix G G ℝ)
+    (hPSD : K.PosSemidef) (hdiag : ∀ a, K a a = 1) (hnonneg : ∀ a b, 0 ≤ K a b)
+    (hl : ∀ c a b, K (c * a) (c * b) = K a b)
+    (hr : ∀ c a b, K (a * c) (b * c) = K a b)
+    {g h : G} {d : ℚ}
+    (hd_def : (d : ℝ) = K 1 h - K g h) (heq : (d : ℝ) ^ 2 = 1 - K 1 g) :
+    (K 1 g = 0 ∧ (d = -1 ∨ d = 1)) ∨
+    (K 1 g = 3 / 4 ∧ (d = -1 / 2 ∨ d = 1 / 2)) ∨ (K 1 g = 1 ∧ d = 0) :=
+  signed_boundary_of_psd_of_reflected_nonneg K hPSD hdiag hl hr (hnonneg h (h⁻¹ * g)) hd_def heq
 
 end Omega.Geometry.FiniteGroupContrast

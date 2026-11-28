@@ -22,24 +22,39 @@ internal sealed class FiniteGroupContrastBoundaryDocument : IScribeDocumentDefin
                     + "the five pairs (0,−1), (0,1), (3/4,−1/2), (3/4,1/2), and (1,0). "
                     + "The compared points may coincide. For arbitrary reference point x, "
                     + "left translation by its inverse gives g and h from y and z.")),
-                Paragraph(Text("The reflected point h⁻¹g swaps the mixed readings. On the boundary, "
-                    + "a nonzero contrast forces the reflected overlap to vanish and yields a "
-                    + "linear relation between the two differences of Gram vectors. Right "
-                    + "translation propagates the relation to the whole span of kernel rows. "
-                    + "On an eigenspace for the h-translation this makes the g-translation "
-                    + "act by a scalar. The group is finite, so the two eigenvalues u and v "
-                    + "are roots of unity. For a positive contrast p/q strictly below one, "
-                    + "their relation is q(1 − u) = p(v − u/v), with u ≠ 1.")),
-                Paragraph(Text("Coprimality makes (v − u/v)/q a nonzero algebraic integer. Each "
-                    + "conjugate has modulus at most 2/q. Its absolute field norm is a "
-                    + "positive integer, which forces q at most two. Reflection reverses "
-                    + "the sign of d. This argument uses rationality of the contrast and "
-                    + "allows real values of K.")),
-                Paragraph(Text("For both half-contrasts use the cyclic group of order six with "
-                    + "kernel depending on b − a through the values (4,3,1,0,1,3)/4. The "
-                    + "Gram form is a nonnegative sum of three rank-one forms. With "
-                    + "references 0 and 1, probes 2 and 5 give −1/2 and 1/2. The identity "
-                    + "matrix on the group of order two realizes the three endpoint pairs."))),
+                Paragraph(Text("Put w = h⁻¹g. Reflection swaps the mixed readings and reverses "
+                    + "the sign of d while preserving the reflected overlap K(h,w). "
+                    + "For normalized Gram vectors vₐ, the squared norm of "
+                    + "(v₁ − v_g) − d(v_h − v_w) on the boundary equals −2d² K(h,w). "
+                    + "For d ≠ 0, nonnegativity of this single overlap forces it and the "
+                    + "squared norm to vanish. Right translation extends the resulting "
+                    + "identity to the whole row span. The OmegaMath necessity theorem "
+                    + "allows real kernel entries and requires rational d. The realization "
+                    + "class above supplies the reflected sign from entrywise nonnegativity.")),
+                Paragraph(Text("In this realization class, d = 0 and d = ±1 give t = 1 and "
+                    + "t = 0, respectively, directly from the boundary equation. For the "
+                    + "remaining cases, reflect if needed to take 0 < d < 1. In this range "
+                    + "the h-translation V has no eigenvalue d, so the row identity makes "
+                    + "the g-translation U act by a scalar on each V-eigenspace. Finite "
+                    + "order gives roots of unity u and v on a component where u ≠ 1. "
+                    + "Writing d = p/q in lowest terms yields q(1 − u) = p(v − u/v). "
+                    + "Coprimality makes (v − u/v)/q a nonzero algebraic integer. Its "
+                    + "conjugates have modulus at most 2/q, so its absolute field norm "
+                    + "forces q ≤ 2 and hence d = 1/2 in this range.")),
+                Paragraph(Text("The reflected sign is essential. On the six-cycle the signed "
+                    + "kernel K(a,b) = f(b − a) with f = (25,16,1,−8,1,16)/25 is "
+                    + "normalized, bi-invariant and positive semidefinite. Its Gram form "
+                    + "is the sum of the constant, cosine and parity kernels with weights "
+                    + "17/50, 32/50 and 1/50, where the cosine kernel has entries "
+                    + "cos(π(b − a)/3) and the parity kernel has entries (−1)^(b − a). "
+                    + "The pair (g,h) = (1,5) gives (t,d) = (16/25,3/5) on the boundary "
+                    + "with reflected overlap −8/25.")),
+                Paragraph(Text("One kernel on the cyclic group of order six realizes all five "
+                    + "pairs. It depends on b − a through the values (4,3,1,0,1,3)/4 "
+                    + "and its Gram form is a nonnegative sum of three rank-one forms. "
+                    + "With origin 0, the pairs (g,h) = (3,3), (3,0), (1,2), (1,5), "
+                    + "and (0,3) realize (0,−1), (0,1), (3/4,−1/2), (3/4,1/2), "
+                    + "and (1,0), respectively."))),
             DescribeRole.Theorem)),
         []));
 }
