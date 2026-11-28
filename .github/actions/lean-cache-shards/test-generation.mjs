@@ -601,7 +601,7 @@ kind = os.environ["INPUT_KIND"]
 if args.command == "plan":
     assert args.kind == kind and args.prepare_release and int(args.capacity) == 32 * 1024**2
     assert args.compiler_dag == (kind == "compiler")
-    assert args.workers == (os.environ.get("LEAN_COMPILER_WORKERS", "64") if kind == "compiler" else None)
+    assert args.workers == (os.environ.get("LEAN_COMPILER_WORKERS", "500") if kind == "compiler" else None)
     Path(args.output).write_text(kind)
 elif args.command == "worker":
     assert Path(args.plan).read_text() == kind and args.lane == "2"
@@ -639,11 +639,15 @@ else:
       delete env.LEAN_COMPILER_WORKERS;
       const defaultPlan = run(event, 'module-plan');
       assert.equal(defaultPlan.status, 0, defaultPlan.stderr);
-      for (const invalid of ['0', '257', '8.5', 'unlimited']) {
+      for (const invalid of ['0', '-3', '8.5', '9007199254740992', 'unlimited']) {
         env.LEAN_COMPILER_WORKERS = invalid;
-        assert.match(run(event, 'module-plan').stderr, /between 1 and 256/);
+        assert.match(run(event, 'module-plan').stderr, /positive safe integer/);
       }
-      env.LEAN_COMPILER_WORKERS = '256';
+      for (const width of ['4', '501']) {
+        env.LEAN_COMPILER_WORKERS = width;
+        const planned = run(event, 'module-plan');
+        assert.equal(planned.status, 0, planned.stderr);
+      }
     }
     for (const operation of ['module-plan', 'module-worker', 'module-stage']) {
       const result = run(event, operation);
