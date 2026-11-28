@@ -14,7 +14,8 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY = 'the-omega-institute/omegamath'
-PUBLIC_TARGETS = ('OmegaInit', 'OmegaMathlib', 'OmegaMath', 'OmegaBuild', 'omegaBackendPlan')
+LINUX_ARCHIVE = 'omegamath-aarch64-unknown-linux-gnu.tar.gz'
+PUBLIC_LIBRARIES = ('OmegaInit', 'OmegaMathlib', 'OmegaMath', 'OmegaBuild')
 
 
 def digest(path):
@@ -31,37 +32,36 @@ def check_published_receipt(receipt):
     tag = public.pop('tag')
     if not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[1-9][0-9]*)?', tag):
         raise ValueError(f'Invalid OmegaMath release tag: {tag!r}')
-    assets = public['assets']
-    platforms = (r'omegamath-aarch64-[a-z0-9-]*linux[a-z0-9.-]*\.tar\.gz',
-                 r'omegamath-(?:arm64|aarch64)-apple-darwin[a-z0-9.]*\.tar\.gz')
-    if (len(assets) != len(platforms) or
-            not all(sum(bool(re.fullmatch(platform, name)) for name in assets) == 1 for platform in platforms) or
-            not all(re.fullmatch(r'sha256:[a-f0-9]{64}', value) for value in assets.values())):
-        raise ValueError('OmegaMath release must pin one SHA-256 for each supported arm64 platform')
+    if not re.fullmatch(r'sha256:[a-f0-9]{64}', public['assets'].get(LINUX_ARCHIVE, '')):
+        raise ValueError('OmegaMath release must pin the Linux ARM64 archive by SHA-256')
     with urlopen(release_url(tag, 'omegamath-release.json'), timeout=120) as response:
         published = json.load(response)
     if public != published:
         raise ValueError(f'OmegaMath receipt differs from the published manifest at {tag}')
 
 
-def install_archive(package_root, name, expected, tag):
+def install_archive(package_root, expected, tag, *, native):
     lake_dir = package_root / '.lake'
     lake_dir.mkdir(exist_ok=True)
-    archive = lake_dir / name
+    archive = lake_dir / LINUX_ARCHIVE
     if not archive.is_file() or digest(archive) != expected:
         with tempfile.TemporaryDirectory(dir=lake_dir) as staging:
-            pending = Path(staging) / name
-            with urlopen(release_url(tag, name), timeout=120) as response, pending.open('wb') as output:
+            pending = Path(staging) / LINUX_ARCHIVE
+            with urlopen(release_url(tag, LINUX_ARCHIVE), timeout=120) as response, pending.open('wb') as output:
                 shutil.copyfileobj(response, output)
             actual = digest(pending)
             if actual != expected:
-                raise ValueError(f'OmegaMath asset {name} has digest {actual}, expected {expected}')
+                raise ValueError(f'OmegaMath asset {LINUX_ARCHIVE} has digest {actual}, expected {expected}')
             pending.replace(archive)
     # Package.unpack extracts into the package build directory. Reading the published
     # archive directly avoids loading a second copy of the Mathlib workspace.
     build = lake_dir / 'build'
     build.mkdir(exist_ok=True)
-    subprocess.run(['tar', '-xzf', archive, '-C', build], check=True)
+    command = ['tar', '-xzf', archive, '-C', build]
+    if not native:
+        # Reuse Lean modules and generated C. Lake links the planner for this host.
+        command.extend(['--exclude', '*.c.o*', './lib/lean', './ir'])
+    subprocess.run(command, check=True)
 
 
 def verify_release(root):
@@ -92,18 +92,22 @@ def verify_release(root):
     if (any(item['name'] == 'mathlib' for item in product_config.get('require', [])) or
             any(item['name'] == 'mathlib' for item in product_lock['packages'])):
         raise ValueError('OmegaMath release includes Mathlib in its product dependencies')
-    name = subprocess.check_output(
+    host_archive = subprocess.check_output(
         ['lean', '--stdin'], cwd=root, text=True,
         input='import Lake\n#eval IO.println (Lake.defaultBuildArchive `omegamath)\n',
     ).strip()
-    if not name or Path(name).name != name:
-        raise ValueError(f'Invalid Lake build archive name: {name!r}')
+    native = host_archive == LINUX_ARCHIVE
     check_published_receipt(receipt)
-    expected = receipt['assets'][name]
-    install_archive(package_root, name, expected, receipt['tag'])
-    print(f'OMEGAMATH_RELEASE {head} {name} {expected}', flush=True)
-    subprocess.run(['lake', '--no-cache', '--no-build', 'build',
-                    *('@omegamath/' + target for target in PUBLIC_TARGETS)], cwd=root, check=True)
+    expected = receipt['assets'][LINUX_ARCHIVE]
+    install_archive(package_root, expected, receipt['tag'], native=native)
+    print(f'OMEGAMATH_RELEASE {head} {LINUX_ARCHIVE} {expected}', flush=True)
+    targets = ['@omegamath/' + name for name in PUBLIC_LIBRARIES]
+    planner = '@omegamath/omegaBackendPlan'
+    if native:
+        targets.append(planner)
+    subprocess.run(['lake', '--no-cache', '--no-build', 'build', *targets], cwd=root, check=True)
+    if not native:
+        subprocess.run(['lake', '--no-cache', 'build', planner], cwd=root, check=True)
 
 
 if __name__ == '__main__':
