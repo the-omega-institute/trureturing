@@ -1,10 +1,21 @@
+/- GID: D5/S3/Combinatorics/Graph/SeymourSharpness/Mstep
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/SeymourSharpness/Mstep
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Corrected minimum-root radius in balanced successor-window compositions. -/
+
 module
 
 public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Functional
+import all OmegaMath.Combinatorics.Graph.SeymourSharpness.Functional
+import all OmegaMath.Combinatorics.Graph.SeymourSharpness.Neighborhoods
+import Batteries.Tactic.OpenPrivate
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
-/-! Omega original.
+/-!
 # Rooted bounds in compositions over several successor fibers
 
 Finite windows of a successor orbit define complete cross edges between
@@ -27,7 +38,12 @@ minimum comparisons, endpoint predicates and walks concern the same graph.
 
 set_option autoImplicit false
 
-namespace Omega.Combinatorics.Graph.SeymourSharpness
+namespace D5.S3.Combinatorics.Graph.SeymourSharpness.Mstep
+
+open Omega.Combinatorics.Graph.SeymourSharpness
+
+open private neighborhood_capacity from OmegaMath.Combinatorics.Graph.SeymourSharpness.Functional
+open private fiberEquiv fiber_card from OmegaMath.Combinatorics.Graph.SeymourSharpness.Neighborhoods
 
 universe u v
 
@@ -310,4 +326,4 @@ theorem mstep_minimum_root_bound {I : Type u} {C : I → Type v}
         exact hfail ⟨k,w,hk,hw,hg⟩)
   omega
 
-end Omega.Combinatorics.Graph.SeymourSharpness
+end D5.S3.Combinatorics.Graph.SeymourSharpness.Mstep

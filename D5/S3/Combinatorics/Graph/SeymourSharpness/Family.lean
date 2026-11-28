@@ -9,7 +9,7 @@
 module
 
 public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Family
-public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Mstep
+public import D5.S3.Combinatorics.Graph.SeymourSharpness.Mstep
 
 /-! Minimum roots, exact directed distance, and finite reindexing of the cyclic block family. -/
 
@@ -20,6 +20,7 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.SeymourSharpness
 
 open Omega.Combinatorics.Graph.SeymourSharpness
+open D5.S3.Combinatorics.Graph.SeymourSharpness.Mstep
 
 /-- The dependent finite carrier realizes all clauses of the sharpness family. -/
 theorem family_sharpness (q r : ℕ) [NeZero q] :

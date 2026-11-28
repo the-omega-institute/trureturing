@@ -117,8 +117,7 @@ theorem composition_exact_second (B : I → I → Prop)
         · exact hnadj hij
         · exact hne h
 
-/-- A predicate in one fiber identifies the corresponding dependent vertices. -/
-noncomputable def fiberEquiv (i : I) (P : C i → Prop) :
+private noncomputable def fiberEquiv (i : I) (P : C i → Prop) :
     {a // P a} ≃ {z : Σ j, C j // ∃ h : z.1 = i, P (h ▸ z.2)} := by
   classical
   apply Equiv.ofBijective (fun a : {a // P a} =>
@@ -132,8 +131,7 @@ noncomputable def fiberEquiv (i : I) (P : C i → Prop) :
     subst j
     exact ⟨⟨b,hb⟩,rfl⟩
 
-/-- Counting dependent vertices in one fiber preserves its predicate cardinality. -/
-lemma fiber_card (i : I) (P : C i → Prop) :
+private lemma fiber_card (i : I) (P : C i → Prop) :
     Nat.card {z : Σ j, C j // ∃ h : z.1 = i, P (h ▸ z.2)} = Nat.card {a // P a} :=
   Nat.card_congr (fiberEquiv i P).symm
 
