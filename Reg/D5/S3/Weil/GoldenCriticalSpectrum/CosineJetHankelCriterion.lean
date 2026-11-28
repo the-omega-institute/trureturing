@@ -20,27 +20,27 @@ open scoped ComplexConjugate
 
 abbrev signature : Signature where
   Params := ℕ
-  State d := Matrix (Fin d) (Fin d) ℝ
+  State d := Fin d → ℂ
   Role := Fin 2
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ d := Matrix (Fin d) (Fin d) ℝ
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ _ M => M.PosSemidef) (fun e => nomatch e)
+  realize signature (fun _ _ nodes => newtonHankel nodes) (fun e => nomatch e)
 
 def rejected (i : Fin 2) : Realization signature :=
-  realize signature (fun j _ M => if j = i then False else M.PosSemidef)
+  realize signature (fun j _ nodes => if j = i then -1 else newtonHankel nodes)
     (fun e => nomatch e)
 
 def arena : Arena where
   signature := signature
   Law r := ∀ {d : ℕ} (rho : Fin d → ℂ) (t : ℝ) (_ht : t ≠ 0)
     (_hconj : ∀ w, w ∈ Finset.univ.image rho ↔ conj w ∈ Finset.univ.image rho),
-    (r.readout 0 d (newtonHankel (fun j => value ((t : ℂ) * spectralParameter (rho j)))) ∧
-      r.readout 1 d (newtonHankel (fun j => scaleJet ((t : ℂ) * spectralParameter (rho j))))) ↔
+    ((r.readout 0 d (fun j => value ((t : ℂ) * spectralParameter (rho j)))).PosSemidef ∧
+      (r.readout 1 d (fun j => scaleJet ((t : ℂ) * spectralParameter (rho j)))).PosSemidef) ↔
       ∀ j, (rho j).re = criticalAbscissa ∨ (rho j).im = 0
 
 private theorem actual_law : arena.Law actual :=
@@ -54,19 +54,20 @@ private theorem rejected_law (i : Fin 2) : ¬ arena.Law (rejected i) := by
     simp
   have h := (hall (fun _ : Fin 1 => (0 : ℂ)) 1 (by norm_num) hc).mpr
     (fun _ => Or.inr rfl)
+  have hbad : ¬ (-1 : Matrix (Fin 1) (Fin 1) ℝ).PosSemidef := by
+    intro hn
+    have hneg := hn.dotProduct_mulVec_nonneg (fun _ => (1 : ℝ))
+    norm_num [Matrix.mulVec, dotProduct] at hneg
   fin_cases i
-  · simpa [rejected, realize] using h.1
-  · simpa [rejected, realize] using h.2
+  · exact hbad (by simpa [rejected, realize] using h.1)
+  · exact hbad (by simpa [rejected, realize] using h.2)
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
-  let M : Matrix (Fin 1) (Fin 1) ℝ := 1
-  refine ⟨1, M, -M, ?_⟩
+  refine ⟨2, (fun _ => (1 : ℂ)), (fun _ => (2 : ℂ)), ?_⟩
   intro heq
-  have hp : M.PosSemidef := Matrix.PosSemidef.one
-  have hn : (-M).PosSemidef := heq.mp hp
-  have h := hn.dotProduct_mulVec_nonneg (fun _ => (1 : ℝ))
-  norm_num [M, Matrix.mulVec, dotProduct] at h
+  have h := congrFun (congrFun heq (0 : Fin 2)) (1 : Fin 2)
+  norm_num [actual, realize, newtonHankel, rootPowerMoment, Fin.sum_univ_two] at h
 
 def family : Registration arena (type_of% @cosine_jet_hankel_iff_critical_or_real) where
   actual := actual
@@ -77,8 +78,8 @@ def family : Registration arena (type_of% @cosine_jet_hankel_iff_critical_or_rea
     · intro i
       refine ⟨rejected i, ?_, rfl, rejected_law i⟩
       intro j hj
-      funext d M
-      change M.PosSemidef = (if j = i then False else M.PosSemidef)
+      funext d nodes
+      change newtonHankel nodes = (if j = i then -1 else newtonHankel nodes)
       rw [if_neg hj]
     · intro e
       exact nomatch e
@@ -110,9 +111,9 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
       definition := none
       coordinates := #[0]
       readouts := #[
-        { path := #["body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "fn"]
+        { path := #["body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "arg", "fn"]
           stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false },
-        { path := #["body", "body", "body", "body", "body", "fn", "arg", "arg", "fn"]
+        { path := #["body", "body", "body", "body", "body", "fn", "arg", "arg", "arg", "fn"]
           stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
     continuation := .unknown
     familyRecord := none
