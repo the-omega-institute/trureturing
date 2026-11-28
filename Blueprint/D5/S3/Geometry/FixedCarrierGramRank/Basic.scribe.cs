@@ -12,8 +12,8 @@ internal sealed class FixedCarrierGramRankBasicDocument : IScribeDocumentDefinit
             Blocks(Paragraph(Text(text))), DescribeRole.Definition);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "What conditions define a rational kernel with a uniform real Gram-rank budget?",
-        H("Rational kernels and finite real Gram matrices"),
+        "How does simultaneous translation determine the reflected four-point Gram form?",
+        H("Finite Gram matrices and the reflected Gram form"),
         Blocks(
             Definition("def-fixed-carrier-c6-times-z", "Carrier", "Cyclic and integer coordinates",
                 "The fixed carrier G is the additive group (ℤ/6ℤ) × ℤ, with addition in each "
@@ -29,16 +29,23 @@ internal sealed class FixedCarrierGramRankBasicDocument : IScribeDocumentDefinit
                 "A kernel attaining zero",
                 "A Gram kernel with budget r attains zero when some pair x, y has K(x, y) = 0."),
             Definition("def-fixed-carrier-gram-quadratic", "gramQuadratic", "The sampled Gram form",
-                "For a finite tuple p and rational coefficient vector a, the form is "
-                + "the sum over i, j of aᵢ K(pᵢ, pⱼ) aⱼ."),
+                "For a finite tuple p and coefficients a in the scalar type of K, the form is "
+                + "the sum over i of aᵢ times the sum over j of K(pᵢ, pⱼ) aⱼ. "
+                + "The scalar operations used are commutative addition with zero and multiplication."),
             Describe.Lean(DescribeId.Create("thm-fixed-carrier-reflected-gram-quadratic"),
                 DeclarationHandle.Create(Owner + "reflected_gram_quadratic"),
                 H("The four-point reflected Gram form"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Let K be any symmetric, simultaneously translation-invariant "
-                    + "rational kernel with unit diagonal on an additive commutative group. On the "
-                    + "tuple (0, g, h, g − h) and coefficients (1, −1, −c, c), its quadratic form "
-                    + "equals 2(1 − K(0, g)) − 4c(K(0, h) − K(g, h)) + 2c²(1 − K(0, g − 2h))."))),
+                Blocks(
+                    Paragraph(Text("Let K take values in a commutative ring and be invariant under "
+                        + "adding the same element to both arguments in an additive commutative group. "
+                        + "Every diagonal entry equals d = K(0, 0). Set s = g − h − h. On the tuple "
+                        + "(0, g, h, g − h) with coefficients (1, −1, −c, c), the form equals "
+                        + "2d − (K(0, g) + K(g, 0)) "
+                        + "− 2c((K(0, h) − K(g, h)) + (K(h, 0) − K(h, g))) "
+                        + "+ c²(2d − (K(0, s) + K(s, 0))).")),
+                    Paragraph(Text("For a symmetric rational kernel with K(0, 0) = 1 this becomes "
+                        + "2(1 − K(0, g)) − 4c(K(0, h) − K(g, h)) + 2c²(1 − K(0, s))."))),
                 DescribeRole.Theorem)),
         []));
 }

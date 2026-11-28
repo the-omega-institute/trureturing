@@ -673,16 +673,18 @@ private theorem contrast_admissible {G : Type*} [AddCommGroup G] {K : G → G �
   let p : Fin 4 → G := ![0, g, h, g - h]
   let a : Fin 4 → ℚ := ![1, -1, -d, d]
   have hreal := hpsd.dotProduct_mulVec_nonneg (fun i => (a i : ℝ))
-  have hcast : (gramQuadratic K p a : ℝ) = star (fun i => (a i : ℝ)) ⬝ᵥ
+  have hcast : (gramQuadratic (R := ℚ) K p a : ℝ) = star (fun i => (a i : ℝ)) ⬝ᵥ
       ((Matrix.of fun i j => (K (p i) (p j) : ℝ)) *ᵥ fun i => (a i : ℝ)) := by
     simp [gramQuadratic, Matrix.mulVec, dotProduct, star_trivial]
   change 0 ≤ _ ⬝ᵥ ((Matrix.of fun i j => (K (p i) (p j) : ℝ)) *ᵥ _) at hreal
   rw [← hcast] at hreal
   have hq : 0 ≤ gramQuadratic K p a := by exact_mod_cast hreal
-  rw [reflected_gram_quadratic hsymm htrans hnorm g h d] at hq
+  rw [reflected_gram_quadratic htrans, hnorm 0, hsymm g 0, hsymm h 0, hsymm h g,
+    hsymm (g - h - h) 0] at hq
   have hprod := mul_nonneg (sq_nonneg d) hreflect
   change d ^ 2 ≤ _
-  change 0 ≤ 2 * (1 - K 0 g) - 4 * d * d + 2 * d ^ 2 * (1 - K 0 (g - h - h)) at hq
+  change 0 ≤ 2 * 1 - (K 0 g + K 0 g) - 2 * d * (d + d) +
+    d ^ 2 * (2 * 1 - (K 0 (g - h - h) + K 0 (g - h - h))) at hq
   nlinarith only [hq, hprod]
 
 /-- The three prescribed rational readings with real Gram rank at most five and common zero
