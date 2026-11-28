@@ -9,13 +9,15 @@
 import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Combinatorics.Young.YoungDiagram
 import Mathlib.Data.Fin.Rev
 import Mathlib.Data.Finset.Max
+import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Rat.Defs
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Logic.Relation
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-! Labelled cyclic moves and stationary weights for the finite k-Plancherel chain. -/
 
@@ -31,6 +33,9 @@ namespace D5.S3.Combinatorics.Partitions.KPlancherelComplement
 abbrev Multiplicities (k : ℕ) := Fin k → ℕ
 
 abbrev Reduced (k : ℕ) := (i : Fin k) → Fin (k - i.val)
+
+/-- Regard a reduced partition as an unrestricted bounded partition. -/
+def liftReduced {k : ℕ} (m : Reduced k) : Multiplicities k := fun i => (m i).val
 
 def degree {k : ℕ} (m : Multiplicities k) : ℕ :=
   ∑ i, (i.val + 1) * m i
@@ -214,7 +219,7 @@ theorem unique_normalized_product [Nonempty S] (Q : S → S → F) (h : S → F)
       (∑ x, (w x / Z) * doob Q h x y) = ∑ x, (w x * doob Q h x y) / Z := by
         apply Finset.sum_congr rfl
         intro x _
-        field_simp [Zp.ne'] <;> ring
+        field_simp [Zp.ne']
       _ = w y / Z := by rw [← Finset.sum_div, ws y]
   · intro u hu
     obtain ⟨m, hm⟩ := stationary_proportional _ _ _ Pn wp connected ws hu.2.2
@@ -231,5 +236,122 @@ theorem unique_normalized_product [Nonempty S] (Q : S → S → F) (h : S → F)
     simp only [w, involutive x, mul_comm (h (c x)) (h x)]
 
 end FiniteKernel
+
+section Source
+
+variable {k : ℕ}
+
+/-- The row lengths of a bounded partition in descending order. -/
+def rows (m : Multiplicities k) : List ℕ :=
+  (List.finRange k).reverse.flatMap fun i => List.replicate (m i) (i.val + 1)
+
+private def raisingPairs (k : ℕ) (parts : List ℕ) :
+    Finset (Fin parts.length × Fin parts.length) :=
+  Finset.univ.filter fun (a, b) => a < b ∧ b.val + parts.get a ≤ a.val + k
+
+private def reciprocalFactorial (z : ℤ) : ℚ :=
+  if z < 0 then 0 else (z.toNat.factorial : ℚ)⁻¹
+
+/-- The squarefree coefficient divided by degree factorial, expanded by the raising
+operators of Linusson and Özdemir, Eq. (3). All shifts precede the factorial evaluation. -/
+def sourceCoefficient (m : Multiplicities k) : ℚ :=
+  let parts := rows m
+  ∑ U ∈ (raisingPairs k parts).powerset, (-1 : ℚ) ^ U.card *
+    ∏ a : Fin parts.length, reciprocalFactorial
+      ((parts.get a : ℤ) + ((U.filter fun p => p.1 = a).card : ℤ) -
+        ((U.filter fun p => p.2 = a).card : ℤ))
+
+private def hookLength (κ : YoungDiagram) (c : ℕ × ℕ) : ℕ :=
+  (κ.rowLen c.1 - (c.2 + 1)) + (κ.colLen c.2 - (c.1 + 1)) + 1
+
+private def IsCore (k : ℕ) (κ : YoungDiagram) : Prop :=
+  ∀ c ∈ κ.cells, hookLength κ c ≠ k + 1
+
+private def boundedRows (k : ℕ) (κ : YoungDiagram) : List ℕ :=
+  (((List.range (κ.colLen 0)).map fun i =>
+    (κ.row i |>.filter fun c => hookLength κ c ≤ k).card).filter (0 < ·))
+
+private def content (c : ℕ × ℕ) : ℤ := (c.2 : ℤ) - c.1
+
+/-- A weak cover in the paper's core presentation, before rectangle removal. -/
+def WeakCover (m n : Multiplicities k) : Prop :=
+  ∃ κ τ : YoungDiagram,
+    IsCore k κ ∧ IsCore k τ ∧ boundedRows k κ = rows m ∧ boundedRows k τ = rows n ∧ κ < τ ∧
+      ∃ r : ℤ, ∀ c ∈ τ.cells \ κ.cells, (content c) % (k + 1 : ℤ) = r
+
+private def columnAddable (m : Multiplicities k) (i : Fin k) : Prop :=
+  ∀ j : Fin k, j.val + 1 = i.val → 0 < m j
+
+/-- The raw shape after adding one box in column `i.val + 1`. -/
+def rawColumnTarget (m : Multiplicities k) (i : Fin k) : Multiplicities k :=
+  fun j => if j = i then m j + 1 else if j.val + 1 = i.val then m j - 1 else m j
+
+private noncomputable def weakCoverColumns (m : Multiplicities k) : Finset (Fin k) := by
+  classical
+  exact Finset.univ.filter fun i => columnAddable m i ∧ WeakCover m (rawColumnTarget m i)
+
+private noncomputable def projectedColumns (m μ : Reduced k) : Finset (Fin k) := by
+  classical
+  exact (weakCoverColumns (liftReduced m)).filter fun i =>
+    reduce (rawColumnTarget (liftReduced m) i) = μ
+
+/-- The projected probability adds every raw weak cover in the target fibre. -/
+noncomputable def sourceTransition (m μ : Reduced k) : ℚ :=
+  ∑ i ∈ projectedColumns m μ,
+    sourceCoefficient (rawColumnTarget (liftReduced m) i) / sourceCoefficient (liftReduced m)
+
+private abbrev createsRectangle (m : Reduced k) (i : Fin k) : Prop :=
+  (m i).val + 1 = k - i.val
+
+private theorem rawColumnTarget_eq (m : Reduced k) (i : Fin k) :
+    rawColumnTarget (liftReduced m) i =
+      fun j => liftReduced (reduce (rawColumnTarget (liftReduced m) i)) j +
+        if createsRectangle m i then rectangle i j else 0 := by
+  classical
+  funext j
+  by_cases hji : j = i
+  · subst j
+    have hm := (m i).isLt
+    by_cases hwrap : createsRectangle m i
+    · rw [ite_eq_left hwrap]
+      simp [liftReduced, reduce, rawColumnTarget, rectangle, hwrap]
+    · have hlt : (m i).val + 1 < k - i.val := by
+        unfold createsRectangle at hwrap
+        omega
+      rw [ite_eq_right hwrap]
+      simp [liftReduced, reduce, rawColumnTarget, Nat.mod_eq_of_lt hlt]
+  · have hlt : rawColumnTarget (liftReduced m) i j < k - j.val := by
+      have hm := (m j).isLt
+      simp only [rawColumnTarget, ite_eq_right hji, liftReduced]
+      split <;> omega
+    simp only [liftReduced, reduce, Nat.mod_eq_of_lt hlt, rectangle, ite_eq_right hji]
+    split <;> simp
+
+private def columnWeight (m : Reduced k) (i : Fin k) : ℚ :=
+  if createsRectangle m i then sourceCoefficient (rectangle i) else 1
+
+private noncomputable def columnKernel (m μ : Reduced k) : ℚ :=
+  ∑ i ∈ projectedColumns m μ, columnWeight m i
+
+private theorem sourceTransition_eq_doob (m μ : Reduced k)
+    (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
+      sourceCoefficient (fun j => n j + rectangle i j) =
+        sourceCoefficient n * sourceCoefficient (rectangle i)) :
+    sourceTransition m μ = doob columnKernel (sourceCoefficient ∘ liftReduced) m μ := by
+  classical
+  simp only [sourceTransition, doob, columnKernel, Function.comp_apply,
+    Finset.sum_mul, Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro i hi
+  have hμ := (Finset.mem_filter.mp hi).2
+  have heq := rawColumnTarget_eq m i
+  rw [hμ] at heq
+  conv_lhs => rw [heq]
+  by_cases hwrap : createsRectangle m i
+  · simp only [columnWeight, ite_eq_left hwrap, rectangleProduct,
+      mul_comm (sourceCoefficient (liftReduced μ))]
+  · simp [columnWeight, hwrap]
+
+end Source
 
 end D5.S3.Combinatorics.Partitions.KPlancherelComplement
