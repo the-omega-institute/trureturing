@@ -264,6 +264,120 @@ private theorem trace_W_comp_W (hs : s.IsSymm) (u v : ⋀[ℂ]^2 P) :
     ring
   exact LinearMap.congr_fun trace_wedge u
 
+section PrimaryDerivations
+
+open C48MixedPrimaryOPE (commutator_wedge mixedOperator mixed_eigenspaces operator_factorizations)
+
+local notation "E" => (⋀[ℂ]^2 P)
+local notation "τ" => (104725 / 8 : ℂ)
+
+private theorem primary_multiplication_trace (hn : s.Nondegenerate) (hs : s.IsSymm)
+    {t : BilinForm ℂ R} (hp : ModePairings ope t) (w : WardContractions B D hn t)
+    (a b : P) :
+    LinearMap.trace ℂ P ((ope.primaryAction a).comp (ope.primaryAction b)) =
+      (-2 : ℂ) * τ * s a b := by
+  have hB : B (exteriorAdjoint hn s B a) = τ • a := LinearMap.congr_fun w.bracket a
+  rw [(mode_factorizations ope hn t hp).1]
+  simp only [LinearMap.comp_apply, LinearMap.neg_apply, LinearMap.neg_comp,
+    LinearMap.comp_neg, neg_neg, trace_W_comp_W hs, exteriorAdjoint_pairing, hB,
+    map_smul, smul_eq_mul, hs.eq b a]
+  ring
+
+/-- Every complex-linear derivation of the alternating weight-three primary product
+vanishes under the local mixed OPE, mode pairings, and Ward contractions.
+The product is `B (wedge a b)`, identified by `LocalOPE.primaryAction_apply`
+with the projection of the mode of index two in `LocalOPE.ope_two`. -/
+theorem primary_derivation_eq_zero (hn : s.Nondegenerate) (hs : s.IsSymm)
+    {t : BilinForm ℂ R} (hp : ModePairings ope t) (w : WardContractions B D hn t)
+    (T : Module.End ℂ P)
+    (hT : ∀ a b : P, T (B (wedge a b)) = B (wedge (T a) b) + B (wedge a (T b))) :
+    T = 0 := by
+  let A := ope.primaryAction
+  let tr := LinearMap.trace ℂ P
+  let M := mixedOperator hn t B D
+  let Φ := -W s
+  have trace_pair (a b : P) : tr (A a * A b) = (-2 : ℂ) * τ * s a b :=
+    primary_multiplication_trace ope hn hs hp w a b
+  have derivation (a : P) : T * A a - A a * T = A (T a) := by
+    apply LinearMap.ext
+    intro b
+    -- Projecting ope_two keeps the primary term and kills the vacuum descendant.
+    simp only [LinearMap.sub_apply, Module.End.mul_apply, A, ope.primaryAction_apply]
+    rw [hT a b, add_sub_cancel_right]
+  have trace_comm (X Y : Module.End ℂ P) : tr (X * Y) = tr (Y * X) :=
+    LinearMap.trace_comp_comm' Y X
+  have skew (a b : P) : s (T a) b + s a (T b) = 0 := by
+    have hprod : A (T a) * A b + A a * A (T b) =
+        T * (A a * A b) - (A a * A b) * T := by
+      rw [← derivation a, ← derivation b, sub_mul, mul_sub,
+        mul_assoc T (A a) (A b), mul_assoc (A a) T (A b), mul_assoc (A a) (A b) T]
+      abel
+    have h := congrArg tr hprod
+    rw [map_add, trace_pair, trace_pair, map_sub, trace_comm T (A a * A b), sub_self] at h
+    have hscaled : ((-2 : ℂ) * τ) * (s (T a) b + s a (T b)) = 0 := by
+      rw [mul_add]
+      exact h
+    exact (mul_eq_zero.mp hscaled).resolve_left (by norm_num)
+  -- Pair T with the endomorphism represented by each exterior vector.
+  let f : E →ₗ[ℂ] ℂ := tr.comp ((LinearMap.llcomp ℂ P P P T).comp Φ)
+  have phi_wedge (a b : P) : Φ (wedge a b) = (s a).smulRight b - (s b).smulRight a := by
+    apply LinearMap.ext
+    intro x
+    change (-W s) (wedge a b) x = _
+    simp only [LinearMap.neg_apply, LinearMap.sub_apply, W_wedge_apply,
+      LinearMap.smulRight_apply, neg_sub]
+  have rankOne (l : P →ₗ[ℂ] ℂ) (b : P) : T * l.smulRight b = l.smulRight (T b) := by
+    apply LinearMap.ext
+    intro x
+    change T (l x • b) = l x • T b
+    exact map_smul T (l x) b
+  have f_wedge (a b : P) : f (wedge a b) = (-2 : ℂ) * s (T a) b := by
+    change tr (T * Φ (wedge a b)) = _
+    rw [phi_wedge, mul_sub, map_sub, rankOne, rankOne]
+    change LinearMap.trace ℂ P ((s a).smulRight (T b)) -
+      LinearMap.trace ℂ P ((s b).smulRight (T a)) = _
+    rw [LinearMap.trace_smulRight, LinearMap.trace_smulRight, hs.eq b (T a)]
+    linear_combination skew a b
+  have mixed_wedge (a b : P) : Φ (M (wedge a b)) = A a * A b - A b * A a := by
+    have h := LinearMap.congr_fun (operator_factorizations ope hn t hs hp).1 (wedge a b)
+    rw [commutator_wedge] at h
+    exact h.symm
+  have f_mixed_wedge (a b : P) : f (M (wedge a b)) = (-2 : ℂ) * τ * s (T a) b := by
+    change tr (T * Φ (M (wedge a b))) = _
+    calc
+      tr (T * Φ (M (wedge a b))) = tr ((T * A a - A a * T) * A b) := by
+        rw [mixed_wedge, mul_sub, sub_mul, map_sub, map_sub, mul_assoc T (A a) (A b),
+          ← mul_assoc T (A b) (A a), trace_comm (T * A b) (A a), mul_assoc (A a) T (A b)]
+      _ = (-2 : ℂ) * τ * s (T a) b := by rw [derivation a, trace_pair]
+  -- The spectrum makes the shifted operator surjective, so this pairing vanishes.
+  let shift : Module.End ℂ E := M - τ • (1 : Module.End ℂ E)
+  have f_shift : f.comp shift = 0 := by
+    apply wedge_ext
+    intro a b
+    change f (M (wedge a b) - τ • wedge a b) = 0
+    rw [map_sub, map_smul, smul_eq_mul, f_mixed_wedge, f_wedge]
+    ring
+  have hker : LinearMap.ker shift = ⊥ := by
+    have heigen := (mixed_eigenspaces hs w).2.2.2 τ (by norm_num) (by norm_num) (by norm_num)
+    rw [Module.End.eigenspace_def] at heigen
+    exact heigen
+  have hsurj : Function.Surjective shift :=
+    LinearMap.injective_iff_surjective.mp (LinearMap.ker_eq_bot.mp hker)
+  have f_zero (u : E) : f u = 0 := by
+    obtain ⟨v, rfl⟩ := hsurj u
+    simpa only [LinearMap.comp_apply, LinearMap.zero_apply] using LinearMap.congr_fun f_shift v
+  -- Nondegeneracy recovers T from its pairings on decomposable wedges.
+  apply LinearMap.ext
+  intro a
+  change T a = 0
+  apply hn.1
+  intro b
+  have h := f_wedge a b
+  rw [f_zero] at h
+  exact (mul_eq_zero.mp h.symm).resolve_left (by norm_num)
+
+end PrimaryDerivations
+
 private theorem contraction_of_mode_trace {X Y : Type*}
     [AddCommGroup X] [Module ℂ X] [AddCommGroup Y] [Module ℂ Y]
     (hn : s.Nondegenerate) (hs : s.IsSymm) (t : BilinForm ℂ Y) (ht : t.Nondegenerate)
@@ -723,6 +837,7 @@ end VacuumDesign
 #print axioms projected_weightThree_correction
 #print axioms projected_weightFive_trace
 #print axioms projected_mixed_trace
+#print axioms primary_derivation_eq_zero
 #print axioms weightFive_contraction_of_mode_trace
 #print axioms weightThree_contraction_of_mode_trace
 #print axioms mixed_contraction_of_mode_trace
