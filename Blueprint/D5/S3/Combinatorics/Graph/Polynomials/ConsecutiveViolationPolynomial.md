@@ -4,7 +4,7 @@
 
 For each positive natural K, one fixed arm parameter and reflected index give all K strict consecutive log-concavity violations in the specified rational polynomial for every sufficiently large path-copy parameter.
 
-The proposed tree construction for issue #35404 concerns the question in Bautista-Ramos, Guillén-Galván and Gómez-Salgado, Linear recurrences for non-log-concave independence polynomials of trees, arXiv:2603.14204v1, Introduction and Section 4.4, DOI 10.1007/s00373-026-03054-4. The two polynomial terms correspond to the two possible occupancy cases of the central vertex. ConsecutiveViolationTree proves the graph realization, deletion factorization and coefficient reflection.
+The reflected polynomial specializes Theorem 4.11(ii) at k=2, n=1 in Bautista-Ramos, Guillén-Galván and Gómez-Salgado, Linear recurrences for non-log-concave independence polynomials of trees. Its first term counts sets omitting the root v, with full seven-vertex paths, and its second counts sets containing v, with two three-vertex paths left by each middle-vertex deletion. The determinant estimate extends the five consecutive violations in the final paragraph of Section 4.4 to every positive K by fixing the arm count and taking all sufficiently large copy counts. See arXiv:2603.14204v1, pp. 10 and 12, DOI 10.1007/s00373-026-03054-4.
 
 The exact exponent interpolation gives the coefficient polynomial in m for each fixed index r. Its degree bound is r and its coefficient there is b_r=(10^r+2^l·6^r)/r!. At positive index r=n+1 the determinant has degree at most 2r and coefficient b_(r−1)b_(r+1)−b_r^2 at that degree. The exact calculation, with t=2^l(3/5)^r, factors this coefficient as 10^(2r)/(r!^2(r+1)) times the bracket 4rt/15−(1+t)^2. Positivity of the bracket implies that the determinant has this exact degree and positive leading coefficient. Polynomial growth at infinity and the finite conjunction over the K indices give simultaneous eventual positivity.
 
@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/ConsecutiveViolationPolyn
 
 *Formalization.* `D5/S3/Combinatorics/Graph/Polynomials/ConsecutiveViolationPolynomial.reflectedPolynomial` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* César Bautista-Ramos, Carlos Guillén-Galván, Paulino Gómez-Salgado (2026). *Linear recurrences for non-log-concave independence polynomials of trees*. DOI: [10.1007/s00373-026-03054-4](https://doi.org/10.1007/s00373-026-03054-4). URL: <https://arxiv.org/abs/2603.14204v1>.
 
 *Commentary.*
 
