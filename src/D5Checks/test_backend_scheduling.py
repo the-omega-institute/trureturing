@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 from types import ModuleType
 import unittest
 from unittest.mock import Mock, patch
@@ -44,6 +45,17 @@ class BackendScheduling(unittest.TestCase):
                         self.assertEqual(overrides["packages"], [pin | {"configFile": str(descriptor)}])
                         self.assertEqual(libraries["OmegaInit"], donor_build / "lib/lean")
                         self.assertEqual(libraries[""], root / f".lake/build/omega-{label}/lib/lean")
+
+                view = root / "projection"
+                key = "c" * 64
+                descriptor = package / "hosted.toml"
+                descriptor.write_text(f'buildDir = "build"\nleanLibDir = {json.dumps(str(view))}\n')
+                donor.lake_layout.return_value = (["lake", "-f", descriptor], view)
+                command, libraries = host_lake.lake_layout(True, False, hosted=(view, key))
+                donor.lake_layout.assert_called_once_with(True, hosted=(view, key))
+                self.assertEqual(libraries["OmegaInit"], view)
+                root_config = tomllib.loads(Path(command[command.index("-f") + 1]).read_text())
+                self.assertIn("-Dweak.omegaHostedBasis=" + key, root_config["moreLeanArgs"])
 
     def test_pinned_sibling_wins_and_import_state_survives_failure(self):
         with tempfile.TemporaryDirectory() as temporary:
