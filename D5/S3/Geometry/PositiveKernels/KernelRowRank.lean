@@ -1,6 +1,6 @@
-/- GID: D5/S3/Geometry/KernelRowRank
+/- GID: D5/S3/Geometry/PositiveKernels/KernelRowRank
    generality: G
-   mirror-B: none(waiver:covered-by-fixed-carrier-contrast-rank-blueprint)
+   mirror-B: D5/B/S3/Geometry/PositiveKernels/KernelRowRank
    mirror-E: none(waiver:exact-symbolic-construction)
    anchors: []
    utility: none
@@ -25,8 +25,8 @@ Consequently the rank of the Gram matrix equals the dimension of their span, inc
 singular and empty samples.
 
 Only one-point extensions of the given sample need to be positive semidefinite. Positivity
-may be checked in a star-ordered extension field with trivial star, for example over the reals
-for rational coefficients.
+may be checked in a star-ordered extension field. The rank statements allow nontrivial star.
+The right-null-vector version assumes trivial star to identify rows and columns.
 -/
 
 compile_only_with_mathlib
@@ -39,20 +39,14 @@ open scoped BigOperators
 namespace OmegaMath.KernelRowRank
 
 variable {X F E : Type*} [Field F] [Field E] [PartialOrder E] [StarRing E]
-  [StarOrderedRing E] [TrivialStar E]
+  [StarOrderedRing E]
 
-/-- If the Gram matrix stays positive semidefinite on adjoining any one point to this sample,
-its null vectors are exactly the relations among the global kernel rows. -/
-theorem mulVec_eq_zero_iff {K : X → X → F} (e : F →+* E)
+private theorem transpose_mulVec_eq_zero_iff {K : X → X → F} (e : F →+* E)
     {n : ℕ} (p : Fin n → X)
     (hpsd : ∀ x : X, let q : Fin (n + 1) → X := Fin.cons x p
       (Matrix.of fun i j => e (K (q i) (q j))).PosSemidef) (a : Fin n → F) :
-    (Matrix.of fun i j => K (p i) (p j)) *ᵥ a = 0 ↔
+    (Matrix.of fun i j => K (p i) (p j))ᵀ *ᵥ a = 0 ↔
       ∑ i, a i • K (p i) = 0 := by
-  have hsym (x : X) (i : Fin n) : K x (p i) = K (p i) x := by
-    apply e.injective
-    have h := (hpsd x).isHermitian.apply i.succ 0
-    simpa [star_trivial] using h
   constructor
   · intro ha
     funext x
@@ -60,22 +54,42 @@ theorem mulVec_eq_zero_iff {K : X → X → F} (e : F →+* E)
     let b : Fin (n + 1) → E := Fin.cons 0 (fun i => e (a i))
     let A : Matrix (Fin (n + 1)) (Fin (n + 1)) E :=
       Matrix.of fun i j => e (K (q i) (q j))
-    have htail (i : Fin n) : (A *ᵥ b) i.succ = 0 := by
+    have hA : A.PosSemidef := hpsd x
+    have htail (i : Fin n) : (b ᵥ* A) i.succ = 0 := by
       have hi := congrFun ha i
-      simpa [A, q, b, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, map_sum] using
-        congrArg e hi
-    have hquad : star b ⬝ᵥ (A *ᵥ b) = 0 := by
-      simp [dotProduct, Fin.sum_univ_succ, b, htail, star_trivial]
-    have hb : A *ᵥ b = 0 := (hpsd x).dotProduct_mulVec_zero_iff.mp hquad
-    have h := congrFun hb 0
+      simpa [A, q, b, Matrix.vecMul, Matrix.mulVec, dotProduct, Fin.sum_univ_succ,
+        map_sum, mul_comm] using congrArg e hi
+    have hstar : A *ᵥ star b = star (b ᵥ* A) := by
+      rw [Matrix.star_vecMul, hA.isHermitian.eq]
+    have hquad : star (star b) ⬝ᵥ (A *ᵥ star b) = 0 := by
+      simp [hstar, dotProduct, Fin.sum_univ_succ, b, htail]
+    have hb : A *ᵥ star b = 0 := hA.dotProduct_mulVec_zero_iff.mp hquad
+    have hz : b ᵥ* A = 0 := by
+      rw [hstar] at hb
+      simpa using congrArg star hb
     apply e.injective
-    simpa [A, q, b, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, Finset.sum_apply,
-      Pi.smul_apply, smul_eq_mul, hsym x, mul_comm, map_sum] using h
+    simpa [A, q, b, Matrix.vecMul, dotProduct, Fin.sum_univ_succ, Finset.sum_apply,
+      Pi.smul_apply, smul_eq_mul, map_sum] using congrFun hz 0
   · intro ha
     funext i
-    have h := congrFun ha (p i)
     simpa [Matrix.mulVec, dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-      hsym (p i), mul_comm] using h
+      mul_comm] using congrFun ha (p i)
+
+/-- If the Gram matrix stays positive semidefinite on adjoining any one point to this sample,
+its null vectors are exactly the relations among the global kernel rows. -/
+theorem mulVec_eq_zero_iff [TrivialStar E] {K : X → X → F} (e : F →+* E)
+    {n : ℕ} (p : Fin n → X)
+    (hpsd : ∀ x : X, let q : Fin (n + 1) → X := Fin.cons x p
+      (Matrix.of fun i j => e (K (q i) (q j))).PosSemidef) (a : Fin n → F) :
+    (Matrix.of fun i j => K (p i) (p j)) *ᵥ a = 0 ↔
+      ∑ i, a i • K (p i) = 0 := by
+  have symmetric : (Matrix.of fun i j => K (p i) (p j)).IsSymm := by
+    ext i j
+    apply e.injective
+    have h := (hpsd (p i)).isHermitian.apply j.succ i.succ
+    simpa [star_trivial] using h.symm
+  rw [← symmetric.eq]
+  exact transpose_mulVec_eq_zero_iff e p hpsd a
 
 /-- The rank of a finite Gram matrix equals the dimension of the span of the corresponding
 global kernel rows over the coefficient field. -/
@@ -87,17 +101,18 @@ theorem rank_eq_finrank_span {K : X → X → F} (e : F →+* E)
       Module.finrank F (Submodule.span F (Set.range fun i => K (p i))) := by
   let G : Matrix (Fin n) (Fin n) F := Matrix.of fun i j => K (p i) (p j)
   let L := Fintype.linearCombination F (fun i => K (p i))
-  have hker : LinearMap.ker G.mulVecLin = LinearMap.ker L := by
+  have hker : LinearMap.ker Gᵀ.mulVecLin = LinearMap.ker L := by
     ext a
-    simpa [G, L, Fintype.linearCombination_apply] using mulVec_eq_zero_iff e p hpsd a
-  have hG := G.mulVecLin.finrank_range_add_finrank_ker
+    simpa [G, L, Fintype.linearCombination_apply, Matrix.mulVec_transpose] using
+      transpose_mulVec_eq_zero_iff e p hpsd a
+  have hG := Gᵀ.mulVecLin.finrank_range_add_finrank_ker
   have hL := L.finrank_range_add_finrank_ker
   rw [hker] at hG
-  rw [← Fintype.range_linearCombination]
+  rw [← Fintype.range_linearCombination, ← G.rank_transpose]
   exact Nat.add_right_cancel (hG.trans hL.symm)
 
 -- Scalar extension of a finite matrix preserves the dimension of its column space.
-omit [PartialOrder E] [StarRing E] [StarOrderedRing E] [TrivialStar E] in
+omit [PartialOrder E] [StarRing E] [StarOrderedRing E] in
 private theorem rank_map {ι : Type*} [Fintype ι] (e : F →+* E)
     (G : Matrix ι ι F) : (G.map e).rank = G.rank := by
   classical
