@@ -34,6 +34,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Hyperbolic/BariczBhayoVuorinenArcsinhConcavity.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/baricz-bhayo-vuorinen-2015-arcsinh-concavity` (refuted) by `D5/S3/Analytic/Hyperbolic/BariczBhayoVuorinenArcsinhConcavity.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"baricz-bhayo-vuorinen-2015-arcsinh-concavity","declaration_gid":"D5/S3/Analytic/Hyperbolic/BariczBhayoVuorinenArcsinhConcavity.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Á. Baricz, B. A. Bhayo and M. Vuorinen (2015). *Turán Type Inequalities for Generalized Inverse Trigonometric Functions*. DOI: [10.2298/FIL1502303B](https://doi.org/10.2298/FIL1502303B). URL: <https://real.mtak.hu/27183/1/Generalized%20inverse%20trigonometric%20functions.pdf>.

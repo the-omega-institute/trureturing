@@ -33,7 +33,10 @@ internal sealed class BariczBhayoVuorinenArcsinhConcavityDocument : IScribeDocum
                     Paragraph(Text("For p,x>0, put m=min(x,1). On [0,m], the base 1+tᵖ is at most 2. For t>0, the square (t^(p/2)−1)² gives 1+tᵖ≥2t^(p/2). Raising both bounds to the negative exponent −1/p reverses the inequalities. Integration gives m·2^(−1/p)≤arcsinhₚ(x)≤2√x·2^(−1/p). The upper bound integrates t^(−1/2) over (0,x).")),
                     Paragraph(Text("At x=1/4 the value at p=1/12 is at most 1/4096. The value at p=1/8 is at least 1/1024. The value at p=1/24 is nonnegative, so their average is at least 1/2048. The endpoint average exceeds the midpoint value by at least 1/4096, contrary even to non-strict concavity.")),
                     Paragraph(Text("The journal also states the unit-step Turán inequality for p>1 and 0<x<1. The arXiv v1 ordinary-concavity sentence concerns p>1. Both assertions lie outside the scope of this refutation."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("baricz-bhayo-vuorinen-2015-arcsinh-concavity"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula Arcsinh(Formula p, Formula x) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id("arcsinh"))), [p, x]);
