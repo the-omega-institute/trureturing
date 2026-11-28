@@ -57,7 +57,7 @@ arbitrary complex coefficients, not separately numbered statements
 of this paper. No optimality of that factor or asymptotic decay rate
 is asserted.
 
-Thus the approximation residual has sign $\chi+S_n$; it is not
+For the natural Möbius prefix, the approximation residual has sign $\chi+S_n$; it is not
 $\chi-S_n$. The coefficient cutoff passes through all positive integers
 $n$, and the half-line norm retains the region $x>1$.
 

@@ -182,9 +182,12 @@ theorem constrained_distance_le (N : ℕ) :
     exact (shell N).starProjection_apply_mem target
   obtain ⟨c, hc⟩ := hp
   have hd : ‖target - synthesis N c‖ = distance N := by
-    rw [hc]
-    simpa only [dist_eq_norm, distance] using
-      (shell N).dist_starProjection_eq_infDist target
+    calc
+      ‖target - synthesis N c‖ = ‖target - (shell N).starProjection target‖ :=
+        congrArg (fun x : Carrier => ‖target - x‖) hc
+      _ = distance N := by
+        simpa only [dist_eq_norm, distance] using
+          (shell N).dist_starProjection_eq_infDist target
   obtain ⟨hmem, hbound⟩ := centered_approximation N c
   have hle : Metric.infDist NymanUnitIntervalMellin.unitTarget (closure NymanUnitIntervalMellin.B0) ≤
       ‖NymanUnitIntervalMellin.unitTarget - centered N c‖ := by
