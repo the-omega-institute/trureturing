@@ -1,4 +1,5 @@
 import OmegaBuild.Commands
+import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -6,9 +7,9 @@ import Mathlib.Tactic.Ring
 /-!
 Omega original.
 
-Bilateral translation invariance interchanges two mixed readings at the reflected
-point. Testing four-point Gram positivity on two differences bounds their contrast
-over a linearly ordered commutative ring.
+A normalized symmetric four-point table with interchanged mixed readings induces a
+binary form on the two pairwise differences. Its nonnegativity has an exact pointwise
+criterion over linearly ordered commutative rings, including singular tables.
 -/
 
 compile_only_with_mathlib
@@ -19,41 +20,67 @@ open scoped Matrix
 
 variable {R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
 
-private theorem determinant_nonneg {A C d : R}
-    (h : ∀ u v, 0 ≤ A * u ^ 2 + 2 * d * u * v + C * v ^ 2) : d ^ 2 ≤ A * C := by
-  have hA : 0 ≤ A := by simpa using h 1 0
-  have hC : 0 ≤ C := by simpa using h 0 1
-  rcases hA.eq_or_lt with hA0 | hApos
-  · rcases hC.eq_or_lt with hC0 | hCpos
-    · simpa [← hA0, ← hC0] using
-        (show d ^ 2 ≤ 0 by nlinarith only [h d (-1), hA0, hC0])
-    · have hp : 0 ≤ C * (A * C - d ^ 2) := by nlinarith only [h C (-d)]
-      exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hp hCpos)
-  · have hp : 0 ≤ A * (A * C - d ^ 2) := by nlinarith only [h (-d) A]
-    exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hp hApos)
-
-/-- The point obtained by reflecting through the third point interchanges the mixed
-readings. The determinant of the Gram form on the two differences is nonnegative. -/
-theorem reflected_contrast_sq_le {M : Type*} (k : M → M → R) (tri : M → M → M → M)
-    (hdiag : ∀ a, k a a = 1) (hsymm : ∀ a b, k a b = k b a)
-    (hcancelLeft : ∀ a b, tri a a b = b) (hcancelRight : ∀ a b, tri a b b = a)
-    (hinvLeft : ∀ a b c d, k (tri a b c) (tri a b d) = k c d)
-    (hinvRight : ∀ a b c d, k (tri a c d) (tri b c d) = k a b)
-    (hgram : ∀ (p : Fin 4 → M) (c : Fin 4 → R),
-      0 ≤ ∑ i, ∑ j, c i * c j * k (p i) (p j)) (x y z : M) :
-    (k x z - k y z) ^ 2 ≤ (1 - k x y) * (1 - k z (tri x z y)) := by
-  let w := tri x z y
-  have hxw : k x w = k y z := by
-    simpa only [w, hcancelRight, hsymm z y] using hinvLeft x z z y
-  have hyw : k y w = k x z := by
-    simpa only [w, hcancelLeft, hsymm z x] using hinvRight z x z y
-  apply determinant_nonneg
-  intro u v
-  have ht := hgram ![x, y, z, w] ![u, -u, v, -v]
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Matrix.cons_val_zero, Matrix.cons_val_succ,
-    hdiag, hsymm y x, hsymm z x, hsymm z y, hsymm w x, hsymm w y, hsymm w z,
-    hxw, hyw] at ht
-  change 0 ≤ (1 - k x y) * u ^ 2 + 2 * (k x z - k y z) * u * v + (1 - k z w) * v ^ 2
-  nlinarith only [ht]
+/-- Balanced four-point positivity is equivalent to two nonnegative deficits and
+a bound on the squared mixed contrast. -/
+theorem reflected_balanced_nonneg_iff (G : Matrix (Fin 4) (Fin 4) R)
+    (hdiag : ∀ i, G i i = 1) (hsym : G.IsSymm)
+    (h03 : G 0 3 = G 1 2) (h13 : G 1 3 = G 0 2) :
+    (∀ u v : R, let c := ![u, -u, v, -v]
+      0 ≤ ∑ i, ∑ j, c i * c j * G i j) ↔
+    0 ≤ 1 - G 0 1 ∧ 0 ≤ 1 - G 2 3 ∧
+      (G 0 2 - G 1 2) ^ 2 ≤ (1 - G 0 1) * (1 - G 2 3) := by
+  let A := 1 - G 0 1
+  let C := 1 - G 2 3
+  let d := G 0 2 - G 1 2
+  let q (u v : R) := A * u ^ 2 + 2 * d * u * v + C * v ^ 2
+  have expand (u v : R) :
+      (∑ i, ∑ j, ![u, -u, v, -v] i * ![u, -u, v, -v] j * G i j) = 2 * q u v := by
+    simp only [Fin.sum_univ_four, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, hdiag, hsym.apply 0 1,
+      hsym.apply 0 2, hsym.apply 0 3, hsym.apply 1 2, hsym.apply 1 3, hsym.apply 2 3,
+      h03, h13, q, A, C, d]
+    ring
+  change _ ↔ 0 ≤ A ∧ 0 ≤ C ∧ d ^ 2 ≤ A * C
+  constructor
+  · intro h
+    have hq (u v : R) : 0 ≤ q u v := by
+      have hh := h u v
+      dsimp only at hh
+      rw [expand] at hh
+      linarith
+    let N : Matrix (Fin 2) (Fin 2) R := !![A, d; d, C]
+    have eval (x y : Fin 2 → R) : N.toBilin' x y =
+        A * x 0 * y 0 + d * x 0 * y 1 + d * x 1 * y 0 + C * x 1 * y 1 := by
+      simp [Matrix.toBilin'_apply, Fin.sum_univ_two, N]
+      ring
+    have hpos (x : Fin 2 → R) : 0 ≤ N.toBilin' x x := by
+      rw [eval]
+      convert hq (x 0) (x 1) using 1
+      unfold q
+      ring
+    have hsymN : LinearMap.IsSymm N.toBilin' := by
+      constructor
+      intro x y
+      simp only [eval, RingHom.id_apply]
+      ring
+    have hcs := N.toBilin'.apply_sq_le_of_symm hpos hsymN ![1, 0] ![0, 1]
+    refine ⟨?_, ?_, ?_⟩
+    · simpa [q] using hq 1 0
+    · simpa [q] using hq 0 1
+    · simpa [eval] using hcs
+  · rintro ⟨hA, hC, hdet⟩ u v
+    dsimp only
+    rw [expand]
+    apply mul_nonneg (by norm_num)
+    rcases hA.eq_or_lt with hzero | hpos
+    · have hd : d = 0 := eq_zero_of_pow_eq_zero (n := 2) <| le_antisymm
+          (by simpa only [← hzero, zero_mul] using hdet) (sq_nonneg d)
+      simpa [q, ← hzero, hd] using mul_nonneg hC (sq_nonneg v)
+    · have hid : A * q u v = (A * u + d * v) ^ 2 + (A * C - d ^ 2) * v ^ 2 := by
+        unfold q
+        ring
+      apply nonneg_of_mul_nonneg_right _ hpos
+      rw [hid]
+      exact add_nonneg (sq_nonneg _) (mul_nonneg (sub_nonneg.mpr hdet) (sq_nonneg v))
 
 end Omega.Geometry.TransportedContrastEndpoints

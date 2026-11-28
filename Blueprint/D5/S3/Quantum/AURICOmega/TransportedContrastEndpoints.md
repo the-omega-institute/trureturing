@@ -1,25 +1,25 @@
-# Two reflected differences in a four-point Gram form
+# The form on two reflected differences
 
 ## Abstract
 
-What does the reflected fourth point tell us about the difference of two readings?
+When are the two differences in a reflected four-point table jointly nonnegative?
 
-**Theorem 1.1 (A determinant bound at every overlap).**
+**Theorem 1.1 (An exact criterion on one four-point table).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/TransportedContrastEndpoints.reflected_contrast_sq_le`
+Lean statement: `D5/S3/Quantum/AURICOmega/TransportedContrastEndpoints.reflected_balanced_nonneg_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/TransportedContrastEndpoints.reflected_contrast_sq_le` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/TransportedContrastEndpoints.reflected_balanced_nonneg_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Let k be a symmetric rational kernel with diagonal entries one. Suppose the ternary operation satisfies [a,a,b] = b and [a,b,b] = a, and the kernel is invariant under common left and right translations. Assume the Gram form of every four-point sample is nonnegative for all rational weights. Sample points may repeat.
+Let G be a symmetric rational four-by-four table with ones on the diagonal. Index it from zero and assume G₀₃ = G₁₂ and G₁₃ = G₀₂. Write A = 1 − G₀₁, C = 1 − G₂₃, and d = G₀₂ − G₁₂.
 
-For any x, y and z put w = [x,z,y]. Translating the pair (z,y) on the left gives (x,w), and translating (z,x) on the right gives (y,w). Symmetry therefore gives k(x,w) = k(y,z) and k(y,w) = k(x,z).
+The Gram expression on every weight vector (u,−u,v,−v) is nonnegative exactly when A and C are nonnegative and d² ≤ AC. Expanding the expression gives twice Au² + 2duv + Cv², with the factor of two multiplying the whole binary form.
 
-Write d = k(x,z) − k(y,z), A = 1 − k(x,y), and C = 1 − k(z,w). On (x,y,z,w) the weights (u,−u,v,−v) give twice the binary form Au² + 2duv + Cv². Its diagonal coefficients and its determinant are nonnegative, so d² ≤ AC. When either diagonal coefficient vanishes, the same inequality forces d = 0.
+For necessity, test the two coordinate axes and apply the Cauchy–Schwarz inequality for a symmetric positive semidefinite bilinear form. Conversely, when A is positive, multiplying the binary form by A gives (Au + dv)² + (AC − d²)v². When A is zero, the determinant bound forces d = 0, leaving the nonnegative term Cv².
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/AURICOmega/TransportedContrastEndpoints.reflected_contrast_sq_le`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/TransportedContrastEndpoints.reflected_balanced_nonneg_iff`

@@ -4,23 +4,24 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: Bound the squared contrast by the two reflected Gram deficits. -/
+   digest: Characterize positivity on two reflected differences. -/
 
 import Mathlib.Algebra.Order.Field.Rat
 import OmegaMath.Geometry.TransportedContrastEndpoints
 
 namespace D5.S3.Quantum.AURICOmega.TransportedContrastEndpoints
 
-/-- Reflection at the third point bounds the squared rational contrast at every overlap. -/
-theorem reflected_contrast_sq_le {M : Type*} (k : M → M → ℚ) (tri : M → M → M → M)
-    (hdiag : ∀ a, k a a = 1) (hsymm : ∀ a b, k a b = k b a)
-    (hcancelLeft : ∀ a b, tri a a b = b) (hcancelRight : ∀ a b, tri a b b = a)
-    (hinvLeft : ∀ a b c d, k (tri a b c) (tri a b d) = k c d)
-    (hinvRight : ∀ a b c d, k (tri a c d) (tri b c d) = k a b)
-    (hgram : ∀ (p : Fin 4 → M) (c : Fin 4 → ℚ),
-      0 ≤ ∑ i, ∑ j, c i * c j * k (p i) (p j)) (x y z : M) :
-    (k x z - k y z) ^ 2 ≤ (1 - k x y) * (1 - k z (tri x z y)) :=
-  Omega.Geometry.TransportedContrastEndpoints.reflected_contrast_sq_le k tri hdiag hsymm
-    hcancelLeft hcancelRight hinvLeft hinvRight hgram x y z
+open scoped Matrix
+
+/-- A rational normalized reflected table is nonnegative on the two differences exactly
+when its two deficits are nonnegative and their product bounds the squared contrast. -/
+theorem reflected_balanced_nonneg_iff (G : Matrix (Fin 4) (Fin 4) ℚ)
+    (hdiag : ∀ i, G i i = 1) (hsym : G.IsSymm)
+    (h03 : G 0 3 = G 1 2) (h13 : G 1 3 = G 0 2) :
+    (∀ u v : ℚ, let c := ![u, -u, v, -v]
+      0 ≤ ∑ i, ∑ j, c i * c j * G i j) ↔
+    0 ≤ 1 - G 0 1 ∧ 0 ≤ 1 - G 2 3 ∧
+      (G 0 2 - G 1 2) ^ 2 ≤ (1 - G 0 1) * (1 - G 2 3) :=
+  Omega.Geometry.TransportedContrastEndpoints.reflected_balanced_nonneg_iff G hdiag hsym h03 h13
 
 end D5.S3.Quantum.AURICOmega.TransportedContrastEndpoints
