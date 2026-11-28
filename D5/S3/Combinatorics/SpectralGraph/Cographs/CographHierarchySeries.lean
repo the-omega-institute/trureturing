@@ -9,6 +9,7 @@
 import D5.S3.Combinatorics.SpectralGraph.Cographs.CographHierarchy
 import D5.S3.Combinatorics.Partitions.AnalyticOddOccupation
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Data.Multiset.Fintype
 
 /-! # Root multiset series for leaf-graded hierarchies -/
 
@@ -50,12 +51,17 @@ private theorem multisetWeight_univ {α : Type} (weight : α → ℕ) {k : ℕ}
 
 private def graftHierarchy {α : Type} (e : α → GradedHierarchy) (s : Branches α) :
     GradedHierarchy := by
+  classical
   refine ⟨multisetWeight (Sigma.fst ∘ e) s.val,
     ⟨Encodable.encode (s.val.map (hierarchyCode ∘ e)), ?_⟩⟩
-  have h := LeafGrading.node_fintype (I := ↥s.val)
+  have h := LeafGrading.node_fintype (I := Multiset.ToType s.val)
     (by simpa using s.property) (fun a => hierarchyCode (e a)) (fun a => (e a).1)
     (fun a => (e a).2.property)
-  simpa only [Multiset.map_univ, Finset.sum_eq_multiset_sum, multisetWeight] using h
+  rw [Finset.sum_eq_multiset_sum] at h
+  change LeafGrading
+    (Encodable.encode (Finset.univ.val.map (fun a : ↥s.val => (hierarchyCode ∘ e) (↑a))))
+    (Finset.univ.val.map (fun a : ↥s.val => (Sigma.fst ∘ e) (↑a))).sum at h
+  rwa [Multiset.map_univ, Multiset.map_univ] at h
 
 private theorem graftHierarchy_weight {α : Type} (e : α → GradedHierarchy) (s : Branches α) :
     (graftHierarchy e s).1 = multisetWeight (Sigma.fst ∘ e) s.val := rfl
@@ -241,10 +247,14 @@ private theorem hasSum_rootMultisets {α : Type} {w : α → ℕ} {x F B : ℝ}
     right_inv _ := rfl }
   have hsmall : HasSum (fun s : {s // singleton s} => f s.val.val) F := by
     apply small.hasSum_iff.mp
-    simpa [small, f, multisetWeight, Function.comp_def] using hF
+    change HasSum (fun a => x ^ multisetWeight w ({a} : Multiset α)) F
+    simpa [multisetWeight] using hF
   have hlarge : HasSum (fun s : {s // ¬ singleton s} => f s.val.val) B :=
     large.hasSum_iff.mp hB
-  simpa [f, multisetWeight] using hasSum_add_exception (0 : Multiset α) (hsmall.add_compl hlarge)
+  have hn : HasSum (fun s : {s : Multiset α // s ≠ 0} => f s.val) (F + B) :=
+    hsmall.add_compl (s := {s | singleton s}) hlarge
+  have hall := hasSum_add_exception (0 : Multiset α) hn
+  rwa [show f 0 = 1 by simp [f, multisetWeight]] at hall
 
 private theorem hierarchy_eq_leaf_of_lt_two (t : GradedHierarchy) (ht : ¬ 2 ≤ t.1) :
     t = ⟨1, ⟨_, LeafGrading.leaf⟩⟩ := by
@@ -257,8 +267,8 @@ private theorem hierarchy_eq_leaf_of_lt_two (t : GradedHierarchy) (ht : ¬ 2 ≤
     rw [graftHierarchy_weight] at h
     have he := multisetWeight_univ (α := GradedHierarchy) Sigma.fst
       (fun i : Fin _ => ⟨weights i, ⟨codes i, graded i⟩⟩)
-    change 2 ≤ _ at h
-    exact (ht (he ▸ h)).elim
+    change 2 ≤ multisetWeight Sigma.fst s.val at h
+    exact (ht ((congrArg (fun n => 2 ≤ n) he).mp h)).elim
 
 private theorem hasSum_nonleaf {α : Type} {f : α → GradedHierarchy}
     (hf : Function.Injective f) {a : α}
@@ -291,6 +301,8 @@ private theorem monomial_multisetWeight {α : Type} (w : α → ℕ) (x : ℂ)
   rw [map_nsmul]
   simp [weightHom, Nat.mul_comm]
 
+set_option maxHeartbeats 600000 in
+-- Elaborate the complex Euler product and real logarithm comparison together.
 private theorem rootMultisets_evaluation {F : ℕ → Type} [∀ n, Finite (F n)]
     (hpos : ∀ t : Σ n, F n, 0 < t.1)
     {x M : ℝ} (hx : 0 ≤ x) (hx1 : x < 1)
@@ -315,7 +327,7 @@ private theorem rootMultisets_evaluation {F : ℕ → Type} [∀ n, Finite (F n)
     · rintro ⟨a, k⟩
       dsimp only [f]
       calc
-        _ ≤ z a ^ (k + 1) := div_le_self (pow_nonneg (hz0 _) _) (by positivity)
+        _ ≤ z a ^ (k + 1) := div_le_self (pow_nonneg (hz0 _) _) (le_add_of_nonneg_left (Nat.cast_nonneg k))
         _ ≤ z a * x ^ k := by
           rw [pow_succ']
           exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (hz0 a) (hzx a) k) (hz0 a)
@@ -333,47 +345,47 @@ private theorem rootMultisets_evaluation {F : ℕ → Type} [∀ n, Finite (F n)
     simp only [f, z, ← pow_mul, Nat.mul_comm]
   have hswap : Summable (fun p : ℕ × α => f (p.2, p.1)) :=
     (Equiv.prodComm ℕ α).summable_iff.mpr hf
-  have hsCycle : Summable cycle := hswap.prod.congr (fun k => (hcycle k).tsum_eq)
+  have hsCycle := hswap.hasSum.prod_fiberwise hcycle
   have hlog (a : α) : HasSum (fun k => f (a, k)) (Real.log ((1 - z a)⁻¹)) := by
-    simpa only [Real.log_inv] using
-      Real.hasSum_pow_div_log_of_abs_lt_one (by rwa [abs_of_nonneg (hz0 a)])
-  have hlogSum : HasSum (fun a => Real.log ((1 - z a)⁻¹)) (∑' k, cycle k) := by
-    have hs := hf.prod.congr (fun a => (hlog a).tsum_eq)
-    refine hs.hasSum.congr ?_
-    calc
-      _ = ∑' a, ∑' k, f (a, k) := tsum_congr (fun a => (hlog a).tsum_eq.symm)
-      _ = ∑' p : α × ℕ, f p := hf.tsum_prod.symm
-      _ = ∑' p : ℕ × α, f (p.2, p.1) := ((Equiv.prodComm ℕ α).tsum_eq f).symm
-      _ = ∑' k, ∑' a, f (a, k) := hswap.tsum_prod
-      _ = _ := tsum_congr (fun k => (hcycle k).tsum_eq)
+    have habs : |z a| < 1 := by
+      rw [abs_of_nonneg (hz0 a)]
+      exact hz1 a
+    simpa only [Real.log_inv] using Real.hasSum_pow_div_log_of_abs_lt_one habs
+  have hexchange : (∑' p : α × ℕ, f p) = ∑' k, cycle k := calc
+    _ = ∑' p : ℕ × α, f (p.2, p.1) := ((Equiv.prodComm ℕ α).tsum_eq f).symm
+    _ = _ := hsCycle.tsum_eq.symm
+  have hlogSum : HasSum (fun a => Real.log ((1 - z a)⁻¹)) (∑' k, cycle k) :=
+    hexchange ▸ hf.hasSum.prod_fiberwise hlog
+  have hsCycle := hsCycle.summable
   have hprod := Real.hasProd_of_hasSum_log (fun a => inv_pos.mpr (sub_pos.mpr (hz1 a))) hlogSum
+  have hmonomial (d : α →₀ ℕ) :
+      monomial (fun a => (z a : ℂ)) d = ((x ^ multisetWeight Sigma.fst d.toMultiset : ℝ) : ℂ) := by
+    simpa only [z, Complex.ofReal_pow] using monomial_multisetWeight Sigma.fst (x : ℂ) d
   have hmComplex : HasSum (fun d : α →₀ ℕ => monomial (fun a => (z a : ℂ)) d) (M : ℂ) := by
     have h := Complex.hasSum_ofReal.mpr hm
     have he := Multiset.toFinsupp.symm.toEquiv.hasSum_iff.mpr h
-    refine he.congr_fun (fun d => ?_)
-    rw [monomial_multisetWeight]
-    push_cast
-    rfl
+    exact he.congr_fun hmonomial
   have hn : Summable (fun d : α →₀ ℕ => ‖monomial (fun a => (z a : ℂ)) d‖) := by
     have he := Multiset.toFinsupp.symm.toEquiv.summable_iff.mpr hm.summable
     refine he.congr (fun d => ?_)
-    rw [monomial_multisetWeight]
-    simp [z, Complex.norm_real, abs_of_nonneg hx]
+    rw [hmonomial, Complex.norm_real, Real.norm_of_nonneg (pow_nonneg hx _)]
+    rfl
   have hc := hasProd_inverse_eq_occupation_sum (fun a => (z a : ℂ)) hn
-    (fun a => by simpa only [Complex.norm_real, abs_of_nonneg (hz0 a)] using hz1 a)
+    (fun a => by simpa only [Complex.norm_real, Real.norm_of_nonneg (hz0 a)] using hz1 a)
   rw [hmComplex.tsum_eq] at hc
   have heq : M = Real.exp (∑' k, cycle k) := by
     apply Complex.ofReal_injective
     apply hc.unique
-    simpa only [Function.comp_def, Complex.ofRealHom_apply, Complex.ofReal_inv,
-      Complex.ofReal_sub, Complex.ofReal_one] using
-      (hprod.map Complex.ofRealHom Complex.continuous_ofReal)
-  refine ⟨?_, ?_⟩
-  · simpa only [cycle, rootCycleTerm, Nat.add_assoc, Nat.reduceAdd, Nat.cast_add, Nat.cast_one,
-      Nat.cast_ofNat] using (summable_nat_add_iff 1).2 hsCycle
-  · rw [hsCycle.tsum_eq_zero_add] at heq
-    simpa only [cycle, rootCycleTerm, Nat.zero_add, Nat.cast_one, pow_one, div_one,
-      Nat.add_assoc, Nat.reduceAdd, Nat.cast_add, Nat.cast_ofNat] using heq
+    have hp := hprod.map Complex.ofRealHom Complex.continuous_ofReal
+    change HasProd (fun a => (((1 - z a)⁻¹ : ℝ) : ℂ))
+      ((Real.exp (∑' k, cycle k) : ℝ) : ℂ) at hp
+    simpa only [Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_one] using hp
+  have htail : (fun n : ℕ => cycle (n + 1)) = rootCycleTerm (gradedSeries F) x := by
+    funext n
+    simp only [cycle, rootCycleTerm, Nat.cast_add, Nat.cast_one, add_assoc, one_add_one_eq_two]
+  have hfirst : cycle 0 = gradedSeries F x := by simp [cycle]
+  refine ⟨htail ▸ (summable_nat_add_iff 1).2 hsCycle, ?_⟩
+  rwa [hsCycle.tsum_eq_zero_add, hfirst, htail] at heq
 
 /-- Total hierarchies satisfy the real root multiset identity throughout the
 nonnegative part of their domain of convergence below one. -/
@@ -381,7 +393,8 @@ theorem hierarchy_root_series {x : ℝ} (hx : 0 ≤ x) (hx1 : x < 1)
     (hs : Summable (fun n => (Nat.card (HierarchyClass n) : ℝ) * x ^ n)) :
     Summable (rootCycleTerm (gradedSeries HierarchyClass) x) ∧
       2 * gradedSeries HierarchyClass x + 1 - x =
-        Real.exp (gradedSeries HierarchyClass x + ∑' k, rootCycleTerm (gradedSeries HierarchyClass) x k) := by
+        Real.exp (gradedSeries HierarchyClass x +
+          ∑' k, rootCycleTerm (gradedSeries HierarchyClass) x k) := by
   let H := gradedSeries HierarchyClass x
   have ht := hasSum_gradedSeries hx hs
   have hn := hasSum_nonleaf (f := id) Function.injective_id
@@ -393,6 +406,9 @@ theorem hierarchy_root_series {x : ℝ} (hx : 0 ≤ x) (hx1 : x < 1)
   obtain ⟨hc, he⟩ := rootMultisets_evaluation (fun t => t.2.property.positive) hx hx1 hs hm
   exact ⟨hc, by linear_combination he⟩
 
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 1000000 in
+-- Elaborating the root equivalences reduces dependent child types and proof fields.
 /-- An avoiding class has the same multiset rule with a single excluded root.
 For a seven-leaf pattern the correction is exactly x ^ 7. -/
 theorem avoiding_hierarchy_root_series {m : ℕ} (pattern : HierarchyClass m) (hm : 2 ≤ m)
@@ -403,7 +419,8 @@ theorem avoiding_hierarchy_root_series {m : ℕ} (pattern : HierarchyClass m) (h
         Real.exp (gradedSeries (AvoidingHierarchy pattern.val) x +
           ∑' k, rootCycleTerm (gradedSeries (AvoidingHierarchy pattern.val)) x k) := by
   let A := gradedSeries (AvoidingHierarchy pattern.val) x
-  have ht := hasSum_gradedSeries hx hs
+  have ht : HasSum (fun t : GradedAvoider pattern.val => x ^ t.1) A :=
+    hasSum_gradedSeries hx hs
   have hl : ¬ CodeOccurs pattern.val (Encodable.encode (0 : Multiset ℕ)) := by
     rw [codeOccurs_encode]
     rintro (he | ⟨_, hc, _⟩)
@@ -419,14 +436,27 @@ theorem avoiding_hierarchy_root_series {m : ℕ} (pattern : HierarchyClass m) (h
   obtain ⟨bad, hbad, hweight⟩ := exists_forbiddenBranches pattern hm
   have he (b : Branches (GradedAvoider pattern.val)) :
       (hierarchyCode (graftHierarchy forgetAvoidance b) ≠ pattern.val) ↔ b ≠ bad := by
-    rw [← hbad]
-    exact (graftHierarchy_code_injective forgetAvoidance_injective).ne_iff
-  have hb' := (Equiv.subtypeEquivRight he).hasSum_iff.mp hb
-  have hfull := hasSum_add_exception bad hb'
-  rw [hweight] at hfull
-  obtain ⟨hc, he⟩ := rootMultisets_evaluation (fun t => t.2.1.property.positive) hx hx1 hs
-    (hasSum_rootMultisets ht hfull)
-  exact ⟨hc, by linear_combination he⟩
+    have hi : Function.Injective (hierarchyCode ∘ graftHierarchy
+        (@forgetAvoidance pattern.val)) := graftHierarchy_code_injective forgetAvoidance_injective
+    exact ⟨fun h eq => h ((congrArg (hierarchyCode ∘ graftHierarchy _) eq).trans hbad),
+      fun h eq => h (hi (eq.trans hbad.symm))⟩
+  let branchValue (b : Branches (GradedAvoider pattern.val)) := x ^ multisetWeight Sigma.fst b.val
+  have hb' : HasSum (fun b : {b : Branches (GradedAvoider pattern.val) // b ≠ bad} =>
+      branchValue b.val) (A - x) :=
+    (Equiv.subtypeEquivRight he).hasSum_iff.mp hb
+  have hfull : HasSum branchValue (x ^ m + (A - x)) := by
+    have h := hasSum_add_exception (f := branchValue) bad hb'
+    have hv : branchValue bad = x ^ m := congrArg (fun n : ℕ => x ^ n) hweight
+    rwa [hv] at h
+  have hall : HasSum
+      (fun s : Multiset (GradedAvoider pattern.val) => x ^ multisetWeight Sigma.fst s)
+      (1 + (A + (x ^ m + (A - x)))) := hasSum_rootMultisets ht hfull
+  obtain ⟨hc, he⟩ := rootMultisets_evaluation
+    (F := AvoidingHierarchy pattern.val) (fun t => t.2.1.property.positive) hx hx1 hs hall
+  refine ⟨hc, ?_⟩
+  change 2 * A + 1 - x + x ^ m = _
+  rw [← he]
+  ring
 
 #print axioms hierarchy_root_series
 #print axioms avoiding_hierarchy_root_series
