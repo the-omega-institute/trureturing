@@ -30,7 +30,7 @@ Take the supremum of the fixed-resource capacities over all positive block lengt
 
 **Definition 1.3 (A single engine for every deterministic tape).**
 
-Lean statement: `D5/S3/StatisticalMechanics/FiniteStateWorkCapacityRefutation.claim`
+$$\exists A:\operatorname{Type} [\operatorname{Fintype}\left(A\right)] [\operatorname{DecidableEq}\left(A\right)] [\operatorname{Nonempty}\left(A\right)], 1<\operatorname{Fintype.card}\left(A\right) \land (\exists m,s:\{n:\mathbb{N} \mid 0<n\}, \exists E:\operatorname{EngineClass}\left(A, m, s\right), \forall x:\mathbb{N} \to A, \operatorname{Filter.liminf}\left((J \mapsto (\operatorname{E.val.workRate}\left(x, J\right):\operatorname{EReal})), \operatorname{Filter.atTop}\right)=\operatorname{capacity}\left(x\right))$$
 
 *Formalization.* `D5/S3/StatisticalMechanics/FiniteStateWorkCapacityRefutation.claim` (`✓ std3`).
 
@@ -74,7 +74,7 @@ The lower bound uses one stage with singleton memory. The reset generator to the
 
 **Theorem 1.6 (No fixed finite-time engine attains capacity on every tape).**
 
-$$\neg (\operatorname{claim})$$
+$$\neg (\exists A:\operatorname{Type} [\operatorname{Fintype}\left(A\right)] [\operatorname{DecidableEq}\left(A\right)] [\operatorname{Nonempty}\left(A\right)], 1<\operatorname{Fintype.card}\left(A\right) \land (\exists m,s:\{n:\mathbb{N} \mid 0<n\}, \exists E:\operatorname{EngineClass}\left(A, m, s\right), \forall x:\mathbb{N} \to A, \operatorname{Filter.liminf}\left((J \mapsto (\operatorname{E.val.workRate}\left(x, J\right):\operatorname{EReal})), \operatorname{Filter.atTop}\right)=\operatorname{capacity}\left(x\right)))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/StatisticalMechanics/FiniteStateWorkCapacityRefutation.result` (`✓ std3`). ∎
 
