@@ -7,6 +7,7 @@
    digest: Exact Bessel indicator increment factor and unique maximizing index. -/
 
 import OmegaBuild.Commands
+import D5.S3.Analytic.BesselRedheffer.Series
 import Mathlib.Analysis.SpecificLimits.Normed
 
 compile_only_with_mathlib
@@ -80,39 +81,27 @@ private theorem weight_balance (k : ℕ) (ν : ℝ) (n : ℕ) :
   field_simp [h₁, h₂, h₃, h₄, add_right_comm (n : ℝ) 1 (k : ℝ)]
   ring
 
-private theorem weight_summable (k : ℕ) {ν : ℝ} (hν : 0 < ν) :
-    Summable (weight k ν) := by
-  refine summable_of_ratio_norm_eventually_le (r := (1 / 2 : ℝ)) (by norm_num) ?_
-  obtain ⟨N, hN⟩ := exists_nat_gt (2 * ν)
-  refine eventually_atTop.mpr ⟨N, fun n hn => ?_⟩
-  have hcast : (N : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast (show N ≤ n + 1 by omega)
-  have hone : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) + k := by
-    push_cast
-    linarith only [Nat.cast_nonneg (α := ℝ) n, Nat.cast_nonneg (α := ℝ) k]
-  have hdeath : (2 : ℝ) * ν ≤ death k (n + 1) :=
-    hN.le.trans (hcast.trans (le_mul_of_one_le_right (by positivity) hone))
-  rw [Real.norm_of_nonneg (weight_pos hν (n + 1)).le, Real.norm_of_nonneg (weight_pos hν n).le]
-  have hhalf : ν ≤ (1 / 2) * death k (n + 1) := by linarith only [hdeath]
-  have hdiv : weight k ν (n + 1) = ν * weight k ν n / death k (n + 1) :=
-    (eq_div_iff (death_pos k n).ne').2 (by rw [mul_comm, weight_balance])
-  rw [hdiv]
-  apply (div_le_iff₀ (death_pos k n)).2
-  calc
-    ν * weight k ν n ≤ ((1 / 2) * death k (n + 1)) * weight k ν n :=
-      mul_le_mul_of_nonneg_right hhalf (weight_pos hν n).le
-    _ = (1 / 2) * weight k ν n * death k (n + 1) := by ring
+private theorem weight_summable (k : ℕ) (ν : ℝ) : Summable (weight k ν) := by
+  have hb : 0 < (k : ℝ) + 1 := by positivity
+  have hseries := (D5.S3.Analytic.BesselRedheffer.Series.summable_norm_series hb ν).of_norm
+  convert hseries.div_const (k.factorial : ℝ) using 1
+  ext n
+  rw [weight, D5.S3.Analytic.BesselRedheffer.Series.coeff, Nat.add_comm n k,
+    ← factorial_mul_ascPochhammer ℝ k n]
+  simp only [div_eq_mul_inv, mul_inv_rev, one_mul]
+  ring
 
 private theorem normalizer_pos (k : ℕ) {ν : ℝ} (hν : 0 < ν) :
     0 < ∑' n, weight k ν n :=
   (weight_pos hν 0).trans_le
-    ((weight_summable k hν).le_tsum 0 (fun n _ => (weight_pos hν n).le))
+    ((weight_summable k ν).le_tsum 0 (fun n _ => (weight_pos hν n).le))
 
 private theorem mass_pos (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
     0 < mass k ν n :=
   div_pos (weight_pos hν n) (normalizer_pos k hν)
 
-private theorem mass_summable (k : ℕ) {ν : ℝ} (hν : 0 < ν) : Summable (mass k ν) :=
-  (weight_summable k hν).div_const _
+private theorem mass_summable (k : ℕ) (ν : ℝ) : Summable (mass k ν) :=
+  (weight_summable k ν).div_const _
 
 private theorem mass_total (k : ℕ) {ν : ℝ} (hν : 0 < ν) : (∑' n, mass k ν n) = 1 := by
   simp only [mass, div_eq_mul_inv, tsum_mul_right]
@@ -178,7 +167,7 @@ private theorem tail_ratio (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
   let p := mass k ν
   have hp (i : ℕ) : 0 < p i := mass_pos k hν i
   have hs (j : ℕ) : Summable (fun i : ℕ => p (i + j)) :=
-    (summable_nat_add_iff j).2 (mass_summable k hν)
+    (summable_nat_add_iff j).2 (mass_summable k ν)
   have hm : tail p (n + 2) * p n ≤ tail p (n + 1) * p (n + 1) := by
     unfold tail
     rw [← tsum_mul_right, ← tsum_mul_right]
@@ -214,7 +203,7 @@ private theorem indicator_bridge (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
   let middle := U / x + L / y
   let right := L / y - L' / x
   have hp (i : ℕ) : 0 < p i := mass_pos k hν i
-  have hsum : Summable p := mass_summable k hν
+  have hsum : Summable p := mass_summable k ν
   have hL : L' = L + p j := prefix_step p j
   have hU : U' = p j + U := tail_step hsum j
   have htot : L + U' = 1 := (prefix_add_tail hsum j).trans (mass_total k hν)
@@ -306,7 +295,7 @@ private theorem envelope_step (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
     simpa only [mul_comm (p (n + 2)), mul_comm (p (n + 1))] using mass_balance k ν (n + 1)
   change tail p (n + 2) / ν + lowerMass p (n + 1) / death k (n + 1) -
       (tail p (n + 3) / ν + lowerMass p (n + 2) / death k (n + 2)) = _
-  rw [tail_step (mass_summable k hν) (n + 2), prefix_step p (n + 1), add_div, add_div, hcancel]
+  rw [tail_step (mass_summable k ν) (n + 2), prefix_step p (n + 1), add_div, add_div, hcancel]
   ring
 
 private theorem envelope_at_one (k : ℕ) {ν : ℝ} (hν : 0 < ν) :
@@ -314,7 +303,7 @@ private theorem envelope_at_one (k : ℕ) {ν : ℝ} (hν : 0 < ν) :
   let p := mass k ν
   have htotal : p 0 + p 1 + tail p 2 = 1 := by
     simpa [lowerMass, sum_range_succ] using
-      (prefix_add_tail (mass_summable k hν) 2).trans (mass_total k hν)
+      (prefix_add_tail (mass_summable k ν) 2).trans (mass_total k hν)
   have hbalance : p 0 / death k 1 = p 1 / ν := by
     apply (div_eq_div_iff (death_pos k 0).ne' hν.ne').2
     simpa only [mul_comm (p 0), mul_comm (p 1)] using (mass_balance k ν 0).symm
@@ -340,7 +329,7 @@ private theorem zero_mass_bound (k : ℕ) {ν : ℝ} (hν : 0 < ν) :
     mass k ν 0 ≤ ((k : ℝ) + 1) / ((k : ℝ) + 1 + ν) := by
   let p := mass k ν
   have htotal : p 0 + p 1 ≤ 1 := by
-    have h := (prefix_add_tail (mass_summable k hν) 2).trans (mass_total k hν)
+    have h := (prefix_add_tail (mass_summable k ν) 2).trans (mass_total k hν)
     rw [show lowerMass p 2 = p 0 + p 1 by simp [lowerMass, sum_range_succ]] at h
     linarith only [h, tail_nonneg (fun i => (mass_pos k hν i).le) 2]
   have hbal : ((k : ℝ) + 1) * p 1 = ν * p 0 := by
