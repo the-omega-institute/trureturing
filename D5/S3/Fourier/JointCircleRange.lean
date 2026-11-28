@@ -9,7 +9,6 @@
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.Tactic
 import OmegaBuild.Commands
 
 compile_only_with_mathlib
