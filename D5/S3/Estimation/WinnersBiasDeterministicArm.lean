@@ -4,9 +4,10 @@
    mirror-E: none(waiver:analytic-proof)
    anchors: []
    utility: none
-   digest: Strict winner's bias bound for independent nondegenerate centered two-point arms. -/
+   digest: Strict winner's bias for centered two-point arms and exact centered finite mixtures. -/
 
 import OmegaBuild.Commands
+import D5.S3.Analytic.Convexity.MeasurableFiniteMoments
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.Tuple.Sort
@@ -454,8 +455,11 @@ private theorem productMeanMax_comp {n : ℕ} [NeZero n] (p u : Fin n → ℝ)
     apply le_antisymm
     · exact Finset.sup'_le _ _ fun i _ => Finset.le_sup' _ (Finset.mem_univ (σ i))
     · refine Finset.sup'_le _ _ fun i _ => ?_
-      simpa only [Function.comp_apply, Equiv.apply_symm_apply] using
-        (Finset.le_sup' (outcome p u b ∘ σ) (Finset.mem_univ (σ.symm i)))
+      change outcome p u b i ≤ Finset.univ.sup' Finset.univ_nonempty (outcome p u b ∘ σ)
+      calc
+        outcome p u b i = (outcome p u b ∘ σ) (σ.symm i) := by
+          rw [Function.comp_apply, σ.apply_symm_apply]
+        _ ≤ _ := Finset.le_sup' _ (Finset.mem_univ (σ.symm i))
 
 /-- For at least two independent nondegenerate centered two-point arms, the expectation
 on the finite product space is strictly below the sharp bound. The up value of arm
@@ -479,9 +483,275 @@ theorem two_point_product_mean_max_lt {n : ℕ} (p u : Fin (n + 2) → ℝ)
   rw [hv, Real.sqrt_mul (varianceSum_nonneg p u hp hq hu), mul_comm,
     G, Nat.cast_add, Nat.cast_one] at hb
   change productMeanMax p u < _ * Real.sqrt (varianceSum p u)
-  convert hb using 3 <;> ring
+  convert hb using 3
+  ring
 
+/-- A finite centered law with positive second moment has a positive mixture of centered
+two-point laws and a possible zero atom. The same weights reconstruct every test function. -/
+theorem finite_centered_two_point_mixture {ι : Type*} [Fintype ι] (w z : ι → ℝ)
+    (hw : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1) (hz : ∑ i, w i * z i = 0)
+    (hV : 0 < ∑ i, w i * (z i)^2) :
+    ∃ (r : ℝ) (s : Finset ι) (t : Finset ι) (a : ι → ι → ℝ),
+      0 ≤ r ∧ (∀ i ∈ s, z i < 0) ∧ (∀ j ∈ t, 0 < z j) ∧
+      (∀ i ∈ s, ∀ j ∈ t, 0 ≤ a i j) ∧
+      0 < (∑ i ∈ s, ∑ j ∈ t, a i j) ∧ r + (∑ i ∈ s, ∑ j ∈ t, a i j) = 1 ∧
+      ∀ f : ℝ → ℝ, (∑ i, w i * f (z i)) =
+        r * f 0 + ∑ i ∈ s, ∑ j ∈ t,
+          a i j * ((z j * f (z i) - z i * f (z j)) / (z j - z i)) := by
+  classical
+  let s := Finset.univ.filter fun i => z i < 0
+  let t := Finset.univ.filter fun i => 0 < z i
+  let e := Finset.univ.filter fun i => z i = 0
+  let b := ∑ j ∈ t, w j * z j
+  let r := ∑ i ∈ e, w i
+  have hs (i) (hi : i ∈ s) : z i < 0 := (Finset.mem_filter.mp hi).2
+  have ht (j) (hj : j ∈ t) : 0 < z j := (Finset.mem_filter.mp hj).2
+  have he (i) (hi : i ∈ e) : z i = 0 := (Finset.mem_filter.mp hi).2
+  have hsplit (g : ι → ℝ) :
+      (∑ i, g i) = (∑ i ∈ s, g i) + (∑ i ∈ e, g i) + ∑ i ∈ t, g i := by
+    simp only [s, e, t, Finset.sum_filter, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    rcases lt_trichotomy (z i) 0 with hi | hi | hi
+    · simp [hi, hi.ne, not_lt.mpr hi.le]
+    · simp [hi]
+    · simp [hi, hi.ne', not_lt.mpr hi.le]
+  have hs_moment : (∑ i ∈ s, w i * z i) = -b := by
+    have h0 : (∑ i ∈ e, w i * z i) = 0 :=
+      Finset.sum_eq_zero fun i hi => by rw [he i hi, mul_zero]
+    rw [hsplit (fun i => w i * z i), h0, add_zero] at hz
+    change (∑ i ∈ s, w i * z i) + b = 0 at hz
+    linarith
+  have hsp (i) (hi : i ∈ s) : 0 ≤ -(w i * z i) :=
+    neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos (hw i) (hs i hi).le)
+  have htp (j) (hj : j ∈ t) : 0 ≤ w j * z j := mul_nonneg (hw j) (ht j hj).le
+  have hsm : (∑ i ∈ s, -(w i * z i)) = b := by rw [Finset.sum_neg_distrib, hs_moment, neg_neg]
+  have hb : 0 < b := by
+    have hwitness : ∃ i, 0 < w i * (z i)^2 := by
+      by_contra! h
+      exact hV.not_ge (Finset.sum_nonpos fun i _ => h i)
+    obtain ⟨i, hi⟩ := hwitness
+    have hwi : 0 < w i := by
+      by_contra! h
+      exact hi.not_ge (mul_nonpos_of_nonpos_of_nonneg h (sq_nonneg _))
+    have hzi : z i ≠ 0 := by
+      intro h
+      simp [h] at hi
+    rcases hzi.lt_or_gt with h | h
+    · rw [← hsm]
+      exact (neg_pos.mpr (mul_neg_of_pos_of_neg hwi h)).trans_le
+        (Finset.single_le_sum hsp (Finset.mem_filter.mpr ⟨Finset.mem_univ i, h⟩))
+    · exact (mul_pos hwi h).trans_le
+        (Finset.single_le_sum htp (Finset.mem_filter.mpr ⟨Finset.mem_univ i, h⟩))
+  let a := fun i j => (z j - z i) * w i * w j / b
+  have ha (i) (hi : i ∈ s) (j) (hj : j ∈ t) : 0 ≤ a i j :=
+    div_nonneg (mul_nonneg (mul_nonneg (sub_nonneg.mpr ((hs i hi).le.trans (ht j hj).le))
+      (hw i)) (hw j)) hb.le
+  have hrep (f : ℝ → ℝ) : (∑ i, w i * f (z i)) =
+      r * f 0 + ∑ i ∈ s, ∑ j ∈ t, a i j * ((z j * f (z i) - z i * f (z j)) / (z j - z i)) := by
+    have hzero : (∑ i ∈ e, w i * f (z i)) = r * f 0 := by
+      unfold r
+      rw [Finset.sum_mul]
+      exact Finset.sum_congr rfl fun i hi => by rw [he i hi]
+    have hcell (i) (hi : i ∈ s) (j) (hj : j ∈ t) :
+        a i j * ((z j * f (z i) - z i * f (z j)) / (z j - z i)) =
+        (w i * f (z i) / b) * (w j * z j) + (-(w i * z i) / b) * (w j * f (z j)) := by
+      have hgap := sub_pos.mpr ((hs i hi).trans (ht j hj))
+      dsimp [a]
+      field_simp [hb.ne', hgap.ne']
+      ring
+    have hpair : (∑ i ∈ s, ∑ j ∈ t,
+        a i j * ((z j * f (z i) - z i * f (z j)) / (z j - z i))) =
+        (∑ i ∈ s, w i * f (z i)) + ∑ j ∈ t, w j * f (z j) := by
+      calc
+        _ = ∑ i ∈ s, ∑ j ∈ t,
+            ((w i * f (z i) / b) * (w j * z j) + (-(w i * z i) / b) * (w j * f (z j))) := by
+          exact Finset.sum_congr rfl fun i hi => Finset.sum_congr rfl (hcell i hi)
+        _ = _ := by
+          simp_rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+          change (∑ i ∈ s, w i * f (z i) / b * b) +
+            (∑ i ∈ s, (-(w i * z i) / b) * (∑ j ∈ t, w j * f (z j))) = _
+          have hsum : (∑ i ∈ s, -(w i * z i) / b) = 1 := by
+            rw [← Finset.sum_div, hsm, div_self hb.ne']
+          rw [← Finset.sum_mul s (fun i => -(w i * z i) / b) (∑ j ∈ t, w j * f (z j)),
+            hsum, one_mul]
+          simp_rw [div_mul_cancel₀ _ hb.ne']
+    rw [hsplit (fun i => w i * f (z i)), hzero, hpair]
+    ring
+  have hnorm : r + (∑ i ∈ s, ∑ j ∈ t, a i j) = 1 := by
+    have h := hrep (fun _ => 1)
+    simp only [mul_one] at h
+    rw [hw1] at h
+    have hcell (i) (hi : i ∈ s) (j) (hj : j ∈ t) :
+        a i j * ((z j - z i) / (z j - z i)) = a i j := by
+      rw [div_self (sub_pos.mpr ((hs i hi).trans (ht j hj))).ne', mul_one]
+    rw [Finset.sum_congr rfl (fun i hi => Finset.sum_congr rfl (hcell i hi))] at h
+    exact h.symm
+  have hpos : 0 < ∑ i ∈ s, ∑ j ∈ t, a i j := by
+    have h := hrep (fun x => x^2)
+    by_contra! hn
+    have hzcell (i) (hi : i ∈ s) (j) (hj : j ∈ t) : a i j = 0 := by
+      have hrow := Finset.single_le_sum (ha i hi) hj
+      have hall := Finset.single_le_sum (fun i hi => Finset.sum_nonneg (ha i hi)) hi
+      exact le_antisymm (hrow.trans (hall.trans hn)) (ha i hi j hj)
+    have hsum : (∑ i ∈ s, ∑ j ∈ t, a i j *
+        ((z j * (z i)^2 - z i * (z j)^2) / (z j - z i))) = 0 :=
+      Finset.sum_eq_zero fun i hi => Finset.sum_eq_zero fun j hj => by
+        rw [hzcell i hi j hj, zero_mul]
+    simp only [hsum, zero_pow (by decide : 2 ≠ 0), mul_zero, add_zero] at h
+    exact hV.ne' h
+  exact ⟨r, s, t, a, Finset.sum_nonneg fun i _ => hw i, hs, ht, ha, hpos, hnorm, hrep⟩
+
+private theorem energy_le_G {n : ℕ} (p : Fin n → ℝ) : energy p ≤ G n := by
+  induction n with
+  | zero => simp [energy, G]
+  | succ n ih =>
+    rw [energy]
+    exact (add_le_add_right
+      (mul_le_mul_of_nonneg_left (ih _) (sq_nonneg (1 - p 0))) _).trans
+      (prepend_energy_le n (p 0))
+
+variable {n : ℕ} in
+private def outcomeWithZero (p u : Fin n → ℝ) (bits : Fin n → Bool) :
+    Option (Fin n) → ℝ :=
+  fun a => a.elim 0 (outcome p u bits)
+
+private def productMeanMaxWithZero {n : ℕ} (p u : Fin n → ℝ) : ℝ :=
+  ∑ b : Fin n → Bool, mass p b * Finset.univ.sup' Finset.univ_nonempty (outcomeWithZero p u b)
+
+private theorem productMeanMaxWithZero_comp {n : ℕ} (p u : Fin n → ℝ)
+    (σ : Equiv.Perm (Fin n)) :
+    productMeanMaxWithZero (p ∘ σ) (u ∘ σ) = productMeanMaxWithZero p u := by
+  classical
+  let e := Equiv.arrowCongr σ.symm (Equiv.refl Bool)
+  let τ := Equiv.optionCongr σ
+  unfold productMeanMaxWithZero
+  rw [← e.sum_comp (fun b => mass (p ∘ σ) b *
+    Finset.univ.sup' Finset.univ_nonempty (outcomeWithZero (p ∘ σ) (u ∘ σ) b))]
+  refine Finset.sum_congr rfl fun b _ => congrArg₂ (· * ·) ?_ ?_
+  · exact Equiv.prod_comp σ (fun i => if b i then p i else 1 - p i)
+  · have heq : outcomeWithZero (p ∘ σ) (u ∘ σ) (e b) =
+        outcomeWithZero p u b ∘ τ := by
+      funext a
+      cases a <;> rfl
+    rw [heq]
+    apply le_antisymm
+    · exact Finset.sup'_le _ _ fun i _ => Finset.le_sup' _ (Finset.mem_univ (τ i))
+    · refine Finset.sup'_le _ _ fun i _ => ?_
+      change outcomeWithZero p u b i ≤
+        Finset.univ.sup' Finset.univ_nonempty (outcomeWithZero p u b ∘ τ)
+      calc
+        outcomeWithZero p u b i = (outcomeWithZero p u b ∘ τ) (τ.symm i) := by
+          rw [Function.comp_apply, τ.apply_symm_apply]
+        _ ≤ _ := Finset.le_sup' _ (Finset.mem_univ (τ.symm i))
+
+/-- With a deterministic zero arm present, the independent two-point arms contribute at most
+the sharp constant for their number plus one. The empty family has expectation zero. -/
+theorem two_point_product_mean_max_with_zero_le {n : ℕ} (p u : Fin n → ℝ)
+    (hp : ∀ i, 0 < p i) (hq : ∀ i, p i < 1) (hu : ∀ i, 0 < u i) :
+    (∑ b : Fin n → Bool,
+      (∏ i, if b i then p i else 1 - p i) *
+        Finset.univ.sup' Finset.univ_nonempty
+          (fun a : Option (Fin n) =>
+            a.elim 0 (fun i => if b i then u i else -(p i * u i / (1 - p i))))) ≤
+      Real.sqrt ((n : ℝ) / (2 * ((n : ℝ) + 1))) *
+        Real.sqrt (∑ i, p i * (u i)^2 / (1 - p i)) := by
+  classical
+  let σ := Tuple.sort (fun i => -u i)
+  have hs : Antitone (u ∘ σ) := fun _ _ hij =>
+    neg_le_neg_iff.mp (Tuple.monotone_sort (fun i => -u i) hij)
+  let p' := p ∘ σ
+  let u' := u ∘ σ
+  have hp' : ∀ i, 0 < p' i := fun i => hp (σ i)
+  have hq' : ∀ i, p' i < 1 := fun i => hq (σ i)
+  have hu' : ∀ i, 0 < u' i := fun i => hu (σ i)
+  have hv' (i : Fin n) : down (p' i) (u' i) ≤ 0 :=
+    (neg_neg_of_pos (div_pos (mul_pos (hp' i) (hu' i)) (sub_pos.mpr (hq' i)))).le
+  have hbound (b : Fin n → Bool) :
+      Finset.univ.sup' Finset.univ_nonempty (outcomeWithZero p' u' b) ≤ payoff u' 0 b := by
+    refine Finset.sup'_le _ _ fun i _ => ?_
+    cases i with
+    | none => exact payoff_ge_fallback u' (fun j => (hu' j).le) b
+    | some i =>
+      exact value_le_payoff u' (fun j => down (p' j) (u' j)) hs
+        (fun j k => (hv' j).trans (hu' k).le) hv' (fun j => (hu' j).le) b i
+  have hmass (b : Fin n → Bool) : 0 ≤ mass p' b := by
+    refine Finset.prod_nonneg fun i _ => ?_
+    split
+    · exact (hp' i).le
+    · exact (sub_pos.mpr (hq' i)).le
+  have hmean : productMeanMaxWithZero p' u' ≤ positiveScore p' u' := by
+    refine (Finset.sum_le_sum fun b _ => mul_le_mul_of_nonneg_left (hbound b) (hmass b)).trans ?_
+    rw [expected_payoff, mul_zero, add_zero]
+  change productMeanMaxWithZero p u ≤ Real.sqrt (G n) * Real.sqrt (varianceSum p u)
+  have hvar : varianceSum p' u' = varianceSum p u :=
+    Equiv.sum_comp σ (fun i => armVariance (p i) (u i))
+  have hnonneg := varianceSum_nonneg p' u' hp' hq' hu'
+  rw [← hvar, mul_comm, ← Real.sqrt_mul hnonneg, ← productMeanMaxWithZero_comp p u σ]
+  exact hmean.trans ((positiveScore_le p' u' hp' hq' hu').trans (Real.sqrt_le_sqrt
+    (mul_le_mul_of_nonneg_left (energy_le_G p') hnonneg)))
+
+open MeasureTheory in
+/-- Replace one marginal by finitely many evaluations, preserving its first and second
+moments and its expected maximum against an integrable independent competitor. -/
+theorem finite_max_marginal_moments {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ]
+    (P : Measure Ω) (Q : Measure Ξ) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
+    (X : Ω → ℝ) (Y : Ξ → ℝ) (hX : MemLp X 2 P) (hY : Integrable Y Q) :
+    ∃ (k : ℕ) (w : Fin k → ℝ) (a : Fin k → Ω), (∀ i, 0 ≤ w i) ∧ (∑ i, w i = 1) ∧
+      (∑ i, w i * X (a i)) = ∫ ω, X ω ∂P ∧
+      (∑ i, w i * (X (a i))^2) = ∫ ω, (X ω)^2 ∂P ∧
+      (∑ i, w i * (∫ y, max (X (a i)) (Y y) ∂Q)) =
+        ∫ ω, (∫ y, max (X ω) (Y y) ∂Q) ∂P := by
+  let g : ℝ → ℝ := fun x => ∫ y, max x (Y y) ∂Q
+  have hmax (x : ℝ) : Integrable (fun y => max x (Y y)) Q :=
+    (integrable_const x).sup hY
+  have hlip : LipschitzWith 1 g := by
+    apply LipschitzWith.of_dist_le_mul
+    intro x x'
+    simp only [NNReal.coe_one, one_mul, dist_eq_norm]
+    change ‖(∫ y, max x (Y y) ∂Q) - (∫ y, max x' (Y y) ∂Q)‖ ≤ ‖x - x'‖
+    rw [← integral_sub (hmax x) (hmax x')]
+    have h := norm_integral_le_of_norm_le_const (μ := Q)
+      (f := fun y => max x (Y y) - max x' (Y y)) (C := ‖x - x'‖)
+      (Filter.Eventually.of_forall fun y => by
+        simpa only [Real.norm_eq_abs] using abs_max_sub_max_le_abs x x' (Y y))
+    simpa using h
+  have h1 : Integrable X P := hX.integrable (by norm_num)
+  have h2 : Integrable (fun ω => (X ω)^2) P := by
+    simpa only [Real.norm_eq_abs, sq_abs] using
+      (MemLp.integrable_norm_pow' (p := 2) hX)
+  have h3 : Integrable (fun ω => g (X ω)) P := by
+    refine (h1.norm.add (integrable_const ‖g 0‖)).mono'
+      (hlip.continuous.measurable.comp_aemeasurable hX.aemeasurable).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun ω => ?_)
+    have h := hlip.dist_le_mul (X ω) 0
+    simp only [NNReal.coe_one, one_mul, dist_eq_norm, sub_zero] at h
+    calc
+      ‖g (X ω)‖ = ‖(g (X ω) - g 0) + g 0‖ := by rw [sub_add_cancel]
+      _ ≤ ‖g (X ω) - g 0‖ + ‖g 0‖ := norm_add_le _ _
+      _ ≤ ‖X ω‖ + ‖g 0‖ := add_le_add_left h _
+  obtain ⟨k, w, a, hw, hw1, _, he⟩ :=
+    D5.S3.Analytic.Convexity.MeasurableFiniteMoments.finite_moments_probability
+      P (h1.prodMk (h2.prodMk h3)) (s := Set.univ) (by simp)
+  rw [integral_pair h1 (h2.prodMk h3), integral_pair h2 h3] at he
+  refine ⟨k, w, a, hw, hw1, ?_, ?_, ?_⟩
+  · have h := congrArg Prod.fst he
+    change (∑ i, w i • (X (a i), (X (a i))^2, g (X (a i)))).1 = _ at h
+    rw [Prod.fst_sum] at h
+    exact h
+  · have h := congrArg (fun b : ℝ × ℝ × ℝ => b.2.1) he
+    change (∑ i, w i • (X (a i), (X (a i))^2, g (X (a i)))).2.1 = _ at h
+    rw [Prod.snd_sum, Prod.fst_sum] at h
+    exact h
+  · have h := congrArg (fun b : ℝ × ℝ × ℝ => b.2.2) he
+    change (∑ i, w i • (X (a i), (X (a i))^2, g (X (a i)))).2.2 = _ at h
+    rw [Prod.snd_sum, Prod.snd_sum] at h
+    exact h
+
+#print axioms finite_max_marginal_moments
 #print axioms two_point_product_mean_max_lt
+#print axioms two_point_product_mean_max_with_zero_le
+#print axioms finite_centered_two_point_mixture
 
 end
 end D5.Probability.Extremal.WinnersBiasDeterministicArm

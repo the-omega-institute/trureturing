@@ -29,5 +29,51 @@ internal sealed class WinnersBiasDeterministicArmDocument : IScribeDocumentDefin
                         + "This makes the bound using the total variance strict. The "
                         + "sum-of-squares identity is from Appendix E of Viakhirev, Borodin "
                         + "and Mkrtchian, arXiv:2610.31948v1."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("winners-bias-two-point-product-zero-floor"),
+                DeclarationHandle.Create(
+                    "D5/S3/Estimation/WinnersBiasDeterministicArm.two_point_product_mean_max_with_zero_le"),
+                H("The bound with a zero floor"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "With n nondegenerate centered two-point arms and a deterministic "
+                        + "zero arm, the expected maximum is bounded by √(n/(2(n+1))) times "
+                        + "the square root of the total variance. Additional zero arms give "
+                        + "the same maximum. With no nondegenerate arms the objective is zero."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("winners-bias-finite-centered-two-point-mixture"),
+                DeclarationHandle.Create(
+                    "D5/S3/Estimation/WinnersBiasDeterministicArm.finite_centered_two_point_mixture"),
+                H("A centered finite marginal as a mixture"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "A centered finite probability law of positive second moment is a "
+                        + "mixture of a possible atom at zero and centered two-point laws "
+                        + "with one strictly negative and one strictly positive atom. The "
+                        + "weights reconstruct the expectation of every real test function. "
+                        + "Their sum over two-point components is strictly positive.")),
+                    Paragraph(Text(
+                        "Write wᵢ for the mass at label i with value zᵢ. Assign a pair "
+                        + "zᵢ < 0 < zⱼ the weight (zⱼ−zᵢ)wᵢwⱼ/b, where b is the sum of "
+                        + "wⱼzⱼ over positive values. Centeredness makes b equal to the "
+                        + "sum of −wᵢzᵢ over negative values. Positive second moment makes "
+                        + "b positive. Each pair has a centered law with masses "
+                        + "zⱼ/(zⱼ−zᵢ) and −zᵢ/(zⱼ−zᵢ) at the two values."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("winners-bias-finite-max-marginal-moments"),
+                DeclarationHandle.Create(
+                    "D5/S3/Estimation/WinnersBiasDeterministicArm.finite_max_marginal_moments"),
+                H("Replacing one marginal"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "A finite weighted sample of a square-integrable arm preserves "
+                        + "its first and second moments and its expected maximum against "
+                        + "an independent integrable competitor. The conditional objective "
+                        + "x ↦ E[max(x,Y)] is 1-Lipschitz, so it is integrable against the "
+                        + "original arm. Exact finite moment cubature then applies to the "
+                        + "three functions together."))),
                 DescribeRole.Theorem))));
 }
