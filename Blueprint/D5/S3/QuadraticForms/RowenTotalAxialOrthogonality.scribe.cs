@@ -74,10 +74,7 @@ internal sealed class RowenTotalAxialOrthogonalityDocument : IScribeDocumentDefi
                         + "closed under all left multiplications by the transfer rule (Rowen, Lemma 3.5). "
                         + "The products ac and bc then put "
                         + "a and b in that subspace, so it is the whole space."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("rowen-2026-total-axial-orthogonality"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 
     private static DocumentBlock.Describe Definition(
         string id, string declaration, string title, Formula statement, string prose,
