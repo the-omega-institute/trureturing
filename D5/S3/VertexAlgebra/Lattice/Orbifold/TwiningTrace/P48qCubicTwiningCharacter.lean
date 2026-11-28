@@ -1,6 +1,6 @@
 /- GID: D5/S3/VertexAlgebra/Lattice/Orbifold/TwiningTrace/P48qCubicTwiningCharacter
    generality: I
-   mirror-B: D5/B/S3/VertexAlgebra/Lattice/Orbifold/P48qCubicTwiningCharacter
+   mirror-B: D5/B/S3/VertexAlgebra/Lattice/Orbifold/TwiningTrace/P48qCubicTwiningCharacter
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
