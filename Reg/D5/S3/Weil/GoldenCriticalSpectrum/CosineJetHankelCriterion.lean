@@ -80,8 +80,7 @@ def family : Registration arena (type_of% @cosine_jet_hankel_iff_critical_or_rea
       refine ⟨rejected i, ?_, rfl, rejected_law i⟩
       intro j hj
       funext d nodes
-      change newtonHankel nodes = (if j = i then -1 else newtonHankel nodes)
-      rw [if_neg hj]
+      simp [actual, rejected, realize, hj]
     · intro e
       exact nomatch e
   dependence := dependence
