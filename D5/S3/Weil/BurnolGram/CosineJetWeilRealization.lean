@@ -4,7 +4,7 @@
    mirror-E: none(waiver:analytic-operator-and-complete-tail-budget)
    anchors: []
    utility: none
-   digest: Realize the cosine-jet pencil and bound its complete Weil Gram by binomial jet budgets. -/
+   digest: Realize cosine-jet tests and bound their complete Weil Gram by seed jets. -/
 
 import OmegaBuild.Commands
 import D5.S3.Weil.ZetaCore.PaperFT
@@ -48,7 +48,7 @@ private def rawPencil (a k : ℝ) (f : ℝ → ℂ) : ℝ → ℂ :=
 
 private theorem smooth_raw (a k : ℝ) {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ (rawPencil a k f) := by
-  have hd : ContDiff ℝ ∞ (deriv f) := hf.deriv (by simp)
+  have hd : ContDiff ℝ ∞ (deriv f) := (contDiff_infty_iff_deriv.mp hf).2
   exact ((hf.comp (contDiff_id.sub contDiff_const)).add
     (hf.comp (contDiff_id.add contDiff_const))).add
       (contDiff_const.mul ((hd.comp (contDiff_id.add contDiff_const)).sub
@@ -125,7 +125,7 @@ private theorem deriv_raw (a k : ℝ) (b : WeilTestFunction) (s : ℕ) :
     iteratedDeriv s (pencil a k b : ℝ → ℂ) =
       rawPencil a k (iteratedDeriv s (b : ℝ → ℂ)) := by
   have hb : ContDiff ℝ ∞ (b : ℝ → ℂ) := b.contDiff
-  have hd : ContDiff ℝ ∞ (deriv (b : ℝ → ℂ)) := hb.deriv (by simp)
+  have hd : ContDiff ℝ ∞ (deriv (b : ℝ → ℂ)) := (contDiff_infty_iff_deriv.mp hb).2
   funext x
   change iteratedDeriv s (rawPencil a k b) x = _
   unfold rawPencil
@@ -148,7 +148,7 @@ private theorem raw_L1 (a k : ℝ) {f : ℝ → ℂ}
     (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f) :
     (∫ x : ℝ, ‖rawPencil a k f x‖) ≤
       2 * ((∫ x : ℝ, ‖f x‖) + |k * a| * ∫ x : ℝ, ‖deriv f x‖) := by
-  have hd : ContDiff ℝ ∞ (deriv f) := hf.deriv (by simp)
+  have hd : ContDiff ℝ ∞ (deriv f) := (contDiff_infty_iff_deriv.mp hf).2
   have hm := (hf.continuous.comp (continuous_id.sub continuous_const)).integrable_of_hasCompactSupport
     (compact_shift hc a)
   have hp := (hf.continuous.comp (continuous_id.add continuous_const)).integrable_of_hasCompactSupport
@@ -235,8 +235,12 @@ theorem krylov_support_and_binomial_jets (a k R : ℝ) (b : WeilTestFunction)
         simp only [krylovTest, Function.iterate_succ_apply']
       rw [heq]
       constructor
-      · convert support_raw a k (R + r * |a|) (krylovTest a k b r) ih.1 using 1 <;>
-          push_cast <;> ring
+      · have hrad : R + (r : ℝ) * |a| + |a| =
+            R + ((r + 1 : ℕ) : ℝ) * |a| := by
+          push_cast
+          ring
+        simpa only [hrad] using
+          support_raw a k (R + r * |a|) (krylovTest a k b r) ih.1
       · intro s
         change (∫ x : ℝ, ‖iteratedDeriv s (pencil a k (krylovTest a k b r) : ℝ → ℂ) x‖) ≤ _
         rw [deriv_raw]
@@ -262,23 +266,19 @@ private theorem rawFT_paper (f : ℝ → ℂ) (z : ℂ) :
   rw [show Complex.I * -z * (x : ℂ) = -Complex.I * z * (x : ℂ) by ring]
   ring
 
-private theorem kernel_add (z : ℂ) (x y : ℝ) :
-    fourierKernel z (x + y) = fourierKernel z x * fourierKernel z y := by
-  simp only [fourierKernel, ← Complex.exp_add]
-  congr 1
-  push_cast
-  ring
-
 private theorem rawFT_shift (f : ℝ → ℂ) (t : ℝ) (z : ℂ) :
     rawFT (fun x => f (x - t)) z = fourierKernel z t * rawFT f z := by
   unfold rawFT
-  rw [← integral_const_mul]
+  rw [← Zeta23.integral_const_mul_C]
   calc
     _ = ∫ x : ℝ, (fun y => fourierKernel z t * (fourierKernel z y * f y)) (x - t) := by
       apply integral_congr_ae
       filter_upwards with x
-      rw [← mul_assoc, ← kernel_add,
-        show t + (x - t) = x by ring]
+      unfold fourierKernel
+      rw [← mul_assoc, ← Complex.exp_add]
+      congr 2
+      push_cast
+      ring
     _ = _ := integral_sub_right_eq_self (μ := volume) _ t
 
 private theorem rawFT_deriv (b : WeilTestFunction) (z : ℂ) :
@@ -293,7 +293,8 @@ private theorem fourierLaplace_pencil (a k : ℝ) (b : WeilTestFunction) (z : �
   have integrable_twist (f : ℝ → ℂ) (hf : Continuous f) (hc : HasCompactSupport f) :
       Integrable (fun x => fourierKernel z x * f x) :=
     ((by fun_prop : Continuous (fun x : ℝ => fourierKernel z x)).mul hf).integrable_of_hasCompactSupport hc.mul_left
-  have hd : ContDiff ℝ ∞ (deriv (b : ℝ → ℂ)) := b.contDiff.deriv (by simp)
+  have hd : ContDiff ℝ ∞ (deriv (b : ℝ → ℂ)) :=
+    (contDiff_infty_iff_deriv.mp b.contDiff).2
   have hm := integrable_twist _ (b.continuous.comp (continuous_id.sub continuous_const))
     (compact_shift b.hasCompactSupport a)
   have hp := integrable_twist _ (b.continuous.comp (continuous_id.add continuous_const))
@@ -313,7 +314,7 @@ private theorem fourierLaplace_pencil (a k : ℝ) (b : WeilTestFunction) (z : �
     ring
   change (∫ x : ℝ, fourierKernel z x * pencil a k b x) = _
   rw [hexpand, integral_add (hm.add hp) ((hdp.sub hdm).const_mul _),
-    integral_add hm hp, integral_const_mul, integral_sub hdp hdm]
+    integral_add hm hp, Zeta23.integral_const_mul_C, integral_sub hdp hdm]
   change rawFT (fun x => b (x - a)) z + rawFT (fun x => b (x + a)) z +
     ((k * a : ℝ) : ℂ) * (rawFT (fun x => deriv (b : ℝ → ℂ) (x + a)) z -
       rawFT (fun x => deriv (b : ℝ → ℂ) (x - a)) z) = _
@@ -421,7 +422,8 @@ theorem full_gram_hankel_and_rational_tail (Z : ZeroData) (a k R : ℝ)
             (decayBudget a k R b r.val / (1 + (Z.gamma n.val).re ^ 2)) := by
           simpa only [Complex.conj_re] using
             mul_le_mul (mul_le_mul_of_nonneg_left hsc (Nat.cast_nonneg _)) hrc
-              (norm_nonneg _) (by positivity)
+              (norm_nonneg _)
+              (mul_nonneg (Nat.cast_nonneg _) (div_nonneg hs.1 (by positivity)))
         _ = c * fourthMomentSummand Z n.val := by
           unfold c fourthMomentSummand inverseQuadraticEnvelope
           ring
@@ -442,8 +444,6 @@ theorem full_gram_hankel_and_rational_tail (Z : ZeroData) (a k R : ℝ)
         hsub.norm.tsum_le_tsum hp (ht.1.mul_left c)
       _ = c * ∑' n : {n : ℕ // n ∉ E}, fourthMomentSummand Z n.val := by rw [tsum_mul_left]
       _ ≤ c * (rationalFourthMomentTail T : ℝ) := mul_le_mul_of_nonneg_left ht.2 hc
-
-example : Nonempty WeilTestFunction := ⟨standardTestFunction⟩
 
 #print axioms krylov_support_and_binomial_jets
 #print axioms full_gram_hankel_and_rational_tail
