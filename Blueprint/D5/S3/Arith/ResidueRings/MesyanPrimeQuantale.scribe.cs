@@ -10,7 +10,7 @@ internal sealed class MesyanPrimeQuantaleDocument : IScribeDocumentDefinition
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The additive-submonoid quantale determines a unital prime-characteristic ring up to the prime-field exception.",
-        H("Prime-characteristic reconstruction in Mesyan's Question 33"),
+        H("Prime-characteristic reconstruction from additive-submonoid quantales"),
         Blocks(Describe.Lean(
             DescribeId.Create("mesyan-question-33-prime-characteristic-classification"),
             DeclarationHandle.Create("D5/S3/Arith/ResidueRings/MesyanPrimeQuantale.classify_prime"),
@@ -18,7 +18,9 @@ internal sealed class MesyanPrimeQuantaleDocument : IScribeDocumentDefinition
             StatementSource.FromAuthor(ClassificationStatement()),
             AssessedProvenance.FromRepo(LibraryNoteRef.Create(Source)),
             Blocks(
-                Paragraph(Text("Let R and S be associative unital rings of prime characteristics p and q, "
+                Paragraph(Text("Mesyan's Question 33 asks whether reconstruction in Theorem 32(2) extends "
+                    + "from characteristic two to other prime characteristics. "
+                    + "Let R and S be associative unital rings of prime characteristics p and q, "
                     + "respectively. The carrier universe levels u and v are independent. The rings may be noncommutative "
                     + "and have infinite dimension over their prime fields. AddSubmonoid denotes the lattice of all "
                     + "additive submonoids, ordered by inclusion. "
@@ -47,10 +49,7 @@ internal sealed class MesyanPrimeQuantaleDocument : IScribeDocumentDefinition
                     + "isomorphism realizes the given lattice map in rank at least three. The dimension-two conclusion "
                     + "requires only existence of a ring isomorphism. Conversely a ring isomorphism transports all "
                     + "submonoids and their products. The second clause of Question 33 concerns arbitrary unital rings."))),
-            DescribeRole.Theorem,
-            openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                ProblemSlugRef.Create("mesyan-2026-question-33-prime-characteristic-reconstruction"),
-                ResolutionKind.Proved)))));
+            DescribeRole.Theorem))));
 
     private static Formula Parens(Formula body) => Seq(Open, body, Close);
 

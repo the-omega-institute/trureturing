@@ -1,4 +1,4 @@
-# Prime-characteristic reconstruction in Mesyan's Question 33
+# Prime-characteristic reconstruction from additive-submonoid quantales
 
 ## Abstract
 
@@ -10,17 +10,13 @@ $$\forall (p q: \mathbb{N}) [Fact(Nat.Prime(p))] [Fact(Nat.Prime(q))] (R: Type u
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/ResidueRings/MesyanPrimeQuantale.classify_prime` (`✓ std3`). ∎
 
-*Resolves.* `Problems/mesyan-2026-question-33-prime-characteristic-reconstruction` (proved) by `D5/S3/Arith/ResidueRings/MesyanPrimeQuantale.classify_prime`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mesyan-2026-question-33-prime-characteristic-reconstruction","declaration_gid":"D5/S3/Arith/ResidueRings/MesyanPrimeQuantale.classify_prime","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Zachary Mesyan (2026). *Quantales Arising From Rings*. DOI: [10.48550/arXiv.2611.31109](https://doi.org/10.48550/arXiv.2611.31109). URL: <https://arxiv.org/abs/2611.31109v1>.
 
 *Commentary.*
 
-Let R and S be associative unital rings of prime characteristics p and q, respectively. The carrier universe levels u and v are independent. The rings may be noncommutative and have infinite dimension over their prime fields. AddSubmonoid denotes the lattice of all additive submonoids, ordered by inclusion. Its product is the least additive submonoid containing the ordered pairwise products. This is the positive finite sum product of Definition 4, since zero is a product of two zeros. An order isomorphism preserves arbitrary joins, so multiplication preservation makes it a quantale isomorphism. `D5/L/ArithUnits/mesyan2026quantales`.
+Mesyan's Question 33 asks whether reconstruction in Theorem 32(2) extends from characteristic two to other prime characteristics. Let R and S be associative unital rings of prime characteristics p and q, respectively. The carrier universe levels u and v are independent. The rings may be noncommutative and have infinite dimension over their prime fields. AddSubmonoid denotes the lattice of all additive submonoids, ordered by inclusion. Its product is the least additive submonoid containing the ordered pairwise products. This is the positive finite sum product of Definition 4, since zero is a product of two zeros. An order isomorphism preserves arbitrary joins, so multiplication preservation makes it a quantale isomorphism. `D5/L/ArithUnits/mesyan2026quantales`.
 
 An additive submonoid is a subspace over the prime field. The join of two distinct atoms has p + 1 atoms below it, so the order determines p as soon as there are two atoms. Dimension one gives a prime field, and all prime fields have the same two-element quantale. At a common prime the prime-field case also gives a ring isomorphism. At distinct primes it is the only possible collision.
 

@@ -39,12 +39,19 @@ for an account of all collisions when the primes differ.
 
 Identify the additive submonoids with prime-field subspaces. The join of two
 distinct atoms has \(p+1\) atoms, which determines the prime outside dimension
-one. In dimension two, zero products of atoms and squares of atoms distinguish
-the field, split algebra, and dual numbers. In rank at least three, the order
-isomorphism determines an affine chart map whose preservation of directions
-implies additivity. The linear lift can be normalized at one. Comparing the
-image lines of two linear maps for each left multiplier recovers ordered
-multiplication.
+one. This count is also the rank-two case of Mathlib's
+`Projectivization.card_of_finrank`, via the identification of projective points
+with atoms.
+[Pinned Mathlib statement](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/LinearAlgebra/Projectivization/Cardinality.lean#L105)
+
+The original issue proposed two witnesses used in the proofs. In dimension two,
+zero products of atoms and square-zero atoms distinguish the field, split
+algebra, and dual numbers. The classification uses matching signatures to
+obtain a ring isomorphism. In rank at least three, preservation of directions
+in an affine chart gives an additive, prime-field linear lift on every
+singleton span. The reconstruction theorem uses this lift to transport product
+spans. Normalizing at one and comparing the image spans of linear maps recovers
+ordered multiplication.
 
 ## Falsifier
 
@@ -64,6 +71,12 @@ products consists of their positive finite sums. The hypotheses allow
 noncommutative rings and infinite rank.
 [Definition 4](https://arxiv.org/html/2611.31109v1#Thmtheorem4)
 
+The original issue paraphrased the question and recorded the proposed
+witnesses. The verbatim quotation first appeared in the visible issue history
+after an edit recording the Lean check. This dossier records the motivation
+and scope of the ordinary theorem publication under `escape-witness`.
+[Issue #35458](https://github.com/the-omega-institute/trureturing/issues/35458) · [PR #35530](https://github.com/the-omega-institute/trureturing/pull/35530)
+
 The §3.9 escape audit awaits a compiled registration and source binding for
 the product of two source submonoids. The preregistration records the
 dependent-family template and the missing evidence.
@@ -77,7 +90,7 @@ the `Fact p.Prime` proof required by the original submodule types.
 
 ## Triage
 
-### What the settlement shows
+### Scope of the theorem
 
 - At a common prime, `classify_prime` gives reconstruction, including at every
   odd prime asked about in the first clause. With distinct primes it gives
@@ -86,7 +99,7 @@ the `Fact p.Prime` proof required by the original submodule types.
 - The rank-two proof gives existence of a ring isomorphism. In rank at least
   three, it constructs a ring isomorphism inducing the specified quantale
   isomorphism.
-- The second clause for arbitrary unital rings remains open in this dossier.
+- The second clause for arbitrary unital rings lies outside the theorem's scope.
 
 ## ASSUMED-UNVERIFIED
 
