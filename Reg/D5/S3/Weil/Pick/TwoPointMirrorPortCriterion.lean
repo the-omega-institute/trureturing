@@ -37,8 +37,7 @@ def signature : Signature where
 
 def actual : Realization signature.{u} :=
   realize signature
-    (fun _ p C => @mirrorNevanlinnaGram p.Port p.finitePort p.decidablePort
-      p.pole C p.samples)
+    (fun _ p C => mirrorNevanlinnaGram (Port := p.Port) p.pole C p.samples)
     (fun e => nomatch e)
 
 def rejected : Realization signature.{u} :=
@@ -123,8 +122,7 @@ def registration : LeanInformationAudit.Contract.Registration
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun _ p C => @mirrorNevanlinnaGram p.Port p.finitePort p.decidablePort
-      p.pole C p.samples) (fun e => nomatch e))
+    (fun _ p C => mirrorNevanlinnaGram (Port := p.Port) p.pole C p.samples) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -208,8 +206,7 @@ def registration : LeanInformationAudit.Contract.Registration
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun _ p C => @mirrorNevanlinnaGram p.Port p.finitePort p.decidablePort
-      p.pole C p.samples) (fun e => nomatch e))
+    (fun _ p C => mirrorNevanlinnaGram (Port := p.Port) p.pole C p.samples) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -282,8 +279,7 @@ def registration : LeanInformationAudit.Contract.Registration
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun _ p C => @mirrorNevanlinnaGram p.Port p.finitePort p.decidablePort
-      p.pole C p.samples) (fun e => nomatch e))
+    (fun _ p C => mirrorNevanlinnaGram (Port := p.Port) p.pole C p.samples) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
