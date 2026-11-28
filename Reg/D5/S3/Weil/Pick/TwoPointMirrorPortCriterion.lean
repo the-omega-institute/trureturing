@@ -41,7 +41,9 @@ def actual : Realization signature.{u} :=
     (fun e => nomatch e)
 
 def rejected : Realization signature.{u} :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+  realize signature
+    (fun _ p _ => (0 : Matrix (p.Port ⊕ p.Port) (p.Port ⊕ p.Port) ℂ))
+    (fun e => nomatch e)
 
 def arena : Arena where
   signature := signature.{u}
@@ -79,7 +81,7 @@ private theorem dependence : ObservationalDependence signature.{u} actual := by
   intro role
   let p : Params.{u} := ⟨ULift.{u} Unit, inferInstance, inferInstance,
     Complex.I, samples⟩
-  refine ⟨p, 0, 1, ?_⟩
+  refine ⟨p, (0 : Matrix p.Port p.Port ℂ), (1 : Matrix p.Port p.Port ℂ), ?_⟩
   change mirrorNevanlinnaGram Complex.I (0 : Matrix p.Port p.Port ℂ) samples ≠
     mirrorNevanlinnaGram Complex.I (1 : Matrix p.Port p.Port ℂ) samples
   have hz : mirrorNevanlinnaGram Complex.I (0 : Matrix p.Port p.Port ℂ) samples = 0 := by
@@ -103,7 +105,7 @@ def source : Registration arena.{u} (type_of% @two_point_mirror_posSemidef_iff.{
     · intro role
       refine ⟨rejected, ?_, rfl, rejected_law⟩
       intro other hne
-      exact (hne (Subsingleton.elim _ _)).elim
+      exact (hne (@Subsingleton.elim Unit inferInstance other role)).elim
     · intro e
       exact nomatch e
   dependence := dependence
@@ -187,7 +189,7 @@ def source : Registration arena.{u} (type_of% @two_point_mirror_congruence.{u}) 
     · intro role
       refine ⟨rejected, ?_, rfl, rejected_law⟩
       intro other hne
-      exact (hne (Subsingleton.elim _ _)).elim
+      exact (hne (@Subsingleton.elim Unit inferInstance other role)).elim
     · intro e
       exact nomatch e
   dependence := dependence
@@ -259,7 +261,7 @@ def source : Registration arena.{u}
     · intro role
       refine ⟨rejected, ?_, rfl, rejected_law⟩
       intro other hne
-      exact (hne (Subsingleton.elim _ _)).elim
+      exact (hne (@Subsingleton.elim Unit inferInstance other role)).elim
     · intro e
       exact nomatch e
   dependence := dependence
