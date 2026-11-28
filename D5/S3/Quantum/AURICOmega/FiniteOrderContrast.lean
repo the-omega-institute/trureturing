@@ -1,11 +1,17 @@
+/- GID: D5/S3/Quantum/AURICOmega/FiniteOrderContrast
+   generality: G
+   mirror-B: D5/B/S3/Quantum/AURICOmega/FiniteOrderContrast
+   mirror-E: none(waiver:exact-symbolic-proof)
+   anchors: []
+   utility: none
+   digest: Constrain the rational coefficient of a relation between finite-order endomorphisms. -/
+
 import OmegaBuild.Commands
 import Mathlib.NumberTheory.NumberField.House
 import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 import Mathlib.Tactic
 
 /-!
-Omega original.
-
 A rational relation between two finite-order complex endomorphisms forces
 the contrast coefficient to be one half when it is positive, below three halves,
 and different from one.
@@ -13,7 +19,9 @@ and different from one.
 
 compile_only_with_mathlib
 
-namespace Omega.Geometry.FiniteGroupContrast
+namespace D5.S3.Quantum.AURICOmega.FiniteOrderContrast
+
+section RootOfUnityArithmetic
 
 open scoped NumberField
 
@@ -139,6 +147,10 @@ private theorem rational_eq_half {u v : ℂ} {m n : ℕ} {d : ℚ}
   rw [← hdfrac, hp, hq']
   norm_num
 
+end RootOfUnityArithmetic
+
+section FiniteOrderOperators
+
 open Module Polynomial
 
 /-- Each vector lies in the finite-dimensional span of its orbit under a finite-order map. -/
@@ -245,14 +257,6 @@ theorem rational_eq_half_of_endomorphisms_of_ne_one {E : Type*} [AddCommGroup E]
   exact rational_eq_half hd hdUpper hdOne hm hn
     (eigenvalue_pow_eq_one hU hx0 hux) hvroot hu0 hscalar
 
-/-- The translated reflection identity for a rational coefficient strictly between zero and one. -/
-theorem rational_eq_half_of_endomorphisms {E : Type*} [AddCommGroup E] [Module ℂ E]
-    [FiniteDimensional ℂ E] {U V : End ℂ E} {m n : ℕ} {d : ℚ}
-    (hd : 0 < d) (hd' : d < 1) (hm : m ≠ 0) (hn : n ≠ 0)
-    (hU : U ^ m = 1) (hV : V ^ n = 1) (hU' : U ≠ 1)
-    (hrel : ∀ x, V (U x) - (d : ℂ) • U x = V x - (d : ℂ) • V (V x)) :
-    d = 1 / 2 :=
-  rational_eq_half_of_endomorphisms_of_ne_one hd (by linarith only [hd']) hd'.ne
-    hm hn hU hV hU' hrel
+end FiniteOrderOperators
 
-end Omega.Geometry.FiniteGroupContrast
+end D5.S3.Quantum.AURICOmega.FiniteOrderContrast

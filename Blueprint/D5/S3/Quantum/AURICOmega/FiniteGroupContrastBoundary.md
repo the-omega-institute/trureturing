@@ -4,7 +4,19 @@
 
 Which rational signed contrasts attain the boundary on a finite group?
 
-**Theorem 1.1 (The five attainable signed boundary pairs).**
+**Definition 1.1 (Realizability on a finite group).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/FiniteGroupContrastBoundary.Realizable`
+
+*Formalization.* `D5/S3/Quantum/AURICOmega/FiniteGroupContrastBoundary.Realizable` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A pair (t,d) is realizable if a finite group admits a positive semidefinite, bi-invariant kernel with unit diagonal and rational nonnegative entries that separates points and attains zero, with t = K(1,g) and d = K(1,h) − K(g,h) for some g and h.
+
+**Theorem 1.2 (The five attainable signed boundary pairs).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/FiniteGroupContrastBoundary.finite_group_contrast_boundary_iff`
 
@@ -16,7 +28,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/FiniteGroupContrastBoundary.finite_gro
 
 Fix rational numbers t and d. A finite group admits a symmetric real positive semidefinite kernel K with rational nonnegative entries, unit diagonal, and invariance under simultaneous left and right translation, such that K(1,g) = t and K(1,h) − K(g,h) = d for some g and h. Require K(a,b) < 1 for distinct a and b and require K to attain zero. This realizability together with d² = 1 − t is equivalent to membership in the five pairs (0,−1), (0,1), (3/4,−1/2), (3/4,1/2), and (1,0). The compared points may coincide. For arbitrary reference point x, left translation by its inverse gives g and h from y and z.
 
-Put w = h⁻¹g. Reflection swaps the mixed readings and reverses the sign of d while preserving the reflected overlap K(h,w). For normalized Gram vectors vₐ, the squared norm of (v₁ − v_g) − d(v_h − v_w) on the boundary equals −2d² K(h,w). For d ≠ 0, nonnegativity of this single overlap forces it and the squared norm to vanish. Right translation extends the resulting identity to the whole row span. The OmegaMath necessity theorem allows real kernel entries and requires rational d. The realization class above supplies the reflected sign from entrywise nonnegativity.
+Put w = h⁻¹g. Reflection swaps the mixed readings and reverses the sign of d while preserving the reflected overlap K(h,w). For normalized Gram vectors vₐ, the squared norm of (v₁ − v_g) − d(v_h − v_w) on the boundary equals −2d² K(h,w). For d ≠ 0, nonnegativity of this single overlap forces it and the squared norm to vanish. Right translation extends the resulting identity to the whole row span. The finite-group necessity theorem allows real kernel entries and requires rational d. The realization class above supplies the reflected sign from entrywise nonnegativity.
 
 In this realization class, d = 0 and d = ±1 give t = 1 and t = 0, respectively, directly from the boundary equation. For the remaining cases, reflect if needed to take 0 < d < 1. In this range the h-translation V has no eigenvalue d, so the row identity makes the g-translation U act by a scalar on each V-eigenspace. Finite order gives roots of unity u and v on a component where u ≠ 1. Writing d = p/q in lowest terms yields q(1 − u) = p(v − u/v). Coprimality makes (v − u/v)/q a nonzero algebraic integer. Its conjugates have modulus at most 2/q, so its absolute field norm forces q ≤ 2 and hence d = 1/2 in this range.
 
@@ -26,4 +38,6 @@ One kernel on the cyclic group of order six realizes all five pairs. It depends 
 
 ## References
 
+- Truth anchor: `D5/S3/Quantum/AURICOmega/FiniteGroupContrastBoundary.Realizable`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/FiniteGroupContrastBoundary.finite_group_contrast_boundary_iff`
+- Dependency: [D5/S3/Quantum/AURICOmega/FiniteGroupContrastNecessity](FiniteGroupContrastNecessity.md)

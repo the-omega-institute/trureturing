@@ -1,20 +1,30 @@
+/- GID: D5/S3/Quantum/AURICOmega/FiniteGroupContrastNecessity
+   generality: G
+   mirror-B: D5/B/S3/Quantum/AURICOmega/FiniteGroupContrastNecessity
+   mirror-E: none(waiver:exact-symbolic-proof)
+   anchors: []
+   utility: none
+   digest: Classify rational boundary contrasts using the sign of the reflected overlap. -/
+
 import OmegaBuild.Commands
-import OmegaMath.Geometry.FiniteOrderContrast
+import D5.S3.Quantum.AURICOmega.FiniteOrderContrast
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.GroupTheory.OrderOfElement
 
 /-!
-Omega original.
-
 Equality in the bilateral contrast bound gives a translated identity on
 the span of the kernel rows. Finite order then restricts the rational contrast.
 -/
 
 compile_only_with_mathlib
 
-namespace Omega.Geometry.FiniteGroupContrast
+namespace D5.S3.Quantum.AURICOmega.FiniteGroupContrastNecessity
 
-open scoped InnerProductSpace
+open FiniteOrderContrast (rational_eq_half_of_endomorphisms_of_ne_one)
+open Module
+open scoped InnerProductSpace MatrixOrder
+
+section Reflection
 
 /-- Left and right invariance and symmetry swap the two readings, even on a nonabelian group. -/
 private theorem reflection_swaps {G : Type*} [Group G] (K : G → G → ℝ)
@@ -53,8 +63,9 @@ private theorem reflection_equality {E : Type*} [NormedAddCommGroup E] [InnerPro
   refine ⟨hzero, sub_eq_zero.mp (norm_eq_zero.mp ?_)⟩
   simpa [hzero] using hnorm
 
-open Module
-open scoped MatrixOrder
+end Reflection
+
+section TranslatedProfiles
 
 private def shift {G : Type*} [Group G] (a : G) : End ℂ (G → ℂ) where
   toFun f b := f (a⁻¹ * b)
@@ -150,6 +161,10 @@ private theorem half_of_profile_relation {G : Type*} [Group G] [Finite G]
   intro x
   apply sub_eq_zero.mp
   simpa [L] using hL x
+
+end TranslatedProfiles
+
+section BoundaryClassification
 
 private theorem gram_vectors {G : Type*} [Fintype G] {K : Matrix G G ℝ}
     (hPSD : K.PosSemidef) :
@@ -268,17 +283,6 @@ theorem signed_boundary_of_psd_of_reflected_nonneg {G : Type*} [Group G] [Finite
       positive_boundary_of_psd K hPSD hdiag hl hr hreflect hd (abs_lt.mp habs).2 hpos hd_def heq
     exact ⟨ht, Or.inr hhalf⟩
 
--- The original interface takes a Fintype instance and entrywise nonnegativity.
-set_option linter.unusedFintypeInType false in
-/-- The signed boundary classification for entrywise nonnegative kernels. -/
-theorem signed_boundary_of_psd {G : Type*} [Group G] [Fintype G] (K : Matrix G G ℝ)
-    (hPSD : K.PosSemidef) (hdiag : ∀ a, K a a = 1) (hnonneg : ∀ a b, 0 ≤ K a b)
-    (hl : ∀ c a b, K (c * a) (c * b) = K a b)
-    (hr : ∀ c a b, K (a * c) (b * c) = K a b)
-    {g h : G} {d : ℚ}
-    (hd_def : (d : ℝ) = K 1 h - K g h) (heq : (d : ℝ) ^ 2 = 1 - K 1 g) :
-    (K 1 g = 0 ∧ (d = -1 ∨ d = 1)) ∨
-    (K 1 g = 3 / 4 ∧ (d = -1 / 2 ∨ d = 1 / 2)) ∨ (K 1 g = 1 ∧ d = 0) :=
-  signed_boundary_of_psd_of_reflected_nonneg K hPSD hdiag hl hr (hnonneg h (h⁻¹ * g)) hd_def heq
+end BoundaryClassification
 
-end Omega.Geometry.FiniteGroupContrast
+end D5.S3.Quantum.AURICOmega.FiniteGroupContrastNecessity

@@ -8,8 +8,7 @@ namespace Reg.D5.S3.Quantum.AURICOmega.FiniteGroupContrastBoundary
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Quantum.AURICOmega.FiniteGroupContrastBoundary
-  (finite_group_contrast_boundary_iff)
-open Omega.Geometry.FiniteGroupContrast (Realizable)
+  (Realizable finite_group_contrast_boundary_iff)
 open LeanInformationAudit
 
 set_option autoImplicit false
