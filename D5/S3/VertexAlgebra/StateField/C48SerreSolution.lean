@@ -22,7 +22,8 @@ The weight-24 character numerator satisfies
 the weight shift of equation (31) in Proposition 4.4 of Tuite and Van,
 [*On Exceptional Vertex Operator (Super) Algebras*](https://arxiv.org/html/1401.5229#S6.EGx37).
 The iterated Serre derivatives start at weight 24, and every term of the
-resulting differential expression has weight 32.
+resulting differential expression has weight 32. Division by the nonvanishing
+discriminant square gives the weight-zero solution on the upper half-plane.
 -/
 
 compile_only_with_mathlib
@@ -221,7 +222,52 @@ theorem numerator_solves_mlde : mlde 24 (numerator : ℍ → ℂ) = 0 := by
   simp only [mlde_numerator_factorization, discriminant_relation z, mul_zero, zero_mul,
     zero_div, Pi.zero_apply]
 
+/-- The analytic central-charge-48 character candidate on the upper half-plane. -/
+def character : ℍ → ℂ := (numerator : ℍ → ℂ) / Δ ^ 2
+
+private theorem discriminant_sq_ne_zero (z : ℍ) : Δ z ^ 2 ≠ 0 :=
+  pow_ne_zero 2 (discriminant_ne_zero z)
+
+private theorem serreDerivative_mul_discriminant_sq (k : ℂ) {F : ℍ → ℂ} (hF : MDiff F) :
+    serreDerivative (k + 24) (F * Δ ^ 2) = serreDerivative k F * Δ ^ 2 := by
+  have hd : serreDerivative 24 (Δ ^ 2) = 0 := by
+    rw [serreDerivative_pow 12 mdiff_discriminant 2 (by norm_num),
+      serreDerivative_discriminant]
+    funext z
+    simp
+  rw [serreDerivative_mul k 24 hF (mdiff_discriminant.pow 2), hd, mul_zero, add_zero]
+
+private theorem mlde_mul_discriminant_sq {F : ℍ → ℂ} (hF : MDiff F) (z : ℍ) :
+    mlde 24 (F * Δ ^ 2) z = mlde 0 F z * Δ z ^ 2 := by
+  have h₁ := serreDerivative_mul_discriminant_sq 0 hF
+  have hF₁ := serreDerivative_mdifferentiable 0 hF
+  have h₂ := serreDerivative_mul_discriminant_sq 2 hF₁
+  have hF₂ := serreDerivative_mdifferentiable 2 hF₁
+  have h₃ := serreDerivative_mul_discriminant_sq 4 hF₂
+  have hF₃ := serreDerivative_mdifferentiable 4 hF₂
+  have h₄ := serreDerivative_mul_discriminant_sq 6 hF₃
+  norm_num1 at h₁ h₂ h₃ h₄
+  unfold mlde
+  dsimp only
+  norm_num1
+  rw [h₁, h₂, h₃, h₄]
+  simp only [Pi.mul_apply, Pi.pow_apply]
+  ring
+
+/-- The analytic quotient by `Δ²` solves the weight-zero Tuite–Van MLDE on `ℍ`. -/
+theorem character_solves_mlde : mlde 0 character = 0 := by
+  have hdiff : MDiff character :=
+    numerator.holo'.div (mdiff_discriminant.pow 2) discriminant_sq_ne_zero
+  have hproduct : character * Δ ^ 2 = (numerator : ℍ → ℂ) := by
+    funext z
+    exact div_mul_cancel₀ (numerator z) (discriminant_sq_ne_zero z)
+  funext z
+  have hz := mlde_mul_discriminant_sq hdiff z
+  rw [hproduct, numerator_solves_mlde, Pi.zero_apply] at hz
+  exact (mul_eq_zero.mp hz.symm).resolve_right (discriminant_sq_ne_zero z)
+
 #print axioms numerator_solves_mlde
+#print axioms character_solves_mlde
 
 end
 
