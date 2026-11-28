@@ -371,9 +371,9 @@ async function runModuleCache() {
     args = ['plan', '--kind', publicationKind, '--capacity', String(capacity * 1024 ** 2),
       '--output', plan, '--prepare-release'];
     if (publicationKind === 'compiler') {
-      const workers = Number(process.env.LEAN_COMPILER_WORKERS || 64);
-      if (!Number.isSafeInteger(workers) || workers < 1 || workers > 256) {
-        throw new Error('LEAN_COMPILER_WORKERS must be an integer between 1 and 256');
+      const workers = Number(process.env.LEAN_COMPILER_WORKERS || 500);
+      if (!Number.isSafeInteger(workers) || workers < 1) {
+        throw new Error('LEAN_COMPILER_WORKERS must be a positive safe integer');
       }
       args.push('--compiler-dag', '--workers', String(workers));
     }
