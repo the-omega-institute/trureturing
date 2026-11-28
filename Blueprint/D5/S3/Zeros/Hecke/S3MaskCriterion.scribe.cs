@@ -101,8 +101,10 @@ internal sealed class S3MaskCriterionDocument : IScribeDocumentDefinition
                         + "the quadratic sign fixes K and eta fixes an auxiliary quadratic field M, "
                         + "the two subgroup inclusions correspond respectively to M contained in KC "
                         + "and M contained in C. This interpretation requires those field identifications. "
-                        + "Adjoining the trivial summand therefore removes the extra standard-component "
-                        + "blindness; it supplies neither an analytic prime bound nor a theta-lift estimate."))),
+                        + "A surviving permutation mask can come entirely from the trivial summand while "
+                        + "the standard summand is still erased. Detecting that standard summand therefore "
+                        + "still requires excluding M contained in KC. Neither criterion supplies an "
+                        + "analytic prime bound or a theta-lift estimate."))),
                 DescribeRole.Theorem)),
         []));
 
