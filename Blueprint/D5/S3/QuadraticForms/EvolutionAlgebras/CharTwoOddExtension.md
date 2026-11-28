@@ -10,6 +10,10 @@ $$\forall K \in \operatorname{Type},\; \forall L \in \operatorname{Type},\; [\op
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/CharTwoOddExtension.exists_perfect_evolution_algebra` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kaygorodov-martin-gonzalez-viruel-2026-char-two-odd-extensions` (proved) by `D5/S3/QuadraticForms/EvolutionAlgebras/CharTwoOddExtension.exists_perfect_evolution_algebra`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kaygorodov-martin-gonzalez-viruel-2026-char-two-odd-extensions","declaration_gid":"D5/S3/QuadraticForms/EvolutionAlgebras/CharTwoOddExtension.exists_perfect_evolution_algebra","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.

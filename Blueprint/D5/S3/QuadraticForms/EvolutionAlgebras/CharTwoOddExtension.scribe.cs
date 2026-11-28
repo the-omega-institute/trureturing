@@ -83,5 +83,8 @@ internal sealed class CharTwoOddExtensionDocument : IScribeDocumentDefinition
                     Paragraph(Text("Kaygorodov, Martín González and Viruel give the cubic case in Theorem 18(2). "
                         + "This proves the characteristic-two case of their Conjecture 1 for every odd extension degree greater than one, "
                         + "with the dimension fixed by the given extension."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kaygorodov-martin-gonzalez-viruel-2026-char-two-odd-extensions"),
+                    ResolutionKind.Proved))), []));
 }
