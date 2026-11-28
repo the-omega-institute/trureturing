@@ -33,17 +33,18 @@ internal sealed class WinnersBiasDeterministicArmDocument : IScribeDocumentDefin
                         + "sum-of-squares identity is from Appendix E of Viakhirev, Borodin "
                         + "and Mkrtchian, arXiv:2610.31948v1."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("winners-bias-two-point-product-zero-floor"),
+            Describe.Lean(DescribeId.Create("winners-bias-finite-product-mixture-bound"),
                 DeclarationHandle.Create(
-                    "D5/S3/Estimation/WinnersBiasDeterministicArm.two_point_product_mean_max_with_zero_le"),
-                H("The bound with a zero floor"),
+                    "D5/S3/Estimation/WinnersBiasDeterministicArm.finite_product_mean_lt_of_centered_mixture"),
+                H("Applying the mixture bound to a finite product law"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "With n nondegenerate centered two-point arms and a deterministic "
-                        + "zero arm, the expected maximum is bounded by √(n/(2(n+1))) times "
-                        + "the square root of the total variance. Additional zero arms give "
-                        + "the same maximum. With no nondegenerate arms the objective is zero."))),
+                        "If each finite marginal equals its mixture pointwise, the "
+                        + "product of those marginals evaluates each test function as "
+                        + "a weighted sum of branch expectations. Apply this identity "
+                        + "to the objective and to the nonnegative variance statistic "
+                        + "to transfer the strict inequality to the product law."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("winners-bias-deterministic-arm-claim"),
                 DeclarationHandle.Create("D5/S3/Estimation/WinnersBiasDeterministicArm.claim"),

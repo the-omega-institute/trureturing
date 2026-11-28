@@ -74,18 +74,5 @@ internal sealed class WinnersBiasFiniteMarginalsDocument : IScribeDocumentDefini
                         + "makes the weighted sum strict when all other branches satisfy "
                         + "the nonstrict bound. Cauchy–Schwarz bounds the weighted mean "
                         + "of the square roots by the square root of the weighted mean."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("winners-bias-finite-product-mixture-bound"),
-                DeclarationHandle.Create(
-                    "D5/S3/Estimation/WinnersBiasFiniteMarginals.finite_product_mean_lt_of_centered_mixture"),
-                H("Applying the mixture bound to a finite product law"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "If each finite marginal equals its mixture pointwise, the "
-                        + "product of those marginals evaluates each test function as "
-                        + "a weighted sum of branch expectations. Apply this identity "
-                        + "to the objective and to the nonnegative variance statistic "
-                        + "to transfer the strict inequality to the product law."))),
                 DescribeRole.Theorem))));
 }

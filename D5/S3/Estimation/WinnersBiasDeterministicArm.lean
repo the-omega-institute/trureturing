@@ -8,27 +8,14 @@
 
 import OmegaBuild.Commands
 import D5.S3.Estimation.WinnersBiasFiniteMarginals
-import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Probability.Moments.Variance
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Tactic
 
 compile_only_with_mathlib
-
-/-! # Strictness for centered two-point arms
-
-The survival estimate uses the sum-of-squares identity in Appendix E of
-Viakhirev, Borodin and Mkrtchian, arXiv:2610.31948v1. Its positive mixed term
-gives strictness when the pivot has a nonempty tail. A pivot at the last arm
-makes no contribution to the score but still contributes positive variance.
-
-The exact finite replacement in `WinnersBiasFiniteMarginals` preserves the
-expected maximum and individual second moments. The finite product mixture
-transfers the strict estimate to arbitrary independent square-integrable arms.
--/
 
 namespace D5.Probability.Extremal.WinnersBiasDeterministicArm
 
@@ -579,19 +566,6 @@ private theorem productMeanMaxWithZero_le {n : ℕ} (p u : Fin n → ℝ)
   exact hmean.trans ((positiveScore_le p' u' hp' hq' hu').trans (Real.sqrt_le_sqrt
     (mul_le_mul_of_nonneg_left (energy_le_G p') hnonneg)))
 
-/-- With a deterministic zero arm present, the independent two-point arms contribute at most
-the sharp constant for their number plus one. The empty family has expectation zero. -/
-theorem two_point_product_mean_max_with_zero_le {n : ℕ} (p u : Fin n → ℝ)
-    (hp : ∀ i, 0 < p i) (hq : ∀ i, p i < 1) (hu : ∀ i, 0 < u i) :
-    (∑ b : Fin n → Bool,
-      (∏ i, if b i then p i else 1 - p i) *
-        Finset.univ.sup' Finset.univ_nonempty
-          (fun a : Option (Fin n) =>
-            a.elim 0 (fun i => if b i then u i else -(p i * u i / (1 - p i))))) ≤
-      Real.sqrt ((n : ℝ) / (2 * ((n : ℝ) + 1))) *
-        Real.sqrt (∑ i, p i * (u i)^2 / (1 - p i)) :=
-  productMeanMaxWithZero_le p u hp hq (fun i => (hu i).le)
-
 open MeasureTheory ProbabilityTheory
 
 private theorem productMeanMax_of_zero {n : ℕ} (p u : Fin (n + 1) → ℝ)
@@ -651,6 +625,51 @@ private theorem productMeanMax_le_of_zero {n : ℕ} (p u : Fin (n + 1) → ℝ)
   rw [productMeanMax_of_zero p u j hj, hvar]
   exact productMeanMaxWithZero_le _ _ (fun i => hp (j.succAbove i))
     (fun i => hq (j.succAbove i)) (fun i => hu (j.succAbove i))
+
+private theorem sum_product_marginal_eq_sum_branches
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {α κ : ι → Type*} [∀ i, Fintype (α i)] [∀ i, Fintype (κ i)]
+    (m : ∀ i, α i → ℝ) (w : ∀ i, κ i → ℝ) (K : ∀ i, κ i → α i → ℝ)
+    (hm : ∀ i x, m i x = ∑ a, w i a * K i a x) (f : (∀ i, α i) → ℝ) :
+    (∑ x : ∀ i, α i, (∏ i, m i (x i)) * f x) =
+      ∑ a : ∀ i, κ i, (∏ i, w i (a i)) *
+        (∑ x : ∀ i, α i, (∏ i, K i (a i) (x i)) * f x) := by
+  calc
+    _ = ∑ x : ∀ i, α i, (∑ a : ∀ i, κ i, ∏ i, w i (a i) * K i (a i) (x i)) * f x := by
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [← Fintype.prod_sum (fun i (a : κ i) => w i a * K i a (x i))]
+      simp only [hm]
+    _ = _ := by
+      simp_rw [Finset.sum_mul, Finset.prod_mul_distrib]
+      rw [Finset.sum_comm]
+      simp_rw [mul_assoc, ← Finset.mul_sum]
+
+/-- When finite marginal laws are given by mixtures, the original product inherits
+the strict bound from its branch expectations and second moments. -/
+theorem finite_product_mean_lt_of_centered_mixture
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {α κ : ι → Type*} [∀ i, Fintype (α i)] [∀ i, Fintype (κ i)]
+    (m : ∀ i, α i → ℝ) (w : ∀ i, κ i → ℝ) (K : ∀ i, κ i → α i → ℝ)
+    (hm : ∀ i x, m i x = ∑ a, w i a * K i a x)
+    (binary : ∀ i, Finset (κ i))
+    (hw : ∀ i j, 0 ≤ w i j) (hw1 : ∀ i, ∑ j, w i j = 1)
+    (hbinary : ∀ i, 0 < ∑ j ∈ binary i, w i j)
+    (f v : (∀ i, α i) → ℝ) (hK : ∀ i a x, 0 ≤ K i a x) (hv : ∀ x, 0 ≤ v x)
+    (c : ℝ) (hc : 0 ≤ c)
+    (hbound : ∀ a : ∀ i, κ i,
+      (∑ x : ∀ i, α i, (∏ i, K i (a i) (x i)) * f x) ≤
+        c * Real.sqrt (∑ x : ∀ i, α i, (∏ i, K i (a i) (x i)) * v x))
+    (hstrict : ∀ a : ∀ i, κ i, (∀ i, a i ∈ binary i) →
+      (∑ x : ∀ i, α i, (∏ i, K i (a i) (x i)) * f x) <
+        c * Real.sqrt (∑ x : ∀ i, α i, (∏ i, K i (a i) (x i)) * v x)) :
+    (∑ x : ∀ i, α i, (∏ i, m i (x i)) * f x) <
+      c * Real.sqrt (∑ x : ∀ i, α i, (∏ i, m i (x i)) * v x) := by
+  rw [sum_product_marginal_eq_sum_branches m w K hm f,
+      sum_product_marginal_eq_sum_branches m w K hm v]
+  refine strictness_transfer_centered_product_mixture w binary hw hw1 hbinary
+    _ _ (fun a => ?_) c hc hbound hstrict
+  exact Finset.sum_nonneg fun x _ =>
+    mul_nonneg (Finset.prod_nonneg fun i _ => hK i (a i) (x i)) (hv x)
 
 private noncomputable def pushWeight {α β : Type*} [Fintype α] [DecidableEq β]
     (w : α → ℝ) (g : α → β) (y : β) : ℝ :=
@@ -971,7 +990,6 @@ theorem result : claim := by
 #print axioms result
 
 #print axioms two_point_product_mean_max_lt
-#print axioms two_point_product_mean_max_with_zero_le
 
 end
 end D5.Probability.Extremal.WinnersBiasDeterministicArm
