@@ -491,7 +491,7 @@ private theorem hasMoments_iff (n : ℕ) (A B v c d : ℝ) :
 /-- The exact range and minimum pole count for the fifth normalized, centered
 scalar Prony coefficient. -/
 theorem finite_prony_fourth_moment_range {A B v c d : ℝ}
-    (hA : 0 < A) (hB : 0 < B) (hv : 0 < v)
+    (hA : 0 < A) (hB : 0 < B)
     (hc₁ : v * (v / A - A) < c) (hc₂ : c < v * (B - v / B)) :
     let L := v ^ 2 + c ^ 2 / v
     let U := A * B * v + (B - A) * c - ((B - A) * v - c) ^ 2 / (A * B - v)
@@ -499,6 +499,15 @@ theorem finite_prony_fourth_moment_range {A B v c d : ℝ}
     (∀ n, HasMoments n A B v c d → 2 ≤ n ∧ (n = 2 ↔ d = L)) ∧
     (d = L → HasMoments 2 A B v c d) ∧
     (L < d → d < U → HasMoments 3 A B v c d) := by
+  have hv : 0 < v := by
+    by_contra! hv
+    have hvA : v / A * A = v := div_mul_cancel₀ _ hA.ne'
+    have hvB : v / B * B = v := div_mul_cancel₀ _ hB.ne'
+    have hwidth := mul_pos (sub_pos.mpr (hc₁.trans hc₂)) (mul_pos hA hB)
+    have hprod : 0 < v * ((A + B) * (A * B - v)) := by
+      linear_combination hwidth - v * B * hvA - v * A * hvB
+    exact (not_lt_of_ge (mul_nonpos_of_nonpos_of_nonneg hv
+      (mul_nonneg (add_pos hA hB).le (sub_nonneg.mpr (hv.trans (mul_pos hA hB).le))))) hprod
   simp only [hasMoments_iff]
   change ((∃ n, WeightedData n A B v c d) ↔ lower v c ≤ d ∧ d < upper A B v c) ∧
     (∀ n, WeightedData n A B v c d → 2 ≤ n ∧ (n = 2 ↔ d = lower v c)) ∧
