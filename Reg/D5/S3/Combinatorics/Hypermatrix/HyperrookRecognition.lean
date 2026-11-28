@@ -80,7 +80,7 @@ private theorem dependence : ObservationalDependence signature.{u} actual := by
   rw [good_rank, empty_rank] at h
   exact Nat.one_ne_zero h
 
-def family : Registration arena.{u} (type_of% @result.{u}) where
+noncomputable def family : Registration arena.{u} (type_of% @result.{u}) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@result.{u}, rejected, rejected_law⟩
