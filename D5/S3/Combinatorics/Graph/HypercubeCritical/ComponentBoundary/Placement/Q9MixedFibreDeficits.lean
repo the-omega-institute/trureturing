@@ -15,6 +15,7 @@ import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PureBankIncidences
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SixPureEndpointSupply
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SmallMixedSupply
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SevenPureEndpointSupply
 
 /-! Mixed and pure fibre deficits in the 258-point triangle-complement geometry. -/
 
@@ -65,7 +66,8 @@ set_option maxHeartbeats 4000000 in
 open Classical in
 open scoped BigOperators in
 /-- Five pure fibres are impossible in the 258-vertex triangle-complement
-geometry. The underfilled mixed-bank transverse supply bound also excludes six pure fibres. -/
+geometry. Reversed incidences also exclude six pure fibres, and the seven-pure
+case has nine mixed fibres. -/
 theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
     (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
     (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
@@ -96,7 +98,8 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       (P.card = 6 → M.card = 10 ∧ 5 * deficit + loss + 21 * largeExposure.card ≤ 34 ∧
         3 * (deficit - (M.filter (fun p => occ p < 6)).card) ≤ loss ∧
         (∀ p ∈ P, ¬ ∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P)) ∧
-      P.card ≠ 6 := by
+      P.card ≠ 6 ∧
+      (P.card = 7 → M.card = 9) := by
   intro bank M P largeExposure A occ edges deficit loss
   let project (x : Q 9) : Q 4 := fun i => x (g i)
   let lift (p : Q 4) (l : Fin 9) : Bool :=
@@ -873,7 +876,12 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
         obtain ⟨p, hp, hN⟩ := hstar (by omega)
         exact hno p hp hN
       exact ⟨hm10, hweighted, hfloor, hno⟩
-    refine ⟨hsix, ?_⟩
+    have hseven (hpure : P.card = 7) : M.card = 9 :=
+      Q9SevenPureEndpointSupply.nine_mixed_of_seven_pure b e g hcover lift
+        hproj hsep hinside hc hd (fun x hx => regular_directions C hrC hx)
+        (fun x hx => regular_directions D hrD hx)
+        hdis hpure htotal hmoccOne hoccupancy hbudget hline hboundary hstrong
+    refine ⟨hsix, ?_, hseven⟩
     intro hpure
     obtain ⟨hm10, hweighted, _, hno⟩ := hsix hpure
     have hdefSum : (∑ p ∈ M, (6 - occ p)) = deficit := by
