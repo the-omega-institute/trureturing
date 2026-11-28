@@ -9,12 +9,13 @@ internal sealed class DoublyCirculantMonoidDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Quantum/Matrix/Unistochastic/DoublyCirculantMonoid.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/QuantumBounds/rajchelkorzekwapuchalazyczkowski2021birkhoff");
+    private static readonly Formula ClaimBody = CreateClaimBody();
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The doubly circulant unistochastic set fails closure under squaring.",
         H("Failure of doubly circulant unistochastic closure"), Blocks(
             Describe.Lean(DescribeId.Create("monoid-conjecture"), DeclarationHandle.Create(Prefix + "claim"),
-                H("The monoid conjecture"), StatementSource.FromAuthor(ClaimFormula()),
+                H("The monoid conjecture"), StatementSource.FromAuthor(Disp(Equal(F.Id("claim"), ClaimBody))),
                 AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text(
                     "Section IV.2 of arXiv:2101.11288v1 conjectures that doubly circulant unistochastic "
                     + "matrices form a monoid. In Definition 6, a real matrix B has such a lift if there "
@@ -25,7 +26,7 @@ internal sealed class DoublyCirculantMonoidDocument : IScribeDocumentDefinition
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("refutation"), DeclarationHandle.Create(Prefix + "result"),
                 H("Refutation by a square in dimension ten"),
-                StatementSource.FromAuthor(Disp(Seq(Neg, Sp, F.Id("claim")))),
+                StatementSource.FromAuthor(Disp(Seq(Neg, Sp, Parenthesize(ClaimBody)))),
                 AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(
                     "Let S send eⱼ to eⱼ₊₁ on cyclic indices in dimension 2m and put Q = Sᵐ. For m at least five, "
                     + "the orthogonal projections (I + Q)/2 and (I − Q)/2 give the circulant unitary "
@@ -40,7 +41,7 @@ internal sealed class DoublyCirculantMonoidDocument : IScribeDocumentDefinition
                     + "at least ten. Setting m to five refutes the quantified claim."))),
                 DescribeRole.Theorem))));
 
-    private static Formula ClaimFormula()
+    private static Formula CreateClaimBody()
     {
         Formula d = F.Id("d"), a = F.Id("A"), b = F.Id("B");
         Formula fin = Call("Fin", d);
@@ -51,7 +52,7 @@ internal sealed class DoublyCirculantMonoidDocument : IScribeDocumentDefinition
         Formula closure = All(a, matrix, All(b, matrix,
             Imp(Lift(a), Imp(Lift(b), Lift(product)))));
         Formula monoid = new Formula.Logic(Lift(identity), FormulaLogicOperator.And, Parenthesize(closure));
-        return Disp(Equal(F.Id("claim"), All(d, Seq(Mathbb, Grp(F.Id("N"))), Imp(positive, monoid))));
+        return All(d, Seq(Mathbb, Grp(F.Id("N"))), Imp(positive, monoid));
     }
 
     private static Formula Lift(Formula matrix) => Call("HasCirculantLift", matrix);

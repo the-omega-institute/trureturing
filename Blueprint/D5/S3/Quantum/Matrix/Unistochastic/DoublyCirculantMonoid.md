@@ -18,7 +18,7 @@ Section IV.2 of arXiv:2101.11288v1 conjectures that doubly circulant unistochast
 
 **Theorem 1.2 (Refutation by a square in dimension ten).**
 
-$$\neg claim$$
+$$\neg (\forall (d: \mathbb{N}), (0 < d) \Rightarrow (\operatorname{HasCirculantLift}\left((1: \operatorname{Matrix}\left(\operatorname{Fin}\left(d\right), \operatorname{Fin}\left(d\right), \mathbb{R}\right))\right) \land (\forall (A: \operatorname{Matrix}\left(\operatorname{Fin}\left(d\right), \operatorname{Fin}\left(d\right), \mathbb{R}\right)), \forall (B: \operatorname{Matrix}\left(\operatorname{Fin}\left(d\right), \operatorname{Fin}\left(d\right), \mathbb{R}\right)), (\operatorname{HasCirculantLift}\left(A\right)) \Rightarrow ((\operatorname{HasCirculantLift}\left(B\right)) \Rightarrow (\operatorname{HasCirculantLift}\left((A \cdot B)\right))))))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Matrix/Unistochastic/DoublyCirculantMonoid.result` (`✓ std3`). ∎
 
