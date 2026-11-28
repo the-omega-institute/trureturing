@@ -6,6 +6,68 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/QuadraticForms/EvolutionAlgebras/TensorProductHeredityRefutation.claim; result=D5/S3/QuadraticForms/EvolutionAlgebras/TensorProductHeredityRefutation.result; claim=D5/S3/QuadraticForms/EvolutionAlgebras/TensorProductHeredityRefutation.claim
    digest: The tensor product of hereditary evolution algebras can fail to be hereditary. -/
 
+/-
+admission_basis: open-problem-resolution (#35398, Refuted by result)
+escape_witness: none for every declaration below
+
+Direct frozen dependencies (GID and declaration statement_id):
+  Hereditary = D5/S3/QuadraticForms/EvolutionAlgebras/DirectSumHeredityRefutation.Hereditary
+    sha256:68370288b9162834ea70e856535c91f47458770d6628e919efa2e399627ef6bc
+  inheritedProduct =
+    D5/S3/QuadraticForms/EvolutionAlgebras/DirectSumHeredityRefutation.inheritedProduct
+    sha256:050557ca219b2ef3a11dae4350cf189a22adeeede8223595eef11dca1b1e3bd8
+  IsEvolutionAlgebra =
+    D5/S3/QuadraticForms/EvolutionAlgebras/DerivationAnnihilatorObstruction.IsEvolutionAlgebra
+    sha256:a405b0a97a285d91b9883661fe6a634975c919dac810b457c81496045475810d
+
+Declaration | proof_shape | direct frozen dependencies | consumers
+tensorProduct | bind-only | none | claim, tensorProduct_tmul, product
+tensorProduct_tmul | bind-only | none | product_eq_dot
+claim | bind-only | Hereditary, IsEvolutionAlgebra | result
+F | bind-only | none | A, T, result
+A | bind-only | none | T, ones, factorProduct, factorBasis
+T | bind-only | none | tensorBasis, coords, w, product, parity, even
+Index | bind-only | none | tensorBasis, coords, parity, leftCoordinates, rightCoordinates
+ones | bind-only | none | factorProduct, factorProduct_basis, coords_w, w, product_eq_dot
+factorProduct | bind-only | none | factorProduct_basis, factor_evolution, product, result
+factorBasis | bind-only | none | factorProduct_basis, factor_hereditary, tensorBasis, product_eq_dot
+factorProduct_basis | bind-only | none | factor_evolution, factor_hereditary, product_eq_dot
+factor_evolution | bind-only | IsEvolutionAlgebra | factor_hereditary, result
+factor_hereditary | bind-only | Hereditary, inheritedProduct, IsEvolutionAlgebra | result
+tensorBasis | bind-only | none | coords, coords_basis, product_eq_dot
+coords | bind-only | none | coords_w, coords_basis, product_eq_dot, parity, leftVector, rightVector
+w | bind-only | none | coords_w, product_eq_dot, parity_w, even_product_nonzero
+coords_w | bind-only | none | parity_w, even_product_nonzero
+coords_basis | bind-only | none | product_eq_dot
+product | bind-only | none | product_eq_dot, even_closed, evenProduct
+product_eq_dot | bind-only | none | even_closed, even_square_zero, even_product_nonzero
+parity | bind-only | none | parity_apply, even, parity_w, even_closed, even_square_zero
+parity_apply | bind-only | none | parity_w, even_square_zero, leftVector, rightVector
+even | bind-only | none | even_closed, evenProduct, leftVector, rightVector, result
+parity_w | bind-only | none | even_closed
+even_closed | bind-only | none | evenProduct, even_square_zero, even_product_nonzero, result
+evenProduct | bind-only | inheritedProduct | even_square_zero, even_not_evolution
+even_square_zero | bind-only | inheritedProduct | even_not_evolution
+leftCoordinates | bind-only | none | leftVector, even_product_nonzero
+rightCoordinates | bind-only | none | rightVector, even_product_nonzero
+leftVector | bind-only | none | even_product_nonzero
+rightVector | bind-only | none | even_product_nonzero
+even_product_nonzero | bind-only | inheritedProduct | even_not_evolution
+even_not_evolution | bind-only | inheritedProduct, IsEvolutionAlgebra | result
+result | bind-only | Hereditary, inheritedProduct, IsEvolutionAlgebra | none
+
+TensorProduct.map₂_apply_tmul gives the pure-tensor law. The factor's whole
+space uses its coordinate natural basis and its proper subspaces have dimension
+at most one. Tensor multiplication is the coordinate dot product times w.
+Over ZMod 2, w has coordinate sum zero, so every product belongs to the even
+subspace. The parity condition on x makes x² zero in that subspace. The two
+specified even vectors have dot product one and product w, whose (0, 0)
+coordinate is one. A natural basis would also make all off-diagonal products
+zero. Applying Basis.ext twice would then force multiplication to vanish,
+contradicting the nonzero product. The finite evaluations and basis-coordinate
+identities serve as normalization in this specialization.
+-/
+
 import D5.S3.QuadraticForms.EvolutionAlgebras.DirectSumHeredityRefutation
 import Mathlib.LinearAlgebra.TensorProduct.Basis
 import Mathlib.Algebra.Field.ZMod
@@ -48,12 +110,6 @@ def claim : Prop :=
     IsEvolutionAlgebra μ → IsEvolutionAlgebra ν →
       Hereditary μ → Hereditary ν → Hereditary (tensorProduct μ ν)
 
-private theorem inheritedProduct_val (μ : V →ₗ[K] V →ₗ[K] V) (S : Submodule K V)
-    (closed : ∀ (x y : V), x ∈ S → y ∈ S → μ x y ∈ S) (x y : S) :
-    (inheritedProduct μ S closed x y).val = μ x.val y.val := by
-  exact LinearMap.codRestrict₂_apply (μ.domRestrict₁₂ S S) S.subtype Subtype.val_injective
-    (fun a b => ⟨⟨μ a.val b.val, closed a.val b.val a.property b.property⟩, rfl⟩) x y
-
 private abbrev F := ZMod 2
 private abbrev A := Fin 2 → F
 private abbrev T := A ⊗[F] A
@@ -85,14 +141,22 @@ private theorem factor_hereditary : Hereditary factorProduct := by
   constructor
   · intro x y
     apply Subtype.ext
-    rw [inheritedProduct_val, inheritedProduct_val]
-    exact factor_evolution.1 _ _
+    change S.subtype (inheritedProduct factorProduct S closed x y) =
+      S.subtype (inheritedProduct factorProduct S closed y x)
+    unfold inheritedProduct
+    erw [LinearMap.codRestrict₂_apply, LinearMap.codRestrict₂_apply]
+    exact factor_evolution.1 x.val y.val
   · by_cases hS : S = ⊤
     · subst S
       refine ⟨Fin 2, factorBasis.map Submodule.topEquiv.symm, ?_⟩
       intro i j hij
       apply Subtype.ext
-      rw [inheritedProduct_val]
+      change (⊤ : Submodule F A).subtype
+        (inheritedProduct factorProduct ⊤ closed
+          (Submodule.topEquiv.symm (factorBasis i))
+          (Submodule.topEquiv.symm (factorBasis j))) = 0
+      unfold inheritedProduct
+      erw [LinearMap.codRestrict₂_apply]
       exact (factorProduct_basis i j).trans (ite_eq_right hij)
     · have hdim := Submodule.finrank_lt hS
       rw [Module.finrank_pi, Fintype.card_fin] at hdim
@@ -155,8 +219,9 @@ private noncomputable def evenProduct := inheritedProduct product even even_clos
 
 private theorem even_square_zero (x : even) : evenProduct x x = 0 := by
   apply Subtype.ext
-  change (inheritedProduct product even even_closed x x).val = 0
-  rw [inheritedProduct_val, product_eq_dot]
+  change even.subtype (inheritedProduct product even even_closed x x) = 0
+  unfold inheritedProduct
+  erw [LinearMap.codRestrict₂_apply, LinearMap.domRestrict₁₂_apply, product_eq_dot]
   have square (a : F) : a * a = a := by
     have h : ∀ a : ZMod 2, a * a = a := by decide
     exact h a
@@ -185,9 +250,10 @@ private noncomputable def rightVector : even :=
 
 private theorem even_product_nonzero : evenProduct leftVector rightVector ≠ 0 := by
   intro h
-  have hv := congrArg Subtype.val h
-  change (inheritedProduct product even even_closed leftVector rightVector).val = 0 at hv
-  rw [inheritedProduct_val, product_eq_dot] at hv
+  have hv := congrArg even.subtype h
+  change even.subtype (inheritedProduct product even even_closed leftVector rightVector) = 0 at hv
+  unfold inheritedProduct at hv
+  erw [LinearMap.codRestrict₂_apply, LinearMap.domRestrict₁₂_apply, product_eq_dot] at hv
   change dotProduct (coords (coords.symm leftCoordinates)) (coords (coords.symm rightCoordinates))
     • w = 0 at hv
   rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply,
@@ -196,7 +262,7 @@ private theorem even_product_nonzero : evenProduct leftVector rightVector ≠ 0 
   rw [coords_w, map_zero] at hc
   exact one_ne_zero hc
 
-private theorem even_not_evolution : ¬ IsEvolutionAlgebra evenProduct := by
+private theorem even_not_evolution : ¬ IsEvolutionAlgebra (k := F) (V := even) evenProduct := by
   rintro ⟨_, ι, b, natural⟩
   -- Equality of bilinear maps is determined on pairs of basis vectors.
   have hz : evenProduct = 0 := by
