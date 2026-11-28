@@ -153,7 +153,8 @@ private theorem overlap_le_goldenConj {G : Type*} [Group G] {K : Matrix G G ℝ}
     (hr : ∀ z x y, K (x * z) (y * z) = K x y) (g h : G) {t : ℝ}
     (ht : K 1 g = t) (hk : K (g * h) (h * g) = 0)
     (hm : 0 ≤ K (h⁻¹ * (g * h)) (g * g)) : t ≤ -Real.goldenConj := by
-  obtain ⟨htop, _, hdet⟩ := groupKernel_order_overlap_bound hPSD hunit hl hr g h
+  have hfour := hPSD.submatrix (fourWordPoints g h)
+  obtain ⟨htop, _, hdet⟩ := groupKernel_order_overlap_bound hunit hl hr g h hfour
   rw [ht] at htop
   rw [ht, hk, sub_zero] at hdet
   have hp : t ^ 2 + t ≤ 1 := by

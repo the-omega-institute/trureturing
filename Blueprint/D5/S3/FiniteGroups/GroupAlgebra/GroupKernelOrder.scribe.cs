@@ -11,20 +11,30 @@ internal sealed class GroupKernelOrderDocument : IScribeDocumentDefinition
         H("Four-word inequality for bi-invariant group kernels"),
         Blocks(
             Paragraph(Text(
-                "Let K be a positive semidefinite kernel on a group G with K(1, 1) = 1 and "
-                + "invariance under common left and common right multiplication. For g and h "
-                + "in G put q = h⁻¹(gh), t = K(1, g), k = K(gh, hg), and m = K(q, g²). "
-                + "The group may be infinite. Positive semidefiniteness tests finitely supported vectors.")),
+                "Let K be a kernel on a group G with K(1, 1) = 1 and invariance under "
+                + "common left and common right multiplication. For g and h in G put "
+                + "q = h⁻¹(gh), t = K(1, g), k = K(gh, hg), and m = K(q, g²). "
+                + "Require positive semidefiniteness on the indexed list (g, g², q, qg). "
+                + "The group may be infinite and the list may have repetitions.")),
             Describe.Lean(
-                DescribeId.Create("group-kernel-four-word-quadratic"),
-                DeclarationHandle.Create(Prefix + "groupKernel_four_word_quadratic"),
-                H("Quadratic test with arbitrary weight"),
+                DescribeId.Create("four-word-points"),
+                DeclarationHandle.Create(Prefix + "fourWordPoints"),
+                H("Four indexed words"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The positions 0 through 3 select g, g², q, and qg in order."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("group-kernel-four-word-homogeneous"),
+                DeclarationHandle.Create(Prefix + "groupKernel_four_word_homogeneous"),
+                H("Homogeneous four-word quadratic"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "The vector (1, −a, a, −1) on (g, g², q, qg) gives "
-                    + "0 ≤ 2 + 2a² − 4at − 2t + 4ak − 2a²m. The coefficient ring is "
-                    + "a partially ordered commutative ring with trivial star. The weight a "
-                    + "is arbitrary, the matrix entries may be signed, and the four words may coincide."))),
+                    "For arbitrary x and y in a commutative ring with partial order and trivial star, "
+                    + "the vector (x, −y, y, −x) gives 0 ≤ 2[(1 − t)x² − 2(t − k)xy + (1 − m)y²]. "
+                    + "For a symmetric four-by-four matrix H the coefficients of x², 2xy and y² are "
+                    + "H₀₀ + H₃₃ − 2H₀₃, H₀₂ + H₁₃ − H₀₁ − H₂₃ and H₁₁ + H₂₂ − 2H₁₂. "
+                    + "Translation invariance and normalization identify these three coefficients. "
+                    + "The matrix entries may be signed."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("group-kernel-order-overlap-bound"),
@@ -42,11 +52,14 @@ internal sealed class GroupKernelOrderDocument : IScribeDocumentDefinition
                     + "Both cases use the ordered-ring laws without division."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
-                "Taking a = t − k in the arbitrary-weight test gives (1 + m)(t − k)² + t ≤ 1 "
-                + "for signed m. The determinant also gives this bound. For 1 + m ≥ 0, "
-                + "multiply the determinant inequality by 1 + m and use "
-                + "(1 − t)(1 − m²) ≤ 1 − t. For 1 + m < 0, use t ≤ 1. "
+                "At x = 1 and y = a the quadratic becomes 0 ≤ 2 + 2a² − 4at − 2t + 4ak − 2a²m. "
+                + "Taking a = t − k gives (1 + m)(t − k)² + t ≤ 1 for signed m. "
                 + "With m ≥ 0 the determinant gives (t − k)² + t ≤ 1.")),
+            Paragraph(Text(
+                "Local PSD is strictly weaker. On the two-element group, set K to one on the "
+                + "diagonal and two off the diagonal. This kernel is bi-invariant. At g = 1 "
+                + "the four indexed words all equal 1, so their matrix is all ones and PSD. "
+                + "On the whole group, the vector (1, −1) gives −2.")),
             Paragraph(Text(
                 "The five-point table in Quantum Geometry gives t = 3/4, k = 1/8 and equal "
                 + "probe readings. With m ≥ 0, the determinant gives (3/4 − k)² ≤ 1/4, "

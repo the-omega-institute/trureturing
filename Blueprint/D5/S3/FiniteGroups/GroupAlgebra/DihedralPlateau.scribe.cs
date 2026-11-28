@@ -72,7 +72,8 @@ internal sealed class DihedralPlateauDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Allowing an arbitrary group as a witness gives the same interval. "
-                    + "At K(gh, hg) = 0 the signed determinant gives t² ≤ (1 − t)(1 − m), "
+                    + "Whole-group PSD supplies PSD on (g, g², h⁻¹(gh), h⁻¹(gh)g), "
+                    + "including coincident words. At K(gh, hg) = 0 the signed determinant gives t² ≤ (1 − t)(1 − m), "
                     + "where m = K(h⁻¹(gh), g²). The determinant theorem also supplies t ≤ 1. "
                     + "The local sign m ≥ 0 then gives t² + t ≤ 1 and the upper endpoint "
                     + "(√5 − 1)/2, including when t is negative. The local sign K(1, g) ≥ 0 "
