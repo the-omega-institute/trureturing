@@ -156,8 +156,5 @@ internal sealed class WinnersBiasDeterministicArmDocument : IScribeDocumentDefin
                         + "positive, such a branch has positive mixture weight, so the "
                         + "expected maximum is strictly below the bound. Equality thus "
                         + "forces a zero variance, which gives an almost surely zero arm."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("viakhirev-borodin-mkrtchian-deterministic-arm"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 }

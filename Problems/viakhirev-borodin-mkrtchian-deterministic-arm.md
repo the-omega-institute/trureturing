@@ -40,4 +40,4 @@ An independent centered square-integrable family of at least two real arms with 
 
 ## Gap
 
-The result establishes necessity of a deterministic arm. The laws of the other arms are outside its statement. The local scoped Lean check and the unfinished four-slot escape audit are tracked in the implementation handoff for [#28994](https://github.com/the-omega-institute/trureturing/issues/28994).
+The result establishes necessity of a deterministic arm. The equality laws of the remaining arms and quantitative stability below the bound remain open here.
