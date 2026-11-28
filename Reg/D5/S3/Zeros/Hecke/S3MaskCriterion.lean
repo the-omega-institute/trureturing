@@ -47,7 +47,7 @@ private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
       exact mul_zero _)
   have hg : (ULift.up (-1 : ℚˣ) : ULift.{u} ℚˣ) ∈
       obs.ker ⊓ (Equiv.Perm.sign.comp π).ker := by
-    constructor <;> simp [MonoidHom.mem_ker, π, obs]
+    constructor <;> simp [π, obs]
   have he := hk hg
   change (-1 : ℚˣ) = 1 at he
   have hev := congrArg (fun z : ℚˣ => (z : ℚ)) he
@@ -58,7 +58,8 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨(), (1 : Equiv.Perm (Fin 3)), Equiv.swap (0 : Fin 3) 1, ?_⟩
   change standardCharacter 1 ≠
     standardCharacter (Equiv.swap (0 : Fin 3) 1)
-  simp only [standardCharacter, standardRepresentation, Matrix.trace_toLin'_eq]
+  simp only [standardCharacter, standardRepresentation, MonoidHom.coe_mk,
+    OneHom.coe_mk, Matrix.trace_toLin'_eq]
   decide +kernel
 
 def source_registration : Registration arena.{u,v}
@@ -143,7 +144,7 @@ private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
       exact mul_zero _)
   have hg : (ULift.up (-1 : ℚˣ) : ULift.{u} ℚˣ) ∈
       obs.ker := by
-    simp [MonoidHom.mem_ker, obs]
+    simp [obs]
   have he := hk hg
   change (-1 : ℚˣ) = 1 at he
   have hev := congrArg (fun z : ℚˣ => (z : ℚ)) he
@@ -154,7 +155,8 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨(), (1 : Equiv.Perm (Fin 3)), Equiv.swap (0 : Fin 3) 1, ?_⟩
   change permutationCharacter 1 ≠
     permutationCharacter (Equiv.swap (0 : Fin 3) 1)
-  simp only [permutationCharacter, standardCharacter, standardRepresentation, Matrix.trace_toLin'_eq]
+  simp only [permutationCharacter, standardCharacter, standardRepresentation,
+    MonoidHom.coe_mk, OneHom.coe_mk, Matrix.trace_toLin'_eq]
   decide +kernel
 
 def source_registration : Registration arena.{u,v}
