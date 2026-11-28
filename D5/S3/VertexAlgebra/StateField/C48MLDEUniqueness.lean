@@ -42,14 +42,13 @@ noncomputable section
 
 abbrev Series := PowerSeries ℂ
 
-private def euler : Series →ₗ[ℂ] Series :=
-  (LinearMap.mulLeft ℂ X).comp (PowerSeries.derivative : Derivation ℂ Series Series).toLinearMap
-
 /-- The iterated Serre derivative on the series after factoring out `q⁻²`. -/
-private def D (E2 : Series) : ℕ → Series →ₗ[ℂ] Series
+@[expose] def D (E2 : Series) : ℕ → Series →ₗ[ℂ] Series
   | 0 => LinearMap.id
   | m + 1 =>
-    (euler - (2 : ℂ) • LinearMap.id + (2 * (m : ℂ)) • LinearMap.mulLeft ℂ E2).comp
+    ((LinearMap.mulLeft ℂ X).comp
+        (PowerSeries.derivative : Derivation ℂ Series Series).toLinearMap -
+      (2 : ℂ) • LinearMap.id + (2 * (m : ℂ)) • LinearMap.mulLeft ℂ E2).comp
       (D E2 m)
 
 /-- On the factored series, the Euler operator is shifted by `-2`. -/
@@ -57,18 +56,18 @@ private theorem D_succ_apply (E2 : Series) (m : ℕ) (f : Series) :
     D E2 (m + 1) f =
       X * PowerSeries.derivative (D E2 m f) - (2 : ℂ) • D E2 m f +
         (2 * (m : ℂ)) • (E2 * D E2 m f) := by
-  simp only [D, euler, LinearMap.comp_apply, LinearMap.add_apply, LinearMap.sub_apply,
+  simp only [D, LinearMap.comp_apply, LinearMap.add_apply, LinearMap.sub_apply,
     LinearMap.smul_apply, LinearMap.id_apply, LinearMap.mulLeft_apply, Derivation.coeFn_coe]
 
-private def a4 : ℂ := 578 * 48 - 7
-private def a2 : ℂ := (5 / 2) * (168 * 48 ^ 3 + 2979 * 48 ^ 2 + 15884 * 48 - 4936)
-private def a1 : ℂ :=
-  (35 / 2) * (25 * 48 ^ 4 + 661 * 48 ^ 3 + 4368 * 48 ^ 2 + 10852 * 48 + 1144)
-private def a0 : ℂ :=
-  (75 / 16) * 48 * (14 * 48 ^ 4 + 425 * 48 ^ 3 + 3672 * 48 ^ 2 + 5568 * 48 + 9216)
+local notation "a4" => (578 * 48 - 7 : ℂ)
+local notation "a2" => ((5 / 2) * (168 * 48 ^ 3 + 2979 * 48 ^ 2 + 15884 * 48 - 4936) : ℂ)
+local notation "a1" =>
+  ((35 / 2) * (25 * 48 ^ 4 + 661 * 48 ^ 3 + 4368 * 48 ^ 2 + 10852 * 48 + 1144) : ℂ)
+local notation "a0" =>
+  ((75 / 16) * 48 * (14 * 48 ^ 4 + 425 * 48 ^ 3 + 3672 * 48 ^ 2 + 5568 * 48 + 9216) : ℂ)
 
 /-- Tuite–Van's fourth-order MLDE operator specialized to c = 48. -/
-def mlde (E2 E4 E6 : Series) : Series →ₗ[ℂ] Series :=
+@[expose] def mlde (E2 E4 E6 : Series) : Series →ₗ[ℂ] Series :=
   a4 • D E2 4 - a2 • (LinearMap.mulLeft ℂ E4).comp (D E2 2) -
     a1 • (LinearMap.mulLeft ℂ E6).comp (D E2 1) - a0 • LinearMap.mulLeft ℂ (E4 ^ 2)
 
@@ -83,7 +82,7 @@ private def indicial (x : ℂ) : ℂ :=
 
 private theorem indicial_factorization (x : ℂ) :
     indicial x = (x + 2) * (27737 * (x - 1) ^ 3 + 712 * (x - 1) + 225) := by
-  simp only [indicial, indicialD, a4, a2, a1, a0]
+  simp only [indicial, indicialD]
   ring
 
 private theorem indicial_ne_zero_of_int {x : ℤ} (hx : x ≠ -2) :
