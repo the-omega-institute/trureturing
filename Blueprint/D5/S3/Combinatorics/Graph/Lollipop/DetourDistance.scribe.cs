@@ -8,7 +8,7 @@ internal sealed class DetourDistanceDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/Lollipop/DetourDistance.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/alsinai2026detour");
+        LibraryNoteRef.Create("D5/L/FiniteGeometry/alsinai2026detour");
     private static readonly Formula Nat = Seq(Mathbb, Grp(F.Id("N")));
     private static readonly Formula d = F.Id("d");
     private static readonly Formula n = F.Id("n");
