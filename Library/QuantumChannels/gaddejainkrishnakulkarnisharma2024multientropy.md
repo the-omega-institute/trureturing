@@ -11,6 +11,7 @@ strata_touched:
   - D5/S3/Quantum/Information/MultiEntropy/CQReplicaCoarseGraining
   - D5/S3/Quantum/Information/MultiEntropy/TripartiteReplicaCoarseGraining
   - D5/S3/Quantum/Information/MultiEntropy/TripartiteReplicaSaturation
+  - D5/S3/Quantum/Information/MultiEntropy/TripartiteReplicaStabilityRefutation
 license: citation-only
 triage: anchor
 ---
@@ -113,3 +114,26 @@ Conversely, factorization gives commutation and $P^n=I$ gives the
 original moment equality. The argument permits singular marginal states.
 
 [Gadde et al., §1.2](https://arxiv.org/html/2308.16247v1#S1.SS2)
+
+## Dimension dependence of approximate saturation
+
+Fix an integer replica order $n\ge2$ and a mass $a\in(0,1)$.
+For the weighted GHZ state with mass $a$ on the first label and
+uniform remaining mass on $d+1$ labels, the two power sums used in
+the replica moments tend to $a^{n^2}$ and $a^n$. These values are
+positive lower bounds for the moments at every $d$. The Rényi
+coarse-graining difference tends to zero, while the trace norm from
+the merged marginal to the product of its two marginals tends to
+$2(1-a^2)$. Thus a dimension-independent modulus tending to zero
+cannot bound that distance by the Rényi difference, even when the
+moments stay bounded away from zero. The quantum mutual information
+of the merged marginal is the Shannon entropy of the label law,
+$-a\log a-(1-a)\log(1-a)+(1-a)\log(d+1)$, and diverges.
+
+The weighted GHZ power sums appear in the source. The growing
+flat-tail choice and the associated failure of uniform stability
+are derived here. The literature search found the weighted GHZ
+formulas and exact saturation results. Priority for the stability
+obstruction beyond the reviewed sources remains undetermined.
+
+[Gadde et al., §1.3.3, Eqs. (1.25)–(1.26)](https://arxiv.org/html/2308.16247v1#S1.SS3.SSS3)
