@@ -223,7 +223,9 @@ def weightFiveAction : R →ₗ[ℂ] Module.End ℂ P :=
 def jacobiDefect : (⋀[ℂ]^2 P) →ₗ[ℂ] Module.End ℂ P :=
   commutator H.primaryAction - H.primaryAction.comp B
 
-private theorem mode_vacuum_descendant (a : P) :
+/-- The weight-three zero mode sends the grade-three vacuum descendant to
+six times the corresponding primary state. -/
+theorem mode_vacuum_descendant (a : P) :
     μ 2 (H.iP a) (μ (-2) H.conformal F.vacuum) = (6 : ℂ) • H.iP a := by
   have h := H.primary_commutator_vacuum a
   have hc : μ 2 (H.iP a) F.vacuum = 0 := F.creativity _ _ (by norm_num)
