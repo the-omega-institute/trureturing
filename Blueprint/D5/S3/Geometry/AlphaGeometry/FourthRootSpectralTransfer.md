@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Fourth-root spectral transfer derivative and strict qubit mixing.
+Fourth-root spectral transfer derivative, qubit mixing, and a dimension-independent lower bound.
 
 This spectral calculation concerns the single embedding of Gibilisco and Isola in Conjecture 4.2, arXiv:math-ph/0407007v2, Section 4.3. The geometric identification of the ratio with the scalar curvature of the pullback metric is a separate assertion.
 
@@ -62,9 +62,24 @@ Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.qubit_s
 
 With no remaining roots, let a > b > 0 and 0 < w < 1. The ratio strictly increases when the pair (a,b) is replaced by ((1-w)a+wb,(1-w)b+wa). The two-variable transfer polynomial factors into 4(x+y) times a degree-sixteen polynomial with positive coefficients. The derivative is positive before the midpoint, and interchanging the two masses covers weights above one half.
 
+**Theorem 1.5 (Lower bound in dimension at least three).**
+
+Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.transferPolynomial_lower_bound`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.transferPolynomial_lower_bound` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Paolo Gibilisco; Tommaso Isola (2005). *On the monotonicity of scalar curvature in classical and quantum information geometry*. DOI: [10.1063/1.1834693](https://doi.org/10.1063/1.1834693). URL: <https://arxiv.org/abs/math-ph/0407007v2>.
+
+*Commentary.*
+
+For nonnegative roots x, y and z with at least one fixed root slot, the transfer polynomial is at least 12(x^17 + y^17) plus 36x^2 y^2 (x+y) times the sum of z_i^8 (xy-z_i^2)^2. Subtract the lower bound and write p_j for the jth power sum of the fixed roots. The diagonal terms of products of power sums give five nonnegative differences. After one coefficient is set aside, the remaining polynomial has nonnegative coefficients in these differences, the roots x and y, the dimension minus three, and p_1, p_2, p_6 and p_10. The isolated coefficient multiplies x^3 y^3 (x+y). It is nonnegative by expanding over a distinguished fixed root and applying the same power-sum inequality on the remaining index set.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.pairRatio`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.pairRatio_hasDerivAt`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.qubit_strict_mix`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.transferPolynomial`
+- Truth anchor: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.transferPolynomial_lower_bound`

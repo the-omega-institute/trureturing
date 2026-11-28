@@ -15,7 +15,7 @@ internal sealed class FourthRootSpectralTransferDocument : IScribeDocumentDefini
         Blocks(Paragraph(Text(text))), role);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Fourth-root spectral transfer derivative and strict qubit mixing.",
+        "Fourth-root spectral transfer derivative, qubit mixing, and a dimension-independent lower bound.",
         H("Fourth-root spectral transfer"), Blocks(
             Paragraph(Text("This spectral calculation concerns the single embedding of Gibilisco and Isola in Conjecture 4.2, arXiv:math-ph/0407007v2, Section 4.3. The geometric identification of the ratio with the scalar curvature of the pullback metric is a separate assertion.")),
             Node("pairRatio", "Spectral ratio with two variable masses",
@@ -27,6 +27,8 @@ internal sealed class FourthRootSpectralTransferDocument : IScribeDocumentDefini
             Node("pairRatio_hasDerivAt", "Exact derivative along an equalizing transfer",
                 "At a transfer parameter t for which both masses a-t and b+t are positive, let x and y be their fourth roots. The derivative of the ratio is (x - y) times the transfer polynomial divided by 64 x^3 y^3 s_6^3. This holds for an arbitrary finite vector of fixed real roots and includes x = y."),
             Node("qubit_strict_mix", "Strict increase under qubit mixing",
-                "With no remaining roots, let a > b > 0 and 0 < w < 1. The ratio strictly increases when the pair (a,b) is replaced by ((1-w)a+wb,(1-w)b+wa). The two-variable transfer polynomial factors into 4(x+y) times a degree-sixteen polynomial with positive coefficients. The derivative is positive before the midpoint, and interchanging the two masses covers weights above one half.")),
+                "With no remaining roots, let a > b > 0 and 0 < w < 1. The ratio strictly increases when the pair (a,b) is replaced by ((1-w)a+wb,(1-w)b+wa). The two-variable transfer polynomial factors into 4(x+y) times a degree-sixteen polynomial with positive coefficients. The derivative is positive before the midpoint, and interchanging the two masses covers weights above one half."),
+            Node("transferPolynomial_lower_bound", "Lower bound in dimension at least three",
+                "For nonnegative roots x, y and z with at least one fixed root slot, the transfer polynomial is at least 12(x^17 + y^17) plus 36x^2 y^2 (x+y) times the sum of z_i^8 (xy-z_i^2)^2. Subtract the lower bound and write p_j for the jth power sum of the fixed roots. The diagonal terms of products of power sums give five nonnegative differences. After one coefficient is set aside, the remaining polynomial has nonnegative coefficients in these differences, the roots x and y, the dimension minus three, and p_1, p_2, p_6 and p_10. The isolated coefficient multiplies x^3 y^3 (x+y). It is nonnegative by expanding over a distinguished fixed root and applying the same power-sum inequality on the remaining index set.")),
         []));
 }

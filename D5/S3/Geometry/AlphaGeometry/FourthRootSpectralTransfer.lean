@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Fourth-root spectral transfer derivative and strict qubit mixing. -/
+   digest: Fourth-root spectral transfer derivative, qubit mixing, and a dimension-independent lower bound. -/
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -21,7 +21,8 @@ For the single fourth-root embedding in Gibilisco–Isola, Conjecture 4.2
 from the proposed Gauss contraction. It gives its derivative along a pair
 transfer with arbitrary fixed remaining roots. In dimension two the derivative
 has a positive-coefficient factor, giving strict increase under interior mixing
-weights for unequal positive masses.
+weights for unequal positive masses. In higher dimensions the factor has a
+lower bound given by pure powers and a sum of squares.
 -/
 
 namespace D5.S3.Geometry.AlphaGeometry.FourthRootSpectralTransfer
@@ -239,6 +240,139 @@ theorem qubit_strict_mix (z : Fin 0 → ℝ) {a b w : ℝ}
     rw [qubitSymmetric z ((1 - w) * a + w * b) ((1 - w) * b + w * a)]
     convert h' using 1
     congr 1 <;> ring
+
+private theorem powerSum_merge {ι : Type*} (s : Finset ι) (z : ι → ℝ)
+    (hz : ∀ i ∈ s, 0 ≤ z i) (a b : ℕ) :
+    ∑ i ∈ s, z i ^ (a + b) ≤ (∑ i ∈ s, z i ^ a) * ∑ i ∈ s, z i ^ b := by
+  rw [Finset.sum_mul]
+  exact Finset.sum_le_sum fun i hi => by
+    rw [pow_add]
+    exact mul_le_mul_of_nonneg_left
+      (Finset.single_le_sum (fun j hj => pow_nonneg (hz j hj) _) hi) (pow_nonneg (hz i hi) _)
+
+private def criticalMoment (p : ℕ → ℝ) : ℝ :=
+  (6 * p 1 ^ 4 + 72 * p 1 ^ 2 * p 2 - 24 * p 1 * p 3 +
+    198 * p 2 ^ 2 - 36 * p 4) * p 6 -
+    (72 * p 1 ^ 2 + 432 * p 2) * p 8 + 288 * p 10
+
+private theorem criticalMoment_nonneg {m : ℕ} (z : Fin m → ℝ) (hz : ∀ i, 0 ≤ z i) :
+    0 ≤ criticalMoment (fun j => ∑ i, z i ^ j) := by
+  let p := fun j : ℕ => ∑ i, z i ^ j
+  change 0 ≤ criticalMoment p
+  have hsum : criticalMoment p =
+      ∑ i, (z i ^ 6 * (6 * p 1 ^ 4 + 72 * p 1 ^ 2 * p 2 - 24 * p 1 * p 3 +
+        198 * p 2 ^ 2 - 36 * p 4) - z i ^ 8 * (72 * p 1 ^ 2 + 432 * p 2) +
+        288 * z i ^ 10) := by
+    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul,
+      ← Finset.mul_sum, criticalMoment]
+    change _ = p 6 * _ - p 8 * _ + 288 * p 10
+    ring
+  rw [hsum]
+  apply Finset.sum_nonneg
+  intro i _
+  let s := (Finset.univ : Finset (Fin m)).erase i
+  let r := fun j : ℕ => ∑ l ∈ s, z l ^ j
+  have hp (j : ℕ) : p j = z i ^ j + r j := by
+    change (∑ l, z l ^ j) = z i ^ j + ∑ l ∈ s, z l ^ j
+    simpa only [s, add_comm] using
+      (Finset.sum_erase_add (Finset.univ : Finset (Fin m)) (fun l => z l ^ j)
+        (Finset.mem_univ i)).symm
+  have hr (j : ℕ) : 0 ≤ r j := Finset.sum_nonneg fun l _ => pow_nonneg (hz l) _
+  have h₁ := hr 1
+  have h₂ := hr 2
+  have h₃ : 0 ≤ r 1 * r 2 - r 3 :=
+    sub_nonneg.mpr (powerSum_merge s z (fun l _ => hz l) 1 2)
+  have h₄ : 0 ≤ r 2 ^ 2 - r 4 := sub_nonneg.mpr (by
+    rw [pow_two (r 2)]
+    exact powerSum_merge s z (fun l _ => hz l) 2 2)
+  calc
+    0 ≤ z i ^ 6 *
+        (6 * r 1 ^ 4 + 48 * r 1 ^ 2 * r 2 + 162 * r 2 ^ 2 +
+          36 * (r 2 ^ 2 - r 4) + 24 * r 1 * (r 1 * r 2 - r 3) +
+          z i * (24 * r 1 ^ 3 + 120 * r 1 * r 2 + 24 * (r 1 * r 2 - r 3)) +
+          36 * z i ^ 2 * (r 2 + r 1 ^ 2)) := by
+      have hi := hz i
+      positivity
+    _ = _ := by rw [hp 1, hp 2, hp 3, hp 4]; ring
+
+private def restMoments (p₁ p₂ p₃ p₄ p₆ p₈ p₁₀ : ℝ) : ℕ → ℝ
+  | 1 => p₁
+  | 2 => p₂
+  | 3 => p₃
+  | 4 => p₄
+  | 6 => p₆
+  | 8 => p₈
+  | 10 => p₁₀
+  | _ => 0
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+/-- Remove the pure powers and the one coefficient requiring a distinguished root.
+The remaining signs reduce to the diagonal terms in products of power sums. -/
+private theorem residual_nonneg (k x y p₁ p₂ p₆ p₁₀ d₂ d₃ d₄ d₈ d₁₂ : ℝ)
+    (hk : 0 ≤ k) (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (h₁ : 0 ≤ p₁) (h₂ : 0 ≤ p₂) (h₆ : 0 ≤ p₆)
+    (hd₂ : 0 ≤ d₂) (hd₃ : 0 ≤ d₃) (hd₄ : 0 ≤ d₄)
+    (hd₈ : 0 ≤ d₈) (hd₁₂ : 0 ≤ d₁₂) (hp₁ : p₁ ^ 2 = p₂ + d₂) :
+    let p := restMoments p₁ p₂ (p₁ * p₂ - d₃) (p₂ ^ 2 - d₄)
+      p₆ (p₂ * p₆ - d₈) p₁₀
+    0 ≤ quotient (k + 3) (fun j => x ^ j + y ^ j + p j) (variation x y) -
+      36 * x ^ 2 * y ^ 2 * (x + y) * (x ^ 2 * y ^ 2 * p 8 -
+        2 * x * y * p 10 + (p₆ ^ 2 - d₁₂)) -
+      x ^ 3 * y ^ 3 * (x + y) * criticalMoment p - 12 * (x ^ 17 + y ^ 17) := by
+  simp only [quotient, numerator, traceK, traceK2, criticalMoment, restMoments, variation]
+  have hp₃ : p₁ ^ 3 = p₁ * (p₂ + d₂) := by rw [pow_succ, hp₁, mul_comm]
+  have hp₄ : p₁ ^ 4 = (p₂ + d₂) ^ 2 := by rw [show 4 = 2 * 2 by decide, pow_mul, hp₁]
+  -- Expose the powers of p₁, then collect coefficients after reducing by p₁² = p₂ + d₂.
+  ring_nf
+  simp only [hp₄, hp₃, hp₁]
+  ring_nf
+  positivity
+
+private theorem squareMoment_identity {m : ℕ} (z : Fin m → ℝ) (x y : ℝ) :
+    (∑ i, z i ^ 8 * (x * y - z i ^ 2) ^ 2) =
+      x ^ 2 * y ^ 2 * (∑ i, z i ^ 8) - 2 * x * y * (∑ i, z i ^ 10) + ∑ i, z i ^ 12 := by
+  calc
+    _ = ∑ i, (x ^ 2 * y ^ 2 * z i ^ 8 - 2 * x * y * z i ^ 10 + z i ^ 12) := by
+      congr 1
+      funext i
+      ring
+    _ = _ := by simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.mul_sum]
+
+/-- In dimension at least three the transfer polynomial dominates the explicit square
+correction and the two pure seventeenth powers. Zero remaining roots are allowed. -/
+theorem transferPolynomial_lower_bound {m : ℕ} (hm : 0 < m) (z : Fin m → ℝ) {x y : ℝ}
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : ∀ i, 0 ≤ z i) :
+    12 * (x ^ 17 + y ^ 17) + 36 * x ^ 2 * y ^ 2 * (x + y) *
+      (∑ i, z i ^ 8 * (x * y - z i ^ 2) ^ 2) ≤ transferPolynomial z x y := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
+  let p := fun j : ℕ => ∑ i, z i ^ j
+  have hp (j : ℕ) : 0 ≤ p j := Finset.sum_nonneg fun i _ => pow_nonneg (hz i) _
+  have merge (a b : ℕ) : p (a + b) ≤ p a * p b :=
+    powerSum_merge Finset.univ z (fun i _ => hz i) a b
+  have hd₂ : 0 ≤ p 1 ^ 2 - p 2 := sub_nonneg.mpr (by simpa only [pow_two] using merge 1 1)
+  have hd₃ : 0 ≤ p 1 * p 2 - p 3 := sub_nonneg.mpr (merge 1 2)
+  have hd₄ : 0 ≤ p 2 ^ 2 - p 4 := sub_nonneg.mpr (by simpa only [pow_two] using merge 2 2)
+  have hd₈ : 0 ≤ p 2 * p 6 - p 8 := sub_nonneg.mpr (merge 2 6)
+  have hd₁₂ : 0 ≤ p 6 ^ 2 - p 12 := sub_nonneg.mpr (by simpa only [pow_two] using merge 6 6)
+  have h := residual_nonneg (k : ℝ) x y (p 1) (p 2) (p 6) (p 10)
+    (p 1 ^ 2 - p 2) (p 1 * p 2 - p 3) (p 2 ^ 2 - p 4) (p 2 * p 6 - p 8)
+    (p 6 ^ 2 - p 12) (Nat.cast_nonneg k) hx hy (hp 1) (hp 2) (hp 6)
+    hd₂ hd₃ hd₄ hd₈ hd₁₂ (by ring)
+  have hdim : ((k.succ : ℕ) : ℝ) + 2 = (k : ℝ) + 3 := by push_cast; ring
+  have hcrit := criticalMoment_nonneg z hz
+  change 0 ≤ criticalMoment p at hcrit
+  have hcoef : 0 ≤ x ^ 3 * y ^ 3 * (x + y) * criticalMoment p := by positivity
+  rw [squareMoment_identity]
+  change 12 * (x ^ 17 + y ^ 17) + 36 * x ^ 2 * y ^ 2 * (x + y) *
+    (x ^ 2 * y ^ 2 * p 8 - 2 * x * y * p 10 + p 12) ≤
+      quotient ((k.succ : ℝ) + 2) (fun j => x ^ j + y ^ j + p j) (variation x y)
+  rw [hdim]
+  have assemble {q s c l : ℝ} (hr : 0 ≤ q - s - c - l) (hc : 0 ≤ c) :
+      l + s ≤ q := by linarith only [hr, hc]
+  apply assemble ?_ hcoef
+  simpa only [sub_sub_cancel, quotient, numerator, traceK, traceK2, criticalMoment,
+    restMoments] using h
 
 end
 end D5.S3.Geometry.AlphaGeometry.FourthRootSpectralTransfer
