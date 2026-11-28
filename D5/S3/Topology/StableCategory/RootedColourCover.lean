@@ -37,6 +37,7 @@ open private categorical_union_of_disjoint_lower from
 open private glueInclusion glue_fence glue_inclusion glue_on_left glue_on_right from
   D5.S3.Topology.StableCategory.InheritedDepthConeAttachment
 open private categorical_of_endpoint from D5.S3.Topology.StableCategory.MovingAnchorMixedCone
+open private trans_fence from D5.S3.Topology.StableCategory.FacetClusterFold
 
 noncomputable section
 
@@ -46,9 +47,8 @@ section Posets
 
 variable {P : Type} [PartialOrder P] {R C : Set P}
 
-private theorem categorical_union_of_relative (hR : IsLowerSet R) (hC : IsLowerSet C)
-    (old : Categorical R) (localPath : RelativeOrderFence C R) :
-    Categorical (R ∪ C) := by
+private theorem relative_union_of_relative (hR : IsLowerSet R) (hC : IsLowerSet C)
+    (localPath : RelativeOrderFence C R) : RelativeOrderFence (R ∪ C) R := by
   obtain ⟨last, path, lands⟩ := localPath
   have idSub : R ⊆ R := Set.Subset.rfl
   have overlap : R ∩ C ⊆ R := Set.inter_subset_left
@@ -56,9 +56,7 @@ private theorem categorical_union_of_relative (hR : IsLowerSet R) (hC : IsLowerS
   have extended : FixedFence (FixedOrderMaps.inclusion (R ∪ C) R) glued := by
     rw [← glue_inclusion hR hC idSub overlap]
     exact glue_fence hR hC idSub overlap path
-  have fence : EqvGen (· ≤ ·) (OrderEmbedding.subtype (R ∪ C : Set P)).toOrderHom glued.val :=
-    map_fence (fun g : FixedOrderMaps (R ∪ C) R => g.val) (fun _ _ h => .rel _ _ h) extended
-  refine categorical_of_endpoint fence ?_ old
+  refine ⟨glued, extended, ?_⟩
   intro x
   change (glueInclusion hR hC idSub overlap last).val x ∈ R
   rcases x.property with hx | hx
@@ -66,6 +64,31 @@ private theorem categorical_union_of_relative (hR : IsLowerSet R) (hC : IsLowerS
     exact hx
   · rw [glue_on_right (hA := hR) (hB := hC) (hE := idSub) (hF := overlap) last x hx]
     exact lands ⟨x.val, hx⟩
+
+/-- Glue the local fence and continue the ambient contraction of the old region. -/
+private theorem categorical_union_of_relative (hR : IsLowerSet R) (hC : IsLowerSet C)
+    (old : Categorical R) (localPath : RelativeOrderFence C R) :
+    Categorical (R ∪ C) := by
+  obtain ⟨last, path, lands⟩ := relative_union_of_relative hR hC localPath
+  have fence : EqvGen (· ≤ ·) (OrderEmbedding.subtype (R ∪ C : Set P)).toOrderHom last.val :=
+    map_fence (fun g : FixedOrderMaps (R ∪ C) R => g.val) (fun _ _ h => .rel _ _ h) path
+  exact categorical_of_endpoint fence lands old
+
+private theorem relative_of_disjoint (apart : Disjoint R C) (cat : Categorical C)
+    {p : P} (hp : p ∈ R) (connected : ∀ x y : P, EqvGen (· ≤ ·) x y) :
+    RelativeOrderFence C R := by
+  obtain ⟨q, path⟩ := cat
+  have walk : EqvGen (· ≤ ·) (OrderHom.const C q) (OrderHom.const C p) :=
+    map_fence (OrderHom.const C) (fun _ _ h => .rel _ _ (fun _ => h)) (connected q p)
+  let fixed (f : C →o P) : FixedOrderMaps C R :=
+    ⟨f, fun s hs => (Set.disjoint_left.mp apart hs s.property).elim⟩
+  have lifted : FixedFence (fixed (OrderEmbedding.subtype C).toOrderHom)
+      (fixed (OrderHom.const C p)) :=
+    map_fence fixed (fun _ _ h => .rel _ _ h) (.trans _ _ _ path walk)
+  have start : fixed (OrderEmbedding.subtype C).toOrderHom =
+      FixedOrderMaps.inclusion C R := Subtype.ext rfl
+  rw [start] at lifted
+  exact ⟨fixed (OrderHom.const C p), lifted, fun _ => hp⟩
 
 end Posets
 
@@ -228,21 +251,24 @@ private theorem categorical_in_cone {A M : Complex V} (hM : M ≤ A) (a : V)
   exact ⟨p, .trans _ _ _ (.rel _ _ up) (.symm _ _ (.rel _ _ down))⟩
 
 /-- Peel the new colour region across a nonempty trace using faces of the main cone. -/
-private theorem cone_relative_fence {A R C M : Complex V} (d : SimplexGate R C)
-    (hM : M ≤ A) (gateM : d.gate ∈ M) (a : V) (cone : ∀ s ∈ M, insert a s ∈ M)
+private theorem cone_relative_fence_on {A R C M : Complex V} (gate : Finset V)
+    (shared : ∀ {s : Finset V}, s ∈ R → s ∈ C → s ⊆ gate)
+    (hM : M ≤ A) (a : V) (cone : ∀ s ∈ M, insert a s ∈ M)
     (label : V → Fin 2) (i : Fin 2)
     (inCone : ∀ s ∈ colourFaces A C label i, s.val ∈ M)
-    {b : V} (hb : b ∈ d.gate) (hbi : label b = i) :
+    {b : V} (hbi : label b = i)
+    (trace_lands : ∀ s ∈ colourFaces A C label i,
+      insert b (s.val ∩ gate) ∈ R ∧ insert b (s.val ∩ gate) ∈ M) :
     RelativeOrderFence (colourFaces A C label i) (colourFaces A R label i) := by
   classical
   let D := colourFaces A C label i
   let E := colourFaces A R label i
-  let trace (s : Finset V) := s ∩ d.gate
+  let trace (s : Finset V) := s ∩ gate
   have trace_mono : Monotone trace := fun _ _ h => Finset.inter_subset_inter h le_rfl
   have trace_le (s : Finset V) : trace s ⊆ s := Finset.inter_subset_left
   have cross (s t : D) (hst : s ≤ t) (hs : s.val ∈ E) : s.val.val ⊆ trace t.val.val := by
     intro x hx
-    exact Finset.mem_inter.mpr ⟨hst hx, d.shared_subset hs.1 s.property.1 hx⟩
+    exact Finset.mem_inter.mpr ⟨hst hx, shared hs.1 s.property.1 hx⟩
   let row (F : Finset V → Finset V) (hF : Monotone F)
       (keep : ∀ s, trace s ⊆ F s) (mem : ∀ s : D, F s.val.val ∈ M) :
       FixedOrderMaps D E := by
@@ -282,11 +308,7 @@ private theorem cone_relative_fence {A R C M : Complex V} (d : SimplexGate R C)
   let G (s : Finset V) := insert a (trace s)
   let H (s : Finset V) := insert b (trace s)
   let I (s : Finset V) := insert a (H s)
-  have Hsub (s : Finset V) : H s ⊆ d.gate :=
-    Finset.insert_subset_iff.mpr ⟨hb, Finset.inter_subset_right⟩
-  have Hne (s : Finset V) : (H s).Nonempty := ⟨b, Finset.mem_insert_self _ _⟩
-  have Hmem (s : D) : H s.val.val ∈ M :=
-    (M.isRelLowerSet_faces gateM).2 (Hsub _) (Hne _)
+  have Hmem (s : D) : H s.val.val ∈ M := (trace_lands s.val s.property).2
   have monoF : Monotone F := add_mono a
   have monoG : Monotone G := monoF.comp trace_mono
   have monoH : Monotone H := (add_mono b).comp trace_mono
@@ -341,11 +363,158 @@ private theorem cone_relative_fence {A R C M : Complex V} (d : SimplexGate R C)
     exact hs
   · change (last.val s).val ∈ colourComplex R (fun x => decide (label x = i))
     rw [last_val s hs]
-    refine ⟨(R.isRelLowerSet_faces d.old_mem).2 (Hsub _) (Hne _), ?_⟩
+    refine ⟨(trace_lands s.val s.property).1, ?_⟩
     intro x hx
     rcases Finset.mem_insert.mp hx with rfl | hx
     · exact decide_eq_true hbi
     · exact s.property.2 x (trace_le _ hx)
+
+private theorem cone_relative_fence {A R C M : Complex V} (d : SimplexGate R C)
+    (hM : M ≤ A) (gateM : d.gate ∈ M) (a : V) (cone : ∀ s ∈ M, insert a s ∈ M)
+    (label : V → Fin 2) (i : Fin 2)
+    (inCone : ∀ s ∈ colourFaces A C label i, s.val ∈ M)
+    {b : V} (hb : b ∈ d.gate) (hbi : label b = i) :
+    RelativeOrderFence (colourFaces A C label i) (colourFaces A R label i) := by
+  refine cone_relative_fence_on d.gate d.shared_subset hM a cone label i inCone hbi ?_
+  intro s _
+  have sub : insert b (s.val ∩ d.gate) ⊆ d.gate :=
+    Finset.insert_subset_iff.mpr ⟨hb, Finset.inter_subset_right⟩
+  have ne : (insert b (s.val ∩ d.gate)).Nonempty := ⟨b, Finset.mem_insert_self _ _⟩
+  exact ⟨(R.isRelLowerSet_faces d.old_mem).2 sub ne, (M.isRelLowerSet_faces gateM).2 sub ne⟩
+
+private def oppositeColour (i : Fin 2) : Fin 2 := if i = 0 then 1 else 0
+
+private theorem oppositeColour_ne (i : Fin 2) : oppositeColour i ≠ i := by
+  by_cases hi : i = 0
+  · subst i
+    change (if (0 : Fin 2) = 0 then (1 : Fin 2) else 0) ≠ 0
+    rw [ite_eq_left rfl]
+    intro h
+    have hv : (1 : ℕ) = 0 := congrArg Fin.val h
+    exact Nat.one_ne_zero hv
+  · simpa only [oppositeColour, ite_eq_right hi] using Ne.symm hi
+
+/-- Preserve the seed on the gate. If the two outside vertices cannot be made
+bichromatic, they both belong to the gate and a free ridge vertex takes their colour. -/
+private theorem choose_two_facet_colours {gate ridge : Finset V} {x y : V}
+    (hcard : gate.card < ridge.card + 2)
+    (hx : x ∉ ridge) (hy : y ∉ ridge) (hxy : x ≠ y) (seed : V → Fin 2) :
+    ∃ label : V → Fin 2, (∀ z ∈ gate, label z = seed z) ∧
+      (label x ≠ label y ∨
+        (x ∈ gate ∧ y ∈ gate ∧ ∃ r ∈ ridge, label r = label x)) := by
+  classical
+  have change_one {u v : V} (hu : u ∉ gate) (huv : u ≠ v) :
+      ∃ label : V → Fin 2, (∀ z ∈ gate, label z = seed z) ∧ label u ≠ label v := by
+    let label (z : V) := if z = u then oppositeColour (seed v) else seed z
+    refine ⟨label, fun z hz => ite_eq_right (fun e : z = u => hu (e ▸ hz)), ?_⟩
+    have label_u : label u = oppositeColour (seed v) := ite_eq_left rfl
+    have label_v : label v = seed v := ite_eq_right huv.symm
+    rw [label_u, label_v]
+    exact oppositeColour_ne (seed v)
+  by_cases hxG : x ∈ gate
+  · by_cases hyG : y ∈ gate
+    · by_cases different : seed x ≠ seed y
+      · exact ⟨seed, fun _ _ => rfl, Or.inl different⟩
+      · have free : ¬ ridge ⊆ gate := by
+          intro sub
+          have count : (insert x (insert y ridge)).card ≤ gate.card :=
+            Finset.card_le_card
+              (Finset.insert_subset_iff.mpr
+                ⟨hxG, Finset.insert_subset_iff.mpr ⟨hyG, sub⟩⟩)
+          have hx' : x ∉ insert y ridge := fun h => (Finset.mem_insert.mp h).elim hxy hx
+          rw [Finset.card_insert_of_notMem hx', Finset.card_insert_of_notMem hy] at count
+          exact (not_le_of_gt hcard) (by simpa only [Nat.add_assoc] using count)
+        obtain ⟨r, hr, hrG⟩ := Finset.not_subset.mp free
+        let label (z : V) := if z = r then seed x else seed z
+        have agree (z : V) (hz : z ∈ gate) : label z = seed z :=
+          ite_eq_right (fun e : z = r => hrG (e ▸ hz))
+        refine ⟨label, agree, Or.inr ⟨hxG, hyG, r, hr, ?_⟩⟩
+        exact (show label r = seed x from ite_eq_left rfl).trans (agree x hxG).symm
+    · obtain ⟨label, agree, different⟩ := change_one hyG hxy.symm
+      exact ⟨label, agree, Or.inl different.symm⟩
+  · obtain ⟨label, agree, different⟩ := change_one hxG hxy
+    exact ⟨label, agree, Or.inl different⟩
+
+private theorem mem_two_facet_interface {R C : Complex V} {s ridge : Finset V} {x y : V}
+    (hx : x ∉ ridge) (hy : y ∉ ridge) (hxy : x ≠ y)
+    (interface : R ⊓ C = simplex (insert x ridge) ⊔ simplex (insert y ridge)) :
+    s ∈ R ⊓ C ↔ s.Nonempty ∧ s ⊆ insert x (insert y ridge) ∧ ¬ (x ∈ s ∧ y ∈ s) := by
+  rw [interface]
+  change ((s.Nonempty ∧ s ⊆ insert x ridge) ∨ (s.Nonempty ∧ s ⊆ insert y ridge)) ↔ _
+  constructor
+  · rintro (⟨hs, sub⟩ | ⟨hs, sub⟩)
+    · refine ⟨hs, sub.trans (Finset.insert_subset_insert x
+        (fun _ hz => Finset.mem_insert_of_mem hz)), fun h => ?_⟩
+      exact hy ((Finset.mem_insert.mp (sub h.2)).resolve_left hxy.symm)
+    · refine ⟨hs, sub.trans (fun _ hz => Finset.mem_insert_of_mem hz), fun h => ?_⟩
+      exact hx ((Finset.mem_insert.mp (sub h.1)).resolve_left hxy)
+  · rintro ⟨hs, sub, pair⟩
+    by_cases hxs : x ∈ s
+    · refine Or.inl ⟨hs, fun z hz => ?_⟩
+      rcases Finset.mem_insert.mp (sub hz) with hzx | hz'
+      · exact Finset.mem_insert.mpr (Or.inl hzx)
+      · rcases Finset.mem_insert.mp hz' with hzy | hzr
+        · exact (pair ⟨hxs, hzy ▸ hz⟩).elim
+        · exact Finset.mem_insert_of_mem hzr
+    · exact Or.inr ⟨hs, fun _ hz =>
+        (Finset.mem_insert.mp (sub hz)).resolve_left (fun e => hxs (e ▸ hz))⟩
+
+/-- A seed on a face smaller than the union of the two facet supports extends
+so that each nonempty colour trace has an apex. Adjoining that apex to the
+restriction of any new monochromatic face gives a face of the interface,
+including when the restriction is empty. -/
+theorem exists_two_facet_trace_colouring {R C : PreAbstractSimplicialComplex V}
+    {gate ridge : Finset V} {x y : V} (gateR : gate ∈ R)
+    (hcard : gate.card < ridge.card + 2) (hx : x ∉ ridge) (hy : y ∉ ridge) (hxy : x ≠ y)
+    (interface : R ⊓ C = simplex (insert x ridge) ⊔ simplex (insert y ridge))
+    (seed : V → Fin 2) :
+    ∃ label : V → Fin 2, (∀ z ∈ gate, label z = seed z) ∧
+      ∀ i : Fin 2, (∃ b ∈ insert x (insert y ridge), label b = i) →
+        ∃ b ∈ insert x (insert y ridge), label b = i ∧
+          ∀ s ∈ C, (∀ z ∈ s, label z = i) →
+            insert b (s ∩ insert x (insert y ridge)) ∈ R ⊓ C := by
+  classical
+  obtain ⟨label, agree, choice⟩ := choose_two_facet_colours hcard hx hy hxy seed
+  let support := insert x (insert y ridge)
+  refine ⟨label, agree, ?_⟩
+  intro i present
+  obtain ⟨b, hb, hbi, ridge_if_both⟩ :
+      ∃ b ∈ support, label b = i ∧ (label x = i ∧ label y = i → b ∈ ridge) := by
+    by_cases both : label x = i ∧ label y = i
+    · rcases choice with different | ⟨_, _, r, hr, hri⟩
+      · exact (different (both.1.trans both.2.symm)).elim
+      · exact ⟨r, Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hr),
+          hri.trans both.1, fun _ => hr⟩
+    · obtain ⟨b, hb, hbi⟩ := present
+      exact ⟨b, hb, hbi, fun h => (both h).elim⟩
+  refine ⟨b, hb, hbi, fun s hs mono => ?_⟩
+  let t := insert b (s ∩ support)
+  have t_mono (z : V) (hz : z ∈ t) : label z = i := by
+    rcases Finset.mem_insert.mp hz with rfl | hz
+    · exact hbi
+    · exact mono z (Finset.mem_inter.mp hz).1
+  apply (mem_two_facet_interface hx hy hxy interface).mpr
+  refine ⟨⟨b, Finset.mem_insert_self _ _⟩,
+    Finset.insert_subset_iff.mpr ⟨hb, Finset.inter_subset_right⟩, ?_⟩
+  rintro ⟨hxt, hyt⟩
+  have both := And.intro (t_mono x hxt) (t_mono y hyt)
+  rcases choice with different | ⟨hxG, hyG, _⟩
+  · exact different (both.1.trans both.2.symm)
+  · have hbr : b ∈ ridge := ridge_if_both both
+    have hxs : x ∈ s := (Finset.mem_inter.mp
+      ((Finset.mem_insert.mp hxt).resolve_left (fun e => hx (e.symm ▸ hbr)))).1
+    have hys : y ∈ s := (Finset.mem_inter.mp
+      ((Finset.mem_insert.mp hyt).resolve_left (fun e => hy (e.symm ▸ hbr)))).1
+    let edge : Finset V := {x, y}
+    have edge_ne : edge.Nonempty := ⟨x, Finset.mem_insert_self _ _⟩
+    have edge_sub {u : Finset V} (hxu : x ∈ u) (hyu : y ∈ u) : edge ⊆ u :=
+      Finset.insert_subset_iff.mpr ⟨hxu, Finset.singleton_subset_iff.mpr hyu⟩
+    have edge_mem : edge ∈ R ⊓ C :=
+      ⟨(R.isRelLowerSet_faces gateR).2 (edge_sub hxG hyG) edge_ne,
+        (C.isRelLowerSet_faces hs).2 (edge_sub hxs hys) edge_ne⟩
+    have excluded := (mem_two_facet_interface hx hy hxy interface).mp edge_mem
+    exact excluded.2.2 ⟨Finset.mem_insert_self _ _,
+      Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩
 
 /-- Extend the retained labelling across a cone with one missing edge.
 Both monochromatic regions of the new piece lie in the main cone. -/
@@ -371,17 +540,7 @@ theorem ConeWithEdge.extend_colours {A R C : PreAbstractSimplicialComplex V}
   have hxC : ({x} : Finset V) ∈ C :=
     singleton_mem w.edge_mem (hedge'.symm ▸ Finset.mem_insert_self x ({y} : Finset V))
   have hxR : ({x} : Finset V) ∉ R := fun hx => hxgate (d.shared x hx hxC)
-  let opposite (i : Fin 2) : Fin 2 := if i = 0 then 1 else 0
-  have opposite_ne (i : Fin 2) : opposite i ≠ i := by
-    by_cases hi : i = 0
-    · subst i
-      change (if (0 : Fin 2) = 0 then (1 : Fin 2) else 0) ≠ 0
-      rw [ite_eq_left rfl]
-      intro h
-      have hv : (1 : ℕ) = 0 := congrArg Fin.val h
-      exact Nat.one_ne_zero hv
-    · simpa only [opposite, ite_eq_right hi] using Ne.symm hi
-  let label (z : V) := if z = x then opposite (old y) else old z
+  let label (z : V) := if z = x then oppositeColour (old y) else old z
   refine ⟨label, ?_, ?_⟩
   · intro z hz
     have hzx : z ≠ x := fun eq => hxR (eq ▸ hz)
@@ -393,9 +552,107 @@ theorem ConeWithEdge.extend_colours {A R C : PreAbstractSimplicialComplex V}
     have hx : label x = i := of_decide_eq_true (hs.2 x (he (Finset.mem_insert_self _ _)))
     have hy : label y = i :=
       of_decide_eq_true (hs.2 y (he (Finset.mem_insert_of_mem (Finset.mem_singleton_self _))))
-    have hlabelx : label x = opposite (old y) := ite_eq_left rfl
+    have hlabelx : label x = oppositeColour (old y) := ite_eq_left rfl
     have hlabely : label y = old y := ite_eq_right hxy.symm
-    exact opposite_ne (old y) (hlabelx.symm.trans (hx.trans (hy.symm.trans hlabely)))
+    exact oppositeColour_ne (old y) (hlabelx.symm.trans (hx.trans (hy.symm.trans hlabely)))
+
+/-- Extend any binary colouring of the prescribed face across two cones
+with a two-facet interface. Each colour has an ambient categorical fence,
+and a colour present on the prescribed face has a fence into its trace
+there, fixing it pointwise. The four-vertex ridge and five-vertex prescribed
+face satisfy the stated cardinal bound. -/
+theorem two_cones_extend_colours {R C : PreAbstractSimplicialComplex V}
+    {gate ridge : Finset V} {x y a c : V}
+    (gateR : gate ∈ R) (hcard : gate.card < ridge.card + 2)
+    (hx : x ∉ ridge) (hy : y ∉ ridge) (hxy : x ≠ y)
+    (interface : R ⊓ C = simplex (insert x ridge) ⊔ simplex (insert y ridge))
+    (coneR : ∀ s ∈ R, insert a s ∈ R) (coneC : ∀ s ∈ C, insert c s ∈ C)
+    (seed : V → Fin 2) :
+    ∃ label : V → Fin 2, (∀ z ∈ gate, label z = seed z) ∧
+      ∀ i : Fin 2,
+        ((∃ b ∈ gate, label b = i) →
+          RelativeOrderFence (colourFaces (R ⊔ C) (R ⊔ C) label i)
+            (colourFaces (R ⊔ C) (simplex gate) label i)) ∧
+        Categorical (colourFaces (R ⊔ C) (R ⊔ C) label i) := by
+  classical
+  obtain ⟨label, agree, trace⟩ := exists_two_facet_trace_colouring gateR hcard hx hy hxy
+    interface seed
+  let A := R ⊔ C
+  have hR : R ≤ A := le_sup_left
+  have hC : C ≤ A := le_sup_right
+  have shared {s : Finset V} (hsR : s ∈ R) (hsC : s ∈ C) : s ⊆ insert x (insert y ridge) :=
+    ((mem_two_facet_interface hx hy hxy interface).mp ⟨hsR, hsC⟩).2.1
+  have common : ({x} : Finset V) ∈ R ⊓ C :=
+    (mem_two_facet_interface hx hy hxy interface).mpr
+      ⟨Finset.singleton_nonempty x, Finset.singleton_subset_iff.mpr (Finset.mem_insert_self _ _),
+        fun h => hxy (Finset.mem_singleton.mp h.2).symm⟩
+  have tipR : ({a} : Finset V) ∈ R :=
+    singleton_mem (coneR _ gateR) (Finset.mem_insert_self _ _)
+  have tipC : ({c} : Finset V) ∈ C :=
+    singleton_mem (coneC _ common.2) (Finset.mem_insert_self _ _)
+  let p : Face A := ⟨{x}, hR common.1⟩
+  have reach {M : Complex V} (hM : M ≤ A) {d : V} (tip : ({d} : Finset V) ∈ M)
+      (cone : ∀ s ∈ M, insert d s ∈ M) {s : Face A}
+      (hs : s.val ∈ M) (hp : p.val ∈ M) : EqvGen (· ≤ ·) s p := by
+    obtain ⟨q, path⟩ := categorical_in_cone (D := facesIn A M) hM d tip cone (fun _ h => h)
+    have go (t : facesIn A M) : EqvGen (· ≤ ·) t.val q :=
+      map_fence (fun f : facesIn A M →o Face A => f t)
+        (fun _ _ h => .rel _ _ (OrderHom.le_def.mp h t)) path
+    exact .trans _ _ _ (go ⟨s, hs⟩) (.symm _ _ (go ⟨p, hp⟩))
+  have to_common (s : Face A) : EqvGen (· ≤ ·) s p := by
+    rcases (show s.val ∈ R ∨ s.val ∈ C from s.property) with hs | hs
+    · exact reach hR tipR coneR hs common.1
+    · exact reach hC tipC coneC hs common.2
+  have connected (s t : Face A) : EqvGen (· ≤ ·) s t :=
+    .trans _ _ _ (to_common s) (.symm _ _ (to_common t))
+  let simplexGate : SimplexGate (simplex gate) R :=
+    ⟨gate, ⟨(R.isRelLowerSet_faces gateR).1, le_rfl⟩, gateR,
+      fun _ h _ => Finset.singleton_subset_iff.mp h.2⟩
+  refine ⟨label, agree, ?_⟩
+  intro i
+  let D := colourFaces A R label i
+  let N := colourFaces A C label i
+  let E := colourFaces A (simplex gate) label i
+  have lowerD : IsLowerSet D := colourFaces_lower _ _ _ _
+  have lowerN : IsLowerSet N := colourFaces_lower _ _ _ _
+  have sub : E ⊆ D := by
+    intro s hs
+    have h : s.val ∈ simplex gate := hs.1
+    exact ⟨(R.isRelLowerSet_faces gateR).2 h.2 h.1, hs.2⟩
+  have catD : Categorical D := categorical_in_cone hR a tipR coneR (fun _ hs => hs.1)
+  have catN : Categorical N := categorical_in_cone hC c tipC coneC (fun _ hs => hs.1)
+  have finish {b : V} (hb : b ∈ gate) (hbi : label b = i)
+      (move : RelativeOrderFence N D) : RelativeOrderFence (D ∪ N) E :=
+    trans_fence sub (relative_union_of_relative lowerD lowerN move)
+      (cone_relative_fence simplexGate hR simplexGate.new_mem a coneR label i
+        (fun _ hs => hs.1) (show b ∈ simplexGate.gate from hb) hbi)
+  change ((∃ b ∈ gate, label b = i) →
+    RelativeOrderFence (colourFaces A (R ⊔ C) label i) E) ∧
+    Categorical (colourFaces A (R ⊔ C) label i)
+  rw [colourFaces_sup]
+  by_cases present : ∃ b ∈ insert x (insert y ridge), label b = i
+  · obtain ⟨b, _, hbi, apex⟩ := trace i present
+    have move : RelativeOrderFence N D := by
+      refine cone_relative_fence_on (insert x (insert y ridge)) shared
+        hC c coneC label i (fun _ hs => hs.1) hbi ?_
+      intro s hs
+      exact apex _ hs.1 (fun z hz => of_decide_eq_true (hs.2 z hz))
+    refine ⟨?_, categorical_union_of_relative lowerD lowerN catD move⟩
+    rintro ⟨d, hd, hdi⟩
+    exact finish hd hdi move
+  · have apart : Disjoint D N := by
+      apply Set.disjoint_left.mpr
+      intro s hsD hsN
+      obtain ⟨z, hz⟩ := (A.isRelLowerSet_faces s.property).1
+      exact present ⟨z, shared hsD.1 hsN.1 hz, of_decide_eq_true (hsD.2 z hz)⟩
+    refine ⟨?_, categorical_union_of_disjoint_lower lowerD lowerN apart connected catD catN⟩
+    rintro ⟨b, hb, hbi⟩
+    let anchor : Face A := ⟨{b}, hR (singleton_mem gateR hb)⟩
+    have hanchor : anchor ∈ D := by
+      refine ⟨singleton_mem gateR hb, ?_⟩
+      intro z hz
+      exact decide_eq_true ((congrArg label (Finset.mem_singleton.mp hz)).trans hbi)
+    exact finish hb hbi (relative_of_disjoint apart catN hanchor connected)
 
 private theorem attachment_extend {A R C : Complex V} (d : Attachment R C)
     (hC : C ≤ A) (connected : ∀ x y : Face A, EqvGen (· ≤ ·) x y)
