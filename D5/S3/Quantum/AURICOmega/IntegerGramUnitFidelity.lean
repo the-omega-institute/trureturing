@@ -10,6 +10,7 @@ module
 
 import OmegaBuild.Commands
 public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.Ring.Abs
 meta import Mathlib.Tactic.Linarith
 meta import Mathlib.Tactic.Ring
 
@@ -39,8 +40,10 @@ theorem exists_integer_gram_gap_iff (B : ℤ) (hB : 0 < B) (d : ℚ) :
   · rintro ⟨a, b, _, _, _, _, hgap, hprobe⟩
     have habs : |B| ≤ B := by simp [abs_of_pos hB]
     have hnegabs : |-B| ≤ B := by simpa only [abs_neg] using habs
-    have hp := hprobe B (-B) 1 habs hnegabs (by simpa using hB1)
-    have hm := hprobe B (-B) (-1) habs hnegabs (by simpa using hB1)
+    have hposOne : |(1 : ℤ)| ≤ B := by rw [abs_of_nonneg (by norm_num)]; exact hB1
+    have hnegOne : |(-1 : ℤ)| ≤ B := by rw [abs_neg]; exact hposOne
+    have hp := hprobe B (-B) 1 habs hnegabs hposOne
+    have hm := hprobe B (-B) (-1) habs hnegabs hnegOne
     push_cast at hp hm
     refine ⟨hgap ▸ abs_nonneg _, ?_⟩
     rw [← hgap]
