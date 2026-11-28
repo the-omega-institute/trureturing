@@ -31,3 +31,8 @@ In §5 on p. 25 the authors ask “Does the equality
 imply that Condition 3.2 holds?”
 
 Page numbers refer to [arXiv:2510.06650v1](https://arxiv.org/pdf/2510.06650v1#page=25).
+
+## Verified locator
+
+- [Version of record](https://doi.org/10.1016/j.laa.2026.02.034)
+- [arXiv:2510.06650v1](https://arxiv.org/abs/2510.06650v1)
