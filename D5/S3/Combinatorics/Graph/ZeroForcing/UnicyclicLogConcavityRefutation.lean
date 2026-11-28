@@ -1,12 +1,13 @@
 /- GID: D5/S3/Combinatorics/Graph/ZeroForcing/UnicyclicLogConcavityRefutation
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/ZeroForcing/UnicyclicLogConcavityRefutation
-   mirror-E: none(waiver:open-problem-resolution-has-no-escape-mirror)
+   mirror-E: none(waiver:designated-refutation-result)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite]
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/ZeroForcing/UnicyclicLogConcavityRefutation.claim; result=D5/S3/Combinatorics/Graph/ZeroForcing/UnicyclicLogConcavityRefutation.result; claim=D5/S3/Combinatorics/Graph/ZeroForcing/UnicyclicLogConcavityRefutation.claim
    digest: A six-cycle with two leaves at one vertex and one at its opposite vertex refutes connected zero-forcing log-concavity. -/
 
 import D5.S3.Combinatorics.Graph.ZeroForcing.ConnectedForcingCrossingRefutation
+import D5.S3.Combinatorics.Graph.ZeroForcing.ContingentThreshold
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 
@@ -18,7 +19,7 @@ namespace D5.S3.Combinatorics.Graph.ZeroForcing.UnicyclicLogConcavityRefutation
 open SimpleGraph
 open ConnectedForcingCrossingRefutation (connectedForcing coefficient)
 open D5.S3.Combinatorics.GeneralizedPetersen.ZeroForcingThree
-open D5.S3.Combinatorics.GeneralizedPetersen.ZeroForcingThreeFinite (IsFort finiteNeighbors)
+open D5.S3.Combinatorics.GeneralizedPetersen.ZeroForcingThreeFinite (IsFort)
 
 private def unicyclic {V : Type*} (G : SimpleGraph V) : Prop :=
   G.Connected ∧ ∃ v : V, ∃ p : G.Walk v v, p.IsCycle ∧
@@ -124,30 +125,9 @@ private theorem zeroForcing_iff_hitsForts (S : Finset (Fin 9)) :
   · intro hz F hd
     obtain ⟨v, hv⟩ := (forts_valid F).1
     exact IsFort.not_black_of_disjoint graph S F.val (forts_valid F) hd hv (hz v)
-  · intro hh v
-    by_contra hv
-    let F := Finset.univ.filter fun x => ¬ Black graph (S : Set (Fin 9)) x
-    have memF (x : Fin 9) : x ∈ F ↔ ¬ Black graph (S : Set (Fin 9)) x := by
-      simp [F]
-    have hF : IsFort graph F := by
-      refine ⟨⟨v, (memF v).2 hv⟩, ?_⟩
-      intro u hu hcard
-      obtain ⟨w, hw⟩ := Finset.card_eq_one.mp hcard
-      have hw' : w ∈ finiteNeighbors graph u ∩ F := by rw [hw]; simp
-      have huw : graph.Adj u w := by
-        simpa [finiteNeighbors] using (Finset.mem_inter.mp hw').1
-      apply (memF w).1 (Finset.mem_inter.mp hw').2
-      refine Black.force (not_not.mp (fun h => hu ((memF u).2 h))) huw ?_
-      intro x hux hxw
-      by_contra hx
-      have hm : x ∈ finiteNeighbors graph u ∩ F :=
-        Finset.mem_inter.mpr ⟨by simp [finiteNeighbors, hux], (memF x).2 hx⟩
-      rw [hw, Finset.mem_singleton] at hm
-      exact hxw hm
-    have hd : Disjoint S F := by
-      refine Finset.disjoint_left.mpr ?_
-      intro x hx hf
-      exact (memF x).1 hf (Black.init hx)
+  · intro hh
+    by_contra hz
+    obtain ⟨F, hF, hd⟩ := ContingentThreshold.closure_complement_fort graph S hz
     obtain ⟨H, hH⟩ := forts_cover F hF
     exact hh H (Finset.disjoint_of_subset_right hH hd)
 
