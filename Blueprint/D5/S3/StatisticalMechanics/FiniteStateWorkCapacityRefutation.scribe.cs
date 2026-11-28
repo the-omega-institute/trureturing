@@ -34,12 +34,12 @@ internal sealed class FiniteStateWorkCapacityRefutationDocument : IScribeDocumen
                 + "The formula uses the natural-number values of i and j."),
             Model("finite-time-engine", "Engine", "Finite-time engine and initialization",
                 new Formula.Aligned([
-                    Seq(L, Colon, Sp, Naturals, Comma, Quad, Memory, Colon, Sp, Call("Fin", L),
+                    Seq(L, Colon, Sp, Naturals, Comma, Quad, Sp, Memory, Colon, Sp, Call("Fin", L),
                         Sp, To, Sp, At(Name("Type"), F.Id("u"))),
                     Seq(At(G, R), Colon, Sp, Call("Generator", Seq(BlocksOfLength, Sp, Times, Sp, App(Memory, R))),
-                        Comma, Quad, At(Tau, R), Colon, Sp, Reals, Comma, Quad, D(0), Sp, Le, Sp, At(Tau, R)),
-                    Seq(Mu, Colon, Sp, Memories, Sp, To, Sp, Reals, Comma, Quad,
-                        D(0), Sp, Le, Sp, App(Mu, State), Comma, Quad,
+                        Comma, Quad, Sp, At(Tau, R), Colon, Sp, Reals, Comma, Quad, Sp, D(0), Sp, Le, Sp, At(Tau, R)),
+                    Seq(Mu, Colon, Sp, Memories, Sp, To, Sp, Reals, Comma, Quad, Sp,
+                        D(0), Sp, Le, Sp, App(Mu, State), Comma, Quad, Sp,
                         Equal(Seq(At(Sum, State), Sp, App(Mu, State)), D(1)))
                 ]),
                 "The alphabet is finite with decidable equality and the block length is m. The "

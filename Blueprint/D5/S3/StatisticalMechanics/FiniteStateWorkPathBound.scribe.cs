@@ -22,7 +22,7 @@ internal sealed class FiniteStateWorkPathBoundDocument : IScribeDocumentDefiniti
                 + "Sum over the outgoing block c. The indices u and v are incoming and outgoing memory states."),
             Model("physical-cycle", "Cycle", "Physical cycle",
                 Rows(Seq(K, Colon, Sp, RealMatrix(X), Comma, Sp, Energy, Colon, Sp, X, Sp, To, Sp, Reals),
-                    Seq(D(0), Sp, Le, Sp, Entry(K, XState, Y), Comma, Quad,
+                    Seq(D(0), Sp, Le, Sp, Entry(K, XState, Y), Comma, Quad, Sp,
                         Equal(SumOver(Y, Entry(K, XState, Y)), D(1)))),
                 "The state type X is finite with decidable equality. A cycle has a nonnegative "
                 + "row-stochastic kernel K and a real dimensionless energy e. The kernel conditions "
@@ -62,7 +62,7 @@ internal sealed class FiniteStateWorkPathBoundDocument : IScribeDocumentDefiniti
                             Stages, Sp, Plus, Plus, Sp, Call("tapeCycles", Stages, Tape))),
                     Seq(Equal(Entry(Sub(K, Op("load")), XState, Y),
                             new Formula.Subscript(D(1), Equal(Y, Pair(B, Sub(XState, D(2)))))),
-                        Comma, Quad, Equal(App(Sub(Energy, Op("load")), XState), D(0)))),
+                        Comma, Quad, Sp, Equal(App(Sub(Energy, Op("load")), XState), D(0)))),
                 "For finite decidable block and memory types, each input block b inserts a deterministic "
                 + "load before the list of stages. The load fixes the memory coordinate and has zero energy "
                 + "at every state. The two plus signs denote list concatenation."),
@@ -117,13 +117,13 @@ internal sealed class FiniteStateWorkPathBoundDocument : IScribeDocumentDefiniti
             Model("lifted-ratchet", "lift", "Ratchet on active coordinates",
                 Rows(Seq(Equal(Entry(Sub(K, Op("lift")), XState, Y),
                             Seq(Entry(K, Alpha, Beta), Sp, Cdot, Sp, Sub(D(1), Equal(Iota, Kappa)))),
-                        Comma, Quad, Equal(App(Sub(Energy, Op("lift")), XState), App(Energy, Alpha))),
+                        Comma, Quad, Sp, Equal(App(Sub(Energy, Op("lift")), XState), App(Energy, Alpha))),
                     Equal(Sub(DeltaLower, Op("lift")), DeltaLower)),
                 "Given a ratchet on X and a splitting equivalence from block and memory pairs to X × Y, "
                 + "write the images of x and y as (α,ι) and (β,κ). All coordinate types are finite with "
                 + "decidable equality. The lifted kernel uses the indicator of equal inactive coordinates."),
             Model("finite-gibbs-generator", "Generator", "Finite Gibbs-reversible generator",
-                Rows(Seq(Q, Colon, Sp, RealMatrix(X), Comma, Quad, Energy, Colon, Sp, X, Sp, To, Sp, Reals),
+                Rows(Seq(Q, Colon, Sp, RealMatrix(X), Comma, Quad, Sp, Energy, Colon, Sp, X, Sp, To, Sp, Reals),
                     Seq(XState, Sp, Neq, Sp, Y, Sp, Implies, Sp, D(0), Sp, Le, Sp, Entry(Q, XState, Y)),
                     Equal(SumOver(Y, Entry(Q, XState, Y)), D(0)), Balance(Q)),
                 "The state type is finite with decidable equality. A generator has real rates Q "
