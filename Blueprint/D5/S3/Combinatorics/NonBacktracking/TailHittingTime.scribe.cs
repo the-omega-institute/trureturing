@@ -8,7 +8,8 @@ internal sealed class TailHittingTimeDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/NonBacktracking/TailHittingTime.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/breenkemptonknudsonshumway2026nonbacktracking");
+        LibraryNoteRef.Create("D5/L/Estimation/breenkemptonknudsonshumway2026nonbacktracking");
+    private static readonly AssessedProvenance PaperDefinition = AssessedProvenance.FromLiterature(Source);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Equality of the two vertex Kemeny constants forces locally uniform return times.",
@@ -16,7 +17,7 @@ internal sealed class TailHittingTimeDocument : IScribeDocumentDefinition
         Blocks(
             Paragraph(Text("Breen, Kempton, Knudson and Shumway start the arc chain at the ordered edge (X₀,X₁). The vertex at time k is the tail of the dart (Xₖ,Xₖ₊₁). Definition 3.1 uses the expected first visit, including time zero, averaged over outgoing starting darts. Condition 3.2 uses the positive return after a specified first edge.")),
             Definition("transition", "Uniform non-backtracking transition",
-                "From a dart a, a dart b has weight 1/(degree(a.snd) − 1) if b.fst = a.snd and b differs from the reverse of a. Every other transition has weight zero."),
+                "From a dart a, a dart b has weight 1/(degree(a.snd) − 1) if b.fst = a.snd and b differs from the reverse of a. Every other transition has weight zero.", PaperDefinition),
             Definition("firstTail", "Censored first tail visit",
                 "For horizon zero, the censored time is zero. At horizon n+1 it is zero if the starting tail equals the target, and otherwise one plus the censored time of the remaining horizon-n path from the next dart. This counts the first tail visit, truncated at the horizon."),
             Definition("truncatedMean", "Expected censored time",
@@ -32,21 +33,21 @@ internal sealed class TailHittingTimeDocument : IScribeDocumentDefinition
             Definition("dirichlet", "Dirichlet matrix",
                 "Subtract the transition matrix with its target-fibre rows set to zero from the identity matrix."),
             Definition("stationary", "Uniform stationary matrix",
-                "Every entry is the reciprocal of the number of darts."),
+                "Every entry is the reciprocal of the number of darts.", PaperDefinition),
             Definition("fundamental", "Arc fundamental matrix",
-                "Take the inverse of the identity minus the transition matrix plus the uniform stationary matrix."),
+                "Take the inverse of the identity minus the transition matrix plus the uniform stationary matrix.", PaperDefinition),
             Definition("tailIndicator", "Target fibre indicator",
                 "This function is one on darts with the given tail and zero on all other darts."),
             Definition("vertexMass", "Stationary vertex mass",
-                "Divide the vertex degree by the number of darts, which is twice the number of undirected edges."),
+                "Divide the vertex degree by the number of darts, which is twice the number of undirected edges.", PaperDefinition),
             Definition("vertexMeans", "Vertex first-hit means",
                 "For vertices u and v, average the means of first hitting the tail fibre at v over all darts with tail u. The number of such darts is the degree of u."),
             Definition("vertexFundamental", "Vertex projection of the fundamental matrix",
-                "For vertices u and v, pair the outgoing fibre indicator at u with the arc fundamental matrix applied to the outgoing fibre indicator at v. Divide by the degree of u. This is the algebraic expression D⁻¹ T Zₑ Tᵀ in Definition 3.6."),
+                "For vertices u and v, pair the outgoing fibre indicator at u with the arc fundamental matrix applied to the outgoing fibre indicator at v. Divide by the degree of u. This is the algebraic expression D⁻¹ T Zₑ Tᵀ in Definition 3.6.", PaperDefinition),
             Definition("hittingKemeny", "Hitting-time Kemeny constant",
-                "Average the vertex first-hit means over the starting and target vertices, weighting both by their stationary vertex masses."),
+                "Average the vertex first-hit means over the starting and target vertices, weighting both by their stationary vertex masses.", PaperDefinition),
             Definition("traceKemeny", "Fundamental-matrix Kemeny constant",
-                "Sum the diagonal entries of the vertex projection and subtract one."),
+                "Sum the diagonal entries of the vertex projection and subtract one.", PaperDefinition),
             Describe.Lean(DescribeId.Create("nbtail-dirichlet-theorem"), DeclarationHandle.Create(Prefix + "hitting_time_dirichlet"),
                 H("The finite first-visit mean and the Dirichlet system"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
@@ -66,9 +67,9 @@ internal sealed class TailHittingTimeDocument : IScribeDocumentDefinition
                     Paragraph(Text("For each target, center the conditional return times on its outgoing fibre at the reciprocal of its stationary vertex mass, and extend the resulting vector by zero. It has total sum zero. If that vector is u, the contribution of this target to the Kemeny difference equals the pairing of u with the arc fundamental matrix applied to u, multiplied by degree(v) divided by the squared dart count times (degree(v) − 1). The coefficient is positive. Reversal and the exclusion of the reverse dart give the fibre identity. The energy identity shows that each such pairing is nonnegative and can vanish only when the centered vector is zero. Thus equality of the Kemeny constants forces the return times to be constant on every outgoing fibre. The argument uses the algebraic projection in Definition 3.6 and includes periodic dart chains."))),
                 DescribeRole.Theorem))));
 
-    private static DocumentBlock Definition(string name, string title, string prose) =>
+    private static DocumentBlock Definition(string name, string title, string prose, AssessedProvenance? provenance = null) =>
         Describe.Lean(DescribeId.Create("nbtail-" + name.ToLowerInvariant()), DeclarationHandle.Create(Prefix + name),
-            H(title), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+            H(title), StatementSource.WithoutFormula(), provenance ?? AssessedProvenance.FromRepo(Source),
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
 
     private static Formula QuestionTwoFormula()
