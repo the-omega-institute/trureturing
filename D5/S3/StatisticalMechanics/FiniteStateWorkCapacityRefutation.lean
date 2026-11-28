@@ -534,15 +534,20 @@ theorem constant_capacity [Nonempty A] (hA : 1 < Fintype.card A) (a : A) :
   exact hz.not_ge ((EReal.coe_le_coe (hcoef.le.trans hcomp)).trans (hrate.trans houter))
 
 /-- The Section 9 question across all finite alphabets of size at least two. -/
-def claim : Prop :=
+private def claimAtUniverse : Prop :=
   ∃ (A : Type u) (f : Fintype A) (d : DecidableEq A) (n : Nonempty A),
     @Fintype.card A f > 1 ∧ @AttainsCapacity A f d n
 
-/-- No fixed finite-time engine attains capacity on every deterministic tape. -/
-theorem result : ¬ claim.{u} := by
+private theorem resultAtUniverse : ¬ claimAtUniverse.{u} := by
   rintro ⟨A, f, d, n, hA, hE⟩
   let a : A := Classical.choice n
   exact @not_attainsCapacity_of_constant A f d n hA a (@constant_capacity A f d n hA a).ge hE
+
+/-- The closed Section 9 existential on finite alphabets. -/
+def claim : Prop := claimAtUniverse.{0}
+
+/-- No fixed finite-time engine attains capacity on every deterministic tape. -/
+theorem result : ¬ claim := resultAtUniverse.{0}
 
 end Capacity
 
