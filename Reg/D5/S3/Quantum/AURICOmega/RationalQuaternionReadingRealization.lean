@@ -32,17 +32,18 @@ private abbrev arena : Arena where
   Law R := ∀ (t d : ℚ) (_ : 0 ≤ t) (_ : R.readout () () d ≤ 1 - t),
     ∃ (G : Type) (_ : Group G) (K : G → G → ℚ),
       IsSeparatedBiInvariantKernel.{0,u} K ∧ (∃ p : G, K 1 p = 0) ∧
-      (∃ u v : G, u * v ≠ v * u) ∧ (∃ y z : G, K 1 y = t ∧ K 1 z - K y z = d)
+      (∃ u v : G, u * v ≠ v * u) ∧
+      (∃ y z : G, K 1 y = t ∧ K 1 z = (1 + d) / 2 ∧ K y z = (1 - d) / 2)
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
-  obtain ⟨G, group, K, hK, _, _, y, z, hy, hz⟩ := h 1 1 (by decide)
+  -- At overlap one, separation forces the two probe readings to agree.
+  obtain ⟨G, group, K, hK, _, _, y, z, hy, h₁z, hyz⟩ := h 1 1 (by decide)
     (by change (0 : ℚ) ≤ 1 - 1; norm_num)
-  letI := group
+  let _ := group
   have heq : (1 : G) = y := (hK.separated 1 y).mp hy
   subst y
-  rw [sub_self] at hz
-  exact zero_ne_one hz
+  linarith only [h₁z, hyz]
 
 def family : Registration arena.{u} (type_of% @exists_rational_group_kernel_with_readings.{u}) where
   actual := actual

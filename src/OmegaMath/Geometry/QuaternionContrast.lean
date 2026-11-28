@@ -28,50 +28,55 @@ private theorem positive_weight_square (s : ℚ) (hs : 0 ≤ s) :
   · exact ⟨1, 0, by norm_num, by simp [← h]⟩
   · exact ⟨s, 1, h, by simp⟩
 
-/-- The rational coordinate certificate for `y = (c, e, 0, 0)` and `z = (r, i, j, 0)`.
-The last two equations give twice the overlap and twice the contrast. -/
-theorem exists_rational_coordinates (t d : ℚ) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1)
+/-- The rational coordinate certificate for `y = (c, e, 0, 0)` and `z = (d, i, j, 0)`.
+The inner products of `z` with `1` and `y` are `d` and `-d`, respectively. -/
+theorem exists_rational_coordinates (t d : ℚ) (ht₀ : 0 ≤ t)
     (hd : d ^ 2 ≤ 1 - t) :
-    ∃ A B c e r i j : ℚ, 0 < A ∧ 0 < B ∧
-      c ^ 2 + A * e ^ 2 = 1 ∧ r ^ 2 + A * i ^ 2 + B * j ^ 2 = 1 ∧
-      1 + c = 2 * t ∧ r - (c * r + A * e * i) = 2 * d := by
-  let c := 2 * t - 1
-  have hfactor : 0 ≤ (1 - c) * (1 + c) :=
-    mul_nonneg (by dsimp [c]; linarith) (by dsimp [c]; linarith)
-  have hc : 0 ≤ 1 - c ^ 2 := by nlinarith only [hfactor]
-  obtain ⟨A, e, hA, he⟩ := positive_weight_square (1 - c ^ 2) hc
-  have hy : c ^ 2 + A * e ^ 2 = 1 := by linarith only [he]
-  have hov : 1 + c = 2 * t := by dsimp [c]; ring
+    ∃ A B c e i j : ℚ, 0 < A ∧ 0 < B ∧
+      c ^ 2 + A * e ^ 2 = 1 ∧ d ^ 2 + A * i ^ 2 + B * j ^ 2 = 1 ∧
+      1 + c = 2 * t ∧ c * d + A * e * i = -d := by
+  have ht₁ : t ≤ 1 := by linarith only [sq_nonneg d, hd]
   rcases lt_or_eq_of_le ht₁ with ht | rfl
-  · have hden : 0 < 1 - t := sub_pos.mpr ht
+  · let c := 2 * t - 1
+    have hfactor : 0 ≤ (1 - c) * (1 + c) :=
+      mul_nonneg (by dsimp [c]; linarith) (by dsimp [c]; linarith)
+    have hc : 0 ≤ 1 - c ^ 2 := by nlinarith only [hfactor]
+    obtain ⟨A, e, hA, he⟩ := positive_weight_square (1 - c ^ 2) hc
+    have hy : c ^ 2 + A * e ^ 2 = 1 := by linarith only [he]
+    have hov : 1 + c = 2 * t := by dsimp [c]; ring
+    have hden : 0 < 1 - t := sub_pos.mpr ht
     let l := d / (2 * (1 - t))
     let s := 1 - d ^ 2 / (1 - t)
     have hs : 0 ≤ s := sub_nonneg.mpr ((div_le_iff₀ hden).2 (by simpa using hd))
     obtain ⟨B, j, hB, hj⟩ := positive_weight_square s hs
+    have hreal : l * (1 - c) = d := by
+      rw [show 1 - c = 2 * (1 - t) by linarith only [hov]]
+      dsimp [l]
+      field_simp [hden.ne']
     have hlength : (1 - c) ^ 2 + A * e ^ 2 = 4 * (1 - t) := by
       nlinarith only [he, hov]
-    refine ⟨A, B, c, e, l * (1 - c), -(l * e), j, hA, hB, hy, ?_, hov, ?_⟩
+    refine ⟨A, B, c, e, -(l * e), j, hA, hB, hy, ?_, hov, ?_⟩
     · calc
-        (l * (1 - c)) ^ 2 + A * (-(l * e)) ^ 2 + B * j ^ 2 =
-            l ^ 2 * ((1 - c) ^ 2 + A * e ^ 2) + B * j ^ 2 := by ring
+        d ^ 2 + A * (-(l * e)) ^ 2 + B * j ^ 2 =
+            l ^ 2 * ((1 - c) ^ 2 + A * e ^ 2) + B * j ^ 2 := by
+          rw [← hreal]
+          ring
         _ = 1 := by
           rw [hlength, hj]
           dsimp [s, l]
-          field_simp [ne_of_gt hden]
+          field_simp [hden.ne']
           ring
     · calc
-        l * (1 - c) - (c * (l * (1 - c)) + A * e * (-(l * e))) =
-            l * ((1 - c) ^ 2 + A * e ^ 2) := by ring
-        _ = 2 * d := by
-          rw [hlength]
-          dsimp [l]
-          field_simp [ne_of_gt hden]
+        c * d + A * e * (-(l * e)) = l * (c * (1 - c) - A * e ^ 2) := by
+          rw [← hreal]
+          ring
+        _ = -d := by
+          rw [he, ← hreal]
           ring
   · have hd0 : d ^ 2 = 0 := le_antisymm (by simpa using hd) (sq_nonneg d)
     have hd' : d = 0 := sq_eq_zero_iff.mp hd0
-    have hc' : c = 1 := by linarith only [hov]
-    refine ⟨A, 1, c, e, 1, 0, 0, hA, by norm_num, hy, by norm_num, hov, ?_⟩
-    simp [hc', hd']
+    refine ⟨1, 1, 1, 0, 0, 1, ?_⟩
+    norm_num [hd']
 
 
 /-- The rational quaternion algebra with basis elements squaring to `-A` and `-B`. -/
@@ -304,21 +309,23 @@ theorem exists_noncommuting (hA : 0 < A) (hB : 0 < B) :
   linarith only [hk, mul_pos hI hJ]
 
 /-- Positive weights and explicit norm-one quaternions realize the prescribed readings. -/
-theorem exists_quaternion_overlap_contrast (t d : ℚ) (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1)
+theorem exists_quaternion_overlap_contrast (t d : ℚ) (ht₀ : 0 ≤ t)
     (hd : d ^ 2 ≤ 1 - t) :
     ∃ A B : ℚ, 0 < A ∧ 0 < B ∧
-      ∃ y z : UnitQuat A B, kernel 1 y = t ∧ kernel 1 z - kernel y z = d := by
-  obtain ⟨A, B, c, e, r, i, j, hA, hB, hy, hz, hov, hcontrast⟩ :=
-    exists_rational_coordinates t d ht₀ ht₁ hd
+      ∃ y z : UnitQuat A B,
+        kernel 1 y = t ∧ kernel 1 z = (1 + d) / 2 ∧ kernel y z = (1 - d) / 2 := by
+  obtain ⟨A, B, c, e, i, j, hA, hB, hy, hz, hov, hinner⟩ :=
+    exists_rational_coordinates t d ht₀ hd
   let y : UnitQuat A B := ⟨⟨c, e, 0, 0⟩, by simpa [normSq] using hy⟩
-  let z : UnitQuat A B := ⟨⟨r, i, j, 0⟩, by simpa [normSq] using hz⟩
-  refine ⟨A, B, hA, hB, y, z, ?_, ?_⟩
+  let z : UnitQuat A B := ⟨⟨d, i, j, 0⟩, by simpa [normSq] using hz⟩
+  refine ⟨A, B, hA, hB, y, z, ?_, ?_, ?_⟩
   · change (1 + inner (1 : Quat A B) y.val) / 2 = t
     simp [inner, y]
     linarith only [hov]
-  · change (1 + inner (1 : Quat A B) z.val) / 2 - (1 + inner y.val z.val) / 2 = d
-    simp [inner, y, z]
-    linarith only [hcontrast]
+  · change (1 + inner (1 : Quat A B) z.val) / 2 = (1 + d) / 2
+    simp [inner, z]
+  · change (1 + inner y.val z.val) / 2 = (1 - d) / 2
+    simp [inner, y, z, hinner, sub_eq_add_neg]
 
 /-- A rational kernel with the normalization, order, separation, and finite Gram laws, and both
 translation laws. Gram nonnegativity holds over every ordered field. -/
@@ -334,17 +341,17 @@ structure IsSeparatedBiInvariantKernel {G : Type*} [Group G] (K : G → G → �
   left_invariant (g x y : G) : K (g * x) (g * y) = K x y
   right_invariant (g x y : G) : K (x * g) (y * g) = K x y
 
-/-- Every admissible rational overlap and signed contrast is realized on a nonabelian group by a
-separated rational bi-invariant PSD kernel which attains zero. -/
+/-- Every admissible rational overlap and the two probe readings centered at one half are realized
+on a nonabelian group by a separated rational bi-invariant PSD kernel which attains zero. -/
 theorem exists_rational_biinvariant_kernel (t d : ℚ) (ht₀ : 0 ≤ t)
     (hd : d ^ 2 ≤ 1 - t) :
     ∃ (G : Type) (_ : Group G) (K : G → G → ℚ),
       IsSeparatedBiInvariantKernel K ∧ (∃ p : G, K 1 p = 0) ∧
-      (∃ u v : G, u * v ≠ v * u) ∧ (∃ y z : G, K 1 y = t ∧ K 1 z - K y z = d) := by
-  obtain ⟨A, B, hA, hB, y, z, hov, hcontrast⟩ :=
-    exists_quaternion_overlap_contrast t d ht₀ (by linarith only [sq_nonneg d, hd]) hd
+      (∃ u v : G, u * v ≠ v * u) ∧
+      (∃ y z : G, K 1 y = t ∧ K 1 z = (1 + d) / 2 ∧ K y z = (1 - d) / 2) := by
+  obtain ⟨A, B, hA, hB, y, z, hov, h₁z, hyz⟩ := exists_quaternion_overlap_contrast t d ht₀ hd
   refine ⟨UnitQuat A B, inferInstance, kernel, ?_, exists_kernel_zero A B,
-    exists_noncommuting hA hB, y, z, hov, hcontrast⟩
+    exists_noncommuting hA hB, y, z, hov, h₁z, hyz⟩
   exact
     { symm := kernel_symm
       normalized := kernel_self
