@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/SpectralGraph/Cographs/CographLaplacianPair
+   generality: I
+   mirror-B: none(waiver:covered-by-laplacian-cospectrality-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Two nonisomorphic disconnected cographs with the same Laplacian polynomial. -/
+
 module
 
 import OmegaBuild.Commands

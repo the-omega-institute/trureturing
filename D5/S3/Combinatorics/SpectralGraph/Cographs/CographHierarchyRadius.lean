@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/SpectralGraph/Cographs/CographHierarchyRadius
-   generality: G
-   mirror-B: D5/B/S3/Combinatorics/SpectralGraph/Cographs/CographHierarchyRadius
+   generality: I
+   mirror-B: none(waiver:covered-by-laplacian-cospectrality-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Analysis.Normed.Group.FunctionSeries]
    utility: none

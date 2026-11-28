@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/SpectralGraph/Cographs/CographCotreeSwap
+   generality: I
+   mirror-B: none(waiver:covered-by-laplacian-cospectrality-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Nonisomorphism and Laplacian preservation for cotree substitutions. -/
+
 import OmegaBuild.Commands
 import D5.S3.Combinatorics.SpectralGraph.NormalizedCographCotree
 import D5.S3.Combinatorics.SpectralGraph.Cographs.CographLaplacianSubstitution

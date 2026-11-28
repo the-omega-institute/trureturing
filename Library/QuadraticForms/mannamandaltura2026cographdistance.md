@@ -34,3 +34,17 @@ The family K₁ ∨ (K₁ ∪ rK₂) supplies real distance eigenvalues arbitrar
 close to −2 from below. The same positive ε in the question must apply to
 every graph in this family. Part (ii) concerns the distinct question of
 attaining the distance-eigenvalue multiplicity bound.
+
+## Open Problem 14.7, cospectral mates
+
+The first sentence, printed p. 23 of [arXiv:2611.06981v1](https://arxiv.org/pdf/2611.06981v1#page=23), asks
+
+> Do almost all cographs have a Laplacian-cospectral (equivalently, by Corollary 9.2(c), distance Laplacian-cospectral) mate?
+
+Theorem 9.1, printed p. 17, gives the distance-Laplacian spectrum of a
+connected cograph of order $n \ge 2$. It has a zero on constants and the
+eigenvalues $2n-\mu_i$ for the ordinary Laplacian eigenvalues on the
+orthogonal complement of the constants, with multiplicity. Corollary
+9.2(c), printed p. 18, gives the equivalence for pairs of connected
+cographs of the same order. The second sentence of Open Problem 14.7 asks
+which cographs are determined by their $L$-, $Q$-, $D$- or $S$-spectrum.

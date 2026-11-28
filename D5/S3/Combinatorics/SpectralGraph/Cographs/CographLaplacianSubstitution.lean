@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/SpectralGraph/Cographs/CographLaplacianSubstitution
+   generality: I
+   mirror-B: none(waiver:covered-by-laplacian-cospectrality-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Laplacian polynomial preservation under disjoint union and join. -/
+
 module
 
 import OmegaBuild.Commands
@@ -82,44 +90,53 @@ private theorem lapMatrix_compl_entry (G : SimpleGraph V) [DecidableRel G.Adj] (
   · by_cases hAdj : G.Adj i j <;>
       simp [hij, lapMatrix, degMatrix, adjMatrix_apply, compl_adj, hAdj]
 
-private theorem rowSum_charmatrix_lapMatrix (G : SimpleGraph V) [DecidableRel G.Adj] (i : V) :
-    ∑ j, (G.lapMatrix ℤ).charmatrix i j = X := by
-  have hs : ∑ j, G.lapMatrix ℤ i j = 0 := by
-    simpa [mulVec, dotProduct] using congrFun (G.lapMatrix_mulVec_one_eq_zero ℤ) i
+private theorem rowSum_charmatrix (M : Matrix V V ℤ) (i : V)
+    (hs : ∑ j, M i j = 0) : ∑ j, M.charmatrix i j = X := by
   simp only [charmatrix, Matrix.sub_apply, RingHom.mapMatrix_apply, Matrix.map_apply,
     Matrix.scalar_apply]
   rw [Finset.sum_sub_distrib, ← map_sum, hs, map_zero, sub_zero]
   simp [diagonal_apply]
 
-private theorem compl_charpoly_identity (G : SimpleGraph V) [DecidableRel G.Adj] (a : V) :
-    (X - C (Fintype.card V : ℤ)) * (Gᶜ.lapMatrix ℤ).charpoly =
-      X * ((-1) ^ Fintype.card V *
-        (G.lapMatrix ℤ).charpoly.comp (C (Fintype.card V : ℤ) - X)) := by
-  let c : ℤ := Fintype.card V
+/-- Reflection on the quotient by the constant line gives a polynomial identity
+for row-sum-zero matrices related by a scalar shift and a constant matrix. -/
+public theorem reflected_charpoly_identity (M N : Matrix V V ℤ) (a : V) (c k : ℤ)
+    (hM : ∀ i, ∑ j, M i j = 0) (hN : ∀ i, ∑ j, N i j = 0)
+    (hMN : ∀ i j, N i j = (if i = j then c else 0) - k - M i j) :
+    (X - C c) * N.charpoly =
+      X * ((-1) ^ Fintype.card V * M.charpoly.comp (C c - X)) := by
   let f : ℤ[X] →+* ℤ[X] := compRingHom (C c - X)
-  let A := -((G.lapMatrix ℤ).charmatrix.map f)
+  let A := -(M.charmatrix.map f)
   have hfC (x : ℤ) : f (C x) = C x := C_comp
   have hfX : f X = C c - X := X_comp
   have hA (i : V) : ∑ j, A i j = X - C c := by
     simp only [A, Matrix.neg_apply, Matrix.map_apply]
-    rw [Finset.sum_neg_distrib, ← map_sum, rowSum_charmatrix_lapMatrix, hfX, neg_sub]
-  have hentry (i j : V) : (Gᶜ.lapMatrix ℤ).charmatrix i j = A i j + 1 := by
+    rw [Finset.sum_neg_distrib, ← map_sum, rowSum_charmatrix M i (hM i), hfX, neg_sub]
+  have hentry (i j : V) : N.charmatrix i j = A i j + C k := by
     by_cases hij : i = j
     · subst j
       simp only [A, Matrix.neg_apply, Matrix.map_apply, charmatrix_apply_eq, map_sub, hfX, hfC,
-        lapMatrix_compl_entry, ite_true, map_one, c]
+        hMN, ite_true, map_one]
       ring
     · simp only [A, Matrix.neg_apply, Matrix.map_apply, charmatrix_apply_ne _ _ _ hij, map_neg,
-        hfC, neg_neg, lapMatrix_compl_entry, ite_eq_right hij, map_sub, map_zero, map_one]
+        hfC, neg_neg, hMN, ite_eq_right hij, map_sub, map_zero, map_one]
       ring
-  have hdetA : A.det = (-1) ^ Fintype.card V * (G.lapMatrix ℤ).charpoly.comp (C c - X) := by
-    rw [show A = -((G.lapMatrix ℤ).charmatrix.map f) from rfl, det_neg]
+  have hdetA : A.det = (-1) ^ Fintype.card V * M.charpoly.comp (C c - X) := by
+    rw [show A = -(M.charmatrix.map f) from rfl, det_neg]
     rw [← RingHom.mapMatrix_apply, ← RingHom.map_det f]
     rfl
-  have h := det_mul_rowSum_of_add_const A (Gᶜ.lapMatrix ℤ).charmatrix a
-    (X - C c) X 1 hA (rowSum_charmatrix_lapMatrix Gᶜ) hentry
+  have h := det_mul_rowSum_of_add_const A N.charmatrix a
+    (X - C c) X (C k) hA (fun i => rowSum_charmatrix N i (hN i)) hentry
   rw [hdetA] at h
   simpa only [charpoly] using h
+
+private theorem compl_charpoly_identity (G : SimpleGraph V) [DecidableRel G.Adj] (a : V) :
+    (X - C (Fintype.card V : ℤ)) * (Gᶜ.lapMatrix ℤ).charpoly =
+      X * ((-1) ^ Fintype.card V *
+        (G.lapMatrix ℤ).charpoly.comp (C (Fintype.card V : ℤ) - X)) :=
+  reflected_charpoly_identity (G.lapMatrix ℤ) (Gᶜ.lapMatrix ℤ) a _ 1
+    (fun i => by simpa [mulVec, dotProduct] using congrFun (G.lapMatrix_mulVec_one_eq_zero ℤ) i)
+    (fun i => by simpa [mulVec, dotProduct] using congrFun (Gᶜ.lapMatrix_mulVec_one_eq_zero ℤ) i)
+    (lapMatrix_compl_entry G)
 
 /-- Complementation preserves equality of integer Laplacian characteristic
 polynomials. Equality of the child polynomials already implies equal orders. -/
