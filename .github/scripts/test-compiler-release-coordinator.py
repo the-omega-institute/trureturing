@@ -7,6 +7,7 @@ import io
 import json
 import random
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -103,6 +104,35 @@ class Actions:
 
 
 class ScheduleTests(unittest.TestCase):
+    def test_progress_uses_planned_shards_and_verified_results(self):
+        plan, pending = example([[], [0]], [[0], [1], []])
+        plan["lanes"] = [["0", "1"], ["2"]]
+        plan["shards"]["inherited"] = {"members": []}
+        pending.update(lanes=[0], lane_units={"0": [key(0), key(1)]})
+        schedule = controller.Schedule(plan, pending, {key(0): receipt(plan, key(0))})
+        log = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(log):
+            summary = Path(tmp) / "summary"
+            with patch.dict(controller.os.environ, GITHUB_STEP_SUMMARY=str(summary)):
+                schedule.report_progress()
+                phase, values = schedule.take(1, 1)
+                schedule.report_progress()
+                schedule.accept(phase, values, {key(1): receipt(plan, key(1))})
+                phase, values = schedule.take(1, 1)
+                schedule.report_progress()
+                schedule.accept(phase, values, {"lanes": values})
+                schedule.report_progress(summary=True)
+            self.assertIn("4/4 (100.0%)", summary.read_text())
+        rows = log.getvalue().splitlines()
+        self.assertEqual(len(rows), 3)
+        self.assertIn("2/4 (50.0%) | Compiler units ready for this attempt 1/2 (50.0%)", rows[0])
+        self.assertIn("2/4 (50.0%) | Compiler units ready for this attempt 2/2 (100.0%)", rows[1])
+        self.assertIn("4/4 (100.0%)", rows[2])
+
+    def test_progress_for_empty_work_and_nearly_complete_large_plans(self):
+        self.assertEqual(controller.progress_ratio(0, 0), "0/0 (no work)")
+        self.assertEqual(controller.progress_ratio(9999, 10000), "9999/10000 (99.9%)")
+
     def test_dispatch_hands_off_only_verified_prerequisites(self):
         plan, pending = example([[], [], [0], [2]], [[0, 2, 3]])
         first = {key(0): receipt(plan, key(0)), key(1): receipt(plan, key(1))}
@@ -269,9 +299,10 @@ class ScheduleTests(unittest.TestCase):
         github = Actions(plan)
         github.conclusions[1] = "cancelled"
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            controller.coordinate(github, controller.Schedule(plan, pending, {}), None, 1, 1,
-                                  lambda phase: (None, {"lanes":[]}))
+            schedule = controller.Schedule(plan, pending, {})
+            controller.coordinate(github, schedule, None, 1, 1, lambda phase: (None, {"lanes":[]}))
         self.assertEqual(github.submitted, [("shards", [0])])
+        self.assertEqual(schedule.unfinished_lanes, set())
 
     def test_persistent_failure_lists_exact_runs_and_blocks_downstream(self):
         plan, pending = example([[], [0]], [[0, 1]])

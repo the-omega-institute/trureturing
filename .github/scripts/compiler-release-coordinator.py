@@ -56,6 +56,15 @@ def validate_receipts(plan, receipts):
             raise ValueError(f"missing compiler artifact identity for {key}")
 
 
+def progress_ratio(done, total):
+    if total == 0:
+        return "0/0 (no work)"
+    percent = 100 * done / total
+    if done < total:
+        percent = min(percent, 99.9)
+    return f"{done}/{total} ({percent:.1f}%)"
+
+
 class Schedule:
     def __init__(self, plan, pending, receipts):
         self.units = plan["compiler_dag"]["units"]
@@ -70,6 +79,9 @@ class Schedule:
         self.required = set(keys)
         self.waiting = self.required - self.receipts.keys()
         self.lanes = set(lanes)
+        # Dispatched lanes leave the ready queue before their release artifacts are confirmed.
+        self.unfinished_lanes = set(lanes)
+        self.last_progress = None
         self.lane_units = pending["lane_units"]
         if set(self.lane_units) != {str(n) for n in lanes}:
             raise ValueError("missing or unexpected physical lane dependency list")
@@ -91,6 +103,22 @@ class Schedule:
             for parent in self.units[child]["deps"]:
                 if parent in self.successors:
                     self.successors[parent].append(child)
+
+    def report_progress(self, *, summary=False):
+        total = len(self.plan["shards"])
+        missing = sum(len(self.plan["lanes"][lane]) for lane in self.unfinished_lanes)
+        shards = progress_ratio(total - missing, total)
+        units = progress_ratio(len(self.required.intersection(self.receipts)), len(self.required))
+        message = f"Confirmed release shards {shards} | Compiler units ready for this attempt {units}"
+        if message != self.last_progress:
+            print(message, flush=True)
+            self.last_progress = message
+        if summary and (path := os.environ.get("GITHUB_STEP_SUMMARY")):
+            try:
+                with open(path, "a", encoding="utf-8") as stream:
+                    print("### Compiler cache preparation\n\n" + message, file=stream)
+            except OSError as error:
+                print(f"Could not write the compiler cache job summary: {error}", file=sys.stderr)
 
     def take(self, unit_size, shard_size, slots=None):
         ready = sorted(n for n in self.lanes if set(self.lane_units[str(n)]).issubset(self.receipts))
@@ -144,6 +172,7 @@ class Schedule:
         if phase == "shards":
             if result != {"lanes": assignment} or not valid_ids(result["lanes"], lambda n: type(n) is int):
                 raise ValueError("incomplete or unexpected physical shard result")
+            self.unfinished_lanes.difference_update(assignment)
             return
         if not isinstance(result, dict) or set(result) != set(assignment):
             raise ValueError("incomplete or unexpected compiler unit result")
@@ -328,6 +357,7 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
     failures = {}
     serial = 0
     while schedule.waiting or schedule.lanes or active:
+        schedule.report_progress()
         in_flight = sum(len(batches) for _, _, batches in active.values())
         slots = None if maximum is None else maximum - in_flight
         while slots is None or slots > 0:
@@ -420,6 +450,7 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
             else:
                 if pending is not None:
                     outstanding.intersection_update(pending["lanes"])
+                    schedule.unfinished_lanes.difference_update(set(values) - outstanding)
                 schedule.lanes.update(outstanding)
             for value in sorted(outstanding):
                 attempts = failures.setdefault((phase, value), [])
@@ -474,8 +505,11 @@ def main():
             cache("compiler-pending-shards", args.plan, pending)
             return read(receipts), read(pending)
 
-        if schedule.waiting or schedule.lanes:
-            coordinate(GitHub(source), schedule, args.max_active, args.units_per_batch, args.shards_per_batch, refresh)
+        try:
+            if schedule.waiting or schedule.lanes:
+                coordinate(GitHub(source), schedule, args.max_active, args.units_per_batch, args.shards_per_batch, refresh)
+        finally:
+            schedule.report_progress(summary=True)
 
 
 if __name__ == "__main__":

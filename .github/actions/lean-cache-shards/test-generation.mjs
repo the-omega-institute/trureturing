@@ -629,7 +629,7 @@ test('the two protected publishers feed type-specific plans to their workers', a
   const dir = join(root, 'tools/scripts/worktree');
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, 'lean_module_cache.py'), `
-import argparse, os
+import argparse, json, os
 from pathlib import Path
 parser = argparse.ArgumentParser()
 parser.add_argument("command")
@@ -658,6 +658,7 @@ elif args.command == "finish":
 elif args.command == "promote":
     assert args.kind == kind and Path("module-index.json").read_text() == kind
     assert args.version == "lean-modules-" + "b" * 40 + ("-report" if kind == "report" else "")
+    print(json.dumps({"version": args.version, "status": os.getenv("PROMOTION_STATUS", "published")}))
 elif args.command == "restore":
     assert args.staged == (os.environ.get("INPUT_STAGED") == "true")
     assert Path(args.targets_file).read_text() == "D5.A\\n"
@@ -708,8 +709,21 @@ else:
     const staged = run('workflow_run', 'restore-published');
     assert.equal(staged.status, 0, staged.stderr);
     delete env.INPUT_STAGED;
+    env.GITHUB_STEP_SUMMARY = join(root, 'promotion-summary');
     const promoted = run(event, 'module-promote');
     assert.equal(promoted.status, 0, promoted.stderr);
+    if (kind === 'compiler') {
+      assert.match(await readFile(env.GITHUB_STEP_SUMMARY, 'utf8'), /published and verified \(100%\)/);
+      await writeFile(env.GITHUB_STEP_SUMMARY, '');
+      env.PROMOTION_STATUS = 'superseded';
+      const superseded = run(event, 'module-promote');
+      assert.equal(superseded.status, 0, superseded.stderr);
+      const summary = await readFile(env.GITHUB_STEP_SUMMARY, 'utf8');
+      assert.match(summary, /superseded/);
+      assert.doesNotMatch(summary, /100%/);
+      delete env.PROMOTION_STATUS;
+    }
+    delete env.GITHUB_STEP_SUMMARY;
     assert.notEqual(run('pull_request', 'module-promote').status, 0);
     const pinned = run('pull_request', 'restore-published');
     assert.equal(pinned.status, 0, pinned.stderr);
