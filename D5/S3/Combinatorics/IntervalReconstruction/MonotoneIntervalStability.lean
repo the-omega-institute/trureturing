@@ -2,13 +2,13 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/IntervalReconstruction/MonotoneIntervalStability
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: [lake/module/OmegaMath.Combinatorics.MonotoneIntervalStability]
+   anchors: [lake/module/D5.S3.Combinatorics.IntervalReconstruction.Occurrences.MonotoneIntervalStability]
    utility: none
    digest: Full interval occurrence matchings uniformly control nonnegative nondecreasing real tuples. -/
 
 module
 
-public import OmegaMath.Combinatorics.MonotoneIntervalStability
+public import D5.S3.Combinatorics.IntervalReconstruction.Occurrences.MonotoneIntervalStability
 
 /-! Uniform noisy recovery from all inclusive interval occurrences of length at least two. -/
 
