@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Separator;
 
@@ -13,7 +14,7 @@ internal sealed class WeilExteriorSupportEnergyDocument : IScribeDocumentDefinit
                 DescribeId.Create("support-volume-jump-energy-lower"),
                 DeclarationHandle.Create("D5/S3/Weil/Separator/WeilExteriorSupportEnergy.support_volume_jump_energy_lower"),
                 H("A support-volume lower bound"),
-                StatementSource.FromLean(),
+                StatementSource.FromAuthor(TheoremStatement()),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
@@ -39,4 +40,35 @@ internal sealed class WeilExteriorSupportEnergyDocument : IScribeDocumentDefinit
                         + "while a complete Weil positivity bound also requires the prime and pole terms."))),
                 DescribeRole.Theorem)),
         []));
+
+    private static Formula TheoremStatement()
+    {
+        Formula f = F.Id("f"), s = F.Id("S"), r = F.Id("r"), x = F.Id("x"), y = F.Id("y");
+        Formula support = ForAll([Bound("x", Call("Real"))],
+            Implies(new Formula.Not(new Formula.Relation(x, FormulaRelationOperator.MemberOf, s)),
+                new Formula.Relation(new Formula.Apply(f, [x]), FormulaRelationOperator.Equal, D(0))));
+        Formula assumptions = new Formula.Logic(Call("MeasurableSet", s), FormulaLogicOperator.And,
+            new Formula.Logic(support, FormulaLogicOperator.And,
+                new Formula.Logic(new Formula.Relation(D(0), FormulaRelationOperator.LessThan, r),
+                    FormulaLogicOperator.And, Le(Call("volume", s), Call("ofReal", Multiply(D(2), r))))));
+        Formula tail = Call("lintegral", y,
+            Call("complement", Call("Ioo", new Formula.Negate(r), r)),
+            Call("ofReal", Call("archimedeanJumpDensity", Call("abs", y))));
+        return Disp(ForAll([
+            Bound("f", Call("WeilTestFunction")), Bound("S", Call("Set", Call("Real"))),
+            Bound("r", Call("NNReal"))],
+            Implies(assumptions, Le(Multiply(tail, Call("ofReal", Call("l2Mass", f))),
+                Call("ofReal", Call("archimedeanJumpEnergy", f))))));
+    }
+
+    private static Formula.BoundVariable Bound(string name, Formula type) =>
+        new(FormulaIdentifier.Create(name), type);
+    private static Formula ForAll(Formula.BoundVariable[] variables, Formula body) =>
+        new Formula.BindMany(FormulaQuantifier.ForAll, [.. variables], body);
+    private static Formula Call(string name, params Formula[] arguments) =>
+        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);
+    private static Formula Le(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.LessThanOrEqual, right);
+    private static Formula Implies(Formula left, Formula right) =>
+        new Formula.Logic(left, FormulaLogicOperator.Implies, right);
 }

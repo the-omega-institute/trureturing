@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.TestFunctions;
 
@@ -14,7 +15,7 @@ internal sealed class ExteriorDirichletEnergyDocument : IScribeDocumentDefinitio
                 DescribeId.Create("radial-complement-lower"),
                 DeclarationHandle.Create(Prefix + "radial_complement_lower"),
                 H("The centered interval removes the most radial mass"),
-                StatementSource.FromLean(), AssessedProvenance.FromRepo(),
+                StatementSource.FromAuthor(ExteriorStatement()), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "For an antitone nonnegative extended kernel, a measurable set of length "
                     + "at most 2r has at least the exterior potential of the interval of radius r "
@@ -29,7 +30,7 @@ internal sealed class ExteriorDirichletEnergyDocument : IScribeDocumentDefinitio
                 DescribeId.Create("twice-exterior-le-energy"),
                 DeclarationHandle.Create(Prefix + "twice_exterior_le_energy"),
                 H("Both cross sectors contribute"),
-                StatementSource.FromLean(), AssessedProvenance.FromRepo(),
+                StatementSource.FromAuthor(EnergyStatement(false)), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "For a measurable complex source vanishing off S, the full symmetric pair "
                     + "energy dominates twice its squared mass weighted by the actual exterior "
@@ -40,7 +41,7 @@ internal sealed class ExteriorDirichletEnergyDocument : IScribeDocumentDefinitio
                 DescribeId.Create("radial-energy-lower"),
                 DeclarationHandle.Create(Prefix + "radial_energy_lower"),
                 H("A uniform energy floor from support length"),
-                StatementSource.FromLean(), AssessedProvenance.FromRepo(),
+                StatementSource.FromAuthor(EnergyStatement(true)), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "The exterior comparison gives the same radial tail floor at each source "
                     + "point. Integrating it in the two-sector bound yields twice the full tail "
@@ -51,4 +52,68 @@ internal sealed class ExteriorDirichletEnergyDocument : IScribeDocumentDefinitio
                     + "positive radius and separately identifies the finite positive-shift energy."))),
                 DescribeRole.Theorem)),
         []));
+
+    private static Formula ExteriorStatement()
+    {
+        Formula k = F.Id("k"), s = F.Id("S"), x = F.Id("x"), r = F.Id("r");
+        return Disp(ForAll([
+            Bound("k", new Formula.TypeArrow(Call("NNReal"), Call("ENNReal"))),
+            Bound("S", Call("Set", Call("Real"))), Bound("x", Call("Real")),
+            Bound("r", Call("NNReal"))],
+            Implies(All(Call("Antitone", k), Call("MeasurableSet", s), VolumeBound(s, r)),
+                Le(Call("tail", k, r), Exterior(k, s, x)))));
+    }
+
+    private static Formula EnergyStatement(bool uniform)
+    {
+        Formula k = F.Id("k"), f = F.Id("f"), s = F.Id("S"), r = F.Id("r");
+        Formula x = F.Id("x");
+        Formula weightedMass = Call("lintegral", x, s,
+            Multiply(Call("ofReal", Call("normSq", Apply(f, x))), Exterior(k, s, x)));
+        Formula lower = uniform
+            ? Multiply(D(2), Multiply(Call("tail", k, r), Call("mass", f)))
+            : Multiply(D(2), weightedMass);
+        Formula[] assumptions = uniform
+            ? [Call("Antitone", k), Call("Measurable", f), Call("MeasurableSet", s),
+                Support(f, s), VolumeBound(s, r)]
+            : [Call("Measurable", k), Call("Measurable", f), Call("MeasurableSet", s), Support(f, s)];
+        Formula.BoundVariable[] variables = uniform
+            ? [Bound("k", new Formula.TypeArrow(Call("NNReal"), Call("ENNReal"))),
+                Bound("f", new Formula.TypeArrow(Call("Real"), Call("Complex"))),
+                Bound("S", Call("Set", Call("Real"))), Bound("r", Call("NNReal"))]
+            : [Bound("k", new Formula.TypeArrow(Call("NNReal"), Call("ENNReal"))),
+                Bound("f", new Formula.TypeArrow(Call("Real"), Call("Complex"))),
+                Bound("S", Call("Set", Call("Real")))];
+        return Disp(ForAll(variables,
+            Implies(All(assumptions), Le(lower, Call("energy", k, f)))));
+    }
+
+    private static Formula Exterior(Formula k, Formula s, Formula x) =>
+        Call("lintegral", F.Id("y"), Call("complement", s), Call("radial", k, x, F.Id("y")));
+
+    private static Formula VolumeBound(Formula s, Formula r) =>
+        Le(Call("volume", s), Call("ofReal", Multiply(D(2), r)));
+
+    private static Formula Support(Formula f, Formula s) => ForAll([Bound("x", Call("Real"))],
+        Implies(new Formula.Not(new Formula.Relation(F.Id("x"), FormulaRelationOperator.MemberOf, s)),
+            new Formula.Relation(Apply(f, F.Id("x")), FormulaRelationOperator.Equal, D(0))));
+
+    private static Formula.BoundVariable Bound(string name, Formula type) =>
+        new(FormulaIdentifier.Create(name), type);
+    private static Formula ForAll(Formula.BoundVariable[] variables, Formula body) =>
+        new Formula.BindMany(FormulaQuantifier.ForAll, [.. variables], body);
+    private static Formula Apply(Formula f, Formula x) => new Formula.Apply(f, [x]);
+    private static Formula Call(string name, params Formula[] arguments) =>
+        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);
+    private static Formula Le(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.LessThanOrEqual, right);
+    private static Formula Implies(Formula left, Formula right) =>
+        new Formula.Logic(left, FormulaLogicOperator.Implies, right);
+    private static Formula All(params Formula[] clauses)
+    {
+        Formula result = clauses[^1];
+        for (int i = clauses.Length - 2; i >= 0; --i)
+            result = new Formula.Logic(clauses[i], FormulaLogicOperator.And, result);
+        return result;
+    }
 }
