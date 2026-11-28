@@ -25,5 +25,14 @@ internal sealed class RootedColourCoverDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(
                     LibraryNoteRef.Create("D5/L/Topology/mosqueraloistanaka2026stablecategory")),
                 Blocks(Paragraph(Text("Faces meeting a given colour contract by first restricting to that colour. A chain belongs to the lower region of any colour meeting its least face. Lifting the contractions to chains gives the categorical lower cover. The PL dual-block argument supplies the attachment hypotheses separately."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("two-cones-extend-colours"),
+                DeclarationHandle.Create("D5/S3/Topology/StableCategory/RootedColourCover.two_cones_extend_colours"),
+                H("Extend a colouring across a two-facet interface"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Topology/mosqueraloistanaka2026stablecategory")),
+                Blocks(Paragraph(Text("Two cones meet along the two facets of one ridge. Split the two extra vertices when a prescribed colour is free. If those vertices are pinned to the same colour, give a free ridge vertex that colour and use the fact that their edge is absent from the second cone. The two traces admit the relative cone fences, with independent contractions for empty traces."))),
                 DescribeRole.Theorem))));
 }

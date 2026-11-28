@@ -174,7 +174,7 @@ The centre and its four neighbours leave one other pure fibre. The total pure ho
 
 The incidence inequality and exposed edge caps bound the integer search. Five unordered hole profiles satisfy the two aggregate tests. For each profile the pointwise transverse-degree bound forces a centre edge count above the available upper bound.
 
-**Theorem 1.13 (Five pure fibres are impossible and six restrict the mixed fibres).**
+**Theorem 1.13 (Five and six pure fibres are impossible).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits`
 
@@ -192,7 +192,9 @@ Counting all incidences into the chosen parity of the five pure fibres gives a d
 
 A pure fibre facing an opposite mixed bank of size five has at least eight holes and lacks five opposite-parity neighbours. This improves the exposed edge budget by twenty-one. The five-pure budget excludes such an exposure. In the six-pure case, each missing mixed vertex beyond the first in its fibre costs at least three edges.
 
-The pure-centre obstruction forces every pure fibre to have a mixed neighbour. With six pure fibres, five times the mixed occupancy deficit plus the mixed edge deficit and twenty-one per large exposure is therefore at most thirty-four.
+For six pure fibres the pure-centre obstruction leaves every pure fibre adjacent to a mixed one. Its weighted bound of thirty-four gives total mixed occupancy deficit at most six.
+
+Count both components in the opposite parity of each pure fibre. Free flips land on an occupied point or a hole, so the free-edge bound limits how many opposite points can supply edges. A mixed fibre of occupancy n supplies at most six plus twelve times its occupancy deficit, with an extra contribution from the minority points of a full mixed fibre charged to a large exposure. The extra supply is absorbed by the corresponding pure-fibre penalty. With total deficit d, supply is at most 186 plus 6d and cubic degree demands 207 plus 3d. This forces d to be at least seven.
 
 **Theorem 1.14 (The linear edge bounds restrict the six-pure case).**
 
