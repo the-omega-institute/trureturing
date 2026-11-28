@@ -13,6 +13,7 @@ import Mathlib.Combinatorics.Young.YoungDiagram
 import Mathlib.Data.Fin.Rev
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Powerset
+import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Rat.Defs
 import Mathlib.GroupTheory.Perm.Cycle.Basic
@@ -436,6 +437,22 @@ private def columnWeight (m : Reduced k) (i : Fin k) : ℚ :=
 private noncomputable def columnKernel (m μ : Reduced k) : ℚ :=
   ∑ i ∈ projectedColumns m μ, columnWeight m i
 
+private theorem rawCoefficient_eq
+    (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
+      sourceCoefficient (fun j => n j + rectangle i j) =
+        sourceCoefficient n * sourceCoefficient (rectangle i))
+    (m μ : Reduced k) (i : Fin k)
+    (hμ : reduce (rawColumnTarget (liftReduced m) i) = μ) :
+    sourceCoefficient (rawColumnTarget (liftReduced m) i) =
+      columnWeight m i * sourceCoefficient (liftReduced μ) := by
+  have heq := rawColumnTarget_eq m i
+  rw [hμ] at heq
+  conv_lhs => rw [heq]
+  by_cases hwrap : createsRectangle m i
+  · simp only [columnWeight, ite_eq_left hwrap, rectangleProduct,
+      mul_comm (sourceCoefficient (liftReduced μ))]
+  · simp [columnWeight, hwrap]
+
 private theorem sourceTransition_eq_doob (m μ : Reduced k)
     (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
       sourceCoefficient (fun j => n j + rectangle i j) =
@@ -446,14 +463,69 @@ private theorem sourceTransition_eq_doob (m μ : Reduced k)
     Finset.sum_mul, Finset.sum_div]
   apply Finset.sum_congr rfl
   intro i hi
-  have hμ := (Finset.mem_filter.mp hi).2
-  have heq := rawColumnTarget_eq m i
-  rw [hμ] at heq
-  conv_lhs => rw [heq]
-  by_cases hwrap : createsRectangle m i
-  · simp only [columnWeight, ite_eq_left hwrap, rectangleProduct,
-      mul_comm (sourceCoefficient (liftReduced μ))]
-  · simp [columnWeight, hwrap]
+  rw [rawCoefficient_eq rectangleProduct m μ i (Finset.mem_filter.mp hi).2]
+
+private theorem columnKernel_harmonic (m : Reduced k)
+    (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
+      sourceCoefficient (fun j => n j + rectangle i j) =
+        sourceCoefficient n * sourceCoefficient (rectangle i))
+    (pieri : ∑ i ∈ weakCoverColumns (liftReduced m),
+      sourceCoefficient (rawColumnTarget (liftReduced m) i) = sourceCoefficient (liftReduced m)) :
+    (∑ μ, columnKernel m μ * sourceCoefficient (liftReduced μ)) =
+      sourceCoefficient (liftReduced m) := by
+  classical
+  calc
+    (∑ μ, columnKernel m μ * sourceCoefficient (liftReduced μ)) =
+        ∑ μ : Reduced k, ∑ i ∈ projectedColumns m μ,
+          sourceCoefficient (rawColumnTarget (liftReduced m) i) := by
+      apply Finset.sum_congr rfl
+      intro μ _
+      rw [columnKernel, Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro i hi
+      exact (rawCoefficient_eq rectangleProduct m μ i (Finset.mem_filter.mp hi).2).symm
+    _ = ∑ i ∈ weakCoverColumns (liftReduced m),
+          sourceCoefficient (rawColumnTarget (liftReduced m) i) :=
+      Finset.sum_fiberwise _ (fun i => reduce (rawColumnTarget (liftReduced m) i)) _
+    _ = sourceCoefficient (liftReduced m) := pieri
+
+private def rectangleLabelWeight (i j : Fin (k + 1)) : ℚ :=
+  if hi : i.val < k then
+    if j.val = i.val + 1 then sourceCoefficient (rectangle ⟨i.val, hi⟩) else 1
+  else 1
+
+private theorem columnKernel_eq_labelledKernel (m μ : Reduced k)
+    (cover : ∀ i : Fin k, i ∈ projectedColumns m μ ↔
+      LabelledMove (reducedCycle m) (reducedCycle μ)
+        i.castSucc ((reducedCycle m).symm i.castSucc))
+    (wrap : ∀ i : Fin k, i ∈ projectedColumns m μ →
+      (createsRectangle m i ↔ ((reducedCycle m).symm i.castSucc).val = i.val + 1)) :
+    columnKernel m μ =
+      labelledKernel rectangleLabelWeight (reducedCycle m) (reducedCycle μ) := by
+  classical
+  unfold columnKernel labelledKernel
+  rw [← Finset.sum_filter]
+  refine Finset.sum_bij (fun i _ => (i.castSucc, (reducedCycle m).symm i.castSucc)) ?_ ?_ ?_ ?_
+  · intro i hi
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (cover i).mp hi⟩
+  · intro i _ j _ hij
+    exact Fin.ext (congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.1.val) hij)
+  · rintro ⟨i, j⟩ hij
+    have hmove : LabelledMove (reducedCycle m) (reducedCycle μ) i j :=
+      (Finset.mem_filter.mp hij).2
+    have hi : i.val < k := by
+      have hij' := Fin.lt_def.mp hmove.1
+      have hj := j.isLt
+      omega
+    let col : Fin k := ⟨i.val, hi⟩
+    have hcol : col.castSucc = i := Fin.ext rfl
+    have hj := (reducedCycle m).symm_apply_eq.mpr hmove.2.1.symm
+    refine ⟨col, (cover col).mpr ?_, ?_⟩
+    · simpa only [hcol, hj] using hmove
+    · rw [hcol, hj]
+  · intro i hi
+    simp only [columnWeight, rectangleLabelWeight, Fin.val_castSucc, dite_eq_left i.isLt,
+      wrap i hi, Fin.eta]
 
 end Source
 
