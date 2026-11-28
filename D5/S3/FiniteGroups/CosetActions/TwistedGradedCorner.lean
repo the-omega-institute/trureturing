@@ -10,14 +10,15 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.GroupTheory.GroupAction.Basic
+public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.RingTheory.Etale.Basic
+import D5.S3.FiniteGroups.CosetActions.TransitiveEtaleAction
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.DirectSum.LinearMap
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.LinearAlgebra.Pi
 import Mathlib.RingTheory.Etale.Field
 import OmegaBuild.Commands
@@ -25,12 +26,14 @@ import OmegaBuild.Commands
 /-!
 The homogeneous spanning argument comes from Davydov–Simmons, *On Lagrangian algebras in
 group-theoretical modular categories*, [Lemma 2.14](https://arxiv.org/abs/1603.04650).
-Here the grading group is fixed in advance. Equality of the total dimension with its order
-then forces every grade to occur.
+When the neutral grade is a line, equality of the total dimension with the grading group
+order forces every grade to occur.
 
 For a transitive action on the neutral coordinates, orthogonal projections confine
 each homogeneous component to the coordinates fixed by its degree. The count of
 fixed pairs and equality of total dimensions force each such coordinate to occur.
+The ordinary regular trace pairing supplies the étale neutral algebra, whose scalar
+invariants identify these coordinates with one coset space.
 -/
 
 compile_only_with_mathlib
@@ -468,6 +471,120 @@ theorem finrank_grade_eq_card_fixedBy_of_multiplication
 
 end NeutralCoordinates
 
+open scoped Classical in
+/-- Nondegeneracy of the regular trace yields the equivariant neutral coset algebra.
+The same stabilizer determines the dimension of every degree and the occupied
+corners cut out by the neutral delta idempotents. -/
+theorem exists_coset_algEquiv_and_finrank_grade_eq_card_fixedBy
+    [Fintype K] [DecidableEq K] {A : Type*} [CommRing A] [Algebra ℂ A]
+    (decomposition : DirectSum.IsInternal grade)
+    (dimension : Module.finrank ℂ B = Fintype.card K)
+    (mul_mem : ∀ {g h : K} {a b : B}, a ∈ grade g → b ∈ grade h → μ a b ∈ grade (g * h))
+    (trace_pairing : ∀ a : B, a ≠ 0 → ∃ b : B, LinearMap.trace ℂ B (μ (μ a b)) ≠ 0)
+    (twisted_assoc : ∀ {g h k : K} {a b c : B}, a ∈ grade g → b ∈ grade h → c ∈ grade k →
+      (α g h k : ℂ) • μ (μ a b) c = μ a (μ b c))
+    (normalized : ∀ g h k : K, g = 1 ∨ h = 1 ∨ k = 1 → α g h k = 1)
+    (neutral : A ≃ₗ[ℂ] grade 1)
+    (neutral_mul : ∀ a b : A, (neutral (a * b) : B) = μ (neutral a : B) (neutral b : B))
+    (neutral_one : ∀ b : B, μ (neutral 1 : B) b = b)
+    (ρ : K →* (A ≃ₐ[ℂ] A))
+    (hfixed : ∀ a : A, (∀ g : K, ρ g a = a) → ∃ z : ℂ, a = algebraMap ℂ A z)
+    (hCommute : ∀ (a : A) {g : K} {b : B}, b ∈ grade g →
+      μ (neutral a : B) b = μ b (neutral a : B))
+    (hBraiding : ∀ (a : A) {g : K} {b : B}, b ∈ grade g →
+      μ b (neutral a : B) = μ (neutral (ρ g a) : B) b) :
+    ∃ (H : Subgroup K) (coord : A ≃ₐ[ℂ] ((K ⧸ H) → ℂ)),
+      (∀ (g : K) (a : A) (q : K ⧸ H), coord (ρ g a) q = coord a (g⁻¹ • q)) ∧
+      ∀ g : K,
+        Module.finrank ℂ (grade g) = Nat.card (MulAction.fixedBy (K ⧸ H) g) ∧
+        (grade g ≠ ⊥ ↔ ∃ x : K, x⁻¹ * g * x ∈ H) ∧
+        ∀ q : K ⧸ H,
+          let p : grade 1 := neutral (coord.symm (Pi.single q 1))
+          Module.finrank ℂ (LinearMap.range (neutralProjection μ mul_mem p.property g)) =
+            (if g • q = q then 1 else 0) := by
+  have hdim : 0 < Module.finrank ℂ B := by
+    rw [dimension]
+    exact Fintype.card_pos
+  letI : FiniteDimensional ℂ B := Module.finite_of_finrank_pos hdim
+  letI : Nontrivial B := Module.nontrivial_of_finrank_pos hdim
+  letI : Nontrivial A := nontrivial_of_ne (1 : A) 0 (by
+    intro h
+    obtain ⟨b, hb⟩ := exists_ne (0 : B)
+    exact hb (by simpa only [h, map_zero, Submodule.coe_zero, LinearMap.zero_apply]
+      using (neutral_one b).symm))
+  obtain ⟨hfinite, hetale⟩ := neutral_finite_etale_of_nondegenerate_regular_trace
+    (grade := grade) (μ := μ) (α := α) mul_mem twisted_assoc normalized decomposition
+    trace_pairing neutral neutral_mul neutral_one
+  letI : Module.Finite ℂ A := hfinite
+  letI : Algebra.Etale ℂ A := hetale
+  obtain ⟨H, coord, hcoord⟩ := TransitiveEtaleAction.exists_coset_algEquiv ρ hfixed
+  letI : Fintype (K ⧸ H) := Fintype.ofFinite _
+  let intoB : ((K ⧸ H) → ℂ) →ₗ[ℂ] B :=
+    (grade 1).subtype.comp (neutral.toLinearMap.comp coord.symm.toLinearMap)
+  let p (q : K ⧸ H) : B := intoB (Pi.single q 1)
+  have hp (q : K ⧸ H) : p q ∈ grade 1 :=
+    (neutral (coord.symm (Pi.single q 1))).property
+  have hmul (f t : (K ⧸ H) → ℂ) : μ (intoB f) (intoB t) = intoB (f * t) := by
+    change μ (neutral (coord.symm f) : B) (neutral (coord.symm t) : B) =
+      (neutral (coord.symm (f * t)) : B)
+    rw [map_mul, neutral_mul]
+  have horth (q r : K ⧸ H) (hne : q ≠ r) : μ (p q) (p r) = 0 := by
+    change μ (intoB (Pi.single q 1)) (intoB (Pi.single r 1)) = 0
+    rw [hmul, ← Pi.single_mul_left, Pi.single_eq_of_ne hne, mul_zero, Pi.single_zero, map_zero]
+  have hsum : (∑ q : K ⧸ H, p q) = (neutral 1 : B) := by
+    change (∑ q : K ⧸ H, intoB (Pi.single q 1)) = _
+    rw [← map_sum]
+    have hsingle := Finset.univ_sum_single (1 : (K ⧸ H) → ℂ)
+    simp only [Pi.one_apply] at hsingle
+    rw [hsingle]
+    change (neutral (coord.symm 1) : B) = (neutral 1 : B)
+    rw [map_one]
+  have hline (q : K ⧸ H) {b : B} (hb : b ∈ grade 1) :
+      μ (p q) b ∈ Submodule.span ℂ {p q} := by
+    obtain ⟨a, ha⟩ := neutral.surjective ⟨b, hb⟩
+    have hb' : intoB (coord a) = b := by
+      change (neutral (coord.symm (coord a)) : B) = b
+      rw [coord.symm_apply_apply]
+      exact congrArg Subtype.val ha
+    have hs : coord a q • (Pi.single q 1 : (K ⧸ H) → ℂ) = Pi.single q (coord a q) := by
+      rw [← Pi.single_smul', smul_eq_mul, mul_one]
+    refine Submodule.mem_span_singleton.mpr ⟨coord a q, ?_⟩
+    change coord a q • intoB (Pi.single q 1) = μ (intoB (Pi.single q 1)) b
+    rw [← hb', ← map_smul, hs, hmul, ← Pi.single_mul_left, one_mul]
+  have htransport (g : K) (q : K ⧸ H) :
+      ρ g (coord.symm (Pi.single q 1)) = coord.symm (Pi.single (g • q) 1) := by
+    apply coord.injective
+    funext r
+    rw [hcoord, coord.apply_symm_apply, coord.apply_symm_apply]
+    by_cases hr : r = g • q
+    · subst r
+      simp only [inv_smul_smul, Pi.single_eq_same]
+    · have hne : g⁻¹ • r ≠ q := fun h => hr (inv_smul_eq_iff.mp h)
+      rw [Pi.single_eq_of_ne hne, Pi.single_eq_of_ne hr]
+  have hcommute (q : K ⧸ H) {g : K} {b : B} (hb : b ∈ grade g) :
+      μ (p q) b = μ b (p q) := hCommute (coord.symm (Pi.single q 1)) hb
+  have hbraid (q : K ⧸ H) {g : K} {b : B} (hb : b ∈ grade g) :
+      μ b (p q) = μ (p (g • q)) b := by
+    change μ b (neutral (coord.symm (Pi.single q 1)) : B) =
+      μ (neutral (coord.symm (Pi.single (g • q) 1)) : B) b
+    rw [hBraiding _ hb, htransport]
+  refine ⟨H, coord, hcoord, fun g => ?_⟩
+  obtain ⟨hgrade, hcorner⟩ := finrank_grade_eq_card_fixedBy_of_multiplication
+    (grade := grade) (μ := μ) (α := α) (e := (neutral 1 : B)) decomposition dimension
+    mul_mem trace_pairing twisted_assoc normalized neutral_one p hp horth hsum hline
+    hcommute hbraid g
+  refine ⟨hgrade, ?_, hcorner⟩
+  have hpos : grade g ≠ ⊥ ↔ Module.finrank ℂ (grade g) ≠ 0 :=
+    not_congr (Submodule.finrank_eq_zero (S := grade g)).symm
+  rw [hpos, hgrade, ← Nat.pos_iff_ne_zero, Nat.card_pos_iff,
+    and_iff_left (inferInstance : Finite (MulAction.fixedBy (K ⧸ H) g))]
+  change Nonempty {q : K ⧸ H // g • q = q} ↔ _
+  rw [nonempty_subtype, QuotientGroup.exists_mk]
+  apply exists_congr
+  intro x
+  change ((QuotientGroup.mk (g * x) : K ⧸ H) = QuotientGroup.mk x) ↔ _
+  rw [eq_comm, QuotientGroup.eq, mul_assoc]
+
 #print axioms exists_inverse_degree_of_nondegenerate_regular_trace
 #print axioms neutral_finite_etale_of_nondegenerate_regular_trace
 #print axioms grade_eq_span_singleton
@@ -476,5 +593,6 @@ end NeutralCoordinates
 #print axioms finrank_grade_eq_card_fixedBy
 #print axioms finrank_neutralProjection_range_le_one
 #print axioms finrank_grade_eq_card_fixedBy_of_multiplication
+#print axioms exists_coset_algEquiv_and_finrank_grade_eq_card_fixedBy
 
 end D5.S3.FiniteGroups.CosetActions.TwistedGradedCorner
