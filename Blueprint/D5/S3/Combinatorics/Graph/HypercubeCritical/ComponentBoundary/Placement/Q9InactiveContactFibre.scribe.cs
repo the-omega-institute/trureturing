@@ -1,0 +1,144 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement;
+
+internal sealed class Q9InactiveContactFibreDocument : IScribeDocumentDefinition
+{
+    private const string Placement =
+        "D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/";
+    private const string Fibre = Placement + "Q9InactiveContactFibre.";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Forbidden parity corrections constrain how the two components can occupy adjacent fibres.",
+        H("Five-dimensional fibres of the triangle-complement contact graph"),
+        Blocks(
+            Paragraph(Text("In the seven-axis triangle-complement case of Hong, Wu and Xia's Problem 2, freeze the four clique axes. The three independent active axes and the two inactive axes remain free. The sixteen fibres are indexed by the four-cube. https://arxiv.org/html/2610.09483v1#Thmproblem2")),
+            Describe.Lean(
+                DescribeId.Create("q9-adjacent-fibre-packing"),
+                DeclarationHandle.Create(Fibre + "adjacent_fibre_capacity"),
+                H("Forbidden translations pack into the adjacent fibre"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("A flip of the frozen axis moves to the adjacent fibre. Each forbidden free-axis correction restores the chosen parity and sends occupied points into positions excluded from the opposite component. Two different corrections differ by the involution that flips both free axes."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-adjacent-fibre-majority-holes"),
+                DeclarationHandle.Create(Placement + "Q9PureFibreEdgeCapacity.adjacent_fibre_majority_hole_capacity"),
+                H("The two translations of a mixed bank overlap in at most two points"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Inside a mixed fibre the two banks have cross-distance four on the chosen parity. A point in the second bank certifies that the first bank lies among the five neighbours of its free-coordinate antipode.")),
+                    Paragraph(Text("The forbidden corrections translate the first bank into neighbourhoods of distinct centres. Two cube vertices share at most two neighbours. A bank of size m therefore excludes at least twice m minus two positions from the opposite bank in the adjacent fibre. A bank of size five excludes at least eight positions."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-five-axis-fibre-counts"),
+                DeclarationHandle.Create(Fibre + "five_axis_fibre_counts"),
+                H("At most eleven mixed fibres and at least five occupied pure fibres"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("A mixed fibre holds at most six points on the chosen parity. An occupied pure fibre adjacent to a mixed fibre has at least two holes because a point of the opposite component forbids two distinct positions.")),
+                    Paragraph(Text("With twelve mixed fibres, each of the four remaining patterns has a mixed neighbour. The capacity is at most 12 times 6 plus 4 times 14, which is 128. With eleven mixed fibres, at most one of the other five patterns has all four neighbours among those five. Four occupied pure fibres can then contribute at most 16 plus 3 times 14, which again falls short of 129 after adding the mixed capacity."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-mixed-fibre-edge-capacity"),
+                DeclarationHandle.Create(Fibre + "mixed_five_axis_fibre_edge_capacity"),
+                H("A mixed fibre contributes at most fifteen edges in the free directions"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("A fibre with at most five occupied points on the chosen parity contributes at most fifteen edges by the degree bound. At occupancy six, the two components contribute one and five points. The five points are the free-coordinate neighbours of the singleton's antipode.")),
+                    Paragraph(Text("The antipode has five selected neighbours and is excluded by the degree bound. Each remaining edge from those five points comes from a selected double flip of the antipode. Signed flip anticommutation puts the two corresponding directions in opposite sign classes. Among five directions there are at most twelve ordered pairs across those classes, and the singleton contributes at most three more edges."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-five-pure-forces-eleven-mixed"),
+                DeclarationHandle.Create(Placement + "Q9PureFibreEdgeCapacity.five_pure_forces_eleven_mixed"),
+                H("Five occupied pure fibres force eleven mixed fibres"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Cubic regularity puts 129 selected vertices on each parity. The equal direction counts give 43 edges per axis and 215 edges in the five free directions.")),
+                    Paragraph(Text("If exactly five fibres are occupied and pure and at most ten are mixed, the pure fibres have at most eleven holes in total. At least four of them adjoin a mixed fibre and therefore have at least two holes. With up to three holes in a pure fibre, any selected vertex of the opposite parity must neighbour at least two holes. Two holes have at most two common neighbours. Three holes have at most four distinct vertices adjacent to two of them, because any three intersecting pairs of their neighbourhoods have a common vertex.")),
+                    Paragraph(Text("The resulting capacity of the pure fibres is at most sixty free edges. The mixed fibres contribute at most 150, so the total falls short of 215."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-adjacent-fibre-small-hole-edge-capacity"),
+                DeclarationHandle.Create(Placement + "Q9PureFibreEdgeCapacity.adjacent_fibre_small_hole_edge_capacity"),
+                H("A missing centre sharpens the two- and three-hole edge bounds"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Flipping a frozen coordinate sends a selected point of the other component into the fibre. Separation forbids the resulting centre. The two forbidden parity corrections also remove two distinct free neighbours of that centre.")),
+                    Paragraph(Text("Every selected centre across the parity cut needs at least two holes among its five neighbours. The forced missing centre already occupies one position in the count of possible centres. The remaining centres contribute at most three free edges each, giving three edges at two holes and nine at three holes."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-five-axis-hole-energy"),
+                DeclarationHandle.Create(Placement + "Q9PureFibreEdgeCapacity.five_axis_hole_energy"),
+                H("The signed energy bounds free edges by the parity holes"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("For a balanced component in a five-axis fibre, write n for the selected size on the chosen parity, q for the opposite selected size, and e for the number of free edges. Balancing the two constant weights in the signed cut inequality gives a bound of n times q for the sum of squared directional crossing counts. Cauchy–Schwarz then gives e squared at most five times n times q.")),
+                    Paragraph(Text("If there are h holes on the chosen parity, the five free neighbours of each selected opposite vertex contribute either an edge or a hole incidence. There are at most five times h hole incidences. Hence q is at most h plus the integer quotient of e by five."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-five-axis-hole-linear"),
+                DeclarationHandle.Create(Placement + "Q9PureFibreEdgeCapacity.five_axis_hole_linear_bound"),
+                H("A linear free-edge bound in the number of holes"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Small hole counts use the common-neighbour bound. At four to six holes the energy inequality controls the finite range left by subcubic degree. The degree bound suffices for larger hole counts. In particular the total is at most five times the number of holes plus one, and at six holes it is at most twenty-two."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-five-axis-forbidden-eight"),
+                DeclarationHandle.Create(Placement + "Q9FiveAxisExcessCycles.no_mapped_excess"),
+                H("Negative cycles rule out the local four- and five-hole excesses"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("In the five-bit representation, place the forbidden odd vertex at word eight and its two forced even holes at words zero and twenty-four. Enumerate the remaining holes and the opposite vertices with positive free degree at most three. After removing squares and hexagons, every support exceeding fourteen edges at four holes or sixteen edges at five holes contains a negative eight- or ten-cycle. In the ten-cycle the two five-step paths reduce to the forward and reverse orders of three signed flips, giving opposite products at the same endpoint.")),
+                    Paragraph(Text("A representation respecting coordinate flips carries those two paths into the selected support. Their flip words have the same endpoint. Anticommuting the signed flip operators puts their products in opposite signs, contradicting balance."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-adjacent-fibre-hole-edge-capacity"),
+                DeclarationHandle.Create(Placement + "Q9PureFibreEdgeCapacity.adjacent_fibre_hole_edge_capacity"),
+                H("A neighbouring component reduces the free-edge capacity by six"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Translation sends one forced hole to zero, and a coordinate permutation sends the two forbidden corrections to the last two axes. The resulting five-bit representation preserves parity, adjacency and the number of free edges. A square or hexagon in the encoded support would give the same cycle in the balanced component.")),
+                    Paragraph(Text("At four and five holes, the excess configurations contain an eight- or ten-cycle whose signed product is negative. The common-neighbour count handles smaller hole counts. The spectral bound at six holes and the degree bound at larger hole counts complete the bound of five times the number of holes minus six."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-fibre-star-outside-incidence"),
+                DeclarationHandle.Create(Placement + "Q9FibreStarIncidence.fibre_star_outside_incidence"),
+                H("Neighbours of a cubic fibre supply holes outside the centre support"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Translate the holes from each of the four neighbouring fibres back to the opposite parity bank of the centre. The transferred holes over occupied centre points count exactly one plus the free degree at each such point.")),
+                    Paragraph(Text("A selected transverse neighbour leaves at least three free holes because it already uses one edge to return to the centre. Removing the holes over occupied centre points leaves at least as many hole incidences as the original centre point has transverse neighbours.")),
+                    Paragraph(Text("Two distinct holes share at most two neighbours in the free cube. This bounds the column count by five and by one less than the number of holes in that fibre. The two counts yield a weighted hole inequality and a pointwise constraint on the possible transverse degree."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-six-pure-star-obstruction"),
+                DeclarationHandle.Create(Placement + "Q9StarDeficitArithmetic.no_pure_star"),
+                H("Six pure fibres cannot contain a pure centre with four pure neighbours"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The centre and its four neighbours leave one other pure fibre. The total pure holes are at most twenty-seven, and the pure fibres must contribute at least sixty-five free edges.")),
+                    Paragraph(Text("The incidence inequality and exposed edge caps bound the integer search. Five unordered hole profiles satisfy the two aggregate tests. For each profile the pointwise transverse-degree bound forces a centre edge count above the available upper bound."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-triangle-complement-mixed-fibre-deficits"),
+                DeclarationHandle.Create(Placement + "Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits"),
+                H("Five pure fibres are impossible and six restrict the mixed fibres"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The 258 vertices contribute 129 points on the chosen parity and 215 edges in the five free directions. Count each pure fibre against sixteen possible points. Count each mixed fibre against six points and fifteen free edges.")),
+                    Paragraph(Text("With five pure fibres, a pure centre would use all five patterns, including its four neighbours. Their at least eight holes and the star incidence bound contradict the total of at most seventeen holes. Every pure fibre therefore has a mixed neighbour. Five times the mixed occupancy deficit plus the mixed edge deficit is at most five, leaving total occupancy deficit zero or one.")),
+                    Paragraph(Text("Counting all incidences into the chosen parity of the five pure fibres gives a demand of at least 189. Exposed pure holes cap supply from pure fibres at 72. An opposite point of the majority component in a full mixed fibre uses two free edges, leaving at most one transverse edge. This bounds supply from each full mixed fibre by seven. At the possible single deficient fibre, the opposite parity has at most sixteen points and fifteen free edges use part of its cubic degree, leaving at most thirty-three transverse edges. The combined supply cannot meet the demand.")),
+                    Paragraph(Text("A pure fibre facing an opposite mixed bank of size five has at least eight holes and lacks five opposite-parity neighbours. This improves the exposed edge budget by twenty-one. The five-pure budget excludes such an exposure. In the six-pure case, each missing mixed vertex beyond the first in its fibre costs at least three edges.")),
+                    Paragraph(Text("The pure-centre obstruction forces every pure fibre to have a mixed neighbour. With six pure fibres, five times the mixed occupancy deficit plus the mixed edge deficit and twenty-one per large exposure is therefore at most thirty-four."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-six-pure-capacity"),
+                DeclarationHandle.Create(Placement + "Q9PureFibreEdgeCapacity.six_pure_fibre_capacity"),
+                H("The linear edge bounds restrict the six-pure case"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The conclusion uses two local hypotheses. In every pure fibre with h holes there are at most five times h plus one free edges. If that fibre adjoins a mixed fibre, the assumed upper bound is five times h minus six.")),
+                    Paragraph(Text("Nine or more mixed patterns leave room for at most one pure pattern whose entire neighbourhood lies outside the mixed set. Summing the local edge bounds therefore forces ten mixed fibres when there are six pure fibres. Five times the total missing occupancy in the mixed fibres, plus the total shortfall from fifteen free edges each, is at most forty-one."))),
+                DescribeRole.Theorem)),
+        []));
+}

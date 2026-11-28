@@ -1,0 +1,229 @@
+# Five-dimensional fibres of the triangle-complement contact graph
+
+## Abstract
+
+Forbidden parity corrections constrain how the two components can occupy adjacent fibres.
+
+In the seven-axis triangle-complement case of Hong, Wu and Xia's Problem 2, freeze the four clique axes. The three independent active axes and the two inactive axes remain free. The sixteen fibres are indexed by the four-cube. https://arxiv.org/html/2610.09483v1#Thmproblem2
+
+**Theorem 1.1 (Forbidden translations pack into the adjacent fibre).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.adjacent_fibre_capacity`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.adjacent_fibre_capacity` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A flip of the frozen axis moves to the adjacent fibre. Each forbidden free-axis correction restores the chosen parity and sends occupied points into positions excluded from the opposite component. Two different corrections differ by the involution that flips both free axes.
+
+**Theorem 1.2 (The two translations of a mixed bank overlap in at most two points).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.adjacent_fibre_majority_hole_capacity`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.adjacent_fibre_majority_hole_capacity` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Inside a mixed fibre the two banks have cross-distance four on the chosen parity. A point in the second bank certifies that the first bank lies among the five neighbours of its free-coordinate antipode.
+
+The forbidden corrections translate the first bank into neighbourhoods of distinct centres. Two cube vertices share at most two neighbours. A bank of size m therefore excludes at least twice m minus two positions from the opposite bank in the adjacent fibre. A bank of size five excludes at least eight positions.
+
+**Theorem 1.3 (At most eleven mixed fibres and at least five occupied pure fibres).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.five_axis_fibre_counts`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.five_axis_fibre_counts` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A mixed fibre holds at most six points on the chosen parity. An occupied pure fibre adjacent to a mixed fibre has at least two holes because a point of the opposite component forbids two distinct positions.
+
+With twelve mixed fibres, each of the four remaining patterns has a mixed neighbour. The capacity is at most 12 times 6 plus 4 times 14, which is 128. With eleven mixed fibres, at most one of the other five patterns has all four neighbours among those five. Four occupied pure fibres can then contribute at most 16 plus 3 times 14, which again falls short of 129 after adding the mixed capacity.
+
+**Theorem 1.4 (A mixed fibre contributes at most fifteen edges in the free directions).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.mixed_five_axis_fibre_edge_capacity`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.mixed_five_axis_fibre_edge_capacity` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A fibre with at most five occupied points on the chosen parity contributes at most fifteen edges by the degree bound. At occupancy six, the two components contribute one and five points. The five points are the free-coordinate neighbours of the singleton's antipode.
+
+The antipode has five selected neighbours and is excluded by the degree bound. Each remaining edge from those five points comes from a selected double flip of the antipode. Signed flip anticommutation puts the two corresponding directions in opposite sign classes. Among five directions there are at most twelve ordered pairs across those classes, and the singleton contributes at most three more edges.
+
+**Theorem 1.5 (Five occupied pure fibres force eleven mixed fibres).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_pure_forces_eleven_mixed`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_pure_forces_eleven_mixed` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Cubic regularity puts 129 selected vertices on each parity. The equal direction counts give 43 edges per axis and 215 edges in the five free directions.
+
+If exactly five fibres are occupied and pure and at most ten are mixed, the pure fibres have at most eleven holes in total. At least four of them adjoin a mixed fibre and therefore have at least two holes. With up to three holes in a pure fibre, any selected vertex of the opposite parity must neighbour at least two holes. Two holes have at most two common neighbours. Three holes have at most four distinct vertices adjacent to two of them, because any three intersecting pairs of their neighbourhoods have a common vertex.
+
+The resulting capacity of the pure fibres is at most sixty free edges. The mixed fibres contribute at most 150, so the total falls short of 215.
+
+**Theorem 1.6 (A missing centre sharpens the two- and three-hole edge bounds).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.adjacent_fibre_small_hole_edge_capacity`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.adjacent_fibre_small_hole_edge_capacity` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Flipping a frozen coordinate sends a selected point of the other component into the fibre. Separation forbids the resulting centre. The two forbidden parity corrections also remove two distinct free neighbours of that centre.
+
+Every selected centre across the parity cut needs at least two holes among its five neighbours. The forced missing centre already occupies one position in the count of possible centres. The remaining centres contribute at most three free edges each, giving three edges at two holes and nine at three holes.
+
+**Theorem 1.7 (The signed energy bounds free edges by the parity holes).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_axis_hole_energy`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_axis_hole_energy` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a balanced component in a five-axis fibre, write n for the selected size on the chosen parity, q for the opposite selected size, and e for the number of free edges. Balancing the two constant weights in the signed cut inequality gives a bound of n times q for the sum of squared directional crossing counts. Cauchy–Schwarz then gives e squared at most five times n times q.
+
+If there are h holes on the chosen parity, the five free neighbours of each selected opposite vertex contribute either an edge or a hole incidence. There are at most five times h hole incidences. Hence q is at most h plus the integer quotient of e by five.
+
+**Theorem 1.8 (A linear free-edge bound in the number of holes).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_axis_hole_linear_bound`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_axis_hole_linear_bound` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Small hole counts use the common-neighbour bound. At four to six holes the energy inequality controls the finite range left by subcubic degree. The degree bound suffices for larger hole counts. In particular the total is at most five times the number of holes plus one, and at six holes it is at most twenty-two.
+
+**Theorem 1.9 (Negative cycles rule out the local four- and five-hole excesses).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FiveAxisExcessCycles.no_mapped_excess`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FiveAxisExcessCycles.no_mapped_excess` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+In the five-bit representation, place the forbidden odd vertex at word eight and its two forced even holes at words zero and twenty-four. Enumerate the remaining holes and the opposite vertices with positive free degree at most three. After removing squares and hexagons, every support exceeding fourteen edges at four holes or sixteen edges at five holes contains a negative eight- or ten-cycle. In the ten-cycle the two five-step paths reduce to the forward and reverse orders of three signed flips, giving opposite products at the same endpoint.
+
+A representation respecting coordinate flips carries those two paths into the selected support. Their flip words have the same endpoint. Anticommuting the signed flip operators puts their products in opposite signs, contradicting balance.
+
+**Theorem 1.10 (A neighbouring component reduces the free-edge capacity by six).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.adjacent_fibre_hole_edge_capacity`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.adjacent_fibre_hole_edge_capacity` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Translation sends one forced hole to zero, and a coordinate permutation sends the two forbidden corrections to the last two axes. The resulting five-bit representation preserves parity, adjacency and the number of free edges. A square or hexagon in the encoded support would give the same cycle in the balanced component.
+
+At four and five holes, the excess configurations contain an eight- or ten-cycle whose signed product is negative. The common-neighbour count handles smaller hole counts. The spectral bound at six holes and the degree bound at larger hole counts complete the bound of five times the number of holes minus six.
+
+**Theorem 1.11 (Neighbours of a cubic fibre supply holes outside the centre support).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FibreStarIncidence.fibre_star_outside_incidence`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FibreStarIncidence.fibre_star_outside_incidence` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Translate the holes from each of the four neighbouring fibres back to the opposite parity bank of the centre. The transferred holes over occupied centre points count exactly one plus the free degree at each such point.
+
+A selected transverse neighbour leaves at least three free holes because it already uses one edge to return to the centre. Removing the holes over occupied centre points leaves at least as many hole incidences as the original centre point has transverse neighbours.
+
+Two distinct holes share at most two neighbours in the free cube. This bounds the column count by five and by one less than the number of holes in that fibre. The two counts yield a weighted hole inequality and a pointwise constraint on the possible transverse degree.
+
+**Theorem 1.12 (Six pure fibres cannot contain a pure centre with four pure neighbours).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9StarDeficitArithmetic.no_pure_star`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9StarDeficitArithmetic.no_pure_star` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The centre and its four neighbours leave one other pure fibre. The total pure holes are at most twenty-seven, and the pure fibres must contribute at least sixty-five free edges.
+
+The incidence inequality and exposed edge caps bound the integer search. Five unordered hole profiles satisfy the two aggregate tests. For each profile the pointwise transverse-degree bound forces a centre edge count above the available upper bound.
+
+**Theorem 1.13 (Five pure fibres are impossible and six restrict the mixed fibres).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The 258 vertices contribute 129 points on the chosen parity and 215 edges in the five free directions. Count each pure fibre against sixteen possible points. Count each mixed fibre against six points and fifteen free edges.
+
+With five pure fibres, a pure centre would use all five patterns, including its four neighbours. Their at least eight holes and the star incidence bound contradict the total of at most seventeen holes. Every pure fibre therefore has a mixed neighbour. Five times the mixed occupancy deficit plus the mixed edge deficit is at most five, leaving total occupancy deficit zero or one.
+
+Counting all incidences into the chosen parity of the five pure fibres gives a demand of at least 189. Exposed pure holes cap supply from pure fibres at 72. An opposite point of the majority component in a full mixed fibre uses two free edges, leaving at most one transverse edge. This bounds supply from each full mixed fibre by seven. At the possible single deficient fibre, the opposite parity has at most sixteen points and fifteen free edges use part of its cubic degree, leaving at most thirty-three transverse edges. The combined supply cannot meet the demand.
+
+A pure fibre facing an opposite mixed bank of size five has at least eight holes and lacks five opposite-parity neighbours. This improves the exposed edge budget by twenty-one. The five-pure budget excludes such an exposure. In the six-pure case, each missing mixed vertex beyond the first in its fibre costs at least three edges.
+
+The pure-centre obstruction forces every pure fibre to have a mixed neighbour. With six pure fibres, five times the mixed occupancy deficit plus the mixed edge deficit and twenty-one per large exposure is therefore at most thirty-four.
+
+**Theorem 1.14 (The linear edge bounds restrict the six-pure case).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.six_pure_fibre_capacity`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.six_pure_fibre_capacity` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The conclusion uses two local hypotheses. In every pure fibre with h holes there are at most five times h plus one free edges. If that fibre adjoins a mixed fibre, the assumed upper bound is five times h minus six.
+
+Nine or more mixed patterns leave room for at most one pure pattern whose entire neighbourhood lies outside the mixed set. Summing the local edge bounds therefore forces ten mixed fibres when there are six pure fibres. Five times the total missing occupancy in the mixed fibres, plus the total shortfall from fifteen free edges each, is at most forty-one.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FibreStarIncidence.fibre_star_outside_incidence`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FiveAxisExcessCycles.no_mapped_excess`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.adjacent_fibre_capacity`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.five_axis_fibre_counts`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.mixed_five_axis_fibre_edge_capacity`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.adjacent_fibre_hole_edge_capacity`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.adjacent_fibre_majority_hole_capacity`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.adjacent_fibre_small_hole_edge_capacity`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_axis_hole_energy`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_axis_hole_linear_bound`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_pure_forces_eleven_mixed`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.six_pure_fibre_capacity`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9StarDeficitArithmetic.no_pure_star`
+- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator](Q9MinimumDistanceOperator.md)
+- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9TightDistanceTwoCenter](Q9TightDistanceTwoCenter.md)
+- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/HuangUnitSupportGap](../../HuangUnitSupportGap.md)
