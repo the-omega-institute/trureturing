@@ -3,7 +3,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 import Mathlib.Algebra.Field.ULift
 
-/-! Read out the simultaneous permutation orbit on the entire family of binary faces. -/
+/-! Read out the rank of the signed face difference on the entire family of binary faces. -/
 namespace Reg.D5.S3.Combinatorics.Hypermatrix.HyperrookRecognition
 
 open _root_.D5.S3.Combinatorics.Hypermatrix.HyperrookRecognition
@@ -13,7 +13,7 @@ open scoped Matrix
 
 universe u
 
-abbrev Params := Σ k : ℕ, Σ F : Type u, Field F
+abbrev Params := Σ _ : ℕ, Σ F : Type u, Field F
 
 def signature : Signature where
   Params := Params.{u}
@@ -21,26 +21,25 @@ def signature : Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := ℕ
   Anchor := Empty
   finiteAnchor := inferInstance
 
-def actual : Realization signature.{u} :=
-  realize signature
-    (fun _ p T => @MatrixOrbit p.1 p.2.1 p.2.2 T)
-    (fun e => nomatch e)
+noncomputable def actual : Realization signature.{u} :=
+  realize signature (fun _ p T => by
+    letI := p.2.2
+    exact (FaceMatrix p.2.1 T.1 - FaceMatrix p.2.1 T.2).rank) (fun e => nomatch e)
 
 def rejected : Realization signature.{u} :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 def arena : Arena where
   signature := signature.{u}
   Law R := ∀ {k : ℕ} (F : Type u) [i : Field F] (T : BinaryFaces k),
-    (R.readout () ⟨k, F, i⟩ T ↔ Occupied T.1 ∧ Occupied T.2 ∧
+    (MatrixOrbit F T ↔ Occupied T.1 ∧ Occupied T.2 ∧
       ∀ r, ¬ TransGen (Edge T) r r) ∧
-    (R.readout () ⟨k, F, i⟩ T ↔ Occupied T.1 ∧ Occupied T.2 ∧ LabeledPath T) ∧
-    (R.readout () ⟨k, F, i⟩ T ↔ Occupied T.1 ∧ Occupied T.2 ∧
-      (FaceMatrix F T.1 - FaceMatrix F T.2).rank = k)
+    (MatrixOrbit F T ↔ Occupied T.1 ∧ Occupied T.2 ∧ LabeledPath T) ∧
+    (MatrixOrbit F T ↔ Occupied T.1 ∧ Occupied T.2 ∧ R.readout () ⟨k, F, i⟩ T = k)
 
 private def good : BinaryFaces 1 :=
   (fun r j => decide (r = j.castSucc), fun r j => decide (r = j.succ))
@@ -58,23 +57,28 @@ private theorem good_orbit (F : Type*) [Field F] : MatrixOrbit F good := by
     ⟨hOccupied Fin.castSucc, hOccupied Fin.succ, Equiv.refl _, Equiv.refl _, fun j => by
       simp [good]⟩
 
-private theorem empty_unoccupied : ¬ Occupied emptyFaces.1 := by
-  intro h
-  obtain ⟨r, hr, _⟩ := h.1 0
-  exact Bool.noConfusion hr
+private theorem good_rank (F : Type*) [Field F] :
+    (FaceMatrix F good.1 - FaceMatrix F good.2).rank = 1 :=
+  ((result F good).2.2.mp (good_orbit F)).2.2
+
+private theorem empty_rank (F : Type*) [Field F] :
+    (FaceMatrix F emptyFaces.1 - FaceMatrix F emptyFaces.2).rank = 0 := by
+  change (FaceMatrix F emptyFaces.1 - FaceMatrix F emptyFaces.1).rank = 0
+  rw [sub_self, Matrix.rank_zero]
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
-  have hg := (result (ULift.{u} ℚ) good).1.mp (good_orbit _)
-  exact (h (ULift.{u} ℚ) good).1.mpr hg
+  have hr := ((h (ULift.{u} ℚ) good).2.2.mp (good_orbit _)).2.2
+  exact Nat.zero_ne_one hr
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by
   intro i
   refine ⟨⟨1, ULift.{u} ℚ, inferInstance⟩, good, emptyFaces, ?_⟩
   intro h
-  have he : MatrixOrbit (ULift.{u} ℚ) good = MatrixOrbit (ULift.{u} ℚ) emptyFaces := h
-  have hb := (result (ULift.{u} ℚ) emptyFaces).1.mp (he.mp (good_orbit _))
-  exact empty_unoccupied hb.1
+  change (FaceMatrix (ULift.{u} ℚ) good.1 - FaceMatrix (ULift.{u} ℚ) good.2).rank =
+    (FaceMatrix (ULift.{u} ℚ) emptyFaces.1 - FaceMatrix (ULift.{u} ℚ) emptyFaces.2).rank at h
+  rw [good_rank, empty_rank] at h
+  exact Nat.one_ne_zero h
 
 def family : Registration arena.{u} (type_of% @result.{u}) where
   actual := actual
@@ -104,8 +108,7 @@ noncomputable def orbitRegistration :
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ p T => @MatrixOrbit p.1 p.2.1 p.2.2 T)
-    (fun e => nomatch e))
+  readout := some (realize signature actual.readout actual.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -113,12 +116,12 @@ noncomputable def orbitRegistration :
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Hypermatrix.HyperrookRecognition
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "fn", "arg", "fn", "arg"]
-      stateBinder := 0
+      path := #["body", "body", "body", "body", "arg", "arg", "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 3
       functionOperand := false
-      stateOperand := some #["arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
