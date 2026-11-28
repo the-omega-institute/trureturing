@@ -9,13 +9,14 @@
 import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Basic.Real.Basic
 import Mathlib.Combinatorics.Young.YoungDiagram
 import Mathlib.Data.Fin.Rev
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Rat.Cast.Order
 import Mathlib.GroupTheory.Perm.Cycle.Basic
 import Mathlib.Logic.Relation
 import Mathlib.Tactic.FieldSimp
@@ -694,6 +695,61 @@ private theorem columnKernel_eq_labelledKernel (m μ : Reduced k)
     have wrap := digit_max_iff_of_edge m i _ move.1 move.2.1
     simp only [columnWeight, rectangleLabelWeight, Fin.val_castSucc, dite_eq_left i.isLt,
       wrap, Fin.eta]
+
+private theorem real_stationary_of_source_identities
+    (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
+      sourceCoefficient (fun j => n j + rectangle i j) =
+        sourceCoefficient n * sourceCoefficient (rectangle i))
+    (pieri : ∀ m : Reduced k, ∑ i ∈ weakCoverColumns (liftReduced m),
+      sourceCoefficient (rawColumnTarget (liftReduced m) i) = sourceCoefficient (liftReduced m))
+    (cover : ∀ (m μ : Reduced k) (i : Fin k), i ∈ projectedColumns m μ ↔
+      LabelledMove (reducedCycle m) (reducedCycle μ)
+        i.castSucc ((reducedCycle m).symm i.castSucc))
+    (positive : ∀ m : Reduced k, 0 < sourceCoefficient (liftReduced m))
+    (rectanglePositive : ∀ i : Fin k, 0 < sourceCoefficient (rectangle i))
+    (connected : ∀ (m μ : Reduced k),
+      Relation.ReflTransGen (fun a b => 0 < sourceTransition a b) m μ) :
+    let P := fun m μ : Reduced k => (sourceTransition m μ : ℝ)
+    let H := fun m : Reduced k => (sourceCoefficient (liftReduced m) : ℝ)
+    let w := fun m => H m * H (complement m)
+    let π := fun m => w m / ∑ μ, w μ
+    StationaryProbability P π ∧ (∀ ν, StationaryProbability P ν → ν = π) ∧
+      (∀ m, π (complement m) = π m) := by
+  classical
+  let : Nonempty (Reduced k) := ⟨fun i => ⟨0, Nat.sub_pos_of_lt i.isLt⟩⟩
+  let c : Reduced k ≃ Reduced k :=
+    ⟨complement, complement, complement_involutive, complement_involutive⟩
+  let H := fun m : Reduced k => (sourceCoefficient (liftReduced m) : ℝ)
+  let Q := fun m μ : Reduced k => (columnKernel m μ : ℝ)
+  have P_eq : (fun m μ => (sourceTransition m μ : ℝ)) = doob Q H := by
+    funext m μ
+    rw [sourceTransition_eq_doob m μ rectangleProduct]
+    simp only [doob, Function.comp_apply, Rat.cast_mul, Rat.cast_div, Q, H]
+  have hQ (m μ : Reduced k) : 0 ≤ Q m μ := by
+    apply Rat.cast_nonneg.mpr
+    apply Finset.sum_nonneg
+    intro i _
+    unfold columnWeight
+    split
+    · exact (rectanglePositive i).le
+    · exact zero_le_one
+  have hH (m : Reduced k) : 0 < H m := Rat.cast_pos.mpr (positive m)
+  have harmonic (m : Reduced k) : ∑ μ, Q m μ * H μ = H m := by
+    have h := congrArg (Rat.castHom ℝ) (columnKernel_harmonic m rectangleProduct (pieri m))
+    simpa only [map_sum, map_mul, Rat.coe_castHom, Q, H] using h
+  have reverses (m μ : Reduced k) : Q m μ = Q (c μ) (c m) := by
+    change (columnKernel m μ : ℝ) = (columnKernel (complement μ) (complement m) : ℝ)
+    rw [columnKernel_eq_labelledKernel m μ (cover m μ),
+      columnKernel_eq_labelledKernel _ _ (cover _ _), reducedCycle_complement,
+      reducedCycle_complement, ← labelledKernel_reverse]
+  have paths (m μ : Reduced k) : Relation.ReflTransGen (fun a b => 0 < doob Q H a b) m μ := by
+    rw [← P_eq]
+    induction connected m μ with
+    | refl => exact .refl
+    | tail _ h ih => exact ih.tail (Rat.cast_pos.mpr h)
+  dsimp only
+  rw [P_eq]
+  exact unique_normalized_product Q H c complement_involutive hQ hH harmonic reverses paths
 
 end Source
 
