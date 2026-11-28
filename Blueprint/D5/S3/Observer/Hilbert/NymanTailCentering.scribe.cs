@@ -12,6 +12,7 @@ internal sealed class NymanTailCenteringDocument : IScribeDocumentDefinition
     private static Formula N => F.Id("N");
     private static Formula C => F.Id("c");
     private static Formula One => D(1);
+    private static Formula Chi => Seq(Mathrm, Grp(F.Id("chi")));
     private static Formula Sub(string name, Formula index) => Seq(F.Id(name), Underscore, Grp(index));
     private static Formula App(Formula f, Formula x) => Seq(f, Open, x, Close);
     private static Formula Norm(Formula x) => Seq(Vert, Sp, x, Vert);
