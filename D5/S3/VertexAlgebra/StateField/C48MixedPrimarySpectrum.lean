@@ -109,7 +109,8 @@ def mixedOperator (B : E →ₗ[ℂ] P) (D : E →ₗ[ℂ] R) : Module.End ℂ E
 def jacobiOperator (B : E →ₗ[ℂ] P) (D : E →ₗ[ℂ] R) : Module.End ℂ E :=
   (-23 / 25 : ℂ) • bracketGram hn B + weightFiveGram hn t D + (-3 / 8 : ℂ) • LinearMap.id
 
-private theorem mode_factorizations (hp : ModePairings ope t) :
+/-- Both primary zero modes factor through the exterior adjoints and the negative of W. -/
+theorem mode_factorizations (hp : ModePairings ope t) :
     ope.primaryAction = (-W s).comp (exteriorAdjoint hn s B) ∧
       ope.weightFiveAction = (-W s).comp (exteriorAdjoint hn t D) := by
   constructor
