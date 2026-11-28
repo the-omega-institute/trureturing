@@ -32,3 +32,8 @@ last-coverage probabilities under time-dependent drift.
 [Uniform last-coverage distribution](https://arxiv.org/html/2610.15115v1#S4.Thmtheorem5) ·
 [DOI](https://doi.org/10.48550/arXiv.2610.15115) ·
 [Versioned question](https://arxiv.org/html/2610.15115v1#S6.I1.i5)
+
+Proof 4.9 establishes finite expected cover time under the paper’s uniform
+margin assumption. The speed question asks for the sharp infimum and for
+a schedule that attains it.
+[Proof 4.9](https://arxiv.org/html/2610.15115v1#S4.Thmtheorem9)

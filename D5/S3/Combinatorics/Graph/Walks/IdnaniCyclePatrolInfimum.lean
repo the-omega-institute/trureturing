@@ -81,7 +81,7 @@ abbrev Schedule := ℕ → unitInterval
 def law (p : Schedule) : Measure Path :=
   Measure.infinitePi (fun t => bernoulliMeasure true false (p t))
 
-instance (p : Schedule) : IsProbabilityMeasure (law p) :=
+private instance (p : Schedule) : IsProbabilityMeasure (law p) :=
   inferInstanceAs (IsProbabilityMeasure (Measure.infinitePi
     (fun t => bernoulliMeasure true false (p t))))
 
