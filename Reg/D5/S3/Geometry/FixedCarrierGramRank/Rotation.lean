@@ -198,19 +198,27 @@ end PlaneReal
 
 namespace Trace
 
+open _root_.Reg.Support.FixedCarrierGramRank
+
 universe u
 
--- Keep the arena and family names used in the source registration.
 private abbrev signature : Signature.{u + 1, u, 0, u, 0} :=
-  Reg.Support.FixedCarrierGramRank.RotationTrace.signature.{u}
+  RotationTrace.signature.{u}
 
-private abbrev isIntegral_trace_of_isOfFinOrderArena : Arena.{u + 1, u, 0, u, 0} :=
-  Reg.Support.FixedCarrierGramRank.RotationTrace.arena.{u}
+-- The source registration identifies this arena by its local constructor.
+private abbrev isIntegral_trace_of_isOfFinOrderArena : Arena.{u + 1, u, 0, u, 0} where
+  signature := signature.{u}
+  Law := RotationTrace.arena.{u}.Law
 
 def isIntegral_trace_of_isOfFinOrderFamily :
     Registration isIntegral_trace_of_isOfFinOrderArena.{u}
-      (type_of% @isIntegral_trace_of_isOfFinOrder.{u}) :=
-  Reg.Support.FixedCarrierGramRank.RotationTrace.family.{u}
+      (type_of% @isIntegral_trace_of_isOfFinOrder.{u}) where
+  actual := realize signature.{u}
+    (fun _ p z => @QuadraticAlgebra.trace p.1 p.2.2.1 p.2.2.2 p.2.1 z) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := RotationTrace.variation.{u}
+  sensitivity := RotationTrace.sensitivity.{u}
+  dependence := RotationTrace.dependence.{u}
 
 def isIntegral_trace_of_isOfFinOrderAudit :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}

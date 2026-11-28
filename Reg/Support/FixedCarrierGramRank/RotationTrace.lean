@@ -35,7 +35,7 @@ private def actual : Realization signature.{u} :=
 private def twiceReal : Realization signature.{u} :=
   realize signature.{u} (fun _ p z => letI := p.2.1; 2 * z.re) (fun e => nomatch e)
 
-private theorem dependence : ObservationalDependence signature.{u} actual := by
+theorem dependence : ObservationalDependence signature.{u} actual := by
   intro _
   let a : ULift.{u} ℚ := ⟨-13 / 16⟩
   let b : ULift.{u} ℚ := ⟨1 / 2⟩
@@ -70,23 +70,17 @@ private theorem isIntegral_trace_of_isOfFinOrderRejected :
   have hden : (1 / 2 : ℚ).den ≠ 1 := by decide +kernel
   exact hden (hk ▸ Rat.den_intCast k)
 
-def family :
-    Registration arena.{u}
-      (type_of% @isIntegral_trace_of_isOfFinOrder.{u}) where
-  actual := realize signature.{u}
-    (fun _ p z => @QuadraticAlgebra.trace p.1 p.2.2.1 p.2.2.2 p.2.1 z) (fun e => nomatch e)
-  bridge := Iff.rfl
-  variation :=
-    ⟨@isIntegral_trace_of_isOfFinOrder, twiceReal, isIntegral_trace_of_isOfFinOrderRejected⟩
-  sensitivity := by
-    constructor
-    · intro i
-      refine ⟨twiceReal, ?_, rfl, isIntegral_trace_of_isOfFinOrderRejected⟩
-      intro j h
-      exact (h (Subsingleton.elim _ _)).elim
-    · intro e
-      exact nomatch e
-  dependence := dependence
+theorem variation : Variation arena.{u} actual :=
+  ⟨@isIntegral_trace_of_isOfFinOrder, twiceReal, isIntegral_trace_of_isOfFinOrderRejected⟩
+
+theorem sensitivity : Sensitivity arena.{u} actual := by
+  constructor
+  · intro i
+    refine ⟨twiceReal, ?_, rfl, isIntegral_trace_of_isOfFinOrderRejected⟩
+    intro j h
+    exact (h (Subsingleton.elim _ _)).elim
+  · intro e
+    exact nomatch e
 
 end
 end Reg.Support.FixedCarrierGramRank.RotationTrace
