@@ -42,6 +42,52 @@ class ConsumerTests(unittest.TestCase):
         for paths in (None, ["lake-manifest.json"], ["src/D5Checks/portable.py"]):
             self.assertEqual(consumer.select(self.graph, self.eligible, paths), expected)
 
+    def test_pinned_module_changes_follow_all_three_backend_graphs(self):
+        changed = Path("pin-paths")
+        adapter = Mock()
+        primary = {**self.graph, "OmegaMath.Base": set()}
+        adapter.import_graph.return_value = ({}, primary)
+        adapter.consumers.return_value = self.eligible
+        upstream = adapter.upstream_portable.return_value
+        upstream.import_graph.return_value = ({}, {"OmegaMath.Base": {"OmegaInit.Reference"}, "OmegaInit.Reference": set()})
+        upstream.source_graph.return_value = ({}, {"OmegaMath.Base": {"OmegaInit.Product"}, "OmegaInit.Product": set()})
+        with patch.object(consumer, "read_changed", return_value=list(consumer.PIN_FILES)), \
+             patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
+            for module in ("OmegaInit.Product", "OmegaInit.Reference", "OmegaMath.Unused"):
+                with self.subTest(module=module), patch.object(consumer, "pin_delta", return_value={module}):
+                    scope, _, _ = consumer.discover(changed, "a" * 40)
+                    self.assertTrue(scope["verify_release"])
+                    self.assertEqual("D5.Direct" in scope["consumers"], module != "OmegaMath.Unused")
+                    self.assertEqual("Reg.Observation" in scope["consumers"], module != "OmegaMath.Unused")
+
+    def test_pin_only_comparison_keeps_other_lake_inputs(self):
+        rev = "a" * 40
+        package = {"name": "omegamath", "url": consumer.OMEGA_URL, "rev": rev, "inputRev": rev}
+        lock = {"packages": [package, {"name": "mathlib", "rev": "b" * 40}]}
+        _, before = consumer.host_pin_file("lake-manifest.json", json.dumps(lock).encode())
+        package.update(rev="c" * 40, inputRev="c" * 40)
+        after, normalized = consumer.host_pin_file("lake-manifest.json", json.dumps(lock).encode())
+        self.assertEqual(after, "c" * 40)
+        self.assertEqual(normalized, before)
+        lock["packages"][1]["rev"] = "e" * 40
+        _, other = consumer.host_pin_file("lake-manifest.json", json.dumps(lock).encode())
+        self.assertNotEqual(other, before)
+
+    def test_upstream_build_code_and_release_metadata(self):
+        with patch.object(consumer.subprocess, "check_output") as git, patch.object(consumer, "git_blob") as blob:
+            for path in ("src/OmegaInit/Core.lean", "strict/OmegaInit/Core.lean",
+                         "checks/mathlib/src/OmegaMathlib/Data/A.lean"):
+                git.return_value = (path + "\0").encode()
+                name, = consumer.upstream_delta(Path("."), "old", "new")
+                self.assertIn(name, {"OmegaInit.Core", "OmegaMathlib.Data.A"})
+            git.return_value = b"lakefile.toml\0docs/release.md\0"
+            blob.side_effect = [b'version="1"', b'version="2"\npreferReleaseBuild=false']
+            self.assertEqual(consumer.upstream_delta(Path("."), "old", "new"), set())
+            blob.side_effect = [b'version="1"', b'version="2"\nmoreLeanArgs=["-DautoImplicit=false"]']
+            self.assertIsNone(consumer.upstream_delta(Path("."), "old", "new"))
+            git.return_value = b"src/OmegaChecks/strict_lake.py\0"
+            self.assertIsNone(consumer.upstream_delta(Path("."), "old", "new"))
+
     def test_removed_leaf_is_empty_and_remaining_import_is_an_error(self):
         self.assertEqual(consumer.select(self.graph, self.eligible, ["D5/Removed.lean"]), [])
         graph = dict(self.graph, **{"D5.Direct": {"D5.Removed"}})

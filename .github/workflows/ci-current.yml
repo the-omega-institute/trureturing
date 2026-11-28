@@ -459,6 +459,8 @@ jobs:
         run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - id: omega_scope
         name: Select affected D5 and Reg consumers and cache roots
+        env:
+          CI_EXPECTED_BASE: ${{ needs.detect.outputs.base }}
         if: steps.lean_seeds.outcome == 'success'
         run: |
           python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
