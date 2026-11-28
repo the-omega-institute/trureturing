@@ -30,7 +30,9 @@ internal sealed class HermitianFourthRootShapeDocument : IScribeDocumentDefiniti
             Node("immersion4_shape_derivative", "Outward normal differential",
                 "When n > 0, the derivative of the outward normal at a positive definite chart point is the ambient shape operator applied to the differential of the scaled immersion."),
             Node("secondForm4_eq_shape", "Second form from the ambient shape",
-                "When n > 0 at a positive definite chart point, each second form entry is minus the pairing of its first frame vector with the ambient shape applied to its second frame vector.")),
+                "When n > 0 at a positive definite chart point, each second form entry is minus the pairing of its first frame vector with the ambient shape applied to its second frame vector."),
+            Node("scalarCurvature_metric4_eq_shape", "Scalar curvature from the ambient shape",
+                "When n > 0 at a positive definite chart point, the scalar curvature of the actual pullback metric equals the squared real trace of the ambient shape minus the real trace of its square.")),
         []));
 
     private static DocumentBlock Node(

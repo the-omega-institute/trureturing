@@ -7,6 +7,7 @@
    digest: The scaled quartic second fundamental form on positive density matrices. -/
 
 import D5.S3.Geometry.AlphaGeometry.HermitianFourthRootChart
+import D5.S3.Geometry.AlphaGeometry.HermitianImmersionGauss
 
 /-! The outward normal and second fundamental form of the quartic density immersion. -/
 
@@ -258,5 +259,43 @@ lemma secondForm4_eq_shape {n : ℕ} (hn : 0 < n) (x : Coordinates n) (hx : (rho
       (fderiv ℝ chartRoot t (Pi.single i 1)).val = 0 from chartRoot_normal_tangent hn t _ ht,
       mul_zero]
   · exact immersion4_shape_derivative hn x _ hx
+
+private def quarticImmersion {n : ℕ} (hn : 0 < n) :
+    HermitianImmersionGauss.OrientedImmersion n where
+  immersion := immersion4
+  normal := coordinateNormal
+  region := {x | (rho x).PosDef}
+  open_region := positive_chart_open n
+  smooth := immersion4_contDiffAt
+  normal_differentiable := coordinate_normal_differentiableAt hn
+  injective_derivative := immersion4_derivative_injective hn
+  unit x hx := normal4_unit _ (chartRoot_s6_pos hn x hx)
+  orthogonal x hx v := by
+    change herm_inner (normal4 (chartRoot x)).val (fderiv ℝ immersion4 x v).val = 0
+    rw [immersion4_fderiv x v hx]
+    change herm_inner (normal4 (chartRoot x)).val ((4 : ℝ) • (fderiv ℝ chartRoot x v).val) = 0
+    rw [herm_inner_smul_right, show herm_inner (normal4 (chartRoot x)).val
+      (fderiv ℝ chartRoot x v).val = 0 from chartRoot_normal_tangent hn x v hx, mul_zero]
+
+private lemma shape4_kills_normal {n : ℕ} (Y : Herm n) (hy : 0 < s6 Y) :
+    shape4 Y (normal4 Y) = 0 := by
+  have hP : P Y (normal4 Y) = 0 := by
+    rw [projection_apply, normal4_unit Y hy, one_smul, sub_self]
+  change (4 * Real.sqrt (s6 Y))⁻¹ • P Y (K Y (P Y (normal4 Y))) = 0
+  simp [hP]
+
+theorem scalarCurvature_metric4_eq_shape {n : ℕ} (hn : 0 < n) (x : Coordinates n)
+    (hx : (rho x).PosDef) :
+    scalarCurvature metric4 x =
+      (LinearMap.trace ℝ (Herm n) (shape4 (root4 (rhoH x)))) ^ 2 -
+        LinearMap.trace ℝ (Herm n) (shape4 (root4 (rhoH x)) ^ 2) := by
+  let C := quarticImmersion hn
+  have he : metric4 =ᶠ[𝓝 x] C.rootMetric := by
+    filter_upwards [(positive_chart_open n).mem_nhds hx] with t ht
+    exact metric4_eq_gram t ht
+  rw [HermitianImmersionGauss.scalarCurvature_congr_nhds _ _ _ he]
+  exact C.coordinate_shape_gauss hn x hx (shape4 (root4 (rhoH x)))
+    (shape4_kills_normal _ (chartRoot_s6_pos hn x hx))
+    (fun v => (immersion4_shape_derivative hn x v hx).symm)
 
 end D5.S3.Geometry.AlphaGeometry.HermitianFourthRootShape
