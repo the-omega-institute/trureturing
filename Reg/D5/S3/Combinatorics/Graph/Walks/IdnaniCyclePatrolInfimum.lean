@@ -105,4 +105,3 @@ def fullRegistration : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_
   options := #[] }
 
 end Reg.D5.S3.Combinatorics.Graph.Walks.IdnaniCyclePatrolInfimum
-
