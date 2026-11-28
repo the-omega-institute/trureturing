@@ -8,7 +8,7 @@
 
 import D5.S3.VertexAlgebra.StateField.C48LowerPairTrace
 import D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum
-import D5.S3.VertexAlgebra.StateField.C48VacuumWard
+import D5.S3.VertexAlgebra.StateField.C48VacuumWordTrace
 
 /-! Ordinary grade-three traces and the c=48 Jacobi rank from vacuum trace design. -/
 
