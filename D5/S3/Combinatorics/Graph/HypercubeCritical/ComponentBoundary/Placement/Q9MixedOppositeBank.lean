@@ -2,7 +2,7 @@
    generality: G
    mirror-B: none(waiver:covered-by-q9-inactive-contact-fibre-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Archive.Sensitivity]
+   anchors: [mathlib/module/Mathlib.InformationTheory.Hamming]
    utility: none
    digest: The agreement-coordinate layers of a five-cube bound the opposite bank. -/
 
