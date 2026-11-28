@@ -1191,7 +1191,7 @@ theorem LeafGrading.eq_or_lt_of_occurs {pattern code m n : ℕ}
   induction hc with
   | leaf =>
     have h := codeOccurs_encode.mp ho
-    simpa using h
+    exact Or.inl (by simpa using h)
   | @node k arity code weight children ih =>
     rcases codeOccurs_encode.mp ho with h | ⟨c, hm, hchild⟩
     · exact Or.inl h
@@ -1217,7 +1217,7 @@ theorem LeafGrading.eq_or_lt_of_occurs {pattern code m n : ℕ}
 differs from the forbidden pattern. The index retains every child occurrence. -/
 theorem avoidingHierarchy_node_iff {pattern code n : ℕ} (hn : 2 ≤ n) :
     LeafGrading code n ∧ ¬ CodeOccurs pattern code ↔
-      ∃ k (arity : 2 ≤ k) (children : Fin k → Σ m, AvoidingHierarchy pattern m),
+      ∃ (k : ℕ) (_ : 2 ≤ k) (children : Fin k → Σ m, AvoidingHierarchy pattern m),
         code = Encodable.encode (Finset.univ.val.map (fun i => (children i).2.val.val)) ∧
         n = ∑ i, (children i).1 ∧ code ≠ pattern := by
   constructor
@@ -1260,7 +1260,7 @@ theorem avoidingHierarchy_card_same_grade {m : ℕ} (pattern : HierarchyClass m)
   letI : Fintype {s : HierarchyClass m // s = pattern} := Fintype.ofFinite _
   letI : Fintype {s : HierarchyClass m // ¬ s = pattern} := Fintype.ofFinite _
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype_compl,
-    Fintype.card_unique, Nat.card_eq_fintype_card]
+    Fintype.card_unique (α := {s : HierarchyClass m // s = pattern}), Nat.card_eq_fintype_card]
 
 /-- A star realizes every positive leaf grade, with the single leaf at grade one. -/
 theorem hierarchy_count_pos {n : ℕ} (hn : 0 < n) : 0 < Nat.card (HierarchyClass n) := by
