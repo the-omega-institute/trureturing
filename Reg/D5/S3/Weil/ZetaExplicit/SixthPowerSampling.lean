@@ -1,8 +1,12 @@
-import LeanInformationAuditInterface.Contract.Registration
-import Reg.Support.UniverseSingleReadout
-import D5.S3.Weil.ZetaExplicit.SixthPowerSampling
+module
+
+public import LeanInformationAuditInterface.Contract.Registration
+public import Reg.Support.UniverseSingleReadout
+public import D5.S3.Weil.ZetaExplicit.SixthPowerSampling
 
 /-! The sample logarithm is essential to the common convex interpolation law. -/
+
+@[expose] public section
 
 namespace Reg.D5.S3.Weil.ZetaExplicit.SixthPowerSampling
 

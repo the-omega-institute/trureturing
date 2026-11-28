@@ -6,20 +6,25 @@
    utility: none
    digest: A global convex interpolant obstructs square-root control from sixth-power samples. -/
 
-import OmegaBuild.Commands
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import OmegaBuild.Commands
+public import Mathlib.Analysis.Convex.Slope
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-! A common convex interpolant with exact sixth-power samples and growing midpoint errors. -/
 
 compile_only_with_mathlib
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -136,7 +141,7 @@ private lemma log_midpoint_gap {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
       have hxpos : 0 < x := ha.trans_le (interior_subset hx).1
       convert ((((Real.hasDerivAt_log hxpos.ne').add_const 1).const_mul b).sub
         (hasDerivAt_id x)).hasDerivWithinAt using 1 <;>
-        (try funext y) <;> dsimp [f] <;> ring
+        (try funext y) <;> (try dsimp [f]) <;> ring
     · intro x hx
       have hxpos : 0 < x := ha.trans_le (interior_subset hx).1
       have hxb : x ≤ b := (interior_subset hx).2
