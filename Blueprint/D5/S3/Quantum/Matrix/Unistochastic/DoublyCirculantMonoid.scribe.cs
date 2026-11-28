@@ -17,26 +17,28 @@ internal sealed class DoublyCirculantMonoidDocument : IScribeDocumentDefinition
                 H("The monoid conjecture"), StatementSource.FromAuthor(ClaimFormula()),
                 AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text(
                     "Section IV.2 of arXiv:2101.11288v1 conjectures that doubly circulant unistochastic "
-                    + "matrices form a monoid. In every positive dimension the identity and the product "
-                    + "of any two members must have complex circulant unitary lifts, with membership "
-                    + "defined by entrywise squared norms. The operation is ordinary matrix multiplication, "
-                    + "which is associative."))), DescribeRole.Definition),
+                    + "matrices form a monoid. In Definition 6, a real matrix B has such a lift if there "
+                    + "is a complex unitary U with entries Uᵢⱼ = z(i − j) for a vector z indexed modulo d, "
+                    + "and Bᵢⱼ = |Uᵢⱼ|². The claim requires the identity and the product of any two members "
+                    + "to have such lifts in every positive dimension. Ordinary matrix multiplication "
+                    + "supplies associativity, and the complex identity supplies the identity lift."))),
+                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("refutation"), DeclarationHandle.Create(Prefix + "result"),
                 H("Refutation by a square in dimension ten"),
                 StatementSource.FromAuthor(Disp(Seq(Neg, Sp, F.Id("claim")))),
                 AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(
-                    "Let S be the cyclic shift in dimension 2m and put Q = Sᵐ. For m at least five, "
+                    "Let S send eⱼ to eⱼ₊₁ on cyclic indices in dimension 2m and put Q = Sᵐ. For m at least five, "
                     + "the orthogonal projections (I + Q)/2 and (I − Q)/2 give the circulant unitary "
-                    + "U = (I + Q)/2 + S(I − Q)/2. Its entrywise squared norms give B. In each block "
-                    + "of B² the offsets 0, 1 and 2 have weights 1/8, 1/4 and 1/8. For a putative lift, "
+                    + "U = (I + Q)/2 + S(I − Q)/2. Its entrywise squared norms give B = (I + Q)(I + S)/4. "
+                    + "In the first column of B² the offsets 0, 1, 2 and m, m + 1, m + 2 carry weights "
+                    + "1/8, 1/4, 1/8 in each triple, with all other entries zero. For a putative lift, "
                     + "the row equations at lags 1 and m + 1 and at lags 2 and m + 2 give the lag-one "
                     + "and lag-two autocorrelations in each Q sector by addition and subtraction. "
                     + "These equations leave at most one nonzero coefficient in each sector. "
                     + "One of the three residues would then vanish in both sectors, contradicting "
-                    + "the three positive weights. Setting m to five refutes the quantified claim."))),
-                DescribeRole.Theorem, new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("rajchel-korzekwa-puchala-zyczkowski-2021-doubly-circulant-monoid"),
-                    ResolutionKind.Refuted)))));
+                    + "the three positive weights. This gives a counterexample in every even dimension "
+                    + "at least ten. Setting m to five refutes the quantified claim."))),
+                DescribeRole.Theorem))));
 
     private static Formula ClaimFormula()
     {
