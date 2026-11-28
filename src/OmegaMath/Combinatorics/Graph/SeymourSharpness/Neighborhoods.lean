@@ -1,25 +1,35 @@
-/- GID: D5/S3/Combinatorics/Graph/SeymourSharpness/Neighborhoods
-   generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/SeymourSharpness/Neighborhoods
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: []
-   utility: none
-   digest: Exact neighborhoods in complete directed compositions with dependent clusters. -/
-
 module
+
+public import OmegaBuild.Commands
 
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.SetTheory.Cardinal.Finite
 
-/-! Exact two-step neighborhoods and directed walks in dependent graph compositions. -/
+compile_only_with_mathlib
+
+/-!
+# Exact neighborhoods in dependent directed compositions
+
+A complete directed composition replaces each base edge by every edge between
+its two clusters. Cluster carriers may depend on the base vertex. Exact second
+neighbors exclude the root and its first outneighbors and require two actual
+edges. An asymmetric base separates internal second neighbors from the clusters
+above its exact second neighbors; mixed internal/cross paths end in a first
+neighbor cluster and are excluded.
+
+If the base has singleton first and exact second neighborhoods at i, only the
+fibers at i and those two neighboring indices need be finite for the degree
+formulas. The index type and all other fibers may be infinite. Directed walks
+include length zero, and maps preserving edges preserve their exact lengths.
+-/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-namespace D5.S3.Combinatorics.Graph.SeymourSharpness
+namespace Omega.Combinatorics.Graph.SeymourSharpness
 
 variable {V W : Type*}
 
@@ -197,4 +207,11 @@ theorem composition_degrees
     change Nat.card {z // P z} + Nat.card {z // Q z} = secondDegree (A i) a + _
     rw [hp,hq]
 
-end D5.S3.Combinatorics.Graph.SeymourSharpness
+theorem walk_map {V W : Type*} {R : V → V → Prop} {S : W → W → Prop}
+    (f : V → W) (hf : ∀ ⦃x y⦄, R x y → S (f x) (f y))
+    {k : ℕ} {x y : V} (h : Walk R k x y) : Walk S k (f x) (f y) := by
+  induction h with
+  | nil x => exact Walk.nil (f x)
+  | cons hxy hyz ih => exact Walk.cons (hf hxy) ih
+
+end Omega.Combinatorics.Graph.SeymourSharpness

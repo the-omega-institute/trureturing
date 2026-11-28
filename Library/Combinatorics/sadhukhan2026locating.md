@@ -7,8 +7,6 @@ doi: null
 url: https://arxiv.org/abs/2606.30588v2
 claim: "Theorem 1.2 constructs, for all positive integers q and r, an oriented graph with minimum outdegree 3r+2 and exactly q minimum-outdegree vertices, such that every Seymour vertex has directed distance greater than r-1 from every minimum-outdegree vertex."
 strata_touched:
-  - D5/S3/Combinatorics/Graph/SeymourSharpness/Neighborhoods
-  - D5/S3/Combinatorics/Graph/SeymourSharpness/Circulant
   - D5/S3/Combinatorics/Graph/SeymourSharpness/Family
 license: citation-only
 triage: anchor

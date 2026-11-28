@@ -1,26 +1,29 @@
-/- GID: D5/S3/Combinatorics/Graph/SeymourSharpness/Circulant
-   generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/SeymourSharpness/Circulant
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: []
-   utility: none
-   digest: Equal first and exact second degrees of the short-arc modular circulant. -/
-
 module
 
-public import D5.S3.Combinatorics.Graph.SeymourSharpness.Neighborhoods
+public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Neighborhoods
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Tactic.Abel
 public import Lean.Elab.Tactic.Omega
 
-/-! The circulant with offsets from one through half the nonzero residues. -/
+/-!
+# Short-arc modular circulants
+
+For a positive modulus n, put t = floor((n-1)/2). An edge x to y means that
+the residue y-x has value in (0,t]. Since 2t<n, two permitted offsets do not
+wrap around the modulus. Exact second offsets are precisely (t,2t], witnessed
+by taking the first offset t. Translation and residue values identify both
+neighborhoods with integer intervals of cardinality t, including the empty
+intervals for moduli one and two.
+
+This is the circulant used by Sadhukhan and Sen, arXiv:2606.30588v2, Section 3.
+-/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-namespace D5.S3.Combinatorics.Graph.SeymourSharpness
+namespace Omega.Combinatorics.Graph.SeymourSharpness
 
 def half (n : ℕ) : ℕ := (n - 1) / 2
 
@@ -121,4 +124,4 @@ theorem circulant_degrees (n : ℕ) [NeZero n] (x : ZMod n) :
     rw [offset_card n x (half n) (2 * half n) hh]
     omega
 
-end D5.S3.Combinatorics.Graph.SeymourSharpness
+end Omega.Combinatorics.Graph.SeymourSharpness
