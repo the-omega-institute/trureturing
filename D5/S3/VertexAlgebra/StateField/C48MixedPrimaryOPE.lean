@@ -42,7 +42,8 @@ variable {V P Q R : Type*}
 /-- The exterior product of two vectors. -/
 def wedge (a b : P) : (⋀[ℂ]^2 P) := exteriorPower.ιMulti ℂ 2 ![a, b]
 
-private theorem wedge_ext {N : Type*} [AddCommGroup N] [Module ℂ N]
+/-- Linear maps on the exterior square are determined by decomposable wedges. -/
+theorem wedge_ext {N : Type*} [AddCommGroup N] [Module ℂ N]
     {f g : (⋀[ℂ]^2 P) →ₗ[ℂ] N} (h : ∀ a b, f (wedge a b) = g (wedge a b)) : f = g := by
   apply exteriorPower.linearMap_ext
   apply AlternatingMap.ext
@@ -80,7 +81,8 @@ def commutator (A : P →ₗ[ℂ] Module.End ℂ P) : (⋀[ℂ]^2 P) →ₗ[ℂ]
     change A a * A a - A a * A a = 0
     exact sub_self _)
 
-@[simp] private theorem commutator_wedge (A : P →ₗ[ℂ] Module.End ℂ P) (a b : P) :
+/-- Evaluate the exterior-square commutator on a decomposable wedge. -/
+@[simp] theorem commutator_wedge (A : P →ₗ[ℂ] Module.End ℂ P) (a b : P) :
     commutator A (wedge a b) = A a * A b - A b * A a := by
   rw [commutator, exteriorSquareLift_wedge]
   rfl
@@ -99,8 +101,8 @@ def W (s : LinearMap.BilinForm ℂ P) : (⋀[ℂ]^2 P) →ₗ[ℂ] Module.End �
   rfl
 
 /-- Pairing the image of W with s recovers the negative determinant form. -/
-theorem W_injective [FiniteDimensional ℂ P] (s : LinearMap.BilinForm ℂ P)
-    (hs : s.Nondegenerate) : Function.Injective (W s) := by
+theorem W_pairing (s : LinearMap.BilinForm ℂ P) (u : ⋀[ℂ]^2 P) (x y : P) :
+    s (W s u x) y = -s.exteriorPower 2 u (wedge x y) := by
   have pair (x y : P) :
       ((s.flip y).comp ((LinearMap.applyₗ (R := ℂ)) x)).comp (W s) =
         -((s.exteriorPower 2).flip (wedge x y)) := by
@@ -113,6 +115,11 @@ theorem W_injective [FiniteDimensional ℂ P] (s : LinearMap.BilinForm ℂ P)
     simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
       Matrix.of_apply, Function.comp_apply, Matrix.cons_val_zero, Matrix.cons_val_one, smul_eq_mul]
     ring
+  exact LinearMap.congr_fun (pair x y) u
+
+/-- A nondegenerate pairing makes the exterior-square map W injective. -/
+theorem W_injective [FiniteDimensional ℂ P] (s : LinearMap.BilinForm ℂ P)
+    (hs : s.Nondegenerate) : Function.Injective (W s) := by
   have hs' : Function.Bijective s := (s.toDual hs).bijective
   intro u v huv
   apply (s.bijective_exteriorPower 2 hs').injective
@@ -120,11 +127,7 @@ theorem W_injective [FiniteDimensional ℂ P] (s : LinearMap.BilinForm ℂ P)
   intro x y
   have h : s (W s u x) y = s (W s v x) y :=
     congrArg (fun T : Module.End ℂ P => s (T x) y) huv
-  have hEq := congrArg (fun f : (⋀[ℂ]^2 P) →ₗ[ℂ] ℂ => f u) (pair x y)
-  have hEq' := congrArg (fun f : (⋀[ℂ]^2 P) →ₗ[ℂ] ℂ => f v) (pair x y)
-  change s (W s u x) y = -s.exteriorPower 2 u (wedge x y) at hEq
-  change s (W s v x) y = -s.exteriorPower 2 v (wedge x y) at hEq'
-  rw [hEq, hEq'] at h
+  rw [W_pairing, W_pairing] at h
   exact neg_injective h
 
 variable (F : StateFieldVertexAlgebra V)
@@ -287,7 +290,8 @@ private theorem project_normal_product (a x : P) :
     have htail : 2 ≤ j := Nat.le_of_not_gt (fun hlt => hout (Finset.mem_range.mpr hlt))
     exact hj (by simp [first, second, H.normal_left_zero, H.normal_right_tail a x j htail])
 
-private theorem wedge_swap (a b : P) : wedge b a = -wedge a b := by
+/-- Interchanging the two entries of a wedge negates it. -/
+theorem wedge_swap (a b : P) : wedge b a = -wedge a b := by
   change exteriorPower.ιMulti ℂ 2 ![b, a] = -exteriorPower.ιMulti ℂ 2 ![a, b]
   have h := (exteriorPower.ιMulti ℂ 2 (M := P)).map_swap ![a, b]
     (i := (0 : Fin 2)) (j := 1) (by decide)
