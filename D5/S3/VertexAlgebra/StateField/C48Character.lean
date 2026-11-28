@@ -8,6 +8,7 @@
 
 import D5.S3.Arith.ModularForms.IntegralDiscriminant
 import D5.S3.VertexAlgebra.StateField.C48LowerPairTrace
+import D5.S3.VertexAlgebra.StateField.C48SerreSolution
 
 /-! For a c=48 character Z, the weight-24 form is Δ²Z. Its first three
 coefficients determine it by the level-one Sturm bound. The next three give
@@ -20,6 +21,7 @@ namespace D5.S3.VertexAlgebra.StateField.C48Character
 open LatticeActualVertexAlgebra (StateFieldVertexAlgebra)
 open GradeThreeTraceReduction (Grading)
 open C48LowerPairTrace (LowerGrades)
+open C48SerreSolution (numerator)
 open D5.S3.Arith.ModularForms
 open UpperHalfPlane ModularForm EisensteinSeries PowerSeries
 open scoped BigOperators MatrixGroups
@@ -82,20 +84,14 @@ private theorem coeff_shifted_discriminant (n : ℕ) :
   rw [PowerSeries.coeff_divXPowOrder, ModularForm.discriminant_qExpansion_order]
   exact discriminantCoefficient_correct (n + 1)
 
-private def candidate : ModularForm 𝒮ℒ 24 :=
-  let delta := (CuspForm.discriminant : ModularForm 𝒮ℒ 12)
-  ModularForm.mcast (by decide) (E₄.pow 6) -
-    (1488 : ℂ) • ModularForm.mcast (by decide) ((E₄.pow 3).mul delta) +
-    (159769 : ℂ) • ModularForm.mcast (by decide) (delta.pow 2)
-
-private theorem coeff_candidate (n : ℕ) :
-    (qExpansion 1 candidate).coeff n = (candidateCoeff n : ℂ) := by
+private theorem coeff_numerator (n : ℕ) :
+    (qExpansion 1 numerator).coeff n = (candidateCoeff n : ℂ) := by
   have delta_coeff (i : ℕ) :
       (qExpansion 1 (CuspForm.discriminant : ModularForm 𝒮ℒ 12)).coeff i =
         (discriminantCoefficient i : ℂ) := discriminantCoefficient_correct i
   let expansion := ModularForm.qExpansionAddHom one_pos one_mem_strictPeriods_SL 24
-  change (expansion candidate).coeff n = _
-  rw [candidate, map_add, map_sub]
+  change (expansion numerator).coeff n = _
+  rw [numerator, map_add, map_sub]
   simp only [expansion, ModularForm.qExpansionAddHom_apply, FunLike.coe_smul]
   rw [ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL,
     ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL]
@@ -150,14 +146,14 @@ theorem grade_finranks_of_character {G : Grading F} {ω : V} {form : LinearMap.B
     rw [coeff_convolutionPow coeff_shifted_discriminant,
       (coefficient_certificate ⟨i, hi_lt⟩).2]
     simp only [gradeSeries, PowerSeries.coeff_mk, dim]
-  have identify : f = candidate := by
+  have identify : f = numerator := by
     apply sub_eq_zero.mp
     apply ModularForm.sturm_bound_levelOne
-    have order : (↑(3 : ℕ) : ℕ∞) ≤ (qExpansion 1 (f - candidate)).order := by
+    have order : (↑(3 : ℕ) : ℕ∞) ≤ (qExpansion 1 (f - numerator)).order := by
       apply PowerSeries.nat_le_order_iff.mpr
       intro n hn
       rw [ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL,
-        map_sub, character_coeff n (by omega), coeff_candidate,
+        map_sub, character_coeff n (by omega), coeff_numerator,
         (coefficient_certificate ⟨n, by omega⟩).1]
       interval_cases n <;>
         norm_num [Finset.sum_range_succ, shiftedSquareTable, candidateTable,
@@ -166,7 +162,7 @@ theorem grade_finranks_of_character {G : Grading F} {ω : V} {form : LinearMap.B
   have compare (n : ℕ) (hn : n < 6) :
       (∑ i ∈ Finset.range (n + 1), (↑(shiftedSquareTable[i]?.getD 0) : ℂ) * dim (n - i)) =
         (↑(candidateTable[n]?.getD 0) : ℂ) := by
-    rw [← character_coeff n hn, identify, coeff_candidate, (coefficient_certificate ⟨n, hn⟩).1]
+    rw [← character_coeff n hn, identify, coeff_numerator, (coefficient_certificate ⟨n, hn⟩).1]
   have eq_three : dim 3 - 15088 = 42972432 := by
     have h := compare 3 (by decide)
     norm_num [Finset.sum_range_succ, shiftedSquareTable, candidateTable,
