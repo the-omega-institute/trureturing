@@ -1,5 +1,6 @@
 import D5.S3.Combinatorics.UnorderedTrees.ParentTree
 import D5.S3.Combinatorics.SpectralGraph.Cographs.CographCotreeSwap
+import D5.S3.Combinatorics.SpectralGraph.Cographs.CographLaplacianPair
 
 /-! The unordered hierarchy of a normalized cograph cotree. -/
 
@@ -605,6 +606,57 @@ theorem exists_class_mate_of_hierarchy_occurs {n : ℕ} [Nonempty (Fin n)]
     intro eq
     obtain ⟨e⟩ : Nonempty (K ≃g G.val) := Quotient.exact eq
     exact hni ⟨e.symm⟩
+
+/-- The positive leaf grading of unordered hierarchies without unary vertices.
+The finite index set records child occurrences, including repeated codes. -/
+inductive LeafGrading : ℕ → ℕ → Prop
+  | leaf : LeafGrading (Encodable.encode (0 : Multiset ℕ)) 1
+  | node {k : ℕ} (arity : 2 ≤ k) (code weight : Fin k → ℕ)
+      (children : ∀ i, LeafGrading (code i) (weight i)) :
+      LeafGrading (Encodable.encode (Finset.univ.val.map code)) (∑ i, weight i)
+
+private theorem LeafGrading.node_fintype {I : Type} [Fintype I]
+    (arity : 2 ≤ Fintype.card I) (code weight : I → ℕ)
+    (children : ∀ i, LeafGrading (code i) (weight i)) :
+    LeafGrading (Encodable.encode (Finset.univ.val.map code)) (∑ i, weight i) := by
+  let e := Fintype.equivFin I
+  have h := LeafGrading.node arity (code ∘ e.symm) (weight ∘ e.symm)
+    (fun i => children (e.symm i))
+  rwa [← Multiset.map_map, Multiset.map_univ_val_equiv e.symm, Equiv.sum_comp] at h
+
+private theorem LeafGrading.positive {code n : ℕ} (h : LeafGrading code n) : 0 < n := by
+  induction h with
+  | leaf => exact Nat.one_pos
+  | @node k arity code weight children ih =>
+    let i : Fin k := ⟨0, by omega⟩
+    exact (ih i).trans_le (Finset.single_le_sum (fun j _ => Nat.zero_le (weight j))
+      (Finset.mem_univ i))
+
+namespace Cotree
+
+/-- The unsigned hierarchy has exactly the order of its graph in the leaf grading. -/
+theorem hierarchy_leafGrading {V : Type} {G : SimpleGraph V} {kind : Option Bool}
+    (t : Cotree G kind) : ∀ [Finite V], LeafGrading t.hierarchyCode (Nat.card V) := by
+  induction t with
+  | @leaf V G v unique =>
+    intro _
+    letI : Unique V := ⟨⟨v⟩, unique⟩
+    simpa [hierarchy_code_leaf, Nat.card_unique] using LeafGrading.leaf
+  | @node V G join arity kind alt child ih =>
+    intro _
+    let I := (cutGraph G join).ConnectedComponent
+    letI : Fintype I := Fintype.ofFinite _
+    letI : Nontrivial I := arity
+    letI (i : I) : Fintype i.supp := Fintype.ofFinite _
+    have hcard : Nat.card V = ∑ i : I, Nat.card i.supp := by
+      rw [← Nat.card_congr (Equiv.sigmaFiberEquiv (cutGraph G join).connectedComponentMk),
+        Nat.card_eq_fintype_card, Fintype.card_sigma]
+      exact Finset.sum_congr rfl fun i _ => Nat.card_eq_fintype_card.symm
+    rw [hierarchy_code_node, hcard]
+    exact LeafGrading.node_fintype Fintype.one_lt_card (fun i => (child i).hierarchyCode)
+      (fun i => Nat.card i.supp) (fun i => ih i)
+
+end Cotree
 
 #print axioms classHierarchy_injective
 #print axioms exists_class_mate_of_hierarchy_occurs
