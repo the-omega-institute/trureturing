@@ -65,7 +65,7 @@ private lemma shift_ne (r k : ℕ) (i : Block r) (hk : 0 < k) (hkr : k < r + 3) 
   rw [ZMod.val_natCast_of_lt hkr,ZMod.val_zero] at hv
   omega
 
-private lemma cycle_asymm (r : ℕ) : ∀ ⦃i j⦄, cycle r i j → ¬ cycle r j i := by
+lemma cycle_asymm (r : ℕ) : ∀ ⦃i j⦄, cycle r i j → ¬ cycle r j i := by
   intro i j hij hji
   change j = i + 1 at hij
   change i = j + 1 at hji
@@ -97,7 +97,7 @@ private lemma cycle_second (r : ℕ) (i j : Block r) :
     · change i + 2 = (i + 1) + 1
       abel
 
-private lemma internal_degrees (q r : ℕ) [NeZero q] (i : Block r)
+lemma internal_degrees (q r : ℕ) [NeZero q] (i : Block r)
     (a : ZMod (blockSize q r i)) :
     outDegree (internal q r i) a = internalDegree q r i ∧
     secondDegree (internal q r i) a = internalDegree q r i := by

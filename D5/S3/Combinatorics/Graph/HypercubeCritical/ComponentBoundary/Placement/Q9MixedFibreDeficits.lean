@@ -7,7 +7,9 @@
    digest: The occupied parity and directional edge totals constrain the mixed-fibre deficits. -/
 
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PureFibreEdgeCapacity
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ExposedFibreEdgeCapacity
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9FibreStarIncidence
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9StarDeficitArithmetic
 
 /-! Mixed and pure fibre deficits in the 258-point triangle-complement geometry. -/
 
@@ -20,7 +22,7 @@ open Finset
 open Q9PureFibreEdgeCapacity
 open scoped symmDiff
 open D5.S3.Combinatorics.Graph.Hypercube (hypercube)
-open BalancedCriticalSpectrum (Q flip directionEndpoints directionEdges direction_edge_count)
+open BalancedCriticalSpectrum (Q directionEndpoints directionEdges direction_edge_count)
 open BalancedCubeComponentBoundary (directions mem_directions flip_injective regular_directions)
 open Q9IsotropicHuang (parity)
 open Q9InactiveContactFibre (freeEdges restrictToFibre sameFibre)
@@ -46,13 +48,16 @@ open private directedPairCount_symm from
 open private freeEdges_eq_sum_directionEdges mixed_fibre_deficit_with_large_bank_exposure
   at_most_one_pure_interior from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PureFibreEdgeCapacity
+open private five_axis_parity_fibre_card from
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ExposedFibreEdgeCapacity
 
 set_option maxHeartbeats 2200000 in
 -- The proof elaborates both vertex and edge projections over the four-cube.
 open Classical in
 open scoped BigOperators in
 /-- In the triangle-complement contact geometry with 258 vertices, the
-five- and six-pure cases have explicit mixed occupancy and edge budgets. -/
+five- and six-pure cases have explicit mixed occupancy and edge budgets.
+With six pure fibres, every pure fibre has a mixed neighbour. -/
 theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
     (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
     (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
@@ -71,9 +76,9 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
     let M := univ.filter (fun p => (bank C p).Nonempty ∧ (bank D p).Nonempty)
     let P := univ.filter (fun p => ((bank C p).Nonempty ∧ bank D p = ∅) ∨
       (bank C p = ∅ ∧ (bank D p).Nonempty))
-    let largeExposure := P.filter (fun p => ∃ i : Fin 4, flip p i ∈ M ∧
-      (((bank C p).Nonempty ∧ (bank D (flip p i)).card = 5) ∨
-        ((bank D p).Nonempty ∧ (bank C (flip p i)).card = 5)))
+    let largeExposure := P.filter (fun p => ∃ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ M ∧
+      (((bank C p).Nonempty ∧ (bank D (BalancedCriticalSpectrum.flip p i)).card = 5) ∨
+        ((bank D p).Nonempty ∧ (bank C (BalancedCriticalSpectrum.flip p i)).card = 5)))
     let A := univ.map e
     let occ (p : Q 4) := (bank C p).card + (bank D p).card
     let edges (p : Q 4) := (freeEdges C (bank C p) A).card + (freeEdges D (bank D p) A).card
@@ -81,14 +86,15 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
     let loss := 15 * M.card - ∑ p ∈ M, edges p
     (P.card = 5 → M.card = 11 ∧ 5 * deficit + loss ≤ 12 ∧
       (∀ p ∈ M, 5 ≤ occ p) ∧ largeExposure = ∅) ∧
-      (P.card = 6 → M.card = 10 ∧ 5 * deficit + loss + 21 * largeExposure.card ≤ 41 ∧
+      (P.card = 6 → M.card = 10 ∧ 5 * deficit + loss + 21 * largeExposure.card ≤ 34 ∧
         3 * (deficit - (M.filter (fun p => occ p < 6)).card) ≤ loss ∧
-        (4 ≤ deficit → 5 * deficit + loss + 21 * largeExposure.card ≤ 34)) := by
+        (∀ p ∈ P, ¬ ∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P)) := by
   intro bank M P largeExposure A occ edges deficit loss
   let project (x : Q 9) : Q 4 := fun i => x (g i)
   let lift (p : Q 4) (l : Fin 9) : Bool :=
     if h : ∃ i, g i = l then p (Classical.choose h) else false
   let holes (p : Q 4) := 16 - occ p
+  let F (h : ℕ) := if h = 2 then 3 else if h = 5 then 16 else min (5 * h - 6) (3 * (16 - h))
   have hA : A.card = 5 := by simp [A]
   have hc3 (x : Q 9) (hx : x ∈ C) : (directions C x).card ≤ 3 :=
     (regular_directions C hrC hx).le
@@ -146,23 +152,38 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       bank S p = (restrictToFibre S A (lift p)).filter (fun y => parity y = b) := by
     simpa only [hproj] using hbank S (lift p)
   have hflip (p : Q 4) (i : Fin 4) :
-      project (flip (lift p) (g i)) = flip p i := by
+      project (BalancedCriticalSpectrum.flip (lift p) (g i)) = BalancedCriticalSpectrum.flip p i := by
     funext l
     by_cases hl : l = i
     · subst l
       simp [project, hcoord]
     · simp [project, BalancedCriticalSpectrum.flip, hl, g.injective.ne hl, hcoord]
-  have hfibre (p : Q 4) : (bank univ p).card ≤ 16 := by
-    have h := Q9InactiveContactFibre.adjacent_fibre_capacity (C := ∅) (D := univ) b
-      (flip (lift p) (g 0)) e (hout 0) ∅ (empty_subset _) (by simp)
+  have hfibre (p : Q 4) : (bank univ p).card = 16 := by
     rw [hrepr]
-    simpa using h
+    exact five_axis_parity_fibre_card e (lift p) b
+  have hholes (S : Finset (Q 9)) (p : Q 4) (z : Q 9) (hz : project z = p) :
+      ((restrictToFibre univ A z).filter (fun x => parity x = b ∧ x ∉ S)).card =
+        16 - (bank S p).card := by
+    let H := (restrictToFibre univ A z).filter (fun x => parity x = b ∧ x ∉ S)
+    have hS : (bank univ p).filter (fun x => x ∈ S) = bank S p := by
+      ext x
+      simp [bank]
+      tauto
+    have hH : (bank univ p).filter (fun x => x ∉ S) = H := by
+      rw [← hz, hbank]
+      ext x
+      simp [H, restrictToFibre]
+      tauto
+    have hsum := card_filter_add_card_filter_not (s := bank univ p) (fun x => x ∈ S)
+    rw [hS, hH, hfibre p] at hsum
+    change H.card = 16 - (bank S p).card
+    omega
   have hbankC (S : Finset (Q 9)) (p : Q 4) : (bank S p).card ≤ 16 := by
     have hs : bank S p ⊆ bank univ p := by
       intro x hx
       obtain ⟨hxS, hxp⟩ := mem_filter.mp hx
       exact mem_filter.mpr ⟨mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hxS).2⟩, hxp⟩
-    exact (card_le_card hs).trans (hfibre p)
+    exact (card_le_card hs).trans (hfibre p).le
   have htally (S : Finset (Q 9)) :
       (S.filter (fun x => parity x = b)).card = ∑ p, (bank S p).card :=
     card_eq_sum_card_fiberwise (f := project) (fun _ _ => mem_univ _)
@@ -241,12 +262,12 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
   have hone (S T : Finset (Q 9)) (p : Q 4) (i : Fin 4)
       (hmj : ({g i, j} : Finset (Fin 9)) ∉ minimumDisplacements S T b 2)
       (hmk : ({g i, k} : Finset (Fin 9)) ∉ minimumDisplacements S T b 2)
-      (hs : (bank S (flip p i)).Nonempty) : (bank T p).card ≤ 14 := by
+      (hs : (bank S (BalancedCriticalSpectrum.flip p i)).Nonempty) : (bank T p).card ≤ 14 := by
     rw [← hflip p i, hbank S] at hs
     rw [hrepr T]
-    simpa using Q9InactiveContactFibre.adjacent_fibre_two_holes b (flip (lift p) (g i)) e
+    simpa using Q9InactiveContactFibre.adjacent_fibre_two_holes b (BalancedCriticalSpectrum.flip (lift p) (g i)) e
       (hout i) hj hk hjk hmj hmk hs
-  have hnear (p : Q 4) (hp : p ∈ P) (i : Fin 4) (hm : flip p i ∈ M) : 2 ≤ holes p := by
+  have hnear (p : Q 4) (hp : p ∈ P) (i : Fin 4) (hm : BalancedCriticalSpectrum.flip p i ∈ M) : 2 ≤ holes p := by
     obtain ⟨hmC, hmD⟩ := (mem_filter.mp hm).2
     have hab := hmissing _ (hout i)
     rcases (mem_filter.mp hp).2 with hp' | hp'
@@ -272,24 +293,11 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       (h3 : ∀ x ∈ S, (directions S x).card ≤ 3)
       (hsmall : 16 - (bank S p).card ≤ 3) :
       (freeEdges S (bank S p) A).card ≤ 6 * (16 - (bank S p).card - 1) := by
-    let H := (restrictToFibre univ A (lift p)).filter (fun x => parity x = b ∧ x ∉ S)
-    have hparts : (bank univ p).filter (fun x => x ∈ S) = bank S p := by
-      ext x
-      simp [bank]
-      tauto
-    have hnot : (bank univ p).filter (fun x => x ∉ S) = H := by
-      rw [hrepr]
-      ext x
-      simp [H, restrictToFibre]
-      tauto
-    have hsum := card_filter_add_card_filter_not (s := bank univ p) (fun x => x ∈ S)
-    rw [hparts, hnot] at hsum
-    have hcap := hfibre p
-    have hH : H.card ≤ 16 - (bank S p).card := by omega
-    have hf := few_holes_bound_freeEdges S A hA (lift p) b h3 (hH.trans hsmall)
-    change (freeEdges S ((restrictToFibre S A (lift p)).filter _) A).card ≤ 6 * (H.card - 1) at hf
-    rw [← hrepr S p] at hf
-    exact hf.trans (Nat.mul_le_mul_left _ (Nat.sub_le_sub_right hH _))
+    have hh := hholes S p (lift p) (hproj p)
+    have hf := few_holes_bound_freeEdges S A hA (lift p) b h3 (hh.trans_le hsmall)
+    change (freeEdges S ((restrictToFibre S A (lift p)).filter _) A).card ≤ 6 * (_ - 1) at hf
+    rw [← hrepr S p, hh] at hf
+    exact hf
   have hdegBank (S : Finset (Q 9)) (p : Q 4) (h3 : ∀ x ∈ S, (directions S x).card ≤ 3) :
       (freeEdges S (bank S p) A).card ≤ 3 * (bank S p).card :=
     freeEdges_le_degree_sum (fun x hx => h3 x (mem_filter.mp (mem_filter.mp hx).1).1)
@@ -314,33 +322,15 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
     have hfill := Nat.sub_add_cancel hmedges
     change loss + (∑ p ∈ M, edges p) = 15 * M.card at hfill
     omega
-  have hholes (S : Finset (Q 9)) (p : Q 4) (z : Q 9) (hz : project z = p) :
-      ((restrictToFibre univ A z).filter (fun x => parity x = b ∧ x ∉ S)).card ≤
-        16 - (bank S p).card := by
-    let H := (restrictToFibre univ A z).filter (fun x => parity x = b ∧ x ∉ S)
-    have hS : (bank univ p).filter (fun x => x ∈ S) = bank S p := by
-      ext x
-      simp [bank]
-      tauto
-    have hH : (bank univ p).filter (fun x => x ∉ S) = H := by
-      rw [← hz, hbank]
-      ext x
-      simp [H, restrictToFibre]
-      tauto
-    have hsum := card_filter_add_card_filter_not (s := bank univ p) (fun x => x ∈ S)
-    rw [hS, hH] at hsum
-    have hcap := hfibre p
-    change H.card ≤ 16 - (bank S p).card
-    omega
   have hlineBank (S : Finset (Q 9)) (p : Q 4) (hbal : BalancedCriticalSpectrum.IsBalanced S)
       (hdeg : ∀ x ∈ S, (directions S x).card ≤ 3) :
       (freeEdges S (bank S p) A).card ≤ 5 * (16 - (bank S p).card) + 1 := by
     have h := (five_axis_hole_linear_bound S e (hout 0) (lift p) b hbal hdeg).1
     change (freeEdges S ((restrictToFibre S A (lift p)).filter _) A).card ≤
       5 * ((restrictToFibre univ A (lift p)).filter _).card + 1 at h
-    rw [← hrepr] at h
     have hh := hholes S p (lift p) (hproj p)
-    omega
+    rw [← hrepr S p, hh] at h
+    exact h
   have hline (p : Q 4) (hp : p ∈ P) : edges p ≤ 5 * holes p + 1 := by
     rcases (mem_filter.mp hp).2 with hp' | hp'
     · simpa [edges, holes, occ, freeEdges, hp'.2] using hlineBank C p hc hc3
@@ -351,28 +341,27 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       (hdeg : ∀ x ∈ T, (directions T x).card ≤ 3)
       (hmj : ({g q, j} : Finset (Fin 9)) ∉ minimumDisplacements S T b 2)
       (hmk : ({g q, k} : Finset (Fin 9)) ∉ minimumDisplacements S T b 2)
-      (hs : (bank S (flip p q)).Nonempty) :
-      (freeEdges T (bank T p) A).card + 6 ≤ 5 * (16 - (bank T p).card) := by
+      (hs : (bank S (BalancedCriticalSpectrum.flip p q)).Nonempty) :
+      (freeEdges T (bank T p) A).card ≤ F (16 - (bank T p).card) := by
     obtain ⟨x, hx⟩ := hs
     obtain ⟨hxp, hxq⟩ := mem_filter.mp hx
     obtain ⟨hxS, hxb⟩ := mem_filter.mp hxp
     have hprojFlip : project (BalancedCriticalSpectrum.flip x (g q)) = p := by
       funext l
       have hcoord := congrFun hxq l
-      change x (g l) = flip p q l at hcoord
+      change x (g l) = BalancedCriticalSpectrum.flip p q l at hcoord
       by_cases hl : l = q
       · subst l
         simpa [project] using congrArg Bool.not hcoord
       · simpa [project, BalancedCriticalSpectrum.flip, hl, g.injective.ne hl] using hcoord
-    have hb := adjacent_fibre_hole_edge_capacity b hxS hxb hST e (hout q)
-      hj hk hjk hmj hmk hbal hdeg
-    change (freeEdges T ((restrictToFibre T A (BalancedCriticalSpectrum.flip x (g q))).filter _) A).card + 6 ≤
-      5 * ((restrictToFibre univ A (BalancedCriticalSpectrum.flip x (g q))).filter _).card at hb
-    have hh := hholes T p (BalancedCriticalSpectrum.flip x (g q)) hprojFlip
-    rw [← hbank, hprojFlip] at hb
-    omega
-  have hboundary (p : Q 4) (hp : p ∈ P)
-      (hm : ∃ i : Fin 4, flip p i ∈ M) : edges p + 6 ≤ 5 * holes p := by
+    have hb := (Q9ExposedFibreEdgeCapacity.adjacent_fibre_exposed_edge_capacity
+      b hxS hxb hST e (hout q) hj hk hjk hmj hmk hbal hdeg).2.2
+    change (freeEdges T ((restrictToFibre T A (BalancedCriticalSpectrum.flip x (g q))).filter _) A).card ≤
+      F (((restrictToFibre univ A (BalancedCriticalSpectrum.flip x (g q))).filter _).card) at hb
+    rw [← hbank T (BalancedCriticalSpectrum.flip x (g q)), hprojFlip, hholes T p (BalancedCriticalSpectrum.flip x (g q)) hprojFlip] at hb
+    exact hb
+  have hstrongBoundary (p : Q 4) (hp : p ∈ P)
+      (hm : ∃ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ M) : edges p ≤ F (holes p) := by
     obtain ⟨i, hi⟩ := hm
     obtain ⟨hmC, hmD⟩ := (mem_filter.mp hi).2
     have hfs := hmissing _ (hout i)
@@ -384,6 +373,20 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
         hboundBank D C p i hsep' hc hc3 hfs.1 hfs.2 hmD
     · simpa [edges, holes, occ, freeEdges, hp'.1] using
         hboundBank C D p i hsep hd hd3 hfs.1 hfs.2 hmC
+  have hboundary (p : Q 4) (hp : p ∈ P)
+      (hm : ∃ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ M) : edges p + 6 ≤ 5 * holes p := by
+    have hb := hstrongBoundary p hp hm
+    obtain ⟨i, hi⟩ := hm
+    have htwo := hnear p hp i hi
+    by_cases h2 : holes p = 2
+    · simp only [F, if_pos h2] at hb
+      omega
+    by_cases h5 : holes p = 5
+    · simp only [F, if_neg h2, if_pos h5] at hb
+      omega
+    simp only [F, if_neg h2, if_neg h5] at hb
+    have hlinear : edges p ≤ 5 * holes p - 6 := hb.trans (min_le_left _ _)
+    omega
   have hlargeBank (S T : Finset (Q 9)) (p : Q 4) (i : Fin 4)
       (hST : ∀ x ∈ S, ∀ y ∈ T, 2 ≤ hammingDist x y)
       (hmask : ∀ U ∈ minimumDisplacements S T b 2, ¬ U ⊆ A)
@@ -391,16 +394,16 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       (hdg : ∀ x ∈ T, (directions T x).card ≤ 3)
       (hmj : ({g i, j} : Finset (Fin 9)) ∉ minimumDisplacements S T b 2)
       (hmk : ({g i, k} : Finset (Fin 9)) ∉ minimumDisplacements S T b 2)
-      (hS : (bank S (flip p i)).card = 5) (hT : (bank T (flip p i)).Nonempty) :
+      (hS : (bank S (BalancedCriticalSpectrum.flip p i)).card = 5) (hT : (bank T (BalancedCriticalSpectrum.flip p i)).Nonempty) :
       (freeEdges T (bank T p) A).card + 27 ≤ 5 * (16 - (bank T p).card) := by
     rw [← hflip p i, hbank] at hS hT
-    have hh := adjacent_fibre_five_point_edge_deficit b (flip (lift p) (g i)) e
+    have hh := adjacent_fibre_five_point_edge_deficit b (BalancedCriticalSpectrum.flip (lift p) (g i)) e
       (hout i) hj hk hjk hmj hmk hST hmask hbal hdg hT hS
     rw [BalancedCriticalSpectrum.flip_flip] at hh
     change (freeEdges T ((restrictToFibre T A (lift p)).filter _) A).card + 27 ≤
       5 * (16 - ((restrictToFibre T A (lift p)).filter _).card) at hh
     rwa [← hrepr T] at hh
-  have hlargeSubset : largeExposure ⊆ P.filter (fun p => ∃ i : Fin 4, flip p i ∈ M) := by
+  have hlargeSubset : largeExposure ⊆ P.filter (fun p => ∃ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ M) := by
     intro p hp
     obtain ⟨hpP, i, hi, _⟩ := mem_filter.mp hp
     exact mem_filter.mpr ⟨hpP, i, hi⟩
@@ -414,11 +417,11 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
           2 ≤ hammingDist x y := by rw [hammingDist_comm]; exact hsep y hy x hx
       have hmask' (U : Finset (Fin 9)) (hU : U ∈ minimumDisplacements D C b 2) :
           ¬ U ⊆ A := hinside U (by simpa only [minimumDisplacements_swap_two D C b] using hU)
-      have hm : (bank D (flip p i)).card = 5 :=
+      have hm : (bank D (BalancedCriticalSpectrum.flip p i)).card = 5 :=
         hside.elim And.right (fun h => (h.1.ne_empty hp'.2).elim)
       simpa [edges, holes, occ, freeEdges, hp'.2] using
         hlargeBank D C p i hsep' hmask' hc hc3 hfs.1 hfs.2 hm hmC
-    · have hm : (bank C (flip p i)).card = 5 :=
+    · have hm : (bank C (BalancedCriticalSpectrum.flip p i)).card = 5 :=
         hside.elim (fun h => (h.1.ne_empty hp'.1).elim) And.right
       simpa [edges, holes, occ, freeEdges, hp'.1] using
         hlargeBank C D p i hsep hinside hd hd3 hfs.1 hfs.2 hm hmD
@@ -428,7 +431,6 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       (by omega) (by omega) hsmall hdeg
     have h := mixed_fibre_deficit_with_large_bank_exposure P M largeExposure holes edges
       (by omega) hdis deficit loss hoccupancy hbudget hline hboundary hlargeSubset hstrong
-    have hh := h.1
     have hw : 5 * deficit + loss ≤ 12 := by omega
     have hno : largeExposure = ∅ := card_eq_zero.mp (show largeExposure.card = 0 by omega)
     refine ⟨hm11, hw, ?_, hno⟩
@@ -456,7 +458,6 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       (by simpa [hpure] using hoccupancy) hbudget hline hboundary).1
     have h := mixed_fibre_deficit_with_large_bank_exposure P M largeExposure holes edges
       (by omega) hdis deficit loss hoccupancy hbudget hline hboundary hlargeSubset hstrong
-    have hh := h.1
     have hdefSum : (∑ p ∈ M, (6 - occ p)) = deficit := by
       rw [Finset.sum_tsub_distrib _ hmoccOne]
       simp [deficit, Nat.mul_comm]
@@ -490,9 +491,9 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
             omega
         _ = loss := hedSum
     have hstar (hlarge : 35 ≤ 5 * deficit + loss + 21 * largeExposure.card) :
-        ∃ p ∈ P, ∀ i : Fin 4, flip p i ∈ P := by
+        ∃ p ∈ P, ∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P := by
       have hs := h.2
-      let I := P.filter (fun p => ¬ ∃ i : Fin 4, flip p i ∈ M)
+      let I := P.filter (fun p => ¬ ∃ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ M)
       change _ ≤ 74 * P.card + 45 * M.card + 7 * I.card at hs
       have hI : I.Nonempty := card_pos.mp (by omega)
       have hspace : P ∪ M = univ := by
@@ -502,34 +503,51 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       obtain ⟨p, hp⟩ := hI
       obtain ⟨hpP, hpM⟩ := mem_filter.mp hp
       refine ⟨p, hpP, fun i => ?_⟩
-      have hu : flip p i ∈ P ∪ M := hspace ▸ mem_univ _
+      have hu : BalancedCriticalSpectrum.flip p i ∈ P ∪ M := hspace ▸ mem_univ _
       exact (mem_union.mp hu).resolve_right (fun hi => hpM ⟨i, hi⟩)
-    refine ⟨hm10, by omega, hfloor, ?_⟩
-    intro hdef4
-    by_contra! hlarge
-    obtain ⟨p, hp, hN⟩ := hstar (by omega)
+    suffices hno : ∀ p ∈ P, ¬ ∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P by
+      refine ⟨hm10, ?_, hfloor, hno⟩
+      by_contra! hlarge
+      obtain ⟨p, hp, hN⟩ := hstar (by omega)
+      exact hno p hp hN
+    intro p hp hN
     let U := C ∪ D
     have hCD : Disjoint C D := disjoint_left.mpr (fun x hx hy => by
       have h := hsep x hx x hy
       simp at h)
-    have hnCD (x : Q 9) (i : Fin 9) (hx : x ∈ C) : flip x i ∉ D := by
+    have hnCD (x : Q 9) (i : Fin 9) (hx : x ∈ C) : BalancedCriticalSpectrum.flip x i ∉ D := by
       intro hy
       have h := hsep x hx _ hy
       rw [BalancedCriticalSpectrum.flip_adj] at h
       omega
-    have hnDC (x : Q 9) (i : Fin 9) (hx : x ∈ D) : flip x i ∉ C := by
+    have hnDC (x : Q 9) (i : Fin 9) (hx : x ∈ D) : BalancedCriticalSpectrum.flip x i ∉ C := by
       intro hy
       have h := hsep _ hy x hx
       rw [hammingDist_comm, BalancedCriticalSpectrum.flip_adj] at h
       omega
+    have hbankUnion (q : Q 4) : bank U q = bank C q ∪ bank D q := by
+      ext x
+      simp only [U, bank, mem_filter, mem_union]
+      tauto
     have hsumOcc (q : Q 4) : (bank U q).card = occ q := by
-      have he : bank U q = bank C q ∪ bank D q := by
-        ext x
-        simp only [U, bank, mem_filter, mem_union]
-        tauto
-      rw [he, card_union_of_disjoint]
+      rw [hbankUnion, card_union_of_disjoint]
       exact disjoint_left.mpr fun x hx hy => disjoint_left.mp hCD
         (mem_filter.mp (mem_filter.mp hx).1).1 (mem_filter.mp (mem_filter.mp hy).1).1
+    have hfree (S T : Finset (Q 9))
+        (hoff : ∀ x : Q 9, ∀ i : Fin 9, x ∈ S → BalancedCriticalSpectrum.flip x i ∉ T) :
+        freeEdges (S ∪ T) (bank S p) A = freeEdges S (bank S p) A := by
+      ext v
+      simp only [freeEdges, mem_filter, mem_union]
+      exact and_congr_right fun hv =>
+        or_iff_left (hoff v.1 v.2 (mem_filter.mp (mem_filter.mp (mem_product.mp hv).1).1).1)
+    have hcentreCard : (freeEdges U (bank U p) A).card = edges p := by
+      change (freeEdges (C ∪ D) (bank U p) A).card = edges p
+      rw [hbankUnion]
+      rcases (mem_filter.mp hp).2 with hp' | hp'
+      · rw [hp'.2, union_empty, hfree C D hnCD]
+        simp [edges, freeEdges, hp'.2]
+      · rw [hp'.1, empty_union, union_comm C D, hfree D C hnDC]
+        simp [edges, freeEdges, hp'.1]
     have hdir (x : Q 9) (hx : x ∈ U) : (directions U x).card = 3 := by
       rcases mem_union.mp hx with hx | hx
       · have he : directions U x = directions C x := by
@@ -545,18 +563,18 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
         rw [he]
         exact regular_directions D hrD hx
     have hP (q : Q 4) (hq : q ∈ P) (hne : q ≠ p) :
-        ∃ i : Fin 4, flip q i ∈ M := by
+        ∃ i : Fin 4, BalancedCriticalSpectrum.flip q i ∈ M := by
       have hi := at_most_one_pure_interior P M hdis (by omega)
       by_contra hqM
-      have hpM : ¬∃ i : Fin 4, flip p i ∈ M :=
+      have hpM : ¬∃ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ M :=
         fun ⟨i, hi⟩ => disjoint_left.mp hdis (hN i) hi
       exact (not_lt_of_ge hi) (one_lt_card_iff.mpr
         ⟨q, p, mem_filter.mpr ⟨hq, hqM⟩, mem_filter.mpr ⟨hp, hpM⟩, hne⟩)
-    have hneq (i : Fin 4) : flip p i ≠ p := by
+    have hneq (i : Fin 4) : BalancedCriticalSpectrum.flip p i ≠ p := by
       intro he
       have h := congrFun he i
       cases hi : p i <;> simp [BalancedCriticalSpectrum.flip, hi] at h
-    let N := univ.map (⟨flip p, flip_injective p⟩ : Fin 4 ↪ Q 4)
+    let N := univ.map (⟨BalancedCriticalSpectrum.flip p, flip_injective p⟩ : Fin 4 ↪ Q 4)
     have hNsub : insert p N ⊆ P := by
       intro q hq
       rcases mem_insert.mp hq with rfl | hq
@@ -572,48 +590,93 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       decide
     obtain ⟨q, hq⟩ := card_eq_one.mp hcard
     have hqp := mem_sdiff.mp (show q ∈ P \ insert p N by rw [hq]; simp)
-    have hsix := hboundary q hqp.1 (hP q hqp.1 (fun h => hqp.2 (h ▸ mem_insert_self _ _)))
-    have hcentre := Q9FibreStarIncidence.fibre_star_incidence U hdir e g hcover (lift p) b
-    let H (i : Fin 4) := ((restrictToFibre univ A (flip (lift p) (g i))).filter
-      (fun x => parity x = b ∧ x ∉ U)).card
-    change 12 * ((restrictToFibre U A (lift p)).filter (fun x => parity x = b)).card ≤
-      7 * (∑ i, H i) at hcentre
-    rw [← hrepr, hsumOcc] at hcentre
-    have hH (i : Fin 4) : H i ≤ holes (flip p i) := by
-      have h := hholes U (flip p i) (flip (lift p) (g i)) (hflip p i)
-      rw [hsumOcc] at h
-      exact h
-    have hHN : (∑ i, H i) ≤ ∑ i, holes (flip p i) :=
-      sum_le_sum fun i _ => hH i
+    obtain ⟨i, hi⟩ := hP q hqp.1 (fun h => hqp.2 (h ▸ mem_insert_self _ _))
+    have hqHoles := hnear q hqp.1 i hi
+    let L := (restrictToFibre U A (lift p)).filter (fun x => parity x = b)
+    let Y := (restrictToFibre univ A (lift p)).filter (fun y => parity y = !b)
+    let T := Y.filter (fun y => y ∈ U)
+    let H (i : Fin 4) := (restrictToFibre univ A (BalancedCriticalSpectrum.flip (lift p) (g i))).filter
+      (fun x => parity x = b ∧ x ∉ U)
+    let W (i : Fin 4) := (H i).filter (fun x => BalancedCriticalSpectrum.flip x (g i) ∉ T)
+    let r (x : Q 9) := (A.filter (fun j => BalancedCriticalSpectrum.flip x j ∈ U)).card
+    let hNear (i : Fin 4) := holes (BalancedCriticalSpectrum.flip p i)
+    let uNear (i : Fin 4) := (W i).card
+    have hLbank : L = bank U p := (hrepr U p).symm
+    have hLcard : L.card = 16 - holes p := by
+      rw [hLbank, hsumOcc]
+      have := hslots p hp
+      dsimp only [holes]
+      omega
+    have hEcard : (freeEdges U L A).card = edges p := by rw [hLbank, hcentreCard]
+    have hH (i : Fin 4) : (H i).card = hNear i := by
+      have he := hholes U (BalancedCriticalSpectrum.flip p i) (BalancedCriticalSpectrum.flip (lift p) (g i)) (hflip p i)
+      rw [hsumOcc] at he
+      exact he
+    obtain ⟨hlocal, hhits, hrow, hhitBound, hdegree, hsumr, _⟩ :=
+      Q9FibreStarIncidence.fibre_star_outside_incidence U hdir e g hcover (lift p) b
+    change 9 * L.card + 5 * T.card + (∑ j, (6 - (H j).card) * uNear j) ≤
+      5 * (∑ j, (H j).card) at hlocal
+    simp_rw [hLcard, hH] at hlocal
+    change (∑ j, ((H j).card - uNear j)) = (freeEdges U L A).card + T.card at hhits
+    simp_rw [hH, hEcard] at hhits
+    change ∀ j, (H j).card - uNear j ≤ T.card at hhitBound
+    simp_rw [hH] at hhitBound
+    change (freeEdges U L A).card ≤ 3 * T.card at hdegree
+    rw [hEcard] at hdegree
+    change (∑ x ∈ L, r x) = (freeEdges U L A).card at hsumr
+    rw [hEcard] at hsumr
+    have hrow' (x : Q 9) (hx : x ∈ L) :
+        3 - r x ≤ (univ.filter (fun j : Fin 4 => 3 - r x ≤ uNear j)).card := by
+      have h := hrow x hx
+      change 3 - r x ≤ (univ.filter (fun j : Fin 4 =>
+        BalancedCriticalSpectrum.flip x (g j) ∈ U ∧ 3 - r x ≤ uNear j)).card at h
+      exact h.trans (card_le_card (fun j hj => mem_filter.mpr ⟨mem_univ j, (mem_filter.mp hj).2.2⟩))
+    have hnearExposed (v : Fin 4) : ∃ j : Fin 4, BalancedCriticalSpectrum.flip (BalancedCriticalSpectrum.flip p v) j ∈ M :=
+      hP (BalancedCriticalSpectrum.flip p v) (hN v) (hneq v)
+    have hnearHoles (v : Fin 4) : 2 ≤ hNear v := by
+      obtain ⟨j, hj⟩ := hnearExposed v
+      exact hnear (BalancedCriticalSpectrum.flip p v) (hN v) j hj
+    have hqPN : q ∉ insert p N := hqp.2
+    have hset : insert q (insert p N) = P := by
+      apply eq_of_subset_of_card_le (insert_subset hqp.1 hNsub)
+      rw [card_insert_of_notMem hqPN, card_insert_of_notMem hpN, card_map, card_univ, hpure]
+      decide
+    have hholesP : (∑ x ∈ P, holes x) = holes q + (holes p + ∑ j, hNear j) := by
+      rw [← hset, sum_insert hqPN, sum_insert hpN]
+      simp [N, hNear, sum_map]
     have hholesBudget := hoccupancy
-    rw [hm10, hpure] at hholesBudget
-    have hholesP : holes p + (∑ i, holes (flip p i)) + holes q ≤ ∑ x ∈ P, holes x := by
-      have hs := sum_le_sum_of_subset_of_nonneg
-        (show insert q (insert p N) ⊆ P from insert_subset hqp.1 hNsub)
-        (fun x _ _ => Nat.zero_le (holes x))
-      rw [sum_insert hqp.2, sum_insert hpN] at hs
-      simpa [N, sum_map, Nat.add_comm, Nat.add_left_comm] using hs
-    have hcentre9 : 9 ≤ holes p := by
-      have ho : occ p ≤ 16 := hslots p hp
-      have hh : holes p = 16 - occ p := rfl
-      omega
-    have hcap : (∑ x ∈ P, edges x) + 8 * holes p + 30 ≤ 48 + 5 * ∑ x ∈ P, holes x := by
-      have hd := hdeg p hp
-      have hsum :
-          (∑ x ∈ P.erase p, edges x) + 6 * (P.erase p).card ≤
-            5 * ∑ x ∈ P.erase p, holes x := by
-        have h := sum_le_sum (s := P.erase p) fun x hx =>
-          hboundary x (mem_of_mem_erase hx) (hP x (mem_of_mem_erase hx) (ne_of_mem_erase hx))
-        simpa [sum_add_distrib, ← mul_sum, Nat.mul_comm 6] using h
-      have hCard : (P.erase p).card = 5 := by rw [card_erase_of_mem hp, hpure]
-      rw [hCard] at hsum
-      have hsumEdges := sum_erase_add P edges hp
-      have hsumHoles := sum_erase_add P holes hp
-      have ho : holes p ≤ 16 := Nat.sub_le _ _
-      omega
+    rw [hm10, hpure, hholesP] at hholesBudget
+    have hbudget27 : holes p + holes q + (∑ j, hNear j) ≤ 27 := by omega
+    have hcapEq (k : ℕ) : F k = Q9StarDeficitArithmetic.boundaryCap k := rfl
+    have hqEdges := hstrongBoundary q hqp.1 ⟨i, hi⟩
+    rw [hcapEq] at hqEdges
+    have hNedges : (∑ j : Fin 4, edges (BalancedCriticalSpectrum.flip p j)) ≤
+        ∑ j, Q9StarDeficitArithmetic.boundaryCap (hNear j) := by
+      apply sum_le_sum
+      intro j _
+      simpa only [← hcapEq, hNear] using hstrongBoundary (BalancedCriticalSpectrum.flip p j) (hN j) (hnearExposed j)
+    have hsumEdges : (∑ x ∈ P, edges x) =
+        edges q + (edges p + ∑ j : Fin 4, edges (BalancedCriticalSpectrum.flip p j)) := by
+      rw [← hset, sum_insert hqPN, sum_insert hpN]
+      simp [N, sum_map]
     have h65 := hbudget
-    rw [hm10] at h65
-    omega
+    rw [hm10, hsumEdges] at h65
+    have hglobal : 65 ≤ edges p + Q9StarDeficitArithmetic.boundaryCap (holes q) +
+        ∑ j, Q9StarDeficitArithmetic.boundaryCap (hNear j) := by omega
+    have hcHoles : holes p ≤ 15 := by
+      have hpPos : 0 < occ p := by
+        rcases (mem_filter.mp hp).2 with hp' | hp'
+        · exact Nat.lt_of_lt_of_le (card_pos.mpr hp'.1) (Nat.le_add_right _ _)
+        · exact Nat.lt_of_lt_of_le (card_pos.mpr hp'.2) (Nat.le_add_left _ _)
+      dsimp only [holes]
+      omega
+    refine Q9StarDeficitArithmetic.no_pure_star
+      (holes p) (holes q) T.card (edges p) hNear uNear
+      hcHoles hqHoles hnearHoles hbudget27 hdegree hhits.symm hhitBound hlocal hglobal ?_
+    intro a ha _ hfew
+    have hle := Q9StarDeficitArithmetic.edgeLower_of_row L r uNear hrow' ha hfew
+    rw [hLcard, hsumr] at hle
+    exact hle
 
 #print axioms triangle_complement_mixed_fibre_deficits
 
