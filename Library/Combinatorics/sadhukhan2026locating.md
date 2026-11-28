@@ -21,8 +21,9 @@ URL: https://arxiv.org/abs/2606.30588v2
 Version: arXiv:2606.30588v2. Theorem 1.2 states the all-positive-parameter
 sharpness construction. Section 3 gives its block sizes, adjacency relation,
 first and exact second neighborhood counts, and distance lower bound.
-The primary TeX source has SHA-256
-`401a2d84b5f1a7fb9a1feded5b269cea318251acdf990bec65d2bca301612666`.
+The raw `main.tex` member of the source archive at
+`https://arxiv.org/src/2606.30588v2` contains 110,326 bytes and has SHA-256
+`6bd357eee3d9d868131d42024d6463c918ff5bb819c50ef332ce7d9a9bdfe27d`.
 
 ## Construction and exact attainment
 
