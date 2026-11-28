@@ -7,7 +7,8 @@ import D5.S3.Quantum.AURICOmega.TransportedContrastEndpoints
 namespace Reg.D5.S3.Quantum.AURICOmega.TransportedContrastEndpoints
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Quantum.AURICOmega.TransportedContrastEndpoints (binary_quadratic_nonneg_iff reflected_balanced_nonneg_iff)
+open _root_.D5.S3.Quantum.AURICOmega.TransportedContrastEndpoints
+  (binary_quadratic_nonneg_iff reflected_balanced_nonneg_iff)
 open LeanInformationAudit
 
 set_option autoImplicit false

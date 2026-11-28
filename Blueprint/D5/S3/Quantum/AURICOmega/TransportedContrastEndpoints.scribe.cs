@@ -43,7 +43,19 @@ internal sealed class TransportedContrastEndpointsDocument : IScribeDocumentDefi
                         + "Substitution reduces the binary discriminant bound to d² ≤ AC. "
                         + "Normalization, symmetry and the interchanged entries describe the readings "
                         + "of the reflected transport sample. The general algebraic criterion above "
-                        + "takes arbitrary coefficients and applies on the whole difference plane."))),
+                        + "takes arbitrary coefficients and applies on the whole difference plane.")),
+                    Paragraph(Text("The geometric identities can be weakened jointly. Under symmetry "
+                        + "and unit diagonal the mixed coefficient is 2(G₀₂ − G₀₃ − G₁₂ + G₁₃). "
+                        + "The single relation G₁₃ − G₀₃ = G₀₂ − G₁₂ therefore suffices to identify "
+                        + "it with 4d. Together the two reflection identities give this relation "
+                        + "by identifying the readings at the transported points.")),
+                    Paragraph(Text("To drop one assumption at a time, start each test from the all-ones "
+                        + "table. In every test A = C = d = 0, so the three scalar inequalities hold. "
+                        + "Changing only G₀₀ to 0 breaks normalization and gives −1 at (u,v) = (1,0). "
+                        + "Changing only G₁₀ to 2 breaks symmetry and gives −1 at (1,0). Setting "
+                        + "G₀₃ = G₃₀ = 0 breaks the first reflection identity and gives −2 at (1,−1). "
+                        + "Setting G₁₃ = G₃₁ = 0 breaks the second and gives −2 at (1,1). "
+                        + "Each modification preserves the other three assumptions."))),
                 DescribeRole.Theorem)),
         []));
 }
