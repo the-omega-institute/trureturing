@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Standard S3 traces characterize all-power cancellation of progression-restricted twist masks. -/
+   digest: Exact S3 character kernels for all-power progression twist masks. -/
 
 import OmegaBuild.Commands
 import Mathlib.GroupTheory.Perm.Sign
@@ -14,10 +14,11 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Algebra.Group.Subgroup.Ker
 import Mathlib.Algebra.Order.Ring.Basic
 
+/-! The standard and permutation S3 characters distinguish exact all-power twist kernels. -/
+
 compile_only_with_mathlib
 
 set_option maxRecDepth 10000
-set_option maxHeartbeats 1000000
 
 namespace D5.S3.Zeros.Hecke.S3MaskCriterion
 
@@ -29,11 +30,12 @@ private def standardMatrix (σ : S3) : Matrix (Fin 2) (Fin 2) ℚ :=
     (if σ j.castSucc = i.castSucc then 1 else 0) -
     (if σ 2 = i.castSucc then 1 else 0)
 
+set_option maxHeartbeats 1000000 in
 /-- The two-dimensional rational standard matrix representation. -/
 private def standardMatrices : S3 →* Matrix (Fin 2) (Fin 2) ℚ where
   toFun := standardMatrix
-  map_one' := by decide
-  map_mul' := by decide
+  map_one' := by decide +kernel
+  map_mul' := by decide +kernel
 
 /-- The standard representation, as a representation by linear endomorphisms. -/
 noncomputable def standardRepresentation : Representation ℚ (Equiv.Perm (Fin 3)) (Fin 2 → ℚ) where
@@ -50,10 +52,11 @@ noncomputable def standardRepresentation : Representation ℚ (Equiv.Perm (Fin 3
 noncomputable def standardCharacter (σ : Equiv.Perm (Fin 3)) : ℚ :=
   LinearMap.trace ℚ (Fin 2 → ℚ) (standardRepresentation σ)
 
+set_option maxHeartbeats 1000000 in
 private theorem standard_trace_fixed_points :
     ∀ σ : S3, (standardMatrix σ).trace =
       (Fintype.card {i : Fin 3 // σ i = i} : ℚ) - 1 := by
-  decide
+  decide +kernel
 
 /-- The actual standard character is the permutation character minus the trivial character. -/
 private theorem standard_character (σ : S3) :
@@ -63,11 +66,12 @@ private theorem standard_character (σ : S3) :
   rw [Matrix.trace_toLin'_eq]
   exact standard_trace_fixed_points σ
 
+set_option maxHeartbeats 1000000 in
 private theorem fixed_points_minus_one_zero :
     ∀ σ : S3,
       ((Fintype.card {i : Fin 3 // σ i = i} : ℚ) - 1 = 0 ↔
         Equiv.Perm.sign σ ≠ 1) := by
-  decide
+  decide +kernel
 
 private theorem standard_character_zero_iff (σ : S3) :
     standardCharacter σ = 0 ↔ Equiv.Perm.sign σ ≠ 1 := by
@@ -83,9 +87,10 @@ private theorem permutation_character (σ : S3) :
   rw [permutationCharacter, add_comm]
   exact eq_sub_iff_add_eq.mp (standard_character σ)
 
+set_option maxHeartbeats 1000000 in
 private theorem fixed_points_nonzero_or_cube :
     ∀ σ : S3, (Fintype.card {i : Fin 3 // σ i = i} : ℚ) ≠ 0 ∨ σ ^ 3 = 1 := by
-  decide
+  decide +kernel
 
 private theorem permutation_nonzero_or_cube (σ : S3) :
     permutationCharacter σ ≠ 0 ∨ σ ^ 3 = 1 := by
@@ -94,7 +99,7 @@ private theorem permutation_nonzero_or_cube (σ : S3) :
 
 private theorem permutation_one_ne_zero : permutationCharacter (1 : S3) ≠ 0 := by
   rw [permutation_character]
-  decide
+  decide +kernel
 
 /-- Complete all-power blindness is exactly the stated character-kernel inclusion.
 The auxiliary character need not be quadratic. -/

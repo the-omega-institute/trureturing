@@ -3,6 +3,8 @@ import D5.S3.Zeros.Hecke.S3MaskCriterion
 import Reg.Support.SingleDependentReadout
 import Mathlib.Algebra.Group.ULift
 
+/-! Dependent realizations of the two S3 all-power kernel equivalences. -/
+
 namespace Reg.D5.S3.Zeros.Hecke.S3MaskCriterion
 open _root_.D5.S3.Zeros.Hecke.S3MaskCriterion
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -57,7 +59,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   change standardCharacter 1 ≠
     standardCharacter (Equiv.swap (0 : Fin 3) 1)
   simp only [standardCharacter, standardRepresentation, Matrix.trace_toLin'_eq]
-  decide
+  decide +kernel
 
 def source_registration : Registration arena.{u,v}
     (type_of% (@mask_vanishes_iff_kernel_inclusion.{u,v})) where
@@ -153,7 +155,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   change permutationCharacter 1 ≠
     permutationCharacter (Equiv.swap (0 : Fin 3) 1)
   simp only [permutationCharacter, standardCharacter, standardRepresentation, Matrix.trace_toLin'_eq]
-  decide
+  decide +kernel
 
 def source_registration : Registration arena.{u,v}
     (type_of% (@permutation_mask_vanishes_iff_kernel_inclusion.{u,v})) where
