@@ -15,7 +15,7 @@ triage: anchor
 
 ## Verified locator
 
-The first arXiv revision is available at https://arxiv.org/abs/2611.31109v1. The registered DOI is https://doi.org/10.48550/arXiv.2611.31109. Definition 4 specifies the product on all additive submonoids. Question 36 asks about its identity.
+The first arXiv revision is available at https://arxiv.org/abs/2611.31109v1. The registered DOI is https://doi.org/10.48550/arXiv.2611.31109. Definition 4 specifies the product on all additive submonoids. Question 36 asks about its identity. Question 33 asks about reconstruction in odd prime characteristic. Theorem 32(2) treats characteristic two, and Proposition 11(3) records the collision between prime fields.
 
 ## Source question
 
@@ -46,3 +46,12 @@ In these coordinates its product is
 \((a,b,c)(d,e,f)=(0,0,ae-bd)\). The example observes that in positive odd
 characteristic reversing the product gives an additive multiple of the
 original product.
+
+## Prime-characteristic reconstruction in Question 33
+
+The first sentence of [Question 33](https://arxiv.org/html/2611.31109v1#Thmtheorem33)
+asks, “Does the statement in Theorem 32(2) hold for unital rings having prime
+characteristics other than 2?” Theorem 32(2) assumes both rings have characteristic
+two. Proposition 11(3) gives isomorphic two-element quantales for prime fields,
+including fields of distinct characteristics. The second sentence of Question 33
+asks about arbitrary unital rings.
