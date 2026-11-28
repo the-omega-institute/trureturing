@@ -1,8 +1,8 @@
-# Rational kernels and finite real Gram matrices
+# Finite Gram matrices and the reflected Gram form
 
 ## Abstract
 
-What conditions define a rational kernel with a uniform real Gram-rank budget?
+How does simultaneous translation determine the reflected four-point Gram form?
 
 **Definition 1.1 (Cyclic and integer coordinates).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Basic.gramQuadratic`
 
 *Commentary.*
 
-For a finite tuple p and rational coefficient vector a, the form is the sum over i, j of aᵢ K(pᵢ, pⱼ) aⱼ.
+For a finite tuple p and coefficients a in the scalar type of K, the form is the sum over i of aᵢ times the sum over j of K(pᵢ, pⱼ) aⱼ. The scalar operations used are commutative addition with zero and multiplication.
 
 **Theorem 1.5 (The four-point reflected Gram form).**
 
@@ -62,7 +62,9 @@ Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Basic.reflected_gram_quadra
 
 *Commentary.*
 
-Let K be any symmetric, simultaneously translation-invariant rational kernel with unit diagonal on an additive commutative group. On the tuple (0, g, h, g − h) and coefficients (1, −1, −c, c), its quadratic form equals 2(1 − K(0, g)) − 4c(K(0, h) − K(g, h)) + 2c²(1 − K(0, g − 2h)).
+Let K take values in a commutative ring and be invariant under adding the same element to both arguments in an additive commutative group. Every diagonal entry equals d = K(0, 0). Set s = g − h − h. On the tuple (0, g, h, g − h) with coefficients (1, −1, −c, c), the form equals 2d − (K(0, g) + K(g, 0)) − 2c((K(0, h) − K(g, h)) + (K(h, 0) − K(h, g))) + c²(2d − (K(0, s) + K(s, 0))).
+
+For a symmetric rational kernel with K(0, 0) = 1 this becomes 2(1 − K(0, g)) − 4c(K(0, h) − K(g, h)) + 2c²(1 − K(0, s)).
 
 ## References
 
