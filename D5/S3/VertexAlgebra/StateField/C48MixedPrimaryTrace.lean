@@ -604,7 +604,8 @@ structure VacuumTraceDesign (ω : V) where
     ∃ α : Fin (words block).length → ℂ,
       projection v = ∑ q, α q • vacuumWord F ω (word block q)
 
-private theorem primary_commutator {ω a : V} {h : ℤ}
+/-- Translation and the primary Virasoro identities give the mode commutator. -/
+theorem primary_commutator {ω a : V} {h : ℤ}
     (translate : ∀ n : ℤ, ∀ v x : V, μ n (F.translation v) x = -(n : ℂ) • μ (n - 1) v x)
     (LminusOne : μ 0 ω a = F.translation a)
     (weight_eq : μ 1 ω a = (h : ℂ) • a)
