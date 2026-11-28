@@ -174,7 +174,7 @@ The centre and its four neighbours leave one other pure fibre. The total pure ho
 
 The incidence inequality and exposed edge caps bound the integer search. Five unordered hole profiles satisfy the two aggregate tests. For each profile the pointwise transverse-degree bound forces a centre edge count above the available upper bound.
 
-**Theorem 1.13 (Five and six pure fibres are impossible).**
+**Theorem 1.13 (Five and six pure fibres are impossible, and seven force nine mixed fibres).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits`
 
@@ -196,7 +196,25 @@ For six pure fibres the pure-centre obstruction leaves every pure fibre adjacent
 
 Count both components in the opposite parity of each pure fibre. Free flips land on an occupied point or a hole, so the free-edge bound limits how many opposite points can supply edges. A mixed fibre of occupancy n supplies at most six plus twelve times its occupancy deficit, with an extra contribution from the minority points of a full mixed fibre charged to a large exposure. The extra supply is absorbed by the corresponding pure-fibre penalty. With total deficit d, supply is at most 186 plus 6d and cubic degree demands 207 plus 3d. This forces d to be at least seven.
 
-**Theorem 1.14 (The linear edge bounds restrict the six-pure case).**
+With seven pure fibres and one empty fibre, eight mixed fibres remain. The seventeen-point bound limits the opposite occupancy of a pure fibre with h holes to h plus one. Comparing the cubic demand with the weighted edge budget forces deficit six, no large exposure, and two pure centres.
+
+The closed stars of the two pure centres exhaust the eight nonmixed patterns. Translate one centre to zero in the transverse cube. Every noncentral point in the union then has at least two mixed neighbours. An opposite-parity vertex of the empty fibre can send at most two edges to pure fibres, so the empty fibre supplies at most thirty-two incidences. The cubic demand exceeds the resulting combined supply.
+
+**Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The retained and missing rows of the free-axis signed incidence matrix have Gram matrices summing to five times the identity. The nullity of the missing block therefore is a lower bound on the multiplicity of eigenvalue five in the retained Gram matrix.
+
+Switching produces the ordinary incidence block. Entrywise absolute values preserve the sharp Gram eigenvector equation, and a zero entry would propagate through its connected component. Thus each contributing component adds at most one dimension. A bipartite graph of maximum degree three without four- or six-cycles needs at least ten vertices to contribute. The resulting dimension bound gives the stated occupancy.
+
+**Theorem 1.15 (The linear edge bounds restrict the six-pure case).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.six_pure_fibre_capacity`
 
@@ -212,6 +230,7 @@ Nine or more mixed patterns leave room for at most one pure pattern whose entire
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FibreStarIncidence.fibre_star_outside_incidence`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FiveAxisExcessCycles.no_mapped_excess`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.adjacent_fibre_capacity`
