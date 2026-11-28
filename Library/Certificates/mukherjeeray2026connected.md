@@ -9,6 +9,7 @@ claim: Problem 5.3 asks for a fixed ordered low-index <= and high-index >= coeff
 strata_touched:
   - D5/S3/Combinatorics/Graph/ZeroForcing/ConnectedForcingCrossingRefutation
   - D5/S3/Combinatorics/Graph/ZeroForcing/CrossingSmallestOrder
+  - D5/S3/Combinatorics/Graph/ZeroForcing/UnicyclicLogConcavityRefutation
 license: CC-BY-4.0
 triage: anchor
 ---
@@ -20,6 +21,14 @@ triage: anchor
 DOI: 10.48550/arXiv.2611.10985
 
 https://arxiv.org/abs/2611.10985v1 ; primary HTML https://arxiv.org/html/2611.10985v1#S5.Thmtheorem3 ; PDF https://arxiv.org/pdf/2611.10985v1 . Version 1, Section 5, Problem 5.3, PDF page 21. The source HTML identifies the license as CC BY 4.0.
+
+Version 2, Section 6, Problem 6.2, PDF page 25. [Abstract](https://arxiv.org/abs/2611.10985v2) · [Problem 6.2](https://arxiv.org/html/2611.10985v2#S6.Thmtheorem2) · [PDF](https://arxiv.org/pdf/2611.10985v2)
+
+## Problem 6.2
+
+> Is this polynomial always log-concave?
+
+The question concerns the connected zero forcing polynomial of a unicyclic graph. Its degree-\(i\) coefficient counts size-\(i\) vertex subsets that are zero forcing sets and induce a connected subgraph. Section 1 defines log-concavity by \(f_j^2 \geq f_{j-1}f_{j+1}\) for each index \(j\).
 
 ## Problem 5.3
 
