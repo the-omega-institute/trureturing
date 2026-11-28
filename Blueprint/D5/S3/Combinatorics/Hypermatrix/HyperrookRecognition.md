@@ -4,7 +4,31 @@
 
 A two-face binary array belongs to the simultaneous permutation orbit precisely when its two faces satisfy rook occupancy and the labeled row arcs form a spanning directed path. Acyclicity and a single full-rank test give equivalent criteria.
 
-**Theorem 1.1 (The permutation orbit, row path and incidence rank).**
+**Definition 1.1 (Interpreting a binary face).**
+
+$$\forall k \in \mathbb{N},\; \forall K \in \operatorname{Type},\; [\operatorname{Zero}\left(K\right)] [\operatorname{One}\left(K\right)], \forall A \in \operatorname{Matrix}\left(\operatorname{Fin}\left(k + 1\right), \operatorname{Fin}\left(k\right), \operatorname{Bool}\right),\; \forall r \in \operatorname{Fin}\left(k + 1\right),\; \forall j \in \operatorname{Fin}\left(k\right),\; \operatorname{FaceMatrix}\left(K, A\right)\left(r, j\right) = \begin{cases}1&A\left(r, j\right) = \operatorname{true}\\0&A\left(r, j\right) = \operatorname{false}\end{cases}$$
+
+*Formalization.* `D5/S3/Combinatorics/Hypermatrix/HyperrookRecognition.FaceMatrix` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The conversion keeps the row and column indices and interprets true as one and false as zero in the target type.
+
+**Definition 1.2 (A spanning path with its column labels).**
+
+$$\forall k \in \mathbb{N},\; \forall T \in \operatorname{BinaryFaces}\left(k\right),\; \operatorname{LabeledPath}\left(T\right) \Leftrightarrow (\exists p \in \operatorname{Equiv}\left(\operatorname{Fin}\left(k + 1\right), \operatorname{Fin}\left(k + 1\right)\right),\; \exists q \in \operatorname{Equiv}\left(\operatorname{Fin}\left(k\right), \operatorname{Fin}\left(k\right)\right),\; \forall j \in \operatorname{Fin}\left(k\right),\; T.1\left(p\left(\operatorname{castSucc}\left(j\right)\right), q\left(j\right)\right) = \operatorname{true} \land T.2\left(p\left(\operatorname{succ}\left(j\right)\right), q\left(j\right)\right) = \operatorname{true})$$
+
+*Formalization.* `D5/S3/Combinatorics/Hypermatrix/HyperrookRecognition.LabeledPath` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The row bijection lists every row in path order. The label bijection lists every original column in that order. At step j, castSucc and succ give the consecutive row indices j and j + 1 in Fin(k + 1).
+
+**Theorem 1.3 (The permutation orbit, row path and incidence rank).**
 
 $$\forall k \in \mathbb{N},\; \forall K \in \operatorname{Type},\; \forall inst \in \operatorname{Field}\left(K\right),\; \forall T \in \operatorname{BinaryFaces}\left(k\right),\; (\operatorname{MatrixOrbit}\left(K, T\right) \Leftrightarrow \left(\operatorname{Occupied}\left(T.1\right) \land \left(\operatorname{Occupied}\left(T.2\right) \land (\forall r \in \operatorname{Fin}\left(k + 1\right),\; \neg \operatorname{TransGen}\left((\operatorname{Edge}\left(T\right)), r, r\right))\right)\right)) \land \left((\operatorname{MatrixOrbit}\left(K, T\right) \Leftrightarrow \left(\operatorname{Occupied}\left(T.1\right) \land \left(\operatorname{Occupied}\left(T.2\right) \land (\operatorname{LabeledPath}\left(T\right))\right)\right)) \land (\operatorname{MatrixOrbit}\left(K, T\right) \Leftrightarrow \left(\operatorname{Occupied}\left(T.1\right) \land \left(\operatorname{Occupied}\left(T.2\right) \land (\operatorname{rank}\left((\operatorname{FaceMatrix}\left(K, T.1\right) - \operatorname{FaceMatrix}\left(K, T.2\right))\right) = k)\right)\right))\right)$$
 
@@ -28,5 +52,7 @@ The field is arbitrary, including characteristic two. The same theorem includes 
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Hypermatrix/HyperrookRecognition.FaceMatrix`
+- Truth anchor: `D5/S3/Combinatorics/Hypermatrix/HyperrookRecognition.LabeledPath`
 - Truth anchor: `D5/S3/Combinatorics/Hypermatrix/HyperrookRecognition.result`
 - Dependency: [D5/S3/Combinatorics/Graph/LinearForests/DirectedForestPathOrder](../Graph/LinearForests/DirectedForestPathOrder.md)
