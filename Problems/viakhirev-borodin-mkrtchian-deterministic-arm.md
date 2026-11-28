@@ -44,6 +44,8 @@ The literature screen in the preregistration located the proof for two arms in A
 
 ## Triage
 
-Exact finite replacement transfers a strict inequality back to the original independent laws because it preserves both the objective and each second moment. Every positive-variance centered marginal gives positive mass to nondegenerate two-point components, so their product gives a strictly positive deficit in the weighted bound. This proves necessity for every $M\ge 2$ with positive total variance.
+### What the settlement shows
+
+Exact finite replacement transfers a strict inequality back to the original independent laws because it preserves both the objective and each second moment. Every positive-variance centered marginal gives positive mass to nondegenerate two-point components, so their product gives a strictly positive deficit in the weighted bound. Necessity holds for every $M\ge 2$ with positive total variance by `D5/S3/Estimation/WinnersBiasDeterministicArm.result`.
 
 The equality laws of the remaining arms and quantitative stability near equality remain open here. The paper uses the conjecture in no subsequent result.
