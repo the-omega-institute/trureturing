@@ -495,7 +495,7 @@ private theorem exists_large_hierarchy_term {s : ℝ} (hs : hierarchyRadius < s)
     refine hgeom.of_nonneg_of_le (weightTerm_nonneg _ ht₀.le) fun n => ?_
     have hbound : weightTerm HierarchyClass s n ≤ 2 := by
       cases n with
-      | zero => norm_num [hierarchy_count_zero]
+      | zero => norm_num [weightTerm, hierarchy_count_zero]
       | succ n => exact h _ (Nat.succ_pos n)
     calc
       weightTerm HierarchyClass t n =
@@ -539,9 +539,12 @@ theorem hierarchy_exponential_lower_bound {s : ℝ} (hs : hierarchyRadius < s) (
       · have hprev := ih (n - k) (by omega) (by omega)
         have hstep := hmul (n - k) k
         rw [Nat.sub_add_cancel (by omega : k ≤ n)] at hstep
-        have hscale := mul_le_mul_of_nonneg_left hk.le (weightTerm_nonneg _ hs₀.le (n - k))
-        exact hprev.trans (le_of_mul_le_mul_right
-          (by simpa only [mul_comm 2] using hscale.trans hstep) (by norm_num))
+        have hscale : H (n - k) * 2 ≤ H (n - k) * H k :=
+          mul_le_mul_of_nonneg_left hk.le (weightTerm_nonneg HierarchyClass hs₀.le (n - k))
+        have hnext : H (n - k) * 2 ≤ H n * 2 := calc
+          _ ≤ 2 * H n := hscale.trans hstep
+          _ = _ := mul_comm _ _
+        exact hprev.trans (le_of_mul_le_mul_right hnext (by norm_num))
   exact ⟨s ^ k, pow_pos hs₀ _, fun n hn => (div_le_iff₀ (pow_pos hs₀ _)).mpr (hlower n hn)⟩
 
 /-- The proportion of hierarchies avoiding any fixed nonleaf pattern tends to zero. -/
@@ -564,7 +567,9 @@ theorem avoiding_hierarchy_ratio_tendsto_zero {m : ℕ} (p : HierarchyClass m) (
   have hscaled := mul_le_mul_of_nonneg_left
     ((div_le_iff₀ (pow_pos hs₀ n)).mp (hbound n hn))
     (Nat.cast_nonneg (α := ℝ) (Nat.card (AvoidingHierarchy p.val n)))
-  convert hscaled using 1 <;> dsimp [weightTerm] <;> ring
+  convert hscaled using 1
+  dsimp [weightTerm]
+  ring
 
 /-- The same seven-leaf pattern bounds the fraction of singleton Laplacian
 fibers in each unlabeled population at every order at least two. Both fractions
