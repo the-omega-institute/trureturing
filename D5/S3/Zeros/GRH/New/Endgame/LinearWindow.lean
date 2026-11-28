@@ -6,7 +6,11 @@
    utility: none
    digest: Signed factorial moments give a uniformly good scale in a linear window. -/
 
-import OmegaMath.Analysis.LinearMomentWindow
+module
+
+public import OmegaMath.Analysis.LinearMomentWindow
+
+public section
 
 set_option autoImplicit false
 
