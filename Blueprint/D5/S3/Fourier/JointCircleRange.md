@@ -10,9 +10,7 @@ $$\forall u \in \operatorname{Universe}\left(\right),\; \forall J \in \operatorn
 
 *Proof.* Machine-checked in Lean as `D5/S3/Fourier/JointCircleRange.joint_range_and_minimum` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Boris Petković (2026). *Classification of some cohomologically C0-stable continuous group actions on metric spaces*. URL: <https://arxiv.org/abs/2607.11171v1>.
+*Citation.* Kaïs Ammari; Mourad Sini (2026). *Controlability of the 1D wave equation by point sources: outgoing states, circle rotations and small divisors*. URL: <https://arxiv.org/abs/2611.33568v1>.
 
 *Commentary.*
 
@@ -30,9 +28,9 @@ At a fixed frequency the row equation is sum_j a(n,j)x(j)=coeff(g,n). Its least-
 
 For this constructed family r, Parseval sums the row orthogonality identity to E(f)=E(r)+E(f-r) for every actual solution f. Nonnegativity makes r a minimum. Any other minimum has E(f-r)=0, so every component equals r's component in H. This proves uniqueness among all actual solutions attaining the minimum, and transfers the coefficient and energy formulas to every such minimum.
 
-The analytical mechanism is known: Kais Ammari and Mourad Sini, Controllability of the 1D wave equation by point sources: outgoing states, circle rotations and small divisors, arXiv:2611.33568v1, Theorem 6.1 and equations (6.1)-(6.5), use the same row inverse and weighted range test for inner-source transfer functions. Their sigma(n)^2 corresponds to s(n). Their circle has period 2d and unnormalized Lebesgue energy, so their energy formula contains 2d; Haar probability on the unit circle gives the formula here. The present statement treats arbitrary complex targets and every finite index type, including empty J. The wave-state reduction, physical controls, real-valued reconstruction, and closed-range classification are outside this theorem.
+The cited source's Theorem 6.1 and equations (6.1)-(6.5) use the same row inverse and weighted range test for inner-source transfer functions. Their sigma(n)^2 corresponds to s(n). Their circle has period 2d and unnormalized Lebesgue energy, so their energy formula contains 2d; Haar probability on the unit circle gives the formula here. The present statement treats arbitrary complex targets and every finite index type, including empty J. The wave-state reduction, physical controls, real-valued reconstruction, and closed-range classification are outside this theorem.
 
-The open anchor is Boris Petkovic, arXiv:2607.11171v1, Conjecture 7.5 (conj:SDC): a commuting smooth orientation-preserving circle action with at least one irrational rotation number is cohomologically smooth-stable exactly when its rotation vector is simultaneously Diophantine. The source establishes sufficiency and identifies the remaining non-SDC, non-linearizable case. This L2 range theorem concerns a sum of separate transfer functions. A compatible smooth cocycle instead requires one common transfer solving every generator equation. Passing to that problem requires the compatibility-to-common-transfer bridge, smooth regularity and Frechet estimates, and a justified transport through any nonlinear or singular conjugacy. Those conclusions are not established here; no resolution or novelty claim is made.
+The smooth cohomology context is described in `D5/L/Topology/petkovic2026cohomology`. Its Conjecture 7.5 (conj:SDC) asks whether a commuting smooth orientation-preserving circle action with at least one irrational rotation number is cohomologically smooth-stable exactly when its rotation vector is simultaneously Diophantine. The source establishes sufficiency and identifies the remaining non-SDC, non-linearizable case. This L2 range theorem concerns a sum of separate transfer functions. A compatible smooth cocycle instead requires one common transfer solving every generator equation. Passing to that problem requires the compatibility-to-common-transfer bridge, smooth regularity and Frechet estimates, and a justified transport through any nonlinear or singular conjugacy. Those conclusions are not established here; no resolution or novelty claim is made.
 
 ## References
 

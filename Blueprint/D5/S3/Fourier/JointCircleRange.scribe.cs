@@ -14,8 +14,8 @@ internal sealed class JointCircleRangeDocument : IScribeDocumentDefinition
             DeclarationHandle.Create("D5/S3/Fourier/JointCircleRange.joint_range_and_minimum"),
             H("Exact range, unique minimum, energy and coefficients"),
             StatementSource.FromAuthor(TheoremFormula()),
-            AssessedProvenance.FromRepo(
-                LibraryNoteRef.Create("D5/L/Topology/petkovic2026cohomology")),
+            AssessedProvenance.FromLiterature(
+                LibraryNoteRef.Create("D5/L/Fourier/ammarisini2026controllability")),
             Blocks(
                 Paragraph(Text(
                     "For each universe u, FiniteType(u) means an arbitrary type J in Type u "
@@ -71,10 +71,8 @@ internal sealed class JointCircleRangeDocument : IScribeDocumentDefinition
                     + "among all actual solutions attaining the minimum, and transfers the "
                     + "coefficient and energy formulas to every such minimum.")),
                 Paragraph(Text(
-                    "The analytical mechanism is known: Kais Ammari and Mourad Sini, "
-                    + "Controllability of the 1D wave equation by point sources: outgoing "
-                    + "states, circle rotations and small divisors, arXiv:2611.33568v1, "
-                    + "Theorem 6.1 and equations (6.1)-(6.5), use the same row inverse and "
+                    "The cited source's Theorem 6.1 and equations (6.1)-(6.5) "
+                    + "use the same row inverse and "
                     + "weighted range test for inner-source transfer functions. Their sigma(n)^2 "
                     + "corresponds to s(n). Their circle has period 2d and unnormalized "
                     + "Lebesgue energy, so their energy formula contains 2d; Haar probability "
@@ -82,9 +80,10 @@ internal sealed class JointCircleRangeDocument : IScribeDocumentDefinition
                     + "arbitrary complex targets and every finite index type, including empty J. "
                     + "The wave-state reduction, physical controls, real-valued reconstruction, "
                     + "and closed-range classification are outside this theorem.")),
-                Paragraph(Text(
-                    "The open anchor is Boris Petkovic, arXiv:2607.11171v1, Conjecture 7.5 "
-                    + "(conj:SDC): a commuting smooth orientation-preserving circle action with "
+                Paragraph(Text("The smooth cohomology context is described in "),
+                    Ref("D5/L/Topology/petkovic2026cohomology"), Text(
+                    ". Its Conjecture 7.5 (conj:SDC) asks whether a commuting smooth "
+                    + "orientation-preserving circle action with "
                     + "at least one irrational rotation number is cohomologically smooth-stable "
                     + "exactly when its rotation vector is simultaneously Diophantine. "
                     + "The source establishes sufficiency and identifies the remaining "
