@@ -74,6 +74,7 @@ def family : Registration arena (type_of% @cosine_jet_hankel_iff_critical_or_rea
   bridge := Iff.rfl
   variation := ⟨actual_law, rejected 0, rejected_law 0⟩
   sensitivity := by
+    classical
     constructor
     · intro i
       refine ⟨rejected i, ?_, rfl, rejected_law i⟩
@@ -88,7 +89,10 @@ def family : Registration arena (type_of% @cosine_jet_hankel_iff_critical_or_rea
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@cosine_jet_hankel_iff_critical_or_real)
     (Realization signature) Unit Unit := {
-    unitName := `D5.S3.Weil.GoldenCriticalSpectrum.CosineJetHankelCriterion.cosine_jet_hankel_iff_critical_or_real.__information_unit
+    unitName := .str
+      (.str `D5.S3.Weil.GoldenCriticalSpectrum.CosineJetHankelCriterion
+        "cosine_jet_hankel_iff_critical_or_real")
+      "__information_unit"
     realizationName := `Reg.D5.S3.Weil.GoldenCriticalSpectrum.CosineJetHankelCriterion.family
     realizationSource := none
     generated := false
@@ -111,9 +115,11 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
       definition := none
       coordinates := #[0]
       readouts := #[
-        { path := #["body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "arg", "fn"]
+        { path := #["body", "body", "body", "body", "body",
+            "fn", "arg", "fn", "arg", "arg", "fn"]
           stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false },
-        { path := #["body", "body", "body", "body", "body", "fn", "arg", "arg", "arg", "fn"]
+        { path := #["body", "body", "body", "body", "body",
+            "fn", "arg", "arg", "arg", "fn"]
           stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
     continuation := .unknown
     familyRecord := none
