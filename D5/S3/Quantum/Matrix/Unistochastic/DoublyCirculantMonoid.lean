@@ -80,6 +80,7 @@ private theorem lag_sum (n : ℕ) (z : Cycle n → ℂ)
     (Unitary.mul_star_self_of_mem hu)
   have hfull : (∑ j : Cycle n, z (k - j) * conj (z (0 - j))) = 0 := by
     simpa [Matrix.mul_apply, Matrix.star_apply, Matrix.circulant_apply, hk] using hrow
+  -- Reindex by negation and restrict the second factor to the six occupied offsets.
   calc
     _ = ∑ j ∈ Finset.univ.map (sixOffsets n), z (k + j) * conj (z j) :=
       (Finset.sum_map Finset.univ (sixOffsets n) (fun j => z (k + j) * conj (z j))).symm
@@ -134,7 +135,7 @@ private theorem no_six_offset_unitary (n : ℕ) (z : Cycle n → ℂ)
   have odd₂ := lag_sum n z hz hu (offset n true 2) (hnonzero true 2 (by decide) (by decide))
   simp only [Fintype.sum_prod_type, Fintype.sum_bool, Fin.sum_univ_succ,
     Fin.sum_univ_zero, sixOffsets_apply, offset_add, Fin.val_zero, Fin.val_succ,
-    Fin.val_one, Fin.val_two, Nat.reduceAdd, h3, h4, zero_mul, add_zero]
+    Nat.reduceAdd, h3, h4, zero_mul, add_zero]
     at even₁ odd₁ even₂ odd₂
   let a := z (offset n false 0)
   let b := z (offset n false 1)
@@ -146,6 +147,7 @@ private theorem no_six_offset_unitary (n : ℕ) (z : Cycle n → ℂ)
   change b * conj A + c * conj B + (B * conj a + C * conj b) = 0 at odd₁
   change C * conj A + c * conj a = 0 at even₂
   change c * conj A + C * conj a = 0 at odd₂
+  -- Adding and subtracting the paired lags gives the equations in the two half-turn sectors.
   have plus := sector_sparse (a + A) (b + B) (c + C)
     (by simp only [map_add]; linear_combination even₁ + odd₁)
     (by simp only [map_add]; linear_combination even₂ + odd₂)
@@ -180,7 +182,7 @@ private theorem pulse_star {n : ℕ} (a : Cycle n) (x : ℂ) :
   simp only [pulse, Matrix.star_apply, Matrix.circulant_apply, Pi.single_apply]
   have he : j - i = a ↔ i - j = -a := by rw [← neg_sub j i, neg_inj]
   simp only [he]
-  split_ifs <;> simp [Complex.star_def]
+  split_ifs <;> simp
 
 private theorem offset_zero (n : ℕ) : offset n false 0 = 0 := by simp [offset]
 
@@ -282,7 +284,7 @@ private theorem factor_square (n : ℕ) :
   intro i j
   have single (a k : Cycle n) (x : ℝ) :
       (Pi.single a x : Cycle n → ℝ) k = (if k = a then 1 else 0) * x := by
-    by_cases h : k = a <;> simp [Pi.single_apply, h]
+    by_cases h : k = a <;> simp [h]
   simp only [pulse, Matrix.add_apply, Matrix.circulant_apply,
     squareCoeffs, Pi.add_apply, single, Nat.reduceAdd,
     show xor false false = false from rfl, show xor false true = true from rfl,
@@ -305,7 +307,7 @@ private theorem square_not_admitted (n : ℕ) : ¬ HasCirculantLift (factor n * 
     have h₄ : k ≠ offset n false 2 := hoff false 2
     have h₅ : k ≠ offset n true 2 := hoff true 2
     have hzero : squareCoeffs n k = 0 := by
-      simp [squareCoeffs, Pi.single_apply, h₀, h₁, h₂, h₃, h₄, h₅]
+      simp [squareCoeffs, h₀, h₁, h₂, h₃, h₄, h₅]
     simpa [hzero, eq_comm] using hnorm k
   have h₀ : z (offset n false 0) ≠ 0 := by
     intro he
@@ -330,9 +332,5 @@ theorem result : ¬ claim := by
   intro h
   obtain ⟨B, hB, hBB⟩ := square_counterexample 0
   exact hBB ((h 10 (by decide)).2 B B hB hB)
-
-#print axioms no_six_offset_unitary
-#print axioms square_counterexample
-#print axioms result
 
 end D5.S3.Quantum.Matrix.Unistochastic.DoublyCirculantMonoid
