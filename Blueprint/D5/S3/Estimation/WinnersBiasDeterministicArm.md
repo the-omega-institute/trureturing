@@ -28,9 +28,53 @@ Lean statement: `D5/S3/Estimation/WinnersBiasDeterministicArm.finite_product_mea
 
 *Commentary.*
 
-If each finite marginal equals its mixture pointwise, the product of those marginals evaluates each test function as a weighted sum of branch expectations. Apply this identity to the objective and to the nonnegative variance statistic to transfer the strict inequality to the product law.
+For a finite index set, give each arm a finite outcome set and a finite component set. Its marginal mᵢ(x) equals the sum of wᵢ(a)Kᵢ(a,x) over components a, pointwise in x. Each weight wᵢ(a) and kernel value Kᵢ(a,x) is nonnegative. The weights sum to one for each arm, and each arm's designated subset of components has positive total weight.
 
-**Definition 1.3 (The deterministic-arm conjecture).**
+Let f be a real objective and v a nonnegative real statistic on outcome tuples, and let c ≥ 0. On each branch, sum f and v against the product of the selected kernels. Assume the branch sum of f is at most c times the square root of the branch sum of v, with strict inequality whenever every selected component is designated. Choosing one positive-weight designated component per arm gives a strict branch of positive product weight. Then the sum of f against the product of the original marginals is strictly below c times the square root of the corresponding sum of v. The proof expands both sums into branch sums and applies the strictness transfer for product mixtures.
+
+**Definition 1.3 (Total variance).**
+
+Lean statement: `D5/S3/Estimation/WinnersBiasDeterministicArm.totalVariance`
+
+*Formalization.* `D5/S3/Estimation/WinnersBiasDeterministicArm.totalVariance` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Ivan Viakhirev, Kirill Borodin, Grach Mkrtchian (2026). *Sharp Bounds on the Winner’s Bias under Independent and Nonnegatively Correlated Noise*. DOI: [10.48550/arXiv.2610.31948](https://doi.org/10.48550/arXiv.2610.31948). URL: <https://arxiv.org/abs/2610.31948v1>.
+
+*Commentary.*
+
+For a measure P on a measurable space and M real arms Z indexed by Fin M, totalVariance P Z is the sum over the arms of their Mathlib variances with respect to P.
+
+**Definition 1.4 (Expected pointwise maximum).**
+
+Lean statement: `D5/S3/Estimation/WinnersBiasDeterministicArm.winnerBias`
+
+*Formalization.* `D5/S3/Estimation/WinnersBiasDeterministicArm.winnerBias` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Ivan Viakhirev, Kirill Borodin, Grach Mkrtchian (2026). *Sharp Bounds on the Winner’s Bias under Independent and Nonnegatively Correlated Noise*. DOI: [10.48550/arXiv.2610.31948](https://doi.org/10.48550/arXiv.2610.31948). URL: <https://arxiv.org/abs/2610.31948v1>.
+
+*Commentary.*
+
+For a measure P on a measurable space and M real arms Z indexed by Fin M, winnerBias P Z is the real integral with respect to P of the pointwise real supremum of the range of the arms. This supremum is their maximum when the family is nonempty.
+
+**Definition 1.5 (Sharp independent-arm constant).**
+
+Lean statement: `D5/S3/Estimation/WinnersBiasDeterministicArm.sharpConstant`
+
+*Formalization.* `D5/S3/Estimation/WinnersBiasDeterministicArm.sharpConstant` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Ivan Viakhirev, Kirill Borodin, Grach Mkrtchian (2026). *Sharp Bounds on the Winner’s Bias under Independent and Nonnegatively Correlated Noise*. DOI: [10.48550/arXiv.2610.31948](https://doi.org/10.48550/arXiv.2610.31948). URL: <https://arxiv.org/abs/2610.31948v1>.
+
+*Commentary.*
+
+For a natural arm count M, sharpConstant M is √((M−1)/(2M)), with M cast to the reals before subtraction and division.
+
+**Definition 1.6 (The deterministic-arm conjecture).**
 
 Lean statement: `D5/S3/Estimation/WinnersBiasDeterministicArm.claim`
 
@@ -42,9 +86,9 @@ Lean statement: `D5/S3/Estimation/WinnersBiasDeterministicArm.claim`
 
 *Commentary.*
 
-On an arbitrary probability space, let M ≥ 2 and let the M real, square-integrable, mean-zero arms be mutually independent. If the total variance V is positive and the expected maximum equals √((M−1)/(2M))√V, one arm is zero almost surely.
+On an arbitrary probability space, let M ≥ 2 and let the M real, square-integrable, mean-zero arms be mutually independent. If the total variance V is positive and the expected maximum equals √((M−1)/(2M))√V, there exists a fixed arm index whose arm is zero almost surely under the original probability measure.
 
-**Theorem 1.4 (Equality forces an almost surely zero arm).**
+**Theorem 1.7 (Equality forces an almost surely zero arm).**
 
 Lean statement: `D5/S3/Estimation/WinnersBiasDeterministicArm.result`
 
@@ -65,5 +109,8 @@ A zero component sends both Bernoulli outcomes to zero. Use one such component a
 - Truth anchor: `D5/S3/Estimation/WinnersBiasDeterministicArm.claim`
 - Truth anchor: `D5/S3/Estimation/WinnersBiasDeterministicArm.finite_product_mean_lt_of_centered_mixture`
 - Truth anchor: `D5/S3/Estimation/WinnersBiasDeterministicArm.result`
+- Truth anchor: `D5/S3/Estimation/WinnersBiasDeterministicArm.sharpConstant`
+- Truth anchor: `D5/S3/Estimation/WinnersBiasDeterministicArm.totalVariance`
 - Truth anchor: `D5/S3/Estimation/WinnersBiasDeterministicArm.two_point_product_mean_max_lt`
+- Truth anchor: `D5/S3/Estimation/WinnersBiasDeterministicArm.winnerBias`
 - Dependency: [D5/S3/Estimation/WinnersBiasFiniteMarginals](WinnersBiasFiniteMarginals.md)

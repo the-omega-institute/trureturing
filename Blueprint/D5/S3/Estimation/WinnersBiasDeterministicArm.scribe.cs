@@ -40,12 +40,52 @@ internal sealed class WinnersBiasDeterministicArmDocument : IScribeDocumentDefin
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "If each finite marginal equals its mixture pointwise, the "
-                        + "product of those marginals evaluates each test function as "
-                        + "a weighted sum of branch expectations. Apply this identity "
-                        + "to the objective and to the nonnegative variance statistic "
-                        + "to transfer the strict inequality to the product law."))),
+                        "For a finite index set, give each arm a finite outcome set and "
+                        + "a finite component set. Its marginal mᵢ(x) equals the sum of "
+                        + "wᵢ(a)Kᵢ(a,x) over components a, pointwise in x. Each weight "
+                        + "wᵢ(a) and kernel value Kᵢ(a,x) is nonnegative. The weights "
+                        + "sum to one for each arm, and each arm's designated subset "
+                        + "of components has positive total weight.")),
+                    Paragraph(Text(
+                        "Let f be a real objective and v a nonnegative real statistic on "
+                        + "outcome tuples, and let c ≥ 0. On each branch, sum f and v "
+                        + "against the product of the selected kernels. Assume the branch "
+                        + "sum of f is at most c times the square root of the branch sum "
+                        + "of v, with strict inequality whenever every selected component "
+                        + "is designated. Choosing one positive-weight designated "
+                        + "component per arm gives a strict branch of positive product weight. "
+                        + "Then the sum of f against the product of the original marginals "
+                        + "is strictly below c times the square root of the corresponding "
+                        + "sum of v. The proof expands both sums into branch sums and applies "
+                        + "the strictness transfer for product mixtures."))),
                 DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("winners-bias-total-variance"),
+                DeclarationHandle.Create("D5/S3/Estimation/WinnersBiasDeterministicArm.totalVariance"),
+                H("Total variance"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text(
+                    "For a measure P on a measurable space and M real arms Z indexed by "
+                    + "Fin M, totalVariance P Z is the sum over the arms of their Mathlib "
+                    + "variances with respect to P."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("winners-bias-expected-maximum"),
+                DeclarationHandle.Create("D5/S3/Estimation/WinnersBiasDeterministicArm.winnerBias"),
+                H("Expected pointwise maximum"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text(
+                    "For a measure P on a measurable space and M real arms Z indexed by "
+                    + "Fin M, winnerBias P Z is the real integral with respect to P of "
+                    + "the pointwise real supremum of the range of the arms. This supremum "
+                    + "is their maximum when the family is nonempty."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("winners-bias-sharp-constant"),
+                DeclarationHandle.Create("D5/S3/Estimation/WinnersBiasDeterministicArm.sharpConstant"),
+                H("Sharp independent-arm constant"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text(
+                    "For a natural arm count M, sharpConstant M is √((M−1)/(2M)), "
+                    + "with M cast to the reals before subtraction and division."))),
+                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("winners-bias-deterministic-arm-claim"),
                 DeclarationHandle.Create("D5/S3/Estimation/WinnersBiasDeterministicArm.claim"),
                 H("The deterministic-arm conjecture"),
@@ -54,7 +94,8 @@ internal sealed class WinnersBiasDeterministicArmDocument : IScribeDocumentDefin
                     "On an arbitrary probability space, let M ≥ 2 and let the M real, "
                     + "square-integrable, mean-zero arms be mutually independent. If the "
                     + "total variance V is positive and the expected maximum equals "
-                    + "√((M−1)/(2M))√V, one arm is zero almost surely."))),
+                    + "√((M−1)/(2M))√V, there exists a fixed arm index whose arm "
+                    + "is zero almost surely under the original probability measure."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("winners-bias-deterministic-arm-result"),
                 DeclarationHandle.Create("D5/S3/Estimation/WinnersBiasDeterministicArm.result"),

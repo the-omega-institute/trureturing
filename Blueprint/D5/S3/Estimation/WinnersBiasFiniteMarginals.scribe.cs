@@ -15,11 +15,14 @@ internal sealed class WinnersBiasFiniteMarginalsDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "A centered finite probability law of positive second moment is a "
-                        + "mixture of a possible atom at zero and centered two-point laws "
-                        + "with one strictly negative and one strictly positive atom. The "
-                        + "weights reconstruct the expectation of every real test function. "
-                        + "Their sum over two-point components is strictly positive.")),
+                        "Take finitely many real values zᵢ with nonnegative weights wᵢ "
+                        + "summing to one, zero weighted mean, and positive weighted second "
+                        + "moment. There is a mixture of a possible atom at zero and "
+                        + "centered two-point laws supported on pairs from sets of strictly "
+                        + "negative and strictly positive labels. The mass at zero and all "
+                        + "pair weights are nonnegative and together sum to one. The total "
+                        + "pair weight is positive, and the same mixture reconstructs the "
+                        + "weighted expectation of every real test function.")),
                     Paragraph(Text(
                         "Write wᵢ for the mass at label i with value zᵢ. Assign a pair "
                         + "zᵢ < 0 < zⱼ the weight (zⱼ−zᵢ)wᵢwⱼ/b, where b is the sum of "
@@ -35,12 +38,16 @@ internal sealed class WinnersBiasFiniteMarginalsDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "A finite weighted sample of a square-integrable arm preserves "
-                        + "its first and second moments and its expected maximum against "
-                        + "an independent integrable competitor. The conditional objective "
-                        + "x ↦ E[max(x,Y)] is 1-Lipschitz, so it is integrable against the "
-                        + "original arm. Exact finite moment cubature then applies to the "
-                        + "three functions together."))),
+                        "Let X be a square-integrable real function on a probability space "
+                        + "with measure P, and Y an integrable real function on a probability "
+                        + "space with measure Q. There are finitely many points of the P-space "
+                        + "with nonnegative weights summing to one. At those points, the "
+                        + "weighted sums of X, X² and the Q-expectation of max(X,Y) equal "
+                        + "their respective P-integrals. The last integral is the nested "
+                        + "expectation with P outside and Q inside. The objective "
+                        + "x ↦ E_Q[max(x,Y)] is 1-Lipschitz, so its composition with X "
+                        + "is integrable. Exact finite moment cubature matches the three "
+                        + "integrals with the same sample and weights."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("winners-bias-exact-finite-product-replacement"),
                 DeclarationHandle.Create(
@@ -49,11 +56,13 @@ internal sealed class WinnersBiasFiniteMarginalsDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "For M ≥ 2, an independent family of centered square-integrable real "
-                        + "arms admits finite weighted marginals with the same expected maximum, "
-                        + "mean zero in each arm, and the original variances as second moments. "
-                        + "A second moment vanishes precisely when the original arm is almost "
-                        + "surely zero.")),
+                        "For M ≥ 2, let M mutually independent, centered, square-integrable "
+                        + "real arms share a probability space. Each arm admits a finite labeled "
+                        + "marginal with nonnegative weights summing to one, zero weighted mean, "
+                        + "and weighted second moment equal to the original variance. The "
+                        + "product-weighted sum of the maximum equals the original expected "
+                        + "pointwise maximum. Each weighted second moment vanishes precisely "
+                        + "when its original arm is zero almost surely on the original space.")),
                     Paragraph(Text(
                         "Mutual independence factors the joint law into the product of the "
                         + "marginals. Fubini separates the arm being replaced from the maximum "
@@ -68,11 +77,19 @@ internal sealed class WinnersBiasFiniteMarginalsDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Each marginal assigns positive mass to the nondegenerate "
-                        + "components. Selecting one positive-weight component per arm "
-                        + "gives a product branch of positive weight. Its strict inequality "
-                        + "makes the weighted sum strict when all other branches satisfy "
-                        + "the nonstrict bound. Cauchy–Schwarz bounds the weighted mean "
-                        + "of the square roots by the square root of the weighted mean."))),
+                        "For a finite index set with a finite component set per index, "
+                        + "take nonnegative weights summing to one at each index. Each "
+                        + "index has a designated subset of components of positive total "
+                        + "weight. For every component tuple a, take a real F(a), a "
+                        + "nonnegative V(a), and a common constant c ≥ 0. Assume "
+                        + "F(a) ≤ c√V(a) for every tuple, with strict inequality if all "
+                        + "its components are designated.")),
+                    Paragraph(Text(
+                        "Then the product-weighted sum of F is strictly below c times "
+                        + "the square root of the product-weighted sum of V. Choosing "
+                        + "one positive-weight designated component per index produces "
+                        + "a strict branch with positive product weight. Cauchy–Schwarz "
+                        + "bounds the weighted mean of the square roots by the square "
+                        + "root of the weighted mean."))),
                 DescribeRole.Theorem))));
 }
