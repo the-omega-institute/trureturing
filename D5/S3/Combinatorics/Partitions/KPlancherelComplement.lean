@@ -219,6 +219,119 @@ theorem reducedCycle_complement {k : ℕ} (m : Reduced k) :
     List.formPerm_reverse]
   rfl
 
+private theorem formPerm_delete_head {A : Type*} [DecidableEq A] {a x y : A}
+    {l : List A} (ha : a ∉ l) (hx : x ∈ l) (hy : y ≠ a)
+    (edge : (a :: l).formPerm x = y) : l.formPerm x = y := by
+  obtain _ | ⟨b, l⟩ := l
+  · simp at hx
+  have hmem := List.formPerm_apply_mem_of_mem hx
+  have hne : (b :: l).formPerm x ≠ a := by
+    intro h
+    exact ha (h ▸ hmem)
+  rw [List.formPerm_cons_cons, Equiv.Perm.mul_apply] at edge
+  by_cases hb : (b :: l).formPerm x = b
+  · rw [hb, Equiv.swap_apply_right] at edge
+    exact (hy edge.symm).elim
+  · rwa [Equiv.swap_apply_of_ne_of_ne hne hb] at edge
+
+private theorem formPerm_map_apply {A B : Type*} [DecidableEq A] [DecidableEq B]
+    (f : A → B) (hf : Function.Injective f) (l : List A) (x : A) :
+    (l.map f).formPerm (f x) = f (l.formPerm x) := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    cases l with
+    | nil => rfl
+    | cons b l =>
+      simp only [List.map_cons, List.formPerm_cons_cons, Equiv.Perm.mul_apply]
+      have step : (f b :: l.map f).formPerm (f x) = f ((b :: l).formPerm x) := ih
+      rw [step]
+      by_cases ha : (b :: l).formPerm x = a
+      · rw [ha, Equiv.swap_apply_left, Equiv.swap_apply_left]
+      · by_cases hb : (b :: l).formPerm x = b
+        · rw [hb, Equiv.swap_apply_right, Equiv.swap_apply_right]
+        · rw [Equiv.swap_apply_of_ne_of_ne (hf.ne ha) (hf.ne hb),
+            Equiv.swap_apply_of_ne_of_ne ha hb]
+
+private theorem cycleWord_head (k : ℕ) (m : Reduced k) :
+    ∃ l, cycleWord k m = 0 :: l := by
+  cases k
+  · exact ⟨[], rfl⟩
+  · exact ⟨_, rfl⟩
+
+private theorem firstDigit_max_iff {k : ℕ} (m : Reduced (k + 1)) (j : Fin (k + 2))
+    (edge : reducedCycle m j = 0) :
+    (m 0).val + 1 = k + 1 ↔ j.val = 1 := by
+  let l := (cycleWord k (tailReduced m)).map Fin.succ
+  let d := (m 0).val
+  let r := l.rotate (k + 1 - d)
+  have hl : l.length = k + 1 := by simp [l, cycleWord_length]
+  have hr : r.length = k + 1 := by simp [r, hl]
+  have hd : d < k + 1 := by simpa [d] using (m 0).isLt
+  have hn : l.Nodup := (cycleWord_nodup k _).map (Fin.succ_injective _)
+  change (0 :: r).formPerm j = 0 at edge
+  have hj := (List.formPerm_eq_head_iff_eq_getLast r j 0).mp edge
+  have hj' : j = r[k]'(by omega) := by
+    rw [List.getLast_eq_getElem] at hj
+    exact hj.trans (by simp [hr])
+  have hidx : (k + (k + 1 - d)) % l.length = k - d := by
+    have heq : k + (k + 1 - d) = k - d + l.length := by omega
+    rw [heq, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+  have hget : r[k]'(by omega) = l[k - d]'(by omega) := by
+    simp only [r, List.getElem_rotate, hidx]
+  obtain ⟨t, ht⟩ := cycleWord_head k (tailReduced m)
+  have hhead : l[0]'(by omega) = (1 : Fin (k + 2)) := by
+    simp [l, ht]
+  have hlast : j = (1 : Fin (k + 2)) ↔ k - d = 0 := by
+    rw [hj', hget, ← hhead, hn.getElem_inj_iff]
+  change d + 1 = k + 1 ↔ j.val = 1
+  have hval : j = (1 : Fin (k + 2)) ↔ j.val = 1 := by
+    simp [Fin.ext_iff]
+  rw [← hval, hlast]
+  omega
+
+/-- When the predecessor is larger, inserting a box fills a rectangle precisely
+when the predecessor's label is one greater. -/
+private theorem digit_max_iff_of_edge {k : ℕ} (m : Reduced k) (i : Fin k)
+    (j : Fin (k + 1)) (hlt : i.castSucc < j) (edge : reducedCycle m j = i.castSucc) :
+    (m i).val + 1 = k - i.val ↔ j.val = i.val + 1 := by
+  induction k with
+  | zero => exact i.elim0
+  | succ k ih =>
+    revert hlt edge
+    refine Fin.cases ?_ (fun i => ?_) i
+    · intro _ edge
+      exact firstDigit_max_iff m j edge
+    · intro hlt edge
+      have hj : j ≠ 0 := (ne_of_gt (lt_of_le_of_lt (Fin.zero_le _) hlt))
+      let b := j.pred hj
+      have hb : b.succ = j := Fin.succ_pred j hj
+      have hlt' : i.castSucc < b := by
+        rw [← hb] at hlt
+        have h : i.val + 1 < b.val + 1 := hlt
+        change i.val < b.val
+        omega
+      let l := (cycleWord k (tailReduced m)).map Fin.succ
+      let r := l.rotate (k + 1 - (m 0).val)
+      have hr0 : (0 : Fin (k + 2)) ∉ r := by simp [r, l]
+      have hmem : b.succ ∈ r :=
+        List.mem_rotate.mpr (List.mem_map_of_mem (mem_cycleWord k _ b))
+      have hn : l.Nodup := (cycleWord_nodup k _).map (Fin.succ_injective _)
+      have e : (0 :: r).formPerm b.succ = (i.castSucc).succ := by
+        rw [hb]
+        exact edge
+      have er := formPerm_delete_head hr0 hmem (Fin.succ_ne_zero _) e
+      have el : l.formPerm b.succ = (i.castSucc).succ := by
+        rw [← List.formPerm_rotate l hn (k + 1 - (m 0).val)]
+        exact er
+      have em := formPerm_map_apply Fin.succ (Fin.succ_injective _) (cycleWord k (tailReduced m)) b
+      have et : reducedCycle (tailReduced m) b = i.castSucc :=
+        Fin.succ_injective _ (em.symm.trans el)
+      have hbval : b.val + 1 = j.val := congrArg Fin.val hb
+      simpa only [tailReduced, Fin.val_cast, Fin.val_succ, Nat.succ_sub_succ_eq_sub,
+        ← hbval, Nat.add_right_cancel_iff, Nat.add_assoc] using
+        ih (tailReduced m) i b hlt' et
+
 end ReducedCycle
 
 section FiniteKernel
@@ -552,9 +665,7 @@ private def rectangleLabelWeight (i j : Fin (k + 1)) : ℚ :=
 private theorem columnKernel_eq_labelledKernel (m μ : Reduced k)
     (cover : ∀ i : Fin k, i ∈ projectedColumns m μ ↔
       LabelledMove (reducedCycle m) (reducedCycle μ)
-        i.castSucc ((reducedCycle m).symm i.castSucc))
-    (wrap : ∀ i : Fin k, i ∈ projectedColumns m μ →
-      (createsRectangle m i ↔ ((reducedCycle m).symm i.castSucc).val = i.val + 1)) :
+        i.castSucc ((reducedCycle m).symm i.castSucc)) :
     columnKernel m μ =
       labelledKernel rectangleLabelWeight (reducedCycle m) (reducedCycle μ) := by
   classical
@@ -579,8 +690,10 @@ private theorem columnKernel_eq_labelledKernel (m μ : Reduced k)
     · simpa only [hcol, hj] using hmove
     · rw [hcol, hj]
   · intro i hi
+    have move := (cover i).mp hi
+    have wrap := digit_max_iff_of_edge m i _ move.1 move.2.1
     simp only [columnWeight, rectangleLabelWeight, Fin.val_castSucc, dite_eq_left i.isLt,
-      wrap i hi, Fin.eta]
+      wrap, Fin.eta]
 
 end Source
 
