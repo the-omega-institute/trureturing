@@ -199,13 +199,15 @@ private theorem varianceSum_pos {n : ℕ} (p u : Fin (n + 1) → ℝ)
   exact add_pos_of_pos_of_nonneg (armVariance_pos (hp 0) (hq 0) (hu 0))
     (varianceSum_nonneg _ _ (fun i => hp i.succ) (fun i => hq i.succ) (fun i => hu i.succ))
 
-private theorem sqrt_armVariance_mul {p u : ℝ} (hp : 0 < p) (hq : p < 1) (hu : 0 < u) :
+private theorem sqrt_armVariance_mul {p u : ℝ} (hp : 0 < p) (hq : p < 1) (hu : 0 ≤ u) :
     Real.sqrt (armVariance p u) * Real.sqrt (p * (1 - p)) = p * u := by
-  rw [← Real.sqrt_mul (armVariance_pos hp hq hu).le]
+  have hV : 0 ≤ armVariance p u :=
+    div_nonneg (mul_nonneg hp.le (sq_nonneg u)) (sub_pos.mpr hq).le
+  rw [← Real.sqrt_mul hV]
   have hid : armVariance p u * (p * (1 - p)) = (p * u)^2 := by
     unfold armVariance
     field_simp [(sub_pos.mpr hq).ne']
-  rw [hid, Real.sqrt_sq (mul_nonneg hp.le hu.le)]
+  rw [hid, Real.sqrt_sq (mul_nonneg hp.le hu)]
 
 private theorem sqrt_step {a b c d q r : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) :
@@ -220,7 +222,7 @@ private theorem sqrt_step {a b c d q r : ℝ}
   nlinarith only [sq_nonneg (q * Real.sqrt a * Real.sqrt d - r * Real.sqrt b * Real.sqrt c)]
 
 private theorem positiveScore_le {n : ℕ} (p u : Fin n → ℝ)
-    (hp : ∀ i, 0 < p i) (hq : ∀ i, p i < 1) (hu : ∀ i, 0 < u i) :
+    (hp : ∀ i, 0 < p i) (hq : ∀ i, p i < 1) (hu : ∀ i, 0 ≤ u i) :
     positiveScore p u ≤ Real.sqrt (varianceSum p u * energy p) := by
   induction n with
   | zero => simp [positiveScore, varianceSum, energy]
@@ -229,9 +231,10 @@ private theorem positiveScore_le {n : ℕ} (p u : Fin n → ℝ)
     let u' := fun i : Fin n => u i.succ
     have hp' : ∀ i, 0 < p' i := fun i => hp i.succ
     have hq' : ∀ i, p' i < 1 := fun i => hq i.succ
-    have hu' : ∀ i, 0 < u' i := fun i => hu i.succ
+    have hu' : ∀ i, 0 ≤ u' i := fun i => hu i.succ
     have he := energy_nonneg p' hp' hq'
-    have hv := varianceSum_nonneg p' u' hp' hq' hu'
+    have hv : 0 ≤ varianceSum p' u' := Finset.sum_nonneg fun i _ =>
+      div_nonneg (mul_nonneg (hp' i).le (sq_nonneg (u' i))) (sub_pos.mpr (hq' i)).le
     rw [positiveScore, varianceSum, Fin.sum_univ_succ, energy]
     change p 0 * u 0 + (1 - p 0) * positiveScore p' u' ≤
       Real.sqrt ((armVariance (p 0) (u 0) + varianceSum p' u') *
@@ -240,9 +243,10 @@ private theorem positiveScore_le {n : ℕ} (p u : Fin n → ℝ)
     refine (add_le_add_right (mul_le_mul_of_nonneg_left (ih p' u' hp' hq' hu')
       (sub_nonneg.mpr (hq 0).le)) _).trans ?_
     rw [Real.sqrt_mul hv]
+    have hhead : 0 ≤ armVariance (p 0) (u 0) :=
+      div_nonneg (mul_nonneg (hp 0).le (sq_nonneg (u 0))) (sub_pos.mpr (hq 0)).le
     simpa only [one_mul, one_pow, add_comm] using
-      (sqrt_step (r := 1) (q := 1 - p 0)
-        (armVariance_pos (hp 0) (hq 0) (hu 0)).le hv
+      (sqrt_step (r := 1) (q := 1 - p 0) hhead hv
         (mul_nonneg (hp 0).le (sub_nonneg.mpr (hq 0).le)) he)
 
 private theorem branchScore_single (p u : Fin 1 → ℝ) (k : Fin 1) :
@@ -269,9 +273,9 @@ private theorem branchScore_lt {n : ℕ} (p u : Fin (n + 2) → ℝ)
         (fun i => hp i.succ) (fun i => hq i.succ)
       have he' := energy_nonneg p' (fun i => hp i.succ) (fun i => hq i.succ)
       have hs := positiveScore_le p' u' (fun i => hp i.succ) (fun i => hq i.succ)
-        (fun i => hu i.succ)
+        (fun i => (hu i.succ).le)
       change p 0 * u 0 * (1 - survival p') + (1 - p 0) * positiveScore p' u' < _
-      rw [← sqrt_armVariance_mul (hp 0) (hq 0) (hu 0), mul_comm _ (1 - survival p')]
+      rw [← sqrt_armVariance_mul (hp 0) (hq 0) (hu 0).le, mul_comm _ (1 - survival p')]
       refine (add_le_add_right (mul_le_mul_of_nonneg_left hs
         (sub_pos.mpr (hq 0)).le) _).trans_lt ?_
       rw [Real.sqrt_mul hv.le, hV]
@@ -284,7 +288,7 @@ private theorem branchScore_lt {n : ℕ} (p u : Fin (n + 2) → ℝ)
     · change p 0 * u 0 + (1 - p 0) * branchScore p' u' j < _
       rw [branchScore_single, mul_zero, add_zero, hV, hG]
       have hs : p 0 * u 0 ≤ Real.sqrt (armVariance (p 0) (u 0) * (1 / 4)) := by
-        rw [← sqrt_armVariance_mul (hp 0) (hq 0) (hu 0), Real.sqrt_mul hhead.le]
+        rw [← sqrt_armVariance_mul (hp 0) (hq 0) (hu 0).le, Real.sqrt_mul hhead.le]
         exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt
           (by nlinarith only [sq_nonneg (p 0 - 1 / 2)])) (Real.sqrt_nonneg _)
       exact hs.trans_lt (Real.sqrt_lt_sqrt (by positivity) (by linarith))
@@ -303,9 +307,9 @@ private theorem branchScore_lt {n : ℕ} (p u : Fin (n + 2) → ℝ)
     refine Fin.cases ?_ (fun j => ?_) k
     · have he := pivot_energy_lt (p 0) p' (hp 0) (hq 0) hp' hq'
       have he' := energy_nonneg p' hp' hq'
-      have hs := positiveScore_le p' u' hp' hq' hu'
+      have hs := positiveScore_le p' u' hp' hq' (fun i => (hu' i).le)
       change p 0 * u 0 * (1 - survival p') + (1 - p 0) * positiveScore p' u' < _
-      rw [← sqrt_armVariance_mul (hp 0) (hq 0) (hu 0), mul_comm _ (1 - survival p')]
+      rw [← sqrt_armVariance_mul (hp 0) (hq 0) (hu 0).le, mul_comm _ (1 - survival p')]
       refine (add_le_add_right (mul_le_mul_of_nonneg_left hs hq0.le) _).trans_lt ?_
       rw [Real.sqrt_mul hv.le, hV]
       refine (sqrt_step hhead.le hv.le hc.le he').trans_lt (Real.sqrt_lt_sqrt ?_ ?_)
@@ -313,7 +317,7 @@ private theorem branchScore_lt {n : ℕ} (p u : Fin (n + 2) → ℝ)
       · exact mul_lt_mul_of_pos_left (by simpa only [mul_comm] using he) (by positivity)
     · change p 0 * u 0 + (1 - p 0) * branchScore p' u' j < _
       have hs := ih p' u' hp' hq' hu' j
-      rw [← sqrt_armVariance_mul (hp 0) (hq 0) (hu 0)]
+      rw [← sqrt_armVariance_mul (hp 0) (hq 0) (hu 0).le]
       refine (add_lt_add_right (mul_lt_mul_of_pos_left hs hq0) _).trans_le ?_
       rw [Real.sqrt_mul hv.le, hV]
       have hG : 0 ≤ G (n + 1) := by unfold G; positivity
@@ -653,17 +657,9 @@ private theorem productMeanMaxWithZero_comp {n : ℕ} (p u : Fin n → ℝ)
           rw [Function.comp_apply, τ.apply_symm_apply]
         _ ≤ _ := Finset.le_sup' _ (Finset.mem_univ (τ.symm i))
 
-/-- With a deterministic zero arm present, the independent two-point arms contribute at most
-the sharp constant for their number plus one. The empty family has expectation zero. -/
-theorem two_point_product_mean_max_with_zero_le {n : ℕ} (p u : Fin n → ℝ)
-    (hp : ∀ i, 0 < p i) (hq : ∀ i, p i < 1) (hu : ∀ i, 0 < u i) :
-    (∑ b : Fin n → Bool,
-      (∏ i, if b i then p i else 1 - p i) *
-        Finset.univ.sup' Finset.univ_nonempty
-          (fun a : Option (Fin n) =>
-            a.elim 0 (fun i => if b i then u i else -(p i * u i / (1 - p i))))) ≤
-      Real.sqrt ((n : ℝ) / (2 * ((n : ℝ) + 1))) *
-        Real.sqrt (∑ i, p i * (u i)^2 / (1 - p i)) := by
+private theorem productMeanMaxWithZero_le {n : ℕ} (p u : Fin n → ℝ)
+    (hp : ∀ i, 0 < p i) (hq : ∀ i, p i < 1) (hu : ∀ i, 0 ≤ u i) :
+    productMeanMaxWithZero p u ≤ Real.sqrt (G n) * Real.sqrt (varianceSum p u) := by
   classical
   let σ := Tuple.sort (fun i => -u i)
   have hs : Antitone (u ∘ σ) := fun _ _ hij =>
@@ -672,17 +668,17 @@ theorem two_point_product_mean_max_with_zero_le {n : ℕ} (p u : Fin n → ℝ)
   let u' := u ∘ σ
   have hp' : ∀ i, 0 < p' i := fun i => hp (σ i)
   have hq' : ∀ i, p' i < 1 := fun i => hq (σ i)
-  have hu' : ∀ i, 0 < u' i := fun i => hu (σ i)
+  have hu' : ∀ i, 0 ≤ u' i := fun i => hu (σ i)
   have hv' (i : Fin n) : down (p' i) (u' i) ≤ 0 :=
-    (neg_neg_of_pos (div_pos (mul_pos (hp' i) (hu' i)) (sub_pos.mpr (hq' i)))).le
+    neg_nonpos.mpr (div_nonneg (mul_nonneg (hp' i).le (hu' i)) (sub_pos.mpr (hq' i)).le)
   have hbound (b : Fin n → Bool) :
       Finset.univ.sup' Finset.univ_nonempty (outcomeWithZero p' u' b) ≤ payoff u' 0 b := by
     refine Finset.sup'_le _ _ fun i _ => ?_
     cases i with
-    | none => exact payoff_ge_fallback u' (fun j => (hu' j).le) b
+    | none => exact payoff_ge_fallback u' (fun j => hu' j) b
     | some i =>
       exact value_le_payoff u' (fun j => down (p' j) (u' j)) hs
-        (fun j k => (hv' j).trans (hu' k).le) hv' (fun j => (hu' j).le) b i
+        (fun j k => (hv' j).trans (hu' k)) hv' (fun j => hu' j) b i
   have hmass (b : Fin n → Bool) : 0 ≤ mass p' b := by
     refine Finset.prod_nonneg fun i _ => ?_
     split
@@ -694,10 +690,24 @@ theorem two_point_product_mean_max_with_zero_le {n : ℕ} (p u : Fin n → ℝ)
   change productMeanMaxWithZero p u ≤ Real.sqrt (G n) * Real.sqrt (varianceSum p u)
   have hvar : varianceSum p' u' = varianceSum p u :=
     Equiv.sum_comp σ (fun i => armVariance (p i) (u i))
-  have hnonneg := varianceSum_nonneg p' u' hp' hq' hu'
+  have hnonneg : 0 ≤ varianceSum p' u' := Finset.sum_nonneg fun i _ =>
+    div_nonneg (mul_nonneg (hp' i).le (sq_nonneg (u' i))) (sub_pos.mpr (hq' i)).le
   rw [← hvar, mul_comm, ← Real.sqrt_mul hnonneg, ← productMeanMaxWithZero_comp p u σ]
   exact hmean.trans ((positiveScore_le p' u' hp' hq' hu').trans (Real.sqrt_le_sqrt
     (mul_le_mul_of_nonneg_left (energy_le_G p') hnonneg)))
+
+/-- With a deterministic zero arm present, the independent two-point arms contribute at most
+the sharp constant for their number plus one. The empty family has expectation zero. -/
+theorem two_point_product_mean_max_with_zero_le {n : ℕ} (p u : Fin n → ℝ)
+    (hp : ∀ i, 0 < p i) (hq : ∀ i, p i < 1) (hu : ∀ i, 0 < u i) :
+    (∑ b : Fin n → Bool,
+      (∏ i, if b i then p i else 1 - p i) *
+        Finset.univ.sup' Finset.univ_nonempty
+          (fun a : Option (Fin n) =>
+            a.elim 0 (fun i => if b i then u i else -(p i * u i / (1 - p i))))) ≤
+      Real.sqrt ((n : ℝ) / (2 * ((n : ℝ) + 1))) *
+        Real.sqrt (∑ i, p i * (u i)^2 / (1 - p i)) :=
+  productMeanMaxWithZero_le p u hp hq (fun i => (hu i).le)
 
 open MeasureTheory in
 /-- Replace one marginal by finitely many evaluations, preserving its first and second
@@ -1122,6 +1132,382 @@ theorem finite_independent_max_moments {Ω : Type*} [MeasurableSpace Ω] {M : �
       have hzero : (fun ω => (Z i ω)^2) =ᵐ[P] fun _ => (0 : ℝ) :=
         hi.mono fun ω hω => by simp [hω]
       rw [integral_congr_ae hzero, integral_zero]
+
+private theorem productMeanMax_of_zero {n : ℕ} (p u : Fin (n + 1) → ℝ)
+    (j : Fin (n + 1)) (hj : u j = 0) :
+    productMeanMax p u = productMeanMaxWithZero (p ∘ j.succAbove) (u ∘ j.succAbove) := by
+  classical
+  let e := Fin.insertNthEquiv (fun _ : Fin (n + 1) => Bool) j
+  have hmax (v : Bool) (b : Fin n → Bool) :
+      Finset.univ.sup' Finset.univ_nonempty (outcome p u (e (v, b))) =
+        Finset.univ.sup' Finset.univ_nonempty
+          (outcomeWithZero (p ∘ j.succAbove) (u ∘ j.succAbove) b) := by
+    have hzero : outcome p u (e (v, b)) j = 0 := by simp [outcome, down, hj]
+    have hrest (i : Fin n) :
+        outcome p u (e (v, b)) (j.succAbove i) =
+          outcomeWithZero (p ∘ j.succAbove) (u ∘ j.succAbove) b (some i) := by
+      simp [outcomeWithZero, outcome, e]
+    apply le_antisymm
+    · refine Finset.sup'_le _ _ fun i _ => ?_
+      by_cases hi : i = j
+      · subst i
+        rw [hzero]
+        exact Finset.le_sup' (outcomeWithZero (p ∘ j.succAbove) (u ∘ j.succAbove) b)
+          (Finset.mem_univ (none : Option (Fin n)))
+      · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hi
+        rw [hrest]
+        exact Finset.le_sup' _ (Finset.mem_univ (some k))
+    · refine Finset.sup'_le _ _ fun i _ => ?_
+      cases i with
+      | none =>
+        change 0 ≤ _
+        rw [← hzero]
+        exact Finset.le_sup' _ (Finset.mem_univ j)
+      | some i =>
+        rw [← hrest]
+        exact Finset.le_sup' _ (Finset.mem_univ (j.succAbove i))
+  unfold productMeanMax productMeanMaxWithZero
+  rw [← e.sum_comp, Fintype.sum_prod_type_right]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  have hmass (v : Bool) :
+      mass p (e (v, b)) =
+        (if v then p j else 1 - p j) * mass (p ∘ j.succAbove) b := by
+    unfold mass
+    rw [Fin.prod_univ_succAbove _ j]
+    simp [e, Function.comp_apply]
+  simp_rw [hmass, hmax, mul_assoc]
+  rw [← Finset.sum_mul]
+  simp [Fintype.univ_bool]
+
+private theorem productMeanMax_le_of_zero {n : ℕ} (p u : Fin (n + 1) → ℝ)
+    (hp : ∀ i, 0 < p i) (hq : ∀ i, p i < 1) (hu : ∀ i, 0 ≤ u i)
+    (j : Fin (n + 1)) (hj : u j = 0) :
+    productMeanMax p u ≤ Real.sqrt (G n) * Real.sqrt (varianceSum p u) := by
+  have hvar : varianceSum p u = varianceSum (p ∘ j.succAbove) (u ∘ j.succAbove) := by
+    unfold varianceSum
+    rw [Fin.sum_univ_succAbove _ j]
+    simp [armVariance, hj, Function.comp_apply]
+  rw [productMeanMax_of_zero p u j hj, hvar]
+  exact productMeanMaxWithZero_le _ _ (fun i => hp (j.succAbove i))
+    (fun i => hq (j.succAbove i)) (fun i => hu (j.succAbove i))
+
+private noncomputable def pushWeight {α β : Type*} [Fintype α] [DecidableEq β]
+    (w : α → ℝ) (g : α → β) (y : β) : ℝ :=
+  ∑ x, if g x = y then w x else 0
+
+private theorem sum_pushWeight {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
+    (w : α → ℝ) (g : α → β) (f : β → ℝ) :
+    (∑ y, pushWeight w g y * f y) = ∑ x, w x * f (g x) := by
+  unfold pushWeight
+  simp_rw [Finset.sum_mul, ite_mul, zero_mul]
+  rw [Finset.sum_comm]
+  simp
+
+private theorem pushWeight_nonneg {α β : Type*} [Fintype α] [DecidableEq β]
+    {w : α → ℝ} (hw : ∀ x, 0 ≤ w x) (g : α → β) (y : β) :
+    0 ≤ pushWeight w g y :=
+  Finset.sum_nonneg fun x _ => by split <;> simp [hw]
+
+private theorem sum_product_pushWeight {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {α β : ι → Type*} [∀ i, Fintype (α i)] [∀ i, Fintype (β i)]
+    [∀ i, DecidableEq (β i)] (w : ∀ i, α i → ℝ) (g : ∀ i, α i → β i)
+    (f : (∀ i, β i) → ℝ) :
+    (∑ y : ∀ i, β i, (∏ i, pushWeight (w i) (g i) (y i)) * f y) =
+      ∑ x : ∀ i, α i, (∏ i, w i (x i)) * f (fun i => g i (x i)) := by
+  classical
+  let K (i) (x : α i) (y : β i) : ℝ := if g i x = y then 1 else 0
+  have hpush (i : ι) (y : β i) : pushWeight (w i) (g i) y = ∑ x, w i x * K i x y := by
+    exact Finset.sum_congr rfl fun x _ => by simp [K, mul_ite]
+  rw [sum_product_marginal_eq_sum_branches _ w K hpush f]
+  refine Finset.sum_congr rfl fun x _ => congrArg (_ * ·) ?_
+  simp only [K, Fintype.prod_ite_zero, Finset.prod_const_one, ite_mul, one_mul, zero_mul]
+  simp_rw [← funext_iff]
+  simp
+
+private theorem sum_product_coordinate {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {α : ι → Type*} [∀ i, Fintype (α i)]
+    (w : ∀ i, α i → ℝ) (hw : ∀ i, ∑ x, w i x = 1) (j : ι) (f : α j → ℝ) :
+    (∑ x : ∀ i, α i, (∏ i, w i (x i)) * f (x j)) = ∑ y, w j y * f y := by
+  let g (i : ι) (x : α i) := if h : i = j then f (h ▸ x) else 1
+  have hg (x : ∀ i, α i) : (∏ i, g i (x i)) = f (x j) := by
+    rw [Finset.prod_eq_single j]
+    · simp [g]
+    · intro i _ hij
+      simp [g, hij]
+    · simp
+  simp_rw [← hg, ← Finset.prod_mul_distrib]
+  rw [← Fintype.prod_sum (fun i x => w i x * g i x)]
+  rw [Finset.prod_eq_single j]
+  · simp [g]
+  · intro i _ hij
+    simp [g, hij, hw]
+  · simp
+
+private theorem sum_product_squares {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {α : ι → Type*} [∀ i, Fintype (α i)]
+    (w : ∀ i, α i → ℝ) (hw : ∀ i, ∑ x, w i x = 1) (z : ∀ i, α i → ℝ) :
+    (∑ x : ∀ i, α i, (∏ i, w i (x i)) * ∑ i, (z i (x i))^2) =
+      ∑ i, ∑ y, w i y * (z i y)^2 := by
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun i _ => sum_product_coordinate w hw i (fun y => (z i y)^2)
+
+private def bernoulliWeight (p : ℝ) (b : Bool) : ℝ := if b then p else 1 - p
+
+private theorem bernoulli_second_moment {p u : ℝ} (hq : p < 1) :
+    (∑ b : Bool, bernoulliWeight p b * (if b then u else down p u)^2) =
+      armVariance p u := by
+  simp [Fintype.univ_bool, bernoulliWeight, armVariance, down]
+  field_simp [(sub_pos.mpr hq).ne']
+  ring
+
+private theorem product_bernoulli_squares {n : ℕ} (p u : Fin n → ℝ)
+    (hq : ∀ i, p i < 1) :
+    (∑ b : Fin n → Bool, mass p b * ∑ i, (outcome p u b i)^2) = varianceSum p u := by
+  have hnorm (i : Fin n) : ∑ b, bernoulliWeight (p i) b = 1 := by
+    simp [bernoulliWeight, Fintype.univ_bool]
+  exact (sum_product_squares (fun i => bernoulliWeight (p i)) hnorm
+    (fun i b => if b then u i else down (p i) (u i))).trans
+    (Finset.sum_congr rfl fun i _ => bernoulli_second_moment (hq i))
+
+private theorem productMeanMax_eq_sSup {n : ℕ} [NeZero n] (p u : Fin n → ℝ) :
+    productMeanMax p u = ∑ b : Fin n → Bool, mass p b *
+      sSup (Set.range (outcome p u b)) := by
+  refine Finset.sum_congr rfl fun b _ => congrArg (_ * ·) ?_
+  rw [Finset.sup'_eq_csSup_image, Finset.coe_univ, Set.image_univ]
+
+private theorem finite_centered_product_mean_lt {n : ℕ} {k : Fin (n + 2) → ℕ}
+    (w z : ∀ i, Fin (k i) → ℝ) (hw : ∀ i j, 0 ≤ w i j)
+    (hw1 : ∀ i, ∑ j, w i j = 1) (hz : ∀ i, ∑ j, w i j * z i j = 0)
+    (hV : ∀ i, 0 < ∑ j, w i j * (z i j)^2) :
+    (∑ x : ∀ i, Fin (k i), (∏ i, w i (x i)) * sSup (Set.range (fun i => z i (x i)))) <
+      Real.sqrt (G (n + 1)) * Real.sqrt (∑ i, ∑ j, w i j * (z i j)^2) := by
+  classical
+  choose r s t a hr hs ht ha hpos hnorm hrep using
+    fun i => finite_centered_two_point_mixture (w i) (z i) (hw i) (hw1 i) (hz i) (hV i)
+  let S : Finset ℝ := insert 0 (Finset.univ.biUnion fun i => Finset.univ.image (z i))
+  let zero : S := ⟨0, Finset.mem_insert_self _ _⟩
+  let point (i : Fin (n + 2)) (j : Fin (k i)) : S :=
+    ⟨z i j, Finset.mem_insert_of_mem
+      (Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩)⟩
+  let C (i : Fin (n + 2)) := Option (↥(s i) × ↥(t i))
+  let weight (i : Fin (n + 2)) (c : C i) : ℝ :=
+    c.elim (r i) (fun j => a i j.1 j.2)
+  let binary (i : Fin (n + 2)) : Finset (C i) := Finset.univ.filter fun c => c.isSome
+  let prob (i : Fin (n + 2)) (c : C i) : ℝ := c.elim (1 / 2) fun j =>
+    -z i j.1 / (z i j.2 - z i j.1)
+  let value (i : Fin (n + 2)) (c : C i) (b : Bool) : S :=
+    c.elim zero fun j => if b then point i j.2 else point i j.1
+  have hp (i) (c : C i) : 0 < prob i c := by
+    cases c with
+    | none => norm_num [prob]
+    | some j =>
+      exact div_pos (neg_pos.mpr (hs i j.1 j.1.property))
+        (sub_pos.mpr ((hs i j.1 j.1.property).trans (ht i j.2 j.2.property)))
+  have hq (i) (c : C i) : prob i c < 1 := by
+    cases c with
+    | none => norm_num [prob]
+    | some j =>
+      have hd := sub_pos.mpr ((hs i j.1 j.1.property).trans (ht i j.2 j.2.property))
+      exact (div_lt_one hd).mpr (by linarith [ht i j.2 j.2.property])
+  have hweight (i) (c : C i) : 0 ≤ weight i c := by
+    cases c with
+    | none => exact hr i
+    | some j => exact ha i j.1 j.1.property j.2 j.2.property
+  have hpair (i) (g : Fin (k i) → Fin (k i) → ℝ) :
+      (∑ j : ↥(s i) × ↥(t i), g j.1 j.2) = ∑ j ∈ s i, ∑ l ∈ t i, g j l := by
+    rw [Fintype.sum_prod_type]
+    simp_rw [Finset.sum_coe_sort (s := t i)]
+    exact Finset.sum_coe_sort (s := s i) (fun j => ∑ l ∈ t i, g j l)
+  have hweight1 (i) : ∑ c, weight i c = 1 := by
+    rw [Fintype.sum_option]
+    change r i + (∑ j : ↥(s i) × ↥(t i), a i j.1 j.2) = 1
+    rw [hpair, hnorm]
+  have hbinary (i) : 0 < ∑ c ∈ binary i, weight i c := by
+    rw [Finset.sum_filter, Fintype.sum_option]
+    change 0 < 0 + ∑ j : ↥(s i) × ↥(t i), a i j.1 j.2
+    rw [zero_add, hpair]
+    exact hpos i
+  let m (i : Fin (n + 2)) (x : S) := pushWeight (w i) (point i) x
+  let K (i : Fin (n + 2)) (c : C i) (x : S) :=
+    pushWeight (bernoulliWeight (prob i c)) (value i c) x
+  have hK (i) (c : C i) (x : S) : 0 ≤ K i c x := by
+    exact pushWeight_nonneg (fun b => by
+      cases b
+      · exact (sub_pos.mpr (hq i c)).le
+      · exact (hp i c).le) _ _
+  have hmix (i) (x : S) : m i x = ∑ c, weight i c * K i c x := by
+    let f (y : ℝ) : ℝ := if y = x.val then 1 else 0
+    have hf (y : S) : f y.val = if y = x then 1 else 0 := by
+      by_cases h : y = x
+      · simp [f, h]
+      · have hval : y.val ≠ x.val := fun he => h (Subtype.ext he)
+        simp [f, h, hval]
+    have hmass (c : C i) : K i c x =
+        ∑ b, bernoulliWeight (prob i c) b * f (value i c b).val := by
+      exact Finset.sum_congr rfl fun b _ => by
+        rw [hf, mul_ite, mul_one, mul_zero]
+    have hzero : K i none x = f 0 := by
+      rw [hmass]
+      simp [Fintype.univ_bool, prob, value, zero, bernoulliWeight]
+      ring
+    have htwo (j : ↥(s i) × ↥(t i)) :
+        K i (some j) x =
+          (z i j.2 * f (z i j.1) - z i j.1 * f (z i j.2)) / (z i j.2 - z i j.1) := by
+      have hd := sub_pos.mpr ((hs i j.1 j.1.property).trans (ht i j.2 j.2.property))
+      rw [hmass]
+      simp [Fintype.univ_bool, bernoulliWeight, prob, value, point]
+      field_simp [hd.ne']
+      ring
+    have hm : m i x = ∑ j, w i j * f (z i j) := by
+      exact Finset.sum_congr rfl fun j _ => by
+        change (if point i j = x then w i j else 0) = w i j * f (point i j).val
+        rw [hf, mul_ite, mul_one, mul_zero]
+    rw [hm, hrep i f, Fintype.sum_option]
+    change _ = r i * K i none x + ∑ j : ↥(s i) × ↥(t i), a i j.1 j.2 * K i (some j) x
+    simp_rw [hzero, htwo]
+    exact congrArg (r i * f 0 + ·) (hpair i (fun j l =>
+      a i j l * ((z i l * f (z i j) - z i j * f (z i l)) / (z i l - z i j)))).symm
+  let f (x : Fin (n + 2) → S) : ℝ := sSup (Set.range (fun i => (x i).val))
+  let v (x : Fin (n + 2) → S) : ℝ := ∑ i, (x i).val ^ 2
+  let c := Real.sqrt (G (n + 1))
+  have hbranch (choice : ∀ i, C i) :
+      let p i := prob i (choice i)
+      let u i := (value i (choice i) true).val
+      ((∑ x : Fin (n + 2) → S, (∏ i, K i (choice i) (x i)) * f x) = productMeanMax p u) ∧
+      ((∑ x : Fin (n + 2) → S, (∏ i, K i (choice i) (x i)) * v x) = varianceSum p u) := by
+    dsimp only
+    let p i := prob i (choice i)
+    let u i := (value i (choice i) true).val
+    have hout (i) (b : Bool) :
+        (value i (choice i) b).val = if b then u i else down (p i) (u i) := by
+      cases b with
+      | true => rfl
+      | false =>
+        cases hch : choice i with
+        | none => simp [hch, u, p, value, zero, down]
+        | some j =>
+          have hd := sub_pos.mpr ((hs i j.1 j.1.property).trans (ht i j.2 j.2.property))
+          have hright := (ht i j.2 j.2.property).ne'
+          simp only [p, u, hch, Bool.false_eq_true, ite_false]
+          change z i j.1 = -((-z i j.1 / (z i j.2 - z i j.1)) * z i j.2 /
+            (1 - (-z i j.1 / (z i j.2 - z i j.1))))
+          rw [show 1 - (-z i j.1 / (z i j.2 - z i j.1)) = z i j.2 / (z i j.2 - z i j.1) by
+            field_simp [hd.ne']
+            ring]
+          field_simp [hd.ne', hright]
+    change ((∑ x, (∏ i, K i (choice i) (x i)) * f x) = productMeanMax p u) ∧
+      ((∑ x, (∏ i, K i (choice i) (x i)) * v x) = varianceSum p u)
+    constructor
+    · rw [productMeanMax_eq_sSup p u]
+      rw [show (∑ x, (∏ i, K i (choice i) (x i)) * f x) = _ from
+        sum_product_pushWeight (fun i => bernoulliWeight (p i)) (fun i => value i (choice i)) f]
+      change (∑ b : Fin (n + 2) → Bool, mass p b *
+          sSup (Set.range (fun i => (value i (choice i) (b i)).val))) = _
+      simp only [hout]
+      rfl
+    · rw [show (∑ x, (∏ i, K i (choice i) (x i)) * v x) = _ from
+        sum_product_pushWeight (fun i => bernoulliWeight (p i)) (fun i => value i (choice i)) v]
+      change (∑ b : Fin (n + 2) → Bool, mass p b *
+          ∑ i, (value i (choice i) (b i)).val ^ 2) = _
+      simp only [hout]
+      exact product_bernoulli_squares p u (fun i => hq i (choice i))
+  have hconstant : G (n + 1) = ((n : ℝ) + 1) / (2 * ((n : ℝ) + 2)) := by
+    unfold G
+    push_cast
+    congr 1
+    ring
+  have hstrict (choice : ∀ i, C i) (hchoice : ∀ i, choice i ∈ binary i) :
+      productMeanMax (fun i => prob i (choice i)) (fun i => (value i (choice i) true).val) <
+        c * Real.sqrt (varianceSum (fun i => prob i (choice i))
+          (fun i => (value i (choice i) true).val)) := by
+    have hu (i) : 0 < (value i (choice i) true).val := by
+      have hi := hchoice i
+      cases h : choice i with
+      | none => simp [binary, h] at hi
+      | some j => exact ht i j.2 j.2.property
+    dsimp only [c]
+    rw [hconstant]
+    exact two_point_product_mean_max_lt _ _ (fun i => hp i (choice i))
+      (fun i => hq i (choice i)) hu
+  have hbound (choice : ∀ i, C i) :
+      productMeanMax (fun i => prob i (choice i)) (fun i => (value i (choice i) true).val) ≤
+        c * Real.sqrt (varianceSum (fun i => prob i (choice i))
+          (fun i => (value i (choice i) true).val)) := by
+    by_cases hall : ∀ i, choice i ∈ binary i
+    · exact (hstrict choice hall).le
+    · push Not at hall
+      obtain ⟨j, hj⟩ := hall
+      have hu (i) : 0 ≤ (value i (choice i) true).val := by
+        cases h : choice i with
+        | none => simp [value, zero]
+        | some l => exact (ht i l.2 l.2.property).le
+      have hjzero : (value j (choice j) true).val = 0 := by
+        cases h : choice j with
+        | none => simp [value, zero]
+        | some l => simp [binary, h] at hj
+      exact productMeanMax_le_of_zero _ _ (fun i => hp i (choice i))
+        (fun i => hq i (choice i)) hu j hjzero
+  have hmixed := finite_product_mean_lt_of_centered_mixture m weight K hmix binary
+    hweight hweight1 hbinary f v hK (fun x => Finset.sum_nonneg fun i _ => sq_nonneg _)
+    c (Real.sqrt_nonneg _)
+    (fun choice => by rw [(hbranch choice).1, (hbranch choice).2]; exact hbound choice)
+    (fun choice hchoice => by rw [(hbranch choice).1, (hbranch choice).2]; exact hstrict choice hchoice)
+  rw [show (∑ x, (∏ i, m i (x i)) * f x) = _ from sum_product_pushWeight w point f,
+    show (∑ x, (∏ i, m i (x i)) * v x) = _ from sum_product_pushWeight w point v] at hmixed
+  exact hmixed.trans_le (by
+    dsimp only [v, point, c]
+    rw [sum_product_squares w hw1 z])
+
+/-- The sum of the arm variances in the winner's bias bound. -/
+noncomputable def totalVariance {Ω : Type} [MeasurableSpace Ω] {M : ℕ}
+    (P : Measure Ω) (Z : Fin M → Ω → ℝ) : ℝ :=
+  ∑ i : Fin M, ProbabilityTheory.variance (Z i) P
+
+/-- The expected pointwise maximum of the real arms. -/
+noncomputable def winnerBias {Ω : Type} [MeasurableSpace Ω] {M : ℕ}
+    (P : Measure Ω) (Z : Fin M → Ω → ℝ) : ℝ :=
+  ∫ ω, sSup (Set.range (fun i : Fin M => Z i ω)) ∂P
+
+/-- The sharp independent-arm constant in Theorem 3. -/
+noncomputable def sharpConstant (M : ℕ) : ℝ :=
+  Real.sqrt (((M : ℝ) - 1) / (2 * (M : ℝ)))
+
+/-- The deterministic-arm necessity question of Viakhirev, Borodin and Mkrtchian,
+Section 7 and Appendix D.5, with positive total variance. -/
+def claim : Prop :=
+  ∀ (M : ℕ), 2 ≤ M →
+    ∀ (Ω : Type) [_mΩ : MeasurableSpace Ω] (P : Measure Ω),
+      IsProbabilityMeasure P →
+      ∀ (Z : Fin M → Ω → ℝ),
+        (∀ i : Fin M, MemLp (Z i) 2 P) →
+        (∀ i : Fin M, (∫ ω, Z i ω ∂P) = 0) →
+        iIndepFun Z P →
+        0 < totalVariance P Z →
+        winnerBias P Z = sharpConstant M * Real.sqrt (totalVariance P Z) →
+        ∃ i : Fin M, ∀ᵐ ω ∂P, Z i ω = 0
+
+/-- Equality in the sharp independent winner's bias bound forces an almost surely zero arm. -/
+theorem result : claim := by
+  intro M hM Ω _ P hP Z hZ hcenter hind _hV heq
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hM
+  obtain ⟨k, w, z, hw, hw1, hz, hvar, hzero, hmax⟩ :=
+    finite_independent_max_moments hM P Z hZ hcenter hind
+  classical
+  by_contra hnone
+  have hpos (i : Fin (n + 2)) : 0 < ∑ j, w i j * (z i j)^2 :=
+    lt_of_le_of_ne (Finset.sum_nonneg fun j _ => mul_nonneg (hw i j) (sq_nonneg _))
+      (Ne.symm fun h => hnone ⟨i, (hzero i).mp h⟩)
+  have hstrict := finite_centered_product_mean_lt w z hw hw1 hz hpos
+  have hc : Real.sqrt (G (n + 1)) = sharpConstant (n + 2) := by
+    unfold G sharpConstant
+    push_cast
+    congr 2 <;> ring
+  rw [hmax, hc] at hstrict
+  simp_rw [hvar] at hstrict
+  exact hstrict.ne heq
+
+#print axioms result
 
 #print axioms finite_independent_max_moments
 

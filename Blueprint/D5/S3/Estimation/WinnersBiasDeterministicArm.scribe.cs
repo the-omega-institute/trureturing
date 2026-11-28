@@ -4,9 +4,12 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Estimation;
 
 internal sealed class WinnersBiasDeterministicArmDocument : IScribeDocumentDefinition
 {
+    private static LibraryNoteRef Source =>
+        LibraryNoteRef.Create("D5/L/Estimation/viakhirevborodinmkrtchian2026winnersbias");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Strictness for centered two-point arms and exact finite replacement of independent laws.",
-        H("Finite product laws for the winner's bias"),
+        "Equality in the sharp winner’s bias bound for independent arms forces a deterministic zero arm.",
+        H("A deterministic arm at equality in the winner’s bias bound"),
         Blocks(
             Describe.Lean(DescribeId.Create("winners-bias-two-point-product-strict"),
                 DeclarationHandle.Create(
@@ -121,5 +124,40 @@ internal sealed class WinnersBiasDeterministicArmDocument : IScribeDocumentDefin
                         + "a weighted sum of branch expectations. Apply this identity "
                         + "to the objective and to the nonnegative variance statistic "
                         + "to transfer the strict inequality to the product law."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("winners-bias-deterministic-arm-claim"),
+                DeclarationHandle.Create("D5/S3/Estimation/WinnersBiasDeterministicArm.claim"),
+                H("The deterministic-arm conjecture"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text(
+                    "On an arbitrary probability space, let M ≥ 2 and let the M real, "
+                    + "square-integrable, mean-zero arms be mutually independent. If the "
+                    + "total variance V is positive and the expected maximum equals "
+                    + "√((M−1)/(2M))√V, one arm is zero almost surely."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("winners-bias-deterministic-arm-result"),
+                DeclarationHandle.Create("D5/S3/Estimation/WinnersBiasDeterministicArm.result"),
+                H("Equality forces an almost surely zero arm"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text(
+                        "Exact finite replacement preserves the expected maximum, each "
+                        + "mean and each variance. Place all replacement values and zero "
+                        + "on one finite support, summing the masses of repeated labels. "
+                        + "The centered two-point mixtures reconstruct the masses there "
+                        + "pointwise. Their product branches evaluate the maximum and "
+                        + "the sum of squared coordinates as Bernoulli expectations.")),
+                    Paragraph(Text(
+                        "A zero component sends both Bernoulli outcomes to zero. Use one "
+                        + "such component as the floor and retain any further zero components "
+                        + "as zero-valued arms in the remaining M−1 slots. The zero-floor bound "
+                        + "then has the sharp constant for M arms. Every all-nondegenerate "
+                        + "branch has a strict deficit. If every original variance is "
+                        + "positive, such a branch has positive mixture weight, so the "
+                        + "expected maximum is strictly below the bound. Equality thus "
+                        + "forces a zero variance, which gives an almost surely zero arm."))),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("viakhirev-borodin-mkrtchian-deterministic-arm"),
+                    ResolutionKind.Proved)))));
 }
