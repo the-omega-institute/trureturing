@@ -6,13 +6,10 @@
    utility: none
    digest: The reciprocal tail controls exact centering of finite Nyman approximants. -/
 
-import OmegaBuild.Commands
 import D5.S3.Observer.Hilbert.NymanHalflineMellinKernel
 import D5.S3.Observer.Hilbert.NymanUnitIntervalMellin
 
 /-! # Tail energy and balanced finite Nyman approximation -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
