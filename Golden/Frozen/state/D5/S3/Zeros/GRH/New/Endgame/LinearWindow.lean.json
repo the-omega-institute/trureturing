@@ -1,0 +1,1 @@
+{"statement_id":"sha256:564113778e80079bb3d500ba8639314f86414c1a660434a2a7d5a61200402c4d","declarations":[{"declaration_name_key":"ns(n0,31:exists_linear_window_sub_mul_le)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","OmegaMath","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
