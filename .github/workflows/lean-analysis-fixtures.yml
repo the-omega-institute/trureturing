@@ -155,14 +155,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: 9bb002815f103872e12fb2719198a8adc3521de3
+          ref: a724672f8987c9c7fc0ce3039c4658033308f12d
           persist-credentials: false
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
         with:
           auto-config: 'false'
           use-github-cache: 'false'
           use-mathlib-cache: 'false'
-      - name: Install v0.1.0 and warm GuardedWall
+      - name: Install v0.2.0 and warm GuardedWall
         env:
           MATHLIB_NO_CACHE_ON_UPDATE: '1'
         run: |
@@ -181,10 +181,6 @@ jobs:
         run: |
           sha256sum --check "$RUNNER_TEMP/guardedwall-before"
           make verify-omegamath-release
-          result=0
-          lake --no-cache --no-build build +D5.S0.Computability.GuardedWall || result=$?
-          echo "GuardedWall no-build status after upgrading the release: $result"
-          [[ "$result" == 0 || "$result" == 3 ]]
-          lake --no-cache build +D5.S0.Computability.GuardedWall
           lake --no-cache --no-build build +D5.S0.Computability.GuardedWall
+          sha256sum --check "$RUNNER_TEMP/guardedwall-before"
           lake --no-cache env lean .github/scripts/omega-public-int.lean
