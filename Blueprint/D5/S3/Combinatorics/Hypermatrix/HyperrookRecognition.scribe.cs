@@ -33,7 +33,9 @@ internal sealed class HyperrookRecognitionDocument : IScribeDocumentDefinition
                     Paragraph(Text("Each occupied row supplies at most one incoming and one outgoing arc. The front face omits one row, so under acyclicity the endpoint equivalence shows that the row graph has one component. Its consecutive row order exhausts the carrier. The label of each consecutive arc is determined by its front cell, and these labels exhaust the original columns. The resulting row and column bijections reconstruct both faces entry by entry.")),
                     Paragraph(Text("The transpose of the face difference takes a row function x to the function assigning x(a(j)) − x(b(j)) to column j. Its kernel is the space of functions on weak components, so rank-nullity gives full column rank exactly when there is one component. A vertex on a cycle cannot lie in the same component as the row without an outgoing arc. Reachability back to that vertex is preserved across each arc by uniqueness of the outgoing neighbor.")),
                     Paragraph(Text("The field is arbitrary, including characteristic two. The same theorem includes the empty-column case with a single row, a spanning path of length zero and rank zero."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("koprowski-lewis-hyperrook-recognition"), ResolutionKind.Proved)))));
 
     private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
     private static Formula Call(string name, params Formula[] arguments) => new Formula.Apply(Named(name), [.. arguments]);

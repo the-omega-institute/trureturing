@@ -34,6 +34,10 @@ $$\forall k \in \mathbb{N},\; \forall K \in \operatorname{Type},\; \forall inst 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Hypermatrix/HyperrookRecognition.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/koprowski-lewis-hyperrook-recognition` (proved) by `D5/S3/Combinatorics/Hypermatrix/HyperrookRecognition.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"koprowski-lewis-hyperrook-recognition","declaration_gid":"D5/S3/Combinatorics/Hypermatrix/HyperrookRecognition.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Brandon Koprowski, Joel Brewster Lewis (2026). *Enumeration of Nondegenerate 2 x (k+1) x k Hypermatrices*. DOI: [10.48550/arXiv.2602.22129](https://doi.org/10.48550/arXiv.2602.22129). URL: <https://arxiv.org/abs/2602.22129v1>.
