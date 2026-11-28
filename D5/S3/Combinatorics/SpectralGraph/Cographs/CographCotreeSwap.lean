@@ -20,7 +20,7 @@ open SimpleGraph
 
 variable {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W}
 
-private def cutGraphIso (φ : G ≃g H) (join : Bool) :
+def cutGraphIso (φ : G ≃g H) (join : Bool) :
     cutGraph G join ≃g cutGraph H join := by
   cases join
   · exact φ
