@@ -14,6 +14,12 @@ triage: anchor
 
 # Gao and Adesso, finite-rank thermal-loss simulation
 
+## Verified locator
+
+[Pinned arXiv record](https://arxiv.org/abs/2611.33955v1).
+[Theorem 4 and its simulation model](https://arxiv.org/html/2611.33955v1#S6.SS1).
+[Discussion of thermal loss](https://arxiv.org/html/2611.33955v1#p29.1).
+
 Gao and Adesso state in the Discussion that the exact finite-entanglement
 simulation fidelity for thermal-loss channels remains open.
 The simulation model uses arbitrary adaptive tests and a shared maximally
