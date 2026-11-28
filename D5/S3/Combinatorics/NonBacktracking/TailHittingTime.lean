@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Expected non-backtracking tail hitting times solve an invertible finite Dirichlet system. -/
+   digest: Equality of the two vertex Kemeny constants forces locally uniform positive return times. -/
 
 import OmegaBuild.Commands
 import D5.S3.Estimation.SequentialDecisionRisk.FiniteMarkovEverHit
@@ -519,4 +519,403 @@ theorem fundamental_inverts {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.
     fundamental G * (1 - transition G + stationary G) = 1 := by
   have hd' := isUnit_fundamental_system G hc hd (exists_degree_three_of_not_cycle G hc hd hnc)
   exact ⟨hd', Matrix.mul_nonsing_inv _ hd', Matrix.nonsing_inv_mul _ hd'⟩
+
+section Projection
+
+local notation "Q" => transition G
+local notation "J" => stationary G
+local notation "A" => (1 - Q + J)
+local notation "Z" => fundamental G
+local notation "N" => (Fintype.card G.Dart : ℝ)
+
+private def ones : G.Dart → ℝ := fun _ => 1
+
+/-- The indicator of the target's outgoing dart fibre. -/
+noncomputable def tailIndicator (v : V) (a : G.Dart) : ℝ := if a.fst = v then 1 else 0
+
+/-- The vertex marginal of the uniform stationary law on darts. -/
+noncomputable def vertexMass (v : V) : ℝ := (G.degree v : ℝ) / N
+
+/-- Definition 3.1's first-hit matrix obtained by a uniform outgoing start. -/
+noncomputable def vertexMeans : Matrix V V ℝ :=
+  fun u v => (tailIndicator G u ⬝ᵥ hittingTime G v) / (G.degree u : ℝ)
+
+/-- Definition 3.6's projection of the arc fundamental matrix to vertices. -/
+noncomputable def vertexFundamental : Matrix V V ℝ :=
+  fun u v => (tailIndicator G u ⬝ᵥ (Z *ᵥ tailIndicator G v)) / (G.degree u : ℝ)
+
+/-- The hitting-time expression in Breen et al., Definition 3.1. -/
+noncomputable def hittingKemeny : ℝ :=
+  ∑ u, ∑ v, vertexMass G u * vertexMeans G u v * vertexMass G v
+
+/-- The trace expression in Breen et al., Definition 3.6. -/
+noncomputable def traceKemeny : ℝ :=
+  (∑ v, vertexFundamental G v v) - 1
+
+private def reverseVec (x : G.Dart → ℝ) (a : G.Dart) : ℝ := x a.symm
+
+private theorem transition_apply_reverse (x : G.Dart → ℝ) :
+    reverseVec G x ᵥ* Q = reverseVec G (Q *ᵥ x) := by
+  funext a
+  change (∑ b, x (b : G.Dart).symm * Q b a) = ∑ b, Q a.symm b * x b
+  let rev : Equiv.Perm G.Dart := SimpleGraph.Dart.symm_involutive.toPerm _
+  apply Fintype.sum_equiv rev
+  intro b
+  rw [transition_reverse G b a, mul_comm]
+  rfl
+
+private theorem a_apply (x : G.Dart → ℝ) (a : G.Dart) :
+    (A *ᵥ x) a = x a - (Q *ᵥ x) a + (1 / N) * ∑ b, x b := by
+  rw [Matrix.add_mulVec, Matrix.sub_mulVec, one_mulVec, Pi.add_apply, Pi.sub_apply,
+    stationary_mulVec]
+
+private theorem right_inverse_vec (h : A * Z = 1) (x : G.Dart → ℝ) :
+    A *ᵥ (Z *ᵥ x) = x := by rw [mulVec_mulVec, h, one_mulVec]
+
+private theorem left_inverse_vec (h : Z * A = 1) (x : G.Dart → ℝ) :
+    Z *ᵥ (A *ᵥ x) = x := by rw [mulVec_mulVec, h, one_mulVec]
+
+private theorem sum_a_apply (hN : N ≠ 0) (hd : ∀ v, 2 ≤ G.degree v) (x : G.Dart → ℝ) :
+    ∑ a, (A *ᵥ x) a = ∑ a, x a := by
+  simp_rw [a_apply, Finset.sum_add_distrib, Finset.sum_sub_distrib, sum_transition_mulVec G hd,
+    sub_self, zero_add, Finset.sum_const, nsmul_eq_mul]
+  rw [← Fintype.card, ← mul_assoc, mul_one_div_cancel hN, one_mul]
+
+private theorem a_ones (hN : N ≠ 0) (hd : ∀ v, 2 ≤ G.degree v) :
+    A *ᵥ ones G = ones G := by
+  funext a
+  rw [a_apply]
+  change 1 - (∑ b, Q a b * 1) + (1 / N) * ∑ _ : G.Dart, (1 : ℝ) = 1
+  simp only [mul_one, row_sum G hd, sub_self, zero_add, Finset.sum_const, nsmul_eq_mul]
+  rw [← Fintype.card, one_div_mul_cancel hN]
+
+private theorem a_comm_q (hd : ∀ v, 2 ≤ G.degree v) : A * Q = Q * A := by
+  have hJQ : J * Q = J := by
+    ext a b
+    change (∑ c, (1 / N) * Q c b) = 1 / N
+    rw [← Finset.mul_sum, col_sum G hd, mul_one]
+  have hQJ : Q * J = J := by
+    ext a b
+    change (∑ c, Q a c * (1 / N)) = 1 / N
+    rw [← Finset.sum_mul, row_sum G hd, one_mul]
+  rw [add_mul, mul_add, sub_mul, mul_sub, hJQ, hQJ, one_mul, mul_one]
+
+private theorem reverse_a (x : G.Dart → ℝ) :
+    reverseVec G x ᵥ* A = reverseVec G (A *ᵥ x) := by
+  have hJ : reverseVec G x ᵥ* J = reverseVec G (J *ᵥ x) := by
+    funext a
+    change (∑ b, x (b : G.Dart).symm * (1 / N)) = ∑ b, (1 / N) * x b
+    let rev : Equiv.Perm G.Dart := SimpleGraph.Dart.symm_involutive.toPerm _
+    exact Fintype.sum_equiv rev _ _ (fun b => mul_comm _ _)
+  rw [vecMul_add, vecMul_sub, vecMul_one, transition_apply_reverse, hJ,
+    add_mulVec, sub_mulVec, one_mulVec]
+  rfl
+
+omit [DecidableEq V] in
+private theorem reverse_dot_left (x y : G.Dart → ℝ) :
+    reverseVec G x ⬝ᵥ y = x ⬝ᵥ reverseVec G y := by
+  let rev : Equiv.Perm G.Dart := SimpleGraph.Dart.symm_involutive.toPerm _
+  exact Fintype.sum_equiv rev _ _ (fun a => by simp [reverseVec, rev])
+
+private theorem tail_times_h (v : V) (hfirst : ∀ a, hittingTime G v a = outside G v a * returnTime G v a)
+    (x : G.Dart → ℝ) (hsupp : ∀ a : G.Dart, a.fst ≠ v → x a = 0) :
+    x ⬝ᵥ hittingTime G v = 0 := by
+  apply Finset.sum_eq_zero
+  intro a _
+  by_cases ha : a.fst = v
+  · rw [hfirst a, outside, ite_eq_left ha, zero_mul, mul_zero]
+  · rw [hsupp a ha, zero_mul]
+
+private theorem q_tail (hd : ∀ v, 2 ≤ G.degree v) (v : V) :
+    Q *ᵥ tailIndicator G v = reverseVec G (tailIndicator G v) := by
+  funext a
+  change (∑ b, Q a b * tailIndicator G v b) = tailIndicator G v a.symm
+  have hpoint (b : G.Dart) : Q a b * tailIndicator G v b = Q a b * tailIndicator G v a.symm := by
+    by_cases hab : a.snd = b.fst
+    · unfold tailIndicator
+      rw [show a.symm.fst = a.snd from rfl, hab]
+    · have hz : Q a b = 0 := by simp [transition, hab]
+      simp [hz]
+  simp_rw [hpoint]
+  rw [← Finset.sum_mul, row_sum G hd, one_mul]
+
+private theorem q_zero_sum_fibre (v : V) (x : G.Dart → ℝ)
+    (hsupp : ∀ a, a.fst ≠ v → x a = 0) (hsum : ∑ a, x a = 0) :
+    Q *ᵥ x = (-(1 / ((G.degree v : ℝ) - 1))) • reverseVec G x := by
+  funext a
+  change (∑ b, Q a b * x b) = -(1 / ((G.degree v : ℝ) - 1)) * x a.symm
+  by_cases ha : a.snd = v
+  · let w : ℝ := 1 / ((G.degree v : ℝ) - 1)
+    have hpoint (b : G.Dart) : Q a b * x b = if b = a.symm then 0 else w * x b := by
+      by_cases hb : b.fst = v
+      · rw [transition]
+        by_cases hba : b = a.symm
+        · simp [hba]
+        · rw [ite_eq_left ⟨ha.trans hb.symm, hba⟩, ite_eq_right hba]
+          exact congrArg (fun y => (1 / ((G.degree y : ℝ) - 1)) * x b) ha
+      · simp [hsupp b hb]
+    simp_rw [hpoint]
+    have hf : (Finset.univ.filter (fun b : G.Dart => ¬ b = a.symm)) =
+        Finset.univ.erase a.symm := by ext b; simp [and_comm]
+    -- The one excluded term is the reversed dart.
+    rw [show (∑ b : G.Dart, if b = a.symm then 0 else w * x b) =
+        ∑ b ∈ Finset.univ.erase a.symm, w * x b by
+          calc
+            _ = ∑ b : G.Dart, if b ≠ a.symm then w * x b else 0 := by
+              apply Finset.sum_congr rfl
+              intro b _
+              by_cases hb : b = a.symm <;> simp [hb]
+            _ = _ := by rw [← Finset.sum_filter, hf]]
+    rw [← Finset.mul_sum, Finset.sum_erase_eq_sub (Finset.mem_univ _), hsum]
+    simp [w]
+  · apply (Finset.sum_eq_zero ?_).trans
+    · simp [hsupp a.symm ha]
+    · intro b _
+      by_cases hb : b.fst = v
+      · have hab : a.snd ≠ b.fst := fun h => ha (h.trans hb)
+        simp [transition, hab]
+      · simp [hsupp b hb]
+
+private theorem energy_positive (hd : ∀ v, 2 ≤ G.degree v) (hN : N ≠ 0)
+    (hz : A * Z = 1) (u : G.Dart → ℝ) (hus : ∑ a, u a = 0) :
+    0 ≤ u ⬝ᵥ (Z *ᵥ u) ∧ (u ⬝ᵥ (Z *ᵥ u) = 0 → u = 0) := by
+  let x := Z *ᵥ u
+  have hx : A *ᵥ x = u := right_inverse_vec G hz u
+  have hsum : ∑ a, x a = 0 := by rw [← sum_a_apply G hN hd x, hx, hus]
+  have hu (a : G.Dart) : u a = x a - ∑ b, Q a b * x b := by
+    have hm := congrFun hx a
+    rw [a_apply, hsum, mul_zero, add_zero] at hm
+    exact hm.symm
+  have he : u ⬝ᵥ x = (∑ a, ∑ b, Q a b * (x a - x b) ^ 2) / 2 := by
+    rw [dotProduct_comm, dotProduct]
+    simp_rw [hu]
+    exact energy G hd x
+  constructor
+  · change 0 ≤ u ⬝ᵥ x
+    rw [he]
+    exact div_nonneg (Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ =>
+      mul_nonneg (transition_nonneg G hd a b) (sq_nonneg _)) (by norm_num)
+  · change u ⬝ᵥ x = 0 → u = 0
+    intro h
+    rw [he] at h
+    have hs : (∑ a, ∑ b, Q a b * (x a - x b) ^ 2) = 0 := by linarith
+    funext a
+    have hpt (b : G.Dart) : Q a b * x b = Q a b * x a := by
+      by_cases hab : b ∈ successors G a
+      · rw [same_of_zero_energy G hd x hs hab]
+      · have hn := mt (mem_successors G).mpr hab
+        simp [transition, hn]
+    rw [hu]
+    simp_rw [hpt]
+    rw [← Finset.sum_mul, row_sum G hd, one_mul, sub_self]
+    rfl
+
+
+private theorem sum_tail (v : V) : (∑ a, tailIndicator G v a) = (G.degree v : ℝ) := by
+  simp only [tailIndicator, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
+  exact_mod_cast SimpleGraph.dart_fst_fiber_card_eq_degree G v
+
+omit [DecidableEq V] in
+private theorem sum_vertex_mass (hN : N ≠ 0) : (∑ v, vertexMass G v) = 1 := by
+  simp only [vertexMass, div_eq_mul_inv, ← Finset.sum_mul]
+  rw [show (∑ v, (G.degree v : ℝ)) = N by exact_mod_cast G.dart_card_eq_sum_degrees.symm,
+    mul_inv_cancel₀ hN]
+
+private theorem sum_tail_pairing (x : G.Dart → ℝ) :
+    (∑ v, tailIndicator G v ⬝ᵥ x) = ∑ a, x a := by
+  simp only [dotProduct, tailIndicator, ite_mul, one_mul, zero_mul]
+  rw [Finset.sum_comm]
+  congr 1
+  funext a
+  simp [eq_comm]
+
+private theorem hitting_kemeny_reindex (hd : ∀ v, 2 ≤ G.degree v) :
+    hittingKemeny G = ∑ v, vertexMass G v * ((∑ a, hittingTime G v a) / N) := by
+  unfold hittingKemeny
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro v _
+  have hpoint (u : V) :
+      vertexMass G u * vertexMeans G u v * vertexMass G v =
+      vertexMass G v * ((tailIndicator G u ⬝ᵥ hittingTime G v) / N) := by
+    have hd0 : (G.degree u : ℝ) ≠ 0 := by
+      exact_mod_cast (show G.degree u ≠ 0 by have := hd u; omega)
+    unfold vertexMeans
+    change (G.degree u : ℝ) / N * ((tailIndicator G u ⬝ᵥ hittingTime G v) /
+      (G.degree u : ℝ)) * vertexMass G v = _
+    by_cases hN : N = 0
+    · simp [hN]
+    · field_simp
+  simp_rw [hpoint, ← Finset.mul_sum, div_eq_mul_inv, ← Finset.sum_mul, sum_tail_pairing]
+
+private theorem reversal_pairing (hd : ∀ v, 2 ≤ G.degree v)
+    (hr : A * Z = 1)
+    (v : V) (u : G.Dart → ℝ) (husupp : ∀ a, a.fst ≠ v → u a = 0)
+    (husum : ∑ a, u a = 0) :
+    tailIndicator G v ⬝ᵥ (Z *ᵥ u) =
+      -(1 / ((G.degree v : ℝ) - 1)) * (u ⬝ᵥ (Z *ᵥ tailIndicator G v)) := by
+  let t := tailIndicator G v
+  let x := Z *ᵥ t
+  let y := Z *ᵥ u
+  have hAu : A *ᵥ y = u := right_inverse_vec G hr _
+  have hAt : A *ᵥ x = t := right_inverse_vec G hr _
+  have hAqt : A *ᵥ (Q *ᵥ x) = reverseVec G t := by
+    rw [mulVec_mulVec, a_comm_q G hd, ← mulVec_mulVec, hAt, q_tail G hd]
+  change t ⬝ᵥ y = _
+  calc
+    t ⬝ᵥ y = reverseVec G (reverseVec G t) ⬝ᵥ y := by
+      congr 1
+    _ = (reverseVec G (Q *ᵥ x) ᵥ* A) ⬝ᵥ y := by
+      rw [reverse_a G, hAqt]
+    _ = reverseVec G (Q *ᵥ x) ⬝ᵥ u := by
+      rw [← dotProduct_mulVec, hAu]
+    _ = reverseVec G u ⬝ᵥ (Q *ᵥ x) := by
+      rw [reverse_dot_left G, dotProduct_comm]
+    _ = reverseVec G (Q *ᵥ u) ⬝ᵥ x := by
+      rw [dotProduct_mulVec, transition_apply_reverse]
+    _ = _ := by
+      rw [q_zero_sum_fibre G v u husupp husum]
+      have hv : reverseVec G ((-(1 / ((G.degree v : ℝ) - 1))) • reverseVec G u) =
+          (-(1 / ((G.degree v : ℝ) - 1))) • u := by
+        funext a
+        simp [reverseVec, Pi.smul_apply]
+      rw [hv, smul_dotProduct, smul_eq_mul]
+
+private theorem fibre_gap (hc : G.Connected) (hd : ∀ v, 2 ≤ G.degree v) (hN : 0 < N)
+    (hr : A * Z = 1) (hl : Z * A = 1) (v : V) :
+    let diff := vertexMass G v * ((∑ a, hittingTime G v a) / N) -
+      vertexFundamental G v v + vertexMass G v
+    0 ≤ diff ∧ (diff = 0 →
+      ∀ a b : G.Dart, a.fst = v → b.fst = v → returnTime G v a = returnTime G v b) := by
+  let t := tailIndicator G v
+  let p := vertexMass G v
+  let D : ℝ := G.degree v
+  let h := hittingTime G v
+  let r : G.Dart → ℝ := fun a => t a * returnTime G v a
+  let u := r - p⁻¹ • t
+  let m := (∑ a, h a) / N
+  have hN0 := hN.ne'
+  have hD1 : 0 < D - 1 := excess_pos G hd v
+  have hD : 0 < D := by linarith
+  have hp : p = D / N := rfl
+  have hp0 : 0 < p := hp ▸ div_pos hD hN
+  obtain ⟨_, _, _, _, _, hfirst, _, _⟩ := hitting_time_dirichlet G hc hd v
+  have hA : A *ᵥ h = (1 + m) • ones G - r := by
+    funext a
+    rw [a_apply]
+    change h a - (∑ b, Q a b * h b) + (1 / N) * ∑ b, h b = (1 + m) * 1 - r a
+    have he : h a = outside G v a * returnTime G v a := hfirst a
+    change h a = outside G v a * (1 + ∑ b, Q a b * h b) at he
+    change _ = (1 + m) * 1 - tailIndicator G v a * (1 + ∑ b, Q a b * h b)
+    rw [he]
+    by_cases hh : a.fst = v <;>
+      simp [outside, tailIndicator, hh, m, div_eq_mul_inv, mul_comm, add_comm, sub_eq_add_neg]; ring
+  have hrSum : ∑ a, r a = N := by
+    have hs := sum_a_apply G hN0 hd h
+    rw [hA] at hs
+    change (∑ a : G.Dart, ((1 + m) * 1 - r a)) = (∑ a, h a) at hs
+    simp only [Finset.sum_sub_distrib, mul_one, Finset.sum_const, nsmul_eq_mul] at hs
+    rw [← Fintype.card, mul_add, mul_one] at hs
+    have hm : N * m = (∑ a, h a) := by
+      dsimp [m]
+      field_simp
+    rw [hm] at hs
+    linarith
+  have hsupp (a : G.Dart) (ha : a.fst ≠ v) : u a = 0 := by
+    simp [u, r, t, tailIndicator, ha]
+  have hus : ∑ a, u a = 0 := by
+    have hscale : p⁻¹ * D = N := by rw [hp]; field_simp
+    change (∑ a, (r a - p⁻¹ * t a)) = 0
+    simp_rw [Finset.sum_sub_distrib, ← Finset.mul_sum, hrSum]
+    change N - p⁻¹ * (∑ a, tailIndicator G v a) = 0
+    rw [sum_tail, hscale, sub_self]
+  have hZ1 : Z *ᵥ ones G = ones G := by
+    have hi := left_inverse_vec G hl (ones G)
+    rwa [a_ones G hN0 hd] at hi
+  have hrepr : h = (1 + m) • ones G - Z *ᵥ r := by
+    have hi := left_inverse_vec G hl h
+    rw [hA, mulVec_sub, mulVec_smul, hZ1] at hi
+    exact hi.symm
+  have hsum_t : t ⬝ᵥ ones G = D := by
+    change t ⬝ᵥ 1 = D
+    rw [dotProduct_one, sum_tail]
+  have hsum_u : u ⬝ᵥ ones G = 0 := by
+    change u ⬝ᵥ 1 = 0
+    rwa [dotProduct_one]
+  have hrdecomp : r = u + p⁻¹ • t := by
+    dsimp [u]
+    rw [sub_add_cancel]
+  have rep (x : G.Dart → ℝ) : x ⬝ᵥ h =
+      (1 + m) * (x ⬝ᵥ ones G) - (x ⬝ᵥ (Z *ᵥ u) + p⁻¹ * (x ⬝ᵥ (Z *ᵥ t))) := by
+    rw [hrepr, dotProduct_sub, dotProduct_smul, hrdecomp, mulVec_add, mulVec_smul,
+      dotProduct_add, dotProduct_smul]
+    rfl
+  have h_t := rep t
+  have h_u := rep u
+  rw [tail_times_h G v hfirst t (fun a ha => by simp [t, tailIndicator, ha]), hsum_t] at h_t
+  rw [tail_times_h G v hfirst u hsupp, hsum_u, mul_zero, zero_sub] at h_u
+  have hpair := reversal_pairing G hd hr v u hsupp hus
+  change t ⬝ᵥ (Z *ᵥ u) =
+    -(1 / (D - 1)) * (u ⬝ᵥ (Z *ᵥ t)) at hpair
+  have hcu : u ⬝ᵥ (Z *ᵥ t) = -p * (u ⬝ᵥ (Z *ᵥ u)) := by
+    have he : (u ⬝ᵥ (Z *ᵥ u)) + p⁻¹ * (u ⬝ᵥ (Z *ᵥ t)) = 0 := by linarith
+    have he' := congrArg (fun x : ℝ => p * x) he
+    rw [mul_add, ← mul_assoc, mul_inv_cancel₀ hp0.ne', one_mul, mul_zero] at he'
+    linarith
+  have hpos := energy_positive G hd hN0 hr u hus
+  have hcoeff : 0 < (p / (D - 1)) / N := div_pos (div_pos hp0 hD1) hN
+  have hgap :
+      p * m - (t ⬝ᵥ (Z *ᵥ t)) / D + p =
+        ((p / (D - 1)) / N) * (u ⬝ᵥ (Z *ᵥ u)) := by
+    rw [hcu] at hpair
+    rw [hpair] at h_t
+    rw [hp] at h_t ⊢
+    have hh := (eq_comm.mp h_t)
+    field_simp [hD.ne', hN0, hD1.ne'] at hh ⊢
+    linarith
+  change 0 ≤ p * m - (t ⬝ᵥ (Z *ᵥ t)) / D + p ∧
+    (p * m - (t ⬝ᵥ (Z *ᵥ t)) / D + p = 0 →
+      ∀ a b : G.Dart, a.fst = v → b.fst = v → returnTime G v a = returnTime G v b)
+  rw [hgap]
+  refine ⟨mul_nonneg hcoeff.le hpos.1, fun he a b ha hb => ?_⟩
+  have hu0 : u = 0 := hpos.2 ((mul_eq_zero.mp he).resolve_left hcoeff.ne')
+  have hret (a : G.Dart) (ha : a.fst = v) : returnTime G v a = p⁻¹ := by
+    have hh := congrFun hu0 a
+    change r a - p⁻¹ * t a = 0 at hh
+    simpa [r, t, tailIndicator, ha, sub_eq_zero] using hh
+  exact (hret a ha).trans (hret b hb).symm
+
+private theorem question_two_aux (hc : G.Connected) (hd : ∀ v, 2 ≤ G.degree v)
+    (hr : A * Z = 1) (hl : Z * A = 1) (he : hittingKemeny G = traceKemeny G) :
+    ∀ v (a b : G.Dart), a.fst = v → b.fst = v → returnTime G v a = returnTime G v b := by
+  have hN : 0 < N := by
+    obtain ⟨v⟩ := hc.nonempty
+    have hpos : 0 < ({a : G.Dart | a.fst = v} : Finset _).card := by
+      rw [SimpleGraph.dart_fst_fiber_card_eq_degree]
+      exact lt_of_lt_of_le (by decide : 0 < 2) (hd v)
+    obtain ⟨a, _⟩ := Finset.card_pos.mp hpos
+    have hcard := Fintype.card_pos_iff.mpr ⟨a⟩
+    exact_mod_cast hcard
+  let d (v : V) := vertexMass G v * ((∑ a, hittingTime G v a) / N) -
+    vertexFundamental G v v + vertexMass G v
+  have hsum : (∑ v, d v) = 0 := by
+    simp_rw [d, Finset.sum_add_distrib, Finset.sum_sub_distrib, sum_vertex_mass G hN.ne',
+      ← hitting_kemeny_reindex G hd, he, traceKemeny]
+    ring
+  have hbound (v : V) : 0 ≤ d v := (fibre_gap G hc hd hN hr hl v).1
+  have hz := (Finset.sum_eq_zero_iff_of_nonneg (fun v _ => hbound v)).mp hsum
+  intro v
+  exact (fibre_gap G hc hd hN hr hl v).2 (hz v (Finset.mem_univ v))
+
+end Projection
+
+/-- Breen et al., Question 2. Equality of Definitions 3.1 and 3.6 forces the
+conditional positive returns to agree on each outgoing fibre, as in Condition 3.2. -/
+theorem question_two {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (hc : G.Connected) (hd : ∀ v, 2 ≤ G.degree v)
+    (hnc : ¬ Nonempty (G ≃g SimpleGraph.cycleGraph n))
+    (he : hittingKemeny G = traceKemeny G) :
+    ∀ v (a b : G.Dart), a.fst = v → b.fst = v → returnTime G v a = returnTime G v b := by
+  obtain ⟨_, hr, hl⟩ := fundamental_inverts G hc hd hnc
+  exact question_two_aux G hc hd hr hl he
 end D5.S3.Combinatorics.NonBacktracking.TailHittingTime

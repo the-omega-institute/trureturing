@@ -9,8 +9,8 @@ internal sealed class TailHittingTimeDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/GraphInvariants/breenkemptonknudsonshumway2026nonbacktracking");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Expected first tail visits for the non-backtracking walk on a finite simple graph.",
-        H("The Dirichlet system for non-backtracking hitting times"),
+        "Equality of the two vertex Kemeny constants forces locally uniform return times.",
+        H("Non-backtracking Kemeny equality and return times"),
         Blocks(
             Paragraph(Text("Breen, Kempton, Knudson and Shumway start the arc chain at the ordered edge (X₀,X₁). The vertex at time k is the tail of the dart (Xₖ,Xₖ₊₁). Definition 3.1 uses the expected first visit, including time zero, averaged over outgoing starting darts. Condition 3.2 uses the positive return after a specified first edge.")),
             Definition("transition", "Uniform non-backtracking transition",
@@ -33,6 +33,18 @@ internal sealed class TailHittingTimeDocument : IScribeDocumentDefinition
                 "Every entry is the reciprocal of the number of darts."),
             Definition("fundamental", "Arc fundamental matrix",
                 "Take the inverse of the identity minus the transition matrix plus the uniform stationary matrix."),
+            Definition("tailIndicator", "Target fibre indicator",
+                "This function is one on darts with the given tail and zero on all other darts."),
+            Definition("vertexMass", "Stationary vertex mass",
+                "Divide the vertex degree by the number of darts, which is twice the number of undirected edges."),
+            Definition("vertexMeans", "Vertex first-hit means",
+                "For vertices u and v, average the means of first hitting the tail fibre at v over all darts with tail u. The number of such darts is the degree of u."),
+            Definition("vertexFundamental", "Vertex projection of the fundamental matrix",
+                "For vertices u and v, pair the outgoing fibre indicator at u with the arc fundamental matrix applied to the outgoing fibre indicator at v. Divide by the degree of u. This is the algebraic expression D⁻¹ T Zₑ Tᵀ in Definition 3.6."),
+            Definition("hittingKemeny", "Hitting-time Kemeny constant",
+                "Average the vertex first-hit means over the starting and target vertices, weighting both by their stationary vertex masses."),
+            Definition("traceKemeny", "Fundamental-matrix Kemeny constant",
+                "Sum the diagonal entries of the vertex projection and subtract one."),
             Describe.Lean(DescribeId.Create("nbtail-dirichlet-theorem"), DeclarationHandle.Create(Prefix + "hitting_time_dirichlet"),
                 H("The finite first-visit mean and the Dirichlet system"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
@@ -43,6 +55,13 @@ internal sealed class TailHittingTimeDocument : IScribeDocumentDefinition
                 H("Invertibility of the arc fundamental system"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("For a connected simple graph on Fin n with all degrees at least two and no isomorphism to the cycle graph on Fin n, the identity minus the dart transition plus the uniform stationary matrix has unit determinant. The arc fundamental matrix is its two-sided inverse. A homogeneous solution has zero total sum and zero energy. Some vertex has at least three neighbors, so each pair of its outgoing darts can follow the reverse of a third outgoing dart. The equality of values propagates from that outgoing fibre to all other darts along graph walks, forcing the solution to be constant and hence zero. The proof applies to periodic chains."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("nbtail-question-two"), DeclarationHandle.Create(Prefix + "question_two"),
+                H("Breen et al., Question 2"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text("For every natural n and every connected simple undirected graph on Fin n with decidable adjacency, degree at least two at every vertex, and no graph isomorphism to the n-cycle, equality of the hitting-time and trace Kemeny constants implies the following conclusion. For every target vertex v and every pair of darts with tail v, their conditional mean positive return times to v are equal. Connectedness includes nonemptiness. The conclusion is Condition 3.2 because each neighbor of v selects exactly one outgoing dart.")),
+                    Paragraph(Text("For each target, center the conditional return times on its outgoing fibre at the reciprocal of its stationary vertex mass, and extend the resulting vector by zero. It has total sum zero. If that vector is u, the contribution of this target to the Kemeny difference equals the pairing of u with the arc fundamental matrix applied to u, weighted by degree(v) divided by the product of the squared dart count and degree(v) minus one. The coefficient is positive. Reversal and the exclusion of the reverse dart give the fibre identity. The energy identity shows that each such pairing is nonnegative and can vanish only when the centered vector is zero. Thus equality of the Kemeny constants forces the return times to be constant on every outgoing fibre. The argument uses the algebraic projection in Definition 3.6 and includes periodic dart chains."))),
                 DescribeRole.Theorem))));
 
     private static DocumentBlock Definition(string name, string title, string prose) =>
