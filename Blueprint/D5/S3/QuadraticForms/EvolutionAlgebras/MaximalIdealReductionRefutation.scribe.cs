@@ -35,7 +35,7 @@ internal sealed class MaximalIdealReductionRefutationDocument : IScribeDocumentD
                 + "The reduced multiplication table extends bilinearly there and transports back to the actual quotient. "
                 + "Here the map mk indexed by I is the canonical projection from Fin 2 → S to QuotientModule I.",
                 AssessedProvenance.FromRepo(Survey), DescribeRole.Definition,
-                new DocumentBlock.DisplayFormula(Disp(QuotientProductRepresentativeLaw()))),
+                explanation: [new DocumentBlock.DisplayFormula(Disp(QuotientProductRepresentativeLaw()))]),
             Node("claim", Logic(Name("claim"), FormulaLogicOperator.Iff, ClaimBody()),
                 "Question 4 asks “Do the reductions E/𝔪E at maximal ideals determine E?” "
                 + "The assertion here quantifies over commutative rings and pairs of perfect free rank-two evolution algebras over the same ring. "
@@ -52,13 +52,18 @@ internal sealed class MaximalIdealReductionRefutationDocument : IScribeDocumentD
                 + "If the constant coefficient of x vanishes then x² = 0, so x and y vanish. Otherwise x is a unit and cancellation forces 1 = (1 + ε)x³. "
                 + "Every cube has zero ε-coefficient in characteristic three. The ε-coefficient on the right is the cube of the nonzero constant coefficient of x, which is a contradiction. "
                 + "Every multiplicative linear equivalence preserves nonzero idempotents.",
-                AssessedProvenance.FromRepo(Survey, DomainClassification), DescribeRole.Theorem))));
+                AssessedProvenance.FromRepo(Survey, DomainClassification), DescribeRole.Theorem,
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kmv-q4-finite-free-perfect-rank-two-reconstruction"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Node(string name, Formula formula, string prose,
-        AssessedProvenance provenance, DescribeRole role, params DocumentBlock[] explanation) => Describe.Lean(
+        AssessedProvenance provenance, DescribeRole role, OpenProblemResolutionClaim? resolution = null,
+        params DocumentBlock[] explanation) => Describe.Lean(
             DescribeId.Create(name.ToLowerInvariant()), DeclarationHandle.Create(Prefix + name), H(name),
             StatementSource.FromAuthor(Disp(formula)), provenance,
-            Blocks([Paragraph(DefinitionDsl.Text(prose)), .. explanation]), role);
+            Blocks([Paragraph(DefinitionDsl.Text(prose)), .. explanation]), role,
+            openProblemResolutionClaim: resolution);
 
     private static Formula X(string name) => F.Id(name);
     private static Formula Name(string name) => Seq(Operatorname, Grp(X(name)));

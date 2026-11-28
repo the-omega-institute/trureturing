@@ -18,6 +18,7 @@ strata_touched:
   - D5/S3/QuadraticForms/EvolutionAlgebras/DirectSumHeredityRefutation
   - D5/S3/QuadraticForms/EvolutionAlgebras/TensorProductHeredityRefutation
   - D5/S3/QuadraticForms/EvolutionAlgebras/DerivationRadicalQuotient
+  - D5/S3/QuadraticForms/EvolutionAlgebras/MaximalIdealReductionRefutation
 license: citation-only
 triage: anchor
 ---
@@ -158,6 +159,17 @@ The two factors are the same two-dimensional hereditary algebra over the
 field with two elements. Their algebraic tensor product contains a
 multiplication-closed subspace in which all squares vanish and one mixed
 product is nonzero. Such a subspace admits no natural basis.
+
+## Maximal-ideal reductions
+
+Section 2.2.1, Question 4 asks, “Do the reductions $E/\mathfrak m E$ at
+maximal ideals determine $E$?” The survey credits the question to Dolores
+Martín Barquero and Cándido Martín González and points to its reference
+[16] for rank two over domains. Theorem 1(2) of that reference already
+yields a negative answer over $\mathbb Z_{(3)}$ using parameters 1 and 4.
+The formal result treats the finite free perfect rank-two reconstruction
+assertion by constructing a witness over the finite local dual numbers
+over $\mathbb F_3$. [Question 4](https://arxiv.org/html/2610.22248v1#Thmquestion4) · [Domain classification](cabrera2022domains.md)
 
 ## Zero-annihilator derivations and simple ideals
 

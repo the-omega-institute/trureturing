@@ -16,13 +16,16 @@ triage: anchor
 
 Section 4.2 and Theorem 1(2) give the isomorphism criterion for the
 perfect rank-two family with natural squares $e^2=f$ and $f^2=te$,
-where $t$ is a unit. Their cube criterion yields the local-domain
-counterexample over $\mathbb Z_{(3)}$ with parameters 1 and 4.
-The repository's formal counterexample uses a finite local nonreduced
-ring.
+where $t$ is a unit. For parameters $\alpha$ and $\beta$, isomorphism
+requires $\beta/\alpha$ or $\beta/\alpha^2$ to be a unit cube.
+Over $\mathbb Z_{(3)}$ the parameters 4 and 1 agree modulo the maximal
+ideal, while the $2$-adic valuations of $1/4$ and $1/16$ exclude both
+cubes. This gives a negative answer to reconstruction over a local domain.
+The formal counterexample uses a finite local nonreduced ring.
 
 ## Verified locator
 
 - DOI: https://doi.org/10.1007/s10801-022-01196-1
 - URL: https://arxiv.org/abs/2204.08410v1
+- Text: https://arxiv.org/html/2204.08410v1#Thmtheorem1
 - Locations: Section 4.2 and Theorem 1(2).
