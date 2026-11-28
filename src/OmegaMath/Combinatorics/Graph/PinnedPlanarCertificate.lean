@@ -47,7 +47,8 @@ theorem graph_isPEO : graph.IsPEO (fun v => 7 - v.val) := by
           ∀ w : V, (7 - v.val < 7 - w.val ∧ graph.Adj v w) → u ≠ w → graph.Adj u w
     decide +kernel
 
-theorem graph_isChordal : graph.IsChordal := graph_isPEO.isChordal
+theorem graph_isChordal : graph.IsChordal :=
+  PinnedElimination.isChordal_of_isPEO graph_isPEO
 
 abbrev old (v : V) : Prop := v.val < 5
 

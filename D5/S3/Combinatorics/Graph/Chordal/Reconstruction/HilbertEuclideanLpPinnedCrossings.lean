@@ -17,7 +17,7 @@ import OmegaMath.Combinatorics.Graph.PinnedLpTemplates
 import OmegaMath.Combinatorics.Graph.PinnedCertificates.IntervalStep
 import OmegaMath.Combinatorics.Graph.PinnedWalshContacts
 import OmegaMath.Combinatorics.Graph.PinnedSimplexFlow
-import D5.S3.Combinatorics.Graph.Chordal.Characterization
+import D5.S3.Combinatorics.Graph.Chordal.EliminationForest
 import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeBanachPotential
 
 compile_only_with_mathlib
@@ -577,7 +577,8 @@ theorem lp_signed_pair_pinned_crossing (p : ℝ) (hp : 2 ≤ p) :
   let G := PinnedLp.graph (Fin r) (Fin r)
   have hcard : 2 ≤ Fintype.card (Fin r) := by simpa using hr
   refine ⟨PairCoordinates (Fin r), inferInstance, ?_⟩
-  exact crossing_of_pinned_template G (PinnedLp.graph_isPEO (Fin r) (Fin r)).isChordal
+  exact crossing_of_pinned_template G
+    (PinnedElimination.isChordal_of_isPEO (PinnedLp.graph_isPEO (Fin r) (Fin r)))
     (old_isClique (Fin r) (Fin r)) (PinnedLp.gain Y Z) (PinnedLp.gain_skew Y Z)
     (gain_old_edge_cap (signedPair_gain_bounds hp hcard)) hcurl
     (flow f h t) (flow_skew f h t) (flow_supported f h t) hzero (flow_old_old f h t)
@@ -704,7 +705,8 @@ theorem lp_all_exponents_pinned_crossing (p : ℝ) (hp : 1 < p) :
   let Z (a : Walsh.Index d × Walsh.Index d) := (27 / 25 : ℝ) • x a.1 + y a.2
   let G := PinnedLp.graph (Walsh.Index d) (Walsh.Index d)
   refine ⟨Walsh.Coordinates d, inferInstance, ?_⟩
-  exact crossing_of_pinned_template G (PinnedLp.graph_isPEO _ _).isChordal
+  exact crossing_of_pinned_template G
+    (PinnedElimination.isChordal_of_isPEO (PinnedLp.graph_isPEO _ _))
     (old_isClique _ _) (PinnedLp.gain Y Z) (PinnedLp.gain_skew Y Z) hc hcurl
     (flow f h t) (flow_skew f h t) (flow_supported f h t) hzero (flow_old_old f h t)
     (Real.rpow_nonneg (by norm_num) _) ((lt_div_iff₀ hM).mp hratio)

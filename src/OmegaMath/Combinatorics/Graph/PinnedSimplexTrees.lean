@@ -1,5 +1,5 @@
 import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
-import D5.S3.Combinatorics.Graph.Chordal.Characterization
+import OmegaMath.Combinatorics.Graph.PinnedCertificates.Elimination
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Tactic.FinCases
@@ -164,7 +164,7 @@ theorem exists_simplicial (S : Finset (Vertex m)) (hS : S.Nonempty) :
 theorem graph_chordal : (graph m).IsChordal := by
   obtain ⟨ord, hord⟩ := (graph m).exists_isPEO_of_simplicial_in_finset
     (exists_simplicial m)
-  exact hord.isChordal
+  exact PinnedElimination.isChordal_of_isPEO hord
 
 /-- The old labels form the pinned clique. -/
 theorem old_clique : (graph m).IsClique (Set.range Sum.inl) := by

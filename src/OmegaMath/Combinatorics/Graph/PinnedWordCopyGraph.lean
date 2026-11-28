@@ -1,7 +1,7 @@
 import OmegaBuild.Commands
 import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
 import OmegaMath.Combinatorics.Graph.CliqueTreeGroupSeparator
-import D5.S3.Combinatorics.Graph.Chordal.Characterization
+import OmegaMath.Combinatorics.Graph.PinnedCertificates.Elimination
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Tactic.Abel
 
@@ -753,7 +753,7 @@ theorem copied_isChordal [Finite A] [Finite B] {ord : (A ⊕ B) → ℕ}
     (hord : T.IsPEO ord) (hS : T.IsClique (Set.range (Sum.inl : A → A ⊕ B)))
     (hlast : ∀ a b, ord (.inr b) < ord (.inl a)) : (graph (n := n) T).IsChordal := by
   obtain ⟨order, horder⟩ := copied_exists_isPEO (n := n) hord hS hlast
-  exact horder.isChordal
+  exact PinnedElimination.isChordal_of_isPEO horder
 
 end Elimination
 end SimpleGraph.PinnedWordCopy
@@ -838,9 +838,10 @@ theorem isChordal_graph (hT : T.IsChordal)
     (hS : T.IsClique (Set.range (Sum.inl : A → A ⊕ B))) :
     (graph (n := n) T).IsChordal := by
   classical
-  have getPEO := exists_isPEO_of_simplicial_in_finset (G := graph (n := n) T)
-  apply isChordal_iff_exists_isPEO.mpr
-  apply getPEO
+  suffices ∃ order : Vertex A B n → ℕ, (graph (n := n) T).IsPEO order by
+    obtain ⟨_, horder⟩ := this
+    exact PinnedElimination.isChordal_of_isPEO horder
+  apply exists_isPEO_of_simplicial_in_finset
   intro U hU
   by_cases hnew : ∃ (l : Line A n) (b : B), Sum.inr (l, b) ∈ U
   · obtain ⟨l, b, hb⟩ := hnew
