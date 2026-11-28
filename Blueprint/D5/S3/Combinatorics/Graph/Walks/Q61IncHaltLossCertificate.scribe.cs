@@ -22,7 +22,7 @@ internal sealed class Q61IncHaltLossCertificateDocument : IScribeDocumentDefinit
                 + "https://github.com/the-omega-institute/trureturing-source-theories/pull/63")),
             Describe.Lean(
                 DescribeId.Create("envelope-maximum"),
-                DeclarationHandle.Create(Module + ".Pair.rawMaximum"),
+                DeclarationHandle.Create(Module + ".rawMaximum"),
                 H("Two triples bound the gain over the input interval"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
