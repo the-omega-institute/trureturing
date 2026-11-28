@@ -1,11 +1,11 @@
+module
+
 import OmegaBuild.Commands
-import D5.S3.Combinatorics.Graph.Cographs.CographSeinsche
-import Mathlib.Combinatorics.SimpleGraph.LapMatrix
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import D5.S3.Combinatorics.Graph.Cographs.CographSeinsche
+public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-!
 # A disconnected Laplacian-cospectral cograph pair
@@ -17,6 +17,8 @@ characteristic polynomial. Claw containment distinguishes the graphs.
 This is the finite witness for the cotree substitution in Manna, Mandal and
 Tura, Open Problem 14.7. See issue #35187.
 -/
+
+compile_only_with_mathlib
 
 namespace CographLaplacianPair
 
@@ -60,16 +62,15 @@ private def basisV : Matrix (Fin 7) (Fin 7) ℤ :=
 private def gramU : Fin 7 → ℤ := ![3, 4, 2, 6, 2, 6, 12]
 private def gramV : Fin 7 → ℤ := ![3, 4, 2, 6, 6, 2, 12]
 
-set_option maxRecDepth 4096
-set_option maxHeartbeats 2000000
-
+set_option maxRecDepth 4096 in
 private theorem uCograph : U.IsP4Free := by
   unfold SimpleGraph.IsP4Free
-  decide
+  decide +kernel
 
+set_option maxRecDepth 4096 in
 private theorem vCograph : V.IsP4Free := by
   unfold SimpleGraph.IsP4Free
-  decide
+  decide +kernel
 
 private theorem notConnectedOfCut (G : SimpleGraph (Fin 7))
     (h : ∀ i j, G.Adj i j → (i.val < 3 ↔ j.val < 3)) : ¬ G.Connected := by
@@ -87,14 +88,24 @@ private theorem uDisconnected : ¬ U.Connected :=
 private theorem vDisconnected : ¬ V.Connected :=
   notConnectedOfCut V (by decide)
 
+set_option maxRecDepth 4096 in
 private theorem vHasNoClaw :
+    ∀ a b c d : Fin 7, ¬ (V.Adj a b ∧ V.Adj a c ∧ V.Adj a d ∧
+      b ≠ c ∧ b ≠ d ∧ c ≠ d ∧ ¬ V.Adj b c ∧ ¬ V.Adj b d ∧ ¬ V.Adj c d) := by
+  decide +kernel
+
+private theorem vNeighborsAdjacent :
     ∀ a b c d : Fin 7, V.Adj a b → V.Adj a c → V.Adj a d →
       b ≠ c → b ≠ d → c ≠ d → V.Adj b c ∨ V.Adj b d ∨ V.Adj c d := by
-  decide
+  intro a b c d hab hac had hbc hbd hcd
+  by_contra h
+  obtain ⟨hn₁, hn₂₃⟩ := not_or.mp h
+  obtain ⟨hn₂, hn₃⟩ := not_or.mp hn₂₃
+  exact vHasNoClaw a b c d ⟨hab, hac, had, hbc, hbd, hcd, hn₁, hn₂, hn₃⟩
 
 private theorem uNotIsoV : ¬ Nonempty (U ≃g V) := by
   rintro ⟨f⟩
-  obtain h | h | h := vHasNoClaw (f 3) (f 4) (f 5) (f 6)
+  obtain h | h | h := vNeighborsAdjacent (f 3) (f 4) (f 5) (f 6)
     (f.map_adj_iff.mpr (show U.Adj 3 4 by decide))
     (f.map_adj_iff.mpr (show U.Adj 3 5 by decide))
     (f.map_adj_iff.mpr (show U.Adj 3 6 by decide))
@@ -118,7 +129,8 @@ private theorem det_ne_zero_of_gram {P : Matrix (Fin 7) (Fin 7) ℤ}
 private theorem spectrumDiagonal_charpoly :
     spectrumDiagonal.charpoly = (X : ℤ[X]) ^ 2 * (X - 1) ^ 2 * (X - 3) ^ 2 * (X - 4) := by
   rw [spectrumDiagonal, Matrix.charpoly_diagonal]
-  simp [eigenvalues, Fin.prod_univ_succ] <;> ring
+  simp [eigenvalues, Fin.prod_univ_succ]
+  ring
 
 private theorem uCharpoly :
     (U.lapMatrix ℤ).charpoly = (X : ℤ[X]) ^ 2 * (X - 1) ^ 2 * (X - 3) ^ 2 * (X - 4) := by
@@ -149,23 +161,18 @@ private theorem lapMatrix_decider_irrel (G : SimpleGraph (Fin 7)) (d d' : Decida
   subst d'
   rfl
 
+open Classical in
 /-- Two nonisomorphic disconnected seven-vertex cographs with equal integer
 Laplacian characteristic polynomials. -/
-open Classical in
-theorem exists_disconnected_cograph_lapCospectral_pair :
+public theorem exists_disconnected_cograph_lapCospectral_pair :
     ∃ U V : SimpleGraph (Fin 7),
       U.IsP4Free ∧ V.IsP4Free ∧ ¬ U.Connected ∧ ¬ V.Connected ∧
       ¬ Nonempty (U ≃g V) ∧ (U.lapMatrix ℤ).charpoly = (V.lapMatrix ℤ).charpoly := by
-  refine ⟨U, V, uCograph, vCograph, uDisconnected, vDisconnected, uNotIsoV, ?_⟩
-  let dU : DecidableRel U.Adj := fun i j => Classical.propDecidable (U.Adj i j)
-  let dV : DecidableRel V.Adj := fun i j => Classical.propDecidable (V.Adj i j)
-  change (@SimpleGraph.lapMatrix (Fin 7) ℤ inferInstance U dU inferInstance inferInstance).charpoly =
-    (@SimpleGraph.lapMatrix (Fin 7) ℤ inferInstance V dV inferInstance inferInstance).charpoly
-  have hU := lapMatrix_decider_irrel U dU (inferInstance : DecidableRel U.Adj)
-  have hV := lapMatrix_decider_irrel V dV (inferInstance : DecidableRel V.Adj)
-  rw [hU, hV]
-  exact uCharpoly.trans vCharpoly.symm
-
-#print axioms exists_disconnected_cograph_lapCospectral_pair
+  have h : (U.lapMatrix ℤ).charpoly = (V.lapMatrix ℤ).charpoly :=
+    uCharpoly.trans vCharpoly.symm
+  have hU := lapMatrix_decider_irrel U (Classical.decRel U.Adj) inferInstance
+  have hV := lapMatrix_decider_irrel V (Classical.decRel V.Adj) inferInstance
+  exact ⟨U, V, uCograph, vCograph, uDisconnected, vDisconnected, uNotIsoV,
+    (congrArg Matrix.charpoly hU).trans (h.trans (congrArg Matrix.charpoly hV).symm)⟩
 
 end CographLaplacianPair
