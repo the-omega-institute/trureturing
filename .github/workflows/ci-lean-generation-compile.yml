@@ -21,12 +21,12 @@ on:
         required: true
         type: string
       phase:
-        description: Compiler units or final shard assembly
+        description: Compiler units, final shards, or a group of runner assignments
         required: true
         type: choice
-        options: [units, shards]
+        options: [units, shards, matrix]
       assignment:
-        description: JSON array of compiler unit keys or shard lane numbers
+        description: JSON array of compiler units, shard lanes, or matrix jobs
         required: true
         type: string
       receipts:
@@ -35,6 +35,10 @@ on:
         type: string
       receipt_digest:
         description: Exact Actions cache address for oversized prerequisite receipts
+        required: false
+        type: string
+      bundle:
+        description: Compressed matrix assignments or their exact Actions cache address
         required: false
         type: string
   workflow_call:
@@ -55,6 +59,7 @@ on:
 permissions: {}
 jobs:
   build:
+    name: ${{ inputs.phase == 'matrix' && format('compiler batch {0}', matrix.batch) || format('build ({0})', matrix.lane) }}
     if: >-
       inputs.kind == 'report' ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && github.ref_protected &&
@@ -65,7 +70,7 @@ jobs:
       actions: read
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(inputs.matrix || '{"lane":[0]}') }}
+      matrix: ${{ fromJSON(inputs.phase == 'matrix' && format('{{"include":{0}}}', inputs.assignment) || inputs.matrix || '{"lane":[0]}') }}
     timeout-minutes: 360
     runs-on: ubuntu-24.04-arm
     env:
@@ -76,7 +81,8 @@ jobs:
       COMPILER_PARENT_RUN: ${{ inputs.parent_run }}
       COMPILER_PARENT_ATTEMPT: ${{ inputs.parent_attempt }}
       COMPILER_SOURCE: ${{ inputs.source }}
-      COMPILER_BATCH: ${{ inputs.batch }}
+      COMPILER_BATCH: ${{ matrix.batch || inputs.batch }}
+      COMPILER_BATCH_PHASE: ${{ matrix.phase || inputs.phase }}
       COMPILER_PHASE: ${{ inputs.phase }}
       COMPILER_ASSIGNMENT: ${{ inputs.assignment }}
       COMPILER_RECEIPTS: ${{ inputs.receipts }}
@@ -114,16 +120,25 @@ jobs:
           path: ${{ runner.temp }}
           digest-mismatch: error
       - name: Check the pinned source and assigned work
+        id: work
         if: inputs.kind != 'report'
         run: |
           set -euo pipefail
           test "$(cat "$RUNNER_TEMP/compiler-parent-pin/source")" = "$COMPILER_SOURCE"
-          jq -e --arg source "$COMPILER_SOURCE" --arg phase "$COMPILER_PHASE" --argjson batch "$COMPILER_ASSIGNMENT" '
+          jq -e --arg source "$COMPILER_SOURCE" --arg phase "$COMPILER_PHASE" --arg batch_phase "$COMPILER_BATCH_PHASE" --argjson job "$COMPILER_BATCH" --argjson batch "$COMPILER_ASSIGNMENT" '
             . as $p | .source == $source and .kind == "compiler" and
             ($batch | type == "array" and length > 0 and length == (unique | length)) and
             (if $phase == "units" then all($batch[]; type == "string" and ($p.compiler_dag.units[.] != null))
              elif $phase == "shards" then all($batch[]; type == "number" and floor == . and . >= 0 and . < ($p.lanes | length))
+             elif $phase == "matrix" then ($batch | length <= 256 and
+               (map(.batch) | length == (unique | length)) and
+               any(.[]; .batch == $job and .phase == $batch_phase) and
+               all(.[]; (.phase == "units" or .phase == "shards") and (.batch | type == "number" and floor == . and . > 0)))
              else false end)' "$RUNNER_TEMP/module-plan.json"
+          if [[ "$COMPILER_PHASE" == matrix && "$COMPILER_BATCH_PHASE" == shards ]] &&
+             jq -e '.compiler_dag.coherent == true' "$RUNNER_TEMP/module-plan.json" >/dev/null; then
+            echo 'assembly_only=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source }}
@@ -136,10 +151,28 @@ jobs:
           path: ${{ runner.temp }}
           digest-mismatch: error
       - uses: actions/setup-dotnet@v5
+        if: steps.work.outputs.assembly_only != 'true'
         with:
           global-json-file: global.json
           cache: false
-      - run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+      - name: Select the compiler cache reader from the parent plan
+        id: producer
+        if: inputs.kind != 'report' && steps.work.outputs.assembly_only != 'true'
+        run: |
+          bundle="$RUNNER_TEMP/compiler-producer"
+          if [[ -d "$bundle" ]] && [[ "$(cat "$bundle/source")" == "$(git rev-parse HEAD)" &&
+                "$(cat "$bundle/tools-pin")" == "$(jq -er .sha256 Meta/tools-release.json)" &&
+                "$(cat "$bundle/parent-run")" == "$COMPILER_PARENT_RUN" &&
+                "$(cat "$bundle/parent-attempt")" == "$COMPILER_PARENT_ATTEMPT" ]] &&
+             (cd "$bundle" && sha256sum -c SHA256SUMS >/dev/null); then
+            producer="$(bash tools/scripts/workflow/judge-lean-producer.sh "$bundle")"
+            if [[ -n "$producer" ]]; then
+              echo "STRATALINT_LEAN_PRODUCER_DLL=$producer" >> "$GITHUB_ENV"
+              echo 'ready=true' >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - if: steps.work.outputs.assembly_only != 'true' && steps.producer.outputs.ready != 'true'
+        run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
       - id: keys
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - uses: actions/cache/restore@v5
@@ -151,13 +184,14 @@ jobs:
       - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
       - id: dependency
         uses: actions/cache/restore@v5
-        if: steps.keys.outputs.dependency_key != ''
+        if: steps.work.outputs.assembly_only != 'true' && steps.keys.outputs.dependency_key != ''
         continue-on-error: true
         with:
           path: ${{ steps.keys.outputs.dependency_archive_path }}
           key: ${{ steps.keys.outputs.dependency_key }}
           restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
       - name: Prepare the pinned mathlib dependencies
+        if: steps.work.outputs.assembly_only != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
@@ -195,6 +229,7 @@ jobs:
         if: inputs.kind != 'report'
         uses: ./.github/actions/lean-cache-shards
         env:
+          COMPILER_BUNDLE: ${{ inputs.bundle }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
           LEAN_NUM_THREADS: '1'
@@ -204,6 +239,6 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: inputs.kind != 'report'
         with:
-          name: compiler-result-${{ inputs.parent_attempt }}-${{ inputs.batch }}
+          name: compiler-result-${{ inputs.parent_attempt }}-${{ matrix.batch || inputs.batch }}
           path: ${{ runner.temp }}/compiler-result/result.json
           if-no-files-found: error
