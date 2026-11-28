@@ -1167,6 +1167,115 @@ theorem hierarchy_binary_count (j k : ℕ) :
   simpa only [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool,
     Nat.mul_comm (Nat.card (HierarchyClass (j + k))) 2] using h
 
+/-- The leaf count is determined by the unsigned code. -/
+theorem LeafGrading.unique {code j k : ℕ} (hj : LeafGrading code j) (hk : LeafGrading code k) :
+    j = k := by
+  obtain ⟨G, kind, t, _, ht, hkind⟩ := hj.realize false
+  obtain ⟨H, kind', s, _, hs, hkind'⟩ := hk.realize false
+  obtain ⟨e⟩ := Cotree.iso_of_hierarchy_code_eq t false s (ht.trans hs.symm) (by
+    intro a b ha hb
+    have hsign {n : ℕ} {c : Bool} (h : (if n = 1 then none else some false) = some c) :
+        c = false := by
+      split at h
+      · contradiction
+      · exact (Option.some.inj h).symm
+    rw [hsign (hkind.symm.trans ha), hsign (hkind'.symm.trans hb)]
+    rfl)
+  simpa only [Nat.card_fin] using Nat.card_congr e.toEquiv
+
+/-- A whole descendant subtree with the same number of leaves as the host is the root.
+A proper descendant has strictly fewer leaves. -/
+theorem LeafGrading.eq_or_lt_of_occurs {pattern code m n : ℕ}
+    (hp : LeafGrading pattern m) (hc : LeafGrading code n) (ho : CodeOccurs pattern code) :
+    code = pattern ∨ m < n := by
+  induction hc with
+  | leaf =>
+    have h := codeOccurs_encode.mp ho
+    simpa using h
+  | @node k arity code weight children ih =>
+    rcases codeOccurs_encode.mp ho with h | ⟨c, hm, hchild⟩
+    · exact Or.inl h
+    · obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp hm
+      have hle : m ≤ weight i := by
+        rcases ih i hchild with eq | lt
+        · have hi : LeafGrading pattern (weight i) := eq ▸ children i
+          exact (hp.unique hi).le
+        · exact lt.le
+      letI : Nontrivial (Fin k) :=
+        Fintype.one_lt_card_iff_nontrivial.mp (by simpa using (show 1 < k by omega))
+      obtain ⟨j, hji⟩ := exists_ne i
+      have hsum : ∑ x : Fin k, (if x = i then weight i else 0) < ∑ x, weight x := by
+        apply Finset.sum_lt_sum
+        · intro x _
+          by_cases h : x = i
+          · simp [h]
+          · simp [h]
+        · exact ⟨j, Finset.mem_univ j, by simpa [hji] using (children j).positive⟩
+      exact Or.inr (hle.trans_lt (by simpa using hsum))
+
+/-- A nonleaf avoider consists of a multiset of avoiding children whose root code
+differs from the forbidden pattern. The index retains every child occurrence. -/
+theorem avoidingHierarchy_node_iff {pattern code n : ℕ} (hn : 2 ≤ n) :
+    LeafGrading code n ∧ ¬ CodeOccurs pattern code ↔
+      ∃ k (arity : 2 ≤ k) (children : Fin k → Σ m, AvoidingHierarchy pattern m),
+        code = Encodable.encode (Finset.univ.val.map (fun i => (children i).2.val.val)) ∧
+        n = ∑ i, (children i).1 ∧ code ≠ pattern := by
+  constructor
+  · rintro ⟨h, ha⟩
+    cases h with
+    | leaf => omega
+    | @node k arity code weight children =>
+      have hncode : Encodable.encode (Finset.univ.val.map code) ≠ pattern := by
+        intro eq
+        exact ha (eq ▸ CodeOccurs.root)
+      have hav (i : Fin k) : ¬ CodeOccurs pattern (code i) := by
+        intro ho
+        exact ha (.child (Multiset.mem_map.mpr ⟨i, by simp, rfl⟩) ho)
+      exact ⟨k, arity, fun i => ⟨weight i, ⟨⟨code i, children i⟩, hav i⟩⟩,
+        rfl, rfl, hncode⟩
+  · rintro ⟨k, arity, children, rfl, rfl, hne⟩
+    refine ⟨.node arity _ _ (fun i => (children i).2.val.property), ?_⟩
+    intro h
+    rcases codeOccurs_encode.mp h with he | ⟨c, hm, hc⟩
+    · exact hne he
+    · obtain ⟨i, _, rfl⟩ := Multiset.mem_map.mp hm
+      exact (children i).2.property hc
+
+/-- The forbidden pattern removes exactly one hierarchy at its own leaf grade. -/
+theorem avoidingHierarchy_card_same_grade {m : ℕ} (pattern : HierarchyClass m) :
+    Nat.card (AvoidingHierarchy pattern.val m) = Nat.card (HierarchyClass m) - 1 := by
+  let e : AvoidingHierarchy pattern.val m ≃ {s : HierarchyClass m // ¬ s = pattern} :=
+    Equiv.subtypeEquivRight fun s => by
+      constructor
+      · intro ha he
+        subst s
+        exact ha CodeOccurs.root
+      · intro he ho
+        rcases pattern.property.eq_or_lt_of_occurs s.property ho with h | h
+        · exact he (Subtype.ext h)
+        · exact (Nat.lt_irrefl _ h).elim
+  letI : Unique {s : HierarchyClass m // s = pattern} :=
+    ⟨⟨⟨pattern, rfl⟩⟩, fun s => Subtype.ext s.property⟩
+  letI : Fintype (HierarchyClass m) := Fintype.ofFinite _
+  letI : Fintype {s : HierarchyClass m // s = pattern} := Fintype.ofFinite _
+  letI : Fintype {s : HierarchyClass m // ¬ s = pattern} := Fintype.ofFinite _
+  rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype_compl,
+    Fintype.card_unique, Nat.card_eq_fintype_card]
+
+/-- A star realizes every positive leaf grade, with the single leaf at grade one. -/
+theorem hierarchy_count_pos {n : ℕ} (hn : 0 < n) : 0 < Nat.card (HierarchyClass n) := by
+  apply Nat.card_pos_iff.mpr
+  refine ⟨?_, inferInstance⟩
+  rcases Nat.eq_or_lt_of_le hn with h | h
+  · subst n
+    exact ⟨⟨_, LeafGrading.leaf⟩⟩
+  · have hs := LeafGrading.node (k := n) (by omega)
+      (fun _ => Encodable.encode (0 : Multiset ℕ)) (fun _ => 1) (fun _ => LeafGrading.leaf)
+    exact ⟨⟨_, by simpa using hs⟩⟩
+
+#print axioms avoidingHierarchy_node_iff
+#print axioms avoidingHierarchy_card_same_grade
+#print axioms hierarchy_count_pos
 #print axioms hierarchy_binary_count
 #print axioms Cotree.hierarchy_leafGrading
 #print axioms cograph_population_counts
