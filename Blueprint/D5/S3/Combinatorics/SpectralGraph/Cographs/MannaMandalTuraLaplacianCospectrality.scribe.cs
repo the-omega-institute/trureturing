@@ -48,7 +48,8 @@ internal sealed class MannaMandalTuraLaplacianCospectralityDocument : IScribeDoc
                 Blocks(
                     Paragraph(Text("C(n) is the set of all isomorphism classes at order n and K(n) is its "
                         + "connected subset. B(n) and S(n) are the singleton fibers of the integer "
-                        + "ordinary Laplacian characteristic polynomial in C(n) and K(n), respectively. "
+                        + "ordinary Laplacian characteristic polynomial of the degree matrix minus "
+                        + "the adjacency matrix in C(n) and K(n), respectively. "
                         + "T(n) is the singleton fiber population for the integer distance Laplacian "
                         + "in K(n). Cardinalities in the inequalities are cast to the reals. Both "
                         + "members of a connected comparison are connected.")),
@@ -63,7 +64,7 @@ internal sealed class MannaMandalTuraLaplacianCospectralityDocument : IScribeDoc
                         + "polynomials agree on both sides. At any rooted occurrence "
                         + "of the first unsigned seven-leaf hierarchy, replace it by the second with the "
                         + "same root operation. Disjoint sum preserves the polynomial by the block "
-                        + "determinant product. Complementation reflects the polynomial on the quotient "
+                        + "determinant product. Complementation reflects the spectrum on the quotient "
                         + "by constants, so join preserves equality as well. At each ancestor, "
                         + "an isomorphism would match the multiset of child isomorphism classes. "
                         + "Cancelling the unchanged children would force the replaced child and "
