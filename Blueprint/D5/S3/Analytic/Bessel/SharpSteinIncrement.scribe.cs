@@ -58,11 +58,12 @@ internal sealed class SharpSteinIncrementDocument : IScribeDocumentDefinition
         var j = F.Id("j");
         var k = F.Id("k");
         var one = F.D(1);
+        var sup = F.Seq(F.Operatorname, F.Grp(F.Id("sup")));
         var lower = F.Seq(F.Id("F"), F.Open, j, F.Minus, one, F.Close);
         var upper = F.Seq(F.Id("G"), F.Open, j, F.Plus, one, F.Close);
         return Paragraph(
             Text("Prove the observed "),
-            Math(F.Seq(new Formula.Subscript(F.Id("sup"), j), F.OpenBracket,
+            Math(F.Seq(new Formula.Subscript(sup, j), F.OpenBracket,
                 upper, F.Slash, F.Nu, F.Plus, lower, F.Slash, F.Open,
                 j, F.Open, j, F.Plus, k, F.Close, F.Close, F.CloseBracket, F.Eq,
                 F.Open, one, F.Plus, F.Id("o"), F.Open, one, F.Close, F.Close, F.Slash, F.Nu)),
