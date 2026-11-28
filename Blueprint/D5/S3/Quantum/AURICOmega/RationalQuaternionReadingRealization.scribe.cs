@@ -38,7 +38,10 @@ internal sealed class RationalQuaternionReadingRealizationDocument : IScribeDocu
                     + "bound also cannot simply be dropped. For t = d = 1, separation forces y = 1, "
                     + "whereas the prescribed probe readings would assign both one and zero to "
                     + "K(1, z). This obstruction shows why the unrestricted assertion fails. "
-                    + "The theorem supplies a sufficient region for this group construction."))),
+                    + "For the weighted quaternion kernels the region is exact. The prescribed "
+                    + "readings give N(1 − y) = 4(1 − t) and the inner product of 1 − y with z "
+                    + "equals 2d. Expanding N(1 − y − 2d z) gives 4(1 − t − d²), which is "
+                    + "nonnegative. The abstract group theorem gives existence throughout that region."))),
             DescribeRole.Theorem)),
         []));
 }

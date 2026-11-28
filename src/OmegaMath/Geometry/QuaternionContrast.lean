@@ -1,6 +1,7 @@
 import OmegaBuild.Commands
 import Mathlib.Algebra.Quaternion
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
 
 /-!
 Omega original.
@@ -20,64 +21,6 @@ set_option relaxedAutoImplicit false
 namespace Omega.Geometry.QuaternionContrast
 
 open scoped BigOperators
-
-/-- Realize a nonnegative rational as a positive weight times a square, using zero or one. -/
-private theorem positive_weight_square (s : ℚ) (hs : 0 ≤ s) :
-    ∃ B f : ℚ, 0 < B ∧ B * f ^ 2 = s := by
-  rcases eq_or_lt_of_le hs with h | h
-  · exact ⟨1, 0, by norm_num, by simp [← h]⟩
-  · exact ⟨s, 1, h, by simp⟩
-
-/-- The rational coordinate certificate for `y = (c, e, 0, 0)` and `z = (d, i, j, 0)`.
-The inner products of `z` with `1` and `y` are `d` and `-d`, respectively. -/
-theorem exists_rational_coordinates (t d : ℚ) (ht₀ : 0 ≤ t)
-    (hd : d ^ 2 ≤ 1 - t) :
-    ∃ A B c e i j : ℚ, 0 < A ∧ 0 < B ∧
-      c ^ 2 + A * e ^ 2 = 1 ∧ d ^ 2 + A * i ^ 2 + B * j ^ 2 = 1 ∧
-      1 + c = 2 * t ∧ c * d + A * e * i = -d := by
-  have ht₁ : t ≤ 1 := by linarith only [sq_nonneg d, hd]
-  rcases lt_or_eq_of_le ht₁ with ht | rfl
-  · let c := 2 * t - 1
-    have hfactor : 0 ≤ (1 - c) * (1 + c) :=
-      mul_nonneg (by dsimp [c]; linarith) (by dsimp [c]; linarith)
-    have hc : 0 ≤ 1 - c ^ 2 := by nlinarith only [hfactor]
-    obtain ⟨A, e, hA, he⟩ := positive_weight_square (1 - c ^ 2) hc
-    have hy : c ^ 2 + A * e ^ 2 = 1 := by linarith only [he]
-    have hov : 1 + c = 2 * t := by dsimp [c]; ring
-    have hden : 0 < 1 - t := sub_pos.mpr ht
-    let l := d / (2 * (1 - t))
-    let s := 1 - d ^ 2 / (1 - t)
-    have hs : 0 ≤ s := sub_nonneg.mpr ((div_le_iff₀ hden).2 (by simpa using hd))
-    obtain ⟨B, j, hB, hj⟩ := positive_weight_square s hs
-    have hreal : l * (1 - c) = d := by
-      rw [show 1 - c = 2 * (1 - t) by linarith only [hov]]
-      dsimp [l]
-      field_simp [hden.ne']
-    have hlength : (1 - c) ^ 2 + A * e ^ 2 = 4 * (1 - t) := by
-      nlinarith only [he, hov]
-    refine ⟨A, B, c, e, -(l * e), j, hA, hB, hy, ?_, hov, ?_⟩
-    · calc
-        d ^ 2 + A * (-(l * e)) ^ 2 + B * j ^ 2 =
-            l ^ 2 * ((1 - c) ^ 2 + A * e ^ 2) + B * j ^ 2 := by
-          rw [← hreal]
-          ring
-        _ = 1 := by
-          rw [hlength, hj]
-          dsimp [s, l]
-          field_simp [hden.ne']
-          ring
-    · calc
-        c * d + A * e * (-(l * e)) = l * (c * (1 - c) - A * e ^ 2) := by
-          rw [← hreal]
-          ring
-        _ = -d := by
-          rw [he, ← hreal]
-          ring
-  · have hd0 : d ^ 2 = 0 := le_antisymm (by simpa using hd) (sq_nonneg d)
-    have hd' : d = 0 := sq_eq_zero_iff.mp hd0
-    refine ⟨1, 1, 1, 0, 0, 1, ?_⟩
-    norm_num [hd']
-
 
 /-- The rational quaternion algebra with basis elements squaring to `-A` and `-B`. -/
 abbrev Quat (A B : ℚ) := QuaternionAlgebra ℚ (-A) 0 (-B)
@@ -308,17 +251,15 @@ theorem exists_noncommuting (hA : 0 < A) (hB : 0 < B) :
   have hJ : 0 < 2 / (1 + B) := div_pos (by norm_num) (by linarith)
   linarith only [hk, mul_pos hI hJ]
 
-/-- Positive weights and explicit norm-one quaternions realize the prescribed readings. -/
-theorem exists_quaternion_overlap_contrast (t d : ℚ) (ht₀ : 0 ≤ t)
-    (hd : d ^ 2 ≤ 1 - t) :
-    ∃ A B : ℚ, 0 < A ∧ 0 < B ∧
-      ∃ y z : UnitQuat A B,
-        kernel 1 y = t ∧ kernel 1 z = (1 + d) / 2 ∧ kernel y z = (1 - d) / 2 := by
-  obtain ⟨A, B, c, e, i, j, hA, hB, hy, hz, hov, hinner⟩ :=
-    exists_rational_coordinates t d ht₀ hd
+/-- The concrete coordinates give norm-one quaternions with the prescribed readings. -/
+private theorem quaternion_readings_of_coordinates {t d c e i j : ℚ}
+    (hy : c ^ 2 + A * e ^ 2 = 1) (hz : d ^ 2 + A * i ^ 2 + B * j ^ 2 = 1)
+    (hov : 1 + c = 2 * t) (hinner : c * d + A * e * i = -d) :
+    ∃ y z : UnitQuat A B,
+      kernel 1 y = t ∧ kernel 1 z = (1 + d) / 2 ∧ kernel y z = (1 - d) / 2 := by
   let y : UnitQuat A B := ⟨⟨c, e, 0, 0⟩, by simpa [normSq] using hy⟩
   let z : UnitQuat A B := ⟨⟨d, i, j, 0⟩, by simpa [normSq] using hz⟩
-  refine ⟨A, B, hA, hB, y, z, ?_, ?_, ?_⟩
+  refine ⟨y, z, ?_, ?_, ?_⟩
   · change (1 + inner (1 : Quat A B) y.val) / 2 = t
     simp [inner, y]
     linarith only [hov]
@@ -326,6 +267,100 @@ theorem exists_quaternion_overlap_contrast (t d : ℚ) (ht₀ : 0 ≤ t)
     simp [inner, z]
   · change (1 + inner y.val z.val) / 2 = (1 - d) / 2
     simp [inner, y, z, hinner, sub_eq_add_neg]
+
+private theorem bounds_of_quaternion_readings (hA : 0 < A) (hB : 0 < B)
+    {t d : ℚ} {y z : UnitQuat A B} (hy : kernel 1 y = t)
+    (hz : kernel 1 z = (1 + d) / 2) (hyz : kernel y z = (1 - d) / 2) :
+    0 ≤ t ∧ d ^ 2 ≤ 1 - t := by
+  refine ⟨hy ▸ kernel_nonneg hA hB 1 y, ?_⟩
+  have hres : normSq ((1 : Quat A B) - y.val - (2 * d) • z.val) = 4 * (1 - t - d ^ 2) := by
+    have hyNorm := y.property
+    have hzNorm := z.property
+    change (1 + inner (1 : Quat A B) y.val) / 2 = t at hy
+    change (1 + inner (1 : Quat A B) z.val) / 2 = (1 + d) / 2 at hz
+    simp [inner] at hy hz
+    unfold kernel inner at hyz
+    simp [normSq] at hyNorm hzNorm ⊢
+    linear_combination hyNorm + (4 * d ^ 2) * hzNorm - 4 * hy - (4 * d) * hz + (8 * d) * hyz
+  have hnonneg := normSq_nonneg hA hB ((1 : Quat A B) - y.val - (2 * d) • z.val)
+  linarith only [hres, hnonneg]
+
+/-- Realize a nonnegative rational as a positive weight times a square, using zero or one. -/
+private theorem positive_weight_square (s : ℚ) (hs : 0 ≤ s) :
+    ∃ B f : ℚ, 0 < B ∧ B * f ^ 2 = s := by
+  rcases eq_or_lt_of_le hs with h | h
+  · exact ⟨1, 0, by norm_num, by simp [← h]⟩
+  · exact ⟨s, 1, h, by simp⟩
+
+/-- The rational coordinate certificate for `y = (c, e, 0, 0)` and `z = (d, i, j, 0)`
+exists exactly when the overlap is nonnegative and the squared contrast is at most `1 - t`.
+The inner products of `z` with `1` and `y` are `d` and `-d`, respectively. -/
+theorem exists_rational_coordinates (t d : ℚ) :
+    (∃ A B c e i j : ℚ, 0 < A ∧ 0 < B ∧
+      c ^ 2 + A * e ^ 2 = 1 ∧ d ^ 2 + A * i ^ 2 + B * j ^ 2 = 1 ∧
+      1 + c = 2 * t ∧ c * d + A * e * i = -d) ↔ 0 ≤ t ∧ d ^ 2 ≤ 1 - t := by
+  constructor
+  · rintro ⟨A, B, c, e, i, j, hA, hB, hy, hz, hov, hinner⟩
+    obtain ⟨y, z, hy, hz, hyz⟩ := quaternion_readings_of_coordinates hy hz hov hinner
+    exact bounds_of_quaternion_readings hA hB hy hz hyz
+  · rintro ⟨ht₀, hd⟩
+    have ht₁ : t ≤ 1 := by linarith only [sq_nonneg d, hd]
+    rcases lt_or_eq_of_le ht₁ with ht | rfl
+    · let c := 2 * t - 1
+      have hfactor : 0 ≤ (1 - c) * (1 + c) :=
+        mul_nonneg (by dsimp [c]; linarith) (by dsimp [c]; linarith)
+      have hc : 0 ≤ 1 - c ^ 2 := by nlinarith only [hfactor]
+      obtain ⟨A, e, hA, he⟩ := positive_weight_square (1 - c ^ 2) hc
+      have hy : c ^ 2 + A * e ^ 2 = 1 := by linarith only [he]
+      have hov : 1 + c = 2 * t := by dsimp [c]; ring
+      have hden : 0 < 1 - t := sub_pos.mpr ht
+      let l := d / (2 * (1 - t))
+      let s := 1 - d ^ 2 / (1 - t)
+      have hs : 0 ≤ s := sub_nonneg.mpr ((div_le_iff₀ hden).2 (by simpa using hd))
+      obtain ⟨B, j, hB, hj⟩ := positive_weight_square s hs
+      have hreal : l * (1 - c) = d := by
+        rw [show 1 - c = 2 * (1 - t) by linarith only [hov]]
+        dsimp [l]
+        field_simp [hden.ne']
+      have hlength : (1 - c) ^ 2 + A * e ^ 2 = 4 * (1 - t) := by
+        nlinarith only [he, hov]
+      refine ⟨A, B, c, e, -(l * e), j, hA, hB, hy, ?_, hov, ?_⟩
+      · calc
+          d ^ 2 + A * (-(l * e)) ^ 2 + B * j ^ 2 =
+              l ^ 2 * ((1 - c) ^ 2 + A * e ^ 2) + B * j ^ 2 := by
+            rw [← hreal]
+            ring
+          _ = 1 := by
+            rw [hlength, hj]
+            dsimp [s, l]
+            field_simp [hden.ne']
+            ring
+      · calc
+          c * d + A * e * (-(l * e)) = l * (c * (1 - c) - A * e ^ 2) := by
+            rw [← hreal]
+            ring
+          _ = -d := by
+            rw [he, ← hreal]
+            ring
+    · have hd0 : d ^ 2 = 0 := le_antisymm (by simpa using hd) (sq_nonneg d)
+      have hd' : d = 0 := sq_eq_zero_iff.mp hd0
+      refine ⟨1, 1, 1, 0, 0, 1, ?_⟩
+      norm_num [hd']
+
+/-- Positive weights and norm-one quaternions realize the prescribed readings exactly when
+the overlap is nonnegative and the squared contrast is at most `1 - t`. -/
+theorem exists_quaternion_overlap_contrast (t d : ℚ) :
+    (∃ A B : ℚ, 0 < A ∧ 0 < B ∧
+      ∃ y z : UnitQuat A B,
+        kernel 1 y = t ∧ kernel 1 z = (1 + d) / 2 ∧ kernel y z = (1 - d) / 2) ↔
+    0 ≤ t ∧ d ^ 2 ≤ 1 - t := by
+  constructor
+  · rintro ⟨A, B, hA, hB, y, z, hy, hz, hyz⟩
+    exact bounds_of_quaternion_readings hA hB hy hz hyz
+  · intro h
+    obtain ⟨A, B, c, e, i, j, hA, hB, hy, hz, hov, hinner⟩ :=
+      (exists_rational_coordinates t d).mpr h
+    exact ⟨A, B, hA, hB, quaternion_readings_of_coordinates hy hz hov hinner⟩
 
 /-- A rational kernel with the normalization, order, separation, and finite Gram laws, and both
 translation laws. Gram nonnegativity holds over every ordered field. -/
@@ -349,7 +384,8 @@ theorem exists_rational_biinvariant_kernel (t d : ℚ) (ht₀ : 0 ≤ t)
       IsSeparatedBiInvariantKernel K ∧ (∃ p : G, K 1 p = 0) ∧
       (∃ u v : G, u * v ≠ v * u) ∧
       (∃ y z : G, K 1 y = t ∧ K 1 z = (1 + d) / 2 ∧ K y z = (1 - d) / 2) := by
-  obtain ⟨A, B, hA, hB, y, z, hov, h₁z, hyz⟩ := exists_quaternion_overlap_contrast t d ht₀ hd
+  obtain ⟨A, B, hA, hB, y, z, hov, h₁z, hyz⟩ :=
+    (exists_quaternion_overlap_contrast t d).mpr ⟨ht₀, hd⟩
   refine ⟨UnitQuat A B, inferInstance, kernel, ?_, exists_kernel_zero A B,
     exists_noncommuting hA hB, y, z, hov, h₁z, hyz⟩
   exact
