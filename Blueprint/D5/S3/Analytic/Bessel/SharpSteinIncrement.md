@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Analytic/Bessel/SharpSteinIncrement.claim`
 
 *Formalization.* `D5/S3/Analytic/Bessel/SharpSteinIncrement.claim` (`✓ std3`).
 
-*Citation.* Stephen DeSalvo (2026). *Two moments suffice for Bessel approximation*. DOI: [10.48550/arXiv.2611.00263](https://doi.org/10.48550/arXiv.2611.00263). URL: <https://arxiv.org/abs/2611.00263v2>.
+*Citation.* Stephen DeSalvo (2026). *Two moments suffice for Bessel approximation: conditioned differences, contingency tables, and probabilistic divide-and-conquer*. DOI: [10.48550/arXiv.2611.00263](https://doi.org/10.48550/arXiv.2611.00263). URL: <https://arxiv.org/abs/2611.00263v2>.
 
 *Commentary.*
 
@@ -28,11 +28,11 @@ Lean statement: `D5/S3/Analytic/Bessel/SharpSteinIncrement.result`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Stephen DeSalvo (2026). *Two moments suffice for Bessel approximation*. DOI: [10.48550/arXiv.2611.00263](https://doi.org/10.48550/arXiv.2611.00263). URL: <https://arxiv.org/abs/2611.00263v2>.
+*Acknowledgement.* Stephen DeSalvo (2026). *Two moments suffice for Bessel approximation: conditioned differences, contingency tables, and probabilistic divide-and-conquer*. DOI: [10.48550/arXiv.2611.00263](https://doi.org/10.48550/arXiv.2611.00263). URL: <https://arxiv.org/abs/2611.00263v2>.
 
 *Commentary.*
 
-The ratio test makes the normalization finite, and every mass is positive. Detailed balance relates successive masses by dⱼ₊₁pⱼ₊₁ = νpⱼ, where dⱼ = j(j+k). Comparing the resulting ratios term by term gives the two tail-ratio inequalities. In the centered increment the coefficients on indicator mass below and above j are nonpositive, and the coefficient on indicator mass at j is nonnegative. Their sum against the whole mass is zero, and the singleton at j attains the positive bound.
+Dividing the normalized Bessel series terms by k! yields the weights, whose sum is finite. Every mass is positive. Detailed balance relates successive masses by dⱼ₊₁pⱼ₊₁ = νpⱼ, where dⱼ = j(j+k). Comparing the resulting ratios term by term gives the two tail-ratio inequalities. In the centered increment the coefficients on indicator mass below and above j are nonpositive, and the coefficient on indicator mass at j is nonnegative. Their sum against the whole mass is zero, and the singleton at j attains the positive bound.
 
 Detailed balance cancels the changing terms in adjacent values of the envelope. The decrement is F(j−1)(1/dⱼ−1/dⱼ₊₁), which is strictly positive since the prefix contains p₀ and the death rates strictly increase. The first balance and total mass one give both the value at j=1 and the stated upper bound on p₀.
 
@@ -40,3 +40,4 @@ Detailed balance cancels the changing terms in adjacent values of the envelope. 
 
 - Truth anchor: `D5/S3/Analytic/Bessel/SharpSteinIncrement.claim`
 - Truth anchor: `D5/S3/Analytic/Bessel/SharpSteinIncrement.result`
+- Dependency: [D5/S3/Analytic/BesselRedheffer/Series](../BesselRedheffer/Series.md)

@@ -39,8 +39,8 @@ internal sealed class SharpSteinIncrementDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
-                        "The normalized Bessel series gives convergence after scaling by k!, "
-                        + "and every mass is positive. "
+                        "Dividing the normalized Bessel series terms by k! yields the weights, "
+                        + "whose sum is finite. Every mass is positive. "
                         + "Detailed balance relates successive masses by dⱼ₊₁pⱼ₊₁ = νpⱼ, where "
                         + "dⱼ = j(j+k). Comparing the resulting ratios term by term gives the two "
                         + "tail-ratio inequalities. In the centered increment the coefficients on "
