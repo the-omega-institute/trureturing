@@ -68,12 +68,18 @@ equality of its radical with the whole carrier. [Lean result](../D5/S3/Quadratic
 
 ## Triage
 
-The rational example gives an affirmative answer. The mechanism is an
-isotropic primitive axis whose multiplication ideal contains the other two
-axes. By Rowen's inclusion of the canonical radical in every Frobenius
-radical, every Frobenius form on this example vanishes identically. The
-Monster-type anisotropy question in Question 5.1(2) has its own hypotheses
-and remains outside this result. [Remark 3.11](https://arxiv.org/html/2611.29405v1#S3.Thmprop11)
+### What the settlement shows
+
+- **Proved in Lean.** The rational example gives an affirmative answer. An
+  isotropic primitive axis belongs to the canonical radical, and its
+  multiplication ideal contains the other two axes.
+  [Lean result](../D5/S3/QuadraticForms/RowenTotalAxialOrthogonality.lean)
+- **Consequence of Remark 3.11.** Every Frobenius form on this example vanishes
+  identically because its radical contains the canonical radical.
+  [Remark 3.11](https://arxiv.org/html/2611.29405v1#S3.Thmprop11)
+- **Open here.** The argument leaves open the least dimension of such an
+  example and the separate Monster-type anisotropy question.
+  [Question 5.1(2)](https://arxiv.org/html/2611.29405v1#S5.I1.i2)
 
 ## ASSUMED-UNVERIFIED
 

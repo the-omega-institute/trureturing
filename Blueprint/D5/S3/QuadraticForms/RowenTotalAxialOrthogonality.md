@@ -50,7 +50,7 @@ $$\forall (S: \operatorname{Finset}\left(\mathbb{Q}\right)), (\forall (L: \opera
 
 *Commentary.*
 
-Intersect every relation satisfying the four conditions. The clauses are preserved under intersection, so this is the least relation described by Rowen.
+Intersect every relation satisfying the four conditions. The clauses are preserved under intersection, so this is the least relation described by Rowen. Symmetry gives both directions of the multiplication transfer and allows linear combinations in either argument, as in the staged definition.
 
 **Definition 1.5 (The three-dimensional rational witness claim).**
 
@@ -71,6 +71,10 @@ The present construction answers Rowen's Question 5.1(3) with a witness over the
 $$\operatorname{let} S: \operatorname{Finset}\left(\mathbb{Q}\right) := \left\{0, 1, 2, 3\right\}, \exists (L: \operatorname{LinearMap}\left(\mathbb{Q}, (\operatorname{Fin}\left(3\right) \to \mathbb{Q}), \operatorname{Module.End}\left(\mathbb{Q}, (\operatorname{Fin}\left(3\right) \to \mathbb{Q})\right)\right)), (\exists (X: \operatorname{Set}\left((\operatorname{Fin}\left(3\right) \to \mathbb{Q})\right)), ((\operatorname{Nontrivial}\left((\operatorname{Fin}\left(3\right) \to \mathbb{Q})\right)) \land ((\operatorname{FaithfulSMul}\left(\mathbb{Q}, (\operatorname{Fin}\left(3\right) \to \mathbb{Q})\right)) \land ((\operatorname{Module.finrank}\left(\mathbb{Q}, (\operatorname{Fin}\left(3\right) \to \mathbb{Q})\right) = 3) \land ((0 \in S) \land ((1 \in S) \land ((\operatorname{IsUnit}\left((2: \mathbb{Q})\right)) \land ((\forall (mu: \mathbb{Q}), ((mu \in S) \Rightarrow (\forall (nu: \mathbb{Q}), ((nu \in S) \Rightarrow ((mu \ne nu) \Rightarrow (\operatorname{IsUnit}\left(mu - nu\right))))))) \land ((\forall (x: \operatorname{Fin}\left(3\right) \to \mathbb{Q}), (\forall (y: \operatorname{Fin}\left(3\right) \to \mathbb{Q}), (L\left(x, y\right) = L\left(y, x\right)))) \land ((\operatorname{Set.Finite}\left(X\right)) \land ((\operatorname{OmegaMath.RationalSpinFactor.Generates}\left(L, X\right)) \land ((\forall (x: \operatorname{Fin}\left(3\right) \to \mathbb{Q}), ((x \in X) \Rightarrow ((\operatorname{IsAxis}\left(L, x\right)) \land ((\operatorname{Module.End.eigenspace}\left(L\left(x\right), 0\right) = \operatorname{Bot.bot}) \land ((\operatorname{Module.End.eigenspace}\left(L\left(x\right), 1\right) = \operatorname{Submodule.span}\left(\mathbb{Q}, \left\{x\right\}\right)) \land (\operatorname{BasicFusion}\left(S, L, x\right))))))) \land ((\operatorname{Admissible}\left(S, L, X, \operatorname{canonical}\left(S, L, X\right)\right)) \land (\{x: \operatorname{Fin}\left(3\right) \to \mathbb{Q} | \forall (y: \operatorname{Fin}\left(3\right) \to \mathbb{Q}), (\operatorname{canonical}\left(S, L, X, x, y\right))\} = \operatorname{Set.univ}))))))))))))))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/RowenTotalAxialOrthogonality.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/rowen-2026-total-axial-orthogonality` (proved) by `D5/S3/QuadraticForms/RowenTotalAxialOrthogonality.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"rowen-2026-total-axial-orthogonality","declaration_gid":"D5/S3/QuadraticForms/RowenTotalAxialOrthogonality.result","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
