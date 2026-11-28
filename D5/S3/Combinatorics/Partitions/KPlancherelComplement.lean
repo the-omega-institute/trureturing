@@ -15,7 +15,7 @@ import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Rat.Defs
-import Mathlib.GroupTheory.Perm.Basic
+import Mathlib.GroupTheory.Perm.Cycle.Basic
 import Mathlib.Logic.Relation
 import Mathlib.Tactic.FieldSimp
 
@@ -116,6 +116,109 @@ theorem labelledKernel_reverse (weight : L → L → F) (s t : Equiv.Perm L) :
   rw [labelledMove_reverse_iff s t label.1 label.2]
 
 end CyclicMoves
+
+section ReducedCycle
+
+private def tailReduced {k : ℕ} (m : Reduced (k + 1)) : Reduced k :=
+  fun i => Fin.cast (Nat.succ_sub_succ_eq_sub k i.val) (m i.succ)
+
+private theorem tailReduced_complement {k : ℕ} (m : Reduced (k + 1)) :
+    tailReduced (complement m) = complement (tailReduced m) := by
+  funext i
+  apply Fin.ext
+  simp only [tailReduced, complement_value, Fin.val_cast, Fin.val_succ,
+    Nat.succ_sub_succ_eq_sub]
+
+/-- A word for the cyclic order in §3.4, starting at the smallest label.
+The first digit counts the labels strictly between the new smallest label and
+its successor in rank, in the forward cyclic direction. -/
+def cycleWord : (k : ℕ) → Reduced k → List (Fin (k + 1))
+  | 0, _ => [0]
+  | k + 1, m =>
+    let larger := (cycleWord k (tailReduced m)).map Fin.succ
+    0 :: larger.rotate (k + 1 - (m 0).val)
+
+private theorem cycleWord_length (k : ℕ) (m : Reduced k) :
+    (cycleWord k m).length = k + 1 := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp [cycleWord, ih]
+
+private theorem cycleWord_nodup (k : ℕ) (m : Reduced k) : (cycleWord k m).Nodup := by
+  induction k with
+  | zero => simp [cycleWord]
+  | succ k ih =>
+    rw [cycleWord, List.nodup_cons, List.nodup_rotate]
+    constructor
+    · simp
+    · exact (ih (tailReduced m)).map (Fin.succ_injective k.succ)
+
+private theorem mem_cycleWord (k : ℕ) (m : Reduced k) (i : Fin (k + 1)) :
+    i ∈ cycleWord k m := by
+  induction k with
+  | zero =>
+    have hi : i = 0 := Fin.ext (by have hi := i.isLt; omega)
+    simp [cycleWord, hi]
+  | succ k ih =>
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simp [cycleWord]
+    · rw [cycleWord, List.mem_cons, List.mem_rotate]
+      exact Or.inr (List.mem_map_of_mem (ih (tailReduced m) j))
+
+/-- The successor permutation of the cyclic word for a reduced partition. -/
+def reducedCycle {k : ℕ} (m : Reduced k) : Equiv.Perm (Fin (k + 1)) :=
+  (cycleWord k m).formPerm
+
+theorem reducedCycle_isCycleOn {k : ℕ} (m : Reduced k) :
+    (reducedCycle m).IsCycleOn Set.univ := by
+  simpa only [reducedCycle, Set.ofPred_true, mem_cycleWord] using
+    (cycleWord_nodup k m).isCycleOn_formPerm
+
+private theorem reverse_rotate_sub {A : Type*} (l : List A) (d : ℕ) (hd : d < l.length) :
+    (l.rotate (l.length - d)).reverse = l.reverse.rotate d := by
+  rw [List.reverse_rotate]
+  by_cases hz : d = 0
+  · subst d
+    simpa only [Nat.sub_zero, Nat.mod_self, List.rotate_zero, List.length_reverse] using
+      List.rotate_length l.reverse
+  · have hmod : l.length - d < l.length := by omega
+    rw [Nat.mod_eq_of_lt hmod]
+    congr 1
+    omega
+
+private theorem cycleWord_complement (k : ℕ) (m : Reduced k) :
+    cycleWord k (complement m) =
+      (cycleWord k m).reverse.rotate ((cycleWord k m).length - 1) := by
+  induction k with
+  | zero => simp [cycleWord]
+  | succ k ih =>
+    let l := (cycleWord k (tailReduced m)).map Fin.succ
+    have hl : l.length = k + 1 := by simp [l, cycleWord_length]
+    have hd : (m 0).val < k + 1 := by simpa using (m 0).isLt
+    have shift : k + 1 - (complement m 0).val = (m 0).val + 1 := by
+      simp only [complement_value, Fin.val_zero, Nat.sub_zero]
+      omega
+    rw [cycleWord, tailReduced_complement, ih (tailReduced m), List.map_rotate,
+      List.map_reverse, cycleWord, List.length_cons, Nat.add_sub_cancel, List.reverse_cons,
+      ← List.length_reverse (as := l.rotate (k + 1 - (m 0).val)), List.rotate_append_length_eq]
+    change 0 :: (l.reverse.rotate ((cycleWord k (tailReduced m)).length - 1)).rotate
+      (k + 1 - (complement m 0).val) = 0 :: (l.rotate (k + 1 - (m 0).val)).reverse
+    rw [cycleWord_length, shift, List.rotate_rotate]
+    have hshift : k + 1 - 1 + ((m 0).val + 1) = l.reverse.length + (m 0).val := by
+      rw [List.length_reverse, hl]
+      omega
+    rw [hshift, ← List.rotate_rotate, List.rotate_length,
+      ← reverse_rotate_sub l _ (by omega), hl]
+
+/-- Complementing each rectangle-reduction digit reverses the cyclic order. -/
+theorem reducedCycle_complement {k : ℕ} (m : Reduced k) :
+    reducedCycle (complement m) = (reducedCycle m).symm := by
+  unfold reducedCycle
+  rw [cycleWord_complement, List.formPerm_rotate _ (List.nodup_reverse.mpr (cycleWord_nodup k m)),
+    List.formPerm_reverse]
+  rfl
+
+end ReducedCycle
 
 section FiniteKernel
 
