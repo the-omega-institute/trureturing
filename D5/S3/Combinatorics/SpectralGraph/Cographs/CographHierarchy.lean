@@ -1116,8 +1116,7 @@ theorem seven_leaf_singleton_bounds :
   obtain ⟨A, B, hA, hB, hAd, hBd, hAB, hpoly⟩ :=
     CographLaplacianPair.exists_disconnected_cograph_lapCospectral_pair
   have hp : lapCharpoly A = lapCharpoly B := by
-    rw [← @lapCharpoly_eq (Fin 7) _ A ?_ ?_, ← @lapCharpoly_eq (Fin 7) _ B ?_ ?_] at hpoly
-    exact hpoly
+    simpa only [← lapCharpoly_eq] using hpoly
   have h := exists_pattern_of_pair (P := Fin 7) (A := A) (B := B) hA hB hAd hBd hAB hp
   rw [Nat.card_fin] at h
   exact h
