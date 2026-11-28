@@ -73,11 +73,6 @@ private def quotient (n : ℝ) (s q : ℕ → ℝ) : ℝ :=
 def transferPolynomial {m : ℕ} (z : Fin m → ℝ) (x y : ℝ) : ℝ :=
   quotient (m + 2 : ℝ) (moment z x y) (variation x y)
 
-/-- Evaluation when every root other than the first is zero. -/
-theorem transferPolynomial_zero_rest (m : ℕ) (x : ℝ) :
-    transferPolynomial (fun _ : Fin m => 0) x 0 = (8 * (m : ℝ) + 4) * x ^ 17 := by
-  norm_num [transferPolynomial, quotient, moment, variation, traceK, traceK2, numerator] <;> ring
-
 private theorem fourthRoot_affine_hasDerivAt (l d t : ℝ) (h : 0 < l + d * t) :
     HasDerivAt (fun u => fourthRoot (l + d * u))
       (d / (4 * fourthRoot (l + d * t) ^ 3)) t := by

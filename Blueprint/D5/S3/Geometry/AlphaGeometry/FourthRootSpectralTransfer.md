@@ -76,21 +76,7 @@ Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.transfe
 
 The two variable roots are x and y. Let N be the numerator of the ratio. Replace the variation of each power sum by its cleared pair derivative divided by x - y. The product rule gives the factor s_6 times the variation of N minus 2 N times the variation of s_6.
 
-**Theorem 1.6 (Evaluation with a single variable root).**
-
-Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.transferPolynomial_zero_rest`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.transferPolynomial_zero_rest` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Paolo Gibilisco; Tommaso Isola (2005). *On the monotonicity of scalar curvature in classical and quantum information geometry*. DOI: [10.1063/1.1834693](https://doi.org/10.1063/1.1834693). URL: <https://arxiv.org/abs/math-ph/0407007v2>.
-
-*Commentary.*
-
-With m remaining root slots, all zero, and second variable root zero, the transfer polynomial at any real first root x is (8m+4)x^17.
-
-**Theorem 1.7 (Exact derivative along an equalizing transfer).**
+**Theorem 1.6 (Exact derivative along an equalizing transfer).**
 
 Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.pairRatio_hasDerivAt`
 
@@ -104,7 +90,7 @@ Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.pairRat
 
 At a transfer parameter t for which both masses a-t and b+t are positive, let x and y be their fourth roots. The derivative of the ratio is (x - y) times the transfer polynomial divided by 64 x^3 y^3 s_6^3. This holds for an arbitrary finite vector of fixed real roots and includes x = y.
 
-**Theorem 1.8 (Polynomial positivity in dimension two).**
+**Theorem 1.7 (Polynomial positivity in dimension two).**
 
 Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.qubitPolynomial_pos`
 
@@ -118,7 +104,7 @@ Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.qubitPo
 
 With no remaining roots, the transfer polynomial is strictly positive for x > 0 and y > 0.
 
-**Theorem 1.9 (Strict increase under qubit mixing).**
+**Theorem 1.8 (Strict increase under qubit mixing).**
 
 Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.qubit_strict_mix`
 
@@ -132,7 +118,7 @@ Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.qubit_s
 
 With no remaining roots, let a > b > 0 and 0 < w < 1. The ratio strictly increases when the pair (a,b) is replaced by ((1-w)a+wb,(1-w)b+wa). The two-variable transfer polynomial factors into 4(x+y) times a degree-sixteen polynomial with positive coefficients. The derivative is positive before the midpoint, and interchanging the two masses covers weights above one half.
 
-**Theorem 1.10 (Lower bound in dimension at least three).**
+**Theorem 1.9 (Lower bound in dimension at least three).**
 
 Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.transferPolynomial_lower_bound`
 
@@ -157,4 +143,3 @@ For nonnegative roots x, y and z with at least one fixed root slot, the transfer
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.qubit_strict_mix`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.transferPolynomial`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.transferPolynomial_lower_bound`
-- Truth anchor: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralTransfer.transferPolynomial_zero_rest`

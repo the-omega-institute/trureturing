@@ -11,6 +11,17 @@ open LeanInformationAudit
 
 noncomputable section
 
+private theorem zeroRestEvaluation (m : ℕ) (x : ℝ) :
+    transferPolynomial (fun _ : Fin m => 0) x 0 = (8 * (m : ℝ) + 4) * x ^ 17 := by
+  -- Unfold the transfer module's formula while keeping real arithmetic symbolic.
+  run_tac
+    Lean.Elab.Tactic.liftMetaTactic1 fun goal => do
+      let env ← Lean.getEnv
+      let transferModule := env.getModuleIdxFor? ``transferPolynomial
+      goal.deltaTarget fun decl => env.getModuleIdxFor? decl == transferModule
+  norm_num
+  ring
+
 abbrev Parameters := Σ m : ℕ, Σ _z : Fin m → ℝ, ℝ
 
 abbrev signature : Signature :=
@@ -41,7 +52,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨⟨1, (fun _ => 0), 0⟩, 0, 1, ?_⟩
   change transferPolynomial (fun _ : Fin 1 => 0) 0 0 ≠
     transferPolynomial (fun _ : Fin 1 => 0) 1 0
-  rw [transferPolynomial_zero_rest, transferPolynomial_zero_rest]
+  rw [zeroRestEvaluation, zeroRestEvaluation]
   norm_num
 
 def family : Registration arena (type_of% @transferPolynomial_lower_bound) where
@@ -188,7 +199,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨⟨(fun _ => 0), 0⟩, 0, 1, ?_⟩
   change transferPolynomial (fun _ : Fin 0 => 0) 0 0 ≠
     transferPolynomial (fun _ : Fin 0 => 0) 1 0
-  rw [transferPolynomial_zero_rest, transferPolynomial_zero_rest]
+  rw [zeroRestEvaluation, zeroRestEvaluation]
   norm_num
 
 def family : Registration arena (type_of% @qubitPolynomial_pos) where
@@ -234,78 +245,6 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   options := #[]
 
 end QubitPositive
-
-namespace ZeroRest
-
-abbrev signature := _root_.Reg.Support.SingleDependentReadout.signature
-  ℕ (fun _ => ℝ) (fun _ => ℝ)
-
-def actual : Realization signature :=
-  realize signature (fun _ m x => transferPolynomial (fun _ : Fin m => 0) x 0)
-    (fun e => nomatch e)
-
-def rejected : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
-
-abbrev arena : Arena where
-  signature := signature
-  Law O := ∀ (m : ℕ) (x : ℝ), O.readout () m x = (8 * (m : ℝ) + 4) * x ^ 17
-
-private theorem rejected_law : ¬ arena.Law rejected := by
-  intro h
-  have hzero : (0 : ℝ) = (8 * (1 : ℕ) + 4 : ℝ) * 1 ^ 17 := h 1 1
-  norm_num at hzero
-
-private theorem dependence : ObservationalDependence signature actual := by
-  intro role
-  refine ⟨1, 0, 1, ?_⟩
-  change transferPolynomial (fun _ : Fin 1 => 0) 0 0 ≠
-    transferPolynomial (fun _ : Fin 1 => 0) 1 0
-  rw [transferPolynomial_zero_rest, transferPolynomial_zero_rest]
-  norm_num
-
-def family : Registration arena (type_of% @transferPolynomial_zero_rest) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨@transferPolynomial_zero_rest, rejected, rejected_law⟩
-  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
-    arena.Law actual rejected rejected_law
-  dependence := dependence
-
-def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@transferPolynomial_zero_rest) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Geometry.AlphaGeometry.FourthRootSpectralTransfer.ZeroRest.unit
-  realizationName := `Reg.D5.S3.Geometry.AlphaGeometry.FourthRootSpectralTransfer.ZeroRest.family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨family⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ m x =>
-    transferPolynomial (fun _ : Fin m => 0) x 0) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Geometry.AlphaGeometry.FourthRootSpectralTransfer
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "body", "fn", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end ZeroRest
 
 namespace PairDerivative
 

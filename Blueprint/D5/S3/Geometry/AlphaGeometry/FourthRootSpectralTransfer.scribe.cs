@@ -30,8 +30,6 @@ internal sealed class FourthRootSpectralTransferDocument : IScribeDocumentDefini
             Node("transferPolynomial", "Polynomial factor of the derivative",
                 "The two variable roots are x and y. Let N be the numerator of the ratio. Replace the variation of each power sum by its cleared pair derivative divided by x - y. The product rule gives the factor s_6 times the variation of N minus 2 N times the variation of s_6.",
                 DescribeRole.Definition),
-            Node("transferPolynomial_zero_rest", "Evaluation with a single variable root",
-                "With m remaining root slots, all zero, and second variable root zero, the transfer polynomial at any real first root x is (8m+4)x^17."),
             Node("pairRatio_hasDerivAt", "Exact derivative along an equalizing transfer",
                 "At a transfer parameter t for which both masses a-t and b+t are positive, let x and y be their fourth roots. The derivative of the ratio is (x - y) times the transfer polynomial divided by 64 x^3 y^3 s_6^3. This holds for an arbitrary finite vector of fixed real roots and includes x = y."),
             Node("qubitPolynomial_pos", "Polynomial positivity in dimension two",
