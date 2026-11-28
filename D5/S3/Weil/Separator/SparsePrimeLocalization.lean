@@ -31,8 +31,7 @@ private theorem log_nat_step_lower {a b : ℕ} (ha : 0 < a) (hab : a < b) :
     (div_pos (by linarith : (0 : ℝ) < (a : ℝ) + 1) haR)
   rw [Real.log_div (by positivity) (ne_of_gt haR)] at hstep
   have hid : 1 - (((a : ℝ) + 1) / a)⁻¹ = 1 / ((a : ℝ) + 1) := by
-    field_simp
-    <;> ring
+    field_simp [ne_of_gt haR, show (a : ℝ) + 1 ≠ 0 by positivity] <;> ring
   rw [hid] at hstep
   have hmono := Real.log_le_log (by linarith : (0 : ℝ) < (a : ℝ) + 1) habR
   linarith
