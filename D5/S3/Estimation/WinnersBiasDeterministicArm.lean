@@ -675,14 +675,6 @@ private noncomputable def pushWeight {α β : Type*} [Fintype α] [DecidableEq �
     (w : α → ℝ) (g : α → β) (y : β) : ℝ :=
   ∑ x, if g x = y then w x else 0
 
-private theorem sum_pushWeight {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
-    (w : α → ℝ) (g : α → β) (f : β → ℝ) :
-    (∑ y, pushWeight w g y * f y) = ∑ x, w x * f (g x) := by
-  unfold pushWeight
-  simp_rw [Finset.sum_mul, ite_mul, zero_mul]
-  rw [Finset.sum_comm]
-  simp
-
 private theorem pushWeight_nonneg {α β : Type*} [Fintype α] [DecidableEq β]
     {w : α → ℝ} (hw : ∀ x, 0 ≤ w x) (g : α → β) (y : β) :
     0 ≤ pushWeight w g y :=
