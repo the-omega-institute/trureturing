@@ -23,7 +23,7 @@ private noncomputable def rejected : Realization signature :=
   realize signature (fun _ ⟨A, B, v⟩ c => A * B * v + (B - A) * c) (fun e => nomatch e)
 
 private def law (R : Realization signature) : Prop :=
-  ∀ {A B v c d : ℝ}, 0 < A → 0 < B → 0 < v → v < A * B →
+  ∀ {A B v c d : ℝ}, 0 < A → 0 < B → 0 < v →
     v * (v / A - A) < c → c < v * (B - v / B) →
     let L := v ^ 2 + c ^ 2 / v
     let U := R.readout () ⟨A, B, v⟩ c
@@ -44,14 +44,13 @@ private theorem rejected_law : ¬ law rejected := by
   have hA : 0 < A := by norm_num [A]
   have hB : 0 < B := by norm_num [B]
   have hv : 0 < v := by norm_num [v]
-  have hgap : v < A * B := by norm_num [v, A, B]
   have hc₁ : v * (v / A - A) < c := by norm_num [v, A, c]
   have hc₂ : c < v * (B - v / B) := by norm_num [v, B, c]
-  have hrealization := (h (d := d) hA hB hv hgap hc₁ hc₂).1.mpr
+  have hrealization := (h (d := d) hA hB hv hc₁ hc₂).1.mpr
     ⟨by norm_num [d, v, c], by
       change d < A * B * v + (B - A) * c
       norm_num [A, B, v, c, d]⟩
-  have hupper := ((finite_prony_fourth_moment_range (d := d) hA hB hv hgap hc₁ hc₂).1.mp
+  have hupper := ((finite_prony_fourth_moment_range (d := d) hA hB hv hc₁ hc₂).1.mp
     hrealization).2
   dsimp [A, B, v, c, d] at hupper
   norm_num at hupper
@@ -97,7 +96,7 @@ noncomputable def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0
     coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "value"]
+        "body", "body", "body", "body", "body", "value"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none
