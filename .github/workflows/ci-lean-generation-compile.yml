@@ -29,6 +29,10 @@ on:
         description: JSON array of compiler unit keys or shard lane numbers
         required: true
         type: string
+      receipts:
+        description: Compressed prerequisite addresses verified by the parent
+        required: false
+        type: string
   workflow_call:
     inputs:
       source:
@@ -71,6 +75,7 @@ jobs:
       COMPILER_BATCH: ${{ inputs.batch }}
       COMPILER_PHASE: ${{ inputs.phase }}
       COMPILER_ASSIGNMENT: ${{ inputs.assignment }}
+      COMPILER_RECEIPTS: ${{ inputs.receipts }}
     steps:
       - name: Verify the dispatching compiler publisher
         if: inputs.kind != 'report'

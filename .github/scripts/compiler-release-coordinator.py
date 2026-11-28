@@ -1,8 +1,11 @@
 """Dispatch verified compiler units and physical shards for one pinned publication."""
 
 import argparse
+import base64
+import gzip
 import hashlib
 import io
+import math
 import json
 import os
 from pathlib import Path
@@ -19,6 +22,7 @@ WORKFLOW = "ci-lean-generation-compile.yml"
 CACHE_TOOL = "tools/scripts/worktree/lean_module_cache.py"
 SHA = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
+DISPATCH_INPUT_LIMIT = 65_535
 
 
 def read(path):
@@ -55,36 +59,77 @@ class Schedule:
     def __init__(self, plan, pending, receipts):
         self.units = plan["compiler_dag"]["units"]
         self.plan = plan
-        self.done = set(receipts)
         validate_receipts(plan, receipts)
+        self.receipts = dict(receipts)
         keys, lanes = pending["units"], pending["lanes"]
         if not valid_ids(keys, lambda k: isinstance(k, str) and k in self.units and DIGEST.fullmatch(k)):
             raise ValueError("unknown or duplicate pending compiler unit")
         if not valid_ids(lanes, lambda n: type(n) is int and 0 <= n < len(plan["lanes"])):
             raise ValueError("unknown or duplicate pending physical lane")
         self.required = set(keys)
-        self.waiting = self.required - self.done
+        self.waiting = self.required - self.receipts.keys()
         self.lanes = set(lanes)
         self.lane_units = pending["lane_units"]
         if set(self.lane_units) != {str(n) for n in lanes}:
             raise ValueError("missing or unexpected physical lane dependency list")
-        known = set(keys) | self.done
+        known = set(keys) | self.receipts.keys()
         for dependencies in [self.units[key]["deps"] for key in keys] + list(self.lane_units.values()):
             if not valid_ids(dependencies, lambda key: isinstance(key, str) and key in known):
                 raise ValueError("physical plan omits a compiler prerequisite")
 
-    def take(self, unit_size, shard_size):
-        ready = sorted(n for n in self.lanes if self.done.issuperset(self.lane_units[str(n)]))
+        self.successors = {key: [] for key in keys}
+        for child in keys:
+            for parent in self.units[child]["deps"]:
+                if parent in self.successors:
+                    self.successors[parent].append(child)
+
+    def take(self, unit_size, shard_size, slots=None):
+        ready = sorted(n for n in self.lanes if set(self.lane_units[str(n)]).issubset(self.receipts))
         if ready:
             selected = ready[:shard_size]
             self.lanes.difference_update(selected)
             return "shards", selected
-        ready = (key for key in self.waiting if self.done.issuperset(self.units[key]["deps"]))
-        selected = sorted(ready, key=lambda key: (-self.units[key]["rank"], key))[:unit_size]
-        if selected:
-            self.waiting.difference_update(selected)
-            return "units", selected
-        return None
+        ready = sorted((key for key in self.waiting if set(self.units[key]["deps"]).issubset(self.receipts)),
+                       key=lambda key: (-self.units[key]["rank"], key))
+        if not ready:
+            return None
+        # Spread the ready frontier across the runners useful for the remaining work.
+        # Independent leaves can share setup, while a narrow frontier can start immediately.
+        runners = math.ceil(len(self.waiting) / unit_size)
+        if slots is not None:
+            runners = min(runners, slots)
+        # Amortize setup over at least half a batch when enough work is ready.
+        # Continue an unbranched dependency path up to the full batch size.
+        target = min(unit_size, max((unit_size + 1) // 2, math.ceil(len(ready) / runners)))
+        selected = []
+        available = set(self.receipts)
+        for root in ready:
+            key = root
+            while True:
+                selected.append(key)
+                available.add(key)
+                children = self.successors[key]
+                if len(selected) == unit_size or len(children) != 1:
+                    break
+                key = children[0]
+                if key not in self.waiting or key in available or not available.issuperset(self.units[key]["deps"]):
+                    break
+            if len(selected) >= target:
+                break
+        self.waiting.difference_update(selected)
+        return "units", selected
+
+    def assignment_receipts(self, phase, assignment):
+        if phase == "shards":
+            needed = {key for lane in assignment for key in self.lane_units[str(lane)]}
+        else:
+            needed = set(assignment)
+            frontier = list(needed)
+            while frontier:
+                parents = set(self.units[frontier.pop()]["deps"]) - needed
+                needed.update(parents)
+                frontier.extend(parents)
+        return {key: self.receipts[key] for key in sorted(needed & self.receipts.keys())}
 
     def accept(self, phase, assignment, result):
         if phase == "shards":
@@ -94,7 +139,7 @@ class Schedule:
         if not isinstance(result, dict) or set(result) != set(assignment):
             raise ValueError("incomplete or unexpected compiler unit result")
         validate_receipts(self.plan, result)
-        self.done.update(result)
+        self.receipts.update(result)
 
 
 def run_id(response):
@@ -163,13 +208,18 @@ class GitHub:
                 and (row.get("repository") or {}).get("full_name") == self.repo
                 and (row.get("head_repository") or {}).get("full_name") == self.repo)
 
-    def dispatch(self, batch, phase, assignment):
+    def dispatch(self, batch, phase, assignment, receipts):
         time.sleep(max(0, self.last_dispatch + 1.0 - time.monotonic()))
         self.last_dispatch = time.monotonic()
         title = self.title(batch, phase)
         since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
         inputs = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
                       batch=str(batch), phase=phase, assignment=json.dumps(assignment, separators=(",", ":")))
+        receipt_bytes = json.dumps(receipts, separators=(",", ":")).encode()
+        encoded = base64.b64encode(gzip.compress(receipt_bytes, mtime=0)).decode()
+        with_receipts = dict(inputs, receipts=encoded)
+        if len(json.dumps(with_receipts, separators=(",", ":")).encode()) <= DISPATCH_INPUT_LIMIT:
+            inputs = with_receipts
         payload = dict(ref="dev", inputs=inputs, return_run_details=True)
         try:
             identifier = run_id(self.json(self.path + "/dispatches", payload=payload))
@@ -225,13 +275,14 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
         for _ in range(20):
             if maximum is not None and len(active) >= maximum:
                 break
-            assignment = schedule.take(unit_size, shard_size)
+            slots = None if maximum is None else maximum - len(active)
+            assignment = schedule.take(unit_size, shard_size, slots)
             if not assignment:
                 break
             phase, values = assignment
             serial += 1
             since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
-            identifier = github.dispatch(serial, phase, values)
+            identifier = github.dispatch(serial, phase, values, schedule.assignment_receipts(phase, values))
             if identifier in active:
                 raise ValueError("multiple assignments resolved to the same workflow run")
             active[identifier] = (serial, phase, values)
@@ -264,10 +315,10 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
                         validate_receipts(schedule.plan, receipts)
                         running = {k for other, (_, kind, batch_keys) in active.items()
                                    if other != identifier and kind == "units" for k in batch_keys}
-                        schedule.done = set(receipts)
-                        schedule.waiting = schedule.required - schedule.done - running
+                        schedule.receipts = receipts
+                        schedule.waiting = schedule.required - receipts.keys() - running
                     if phase == "units":
-                        outstanding.difference_update(schedule.done)
+                        outstanding.difference_update(schedule.receipts)
                     else:
                         outstanding.intersection_update(pending["lanes"])
                 for value in sorted(outstanding):
@@ -301,7 +352,7 @@ def main():
     parser.add_argument("--directory", type=Path)
     parser.add_argument("--pending", type=Path)
     parser.add_argument("--max-active", type=positive)
-    parser.add_argument("--units-per-batch", type=positive, default=1)
+    parser.add_argument("--units-per-batch", type=positive, default=8)
     parser.add_argument("--shards-per-batch", type=positive, default=1)
     args = parser.parse_args()
     if args.prepare_only:

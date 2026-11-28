@@ -1,4 +1,6 @@
+import base64
 import contextlib
+import gzip
 import hashlib
 import importlib.util
 import io
@@ -41,16 +43,18 @@ class Actions:
         self.latency = latency
         self.jobs = {}
         self.submitted = []
+        self.receipts = {}
         self.tick = 0
         self.peak = 0
 
     def title(self, batch, phase):
         return f"{batch}/{phase}"
 
-    def dispatch(self, batch, phase, assignment):
+    def dispatch(self, batch, phase, assignment, receipts):
         run = 1000 + batch
         self.jobs[run] = (batch, phase, assignment, self.tick + self.latency)
         self.submitted.append((phase, assignment))
+        self.receipts[batch] = receipts
         self.peak = max(self.peak, len(self.jobs))
         return run
 
@@ -72,17 +76,58 @@ class Actions:
 
 
 class ScheduleTests(unittest.TestCase):
+    def test_dispatch_hands_off_only_verified_prerequisites(self):
+        plan, pending = example([[], [], [0], [2]], [[0, 2, 3]])
+        first = {key(0): receipt(plan, key(0)), key(1): receipt(plan, key(1))}
+        github = Actions(plan)
+        with contextlib.redirect_stdout(io.StringIO()):
+            controller.coordinate(github, controller.Schedule(plan, pending, first), 1, 1, 1)
+        claimed = [set(github.receipts[i]) for i in (1, 2, 3)]
+        self.assertEqual(claimed, [{key(0)}, {key(0), key(2)}, {key(0), key(2), key(3)}])
+
     def test_receipts_release_only_ready_dependents_and_physical_shards(self):
         plan, pending = example([[], [0], [], [1, 2]], [[0], [0, 1, 2, 3]])
         schedule = controller.Schedule(plan, pending, {key(0): receipt(plan, key(0))})
         self.assertEqual(schedule.take(2, 1), ("shards", [0]))
-        phase, assignment = schedule.take(2, 1)
+        phase, assignment = schedule.take(2, 1, slots=1)
         self.assertEqual(assignment, [key(1), key(2)])
         self.assertIsNone(schedule.take(2, 1))
         schedule.accept(phase, assignment, {k: receipt(plan, k) for k in assignment})
         self.assertEqual(schedule.take(2, 1), ("units", [key(3)]))
         schedule.accept("units", [key(3)], {key(3): receipt(plan, key(3))})
         self.assertEqual(schedule.take(2, 1), ("shards", [1]))
+
+    def test_chains_share_setup_and_forks_release_work_to_other_runners(self):
+        plan, pending = example([[], [0], [1], [2], [2], [3], [4]], [])
+        schedule = controller.Schedule(plan, pending, {})
+        phase, prefix = schedule.take(8, 1)
+        self.assertEqual(prefix, [key(0), key(1), key(2)])
+        self.assertIsNone(schedule.take(8, 1))
+        schedule.accept(phase, prefix, {k: receipt(plan, k) for k in prefix})
+        phase, left = schedule.take(2, 1)
+        self.assertEqual(left, [key(3), key(5)])
+        self.assertEqual(schedule.take(2, 1), ("units", [key(4), key(6)]))
+
+    def test_wide_batches_share_setup_across_more_than_64_children(self):
+        plan, pending = example([[] for _ in range(600)], [])
+        schedule = controller.Schedule(plan, pending, {})
+        assignments = []
+        while schedule.waiting:
+            phase, group = schedule.take(8, 1, slots=500 - len(assignments))
+            self.assertEqual(phase, "units")
+            assignments.append(group)
+        self.assertEqual(len(assignments), 75)
+        self.assertTrue(all(len(group) == 8 for group in assignments))
+        self.assertCountEqual([k for group in assignments for k in group], pending["units"])
+
+    def test_many_waiting_successors_do_not_force_single_unit_runners(self):
+        roots = 12
+        deps = [[] for _ in range(roots)] + [[i % roots] for i in range(120)]
+        plan, pending = example(deps, [])
+        schedule = controller.Schedule(plan, pending, {})
+        for first in range(0, roots, 4):
+            self.assertEqual(schedule.take(8, 1, slots=500), ("units", [key(k) for k in range(first, first + 4)]))
+        self.assertIsNone(schedule.take(8, 1))
 
     def test_more_than_64_concurrent_children_and_optional_active_bound(self):
         plan, pending = example([[] for _ in range(140)], [[n] for n in range(140)])
@@ -114,8 +159,8 @@ class ScheduleTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             controller.coordinate(github, controller.Schedule(plan, pending, {}), None, 8, 1, refresh)
         refresh.assert_called_once_with("units")
-        self.assertEqual(github.submitted, [("units", [key(0), key(1)]), ("units", [key(1)]),
-                                            ("units", [key(2)]), ("shards", [0])])
+        self.assertEqual(github.submitted, [("units", [key(0), key(1), key(2)]),
+                                            ("units", [key(1), key(2)]), ("shards", [0])])
 
     def test_evicted_parent_is_scheduled_again_before_the_child_retry(self):
         plan, pending = example([[], [0]], [[0, 1]])
@@ -199,11 +244,11 @@ class ScheduleTests(unittest.TestCase):
                 schedule = controller.Schedule(plan, pending, {})
                 if exact_title == "1/units":
                     controller.coordinate(github, schedule, None, 1, 1)
-                    self.assertEqual(schedule.done, {key(0)})
+                    self.assertEqual(set(schedule.receipts), {key(0)})
                 else:
                     with self.assertRaisesRegex(ValueError, "untrusted compiler workflow run 1001"):
                         controller.coordinate(github, schedule, None, 1, 1)
-                    self.assertEqual(schedule.done, set())
+                    self.assertEqual(schedule.receipts, {})
                 github.json.assert_called_once_with("actions/runs/1001")
 
 
@@ -225,22 +270,35 @@ class ApiTests(unittest.TestCase):
         self.github.json = Mock(side_effect=RuntimeError("connection reset"))
         self.github.runs = Mock(return_value=[dict(self.row, actor={"login":"someone"}), self.row])
         with patch.object(controller.time, "sleep"), contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(self.github.dispatch(1, "units", [key(1)]), 91)
+            self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
         self.assertEqual(self.github.json.call_count, 1)
         self.github.runs.return_value = [self.row, dict(self.row, id=92)]
         with patch.object(controller.time, "sleep"), contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaisesRegex(ValueError, "multiple"):
-                self.github.dispatch(1, "units", [key(1)])
+                self.github.dispatch(1, "units", [key(1)], {})
 
     def test_dispatch_return_run_details_variants(self):
         for response in ({"workflow_run_id":91,"run_url":"example"}, {"run_id":91}, {"id":91}):
             self.github.json = Mock(return_value=response)
             with patch.object(controller.time, "sleep"):
-                self.assertEqual(self.github.dispatch(1, "units", [key(1)]), 91)
+                self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
             payload = self.github.json.call_args.kwargs["payload"]
             self.assertEqual(payload["inputs"]["assignment"], json.dumps([key(1)]))
             self.assertTrue(payload["return_run_details"])
             self.assertEqual(payload["ref"], "dev")
+
+    def test_dispatch_encodes_receipts_and_preserves_large_assignment_fallback(self):
+        plan, _ = example([[]], [])
+        receipts = {key(0): receipt(plan, key(0))}
+        with patch.object(self.github, "json", return_value={"id": 91}) as api:
+            self.github.dispatch(1, "units", [key(1)], receipts)
+        inputs = api.call_args.kwargs["payload"]["inputs"]
+        self.assertEqual(json.loads(gzip.decompress(base64.b64decode(inputs["receipts"]))), receipts)
+        with (patch.object(controller, "DISPATCH_INPUT_LIMIT", 300),
+              patch.object(self.github, "json", return_value={"id": 91}) as api,
+              patch.object(controller.time, "sleep")):
+            self.github.dispatch(1, "units", [key(1)], receipts)
+        self.assertNotIn("receipts", api.call_args.kwargs["payload"]["inputs"])
 
     def test_artifact_is_bound_to_exact_child_digest_and_result_member(self):
         archive = io.BytesIO()
