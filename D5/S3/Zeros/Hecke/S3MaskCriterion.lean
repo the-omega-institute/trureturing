@@ -12,6 +12,7 @@ import Mathlib.RepresentationTheory.Basic
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Algebra.Group.Subgroup.Ker
+import Mathlib.Algebra.Order.Ring.Basic
 
 compile_only_with_mathlib
 
@@ -73,6 +74,28 @@ private theorem standard_character_zero_iff (σ : S3) :
   rw [standard_character]
   exact fixed_points_minus_one_zero σ
 
+/-- The character obtained by adjoining the trivial summand to the standard action. -/
+noncomputable def permutationCharacter (σ : Equiv.Perm (Fin 3)) : ℚ :=
+  1 + standardCharacter σ
+
+private theorem permutation_character (σ : S3) :
+    permutationCharacter σ = (Fintype.card {i : Fin 3 // σ i = i} : ℚ) := by
+  rw [permutationCharacter, add_comm]
+  exact eq_sub_iff_add_eq.mp (standard_character σ)
+
+private theorem fixed_points_nonzero_or_cube :
+    ∀ σ : S3, (Fintype.card {i : Fin 3 // σ i = i} : ℚ) ≠ 0 ∨ σ ^ 3 = 1 := by
+  decide
+
+private theorem permutation_nonzero_or_cube (σ : S3) :
+    permutationCharacter σ ≠ 0 ∨ σ ^ 3 = 1 := by
+  rw [permutation_character]
+  exact fixed_points_nonzero_or_cube σ
+
+private theorem permutation_one_ne_zero : permutationCharacter (1 : S3) ≠ 0 := by
+  rw [permutation_character]
+  decide
+
 /-- Complete all-power blindness is exactly the stated character-kernel inclusion.
 The auxiliary character need not be quadratic. -/
 theorem mask_vanishes_iff_kernel_inclusion
@@ -112,6 +135,45 @@ theorem mask_vanishes_iff_kernel_inclusion
       rw [he, sub_self, zero_mul]
     · rw [(standard_character_zero_iff (π g ^ m)).mpr hs, mul_zero]
 
+/-- Unlike the standard summand, the full permutation character loses precisely the
+twists already invisible to the progression observation. Cubing detects a three-cycle. -/
+theorem permutation_mask_vanishes_iff_kernel_inclusion
+    {G A : Type*} [Group G] [Monoid A]
+    (π : G →* Equiv.Perm (Fin 3)) (u : G →* A) (η : G →* ℚˣ) :
+    (∀ (g : G) (m : ℕ), u g ^ m = 1 →
+      (1 - (η g : ℚ) ^ m) * permutationCharacter (π g ^ m) = 0) ↔
+    u.ker ≤ η.ker := by
+  constructor
+  · intro h g hg
+    have hu : u g = 1 := hg
+    have hmask (m : ℕ) :
+        (1 - (η g : ℚ) ^ m) * permutationCharacter (π g ^ m) = 0 :=
+      h g m (by rw [hu, one_pow])
+    have heta_pow {m : ℕ} (hb : permutationCharacter (π g ^ m) ≠ 0) :
+        (η g : ℚ) ^ m = 1 :=
+      (sub_eq_zero.mp ((mul_eq_zero.mp (hmask m)).resolve_right hb)).symm
+    change η g = 1
+    apply Units.ext
+    change (η g : ℚ) = 1
+    rcases permutation_nonzero_or_cube (π g) with hb | hc
+    · simpa only [pow_one] using heta_pow (m := 1) (by simpa only [pow_one] using hb)
+    · have hb : permutationCharacter (π g ^ 3) ≠ 0 := by
+        rw [hc]
+        exact permutation_one_ne_zero
+      exact (Odd.pow_inj (by decide : Odd 3)).mp
+        (by simpa only [one_pow] using heta_pow hb)
+  · intro hk g m hu
+    have hmem : g ^ m ∈ u.ker := by
+      change u (g ^ m) = 1
+      simpa only [map_pow] using hu
+    have heta : η (g ^ m) = 1 := hk hmem
+    have heunit : η g ^ m = 1 := by
+      simpa only [map_pow] using heta
+    have he := congrArg (fun z : ℚˣ => (z : ℚ)) heunit
+    change (η g : ℚ) ^ m = 1 at he
+    rw [he, sub_self, zero_mul]
+
 #print axioms mask_vanishes_iff_kernel_inclusion
+#print axioms permutation_mask_vanishes_iff_kernel_inclusion
 
 end D5.S3.Zeros.Hecke.S3MaskCriterion

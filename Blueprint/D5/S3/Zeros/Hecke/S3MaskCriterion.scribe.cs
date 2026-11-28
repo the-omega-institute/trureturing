@@ -9,8 +9,8 @@ internal sealed class S3MaskCriterionDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Zeros/Hecke/S3MaskCriterion.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A progression-restricted twist mask loses the standard S3 character exactly on a character kernel.",
-        H("The exact kernel of an S3 twist mask"),
+        "Standard and permutation S3 characters have distinct exact kernels for all-power twist masks.",
+        H("The exact kernels of S3 twist masks"),
         Blocks(
             Paragraph(Text(
                 "Let S be the permutation group of three letters. On the augmentation basis "
@@ -31,6 +31,18 @@ internal sealed class S3MaskCriterionDocument : IScribeDocumentDefinition
                     + "linear endomorphisms. The character is the trace of those endomorphisms."))),
                 DescribeRole.Definition),
             Describe.Lean(
+                DescribeId.Create("three-dimensional-permutation-character"),
+                DeclarationHandle.Create(Prefix + "permutationCharacter"),
+                H("The full permutation character restores the trivial summand"),
+                StatementSource.FromAuthor(All([B("s", S())],
+                    Eq(C("b", F.Id("s")), new Formula.Binary(D(1), FormulaBinaryOperator.Add,
+                        C("chi", F.Id("s")))))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "The character b counts the fixed letters and has values 3, 1, 0 on the "
+                    + "identity, transpositions, and three-cycles. Its coefficients are nonnegative."))),
+                DescribeRole.Definition),
+            Describe.Lean(
                 DescribeId.Create("standard-two-dimensional-trace-character"),
                 DeclarationHandle.Create(Prefix + "standardCharacter"),
                 H("The standard character is the trace of the actual representation"),
@@ -45,7 +57,7 @@ internal sealed class S3MaskCriterionDocument : IScribeDocumentDefinition
                 DescribeId.Create("all-power-mask-kernel-characterization"),
                 DeclarationHandle.Create(Prefix + "mask_vanishes_iff_kernel_inclusion"),
                 H("All-power cancellation is equivalent to a kernel inclusion"),
-                StatementSource.FromAuthor(CriterionFormula()),
+                StatementSource.FromAuthor(CriterionFormula(false)),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
@@ -69,6 +81,28 @@ internal sealed class S3MaskCriterionDocument : IScribeDocumentDefinition
                         + "L-function interpretation see Kedlaya, Notes on analytic number theory, "
                         + "Chapter 22, https://kskedlaya.org/ant/chap-artin.html. The result here "
                         + "characterizes exactly the information lost by the specified mask."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("permutation-all-power-mask-kernel-characterization"),
+                DeclarationHandle.Create(Prefix + "permutation_mask_vanishes_iff_kernel_inclusion"),
+                H("The full permutation mask is blind exactly on the observation kernel"),
+                StatementSource.FromAuthor(CriterionFormula(true)),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "The groups, monoid and homomorphisms have the same scope as above. "
+                        + "If pi(g) fixes a letter, its nonzero permutation character detects eta(g) "
+                        + "at exponent one. Otherwise pi(g) is a three-cycle; exponent three has "
+                        + "character 3 and forces eta(g)^3=1. Cubing is injective over Q, so eta(g)=1. "
+                        + "Conversely, the kernel inclusion makes the twist mask zero whenever "
+                        + "the observation of the power is one.")),
+                    Paragraph(Text(
+                        "For a Galois realization, if the observation fixes a cyclotomic field C, "
+                        + "the quadratic sign fixes K and eta fixes an auxiliary quadratic field M, "
+                        + "the two subgroup inclusions correspond respectively to M contained in KC "
+                        + "and M contained in C. This interpretation requires those field identifications. "
+                        + "Adjoining the trivial summand therefore removes the extra standard-component "
+                        + "blindness; it supplies neither an analytic prime bound nor a theta-lift estimate."))),
                 DescribeRole.Theorem)),
         []));
 
@@ -91,7 +125,7 @@ internal sealed class S3MaskCriterionDocument : IScribeDocumentDefinition
     private static Formula RepresentationFormula() => All([B("s", S())],
         Eq(C("rho", F.Id("s")), C("toLin", C("A", F.Id("s")))));
 
-    private static Formula CriterionFormula()
+    private static Formula CriterionFormula(bool permutation)
     {
         var g = F.Id("g");
         var m = F.Id("m");
@@ -103,12 +137,13 @@ internal sealed class S3MaskCriterionDocument : IScribeDocumentDefinition
         var left = All([B("g", G), B("m", N())],
             Imp(Eq(Pow(new Formula.Apply(u, [g]), m), D(1)),
                 Eq(new Formula.Binary(
-                    new Formula.Binary(D(1), Pow(C("val", new Formula.Apply(eta, [g])), m),
-                        FormulaBinaryOperator.Subtract),
-                    C("chi", Pow(new Formula.Apply(pi, [g]), m)),
-                    FormulaBinaryOperator.Multiply), D(0))));
+                    new Formula.Binary(D(1), FormulaBinaryOperator.Subtract,
+                        Pow(C("val", new Formula.Apply(eta, [g])), m)),
+                    FormulaBinaryOperator.Multiply,
+                    C(permutation ? "b" : "chi", Pow(new Formula.Apply(pi, [g]), m))), D(0))));
         var right = new Formula.Relation(
-            C("inf", C("ker", u), C("ker", C("compose", F.Id("sign"), pi))),
+            permutation ? C("ker", u) :
+                C("inf", C("ker", u), C("ker", C("compose", F.Id("sign"), pi))),
             FormulaRelationOperator.SubsetOf, C("ker", eta));
         return All([B("G", C("Group")), B("A", C("Monoid")),
             B("pi", Hom(G, S())), B("u", Hom(G, A)),
