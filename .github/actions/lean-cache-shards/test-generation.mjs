@@ -129,6 +129,25 @@ exports.saveCache = async function(paths, key) {
   return { root, requests, run, env };
 }
 
+test('only protected dev CI can publish a content-addressed Omega overlay, PRs can read it', async t => {
+  const { root, env } = await fixture(t);
+  const key = 'omega-overlay-' + digest;
+  const normal = { ...env, STRATALINT_CACHE_WRITES: '', GITHUB_EVENT_NAME: 'push',
+    GITHUB_WORKFLOW_REF: 'owner/repo/.github/workflows/ci-current.yml@refs/heads/dev' };
+  const invoke = (operation, key, changes, file) => spawnSync(process.execPath,
+    [action, operation, key, digest, join(root, file)], { cwd: root, encoding: 'utf8', env: { ...normal, ...changes } });
+  for (const overrides of [{ GITHUB_EVENT_NAME: 'pull_request' }, { GITHUB_REF_PROTECTED: 'false' },
+      { GITHUB_REF: 'refs/heads/feature' }]) {
+    assert.match(invoke('module-put', key, overrides, 'input.json').stderr, /protected dev Release publisher/);
+  }
+  assert.match(invoke('module-put', 'regular-shard', {}, 'input.json').stderr, /protected dev Release publisher/);
+  const put = invoke('module-put', key, {}, 'input.json');
+  assert.equal(put.status, 0, put.stderr);
+  const get = invoke('module-get', key, { GITHUB_EVENT_NAME: 'pull_request' }, 'restored');
+  assert.equal(get.status, 0, get.stderr);
+  assert.equal(await readFile(join(root, 'restored'), 'utf8'), bytes);
+});
+
 for (const event of ['push', 'pull_request']) {
   test(event + ' hit and miss perform zero cache writes', async t => {
     const { root, requests, run } = await fixture(t);

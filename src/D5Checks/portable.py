@@ -104,10 +104,17 @@ def backend_artifacts(strict, with_reg, sources, stage, packages, lean, environm
     lake, libraries = lake_layout(strict, with_reg, common_dir, reference=reference, hosted=profile)
     if quiet:
         lake = [lake[0], "--log-level=error", *lake[1:]]
+    cached = not quiet and common_dir is None and (strict or reference) and os.environ.get("OMEGA_OVERLAY_CACHE")
+    if cached:
+        from overlay_cache import use_cache
+        label = "hosted" if hosted else "strict" if strict else "reference"
+        use_cache("restore", label, libraries, sources)
     staged = upstream_portable().stage_artifacts(lake, libraries, sources, stage, packages, lean,
                                                  environment, cwd=ROOT, snapshots=snapshots)
     if any(not path.is_file() or source_fingerprint(path) != stamp for path, stamp in compiler_inputs.items()):
         raise RuntimeError(f"hosted projection changed during Lake compilation: {hosted_lib}")
+    if cached:
+        use_cache("publish", label, libraries, sources)
     return os.pathsep.join((str(view), staged)) if hosted is not None else staged
 
 

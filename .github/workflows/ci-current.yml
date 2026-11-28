@@ -125,6 +125,9 @@ jobs:
             python3 -B .github/scripts/test-omega-audit-results.py
             python3 -B .github/scripts/test-omega-consumer.py
           fi
+          if grep -zEq '^(src/D5Checks/(portable|overlay_cache|test_overlay_cache)\.py|Meta/tools-release\.json|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
+            python3 -B src/D5Checks/test_overlay_cache.py
+          fi
           if grep -zEq '^(Meta/omegamath-release\.json|\.github/scripts/(test-)?verify-omegamath-release\.py|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-verify-omegamath-release.py
           fi
@@ -489,6 +492,7 @@ jobs:
           OMEGA_AUDIT_CACHE="$(mktemp -d "$RUNNER_TEMP/omega-audit-XXXXXXXX")"
           export OMEGA_AUDIT_CACHE
           echo "OMEGA_AUDIT_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
+          echo "OMEGA_OVERLAY_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
           python3 -B .github/scripts/omega-audit-results.py restore
       - name: Initialize the Omega consumer compute allowance
         run: |
