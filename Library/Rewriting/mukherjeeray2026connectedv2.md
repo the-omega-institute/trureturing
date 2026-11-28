@@ -20,6 +20,6 @@ Version 2, Section 6, Problem 6.2, PDF page 25. [Problem 6.2](https://arxiv.org/
 
 > Is this polynomial always log-concave?
 
-The question concerns the connected zero forcing polynomial of a unicyclic graph. Each forcing step changes the unique white neighbor of a black vertex to black. The degree-\(i\) coefficient counts size-\(i\) initial vertex subsets that induce a connected subgraph and can turn all vertices black under this rule. Section 1 defines log-concavity by \(f_j^2 \geq f_{j-1}f_{j+1}\) at consecutive indices.
+The question concerns the connected zero forcing polynomial of a unicyclic graph. Each forcing step changes the unique white neighbor of a black vertex to black. The degree-\(i\) coefficient counts size-\(i\) initial vertex subsets that induce a connected subgraph and can turn all vertices black under this rule. Section 2 (“Preliminary,” PDF page 3) defines log-concavity for polynomials with nonnegative coefficients by \(f_j^2 \geq f_{j-1}f_{j+1}\) for all \(j\). [Log-concavity definition](https://arxiv.org/html/2611.10985v2#S2.p1.1)
 
 The [version 1 note](../Certificates/mukherjeeray2026connected.md) records the paper's DOI and the separate tree-crossing question.
