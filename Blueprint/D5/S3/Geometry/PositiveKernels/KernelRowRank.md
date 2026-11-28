@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/KernelRowRank.mulVec_eq_zero_iff
 
 *Commentary.*
 
-When the involution on E is trivial, a coefficient vector in F annihilates the sampled Gram matrix exactly when it gives a relation among the complete rows. To test the value at one new point, assign that point coefficient zero. Positivity promotes vanishing of the quadratic form to a null-vector identity.
+If the chosen Gram matrix is symmetric, a coefficient vector in F lies in its right null space exactly when it gives a relation among the complete rows. To test the value at one new point, assign that point coefficient zero. Positivity promotes vanishing of the quadratic form to a null-vector identity.
 
 **Theorem 1.2 (Rank over the coefficient field).**
 
