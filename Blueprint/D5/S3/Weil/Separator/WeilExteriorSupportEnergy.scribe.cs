@@ -44,16 +44,19 @@ internal sealed class WeilExteriorSupportEnergyDocument : IScribeDocumentDefinit
     private static Formula TheoremStatement()
     {
         Formula f = F.Id("f"), s = F.Id("S"), r = F.Id("r"), x = F.Id("x"), y = F.Id("y");
+        Formula realRadius = Seq(Open, r, Colon, Sp, Call("Real"), Close);
         Formula support = ForAll([Bound("x", Call("Real"))],
             Implies(new Formula.Not(new Formula.Relation(x, FormulaRelationOperator.MemberOf, s)),
                 new Formula.Relation(new Formula.Apply(f, [x]), FormulaRelationOperator.Equal, D(0))));
         Formula assumptions = new Formula.Logic(Call("MeasurableSet", s), FormulaLogicOperator.And,
             new Formula.Logic(support, FormulaLogicOperator.And,
                 new Formula.Logic(new Formula.Relation(D(0), FormulaRelationOperator.LessThan, r),
-                    FormulaLogicOperator.And, Le(Call("volume", s), Call("ofReal", Multiply(D(2), r))))));
-        Formula tail = Call("lintegral", y,
-            Call("complement", Call("Ioo", new Formula.Negate(r), r)),
-            Call("ofReal", Call("archimedeanJumpDensity", Call("abs", y))));
+                    FormulaLogicOperator.And, Le(Call("volume", s), Call("ofReal", Multiply(D(2), realRadius))))));
+        Formula tail = Call("lintegral",
+            Call("restrict", Call("volume"),
+                Call("complement", Call("Ioo", new Formula.Negate(realRadius), realRadius))),
+            Seq(Open, y, Colon, Sp, Call("Real"), Sp, Mapsto, Sp,
+                Call("ofReal", Call("archimedeanJumpDensity", Call("abs", y))), Close));
         return Disp(ForAll([
             Bound("f", Call("WeilTestFunction")), Bound("S", Call("Set", Call("Real"))),
             Bound("r", Call("NNReal"))],

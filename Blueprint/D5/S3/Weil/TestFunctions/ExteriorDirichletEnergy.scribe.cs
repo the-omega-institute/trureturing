@@ -68,7 +68,7 @@ internal sealed class ExteriorDirichletEnergyDocument : IScribeDocumentDefinitio
     {
         Formula k = F.Id("k"), f = F.Id("f"), s = F.Id("S"), r = F.Id("r");
         Formula x = F.Id("x");
-        Formula weightedMass = Call("lintegral", x, s,
+        Formula weightedMass = Integral(x, s,
             Multiply(Call("ofReal", Call("normSq", Apply(f, x))), Exterior(k, s, x)));
         Formula lower = uniform
             ? Multiply(D(2), Multiply(Call("tail", k, r), Call("mass", f)))
@@ -89,10 +89,15 @@ internal sealed class ExteriorDirichletEnergyDocument : IScribeDocumentDefinitio
     }
 
     private static Formula Exterior(Formula k, Formula s, Formula x) =>
-        Call("lintegral", F.Id("y"), Call("complement", s), Call("radial", k, x, F.Id("y")));
+        Integral(F.Id("y"), Call("complement", s), Call("radial", k, x, F.Id("y")));
 
     private static Formula VolumeBound(Formula s, Formula r) =>
-        Le(Call("volume", s), Call("ofReal", Multiply(D(2), r)));
+        Le(Call("volume", s), Call("ofReal", Multiply(D(2),
+            Seq(Open, r, Colon, Sp, Call("Real"), Close))));
+
+    private static Formula Integral(Formula x, Formula domain, Formula body) =>
+        Call("lintegral", Call("restrict", Call("volume"), domain),
+            Seq(Open, x, Colon, Sp, Call("Real"), Sp, Mapsto, Sp, body, Close));
 
     private static Formula Support(Formula f, Formula s) => ForAll([Bound("x", Call("Real"))],
         Implies(new Formula.Not(new Formula.Relation(F.Id("x"), FormulaRelationOperator.MemberOf, s)),
