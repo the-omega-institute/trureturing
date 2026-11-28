@@ -4,14 +4,20 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: Joint circle coboundaries have a weighted Fourier range and a unique least-energy transfer. -/
+   digest: Weighted Fourier range and minimum transfer energy for joint circle coboundaries. -/
 
-import Mathlib.Analysis.Fourier.AddCircle
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.MeasureTheory.Group.Integral
+module
+
+public import Mathlib.Analysis.Fourier.AddCircle
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.MeasureTheory.Group.Integral
 import OmegaBuild.Commands
 
+/-! Actual normalized circle functions, translations, and joint Fourier rows. -/
+
 compile_only_with_mathlib
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -34,7 +40,8 @@ def translate (t : ℝ) : H →ₗᵢ[ℂ] H :=
     (measurePreserving_sub_right AddCircle.haarAddCircle _)
 
 /-- The normalized integral Fourier coefficient. -/
-def coeff (f : H) (n : ℤ) : ℂ := AddCircle.fourierBasis.repr f n
+def coeff (f : H) (n : ℤ) : ℂ :=
+  (_root_.fourierBasis (T := (1 : ℝ))).repr f n
 
 /-- The negative-translation defect of one Fourier character. -/
 def symbol (t : ℝ) (n : ℤ) : ℂ :=
