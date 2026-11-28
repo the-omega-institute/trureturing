@@ -725,6 +725,73 @@ else:
   assert.match(empty.stdout, /No published module cache yet/);
 });
 
+test('matrix runners build only the pinned batch and its scoped receipts', async t => {
+  const {root, env, run} = await fixture(t);
+  const directory = join(root, 'tools/scripts/worktree');
+  await mkdir(directory, { recursive: true });
+  await writeFile(join(directory, 'lean_module_cache.py'), `
+import json, sys
+from pathlib import Path
+op, *args = sys.argv[1:]
+arg = lambda name: Path(args[args.index(name) + 1])
+assert op in ("worker", "compiler-units")
+if op == "compiler-units":
+    assert json.loads(arg("--receipts").read_bytes()) == {"a" * 64: {"version":"verified"}}
+    arg("--output").write_text(arg("--assignment").read_text())
+else:
+    assert json.loads(arg("--receipts").read_bytes()) == {} and str(arg("--lane")) == "0"
+`);
+  env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/ci-lean-generation-compile.yml@refs/heads/dev';
+  const source = 'b'.repeat(40);
+  env.COMPILER_SOURCE = source;
+  env.COMPILER_PHASE = 'matrix';
+  env.COMPILER_ASSIGNMENT = JSON.stringify([{ batch: 10, phase: 'units' }, { batch: 11, phase: 'shards' }]);
+  const key = 'a'.repeat(64);
+  const plan = {source, kind: 'compiler', compiler_dag: {units: {[digest]: {}}}, lanes: [[]]};
+  await writeFile(join(root, 'module-plan.json'), JSON.stringify(plan));
+  const bundle = {receipts: {[key]: {version: 'verified'}}, batches: {
+    10: {phase: 'units', assignment: [digest], receipts: [key]},
+    11: {phase: 'shards', assignment: [0], receipts: []},
+  }};
+  const encode = value => gzipSync(JSON.stringify(value)).toString('base64');
+  const result = join(root, 'compiler-result/result.json');
+  env.COMPILER_BATCH = '10';
+  env.COMPILER_BATCH_PHASE = 'units';
+  env.COMPILER_BUNDLE = encode(bundle);
+  const execute = () => run('workflow_dispatch', 'compiler-assigned');
+  const unit = execute();
+  assert.equal(unit.status, 0, unit.stderr);
+  assert.deepEqual(JSON.parse(await readFile(result)), [digest]);
+  env.COMPILER_BATCH = '11';
+  env.COMPILER_BATCH_PHASE = 'shards';
+  const bytes = JSON.stringify(bundle);
+  const address = createHash('sha256').update(bytes).digest('hex');
+  await writeFile(join(root, 'lean-generation-v1-' + address), bytes);
+  env.COMPILER_BUNDLE = 'sha256:' + address;
+  const shard = execute();
+  assert.equal(shard.status, 0, shard.stderr);
+  assert.deepEqual(JSON.parse(await readFile(result)), {lanes: [0]});
+  await writeFile(join(root, 'lean-generation-v1-' + address), 'tampered');
+  assert.match(execute().stderr, /corrupt Actions generation index/);
+  env.COMPILER_BUNDLE = encode(bundle);
+  env.COMPILER_BATCH = '12';
+  assert.match(execute().stderr, /invalid compiler matrix dispatch/);
+  env.COMPILER_BATCH = '10';
+  assert.match(execute().stderr, /invalid compiler matrix dispatch/);
+  env.COMPILER_BATCH_PHASE = 'units';
+  bundle.batches[10].phase = 'shards';
+  env.COMPILER_BUNDLE = encode(bundle);
+  assert.match(execute().stderr, /differs from pinned plan/);
+  bundle.batches[10].phase = 'units';
+  bundle.batches[10].receipts = ['f'.repeat(64)];
+  env.COMPILER_BUNDLE = encode(bundle);
+  assert.match(execute().stderr, /invalid matrix prerequisite/);
+  bundle.batches[10].receipts = [];
+  bundle.batches[10].assignment = ['f'.repeat(64)];
+  env.COMPILER_BUNDLE = encode(bundle);
+  assert.match(execute().stderr, /differs from pinned plan/);
+});
+
 test('a dispatched compiler child builds only its units or final shard lanes', async t => {
   const { root, env, run } = await fixture(t);
   const directory = join(root, 'tools/scripts/worktree');
