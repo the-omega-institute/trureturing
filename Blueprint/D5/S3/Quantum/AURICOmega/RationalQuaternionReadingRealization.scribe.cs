@@ -32,7 +32,13 @@ internal sealed class RationalQuaternionReadingRealizationDocument : IScribeDocu
                     + "1 − d²/(1 − t). The real component of z is d, which gives the two "
                     + "complementary readings. At t equal to one, d is zero. Take y to be the "
                     + "identity and z to be the unit imaginary quaternion j of square −1. "
-                    + "Both readings then equal one half. The group and the kernel may depend on (t, d)."))),
+                    + "Both readings then equal one half. The group and the kernel may depend on (t, d).")),
+                Paragraph(Text("The range of K forces t to be nonnegative. For example, t = −1 and "
+                    + "d = 0 satisfy the squared bound, but K(1, y) cannot be negative. The squared "
+                    + "bound also cannot simply be dropped. For t = d = 1, separation forces y = 1, "
+                    + "whereas the prescribed probe readings would assign both one and zero to "
+                    + "K(1, z). This obstruction shows why the unrestricted assertion fails. "
+                    + "The theorem supplies a sufficient region for this group construction."))),
             DescribeRole.Theorem)),
         []));
 }
