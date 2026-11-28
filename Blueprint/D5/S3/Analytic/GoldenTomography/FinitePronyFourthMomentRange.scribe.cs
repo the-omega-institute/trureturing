@@ -14,7 +14,7 @@ internal sealed class FinitePronyFourthMomentRangeDocument : IScribeDocumentDefi
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text("After centering, take distinct real nodes in the open interval (−A,B), where A and B are positive. "
-                    + "Give the nodes positive weights with unit mass and zero mean. Fix v and the third centered moment c "
+                    + "Give the nodes positive weights with unit mass and zero mean. Fix the variance v and require the third centered moment c to lie "
                     + "strictly between v(v/A − A) and v(B − v/B). These strict bounds imply 0 < v < AB. The attainable fourth moments form "
                     + "the interval from L = v² + c²/v inclusive to "
                     + "U = ABv + (B − A)c − ((B − A)v − c)²/(AB − v) exclusive. "

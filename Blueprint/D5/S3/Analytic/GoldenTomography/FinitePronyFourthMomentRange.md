@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Analytic/GoldenTomography/FinitePronyFourthMomentRange.fi
 
 *Commentary.*
 
-After centering, take distinct real nodes in the open interval (−A,B), where A and B are positive. Give the nodes positive weights with unit mass and zero mean. Fix v and the third centered moment c strictly between v(v/A − A) and v(B − v/B). These strict bounds imply 0 < v < AB. The attainable fourth moments form the interval from L = v² + c²/v inclusive to U = ABv + (B − A)c − ((B − A)v − c)²/(AB − v) exclusive. Every realization at L has two nodes. Interior values have a three-node realization and require at least three nodes.
+After centering, take distinct real nodes in the open interval (−A,B), where A and B are positive. Give the nodes positive weights with unit mass and zero mean. Fix the variance v and require the third centered moment c to lie strictly between v(v/A − A) and v(B − v/B). These strict bounds imply 0 < v < AB. The attainable fourth moments form the interval from L = v² + c²/v inclusive to U = ABv + (B − A)c − ((B − A)v − c)²/(AB − v) exclusive. Every realization at L has two nodes. Interior values have a three-node realization and require at least three nodes.
 
 The expected square of y² − (c/v)y − v equals d − L. Equality forces every node to be a root of this quadratic, and positive weights at its two interior roots give the lower endpoint. The interval-weighted square (y + A)(B − y)(y − t)², with t = ((B − A)v − c)/(AB − v), has expectation U − d. The open support and positive variance make this expectation strictly positive.
 
