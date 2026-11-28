@@ -1,0 +1,101 @@
+/- GID: D5/S3/Combinatorics/Graph/SeymourSharpness/Family
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/SeymourSharpness/Family
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Exact distance from every minimum root in the decreasing-block family. -/
+
+module
+
+public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Family
+
+/-! Minimum roots, exact directed distance, and finite reindexing of the cyclic block family. -/
+
+@[expose] public section
+
+set_option autoImplicit false
+
+namespace D5.S3.Combinatorics.Graph.SeymourSharpness
+
+open Omega.Combinatorics.Graph.SeymourSharpness
+
+/-- The dependent finite carrier realizes all clauses of the sharpness family. -/
+theorem family_sharpness (q r : ℕ) [NeZero q] :
+    (∀ x, 3 * r + 2 ≤ outDegree (family q r) x) ∧
+    Nat.card {x : Vertex q r // outDegree (family q r) x = 3 * r + 2} = q ∧
+    ∀ v : Vertex q r, outDegree (family q r) v = 3 * r + 2 →
+      (∃ w, Good (family q r) w ∧ Walk (family q r) r v w) ∧
+      (∀ w, Good (family q r) w → ∀ k, Walk (family q r) k v w → r ≤ k) := by
+  refine ⟨fun x => (minimum_iff q r x).1,?_,?_⟩
+  · rw [Nat.card_congr (Equiv.subtypeEquivRight (fun x => (minimum_iff q r x).2))]
+    rw [Nat.card_congr (Equiv.sigmaSubtype (0 : Block r)),Nat.card_zmod]
+    simp [blockSize]
+  · intro v hv
+    have hroot := (minimum_iff q r v).2.mp hv
+    constructor
+    · obtain ⟨w,hw,hwalk⟩ := walk_lift q r r v
+      refine ⟨w,good_at q r w ?_,hwalk⟩
+      rw [hw,hroot,zero_add]
+      exact ZMod.val_natCast_of_lt (n := r + 3) (by omega)
+    · intro w hw k hwalk
+      by_contra hlt
+      have hzero : v.1.val = 0 := (ZMod.val_eq_zero _).mpr hroot
+      have hbound := walk_block_le q r hwalk (by omega)
+      exact bad_before q r w (by omega) hw
+
+/-- For positive q and natural r, one finite oriented graph realizes all
+minimum-root counts and exact nearest-Seymour distances. -/
+theorem exists_sharpness (q r : ℕ) (hq : 1 ≤ q) :
+    ∃ (n : ℕ) (R : Fin n → Fin n → Prop),
+      (∀ ⦃x y⦄, R x y → ¬ R y x) ∧
+      (∀ x, 3 * r + 2 ≤ outDegree R x) ∧
+      Nat.card {x : Fin n // outDegree R x = 3 * r + 2} = q ∧
+      ∀ v : Fin n, outDegree R v = 3 * r + 2 →
+        (∃ w, Good R w ∧ Walk R r v w) ∧
+        (∀ w, Good R w → ∀ k, Walk R k v w → r ≤ k) := by
+  classical
+  letI : NeZero q := ⟨by omega⟩
+  let V := Vertex q r
+  let n := Fintype.card V
+  let e : V ≃ Fin n := Fintype.equivFin V
+  let R : Fin n → Fin n → Prop := fun x y => family q r (e.symm x) (e.symm y)
+  have hd (x : Fin n) : outDegree R x = outDegree (family q r) (e.symm x) :=
+    Nat.card_congr (e.symm.subtypeEquiv (fun _ => Iff.rfl))
+  have he (x z : Fin n) : ExactSecond R x z ↔
+      ExactSecond (family q r) (e.symm x) (e.symm z) := by
+    constructor
+    · rintro ⟨hne,hnadj,⟨y,hxy,hyz⟩⟩
+      exact ⟨fun h => hne (e.symm.injective h),hnadj,⟨e.symm y,hxy,hyz⟩⟩
+    · rintro ⟨hne,hnadj,⟨y,hxy,hyz⟩⟩
+      refine ⟨fun h => hne (congrArg e.symm h),hnadj,⟨e y,?_,?_⟩⟩
+      · simpa only [R,e.symm_apply_apply] using hxy
+      · simpa only [R,e.symm_apply_apply] using hyz
+  have hs (x : Fin n) : secondDegree R x = secondDegree (family q r) (e.symm x) :=
+    Nat.card_congr (e.symm.subtypeEquiv (he x))
+  have hg (x : Fin n) : Good R x ↔ Good (family q r) (e.symm x) := by
+    unfold Good
+    rw [hd,hs]
+  obtain ⟨hmin,hcount,hroot⟩ := family_sharpness q r
+  refine ⟨n,R,?_,?_,?_,?_⟩
+  · intro x y hxy hyx
+    exact family_asymm q r hxy hyx
+  · intro x
+    rw [hd]
+    exact hmin _
+  · have hc : Nat.card {x : Fin n // outDegree R x = 3 * r + 2} =
+        Nat.card {x : V // outDegree (family q r) x = 3 * r + 2} :=
+      Nat.card_congr (e.symm.subtypeEquiv (fun x => by rw [hd]))
+    exact hc.trans hcount
+  · intro v hv
+    obtain ⟨hupper,hlower⟩ := hroot (e.symm v) ((hd v).symm.trans hv)
+    constructor
+    · obtain ⟨w,hw,hwalk⟩ := hupper
+      refine ⟨e w,(hg (e w)).mpr (by simpa only [e.symm_apply_apply] using hw),?_⟩
+      have hm := walk_map e (S := R) (fun _ _ h => by
+        simpa only [R,e.symm_apply_apply] using h) hwalk
+      simpa only [e.apply_symm_apply] using hm
+    · intro w hw k hwalk
+      exact hlower (e.symm w) ((hg w).mp hw) k (walk_map e.symm (fun _ _ h => h) hwalk)
+
+end D5.S3.Combinatorics.Graph.SeymourSharpness

@@ -33,6 +33,10 @@ on:
         description: Compressed prerequisite addresses verified by the parent
         required: false
         type: string
+      receipt_digest:
+        description: Exact Actions cache address for oversized prerequisite receipts
+        required: false
+        type: string
   workflow_call:
     inputs:
       source:
@@ -76,6 +80,7 @@ jobs:
       COMPILER_PHASE: ${{ inputs.phase }}
       COMPILER_ASSIGNMENT: ${{ inputs.assignment }}
       COMPILER_RECEIPTS: ${{ inputs.receipts }}
+      COMPILER_RECEIPT_DIGEST: ${{ inputs.receipt_digest }}
     steps:
       - name: Verify the dispatching compiler publisher
         if: inputs.kind != 'report'
