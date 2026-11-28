@@ -124,6 +124,10 @@ $$\forall (d:\mathbb{N}), \forall (n:\mathbb{N}), (2 \leq d \land 1 \leq n) \imp
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Lollipop/DetourDistance.lower_detour_different_distance` (`✓ std3`). ∎
 
+*Resolves.* `Problems/alsinai-ahmed-lollipop-lower-detour-number` (proved) by `D5/S3/Combinatorics/Graph/Lollipop/DetourDistance.lower_detour_different_distance`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"alsinai-ahmed-lollipop-lower-detour-number","declaration_gid":"D5/S3/Combinatorics/Graph/Lollipop/DetourDistance.lower_detour_different_distance","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ammar Alsinai and Hanan Ahmed (2026). *Detour different-distance sets in graphs*. DOI: [10.48550/arXiv.2611.26653](https://doi.org/10.48550/arXiv.2611.26653). URL: <https://arxiv.org/abs/2611.26653v1>.

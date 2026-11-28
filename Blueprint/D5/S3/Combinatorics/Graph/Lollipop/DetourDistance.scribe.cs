@@ -77,13 +77,16 @@ internal sealed class DetourDistanceDocument : IScribeDocumentDefinition
                 + "the least order when d is at least three. For n greater than d, a pair with "
                 + "an odd prime gap straddling d is maximal when d is at least three. For d equal "
                 + "to two a prime-indexed singleton on the tail supplies a maximal set of order two.",
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("alsinai-ahmed-lollipop-lower-detour-number"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock Node(string id, string title, string declaration, Formula formula,
-        string prose, DescribeRole role) =>
+        string prose, DescribeRole role, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + declaration), H(title),
             StatementSource.FromAuthor(Disp(formula)), AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(DefinitionDsl.Text(prose))), role);
+            Blocks(Paragraph(DefinitionDsl.Text(prose))), role, resolution);
 
     private static Formula Adjacency()
     {
