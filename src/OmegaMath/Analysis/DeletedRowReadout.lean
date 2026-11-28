@@ -170,7 +170,7 @@ theorem hasFDerivAt_readout_with_positive_det_factor
     ext x
     simp [Complex.real_smul]
   refine ⟨hG, hcast, hf, ?_⟩
-  rw [hf.fderiv, ContinuousLinearMap.toLinearMap_smul, LinearMap.det_smul, Complex.finrank_real_complex,
-    neg_sq, abs_mul, abs_of_nonneg (sq_nonneg G)]
+  rw [hf.fderiv, ContinuousLinearMap.toLinearMap_smul, LinearMap.det_smul,
+    Complex.finrank_real_complex, neg_sq, abs_mul, abs_of_nonneg (sq_nonneg G)]
 
 end Omega.Analysis.DeletedRowReadout

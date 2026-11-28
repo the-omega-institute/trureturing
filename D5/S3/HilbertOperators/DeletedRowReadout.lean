@@ -4,7 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: The deleted-row residual determines the derivative and Jacobian of a blind boundary readout. -/
+   digest: The deleted-row residual determines the blind boundary-readout Jacobian. -/
 
 import OmegaMath.Analysis.DeletedRowReadout
 
