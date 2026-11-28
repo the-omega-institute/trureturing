@@ -94,6 +94,10 @@ $$\forall n: \mathbb{N}, (\forall p: \operatorname{Schedule}, \operatorname{Admi
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Walks/IdnaniCyclePatrolInfimum.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/idnani-2026-cycle-patrol-speed` (proved) by `D5/S3/Combinatorics/Graph/Walks/IdnaniCyclePatrolInfimum.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"idnani-2026-cycle-patrol-speed","declaration_gid":"D5/S3/Combinatorics/Graph/Walks/IdnaniCyclePatrolInfimum.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Kiyan Idnani (2026). *Last-Coverage Probabilities of Random Walks on Cycle Graphs for Symmetric, Biased, and Time-Dependent Walks*. DOI: [10.48550/arXiv.2610.15115](https://doi.org/10.48550/arXiv.2610.15115). URL: <https://arxiv.org/html/2610.15115v1#S6.I1.i5>.

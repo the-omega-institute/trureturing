@@ -7,7 +7,7 @@ internal sealed class IdnaniCyclePatrolInfimumDocument : IScribeDocumentDefiniti
 {
     private const string Module = "D5/S3/Combinatorics/Graph/Walks/IdnaniCyclePatrolInfimum.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/RandomWalks/idnani2026cyclepatrol");
+        LibraryNoteRef.Create("D5/L/Observer/idnani2026cyclepatrol");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Independent Bernoulli steps on a cycle have a sharp expected first-cover-time infimum.",
@@ -42,7 +42,10 @@ internal sealed class IdnaniCyclePatrolInfimumDocument : IScribeDocumentDefiniti
                         + "probability and repeats the start, so it forces at least one step beyond n + 2. "
                         + "Admissible constant schedules with clockwise probability tending to 1 make "
                         + "their geometric upper bounds tend to n + 2."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("idnani-2026-cycle-patrol-speed"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock.Describe Definition(string id, string name, string title, string text) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + name),
