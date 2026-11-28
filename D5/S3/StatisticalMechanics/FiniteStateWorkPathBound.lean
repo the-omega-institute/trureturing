@@ -45,7 +45,7 @@ def blockRestriction [Fintype B] (K : Matrix (B × R) (B × R) ℝ) (b : B) :
 /-- Each other source block excludes the corresponding diagonal entry from the column sum. -/
 theorem blockRestriction_colSum_le [Fintype B] [Fintype R] [DecidableEq B]
     {K : Matrix (B × R) (B × R) ℝ}
-    (hK : letI := Classical.decEq R; K ∈ Matrix.colStochastic ℝ (B × R)) {δ : ℝ} (_hδ : 0 ≤ δ)
+    (hK : letI := Classical.decEq R; K ∈ Matrix.colStochastic ℝ (B × R)) {δ : ℝ}
     (hdiag : ∀ z, δ ≤ K z z) (b : B) (v : R) :
     (∑ u : R, ∑ c : B, K (b, u) (c, v)) ≤
       (Fintype.card B : ℝ) - ((Fintype.card B : ℝ) - 1) * δ := by
@@ -330,7 +330,7 @@ private theorem cascade_stochastic_diagonal (stages : List (Ratchet X)) :
 variable [Fintype B] [Fintype R] [DecidableEq B] [DecidableEq R]
 
 private theorem transfer_nonneg_colSum [Nonempty R] (K : Matrix (B × R) (B × R) ℝ)
-    (hK : K ∈ Matrix.colStochastic ℝ (B × R)) (δ : ℝ) (hδ : 0 ≤ δ)
+    (hK : K ∈ Matrix.colStochastic ℝ (B × R)) (δ : ℝ)
     (hdiag : ∀ z, δ ≤ K z z) (tape : List B) :
     let bound := (Fintype.card B : ℝ) - ((Fintype.card B : ℝ) - 1) * δ
     let T := (tape.map (blockRestriction K)).prod
@@ -355,7 +355,7 @@ private theorem transfer_nonneg_colSum [Nonempty R] (K : Matrix (B × R) (B × R
       let _ := Classical.decEq R
       exact Matrix.mem_colStochastic_iff_sum.mpr h
     have hcol (v : R) : (∑ u, A u v) ≤ bound :=
-      blockRestriction_colSum_le hcolumns hδ hdiag b v
+      blockRestriction_colSum_le hcolumns hdiag b v
     have hbound : 0 ≤ bound :=
       (Finset.sum_nonneg fun u _ => hA u (Classical.choice ‹Nonempty R›)).trans (hcol _)
     refine ⟨fun u v => Finset.sum_nonneg fun j _ => mul_nonneg (hA u j) (ih.1 j v),
@@ -402,7 +402,7 @@ theorem meanWork_le [Nonempty R] (stages : List (Ratchet (B × R))) (tape : List
     nlinarith [mul_nonneg (sub_nonneg.mpr hM.le) (sub_nonneg.mpr hδone)]
   refine ⟨hbound, sub_lt_self _ (mul_pos (sub_pos.mpr hM) hδ), ?_⟩
   let T := tapeTransfer 1 cycles tape
-  have hT := transfer_nonneg_colSum K hK.1 δ hδ.le hK.2 tape
+  have hT := transfer_nonneg_colSum K hK.1 δ hK.2 tape
   have hμle (u : R) : μ u ≤ 1 := by
     rw [← hμsum]
     exact Finset.single_le_sum (fun v _ => hμ v) (Finset.mem_univ u)
