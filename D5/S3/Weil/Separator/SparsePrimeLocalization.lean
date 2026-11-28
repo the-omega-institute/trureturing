@@ -4,11 +4,13 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Localize the native Weil prime term of five narrow logarithmic cells to four dyadic shifts. -/
+   digest: Localize the Weil prime term of five narrow cells to four dyadic shifts. -/
 
 import D5.S3.Weil.PrimePoleTerms
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.IntervalCases
+
+/-! Five-cell support isolates the four dyadic samples of the Weil prime functional. -/
 
 namespace D5.S3.Weil.Separator.SparsePrimeLocalization
 
@@ -31,7 +33,7 @@ private theorem log_nat_step_lower {a b : ℕ} (ha : 0 < a) (hab : a < b) :
     (div_pos (by linarith : (0 : ℝ) < (a : ℝ) + 1) haR)
   rw [Real.log_div (by positivity) (ne_of_gt haR)] at hstep
   have hid : 1 - (((a : ℝ) + 1) / a)⁻¹ = 1 / ((a : ℝ) + 1) := by
-    field_simp [ne_of_gt haR, show (a : ℝ) + 1 ≠ 0 by positivity] <;> ring
+    field_simp [ne_of_gt haR, show (a : ℝ) + 1 ≠ 0 by positivity]; ring
   rw [hid] at hstep
   have hmono := Real.log_le_log (by linarith : (0 : ℝ) < (a : ℝ) + 1) habR
   linarith
@@ -112,7 +114,7 @@ theorem primeTerm_eq_four_dyadic (f : WeilTestFunction) (ε : ℝ)
   intro n hn
   by_cases hn2 : 2 ≤ n
   · have hz := square_log_eq_zero f ε hε hs n hn2 hn
-    simp [primeSummand, convolutionSquare_even, hz]
+    simp only [primeSummand, convolutionSquare_even, hz, add_zero, mul_zero]
   · have hn01 : n = 0 ∨ n = 1 := by omega
     rcases hn01 with rfl | rfl <;> simp [primeSummand]
 
