@@ -16,7 +16,7 @@ triage: anchor
 
 ## Verified locator
 
-Equation (2) defines the Bessel mass with order $k$ and parameter $a$. Section 2 sets $\nu=a^2/4$. Equation (7) gives the centered Stein solution and equation (8) takes the supremum of its absolute indicator increments over positive integer indices.
+Equation (2) defines the Bessel mass with order $k$ and parameter $a$. Section 2 sets $\nu=a^2/4$. The series defining $I_k(a)$ is the sum of the weights in equation (2). Cancelling their common factor $(a/2)^k$ gives the normalized weights $\nu^i/(i!(i+k)!)$. Equation (7) gives the centered Stein solution and equation (8) takes the supremum of its absolute indicator increments over positive integer indices.
 
 > Prove the observed $\sup_{j}[G(j{+}1)/\nu+F(j{-}1)/(j(j{+}k))]=(1{+}o(1))/\nu$ with the explicit analogue of $(1{-}e^{-\lambda})$, sharpening the constant $3$ in $\Lambda_{k,\nu}$.
 

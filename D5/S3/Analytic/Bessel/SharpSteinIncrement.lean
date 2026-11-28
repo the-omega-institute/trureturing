@@ -8,11 +8,6 @@
 
 import OmegaBuild.Commands
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 compile_only_with_mathlib
 
@@ -31,7 +26,7 @@ private def weight (k : ℕ) (ν : ℝ) (j : ℕ) : ℝ :=
 private def mass (k : ℕ) (ν : ℝ) (j : ℕ) : ℝ :=
   weight k ν j / ∑' i, weight k ν i
 
-private def prefix (p : ℕ → ℝ) (j : ℕ) : ℝ := ∑ i ∈ range j, p i
+private def lowerMass (p : ℕ → ℝ) (j : ℕ) : ℝ := ∑ i ∈ range j, p i
 
 private def tail (p : ℕ → ℝ) (j : ℕ) : ℝ := ∑' i : ℕ, p (i + j)
 
@@ -41,11 +36,11 @@ private def eventMass (p : ℕ → ℝ) (A : Set ℕ) (i : ℕ) : ℝ := by
 
 /-- The cumulative centered solution at argument `n + 1` in equation (7). -/
 private def steinAtSucc (p : ℕ → ℝ) (ν : ℝ) (A : Set ℕ) (n : ℕ) : ℝ :=
-  (prefix (eventMass p A) (n + 1) - prefix p (n + 1) * ∑' i, eventMass p A i) /
+  (lowerMass (eventMass p A) (n + 1) - lowerMass p (n + 1) * ∑' i, eventMass p A i) /
     (ν * p n)
 
 private def envelope (k : ℕ) (p : ℕ → ℝ) (ν : ℝ) (j : ℕ) : ℝ :=
-  tail p (j + 1) / ν + prefix p j / death k j
+  tail p (j + 1) / ν + lowerMass p j / death k j
 
 private def factor (k : ℕ) (ν : ℝ) : ℝ := (1 - mass k ν 0) / ν
 
@@ -57,13 +52,13 @@ private theorem death_mono (k : ℕ) : Monotone (death k) := by
   intro a b hab
   have h : (a : ℝ) ≤ b := by exact_mod_cast hab
   unfold death
-  exact mul_le_mul h (add_le_add_right h _) (by positivity) (by positivity)
+  exact mul_le_mul h (add_le_add_left h _) (by positivity) (by positivity)
 
 private theorem death_lt (k n : ℕ) : death k (n + 1) < death k (n + 2) := by
   have h : ((n + 1 : ℕ) : ℝ) < (n + 2 : ℕ) := by exact_mod_cast (show n + 1 < n + 2 by omega)
   unfold death
   exact (mul_lt_mul_of_pos_right h (by positivity)).trans_le
-    (mul_le_mul_of_nonneg_left (add_le_add_right h.le _) (by positivity))
+    (mul_le_mul_of_nonneg_left (add_le_add_left h.le _) (by positivity))
 
 private theorem weight_pos {k : ℕ} {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
     0 < weight k ν n := by
@@ -82,7 +77,8 @@ private theorem weight_balance (k : ℕ) (ν : ℝ) (n : ℕ) :
   unfold death weight
   rw [hi, Nat.factorial_succ n, Nat.factorial_succ (n + k), pow_succ]
   push_cast
-  field_simp [h₁, h₂, h₃, h₄, add_right_comm (n : ℝ) 1 (k : ℝ)] <;> ring
+  field_simp [h₁, h₂, h₃, h₄, add_right_comm (n : ℝ) 1 (k : ℝ)]
+  ring
 
 private theorem weight_summable (k : ℕ) {ν : ℝ} (hν : 0 < ν) :
     Summable (weight k ν) := by
@@ -127,13 +123,13 @@ private theorem mass_balance (k : ℕ) (ν : ℝ) (n : ℕ) :
   simp only [mass, mul_div_assoc', weight_balance]
 
 private theorem prefix_step (p : ℕ → ℝ) (j : ℕ) :
-    prefix p (j + 1) = prefix p j + p j := Finset.sum_range_succ p j
+    lowerMass p (j + 1) = lowerMass p j + p j := Finset.sum_range_succ p j
 
 private theorem prefix_add_tail {p : ℕ → ℝ} (hp : Summable p) (j : ℕ) :
-    prefix p j + tail p j = ∑' i, p i := hp.sum_add_tsum_nat_add j
+    lowerMass p j + tail p j = ∑' i, p i := hp.sum_add_tsum_nat_add j
 
 private theorem prefix_nonneg {p : ℕ → ℝ} (hp : ∀ i, 0 ≤ p i) (j : ℕ) :
-    0 ≤ prefix p j := Finset.sum_nonneg fun i _ => hp i
+    0 ≤ lowerMass p j := Finset.sum_nonneg fun i _ => hp i
 
 private theorem tail_nonneg {p : ℕ → ℝ} (hp : ∀ i, 0 ≤ p i) (j : ℕ) :
     0 ≤ tail p j := tsum_nonneg fun i => hp (i + j)
@@ -157,22 +153,23 @@ private theorem shifted_product_le (k : ℕ) {ν : ℝ} (hν : 0 < ν) {a b : �
     _ = _ := by ring
 
 private theorem prefix_ratio (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
-    prefix (mass k ν) (n + 1) / (ν * mass k ν n) ≤
-      prefix (mass k ν) (n + 2) / (ν * mass k ν (n + 1)) := by
+    lowerMass (mass k ν) (n + 1) / (ν * mass k ν n) ≤
+      lowerMass (mass k ν) (n + 2) / (ν * mass k ν (n + 1)) := by
   let p := mass k ν
   have hp (i : ℕ) : 0 < p i := mass_pos k hν i
-  have hm : prefix p (n + 1) * p (n + 1) ≤ prefix p (n + 2) * p n := by
-    unfold prefix
+  have hm : lowerMass p (n + 1) * p (n + 1) ≤ lowerMass p (n + 2) * p n := by
+    unfold lowerMass
     rw [Finset.sum_range_succ' p (n + 1), add_mul, Finset.sum_mul, Finset.sum_mul]
     apply le_add_of_le_of_nonneg
-    · exact Finset.sum_le_sum fun i hi => shifted_product_le k hν
-        (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))
+    · refine Finset.sum_le_sum fun i hi => ?_
+      rw [mul_comm (p i)]
+      exact shifted_product_le k hν (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))
     · exact mul_nonneg (hp 0).le (hp n).le
-  change prefix p (n + 1) / (ν * p n) ≤ prefix p (n + 2) / (ν * p (n + 1))
+  change lowerMass p (n + 1) / (ν * p n) ≤ lowerMass p (n + 2) / (ν * p (n + 1))
   apply (div_le_div_iff₀ (mul_pos hν (hp _)) (mul_pos hν (hp _))).2
   calc
-    _ = ν * (prefix p (n + 1) * p (n + 1)) := by ring
-    _ ≤ ν * (prefix p (n + 2) * p n) := mul_le_mul_of_nonneg_left hm hν.le
+    _ = ν * (lowerMass p (n + 1) * p (n + 1)) := by ring
+    _ ≤ ν * (lowerMass p (n + 2) * p n) := mul_le_mul_of_nonneg_left hm hν.le
     _ = _ := by ring
 
 private theorem tail_ratio (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
@@ -186,6 +183,7 @@ private theorem tail_ratio (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
     unfold tail
     rw [← tsum_mul_right, ← tsum_mul_right]
     refine ((hs (n + 2)).mul_right _).tsum_le_tsum (fun i => ?_) ((hs (n + 1)).mul_right _)
+    rw [mul_comm (p (i + (n + 1)))]
     exact shifted_product_le k hν (show n ≤ i + (n + 1) by omega)
   change tail p (n + 2) / (ν * p (n + 1)) ≤ tail p (n + 1) / (ν * p n)
   apply (div_le_div_iff₀ (mul_pos hν (hp _)) (mul_pos hν (hp _))).2
@@ -208,9 +206,9 @@ private theorem indicator_bridge (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
   let j := n + 1
   let x := ν * p j
   let y := ν * p n
-  let L := prefix p j
+  let L := lowerMass p j
   let U := tail p (j + 1)
-  let L' := prefix p (j + 1)
+  let L' := lowerMass p (j + 1)
   let U' := tail p j
   let left := U / x - U' / y
   let middle := U / x + L / y
@@ -233,9 +231,9 @@ private theorem indicator_bridge (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
     dsimp [x]
     field_simp [(hp j).ne']
   have hpoint₂ : p j / y = 1 / death k j := by
-    change p j / (ν * p n) = _
-    rw [← mass_balance k ν n]
-    field_simp [(hp j).ne']
+    have hb : death k j * p j = y := mass_balance k ν n
+    rw [← hb]
+    field_simp [(death_pos k n).ne', (hp j).ne']
   have hfactor : p j * middle = envelope k p ν j := by
     change p j * (U / x + L / y) = U / ν + L / death k j
     rw [mul_add]
@@ -248,17 +246,17 @@ private theorem indicator_bridge (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
     ring
   have hdecomp (A : Set ℕ) :
       steinAtSucc p ν A j - steinAtSucc p ν A n =
-        prefix (eventMass p A) j * left + eventMass p A j * middle +
+        lowerMass (eventMass p A) j * left + eventMass p A j * middle +
           tail (eventMass p A) (j + 1) * right := by
     let q := eventMass p A
     have hq : Summable q := hsum.of_nonneg_of_le
       (fun i => (eventMass_bounds (fun i => (hp i).le) A i).1)
       (fun i => (eventMass_bounds (fun i => (hp i).le) A i).2)
-    have hqtotal : (∑' i, q i) = prefix q j + q j + tail q (j + 1) := by
+    have hqtotal : (∑' i, q i) = lowerMass q j + q j + tail q (j + 1) := by
       rw [← prefix_add_tail hq (j + 1), prefix_step]
-    change (prefix q (j + 1) - L' * ∑' i, q i) / x -
-      (prefix q j - L * ∑' i, q i) / y =
-        prefix q j * left + q j * middle + tail q (j + 1) * right
+    change (lowerMass q (j + 1) - L' * ∑' i, q i) / x -
+      (lowerMass q j - L * ∑' i, q i) / y =
+        lowerMass q j * left + q j * middle + tail q (j + 1) * right
     rw [prefix_step, hqtotal]
     dsimp [left, middle, right]
     have hrem : U' = 1 - L := by linarith only [htot]
@@ -269,7 +267,7 @@ private theorem indicator_bridge (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
   · refine ⟨{j}, ?_⟩
     change |steinAtSucc p ν {j} j - steinAtSucc p ν {j} n| = envelope k p ν j
     rw [hdecomp]
-    have ha : prefix (eventMass p {j}) j = 0 := by
+    have ha : lowerMass (eventMass p {j}) j = 0 := by
       apply Finset.sum_eq_zero
       intro i hi
       have hne : i ≠ j := (Finset.mem_range.mp hi).ne
@@ -278,21 +276,21 @@ private theorem indicator_bridge (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
       have hne (i : ℕ) : i + (j + 1) ≠ j := by omega
       simp [tail, eventMass, hne]
     rw [ha, hc]
-    simp only [eventMass, Set.mem_singleton_iff, if_true, zero_mul, zero_add, add_zero]
+    simp only [eventMass, Set.mem_singleton_iff, ite_true, zero_mul, zero_add, add_zero]
     rw [abs_of_nonneg (mul_nonneg (hp j).le hmiddle), hfactor]
   · rintro _ ⟨A, rfl⟩
     change |steinAtSucc p ν A j - steinAtSucc p ν A n| ≤ envelope k p ν j
     let q := eventMass p A
     have hq (i : ℕ) : 0 ≤ q i ∧ q i ≤ p i := eventMass_bounds (fun i => (hp i).le) A i
     have hs : Summable q := hsum.of_nonneg_of_le (fun i => (hq i).1) (fun i => (hq i).2)
-    have ha : 0 ≤ prefix q j := prefix_nonneg (fun i => (hq i).1) _
-    have haL : prefix q j ≤ L := Finset.sum_le_sum fun i _ => (hq i).2
+    have ha : 0 ≤ lowerMass q j := prefix_nonneg (fun i => (hq i).1) _
+    have haL : lowerMass q j ≤ L := Finset.sum_le_sum fun i _ => (hq i).2
     have hc : 0 ≤ tail q (j + 1) := tail_nonneg (fun i => (hq i).1) _
     have hcU : tail q (j + 1) ≤ U :=
       ((summable_nat_add_iff (j + 1)).2 hs).tsum_le_tsum
         (fun i => (hq (i + (j + 1))).2) ((summable_nat_add_iff (j + 1)).2 hsum)
     rw [hdecomp, ← hfactor]
-    change |prefix q j * left + q j * middle + tail q (j + 1) * right| ≤ p j * middle
+    change |lowerMass q j * left + q j * middle + tail q (j + 1) * right| ≤ p j * middle
     exact abs_le.mpr ⟨by
       linarith only [hzero, mul_le_mul_of_nonpos_right haL hleft,
         mul_le_mul_of_nonpos_right hcU hright, mul_nonneg (hq j).1 hmiddle],
@@ -301,13 +299,13 @@ private theorem indicator_bridge (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
 
 private theorem envelope_step (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
     envelope k (mass k ν) ν (n + 1) - envelope k (mass k ν) ν (n + 2) =
-      prefix (mass k ν) (n + 1) * (1 / death k (n + 1) - 1 / death k (n + 2)) := by
+      lowerMass (mass k ν) (n + 1) * (1 / death k (n + 1) - 1 / death k (n + 2)) := by
   let p := mass k ν
   have hcancel : p (n + 2) / ν = p (n + 1) / death k (n + 2) := by
     apply (div_eq_div_iff hν.ne' (death_pos k (n + 1)).ne').2
     simpa only [mul_comm (p (n + 2)), mul_comm (p (n + 1))] using mass_balance k ν (n + 1)
-  change tail p (n + 2) / ν + prefix p (n + 1) / death k (n + 1) -
-      (tail p (n + 3) / ν + prefix p (n + 2) / death k (n + 2)) = _
+  change tail p (n + 2) / ν + lowerMass p (n + 1) / death k (n + 1) -
+      (tail p (n + 3) / ν + lowerMass p (n + 2) / death k (n + 2)) = _
   rw [tail_step (mass_summable k hν) (n + 2), prefix_step p (n + 1), add_div, add_div, hcancel]
   ring
 
@@ -315,13 +313,13 @@ private theorem envelope_at_one (k : ℕ) {ν : ℝ} (hν : 0 < ν) :
     envelope k (mass k ν) ν 1 = factor k ν := by
   let p := mass k ν
   have htotal : p 0 + p 1 + tail p 2 = 1 := by
-    simpa [prefix, sum_range_succ] using
+    simpa [lowerMass, sum_range_succ] using
       (prefix_add_tail (mass_summable k hν) 2).trans (mass_total k hν)
   have hbalance : p 0 / death k 1 = p 1 / ν := by
     apply (div_eq_div_iff (death_pos k 0).ne' hν.ne').2
     simpa only [mul_comm (p 0), mul_comm (p 1)] using (mass_balance k ν 0).symm
-  change tail p 2 / ν + prefix p 1 / death k 1 = (1 - p 0) / ν
-  have hprefix : prefix p 1 = p 0 := by simp [prefix]
+  change tail p 2 / ν + lowerMass p 1 / death k 1 = (1 - p 0) / ν
+  have hprefix : lowerMass p 1 = p 0 := by simp [lowerMass]
   rw [hprefix, hbalance, ← add_div]
   congr 1
   linarith only [htotal]
@@ -332,7 +330,7 @@ private theorem envelope_strict (k : ℕ) {ν : ℝ} (hν : 0 < ν) :
   intro n
   apply sub_pos.mp
   rw [envelope_step k hν n]
-  have hprefix : mass k ν 0 ≤ prefix (mass k ν) (n + 1) :=
+  have hprefix : mass k ν 0 ≤ lowerMass (mass k ν) (n + 1) :=
     Finset.single_le_sum (f := mass k ν) (fun i _ => (mass_pos k hν i).le)
       (Finset.mem_range.mpr (Nat.zero_lt_succ n))
   exact mul_pos ((mass_pos k hν 0).trans_le hprefix)
@@ -343,7 +341,7 @@ private theorem zero_mass_bound (k : ℕ) {ν : ℝ} (hν : 0 < ν) :
   let p := mass k ν
   have htotal : p 0 + p 1 ≤ 1 := by
     have h := (prefix_add_tail (mass_summable k hν) 2).trans (mass_total k hν)
-    rw [show prefix p 2 = p 0 + p 1 by simp [prefix, sum_range_succ]] at h
+    rw [show lowerMass p 2 = p 0 + p 1 by simp [lowerMass, sum_range_succ]] at h
     linarith only [h, tail_nonneg (fun i => (mass_pos k hν i).le) 2]
   have hbal : ((k : ℝ) + 1) * p 1 = ν * p 0 := by
     simpa [death, add_comm] using mass_balance k ν 0
