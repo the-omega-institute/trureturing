@@ -794,4 +794,9 @@ depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms meanWork_le
+
+end
+
 end D5.S3.StatisticalMechanics.FiniteStateWorkCapacityRefutation
+
+end
