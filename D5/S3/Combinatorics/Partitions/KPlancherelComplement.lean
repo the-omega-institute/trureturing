@@ -254,6 +254,269 @@ private theorem formPerm_map_apply {A B : Type*} [DecidableEq A] [DecidableEq B]
         · rw [Equiv.swap_apply_of_ne_of_ne (hf.ne ha) (hf.ne hb),
             Equiv.swap_apply_of_ne_of_ne ha hb]
 
+private theorem formPerm_map_equiv {A B : Type*} [DecidableEq A] [DecidableEq B]
+    (e : A ≃ B) (l : List A) : (l.map e).formPerm = e.permCongr l.formPerm := by
+  ext x
+  obtain ⟨y, rfl⟩ := e.surjective x
+  simpa [Equiv.permCongr_apply] using formPerm_map_apply e e.injective l y
+
+private theorem swapAdjacent_labelled {A : Type*} [LinearOrder A] (p q : List A)
+    {i j : A} (hij : i < j) (hd : (p ++ j :: i :: q).Nodup) :
+    LabelledMove (p ++ j :: i :: q).formPerm (p ++ i :: j :: q).formPerm i j := by
+  have rot₁ : (p ++ j :: i :: q) ~r (j :: i :: (q ++ p)) :=
+    List.isRotated_append
+  have rot₂ : (p ++ i :: j :: q) ~r (i :: j :: (q ++ p)) :=
+    List.isRotated_append
+  have hn := rot₁.nodup_iff.mp hd
+  have hn' : (p ++ i :: j :: q).Nodup :=
+    ((List.Perm.swap i j q).append_left p).nodup_iff.mp hd
+  rw [List.formPerm_eq_of_isRotated hd rot₁, List.formPerm_eq_of_isRotated hn' rot₂]
+  refine ⟨hij, List.formPerm_apply_head j i _ hn, ?_⟩
+  have hmap : (q ++ p).map (Equiv.swap i j) = q ++ p := by
+    conv_rhs => rw [← List.map_id (l := q ++ p)]
+    apply List.map_congr_left
+    intro a ha
+    have hai : a ≠ i := fun h => hn.of_cons.notMem (h ▸ ha)
+    have haj : a ≠ j := fun h => hn.notMem (List.mem_cons_of_mem _ (h ▸ ha))
+    exact Equiv.swap_apply_of_ne_of_ne hai haj
+  unfold exchange
+  rw [← formPerm_map_equiv]
+  simp only [List.map_cons, Equiv.swap_apply_right, Equiv.swap_apply_left, hmap]
+
+private inductive WordStep {A : Type*} [LT A] : List A → List A → Prop
+  | rotate (p q : List A) : WordStep (p ++ q) (q ++ p)
+  | swap (p q : List A) {i j : A} (h : i < j) :
+      WordStep (p ++ j :: i :: q) (p ++ i :: j :: q)
+
+private theorem WordStep.perm {A : Type*} [LT A] {l t : List A}
+    (h : WordStep l t) : l.Perm t := by
+  cases h with
+  | rotate => exact List.perm_append_comm
+  | swap p q _ => exact (List.Perm.swap _ _ q).append_left p
+
+private theorem wordPath_of_rotation {A : Type*} [LT A] {l t : List A}
+    (h : l ~r t) : Relation.ReflTransGen WordStep l t := by
+  obtain ⟨n, hn, ht⟩ := List.isRotated_iff_mod.mp h
+  rw [List.rotate_eq_drop_append_take hn] at ht
+  simpa only [List.take_append_drop, ht] using
+    (Relation.ReflTransGen.single (WordStep.rotate (l.take n) (l.drop n)))
+
+private theorem moveZeroLeft {k : ℕ} (p q : List (Fin (k + 1))) :
+    Relation.ReflTransGen WordStep (p.map Fin.succ ++ 0 :: q.map Fin.succ)
+      (0 :: (p ++ q).map Fin.succ) := by
+  induction p using List.reverseRecOn generalizing q with
+  | nil => exact .refl
+  | append_singleton p j ih =>
+    have step := WordStep.swap (p.map Fin.succ) (q.map Fin.succ) (Fin.succ_pos j)
+    simpa only [List.map_append, List.map_cons, List.map_nil, List.append_assoc,
+      List.cons_append, List.nil_append] using
+      (ih (j :: q)).head step
+
+private theorem liftWordStep {k : ℕ} {l t : List (Fin (k + 1))} (h : WordStep l t) :
+    Relation.ReflTransGen WordStep (0 :: l.map Fin.succ) (0 :: t.map Fin.succ) := by
+  cases h with
+  | rotate p q =>
+    have hrot : WordStep
+        ((0 :: p.map Fin.succ) ++ q.map Fin.succ)
+        (q.map Fin.succ ++ 0 :: p.map Fin.succ) := WordStep.rotate _ _
+    simpa only [List.map_append, List.cons_append] using (moveZeroLeft q p).head hrot
+  | swap p q hij =>
+    simpa only [List.map_append, List.map_cons, List.cons_append] using
+      (Relation.ReflTransGen.single (WordStep.swap
+        (0 :: p.map Fin.succ) (q.map Fin.succ) (Fin.succ_lt_succ_iff.mpr hij)))
+
+private theorem exists_map_succ {n : ℕ} {l : List (Fin (n + 1))} (h : 0 ∉ l) :
+    ∃ t : List (Fin n), l = t.map Fin.succ := by
+  induction l with
+  | nil => exact ⟨[], rfl⟩
+  | cons a l ih =>
+    obtain ⟨j, rfl⟩ := Fin.eq_succ_of_ne_zero (fun hzero => h (hzero ▸ List.mem_cons_self))
+    obtain ⟨t, rfl⟩ := ih (fun hm => h (List.mem_cons_of_mem _ hm))
+    exact ⟨j :: t, rfl⟩
+
+private theorem rotateToZero {k : ℕ} {l : List (Fin (k + 2))}
+    (hd : l.Nodup) (hm : ∀ i, i ∈ l) :
+    ∃ t : List (Fin (k + 1)), l ~r (0 :: t.map Fin.succ) ∧
+      t.Nodup ∧ (∀ i, i ∈ t) := by
+  obtain ⟨p, q, rfl⟩ := List.append_of_mem (hm 0)
+  have hrot : (p ++ 0 :: q) ~r (0 :: (q ++ p)) := List.isRotated_append
+  have hn := hrot.nodup_iff.mp hd
+  obtain ⟨t, ht⟩ := exists_map_succ hn.notMem
+  rw [ht] at hrot hn
+  refine ⟨t, hrot, List.Nodup.of_map _ hn.of_cons, fun i => ?_⟩
+  have hmem := hrot.mem_iff.mp (hm i.succ)
+  simpa only [List.mem_cons, Fin.succ_ne_zero, false_or, List.mem_map,
+    Fin.succ_inj, exists_eq_right] using hmem
+
+private theorem fullWord_fin_one {l : List (Fin 1)} (hd : l.Nodup) (h : 0 ∈ l) :
+    l = [0] := by
+  obtain ⟨p, q, rfl⟩ := List.append_of_mem h
+  have hrot : (p ++ 0 :: q) ~r (0 :: (q ++ p)) := List.isRotated_append
+  have hn := (hrot.nodup_iff.mp hd).notMem
+  have hnil : q ++ p = [] := List.eq_nil_iff_forall_not_mem.mpr (fun x => by
+    rwa [Subsingleton.elim x 0])
+  obtain ⟨rfl, rfl⟩ := List.append_eq_nil_iff.mp hnil
+  rfl
+
+/-- Delete the smallest label, lift a path on the other labels, and move the
+smallest label left around the ring to realize rotations of the shorter word. -/
+private theorem fullWord_connected (k : ℕ) (l t : List (Fin (k + 1)))
+    (hl : l.Nodup) (ht : t.Nodup) (hml : ∀ i, i ∈ l) (hmt : ∀ i, i ∈ t) :
+    Relation.ReflTransGen WordStep l t := by
+  induction k with
+  | zero => rw [fullWord_fin_one hl (hml 0), fullWord_fin_one ht (hmt 0)]
+  | succ k ih =>
+    obtain ⟨p, hp, hpd, hpm⟩ := rotateToZero hl hml
+    obtain ⟨q, hq, hqd, hqm⟩ := rotateToZero ht hmt
+    have lift := (ih p q hpd hqd hpm hqm).lift'
+      (fun w => (0 : Fin (k + 2)) :: w.map Fin.succ) (fun _ _ => liftWordStep)
+    exact (wordPath_of_rotation hp).trans (lift.trans (wordPath_of_rotation hq.symm))
+
+private theorem cycleWord_represents (k : ℕ) (l : List (Fin (k + 1)))
+    (hd : l.Nodup) (hm : ∀ i, i ∈ l) :
+    ∃ m : Reduced k, cycleWord k m ~r l := by
+  induction k with
+  | zero =>
+    rw [fullWord_fin_one hd (hm 0)]
+    exact ⟨fun i => Fin.elim0 i, by rfl⟩
+  | succ k ih =>
+    obtain ⟨p, hrot, hpd, hpm⟩ := rotateToZero hd hm
+    obtain ⟨m, hpm'⟩ := ih p hpd hpm
+    let larger := (cycleWord k m).map Fin.succ
+    have hl : larger.length = k + 1 := by simp [larger, cycleWord_length]
+    obtain ⟨n, hn, he⟩ := List.isRotated_iff_mod.mp (hpm'.map Fin.succ)
+    have hn' : n ≤ k + 1 := by simpa [cycleWord_length] using hn
+    have hshift : ∃ d < k + 1, larger.rotate (k + 1 - d) = p.map Fin.succ := by
+      change larger.rotate n = p.map Fin.succ at he
+      by_cases hzero : n = 0
+      · refine ⟨0, by omega, ?_⟩
+        simpa only [Nat.sub_zero, ← hl, List.rotate_length, hzero, List.rotate_zero] using he
+      · refine ⟨k + 1 - n, by omega, ?_⟩
+        rwa [show k + 1 - (k + 1 - n) = n by omega]
+    obtain ⟨d, hd, he⟩ := hshift
+    let a : Reduced (k + 1) := Fin.cases (⟨d, by simpa using hd⟩)
+      (fun i => Fin.cast (Nat.succ_sub_succ_eq_sub k i.val).symm (m i))
+    have ha : tailReduced a = m := by
+      funext i
+      apply Fin.ext
+      rfl
+    refine ⟨a, ?_⟩
+    rw [cycleWord, ha]
+    change (0 :: larger.rotate (k + 1 - d)) ~r l
+    rw [he]
+    exact hrot.symm
+
+private theorem eq_of_rotated_cons {A : Type*} {a : A} {p q : List A}
+    (hd : (a :: p).Nodup) (h : (a :: p) ~r (a :: q)) : p = q := by
+  obtain ⟨n, hn⟩ := h
+  rw [← List.rotate_mod] at hn
+  have hlt : n % (a :: p).length < (a :: p).length := Nat.mod_lt _ (by simp)
+  have hh := congrArg List.head? hn
+  rw [List.head?_rotate hlt, List.getElem?_eq_getElem hlt] at hh
+  have he : (a :: p)[n % (a :: p).length] = (a :: p)[0] := by simpa using hh
+  have hz := hd.getElem_inj_iff.mp he
+  simpa only [hz, List.rotate_zero, List.cons.injEq, true_and] using hn
+
+private theorem cycleWord_injective_of_rotation (k : ℕ) (m μ : Reduced k)
+    (h : cycleWord k m ~r cycleWord k μ) : m = μ := by
+  induction k with
+  | zero => funext i; exact Fin.elim0 i
+  | succ k ih =>
+    have hn := cycleWord_nodup (k + 1) m
+    rw [cycleWord, cycleWord] at h
+    rw [cycleWord] at hn
+    have htail := eq_of_rotated_cons hn h
+    let p := cycleWord k (tailReduced m)
+    let q := cycleWord k (tailReduced μ)
+    let a := k + 1 - (m 0).val
+    let b := k + 1 - (μ 0).val
+    change (p.map Fin.succ).rotate a = (q.map Fin.succ).rotate b at htail
+    rw [← List.map_rotate, ← List.map_rotate] at htail
+    have he := List.map_injective_iff.mpr (Fin.succ_injective (k + 1)) htail
+    have hsmall : tailReduced m = tailReduced μ :=
+      ih _ _ ((show p ~r p.rotate a from ⟨a, rfl⟩).trans
+        (he ▸ (show q ~r q.rotate b from ⟨b, rfl⟩).symm))
+    have hpq : p = q := congrArg (cycleWord k) hsmall
+    rw [← hpq] at he
+    have hp : p.Nodup := cycleWord_nodup k _
+    have hl : p.length = k + 1 := cycleWord_length k _
+    have hpos : p ≠ [] := List.ne_nil_of_length_pos (by omega)
+    have hmod := hp.rotate_congr hpos a b he
+    rw [hl] at hmod
+    have hm : (m 0).val < k + 1 := by simpa using (m 0).isLt
+    have hμ : (μ 0).val < k + 1 := by simpa using (μ 0).isLt
+    have ha : 0 < a ∧ a ≤ k + 1 := by dsimp [a]; omega
+    have hb : 0 < b ∧ b ≤ k + 1 := by dsimp [b]; omega
+    have hab : a = b := by
+      by_cases h₁ : a = k + 1
+      · by_contra h₂
+        rw [h₁, Nat.mod_self, Nat.mod_eq_of_lt (show b < k + 1 by omega)] at hmod
+        omega
+      · have h₂ : b ≠ k + 1 := by
+          intro h₂
+          rw [h₂, Nat.mod_self, Nat.mod_eq_of_lt (show a < k + 1 by omega)] at hmod
+          omega
+        rwa [Nat.mod_eq_of_lt (show a < k + 1 by omega),
+          Nat.mod_eq_of_lt (show b < k + 1 by omega)] at hmod
+    funext i
+    refine Fin.cases ?_ (fun j => ?_) i
+    · apply Fin.ext
+      dsimp [a, b] at hab
+      omega
+    · apply Fin.ext
+      exact congrArg (fun f : Reduced k => (f j).val) hsmall
+
+private theorem reducedCycle_injective {k : ℕ} : Function.Injective (@reducedCycle k) := by
+  intro m μ h
+  cases k with
+  | zero => funext i; exact Fin.elim0 i
+  | succ k =>
+    apply cycleWord_injective_of_rotation
+    have hr := (List.formPerm_eq_formPerm_iff (cycleWord_nodup (k + 1) m)
+      (cycleWord_nodup (k + 1) μ)).mp h
+    rcases hr with hrot | hshort
+    · exact hrot
+    · rw [cycleWord_length] at hshort
+      omega
+
+/-- Every pair of reduced states is connected by directed cyclic descent swaps. -/
+private theorem labelledMove_connected {k : ℕ} (m μ : Reduced k) :
+    Relation.ReflTransGen
+      (fun a b => ∃ i j, LabelledMove (reducedCycle a) (reducedCycle b) i j) m μ := by
+  let R := fun a b : Reduced k => ∃ i j, LabelledMove (reducedCycle a) (reducedCycle b) i j
+  have path := fullWord_connected k (cycleWord k m) (cycleWord k μ)
+    (cycleWord_nodup k m) (cycleWord_nodup k μ) (mem_cycleWord k m) (mem_cycleWord k μ)
+  have preservesLabels {l} (h : Relation.ReflTransGen WordStep (cycleWord k m) l) :
+      (cycleWord k m).Perm l := by
+    induction h with
+    | refl => exact .refl _
+    | tail _ edge ih => exact ih.trans edge.perm
+  suffices ∀ {l}, Relation.ReflTransGen WordStep (cycleWord k m) l →
+      ∀ b : Reduced k, reducedCycle b = l.formPerm → Relation.ReflTransGen R m b by
+    exact this path μ rfl
+  intro l h
+  induction h with
+  | refl =>
+    intro b hb
+    rw [show b = m from reducedCycle_injective hb]
+  | @tail l t prev step ih =>
+    intro b hb
+    have hperm := preservesLabels prev
+    have hd := hperm.nodup_iff.mp (cycleWord_nodup k m)
+    have hm i := hperm.mem_iff.mp (mem_cycleWord k m i)
+    obtain ⟨a, ha⟩ := cycleWord_represents k l hd hm
+    have he : reducedCycle a = l.formPerm :=
+      List.formPerm_eq_of_isRotated (cycleWord_nodup k a) ha
+    have hpa := ih a he
+    cases step with
+    | rotate p q =>
+      have hab : reducedCycle a = reducedCycle b :=
+        he.trans ((List.formPerm_eq_of_isRotated hd List.isRotated_append).trans hb.symm)
+      rwa [← reducedCycle_injective hab]
+    | @swap p q i j hij =>
+      apply hpa.tail
+      exact ⟨i, j, by rw [he, hb]; exact swapAdjacent_labelled p q hij hd⟩
+
 private theorem cycleWord_head (k : ℕ) (m : Reduced k) :
     ∃ l, cycleWord k m = 0 :: l := by
   cases k
@@ -696,6 +959,41 @@ private theorem columnKernel_eq_labelledKernel (m μ : Reduced k)
     simp only [columnWeight, rectangleLabelWeight, Fin.val_castSucc, dite_eq_left i.isLt,
       wrap, Fin.eta]
 
+private theorem sourceTransition_connected
+    (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
+      sourceCoefficient (fun j => n j + rectangle i j) =
+        sourceCoefficient n * sourceCoefficient (rectangle i))
+    (cover : ∀ (m μ : Reduced k) (i : Fin k), i ∈ projectedColumns m μ ↔
+      LabelledMove (reducedCycle m) (reducedCycle μ)
+        i.castSucc ((reducedCycle m).symm i.castSucc))
+    (positive : ∀ m : Reduced k, 0 < sourceCoefficient (liftReduced m))
+    (rectanglePositive : ∀ i : Fin k, 0 < sourceCoefficient (rectangle i))
+    (m μ : Reduced k) :
+    Relation.ReflTransGen (fun a b => 0 < sourceTransition a b) m μ := by
+  classical
+  have weightPositive (i j : Fin (k + 1)) : 0 < rectangleLabelWeight i j := by
+    unfold rectangleLabelWeight
+    split
+    · split
+      · exact rectanglePositive _
+      · exact zero_lt_one
+    · exact zero_lt_one
+  refine Relation.ReflTransGen.mono ?_ m μ (labelledMove_connected m μ)
+  rintro a b ⟨i, j, edge⟩
+  rw [sourceTransition_eq_doob a b rectangleProduct, doob,
+    columnKernel_eq_labelledKernel a b (cover a b)]
+  apply div_pos _ (positive a)
+  apply mul_pos _ (positive b)
+  unfold labelledKernel
+  have hle := Finset.single_le_sum (s := Finset.univ)
+    (f := fun label : Fin (k + 1) × Fin (k + 1) =>
+      if LabelledMove (reducedCycle a) (reducedCycle b) label.1 label.2
+      then rectangleLabelWeight label.1 label.2 else 0)
+    (fun label _ => by split; exacts [(weightPositive _ _).le, le_rfl])
+    (Finset.mem_univ (i, j))
+  rw [ite_eq_left edge] at hle
+  exact (weightPositive i j).trans_le hle
+
 private theorem real_stationary_of_source_identities
     (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
       sourceCoefficient (fun j => n j + rectangle i j) =
@@ -706,9 +1004,7 @@ private theorem real_stationary_of_source_identities
       LabelledMove (reducedCycle m) (reducedCycle μ)
         i.castSucc ((reducedCycle m).symm i.castSucc))
     (positive : ∀ m : Reduced k, 0 < sourceCoefficient (liftReduced m))
-    (rectanglePositive : ∀ i : Fin k, 0 < sourceCoefficient (rectangle i))
-    (connected : ∀ (m μ : Reduced k),
-      Relation.ReflTransGen (fun a b => 0 < sourceTransition a b) m μ) :
+    (rectanglePositive : ∀ i : Fin k, 0 < sourceCoefficient (rectangle i)) :
     let P := fun m μ : Reduced k => (sourceTransition m μ : ℝ)
     let H := fun m : Reduced k => (sourceCoefficient (liftReduced m) : ℝ)
     let w := fun m => H m * H (complement m)
@@ -744,7 +1040,7 @@ private theorem real_stationary_of_source_identities
       reducedCycle_complement, ← labelledKernel_reverse]
   have paths (m μ : Reduced k) : Relation.ReflTransGen (fun a b => 0 < doob Q H a b) m μ := by
     rw [← P_eq]
-    induction connected m μ with
+    induction sourceTransition_connected rectangleProduct cover positive rectanglePositive m μ with
     | refl => exact .refl
     | tail _ h ih => exact ih.tail (Rat.cast_pos.mpr h)
   dsimp only
