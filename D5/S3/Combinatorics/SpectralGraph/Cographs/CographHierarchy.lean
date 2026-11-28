@@ -615,7 +615,7 @@ inductive LeafGrading : ℕ → ℕ → Prop
       (children : ∀ i, LeafGrading (code i) (weight i)) :
       LeafGrading (Encodable.encode (Finset.univ.val.map code)) (∑ i, weight i)
 
-private theorem LeafGrading.node_fintype {I : Type} [Fintype I]
+theorem LeafGrading.node_fintype {I : Type} [Fintype I]
     (arity : 2 ≤ Fintype.card I) (code weight : I → ℕ)
     (children : ∀ i, LeafGrading (code i) (weight i)) :
     LeafGrading (Encodable.encode (Finset.univ.val.map code)) (∑ i, weight i) := by
@@ -625,7 +625,7 @@ private theorem LeafGrading.node_fintype {I : Type} [Fintype I]
   rw [← Multiset.map_map, Multiset.map_univ_val_equiv e.symm] at h
   exact (e.symm.sum_comp weight) ▸ h
 
-private theorem LeafGrading.positive {code n : ℕ} (h : LeafGrading code n) : 0 < n := by
+theorem LeafGrading.positive {code n : ℕ} (h : LeafGrading code n) : 0 < n := by
   induction h with
   | leaf => exact Nat.one_pos
   | @node k arity code weight children ih =>
@@ -868,7 +868,7 @@ inductive CodeOccurs (pattern : ℕ) : ℕ → Prop
   | child {codes : Multiset ℕ} {c : ℕ} (hc : c ∈ codes) (ho : CodeOccurs pattern c) :
       CodeOccurs pattern (Encodable.encode codes)
 
-private theorem codeOccurs_encode {pattern : ℕ} {codes : Multiset ℕ} :
+theorem codeOccurs_encode {pattern : ℕ} {codes : Multiset ℕ} :
     CodeOccurs pattern (Encodable.encode codes) ↔
       Encodable.encode codes = pattern ∨ ∃ c ∈ codes, CodeOccurs pattern c := by
   constructor
