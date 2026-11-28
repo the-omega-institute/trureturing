@@ -19,7 +19,7 @@ Section 3 and Appendix D. Energies and extracted work are in units of kT. -/
 
 compile_only_with_mathlib
 
-@[expose] public section
+public section
 
 set_option autoImplicit false
 
@@ -90,8 +90,10 @@ def Cycle.work (cycle : Cycle X) (x y : X) : ℝ := cycle.energy y - cycle.energ
 private def Cycle.tilt (cycle : Cycle X) (t : ℝ) : Matrix X X ℝ :=
   fun x y => cycle.kernel x y * Real.exp (t * cycle.work x y)
 
+universe u
+
 /-- A list of successor states, indexed by the number of cycles. -/
-def Path (X : Type*) : ℕ → Type _
+def Path (X : Type u) : ℕ → Type u
   | 0 => PUnit
   | n + 1 => X × Path X n
 
@@ -196,7 +198,8 @@ def tapeCycles (stages : List (Cycle (B × R))) : List B → List (Cycle (B × R
   | [] => []
   | b :: tape => loadBlock b :: stages ++ tapeCycles stages tape
 
-private def tapeTransfer (t : ℝ) (stages : List (Cycle (B × R))) (tape : List B) :
+/-- The transfer matrix on retained memories for an ordered list of tape blocks. -/
+def tapeTransfer (t : ℝ) (stages : List (Cycle (B × R))) (tape : List B) :
     Matrix R R ℝ :=
   (tape.map (blockRestriction (cycleProduct t stages))).prod
 
@@ -207,14 +210,14 @@ private theorem tapeCycles_mulVec (t : ℝ) (stages : List (Cycle (B × R)))
   induction tape generalizing x with
   | nil => simp [tapeCycles, cycleProduct, tapeTransfer]
   | cons b tape ih =>
-    change ((loadBlock b).tilt t * cycleProduct t (stages ++ tapeCycles stages tape) *ᵥ
+    change (((loadBlock (R := R) b).tilt t * cycleProduct t (stages ++ tapeCycles stages tape)) *ᵥ
       (fun z => f z.2)) x =
       ((blockRestriction (cycleProduct t stages) b * tapeTransfer t stages tape) *ᵥ f) x.2
     have happend : cycleProduct t (stages ++ tapeCycles stages tape) =
         cycleProduct t stages * cycleProduct t (tapeCycles stages tape) := by
       simp [cycleProduct, List.prod_append]
     rw [happend, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-    have hload (g : B × R → ℝ) : ((loadBlock b).tilt t *ᵥ g) x = g (b, x.2) := by
+    have hload (g : B × R → ℝ) : ((loadBlock (R := R) b).tilt t *ᵥ g) x = g (b, x.2) := by
       simp [Matrix.mulVec, dotProduct, Cycle.tilt, Cycle.work, loadBlock, ite_mul]
     rw [hload]
     simp only [Matrix.mulVec, dotProduct] at ih ⊢
@@ -242,7 +245,7 @@ theorem physical_pathSum (t : ℝ) (stages : List (Cycle (B × R))) (tape : List
     (∑ p, tapePathProbability stages tape initialBlock μ p *
       Real.exp (t * tapePathWork stages tape initialBlock p)) =
       μ ⬝ᵥ (tapeTransfer t stages tape *ᵥ (1 : R → ℝ)) := by
-  rw [tapePathProbability, tapePathWork]
+  simp only [tapePathProbability, tapePathWork]
   rw [initialPathSum_eq t (tapeCycles stages tape) (fun u => (initialBlock, u)) μ]
   simp only [dotProduct]
   exact Finset.sum_congr rfl fun u _ => congrArg (μ u * ·)
@@ -313,7 +316,8 @@ private theorem cascade_stochastic_diagonal (stages : List (Ratchet X)) :
         mul_le_mul hdiag (ih.2 x) (cascadeFloor_pos stages).le (hT.1 _ _)
       _ ≤ (T * K) x x := by
         rw [Matrix.mul_apply]
-        exact Finset.single_le_sum (fun y _ => mul_nonneg (hT.1 _ _) (ih.1.1 _ _))
+        exact Finset.single_le_sum (f := fun y => T x y * K y x)
+          (fun y _ => mul_nonneg (hT.1 x y) (ih.1.1 y x))
           (Finset.mem_univ x)
 
 variable [Fintype B] [Fintype R] [DecidableEq B] [DecidableEq R]
@@ -321,23 +325,26 @@ variable [Fintype B] [Fintype R] [DecidableEq B] [DecidableEq R]
 private theorem transfer_nonneg_colSum [Nonempty R] (K : Matrix (B × R) (B × R) ℝ)
     (hK : K ∈ Matrix.colStochastic ℝ (B × R)) (δ : ℝ) (hδ : 0 ≤ δ)
     (hdiag : ∀ z, δ ≤ K z z) (tape : List B) :
-    let λ := (Fintype.card B : ℝ) - ((Fintype.card B : ℝ) - 1) * δ
+    let bound := (Fintype.card B : ℝ) - ((Fintype.card B : ℝ) - 1) * δ
     let T := (tape.map (blockRestriction K)).prod
-    (∀ u v, 0 ≤ T u v) ∧ ∀ v, (∑ u, T u v) ≤ λ ^ tape.length := by
+    (∀ u v, 0 ≤ T u v) ∧ ∀ v, (∑ u, T u v) ≤ bound ^ tape.length := by
   induction tape with
   | nil =>
-    refine ⟨fun u v => by simp [Matrix.one_apply], fun v => ?_⟩
-    change (∑ u, (1 : Matrix R R ℝ) u v) ≤ _ ^ (0 : ℕ)
-    simp [Matrix.one_apply]
+    refine ⟨fun u v => ?_, fun v => ?_⟩
+    · change 0 ≤ (1 : Matrix R R ℝ) u v
+      rw [Matrix.one_apply]
+      split <;> norm_num
+    · change (∑ u, (1 : Matrix R R ℝ) u v) ≤ _ ^ (0 : ℕ)
+      simp [Matrix.one_apply]
   | cons b tape ih =>
-    let λ := (Fintype.card B : ℝ) - ((Fintype.card B : ℝ) - 1) * δ
+    let bound := (Fintype.card B : ℝ) - ((Fintype.card B : ℝ) - 1) * δ
     let A := blockRestriction K b
     let T := (tape.map (blockRestriction K)).prod
     change (∀ u v, 0 ≤ (A * T) u v) ∧
-      ∀ v, (∑ u, (A * T) u v) ≤ λ ^ (tape.length + 1)
+      ∀ v, (∑ u, (A * T) u v) ≤ bound ^ (tape.length + 1)
     have hA (u v : R) : 0 ≤ A u v := Finset.sum_nonneg fun c _ => hK.1 _ _
-    have hcol (v : R) : (∑ u, A u v) ≤ λ := blockRestriction_colSum_le hK hδ hdiag b v
-    have hλ : 0 ≤ λ :=
+    have hcol (v : R) : (∑ u, A u v) ≤ bound := blockRestriction_colSum_le hK hδ hdiag b v
+    have hbound : 0 ≤ bound :=
       (Finset.sum_nonneg fun u _ => hA u (Classical.choice ‹Nonempty R›)).trans (hcol _)
     refine ⟨fun u v => Finset.sum_nonneg fun j _ => mul_nonneg (hA u j) (ih.1 j v),
       fun v => ?_⟩
@@ -345,10 +352,10 @@ private theorem transfer_nonneg_colSum [Nonempty R] (K : Matrix (B × R) (B × R
     rw [Finset.sum_comm]
     simp only [← Finset.sum_mul]
     calc
-      _ ≤ ∑ j, λ * T j v :=
+      _ ≤ ∑ j, bound * T j v :=
         Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_right (hcol j) (ih.1 j v)
-      _ = λ * ∑ j, T j v := (Finset.mul_sum ..).symm
-      _ ≤ λ * λ ^ tape.length := mul_le_mul_of_nonneg_left (ih.2 v) hλ
+      _ = bound * ∑ j, T j v := (Finset.mul_sum ..).symm
+      _ ≤ bound * bound ^ tape.length := mul_le_mul_of_nonneg_left (ih.2 v) hbound
       _ = _ := by rw [pow_succ']
 
 /-- The dimensionless mean work of the normalized physical finite path law. -/
@@ -361,13 +368,13 @@ def meanWork (stages : List (Cycle (B × R))) (tape : List B) (initialBlock : B)
 theorem meanWork_le [Nonempty R] (stages : List (Ratchet (B × R))) (tape : List B)
     (initialBlock : B) (μ : R → ℝ) (hμ : ∀ u, 0 ≤ μ u) (hμsum : ∑ u, μ u = 1)
     (hB : 1 < Fintype.card B) :
-    let λ := (Fintype.card B : ℝ) - ((Fintype.card B : ℝ) - 1) * cascadeFloor stages
-    1 ≤ λ ∧ λ < (Fintype.card B : ℝ) ∧
+    let bound := (Fintype.card B : ℝ) - ((Fintype.card B : ℝ) - 1) * cascadeFloor stages
+    1 ≤ bound ∧ bound < (Fintype.card B : ℝ) ∧
       meanWork (stages.map Ratchet.toCycle) tape initialBlock μ ≤
-        Real.log (Fintype.card R : ℝ) + (tape.length : ℝ) * Real.log λ := by
+        Real.log (Fintype.card R : ℝ) + (tape.length : ℝ) * Real.log bound := by
   let δ := cascadeFloor stages
   let M : ℝ := Fintype.card B
-  let λ := M - (M - 1) * δ
+  let bound := M - (M - 1) * δ
   let cycles := stages.map Ratchet.toCycle
   let K := cycleProduct 1 cycles
   have hK := cascade_stochastic_diagonal stages
@@ -375,11 +382,13 @@ theorem meanWork_le [Nonempty R] (stages : List (Ratchet (B × R))) (tape : List
   have hδone : δ ≤ 1 :=
     (hK.2 (initialBlock, Classical.choice ‹Nonempty R›)).trans
       (Matrix.le_one_of_mem_colStochastic hK.1)
-  have hM : 1 < M := by exact_mod_cast hB
-  have hλ : 1 ≤ λ := by
+  have hM : 1 < M := by
+    change (1 : ℝ) < (Fintype.card B : ℝ)
+    exact_mod_cast hB
+  have hbound : 1 ≤ bound := by
     change 1 ≤ M - (M - 1) * δ
     nlinarith [mul_nonneg (sub_nonneg.mpr hM.le) (sub_nonneg.mpr hδone)]
-  refine ⟨hλ, sub_lt_self _ (mul_pos (sub_pos.mpr hM) hδ), ?_⟩
+  refine ⟨hbound, sub_lt_self _ (mul_pos (sub_pos.mpr hM) hδ), ?_⟩
   let T := tapeTransfer 1 cycles tape
   have hT := transfer_nonneg_colSum K hK.1 δ hδ.le hK.2 tape
   have hμle (u : R) : μ u ≤ 1 := by
@@ -388,30 +397,32 @@ theorem meanWork_le [Nonempty R] (stages : List (Ratchet (B × R))) (tape : List
   have hmoment :
       (∑ p, tapePathProbability cycles tape initialBlock μ p *
         Real.exp (tapePathWork cycles tape initialBlock p)) ≤
-        (Fintype.card R : ℝ) * λ ^ tape.length := by
+        (Fintype.card R : ℝ) * bound ^ tape.length := by
     rw [show (∑ p, tapePathProbability cycles tape initialBlock μ p *
         Real.exp (tapePathWork cycles tape initialBlock p)) =
-        μ ⬝ᵥ (T *ᵥ (1 : R → ℝ)) by simpa [T] using
-          physical_pathSum 1 cycles tape initialBlock μ]
+        μ ⬝ᵥ (T *ᵥ (1 : R → ℝ)) by
+          simpa only [one_mul, T] using (physical_pathSum 1 cycles tape initialBlock μ)]
     simp only [dotProduct, Matrix.mulVec, Pi.one_apply, mul_one]
     calc
       _ ≤ ∑ u, ∑ v, T u v := Finset.sum_le_sum fun u _ =>
         mul_le_of_le_one_left (Finset.sum_nonneg fun v _ => hT.1 u v) (hμle u)
       _ = ∑ v, ∑ u, T u v := Finset.sum_comm
-      _ ≤ ∑ _v : R, λ ^ tape.length := Finset.sum_le_sum fun v _ => hT.2 v
+      _ ≤ ∑ _v : R, bound ^ tape.length := Finset.sum_le_sum fun v _ => hT.2 v
       _ = _ := by simp [nsmul_eq_mul]
-  have hJensen := Real.convexOn_exp.map_sum_le
-    (s := Finset.univ) (w := tapePathProbability cycles tape initialBlock μ)
+  have hJensen := ConvexOn.map_sum_le convexOn_exp
+    (t := Finset.univ) (w := tapePathProbability cycles tape initialBlock μ)
     (p := tapePathWork cycles tape initialBlock)
     (fun p _ => mul_nonneg (hμ p.1) (pathProbability_nonneg _ _ _))
     (by rw [tapePathProbability_sum, hμsum])
     (fun _ _ => Set.mem_univ _)
-  have hcard : (0 : ℝ) < Fintype.card R := by exact_mod_cast Fintype.card_pos
+  have hcard : (0 : ℝ) < Fintype.card R := by
+    exact_mod_cast (Fintype.card_pos (α := R))
+  change meanWork cycles tape initialBlock μ ≤ _ + (tape.length : ℝ) * Real.log bound
   apply Real.exp_le_exp.mp
   rw [Real.exp_add, Real.exp_log hcard, Real.exp_nat_mul,
-    Real.exp_log (zero_lt_one.trans_le hλ)]
-  exact (by simpa only [smul_eq_mul, meanWork] using hJensen :
-    Real.exp (meanWork cycles tape initialBlock μ) ≤ _).trans hmoment
+    Real.exp_log (zero_lt_one.trans_le hbound)]
+  simp only [smul_eq_mul] at hJensen
+  exact hJensen.trans hmoment
 
 end FixedEngine
 
