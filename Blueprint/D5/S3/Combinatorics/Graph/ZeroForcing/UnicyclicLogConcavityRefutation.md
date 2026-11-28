@@ -10,7 +10,7 @@ $$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], \forall (G : \oper
 
 *Formalization.* `D5/S3/Combinatorics/Graph/ZeroForcing/UnicyclicLogConcavityRefutation.claim` (`✓ std3`).
 
-*Citation.* Sanjay Mukherjee; Papi Ray (2026). *On the connected zero forcing polynomial of finite trees*. DOI: [10.48550/arXiv.2611.10985](https://doi.org/10.48550/arXiv.2611.10985). URL: <https://arxiv.org/abs/2611.10985v1>.
+*Citation.* Sanjay Mukherjee; Papi Ray (2026). *On the connected zero forcing polynomial of finite trees*. URL: <https://arxiv.org/html/2611.10985v2#S6.Thmtheorem2>.
 
 *Commentary.*
 
@@ -24,7 +24,7 @@ $$\neg claim$$
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Sanjay Mukherjee; Papi Ray (2026). *On the connected zero forcing polynomial of finite trees*. DOI: [10.48550/arXiv.2611.10985](https://doi.org/10.48550/arXiv.2611.10985). URL: <https://arxiv.org/abs/2611.10985v1>.
+*Acknowledgement.* Sanjay Mukherjee; Papi Ray (2026). *On the connected zero forcing polynomial of finite trees*. URL: <https://arxiv.org/html/2611.10985v2#S6.Thmtheorem2>.
 
 *Commentary.*
 
