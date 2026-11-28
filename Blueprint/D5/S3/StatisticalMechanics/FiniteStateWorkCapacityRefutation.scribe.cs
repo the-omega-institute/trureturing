@@ -149,7 +149,10 @@ internal sealed class FiniteStateWorkCapacityRefutationDocument : IScribeDocumen
                     "This is the negation of the Section 9 existential for finite alphabets of size at "
                     + "least two, positive segment lengths and positive memory budgets. On any constant "
                     + "tape, the fixed-engine liminf is at most its limsup, which is strictly below log q. "
-                    + "That tape has capacity log q."))), DescribeRole.Theorem))));
+                    + "That tape has capacity log q."))), DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("merhav-2026-fixed-engine-capacity"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Model(string id, string handle, string title, Formula body, string scope) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + "." + handle),

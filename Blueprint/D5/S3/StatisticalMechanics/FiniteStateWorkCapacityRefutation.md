@@ -162,6 +162,10 @@ $$\neg (\exists A:\operatorname{Type} [\operatorname{Fintype}\left(A\right)] [\o
 
 *Proof.* Machine-checked in Lean as `D5/S3/StatisticalMechanics/FiniteStateWorkCapacityRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/merhav-2026-fixed-engine-capacity` (refuted) by `D5/S3/StatisticalMechanics/FiniteStateWorkCapacityRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"merhav-2026-fixed-engine-capacity","declaration_gid":"D5/S3/StatisticalMechanics/FiniteStateWorkCapacityRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Neri Merhav (2026). *Universal Work Extraction from Individual Sequences by Finite–State Information Engines*. URL: <https://arxiv.org/abs/2611.33984v1>.
