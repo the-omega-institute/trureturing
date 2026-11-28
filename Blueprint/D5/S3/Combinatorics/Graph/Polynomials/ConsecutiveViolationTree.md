@@ -60,6 +60,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Polynomials/ConsecutiveViolationTree.
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/ConsecutiveViolationTree.exists_tree_consecutive_violations` (`✓ std3`). ∎
 
+*Resolves.* `Problems/bautista-ramos-guillen-galvan-gomez-salgado-2026-consecutive-violations` (proved) by `D5/S3/Combinatorics/Graph/Polynomials/ConsecutiveViolationTree.exists_tree_consecutive_violations`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"bautista-ramos-guillen-galvan-gomez-salgado-2026-consecutive-violations","declaration_gid":"D5/S3/Combinatorics/Graph/Polynomials/ConsecutiveViolationTree.exists_tree_consecutive_violations","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* César Bautista-Ramos, Carlos Guillén-Galván, Paulino Gómez-Salgado (2026). *Linear recurrences for non-log-concave independence polynomials of trees*. DOI: [10.1007/s00373-026-03054-4](https://doi.org/10.1007/s00373-026-03054-4). URL: <https://arxiv.org/abs/2603.14204v1>.

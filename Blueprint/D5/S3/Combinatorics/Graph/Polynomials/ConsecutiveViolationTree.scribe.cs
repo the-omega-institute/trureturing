@@ -26,12 +26,16 @@ internal sealed class ConsecutiveViolationTreeDocument : IScribeDocumentDefiniti
                 DescribeRole.Theorem, AssessedProvenance.FromLiterature(Paper)),
             Node("result", "exists_tree_consecutive_violations", "Arbitrarily many consecutive violations",
                 "For every positive natural K there exist a finite simple tree G and a natural b with 0<b and b+K−1<α(G), such that a(b+h)^2<a(b+h−1)a(b+h+1) for every h in Fin K, where a(i) counts the independent vertex sets of size i and α(G) is their largest possible size. Choose l=15·5^K and take one copy count m large enough for simultaneous determinant positivity and the index bound. Reverse the block of reflected indices to obtain the stated increasing block of original indices.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Paper))),
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Paper),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("bautista-ramos-guillen-galvan-gomez-salgado-2026-consecutive-violations"),
+                    ResolutionKind.Proved))),
         []));
 
     private static DocumentBlock Node(string id, string declaration, string title, string prose,
-        DescribeRole role, AssessedProvenance? provenance = null) => Describe.Lean(
+        DescribeRole role, AssessedProvenance? provenance = null,
+        OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
             DescribeId.Create("consecutive-violation-tree-" + id), DeclarationHandle.Create(Prefix + declaration),
             H(title), StatementSource.WithoutFormula(), provenance ?? AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, resolution);
 }
