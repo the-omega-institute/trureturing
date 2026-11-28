@@ -117,10 +117,12 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
       readouts := #[
         { path := #["body", "body", "body", "body", "body",
             "fn", "arg", "fn", "arg", "arg", "fn"]
-          stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false },
+          stateBinder := 0, functionOperand := true,
+          stateOperand := none, booleanPredicate := false },
         { path := #["body", "body", "body", "body", "body",
             "fn", "arg", "arg", "arg", "fn"]
-          stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
+          stateBinder := 0, functionOperand := true,
+          stateOperand := none, booleanPredicate := false }] }
     continuation := .unknown
     familyRecord := none
     options := #[] }
