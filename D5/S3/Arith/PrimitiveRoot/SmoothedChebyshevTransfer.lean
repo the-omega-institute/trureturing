@@ -48,11 +48,12 @@ private theorem ramp_integral {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hnx : (n : ℝ
     rw [uIcc_of_le hnx] at ht
     exact ramp_eq_affine (by omega) ht.1
   rw [he, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_sub (intervalIntegral.intervalIntegrable_id.div_const _) intervalIntegrable_const,
+    intervalIntegral.integral_sub (intervalIntegral.intervalIntegrable_id.div_const _)
+      intervalIntegrable_const,
     intervalIntegral.integral_div, integral_id, intervalIntegral.integral_const]
   simp only [smul_eq_mul, mul_one]
   field_simp [hn0.ne']
-  <;> ring
+  ring
 
 private theorem part_eq_fixed_sum {x t : ℝ} (ht : 1 ≤ t) (htx : t ≤ x) :
     mangoldtPart t = ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, mangoldtRamp n t := by
@@ -84,7 +85,6 @@ private theorem log_moment {x : ℝ} (hx : 1 ≤ x) :
         (Real.hasDerivAt_log ht0)).sub (((hasDerivAt_id t).pow 2).div_const 4) using 1
       · ext u
         simp only [Pi.mul_apply, Pi.sub_apply, Pi.pow_apply, id_eq]
-        ring
       · simp only [Pi.pow_apply, id_eq]
         norm_num
         field_simp [ht0]
@@ -148,7 +148,7 @@ theorem psi1_div_sub_half_eq_integrated_U {x : ℝ} (hx : 1 ≤ x) :
     rw [ramp_eq_affine (by omega)
       ((Nat.le_floor_iff hx0.le).mp (Finset.mem_Icc.mp hn).2)]
     field_simp [hx0.ne', hn0]
-    <;> ring
+    ring
   dsimp only [s] at hs ⊢
   have hsmooth :
       (-(x * Real.log x) + (1 + Real.eulerMascheroniConstant) * x) -
@@ -156,7 +156,7 @@ theorem psi1_div_sub_half_eq_integrated_U {x : ℝ} (hx : 1 ≤ x) :
         (1 + Real.eulerMascheroniConstant) * ((x ^ 2 - 1) / 2)) -
       (3 / 2 + Real.eulerMascheroniConstant) / x = -x / 2 := by
     field_simp [hx0.ne']
-    <;> ring
+    ring
   linear_combination -hs - hsmooth
 
 end D5.S3.Arith.PrimitiveRoot.SmoothedChebyshevTransfer
