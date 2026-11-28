@@ -36,6 +36,14 @@ internal sealed class C48MixedPrimarySpectrumDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text("Subtracting C changes the eigenvalue on B*P to −48175/4. The eigenvalues on D*R and the common kernel are 325/8 and −3/8."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("c48-jacobi-four-form-bracket-gram"),
+                DeclarationHandle.Create(Source + "bracketGram_eq_jacobiFourForm_polynomial"),
+                H("Recovering the bracket Gram operator"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For the normalized Jacobi four-form operator F = −(Q − C), the Ward contractions give C = (8/88941)(F + (325/8)Id)(F − (3/8)Id). The two factors kill the D* image and the common kernel, respectively, and the polynomial acts by 104725/8 on the B* image."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("c48-mixed-primary-jacobi-full-rank"),
                 DeclarationHandle.Create(Source + "jacobi_full_rank_c48"),
                 H("Exact Jacobi rank"),

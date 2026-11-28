@@ -355,6 +355,40 @@ theorem jacobi_eigenspaces :
   diagonal_eigenspaces hs w _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
     (jacobi_block_action hs w)
 
+/-- The normalized Jacobi four-form operator recovers the bracket Gram by spectral interpolation. -/
+theorem bracketGram_eq_jacobiFourForm_polynomial :
+    bracketGram hn B = (8 / 88941 : ℂ) •
+      ((-jacobiOperator hn t B D) + (325 / 8 : ℂ) • LinearMap.id).comp
+        ((-jacobiOperator hn t B D) - (3 / 8 : ℂ) • LinearMap.id) := by
+  let F := -jacobiOperator hn t B D
+  have hplus : F + (325 / 8 : ℂ) • LinearMap.id =
+      (23 / 25 : ℂ) • bracketGram hn B - weightFiveGram hn t D +
+        (41 : ℂ) • LinearMap.id := by
+    dsimp only [F, jacobiOperator]
+    module
+  have hminus : F - (3 / 8 : ℂ) • LinearMap.id =
+      (23 / 25 : ℂ) • bracketGram hn B - weightFiveGram hn t D := by
+    dsimp only [F, jacobiOperator]
+    module
+  have hK (u : E) : bracketGram hn B (bracketGram hn B u) = τ • bracketGram hn B u := by
+    simp only [bracketGram, LinearMap.comp_apply, bracket_adjoint w, map_smul]
+  have hL (u : E) :
+      weightFiveGram hn t D (weightFiveGram hn t D u) = (41 : ℂ) • weightFiveGram hn t D u := by
+    simp only [weightFiveGram, LinearMap.comp_apply, weightFive_adjoint w, map_smul]
+  have hKL (u : E) : bracketGram hn B (weightFiveGram hn t D u) = 0 := by
+    simp only [bracketGram, weightFiveGram, LinearMap.comp_apply, reverse_mixed_adjoint hs w, map_zero]
+  have hLK (u : E) : weightFiveGram hn t D (bracketGram hn B u) = 0 := by
+    simp only [bracketGram, weightFiveGram, LinearMap.comp_apply, mixed_adjoint w, map_zero]
+  change bracketGram hn B = (8 / 88941 : ℂ) •
+    (F + (325 / 8 : ℂ) • LinearMap.id).comp (F - (3 / 8 : ℂ) • LinearMap.id)
+  rw [hplus, hminus]
+  apply LinearMap.ext
+  intro u
+  simp only [LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.add_apply,
+    LinearMap.sub_apply, LinearMap.id_apply, map_sub, map_smul,
+    hK, hL, hKL, hLK, smul_zero, sub_zero, zero_sub]
+  module
+
 omit hs in
 /-- The weight-five map is split surjective, with right inverse D*/41. -/
 theorem weightFive_rightInverse :
@@ -525,6 +559,7 @@ theorem weightFive_scalar_c48 [FiniteDimensional ℂ R] (hp : ModePairings ope t
 #print axioms operator_factorizations
 #print axioms mixed_eigenspaces
 #print axioms jacobi_eigenspaces
+#print axioms bracketGram_eq_jacobiFourForm_polynomial
 #print axioms ward_eigenspace_dimensions
 #print axioms jacobi_full_rank_c48
 #print axioms weightFive_scalar_c48
