@@ -10,6 +10,8 @@ import OmegaMath.Analysis.LinearMomentWindow
 
 set_option autoImplicit false
 
+/-! Signed factorial moments select a good scale in a uniform linear window. -/
+
 open Filter Nat Real Set MeasureTheory Topology
 
 /-- Exponential envelopes and signed factorial moments give a linear second-scale
