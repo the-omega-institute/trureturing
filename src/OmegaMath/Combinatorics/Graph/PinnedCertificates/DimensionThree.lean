@@ -200,22 +200,43 @@ def data : Data earlySizes 2 1 where
   correction := 1 / 100000
   threshold := (1551 / 1250)
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+-- Check the finite sum of rational flow coordinates at every fresh prefix.
+private theorem balance_coordinates :
+    ∀ p k,
+      (∑ r, data.flow p r k) - (∑ r, data.flow r p k) -
+        (∑ s, ∑ x, if Data.branchMatches p s x then (data.spoke s x).1 k else 0) = 0 := by
+  decide +kernel
 
+private theorem balance (p : Fresh (sizes earlySizes 1)) : data.freshDivergence p = 0 := by
+  funext k
+  rw [Pi.zero_apply, Data.freshDivergence_apply]
+  exact balance_coordinates p k
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+-- The triangle check enumerates the finite equality patterns.
 /-- Every local rational condition, including all old-clique triangles. -/
 theorem certificate : data.Certificate := by
-  constructor <;> decide
+  constructor <;> first | exact balance | decide +kernel
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+-- Reduce the finite exact rational sums in the kernel.
 /-- Exact totals for pairing, mass upper bound and old-divergence energy. -/
 theorem totals :
     data.numerator = (31022638880763081 / 25000000000000000) ∧
     data.massCap = (10000022861 / 10000000000) ∧
-    data.energy = (349641321141 / 250000000000) := by decide
+    data.energy = (349641321141 / 250000000000) := by decide +kernel
+
+@[simp] theorem threshold_eq : (data.threshold : ℝ) = (1551 / 1250 : ℝ) := by
+  change ((1551 / 1250 : ℚ) : ℝ) = _
+  norm_num
 
 theorem corrected_comparison :
     ((1551 / 1250) : ℝ) < ((data.numerator : ℝ) - data.correction) /
       ((data.massCap : ℝ) + data.correction) :=
-  certificate.corrected_ratio
+  threshold_eq ▸ certificate.corrected_ratio
 
 end SimpleGraph.PinnedSimplex.LastBlock.DimensionThree

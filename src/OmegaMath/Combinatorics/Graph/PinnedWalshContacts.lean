@@ -43,7 +43,7 @@ instance indexNonempty (d : ℕ) : Nonempty (Index d) := ⟨origin d⟩
 
 @[simp] theorem card_index (d : ℕ) : Fintype.card (Index d) = 2 ^ d := by
   induction d with
-  | zero => simp [Index]
+  | zero => exact Fintype.card_unique (α := Unit)
   | succ d ih =>
     change Fintype.card (Bool × Index d) = _
     simp [ih, pow_succ, Nat.mul_comm]
@@ -87,22 +87,24 @@ theorem row_inner (d : ℕ) (i j : Index d) :
   | zero =>
     cases i
     cases j
-    simp [Index, entry]
+    change (∑ _ : Unit, (1 : ℝ) * 1) = ((if () = () then 2 ^ (0 : ℕ) else 0 : ℕ) : ℝ)
+    simp [Fintype.card_unique]
   | succ d ih =>
     rcases i with ⟨b, i⟩
     rcases j with ⟨c, j⟩
-    change (∑ a : Bool × Index d, _) = _
+    change (∑ a : Bool × Index d, _) =
+      ((if (b, i) = (c, j) then 2 ^ (d + 1) else 0 : ℕ) : ℝ)
     cases b <;> cases c <;>
       simp [Fintype.sum_prod_type, Fintype.sum_bool, entry, Finset.sum_neg_distrib, ih,
         pow_succ, Nat.cast_mul, mul_neg, neg_mul, Prod.mk.injEq]
-    all_goals first | (split_ifs <;> ring) | ring
+    all_goals (split_ifs <;> ring)
 
 /-- Nonconstant columns are centered over all row labels. -/
 theorem column_sum (d : ℕ) (a : Index d) (ha : a ≠ origin d) :
     ∑ i, entry d i a = 0 := by
   have h := row_inner d (origin d) a
   simp only [entry_origin, one_mul, if_neg (Ne.symm ha)] at h
-  simpa only [entry_symm d a] using h
+  simpa only [entry_symm d a, Nat.cast_zero] using h
 
 abbrev Column (d : ℕ) := {a : Index d // a ≠ origin d}
 abbrev Coordinates (d : ℕ) := (Column d × Column d) × Bool
@@ -152,7 +154,6 @@ theorem halfDiff_square_sum (d : ℕ) {i j : Index d} (hij : i ≠ j) :
   rw [← Finset.sum_div, Finset.sum_sub_distrib,
     sum_columns d (fun a => entry d i a * entry d j a)]
   simp [row_inner, hij, card_column]
-  ring
 
 /-- The exact integer number of differing nonconstant character columns. -/
 theorem row_difference_count (d : ℕ) {i j : Index d} (hij : i ≠ j) :
@@ -166,7 +167,8 @@ theorem row_difference_count (d : ℕ) {i j : Index d} (hij : i ≠ j) :
   simp_rw [he] at h
   have h' : (∑ a : Column d, if entry d i a ≠ entry d j a then (1 : ℝ) else 0) =
       (Finset.univ.filter (fun a : Column d => entry d i a ≠ entry d j a)).card := by
-    simp [Finset.sum_filter]
+    rw [← Finset.sum_filter]
+    simp
   rw [h'] at h
   exact_mod_cast (show (2 : ℝ) *
     (Finset.univ.filter (fun a : Column d => entry d i a ≠ entry d j a)).card =
@@ -180,9 +182,9 @@ def coefficient (d : ℕ) (b : Bool) (i : Index d) (a : Coordinates d) : ℝ :=
 theorem coefficient_sign (d : ℕ) (b : Bool) (i : Index d) (a : Coordinates d) :
     coefficient d b i a = 1 ∨ coefficient d b i a = -1 := by
   rcases a with ⟨⟨a, c⟩, e⟩
-  cases b <;> cases e <;> simp only [coefficient, sign, if_true, if_false, one_mul,
-    neg_one_mul]
-  all_goals rcases entry_sign d i _ with h | h <;> simp [h]
+  rcases entry_sign d i a.val with ha | ha <;>
+    rcases entry_sign d i c.val with hc | hc <;>
+      cases b <;> cases e <;> simp [coefficient, sign, ha, hc]
 
 theorem coefficient_sum (d : ℕ) (b : Bool) (a : Coordinates d) :
     ∑ i, coefficient d b i a = 0 := by
@@ -195,12 +197,14 @@ theorem coefficient_power_sum {p : ℝ} (d : ℕ) (b : Bool) (i : Index d) :
   have h (a : Coordinates d) : |coefficient d b i a| ^ p = 1 := by
     rcases coefficient_sign d b i a with h | h <;> simp [h]
   simp [h]
+  ring
 
 theorem coefficient_square_sum (d : ℕ) (b : Bool) (i : Index d) :
     ∑ a, coefficient d b i a * coefficient d b i a =
       2 * ((2 ^ d : ℕ) - 1 : ℝ) ^ 2 := by
   have h := coefficient_power_sum (p := (2 : ℝ)) d b i
-  simpa only [Real.rpow_two, sq_abs, pow_two] using h
+  simp only [Real.rpow_two, sq_abs] at h
+  simpa only [pow_two] using h
 
 theorem coefficient_cross_sum (d : ℕ) (i j : Index d) :
     ∑ a, coefficient d false i a * coefficient d true j a = 0 := by
@@ -242,7 +246,7 @@ theorem coefficient_mix_power (d : ℕ) (p a b : ℝ) (i j : Index d) :
       sign_pair_power p a b (entry d i x) (entry d j y)
         (entry_sign d i x) (entry_sign d j y)
   simp only [Fintype.sum_prod_type, he, Finset.sum_const, Finset.card_univ,
-    nsmul_eq_mul, card_column]
+    nsmul_eq_mul, Fintype.card_prod, Nat.cast_mul, card_column]
   ring
 
 /-- The two row-difference supports have product counts in the shared coordinates. -/
@@ -279,6 +283,13 @@ theorem half_difference_mix_power {p : ℝ} (hp : 0 < p) (d : ℕ)
   simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul]
   rw [halfDiff_square_sum d hi, halfDiff_square_sum d hj]
   simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, card_column]
+  have hprod :
+      (∑ x : Column d, ∑ y : Column d,
+        (halfDiff d i i' x) ^ 2 * (halfDiff d j j' y) ^ 2) = ((2 ^ d : ℕ) / 2 : ℝ) ^ 2 := by
+    simp_rw [← Finset.mul_sum, halfDiff_square_sum d hj, ← Finset.sum_mul,
+      halfDiff_square_sum d hi, pow_two]
+  ring_nf
+  rw [hprod]
   ring
 
 private theorem row_sub_power_sum {p : ℝ} (hp : 0 < p) (d : ℕ)
@@ -303,7 +314,7 @@ theorem coefficient_sub_power {p : ℝ} (hp : 0 < p) (d : ℕ) (b : Bool)
       Fintype.sum_prod_type, Fintype.sum_bool, one_mul, neg_one_mul, hn,
       Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
       row_sub_power_sum hp d hij, Finset.sum_const, Finset.card_univ,
-      nsmul_eq_mul, card_column] <;> ring
+      nsmul_eq_mul, Fintype.card_bool, Nat.cast_ofNat, card_column] <;> ring
 
 noncomputable def order (d : ℕ) : ℝ := (2 ^ d : ℕ)
 noncomputable def support (d : ℕ) : ℝ := 2 * (order d - 1) ^ 2
@@ -316,6 +327,7 @@ private theorem order_ge_two {d : ℕ} (hd : 1 ≤ d) : 2 ≤ order d := by
   have h := size_pos hd
   have hn : 1 < (2 : ℕ) ^ d := by
     exact_mod_cast (show (1 : ℝ) < (2 ^ d : ℕ) by linarith)
+  unfold order
   exact_mod_cast (show 2 ≤ (2 : ℕ) ^ d by omega)
 
 private theorem support_pos {d : ℕ} (hd : 1 ≤ d) : 0 < support d := by
@@ -331,7 +343,7 @@ theorem scale_power {p : ℝ} (hp : 0 < p) {d : ℕ} (hd : 1 ≤ d) :
   have h := order_ge_two hd
   unfold scale
   rw [← Real.rpow_mul (mul_nonneg (by linarith) (by linarith) : 0 ≤ order d * (order d - 1))]
-  rw [show -(1 / p) * p = -1 by field_simp [hp.ne']; ring]
+  rw [show -(1 / p) * p = -1 by field_simp [hp.ne']]
   exact Real.rpow_neg_one _
 
 theorem radius_eq {p : ℝ} {d : ℕ} (hd : 1 ≤ d) :
@@ -343,7 +355,7 @@ theorem radius_eq {p : ℝ} {d : ℕ} (hd : 1 ≤ d) :
   calc
     _ = (support d) ^ (1 / p) / (order d * (order d - 1)) ^ (1 / p) := by ring
     _ = (support d / (order d * (order d - 1))) ^ (1 / p) :=
-      (Real.div_rpow (support_pos hd).le hR.le).symm
+      (Real.div_rpow (support_pos hd).le hR.le (1 / p)).symm
     _ = _ := by
       congr 1
       unfold support
@@ -371,7 +383,7 @@ theorem site_norm (hp : 0 < p) {d : ℕ} (hd : 1 ≤ d) (b : Bool) (i : Index d)
     ‖site (p := p) d b i‖ = radius p d := by
   rw [site, norm_smul, Real.norm_eq_abs, abs_of_pos (scale_pos p hd),
     rawSite_norm hp]
-  rfl
+  <;> rfl
 
 theorem site_diameter (hp : 0 < p) {d : ℕ} (hd : 1 ≤ d)
     (b : Bool) (i j : Index d) : ‖site (p := p) d b i - site d b j‖ ≤ 2 := by
@@ -382,10 +394,11 @@ theorem site_diameter (hp : 0 < p) {d : ℕ} (hd : 1 ≤ d)
   apply (Real.rpow_le_rpow_iff (norm_nonneg _) (by norm_num) hp).mp
   rw [← sum_power_eq_norm_power hp]
   have he (a : Coordinates d) :
-      |(site (p := p) d b i - site d b j) a| ^ p =
+      |(site (p := p) d b i - site d b j : Space p (Coordinates d)) a| ^ p =
         (scale p d) ^ p * |coefficient d b i a - coefficient d b j a| ^ p := by
     simp [site, rawSite, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul,
-      ← mul_sub, abs_mul, Real.mul_rpow, abs_of_pos hs]
+      ← mul_sub, abs_mul, abs_of_pos hs]
+    exact Real.mul_rpow hs.le (abs_nonneg _)
   simp_rw [he]
   rw [← Finset.mul_sum, coefficient_sub_power hp d b hij, scale_power hp hd]
   change (order d * (order d - 1))⁻¹ * ((2 : ℝ) ^ p * order d * (order d - 1)) ≤ _
@@ -402,7 +415,7 @@ theorem site_mix_power (hp : 0 < p) {d : ℕ} (hd : 1 ≤ d)
   have hr := order_ge_two hd
   rw [← sum_power_eq_norm_power hp]
   have he (k : Coordinates d) :
-      |(a • site (p := p) d false i + b • site d true j) k| ^ p =
+      |(a • site (p := p) d false i + b • site d true j : Space p (Coordinates d)) k| ^ p =
         (scale p d) ^ p *
           |a * coefficient d false i k + b * coefficient d true j k| ^ p := by
     simp only [site, rawSite, PiLp.add_apply, PiLp.smul_apply, PiLp.toLp_apply,
@@ -431,7 +444,7 @@ theorem site_difference_mix_power (hp : 0 < p) {d : ℕ} (hd : 1 ≤ d)
   rw [← sum_power_eq_norm_power hp]
   have he (k : Coordinates d) :
       |(a • site (p := p) d false i + b • site d true j -
-        (a • site d false i' + b • site d true j')) k| ^ p =
+        (a • site d false i' + b • site d true j') : Space p (Coordinates d)) k| ^ p =
         (2 * scale p d) ^ p *
           |a * ((coefficient d false i k - coefficient d false i' k) / 2) +
             b * ((coefficient d true j k - coefficient d true j' k) / 2)| ^ p := by
@@ -488,16 +501,15 @@ theorem dual_contact (hpq : p.HolderConjugate q) {d : ℕ} (hd : 1 ≤ d)
   have hD := support_pos hd
   have he : -(1 / q) + 1 = 1 / p := by
     have h := hpq.one_div_add_one_div
-    norm_num at h
     linarith
   simp only [dual, ContinuousLinearMap.smul_apply, smul_eq_mul, site,
     map_smul, coordinateDual_apply, rawSite, PiLp.toLp_apply,
     ← Finset.mul_sum, ← Finset.sum_mul]
   rw [coefficient_square_sum]
-  change (support d) ^ (-(1 / q)) * (scale p d * support d) = radius p d
+  change scale p d * ((support d) ^ (-(1 / q)) * support d) = radius p d
   calc
     _ = scale p d * ((support d) ^ (-(1 / q)) * (support d) ^ (1 : ℝ)) := by
-      rw [Real.rpow_one]; ring
+      rw [Real.rpow_one]
     _ = _ := by rw [← Real.rpow_add hD, he]; rfl
 
 theorem dual_cross (q : ℝ) (d : ℕ) (i j : Index d) :
@@ -521,7 +533,7 @@ theorem dual_mix_norm_le (hpq : p.HolderConjugate q) {d : ℕ} (hd : 1 ≤ d)
     ext v
     simp only [dual, ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
       coordinateDual_apply, smul_eq_mul, c, add_mul, Finset.sum_add_distrib,
-      ← Finset.mul_sum]
+      mul_assoc, ← Finset.mul_sum]
     ring
   have hD := support_pos hd
   have hw := Real.rpow_pos_of_pos hD (-(1 / q))
@@ -531,8 +543,8 @@ theorem dual_mix_norm_le (hpq : p.HolderConjugate q) {d : ℕ} (hd : 1 ≤ d)
     simpa only [c, one_mul, support, order] using coefficient_mix_power d q t 1 i j
   have hmean : meanPower q t 1 = ((1 + t) ^ q + (1 - t) ^ q) / 2 := by
     rw [meanPower, abs_sub_comm t 1]
-    simp [add_comm, abs_of_nonneg (by linarith : 0 ≤ 1 + t),
-      abs_of_nonneg (by linarith : 0 ≤ 1 - t)]
+    rw [abs_of_nonneg (by linarith : 0 ≤ t + 1),
+      abs_of_nonneg (by linarith : 0 ≤ 1 - t), add_comm t 1]
   rw [he, norm_smul, Real.norm_eq_abs, abs_of_pos hw]
   calc
     _ ≤ (support d) ^ (-(1 / q)) *
@@ -562,8 +574,10 @@ theorem crossPower_lt_one {p δ : ℝ} (hp : 1 ≤ p) (hp2 : p ≤ 2)
   have ha := ConvexOn.smul (by linarith : 0 ≤ 1 - δ) (h1.add h2)
   have hb := ConvexOn.smul (by linarith : 0 ≤ δ / 2) (h3.add h4)
   have hc : ConvexOn ℝ Set.univ (fun e => crossPower e δ) := by
-    simpa [crossPower, smul_eq_mul, div_eq_mul_inv, mul_assoc, mul_comm,
-      mul_left_comm] using ha.add hb
+    convert ha.add hb using 1
+    ext e
+    simp only [crossPower, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    ring
   have h := hc.2 (Set.mem_univ (1 : ℝ)) (Set.mem_univ (2 : ℝ))
     (show 0 ≤ 2 - p by linarith) (show 0 ≤ p - 1 by linarith)
     (show (2 - p) + (p - 1) = 1 by ring)
@@ -619,7 +633,7 @@ theorem gain_bounds (hp : 0 < p) (hp1 : 1 ≤ p) (hp2 : p ≤ 2)
         norm_num [meanPower]
       rw [hmean]
       exact (mul_le_mul_of_nonneg_left (crossPower_lt_one hp1 hp2 hδ hδ1).le
-        (Real.rpow_nonneg (2 : ℝ) p)).trans_eq (mul_one _)
+        (Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2) p)).trans_eq (mul_one _)
   · intro a b hab
     change ‖(27 / 25 : ℝ) • x a.1 + u a.2 -
       ((27 / 25 : ℝ) • x b.1 + u b.2)‖ ≤ 2
@@ -653,7 +667,7 @@ theorem gain_bounds (hp : 0 < p) (hp1 : 1 ≤ p) (hp2 : p ≤ 2)
     rw [he, Real.one_rpow]
     have hb : 0 ≤ 2 / order d := div_nonneg (by norm_num) (by linarith)
     have hv := overlap_displacement_budget hp
-    have hn := Real.rpow_nonneg (43 / 50 : ℝ) p
+    have hn := Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 43 / 50) p
     nlinarith
 
 /-- The actual power-of-two list sizes, rather than unrestricted real sizes, suffice. -/
@@ -662,10 +676,10 @@ theorem radius_tendsto (p : ℝ) :
   have hpow : Tendsto (fun n : ℕ => (2 : ℕ) ^ (n + 1)) atTop atTop :=
     (tendsto_add_atTop_iff_nat 1).2
       (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : 1 < (2 : ℕ)))
-  have h0 : Tendsto (fun n : ℕ => 2 / ((2 : ℕ) ^ (n + 1) : ℝ)) atTop (𝓝 0) :=
+  have h0 : Tendsto (fun n : ℕ => 2 / order (n + 1)) atTop (𝓝 0) :=
     (tendsto_const_div_atTop_nhds_zero_nat (𝕜 := ℝ) 2).comp hpow
   have hl := (tendsto_const_nhds.sub h0).rpow_const
-    (Or.inl (show (2 : ℝ) ≠ 0 by norm_num)) (p := 1 / p)
+    (Or.inl (show (2 : ℝ) - 0 ≠ 0 by norm_num)) (p := 1 / p)
   convert hl using 1
   · funext n
     exact radius_eq (by omega : 1 ≤ n + 1)
@@ -678,7 +692,7 @@ theorem exists_scalar_crossing (p q : ℝ) :
   obtain ⟨t, ht, ht1, hgap⟩ := exists_overlap_transfer
     (q := q) (show (1 : ℝ) < 27 / 25 by norm_num)
   have hA : 0 < overlapSpoke q t + t :=
-    add_pos_of_nonneg_of_pos (Real.rpow_nonneg _ _) ht
+    add_pos_of_nonneg_of_pos (by unfold overlapSpoke; exact Real.rpow_nonneg (by positivity) _) ht
   obtain ⟨n, hn⟩ := exists_finite_radius (radius_tendsto p)
     (Real.rpow_pos_of_pos (by norm_num) _) hA hgap
   exact ⟨n + 1, t, by omega, ht, ht1, (lt_div_iff₀ hA).mp hn⟩
@@ -688,7 +702,7 @@ theorem lower_jung_exponent (hp2 : p ≤ 2) (hpq : p.HolderConjugate q) :
   have hq : p ≤ q := by
     rw [hpq.conjugate_eq]
     apply (le_div_iff₀ hpq.sub_one_pos).mpr
-    nlinarith [hpq.pos]
+    nlinarith [mul_nonneg hpq.pos.le (sub_nonneg.mpr hp2)]
   rw [min_eq_left hq]
 
 /-- A genuine finite two-level graph and supported dual flow cross the lower-exponent
@@ -733,7 +747,7 @@ theorem exists_strict_flow (hp2 : p ≤ 2) (hpq : p.HolderConjugate q) :
   · exact flow_fresh_balance _ _ t (dual_sum q d false) (dual_sum q d true)
   · rw [lower_jung_exponent hp2 hpq]
     apply (lt_div_iff₀ hM).mpr
-    apply strict_flow_comparison _ _ _ _ ht.le (Real.rpow_nonneg _ _)
+    apply strict_flow_comparison _ _ _ _ ht.le (Real.rpow_nonneg (by norm_num) _)
       (dual_contact hpq hd false) (dual_contact hpq hd true)
       (fun i j => (dual_cross (p := p) q d i j).1)
       (fun i j => (dual_cross (p := p) q d i j).2)

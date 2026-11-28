@@ -9,14 +9,14 @@ import Mathlib.Tactic.Ring
 
 /-! Omega original.
 
-# Orthogonal simplex trees and supported pinned flows
+# Orthogonal simplex trees and normalized gains
 
 Old vertices are full labels. A fresh vertex is a proper prefix. Adjacent fresh
 vertices are comparable prefixes, and old neighbors extend the prefix.
 Removing a deepest fresh vertex gives a simplicial elimination.
 
 Orthogonal centered simplices identify coefficient norms and pairings with
-weighted quadratic forms. Oriented flow indices may repeat a simple edge.
+weighted quadratic forms.
 -/
 
 open scoped BigOperators InnerProductSpace
@@ -310,17 +310,6 @@ theorem Feasible.old_triangle_tail {m : Fin h → ℕ} {a : Fin h → Row h}
     · simp [htr]
   linarith [H.old t, H.twoOld s t hst]
 
-/-- Spoke prefixes are determined by fresh-edge balance; spoke tails are free. -/
-def balancedSpokes (f : Fin h → Fin h → Row h) (z : Fin h → Row h)
-    (s : Fin h) : Row h := fun r =>
-  if r < s then (∑ t, if s < t then f s t r else 0) -
-    ∑ u, if u < s then f u s r else 0 else z s r
-
-theorem balancedSpokes_balance (f : Fin h → Fin h → Row h) (z : Fin h → Row h)
-    (s r : Fin h) (hrs : r < s) :
-    balancedSpokes f z s r = (∑ t, if s < t then f s t r else 0) -
-      ∑ u, if u < s then f u s r else 0 := by simp [balancedSpokes, hrs]
-
 end Coefficients
 
 section EuclideanRealization
@@ -369,7 +358,7 @@ noncomputable def euclideanFrame : Frame m (Ambient m) where
   vector r i := basis m r i - blockCenter m r
   gram r i j := by
     rw [inner_sub_left, inner_sub_right, inner_sub_right]
-    rw [basis_gram m, basis_center_same m, real_inner_comm (blockCenter m r) (basis m r j),
+    rw [basis_gram m, basis_center_same m, ← real_inner_comm (blockCenter m r) (basis m r j),
       basis_center_same m, center_norm m r (hm r)]
     have hij : ((Sigma.mk r i : (r : Fin h) × Fin (m r)) = Sigma.mk r j) ↔ i = j :=
       sigma_mk_injective.eq_iff
@@ -384,8 +373,8 @@ noncomputable def euclideanFrame : Frame m (Ambient m) where
       simp_rw [basis_center_cross m r s hrs]
       simp
     rw [inner_sub_left, inner_sub_right, inner_sub_right, basis_gram m,
-      if_neg hne, basis_center_cross m r s hrs,
-      real_inner_comm (blockCenter m r) (basis m s j), basis_center_cross m s r hrs.symm, hcc]
+      ite_eq_right hne, basis_center_cross m r s hrs,
+      ← real_inner_comm (blockCenter m r) (basis m s j), basis_center_cross m s r hrs.symm, hcc]
     ring
 
 end EuclideanRealization
@@ -444,16 +433,16 @@ theorem oldGain_skew (a : Fin h → Row h) :
   by_cases hxy : x = y
   · subst y
     simp [oldGain]
-  · simp only [oldGain, dif_pos hxy, dif_pos hxy.symm]
+  · simp only [oldGain, dite_eq_left hxy, dite_eq_left (Ne.symm hxy)]
     rw [firstDifference_symm x y hxy]
-    rw [show F.site (tail (firstDifference y x hxy.symm)
-        (a (firstDifference y x hxy.symm))) y -
-        F.site (tail (firstDifference y x hxy.symm)
-        (a (firstDifference y x hxy.symm))) x =
-        -(F.site (tail (firstDifference y x hxy.symm)
-          (a (firstDifference y x hxy.symm))) x -
-          F.site (tail (firstDifference y x hxy.symm)
-          (a (firstDifference y x hxy.symm))) y) by abel, smul_neg]
+    rw [show F.site (tail (firstDifference y x (Ne.symm hxy))
+        (a (firstDifference y x (Ne.symm hxy)))) y -
+        F.site (tail (firstDifference y x (Ne.symm hxy))
+        (a (firstDifference y x (Ne.symm hxy)))) x =
+        -(F.site (tail (firstDifference y x (Ne.symm hxy))
+          (a (firstDifference y x (Ne.symm hxy)))) x -
+          F.site (tail (firstDifference y x (Ne.symm hxy))
+          (a (firstDifference y x (Ne.symm hxy)))) y) by abel, smul_neg]
 
 theorem oldGain_norm_le {a : Fin h → Row h} {g : Fin h → Fin h → Row h}
     (H : Feasible m a g) (x y : Label m) : ‖F.oldGain a x y‖ ≤ 1 := by
@@ -471,9 +460,9 @@ theorem oldGain_norm_le {a : Fin h → Row h} {g : Fin h → Fin h → Row h}
     rw [ht] at hd
     have hn : ‖F.oldGain a x y‖ ^ 2 =
         (1 / 4 : ℝ) * ‖F.site (tail t (a t)) x - F.site (tail t (a t)) y‖ ^ 2 := by
-      simp only [oldGain, dif_pos hxy, norm_smul, Real.norm_eq_abs,
+      simp only [oldGain, dite_eq_left hxy, norm_smul, Real.norm_eq_abs,
         abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2), mul_pow]
-      norm_num
+      norm_num [t]
     nlinarith [H.old t, norm_nonneg (F.oldGain a x y)]
 
 variable (hm : ∀ r, 0 < m r)
@@ -494,7 +483,7 @@ theorem site_prefix (p : Fresh m) (c : Row h)
   apply Finset.sum_congr rfl
   intro r _
   by_cases hr : r.val < p.1.val
-  · simp only [complete, dif_pos hr, hx r hr]
+  · simp only [complete, dite_eq_left hr, hx r hr]
   · rw [hc r (by exact le_of_not_gt hr)]
     simp
 
@@ -533,7 +522,7 @@ theorem one_old_holonomy (a : Fin h → Row h) (g : Fin h → Fin h → Row h)
     (hxq : Extends m q x) :
     ChordalResidualExtension.holonomy (F.gain hm a g) (.inl x) (.inr p) (.inr q) =
       F.site (a p.1 - a q.1 + g p.1 q.1) x := by
-  simp only [ChordalResidualExtension.holonomy, gain, freshGain, if_pos hpq]
+  simp only [ChordalResidualExtension.holonomy, gain, freshGain, ite_eq_left hpq]
   rw [F.site_prefix hm q (g p.1 q.1) (H.gainSupport p.1 q.1) x hxq]
   rw [F.site_add, F.site_sub]
   abel
@@ -561,7 +550,7 @@ theorem fresh_holonomy (a : Fin h → Row h) (g : Fin h → Fin h → Row h)
     rw [hqr.2 k hk (hk.trans hqr.1)]
     simp [complete, hk.trans hqr.1]
   simp only [ChordalResidualExtension.holonomy, gain, freshGain,
-    if_pos hpqlt, if_pos hqrlt, if_pos hprlt]
+    ite_eq_left hpqlt, ite_eq_left hqrlt, ite_eq_left hprlt]
   rw [F.site_prefix hm q (g p.1 q.1) (H.gainSupport p.1 q.1) (complete hm r) hx]
   rw [F.site_sub, F.site_add]
 
@@ -610,7 +599,7 @@ theorem two_old_curl_le {a : Fin h → Row h} {g : Fin h → Fin h → Row h}
       fun r hr => firstDifference_before x y hxy r hr
     have he : ChordalResidualExtension.holonomy (F.gain hm a g)
         (.inl x) (.inl y) (.inr p) = -(F.site c x - F.site c y) := by
-      simp only [ChordalResidualExtension.holonomy, gain, oldGain, dif_pos hxy]
+      simp only [ChordalResidualExtension.holonomy, gain, oldGain, dite_eq_left hxy]
       change (1 / 2 : ℝ) • (F.site (tail t (a t)) x - F.site (tail t (a t)) y) +
         F.site (a p.1) y - F.site (a p.1) x = _
       rw [F.site_tail_difference (a t) x y t hb]
@@ -625,14 +614,15 @@ theorem firstDifference_eq (x y : Label m) (hne : x ≠ y) (t : Fin h)
     (ht : x t ≠ y t) (hb : ∀ r, r < t → x r = y r) :
     firstDifference x y hne = t := by
   apply le_antisymm
-  · exact Finset.min'_le _ _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ht⟩)
+  · have hmem : t ∈ differenceSet x y := by simp [differenceSet, ht]
+    exact Finset.min'_le _ _ hmem
   · by_contra hn
     exact firstDifference_ne x y hne (hb _ (lt_of_not_ge hn))
 
 theorem oldGain_first (a : Fin h → Row h) (x y : Label m) (hne : x ≠ y)
     (t : Fin h) (ht : firstDifference x y hne = t) :
     F.oldGain a x y = (1 / 2 : ℝ) • (F.site (a t) x - F.site (a t) y) := by
-  simp only [oldGain, dif_pos hne, ht]
+  simp only [oldGain, dite_eq_left hne, ht]
   rw [F.site_tail_difference (a t) x y t]
   intro r hr
   exact firstDifference_before x y hne r (ht.symm ▸ hr)
@@ -672,7 +662,7 @@ private theorem old_triangle_ordered {a : Fin h → Row h}
     simp only [smul_sub, neg_smul]
     abel
   rw [he, norm_smul, Real.norm_eq_abs]
-  norm_num only [abs_neg, abs_ofNat, abs_div, one_div]
+  rw [abs_neg, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
   have hd := F.site_sub_norm_sq_le (a t - a s) x z t hb
   have heq : tailSq t (a t - a s) = tailSq t (a s - a t) := by
     apply Finset.sum_congr rfl
@@ -715,9 +705,9 @@ theorem old_curl_le {a : Fin h → Row h} {g : Fin h → Fin h → Row h}
       by_contra hn
       have hvs : v < s := lt_of_not_ge hn
       exact firstDifference_ne y z hyz (common v hvs (heq ▸ hvs))
-    have hys : firstDifference y x hxy.symm = s := (firstDifference_symm x y hxy).symm
+    have hys : firstDifference y x (Ne.symm hxy) = s := (firstDifference_symm x y hxy).symm
     have hxst : firstDifference x z hxz = s := heq.symm
-    have hh := F.old_triangle_ordered H y x z hxy.symm hxz hyz
+    have hh := F.old_triangle_ordered H y x z (Ne.symm hxy) hxz hyz
       s v hsv hys hxst rfl
     rw [holonomy_swap_first _ (F.oldGain_skew a), norm_neg] at hh
     exact hh
@@ -727,9 +717,9 @@ theorem old_curl_le {a : Fin h → Row h} {g : Fin h → Fin h → Row h}
         ((firstDifference_before x y hxy t hts).trans hh)
     have hyzt : firstDifference y z hyz = t :=
       firstDifference_eq y z hyz t hyt (fun r hr => common r (hr.trans hts) hr)
-    have hzyt : firstDifference z y hyz.symm = t := by
+    have hzyt : firstDifference z y (Ne.symm hyz) = t := by
       rw [← firstDifference_symm y z hyz, hyzt]
-    have hh := F.old_triangle_ordered H x z y hxz hyz.symm hxy
+    have hh := F.old_triangle_ordered H x z y hxz (Ne.symm hyz) hxy
       t s hts.le rfl hzyt rfl
     rw [holonomy_swap_last _ (F.oldGain_skew a), norm_neg] at hh
     exact hh
@@ -811,71 +801,6 @@ end Frame
 
 end Gains
 
-section SupportedFlow
-
-variable {V I E : Type*} [Fintype V] [Fintype I]
-variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
-noncomputable def divergence (tail head : I → V) (f : I → E) (v : V) : E :=
-  by
-    classical
-    exact (∑ e, if tail e = v then f e else 0) - ∑ e, if head e = v then f e else 0
-
-/-- Several oriented indices may be supported on the same simple edge. -/
-structure SupportedFlow (G : SimpleGraph V) (old : Set V)
-    (tail head : I → V) (f : I → E) : Prop where
-  supported : ∀ e, G.Adj (tail e) (head e)
-  balance : ∀ v, v ∉ old → divergence tail head f v = 0
-
-theorem gradient_pairing (tail head : I → V) (f : I → E) (p : V → E) :
-    (∑ e, ⟪f e, p (head e) - p (tail e)⟫_ℝ) =
-      -(∑ v, ⟪divergence tail head f v, p v⟫_ℝ) := by
-  classical
-  simp only [divergence, inner_sub_left, sum_inner, inner_sub_right,
-    Finset.sum_sub_distrib]
-  have hi (P : Prop) [Decidable P] (x y : E) :
-      ⟪if P then x else 0, y⟫_ℝ = if P then ⟪x, y⟫_ℝ else 0 := by
-    split_ifs <;> simp
-  simp_rw [hi]
-  rw [Finset.sum_comm (f := fun v e => if tail e = v then ⟪f e, p v⟫_ℝ else 0),
-    Finset.sum_comm (f := fun v e => if head e = v then ⟪f e, p v⟫_ℝ else 0)]
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true]
-  ring
-
-/-- Zero fresh divergence annihilates pinned gradients. -/
-theorem SupportedFlow.annihilates {G : SimpleGraph V} {old : Set V}
-    {tail head : I → V} {f : I → E} (H : SupportedFlow G old tail head f)
-    (p : V → E) (hp : ∀ v ∈ old, p v = 0) :
-    (∑ e, ⟪f e, p (head e) - p (tail e)⟫_ℝ) = 0 := by
-  rw [gradient_pairing]
-  have hz : (∑ v, ⟪divergence tail head f v, p v⟫_ℝ) = 0 := by
-    apply Finset.sum_eq_zero
-    intro v _
-    by_cases hv : v ∈ old
-    · rw [hp v hv, inner_zero_right]
-    · rw [H.balance v hv, inner_zero_left]
-  rw [hz, neg_zero]
-
-/-- Pairing and flow mass bound the residual of every pinned potential. -/
-theorem SupportedFlow.pinned_lower {G : SimpleGraph V} {old : Set V}
-    {tail head : I → V} {f : I → E} (H : SupportedFlow G old tail head f)
-    (g : V → V → E) (p : V → E) (hp : ∀ v ∈ old, p v = 0) {R : ℝ}
-    (hR : ∀ e, ‖ChordalResidualExtension.residual g p (tail e) (head e)‖ ≤ R) :
-    (∑ e, ⟪f e, g (tail e) (head e)⟫_ℝ) ≤ (∑ e, ‖f e‖) * R := by
-  have hpair : (∑ e, ⟪f e,
-      ChordalResidualExtension.residual g p (tail e) (head e)⟫_ℝ) =
-      ∑ e, ⟪f e, g (tail e) (head e)⟫_ℝ := by
-    simp only [ChordalResidualExtension.residual, inner_sub_right, Finset.sum_sub_distrib]
-    rw [H.annihilates p hp, sub_zero]
-  rw [← hpair, Finset.sum_mul]
-  apply Finset.sum_le_sum
-  intro e _
-  exact (real_inner_le_norm _ _).trans
-    (mul_le_mul_of_nonneg_left (hR e) (norm_nonneg _))
-
-end SupportedFlow
-
 end
 
 end SimpleGraph.PinnedSimplex
-

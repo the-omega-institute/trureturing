@@ -598,7 +598,7 @@ theorem axis_facet_orthogonal (d : ℕ) (hd : 0 < d) (i : Fin d) :
 
 theorem facet_norm_sq (d : ℕ) (hd : 0 < d) (i : Fin d) :
     ‖facet d i‖ ^ 2 = transverse (1 / (d : ℝ)) := by
-  rw [← real_inner_self_eq_norm_sq, facet_inner d hd, ite_true]
+  rw [← real_inner_self_eq_norm_sq, facet_inner d hd, ite_eq_left rfl]
   unfold transverse
   ring
 
@@ -642,7 +642,8 @@ private theorem facet_combination_bound (d : ℕ) (hd : 0 < d) (i j : Fin d) :
     simp only [ite_true]
     have hdR : (1 : ℝ) ≤ d := by exact_mod_cast hd
     have hu : 0 ≤ 1 / (d : ℝ) := by positivity
-    nlinarith
+    ring_nf at hu ⊢
+    linarith
   · simp only [if_neg hij, if_neg (Ne.symm hij), ite_true]
     ring_nf <;> linarith
 

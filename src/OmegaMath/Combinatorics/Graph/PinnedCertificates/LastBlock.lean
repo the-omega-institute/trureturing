@@ -1,6 +1,7 @@
 import OmegaMath.Combinatorics.Graph.PinnedSimplexTrees
 import OmegaMath.Combinatorics.Graph.PinnedDualFlow
-import Mathlib.Data.Matrix.Notation
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.List.TakeWhile
 import Mathlib.Tactic.NormNum
 
 /-! Omega original.
@@ -18,7 +19,6 @@ namespace SimpleGraph.PinnedSimplex.LastBlock
 
 abbrev Axis (n : ℕ) := Fin n → ℚ
 abbrev Row (n : ℕ) := Axis n × ℚ
-abbrev Formal (n : ℕ) := Axis n × (Fin 3 → ℚ)
 variable {h n q : ℕ}
 
 def sizes (m : Fin h → ℕ) (q : ℕ) (r : Fin (h + 1)) : ℕ :=
@@ -43,9 +43,84 @@ def branch (m : Fin h → ℕ) (q : ℕ) (s : Fin (h + 1)) (x : Label m) :
     ⟨(x ⟨r.val.val, hr⟩).val,
       by simpa [sizes, hr] using (x ⟨r.val.val, hr⟩).isLt⟩⟩
 
-/-- A finite test for two prefixes belonging to one ordered branch. -/
-def ancestor (m : Fin h → ℕ) (q : ℕ) (p r : Fresh (sizes m q)) : Prop :=
-  p.1 < r.1 ∧ ∃ x : Label m, branch m q p.1 x = p ∧ branch m q r.1 x = r
+/-- Directed fresh edges go from a proper prefix towards an extension. -/
+abbrev ancestor (m : Fin h → ℕ) (q : ℕ) (p r : Fresh (sizes m q)) : Prop :=
+  Precedes (sizes m q) p r
+
+instance (m : Fin h → ℕ) (q : ℕ) (p r : Fresh (sizes m q)) :
+    Decidable (ancestor m q p r) := by
+  unfold ancestor Precedes Agree
+  infer_instance
+
+@[simp] theorem earlyLabel_full (m : Fin h → ℕ) (q : ℕ) (x : Label m)
+    (i : Fin (q + 1)) : earlyLabel m q (fullLabel m q x i) = x := by
+  funext r
+  apply Fin.ext
+  simp [earlyLabel, fullLabel, r.isLt]
+
+@[simp] theorem lastLabel_full (m : Fin h → ℕ) (q : ℕ) (x : Label m)
+    (i : Fin (q + 1)) : lastLabel m q (fullLabel m q x i) = i := by
+  apply Fin.ext
+  simp [lastLabel, fullLabel]
+
+theorem branch_freshAt (m : Fin h → ℕ) (q : ℕ)
+    (s : Fin (h + 1)) (x : Label (sizes m q)) :
+    branch m q s (earlyLabel m q x) = freshAt (sizes m q) s x := by
+  rfl
+
+theorem branch_extends (m : Fin h → ℕ) (q : ℕ)
+    (s : Fin (h + 1)) (x : Label m) (i : Fin (q + 1)) :
+    Extends (sizes m q) (branch m q s x) (fullLabel m q x i) := by
+  have he := branch_freshAt m q s (fullLabel m q x i)
+  rw [earlyLabel_full] at he
+  rw [he]
+  exact extends_freshAt _ _ _
+
+theorem branch_eq_of_extends (m : Fin h → ℕ) (q : ℕ)
+    (p : Fresh (sizes m q)) {x : Label (sizes m q)} (hx : Extends (sizes m q) p x) :
+    branch m q p.1 (earlyLabel m q x) = p := by
+  rw [branch_freshAt]
+  rcases p with ⟨s, p⟩
+  unfold freshAt
+  congr 1
+  funext r
+  exact (hx r.val r.property).symm
+
+theorem earlier_extends (m : Fin h → ℕ) (q : ℕ)
+    {p r : Fresh (sizes m q)} (hp : ancestor m q p r)
+    {x : Label (sizes m q)} (hx : Extends (sizes m q) r x) :
+    Extends (sizes m q) p x := by
+  intro i hi
+  exact (hp.2 i hi (hi.trans hp.1)).trans (hx i (hi.trans hp.1))
+
+theorem label_ext (m : Fin h → ℕ) (q : ℕ) {x y : Label (sizes m q)}
+    (he : earlyLabel m q x = earlyLabel m q y)
+    (hl : lastLabel m q x = lastLabel m q y) : x = y := by
+  funext r
+  apply Fin.ext
+  by_cases hr : r.val < h
+  · have he' := congrArg (fun x : Label m => (x ⟨r.val, hr⟩).val) he
+    have hcast : (⟨r.val, hr⟩ : Fin h).castSucc = r := Fin.ext rfl
+    rw [← hcast]
+    exact he'
+  · have hr' : r = Fin.last h := by
+      apply Fin.ext
+      rw [Fin.val_last]
+      exact (Nat.le_of_lt_succ r.isLt).antisymm (Nat.le_of_not_gt hr)
+    subst r
+    exact congrArg (fun a : Fin (q + 1) => a.val) hl
+
+/-- Split a full label into its early coordinates and its final coordinate. -/
+def labelEquiv (m : Fin h → ℕ) (q : ℕ) :
+    Label (sizes m q) ≃ Label m × Fin (q + 1) where
+  toFun x := (earlyLabel m q x, lastLabel m q x)
+  invFun x := fullLabel m q x.1 x.2
+  left_inv x := label_ext m q (earlyLabel_full ..) (lastLabel_full ..)
+  right_inv x := Prod.ext (earlyLabel_full ..) (lastLabel_full ..)
+
+theorem old_card_eq (m : Fin h → ℕ) (q : ℕ) :
+    Fintype.card (Label (sizes m q)) = Fintype.card (Label m) * (q + 1) := by
+  rw [Fintype.card_congr (labelEquiv m q), Fintype.card_prod, Fintype.card_fin]
 
 /-- Mixed-radix ordinal of an early label. -/
 def labelCode (m : Fin h → ℕ) (x : Label m) : ℕ :=
@@ -69,12 +144,43 @@ def nodeCode (m : Fin h → ℕ) (q : ℕ) (branches : List (List ℕ))
 
 /-- The first differing early coordinate, or the final coordinate when equal. -/
 def splitLevel (m : Fin h → ℕ) (x y : Label m) : Fin (h + 1) :=
-  ⟨min (((List.finRange h).takeWhile (fun r => decide (x r = y r))).length) h,
-    Nat.lt_succ_of_le (Nat.min_le_right _ _)⟩
+  ⟨(List.finRange h).findIdx (fun r => decide (x r ≠ y r)), by
+    have hk := List.findIdx_le_length (p := fun r : Fin h => decide (x r ≠ y r))
+      (xs := List.finRange h)
+    simp only [List.length_finRange] at hk
+    omega⟩
 
 theorem splitLevel_symm (m : Fin h → ℕ) (x y : Label m) :
     splitLevel m x y = splitLevel m y x := by
-  simp only [splitLevel, eq_comm]
+  simp only [splitLevel, ne_comm]
+
+theorem splitLevel_ge (m : Fin h → ℕ) (q : ℕ)
+    {p : Fresh (sizes m q)} {x y : Label (sizes m q)}
+    (hx : Extends (sizes m q) p x) (hy : Extends (sizes m q) p y) :
+    p.1 ≤ splitLevel m (earlyLabel m q x) (earlyLabel m q y) := by
+  by_contra! hn
+  change (splitLevel m (earlyLabel m q x) (earlyLabel m q y)).val < p.1.val at hn
+  have hr := Nat.lt_of_lt_of_le hn (Nat.le_of_lt_succ p.1.isLt)
+  have hfind := List.findIdx_getElem
+    (xs := List.finRange h)
+    (p := fun r => decide (earlyLabel m q x r ≠ earlyLabel m q y r))
+    (w := by simpa only [List.length_finRange, splitLevel] using hr)
+  have hne : earlyLabel m q x ⟨(splitLevel m _ _).val, hr⟩ ≠
+      earlyLabel m q y ⟨(splitLevel m _ _).val, hr⟩ := by
+    let t := (List.finRange h).findIdx (fun r => decide (earlyLabel m q x r ≠ earlyLabel m q y r))
+    have ht : t < (List.finRange h).length := by
+      simpa only [List.length_finRange, t, splitLevel] using hr
+    have hget : (List.finRange h)[t] = ⟨(splitLevel m _ _).val, hr⟩ :=
+      (List.getElem_finRange ht).trans (Fin.ext rfl)
+    rw [← hget]
+    exact of_decide_eq_true hfind
+  apply hne
+  apply Fin.ext
+  let r : Fin h := ⟨(splitLevel m (earlyLabel m q x) (earlyLabel m q y)).val, hr⟩
+  have hcast : r.castSucc = splitLevel m (earlyLabel m q x) (earlyLabel m q y) := Fin.ext rfl
+  change (x r.castSucc).val = (y r.castSucc).val
+  rw [hcast]
+  exact congrArg (fun a => a.val) ((hx _ hn).symm.trans (hy _ hn))
 
 def oldCard (m : Fin h → ℕ) (q : ℕ) : ℕ := Fintype.card (Label m) * (q + 1)
 
@@ -90,17 +196,19 @@ def rowPair (q : ℕ) (v w : Row n) : ℚ := axisPair v.1 w.1 + ell q * v.2 * w.
 
 def axial (v : Axis n) : Row n := (v, 0)
 
+/-- Gram pairing with either equal or distinct final simplex labels. -/
+def crossPair (q : ℕ) (v w : Row n) (same : Bool) : ℚ :=
+  axisPair v.1 w.1 + v.2 * w.2 * (if same then ell q else -1 / (q + 1 : ℚ))
+
 /-- Squared distance with either equal or distinct final simplex labels. -/
 def crossSq (q : ℕ) (v w : Row n) (same : Bool) : ℚ :=
-  axisSq (v.1 - w.1) + ell q * (v.2 ^ 2 + w.2 ^ 2) -
-    2 * v.2 * w.2 * (if same then ell q else -1 / (q + 1 : ℚ))
+  rowSq q v + rowSq q w - 2 * crossPair q v w same
 
-def formalSite (v : Row n) (i : Fin 3) : Formal n :=
-  (v.1, fun j => if j = i then v.2 else 0)
-
-/-- The Gram form of three distinct centered coordinate vectors. -/
-def formalSq (q : ℕ) (v : Formal n) : ℚ :=
-  axisSq v.1 + (∑ i, v.2 i ^ 2) - (∑ i, v.2 i) ^ 2 / (q + 1 : ℚ)
+/-- Squared norm of the sum of three vectors with a specified equality pattern. -/
+def threeSq (q : ℕ) (v w z : Row n) (i j k : Fin 3) : ℚ :=
+  rowSq q v + rowSq q w + rowSq q z +
+    2 * (crossPair q v w (decide (i = j)) + crossPair q v z (decide (i = k)) +
+      crossPair q w z (decide (j = k)))
 
 /-- Canonical representatives of all equality partitions of three labels. -/
 def pattern : Fin 5 → Fin 3 → Fin 3 :=
@@ -120,15 +228,15 @@ structure Data (m : Fin h → ℕ) (n q : ℕ) where
 namespace Data
 variable {m : Fin h → ℕ} (C : Data m n q)
 
-def formalOldGain (x y : Label m) (i j : Fin 3) : Formal n :=
-  if x = y ∧ i = j then 0 else
-    (1 / 2 : ℚ) • (formalSite (C.site (splitLevel m x y) x) i -
-      formalSite (C.site (splitLevel m x y) y) j)
+def oldDistanceSq (x y : Label m) (same : Bool) : ℚ :=
+  crossSq q (C.site (splitLevel m x y) x) (C.site (splitLevel m x y) y) same
 
-def formalOldCurl (x y z : Label m) (p : Fin 5) : Formal n :=
-  C.formalOldGain x y (pattern p 0) (pattern p 1) +
-    C.formalOldGain y z (pattern p 1) (pattern p 2) -
-    C.formalOldGain x z (pattern p 0) (pattern p 2)
+def oldCurlSq (x y z : Label m) (p : Fin 5) : ℚ :=
+  threeSq q
+    (C.site (splitLevel m x y) x - C.site (splitLevel m x z) x)
+    (C.site (splitLevel m y z) y - C.site (splitLevel m x y) y)
+    (C.site (splitLevel m x z) z - C.site (splitLevel m y z) z)
+    (pattern p 0) (pattern p 1) (pattern p 2)
 
 def numerator : ℚ :=
   (∑ s, ∑ x, rowPair q (C.site s x) (C.spoke s x)) +
@@ -145,16 +253,40 @@ def freshDivergence (p : Fresh (sizes m q)) : Axis n :=
   (∑ r, C.flow p r) - (∑ r, C.flow r p) -
     ∑ s, ∑ x : Label m, if branch m q s x = p then (C.spoke s x).1 else 0
 
+/-- Test branch membership by comparing the level and each prefix coordinate. -/
+def branchMatches (p : Fresh (sizes m q)) (s : Fin (h + 1)) (x : Label m) : Prop :=
+  s = p.1 ∧ Extends (sizes m q) p (fullLabel m q x 0)
+
+instance (p : Fresh (sizes m q)) (s : Fin (h + 1)) (x : Label m) :
+    Decidable (branchMatches p s x) := by
+  unfold branchMatches Extends
+  infer_instance
+
+theorem branchMatches_iff (p : Fresh (sizes m q)) (s : Fin (h + 1)) (x : Label m) :
+    branchMatches p s x ↔ branch m q s x = p := by
+  constructor
+  · rintro ⟨rfl, hx⟩
+    simpa only [earlyLabel_full] using branch_eq_of_extends m q p hx
+  · intro he
+    subst p
+    exact ⟨rfl, branch_extends m q s x 0⟩
+
+theorem freshDivergence_apply (p : Fresh (sizes m q)) (k : Fin n) :
+    C.freshDivergence p k =
+      (∑ r, C.flow p r k) - (∑ r, C.flow r p k) -
+        (∑ s, ∑ x, if branchMatches p s x then (C.spoke s x).1 k else 0) := by
+  simp only [freshDivergence, Pi.sub_apply, Finset.sum_apply, Pi.zero_apply, ite_apply,
+    branchMatches_iff]
+
 /-- Finite rational checks on the prefix graph and its triangle classes. -/
 structure Certificate : Prop where
   early_sizes : ∀ r, 2 ≤ m r
   final_dimension : 1 ≤ q
   support : ∀ p r, ¬ancestor m q p r →
     C.gain p r = 0 ∧ C.flow p r = 0 ∧ C.freshCap p r = 0
-  old : ∀ x y (same : Bool), (x = y → same = false) →
-    formalSq q (C.formalOldGain x y 0 (if same then 0 else 1)) ≤ 1
+  old : ∀ x y (same : Bool), C.oldDistanceSq x y same ≤ 4
   oldTriangle : ∀ x y z (p : Fin 5), (p = 4 → 2 ≤ q) →
-    formalSq q (C.formalOldCurl x y z p) ≤ 1
+    C.oldCurlSq x y z p ≤ 4
   twoOld : ∀ x y (s : Fin (h + 1)) (same : Bool),
     (x = y → same = false) → s ≤ splitLevel m x y →
     crossSq q (C.site s x - (1 / 2 : ℚ) • C.site (splitLevel m x y) x)

@@ -39,14 +39,17 @@ theorem graph_isPEO : graph.IsPEO (fun v => 7 - v.val) := by
   constructor
   · intro u v h
     apply Fin.ext
+    change 7 - u.val = 7 - v.val at h
     have hu := u.isLt
     have hv := v.isLt
     omega
-  · decide
+  · change ∀ (v u : V), (7 - v.val < 7 - u.val ∧ graph.Adj v u) →
+          ∀ w : V, (7 - v.val < 7 - w.val ∧ graph.Adj v w) → u ≠ w → graph.Adj u w
+    decide +kernel
 
 theorem graph_isChordal : graph.IsChordal := graph_isPEO.isChordal
 
-def old (v : V) : Prop := v.val < 5
+abbrev old (v : V) : Prop := v.val < 5
 
 def gainRow (u v : V) : Fin 2 → ℤ :=
   match u.val, v.val with
@@ -115,28 +118,28 @@ def qEnergy : ℚ := 5 * ∑ u : Fin 5, squared (qDivergence (u.castLE (by decid
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem qGain_skew : ∀ u v : V, qGain v u = -qGain u v := by decide
+theorem qGain_skew : ∀ u v : V, qGain v u = -qGain u v := by decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem qOld_cap : ∀ u v : V, old u → old v → squared (qGain u v) ≤ 1 := by decide
+theorem qOld_cap : ∀ u v : V, old u → old v → squared (qGain u v) ≤ 1 := by decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem qTriangle_cap : ∀ u v w : V,
     graph.Adj u v → graph.Adj v w → graph.Adj u w →
-      squared (qGain u v + qGain v w - qGain u w) ≤ 1 := by decide
+      squared (qGain u v + qGain v w - qGain u w) ≤ 1 := by decide +kernel
 
-theorem qFlow_supported : ∀ u v : V, ¬graph.Adj u v → qFlow u v = 0 := by decide
-theorem qFlow_nonold : ∀ u v : V, old u → old v → qFlow u v = 0 := by decide
-theorem qFresh_balance : ∀ u : V, ¬old u → qDivergence u = 0 := by decide
+theorem qFlow_supported : ∀ u v : V, ¬graph.Adj u v → qFlow u v = 0 := by decide +kernel
+theorem qFlow_nonold : ∀ u v : V, old u → old v → qFlow u v = 0 := by decide +kernel
+theorem qFresh_balance : ∀ u : V, ¬old u → qDivergence u = 0 := by decide +kernel
 
-theorem qMass_nonneg : ∀ u v : V, 0 ≤ qMass u v := by decide
-theorem qMass_squared : ∀ u v : V, squared (qFlow u v) ≤ qMass u v ^ 2 := by decide
+theorem qMass_nonneg : ∀ u v : V, 0 ≤ qMass u v := by decide +kernel
+theorem qMass_squared : ∀ u v : V, squared (qFlow u v) ≤ qMass u v ^ 2 := by decide +kernel
 
-theorem numerator_value : qNumerator = 5828014024838251 / 5000000000000000 := by decide
-theorem massUpper_value : qMassUpper = 2500001603 / 2500000000 := by decide
-theorem energy_value : qEnergy = 1549199437 / 3125000000 := by decide
+theorem numerator_value : qNumerator = 5828014024838251 / 5000000000000000 := by decide +kernel
+theorem massUpper_value : qMassUpper = 2500001603 / 2500000000 := by decide +kernel
+theorem energy_value : qEnergy = 1549199437 / 3125000000 := by decide +kernel
 
 theorem finite_copy_comparison :
     (0 : ℚ) < 1 / 100000 ∧
@@ -168,6 +171,7 @@ theorem realVec_norm_sq (v : QVec) : ‖realVec v‖ ^ 2 = (squared v : ℝ) := 
 
 theorem realVec_inner (v w : QVec) : ⟪realVec v, realVec w⟫_ℝ = (dot v w : ℝ) := by
   simp [realVec, dot, PiLp.inner_apply]
+  ring
 
 private theorem realVec_norm_le (v : QVec) (R : ℚ) (hR : 0 ≤ R)
     (hv : squared v ≤ R ^ 2) : ‖realVec v‖ ≤ (R : ℝ) := by
@@ -273,8 +277,13 @@ theorem dualFlow_pairing :
       -(∑ u : V, ∑ v : V, ⟪flow u v, gain u v⟫_ℝ) := by
     calc
       _ = ∑ u : V, ∑ v : V, ⟪flow u v, gain v u⟫_ℝ := Finset.sum_comm
-      _ = _ := by
-        simp_rw [gain_skew, inner_neg_right, Finset.sum_neg_distrib]
+      _ = ∑ u : V, ∑ v : V, -⟪flow u v, gain u v⟫_ℝ := by
+        apply Finset.sum_congr rfl
+        intro u _
+        apply Finset.sum_congr rfl
+        intro v _
+        rw [gain_skew u v, inner_neg_right]
+      _ = _ := by simp only [Finset.sum_neg_distrib]
   unfold PinnedFlow.pairing dualFlow
   simp only [InnerProductSpace.toDualMap_apply_apply, inner_sub_left,
     Finset.sum_sub_distrib, hrev, flow_pairing]

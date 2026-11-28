@@ -42,8 +42,10 @@ private def adjacent {I J : Type*} : Vertex I J → Vertex I J → Prop
 def graph (I J : Type*) : SimpleGraph (Vertex I J) where
   Adj := adjacent
   symm := by
+    constructor
     rintro (a | (_ | a)) (b | (_ | b)) <;> simp [adjacent, ne_comm]
   loopless := by
+    constructor
     rintro (a | (_ | a)) <;> simp [adjacent]
 
 @[simp] theorem graph_old_old {I J : Type*} (a b : I × J) :
@@ -108,6 +110,8 @@ theorem graph_isPEO : (graph I J).IsPEO (eliminationRank I J) := by
     | exact fun h => hab (congrArg Sum.inl h)
     | trivial
     | assumption
+    | exact ha.2.elim
+    | exact hb.2.elim
     | omega
     | have h := (Fintype.equivFin I a).isLt
       simp only [eliminationRank] at ha hb
@@ -308,7 +312,7 @@ theorem flow_skew (f : I → Dual E) (h : J → Dual E) (t : ℝ) :
 theorem flow_supported (f : I → Dual E) (h : J → Dual E) (t : ℝ) :
     PinnedFlow.Supported (graph I J) (flow f h t) := by
   rintro (a | (_ | a)) (b | (_ | b)) hab <;>
-    simp only [graph, adjacent] at hab <;> simp [flow, hab]
+    simp only [graph, adjacent] at hab <;> simp_all [flow]
 
 theorem flow_old_old (f : I → Dual E) (h : J → Dual E) (t : ℝ) (a b : I × J) :
     flow f h t (.inl a) (.inl b) = 0 := rfl
@@ -319,7 +323,7 @@ theorem flow_tip_balance (f : I → Dual E) (h : J → Dual E) (t : ℝ)
   classical
   simp [PinnedFlow.divergence, tip, flow, Fintype.sum_sum_type,
     Fintype.sum_option, Fintype.sum_prod_type, Finset.sum_add_distrib,
-    Finset.sum_neg_distrib, hh, ← Finset.sum_smul]
+    Finset.sum_neg_distrib, hh, ← Finset.sum_smul, Nat.cast_smul_eq_nsmul]
 
 theorem flow_hub_balance (f : I → Dual E) (h : J → Dual E) (t : ℝ)
     (hf : ∑ i, f i = 0) :
@@ -339,11 +343,15 @@ theorem flow_mass (f : I → Dual E) (h : J → Dual E) (t : ℝ) :
     PinnedFlow.mass (flow f h t) =
       (∑ i, ∑ j, ‖h j + t • f i‖) +
         ∑ i, ‖(Fintype.card J : ℝ) • (t • f i)‖ := by
-  classical
+  have hspoke (i : I) :
+      (∑ a : I, ∑ j : J, if a = i then ‖h j + t • f a‖ else 0) =
+        ∑ j : J, ‖h j + t • f i‖ := by
+    rw [Finset.sum_comm]
+    simp
   simp only [PinnedFlow.mass, Fintype.sum_sum_type, Fintype.sum_option,
-    Fintype.sum_prod_type, flow, norm_neg, norm_zero, Finset.sum_add_distrib,
-    Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
-    Finset.sum_const_zero, add_zero, zero_add]
+    Fintype.sum_prod_type, flow, hspoke, apply_ite (fun x : Dual E => ‖x‖),
+    norm_neg, norm_zero, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ,
+    ite_true, Finset.sum_const_zero, add_zero, zero_add, neg_smul]
   ring
 
 /-- A constant mixed dual norm gives the exact finite flow mass. -/
@@ -360,13 +368,24 @@ theorem flow_mass_eq (f : I → Dual E) (h : J → Dual E) {t A : ℝ}
 theorem flow_pairing (Y Z : I × J → E) (f : I → Dual E) (h : J → Dual E) (t : ℝ) :
     PinnedFlow.pairing (flow f h t) (gain Y Z) =
       ∑ i, ∑ j, (h j + t • f i) (Z (i, j)) := by
-  classical
+  have hin (a i : I) (j : J) :
+      -(if a = i then -(h j + t • f a) else 0) (Z (a, j)) =
+        if a = i then (h j + t • f a) (Z (a, j)) else 0 := by
+    split_ifs <;> simp
+  have hout (a i : I) (j : J) :
+      (if a = i then h j + t • f a else 0) (Z (a, j)) =
+        if a = i then (h j + t • f a) (Z (a, j)) else 0 := by
+    split_ifs <;> simp
+  have hspoke (i : I) :
+      (∑ a : I, ∑ j : J, -(if a = i then -(h j + t • f a) else 0) (Z (a, j))) =
+        ∑ j : J, (h j + t • f i) (Z (i, j)) := by
+    rw [Finset.sum_comm]
+    simp only [hin, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   simp only [PinnedFlow.pairing, Fintype.sum_sum_type, Fintype.sum_option,
     Fintype.sum_prod_type, flow, gain, map_zero, ContinuousLinearMap.zero_apply,
-    ContinuousLinearMap.neg_apply, map_neg, neg_neg, Finset.sum_add_distrib]
-  simp only [ite_apply, ContinuousLinearMap.zero_apply, Finset.sum_ite_eq,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.sum_const_zero,
-    add_zero, zero_add]
+    ContinuousLinearMap.neg_apply, map_neg, neg_neg, neg_zero, Finset.sum_add_distrib,
+    hspoke, hout, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
+    Finset.sum_const_zero, add_zero, zero_add]
   ring
 
 /-- Matching contacts and zero cross pairings give the exact numerator. -/
@@ -382,7 +401,6 @@ theorem flow_pairing_eq (x : I → E) (u : J → E) (f : I → Dual E) (h : J �
     ContinuousLinearMap.smul_apply, smul_eq_mul, hfx, hhu, hfu, hhx,
     mul_zero, zero_add, add_zero, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   ring
-
 
 /-- Norm bounds, rather than norm equalities, suffice for a strict certificate. -/
 theorem flow_mass_le (f : I → Dual E) (h : J → Dual E) {t A : ℝ}
@@ -495,7 +513,6 @@ theorem finite_lp_flow_certificate {I J : Type*} [Fintype I] [Fintype J] [Decida
 end FiniteLp
 
 
-
 section DisjointNorm
 
 variable {K : Type*} [Fintype K] {p : ℝ} [Fact (1 ≤ ENNReal.ofReal p)]
@@ -506,7 +523,8 @@ theorem sum_power_eq_norm_power (hp : 0 < p) (v : Space p K) :
     simpa only [ENNReal.toReal_ofReal hp.le] using hp
   rw [PiLp.norm_eq_sum hp']
   simp only [ENNReal.toReal_ofReal hp.le, Real.norm_eq_abs, one_div]
-  rw [Real.rpow_inv_rpow (Finset.sum_nonneg fun _ _ => Real.rpow_nonneg _ _) hp.ne']
+  rw [Real.rpow_inv_rpow
+    (Finset.sum_nonneg fun i _ => Real.rpow_nonneg (abs_nonneg (v i)) p) hp.ne']
 
 /-- Disjoint coordinate supports give the exact p-th power identity. -/
 theorem disjoint_norm_power (hp : 0 < p) (v w : Space p K) (a b : ℝ)
@@ -516,8 +534,10 @@ theorem disjoint_norm_power (hp : 0 < p) (v w : Space p K) (a b : ℝ)
   have he (k : K) :
       |(a • v + b • w) k| ^ p =
         |a| ^ p * |v k| ^ p + |b| ^ p * |w k| ^ p := by
-    rcases hd k with hv | hw <;>
-      simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hv, hw, abs_mul,
+    rcases hd k with hv | hw
+    · simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hv, abs_mul,
+        Real.mul_rpow (abs_nonneg _) (abs_nonneg _), Real.zero_rpow hp.ne']
+    · simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hw, abs_mul,
         Real.mul_rpow (abs_nonneg _) (abs_nonneg _), Real.zero_rpow hp.ne']
   simp_rw [he]
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
@@ -555,8 +575,8 @@ private theorem pairRow_power {p : ℝ} (hp : 0 < p) (i a b : I) :
     |pairRow i (a, b)| ^ p =
       (if i = a then 1 else 0) + (if i = b then 1 else 0) -
         2 * (if i = a then 1 else 0) * (if i = b then 1 else 0) := by
-  by_cases ha : i = a <;> by_cases hb : i = b <;>
-    simp [pairRow, ha, hb, Real.zero_rpow hp.ne']
+  change |(if i = a then (1 : ℝ) else 0) - (if i = b then 1 else 0)| ^ p = _
+  split_ifs <;> norm_num [Real.zero_rpow hp.ne']
 
 theorem pairRow_power_sum {p : ℝ} (hp : 0 < p) (i : I) :
     ∑ a : I × I, |pairRow i a| ^ p = 2 * (Fintype.card I : ℝ) - 2 := by
@@ -587,9 +607,12 @@ theorem pairRow_sub_power_sum {p : ℝ} (hp : 0 < p) {i j : I} (hij : i ≠ j) :
     ∑ a : I × I, |pairRow i a - pairRow j a| ^ p =
       4 * (Fintype.card I : ℝ) - 8 + 2 * (2 : ℝ) ^ p := by
   rw [Fintype.sum_prod_type]
-  simp_rw [pairRow_sub_power hp hij]
-  simp [Finset.sum_add_distrib, Finset.sum_sub_distrib,
-    Finset.sum_mul, Finset.mul_sum]
+  simp_rw [pairRow_sub_power hp hij, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+    ← Finset.mul_sum, ← Finset.sum_mul]
+  simp [Finset.sum_add_distrib, ← Finset.sum_mul, nsmul_eq_mul]
+  ring_nf
+  simp only [Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_ite_eq,
+    Finset.mem_univ, ite_true]
   ring
 
 variable {p : ℝ} [Fact (1 ≤ ENNReal.ofReal p)]
@@ -647,14 +670,12 @@ theorem normalizedPairSite_diameter (hp : 0 < p) (hr : 2 ≤ Fintype.card I)
     rw [normalizedPairSite, normalizedPairSite, ← smul_sub, norm_smul,
       Real.norm_eq_abs, pairSite_sub_norm hp b hij, pairScale,
       abs_of_pos (div_pos (by norm_num) hroot), div_mul_cancel₀ _ hroot.ne']
-    norm_num
 
 theorem normalizedPairSite_norm (hp : 0 < p) (b : Bool) (i : I) :
     ‖normalizedPairSite (p := p) b i‖ =
       |pairScale p (Fintype.card I)| *
         (2 * (Fintype.card I : ℝ) - 2) ^ (1 / p) := by
   rw [normalizedPairSite, norm_smul, Real.norm_eq_abs, pairSite_norm hp]
-
 
 /-- Each coordinate column of a signed-pair list has zero sum. -/
 theorem pairCoefficient_sum (b : Bool) (a : PairCoordinates I) :
@@ -708,7 +729,7 @@ theorem pairDual_norm_le (hpq : p.HolderConjugate q) (hr : 2 ≤ Fintype.card I)
       simp
 
 theorem pairDual_sum (q : ℝ) (b : Bool) :
-    ∑ i, pairDual (p := p) q b i = 0 := by
+    ∑ i : I, pairDual (p := p) q b i = 0 := by
   ext v
   simp only [ContinuousLinearMap.sum_apply, pairDual,
     ContinuousLinearMap.smul_apply, smul_eq_mul, coordinateDual_apply,
@@ -725,7 +746,6 @@ theorem pairDual_contact (hpq : p.HolderConjugate q) (hr : 2 ≤ Fintype.card I)
   have hc := pair_count_pos hr
   have he : -(1 / q) + 1 = 1 / p := by
     have hh := hpq.one_div_add_one_div
-    norm_num at hh
     linarith
   simp only [pairDual, ContinuousLinearMap.smul_apply, smul_eq_mul,
     normalizedPairSite, map_smul, coordinateDual_apply, pairSite,
@@ -736,7 +756,6 @@ theorem pairDual_contact (hpq : p.HolderConjugate q) (hr : 2 ≤ Fintype.card I)
         ((2 * (Fintype.card I : ℝ) - 2) ^ (-(1 / q)) *
           (2 * (Fintype.card I : ℝ) - 2) ^ (1 : ℝ)) := by
       rw [Real.rpow_one]
-      ring
     _ = _ := by rw [← Real.rpow_add hc, he]
 
 theorem pairDual_cross (q : ℝ) (i j : I) :
@@ -757,7 +776,7 @@ theorem pairDual_mix_norm_le (hpq : p.HolderConjugate q) (hr : 2 ≤ Fintype.car
     ext v
     simp only [pairDual, ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
       coordinateDual_apply, smul_eq_mul, c, add_mul, Finset.sum_add_distrib,
-      ← Finset.mul_sum]
+      mul_assoc, ← Finset.mul_sum]
     ring
   have hc := pair_count_pos hr
   have hw := Real.rpow_pos_of_pos hc (-(1 / q))
@@ -781,7 +800,6 @@ theorem pairDual_mix_norm_le (hpq : p.HolderConjugate q) (hr : 2 ≤ Fintype.car
             (2 * (Fintype.card I : ℝ) - 2) ^ (1 / q)) *
             (1 + t ^ q) ^ (1 / q) := by ring
         _ = _ := by rw [← Real.rpow_add hc]; simp
-
 
 theorem normalizedPairSite_norm_le_two (hp : 0 < p) (hr : 2 ≤ Fintype.card I)
     (b : Bool) (i : I) : ‖normalizedPairSite (p := p) b i‖ ≤ 2 := by
@@ -825,7 +843,7 @@ theorem signedPair_gain_bounds (hp : 2 ≤ p) (hr : 2 ≤ Fintype.card I) :
     apply disjoint_combination_bound hp0 _ _ (by norm_num) (by norm_num)
       (hdiam false _ _) (hdiam true _ _) (hd _ _ _ _)
     have hc := disjoint_cross_budget hp
-    norm_num only [abs_of_pos (by norm_num : (0 : ℝ) < 7 / 10),
+    rw [abs_of_pos (by norm_num : (0 : ℝ) < 7 / 10),
       abs_of_pos (by norm_num : (0 : ℝ) < 13 / 20)]
     rw [Real.mul_rpow (by norm_num) (by norm_num), Real.mul_rpow (by norm_num) (by norm_num)]
     nlinarith [mul_lt_mul_of_pos_right hc
@@ -863,7 +881,6 @@ theorem signedPair_gain_bounds (hp : 2 ≤ p) (hr : 2 ≤ Fintype.card I) :
     norm_num only [show (17 / 50 : ℝ) * 2 = 17 / 25 by norm_num,
       show (7 / 20 : ℝ) * 2 = 7 / 10 by norm_num]
     exact (disjoint_displacement_budget hp).le
-
 
 /-- A finite signed-pair template crosses the upper-exponent Jung threshold.
 The mass and pairing are those of the actual supported dual flow. -/
@@ -915,7 +932,7 @@ theorem exists_signedPair_strict_flow (hp : 2 ≤ p) (hpq : p.HolderConjugate q)
   · rw [upper_jung_exponent hp hpq]
     apply (lt_div_iff₀ hM).mpr
     apply strict_flow_comparison _ _ _ _ ht.le
-      (Real.rpow_nonneg _ _)
+      (Real.rpow_nonneg (by norm_num) _)
       (pairDual_contact hpq hr' false) (pairDual_contact hpq hr' true)
       (fun i j => (pairDual_cross (p := p) q i j).1)
       (fun i j => (pairDual_cross (p := p) q i j).2)

@@ -1,6 +1,5 @@
 import OmegaMath.Combinatorics.Graph.PinnedSimplexCertificates
 import OmegaMath.Combinatorics.Graph.PinnedDualFlow
-import OmegaMath.Combinatorics.Graph.PinnedWordTransfer
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Logic.Equiv.Prod
 import Mathlib.Tactic.Abel
@@ -22,7 +21,7 @@ zero fresh divergence, the specified pairing and the specified mass bound.
 -/
 
 noncomputable section
-open scoped BigOperators RealInnerProductSpace
+open scoped BigOperators InnerProductSpace
 open SimpleGraph.ChordalResidualExtension (Skew)
 
 namespace SimpleGraph.PinnedSimplex
@@ -41,9 +40,10 @@ theorem sum_vector (hm : ∀ r, 0 < m r) (r : Fin h) :
   have hmr : (m r : ℝ) ≠ 0 := by exact_mod_cast (hm r).ne'
   have hinner (j : Fin (m r)) : ⟪∑ i, F.vector r i, F.vector r j⟫_ℝ = 0 := by
     simp only [sum_inner, F.gram, Finset.sum_sub_distrib]
-    simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true, Finset.sum_const,
+    simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     field_simp [hmr]
+    ring
   apply (inner_self_eq_zero (𝕜 := ℝ)).mp
   rw [inner_sum]
   simp_rw [hinner]
@@ -79,7 +79,7 @@ theorem prefix_vector_sum (hm : ∀ r, 0 < m r) (p : Fresh m) (r : Fin h)
       have hk := k.property
       rw [he] at hk
       exact (not_lt_of_ge hpr) hk
-    simp [freshAt, e, Equiv.piSplitAt, hne]
+    simp [e, Equiv.piSplitAt, hne]
   rw [← e.symm.sum_comp
     (fun x : Label m => if p = freshAt m p.1 x then F.vector r (x r) else 0)]
   rw [Fintype.sum_prod_type, Finset.sum_comm]
@@ -90,8 +90,8 @@ theorem prefix_vector_sum (hm : ∀ r, 0 < m r) (p : Fresh m) (r : Fin h)
         freshAt m p.1 (e.symm (⟨0, hm r⟩, y)) := hpref i ⟨0, hm r⟩ y
   simp_rw [heval, hind]
   by_cases hp : p = freshAt m p.1 (e.symm (⟨0, hm r⟩, y))
-  · simp [hp, F.sum_vector hm r]
-  · simp [hp]
+  · simp only [ite_eq_left hp, F.sum_vector hm r]
+  · simp only [ite_eq_right hp, Finset.sum_const_zero]
 
 /-- A row with zero prefix coefficients averages to zero on that prefix fiber. -/
 theorem prefix_site_sum (hm : ∀ r, 0 < m r) (p : Fresh m) (a : Row h)
@@ -101,7 +101,9 @@ theorem prefix_site_sum (hm : ∀ r, 0 < m r) (p : Fresh m) (a : Row h)
   have hi (x : Label m) :
       (if p = freshAt m p.1 x then F.site a x else 0) =
         ∑ r, a r • (if p = freshAt m p.1 x then F.vector r (x r) else 0) := by
-    by_cases hp : p = freshAt m p.1 x <;> simp [hp, site]
+    by_cases hp : p = freshAt m p.1 x
+    · simp only [ite_eq_left hp, site]
+    · simp only [ite_eq_right hp, smul_zero, Finset.sum_const_zero]
   simp_rw [hi]
   rw [Finset.sum_comm]
   apply Finset.sum_eq_zero
@@ -122,7 +124,10 @@ theorem balance_row_prefix {b : Fin h → Row h} {f : Fin h → Fin h → Row h}
     (hb : ∀ s r, r < s → b s r =
       (∑ t, if s < t then f s t r else 0) - ∑ u, if u < s then f u s r else 0)
     (s r : Fin h) (hrs : r < s) : balanceRow b f s r = 0 := by
-  simp [balanceRow, hb s r hrs]
+  have he (P : Prop) [Decidable P] (c : Row h) :
+      (if P then c else 0) r = if P then c r else 0 := by
+    split_ifs <;> rfl
+  simp only [balanceRow, Pi.sub_apply, Finset.sum_apply, he, hb s r hrs, sub_self]
 
 private theorem sum_prefix_level {Y : Type*} [AddCommMonoid Y]
     (p : Fresh m) (x : Label m) (a : Fin h → Y) :
@@ -130,15 +135,17 @@ private theorem sum_prefix_level {Y : Type*} [AddCommMonoid Y]
       if p = freshAt m p.1 x then a p.1 else 0 := by
   classical
   have he (s : Fin h) :
-      p = freshAt m s x ↔ s = p.1 ∧ p = freshAt m p.1 x := by
-    constructor
-    · intro hp
-      have hs : p.1 = s := congrArg Sigma.fst hp
-      refine ⟨hs.symm, ?_⟩
-      simpa only [hs] using hp
-    · rintro ⟨rfl, hp⟩
-      exact hp
-  by_cases hp : p = freshAt m p.1 x <;> simp [he, hp]
+      (if p = freshAt m s x then a s else 0) =
+        if s = p.1 then (if p = freshAt m p.1 x then a s else 0) else 0 := by
+    by_cases hs : s = p.1
+    · subst s
+      rw [ite_eq_left rfl]
+    · have hn : p ≠ freshAt m s x := fun h => hs (congrArg Sigma.fst h).symm
+      rw [ite_eq_right hn, ite_eq_right hs]
+  calc
+    _ = ∑ s, if s = p.1 then (if p = freshAt m p.1 x then a s else 0) else 0 :=
+      Finset.sum_congr rfl fun s _ => he s
+    _ = _ := by simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 private theorem sum_prefix_out {Y : Type*} [AddCommMonoid Y]
     (p : Fresh m) (x : Label m) (a : Fin h → Fin h → Y) :
@@ -195,7 +202,7 @@ private theorem flow_vector_fiber (b : Fin h → Row h) (f : Fin h → Fin h →
           (if (Sum.inr p : Vertex m) = flowHead (x, Sum.inl s) then
             F.flowVector b f (x, Sum.inl s) else 0))) =
         -(if p = freshAt m p.1 x then F.site (b p.1) x else 0) := by
-    simp only [flowTail, flowHead, flowVector, Sum.inr_ne_inl, if_false,
+    simp only [flowTail, flowHead, flowVector, Sum.inr_ne_inl, ite_false,
       Sum.inr.injEq, zero_sub, Finset.sum_neg_distrib]
     rw [sum_prefix_level]
   have hfr :
@@ -215,10 +222,9 @@ private theorem flow_vector_fiber (b : Fin h → Row h) (f : Fin h → Fin h →
     split_ifs <;> simp
   rw [hsp, hfr]
   by_cases hp : p = freshAt m p.1 x
-  · simp only [hp, if_true]
-    simp only [balanceRow, F.site_sub, F.site_sum, F.site_if]
+  · simp only [ite_eq_left hp, balanceRow, F.site_sub, F.site_sum, F.site_if]
     abel
-  · simp [hp]
+  · simp only [ite_eq_right hp, neg_zero, add_zero]
 
 /-- Prefix balance of coefficients implies exact fresh balance of occurrences. -/
 theorem flow_vector_balance (hm : ∀ r, 0 < m r)
@@ -341,10 +347,13 @@ theorem averaged_flow_pairing (hm : ∀ r, 0 < m r)
       apply Finset.sum_congr rfl
       intro t _
       by_cases hst : s < t
-      · simp only [occurrenceDual, flowVector, hst, if_true,
+      · simp only [occurrenceDual, flowVector, hst, ite_true,
           InnerProductSpace.toDualMap_apply_apply, flowTail, flowHead,
           gain, freshGain, freshAt]
-        rw [F.site_prefix hm (freshAt m t x) (g s t) (hg s t) x (extends_freshAt m t x)]
+        have hsite := F.site_prefix hm (freshAt m t x) (g s t) (hg s t) x
+          (extends_freshAt m t x)
+        dsimp only [freshAt] at hsite
+        rw [hsite]
         exact F.site_pair _ _ _
       · simp [occurrenceDual, flowVector, hst]
   have hr : PinnedFlow.pairing (F.rawFlow b f) (F.gain hm a g) =
@@ -358,7 +367,7 @@ theorem averaged_flow_pairing (hm : ∀ r, 0 < m r)
     _ = (Fintype.card (Label m) : ℝ)⁻¹ *
         PinnedFlow.pairing (F.rawFlow b f) (F.gain hm a g) := by
       simp only [averagedFlow, PinnedFlow.pairing, Pi.smul_apply,
-        ContinuousLinearMap.smul_apply, smul_eq_mul, ← Finset.mul_sum]
+        smul_apply, smul_eq_mul, ← Finset.mul_sum]
       ring
     _ = N := by rw [hr, ← mul_assoc, inv_mul_cancel₀ hc.ne', one_mul]
 
@@ -384,7 +393,7 @@ theorem averaged_flow_mass_le (hm : ∀ r, 0 < m r)
       apply Finset.sum_le_sum
       intro t _
       by_cases hst : s < t
-      · simpa only [occurrenceDual, flowVector, hst, if_true, LinearIsometry.norm_map]
+      · simpa only [occurrenceDual, flowVector, hst, ite_true, LinearIsometry.norm_map]
           using hW s t x
       · simp [occurrenceDual, flowVector, hst]
   have hr : PinnedFlow.mass (F.rawFlow b f) ≤
@@ -409,28 +418,6 @@ theorem averaged_flow_mass_le (hm : ∀ r, 0 < m r)
 
 end Frame
 
-private theorem mass_pos_of_pairing_pos {V X : Type*} [Fintype V]
-    [NormedAddCommGroup X] [NormedSpace ℝ X]
-    (φ : V → V → PinnedFlow.Dual X) (g : V → V → X)
-    (hg : 0 < PinnedFlow.pairing φ g) : 0 < PinnedFlow.mass φ := by
-  classical
-  by_contra hn
-  have hm : PinnedFlow.mass φ = 0 :=
-    le_antisymm (le_of_not_gt hn) (PinnedFlow.mass_nonneg φ)
-  have hz (i j : V) : φ i j = 0 := by
-    have hb : ‖φ i j‖ ≤ 2 * PinnedFlow.mass φ := by
-      calc
-        _ ≤ ∑ v, ‖φ i v‖ :=
-          Finset.single_le_sum (fun _ _ => norm_nonneg _) (Finset.mem_univ j)
-        _ ≤ ∑ u, ∑ v, ‖φ u v‖ :=
-          Finset.single_le_sum (fun _ _ =>
-            Finset.sum_nonneg fun _ _ => norm_nonneg _) (Finset.mem_univ i)
-        _ = _ := by unfold PinnedFlow.mass; ring
-    rw [hm, mul_zero] at hb
-    exact norm_le_zero_iff.mp hb
-  have hp : PinnedFlow.pairing φ g = 0 := by simp [PinnedFlow.pairing, hz]
-  exact (ne_of_gt hg) hp
-
 namespace Rational
 
 variable {C : Data h}
@@ -440,12 +427,17 @@ def Data.realFresh (C : Data h) (s t : Fin h) : Row h := fun r => (C.f s t r : �
 def Data.realA (C : Data h) (s : Fin h) : Row h := fun r => (C.a s r : ℝ)
 def Data.realG (C : Data h) (s t : Fin h) : Row h := fun r => (C.g s t r : ℝ)
 
+private theorem cast_rat_ite (P : Prop) [Decidable P] (a b : ℚ) :
+    ((if P then a else b : ℚ) : ℝ) =
+      if P then (a : ℝ) else (b : ℝ) := by
+  split_ifs <;> rfl
+
 theorem real_spokes_balance (C : Data h) (s r : Fin h) (hrs : r < s) :
     C.realSpokes s r = (∑ t, if s < t then C.realFresh s t r else 0) -
       ∑ u, if u < s then C.realFresh u s r else 0 := by
-  have hh := spokes_balance C s r hrs
-  dsimp only [Data.realSpokes, Data.realFresh]
-  exact_mod_cast hh
+  have hh := congrArg (fun x : ℚ => (x : ℝ)) (spokes_balance C s r hrs)
+  simpa only [Data.realSpokes, Data.realFresh, Rat.cast_sub, Rat.cast_sum,
+    cast_rat_ite, Rat.cast_zero] using hh
 
 theorem Certificate.sizes_pos (H : Certificate C) (r : Fin h) : 0 < C.sizes r :=
   lt_of_lt_of_le (by decide : 0 < 2) (H.sizes r)
@@ -479,17 +471,17 @@ theorem Certificate.flow_fresh_zero (H : Certificate C) (p : Fresh C.sizes) :
 theorem Certificate.flow_pairing (H : Certificate C) :
     PinnedFlow.pairing H.flow H.gain = (C.numerator : ℝ) := by
   rw [Certificate.flow, Certificate.gain, H.frame.averaged_flow_pairing H.sizes_pos]
-  · simp [numerator, pair, weight, PinnedSimplex.weightedPair, PinnedSimplex.weight,
-      Data.realSpokes, Data.realFresh, Data.realA, Data.realG]
+  · simp [Data.numerator, Data.pair, Data.weight, PinnedSimplex.weightedPair, PinnedSimplex.weight,
+      Data.realSpokes, Data.realFresh, Data.realA, Data.realG, cast_rat_ite]
   · intro s t r htr
-    exact_mod_cast H.gainSupport s t r htr
+    simp [Data.realG, H.gainSupport s t r htr]
 
 theorem Certificate.flow_mass_le (H : Certificate C) :
     PinnedFlow.mass H.flow ≤ (C.massCap : ℝ) := by
   have hh := H.frame.averaged_flow_mass_le H.sizes_pos C.realSpokes C.realFresh
     (fun s => (C.spokeCap s : ℝ)) (fun s t => (C.freshCap s t : ℝ))
     (H.spoke_norm_le H.frame) (H.fresh_norm_le H.frame)
-  simpa [Certificate.flow, massCap] using hh
+  simpa [Certificate.flow, Data.massCap, cast_rat_ite] using hh
 
 theorem Certificate.flow_strict_pairing (H : Certificate C) (ht : 0 ≤ C.threshold) :
     (C.threshold : ℝ) * PinnedFlow.mass H.flow < PinnedFlow.pairing H.flow H.gain := by
@@ -504,7 +496,7 @@ theorem Certificate.flow_strict_pairing (H : Certificate C) (ht : 0 ≤ C.thresh
 
 theorem Certificate.flow_mass_pos (H : Certificate C) (ht : 0 ≤ C.threshold) :
     0 < PinnedFlow.mass H.flow := by
-  apply mass_pos_of_pairing_pos H.flow H.gain
+  apply PinnedFlow.mass_pos_of_pairing_pos
   exact lt_of_le_of_lt (mul_nonneg (by exact_mod_cast ht) (PinnedFlow.mass_nonneg _))
     (H.flow_strict_pairing ht)
 
@@ -522,85 +514,267 @@ theorem Certificate.normalized_gain (H : Certificate C) :
     H.frame.oldGain_norm_le H.feasible,
     H.frame.gain_triangle_bound H.sizes_pos H.feasible⟩
 
-/-- A nonnegative strict coefficient threshold is realized on a finite word-core
-copy, with unit triangle curls and a residual above the threshold for every potential. -/
-theorem Certificate.finite_copy (H : Certificate C) (ht : 0 ≤ C.threshold) :
-    ∃ n : ℕ,
-      (PinnedWordCopy.graph (n := n) (graph C.sizes)).IsChordal ∧
-      Skew (PinnedWordCopy.gain (n := n) H.gain) ∧
-      (∀ i j k, ChordalResidualExtension.Triangle
-        (PinnedWordCopy.graph (n := n) (graph C.sizes)) i j k →
-        ‖ChordalResidualExtension.holonomy (PinnedWordCopy.gain H.gain) i j k‖ ≤ 1) ∧
-      ∀ u : PinnedWordCopy.Vertex (Label C.sizes) (Fresh C.sizes) n → Ambient C.sizes,
-        ∃ i j, (PinnedWordCopy.graph (graph C.sizes)).Adj i j ∧
-          (C.threshold : ℝ) <
-            ‖ChordalResidualExtension.residual (PinnedWordCopy.gain H.gain) u i j‖ := by
-  classical
-  letI : Nonempty (Label C.sizes) := ⟨fun r => ⟨0, H.sizes_pos r⟩⟩
+/-- A rational correction certificate applies to a finite word length whenever
+the word-copy loss fits inside the checked correction. -/
+theorem Certificate.finite_word_ratio (H : Certificate C) (ht : 0 ≤ C.threshold)
+    {L : ℝ}
+    (hL : (C.massCap : ℝ) *
+      Real.sqrt (((Fintype.card (Label C.sizes) : ℝ) - 1) / L) ≤ C.correction) :
+    let b := Real.sqrt (((Fintype.card (Label C.sizes) : ℝ) - 1) / L)
+    (C.threshold : ℝ) <
+      (PinnedFlow.pairing H.flow H.gain - PinnedFlow.mass H.flow * b) /
+        (PinnedFlow.mass H.flow + PinnedFlow.mass H.flow * b) := by
+  let b := Real.sqrt (((Fintype.card (Label C.sizes) : ℝ) - 1) / L)
+  have hb : 0 ≤ b := Real.sqrt_nonneg _
+  have hM := H.flow_mass_pos ht
+  have hm := H.flow_mass_le
   have ht' : (0 : ℝ) ≤ C.threshold := by exact_mod_cast ht
-  obtain ⟨n, hn⟩ := PinnedWordCopy.exists_wordLength_strict
-    (show 1 ≤ Fintype.card (Label C.sizes) from Fintype.card_pos)
-    (H.flow_mass_pos ht) ht' (H.flow_ratio ht)
-  have hg := H.normalized_gain
-  have hcopy := PinnedWordCopy.normalized_gain (n := n) (graph C.sizes)
-    (old_clique C.sizes) H.gain hg.1 hg.2.1 hg.2.2
-  refine ⟨n, PinnedWordCopy.isChordal_graph (graph_chordal C.sizes)
-    (old_clique C.sizes), hcopy.1, hcopy.2.2, ?_⟩
-  intro u
-  by_contra hno
-  have hu : ∀ i j, (PinnedWordCopy.graph (n := n) (graph C.sizes)).Adj i j →
-      ‖ChordalResidualExtension.residual (PinnedWordCopy.gain H.gain) u i j‖ ≤
-        (C.threshold : ℝ) := by
-    intro i j hij
-    exact le_of_not_gt (fun hlt => hno ⟨i, j, hij, hlt⟩)
-  let core : PinnedWordCopy.Word (Label C.sizes) (n + 1) ↪
-      PinnedWordCopy.Vertex (Label C.sizes) (Fresh C.sizes) n :=
-    ⟨Sum.inl, Sum.inl_injective⟩
-  have hb := PinnedWordCopy.residual_cap_ge_pinned_flow H.gain
-    (PinnedWordCopy.gain H.gain) core PinnedWordCopy.copy (fun _ _ => rfl)
-    (fun _ _ hne => hne) hcopy.2.1 H.flow H.flow_skew H.flow_old_zero
-    H.flow_fresh_zero (fun l i j hij => by
-      have hT : (graph C.sizes).Adj i j := by
-        by_contra hnot
-        exact hij (H.flow_supported i j hnot)
-      exact ⟨hT, (PinnedWordCopy.copy_adj_iff (graph C.sizes)
-        (old_clique C.sizes) l i j).mpr hT,
-        PinnedWordCopy.gain_copy H.gain hg.1 l i j⟩)
-    (H.flow_mass_pos ht) u ht' hu
-  exact hn.not_ge hb
+  have hloss : PinnedFlow.mass H.flow * b ≤ (C.correction : ℝ) :=
+    (mul_le_mul_of_nonneg_right hm hb).trans hL
+  have hstrict : (C.threshold : ℝ) * ((C.massCap : ℝ) + C.correction) <
+      (C.numerator : ℝ) - C.correction := by exact_mod_cast H.strict_gap
+  change (C.threshold : ℝ) <
+    (PinnedFlow.pairing H.flow H.gain - PinnedFlow.mass H.flow * b) /
+      (PinnedFlow.mass H.flow + PinnedFlow.mass H.flow * b)
+  rw [H.flow_pairing]
+  apply (lt_div_iff₀ (add_pos_of_pos_of_nonneg hM (mul_nonneg hM.le hb))).2
+  calc
+    _ ≤ (C.threshold : ℝ) * ((C.massCap : ℝ) + C.correction) :=
+      mul_le_mul_of_nonneg_left (add_le_add hm hloss) ht'
+    _ < _ := hstrict.trans_le (sub_le_sub_left hloss _)
 
-/-- Height three has positive mass and pairing strictly above 1.5006 times its mass. -/
-theorem height_three_flow :
-    Skew height_three_certificate.flow ∧
-    PinnedFlow.Supported (graph heightThree.sizes) height_three_certificate.flow ∧
-    (∀ x y : Label heightThree.sizes,
-      height_three_certificate.flow (.inl x) (.inl y) = 0) ∧
-    (∀ p : Fresh heightThree.sizes,
-      PinnedFlow.divergence height_three_certificate.flow (.inr p) = 0) ∧
-    0 < PinnedFlow.mass height_three_certificate.flow ∧
-    (7503 / 5000 : ℝ) * PinnedFlow.mass height_three_certificate.flow <
-      PinnedFlow.pairing height_three_certificate.flow height_three_certificate.gain := by
-  have ht : (0 : ℚ) ≤ heightThree.threshold := by norm_num [heightThree]
-  exact ⟨height_three_certificate.flow_skew, height_three_certificate.flow_supported,
-    height_three_certificate.flow_old_zero, height_three_certificate.flow_fresh_zero,
-    height_three_certificate.flow_mass_pos ht, height_three_certificate.flow_strict_pairing ht⟩
+private theorem height_three_word_correction :
+    (heightThree.massCap : ℝ) *
+      Real.sqrt (((Fintype.card (Label heightThree.sizes) : ℝ) - 1) / 10 ^ 16) ≤
+      heightThree.correction := by
+  have hc : Fintype.card (Label heightThree.sizes) = 125208 := by
+    calc
+      _ = ∏ r, heightThree.sizes r := by simp only [Label, Fintype.card_pi, Fintype.card_fin]
+      _ = _ := by decide +kernel
+  rw [hc, height_three_totals.2.1]
+  have hb : Real.sqrt (((125208 : ℝ) - 1) / 10 ^ 16) ≤ 1 / 200000 := by
+    apply (Real.sqrt_le_iff).2
+    norm_num
+  change ((1000000021 / 1000000000 : ℚ) : ℝ) *
+    Real.sqrt (((125208 : ℝ) - 1) / 10 ^ 16) ≤ ((1 / 100000 : ℚ) : ℝ)
+  calc
+    _ ≤ ((1000000021 / 1000000000 : ℚ) : ℝ) * (1 / 200000) :=
+      mul_le_mul_of_nonneg_left hb (by norm_num)
+    _ ≤ _ := by norm_num
 
-/-- Height fourteen has positive mass and pairing strictly above 1.53225 times its mass. -/
-theorem height_fourteen_flow :
-    Skew height_fourteen_certificate.flow ∧
-    PinnedFlow.Supported (graph heightFourteen.sizes) height_fourteen_certificate.flow ∧
-    (∀ x y : Label heightFourteen.sizes,
-      height_fourteen_certificate.flow (.inl x) (.inl y) = 0) ∧
-    (∀ p : Fresh heightFourteen.sizes,
-      PinnedFlow.divergence height_fourteen_certificate.flow (.inr p) = 0) ∧
-    0 < PinnedFlow.mass height_fourteen_certificate.flow ∧
-    (6129 / 4000 : ℝ) * PinnedFlow.mass height_fourteen_certificate.flow <
-      PinnedFlow.pairing height_fourteen_certificate.flow height_fourteen_certificate.gain := by
-  have ht : (0 : ℚ) ≤ heightFourteen.threshold := by norm_num [heightFourteen]
-  exact ⟨height_fourteen_certificate.flow_skew, height_fourteen_certificate.flow_supported,
-    height_fourteen_certificate.flow_old_zero, height_fourteen_certificate.flow_fresh_zero,
-    height_fourteen_certificate.flow_mass_pos ht,
-    height_fourteen_certificate.flow_strict_pairing ht⟩
+private theorem height_fourteen_word_correction :
+    (heightFourteen.massCap : ℝ) *
+      Real.sqrt (((Fintype.card (Label heightFourteen.sizes) : ℝ) - 1) / 10 ^ 100) ≤
+      heightFourteen.correction := by
+  have hc : Fintype.card (Label heightFourteen.sizes) = 131072 ^ 14 := by
+    calc
+      _ = ∏ r, heightFourteen.sizes r := by
+        simp only [Label, Fintype.card_pi, Fintype.card_fin]
+      _ = _ := by decide +kernel
+  rw [hc, height_fourteen_totals.2.1]
+  have ht : Real.sqrt (((((131072 : ℕ) ^ 14 : ℕ) : ℝ) - 1) / 10 ^ 100) ≤
+      1 / 2000000 := by
+    apply (Real.sqrt_le_iff).2
+    norm_num
+  change ((1249995147 / 1250000000 : ℚ) : ℝ) *
+    Real.sqrt (((((131072 : ℕ) ^ 14 : ℕ) : ℝ) - 1) / 10 ^ 100) ≤
+      ((1 / 1000000 : ℚ) : ℝ)
+  calc
+    _ ≤ ((1249995147 / 1250000000 : ℚ) : ℝ) * (1 / 2000000) :=
+      mul_le_mul_of_nonneg_left ht (by norm_num)
+    _ ≤ _ := by norm_num
+
+/-- At length ten to the sixteenth, the corrected height-three dual ratio
+already exceeds the certified rational threshold. -/
+theorem height_three_word_ratio :
+    let H := height_three_certificate
+    let b := Real.sqrt (((Fintype.card (Label heightThree.sizes) : ℝ) - 1) / 10 ^ 16)
+    (7503 / 5000 : ℝ) <
+      (PinnedFlow.pairing H.flow H.gain - PinnedFlow.mass H.flow * b) /
+        (PinnedFlow.mass H.flow + PinnedFlow.mass H.flow * b) := by
+  have h := height_three_certificate.finite_word_ratio (by norm_num [heightThree])
+    height_three_word_correction
+  simpa only [show (heightThree.threshold : ℝ) = 7503 / 5000 by norm_num [heightThree]]
+    using h
+
+/-- At length ten to the hundredth, the corrected height-fourteen dual ratio
+already exceeds the certified rational threshold. -/
+theorem height_fourteen_word_ratio :
+    let H := height_fourteen_certificate
+    let b := Real.sqrt (((Fintype.card (Label heightFourteen.sizes) : ℝ) - 1) / 10 ^ 100)
+    (6129 / 4000 : ℝ) <
+      (PinnedFlow.pairing H.flow H.gain - PinnedFlow.mass H.flow * b) /
+        (PinnedFlow.mass H.flow + PinnedFlow.mass H.flow * b) := by
+  have h := height_fourteen_certificate.finite_word_ratio (by norm_num [heightFourteen])
+    height_fourteen_word_correction
+  simpa only [show (heightFourteen.threshold : ℝ) = 6129 / 4000 by norm_num [heightFourteen]]
+    using h
 
 end Rational
+section HeightTwo
+
+/-- The two-level coefficient extremizer yields a balanced dual flow on every
+equal-size pair of simplex blocks. Its ratio is at least the scalar extremum
+multiplied by the square root of the block weight. -/
+theorem height_two_template (m₀ : ℕ) (hm₀ : 2 ≤ m₀) {R : ℝ} (hR : 0 ≤ R)
+    (hgap : R < Real.sqrt (1 - 1 / (m₀ : ℝ)) *
+      ((3 + 2 * Real.sqrt 2) / (2 * Real.sqrt (1 + 2 * Real.sqrt 2)))) :
+    let m : Fin 2 → ℕ := fun _ => m₀
+    ∃ (g : Vertex m → Vertex m → Ambient m)
+      (φ : Vertex m → Vertex m → PinnedFlow.Dual (Ambient m)),
+      Skew g ∧
+      (∀ x y : Label m, ‖g (.inl x) (.inl y)‖ ≤ 1) ∧
+      (∀ x y z, ChordalResidualExtension.Triangle (graph m) x y z →
+        ‖ChordalResidualExtension.holonomy g x y z‖ ≤ 1) ∧
+      Skew φ ∧ PinnedFlow.Supported (graph m) φ ∧
+      (∀ p : Fresh m, PinnedFlow.divergence φ (.inr p) = 0) ∧
+      (∀ x y : Label m, φ (.inl x) (.inl y) = 0) ∧
+      R * PinnedFlow.mass φ < PinnedFlow.pairing φ g := by
+  classical
+  dsimp only
+  let m : Fin 2 → ℕ := fun _ => m₀
+  let r := Real.sqrt 2
+  let a := Real.sqrt (1 + 2 * r)
+  let Q := (3 + 2 * r) / (2 * a)
+  let c := r / (1 + r)
+  let w := 1 - 1 / (m₀ : ℝ)
+  let ρ := Real.sqrt w
+  have hr₀ : 0 < r := Real.sqrt_pos.2 (by norm_num)
+  have hr : r ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hr₁ : 1 < r := by nlinarith only [hr, hr₀]
+  have ha₀ : 0 < a := Real.sqrt_pos.2 (by positivity)
+  have ha : a ^ 2 = 1 + 2 * r := Real.sq_sqrt (by positivity)
+  have hQ₀ : 0 < Q := by dsimp [Q]; positivity
+  have hAQ : 2 * a * Q = a ^ 2 + r ^ 2 := by
+    dsimp [Q]
+    field_simp
+    nlinarith only [ha, hr]
+  have hQa : Q ≤ a := by
+    have hh : (2 * a) * Q ≤ (2 * a) * a := by
+      rw [hAQ]
+      nlinarith only [ha, hr, hr₁]
+    exact le_of_mul_le_mul_left hh (by positivity)
+  have hres : (a - Q) ^ 2 + r ^ 2 = Q ^ 2 := by
+    nlinarith only [hAQ]
+  have hc₀ : 0 ≤ c := by dsimp [c]; positivity
+  have hc₁ : c ≤ 1 := by
+    apply (div_le_one (show 0 < 1 + r by positivity)).2
+    linarith
+  have hc : c * (1 + r) = r := by
+    dsimp [c]
+    field_simp
+  have hnorm : a ^ 2 + r ^ 2 = (1 + r) ^ 2 := by nlinarith only [ha, hr]
+  have hc' : (1 - c) * (1 + r) = 1 := by nlinarith only [hc]
+  have h₀ : (c * a) ^ 2 + (c * r) ^ 2 = 2 := by
+    calc
+      _ = c ^ 2 * (a ^ 2 + r ^ 2) := by ring
+      _ = (c * (1 + r)) ^ 2 := by rw [hnorm, mul_pow]
+      _ = 2 := by rw [hc, hr]
+  have h₁ : (c * a - a) ^ 2 + (c * r - r) ^ 2 = 1 := by
+    calc
+      _ = (1 - c) ^ 2 * (a ^ 2 + r ^ 2) := by ring
+      _ = ((1 - c) * (1 + r)) ^ 2 := by rw [hnorm, mul_pow]
+      _ = 1 := by norm_num [hc']
+  have hmid : 2 * (c * r - r / 2) ^ 2 ≤ 1 := by
+    calc
+      _ = 4 * (c - 1 / 2) ^ 2 := by
+        calc
+          _ = 2 * (c - 1 / 2) ^ 2 * r ^ 2 := by ring
+          _ = _ := by rw [hr]; ring
+      _ ≤ _ := by nlinarith only [mul_nonneg hc₀ (sub_nonneg.mpr hc₁)]
+  have hm : ∀ i, 0 < m i := fun _ => by simpa [m] using lt_of_lt_of_le (by decide : 0 < 2) hm₀
+  have hmR : (2 : ℝ) ≤ m₀ := by exact_mod_cast hm₀
+  have hmR₀ : (0 : ℝ) < m₀ := by linarith
+  have hw₀ : 0 < w := by
+    have : 1 / (m₀ : ℝ) < 1 := (div_lt_one hmR₀).2 (by linarith)
+    dsimp [w]
+    linarith
+  have hw₁ : w ≤ 1 := by
+    dsimp [w]
+    have : 0 ≤ 1 / (m₀ : ℝ) := by positivity
+    linarith
+  have hρ₀ : 0 < ρ := Real.sqrt_pos.2 hw₀
+  have hρ : ρ ^ 2 = w := Real.sq_sqrt hw₀.le
+  let A : Fin 2 → Row 2 := ![![c * a, c * r], ![a, r]]
+  let Z : Fin 2 → Fin 2 → Row 2 := fun _ _ => 0
+  have hfeas : Feasible m A Z := by
+    constructor
+    · intro t
+      fin_cases t
+      · simpa [tailSq, A, Fin.sum_univ_two] using h₀.le
+      · simpa [tailSq, A, Fin.sum_univ_two] using hr.le
+    · intro s t hst
+      fin_cases s <;> fin_cases t
+      · simp [tailSq, A, Fin.sum_univ_two, div_eq_mul_inv]
+        nlinarith only [h₀]
+      · simpa [tailSq, A, Fin.sum_univ_two, div_eq_mul_inv, mul_comm] using hmid
+      · exact False.elim ((by decide : ¬ (1 : Fin 2) ≤ 0) hst)
+      · simp [tailSq, A, Fin.sum_univ_two, div_eq_mul_inv]
+        nlinarith only [hr]
+    · intro s t hst
+      fin_cases s <;> fin_cases t
+      · exact False.elim ((lt_irrefl (0 : Fin 2)) hst)
+      · simp [weightedSq, weight, m, A, Z, Fin.sum_univ_two]
+        rw [← mul_add, h₁, mul_one]
+        simp [w, one_div]
+      · exact False.elim ((by decide : ¬ (1 : Fin 2) < 0) hst)
+      · exact False.elim ((lt_irrefl (1 : Fin 2)) hst)
+    · intro s t u hst htu
+      have hh : s.val < t.val ∧ t.val < u.val := ⟨hst, htu⟩
+      omega
+    · intro s t j h
+      rfl
+  let b : Fin 2 → Row 2 := ![0, ![a - Q, r]]
+  let f : Fin 2 → Fin 2 → Row 2 := fun _ _ => ![-(a - Q), 0]
+  have hb : ∀ s j, j < s → b s j =
+      (∑ t, if s < t then f s t j else 0) -
+        ∑ t, if t < s then f t s j else 0 := by
+    intro s j hs
+    fin_cases s <;> fin_cases j
+    · exact False.elim ((lt_irrefl (0 : Fin 2)) hs)
+    · exact False.elim ((by decide : ¬ (1 : Fin 2) < 0) hs)
+    · simp [b, f, Fin.sum_univ_two]
+    · exact False.elim ((lt_irrefl (1 : Fin 2)) hs)
+  let F := euclideanFrame m hm
+  let g := F.gain hm A Z
+  let φ := F.averagedFlow b f
+  have hnum : PinnedFlow.pairing φ g = w * a * Q := by
+    change PinnedFlow.pairing (F.averagedFlow b f) (F.gain hm A Z) = _
+    rw [F.averaged_flow_pairing hm b f A Z (fun _ _ _ _ => rfl)]
+    simp [weightedPair, weight, m, b, A, Z, Fin.sum_univ_two]
+    have hh : (a - Q) * a + r * r = a * Q := by nlinarith only [hAQ]
+    calc
+      _ = w * ((a - Q) * a + r * r) := by ring
+      _ = _ := by rw [hh]; ring
+  have hmass : PinnedFlow.mass φ ≤ ρ * a := by
+    let U : Fin 2 → ℝ := ![0, ρ * Q]
+    let W : Fin 2 → Fin 2 → ℝ := fun _ _ => ρ * (a - Q)
+    have hU (s : Fin 2) (x : Label m) : ‖F.site (b s) x‖ ≤ U s := by
+      fin_cases s
+      · exact F.site_norm_le x (by simp [U]) (by simp [weightedSq, b, U])
+      · apply F.site_norm_le x
+        · simpa [U] using mul_nonneg hρ₀.le hQ₀.le
+        · simp [weightedSq, weight, m, b, U, Fin.sum_univ_two]
+          rw [← mul_add, hres, mul_pow, hρ]
+          simp [w, one_div]
+    have hW (s t : Fin 2) (x : Label m) : ‖F.site (f s t) x‖ ≤ W s t := by
+      apply F.site_norm_le x (mul_nonneg hρ₀.le (sub_nonneg.mpr hQa))
+      simp [weightedSq, weight, m, f, W, Fin.sum_univ_two, mul_pow, hρ, w, one_div]
+      apply le_of_eq
+      ring
+    have hh := F.averaged_flow_mass_le hm b f U W hU hW
+    refine hh.trans_eq ?_
+    simp [U, W, Fin.sum_univ_two]
+    ring
+  refine ⟨g, φ, F.gain_skew hm A Z, F.oldGain_norm_le hfeas,
+    F.gain_triangle_bound hm hfeas, F.averaged_flow_skew b f,
+    F.averaged_flow_supported b f, F.averaged_flow_fresh_zero hm hb,
+    F.averaged_flow_old_zero b f, ?_⟩
+  calc
+    R * PinnedFlow.mass φ ≤ R * (ρ * a) := mul_le_mul_of_nonneg_left hmass hR
+    _ < (ρ * Q) * (ρ * a) := mul_lt_mul_of_pos_right hgap (mul_pos hρ₀ ha₀)
+    _ = PinnedFlow.pairing φ g := by rw [hnum, ← hρ]; ring
+
+end HeightTwo
+
 end SimpleGraph.PinnedSimplex

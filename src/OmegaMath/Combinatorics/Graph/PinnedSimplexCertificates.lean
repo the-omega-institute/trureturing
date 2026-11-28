@@ -1,5 +1,6 @@
 import OmegaMath.Combinatorics.Graph.PinnedSimplexTrees
-import Mathlib.Data.Matrix.Notation
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.NormNum
 
 /-! Omega original.
@@ -31,23 +32,23 @@ structure Data (h : ℕ) where
 
 variable {h : ℕ}
 
-def weight (C : Data h) (r : Fin h) : ℚ := 1 - 1 / (C.sizes r : ℚ)
-def sq (C : Data h) (a : QRow h) : ℚ := ∑ r, C.weight r * a r ^ 2
-def pair (C : Data h) (a b : QRow h) : ℚ := ∑ r, C.weight r * a r * b r
+def Data.weight (C : Data h) (r : Fin h) : ℚ := 1 - 1 / (C.sizes r : ℚ)
+def Data.sq (C : Data h) (a : QRow h) : ℚ := ∑ r, C.weight r * a r ^ 2
+def Data.pair (C : Data h) (a b : QRow h) : ℚ := ∑ r, C.weight r * a r * b r
 def tailSq (s : Fin h) (a : QRow h) : ℚ := ∑ r, if s ≤ r then a r ^ 2 else 0
 
-def spokes (C : Data h) (s : Fin h) : QRow h := fun r =>
+def Data.spokes (C : Data h) (s : Fin h) : QRow h := fun r =>
   if r < s then (∑ t, if s < t then C.f s t r else 0) -
     ∑ u, if u < s then C.f u s r else 0 else C.z s r
 
-def numerator (C : Data h) : ℚ :=
+def Data.numerator (C : Data h) : ℚ :=
   (∑ s, C.pair (C.spokes s) (C.a s)) +
     ∑ s, ∑ t, if s < t then C.pair (C.f s t) (C.g s t) else 0
 
-def massCap (C : Data h) : ℚ :=
+def Data.massCap (C : Data h) : ℚ :=
   (∑ s, C.spokeCap s) + ∑ s, ∑ t, if s < t then C.freshCap s t else 0
 
-def energy (C : Data h) : ℚ := C.sq (fun r => ∑ s, C.spokes s r)
+def Data.energy (C : Data h) : ℚ := C.sq (fun r => ∑ s, C.spokes s r)
 
 /-- Finite coefficient inequalities; no norm or square root is approximated below. -/
 structure Certificate (C : Data h) : Prop where
@@ -68,40 +69,54 @@ structure Certificate (C : Data h) : Prop where
   energy_bound : C.energy ≤ C.length * C.correction ^ 2
   strict_gap : C.threshold * (C.massCap + C.correction) < C.numerator - C.correction
 
+private theorem cast_tailSq (s : Fin h) (a : QRow h) :
+    (tailSq s a : ℝ) = PinnedSimplex.tailSq s (fun r => (a r : ℝ)) := by
+  simp only [tailSq, PinnedSimplex.tailSq, Rat.cast_sum]
+  apply Finset.sum_congr rfl
+  intro r _
+  split_ifs <;> simp
+
+private theorem cast_sq (C : Data h) (a : QRow h) :
+    (C.sq a : ℝ) = PinnedSimplex.weightedSq (PinnedSimplex.weight C.sizes)
+      (fun r => (a r : ℝ)) := by
+  simp only [Data.sq, Data.weight, PinnedSimplex.weightedSq, PinnedSimplex.weight,
+    Rat.cast_sum, Rat.cast_mul, Rat.cast_pow, Rat.cast_sub, Rat.cast_div,
+    Rat.cast_one, Rat.cast_natCast]
+
 /-- Conversion of the certified rational coefficient caps to real coefficients. -/
 theorem Certificate.feasible {C : Data h} (H : Certificate C) :
     PinnedSimplex.Feasible C.sizes
       (fun s r => (C.a s r : ℝ)) (fun s t r => (C.g s t r : ℝ)) := by
   constructor
   · intro t
-    have hh := H.old t
-    dsimp [tailSq] at hh
-    dsimp [PinnedSimplex.tailSq]
-    exact_mod_cast hh
+    have hh : (tailSq t (C.a t) : ℝ) ≤ 2 := by exact_mod_cast H.old t
+    simpa only [cast_tailSq] using hh
   · intro s t hst
-    have hh := H.twoOld s t hst
-    dsimp [tailSq] at hh
-    have hh' : (2 : ℝ) * (∑ r, if t ≤ r then
-        ((C.a s r : ℝ) - (C.a t r : ℝ) / 2) ^ 2 else 0) ≤ 1 := by
-      exact_mod_cast hh
-    simpa [PinnedSimplex.tailSq, div_eq_mul_inv, mul_comm] using hh'
+    have hh : (2 : ℝ) * (tailSq t (fun r => C.a s r - C.a t r / 2) : ℝ) ≤ 1 := by
+      exact_mod_cast H.twoOld s t hst
+    simp only [cast_tailSq, Rat.cast_sub, Rat.cast_div, Rat.cast_ofNat] at hh
+    change 2 * PinnedSimplex.tailSq t
+      (fun r => (C.a s r : ℝ) - (1 / 2 : ℝ) * (C.a t r : ℝ)) ≤ 1
+    simpa only [div_eq_mul_inv, one_mul, mul_comm] using hh
   · intro s t hst
-    have hh := H.oneOld s t hst
-    dsimp [sq, weight] at hh
-    dsimp [PinnedSimplex.weightedSq, PinnedSimplex.weight]
-    exact_mod_cast hh
+    have hh : (C.sq (fun r => C.a s r - C.a t r + C.g s t r) : ℝ) ≤ 1 := by
+      exact_mod_cast H.oneOld s t hst
+    change PinnedSimplex.weightedSq (PinnedSimplex.weight C.sizes)
+      (fun r => (C.a s r : ℝ) - (C.a t r : ℝ) + (C.g s t r : ℝ)) ≤ 1
+    simpa only [cast_sq, Rat.cast_add, Rat.cast_sub] using hh
   · intro s t u hst htu
-    have hh := H.fresh s t u hst htu
-    dsimp [sq, weight] at hh
-    dsimp [PinnedSimplex.weightedSq, PinnedSimplex.weight]
-    exact_mod_cast hh
+    have hh : (C.sq (fun r => C.g s t r + C.g t u r - C.g s u r) : ℝ) ≤ 1 := by
+      exact_mod_cast H.fresh s t u hst htu
+    change PinnedSimplex.weightedSq (PinnedSimplex.weight C.sizes)
+      (fun r => (C.g s t r : ℝ) + (C.g t u r : ℝ) - (C.g s u r : ℝ)) ≤ 1
+    simpa only [cast_sq, Rat.cast_add, Rat.cast_sub] using hh
   · intro s t r htr
     exact_mod_cast H.gainSupport s t r htr
 
 /-- The free-tail construction satisfies every prefix balance equation. -/
 theorem spokes_balance (C : Data h) (s r : Fin h) (hrs : r < s) :
     C.spokes s r = (∑ t, if s < t then C.f s t r else 0) -
-      ∑ u, if u < s then C.f u s r else 0 := by simp [spokes, hrs]
+      ∑ u, if u < s then C.f u s r else 0 := by simp [Data.spokes, hrs]
 
 /-- A certified rational mass bound is also a bound on each Euclidean flow vector. -/
 theorem Certificate.spoke_norm_le {C : Data h} (H : Certificate C)
@@ -110,10 +125,9 @@ theorem Certificate.spoke_norm_le {C : Data h} (H : Certificate C)
     ‖F.site (fun r => (C.spokes s r : ℝ)) x‖ ≤ (C.spokeCap s : ℝ) := by
   apply F.site_norm_le x
   · exact_mod_cast (H.spokeMass s).1
-  · have hh := (H.spokeMass s).2
-    dsimp [sq, weight] at hh
-    dsimp [PinnedSimplex.weightedSq, PinnedSimplex.weight]
-    exact_mod_cast hh
+  · have hh : (C.sq (C.spokes s) : ℝ) ≤ (C.spokeCap s : ℝ) ^ 2 := by
+      exact_mod_cast (H.spokeMass s).2
+    simpa only [cast_sq] using hh
 
 theorem Certificate.fresh_norm_le {C : Data h} (H : Certificate C)
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -121,10 +135,9 @@ theorem Certificate.fresh_norm_le {C : Data h} (H : Certificate C)
     ‖F.site (fun r => (C.f s t r : ℝ)) x‖ ≤ (C.freshCap s t : ℝ) := by
   apply F.site_norm_le x
   · exact_mod_cast (H.freshMass s t).1
-  · have hh := (H.freshMass s t).2
-    dsimp [sq, weight] at hh
-    dsimp [PinnedSimplex.weightedSq, PinnedSimplex.weight]
-    exact_mod_cast hh
+  · have hh : (C.sq (C.f s t) : ℝ) ≤ (C.freshCap s t : ℝ) ^ 2 := by
+      exact_mod_cast (H.freshMass s t).2
+    simpa only [cast_sq] using hh
 
 /-- The corrected coefficient ratio strictly exceeds the stated threshold. -/
 theorem Certificate.corrected_ratio {C : Data h} (H : Certificate C) :
@@ -166,15 +179,17 @@ def heightThree : Data 3 where
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks all finite rational inequalities exactly.
 theorem height_three_certificate : Certificate heightThree := by
-  constructor <;> decide
+  constructor <;> decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks all finite rational inequalities exactly.
 theorem height_three_totals :
     heightThree.numerator = (2348733466698372805621 / 1565100000000000000000) ∧
     heightThree.massCap = (1000000021 / 1000000000) ∧
-    heightThree.energy = (15281696954344849 / 31302000000000000) := by decide
+    heightThree.energy = (15281696954344849 / 31302000000000000) := by decide +kernel
 
 /-- Coefficient data for the height-14 simplex tree. -/
 def heightFourteen : Data 14 where
@@ -332,14 +347,16 @@ def heightFourteen : Data 14 where
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks all finite rational inequalities exactly.
 theorem height_fourteen_certificate : Certificate heightFourteen := by
-  constructor <;> decide
+  constructor <;> decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
+-- Kernel reduction checks all finite rational inequalities exactly.
 theorem height_fourteen_totals :
     heightFourteen.numerator = (200834769709789306240149 / 131072000000000000000000) ∧
     heightFourteen.massCap = (1249995147 / 1250000000) ∧
-    heightFourteen.energy = (6303364920911173 / 16384000000000000) := by decide
+    heightFourteen.energy = (6303364920911173 / 16384000000000000) := by decide +kernel
 
 end SimpleGraph.PinnedSimplex.Rational

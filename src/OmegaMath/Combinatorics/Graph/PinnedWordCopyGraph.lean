@@ -589,8 +589,13 @@ private theorem word_occurrence_root_path {T : SimpleGraph (A ⊕ B)} {S : Simpl
     | inl a =>
       have hw : lineWord l a = w := Sum.inl.inj he
       have ha : Sum.inl a ∈ K r := by rw [hr]; exact ⟨a, rfl⟩
-      simpa only [treeMap, dif_neg i.property, dite_true, copy, hw] using
-        occurrence_path hK r hr l (.inl a) hv ha
+      obtain ⟨p, hp⟩ := occurrence_path hK r hr l (.inl a) hv ha
+      have hi : treeMap r l i.val = some (l, i) := by
+        simp only [treeMap, dite_eq_right i.property]
+      refine ⟨p.copy hi (treeMap_root r l), ?_⟩
+      intro c hc
+      rw [Walk.support_copy] at hc
+      simpa only [copy, hw] using hp c hc
 
 /-- Coordinate-line copying preserves a rooted clique tree of any height. -/
 theorem copied_cliqueTree {T : SimpleGraph (A ⊕ B)} {S : SimpleGraph I}
@@ -670,8 +675,15 @@ theorem copied_cliqueTree {T : SimpleGraph (A ⊕ B)} {S : SimpleGraph I}
               subst m; subst v
               obtain ⟨q, hq⟩ : ∃ q : (copiedTree S r).Walk (some (l, i)) (some (l, j)),
                   ∀ c ∈ q.support, Sum.inr (l, b) ∈ copiedBag K r c := by
-                simpa [treeMap, i.property, j.property, copy] using
-                  occurrence_path hK r hr l (.inr b) hu hv
+                obtain ⟨p, hp⟩ := occurrence_path hK r hr l (.inr b) hu hv
+                have hi : treeMap r l i.val = some (l, i) := by
+                  simp only [treeMap, dite_eq_right i.property]
+                have hj : treeMap r l j.val = some (l, j) := by
+                  simp only [treeMap, dite_eq_right j.property]
+                refine ⟨p.copy hi hj, ?_⟩
+                intro c hc
+                rw [Walk.support_copy] at hc
+                exact hp c hc
               exact settle q hq
 
 end CliqueBags

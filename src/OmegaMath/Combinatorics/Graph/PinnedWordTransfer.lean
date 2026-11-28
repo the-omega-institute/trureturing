@@ -26,7 +26,7 @@ private theorem sum_lines (F : A → Word A (n + 1) → ℝ) :
     _ = ∑ aw : A × Word A n, F ((e aw) k) (e aw) := by
       rw [Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun w _ => ?_
-      simp [e, lineWord]
+      simp [e, lineWord, Fin.insertNthEquiv]
     _ = _ := e.sum_comp (fun w => F (w k) w)
 
 private theorem core_potential_bound {G : SimpleGraph W} (g : W → W → X)
@@ -174,8 +174,9 @@ theorem exists_wordLength_strict {s : ℕ} (hs : 1 ≤ s) {N M R : ℝ}
   have hgap : 0 < N - R * M := sub_pos.mpr ((lt_div_iff₀ hM).mp h)
   have hden : 0 < M * (1 + R) := mul_pos hM (by linarith)
   have hη : 0 < η := div_pos hgap hden
-  obtain ⟨n, hn⟩ := exists_nat_gt (((s : ℝ) - 1) / η ^ 2)
-  have hn' : (((s : ℝ) - 1) / η ^ 2) < (n : ℝ) + 1 := by linarith
+  let n := ⌊((s : ℝ) - 1) / η ^ 2⌋₊
+  have hn' : (((s : ℝ) - 1) / η ^ 2) < (n : ℝ) + 1 :=
+    Nat.lt_floor_add_one _
   have hn₀ : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   have hsq : ((s : ℝ) - 1) / ((n : ℝ) + 1) < η ^ 2 := by
     apply (div_lt_iff₀ hn₀).2

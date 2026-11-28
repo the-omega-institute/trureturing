@@ -3,13 +3,18 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/Chordal/Reconstruction/HilbertEuclideanLpPinnedCrossings
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none -/
+   utility: none
+   digest: Finite pinned-template copying, Jung crossings, and Hilbert clique-star potentials. -/
 
 import OmegaBuild.Commands
 import OmegaMath.Combinatorics.Graph.HilbertStarPotentials
 import OmegaMath.Combinatorics.Graph.PinnedWordTransfer
 import OmegaMath.Combinatorics.Graph.PinnedPlanarCertificate
+import OmegaMath.Combinatorics.Graph.PinnedCertificates.DimensionThree
+import OmegaMath.Combinatorics.Graph.PinnedCertificates.DimensionEleven
+import OmegaMath.Combinatorics.Graph.PinnedCertificates.LastBlockRealization
 import OmegaMath.Combinatorics.Graph.PinnedLpTemplates
+import OmegaMath.Combinatorics.Graph.PinnedCertificates.IntervalStep
 import OmegaMath.Combinatorics.Graph.PinnedWalshContacts
 import OmegaMath.Combinatorics.Graph.PinnedSimplexFlow
 
@@ -51,7 +56,9 @@ theorem pinned_word_core_reconstruction
   exact PinnedWordCopy.residual_cap_ge_pinned_flow g₀ (gain g₀) e
     PinnedWordCopy.copy (fun _ _ => rfl) (fun _ _ hne => hne) h.2.1 φ hφ hφS hzero
     (fun l i j hij => by
-      have hT : T.Adj i j := by_contra fun hn => hij (hφT i j hn)
+      have hT : T.Adj i j := by
+        by_contra hn
+        exact hij (hφT i j hn)
       exact ⟨hT, (PinnedWordCopy.copy_adj_iff T hS l i j).mpr hT,
         PinnedWordCopy.gain_copy g₀ hg l i j⟩)
     hM u hR (fun i j hij => by
@@ -190,25 +197,24 @@ theorem height_two_simplex_scalar_minimax :
   have hq₀ : 0 < q := by
     change 0 < (3 + 2 * r) / (2 * a)
     positivity
-  have hra : r ≤ a := by
-    apply le_of_pow_le_pow_left₀ (by decide : 2 ≠ 0) ha₀.le
-    rw [ha, hr]
-    nlinarith
+  have hrone : 1 ≤ r := by
+    apply le_of_pow_le_pow_left₀ (by decide : 2 ≠ 0) hr₀
+    rw [hr]
+    norm_num
+  have h2a : 0 < 2 * a := by positivity
   have hqr : r ≤ q := by
-    apply le_of_mul_le_mul_left (b := 2 * a)
-    · nlinarith only [hq, ha, hr, sq_nonneg (a - r)]
-    · positivity
+    refine le_of_mul_le_mul_left ?_ h2a
+    nlinarith only [hq, ha, hr, sq_nonneg (a - r)]
   have hqa : q ≤ a := by
-    apply le_of_mul_le_mul_left (b := 2 * a)
-    · rw [hq]
-      nlinarith only [ha, hr, show 1 ≤ 2 * r by nlinarith [hr, hr₀]]
-    · positivity
+    refine le_of_mul_le_mul_left ?_ h2a
+    rw [hq]
+    nlinarith only [ha, hr, hrone]
   refine ⟨?_, ?_, ?_⟩
   · intro z t hz ht ht' hbudget
     change t ≤ r at ht'
     change z ^ 2 + t ^ 2 ≤ (1 + r) ^ 2 at hbudget
     by_cases hzq : z ≤ q
-    · refine ⟨z, max_le (by rwa [abs_of_nonneg hz]), ?_⟩
+    · refine ⟨z, max_le (by rwa [abs_of_nonneg hz]) ?_⟩
       rw [sub_self, zero_pow (by decide : 2 ≠ 0), zero_add, Real.sqrt_sq ht]
       exact ht'.trans hqr
     let u := Real.sqrt ((1 + r) ^ 2 - t ^ 2)
@@ -287,6 +293,31 @@ private theorem strict_crossing_of_witness {V : Type*} [Fintype V]
     refine ⟨e.symm i, e.symm j, ?_, ?_⟩
     · simpa only [SimpleGraph.comap_adj, e.apply_symm_apply] using hij
     · simpa only [Function.comp_apply, e.apply_symm_apply] using hres
+
+private theorem crossing_of_word_core_at {A B X : Type*}
+    [Fintype A] [Nonempty A] [Fintype B] [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (T : SimpleGraph (A ⊕ B)) (hT : T.IsChordal)
+    (hS : T.IsClique (Set.range (Sum.inl : A → A ⊕ B))) (g : (A ⊕ B) → (A ⊕ B) → X)
+    (hg : Skew g) (hc : ∀ a b : A, ‖g (.inl a) (.inl b)‖ ≤ 1)
+    (ht : ∀ a b c, Triangle T a b c → ‖holonomy g a b c‖ ≤ 1)
+    (φ : (A ⊕ B) → (A ⊕ B) → Dual X) (hφ : Skew φ) (hsupp : Supported T φ)
+    (hzero : ∀ b, divergence φ (.inr b) = 0)
+    (hoff : ∀ a b, φ (Sum.inl a) (Sum.inl b) = 0) (hM : 0 < mass φ)
+    (n : ℕ) {R : ℝ} (hR : 0 ≤ R)
+    (hgap : let b := Real.sqrt (((Fintype.card A : ℝ) - 1) / (n + 1))
+      R < (pairing φ g - mass φ * b) / (mass φ + mass φ * b)) :
+    StrictChordalCrossing X R := by
+  obtain ⟨hG, hskew, hcurl, hbound⟩ :=
+    pinned_word_core_reconstruction T hT hS g hg hc ht φ hφ hsupp hzero hoff hM n
+  let b := Real.sqrt (((Fintype.card A : ℝ) - 1) / (n + 1))
+  let cap := (pairing φ g - mass φ * b) / (mass φ + mass φ * b)
+  change R < cap at hgap
+  let Q := (R + cap) / 2
+  have hRQ : R < Q := by dsimp [Q]; linarith only [hgap]
+  have hQ : Q < cap := by dsimp [Q]; linarith only [hgap]
+  refine strict_crossing_of_witness hG hskew hcurl hRQ (fun u => ?_)
+  by_contra! hu
+  exact hQ.not_ge (hbound u Q (hR.trans hRQ.le) hu)
 
 private theorem crossing_of_pinned_template {A B : Type*} [Fintype A] [Nonempty A]
     [Fintype B] [NormedSpace ℝ X] (T : SimpleGraph (A ⊕ B)) (hT : T.IsChordal)
@@ -394,10 +425,10 @@ private theorem euclidean_crossing_from_dimension_three (d : ℕ) (hd : 3 ≤ d)
     simp_rw [← map_sub]
     have hb := PinnedEuclidean.euclidean_flow_fresh_divergence d hd
     cases b
-    · simpa only [e, PinnedEuclidean.vertexEquiv, LinearIsometry.map_sum, map_sub, map_zero]
-        using congrArg (InnerProductSpace.toDualMap ℝ Y) hb.1
-    · simpa only [e, PinnedEuclidean.vertexEquiv, LinearIsometry.map_sum, map_sub, map_zero]
-        using congrArg (InnerProductSpace.toDualMap ℝ Y) hb.2
+    · have he : e (.inr false) = PinnedEuclidean.Vertex.p := rfl
+      rw [he, ← map_sum, hb.1, map_zero]
+    · have he : e (.inr true) = PinnedEuclidean.Vertex.q := rfl
+      rw [he, ← map_sum, hb.2, map_zero]
   have hoff (a b : Fin (d + 1) ⊕ Fin d) : φ (.inl a) (.inl b) = 0 := by
     simp [φ, ψ, PinnedFlow.skewCompletion, f, PinnedEuclidean.euclidean_flow_nonold d
       (e (.inl a)) (e (.inl b)) (hold a) (hold b),
@@ -441,6 +472,78 @@ theorem euclidean_all_dimensions_pinned_crossing (d : ℕ) (hd : 2 ≤ d) :
 
 end Euclidean
 
+section LastBlock
+
+open PinnedSimplex PinnedSimplex.LastBlock
+
+private theorem StrictChordalCrossing.isometryEquiv {X Y : Type*}
+    [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {R : ℝ} (h : StrictChordalCrossing X R) (e : X ≃ₗᵢ[ℝ] Y) :
+    StrictChordalCrossing Y R := by
+  obtain ⟨m, T, g, Q, hRQ, hT, hg, hc, hu⟩ := h
+  refine ⟨m, T, fun i j => e (g i j), Q, hRQ, hT, ?_, ?_, ?_⟩
+  · intro i j
+    change e (g j i) = -e (g i j)
+    rw [hg i j, map_neg]
+  · intro i j k ht
+    change ‖e (g i j) + e (g j k) - e (g i k)‖ ≤ 1
+    rw [← map_add, ← map_sub, e.norm_map]
+    exact hc i j k ht
+  · intro v
+    obtain ⟨i, j, hij, hres⟩ := hu (e.symm ∘ v)
+    refine ⟨i, j, hij, ?_⟩
+    simpa only [Function.comp_apply, ← e.norm_map (g i j + e.symm (v i) - e.symm (v j)),
+      map_sub, map_add, e.apply_symm_apply] using hres
+
+private theorem last_block_finite_witness {h n q : ℕ} {m : Fin h → ℕ}
+    {C : Data m n q} (H : C.Certificate) :
+    StrictChordalCrossing (EuclideanSpace ℝ (Fin (n + q))) (C.threshold : ℝ) := by
+  classical
+  letI : Nonempty (Label (sizes m q)) := ⟨fun i => ⟨0, by
+    by_cases hi : i.val < h
+    · have hn := H.early_sizes ⟨i.val, hi⟩
+      simpa [sizes, hi] using (show 0 < m ⟨i.val, hi⟩ by omega)
+    · simp [sizes, hi]⟩⟩
+  let T := PinnedSimplex.graph (sizes m q)
+  let k := C.length - 1
+  have hk : ((k : ℕ) : ℝ) + 1 = C.length := by
+    exact_mod_cast (Nat.sub_add_cancel H.length_pos)
+  have hgap := H.dual_corrected_ratio
+  have hw : StrictChordalCrossing (Space n q) (C.threshold : ℝ) :=
+    crossing_of_word_core_at T (graph_chordal _) (old_clique _) C.realGain
+      C.realGain_skew H.old_gain_cap H.triangle_cap C.dualFlow C.dualFlow_skew
+      H.dual_supported H.dual_balance C.dual_nonold H.dual_mass_pos k
+      (by exact_mod_cast H.threshold_nonneg) (by simpa only [hk] using hgap)
+  exact hw.isometryEquiv (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finSumFinEquiv)
+
+/-- The dimension-three certificate gives a finite residual above 1.2408. -/
+theorem euclideanThree_pinned_crossing :
+    StrictChordalCrossing (EuclideanSpace ℝ (Fin 3)) (12408 / 10000) ∧
+      Real.sqrt (3 / 2) < (12408 / 10000 : ℝ) := by
+  constructor
+  · have h := last_block_finite_witness DimensionThree.certificate
+    convert h using 1
+    norm_num [DimensionThree.threshold_eq]
+  · apply lt_of_pow_lt_pow_left₀ 2 (by norm_num : (0 : ℝ) ≤ 12408 / 10000)
+    rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3 / 2)]
+    norm_num
+
+/-- The dimension-eleven certificate exceeds 1.4145, and therefore also
+exceeds twice the Hilbert Jung constant. -/
+theorem euclideanEleven_pinned_crossing :
+    StrictChordalCrossing (EuclideanSpace ℝ (Fin 11)) (14145 / 10000) ∧
+      Real.sqrt 2 < (14145 / 10000 : ℝ) := by
+  constructor
+  · have h := last_block_finite_witness DimensionEleven.certificate
+    convert h using 1
+    norm_num [DimensionEleven.threshold_eq]
+  · apply lt_of_pow_lt_pow_left₀ 2 (by norm_num : (0 : ℝ) ≤ 14145 / 10000)
+    rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    norm_num
+
+end LastBlock
+
 section FiniteLp
 
 open PinnedLp
@@ -449,15 +552,17 @@ open PinnedLp
 real exponents. The coordinates carry the finite ell-p norm. -/
 theorem lp_signed_pair_pinned_crossing (p : ℝ) (hp : 2 ≤ p) :
     letI : Fact (1 ≤ ENNReal.ofReal p) :=
-      ⟨by exact_mod_cast (show (1 : ℝ) ≤ p by linarith)⟩
+      ⟨by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal (by linarith)⟩
     ∃ (D : Type) (_ : Fintype D),
       StrictChordalCrossing (Space p D) ((2 : ℝ) ^ (1 / min p (p / (p - 1)))) := by
   classical
   let q := p / (p - 1)
   have hp₁ : 1 < p := by linarith
+  letI : Fact (1 ≤ ENNReal.ofReal p) :=
+    ⟨by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hp₁.le⟩
   have hpq : p.HolderConjugate q := Real.HolderConjugate.conjExponent hp₁
   letI : Fact (1 ≤ ENNReal.ofReal q) :=
-    ⟨by exact_mod_cast hpq.symm.lt.le⟩
+    ⟨by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hpq.symm.lt.le⟩
   obtain ⟨r, t, hr, ht, _, hcurl, hzero, hM, hratio⟩ :=
     exists_signedPair_strict_flow hp hpq
   letI : Nonempty (Fin r) := ⟨⟨0, by omega⟩⟩
@@ -484,29 +589,84 @@ section Hilbert
 open PinnedSimplex
 
 private theorem crossing_of_simplex_certificate {h : ℕ} {C : Rational.Data h}
-    (H : Rational.Certificate C) (ht : 0 ≤ C.threshold) :
+    (H : Rational.Certificate C) (ht : 0 ≤ C.threshold) (n : ℕ)
+    (hgap : let b := Real.sqrt (((Fintype.card (Label C.sizes) : ℝ) - 1) / (n + 1))
+      (C.threshold : ℝ) <
+        (pairing H.flow H.gain - mass H.flow * b) / (mass H.flow + mass H.flow * b)) :
     StrictChordalCrossing (Ambient C.sizes) (C.threshold : ℝ) := by
   classical
   letI : Nonempty (Label C.sizes) := ⟨fun r => ⟨0, H.sizes_pos r⟩⟩
   obtain ⟨hg, hc, hcurl⟩ := H.normalized_gain
-  exact crossing_of_pinned_template (PinnedSimplex.graph C.sizes)
+  exact crossing_of_word_core_at (PinnedSimplex.graph C.sizes)
     (graph_chordal C.sizes) (old_clique C.sizes) H.gain hg hc hcurl
     H.flow H.flow_skew H.flow_supported H.flow_fresh_zero H.flow_old_zero
-    (by exact_mod_cast ht) (H.flow_strict_pairing ht)
+    (H.flow_mass_pos ht) n (by exact_mod_cast ht) hgap
 
-/-- The finite height-three orthogonal-simplex template crosses three halves. -/
+/-- A word core of length ten to the sixteenth over the height-three
+orthogonal-simplex template gives a finite Hilbert crossing above three halves. -/
 theorem hilbert_pinned_crossing_three_halves :
     StrictChordalCrossing (Ambient Rational.heightThree.sizes) (3 / 2) := by
+  have hn : (((10 ^ 16 - 1 : ℕ) : ℝ) + 1) = 10 ^ 16 := by norm_num
   apply (crossing_of_simplex_certificate Rational.height_three_certificate
-      (by norm_num [Rational.heightThree])).mono
-  norm_num [Rational.heightThree]
+      (by norm_num [Rational.heightThree]) (10 ^ 16 - 1) ?_).mono
+  · norm_num [Rational.heightThree]
+  · have h := Rational.height_three_word_ratio
+    dsimp only at h ⊢
+    rw [hn]
+    simpa only [show (Rational.heightThree.threshold : ℝ) = 7503 / 5000 by
+      norm_num [Rational.heightThree]] using h
 
-/-- The finite height-fourteen orthogonal-simplex template crosses 1.53225. -/
+/-- A word core of length ten to the hundredth over the height-fourteen
+orthogonal-simplex template gives a finite Hilbert crossing above 1.53225. -/
 theorem hilbert_pinned_crossing_153225 :
     StrictChordalCrossing (Ambient Rational.heightFourteen.sizes) (153225 / 100000) := by
-  convert crossing_of_simplex_certificate Rational.height_fourteen_certificate
-    (by norm_num [Rational.heightFourteen]) using 1
+  have hn : (((10 ^ 100 - 1 : ℕ) : ℝ) + 1) = 10 ^ 100 := by norm_num
+  have h := crossing_of_simplex_certificate Rational.height_fourteen_certificate
+    (by norm_num [Rational.heightFourteen]) (10 ^ 100 - 1) (by
+      have h := Rational.height_fourteen_word_ratio
+      dsimp only at h ⊢
+      rw [hn]
+      simpa only [show (Rational.heightFourteen.threshold : ℝ) = 6129 / 4000 by
+        norm_num [Rational.heightFourteen]] using h)
+  convert h using 1
   norm_num [Rational.heightFourteen]
+
+private theorem exists_height_two_weight {R : ℝ} (hR : 0 ≤ R)
+    (h : R < heightTwoValue) :
+    ∃ m : ℕ, 2 ≤ m ∧ R < Real.sqrt (1 - 1 / (m : ℝ)) * heightTwoValue := by
+  have hq : 0 < heightTwoValue := hR.trans_lt h
+  let t := R / heightTwoValue
+  have ht₀ : 0 ≤ t := div_nonneg hR hq.le
+  have ht₁ : t < 1 := (div_lt_iff₀ hq).mpr (by simpa using h)
+  have hb : 0 < 1 - t ^ 2 := by
+    nlinarith only [mul_pos (sub_pos.mpr ht₁) (by positivity : 0 < 1 + t)]
+  obtain ⟨k, hk⟩ := exists_nat_gt (1 / (1 - t ^ 2))
+  let m := k + 2
+  have hm : 2 ≤ m := by omega
+  have hm' : (0 : ℝ) < m := by exact_mod_cast (show 0 < m by omega)
+  have hkm : (k : ℝ) < (m : ℝ) := by exact_mod_cast (show k < m by omega)
+  have hlt : 1 / (m : ℝ) < 1 - t ^ 2 := by
+    apply (div_lt_iff₀ hm').mpr
+    have hh := (div_lt_iff₀ hb).mp (hk.trans hkm)
+    linarith only [hh]
+  have ht : t < Real.sqrt (1 - 1 / (m : ℝ)) := by
+    apply lt_of_pow_lt_pow_left₀ 2 (Real.sqrt_nonneg _)
+    rw [Real.sq_sqrt (by linarith only [hlt, sq_nonneg t])]
+    linarith only [hlt]
+  exact ⟨m, hm, (div_lt_iff₀ hq).mp ht⟩
+
+/-- Every nonnegative threshold below the exact height-two scalar value is
+crossed by a finite word-core copy of a height-two simplex template. -/
+theorem height_two_simplex_limit_crossing {R : ℝ} (hR : 0 ≤ R) (h : R < heightTwoValue) :
+    ∃ m : ℕ, 2 ≤ m ∧ StrictChordalCrossing (Ambient (fun _ : Fin 2 => m)) R := by
+  classical
+  obtain ⟨m, hm, hgap⟩ := exists_height_two_weight hR h
+  let sizes : Fin 2 → ℕ := fun _ => m
+  letI : Nonempty (Label sizes) := ⟨fun i => ⟨0, by change 0 < m; omega⟩⟩
+  obtain ⟨g, φ, hg, hc, hcurl, hφ, hsupp, hzero, hoff, hpair⟩ :=
+    height_two_template m hm hR hgap
+  exact ⟨m, hm, crossing_of_pinned_template (PinnedSimplex.graph sizes)
+    (graph_chordal sizes) (old_clique sizes) g hg hc hcurl φ hφ hsupp hzero hoff hR hpair⟩
 
 end Hilbert
 
@@ -519,16 +679,18 @@ open PinnedLp
 chordal crossing above the real Lp Jung threshold. -/
 theorem lp_all_exponents_pinned_crossing (p : ℝ) (hp : 1 < p) :
     letI : Fact (1 ≤ ENNReal.ofReal p) :=
-      ⟨by exact_mod_cast hp.le⟩
+      ⟨by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hp.le⟩
     ∃ (D : Type) (_ : Fintype D),
       StrictChordalCrossing (Space p D) ((2 : ℝ) ^ (1 / min p (p / (p - 1)))) := by
   classical
   by_cases hp₂ : 2 ≤ p
   · exact lp_signed_pair_pinned_crossing p hp₂
   let q := p / (p - 1)
+  letI : Fact (1 ≤ ENNReal.ofReal p) :=
+    ⟨by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hp.le⟩
   have hpq : p.HolderConjugate q := Real.HolderConjugate.conjExponent hp
   letI : Fact (1 ≤ ENNReal.ofReal q) :=
-    ⟨by exact_mod_cast hpq.symm.lt.le⟩
+    ⟨by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hpq.symm.lt.le⟩
   obtain ⟨d, t, hd, ht, _, hc, hcurl, hzero, hM, hratio⟩ :=
     Walsh.exists_strict_flow (le_of_not_ge hp₂) hpq
   let x := Walsh.site (p := p) d false
@@ -544,6 +706,52 @@ theorem lp_all_exponents_pinned_crossing (p : ℝ) (hp : 1 < p) :
     (old_isClique _ _) (PinnedLp.gain Y Z) (PinnedLp.gain_skew Y Z) hc hcurl
     (flow f h t) (flow_skew f h t) (flow_supported f h t) hzero (flow_old_old f h t)
     (Real.rpow_nonneg (by norm_num) _) ((lt_div_iff₀ hM).mp hratio)
+
+private theorem StrictChordalCrossing.of_retract {X Y : Type*}
+    [NormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    {R : ℝ} (h : StrictChordalCrossing X R) (e : X →ₗᵢ[ℝ] Y)
+    (P : Y →ₗ[ℝ] X) (hP : ∀ v, ‖P v‖ ≤ ‖v‖)
+    (hleft : ∀ x, P (e x) = x) : StrictChordalCrossing Y R := by
+  obtain ⟨m, T, g, Q, hRQ, hT, hg, hc, hu⟩ := h
+  refine ⟨m, T, fun i j => e (g i j), Q, hRQ, hT, ?_, ?_, ?_⟩
+  · intro i j
+    change e (g j i) = -e (g i j)
+    rw [hg i j, map_neg]
+  · intro i j k ht
+    change ‖e (g i j) + e (g j k) - e (g i k)‖ ≤ 1
+    rw [← map_add, ← map_sub, e.norm_map]
+    exact hc i j k ht
+  · intro v
+    obtain ⟨i, j, hij, hres⟩ := hu (P ∘ v)
+    refine ⟨i, j, hij, hres.trans_le ?_⟩
+    simpa only [Function.comp_apply, map_add, map_sub, hleft] using
+      hP (e (g i j) + v i - v j)
+
+/-- Finite step functions on the unit interval give the same strict crossings in real Lp. -/
+theorem lp_unit_interval_pinned_crossing (p : ℝ) (hp : 1 < p) :
+    letI : Fact (1 ≤ ENNReal.ofReal p) :=
+      ⟨by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hp.le⟩
+    StrictChordalCrossing (IntervalSpace p) ((2 : ℝ) ^ (1 / min p (p / (p - 1)))) := by
+  classical
+  letI : Fact (1 ≤ ENNReal.ofReal p) :=
+    ⟨by rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hp.le⟩
+  obtain ⟨D, instD, hD⟩ := lp_all_exponents_pinned_crossing p hp
+  letI : Fintype D := instD
+  have hne : Nonempty D := by
+    by_contra! hn
+    letI : IsEmpty D := hn
+    obtain ⟨m, T, g, Q, hQ, _, _, _, hu⟩ := hD
+    obtain ⟨i, j, _, hres⟩ := hu (fun _ => 0)
+    have hzero : g i j = 0 := by
+      apply PiLp.ext
+      intro k
+      exact isEmptyElim k
+    simp only [hzero, add_zero, sub_zero, norm_zero] at hres
+    exact hres.not_ge ((Real.rpow_nonneg (by norm_num) _).trans hQ.le)
+  letI : Nonempty D := hne
+  obtain ⟨e, P, hleft, hP⟩ := Step.exists_retract (D := D) hp.le
+  exact hD.of_retract e P.toLinearMap hP hleft
 
 end AllFiniteLp
 
