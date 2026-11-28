@@ -89,16 +89,16 @@ internal sealed class EvolutionEnvelopeBoundDocument : IScribeDocumentDefinition
             And(Parens(homomorphism), And(AtMost(Call("square", Nu), Call("range", f)),
                 AtMost(Call("finrank", k, e), bound)))));
         Formula envelope = Some("I", Named("Type"),
-            Some("hI", Call("Fintype", X("I")),
-                Seq(Named("let"), Sp, e, Sp, Assign, Sp, X("I"), Sp, To, Sp, k, Comma, Sp,
+            Instance(Call("Fintype", X("I")),
+                Seq(Named("let"), Sp, e, Sp, Colon, Eq, Sp, X("I"), Sp, To, Sp, k, Comma, Sp,
                     Seq(Exists, Sp, Nu, Sp, Colon, Sp, Product(e), Comma, Sp,
                         Some("f", Linear(a, e), conditions)))));
-        return All("K", TypeAt("u"), Instance(Call("Field", k), All("A", TypeAt("v"),
-            Instance(Call("AddCommGroup", a), Instance(Call("Module", k, a),
-            Instance(Call("FiniteDimensional", k, a),
-            Seq(Forall, Sp, Mu, Sp, Colon, Sp, Product(a), Comma, Sp,
-                Implies(commutative, All("n", Seq(Mathbb, Grp(X("N"))),
-                    Implies(Equal(Call("finrank", k, a), n),
-                        Implies(AtMost(D(5), n), envelope))))))))));
+        Formula dimensions = All("n", Seq(Mathbb, Grp(X("N"))),
+            Implies(Equal(Call("finrank", k, a), n), Implies(AtMost(D(5), n), envelope)));
+        Formula product = Seq(Forall, Sp, Mu, Sp, Colon, Sp, Product(a), Comma, Sp,
+            Implies(commutative, dimensions));
+        Formula space = All("A", TypeAt("v"), Instance(Call("AddCommGroup", a),
+            Instance(Call("Module", k, a), Instance(Call("FiniteDimensional", k, a), product))));
+        return All("K", TypeAt("u"), Instance(Call("Field", k), space));
     }
 }

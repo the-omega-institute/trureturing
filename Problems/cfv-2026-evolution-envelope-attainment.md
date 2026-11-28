@@ -35,6 +35,8 @@ The ambient multiplication is commutative and bilinear and has an actual
 natural basis, with zero product between distinct basis vectors. Its entire
 product span lies in $f(A)$, so $(E,f)$ is an evolution envelope and $f(A)$ is
 an ideal. Hence $\operatorname{edim}(A)<n(n+1)/2$ for every $A$ in this range.
+Proposition 3.2 identifies the minimum over evolution-algebra embeddings
+with the minimum over evolution envelopes.
 This settles the attainment question for $n\ge5$ over every field, including
 characteristic two. Attainment in smaller dimensions, uniqueness of minimal
 envelopes and the infinite-dimensional question are outside this result.
@@ -60,10 +62,12 @@ for all fields and all $n\ge5$. Priority beyond that searched scope is
 unverified.
 
 Azoff's rank-one generation and reflexivity result, restated in de Seguins
-Pazzis, *Local linear dependence seen through duality II*, Proposition 7.4,
-is related to the use of rank-one forms. The envelope bound here follows
-from a basis adapted to a particular kernel relation and from the
-off-diagonal envelope construction.
+Pazzis, *Range-compatible homomorphisms over fields with two elements*,
+Proposition 7.4, identifies rank-one generation of a matrix space with
+reflexivity of its trace-orthogonal complement over a general field.
+The envelope bound here follows from a basis adapted to a particular kernel
+relation and from the off-diagonal envelope construction.
+[Proposition 7.4](https://arxiv.org/html/1407.4077v1#S7.Thmtheo4)
 
 ## Route
 
@@ -90,3 +94,35 @@ square to the image of the diagonal value after subtracting the form
 contributions. This preserves multiplication on every pair of basis
 vectors of $A$, hence everywhere by bilinearity. The original coordinates
 give injectivity and every ambient basis square lies in the image.
+
+## Falsifier
+
+An $n$-dimensional commutative algebra over any field with $n\ge5$ and
+minimal envelope dimension $n(n+1)/2$ would contradict the bound. At the
+construction level, each selected omitted pair is checked against the
+correction, and multiplication preservation is checked on all input basis
+pairs, including the diagonal.
+
+## Evidence
+
+The Lean result uses the existing `IsEvolutionAlgebra` predicate, which
+requires an actual basis, and `Annihilator.square` for the span of all pair
+products. The theorem constructs $E$ as $I\to K$ for a finite index type
+$I$, with the ambient product and embedding as bilinear and linear maps.
+The source theorem covers the field and input-space universes independently.
+
+## Triage
+
+| Statement | Status | Evidence |
+| --- | --- | --- |
+| Every commutative bilinear product in dimension $n\ge5$ over any field admits the displayed envelope. | Proved | Lean theorem `EvolutionEnvelopeBound.result` |
+| The triangular bound is unattainable in this range. | Proved | The constructed envelope bounds the minimum from above. |
+| Attainment in smaller dimensions, uniqueness and the infinite-dimensional extension. | Outside this result | These require separate arguments. |
+
+### What the settlement shows
+
+The strict inequality comes from adapting the input basis to a relation
+among cross products. A zero pair removes one term. Two disjoint opposite
+pairs take one shared term after correction. The proof uses no division
+by two in the field. The published formula remains applicable and now yields
+a strict bound on its minimum in the stated range.
