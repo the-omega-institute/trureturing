@@ -34,16 +34,19 @@ internal sealed class RepresentationAutomorphismRefutationDocument : IScribeDocu
                 Seq(Name("claim"), Sp, Colon, Sp, Name("Prop"))),
             DescribeNode("result", Seq(Neg, Sp, Name("claim")),
                 "Over 𝔽₂ take a natural basis e₀, e₁, f with e₀² = e₀, e₁² = e₁ and f² = e₀ + e₁ + f. The squares span the space. Swapping e₀ and e₁ and fixing f is a nonidentity multiplicative linear automorphism. The subalgebra on x = e₀ + e₁ and y = f has x² = x, y² = x + y and xy = yx = 0. This is the A₃,₁ obstruction of Cabrera Casado et al., Theorem 3.10. In every target universe the image equations for each coefficient quadruple force the image of x to vanish, which contradicts injectivity. The result uses this obstruction at target universe zero.",
-                AssessedProvenance.FromRepo(Survey, Representations), DescribeRole.Theorem))));
+                AssessedProvenance.FromRepo(Survey, Representations), DescribeRole.Theorem,
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kmv-q38-representation-automorphism"), ResolutionKind.Refuted)))));
 
     private static DocumentBlock DescribeNode(string name, Formula formula, string prose,
-        AssessedProvenance provenance, DescribeRole role, Formula? type = null) => Describe.Lean(
+        AssessedProvenance provenance, DescribeRole role, Formula? type = null,
+        OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
             DescribeId.Create(name.ToLowerInvariant()), DeclarationHandle.Create(Prefix + name),
             H(name), StatementSource.FromAuthor(Disp(formula)), provenance,
             type is null
                 ? Blocks(Paragraph(Text(prose)))
                 : Blocks(new DocumentBlock.DisplayFormula(type), Paragraph(Text(prose))),
-            role);
+            role, openProblemResolutionClaim: resolution);
 
     private static Formula K => F.Id("K");
     private static Formula V => F.Id("V");

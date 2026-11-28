@@ -65,7 +65,9 @@ internal sealed class TightPAlgebraHopfRefutationDocument : IScribeDocumentDefin
                 "Those paired values are idempotents and have zero mixed products in both orders. Left multiplication " +
                 "by a nonzero value isolates its coefficient in any linear relation. Independence bounds the support " +
                 "by two. Counting tuples with zero, one or two nonzero entries gives 1 + 5 × 3 + 10 × 9 = 106. The contradiction holds for every coefficient quadruple " +
-                "regardless of faithfulness of the tight map.", [Survey, Representations]))));
+                "regardless of faithfulness of the tight map.", [Survey, Representations],
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kmv-q38-tight-p-algebra-hopf"), ResolutionKind.Refuted)))));
 
     private static DocumentBlock Definition(string name, string heading, Formula formula, string narrative,
         LibraryNoteRef source, params Formula[] typing) =>
@@ -73,11 +75,17 @@ internal sealed class TightPAlgebraHopfRefutationDocument : IScribeDocumentDefin
             narrative, [source], typing);
 
     private static DocumentBlock Node(string name, string heading, DescribeRole role, StatementSource statement,
-        string narrative, LibraryNoteRef[] sources, params Formula[] typing) => Describe.Lean(
+        string narrative, LibraryNoteRef[] sources, params Formula[] typing) =>
+        Node(name, heading, role, statement, narrative, sources, null, typing);
+
+    private static DocumentBlock Node(string name, string heading, DescribeRole role, StatementSource statement,
+        string narrative, LibraryNoteRef[] sources, OpenProblemResolutionClaim? resolution,
+        params Formula[] typing) => Describe.Lean(
             DescribeId.Create(name.ToLowerInvariant()), DeclarationHandle.Create(Module + "." + name), H(heading),
             statement, AssessedProvenance.FromRepo(sources),
             Blocks([Paragraph(DefinitionDsl.Text(narrative)),
-                .. typing.Select(formula => new DocumentBlock.DisplayFormula(Disp(formula)))]), role);
+                .. typing.Select(formula => new DocumentBlock.DisplayFormula(Disp(formula)))]), role,
+            openProblemResolutionClaim: resolution);
 
     private static Formula X(string name) => F.Id(name);
     private static Formula N(string name) => Seq(Operatorname, Grp(X(name)));
