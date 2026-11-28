@@ -9,7 +9,7 @@ internal sealed class UnicyclicLogConcavityRefutationDocument : IScribeDocumentD
     private const string Owner =
         "D5/S3/Combinatorics/Graph/ZeroForcing/UnicyclicLogConcavityRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Certificates/mukherjeeray2026connected");
+        LibraryNoteRef.Create("D5/L/Rewriting/mukherjeeray2026connectedv2");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The connected zero forcing polynomial can fail log-concavity on a graph with one cycle.",
