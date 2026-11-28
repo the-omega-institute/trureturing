@@ -56,7 +56,7 @@ class Schedule:
     def __init__(self, plan, pending, receipts):
         self.units = plan["compiler_dag"]["units"]
         self.plan = plan
-        self.done = set(receipts)
+        self.receipts = dict(receipts)
         validate_receipts(plan, receipts)
         keys, lanes = pending["units"], pending["lanes"]
         if not valid_ids(keys, lambda k: isinstance(k, str) and k in self.units and DIGEST.fullmatch(k)):
@@ -74,19 +74,42 @@ class Schedule:
             if not valid_ids(dependencies, lambda key: isinstance(key, str) and key in known):
                 raise ValueError("physical plan omits a compiler prerequisite")
 
+        self.lane_receipts = dict(self.lane_units)
+        owners = {n: k for k, row in self.units.items() for n in row["members"]}
+        for lane in lanes:
+            # Include already assembled pieces too. The worker uses their receipt
+            # identities to rediscover any physical splits after an interruption.
+            groups = (plan["shards"][group] for group in plan["lanes"][lane])
+            self.lane_receipts[str(lane)] = {owners[n] for row in groups for n in row["members"] if n in owners}
+
         self.successors = {key: [] for key in keys}
         for child in keys:
             for parent in self.units[child]["deps"]:
                 if parent in self.successors:
                     self.successors[parent].append(child)
 
+    def assignment_receipts(self, phase, assignment):
+        needed = set()
+        pending = list(assignment) if phase == "units" else [
+            key for lane in assignment for key in self.lane_receipts[str(lane)]]
+        while pending:
+            key = pending.pop()
+            if key not in needed:
+                needed.add(key)
+                pending.extend(self.units[key]["deps"])
+        return {k: self.receipts[k] for k in sorted(needed & self.receipts.keys())}
+
+    @property
+    def done(self):
+        return self.receipts.keys()
+
     def take(self, unit_size, shard_size, slots=None):
-        ready = sorted(n for n in self.lanes if self.done.issuperset(self.lane_units[str(n)]))
+        ready = sorted(n for n in self.lanes if self.done >= set(self.lane_units[str(n)]))
         if ready:
             selected = ready[:shard_size]
             self.lanes.difference_update(selected)
             return "shards", selected
-        ready = sorted((key for key in self.waiting if self.done.issuperset(self.units[key]["deps"])),
+        ready = sorted((key for key in self.waiting if self.done >= set(self.units[key]["deps"])),
                        key=lambda key: (-self.units[key]["rank"], key))
         if not ready:
             return None
@@ -99,7 +122,7 @@ class Schedule:
         # Continue an unbranched dependency path up to the full batch size.
         target = min(unit_size, max((unit_size + 1) // 2, math.ceil(len(ready) / runners)))
         selected = []
-        available = self.done.copy()
+        available = set(self.done)
         for root in ready:
             key = root
             while True:
@@ -124,7 +147,7 @@ class Schedule:
         if not isinstance(result, dict) or set(result) != set(assignment):
             raise ValueError("incomplete or unexpected compiler unit result")
         validate_receipts(self.plan, result)
-        self.done.update(result)
+        self.receipts.update(result)
 
 
 def run_id(response):
@@ -132,6 +155,10 @@ def run_id(response):
         return None
     identifier = response.get("workflow_run_id", response.get("run_id", response.get("id")))
     return identifier if type(identifier) is int and identifier > 0 else None
+
+
+class DispatchRejected(RuntimeError):
+    """GitHub explicitly rejected this POST, so no child was created."""
 
 
 class GitHub:
@@ -149,7 +176,7 @@ class GitHub:
         if pages:
             command.extend(["--paginate", "--slurp"])
         if payload is not None:
-            command.extend(["--method", "POST", "--input", "-"])
+            command.extend(["--method", "POST", "--include", "--input", "-"])
         command.append(f"repos/{self.repo}/{endpoint}")
         data = json.dumps(payload).encode() if payload is not None else None
         for attempt in range(4):
@@ -160,15 +187,31 @@ class GitHub:
                     raise
                 time.sleep(2 ** attempt)
                 continue
+            body = result.stdout
+            headers = {}
+            if payload is not None and body.startswith(b"HTTP/"):
+                header, body = re.split(rb"\r?\n\r?\n", body, maxsplit=1)
+                for line in header.decode(errors="replace").splitlines()[1:]:
+                    name, _, value = line.partition(":")
+                    headers[name.lower()] = value.strip()
             if not result.returncode:
-                return result.stdout
+                return body
             message = result.stderr.decode(errors="replace").strip()
             limited = "HTTP 429" in message or ("HTTP 403" in message and "rate limit" in message.lower())
             temporary = any(f"HTTP {code}" in message for code in (404, 500, 502, 503, 504)) or any(
                 reason in message.lower() for reason in ("timed out", "connection reset", "unexpected eof", "tls handshake"))
             if attempt == 3 or not (limited or (temporary and payload is None)):
+                if payload is not None and re.search(r"HTTP 4\d\d", message):
+                    raise DispatchRejected(f"GitHub {endpoint}: {message}")
                 raise RuntimeError(f"GitHub {endpoint}: {message}")
-            time.sleep(60 if limited else 2 ** attempt)
+            delay = 60 * 2 ** attempt if limited else 2 ** attempt
+            if limited and headers.get("retry-after", "").isdigit():
+                delay = max(1, int(headers["retry-after"]))
+            if limited and headers.get("x-ratelimit-remaining") == "0" and headers.get("x-ratelimit-reset", "").isdigit():
+                delay = max(delay, int(headers["x-ratelimit-reset"]) - int(time.time()) + 1)
+            if limited:
+                print(f"GitHub rate limit for {endpoint}; retry in {delay}s", file=sys.stderr, flush=True)
+            time.sleep(delay)
         raise AssertionError("unreachable")
 
     def json(self, endpoint, **options):
@@ -193,18 +236,32 @@ class GitHub:
                 and (row.get("repository") or {}).get("full_name") == self.repo
                 and (row.get("head_repository") or {}).get("full_name") == self.repo)
 
-    def dispatch(self, batch, phase, assignment):
+    def dispatch(self, batch, phase, assignment, receipts):
         time.sleep(max(0, self.last_dispatch + 1.0 - time.monotonic()))
         self.last_dispatch = time.monotonic()
         title = self.title(batch, phase)
         since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
         inputs = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
                       batch=str(batch), phase=phase, assignment=json.dumps(assignment, separators=(",", ":")))
+        data = json.dumps(receipts, separators=(",", ":"), sort_keys=True).encode()
+        inputs["receipts"] = data.decode()
         payload = dict(ref="dev", inputs=inputs, return_run_details=True)
+        if len(json.dumps(payload).encode()) > 65535:
+            digest = hashlib.sha256(data).hexdigest()
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "receipts.json"
+                path.write_bytes(data)
+                subprocess.run(["node", ".github/actions/lean-cache-shards/run.mjs",
+                                "compiler-receipts-put", digest, str(path.resolve())], check=True)
+            inputs["receipts"] = digest
+            if len(json.dumps(payload).encode()) > 65535:
+                raise ValueError("compiler assignment exceeds the workflow dispatch limit")
         try:
             identifier = run_id(self.json(self.path + "/dispatches", payload=payload))
             if identifier:
                 return identifier
+        except DispatchRejected:
+            raise
         except (RuntimeError, subprocess.TimeoutExpired, json.JSONDecodeError) as error:
             print(f"Recovering dispatch {title} after {error}", file=sys.stderr, flush=True)
         # A lost response or a successful 204 must not dispatch the assignment a second time.
@@ -262,7 +319,7 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
             phase, values = assignment
             serial += 1
             since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
-            identifier = github.dispatch(serial, phase, values)
+            identifier = github.dispatch(serial, phase, values, schedule.assignment_receipts(phase, values))
             if identifier in active:
                 raise ValueError("multiple assignments resolved to the same workflow run")
             active[identifier] = (serial, phase, values)
@@ -273,6 +330,7 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
             raise ValueError("compiler dependencies do not admit a ready batch")
         recent = {row["id"]: row for row in github.runs(min(oldest.values()), all_pages=len(active) > 80)}
         completed = False
+        failed = []
         for identifier, (batch, phase, values) in list(active.items()):
             row = recent.get(identifier)
             if row is not None and row.get("status") != "completed":
@@ -288,34 +346,36 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
             if row["conclusion"] == "success":
                 schedule.accept(phase, values, github.result(identifier, batch))
             else:
-                outstanding = set(values)
-                if refresh:
-                    receipts, pending = refresh(phase)
-                    if receipts is not None:
-                        validate_receipts(schedule.plan, receipts)
-                        running = {k for other, (_, kind, batch_keys) in active.items()
-                                   if other != identifier and kind == "units" for k in batch_keys}
-                        schedule.done = set(receipts)
-                        schedule.waiting = schedule.required - schedule.done - running
-                    if phase == "units":
-                        outstanding.difference_update(schedule.done)
-                    else:
-                        outstanding.intersection_update(pending["lanes"])
-                for value in sorted(outstanding):
-                    attempts = failures.setdefault((phase, value), [])
-                    attempts.append(identifier)
-                    if len(attempts) >= 3:
-                        raise RuntimeError(f"compiler {phase} batch {batch} ended {row['conclusion']}; "
-                                           f"child runs {attempts}; remaining inputs {sorted(outstanding)}")
-                if phase == "units":
-                    schedule.waiting.update(outstanding)
-                else:
-                    schedule.lanes.update(outstanding)
-                print(f"Compiler run {identifier} ended {row['conclusion']}; "
-                      f"{len(outstanding)} of {len(values)} inputs remain", file=sys.stderr, flush=True)
+                failed.append((identifier, batch, phase, values, row["conclusion"]))
             del active[identifier]
             del oldest[identifier]
             completed = True
+        pending = None
+        if failed and refresh:
+            phase = "shards" if any(item[2] == "shards" for item in failed) else "units"
+            receipts, pending = refresh(phase)
+            if receipts is not None:
+                validate_receipts(schedule.plan, receipts)
+                schedule.receipts = receipts
+                running = {key for _, kind, values in active.values() if kind == "units" for key in values}
+                schedule.waiting = schedule.required - schedule.done - running
+        for identifier, batch, phase, values, conclusion in failed:
+            outstanding = set(values)
+            if phase == "units":
+                outstanding.difference_update(schedule.done)
+                schedule.waiting.update(outstanding)
+            else:
+                if pending is not None:
+                    outstanding.intersection_update(pending["lanes"])
+                schedule.lanes.update(outstanding)
+            for value in sorted(outstanding):
+                attempts = failures.setdefault((phase, value), [])
+                attempts.append(identifier)
+                if len(attempts) >= 3:
+                    raise RuntimeError(f"compiler {phase} batch {batch} ended {conclusion}; "
+                                       f"child runs {attempts}; remaining inputs {sorted(outstanding)}")
+            print(f"Compiler run {identifier} ended {conclusion}; "
+                  f"{len(outstanding)} of {len(values)} inputs remain", file=sys.stderr, flush=True)
         if not completed and sent < 20:
             time.sleep(30)
 

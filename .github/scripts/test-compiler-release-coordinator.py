@@ -25,7 +25,8 @@ def example(dependencies, lanes):
         name = f"compiler-unit-{key(n)}.tar.gz"
         units[key(n)] = dict(key=name, asset=name, fingerprint=key(n), members=[f"M{n}"], artifact_kind="compiler",
                              rank=len(deps), deps=[key(d) for d in deps])
-    return (dict(lanes=list(lanes), compiler_dag={"units": units}),
+    groups = {str(i): {"members": [f"M{n}" for n in deps]} for i, deps in enumerate(lanes)}
+    return (dict(shards=groups, lanes=[[group] for group in groups], compiler_dag={"units": units}),
             dict(units=list(units), lanes=list(range(len(lanes))),
                  lane_units={str(i): [key(n) for n in deps] for i, deps in enumerate(lanes)}))
 
@@ -47,7 +48,7 @@ class Actions:
     def title(self, batch, phase):
         return f"{batch}/{phase}"
 
-    def dispatch(self, batch, phase, assignment):
+    def dispatch(self, batch, phase, assignment, receipts):
         run = 1000 + batch
         self.jobs[run] = (batch, phase, assignment, self.tick + self.latency)
         self.submitted.append((phase, assignment))
@@ -83,6 +84,26 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(schedule.take(2, 1), ("units", [key(3)]))
         schedule.accept("units", [key(3)], {key(3): receipt(plan, key(3))})
         self.assertEqual(schedule.take(2, 1), ("shards", [1]))
+
+    def test_dispatch_handoff_contains_complete_closure_and_completed_assignment_members(self):
+        plan, pending = example([[], [0], [1], [0], []], [[2, 3]])
+        rows = {k: receipt(plan, k) for k in (key(0), key(1), key(4))}
+        schedule = controller.Schedule(plan, pending, rows)
+        self.assertEqual(set(schedule.assignment_receipts("units", [key(1), key(2)])), {key(0), key(1)})
+        schedule.accept("units", [key(2), key(3)], {k: receipt(plan, k) for k in (key(2), key(3))})
+        self.assertEqual(set(schedule.assignment_receipts("shards", [0])), {key(0), key(1), key(2), key(3)})
+
+    def test_one_inventory_refresh_recovers_a_wave_of_failed_children(self):
+        plan, pending = example([[], [], []], [])
+        github = Actions(plan)
+        runs = github.runs
+        github.runs = lambda *a, **kw: [dict(row, conclusion="failure") for row in runs(*a, **kw)]
+        receipts = {k: receipt(plan, k) for k in pending["units"]}
+        refresh = Mock(return_value=(receipts, None))
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            controller.coordinate(github, controller.Schedule(plan, pending, {}), 3, 1, 1, refresh)
+        refresh.assert_called_once_with("units")
+        self.assertEqual(len(github.submitted), 3)
 
     def test_chains_share_setup_and_forks_release_work_to_other_runners(self):
         plan, pending = example([[], [0], [1], [2], [2], [3], [4]], [])
@@ -257,22 +278,51 @@ class ApiTests(unittest.TestCase):
         self.github.json = Mock(side_effect=RuntimeError("connection reset"))
         self.github.runs = Mock(return_value=[dict(self.row, actor={"login":"someone"}), self.row])
         with patch.object(controller.time, "sleep"), contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(self.github.dispatch(1, "units", [key(1)]), 91)
+            self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
         self.assertEqual(self.github.json.call_count, 1)
         self.github.runs.return_value = [self.row, dict(self.row, id=92)]
         with patch.object(controller.time, "sleep"), contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaisesRegex(ValueError, "multiple"):
-                self.github.dispatch(1, "units", [key(1)])
+                self.github.dispatch(1, "units", [key(1)], {})
 
     def test_dispatch_return_run_details_variants(self):
         for response in ({"workflow_run_id":91,"run_url":"example"}, {"run_id":91}, {"id":91}):
             self.github.json = Mock(return_value=response)
             with patch.object(controller.time, "sleep"):
-                self.assertEqual(self.github.dispatch(1, "units", [key(1)]), 91)
+                self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
             payload = self.github.json.call_args.kwargs["payload"]
             self.assertEqual(payload["inputs"]["assignment"], json.dumps([key(1)]))
             self.assertTrue(payload["return_run_details"])
             self.assertEqual(payload["ref"], "dev")
+
+    def test_dispatch_large_receipts_by_exact_digest_and_include_headers_in_the_limit(self):
+        rows = {key(1): {"physical": ["x" * 70000]}}
+        def save(command, **options):
+            data = Path(command[-1]).read_bytes()
+            self.assertEqual(json.loads(data), rows)
+            self.assertEqual(hashlib.sha256(data).hexdigest(), command[-2])
+            self.assertEqual(command[-3], "compiler-receipts-put")
+        self.github.json = Mock(return_value={"id": 91})
+        with patch.object(controller.subprocess, "run", side_effect=save) as upload:
+            self.assertEqual(self.github.dispatch(1, "units", [key(1)], rows), 91)
+        upload.assert_called_once()
+        payload = self.github.json.call_args.kwargs["payload"]
+        self.assertRegex(payload["inputs"]["receipts"], "^[a-f0-9]{64}$")
+        self.assertLessEqual(len(json.dumps(payload).encode()), 65535)
+
+    def test_dispatch_rate_reset_retries_rejections_without_looking_for_phantom_runs(self):
+        rejected = subprocess.CompletedProcess([], 1, b"HTTP/2.0 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\n"
+                                              b"X-RateLimit-Reset: 500\r\n\r\n{}", b"HTTP 403: API rate limit exceeded")
+        accepted = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"id":91}', b'')
+        self.github.runs = Mock(side_effect=AssertionError("rejection cannot have created a child"))
+        with patch.object(controller.time, "sleep") as sleep, patch.object(controller.time, "time", return_value=100), \
+                patch.object(controller.subprocess, "run", side_effect=[rejected, accepted]):
+            self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
+        sleep.assert_any_call(401)
+        with patch.object(controller.time, "sleep"), patch.object(controller.subprocess, "run", return_value=rejected), \
+                self.assertRaises(controller.DispatchRejected):
+            self.github.dispatch(1, "units", [key(1)], {})
+        self.github.runs.assert_not_called()
 
     def test_artifact_is_bound_to_exact_child_digest_and_result_member(self):
         archive = io.BytesIO()

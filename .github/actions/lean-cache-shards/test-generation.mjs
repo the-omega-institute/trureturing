@@ -180,7 +180,15 @@ test('compiler checkpoints cross runners, verify reserved entries and rebuild on
   const output = join(worker.root, 'restored');
   await writeFile(join(worker.root, 'bin/gh'), `#!/bin/sh
 case "$*" in
-  *actions/caches*ref=refs/heads/dev*key=lean-compiler-*) cat inventory ;;
+  *actions/caches*key=lean-compiler-*)
+    if [ -f limited ]; then
+      rm limited
+      printf 'HTTP/2.0 403 Forbidden\\r\\nRetry-After: 0\\r\\n\\r\\n{}'
+      echo 'gh: API rate limit exceeded (HTTP 403)' >&2
+      exit 1
+    fi
+    printf 'HTTP/2.0 200 OK\\r\\n\\r\\n'
+    cat inventory ;;
   *) exit 2 ;;
 esac
 `, { mode: 0o755 });
@@ -203,10 +211,12 @@ esac
     const row = { key, version: 'sdk-version', ref: 'refs/heads/dev' };
     const inventory = [row, { ...row, ref: 'refs/heads/pr' }, { ...row, version: 'different' },
       { ...row, key: key + 'x' }, { ...row, key: key.replace(digest, 'bad') }];
-    await writeFile(join(worker.root, 'inventory'), inventory.map(r => JSON.stringify(r)).join('\n'));
+    await writeFile(join(worker.root, 'inventory'), JSON.stringify({ actions_caches: inventory }));
+    if (kind === 'unit') await writeFile(join(worker.root, 'limited'), '');
     const listFile = join(worker.root, 'listed.json');
     const listed = invoke(worker, ['compiler-cache-list', kind, listFile]);
     assert.equal(listed.status, 0, listed.stderr);
+    if (kind === 'unit') assert.match(listed.stdout, /inventory page 1 rate limited/);
     assert.deepEqual(JSON.parse(await readFile(listFile)), [{ id, sha256: digest, bytes: size }]);
     if (kind === 'unit') await writeFile(join(storage, key + '.get-429'), '');
     const restored = invoke(worker, get);
@@ -717,8 +727,23 @@ else:
   const shard = run('workflow_dispatch', 'compiler-assigned');
   assert.equal(shard.status, 0, shard.stderr);
   assert.deepEqual(JSON.parse(await readFile(result)), { lanes: [0, 3] });
+  env.COMPILER_RECEIPTS = '{}';
+  env.COMPILER_PHASE = 'units';
+  env.COMPILER_ASSIGNMENT = JSON.stringify([digest]);
+  assert.equal(run('workflow_dispatch', 'compiler-assigned').status, 0);
+  const metadata = '{}';
+  const receiptDigest = createHash('sha256').update(metadata).digest('hex');
+  const published = join(root, 'lean-generation-v1-' + receiptDigest);
+  await writeFile(published, metadata);
+  env.COMPILER_RECEIPTS = receiptDigest;
+  env.COMPILER_PHASE = 'shards';
+  env.COMPILER_ASSIGNMENT = '[0]';
+  assert.equal(run('workflow_dispatch', 'compiler-assigned').status, 0);
+  await rm(published);
+  assert.notEqual(run('workflow_dispatch', 'compiler-assigned').status, 0);
   env.COMPILER_ASSIGNMENT = '[3,3]';
   assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /invalid compiler assignment/);
   assert.equal(run('workflow_dispatch', 'module-promote').status, 1);
-  assert.equal(await readFile(join(root, 'commands'), 'utf8'), 'compiler-receipts\ncompiler-units\ncompiler-receipts\nworker\nworker\n');
+  assert.equal(await readFile(join(root, 'commands'), 'utf8'),
+    'compiler-receipts\ncompiler-units\ncompiler-receipts\nworker\nworker\ncompiler-units\nworker\n');
 });
