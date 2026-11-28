@@ -150,6 +150,7 @@ theorem correlation_eq_five_fiber_pairs (f : WeilTestFunction) (ε : ℝ)
   classical
   rw [convolutionSquare_apply]
   let G : ℝ → ℂ := fun x => f x * conj (f (x - (k : ℝ) * Real.log 2))
+  have hf : Continuous (f : ℝ → ℂ) := f.continuous
   have hG : Continuous G := by dsimp [G]; fun_prop
   have hi : Integrable G := hG.integrable_of_hasCompactSupport f.hasCompactSupport.mul_right
   have hz : ∀ x, x ∉ fiveClusterSupport ε → G x = 0 := by
