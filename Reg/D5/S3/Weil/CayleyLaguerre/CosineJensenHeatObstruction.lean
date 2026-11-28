@@ -80,7 +80,7 @@ def registration :
       path := #["body", "body", "body", "body", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
-      stateOperand := some #["arg", "arg", "fn", "arg", "arg"]
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
