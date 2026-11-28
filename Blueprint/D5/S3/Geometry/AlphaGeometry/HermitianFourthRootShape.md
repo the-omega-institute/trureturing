@@ -78,12 +78,26 @@ Lean statement: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.secondFor
 
 When n > 0 at a positive definite chart point, each second form entry is minus the pairing of its first frame vector with the ambient shape applied to its second frame vector.
 
+**Theorem 1.7 (Scalar curvature from the ambient shape).**
+
+Lean statement: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.scalarCurvature_metric4_eq_shape`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.scalarCurvature_metric4_eq_shape` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+When n > 0 at a positive definite chart point, the scalar curvature of the actual pullback metric equals the squared real trace of the ambient shape minus the real trace of its square.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.immersion4_shape_derivative`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.metric4`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.metric4_eq_gram`
+- Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.scalarCurvature_metric4_eq_shape`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.secondForm4`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.secondForm4_eq_shape`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.shape4`
 - Dependency: [D5/S3/Geometry/AlphaGeometry/HermitianFourthRootChart](HermitianFourthRootChart.md)
+- Dependency: [D5/S3/Geometry/AlphaGeometry/HermitianImmersionGauss](HermitianImmersionGauss.md)

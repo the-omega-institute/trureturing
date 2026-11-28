@@ -18,9 +18,9 @@ internal sealed class HermitianImmersionGaussDocument : IScribeDocumentDefinitio
             Node("OrientedImmersion", "Oriented Hermitian immersion",
                 "A smooth immersion on an open coordinate region with a differentiable orthogonal unit normal.",
                 DescribeRole.Definition),
-            Node("OrientedImmersion.rootMetric", "Induced metric",
+            Node("rootMetric", "Induced metric",
                 "The Gram matrix of the immersion's derivatives along the coordinate basis.", DescribeRole.Definition),
-            Node("OrientedImmersion.coordinate_shape_gauss", "Gauss identity",
+            Node("coordinate_shape_gauss", "Gauss identity",
                 "At a point of the region in positive dimension, the scalar curvature equals the square of the ambient shape trace minus the trace of its square."),
             Node("scalarCurvature_congr_nhds", "Local dependence of scalar curvature",
                 "Two coordinate metrics agreeing on a neighborhood of a point have equal scalar curvature there.")),
@@ -28,7 +28,7 @@ internal sealed class HermitianImmersionGaussDocument : IScribeDocumentDefinitio
 
     private static DocumentBlock Node(
         string name, string title, string prose, DescribeRole role = DescribeRole.Theorem) =>
-        Describe.Lean(DescribeId.Create("hermitian-immersion-gauss-" + name.Replace('.', '-').Replace('_', '-').ToLowerInvariant()),
+        Describe.Lean(DescribeId.Create("hermitian-immersion-gauss-" + name.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), role);
 }
