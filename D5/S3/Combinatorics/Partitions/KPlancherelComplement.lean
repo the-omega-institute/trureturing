@@ -394,6 +394,61 @@ private noncomputable def weakCoverColumns (m : Multiplicities k) : Finset (Fin 
   classical
   exact Finset.univ.filter fun i => columnAddable m i ∧ WeakCover m (rawColumnTarget m i)
 
+private theorem degree_rawColumnTarget (m : Multiplicities k) (i : Fin k)
+    (ha : columnAddable m i) :
+    degree (rawColumnTarget m i) = degree m + 1 := by
+  classical
+  have update (j : Fin k) :
+      rawColumnTarget m i j + (if j.val + 1 = i.val then 1 else 0) =
+        m j + (if j = i then 1 else 0) := by
+    by_cases hj : j = i
+    · subst j
+      simp [rawColumnTarget]
+    · by_cases hp : j.val + 1 = i.val
+      · have hm := ha j hp
+        simp only [rawColumnTarget, ite_eq_right hj, ite_eq_left hp, Nat.add_zero]
+        omega
+      · simp [rawColumnTarget, hj, hp]
+  have removed :
+      (∑ j : Fin k, if j.val + 1 = i.val then j.val + 1 else 0) = i.val := by
+    by_cases hz : i.val = 0
+    · simp [hz]
+    · let j : Fin k := ⟨i.val - 1, by have hi := i.isLt; omega⟩
+      have hj : j.val + 1 = i.val := by change i.val - 1 + 1 = i.val; omega
+      rw [Finset.sum_eq_single j]
+      · simp [hj]
+      · intro a _ hne
+        have h : a.val + 1 ≠ i.val := fun h => hne (Fin.ext (by omega))
+        simp [h]
+      · simp
+  have weighted := congrArg (fun f : Fin k → ℕ => ∑ j, (j.val + 1) * f j)
+    (funext update)
+  simp only [Nat.mul_add, Finset.sum_add_distrib, mul_ite, Nat.mul_one, Nat.mul_zero] at weighted
+  rw [removed, Finset.sum_ite_eq'] at weighted
+  simp only [Finset.mem_univ, ite_true] at weighted
+  change degree (rawColumnTarget m i) + i.val = degree m + (i.val + 1) at weighted
+  omega
+
+private theorem rawProbability_eq_paperRatio (m : Multiplicities k) (i : Fin k)
+    (hi : i ∈ weakCoverColumns m) :
+    let n := rawColumnTarget m i
+    sourceCoefficient n / sourceCoefficient m =
+      (sourceCoefficient n * ((degree n).factorial : ℚ)) /
+        (((degree m + 1 : ℕ) : ℚ) * (sourceCoefficient m * ((degree m).factorial : ℚ))) := by
+  classical
+  dsimp only
+  have ha := (Finset.mem_filter.mp hi).2.1
+  rw [degree_rawColumnTarget m i ha, Nat.factorial_succ, Nat.cast_mul]
+  have hf : ((degree m).factorial : ℚ) ≠ 0 := by
+    exact_mod_cast Nat.factorial_ne_zero (degree m)
+  have hd : ((degree m + 1 : ℕ) : ℚ) ≠ 0 := by
+    exact_mod_cast Nat.succ_ne_zero (degree m)
+  have heq :
+      ((degree m + 1 : ℕ) : ℚ) * (sourceCoefficient m * ((degree m).factorial : ℚ)) =
+        sourceCoefficient m * (((degree m + 1 : ℕ) : ℚ) * ((degree m).factorial : ℚ)) := by
+    ac_rfl
+  rw [heq, mul_div_mul_right _ _ (mul_ne_zero hd hf)]
+
 private noncomputable def projectedColumns (m μ : Reduced k) : Finset (Fin k) := by
   classical
   exact (weakCoverColumns (liftReduced m)).filter fun i =>
