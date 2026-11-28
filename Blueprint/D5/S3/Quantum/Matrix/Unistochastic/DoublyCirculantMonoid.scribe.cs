@@ -39,7 +39,9 @@ internal sealed class DoublyCirculantMonoidDocument : IScribeDocumentDefinition
                     + "One of the three residues would then vanish in both sectors, contradicting "
                     + "the three positive weights. This gives a counterexample in every even dimension "
                     + "at least ten. Setting m to five refutes the quantified claim."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem, new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("rajchel-korzekwa-puchala-zyczkowski-2021-doubly-circulant-monoid"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula CreateClaimBody()
     {
