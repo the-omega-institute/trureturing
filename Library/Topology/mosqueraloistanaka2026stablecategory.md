@@ -7,6 +7,7 @@ doi: 10.48550/arXiv.2609.39615
 url: https://arxiv.org/abs/2609.39615v1
 claim: Question 6.3 asks whether the stable category of every finite T₀-space is at most twice its weak category.
 strata_touched:
+  - D5/S3/Topology/StableCategory/CentroidOmission
   - D5/S3/Topology/StableCategory/RootConeColour
   - D5/S3/Topology/StableCategory/CycleBasisVertexSplit
   - D5/S3/Topology/RelativeConeRigidity
@@ -2567,4 +2568,95 @@ cyclic cases use freedom to choose the root colours. Mac Lane's
 1937 planarity criterion explains why a binary cycle basis using
 each edge at most twice forces the underlying graph to be planar.
 The local ridge graphs here control the actual shared simplices.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## The sharp rank bound for two cones in one dual block
+
+Let \(K\) be a finite triangulated PL \(d\)-ball, where \(d\ge2\).
+Every facet-dual block of cycle rank at most \(2(d-1)\) is the
+union of two cone subcomplexes. This bound is sharp in every such
+dimension, even for a ball with one dual block and a path of
+link-cycle overlaps.
+
+To prove the bound, put \(k=d-1\) and choose a spanning tree of
+the edge-overlap graph of a basis of link cycles. The centre of
+each cycle has \(k\) vertices. Across a tree edge the centre
+changes by one vertex. Any connected group of at most \(k\)
+cycles has a common vertex, because at most \(k-1\) centre
+vertices can be lost in a root-first traversal.
+
+Let \(c\) be a centroid of the tree. Every branch at \(c\) has
+at most \(k\) nodes. If some branch has exactly \(k\), cutting
+it off gives two connected groups of size at most \(k\).
+Otherwise consider the vertices of the centre of \(c\) that
+are omitted in each branch. An omitted vertex has a first edge
+on a path from \(c\) at which it disappears. Each edge accounts
+for at most one distinct first omission. The number of distinct
+omissions in a branch is therefore at most its size. The sum
+of those numbers is at most \(r-1<2k\), where \(r\) is the
+basis size. A vertex of the centre of \(c\) is omitted in at
+most one branch. If there is such a branch, cut it off. It
+has a common centre vertex by its size, and the complementary
+group has the chosen vertex. If there are no omissions of the
+chosen vertex, the block is a cone. Lean checks the selection
+from the branch omission sets in \(\texttt{CentroidOmission}\).
+
+The absolute covering bound is also a consequence of the
+partiteness of tight uniform trees. Unfold repeated labels along
+the tree, giving each newly introduced local vertex a fresh copy.
+This makes a tight \(k\)-tree on \(k+r-1\) vertices. Its smallest
+part has size at most two and hits every centre after projecting
+the copies back. The centroid proof provides the connected cut
+used below.
+[Füredi, Jiang, Kostochka, Mubayi and Verstraëte](https://doi.org/10.1137/17m1160926)
+
+If the labelled overlap graph itself is a tree, use it for the
+cut. Every common dual ridge between the two sides labels a tree
+edge crossing the cut. There is just one such shared dual edge.
+The connected-interface lemma makes the common subcomplex exactly
+the union of its two incident facets. A prescribed facet has
+\(d+1\) vertices, fewer than the \(d+2\) vertices of the
+interface. The dimension-independent relative two-cone extension
+therefore applies. As a consequence, one arbitrary block of
+rank at most \(2(d-1)\) may serve as the root of a one-subdivision
+categorical two-cover when the other blocks satisfy the relative
+extension criterion. In particular they may have labelled overlap
+trees of rank up to the same bound.
+
+For sharpness, start with the join of a \(k\)-vertex simplex
+with a pentagon. This is a PL \(d\)-ball with a central
+codimension-two face. Order its \(k\) centre vertices and
+retain a spare link vertex \(q\). At each step replace the
+oldest centre vertex \(p\) with the spare vertex \(q\).
+Write \(P\) for the old centre and \(P'=(P\setminus\{p\})\cup\{q\}\).
+The spare occurs in exactly two old facets, \(P\cup\{q,x\}\)
+and \(P\cup\{q,y\}\). Attach the join of \(P'\) with the
+three-edge path \(x,z_1,z_2,y\), with \(z_1,z_2\) fresh.
+The intersection consists of the two boundary ridges
+\(P'\cup\{x\}\) and \(P'\cup\{y\}\), and their faces. They
+form a PL \((d-1)\)-ball, so the attachment preserves the
+PL ball property. The new centre has pentagonal link, and
+\(z_1\) serves as the next spare. Earlier centres are interior
+and cannot lie in the boundary disk of attachment. Their
+complete links persist.
+
+The dual graph gains three vertices and four edges on an
+ear between the two old facets, preserving biconnectivity
+and increasing rank by one. Each new link cycle shares just
+the old edge at the spare vertex. That edge belongs to the
+preceding cycle alone. The new cycles are independent by
+their new edges, so the overlap graph of the resulting basis
+is a path. After \(2k\) replacements the rank is \(2k+1\).
+The first, \((k+1)\)-st and final centres are pairwise disjoint
+because they are consecutive disjoint length-\(k\) windows
+in the ordered list of all introduced centre vertices.
+
+Any pair of vertices misses one of these centres. Within its
+star the pair would have to hit every pentagon edge in the
+link to hit every facet. A pentagon requires three vertices for
+an edge transversal. Hence no two apices can hit every facet,
+which rules out a cover by two cone subcomplexes. This is a
+bound on cone covers in the original triangulation. The proof
+of the PL realization and the conversion from ranks to the
+Lean omission hypotheses are paper arguments.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
