@@ -46,7 +46,9 @@ def family : Registration arena (type_of% @psi1_div_sub_half_eq_integrated_U) wh
     arena.Law actual rejected rejected_law
   dependence := by
     intro i
-    exact ⟨(), (1 : ℝ), (2 : ℝ), by norm_num [actual, realize]⟩
+    refine ⟨(), (1 : ℝ), (2 : ℝ), ?_⟩
+    change (1 : ℝ) ≠ 2
+    norm_num
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@psi1_div_sub_half_eq_integrated_U) (Realization signature) Unit Unit where
