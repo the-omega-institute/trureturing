@@ -6,7 +6,7 @@
    utility: none
    digest: The c=48 two-zero-mode trace coefficients and the primary trace contraction. -/
 
-import D5.S3.VertexAlgebra.StateField.GradeThreeTraceReduction
+import D5.S3.VertexAlgebra.StateField.C48LowerPairTrace
 import D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum
 
 /-! Ordinary one-point coefficients as explicit inputs to the finite grade-three trace. -/
@@ -17,7 +17,10 @@ namespace D5.S3.VertexAlgebra.StateField.C48MixedPrimaryTrace
 
 open LatticeActualVertexAlgebra (StateFieldVertexAlgebra)
 open GradeThreeTraceReduction (Grading)
+open C48LowerPairTrace (LowerGrades OddPrimaryModes weightThree_lower_traces
+  weightFive_lower_traces mixed_lower_traces)
 open BorcherdsPermutations (modesOfStateField)
+open LinearMap (BilinForm)
 open scoped BigOperators
 
 noncomputable section
@@ -30,66 +33,72 @@ def onePoint {h k : ℤ} {a b : V} (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
     (i : ℕ) : ℂ :=
   LinearMap.trace ℂ (G.grade 3) (G.iterateBlock ha hb i 3)
 
-/-- The trace of the two orders of the pair after moving it to the lower grade. -/
-def lowerPairTrace {h k : ℤ} {a b : V} (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
-    (d : ℤ) : ℂ :=
-  LinearMap.trace ℂ (G.grade d) (G.modeProduct ha hb d 3 + G.modeProduct hb ha d 3)
+section FullGradeTrace
 
-variable [FiniteDimensional ℂ (G.grade 0)] [FiniteDimensional ℂ (G.grade 2)]
-  [FiniteDimensional ℂ (G.grade 3)]
+variable [FiniteDimensional ℂ (G.grade 3)]
+
+private theorem trace_reduction {h : ℕ} {k : ℤ} {a b ω : V} {form : BilinForm ℂ V}
+    (hh : 0 < h) (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
+    (h₁ : G.grade 1 = ⊥) (grades : LowerGrades G ω form) :
+    LinearMap.trace ℂ (G.grade 3) (G.modeProduct ha hb 3 3) =
+      (∑ i ∈ Finset.range h, ((h - 1).choose i : ℂ) * onePoint G ha hb i) -
+      lowerPairTrace G ha hb 2 - lowerPairTrace G ha hb 0 := by
+  have : FiniteDimensional ℂ (G.grade 0) :=
+    grades.vacuum_span ▸ FiniteDimensional.span_singleton ℂ F.vacuum
+  have : FiniteDimensional ℂ (G.grade 2) :=
+    grades.conformal_span ▸ FiniteDimensional.span_singleton ℂ ω
+  exact G.two_zero_mode_trace_grade_three hh ha hb h₁
 
 /-- The three ordinary one-point inputs for two weight-three primaries give the
 full grade-three coefficient, with the grade-two and vacuum traces included. -/
 theorem trace_weightThree_pair {a b : V} (ha : a ∈ G.grade 3) (hb : b ∈ G.grade 3)
-    (h₁ : G.grade 1 = ⊥) (pairing : ℂ)
-    (z₀ : onePoint G ha hb 0 = (-83044419 / 4 : ℂ) * pairing)
-    (z₁ : onePoint G ha hb 1 = 19196720 * pairing)
-    (z₂ : onePoint G ha hb 2 = -17658520 * pairing)
-    (t₂ : lowerPairTrace G ha hb 2 = (-3 / 4 : ℂ) * pairing)
-    (t₀ : lowerPairTrace G ha hb 0 = -2 * pairing) :
-    LinearMap.trace ℂ (G.grade 3) (G.modeProduct ha hb 3 3) = -26182 * pairing := by
-  have ht := G.two_zero_mode_trace_grade_three (h := 3) (by decide) ha hb h₁
-  change _ = (∑ i ∈ Finset.range 3, ((2 : ℕ).choose i : ℂ) * onePoint G ha hb i) -
-    lowerPairTrace G ha hb 2 - lowerPairTrace G ha hb 0 at ht
-  rw [ht, t₂, t₀]
+    (h₁ : G.grade 1 = ⊥) {ω : V} {form : BilinForm ℂ V}
+    (grades : LowerGrades G ω form)
+    (aModes : OddPrimaryModes F ω form 3 a) (bModes : OddPrimaryModes F ω form 3 b)
+    (z₀ : onePoint G ha hb 0 = (-83044419 / 4 : ℂ) * form a b)
+    (z₁ : onePoint G ha hb 1 = 19196720 * form a b)
+    (z₂ : onePoint G ha hb 2 = -17658520 * form a b) :
+    LinearMap.trace ℂ (G.grade 3) (G.modeProduct ha hb 3 3) = -26182 * form a b := by
+  obtain ⟨t₂, t₀⟩ := weightThree_lower_traces grades ha hb aModes bModes
+  rw [trace_reduction G (h := 3) (by decide) ha hb h₁ grades, t₂, t₀]
   norm_num [Finset.sum_range_succ, Nat.choose, z₀, z₁, z₂]
   ring
 
 /-- The five ordinary one-point inputs for two weight-five primaries give the
 grade-three coefficient when the lower-grade contributions vanish. -/
 theorem trace_weightFive_pair {a b : V} (ha : a ∈ G.grade 5) (hb : b ∈ G.grade 5)
-    (h₁ : G.grade 1 = ⊥) (pairing : ℂ)
+    (h₁ : G.grade 1 = ⊥) {ω : V} {form : BilinForm ℂ V}
+    (grades : LowerGrades G ω form)
+    (aModes : OddPrimaryModes F ω form 5 a) (bModes : OddPrimaryModes F ω form 5 b)
+    (pairing : ℂ)
     (z₀ : onePoint G ha hb 0 = (-453849967 / 6 : ℂ) * pairing)
     (z₁ : onePoint G ha hb 1 = 67135600 * pairing)
     (z₂ : onePoint G ha hb 2 = (-473517825 / 8 : ℂ) * pairing)
     (z₃ : onePoint G ha hb 3 = (621461275 / 12 : ℂ) * pairing)
-    (z₄ : onePoint G ha hb 4 = (-538994525 / 12 : ℂ) * pairing)
-    (t₂ : lowerPairTrace G ha hb 2 = 0) (t₀ : lowerPairTrace G ha hb 0 = 0) :
+    (z₄ : onePoint G ha hb 4 = (-538994525 / 12 : ℂ) * pairing) :
     LinearMap.trace ℂ (G.grade 3) (G.modeProduct ha hb 3 3) = -82 * pairing := by
-  have ht := G.two_zero_mode_trace_grade_three (h := 5) (by decide) ha hb h₁
-  change _ = (∑ i ∈ Finset.range 5, ((4 : ℕ).choose i : ℂ) * onePoint G ha hb i) -
-    lowerPairTrace G ha hb 2 - lowerPairTrace G ha hb 0 at ht
-  rw [ht, t₂, t₀]
+  obtain ⟨t₂, t₀⟩ := weightFive_lower_traces grades ha hb aModes bModes
+  rw [trace_reduction G (h := 5) (by decide) ha hb h₁ grades, t₂, t₀]
   norm_num [Finset.sum_range_succ, Nat.choose, z₀, z₁, z₂, z₃, z₄]
   ring
 
-/-- The mixed ordinary one-point and lower-grade inputs give zero mixed trace. -/
+/-- Vanishing mixed one-point coefficients give zero mixed trace. -/
 theorem trace_mixed_pair {a b : V} (ha : a ∈ G.grade 3) (hb : b ∈ G.grade 5)
-    (h₁ : G.grade 1 = ⊥)
-    (z : ∀ i < 3, onePoint G ha hb i = 0)
-    (t₂ : lowerPairTrace G ha hb 2 = 0) (t₀ : lowerPairTrace G ha hb 0 = 0) :
+    (h₁ : G.grade 1 = ⊥) {ω : V} {form : BilinForm ℂ V}
+    (grades : LowerGrades G ω form)
+    (aModes : OddPrimaryModes F ω form 3 a) (bModes : OddPrimaryModes F ω form 5 b)
+    (z : ∀ i < 3, onePoint G ha hb i = 0) :
     LinearMap.trace ℂ (G.grade 3) (G.modeProduct ha hb 3 3) = 0 := by
-  have ht := G.two_zero_mode_trace_grade_three (h := 3) (by decide) ha hb h₁
-  change _ = (∑ i ∈ Finset.range 3, ((2 : ℕ).choose i : ℂ) * onePoint G ha hb i) -
-    lowerPairTrace G ha hb 2 - lowerPairTrace G ha hb 0 at ht
-  rw [ht, t₂, t₀]
+  obtain ⟨t₂, t₀⟩ := mixed_lower_traces grades ha hb aModes bModes
+  rw [trace_reduction G (h := 3) (by decide) ha hb h₁ grades, t₂, t₀]
   simp [z 0 (by decide), z 1 (by decide), z 2 (by decide), Finset.sum_range_succ]
+
+end FullGradeTrace
 
 section Primary
 
 open C48MixedPrimaryOPE (LocalOPE ModePairings WardContractions W W_pairing W_wedge_apply
   wedge wedge_ext exteriorAdjoint exteriorAdjoint_pairing mode_factorizations jacobi_full_rank_c48)
-open LinearMap (BilinForm)
 
 variable {P U R : Type*} [AddCommGroup P] [Module ℂ P] [FiniteDimensional ℂ P]
   [AddCommGroup U] [Module ℂ U] [AddCommGroup R] [Module ℂ R]
@@ -112,8 +121,7 @@ private theorem trace_prod_diagonal (T : Module.End ℂ (P × ℂ)) :
     LinearMap.trace_comp_comm' (LinearMap.snd ℂ P ℂ) (T.comp (LinearMap.inr ℂ P ℂ))]
   simp only [LinearMap.comp_assoc]
 
-omit [FiniteDimensional ℂ (G.grade 0)] [FiniteDimensional ℂ (G.grade 2)]
-  [FiniteDimensional ℂ (G.grade 3)] [FiniteDimensional ℂ P] in
+omit [FiniteDimensional ℂ P] in
 private theorem weightThree_block (c : P) (hc : ope.iP c ∈ G.grade 3)
     (e : (P × ℂ) ≃ₗ[ℂ] G.grade 3)
     (coords : ∀ x : P × ℂ, (e x : V) = ope.iP x.1 + x.2 • vacuumLine) (x : P × ℂ) :
@@ -352,53 +360,109 @@ theorem jacobi_full_rank_c48_of_mode_traces (hn : s.Nondegenerate) (hs : s.IsSym
   jacobi_full_rank_c48 ope hs
     (ward_contractions_of_mode_traces ope hn hs t ht hp traceThree traceFive traceMixed) hp hd
 
-/-- The explicit ordinary grade-three one-point coefficients and lower-grade traces
-imply the exact c=48 Jacobi rank through the primary–vacuum splitting. -/
+omit [FiniteDimensional ℂ P] in
+private theorem weightFive_block {form : BilinForm ℂ V} (hsym : form.IsSymm)
+    (hn : s.Nondegenerate) (hs : s.IsSymm) (nonzero : ∃ a : P, a ≠ 0)
+    (pairingThree : ∀ a b : P, form (ope.iP a) (ope.iP b) = s a b)
+    (primaryThree : ∀ a, OddPrimaryModes F ope.conformal form 3 (ope.iP a))
+    (r : R) (hr : ope.iR r ∈ G.grade 5)
+    (rModes : OddPrimaryModes F ope.conformal form 5 (ope.iR r))
+    (e : (P × ℂ) ≃ₗ[ℂ] G.grade 3)
+    (coords : ∀ x : P × ℂ, (e x : V) = ope.iP x.1 + x.2 • vacuumLine)
+    (x : P × ℂ) :
+    e.symm (G.modeBlock hr 3 3 (e x)) = (ope.weightFiveAction r x.1, 0) := by
+  have orthogonal (a : P) : form (ope.iP a) vacuumLine = 0 := by
+    have adj := (primaryThree a).adjoint 2 vacuumLine vacuumLine
+    rw [show (2 * 3 - 2 - 2 : ℤ) = 2 by decide, ope.mode_vacuum_descendant,
+      form.map_smul₂, map_smul, smul_eq_mul, smul_eq_mul, hsym.eq vacuumLine (ope.iP a)] at adj
+    linear_combination adj / 12
+  have norm : form vacuumLine vacuumLine = 96 := by
+    obtain ⟨a, ha⟩ := nonzero
+    have hpair : ∃ b : P, s a b ≠ 0 := by
+      by_contra! h
+      exact ha (hn.1 a h)
+    obtain ⟨b, hab⟩ := hpair
+    have adj := (primaryThree a).adjoint 2 (ope.iP b) vacuumLine
+    rw [show (2 * 3 - 2 - 2 : ℤ) = 2 by decide, ope.mode_vacuum_descendant, ope.ope_two,
+      form.map_sub₂, orthogonal, form.map_smul₂, map_smul, smul_eq_mul, smul_eq_mul,
+      pairingThree, hs.eq b a] at adj
+    have hz : s a b * (form vacuumLine vacuumLine - 96) = 0 := by
+      linear_combination -16 * adj
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left hab)
+  have kill : μ 4 (ope.iR r) vacuumLine = 0 := by
+    have comm := rModes.commutator_vacuum (-3) 4
+    have c₁ : μ 4 (ope.iR r) F.vacuum = 0 := F.creativity _ _ (by decide)
+    have c₂ : μ 1 (ope.iR r) F.vacuum = 0 := F.creativity _ _ (by decide)
+    rw [show (-3 : ℤ) + 1 = -2 by decide, show (-3 : ℤ) + 4 = 1 by decide,
+      c₁, c₂, map_zero, smul_zero, zero_sub, neg_eq_zero] at comm
+    exact comm
+  let w := e.symm (G.modeBlock hr 3 3 (e x))
+  have eval : (e w : V) = μ 4 (ope.iR r) (ope.iP x.1) := by
+    change (e (e.symm (G.modeBlock hr 3 3 (e x))) : V) = _
+    rw [e.apply_symm_apply]
+    change μ 4 (ope.iR r) (e x : V) = _
+    rw [coords, map_add, map_smul, kill, smul_zero, add_zero]
+  have first : w.1 = ope.weightFiveAction r x.1 := by
+    change w.1 = ope.π (μ 4 (ope.iR r) (ope.iP x.1))
+    have h := congrArg ope.π ((coords w).symm.trans eval)
+    simpa only [map_add, map_smul, ope.project_primary, ope.project_vacuum, smul_zero, add_zero]
+      using h
+  have second : w.2 = 0 := by
+    have adj := rModes.adjoint 4 (ope.iP x.1) vacuumLine
+    rw [show (2 * 5 - 2 - 4 : ℤ) = 4 by decide, kill, map_zero, neg_zero,
+      ← eval, coords, form.map_add₂, orthogonal, form.map_smul₂, norm, zero_add,
+      smul_eq_mul] at adj
+    exact (mul_eq_zero.mp adj).resolve_right (by norm_num)
+  exact Prod.ext first second
+
+/-- The ordinary grade-three one-point coefficients imply the exact c=48 Jacobi
+rank. The lower traces and the weight-five block follow from local mode identities. -/
 theorem jacobi_full_rank_c48_of_one_point_traces (hn : s.Nondegenerate) (hs : s.IsSymm)
     (t : BilinForm ℂ R) (ht : t.Nondegenerate) (hp : ModePairings ope t)
     (hd : Module.finrank ℂ P = 42987519) (h₁ : G.grade 1 = ⊥)
     (hP : ∀ a, ope.iP a ∈ G.grade 3) (hR : ∀ r, ope.iR r ∈ G.grade 5)
     (e : (P × ℂ) ≃ₗ[ℂ] G.grade 3)
     (coords : ∀ x : P × ℂ, (e x : V) = ope.iP x.1 + x.2 • vacuumLine)
-    (blockFive : ∀ r (x : P × ℂ), e.symm (G.modeBlock (hR r) 3 3 (e x)) =
-      (ope.weightFiveAction r x.1, 0))
+    {form : BilinForm ℂ V} (grades : LowerGrades G ope.conformal form)
+    (pairingThree : ∀ a b : P, form (ope.iP a) (ope.iP b) = s a b)
+    (primaryThree : ∀ a, OddPrimaryModes F ope.conformal form 3 (ope.iP a))
+    (primaryFive : ∀ r, OddPrimaryModes F ope.conformal form 5 (ope.iR r))
     (zThree : ∀ a b : P,
       onePoint G (hP a) (hP b) 0 = (-83044419 / 4 : ℂ) * s a b ∧
       onePoint G (hP a) (hP b) 1 = 19196720 * s a b ∧
       onePoint G (hP a) (hP b) 2 = -17658520 * s a b)
-    (lowerThree : ∀ a b : P,
-      lowerPairTrace G (hP a) (hP b) 2 = (-3 / 4 : ℂ) * s a b ∧
-      lowerPairTrace G (hP a) (hP b) 0 = -2 * s a b)
     (zFive : ∀ a b : R,
       onePoint G (hR a) (hR b) 0 = (-453849967 / 6 : ℂ) * t b a ∧
       onePoint G (hR a) (hR b) 1 = 67135600 * t b a ∧
       onePoint G (hR a) (hR b) 2 = (-473517825 / 8 : ℂ) * t b a ∧
       onePoint G (hR a) (hR b) 3 = (621461275 / 12 : ℂ) * t b a ∧
       onePoint G (hR a) (hR b) 4 = (-538994525 / 12 : ℂ) * t b a)
-    (lowerFive : ∀ a b : R,
-      lowerPairTrace G (hR a) (hR b) 2 = 0 ∧
-      lowerPairTrace G (hR a) (hR b) 0 = 0)
-    (zMixed : ∀ (a : P) (b : R) (i : ℕ), i < 3 → onePoint G (hP a) (hR b) i = 0)
-    (lowerMixed : ∀ (a : P) (b : R),
-      lowerPairTrace G (hP a) (hR b) 2 = 0 ∧
-      lowerPairTrace G (hP a) (hR b) 0 = 0) :
+    (zMixed : ∀ (a : P) (b : R) (i : ℕ), i < 3 → onePoint G (hP a) (hR b) i = 0) :
     Module.finrank ℂ (LinearMap.range ope.jacobiDefect) = 923963373393921 := by
+  have : FiniteDimensional ℂ (G.grade 3) :=
+    Module.Finite.of_surjective e.toLinearMap e.surjective
+  have nonzero : ∃ a : P, a ≠ 0 :=
+    Module.finrank_pos_iff_exists_ne_zero.mp (by rw [hd]; decide)
+  have blockFive (r : R) :=
+    weightFive_block G ope grades.symmetric hn hs nonzero pairingThree primaryThree
+      r (hR r) (primaryFive r) e coords
   apply jacobi_full_rank_c48_of_mode_traces ope hn hs t ht hp _ _ _ hd
   · intro a b
     obtain ⟨z₀, z₁, z₂⟩ := zThree a b
-    obtain ⟨t₂, t₀⟩ := lowerThree a b
-    rw [projected_weightThree_correction G ope a b (hP a) (hP b) e hs coords,
-      trace_weightThree_pair G (hP a) (hP b) h₁ (s a b) z₀ z₁ z₂ t₂ t₀, hs.eq b a]
+    have traceThree := trace_weightThree_pair G (hP a) (hP b) h₁ grades
+      (primaryThree a) (primaryThree b) (by rw [pairingThree]; exact z₀)
+      (by rw [pairingThree]; exact z₁) (by rw [pairingThree]; exact z₂)
+    rw [projected_weightThree_correction G ope a b (hP a) (hP b) e hs coords, traceThree,
+      pairingThree, hs.eq b a]
     ring
   · intro a b
     obtain ⟨z₀, z₁, z₂, z₃, z₄⟩ := zFive a b
-    obtain ⟨t₂, t₀⟩ := lowerFive a b
     rw [projected_weightFive_trace G ope a b (hR a) (hR b) e (blockFive a) (blockFive b),
-      trace_weightFive_pair G (hR a) (hR b) h₁ (t b a) z₀ z₁ z₂ z₃ z₄ t₂ t₀]
+      trace_weightFive_pair G (hR a) (hR b) h₁ grades (primaryFive a) (primaryFive b)
+        (t b a) z₀ z₁ z₂ z₃ z₄]
   · intro a b
-    obtain ⟨t₂, t₀⟩ := lowerMixed a b
     rw [projected_mixed_trace G ope a b (hP a) (hR b) e coords (blockFive b),
-      trace_mixed_pair G (hP a) (hR b) h₁ (zMixed a b) t₂ t₀]
+      trace_mixed_pair G (hP a) (hR b) h₁ grades (primaryThree a) (primaryFive b) (zMixed a b)]
 
 end Primary
 
@@ -413,6 +477,7 @@ end Primary
 #print axioms mixed_contraction_of_mode_trace
 #print axioms ward_contractions_of_mode_traces
 #print axioms jacobi_full_rank_c48_of_mode_traces
+#print axioms weightFive_block
 #print axioms jacobi_full_rank_c48_of_one_point_traces
 
 end
