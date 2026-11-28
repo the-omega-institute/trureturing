@@ -81,10 +81,11 @@ private def shifted.{u} : Realization signature.{u} :=
 private abbrev arena.{x,f,e} : Arena where
   signature := signature.{f}
   Law r := ∀ {X : Type x} {F : Type f} {E : Type e} [fF : Field F] [Field E]
-      [PartialOrder E] [StarRing E] [StarOrderedRing E] [TrivialStar E] {K : X → X → F}
+      [PartialOrder E] [StarRing E] [StarOrderedRing E] {K : X → X → F}
       (g : F →+* E) {n : ℕ} (p : Fin n → X)
       (_hpsd : ∀ t : X, let q : Fin (n + 1) → X := Fin.cons t p
-        (Matrix.of fun i j => g (K (q i) (q j))).PosSemidef) (a : Fin n → F),
+        (Matrix.of fun i j => g (K (q i) (q j))).PosSemidef)
+      (_hs : (Matrix.of fun i j => K (p i) (p j)).IsSymm) (a : Fin n → F),
     r.readout () ⟨F, fF, n, a⟩ (Matrix.of fun i j => K (p i) (p j)) = 0 ↔
       ∑ i, a i • K (p i) = 0
 
@@ -92,7 +93,7 @@ private theorem shifted_fails.{x,f,e} : ¬ arena.{x,f,e}.Law shifted := by
   intro h
   let p : Fin 1 → ULift.{x} Unit := fun _ => point
   have obs := (h (K := fun _ _ => 0) embedding.{f,e} p
-    (zeroExtensions.{x,f,e} 1 p) (0 : Fin 1 → ULift.{f} ℝ)).2 (by simp)
+    (zeroExtensions.{x,f,e} 1 p) (by rfl) (0 : Fin 1 → ULift.{f} ℝ)).2 (by simp)
   change (0 : Matrix (Fin 1) (Fin 1) (ULift.{f} ℝ)) *ᵥ 0 + 1 = 0 at obs
   simp at obs
 
@@ -131,7 +132,7 @@ def audit.{x,f,e} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.PositiveKernels.KernelRowRank
     definition := none
-    coordinates := #[1, 11, 14]
+    coordinates := #[1, 10, 14]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", 
         "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]

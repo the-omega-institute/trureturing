@@ -19,14 +19,14 @@ import Mathlib.RingTheory.Flat.Basic
 
 # Global row span of a positive semidefinite kernel
 
-For a kernel on an arbitrary type, the null space of a finite Gram matrix consists exactly
-of the linear relations among the sampled rows, viewed as functions on the entire type.
+For a kernel on an arbitrary type, the left null space of the sampled Gram matrix consists
+exactly of the linear relations among the sampled rows, viewed as functions on the entire type.
 Consequently the rank of the Gram matrix equals the dimension of their span, including
 singular and empty samples.
 
 Only one-point extensions of the given sample need to be positive semidefinite. Positivity
 may be checked in a star-ordered extension field. The rank statements allow nontrivial star.
-The right-null-vector version assumes trivial star to identify rows and columns.
+The right-null-vector version needs symmetry only on the chosen sample.
 -/
 
 compile_only_with_mathlib
@@ -75,20 +75,16 @@ private theorem transpose_mulVec_eq_zero_iff {K : X → X → F} (e : F →+* E)
     simpa [Matrix.mulVec, dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
       mul_comm] using congrFun ha (p i)
 
-/-- If the Gram matrix stays positive semidefinite on adjoining any one point to this sample,
-its null vectors are exactly the relations among the global kernel rows. -/
-theorem mulVec_eq_zero_iff [TrivialStar E] {K : X → X → F} (e : F →+* E)
+/-- If the sampled Gram matrix is symmetric and each one-point extension is positive
+semidefinite, its right null vectors are exactly the relations among the global kernel rows. -/
+theorem mulVec_eq_zero_iff {K : X → X → F} (e : F →+* E)
     {n : ℕ} (p : Fin n → X)
     (hpsd : ∀ x : X, let q : Fin (n + 1) → X := Fin.cons x p
-      (Matrix.of fun i j => e (K (q i) (q j))).PosSemidef) (a : Fin n → F) :
+      (Matrix.of fun i j => e (K (q i) (q j))).PosSemidef)
+    (hs : (Matrix.of fun i j => K (p i) (p j)).IsSymm) (a : Fin n → F) :
     (Matrix.of fun i j => K (p i) (p j)) *ᵥ a = 0 ↔
       ∑ i, a i • K (p i) = 0 := by
-  have symmetric : (Matrix.of fun i j => K (p i) (p j)).IsSymm := by
-    ext i j
-    apply e.injective
-    have h := (hpsd (p i)).isHermitian.apply j.succ i.succ
-    simpa [star_trivial] using h.symm
-  rw [← symmetric.eq]
+  rw [← hs.eq]
   exact transpose_mulVec_eq_zero_iff e p hpsd a
 
 /-- The rank of a finite Gram matrix equals the dimension of the span of the corresponding
