@@ -20,7 +20,7 @@ compile_only_with_mathlib
 
 namespace D5.S3.Quantum.AURICOmega.FiniteGroupContrastNecessity
 
-open FiniteOrderContrast (rational_eq_half_of_endomorphisms_of_ne_one)
+open FiniteOrderContrast (abs_rational_coefficient_of_endomorphisms)
 open Module
 open scoped InnerProductSpace MatrixOrder
 
@@ -156,11 +156,15 @@ private theorem half_of_profile_relation {G : Type*} [Group G] [Finite G]
       change L (c • ⟨f, hf⟩) = 0
       rw [map_smul, ihf, smul_zero]
   have hL : ∀ x : profileSpan K, L x = 0 := fun x ↦ hL_aux x.val x.property
-  refine rational_eq_half_of_endomorphisms_of_ne_one hd hdUpper hdOne
-    (orderOf_pos g).ne' (orderOf_pos h).ne' hu hv hu1 ?_
-  intro x
-  apply sub_eq_zero.mp
-  simpa [L] using hL x
+  have hcases := abs_rational_coefficient_of_endomorphisms (d := d)
+    (orderOf_pos g).ne' (orderOf_pos h).ne' hu hv hu1 (fun x ↦ by
+      apply sub_eq_zero.mp
+      simpa [L] using hL x)
+  rw [abs_of_pos hd] at hcases
+  rcases hcases with hone | hhalf | htwo
+  · exact (hdOne hone).elim
+  · exact hhalf
+  · linarith
 
 end TranslatedProfiles
 
@@ -214,9 +218,7 @@ private theorem positive_boundary_of_psd {G : Type*} [Group G] [Finite G] (K : M
   norm_num at heq
   linarith
 
-/-- On the rational contrast boundary, nonnegativity of the reflected overlap
-suffices to force the five cases for a normalized bi-invariant PSD kernel. -/
-theorem signed_boundary_of_psd_of_reflected_nonneg {G : Type*} [Group G] [Finite G]
+private theorem classified_signed_boundary {G : Type*} [Group G] [Finite G]
     (K : Matrix G G ℝ) (hPSD : K.PosSemidef) (hdiag : ∀ a, K a a = 1)
     (hl : ∀ c a b, K (c * a) (c * b) = K a b)
     (hr : ∀ c a b, K (a * c) (b * c) = K a b)
@@ -282,6 +284,45 @@ theorem signed_boundary_of_psd_of_reflected_nonneg {G : Type*} [Group G] [Finite
   · obtain ⟨hhalf, ht⟩ :=
       positive_boundary_of_psd K hPSD hdiag hl hr hreflect hd (abs_lt.mp habs).2 hpos hd_def heq
     exact ⟨ht, Or.inr hhalf⟩
+
+/-- On the rational equality boundary, a nonnegative reflected overlap at nonzero
+contrast is equivalent to its vanishing together with the five signed possibilities. -/
+theorem signed_boundary_iff_of_psd {G : Type*} [Group G] [Finite G]
+    (K : Matrix G G ℝ) (hPSD : K.PosSemidef) (hdiag : ∀ a, K a a = 1)
+    (hl : ∀ c a b, K (c * a) (c * b) = K a b)
+    (hr : ∀ c a b, K (a * c) (b * c) = K a b)
+    {g h : G} {d : ℚ}
+    (hd_def : (d : ℝ) = K 1 h - K g h) (heq : (d : ℝ) ^ 2 = 1 - K 1 g) :
+    (d ≠ 0 → 0 ≤ K h (h⁻¹ * g)) ↔
+    (((K 1 g = 0 ∧ (d = -1 ∨ d = 1)) ∨
+      (K 1 g = 3 / 4 ∧ (d = -1 / 2 ∨ d = 1 / 2)) ∨ (K 1 g = 1 ∧ d = 0))) ∧
+      (d ≠ 0 → K h (h⁻¹ * g) = 0) := by
+  constructor
+  · intro hreflect
+    by_cases hd0 : d = 0
+    · refine ⟨Or.inr (Or.inr ⟨?_, hd0⟩), fun h ↦ (h hd0).elim⟩
+      rw [hd0] at heq
+      norm_num at heq
+      linarith
+    have href := hreflect hd0
+    refine ⟨classified_signed_boundary K hPSD hdiag hl hr href hd_def heq, ?_⟩
+    intro hd
+    let := Fintype.ofFinite G
+    obtain ⟨v, hgram⟩ := gram_vectors hPSD
+    have hsymm (a b : G) : K a b = K b a := by
+      rw [← hgram a b, ← hgram b a, real_inner_comm]
+    obtain ⟨hb, ha⟩ := reflection_swaps K hsymm hl hr g h
+    have hunit (a : G) : ‖v a‖ ^ 2 = 1 := by rw [← real_inner_self_eq_norm_sq, hgram, hdiag]
+    have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast hd
+    obtain ⟨hz, _⟩ := reflection_equality (x := v 1) (y := v g) (z := v h) (w := v (h⁻¹ * g))
+      hdR (hunit 1) (hunit g) (hunit h) (hunit (h⁻¹ * g))
+      (by simpa only [hgram] using ha) (by simpa only [hgram] using hb)
+      (by simpa only [hgram] using hd_def) (by simpa only [hgram] using href)
+      (by simpa only [hgram] using heq)
+    simpa only [hgram] using hz
+
+  · rintro ⟨_, hzero⟩ hd
+    exact (hzero hd).ge
 
 end BoundaryClassification
 

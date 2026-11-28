@@ -13,8 +13,7 @@ import Mathlib.Tactic
 
 /-!
 A rational relation between two finite-order complex endomorphisms forces
-the contrast coefficient to be one half when it is positive, below two,
-and different from one.
+the absolute value of the coefficient to be one half, one or two.
 -/
 
 compile_only_with_mathlib
@@ -125,10 +124,10 @@ private theorem numerator_denominator_bounds {u v : ℂ} {m n p q : ℕ}
   · apply F.val.injective
     simpa [uF, vF] using hrel
 
-private theorem rational_eq_half {u v : ℂ} {m n : ℕ} {d : ℚ}
-    (hd : 0 < d) (hdUpper : d < 2) (hdOne : d ≠ 1)
+private theorem positive_rational_coefficients {u v : ℂ} {m n : ℕ} {d : ℚ}
+    (hd : 0 < d) (hdOne : d ≠ 1)
     (hm : m ≠ 0) (hn : n ≠ 0) (hu : u ^ m = 1) (hv : v ^ n = 1) (hu' : u ≠ 1)
-    (hrel : 1 - u = (d : ℂ) * (v - u / v)) : d = 1 / 2 := by
+    (hrel : 1 - u = (d : ℂ) * (v - u / v)) : d = 1 / 2 ∨ d = 2 := by
   let p := d.num.natAbs
   let q := d.den
   have hnum : 0 ≤ d.num := le_of_lt (Rat.num_pos.mpr hd)
@@ -148,19 +147,18 @@ private theorem rational_eq_half {u v : ℂ} {m n : ℕ} {d : ℚ}
     rw [hrel, hfracC]
     field_simp
   obtain ⟨hp2, hq2⟩ := numerator_denominator_bounds hm hn hq d.reduced hu hv hu' hrel'
-  have hpUpper : p < 2 * q := by
-    have hqQ : (0 : ℚ) < q := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hq)
-    rw [← hdfrac] at hdUpper
-    have h := (div_lt_iff₀ hqQ).mp hdUpper
-    exact_mod_cast (show (p : ℚ) < 2 * q from h)
   have hpNe : p ≠ q := by
     intro hp
     apply hdOne
     rw [← hdfrac, hp, div_self (Nat.cast_ne_zero.mpr hq)]
-  have hp : p = 1 := by omega
-  have hq' : q = 2 := by omega
-  rw [← hdfrac, hp, hq']
-  norm_num
+  have hcases : (p = 1 ∧ q = 2) ∨ (p = 2 ∧ q = 1) := by omega
+  rcases hcases with ⟨hp, hq'⟩ | ⟨hp, hq'⟩
+  · left
+    rw [← hdfrac, hp, hq']
+    norm_num
+  · right
+    rw [← hdfrac, hp, hq']
+    norm_num
 
 end RootOfUnityArithmetic
 
@@ -211,14 +209,12 @@ private theorem eigenvalue_pow_eq_one {E : Type*} [AddCommGroup E] [Module ℂ E
   apply smul_left_injective ℂ hx
   simpa [hn] using (hev.pow_apply n).symm
 
-/-- In the translated reflection identity, finite order forces a positive rational
-coefficient below two and different from one to equal one half. -/
-theorem rational_eq_half_of_endomorphisms_of_ne_one {E : Type*} [AddCommGroup E] [Module ℂ E]
+private theorem positive_operator_coefficients {E : Type*} [AddCommGroup E] [Module ℂ E]
     {U V : End ℂ E} {m n : ℕ} {d : ℚ}
-    (hd : 0 < d) (hdUpper : d < 2) (hdOne : d ≠ 1) (hm : m ≠ 0) (hn : n ≠ 0)
+    (hd : 0 < d) (hdOne : d ≠ 1) (hm : m ≠ 0) (hn : n ≠ 0)
     (hU : U ^ m = 1) (hV : V ^ n = 1) (hU' : U ≠ 1)
     (hrel : ∀ x, V (U x) - (d : ℂ) • U x = V x - (d : ℂ) • V (V x)) :
-    d = 1 / 2 := by
+    d = 1 / 2 ∨ d = 2 := by
   have hdnorm : ‖(d : ℂ)‖ ≠ 1 := by
     have hpos : (0 : ℝ) < d := by exact_mod_cast hd
     rw [Complex.norm_ratCast, abs_of_nonneg hpos.le]
@@ -269,8 +265,39 @@ theorem rational_eq_half_of_endomorphisms_of_ne_one {E : Type*} [AddCommGroup E]
   have hscalar : 1 - u = (d : ℂ) * (v - u / v) := by
     field_simp
     linear_combination -hu_def
-  exact rational_eq_half hd hdUpper hdOne hm hn
+  exact positive_rational_coefficients hd hdOne hm hn
     (eigenvalue_pow_eq_one hU hx0 hux) hvroot hu0 hscalar
+
+/-- The absolute rational coefficients of the translated reflection identity with
+finite-order operators and a nonidentity reference operator. -/
+theorem abs_rational_coefficient_of_endomorphisms {E : Type*} [AddCommGroup E] [Module ℂ E]
+    {U V : End ℂ E} {m n : ℕ} {d : ℚ}
+    (hm : m ≠ 0) (hn : n ≠ 0) (hU : U ^ m = 1) (hV : V ^ n = 1) (hne : U ≠ 1)
+    (hrel : ∀ x, V (U x) - (d : ℂ) • U x = V x - (d : ℂ) • V (V x)) :
+    |d| = 1 ∨ |d| = 1 / 2 ∨ |d| = 2 := by
+  by_cases hunit : |d| = 1
+  · exact Or.inl hunit
+  right
+  rcases lt_trichotomy d 0 with hneg | hz | hpos
+  · rw [abs_of_neg hneg] at hunit ⊢
+    have hVneg : (-V) ^ (2 * n) = 1 := by
+      rw [pow_mul, neg_sq, ← pow_mul, Nat.mul_comm, pow_mul, hV, one_pow]
+    apply positive_operator_coefficients (neg_pos.mpr hneg) hunit hm
+      (Nat.mul_ne_zero (by decide) hn) hU hVneg hne
+    intro x
+    simpa [LinearMap.neg_apply, sub_eq_add_neg, add_comm] using congrArg Neg.neg (hrel x)
+  · have hmul : V * U = V := by
+      ext x
+      simpa [hz] using hrel x
+    have hpow : V ^ (n - 1) * V = 1 := by
+      rw [← pow_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hn), hV]
+    exfalso
+    apply hne
+    calc
+      U = (V ^ (n - 1) * V) * U := by rw [hpow, one_mul]
+      _ = 1 := by rw [mul_assoc, hmul, hpow]
+  · rw [abs_of_pos hpos] at hunit ⊢
+    exact positive_operator_coefficients hpos hunit hm hn hU hV hne hrel
 
 end FiniteOrderOperators
 

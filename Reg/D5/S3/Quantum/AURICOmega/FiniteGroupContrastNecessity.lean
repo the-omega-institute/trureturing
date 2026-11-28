@@ -9,7 +9,7 @@ namespace Reg.D5.S3.Quantum.AURICOmega.FiniteGroupContrastNecessity
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Quantum.AURICOmega.FiniteGroupContrastNecessity
-  (signed_boundary_of_psd_of_reflected_nonneg)
+  (signed_boundary_iff_of_psd)
 open LeanInformationAudit Matrix
 
 set_option autoImplicit false
@@ -33,11 +33,12 @@ private abbrev arena : Arena where
     (K : Matrix G G ℝ) (_ : K.PosSemidef) (_ : ∀ a, K a a = 1)
     (_ : ∀ c a b, K (c * a) (c * b) = K a b)
     (_ : ∀ c a b, K (a * c) (b * c) = K a b)
-    {g h : G} {d : ℚ} (_ : 0 ≤ K h (h⁻¹ * g))
+    {g h : G} {d : ℚ}
     (_ : (d : ℝ) = K 1 h - K g h) (_ : (d : ℝ) ^ 2 = 1 - K 1 g),
-    (K 1 g = 0 ∧ (d = -1 ∨ d = 1)) ∨
+    (d ≠ 0 → 0 ≤ K h (h⁻¹ * g)) ↔
+    ((K 1 g = 0 ∧ (d = -1 ∨ d = 1)) ∨
     (K 1 g = 3 / 4 ∧ (d = -1 / 2 ∨ d = 1 / 2)) ∨
-    (K 1 g = 1 ∧ R.readout () () d = 0)
+    (K 1 g = 1 ∧ R.readout () () d = 0)) ∧ (d ≠ 0 → K h (h⁻¹ * g) = 0)
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
@@ -47,22 +48,22 @@ private theorem rejected_law : ¬ arena.{u}.Law rejected := by
     convert posSemidef_vecMulVec_self_star (fun _ : G => (1 : ℝ)) using 1
     ext a b
     simp [K, vecMulVec_apply]
-  have hfalse := h K hPSD (fun _ => rfl) (fun _ _ _ => rfl) (fun _ _ _ => rfl)
-    (g := 1) (h := 1) (d := 0) (by norm_num [K]) (by norm_num [K]) (by norm_num [K])
+  have hfalse := ((h K hPSD (fun _ => rfl) (fun _ _ _ => rfl) (fun _ _ _ => rfl)
+    (g := 1) (h := 1) (d := 0) (by norm_num [K]) (by norm_num [K])).mp (by simp)).1
   change ((1 : ℝ) = 0 ∧ _) ∨ (1 = 3 / 4 ∧ _) ∨ (1 = 1 ∧ (0 : ℚ) + 1 = 0) at hfalse
   norm_num at hfalse
 
 def family :
-    Registration arena.{u} (type_of% @signed_boundary_of_psd_of_reflected_nonneg.{u}) where
+    Registration arena.{u} (type_of% @signed_boundary_iff_of_psd.{u}) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@signed_boundary_of_psd_of_reflected_nonneg.{u}, rejected, rejected_law⟩
+  variation := ⟨@signed_boundary_iff_of_psd.{u}, rejected, rejected_law⟩
   sensitivity :=
     Reg.Support.SingleDependentReadout.sensitivity arena.{u}.Law actual rejected rejected_law
   dependence := fun _ => ⟨(), 0, 1, by change (0 : ℚ) ≠ 1; norm_num⟩
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@signed_boundary_of_psd_of_reflected_nonneg.{u}) (Realization signature) Unit Unit where
+    (@signed_boundary_iff_of_psd.{u}) (Realization signature) Unit Unit where
   unitName := `Reg.D5.S3.Quantum.AURICOmega.FiniteGroupContrastNecessity.unit
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.FiniteGroupContrastNecessity.family
   realizationSource := none
@@ -85,7 +86,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "arg", "arg", "arg", "fn", "arg"]
+        "body", "body", "body", "body", "body", "arg", "fn", "arg", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 10
       functionOperand := false
       stateOperand := none

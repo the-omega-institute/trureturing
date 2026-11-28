@@ -135,8 +135,8 @@ theorem finite_group_contrast_boundary_iff (t d : ℚ) :
   constructor
   · rintro ⟨hbd, G, _, _, K, hPSD, hdiag, hnn, hl, hr, _, _, _, g, h, ht, hd⟩
     have hbdR : (d : ℝ) ^ 2 = 1 - K 1 g := by rw [ht]; exact_mod_cast hbd
-    have hcases := signed_boundary_of_psd_of_reflected_nonneg K hPSD hdiag hl hr
-      (hnn h (h⁻¹ * g)) hd.symm hbdR
+    have hcases := ((signed_boundary_iff_of_psd K hPSD hdiag hl hr hd.symm hbdR).1
+      (fun _ ↦ hnn h (h⁻¹ * g))).1
     rw [ht] at hcases
     rcases hcases with ⟨hzero, hd⟩ | ⟨hthree, hd⟩ | ⟨hone, hd⟩
     · exact Or.inl ⟨by exact_mod_cast hzero, hd⟩
