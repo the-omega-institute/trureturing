@@ -327,7 +327,8 @@ private theorem rootMultisets_evaluation {F : ℕ → Type} [∀ n, Finite (F n)
     · rintro ⟨a, k⟩
       dsimp only [f]
       calc
-        _ ≤ z a ^ (k + 1) := div_le_self (pow_nonneg (hz0 _) _) (le_add_of_nonneg_left (Nat.cast_nonneg k))
+        _ ≤ z a ^ (k + 1) :=
+        div_le_self (pow_nonneg (hz0 _) _) (le_add_of_nonneg_left (Nat.cast_nonneg k))
         _ ≤ z a * x ^ k := by
           rw [pow_succ']
           exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (hz0 a) (hzx a) k) (hz0 a)
@@ -457,6 +458,240 @@ theorem avoiding_hierarchy_root_series {m : ℕ} (pattern : HierarchyClass m) (h
   change 2 * A + 1 - x + x ^ m = _
   rw [← he]
   ring
+
+/-- The finite count series containing leaf grades strictly below the cutoff. -/
+def gradedPartial (F : ℕ → Type) (N : ℕ) (x : ℝ) : ℝ :=
+  ∑ n ∈ Finset.range N, (Nat.card (F n) : ℝ) * x ^ n
+
+private abbrev CutGrade (F : ℕ → Type) (N n : ℕ) := {_t : F n // n < N}
+
+private theorem cutGrade_hasSum (F : ℕ → Type) (N : ℕ) (x : ℝ) :
+    HasSum (fun n => (Nat.card (CutGrade F N n) : ℝ) * x ^ n) (gradedPartial F N x) := by
+  have hcard (n : ℕ) (hn : n < N) : Nat.card (CutGrade F N n) = Nat.card (F n) :=
+    Nat.card_congr ⟨Subtype.val, fun t => ⟨t, hn⟩, fun _ => rfl, fun _ => rfl⟩
+  have hcard' (n : ℕ) (hn : ¬ n < N) : Nat.card (CutGrade F N n) = 0 := by
+    have : IsEmpty (CutGrade F N n) := ⟨fun t => hn t.property⟩
+    exact Nat.card_of_isEmpty
+  have he : (∑ n ∈ Finset.range N, (Nat.card (CutGrade F N n) : ℝ) * x ^ n) =
+      gradedPartial F N x := by
+    apply Finset.sum_congr rfl
+    intro n hn
+    rw [hcard n (Finset.mem_range.mp hn)]
+  rw [← he]
+  exact hasSum_sum_of_ne_finset_zero fun n hn => by
+    rw [hcard' n (fun h => hn (Finset.mem_range.mpr h)), Nat.cast_zero, zero_mul]
+
+private def uncut {F : ℕ → Type} {N : ℕ} (t : Σ n, CutGrade F N n) : Σ n, F n :=
+  ⟨t.1, t.2.val⟩
+
+private theorem uncut_injective {F : ℕ → Type} {N : ℕ} :
+    Function.Injective (@uncut F N) := by
+  rintro ⟨n, a⟩ ⟨m, b⟩ h
+  obtain rfl : n = m := congrArg Sigma.fst h
+  exact congrArg (Sigma.mk n) (Subtype.ext (Sigma.mk.inj_iff.mp h).2.eq)
+
+private theorem card_le_multisetWeight {α : Type} {w : α → ℕ}
+    (hw : ∀ a, 0 < w a) (s : Multiset α) : s.card ≤ multisetWeight w s := by
+  induction s using Multiset.induction_on with
+  | empty => simp [multisetWeight]
+  | cons a s ih =>
+    have ha := hw a
+    simp only [multisetWeight, Multiset.map_cons, Multiset.sum_cons, Multiset.card_cons] at ih ⊢
+    omega
+
+private theorem child_weight_lt {α : Type} {w : α → ℕ} (hw : ∀ a, 0 < w a)
+    (s : Branches α) {a : α} (ha : a ∈ s.val) : w a < multisetWeight w s.val := by
+  obtain ⟨t, ht⟩ := Multiset.exists_cons_of_mem ha
+  have hs := s.property
+  have h := card_le_multisetWeight hw t
+  rw [ht, Multiset.card_cons] at hs
+  rw [ht, multisetWeight, Multiset.map_cons, Multiset.sum_cons]
+  change _ ≤ (t.map w).sum at h
+  omega
+
+private def cutBranch {F : ℕ → Type} {N : ℕ} (s : Branches (Σ n, F n))
+    (h : ∀ a ∈ s.val, a.1 < N) : Branches (Σ n, CutGrade F N n) :=
+  ⟨s.val.pmap (fun a ha => ⟨a.1, ⟨a.2, ha⟩⟩) h, by simpa using s.property⟩
+
+private theorem cutBranch_map {F : ℕ → Type} {N : ℕ} (s : Branches (Σ n, F n))
+    (h : ∀ a ∈ s.val, a.1 < N) : (cutBranch s h).val.map uncut = s.val := by
+  rw [cutBranch, Multiset.map_pmap]
+  change Multiset.pmap (p := fun a : Σ n, F n => a.1 < N) (fun a _ => id a) s.val h = s.val
+  rw [Multiset.pmap_eq_map, Multiset.map_id]
+
+private theorem cutBranch_weight {F : ℕ → Type} {N : ℕ} (s : Branches (Σ n, F n))
+    (h : ∀ a ∈ s.val, a.1 < N) :
+    multisetWeight Sigma.fst (cutBranch s h).val = multisetWeight Sigma.fst s.val := by
+  conv_rhs => rw [← cutBranch_map s h]
+  simp only [multisetWeight, Multiset.map_map]
+  rfl
+
+private theorem summable_multisetWeight {α : Type} {w : α → ℕ} {x : ℝ} (hx : 0 ≤ x)
+    (hx1 : x < 1) (hw : ∀ a, 0 < w a) (hs : Summable (fun a => x ^ w a)) :
+    Summable (fun s : Multiset α => x ^ multisetWeight w s) := by
+  classical
+  let u (k : ℕ) := x ^ (k - 1)
+  have hu : Summable u := (summable_nat_add_iff 1).mp (by
+    simpa [u] using summable_geometric_of_lt_one hx hx1)
+  let g (p : α × ℕ) : ℝ := if p.2 = 0 then 0 else (x ^ w p.1) ^ p.2
+  have hg (p : α × ℕ) : 0 ≤ g p :=
+    ite_nonneg le_rfl (pow_nonneg (pow_nonneg hx _) _)
+  have hsum : Summable g := by
+    have hp := hs.mul_of_nonneg hu (fun _ => pow_nonneg hx _) (fun _ => pow_nonneg hx _)
+    apply hp.of_nonneg_of_le hg
+    rintro ⟨a, k⟩
+    cases k with
+    | zero => simpa [g, u] using (pow_nonneg hx (w a))
+    | succ k =>
+      have hpow : x ^ w a ≤ x := by
+        simpa only [pow_one] using pow_le_pow_of_le_one hx hx1.le (hw a)
+      simp only [g, u, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel]
+      rw [pow_succ']
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (pow_nonneg hx _) hpow _) (pow_nonneg hx _)
+  have hsets := summable_finsetProd_of_summable_nonneg hg hsum
+  apply (hsets.comp_injective ((Finsupp.graph_injective α ℕ).comp
+    Multiset.toFinsupp.injective)).congr
+  intro s
+  let d := Multiset.toFinsupp s
+  change (∏ p ∈ d.graph, g p) = _
+  rw [Finsupp.graph, Finset.prod_map]
+  have he : (∏ a ∈ d.support, g (a, d a)) = ∏ a ∈ d.support, (x ^ w a) ^ d a :=
+    Finset.prod_congr rfl fun a ha => ite_eq_right (Finsupp.mem_support_iff.mp ha)
+  change (∏ a ∈ d.support, g (a, d a)) = _
+  rw [he]
+  apply Complex.ofReal_injective
+  push_cast
+  simpa only [monomial, Finsupp.prod, d, Multiset.toFinsupp_toMultiset]
+    using monomial_multisetWeight w (x : ℂ) d
+
+private theorem cutBranches_evaluation (F : ℕ → Type) [∀ n, Finite (F n)]
+    (hpos : ∀ t : Σ n, F n, 0 < t.1) (N : ℕ) {x : ℝ} (hx : 0 ≤ x) (hx1 : x < 1) :
+    HasSum (fun s : Branches (Σ n, CutGrade F N n) => x ^ multisetWeight Sigma.fst s.val)
+      (Real.exp (gradedPartial F N x + ∑' k, rootCycleTerm (gradedPartial F N) x k)
+        - 1 - gradedPartial F N x) := by
+  have hcut : gradedSeries (CutGrade F N) = gradedPartial F N := by
+    funext y
+    exact (cutGrade_hasSum F N y).tsum_eq
+  have hs := (cutGrade_hasSum F N x).summable
+  have ht := hasSum_gradedSeries hx hs
+  have hm : Summable (fun s : Multiset (Σ n, CutGrade F N n) =>
+      x ^ multisetWeight Sigma.fst s) :=
+    summable_multisetWeight hx hx1 (fun t => hpos (uncut t)) ht.summable
+  have hb : Summable (fun s : Branches (Σ n, CutGrade F N n) =>
+      x ^ multisetWeight Sigma.fst s.val) := hm.subtype (fun s => 2 ≤ s.card)
+  obtain ⟨_, he⟩ := rootMultisets_evaluation (F := CutGrade F N) (fun t => hpos (uncut t))
+    hx hx1 hs (hasSum_rootMultisets ht hb.hasSum)
+  rw [hcut] at he
+  have hval : (∑' s : Branches (Σ n, CutGrade F N n), x ^ multisetWeight Sigma.fst s.val) =
+      Real.exp (gradedPartial F N x + ∑' k, rootCycleTerm (gradedPartial F N) x k) -
+        1 - gradedPartial F N x := by linarith
+  exact hval ▸ hb.hasSum
+
+private theorem cut_total_nonleaf_evaluation {F : ℕ → Type} [∀ n, Finite (F n)]
+    (f : (Σ n, F n) → GradedHierarchy) (hf : Function.Injective f)
+    (hweight : ∀ t, (f t).1 = t.1) {a : Σ n, F n}
+    (ha : f a = ⟨1, ⟨_, LeafGrading.leaf⟩⟩) {N : ℕ} (hN : 1 < N) {x : ℝ} (hx : 0 ≤ x) :
+    HasSum (fun t : {t : Σ n, CutGrade F N n // 2 ≤ t.1} => x ^ t.val.1)
+      (gradedPartial F N x - x) := by
+  have ha₁ : a.1 = 1 := (hweight a).symm.trans (congrArg Sigma.fst ha)
+  let ac : Σ n, CutGrade F N n := ⟨a.1, ⟨a.2, ha₁ ▸ hN⟩⟩
+  have hw (t : Σ n, CutGrade F N n) : (f (uncut t)).1 = t.1 := hweight _
+  have hs := hasSum_gradedSeries hx (cutGrade_hasSum F N x).summable
+  unfold gradedSeries at hs
+  rw [(cutGrade_hasSum F N x).tsum_eq] at hs
+  have ht := hasSum_nonleaf (hf.comp uncut_injective) (a := ac) ha
+    (hs.congr_fun fun t => congrArg (fun n : ℕ => x ^ n) (hw t))
+  let e := Equiv.subtypeEquivRight (fun t : Σ n, CutGrade F N n =>
+    show (2 ≤ t.1) ↔ (2 ≤ (f (uncut t)).1) by rw [hw])
+  apply (e.hasSum_iff.mpr ht).congr_fun
+  intro t
+  change x ^ t.val.1 = x ^ (f (uncut t.val)).1
+  rw [hw]
+
+/-- Bounding the finite total series by all multisets of the strictly smaller grades. -/
+theorem hierarchy_partial_step {N : ℕ} (hN : 1 ≤ N) {x : ℝ} (hx : 0 ≤ x) (hx1 : x < 1) :
+    gradedPartial HierarchyClass (N + 1) x ≤
+      x + Real.exp (gradedPartial HierarchyClass N x +
+        ∑' k, rootCycleTerm (gradedPartial HierarchyClass N) x k) -
+        1 - gradedPartial HierarchyClass N x := by
+  let source := {t : Σ n, CutGrade HierarchyClass (N + 1) n // 2 ≤ t.1}
+  let e (t : source) := hierarchyBranches.symm ⟨uncut t.val, t.property⟩
+  have hw (t : source) : multisetWeight Sigma.fst (e t).val = t.val.1 := by
+    have h := congrArg (fun a : {a : GradedHierarchy // 2 ≤ a.1} => a.val.1)
+      (hierarchyBranches.apply_symm_apply ⟨uncut t.val, t.property⟩)
+    exact h
+  let lift (t : source) : Branches (Σ n, CutGrade HierarchyClass N n) :=
+    cutBranch (e t) (fun a ha => by
+      have h := child_weight_lt (fun a : GradedHierarchy => a.2.property.positive) (e t) ha
+      rw [hw] at h
+      exact h.trans_le (Nat.lt_succ_iff.mp t.val.2.property))
+  have hi : Function.Injective lift := by
+    intro a b h
+    have h' := congrArg (fun s : Branches (Σ n, CutGrade HierarchyClass N n) =>
+      s.val.map (@uncut HierarchyClass N)) h
+    simp only [lift, cutBranch_map] at h'
+    have he := hierarchyBranches.symm.injective (Subtype.ext h')
+    exact Subtype.ext (uncut_injective (congrArg Subtype.val he))
+  have hs := cut_total_nonleaf_evaluation id Function.injective_id (fun _ => rfl)
+    (a := ⟨1, ⟨_, LeafGrading.leaf⟩⟩) rfl (by omega : 1 < N + 1) hx
+  have hb := cutBranches_evaluation HierarchyClass (fun a => a.2.property.positive) N hx hx1
+  have hle := hasSum_le_inj lift hi (fun _ _ => pow_nonneg hx _) (fun t =>
+    le_of_eq (congrArg (fun n : ℕ => x ^ n) ((cutBranch_weight _ _).trans (hw t))).symm) hs hb
+  linarith
+
+/-- The finite avoiding series is bounded by the multiset series on its previous
+grades with one forbidden root removed. All occurrences of each child are kept. -/
+theorem avoiding_hierarchy_partial_step {m : ℕ} (p : HierarchyClass m) (hm : 2 ≤ m)
+    {N : ℕ} (hN : m ≤ N) {x : ℝ} (hx : 0 ≤ x) (hx1 : x < 1) :
+    gradedPartial (AvoidingHierarchy p.val) (N + 1) x ≤
+      x - x ^ m + Real.exp (gradedPartial (AvoidingHierarchy p.val) N x +
+        ∑' k, rootCycleTerm (gradedPartial (AvoidingHierarchy p.val) N) x k) -
+        1 - gradedPartial (AvoidingHierarchy p.val) N x := by
+  let F := AvoidingHierarchy p.val
+  let source := {t : Σ n, CutGrade F (N + 1) n // 2 ≤ t.1}
+  let e (t : source) := (avoidingBranches p.val).symm ⟨uncut t.val, t.property⟩
+  have hw (t : source) : multisetWeight Sigma.fst (e t).val.val = t.val.1 := by
+    have h := congrArg (fun a : {a : GradedAvoider p.val // 2 ≤ a.1} => a.val.1)
+      ((avoidingBranches p.val).apply_symm_apply ⟨uncut t.val, t.property⟩)
+    exact h
+  have hpos (a : Σ n, F n) : 0 < a.1 := a.2.val.property.positive
+  obtain ⟨bad, hbad, hbadw⟩ := exists_forbiddenBranches p hm
+  let badCut : Branches (Σ n, CutGrade F N n) :=
+    cutBranch bad (fun a ha => by
+      have h := child_weight_lt hpos bad ha
+      rw [hbadw] at h
+      exact h.trans_le hN)
+  let lift (t : source) : {s : Branches (Σ n, CutGrade F N n) // s ≠ badCut} :=
+    ⟨cutBranch (e t).val (fun a ha => by
+      have h := child_weight_lt hpos (e t).val ha
+      rw [hw] at h
+      exact h.trans_le (Nat.lt_succ_iff.mp t.val.2.property)), by
+      intro h
+      have he := congrArg (fun s : Branches (Σ n, CutGrade F N n) => s.val.map (@uncut F N)) h
+      simp only [badCut, cutBranch_map] at he
+      exact (e t).property ((congrArg (hierarchyCode ∘ graftHierarchy forgetAvoidance)
+        (Subtype.ext he)).trans hbad)⟩
+  have hi : Function.Injective lift := by
+    intro a b h
+    have h' := congrArg (fun s : {s : Branches (Σ n, CutGrade F N n) // s ≠ badCut} =>
+      s.val.val.map (@uncut F N)) h
+    simp only [lift, cutBranch_map] at h'
+    have he := (avoidingBranches p.val).symm.injective (Subtype.ext (Subtype.ext h'))
+    exact Subtype.ext (uncut_injective (congrArg Subtype.val he))
+  have hl : ¬ CodeOccurs p.val (Encodable.encode (0 : Multiset ℕ)) := by
+    rw [codeOccurs_encode]
+    rintro (he | ⟨_, hc, _⟩)
+    · have h := p.property.unique (he ▸ LeafGrading.leaf)
+      omega
+    · simp at hc
+  have hs := cut_total_nonleaf_evaluation (@forgetAvoidance p.val) forgetAvoidance_injective
+    (fun _ => rfl) (a := ⟨1, ⟨⟨_, LeafGrading.leaf⟩, hl⟩⟩) rfl (by omega : 1 < N + 1) hx
+  have hb := hasSum_except badCut (cutBranches_evaluation F hpos N hx hx1)
+  have hle := hasSum_le_inj lift hi (fun _ _ => pow_nonneg hx _) (fun t =>
+    le_of_eq (congrArg (fun n : ℕ => x ^ n) ((cutBranch_weight _ _).trans (hw t))).symm) hs hb
+  rw [show multisetWeight Sigma.fst badCut.val = m from
+    (cutBranch_weight _ _).trans hbadw] at hle
+  linarith
 
 #print axioms hierarchy_root_series
 #print axioms avoiding_hierarchy_root_series
