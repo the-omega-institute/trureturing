@@ -4,9 +4,11 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Exact finite-interval transfer from the integrated Mangoldt remainder to smoothed Chebyshev error. -/
+   digest: Exact transfer from Mangoldt remainder to smoothed Chebyshev error. -/
 import D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace
 import D5.S3.Weil.Mertens.Cryptids.WeightedStieltjes.Integral
+
+/-! An exact finite-interval smoothing identity with its lower-endpoint correction. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -38,7 +40,7 @@ private theorem ramp_integral {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hnx : (n : ℝ
           linarith : t / (n : ℝ) - 1 ≤ 0), mul_zero]
       _ = 0 := by simp
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := (n : ℝ))
-    hi.intervalIntegrable hi.intervalIntegrable, hz, zero_add]
+    (hi.intervalIntegrable 1 n) (hi.intervalIntegrable n x), hz, zero_add]
   have he : (∫ t in (n : ℝ)..x, mangoldtRamp n t) =
       ∫ t in (n : ℝ)..x, ArithmeticFunction.vonMangoldt n * (t / (n : ℝ) - 1) := by
     apply intervalIntegral.integral_congr
@@ -80,8 +82,13 @@ private theorem log_moment {x : ℝ} (hx : 1 ≤ x) :
       have ht0 := (hpos t ht).ne'
       convert ((((hasDerivAt_id t).pow 2).div_const 2).mul
         (Real.hasDerivAt_log ht0)).sub (((hasDerivAt_id t).pow 2).div_const 4) using 1
-      field_simp
-      <;> ring) hc.intervalIntegrable
+      · ext u
+        simp only [Pi.mul_apply, Pi.sub_apply, Pi.pow_apply, id_eq]
+        ring
+      · simp only [Pi.pow_apply, id_eq]
+        norm_num
+        field_simp [ht0]
+        <;> ring) hc.intervalIntegrable
   simpa using he
 
 /-- The lower-endpoint correction makes the transfer valid also at x = 1. -/
@@ -92,7 +99,8 @@ theorem psi1_div_sub_half_eq_integrated_U {x : ℝ} (hx : 1 ≤ x) :
   have hx0 : 0 < x := by linarith
   let s := Finset.Icc 1 ⌊x⌋₊
   have hsum : IntervalIntegrable (fun t : ℝ => ∑ n ∈ s, mangoldtRamp n t)
-      volume 1 x := (continuous_finsetSum s fun n _ => mangoldtRamp_continuous n).intervalIntegrable
+      volume 1 x :=
+    (continuous_finsetSum s fun n _ => mangoldtRamp_continuous n).intervalIntegrable 1 x
   have hlog : IntervalIntegrable (fun t : ℝ => t * Real.log t) volume 1 x := by
     apply ContinuousOn.intervalIntegrable
     apply continuousOn_id.mul
@@ -102,7 +110,7 @@ theorem psi1_div_sub_half_eq_integrated_U {x : ℝ} (hx : 1 ≤ x) :
     exact ne_of_gt (by linarith [ht.1])
   have hlin : IntervalIntegrable
       (fun t : ℝ => (1 + Real.eulerMascheroniConstant) * t) volume 1 x := by
-    exact continuous_id.const_mul _ |>.intervalIntegrable
+    exact (continuous_id.const_mul _).intervalIntegrable 1 x
   have hi : (∫ t in (1 : ℝ)..x, U t) =
       (∑ n ∈ s, ArithmeticFunction.vonMangoldt n * (x - n) ^ 2 / (2 * n)) -
         (x ^ 2 / 2 * Real.log x - x ^ 2 / 4 + 1 / 4) +
@@ -118,7 +126,8 @@ theorem psi1_div_sub_half_eq_integrated_U {x : ℝ} (hx : 1 ≤ x) :
       _ = _ := by
         rw [intervalIntegral.integral_add (hsum.sub hlog) hlin,
           intervalIntegral.integral_sub hsum hlog,
-          intervalIntegral.integral_finsetSum (fun n _ => (mangoldtRamp_continuous n).intervalIntegrable),
+          intervalIntegral.integral_finsetSum
+            (fun n _ => (mangoldtRamp_continuous n).intervalIntegrable 1 x),
           log_moment hx, intervalIntegral.integral_const_mul, integral_id]
         simp only [one_pow]
         congr 2

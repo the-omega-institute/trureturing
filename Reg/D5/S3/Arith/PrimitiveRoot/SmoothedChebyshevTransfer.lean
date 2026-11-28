@@ -26,14 +26,14 @@ def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ (x : ℝ) (_hx : 1 ≤ x),
+  Law R := ∀ {x : ℝ} (_hx : 1 ≤ x),
     psi1 x / x - x / 2 =
       U (R.readout () () x) - (2 / x) * (∫ t in (1 : ℝ)..x, U t) -
         (3 / 2 + Real.eulerMascheroniConstant) / x
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have h1 := h 1 le_rfl
+  have h1 := h (x := 1) le_rfl
   norm_num [rejected, realize, U, psi1] at h1
   have hg := Real.one_half_lt_eulerMascheroniConstant
   linarith
