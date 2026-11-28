@@ -17,7 +17,8 @@ prime characteristics other than 2?” Theorem 32(2) assumes that the two rings
 have the same characteristic, namely two. The prime-characteristic
 classification asks when there is an isomorphism between the quantales of
 additive submonoids of two associative unital rings of prime characteristics
-\(p\) and \(q\).
+\(p\) and \(q\). The second sentence asks for a classification across arbitrary
+unital rings.
 [Question 33](https://arxiv.org/html/2611.31109v1#Thmtheorem33) · [Theorem 32](https://arxiv.org/html/2611.31109v1#Thmtheorem32) · [Preregistration #35458](https://github.com/the-omega-institute/trureturing/issues/35458)
 
 ## Motivation
@@ -63,13 +64,23 @@ products consists of their positive finite sums. The hypotheses allow
 noncommutative rings and infinite rank.
 [Definition 4](https://arxiv.org/html/2611.31109v1#Thmtheorem4)
 
+The §3.9 escape audit awaits a compiled registration and source binding for
+the product of two source submonoids. The preregistration records the
+dependent-family template and the missing evidence.
+[Escape audit in #35458](https://github.com/the-omega-institute/trureturing/issues/35458#escape-audit)
+
 ## Triage
 
-The common-prime case gives reconstruction at every prime. Distinct primes
-give isomorphic quantales exactly in the prime-field case. The rank-two proof
-gives existence of a ring isomorphism, and the higher-rank proof constructs
-one inducing the specified quantale isomorphism. The broader second clause
-of Question 33 remains open.
+### What the settlement shows
+
+- At a common prime, `classify_prime` gives reconstruction, including at every
+  odd prime asked about in the first clause. With distinct primes it gives
+  precisely the collisions between prime fields. For instance, the two-element
+  quantales of \(\mathbb F_3\) and \(\mathbb F_5\) are isomorphic by Proposition 11(3).
+- The rank-two proof gives existence of a ring isomorphism. In rank at least
+  three, it constructs a ring isomorphism inducing the specified quantale
+  isomorphism.
+- The second clause for arbitrary unital rings remains open in this dossier.
 
 ## ASSUMED-UNVERIFIED
 

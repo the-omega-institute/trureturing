@@ -19,8 +19,9 @@ internal sealed class MesyanPrimeQuantaleDocument : IScribeDocumentDefinition
             AssessedProvenance.FromRepo(LibraryNoteRef.Create(Source)),
             Blocks(
                 Paragraph(Text("Let R and S be associative unital rings of prime characteristics p and q, "
-                    + "respectively. They may be noncommutative and have infinite dimension over their prime "
-                    + "fields. AddSubmonoid denotes the lattice of all additive submonoids, ordered by inclusion. "
+                    + "respectively. Their carriers can lie in different universes. The rings may be noncommutative "
+                    + "and have infinite dimension over their prime fields. AddSubmonoid denotes the lattice of all "
+                    + "additive submonoids, ordered by inclusion. "
                     + "Its product is the least additive submonoid containing the ordered pairwise products. "
                     + "This is the positive finite sum product of Definition 4, since zero is a product of two zeros. "
                     + "An order isomorphism preserves arbitrary joins, so multiplication preservation makes "
@@ -50,8 +51,15 @@ internal sealed class MesyanPrimeQuantaleDocument : IScribeDocumentDefinition
 
     private static Formula Parens(Formula body) => Seq(Open, body, Close);
 
+    private static Formula Typed(Formula names, Formula type) => Parens(Seq(names, Colon, Sp, type));
+
     private static Formula Bind(Formula quantifier, Formula names, Formula type, Formula body) =>
-        Seq(quantifier, Sp, Parens(Seq(names, Colon, Sp, type)), Comma, Sp, body);
+        Seq(quantifier, Sp, Typed(names, type), Comma, Sp, body);
+
+    private static Formula Instance(Formula type) => Seq(OpenBracket, type, CloseBracket);
+
+    private static Formula PrimeFact(Formula p) =>
+        Instance(Apply("Fact", Seq(F.Id("Nat"), Dot, F.Id("Prime"), Parens(p))));
 
     private static Formula Apply(string name, Formula argument) =>
         Seq(F.Id(name), Parens(argument));
@@ -78,13 +86,15 @@ internal sealed class MesyanPrimeQuantaleDocument : IScribeDocumentDefinition
         Formula ringsIso = Apply("Nonempty", Apply("RingEquiv", r, s));
         Formula primeFields = Seq(Apply("Nonempty", Apply("RingEquiv", Apply("ZMod", p), r)),
             Sp, Land, Sp, Apply("Nonempty", Apply("RingEquiv", Apply("ZMod", q), s)));
-        Formula hypotheses = Seq(Apply("Ring", r), Sp, Land, Sp, Apply("Ring", s), Sp, Land, Sp,
-            Apply("Prime", p), Sp, Land, Sp, Apply("Prime", q), Sp, Land, Sp,
-            Apply("CharP", r, p), Sp, Land, Sp, Apply("CharP", s, q));
         Formula classification = Seq(Parens(quantaleIso), Sp, Leftrightarrow, Sp,
             Parens(Seq(ringsIso, Sp, Lor, Sp, Parens(primeFields))));
-        return Disp(Bind(Forall, Seq(r, Sp, s), F.Id("Type"),
-            Bind(Forall, Seq(p, Sp, q), Seq(Mathbb, Grp(F.Id("N"))),
-                Seq(Parens(hypotheses), Sp, Rightarrow, Sp, Parens(classification)))));
+        return Disp(Seq(Forall, Sp,
+            Typed(Seq(p, Sp, q), Seq(Mathbb, Grp(F.Id("N")))), Sp,
+            PrimeFact(p), Sp, PrimeFact(q), Sp,
+            Typed(r, Seq(F.Id("Type"), Sp, F.Id("u"))), Sp,
+            Typed(s, Seq(F.Id("Type"), Sp, F.Id("v"))), Sp,
+            Instance(Apply("Ring", r)), Sp, Instance(Apply("Ring", s)), Sp,
+            Instance(Apply("CharP", r, p)), Sp, Instance(Apply("CharP", s, q)),
+            Comma, Sp, classification));
     }
 }
