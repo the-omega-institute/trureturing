@@ -5,8 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Estimation;
 internal sealed class WinnersBiasDeterministicArmDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Nondegenerate centered two-point arms satisfy a strict winner's bias bound.",
-        H("Strictness for independent two-point arms"),
+        "Strictness for centered two-point arms and exact finite replacement of independent laws.",
+        H("Finite product laws for the winner's bias"),
         Blocks(
             Describe.Lean(DescribeId.Create("winners-bias-two-point-product-strict"),
                 DeclarationHandle.Create(
@@ -75,6 +75,25 @@ internal sealed class WinnersBiasDeterministicArmDocument : IScribeDocumentDefin
                         + "x ↦ E[max(x,Y)] is 1-Lipschitz, so it is integrable against the "
                         + "original arm. Exact finite moment cubature then applies to the "
                         + "three functions together."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("winners-bias-exact-finite-product-replacement"),
+                DeclarationHandle.Create(
+                    "D5/S3/Estimation/WinnersBiasDeterministicArm.finite_independent_max_moments"),
+                H("Exact replacement of an independent family"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For M ≥ 2, an independent family of centered square-integrable real "
+                        + "arms admits finite weighted marginals with the same expected maximum, "
+                        + "mean zero in each arm, and the original variances as second moments. "
+                        + "A second moment vanishes precisely when the original arm is almost "
+                        + "surely zero.")),
+                    Paragraph(Text(
+                        "Mutual independence factors the joint law into the product of the "
+                        + "marginals. Fubini separates the arm being replaced from the maximum "
+                        + "of the other current arms. Apply finite moment cubature to that arm "
+                        + "and repeat on the updated product, preserving the expected maximum "
+                        + "at every step."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("winners-bias-strictness-through-product-mixture"),
                 DeclarationHandle.Create(
