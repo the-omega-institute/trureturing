@@ -89,7 +89,10 @@ internal sealed class SturmianComplexityPalindromicLengthDocument : IScribeDocum
                     AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Automata/ambrozpelantova2018palindromiclength")),
                     Blocks(Paragraph(Text(
                         "A one-sided binary word with n + 1 factors of every length and true-letter frequency α has the characteristic language at α. When all positive-index partial quotients exist and are bounded by B, the slope is irrational and the logarithmic limsup of maximum factor palindromic length is at least 1/(64π log(B + 1)), which is positive."))),
-                    DescribeRole.Theorem))));
+                    DescribeRole.Theorem,
+                    openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                        ProblemSlugRef.Create("ambroz-pelantova-2018-sturmian-palindromic-length"),
+                        ResolutionKind.Proved)))));
 
     private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);
     private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));

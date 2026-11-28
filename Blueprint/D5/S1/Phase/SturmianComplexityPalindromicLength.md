@@ -46,6 +46,10 @@ $$\forall(\alpha:\mathbb{R})(B:\mathbb{N})(u:\mathbb{N}\to\operatorname{Bool}),\
 
 *Proof.* Machine-checked in Lean as `D5/S1/Phase/SturmianComplexityPalindromicLength.sturmian_complexity_log_limsup_lower_bound` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ambroz-pelantova-2018-sturmian-palindromic-length` (proved) by `D5/S1/Phase/SturmianComplexityPalindromicLength.sturmian_complexity_log_limsup_lower_bound`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ambroz-pelantova-2018-sturmian-palindromic-length","declaration_gid":"D5/S1/Phase/SturmianComplexityPalindromicLength.sturmian_complexity_log_limsup_lower_bound","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Petr Ambrož and Edita Pelantová (2018). *A note on palindromic length of Sturmian sequences*. URL: <https://arxiv.org/abs/1808.08879v1>.
