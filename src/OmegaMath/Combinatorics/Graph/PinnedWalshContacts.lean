@@ -756,4 +756,3 @@ theorem exists_strict_flow (hp2 : p ≤ 2) (hpq : p.HolderConjugate q) :
     exact hstrict
 
 end SimpleGraph.PinnedLp.Walsh
-

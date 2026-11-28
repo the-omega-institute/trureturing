@@ -939,4 +939,3 @@ theorem euclidean_flow_fresh_divergence (d : ℕ) (hd : 3 ≤ d) :
 end EuclideanSites
 
 end SimpleGraph.PinnedEuclidean
-

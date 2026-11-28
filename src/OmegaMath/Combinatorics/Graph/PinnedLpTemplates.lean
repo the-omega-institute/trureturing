@@ -943,4 +943,3 @@ theorem exists_signedPair_strict_flow (hp : 2 ≤ p) (hpq : p.HolderConjugate q)
 end SignedPairs
 
 end SimpleGraph.PinnedLp
-

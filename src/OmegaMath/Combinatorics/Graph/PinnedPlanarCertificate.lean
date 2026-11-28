@@ -330,4 +330,3 @@ theorem dualFlow_strict_copy_margin :
 
 
 end SimpleGraph.PinnedEuclidean.Planar
-
