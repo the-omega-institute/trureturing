@@ -209,4 +209,6 @@ theorem sixth_power_convex_sampling_countermodel :
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
     simpa [node, g, Nat.cast_add, add_assoc] using midpoint_bound m
 
+#print axioms sixth_power_convex_sampling_countermodel
+
 end D5.S3.Weil.ZetaExplicit.SixthPowerSampling
