@@ -76,13 +76,45 @@ class ScheduleTests(unittest.TestCase):
         plan, pending = example([[], [0], [], [1, 2]], [[0], [0, 1, 2, 3]])
         schedule = controller.Schedule(plan, pending, {key(0): receipt(plan, key(0))})
         self.assertEqual(schedule.take(2, 1), ("shards", [0]))
-        phase, assignment = schedule.take(2, 1)
+        phase, assignment = schedule.take(2, 1, slots=1)
         self.assertEqual(assignment, [key(1), key(2)])
         self.assertIsNone(schedule.take(2, 1))
         schedule.accept(phase, assignment, {k: receipt(plan, k) for k in assignment})
         self.assertEqual(schedule.take(2, 1), ("units", [key(3)]))
         schedule.accept("units", [key(3)], {key(3): receipt(plan, key(3))})
         self.assertEqual(schedule.take(2, 1), ("shards", [1]))
+
+    def test_chains_share_setup_and_forks_release_work_to_other_runners(self):
+        plan, pending = example([[], [0], [1], [2], [2], [3], [4]], [])
+        schedule = controller.Schedule(plan, pending, {})
+        phase, prefix = schedule.take(8, 1)
+        self.assertEqual(prefix, [key(0), key(1), key(2)])
+        self.assertIsNone(schedule.take(8, 1))
+        schedule.accept(phase, prefix, {k: receipt(plan, k) for k in prefix})
+        phase, left = schedule.take(2, 1)
+        self.assertEqual(left, [key(3), key(5)])
+        self.assertEqual(schedule.take(2, 1), ("units", [key(4), key(6)]))
+
+    def test_wide_batches_share_setup_across_more_than_64_children(self):
+        plan, pending = example([[] for _ in range(600)], [])
+        schedule = controller.Schedule(plan, pending, {})
+        assignments = []
+        while schedule.waiting:
+            phase, group = schedule.take(8, 1, slots=500 - len(assignments))
+            self.assertEqual(phase, "units")
+            assignments.append(group)
+        self.assertEqual(len(assignments), 75)
+        self.assertTrue(all(len(group) == 8 for group in assignments))
+        self.assertCountEqual([k for group in assignments for k in group], pending["units"])
+
+    def test_many_waiting_successors_do_not_force_single_unit_runners(self):
+        roots = 12
+        deps = [[] for _ in range(roots)] + [[i % roots] for i in range(120)]
+        plan, pending = example(deps, [])
+        schedule = controller.Schedule(plan, pending, {})
+        for first in range(0, roots, 4):
+            self.assertEqual(schedule.take(8, 1, slots=500), ("units", [key(k) for k in range(first, first + 4)]))
+        self.assertIsNone(schedule.take(8, 1))
 
     def test_more_than_64_concurrent_children_and_optional_active_bound(self):
         plan, pending = example([[] for _ in range(140)], [[n] for n in range(140)])
@@ -114,8 +146,27 @@ class ScheduleTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             controller.coordinate(github, controller.Schedule(plan, pending, {}), None, 8, 1, refresh)
         refresh.assert_called_once_with("units")
-        self.assertEqual(github.submitted, [("units", [key(0), key(1)]), ("units", [key(1)]),
-                                            ("units", [key(2)]), ("shards", [0])])
+        self.assertEqual(github.submitted, [("units", [key(0), key(1), key(2)]),
+                                            ("units", [key(1), key(2)]), ("shards", [0])])
+
+    def test_evicted_parent_is_scheduled_again_before_the_child_retry(self):
+        plan, pending = example([[], [0]], [[0, 1]])
+        github = Actions(plan)
+        runs = github.runs
+
+        def evict_parent(*args, **kwargs):
+            rows = runs(*args, **kwargs)
+            for row in rows:
+                if row["id"] == 1001:
+                    row["conclusion"] = "failure"
+            return rows
+
+        github.runs = evict_parent
+        schedule = controller.Schedule(plan, pending, {key(0): receipt(plan, key(0))})
+        with patch.object(controller.time, "sleep"), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            controller.coordinate(github, schedule, None, 1, 1, lambda phase: ({}, None))
+        self.assertEqual(github.submitted, [("units", [key(1)]), ("units", [key(0)]),
+                                            ("units", [key(1)]), ("shards", [0])])
 
     def test_failed_physical_worker_can_have_completed_the_release_artifact(self):
         plan, pending = example([], [[]])
