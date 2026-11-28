@@ -1839,3 +1839,31 @@ and extend by the identity on the corresponding retained region.
 Thus both categorical contractions preserve their prescribed old
 intersections.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Contracting a retained piece into the exclusive cone
+
+Suppose the first trace is full in the actual horn and the first
+old piece is ambient-categorical. The second retained piece contains
+the horn faces with no vertex in that trace. Assume it has an order
+fence into this exclusive base that fixes the base throughout. The
+exclusive cone meets the second retained piece exactly in that base,
+so the fence extends by the identity on the cone. At the endpoint,
+adjoining the apex to each image face puts all images above the apex
+singleton, giving an ambient contraction. On the first side, trim
+the coned faces that meet the first trace to their vertices in it.
+Lean checks that the resulting point regions give a categorical lower
+cover with both old intersections exact after two ordinary subdivisions.
+
+For a paper example, take the retained complex `[aw] * ∂[bcd]`
+and add the tetrahedron `abcd`. In the first subdivision, partition
+old vertices by whether their original faces meet `{a,w}` or
+`{b,c,d}`, allowing overlap. Every chain lies in at least one piece
+because its least face meets one of the two blocks. On the second
+piece, intersection with `{b,c,d}` gives a relative deformation to
+the subdivided boundary circle of `bcd`. This circle is a retract
+of the second piece, and its homology class dies upon adjoining its
+cone. A map back to the second piece whose restriction is homotopic
+to its identity there would make its inclusion split injective on
+homology. Thus contraction into the cone applies in this example,
+where the return to the retained piece is obstructed at every depth.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
