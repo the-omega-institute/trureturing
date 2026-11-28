@@ -86,7 +86,7 @@ internal sealed class SturmianComplexityPalindromicLengthDocument : IScribeDocum
                         Named("limsup"), Underscore, Grp(Seq(F.Id("n"), To, Infty)), Frac,
                         Grp(Seq(Named("maxFactorPalindromicLength"), Parenthesized(Seq(F.Id("u"), Comma, F.Id("n"))))),
                         Grp(Seq(Named("ln"), Parenthesized(F.Id("n"))))))),
-                    AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Words/ambrozpelantova2018palindromiclength")),
+                    AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Automata/ambrozpelantova2018palindromiclength")),
                     Blocks(Paragraph(Text(
                         "A one-sided binary word with n + 1 factors of every length and true-letter frequency α has the characteristic language at α. When all positive-index partial quotients exist and are bounded by B, the slope is irrational and the logarithmic limsup of maximum factor palindromic length is at least 1/(64π log(B + 1)), which is positive."))),
                     DescribeRole.Theorem))));
