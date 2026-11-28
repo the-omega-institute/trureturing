@@ -117,7 +117,9 @@ class BackendScheduling(unittest.TestCase):
             header = "import D5.A\nimport OmegaBuild.Commands\nimport Mathlib.Data.Nat.Factorial.Basic\n"
             marker = "compile_only_with_mathlib\n"
             use_factorial = "def answer (n : Omega.Nat) : Nat := Nat.factorial n\n"
-            b.write_text(header + marker + use_factorial)
+            # The official facade exports Exists. The strict foundation defines Omega.Exists.
+            official_exists = "theorem unwrap {p : Nat → Prop} (h : Omega.Exists p) : Exists p := h\n"
+            b.write_text(header + marker + use_factorial + official_exists)
             (project / "Trureturing.lean").write_text("import D5.All\n")
             (directory / "ReviewBridge.lean").write_text(
                 "import Trureturing\nexample (n : Nat) : answer n = Nat.factorial n := rfl\n")
@@ -171,11 +173,11 @@ class BackendScheduling(unittest.TestCase):
                     self.assertFalse((strict_artifacts.parent / skipped).exists())
 
             # A previous official success must not bypass the next strict build.
-            b.write_text(header + use_factorial)
-            check("Application type mismatch")
+            b.write_text(header + use_factorial + official_exists)
+            check("Omega.Exists p\nbut is expected to have type\n  Exists p")
             # Repeat from a cold strict build directory.
             shutil.rmtree(project / ".lake/build/omega-strict")
-            check("Application type mismatch")
+            check("Omega.Exists p\nbut is expected to have type\n  Exists p")
             b.write_text(header + marker + "def answer : Nat := false\n")
             check("Type mismatch")
             b.write_text("import D5.A\ndef answer (n : Omega.Nat) : Omega.Nat := n\n")

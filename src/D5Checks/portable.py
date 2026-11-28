@@ -84,17 +84,39 @@ def dependency_paths():
 
 
 def backend_artifacts(strict, with_reg, sources, stage, packages, lean, environment,
-                      common_dir=None, *, reference=False, snapshots=None):
-    lake, libraries = lake_layout(strict, with_reg, common_dir, reference=reference)
-    return upstream_portable().stage_artifacts(lake, libraries, sources, stage, packages, lean,
-                                               environment, cwd=ROOT, snapshots=snapshots)
+                      common_dir=None, *, reference=False, snapshots=None, hosted=None, quiet=False):
+    profile = None
+    compiler_inputs = {}
+    if hosted is not None:
+        view, key = hosted
+        # Lake can write witness artifacts. Give it a copy of the verified projection.
+        hosted_lib = stage.parent / "hosted-lake"
+        if snapshots is not None and view not in snapshots:
+            snapshots[view] = artifact_snapshot(view)
+        shutil.copytree(view, hosted_lib)
+        if snapshots is not None:
+            compiler_inputs = artifact_snapshot(hosted_lib)
+            expected = {path.relative_to(view): stamp[0] for path, stamp in snapshots[view].items()}
+            actual = {path.relative_to(hosted_lib): stamp[0] for path, stamp in compiler_inputs.items()}
+            if actual != expected:
+                raise RuntimeError(f"Lake's copy differs from the staged hosted projection: {view}")
+        profile = (hosted_lib, key)
+    lake, libraries = lake_layout(strict, with_reg, common_dir, reference=reference, hosted=profile)
+    if quiet:
+        lake = [lake[0], "--log-level=error", *lake[1:]]
+    staged = upstream_portable().stage_artifacts(lake, libraries, sources, stage, packages, lean,
+                                                 environment, cwd=ROOT, snapshots=snapshots)
+    if any(not path.is_file() or source_fingerprint(path) != stamp for path, stamp in compiler_inputs.items()):
+        raise RuntimeError(f"hosted projection changed during Lake compilation: {hosted_lib}")
+    return os.pathsep.join((str(view), staged)) if hosted is not None else staged
 
 
-def compare_consumers(strict_path, reference_path, modules, basis, environment, *, report=None):
+def compare_consumers(strict_path, reference_path, modules, basis, environment, *, report=None, hosted=None):
     env = {**environment, "OMEGA_CACHE_CONSUMER_MODE": "common-interface"}
     if report is not None:
         env.update(OMEGA_CACHE_CONSUMER_MODE="official-interface", OMEGA_OFFICIAL_AXIOM_REPORT=str(report))
-    subprocess.run([AUDIT, "--consumer", strict_path, reference_path, *modules, "--basis", *basis],
+    command = [AUDIT, "--consumer"] if hosted is None else [AUDIT, "--hosted-consumer", *hosted]
+    subprocess.run([*command, strict_path, reference_path, *modules, "--basis", *basis],
                    cwd=ROOT, env=env, check=True)
     if report is not None and not report.is_file():
         raise RuntimeError(f"consumer audit did not produce its official axiom report: {report}")
@@ -202,12 +224,16 @@ def paired_inventory(official, staged_official, strict, eligible):
     return inventory
 
 
-def attach_strict_measurement(official, strict, inventory, certified):
-    eligible = {entry["moduleName"]: entry for entry in inventory}
-    strict_by_module = {module["module"]: declaration_rows(module) for module in strict}
+def verify_frozen_certificate(inventory, certified):
     expected = [[entry["moduleName"], key] for entry in inventory for key in entry["officialOnly"]]
     if certified != expected:
         raise RuntimeError("compiled comparison did not certify the official-only inventory")
+
+
+def attach_strict_measurement(official, strict, inventory, certified):
+    verify_frozen_certificate(inventory, certified)
+    eligible = {entry["moduleName"]: entry for entry in inventory}
+    strict_by_module = {module["module"]: declaration_rows(module) for module in strict}
     for module in official:
         name = module["module"]
         module["strictEligible"] = name in eligible
@@ -266,6 +292,7 @@ def frozen_measurement(request, official_path, inspector, destination):
 
 def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=None,
           basis_roots=None, common_roots=()):
+    upstream = upstream_portable()
     lean = output("lake", "env", "printenv", "LEAN").strip()
     scoped = basis_roots is not None
     with_reg = ((backend == "both" and frozen is None and not scoped)
@@ -299,9 +326,14 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
                         if root(name) in BASIS else sources[name]
                         for name in compiled}
     reference_sources = {}
+    mixed_candidates = set()
     if backend == "both":
+        mixed_candidates = upstream.host_modules(graph, compiled)
+        certificate_roots = [upstream.CERTIFICATE]
+        if mixed_candidates:
+            certificate_roots.append(upstream.HOSTED_CERTIFICATE)
+        certificates = closure(graph, certificate_roots)
         reference_sources = {name: facades.get(name, source) for name, source in official_sources.items()}
-        certificates = closure(graph, ["OmegaChecks.Interface.Equations"])
         reference_sources.update((name, sources[name]) for name in certificates)
 
     tracked = set()
@@ -321,24 +353,30 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
                     UPSTREAM_SRC / "OmegaChecks/portable.py", UPSTREAM_SRC / "OmegaChecks/strict_lake.py",
                     UPSTREAM_SRC / "OmegaChecks/Portable/ArtifactHashes.lean"])
     if backend != "mathlib":
-        tracked.update((UPSTREAM_SRC / "OmegaBuild/Commands.lean", UPSTREAM_SRC / "OmegaBuild/Plan.lean"))
+        tracked.update((UPSTREAM_SRC / "OmegaBuild/Commands.lean", UPSTREAM_SRC / "OmegaBuild/Plan.lean",
+                        UPSTREAM_SRC / "OmegaChecks/hosted.py"))
     if backend == "both":
-        tracked.add(UPSTREAM_SRC / "OmegaChecks/Portable/Exports.lean")
-    if frozen is not None:
+        tracked.update(sources[name] for name in closure(graph, ["OmegaChecks.Portable.Exports"]))
         tracked.update(sources[name] for name in closure(graph, ["OmegaChecks.Audit"]))
+        if mixed_candidates:
+            tracked.update(sources[name] for name in closure(graph, ["OmegaChecks.InitPort.Hosted"]))
+    if frozen is not None:
         tracked.add(frozen[1])
     source_hashes = {path: source_fingerprint(path) for path in tracked}
     packages = dependency_paths()
-    environment = upstream_portable().clean_environment()
+    environment = upstream.clean_environment()
     if destination:
         destination = Path(destination).absolute()
         destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="omega-portable-", dir=destination.parent if destination else None) as temp:
-        strict, official = (Path(temp) / x for x in ("strict", "standard"))
-        snapshots = {} if frozen is not None else None
+        temp = Path(temp).resolve()
+        strict, official = temp / "strict", temp / "standard"
+        snapshots = {}
+        stage_options = {"snapshots": snapshots, "quiet": frozen is not None}
         official_path = backend_artifacts(False, with_reg, official_sources, official, packages,
-                                          lean, environment, snapshots=snapshots)
+                                          lean, environment, **stage_options)
         skipped = {}
+        mixed = set()
         if backend != "mathlib":
             plan = backend_plan(official_path, list(compiled), environment)
             skipped = plan["mathlibOnly"]
@@ -347,12 +385,36 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
             common_modules = closure(graph, [n for n in common_roots if n not in skipped])
             strict.mkdir()
             if strict_sources:
-                strict_path = backend_artifacts(True, with_reg, strict_sources, strict, packages, lean,
-                                                environment, snapshots=snapshots)
+                mixed = mixed_candidates & strict_sources.keys()
+                isolated_sources = {n: path for n, path in strict_sources.items() if n not in mixed}
+                strict_path = backend_artifacts(True, with_reg, isolated_sources, strict, packages, lean,
+                                                environment, **stage_options)
+                if mixed:
+                    projection = temp / "projection"
+                    files = upstream.foundation_files(strict)
+                    key = upstream.fingerprint(strict, files)
+                    upstream.make_view(strict, projection, files, snapshot=True)
+                    snapshots[projection] = artifact_snapshot(projection)
+                    required = set(closure(graph, mixed))
+                    witnesses = {n: path for n, path in strict_sources.items()
+                                 if n in required and root(n) not in BASIS | {"OmegaMath"}}
+                    hosted_path = backend_artifacts(True, with_reg, witnesses, temp / "witnesses", packages,
+                                                    lean, environment, hosted=(projection, key), **stage_options)
+
+        def comparison_groups(names, ports):
+            isolated = [name for name in names if name not in mixed]
+            if isolated or ports:
+                yield isolated, strict_path, None
+            hosted_names = mixed.intersection(names)
+            if hosted_names:
+                # These prerequisites are also compared against the actual hosted build.
+                prerequisites = set(closure(graph, hosted_names))
+                yield [name for name in names if name in prerequisites], hosted_path, (strict, projection)
+
         if backend == "both" and (downstream or basis or common_modules):
             reference_path = backend_artifacts(
                 False, with_reg, {name: source for name, source in reference_sources.items() if name not in skipped},
-                Path(temp) / "reference", packages, lean, environment, reference=True, snapshots=snapshots)
+                temp / "reference", packages, lean, environment, reference=True, **stage_options)
         if common_modules:
             common_basis = [name for name in common_modules if root(name) in BASIS]
             normal, common = derived_facades(lean, strict, common_basis, reference_path)
@@ -372,33 +434,35 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
                     raise RuntimeError(f"generated interface changed before compilation: {path}")
                 common_sources[name] = path
             common_reg = any(root(name) in {"Reg", "LeanInformationAuditInterface"} for name in common_sources)
-            common_path = backend_artifacts(False, common_reg, common_sources, Path(temp) / "common", packages,
-                                            lean, environment, COMMON_SRC)
+            common_path = backend_artifacts(False, common_reg, common_sources, temp / "common", packages,
+                                            lean, environment, COMMON_SRC, **stage_options)
         if backend == "both" and frozen is None:
             build_audit(environment)
+        upstream.verify_artifact_snapshots(snapshots)
         if common_modules:
-            compare_consumers(strict_path, common_path, common_downstream, common_basis, environment)
+            for clients, search_path, hosted in comparison_groups(common_downstream, common_basis):
+                compare_consumers(search_path, common_path, clients, common_basis, environment, hosted=hosted)
             print(f"Common computational interface checked: {len(common_basis)} basis modules, "
                   f"{len(common_downstream)} downstream modules", flush=True)
         if backend == "both" and frozen is None:
-            staged_report = Path(temp) / "official-axioms.json"
-            if downstream or basis:
-                compare_consumers(strict_path, reference_path, downstream, basis, environment, report=staged_report)
-            report = (json.loads(staged_report.read_text()) if staged_report.exists() else
-                      {"backend": "mathlib", "consumerModules": [], "declarations": []})
-            excluded = {name: plan["mathlibOnly"][name] for name in modules if name in plan["mathlibOnly"]}
-            report["mathlibOnly"] = excluded
-            report["consumerModules"].extend(excluded)
+            staged_report = temp / "official-axioms.json"
+            measured = {}
+            for index, (clients, search_path, hosted) in enumerate(comparison_groups(downstream, basis)):
+                group_report = temp / f"official-axioms-{index}.json"
+                compare_consumers(search_path, reference_path, clients, basis, environment,
+                                  report=group_report, hosted=hosted)
+                for row in json.loads(group_report.read_text())["declarations"]:
+                    name = row["name"]
+                    if measured.setdefault(name, row) != row:
+                        raise RuntimeError(f"inconsistent official axiom measurement for {name}")
+            excluded = {name: skipped[name] for name in modules if name in skipped}
+            report = {"backend": "mathlib", "consumerModules": [*downstream, *excluded],
+                      "declarations": [measured[name] for name in sorted(measured)], "mathlibOnly": excluded}
             report["declarations"].extend(row for row in plan["declarations"] if row["module"] in excluded)
             atomic_json(staged_report, report)
         if frozen is not None:
             canonical, inspector, response = frozen
-            # Both readers and the comparator must consume the very same verified
-            # staging trees, never a mutable build directory or inherited LEAN_PATH.
-            for tree, before in snapshots.items():
-                if artifact_snapshot(tree) != before:
-                    raise RuntimeError(f"staged compiler artifacts changed before measurement: {tree}")
-            request = Path(temp) / "frozen-request.json"
+            request = temp / "frozen-request.json"
             eligible = [name for name in selected if name not in skipped]
             request.write_text(json.dumps(selected))
             official_rows = measure_staged(inspector, request, selected, official_path,
@@ -415,23 +479,40 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
                 request.write_text(json.dumps(eligible))
                 paired_official = [row for row in official_rows if row["module"] not in skipped]
                 reference_rows = measure_staged(inspector, request, eligible, reference_path,
-                                                Path(temp) / "reference-dependencies.json", environment)
+                                                temp / "reference-dependencies.json", environment)
                 verify_reference_statements(paired_official, reference_rows)
-                strict_rows = measure_staged(inspector, request, eligible, strict_path,
-                                             Path(temp) / "strict-dependencies.json", environment)
-                inventory = paired_inventory(canonical, paired_official, strict_rows, set(eligible))
-                inventory_path = Path(temp) / "frozen-inventory.json"
-                certificate_path = Path(temp) / "frozen-certificate.json"
-                inventory_path.write_text(json.dumps(inventory))
                 build_audit(environment)
-                compare_consumers(strict_path, reference_path, downstream, basis,
-                                  {**environment, "OMEGA_FROZEN_INVENTORY": str(inventory_path),
-                                   "OMEGA_FROZEN_CERTIFICATE": str(certificate_path)})
-                certified = json.loads(certificate_path.read_text())
-            for tree, before in snapshots.items():
-                if artifact_snapshot(tree) != before:
-                    raise RuntimeError(f"staged compiler artifacts changed during measurement: {tree}")
+                positions = {row["module"]: index for index, row in enumerate(canonical)}
+                for index, (clients, search_path, hosted) in enumerate(comparison_groups(downstream, basis)):
+                    # A prerequisite can be checked in both groups. Its frozen measurement
+                    # belongs to the same staged backend used for its own comparison.
+                    group_names = [name for name in eligible if name in clients and (name in mixed) == bool(hosted)]
+                    group_modules = set(group_names)
+                    group_rows = []
+                    if group_names:
+                        request.write_text(json.dumps(group_names))
+                        group_rows = measure_staged(inspector, request, group_names, search_path,
+                                                    temp / f"strict-dependencies-{index}.json", environment)
+                    group_inventory = paired_inventory(
+                        canonical, [row for row in paired_official if row["module"] in group_modules],
+                        group_rows, group_modules)
+                    inventory_path = temp / f"frozen-inventory-{index}.json"
+                    certificate_path = temp / f"frozen-certificate-{index}.json"
+                    inventory_path.write_text(json.dumps(group_inventory))
+                    compare_consumers(search_path, reference_path, clients, basis,
+                                      {**environment, "OMEGA_FROZEN_INVENTORY": str(inventory_path),
+                                       "OMEGA_FROZEN_CERTIFICATE": str(certificate_path)}, hosted=hosted)
+                    group_certificate = json.loads(certificate_path.read_text())
+                    verify_frozen_certificate(group_inventory, group_certificate)
+                    inventory.extend(group_inventory)
+                    strict_rows.extend(group_rows)
+                    certified.extend(group_certificate)
+                if {entry["moduleName"] for entry in inventory} != set(eligible):
+                    raise RuntimeError("paired measurement module inventory mismatch")
+                inventory.sort(key=lambda entry: positions[entry["moduleName"]])
+                certified.sort(key=lambda entry: positions[entry[0]])
             attach_strict_measurement(canonical, strict_rows, inventory, certified)
+        upstream.verify_artifact_snapshots(snapshots)
         for path, original in source_hashes.items():
             if source_fingerprint(path) != original:
                 raise RuntimeError(f"source changed during the backend check: {path}")
