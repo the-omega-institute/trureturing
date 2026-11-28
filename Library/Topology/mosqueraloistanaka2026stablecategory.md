@@ -1779,3 +1779,63 @@ concerns retractions fixing the old points at the point-cover stage.
 The categorical extension problem with moving old points or further
 subdivision of the entire cone remains open in general.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Separating the flags at the cone apex
+
+Suppose the first old region together with the actual subdivided
+horn is categorical. In the inherited cone chart, assign all coned
+faces other than the apex singleton to the first point region.
+Erasing the apex retracts them into the base. The retained
+retraction then maps the first point region into the union of the
+first old region and the actual horn. The second point region is
+the retained preimage of the second old region.
+
+In the twice-subdivided poset, use the chain-trimming construction
+for both point regions, requiring wholly old chains to be supported
+in their assigned old region. A flag missed by both has least member
+the singleton chain of the apex. Every member of that flag contains
+the apex singleton as a point of the original poset. The full region
+of flags with this property is a lower summand that can be placed
+in the second colour. Its allowed chains are disjoint from the
+second retained region's allowed chains, so there are no comparisons
+between the two corresponding flag regions. Their
+categorical contractions can run independently, and ambient
+connectedness connects their terminal points.
+
+Lean verifies this exact categorical two-cover after two further
+ordinary subdivisions at every positive input depth. The criterion
+can hold even when the exclusive faces belong to different
+components of either prescribed colour, as on a standalone horn
+with alternating path intervals. The problem of arranging the
+hypothesis at successive embedded horns remains open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+A paper example shows that the union condition can fail for both
+colours at every depth. Take two stellarly subdivided triangular
+fans with rims `abs` and `bcs`, and glue them along `bs`.
+Attach triangle `abc` along the horn `ab` and `bc`.
+The two old pieces consist respectively of the fan cap over
+`ab` and the two other right caps, and the cap over `bc` and
+the two other left caps. Each cap and each two-cap strip folds
+to `b`, and the two parts of each old piece meet at `b`.
+Adding the horn to either old piece completes the rim of the
+opposite fan. The expanded disk retracts onto that fan by
+sending the other fan's vertices off the common edge to `b`.
+Each fan rim has persistent combinatorial rigidity under ordinary
+subdivision. Its two incident rim edges at a vertex have distinct
+triangular cofaces and share only that vertex among their common
+admissible images. Consequently neither enlarged piece has a
+categorical inclusion at any common ordinary depth.
+
+The prescribed cover nevertheless extends after one ordinary
+subdivision in this example. In the subdivided new triangle, cut
+along the path from `b` through the triangle centre to the midpoint
+of `ac`. Give the three small triangles on the `ab` side to the
+first region and the other three to the second. In each half the
+midpoint of `ac` is dominated by the endpoint of `ac` on that side.
+After deleting it, the triangle centre is dominated by the midpoint
+of the old edge on that side. These two deletions fix the old edge
+and extend by the identity on the corresponding retained region.
+Thus both categorical contractions preserve their prescribed old
+intersections.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
