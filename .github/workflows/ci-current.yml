@@ -479,6 +479,7 @@ jobs:
         with:
           operation: restore-published
           targets-file: ${{ steps.omega_scope.outputs.targets-file }}
+          lake-seed: ${{ github.event_name == 'pull_request' }}
       - name: Restore trusted Omega audit results
         if: steps.omega_scope.outputs.targets-file != ''
         continue-on-error: true
