@@ -4,20 +4,22 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Labelled cyclic moves reverse with their weights, giving a stationary product for harmonic kernels. -/
+   digest: Labelled cyclic reversal and the stationary product for harmonic kernels. -/
 
 import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fin.Rev
 import Mathlib.Data.Finset.Max
+import Mathlib.Data.Fintype.Prod
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Logic.Relation
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
-compile_only_with_mathlib
-
 /-! Labelled cyclic moves and stationary weights for the finite k-Plancherel chain. -/
+
+compile_only_with_mathlib
 
 set_option autoImplicit false
 
@@ -123,11 +125,13 @@ def StationaryProbability (P : S → S → F) (u : S → F) : Prop :=
 def doob (Q : S → S → F) (h : S → F) (x y : S) : F :=
   Q x y * h y / h x
 
+omit [IsStrictOrderedRing F] in
 theorem doob_row_sum (Q : S → S → F) (h : S → F)
     (positive : ∀ x, 0 < h x) (harmonic : ∀ x, (∑ y, Q x y * h y) = h x)
     (x : S) : (∑ y, doob Q h x y) = 1 := by
   simp only [doob, ← Finset.sum_div, harmonic, div_self (positive x).ne']
 
+omit [IsStrictOrderedRing F] in
 theorem stationary_product (Q : S → S → F) (h : S → F) (c : S ≃ S)
     (positive : ∀ x, 0 < h x) (harmonic : ∀ x, (∑ y, Q x y * h y) = h x)
     (reverse : ∀ x y, Q x y = Q (c y) (c x)) :
@@ -140,7 +144,7 @@ theorem stationary_product (Q : S → S → F) (h : S → F) (c : S ≃ S)
       apply Finset.sum_congr rfl
       intro x _
       rw [doob, reverse x y]
-      field_simp [(positive x).ne'] <;> ring
+      field_simp [(positive x).ne']
     _ = ∑ x, h y * (Q (c y) x * h x) :=
       c.sum_comp (fun x => h y * (Q (c y) x * h x))
     _ = h y * h (c y) := by rw [← Finset.mul_sum, harmonic]
