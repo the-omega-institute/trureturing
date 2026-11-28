@@ -198,4 +198,145 @@ private theorem row_pythagoras (a x : J → ℂ) (z : ℂ)
     EuclideanSpace.norm_sq_eq] at hp
   simpa only [v, r, PiLp.toLp_apply, PiLp.sub_apply, rowInverse_energy] using hp
 
+/-- The resonance obstruction and the complete weighted square-summability condition. -/
+def RangeCondition (theta : J → ℝ) (g : H) : Prop :=
+  (∀ n, divisor theta n = 0 → coeff g n = 0) ∧
+    Summable (fun n : ℤ => ‖coeff g n‖ ^ 2 / divisor theta n)
+
+/-- Minimum energy among every actual solution family of the same joint equation. -/
+def IsMinimum (theta : J → ℝ) (g : H) (f : J → H) : Prop :=
+  joint theta f = g ∧ ∀ h : J → H, joint theta h = g → energy f ≤ energy h
+
+private theorem family_hasSum (f : J → H) :
+    HasSum (fun n : ℤ => ∑ j, ‖coeff (f j) n‖ ^ 2) (energy f) := by
+  classical
+  simpa only [energy] using hasSum_sum (s := Finset.univ) (fun j _ => coeff_hasSum (f j))
+
+private theorem energy_nonneg (f : J → H) : 0 ≤ energy f :=
+  Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+
+private theorem energy_zero (f : J → H) (hf : energy f = 0) : f = 0 := by
+  funext j
+  have hj : ‖f j‖ ^ 2 ≤ energy f :=
+    Finset.single_le_sum (fun i _ => sq_nonneg ‖f i‖) (Finset.mem_univ j)
+  rw [hf] at hj
+  exact norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hj (sq_nonneg _)))
+
+private theorem necessary (theta : J → ℝ) (g : H) (f : J → H)
+    (hf : joint theta f = g) : RangeCondition theta g := by
+  have heq (n : ℤ) : ∑ j, symbol (theta j) n * coeff (f j) n = coeff g n := by
+    rw [← coeff_joint, hf]
+  have hr (n : ℤ) (hs : divisor theta n = 0) : coeff g n = 0 := by
+    rw [← heq]
+    apply Finset.sum_eq_zero
+    intro j _
+    rw [rowSize_zero (fun j => symbol (theta j) n) hs j, zero_mul]
+  refine ⟨hr, ?_⟩
+  apply Summable.of_nonneg_of_le (fun n => div_nonneg (sq_nonneg _)
+    (rowSize_nonneg (fun j => symbol (theta j) n))) _ (family_hasSum f).summable
+  intro n
+  have hp := row_pythagoras (fun j => symbol (theta j) n)
+    (fun j => coeff (f j) n) (coeff g n) (heq n) (hr n)
+  have hn : 0 ≤ ∑ j, ‖coeff (f j) n -
+      rowInverse (fun j => symbol (theta j) n) (coeff g n) j‖ ^ 2 :=
+    Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+  change ‖coeff g n‖ ^ 2 / rowSize (fun j => symbol (theta j) n) ≤ _
+  linarith
+
+private theorem realize_joint (theta : J → ℝ) (g : H) (hg : RangeCondition theta g) :
+    ∃ f : J → H, joint theta f = g ∧
+      (∀ j n, coeff (f j) n = conj (symbol (theta j) n) * coeff g n /
+        (divisor theta n : ℂ)) ∧
+      energy f = ∑' n : ℤ, ‖coeff g n‖ ^ 2 / divisor theta n := by
+  classical
+  let b (j : J) (n : ℤ) := rowInverse (fun j => symbol (theta j) n) (coeff g n) j
+  have hb (j : J) : Summable (fun n : ℤ => ‖b j n‖ ^ 2) := by
+    apply Summable.of_nonneg_of_le (fun _ => sq_nonneg _) _ hg.2
+    intro n
+    calc
+      ‖b j n‖ ^ 2 ≤ ∑ k, ‖b k n‖ ^ 2 :=
+        Finset.single_le_sum (fun k _ => sq_nonneg ‖b k n‖) (Finset.mem_univ j)
+      _ = ‖coeff g n‖ ^ 2 / divisor theta n := rowInverse_energy _ _
+  let v (j : J) : lp (fun _ : ℤ => ℂ) 2 :=
+    ⟨b j, (memℓp_gen_iff (by norm_num : 0 < (2 : ENNReal).toReal)).mpr
+      (by simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using hb j)⟩
+  let f (j : J) : H := (_root_.fourierBasis (T := (1 : ℝ))).repr.symm (v j)
+  have hc (j : J) (n : ℤ) : coeff (f j) n = b j n := by
+    change (_root_.fourierBasis (T := (1 : ℝ))).repr
+      ((_root_.fourierBasis (T := (1 : ℝ))).repr.symm (v j)) n = _
+    rw [LinearIsometryEquiv.apply_symm_apply]
+  refine ⟨f, ?_, ?_, ?_⟩
+  · apply coeff_ext
+    intro n
+    rw [coeff_joint]
+    simp_rw [hc]
+    exact rowInverse_solves _ _ (hg.1 n)
+  · intro j n
+    exact hc j n
+  · rw [← (family_hasSum f).tsum_eq]
+    apply tsum_congr
+    intro n
+    simp_rw [hc]
+    exact rowInverse_energy _ _
+
+private theorem energy_decomposition (theta : J → ℝ) (g : H) (f r : J → H)
+    (hf : joint theta f = g)
+    (hr : ∀ j n, coeff (r j) n = conj (symbol (theta j) n) * coeff g n /
+      (divisor theta n : ℂ)) :
+    energy f = energy r + energy (f - r) := by
+  have hg := necessary theta g f hf
+  have hrow (n : ℤ) : (∑ j, ‖coeff (f j) n‖ ^ 2) =
+      (∑ j, ‖coeff (r j) n‖ ^ 2) + (∑ j, ‖coeff ((f - r) j) n‖ ^ 2) := by
+    have hx : ∑ j, symbol (theta j) n * coeff (f j) n = coeff g n := by
+      rw [← coeff_joint, hf]
+    have hp := row_pythagoras (fun j => symbol (theta j) n)
+      (fun j => coeff (f j) n) (coeff g n) hx (hg.1 n)
+    simp only [Pi.sub_apply, coeff, map_sub, lp.coeFn_sub, Pi.sub_apply]
+    change (∑ j, ‖coeff (f j) n‖ ^ 2) =
+      (∑ j, ‖coeff (r j) n‖ ^ 2) + (∑ j, ‖coeff (f j) n - coeff (r j) n‖ ^ 2)
+    simp_rw [hr]
+    change (∑ j, ‖coeff (f j) n‖ ^ 2) =
+      (∑ j, ‖rowInverse (fun j => symbol (theta j) n) (coeff g n) j‖ ^ 2) +
+        (∑ j, ‖coeff (f j) n - rowInverse (fun j => symbol (theta j) n) (coeff g n) j‖ ^ 2)
+    rw [rowInverse_energy]
+    exact hp
+  have hh := (family_hasSum r).add (family_hasSum (f - r))
+  exact (family_hasSum f).unique (hh.congr_fun hrow)
+
+/-- The full actual joint range, unique minimum-energy solution, and exact Fourier readout. -/
+theorem joint_range_and_minimum (theta : J → ℝ) (g : H) :
+    ((∃ f : J → H, joint theta f = g) ↔ RangeCondition theta g) ∧
+    (RangeCondition theta g →
+      (∃! f : J → H, IsMinimum theta g f) ∧
+      ∀ f : J → H, IsMinimum theta g f →
+        energy f = (∑' n : ℤ, ‖coeff g n‖ ^ 2 / divisor theta n) ∧
+        ∀ n j, coeff (f j) n = conj (symbol (theta j) n) * coeff g n /
+          (divisor theta n : ℂ)) := by
+  constructor
+  · constructor
+    · rintro ⟨f, hf⟩
+      exact necessary theta g f hf
+    · intro hg
+      obtain ⟨f, hf, _⟩ := realize_joint theta g hg
+      exact ⟨f, hf⟩
+  · intro hg
+    obtain ⟨r, hr, hc, he⟩ := realize_joint theta g hg
+    have hmin : IsMinimum theta g r := by
+      refine ⟨hr, fun f hf => ?_⟩
+      have hp := energy_decomposition theta g f r hf hc
+      have hn := energy_nonneg (f - r)
+      linarith
+    have hu (f : J → H) (hf : IsMinimum theta g f) : f = r := by
+      have hp := energy_decomposition theta g f r hf.1 hc
+      have hle := hf.2 r hr
+      have hn := energy_nonneg (f - r)
+      have hz : energy (f - r) = 0 := by linarith
+      exact sub_eq_zero.mp (energy_zero (f - r) hz)
+    refine ⟨⟨r, hmin, hu⟩, ?_⟩
+    intro f hf
+    rw [hu f hf]
+    exact ⟨he, fun n j => hc j n⟩
+
+#print axioms joint_range_and_minimum
+
 end D5.S3.Fourier.JointCircleRange
