@@ -56,7 +56,7 @@ private theorem tensorKernel_symm (r : ℚ) (x y : Carrier) :
   simp only [tensorKernel, cyclic_re_sub, angle_re_sub]
   ring
 
-private theorem tensorKernel_bounds {r : ℚ} (hr : Admissible r) (x y : Carrier) :
+private theorem tensorKernel_bounds {r : ℚ} (hr : 0 ≤ 1 - r ^ 2) (x y : Carrier) :
     0 ≤ tensorKernel r x y ∧ tensorKernel r x y ≤ 1 := by
   have h : |cyclicRe (x.1 - y.1) * (angle r (x.2 - y.2)).re| ≤ 1 := by
     rw [abs_mul]
@@ -65,7 +65,7 @@ private theorem tensorKernel_bounds {r : ℚ} (hr : Admissible r) (x y : Carrier
         mul_le_mul_of_nonneg_right (cyclic_bound _) (abs_nonneg _)
       _ ≤ 1 := by
         rw [one_mul]
-        exact plane_re_bound (parameter_pos hr.1 hr.2.1).le (turn r ^ (x.2 - y.2))
+        exact plane_re_bound hr (turn r ^ (x.2 - y.2))
   obtain ⟨hl, hu⟩ := abs_le.mp h
   unfold tensorKernel
   constructor <;> linarith only [hl, hu]
@@ -388,11 +388,11 @@ private theorem weightedKernel_gram_five (u : unitary Eisenstein) {w p m : ℚ}
       simp [weightedKernel_apply, Fin.sum_univ_succ]
       ring)
 
-private theorem tensorKernel_gram_five {r : ℚ} (hr : Admissible r)
+private theorem tensorKernel_gram_five {r : ℚ} (hr : 0 ≤ 1 - r ^ 2)
     {ι : Type*} [Fintype ι] (v : ι → Carrier) :
     let M := Matrix.of fun i j => (tensorKernel r (v i) (v j) : ℝ)
     M.PosSemidef ∧ M.rank ≤ 5 := by
-  have hq : 0 ≤ 1 - (r : ℝ) ^ 2 := by exact_mod_cast (parameter_pos hr.1 hr.2.1).le
+  have hq : 0 ≤ 1 - (r : ℝ) ^ 2 := by exact_mod_cast hr
   simpa only [Fintype.card_fin] using posSemidef_rank_le_of_weighted_gram
     (Matrix.of fun i j => (tensorKernel r (v i) (v j) : ℝ))
     (fun i => (![1,
@@ -585,11 +585,11 @@ private theorem tensor_rank_five {d : ℚ} (hd : Admissible d) :
   ⟨{ symmetric := tensorKernel_symm d
      translate := tensorKernel_translate d
      normalized := tensorKernel_self d
-     bounds := tensorKernel_bounds hd
+     bounds := tensorKernel_bounds (parameter_pos hd.1 hd.2.1).le
      separates := fun _ _ => tensorKernel_separates hd
      attained_zero := ⟨(3, 0), 0, tensorKernel_zero d⟩
-     psd := fun _ v => (tensorKernel_gram_five hd v).1
-     rank := fun _ v => (tensorKernel_gram_five hd v).2 },
+     psd := fun _ v => (tensorKernel_gram_five (parameter_pos hd.1 hd.2.1).le v).1
+     rank := fun _ v => (tensorKernel_gram_five (parameter_pos hd.1 hd.2.1).le v).2 },
     tensor_readings d⟩
 
 /-- In the interior at zero overlap, one sign term suffices. -/

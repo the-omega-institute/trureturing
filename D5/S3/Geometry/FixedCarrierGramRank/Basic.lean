@@ -44,12 +44,4 @@ structure IsGramKernelWithZero {G : Type*} [Add G] (bound : ℕ) (K : G → G �
     extends IsGramKernel bound K where
   attained_zero : ∃ x y, K x y = 0
 
-theorem IsGramKernel.mono {G : Type*} [Add G] {r s : ℕ} {K : G → G → ℚ}
-    (hK : IsGramKernel r K) (hrs : r ≤ s) : IsGramKernel s K :=
-  { hK with rank := fun n v => (hK.rank n v).trans hrs }
-
-theorem IsGramKernelWithZero.mono {G : Type*} [Add G] {r s : ℕ} {K : G → G → ℚ}
-    (hK : IsGramKernelWithZero r K) (hrs : r ≤ s) : IsGramKernelWithZero s K :=
-  ⟨hK.toIsGramKernel.mono hrs, hK.attained_zero⟩
-
 end Omega.Geometry.FixedCarrierGramRank
