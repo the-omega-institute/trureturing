@@ -38,6 +38,11 @@ def MaximalFaceCriterion (K A : PreAbstractSimplicialComplex V) : Prop :=
   ∀ (a : Vertex A) (w : V),
     (∀ F : Face A, IsMax F → a.val ∈ F.val → insert w F.val ∈ K) → w = a.val
 
+/-- The incident-maximal-face test at a single original vertex. -/
+abbrev MaximalFaceCriterionAt (K : PreAbstractSimplicialComplex V) {A : PreAbstractSimplicialComplex V}
+    (a : Vertex A) : Prop :=
+  ∀ w : V, (∀ F : Face A, IsMax F → a.val ∈ F.val → insert w F.val ∈ K) → w = a.val
+
 /-- The ordinary subdivision of the ambient complex. -/
 abbrev sd (J : PreAbstractSimplicialComplex V) := subdivision J J
 
@@ -208,10 +213,8 @@ private theorem containsBall_containingFace {K : PreAbstractSimplicialComplex V}
   refine (K.isRelLowerSet_faces hT).2 (Finset.union_subset hsT hFT) ?_
   exact (K.isRelLowerSet_faces s.val.property).1.mono Finset.subset_union_left
 
-/-- At positive depth, the two radius bounds along incident faces force a vertex to be
-the image of the original vertex under repeated singleton subdivision. -/
-theorem fixed_of_incident_face_distances {K A : PreAbstractSimplicialComplex V} (hAK : A ≤ K)
-    (hcriterion : MaximalFaceCriterion K A) (a : Vertex A) (n : ℕ)
+private theorem fixed_of_incident_face_distances_at {K A : PreAbstractSimplicialComplex V} (hAK : A ≤ K)
+    (a : Vertex A) (hcriterion : MaximalFaceCriterionAt K a) (n : ℕ)
     (center : Face A → Vertex (iteratedAmbient (sd K) n).2)
     (y : Vertex (iteratedAmbient (sd K) n).2)
     (hcenter : ∀ (F : Face A), IsMax F → a.val ∈ F.val →
@@ -254,7 +257,7 @@ theorem fixed_of_incident_face_distances {K A : PreAbstractSimplicialComplex V} 
     · intro s hs hall
       refine ⟨hs, fun S hS => Subtype.ext ?_⟩
       apply Finset.eq_singleton_iff_nonempty_unique_mem.mpr
-      refine ⟨(K.isRelLowerSet_faces S.property).1, fun w hw => hcriterion a w ?_⟩
+      refine ⟨(K.isRelLowerSet_faces S.property).1, fun w hw => hcriterion w ?_⟩
       intro F hmax ha
       have hjoin : S.val ∪ F.val ∈ K := (hall ⟨F, hmax, ha⟩).2 S hS
       exact (K.isRelLowerSet_faces hjoin).2
@@ -263,6 +266,22 @@ theorem fixed_of_incident_face_distances {K A : PreAbstractSimplicialComplex V} 
     · intro F
       exact hface F.val F.property.1 F.property.2
   exact Subtype.ext (Finset.singleton_injective (iterated_point_face original n hy))
+
+/-- At positive depth, the two radius bounds along incident faces force a vertex to be
+the image of the original vertex under repeated singleton subdivision. -/
+theorem fixed_of_incident_face_distances {K A : PreAbstractSimplicialComplex V} (hAK : A ≤ K)
+    (hcriterion : MaximalFaceCriterion K A) (a : Vertex A) (n : ℕ)
+    (center : Face A → Vertex (iteratedAmbient (sd K) n).2)
+    (y : Vertex (iteratedAmbient (sd K) n).2)
+    (hcenter : ∀ (F : Face A), IsMax F → a.val ∈ F.val →
+      ∀ x : {x : V // x ∈ F.val},
+        (skeleton (iteratedAmbient (sd K) n).2).edist (center F)
+          (retainedVertex n (incidentVertex ⟨F.val, hAK F.property⟩ x)) ≤
+            ((2 ^ n : ℕ) : ℕ∞))
+    (hmove : ∀ (F : Face A), IsMax F → a.val ∈ F.val →
+      (skeleton (iteratedAmbient (sd K) n).2).edist y (center F) ≤ ((2 ^ n : ℕ) : ℕ∞)) :
+    y = retainedVertex n (subdividedVertex (⟨a.val, hAK a.property⟩ : Vertex K)) :=
+  fixed_of_incident_face_distances_at hAK a (hcriterion a) n center y hcenter hmove
 
 /-- Inclusion on vertices of a subcomplex. -/
 def includeVertex {J P : PreAbstractSimplicialComplex V} (hPJ : P ≤ J) (x : Vertex P) :
@@ -436,12 +455,13 @@ private theorem incident_face_walk {K A : PreAbstractSimplicialComplex V} (hAK :
     exact ⟨p.copy rfl h, (Walk.length_copy _ _ _).le.trans (Nat.zero_le _)⟩
   · exact ⟨(subdivision_adj_of_lt (lt_of_le_of_ne hle he)).toWalk, le_rfl⟩
 
-private theorem first_move_zero {K A : PreAbstractSimplicialComplex V} (hAK : A ≤ K)
-    (hcriterion : MaximalFaceCriterion K A) {f g : Vertex A → Vertex K}
-    (hfg : Contiguous f g) (hf : ∀ x, f x = includeVertex hAK x) (a : Vertex A) :
+private theorem first_move_zero_at {K A : PreAbstractSimplicialComplex V} (hAK : A ≤ K)
+    {f g : Vertex A → Vertex K}
+    (hfg : Contiguous f g) (hf : ∀ x, f x = includeVertex hAK x) (a : Vertex A)
+    (hcriterion : MaximalFaceCriterionAt K a) :
     g a = includeVertex hAK a := by
   apply Subtype.ext
-  apply hcriterion a
+  apply hcriterion
   intro F _ ha
   have hface := hfg F.val F.property
   refine (K.isRelLowerSet_faces hface).2 (Finset.insert_subset_iff.mpr ⟨?_, ?_⟩)
@@ -453,13 +473,19 @@ private theorem first_move_zero {K A : PreAbstractSimplicialComplex V} (hAK : A 
     rw [hf v] at hmem
     exact Finset.mem_union_left _ hmem
 
-private theorem first_move_positive {K A : PreAbstractSimplicialComplex V} (hAK : A ≤ K)
-    (hcriterion : MaximalFaceCriterion K A) (n : ℕ)
+private theorem first_move_zero {K A : PreAbstractSimplicialComplex V} (hAK : A ≤ K)
+    (hcriterion : MaximalFaceCriterion K A) {f g : Vertex A → Vertex K}
+    (hfg : Contiguous f g) (hf : ∀ x, f x = includeVertex hAK x) (a : Vertex A) :
+    g a = includeVertex hAK a :=
+  first_move_zero_at hAK hfg hf a (hcriterion a)
+
+private theorem first_move_positive_at {K A : PreAbstractSimplicialComplex V} (hAK : A ≤ K)
+    (n : ℕ)
     {f g : Vertex (baseAtDepth K A (n + 1)) → Vertex (ambientAtDepth K (n + 1)).2}
     (hfg : Contiguous f g)
     (hf : ∀ x, f (baseVertexAtDepth hAK (n + 1) x) =
       includeVertex (baseAtDepth_le hAK (n + 1)) (baseVertexAtDepth hAK (n + 1) x))
-    (a : Vertex A) :
+    (a : Vertex A) (hcriterion : MaximalFaceCriterionAt K a) :
     g (baseVertexAtDepth hAK (n + 1) a) =
       includeVertex (baseAtDepth_le hAK (n + 1)) (baseVertexAtDepth hAK (n + 1) a) := by
   let hsub : subdivision K A ≤ sd K := (subdivision_full K A).1
@@ -471,7 +497,7 @@ private theorem first_move_positive {K A : PreAbstractSimplicialComplex V} (hAK 
     obtain ⟨p, hp⟩ := incident_face_walk hAK F x hx
     obtain ⟨q, hq⟩ := iterated_walk hsub p n
     exact ⟨q, hq.le.trans ((Nat.mul_le_mul_left _ hp).trans (Nat.mul_one _).le)⟩
-  apply fixed_of_incident_face_distances hAK hcriterion a n center
+  apply fixed_of_incident_face_distances_at hAK a hcriterion n center
   · intro F _ _ x
     let v : Vertex A := ⟨x.val, singleton_mem_of_mem F.property x.property⟩
     obtain ⟨p, hp⟩ := hpath F v x.property
@@ -482,6 +508,32 @@ private theorem first_move_positive {K A : PreAbstractSimplicialComplex V} (hAK 
     obtain ⟨p, hp⟩ := hpath F a ha
     exact (contiguous_walk_bounds hfg p).2.trans (ENat.natCast_le_natCast.mpr
       (max_le (Nat.one_le_pow _ _ (by decide)) hp))
+
+private theorem first_move_positive {K A : PreAbstractSimplicialComplex V} (hAK : A ≤ K)
+    (hcriterion : MaximalFaceCriterion K A) (n : ℕ)
+    {f g : Vertex (baseAtDepth K A (n + 1)) → Vertex (ambientAtDepth K (n + 1)).2}
+    (hfg : Contiguous f g)
+    (hf : ∀ x, f (baseVertexAtDepth hAK (n + 1) x) =
+      includeVertex (baseAtDepth_le hAK (n + 1)) (baseVertexAtDepth hAK (n + 1) x))
+    (a : Vertex A) :
+    g (baseVertexAtDepth hAK (n + 1) a) =
+      includeVertex (baseAtDepth_le hAK (n + 1)) (baseVertexAtDepth hAK (n + 1) a) :=
+  first_move_positive_at hAK n hfg hf a (hcriterion a)
+
+/-- If the first map fixes the original vertices, the next map fixes any
+original vertex that satisfies the incident-maximal-face test. -/
+theorem contiguous_preserves_original_vertex {K A : PreAbstractSimplicialComplex V}
+    (hAK : A ≤ K) (r : ℕ)
+    {f g : Vertex (baseAtDepth K A r) → Vertex (ambientAtDepth K r).2}
+    (hfg : Contiguous f g)
+    (hf : ∀ a, f (baseVertexAtDepth hAK r a) =
+      includeVertex (baseAtDepth_le hAK r) (baseVertexAtDepth hAK r a))
+    (a : Vertex A) (hcriterion : MaximalFaceCriterionAt K a) :
+    g (baseVertexAtDepth hAK r a) =
+      includeVertex (baseAtDepth_le hAK r) (baseVertexAtDepth hAK r a) := by
+  cases r with
+  | zero => exact first_move_zero_at hAK hfg hf a hcriterion
+  | succ n => exact first_move_positive_at hAK n hfg hf a hcriterion
 
 /-- If one map fixes all original base vertices, any contiguous map fixes them as well.
 Both maps have the same subdivision depth in the base and in the ambient complex. -/
