@@ -86,7 +86,10 @@ internal sealed class MannaMandalTuraLaplacianCospectralityDocument : IScribeDoc
                         + "Laplacian within the cograph population. The second sentence of Open Problem "
                         + "14.7 asks which individual cographs are determined by their L-, Q-, D- or "
                         + "S-spectrum, a classification outside the scope of these bounds."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("manna-mandal-tura-2026-cograph-laplacian-cospectrality"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Nat() => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula Real() => Seq(Mathbb, Grp(F.Id("R")));

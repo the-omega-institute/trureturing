@@ -24,6 +24,10 @@ $$\forall \varepsilon : \mathbb{R}, 0 < \varepsilon \Rightarrow \exists N : \mat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraLaplacianCospectrality.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/manna-mandal-tura-2026-cograph-laplacian-cospectrality` (proved) by `D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraLaplacianCospectrality.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"manna-mandal-tura-2026-cograph-laplacian-cospectrality","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraLaplacianCospectrality.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Pallabi Manna; Santanu Mandal; Fernando C. Tura (2026). *The Spectral Theory of Cographs: A Survey, Organized by Graph Matrix*. URL: <https://arxiv.org/pdf/2611.06981v1#page=23>.
