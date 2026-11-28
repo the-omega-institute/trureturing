@@ -622,7 +622,8 @@ private theorem LeafGrading.node_fintype {I : Type} [Fintype I]
   let e := Fintype.equivFin I
   have h := LeafGrading.node arity (code ∘ e.symm) (weight ∘ e.symm)
     (fun i => children (e.symm i))
-  rwa [← Multiset.map_map, Multiset.map_univ_val_equiv e.symm, Equiv.sum_comp] at h
+  rw [← Multiset.map_map, Multiset.map_univ_val_equiv e.symm] at h
+  exact (e.symm.sum_comp weight) ▸ h
 
 private theorem LeafGrading.positive {code n : ℕ} (h : LeafGrading code n) : 0 < n := by
   induction h with
@@ -647,7 +648,9 @@ theorem hierarchy_leafGrading {V : Type} {G : SimpleGraph V} {kind : Option Bool
     let I := (cutGraph G join).ConnectedComponent
     letI : Fintype I := Fintype.ofFinite _
     letI : Nontrivial I := arity
-    letI (i : I) : Fintype i.supp := Fintype.ofFinite _
+    letI : ∀ i : (cutGraph G join).ConnectedComponent,
+        Fintype {x : V // (cutGraph G join).connectedComponentMk x = i} :=
+      fun _ => Fintype.ofFinite _
     have hcard : Nat.card V = ∑ i : I, Nat.card i.supp := by
       rw [← Nat.card_congr (Equiv.sigmaFiberEquiv (cutGraph G join).connectedComponentMk),
         Nat.card_eq_fintype_card, Fintype.card_sigma]
@@ -661,18 +664,23 @@ end Cotree
 private def unionGraphs {I : Type} {X : I → Type} (G : ∀ i, SimpleGraph (X i)) :
     SimpleGraph (Σ i, X i) where
   Adj x y := ∃ h : y.1 = x.1, (G x.1).Adj x.2 (h ▸ y.2)
-  symm := by
-    rintro ⟨i, x⟩ ⟨j, y⟩ ⟨rfl, h⟩
-    exact ⟨rfl, h.symm⟩
-  loopless := by
-    intro x h
-    obtain ⟨rfl, h⟩ := h
-    exact (G x.1).loopless x.2 h
+  symm := ⟨by
+    rintro ⟨i, x⟩ ⟨j, y⟩ ⟨he, h⟩
+    change j = i at he
+    subst j
+    exact ⟨rfl, h.symm⟩⟩
+  loopless := ⟨by
+    rintro x ⟨he, h⟩
+    exact (G x.1).irrefl h⟩
 
 private theorem p4Free_unionGraphs {I : Type} {X : I → Type}
     {G : ∀ i, SimpleGraph (X i)} (hp : ∀ i, (G i).IsP4Free) :
     (unionGraphs G).IsP4Free := by
-  rintro ⟨i, a⟩ ⟨j, b⟩ ⟨k, c⟩ ⟨l, d⟩ ⟨rfl, hab⟩ ⟨rfl, hbc⟩ ⟨rfl, hcd⟩ hac had hbd
+  rintro ⟨i, a⟩ ⟨j, b⟩ ⟨k, c⟩ ⟨l, d⟩ ⟨hji, hab⟩ ⟨hkj, hbc⟩ ⟨hlk, hcd⟩ hac had hbd
+  change j = i at hji
+  change k = j at hkj
+  change l = k at hlk
+  subst j k l
   exact hp i a b c d hab hbc hcd (fun h => hac ⟨rfl, h⟩)
     (fun h => had ⟨rfl, h⟩) (fun h => hbd ⟨rfl, h⟩)
 
@@ -748,8 +756,8 @@ private def unionFiberIso {I : Type} {X : I → Type}
     change (signedUnion G join).Adj ⟨i, x⟩ ⟨i, y⟩ ↔ (G i).Adj x y
     cases join
     · simp [signedUnion, cutGraph, unionGraphs]
-    · simp [signedUnion, cutGraph, unionGraphs, SimpleGraph.compl_adj, adj_comm]
-      exact fun h => h.ne
+    · simp [signedUnion, cutGraph, unionGraphs, SimpleGraph.compl_adj]
+      exact ⟨fun ⟨hne, ha⟩ => ha hne, fun ha => ⟨ha.ne, fun _ => ha⟩⟩
 
 private theorem cut_connected_of_kind {V : Type} {G : SimpleGraph V} {kind : Option Bool}
     (t : Cotree G kind) (join : Bool) (hk : kind ≠ some join) :
@@ -757,7 +765,8 @@ private theorem cut_connected_of_kind {V : Type} {G : SimpleGraph V} {kind : Opt
   cases t with
   | leaf v hv =>
     letI : Subsingleton V := ⟨fun x y => (hv x).trans (hv y).symm⟩
-    exact ⟨fun x y => (Subsingleton.elim x y) ▸ Reachable.rfl, ⟨v⟩⟩
+    exact { preconnected := fun x y => by rw [Subsingleton.elim y x]; exact Reachable.rfl
+            nonempty := ⟨v⟩ }
   | node sign arity kinds alt child =>
     letI : Nonempty V := by
       obtain ⟨C, _, _⟩ := arity.exists_pair_ne
@@ -811,7 +820,9 @@ private theorem signedUnion_cotree {I : Type} [Fintype I] [Nontrivial I]
     _ = Finset.univ.val.map (fun C => (child (e C)).hierarchyCode) := by
       exact Multiset.map_congr rfl fun C _ => (Cotree.hierarchy_code_eq_of_iso
         (child (e C)) false (childTree C) (iso C)).symm
-    _ = _ := by rw [← Multiset.map_map, Multiset.map_univ_val_equiv e]
+    _ = _ := (Multiset.map_map _ _ _).symm.trans
+      (congrArg (Multiset.map fun i => (child i).hierarchyCode)
+        (Multiset.map_univ_val_equiv e))
 
 private theorem LeafGrading.realize {code n : ℕ} (h : LeafGrading code n) :
     ∀ join : Bool, ∃ (G : SimpleGraph (Fin n)) (kind : Option Bool) (t : Cotree G kind),
@@ -830,7 +841,7 @@ private theorem LeafGrading.realize {code n : ℕ} (h : LeafGrading code n) :
     have alt (i : Fin k) : kind i ≠ some join := by
       rw [hk i]
       cases join <;> split <;> decide
-    letI : Nontrivial (Fin k) := Fintype.one_lt_card_iff_nontrivial.mp (by simpa using arity)
+    letI : Nontrivial (Fin k) := Fintype.one_lt_card_iff_nontrivial.mp (by simpa using (show 1 < k by omega))
     obtain ⟨T, hT⟩ := signedUnion_cotree G join hp kind alt t
     let H := signedUnion G join
     let e : (Σ i, Fin (weight i)) ≃ Fin (∑ i, weight i) :=
@@ -839,18 +850,17 @@ private theorem LeafGrading.realize {code n : ℕ} (h : LeafGrading code n) :
     have hK : K.IsP4Free := (signedUnion_p4Free join hp).comap e.symm
     have hroot : rootKind K = some join :=
       (Cotree.rootKind_iso (SimpleGraph.Iso.comap e.symm H)).trans (rootKind_of_cotree T)
+    have hsum : k ≤ ∑ i, weight i := by
+      simpa using (Finset.sum_le_sum (s := Finset.univ)
+        (fun i _ => (children i).positive) : ∑ _i : Fin k, 1 ≤ ∑ i, weight i)
+    letI : Nonempty (Fin (∑ i, weight i)) := ⟨⟨0, by omega⟩⟩
     let S := (exists_cotree hK.not_pathGraph_four_isIndContained).some
     refine ⟨K, rootKind K, S, hK, ?_, ?_⟩
     · calc
         S.hierarchyCode = T.hierarchyCode :=
           Cotree.hierarchy_code_eq_of_iso S false T (SimpleGraph.Iso.comap e.symm H)
         _ = _ := hT.trans (congrArg Encodable.encode (Multiset.map_congr rfl fun i _ => ht i))
-    · have hne : (∑ i, weight i) ≠ 1 := by
-        have hsum : ∑ _i : Fin k, 1 ≤ ∑ i, weight i :=
-          Finset.sum_le_sum fun i _ => (children i).positive
-        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at hsum
-        omega
-      simp [hroot, hne]
+    · simp [hroot, show (∑ i, weight i) ≠ 1 by omega]
 
 /-- A code occurs at the root or below one child occurrence. -/
 inductive CodeOccurs (pattern : ℕ) : ℕ → Prop
@@ -865,7 +875,7 @@ private theorem codeOccurs_encode {pattern : ℕ} {codes : Multiset ℕ} :
   · intro h
     generalize he : Encodable.encode codes = code at h
     cases h with
-    | root => exact Or.inl he
+    | root => exact Or.inl rfl
     | child hc ho =>
       have eq := Encodable.encode_injective he
       exact Or.inr ⟨_, eq ▸ hc, ho⟩
@@ -916,17 +926,19 @@ abbrev ConnectedCographClass (n : ℕ) := {c : CographClass n // classConnected 
 private theorem classHierarchy_grade {n : ℕ} [Nonempty (Fin n)] (c : CographClass n) :
     LeafGrading (classHierarchy c).2 n := by
   induction c using Quotient.inductionOn with
-  | h G => simpa using (canonicalCotree G).hierarchy_leafGrading
+  | h G =>
+    change LeafGrading (canonicalCotree G).hierarchyCode n
+    simpa using (canonicalCotree G).hierarchy_leafGrading
 
 private theorem classHierarchy_sign {n : ℕ} [Nonempty (Fin n)] (hn : 2 ≤ n) (c : CographClass n) :
-    (classHierarchy c).1 = some (classHierarchy c).1.getD false ∧
+    (classHierarchy c).1 = some ((classHierarchy c).1.getD false) ∧
       (classConnected c ↔ (classHierarchy c).1 = some true) := by
   induction c using Quotient.inductionOn with
   | h G =>
     have hnt : Nontrivial (Fin n) :=
-      Fintype.one_lt_card_iff_nontrivial.mp (by simpa using hn)
+      Fintype.one_lt_card_iff_nontrivial.mp (by simpa using (show 1 < n by omega))
     have hns : ¬ Subsingleton (Fin n) := not_subsingleton_iff_nontrivial.mpr hnt
-    change rootKind G.val = some (rootKind G.val).getD false ∧
+    change rootKind G.val = some ((rootKind G.val).getD false) ∧
       (G.val.Connected ↔ rootKind G.val = some true)
     by_cases hc : G.val.Connected <;> simp [rootKind, hns, hc]
 
@@ -990,7 +1002,7 @@ instance {n : ℕ} : Finite (HierarchyClass n) := by
         apply h
         have hs : ∑ _i : Fin k, 1 ≤ ∑ i, weight i :=
           Finset.sum_le_sum fun i _ => (children i).positive
-        simpa using arity.trans hs
+        exact arity.trans (by simpa using hs)
     exact Finite.of_injective (fun _ : HierarchyClass n => PUnit.unit)
       (fun s t _ => Subtype.ext ((he s).trans (he t).symm))
 
@@ -1011,9 +1023,14 @@ private theorem classHierarchy_occurs_iff {n : ℕ} (hn : 2 ≤ n)
     (pattern : ℕ) (c : CographClass n) :
     letI : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
     classHierarchyOccurs pattern c ↔ CodeOccurs pattern (classHierarchyEquiv hn c).1.val := by
+  letI : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   induction c using Quotient.inductionOn with
-  | h G => exact (canonicalCotree G).hierarchy_occurs_iff_codeOccurs pattern
+  | h G =>
+    change (canonicalCotree G).HierarchyOccurs pattern ↔
+      CodeOccurs pattern (canonicalCotree G).hierarchyCode
+    exact (canonicalCotree G).hierarchy_occurs_iff_codeOccurs pattern
 
+set_option maxHeartbeats 600000 in
 open Classical in
 /-- A seven-leaf forbidden hierarchy bounds the singleton Laplacian fibers
 within both the full unlabeled population and its connected subtype. -/
@@ -1036,8 +1053,10 @@ theorem seven_leaf_singleton_bounds :
       (closed : ∀ c d, (classConnected d ↔ classConnected c) → population c → population d)
       (c : SingletonLapFiber population) : ¬ CodeOccurs a.hierarchyCode (e c.val).1.val := by
     intro ho
-    obtain ⟨d, hne, heq, hc⟩ := exists_class_mate_of_hierarchy_occurs a hB hAd hBd hAB hpoly
-      c.val ((classHierarchy_occurs_iff hn _ _).mpr ho)
+    have hoc : classHierarchyOccurs a.hierarchyCode c.val :=
+      (classHierarchy_occurs_iff hn a.hierarchyCode c.val).mpr ho
+    obtain ⟨d, hne, heq, hc⟩ :=
+      exists_class_mate_of_hierarchy_occurs (n := n) a hB hAd hBd hAB hpoly c.val hoc
     exact hne (c.property.2 d (closed c.val d hc c.property.1) heq)
   let f (c : SingletonLapFiber (@classConnected n)) :
       AvoidingHierarchy a.hierarchyCode n :=
@@ -1048,8 +1067,10 @@ theorem seven_leaf_singleton_bounds :
   have hf : Function.Injective f := by
     intro c d h
     apply Subtype.ext
-    exact (connectedHierarchyEquiv hn).injective
-      (congrArg Subtype.val h) |> congrArg Subtype.val
+    have hh : connectedHierarchyEquiv hn ⟨c.val, c.property.1⟩ =
+        connectedHierarchyEquiv hn ⟨d.val, d.property.1⟩ :=
+      congrArg Subtype.val h
+    exact congrArg Subtype.val ((connectedHierarchyEquiv hn).injective hh)
   have hg : Function.Injective g := by
     intro c d h
     apply Subtype.ext
@@ -1060,6 +1081,53 @@ theorem seven_leaf_singleton_bounds :
   have h := Nat.card_le_card_of_injective g hg
   rwa [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool, Nat.mul_comm] at h
 
+private def binaryHierarchy {j k : ℕ} (a : HierarchyClass j) (b : HierarchyClass k) :
+    HierarchyClass (j + k) := by
+  refine ⟨Encodable.encode ({a.val, b.val} : Multiset ℕ), ?_⟩
+  have hu : (Finset.univ : Finset (Fin 2)).val = {0, 1} := by decide
+  have h := LeafGrading.node (k := 2) le_rfl ![a.val, b.val] ![j, k] (by
+    intro i
+    fin_cases i
+    · exact a.property
+    · exact b.property)
+  simpa [hu, Fin.sum_univ_two] using h
+
+/-- Binary rooting loses at most the order of the two children. -/
+theorem hierarchy_binary_count (j k : ℕ) :
+    Nat.card (HierarchyClass j) * Nat.card (HierarchyClass k) ≤
+      2 * Nat.card (HierarchyClass (j + k)) := by
+  let f (p : HierarchyClass j × HierarchyClass k) : HierarchyClass (j + k) × Bool :=
+    (binaryHierarchy p.1 p.2, decide (p.1.val ≤ p.2.val))
+  have hf : Function.Injective f := by
+    intro p q h
+    have hm : ({p.1.val, p.2.val} : Multiset ℕ) = {q.1.val, q.2.val} :=
+      Encodable.encode_injective (congrArg (fun x => x.1.val) h)
+    have hs : decide (p.1.val ≤ p.2.val) = decide (q.1.val ≤ q.2.val) :=
+      congrArg Prod.snd h
+    have hmem : p.1.val ∈ ({q.1.val, q.2.val} : Multiset ℕ) := hm ▸ by simp
+    have pair : p.1.val = q.1.val ∨ p.1.val = q.2.val := by simpa using hmem
+    rcases pair with he | he
+    · have h' : p.2.val = q.2.val := by simpa [he] using hm
+      exact Prod.ext (Subtype.ext he) (Subtype.ext h')
+    · have h' : p.2.val = q.1.val := by
+        have swap : ({q.1.val, q.2.val} : Multiset ℕ) = {q.2.val, q.1.val} :=
+          Multiset.pair_comm _ _
+        simpa [he] using hm.trans swap
+      have same : q.1.val = q.2.val := by
+        rw [he, h'] at hs
+        apply Nat.le_antisymm
+        · by_contra hn
+          have hle : q.2.val ≤ q.1.val := by omega
+          simp [hn, hle] at hs
+        · by_contra hn
+          have hle : q.1.val ≤ q.2.val := by omega
+          simp [hn, hle] at hs
+      exact Prod.ext (Subtype.ext (he.trans same.symm)) (Subtype.ext (h'.trans same))
+  have h := Nat.card_le_card_of_injective f hf
+  simpa only [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool,
+    Nat.mul_comm (Nat.card (HierarchyClass (j + k))) 2] using h
+
+#print axioms hierarchy_binary_count
 #print axioms Cotree.hierarchy_leafGrading
 #print axioms cograph_population_counts
 #print axioms seven_leaf_singleton_bounds
