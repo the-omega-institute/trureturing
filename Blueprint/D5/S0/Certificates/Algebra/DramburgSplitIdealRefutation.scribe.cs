@@ -26,15 +26,21 @@ internal sealed class DramburgSplitIdealRefutationDocument : IScribeDocumentDefi
                 DeclarationHandle.Create(Prefix + "claim"), H("Dramburg Question 6.1"),
                 StatementSource.FromAuthor(Disp(ClaimFormula())),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text(
-                    "The graded submodules g form an internal integer grading of the k-algebra A. "
-                    + "The first condition says that every negative grade is zero. Together with "
-                    + "semisimplicity of g(0), this is semiconnectedness. The adjoin condition gives "
-                    + "standard generation and the module finiteness condition gives local finiteness. "
-                    + "The dimension is scalar rank over k. J ranges over two-sided ideals, "
-                    + "and the map in the conclusion is the degree-zero inclusion followed by the "
-                    + "canonical quotient map. Its bijectivity is the isomorphism condition "
-                    + "in Definition 4.1."))),
+                Blocks(
+                    Paragraph(Text("Dramburg, arXiv:2609.03288v1, §6, Question 6.1, printed page 9.")),
+                    Paragraph(Text(
+                        "“Let A• be standard graded, locally finite and semiconnected. Let "
+                        + "J ⊴ be an ideal with dim(A/J) = dim(A₀). Is J necessarily split?”")),
+                    Paragraph(Text(
+                        "The Library note records the omitted ambient algebra after ⊴ and the "
+                        + "reading J ⊴ A from Definition 4.1. The formal claim takes k and A in "
+                        + "Type 0. The graded submodules g form an internal integer grading of "
+                        + "the k-algebra A. Vanishing negative grades and semisimplicity of g(0) "
+                        + "give semiconnectedness. The adjoin condition gives standard generation "
+                        + "and module finiteness gives local finiteness. The dimension is scalar rank "
+                        + "over k. J ranges over two-sided ideals, and the map in the conclusion "
+                        + "is the degree-zero inclusion followed by the canonical quotient map. "
+                        + "Its bijectivity is the isomorphism condition in Definition 4.1."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("split-ideal-refutation"),
                 DeclarationHandle.Create(Prefix + "result"), H("The splitting assertion is false"),
@@ -55,11 +61,14 @@ internal sealed class DramburgSplitIdealRefutationDocument : IScribeDocumentDefi
                         + "isomorphic to the dual numbers by the first isomorphism theorem. "
                         + "The quotient and degree-zero algebra each have dimension two over k. "
                         + "The element (0, 1) lies in degree zero, is a nonzero idempotent, and maps "
-                        + "to zero in the quotient. Thus the canonical composite fails injectivity."))),
+                        + "to zero in the quotient. Thus the canonical composite fails injectivity. "
+                        + "Taking k to be the rationals gives the Type 0 counterexample to the "
+                        + "published universal assertion."))),
                 DescribeRole.Theorem))));
 
     private static Formula ClaimFormula()
     {
+        var carrierType = Seq(Name("Type"), Sp, Num(0));
         var ints = Seq(Mathbb, Grp(F.Id("Z")));
         var grading = Seq(ints, Sp, To, Sp, Call("Submodule", K, A));
         var nonnegative = Parenthesized(Seq(Forall, Sp, I, Sp, Lt, Sp, Num(0), Comma, Sp,
@@ -73,7 +82,7 @@ internal sealed class DramburgSplitIdealRefutationDocument : IScribeDocumentDefi
         var projection = new Formula.Subscript(Name("mk"), J);
         var composite = Parenthesized(Seq(projection, Sp, Circ, Sp, inclusion));
 
-        return Seq(Forall, Sp, Binder(K, Name("Type")), Sp, Binder(A, Name("Type")), Sp,
+        return Seq(Forall, Sp, Binder(K, carrierType), Sp, Binder(A, carrierType), Sp,
             Instance("Field", K), Sp, Instance("Ring", A), Sp, Instance("Algebra", K, A), Sp,
             Binder(G, grading), Sp, Instance("GradedAlgebra", G), Comma, Sp,
             nonnegative, Sp, To, Sp, Call("IsSemisimpleRing", AZero), Sp, To, Sp,

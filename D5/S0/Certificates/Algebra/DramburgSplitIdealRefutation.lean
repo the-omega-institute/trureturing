@@ -18,7 +18,6 @@ result
 
 import Mathlib.Algebra.DualNumber
 import Mathlib.Algebra.Field.Rat
-import Mathlib.Algebra.Field.ULift
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.RingTheory.GradedAlgebra.Basic
 import Mathlib.RingTheory.SimpleModule.Basic
@@ -172,7 +171,7 @@ private noncomputable def quotientEquiv : (A k ⧸ J k) ≃ₐ[k] DualNumber k :
   Ideal.quotientKerAlgEquivOfSurjective (f := AlgHom.fst k (DualNumber k) k)
     (fun x => ⟨(x, 0), rfl⟩)
 
-def claim : Prop :=
+private def claimAt : Prop :=
   ∀ (k A : Type u) [Field k] [Ring A] [Algebra k A]
     (g : ℤ → Submodule k A) [GradedAlgebra g],
     (∀ i < 0, g i = ⊥) →
@@ -182,6 +181,9 @@ def claim : Prop :=
     ∀ (J : Ideal A) [J.IsTwoSided],
       Module.rank k (A ⧸ J) = Module.rank k (g 0) →
       Function.Bijective ((Ideal.Quotient.mkₐ k J).comp (SetLike.GradeZero.subalgebra g).val)
+
+/-- The assertion of Question 6.1 with carriers in Type 0. -/
+def claim : Prop := claimAt.{0}
 
 private theorem both_ranks :
     Module.rank k (A k ⧸ J k) = 2 ∧ Module.rank k (pieces k 0) = 2 := by
@@ -201,7 +203,8 @@ private theorem killed_idempotent :
   · exact Subtype.ext (Prod.ext (zero_mul _) (one_mul _))
   · exact Ideal.Quotient.eq_zero_iff_mem.mpr (RingHom.mem_ker.mpr rfl)
 
-private theorem contradiction (k : Type u) [Field k] (h : claim.{u}) : False := by
+private theorem refuteAt (k : Type u) [Field k] : ¬ claimAt.{u} := by
+  intro h
   have finiteDual : Module.Finite k (DualNumber k) :=
     Module.Finite.of_injective (dualLinearEquiv k).toLinearMap (dualLinearEquiv k).injective
   let : Module.Finite k (DualNumber k) := finiteDual
@@ -219,7 +222,6 @@ private theorem contradiction (k : Type u) [Field k] (h : claim.{u}) : False := 
   exact (killed_idempotent k).1
     (hb.1 ((killed_idempotent k).2.2.trans (map_zero _).symm))
 
-theorem result : ¬ claim.{u} := contradiction (ULift.{u} ℚ)
-
+theorem result : ¬ claim := refuteAt ℚ
 
 end D5.S0.Certificates.Algebra.DramburgSplitIdealRefutation
