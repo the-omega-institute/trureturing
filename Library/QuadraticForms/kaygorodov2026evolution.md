@@ -5,7 +5,7 @@ year: 2026
 title: "Evolution algebras: a survey of results and a list of open problems"
 doi: 10.48550/arXiv.2610.22248
 url: https://arxiv.org/abs/2610.22248v1
-claim: "Conjecture 4 asks for the simple complex evolution-algebra automorphism maximum max{n!, n(2^n-1)}; Theorem 4 and Conjecture 3 concern perfect algebra automorphisms; Question 46 asks whether dense square forces uniqueness of a Hilbert natural orthonormal basis; Question 14 asks whether an infinite natural-basis quotient can coexist with finite full automorphisms; Question 31 asks about realizing arbitrary linear algebraic groups as full evolution-algebra automorphism groups or group schemes; Question 12 asks whether intrinsic heredity is preserved by tensor products and direct sums."
+claim: "Conjecture 4 asks for the simple complex evolution-algebra automorphism maximum max{n!, n(2^n-1)}; Theorem 4 and Conjecture 3 concern perfect algebra automorphisms; Question 46 asks whether dense square forces uniqueness of a Hilbert natural orthonormal basis; Question 14 asks whether an infinite natural-basis quotient can coexist with finite full automorphisms; Question 31 asks about realizing arbitrary linear algebraic groups as full evolution-algebra automorphism groups or group schemes; Question 12 asks whether intrinsic heredity is preserved by tensor products and direct sums; Conjecture 1 asks for perfect evolution algebras without nonzero idempotents over fields with a nontrivial finite separable odd-degree extension."
 strata_touched:
   - D5/S3/QuadraticForms/EvolutionAlgebras/SimpleEvolutionAutomorphismMaximum
   - D5/S3/QuadraticForms/EvolutionAlgebras/FiniteAutomorphismsInfiniteNaturalBases
@@ -18,6 +18,7 @@ strata_touched:
   - D5/S3/QuadraticForms/EvolutionAlgebras/DirectSumHeredityRefutation
   - D5/S3/QuadraticForms/EvolutionAlgebras/TensorProductHeredityRefutation
   - D5/S3/QuadraticForms/EvolutionAlgebras/DerivationRadicalQuotient
+  - D5/S3/QuadraticForms/EvolutionAlgebras/CharTwoOddExtension
 license: citation-only
 triage: anchor
 ---
@@ -193,3 +194,18 @@ orthogonal simplicity and dimensions, the size-four splitting, and the G2
 representation are classical ingredients. The higher special-linear family,
 orthogonal full-functor realizations, distinction examples and Cartier
 smoothness remain outside this K2 formalization.
+
+## Perfect evolution algebras from odd-degree extensions
+
+[Conjecture 1](https://arxiv.org/html/2610.22248v1#Thmconjecture1) states:
+“If 𝕜 has a finite separable extension of odd degree greater than 1, then for
+some n there is a perfect n-dimensional evolution 𝕜-algebra without non-zero
+idempotents.” [Theorem 18(2)](https://arxiv.org/html/2610.22248v1#Thmtheorem18)
+constructs a two-dimensional example given a cubic extension.
+
+The characteristic-two case uses every finite separable extension of odd
+degree d greater than one and produces dimension d minus one. The trace
+kernel identifies the quotient by the ground field in the construction of
+Lyubich and Tsukerman. Assigning zero mixed products to a basis gives an
+evolution product with the same square map, and separability makes the basis
+squares span the trace kernel. See [Lyubich and Tsukerman](lyubichtsukerman2014idempotents.md).
