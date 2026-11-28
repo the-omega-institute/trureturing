@@ -23,7 +23,7 @@ internal sealed class FiniteGroupContrastNecessityDocument : IScribeDocumentDefi
                     + "on the kernel row span.")),
                 Paragraph(Text("The boundary equation settles d = 0 and d = ±1. Unit Gram vectors give "
                     + "t ≥ −1, hence |d| ≤ √2. Reflect the remaining negative cases to obtain a positive "
-                    + "coefficient below 3/2 and different from one. The finite-order endomorphism "
+                    + "coefficient below two and different from one. The finite-order endomorphism "
                     + "result then forces the reflected coefficient to equal one half."))),
             DescribeRole.Theorem)),
         []));

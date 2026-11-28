@@ -7,7 +7,7 @@
    digest: Classify the rational signed boundary for finite bi-invariant PSD kernels. -/
 
 import D5.S3.Quantum.AURICOmega.FiniteGroupContrastNecessity
-import Mathlib.Data.ZMod.Basic
+import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 
 /-! The rational equality cases for the finite-group realization class in AURICOmega. -/
 
@@ -26,88 +26,105 @@ def Realizable (t d : ℚ) : Prop :=
     (∀ a b, a ≠ b → K a b < 1) ∧ (∃ a b, K a b = 0) ∧
     ∃ g h, K 1 g = (t : ℝ) ∧ K 1 h - K g h = (d : ℝ)
 
-section CyclicWitness
-
-/-- The rational values of `(1 + cos (2πj/6)) / 2` on the six residues. -/
-private def c6Value (j : ZMod 6) : ℚ := ![1, 3 / 4, 1 / 4, 0, 1 / 4, 3 / 4] j
-
-private def c6Cos (j : ZMod 6) : ℚ := ![1, 1 / 2, -1 / 2, -1, -1 / 2, 1 / 2] j
-
-private def c6SinScaled (j : ZMod 6) : ℚ := ![0, 1 / 2, 1 / 2, 0, -1 / 2, -1 / 2] j
-
-/-- The rational circulant kernel on the additive group of residues modulo six. -/
-private def c6Kernel : Matrix (ZMod 6) (ZMod 6) ℝ := fun i j ↦ c6Value (j - i)
-
-private theorem c6_gram_table : ∀ a b : ZMod 6,
-    c6Value (b - a) = (1 + c6Cos a * c6Cos b + 3 * (c6SinScaled a * c6SinScaled b)) / 2 := by
-  decide +kernel
-
-private theorem c6_psd : c6Kernel.PosSemidef := by
-  let J : ZMod 6 → ℝ := fun _ ↦ 1
-  let C : ZMod 6 → ℝ := fun j ↦ c6Cos j
-  let S : ZMod 6 → ℝ := fun j ↦ c6SinScaled j
-  have h_outer (u : ZMod 6 → ℝ) : (vecMulVec u u).PosSemidef := by
+/-- A unit-modulus additive character gives an affine real Gram kernel. -/
+private theorem posSemidef_character_kernel {A : Type*} [AddGroup A] [Finite A]
+    (χ : AddChar A ℂ) (hχ : ∀ a, ‖χ a‖ = 1) :
+    Matrix.PosSemidef (fun a b : A ↦ (1 + (χ (b - a)).re) / 2) := by
+  let J : A → ℝ := fun _ ↦ 1
+  let C : A → ℝ := fun a ↦ (χ a).re
+  let S : A → ℝ := fun a ↦ (χ a).im
+  have h_outer (u : A → ℝ) : (vecMulVec u u).PosSemidef := by
     simpa using posSemidef_vecMulVec_self_star u
-  have hsum := (((h_outer J).add (h_outer C)).add
-    ((h_outer S).smul (show (0 : ℝ) ≤ 3 by norm_num))).smul
+  have hsum := (((h_outer J).add (h_outer C)).add (h_outer S)).smul
     (show (0 : ℝ) ≤ 1 / 2 by norm_num)
-  convert hsum using 1
-  ext a b
-  have hg := congrArg (fun q : ℚ => (q : ℝ)) (c6_gram_table a b)
-  push_cast at hg
-  simp only [c6Kernel, Matrix.smul_apply, Matrix.add_apply, vecMulVec_apply, smul_eq_mul, J, C, S]
-  rw [hg]
-  ring
+  have hgram : (fun a b : A ↦ (1 + (χ (b - a)).re) / 2) =
+      (1 / 2 : ℝ) • (vecMulVec J J + vecMulVec C C + vecMulVec S S) := by
+    ext a b
+    simp only [Matrix.smul_apply, Matrix.add_apply, vecMulVec_apply, smul_eq_mul, J, C, S]
+    rw [sub_eq_add_neg, χ.map_add_eq_mul, χ.map_neg_eq_inv, Complex.inv_eq_conj (hχ a),
+      Complex.mul_re, Complex.conj_re, Complex.conj_im]
+    ring
+  rw [hgram]
+  exact hsum
 
-private theorem c6_normalized (a : ZMod 6) : c6Kernel a a = 1 := by
-  have hz : c6Value 0 = 1 := by decide +kernel
-  simp [c6Kernel, hz]
-
-private theorem c6_nonnegative (a b : ZMod 6) : 0 ≤ c6Kernel a b := by
-  have h : ∀ j : ZMod 6, 0 ≤ c6Value j := by decide +kernel
-  exact Rat.cast_nonneg.mpr (h (b - a))
-
-private theorem c6_separates (a b : ZMod 6) (hab : a ≠ b) : c6Kernel a b < 1 := by
-  have h : ∀ j : ZMod 6, j ≠ 0 → c6Value j < 1 := by decide +kernel
-  change (c6Value (b - a) : ℝ) < (1 : ℝ)
-  exact_mod_cast h (b - a) (sub_ne_zero.mpr hab.symm)
-
-private theorem realizable_of_c6 {t d : ℚ} (g h : ZMod 6)
-    (ht : c6Value (g - 0) = t) (hd : c6Value (h - 0) - c6Value (h - g) = d) :
-    Realizable t d := by
-  have hzero : c6Value (3 - 0) = 0 := by decide +kernel
-  refine ⟨Multiplicative (ZMod 6), inferInstance, inferInstance, c6Kernel,
-    c6_psd, c6_normalized, c6_nonnegative, ?_, ?_, ?_,
-    c6_separates, ⟨1, Multiplicative.ofAdd 3, ?_⟩,
-    Multiplicative.ofAdd g, Multiplicative.ofAdd h, ?_, ?_⟩
-  · intro c a b
-    change c6Kernel (c.toAdd + a.toAdd) (c.toAdd + b.toAdd) = c6Kernel a.toAdd b.toAdd
-    simp [c6Kernel, add_comm c.toAdd, add_sub_add_right_eq_sub]
-  · intro c a b
-    change c6Kernel (a.toAdd + c.toAdd) (b.toAdd + c.toAdd) = c6Kernel a.toAdd b.toAdd
-    simp [c6Kernel, add_sub_add_right_eq_sub]
-  · exact fun a b ↦ ⟨c6Value (b.toAdd - a.toAdd), rfl⟩
-  · change (c6Value (3 - 0) : ℝ) = 0
-    exact_mod_cast hzero
-  · change (c6Value (g - 0) : ℝ) = (t : ℝ)
-    exact_mod_cast ht
-  · change (c6Value (h - 0) : ℝ) - (c6Value (h - g) : ℝ) = (d : ℝ)
-    exact_mod_cast hd
-
-/-- The same separated rational kernel on the six-cycle realizes each
-of the five signed boundary pairs and attains zero. -/
+/-- One rational Gram kernel on the six-cycle realizes all five pairs. -/
 private theorem realizable_of_boundary_pair {t d : ℚ}
     (h : (t = 0 ∧ (d = -1 ∨ d = 1)) ∨
       (t = 3 / 4 ∧ (d = -1 / 2 ∨ d = 1 / 2)) ∨ (t = 1 ∧ d = 0)) :
     Realizable t d := by
+  let ζ : ℂ := ⟨1 / 2, Real.sqrt 3 / 2⟩
+  have hsqrt : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hζ2 : ζ ^ 2 = ζ - 1 := by
+    apply Complex.ext <;>
+      simp only [pow_two, Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im,
+        Complex.one_re, Complex.one_im, ζ] <;> nlinarith
+  have hζ3 : ζ ^ 3 = -1 := by
+    rw [show 3 = 2 + 1 by decide, pow_succ, hζ2]
+    linear_combination hζ2
+  have hζ4 : ζ ^ 4 = -ζ := by
+    rw [show 4 = 3 + 1 by decide, pow_succ, hζ3, neg_one_mul]
+  have hζ5 : ζ ^ 5 = 1 - ζ := by
+    rw [show 5 = 4 + 1 by decide, pow_succ, hζ4]
+    linear_combination -hζ2
+  have hζ6 : ζ ^ 6 = 1 := by
+    rw [show 6 = 3 * 2 by decide, pow_mul, hζ3]
+    norm_num
+  let χ := AddChar.zmodChar 6 hζ6
+  let f : ZMod 6 → ℚ := ![1, 3 / 4, 1 / 4, 0, 1 / 4, 3 / 4]
+  have hval (j : ZMod 6) : (1 + (χ j).re) / 2 = (f j : ℝ) := by
+    rw [AddChar.zmodChar_apply]
+    have hFin (k : Fin 6) : (1 + (ζ ^ k.val).re) / 2 =
+        (![1, 3 / 4, 1 / 4, 0, 1 / 4, 3 / 4] k : ℚ) := by
+      fin_cases k <;> norm_num [hζ2, hζ3, hζ4, hζ5, ζ, Complex.sub_re]
+    exact hFin j
+  let K : Matrix (ZMod 6) (ZMod 6) ℝ := fun a b ↦ f (b - a)
+  have hPSD : K.PosSemidef := by
+    have hχ (a : ZMod 6) : ‖χ a‖ = 1 := by
+      rw [AddChar.zmodChar_apply, norm_pow,
+        Complex.norm_eq_one_of_pow_eq_one hζ6 (by decide)]
+      exact one_pow _
+    have hgram : K = fun a b ↦ (1 + (χ (b - a)).re) / 2 :=
+      Matrix.ext fun a b ↦ (hval (b - a)).symm
+    rw [hgram]
+    exact posSemidef_character_kernel χ hχ
+  have hnorm : f 0 = 1 := by decide +kernel
+  have hnonneg (j : ZMod 6) : 0 ≤ f j := by
+    fin_cases j <;> decide +kernel
+  have hsep (j : ZMod 6) (hj : j ≠ 0) : f j < 1 := by
+    fin_cases j <;> first | exact (hj rfl).elim | decide +kernel
+  have hzero : f (3 - 0) = 0 := by decide +kernel
+  have realize (g h : ZMod 6)
+      (ht : f (g - 0) = t) (hd : f (h - 0) - f (h - g) = d) :
+      Realizable t d := by
+    refine ⟨Multiplicative (ZMod 6), inferInstance, inferInstance, K,
+      hPSD, ?_, ?_, ?_, ?_, ?_, ?_, ⟨1, Multiplicative.ofAdd 3, ?_⟩,
+      Multiplicative.ofAdd g, Multiplicative.ofAdd h, ?_, ?_⟩
+    · intro a
+      change (f (a.toAdd - a.toAdd) : ℝ) = 1
+      simp [hnorm]
+    · exact fun a b ↦ Rat.cast_nonneg.mpr (hnonneg (b.toAdd - a.toAdd))
+    · intro c a b
+      change K (c.toAdd + a.toAdd) (c.toAdd + b.toAdd) = K a.toAdd b.toAdd
+      simp [K, add_comm c.toAdd, add_sub_add_right_eq_sub]
+    · intro c a b
+      change K (a.toAdd + c.toAdd) (b.toAdd + c.toAdd) = K a.toAdd b.toAdd
+      simp [K, add_sub_add_right_eq_sub]
+    · exact fun a b ↦ ⟨f (b.toAdd - a.toAdd), rfl⟩
+    · intro a b hab
+      change (f (b.toAdd - a.toAdd) : ℝ) < 1
+      exact_mod_cast hsep (b.toAdd - a.toAdd) (sub_ne_zero.mpr hab.symm)
+    · change (f (3 - 0) : ℝ) = 0
+      exact_mod_cast hzero
+    · change (f (g - 0) : ℝ) = (t : ℝ)
+      exact_mod_cast ht
+    · change (f (h - 0) : ℝ) - (f (h - g) : ℝ) = (d : ℝ)
+      exact_mod_cast hd
   rcases h with ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩
-  · exact realizable_of_c6 3 3 (by decide +kernel) (by decide +kernel)
-  · exact realizable_of_c6 3 0 (by decide +kernel) (by decide +kernel)
-  · exact realizable_of_c6 1 2 (by decide +kernel) (by decide +kernel)
-  · exact realizable_of_c6 1 5 (by decide +kernel) (by decide +kernel)
-  · exact realizable_of_c6 0 3 (by decide +kernel) (by decide +kernel)
-
-end CyclicWitness
+  · exact realize 3 3 (by decide +kernel) (by decide +kernel)
+  · exact realize 3 0 (by decide +kernel) (by decide +kernel)
+  · exact realize 1 2 (by decide +kernel) (by decide +kernel)
+  · exact realize 1 5 (by decide +kernel) (by decide +kernel)
+  · exact realize 0 3 (by decide +kernel) (by decide +kernel)
 
 /-- The five signed overlaps and contrasts on the boundary of finite-group
 realizability. The witnesses have rational entries, separate points, and attain zero. -/

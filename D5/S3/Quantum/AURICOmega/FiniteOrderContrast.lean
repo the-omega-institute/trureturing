@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-!
 A rational relation between two finite-order complex endomorphisms forces
-the contrast coefficient to be one half when it is positive, below three halves,
+the contrast coefficient to be one half when it is positive, below two,
 and different from one.
 -/
 
@@ -25,10 +25,10 @@ section RootOfUnityArithmetic
 
 open scoped NumberField
 
-private theorem denominator_bound_in_number_field {F : Type*} [Field F] [NumberField F]
+private theorem numerator_denominator_bounds_in_number_field {F : Type*} [Field F] [NumberField F]
     {u v : F} {n p q : ℕ} (hn : n ≠ 0) (hq : q ≠ 0) (hcop : p.Coprime q)
     (hu : u ^ n = 1) (hv : v ^ n = 1) (hu' : u ≠ 1)
-    (hrel : (q : F) * (1 - u) = (p : F) * (v - u / v)) : q ≤ 2 := by
+    (hrel : (q : F) * (1 - u) = (p : F) * (v - u / v)) : p ≤ 2 ∧ q ≤ 2 := by
   let a : F := (v - u / v) / q
   have hqF : (q : F) ≠ 0 := Nat.cast_ne_zero.mpr hq
   have ha : (q : F) * a = v - u / v := by dsimp [a]; field_simp
@@ -76,18 +76,33 @@ private theorem denominator_bound_in_number_field {F : Type*} [Field F] [NumberF
   have hqc : ‖σ (q : F)‖ = (q : ℝ) := by simp
   have hscale : (q : ℝ) * ‖σ a‖ = ‖σ (v - u / v)‖ := by
     rw [← ha, map_mul, norm_mul, hqc]
-  exact_mod_cast
-    (calc
-      (q : ℝ) ≤ (q : ℝ) * ‖σ a‖ := by
-        simpa using mul_le_mul_of_nonneg_left hσ (Nat.cast_nonneg q)
-      _ = ‖σ (v - u / v)‖ := hscale
-      _ ≤ 2 := hbound)
+  have hpbound : ‖σ (1 - u)‖ ≤ 2 := by
+    rw [map_sub, map_one]
+    calc
+      ‖1 - σ u‖ ≤ ‖(1 : ℂ)‖ + ‖σ u‖ := norm_sub_le _ _
+      _ = 2 := by simp [hnσ u hu]; norm_num
+  have hpc : ‖σ (p : F)‖ = (p : ℝ) := by simp
+  have hpscale : (p : ℝ) * ‖σ a‖ = ‖σ (1 - u)‖ := by
+    rw [← hpa, map_mul, norm_mul, hpc]
+  constructor
+  · exact_mod_cast
+      (calc
+        (p : ℝ) ≤ (p : ℝ) * ‖σ a‖ := by
+          simpa using mul_le_mul_of_nonneg_left hσ (Nat.cast_nonneg p)
+        _ = ‖σ (1 - u)‖ := hpscale
+        _ ≤ 2 := hpbound)
+  · exact_mod_cast
+      (calc
+        (q : ℝ) ≤ (q : ℝ) * ‖σ a‖ := by
+          simpa using mul_le_mul_of_nonneg_left hσ (Nat.cast_nonneg q)
+        _ = ‖σ (v - u / v)‖ := hscale
+        _ ≤ 2 := hbound)
 
-/-- The reduced denominator in the root-of-unity relation is at most two. -/
-private theorem denominator_bound {u v : ℂ} {m n p q : ℕ}
+/-- The reduced numerator and denominator in the root-of-unity relation are at most two. -/
+private theorem numerator_denominator_bounds {u v : ℂ} {m n p q : ℕ}
     (hm : m ≠ 0) (hn : n ≠ 0) (hq : q ≠ 0) (hcop : p.Coprime q)
     (hu : u ^ m = 1) (hv : v ^ n = 1) (hu' : u ≠ 1)
-    (hrel : (q : ℂ) * (1 - u) = (p : ℂ) * (v - u / v)) : q ≤ 2 := by
+    (hrel : (q : ℂ) * (1 - u) = (p : ℂ) * (v - u / v)) : p ≤ 2 ∧ q ≤ 2 := by
   let F := IntermediateField.adjoin ℚ ({u, v} : Set ℂ)
   have : NumberField F := {
     to_finiteDimensional := IntermediateField.finiteDimensional_adjoin (by
@@ -98,7 +113,7 @@ private theorem denominator_bound {u v : ℂ} {m n p q : ℕ}
       · exact IsIntegral.of_pow (Nat.pos_of_ne_zero hn) (by rw [hv]; exact isIntegral_one)) }
   let uF : F := ⟨u, IntermediateField.subset_adjoin ℚ _ (by simp)⟩
   let vF : F := ⟨v, IntermediateField.subset_adjoin ℚ _ (by simp)⟩
-  refine denominator_bound_in_number_field (n := m * n) (u := uF) (v := vF)
+  refine numerator_denominator_bounds_in_number_field (n := m * n) (u := uF) (v := vF)
     (mul_ne_zero hm hn) hq hcop ?_ ?_ ?_ ?_
   · apply F.val.injective
     simp [uF, pow_mul, hu]
@@ -111,7 +126,7 @@ private theorem denominator_bound {u v : ℂ} {m n p q : ℕ}
     simpa [uF, vF] using hrel
 
 private theorem rational_eq_half {u v : ℂ} {m n : ℕ} {d : ℚ}
-    (hd : 0 < d) (hdUpper : d < 3 / 2) (hdOne : d ≠ 1)
+    (hd : 0 < d) (hdUpper : d < 2) (hdOne : d ≠ 1)
     (hm : m ≠ 0) (hn : n ≠ 0) (hu : u ^ m = 1) (hv : v ^ n = 1) (hu' : u ≠ 1)
     (hrel : 1 - u = (d : ℂ) * (v - u / v)) : d = 1 / 2 := by
   let p := d.num.natAbs
@@ -132,12 +147,12 @@ private theorem rational_eq_half {u v : ℂ} {m n : ℕ} {d : ℚ}
   have hrel' : (q : ℂ) * (1 - u) = (p : ℂ) * (v - u / v) := by
     rw [hrel, hfracC]
     field_simp
-  have hq2 := denominator_bound hm hn hq d.reduced hu hv hu' hrel'
-  have hpUpper : 2 * p < 3 * q := by
+  obtain ⟨hp2, hq2⟩ := numerator_denominator_bounds hm hn hq d.reduced hu hv hu' hrel'
+  have hpUpper : p < 2 * q := by
     have hqQ : (0 : ℚ) < q := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hq)
     rw [← hdfrac] at hdUpper
     have h := (div_lt_iff₀ hqQ).mp hdUpper
-    exact_mod_cast (show (2 : ℚ) * p < 3 * q by linarith only [h])
+    exact_mod_cast (show (p : ℚ) < 2 * q from h)
   have hpNe : p ≠ q := by
     intro hp
     apply hdOne
@@ -197,10 +212,10 @@ private theorem eigenvalue_pow_eq_one {E : Type*} [AddCommGroup E] [Module ℂ E
   simpa [hn] using (hev.pow_apply n).symm
 
 /-- In the translated reflection identity, finite order forces a positive rational
-coefficient below three halves and different from one to equal one half. -/
+coefficient below two and different from one to equal one half. -/
 theorem rational_eq_half_of_endomorphisms_of_ne_one {E : Type*} [AddCommGroup E] [Module ℂ E]
     {U V : End ℂ E} {m n : ℕ} {d : ℚ}
-    (hd : 0 < d) (hdUpper : d < 3 / 2) (hdOne : d ≠ 1) (hm : m ≠ 0) (hn : n ≠ 0)
+    (hd : 0 < d) (hdUpper : d < 2) (hdOne : d ≠ 1) (hm : m ≠ 0) (hn : n ≠ 0)
     (hU : U ^ m = 1) (hV : V ^ n = 1) (hU' : U ≠ 1)
     (hrel : ∀ x, V (U x) - (d : ℂ) • U x = V x - (d : ℂ) • V (V x)) :
     d = 1 / 2 := by

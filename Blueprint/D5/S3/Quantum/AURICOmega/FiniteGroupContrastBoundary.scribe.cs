@@ -43,14 +43,15 @@ internal sealed class FiniteGroupContrastBoundaryDocument : IScribeDocumentDefin
                         + "class above supplies the reflected sign from entrywise nonnegativity.")),
                     Paragraph(Text("In this realization class, d = 0 and d = ±1 give t = 1 and "
                         + "t = 0, respectively, directly from the boundary equation. For the "
-                        + "remaining cases, reflect if needed to take 0 < d < 1. In this range "
+                        + "remaining cases, unit Gram vectors give t ≥ −1 and |d| ≤ √2. "
+                        + "Reflect if needed to take 0 < d < 2 with d ≠ 1. In this range "
                         + "the h-translation V has no eigenvalue d, so the row identity makes "
                         + "the g-translation U act by a scalar on each V-eigenspace. Finite "
                         + "order gives roots of unity u and v on a component where u ≠ 1. "
                         + "Writing d = p/q in lowest terms yields q(1 − u) = p(v − u/v). "
-                        + "Coprimality makes (v − u/v)/q a nonzero algebraic integer. Its "
-                        + "conjugates have modulus at most 2/q, so its absolute field norm "
-                        + "forces q ≤ 2 and hence d = 1/2 in this range.")),
+                        + "Coprimality makes (v − u/v)/q a nonzero algebraic integer. At a "
+                        + "conjugate of modulus at least one, the two differences of roots of "
+                        + "unity bound p and q by two. The given range leaves d = 1/2.")),
                     Paragraph(Text("The reflected sign is essential. On the six-cycle the signed "
                         + "kernel K(a,b) = f(b − a) with f = (25,16,1,−8,1,16)/25 is "
                         + "normalized, bi-invariant and positive semidefinite. Its Gram form "
@@ -61,10 +62,13 @@ internal sealed class FiniteGroupContrastBoundaryDocument : IScribeDocumentDefin
                         + "with reflected overlap −8/25.")),
                     Paragraph(Text("One kernel on the cyclic group of order six realizes all five "
                         + "pairs. It depends on b − a through the values (4,3,1,0,1,3)/4 "
-                        + "and its Gram form is a nonnegative sum of three rank-one forms. "
+                        + "and is (1 + Re χ(b − a))/2 for the unit-modulus character χ "
+                        + "of angle π/3. The constant, real and imaginary coordinates of the "
+                        + "character give three rank-one Gram terms, each with weight 1/2. "
                         + "With origin 0, the pairs (g,h) = (3,3), (3,0), (1,2), (1,5), "
                         + "and (0,3) realize (0,−1), (0,1), (3/4,−1/2), (3/4,1/2), "
-                        + "and (1,0), respectively."))),
+                        + "and (1,0), respectively. Separation and nonnegativity force h = g "
+                        + "at d = −1 and h = 1 at d = 1. At t = 1, separation forces g = 1."))),
                 DescribeRole.Theorem)),
         []));
 }

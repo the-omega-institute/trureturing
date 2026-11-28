@@ -18,7 +18,7 @@ Let K be a real positive semidefinite kernel on a finite group with unit diagona
 
 The squared Gram residual on the boundary is −2d²K(h,w). For nonzero d, the reflected sign forces the residual and the overlap to vanish. Reflection reverses d while preserving K(h,w), and translation gives the residual identity on the kernel row span.
 
-The boundary equation settles d = 0 and d = ±1. Unit Gram vectors give t ≥ −1, hence |d| ≤ √2. Reflect the remaining negative cases to obtain a positive coefficient below 3/2 and different from one. The finite-order endomorphism result then forces the reflected coefficient to equal one half.
+The boundary equation settles d = 0 and d = ±1. Unit Gram vectors give t ≥ −1, hence |d| ≤ √2. Reflect the remaining negative cases to obtain a positive coefficient below two and different from one. The finite-order endomorphism result then forces the reflected coefficient to equal one half.
 
 ## References
 

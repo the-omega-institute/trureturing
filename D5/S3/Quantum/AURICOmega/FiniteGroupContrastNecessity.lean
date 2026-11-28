@@ -109,7 +109,7 @@ private theorem act_profile {G : Type*} [Group G] {K : G → G → ℝ}
 private theorem half_of_profile_relation {G : Type*} [Group G] [Finite G]
     {K : G → G → ℝ} (hdiag : ∀ a, K a a = 1)
     (hl : ∀ c a b, K (c * a) (c * b) = K a b)
-    {g h : G} {d : ℚ} (hd : 0 < d) (hdUpper : d < 3 / 2) (hdOne : d ≠ 1)
+    {g h : G} {d : ℚ} (hd : 0 < d) (hdUpper : d < 2) (hdOne : d ≠ 1)
     (ht : K 1 g ≠ 1)
     (heq : ∀ a b, K a b - K (g * a) b =
       (d : ℝ) * (K (h * a) b - K ((h⁻¹ * g) * a) b)) : d = 1 / 2 := by
@@ -185,7 +185,7 @@ private theorem positive_boundary_of_psd {G : Type*} [Group G] [Finite G] (K : M
     (hl : ∀ c a b, K (c * a) (c * b) = K a b)
     (hr : ∀ c a b, K (a * c) (b * c) = K a b)
     {g h : G} {d : ℚ} (hreflect : 0 ≤ K h (h⁻¹ * g))
-    (hd : 0 < d) (hdUpper : d < 3 / 2) (hdOne : d ≠ 1)
+    (hd : 0 < d) (hdUpper : d < 2) (hdOne : d ≠ 1)
     (hd_def : (d : ℝ) = K 1 h - K g h) (heq : (d : ℝ) ^ 2 = 1 - K 1 g) :
     d = 1 / 2 ∧ K 1 g = 3 / 4 := by
   let := Fintype.ofFinite G
@@ -250,13 +250,13 @@ theorem signed_boundary_of_psd_of_reflected_nonneg {G : Type*} [Group G] [Finite
     have hsum := norm_add_sq_real (v 1) (v g)
     rw [hunit, hunit, hgram] at hsum
     linarith only [hsum, sq_nonneg ‖v 1 + v g‖]
-  have habs : |d| < (3 / 2 : ℚ) := by
-    have hreal : |(d : ℝ)| < (3 / 2 : ℝ) := by
+  have habs : |d| < (2 : ℚ) := by
+    have hreal : |(d : ℝ)| < (2 : ℝ) := by
       apply (sq_lt_sq₀ (abs_nonneg _) (by norm_num)).mp
       rw [sq_abs, heq]
       linarith only [hK]
     apply (Rat.cast_lt (K := ℝ)).mp
-    simpa only [Rat.cast_abs, Rat.cast_div, Rat.cast_ofNat] using hreal
+    simpa only [Rat.cast_abs, Rat.cast_ofNat] using hreal
   right; left
   rcases lt_or_gt_of_ne hd0 with hd | hd
   · have hsymm (a b : G) : K a b = K b a := by

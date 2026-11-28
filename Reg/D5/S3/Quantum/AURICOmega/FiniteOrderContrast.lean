@@ -30,7 +30,7 @@ private abbrev arena : Arena where
   signature := signature
   Law R := ∀ {E : Type u} [AddCommGroup E] [Module ℂ E]
       {U V : End ℂ E} {m n : ℕ} {d : ℚ},
-    0 < d → d < 3 / 2 → R.readout () () d ≠ 1 → m ≠ 0 → n ≠ 0 →
+    0 < d → d < 2 → R.readout () () d ≠ 1 → m ≠ 0 → n ≠ 0 →
     U ^ m = 1 → V ^ n = 1 → U ≠ 1 →
     (∀ x, V (U x) - (d : ℂ) • U x = V x - (d : ℂ) • V (V x)) →
     d = 1 / 2
