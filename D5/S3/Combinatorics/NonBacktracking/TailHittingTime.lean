@@ -8,12 +8,9 @@
 
 import OmegaBuild.Commands
 import D5.S3.Estimation.SequentialDecisionRisk.FiniteMarkovEverHit
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Combinatorics.SimpleGraph.Matching
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Tactic.Ring
 
 compile_only_with_mathlib
 

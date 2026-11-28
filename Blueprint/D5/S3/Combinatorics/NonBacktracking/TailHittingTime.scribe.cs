@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.NonBacktracking;
 
@@ -58,14 +60,45 @@ internal sealed class TailHittingTimeDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("nbtail-question-two"), DeclarationHandle.Create(Prefix + "question_two"),
                 H("Breen et al., Question 2"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                StatementSource.FromAuthor(Disp(QuestionTwoFormula())), AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("For every natural n and every connected simple undirected graph on Fin n with decidable adjacency, degree at least two at every vertex, and no graph isomorphism to the n-cycle, equality of the hitting-time and trace Kemeny constants implies the following conclusion. For every target vertex v and every pair of darts with tail v, their conditional mean positive return times to v are equal. Connectedness includes nonemptiness. The conclusion is Condition 3.2 because each neighbor of v selects exactly one outgoing dart.")),
-                    Paragraph(Text("For each target, center the conditional return times on its outgoing fibre at the reciprocal of its stationary vertex mass, and extend the resulting vector by zero. It has total sum zero. If that vector is u, the contribution of this target to the Kemeny difference equals the pairing of u with the arc fundamental matrix applied to u, weighted by degree(v) divided by the product of the squared dart count and degree(v) minus one. The coefficient is positive. Reversal and the exclusion of the reverse dart give the fibre identity. The energy identity shows that each such pairing is nonnegative and can vanish only when the centered vector is zero. Thus equality of the Kemeny constants forces the return times to be constant on every outgoing fibre. The argument uses the algebraic projection in Definition 3.6 and includes periodic dart chains."))),
+                    Paragraph(Text("For each target, center the conditional return times on its outgoing fibre at the reciprocal of its stationary vertex mass, and extend the resulting vector by zero. It has total sum zero. If that vector is u, the contribution of this target to the Kemeny difference equals the pairing of u with the arc fundamental matrix applied to u, multiplied by degree(v) divided by the squared dart count times (degree(v) − 1). The coefficient is positive. Reversal and the exclusion of the reverse dart give the fibre identity. The energy identity shows that each such pairing is nonnegative and can vanish only when the centered vector is zero. Thus equality of the Kemeny constants forces the return times to be constant on every outgoing fibre. The argument uses the algebraic projection in Definition 3.6 and includes periodic dart chains."))),
                 DescribeRole.Theorem))));
 
     private static DocumentBlock Definition(string name, string title, string prose) =>
         Describe.Lean(DescribeId.Create("nbtail-" + name.ToLowerInvariant()), DeclarationHandle.Create(Prefix + name),
             H(title), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
+
+    private static Formula QuestionTwoFormula()
+    {
+        Formula n = F.Id("n"), g = F.Id("G"), v = F.Id("v"), a = F.Id("a"), b = F.Id("b");
+        Formula vertices = Call("Fin", n);
+        Formula darts = Call("Dart", g);
+        Formula degreeBound = All("v", vertices,
+            new Formula.Relation(D(2), FormulaRelationOperator.LessThanOrEqual, Call("degree", g, v)));
+        Formula nonCycle = new Formula.Not(Call("Nonempty", Call("Iso", g, Call("cycleGraph", n))));
+        Formula equalKemeny = Eq(Call("hittingKemeny", g), Call("traceKemeny", g));
+        Formula uniformReturn = All("v", vertices, All("a", darts, All("b", darts,
+            Implies(Eq(Call("fst", a), v), Implies(Eq(Call("fst", b), v),
+                Eq(Call("returnTime", g, v, a), Call("returnTime", g, v, b)))))));
+        Formula assumptions = Implies(Call("Connected", g),
+            Implies(degreeBound, Implies(nonCycle, Implies(equalKemeny, uniformReturn))));
+        return All("n", new Formula.NamedConstant(FormulaIdentifier.Create("Nat")),
+            All("G", Call("SimpleGraph", vertices),
+                Seq(OpenBracket, Call("DecidableRel", Call("Adj", g)), CloseBracket, Sp, assumptions)));
+    }
+
+    private static Formula All(string name, Formula type, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
+
+    private static Formula Call(string name, params Formula[] args) =>
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
+
+    private static Formula Eq(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.Equal, right);
+
+    private static Formula Implies(Formula left, Formula right) =>
+        new Formula.Logic(left, FormulaLogicOperator.Implies, right);
 }
