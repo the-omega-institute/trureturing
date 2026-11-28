@@ -50,7 +50,7 @@ private theorem death_pos (k n : ℕ) : 0 < death k (n + 1) := by
 
 private theorem death_mono (k : ℕ) : Monotone (death k) := by
   intro a b hab
-  have h : (a : ℝ) ≤ b := by exact_mod_cast hab
+  have h : (a : ℝ) ≤ b := Nat.cast_le.mpr hab
   unfold death
   exact mul_le_mul h (add_le_add_left h _) (by positivity) (by positivity)
 
@@ -71,9 +71,9 @@ private theorem weight_balance (k : ℕ) (ν : ℝ) (n : ℕ) :
     death k (n + 1) * weight k ν (n + 1) = ν * weight k ν n := by
   have h₁ : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos n).ne'
   have h₂ : ((n + k).factorial : ℝ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos (n + k)).ne'
-  have h₃ : (n : ℝ) + 1 ≠ 0 := by positivity
+  have h₃ : (n : ℝ) + 1 ≠ 0 := Nat.cast_add_one_ne_zero n
   have h₄ : (n : ℝ) + (k : ℝ) + 1 ≠ 0 := by positivity
-  have hi : n + 1 + k = (n + k) + 1 := by omega
+  have hi : n + 1 + k = (n + k) + 1 := Nat.add_right_comm n 1 k
   unfold death weight
   rw [hi, Nat.factorial_succ n, Nat.factorial_succ (n + k), pow_succ]
   push_cast
@@ -259,8 +259,8 @@ private theorem indicator_bridge (k : ℕ) {ν : ℝ} (hν : 0 < ν) (n : ℕ) :
         lowerMass q j * left + q j * middle + tail q (j + 1) * right
     rw [prefix_step, hqtotal]
     dsimp [left, middle, right]
-    have hrem : U' = 1 - L := by linarith only [htot]
-    have hrem' : U = 1 - L' := by linarith only [htot']
+    have hrem : U' = 1 - L := eq_sub_of_add_eq' htot
+    have hrem' : U = 1 - L' := eq_sub_of_add_eq' htot'
     rw [hrem, hrem']
     ring
   refine ⟨?_, ?_⟩
@@ -345,7 +345,7 @@ private theorem zero_mass_bound (k : ℕ) {ν : ℝ} (hν : 0 < ν) :
     linarith only [h, tail_nonneg (fun i => (mass_pos k hν i).le) 2]
   have hbal : ((k : ℝ) + 1) * p 1 = ν * p 0 := by
     simpa [death, add_comm] using mass_balance k ν 0
-  have hk : 0 < (k : ℝ) + 1 := by positivity
+  have hk : 0 < (k : ℝ) + 1 := Nat.cast_add_one_pos k
   apply (le_div_iff₀ (add_pos hk hν)).2
   calc
     p 0 * ((k : ℝ) + 1 + ν) = ((k : ℝ) + 1) * (p 0 + p 1) := by
