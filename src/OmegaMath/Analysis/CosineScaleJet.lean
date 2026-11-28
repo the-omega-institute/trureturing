@@ -1,6 +1,11 @@
 import OmegaBuild.Commands
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-! Omega original.
 
@@ -33,13 +38,15 @@ private theorem value_im (z : ℂ) :
     (value z).im = -2 * Real.sin z.re * Real.sinh z.im := by
   unfold value
   rw [Complex.cos_eq]
-  simp [Complex.mul_re, Complex.mul_im] <;> ring
+  simp [Complex.mul_re, Complex.mul_im, ← Complex.ofReal_sin,
+    ← Complex.ofReal_sinh] <;> ring
 
 private theorem scaleJet_im (z : ℂ) :
     (scaleJet z).im = -2 * (z.re * Real.cos z.re * Real.sinh z.im +
       z.im * Real.sin z.re * Real.cosh z.im) := by
   rw [scaleJet_eq, Complex.sin_eq]
-  simp [Complex.mul_re, Complex.mul_im] <;> ring
+  simp [Complex.mul_re, Complex.mul_im, ← Complex.ofReal_sin,
+    ← Complex.ofReal_cos, ← Complex.ofReal_sinh] <;> ring
 
 /-- A quantitative lower bound for the joint imaginary-coordinate energy.
 The bound retains both the real-axis and imaginary-axis degeneracies. -/
@@ -94,8 +101,8 @@ theorem separation (z : ℂ) :
     4 * x ^ 2 * y ^ 2 ≤ 4 * x ^ 2 * s ^ 2 :=
       mul_le_mul_of_nonneg_left hs (by positivity)
     _ = x ^ 2 * A ^ 2 + (B - r * A) ^ 2 := hid.symm
-    _ ≤ x ^ 2 * A ^ 2 + (1 + r ^ 2) * (A ^ 2 + B ^ 2) :=
-      add_le_add_left htri _
+    _ ≤ x ^ 2 * A ^ 2 + (1 + r ^ 2) * (A ^ 2 + B ^ 2) := by
+      linarith only [htri]
     _ ≤ x ^ 2 * A ^ 2 + (1 + Real.cosh y ^ 2) * (A ^ 2 + B ^ 2) := by
       gcongr <;> exact hr
     _ ≤ (x ^ 2 + 1 + Real.cosh y ^ 2) * (A ^ 2 + B ^ 2) := by

@@ -21,7 +21,6 @@ internal sealed class CosineJetHankelCriterionDocument : IScribeDocumentDefiniti
                     + "Let t be any nonzero real number. Write Gamma(rho)=-i(rho-1/2), C(z)=2 cos(z), and J(z)=d/du C(uz) at u=1, so J(z)=-2z sin(z). "
                     + "H(t,rho) is the normalized d by d Newton-Hankel matrix of the nodes C(t Gamma(rho(j))); K(t,rho) uses J(t Gamma(rho(j))) instead. "
                     + "For d>0 its entry H_ab is (1/d) times the sum over j of Re(C(t Gamma(rho(j)))^(a+b)); K_ab uses J in place of C. The real part is taken after the complex power, counting repeated entries separately. For d=0 both matrices are empty. "
-                    + "For either node list, entry (a,b) is the real part of the sum of the node powers a+b, divided by d. "
                     + "ConjugationStable in the formula means closure of the finite support, and PSD means positive semidefinite. No equality of conjugate multiplicities is required.")),
                 Paragraph(Text(
                     "For z=x+iy, put A=Im C(z) and B=Im J(z). The estimate 4 x^2 y^2 <= (x^2+1+cosh(y)^2)(A^2+B^2) implies that both coordinates are real exactly when z lies on one of the two axes. "
