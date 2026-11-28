@@ -37,12 +37,11 @@ private def interpolant (x : ℝ) : ℝ := sSup (range fun n => line n x)
 
 private lemma node_pos (n : ℕ) : 0 < node n := by unfold node; positivity
 private lemma node_one_le (n : ℕ) : 1 ≤ node n := by
-  exact one_le_pow₀ (by positivity : (1 : ℝ) ≤ (n : ℝ)+1)
+  exact one_le_pow₀ (le_add_of_nonneg_left (Nat.cast_nonneg n))
 private lemma node_strict : StrictMono node := by
   intro n m h
   dsimp [node]
-  gcongr
-  exact_mod_cast h
+  gcongr <;> exact_mod_cast h
 
 private lemma secantSlope_nonneg (n : ℕ) : 0 ≤ secantSlope n := by
   have h := (node_strict (Nat.lt_succ_self n)).le
@@ -91,7 +90,7 @@ private lemma line_mono (n : ℕ) : Monotone (line n) := by
 private lemma bounded_lines (x : ℝ) : BddAbove (range fun n => line n x) := by
   obtain ⟨m, hm⟩ := exists_nat_ge x
   have hx : x ≤ node m := hm.trans ((by linarith : (m : ℝ) ≤ (m : ℝ)+1).trans
-    (le_self_pow (by positivity : (1 : ℝ) ≤ (m : ℝ)+1) (by decide : 6 ≠ 0)))
+    (le_self_pow₀ (le_add_of_nonneg_left (Nat.cast_nonneg m)) (by decide : 6 ≠ 0)))
   refine ⟨g (node m), ?_⟩
   rintro y ⟨n, rfl⟩
   exact (line_mono n hx).trans (line_node_le n m)
@@ -151,10 +150,10 @@ private lemma midpoint_bound (n : ℕ) :
     (9/1024 : ℝ) * ((n : ℝ)+1) * Real.sqrt ((node n + node (n+1))/2) ≤
       interpolant ((node n + node (n+1))/2) - g ((node n + node (n+1))/2) := by
   let t : ℝ := (n : ℝ)+1
-  have ht : 1 ≤ t := by dsimp [t]; positivity
+  have ht : 1 ≤ t := le_add_of_nonneg_left (Nat.cast_nonneg n)
   have ht0 : 0 < t := by linarith
   have ha : node n = t^6 := rfl
-  have hb : node (n+1) = (t+1)^6 := by simp [node, t, Nat.cast_add]; ring
+  have hb : node (n+1) = (t+1)^6 := by simp [node, t, Nat.cast_add]
   have hgap : 6*t^5 ≤ node (n+1)-node n := by
     rw [ha, hb]
     nlinarith [sq_nonneg t, pow_nonneg ht0.le 3, pow_nonneg ht0.le 4, pow_nonneg ht0.le 5]

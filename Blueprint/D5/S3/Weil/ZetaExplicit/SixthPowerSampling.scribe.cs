@@ -38,7 +38,7 @@ internal sealed class SixthPowerSamplingDocument : IScribeDocumentDefinition
                     + "square-root envelope between samples: the displayed lower bound has an "
                     + "unbounded coefficient. This is an abstract convexity obstruction. It makes "
                     + "no claim that the actual von Mangoldt ramp sum has these deviations. "
-                    + "The actual fourth-power sampling criterion uses the finer mesh; further "
-                    + "sparsification must exploit additional information about the arithmetic weights."))),
+                    + "The actual fourth-power sampling criterion uses a finer mesh. A square-root "
+                    + "bound from exact sixth-power samples requires information beyond convexity."))),
             DescribeRole.Theorem))));
 }
