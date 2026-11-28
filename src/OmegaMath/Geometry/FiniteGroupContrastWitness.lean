@@ -53,6 +53,7 @@ private theorem c6_nonnegative (a b : ZMod 6) : 0 ≤ c6Kernel a b := by
 
 private theorem c6_separates (a b : ZMod 6) (hab : a ≠ b) : c6Kernel a b < 1 := by
   have h : ∀ j : ZMod 6, j ≠ 0 → c6Value j < 1 := by decide +kernel
+  change (c6Value (b - a) : ℝ) < (1 : ℝ)
   exact_mod_cast h (b - a) (sub_ne_zero.mpr hab.symm)
 
 private theorem c6_readings :
@@ -64,8 +65,17 @@ private theorem c6_readings :
       c6Value (2 - 0) - c6Value (2 - 1) = -1 / 2 ∧ c6Value (3 - 0) = 0 := by
     decide +kernel
   unfold c6Kernel
-  exact ⟨by exact_mod_cast h.1, by exact_mod_cast h.2.1,
-    by exact_mod_cast h.2.2.1, by exact_mod_cast h.2.2.2⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have hc := congrArg (fun q : ℚ ↦ (q : ℝ)) h.1
+    push_cast at hc
+    exact hc
+  · have hc := congrArg (fun q : ℚ ↦ (q : ℝ)) h.2.1
+    push_cast at hc
+    exact hc
+  · have hc := congrArg (fun q : ℚ ↦ (q : ℝ)) h.2.2.1
+    push_cast at hc
+    exact hc
+  · exact_mod_cast h.2.2.2
 
 /-- Realizability by a finite group with a normalized, nonnegative, bi-invariant
 PSD matrix whose entries are rational, which separates points and attains zero. -/
@@ -83,16 +93,17 @@ private theorem realizable_of_c6 {d : ℚ}
     Realizable (3 / 4) d := by
   refine ⟨Multiplicative (ZMod 6), inferInstance, inferInstance, c6Kernel,
     c6_psd, c6_normalized, c6_nonnegative, ?_, ?_, ?_,
-    c6_separates, ⟨0, 3, c6_readings.2.2.2⟩, 1, probe, ?_, hd⟩
+    c6_separates, ⟨1, Multiplicative.ofAdd 3, c6_readings.2.2.2⟩,
+    Multiplicative.ofAdd 1, Multiplicative.ofAdd probe, ?_, hd⟩
   · intro c a b
-    change c6Kernel (c + a) (c + b) = c6Kernel a b
-    simp [c6Kernel, add_comm c, add_sub_add_right_eq_sub]
+    change c6Kernel (c.toAdd + a.toAdd) (c.toAdd + b.toAdd) = c6Kernel a.toAdd b.toAdd
+    simp [c6Kernel, add_comm c.toAdd, add_sub_add_right_eq_sub]
   · intro c a b
-    change c6Kernel (a + c) (b + c) = c6Kernel a b
+    change c6Kernel (a.toAdd + c.toAdd) (b.toAdd + c.toAdd) = c6Kernel a.toAdd b.toAdd
     simp [c6Kernel, add_sub_add_right_eq_sub]
-  · exact fun a b ↦ ⟨c6Value (b - a), rfl⟩
+  · exact fun a b ↦ ⟨c6Value (b.toAdd - a.toAdd), rfl⟩
   · change c6Kernel 0 1 = ((3 / 4 : ℚ) : ℝ)
-    exact_mod_cast c6_readings.1
+    simpa using c6_readings.1
 
 private theorem realizable_of_delta {t d : ℚ} (g h : Multiplicative (ZMod 2))
     (ht : (1 : Matrix (Multiplicative (ZMod 2)) _ ℝ) 1 g = t)
@@ -103,7 +114,7 @@ private theorem realizable_of_delta {t d : ℚ} (g h : Multiplicative (ZMod 2))
   let u : G := Multiplicative.ofAdd 1
   have hu : (1 : G) ≠ u := by decide +kernel
   refine ⟨G, inferInstance, inferInstance, 1, Matrix.PosSemidef.one, ?_, ?_,
-    ?_, ?_, ?_, ?_, ⟨1, u, by simp [Matrix.one_apply, hu]⟩, g, h, ht, hd⟩
+    ?_, ?_, ?_, ?_, ⟨1, u, by simp [hu]⟩, g, h, ht, hd⟩
   · intro a
     simp
   · intro a b
@@ -116,9 +127,9 @@ private theorem realizable_of_delta {t d : ℚ} (g h : Multiplicative (ZMod 2))
   · intro a b
     by_cases hab : a = b
     · exact ⟨1, by simp [Matrix.one_apply, hab]⟩
-    · exact ⟨0, by simp [Matrix.one_apply, hab]⟩
+    · exact ⟨0, by simp [hab]⟩
   · intro a b hab
-    simp [Matrix.one_apply, hab]
+    simp [hab]
 
 /-- Each of the five signed boundary pairs admits a separated rational kernel
 on a finite group, with an attained zero. -/
@@ -129,10 +140,8 @@ theorem realizable_of_boundary_pair {t d : ℚ}
   let u : Multiplicative (ZMod 2) := Multiplicative.ofAdd 1
   have hu : (1 : Multiplicative (ZMod 2)) ≠ u := by decide +kernel
   rcases h with ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩
-  · exact realizable_of_delta u u (by simp [Matrix.one_apply, hu])
-      (by simp [Matrix.one_apply, hu])
-  · exact realizable_of_delta u 1 (by simp [Matrix.one_apply, hu])
-      (by simp [Matrix.one_apply, Ne.symm hu])
+  · exact realizable_of_delta u u (by simp [hu]) (by simp [hu])
+  · exact realizable_of_delta u 1 (by simp [hu]) (by simp [Ne.symm hu])
   · exact realizable_of_c6 2 (by simpa using c6_readings.2.2.1)
   · exact realizable_of_c6 5 (by simpa using c6_readings.2.1)
   · exact realizable_of_delta 1 u (by simp) (by simp)

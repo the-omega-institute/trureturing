@@ -23,7 +23,11 @@ theorem finite_group_contrast_boundary_iff (t d : ℚ) :
     have hbdR : (d : ℝ) ^ 2 = 1 - K 1 g := by rw [ht]; exact_mod_cast hbd
     have hcases := signed_boundary_of_psd K hPSD hdiag hnn hl hr hd.symm hbdR
     rw [ht] at hcases
-    exact_mod_cast hcases
+    rcases hcases with ⟨hzero, hd⟩ | ⟨hthree, hd⟩ | ⟨hone, hd⟩
+    · exact Or.inl ⟨by exact_mod_cast hzero, hd⟩
+    · have hcast : ((3 / 4 : ℚ) : ℝ) = 3 / 4 := by norm_num
+      exact Or.inr (Or.inl ⟨Rat.cast_injective (hthree.trans hcast.symm), hd⟩)
+    · exact Or.inr (Or.inr ⟨by exact_mod_cast hone, hd⟩)
   · intro h
     refine ⟨?_, realizable_of_boundary_pair h⟩
     rcases h with ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl⟩ <;> norm_num
