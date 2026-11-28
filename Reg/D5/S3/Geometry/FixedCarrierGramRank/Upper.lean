@@ -28,15 +28,16 @@ private def rejected : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {t d : ℚ}, 0 ≤ t → d ^ 2 ≤ 1 - t →
-    ∃ K : Carrier → Carrier → ℚ, IsGramKernelWithZero 5 K ∧
+  Law R := ∀ {t d : ℚ},
+    (∃ K : Carrier → Carrier → ℚ, IsGramKernelWithZero 5 K ∧
       R.readout () K (3, 0) = 0 ∧
       ∃ g h : Carrier, K 0 g = t ∧ K 0 h - K g h = d ∧
-        K 0 h = (1 + d) / 2 ∧ K g h = (1 - d) / 2
+        K 0 h = (1 + d) / 2 ∧ K g h = (1 - d) / 2) ↔
+    0 ≤ t ∧ d ^ 2 ≤ 1 - t
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
-  obtain ⟨K, hK, hzero, _⟩ := law (t := 1 / 2) (d := 0) (by norm_num) (by norm_num)
+  obtain ⟨K, hK, hzero, _⟩ := (law (t := 1 / 2) (d := 0)).mpr (by norm_num)
   -- The perturbed zero requirement forces the off-diagonal entry outside [0, 1].
   change K 0 (3, 0) - 2 = 0 at hzero
   have hbound := (hK.toIsGramKernel.bounds 0 (3, 0)).2
@@ -46,7 +47,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
   obtain ⟨K, hK, hzero, _⟩ :=
-    uniform_rank_five (t := 1 / 2) (d := 0) (by norm_num) (by norm_num)
+    (uniform_rank_five (t := 1 / 2) (d := 0)).mpr (by norm_num)
   refine ⟨K, 0, (3, 0), ?_⟩
   change K 0 0 ≠ K 0 (3, 0)
   rw [hK.toIsGramKernel.normalized 0, hzero]
@@ -81,9 +82,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.FixedCarrierGramRank.Upper
     definition := none
-    coordinates := #[4]
+    coordinates := #[2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg", "body", "arg", "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "fn", "arg", "arg", "body", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -162,42 +163,67 @@ def subAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-private abbrev faithfulArena : Arena where
-  signature := signature
-  Law R := ∀ {u : unitary (Plane 3)}, ¬ IsOfFinOrder u →
-    ∀ {x : Carrier}, R.readout () u x = 1 → x = 0
+end Character
 
-private theorem faithfulRejected : ¬ faithfulArena.Law rejected := by
+namespace Faithfulness
+
+private abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Unit
+    (fun _ => unitary (Plane 3)) (fun _ => Carrier → unitary (Plane 3))
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ u => character u) (fun e => nomatch e)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ _ => 1) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ u : unitary (Plane 3),
+    Function.Injective (R.readout () () u) ↔ ¬ IsOfFinOrder u
+
+private def lag : unitary (Plane 3) := rotation 3 (-11 / 13) (4 / 13) (by norm_num)
+
+private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
-  let u := rotation 3 (-11 / 13) (4 / 13) (by norm_num)
-  have hu : ¬ IsOfFinOrder u :=
-    not_isOfFinOrder u (Admissible.two_mul_not_integral (r := -11 / 13) (by
-      norm_num [Admissible]))
-  have h := law (u := u) hu (x := (3, 0)) rfl
+  have hu : ¬ IsOfFinOrder lag := by
+    intro horder
+    apply Admissible.two_mul_not_integral (r := -11 / 13) (by norm_num [Admissible])
+    have ht := isIntegral_trace_of_isOfFinOrder lag.val (Submonoid.isOfFinOrder_coe.mpr horder)
+    simpa only [QuadraticAlgebra.trace_def, zero_mul, add_zero, lag, rotation] using ht
+  have h := (law lag).mpr hu (a₁ := (3, 0)) (a₂ := 0) rfl
   exact (by decide +kernel : ((3, 0) : Carrier) ≠ 0) h
 
-def faithfulFamily : Registration faithfulArena (type_of% @character_faithful) where
+private theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  refine ⟨(), 1, lag, ?_⟩
+  intro h
+  have he := congrFun h ((0, 1) : Carrier)
+  change character 1 (0, 1) = character lag (0, 1) at he
+  exact (by decide +kernel : character 1 (0, 1) ≠ character lag (0, 1)) he
+
+def family : Registration arena (type_of% @character_faithful) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@character_faithful, rejected, faithfulRejected⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity faithfulArena.Law actual rejected
-    faithfulRejected
+  variation := ⟨@character_faithful, rejected, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected
+    rejected_law
   dependence := dependence
 
-def faithfulAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@character_faithful) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper.Character.faithfulUnit
-  realizationName := `Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper.Character.faithfulFamily
+  unitName := `Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper.Faithfulness.unit
+  realizationName := `Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper.Faithfulness.family
   realizationSource := none
   generated := false
-  arena := .source ⟨faithfulArena⟩
-  objectArena := .source ⟨faithfulArena⟩
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source faithfulArena ⟨faithfulFamily⟩
+  realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ u x => character u x) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ u => character u) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -205,18 +231,18 @@ def faithfulAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.FixedCarrierGramRank.Upper
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "domain", "fn", "arg"]
-      stateBinder := 2
+      path := #["body", "fn", "arg", "arg"]
+      stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
 
-end Character
+end Faithfulness
 
 end
 end Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper

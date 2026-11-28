@@ -1,6 +1,7 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import D5.S3.Geometry.FixedCarrierGramRank.Rotation
+import Mathlib.Algebra.Ring.ULift
 import Mathlib.RingTheory.Polynomial.RationalRoot
 import Mathlib.Tactic.NormNum
 
@@ -33,9 +34,6 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨0, 1, -1, ?_⟩
   change (1 : ℚ) ≠ -1
   norm_num
-
-private def thirdConstant : Realization signature :=
-  realize signature (fun _ _ _ => 1 / 3) (fun e => nomatch e)
 
 private abbrev plane_normArena : Arena where
   signature := signature
@@ -196,46 +194,101 @@ def plane_re_boundAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   familyRecord := none
   options := #[]
 
-private abbrev not_isOfFinOrderArena : Arena where
-  signature := signature
-  Law R := ∀ {q : ℚ} (u : unitary (Plane q)),
-    (¬ IsIntegral ℤ (2 * R.readout () q u)) → ¬ IsOfFinOrder u
+end PlaneReal
 
-private theorem not_isOfFinOrderRejected : ¬ not_isOfFinOrderArena.Law thirdConstant := by
+namespace Trace
+
+universe u
+
+private abbrev signature : Signature.{u + 1, u, 0, u, 0} where
+  Params := Σ R : Type u, Σ _ : CommRing R, Σ _ : R, R
+  State p := QuadraticAlgebra p.1 p.2.2.1 p.2.2.2
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ p := p.1
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def actual : Realization signature.{u} :=
+  realize signature.{u} (fun _ p z => @QuadraticAlgebra.trace p.1 p.2.2.1 p.2.2.2 p.2.1 z)
+    (fun e => nomatch e)
+
+private def twiceReal : Realization signature.{u} :=
+  realize signature.{u} (fun _ p z => letI := p.2.1; 2 * z.re) (fun e => nomatch e)
+
+private theorem dependence : ObservationalDependence signature.{u} actual := by
+  intro _
+  let a : ULift.{u} ℚ := ⟨-13 / 16⟩
+  let b : ULift.{u} ℚ := ⟨1 / 2⟩
+  refine ⟨⟨ULift.{u} ℚ, inferInstance, a, b⟩, 1, QuadraticAlgebra.omega, ?_⟩
   intro h
-  apply h (q := 0) 1
-  · change ¬ IsIntegral ℤ (2 * (1 / 3 : ℚ))
-    intro htrace
-    obtain ⟨k, hk⟩ := IsIntegrallyClosed.isIntegral_iff.mp htrace
-    change (k : ℚ) = 2 * (1 / 3 : ℚ) at hk
-    have hden : (2 * (1 / 3 : ℚ)).den ≠ 1 := by decide +kernel
-    exact hden (hk ▸ Rat.den_intCast k)
-  · exact isOfFinOrder_iff_pow_eq_one.mpr ⟨1, by decide, one_pow _⟩
+  have hdown := congrArg ULift.down h
+  change (QuadraticAlgebra.trace (1 : QuadraticAlgebra (ULift.{u} ℚ) a b)).down =
+    (QuadraticAlgebra.trace (QuadraticAlgebra.omega : QuadraticAlgebra (ULift.{u} ℚ) a b)).down
+    at hdown
+  rw [QuadraticAlgebra.trace_one, QuadraticAlgebra.trace_omega] at hdown
+  change (2 : ℚ) = 1 / 2 at hdown
+  norm_num at hdown
 
-def not_isOfFinOrderFamily : Registration not_isOfFinOrderArena (type_of% @not_isOfFinOrder) where
-  actual := realize signature (fun _ _ u => u.val.re) (fun e => nomatch e)
+private abbrev isIntegral_trace_of_isOfFinOrderArena : Arena.{u + 1, u, 0, u, 0} where
+  signature := signature.{u}
+  Law A := ∀ {R : Type u} [inst : CommRing R] {a b : R}
+    (z : QuadraticAlgebra R a b), IsOfFinOrder z →
+      IsIntegral ℤ (A.readout () ⟨R, inst, a, b⟩ z)
+
+private theorem isIntegral_trace_of_isOfFinOrderRejected :
+    ¬ isIntegral_trace_of_isOfFinOrderArena.{u}.Law twiceReal := by
+  intro law
+  -- The sixth root of unity z has trace 1 and twice its real part is 1/2.
+  let z : QuadraticAlgebra (ULift.{u} ℚ) ⟨-13 / 16⟩ ⟨1 / 2⟩ := ⟨⟨1 / 4⟩, ⟨1⟩⟩
+  have hz : IsOfFinOrder z :=
+    isOfFinOrder_iff_pow_eq_one.mpr ⟨6, by decide, by decide +kernel⟩
+  have hi := map_isIntegral_int (ULift.ringEquiv : ULift.{u} ℚ ≃+* ℚ) (law z hz)
+  change IsIntegral ℤ (2 * (1 / 4 : ℚ)) at hi
+  norm_num at hi
+  obtain ⟨k, hk⟩ := IsIntegrallyClosed.isIntegral_iff.mp hi
+  change (k : ℚ) = 1 / 2 at hk
+  have hden : (1 / 2 : ℚ).den ≠ 1 := by decide +kernel
+  exact hden (hk ▸ Rat.den_intCast k)
+
+def isIntegral_trace_of_isOfFinOrderFamily :
+    Registration isIntegral_trace_of_isOfFinOrderArena.{u}
+      (type_of% @isIntegral_trace_of_isOfFinOrder.{u}) where
+  actual := realize signature.{u}
+    (fun _ p z => @QuadraticAlgebra.trace p.1 p.2.2.1 p.2.2.2 p.2.1 z) (fun e => nomatch e)
   bridge := Iff.rfl
-  variation := ⟨@not_isOfFinOrder, thirdConstant, not_isOfFinOrderRejected⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity not_isOfFinOrderArena.Law
-    actual thirdConstant not_isOfFinOrderRejected
+  variation :=
+    ⟨@isIntegral_trace_of_isOfFinOrder, twiceReal, isIntegral_trace_of_isOfFinOrderRejected⟩
+  sensitivity := by
+    constructor
+    · intro i
+      refine ⟨twiceReal, ?_, rfl, isIntegral_trace_of_isOfFinOrderRejected⟩
+      intro j h
+      exact (h (Subsingleton.elim _ _)).elim
+    · intro e
+      exact nomatch e
   dependence := dependence
 
-def not_isOfFinOrderAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@not_isOfFinOrder) (Realization signature) Unit Unit where
+def isIntegral_trace_of_isOfFinOrderAudit :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+        (@isIntegral_trace_of_isOfFinOrder.{u}) (Realization signature.{u}) Unit Unit where
   unitName :=
-    `Reg.D5.S3.Geometry.FixedCarrierGramRank.Rotation.PlaneReal.not_isOfFinOrderUnit
+    `Reg.D5.S3.Geometry.FixedCarrierGramRank.Rotation.Trace.isIntegral_trace_of_isOfFinOrderUnit
   realizationName :=
-    `Reg.D5.S3.Geometry.FixedCarrierGramRank.Rotation.PlaneReal.not_isOfFinOrderFamily
+    `Reg.D5.S3.Geometry.FixedCarrierGramRank.Rotation.Trace.isIntegral_trace_of_isOfFinOrderFamily
   realizationSource := none
   generated := false
-  arena := .source ⟨not_isOfFinOrderArena⟩
-  objectArena := .source ⟨not_isOfFinOrderArena⟩
+  arena := .source ⟨isIntegral_trace_of_isOfFinOrderArena.{u}⟩
+  objectArena := .source ⟨isIntegral_trace_of_isOfFinOrderArena.{u}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source not_isOfFinOrderArena ⟨not_isOfFinOrderFamily⟩
+  realization := .source isIntegral_trace_of_isOfFinOrderArena.{u}
+    ⟨isIntegral_trace_of_isOfFinOrderFamily.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ u => u.val.re) (fun e => nomatch e))
+  readout := some (realize signature.{u}
+    (fun _ p z => @QuadraticAlgebra.trace p.1 p.2.2.1 p.2.2.2 p.2.1 z) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -243,10 +296,10 @@ def not_isOfFinOrderAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
   sourceSelection := some {
     owner := `D5.S3.Geometry.FixedCarrierGramRank.Rotation
     definition := none
-    coordinates := #[0]
+    coordinates := #[0, 2, 3]
     readouts := #[{
-      path := #["body", "body", "domain", "arg", "arg", "arg"]
-      stateBinder := 1
+      path := #["body", "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -254,7 +307,7 @@ def not_isOfFinOrderAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
   familyRecord := none
   options := #[]
 
-end PlaneReal
+end Trace
 
 namespace Parameter
 

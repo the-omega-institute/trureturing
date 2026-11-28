@@ -1,10 +1,10 @@
 /- GID: D5/S3/Geometry/FixedCarrierGramRank/Upper
    generality: G
-   mirror-B: none(waiver:covered-by-fixed-carrier-contrast-rank-blueprint)
+   mirror-B: D5/B/S3/Geometry/FixedCarrierGramRank/Upper
    mirror-E: none(waiver:exact-symbolic-construction)
    anchors: []
    utility: none
-   digest: Realize all admissible rational readings on the fixed carrier in Gram rank five. -/
+   digest: Classify rank-five rational readings with a common zero on the fixed carrier. -/
 
 module
 
@@ -257,10 +257,12 @@ private theorem unit_eq_one_of_re (u : unitary Eisenstein) (h : u.val.re = 1) : 
 
 private theorem phase_infinite_order {a b : ℚ} (h : a ^ 2 + 3 * b ^ 2 = 1)
     (ha : Admissible a) : ¬ IsOfFinOrder (phase a b h) :=
-  not_isOfFinOrder _ ha.two_mul_not_integral
+  fun horder => ha.two_mul_not_integral (by
+    have ht := isIntegral_trace_of_isOfFinOrder (phase a b h).val
+      (Submonoid.isOfFinOrder_coe.mpr horder)
+    simpa only [QuadraticAlgebra.trace_def, zero_mul, add_zero, phase, rotation] using ht)
 
-/-- An infinite-order lag generator gives a character with trivial kernel. -/
-theorem character_faithful {u : unitary (Plane 3)} (hu : ¬ IsOfFinOrder u)
+private theorem character_eq_zero_of_eq_one {u : unitary (Plane 3)} (hu : ¬ IsOfFinOrder u)
     {x : Carrier} (hx : character u x = 1) : x = 0 := by
   have hcyc : ∀ k : ZMod 6, (cyclic k ^ (6 : ℕ)).val = 1 := by decide +kernel
   have hpow := congrArg (fun z : unitary Eisenstein => z ^ (6 : ℕ)) hx
@@ -273,6 +275,24 @@ theorem character_faithful {u : unitary (Plane 3)} (hu : ¬ IsOfFinOrder u)
   have hone : ∀ k : ZMod 6, (cyclic k).val = 1 → k = 0 := by decide +kernel
   have hk : cyclic x.1 = 1 := by simpa [character, hn] using hx
   exact Prod.ext (hone _ (congrArg Subtype.val hk)) hn
+
+private theorem character_zero (u : unitary (Plane 3)) : character u 0 = 1 := by
+  have h : cyclic 0 = 1 := by decide +kernel
+  simp [character, h]
+
+/-- The carrier character is injective exactly when the lag generator has infinite order. -/
+theorem character_faithful (u : unitary (Plane 3)) :
+    Function.Injective (character u) ↔ ¬ IsOfFinOrder u := by
+  constructor
+  · intro hinj hfinite
+    obtain ⟨n, hn, hpow⟩ := isOfFinOrder_iff_zpow_eq_one.mp hfinite
+    have hcyc : cyclic 0 = 1 := by decide +kernel
+    have hker : character u (0, n) = 1 := by simp [character, hcyc, hpow]
+    exact hn (congrArg Prod.snd (hinj (hker.trans (character_zero u).symm)))
+  · intro hu x y he
+    apply sub_eq_zero.mp
+    apply character_eq_zero_of_eq_one hu
+    rw [character_sub, he, div_self']
 
 private def cyclicSign (k : ZMod 6) : ℚ := (-1) ^ k.val
 
@@ -450,7 +470,7 @@ private theorem weightedKernel_isGramKernelWithZero (u : unitary Eisenstein) (hu
       linarith only [h, hs, mul_lt_mul_of_pos_left hlt hw,
         mul_le_mul_of_nonneg_left (sign_bounds false (x - y)).2 hp,
         mul_le_mul_of_nonneg_left (sign_bounds true (x - y)).2 hm]
-    exact sub_eq_zero.mp (character_faithful hu (unit_eq_one_of_re _ hr))
+    exact sub_eq_zero.mp (character_eq_zero_of_eq_one hu (unit_eq_one_of_re _ hr))
   attained_zero := ⟨0, (3, 0), zero_overlap w p m hs⟩
   psd _ v := (weightedKernel_gram_five u hw.le hp hm v).1
   rank _ v := (weightedKernel_gram_five u hw.le hp hm v).2
@@ -641,12 +661,42 @@ private theorem strict_rank_five {t d : ℚ} (ht : 0 < t) (hd : t + d ^ 2 < 1) :
   rw [hoverlap]
   linear_combination ht' - hsum / 2
 
-/-- Every admissible rational target has a kernel with the prescribed readings, real Gram rank
-at most five, and zero overlap at the fixed displacement `(3, 0)`. -/
-theorem uniform_rank_five {t d : ℚ} (ht : 0 ≤ t) (hd : d ^ 2 ≤ 1 - t) :
-    ∃ K : Carrier → Carrier → ℚ, IsGramKernelWithZero 5 K ∧ K 0 (3, 0) = 0 ∧
+private theorem contrast_admissible {G : Type*} [AddCommGroup G] {K : G → G → ℚ}
+    (g h : G) (hsymm : ∀ x y, K x y = K y x)
+    (htrans : ∀ x y z, K (x + z) (y + z) = K x y)
+    (hnorm : ∀ x, K x x = 1) (hg : 0 ≤ K 0 g) (hreflect : 0 ≤ K 0 (g - h - h))
+    (hpsd : (Matrix.of fun i j : Fin 4 =>
+      (K (![0, g, h, g - h] i) (![0, g, h, g - h] j) : ℝ)).PosSemidef) :
+    0 ≤ K 0 g ∧ (K 0 h - K g h) ^ 2 ≤ 1 - K 0 g := by
+  refine ⟨hg, ?_⟩
+  let d := K 0 h - K g h
+  let p : Fin 4 → G := ![0, g, h, g - h]
+  let a : Fin 4 → ℚ := ![1, -1, -d, d]
+  have hreal := hpsd.dotProduct_mulVec_nonneg (fun i => (a i : ℝ))
+  have hcast : (gramQuadratic K p a : ℝ) = star (fun i => (a i : ℝ)) ⬝ᵥ
+      ((Matrix.of fun i j => (K (p i) (p j) : ℝ)) *ᵥ fun i => (a i : ℝ)) := by
+    simp [gramQuadratic, Matrix.mulVec, dotProduct, star_trivial]
+  change 0 ≤ _ ⬝ᵥ ((Matrix.of fun i j => (K (p i) (p j) : ℝ)) *ᵥ _) at hreal
+  rw [← hcast] at hreal
+  have hq : 0 ≤ gramQuadratic K p a := by exact_mod_cast hreal
+  rw [reflected_gram_quadratic hsymm htrans hnorm g h d] at hq
+  have hprod := mul_nonneg (sq_nonneg d) hreflect
+  change d ^ 2 ≤ _
+  change 0 ≤ 2 * (1 - K 0 g) - 4 * d * d + 2 * d ^ 2 * (1 - K 0 (g - h - h)) at hq
+  nlinarith only [hq, hprod]
+
+/-- The three prescribed rational readings with real Gram rank at most five and common zero
+`(3, 0)` occur exactly for nonnegative overlaps `t` and contrasts with `d² ≤ 1 - t`. -/
+theorem uniform_rank_five {t d : ℚ} :
+    (∃ K : Carrier → Carrier → ℚ, IsGramKernelWithZero 5 K ∧ K 0 (3, 0) = 0 ∧
       ∃ g h : Carrier, K 0 g = t ∧ K 0 h - K g h = d ∧
-        K 0 h = (1 + d) / 2 ∧ K g h = (1 - d) / 2 := by
+        K 0 h = (1 + d) / 2 ∧ K g h = (1 - d) / 2) ↔
+    0 ≤ t ∧ d ^ 2 ≤ 1 - t := by
+  refine ⟨?_, fun ⟨ht, hd⟩ => ?_⟩
+  · rintro ⟨K, hK, _, g, h, ht, hd, _, _⟩
+    rw [← ht, ← hd]
+    exact contrast_admissible g h hK.symmetric hK.translate hK.normalized
+      (hK.bounds 0 g).1 (hK.bounds 0 (g - h - h)).1 (hK.psd 4 _)
   have witness {K : Carrier → Carrier → ℚ} (hK : IsGramKernelWithZero 5 K)
       (hkzero : K 0 (3, 0) = 0) (g h : Carrier) (hg : K 0 g = t) (h₁ : K 0 h = (1 + d) / 2)
       (h₂ : K g h = (1 - d) / 2) :

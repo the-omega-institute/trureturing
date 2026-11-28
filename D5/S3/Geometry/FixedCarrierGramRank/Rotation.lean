@@ -1,6 +1,6 @@
 /- GID: D5/S3/Geometry/FixedCarrierGramRank/Rotation
    generality: G
-   mirror-B: none(waiver:covered-by-fixed-carrier-contrast-rank-blueprint)
+   mirror-B: D5/B/S3/Geometry/FixedCarrierGramRank/Rotation
    mirror-E: none(waiver:exact-symbolic-construction)
    anchors: []
    utility: none
@@ -119,20 +119,16 @@ theorem Admissible.two_mul_not_integral {r : ℚ} (hr : Admissible r) :
     norm_num [he] at hk
     linarith only [hk]
 
-/-- A quadratic unitary has infinite order whenever its trace is nonintegral. -/
-theorem not_isOfFinOrder {q : ℚ} (u : unitary (Plane q))
-    (htrace : ¬ IsIntegral ℤ (2 * u.val.re)) : ¬ IsOfFinOrder u := by
-  intro h
-  obtain ⟨n, hn, hp⟩ := isOfFinOrder_iff_pow_eq_one.mp h
-  have hp' : u.val ^ n = 1 := by
-    simpa using congrArg Subtype.val hp
-  have hi : IsIntegral ℤ u.val :=
-    IsIntegral.of_pow hn (hp' ▸ isIntegral_one)
-  have hs : IsIntegral ℤ (u.val + star u.val) :=
-    hi.add (IsIntegral.of_pow hn (by rw [← star_pow, hp', star_one]; exact isIntegral_one))
-  rw [← algebraMap_trace_eq_add_star] at hs
-  apply htrace
-  simpa [trace_def] using (isIntegral_algebraMap_iff.mp hs)
+/-- The trace of a finite-order element of a quadratic algebra is an algebraic integer. -/
+theorem isIntegral_trace_of_isOfFinOrder {R : Type*} [CommRing R] {a b : R}
+    (z : QuadraticAlgebra R a b) (h : IsOfFinOrder z) : IsIntegral ℤ (trace z) := by
+  obtain ⟨n, hn, hp⟩ := h.exists_pow_eq_one
+  have hz : IsIntegral ℤ z := IsIntegral.of_pow hn (hp ▸ isIntegral_one)
+  have hzstar : IsIntegral ℤ (star z) := map_isIntegral_int (starRingEnd _) hz
+  have hsum := hz.add hzstar
+  rw [← algebraMap_trace_eq_add_star] at hsum
+  exact (isIntegral_algHom_iff (IsScalarTower.toAlgHom ℤ R (QuadraticAlgebra R a b))
+    QuadraticAlgebra.algebraMap_injective).mp hsum
 
 theorem angle_re_strict {r : ℚ} (hr : Admissible r) {n : ℤ} (hn : n ≠ 0) :
     |(angle r n).re| < 1 := by
@@ -148,11 +144,15 @@ theorem angle_re_strict {r : ℚ} (hr : Admissible r) {n : ℤ} (hn : n ≠ 0) :
     change (angle r n).im = 0 at him
     ext <;> simp [pow_two, him]
     linarith only [hsq]
-  apply not_isOfFinOrder (turn r) hr.two_mul_not_integral
-  apply isOfFinOrder_iff_zpow_eq_one.mpr
-  refine ⟨n * 2, by omega, ?_⟩
-  rw [zpow_mul]
-  exact hpower
+  have hturn : IsOfFinOrder (turn r) := by
+    apply isOfFinOrder_iff_zpow_eq_one.mpr
+    refine ⟨n * 2, by omega, ?_⟩
+    rw [zpow_mul]
+    exact hpower
+  apply hr.two_mul_not_integral
+  have htrace := isIntegral_trace_of_isOfFinOrder (turn r).val
+    (Submonoid.isOfFinOrder_coe.mpr hturn)
+  simpa only [trace_def, zero_mul, add_zero, turn, rotation] using htrace
 
 @[expose] def cyclicRe (k : ZMod 6) : ℚ :=
   (![1, 1 / 2, -1 / 2, -1, -1 / 2, 1 / 2] : Fin 6 → ℚ) k
