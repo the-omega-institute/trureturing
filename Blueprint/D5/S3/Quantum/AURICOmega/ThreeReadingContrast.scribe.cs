@@ -20,7 +20,7 @@ internal sealed class ThreeReadingContrastDocument : IScribeDocumentDefinition
                     + "Here positivity is tested on every rational weight vector.")),
                 Paragraph(Text("The rational statement specializes "
                     + "Omega.Geometry.ThreeReadingContrast.exists_nonnegative_readings_iff from "
-                    + "OmegaMath.Geometry.ThreeReadingContrast. The same equivalence holds over "
+                    + "D5.S3.Geometry.CoefficientBodies.ThreeReadingContrast. The same equivalence holds over "
                     + "any linearly ordered commutative ring, with all readings and weights in "
                     + "that ring. The proof uses polynomial identities and order inequalities "
                     + "and requires no division or square roots.")),

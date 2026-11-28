@@ -21,6 +21,7 @@ import zlib
 NAME = "omega-audit-results-v1"
 WORKFLOW = ".github/workflows/ci-current.yml"
 PUBLISH_STEP = "Upload fresh Omega audit records"
+OVERLAY_PREFIX = "compiler-"
 RECORD = re.compile(r"[0-9a-f]{64}\.json")
 MIB = 1024 * 1024
 RECORD_BYTES = 32 * MIB
@@ -44,13 +45,12 @@ def prepare(directory, env):
             or env.get("GITHUB_REF_TYPE") != "branch" or not (branch == "dev" or branch.startswith("integration-"))):
         return None
     produced = directory / "produced"
-    if not produced.is_dir():
-        return None
     sources = []
     total = 0
-    for path in produced.iterdir():
+    records = list(produced.iterdir()) if produced.is_dir() else []
+    for path in [*records, *directory.glob("compiler-*.json")]:
         info = path.lstat()
-        if not (RECORD.fullmatch(path.name) and stat.S_ISREG(info.st_mode) and 0 < info.st_size <= RECORD_BYTES):
+        if not (RECORD.fullmatch(path.name.removeprefix(OVERLAY_PREFIX)) and stat.S_ISREG(info.st_mode) and 0 < info.st_size <= RECORD_BYTES):
             raise ValueError("invalid produced Omega record")
         total += info.st_size
         sources.append(path)
@@ -117,7 +117,7 @@ def provenance(api, artifact):
     attempt = run["run_attempt"]
     jobs = api.metadata(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")["jobs"]
     for job in jobs:
-        if (job["name"] == "omega" and job["run_id"] == run_id and job["run_attempt"] == attempt
+        if (job["name"] == "omega-consumer" and job["run_id"] == run_id and job["run_attempt"] == attempt
                 and job["head_sha"] == sha and job["status"] == "completed" and job["conclusion"] == "success"
                 and any(step["name"] == PUBLISH_STEP and step["conclusion"] == "success" for step in job["steps"])):
             return {"repository_id": api.repo_id, "run_id": run_id, "attempt": attempt, "sha": sha, "branch": branch}
@@ -139,9 +139,12 @@ def unpack(raw, expected, byte_limit, record_limit):
             if name == "producer.json" and details is None and 0 < entry.file_size <= 1024:
                 with archive.open(entry) as source:
                     details = source.read(entry.file_size + 1)
-            elif RECORD.fullmatch(name) and name not in rows and 0 < entry.file_size <= RECORD_BYTES:
+            elif RECORD.fullmatch(name.removeprefix(OVERLAY_PREFIX)) and name not in rows and 0 < entry.file_size <= RECORD_BYTES:
                 with archive.open(entry) as source:
                     rows[name] = source.read(entry.file_size + 1)
+                if name.startswith(OVERLAY_PREFIX):
+                    if hashlib.sha256(rows[name]).hexdigest() + ".json" != name.removeprefix(OVERLAY_PREFIX):
+                        raise ValueError("overlay index differs from its published address")
             else:
                 raise ValueError("invalid or duplicate Omega audit record")
         if not details or json.loads(details) != expected or sum(map(len, rows.values())) > byte_limit:
@@ -160,7 +163,8 @@ def restore(api, base, directory):
         records = Path(temp) / "records"
         records.mkdir()
         digests = {}
-        for artifact in artifacts:
+        index_order = {}
+        for artifact in sorted(artifacts, key=lambda item: item["id"], reverse=True):
             if batches == MAX_BATCHES:
                 break
             try:
@@ -194,12 +198,18 @@ def restore(api, base, directory):
                 if name not in digests:
                     path.write_bytes(data)
                     digests[name] = digest
+                    if name.startswith(OVERLAY_PREFIX):
+                        index_order[name] = len(index_order)
                     staged += len(data)
                 elif digests[name] != digest:
                     conflicts.add(name)
                     staged -= path.stat().st_size
                     path.unlink()
                     del digests[name]
+        overlays = directory / "overlay-indexes"
+        overlays.mkdir()
+        for path in records.glob("compiler-*.json"):
+            path.rename(overlays / f"{index_order[path.name]:06d}-{path.name}")
         records.rename(directory / "restored")
     print(f"Omega audit restore: {len(digests)} records, {len(conflicts)} conflicting keys, {transferred} bytes")
 

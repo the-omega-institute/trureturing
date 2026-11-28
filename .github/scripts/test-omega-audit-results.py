@@ -53,7 +53,7 @@ class FakeGitHub:
         run = {"id": run_id, "repository": {"id": self.repo_id}, "head_repository": {"id": self.repo_id},
                "path": transport.WORKFLOW, "head_branch": branch, "head_sha": sha, "event": "push",
                "status": "completed", "conclusion": "success", "run_attempt": 2}
-        job = {"name": "omega", "run_id": run_id, "run_attempt": 2, "head_sha": sha, "status": "completed",
+        job = {"name": "omega-consumer", "run_id": run_id, "run_attempt": 2, "head_sha": sha, "status": "completed",
                "conclusion": "success", "steps": [{"name": transport.PUBLISH_STEP, "conclusion": "success"}]}
         self.responses[f"compare/{sha}...{'f' * 40}?per_page=1&page=2"] = {"status": "ahead"}
         self.responses[f"actions/runs/{run_id}"] = run
@@ -156,6 +156,24 @@ class TransportTests(unittest.TestCase):
                 self.api.add([(FIRST, b"partial"), (bad, b"bad")])
                 self.api.add([(SECOND, b"good")])
                 self.assertEqual(self.restore(), {SECOND: b"good"})
+
+    def test_compiler_index_reuses_provenance_and_stays_outside_audit_results(self):
+        data = b'{"shards":[]}'
+        name = "compiler-" + hashlib.sha256(data).hexdigest() + ".json"
+        (self.directory / name).write_bytes(data)
+        published = transport.prepare(self.directory, self.env)
+        self.assertEqual((published / name).read_bytes(), data)
+        self.api.add([(name, data), (FIRST, b"audit")])
+        with tempfile.TemporaryDirectory() as target:
+            directory = Path(target)
+            transport.restore(self.api, "dev", directory)
+            self.assertEqual((directory / "overlay-indexes" / ("000000-" + name)).read_bytes(), data)
+            self.assertEqual({p.name for p in (directory / "restored").iterdir()}, {FIRST})
+
+    def test_wrong_compiler_catalog_bytes_do_not_hide_a_valid_publication(self):
+        self.api.add([("compiler-" + FIRST, b"wrong")])
+        self.api.add([(SECOND, b"good")])
+        self.assertEqual(self.restore(), {SECOND: b"good"})
 
     def test_bounded_inflated_members_and_count(self):
         self.api.add([(FIRST, b"a" * 500)])

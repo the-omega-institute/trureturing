@@ -129,6 +129,25 @@ exports.saveCache = async function(paths, key) {
   return { root, requests, run, env };
 }
 
+test('only protected dev CI can publish a content-addressed Omega overlay, PRs can read it', async t => {
+  const { root, env } = await fixture(t);
+  const key = 'omega-overlay-' + digest;
+  const normal = { ...env, STRATALINT_CACHE_WRITES: '', GITHUB_EVENT_NAME: 'push',
+    GITHUB_WORKFLOW_REF: 'owner/repo/.github/workflows/ci-current.yml@refs/heads/dev' };
+  const invoke = (operation, key, changes, file) => spawnSync(process.execPath,
+    [action, operation, key, digest, join(root, file)], { cwd: root, encoding: 'utf8', env: { ...normal, ...changes } });
+  for (const overrides of [{ GITHUB_EVENT_NAME: 'pull_request' }, { GITHUB_REF_PROTECTED: 'false' },
+      { GITHUB_REF: 'refs/heads/feature' }]) {
+    assert.match(invoke('module-put', key, overrides, 'input.json').stderr, /protected dev Release publisher/);
+  }
+  assert.match(invoke('module-put', 'regular-shard', {}, 'input.json').stderr, /protected dev Release publisher/);
+  const put = invoke('module-put', key, {}, 'input.json');
+  assert.equal(put.status, 0, put.stderr);
+  const get = invoke('module-get', key, { GITHUB_EVENT_NAME: 'pull_request' }, 'restored');
+  assert.equal(get.status, 0, get.stderr);
+  assert.equal(await readFile(join(root, 'restored'), 'utf8'), bytes);
+});
+
 for (const event of ['push', 'pull_request']) {
   test(event + ' hit and miss perform zero cache writes', async t => {
     const { root, requests, run } = await fixture(t);
@@ -723,6 +742,43 @@ else:
   const empty = run('push', 'restore-published');
   assert.equal(empty.status, 0, empty.stderr);
   assert.match(empty.stdout, /No published module cache yet/);
+});
+
+test('Lake seeds require opt-in by the current PR and exclude pinned and report restores', async t => {
+  const { root, env, run } = await fixture(t);
+  const directory = join(root, 'tools/scripts/worktree');
+  await mkdir(directory, { recursive: true });
+  await writeFile(join(directory, 'lean_module_cache.py'), `
+import json, sys
+from pathlib import Path
+Path("arguments").write_text(json.dumps(sys.argv[1:]))
+`);
+  env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/ci-current.yml@refs/heads/dev';
+  env.GITHUB_JOB = 'current';
+  for (const [event, job, optIn, kind, version, staged, forwards] of [
+    ['pull_request', 'current', '', '', '', 'false', false],
+    ['pull_request', 'current', 'false', '', '', 'false', false],
+    ['pull_request', 'current', 'true', '', '', 'false', true],
+    ['pull_request', 'current', 'true', 'compiler', '', 'false', true],
+    ['pull_request', 'current', 'true', 'report', '', 'false', false],
+    ['pull_request', 'current', 'true', 'compiler', 'lean-modules-' + 'b'.repeat(40), 'false', false],
+    ['pull_request', 'current', 'true', 'compiler', 'lean-modules-' + 'b'.repeat(40), 'true', false],
+    ['pull_request', 'current', 'true', 'compiler', '', 'true', false],
+    ['pull_request', 'omega-consumer', 'true', '', '', 'false', false],
+    ['push', 'current', 'true', '', '', 'false', false],
+    ['workflow_run', 'current', 'true', '', '', 'false', false],
+  ]) {
+    Object.assign(env, { GITHUB_JOB: job, 'INPUT_LAKE-SEED': optIn, INPUT_KIND: kind,
+      INPUT_VERSION: version, INPUT_STAGED: staged });
+    const result = run(event, 'restore-published');
+    assert.equal(result.status, 0, result.stderr);
+    const args = ['restore'];
+    if (kind) args.push('--kind', kind);
+    if (staged === 'true') args.push('--staged');
+    if (version) args.push('--version', version);
+    if (forwards) args.push('--lake-seed');
+    assert.deepEqual(JSON.parse(await readFile(join(root, 'arguments'), 'utf8')), args);
+  }
 });
 
 test('a dispatched compiler child builds only its units or final shard lanes', async t => {

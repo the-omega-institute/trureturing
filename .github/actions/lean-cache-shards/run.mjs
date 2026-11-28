@@ -391,7 +391,14 @@ async function generationIndex(digest, file) {
 
 async function moduleCacheEntry(key, digest, file) {
   const put = operation === 'module-put';
-  if (put) requirePublisher(key?.endsWith('-report') ? 'report' : 'compiler', true);
+  if (put) {
+    const env = process.env;
+    const hostOverlay = key === 'omega-overlay-' + digest &&
+      env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF === 'refs/heads/dev' &&
+      env.GITHUB_REF_PROTECTED === 'true' &&
+      env.GITHUB_WORKFLOW_REF === env.GITHUB_REPOSITORY + '/.github/workflows/ci-current.yml@refs/heads/dev';
+    if (!hostOverlay) requirePublisher(key?.endsWith('-report') ? 'report' : 'compiler', true);
+  }
   if (!key || key.length > 512 || /[,\r\n]/.test(key) || !/^[0-9a-f]{64}$/.test(digest) || !file) {
     throw new Error('invalid module cache address');
   }
@@ -649,6 +656,11 @@ async function runModuleCache() {
     if (kind) args.push('--kind', kind);
     if (process.env.INPUT_STAGED === 'true') args.push('--staged');
     if (process.env.INPUT_VERSION) args.push('--version', process.env.INPUT_VERSION);
+    if (process.env['INPUT_LAKE-SEED'] === 'true' && process.env.GITHUB_EVENT_NAME === 'pull_request'
+        && process.env.GITHUB_JOB === 'current' && kind !== 'report'
+        && !process.env.INPUT_VERSION && process.env.INPUT_STAGED !== 'true') {
+      args.push('--lake-seed');
+    }
     if (targetsFile) args.push('--targets-file', targetsFile);
     else if (targets.length) args.push('--targets', ...targets);
   } else if (operation === 'module-plan') {
