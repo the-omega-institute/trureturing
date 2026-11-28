@@ -4,7 +4,7 @@
    mirror-E: none(waiver:all-order-analytic-transport)
    anchors: []
    utility: none
-   digest: The actual theta Fourier moments obey the backward heat equation at every complex time and order. -/
+   digest: Theta Fourier moments obey heat transport at all complex times and orders. -/
 
 import D5.S3.Analytic.Fourier.XiThetaTransform
 import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -35,7 +35,7 @@ private theorem theta_exponent_bound (A m t : ℝ) (hm : 1 ≤ m) (ht : 0 ≤ t)
   have hsplit : (m ^ 2 + Real.exp (2 * t)) / 2 ≤
       m ^ 2 * Real.exp (2 * t) := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hm2) (sub_nonneg.mpr he)]
-  have hfour := Real.pow_div_factorial_le_exp (show 0 ≤ 2 * t by linarith) 4
+  have hfour := Real.pow_div_factorial_le_exp (2 * t) (show 0 ≤ 2 * t by linarith) 4
   norm_num only [Nat.factorial] at hfour
   have hpi := mul_le_mul_of_nonneg_right (le_of_lt Real.pi_gt_three)
     (Real.exp_pos (2 * t)).le
@@ -125,7 +125,6 @@ private theorem weighted_moment_integrable (k : ℕ) (A B : ℝ) :
         dsimp [C]
         rw [mul_assoc, ← Real.exp_add]
         congr 2
-        ring
   calc
     weightedMoment k A B x ≤ |x| ^ k * (C * Real.exp (-x ^ 2)) := by
       dsimp [weightedMoment]
@@ -150,7 +149,7 @@ private theorem heat_integrand_bound (k : ℕ) (τ z : ℂ) (A B x : ℝ)
     ‖heatIntegrand k τ z x‖ ≤ weightedMoment k A B x := by
   have hre : (τ * (x : ℂ) ^ 2 + Complex.I * z * (x : ℂ)).re =
       τ.re * x ^ 2 - z.im * x := by
-    simp [Complex.mul_re, Complex.mul_im, pow_two] <;> ring
+    simp [Complex.mul_re, Complex.mul_im, pow_two]; ring
   have ht := mul_le_mul_of_nonneg_right ((Complex.re_le_norm τ).trans hτ) (sq_nonneg x)
   have hi : -z.im * x ≤ B * |x| := by
     calc
@@ -177,7 +176,7 @@ private theorem heat_time_derivative (k : ℕ) (τ z : ℂ) (x : ℝ) :
   convert! ((((hasDerivAt_id τ).mul_const ((x : ℂ) ^ 2)).add_const
     (Complex.I * z * (x : ℂ))).cexp.const_mul
       ((x : ℂ) ^ k * (sourceThetaKernel x : ℂ))) using 1 <;>
-    simp only [heatIntegrand, pow_add] <;> ring
+    simp only [heatIntegrand, pow_add, id_eq] <;> ring
 
 private theorem heat_space_derivative (k : ℕ) (τ z : ℂ) (x : ℝ) :
     HasDerivAt (fun w : ℂ => heatIntegrand k τ w x)
@@ -185,7 +184,7 @@ private theorem heat_space_derivative (k : ℕ) (τ z : ℂ) (x : ℝ) :
   convert! (((((hasDerivAt_id z).const_mul Complex.I).mul_const (x : ℂ)).const_add
     (τ * (x : ℂ) ^ 2)).cexp.const_mul
       ((x : ℂ) ^ k * (sourceThetaKernel x : ℂ))) using 1 <;>
-    simp only [heatIntegrand, pow_succ] <;> ring
+    simp only [heatIntegrand, pow_succ, id_eq] <;> ring
 
 private theorem norm_le_near {z w : ℂ} (hw : w ∈ Metric.ball z 1) : ‖w‖ ≤ ‖z‖ + 1 := by
   have h : ‖w - z‖ < 1 := by simpa only [Metric.mem_ball, dist_eq_norm] using hw
@@ -223,7 +222,7 @@ private theorem moment_transport (k : ℕ) (τ z : ℂ) :
         exact heat_integrand_bound (k + 1) τ w ‖τ‖ (‖z‖ + 1) x le_rfl (norm_le_near hw)))
       (weighted_moment_integrable (k + 1) ‖τ‖ (‖z‖ + 1))
       (Eventually.of_forall (fun x w _ => heat_space_derivative k τ w x))
-    simpa only [thetaHeatMoment, integral_const_mul] using h.2
+    simpa only [thetaHeatMoment, integral_const_mul] using! h.2
 
 /-- Every complex heat time and every raw Fourier moment belong to one common
 theta family. Its two derivative recursions give the backward heat equation,
