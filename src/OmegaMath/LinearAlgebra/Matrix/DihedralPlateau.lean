@@ -1,0 +1,154 @@
+module
+
+import Mathlib.Data.Matrix.Block
+public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import Mathlib.NumberTheory.Real.GoldenRatio
+meta import Mathlib.Tactic.Abel
+meta import Mathlib.Tactic.Group
+public import OmegaMath.LinearAlgebra.Matrix.GroupKernelOrder
+public import OmegaMath.LinearAlgebra.Matrix.PentagonCirculant
+
+/-!
+Omega original.
+
+An explicit kernel on the ten-element dihedral group realizes the sharp
+overlap range for equal probe readings and zero reversed-order overlap.
+-/
+
+public section
+
+namespace Omega
+
+open Matrix
+
+/-- The central displacement profile of the dihedral pentagon kernel. -/
+@[expose] def pentagonDisplacement {R : Type*} [Zero R] [One R] (t : R) :
+    DihedralGroup 5 → R
+  | .r i => if i = 0 then 1 else if i = 1 ∨ i = -1 then t else 0
+  | .sr _ => 0
+
+/-- The kernel with pentagon blocks on the rotation and reflection cosets. -/
+@[expose] def pentagonDihedralKernel {R : Type*} [Zero R] [One R] (t : R) :
+    Matrix (DihedralGroup 5) (DihedralGroup 5) R :=
+  fun x y => pentagonDisplacement t (x⁻¹ * y)
+
+private theorem pentagonDisplacement_conj {R : Type*} [Zero R] [One R]
+    (t : R) (z x : DihedralGroup 5) :
+    pentagonDisplacement t (z⁻¹ * x * z) = pentagonDisplacement t x := by
+  have hneg (i : ZMod 5) : pentagonDisplacement t (.r (-i)) = pentagonDisplacement t (.r i) := by
+    have h : (-i = 1 ∨ -i = -1) ↔ (i = 1 ∨ i = -1) := by
+      rw [neg_eq_iff_eq_neg, neg_eq_iff_eq_neg, neg_neg, or_comm]
+    simp only [pentagonDisplacement, neg_eq_zero, h]
+  rcases z with j | j <;> rcases x with i | i
+  · simp only [DihedralGroup.inv_r, DihedralGroup.r_mul_r]
+    rw [show -j + i + j = i by abel]
+  · rfl
+  · simp only [DihedralGroup.inv_sr, DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr]
+    rw [show j - (j + i) = -i by abel, hneg]
+  · rfl
+
+private def pentagonDihedralIndex :
+    DihedralGroup 5 ≃ Fin 5 ⊕ Fin 5 :=
+  DihedralGroup.equivSum.trans
+    (Equiv.sumCongr (ZMod.finEquiv 5).symm.toEquiv (ZMod.finEquiv 5).symm.toEquiv)
+
+private theorem pentagonDihedralKernel_blocks {R : Type*} [Zero R] [One R] (t : R) :
+    pentagonDihedralKernel t =
+      (Matrix.fromBlocks (pentagonCirculant t) 0 0 (pentagonCirculant t)).submatrix
+        pentagonDihedralIndex pentagonDihedralIndex := by
+  ext x y
+  rcases x with i | i <;> rcases y with j | j
+  · fin_cases i <;> fin_cases j <;> rfl
+  · rfl
+  · rfl
+  · fin_cases i <;> fin_cases j <;> rfl
+
+section Ordered
+
+variable {R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
+  [StarRing R] [TrivialStar R]
+
+/-- The two cosets impose the same positive semidefiniteness condition. -/
+theorem pentagonDihedralKernel_posSemidef_iff (t : R) :
+    (pentagonDihedralKernel t).PosSemidef ↔ 0 ≤ 1 + 2 * t ∧ t ^ 2 + t ≤ 1 := by
+  rw [pentagonDihedralKernel_blocks, Matrix.posSemidef_submatrix_equiv]
+  rw [← pentagonCirculant_posSemidef_iff]
+  constructor
+  · intro h
+    exact h.submatrix Sum.inl
+  · intro h
+    apply Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
+    · simp only [Matrix.IsHermitian, Matrix.fromBlocks_conjTranspose, h.isHermitian.eq,
+        Matrix.conjTranspose_zero]
+    · intro x
+      rw [star_trivial, Matrix.fromBlocks_mulVec]
+      simp only [Matrix.zero_mulVec, add_zero, zero_add]
+      rw [← Sum.elim_comp_inl_inr x, sumElim_dotProduct_sumElim]
+      simpa only [Sum.elim_comp_inl, Sum.elim_comp_inr, star_trivial] using
+        add_nonneg (h.dotProduct_mulVec_nonneg (x ∘ Sum.inl))
+          (h.dotProduct_mulVec_nonneg (x ∘ Sum.inr))
+
+/-- The pentagon kernel realizes overlap `t` with equal probe readings and zero reversed-order
+overlap. The same construction applies to rational coefficients. -/
+theorem pentagonDihedralKernel_plateau {t : R} (ht : 0 ≤ t) (hp : t ^ 2 + t ≤ 1) :
+    let K := pentagonDihedralKernel t
+    let g : DihedralGroup 5 := .r 1
+    let h : DihedralGroup 5 := .sr 0
+    K.PosSemidef ∧ K 1 1 = 1 ∧ (∀ x y, 0 ≤ K x y) ∧
+      (∀ z x y, K (z * x) (z * y) = K x y) ∧
+      (∀ z x y, K (x * z) (y * z) = K x y) ∧
+      K 1 g = t ∧ K 1 h = K g h ∧ K (g * h) (h * g) = 0 := by
+  refine ⟨(pentagonDihedralKernel_posSemidef_iff t).2 ⟨by positivity, hp⟩, ?_, ?_, ?_, ?_, ?_⟩
+  · simp only [pentagonDihedralKernel, inv_mul_cancel, DihedralGroup.one_def,
+      pentagonDisplacement, ite_true]
+  · intro x y
+    unfold pentagonDihedralKernel
+    rcases x⁻¹ * y with i | i
+    · simp only [pentagonDisplacement]
+      split_ifs <;> positivity
+    · exact le_rfl
+  · intro z x y
+    simp [pentagonDihedralKernel, mul_assoc]
+  · intro z x y
+    simp only [pentagonDihedralKernel, _root_.mul_inv_rev]
+    rw [show z⁻¹ * x⁻¹ * (y * z) = z⁻¹ * (x⁻¹ * y) * z by group,
+      pentagonDisplacement_conj]
+  · change t = t ∧ (0 : R) = 0 ∧ (0 : R) = 0
+    simp
+
+end Ordered
+
+/-- Over the reals, discrepancy one with equal probe readings is attainable exactly from
+zero to the negative of the golden conjugate, `(√5 - 1) / 2`. -/
+theorem exists_groupKernel_plateau_iff (t : ℝ) :
+    (∃ (G : Type) (_ : Group G) (K : Matrix G G ℝ) (g h : G),
+      K.PosSemidef ∧ K 1 1 = 1 ∧ (∀ x y, 0 ≤ K x y) ∧
+        (∀ z x y, K (z * x) (z * y) = K x y) ∧
+        (∀ z x y, K (x * z) (y * z) = K x y) ∧
+        K 1 g = t ∧ K 1 h = K g h ∧ K (g * h) (h * g) = 0) ↔
+    0 ≤ t ∧ t ≤ -Real.goldenConj := by
+  have hpoly (ht : 0 ≤ t) : t ^ 2 + t ≤ 1 ↔ t ≤ -Real.goldenConj := by
+    have hpos : 0 < t - Real.goldenConj + 1 := by
+      linarith only [ht, Real.goldenConj_neg]
+    have hfactor : (t + Real.goldenConj) * (t - Real.goldenConj + 1) =
+        t ^ 2 + t - 1 := by
+      nlinarith only [Real.goldenConj_sq]
+    calc
+      t ^ 2 + t ≤ 1 ↔ t ^ 2 + t - 1 ≤ 0 := sub_nonpos.symm
+      _ ↔ t + Real.goldenConj ≤ 0 := by
+        rw [← hfactor]
+        simpa only [zero_mul] using
+          (mul_le_mul_iff_left₀ hpos (b := t + Real.goldenConj) (c := 0))
+      _ ↔ t ≤ -Real.goldenConj := by
+        constructor <;> intro h <;> linarith only [h]
+  constructor
+  · rintro ⟨G, inst, K, g, h, hPSD, hunit, hn, hl, hr, ht, _, hk⟩
+    have hnonneg := ht ▸ hn 1 g
+    have hb := groupKernel_order_overlap_bound hPSD hunit hl hr g h (hn _ _)
+    rw [ht, hk, mul_zero] at hb
+    exact ⟨hnonneg, (hpoly hnonneg).1 (by linarith only [hb])⟩
+  · rintro ⟨ht, hb⟩
+    exact ⟨DihedralGroup 5, inferInstance, pentagonDihedralKernel t, .r 1, .sr 0,
+      pentagonDihedralKernel_plateau ht ((hpoly ht).2 hb)⟩
+
+end Omega
