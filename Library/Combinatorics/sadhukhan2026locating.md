@@ -57,6 +57,15 @@ Seymour and its zero-length walk gives attainment. Positivity of q
 ensures finite cluster carriers and a positive number of minimum roots.
 Orientation alone does not require positivity of q.
 
+The reusable `composition_degrees` interface has additional scope beyond
+the cited finite construction. Its index type and dependent fibers live
+in independent universes, and the index type may be infinite. Under an
+asymmetric base relation, nonempty fibers, and singleton first and exact
+second base neighborhoods at the root, only the root fiber and the two
+corresponding neighbor fibers must be finite. Other fibers and the total
+dependent-sum carrier may be infinite. This scope belongs to the library
+interface; it is not attributed to the paper and carries no novelty claim.
+
 The formal exact second neighborhood excludes the root and all its first
 outneighbors and requires an actual two-edge witness. Both walk bounds
 quantify over the same relation and the same minimum root. A proved
