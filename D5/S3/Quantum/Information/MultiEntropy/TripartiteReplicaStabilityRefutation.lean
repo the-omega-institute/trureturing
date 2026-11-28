@@ -16,15 +16,15 @@ import D5.S3.Quantum.Information.MultiEntropy.TripartiteReplicaCoarseGraining
 open Filter
 open scoped BigOperators Kronecker Topology
 
-namespace D5.S3.Quantum.Information.MultiEntropyPositivityRefutation.TripartiteReplicaStabilityRefutation
+namespace D5.S3.Quantum.Information.MultiEntropy.TripartiteReplicaStabilityRefutation
 
-open CQReplica (densityAB mergeAB)
-open WeightedGHZReplica
-open D5.S3.Quantum.Information.MultiEntropy.ReplicaSpikeLaw
+open MultiEntropyPositivityRefutation (E IsUnitState)
+open MultiEntropyPositivityRefutation.CQReplica (densityAB mergeAB)
+open MultiEntropyPositivityRefutation.WeightedGHZReplica
+open ReplicaSpikeLaw MatchedLabelCorrelation
 open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm)
 open D5.S3.Quantum.Information.PartialTraceMutualInformation
   (partialTraceLeft partialTraceRight quantumMutualInformation)
-open D5.S3.Quantum.Information.MultiEntropy.MatchedLabelCorrelation
 
 /-- The normalized GHZ family with one fixed mass and a growing flat tail. -/
 noncomputable def state (a : ℝ) (d : ℕ) := weightedGHZ (mass a d)
@@ -54,9 +54,9 @@ private theorem moments (n : ℕ) [NeZero n] {a : ℝ} (ha : 0 ≤ a) (ha' : a �
   have hp := mass_nonneg ha ha' d
   constructor
   · rw [state, E_three_weightedGHZ n _ hp]
-    simp
+    simp only [Complex.re_sum, ← Complex.ofReal_pow, Complex.ofReal_re]
   · rw [state, (E_two_all_mergers_weightedGHZ n _ hp).1]
-    simp
+    simp only [Complex.re_sum, ← Complex.ofReal_pow, Complex.ofReal_re]
 
 /-- At any fixed order and fixed spike mass, both replica moments stay uniformly positive.
 The entropy difference tends to zero while the trace norm tends to a positive number. -/
@@ -104,12 +104,13 @@ theorem stable_moments_and_vanishing_gap (n : ℕ) [NeZero n] (hn : 2 ≤ n)
     simpa only [Function.comp_apply, hl, zero_div] using
       ((hy.mul_const (n : ℝ)).sub hx).div_const ((n : ℝ) * ((n : ℝ) - 1))
   · have hdist (d : ℕ) : correlation a d = 2 * (1 - ∑ i, mass a d i ^ 2) := by
-      unfold correlation state
+      simp only [correlation, state]
       rw [densityAB_weightedGHZ _ (mass_nonneg ha.le ha'.le d), partialTraceLeft_matched,
         partialTraceRight_matched, Matrix.diagonal_kronecker_diagonal]
       simpa only [Complex.ofReal_mul] using
         traceNorm_sub_product _ (mass_nonneg ha.le ha'.le d) (sum_mass a d)
-    simp_rw [hdist]
+    have heq : correlation a = fun d => 2 * (1 - ∑ i, mass a d i ^ 2) := funext hdist
+    rw [heq]
     exact (tendsto_const_nhds (x := (2 : ℝ))).mul
       ((tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_power_sum a (by decide : 2 ≤ 2)))
   · simp only [marginal, quantumMutualInformation_matchedState]
@@ -127,4 +128,7 @@ theorem no_dimension_independent_modulus (n : ℕ) [NeZero n] (hn : 2 ≤ n)
   have hpos : 0 < 2 * (1 - a ^ 2) := by nlinarith [mul_pos ha (sub_pos.mpr ha')]
   exact (not_le_of_gt hpos) hzero
 
-end D5.S3.Quantum.Information.MultiEntropyPositivityRefutation.TripartiteReplicaStabilityRefutation
+#print axioms stable_moments_and_vanishing_gap
+#print axioms no_dimension_independent_modulus
+
+end D5.S3.Quantum.Information.MultiEntropy.TripartiteReplicaStabilityRefutation

@@ -33,7 +33,7 @@ private theorem sum_matched (f : ι → ℝ) :
   rw [Fintype.sum_prod_type]
   exact Finset.sum_congr rfl fun i _ => Fintype.sum_ite_eq i (fun _ => f i)
 
-private theorem diagonal_posSemidef {n : Type*} [Fintype n] [DecidableEq n]
+private theorem diagonal_posSemidef {n : Type*} [DecidableEq n]
     (w : n → ℝ) (hw : ∀ i, 0 ≤ w i) :
     (Matrix.diagonal (fun i => (w i : ℂ))).PosSemidef :=
   Matrix.posSemidef_diagonal_iff.mpr (fun i => by exact_mod_cast hw i)
@@ -53,15 +53,16 @@ theorem traceNorm_sub_product (p : ι → ℝ) (hp : ∀ i, 0 ≤ p i) (hsum : �
   let N := Matrix.diagonal (fun x => (negativeWeight x : ℂ))
   have hP : P.PosSemidef := diagonal_posSemidef positiveWeight (fun x => by
     by_cases h : x.1 = x.2
-    · simpa only [positiveWeight, if_pos h, pow_two] using
+    · simpa only [positiveWeight, ite_eq_left h, pow_two] using
         (sub_nonneg.mpr (mul_le_of_le_one_right (hp x.1) (hp_le_one x.1)))
     · simp [positiveWeight, h])
   have hN : N.PosSemidef := diagonal_posSemidef negativeWeight (fun x => by
     by_cases h : x.1 = x.2
     · simp [negativeWeight, h]
-    · simpa only [negativeWeight, if_neg h] using (mul_nonneg (hp x.1) (hp x.2)))
+    · simpa only [negativeWeight, ite_eq_right h] using (mul_nonneg (hp x.1) (hp x.2)))
   have horth : P * N = 0 := by
-    rw [P, N, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_zero]
+    dsimp only [P, N]
+    rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_zero]
     apply congrArg Matrix.diagonal
     funext x
     by_cases h : x.1 = x.2 <;> simp [positiveWeight, negativeWeight, h]
@@ -88,7 +89,7 @@ theorem traceNorm_sub_product (p : ι → ℝ) (hp : ∀ i, 0 ≤ p i) (hsum : �
       _ = 1 := hsum
   have hnegative : (∑ x, negativeWeight x) = 1 - ∑ i, p i ^ 2 := by
     have hsplit :
-        (∑ x : ι × ι, (if x.1 = x.2 then p x.1 ^ 2 else 0) + negativeWeight x) =
+        (∑ x : ι × ι, ((if x.1 = x.2 then p x.1 ^ 2 else 0) + negativeWeight x)) =
           ∑ x : ι × ι, p x.1 * p x.2 := by
       apply Finset.sum_congr rfl
       intro x _
@@ -103,6 +104,7 @@ theorem traceNorm_sub_product (p : ι → ℝ) (hp : ∀ i, 0 ≤ p i) (hsum : �
 private def matchedWeight (p : ι → ℝ) (x : ι × ι) : ℝ :=
   if x.1 = x.2 then p x.1 else 0
 
+omit [Fintype ι] in
 private theorem matched_diagonal (p : ι → ℝ) :
     Matrix.diagonal (fun x : ι × ι => if x.1 = x.2 then (p x.1 : ℂ) else 0) =
       Matrix.diagonal (fun x => (matchedWeight p x : ℂ)) := by
@@ -137,21 +139,23 @@ def matchedState (p : ι → ℝ) (hp : ∀ i, 0 ≤ p i) (hsum : ∑ i, p i = 1
   refine ⟨CStarMatrix.ofMatrix M, ?_, ?_⟩
   · apply map_nonneg CStarMatrix.ofMatrixStarAlgEquiv
     apply Matrix.PosSemidef.nonneg
-    rw [M, matched_diagonal]
+    dsimp only [M]
+    rw [matched_diagonal]
     apply diagonal_posSemidef
     intro x
     by_cases h : x.1 = x.2
-    · simpa only [matchedWeight, if_pos h] using hp x.1
+    · simpa only [matchedWeight, ite_eq_left h] using hp x.1
     · simp [matchedWeight, h]
   · have hw : (∑ x, matchedWeight p x) = 1 := (sum_matched p).trans hsum
     change Matrix.trace M = 1
-    rw [M, matched_diagonal, Matrix.trace_diagonal, ← Complex.ofReal_sum, hw, Complex.ofReal_one]
+    dsimp only [M]
+    rw [matched_diagonal, Matrix.trace_diagonal, ← Complex.ofReal_sum, hw, Complex.ofReal_one]
 
 private theorem entropy_of_diagonal {n : Type*} [Fintype n] [DecidableEq n]
     (ρ : DensityState n) (w : n → ℝ)
     (hw : CStarMatrix.ofMatrix.symm ρ.1 = Matrix.diagonal (fun i => (w i : ℂ))) :
     vonNeumannEntropy ρ = ∑ i, Real.negMulLog (w i) := by
-  rw [← entropy_diagonal, ← hw, entropy, dif_pos (density_posSemidef ρ).isHermitian]
+  rw [← entropy_diagonal, ← hw, entropy, dite_eq_left (density_posSemidef ρ).isHermitian]
   exact entropy_eq_spectral ρ
 
 /-- The mutual information of equal labels is the Shannon entropy of their common law. -/

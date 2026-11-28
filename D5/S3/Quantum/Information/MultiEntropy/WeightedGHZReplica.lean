@@ -52,7 +52,8 @@ private theorem weightedGHZ_stateEquiv_symm (p : ι → ℝ) (a b c : ι) :
 
 variable [Fintype ι]
 
-private theorem sum_constant_strings {J R : Type*} [Fintype J] [AddCommMonoid R]
+private theorem sum_constant_strings {J R : Type*} [Fintype J] [DecidableEq J]
+    [AddCommMonoid R]
     (j₀ : J) (f : ι → R) :
     (∑ w : J → ι, if w = (fun _ => w j₀) then f (w j₀) else 0) = ∑ a, f a := by
   let s : Finset (J → ι) := Finset.univ.filter (fun w => w = (fun _ => w j₀))
@@ -79,8 +80,8 @@ theorem isUnitState_weightedGHZ (p : ι → ℝ) (hp : ∀ a, 0 ≤ p a) (hsum :
       intro x _
       unfold weightedGHZ
       by_cases hx : x = (fun _ => x 0)
-      · simp only [if_pos hx, Complex.normSq_ofReal, Real.mul_self_sqrt (hp (x 0))]
-      · simp only [if_neg hx, Complex.normSq_zero]
+      · simp only [ite_eq_left hx, Complex.normSq_ofReal, Real.mul_self_sqrt (hp (x 0))]
+      · simp only [ite_eq_right hx, Complex.normSq_zero]
     _ = ∑ a, p a := sum_constant_strings (0 : Fin 3) p
     _ = 1 := hsum
 
@@ -103,11 +104,11 @@ theorem densityAB_weightedGHZ (p : ι → ℝ) (hp : ∀ a, 0 ≤ p a) :
           intro k _
           by_cases hk : k = a
           · subst k
-            simp only [eq_self, and_self, if_true]
+            simp only [eq_self, and_self, ite_true]
             rw [Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul,
               Real.mul_self_sqrt (hp a)]
           · simp [hk]
-        _ = _ := Fintype.sum_ite_eq' a (fun _ => (p a : ℂ))
+        _ = _ := by simp
     · simp [hab, Ne.symm hab]
   · rw [Matrix.diagonal_apply_ne _ hxy, densityAB_apply]
     apply Finset.sum_eq_zero
@@ -120,8 +121,8 @@ theorem densityAB_weightedGHZ (p : ι → ℝ) (hp : ∀ a, 0 ≤ p a) :
         intro hc
         have hac : a = c := ha.2.symm.trans hc.2
         exact hxy (Prod.ext hac (ha.1.trans (hac.trans hc.1.symm)))
-      rw [if_pos ha, if_neg hc, star_zero, mul_zero]
-    · rw [if_neg ha, zero_mul]
+      rw [ite_eq_left ha, ite_eq_right hc, star_zero, mul_zero]
+    · rw [ite_eq_right ha, zero_mul]
 
 private theorem densityAB_weightedGHZ_isBlockDiagonal (p : ι → ℝ) (hp : ∀ a, 0 ≤ p a) :
     IsBlockDiagonalOnA (densityAB (L := fun _ : Fin 3 => ι) (weightedGHZ p)) := by
@@ -151,12 +152,12 @@ private theorem tensorOp_weightedGHZ_blocks_apply (p : ι → ℝ) (hp : ∀ a, 
       if w = (fun _ => a) ∧ v = (fun _ => a) then (p a : ℂ) ^ n else 0 := by
   simp only [tensorOp, Matrix.of_apply, blocks_weightedGHZ_apply p hp]
   by_cases h : w = (fun _ => a) ∧ v = (fun _ => a)
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     obtain ⟨hw, hv⟩ := h
     subst w
     subst v
-    simp only [eq_self, and_self, if_true, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  · rw [if_neg h]
+    simp only [eq_self, and_self, ite_true, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  · rw [ite_eq_right h]
     have hex : ∃ j : Fin n, ¬ (w j = a ∧ v j = a) := by
       by_contra hall
       have hpoint (j : Fin n) : w j = a ∧ v j = a := by
@@ -164,7 +165,7 @@ private theorem tensorOp_weightedGHZ_blocks_apply (p : ι → ℝ) (hp : ∀ a, 
         exact hall ⟨j, hj⟩
       exact h ⟨funext fun j => (hpoint j).1, funext fun j => (hpoint j).2⟩
     obtain ⟨j, hj⟩ := hex
-    exact Finset.prod_eq_zero (Finset.mem_univ j) (if_neg hj)
+    exact Finset.prod_eq_zero (Finset.mem_univ j) (ite_eq_right hj)
 
 private theorem cqTensorSum_weightedGHZ (p : ι → ℝ) (hp : ∀ a, 0 ≤ p a) (n : ℕ) [NeZero n] :
     cqTensorSum (blocks (densityAB (L := fun _ : Fin 3 => ι) (weightedGHZ p))) n =
@@ -177,7 +178,7 @@ private theorem cqTensorSum_weightedGHZ (p : ι → ℝ) (hp : ∀ a, 0 ≤ p a)
   · subst v
     rw [Matrix.diagonal_apply_eq]
     by_cases hw : w = (fun _ => w 0)
-    · rw [if_pos hw]
+    · rw [ite_eq_left hw]
       calc
         _ = ∑ a : ι, if w 0 = a then (p a : ℂ) ^ n else 0 := by
           apply Finset.sum_congr rfl
@@ -187,16 +188,16 @@ private theorem cqTensorSum_weightedGHZ (p : ι → ℝ) (hp : ∀ a, 0 ≤ p a)
               fun h => hw.trans (congrArg (fun b : ι => fun _ : Fin n => b) h)⟩
           simp only [and_self, hconst]
         _ = _ := Fintype.sum_ite_eq (w 0) (fun a => (p a : ℂ) ^ n)
-    · rw [if_neg hw]
+    · rw [ite_eq_right hw]
       apply Finset.sum_eq_zero
       intro a _
-      apply if_neg
+      apply ite_eq_right
       intro h
       exact hw (h.1.trans (congrArg (fun b : ι => fun _ : Fin n => b) (congrFun h.1 0).symm))
   · rw [Matrix.diagonal_apply_ne _ hwv]
     apply Finset.sum_eq_zero
     intro a _
-    exact if_neg (fun h => hwv (h.1.trans h.2.symm))
+    exact ite_eq_right (fun h => hwv (h.1.trans h.2.symm))
 
 /-- The tripartite moment has one term `(p a)^(n*n)` per constant label. -/
 theorem E_three_weightedGHZ (n : ℕ) [NeZero n] (p : ι → ℝ) (hp : ∀ a, 0 ≤ p a) :
@@ -209,8 +210,8 @@ theorem E_three_weightedGHZ (n : ℕ) [NeZero n] (p : ι → ℝ) (hp : ∀ a, 0
       intro w _
       rw [Pi.pow_apply]
       by_cases hw : w = (fun _ => w 0)
-      · simp only [if_pos hw, pow_mul]
-      · simp only [if_neg hw, zero_pow (NeZero.ne n)]
+      · simp only [ite_eq_left hw, pow_mul]
+      · simp only [ite_eq_right hw, zero_pow (NeZero.ne n)]
     _ = _ := sum_constant_strings (0 : Fin n) (fun a => (p a : ℂ) ^ (n * n))
 
 private theorem densityA_weightedGHZ (p : ι → ℝ) (hp : ∀ a, 0 ≤ p a) :
@@ -240,7 +241,7 @@ private theorem densityB_weightedGHZ (p : ι → ℝ) (hp : ∀ a, 0 ≤ p a) :
   · rw [Matrix.diagonal_apply_ne _ h]
     apply Finset.sum_eq_zero
     intro a _
-    exact if_neg (fun ha => h (ha.1.trans ha.2.symm))
+    exact ite_eq_right (fun ha => h (ha.1.trans ha.2.symm))
 
 /-- All three merged replica moments are the same power sum of the weights. -/
 theorem E_two_all_mergers_weightedGHZ (n : ℕ) [NeZero n] (p : ι → ℝ) (hp : ∀ a, 0 ≤ p a) :
