@@ -11,13 +11,15 @@ internal sealed class RepresentationAutomorphismRefutationDocument : IScribeDocu
     private const string Shared = Directory + "TightPAlgebraHopfRefutation.";
     private static readonly LibraryNoteRef Survey =
         LibraryNoteRef.Create("D5/L/QuadraticForms/kaygorodov2026evolution");
+    private static readonly LibraryNoteRef Representations =
+        LibraryNoteRef.Create("D5/L/QuadraticForms/cabreracasado2024hopf");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A perfect evolution algebra with nontrivial automorphisms admits no faithful representation.",
         H("Automorphisms and faithful representations in Question 38"),
         Blocks(
-            Paragraph(Text("The representation law of §4 uses the four coefficients of "),
-                Ref(Shared + "Coeff"), Text(" and the shared product "), Ref(Shared + "pProduct"),
+            Paragraph(Text("The representation law of §4 uses four coefficients and the shared product "),
+                Ref(Shared + "pProduct"),
                 Text(". The map s.hom is the multiplicative linear involution.")),
             new DocumentBlock.DisplayFormula(RepresentationProduct()),
             DescribeNode("TrivialAut", TrivialAutFormula(),
@@ -25,14 +27,14 @@ internal sealed class RepresentationAutomorphismRefutationDocument : IScribeDocu
                 AssessedProvenance.FromRepo(), DescribeRole.Definition),
             DescribeNode("NoFaithfulRepresentation", NoFaithfulRepresentationFormula(),
                 "The target ranges over all associative commutative K-algebras in Type 0, including nonunital, nonreduced and infinite-dimensional ones. The representation law holds for every ordered pair of source elements.",
-                AssessedProvenance.FromRepo(), DescribeRole.Definition),
+                AssessedProvenance.FromRepo(Representations), DescribeRole.Definition),
             DescribeNode("claim", Equal(Name("claim"), ClaimBody()),
                 "Question 38 asks “Is Aut(A)=1 equivalent to the non-existence of faithful associative commutative representations?” The source field and space are in Type 0. The conditions on μ require a natural basis and that the span of all products be the whole space.",
                 AssessedProvenance.FromLiterature(Survey), DescribeRole.Definition,
                 Seq(Name("claim"), Sp, Colon, Sp, Name("Prop"))),
             DescribeNode("result", Seq(Neg, Sp, Name("claim")),
                 "Over 𝔽₂ take a natural basis e₀, e₁, f with e₀² = e₀, e₁² = e₁ and f² = e₀ + e₁ + f. The squares span the space. Swapping e₀ and e₁ and fixing f is a nonidentity multiplicative linear automorphism. The subalgebra on x = e₀ + e₁ and y = f has x² = x, y² = x + y and xy = yx = 0. This is the A₃,₁ obstruction of Cabrera Casado et al., Theorem 3.10. For every coefficient quadruple the corresponding image equations force the image of x to vanish, which contradicts injectivity.",
-                AssessedProvenance.FromRepo(Survey), DescribeRole.Theorem))));
+                AssessedProvenance.FromRepo(Survey, Representations), DescribeRole.Theorem))));
 
     private static DocumentBlock DescribeNode(string name, Formula formula, string prose,
         AssessedProvenance provenance, DescribeRole role, Formula? type = null) => Describe.Lean(
@@ -84,7 +86,8 @@ internal sealed class RepresentationAutomorphismRefutationDocument : IScribeDocu
         var law = All(A, V, All(C, V,
             Equal(App(Rho, App(Mu, A, C)), Named("pProduct", P, S, App(Rho, A), App(Rho, C)))));
         var injective = App(Seq(Name("Function"), Dot, Name("Injective")), Rho);
-        var excluded = All(P, Named("Coeff", K), All(S, Named("Involution", K, B),
+        var coefficients = Seq(Named("Fin", D(4)), Sp, To, Sp, K);
+        var excluded = All(P, coefficients, All(S, Named("Involution", K, B),
             All(Rho, LMap(V, B), Imp(injective, Imp(law, Name("False"))))));
         var targets = All(B, SmallType, Instance(Named("NonUnitalCommRing", B),
             Instance(Named("Module", K, B), Instance(Named("IsScalarTower", K, B, B),

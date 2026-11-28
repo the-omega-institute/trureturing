@@ -24,7 +24,7 @@ namespace D5.S3.QuadraticForms.EvolutionAlgebras.RepresentationAutomorphismRefut
 
 open DerivationAnnihilatorObstruction (IsEvolutionAlgebra)
 open DerivationAnnihilatorObstruction.Annihilator (square)
-open TightPAlgebraHopfRefutation (Coeff Involution pProduct)
+open TightPAlgebraHopfRefutation (Involution pProduct)
 
 /-- The four terms in the representation law, with the starred arguments explicit. -/
 private def fourTerm {K B : Type*} [SMul K B] [Mul B] [Add B]
@@ -32,7 +32,7 @@ private def fourTerm {K B : Type*} [SMul K B] [Mul B] [Add B]
   l • (X * Y) + m • (X * T) + n • (Z * Y) + r • (Z * T)
 
 private theorem pProduct_expansion {K B : Type} [Field K] [NonUnitalCommRing B] [Module K B]
-    (p : Coeff K) (s : Involution K B) (X Y : B) :
+    (p : Fin 4 → K) (s : Involution K B) (X Y : B) :
     pProduct p s X Y = fourTerm (p 0) (p 1) (p 2) (p 3) X (s.hom X) Y (s.hom Y) :=
   rfl
 
@@ -46,7 +46,7 @@ def NoFaithfulRepresentation {K : Type} {V : Type*} [Field K] [AddCommGroup V] [
     (μ : V →ₗ[K] V →ₗ[K] V) : Prop :=
   ∀ (B : Type) [NonUnitalCommRing B] [Module K B]
     [IsScalarTower K B B] [SMulCommClass K B B]
-    (p : Coeff K) (s : Involution K B) (ρ : V →ₗ[K] B), Function.Injective ρ →
+    (p : Fin 4 → K) (s : Involution K B) (ρ : V →ₗ[K] B), Function.Injective ρ →
     (∀ a b, ρ (μ a b) = pProduct p s (ρ a) (ρ b)) → False
 
 /-- The proposed equivalence for perfect finite-dimensional evolution algebras. -/
@@ -191,7 +191,7 @@ private theorem fourTerm_swap {K R : Type*} [SMul K R] [Mul R] [AddCommMonoid R]
   abel
 
 /-- The A₃,₁ obstruction of Cabrera Casado et al., Theorem 3.10, over 𝔽₂. -/
-private theorem obstruction (p : Coeff 𝔽) (s : Involution 𝔽 B) (X Y : B)
+private theorem obstruction (p : Fin 4 → 𝔽) (s : Involution 𝔽 B) (X Y : B)
     (hX : pProduct p s X X = X) (hY : pProduct p s Y Y = X + Y)
     (hXY : pProduct p s X Y = 0) (hYX : pProduct p s Y X = 0) : X = 0 := by
   have star_p (U V : B) :
