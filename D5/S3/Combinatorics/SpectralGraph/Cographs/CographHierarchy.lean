@@ -765,7 +765,7 @@ private theorem cut_connected_of_kind {V : Type} {G : SimpleGraph V} {kind : Opt
   cases t with
   | leaf v hv =>
     letI : Subsingleton V := ⟨fun x y => (hv x).trans (hv y).symm⟩
-    exact { preconnected := fun x y => by rw [Subsingleton.elim y x]; exact Reachable.rfl
+    exact { preconnected := fun x y => by rw [Subsingleton.elim y x]
             nonempty := ⟨v⟩ }
   | node sign arity kinds alt child =>
     letI : Nonempty V := by
@@ -1030,39 +1030,25 @@ private theorem classHierarchy_occurs_iff {n : ℕ} (hn : 2 ≤ n)
       CodeOccurs pattern (canonicalCotree G).hierarchyCode
     exact (canonicalCotree G).hierarchy_occurs_iff_codeOccurs pattern
 
-set_option maxHeartbeats 600000 in
-open Classical in
-/-- A seven-leaf forbidden hierarchy bounds the singleton Laplacian fibers
-within both the full unlabeled population and its connected subtype. -/
-theorem seven_leaf_singleton_bounds :
-    ∃ pattern : HierarchyClass 7, ∀ n : ℕ, 2 ≤ n →
-      Nat.card (SingletonLapFiber (@classConnected n)) ≤ Nat.card (AvoidingHierarchy pattern.val n) ∧
-      Nat.card (SingletonLapFiber (n := n) (fun _ => True)) ≤
-        2 * Nat.card (AvoidingHierarchy pattern.val n) := by
-  obtain ⟨A, B, hA, hB, hAd, hBd, hAB, hpoly⟩ :=
-    CographLaplacianPair.exists_disconnected_cograph_lapCospectral_pair
-  let t := (exists_cotree hA.not_pathGraph_four_isIndContained).some
-  have hk : rootKind A = some false := by
-    have hns : ¬ Subsingleton (Fin 7) := not_subsingleton_iff_nontrivial.mpr inferInstance
-    simp [rootKind, hns, hAd]
-  let a : Cotree A (some false) := hk ▸ t
-  refine ⟨⟨a.hierarchyCode, by simpa using a.hierarchy_leafGrading⟩, fun n hn => ?_⟩
-  letI : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+private theorem singleton_bounds_of_occurrence {n pattern : ℕ} (hn : 2 ≤ n)
+    (mate : ∀ c : CographClass n, CodeOccurs pattern (classHierarchyEquiv hn c).1.val →
+      ∃ d : CographClass n, d ≠ c ∧ classLapCharpoly d = classLapCharpoly c ∧
+        (classConnected d ↔ classConnected c)) :
+    Nat.card (SingletonLapFiber (@classConnected n)) ≤ Nat.card (AvoidingHierarchy pattern n) ∧
+    Nat.card (SingletonLapFiber (n := n) (fun _ => True)) ≤
+      2 * Nat.card (AvoidingHierarchy pattern n) := by
   let e := classHierarchyEquiv hn
   have avoiding (population : CographClass n → Prop)
       (closed : ∀ c d, (classConnected d ↔ classConnected c) → population c → population d)
-      (c : SingletonLapFiber population) : ¬ CodeOccurs a.hierarchyCode (e c.val).1.val := by
+      (c : SingletonLapFiber population) : ¬ CodeOccurs pattern (e c.val).1.val := by
     intro ho
-    have hoc : classHierarchyOccurs a.hierarchyCode c.val :=
-      (classHierarchy_occurs_iff hn a.hierarchyCode c.val).mpr ho
-    obtain ⟨d, hne, heq, hc⟩ :=
-      exists_class_mate_of_hierarchy_occurs (n := n) a hB hAd hBd hAB hpoly c.val hoc
+    obtain ⟨d, hne, heq, hc⟩ := mate c.val ho
     exact hne (c.property.2 d (closed c.val d hc c.property.1) heq)
   let f (c : SingletonLapFiber (@classConnected n)) :
-      AvoidingHierarchy a.hierarchyCode n :=
+      AvoidingHierarchy pattern n :=
     ⟨(e c.val).1, avoiding _ (fun _ _ hc => hc.mpr) c⟩
   let g (c : SingletonLapFiber (n := n) (fun _ => True)) :
-      AvoidingHierarchy a.hierarchyCode n × Bool :=
+      AvoidingHierarchy pattern n × Bool :=
     (⟨(e c.val).1, avoiding _ (fun _ _ _ _ => trivial) c⟩, (e c.val).2)
   have hf : Function.Injective f := by
     intro c d h
@@ -1080,6 +1066,41 @@ theorem seven_leaf_singleton_bounds :
   refine ⟨Nat.card_le_card_of_injective f hf, ?_⟩
   have h := Nat.card_le_card_of_injective g hg
   rwa [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool, Nat.mul_comm] at h
+
+open Classical in
+private theorem singleton_bounds_of_pair {P : Type} [Fintype P] [Nonempty P]
+    {A B : SimpleGraph P} (a : Cotree A (some false))
+    (hB : B.IsP4Free) (hAd : ¬A.Connected) (hBd : ¬B.Connected)
+    (hAB : ¬Nonempty (A ≃g B)) (hpoly : (A.lapMatrix ℤ).charpoly = (B.lapMatrix ℤ).charpoly)
+    {n : ℕ} (hn : 2 ≤ n) :
+    Nat.card (SingletonLapFiber (@classConnected n)) ≤
+      Nat.card (AvoidingHierarchy a.hierarchyCode n) ∧
+    Nat.card (SingletonLapFiber (n := n) (fun _ => True)) ≤
+      2 * Nat.card (AvoidingHierarchy a.hierarchyCode n) := by
+  let : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+  apply singleton_bounds_of_occurrence hn
+  intro c hc
+  have ho := (classHierarchy_occurs_iff hn a.hierarchyCode c).mpr hc
+  exact exists_class_mate_of_hierarchy_occurs (n := n) (A := A) (B := B)
+    a hB hAd hBd hAB hpoly c ho
+
+open Classical in
+/-- A seven-leaf forbidden hierarchy bounds the singleton Laplacian fibers
+within both the full unlabeled population and its connected subtype. -/
+theorem seven_leaf_singleton_bounds :
+    ∃ pattern : HierarchyClass 7, ∀ n : ℕ, 2 ≤ n →
+      Nat.card (SingletonLapFiber (@classConnected n)) ≤ Nat.card (AvoidingHierarchy pattern.val n) ∧
+      Nat.card (SingletonLapFiber (n := n) (fun _ => True)) ≤
+        2 * Nat.card (AvoidingHierarchy pattern.val n) := by
+  obtain ⟨A, B, hA, hB, hAd, hBd, hAB, hpoly⟩ :=
+    CographLaplacianPair.exists_disconnected_cograph_lapCospectral_pair
+  let t := (exists_cotree hA.not_pathGraph_four_isIndContained).some
+  have hk : rootKind A = some false := by
+    have hns : ¬ Subsingleton (Fin 7) := not_subsingleton_iff_nontrivial.mpr inferInstance
+    simp [rootKind, hns, hAd]
+  let a : Cotree A (some false) := hk ▸ t
+  refine ⟨⟨a.hierarchyCode, by simpa using a.hierarchy_leafGrading⟩, fun n hn => ?_⟩
+  exact singleton_bounds_of_pair (A := A) (B := B) a hB hAd hBd hAB hpoly hn
 
 private def binaryHierarchy {j k : ℕ} (a : HierarchyClass j) (b : HierarchyClass k) :
     HierarchyClass (j + k) := by
