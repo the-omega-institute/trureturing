@@ -101,6 +101,25 @@ internal sealed class Q9InactiveContactFibreDocument : IScribeDocumentDefinition
                     Paragraph(Text("At four and five holes, the excess configurations contain an eight- or ten-cycle whose signed product is negative. The common-neighbour count handles smaller hole counts. The spectral bound at six holes and the degree bound at larger hole counts complete the bound of five times the number of holes minus six."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("q9-fibre-star-outside-incidence"),
+                DeclarationHandle.Create(Placement + "Q9FibreStarIncidence.fibre_star_outside_incidence"),
+                H("Neighbours of a cubic fibre supply holes outside the centre support"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Translate the holes from each of the four neighbouring fibres back to the opposite parity bank of the centre. The transferred holes over occupied centre points count exactly one plus the free degree at each such point.")),
+                    Paragraph(Text("A selected transverse neighbour leaves at least three free holes because it already uses one edge to return to the centre. Removing the holes over occupied centre points leaves at least as many hole incidences as the original centre point has transverse neighbours.")),
+                    Paragraph(Text("Two distinct holes share at most two neighbours in the free cube. This bounds the column count by five and by one less than the number of holes in that fibre. The two counts yield a weighted hole inequality and a pointwise constraint on the possible transverse degree."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-six-pure-star-obstruction"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9StarDeficitArithmetic.no_pure_star"),
+                H("Six pure fibres cannot contain a pure centre with four pure neighbours"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The centre and its four neighbours leave one other pure fibre. The total pure holes are at most twenty-seven, and the pure fibres must contribute at least sixty-five free edges.")),
+                    Paragraph(Text("The incidence inequality and exposed edge caps bound the integer search. Five unordered hole profiles satisfy the two aggregate tests. For each profile the pointwise transverse-degree bound forces a centre edge count above the available upper bound."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("q9-triangle-complement-mixed-fibre-deficits"),
                 DeclarationHandle.Create(Placement + "Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits"),
                 H("Five and six pure fibres constrain the mixed fibres"),
@@ -108,8 +127,8 @@ internal sealed class Q9InactiveContactFibreDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("The 258 vertices contribute 129 points on the chosen parity and 215 edges in the five free directions. Count each pure fibre against sixteen possible points. Count each mixed fibre against six points and fifteen free edges.")),
                     Paragraph(Text("Five times the total mixed occupancy deficit plus the mixed edge deficit is at most twelve with five pure fibres. All eleven mixed fibres contain at least five points on the chosen parity because a four-point fibre would cost two points and three edges.")),
-                    Paragraph(Text("A pure fibre facing an opposite mixed bank of size five has at least eight holes and lacks five opposite-parity neighbours. At eight occupied points the absence of squares and hexagons caps the free edges at thirteen. At seven occupied points the same local calculation gives eighteen. This improves the exposed edge budget by twenty-one. The five-pure budget excludes such an exposure. With six pure fibres, the weighted mixed deficits plus twenty-one per such exposure are at most forty-one. Each missing mixed vertex beyond the first in its fibre also costs at least three edges. When the weighted deficits and penalties reach thirty-five, a pure fibre has four pure neighbours.")),
-                    Paragraph(Text("At a centre with four pure neighbours, the cubic degree constraints on both parities give seven times the total number of neighbour holes at least twelve times the occupied centre bank. One count assigns three hole incidences to each edge leaving the centre. The other count groups the same incidences by the centre's opposite parity and uses its remaining transverse degree. With total mixed occupancy deficit at least four, the centre would have at least nine holes, leaving too little edge capacity across the six pure fibres. The weighted deficit bound in that range is thirty-four."))),
+                    Paragraph(Text("A pure fibre facing an opposite mixed bank of size five has at least eight holes and lacks five opposite-parity neighbours. This improves the exposed edge budget by twenty-one. The five-pure budget excludes such an exposure. In the six-pure case, each missing mixed vertex beyond the first in its fibre costs at least three edges.")),
+                    Paragraph(Text("The pure-centre obstruction forces every pure fibre to have a mixed neighbour. With six pure fibres, five times the mixed occupancy deficit plus the mixed edge deficit and twenty-one per large exposure is therefore at most thirty-four."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("q9-six-pure-capacity"),
