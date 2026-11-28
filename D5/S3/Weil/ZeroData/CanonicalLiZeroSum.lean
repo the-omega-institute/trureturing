@@ -84,9 +84,13 @@ private theorem kernel_collapse (q r x z : ℂ)
   have hprod : (1 - q * z) * (1 - r * z) ≠ 0 := by rwa [he]
   have hq := (mul_ne_zero_iff.mp hprod).1
   have hr := (mul_ne_zero_iff.mp hprod).2
+  apply (eq_div_iff (mul_ne_zero hz hd)).2
   rw [← he]
-  field_simp [hz, hq, hr]
-  linear_combination -(1 + z) * hs + 2 * z * hp
+  linear_combination
+    2 * (1 - q * z) * (1 - r * z) * (inv_mul_cancel₀ hz) -
+    q * (1 - z) * (1 - r * z) * (inv_mul_cancel₀ hq) -
+    r * (1 - z) * (1 - q * z) * (inv_mul_cancel₀ hr) -
+    (1 + z) * hs + 2 * z * hp
 
 private theorem gamma_product (Z : ZeroData) (k : ℕ) :
     Z.zero k * (1 - Z.zero k) = (Z.gamma k) ^ 2 + 1 / 4 := by
@@ -94,6 +98,7 @@ private theorem gamma_product (Z : ZeroData) (k : ℕ) :
   simp only [D5.S3.Weil.Convention.criticalAbscissa]
   ring_nf
   norm_num [Complex.I_sq]
+  ring
 
 private theorem inverse_product_bound (Z : ZeroData) (k : ℕ)
     (hk : 2 ≤ ‖Z.gamma k‖) :
@@ -114,7 +119,8 @@ private theorem inverse_product_bound (Z : ZeroData) (k : ℕ)
   constructor
   · apply (div_le_iff₀ hDp).mpr
     nlinarith
-  · rw [div_le_div_iff₀ hDp (by positivity), Complex.normSq_eq_norm_sq]
+  · rw [div_le_div_iff₀ hDp (by nlinarith [Complex.normSq_nonneg (Z.gamma k)]),
+      Complex.normSq_eq_norm_sq]
     nlinarith
 
 private theorem collapsed_kernel_bound (x z : ℂ) (hx : ‖x‖ ≤ 1 / 2)
@@ -158,11 +164,10 @@ private theorem kernel_tail_bound (Z : ZeroData) (k : ℕ) (hk : 2 ≤ ‖Z.gamm
   have hx := inverse_product_bound Z k hk
   have hbound := collapsed_kernel_bound x z hx.1 hz
   have hrel := ratio_relations (Z.zero k) (zero_ne Z k).1 (zero_ne Z k).2
-  simp only [ratio] at hrel
   have hz0 : 1 - z ≠ 0 := by
     intro he
     have he' : z = 1 := (sub_eq_zero.mp he).symm
-    simp [he'] at hz
+    norm_num [he'] at hz
   rw [kernel, kernel_collapse _ _ x z hrel.1 hrel.2 hz0 hbound.1,
     norm_mul, norm_div, Complex.norm_natCast]
   norm_num only [norm_ofNat]
@@ -227,6 +232,7 @@ private theorem kernel_hasSum (Z : ZeroData) (z : ℂ) (hz : 1 - z ≠ 0)
   have hp : s - Z.zero k ≠ 0 := by
     intro he
     apply hs
+    change xiReading s = 0
     rw [sub_eq_zero.mp he]
     exact (D5.S3.Analytic.ShiftedXiPoisson.ShiftedPoissonSemigroup.xiReading_eq_zero_iff_nontrivial
       _).mpr (zeroEquiv Z k).property
@@ -236,8 +242,29 @@ private theorem kernel_hasSum (Z : ZeroData) (z : ℂ) (hz : 1 - z ≠ 0)
     rw [sub_eq_zero.mp he]
     exact (D5.S3.Analytic.ShiftedXiPoisson.ShiftedPoissonSemigroup.xiReading_eq_zero_iff_nontrivial
       _).mpr (zeroEquiv Z k).property
+  have hA : z - z * Z.zero k + Z.zero k ≠ 0 := by
+    have he : z - z * Z.zero k + Z.zero k =
+        Z.zero k * (1 - ratio (Z.zero k) * z) := by
+      dsimp [ratio]
+      field_simp [h0]
+      <;> ring
+    rw [he]
+    exact mul_ne_zero h0 hq
+  have hB : 1 + z * Z.zero k - Z.zero k ≠ 0 := by
+    have he : 1 + z * Z.zero k - Z.zero k =
+        (1 - Z.zero k) * (1 - ratio (1 - Z.zero k) * z) := by
+      dsimp [ratio]
+      field_simp [h1]
+      <;> ring
+    rw [he]
+    exact mul_ne_zero h1 hr
+  have hC : -z + z * Z.zero k - Z.zero k ≠ 0 := by
+    have he : -z + z * Z.zero k - Z.zero k =
+        -(z - z * Z.zero k + Z.zero k) := by ring
+    rw [he]
+    exact neg_ne_zero.mpr hA
   dsimp [kernel, ratio, s] at *
-  field_simp [hz, h0, h1, hq, hr, hp, hm]
+  field_simp [hz, h0, h1, hq, hr, hp, hm, hA, hB, hC]
   <;> ring
 
 private theorem kernel_differentiable (Z : ZeroData) (k : ℕ) (U : Set ℂ)
@@ -249,7 +276,7 @@ private theorem kernel_differentiable (Z : ZeroData) (k : ℕ) (U : Set ℂ)
   have hq := (pole_factors Z k z h1 (hs z hzu)).1
   have hr := (pole_factors Z k z h1 (hs z hzu)).2
   apply DifferentiableAt.differentiableWithinAt
-  dsimp [kernel]
+  unfold kernel
   fun_prop
 
 private theorem geometric_derivative (a : ℂ) (d : ℕ) :
@@ -286,9 +313,10 @@ private theorem kernel_derivative (Z : ZeroData) (k d : ℕ) :
     simp [kernel]
   have hf : (d.factorial : ℂ) ≠ 0 := by exact_mod_cast d.factorial_ne_zero
   rw [he, iteratedDeriv_const_mul_field,
-    iteratedDeriv_fun_sub (((ha 1).const_mul 2).sub (ha (ratio (Z.zero k)))).contDiffAt
+    iteratedDeriv_fun_sub ((analyticAt_const.mul (ha 1)).sub
+      (ha (ratio (Z.zero k)))).contDiffAt
       (ha _).contDiffAt,
-    iteratedDeriv_fun_sub ((ha 1).const_mul 2).contDiffAt (ha _).contDiffAt,
+    iteratedDeriv_fun_sub (analyticAt_const.mul (ha 1)).contDiffAt (ha _).contDiffAt,
     iteratedDeriv_const_mul_field, geometric_derivative, geometric_derivative,
     geometric_derivative]
   simp only [one_pow]
@@ -298,9 +326,10 @@ private theorem kernel_derivative (Z : ZeroData) (k d : ℕ) :
 private theorem local_domain : ∃ r : ℝ, 0 < r ∧ r ≤ 1 / 4 ∧
     ∀ z ∈ Metric.ball (0 : ℂ) r, xiReading ((1 - z)⁻¹) ≠ 0 := by
   have hc : ContinuousAt (fun z : ℂ => xiReading ((1 - z)⁻¹)) 0 :=
-    xi_reading_differentiable.continuous.continuousAt.comp (by fun_prop)
+    xi_reading_differentiable.continuous.continuousAt.comp
+      ((continuousAt_const.sub continuousAt_id).inv₀ (by norm_num))
   have hne : xiReading ((1 - (0 : ℂ))⁻¹) ≠ 0 := by
-    simpa [xi_reading_endpoint_values.2]
+    simp [xi_reading_endpoint_values.2]
   obtain ⟨r, hr, he⟩ := Metric.eventually_nhds_iff.mp (hc.eventually_ne hne)
   refine ⟨min r (1 / 4), lt_min hr (by norm_num), min_le_right _ _, ?_⟩
   intro z hz
@@ -316,12 +345,12 @@ private theorem coefficient_hasSum (Z : ZeroData) (d : ℕ) :
   have hU : IsOpen U := Metric.isOpen_ball
   have hzero : (0 : ℂ) ∈ U := Metric.mem_ball_self hr
   have hzsmall (z : ℂ) (hz : z ∈ U) : ‖z‖ ≤ 1 / 4 := by
-    exact (by simpa [Metric.mem_ball, dist_zero_right] using hz : ‖z‖ < r).le.trans hrsmall
+    exact (by simpa [U, Metric.mem_ball, dist_zero_right] using hz : ‖z‖ < r).le.trans hrsmall
   have hz (z : ℂ) (hzu : z ∈ U) : 1 - z ≠ 0 := by
     intro he
     have he' : z = 1 := (sub_eq_zero.mp he).symm
     have h := hzsmall z hzu
-    simp [he'] at h
+    norm_num [he'] at h
   have hweight : Summable (fun k : ℕ =>
       (Z.multiplicity k : ℝ) / (1 + Complex.normSq (Z.gamma k))) := by
     have h := (zeroEquiv Z).summable_iff.mpr (Zeta23.WeilEF.zero_sum_inv_sq Zeta23.zetaSeam)
@@ -362,15 +391,18 @@ private theorem coefficient_hasSum (Z : ZeroData) (d : ℕ) :
         ih.deriv (Filter.Eventually.of_forall (hdn j)) hU
   have ht := ((hcn d).tendsto_at hzero).div_const (d.factorial : ℂ)
   rw [generator_taylor_coefficient] at ht
-  convert ht using 1
-  funext A
-  rw [show iteratedDeriv d (P A) 0 =
-      ∑ k ∈ A, iteratedDeriv d (kernel Z k) 0 by
-    apply iteratedDeriv_fun_sum
-    intro k _
-    exact ((hphi k).analyticAt (hU.mem_nhds hzero)).contDiffAt,
-    Finset.sum_div]
-  simp_rw [kernel_derivative]
+  have hfinite (A : Finset ℕ) : iteratedDeriv d (P A) 0 / (d.factorial : ℂ) =
+      ∑ k ∈ A, (Z.multiplicity k : ℂ) / 2 *
+        (2 - ratio (Z.zero k) ^ (d + 1) - ratio (1 - Z.zero k) ^ (d + 1)) := by
+    rw [show iteratedDeriv d (P A) 0 =
+        ∑ k ∈ A, iteratedDeriv d (kernel Z k) 0 by
+      apply iteratedDeriv_fun_sum
+      intro k _
+      exact ((hphi k).analyticAt (hU.mem_nhds hzero)).contDiffAt,
+      Finset.sum_div]
+    simp_rw [kernel_derivative]
+  change Tendsto _ atTop _
+  simpa only [hfinite] using ht
 
 /-- Every canonical Li coefficient is the absolutely convergent real sum over
 all actual nontrivial zeros, with their exact analytic multiplicities. -/
@@ -392,8 +424,8 @@ theorem canonical_li_eq_zero_real_sum (Z : ZeroData) (n : ℕ) :
       apply he.congr_fun
       intro k
       simp [ratio, f, Z.multiplicity_reflection, Z.zero_reflection,
-        Complex.mul_re, Complex.div_re]
-      <;> ring
+        Complex.mul_re]
+      ring
     have hv := he'.unique hav
     simpa only [add_self_div_two] using hv
 
