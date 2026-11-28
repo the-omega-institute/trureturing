@@ -107,6 +107,15 @@ class ScheduleTests(unittest.TestCase):
         self.assertTrue(all(len(group) == 8 for group in assignments))
         self.assertCountEqual([k for group in assignments for k in group], pending["units"])
 
+    def test_many_waiting_successors_do_not_force_single_unit_runners(self):
+        roots = 12
+        deps = [[] for _ in range(roots)] + [[i % roots] for i in range(120)]
+        plan, pending = example(deps, [])
+        schedule = controller.Schedule(plan, pending, {})
+        for first in range(0, roots, 4):
+            self.assertEqual(schedule.take(8, 1, slots=500), ("units", [key(k) for k in range(first, first + 4)]))
+        self.assertIsNone(schedule.take(8, 1))
+
     def test_more_than_64_concurrent_children_and_optional_active_bound(self):
         plan, pending = example([[] for _ in range(140)], [[n] for n in range(140)])
         for limit in (None, 7):

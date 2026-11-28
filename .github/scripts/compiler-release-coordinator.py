@@ -95,20 +95,24 @@ class Schedule:
         runners = math.ceil(len(self.waiting) / unit_size)
         if slots is not None:
             runners = min(runners, slots)
-        roots = min(unit_size, math.ceil(len(ready) / runners))
-        selected = ready[:roots]
-        available = self.done.union(selected)
-        # Follow single-successor paths on the same runner. At a fork, release the
-        # parent's receipt so its children can start on different runners.
-        for parent in selected:
-            if len(selected) == unit_size:
+        # Amortize setup over at least half a batch when enough work is ready.
+        # Continue an unbranched dependency path up to the full batch size.
+        target = min(unit_size, max((unit_size + 1) // 2, math.ceil(len(ready) / runners)))
+        selected = []
+        available = self.done.copy()
+        for root in ready:
+            key = root
+            while True:
+                selected.append(key)
+                available.add(key)
+                children = self.successors[key]
+                if len(selected) == unit_size or len(children) != 1:
+                    break
+                key = children[0]
+                if key not in self.waiting or key in available or not available.issuperset(self.units[key]["deps"]):
+                    break
+            if len(selected) >= target:
                 break
-            children = self.successors[parent]
-            if len(children) == 1:
-                child = children[0]
-                if child in self.waiting and child not in available and available.issuperset(self.units[child]["deps"]):
-                    selected.append(child)
-                    available.add(child)
         self.waiting.difference_update(selected)
         return "units", selected
 
