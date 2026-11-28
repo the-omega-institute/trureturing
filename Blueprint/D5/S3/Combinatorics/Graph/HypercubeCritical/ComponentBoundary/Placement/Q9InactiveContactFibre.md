@@ -162,9 +162,9 @@ Two distinct holes share at most two neighbours in the free cube. This bounds th
 
 **Theorem 1.12 (Six pure fibres cannot contain a pure centre with four pure neighbours).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9StarDeficitArithmetic.no_pure_star`
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9StarDeficitArithmetic.no_pure_star`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9StarDeficitArithmetic.no_pure_star` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9StarDeficitArithmetic.no_pure_star` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -221,7 +221,7 @@ Nine or more mixed patterns leave room for at most one pure pattern whose entire
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_axis_hole_linear_bound`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_pure_forces_eleven_mixed`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.six_pure_fibre_capacity`
-- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9StarDeficitArithmetic.no_pure_star`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9StarDeficitArithmetic.no_pure_star`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator](Q9MinimumDistanceOperator.md)
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9TightDistanceTwoCenter](Q9TightDistanceTwoCenter.md)
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/HuangUnitSupportGap](../../HuangUnitSupportGap.md)
