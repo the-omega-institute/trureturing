@@ -18,7 +18,7 @@ namespace D5.S3.Weil.Separator.WeilExteriorSupportEnergy
 open MeasureTheory Set
 open D5.S3.Weil.TestFunctions
 open D5.S3.Weil.ZetaGamma.ArchimedeanJumpDecomposition
-open scoped ENNReal ComplexConjugate
+open scoped NNReal ENNReal ComplexConjugate
 
 open private integrable_normSq integrable_correlation
   translation_energy_nonnegative from

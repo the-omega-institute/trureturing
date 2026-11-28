@@ -9,7 +9,7 @@
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.MeasureTheory.Group.LIntegral
-import Mathlib.Analysis.Complex.Norm
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 import OmegaBuild.Commands
 
 /-!
@@ -25,7 +25,7 @@ to arbitrary antitone radial kernels.
 compile_only_with_mathlib
 
 open MeasureTheory Set
-open scoped ENNReal
+open scoped NNReal ENNReal
 
 namespace D5.S3.Weil.TestFunctions.ExteriorDirichletEnergy
 
@@ -52,8 +52,8 @@ private theorem complement_swap {α : Type*} [MeasurableSpace α] (μ : Measure 
     (∫⁻ y in Iᶜ, g y ∂μ) ≤ ∫⁻ y in Sᶜ, g y ∂μ := by
   have hQ : μ (I ∩ S) ≠ ∞ := ne_top_of_le_ne_top hfinite (measure_mono inter_subset_left)
   have hB : μ (S \ I) ≤ μ (I \ S) := by
-    have hAeq : I \ S = I \ (I ∩ S) := by ext y; simp only [mem_diff, mem_inter_iff]; tauto
-    have hBeq : S \ I = S \ (I ∩ S) := by ext y; simp only [mem_diff, mem_inter_iff]; tauto
+    have hAeq : I \ S = I \ (I ∩ S) := by ext y; simp only [mem_sdiff, mem_inter_iff]; tauto
+    have hBeq : S \ I = S \ (I ∩ S) := by ext y; simp only [mem_sdiff, mem_inter_iff]; tauto
     rw [hAeq, hBeq,
       measure_sdiff inter_subset_left (hI.inter hS).nullMeasurableSet hQ,
       measure_sdiff inter_subset_right (hI.inter hS).nullMeasurableSet hQ]
@@ -62,22 +62,22 @@ private theorem complement_swap {α : Type*} [MeasurableSpace α] (μ : Measure 
     calc
       _ ≤ ∫⁻ _y in S \ I, c ∂μ := setLIntegral_mono' (hS.diff hI) fun y hy => hout y hy.2
       _ = c * μ (S \ I) := setLIntegral_const _ _
-      _ ≤ c * μ (I \ S) := mul_le_mul_left' hB c
+      _ ≤ c * μ (I \ S) := mul_le_mul_of_nonneg_left hB (zero_le c)
       _ = ∫⁻ _y in I \ S, c ∂μ := (setLIntegral_const _ _).symm
       _ ≤ _ := setLIntegral_mono' (hI.diff hS) fun y hy => hin y hy.1
   have hIc : Iᶜ = (S \ I) ∪ (Iᶜ \ S) := by
     ext y
-    simp only [mem_compl_iff, mem_union, mem_diff]
+    simp only [mem_compl_iff, mem_union, mem_sdiff]
     tauto
   have hSc : Sᶜ = (I \ S) ∪ (Iᶜ \ S) := by
     ext y
-    simp only [mem_compl_iff, mem_union, mem_diff]
+    simp only [mem_compl_iff, mem_union, mem_sdiff]
     tauto
   have hd1 : Disjoint (S \ I) (Iᶜ \ S) := by rw [disjoint_left]; intro y hy hz; exact hz.2 hy.1
   have hd2 : Disjoint (I \ S) (Iᶜ \ S) := by rw [disjoint_left]; intro y hy hz; exact hz.1 hy.1
   rw [hIc, hSc, lintegral_union (hI.compl.diff hS) hd1,
     lintegral_union (hI.compl.diff hS) hd2]
-  exact add_le_add_right hCompare _
+  exact add_le_add hCompare le_rfl
 
 /-- No support of a prescribed length removes more radial mass than the
 interval centered at the observation point. No finite kernel integral is assumed. -/
@@ -140,7 +140,9 @@ theorem twice_exterior_le_energy (κ : ℝ≥0 → ℝ≥0∞) (hκ : Measurable
       ((Complex.continuous_normSq.measurable.comp ((hf.comp measurable_fst).sub
         (hf.comp measurable_snd))).ennreal_ofReal)
   have hSym (x y : ℝ) : F x y = F y x := by
-    simp only [F, radial, nnnorm_sub_rev, normSq_sub_swap]
+    dsimp only [F, radial]
+    rw [show ‖y - x‖₊ = ‖x - y‖₊ from Subtype.ext (norm_sub_rev y x),
+      normSq_sub_swap (f x) (f y)]
   have hCross : (∫⁻ x in Sᶜ, ∫⁻ y in S, F x y) = ∫⁻ x in S, ∫⁻ y in Sᶜ, F x y := by
     rw [lintegral_lintegral_swap hFm.aemeasurable]
     apply lintegral_congr
@@ -188,8 +190,9 @@ theorem radial_energy_lower (κ : ℝ≥0 → ℝ≥0∞) (hκ : Antitone κ)
       rw [lintegral_mul_const (tail κ r) hm, hmass, mul_comm (mass f)]
     _ ≤ 2 * (∫⁻ x in S, ENNReal.ofReal (Complex.normSq (f x)) *
         ∫⁻ y in Sᶜ, radial κ x y) := by
-      apply mul_le_mul_left'
-      exact lintegral_mono fun x => mul_le_mul_left' (radial_complement_lower κ hκ S hS x r hvol) _
+      exact mul_le_mul_of_nonneg_left
+        (lintegral_mono fun x => mul_le_mul_of_nonneg_left
+          (radial_complement_lower κ hκ S hS x r hvol) (zero_le _)) (zero_le _)
     _ ≤ _ := twice_exterior_le_energy κ hκ.measurable f hf S hS hsupp
 
 end

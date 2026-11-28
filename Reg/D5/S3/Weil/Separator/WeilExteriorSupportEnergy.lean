@@ -18,7 +18,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Weil.TestFunctions
 open _root_.D5.S3.Weil.Separator.WeilExteriorSupportEnergy
 open _root_.D5.S3.Weil.ZetaGamma.ArchimedeanJumpDecomposition
-open scoped ENNReal
+open scoped NNReal ENNReal
 
 abbrev signature := Reg.D5.S3.Weil.Separator.WeilSmallSupportCoercive.signature
 
