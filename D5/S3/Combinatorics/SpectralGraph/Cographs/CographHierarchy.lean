@@ -1072,7 +1072,7 @@ open Classical in
 private theorem singleton_bounds_of_pair {P : Type} [Fintype P] [Nonempty P]
     {A B : SimpleGraph P} (a : Cotree A (some false))
     (hB : B.IsP4Free) (hAd : ¬A.Connected) (hBd : ¬B.Connected)
-    (hAB : ¬Nonempty (A ≃g B)) (hpoly : (A.lapMatrix ℤ).charpoly = (B.lapMatrix ℤ).charpoly)
+    (hAB : ¬Nonempty (A ≃g B)) (hpoly : lapCharpoly A = lapCharpoly B)
     {n : ℕ} (hn : 2 ≤ n) :
     Nat.card (SingletonLapFiber (@classConnected n)) ≤
       Nat.card (AvoidingHierarchy a.hierarchyCode n) ∧
@@ -1082,6 +1082,7 @@ private theorem singleton_bounds_of_pair {P : Type} [Fintype P] [Nonempty P]
   apply singleton_bounds_of_occurrence hn
   intro c hc
   have ho := (classHierarchy_occurs_iff hn a.hierarchyCode c).mpr hc
+  rw [lapCharpoly_eq A, lapCharpoly_eq B] at hpoly
   exact exists_class_mate_of_hierarchy_occurs (n := n) (A := A) (B := B)
     a hB hAd hBd hAB hpoly c ho
 
@@ -1089,7 +1090,7 @@ open Classical in
 private theorem exists_pattern_of_pair {P : Type} [Fintype P] [Nonempty P] [Nontrivial P]
     {A B : SimpleGraph P}
     (hA : A.IsP4Free) (hB : B.IsP4Free) (hAd : ¬ A.Connected) (hBd : ¬ B.Connected)
-    (hAB : ¬ Nonempty (A ≃g B)) (hpoly : (A.lapMatrix ℤ).charpoly = (B.lapMatrix ℤ).charpoly) :
+    (hAB : ¬ Nonempty (A ≃g B)) (hpoly : lapCharpoly A = lapCharpoly B) :
     ∃ p : HierarchyClass (Nat.card P), ∀ n : ℕ, 2 ≤ n →
       Nat.card (SingletonLapFiber (@classConnected n)) ≤ Nat.card (AvoidingHierarchy p.val n) ∧
       Nat.card (SingletonLapFiber (n := n) (fun _ => True)) ≤
@@ -1114,8 +1115,12 @@ theorem seven_leaf_singleton_bounds :
         2 * Nat.card (AvoidingHierarchy pattern.val n) := by
   obtain ⟨A, B, hA, hB, hAd, hBd, hAB, hpoly⟩ :=
     CographLaplacianPair.exists_disconnected_cograph_lapCospectral_pair
-  have h := exists_pattern_of_pair (P := Fin 7) (A := A) (B := B) hA hB hAd hBd hAB hpoly
-  rwa [Nat.card_fin] at h
+  have hp : lapCharpoly A = lapCharpoly B := by
+    rw [← @lapCharpoly_eq (Fin 7) _ A ?_ ?_, ← @lapCharpoly_eq (Fin 7) _ B ?_ ?_] at hpoly
+    exact hpoly
+  have h := exists_pattern_of_pair (P := Fin 7) (A := A) (B := B) hA hB hAd hBd hAB hp
+  rw [Nat.card_fin] at h
+  exact h
 
 private def binaryHierarchy {j k : ℕ} (a : HierarchyClass j) (b : HierarchyClass k) :
     HierarchyClass (j + k) := by

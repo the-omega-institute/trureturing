@@ -164,7 +164,7 @@ open Classical in
 def lapCharpoly [Fintype V] (G : SimpleGraph V) : Polynomial ℤ :=
   (G.lapMatrix ℤ).charpoly
 
-private theorem lapCharpoly_eq [Fintype V] (G : SimpleGraph V) [decEq : DecidableEq V]
+theorem lapCharpoly_eq [Fintype V] (G : SimpleGraph V) [decEq : DecidableEq V]
     [decAdj : DecidableRel G.Adj] : lapCharpoly G = (G.lapMatrix ℤ).charpoly := by
   cases Subsingleton.elim decEq (Classical.decEq V)
   cases Subsingleton.elim decAdj (fun u v => Classical.propDecidable (G.Adj u v))
