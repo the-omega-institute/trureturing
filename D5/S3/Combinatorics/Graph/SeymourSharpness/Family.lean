@@ -9,7 +9,7 @@
 module
 
 public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Family
-public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Functional
+public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Mstep
 
 /-! Minimum roots, exact directed distance, and finite reindexing of the cyclic block family. -/
 
@@ -57,9 +57,31 @@ theorem family_sharpness (q r : ℕ) [NeZero q] :
         intro w
         rw [hv]
         exact (minimum_iff q r w).1
-      obtain ⟨k,w,hk,hwalk,hgood⟩ := functional_minimum_root_bound
-        (fun i : Block r => i + 1) (internal q r) h₂ (fun _ => inferInstance)
-        hA hbalance v.1 v.2 hmin
+      have hwindow : iterateWindow (fun i : Block r => i + 1) 0 1 = cycle r := by
+        funext i j
+        apply propext
+        constructor
+        · rintro ⟨t,ht,htm,he⟩
+          have : t = 1 := by omega
+          simpa only [this,Function.iterate_one] using he
+        · intro he
+          exact ⟨1,by omega,by omega,he⟩
+      have hn : ∀ (i : Block r) t, 1 ≤ t → t ≤ 2 * 1 →
+          ((fun i : Block r => i + 1)^[t]) i ≠ i := by
+        intro i t ht htm
+        have : t = 1 ∨ t = 2 := by omega
+        rcases this with rfl | rfl
+        · change i + 1 ≠ i
+          intro he
+          apply h₂ i
+          rw [he,he]
+        · exact h₂ i
+      obtain ⟨k,w,hk,hwalk,hgood⟩ := mstep_minimum_root_bound
+        (fun i : Block r => i + 1) 1 (by omega) (internal q r) hn
+        (fun _ => inferInstance) hA hbalance v.1 v.2 (by
+          simpa only [hwindow] using hmin)
+      rw [hwindow] at hk hwalk hgood
+      simp only [Nat.sub_self,Nat.sub_zero] at hk
       have hint : outDegree (internal q r v.1) v.2 = 0 := by
         rw [(internal_degrees q r v.1 v.2).1]
         simp [internalDegree,hroot]

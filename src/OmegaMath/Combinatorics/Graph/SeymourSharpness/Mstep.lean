@@ -2,6 +2,7 @@ module
 
 public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Functional
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-! Omega original.
 # Rooted bounds in compositions over several successor fibers
@@ -123,7 +124,7 @@ private theorem fiber_window_card {I : Type u} {C : I → Type v}
       (∃ h : z.1 = i, P (h ▸ z.2)) ∨ iterateWindow σ l m i z.1} =
       Nat.card {a // P a} + windowSize σ C l m i := by
   classical
-  letI (j : I) : Fintype (C j) := Fintype.ofFinite (C j)
+  let (j : I) : Fintype (C j) := Fintype.ofFinite (C j)
   let Q : (Σ j, C j) → Prop := fun z => ∃ h : z.1 = i, P (h ▸ z.2)
   let W : (Σ j, C j) → Prop := fun z => iterateWindow σ l m i z.1
   have hd : Disjoint Q W := by
@@ -149,9 +150,9 @@ theorem mstep_degrees {I : Type u} {C : I → Type v}
     (A : (i : I) → C i → C i → Prop)
     (hn : ∀ i t, 1 ≤ t → t ≤ 2 * m → (σ^[t]) i ≠ i)
     (inh : ∀ i, Nonempty (C i)) (i : I) (a : C i) :
-    outDegree (composition (iterateWindow σ 0 m) A) ⟨i,a⟩ =
+    outDegree (composition (iterateWindow σ 0 m) A) ⟨i, a⟩ =
         outDegree (A i) a + windowSize σ C 0 m i ∧
-    secondDegree (composition (iterateWindow σ 0 m) A) ⟨i,a⟩ =
+    secondDegree (composition (iterateWindow σ 0 m) A) ⟨i, a⟩ =
         secondDegree (A i) a + windowSize σ C m m i := by
   have hi (l : ℕ) (hl : l + m ≤ 2 * m) :
       ∀ ⦃s t : ℕ⦄, l < s → s ≤ l + m → l < t → t ≤ l + m →
@@ -164,7 +165,7 @@ theorem mstep_degrees {I : Type u} {C : I → Type v}
   constructor
   · unfold outDegree
     have he : ∀ z : Σ j, C j,
-        composition (iterateWindow σ 0 m) A ⟨i,a⟩ z ↔
+        composition (iterateWindow σ 0 m) A ⟨i, a⟩ z ↔
         (∃ h : z.1 = i, A i a (h ▸ z.2)) ∨ iterateWindow σ 0 m i z.1 := by
       rintro ⟨j,b⟩
       exact or_comm
@@ -172,7 +173,7 @@ theorem mstep_degrees {I : Type u} {C : I → Type v}
     exact fiber_window_card σ 0 m i (A i a) (hn' 0 (by omega)) (hi 0 (by omega))
   · unfold secondDegree
     have he : ∀ z : Σ j, C j,
-        ExactSecond (composition (iterateWindow σ 0 m) A) ⟨i,a⟩ z ↔
+        ExactSecond (composition (iterateWindow σ 0 m) A) ⟨i, a⟩ z ↔
         (∃ h : z.1 = i, ExactSecond (A i) a (h ▸ z.2)) ∨
           iterateWindow σ m m i z.1 := by
       rintro ⟨j,b⟩
@@ -219,25 +220,25 @@ theorem mstep_bad_window_barrier {I : Type u} {C : I → Type v}
     (hA : ∀ i, ∀ ⦃a b⦄, A i a b → ¬ A i b a)
     (balance : ∀ i a, outDegree (A i) a = secondDegree (A i) a)
     (i : I) (a : C i) (T : ℕ)
-    (hmin : ∀ w, outDegree (composition (iterateWindow σ 0 m) A) ⟨i,a⟩ ≤
+    (hmin : ∀ w, outDegree (composition (iterateWindow σ 0 m) A) ⟨i, a⟩ ≤
       outDegree (composition (iterateWindow σ 0 m) A) w)
     (hbad : ∀ k, k ≤ T → ∀ w,
-      Walk (composition (iterateWindow σ 0 m) A) k ⟨i,a⟩ w →
+      Walk (composition (iterateWindow σ 0 m) A) k ⟨i, a⟩ w →
       ¬ Good (composition (iterateWindow σ 0 m) A) w) :
     3 * (T + outDegree (A i) a) + m + 2 ≤
-      outDegree (composition (iterateWindow σ 0 m) A) ⟨i,a⟩ := by
+      outDegree (composition (iterateWindow σ 0 m) A) ⟨i, a⟩ := by
   classical
   let R := composition (iterateWindow σ 0 m) A
   let τ := σ^[m]
   let S := fun j => windowSize σ C 0 m ((τ^[j]) i)
-  let δ := outDegree R ⟨i,a⟩
+  let δ := outDegree R ⟨i, a⟩
   let d := outDegree (A i) a
   have hroot : δ = d + S 0 := (mstep_degrees σ m hm A hn inh i a).1
   have hstep (j : ℕ) : (τ^[j + 1]) i = (σ^[m]) ((τ^[j]) i) :=
     Function.iterate_succ_apply' τ j i
   have hdesc_step (j : ℕ) (hj : j ≤ T) : S (j + 1) < S j := by
     obtain ⟨b,hw⟩ := functional_walk_lift τ A inh j i a
-    have hw' : Walk R j ⟨i,a⟩ ⟨(τ^[j]) i,b⟩ :=
+    have hw' : Walk R j ⟨i, a⟩ ⟨(τ^[j]) i,b⟩ :=
       walk_map id (fun {_ _} he => by
         rcases he with he | he
         · exact Or.inl ⟨m,by omega,by omega,he⟩
@@ -284,16 +285,16 @@ theorem mstep_minimum_root_bound {I : Type u} {C : I → Type v}
     (hA : ∀ i, ∀ ⦃a b⦄, A i a b → ¬ A i b a)
     (balance : ∀ i a, outDegree (A i) a = secondDegree (A i) a)
     (i : I) (a : C i)
-    (hmin : ∀ w, outDegree (composition (iterateWindow σ 0 m) A) ⟨i,a⟩ ≤
+    (hmin : ∀ w, outDegree (composition (iterateWindow σ 0 m) A) ⟨i, a⟩ ≤
       outDegree (composition (iterateWindow σ 0 m) A) w) :
-    ∃ k w, k ≤ ((outDegree (composition (iterateWindow σ 0 m) A) ⟨i,a⟩ -
+    ∃ k w, k ≤ ((outDegree (composition (iterateWindow σ 0 m) A) ⟨i, a⟩ -
         (m - 1)) / 3) - outDegree (A i) a ∧
-      Walk (composition (iterateWindow σ 0 m) A) k ⟨i,a⟩ w ∧
+      Walk (composition (iterateWindow σ 0 m) A) k ⟨i, a⟩ w ∧
       Good (composition (iterateWindow σ 0 m) A) w := by
   classical
   by_contra hfail
   have hb := mstep_bad_window_barrier σ m hm A hn inh hA balance i a
-    (((outDegree (composition (iterateWindow σ 0 m) A) ⟨i,a⟩ -
+    (((outDegree (composition (iterateWindow σ 0 m) A) ⟨i, a⟩ -
       (m - 1)) / 3) - outDegree (A i) a) hmin (by
         intro k hk w hw hg
         exact hfail ⟨k,w,hk,hw,hg⟩)
