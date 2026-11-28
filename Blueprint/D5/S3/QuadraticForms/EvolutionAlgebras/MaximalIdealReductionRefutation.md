@@ -70,7 +70,9 @@ $$(\operatorname{claim}) \Leftrightarrow (\forall (S : \operatorname{Type}), ([\
 
 *Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/MaximalIdealReductionRefutation.claim` (`✓ std3`).
 
-*Citation.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.
 
 *Commentary.*
 
@@ -81,10 +83,6 @@ Question 4 asks “Do the reductions E/𝔪E at maximal ideals determine E?” T
 $$\neg (\forall (S : \operatorname{Type}), ([\operatorname{CommRing}\left(S\right)] \forall (A : \operatorname{PerfectEvolution}\left(S\right)), (\forall (B : \operatorname{PerfectEvolution}\left(S\right)), ((\forall (I : \operatorname{Ideal}\left(S\right)), ((I.\operatorname{IsMaximal}) \Rightarrow (\operatorname{MultiplicativelyEquivalent}\left((S/I), \operatorname{quotientProduct}\left(I, A.\operatorname{mul}\right), \operatorname{quotientProduct}\left(I, B.\operatorname{mul}\right)\right)))) \Rightarrow (\operatorname{MultiplicativelyEquivalent}\left(S, A.\operatorname{mul}, B.\operatorname{mul}\right))))))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/MaximalIdealReductionRefutation.result` (`✓ std3`). ∎
-
-*Resolves.* `Problems/kmv-q4-finite-free-perfect-rank-two-reconstruction` (refuted) by `D5/S3/QuadraticForms/EvolutionAlgebras/MaximalIdealReductionRefutation.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kmv-q4-finite-free-perfect-rank-two-reconstruction","declaration_gid":"D5/S3/QuadraticForms/EvolutionAlgebras/MaximalIdealReductionRefutation.result","resolution_kind":"refuted"} -->
 
 *Source.* Repository-derived.
 
