@@ -40,4 +40,10 @@ An independent centered square-integrable family of at least two real arms with 
 
 ## Gap
 
-The result establishes necessity of a deterministic arm. The equality laws of the remaining arms and quantitative stability below the bound remain open here.
+The literature screen in the preregistration located the proof for two arms in Appendix D.5 and no general proof. Its source and citation coverage is partial. [Preregistration #28994](https://github.com/the-omega-institute/trureturing/issues/28994)
+
+## Triage
+
+Exact finite replacement transfers a strict inequality back to the original independent laws because it preserves both the objective and each second moment. Every positive-variance centered marginal gives positive mass to nondegenerate two-point components, so their product gives a strictly positive deficit in the weighted bound. This proves necessity for every $M\ge 2$ with positive total variance.
+
+The equality laws of the remaining arms and quantitative stability near equality remain open here. The paper uses the conjecture in no subsequent result.
