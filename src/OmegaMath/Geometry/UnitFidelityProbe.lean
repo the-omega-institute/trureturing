@@ -3,13 +3,13 @@ module
 import OmegaBuild.Commands
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.Ring.Abs
-meta import Mathlib.Tactic.Linarith
-meta import Mathlib.Tactic.Ring
+meta import Mathlib.Tactic.Abel
 
 /-!
 Omega original.
 
 Three-point Gram tests at unit mutual reading and sharp gap bounds under a weight cutoff.
+Over a strictly linearly ordered ring, the probe coefficients multiply each reading on the left.
 -/
 
 compile_only_with_mathlib
@@ -21,21 +21,31 @@ namespace Omega.Geometry.UnitFidelityProbe
 open scoped BigOperators
 
 /-- The three-point Gram form with weights `(1, -1, s)`. -/
-def probeGram {R X : Type*} [Ring R] (k : X → X → R) (x y z : X) (s : R) : R :=
+@[expose] def probeGram {R X : Type*} [Ring R] (k : X → X → R) (x y z : X) (s : R) : R :=
   let points := ![x, y, z]
   let weights := ![(1 : R), -1, s]
   ∑ i : Fin 3, ∑ j : Fin 3, weights i * weights j * k (points i) (points j)
 
-private theorem probeGram_eq {R X : Type*} [CommRing R] {k : X → X → R}
+private theorem probeGram_eq {R X : Type*} [Ring R] {k : X → X → R}
     (hsymm : ∀ x y, k x y = k y x) (hdiag : ∀ x, k x x = 1)
     (x y z : X) (s : R) :
     probeGram k x y z s = 2 * (1 - k x y) + 2 * s * (k x z - k y z) + s ^ 2 := by
   simp only [probeGram, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
-    hdiag, hsymm y x, hsymm z x, hsymm z y]
-  ring
+    hdiag, hsymm y x, hsymm z x, hsymm z y, two_mul, pow_two, add_mul, mul_sub,
+    one_mul, mul_one, neg_mul, mul_neg, neg_neg]
+  rw [← (one_add_one_eq_two : (1 : R) + 1 = 2)]
+  abel
 
-variable {R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
+private theorem probeGram_eq_factored {R X : Type*} [Ring R] {k : X → X → R}
+    (hsymm : ∀ x y, k x y = k y x) (hdiag : ∀ x, k x x = 1)
+    (x y z : X) (s : R) :
+    probeGram k x y z s = 2 * (1 - k x y) + s * (s + 2 * (k x z - k y z)) := by
+  rw [probeGram_eq hsymm hdiag]
+  simp only [two_mul, add_mul, mul_add, pow_two]
+  abel
+
+variable {R : Type*} [Ring R] [LinearOrder R] [IsStrictOrderedRing R]
 
 /-- At unit mutual reading, swapping `x` and `y` changes the sign of the reading gap.
 For a nonzero weight `r`, both orders pass exactly when twice the absolute gap is at most
@@ -47,11 +57,10 @@ theorem unit_fidelity_probe_nonneg_iff {X : Type*} {k : X → X → R}
     (0 ≤ probeGram k x y z r ∧ 0 ≤ probeGram k y x z r) ↔
       r = 0 ∨ 2 * |k x z - k y z| ≤ |r| := by
   have hxy : probeGram k x y z r = r * (r + 2 * (k x z - k y z)) := by
-    rw [probeGram_eq hsymm hdiag, hunit]
-    ring
+    simp only [probeGram_eq_factored hsymm hdiag, hunit, sub_self, mul_zero, zero_add]
   have hyx : probeGram k y x z r = r * (r - 2 * (k x z - k y z)) := by
-    rw [probeGram_eq hsymm hdiag, hsymm y x, hunit]
-    ring
+    rw [probeGram_eq_factored hsymm hdiag, hsymm y x, hunit, sub_self, mul_zero, zero_add,
+      ← neg_sub (k x z) (k y z), mul_neg, ← sub_eq_add_neg]
   have habs : |2 * (k x z - k y z)| = 2 * |k x z - k y z| := by
     rw [abs_mul, abs_two]
   rw [hxy, hyx, ← habs]
@@ -83,8 +92,8 @@ theorem exists_probe_gap_iff (r d : R) :
     have hd : 0 ≤ d := gap ▸ abs_nonneg _
     refine ⟨hd, ?_, ?_⟩
     · rw [← gap, abs_le]
-      exact ⟨by linarith only [(range 0 2).1, (range 1 2).2],
-        by linarith only [(range 0 2).2, (range 1 2).1]⟩
+      exact ⟨by simpa only [zero_sub] using sub_le_sub (range 0 2).1 (range 1 2).2,
+        by simpa only [sub_zero] using sub_le_sub (range 0 2).2 (range 1 2).1⟩
     · have bound (s : R) (hs : 0 < s) (hrs : r ≤ s) : 2 * d ≤ s := by
         rw [← gap]
         simpa only [hs.ne', false_or, abs_of_pos hs] using
@@ -95,18 +104,27 @@ theorem exists_probe_gap_iff (r d : R) :
         exact bound r hr le_rfl
       · have hr0 := le_of_not_gt hr
         rw [max_eq_right hr0]
-        by_contra! h
-        have hdpos : 0 < d := by linarith only [h]
-        have hdd := bound d hdpos (hr0.trans hd)
-        linarith only [hdd, hdpos]
+        by_cases hd0 : d = 0
+        · simp [hd0]
+        · have hdpos := lt_of_le_of_ne hd (Ne.symm hd0)
+          have hdd := bound d hdpos (hr0.trans hd)
+          rw [two_mul] at hdd
+          have hlt : d < d + d := by simpa only [zero_add] using add_lt_add_left hdpos d
+          exact (not_le_of_gt hlt hdd).elim
   · rintro ⟨hd, hd1, hdr⟩
     let k (i j : Fin 3) : R :=
       if (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1) then 1 - d else 1
     have values (i j : Fin 3) : k i j = 1 - d ∨ k i j = 1 := by
       unfold k
       split_ifs <;> simp
-    have range (i j : Fin 3) : 0 ≤ k i j ∧ k i j ≤ 1 := by
-      rcases values i j with h | h <;> rw [h] <;> constructor <;> linarith
+    have bounds (i j : Fin 3) : 1 - d ≤ k i j ∧ k i j ≤ 1 := by
+      rcases values i j with h | h
+      · rw [h]
+        exact ⟨le_rfl, sub_le_self _ hd⟩
+      · rw [h]
+        exact ⟨sub_le_self _ hd, le_rfl⟩
+    have range (i j : Fin 3) : 0 ≤ k i j ∧ k i j ≤ 1 :=
+      ⟨(sub_nonneg.mpr hd1).trans (bounds i j).1, (bounds i j).2⟩
     have symm (i j : Fin 3) : k i j = k j i := by
       simp only [k, and_comm, or_comm]
     have diag (i : Fin 3) : k i i = 1 := by
@@ -125,13 +143,15 @@ theorem exists_probe_gap_iff (r d : R) :
         have hr : 0 < r := (lt_max_iff.mp hmax).resolve_right (lt_irrefl 0)
         rw [max_eq_left hr.le] at hdr
         have diff : -d ≤ k x z - k y z := by
-          rcases values x z with hx | hx <;> rcases values y z with hy | hy <;>
-            rw [hx, hy] <;> linarith only [hd]
-        have hs : 0 ≤ s := hr.le.trans hrs
-        have readingSlack := mul_nonneg hs (sub_nonneg.mpr diff)
-        have weightSlack := mul_nonneg hs (sub_nonneg.mpr (hdr.trans hrs))
-        rw [probeGram_eq symm diag]
-        nlinarith only [readingSlack, weightSlack, (range x y).2]
+          have h := sub_le_sub (bounds x z).1 (bounds y z).2
+          rwa [sub_right_comm (1 : R), sub_self, zero_sub] at h
+        have hgap := mul_le_mul_of_nonneg_left diff (zero_le_two : (0 : R) ≤ 2)
+        rw [mul_neg] at hgap
+        have hlinear : 0 ≤ s + 2 * (k x z - k y z) :=
+          neg_le_iff_add_nonneg'.mp ((neg_le_neg (hdr.trans hrs)).trans hgap)
+        rw [probeGram_eq_factored symm diag]
+        exact add_nonneg (mul_nonneg zero_le_two (sub_nonneg.mpr (range x y).2))
+          (mul_nonneg (hr.le.trans hrs) hlinear)
     · simp [k, abs_of_nonneg hd]
 
 end Omega.Geometry.UnitFidelityProbe
