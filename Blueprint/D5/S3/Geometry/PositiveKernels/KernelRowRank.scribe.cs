@@ -18,17 +18,42 @@ internal sealed class KernelRowRankDocument : IScribeDocumentDefinition
             Paragraph(Text("Sample n points of a kernel K with coefficients in a field F. Its Gram "
                 + "matrix records the values on pairs from that sample. Each selected row is also "
                 + "a function on the whole point set. Embed F into a star-ordered field E. Assume "
-                + "that adjoining any one point to this sample gives a positive semidefinite Gram "
-                + "matrix over E. Empty samples and repeated sample points are allowed.")),
-            Result("thm-kernel-row-relations", "mulVec_eq_zero_iff", "Vanishing combinations",
-                "If the chosen Gram matrix is symmetric, a coefficient vector in F lies in "
-                + "its right null space exactly when it gives a relation among the complete "
-                + "rows. To test the value at one new point, assign that point coefficient zero. "
-                + "Positivity promotes vanishing of the quadratic form to a null-vector identity."),
+                + "that if the sample is rank deficient, adjoining any point outside it gives "
+                + "a positive semidefinite Gram matrix over E. Empty samples and repeated sample "
+                + "points are allowed.")),
+            Result("thm-kernel-row-relations", "vecMul_eq_zero_iff", "Left null vectors",
+                "A coefficient vector lies in the sampled Gram matrix's left null space exactly "
+                + "when its combination of complete rows vanishes. Evaluating a global relation "
+                + "at the sampled points gives one direction. For the converse, the left-null "
+                + "equation already covers those points. At full rank it forces every coefficient "
+                + "to be zero. For any remaining point, embed the coefficients into E and give "
+                + "the added point coefficient zero. The left product on the extension vanishes "
+                + "in all sampled coordinates. Hermitian symmetry identifies its star with the "
+                + "right product of the starred vector. The quadratic form vanishes because the "
+                + "only untested coordinate has coefficient zero. The PSD zero-form criterion "
+                + "then kills the whole product. Injectivity of the embedding gives the row "
+                + "relation at the added point over F."),
+            Result("thm-kernel-row-right-nullspace", "mulVec_zero_iff_row_relation_iff_ker_eq",
+                "When right null vectors detect the same relations",
+                "The right-null law holds for every coefficient vector exactly when the Gram "
+                + "matrix and its transpose have equal kernels. The transpose detects the "
+                + "left-null relations, so the criterion follows by comparing membership for "
+                + "each vector. Sample symmetry suffices. Both kernels also vanish for the "
+                + "nonsymmetric complex PSD matrix [[2, i], [−i, 2]], whose determinant is 3. "
+                + "The matrix is the identity plus the outer product of (1, −i) with its "
+                + "conjugate. The outer product alone gives the singular PSD matrix "
+                + "[[1, i], [−i, 1]]. Its right product with (−i, 1) is zero, while the same "
+                + "combination of its rows is (−2i, 2). Taking both points as the sample, all "
+                + "one-point extensions of either matrix are PSD by pullback."),
             Result("thm-kernel-row-rank", "rank_eq_finrank_span", "Rank over the coefficient field",
-                "The Gram rank over F equals the F-dimension of the span of the complete sampled "
-                + "rows. For a general involution, the transpose of the Gram matrix detects the row "
-                + "relations. A matrix and its transpose have the same rank."),
+                "The Gram rank over F equals the F-dimension of the span of the complete "
+                + "sampled rows. The transpose and the global row combination map have the "
+                + "same kernel by the left-null result and hence the same rank by rank-nullity. "
+                + "Transpose preserves rank. Positivity on the original sample alone does not "
+                + "suffice. For the symmetric real matrix [[0, 1], [1, 0]], sample only the first "
+                + "point. The sampled matrix is zero and the full sampled row is (0, 1), so "
+                + "the two ranks are zero and one. The extension by the second point has "
+                + "quadratic form −2 on (1, −1)."),
             Result("thm-kernel-row-rank-map", "rank_map_eq_finrank_span", "Rank after embedding",
                 "Taking the rank over E after embedding the entries gives the same F-dimension. "
                 + "Scalar extension preserves the finite dimension of the column space."),
