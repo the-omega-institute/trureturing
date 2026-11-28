@@ -1,0 +1,41 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.AlphaGeometry;
+
+internal sealed class HermitianFourthRootShapeDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Geometry/AlphaGeometry/HermitianFourthRootShape.";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "The pullback metric and outward shape of the fourth-root density immersion.",
+        H("Hermitian fourth-root shape"),
+        Blocks(
+            Paragraph(Text(
+                "The pullback metric is the Gram matrix for the real Hilbert–Schmidt pairing of "
+                + "the derivatives of the scaled immersion. At a chart point put Y = ρ^(1/4), "
+                + "d = √Tr(Y⁶), and u = Y³/d. Let P be the orthogonal projection away from u and "
+                + "let K be the differential of cubing at Y. The outward normal derivative along "
+                + "the scaled immersion is induced by PKP/(4d). The entry of the second fundamental "
+                + "form defined by pairing the normal with the derivative of a frame vector has the opposite sign.")),
+            Node("metric4", "Fourth-root pullback metric",
+                "The metric uses the derivatives of the actual matrix-valued CFC immersion.",
+                DescribeRole.Definition),
+            Node("shape4", "Ambient shape operator",
+                "The compressed cube derivative PKP scaled by 1/(4d).", DescribeRole.Definition),
+            Node("secondForm4", "Second fundamental form",
+                "The pairing of the normal with the derivative of a tangent frame vector.",
+                DescribeRole.Definition),
+            Node("metric4_eq_gram", "Pullback metric in the Hermitian frame",
+                "At each positive definite chart point the ambient pullback equals the Gram matrix of the Hermitian frame."),
+            Node("immersion4_shape_derivative", "Outward normal differential",
+                "When n > 0, the derivative of the outward normal at a positive definite chart point is the ambient shape operator applied to the differential of the scaled immersion."),
+            Node("secondForm4_eq_shape", "Second form from the ambient shape",
+                "When n > 0 at a positive definite chart point, each second form entry is minus the pairing of its first frame vector with the ambient shape applied to its second frame vector.")),
+        []));
+
+    private static DocumentBlock Node(
+        string name, string title, string prose, DescribeRole role = DescribeRole.Theorem) =>
+        Describe.Lean(DescribeId.Create("hermitian-fourth-root-shape-" + name.Replace('_', '-').ToLowerInvariant()),
+            DeclarationHandle.Create(Prefix + name), H(title), StatementSource.WithoutFormula(),
+            AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), role);
+}
