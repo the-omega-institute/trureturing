@@ -98,7 +98,7 @@ private theorem traceNorm_toEuclideanCLM {κ : Type*} [Fintype κ] [DecidableEq 
   rw [← trace_toEuclideanCLM (CFC.sqrt (Aᴴ * A)),
     trace_eq_sum_inner_hilbertBasis_of_finiteDimensional _ b, tsum_fintype]
 
-private theorem hsSq_eq_trace {κ : Type*} [Fintype κ] (A : Matrix κ κ ℂ) :
+theorem hsSq_eq_trace {κ : Type*} [Fintype κ] (A : Matrix κ κ ℂ) :
     entryNormSq A = (Aᴴ * A).trace.re := by
   open scoped Matrix.Norms.Frobenius in
     have htrace := congrArg Complex.re

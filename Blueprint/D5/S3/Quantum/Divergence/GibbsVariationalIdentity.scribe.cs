@@ -76,6 +76,17 @@ internal sealed class GibbsVariationalIdentityDocument : IScribeDocumentDefiniti
                     + "Gibbs state, dynamical prediction, and recovery estimates require their "
                     + "own identities.")),
                 Describe.Lean(
+                    DescribeId.Create("strictly-positive-matrix-representation"),
+                    DeclarationHandle.Create(Owner + "posDef_of_strictly_positive"),
+                    H("Strict positivity gives a positive definite matrix"),
+                    StatementSource.WithoutFormula(),
+                    AssessedProvenance.FromRepo(),
+                    Blocks(Paragraph(Text(
+                        "For a strictly positive CStarMatrix A on a finite index type with decidable "
+                        + "equality, its ordinary matrix representation is positive definite. "
+                        + "The representation preserves nonnegativity and invertibility."))),
+                    DescribeRole.Lemma),
+                Describe.Lean(
                     DescribeId.Create("spectral-logarithm-of-gibbs-state"),
                     DeclarationHandle.Create(Owner + "log_gibbs_state"),
                     H("Logarithm of the Gibbs state"),

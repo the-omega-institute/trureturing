@@ -1,9 +1,13 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Recovery.GibbsOverlap;
 
 internal sealed class PetzIntegerQutritOverlapDocument : IScribeDocumentDefinition
 {
+    private const string Module = "D5/S3/Quantum/Recovery/GibbsOverlap/PetzIntegerQutritOverlap.";
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An integer qutrit witness refutes the universal half-time polar overlap lower bound.",
         H("Integer Qutrit Polar-Overlap Witness"),
@@ -21,6 +25,26 @@ internal sealed class PetzIntegerQutritOverlapDocument : IScribeDocumentDefiniti
                 + "Hence ||exp(A+B) exp(A) exp(B)||_1 < Tr exp(2(A+B)). "
                 + "The Lean declaration integer_certificate supplies the floor table, "
                 + "and rational_certificate supplies the rational bounds.")),
+            Describe.Lean(
+                DescribeId.Create("overlap-word"),
+                DeclarationHandle.Create(Module + "overlap"),
+                H("The exponential overlap word"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    F.Id("overlap"), Sp, Eq, Sp,
+                    Call("exp", Add(F.Id("A"), F.Id("B"))), Sp,
+                    Call("exp", F.Id("A")), Sp, Call("exp", F.Id("B"))))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The factors are multiplied in the displayed order."))),
+                DescribeRole.Definition),
+            Lemma("row-sum-operator-norm", "row_sum_le", "A row-sum bound on the operator norm",
+                "For a complex qutrit matrix X and a real r ≥ 0, if each row's sum of "
+                + "absolute entries is at most r, then the infinity-induced operator norm of X is at most r."),
+            Lemma("a-operator-norm", "norm_A_le", "The row-sum norm of A is at most eleven",
+                "The infinity-induced operator norm of A is at most 11."),
+            Lemma("scaled-overlap-bound", "normalized_overlap_bound", "The scaled overlap norm bound",
+                "The trace norm of exp(−18) times the overlap word is at most 801763/1638400."),
+            Lemma("comparison-partition-trace", "comparison_trace", "The exact comparison trace",
+                "The real trace of exp(2(A+B)) equals exp(−14) + exp(2) + exp(18)."),
             Describe.Lean(
                 DescribeId.Create("strict-integer-witness"),
                 DeclarationHandle.Create("D5/S3/Quantum/Recovery/GibbsOverlap/PetzIntegerQutritOverlap.polar_optimized_overlap_lt"),
@@ -68,11 +92,17 @@ internal sealed class PetzIntegerQutritOverlapDocument : IScribeDocumentDefiniti
                 + "epsilon exp(44) < exp(-14)/3. Thus f_1 + f_2 < 0 and the actual two-flag "
                 + "root fidelity is smaller than sqrt(Z). This source comparison uses the "
                 + "physical partial trace and the joint states with marginals P = I/3 and Q.")),
-            Paragraph(Text(
-                "The Lean theorem proves the finite matrix overlap inequality. The physical "
-                + "embedding above is a mathematical derivation. For the same reference and Q, "
+            Paragraph(
+                Text("The faithful partial-trace counterexample is formalized in "),
+                Ref("D5/S3/Quantum/Recovery/GibbsOverlap/PetzQutritPhysicalRefutation.exists_faithful_qutrit_two_flag_petz_fidelity_failure"),
+                Text(". For the same reference and Q, "
                 + "take alternative blocks epsilon Q and (1-epsilon)Q. The entropy loss is "
                 + "epsilon Tr Q (exp(H)-I-H) + O(epsilon²) with strictly positive leading coefficient. "
                 + "The actual recovery residual is O(epsilon) in trace norm, so the squared residual "
                 + "divided by the loss tends to zero on that path.")))));
+
+    private static DocumentBlock Lemma(string id, string name, string title, string prose) => Describe.Lean(
+        DescribeId.Create(id), DeclarationHandle.Create(Module + name), H(title),
+        StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+        Blocks(Paragraph(Text(prose))), DescribeRole.Lemma);
 }

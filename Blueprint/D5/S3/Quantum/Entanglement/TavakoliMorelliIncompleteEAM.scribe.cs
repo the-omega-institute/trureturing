@@ -22,6 +22,15 @@ internal sealed class TavakoliMorelliIncompleteEAMDocument : IScribeDocumentDefi
                     + "cast into the indicated scalar field before scalar arithmetic.")),
             Node("Op", "Local operators", OperatorFormula(false),
                 "Op(d) is the space of square operators on a d-dimensional local system.", DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("hilbert-schmidt-square-trace"),
+                DeclarationHandle.Create(Prefix + "hsSq_eq_trace"),
+                H("The squared Hilbert–Schmidt norm is a Gram trace"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For any square complex matrix A on a finite index type, the sum of the "
+                    + "squared absolute values of its entries equals Re Tr(AᴴA)."))),
+                DescribeRole.Lemma),
             Node("BipartiteOp", "Bipartite operators", OperatorFormula(true),
                 "The product index represents two local systems of the same dimension d.", DescribeRole.Definition),
             Node("proj", "The pure-state projector", ProjectorFormula(),

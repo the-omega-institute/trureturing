@@ -34,7 +34,7 @@ private theorem exp_strictly_positive (H : CStarMatrix n n ℂ) (hH : IsSelfAdjo
   exact (isUnit_exp H).isStrictlyPositive hH.exp_nonneg
 
 omit [Nonempty n] in
-private theorem posDef_of_strictly_positive {A : CStarMatrix n n ℂ}
+theorem posDef_of_strictly_positive {A : CStarMatrix n n ℂ}
     (hA : IsStrictlyPositive A) : (CStarMatrix.ofMatrix.symm A).PosDef := by
   have hn : 0 ≤ CStarMatrix.ofMatrix.symm A :=
     map_nonneg CStarMatrix.ofMatrixStarAlgEquiv.symm hA.nonneg

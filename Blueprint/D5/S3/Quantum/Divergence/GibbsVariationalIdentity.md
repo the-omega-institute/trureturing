@@ -12,7 +12,19 @@ The signed Hermitian order envelope -c I <= V <= c I and positive trace pairing 
 
 For a Hermitian H on Fin d x Fin e with d,e >= 2, define h0 = ReTr(H)/(de), HA = e^(-1) TrB(H) - h0 I_d, and HB = d^(-1) TrA(H), where TrB is partialTraceRight and TrA is partialTraceLeft of this same H. Only HA is centered. Partial traces preserve Hermiticity, so H0 = HA tensor I_e + I_d tensor HB and V = H - H0 are Hermitian. The comparisons apply with A = H, B = H0 and the same arbitrary joint density rho and every beta > 0, with c the Euclidean operator norm of H - H0. These finite-matrix estimates require no physical realization assumptions. A physical interpretation must supply its own Hamiltonian and state hypotheses. Replacing c by a Weyl residual delta(H) additionally requires the bound c <= delta(H). Tensor factorization of the Gibbs state, dynamical prediction, and recovery estimates require their own identities.
 
-**Lemma 1.1 (Logarithm of the Gibbs state).**
+**Lemma 1.1 (Strict positivity gives a positive definite matrix).**
+
+Lean statement: `D5/S3/Quantum/Divergence/GibbsVariationalIdentity.posDef_of_strictly_positive`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Divergence/GibbsVariationalIdentity.posDef_of_strictly_positive` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a strictly positive CStarMatrix A on a finite index type with decidable equality, its ordinary matrix representation is positive definite. The representation preserves nonnegativity and invertibility.
+
+**Lemma 1.2 (Logarithm of the Gibbs state).**
 
 $$\forall n \in FiniteNonemptyType, H \in \operatorname{HermitianMatrix}\left(n\right),\; \operatorname{log}\left(\operatorname{gibbsState}\left(H\right)\right) = H - \operatorname{log}\left(\operatorname{partitionFunction}\left(H\right)\right) \cdot I$$
 
@@ -24,7 +36,7 @@ $$\forall n \in FiniteNonemptyType, H \in \operatorname{HermitianMatrix}\left(n\
 
 The logarithm of a positive scalar multiple separates into a scalar logarithm and the matrix logarithm. The logarithm of the exponential of a Hermitian matrix is the original matrix.
 
-**Theorem 1.2 (Gibbs entropy decomposition).**
+**Theorem 1.3 (Gibbs entropy decomposition).**
 
 $$\forall n \in FiniteNonemptyType, H \in \operatorname{HermitianMatrix}\left(n\right), rho \in \operatorname{DensityState}\left(n\right),\; \operatorname{log}\left(\operatorname{partitionFunction}\left(H\right)\right) = \operatorname{ReTr}\left(H \cdot rho\right) + \operatorname{vonNeumannEntropy}\left(rho\right) + \operatorname{quantumRelativeEntropy}\left(rho, \operatorname{gibbsState}\left(H\right)\right)$$
 
@@ -36,7 +48,7 @@ $$\forall n \in FiniteNonemptyType, H \in \operatorname{HermitianMatrix}\left(n\
 
 Expanding relative entropy cancels the self-logarithm term against von Neumann entropy. Substitution of the Gibbs logarithm, trace normalization, and cyclicity of the trace give the equality. The density matrix may fail to commute with H.
 
-**Theorem 1.3 (The maximally mixed reference state).**
+**Theorem 1.4 (The maximally mixed reference state).**
 
 $$\forall n \in FiniteNonemptyType, rho \in \operatorname{DensityState}\left(n\right),\; \operatorname{vonNeumannEntropy}\left(rho\right) + \operatorname{quantumRelativeEntropy}\left(rho, \operatorname{gibbsState}\left(0\right)\right) = \operatorname{log}\left(\operatorname{card}\left(n\right)\right)$$
 
@@ -53,4 +65,5 @@ At H = 0 the partition function is card(n), and gibbs_state_zero identifies the 
 - Truth anchor: `D5/S3/Quantum/Divergence/GibbsVariationalIdentity.entropy_uniform_identity`
 - Truth anchor: `D5/S3/Quantum/Divergence/GibbsVariationalIdentity.gibbs_variational_identity`
 - Truth anchor: `D5/S3/Quantum/Divergence/GibbsVariationalIdentity.log_gibbs_state`
+- Truth anchor: `D5/S3/Quantum/Divergence/GibbsVariationalIdentity.posDef_of_strictly_positive`
 - Dependency: [D5/S3/Quantum/Divergence/VonNeumannEntropyPinching](VonNeumannEntropyPinching.md)
