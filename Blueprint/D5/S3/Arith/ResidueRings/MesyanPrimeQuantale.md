@@ -10,6 +10,10 @@ $$\forall (p q: \mathbb{N}) [Fact(Nat.Prime(p))] [Fact(Nat.Prime(q))] (R: Type u
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/ResidueRings/MesyanPrimeQuantale.classify_prime` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mesyan-2026-question-33-prime-characteristic-reconstruction` (proved) by `D5/S3/Arith/ResidueRings/MesyanPrimeQuantale.classify_prime`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mesyan-2026-question-33-prime-characteristic-reconstruction","declaration_gid":"D5/S3/Arith/ResidueRings/MesyanPrimeQuantale.classify_prime","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Zachary Mesyan (2026). *Quantales Arising From Rings*. DOI: [10.48550/arXiv.2611.31109](https://doi.org/10.48550/arXiv.2611.31109). URL: <https://arxiv.org/abs/2611.31109v1>.
