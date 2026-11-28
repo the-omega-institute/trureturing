@@ -30,23 +30,24 @@ theorem scaleJet_eq (z : ℂ) :
   have h := (((Complex.hasDerivAt_cos (1 * z)).comp 1
     ((hasDerivAt_id (1 : ℂ)).mul_const z)).const_mul 2).deriv
   change deriv (fun t : ℂ => 2 * Complex.cos (t * z)) 1 = _
-  rw [h]
-  simp only [one_mul]
-  ring
+  calc
+    _ = 2 * (-Complex.sin z * z) := by
+      simpa only [Function.comp_def, id_eq, one_mul] using h
+    _ = _ := by ring
 
 private theorem value_im (z : ℂ) :
     (value z).im = -2 * Real.sin z.re * Real.sinh z.im := by
   unfold value
   rw [Complex.cos_eq]
   simp [Complex.mul_re, Complex.mul_im, ← Complex.ofReal_sin,
-    ← Complex.ofReal_sinh] <;> ring
+    ← Complex.ofReal_sinh]; ring
 
 private theorem scaleJet_im (z : ℂ) :
     (scaleJet z).im = -2 * (z.re * Real.cos z.re * Real.sinh z.im +
       z.im * Real.sin z.re * Real.cosh z.im) := by
   rw [scaleJet_eq, Complex.sin_eq]
   simp [Complex.mul_re, Complex.mul_im, ← Complex.ofReal_sin,
-    ← Complex.ofReal_cos, ← Complex.ofReal_sinh] <;> ring
+    ← Complex.ofReal_cos, ← Complex.ofReal_sinh]; ring
 
 /-- A quantitative lower bound for the joint imaginary-coordinate energy.
 The bound retains both the real-axis and imaginary-axis degeneracies. -/
@@ -87,7 +88,8 @@ theorem separation (z : ℂ) :
   have hres : B - r * A = -2 * x * Real.cos x * s := by
     rw [hA, hB]
     dsimp [r]
-    field_simp [hsne] <;> ring
+    field_simp [hsne]
+    ring
   have hid : x ^ 2 * A ^ 2 + (B - r * A) ^ 2 = 4 * x ^ 2 * s ^ 2 := by
     rw [hres, hA]
     calc
@@ -104,7 +106,7 @@ theorem separation (z : ℂ) :
     _ ≤ x ^ 2 * A ^ 2 + (1 + r ^ 2) * (A ^ 2 + B ^ 2) := by
       linarith only [htri]
     _ ≤ x ^ 2 * A ^ 2 + (1 + Real.cosh y ^ 2) * (A ^ 2 + B ^ 2) := by
-      gcongr <;> exact hr
+      gcongr
     _ ≤ (x ^ 2 + 1 + Real.cosh y ^ 2) * (A ^ 2 + B ^ 2) := by
       nlinarith [mul_nonneg (sq_nonneg x) (sq_nonneg B)]
 

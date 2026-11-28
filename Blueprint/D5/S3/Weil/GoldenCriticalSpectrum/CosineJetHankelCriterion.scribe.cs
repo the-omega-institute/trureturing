@@ -23,13 +23,18 @@ internal sealed class CosineJetHankelCriterionDocument : IScribeDocumentDefiniti
                     + "For d>0 its entry H_ab is (1/d) times the sum over j of Re(C(t Gamma(rho(j)))^(a+b)); K_ab uses J in place of C. The real part is taken after the complex power, counting repeated entries separately. For d=0 both matrices are empty. "
                     + "ConjugationStable in the formula means closure of the finite support, and PSD means positive semidefinite. No equality of conjugate multiplicities is required.")),
                 Paragraph(Text(
-                    "For z=x+iy, put A=Im C(z) and B=Im J(z). The estimate 4 x^2 y^2 <= (x^2+1+cosh(y)^2)(A^2+B^2) implies that both coordinates are real exactly when z lies on one of the two axes. "
+                    "For z=x+iy, put A=Im C(z) and B=Im J(z). The estimate 4 x^2 y^2 <= (x^2+1+cosh(y)^2)(A^2+B^2) implies that joint reality forces z onto one of the two axes. "
+                    + "Conversely, substituting x=0 or y=0 in A=-2 sin(x) sinh(y) and B=-2(x cos(x) sinh(y)+y sin(x) cosh(y)) makes both imaginary parts vanish. "
                     + "To obtain the estimate when y is nonzero, set r=y cosh(y)/sinh(y). Then |r|<=cosh(y), while x^2 A^2+(B-rA)^2=4x^2 sinh(y)^2. "
                     + "Two-dimensional Cauchy-Schwarz and |y|<=|sinh(y)| give the bound. The case y=0 follows directly.")),
                 Paragraph(Text(
                     "Both node lists have conjugation-stable support because C and J are even and commute with conjugation. The Newton-Hankel real-root criterion therefore applies to each list. "
                     + "Since t is nonzero, the two-axis alternative for t Gamma(rho(j)) is exactly Re rho(j)=1/2 or Im rho(j)=0. "
                     + "For a spectrum without real points this is critical-line location. A single cosine list can hide off-critical points whenever its real phase is a nonzero integer multiple of pi; the derivative list detects those points.")),
+                Paragraph(Text(
+                    "The nonzero scale and support symmetry cannot be omitted. At t=0, the conjugate pair rho=1+i,1-i gives constant real node lists C=2 and J=0, so both matrices are positive semidefinite although the location condition fails. "
+                    + "Without support symmetry, the singleton rho=1+i at t=1 gives two 1 by 1 matrices equal to (1), again with false location condition. "
+                    + "The real-axis alternative is also necessary: the singleton rho=0 has real C and J nodes at every real scale, but its real part is not 1/2.")),
                 Paragraph(Text(
                     "At the golden sampling period the same criterion applies without requiring a second irrational scale. This is a finite moment criterion. "
                     + "The entries of K are moments of J itself. A single scale derivative of H gives mixed moments instead, and does not supply K; realizing powers of J can require higher derivative data. "
