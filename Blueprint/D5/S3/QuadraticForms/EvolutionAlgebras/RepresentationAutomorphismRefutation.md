@@ -4,7 +4,7 @@
 
 A perfect evolution algebra with nontrivial automorphisms admits no faithful representation.
 
-The representation law of §4 uses the four coefficients of `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.Coeff` and the shared product `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.pProduct`. The map s.hom is the multiplicative linear involution.
+The representation law of §4 uses four coefficients and the shared product `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.pProduct`. The map s.hom is the multiplicative linear involution.
 
 $$
 \operatorname{pProduct}\left(p, s, x, y\right) = p\left(0\right) \cdot (x \times y) + p\left(1\right) \cdot (x \times s.\operatorname{hom}\left(y\right)) + p\left(2\right) \cdot (s.\operatorname{hom}\left(x\right) \times y) + p\left(3\right) \cdot (s.\operatorname{hom}\left(x\right) \times s.\operatorname{hom}\left(y\right))
@@ -24,11 +24,13 @@ Every multiplicative K-linear equivalence of V with itself is the identity.
 
 **Definition 1.2 (NoFaithfulRepresentation).**
 
-$$\forall (K : \operatorname{Type} 0), (\forall (V : \operatorname{Type}), ([\operatorname{Field}\left(K\right)] [\operatorname{AddCommGroup}\left(V\right)] [\operatorname{Module}\left(K, V\right)] \forall (\mu : \operatorname{LinearMap}\left(K, V, \operatorname{LinearMap}\left(K, V, V\right)\right)), (\operatorname{NoFaithfulRepresentation}\left(\mu\right) = \forall (B : \operatorname{Type} 0), ([\operatorname{NonUnitalCommRing}\left(B\right)] [\operatorname{Module}\left(K, B\right)] [\operatorname{IsScalarTower}\left(K, B, B\right)] [\operatorname{SMulCommClass}\left(K, B, B\right)] \forall (p : \operatorname{Coeff}\left(K\right)), (\forall (s : \operatorname{Involution}\left(K, B\right)), (\forall (\rho : \operatorname{LinearMap}\left(K, V, B\right)), ((\operatorname{Function}.\operatorname{Injective}\left(\rho\right)) \Rightarrow ((\forall (a : V), (\forall (b : V), (\rho\left(\mu\left(a, b\right)\right) = \operatorname{pProduct}\left(p, s, \rho\left(a\right), \rho\left(b\right)\right)))) \Rightarrow (\operatorname{False})))))))))$$
+$$\forall (K : \operatorname{Type} 0), (\forall (V : \operatorname{Type}), ([\operatorname{Field}\left(K\right)] [\operatorname{AddCommGroup}\left(V\right)] [\operatorname{Module}\left(K, V\right)] \forall (\mu : \operatorname{LinearMap}\left(K, V, \operatorname{LinearMap}\left(K, V, V\right)\right)), (\operatorname{NoFaithfulRepresentation}\left(\mu\right) = \forall (B : \operatorname{Type} 0), ([\operatorname{NonUnitalCommRing}\left(B\right)] [\operatorname{Module}\left(K, B\right)] [\operatorname{IsScalarTower}\left(K, B, B\right)] [\operatorname{SMulCommClass}\left(K, B, B\right)] \forall (p : \operatorname{Fin}\left(4\right) \to K), (\forall (s : \operatorname{Involution}\left(K, B\right)), (\forall (\rho : \operatorname{LinearMap}\left(K, V, B\right)), ((\operatorname{Function}.\operatorname{Injective}\left(\rho\right)) \Rightarrow ((\forall (a : V), (\forall (b : V), (\rho\left(\mu\left(a, b\right)\right) = \operatorname{pProduct}\left(p, s, \rho\left(a\right), \rho\left(b\right)\right)))) \Rightarrow (\operatorname{False})))))))))$$
 
 *Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/RepresentationAutomorphismRefutation.NoFaithfulRepresentation` (`✓ std3`).
 
 *Source.* Repository-derived.
+
+*Acknowledgement.* Yolanda Cabrera Casado; Maria Inez Cardoso Gonçalves; Daniel Gonçalves; Dolores Martín Barquero; Cándido Martín González; Iván Ruiz Campos (2024). *Hopf Algebras and Associative Representations of Two-Dimensional Evolution Algebras*. DOI: [10.1007/s00574-024-00433-4](https://doi.org/10.1007/s00574-024-00433-4). URL: <https://arxiv.org/abs/2407.15769v2>.
 
 *Commentary.*
 
@@ -60,6 +62,8 @@ $$\neg \operatorname{claim}$$
 
 *Acknowledgement.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.
 
+*Acknowledgement.* Yolanda Cabrera Casado; Maria Inez Cardoso Gonçalves; Daniel Gonçalves; Dolores Martín Barquero; Cándido Martín González; Iván Ruiz Campos (2024). *Hopf Algebras and Associative Representations of Two-Dimensional Evolution Algebras*. DOI: [10.1007/s00574-024-00433-4](https://doi.org/10.1007/s00574-024-00433-4). URL: <https://arxiv.org/abs/2407.15769v2>.
+
 *Commentary.*
 
 Over 𝔽₂ take a natural basis e₀, e₁, f with e₀² = e₀, e₁² = e₁ and f² = e₀ + e₁ + f. The squares span the space. Swapping e₀ and e₁ and fixing f is a nonidentity multiplicative linear automorphism. The subalgebra on x = e₀ + e₁ and y = f has x² = x, y² = x + y and xy = yx = 0. This is the A₃,₁ obstruction of Cabrera Casado et al., Theorem 3.10. For every coefficient quadruple the corresponding image equations force the image of x to vanish, which contradicts injectivity.
@@ -70,6 +74,6 @@ Over 𝔽₂ take a natural basis e₀, e₁, f with e₀² = e₀, e₁² = e�
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/RepresentationAutomorphismRefutation.TrivialAut`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/RepresentationAutomorphismRefutation.claim`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/RepresentationAutomorphismRefutation.result`
-- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.Coeff`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.pProduct`
 - Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/DerivationAnnihilatorObstruction](DerivationAnnihilatorObstruction.md)
+- Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation](TightPAlgebraHopfRefutation.md)
