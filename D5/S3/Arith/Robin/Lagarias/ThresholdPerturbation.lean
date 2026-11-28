@@ -47,7 +47,8 @@ private lemma gap_bounds (n : ℕ) (hn : 1 < Real.log (n : ℝ)) :
   let q := Real.log H - Real.log x
   have hn0 : n ≠ 0 := by
     intro he
-    norm_num [he] at hn
+    have hh : (1 : ℝ) < 0 := by simpa [he] using hn
+    exact (not_lt_of_ge zero_le_one) hh
   have hN : 0 < N := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn0)
   have hx : 0 < x := lt_trans zero_lt_one hn
   have hgamma : Real.eulerMascheroniConstant < a := by
