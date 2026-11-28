@@ -1085,7 +1085,25 @@ private theorem singleton_bounds_of_pair {P : Type} [Fintype P] [Nonempty P]
   exact exists_class_mate_of_hierarchy_occurs (n := n) (A := A) (B := B)
     a hB hAd hBd hAB hpoly c ho
 
-set_option maxHeartbeats 1000000 in
+open Classical in
+private theorem exists_pattern_of_pair {P : Type} [Fintype P] [Nonempty P] [Nontrivial P]
+    {A B : SimpleGraph P}
+    (hA : A.IsP4Free) (hB : B.IsP4Free) (hAd : ¬ A.Connected) (hBd : ¬ B.Connected)
+    (hAB : ¬ Nonempty (A ≃g B)) (hpoly : (A.lapMatrix ℤ).charpoly = (B.lapMatrix ℤ).charpoly) :
+    ∃ p : HierarchyClass (Nat.card P), ∀ n : ℕ, 2 ≤ n →
+      Nat.card (SingletonLapFiber (@classConnected n)) ≤ Nat.card (AvoidingHierarchy p.val n) ∧
+      Nat.card (SingletonLapFiber (n := n) (fun _ => True)) ≤
+        2 * Nat.card (AvoidingHierarchy p.val n) := by
+  have hk : rootKind A = some false := by
+    have hns : ¬ Subsingleton P := not_subsingleton_iff_nontrivial.mpr inferInstance
+    simp [rootKind, hns, hAd]
+  have ht : Nonempty (Cotree A (some false)) := by
+    rw [← hk]
+    exact exists_cotree hA.not_pathGraph_four_isIndContained
+  obtain ⟨a⟩ := ht
+  exact ⟨⟨a.hierarchyCode, a.hierarchy_leafGrading⟩,
+    fun n hn => singleton_bounds_of_pair (P := P) (A := A) (B := B) a hB hAd hBd hAB hpoly hn⟩
+
 open Classical in
 /-- A seven-leaf forbidden hierarchy bounds the singleton Laplacian fibers
 within both the full unlabeled population and its connected subtype. -/
@@ -1096,15 +1114,8 @@ theorem seven_leaf_singleton_bounds :
         2 * Nat.card (AvoidingHierarchy pattern.val n) := by
   obtain ⟨A, B, hA, hB, hAd, hBd, hAB, hpoly⟩ :=
     CographLaplacianPair.exists_disconnected_cograph_lapCospectral_pair
-  let t := (exists_cotree hA.not_pathGraph_four_isIndContained).some
-  have hk : rootKind A = some false := by
-    have hns : ¬ Subsingleton (Fin 7) := not_subsingleton_iff_nontrivial.mpr inferInstance
-    simp [rootKind, hns, hAd]
-  let a : Cotree A (some false) := hk ▸ t
-  have hg : LeafGrading a.hierarchyCode 7 := by
-    simpa only [Nat.card_fin] using a.hierarchy_leafGrading
-  have counts := @singleton_bounds_of_pair (Fin 7) _ _ A B a hB hAd hBd hAB hpoly
-  exact ⟨⟨a.hierarchyCode, hg⟩, fun _ hn => counts hn⟩
+  have h := exists_pattern_of_pair (P := Fin 7) (A := A) (B := B) hA hB hAd hBd hAB hpoly
+  rwa [Nat.card_fin] at h
 
 private def binaryHierarchy {j k : ℕ} (a : HierarchyClass j) (b : HierarchyClass k) :
     HierarchyClass (j + k) := by
