@@ -21,7 +21,7 @@ class ReleaseTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.package = self.root / '.lake/packages/omegamath'
-        self.archive = self.package / '.lake/omegamath-arm64-apple-darwin24.6.0.tar.gz'
+        self.archive = self.package / '.lake' / verifier.LINUX_ARCHIVE
         self.archive.parent.mkdir(parents=True)
         self.archive.write_bytes(b'test build archive')
         sha = 'd' * 40
@@ -33,7 +33,7 @@ class ReleaseTest(unittest.TestCase):
         (self.package / 'lake-manifest.json').write_text(json.dumps({'packages': []}))
         (self.package / 'lakefile.toml').write_text('name = "omegamath"\n')
         receipt = {'source': sha, 'repository': repository, 'toolchain': self.lean_toolchain,
-                   'assets': {'omegamath-aarch64-unknown-linux-gnu.tar.gz': 'sha256:' + 'a' * 64, self.archive.name: 'sha256:' + hashlib.sha256(self.archive.read_bytes()).hexdigest()}}
+                   'assets': {self.archive.name: 'sha256:' + hashlib.sha256(self.archive.read_bytes()).hexdigest()}}
         (self.root / 'Reg').mkdir()
         (self.root / 'Meta').mkdir()
         for path in ('lake-manifest.json', 'Reg/lake-manifest.json'):
@@ -68,6 +68,21 @@ class ReleaseTest(unittest.TestCase):
                   '@omegamath/omegaBackendPlan'], cwd=self.root, check=True),
         ])
 
+    def test_mac_reuses_linux_modules_and_builds_native_planner(self):
+        self.commands.check_output.side_effect = ['d' * 40, 'omegamath-arm64-apple-darwin24.6.0.tar.gz']
+        self.archive.unlink()
+        verifier.verify_release(self.root)
+        self.download.assert_called_with(verifier.release_url('v0.1.0-rc.1', verifier.LINUX_ARCHIVE), timeout=120)
+        self.assertEqual(self.commands.run.call_args_list, [
+            call(['lake', 'env', 'true'], cwd=self.root, check=True),
+            call(['tar', '-xzf', self.archive, '-C', self.package / '.lake/build',
+                  '--exclude', '*.c.o*', './lib/lean', './ir'], check=True),
+            call(['lake', '--no-cache', '--no-build', 'build', '@omegamath/OmegaInit',
+                  '@omegamath/OmegaMathlib', '@omegamath/OmegaMath', '@omegamath/OmegaBuild'],
+                 cwd=self.root, check=True),
+            call(['lake', '--no-cache', 'build', '@omegamath/omegaBackendPlan'], cwd=self.root, check=True),
+        ])
+
     def test_fetches_verified_archive_when_cached_pin_changed(self):
         self.archive.write_bytes(b'older build')
         verifier.verify_release(self.root)
@@ -89,18 +104,18 @@ class ReleaseTest(unittest.TestCase):
         ])
         self.assertEqual(self.commands.check_output.call_count, 2)
 
-    def test_other_platform_must_match_the_public_manifest(self):
+    def test_archive_digest_must_match_the_public_manifest(self):
         self.published['assets']['omegamath-aarch64-unknown-linux-gnu.tar.gz'] = 'sha256:' + 'e' * 64
         with self.assertRaisesRegex(ValueError, 'published manifest'):
             verifier.verify_release(self.root)
         self.assertEqual(self.commands.run.call_count, 1)
 
-    def test_receipt_pins_both_supported_platforms(self):
+    def test_receipt_requires_the_linux_archive(self):
         path = self.root / 'Meta/omegamath-release.json'
         pin = json.loads(path.read_text())
         del pin['assets']['omegamath-aarch64-unknown-linux-gnu.tar.gz']
         path.write_text(json.dumps(pin))
-        with self.assertRaisesRegex(ValueError, 'each supported'):
+        with self.assertRaisesRegex(ValueError, 'Linux ARM64'):
             verifier.verify_release(self.root)
         self.download.assert_not_called()
 

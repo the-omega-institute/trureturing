@@ -1,10 +1,10 @@
 """Lake layouts for the trureturing consumer of the pinned omegamath package."""
 from functools import cache
+import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
@@ -35,19 +35,28 @@ def foundation():
     return load_helper("omegamath_strict_lake", "strict_lake.py")
 
 
+def hosted_foundation():
+    return load_helper("omegamath_hosted", "hosted.py")
+
+
 @cache
 def upstream_portable():
-    # The package scripts use sibling imports when run as executables. Bind the
-    # package's sibling for this import, without replacing the host's modules.
-    original = sys.modules.get("strict_lake")
-    sys.modules["strict_lake"] = foundation()
+    # The package scripts use sibling imports when run as executables.
+    siblings = ("strict_lake", "hosted")
+    original_modules = {name: sys.modules[name] for name in siblings if name in sys.modules}
+    original_path = sys.path
+    sys.path = [str(UPSTREAM_SRC / "OmegaChecks"), *original_path]
     try:
+        sys.modules["strict_lake"] = foundation()
+        sys.modules["hosted"] = hosted_foundation()
         return load_helper("omegamath_portable", "portable.py")
     finally:
-        if original is None:
-            del sys.modules["strict_lake"]
-        else:
-            sys.modules["strict_lake"] = original
+        sys.path = original_path
+        for name in siblings:
+            if name in original_modules:
+                sys.modules[name] = original_modules[name]
+            else:
+                sys.modules.pop(name, None)
 
 
 def write_config(name, source):
@@ -60,7 +69,7 @@ def write_config(name, source):
     return config
 
 
-def isolate_config(directory, build_dir, label):
+def isolate_config(directory, build_dir, label, basis_key=None):
     source = (directory / "lakefile.toml").read_text()
     expected = tomllib.loads(source)
     if "buildDir" in expected:
@@ -69,40 +78,31 @@ def isolate_config(directory, build_dir, label):
     else:
         source = f"buildDir = {json.dumps(str(build_dir))}\n" + source
     expected["buildDir"] = str(build_dir)
+    if basis_key is not None:
+        # Lake's external foundation imports have no source targets in the host.
+        # Include the verified basis in the trace of each host compilation.
+        args = ["-Dweak.omegaHostedBasis=" + basis_key, *expected.get("moreLeanArgs", [])]
+        if "moreLeanArgs" in expected:
+            original = "moreLeanArgs = " + json.dumps(expected["moreLeanArgs"])
+            source = source.replace(original, "moreLeanArgs = " + json.dumps(args), 1)
+        else:
+            source = "moreLeanArgs = " + json.dumps(args) + "\n" + source
+        expected["moreLeanArgs"] = args
     if tomllib.loads(source) != expected:
         raise ValueError(f"unable to isolate the Lake build of {directory}")
     return write_config(f"omega-{label}.toml", source)
 
 
 def package_overlay(build_dir, label, common_dir):
+    donor = foundation()
     if label == "reference":
-        source = (REFERENCE / "lakefile.toml").read_text()
-        name = tomllib.loads(source)["name"]
-        package = tomllib.loads((UPSTREAM / "lakefile.toml").read_text())["name"]
-        source = source.replace(f'name = {json.dumps(name)}\n', f'name = {json.dumps(package)}\n', 1)
-        source = (f'buildDir = {json.dumps(str(UPSTREAM / build_dir))}\n'
-                  'preferReleaseBuild = false\n' + source)
-    else:
-        config = (foundation().foundation_config(str(common_dir), build_dir, label)
-                  if common_dir is not None else foundation().strict_config())
-        source = config.read_text()
-    # Lake applies package overrides relative to the package root. The
-    # reference descriptor declares its source directories relative to itself.
-    def relocate(match):
-        directory = REFERENCE / json.loads(match[1])
-        return f"srcDir = {json.dumps(str(directory.resolve()))}"
-
-    relocated = re.sub(r'^srcDir = (".*")$', relocate, source, flags=re.MULTILINE)
-    expected = tomllib.loads(source)
-    for kind in ("lean_lib", "lean_exe"):
-        for target in expected.get(kind, []):
-            target["srcDir"] = str((REFERENCE / target["srcDir"]).resolve())
-    if tomllib.loads(relocated) != expected:
-        raise ValueError(f"unable to relocate the omegamath {label} source directories")
-    return write_config(f"omega-{label}-omegamath.toml", relocated)
+        return donor.reference_config()
+    if common_dir is not None:
+        return donor.foundation_config(str(common_dir), build_dir, label)
+    return donor.isolated_config()
 
 
-def lake_layout(strict, with_reg, common_dir=None, *, reference=False):
+def lake_layout(strict, with_reg, common_dir=None, *, reference=False, hosted=None):
     if common_dir is not None:
         label, build_dir = "common", ".lake/build/omega-common"
     elif strict:
@@ -112,13 +112,22 @@ def lake_layout(strict, with_reg, common_dir=None, *, reference=False):
     else:
         label, build_dir = None, ".lake/build"
     root_build = ROOT / build_dir
-    package_build = UPSTREAM / build_dir
-    libraries = {"": root_build / "lib/lean",
-                 **dict.fromkeys(OMEGA_ROOTS, package_build / "lib/lean")}
+    package_lib = UPSTREAM / ".lake/build/lib/lean"
     configs = {}
+    basis_key = None
+    if hosted:
+        witness_lib, basis_key = hosted
+        label = "hosted-" + hashlib.sha256(os.fsencode(witness_lib)).hexdigest()
+        donor_command, _ = foundation().lake_layout(True, hosted=hosted)
+        configs["omegamath"] = donor_command[donor_command.index("-f") + 1]
     if label:
-        configs["trureturing"] = isolate_config(ROOT, root_build, label)
-        configs["omegamath"] = package_overlay(build_dir, label, common_dir)
+        configs["trureturing"] = isolate_config(ROOT, root_build, label, basis_key)
+        if not hosted:
+            configs["omegamath"] = package_overlay(build_dir, label, common_dir)
+        descriptor = tomllib.loads(configs["omegamath"].read_text())
+        package_lib = UPSTREAM / descriptor["buildDir"] / descriptor.get("leanLibDir", "lib/lean")
+    libraries = {"": root_build / "lib/lean",
+                 **dict.fromkeys(OMEGA_ROOTS, package_lib)}
     workspace = ROOT
     command = ["lake"]
     if with_reg:
@@ -130,7 +139,7 @@ def lake_layout(strict, with_reg, common_dir=None, *, reference=False):
             build = (directory / config["buildDir"]).resolve()
             if label:
                 build = root_build / name
-                configs[name] = isolate_config(directory, build, f"{label}-{name}")
+                configs[name] = isolate_config(directory, build, f"{label}-{name}", basis_key)
             libraries[namespace] = build / "lib/lean"
     if label:
         name = "reg" if with_reg else "trureturing"
@@ -203,7 +212,7 @@ def strict_build(args):
         path = portable.output("lake", "env", "printenv", "LEAN_PATH").strip()
         skipped = portable.backend_plan(path, candidates)["mathlibOnly"]
     if not skipped:
-        return subprocess.call([*lake, "build", *args], cwd=ROOT)
+        return build_profiles(graph, selections, options, args)
     targets = []
     eligible = set()
     skipped_facets = []
@@ -222,7 +231,36 @@ def strict_build(args):
             sys.stderr.write(result.stdout + result.stderr)
             return result.returncode
     targets.extend("+" + name for name in terminal_modules(graph, eligible))
-    return subprocess.call([*lake, "build", *options, *targets], cwd=ROOT) if targets else 0
+    chosen = {target: selections.get(target, {target.removeprefix("+")}) for target in targets}
+    return build_profiles(graph, chosen, options) if chosen else 0
+
+
+def build_profiles(graph, selections, options, original=None):
+    import portable
+
+    requested = set().union(*selections.values()) & graph.keys()
+    mixed = foundation().host_modules(graph, requested, require_omega=True) & requested
+    lake, libraries = lake_layout(True, False)
+    if not mixed:
+        args = original if original is not None else [*options, *selections]
+        return subprocess.call([*lake, "build", *args], cwd=ROOT)
+    ordinary = [target for target, names in selections.items() if names & mixed]
+    isolated = [target for target in selections if target not in ordinary]
+    foundations = {name for name in portable.closure(graph, mixed)
+                   if portable.root(name) in {"OmegaInit", "OmegaMathlib", "OmegaMath"}}
+    isolated.extend("+" + name for name in terminal_modules(graph, foundations))
+    if isolated:
+        result = subprocess.call([*lake, "build", *options, *isolated], cwd=ROOT)
+        if result:
+            return result
+    witness_lake = ordinary_import_layout(libraries)
+    return subprocess.call([*witness_lake, "build", *options, *ordinary], cwd=ROOT)
+
+
+def ordinary_import_layout(libraries):
+    view = hosted_foundation().cached_view(libraries["OmegaInit"])
+    command, _ = lake_layout(True, False, hosted=(view, view.name))
+    return command
 
 
 def terminal_modules(graph, names):
@@ -236,5 +274,7 @@ if __name__ == "__main__":
         index = args.index("build")
         if all(option.startswith("-") for option in args[:index]):
             sys.exit(strict_build([*args[:index], *args[index + 1:]]))
-    lake, _ = lake_layout(True, False)
+    lake, libraries = lake_layout(True, False)
+    if "env" in args:
+        lake = ordinary_import_layout(libraries)
     sys.exit(subprocess.call([*lake, *args], cwd=ROOT))

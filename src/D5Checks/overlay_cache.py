@@ -35,8 +35,13 @@ def inventory(label, libraries, sources):
             continue
         lib = libraries.get(name.partition(".")[0], libraries[""])
         owner = UPSTREAM if source.is_relative_to(UPSTREAM) else ROOT
+        if owner == UPSTREAM and label in {"hosted", "reference"}:
+            # Hosted foundations are certified temporary copies. The reference package
+            # owns a nested Mathlib workspace outside the host compiler-shard layout.
+            continue
         build = lib.relative_to(owner / PROJECT_BUILD).parent.parent
-        if not build.parts or build.parts[0] != "omega-" + label:
+        overlay = "omega-strict" if label == "hosted" else "omega-" + label
+        if not build.parts or build.parts[0] != overlay:
             raise ValueError(f"unexpected {label} compiler destination for {name}: {lib}")
         # Each owner is the root package of its isolated native overlay inventory.
         owners[owner][name] = Module("trureturing", source.relative_to(owner), build)
