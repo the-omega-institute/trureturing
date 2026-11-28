@@ -668,7 +668,8 @@ noncomputable def cubeDerivative {n : ℕ} (Y : (selfAdjoint.submodule ℝ (Matr
       (LinearMap.mul ℝ (A := (Matrix (Fin n) (Fin n) ℂ))).flip (Y.val^2))).comp
     (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)).subtype
 
-private lemma cubeDerivative_val {n : ℕ} (Y V : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) :
+/-- Matrix entries of the real Hermitian differential of cubing. -/
+lemma cubeDerivative_val {n : ℕ} (Y V : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) :
     (cubeDerivative Y V).val = Y.val^2*V.val + Y.val*V.val*Y.val + V.val*Y.val^2 := by
   change ((selfAdjointPartL ℝ (Matrix (Fin n) (Fin n) ℂ))
     (Y.val^2*V.val + Y.val*(V.val*Y.val) + V.val*Y.val^2)).val = _

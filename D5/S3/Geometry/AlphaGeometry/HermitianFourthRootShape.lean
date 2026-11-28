@@ -298,4 +298,249 @@ theorem scalarCurvature_metric4_eq_shape {n : ℕ} (hn : 0 < n) (x : Coordinates
     (shape4_kills_normal _ (chartRoot_s6_pos hn x hx))
     (fun v => (immersion4_shape_derivative hn x v hx).symm)
 
+open HermitianCubeDerivative.Traces (readoutEquiv diagonalH hermitianConj diagonal_conjugated_jordan)
+
+variable {n : ℕ}
+
+private def moment (y : Fin n → ℝ) (j : ℕ) : ℝ := ∑ i, y i ^ j
+
+private def traceK (n : ℕ) (s : ℕ → ℝ) : ℝ := 2 * n * s 2 + s 1 ^ 2
+
+private def traceK2 (n : ℕ) (s : ℕ → ℝ) : ℝ :=
+  2 * n * s 4 + 4 * s 1 * s 3 + 3 * s 2 ^ 2
+
+private lemma cubeDerivative_eq_jordan (Y : Herm n) :
+    cubeDerivative Y = (2 : ℝ)⁻¹ • ((jordan (square Y)).toLinearMap +
+      (jordan Y).toLinearMap ^ 2) := by
+  apply LinearMap.ext
+  intro H
+  apply Subtype.ext
+  have hj : (jordan Y (jordan Y H)).val =
+      Y.val * (Y.val * H.val + H.val * Y.val) +
+        (Y.val * H.val + H.val * Y.val) * Y.val := by
+    rw [jordan_val, jordan_val]
+  change (cubeDerivative Y H).val = (2 : ℝ)⁻¹ •
+    ((jordan (square Y) H).val + (jordan Y (jordan Y H)).val)
+  rw [cubeDerivative_val, hj, jordan_val]
+  change _ = (2 : ℝ)⁻¹ •
+    (Y.val ^ 2 * H.val + H.val * Y.val ^ 2 +
+      (Y.val * (Y.val * H.val + H.val * Y.val) +
+        (Y.val * H.val + H.val * Y.val) * Y.val))
+  rw [eq_inv_smul_iff₀ (by norm_num : (2 : ℝ) ≠ 0)]
+  simp only [two_smul]
+  noncomm_ring
+
+private def pairCoefficient (y : Fin n → ℝ) (p : Fin n × Fin n) : ℝ :=
+  y p.1 ^ 2 + y p.1 * y p.2 + y p.2 ^ 2
+
+private lemma diagonal_conjugated_cubeDerivative (y : Fin n → ℝ) :
+    (readoutEquiv n).conj (cubeDerivative (diagonalH y)) =
+      (Matrix.diagonal (pairCoefficient y)).toLin' := by
+  let e := (readoutEquiv n).conjRingEquiv
+  have hs : square (diagonalH y) = diagonalH (fun i => y i ^ 2) := by
+    apply Subtype.ext
+    change (Matrix.diagonal fun i => (y i : ℂ)) ^ 2 =
+      Matrix.diagonal fun i => ((y i ^ 2 : ℝ) : ℂ)
+    rw [Matrix.diagonal_pow]
+    congr 1
+    funext i
+    exact (Complex.ofReal_pow (y i) 2).symm
+  rw [cubeDerivative_eq_jordan, hs, map_smul]
+  change (2 : ℝ)⁻¹ • e ((jordan (diagonalH (fun i => y i ^ 2))).toLinearMap +
+    (jordan (diagonalH y)).toLinearMap ^ 2) = _
+  rw [map_add, map_pow]
+  change (2 : ℝ)⁻¹ • ((readoutEquiv n).conj (jordan (diagonalH
+    (fun i => y i ^ 2))).toLinearMap +
+      ((readoutEquiv n).conj (jordan (diagonalH y)).toLinearMap) ^ 2) = _
+  rw [diagonal_conjugated_jordan, diagonal_conjugated_jordan,
+    ← Matrix.toLin'_pow, Matrix.diagonal_pow, ← map_add, ← map_smul]
+  refine congrArg (fun M : Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ => M.toLin') ?_
+  ext p q
+  by_cases hpq : p = q
+  · subst q
+    simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.diagonal_apply_eq, Pi.pow_apply,
+      smul_eq_mul, pairCoefficient]
+    ring
+  · simp [Matrix.diagonal_apply_ne _ hpq]
+
+private lemma cubeDerivative_conjugation
+    (e : Matrix (Fin n) (Fin n) ℂ ≃⋆ₐ[ℂ] Matrix (Fin n) (Fin n) ℂ) (Y : Herm n) :
+    (hermitianConj e).conj (cubeDerivative Y) = cubeDerivative (hermitianConj e Y) := by
+  apply LinearMap.ext
+  intro H
+  apply Subtype.ext
+  change e (cubeDerivative Y ((hermitianConj e).symm H)).val =
+    (cubeDerivative (hermitianConj e Y) H).val
+  rw [cubeDerivative_val, cubeDerivative_val]
+  change e (Y.val ^ 2 * e.symm H.val + Y.val * e.symm H.val * Y.val +
+    e.symm H.val * Y.val ^ 2) = (e Y.val) ^ 2 * H.val + e Y.val * H.val * e Y.val +
+      H.val * (e Y.val) ^ 2
+  simp only [map_add, map_mul, map_pow, e.apply_symm_apply]
+
+private lemma cubeDerivative_trace_powers (Y : Herm n) (j : ℕ) :
+    LinearMap.trace ℝ (Herm n) (cubeDerivative Y ^ j) =
+      ∑ p, (pairCoefficient Y.property.isHermitian.eigenvalues p) ^ j := by
+  let y := Y.property.isHermitian.eigenvalues
+  let e := Unitary.conjStarAlgAut ℂ (Matrix (Fin n) (Fin n) ℂ)
+    Y.property.isHermitian.eigenvectorUnitary
+  have hy : hermitianConj e (diagonalH y) = Y :=
+    Subtype.ext Y.property.isHermitian.spectral_theorem.symm
+  have hc : (hermitianConj e).conjRingEquiv (cubeDerivative (diagonalH y) ^ j) =
+      cubeDerivative Y ^ j := by
+    rw [map_pow]
+    change ((hermitianConj e).conj (cubeDerivative (diagonalH y))) ^ j = _
+    rw [cubeDerivative_conjugation, hy]
+  rw [← hc]
+  change LinearMap.trace ℝ (Herm n) ((hermitianConj e).conj
+    (cubeDerivative (diagonalH y) ^ j)) = _
+  rw [LinearMap.trace_conj', ← LinearMap.trace_conj' _ (readoutEquiv n)]
+  have hd := (readoutEquiv n).conjRingEquiv.map_pow (cubeDerivative (diagonalH y)) j
+  change (readoutEquiv n).conj (cubeDerivative (diagonalH y) ^ j) =
+    ((readoutEquiv n).conj (cubeDerivative (diagonalH y))) ^ j at hd
+  rw [hd, diagonal_conjugated_cubeDerivative, ← Matrix.toLin'_pow, Matrix.diagonal_pow,
+    Matrix.trace_toLin'_eq, Matrix.trace_diagonal]
+  rfl
+
+private lemma cubeDerivative_trace (Y : Herm n) :
+    LinearMap.trace ℝ (Herm n) (cubeDerivative Y) =
+      traceK n (moment Y.property.isHermitian.eigenvalues) := by
+  have h := cubeDerivative_trace_powers Y 1
+  simp only [pow_one] at h
+  rw [h]
+  simp only [pairCoefficient, traceK, moment, pow_one, Fintype.sum_prod_type,
+    Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul, ← Finset.mul_sum, ← Finset.sum_mul]
+  ring
+
+private lemma cubeDerivative_square_trace (Y : Herm n) :
+    LinearMap.trace ℝ (Herm n) (cubeDerivative Y ^ 2) =
+      traceK2 n (moment Y.property.isHermitian.eigenvalues) := by
+  rw [cubeDerivative_trace_powers]
+  let y := Y.property.isHermitian.eigenvalues
+  have h (i j : Fin n) : pairCoefficient y (i, j) ^ 2 =
+      y i ^ 4 + y j ^ 4 + 2 * y i ^ 3 * y j + 2 * y i * y j ^ 3 +
+        3 * y i ^ 2 * y j ^ 2 := by
+    unfold pairCoefficient
+    ring
+  change ∑ p, pairCoefficient y p ^ 2 = traceK2 n (moment y)
+  simp_rw [Fintype.sum_prod_type, h]
+  simp only [traceK2, moment, pow_one, Finset.sum_add_distrib, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum, ← Finset.sum_mul]
+  ring
+
+private lemma cubeDerivative_on_smul_pow (Y H : Herm n) (c : ℝ) (j : ℕ)
+    (h : H.val = c • Y.val ^ j) :
+    (cubeDerivative Y H).val = (3 * c) • Y.val ^ (j + 2) := by
+  rw [cubeDerivative_val, h, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul,
+    Matrix.smul_mul, ← pow_add, ← pow_add, ← pow_succ', ← pow_succ, Nat.add_comm 2 j]
+  module
+
+private lemma normal4_moments (Y : Herm n) (hY : 0 < s6 Y) :
+    let s := moment Y.property.isHermitian.eigenvalues
+    pairing n (normal4 Y) (cubeDerivative Y (normal4 Y)) = 3 * s 8 / s 6 ∧
+      pairing n (normal4 Y) ((cubeDerivative Y ^ 2) (normal4 Y)) = 9 * s 10 / s 6 := by
+  let d := Real.sqrt (s6 Y)
+  have hd : d ≠ 0 := (Real.sqrt_pos.mpr hY).ne'
+  have hs : d ^ 2 = s6 Y := Real.sq_sqrt hY.le
+  have hu : (normal4 Y).val = d⁻¹ • Y.val ^ 3 := by
+    change d⁻¹ • (cube Y).val = _
+    rw [cube_val]
+  have hKu := cubeDerivative_on_smul_pow Y (normal4 Y) d⁻¹ 3 hu
+  have hKKu := cubeDerivative_on_smul_pow Y (cubeDerivative Y (normal4 Y)) (3 * d⁻¹) 5 hKu
+  have inner (H : Herm n) (c : ℝ) (j : ℕ) (h : H.val = c • Y.val ^ j) :
+      pairing n (normal4 Y) H =
+        d⁻¹ * c * moment Y.property.isHermitian.eigenvalues (3 + j) := by
+    change herm_inner (normal4 Y).val H.val = _
+    rw [hu, h, herm_inner_smul_left, herm_inner_smul_right]
+    change d⁻¹ * (c * (Y.val ^ 3 * Y.val ^ j).trace.re) = _
+    rw [← pow_add, trace_pow_eq_eigenvalues]
+    exact (mul_assoc _ _ _).symm
+  change pairing n (normal4 Y) (cubeDerivative Y (normal4 Y)) = _ ∧
+    pairing n (normal4 Y) (cubeDerivative Y (cubeDerivative Y (normal4 Y))) = _
+  have hm : s6 Y = moment Y.property.isHermitian.eigenvalues 6 := s6_eq_moment Y
+  rw [inner _ _ 5 hKu, inner _ _ 7 hKKu, ← hm]
+  change d⁻¹ * (3 * d⁻¹) * moment Y.property.isHermitian.eigenvalues 8 =
+      3 * moment Y.property.isHermitian.eigenvalues 8 / s6 Y ∧
+    d⁻¹ * (3 * (3 * d⁻¹)) * moment Y.property.isHermitian.eigenvalues 10 =
+      9 * moment Y.property.isHermitian.eigenvalues 10 / s6 Y
+  rw [← hs]
+  constructor <;> field_simp [hd]
+  ring
+
+private lemma root4_moment (A : Herm n) (hA : A.val.PosDef) (j : ℕ) :
+    moment (root4 A).property.isHermitian.eigenvalues j =
+      moment (fun i => A.property.isHermitian.eigenvalues i ^ (1 / 4 : ℝ)) j := by
+  let e := Unitary.conjStarAlgAut ℂ (Matrix (Fin n) (Fin n) ℂ)
+    A.property.isHermitian.eigenvectorUnitary
+  have he : (root4 A).val =
+      e (Matrix.diagonal fun i => ((A.property.isHermitian.eigenvalues i ^ (1 / 4 : ℝ) : ℝ) : ℂ)) := by
+    change CFC.rpow A.val (1 / 4 : ℝ) = _
+    rw [show CFC.rpow A.val (1 / 4 : ℝ) = cfc (fun t : ℝ => t ^ (1 / 4 : ℝ)) A.val from
+      CFC.rpow_eq_cfc_real (a := A.val) (y := (1 / 4 : ℝ)) hA.posSemidef.nonneg,
+      Matrix.IsHermitian.cfc_eq A.property]
+    rfl
+  change (∑ i, (root4 A).property.isHermitian.eigenvalues i ^ j) = _
+  rw [← trace_pow_eq_eigenvalues (root4 A) j, he, ← map_pow]
+  simp only [e, Unitary.conjStarAlgAut_apply]
+  rw [Matrix.trace_mul_cycle]
+  simp only [Unitary.coe_star_mul_self, Matrix.one_mul, Matrix.diagonal_pow,
+    Matrix.trace_diagonal, Complex.re_sum, Pi.pow_apply, moment]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← Complex.ofReal_pow, Complex.ofReal_re]
+
+private lemma shape4_trace_contraction (Y : Herm n) (hY : 0 < s6 Y) :
+    let s := moment Y.property.isHermitian.eigenvalues
+    LinearMap.trace ℝ (Herm n) (shape4 Y) ^ 2 - LinearMap.trace ℝ (Herm n) (shape4 Y ^ 2) =
+      ((traceK n s ^ 2 - traceK2 n s) * s 6 - 6 * traceK n s * s 8 + 18 * s 10) /
+        (16 * s 6 ^ 2) := by
+  let u := normal4 Y
+  let f := (pairing n u).toLinearMap
+  let k := cubeDerivative Y
+  let p := rankOneProjection f u
+  let d := 4 * Real.sqrt (s6 Y)
+  let s := moment Y.property.isHermitian.eigenvalues
+  have hu : f u = 1 := normal4_unit Y hY
+  have hd : d ≠ 0 := mul_ne_zero (by norm_num) (Real.sqrt_pos.mpr hY).ne'
+  have hm : s6 Y = s 6 := s6_eq_moment Y
+  have hs : 0 < s 6 := hm ▸ hY
+  have hμ : f (k u) = 3 * s 8 / s 6 := (normal4_moments Y hY).1
+  have hν : f ((k ^ 2) u) = 9 * s 10 / s 6 := (normal4_moments Y hY).2
+  change LinearMap.trace ℝ (Herm n) (d⁻¹ • (p * k * p)) ^ 2 -
+    LinearMap.trace ℝ (Herm n) ((d⁻¹ • (p * k * p)) ^ 2) = _
+  rw [gauss_trace_rank_one_contraction f u hu k d hd]
+  change ((LinearMap.trace ℝ (Herm n) (cubeDerivative Y)) ^ 2 -
+    LinearMap.trace ℝ (Herm n) (cubeDerivative Y ^ 2) -
+    2 * LinearMap.trace ℝ (Herm n) (cubeDerivative Y) * f (k u) + 2 * f ((k ^ 2) u)) /
+      d ^ 2 = _
+  rw [cubeDerivative_trace, cubeDerivative_square_trace, hμ, hν]
+  dsimp only [d]
+  rw [mul_pow, Real.sq_sqrt hY.le, hm]
+  change (traceK n s ^ 2 - traceK2 n s - 2 * traceK n s * (3 * s 8 / s 6) +
+      2 * (9 * s 10 / s 6)) / ((4 : ℝ) ^ 2 * s 6) =
+    ((traceK n s ^ 2 - traceK2 n s) * s 6 - 6 * traceK n s * s 8 + 18 * s 10) /
+      (16 * s 6 ^ 2)
+  field_simp [hs.ne']
+  ring
+
+/-- The scalar curvature of the trace-one quartic chart in fourth-root power sums. -/
+theorem scalarCurvature_metric4_eq_quartic_ratio (hn : 0 < n) (x : Coordinates n)
+    (hx : (rho x).PosDef) :
+    let p := (rhoH x).property.isHermitian.eigenvalues
+    let s (j : ℕ) := ∑ i, (p i ^ (1 / 4 : ℝ)) ^ j
+    let T := 2 * n * s 2 + s 1 ^ 2
+    let U := 2 * n * s 4 + 4 * s 1 * s 3 + 3 * s 2 ^ 2
+    scalarCurvature metric4 x = ((T ^ 2 - U) * s 6 - 6 * T * s 8 + 18 * s 10) /
+      (16 * s 6 ^ 2) := by
+  have hA : (rhoH x).val.PosDef := by rwa [rhoH_val]
+  let Y := root4 (rhoH x)
+  have hmoment : moment Y.property.isHermitian.eigenvalues =
+      moment (fun i => (rhoH x).property.isHermitian.eigenvalues i ^ (1 / 4 : ℝ)) :=
+    funext (root4_moment _ hA)
+  rw [scalarCurvature_metric4_eq_shape hn x hx]
+  have h := shape4_trace_contraction Y (s6_pos hn Y (root4_posdef _ hA))
+  dsimp only at h
+  rw [hmoment] at h
+  exact h
+
 end D5.S3.Geometry.AlphaGeometry.HermitianFourthRootShape

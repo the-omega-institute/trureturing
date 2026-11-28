@@ -30,7 +30,12 @@ internal sealed class HermitianFourthRootShapeDocument : IScribeDocumentDefiniti
             Node("secondForm4_eq_shape", "Second form from the ambient shape",
                 "When n > 0 at a positive definite chart point, each second form entry is minus the pairing of its first frame vector with the ambient shape applied to its second frame vector."),
             Node("scalarCurvature_metric4_eq_shape", "Scalar curvature from the ambient shape",
-                "When n > 0 at a positive definite chart point, the scalar curvature of the actual pullback metric equals the squared real trace of the ambient shape minus the real trace of its square.")),
+                "When n > 0 at a positive definite chart point, the scalar curvature of the actual pullback metric equals the squared real trace of the ambient shape minus the real trace of its square."),
+            Node("scalarCurvature_metric4_eq_quartic_ratio", "Fourth-root scalar curvature in power sums",
+                "At a positive definite trace-one chart point in dimension n > 0, let pᵢ be the density eigenvalues and sⱼ = ∑ᵢ (pᵢ^(1/4))ʲ. "
+                + "For T = 2ns₂ + s₁² and U = 2ns₄ + 4s₁s₃ + 3s₂², the scalar curvature is ((T² − U)s₆ − 6Ts₈ + 18s₁₀)/(16s₆²). "
+                + "The real Hermitian readout in an eigenbasis has one coordinate for each diagonal entry and two for each unordered off-diagonal pair, with cubic derivative coefficient yᵢ² + yᵢyⱼ + yⱼ² on both off-diagonal coordinates. "
+                + "The eigenvalues yᵢ of the chart root have the same power sums as pᵢ^(1/4). The normal contractions are 3s₈/s₆ and 9s₁₀/s₆, and the rank-one trace contraction yields the ratio. The same argument covers repeated eigenvalues.")),
         []));
 
     private static DocumentBlock Node(
