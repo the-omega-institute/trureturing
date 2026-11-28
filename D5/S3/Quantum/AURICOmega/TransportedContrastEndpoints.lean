@@ -4,7 +4,7 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: Characterize positivity on two reflected differences. -/
+   digest: Characterize binary positivity and its reflected reading specialization. -/
 
 import Mathlib.Algebra.Order.Field.Rat
 import OmegaMath.Geometry.TransportedContrastEndpoints
@@ -12,6 +12,13 @@ import OmegaMath.Geometry.TransportedContrastEndpoints
 namespace D5.S3.Quantum.AURICOmega.TransportedContrastEndpoints
 
 open scoped Matrix
+
+/-- A rational binary quadratic form is nonnegative on every pair exactly when its
+two pure coefficients are nonnegative and the discriminant is nonpositive. -/
+theorem binary_quadratic_nonneg_iff (a b c : ℚ) :
+    (∀ u v : ℚ, 0 ≤ a * u ^ 2 + b * u * v + c * v ^ 2) ↔
+    0 ≤ a ∧ 0 ≤ c ∧ b ^ 2 ≤ 4 * a * c :=
+  Omega.Geometry.TransportedContrastEndpoints.binary_quadratic_nonneg_iff a b c
 
 /-- A rational normalized reflected table is nonnegative on the two differences exactly
 when its two deficits are nonnegative and their product bounds the squared contrast. -/
