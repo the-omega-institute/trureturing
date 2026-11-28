@@ -61,7 +61,7 @@ private theorem graph_unicyclic : unicyclic graph := by
       intro h
       have hlen := congrArg (fun p : graph.Walk 0 0 => p.length) h
       have hcycle : cycle.length = 6 := rfl
-      simpa [hcycle] using hlen,
+      simp [hcycle] at hlen,
       by decide +kernel⟩
   · intro w q hq
     have hedges : q.edges.toFinset ⊆ graphEdges := by
@@ -72,7 +72,7 @@ private theorem graph_unicyclic : unicyclic graph := by
     have hnonempty : q.edges.toFinset.Nonempty := by
       cases h : q.edges with
       | nil => exact (hq.not_nil (Walk.edges_eq_nil.mp h)).elim
-      | cons e es => exact ⟨e, by simp [h]⟩
+      | cons e es => exact ⟨e, by simp⟩
     have hdegree (v : Fin 9) (hv : (edgeNeighbors q.edges.toFinset v).Nonempty) :
         (edgeNeighbors q.edges.toFinset v).card = 2 := by
       have hn : (edgeNeighbors q.edges.toFinset v : Set (Fin 9)) = q.toSubgraph.neighborSet v := by
@@ -144,8 +144,10 @@ private theorem zeroForcing_iff_hitsForts (S : Finset (Fin 9)) :
         Finset.mem_inter.mpr ⟨by simp [finiteNeighbors, hux], (memF x).2 hx⟩
       rw [hw, Finset.mem_singleton] at hm
       exact hxw hm
-    have hd : Disjoint S F := Finset.disjoint_left.mpr fun hx hf =>
-      (memF _).1 hf (Black.init hx)
+    have hd : Disjoint S F := by
+      refine Finset.disjoint_left.mpr ?_
+      intro x hx hf
+      exact (memF x).1 hf (Black.init hx)
     obtain ⟨H, hH⟩ := forts_cover F hF
     exact hh H (Finset.disjoint_of_subset_right hH hd)
 
@@ -164,18 +166,18 @@ private theorem coefficient_eq_certCount (i : ℕ) : coefficient graph i = certC
   · exact fun h => ⟨h.1, h.2.2, h.2.1⟩
   · exact fun h => ⟨h.1, h.2.2, h.2.1⟩
 
+set_option maxHeartbeats 1500000 in
 /-- The connected zero-forcing polynomial can fail log-concavity on a unicyclic graph. -/
 theorem result : ¬ claim := by
   intro h
-  have h4 : certCount 4 = 4 := by decide +kernel
-  have h5 : certCount 5 = 7 := by decide +kernel
-  have h6 : certCount 6 = 18 := by decide +kernel
+  have h4 : coefficient graph 4 = 4 := (coefficient_eq_certCount 4).trans (by decide +kernel)
+  have h5 : coefficient graph 5 = 7 := (coefficient_eq_certCount 5).trans (by decide +kernel)
+  have h6 : coefficient graph 6 = 18 := (coefficient_eq_certCount 6).trans (by decide +kernel)
   have hm := h (Fin 9) graph graph_unicyclic 4
   change coefficient graph 4 * coefficient graph 6 ≤ coefficient graph 5 ^ 2 at hm
-  simp only [coefficient_eq_certCount, h4, h5, h6] at hm
+  rw [h4, h5, h6] at hm
   norm_num at hm
 
 #print axioms result
 
 end D5.S3.Combinatorics.Graph.ZeroForcing.UnicyclicLogConcavityRefutation
-

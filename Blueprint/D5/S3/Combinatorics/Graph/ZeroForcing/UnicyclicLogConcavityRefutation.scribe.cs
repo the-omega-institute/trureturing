@@ -67,4 +67,3 @@ internal sealed class UnicyclicLogConcavityRefutationDocument : IScribeDocumentD
                 All("G", Call("SimpleGraph", vertexType), body))));
     }
 }
-
