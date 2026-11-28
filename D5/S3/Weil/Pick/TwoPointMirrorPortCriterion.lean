@@ -92,14 +92,18 @@ private theorem nevanlinnaBlock_eq_factored
   have hw'' : star mu - star w ≠ 0 := by
     simpa using star_ne_zero.mpr hw.1
   ext i j
-  simp [mirrorNevanlinnaBlock, mirrorResolvent, factoredBlock,
-    Matrix.conjTranspose_smul, smul_eq_mul]
+  simp only [mirrorNevanlinnaBlock, mirrorResolvent, factoredBlock,
+    Matrix.smul_apply, Matrix.add_apply, Matrix.sub_apply,
+    Matrix.conjTranspose_apply, smul_eq_mul, Complex.star_def,
+    map_add, map_sub, map_mul, map_inv₀, Complex.conj_conj]
+  simp only [Complex.star_def] at hz hw' hw'' hcross
   field_simp [hz.1, hz.2, hw', hw'', hcross]
   <;> ring
 
 private theorem scalar_block_isUnit (a b c d : ℂ) (hdet : a * d - b * c ≠ 0) :
-    IsUnit (fromBlocks (a • (1 : Matrix Port Port ℂ)) (b • 1)
-      (c • 1) (d • 1)) := by
+    IsUnit (fromBlocks (a • (1 : Matrix Port Port ℂ))
+      (b • (1 : Matrix Port Port ℂ)) (c • (1 : Matrix Port Port ℂ))
+      (d • (1 : Matrix Port Port ℂ))) := by
   have h11 : a * (d / (a * d - b * c)) + b * (-c / (a * d - b * c)) = 1 := by
     field_simp [hdet]
     <;> ring
@@ -120,18 +124,30 @@ private theorem scalar_block_isUnit (a b c d : ℂ) (hdet : a * d - b * c ≠ 0)
   rw [h11, h12, h21, h22]
   simp
 
-private theorem cauchyFeature_isUnit (mu : ℂ) (z : Fin 2 → ℂ)
+private def cauchyDeterminant (mu : ℂ) (z : Fin 2 → ℂ) : ℂ :=
+  (mu - z 0)⁻¹ * (star mu - z 1)⁻¹ -
+    (star mu - z 0)⁻¹ * (mu - z 1)⁻¹
+
+private theorem cauchyDeterminant_ne_zero (mu : ℂ) (z : Fin 2 → ℂ)
     (hmu : mu ≠ star mu) (hdistinct : z 0 ≠ z 1)
     (hregular : ∀ i, mu - z i ≠ 0 ∧ star mu - z i ≠ 0) :
-    IsUnit (mirrorCauchyFeature (Port := Port) mu z) := by
-  apply scalar_block_isUnit
+    cauchyDeterminant mu z ≠ 0 := by
   have hnum : (mu - star mu) * (z 1 - z 0) ≠ 0 :=
     mul_ne_zero (sub_ne_zero.mpr hmu) (sub_ne_zero.mpr hdistinct.symm)
   intro h
   apply hnum
+  dsimp [cauchyDeterminant] at h
+  simp only [Complex.star_def] at hregular hnum h ⊢
   field_simp [(hregular 0).1, (hregular 0).2,
     (hregular 1).1, (hregular 1).2] at h
   linear_combination h
+
+private theorem cauchyFeature_isUnit (mu : ℂ) (z : Fin 2 → ℂ)
+    (hmu : mu ≠ star mu) (hdistinct : z 0 ≠ z 1)
+    (hregular : ∀ i, mu - z i ≠ 0 ∧ star mu - z i ≠ 0) :
+    IsUnit (mirrorCauchyFeature (Port := Port) mu z) := by
+  exact scalar_block_isUnit _ _ _ _
+    (cauchyDeterminant_ne_zero mu z hmu hdistinct hregular)
 
 private theorem localizer_posSemidef_iff (C : Matrix Port Port ℂ) :
     (finiteSpectralLocalizer (0 : Matrix Port Port ℂ) C 0 0 0).PosSemidef ↔
@@ -185,23 +201,6 @@ theorem two_point_mirror_posSemidef_iff
     two_point_mirror_congruence mu C z hmu hdistinct hcross hregular
   rw [hfactor]
   exact hunit.posSemidef_star_right_conjugate_iff.trans (localizer_posSemidef_iff C)
-
-private def cauchyDeterminant (mu : ℂ) (z : Fin 2 → ℂ) : ℂ :=
-  (mu - z 0)⁻¹ * (star mu - z 1)⁻¹ -
-    (star mu - z 0)⁻¹ * (mu - z 1)⁻¹
-
-private theorem cauchyDeterminant_ne_zero (mu : ℂ) (z : Fin 2 → ℂ)
-    (hmu : mu ≠ star mu) (hdistinct : z 0 ≠ z 1)
-    (hregular : ∀ i, mu - z i ≠ 0 ∧ star mu - z i ≠ 0) :
-    cauchyDeterminant mu z ≠ 0 := by
-  have hnum : (mu - star mu) * (z 1 - z 0) ≠ 0 :=
-    mul_ne_zero (sub_ne_zero.mpr hmu) (sub_ne_zero.mpr hdistinct.symm)
-  intro h
-  apply hnum
-  dsimp [cauchyDeterminant] at h
-  field_simp [(hregular 0).1, (hregular 0).2,
-    (hregular 1).1, (hregular 1).2] at h
-  linear_combination h
 
 private theorem diagonal_port_minor (mu : ℂ) (C : Matrix Port Port ℂ)
     (z : Fin 2 → ℂ) (i : Port)
