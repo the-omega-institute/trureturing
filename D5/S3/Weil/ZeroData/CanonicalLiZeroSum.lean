@@ -242,30 +242,60 @@ private theorem kernel_hasSum (Z : ZeroData) (z : ℂ) (hz : 1 - z ≠ 0)
     rw [sub_eq_zero.mp he]
     exact (D5.S3.Analytic.ShiftedXiPoisson.ShiftedPoissonSemigroup.xiReading_eq_zero_iff_nontrivial
       _).mpr (zeroEquiv Z k).property
-  have hA : z - z * Z.zero k + Z.zero k ≠ 0 := by
-    have he : z - z * Z.zero k + Z.zero k =
-        Z.zero k * (1 - ratio (Z.zero k) * z) := by
-      dsimp [ratio]
-      field_simp [h0]
-      <;> ring
-    rw [he]
-    exact mul_ne_zero h0 hq
-  have hB : 1 + z * Z.zero k - Z.zero k ≠ 0 := by
-    have he : 1 + z * Z.zero k - Z.zero k =
-        (1 - Z.zero k) * (1 - ratio (1 - Z.zero k) * z) := by
-      dsimp [ratio]
-      field_simp [h1]
-      <;> ring
-    rw [he]
-    exact mul_ne_zero h1 hr
-  have hC : -z + z * Z.zero k - Z.zero k ≠ 0 := by
-    have he : -z + z * Z.zero k - Z.zero k =
-        -(z - z * Z.zero k + Z.zero k) := by ring
-    rw [he]
-    exact neg_ne_zero.mpr hA
-  dsimp [kernel, ratio, s] at *
-  field_simp [hz, h0, h1, hq, hr, hp, hm, hA, hB, hC]
-  <;> ring
+  let a := Z.zero k
+  let A := z - z * a + a
+  let B := 1 + z * a - a
+  have hAe : A = a * (1 - ratio a * z) := by
+    dsimp [A, ratio]
+    simp only [one_div]
+    linear_combination -z * (inv_mul_cancel₀ h0)
+  have hBe : B = (1 - a) * (1 - ratio (1 - a) * z) := by
+    dsimp [B, ratio]
+    simp only [one_div]
+    linear_combination -z * (inv_mul_cancel₀ h1)
+  have hA : A ≠ 0 := by rw [hAe]; exact mul_ne_zero h0 hq
+  have hB : B ≠ 0 := by rw [hBe]; exact mul_ne_zero h1 hr
+  have hpi : 1 / (s - a) = (1 - z) / B := by
+    have he : (s - a) * (1 - z) = B := by
+      dsimp [s, B]
+      linear_combination inv_mul_cancel₀ hz
+    apply (eq_div_iff hB).2
+    simp only [one_div]
+    linear_combination -(s - a)⁻¹ * he + (1 - z) * (inv_mul_cancel₀ hp)
+  have hmi : 1 / (1 - s - a) = -(1 - z) / A := by
+    have he : (1 - s - a) * (1 - z) = -A := by
+      dsimp [s, A]
+      linear_combination -(inv_mul_cancel₀ hz)
+    apply (eq_div_iff hA).2
+    simp only [one_div]
+    linear_combination (1 - s - a)⁻¹ * he - (1 - z) * (inv_mul_cancel₀ hm)
+  have hqi : (1 - ratio a * z)⁻¹ = a / A := by
+    apply (eq_div_iff hA).2
+    linear_combination (1 - ratio a * z)⁻¹ * hAe + a * (inv_mul_cancel₀ hq)
+  have hri : (1 - ratio (1 - a) * z)⁻¹ = (1 - a) / B := by
+    apply (eq_div_iff hB).2
+    linear_combination (1 - ratio (1 - a) * z)⁻¹ * hBe +
+      (1 - a) * (inv_mul_cancel₀ hr)
+  have hqa : ratio a * a = a - 1 := by
+    dsimp [ratio]
+    simp only [one_div]
+    linear_combination -(inv_mul_cancel₀ h0)
+  have hrb : ratio (1 - a) * (1 - a) = -a := by
+    dsimp [ratio]
+    simp only [one_div]
+    linear_combination -(inv_mul_cancel₀ h1)
+  dsimp only [kernel]
+  rw [hpi, hmi, hqi, hri]
+  simp only [div_eq_mul_inv]
+  dsimp only [A, B, a] at *
+  linear_combination
+    ((Z.multiplicity k : ℂ) / 2) * (1 - z)⁻¹ * (inv_mul_cancel₀ hA) +
+    ((Z.multiplicity k : ℂ) / 2) * (1 - z)⁻¹ * (inv_mul_cancel₀ hB) +
+    ((Z.multiplicity k : ℂ) / 2) *
+      ((1 - a) * A⁻¹ + a * B⁻¹ + (1 - z)⁻¹ * (A⁻¹ + B⁻¹)) *
+      (inv_mul_cancel₀ hz) +
+    ((Z.multiplicity k : ℂ) / 2) * A⁻¹ * hqa +
+    ((Z.multiplicity k : ℂ) / 2) * B⁻¹ * hrb
 
 private theorem kernel_differentiable (Z : ZeroData) (k : ℕ) (U : Set ℂ)
     (hz : ∀ z ∈ U, 1 - z ≠ 0)
@@ -312,11 +342,13 @@ private theorem kernel_derivative (Z : ZeroData) (k d : ℕ) :
     funext z
     simp [kernel]
   have hf : (d.factorial : ℂ) ≠ 0 := by exact_mod_cast d.factorial_ne_zero
+  have htwo : AnalyticAt ℂ (fun z : ℂ => 2 * (1 * (1 - 1 * z)⁻¹)) 0 :=
+    analyticAt_const.mul (ha 1)
   rw [he, iteratedDeriv_const_mul_field,
-    iteratedDeriv_fun_sub ((analyticAt_const.mul (ha 1)).sub
+    iteratedDeriv_fun_sub (htwo.sub
       (ha (ratio (Z.zero k)))).contDiffAt
       (ha _).contDiffAt,
-    iteratedDeriv_fun_sub (analyticAt_const.mul (ha 1)).contDiffAt (ha _).contDiffAt,
+    iteratedDeriv_fun_sub htwo.contDiffAt (ha _).contDiffAt,
     iteratedDeriv_const_mul_field, geometric_derivative, geometric_derivative,
     geometric_derivative]
   simp only [one_pow]
