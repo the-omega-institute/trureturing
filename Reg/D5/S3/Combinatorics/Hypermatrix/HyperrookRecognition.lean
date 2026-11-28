@@ -31,7 +31,7 @@ noncomputable def actual : Realization signature.{u} :=
     exact (FaceMatrix p.2.1 T.1 - FaceMatrix p.2.1 T.2).rank) (fun e => nomatch e)
 
 def rejected : Realization signature.{u} :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (0 : ℕ)) (fun e => nomatch e)
 
 def arena : Arena where
   signature := signature.{u}
@@ -69,6 +69,7 @@ private theorem empty_rank (F : Type*) [Field F] :
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
   have hr := ((h (ULift.{u} ℚ) good).2.2.mp (good_orbit _)).2.2
+  change (0 : ℕ) = 1 at hr
   exact Nat.zero_ne_one hr
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by
