@@ -2,20 +2,16 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/Walks/IdnaniCyclePatrolInfimum
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.Data.ZMod.Basic, mathlib/module/Mathlib.Data.Fintype.EquivFin, mathlib/module/Mathlib.Probability.Distributions.Bernoulli, mathlib/module/Mathlib.Probability.Independence.InfinitePi, mathlib/module/Mathlib.Analysis.SpecificLimits.Basic]
+   anchors: [mathlib/module/Mathlib.Probability.Distributions.Bernoulli, mathlib/module/Mathlib.Probability.Independence.InfinitePi]
    utility: none
-   digest: Independent Bernoulli cycle patrols have finite first-cover expectation with sharp infimum n+2 and no admissible minimizer. -/
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Fintype.EquivFin
+   digest: Independent Bernoulli cycle patrols have finite means and an unattained sharp infimum. -/
 import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Analysis.SpecificLimits.Basic
 import OmegaBuild.Commands
 
 compile_only_with_mathlib
 
 namespace D5.S3.Combinatorics.Graph.Walks.IdnaniCyclePatrolInfimum
-
 
 private def position (n : ℕ) (steps : ℕ → Bool) : ℕ → ZMod (n + 3)
   | 0 => 0
@@ -74,9 +70,7 @@ private theorem reversal_improves_lower_bound {n : ℕ} {steps : ℕ → Bool} {
   have other := congrArg Fin.val hbad
   simp at other
 
-
 noncomputable section
-
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal BigOperators unitInterval
@@ -177,7 +171,6 @@ private theorem failure_measure_succ (p : Schedule) (m k : ℕ) :
     (T.restrict '' (success m k)ᶜ).to_countable.measurableSet
 
 
-
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped ENNReal BigOperators Topology unitInterval
 
@@ -205,54 +198,6 @@ private theorem le_coverTime {n : ℕ} {ω : Path} {a : ℝ≥0∞}
   split_ifs with ht
   · exact h t ht
   · exact le_top
-
-private theorem coverTime_exact {n : ℕ} {ω : Path} {t : ℕ} :
-    coverTime n ω ≤ t ↔ Covers n ω t := by
-  constructor
-  · intro h
-    by_contra hno
-    have hl : (↑(t+1) : ℝ≥0∞) ≤ coverTime n ω := by
-      apply le_coverTime
-      intro u hu
-      have htu : t < u := by
-        by_contra! hc
-        exact hno (fun v => let ⟨j, hj, hv⟩ := hu v; ⟨j, hj.trans hc, hv⟩)
-      exact_mod_cast htu
-    have hbad := hl.trans h
-    exact (Nat.not_succ_le_self t) (by exact_mod_cast hbad)
-  · exact coverTime_le_of_covers
-
-private theorem position_congr {n t : ℕ} {ω ψ : Path}
-    (h : ∀ k < t, ω k = ψ k) : position n ω t = position n ψ t := by
-  induction t with
-  | zero => rfl
-  | succ t ih =>
-    simp only [position, h t (Nat.lt_succ_self t),
-      ih (fun k hk => h k (hk.trans (Nat.lt_succ_self t)))]
-
-private theorem covers_measurable (n t : ℕ) :
-    MeasurableSet {ω : Path | Covers n ω t} := by
-  let S := Finset.range t
-  let event : Set Path := {ω | Covers n ω t}
-  have h : S.restrict ⁻¹' (S.restrict '' event) = event := by
-    apply preimage_image_restrict
-    intro x y hxy
-    have hpos (i : ℕ) (hi : i ≤ t) : position n x i = position n y i :=
-      position_congr (fun k hk => hxy (Finset.mem_range.mpr (hk.trans_le hi)))
-    constructor
-    · intro hx v
-      obtain ⟨i, hi, he⟩ := hx v
-      exact ⟨i, hi, (hpos i hi).symm.trans he⟩
-    · intro hy v
-      obtain ⟨i, hi, he⟩ := hy v
-      exact ⟨i, hi, (hpos i hi).trans he⟩
-  rw [show {ω : Path | Covers n ω t} = event from rfl, ← h]
-  exact (S.restrict '' event).to_countable.measurableSet.preimage S.measurable_restrict
-
-private theorem coverTime_measurable (n : ℕ) : Measurable (coverTime n) := by
-  classical
-  refine .iInf (fun t => ?_)
-  exact measurable_const.piecewise (covers_measurable n t) measurable_const
 
 private theorem failures_measurable (m k : ℕ) : MeasurableSet (failures m k) := by
   induction k with
@@ -341,7 +286,6 @@ private theorem expected_le (n : ℕ) (p : Schedule) (a : ℝ≥0∞)
     _ = _ := by
       rw [ENNReal.tsum_geometric, ENNReal.sub_sub_cancel (by simp)
         (pow_le_one₀ zero_le ha), div_eq_mul_inv]
-
 
 
 open MeasureTheory ProbabilityTheory Set Filter
@@ -461,6 +405,5 @@ theorem result (n : ℕ) :
 
 end
 
-#print axioms result
 
 end D5.S3.Combinatorics.Graph.Walks.IdnaniCyclePatrolInfimum
