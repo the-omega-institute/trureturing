@@ -1,0 +1,211 @@
+import OmegaBuild.Commands
+import Mathlib.NumberTheory.NumberField.House
+import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+import Mathlib.Tactic
+
+/-!
+Omega original.
+
+A rational relation between two finite-order complex endomorphisms forces
+the contrast coefficient to be one half when it lies strictly between zero and one.
+-/
+
+compile_only_with_mathlib
+
+namespace Omega.Geometry.FiniteGroupContrast
+
+open scoped NumberField
+
+private theorem denominator_bound_in_number_field {F : Type*} [Field F] [NumberField F]
+    {u v : F} {n p q : ℕ} (hn : n ≠ 0) (hq : q ≠ 0) (hcop : p.Coprime q)
+    (hu : u ^ n = 1) (hv : v ^ n = 1) (hu' : u ≠ 1)
+    (hrel : (q : F) * (1 - u) = (p : F) * (v - u / v)) : q ≤ 2 := by
+  let a : F := (v - u / v) / q
+  have hqF : (q : F) ≠ 0 := Nat.cast_ne_zero.mpr hq
+  have ha : (q : F) * a = v - u / v := by dsimp [a]; field_simp
+  have hpa : (p : F) * a = 1 - u := by
+    apply mul_left_cancel₀ hqF
+    calc
+      (q : F) * ((p : F) * a) = (p : F) * ((q : F) * a) := by ring
+      _ = (p : F) * (v - u / v) := by rw [ha]
+      _ = _ := hrel.symm
+  have ha0 : a ≠ 0 := by
+    intro h
+    apply hu'
+    exact (sub_eq_zero.mp (by simpa [h] using hpa.symm)).symm
+  have hdiv : (u / v) ^ n = 1 := by simp [div_pow, hu, hv]
+  have hint (x : F) (hx : x ^ n = 1) : IsIntegral ℤ x :=
+    IsIntegral.of_pow (Nat.pos_of_ne_zero hn) (by rw [hx]; exact isIntegral_one)
+  have hbez := Nat.gcd_eq_gcd_ab p q
+  rw [hcop.gcd_eq_one] at hbez
+  have hbezF : (p : F) * (Nat.gcdA p q : F) + (q : F) * (Nat.gcdB p q : F) = 1 := by
+    exact_mod_cast hbez.symm
+  have ha_int : IsIntegral ℤ a := by
+    have ha_eq : a = (Nat.gcdA p q : F) * (1 - u) +
+        (Nat.gcdB p q : F) * (v - u / v) := by
+      rw [← hpa, ← ha]
+      calc
+        a = 1 * a := (one_mul a).symm
+        _ = ((p : F) * (Nat.gcdA p q : F) + (q : F) * (Nat.gcdB p q : F)) * a := by
+          rw [hbezF]
+        _ = _ := by ring
+    rw [ha_eq]
+    exact ((isIntegral_intCast (R := ℤ) (Nat.gcdA p q)).mul (isIntegral_one.sub (hint u hu))).add
+      ((isIntegral_intCast (R := ℤ) (Nat.gcdB p q)).mul ((hint v hv).sub (hint (u / v) hdiv)))
+  obtain ⟨σ, hσ⟩ := NumberField.exists_conjugate_one_le_norm
+    (K := F) (α := ⟨a, ha_int⟩) (by
+      intro hz
+      exact ha0 (congrArg (fun x : 𝓞 F => (x : F)) hz))
+  change 1 ≤ ‖σ a‖ at hσ
+  have hnσ (x : F) (hx : x ^ n = 1) : ‖σ x‖ = 1 :=
+    Complex.norm_eq_one_of_pow_eq_one (by rw [← map_pow, hx, map_one]) hn
+  have hbound : ‖σ (v - u / v)‖ ≤ 2 := by
+    rw [map_sub]
+    calc
+      ‖σ v - σ (u / v)‖ ≤ ‖σ v‖ + ‖σ (u / v)‖ := norm_sub_le _ _
+      _ = 2 := by rw [hnσ v hv, hnσ (u / v) hdiv]; norm_num
+  have hqc : ‖σ (q : F)‖ = (q : ℝ) := by simp
+  have hscale : (q : ℝ) * ‖σ a‖ = ‖σ (v - u / v)‖ := by
+    rw [← ha, map_mul, norm_mul, hqc]
+  exact_mod_cast
+    (calc
+      (q : ℝ) ≤ (q : ℝ) * ‖σ a‖ := by
+        simpa using mul_le_mul_of_nonneg_left hσ (Nat.cast_nonneg q)
+      _ = ‖σ (v - u / v)‖ := hscale
+      _ ≤ 2 := hbound)
+
+/-- The reduced denominator in the root-of-unity relation is at most two. -/
+private theorem denominator_bound {u v : ℂ} {m n p q : ℕ}
+    (hm : m ≠ 0) (hn : n ≠ 0) (hq : q ≠ 0) (hcop : p.Coprime q)
+    (hu : u ^ m = 1) (hv : v ^ n = 1) (hu' : u ≠ 1)
+    (hrel : (q : ℂ) * (1 - u) = (p : ℂ) * (v - u / v)) : q ≤ 2 := by
+  let F := IntermediateField.adjoin ℚ ({u, v} : Set ℂ)
+  have : NumberField F := {
+    to_finiteDimensional := IntermediateField.finiteDimensional_adjoin (by
+      intro x hx
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+      rcases hx with rfl | rfl
+      · exact IsIntegral.of_pow (Nat.pos_of_ne_zero hm) (by rw [hu]; exact isIntegral_one)
+      · exact IsIntegral.of_pow (Nat.pos_of_ne_zero hn) (by rw [hv]; exact isIntegral_one)) }
+  let uF : F := ⟨u, IntermediateField.subset_adjoin ℚ _ (by simp)⟩
+  let vF : F := ⟨v, IntermediateField.subset_adjoin ℚ _ (by simp)⟩
+  refine denominator_bound_in_number_field (n := m * n) (u := uF) (v := vF)
+    (mul_ne_zero hm hn) hq hcop ?_ ?_ ?_ ?_
+  · apply F.val.injective
+    simp [uF, pow_mul, hu]
+  · apply F.val.injective
+    simp [vF, Nat.mul_comm m n, pow_mul, hv]
+  · intro h
+    apply hu'
+    simpa [uF] using congrArg F.val h
+  · apply F.val.injective
+    simpa [uF, vF] using hrel
+
+/-- A rational scalar strictly between zero and one in the spectral relation is one half. -/
+private theorem rational_eq_half {u v : ℂ} {m n : ℕ} {d : ℚ} (hd : 0 < d) (hd' : d < 1)
+    (hm : m ≠ 0) (hn : n ≠ 0) (hu : u ^ m = 1) (hv : v ^ n = 1) (hu' : u ≠ 1)
+    (hrel : 1 - u = (d : ℂ) * (v - u / v)) : d = 1 / 2 := by
+  let p := d.num.natAbs
+  let q := d.den
+  have hnum : 0 ≤ d.num := le_of_lt (Rat.num_pos.mpr hd)
+  have hpn : (p : ℤ) = d.num := Int.natAbs_of_nonneg hnum
+  have hdfrac : (p : ℚ) / q = d := by
+    calc
+      (p : ℚ) / q = (d.num : ℚ) / (d.den : ℚ) := by rw [← hpn, Int.cast_natCast]
+      _ = d := by simpa only [Rat.divInt_eq_div, Int.cast_natCast] using d.num_div_den
+  have hq : q ≠ 0 := d.den_ne_zero
+  have hpq : 0 < p ∧ p < q := by
+    have hqQ : (0 : ℚ) < q := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hq)
+    have hfrac_lt : (p : ℚ) / q < 1 := by rwa [hdfrac]
+    have hlo : 0 < p := Nat.pos_of_ne_zero (by
+      intro hp
+      have : d = 0 := by simpa [hp] using hdfrac.symm
+      exact hd.ne' this)
+    have hhi : (p : ℚ) < q := by simpa using (div_lt_iff₀ hqQ).mp hfrac_lt
+    exact ⟨hlo, by exact_mod_cast hhi⟩
+  have hfracC : (d : ℂ) = (p : ℂ) / q := by
+    simpa only [Rat.cast_div, Rat.cast_natCast] using
+      congrArg (fun r : ℚ => (r : ℂ)) hdfrac.symm
+  have hrel' : (q : ℂ) * (1 - u) = (p : ℂ) * (v - u / v) := by
+    rw [hrel, hfracC]
+    field_simp
+  have hq2 := denominator_bound hm hn hq d.reduced hu hv hu' hrel'
+  have hp : p = 1 := by omega
+  have hq' : q = 2 := by omega
+  rw [← hdfrac, hp, hq']
+  norm_num
+
+open Module Polynomial
+
+private theorem eigenvalue_pow_eq_one {E : Type*} [AddCommGroup E] [Module ℂ E]
+    {L : End ℂ E} {n : ℕ} (hn : L ^ n = 1) {a : ℂ} {x : E}
+    (hx : x ≠ 0) (he : L x = a • x) : a ^ n = 1 := by
+  have hev : L.HasEigenvector a x := ⟨End.mem_eigenspace_iff.mpr he, hx⟩
+  apply smul_left_injective ℂ hx
+  simpa [hn] using (hev.pow_apply n).symm
+
+/-- A finite-order spectral reduction of the translated reflection identity.
+The identity has been left-multiplied by V and rearranged to avoid an inverse. -/
+theorem rational_eq_half_of_endomorphisms {E : Type*} [AddCommGroup E] [Module ℂ E]
+    [FiniteDimensional ℂ E] {U V : End ℂ E} {m n : ℕ} {d : ℚ}
+    (hd : 0 < d) (hd' : d < 1) (hm : m ≠ 0) (hn : n ≠ 0)
+    (hU : U ^ m = 1) (hV : V ^ n = 1) (hU' : U ≠ 1)
+    (hrel : ∀ x, V (U x) - (d : ℂ) • U x = V x - (d : ℂ) • V (V x)) :
+    d = 1 / 2 := by
+  have hdnorm : ‖(d : ℂ)‖ < 1 := by
+    have hpos : (0 : ℝ) < d := by exact_mod_cast hd
+    rw [Complex.norm_ratCast, abs_of_nonneg hpos.le]
+    exact_mod_cast hd'
+  have hdnotroot : (d : ℂ) ^ n ≠ 1 :=
+    fun h ↦ hdnorm.ne (Complex.norm_eq_one_of_pow_eq_one h hn)
+  have hss : V.IsSemisimple := by
+    apply End.isSemisimple_of_squarefree_aeval_eq_zero (p := X ^ n - C (1 : ℂ))
+      (separable_X_pow_sub_C 1 (Nat.cast_ne_zero.mpr hn) one_ne_zero).squarefree
+    simp [hV]
+  obtain ⟨v, x, hxv, hxU⟩ : ∃ v x, x ∈ V.eigenspace v ∧ U x ≠ x := by
+    by_contra! h
+    have hle : (⨆ v : ℂ, V.eigenspace v) ≤ U.eigenspace 1 := by
+      refine iSup_le fun v x hx ↦ End.mem_eigenspace_iff.mpr ?_
+      simpa using h v x hx
+    rw [hss.iSup_eigenspace_eq_top] at hle
+    apply hU'
+    ext x
+    simpa using End.mem_eigenspace_iff.mp (hle (Submodule.mem_top (x := x)))
+  have hx0 : x ≠ 0 := by
+    intro h
+    exact hxU (by simp [h])
+  have hvx := End.mem_eigenspace_iff.mp hxv
+  have hvroot := eigenvalue_pow_eq_one hV hx0 hvx
+  have hv0 : v ≠ 0 := by
+    intro h
+    simp [h, hn] at hvroot
+  have hvd : v - (d : ℂ) ≠ 0 := by
+    intro h
+    exact hdnotroot (sub_eq_zero.mp h ▸ hvroot)
+  let u := (v - (d : ℂ) * v ^ 2) / (v - (d : ℂ))
+  have hu_def : (v - (d : ℂ)) * u = v - (d : ℂ) * v ^ 2 := by
+    dsimp [u]
+    field_simp
+  have heq : V (U x - u • x) = (d : ℂ) • (U x - u • x) := by
+    have heq' : V (U x) - (d : ℂ) • U x = (v - (d : ℂ) * v ^ 2) • x := by
+      calc
+        V (U x) - (d : ℂ) • U x = V x - (d : ℂ) • V (V x) := hrel x
+        _ = _ := by simp [hvx, smul_smul, sub_smul, pow_two]
+    rw [← hu_def, sub_mul, sub_smul, mul_smul, mul_smul] at heq'
+    rw [map_sub, map_smul, hvx, smul_sub, ← mul_smul, mul_comm u v, mul_smul]
+    abel_nf at heq' ⊢
+    rw [← sub_eq_zero] at heq' ⊢
+    convert heq' using 1; abel
+  have hux : U x = u • x := by
+    by_contra h
+    exact hdnotroot (eigenvalue_pow_eq_one hV (sub_ne_zero.mpr h) heq)
+  have hu0 : u ≠ 1 := by
+    intro h
+    apply hxU
+    simpa [h] using hux
+  have hscalar : 1 - u = (d : ℂ) * (v - u / v) := by
+    field_simp
+    linear_combination -hu_def
+  exact rational_eq_half hd hd' hm hn (eigenvalue_pow_eq_one hU hx0 hux) hvroot hu0 hscalar
+
+end Omega.Geometry.FiniteGroupContrast
