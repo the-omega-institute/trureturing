@@ -112,8 +112,7 @@ private theorem scalar_block_isUnit (a b c d : ℂ) (hdet : a * d - b * c ≠ 0)
   have h21 : c * (d / (a * d - b * c)) + d * (-c / (a * d - b * c)) = 0 := by
     ring
   have h22 : c * (-b / (a * d - b * c)) + d * (a / (a * d - b * c)) = 1 := by
-    field_simp [hdet]
-    <;> ring
+    linear_combination h11
   apply isUnit_iff_exists_inv.mpr
   refine ⟨fromBlocks ((d / (a * d - b * c)) • (1 : Matrix Port Port ℂ))
     ((-b / (a * d - b * c)) • 1) ((-c / (a * d - b * c)) • 1)
@@ -121,6 +120,7 @@ private theorem scalar_block_isUnit (a b c d : ℂ) (hdet : a * d - b * c ≠ 0)
   rw [fromBlocks_multiply]
   simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
     smul_smul, ← add_smul]
+  simp only [mul_comm] at h11 h12 h21 h22 ⊢
   rw [h11, h12, h21, h22]
   simp
 
