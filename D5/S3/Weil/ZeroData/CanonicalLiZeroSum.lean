@@ -385,7 +385,6 @@ private theorem kernel_derivative (Z : ZeroData) (k d : ℕ) :
     geometric_derivative]
   simp only [one_pow]
   field_simp [hf]
-  <;> ring
 
 private theorem local_domain : ∃ r : ℝ, 0 < r ∧ r ≤ 1 / 4 ∧
     ∀ z ∈ Metric.ball (0 : ℂ) r, xiReading ((1 - z)⁻¹) ≠ 0 := by
