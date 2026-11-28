@@ -9,6 +9,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 
 const workspace = process.env.GITHUB_WORKSPACE;
 process.chdir(workspace);
@@ -612,16 +613,15 @@ async function runCompilerDispatch() {
   await mkdir(directory, { recursive: true });
   const result = join(directory, 'result.json');
   const receipts = join(temp, 'compiler-receipts.json');
-  const supplied = env.COMPILER_RECEIPTS;
-  if (!supplied) {
-    // A parent started on an older revision can finish its pinned publication.
-    run(tool, 'compiler-receipts', '--plan', plan, '--output', receipts);
-  } else if (/^[0-9a-f]{64}$/.test(supplied)) {
-    await generationIndex(supplied, receipts);
+  if (env.COMPILER_RECEIPT_DIGEST && env.COMPILER_RECEIPTS) throw new Error('multiple compiler receipt inputs');
+  if (env.COMPILER_RECEIPT_DIGEST) {
+    await generationIndex(env.COMPILER_RECEIPT_DIGEST, receipts);
+  } else if (env.COMPILER_RECEIPTS) {
+    // The verified parent supplies the prerequisite addresses already checked against its plan.
+    const decoded = gunzipSync(Buffer.from(env.COMPILER_RECEIPTS, 'base64'), { maxOutputLength: 64 * 1024 * 1024 });
+    await writeFile(receipts, decoded);
   } else {
-    const rows = JSON.parse(supplied);
-    if (!rows || typeof rows !== 'object' || Array.isArray(rows)) throw new Error('invalid compiler receipts');
-    await writeFile(receipts, supplied);
+    run(tool, 'compiler-receipts', '--plan', plan, '--output', receipts);
   }
   if (units) {
     const assignment = join(temp, 'compiler-assignment.json');

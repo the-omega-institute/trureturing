@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const action = fileURLToPath(new URL('run.mjs', import.meta.url));
 const bytes = '{"target":"A","complete":true}';
@@ -164,6 +165,40 @@ test('publisher retries verify existing bytes and conflicting contents fail', as
   assert.equal(conflict.status, 1);
   assert.match(conflict.stderr, /corrupt Actions generation index/);
   assert.equal((await requests()).split('\n').filter(line => line.startsWith('put ')).length, 1);
+});
+
+test('assigned compiler workers read parent receipts and legacy workers discover their own', async t => {
+  const { root, env } = await fixture(t);
+  const key = '1'.repeat(64);
+  const receipts = JSON.stringify({ [key]: { sha256: digest, bytes: 16, version: 'test-checkpoint' } });
+  await writeFile(join(root, 'bin', 'python3'), `#!/bin/sh
+set -eu
+printf '%s\\n' "$3" >> compiler-calls
+case "$3" in
+  compiler-receipts) printf '%s' '{}' > "$7" ;;
+  compiler-units) cp "$9" received-receipts.json ;;
+esac
+`, { mode: 0o755 });
+  function assigned(receiptInput) {
+    return spawnSync(process.execPath, [action, 'compiler-assigned'], {
+      encoding: 'utf8', cwd: root, env: {
+        ...env,
+        GITHUB_EVENT_NAME: 'workflow_dispatch',
+        GITHUB_WORKFLOW_REF: 'owner/repo/.github/workflows/ci-lean-generation-compile.yml@refs/heads/dev',
+        COMPILER_PHASE: 'units',
+        COMPILER_ASSIGNMENT: JSON.stringify([key]),
+        COMPILER_RECEIPTS: receiptInput,
+      },
+    });
+  }
+  const fromParent = assigned(gzipSync(receipts).toString('base64'));
+  assert.equal(fromParent.status, 0, fromParent.stderr);
+  assert.equal(await readFile(join(root, 'received-receipts.json'), 'utf8'), receipts);
+  assert.equal(await readFile(join(root, 'compiler-calls'), 'utf8'), 'compiler-units\n');
+  const legacy = assigned('');
+  assert.equal(legacy.status, 0, legacy.stderr);
+  assert.equal(await readFile(join(root, 'received-receipts.json'), 'utf8'), '{}');
+  assert.equal(await readFile(join(root, 'compiler-calls'), 'utf8'), 'compiler-units\ncompiler-receipts\ncompiler-units\n');
 });
 
 test('compiler checkpoints cross runners, verify reserved entries and rebuild only on eviction', async t => {
@@ -727,7 +762,7 @@ else:
   const shard = run('workflow_dispatch', 'compiler-assigned');
   assert.equal(shard.status, 0, shard.stderr);
   assert.deepEqual(JSON.parse(await readFile(result)), { lanes: [0, 3] });
-  env.COMPILER_RECEIPTS = '{}';
+  env.COMPILER_RECEIPTS = gzipSync('{}').toString('base64');
   env.COMPILER_PHASE = 'units';
   env.COMPILER_ASSIGNMENT = JSON.stringify([digest]);
   assert.equal(run('workflow_dispatch', 'compiler-assigned').status, 0);
@@ -735,12 +770,16 @@ else:
   const receiptDigest = createHash('sha256').update(metadata).digest('hex');
   const published = join(root, 'lean-generation-v1-' + receiptDigest);
   await writeFile(published, metadata);
-  env.COMPILER_RECEIPTS = receiptDigest;
+  env.COMPILER_RECEIPT_DIGEST = receiptDigest;
+  assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /multiple compiler receipt inputs/);
+  delete env.COMPILER_RECEIPTS;
   env.COMPILER_PHASE = 'shards';
   env.COMPILER_ASSIGNMENT = '[0]';
   assert.equal(run('workflow_dispatch', 'compiler-assigned').status, 0);
+  await writeFile(published, 'corrupt');
+  assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /corrupt Actions generation index/);
   await rm(published);
-  assert.notEqual(run('workflow_dispatch', 'compiler-assigned').status, 0);
+  assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /missing Actions generation index/);
   env.COMPILER_ASSIGNMENT = '[3,3]';
   assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /invalid compiler assignment/);
   assert.equal(run('workflow_dispatch', 'module-promote').status, 1);

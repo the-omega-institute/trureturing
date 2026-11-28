@@ -1,8 +1,11 @@
+import base64
 import contextlib
+import gzip
 import hashlib
 import importlib.util
 import io
 import json
+import random
 import subprocess
 import unittest
 from pathlib import Path
@@ -42,6 +45,7 @@ class Actions:
         self.latency = latency
         self.jobs = {}
         self.submitted = []
+        self.receipts = {}
         self.tick = 0
         self.peak = 0
 
@@ -52,6 +56,7 @@ class Actions:
         run = 1000 + batch
         self.jobs[run] = (batch, phase, assignment, self.tick + self.latency)
         self.submitted.append((phase, assignment))
+        self.receipts[batch] = receipts
         self.peak = max(self.peak, len(self.jobs))
         return run
 
@@ -73,6 +78,15 @@ class Actions:
 
 
 class ScheduleTests(unittest.TestCase):
+    def test_dispatch_hands_off_only_verified_prerequisites(self):
+        plan, pending = example([[], [], [0], [2]], [[0, 2, 3]])
+        first = {key(0): receipt(plan, key(0)), key(1): receipt(plan, key(1))}
+        github = Actions(plan)
+        with contextlib.redirect_stdout(io.StringIO()):
+            controller.coordinate(github, controller.Schedule(plan, pending, first), 1, 1, 1)
+        claimed = [set(github.receipts[i]) for i in (1, 2, 3)]
+        self.assertEqual(claimed, [{key(0)}, {key(0), key(2)}, {key(0), key(2), key(3)}])
+
     def test_receipts_release_only_ready_dependents_and_physical_shards(self):
         plan, pending = example([[], [0], [], [1, 2]], [[0], [0, 1, 2, 3]])
         schedule = controller.Schedule(plan, pending, {key(0): receipt(plan, key(0))})
@@ -87,6 +101,7 @@ class ScheduleTests(unittest.TestCase):
 
     def test_dispatch_handoff_contains_complete_closure_and_completed_assignment_members(self):
         plan, pending = example([[], [0], [1], [0], []], [[2, 3]])
+        pending["lane_units"]["0"] = [key(3)]  # The other physical piece was previously assembled.
         rows = {k: receipt(plan, k) for k in (key(0), key(1), key(4))}
         schedule = controller.Schedule(plan, pending, rows)
         self.assertEqual(set(schedule.assignment_receipts("units", [key(1), key(2)])), {key(0), key(1)})
@@ -252,11 +267,11 @@ class ScheduleTests(unittest.TestCase):
                 schedule = controller.Schedule(plan, pending, {})
                 if exact_title == "1/units":
                     controller.coordinate(github, schedule, None, 1, 1)
-                    self.assertEqual(schedule.done, {key(0)})
+                    self.assertEqual(set(schedule.receipts), {key(0)})
                 else:
                     with self.assertRaisesRegex(ValueError, "untrusted compiler workflow run 1001"):
                         controller.coordinate(github, schedule, None, 1, 1)
-                    self.assertEqual(schedule.done, set())
+                    self.assertEqual(schedule.receipts, {})
                 github.json.assert_called_once_with("actions/runs/1001")
 
 
@@ -296,7 +311,8 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(payload["ref"], "dev")
 
     def test_dispatch_large_receipts_by_exact_digest_and_include_headers_in_the_limit(self):
-        rows = {key(1): {"physical": ["x" * 70000]}}
+        opaque = base64.b64encode(random.Random(1).randbytes(70_000)).decode()
+        rows = {key(1): {"physical": [opaque]}}
         def save(command, **options):
             data = Path(command[-1]).read_bytes()
             self.assertEqual(json.loads(data), rows)
@@ -307,8 +323,24 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(self.github.dispatch(1, "units", [key(1)], rows), 91)
         upload.assert_called_once()
         payload = self.github.json.call_args.kwargs["payload"]
-        self.assertRegex(payload["inputs"]["receipts"], "^[a-f0-9]{64}$")
+        self.assertNotIn("receipts", payload["inputs"])
+        self.assertEqual(payload["inputs"]["receipt_digest"], upload.call_args.args[0][-2])
         self.assertLessEqual(len(json.dumps(payload).encode()), 65535)
+
+    def test_full_batch_fits_the_actual_dispatch_envelope(self):
+        plan, pending = example([[] for _ in range(1_000)], [])
+        github = Actions(plan)
+        with contextlib.redirect_stdout(io.StringIO()):
+            controller.coordinate(github, controller.Schedule(plan, pending, {}), 1, 1_000, 1)
+        assignment = github.submitted[0][1]
+        self.assertEqual(len(assignment), 940)
+        with (patch.object(self.github, "json", return_value={"id": 91}) as api,
+              patch.object(controller, "INLINE_RECEIPT_LIMIT", 1),
+              patch.object(controller.subprocess, "run")):
+            self.github.dispatch(1, "units", assignment, {})
+        payload = api.call_args.kwargs["payload"]
+        self.assertIn("receipt_digest", payload["inputs"])
+        self.assertLessEqual(len(json.dumps(payload).encode()), controller.DISPATCH_INPUT_LIMIT)
 
     def test_dispatch_rate_reset_retries_rejections_without_looking_for_phantom_runs(self):
         rejected = subprocess.CompletedProcess([], 1, b"HTTP/2.0 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\n"
@@ -323,6 +355,23 @@ class ApiTests(unittest.TestCase):
                 self.assertRaises(controller.DispatchRejected):
             self.github.dispatch(1, "units", [key(1)], {})
         self.github.runs.assert_not_called()
+
+    def test_dispatch_encodes_receipts_and_preserves_large_assignment_fallback(self):
+        plan, _ = example([[]], [])
+        receipts = {key(0): receipt(plan, key(0))}
+        with patch.object(self.github, "json", return_value={"id": 91}) as api:
+            self.github.dispatch(1, "units", [key(1)], receipts)
+        inputs = api.call_args.kwargs["payload"]["inputs"]
+        self.assertEqual(json.loads(gzip.decompress(base64.b64decode(inputs["receipts"]))), receipts)
+        limit = len(json.dumps(api.call_args.kwargs["payload"]).encode()) - 1
+        with (patch.object(controller, "DISPATCH_INPUT_LIMIT", limit),
+              patch.object(controller.subprocess, "run") as upload,
+              patch.object(self.github, "json", return_value={"id": 91}) as api,
+              patch.object(controller.time, "sleep")):
+            self.github.dispatch(1, "units", [key(1)], receipts)
+        oversized = api.call_args.kwargs["payload"]["inputs"]
+        self.assertNotIn("receipts", oversized)
+        self.assertEqual(oversized["receipt_digest"], upload.call_args.args[0][-2])
 
     def test_artifact_is_bound_to_exact_child_digest_and_result_member(self):
         archive = io.BytesIO()

@@ -1,6 +1,8 @@
 """Dispatch verified compiler units and physical shards for one pinned publication."""
 
 import argparse
+import base64
+import gzip
 import hashlib
 import io
 import math
@@ -20,6 +22,8 @@ WORKFLOW = "ci-lean-generation-compile.yml"
 CACHE_TOOL = "tools/scripts/worktree/lean_module_cache.py"
 SHA = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
+DISPATCH_INPUT_LIMIT = 65_535
+INLINE_RECEIPT_LIMIT = 64 * 1024 * 1024  # Matches the worker decompression limit.
 
 
 def read(path):
@@ -56,25 +60,25 @@ class Schedule:
     def __init__(self, plan, pending, receipts):
         self.units = plan["compiler_dag"]["units"]
         self.plan = plan
-        self.receipts = dict(receipts)
         validate_receipts(plan, receipts)
+        self.receipts = dict(receipts)
         keys, lanes = pending["units"], pending["lanes"]
         if not valid_ids(keys, lambda k: isinstance(k, str) and k in self.units and DIGEST.fullmatch(k)):
             raise ValueError("unknown or duplicate pending compiler unit")
         if not valid_ids(lanes, lambda n: type(n) is int and 0 <= n < len(plan["lanes"])):
             raise ValueError("unknown or duplicate pending physical lane")
         self.required = set(keys)
-        self.waiting = self.required - self.done
+        self.waiting = self.required - self.receipts.keys()
         self.lanes = set(lanes)
         self.lane_units = pending["lane_units"]
         if set(self.lane_units) != {str(n) for n in lanes}:
             raise ValueError("missing or unexpected physical lane dependency list")
-        known = set(keys) | self.done
+        known = set(keys) | self.receipts.keys()
         for dependencies in [self.units[key]["deps"] for key in keys] + list(self.lane_units.values()):
             if not valid_ids(dependencies, lambda key: isinstance(key, str) and key in known):
                 raise ValueError("physical plan omits a compiler prerequisite")
 
-        self.lane_receipts = dict(self.lane_units)
+        self.lane_receipts = {}
         owners = {n: k for k, row in self.units.items() for n in row["members"]}
         for lane in lanes:
             # Include already assembled pieces too. The worker uses their receipt
@@ -88,28 +92,13 @@ class Schedule:
                 if parent in self.successors:
                     self.successors[parent].append(child)
 
-    def assignment_receipts(self, phase, assignment):
-        needed = set()
-        pending = list(assignment) if phase == "units" else [
-            key for lane in assignment for key in self.lane_receipts[str(lane)]]
-        while pending:
-            key = pending.pop()
-            if key not in needed:
-                needed.add(key)
-                pending.extend(self.units[key]["deps"])
-        return {k: self.receipts[k] for k in sorted(needed & self.receipts.keys())}
-
-    @property
-    def done(self):
-        return self.receipts.keys()
-
     def take(self, unit_size, shard_size, slots=None):
-        ready = sorted(n for n in self.lanes if self.done >= set(self.lane_units[str(n)]))
+        ready = sorted(n for n in self.lanes if set(self.lane_units[str(n)]).issubset(self.receipts))
         if ready:
             selected = ready[:shard_size]
             self.lanes.difference_update(selected)
             return "shards", selected
-        ready = sorted((key for key in self.waiting if self.done >= set(self.units[key]["deps"])),
+        ready = sorted((key for key in self.waiting if set(self.units[key]["deps"]).issubset(self.receipts)),
                        key=lambda key: (-self.units[key]["rank"], key))
         if not ready:
             return None
@@ -122,7 +111,7 @@ class Schedule:
         # Continue an unbranched dependency path up to the full batch size.
         target = min(unit_size, max((unit_size + 1) // 2, math.ceil(len(ready) / runners)))
         selected = []
-        available = set(self.done)
+        available = set(self.receipts)
         for root in ready:
             key = root
             while True:
@@ -138,6 +127,18 @@ class Schedule:
                 break
         self.waiting.difference_update(selected)
         return "units", selected
+
+    def assignment_receipts(self, phase, assignment):
+        if phase == "shards":
+            needed = {key for lane in assignment for key in self.lane_receipts[str(lane)]}
+        else:
+            needed = set(assignment)
+        frontier = list(needed)
+        while frontier:
+            parents = set(self.units[frontier.pop()]["deps"]) - needed
+            needed.update(parents)
+            frontier.extend(parents)
+        return {key: self.receipts[key] for key in sorted(needed & self.receipts.keys())}
 
     def accept(self, phase, assignment, result):
         if phase == "shards":
@@ -244,18 +245,20 @@ class GitHub:
         inputs = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
                       batch=str(batch), phase=phase, assignment=json.dumps(assignment, separators=(",", ":")))
         data = json.dumps(receipts, separators=(",", ":"), sort_keys=True).encode()
-        inputs["receipts"] = data.decode()
         payload = dict(ref="dev", inputs=inputs, return_run_details=True)
-        if len(json.dumps(payload).encode()) > 65535:
+        if len(data) <= INLINE_RECEIPT_LIMIT:
+            inputs["receipts"] = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+        if "receipts" not in inputs or len(json.dumps(payload).encode()) > DISPATCH_INPUT_LIMIT:
+            inputs.pop("receipts", None)
             digest = hashlib.sha256(data).hexdigest()
+            inputs["receipt_digest"] = digest
+            if len(json.dumps(payload).encode()) > DISPATCH_INPUT_LIMIT:
+                raise ValueError("compiler assignment exceeds the workflow dispatch limit")
             with tempfile.TemporaryDirectory() as directory:
                 path = Path(directory) / "receipts.json"
                 path.write_bytes(data)
                 subprocess.run(["node", ".github/actions/lean-cache-shards/run.mjs",
                                 "compiler-receipts-put", digest, str(path.resolve())], check=True)
-            inputs["receipts"] = digest
-            if len(json.dumps(payload).encode()) > 65535:
-                raise ValueError("compiler assignment exceeds the workflow dispatch limit")
         try:
             identifier = run_id(self.json(self.path + "/dispatches", payload=payload))
             if identifier:
@@ -300,7 +303,7 @@ class GitHub:
 def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
     # GitHub limits the combined workflow_dispatch input payload to 65,535 characters.
     # Unit keys are 64 hexadecimal characters. Keep room for the pinned source and run IDs.
-    unit_size = min(unit_size, 950)
+    unit_size = min(unit_size, 940)
     shard_size = min(shard_size, 4000)
     active = {}
     oldest = {}
@@ -358,11 +361,11 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
                 validate_receipts(schedule.plan, receipts)
                 schedule.receipts = receipts
                 running = {key for _, kind, values in active.values() if kind == "units" for key in values}
-                schedule.waiting = schedule.required - schedule.done - running
+                schedule.waiting = schedule.required - schedule.receipts.keys() - running
         for identifier, batch, phase, values, conclusion in failed:
             outstanding = set(values)
             if phase == "units":
-                outstanding.difference_update(schedule.done)
+                outstanding.difference_update(schedule.receipts)
                 schedule.waiting.update(outstanding)
             else:
                 if pending is not None:
