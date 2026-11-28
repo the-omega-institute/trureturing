@@ -833,6 +833,113 @@ theorem finiteTime_workRate_limsup_lt (hm : 0 < m) (hA : 1 < Fintype.card A)
 
 end WorkRate
 
+
+section Capacity
+
+variable {A : Type u} [Fintype A] [DecidableEq A]
+
+/-- A finite-time cascade with its joint initial memory law. -/
+structure Engine (A : Type u) [Fintype A] [DecidableEq A] (m : ℕ) where
+  stageCount : ℕ
+  memory : Fin stageCount → Type u
+  [memoryFintype : ∀ r, Fintype (memory r)]
+  [memoryDecidableEq : ∀ r, DecidableEq (memory r)]
+  [memoryNonempty : ∀ r, Nonempty (memory r)]
+  generator : (r : Fin stageCount) → Generator ((Fin m → A) × memory r)
+  time : Fin stageCount → ℝ
+  time_nonneg : ∀ r, 0 ≤ time r
+  initial : ((r : Fin stageCount) → memory r) → ℝ
+  initial_nonneg : ∀ x, 0 ≤ initial x
+  initial_sum : ∑ x, initial x = 1
+
+attribute [instance] Engine.memoryFintype Engine.memoryDecidableEq Engine.memoryNonempty
+
+/-- The class with block length m and product of memory sizes at most s. -/
+def EngineClass (A : Type u) [Fintype A] [DecidableEq A] (m s : ℕ) :=
+  {E : Engine A m // Fintype.card ((r : Fin E.stageCount) → E.memory r) ≤ s}
+
+/-- Work in units of kT per input symbol on the first J whole blocks.
+The initial block parameter is overwritten by the first load. -/
+def Engine.workRate [Nonempty A] {m : ℕ} (E : Engine A m) (tape : ℕ → A) (J : ℕ) : ℝ :=
+  meanWork ((finiteTimeStages E.memory E.generator E.time E.time_nonneg).map Ratchet.toCycle)
+    (alignedBlocks tape m J) (fun _ => Classical.choice ‹Nonempty A›) E.initial /
+    ((m : ℝ) * (J : ℝ))
+
+/-- Definition 1 on aligned prefixes. The competitor may vary with J and the tape. -/
+def classCapacity [Nonempty A] (tape : ℕ → A) (m s : ℕ) : EReal :=
+  Filter.liminf (fun J : ℕ => ⨆ E : EngineClass A m s, (E.val.workRate tape J : EReal))
+    Filter.atTop
+
+/-- The outer supremum over positive block lengths and memory budgets. -/
+def capacity [Nonempty A] (tape : ℕ → A) : EReal :=
+  ⨆ (m : {n : ℕ // 0 < n}) (s : {n : ℕ // 0 < n}), classCapacity tape m s
+
+private theorem classCapacity_le [Nonempty A] {m s : ℕ} (hm : 0 < m)
+    (hA : 1 < Fintype.card A) (tape : ℕ → A) :
+    classCapacity tape m s ≤ (Real.log (Fintype.card A : ℝ) : EReal) := by
+  apply le_of_forall_gt_imp_ge_of_dense
+  intro y hy
+  obtain ⟨z, hz, hzy⟩ := EReal.exists_between_coe_real hy
+  let ε := z - Real.log (Fintype.card A : ℝ)
+  have hε : 0 < ε := sub_pos.mpr (EReal.coe_lt_coe_iff.mp hz)
+  obtain ⟨N, hN⟩ := exists_nat_gt (Real.log (s : ℝ) / (ε * m))
+  have hm' : (0 : ℝ) < m := by exact_mod_cast hm
+  have hcard : Fintype.card (Fin m → A) = Fintype.card A ^ m := by simp
+  have hB : 1 < Fintype.card (Fin m → A) := by
+    rw [hcard]
+    exact one_lt_pow₀ hA hm.ne'
+  apply (Filter.liminf_le_of_frequently_le' ?_).trans hzy.le
+  apply Filter.Eventually.frequently
+  filter_upwards [Filter.eventually_ge_atTop (N + 1)] with J hJ
+  apply iSup_le
+  intro E
+  apply EReal.coe_le_coe
+  have hJ' : (0 : ℝ) < J := by exact_mod_cast (Nat.zero_lt_succ N).trans_le hJ
+  have hNJ : (N : ℝ) ≤ J := by exact_mod_cast (Nat.le_succ N).trans hJ
+  have hs : Real.log (s : ℝ) ≤ ε * m * J :=
+    ((div_lt_iff₀ (mul_pos hε hm')).mp (hN.trans_le hNJ)).le
+  let stages := finiteTimeStages E.val.memory E.val.generator E.val.time E.val.time_nonneg
+  have hw := meanWork_le stages (alignedBlocks tape m J)
+    (fun _ => Classical.choice ‹Nonempty A›) E.val.initial E.val.initial_nonneg E.val.initial_sum hB
+  dsimp only at hw
+  have hlog := Real.log_le_log (zero_lt_one.trans_le hw.1) hw.2.1.le
+  rw [hcard, Nat.cast_pow, Real.log_pow] at hlog
+  have hmemo : Real.log (Fintype.card ((r : Fin E.val.stageCount) → E.val.memory r) : ℝ)
+      ≤ Real.log s :=
+    Real.log_le_log (by exact_mod_cast Fintype.card_pos) (by exact_mod_cast E.property)
+  unfold Engine.workRate
+  apply (div_le_iff₀ (mul_pos hm' hJ')).2
+  have hlen : (alignedBlocks tape m J).length = J := by simp [alignedBlocks]
+  rw [hlen] at hw
+  calc
+    _ ≤ _ := hw.2.2
+    _ ≤ Real.log s + J * (m * Real.log (Fintype.card A : ℝ)) :=
+      add_le_add hmemo (mul_le_mul_of_nonneg_left hlog hJ'.le)
+    _ ≤ _ := by dsimp [ε] at hs; nlinarith only [hs]
+
+private theorem capacity_le [Nonempty A] (hA : 1 < Fintype.card A) (tape : ℕ → A) :
+    capacity tape ≤ (Real.log (Fintype.card A : ℝ) : EReal) :=
+  iSup_le fun m => iSup_le fun _ => classCapacity_le m.property hA tape
+
+/-- The Section 9 existential for one finite alphabet. -/
+def AttainsCapacity (A : Type u) [Fintype A] [DecidableEq A] [Nonempty A] : Prop :=
+  ∃ (m : {n : ℕ // 0 < n}) (s : {n : ℕ // 0 < n}) (E : EngineClass A m s),
+    ∀ tape : ℕ → A,
+      Filter.liminf (fun J : ℕ => (E.val.workRate tape J : EReal)) Filter.atTop = capacity tape
+
+private theorem not_attainsCapacity_of_constant [Nonempty A] (hA : 1 < Fintype.card A)
+    (a : A) (hcap : (Real.log (Fintype.card A : ℝ) : EReal) ≤ capacity (fun _ => a)) :
+    ¬ AttainsCapacity A := by
+  rintro ⟨m, s, E, hE⟩
+  have hgap := finiteTime_workRate_limsup_lt m.property hA (Classical.choice ‹Nonempty A›)
+    E.val.memory E.val.generator E.val.time E.val.time_nonneg
+    E.val.initial E.val.initial_nonneg E.val.initial_sum (fun _ => a)
+  have hliminf := Filter.liminf_le_limsup (f := Filter.atTop)
+    (u := fun J : ℕ => (E.val.workRate (fun _ => a) J : EReal))
+  exact (hliminf.trans_lt hgap).not_ge ((hE (fun _ => a)).symm ▸ hcap)
+
+end Capacity
+
 /--
 info: 'D5.S3.StatisticalMechanics.FiniteStateWorkCapacityRefutation.blockRestriction_colSum_le'
 depends on axioms: [propext, Classical.choice, Quot.sound]
