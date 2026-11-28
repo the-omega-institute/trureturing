@@ -60,7 +60,10 @@ internal sealed class MekeraEndpointPreservationRefutationDocument : IScribeDocu
                         + "arc relations. In the annihilator digraph a left witness becomes a right "
                         + "witness and conversely. The same x is a source of the opposite ordinary "
                         + "digraph and has arcs in both directions in its annihilator digraph."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mekera-somer-yesil-endpoint-preservation"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Definition(string id, string declaration, string title,
         Formula formula, string prose) =>
