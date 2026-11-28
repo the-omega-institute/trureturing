@@ -14,9 +14,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-compile_only_with_mathlib
-
 /-! The harmonic threshold as a vanishing perturbation of the Robin threshold. -/
+
+compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -47,7 +47,7 @@ private lemma gap_bounds (n : ℕ) (hn : 1 < Real.log (n : ℝ)) :
   let q := Real.log H - Real.log x
   have hn0 : n ≠ 0 := by
     intro he
-    simp [he] at hn
+    norm_num [he] at hn
   have hN : 0 < N := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn0)
   have hx : 0 < x := lt_trans zero_lt_one hn
   have hgamma : Real.eulerMascheroniConstant < a := by
@@ -78,7 +78,7 @@ private lemma gap_bounds (n : ℕ) (hn : 1 < Real.log (n : ℝ)) :
   have hbup : b ≤ E / N := by
     dsimp [b]
     have hh := div_le_div_of_nonneg_right hEupper hN.le
-    have heq : E * (N + 1) / N = E + E / N := by field_simp; ring
+    have heq : E * (N + 1) / N = E + E / N := by field_simp <;> ring
     linarith
   have hlogH : 0 ≤ Real.log H := (Real.log_pos hH1).le
   have hlogHup : Real.log H ≤ x + 1 :=
@@ -91,24 +91,20 @@ private lemma gap_bounds (n : ℕ) (hn : 1 < Real.log (n : ℝ)) :
       Real.log_le_sub_one_of_pos (div_pos hH hx)
   have hid : x * gap n = x * H / N + x * b * Real.log H + E * x * q := by
     dsimp [gap, threshold, b, q, x, H, N, E]
-    field_simp [hN.ne']
-    ring
+    field_simp [hN.ne'] <;> ring
   have hloeq : E * a / (1 + a / x) = E * x * (1 - x / H) := by
     have hden : 1 + a / x = H / x := by
       dsimp [a]
-      field_simp [hx.ne']
-      ring
+      field_simp [hx.ne'] <;> ring
     rw [hden]
     dsimp [a]
-    field_simp [hx.ne', hH.ne']
-    ring
+    field_simp [hx.ne', hH.ne'] <;> ring
   have hulo : E * x * q ≤ E * a := by
     have hh := mul_le_mul_of_nonneg_left hqup
       (mul_pos (Real.exp_pos Real.eulerMascheroniConstant) hx).le
     have heq : E * x * (H / x - 1) = E * a := by
       dsimp [a]
-      field_simp [hx.ne']
-      ring
+      field_simp [hx.ne'] <;> ring
     rwa [heq] at hh
   have herr : x * H / N + x * b * Real.log H ≤
       (1 + E) * ((x ^ 2 + x) / N) := by
@@ -146,9 +142,9 @@ theorem threshold_asymptotic :
       (𝓝 (E * Real.eulerMascheroniConstant)) := by
     have hd : Tendsto (fun n => 1 + a n / x n) atTop (𝓝 (1 : ℝ)) := by
       simpa using tendsto_const_nhds.add hax
-    simpa using (ha.const_mul E).div hd one_ne_zero
+    simpa only [Pi.div_apply, div_one] using! (ha.const_mul E).div hd one_ne_zero
   have hp (k : ℕ) : Tendsto (fun n : ℕ => x n ^ k / (n : ℝ)) atTop (𝓝 0) := by
-    simpa [x] using (Real.tendsto_pow_log_div_mul_add_atTop 1 0 k one_ne_zero).comp
+    simpa [x, Function.comp_def] using! (Real.tendsto_pow_log_div_mul_add_atTop 1 0 k one_ne_zero).comp
       tendsto_natCast_atTop_atTop
   have herr : Tendsto (fun n : ℕ => (x n ^ 2 + x n) / (n : ℝ)) atTop (𝓝 0) := by
     simpa [add_div] using (hp 2).add (by simpa using hp 1)
