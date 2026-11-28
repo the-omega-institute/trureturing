@@ -323,6 +323,7 @@ jobs:
         name: Check current and delta with affected Lean and Scribe inputs
         if: ${{ !cancelled() && steps.lean_plan.outcome == 'success' && (steps.lean_plan.outputs.builds_lean == 'false' || steps.lean_seeds.outcome == 'success') }}
         env:
+          PREPARE_SERIAL_CERTIFICATES: ${{ github.event_name == 'pull_request' && github.base_ref == 'integration-ci-compat-prepare-replay' && github.head_ref == 'diagnostic/compat-prepare-sequential-certificates' }}
           LEAN_NUM_THREADS: '2'
           LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
           LAKE_ARTIFACT_CACHE: 'true'

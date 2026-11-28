@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Observe selected commands inside the hosted current check."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -39,11 +40,50 @@ def identify(name, args):
     return None, None
 
 
+CERTIFICATES = tuple(
+    "D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9FiveAxisOrbit" + suffix
+    for suffix in ("Three", "Four")
+)
+
+
+def certificate_artifacts(module):
+    path = Path(*module.split("."))
+    build = Path(".lake/build/lib/lean") / path
+    trace = json.loads(build.with_suffix(".trace").read_bytes())
+    files = (path.with_suffix(".lean"), Path("Evidence") / path.with_suffix(".result.json"),
+             build.with_suffix(".olean"))
+    return dict(files={str(f): hashlib.sha256(f.read_bytes()).hexdigest() for f in files},
+                depHash=trace["depHash"], outputs=trace["outputs"])
+
+
 def wrapped(name, args):
     tool = os.environ["PREPARE_PHASE_" + name.upper()]
     phase, count = identify(name, args)
     if phase is None:
         os.execv(tool, [tool, *args])
+    if phase == "prepare-build" and os.environ.get("PREPARE_SERIAL_CERTIFICATES") == "true":
+        # Use the discovered workspace, Lake executable and options of this exact preparation.
+        prefix = args[:args.index("build") + 1]
+        artifacts = {}
+        for module in CERTIFICATES:
+            code = run_phase(name, tool, [*prefix, "+" + module], "prebuild-certificate", 1, module)
+            if code:
+                return code
+            artifacts[module] = certificate_artifacts(module)
+            print("LEAN_PREPARE_PREBUILT " + json.dumps({module: artifacts[module]}, sort_keys=True),
+                  file=sys.stderr, flush=True)
+        code = run_phase(name, tool, args, phase, count)
+        if code:
+            return code
+        for module, before in artifacts.items():
+            if certificate_artifacts(module) != before:
+                raise ValueError("certificate inputs or compiler artifacts changed during reporter preparation: " + module)
+        print("LEAN_PREPARE_CERTIFICATES " + json.dumps(artifacts, sort_keys=True), file=sys.stderr, flush=True)
+        return 0
+    return run_phase(name, tool, args, phase, count)
+
+
+def run_phase(name, tool, args, phase, count, module=None):
     started = time.monotonic()
     channel = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
     address = os.environ["PREPARE_PHASE_SOCKET"]
@@ -51,15 +91,18 @@ def wrapped(name, args):
     def emit(event, **fields):
         row = dict(phase=phase, event=event, tool=name, pid=os.getpid(),
                    elapsed_s=round(time.monotonic() - started, 3), **fields)
+        if module:
+            row["module"] = module
         try:
             channel.sendto(json.dumps(row).encode(), address)
         except OSError:
             pass
 
     emit("start", targets=count)
-    if phase == "prepare-build":
+    build = phase in ("prepare-build", "prebuild-certificate")
+    if build:
         args = ["--log-level=info" if arg == "--log-level=error" else arg for arg in args]
-    output = {"stdout": subprocess.PIPE, "stderr": subprocess.PIPE} if phase == "prepare-build" else {}
+    output = {"stdout": subprocess.PIPE, "stderr": subprocess.PIPE} if build else {}
     child = subprocess.Popen([tool, *args], **output)
 
     def forward(signum, _):
@@ -91,10 +134,12 @@ def wrapped(name, args):
             relay = threading.Thread(target=copy, args=(source, dest))
             relay.start()
             relays.append(relay)
-    result = child.wait()
+    _, status, usage = os.wait4(child.pid, 0)
+    result = child.returncode = os.waitstatus_to_exitcode(status)
     for relay in relays:
         relay.join()
-    emit("finish", raw_exit=result, **progress)
+    peak_kib = usage.ru_maxrss // 1024 if sys.platform == "darwin" else usage.ru_maxrss
+    emit("finish", raw_exit=result, max_rss_kib=peak_kib, **progress)
     return result if result >= 0 else 128 - result
 
 
