@@ -1,4 +1,5 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Bessel;
 
@@ -16,9 +17,7 @@ internal sealed class SharpSteinIncrementDocument : IScribeDocumentDefinition
                 H("DeSalvo’s Open Problem 8.1"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
                 Blocks(
-                    Paragraph(Text(
-                        @"Prove the observed $\sup_{j}[G(j{+}1)/\nu+F(j{-}1)/(j(j{+}k))]=(1{+}o(1))/\nu$ "
-                        + @"with the explicit analogue of $(1{-}e^{-\lambda})$, sharpening the constant $3$ in $\Lambda_{k,\nu}$.")),
+                    SourceQuote(),
                     Paragraph(Text(
                         "Let k be a nonnegative integer and ν a positive real. Normalize the weights "
                         + "νⁱ/(i!(i+k)!) by their sum over i ≥ 0 to obtain pᵢ. For j ≥ 1, "
@@ -54,4 +53,26 @@ internal sealed class SharpSteinIncrementDocument : IScribeDocumentDefinition
                         + "increase. The first balance and total mass one give both the value at "
                         + "j=1 and the stated upper bound on p₀."))),
                 DescribeRole.Theorem))));
+    private static DocumentBlock SourceQuote()
+    {
+        var j = F.Id("j");
+        var k = F.Id("k");
+        var one = F.D(1);
+        var lower = F.Seq(F.Id("F"), F.Open, j, F.Minus, one, F.Close);
+        var upper = F.Seq(F.Id("G"), F.Open, j, F.Plus, one, F.Close);
+        return Paragraph(
+            Text("Prove the observed "),
+            Math(F.Seq(new Formula.Subscript(F.Id("sup"), j), F.OpenBracket,
+                upper, F.Slash, F.Nu, F.Plus, lower, F.Slash, F.Open,
+                j, F.Open, j, F.Plus, k, F.Close, F.Close, F.CloseBracket, F.Eq,
+                F.Open, one, F.Plus, F.Id("o"), F.Open, one, F.Close, F.Close, F.Slash, F.Nu)),
+            Text(" with the explicit analogue of "),
+            Math(F.Seq(F.Open, one, F.Minus, F.Id("e"), F.Caret, F.Grp(F.Minus, F.LambdaLower), F.Close)),
+            Text(", sharpening the constant "),
+            Math(F.D(3)),
+            Text(" in "),
+            Math(new Formula.Subscript(F.Lambda, F.Seq(k, F.Comma, F.Nu))),
+            Text("."));
+    }
+
 }
