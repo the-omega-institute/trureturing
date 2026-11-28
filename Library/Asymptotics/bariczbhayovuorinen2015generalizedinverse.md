@@ -17,7 +17,7 @@ triage: anchor
 ## Verified locator
 
 Filomat 29(2), 303–313. The defining integral is on p. 304 and
-Conjecture 2.4 is on p. 306. [Journal PDF](https://real.mtak.hu/27183/1/Generalized%20inverse%20trigonometric%20functions.pdf)
+Conjecture 2.4 is on p. 306. [DOI 10.2298/FIL1502303B](https://doi.org/10.2298/FIL1502303B) · [Journal PDF](https://real.mtak.hu/27183/1/Generalized%20inverse%20trigonometric%20functions.pdf)
 
 ## Source statements
 
