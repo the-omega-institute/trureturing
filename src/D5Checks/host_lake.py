@@ -4,7 +4,6 @@ import importlib.util
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
@@ -37,17 +36,22 @@ def foundation():
 
 @cache
 def upstream_portable():
-    # The package scripts use sibling imports when run as executables. Bind the
-    # package's sibling for this import, without replacing the host's modules.
-    original = sys.modules.get("strict_lake")
-    sys.modules["strict_lake"] = foundation()
+    # The package scripts use sibling imports when run as executables.
+    siblings = ("strict_lake", "hosted")
+    original_modules = {name: sys.modules[name] for name in siblings if name in sys.modules}
+    original_path = sys.path
+    sys.path = [str(UPSTREAM_SRC / "OmegaChecks"), *original_path]
     try:
+        sys.modules["strict_lake"] = foundation()
+        sys.modules["hosted"] = load_helper("omegamath_hosted", "hosted.py")
         return load_helper("omegamath_portable", "portable.py")
     finally:
-        if original is None:
-            del sys.modules["strict_lake"]
-        else:
-            sys.modules["strict_lake"] = original
+        sys.path = original_path
+        for name in siblings:
+            if name in original_modules:
+                sys.modules[name] = original_modules[name]
+            else:
+                sys.modules.pop(name, None)
 
 
 def write_config(name, source):
@@ -75,31 +79,12 @@ def isolate_config(directory, build_dir, label):
 
 
 def package_overlay(build_dir, label, common_dir):
+    donor = foundation()
     if label == "reference":
-        source = (REFERENCE / "lakefile.toml").read_text()
-        name = tomllib.loads(source)["name"]
-        package = tomllib.loads((UPSTREAM / "lakefile.toml").read_text())["name"]
-        source = source.replace(f'name = {json.dumps(name)}\n', f'name = {json.dumps(package)}\n', 1)
-        source = (f'buildDir = {json.dumps(str(UPSTREAM / build_dir))}\n'
-                  'preferReleaseBuild = false\n' + source)
-    else:
-        config = (foundation().foundation_config(str(common_dir), build_dir, label)
-                  if common_dir is not None else foundation().strict_config())
-        source = config.read_text()
-    # Lake applies package overrides relative to the package root. The
-    # reference descriptor declares its source directories relative to itself.
-    def relocate(match):
-        directory = REFERENCE / json.loads(match[1])
-        return f"srcDir = {json.dumps(str(directory.resolve()))}"
-
-    relocated = re.sub(r'^srcDir = (".*")$', relocate, source, flags=re.MULTILINE)
-    expected = tomllib.loads(source)
-    for kind in ("lean_lib", "lean_exe"):
-        for target in expected.get(kind, []):
-            target["srcDir"] = str((REFERENCE / target["srcDir"]).resolve())
-    if tomllib.loads(relocated) != expected:
-        raise ValueError(f"unable to relocate the omegamath {label} source directories")
-    return write_config(f"omega-{label}-omegamath.toml", relocated)
+        return donor.reference_config()
+    if common_dir is not None:
+        return donor.foundation_config(str(common_dir), build_dir, label)
+    return donor.isolated_config()
 
 
 def lake_layout(strict, with_reg, common_dir=None, *, reference=False):
@@ -112,13 +97,15 @@ def lake_layout(strict, with_reg, common_dir=None, *, reference=False):
     else:
         label, build_dir = None, ".lake/build"
     root_build = ROOT / build_dir
-    package_build = UPSTREAM / build_dir
-    libraries = {"": root_build / "lib/lean",
-                 **dict.fromkeys(OMEGA_ROOTS, package_build / "lib/lean")}
+    package_lib = UPSTREAM / ".lake/build/lib/lean"
     configs = {}
     if label:
         configs["trureturing"] = isolate_config(ROOT, root_build, label)
         configs["omegamath"] = package_overlay(build_dir, label, common_dir)
+        descriptor = tomllib.loads(configs["omegamath"].read_text())
+        package_lib = UPSTREAM / descriptor["buildDir"] / descriptor.get("leanLibDir", "lib/lean")
+    libraries = {"": root_build / "lib/lean",
+                 **dict.fromkeys(OMEGA_ROOTS, package_lib)}
     workspace = ROOT
     command = ["lake"]
     if with_reg:

@@ -384,7 +384,13 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
             staged_report = Path(temp) / "official-axioms.json"
             if downstream or basis:
                 compare_consumers(strict_path, reference_path, downstream, basis, environment, report=staged_report)
-            upstream_portable().write_official_report(staged_report, plan, modules)
+            report = (json.loads(staged_report.read_text()) if staged_report.exists() else
+                      {"backend": "mathlib", "consumerModules": [], "declarations": []})
+            excluded = {name: plan["mathlibOnly"][name] for name in modules if name in plan["mathlibOnly"]}
+            report["mathlibOnly"] = excluded
+            report["consumerModules"].extend(excluded)
+            report["declarations"].extend(row for row in plan["declarations"] if row["module"] in excluded)
+            atomic_json(staged_report, report)
         if frozen is not None:
             canonical, inspector, response = frozen
             # Both readers and the comparator must consume the very same verified

@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import tomllib
+from types import ModuleType
 import unittest
 from unittest.mock import Mock, patch
 
@@ -14,51 +14,74 @@ from host_lake import ROOT
 
 
 class BackendScheduling(unittest.TestCase):
-    def test_foundation_overlays_resolve_the_init_compiler_relative_to_the_reference_workspace(self):
+    def test_native_overlays_use_pinned_descriptors_and_their_build_directory(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
-            package = root / "packages/omegamath"
-            reference = package / "checks/mathlib"
-            overlay = root / "foundation.toml"
-            foundation = Mock()
-            foundation.strict_config.return_value = overlay
-            foundation.foundation_config.return_value = overlay
-            with patch.multiple(host_lake, ROOT=root, REFERENCE=reference), \
-                 patch.object(host_lake, "foundation", return_value=foundation):
-                for label, basis in (("strict", package / "strict"), ("common", root / "common")):
+            package = root / ".lake/packages/omegamath"
+            package.mkdir(parents=True)
+            (root / "lakefile.toml").write_text('name = "trureturing"\n')
+            pin = {"name": "omegamath", "rev": "a" * 40, "configFile": "lakefile.toml"}
+            (root / "lake-manifest.json").write_text(json.dumps({"version": "1.3.0", "packages": [pin]}))
+            donor = Mock()
+            donor.strict_config.side_effect = AssertionError("the hosted projection is not the strict build")
+            common = root / "common"
+            with patch.multiple(host_lake, ROOT=root, UPSTREAM=package), \
+                 patch.object(host_lake, "foundation", return_value=donor):
+                for label, fn, args, options in (
+                    ("reference", donor.reference_config, (), {"reference": True}),
+                    ("strict", donor.isolated_config, (), {"strict": True}),
+                    ("common", donor.foundation_config, (str(common), ".lake/build/omega-common", "common"),
+                     {"common_dir": common}),
+                ):
                     with self.subTest(label=label):
-                        overlay.write_text(
-                            'name = "omegamath"\n'
-                            '[[lean_lib]]\nname = "OmegaInit"\n'
-                            f'srcDir = {json.dumps(str(basis))}\n'
-                            '[[lean_lib]]\nname = "OmegaChecks.InitCompiler"\nsrcDir = "../../src"\n')
-                        config = host_lake.package_overlay(f".lake/build/omega-{label}", label,
-                                                           basis if label == "common" else None)
-                        libraries = tomllib.loads(config.read_text())["lean_lib"]
-                        self.assertEqual([Path(lib["srcDir"]) for lib in libraries],
-                                         [basis, package / "src"])
+                        descriptor = package / (label + ".toml")
+                        donor_build = package / "artifacts" / label
+                        descriptor.write_text(f'buildDir = {json.dumps(str(donor_build))}\n')
+                        fn.return_value = descriptor
+                        command, libraries = host_lake.lake_layout(**({"strict": False, "with_reg": False} | options))
+                        fn.assert_called_once_with(*args)
+                        overrides = json.loads(Path(command[command.index("--packages") + 1]).read_text())
+                        self.assertEqual(overrides["packages"], [pin | {"configFile": str(descriptor)}])
+                        self.assertEqual(libraries["OmegaInit"], donor_build / "lib/lean")
+                        self.assertEqual(libraries[""], root / f".lake/build/omega-{label}/lib/lean")
 
-    def test_reference_package_paths_are_relative_to_its_own_workspace(self):
+    def test_pinned_sibling_wins_and_import_state_survives_failure(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
-            package = root / "packages/omegamath"
-            reference = package / "checks/mathlib"
-            reference.mkdir(parents=True)
-            (package / "lakefile.toml").write_text('name = "omegamath"\n')
-            (reference / "lakefile.toml").write_text(
-                'name = "reference"\n'
-                '[[lean_lib]]\nname = "OmegaMathlib"\nsrcDir = "src"\n'
-                '[[lean_lib]]\nname = "OmegaMath"\nsrcDir = "../../src"\n'
-                '[[lean_exe]]\nname = "omegaAudit"\nsrcDir = "../../src"\n')
-            with patch.multiple(host_lake, ROOT=root, UPSTREAM=package, REFERENCE=reference):
-                config = host_lake.package_overlay(".lake/build/omega-reference", "reference", None)
-            data = tomllib.loads(config.read_text())
-            self.assertEqual(data["name"], "omegamath")
-            self.assertFalse(data["preferReleaseBuild"])
-            self.assertEqual(Path(data["buildDir"]), package / ".lake/build/omega-reference")
-            self.assertEqual([Path(lib["srcDir"]) for lib in data["lean_lib"]],
-                             [reference / "src", package / "src"])
-            self.assertEqual(Path(data["lean_exe"][0]["srcDir"]), package / "src")
+            source = root / "src"
+            checks = source / "OmegaChecks"
+            checks.mkdir(parents=True)
+            (checks / "strict_lake.py").write_text("owner = 'pinned strict'\n")
+            (checks / "hosted.py").write_text("owner = 'pinned hosted'\n")
+            script = ("import hosted, strict_lake\n"
+                      "owners = (hosted.owner, strict_lake.owner)\n"
+                      "assert owners == ('pinned hosted', 'pinned strict')\n")
+            (checks / "portable.py").write_text(script)
+            collision = ModuleType("hosted")
+            collision.owner = "host"
+            original_path = sys.path
+            path_entries = original_path[:]
+            self.addCleanup(host_lake.foundation.cache_clear)
+            self.addCleanup(host_lake.upstream_portable.cache_clear)
+            with patch.multiple(host_lake, ROOT=root, UPSTREAM_SRC=source), \
+                 patch.dict(sys.modules, {"strict_lake": None, "hosted": collision}):
+                host_lake.foundation.cache_clear()
+                host_lake.upstream_portable.cache_clear()
+                self.assertEqual(host_lake.upstream_portable().owners, ("pinned hosted", "pinned strict"))
+                self.assertIs(sys.path, original_path)
+                self.assertEqual(sys.path, path_entries)
+                self.assertIs(sys.modules["hosted"], collision)
+                self.assertIsNone(sys.modules["strict_lake"])
+                host_lake.upstream_portable.cache_clear()
+                (checks / "portable.py").write_text(script + "import sys\nsys.path.clear()\n"
+                                                    "raise RuntimeError('failed after sibling imports')\n")
+                with self.assertRaisesRegex(RuntimeError, "failed after sibling imports"):
+                    host_lake.upstream_portable()
+                self.assertIs(sys.path, original_path)
+                self.assertEqual(sys.path, path_entries)
+                self.assertIs(sys.modules["hosted"], collision)
+                self.assertIn("strict_lake", sys.modules)
+                self.assertIsNone(sys.modules["strict_lake"])
 
     def test_marker_changes_and_transitive_targets(self):
         with tempfile.TemporaryDirectory(prefix="omega-scheduling-") as directory:
