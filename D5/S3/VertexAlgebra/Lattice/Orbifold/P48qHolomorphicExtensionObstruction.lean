@@ -6,6 +6,7 @@
    utility: none
    digest: Sector-compatible integral extensions for P48q have weight-two dimension at least two. -/
 
+import D5.S3.FiniteGroups.CosetActions.TwistedGradedCorner
 import D5.S3.FiniteGroups.TwistedFixedCosetSections
 import D5.S3.VertexAlgebra.Lattice.Orbifold.InducedVacuumBranching
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qFiniteActionObstruction
@@ -20,6 +21,11 @@ For the identity branch, the linear equivalence
 space with the fixed states, and `InducedVacuumBranching.evaluate_mem_grade_iff`
 identifies their grades for a grading-preserving action. A realization of that
 branch supplies the fixed-state inclusion via inverse evaluation.
+
+The finite graded algebra comparison recovers the vacuum subgroup from the
+neutral algebra and detects the occupied cubic degrees. Its cubic branch uses
+a conformal map from the extension to the twisted module, as in induction
+adjunction.
 -/
 
 compile_only_with_mathlib
@@ -29,6 +35,8 @@ set_option autoImplicit false
 namespace D5.S3.VertexAlgebra.Lattice.Orbifold.P48qHolomorphicExtensionObstruction
 
 open FiniteGroups.FixedCosetBranching (ConjugatingElements)
+open FiniteGroups.CosetActions.TwistedGradedCorner
+  (exists_coset_algEquiv_and_finrank_grade_eq_card_fixedBy)
 open FiniteGroups.TwistedFixedCosetSections
   (degreeSections exists_section_identity_support transportOfCochain)
 open ExtremalC48 (SL47)
@@ -72,6 +80,27 @@ structure CubicSectorRealization (lift : V ≃ₗ[ℂ] V) {W : Type v}
   intertwines : ∀ x : branch,
     inclusion (LinearMap.restrict (conformalZeroMode field) stable x) = L_W (inclusion x)
 
+private theorem two_le_finrank_of_fixed_weight_two
+    {G : Type*} [Group G] (K : Subgroup G) (U : G →* (V ≃ₗ[ℂ] V))
+    {W : Type v} [AddCommGroup W] [Module ℂ W] (L_W : Module.End ℂ W)
+    [FiniteDimensional ℂ (L_W.eigenspace (2 : ℂ))]
+    (vacuumInclusion : fixedStates(U, K) →ₗ[ℂ] W)
+    (hVacuumInjective : Function.Injective vacuumInclusion)
+    (hVacuumWeight : ∀ x : fixedStates(U, K), (x : V) ∈ grade lattice 2 →
+      vacuumInclusion x ∈ L_W.eigenspace (2 : ℂ))
+    (q : Fin 2 → V) (hGrade : ∀ i, q i ∈ grade lattice 2)
+    (hFixed : ∀ (k : K) i, U k (q i) = q i) (hIndependent : LinearIndependent ℂ q) :
+    2 ≤ Module.finrank ℂ (L_W.eigenspace (2 : ℂ)) := by
+  let qFixed (i : Fin 2) : fixedStates(U, K) := ⟨q i, fun k => hFixed k i⟩
+  have hFixedIndependent : LinearIndependent ℂ qFixed :=
+    LinearIndependent.of_comp fixedStates(U, K).subtype hIndependent
+  let qImage (i : Fin 2) : L_W.eigenspace (2 : ℂ) :=
+    ⟨vacuumInclusion (qFixed i), hVacuumWeight (qFixed i) (hGrade i)⟩
+  have hImageIndependent : LinearIndependent ℂ qImage := by
+    apply LinearIndependent.of_comp (L_W.eigenspace (2 : ℂ)).subtype
+    exact hFixedIndependent.map' vacuumInclusion (LinearMap.ker_eq_bot.mpr hVacuumInjective)
+  simpa only [Fintype.card_fin] using hImageIndependent.fintype_card_le_finrank
+
 /-- A sector-compatible extension realization for the actual P48q lattice
 action has at least two weight-two states. The target is spanned by its integer
 eigenspaces, and only its weight-two eigenspace is assumed finite-dimensional.
@@ -112,15 +141,8 @@ theorem p48q_holomorphic_extension_obstruction
       (U.comp K.subtype) (hU.comp Subtype.val_injective)
       (fun k => hMode k) (fun k => hOmega k)
   rcases hDichotomy with ⟨q, hGrade, hFixed, hIndependent⟩ | ⟨k, hOrder, _, hSpectrum⟩
-  · let qFixed (i : Fin 2) : fixedStates(U, K) := ⟨q i, fun k => hFixed k i⟩
-    have hFixedIndependent : LinearIndependent ℂ qFixed :=
-      LinearIndependent.of_comp fixedStates(U, K).subtype hIndependent
-    let qImage (i : Fin 2) : L_W.eigenspace (2 : ℂ) :=
-      ⟨vacuumInclusion (qFixed i), hVacuumWeight (qFixed i) (hGrade i)⟩
-    have hImageIndependent : LinearIndependent ℂ qImage := by
-      apply LinearIndependent.of_comp (L_W.eigenspace (2 : ℂ)).subtype
-      exact hFixedIndependent.map' vacuumInclusion (LinearMap.ker_eq_bot.mpr hVacuumInjective)
-    simpa only [Fintype.card_fin] using hImageIndependent.fintype_card_le_finrank
+  · exact two_le_finrank_of_fixed_weight_two K U L_W vacuumInclusion hVacuumInjective
+      hVacuumWeight q hGrade hFixed hIndependent
   · let g : G := k
     have hg : g ∈ K := k.property
     have hOrderG : orderOf g = 3 :=
@@ -158,5 +180,91 @@ theorem p48q_holomorphic_extension_obstruction
       (congrArg (fun y : sector.branch => (y : sector.space)) (hVanish ⟨x, hx⟩))).elim
 
 #print axioms p48q_holomorphic_extension_obstruction
+
+open scoped Classical in
+/-- The finite extension algebra determines the vacuum subgroup and occupied degrees
+from its regular trace. The neutral and cubic VOA comparisons are premises. The
+former embeds the fixed weight-two states and the latter maps the extension to
+an actual cubic twisted module when an order-three degree is occupied. -/
+theorem p48q_holomorphic_extension_obstruction_of_regular_trace
+    (realization : Additive SL47 →+ AddAut (Charge lattice))
+    (hFaithful : Function.Injective realization)
+    (hIsometry : ∀ s : Additive SL47, ∀ a b,
+      bilinear lattice (realization s a) (realization s b) = bilinear lattice a b)
+    (hExhaustive : ∀ s : AddAut (Charge lattice),
+      (∀ a b, bilinear lattice (s a) (s b) = bilinear lattice a b) → ∃ k, realization k = s)
+    {G : Type*} [Group G] [Fintype G]
+    (U : G →* (V ≃ₗ[ℂ] V))
+    (hU : Function.Injective U) (hMode : ∀ g, PreservesModes lattice (U g))
+    (hOmega : ∀ g, U g (omega lattice (actualInverse lattice)) =
+      omega lattice (actualInverse lattice))
+    {B : Type*} [AddCommGroup B] [Module ℂ B]
+    (grading : G → Submodule ℂ B) (μ : B →ₗ[ℂ] B →ₗ[ℂ] B)
+    (α : G → G → G → ℂˣ)
+    (decomposition : DirectSum.IsInternal grading)
+    (dimension : Module.finrank ℂ B = Fintype.card G)
+    (mul_mem : ∀ {g h : G} {a b : B}, a ∈ grading g → b ∈ grading h → μ a b ∈ grading (g * h))
+    (trace_pairing : ∀ a : B, a ≠ 0 → ∃ b : B, LinearMap.trace ℂ B (μ (μ a b)) ≠ 0)
+    (twisted_assoc : ∀ {g h k : G} {a b c : B},
+      a ∈ grading g → b ∈ grading h → c ∈ grading k →
+        (α g h k : ℂ) • μ (μ a b) c = μ a (μ b c))
+    (normalized : ∀ g h k : G, g = 1 ∨ h = 1 ∨ k = 1 → α g h k = 1)
+    {A : Type*} [CommRing A] [Algebra ℂ A]
+    (neutral : A ≃ₗ[ℂ] grading 1)
+    (neutral_mul : ∀ a b : A, (neutral (a * b) : B) = μ (neutral a : B) (neutral b : B))
+    (neutral_one : ∀ b : B, μ (neutral 1 : B) b = b)
+    (ρ : G →* (A ≃ₐ[ℂ] A))
+    (hScalar : ∀ a : A, (∀ g : G, ρ g a = a) → ∃ z : ℂ, a = algebraMap ℂ A z)
+    (hCommute : ∀ (a : A) {g : G} {b : B}, b ∈ grading g →
+      μ (neutral a : B) b = μ b (neutral a : B))
+    (hBraiding : ∀ (a : A) {g : G} {b : B}, b ∈ grading g →
+      μ b (neutral a : B) = μ (neutral (ρ g a) : B) b)
+    {W : Type v} [AddCommGroup W] [Module ℂ W] (L_W : Module.End ℂ W)
+    (hGraded : (⨆ n : ℤ, L_W.eigenspace (n : ℂ)) = ⊤)
+    [FiniteDimensional ℂ (L_W.eigenspace (2 : ℂ))]
+    (hVacuum : ∀ (H : Subgroup G) (coord : A ≃ₐ[ℂ] ((G ⧸ H) → ℂ)),
+      (∀ (g : G) (a : A) (q : G ⧸ H), coord (ρ g a) q = coord a (g⁻¹ • q)) →
+      ∃ inclusion : fixedStates(U, H) →ₗ[ℂ] W,
+        Function.Injective inclusion ∧
+          ∀ x : fixedStates(U, H), (x : V) ∈ grade lattice 2 →
+            inclusion x ∈ L_W.eigenspace (2 : ℂ))
+    (hCubic : ∀ g : G, orderOf g = 3 → grading g ≠ ⊥ →
+      ∃ (M : Type u) (_ : AddCommGroup M) (_ : Module ℂ M)
+        (field : V →ₗ[ℂ] VertexOperator ℂ M) (lower : ℝ),
+        CubicTwistedModuleLaw (U g) field ∧
+        (∀ (r : ℂ) (x : M), x ≠ 0 → conformalZeroMode field x = r • x → lower ≤ r.re) ∧
+        (∀ r : ℂ, FiniteDimensional ℂ ((conformalZeroMode field).eigenspace r)) ∧
+        ∃ f : W →ₗ[ℂ] M, f ≠ 0 ∧ ∀ w, conformalZeroMode field (f w) = f (L_W w)) :
+    2 ≤ Module.finrank ℂ (L_W.eigenspace (2 : ℂ)) := by
+  obtain ⟨H, coord, hCoord, hDegrees⟩ :=
+    exists_coset_algEquiv_and_finrank_grade_eq_card_fixedBy
+      decomposition dimension mul_mem trace_pairing twisted_assoc normalized
+      neutral neutral_mul neutral_one ρ hScalar hCommute hBraiding
+  obtain ⟨_, _, _, hDichotomy⟩ :=
+    p48q_finite_action_obstruction.{u} realization hFaithful hIsometry hExhaustive
+      (U.comp H.subtype) (hU.comp Subtype.val_injective)
+      (fun h => hMode h) (fun h => hOmega h)
+  rcases hDichotomy with ⟨q, hGrade, hFixed, hIndependent⟩ | ⟨k, hOrder, _, hSpectrum⟩
+  · obtain ⟨inclusion, hInjective, hWeight⟩ := hVacuum H coord hCoord
+    exact two_le_finrank_of_fixed_weight_two H U L_W inclusion hInjective hWeight
+      q hGrade hFixed hIndependent
+  · let g : G := k
+    have hOrderG : orderOf g = 3 :=
+      (orderOf_injective H.subtype Subtype.val_injective k).trans hOrder
+    have hOccupied : grading g ≠ ⊥ := (hDegrees g).2.1.mpr
+      ⟨1, by simpa only [inv_one, one_mul, mul_one] using k.property⟩
+    obtain ⟨M, _, _, field, lower, hLaw, hLower, hFinite, f, hf, hIntertwines⟩ :=
+      hCubic g hOrderG hOccupied
+    have hSpanLe : (⨆ n : ℤ, L_W.eigenspace (n : ℂ)) ≤ LinearMap.ker f := by
+      refine iSup_le fun n w hw => ?_
+      rw [LinearMap.mem_ker]
+      by_contra hNonzero
+      have hEigen : conformalZeroMode field (f w) = (n : ℂ) • f w := by
+        rw [hIntertwines, Module.End.mem_eigenspace_iff.mp hw, map_smul]
+      exact (hSpectrum M field hLaw lower hLower hFinite (n : ℂ) (f w) hNonzero hEigen).2.2 n rfl
+    rw [hGraded] at hSpanLe
+    exact (hf (LinearMap.ker_eq_top.mp (top_unique hSpanLe))).elim
+
+#print axioms p48q_holomorphic_extension_obstruction_of_regular_trace
 
 end D5.S3.VertexAlgebra.Lattice.Orbifold.P48qHolomorphicExtensionObstruction
