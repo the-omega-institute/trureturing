@@ -133,6 +133,15 @@ internal sealed class Q9InactiveContactFibreDocument : IScribeDocumentDefinition
                     Paragraph(Text("Count both components in the opposite parity of each pure fibre. Free flips land on an occupied point or a hole, so the free-edge bound limits how many opposite points can supply edges. A mixed fibre of occupancy n supplies at most six plus twelve times its occupancy deficit, with an extra contribution from the minority points of a full mixed fibre charged to a large exposure. The extra supply is absorbed by the corresponding pure-fibre penalty. With total deficit d, supply is at most 186 plus 6d and cubic degree demands 207 plus 3d. This forces d to be at least seven."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("q9-balanced-five-axis-occupancy"),
+                DeclarationHandle.Create(Placement + "FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen"),
+                H("A balanced subcubic five-axis fibre has at most seventeen vertices"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The retained and missing rows of the free-axis signed incidence matrix have Gram matrices summing to five times the identity. The nullity of the missing block therefore is a lower bound on the multiplicity of eigenvalue five in the retained Gram matrix.")),
+                    Paragraph(Text("Switching produces the ordinary incidence block. Entrywise absolute values preserve the sharp Gram eigenvector equation, and a zero entry would propagate through its connected component. Thus each contributing component adds at most one dimension. A bipartite graph of maximum degree three without four- or six-cycles needs at least ten vertices to contribute. The resulting dimension bound gives the stated occupancy."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("q9-six-pure-capacity"),
                 DeclarationHandle.Create(Placement + "Q9PureFibreEdgeCapacity.six_pure_fibre_capacity"),
                 H("The linear edge bounds restrict the six-pure case"),
