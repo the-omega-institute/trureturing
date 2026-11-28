@@ -1,13 +1,19 @@
-module
+/- GID: D5/S3/FiniteGroups/GroupAlgebra/GroupKernelOrder
+   generality: G
+   mirror-B: D5/B/S3/FiniteGroups/GroupAlgebra/GroupKernelOrder
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: A four-word quadratic inequality for bi-invariant positive semidefinite group kernels. -/
 
 import OmegaBuild.Commands
 import Mathlib.Algebra.Group.Basic
-public import Mathlib.LinearAlgebra.Matrix.PosDef
-meta import Mathlib.Tactic.Linarith
-meta import Mathlib.Tactic.Ring
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
-Omega original.
+# Four-word order overlap
 
 A four-word quadratic test for normalized, bi-invariant positive semidefinite
 group kernels. The test also gives a polynomial lower bound on the reversed-order
@@ -16,9 +22,7 @@ overlap when one mixed entry of the kernel is nonnegative.
 
 compile_only_with_mathlib
 
-public section
-
-namespace Omega
+namespace D5.S3.FiniteGroups.GroupAlgebra.GroupKernelOrder
 
 variable {G R : Type*} [Group G] [CommRing R] [StarRing R] [TrivialStar R]
 
@@ -66,4 +70,4 @@ theorem groupKernel_order_overlap_bound [LinearOrder R] [IsStrictOrderedRing R]
   have hm := mul_nonneg (sq_nonneg (K 1 g)) hn
   nlinarith only [hq, hm]
 
-end Omega
+end D5.S3.FiniteGroups.GroupAlgebra.GroupKernelOrder

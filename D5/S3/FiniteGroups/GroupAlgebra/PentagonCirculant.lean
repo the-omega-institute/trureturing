@@ -1,14 +1,20 @@
-module
+/- GID: D5/S3/FiniteGroups/GroupAlgebra/PentagonCirculant
+   generality: G
+   mirror-B: D5/B/S3/FiniteGroups/GroupAlgebra/PentagonCirculant
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: An exact polynomial criterion for positive semidefiniteness of a five-cycle circulant. -/
 
 import OmegaBuild.Commands
-public import Mathlib.LinearAlgebra.Matrix.Circulant
-public import Mathlib.LinearAlgebra.Matrix.PosDef
-meta import Mathlib.Tactic.FinCases
-meta import Mathlib.Tactic.Linarith
-meta import Mathlib.Tactic.Ring
+import Mathlib.LinearAlgebra.Matrix.Circulant
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
-Omega original.
+# Pentagon circulant positivity
 
 The pentagon circulant admits a polynomial positive semidefiniteness criterion
 over a linearly ordered commutative ring with trivial star. The certificate
@@ -17,14 +23,12 @@ uses a sum of squares on vectors with coordinate sum zero.
 
 compile_only_with_mathlib
 
-public section
-
-namespace Omega
+namespace D5.S3.FiniteGroups.GroupAlgebra.PentagonCirculant
 
 open Matrix
 
 /-- The pentagon circulant with diagonal one and cyclic neighbor entry `t`. -/
-@[expose] def pentagonCirculant {R : Type*} [Zero R] [One R] (t : R) : Matrix (Fin 5) (Fin 5) R :=
+def pentagonCirculant {R : Type*} [Zero R] [One R] (t : R) : Matrix (Fin 5) (Fin 5) R :=
   Matrix.circulant ![1, t, 0, 0, t]
 
 private def pentagonForm {R : Type*} [CommRing R] (t a b c d e : R) : R :=
@@ -78,4 +82,4 @@ theorem pentagonCirculant_posSemidef_iff {R : Type*}
       have hrem : 0 ≤ 1 - t - t ^ 2 := by linarith only [hpoly]
       positivity
 
-end Omega
+end D5.S3.FiniteGroups.GroupAlgebra.PentagonCirculant

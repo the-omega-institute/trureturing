@@ -1,15 +1,24 @@
-module
+/- GID: D5/S3/FiniteGroups/GroupAlgebra/DihedralPlateau
+   generality: G
+   mirror-B: D5/B/S3/FiniteGroups/GroupAlgebra/DihedralPlateau
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: The exact attained overlap interval for zero probe contrast and unit order discrepancy. -/
 
+import OmegaBuild.Commands
 import Mathlib.Data.Matrix.Block
-public import Mathlib.GroupTheory.SpecificGroups.Dihedral
-public import Mathlib.NumberTheory.Real.GoldenRatio
-meta import Mathlib.Tactic.Abel
-meta import Mathlib.Tactic.Group
-public import OmegaMath.LinearAlgebra.Matrix.GroupKernelOrder
-public import OmegaMath.LinearAlgebra.Matrix.PentagonCirculant
+import Mathlib.GroupTheory.SpecificGroups.Dihedral
+import Mathlib.NumberTheory.Real.GoldenRatio
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Group
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import D5.S3.FiniteGroups.GroupAlgebra.GroupKernelOrder
+import D5.S3.FiniteGroups.GroupAlgebra.PentagonCirculant
 
 /-!
-Omega original.
+# Sharp order discrepancy on the dihedral group
 
 An explicit kernel on the ten-element dihedral group realizes the sharp
 overlap range for equal probe readings and zero reversed-order overlap.
@@ -17,18 +26,21 @@ overlap range for equal probe readings and zero reversed-order overlap.
 
 public section
 
-namespace Omega
+compile_only_with_mathlib
+
+namespace D5.S3.FiniteGroups.GroupAlgebra.DihedralPlateau
 
 open Matrix
+open GroupKernelOrder PentagonCirculant
 
 /-- The central displacement profile of the dihedral pentagon kernel. -/
-@[expose] def pentagonDisplacement {R : Type*} [Zero R] [One R] (t : R) :
+def pentagonDisplacement {R : Type*} [Zero R] [One R] (t : R) :
     DihedralGroup 5 → R
   | .r i => if i = 0 then 1 else if i = 1 ∨ i = -1 then t else 0
   | .sr _ => 0
 
 /-- The kernel with pentagon blocks on the rotation and reflection cosets. -/
-@[expose] def pentagonDihedralKernel {R : Type*} [Zero R] [One R] (t : R) :
+def pentagonDihedralKernel {R : Type*} [Zero R] [One R] (t : R) :
     Matrix (DihedralGroup 5) (DihedralGroup 5) R :=
   fun x y => pentagonDisplacement t (x⁻¹ * y)
 
@@ -118,6 +130,49 @@ theorem pentagonDihedralKernel_plateau {t : R} (ht : 0 ≤ t) (hp : t ^ 2 + t �
 
 end Ordered
 
+private theorem overlapPolynomial_iff {t : ℝ} (ht : 0 ≤ t) :
+    t ^ 2 + t ≤ 1 ↔ t ≤ -Real.goldenConj := by
+  have hpos : 0 < t - Real.goldenConj + 1 := by
+    linarith only [ht, Real.goldenConj_neg]
+  have hfactor : (t + Real.goldenConj) * (t - Real.goldenConj + 1) =
+      t ^ 2 + t - 1 := by
+    nlinarith only [Real.goldenConj_sq]
+  calc
+    t ^ 2 + t ≤ 1 ↔ t ^ 2 + t - 1 ≤ 0 := sub_nonpos.symm
+    _ ↔ t + Real.goldenConj ≤ 0 := by
+      rw [← hfactor]
+      simpa only [zero_mul] using
+        (mul_le_mul_iff_left₀ hpos (b := t + Real.goldenConj) (c := 0))
+    _ ↔ t ≤ -Real.goldenConj := by
+      constructor <;> intro h <;> linarith only [h]
+
+private theorem overlap_le_goldenConj {G : Type*} [Group G] {K : Matrix G G ℝ}
+    (hPSD : K.PosSemidef) (hunit : K 1 1 = 1)
+    (hn : ∀ x y, 0 ≤ K x y)
+    (hl : ∀ z x y, K (z * x) (z * y) = K x y)
+    (hr : ∀ z x y, K (x * z) (y * z) = K x y) (g h : G) {t : ℝ}
+    (ht : K 1 g = t) (hk : K (g * h) (h * g) = 0) :
+    0 ≤ t ∧ t ≤ -Real.goldenConj := by
+  have hnonneg := ht ▸ hn 1 g
+  have hb := groupKernel_order_overlap_bound hPSD hunit hl hr g h (hn _ _)
+  rw [ht, hk, mul_zero] at hb
+  exact ⟨hnonneg, (overlapPolynomial_iff hnonneg).1 (by linarith only [hb])⟩
+
+/-- The sharp overlap interval is attained within the ten-element dihedral group. -/
+theorem exists_dihedralGroupKernel_plateau_iff (t : ℝ) :
+    (∃ (K : Matrix (DihedralGroup 5) (DihedralGroup 5) ℝ) (g h : DihedralGroup 5),
+      K.PosSemidef ∧ K 1 1 = 1 ∧ (∀ x y, 0 ≤ K x y) ∧
+        (∀ z x y, K (z * x) (z * y) = K x y) ∧
+        (∀ z x y, K (x * z) (y * z) = K x y) ∧
+        K 1 g = t ∧ K 1 h = K g h ∧ K (g * h) (h * g) = 0) ↔
+    0 ≤ t ∧ t ≤ -Real.goldenConj := by
+  constructor
+  · rintro ⟨K, g, h, hPSD, hunit, hn, hl, hr, ht, _, hk⟩
+    exact overlap_le_goldenConj hPSD hunit hn hl hr g h ht hk
+  · rintro ⟨ht, hb⟩
+    exact ⟨pentagonDihedralKernel t, .r 1, .sr 0,
+      pentagonDihedralKernel_plateau ht ((overlapPolynomial_iff ht).2 hb)⟩
+
 /-- Over the reals, discrepancy one with equal probe readings is attainable exactly from
 zero to the negative of the golden conjugate, `(√5 - 1) / 2`. -/
 theorem exists_groupKernel_plateau_iff (t : ℝ) :
@@ -127,28 +182,11 @@ theorem exists_groupKernel_plateau_iff (t : ℝ) :
         (∀ z x y, K (x * z) (y * z) = K x y) ∧
         K 1 g = t ∧ K 1 h = K g h ∧ K (g * h) (h * g) = 0) ↔
     0 ≤ t ∧ t ≤ -Real.goldenConj := by
-  have hpoly (ht : 0 ≤ t) : t ^ 2 + t ≤ 1 ↔ t ≤ -Real.goldenConj := by
-    have hpos : 0 < t - Real.goldenConj + 1 := by
-      linarith only [ht, Real.goldenConj_neg]
-    have hfactor : (t + Real.goldenConj) * (t - Real.goldenConj + 1) =
-        t ^ 2 + t - 1 := by
-      nlinarith only [Real.goldenConj_sq]
-    calc
-      t ^ 2 + t ≤ 1 ↔ t ^ 2 + t - 1 ≤ 0 := sub_nonpos.symm
-      _ ↔ t + Real.goldenConj ≤ 0 := by
-        rw [← hfactor]
-        simpa only [zero_mul] using
-          (mul_le_mul_iff_left₀ hpos (b := t + Real.goldenConj) (c := 0))
-      _ ↔ t ≤ -Real.goldenConj := by
-        constructor <;> intro h <;> linarith only [h]
   constructor
   · rintro ⟨G, inst, K, g, h, hPSD, hunit, hn, hl, hr, ht, _, hk⟩
-    have hnonneg := ht ▸ hn 1 g
-    have hb := groupKernel_order_overlap_bound hPSD hunit hl hr g h (hn _ _)
-    rw [ht, hk, mul_zero] at hb
-    exact ⟨hnonneg, (hpoly hnonneg).1 (by linarith only [hb])⟩
-  · rintro ⟨ht, hb⟩
-    exact ⟨DihedralGroup 5, inferInstance, pentagonDihedralKernel t, .r 1, .sr 0,
-      pentagonDihedralKernel_plateau ht ((hpoly ht).2 hb)⟩
+    exact overlap_le_goldenConj hPSD hunit hn hl hr g h ht hk
+  · intro ht
+    obtain ⟨K, g, h, hK⟩ := (exists_dihedralGroupKernel_plateau_iff t).2 ht
+    exact ⟨DihedralGroup 5, inferInstance, K, g, h, hK⟩
 
-end Omega
+end D5.S3.FiniteGroups.GroupAlgebra.DihedralPlateau
