@@ -97,4 +97,3 @@ lemma exists_linear_window_sub_mul_le {E E' : ℝ → ℝ}
   grw [← neg_le_iff_add_nonneg, ← c.1, d.2, (by grind : -t ≤ v), (by ring : -_ = (-3 * v).exp *
     v.exp * (t + t * X + 1)), K, ← max_le_add_of_nonneg] <;> simp [← Real.exp_add, exp_nonneg, l.le]
   contrapose! x; use ?_ <;> nlinarith
-
