@@ -4,7 +4,7 @@
    mirror-E: none(waiver:finite-spectral-criterion)
    anchors: []
    utility: none
-   digest: A cosine and its first scale derivative remove even-sampling aliases in the finite Newton-Hankel critical-line criterion. -/
+   digest: Cosine scale jets remove finite Newton-Hankel sampling aliases. -/
 
 import OmegaMath.Analysis.CosineScaleJet
 import D5.S3.Constants.NewtonHankelRealRootCriterion
@@ -46,16 +46,20 @@ theorem cosine_jet_hankel_iff_critical_or_real {d : ℕ}
   have harg (w : ℂ) : (t : ℂ) * spectralParameter (conj w) =
       -conj ((t : ℂ) * spectralParameter w) := by
     simp [spectralParameter_conjugation]
+  have htwo : conj (2 : ℂ) = 2 := Complex.conj_ofReal 2
   have hvalue (w : ℂ) :
       value ((t : ℂ) * spectralParameter (conj w)) =
         conj (value ((t : ℂ) * spectralParameter w)) := by
     rw [harg]
-    simp [value, Complex.cos_conj]
+    generalize (t : ℂ) * spectralParameter w = z
+    simp only [value, Complex.cos_neg, Complex.cos_conj, map_mul, htwo]
   have hjet (w : ℂ) :
       scaleJet ((t : ℂ) * spectralParameter (conj w)) =
         conj (scaleJet ((t : ℂ) * spectralParameter w)) := by
     rw [harg]
-    simp [scaleJet_eq, Complex.sin_conj] <;> ring
+    generalize (t : ℂ) * spectralParameter w = z
+    simp only [scaleJet_eq, Complex.sin_neg, Complex.sin_conj, map_mul, map_neg, htwo]
+    ring
   have transport (f : ℂ → ℂ) (hf : ∀ w, f (conj w) = conj (f w)) :
       ∀ w, w ∈ Finset.univ.image (fun j => f (rho j)) ↔
         conj w ∈ Finset.univ.image (fun j => f (rho j)) := by
