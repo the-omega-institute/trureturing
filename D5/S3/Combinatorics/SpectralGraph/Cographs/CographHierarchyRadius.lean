@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Analysis.Normed.Group.FunctionSeries]
    utility: none
-   digest: Boundary convergence and strict radius gain for subtree avoidance. -/
+   digest: Boundary convergence, strict radius gain, and vanishing singleton proportions. -/
 
 import D5.S3.Combinatorics.SpectralGraph.Cographs.CographHierarchySeries
 import Mathlib.Analysis.Normed.Group.FunctionSeries
@@ -482,9 +482,133 @@ theorem avoiding_hierarchy_radius_gain {m : ℕ} (p : HierarchyClass m) (hm : 2 
         linarith only [hrec, he, hm', hΨr]
   exact ⟨r, hr.1, hr1, summable_of_sum_range_le (weightTerm_nonneg F hr0) hpartial⟩
 
+private theorem exists_large_hierarchy_term {s : ℝ} (hs : hierarchyRadius < s) :
+    ∃ k : ℕ, 0 < k ∧ 2 < weightTerm HierarchyClass s k := by
+  have hρ := hierarchy_radius_convergence.1
+  have hs₀ := hρ.trans hs
+  by_contra! h
+  obtain ⟨t, htρ, hts⟩ := exists_between hs
+  have ht₀ := hρ.trans htρ
+  have hratio := (div_lt_one hs₀).mpr hts
+  have hgeom := (summable_geometric_of_lt_one (div_nonneg ht₀.le hs₀.le) hratio).mul_left 2
+  have hsum : Summable (weightTerm HierarchyClass t) := by
+    refine hgeom.of_nonneg_of_le (weightTerm_nonneg _ ht₀.le) fun n => ?_
+    have hbound : weightTerm HierarchyClass s n ≤ 2 := by
+      cases n with
+      | zero => norm_num [hierarchy_count_zero]
+      | succ n => exact h _ (Nat.succ_pos n)
+    calc
+      weightTerm HierarchyClass t n =
+          weightTerm HierarchyClass s n * (t / s) ^ n := by
+        rw [mul_assoc, ← mul_pow, mul_div_cancel₀ _ hs₀.ne']
+      _ ≤ 2 * (t / s) ^ n :=
+        mul_le_mul_of_nonneg_right hbound (pow_nonneg (div_nonneg ht₀.le hs₀.le) _)
+  exact htρ.not_ge (le_csSup convergence_bdd ⟨ht₀.le, hsum⟩)
+
+/-- At each argument strictly between the total radius and one, the total
+hierarchy counts have a uniform exponential lower bound at every positive grade. -/
+theorem hierarchy_exponential_lower_bound {s : ℝ} (hs : hierarchyRadius < s) (hs₁ : s < 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n → C / s ^ n ≤ (Nat.card (HierarchyClass n) : ℝ) := by
+  have hs₀ := hierarchy_radius_convergence.1.trans hs
+  obtain ⟨k, hk₀, hk⟩ := exists_large_hierarchy_term hs
+  let H := weightTerm HierarchyClass s
+  have hmul (j l : ℕ) : H j * H l ≤ 2 * H (j + l) := by
+    have hcount : (Nat.card (HierarchyClass j) : ℝ) * Nat.card (HierarchyClass l) ≤
+        2 * Nat.card (HierarchyClass (j + l)) := by
+      exact_mod_cast hierarchy_binary_count j l
+    have hscaled := mul_le_mul_of_nonneg_right hcount (pow_nonneg hs₀.le (j + l))
+    simpa only [H, pow_add, mul_mul_mul_comm, mul_assoc] using hscaled
+  -- The large term propagates the lower bound from each of the first k grades.
+  have hlower (n : ℕ) : 0 < n → s ^ k ≤ H n := by
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      intro hn
+      by_cases hnk : n ≤ k
+      · have hone : 1 ≤ (Nat.card (HierarchyClass n) : ℝ) := by
+          exact_mod_cast hierarchy_count_pos hn
+        exact (pow_le_pow_of_le_one hs₀.le hs₁.le hnk).trans (by
+          simpa only [one_mul] using
+            mul_le_mul_of_nonneg_right hone (pow_nonneg hs₀.le n))
+      · have hprev := ih (n - k) (by omega) (by omega)
+        have hstep := hmul (n - k) k
+        rw [Nat.sub_add_cancel (by omega : k ≤ n)] at hstep
+        have hscale := mul_le_mul_of_nonneg_left hk.le (weightTerm_nonneg _ hs₀.le (n - k))
+        exact hprev.trans (le_of_mul_le_mul_right
+          (by simpa only [mul_comm 2] using hscale.trans hstep) (by norm_num))
+  exact ⟨s ^ k, pow_pos hs₀ _, fun n hn => (div_le_iff₀ (pow_pos hs₀ _)).mpr (hlower n hn)⟩
+
+/-- The proportion of hierarchies avoiding any fixed nonleaf pattern tends to zero. -/
+theorem avoiding_hierarchy_ratio_tendsto_zero {m : ℕ} (p : HierarchyClass m) (hm : 2 ≤ m) :
+    Tendsto (fun n : ℕ => (Nat.card (AvoidingHierarchy p.val n) : ℝ) /
+      Nat.card (HierarchyClass n)) atTop (𝓝 0) := by
+  obtain ⟨r, hr, hr₁, hrSum⟩ := avoiding_hierarchy_radius_gain p hm
+  obtain ⟨s, hs, hsr⟩ := exists_between hr
+  have hs₀ := hierarchy_radius_convergence.1.trans hs
+  obtain ⟨C, hC, hbound⟩ := hierarchy_exponential_lower_bound hs (hsr.trans hr₁)
+  have hsum := summable_at_le (AvoidingHierarchy p.val) hs₀.le hsr.le hrSum
+  have hlimit : Tendsto (fun n => weightTerm (AvoidingHierarchy p.val) s n / C) atTop (𝓝 0) := by
+    simpa only [zero_div] using hsum.tendsto_atTop_zero.div_const C
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlimit
+    (Eventually.of_forall fun n => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) ?_
+  refine (eventually_gt_atTop 0).mono fun n hn => ?_
+  have hpos : 0 < (Nat.card (HierarchyClass n) : ℝ) := by
+    exact_mod_cast hierarchy_count_pos hn
+  apply (div_le_div_iff₀ hpos hC).mpr
+  have hscaled := mul_le_mul_of_nonneg_left
+    ((div_le_iff₀ (pow_pos hs₀ n)).mp (hbound n hn))
+    (Nat.cast_nonneg (α := ℝ) (Nat.card (AvoidingHierarchy p.val n)))
+  simpa only [mul_left_comm, mul_comm (s ^ n), ← mul_assoc] using hscaled
+
+/-- The same seven-leaf pattern bounds the fraction of singleton Laplacian
+fibers in each unlabeled population at every order at least two. Both fractions
+tend to zero. -/
+theorem seven_leaf_singleton_proportions_tendsto_zero :
+    ∃ p : HierarchyClass 7,
+      (∀ n : ℕ, 2 ≤ n →
+        (Nat.card (SingletonLapFiber (@classConnected n)) : ℝ) /
+            Nat.card (ConnectedCographClass n) ≤
+          (Nat.card (AvoidingHierarchy p.val n) : ℝ) / Nat.card (HierarchyClass n) ∧
+        (Nat.card (SingletonLapFiber (n := n) (fun _ => True)) : ℝ) /
+            Nat.card (CographClass n) ≤
+          (Nat.card (AvoidingHierarchy p.val n) : ℝ) / Nat.card (HierarchyClass n)) ∧
+      Tendsto (fun n : ℕ => (Nat.card (SingletonLapFiber (@classConnected n)) : ℝ) /
+        Nat.card (ConnectedCographClass n)) atTop (𝓝 0) ∧
+      Tendsto (fun n : ℕ => (Nat.card (SingletonLapFiber (n := n) (fun _ => True)) : ℝ) /
+        Nat.card (CographClass n)) atTop (𝓝 0) := by
+  obtain ⟨p, hbounds⟩ := seven_leaf_singleton_bounds
+  have hfinite (n : ℕ) (hn : 2 ≤ n) := by
+    exact And.intro
+      (show (Nat.card (SingletonLapFiber (@classConnected n)) : ℝ) /
+          Nat.card (ConnectedCographClass n) ≤
+        (Nat.card (AvoidingHierarchy p.val n) : ℝ) / Nat.card (HierarchyClass n) by
+        rw [(cograph_population_counts hn).1]
+        exact div_le_div_of_nonneg_right (by exact_mod_cast (hbounds n hn).1)
+          (Nat.cast_nonneg _))
+      (show (Nat.card (SingletonLapFiber (n := n) (fun _ => True)) : ℝ) /
+          Nat.card (CographClass n) ≤
+        (Nat.card (AvoidingHierarchy p.val n) : ℝ) / Nat.card (HierarchyClass n) by
+        rw [(cograph_population_counts hn).2, Nat.cast_mul, Nat.cast_ofNat]
+        calc
+          _ ≤ (2 * (Nat.card (AvoidingHierarchy p.val n) : ℝ)) /
+              (2 * (Nat.card (HierarchyClass n) : ℝ)) :=
+            div_le_div_of_nonneg_right (by exact_mod_cast (hbounds n hn).2) (by positivity)
+          _ = _ := mul_div_mul_left _ _ (by norm_num))
+  have hlimit := avoiding_hierarchy_ratio_tendsto_zero p (by decide)
+  have hlarge : ∀ᶠ n : ℕ in atTop, 2 ≤ n := eventually_ge_atTop 2
+  refine ⟨p, hfinite, ?_, ?_⟩
+  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlimit
+      (Eventually.of_forall fun n => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+      (hlarge.mono fun n hn => (hfinite n hn).1)
+  · exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlimit
+      (Eventually.of_forall fun n => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+      (hlarge.mono fun n hn => (hfinite n hn).2)
+
 #print axioms hierarchy_radius_convergence
 #print axioms avoiding_hierarchy_noncritical
 #print axioms avoiding_hierarchy_radius_gain
+#print axioms hierarchy_exponential_lower_bound
+#print axioms avoiding_hierarchy_ratio_tendsto_zero
+#print axioms seven_leaf_singleton_proportions_tendsto_zero
 
 end
 
