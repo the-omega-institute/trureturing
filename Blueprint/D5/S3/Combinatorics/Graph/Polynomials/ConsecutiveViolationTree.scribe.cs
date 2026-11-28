@@ -4,7 +4,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Polynomials;
 
 internal sealed class ConsecutiveViolationTreeDocument : IScribeDocumentDefinition
 {
-    private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/Combinatorics/bautistaramos2026linear");
+    private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/Asymptotics/bautistaramos2026linear");
     private const string Prefix = "D5/S3/Combinatorics/Graph/Polynomials/ConsecutiveViolationTree.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
