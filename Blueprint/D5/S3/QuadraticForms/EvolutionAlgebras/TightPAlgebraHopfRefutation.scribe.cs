@@ -17,7 +17,7 @@ internal sealed class TightPAlgebraHopfRefutationDocument : IScribeDocumentDefin
         H("Tight universal p-algebras and the automorphism Hopf algebra"), Blocks(
             Definition("Involution", "Involution", InvolutionLaw(),
                 "An involution on an associative commutative algebra is a linear, multiplicative endomorphism " +
-                "whose square is the identity. The algebra may be nonunital.", Representations, Judgment(InvolutionHom(), Nonunital(B, B))),
+                "whose square is the identity. The algebra may be nonunital.", Representations, InvolutionHomType()),
             Definition("pProduct", "Ordered four-coefficient product", ProductFormula(),
                 "Section 4 uses four independently chosen coefficients on the ordered terms. " +
                 "In particular the two terms with one involution can carry different coefficients.", Representations),
@@ -31,11 +31,14 @@ internal sealed class TightPAlgebraHopfRefutationDocument : IScribeDocumentDefin
                 "with the involutions and intertwines the representing maps. Targets may have units, which factor maps may disregard.", Representations),
             Definition("AdmitsFaithfulRepresentation", "Faithful representation", FaithfulFormula(),
                 "There is a choice of four coefficients and an associative commutative target with involution " +
-                "in which an injective linear map represents the product.", Representations),
-            Definition("RepresentsAut", "Hopf algebra representing the automorphism functor", HopfLaws(),
+                "in which an injective linear map represents the product. The target involution, linear map and " +
+                "representation law use the existentially bound structures on the target.", Representations),
+            Node("RepresentsAut", "Hopf algebra representing the automorphism functor", DescribeRole.Definition,
+                StatementSource.FromAuthor(Disp(PointsType())),
                 "Over every commutative unital base algebra, the algebra maps from the Hopf algebra correspond " +
                 "to all linear multiplicative automorphisms after extension of scalars. The correspondence takes " +
-                "Hopf convolution to composition and commutes with change of scalars.", Representations, PointsType()),
+                "Hopf convolution to composition and commutes with change of scalars. The two formulas give the " +
+                "map_mul and natural fields, respectively.", [Representations], MapMul(), Natural()),
             Definition("IsPerfect", "Perfect algebra", PerfectFormula(),
                 "The linear span of the pair products is the whole algebra.", Survey),
             Node("claim", "Affirmative existence interpretation", DescribeRole.Definition,
@@ -46,8 +49,10 @@ internal sealed class TightPAlgebraHopfRefutationDocument : IScribeDocumentDefin
                 "commutative representation for some coefficient quadruple. A natural basis has zero mixed products " +
                 "in both orders. The conclusion asks for some coefficient quadruple whose tight representation is " +
                 "injective and whose tight algebra is isomorphic to a Hopf algebra representing the full automorphism " +
-                "functor. The isomorphism compares the underlying associative scalar algebras and transports the unit " +
-                "of the Hopf algebra to the tight algebra.", [Survey, Representations], Judgment(N("claim"), N("Prop"))),
+                "functor. The involution, linear map, tightness condition and comparison map use the chosen " +
+                "structures on the tight algebra. The isomorphism compares the underlying associative scalar algebras " +
+                "and transports the unit of the Hopf algebra to the tight algebra.",
+                [Survey, Representations], Judgment(N("claim"), N("Prop"))),
             Node("result", "Five coordinates over the two-element field", DescribeRole.Theorem,
                 StatementSource.FromAuthor(Disp(Seq(Neg, Sp, N("claim")))),
                 "In the five-coordinate algebra over the two-element field the basis vectors are pairwise orthogonal " +
@@ -76,6 +81,7 @@ internal sealed class TightPAlgebraHopfRefutationDocument : IScribeDocumentDefin
 
     private static Formula X(string name) => F.Id(name);
     private static Formula N(string name) => Seq(Operatorname, Grp(X(name)));
+    private static Formula Qualified(string owner, string member) => Seq(N(owner), Dot, N(member));
     private static Formula Apply(Formula f, params Formula[] args) => new Formula.Apply(f, [.. args]);
     private static Formula Fn(string name, params Formula[] args) => Apply(N(name), args);
     private static Formula P(Formula formula) => Seq(Open, formula, Close);
@@ -83,10 +89,16 @@ internal sealed class TightPAlgebraHopfRefutationDocument : IScribeDocumentDefin
     private static Formula And(Formula a, Formula b) => Seq(P(a), Sp, Land, Sp, P(b));
     private static Formula Imp(Formula a, Formula b) => Seq(P(a), Sp, Implies, Sp, P(b));
     private static Formula Judgment(Formula a, Formula b) => Seq(a, Colon, Sp, b);
-    private static Formula All(Formula v, Formula type, Formula body) => Seq(Forall, Sp, P(Judgment(v, type)), Comma, Sp, body);
-    private static Formula Some(Formula v, Formula type, Formula body) => Seq(Exists, Sp, P(Judgment(v, type)), Comma, Sp, body);
-    private static Formula Instance(Formula type, Formula body) => Seq(OpenBracket, type, CloseBracket, Sp, body);
-    private static Formula Type => N("Type");
+    private static Formula Binder(Formula v, Formula type) => P(Judgment(v, type));
+    private static Formula InstanceBinder(Formula type) => Seq(OpenBracket, type, CloseBracket);
+    private static Formula All(Formula v, Formula type, Formula body) => ForAll([Binder(v, type)], body);
+    private static Formula Some(Formula v, Formula type, Formula body) => Seq(Exists, Sp, Binder(v, type), Comma, Sp, body);
+    private static Formula ForAll(Formula[] binders, Formula body) =>
+        Seq([Forall, .. binders.SelectMany(binder => new[] { Sp, binder }), Comma, Sp, body]);
+    private static Formula FunctionType(Formula[] binders, Formula body) =>
+        Seq([.. binders.SelectMany(binder => new[] { binder, Sp, To, Sp }), body]);
+    private static Formula Type => Seq(N("Type"), Sp, D(0));
+    private static Formula TargetType => Seq(N("Type"), Sp, X("u"));
     private static Formula K => X("K");
     private static Formula A => X("A");
     private static Formula B => X("B");
@@ -104,6 +116,7 @@ internal sealed class TightPAlgebraHopfRefutationDocument : IScribeDocumentDefin
     private static Formula CoefficientsVariable => X("p");
     private static Formula SourceInvolution => X("s");
     private static Formula TargetInvolution => X("t");
+    private static Formula Representation => X("representation");
     private static Formula Coefficients => Seq(Fn("Fin", D(4)), Sp, To, Sp, K);
     private static Formula Nonunital(Formula a, Formula b, Formula? scalars = null) =>
         Fn("NonUnitalAlgHom", scalars ?? K, a, b);
@@ -117,76 +130,137 @@ internal sealed class TightPAlgebraHopfRefutationDocument : IScribeDocumentDefin
     private static Formula Bijective(Formula f) => Fn("Bijective", f);
     private static Formula Represents(Formula t, Formula r) => Fn("RepresentsProduct", CoefficientsVariable, t, r);
 
+    private static Formula[] InvolutionBinders() =>
+        [Binder(K, Type), Binder(B, TargetType), InstanceBinder(Fn("Field", K)),
+            InstanceBinder(Fn("NonUnitalCommRing", B)), InstanceBinder(Fn("Module", K, B)),
+            Binder(SourceInvolution, Inv(B))];
+
+    private static Formula InvolutionHomType() =>
+        Judgment(Qualified("Involution", "hom"), FunctionType(InvolutionBinders(), Nonunital(B, B)));
+
     private static Formula InvolutionLaw() =>
-        All(Element, B, Eq(Apply(InvolutionHom(), Apply(InvolutionHom(), Element)), Element));
+        ForAll([.. InvolutionBinders(), Binder(Element, B)],
+            Eq(Apply(InvolutionHom(), Apply(InvolutionHom(), Element)), Element));
 
     private static Formula ProductFormula()
     {
         var sx = Apply(InvolutionHom(), Element);
         var sy = Apply(InvolutionHom(), Y);
-        return Eq(Fn("pProduct", CoefficientsVariable, SourceInvolution, Element, Y),
+        return ForAll([
+            Binder(K, Type), InstanceBinder(Fn("Field", K)),
+            Binder(B, TargetType), InstanceBinder(Fn("NonUnitalCommRing", B)), InstanceBinder(Fn("Module", K, B)),
+            Binder(CoefficientsVariable, Coefficients), Binder(SourceInvolution, Inv(B)),
+            Binder(Element, B), Binder(Y, B)],
+            Eq(Fn("pProduct", CoefficientsVariable, SourceInvolution, Element, Y),
             Seq(Scale(0, Mul(Element, Y)), Sp, Plus, Sp, Scale(1, Mul(Element, sy)), Sp, Plus, Sp,
-                Scale(2, Mul(sx, Y)), Sp, Plus, Sp, Scale(3, Mul(sx, sy))));
+                Scale(2, Mul(sx, Y)), Sp, Plus, Sp, Scale(3, Mul(sx, sy)))));
     }
 
+    private static Formula[] SourceBinders() =>
+        [Binder(K, Type), InstanceBinder(Fn("Field", K)), Binder(A, Type),
+            InstanceBinder(Fn("NonUnitalNonAssocRing", A)), InstanceBinder(Fn("Module", K, A))];
+
+    private static Formula[] ProductBinders(Formula targetType) =>
+        [.. SourceBinders(), Binder(B, targetType),
+            InstanceBinder(Fn("NonUnitalCommRing", B)), InstanceBinder(Fn("Module", K, B))];
+
     private static Formula RepresentationFormula() =>
-        Eq(Represents(SourceInvolution, Rho), P(All(LeftFactor, A, All(RightFactor, A,
-            Eq(Apply(Rho, Mul(LeftFactor, RightFactor)), Fn("pProduct", CoefficientsVariable, SourceInvolution, Apply(Rho, LeftFactor), Apply(Rho, RightFactor)))))));
+        ForAll([.. ProductBinders(TargetType), Binder(CoefficientsVariable, Coefficients),
+                Binder(SourceInvolution, Inv(B)), Binder(Rho, Linear(A, B))],
+            Eq(Represents(SourceInvolution, Rho), P(All(LeftFactor, A, All(RightFactor, A,
+                Eq(Apply(Rho, Mul(LeftFactor, RightFactor)),
+                    Fn("pProduct", CoefficientsVariable, SourceInvolution, Apply(Rho, LeftFactor), Apply(Rho, RightFactor))))))));
 
-    private static Formula Scalars(Formula v, Formula body) =>
-        Instance(Fn("IsScalarTower", K, v, v), Instance(Fn("SMulCommClass", K, v, v), body));
+    private static Formula[] ScalarBinders(Formula v) =>
+        [InstanceBinder(Fn("IsScalarTower", K, v, v)), InstanceBinder(Fn("SMulCommClass", K, v, v))];
 
-    private static Formula NonunitalContext(Formula v, Formula body) =>
-        Instance(Fn("NonUnitalCommRing", v), Instance(Fn("Module", K, v), Scalars(v, body)));
+    private static Formula ExistsTarget(Formula v, Formula body) =>
+        Some(v, Type,
+            Some(new Formula.Subscript(X("ring"), v), Fn("NonUnitalCommRing", v),
+            Some(new Formula.Subscript(X("module"), v), Fn("Module", K, v),
+            Some(new Formula.Subscript(X("tower"), v), Fn("IsScalarTower", K, v, v),
+            Some(new Formula.Subscript(X("commute"), v), Fn("SMulCommClass", K, v, v), body)))));
 
     private static Formula TightFormula()
     {
         var factor = And(All(Element, B, Eq(Apply(Factor, Apply(Hom(SourceInvolution), Element)), Apply(Hom(TargetInvolution), Apply(Factor, Element)))),
             All(LeftFactor, A, Eq(Apply(Factor, Apply(Rho, LeftFactor)), Apply(Sigma, LeftFactor))));
         var unique = Seq(Exists, Bang, Sp, P(Judgment(Factor, Nonunital(B, C))), Comma, Sp, factor);
-        var targets = All(C, Type, NonunitalContext(C, All(TargetInvolution, Inv(C), All(Sigma, Linear(A, C),
-            Imp(Represents(TargetInvolution, Sigma), unique)))));
-        return Eq(Fn("IsTight", CoefficientsVariable, SourceInvolution, Rho), P(And(Represents(SourceInvolution, Rho), targets)));
+        var targets = ForAll([Binder(C, Type), InstanceBinder(Fn("NonUnitalCommRing", C)),
+            InstanceBinder(Fn("Module", K, C)), .. ScalarBinders(C),
+            Binder(TargetInvolution, Inv(C)), Binder(Sigma, Linear(A, C))],
+            Imp(Represents(TargetInvolution, Sigma), unique));
+        return ForAll([.. ProductBinders(Type), .. ScalarBinders(B), Binder(CoefficientsVariable, Coefficients),
+                Binder(SourceInvolution, Inv(B)), Binder(Rho, Linear(A, B))],
+            Eq(Fn("IsTight", CoefficientsVariable, SourceInvolution, Rho), P(And(Represents(SourceInvolution, Rho), targets))));
     }
 
+    private static Formula[] SourceAlgebraBinders() =>
+        [Binder(K, Type), Binder(A, Type), InstanceBinder(Fn("Field", K)),
+            InstanceBinder(Fn("NonUnitalNonAssocRing", A)), InstanceBinder(Fn("Module", K, A))];
+
     private static Formula FaithfulFormula() =>
-        Eq(Fn("AdmitsFaithfulRepresentation", K, A), P(Some(CoefficientsVariable, Coefficients, Some(B, Type,
-            NonunitalContext(B, Some(SourceInvolution, Inv(B), Some(Rho, Linear(A, B),
-                And(Represents(SourceInvolution, Rho), Injective(Rho)))))))));
+        ForAll(SourceAlgebraBinders(), Eq(Fn("AdmitsFaithfulRepresentation", K, A),
+            P(Some(CoefficientsVariable, Coefficients, ExistsTarget(B,
+                Some(SourceInvolution, Inv(B), Some(Rho, Linear(A, B),
+                    And(Represents(SourceInvolution, Rho), Injective(Rho)))))))));
 
     private static Formula Extension(Formula r) => Fn("TensorProduct", K, r, A);
     private static Formula AlgHom(Formula a, Formula b) => Fn("AlgHom", K, a, b);
-    private static Formula Points(Formula r) => new Formula.Subscript(Phi, r);
+    private static Formula Points(Formula r) => Apply(Seq(Representation, Dot, N("points")), r);
     private static Formula Underlying(Formula x) => Seq(x, Dot, N("val"));
-    private static Formula OverAlgebra(Formula r, Formula body) =>
-        All(r, Type, Instance(Fn("CommRing", r), Instance(Fn("Algebra", K, r), body)));
+    private static Formula Act(Formula r, Formula point, Formula arg) =>
+        Apply(Underlying(Apply(Points(r), point)), arg);
+
+    private static Formula[] HopfBinders() =>
+        [Binder(K, Type), Binder(A, Type), Binder(Hopf, Type), InstanceBinder(Fn("Field", K)),
+            InstanceBinder(Fn("NonUnitalNonAssocRing", A)), InstanceBinder(Fn("Module", K, A)),
+            InstanceBinder(Fn("IsScalarTower", K, A, A)), InstanceBinder(Fn("SMulCommClass", K, A, A)),
+            InstanceBinder(Fn("CommRing", Hopf)), InstanceBinder(Fn("HopfAlgebra", K, Hopf)),
+            Binder(Representation, Fn("RepresentsAut", K, A, Hopf))];
+
+    private static Formula[] PointBinders() =>
+        [.. HopfBinders(), Binder(R, Type), InstanceBinder(Fn("CommRing", R)),
+            InstanceBinder(Fn("Algebra", K, R))];
 
     private static Formula PointsType()
     {
         var aut = Seq(OpenBrace, Judgment(G, Nonunital(Extension(R), Extension(R), R)),
             Sp, Mid, Sp, Bijective(G), CloseBrace);
-        return OverAlgebra(R, Judgment(Points(R), Seq(AlgHom(Hopf, R), Sp, Equiv, Sp, aut)));
+        return Judgment(Qualified("RepresentsAut", "points"),
+            FunctionType(PointBinders(), Fn("Equiv", AlgHom(Hopf, R), aut)));
     }
 
-    private static Formula HopfLaws()
+    private static Formula MapMul()
     {
         var chi = X("chi");
         var psi = Psi;
-        Formula Act(Formula r, Formula point, Formula arg) => Apply(Underlying(Apply(Points(r), point)), arg);
-        var convolution = Fn("ofConv", Mul(Fn("toConv", chi), Fn("toConv", psi)));
-        var composition = OverAlgebra(R, All(chi, AlgHom(Hopf, R), All(psi, AlgHom(Hopf, R),
-            All(Element, Extension(R), Eq(Act(R, convolution, Element), Act(R, chi, Act(R, psi, Element)))))));
-        var change = Fn("TensorProductMap", Fn("toLinearMap", Factor), Fn("LinearMapId", A));
-        var naturality = OverAlgebra(R, OverAlgebra(S, All(Factor, AlgHom(R, S), All(chi, AlgHom(Hopf, R),
-            All(Element, Extension(R), Eq(Act(S, Fn("comp", Factor, chi), Apply(change, Element)),
-                Apply(change, Act(R, chi, Element))))))));
-        return And(composition, naturality);
+        var toConv = Qualified("WithConv", "toConv");
+        var convolution = Apply(Qualified("WithConv", "ofConv"),
+            Seq(Apply(toConv, chi), Sp, Star, Sp, Apply(toConv, psi)));
+        return ForAll([.. PointBinders(), Binder(chi, AlgHom(Hopf, R)), Binder(psi, AlgHom(Hopf, R)),
+            Binder(Element, Extension(R))],
+            Eq(Act(R, convolution, Element), Act(R, chi, Act(R, psi, Element))));
+    }
+
+    private static Formula Natural()
+    {
+        var chi = X("chi");
+        var change = Apply(Qualified("TensorProduct", "map"),
+            Apply(Qualified("AlgHom", "toLinearMap"), Factor),
+            P(Judgment(Qualified("LinearMap", "id"), Linear(A, A))));
+        return ForAll([.. HopfBinders(), Binder(R, Type), Binder(S, Type),
+            InstanceBinder(Fn("CommRing", R)), InstanceBinder(Fn("CommRing", S)),
+            InstanceBinder(Fn("Algebra", K, R)), InstanceBinder(Fn("Algebra", K, S)),
+            Binder(Factor, AlgHom(R, S)), Binder(chi, AlgHom(Hopf, R)), Binder(Element, Extension(R))],
+            Eq(Act(S, Apply(Qualified("AlgHom", "comp"), Factor, chi), Apply(change, Element)),
+                Apply(change, Act(R, chi, Element))));
     }
 
     private static Formula PerfectFormula() =>
-        Eq(Fn("IsPerfect", K, A),
+        ForAll(SourceAlgebraBinders(), Eq(Fn("IsPerfect", K, A),
             P(Eq(Fn("span", K, Seq(OpenBrace, Mul(LeftFactor, RightFactor), Sp, Mid, Sp,
-                Seq(LeftFactor, Comma, RightFactor, Sp, InMacro, Sp, A), CloseBrace)), N("top"))));
+                Seq(LeftFactor, Comma, RightFactor, Sp, InMacro, Sp, A), CloseBrace)), N("top")))));
 
     private static Formula ClaimFormula()
     {
@@ -200,14 +274,13 @@ internal sealed class TightPAlgebraHopfRefutationDocument : IScribeDocumentDefin
         var mixed = All(i, indices, All(j, indices, Imp(NotEqual(i, j),
             And(Eq(Mul(ei, ej), D(0)), Eq(Mul(ej, ei), D(0))))));
         var comparison = Some(Factor, Nonunital(Tight, Hopf), Bijective(Factor));
-        var tight = Some(CoefficientsVariable, Coefficients, Some(Tight, Type, NonunitalContext(Tight,
+        var tight = Some(CoefficientsVariable, Coefficients, ExistsTarget(Tight,
             Some(SourceInvolution, Inv(Tight), Some(Rho, Linear(A, Tight),
-                And(Fn("IsTight", CoefficientsVariable, SourceInvolution, Rho), And(Injective(Rho), comparison)))))));
+                And(Fn("IsTight", CoefficientsVariable, SourceInvolution, Rho), And(Injective(Rho), comparison))))));
         var hopf = Some(Hopf, Type, Some(X("ring"), Fn("CommRing", Hopf),
-            Some(X("hopf"), Fn("HopfAlgebra", K, Hopf), Some(X("representation"), Fn("RepresentsAut", K, A, Hopf), tight))));
-        var finiteAlgebra = All(n, Seq(Mathbb, Grp(X("N"))), All(basis, Fn("Basis", indices, K, A),
-            Imp(mixed, Imp(Fn("IsPerfect", K, A), Imp(Fn("AdmitsFaithfulRepresentation", K, A), hopf)))));
-        return All(K, Type, Instance(Fn("Field", K), All(A, Type, Instance(Fn("NonUnitalNonAssocRing", A),
-            Instance(Fn("Module", K, A), Scalars(A, finiteAlgebra))))));
+            Some(X("hopf"), Fn("HopfAlgebra", K, Hopf), Some(Representation, Fn("RepresentsAut", K, A, Hopf), tight))));
+        return ForAll([.. SourceAlgebraBinders(), .. ScalarBinders(A),
+            Binder(n, Seq(Mathbb, Grp(X("N")))), Binder(basis, Fn("Basis", indices, K, A))],
+            Imp(mixed, Imp(Fn("IsPerfect", K, A), Imp(Fn("AdmitsFaithfulRepresentation", K, A), hopf))));
     }
 }

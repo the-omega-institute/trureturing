@@ -31,13 +31,18 @@ set_option warningAsError true
 
 section Tight
 
+universe u
+
 variable {K : Type} [Field K]
 variable {A : Type} [NonUnitalNonAssocRing A] [Module K A]
-variable {B C : Type} [NonUnitalCommRing B] [Module K B]
-  [NonUnitalCommRing C] [Module K C]
+
+section Product
+
+variable {B : Type u} [NonUnitalCommRing B] [Module K B]
 
 /-- An involution of a commutative algebra, with the underlying multiplication. -/
-public structure Involution (K B : Type) [Field K] [NonUnitalCommRing B] [Module K B] where
+public structure Involution (K : Type) (B : Type u) [Field K] [NonUnitalCommRing B]
+    [Module K B] where
   hom : B →ₙₐ[K] B
   involutive : Function.Involutive hom
 
@@ -50,6 +55,11 @@ public structure Involution (K B : Type) [Field K] [NonUnitalCommRing B] [Module
 @[expose] public def RepresentsProduct (p : Fin 4 → K) (s : Involution K B)
     (ρ : A →ₗ[K] B) : Prop :=
   ∀ a b, ρ (a * b) = pProduct p s (ρ a) (ρ b)
+
+end Product
+
+variable {B C : Type} [NonUnitalCommRing B] [Module K B]
+  [NonUnitalCommRing C] [Module K C]
 
 /-- The representing map and the tight universal mapping property. -/
 @[expose] public def IsTight [IsScalarTower K B B] [SMulCommClass K B B]

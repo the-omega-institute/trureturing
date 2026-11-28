@@ -6,7 +6,7 @@ Five coordinate idempotents over F2 refute the tight p-algebra Hopf identificati
 
 **Definition 1.1 (Involution).**
 
-$$\forall (x: B), s.\operatorname{hom}\left(s.\operatorname{hom}\left(x\right)\right) = x$$
+$$\forall (K: \operatorname{Type} 0) (B: \operatorname{Type} u) [\operatorname{Field}\left(K\right)] [\operatorname{NonUnitalCommRing}\left(B\right)] [\operatorname{Module}\left(K, B\right)] (s: \operatorname{Involution}\left(K, B\right)) (x: B), s.\operatorname{hom}\left(s.\operatorname{hom}\left(x\right)\right) = x$$
 
 *Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.Involution` (`✓ std3`).
 
@@ -19,12 +19,12 @@ $$\forall (x: B), s.\operatorname{hom}\left(s.\operatorname{hom}\left(x\right)\r
 An involution on an associative commutative algebra is a linear, multiplicative endomorphism whose square is the identity. The algebra may be nonunital.
 
 $$
-s.\operatorname{hom}: \operatorname{NonUnitalAlgHom}\left(K, B, B\right)
+\operatorname{Involution}.\operatorname{hom}: (K: \operatorname{Type} 0) \to (B: \operatorname{Type} u) \to [\operatorname{Field}\left(K\right)] \to [\operatorname{NonUnitalCommRing}\left(B\right)] \to [\operatorname{Module}\left(K, B\right)] \to (s: \operatorname{Involution}\left(K, B\right)) \to \operatorname{NonUnitalAlgHom}\left(K, B, B\right)
 $$
 
 **Definition 1.2 (Ordered four-coefficient product).**
 
-$$\operatorname{pProduct}\left(p, s, x, y\right) = p\left(0\right) \cdot (x \cdot y) + p\left(1\right) \cdot (x \cdot s.\operatorname{hom}\left(y\right)) + p\left(2\right) \cdot (s.\operatorname{hom}\left(x\right) \cdot y) + p\left(3\right) \cdot (s.\operatorname{hom}\left(x\right) \cdot s.\operatorname{hom}\left(y\right))$$
+$$\forall (K: \operatorname{Type} 0) [\operatorname{Field}\left(K\right)] (B: \operatorname{Type} u) [\operatorname{NonUnitalCommRing}\left(B\right)] [\operatorname{Module}\left(K, B\right)] (p: \operatorname{Fin}\left(4\right) \to K) (s: \operatorname{Involution}\left(K, B\right)) (x: B) (y: B), \operatorname{pProduct}\left(p, s, x, y\right) = p\left(0\right) \cdot (x \cdot y) + p\left(1\right) \cdot (x \cdot s.\operatorname{hom}\left(y\right)) + p\left(2\right) \cdot (s.\operatorname{hom}\left(x\right) \cdot y) + p\left(3\right) \cdot (s.\operatorname{hom}\left(x\right) \cdot s.\operatorname{hom}\left(y\right))$$
 
 *Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.pProduct` (`✓ std3`).
 
@@ -38,7 +38,7 @@ Section 4 uses four independently chosen coefficients on the ordered terms. In p
 
 **Definition 1.3 (Product representation).**
 
-$$\operatorname{RepresentsProduct}\left(p, s, \rho\right) = (\forall (a: A), \forall (b: A), \rho\left(a \cdot b\right) = \operatorname{pProduct}\left(p, s, \rho\left(a\right), \rho\left(b\right)\right))$$
+$$\forall (K: \operatorname{Type} 0) [\operatorname{Field}\left(K\right)] (A: \operatorname{Type} 0) [\operatorname{NonUnitalNonAssocRing}\left(A\right)] [\operatorname{Module}\left(K, A\right)] (B: \operatorname{Type} u) [\operatorname{NonUnitalCommRing}\left(B\right)] [\operatorname{Module}\left(K, B\right)] (p: \operatorname{Fin}\left(4\right) \to K) (s: \operatorname{Involution}\left(K, B\right)) (\rho: \operatorname{LinearMap}\left(K, A, B\right)), \operatorname{RepresentsProduct}\left(p, s, \rho\right) = (\forall (a: A), \forall (b: A), \rho\left(a \cdot b\right) = \operatorname{pProduct}\left(p, s, \rho\left(a\right), \rho\left(b\right)\right))$$
 
 *Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.RepresentsProduct` (`✓ std3`).
 
@@ -52,7 +52,7 @@ The linear map carries each product in the source to the ordered four-term produ
 
 **Definition 1.4 (Tight universal mapping property).**
 
-$$\operatorname{IsTight}\left(p, s, \rho\right) = ((\operatorname{RepresentsProduct}\left(p, s, \rho\right)) \land (\forall (C: \operatorname{Type}), [\operatorname{NonUnitalCommRing}\left(C\right)] [\operatorname{Module}\left(K, C\right)] [\operatorname{IsScalarTower}\left(K, C, C\right)] [\operatorname{SMulCommClass}\left(K, C, C\right)] \forall (t: \operatorname{Involution}\left(K, C\right)), \forall (\Sigma: \operatorname{LinearMap}\left(K, A, C\right)), (\operatorname{RepresentsProduct}\left(p, t, \Sigma\right)) \implies (\exists! (f: \operatorname{NonUnitalAlgHom}\left(K, B, C\right)), (\forall (x: B), f\left(s.\operatorname{hom}\left(x\right)\right) = t.\operatorname{hom}\left(f\left(x\right)\right)) \land (\forall (a: A), f\left(\rho\left(a\right)\right) = \Sigma\left(a\right)))))$$
+$$\forall (K: \operatorname{Type} 0) [\operatorname{Field}\left(K\right)] (A: \operatorname{Type} 0) [\operatorname{NonUnitalNonAssocRing}\left(A\right)] [\operatorname{Module}\left(K, A\right)] (B: \operatorname{Type} 0) [\operatorname{NonUnitalCommRing}\left(B\right)] [\operatorname{Module}\left(K, B\right)] [\operatorname{IsScalarTower}\left(K, B, B\right)] [\operatorname{SMulCommClass}\left(K, B, B\right)] (p: \operatorname{Fin}\left(4\right) \to K) (s: \operatorname{Involution}\left(K, B\right)) (\rho: \operatorname{LinearMap}\left(K, A, B\right)), \operatorname{IsTight}\left(p, s, \rho\right) = ((\operatorname{RepresentsProduct}\left(p, s, \rho\right)) \land (\forall (C: \operatorname{Type} 0) [\operatorname{NonUnitalCommRing}\left(C\right)] [\operatorname{Module}\left(K, C\right)] [\operatorname{IsScalarTower}\left(K, C, C\right)] [\operatorname{SMulCommClass}\left(K, C, C\right)] (t: \operatorname{Involution}\left(K, C\right)) (\Sigma: \operatorname{LinearMap}\left(K, A, C\right)), (\operatorname{RepresentsProduct}\left(p, t, \Sigma\right)) \implies (\exists! (f: \operatorname{NonUnitalAlgHom}\left(K, B, C\right)), (\forall (x: B), f\left(s.\operatorname{hom}\left(x\right)\right) = t.\operatorname{hom}\left(f\left(x\right)\right)) \land (\forall (a: A), f\left(\rho\left(a\right)\right) = \Sigma\left(a\right)))))$$
 
 *Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.IsTight` (`✓ std3`).
 
@@ -66,7 +66,7 @@ Definition 3.2 and the preceding mapping property give the tight version. The di
 
 **Definition 1.5 (Faithful representation).**
 
-$$\operatorname{AdmitsFaithfulRepresentation}\left(K, A\right) = (\exists (p: \operatorname{Fin}\left(4\right) \to K), \exists (B: \operatorname{Type}), [\operatorname{NonUnitalCommRing}\left(B\right)] [\operatorname{Module}\left(K, B\right)] [\operatorname{IsScalarTower}\left(K, B, B\right)] [\operatorname{SMulCommClass}\left(K, B, B\right)] \exists (s: \operatorname{Involution}\left(K, B\right)), \exists (\rho: \operatorname{LinearMap}\left(K, A, B\right)), (\operatorname{RepresentsProduct}\left(p, s, \rho\right)) \land (\operatorname{Injective}\left(\rho\right)))$$
+$$\forall (K: \operatorname{Type} 0) (A: \operatorname{Type} 0) [\operatorname{Field}\left(K\right)] [\operatorname{NonUnitalNonAssocRing}\left(A\right)] [\operatorname{Module}\left(K, A\right)], \operatorname{AdmitsFaithfulRepresentation}\left(K, A\right) = (\exists (p: \operatorname{Fin}\left(4\right) \to K), \exists (B: \operatorname{Type} 0), \exists (ring_{B}: \operatorname{NonUnitalCommRing}\left(B\right)), \exists (module_{B}: \operatorname{Module}\left(K, B\right)), \exists (tower_{B}: \operatorname{IsScalarTower}\left(K, B, B\right)), \exists (commute_{B}: \operatorname{SMulCommClass}\left(K, B, B\right)), \exists (s: \operatorname{Involution}\left(K, B\right)), \exists (\rho: \operatorname{LinearMap}\left(K, A, B\right)), (\operatorname{RepresentsProduct}\left(p, s, \rho\right)) \land (\operatorname{Injective}\left(\rho\right)))$$
 
 *Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.AdmitsFaithfulRepresentation` (`✓ std3`).
 
@@ -76,11 +76,11 @@ $$\operatorname{AdmitsFaithfulRepresentation}\left(K, A\right) = (\exists (p: \o
 
 *Commentary.*
 
-There is a choice of four coefficients and an associative commutative target with involution in which an injective linear map represents the product.
+There is a choice of four coefficients and an associative commutative target with involution in which an injective linear map represents the product. The target involution, linear map and representation law use the existentially bound structures on the target.
 
 **Definition 1.6 (Hopf algebra representing the automorphism functor).**
 
-$$(\forall (R: \operatorname{Type}), [\operatorname{CommRing}\left(R\right)] [\operatorname{Algebra}\left(K, R\right)] \forall (chi: \operatorname{AlgHom}\left(K, H, R\right)), \forall (\psi: \operatorname{AlgHom}\left(K, H, R\right)), \forall (x: \operatorname{TensorProduct}\left(K, R, A\right)), \left(\phi_{R}\right)\left(\operatorname{ofConv}\left(\operatorname{toConv}\left(chi\right) \cdot \operatorname{toConv}\left(\psi\right)\right)\right).\operatorname{val}\left(x\right) = \left(\phi_{R}\right)\left(chi\right).\operatorname{val}\left(\left(\phi_{R}\right)\left(\psi\right).\operatorname{val}\left(x\right)\right)) \land (\forall (R: \operatorname{Type}), [\operatorname{CommRing}\left(R\right)] [\operatorname{Algebra}\left(K, R\right)] \forall (S: \operatorname{Type}), [\operatorname{CommRing}\left(S\right)] [\operatorname{Algebra}\left(K, S\right)] \forall (f: \operatorname{AlgHom}\left(K, R, S\right)), \forall (chi: \operatorname{AlgHom}\left(K, H, R\right)), \forall (x: \operatorname{TensorProduct}\left(K, R, A\right)), \left(\phi_{S}\right)\left(\operatorname{comp}\left(f, chi\right)\right).\operatorname{val}\left(\operatorname{TensorProductMap}\left(\operatorname{toLinearMap}\left(f\right), \operatorname{LinearMapId}\left(A\right)\right)\left(x\right)\right) = \operatorname{TensorProductMap}\left(\operatorname{toLinearMap}\left(f\right), \operatorname{LinearMapId}\left(A\right)\right)\left(\left(\phi_{R}\right)\left(chi\right).\operatorname{val}\left(x\right)\right))$$
+$$\operatorname{RepresentsAut}.\operatorname{points}: (K: \operatorname{Type} 0) \to (A: \operatorname{Type} 0) \to (H: \operatorname{Type} 0) \to [\operatorname{Field}\left(K\right)] \to [\operatorname{NonUnitalNonAssocRing}\left(A\right)] \to [\operatorname{Module}\left(K, A\right)] \to [\operatorname{IsScalarTower}\left(K, A, A\right)] \to [\operatorname{SMulCommClass}\left(K, A, A\right)] \to [\operatorname{CommRing}\left(H\right)] \to [\operatorname{HopfAlgebra}\left(K, H\right)] \to (representation: \operatorname{RepresentsAut}\left(K, A, H\right)) \to (R: \operatorname{Type} 0) \to [\operatorname{CommRing}\left(R\right)] \to [\operatorname{Algebra}\left(K, R\right)] \to \operatorname{Equiv}\left(\operatorname{AlgHom}\left(K, H, R\right), \{g: \operatorname{NonUnitalAlgHom}\left(R, \operatorname{TensorProduct}\left(K, R, A\right), \operatorname{TensorProduct}\left(K, R, A\right)\right) \mid \operatorname{Bijective}\left(g\right)\}\right)$$
 
 *Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.RepresentsAut` (`✓ std3`).
 
@@ -90,15 +90,19 @@ $$(\forall (R: \operatorname{Type}), [\operatorname{CommRing}\left(R\right)] [\o
 
 *Commentary.*
 
-Over every commutative unital base algebra, the algebra maps from the Hopf algebra correspond to all linear multiplicative automorphisms after extension of scalars. The correspondence takes Hopf convolution to composition and commutes with change of scalars.
+Over every commutative unital base algebra, the algebra maps from the Hopf algebra correspond to all linear multiplicative automorphisms after extension of scalars. The correspondence takes Hopf convolution to composition and commutes with change of scalars. The two formulas give the map_mul and natural fields, respectively.
 
 $$
-\forall (R: \operatorname{Type}), [\operatorname{CommRing}\left(R\right)] [\operatorname{Algebra}\left(K, R\right)] \phi_{R}: \operatorname{AlgHom}\left(K, H, R\right) \equiv \{g: \operatorname{NonUnitalAlgHom}\left(R, \operatorname{TensorProduct}\left(K, R, A\right), \operatorname{TensorProduct}\left(K, R, A\right)\right) \mid \operatorname{Bijective}\left(g\right)\}
+\forall (K: \operatorname{Type} 0) (A: \operatorname{Type} 0) (H: \operatorname{Type} 0) [\operatorname{Field}\left(K\right)] [\operatorname{NonUnitalNonAssocRing}\left(A\right)] [\operatorname{Module}\left(K, A\right)] [\operatorname{IsScalarTower}\left(K, A, A\right)] [\operatorname{SMulCommClass}\left(K, A, A\right)] [\operatorname{CommRing}\left(H\right)] [\operatorname{HopfAlgebra}\left(K, H\right)] (representation: \operatorname{RepresentsAut}\left(K, A, H\right)) (R: \operatorname{Type} 0) [\operatorname{CommRing}\left(R\right)] [\operatorname{Algebra}\left(K, R\right)] (chi: \operatorname{AlgHom}\left(K, H, R\right)) (\psi: \operatorname{AlgHom}\left(K, H, R\right)) (x: \operatorname{TensorProduct}\left(K, R, A\right)), representation.\operatorname{points}\left(R\right)\left(\operatorname{WithConv}.\operatorname{ofConv}\left(\operatorname{WithConv}.\operatorname{toConv}\left(chi\right) * \operatorname{WithConv}.\operatorname{toConv}\left(\psi\right)\right)\right).\operatorname{val}\left(x\right) = representation.\operatorname{points}\left(R\right)\left(chi\right).\operatorname{val}\left(representation.\operatorname{points}\left(R\right)\left(\psi\right).\operatorname{val}\left(x\right)\right)
+$$
+
+$$
+\forall (K: \operatorname{Type} 0) (A: \operatorname{Type} 0) (H: \operatorname{Type} 0) [\operatorname{Field}\left(K\right)] [\operatorname{NonUnitalNonAssocRing}\left(A\right)] [\operatorname{Module}\left(K, A\right)] [\operatorname{IsScalarTower}\left(K, A, A\right)] [\operatorname{SMulCommClass}\left(K, A, A\right)] [\operatorname{CommRing}\left(H\right)] [\operatorname{HopfAlgebra}\left(K, H\right)] (representation: \operatorname{RepresentsAut}\left(K, A, H\right)) (R: \operatorname{Type} 0) (S: \operatorname{Type} 0) [\operatorname{CommRing}\left(R\right)] [\operatorname{CommRing}\left(S\right)] [\operatorname{Algebra}\left(K, R\right)] [\operatorname{Algebra}\left(K, S\right)] (f: \operatorname{AlgHom}\left(K, R, S\right)) (chi: \operatorname{AlgHom}\left(K, H, R\right)) (x: \operatorname{TensorProduct}\left(K, R, A\right)), representation.\operatorname{points}\left(S\right)\left(\operatorname{AlgHom}.\operatorname{comp}\left(f, chi\right)\right).\operatorname{val}\left(\operatorname{TensorProduct}.\operatorname{map}\left(\operatorname{AlgHom}.\operatorname{toLinearMap}\left(f\right), (\operatorname{LinearMap}.\operatorname{id}: \operatorname{LinearMap}\left(K, A, A\right))\right)\left(x\right)\right) = \operatorname{TensorProduct}.\operatorname{map}\left(\operatorname{AlgHom}.\operatorname{toLinearMap}\left(f\right), (\operatorname{LinearMap}.\operatorname{id}: \operatorname{LinearMap}\left(K, A, A\right))\right)\left(representation.\operatorname{points}\left(R\right)\left(chi\right).\operatorname{val}\left(x\right)\right)
 $$
 
 **Definition 1.7 (Perfect algebra).**
 
-$$\operatorname{IsPerfect}\left(K, A\right) = (\operatorname{span}\left(K, \{a \cdot b \mid a,b \in A\}\right) = \operatorname{top})$$
+$$\forall (K: \operatorname{Type} 0) (A: \operatorname{Type} 0) [\operatorname{Field}\left(K\right)] [\operatorname{NonUnitalNonAssocRing}\left(A\right)] [\operatorname{Module}\left(K, A\right)], \operatorname{IsPerfect}\left(K, A\right) = (\operatorname{span}\left(K, \{a \cdot b \mid a,b \in A\}\right) = \operatorname{top})$$
 
 *Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.IsPerfect` (`✓ std3`).
 
@@ -112,7 +116,7 @@ The linear span of the pair products is the whole algebra.
 
 **Definition 1.8 (Affirmative existence interpretation).**
 
-$$\operatorname{claim} = \forall (K: \operatorname{Type}), [\operatorname{Field}\left(K\right)] \forall (A: \operatorname{Type}), [\operatorname{NonUnitalNonAssocRing}\left(A\right)] [\operatorname{Module}\left(K, A\right)] [\operatorname{IsScalarTower}\left(K, A, A\right)] [\operatorname{SMulCommClass}\left(K, A, A\right)] \forall (n: \mathbb{N}), \forall (b: \operatorname{Basis}\left(\operatorname{Fin}\left(n\right), K, A\right)), (\forall (i: \operatorname{Fin}\left(n\right)), \forall (j: \operatorname{Fin}\left(n\right)), (i \ne j) \implies ((b\left(i\right) \cdot b\left(j\right) = 0) \land (b\left(j\right) \cdot b\left(i\right) = 0))) \implies ((\operatorname{IsPerfect}\left(K, A\right)) \implies ((\operatorname{AdmitsFaithfulRepresentation}\left(K, A\right)) \implies (\exists (H: \operatorname{Type}), \exists (ring: \operatorname{CommRing}\left(H\right)), \exists (hopf: \operatorname{HopfAlgebra}\left(K, H\right)), \exists (representation: \operatorname{RepresentsAut}\left(K, A, H\right)), \exists (p: \operatorname{Fin}\left(4\right) \to K), \exists (T: \operatorname{Type}), [\operatorname{NonUnitalCommRing}\left(T\right)] [\operatorname{Module}\left(K, T\right)] [\operatorname{IsScalarTower}\left(K, T, T\right)] [\operatorname{SMulCommClass}\left(K, T, T\right)] \exists (s: \operatorname{Involution}\left(K, T\right)), \exists (\rho: \operatorname{LinearMap}\left(K, A, T\right)), (\operatorname{IsTight}\left(p, s, \rho\right)) \land ((\operatorname{Injective}\left(\rho\right)) \land (\exists (f: \operatorname{NonUnitalAlgHom}\left(K, T, H\right)), \operatorname{Bijective}\left(f\right))))))$$
+$$\operatorname{claim} = \forall (K: \operatorname{Type} 0) (A: \operatorname{Type} 0) [\operatorname{Field}\left(K\right)] [\operatorname{NonUnitalNonAssocRing}\left(A\right)] [\operatorname{Module}\left(K, A\right)] [\operatorname{IsScalarTower}\left(K, A, A\right)] [\operatorname{SMulCommClass}\left(K, A, A\right)] (n: \mathbb{N}) (b: \operatorname{Basis}\left(\operatorname{Fin}\left(n\right), K, A\right)), (\forall (i: \operatorname{Fin}\left(n\right)), \forall (j: \operatorname{Fin}\left(n\right)), (i \ne j) \implies ((b\left(i\right) \cdot b\left(j\right) = 0) \land (b\left(j\right) \cdot b\left(i\right) = 0))) \implies ((\operatorname{IsPerfect}\left(K, A\right)) \implies ((\operatorname{AdmitsFaithfulRepresentation}\left(K, A\right)) \implies (\exists (H: \operatorname{Type} 0), \exists (ring: \operatorname{CommRing}\left(H\right)), \exists (hopf: \operatorname{HopfAlgebra}\left(K, H\right)), \exists (representation: \operatorname{RepresentsAut}\left(K, A, H\right)), \exists (p: \operatorname{Fin}\left(4\right) \to K), \exists (T: \operatorname{Type} 0), \exists (ring_{T}: \operatorname{NonUnitalCommRing}\left(T\right)), \exists (module_{T}: \operatorname{Module}\left(K, T\right)), \exists (tower_{T}: \operatorname{IsScalarTower}\left(K, T, T\right)), \exists (commute_{T}: \operatorname{SMulCommClass}\left(K, T, T\right)), \exists (s: \operatorname{Involution}\left(K, T\right)), \exists (\rho: \operatorname{LinearMap}\left(K, A, T\right)), (\operatorname{IsTight}\left(p, s, \rho\right)) \land ((\operatorname{Injective}\left(\rho\right)) \land (\exists (f: \operatorname{NonUnitalAlgHom}\left(K, T, H\right)), \operatorname{Bijective}\left(f\right))))))$$
 
 *Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/TightPAlgebraHopfRefutation.claim` (`✓ std3`).
 
@@ -124,7 +128,7 @@ $$\operatorname{claim} = \forall (K: \operatorname{Type}), [\operatorname{Field}
 
 *Commentary.*
 
-Question 38 in Section 2.2.5, “Hopf algebras and representations”, asks “For perfect evolution algebras of arbitrary dimension, is a faithful tight p-algebra isomorphic to the Hopf algebra representing 𝐀𝐮𝐭(A)?” The assertion treats every finite dimension over an arbitrary field, assuming a faithful associative commutative representation for some coefficient quadruple. A natural basis has zero mixed products in both orders. The conclusion asks for some coefficient quadruple whose tight representation is injective and whose tight algebra is isomorphic to a Hopf algebra representing the full automorphism functor. The isomorphism compares the underlying associative scalar algebras and transports the unit of the Hopf algebra to the tight algebra.
+Question 38 in Section 2.2.5, “Hopf algebras and representations”, asks “For perfect evolution algebras of arbitrary dimension, is a faithful tight p-algebra isomorphic to the Hopf algebra representing 𝐀𝐮𝐭(A)?” The assertion treats every finite dimension over an arbitrary field, assuming a faithful associative commutative representation for some coefficient quadruple. A natural basis has zero mixed products in both orders. The conclusion asks for some coefficient quadruple whose tight representation is injective and whose tight algebra is isomorphic to a Hopf algebra representing the full automorphism functor. The involution, linear map, tightness condition and comparison map use the chosen structures on the tight algebra. The isomorphism compares the underlying associative scalar algebras and transports the unit of the Hopf algebra to the tight algebra.
 
 $$
 \operatorname{claim}: \operatorname{Prop}

@@ -8,7 +8,6 @@
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.DerivationAnnihilatorObstruction
 import D5.S3.QuadraticForms.EvolutionAlgebras.TightPAlgebraHopfRefutation
-import Mathlib.Algebra.Field.ZMod
 
 /-!
 # Faithful representations and automorphisms
@@ -26,12 +25,14 @@ open DerivationAnnihilatorObstruction (IsEvolutionAlgebra)
 open DerivationAnnihilatorObstruction.Annihilator (square)
 open TightPAlgebraHopfRefutation (Involution pProduct)
 
+universe u
+
 /-- The four terms in the representation law, with the starred arguments explicit. -/
 private def fourTerm {K B : Type*} [SMul K B] [Mul B] [Add B]
     (l m n r : K) (X Z Y T : B) : B :=
   l • (X * Y) + m • (X * T) + n • (Z * Y) + r • (Z * T)
 
-private theorem pProduct_expansion {K B : Type} [Field K] [NonUnitalCommRing B] [Module K B]
+private theorem pProduct_expansion {K : Type} {B : Type u} [Field K] [NonUnitalCommRing B] [Module K B]
     (p : Fin 4 → K) (s : Involution K B) (X Y : B) :
     pProduct p s X Y = fourTerm (p 0) (p 1) (p 2) (p 3) X (s.hom X) Y (s.hom Y) :=
   rfl
@@ -42,9 +43,10 @@ def TrivialAut {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
   ∀ g : V ≃ₗ[K] V, (∀ a b, g (μ a b) = μ (g a) (g b)) → g = LinearEquiv.refl K V
 
 /-- Exclude every faithful representation, including into nonunital targets. -/
-def NoFaithfulRepresentation {K : Type} {V : Type*} [Field K] [AddCommGroup V] [Module K V]
+def NoFaithfulRepresentation.{v, w} {K : Type} {V : Type v}
+    [Field K] [AddCommGroup V] [Module K V]
     (μ : V →ₗ[K] V →ₗ[K] V) : Prop :=
-  ∀ (B : Type) [NonUnitalCommRing B] [Module K B]
+  ∀ (B : Type w) [NonUnitalCommRing B] [Module K B]
     [IsScalarTower K B B] [SMulCommClass K B B]
     (p : Fin 4 → K) (s : Involution K B) (ρ : V →ₗ[K] B), Function.Injective ρ →
     (∀ a b, ρ (μ a b) = pProduct p s (ρ a) (ρ b)) → False
@@ -54,13 +56,13 @@ def claim : Prop :=
   ∀ (K V : Type) [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     (μ : V →ₗ[K] V →ₗ[K] V),
     IsEvolutionAlgebra μ → square μ = ⊤ →
-    (TrivialAut μ ↔ NoFaithfulRepresentation μ)
+    (TrivialAut μ ↔ NoFaithfulRepresentation.{0, 0} μ)
 
 local notation "𝔽" => ZMod 2
 
 section Obstruction
 
-variable {B : Type} [NonUnitalCommRing B] [Module 𝔽 B]
+variable {B : Type u} [NonUnitalCommRing B] [Module 𝔽 B]
 
 private theorem coeff_cases : ∀ q : 𝔽, q = 0 ∨ q = 1 := by decide
 
@@ -283,7 +285,7 @@ private theorem swap_ne_id : swap ≠ LinearEquiv.refl 𝔽 A := by
   have he := congrArg (fun g : A ≃ₗ[𝔽] A => g (e 0) 0) h
   exact (by decide : swap (e 0) 0 ≠ (LinearEquiv.refl 𝔽 A) (e 0) 0) he
 
-private theorem μ_no_faithful_representation : NoFaithfulRepresentation μ := by
+private theorem μ_no_faithful_representation : NoFaithfulRepresentation.{0, u} μ := by
   intro B _ _ _ _ p s ρ hρ hmap
   let x : A := e 0 + e 1
   let y : A := e 2
@@ -306,6 +308,6 @@ private theorem μ_no_faithful_representation : NoFaithfulRepresentation μ := b
 theorem result : ¬ claim := by
   intro h
   have he := h 𝔽 A μ μ_evolution μ_perfect
-  exact swap_ne_id (he.mpr μ_no_faithful_representation swap swap_mul)
+  exact swap_ne_id (he.mpr μ_no_faithful_representation.{0} swap swap_mul)
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.RepresentationAutomorphismRefutation
