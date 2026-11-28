@@ -11,8 +11,8 @@ internal sealed class CosineJetHankelCriterionDocument : IScribeDocumentDefiniti
         H("Cosine and Scale-Jet Hankel Criterion"),
         Blocks(Describe.Lean(
             DescribeId.Create("paired-cosine-jet-hankel-critical-or-real"),
-            DeclarationHandle.Create("D5/S3/Weil/GoldenCriticalSpectrum/CosineJetHankelCriterion.cosine_jet_hankel_iff_critical_or_real"),
-            H("Paired moment positivity removes even-sampling aliases"),
+            DeclarationHandle.Create("D5/S3/Weil/GoldenCriticalSpectrum/CosineJetHankelCriterion.cosine_jet_energy_and_hankel_criterion"),
+            H("Quantitative node separation and paired moment positivity"),
             StatementSource.FromAuthor(Criterion()),
             AssessedProvenance.FromRepo(),
             Blocks(
@@ -26,7 +26,8 @@ internal sealed class CosineJetHankelCriterionDocument : IScribeDocumentDefiniti
                     "For z=x+iy, put A=Im C(z) and B=Im J(z). The estimate 4 x^2 y^2 <= (x^2+1+cosh(y)^2)(A^2+B^2) implies that joint reality forces z onto one of the two axes. "
                     + "Conversely, substituting x=0 or y=0 in A=-2 sin(x) sinh(y) and B=-2(x cos(x) sinh(y)+y sin(x) cosh(y)) makes both imaginary parts vanish. "
                     + "To obtain the estimate when y is nonzero, set r=y cosh(y)/sinh(y). Then |r|<=cosh(y), while x^2 A^2+(B-rA)^2=4x^2 sinh(y)^2. "
-                    + "Two-dimensional Cauchy-Schwarz and |y|<=|sinh(y)| give the bound. The case y=0 follows directly.")),
+                    + "Two-dimensional Cauchy-Schwarz and |y|<=|sinh(y)| give the bound. The case y=0 follows directly. "
+                    + "EnergyBound(t,rho,j) in the displayed conclusion is exactly this inequality at z=t Gamma(rho(j)). It is returned for every node, including when either matrix fails to be positive semidefinite.")),
                 Paragraph(Text(
                     "Both node lists have conjugation-stable support because C and J are even and commute with conjugation. The Newton-Hankel real-root criterion therefore applies to each list. "
                     + "Since t is nonzero, the two-axis alternative for t Gamma(rho(j)) is exactly Re rho(j)=1/2 or Im rho(j)=0. "
@@ -68,9 +69,11 @@ internal sealed class CosineJetHankelCriterionDocument : IScribeDocumentDefiniti
             Sp, Lor, Sp, Call("Im", point), Sp, Eq, Sp, D(0));
         Formula matrices = Seq(Call("PSD", Call("H", t, rho)), Sp, Land, Sp,
             Call("PSD", Call("K", t, rho)));
+        Formula energy = All("j", fin, Call("EnergyBound", t, rho, j));
         return Disp(All("d", nats, All("rho", Seq(fin, Sp, To, Sp, complexes),
             All("t", reals, Seq(Open, t, Sp, Neq, Sp, D(0), Sp, Land, Sp,
                 Call("ConjugationStable", rho), Close, Sp, Implies, Sp,
-                Open, Open, matrices, Close, Sp, Iff, Sp, All("j", fin, axes), Close)))));
+                Open, Open, energy, Close, Sp, Land, Sp,
+                Open, Open, matrices, Close, Sp, Iff, Sp, All("j", fin, axes), Close, Close)))));
     }
 }

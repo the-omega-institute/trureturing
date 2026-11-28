@@ -4,7 +4,7 @@
    mirror-E: none(waiver:finite-spectral-criterion)
    anchors: []
    utility: none
-   digest: Cosine scale jets remove finite Newton-Hankel sampling aliases. -/
+   digest: Quantitative cosine scale-jet separation and finite Hankel alias removal. -/
 
 import OmegaMath.Analysis.CosineScaleJet
 import D5.S3.Constants.NewtonHankelRealRootCriterion
@@ -33,15 +33,23 @@ open D5.S3.Constants.NewtonHankelRealRootCriterion
 open Omega.CosineScaleJet
 open scoped ComplexConjugate
 
-/-- A paired finite moment criterion retaining the real-axis degeneracy.
+/-- Quantitative node separation and a paired finite moment criterion.
 For a spectrum without real points the right side is exactly critical-line location. -/
-theorem cosine_jet_hankel_iff_critical_or_real {d : ℕ}
+theorem cosine_jet_energy_and_hankel_criterion {d : ℕ}
     (rho : Fin d → ℂ) (t : ℝ) (ht : t ≠ 0)
     (hconj : ∀ w, w ∈ Finset.univ.image rho ↔
       conj w ∈ Finset.univ.image rho) :
-    ((newtonHankel (fun j => value ((t : ℂ) * spectralParameter (rho j)))).PosSemidef ∧
+    (∀ j,
+      4 * (((t : ℂ) * spectralParameter (rho j)).re) ^ 2 *
+          (((t : ℂ) * spectralParameter (rho j)).im) ^ 2 ≤
+        ((((t : ℂ) * spectralParameter (rho j)).re) ^ 2 + 1 +
+            Real.cosh (((t : ℂ) * spectralParameter (rho j)).im) ^ 2) *
+          ((value ((t : ℂ) * spectralParameter (rho j))).im ^ 2 +
+            (scaleJet ((t : ℂ) * spectralParameter (rho j))).im ^ 2)) ∧
+    (((newtonHankel (fun j => value ((t : ℂ) * spectralParameter (rho j)))).PosSemidef ∧
       (newtonHankel (fun j => scaleJet ((t : ℂ) * spectralParameter (rho j)))).PosSemidef) ↔
-      ∀ j, (rho j).re = criticalAbscissa ∨ (rho j).im = 0 := by
+      ∀ j, (rho j).re = criticalAbscissa ∨ (rho j).im = 0) := by
+  refine ⟨fun j => separation ((t : ℂ) * spectralParameter (rho j)), ?_⟩
   classical
   have harg (w : ℂ) : (t : ℂ) * spectralParameter (conj w) =
       -conj ((t : ℂ) * spectralParameter w) := by
@@ -109,6 +117,6 @@ theorem cosine_jet_hankel_iff_critical_or_real {d : ℕ}
       refine ⟨(scaleJet ((t : ℂ) * spectralParameter (rho j))).re, ?_⟩
       apply Complex.ext <;> simp [(hreal j).2]
 
-#print axioms cosine_jet_hankel_iff_critical_or_real
+#print axioms cosine_jet_energy_and_hankel_criterion
 
 end D5.S3.Weil.GoldenCriticalSpectrum.CosineJetHankelCriterion
