@@ -9,7 +9,7 @@
 module
 
 public import D5.S3.Geometry.FixedCarrierGramRank.Basic
-import D5.S3.Geometry.FixedCarrierGramRank.Rotation
+public import D5.S3.Geometry.FixedCarrierGramRank.Rotation
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Algebra.Order.Star.Real
@@ -222,8 +222,9 @@ private abbrev Eisenstein := Plane 3
 
 private abbrev phase := rotation 3
 
-private def cyclic (k : ZMod 6) : unitary Eisenstein :=
-  phase (cyclicRe k) (cyclicIm k) (by
+/-- The order-six Eisenstein rotation at a cyclic coordinate. -/
+@[expose] def cyclic (k : ZMod 6) : unitary (Plane 3) :=
+  rotation 3 (cyclicRe k) (cyclicIm k) (by
     fin_cases k <;> norm_num [cyclicRe, cyclicIm])
 
 private theorem cyclic_add (k l : ZMod 6) : cyclic (k + l) = cyclic k * cyclic l := by
@@ -231,7 +232,8 @@ private theorem cyclic_add (k l : ZMod 6) : cyclic (k + l) = cyclic k * cyclic l
     decide +kernel
   exact Subtype.ext (h k l)
 
-private def character (u : unitary Eisenstein) (x : Carrier) : unitary Eisenstein :=
+/-- The product of the cyclic rotation and the integral power of the lag generator. -/
+@[expose] def character (u : unitary (Plane 3)) (x : Carrier) : unitary (Plane 3) :=
   cyclic x.1 * u ^ x.2
 
 private theorem character_add (u : unitary Eisenstein) (x y : Carrier) :
@@ -239,7 +241,8 @@ private theorem character_add (u : unitary Eisenstein) (x y : Carrier) :
   simp only [character, Prod.fst_add, Prod.snd_add, cyclic_add, zpow_add]
   ac_rfl
 
-private theorem character_sub (u : unitary Eisenstein) (x y : Carrier) :
+/-- Subtraction on the carrier is division of character values. -/
+theorem character_sub (u : unitary (Plane 3)) (x y : Carrier) :
     character u (x - y) = character u x / character u y := by
   apply eq_div_iff_mul_eq'.mpr
   rw [← character_add, sub_add_cancel]
@@ -254,9 +257,10 @@ private theorem unit_eq_one_of_re (u : unitary Eisenstein) (h : u.val.re = 1) : 
 
 private theorem phase_infinite_order {a b : ℚ} (h : a ^ 2 + 3 * b ^ 2 = 1)
     (ha : Admissible a) : ¬ IsOfFinOrder (phase a b h) :=
-  not_isOfFinOrder _ ha
+  not_isOfFinOrder _ ha.two_mul_not_integral
 
-private theorem character_faithful {u : unitary Eisenstein} (hu : ¬ IsOfFinOrder u)
+/-- An infinite-order lag generator gives a character with trivial kernel. -/
+theorem character_faithful {u : unitary (Plane 3)} (hu : ¬ IsOfFinOrder u)
     {x : Carrier} (hx : character u x = 1) : x = 0 := by
   have hcyc : ∀ k : ZMod 6, (cyclic k ^ (6 : ℕ)).val = 1 := by decide +kernel
   have hpow := congrArg (fun z : unitary Eisenstein => z ^ (6 : ℕ)) hx
@@ -560,7 +564,7 @@ private theorem coincident_readings :
 private theorem horizontal_reading (u : unitary Eisenstein) (k l : ZMod 6) :
     weightedKernel u 1 0 0 (k, 0) (l, 0) = (1 + cyclicRe (k - l)) / 2 := by
   change (1 + 1 * (cyclic (k - l) * u ^ (0 : ℤ)).val.re + 0 * _ + 0 * _) / 2 = _
-  simp [cyclic, phase, rotation]
+  simp [cyclic, rotation]
 
 private theorem tensor_readings (d : ℚ) :
     tensorKernel d 0 (3, 2) = 1 - d ^ 2 ∧

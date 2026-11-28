@@ -1,6 +1,7 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import D5.S3.Geometry.FixedCarrierGramRank.Rotation
+import Mathlib.RingTheory.Polynomial.RationalRoot
 import Mathlib.Tactic.NormNum
 
 /-! Source registrations for rational rotations and the six cyclic coordinates. -/
@@ -33,7 +34,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   change (1 : ℚ) ≠ -1
   norm_num
 
-private def admissibleConstant : Realization signature :=
+private def thirdConstant : Realization signature :=
   realize signature (fun _ _ _ => 1 / 3) (fun e => nomatch e)
 
 private abbrev plane_normArena : Arena where
@@ -198,21 +199,25 @@ def plane_re_boundAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
 private abbrev not_isOfFinOrderArena : Arena where
   signature := signature
   Law R := ∀ {q : ℚ} (u : unitary (Plane q)),
-    Admissible (R.readout () q u) → ¬ IsOfFinOrder u
+    (¬ IsIntegral ℤ (2 * R.readout () q u)) → ¬ IsOfFinOrder u
 
-private theorem not_isOfFinOrderRejected : ¬ not_isOfFinOrderArena.Law admissibleConstant := by
+private theorem not_isOfFinOrderRejected : ¬ not_isOfFinOrderArena.Law thirdConstant := by
   intro h
   apply h (q := 0) 1
-  · change Admissible (1 / 3)
-    norm_num [Admissible]
+  · change ¬ IsIntegral ℤ (2 * (1 / 3 : ℚ))
+    intro htrace
+    obtain ⟨k, hk⟩ := IsIntegrallyClosed.isIntegral_iff.mp htrace
+    change (k : ℚ) = 2 * (1 / 3 : ℚ) at hk
+    have hden : (2 * (1 / 3 : ℚ)).den ≠ 1 := by decide +kernel
+    exact hden (hk ▸ Rat.den_intCast k)
   · exact isOfFinOrder_iff_pow_eq_one.mpr ⟨1, by decide, one_pow _⟩
 
 def not_isOfFinOrderFamily : Registration not_isOfFinOrderArena (type_of% @not_isOfFinOrder) where
   actual := realize signature (fun _ _ u => u.val.re) (fun e => nomatch e)
   bridge := Iff.rfl
-  variation := ⟨@not_isOfFinOrder, admissibleConstant, not_isOfFinOrderRejected⟩
+  variation := ⟨@not_isOfFinOrder, thirdConstant, not_isOfFinOrderRejected⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity not_isOfFinOrderArena.Law
-    actual admissibleConstant not_isOfFinOrderRejected
+    actual thirdConstant not_isOfFinOrderRejected
   dependence := dependence
 
 def not_isOfFinOrderAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -240,7 +245,7 @@ def not_isOfFinOrderAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _,
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "domain", "arg"]
+      path := #["body", "body", "domain", "arg", "arg", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
@@ -311,6 +316,74 @@ def parameter_posAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
+private def coordinate : Realization signature :=
+  realize signature (fun _ _ r => r) (fun e => nomatch e)
+
+private def halfConstant : Realization signature :=
+  realize signature (fun _ _ _ => 1 / 2) (fun e => nomatch e)
+
+private theorem coordinateDependence : ObservationalDependence signature coordinate := by
+  intro _
+  refine ⟨(), 0, 1 / 2, ?_⟩
+  change (0 : ℚ) ≠ 1 / 2
+  norm_num
+
+private abbrev two_mul_not_integralArena : Arena where
+  signature := signature
+  Law R := ∀ {r : ℚ} (_hr : Admissible r), ¬ IsIntegral ℤ (2 * R.readout () () r)
+
+private theorem two_mul_not_integralRejected : ¬ two_mul_not_integralArena.Law halfConstant := by
+  intro h
+  have htrace := h (r := 1 / 3) (by norm_num [Admissible])
+  change ¬ IsIntegral ℤ (2 * (1 / 2 : ℚ)) at htrace
+  apply htrace
+  norm_num
+  exact isIntegral_one
+
+def two_mul_not_integralFamily :
+    Registration two_mul_not_integralArena (type_of% @Admissible.two_mul_not_integral) where
+  actual := realize signature (fun _ _ r => r) (fun e => nomatch e)
+  bridge := Iff.rfl
+  variation := ⟨@Admissible.two_mul_not_integral, halfConstant, two_mul_not_integralRejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity two_mul_not_integralArena.Law
+    coordinate halfConstant two_mul_not_integralRejected
+  dependence := coordinateDependence
+
+def two_mul_not_integralAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@Admissible.two_mul_not_integral) (Realization signature) Unit Unit where
+  unitName :=
+    `Reg.D5.S3.Geometry.FixedCarrierGramRank.Rotation.Parameter.two_mul_not_integralUnit
+  realizationName :=
+    `Reg.D5.S3.Geometry.FixedCarrierGramRank.Rotation.Parameter.two_mul_not_integralFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨two_mul_not_integralArena⟩
+  objectArena := .source ⟨two_mul_not_integralArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source two_mul_not_integralArena ⟨two_mul_not_integralFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ r => r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.FixedCarrierGramRank.Rotation
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "arg", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none

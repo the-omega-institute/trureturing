@@ -13,6 +13,7 @@ public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Data.Fin.VecNotation
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
 import Mathlib.RingTheory.Polynomial.RationalRoot
 meta import Mathlib.Tactic.FinCases
 meta import Mathlib.Tactic.Linarith
@@ -97,7 +98,8 @@ theorem angle_recurrence (r : ℚ) (n : ℤ) :
 @[simp] theorem angle_zero (r : ℚ) : angle r 0 = 1 := by simp [angle]
 @[simp] theorem angle_one (r : ℚ) : (angle r 1).re = r := by simp [angle, turn, rotation]
 
-private theorem two_mul_not_integral {r : ℚ} (hr : Admissible r) :
+/-- Twice an admissible rational coordinate is not an algebraic integer. -/
+theorem Admissible.two_mul_not_integral {r : ℚ} (hr : Admissible r) :
     ¬ IsIntegral ℤ (2 * r) := by
   rintro h
   obtain ⟨k, hk⟩ := IsIntegrallyClosed.isIntegral_iff.mp h
@@ -117,9 +119,9 @@ private theorem two_mul_not_integral {r : ℚ} (hr : Admissible r) :
     norm_num [he] at hk
     linarith only [hk]
 
-/-- A rational rotation with admissible real coordinate has infinite order. -/
+/-- A quadratic unitary has infinite order whenever its trace is nonintegral. -/
 theorem not_isOfFinOrder {q : ℚ} (u : unitary (Plane q))
-    (hr : Admissible u.val.re) : ¬ IsOfFinOrder u := by
+    (htrace : ¬ IsIntegral ℤ (2 * u.val.re)) : ¬ IsOfFinOrder u := by
   intro h
   obtain ⟨n, hn, hp⟩ := isOfFinOrder_iff_pow_eq_one.mp h
   have hp' : u.val ^ n = 1 := by
@@ -129,7 +131,7 @@ theorem not_isOfFinOrder {q : ℚ} (u : unitary (Plane q))
   have hs : IsIntegral ℤ (u.val + star u.val) :=
     hi.add (IsIntegral.of_pow hn (by rw [← star_pow, hp', star_one]; exact isIntegral_one))
   rw [← algebraMap_trace_eq_add_star] at hs
-  apply two_mul_not_integral hr
+  apply htrace
   simpa [trace_def] using (isIntegral_algebraMap_iff.mp hs)
 
 theorem angle_re_strict {r : ℚ} (hr : Admissible r) {n : ℤ} (hn : n ≠ 0) :
@@ -146,7 +148,7 @@ theorem angle_re_strict {r : ℚ} (hr : Admissible r) {n : ℤ} (hn : n ≠ 0) :
     change (angle r n).im = 0 at him
     ext <;> simp [pow_two, him]
     linarith only [hsq]
-  apply not_isOfFinOrder (turn r) hr
+  apply not_isOfFinOrder (turn r) hr.two_mul_not_integral
   apply isOfFinOrder_iff_zpow_eq_one.mpr
   refine ⟨n * 2, by omega, ?_⟩
   rw [zpow_mul]

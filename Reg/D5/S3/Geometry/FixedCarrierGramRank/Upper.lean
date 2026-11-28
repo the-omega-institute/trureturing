@@ -8,7 +8,7 @@ import Mathlib.Tactic.NormNum
 namespace Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open Omega.Geometry.FixedCarrierGramRank (Carrier IsGramKernelWithZero uniform_rank_five)
+open Omega.Geometry.FixedCarrierGramRank
 open LeanInformationAudit
 
 set_option autoImplicit false
@@ -91,6 +91,132 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   continuation := .unknown
   familyRecord := none
   options := #[]
+
+
+namespace Character
+
+private abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature (unitary (Plane 3))
+    (fun _ => Carrier) (fun _ => unitary (Plane 3))
+
+private def actual : Realization signature :=
+  realize signature (fun _ u x => character u x) (fun e => nomatch e)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  exact ⟨1, 0, (3, 0), by
+    change character 1 0 ≠ character 1 (3, 0)
+    decide +kernel⟩
+
+private abbrev subArena : Arena where
+  signature := signature
+  Law R := ∀ (u : unitary (Plane 3)) (x y : Carrier),
+    R.readout () u (x - y) = character u x / character u y
+
+private theorem subRejected : ¬ subArena.Law rejected := by
+  intro law
+  have h := law 1 (3, 0) 0
+  change 1 = character 1 (3, 0) / character 1 0 at h
+  exact (by decide +kernel : 1 ≠ character 1 (3, 0) / character 1 0) h
+
+def subFamily : Registration subArena (type_of% @character_sub) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@character_sub, rejected, subRejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity subArena.Law actual rejected
+    subRejected
+  dependence := dependence
+
+def subAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@character_sub) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper.Character.subUnit
+  realizationName := `Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper.Character.subFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨subArena⟩
+  objectArena := .source ⟨subArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source subArena ⟨subFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ u x => character u x) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.FixedCarrierGramRank.Upper
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev faithfulArena : Arena where
+  signature := signature
+  Law R := ∀ {u : unitary (Plane 3)}, ¬ IsOfFinOrder u →
+    ∀ {x : Carrier}, R.readout () u x = 1 → x = 0
+
+private theorem faithfulRejected : ¬ faithfulArena.Law rejected := by
+  intro law
+  let u := rotation 3 (-11 / 13) (4 / 13) (by norm_num)
+  have hu : ¬ IsOfFinOrder u :=
+    not_isOfFinOrder u (Admissible.two_mul_not_integral (r := -11 / 13) (by
+      norm_num [Admissible]))
+  have h := law (u := u) hu (x := (3, 0)) rfl
+  exact (by decide +kernel : ((3, 0) : Carrier) ≠ 0) h
+
+def faithfulFamily : Registration faithfulArena (type_of% @character_faithful) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@character_faithful, rejected, faithfulRejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity faithfulArena.Law actual rejected
+    faithfulRejected
+  dependence := dependence
+
+def faithfulAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@character_faithful) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper.Character.faithfulUnit
+  realizationName := `Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper.Character.faithfulFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨faithfulArena⟩
+  objectArena := .source ⟨faithfulArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source faithfulArena ⟨faithfulFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ u x => character u x) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.FixedCarrierGramRank.Upper
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "domain", "fn", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Character
 
 end
 end Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper
