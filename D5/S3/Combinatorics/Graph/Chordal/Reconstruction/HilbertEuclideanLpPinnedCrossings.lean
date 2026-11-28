@@ -17,6 +17,8 @@ import OmegaMath.Combinatorics.Graph.PinnedLpTemplates
 import OmegaMath.Combinatorics.Graph.PinnedCertificates.IntervalStep
 import OmegaMath.Combinatorics.Graph.PinnedWalshContacts
 import OmegaMath.Combinatorics.Graph.PinnedSimplexFlow
+import D5.S3.Combinatorics.Graph.Chordal.Characterization
+import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeBanachPotential
 
 compile_only_with_mathlib
 
