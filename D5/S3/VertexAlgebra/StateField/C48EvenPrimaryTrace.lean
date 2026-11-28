@@ -188,7 +188,6 @@ theorem trace_compressed_weightFour_pair [FiniteDimensional ℂ P]
   have lower₀ := lower_trace_zero G ha hb grades.vacuum_span
     (show μ 0 a F.vacuum = 0 from F.creativity a 0 (by decide))
     (show μ 0 b F.vacuum = 0 from F.creativity b 0 (by decide))
-
   have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
   have hvac : F.vacuum ∈ G.grade 0 := grades.vacuum_span ▸ Submodule.mem_span_singleton_self _
   have vacAdj (r : ℤ) (x : V) :
@@ -243,7 +242,6 @@ theorem trace_compressed_weightFour_pair [FiniteDimensional ℂ P]
     rw [reduction, lower₂, lower₀]
     norm_num [Finset.sum_range_succ, Nat.choose, z₀, z₁, z₂, z₃]
     ring
-
   have killA₃ : μ 3 a vacuumLine = 0 := by
     simpa only [show (-3 : ℤ) + 1 = -2 by decide] using
       kills_vacuum_descendant commAVac (-3) 3 (by decide) (by decide)
@@ -406,7 +404,8 @@ theorem span_projected_modeOne [FiniteDimensional ℂ P]
     exact (mul_eq_zero.mp tr.symm).resolve_left (by norm_num)
   have symmetric : t.IsSymm := ⟨fun u v => grades.symmetric.eq (ι₄ u) (ι₄ v)⟩
   change S = ⊤
-  rw [← t.orthogonal_orthogonal ht symmetric.isRefl S, annihilator, LinearMap.BilinForm.orthogonal_bot]
+  rw [← t.orthogonal_orthogonal ht symmetric.isRefl S, annihilator,
+    LinearMap.BilinForm.orthogonal_bot]
 
 #print axioms weightFourPrimary
 #print axioms span_projected_modeOne
