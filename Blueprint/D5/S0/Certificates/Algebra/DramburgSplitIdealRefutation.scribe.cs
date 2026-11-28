@@ -64,7 +64,10 @@ internal sealed class DramburgSplitIdealRefutationDocument : IScribeDocumentDefi
                         + "to zero in the quotient. Thus the canonical composite fails injectivity. "
                         + "Taking k to be the rationals gives the Type 0 counterexample to the "
                         + "published universal assertion."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("dramburg-2026-question-6-1-split-ideals"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula ClaimFormula()
     {

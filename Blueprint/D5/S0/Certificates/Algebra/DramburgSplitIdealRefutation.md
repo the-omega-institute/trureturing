@@ -26,6 +26,10 @@ $$\neg (\forall (k: \operatorname{Type} 0) (A: \operatorname{Type} 0) [\operator
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/Algebra/DramburgSplitIdealRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/dramburg-2026-question-6-1-split-ideals` (refuted) by `D5/S0/Certificates/Algebra/DramburgSplitIdealRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"dramburg-2026-question-6-1-split-ideals","declaration_gid":"D5/S0/Certificates/Algebra/DramburgSplitIdealRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Darius Dramburg (2026). *Isomorphisms of graded semiconnected algebras*. DOI: [10.48550/arXiv.2609.03288](https://doi.org/10.48550/arXiv.2609.03288). URL: <https://arxiv.org/pdf/2609.03288v1#page=9>.
