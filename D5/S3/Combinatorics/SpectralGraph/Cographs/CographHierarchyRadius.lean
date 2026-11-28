@@ -516,8 +516,15 @@ theorem hierarchy_exponential_lower_bound {s : ℝ} (hs : hierarchyRadius < s) (
     have hcount : (Nat.card (HierarchyClass j) : ℝ) * Nat.card (HierarchyClass l) ≤
         2 * Nat.card (HierarchyClass (j + l)) := by
       exact_mod_cast hierarchy_binary_count j l
-    have hscaled := mul_le_mul_of_nonneg_right hcount (pow_nonneg hs₀.le (j + l))
-    simpa only [H, pow_add, mul_mul_mul_comm, mul_assoc] using hscaled
+    calc
+      H j * H l = ((Nat.card (HierarchyClass j) : ℝ) * Nat.card (HierarchyClass l)) *
+          s ^ (j + l) := by
+        dsimp [H]
+        rw [pow_add]
+        ring
+      _ ≤ 2 * H (j + l) := by
+        simpa only [H, mul_assoc] using
+          mul_le_mul_of_nonneg_right hcount (pow_nonneg hs₀.le (j + l))
   -- The large term propagates the lower bound from each of the first k grades.
   have hlower (n : ℕ) : 0 < n → s ^ k ≤ H n := by
     induction n using Nat.strong_induction_on with
@@ -557,7 +564,7 @@ theorem avoiding_hierarchy_ratio_tendsto_zero {m : ℕ} (p : HierarchyClass m) (
   have hscaled := mul_le_mul_of_nonneg_left
     ((div_le_iff₀ (pow_pos hs₀ n)).mp (hbound n hn))
     (Nat.cast_nonneg (α := ℝ) (Nat.card (AvoidingHierarchy p.val n)))
-  simpa only [mul_left_comm, mul_comm (s ^ n), ← mul_assoc] using hscaled
+  convert hscaled using 1 <;> dsimp [weightTerm] <;> ring
 
 /-- The same seven-leaf pattern bounds the fraction of singleton Laplacian
 fibers in each unlabeled population at every order at least two. Both fractions
