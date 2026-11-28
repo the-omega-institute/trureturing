@@ -284,18 +284,32 @@ private theorem kernel_hasSum (Z : ZeroData) (z : ℂ) (hz : 1 - z ≠ 0)
     dsimp [ratio]
     simp only [one_div]
     linear_combination -(inv_mul_cancel₀ h1)
+  have hcancel : (1 - z)⁻¹ ^ 2 * (1 - z) = (1 - z)⁻¹ := by
+    calc
+      _ = (1 - z)⁻¹ * ((1 - z)⁻¹ * (1 - z)) := by ring
+      _ = _ := by rw [inv_mul_cancel₀ hz, mul_one]
+  have hsplit : (1 - z)⁻¹ * (A⁻¹ + B⁻¹) =
+      2 * (1 - z)⁻¹ + (1 - a) * A⁻¹ + a * B⁻¹ := by
+    field_simp [hA, hB, hz]
+    dsimp [A, B]
+    ring
+  have hqia : ratio a * (a * A⁻¹) = (a - 1) * A⁻¹ := by
+    rw [← mul_assoc, hqa]
+  have hrib : ratio (1 - a) * ((1 - a) * B⁻¹) = -a * B⁻¹ := by
+    rw [← mul_assoc, hrb]
   dsimp only [kernel]
   rw [hpi, hmi, hqi, hri]
   simp only [div_eq_mul_inv]
-  dsimp only [A, B, a] at *
-  linear_combination
-    ((Z.multiplicity k : ℂ) / 2) * (1 - z)⁻¹ * (inv_mul_cancel₀ hA) +
-    ((Z.multiplicity k : ℂ) / 2) * (1 - z)⁻¹ * (inv_mul_cancel₀ hB) +
-    ((Z.multiplicity k : ℂ) / 2) *
-      ((1 - a) * A⁻¹ + a * B⁻¹ + (1 - z)⁻¹ * (A⁻¹ + B⁻¹)) *
-      (inv_mul_cancel₀ hz) +
-    ((Z.multiplicity k : ℂ) / 2) * A⁻¹ * hqa +
-    ((Z.multiplicity k : ℂ) / 2) * B⁻¹ * hrb
+  symm
+  calc
+    _ = (Z.multiplicity k : ℂ) / 2 *
+        ((1 - z)⁻¹ ^ 2 * (1 - z)) * (A⁻¹ + B⁻¹) := by ring
+    _ = (Z.multiplicity k : ℂ) / 2 * (1 - z)⁻¹ * (A⁻¹ + B⁻¹) := by
+      rw [hcancel]
+    _ = (Z.multiplicity k : ℂ) / 2 *
+        (2 * (1 - z)⁻¹ + (1 - a) * A⁻¹ + a * B⁻¹) := by
+      linear_combination ((Z.multiplicity k : ℂ) / 2) * hsplit
+    _ = _ := by rw [hqia, hrib]; ring
 
 private theorem kernel_differentiable (Z : ZeroData) (k : ℕ) (U : Set ℂ)
     (hz : ∀ z ∈ U, 1 - z ≠ 0)
@@ -344,11 +358,29 @@ private theorem kernel_derivative (Z : ZeroData) (k d : ℕ) :
   have hf : (d.factorial : ℂ) ≠ 0 := by exact_mod_cast d.factorial_ne_zero
   have htwo : AnalyticAt ℂ (fun z : ℂ => 2 * (1 * (1 - 1 * z)⁻¹)) 0 :=
     analyticAt_const.mul (ha 1)
-  rw [he, iteratedDeriv_const_mul_field,
-    iteratedDeriv_fun_sub (htwo.sub
-      (ha (ratio (Z.zero k)))).contDiffAt
-      (ha _).contDiffAt,
-    iteratedDeriv_fun_sub htwo.contDiffAt (ha _).contDiffAt,
+  have hsub : iteratedDeriv d
+      (fun z : ℂ => 2 * (1 * (1 - 1 * z)⁻¹) -
+        ratio (Z.zero k) * (1 - ratio (Z.zero k) * z)⁻¹ -
+        ratio (1 - Z.zero k) * (1 - ratio (1 - Z.zero k) * z)⁻¹) 0 =
+      iteratedDeriv d (fun z : ℂ => 2 * (1 * (1 - 1 * z)⁻¹) -
+        ratio (Z.zero k) * (1 - ratio (Z.zero k) * z)⁻¹) 0 -
+      iteratedDeriv d (fun z : ℂ =>
+        ratio (1 - Z.zero k) * (1 - ratio (1 - Z.zero k) * z)⁻¹) 0 := by
+    exact iteratedDeriv_sub (n := d)
+      (f := (fun z : ℂ => 2 * (1 * (1 - 1 * z)⁻¹)) -
+        (fun z : ℂ => ratio (Z.zero k) * (1 - ratio (Z.zero k) * z)⁻¹))
+      (g := fun z : ℂ => ratio (1 - Z.zero k) *
+        (1 - ratio (1 - Z.zero k) * z)⁻¹)
+      (htwo.sub (ha (ratio (Z.zero k)))).contDiffAt
+      (ha (ratio (1 - Z.zero k))).contDiffAt
+  have hinner : iteratedDeriv d (fun z : ℂ => 2 * (1 * (1 - 1 * z)⁻¹) -
+      ratio (Z.zero k) * (1 - ratio (Z.zero k) * z)⁻¹) 0 =
+      iteratedDeriv d (fun z : ℂ => 2 * (1 * (1 - 1 * z)⁻¹)) 0 -
+      iteratedDeriv d (fun z : ℂ => ratio (Z.zero k) *
+        (1 - ratio (Z.zero k) * z)⁻¹) 0 := by
+    exact iteratedDeriv_sub (n := d) htwo.contDiffAt
+      (ha (ratio (Z.zero k))).contDiffAt
+  rw [he, iteratedDeriv_const_mul_field, hsub, hinner,
     iteratedDeriv_const_mul_field, geometric_derivative, geometric_derivative,
     geometric_derivative]
   simp only [one_pow]
