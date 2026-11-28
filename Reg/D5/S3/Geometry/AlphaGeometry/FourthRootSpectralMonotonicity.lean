@@ -273,14 +273,13 @@ def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law O := ∀ {n : ℕ} {p q : Fin n → ℝ},
-    Relation.ReflTransGen (fun a b : Fin n → ℝ =>
-      IsTTransform a b ∧ (∀ k, 0 < a k) ∧ (∀ k, 0 < b k)) p q →
+    (∀ k, 0 < p k) → Relation.ReflTransGen IsTTransform p q →
     spectralRatio p ≤ O.readout () ⟨n, p⟩ q ∧
       (spectralRatio p = spectralRatio q ↔ ∃ π : Equiv.Perm (Fin n), q = p ∘ π)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hl := (@h 2 twoMasses twoMasses Relation.ReflTransGen.refl).1
+  have hl := (@h 2 twoMasses twoMasses twoMasses_pos Relation.ReflTransGen.refl).1
   change spectralRatio twoMasses ≤ spectralRatio twoMasses - 1 at hl
   linarith
 
@@ -323,7 +322,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "fn", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none

@@ -62,7 +62,7 @@ All vector entries are positive. Select two distinct values and mix them by aver
 
 **Theorem 1.5 (Comparison and equality along a positive chain).**
 
-Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralMonotonicity.spectralRatio_chain`
+$$\forall (n : \mathbb{N}) (p q : \operatorname{Fin} n \to \mathbb{R}), (\forall k : \operatorname{Fin} n, 0 < p k) \to (\operatorname{ReflTransGen} \operatorname{IsTTransform} p q) \to \operatorname{spectralRatio} p \leq \operatorname{spectralRatio} q \land (\operatorname{spectralRatio} p = \operatorname{spectralRatio} q \iff \exists \pi : \operatorname{Perm} (\operatorname{Fin} n), q = p \circ \pi)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralMonotonicity.spectralRatio_chain` (`✓ std3`). ∎
 
@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Geometry/AlphaGeometry/FourthRootSpectralMonotonicity.spe
 
 *Commentary.*
 
-Along a finite chain of T-transforms between positive vectors the ratio is nondecreasing. An endpoint weight or a mix of equal entries acts by a permutation, while every interior mix of unequal entries strictly increases the ratio. For vectors connected by such a chain, equality holds exactly when the final vector is a permutation of the initial vector.
+ReflTransGen is finite reachability, including the empty chain. Each T-transform is a convex combination of its input and a transposition of it, so positivity propagates from p. Perm denotes permutations of the index set.
 
 ## References
 

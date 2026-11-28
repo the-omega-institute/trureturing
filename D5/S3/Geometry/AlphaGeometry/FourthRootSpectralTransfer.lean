@@ -34,13 +34,16 @@ private def traceK (n : ℝ) (s : ℕ → ℝ) : ℝ := 2 * n * s 2 + s 1 ^ 2
 private def traceK2 (n : ℝ) (s : ℕ → ℝ) : ℝ :=
   2 * n * s 4 + 4 * s 1 * s 3 + 3 * s 2 ^ 2
 
-private def numerator (n : ℝ) (s : ℕ → ℝ) : ℝ :=
+/-- The numerator of the spectral ratio in terms of the dimension and power sums. -/
+def numerator (n : ℝ) (s : ℕ → ℝ) : ℝ :=
   (traceK n s ^ 2 - traceK2 n s) * s 6 - 6 * traceK n s * s 8 + 18 * s 10
 
-private def moment {m : ℕ} (z : Fin m → ℝ) (x y : ℝ) (j : ℕ) : ℝ :=
+/-- The power sums of two variable roots and a vector of remaining roots. -/
+def moment {m : ℕ} (z : Fin m → ℝ) (x y : ℝ) (j : ℕ) : ℝ :=
   x ^ j + y ^ j + ∑ i, z i ^ j
 
-private def fourthRoot (a : ℝ) : ℝ := a ^ (1 / 4 : ℝ)
+/-- The real power used to embed each mass. -/
+def fourthRoot (a : ℝ) : ℝ := a ^ (1 / 4 : ℝ)
 
 /-- The spectral ratio for two variable masses and a fixed vector of remaining roots. -/
 def pairRatio {m : ℕ} (z : Fin m → ℝ) (a b : ℝ) : ℝ :=
@@ -69,6 +72,11 @@ private def quotient (n : ℝ) (s q : ℕ → ℝ) : ℝ :=
 /-- The factor left after removing the root difference from the cleared transfer derivative. -/
 def transferPolynomial {m : ℕ} (z : Fin m → ℝ) (x y : ℝ) : ℝ :=
   quotient (m + 2 : ℝ) (moment z x y) (variation x y)
+
+/-- Evaluation when every root other than the first is zero. -/
+theorem transferPolynomial_zero_rest (m : ℕ) (x : ℝ) :
+    transferPolynomial (fun _ : Fin m => 0) x 0 = (8 * (m : ℝ) + 4) * x ^ 17 := by
+  norm_num [transferPolynomial, quotient, moment, variation, traceK, traceK2, numerator] <;> ring
 
 private theorem fourthRoot_affine_hasDerivAt (l d t : ℝ) (h : 0 < l + d * t) :
     HasDerivAt (fun u => fourthRoot (l + d * u))
@@ -180,7 +188,8 @@ private def qubitForm (x y : ℝ) : ℝ :=
   53 * x ^ 6 * y ^ 10 + 57 * x ^ 5 * y ^ 11 + 16 * x ^ 4 * y ^ 12 +
   24 * x ^ 3 * y ^ 13 + 13 * x ^ 2 * y ^ 14 + 9 * x * y ^ 15 + y ^ 16
 
-private theorem qubitPolynomial_pos (z : Fin 0 → ℝ) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+/-- The transfer polynomial for two positive roots is strictly positive. -/
+theorem qubitPolynomial_pos (z : Fin 0 → ℝ) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     0 < transferPolynomial z x y := by
   have h : transferPolynomial z x y = 4 * (x + y) * qubitForm x y := by
     simp only [transferPolynomial, quotient, traceK, traceK2, numerator, moment,

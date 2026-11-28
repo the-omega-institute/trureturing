@@ -6,7 +6,6 @@
    utility: none
    digest: Strict fourth-root spectral comparison under pair mixing and positive chains. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Geometry.AlphaGeometry.FourthRootSpectralTransfer
 import D5.S3.Geometry.AlphaGeometry.MajorizationTransfer
 import Mathlib.Logic.Relation
@@ -18,8 +17,6 @@ namespace D5.S3.Geometry.AlphaGeometry.FourthRootSpectralMonotonicity
 
 open FourthRootSpectralTransfer
 open MajorizationTransfer.FiniteVector (IsTTransform)
-open private fourthRoot moment numerator qubitPolynomial_pos from
-  D5.S3.Geometry.AlphaGeometry.FourthRootSpectralTransfer
 
 noncomputable section
 
@@ -174,25 +171,37 @@ private theorem step_comparison {n : ℕ} {p q : Fin n → ℝ} (hp : ∀ k, 0 <
   · exact Or.inl (spectralRatio_strict_mix p hp i j he
       (lt_of_le_of_ne hw₀ (Ne.symm h₀)) (lt_of_le_of_ne hw₁ h₁))
 
-/-- A positive T-transform chain increases the ratio, with equality exactly for permutations. -/
+private theorem step_positive {n : ℕ} {p q : Fin n → ℝ} (hp : ∀ k, 0 < p k)
+    (h : IsTTransform p q) : ∀ k, 0 < q k := by
+  rcases h with ⟨i, j, w, hw₀, hw₁, rfl⟩
+  intro k
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Function.comp_apply]
+  by_cases hw : w = 0
+  · simpa [hw] using hp k
+  · exact add_pos_of_nonneg_of_pos (mul_nonneg (sub_nonneg.mpr hw₁) (hp k).le)
+      (mul_pos (lt_of_le_of_ne hw₀ (Ne.symm hw)) (hp (Equiv.swap i j k)))
+
+/-- Starting from a positive vector, a T-transform chain increases the ratio, with equality
+exactly for permutations. -/
 theorem spectralRatio_chain {n : ℕ} {p q : Fin n → ℝ}
-    (h : Relation.ReflTransGen (fun a b : Fin n → ℝ =>
-      IsTTransform a b ∧ (∀ k, 0 < a k) ∧ (∀ k, 0 < b k)) p q) :
+    (hp : ∀ k, 0 < p k) (h : Relation.ReflTransGen IsTTransform p q) :
     spectralRatio p ≤ spectralRatio q ∧
       (spectralRatio p = spectralRatio q ↔ ∃ π : Equiv.Perm (Fin n), q = p ∘ π) := by
-  have hcomp : spectralRatio p < spectralRatio q ∨ ∃ π : Equiv.Perm (Fin n), q = p ∘ π := by
+  have chain : (∀ k, 0 < q k) ∧
+      (spectralRatio p < spectralRatio q ∨ ∃ π : Equiv.Perm (Fin n), q = p ∘ π) := by
     induction h with
-    | refl => exact Or.inr ⟨Equiv.refl _, rfl⟩
+    | refl => exact ⟨hp, Or.inr ⟨Equiv.refl _, rfl⟩⟩
     | tail _ ht ih =>
-      rcases ih with hp | ⟨π, hπ⟩ <;> rcases step_comparison ht.2.1 ht.1 with hq | ⟨σ, hσ⟩
-      · exact Or.inl (hp.trans hq)
-      · exact Or.inl (by simpa only [hσ, spectralRatio_perm] using hp)
+      refine ⟨step_positive ih.1 ht, ?_⟩
+      rcases ih.2 with hlt | ⟨π, hπ⟩ <;> rcases step_comparison ih.1 ht with hq | ⟨σ, hσ⟩
+      · exact Or.inl (hlt.trans hq)
+      · exact Or.inl (by simpa only [hσ, spectralRatio_perm] using hlt)
       · exact Or.inl (by simpa only [hπ, spectralRatio_perm] using hq)
       · exact Or.inr ⟨σ.trans π, by rw [hσ, hπ]; rfl⟩
   have hperm : (∃ π : Equiv.Perm (Fin n), q = p ∘ π) → spectralRatio p = spectralRatio q := by
     rintro ⟨π, rfl⟩
     exact (spectralRatio_perm p π).symm
-  rcases hcomp with hlt | he
+  rcases chain.2 with hlt | he
   · exact ⟨hlt.le, ⟨fun heq => (hlt.ne heq).elim, hperm⟩⟩
   · exact ⟨(hperm he).le, ⟨fun _ => he, hperm⟩⟩
 
