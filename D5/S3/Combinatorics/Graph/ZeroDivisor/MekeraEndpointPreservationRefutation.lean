@@ -75,7 +75,7 @@ private def product : Label → Label → Label
 
 private theorem matrix_injective : Function.Injective matrix := by
   intro i j h
-  cases i <;> cases j <;> first | rfl | exact False.elim ((by decide : _ ≠ _) h)
+  cases i <;> cases j <;> first | rfl | (exfalso; revert h; decide)
 
 private theorem matrix_product (i j : Label) : matrix i * matrix j = matrix (product i j) := by
   cases i <;> cases j <;> decide
@@ -91,9 +91,10 @@ private abbrev Carrier := ↥monoid
 
 private def point (i : Label) : Carrier := ⟨matrix i, ⟨i, rfl⟩⟩
 
+private instance : Zero Carrier := ⟨point .zero⟩
+
 private instance : MonoidWithZero Carrier where
-  __ := inferInstanceAs (Monoid Carrier)
-  zero := point .zero
+  __ := (inferInstance : Monoid Carrier)
   zero_mul m := Subtype.ext (zero_mul (m : Mat))
   mul_zero m := Subtype.ext (mul_zero (m : Mat))
 
@@ -170,23 +171,23 @@ private theorem sinkFailure :
 
 private theorem zeroDivisor_op {S : Type u} [Mul S] [Zero S] (x : S) :
     zeroDivisor (op x) ↔ zeroDivisor x := by
-  simp only [zeroDivisor, MulOpposite.exists, ← MulOpposite.op_mul,
+  simp only [zeroDivisor, MulOpposite.exists, ne_eq, ← MulOpposite.op_mul,
     ← MulOpposite.op_zero, MulOpposite.op_inj, or_comm]
 
 private theorem vertex_op {S : Type u} [Mul S] [Zero S] (x : S) :
     vertex (op x) ↔ vertex x := by
   change (op x ≠ 0 ∧ zeroDivisor (op x)) ↔ (x ≠ 0 ∧ zeroDivisor x)
-  rw [zeroDivisor_op, ← MulOpposite.op_zero, MulOpposite.op_inj]
+  rw [zeroDivisor_op, MulOpposite.op_ne_zero_iff]
 
 private theorem gamma_op {S : Type u} [Mul S] [Zero S] (x y : S) :
     gammaArc (op x) (op y) ↔ gammaArc y x := by
   simp only [gammaArc, vertex_op, ← MulOpposite.op_mul, ← MulOpposite.op_zero,
-    MulOpposite.op_inj, and_left_comm, ne_comm]
+    ne_comm, ne_eq, MulOpposite.op_inj, eq_comm, and_left_comm]
 
 private theorem arc_op {S : Type u} [Mul S] [Zero S] (x y : S) :
     arc (op x) (op y) ↔ arc y x := by
-  simp only [arc, vertex_op, MulOpposite.exists, ← MulOpposite.op_mul,
-    ← MulOpposite.op_zero, MulOpposite.op_inj, and_left_comm, ne_comm, or_comm]
+  simp only [arc, vertex_op, MulOpposite.exists, ← MulOpposite.op_mul, ← MulOpposite.op_zero,
+    ne_comm, ne_eq, MulOpposite.op_inj, eq_comm, and_comm, and_left_comm, or_comm]
 
 private theorem sourceFailure :
     isSource gammaArc (op (point .x)) ∧
