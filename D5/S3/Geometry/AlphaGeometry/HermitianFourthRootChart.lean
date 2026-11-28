@@ -8,6 +8,8 @@
 
 import D5.S3.Geometry.AlphaGeometry.HermitianCubeDerivative
 
+/-! The positive Hermitian fourth root and its scaled trace-one coordinate immersion. -/
+
 set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
@@ -45,7 +47,8 @@ private lemma jordan_diagonal_injective {n : ℕ} (y : Fin n → ℝ)
     have h := congrArg
       (fun L : Module.End ℝ (Fin n × Fin n → ℝ) => L (readoutEquiv n H) p)
       (diagonal_conjugated_jordan y)
-    simpa only [LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply, ContinuousLinearMap.coe_coe,
+    simpa only [LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply,
+      ContinuousLinearMap.coe_coe,
       Matrix.toLin'_apply, Matrix.mulVec_diagonal] using h
   have h := congrArg (fun H : Herm n => readoutEquiv n H p) hVW
   rw [hcoord V, hcoord W] at h
@@ -176,8 +179,8 @@ lemma chart_level_one {n : ℕ} (hn : 0 < n) (x : Coordinates n)
 lemma immersion4_contDiffAt {n : ℕ} (x : Coordinates n) (hx : (rho x).PosDef) :
     ContDiffAt ℝ (⊤ : ℕ∞) immersion4 x := by
   have hp : (rhoH x).val.PosDef := by rwa [rhoH_val]
-  simpa only [immersion4, Function.comp_apply] using
-    ((root4_contDiffAt (rhoH x) hp).comp x (rhoH_contDiff n).contDiffAt).const_smul (4 : ℝ)
+  change ContDiffAt ℝ (⊤ : ℕ∞) (fun y : Coordinates n => (4 : ℝ) • root4 (rhoH y)) x
+  exact ((root4_contDiffAt (rhoH x) hp).comp x (rhoH_contDiff n).contDiffAt).const_smul (4 : ℝ)
 
 lemma immersion4_derivative_injective {n : ℕ} (hn : 0 < n) (x : Coordinates n)
     (hx : (rho x).PosDef) : Function.Injective (fderiv ℝ immersion4 x) := by
@@ -185,7 +188,9 @@ lemma immersion4_derivative_injective {n : ℕ} (hn : 0 < n) (x : Coordinates n)
   have hroot := (root4_contDiffAt (rhoH x) hp).differentiableAt (by simp)
   have h := hroot.hasFDerivAt.comp x (rhoH_hasFDerivAt x)
   have hi : HasFDerivAt immersion4
-      ((4 : ℝ) • (fderiv ℝ root4 (rhoH x)).comp (rhoLinear n)) x := h.const_smul 4
+      ((4 : ℝ) • (fderiv ℝ root4 (rhoH x)).comp (rhoLinear n)) x := by
+    change HasFDerivAt (fun y : Coordinates n => (4 : ℝ) • root4 (rhoH y)) _ x
+    exact h.const_smul (4 : ℝ)
   rw [hi.fderiv]
   intro v w hvw
   apply rhoLinear_injective hn
