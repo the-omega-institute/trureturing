@@ -23,7 +23,7 @@ CACHE_TOOL = "tools/scripts/worktree/lean_module_cache.py"
 SHA = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 DISPATCH_INPUT_LIMIT = 65_535
-INLINE_RECEIPT_LIMIT = 64 * 1024 * 1024  # Matches the worker decompression limit.
+INLINE_BUNDLE_LIMIT = 64 * 1024 * 1024  # Matches the worker decompression limit.
 
 
 def read(path):
@@ -227,6 +227,10 @@ class GitHub:
         pages = self.json(endpoint, pages=True) if all_pages else [self.json(endpoint)]
         return [run for page in pages for run in page["workflow_runs"]]
 
+    def jobs(self, identifier):
+        pages = self.json(f"actions/runs/{identifier}/attempts/1/jobs?per_page=100", pages=True)
+        return [job for page in pages for job in page["jobs"]]
+
     def title(self, batch, phase):
         return f"Compiler release {self.parent}/{self.attempt}/{batch} {phase}"
 
@@ -237,28 +241,45 @@ class GitHub:
                 and (row.get("repository") or {}).get("full_name") == self.repo
                 and (row.get("head_repository") or {}).get("full_name") == self.repo)
 
-    def dispatch(self, batch, phase, assignment, receipts):
+    def dispatch_group(self, assignments):
+        if not 1 <= len(assignments) <= 256:
+            raise ValueError("a compiler matrix requires 1 to 256 batches")
+        serials = [batch for batch, _, _, _ in assignments]
+        if not valid_ids(serials, lambda n: type(n) is int and n > 0):
+            raise ValueError("invalid compiler matrix batch numbers")
+        batches, shared = {}, {}
+        for batch, phase, values, receipts in assignments:
+            if phase not in ("units", "shards") or not values:
+                raise ValueError("invalid compiler matrix assignment")
+            for key, row in receipts.items():
+                if shared.setdefault(key, row) != row:
+                    raise ValueError("conflicting compiler receipts for " + key)
+            batches[str(batch)] = dict(phase=phase, assignment=values, receipts=sorted(receipts))
+        first = serials[0]
+        jobs = [{"batch": batch, "phase": phase} for batch, phase, _, _ in assignments]
+        inputs = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
+                      batch=str(first), phase="matrix", assignment=json.dumps(jobs, separators=(",", ":")))
+        payload = dict(ref="dev", inputs=inputs, return_run_details=True)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "compiler-matrix.json"
+            with path.open("w", encoding="ascii") as stream:
+                json.dump(dict(batches=batches, receipts=shared), stream, separators=(",", ":"), sort_keys=True)
+            if path.stat().st_size <= INLINE_BUNDLE_LIMIT:
+                packed = gzip.compress(path.read_bytes(), compresslevel=1, mtime=0)
+                if len(packed) <= DISPATCH_INPUT_LIMIT:
+                    inputs["bundle"] = base64.b64encode(packed).decode("ascii")
+            if "bundle" not in inputs or len(json.dumps(payload).encode()) > DISPATCH_INPUT_LIMIT:
+                with path.open("rb") as stream:
+                    digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                inputs["bundle"] = "sha256:" + digest
+                if len(json.dumps(payload).encode()) > DISPATCH_INPUT_LIMIT:
+                    raise ValueError("compiler matrix exceeds the workflow dispatch limit")
+                subprocess.run(["node", ".github/actions/lean-cache-shards/run.mjs",
+                                "compiler-receipts-put", digest, str(path)], check=True)
         time.sleep(max(0, self.last_dispatch + 1.0 - time.monotonic()))
         self.last_dispatch = time.monotonic()
-        title = self.title(batch, phase)
+        title = self.title(first, "matrix")
         since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
-        inputs = dict(parent_run=self.parent, parent_attempt=self.attempt, source=self.source,
-                      batch=str(batch), phase=phase, assignment=json.dumps(assignment, separators=(",", ":")))
-        data = json.dumps(receipts, separators=(",", ":"), sort_keys=True).encode()
-        payload = dict(ref="dev", inputs=inputs, return_run_details=True)
-        if len(data) <= INLINE_RECEIPT_LIMIT:
-            inputs["receipts"] = base64.b64encode(gzip.compress(data, mtime=0)).decode()
-        if "receipts" not in inputs or len(json.dumps(payload).encode()) > DISPATCH_INPUT_LIMIT:
-            inputs.pop("receipts", None)
-            digest = hashlib.sha256(data).hexdigest()
-            inputs["receipt_digest"] = digest
-            if len(json.dumps(payload).encode()) > DISPATCH_INPUT_LIMIT:
-                raise ValueError("compiler assignment exceeds the workflow dispatch limit")
-            with tempfile.TemporaryDirectory() as directory:
-                path = Path(directory) / "receipts.json"
-                path.write_bytes(data)
-                subprocess.run(["node", ".github/actions/lean-cache-shards/run.mjs",
-                                "compiler-receipts-put", digest, str(path.resolve())], check=True)
         try:
             identifier = run_id(self.json(self.path + "/dispatches", payload=payload))
             if identifier:
@@ -301,66 +322,95 @@ class GitHub:
 
 
 def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
-    # GitHub limits the combined workflow_dispatch input payload to 65,535 characters.
-    # Unit keys are 64 hexadecimal characters. Keep room for the pinned source and run IDs.
     unit_size = min(unit_size, 940)
     shard_size = min(shard_size, 4000)
     active = {}
-    oldest = {}
     failures = {}
     serial = 0
     while schedule.waiting or schedule.lanes or active:
-        # Interleave dispatch and completion handling on wide frontiers.
-        sent = 0
-        for _ in range(20):
-            if maximum is not None and len(active) >= maximum:
+        in_flight = sum(len(batches) for _, _, batches in active.values())
+        slots = None if maximum is None else maximum - in_flight
+        while slots is None or slots > 0:
+            assignments = []
+            for _ in range(256 if slots is None else min(slots, 256)):
+                assignment = schedule.take(unit_size, shard_size, slots)
+                if not assignment:
+                    break
+                phase, values = assignment
+                serial += 1
+                assignments.append((serial, phase, values, schedule.assignment_receipts(phase, values)))
+                if slots is not None:
+                    slots -= 1
+            if not assignments:
                 break
-            slots = None if maximum is None else maximum - len(active)
-            assignment = schedule.take(unit_size, shard_size, slots)
-            if not assignment:
-                break
-            phase, values = assignment
-            serial += 1
+            first = assignments[0][0]
             since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
-            identifier = github.dispatch(serial, phase, values, schedule.assignment_receipts(phase, values))
+            identifier = github.dispatch_group(assignments)
             if identifier in active:
-                raise ValueError("multiple assignments resolved to the same workflow run")
-            active[identifier] = (serial, phase, values)
-            oldest[identifier] = since
-            sent += 1
-            print(f"Dispatched compiler {phase} batch {serial}: {len(values)} inputs, run {identifier}", flush=True)
+                raise ValueError("multiple compiler matrices resolved to the same workflow run")
+            active[identifier] = (first, since, {n: (phase, values) for n, phase, values, _ in assignments})
+            print(f"Dispatched compiler batches {first}–{serial} in run {identifier}", flush=True)
+            if len(assignments) < 256:
+                break
         if not active:
             raise ValueError("compiler dependencies do not admit a ready batch")
-        recent = {row["id"]: row for row in github.runs(min(oldest.values()), all_pages=len(active) > 80)}
+        since = min(start for _, start, _ in active.values())
+        recent = {row["id"]: row for row in github.runs(since, all_pages=len(active) > 80)}
         completed = False
         failed = []
-        for identifier, (batch, phase, values) in list(active.items()):
+        for identifier, (first, _, batches) in list(active.items()):
             row = recent.get(identifier)
-            if row is not None and row.get("status") != "completed":
-                continue
-            title = github.title(batch, phase)
-            # A dispatched run can be listed before its identity metadata is populated.
+            title = github.title(first, "matrix")
             if row is None or not github.matches(row, title):
                 row = github.json(f"actions/runs/{identifier}")
-            if row.get("status") != "completed":
-                continue
-            if row.get("id") != identifier or not github.matches(row, title):
+            terminal = row.get("status") == "completed"
+            if row.get("id") != identifier or row.get("run_attempt", 1) != 1:
                 raise ValueError(f"untrusted compiler workflow run {identifier}")
-            if row["conclusion"] == "success":
-                schedule.accept(phase, values, github.result(identifier, batch))
-            else:
-                failed.append((identifier, batch, phase, values, row["conclusion"]))
-            del active[identifier]
-            del oldest[identifier]
-            completed = True
+            if not github.matches(row, title):
+                # GitHub can list a new run before its identity fields are populated.
+                if terminal:
+                    raise ValueError(f"untrusted compiler workflow run {identifier}")
+                continue
+            if row.get("status") not in ("in_progress", "completed"):
+                continue
+            jobs = {}
+            for job in github.jobs(identifier):
+                name = job["name"]
+                if not name.startswith("compiler batch "):
+                    continue
+                if name in jobs or job["run_id"] != identifier or job.get("run_attempt", 1) != 1:
+                    raise ValueError(f"ambiguous or untrusted job {name} in compiler run {identifier}")
+                jobs[name] = job
+            for batch, (phase, values) in list(batches.items()):
+                job = jobs.get(f"compiler batch {batch}")
+                if job and job["status"] == "completed":
+                    conclusion = job["conclusion"]
+                elif terminal:
+                    conclusion = f"missing completed job in {row['conclusion']} matrix"
+                else:
+                    continue
+                if conclusion == "success":
+                    schedule.accept(phase, values, github.result(identifier, batch))
+                else:
+                    failed.append((identifier, batch, phase, values, conclusion))
+                del batches[batch]
+                completed = True
+            if not batches:
+                del active[identifier]
         pending = None
         if failed and refresh:
             phase = "shards" if any(item[2] == "shards" for item in failed) else "units"
             receipts, pending = refresh(phase)
             if receipts is not None:
                 validate_receipts(schedule.plan, receipts)
-                schedule.receipts = receipts
-                running = {key for _, kind, values in active.values() if kind == "units" for key in values}
+                # A failed restore can reveal an evicted prerequisite. A lagging
+                # directory listing must not undo unrelated verified job results.
+                for _, _, kind, values, _ in failed:
+                    for key in schedule.assignment_receipts(kind, values).keys() - receipts.keys():
+                        del schedule.receipts[key]
+                schedule.receipts.update(receipts)
+                running = {key for _, _, batches in active.values() for kind, values in batches.values()
+                           if kind == "units" for key in values}
                 schedule.waiting = schedule.required - schedule.receipts.keys() - running
         for identifier, batch, phase, values, conclusion in failed:
             outstanding = set(values)
@@ -377,9 +427,9 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
                 if len(attempts) >= 3:
                     raise RuntimeError(f"compiler {phase} batch {batch} ended {conclusion}; "
                                        f"child runs {attempts}; remaining inputs {sorted(outstanding)}")
-            print(f"Compiler run {identifier} ended {conclusion}; "
+            print(f"Compiler batch {batch} in run {identifier} ended {conclusion}; "
                   f"{len(outstanding)} of {len(values)} inputs remain", file=sys.stderr, flush=True)
-        if not completed and sent < 20:
+        if not completed:
             time.sleep(30)
 
 

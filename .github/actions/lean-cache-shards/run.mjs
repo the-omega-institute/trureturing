@@ -575,6 +575,51 @@ async function compilerCheckpoint(kind, ...args) {
   }
 }
 
+// Select this runner's verified inputs from the parent dispatch. Shared prerequisite
+// rows occur once in the bundle even when many parallel jobs need the same module.
+async function matrixAssignment(env, planPath, receiptPath) {
+  const jobs = JSON.parse(env.COMPILER_ASSIGNMENT);
+  const id = Number(env.COMPILER_BATCH);
+  if (!Array.isArray(jobs) || !jobs.length || jobs.length > 256 ||
+      !jobs.every(job => job && Number.isSafeInteger(job.batch) && job.batch > 0 &&
+        ['units', 'shards'].includes(job.phase)) ||
+      String(id) !== env.COMPILER_BATCH || !env.COMPILER_BUNDLE || env.COMPILER_RECEIPTS || env.COMPILER_RECEIPT_DIGEST) {
+    throw new Error('invalid compiler matrix dispatch');
+  }
+  const ids = jobs.map(job => job.batch);
+  const job = jobs.find(entry => entry.batch === id);
+  if (new Set(ids).size !== ids.length || !job || job.phase !== env.COMPILER_BATCH_PHASE) {
+    throw new Error('invalid compiler matrix dispatch');
+  }
+  let data;
+  if (env.COMPILER_BUNDLE.startsWith('sha256:')) {
+    const bundlePath = join(env.RUNNER_TEMP, 'compiler-bundle.json');
+    await generationIndex(env.COMPILER_BUNDLE.slice(7), bundlePath);
+    data = await readFile(bundlePath);
+  } else {
+    data = gunzipSync(Buffer.from(env.COMPILER_BUNDLE, 'base64'), { maxOutputLength: 64 * 1024 * 1024 });
+  }
+  const { batches, receipts } = JSON.parse(data);
+  if (!batches || !receipts || typeof receipts !== 'object' || Array.isArray(receipts) ||
+      Object.keys(batches).length !== ids.length || !ids.every(n => Object.hasOwn(batches, n))) {
+    throw new Error('compiler bundle does not match dispatched batches');
+  }
+  const { phase, assignment, receipts: required } = batches[id];
+  if (!Array.isArray(required) || !required.every(key => typeof key === 'string' &&
+      /^[0-9a-f]{64}$/.test(key) && Object.hasOwn(receipts, key)) || new Set(required).size !== required.length) {
+    throw new Error('invalid matrix prerequisite receipts');
+  }
+  const plan = JSON.parse(await readFile(planPath));
+  if (phase !== job.phase || plan.source !== env.COMPILER_SOURCE || plan.kind !== 'compiler' ||
+      !Array.isArray(assignment) || !assignment.every(value => phase === 'units'
+        ? typeof value === 'string' && Object.hasOwn(plan.compiler_dag.units, value)
+        : Number.isSafeInteger(value) && value >= 0 && value < plan.lanes.length)) {
+    throw new Error('compiler matrix assignment differs from pinned plan');
+  }
+  await writeFile(receiptPath, JSON.stringify(Object.fromEntries(required.map(key => [key, receipts[key]]))));
+  return { phase, assignment };
+}
+
 async function runCompilerDispatch() {
   const assigned = operation === 'compiler-assigned';
   requirePublisher('compiler', assigned);
@@ -602,9 +647,11 @@ async function runCompilerDispatch() {
       env.GITHUB_WORKFLOW_REF !== env.GITHUB_REPOSITORY + '/.github/workflows/ci-lean-generation-compile.yml@refs/heads/dev') {
     throw new Error('compiler assignment requires the protected child workflow');
   }
-  const phase = env.COMPILER_PHASE;
+  const receipts = join(temp, 'compiler-receipts.json');
+  const matrix = env.COMPILER_PHASE === 'matrix';
+  const { phase, assignment: assignments } = matrix ? await matrixAssignment(env, plan, receipts)
+    : { phase: env.COMPILER_PHASE, assignment: JSON.parse(env.COMPILER_ASSIGNMENT) };
   const units = phase === 'units';
-  const assignments = JSON.parse(env.COMPILER_ASSIGNMENT);
   if ((!units && phase !== 'shards') || !Array.isArray(assignments) || !assignments.length ||
       new Set(assignments).size !== assignments.length || !assignments.every(value => units
         ? typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)
@@ -612,7 +659,6 @@ async function runCompilerDispatch() {
   const directory = join(temp, 'compiler-result');
   await mkdir(directory, { recursive: true });
   const result = join(directory, 'result.json');
-  const receipts = join(temp, 'compiler-receipts.json');
   if (env.COMPILER_RECEIPT_DIGEST && env.COMPILER_RECEIPTS) throw new Error('multiple compiler receipt inputs');
   if (env.COMPILER_RECEIPT_DIGEST) {
     await generationIndex(env.COMPILER_RECEIPT_DIGEST, receipts);
@@ -620,7 +666,7 @@ async function runCompilerDispatch() {
     // The verified parent supplies the prerequisite addresses already checked against its plan.
     const decoded = gunzipSync(Buffer.from(env.COMPILER_RECEIPTS, 'base64'), { maxOutputLength: 64 * 1024 * 1024 });
     await writeFile(receipts, decoded);
-  } else {
+  } else if (!matrix) {
     run(tool, 'compiler-receipts', '--plan', plan, '--output', receipts);
   }
   if (units) {

@@ -61,10 +61,22 @@ jobs:
         with:
           kind: ${{ inputs.kind }}
           operation: module-plan
+      - name: Build the compiler workers' shared cache reader
+        if: inputs.kind == 'compiler' && steps.shards.outputs.has_work == 'true'
+        run: |
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          bundle="$RUNNER_TEMP/compiler-producer"
+          cp -R tools/StrataLint.Lean/bin/Release/net10.0 "$bundle"
+          git rev-parse HEAD > "$bundle/source"
+          jq -er .sha256 Meta/tools-release.json > "$bundle/tools-pin"
+          echo "$GITHUB_RUN_ID" > "$bundle/parent-run"
+          (cd "$bundle" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@v6
         with:
           name: module-plan-${{ github.run_id }}
-          path: ${{ runner.temp }}/module-plan.json
+          path: |
+            ${{ runner.temp }}/module-plan.json
+            ${{ runner.temp }}/compiler-producer/
           if-no-files-found: error
           overwrite: true
 
@@ -104,10 +116,18 @@ jobs:
         with:
           kind: compiler
           operation: compiler-coordinate-prepare
+      - name: Bind the shared cache reader to this compiler attempt
+        run: |
+          if [[ -d "$RUNNER_TEMP/compiler-producer" ]]; then
+            mv "$RUNNER_TEMP/compiler-producer" "$RUNNER_TEMP/compiler-resume/"
+            echo "$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/compiler-resume/compiler-producer/parent-attempt"
+          fi
       - uses: actions/upload-artifact@v6
         with:
           name: compiler-resume-plan-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/compiler-resume/module-plan.json
+          path: |
+            ${{ runner.temp }}/compiler-resume/module-plan.json
+            ${{ runner.temp }}/compiler-resume/compiler-producer/
           if-no-files-found: error
       - name: Dispatch ready compiler batches
         uses: ./.github/actions/lean-cache-shards
