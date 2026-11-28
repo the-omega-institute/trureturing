@@ -32,7 +32,7 @@ internal sealed class CosineJetHankelCriterionDocument : IScribeDocumentDefiniti
                     + "Since t is nonzero, the two-axis alternative for t Gamma(rho(j)) is exactly Re rho(j)=1/2 or Im rho(j)=0. "
                     + "For a spectrum without real points this is critical-line location. A single cosine list can hide off-critical points whenever its real phase is a nonzero integer multiple of pi; the derivative list detects those points.")),
                 Paragraph(Text(
-                    "The nonzero scale and support symmetry cannot be omitted. At t=0, the conjugate pair rho=1+i,1-i gives constant real node lists C=2 and J=0, so both matrices are positive semidefinite although the location condition fails. "
+                    "The next boundary examples are manual calculations. The nonzero scale and support symmetry cannot be omitted. At t=0, the conjugate pair rho=1+i,1-i gives constant real node lists C=2 and J=0, so both matrices are positive semidefinite although the location condition fails. "
                     + "Without support symmetry, the singleton rho=1+i at t=1 gives two 1 by 1 matrices equal to (1), again with false location condition. "
                     + "The real-axis alternative is also necessary: the singleton rho=0 has real C and J nodes at every real scale, but its real part is not 1/2.")),
                 Paragraph(Text(
