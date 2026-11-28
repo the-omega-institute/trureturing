@@ -8,6 +8,7 @@
 
 import D5.S3.VertexAlgebra.StateField.C48Character
 import D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum
+import D5.S3.VertexAlgebra.StateField.C48PrimaryGradeThree
 import D5.S3.VertexAlgebra.StateField.C48VacuumWordTrace
 
 /-! Ordinary grade-three traces and the c=48 Jacobi rank from vacuum trace design. -/
@@ -645,27 +646,23 @@ variable {P U R : Type*} [AddCommGroup P] [Module ℂ P] [FiniteDimensional ℂ 
   (ope : LocalOPE (Q := U) F s B D)
 
 /-- The ordinary trace-design identity on the Virasoro vacuum projection
-implies full Jacobi rank at c=48 under the local conformal mode laws. The
-character gives the primary dimension, and the invariant form gives both
-projected mode pairings. -/
+implies full Jacobi rank at c=48 under the local conformal mode laws.
+The primary range supplies the canonical coordinates, the character gives the
+primary dimension, and the invariant form gives both projected mode pairings. -/
 theorem jacobi_full_rank_c48_of_vacuum_trace_design
     (hn : s.Nondegenerate) (t : BilinForm ℂ R) (ht : t.Nondegenerate)
     (h₁ : G.grade 1 = ⊥)
-    (hP : ∀ a, ope.iP a ∈ G.grade 3) (hR : ∀ b, ope.iR b ∈ G.grade 5)
-    (e : (P × ℂ) ≃ₗ[ℂ] G.grade 3)
-    (coords : ∀ z : P × ℂ, (e z : V) = ope.iP z.1 + z.2 • μ (-2) ope.conformal F.vacuum)
+    (hR : ∀ b, ope.iR b ∈ G.grade 5)
     {form : BilinForm ℂ V} (grades : LowerGrades G ope.conformal form)
+    (primary_range : LinearMap.range ope.iP =
+      (C48PrimaryGradeThree.primary G ope.conformal form).map (G.grade 3).subtype)
     (f : ModularForm 𝒮ℒ 24)
     (character : qExpansion 1 f =
       (qExpansion 1 ModularForm.discriminant).divXPowOrder ^ 2 * C48Character.gradeSeries G)
     (pairingThree : ∀ a b : P, form (ope.iP a) (ope.iP b) = s a b)
     (pairingFive : ∀ a b : R, form (ope.iR a) (ope.iR b) = t a b)
-    (vir : ∀ (m n : ℤ) (x : V),
-      μ (m + 1) ope.conformal (μ (n + 1) ope.conformal x) =
-        μ (n + 1) ope.conformal (μ (m + 1) ope.conformal x) +
-          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ope.conformal x + (central m n : ℂ) • x)
+    (vir : C48PrimaryGradeThree.VirasoroRelations F ope.conformal)
     (translate : F.translation = μ 0 ope.conformal)
-    (highestP : ∀ (a : P) (r : ℤ), 0 < r → μ (r + 1) ope.conformal (ope.iP a) = 0)
     (highestR : ∀ (b : R) (r : ℤ), 0 < r → μ (r + 1) ope.conformal (ope.iR b) = 0)
     (weightFive : ∀ b : R, μ 1 ope.conformal (ope.iR b) = (5 : ℂ) • ope.iR b)
     (virAdj : ∀ (r : ℤ) (x y : V),
@@ -677,6 +674,20 @@ theorem jacobi_full_rank_c48_of_vacuum_trace_design
     (design : VacuumTraceDesign G ope.conformal) :
     Module.finrank ℂ (LinearMap.range ope.jacobiDefect) = 923963373393921 := by
   let ω := ope.conformal
+  have hi : Function.LeftInverse ope.π ope.iP := ope.project_primary
+  let coordinates := C48PrimaryGradeThree.splitOfRange vir grades ope.iP hi.injective primary_range
+  let e := coordinates.val
+  have coords := coordinates.property
+  have liftP (a : P) : ∃ x ∈ C48PrimaryGradeThree.primary G ω form, (x : V) = ope.iP a :=
+    Submodule.mem_map.mp (primary_range ▸ LinearMap.mem_range_self ope.iP a)
+  have hP (a : P) : ope.iP a ∈ G.grade 3 := by
+    obtain ⟨x, _, hx⟩ := liftP a
+    rw [← hx]
+    exact x.property
+  have highestP (a : P) (r : ℤ) (hr : 0 < r) : μ (r + 1) ω (ope.iP a) = 0 := by
+    obtain ⟨x, hx, hval⟩ := liftP a
+    rw [← hval]
+    exact (C48PrimaryGradeThree.mem_primary_iff vir grades h₁ x).mp hx r hr
   have hd := C48Character.primary_three_finrank_of_character grades h₁ f character e
   have hs : s.IsSymm := ⟨fun a b => by
     rw [← pairingThree, ← pairingThree, grades.symmetric.eq (ope.iP a)]⟩
