@@ -4,7 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: Classifies additive-submonoid quantales of unital rings of prime characteristic in every dimension. -/
+   digest: Classifies additive-submonoid quantales of prime-characteristic rings. -/
 
 import Mathlib.Algebra.Algebra.Hom
 import Mathlib.Algebra.Algebra.Operations
@@ -23,11 +23,6 @@ import Mathlib.LinearAlgebra.Span.Basic
 import Mathlib.Tactic.Abel
 import OmegaBuild.Commands
 
-compile_only_with_mathlib
-
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
-
 /-!
 # Additive-submonoid quantales in prime characteristic
 
@@ -41,6 +36,11 @@ three, the order isomorphism lifts to a linear equivalence, and normalization
 at the unit recovers ring multiplication. This last argument covers infinite
 rank.
 -/
+
+compile_only_with_mathlib
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
 
 open scoped LinearAlgebra.Projectivization Pointwise
 open Module Submodule
@@ -442,7 +442,8 @@ private theorem galoisField_of_noZeroDivisors [Nontrivial R] [NoZeroDivisors R]
     mul_comm := mul_comm_of_finrank_two hd
     mul_inv_cancel := by
       intro x hx
-      exact (LinearMap.mulLeft (ZMod p) x).surjective_of_injective (mul_right_injective₀ hx) (1 : R) }
+      exact (LinearMap.mulLeft (ZMod p) x).surjective_of_injective
+        (mul_right_injective₀ hx) (1 : R) }
   let _ : Field R := hf.toField
   have : Finite R := Finite.of_injective _ (Module.Free.chooseBasis (ZMod p) R).equivFun.injective
   exact ⟨GaloisField.algEquivGaloisField p 2
@@ -477,7 +478,8 @@ private def HasZeroAtomProduct (A : Type*) [PartialOrder A] [OrderBot A] [Mul A]
 private def HasSquareZeroAtom (A : Type*) [PartialOrder A] [OrderBot A] [Mul A] : Prop :=
   ∃ P : A, IsAtom P ∧ P * P = ⊥
 
-private theorem HasSquareZeroAtom.hasZeroAtomProduct {A : Type*} [PartialOrder A] [OrderBot A] [Mul A]
+private theorem HasSquareZeroAtom.hasZeroAtomProduct
+    {A : Type*} [PartialOrder A] [OrderBot A] [Mul A]
     (h : HasSquareZeroAtom A) : HasZeroAtomProduct A := by
   obtain ⟨P, hP, h⟩ := h
   exact ⟨P, P, hP, hP, h⟩
@@ -557,7 +559,8 @@ private theorem split_atomSignatures :
 
 /-- In the dual numbers, the only ordered pair of atoms with zero product is
 the epsilon line paired with itself. -/
-private theorem dual_atomSignature (P Q : Submodule K (DualNumber K)) (hP : IsAtom P) (hQ : IsAtom Q) :
+private theorem dual_atomSignature (P Q : Submodule K (DualNumber K))
+    (hP : IsAtom P) (hQ : IsAtom Q) :
     P * Q = ⊥ ↔ P = span K {DualNumber.eps} ∧ Q = span K {DualNumber.eps} := by
   constructor
   · intro h
@@ -581,7 +584,8 @@ private theorem dual_atomSignature (P Q : Submodule K (DualNumber K)) (hP : IsAt
       calc
         span K {z} = span K {z.snd • (DualNumber.eps : DualNumber K)} :=
           congrArg (fun a : DualNumber K => span K {a}) he
-        _ = _ := Submodule.span_singleton_smul_eq (isUnit_iff_ne_zero.mpr (coeff z hz h)) DualNumber.eps
+        _ = _ := Submodule.span_singleton_smul_eq
+          (isUnit_iff_ne_zero.mpr (coeff z hz h)) DualNumber.eps
     exact ⟨epsLine u hu huf, epsLine v hv hvf⟩
   · rintro ⟨rfl, rfl⟩
     exact (spanProduct_eq_bot (K := K) _ _).2 DualNumber.eps_mul_eps

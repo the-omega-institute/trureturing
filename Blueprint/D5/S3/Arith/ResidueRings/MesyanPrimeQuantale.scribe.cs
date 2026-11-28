@@ -46,10 +46,7 @@ internal sealed class MesyanPrimeQuantaleDocument : IScribeDocumentDefinition
                     + "isomorphism realizes the given lattice map in rank at least three. The dimension-two conclusion "
                     + "requires only existence of a ring isomorphism. Conversely a ring isomorphism transports all "
                     + "submonoids and their products. The second clause of Question 33 concerns arbitrary unital rings."))),
-            DescribeRole.Theorem,
-            new OpenProblemResolutionClaim(
-                ProblemSlugRef.Create("mesyan-2026-question-33-prime-characteristic-reconstruction"),
-                ResolutionKind.Proved)))));
+            DescribeRole.Theorem))));
 
     private static Formula Parens(Formula body) => Seq(Open, body, Close);
 
