@@ -9,6 +9,7 @@ open SimpleGraph
 open D5.S3.Combinatorics.UnorderedTrees ParentTree
 open D5.S1.FixedPoints.RootedTransientTreeClassification
 open D5.S1.FixedPoints.TransientTrees.RootedVertexReconstruction
+open D5.S1.FixedPoints.TransientTrees.RootedVertexClassification
 
 noncomputable section
 
@@ -508,7 +509,105 @@ theorem exists_laplacian_mate_of_hierarchy_occurs {P V : Type} [Fintype P] [None
 #print axioms hierarchy_occurs_iff_signed_occurrence
 #print axioms exists_laplacian_mate_of_hierarchy_occurs
 
+/-- Equal hierarchy codes transport the whole-subtree event through the original vertices. -/
+theorem hierarchy_occurs_congr {V W : Type} [Finite V] [Finite W]
+    {G : SimpleGraph V} {H : SimpleGraph W} {kind kind' : Option Bool}
+    (t : Cotree G kind) (s : Cotree H kind') (h : t.hierarchyCode = s.hierarchyCode)
+    (pattern : ℕ) : t.HierarchyOccurs pattern ↔ s.HierarchyOccurs pattern := by
+  let := hierarchyFintype t
+  let := hierarchyFintype s
+  let T := t.hierarchy
+  let S := s.hierarchy
+  obtain ⟨e⟩ := rooted_vertex_equiv_of_branch_code_eq T.parent S.parent T.root S.root h
+  constructor
+  · rintro ⟨x, hx⟩
+    let x' : Descendant T.parent T.root := ⟨x, all_descendant T x⟩
+    exact ⟨(e.equiv x').val, (descendant_branch_code_eq e x').symm.trans hx⟩
+  · rintro ⟨y, hy⟩
+    let y' : Descendant S.parent S.root := ⟨y, all_descendant S y⟩
+    refine ⟨(e.equiv.symm y').val, (descendant_branch_code_eq e (e.equiv.symm y')).trans ?_⟩
+    rw [Equiv.apply_symm_apply]
+    exact hy
+
 end Cotree
+
+/-- Graph isomorphism on the cographs of order `n`. -/
+def cographSetoid (n : ℕ) : Setoid {G : SimpleGraph (Fin n) // G.IsP4Free} where
+  r G H := Nonempty (G.val ≃g H.val)
+  iseqv := ⟨fun _ => ⟨SimpleGraph.Iso.refl⟩, fun ⟨e⟩ => ⟨e.symm⟩,
+    fun ⟨e⟩ ⟨f⟩ => ⟨e.trans f⟩⟩
+
+/-- Unlabeled cographs, with one element per graph isomorphism class. -/
+abbrev CographClass (n : ℕ) := Quotient (cographSetoid n)
+
+private def canonicalCotree {n : ℕ} [Nonempty (Fin n)]
+    (G : {G : SimpleGraph (Fin n) // G.IsP4Free}) : Cotree G.val (rootKind G.val) :=
+  (exists_cotree G.property.not_pathGraph_four_isIndContained).some
+
+/-- The root operation and unsigned hierarchy determine an unlabeled nonempty cograph. -/
+def classHierarchy {n : ℕ} [Nonempty (Fin n)] :
+    CographClass n → Option Bool × ℕ :=
+  Quotient.lift (fun G => (rootKind G.val, (canonicalCotree G).hierarchyCode)) (by
+    rintro G H ⟨e⟩
+    exact Prod.ext (Cotree.rootKind_iso e)
+      (Cotree.hierarchy_code_eq_of_iso (canonicalCotree G) false (canonicalCotree H) e))
+
+theorem classHierarchy_injective {n : ℕ} [Nonempty (Fin n)] :
+    Function.Injective (classHierarchy (n := n)) := by
+  intro x y
+  induction x using Quotient.inductionOn with
+  | h G =>
+    induction y using Quotient.inductionOn with
+    | h H =>
+      intro h
+      change (rootKind G.val, (canonicalCotree G).hierarchyCode) =
+        (rootKind H.val, (canonicalCotree H).hierarchyCode) at h
+      apply Quotient.sound
+      exact Cotree.iso_of_hierarchy_code_eq (canonicalCotree G) false (canonicalCotree H)
+        (congrArg Prod.snd h) (by
+          intro j k hj hk
+          exact (Option.some.inj (hj.symm.trans ((congrArg Prod.fst h).trans hk))).symm)
+
+/-- The fixed forbidden-subhierarchy event on the unlabeled population. -/
+def classHierarchyOccurs {n : ℕ} [Nonempty (Fin n)] (pattern : ℕ) : CographClass n → Prop :=
+  Quotient.lift (fun G => (canonicalCotree G).HierarchyOccurs pattern) (by
+    rintro G H ⟨e⟩
+    exact propext (Cotree.hierarchy_occurs_congr (canonicalCotree G) (canonicalCotree H)
+      (Cotree.hierarchy_code_eq_of_iso (canonicalCotree G) false (canonicalCotree H) e) pattern))
+
+/-- The integer Laplacian characteristic polynomial on unlabeled cographs. -/
+def classLapCharpoly {n : ℕ} : CographClass n → Polynomial ℤ :=
+  Quotient.lift (fun G => lapCharpoly G.val)
+    (fun _ _ ⟨e⟩ => lap_charpoly_iso e)
+
+/-- Connectivity on unlabeled cographs. -/
+def classConnected {n : ℕ} : CographClass n → Prop :=
+  Quotient.lift (fun G => G.val.Connected)
+    (fun _ _ ⟨e⟩ => propext e.connected_iff)
+
+open Classical in
+/-- The whole-subhierarchy event produces a distinct class with the same
+Laplacian polynomial and connectivity, inside the uniform unlabeled population. -/
+theorem exists_class_mate_of_hierarchy_occurs {n : ℕ} [Nonempty (Fin n)]
+    {P : Type} [Fintype P] [Nonempty P] {A B : SimpleGraph P} (a : Cotree A (some false))
+    (hB : B.IsP4Free) (hAd : ¬A.Connected) (hBd : ¬B.Connected)
+    (hAB : ¬Nonempty (A ≃g B)) (hpoly : (A.lapMatrix ℤ).charpoly = (B.lapMatrix ℤ).charpoly)
+    (c : CographClass n) (ho : classHierarchyOccurs a.hierarchyCode c) :
+    ∃ d : CographClass n, d ≠ c ∧ classLapCharpoly d = classLapCharpoly c ∧
+      (classConnected d ↔ classConnected c) := by
+  induction c using Quotient.inductionOn with
+  | h G =>
+    obtain ⟨K, _, _, _, hK, hni, hchar, hc, _⟩ :=
+      Cotree.exists_laplacian_mate_of_hierarchy_occurs a hB hAd hBd hAB hpoly
+        (canonicalCotree G) G.property ho
+    let d : CographClass n := Quotient.mk _ ⟨K, hK⟩
+    refine ⟨d, ?_, hchar.symm, hc.symm⟩
+    intro eq
+    obtain ⟨e⟩ : Nonempty (K ≃g G.val) := Quotient.exact eq
+    exact hni ⟨e.symm⟩
+
+#print axioms classHierarchy_injective
+#print axioms exists_class_mate_of_hierarchy_occurs
 
 end
 

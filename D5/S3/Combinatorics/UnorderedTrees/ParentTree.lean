@@ -139,7 +139,7 @@ theorem transient_iff_child {V : Type u} (T : Tree V) (v w : V) :
     TransientChild T.parent v w ↔ Child T v w := by
   simp only [TransientChild, Child, periodic_iff_root]
 
-private theorem all_descendant {V : Type u} (T : Tree V) (v : V) :
+theorem all_descendant {V : Type u} (T : Tree V) (v : V) :
     Relation.ReflTransGen (TransientChild T.parent) v T.root := by
   obtain ⟨k, hk⟩ := T.reaches v
   induction k generalizing v with

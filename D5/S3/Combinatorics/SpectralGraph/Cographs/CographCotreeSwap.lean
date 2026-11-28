@@ -161,7 +161,7 @@ theorem not_iso_of_induced_child_swap [Finite V] {H : SimpleGraph V} (join : Boo
 noncomputable section
 
 open Classical in
-private def lapCharpoly [Fintype V] (G : SimpleGraph V) : Polynomial ℤ :=
+def lapCharpoly [Fintype V] (G : SimpleGraph V) : Polynomial ℤ :=
   (G.lapMatrix ℤ).charpoly
 
 private theorem lapCharpoly_eq [Fintype V] (G : SimpleGraph V) [decEq : DecidableEq V]
@@ -171,7 +171,7 @@ private theorem lapCharpoly_eq [Fintype V] (G : SimpleGraph V) [decEq : Decidabl
   rfl
 
 open Classical in
-private theorem lap_charpoly_iso [Fintype V] [Fintype W] (e : G ≃g H) :
+theorem lap_charpoly_iso [Fintype V] [Fintype W] (e : G ≃g H) :
     lapCharpoly G = lapCharpoly H := by
   unfold lapCharpoly
   let R := Matrix.reindexAlgEquiv ℤ ℤ e.toEquiv
