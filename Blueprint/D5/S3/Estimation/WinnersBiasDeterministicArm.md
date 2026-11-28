@@ -94,6 +94,10 @@ Lean statement: `D5/S3/Estimation/WinnersBiasDeterministicArm.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Estimation/WinnersBiasDeterministicArm.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/viakhirev-borodin-mkrtchian-deterministic-arm` (proved) by `D5/S3/Estimation/WinnersBiasDeterministicArm.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"viakhirev-borodin-mkrtchian-deterministic-arm","declaration_gid":"D5/S3/Estimation/WinnersBiasDeterministicArm.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ivan Viakhirev, Kirill Borodin, Grach Mkrtchian (2026). *Sharp Bounds on the Winner’s Bias under Independent and Nonnegatively Correlated Noise*. DOI: [10.48550/arXiv.2610.31948](https://doi.org/10.48550/arXiv.2610.31948). URL: <https://arxiv.org/abs/2610.31948v1>.
