@@ -17,6 +17,8 @@ sets in graphs*, §4, Problem 4.3, page 13. [Pinned paper](https://arxiv.org/pdf
 
 > Determine ddD for lollipops, barbells and tadpoles, and both numbers for grids, sunlets, snakes and generalized Petersen graphs.
 
+[Source and verified locator](../Library/FiniteGeometry/alsinai2026detour.md)
+
 The sunlet clause asks for both extrema. For every integer $n\ge 4$, the
 answer for the sunlet $C_n\circ K_1$ is
 
