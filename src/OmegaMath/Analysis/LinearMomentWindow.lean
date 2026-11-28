@@ -88,7 +88,8 @@ theorem exists_linear_window_of_signed_moments {E E' : ℝ → ℝ}
     grw [a.2, ← b.1, (by ring : _ - _ * X = k ! * (t + t * X) / R ^ k), lt_add_one (t + _), K,
       add_sub, sub_pos] at this
     apply this.not_ge ((add_le_add_three ..).trans_eq (add_thirds _)) <;>
-      simp (disch := positivity) [← log_le_log_iff] <;> nlinarith [log_three_lt_d9]
+      simp (disch := positivity) [← log_le_log_iff, Real.log_mul, Real.log_div,
+        Real.log_pow, Real.log_exp, Nat.cast_add, Nat.cast_one] <;> nlinarith [log_three_lt_d9]
   grw [← neg_le_iff_add_nonneg, ← c.1, d.2, (by grind : -t ≤ v), (by ring : -_ = (-3 * v).exp *
     v.exp * (t + t * X + 1)), K, ← max_le_add_of_nonneg] <;> simp [← Real.exp_add, exp_nonneg, l.le]
   contrapose! x; use ?_ <;> nlinarith
