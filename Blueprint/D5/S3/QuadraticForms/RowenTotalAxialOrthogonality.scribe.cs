@@ -39,7 +39,9 @@ internal sealed class RowenTotalAxialOrthogonalityDocument : IScribeDocumentDefi
                 + "from the second argument to the first."),
             Definition("canonical", "canonical", "Minimal orthogonality", CanonicalFormula(),
                 "Intersect every relation satisfying the four conditions. The clauses are preserved "
-                + "under intersection, so this is the least relation described by Rowen."),
+                + "under intersection, so this is the least relation described by Rowen. Symmetry "
+                + "gives both directions of the multiplication transfer and allows linear "
+                + "combinations in either argument, as in the staged definition."),
             Definition("claim", "claim", "The three-dimensional rational witness claim",
                 Logic(Name("claim"), FormulaLogicOperator.Iff, ClaimBody()),
                 "The present construction answers Rowen's Question 5.1(3) with a witness over the rationals. "
@@ -72,7 +74,10 @@ internal sealed class RowenTotalAxialOrthogonalityDocument : IScribeDocumentDefi
                         + "closed under all left multiplications by the transfer rule (Rowen, Lemma 3.5). "
                         + "The products ac and bc then put "
                         + "a and b in that subspace, so it is the whole space."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("rowen-2026-total-axial-orthogonality"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock.Describe Definition(
         string id, string declaration, string title, Formula statement, string prose,
