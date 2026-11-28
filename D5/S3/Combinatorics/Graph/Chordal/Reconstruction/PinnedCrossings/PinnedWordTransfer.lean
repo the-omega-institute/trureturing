@@ -1,6 +1,14 @@
-import OmegaMath.Combinatorics.Graph.PinnedDualFlow
-import OmegaMath.Combinatorics.Graph.PinnedWordCopyGraph
-import OmegaMath.Combinatorics.Graph.PinnedWordMoments
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedWordTransfer
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Quantitative word-core dual-flow transfer. -/
+
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedDualFlow
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedWordCopyGraph
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedWordMoments
 import Mathlib.Tactic.FieldSimp
 
 /-! # Quantitative transfer from pinned flows to word-core copies -/

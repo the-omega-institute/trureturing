@@ -1,5 +1,13 @@
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedSimplexTrees
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Prefix graphs for orthogonal-simplex templates. -/
+
 import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
-import OmegaMath.Combinatorics.Graph.PinnedCertificates.Elimination
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.Elimination
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Tactic.FinCases

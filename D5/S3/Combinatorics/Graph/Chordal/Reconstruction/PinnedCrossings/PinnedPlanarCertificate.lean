@@ -1,5 +1,13 @@
-import OmegaMath.Combinatorics.Graph.PinnedEuclideanTemplates
-import OmegaMath.Combinatorics.Graph.PinnedDualFlow
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedPlanarCertificate
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Rational planar template and dual-gap certificate. -/
+
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedEuclideanTemplates
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedDualFlow
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Tactic.NormNum
 

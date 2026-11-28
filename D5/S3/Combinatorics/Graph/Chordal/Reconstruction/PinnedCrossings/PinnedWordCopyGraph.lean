@@ -1,7 +1,15 @@
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedWordCopyGraph
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Word-core copies, clique trees, and inherited gains. -/
+
 import OmegaBuild.Commands
 import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
 import OmegaMath.Combinatorics.Graph.CliqueTreeGroupSeparator
-import OmegaMath.Combinatorics.Graph.PinnedCertificates.Elimination
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.Elimination
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Tactic.Abel
 

@@ -1,5 +1,13 @@
-import OmegaMath.Combinatorics.Graph.PinnedSimplexCertificates
-import OmegaMath.Combinatorics.Graph.PinnedDualFlow
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedSimplexFlow
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Balanced flows on orthogonal-simplex trees. -/
+
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedSimplexCertificates
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedDualFlow
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Logic.Equiv.Prod
 import Mathlib.Tactic.Abel

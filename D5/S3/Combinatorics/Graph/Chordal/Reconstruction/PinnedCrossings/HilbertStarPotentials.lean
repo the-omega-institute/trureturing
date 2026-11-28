@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/HilbertStarPotentials
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Hilbert potentials on a clique star. -/
+
 import OmegaMath.Combinatorics.Graph.FiniteHilbertJung
 import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
 import D5.S3.Combinatorics.Graph.Chordal.EliminationForest

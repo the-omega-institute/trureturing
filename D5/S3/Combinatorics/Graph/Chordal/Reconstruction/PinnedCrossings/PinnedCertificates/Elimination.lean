@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedCertificates/Elimination
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Chordality from a perfect elimination order. -/
+
 import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.EliminationForest
 

@@ -1,4 +1,12 @@
-import OmegaMath.Combinatorics.Graph.PinnedLpTemplates
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedCertificates/IntervalStep
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Isometric real step functions and contractive cell averages. -/
+
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedLpTemplates
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm

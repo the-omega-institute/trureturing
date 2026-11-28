@@ -7,16 +7,16 @@
    digest: Finite pinned-template copying, Jung crossings, and Hilbert clique-star potentials. -/
 
 import OmegaBuild.Commands
-import OmegaMath.Combinatorics.Graph.HilbertStarPotentials
-import OmegaMath.Combinatorics.Graph.PinnedWordTransfer
-import OmegaMath.Combinatorics.Graph.PinnedPlanarCertificate
-import OmegaMath.Combinatorics.Graph.PinnedCertificates.DimensionThree
-import OmegaMath.Combinatorics.Graph.PinnedCertificates.DimensionEleven
-import OmegaMath.Combinatorics.Graph.PinnedCertificates.LastBlockRealization
-import OmegaMath.Combinatorics.Graph.PinnedLpTemplates
-import OmegaMath.Combinatorics.Graph.PinnedCertificates.IntervalStep
-import OmegaMath.Combinatorics.Graph.PinnedWalshContacts
-import OmegaMath.Combinatorics.Graph.PinnedSimplexFlow
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.HilbertStarPotentials
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedWordTransfer
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedPlanarCertificate
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.DimensionThree
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.DimensionEleven
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.LastBlockRealization
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedLpTemplates
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.IntervalStep
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedWalshContacts
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedSimplexFlow
 import D5.S3.Combinatorics.Graph.Chordal.EliminationForest
 import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeBanachPotential
 

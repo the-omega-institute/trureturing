@@ -1,5 +1,13 @@
-import OmegaMath.Combinatorics.Graph.PinnedDualFlow
-import OmegaMath.Combinatorics.Graph.PinnedLpAnalytic
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedLpTemplates
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Finite Lp templates and signed-pair dual flows. -/
+
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedDualFlow
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedLpAnalytic
 import D5.S3.Combinatorics.Graph.Chordal.EliminationForest
 import Mathlib.Analysis.Normed.Lp.PiLp
 import Mathlib.Analysis.MeanInequalities
@@ -512,9 +520,7 @@ theorem finite_lp_flow_certificate {I J : Type*} [Fintype I] [Fintype J] [Decida
 
 end FiniteLp
 
-
 section DisjointNorm
-
 variable {K : Type*} [Fintype K] {p : ℝ} [Fact (1 ≤ ENNReal.ofReal p)]
 
 theorem sum_power_eq_norm_power (hp : 0 < p) (v : Space p K) :
@@ -558,9 +564,7 @@ theorem disjoint_combination_bound (hp : 0 < p) (v w : Space p K)
     _ ≤ _ := hc
 
 end DisjointNorm
-
 section SignedPairs
-
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- Ordered-pair coordinates duplicate the unordered-pair construction isometrically

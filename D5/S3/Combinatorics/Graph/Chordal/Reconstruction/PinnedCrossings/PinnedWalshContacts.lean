@@ -1,4 +1,12 @@
-import OmegaMath.Combinatorics.Graph.PinnedLpTemplates
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedWalshContacts
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Walsh contacts for the lower exponent range. -/
+
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedLpTemplates
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Prod
 

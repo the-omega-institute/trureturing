@@ -1,5 +1,13 @@
-import OmegaMath.Combinatorics.Graph.PinnedCertificates.LastBlock
-import OmegaMath.Combinatorics.Graph.PinnedEuclideanTemplates
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedCertificates/LastBlockRealization
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Geometric realization of last-block certificates. -/
+
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.LastBlock
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedEuclideanTemplates
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Tactic.Module
 

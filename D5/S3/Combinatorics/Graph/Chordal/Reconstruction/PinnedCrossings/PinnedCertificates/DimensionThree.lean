@@ -1,4 +1,12 @@
-import OmegaMath.Combinatorics.Graph.PinnedCertificates.LastBlock
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedCertificates/DimensionThree
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Rational certificate for the three-dimensional witness. -/
+
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.LastBlock
 
 /-! Omega original.
 

@@ -1,5 +1,13 @@
-import OmegaMath.Combinatorics.Graph.PinnedSimplexTrees
-import OmegaMath.Combinatorics.Graph.PinnedDualFlow
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedCertificates/LastBlock
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Last-block chordal witness certificate. -/
+
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedSimplexTrees
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedDualFlow
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.List.TakeWhile
 import Mathlib.Tactic.NormNum

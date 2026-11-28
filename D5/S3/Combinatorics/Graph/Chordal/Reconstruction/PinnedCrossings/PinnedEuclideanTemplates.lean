@@ -1,6 +1,14 @@
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedEuclideanTemplates
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Euclidean pinned templates and normalized gains. -/
+
 import OmegaBuild.Commands
 import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
-import OmegaMath.Combinatorics.Graph.PinnedCertificates.Elimination
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.Elimination
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.DeriveFintype

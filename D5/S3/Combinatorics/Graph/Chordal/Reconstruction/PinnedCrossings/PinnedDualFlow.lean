@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/PinnedCrossings/PinnedDualFlow
+   generality: G
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Supported dual flows and residual-cap bounds. -/
+
 import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
 import Mathlib.Analysis.Normed.Module.Dual
 import Mathlib.Tactic.Ring
