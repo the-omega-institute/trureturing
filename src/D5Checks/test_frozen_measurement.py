@@ -28,8 +28,10 @@ class FrozenMeasurement(unittest.TestCase):
         libraries = {"": Path("lib/lean")}
         with patch.object(portable, "lake_layout", return_value=(command, libraries)), \
              patch.object(portable, "upstream_portable") as upstream:
-            for snapshots, expected in ((None, command), ({}, ["lake", "--log-level=error", "-d", "Reg"])):
-                portable.backend_artifacts(False, True, {}, "stage", set(), "lean", {}, snapshots=snapshots)
+            snapshots = {}
+            for frozen, expected in ((False, command), (True, ["lake", "--log-level=error", "-d", "Reg"])):
+                portable.backend_artifacts(False, True, {}, "stage", set(), "lean", {},
+                                           snapshots=snapshots, quiet=frozen)
                 stage = upstream.return_value.stage_artifacts
                 self.assertEqual(stage.call_args.args[0], expected)
                 self.assertIs(stage.call_args.kwargs["snapshots"], snapshots)
