@@ -12,7 +12,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.transition`
 
 *Formalization.* `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.transition` (`✓ std3`).
 
-*Citation.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Citation.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.firstTail`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Acknowledgement.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.truncatedMe
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Acknowledgement.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -54,7 +54,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.hittingTime
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Acknowledgement.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -68,7 +68,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.truncatedRe
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Acknowledgement.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -82,7 +82,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.returnTime`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Acknowledgement.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -96,7 +96,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.outside`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Acknowledgement.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -110,7 +110,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.dirichlet`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Acknowledgement.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -122,7 +122,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.stationary`
 
 *Formalization.* `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.stationary` (`✓ std3`).
 
-*Citation.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Citation.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -134,7 +134,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.fundamental
 
 *Formalization.* `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.fundamental` (`✓ std3`).
 
-*Citation.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Citation.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -148,7 +148,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.tailIndicat
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Acknowledgement.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -160,7 +160,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.vertexMass`
 
 *Formalization.* `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.vertexMass` (`✓ std3`).
 
-*Citation.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Citation.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -174,7 +174,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.vertexMeans
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Acknowledgement.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -186,7 +186,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.vertexFunda
 
 *Formalization.* `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.vertexFundamental` (`✓ std3`).
 
-*Citation.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Citation.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -198,7 +198,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.hittingKeme
 
 *Formalization.* `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.hittingKemeny` (`✓ std3`).
 
-*Citation.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Citation.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -210,7 +210,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.traceKemeny
 
 *Formalization.* `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.traceKemeny` (`✓ std3`).
 
-*Citation.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Citation.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -224,7 +224,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.hitting_tim
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Acknowledgement.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -240,7 +240,7 @@ Lean statement: `D5/S3/Combinatorics/NonBacktracking/TailHittingTime.fundamental
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Acknowledgement.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 
@@ -254,7 +254,7 @@ $$\forall n \in \mathrm{Nat},\; \forall G \in \operatorname{SimpleGraph}\left(\o
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* J. Breen; T. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
+*Acknowledgement.* J. Breen; M. Kempton; A. Knudson; M. Shumway (2026). *On defining Kemeny's constant for non-backtracking random walks*. DOI: [10.1016/j.laa.2026.02.034](https://doi.org/10.1016/j.laa.2026.02.034). URL: <https://arxiv.org/abs/2510.06650v1>.
 
 *Commentary.*
 

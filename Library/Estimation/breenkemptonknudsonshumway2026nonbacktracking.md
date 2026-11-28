@@ -1,6 +1,6 @@
 ---
 bibkey: breenkemptonknudsonshumway2026nonbacktracking
-authors: J. Breen; T. Kempton; A. Knudson; M. Shumway
+authors: J. Breen; M. Kempton; A. Knudson; M. Shumway
 year: 2026
 title: "On defining Kemeny's constant for non-backtracking random walks"
 doi: 10.1016/j.laa.2026.02.034
