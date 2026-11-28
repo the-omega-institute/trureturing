@@ -17,6 +17,8 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
+/-! A common convex interpolant with exact sixth-power samples and growing midpoint errors. -/
+
 compile_only_with_mathlib
 
 set_option autoImplicit false
@@ -41,7 +43,7 @@ private lemma node_one_le (n : ℕ) : 1 ≤ node n := by
 private lemma node_strict : StrictMono node := by
   intro n m h
   dsimp [node]
-  gcongr <;> exact_mod_cast h
+  gcongr
 
 private lemma secantSlope_nonneg (n : ℕ) : 0 ≤ secantSlope n := by
   have h := (node_strict (Nat.lt_succ_self n)).le
@@ -84,8 +86,8 @@ private lemma line_node_le (n m : ℕ) : line n (node m) ≤ g (node m) := by
 private lemma line_mono (n : ℕ) : Monotone (line n) := by
   intro x y h
   dsimp [line]
-  exact add_le_add_left (mul_le_mul_of_nonneg_left (sub_le_sub_right h _)
-    (secantSlope_nonneg n)) _
+  exact add_le_add (le_refl (g (node n)))
+    (mul_le_mul_of_nonneg_left (sub_le_sub_right h _) (secantSlope_nonneg n))
 
 private lemma bounded_lines (x : ℝ) : BddAbove (range fun n => line n x) := by
   obtain ⟨m, hm⟩ := exists_nat_ge x
@@ -128,11 +130,13 @@ private lemma log_midpoint_gap {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     · intro x hx
       have hxpos : 0 < x := ha.trans_le (interior_subset hx).1
       convert (((Real.hasDerivAt_mul_log hxpos.ne').const_mul b).sub
-        (((hasDerivAt_id x).pow 2).div_const 2)).hasDerivWithinAt using 1 <;> dsimp [f] <;> ring
+        (((hasDerivAt_id x).pow 2).div_const 2)).hasDerivWithinAt using 1 <;>
+        (try funext y) <;> dsimp [f] <;> ring
     · intro x hx
       have hxpos : 0 < x := ha.trans_le (interior_subset hx).1
       convert ((((Real.hasDerivAt_log hxpos.ne').add_const 1).const_mul b).sub
-        (hasDerivAt_id x)).hasDerivWithinAt using 1 <;> simp [div_eq_mul_inv]
+        (hasDerivAt_id x)).hasDerivWithinAt using 1 <;>
+        (try funext y) <;> dsimp [f] <;> ring
     · intro x hx
       have hxpos : 0 < x := ha.trans_le (interior_subset hx).1
       have hxb : x ≤ b := (interior_subset hx).2
@@ -171,7 +175,7 @@ private lemma midpoint_bound (n : ℕ) :
   have hline : line n ((node n+node (n+1))/2) = (g (node n)+g (node (n+1)))/2 := by
     dsimp [line, secantSlope]
     field_simp [(sub_pos.mpr (node_strict (Nat.lt_succ_self n))).ne']
-    <;> ring
+    ring
   rw [hline] at hl
   have he := mul_le_mul_of_nonneg_left hl (node_pos (n+1)).le
   have hgap2 := pow_le_pow_left₀ (by positivity : (0 : ℝ) ≤ 6*t^5) hgap 2
