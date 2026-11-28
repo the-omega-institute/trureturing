@@ -122,14 +122,24 @@ internal sealed class Q9InactiveContactFibreDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("q9-triangle-complement-mixed-fibre-deficits"),
                 DeclarationHandle.Create(Placement + "Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits"),
-                H("Five pure fibres are impossible and six restrict the mixed fibres"),
+                H("Five and six pure fibres are impossible"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("The 258 vertices contribute 129 points on the chosen parity and 215 edges in the five free directions. Count each pure fibre against sixteen possible points. Count each mixed fibre against six points and fifteen free edges.")),
                     Paragraph(Text("With five pure fibres, a pure centre would use all five patterns, including its four neighbours. Their at least eight holes and the star incidence bound contradict the total of at most seventeen holes. Every pure fibre therefore has a mixed neighbour. Five times the mixed occupancy deficit plus the mixed edge deficit is at most five, leaving total occupancy deficit zero or one.")),
                     Paragraph(Text("Counting all incidences into the chosen parity of the five pure fibres gives a demand of at least 189. Exposed pure holes cap supply from pure fibres at 72. An opposite point of the majority component in a full mixed fibre uses two free edges, leaving at most one transverse edge. This bounds supply from each full mixed fibre by seven. At the possible single deficient fibre, the opposite parity has at most sixteen points and fifteen free edges use part of its cubic degree, leaving at most thirty-three transverse edges. The combined supply cannot meet the demand.")),
                     Paragraph(Text("A pure fibre facing an opposite mixed bank of size five has at least eight holes and lacks five opposite-parity neighbours. This improves the exposed edge budget by twenty-one. The five-pure budget excludes such an exposure. In the six-pure case, each missing mixed vertex beyond the first in its fibre costs at least three edges.")),
-                    Paragraph(Text("The pure-centre obstruction forces every pure fibre to have a mixed neighbour. With six pure fibres, five times the mixed occupancy deficit plus the mixed edge deficit and twenty-one per large exposure is therefore at most thirty-four."))),
+                    Paragraph(Text("For six pure fibres the pure-centre obstruction leaves every pure fibre adjacent to a mixed one. Its weighted bound of thirty-four gives total mixed occupancy deficit at most six.")),
+                    Paragraph(Text("Count both components in the opposite parity of each pure fibre. Free flips land on an occupied point or a hole, so the free-edge bound limits how many opposite points can supply edges. A mixed fibre of occupancy n supplies at most six plus twelve times its occupancy deficit, with an extra contribution from the minority points of a full mixed fibre charged to a large exposure. The extra supply is absorbed by the corresponding pure-fibre penalty. With total deficit d, supply is at most 186 plus 6d and cubic degree demands 207 plus 3d. This forces d to be at least seven."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-balanced-five-axis-occupancy"),
+                DeclarationHandle.Create(Placement + "FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen"),
+                H("A balanced subcubic five-axis fibre has at most seventeen vertices"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The retained and missing rows of the free-axis signed incidence matrix have Gram matrices summing to five times the identity. The nullity of the missing block therefore is a lower bound on the multiplicity of eigenvalue five in the retained Gram matrix.")),
+                    Paragraph(Text("Switching produces the ordinary incidence block. Entrywise absolute values preserve the sharp Gram eigenvector equation, and a zero entry would propagate through its connected component. Thus each contributing component adds at most one dimension. A bipartite graph of maximum degree three without four- or six-cycles needs at least ten vertices to contribute. The resulting dimension bound gives the stated occupancy."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("q9-six-pure-capacity"),
