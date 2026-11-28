@@ -1056,13 +1056,14 @@ private theorem singleton_bounds_of_occurrence {n pattern : ℕ} (hn : 2 ≤ n)
     have hh : connectedHierarchyEquiv hn ⟨c.val, c.property.1⟩ =
         connectedHierarchyEquiv hn ⟨d.val, d.property.1⟩ :=
       congrArg Subtype.val h
-    exact congrArg Subtype.val ((connectedHierarchyEquiv hn).injective hh)
+    exact congrArg (fun x : ConnectedCographClass n => x.val)
+      ((connectedHierarchyEquiv hn).injective hh)
   have hg : Function.Injective g := by
     intro c d h
     apply Subtype.ext
     apply e.injective
     exact Prod.ext (congrArg (fun x : AvoidingHierarchy _ _ × Bool => x.1.val) h)
-      (congrArg Prod.snd h)
+      (congrArg (fun x : AvoidingHierarchy pattern n × Bool => x.2) h)
   refine ⟨Nat.card_le_card_of_injective f hf, ?_⟩
   have h := Nat.card_le_card_of_injective g hg
   rwa [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool, Nat.mul_comm] at h
@@ -1084,6 +1085,7 @@ private theorem singleton_bounds_of_pair {P : Type} [Fintype P] [Nonempty P]
   exact exists_class_mate_of_hierarchy_occurs (n := n) (A := A) (B := B)
     a hB hAd hBd hAB hpoly c ho
 
+set_option maxHeartbeats 1000000 in
 open Classical in
 /-- A seven-leaf forbidden hierarchy bounds the singleton Laplacian fibers
 within both the full unlabeled population and its connected subtype. -/
@@ -1099,8 +1101,10 @@ theorem seven_leaf_singleton_bounds :
     have hns : ¬ Subsingleton (Fin 7) := not_subsingleton_iff_nontrivial.mpr inferInstance
     simp [rootKind, hns, hAd]
   let a : Cotree A (some false) := hk ▸ t
-  refine ⟨⟨a.hierarchyCode, by simpa using a.hierarchy_leafGrading⟩, fun n hn => ?_⟩
-  exact singleton_bounds_of_pair (A := A) (B := B) a hB hAd hBd hAB hpoly hn
+  have hg : LeafGrading a.hierarchyCode 7 := by
+    simpa only [Nat.card_fin] using a.hierarchy_leafGrading
+  have counts := @singleton_bounds_of_pair (Fin 7) _ _ A B a hB hAd hBd hAB hpoly
+  exact ⟨⟨a.hierarchyCode, hg⟩, fun _ hn => counts hn⟩
 
 private def binaryHierarchy {j k : ℕ} (a : HierarchyClass j) (b : HierarchyClass k) :
     HierarchyClass (j + k) := by
