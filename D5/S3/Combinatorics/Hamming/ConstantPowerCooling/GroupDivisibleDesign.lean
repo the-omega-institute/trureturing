@@ -32,7 +32,7 @@ def IsSupportFamily {V I : Type*} [DecidableEq V]
   (∀ i (D : Finset V), D.card = t → ∃ A ∈ P i, Disjoint D A) ∧
   (∀ ⦃i j : I⦄, i ≠ j → ∀ A ∈ P i, ∀ B ∈ P j, (A ∩ B).card ≤ 1)
 
-private theorem design_blocks_inter_le_one {V : Type*} [DecidableEq V] {k g : ℕ}
+theorem design_blocks_inter_le_one {V : Type*} [DecidableEq V] {k g : ℕ}
     (G : GroupDivisibleDesign V k g) :
     ∀ ⦃A B : Finset V⦄, A ∈ G.blocks → B ∈ G.blocks → A ≠ B → (A ∩ B).card ≤ 1 := by
   intro A B hA hB hne
@@ -43,7 +43,7 @@ private theorem design_blocks_inter_le_one {V : Type*} [DecidableEq V] {k g : �
   obtain ⟨C, _, hC⟩ := G.cross_group (G.within_group A hA huA hvA huv)
   exact hne ((hC A ⟨hA, huA, hvA⟩).trans (hC B ⟨hB, huB, hvB⟩).symm)
 
-private theorem design_block_count {V : Type*} [Fintype V] [DecidableEq V]
+theorem design_block_count {V : Type*} [Fintype V] [DecidableEq V]
     {k g : ℕ} (G : GroupDivisibleDesign V k g) (hk : 2 ≤ k) :
     G.blocks.card = Fintype.card V * (Fintype.card V - g) / (k * (k - 1)) := by
   classical
@@ -110,7 +110,7 @@ private theorem wsubsets_deletion_of_block_size {V : Type*} [DecidableEq V]
     (Finset.card_le_card Finset.inter_subset_left).trans_eq hS
   omega
 
-private theorem block_support_family
+theorem block_support_family
     {V : Type*} [DecidableEq V]
     (blocks : Finset (Finset V)) (w t k : ℕ)
     (hblock : ∀ B ∈ blocks, B.card = k)
@@ -236,7 +236,7 @@ private noncomputable def design_of_matching_leave
     exact huv (Finset.card_le_one.mp hpair u (Finset.mem_inter.mpr ⟨huB, hui⟩)
       v (Finset.mem_inter.mpr ⟨hvB, hvi'⟩))
 
-private theorem even_strict_edge_threshold {w t : ℕ} (ht : 1 ≤ t)
+theorem even_strict_edge_threshold {w t : ℕ} (ht : 1 ≤ t)
     (hw : t + 3 < w) (heven : Even t) :
     (w + t) * (w + t) < 2 * AppendixA.B w t := by
   obtain ⟨s, hs⟩ := heven
