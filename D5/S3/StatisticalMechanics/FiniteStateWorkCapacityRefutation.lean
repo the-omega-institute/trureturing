@@ -11,6 +11,8 @@ module
 public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import Mathlib.Logic.Equiv.Prod
+public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import OmegaBuild.Commands
 
@@ -38,11 +40,12 @@ def blockRestriction [Fintype B] (K : Matrix (B × R) (B × R) ℝ) (b : B) :
 
 /-- Each other source block excludes the corresponding diagonal entry from the column sum. -/
 theorem blockRestriction_colSum_le [Fintype B] [Fintype R] [DecidableEq B]
-    [DecidableEq R] {K : Matrix (B × R) (B × R) ℝ}
-    (hK : K ∈ Matrix.colStochastic ℝ (B × R)) {δ : ℝ} (_hδ : 0 ≤ δ)
+    {K : Matrix (B × R) (B × R) ℝ}
+    (hK : letI := Classical.decEq R; K ∈ Matrix.colStochastic ℝ (B × R)) {δ : ℝ} (_hδ : 0 ≤ δ)
     (hdiag : ∀ z, δ ≤ K z z) (b : B) (v : R) :
     (∑ u : R, ∑ c : B, K (b, u) (c, v)) ≤
       (Fintype.card B : ℝ) - ((Fintype.card B : ℝ) - 1) * δ := by
+  let _ := Classical.decEq R
   have ⟨hnonneg, hsum⟩ := Matrix.mem_colStochastic_iff_sum.mp hK
   let f (c a : B) := ∑ u : R, K (a, u) (c, v)
   have htotal (c : B) : (∑ a : B, f c a) = 1 := by
@@ -343,7 +346,12 @@ private theorem transfer_nonneg_colSum [Nonempty R] (K : Matrix (B × R) (B × R
     change (∀ u v, 0 ≤ (A * T) u v) ∧
       ∀ v, (∑ u, (A * T) u v) ≤ bound ^ (tape.length + 1)
     have hA (u v : R) : 0 ≤ A u v := Finset.sum_nonneg fun c _ => hK.1 _ _
-    have hcol (v : R) : (∑ u, A u v) ≤ bound := blockRestriction_colSum_le hK hδ hdiag b v
+    have hcolumns : letI := Classical.decEq R; K ∈ Matrix.colStochastic ℝ (B × R) := by
+      have h := Matrix.mem_colStochastic_iff_sum.mp hK
+      let _ := Classical.decEq R
+      exact Matrix.mem_colStochastic_iff_sum.mpr h
+    have hcol (v : R) : (∑ u, A u v) ≤ bound :=
+      blockRestriction_colSum_le hcolumns hδ hdiag b v
     have hbound : 0 ≤ bound :=
       (Finset.sum_nonneg fun u _ => hA u (Classical.choice ‹Nonempty R›)).trans (hcol _)
     refine ⟨fun u v => Finset.sum_nonneg fun j _ => mul_nonneg (hA u j) (ih.1 j v),
@@ -425,6 +433,131 @@ theorem meanWork_le [Nonempty R] (stages : List (Ratchet (B × R))) (tape : List
   exact hJensen.trans hmoment
 
 end FixedEngine
+
+section HalfTime
+
+variable [Fintype X] [DecidableEq X]
+
+private theorem square_balance (Q : Cycle X)
+    (hQ : ∀ x y, Q.kernel x y * Real.exp (-Q.energy x) =
+      Q.kernel y x * Real.exp (-Q.energy y)) (x z : X) :
+    (Q.kernel * Q.kernel) x z * Real.exp (-Q.energy x) =
+      (Q.kernel * Q.kernel) z x * Real.exp (-Q.energy z) := by
+  simp only [Matrix.mul_apply, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro y _
+  calc
+    _ = (Q.kernel x y * Real.exp (-Q.energy x)) * Q.kernel y z := by ring
+    _ = Q.kernel y x * (Q.kernel y z * Real.exp (-Q.energy y)) := by
+      rw [hQ x y]
+      ring
+    _ = _ := by rw [hQ y z]; ring
+
+private def gibbsWeight (Q : Cycle X) (x : X) : ℝ :=
+  Real.exp (-Q.energy x) / ∑ y, Real.exp (-Q.energy y)
+
+variable [Nonempty X]
+
+private theorem gibbsWeight_pos (Q : Cycle X) (x : X) : 0 < gibbsWeight Q x :=
+  div_pos (Real.exp_pos _) (Finset.sum_pos (fun _ _ => Real.exp_pos _) Finset.univ_nonempty)
+
+private theorem gibbsWeight_le_square_diagonal (Q : Cycle X)
+    (hQ : ∀ x y, Q.kernel x y * Real.exp (-Q.energy x) =
+      Q.kernel y x * Real.exp (-Q.energy y)) (x : X) :
+    gibbsWeight Q x ≤ (Q.kernel * Q.kernel) x x := by
+  let g (y : X) := Real.exp (-Q.energy y)
+  have hg (y : X) : 0 < g y := Real.exp_pos _
+  have hCS := Finset.sq_sum_div_le_sum_sq_div Finset.univ (Q.kernel x)
+    (fun y _ => hg y)
+  rw [Matrix.sum_row_of_mem_rowStochastic Q.stochastic, one_pow] at hCS
+  have hterm (y : X) : Q.kernel x y * Q.kernel y x =
+      g x * (Q.kernel x y ^ 2 / g y) := by
+    rw [← mul_div_assoc]
+    apply (eq_div_iff (hg y).ne').2
+    calc
+      _ = Q.kernel x y * (Q.kernel y x * g y) := by ring
+      _ = _ := by
+        change Q.kernel x y * (Q.kernel y x * Real.exp (-Q.energy y)) = _
+        rw [← hQ x y]
+        change Q.kernel x y * (Q.kernel x y * g x) = _
+        ring
+  rw [Matrix.mul_apply, Finset.sum_congr rfl (fun y _ => hterm y), ← Finset.mul_sum]
+  change g x / (∑ y, g y) ≤ _
+  rw [← mul_one_div (g x) (∑ y, g y)]
+  exact mul_le_mul_of_nonneg_left hCS (hg x).le
+
+/-- Squaring the reversible half-time kernel gives a full-time endpoint ratchet with the
+minimum normalized Gibbs probability as its uniform diagonal floor. -/
+def Ratchet.ofHalfTime (Q : Cycle X)
+    (hQ : ∀ x y, Q.kernel x y * Real.exp (-Q.energy x) =
+      Q.kernel y x * Real.exp (-Q.energy y)) : Ratchet X := by
+  let masses := Finset.univ.image (gibbsWeight Q)
+  have hmasses : masses.Nonempty := Finset.univ_nonempty.image _
+  refine
+    { kernel := Q.kernel * Q.kernel
+      energy := Q.energy
+      stochastic := (Matrix.rowStochastic ℝ X).mul_mem Q.stochastic Q.stochastic
+      balance := square_balance Q hQ
+      floor := masses.min' hmasses
+      floor_pos := ?_
+      floor_le_diagonal := ?_ }
+  · obtain ⟨x, _, hx⟩ := Finset.mem_image.mp (Finset.min'_mem masses hmasses)
+    rw [← hx]
+    exact gibbsWeight_pos Q x
+  · intro x
+    exact (Finset.min'_le masses _ (Finset.mem_image_of_mem _ (Finset.mem_univ x))).trans
+      (gibbsWeight_le_square_diagonal Q hQ x)
+
+end HalfTime
+
+section ActiveMemory
+
+variable [Fintype B] [DecidableEq B] [Fintype R] [DecidableEq R]
+variable [Fintype X] [DecidableEq X] {Y : Type*} [Fintype Y] [DecidableEq Y]
+
+/-- Lift a ratchet on the active coordinates by fixing the inactive memory coordinates. -/
+def Ratchet.lift (stage : Ratchet X) (split : (B × R) ≃ X × Y) : Ratchet (B × R) where
+  kernel x y := if (split x).2 = (split y).2 then stage.kernel (split x).1 (split y).1 else 0
+  energy x := stage.energy (split x).1
+  stochastic := by
+    apply Matrix.mem_rowStochastic_iff_sum.mpr
+    constructor
+    · intro x y
+      split
+      · exact stage.stochastic.1 _ _
+      · exact le_rfl
+    · intro x
+      let f (v : X × Y) := if (split x).2 = v.2 then stage.kernel (split x).1 v.1 else 0
+      change (∑ y : B × R, f (split y)) = 1
+      rw [split.sum_comp f, Fintype.sum_prod_type]
+      simpa [f, eq_comm] using Matrix.sum_row_of_mem_rowStochastic stage.stochastic (split x).1
+  balance := by
+    intro x y
+    by_cases h : (split x).2 = (split y).2
+    · simpa [h] using stage.balance (split x).1 (split y).1
+    · simp [h, Ne.symm h]
+  floor := stage.floor
+  floor_pos := stage.floor_pos
+  floor_le_diagonal x := by simpa using stage.floor_le_diagonal (split x).1
+
+end ActiveMemory
+
+section LocalStages
+
+variable [Fintype B] [DecidableEq B] [Nonempty B] {L : ℕ} (S : Fin L → Type*)
+variable [∀ r, Fintype (S r)] [∀ r, DecidableEq (S r)] [∀ r, Nonempty (S r)]
+
+/-- The stage list in order, with each full-time local kernel acting only on its own memory. -/
+def localStages (Q : (r : Fin L) → Cycle (B × S r))
+    (hQ : ∀ r x y, (Q r).kernel x y * Real.exp (-(Q r).energy x) =
+      (Q r).kernel y x * Real.exp (-(Q r).energy y)) :
+    List (Ratchet (B × ((r : Fin L) → S r))) :=
+  (List.finRange L).map fun r =>
+    (Ratchet.ofHalfTime (Q r) (hQ r)).lift
+      ((Equiv.prodCongr (Equiv.refl B) (Equiv.piSplitAt r S)).trans
+        (Equiv.prodAssoc B (S r) ((j : { j // j ≠ r }) → S j)).symm)
+
+end LocalStages
 
 end
 
