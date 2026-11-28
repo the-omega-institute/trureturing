@@ -148,7 +148,7 @@ private lemma cube_root {n : ℕ} (A : (selfAdjoint.submodule ℝ (Matrix (Fin n
       CFC.rpow_rpow A.val (1/3) 3 (by norm_num) hA.isStrictlyPositive
     _ = A.val := by norm_num; exact CFC.rpow_one A.val hA.posSemidef.nonneg
 
-private lemma positive_open (n : ℕ) : IsOpen {A : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) | A.val.PosDef} :=
+lemma positive_open (n : ℕ) : IsOpen {A : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) | A.val.PosDef} :=
   D5.S3.Geometry.AlphaGeometry.HermitianDensityCoordinates.hermitian_posdef_open n
 
 private lemma cube_hasStrictFDerivAt_equiv {n : ℕ} (Y : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) (hY : Y.val.PosDef) :
@@ -189,7 +189,7 @@ private lemma rho_contDiff (n : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (@rho n) := b
   unfold rho
   fun_prop
 
-private lemma rhoH_contDiff (n : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (@rhoH n) :=
+lemma rhoH_contDiff (n : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (@rhoH n) :=
   ((selfAdjointPartL ℝ (Matrix (Fin n) (Fin n) ℂ))).contDiff.comp (rho_contDiff n)
 
 set_option backward.isDefEq.respectTransparency false
@@ -198,7 +198,7 @@ set_option maxHeartbeats 1000000
 private def rhoLinearMap (n : ℕ) : (Fin (n ^ 2 - 1) → ℝ) →ₗ[ℝ] (Matrix (Fin n) (Fin n) ℂ) :=
   ∑ k, (LinearMap.proj k).smulRight (G n k)
 
-private def rhoLinear (n : ℕ) : (Fin (n ^ 2 - 1) → ℝ) →L[ℝ] (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) :=
+def rhoLinear (n : ℕ) : (Fin (n ^ 2 - 1) → ℝ) →L[ℝ] (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) :=
   ((selfAdjointPartL ℝ (Matrix (Fin n) (Fin n) ℂ))).comp (rhoLinearMap n).toContinuousLinearMap
 
 private lemma rhoH_affine {n : ℕ} (x : (Fin (n ^ 2 - 1) → ℝ)) : rhoH x = rhoH 0 + rhoLinear n x := by
@@ -210,13 +210,13 @@ private lemma rhoH_affine {n : ℕ} (x : (Fin (n ^ 2 - 1) → ℝ)) : rhoH x = r
   rw [he]
   simp (config := { congrConsts := false }) [rho, map_add]
 
-private lemma rhoH_hasFDerivAt {n : ℕ} (x : (Fin (n ^ 2 - 1) → ℝ)) : HasFDerivAt rhoH (rhoLinear n) x := by
+lemma rhoH_hasFDerivAt {n : ℕ} (x : (Fin (n ^ 2 - 1) → ℝ)) : HasFDerivAt rhoH (rhoLinear n) x := by
   have hp := (rhoLinear n).hasFDerivAt (x := x) |>.const_add (rhoH 0)
   convert hp using 1 <;> try rfl
   funext t
   exact rhoH_affine t
 
-private lemma rhoLinear_injective {n : ℕ} (hn : 0 < n) : Function.Injective (rhoLinear n) := by
+lemma rhoLinear_injective {n : ℕ} (hn : 0 < n) : Function.Injective (rhoLinear n) := by
   intro x y he
   have hr : rhoH x = rhoH y := (rhoH_affine x).trans ((congrArg (fun V : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)) => rhoH 0 + V) he).trans (rhoH_affine y).symm)
   have hm : rho x = rho y := by simpa only [rhoH_val] using congrArg Subtype.val hr
@@ -391,7 +391,7 @@ private lemma trace_quartic_variation {n : ℕ} (Y V : (Matrix (Fin n) (Fin n) �
   rw [h1,h2,h3,h4]
   ring
 
-private lemma S4_hasFDerivAt {n : ℕ} (Y : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) : HasFDerivAt S4 (DS4 Y) Y := by
+lemma S4_hasFDerivAt {n : ℕ} (Y : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) : HasFDerivAt S4 (DS4 Y) Y := by
   have hp := (((Complex.reCLM.comp (Matrix.traceLinearMap (Fin n) ℝ ℂ).toContinuousLinearMap)).comp ((selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))).subtypeL).hasFDerivAt.comp Y
     ((square_hasFDerivAt (square Y)).comp Y (square_hasFDerivAt Y))
   convert hp using 1 <;> try rfl
