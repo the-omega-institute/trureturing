@@ -35,6 +35,7 @@ namespace Omega.Combinatorics.Graph.SeymourSharpness
 
 universe u v
 
+/-- First and exact second neighborhoods are disjoint and both exclude the root. -/
 theorem neighborhood_capacity {V : Type*} [Finite V]
     (A : V → V → Prop) (hA : ∀ ⦃a b⦄, A a b → ¬ A b a) (a : V) :
     outDegree A a + secondDegree A a + 1 ≤ Nat.card V := by

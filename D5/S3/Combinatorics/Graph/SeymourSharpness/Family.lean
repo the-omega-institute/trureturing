@@ -63,6 +63,7 @@ theorem family_sharpness (q r : ℕ) [NeZero q] :
         constructor
         · rintro ⟨t,ht,htm,he⟩
           have : t = 1 := by omega
+          change j = i + 1
           simpa only [this,Function.iterate_one] using he
         · intro he
           exact ⟨1,by omega,by omega,he⟩
@@ -79,7 +80,7 @@ theorem family_sharpness (q r : ℕ) [NeZero q] :
       obtain ⟨k,w,hk,hwalk,hgood⟩ := mstep_minimum_root_bound
         (fun i : Block r => i + 1) 1 (by omega) (internal q r) hn
         (fun _ => inferInstance) hA hbalance v.1 v.2 (by
-          simpa only [hwindow] using hmin)
+          simpa only [hwindow,family,Sigma.eta] using hmin)
       rw [hwindow] at hk hwalk hgood
       simp only [Nat.sub_self,Nat.sub_zero] at hk
       have hint : outDegree (internal q r v.1) v.2 = 0 := by

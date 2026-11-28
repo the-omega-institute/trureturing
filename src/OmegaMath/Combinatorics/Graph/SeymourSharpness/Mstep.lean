@@ -10,7 +10,17 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 Finite windows of a successor orbit define complete cross edges between
 dependent finite fibers. No return through twice the window length separates
 the first and exact second windows, without injectivity of the successor or
-finiteness of its index type.
+finiteness of its index type. The actual first and exact second degrees are
+the internal degrees plus the corresponding sums of fiber sizes.
+
+For a minimum root of degree delta and internal degree d, put tau = sigma^m.
+If all reachable endpoints through T are bad, the successive window sums S_j
+satisfy S_j + j <= S_0. A vertex of the last fiber of S_T has internal degree e;
+internal capacity and the other nonempty fibers give 2e + m <= S_T, while
+minimality gives delta <= e + S_(T+1). These imply
+3(T + d) + m + 2 <= delta. Taking T = ((delta - (m-1))/3) - d contradicts
+natural floor division, including both truncated subtractions. All counts,
+minimum comparisons, endpoint predicates and walks concern the same graph.
 -/
 
 @[expose] public section
