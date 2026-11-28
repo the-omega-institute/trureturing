@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import io
+import math
 import json
 import os
 from pathlib import Path
@@ -73,18 +74,47 @@ class Schedule:
             if not valid_ids(dependencies, lambda key: isinstance(key, str) and key in known):
                 raise ValueError("physical plan omits a compiler prerequisite")
 
-    def take(self, unit_size, shard_size):
+        self.successors = {key: [] for key in keys}
+        for child in keys:
+            for parent in self.units[child]["deps"]:
+                if parent in self.successors:
+                    self.successors[parent].append(child)
+
+    def take(self, unit_size, shard_size, slots=None):
         ready = sorted(n for n in self.lanes if self.done.issuperset(self.lane_units[str(n)]))
         if ready:
             selected = ready[:shard_size]
             self.lanes.difference_update(selected)
             return "shards", selected
-        ready = (key for key in self.waiting if self.done.issuperset(self.units[key]["deps"]))
-        selected = sorted(ready, key=lambda key: (-self.units[key]["rank"], key))[:unit_size]
-        if selected:
-            self.waiting.difference_update(selected)
-            return "units", selected
-        return None
+        ready = sorted((key for key in self.waiting if self.done.issuperset(self.units[key]["deps"])),
+                       key=lambda key: (-self.units[key]["rank"], key))
+        if not ready:
+            return None
+        # Spread the ready frontier across the runners useful for the remaining work.
+        # Independent leaves can share setup, while a narrow frontier can start immediately.
+        runners = math.ceil(len(self.waiting) / unit_size)
+        if slots is not None:
+            runners = min(runners, slots)
+        # Amortize setup over at least half a batch when enough work is ready.
+        # Continue an unbranched dependency path up to the full batch size.
+        target = min(unit_size, max((unit_size + 1) // 2, math.ceil(len(ready) / runners)))
+        selected = []
+        available = self.done.copy()
+        for root in ready:
+            key = root
+            while True:
+                selected.append(key)
+                available.add(key)
+                children = self.successors[key]
+                if len(selected) == unit_size or len(children) != 1:
+                    break
+                key = children[0]
+                if key not in self.waiting or key in available or not available.issuperset(self.units[key]["deps"]):
+                    break
+            if len(selected) >= target:
+                break
+        self.waiting.difference_update(selected)
+        return "units", selected
 
     def accept(self, phase, assignment, result):
         if phase == "shards":
@@ -225,7 +255,8 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
         for _ in range(20):
             if maximum is not None and len(active) >= maximum:
                 break
-            assignment = schedule.take(unit_size, shard_size)
+            slots = None if maximum is None else maximum - len(active)
+            assignment = schedule.take(unit_size, shard_size, slots)
             if not assignment:
                 break
             phase, values = assignment
@@ -301,7 +332,7 @@ def main():
     parser.add_argument("--directory", type=Path)
     parser.add_argument("--pending", type=Path)
     parser.add_argument("--max-active", type=positive)
-    parser.add_argument("--units-per-batch", type=positive, default=1)
+    parser.add_argument("--units-per-batch", type=positive, default=8)
     parser.add_argument("--shards-per-batch", type=positive, default=1)
     args = parser.parse_args()
     if args.prepare_only:
