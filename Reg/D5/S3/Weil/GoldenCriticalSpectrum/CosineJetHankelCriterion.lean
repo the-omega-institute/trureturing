@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Weil.GoldenCriticalSpectrum.CosineJetHankelCriterion
 import Reg.Support.DependentFamily
 
+/-! Readout sensitivity for paired cosine and scale-jet positivity. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -76,7 +78,8 @@ def family : Registration arena (type_of% @cosine_jet_hankel_iff_critical_or_rea
       refine ⟨rejected i, ?_, rfl, rejected_law i⟩
       intro j hj
       funext d M
-      simp [actual, rejected, realize, hj]
+      change M.PosSemidef = (if j = i then False else M.PosSemidef)
+      rw [if_neg hj]
     · intro e
       exact nomatch e
   dependence := dependence
@@ -95,7 +98,8 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     realization := .source arena ⟨family⟩
     correspondence := { stage := .evidence, objectStage := .evidence }
     bundleNonempty := .absent
-    readout := some (DependentFamily.realize arena.signature
+    readout := some (_root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily.realize
+      arena.signature
       family.actual.readout family.actual.anchor)
     variation := .absent
     sensitivity := .absent
