@@ -2,7 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { latestSeed, migrateSeed, selectSeed } from './legacy-seed.mjs';
 import { createReadStream } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -726,9 +726,35 @@ async function runModuleCache() {
     }
   }
   try {
-    execFileSync('python3', ['-B', tool, ...args], {
-      stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
+    const reportPromotion = operation === 'module-promote' && kind === 'compiler';
+    const output = execFileSync('python3', ['-B', tool, ...args], {
+      stdio: reportPromotion ? ['inherit', 'pipe', 'inherit'] : 'inherit',
+      env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
     });
+    if (reportPromotion) {
+      process.stdout.write(output);
+      let result;
+      try {
+        result = JSON.parse(output.toString().trim().split('\n').at(-1));
+      } catch {
+        console.warn('No compiler promotion status was reported.');
+        return;
+      }
+      if (result?.version !== process.env.INPUT_VERSION || !['published', 'superseded'].includes(result.status)) {
+        console.warn('Unrecognized compiler promotion status.');
+        return;
+      }
+      const message = result.status === 'published' ? 'Compiler cache release published and verified (100%).'
+        : 'A newer compiler cache release superseded this version.';
+      console.log(message);
+      if (process.env.GITHUB_STEP_SUMMARY) {
+        try {
+          await appendFile(process.env.GITHUB_STEP_SUMMARY, message + '\n');
+        } catch (error) {
+          console.warn('Could not write the compiler cache job summary:', error.message);
+        }
+      }
+    }
   } catch (error) {
     if (operation !== 'restore-published' || error.status !== 3 || process.env.INPUT_VERSION) throw error;
     console.log('No published module cache yet. Continuing with the local Lean build.');
