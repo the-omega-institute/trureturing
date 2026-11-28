@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Analytic/Bessel/SharpSteinIncrement.claim`
 
 *Commentary.*
 
-Prove the observed $sup_{j}[G(j+1)/\nu+F(j-1)/(j(j+k))]=(1+o(1))/\nu$ with the explicit analogue of $(1-e^{-\lambda})$, sharpening the constant $3$ in $\Lambda_{k,\nu}$.
+Prove the observed $\operatorname{sup}_{j}[G(j+1)/\nu+F(j-1)/(j(j+k))]=(1+o(1))/\nu$ with the explicit analogue of $(1-e^{-\lambda})$, sharpening the constant $3$ in $\Lambda_{k,\nu}$.
 
 Let k be a nonnegative integer and ν a positive real. Normalize the weights νⁱ/(i!(i+k)!) by their sum over i ≥ 0 to obtain pᵢ. For j ≥ 1, the strict prefix below j is the source’s F(j−1) and the tail starting at j+1 is G(j+1). The centered solution at n+1 divides the prefix sum of indicator masses minus the corresponding prefix mass times the whole indicator mass by νpₙ.
 
