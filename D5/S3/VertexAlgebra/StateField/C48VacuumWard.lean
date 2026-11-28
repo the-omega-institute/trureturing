@@ -7,6 +7,7 @@
    digest: The Virasoro vacuum Ward calculation for grade-three one-point traces at c=48. -/
 
 import D5.S3.VertexAlgebra.StateField.C48LowerPairTrace
+import D5.S3.VertexAlgebra.StateField.SkewSymmetry
 import Mathlib.Data.Set.Finite.List
 import Mathlib.Tactic.FinCases
 
@@ -291,7 +292,7 @@ theorem finiteDimensional_descendantLevel (F : StateFieldVertexAlgebra V) (ω x 
     ⟨r.toNat, by omega⟩
   have h (r : ℤ) (hr : r ∈ rs) : 0 < r ∧ r ≤ d :=
     ⟨hrs r hr, hsum ▸ hentry r hr⟩
-  refine ⟨rs.pmap lift h, by simp only [Set.mem_setOf_eq, List.length_pmap]; omega, ?_⟩
+  refine ⟨rs.pmap lift h, by simp only [Set.mem_ofPred_eq, List.length_pmap]; omega, ?_⟩
   apply congrArg (descendant F ω x)
   rw [List.map_pmap]
   calc
@@ -561,8 +562,8 @@ theorem vacuumWord_zero_mode_on_primary {ω x : V}
     have hx := descendantLevel_word (F := F) (ω := ω) (x := x) [] (by simp)
     change x ∈ descendantLevel F ω x 0 at hx
     have above (j : ℤ) (hj : rs.sum ≤ j) : μ j (vacuumWord F ω rs) x = 0 := by
-      have mem := vacuumWord_mode_mem_descendantLevel vir highest (h := 3) (by simpa only [Int.cast_ofNat] using weight)
-        rs 0 j hx
+      have mem := vacuumWord_mode_mem_descendantLevel vir highest (h := 3)
+        (by simpa only [Int.cast_ofNat] using weight) rs 0 j hx
       have low := descendantLevel_nonpositive (by omega) mem
       have neg : (0 : ℤ) + rs.sum - j - 1 ≠ 0 := by omega
       simpa [neg, show rs.sum - j - 1 ≠ 0 by omega] using low
@@ -597,30 +598,189 @@ theorem vacuumWord_trace_grade_three {G : Grading F} {ω : V}
     (highest : ∀ (p : P) (m : ℤ), 0 < m → μ (m + 1) ω (iP p) = 0)
     (weightThree : ∀ p : P, μ 1 ω (iP p) = (3 : ℂ) • iP p)
     (rs : List ℤ) (valid : ∀ r ∈ rs, 1 < r)
-    (hw : vacuumWord F ω rs ∈ G.grade rs.sum) (c : ℂ)
-    (vacuumAction : μ (rs.sum - 1) (vacuumWord F ω rs) (μ (-2) ω F.vacuum) =
-      c • μ (-2) ω F.vacuum) :
+    (hw : vacuumWord F ω rs ∈ G.grade rs.sum) :
     LinearMap.trace ℂ (G.grade 3) (G.modeBlock hw 3 3) =
-      c + (Module.finrank ℂ P : ℂ) * (primaryEigenvalue rs : ℂ) := by
-  let a : ℂ := (primaryEigenvalue rs : ℂ)
-  have diag : e.symm.conj (G.modeBlock hw 3 3) =
-      LinearMap.prodMap (a • LinearMap.id) (c • LinearMap.id) := by
+      (e.symm (G.modeBlock hw 3 3 (e (0, 1)))).2 +
+        (Module.finrank ℂ P : ℂ) * (primaryEigenvalue rs : ℂ) := by
+  let a := (primaryEigenvalue rs : ℂ)
+  let T := e.symm.conj (G.modeBlock hw 3 3)
+  let v := T (0, 1)
+  have primary (p : P) : T (p, 0) = (a • p, 0) := by
+    apply e.injective
+    dsimp only [T, LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.symm_symm,
+      LinearEquiv.coe_coe]
+    rw [e.apply_symm_apply]
+    apply Subtype.ext
+    change μ (rs.sum + 3 - 3 - 1) (vacuumWord F ω rs) (e (p, 0)) =
+      (e (a • p, 0) : V)
+    rw [add_sub_cancel_right, coords, coords]
+    simp only [zero_smul, add_zero, map_smul]
+    exact vacuumWord_zero_mode_on_primary vir translate (highest p) (weightThree p) rs valid
+  have matrix : T = LinearMap.prodMap (a • LinearMap.id) (v.2 • LinearMap.id) +
+      (LinearMap.snd ℂ P ℂ).smulRight (v.1, (0 : ℂ)) := by
     apply LinearMap.ext
     intro z
-    apply e.injective
-    rw [LinearEquiv.conj_apply]
-    simp only [LinearMap.comp_apply, LinearEquiv.symm_symm, LinearEquiv.coe_coe, e.apply_symm_apply]
-    apply Subtype.ext
-    change μ (rs.sum + 3 - 3 - 1) (vacuumWord F ω rs) (e z) =
-      (e (a • z.1, c • z.2) : V)
-    rw [add_sub_cancel_right, coords, map_add, map_smul, vacuumAction,
-      vacuumWord_zero_mode_on_primary vir translate (highest z.1) (weightThree z.1) rs valid,
-      coords, map_smul, smul_smul, smul_eq_mul, mul_comm z.2 c]
-  rw [← LinearMap.trace_conj' (G.modeBlock hw 3 3) e.symm, diag, LinearMap.trace_prodMap',
+    have split : z = (z.1, (0 : ℂ)) + z.2 • ((0 : P), (1 : ℂ)) := by
+      ext <;> simp
+    conv_lhs => rw [split, map_add, map_smul, primary]
+    change (a • z.1, (0 : ℂ)) + z.2 • v =
+      (a • z.1, v.2 * z.2) + z.2 • (v.1, (0 : ℂ))
+    ext <;> simp [mul_comm v.2]
+  rw [← LinearMap.trace_conj' (G.modeBlock hw 3 3) e.symm, show e.symm.conj _ = T from rfl,
+    matrix, map_add, LinearMap.trace_prodMap', LinearMap.trace_smulRight,
     map_smul, map_smul, LinearMap.trace_id, LinearMap.trace_id, Module.finrank_self,
     Nat.cast_one, smul_eq_mul, smul_eq_mul, mul_one]
-  dsimp [a]
+  change a * (Module.finrank ℂ P : ℂ) + v.2 + 0 =
+    v.2 + (Module.finrank ℂ P : ℂ) * a
   ring
+
+private theorem vacuum_descendant_mode (ω u : V) (n : ℤ) (hn : 1 ≤ n) :
+    μ n (μ (-2) ω F.vacuum) u = -(n : ℂ) • μ (n - 1) ω u := by
+  classical
+  have binom (i : ℕ) : (-1 : ℂ)^i * integerBinomial (-2) i = (i : ℂ) + 1 := by
+    rw [integerBinomial, Ring.choose_neg', Ring.multichoose_two]
+    simp only [Units.smul_def, zsmul_eq_mul, Int.cast_mul, Int.cast_negOnePow_natCast,
+      Int.cast_add, Int.cast_natCast, Int.cast_pow, Int.cast_neg, Int.cast_one]
+    rw [← mul_assoc, ← mul_pow]
+    norm_num
+  rw [borcherds_iterate_zero]
+  have first (i : ℕ) : μ (n + i) F.vacuum u = 0 := by
+    rw [vacuum_mode_apply]
+    simp [show n + (i : ℤ) ≠ -1 by omega]
+  simp_rw [binom, first, map_zero, zero_sub, vacuum_mode_apply]
+  let k := (n - 1).toNat
+  rw [finsum_eq_single _ k]
+  · have hk : (k : ℤ) = n - 1 := by dsimp [k]; omega
+    simp only [hk, show n + (-2) - (n - 1) = -1 by omega, ↓reduceIte,
+      epsilon, show (-1 : ℂ) ^ (-2 : ℤ) = 1 by norm_num, one_smul, smul_neg]
+    have scalar : (k : ℂ) + 1 = (n : ℂ) := by exact_mod_cast (show (k : ℤ) + 1 = n by omega)
+    rw [scalar]
+    simp [neg_smul]
+  · intro i hi
+    have term : n + (-2) - (i : ℤ) ≠ -1 := by
+      intro h
+      apply hi
+      dsimp [k]
+      omega
+    simp [term]
+
+/-- Skew symmetry reduces the zero mode on `L₋₃1` to two positive
+Virasoro modes when grade one vanishes and grade zero is the vacuum line. -/
+theorem zero_mode_on_vacuum_descendant {G : Grading F} {ω u : V} {w : ℤ}
+    (homega : ω ∈ G.grade 2) (hu : u ∈ G.grade w) (hw : 4 ≤ w)
+    (gradeOne : G.grade 1 = ⊥) (gradeZero : G.grade 0 = Submodule.span ℂ {F.vacuum}) :
+    μ (w - 1) u (μ (-2) ω F.vacuum) =
+      epsilon w • (-(w - 1 : ℤ) : ℂ) • μ (w - 2) ω u +
+        epsilon w • (w : ℂ) • F.translation (μ (w - 1) ω u) := by
+  classical
+  have h := ((SkewSymmetry.skew_symmetry F u (μ (-2) ω F.vacuum)).1 (w - 1)).2
+  change μ (w - 1) u (μ (-2) ω F.vacuum) =
+    ∑ᶠ i : ℕ, (((-1 : ℂ) ^ (w - 1 + i + 1)) / (i.factorial : ℂ)) •
+      (F.translation ^ i) (μ (w - 1 + i) (μ (-2) ω F.vacuum) u) at h
+  have coefficient (i : ℕ) :
+      μ (w - 1 + i) (μ (-2) ω F.vacuum) u =
+        -((w - 1 + (i : ℤ) : ℤ) : ℂ) • μ (w - 2 + i) ω u := by
+    rw [vacuum_descendant_mode _ _ _ (by omega),
+      show w - 1 + (i : ℤ) - 1 = w - 2 + i by omega]
+  simp_rw [coefficient] at h
+  rw [finsum_eq_sum_of_support_subset (s := Finset.range 2)] at h
+  · rw [h]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.cast_zero,
+      Nat.cast_one, Nat.factorial_zero, Nat.factorial_one, div_one, add_zero, pow_zero,
+      pow_one, Module.End.one_apply, map_smul, epsilon, sub_add_cancel]
+    rw [show w - 2 + 1 = w - 1 by omega,
+      zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), zpow_one]
+    simp [smul_smul]
+  · intro i hi
+    refine Finset.mem_range.mpr (Nat.lt_of_not_ge fun h₂ => hi ?_)
+    dsimp only
+    have hgrade := G.mode_mem homega hu (w - 2 + i)
+    rw [show (2 : ℤ) + w - (w - 2 + (i : ℤ)) - 1 = 3 - i by omega] at hgrade
+    rcases lt_trichotomy i 3 with hlo | rfl | hhi
+    · have heq : i = 2 := by omega
+      subst i
+      change μ (w - 2 + 2) ω u ∈ G.grade 1 at hgrade
+      rw [gradeOne, Submodule.mem_bot] at hgrade
+      norm_num only [Nat.cast_ofNat]
+      rw [hgrade, smul_zero, map_zero, smul_zero]
+    · change μ (w - 2 + 3) ω u ∈ G.grade 0 at hgrade
+      rw [gradeZero, Submodule.mem_span_singleton] at hgrade
+      norm_num only [Nat.cast_ofNat]
+      obtain ⟨c, hc⟩ := hgrade
+      have ht : (F.translation ^ (3 : ℕ)) F.vacuum = 0 := by
+        rw [show (3 : ℕ) = 2 + 1 by decide, pow_succ, Module.End.mul_apply,
+          F.translation_vacuum, map_zero]
+      rw [← hc, map_smul, map_smul, ht, smul_zero, smul_zero, smul_zero]
+    · rw [G.negative _ (by omega), Submodule.mem_bot] at hgrade
+      rw [hgrade, smul_zero, map_zero, smul_zero]
+
+private theorem vacuum_descendant_ward_readout {G : Grading F} {ω u : V} {w : ℤ}
+    (homega : ω ∈ G.grade 2) (hu : u ∈ G.grade w) (hw : 4 ≤ w)
+    (gradeOne : G.grade 1 = ⊥) (gradeZero : G.grade 0 = Submodule.span ℂ {F.vacuum})
+    (translate : F.translation = μ 0 ω)
+    (vir : ∀ (m n : ℤ) (y : V),
+      μ (m + 1) ω (μ (n + 1) ω y) =
+        μ (n + 1) ω (μ (m + 1) ω y) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω y + (central m n : ℂ) • y)
+    (γ : V →ₗ[ℂ] ℂ) :
+    γ (μ 4 ω (μ (w - 1) u (μ (-2) ω F.vacuum))) / 96 =
+      epsilon w * (-(w - 1 : ℤ) : ℂ) * γ (μ 4 ω (μ (w - 2) ω u)) / 96 +
+        epsilon w * (w : ℂ) * γ (μ 3 ω (μ (w - 1) ω u)) / 24 := by
+  let y := μ (w - 1) ω u
+  have hy : y ∈ G.grade 2 := by
+    simpa only [show (2 : ℤ) + w - (w - 1) - 1 = 2 by omega] using
+      G.mode_mem homega hu (w - 1)
+  have down := G.mode_mem homega hy 4
+  have hz : μ 4 ω y = 0 := by
+    rwa [show (2 : ℤ) + 2 - 4 - 1 = -1 by decide, G.negative _ (by decide),
+      Submodule.mem_bot] at down
+  have move : μ 4 ω (F.translation y) = (4 : ℂ) • μ 3 ω y := by
+    rw [translate]
+    have step := vir 3 (-1) y
+    norm_num [central] at step
+    simpa [hz] using step
+  rw [zero_mode_on_vacuum_descendant homega hu hw gradeOne gradeZero]
+  simp only [y] at move
+  simp only [map_add, map_smul, move, smul_eq_mul]
+  ring
+
+/-- The vacuum diagonal entry of a weight-`w` zero mode on grade three is
+the two-row Ward readout given by skew symmetry. -/
+theorem zero_mode_vacuum_coordinate {G : Grading F} {ω u : V} {w : ℤ}
+    {P : Type*} [AddCommGroup P] [Module ℂ P]
+    (iP : P →ₗ[ℂ] V) (e : (P × ℂ) ≃ₗ[ℂ] G.grade 3)
+    (coords : ∀ z : P × ℂ, (e z : V) = iP z.1 + z.2 • μ (-2) ω F.vacuum)
+    (highest : ∀ p : P, μ 4 ω (iP p) = 0)
+    (homega : ω ∈ G.grade 2) (hu : u ∈ G.grade w) (hw : 4 ≤ w)
+    (gradeOne : G.grade 1 = ⊥) (gradeZero : G.grade 0 = Submodule.span ℂ {F.vacuum})
+    (translate : F.translation = μ 0 ω)
+    (vir : ∀ (m n : ℤ) (y : V),
+      μ (m + 1) ω (μ (n + 1) ω y) =
+        μ (n + 1) ω (μ (m + 1) ω y) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω y + (central m n : ℂ) • y)
+    (γ : V →ₗ[ℂ] ℂ) (norm : γ F.vacuum = 1) :
+    (e.symm (G.modeBlock hu 3 3 (e (0, 1)))).2 =
+      epsilon w * (-(w - 1 : ℤ) : ℂ) * γ (μ 4 ω (μ (w - 2) ω u)) / 96 +
+        epsilon w * (w : ℂ) * γ (μ 3 ω (μ (w - 1) ω u)) / 24 := by
+  let v := G.modeBlock hu 3 3 (e (0, 1))
+  have v_apply : (v : V) = μ (w - 1) u (μ (-2) ω F.vacuum) := by
+    change μ (w + 3 - 3 - 1) u (e (0, 1)) = _
+    rw [add_sub_cancel_right, coords]
+    simp
+  have t0 : μ 4 ω (μ (-2) ω F.vacuum) = (96 : ℂ) • F.vacuum := by
+    have step := vir 3 (-3) F.vacuum
+    norm_num [central] at step
+    have a : μ 4 ω F.vacuum = 0 := F.creativity ω 4 (by decide)
+    have b : μ 1 ω F.vacuum = 0 := F.creativity ω 1 (by decide)
+    simpa [a, b] using step
+  have read (z : P × ℂ) : γ (μ 4 ω (e z)) / 96 = z.2 := by
+    rw [coords, map_add, highest, zero_add, map_smul, t0, map_smul, map_smul, norm]
+    simp only [smul_eq_mul, mul_one]
+    ring
+  have equality := read (e.symm v)
+  rw [LinearEquiv.apply_symm_apply, v_apply] at equality
+  exact equality.symm.trans
+    (vacuum_descendant_ward_readout homega hu hw gradeOne gradeZero translate vir γ)
 
 def weight (block : Fin 7) : ℤ := (block.val : ℤ) + 4
 
@@ -634,6 +794,38 @@ def vacuumDual (w : ℤ) : List (ℚ × List ℤ) :=
     else if w = 5 then [(first, [3, 2]), (first, [5])]
     else [(first, [w - 3, 3])]
   firstRows ++ [(second, [w - 2, 2])]
+
+private theorem vacuumDual_eq_readout {G : Grading F} {ω u : V} {w : ℤ}
+    (homega : ω ∈ G.grade 2) (hu : u ∈ G.grade w) (hw : 4 ≤ w)
+    (gradeOne : G.grade 1 = ⊥)
+    (vir : ∀ (m n : ℤ) (y : V),
+      μ (m + 1) ω (μ (n + 1) ω y) =
+        μ (n + 1) ω (μ (m + 1) ω y) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω y + (central m n : ℂ) • y)
+    (γ : V →ₗ[ℂ] ℂ) :
+    ((vacuumDual w).map (fun (d, rs) => (d : ℂ) * γ (positiveWord F ω rs u))).sum =
+      epsilon w * (-(w - 1 : ℤ) : ℂ) * γ (μ 4 ω (μ (w - 2) ω u)) / 96 +
+        epsilon w * (w : ℂ) * γ (μ 3 ω (μ (w - 1) ω u)) / 24 := by
+  have eps : epsilon w = (if w % 2 = 0 then 1 else -1 : ℂ) := by
+    simp [epsilon, neg_one_zpow_eq_ite, Int.even_iff]
+  rcases eq_or_ne w 4 with rfl | h4
+  · have hz : μ 4 ω u = 0 := by
+      have h := G.mode_mem homega hu 4
+      norm_num at h
+      rwa [gradeOne, Submodule.mem_bot] at h
+    have step := vir 3 1 u
+    norm_num [central] at step
+    simp only [hz, map_zero, zero_add] at step
+    simp [vacuumDual, positiveWord, epsilon, step, smul_eq_mul]
+    ring
+  rcases eq_or_ne w 5 with rfl | h5
+  · have step := vir 3 2 u
+    norm_num [central] at step
+    simp [vacuumDual, positiveWord, epsilon, step]
+    ring
+  simp [vacuumDual, h4, h5, positiveWord, eps,
+    show w - 3 + 1 = w - 2 by omega, show w - 2 + 1 = w - 1 by omega]
+  split_ifs <;> push_cast <;> ring
 
 /-- The grade-three trace functional, represented as a sum of positive-mode
 vacuum pairings. -/
@@ -670,6 +862,45 @@ private theorem word_valid (block : Fin 7) (p : Fin (words block).length) :
     (word block p).all (fun r => decide (1 < r)) = true := by
   revert block p
   decide +kernel
+
+private theorem word_weight (block : Fin 7) (q : Fin (words block).length) :
+    (word block q).sum = weight block := by
+  revert block q
+  decide +kernel
+
+/-- The ordinary grade-three zero-mode trace of each certificate word,
+with the vacuum diagonal from skew symmetry and the primary diagonal from
+Borcherds. -/
+theorem certificate_wordTrace {G : Grading F} {ω : V}
+    {P : Type*} [AddCommGroup P] [Module ℂ P] [FiniteDimensional ℂ P]
+    (iP : P →ₗ[ℂ] V) (e : (P × ℂ) ≃ₗ[ℂ] G.grade 3)
+    (coords : ∀ z : P × ℂ, (e z : V) = iP z.1 + z.2 • μ (-2) ω F.vacuum)
+    (dim : Module.finrank ℂ P = 42987519)
+    (vir : ∀ (m n : ℤ) (y : V),
+      μ (m + 1) ω (μ (n + 1) ω y) =
+        μ (n + 1) ω (μ (m + 1) ω y) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω y + (central m n : ℂ) • y)
+    (translate : F.translation = μ 0 ω)
+    (highest : ∀ (p : P) (m : ℤ), 0 < m → μ (m + 1) ω (iP p) = 0)
+    (weightThree : ∀ p : P, μ 1 ω (iP p) = (3 : ℂ) • iP p)
+    (homega : ω ∈ G.grade 2)
+    (gradeOne : G.grade 1 = ⊥) (gradeZero : G.grade 0 = Submodule.span ℂ {F.vacuum})
+    (γ : V →ₗ[ℂ] ℂ) (norm : γ F.vacuum = 1)
+    (block : Fin 7) (q : Fin (words block).length)
+    (hu : vacuumWord F ω (word block q) ∈ G.grade (word block q).sum) :
+    LinearMap.trace ℂ (G.grade 3) (G.modeBlock hu 3 3) =
+      ((vacuumDual (weight block)).map (fun (d, rs) =>
+        (d : ℂ) * γ (positiveWord F ω rs (vacuumWord F ω (word block q))))).sum +
+        42987519 * (primaryEigenvalue (word block q) : ℂ) := by
+  have valid : ∀ r ∈ word block q, 1 < r := by
+    simpa only [List.all_eq_true, decide_eq_true_eq] using word_valid block q
+  have hsum : (word block q).sum = weight block := word_weight block q
+  have hw : 4 ≤ (word block q).sum := by rw [hsum, weight]; omega
+  rw [vacuumWord_trace_grade_three iP e coords vir translate highest weightThree _ valid hu, dim,
+    zero_mode_vacuum_coordinate iP e coords (fun p => highest p 3 (by decide))
+      homega hu hw gradeOne gradeZero translate vir γ norm,
+    ← vacuumDual_eq_readout homega hu hw gradeOne vir γ, hsum]
+  rfl
 
 private theorem row_weights (block : Fin 7) :
     (traceDual block).all (fun row =>
@@ -780,7 +1011,8 @@ end Certificate
 run_cmd do
   for name in [``finiteDimensional_descendantLevel, ``virasoro_mode_mem_descendantLevel,
       ``vacuumWord_mode_mem_descendantLevel, ``vacuumWord_zero_mode_on_primary,
-      ``vacuumWord_trace_grade_three] do
+      ``vacuumWord_trace_grade_three, ``zero_mode_on_vacuum_descendant,
+      ``zero_mode_vacuum_coordinate, ``certificate_wordTrace] do
     let axioms ← Lean.collectAxioms name
     unless axioms.all (fun axiomName => [``propext, ``Classical.choice, ``Quot.sound].contains axiomName) do
       throwError "Unexpected axiom closure for {name}: {axioms}"
