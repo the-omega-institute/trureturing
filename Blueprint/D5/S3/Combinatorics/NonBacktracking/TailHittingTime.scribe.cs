@@ -29,11 +29,20 @@ internal sealed class TailHittingTimeDocument : IScribeDocumentDefinition
                 "This function is zero on darts with the given tail and one on all other darts."),
             Definition("dirichlet", "Dirichlet matrix",
                 "Subtract the transition matrix with its target-fibre rows set to zero from the identity matrix."),
-            Describe.Lean(DescribeId.Create("nbtail-dirichlet"), DeclarationHandle.Create(Prefix + "hitting_time_dirichlet"),
+            Definition("stationary", "Uniform stationary matrix",
+                "Every entry is the reciprocal of the number of darts."),
+            Definition("fundamental", "Arc fundamental matrix",
+                "Take the inverse of the identity minus the transition matrix plus the uniform stationary matrix."),
+            Describe.Lean(DescribeId.Create("nbtail-dirichlet-theorem"), DeclarationHandle.Create(Prefix + "hitting_time_dirichlet"),
                 H("The finite first-visit mean and the Dirichlet system"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("For every connected finite simple graph of minimum degree at least two, and every vertex v, the Dirichlet matrix B at v has unit determinant. At every dart, the censored expectations converge to the nonnegative hittingTime. The vector of these means satisfies B h = outside and equals B⁻¹ outside. The mean is zero on the target fibre and equals returnTime off the fibre. The censored positive-visit expectations converge to returnTime. For any real dart function x, the sum of x times (I − Q)x equals half the sum over ordered dart pairs (a,b) of Q(a,b) times (x(a) − x(b)) squared.")),
                     Paragraph(Text("The energy proof uses uniform weights and reversal to obtain both stochastic sums. A homogeneous solution vanishes on the target fibre and has zero energy. Equality of its values across allowed transitions propagates a starting dart value to some outgoing dart at the target along any underlying graph walk. The inverse solution is nonnegative by the minimum principle, bounds every finite censored expectation from above, and agrees with their limit by the first-step recurrence. The argument covers periodic dart chains and cycles."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("nbtail-fundamental-inverts"), DeclarationHandle.Create(Prefix + "fundamental_inverts"),
+                H("Invertibility of the arc fundamental system"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For a connected simple graph on Fin n with all degrees at least two and no isomorphism to the cycle graph on Fin n, the identity minus the dart transition plus the uniform stationary matrix has unit determinant. The arc fundamental matrix is its two-sided inverse. A homogeneous solution has zero total sum and zero energy. Some vertex has at least three neighbors, so each pair of its outgoing darts can follow the reverse of a third outgoing dart. The equality of values propagates from that outgoing fibre to all other darts along graph walks, forcing the solution to be constant and hence zero. The proof applies to periodic chains."))),
                 DescribeRole.Theorem))));
 
     private static DocumentBlock Definition(string name, string title, string prose) =>

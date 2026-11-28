@@ -9,6 +9,8 @@
 import OmegaBuild.Commands
 import D5.S3.Estimation.SequentialDecisionRisk.FiniteMarkovEverHit
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+import Mathlib.Combinatorics.SimpleGraph.Matching
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.Ring
@@ -328,4 +330,193 @@ theorem hitting_time_dirichlet (hc : G.Connected) (hd : ∀ v, 2 ≤ G.degree v)
   exact ⟨hdet, ht, fun a => (hzero a).symm ▸ le_ciSup (hbdd a) 0, he,
     hi (he.trans hH.symm), hfirst, hr, energy G hd⟩
 
+
+/-- The uniform stationary matrix on darts. -/
+noncomputable def stationary : Matrix G.Dart G.Dart ℝ :=
+  fun _ _ => 1 / (Fintype.card G.Dart : ℝ)
+
+/-- The arc-chain fundamental matrix in algebraic form. -/
+noncomputable def fundamental : Matrix G.Dart G.Dart ℝ :=
+  (1 - transition G + stationary G)⁻¹
+
+private theorem value_on_tail_walk (x : G.Dart → ℝ) (k : ℝ)
+    (hd : ∀ v, 2 ≤ G.degree v)
+    (hstep : ∀ {a b : G.Dart}, b ∈ successors G a → x a = x b)
+    {u v : V} (p : G.Walk u v) (hx : ∀ a : G.Dart, a.fst = u → x a = k) :
+    ∀ b : G.Dart, b.fst = v → x b = k := by
+  induction p with
+  | nil => exact hx
+  | @cons u w v huw p ih =>
+    apply ih
+    intro b hb
+    let a : G.Dart := ⟨(u, w), huw⟩
+    by_cases hba : b = a.symm
+    · subst b
+      have hpos : 0 < (successors G a.symm).card := by
+        have hc := successors_card G a.symm
+        have hv := hd a.symm.snd
+        omega
+      obtain ⟨c, hc⟩ := Finset.card_pos.mp hpos
+      exact (hstep hc).trans (hx c ((mem_successors G).mp hc).1.symm)
+    · exact (hstep ((mem_successors G).mpr ⟨hb.symm, hba⟩)).symm.trans (hx a rfl)
+
+private theorem constant_of_zero_energy (hc : G.Connected) (hd : ∀ v, 2 ≤ G.degree v)
+    (w : V) (hw : 3 ≤ G.degree w) (x : G.Dart → ℝ)
+    (hz : (∑ a, ∑ b, transition G a b * (x a - x b) ^ 2) = 0) :
+    ∃ k, ∀ a, x a = k := by
+  let F : Finset G.Dart := {a : G.Dart | a.fst = w}
+  have hF : F.card = G.degree w := SimpleGraph.dart_fst_fiber_card_eq_degree G w
+  have memF (a : G.Dart) : a ∈ F ↔ a.fst = w := by simp [F]
+  have hFpos : 0 < F.card := by omega
+  obtain ⟨a, ha⟩ := Finset.card_pos.mp hFpos
+  have hstep : ∀ {i j : G.Dart}, j ∈ successors G i → x i = x j :=
+    same_of_zero_energy G hd x hz
+  have hx (b : G.Dart) (hb : b.fst = w) : x b = x a := by
+    by_cases hba : b = a
+    · rw [hba]
+    have hb' : b ∈ F.erase a := Finset.mem_erase.mpr ⟨hba, (memF b).mpr hb⟩
+    have ha' := Finset.card_erase_add_one ha
+    have hb'' := Finset.card_erase_add_one hb'
+    have hpos : 0 < ((F.erase a).erase b).card := by omega
+    obtain ⟨c, hc⟩ := Finset.card_pos.mp hpos
+    obtain ⟨hcb, hcm⟩ := Finset.mem_erase.mp hc
+    obtain ⟨hca, hcF⟩ := Finset.mem_erase.mp hcm
+    have hct := (memF c).mp hcF
+    have hsa : a ∈ successors G c.symm :=
+      (mem_successors G).mpr ⟨hct.trans ((memF a).mp ha).symm, by simpa using hca.symm⟩
+    have hsb : b ∈ successors G c.symm :=
+      (mem_successors G).mpr ⟨hct.trans hb.symm, by simpa using hcb.symm⟩
+    exact (hstep hsb).symm.trans (hstep hsa)
+  refine ⟨x a, fun b => ?_⟩
+  obtain ⟨p⟩ := hc w b.fst
+  exact value_on_tail_walk G x (x a) hd @hstep p hx b rfl
+
+private theorem sum_transition_mulVec (hd : ∀ v, 2 ≤ G.degree v) (x : G.Dart → ℝ) :
+    (∑ a, (transition G *ᵥ x) a) = ∑ a, x a := by
+  simp only [Matrix.mulVec, dotProduct]
+  rw [Finset.sum_comm]
+  simp_rw [← Finset.sum_mul, col_sum G hd, one_mul]
+
+omit [DecidableEq V] in
+private theorem stationary_mulVec (x : G.Dart → ℝ) (a : G.Dart) :
+    (stationary G *ᵥ x) a = (1 / (Fintype.card G.Dart : ℝ)) * ∑ b, x b := by
+  simp [Matrix.mulVec, dotProduct, stationary, Finset.mul_sum]
+
+/-- The fundamental matrix exists for the uniform dart walk when the graph is connected
+and has minimum degree two and some vertex of degree at least three. -/
+private theorem isUnit_fundamental_system (hc : G.Connected) (hd : ∀ v, 2 ≤ G.degree v)
+    (hbranch : ∃ v, 3 ≤ G.degree v) :
+    IsUnit (1 - transition G + stationary G).det := by
+  obtain ⟨w, hw⟩ := hbranch
+  have hpos : 0 < Fintype.card G.Dart := by
+    have hb : 0 < ({a : G.Dart | a.fst = w} : Finset _).card := by
+      rw [SimpleGraph.dart_fst_fiber_card_eq_degree]
+      omega
+    obtain ⟨a, -⟩ := Finset.card_pos.mp hb
+    exact Fintype.card_pos_iff.mpr ⟨a⟩
+  have hcard : (Fintype.card G.Dart : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hpos)
+  apply (Matrix.isUnit_iff_isUnit_det _).mp
+  apply Matrix.mulVec_injective_iff_isUnit.mp
+  intro x y hxy
+  apply sub_eq_zero.mp
+  let z := x - y
+  have hz : (1 - transition G + stationary G) *ᵥ z = 0 := by
+    change (1 - transition G + stationary G) *ᵥ x =
+      (1 - transition G + stationary G) *ᵥ y at hxy
+    change (1 - transition G + stationary G) *ᵥ (x - y) = 0
+    rw [Matrix.mulVec_sub, hxy, sub_self]
+  have heq (a : G.Dart) :
+      z a - (transition G *ᵥ z) a + (1 / (Fintype.card G.Dart : ℝ)) * ∑ b, z b = 0 := by
+    have he := congrFun hz a
+    rwa [Matrix.add_mulVec, Matrix.sub_mulVec, one_mulVec, Pi.add_apply, Pi.sub_apply,
+      stationary_mulVec] at he
+  have hsum : (∑ a, z a) = 0 := by
+    have hsum := Finset.sum_eq_zero (fun a (_ : a ∈ Finset.univ) => heq a)
+    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, sum_transition_mulVec G hd,
+      sub_self, zero_add, Finset.sum_const, nsmul_eq_mul] at hsum
+    rwa [← Fintype.card, ← mul_assoc, mul_one_div_cancel hcard, one_mul] at hsum
+  have hrow (a : G.Dart) : z a - ∑ b, transition G a b * z b = 0 := by
+    simpa [hsum, Matrix.mulVec, dotProduct] using heq a
+  have he := energy G hd z
+  simp_rw [hrow, mul_zero, Finset.sum_const_zero] at he
+  have hzeroEnergy : (∑ a, ∑ b, transition G a b * (z a - z b) ^ 2) = 0 := by linarith
+  obtain ⟨k, hk⟩ := constant_of_zero_energy G hc hd w hw z hzeroEnergy
+  have hk0 : k = 0 := by
+    simp_rw [hk, Finset.sum_const, nsmul_eq_mul] at hsum
+    exact (mul_eq_zero.mp hsum).resolve_left hcard
+  exact funext (fun a => (hk a).trans hk0)
+
+/-- A connected finite simple graph of minimum degree two which is not a cycle
+contains a vertex of degree at least three. -/
+private theorem exists_degree_three_of_not_cycle {n : ℕ} (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] (hc : G.Connected) (hd : ∀ v, 2 ≤ G.degree v)
+    (hnc : ¬ Nonempty (G ≃g SimpleGraph.cycleGraph n)) :
+    ∃ v, 3 ≤ G.degree v := by
+  by_contra! h
+  have hdeg (v : Fin n) : G.degree v = 2 := by have := hd v; have := h v; omega
+  obtain ⟨v⟩ := hc.nonempty
+  have hn : 2 < n := by simpa [hdeg v] using G.degree_lt_card_verts v
+  have his : G.IsCycles := by
+    intro w _
+    rw [Set.ncard_eq_toFinset_card']
+    exact hdeg w
+  have hvn : (G.neighborSet v).Nonempty := by
+    have he : 0 < (G.neighborFinset v).card := by simp [hdeg v]
+    obtain ⟨w, hw⟩ := Finset.card_pos.mp he
+    exact ⟨w, by simpa using hw⟩
+  obtain ⟨p, hp, hcover⟩ :=
+    his.exists_cycle_toSubgraph_verts_eq_connectedComponentSupp
+      (SimpleGraph.ConnectedComponent.connectedComponentMk_mem (G := G) (v := v)) hvn
+  have hall (w : Fin n) : w ∈ p.tail.support := by
+    have hw : w ∈ p.support := by
+      rw [← SimpleGraph.Walk.mem_verts_toSubgraph, hcover,
+        SimpleGraph.ConnectedComponent.mem_supp_iff, SimpleGraph.ConnectedComponent.eq]
+      exact hc w v
+    rw [← p.cons_support_tail hp.not_nil] at hw
+    rcases List.mem_cons.mp hw with rfl | h
+    · exact p.tail.end_mem_support
+    · exact h
+  have hlen : p.length = n := by
+    have hcard : p.tail.support.toFinset.card = n := by
+      rw [show p.tail.support.toFinset = Finset.univ from
+        Finset.eq_univ_of_forall fun w => List.mem_toFinset.mpr (hall w)]
+      simp
+    rwa [List.toFinset_card_of_nodup hp.isPath_tail.support_nodup,
+      SimpleGraph.Walk.length_support, SimpleGraph.Walk.length_tail_add_one hp.not_nil] at hcard
+  obtain ⟨f⟩ := (SimpleGraph.cycleGraph_isContained_iff hn).mpr ⟨v, p, hp, hlen⟩
+  have hf : Function.Bijective f := ⟨f.injective, Finite.surjective_of_injective f.injective⟩
+  let e : Fin n ≃ Fin n := Equiv.ofBijective f hf
+  let C := SimpleGraph.cycleGraph n
+  have hC (u : Fin n) : C.degree u = 2 := by
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+    exact SimpleGraph.cycleGraph_degree_three_le
+  have hmap (u : Fin n) : (C.neighborFinset u).map e.toEmbedding = G.neighborFinset (f u) := by
+    apply Finset.eq_of_subset_of_card_le
+    · intro w hw
+      obtain ⟨z, hz, rfl⟩ := Finset.mem_map.mp hw
+      exact (SimpleGraph.mem_neighborFinset _ _ _).mpr (f.toHom.map_adj ((SimpleGraph.mem_neighborFinset _ _ _).mp hz))
+    · rw [Finset.card_map, SimpleGraph.card_neighborFinset_eq_degree,
+        SimpleGraph.card_neighborFinset_eq_degree, hC, hdeg]
+  apply hnc
+  refine ⟨(show C ≃g G from ⟨e, ?_⟩).symm⟩
+  intro u w
+  change G.Adj (f u) (f w) ↔ C.Adj u w
+  constructor
+  · intro h
+    have hm := (SimpleGraph.mem_neighborFinset _ _ _).mpr h
+    rw [← hmap u] at hm
+    obtain ⟨z, hz, heq⟩ := Finset.mem_map.mp hm
+    exact (SimpleGraph.mem_neighborFinset _ _ _).mp (f.injective heq ▸ hz)
+  · exact f.toHom.map_adj
+
+/-- The algebraic fundamental matrix is a two-sided inverse under the graph hypotheses
+of Breen et al. Question 2, including graphs with periodic dart chains. -/
+theorem fundamental_inverts {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (hc : G.Connected) (hd : ∀ v, 2 ≤ G.degree v)
+    (hnc : ¬ Nonempty (G ≃g SimpleGraph.cycleGraph n)) :
+    IsUnit (1 - transition G + stationary G).det ∧
+    (1 - transition G + stationary G) * fundamental G = 1 ∧
+    fundamental G * (1 - transition G + stationary G) = 1 := by
+  have hd' := isUnit_fundamental_system G hc hd (exists_degree_three_of_not_cycle G hc hd hnc)
+  exact ⟨hd', Matrix.mul_nonsing_inv _ hd', Matrix.nonsing_inv_mul _ hd'⟩
 end D5.S3.Combinatorics.NonBacktracking.TailHittingTime

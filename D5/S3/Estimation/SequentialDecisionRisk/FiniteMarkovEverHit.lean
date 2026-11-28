@@ -83,8 +83,8 @@ def visits (target : S) : (n : ℕ) → S → Future S n → Prop
   | 0 => fun x _ => x = target
   | n + 1 => fun x p => x = target ∨ visits target n p.1 p.2
 
-/-- The product weights of all length-`n` futures sum to one for a row-stochastic kernel. -/
 omit [DecidableEq S] in
+/-- The product weights of all length-`n` futures sum to one for a row-stochastic kernel. -/
 theorem future_mass_sum (W : S → S → ℝ)
     (hW1 : ∀ x, ∑ y, W x y = 1) :
     ∀ n x, ∑ p, futureMass W n x p = 1 := by
