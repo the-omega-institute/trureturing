@@ -6,7 +6,7 @@
    utility: none
    digest: The c=48 two-zero-mode trace coefficients and the primary trace contraction. -/
 
-import D5.S3.VertexAlgebra.StateField.C48LowerPairTrace
+import D5.S3.VertexAlgebra.StateField.C48Character
 import D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum
 import D5.S3.VertexAlgebra.StateField.C48VacuumWordTrace
 
@@ -472,6 +472,8 @@ section VacuumDesign
 
 open C48VacuumWard
 open StateFieldResidueReconstruction (integerBinomial epsilon)
+open UpperHalfPlane
+open scoped MatrixGroups
 
 /-- The Höhn trace-design identity and the vacuum word spans at the weights
 used by the grade-three Ward calculation. -/
@@ -520,7 +522,8 @@ private theorem primary_commutator {ω a : V} {h : ℤ}
   · intro i hi
     simp [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hi)]
 
-open C48MixedPrimaryOPE (LocalOPE ModePairings)
+open C48MixedPrimaryOPE (LocalOPE ModePairings wedge)
+open C48MixedPrimaryOPE.LocalOPE (wedge_swap)
 
 variable {P U R : Type*} [AddCommGroup P] [Module ℂ P] [FiniteDimensional ℂ P]
   [AddCommGroup U] [Module ℂ U] [AddCommGroup R] [Module ℂ R]
@@ -528,15 +531,19 @@ variable {P U R : Type*} [AddCommGroup P] [Module ℂ P] [FiniteDimensional ℂ 
   (ope : LocalOPE (Q := U) F s B D)
 
 /-- The ordinary trace-design identity on the Virasoro vacuum projection
-implies full Jacobi rank at c=48 under the local conformal mode laws. -/
+implies full Jacobi rank at c=48 under the local conformal mode laws. The
+character gives the primary dimension, and the invariant form gives both
+projected mode pairings. -/
 theorem jacobi_full_rank_c48_of_vacuum_trace_design
-    (hn : s.Nondegenerate) (hs : s.IsSymm)
-    (t : BilinForm ℂ R) (ht : t.Nondegenerate) (hp : ModePairings ope t)
-    (hd : Module.finrank ℂ P = 42987519) (h₁ : G.grade 1 = ⊥)
+    (hn : s.Nondegenerate) (t : BilinForm ℂ R) (ht : t.Nondegenerate)
+    (h₁ : G.grade 1 = ⊥)
     (hP : ∀ a, ope.iP a ∈ G.grade 3) (hR : ∀ b, ope.iR b ∈ G.grade 5)
     (e : (P × ℂ) ≃ₗ[ℂ] G.grade 3)
     (coords : ∀ z : P × ℂ, (e z : V) = ope.iP z.1 + z.2 • μ (-2) ope.conformal F.vacuum)
     {form : BilinForm ℂ V} (grades : LowerGrades G ope.conformal form)
+    (f : ModularForm 𝒮ℒ 24)
+    (character : qExpansion 1 f =
+      (qExpansion 1 ModularForm.discriminant).divXPowOrder ^ 2 * C48Character.gradeSeries G)
     (pairingThree : ∀ a b : P, form (ope.iP a) (ope.iP b) = s a b)
     (pairingFive : ∀ a b : R, form (ope.iR a) (ope.iR b) = t a b)
     (vir : ∀ (m n : ℤ) (x : V),
@@ -556,6 +563,72 @@ theorem jacobi_full_rank_c48_of_vacuum_trace_design
     (design : VacuumTraceDesign G ope.conformal) :
     Module.finrank ℂ (LinearMap.range ope.jacobiDefect) = 923963373393921 := by
   let ω := ope.conformal
+  have hd := C48Character.primary_three_finrank_of_character grades h₁ f character e
+  have hs : s.IsSymm := ⟨fun a b => by
+    rw [← pairingThree, ← pairingThree, grades.symmetric.eq (ope.iP a)]⟩
+  have descendant_pair {p : V} (highest : ∀ r : ℤ, 0 < r → μ (r + 1) ω p = 0)
+      (n : ℤ) (hn : n < 1) (v : V) : form (μ n ω v) p = 0 := by
+    have h := virAdj (1 - n) v p
+    rw [show 1 - (1 - n) = n by omega, highest (1 - n) (by omega), map_zero] at h
+    exact h
+  have translation_pair {p : V} (highest : ∀ r : ℤ, 0 < r → μ (r + 1) ω p = 0)
+      (v : V) : form (F.translation v) p = 0 := by
+    rw [translate]
+    exact descendant_pair highest 0 (by decide) v
+  have vacuum_orthogonal (y : P) : form (μ (-2) ω F.vacuum) (ope.iP y) = 0 :=
+    descendant_pair (highestP y) (-2) (by decide) F.vacuum
+  have projected_pair {v : V} (hv : v ∈ G.grade 3) (y : P) :
+      s (ope.π v) y = form v (ope.iP y) := by
+    let z := e.symm ⟨v, hv⟩
+    have split : v = ope.iP z.1 + z.2 • μ (-2) ω F.vacuum :=
+      (congrArg Subtype.val (e.apply_symm_apply ⟨v, hv⟩)).symm.trans (coords z)
+    rw [split, map_add, map_smul, ope.project_primary, ope.project_vacuum, smul_zero, add_zero,
+      form.map_add₂, form.map_smul₂, vacuum_orthogonal, smul_zero, add_zero, pairingThree]
+  have hp : ModePairings ope t := by
+    constructor
+    · intro a x y
+      have pair (u v w : P) : form (μ 2 (ope.iP u) (ope.iP v)) (ope.iP w) =
+          s (B (wedge u v)) w := by
+        rw [ope.ope_two, form.map_sub₂, form.map_smul₂, vacuum_orthogonal, smul_zero, sub_zero,
+          pairingThree]
+      have adj := adjP x 2 (ope.iP a) (ope.iP y)
+      rw [show (2 * 3 - 2 - 2 : ℤ) = 2 by decide, pair, grades.symmetric.eq (ope.iP a), pair,
+        wedge_swap a x, map_neg, s.map_neg₂] at adj
+      rw [ope.primaryAction_apply]
+      exact (neg_injective adj).trans (hs.eq _ _)
+    · intro r x y
+      change s (ope.π (μ 4 (ope.iR r) (ope.iP x))) y = _
+      rw [projected_pair (by simpa using G.mode_mem (hR r) (hP x) 4)]
+      obtain ⟨finite, skew⟩ := (SkewSymmetry.skew_symmetry F (ope.iR r) (ope.iP x)).1 4
+      let term (j : ℕ) := (((-1 : ℂ) ^ (4 + (j : ℤ) + 1)) / (j.factorial : ℂ)) •
+        (F.translation ^ j) (μ (4 + j) (ope.iP x) (ope.iR r))
+      change μ 4 (ope.iR r) (ope.iP x) = ∑ᶠ j, term j at skew
+      change Function.HasFiniteSupport term at finite
+      have skew_pair : form (μ 4 (ope.iR r) (ope.iP x)) (ope.iP y) =
+          -form (μ 4 (ope.iP x) (ope.iR r)) (ope.iP y) := by
+        change form.flip (ope.iP y) (μ 4 (ope.iR r) (ope.iP x)) = _
+        rw [skew, map_finsum _ finite, finsum_eq_single _ 0]
+        · change form (term 0) (ope.iP y) = _
+          norm_num [term, Module.End.one_apply]
+        · intro j hj
+          obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
+          change form (term (k + 1)) (ope.iP y) = 0
+          dsimp only [term]
+          rw [form.map_smul₂, pow_succ', Module.End.mul_apply,
+            translation_pair (highestP y), smul_zero]
+      rw [skew_pair, adjP x, show (2 * 3 - 2 - 4 : ℤ) = 0 by decide, neg_neg]
+      -- The weight-five primary pairs only with the primary term of the OPE.
+      have orthogonal (n : ℤ) (hn : n < 1) (v : V) :
+          form (ope.iR r) (μ n ope.conformal v) = 0 :=
+        (grades.symmetric.eq _ _).trans (descendant_pair (highestR r) n hn v)
+      have orthogonal_translation (v : V) : form (ope.iR r) (F.translation v) = 0 :=
+        (grades.symmetric.eq _ _).trans (translation_pair (highestR r) v)
+      rw [ope.ope_zero]
+      simp only [map_add, map_sub, map_smul, orthogonal_translation, smul_zero, add_zero, pairingFive]
+      rw [orthogonal (-1) (by decide) (ope.iP (B (wedge x y))),
+        orthogonal (-4) (by decide) F.vacuum,
+        orthogonal (-2) (by decide) (μ (-1) ope.conformal F.vacuum)]
+      simp
   have homega : ω ∈ G.grade 2 := by rw [grades.conformal_span]; exact Submodule.mem_span_singleton_self _
   have hvac : F.vacuum ∈ G.grade 0 := by rw [grades.vacuum_span]; exact Submodule.mem_span_singleton_self _
   have vacAdj (r : ℤ) (x : V) :
@@ -613,10 +686,8 @@ theorem jacobi_full_rank_c48_of_vacuum_trace_design
       change VertexOperator.ncoeff (F.stateField (ope.iP a)) (-3) F.vacuum = _
       simpa only [show (-(2 : ℤ) - 1) = -3 by decide, show (2 : ℕ).factorial = 2 by decide,
         Nat.cast_ofNat, pow_two, Module.End.mul_apply] using SkewSymmetry.creation_coeff F (ope.iP a) 2
-    have move (x : V) : form (F.translation x) (ope.iR b) = 0 := by
-      rw [translate, show (0 : ℤ) = 1 - 1 by decide, virAdj 1, highestR b 1 (by decide), map_zero]
     rw [show (3 - 5 - 1 : ℤ) = -3 by decide, create, grades.symmetric.eq (ope.iR b),
-      form.map_smul₂, move, smul_zero]
+      form.map_smul₂, translation_pair (highestR b), smul_zero]
   obtain ⟨c₀, c₁, c₂, d₀, d₁, d₂, d₃, d₄⟩ := one_point_scalar_table
   apply jacobi_full_rank_c48_of_one_point_traces G ope hn hs t ht hp hd h₁ hP hR e coords
     grades pairingThree modesP modesR
