@@ -7,8 +7,8 @@ internal sealed class CappedMinorWitnessDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Zeros/GRH/New/Core/CappedMinorWitness.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Integral column factorization and low-rank corrections",
-        H("Integral column factorization and low-rank corrections"),
+        "Integral column factorization and capped minors",
+        H("Integral column factorization and capped minors"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("maximal-minor-integral-column-factorization"),
@@ -20,6 +20,20 @@ internal sealed class CappedMinorWitnessDocument : IScribeDocumentDefinition
                     + "an integral factorization through one selected full minor. The universal determinant "
                     + "divisibility applies to each Cramer numerator. Cancelling the nonzero determinant "
                     + "gives the integral coordinates of all columns."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("capped-product-minor-divides-witness-determinant-product"),
+                DeclarationHandle.Create(Module + "exists_capped_minor_dvd_det_mul"),
+                H("A capped product minor divides every product of witness determinants"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Let A and B be square matrices of the same size over a valuation domain and "
+                    + "let z be nonzero. A single full minor of the column concatenation of A times B "
+                    + "and z times the identity has nonzero determinant dividing the product of the "
+                    + "determinants of A times X plus z times Y and B times U plus z times V, for every "
+                    + "choice of square matrices X, Y, U, and V of that size. Lower unitriangular "
+                    + "elimination preserves the product determinant and makes the bottom blocks "
+                    + "factor through the selected minor."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("capped-minor-divides-low-rank-correction-budget"),
