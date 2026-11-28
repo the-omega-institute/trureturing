@@ -72,6 +72,10 @@ $$\operatorname{let} S: \operatorname{Finset}\left(\mathbb{Q}\right) := \left\{0
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/RowenTotalAxialOrthogonality.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/rowen-2026-total-axial-orthogonality` (proved) by `D5/S3/QuadraticForms/RowenTotalAxialOrthogonality.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"rowen-2026-total-axial-orthogonality","declaration_gid":"D5/S3/QuadraticForms/RowenTotalAxialOrthogonality.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Louis Halle Rowen (2026). *The axial radical*. DOI: [10.48550/arXiv.2611.29405](https://doi.org/10.48550/arXiv.2611.29405). URL: <https://arxiv.org/abs/2611.29405v1>.
