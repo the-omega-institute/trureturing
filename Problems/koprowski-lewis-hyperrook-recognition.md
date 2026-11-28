@@ -40,6 +40,13 @@ The result is `D5/S3/Combinatorics/Hypermatrix/HyperrookRecognition.result`. It 
 
 Tier 1, theorem, resolution Proved. The result includes the natural empty-column case with one row and rank zero. The published question concerns positive sizes.
 
+The rank test requires occupancy on both faces. At $k=1$, take $A=e_0$ and $B=0$, where $e_i$ is the column with a single $1$ in row $i$. The difference has rank one over every field, although the back face has an empty column. The row condition matters even when each column of each face has one $1$. At $k=2$, take $A=[e_0,e_0]$ and $B=[e_1,e_2]$. The two difference columns are independent over every field, as rows $1$ and $2$ force their respective coefficients to vanish in any linear relation. The front face uses row $0$ twice, and both arcs leave that row.
+
+Under occupancy, the proof gives the identity
+$\operatorname{rank}_F(A-B)+c=k+1$ over any field $F$, where $c$ is the number of weak components of the directed graph on all rows, including isolated rows. Each column makes a vector in the transpose kernel take equal values at the ends of its arc. Each weak component therefore contributes one free scalar, and rank-nullity gives the identity. The rank is exactly $c-1$ below full column rank.
+
+This settles recognition in §5.3. The enumeration of nondegenerate hypermatrices is outside this conclusion. Conjecture 3.1 has a separate counting proof. The component identity describes rank loss for occupied binary faces, and the general lower-rank theory asked for in §5.4 remains open here. [Conjecture 3.1 dossier](koprowski-lewis-2026-conjecture-3-1-hypermatrix-count.md) · [arXiv v1, §5.4](https://arxiv.org/html/2602.22129v1#S5.SS4)
+
 ## ASSUMED-UNVERIFIED
 
 Priority beyond the literature checked in the preregistration remains unverified.
