@@ -6,7 +6,23 @@ Which overlap and order-discrepancy pairs require a different group?
 
 The full-group reading problem asks how large the order discrepancy J can be when the overlap t is fixed. For probes g and h, write t = K(1,g), d = K(1,h) − K(g,h), and J = 1 − K(gh,hg). The transported points gh and hg belong to the same group with the same kernel. The whole-group optimization of J has an exact reduction to a single group with two prescribed probes.
 
-**Theorem 1.1 (Transfer to a fixed cyclic coordinate-interchange group).**
+**Theorem 1.1 (One kernel for every first-coordinate probe).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.simultaneous_reduction`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.simultaneous_reduction` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let A be a commutative group, G a group, f a homomorphism from A to G, and h a fixed element of G. Suppose the real kernel K on G is normalized on the diagonal, entrywise nonnegative, symmetric and bi-invariant, with positive semidefinite Gram matrices on every finite indexed list. On the semidirect product of A × A by the group of order two acting by coordinate interchange, there is a single kernel L with the same properties. For every e in A the first-coordinate probe (e,1) has the overlap of f(e) under K. Against the flip it has zero contrast and the order discrepancy of f(e) against h under K. If K has rational entries, L has rational entries.
+
+Write k(x) = K(1,x), let q(b) = h⁻¹f(b)h, and set P(a,b) = k(f(a)q(b)). Left invariance reconstructs K from k, and right invariance makes k central. Moving q(b)⁻¹ cyclically through the reading and using commutativity in A gives K(f(a)q(b),f(c)q(d)) = P(a⁻¹c,b⁻¹d). Thus the difference kernel of P has the original Gram form on the list of ordered products, including lists with repeated points.
+
+Average P(a,b) and P(b,a), extend the averaged function by zero on the odd coset, and take the difference kernel. Averaging preserves Gram positivity and the new Gram form splits into the two parity blocks. Both contrast entries vanish because the flip and its left translate by the inverse first probe have odd parity. Centrality identifies P(e,1) with P(1,e). The signed reading P(e⁻¹,e) equals K(f(e),q(e)), which is the comparison of hf(e) and f(e)h by left invariance. Gram symmetry makes the profile invariant under inversion, so the transposed argument (e,e⁻¹) gives the same reading. All entries of L are averages of two source entries or zero.
+
+**Theorem 1.2 (Transfer to a fixed cyclic coordinate-interchange group).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.fixed_cyclic_reduction`
 
@@ -16,15 +32,11 @@ Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.fixed_cycl
 
 *Commentary.*
 
-Let G be any group and K a real kernel on G, normalized on the diagonal, entrywise nonnegative, symmetric, invariant under both left and right translations, and positive semidefinite on every finite indexed list with real coefficients. Suppose g raised to n equals the identity. On the semidirect product W_n of two copies of the additive group ZMod n by the cyclic group of order two acting by coordinate interchange, there is a kernel L satisfying all the same hypotheses. With probes the first coordinate generator and the interchange, L has overlap t, contrast zero, and discrepancy J. If all entries of K are rational, so are those of L. The order of the first coordinate generator is n for positive n. Taking n = 0 uses ZMod 0, the integers, and imposes no restriction on g.
-
-Put f(x) = K(1,x) and q = h⁻¹gh. Left invariance reconstructs the kernel as f(x⁻¹y). Right invariance makes f central, and symmetry makes f invariant under inversion. Define P(i,j) = f(g^i q^j). Moving q^(-b) cyclically through the reading gives K(g^a q^b, g^c q^e) = P(c−a,e−b). Thus P has a positive semidefinite difference kernel, including lists with repeated points. The powers descend to residues when g^n = 1.
-
-Set H(i,j) = (P(i,j) + P(j,i))/2. The Gram form of H is the mean of the Gram forms before and after coordinate interchange. Extend H by zero on elements with odd parity and use the difference reading on W_n. The Gram form splits into the sum of the two parity-block forms. Both odd probe arguments h' and g'⁻¹h' have zero reading. The first coordinate generator has reading t. The signed mixed moment P(−1,1) is K(g,q) = K(hg,gh) = 1−J. Its inversion P(1,−1) has the same value, so interchange averaging preserves it. A moment with exponents (1,1) is a different reading.
+Assume the same kernel hypotheses and suppose g raised to n equals the identity. The power homomorphism from the additive group ZMod n sends the unit step to g. Apply the simultaneous reduction to this homomorphism and evaluate at the unit step. On the semidirect product W_n of two copies of the additive group ZMod n by the cyclic group of order two acting by coordinate interchange, there is a kernel L satisfying all the same hypotheses. With probes the first coordinate generator and the interchange, L has overlap t, contrast zero, and discrepancy J. If all entries of K are rational, so are those of L. The order of the first coordinate generator is n for positive n. Taking n = 0 uses ZMod 0, the integers, and imposes no restriction on g.
 
 For example, in the symmetric group on four points let g be the cycle (0 1 2), h the transposition (2 3), and let K(x,y) be the fraction of points on which x and y agree. The input readings are t = 1/4, d = 1/2, and J = 3/4. The signed lattice moment P(−1,1) is 1/4 while P(1,1) is zero. The transported kernel on W_3 has t = 1/4 and J = 3/4, with both odd probe readings zero. This realizes the same nonzero order discrepancy at zero contrast.
 
-**Theorem 1.2 (Exact attainable projection at zero contrast).**
+**Theorem 1.3 (Exact attainable projection at zero contrast).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_iff_fixed`
 
@@ -34,7 +46,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable
 
 *Commentary.*
 
-For groups in Type, a real pair (t,J) is attainable with the stated kernel hypotheses if and only if it is attainable on the fixed integer coordinate-interchange group W = W_0 with the prescribed two probes and d = 0. The forward direction uses the cyclic transfer with n = 0. The reverse direction takes W itself as the source group. Consequently at any attainable pair the minimum of the absolute contrast is zero. The transfer from an individual source group is universe-polymorphic.
+In any universe, a real pair (t,J) is attainable with the stated kernel hypotheses if and only if it is attainable on the fixed integer coordinate-interchange group W = W_0 with the prescribed two probes and d = 0. The forward direction uses the cyclic transfer with n = 0. For the reverse direction, lift W to the source universe and pull L back along the projection to W. Each lifted Gram test is the test on the list of projected points, and the lifted probes give the same readings. At every attainable pair the minimum of the absolute contrast is zero.
 
 Strict separation imposes an additional property. If t = 1, the first coordinate generator has reading one against the identity. If J = 0, the elements g'h' and h'g' have reading one against each other. These elements are distinct on W, so neither boundary admits a strictly separating kernel on W with these probes. A null subgroup quotient can change the carrier. Interior separation, Fourier representation, density of rational or finite realizations, and the numerical upper envelope of J are separate mathematical questions.
 
@@ -42,3 +54,4 @@ Strict separation imposes an additional property. If t = 1, the first coordinate
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_iff_fixed`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.fixed_cyclic_reduction`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.simultaneous_reduction`

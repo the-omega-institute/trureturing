@@ -2,7 +2,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel
 
-/-! The actual order discrepancy of the transported kernel at the two fixed probes. -/
+/-! Order-discrepancy readouts of the transported kernel at the first probes and the flip. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel
 
@@ -12,7 +12,7 @@ open LeanInformationAudit
 
 set_option autoImplicit false
 
-universe u
+universe u v
 
 noncomputable section
 
@@ -94,6 +94,116 @@ private theorem moment_dependence :
   refine ⟨constant_isKernel W, delta_isKernel W, ?_⟩
   norm_num [discrepancy, constantKernel, deltaKernel, probes_noncommute]
 
+private abbrev simultaneousSignature : Signature.{u + 1, u, 0, u, 0} where
+  Params := Σ A : Type u, CommGroup A
+  State p := @SwapGroup p.1 p.2 → @SwapGroup p.1 p.2 → ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ p := p.1 → ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def simultaneousActual : Realization simultaneousSignature.{u} :=
+  realize simultaneousSignature (fun _ p L e =>
+    @discrepancy (@SwapGroup p.1 p.2) _ L (@first p.1 p.2 e) (@flip p.1 p.2))
+    (fun e => nomatch e)
+
+private def simultaneousRejected : Realization simultaneousSignature.{u} :=
+  realize simultaneousSignature (fun _ _ _ _ => 2) (fun e => nomatch e)
+
+private abbrev simultaneousArena : Arena where
+  signature := simultaneousSignature.{u}
+  Law R := ∀ {A : Type u} [inst : CommGroup A] {G : Type v} [Group G]
+    {K : G → G → ℝ} (_hk : IsKernel K) (f : A →* G) (h : G),
+    ∃ L : SwapGroup A → SwapGroup A → ℝ, IsKernel L ∧
+      (RationalEntries K → RationalEntries L) ∧
+      (∀ e : A, overlap L (first e) = overlap K (f e) ∧ contrast L (first e) flip = 0) ∧
+      R.readout () ⟨A, inst⟩ L = (fun e : A => discrepancy K (f e) h)
+
+private theorem simultaneous_rejected : ¬ simultaneousArena.{u, v}.Law simultaneousRejected := by
+  intro h
+  let f : ULift.{u} (Cyclic 0) →* ULift.{v} (Cyclic 0) := 1
+  obtain ⟨L, _, _, _, hJ⟩ := h (constant_isKernel _) f 1
+  have hAtOne := congrFun hJ 1
+  change (2 : ℝ) = discrepancy (constantKernel _) _ _ at hAtOne
+  norm_num [discrepancy, constantKernel] at hAtOne
+
+private theorem simultaneous_dependence :
+    ObservationalDependence simultaneousSignature.{u} simultaneousActual := by
+  intro _
+  let A := ULift.{u} (Cyclic 0)
+  let e : A := ULift.up (Multiplicative.ofAdd (1 : ZMod 0))
+  have hne : e ≠ 1 := by
+    intro he
+    have he' : (Multiplicative.ofAdd (1 : ZMod 0)) = 1 := congrArg ULift.down he
+    exact (by decide : (Multiplicative.ofAdd (1 : ZMod 0)) ≠ 1) he'
+  have hOrders : first e * (flip : SwapGroup A) ≠ (flip : SwapGroup A) * first e := by
+    intro he
+    have hLeft := congrArg (fun x : SwapGroup A => x.left.1) he
+    change e * (swapAction A 1 (1 : A × A)).1 =
+      1 * (swapAction A odd (e, 1)).1 at hLeft
+    have hOdd : odd ≠ 1 := by decide
+    exact hne (by simpa [swapAction, hOdd] using hLeft)
+  refine ⟨⟨A, inferInstance⟩, constantKernel _, deltaKernel, ?_⟩
+  intro hEq
+  have hAtProbe := congrFun hEq e
+  change discrepancy (constantKernel (SwapGroup A)) (first e) flip =
+    discrepancy deltaKernel (first e) flip at hAtProbe
+  norm_num [discrepancy, constantKernel, deltaKernel, hOrders] at hAtProbe
+
+def simultaneousFamily :
+    Registration simultaneousArena.{u, v} (type_of% @simultaneous_reduction.{u, v}) where
+  actual := simultaneousActual
+  bridge := Iff.rfl
+  variation := ⟨@simultaneous_reduction.{u, v}, simultaneousRejected, simultaneous_rejected⟩
+  sensitivity := by
+    constructor
+    · intro i
+      refine ⟨simultaneousRejected, ?_, ?_, simultaneous_rejected⟩
+      · intro j h
+        exact (h (Subsingleton.elim _ _)).elim
+      · funext e
+        exact nomatch e
+    · intro e
+      exact nomatch e
+  dependence := simultaneous_dependence
+
+def simultaneousRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@simultaneous_reduction.{u, v}) (Realization simultaneousSignature.{u}) Unit Unit where
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel.simultaneousUnit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel.simultaneousFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨simultaneousArena⟩
+  objectArena := .source ⟨simultaneousArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source simultaneousArena ⟨simultaneousFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize simultaneousSignature (fun _ p L e =>
+    @discrepancy (@SwapGroup p.1 p.2) _ L (@first p.1 p.2 e) (@flip p.1 p.2))
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "body", "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 8
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 private abbrev cyclicSignature : Signature :=
   Reg.Support.SingleDependentReadout.signature ℕ (fun n => Wn n → Wn n → ℝ) (fun _ => ℝ)
 
@@ -172,28 +282,28 @@ private def fixedRejected : Realization fixedSignature :=
 
 private abbrev fixedArena : Arena where
   signature := fixedSignature
-  Law R := ∀ t J : ℝ, Attainable t J ↔ ∃ L : W → W → ℝ, IsKernel L ∧
+  Law R := ∀ t J : ℝ, Attainable.{u} t J ↔ ∃ L : W → W → ℝ, IsKernel L ∧
       overlap L (probe 0) = t ∧ contrast L (probe 0) flip = 0 ∧ R.readout () () L = J
 
-private theorem fixed_rejected : ¬ fixedArena.Law fixedRejected := by
+private theorem fixed_rejected : ¬ fixedArena.{u}.Law fixedRejected := by
   intro h
-  have hSource : Attainable 1 0 := by
-    refine ⟨W, inferInstance, constantKernel W, 1, 1, constant_isKernel W, rfl, ?_⟩
+  have hSource : Attainable.{u} 1 0 := by
+    refine ⟨ULift.{u} W, inferInstance, constantKernel _, 1, 1, constant_isKernel _, rfl, ?_⟩
     norm_num [discrepancy, constantKernel]
   obtain ⟨L, hL, ht, hd, hJ⟩ := (h 1 0).mp hSource
   change (2 : ℝ) = 0 at hJ
   norm_num at hJ
 
-def fixedFamily : Registration fixedArena (type_of% @attainable_iff_fixed) where
+def fixedFamily : Registration fixedArena.{u} (type_of% @attainable_iff_fixed.{u}) where
   actual := fixedActual
   bridge := Iff.rfl
-  variation := ⟨@attainable_iff_fixed, fixedRejected, fixed_rejected⟩
+  variation := ⟨@attainable_iff_fixed.{u}, fixedRejected, fixed_rejected⟩
   sensitivity :=
     Reg.Support.SingleDependentReadout.sensitivity fixedArena.Law fixedActual fixedRejected fixed_rejected
   dependence := fun _ => ⟨(), constantKernel W, deltaKernel, moment_dependence.2.2⟩
 
 def fixedRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@attainable_iff_fixed) (Realization fixedSignature) Unit Unit where
+    (@attainable_iff_fixed.{u}) (Realization fixedSignature) Unit Unit where
   unitName := `Reg.D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel.fixedUnit
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel.fixedFamily
   realizationSource := none
