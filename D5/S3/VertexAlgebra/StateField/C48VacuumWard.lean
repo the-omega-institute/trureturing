@@ -75,10 +75,33 @@ private theorem positiveWord_projection {ω : V} (π : V →ₗ[ℂ] V)
     simp only [positiveWord, LinearMap.comp_apply, comm r (hrs r (by simp))]
     exact ih (fun s hs => hrs s (by simp [hs])) _
 
-/-- The Ward pairing of a projected primary iterate is obtained by evaluating
-the last mode in the normalized invariant vacuum product. The two primary
-weights can differ. The signed top pairing then contains the creation mode
-of index h-k-1. -/
+/-- The Ward pairing of a projected primary iterate uses its unprojected
+top vacuum pairing. The adjoint law supplies the sign of that scalar. -/
+theorem projected_vacuum_pairing_of_top {G : Grading F} {ω a b : V} {form : BilinForm ℂ V}
+    {h k : ℤ} (grades : LowerGrades G ω form) (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
+    {top : ℂ} (topPair : form (μ (h + k - 1) a b) F.vacuum = top)
+    (comm : ∀ r > (0 : ℤ), ∀ j, μ (r + 1) ω (μ j a b) - μ j a (μ (r + 1) ω b) =
+      (((r + 1) * (h - 1) - j : ℤ) : ℂ) • μ (r + j) a b)
+    (primary : ∀ r > (0 : ℤ), μ (r + 1) ω b = 0)
+    (π : V →ₗ[ℂ] V) (fix : π F.vacuum = F.vacuum)
+    (intertwine : ∀ r > (0 : ℤ), ∀ x, μ (r + 1) ω (π x) = π (μ (r + 1) ω x))
+    (rs : List ℤ) (hrs : ∀ r ∈ rs, 0 < r) (j : ℤ) (hw : rs.sum + j = h + k - 1) :
+    form F.vacuum (positiveWord F ω rs (π (μ j a b))) =
+      (wardFactor h j rs : ℂ) * top := by
+  rw [positiveWord_projection π intertwine rs hrs,
+    positiveWord_on_primary_iterate comm primary rs hrs,
+    hw, map_smul, map_smul, smul_eq_mul]
+  have topGrade : μ (h + k - 1) a b ∈ G.grade 0 := by
+    simpa only [show h + k - (h + k - 1) - 1 = 0 by omega] using
+      G.mode_mem ha hb (h + k - 1)
+  rw [grades.vacuum_span, Submodule.mem_span_singleton] at topGrade
+  obtain ⟨z, hz⟩ := topGrade
+  have fixTop : π (μ (h + k - 1) a b) = μ (h + k - 1) a b := by
+    rw [← hz, map_smul, fix]
+  rw [fixTop, grades.symmetric.eq F.vacuum, topPair]
+
+/-- The odd-primary Ward pairing, with the signed creation mode at index
+`h - k - 1` in the top pairing. -/
 theorem projected_vacuum_pairing {G : Grading F} {ω a b : V} {form : BilinForm ℂ V}
     {h k : ℤ} (grades : LowerGrades G ω form) (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
     (aModes : OddPrimaryModes F ω form h a)
@@ -90,18 +113,10 @@ theorem projected_vacuum_pairing {G : Grading F} {ω a b : V} {form : BilinForm 
     (rs : List ℤ) (hrs : ∀ r ∈ rs, 0 < r) (j : ℤ) (hw : rs.sum + j = h + k - 1) :
     form F.vacuum (positiveWord F ω rs (π (μ j a b))) =
       (wardFactor h j rs : ℂ) * (-form b (μ (h - k - 1) a F.vacuum)) := by
-  rw [positiveWord_projection π intertwine rs hrs,
-    positiveWord_on_primary_iterate comm primary rs hrs,
-    hw, map_smul, map_smul, smul_eq_mul]
-  have topGrade : μ (h + k - 1) a b ∈ G.grade 0 := by
-    simpa only [show h + k - (h + k - 1) - 1 = 0 by omega] using
-      G.mode_mem ha hb (h + k - 1)
-  rw [grades.vacuum_span, Submodule.mem_span_singleton] at topGrade
-  obtain ⟨z, hz⟩ := topGrade
-  have fixTop : π (μ (h + k - 1) a b) = μ (h + k - 1) a b := by
-    rw [← hz, map_smul, fix]
-  rw [fixTop, grades.symmetric.eq F.vacuum, aModes.adjoint,
-    show 2 * h - 2 - (h + k - 1) = h - k - 1 by omega]
+  have topPair := aModes.adjoint (h + k - 1) b F.vacuum
+  rw [show 2 * h - 2 - (h + k - 1) = h - k - 1 by omega] at topPair
+  exact projected_vacuum_pairing_of_top grades ha hb topPair comm primary π fix
+    intertwine rs hrs j hw
 
 section Gram
 
@@ -251,6 +266,7 @@ theorem vacuumWord_mem_grade (G : Grading F) {ω : V}
       G.mode_mem homega ih (1 - r)
 
 #print axioms positiveWord_on_primary_iterate
+#print axioms projected_vacuum_pairing_of_top
 #print axioms projected_vacuum_pairing
 #print axioms vacuumGram_eq_pairing
 

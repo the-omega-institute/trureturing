@@ -707,9 +707,72 @@ theorem traceDual_on_vacuumWord {ω : V} {form : BilinForm ℂ V}
     Function.comp_apply]
   simp only [mul_assoc, ← Finset.mul_sum, dual]
 
-/-- The exact Ward coefficient for a projected primary iterate. The trace
-on each vacuum word is evaluated using its vacuum-line and primary actions.
-The projection only needs a spanning expression at this weight. -/
+/-- The trace on a projected primary iterate with arbitrary top vacuum pairing.
+The existing rational coefficient includes the odd sign, so the coefficient of
+the signed top pairing is its negative. Each vacuum word is still evaluated
+by its primary and vacuum-line actions. -/
+theorem projected_iterate_trace_of_top {G : Grading F} {ω a b : V} {form : BilinForm ℂ V}
+    {h k : ℤ} (grades : LowerGrades G ω form)
+    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
+    {top : ℂ} (topPair : form (μ (h + k - 1) a b) F.vacuum = top)
+    (comm : ∀ r > (0 : ℤ), ∀ j, μ (r + 1) ω (μ j a b) - μ j a (μ (r + 1) ω b) =
+      (((r + 1) * (h - 1) - j : ℤ) : ℂ) • μ (r + j) a b)
+    (primary : ∀ r > (0 : ℤ), μ (r + 1) ω b = 0)
+    (adj : ∀ (r : ℤ) (x : V),
+      form F.vacuum (μ (1 - r) ω x) = form (μ (r + 1) ω F.vacuum) x)
+    (vir : ∀ (m n : ℤ) (x : V),
+      μ (m + 1) ω (μ (n + 1) ω x) =
+        μ (n + 1) ω (μ (m + 1) ω x) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω x + (central m n : ℂ) • x)
+    (π : V →ₗ[ℂ] V) (fix : π F.vacuum = F.vacuum)
+    (intertwine : ∀ r > (0 : ℤ), ∀ x, μ (r + 1) ω (π x) = π (μ (r + 1) ω x))
+    (block : Fin 7) (j : ℤ) (hw : weight block + j = h + k - 1)
+    (trace : V →ₗ[ℂ] ℂ) (design : trace (μ j a b) = trace (π (μ j a b)))
+    (project : ∃ α : Fin (words block).length → ℂ,
+      π (μ j a b) = ∑ q, α q • vacuumWord F ω (word block q))
+    (wordTrace : ∀ q : Fin (words block).length,
+      let v := vacuumWord F ω (word block q)
+      trace v =
+        ((vacuumDual (weight block)).map (fun (d, rs) =>
+          (d : ℂ) * form F.vacuum (positiveWord F ω rs v))).sum +
+          42987519 * (primaryEigenvalue (word block q) : ℂ)) :
+    trace (μ j a b) =
+      -(wardCoefficient block h j : ℂ) * top := by
+  let read : V →ₗ[ℂ] ℂ :=
+    ((traceDual block).map fun (d, rs) =>
+      (d : ℂ) • (form F.vacuum).comp (positiveWord F ω rs)).sum
+  have read_apply (v : V) :
+      read v = ((traceDual block).map (fun (d, rs) =>
+        (d : ℂ) * form F.vacuum (positiveWord F ω rs v))).sum := by
+    let ev : (V →ₗ[ℂ] ℂ) →ₗ[ℂ] ℂ := LinearMap.applyₗ v
+    change ev read = _
+    rw [show ev read = _ from map_list_sum ev _]
+    simp only [List.map_map]
+    rfl
+  obtain ⟨α, hα⟩ := project
+  calc
+    trace (μ j a b) = read (π (μ j a b)) := by
+      rw [design, hα, map_sum, map_sum]
+      refine Finset.sum_congr rfl fun q _ => ?_
+      rw [map_smul, map_smul, read_apply, wordTrace,
+        traceDual_on_vacuumWord grades.vacuum_norm adj vir block q]
+    _ = -(wardCoefficient block h j : ℂ) * top := by
+      rw [neg_mul, ← mul_neg, read_apply, wardCoefficient, Rat.cast_list_sum,
+        ← List.sum_map_mul_right]
+      simp only [List.map_map]
+      congr 1
+      apply List.map_congr_left
+      rintro ⟨d, rs⟩ hrow
+      have row := (List.all_eq_true.mp (row_weights block)) _ hrow
+      simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at row
+      change (d : ℂ) * form F.vacuum (positiveWord F ω rs (π (μ j a b))) =
+        ((d * -(wardFactor h j rs : ℚ) : ℚ) : ℂ) * -top
+      rw [projected_vacuum_pairing_of_top grades ha hb topPair comm primary π fix intertwine
+        rs row.2 j (by rw [row.1]; exact hw)]
+      push_cast
+      ring
+
+/-- The odd-primary trace coefficient obtained from the signed top vacuum pairing. -/
 theorem projected_iterate_trace {G : Grading F} {ω a b : V} {form : BilinForm ℂ V}
     {h k : ℤ} (grades : LowerGrades G ω form)
     (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
@@ -737,38 +800,11 @@ theorem projected_iterate_trace {G : Grading F} {ω a b : V} {form : BilinForm �
           42987519 * (primaryEigenvalue (word block q) : ℂ)) :
     trace (μ j a b) =
       (wardCoefficient block h j : ℂ) * form b (μ (h - k - 1) a F.vacuum) := by
-  let read : V →ₗ[ℂ] ℂ :=
-    ((traceDual block).map fun (d, rs) =>
-      (d : ℂ) • (form F.vacuum).comp (positiveWord F ω rs)).sum
-  have read_apply (v : V) :
-      read v = ((traceDual block).map (fun (d, rs) =>
-        (d : ℂ) * form F.vacuum (positiveWord F ω rs v))).sum := by
-    let ev : (V →ₗ[ℂ] ℂ) →ₗ[ℂ] ℂ := LinearMap.applyₗ v
-    change ev read = _
-    rw [show ev read = _ from map_list_sum ev _]
-    simp only [List.map_map]
-    rfl
-  obtain ⟨α, hα⟩ := project
-  calc
-    trace (μ j a b) = read (π (μ j a b)) := by
-      rw [design, hα, map_sum, map_sum]
-      refine Finset.sum_congr rfl fun q _ => ?_
-      rw [map_smul, map_smul, read_apply, wordTrace,
-        traceDual_on_vacuumWord grades.vacuum_norm adj vir block q]
-    _ = (wardCoefficient block h j : ℂ) * form b (μ (h - k - 1) a F.vacuum) := by
-      rw [read_apply, wardCoefficient, Rat.cast_list_sum, ← List.sum_map_mul_right]
-      simp only [List.map_map]
-      congr 1
-      apply List.map_congr_left
-      rintro ⟨d, rs⟩ hrow
-      have row := (List.all_eq_true.mp (row_weights block)) _ hrow
-      simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at row
-      change (d : ℂ) * form F.vacuum (positiveWord F ω rs (π (μ j a b))) =
-        (((d * -(wardFactor h j rs : ℚ) : ℚ)) : ℂ) * form b (μ (h - k - 1) a F.vacuum)
-      rw [projected_vacuum_pairing grades ha hb aModes comm primary π fix intertwine
-        rs row.2 j (by rw [row.1]; exact hw)]
-      push_cast
-      ring
+  have topPair := aModes.adjoint (h + k - 1) b F.vacuum
+  rw [show 2 * h - 2 - (h + k - 1) = h - k - 1 by omega] at topPair
+  simpa only [neg_mul_neg] using
+    projected_iterate_trace_of_top grades ha hb topPair comm primary adj vir π fix
+      intertwine block j hw trace design project wordTrace
 
 end Certificate
 
@@ -778,6 +814,7 @@ end Certificate
 #print axioms vacuumWord_trace_grade_three
 #print axioms primary_dual_certificate
 #print axioms one_point_scalar_table
+#print axioms projected_iterate_trace_of_top
 #print axioms projected_iterate_trace
 
 run_cmd do
