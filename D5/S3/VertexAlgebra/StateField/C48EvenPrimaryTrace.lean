@@ -7,6 +7,7 @@
    digest: The c=48 trace pairing of weight-four zero modes on grade-three primaries. -/
 
 import D5.S3.VertexAlgebra.StateField.C48MixedPrimaryTrace
+import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 
 /-! The ordinary grade-three vacuum trace-design identities at weights five
 through eight determine the projected trace pairing at weight four. -/
@@ -102,7 +103,27 @@ private theorem mode_block {a : V} {form : BilinForm ℂ V}
       orthogonal, norm, zero_add, smul_eq_mul] at h
     exact (mul_eq_zero.mp h).resolve_right (by norm_num)
 
+private theorem vacuum_line_norm {G : Grading F} {form : BilinForm ℂ V}
+    (grades : LowerGrades G ω form) (vir : VirasoroRelations F ω)
+    (virAdj : ∀ (r : ℤ) (x y : V),
+      form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y)) :
+    form vacuumLine vacuumLine = 96 := by
+  change form (μ (1 - 3) ω F.vacuum) vacuumLine = _
+  rw [virAdj 3 F.vacuum vacuumLine, show (3 : ℤ) + 1 = 4 by decide,
+    mode_three_descendant vir, map_smul, grades.vacuum_norm, smul_eq_mul, mul_one]
+
+private theorem primary_orthogonal {G : Grading F} {form : BilinForm ℂ V} {iP : P →ₗ[ℂ] V}
+    (grades : LowerGrades G ω form)
+    (highestP : ∀ (p : P) (r : ℤ), 0 < r → μ (r + 1) ω (iP p) = 0)
+    (virAdj : ∀ (r : ℤ) (x y : V),
+      form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    (p : P) : form (iP p) vacuumLine = 0 := by
+  rw [grades.symmetric.eq (iP p)]
+  change form (μ (1 - 3) ω F.vacuum) (iP p) = _
+  rw [virAdj 3 F.vacuum (iP p), highestP p 3 (by decide), map_zero]
+
 set_option maxHeartbeats 900000 in
+-- The four Ward rows and the conjugation of the graded mode blocks exceed the default budget.
 /-- The trace pairing of weight-four zero modes on the grade-three primary
 summand. Both lower-grade products vanish, and the split vacuum line carries
 the zero action of each mode. -/
@@ -220,7 +241,8 @@ theorem trace_compressed_weightFour_pair [FiniteDimensional ℂ P]
     change _ = (∑ i ∈ Finset.range 4, (Nat.choose 3 i : ℂ) * onePoint G ha hb i) -
       lowerPairTrace G ha hb 2 - lowerPairTrace G ha hb 0 at reduction
     rw [reduction, lower₂, lower₀]
-    norm_num [Finset.sum_range_succ, Nat.choose, z₀, z₁, z₂, z₃] <;> ring
+    norm_num [Finset.sum_range_succ, Nat.choose, z₀, z₁, z₂, z₃]
+    ring
 
   have killA₃ : μ 3 a vacuumLine = 0 := by
     simpa only [show (-3 : ℤ) + 1 = -2 by decide] using
@@ -228,14 +250,8 @@ theorem trace_compressed_weightFour_pair [FiniteDimensional ℂ P]
   have killB₃ : μ 3 b vacuumLine = 0 := by
     simpa only [show (-3 : ℤ) + 1 = -2 by decide] using
       kills_vacuum_descendant commBVac (-3) 3 (by decide) (by decide)
-  have lineNorm : form vacuumLine vacuumLine = 96 := by
-    change form (μ (1 - 3) ω F.vacuum) vacuumLine = _
-    rw [virAdj 3 F.vacuum vacuumLine, show (3 : ℤ) + 1 = 4 by decide,
-      mode_three_descendant vir, map_smul, grades.vacuum_norm, smul_eq_mul, mul_one]
-  have orthogonal (p : P) : form (iP p) vacuumLine = 0 := by
-    rw [grades.symmetric.eq (iP p)]
-    change form (μ (1 - 3) ω F.vacuum) (iP p) = _
-    rw [virAdj 3 F.vacuum (iP p), highestP p 3 (by decide), map_zero]
+  have lineNorm := vacuum_line_norm grades vir virAdj
+  have orthogonal := primary_orthogonal grades highestP virAdj
   have selfAdjA (x y : V) : form (μ 3 a x) y = form x (μ 3 a y) := adjA 3 x y
   have blockA := mode_block G ha iP e coords orthogonal lineNorm killA₃ selfAdjA
   have blockB := mode_block G hb iP e coords orthogonal lineNorm killB₃ adjB
@@ -259,6 +275,141 @@ theorem trace_compressed_weightFour_pair [FiniteDimensional ℂ P]
 #print axioms coefficient_table
 #print axioms compressedMode
 #print axioms trace_compressed_weightFour_pair
+
+/-- The primary subspace of grade four is the joint kernel of positive
+Virasoro modes restricted to that grade. -/
+def weightFourPrimary (ω : V) : Submodule ℂ (G.grade 4) :=
+  ⨅ r : {r : ℤ // 0 < r}, LinearMap.ker ((μ (r.val + 1) ω).comp (G.grade 4).subtype)
+
+local notation "P₄" => weightFourPrimary G ω
+local notation "ι₄" =>
+  LinearMap.comp (Submodule.subtype (Grading.grade G 4)) (Submodule.subtype (weightFourPrimary G ω))
+
+set_option maxHeartbeats 900000 in
+-- The proof elaborates both the dependent grade restrictions and their trace pairing.
+/-- The projected mode-one products span the weight-four primaries. The projection
+preserves the pairings with primary vectors, and the form is nondegenerate on
+both primary spaces. -/
+theorem span_projected_modeOne [FiniteDimensional ℂ P]
+    {form : BilinForm ℂ V} (h₁ : G.grade 1 = ⊥) (grades : LowerGrades G ω form)
+    (iP : P →ₗ[ℂ] V) (e : (P × ℂ) ≃ₗ[ℂ] G.grade 3)
+    (coords : ∀ z : P × ℂ, (e z : V) = iP z.1 + z.2 • vacuumLine)
+    (f : ModularForm 𝒮ℒ 24)
+    (character : qExpansion 1 f =
+      (qExpansion 1 ModularForm.discriminant).divXPowOrder ^ 2 * C48Character.gradeSeries G)
+    (vir : VirasoroRelations F ω) (translate : F.translation = μ 0 ω)
+    (translateMode : ∀ (n : ℤ) (v x : V),
+      μ n (F.translation v) x = -(n : ℂ) • μ (n - 1) v x)
+    (highestP : ∀ (p : P) (r : ℤ), 0 < r → μ (r + 1) ω (iP p) = 0)
+    (weightThree : ∀ p : P, μ 1 ω (iP p) = (3 : ℂ) • iP p)
+    (weightFour : ∀ u : P₄, μ 1 ω (ι₄ u) = (4 : ℂ) • ι₄ u)
+    (virAdj : ∀ (r : ℤ) (x y : V),
+      form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    (oddAdj : ∀ (p : P) (x y : V), form (μ 1 (iP p) x) y = -form x (μ 3 (iP p) y))
+    (evenAdj : ∀ (u : P₄) (j : ℤ) (x y : V),
+      form (μ j (ι₄ u) x) y = form x (μ (2 * 4 - 2 - j) (ι₄ u) y))
+    (π : V →ₗ[ℂ] V) (fix : π F.vacuum = F.vacuum)
+    (map_grade : ∀ {d : ℤ} {v : V}, v ∈ G.grade d → π v ∈ G.grade d)
+    (intertwine : ∀ r > (0 : ℤ), ∀ x, μ (r + 1) ω (π x) = π (μ (r + 1) ω x))
+    (traceDesign : ∀ (block : Fin 7), 1 ≤ block.val ∧ block.val ≤ 4 →
+      ∀ {v : V} (hv : v ∈ G.grade (weight block)),
+        LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) =
+          LinearMap.trace ℂ (G.grade 3) (G.modeBlock (map_grade hv) 3 3))
+    (project : ∀ (block : Fin 7), 1 ≤ block.val ∧ block.val ≤ 4 →
+      ∀ {v : V}, v ∈ G.grade (weight block) →
+        ∃ α : Fin (words block).length → ℂ,
+          π v = ∑ q, α q • vacuumWord F ω (word block q))
+    (hs : (form.comp iP iP).Nondegenerate)
+    (ht : (form.comp ι₄ ι₄).Nondegenerate)
+    (π₄ : G.grade 4 →ₗ[ℂ] P₄)
+    (orthogonal_projection : ∀ (x : G.grade 4) (u : P₄),
+      form (ι₄ (π₄ x)) (ι₄ u) = form (x : V) (ι₄ u)) :
+    let hP (p : P) : iP p ∈ G.grade 3 := by
+      have hp : (e (p, 0) : V) = iP p := by simpa only [zero_smul, add_zero] using coords (p, 0)
+      rw [← hp]
+      exact (e (p, 0)).property
+    Submodule.span ℂ (Set.range fun ab : P × P =>
+      π₄ ⟨μ 1 (iP ab.1) (iP ab.2), G.mode_mem (hP ab.1) (hP ab.2) 1⟩) = ⊤ := by
+  intro hP
+  have dimFour := (C48Character.grade_finranks_of_character grades h₁ f character).2.1
+  have : FiniteDimensional ℂ (G.grade 4) := Module.finite_of_finrank_pos (by rw [dimFour]; decide)
+  let product (a b : P) : P₄ := π₄ ⟨μ 1 (iP a) (iP b), G.mode_mem (hP a) (hP b) 1⟩
+  let S := Submodule.span ℂ (Set.range fun ab : P × P => product ab.1 ab.2)
+  let s := form.comp iP iP
+  let t := form.comp ι₄ ι₄
+  have hQ (u : P₄) : ι₄ u ∈ G.grade 4 := u.val.property
+  have highestQ (u : P₄) (r : ℤ) (hr : 0 < r) : μ (r + 1) ω (ι₄ u) = 0 :=
+    LinearMap.mem_ker.mp ((Submodule.mem_iInf _).mp u.property ⟨r, hr⟩)
+  have adj₃ (u : P₄) (x y : V) : form (μ 3 (ι₄ u) x) y = form x (μ 3 (ι₄ u) y) :=
+    evenAdj u 3 x y
+  let A (u : P₄) := compressedMode G e (hQ u)
+  have mode (u : P₄) (a : P) : μ 3 (ι₄ u) (iP a) = iP (A u a) := by
+    have comm := primary_commutator translateMode (by rw [translate]) (h := 4)
+      (by simpa using weightFour u) (highestQ u)
+    have kill : μ 3 (ι₄ u) vacuumLine = 0 := by
+      simpa only [show (-3 : ℤ) + 1 = -2 by decide] using
+        kills_vacuum_descendant (fun m j => comm m j F.vacuum) (-3) 3 (by decide) (by decide)
+    have block := mode_block G (hQ u) iP e coords (primary_orthogonal grades highestP virAdj)
+      (vacuum_line_norm grades vir virAdj) kill (adj₃ u) (a, 0)
+    have h := congrArg (fun z : P × ℂ => (e z : V)) block
+    change (e (e.symm (G.modeBlock (hQ u) 3 3 (e (a, 0)))) : V) =
+      (e (A u a, 0) : V) at h
+    rw [e.apply_symm_apply, coords (A u a, 0)] at h
+    change μ 3 (ι₄ u) (e (a, 0) : V) = iP (A u a) + (0 : ℂ) • vacuumLine at h
+    simpa only [coords (a, 0), zero_smul, add_zero] using h
+  have translation_pair (b : P) (x : V) : form (F.translation x) (iP b) = 0 := by
+    rw [translate]
+    change form (μ (1 - 1) ω x) (iP b) = 0
+    rw [virAdj, highestP b 1 (by decide), map_zero]
+  have product_pair (a b : P) (u : P₄) : t (product a b) u = -s (A u a) b := by
+    obtain ⟨finite, skew⟩ := (SkewSymmetry.skew_symmetry F (iP a) (ι₄ u)).1 3
+    let term (j : ℕ) := (((-1 : ℂ) ^ (3 + (j : ℤ) + 1)) / (j.factorial : ℂ)) •
+      (F.translation ^ j) (μ (3 + j) (ι₄ u) (iP a))
+    change μ 3 (iP a) (ι₄ u) = ∑ᶠ j, term j at skew
+    change Function.HasFiniteSupport term at finite
+    have skew_pair : form (μ 3 (iP a) (ι₄ u)) (iP b) = form (μ 3 (ι₄ u) (iP a)) (iP b) := by
+      change form.flip (iP b) (μ 3 (iP a) (ι₄ u)) = _
+      rw [skew, map_finsum _ finite, finsum_eq_single _ 0]
+      · change form (term 0) (iP b) = _
+        norm_num [term, Module.End.one_apply]
+      · intro j hj
+        obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
+        change form (term (k + 1)) (iP b) = 0
+        dsimp only [term]
+        rw [form.map_smul₂, pow_succ', Module.End.mul_apply, translation_pair, smul_zero]
+    change form (ι₄ (product a b)) (ι₄ u) = -form (iP (A u a)) (iP b)
+    dsimp only [product]
+    rw [orthogonal_projection, oddAdj, grades.symmetric.eq (iP b),
+      skew_pair, mode]
+  have annihilator : t.orthogonal S = ⊥ := by
+    apply eq_bot_iff.mpr
+    intro u hu
+    have action_zero : A u = 0 := by
+      apply LinearMap.ext
+      intro a
+      change A u a = 0
+      apply hs.1
+      intro b
+      have hpair := (LinearMap.BilinForm.mem_orthogonal_iff.mp hu) (product a b)
+        (Submodule.subset_span ⟨(a, b), rfl⟩)
+      rw [product_pair, neg_eq_zero] at hpair
+      exact hpair
+    rw [Submodule.mem_bot]
+    apply ht.2
+    intro v
+    have tr := trace_compressed_weightFour_pair G (hQ v) (hQ u) h₁ grades iP e coords
+      f character vir translate translateMode highestP weightThree virAdj
+      (weightFour v) (weightFour u) (highestQ v) (highestQ u) (evenAdj v) (adj₃ u)
+      π fix map_grade intertwine traceDesign project
+    change LinearMap.trace ℂ P ((A v).comp (A u)) = 1593 * t v u at tr
+    rw [action_zero, LinearMap.comp_zero, map_zero] at tr
+    exact (mul_eq_zero.mp tr.symm).resolve_left (by norm_num)
+  have symmetric : t.IsSymm := ⟨fun u v => grades.symmetric.eq (ι₄ u) (ι₄ v)⟩
+  change S = ⊤
+  rw [← t.orthogonal_orthogonal ht symmetric.isRefl S, annihilator, LinearMap.BilinForm.orthogonal_bot]
+
+#print axioms weightFourPrimary
+#print axioms span_projected_modeOne
 
 end
 
