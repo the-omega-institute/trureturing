@@ -43,10 +43,10 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   norm_num [smul_eq_mul, h1, h2] at hc
   have hmid := hm 1 (by decide)
   norm_num at hmid
-  have hsqrt : 0 < Real.sqrt (65/2 : ℝ) := Real.sqrt_pos.2 (by norm_num)
   have hlog : 0 ≤ Real.log (65/2 : ℝ) := Real.log_nonneg (by norm_num)
-  have hpositive : 0 < (9/1024 : ℝ) * Real.sqrt (65/2 : ℝ) :=
-    mul_pos (by norm_num) hsqrt
+  have hpositive : 0 < (9/1024 : ℝ) * (Real.sqrt 65 / Real.sqrt 2) :=
+    mul_pos (by norm_num) (div_pos (Real.sqrt_pos.2 (by norm_num))
+      (Real.sqrt_pos.2 (by norm_num)))
   have hnonnegative : 0 ≤ (65/2 : ℝ) * Real.log (65/2 : ℝ) :=
     mul_nonneg (by norm_num) hlog
   linarith only [hc, hmid, hpositive, hnonnegative]
@@ -56,7 +56,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨(), 1, 2, ?_⟩
   change Real.log 1 ≠ Real.log 2
   rw [Real.log_one]
-  exact (Real.log_pos (x := 2) (by norm_num)).ne'
+  exact (ne_of_gt (Real.log_pos (x := 2) (by norm_num))).symm
 
 def evidence : Registration arena (type_of% @sixth_power_convex_sampling_countermodel) where
   actual := actual
@@ -66,7 +66,8 @@ def evidence : Registration arena (type_of% @sixth_power_convex_sampling_counter
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-    (@sixth_power_convex_sampling_countermodel) (Realization signature) Unit Unit where
+    (@sixth_power_convex_sampling_countermodel)
+    (Realization signature) Unit Unit where
   unitName := `D5.S3.Weil.ZetaExplicit.SixthPowerSampling.sixth_power_convex_sampling_countermodel.audit
   realizationName := `Reg.D5.S3.Weil.ZetaExplicit.SixthPowerSampling.evidence
   realizationSource := none
