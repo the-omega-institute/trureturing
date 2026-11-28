@@ -75,5 +75,32 @@ internal sealed class WinnersBiasDeterministicArmDocument : IScribeDocumentDefin
                         + "x ↦ E[max(x,Y)] is 1-Lipschitz, so it is integrable against the "
                         + "original arm. Exact finite moment cubature then applies to the "
                         + "three functions together."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("winners-bias-strictness-through-product-mixture"),
+                DeclarationHandle.Create(
+                    "D5/S3/Estimation/WinnersBiasDeterministicArm.strictness_transfer_centered_product_mixture"),
+                H("Strictness under mixing"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Each marginal assigns positive mass to the nondegenerate "
+                        + "components. Selecting one positive-weight component per arm "
+                        + "gives a product branch of positive weight. Its strict inequality "
+                        + "makes the weighted sum strict when all other branches satisfy "
+                        + "the nonstrict bound. Cauchy–Schwarz bounds the weighted mean "
+                        + "of the square roots by the square root of the weighted mean."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("winners-bias-finite-product-mixture-bound"),
+                DeclarationHandle.Create(
+                    "D5/S3/Estimation/WinnersBiasDeterministicArm.finite_product_mean_lt_of_centered_mixture"),
+                H("Applying the mixture bound to a finite product law"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "If each finite marginal equals its mixture pointwise, the "
+                        + "product of those marginals evaluates each test function as "
+                        + "a weighted sum of branch expectations. Apply this identity "
+                        + "to the objective and to the nonnegative variance statistic "
+                        + "to transfer the strict inequality to the product law."))),
                 DescribeRole.Theorem))));
 }

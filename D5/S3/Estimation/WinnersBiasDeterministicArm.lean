@@ -748,6 +748,94 @@ theorem finite_max_marginal_moments {Ω Ξ : Type*} [MeasurableSpace Ω] [Measur
     rw [Prod.snd_sum, Prod.snd_sum] at h
     exact h
 
+/-- A finite product mixture preserves the strict bound when each marginal gives positive
+mass to nondegenerate components, every branch has the nonstrict bound, and the bound
+is strict on branches whose components are all nondegenerate. -/
+theorem strictness_transfer_centered_product_mixture
+    {ι : Type*} [Fintype ι] [DecidableEq ι] {κ : ι → Type*} [∀ i, Fintype (κ i)]
+    (w : ∀ i, κ i → ℝ) (binary : ∀ i, Finset (κ i))
+    (hw : ∀ i j, 0 ≤ w i j) (hw1 : ∀ i, ∑ j, w i j = 1)
+    (hbinary : ∀ i, 0 < ∑ j ∈ binary i, w i j)
+    (F V : (∀ i, κ i) → ℝ) (hV : ∀ a, 0 ≤ V a) (c : ℝ) (hc : 0 ≤ c)
+    (hbound : ∀ a, F a ≤ c * Real.sqrt (V a))
+    (hstrict : ∀ a, (∀ i, a i ∈ binary i) → F a < c * Real.sqrt (V a)) :
+    (∑ a : ∀ i, κ i, (∏ i, w i (a i)) * F a) <
+      c * Real.sqrt (∑ a : ∀ i, κ i, (∏ i, w i (a i)) * V a) := by
+  classical
+  let W := fun a : ∀ i, κ i => ∏ i, w i (a i)
+  have hW (a : ∀ i, κ i) : 0 ≤ W a := Finset.prod_nonneg fun i _ => hw i (a i)
+  have hW1 : ∑ a, W a = 1 := by
+    change (∑ a : ∀ i, κ i, ∏ i, w i (a i)) = 1
+    rw [← Fintype.prod_sum w]
+    simp [hw1]
+  have hex (i : ι) : ∃ j ∈ binary i, 0 < w i j := by
+    by_contra! h
+    exact (hbinary i).not_ge (Finset.sum_nonpos (h))
+  choose a ha hwa using hex
+  have hWa : 0 < W a := Finset.prod_pos fun i _ => hwa i
+  change (∑ a, W a * F a) < c * Real.sqrt (∑ a, W a * V a)
+  calc
+    _ < ∑ a, W a * (c * Real.sqrt (V a)) := by
+      apply Finset.sum_lt_sum
+      · exact fun b _ => mul_le_mul_of_nonneg_left (hbound b) (hW b)
+      · exact ⟨a, Finset.mem_univ _, mul_lt_mul_of_pos_left (hstrict a ha) hWa⟩
+    _ = c * (∑ a, W a * Real.sqrt (V a)) := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun a _ => by ring
+    _ ≤ _ := by
+      apply mul_le_mul_of_nonneg_left _ hc
+      have hcs := Real.sum_sqrt_mul_sqrt_le Finset.univ hW
+        (fun a => mul_nonneg (hW a) (hV a))
+      simp_rw [Real.sqrt_mul (hW _), ← mul_assoc, Real.mul_self_sqrt (hW _)] at hcs
+      simpa only [hW1, Real.sqrt_one, one_mul] using hcs
+
+private theorem sum_product_marginal_eq_sum_branches
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {α κ : ι → Type*} [∀ i, Fintype (α i)] [∀ i, Fintype (κ i)]
+    (m : ∀ i, α i → ℝ) (w : ∀ i, κ i → ℝ) (K : ∀ i, κ i → α i → ℝ)
+    (hm : ∀ i x, m i x = ∑ a, w i a * K i a x) (f : (∀ i, α i) → ℝ) :
+    (∑ x : ∀ i, α i, (∏ i, m i (x i)) * f x) =
+      ∑ a : ∀ i, κ i, (∏ i, w i (a i)) *
+        (∑ x : ∀ i, α i, (∏ i, K i (a i) (x i)) * f x) := by
+  calc
+    _ = ∑ x : ∀ i, α i, (∑ a : ∀ i, κ i, ∏ i, w i (a i) * K i (a i) (x i)) * f x := by
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [← Fintype.prod_sum (fun i (a : κ i) => w i a * K i a (x i))]
+      simp only [hm]
+    _ = _ := by
+      simp_rw [Finset.sum_mul, Finset.prod_mul_distrib]
+      rw [Finset.sum_comm]
+      simp_rw [mul_assoc, ← Finset.mul_sum]
+
+/-- When finite marginal laws are given by mixtures, the original product inherits
+the strict bound from its branch expectations and second moments. -/
+theorem finite_product_mean_lt_of_centered_mixture
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {α κ : ι → Type*} [∀ i, Fintype (α i)] [∀ i, Fintype (κ i)]
+    (m : ∀ i, α i → ℝ) (w : ∀ i, κ i → ℝ) (K : ∀ i, κ i → α i → ℝ)
+    (hm : ∀ i x, m i x = ∑ a, w i a * K i a x)
+    (binary : ∀ i, Finset (κ i))
+    (hw : ∀ i j, 0 ≤ w i j) (hw1 : ∀ i, ∑ j, w i j = 1)
+    (hbinary : ∀ i, 0 < ∑ j ∈ binary i, w i j)
+    (f v : (∀ i, α i) → ℝ) (hK : ∀ i a x, 0 ≤ K i a x) (hv : ∀ x, 0 ≤ v x)
+    (c : ℝ) (hc : 0 ≤ c)
+    (hbound : ∀ a : ∀ i, κ i,
+      (∑ x : ∀ i, α i, (∏ i, K i (a i) (x i)) * f x) ≤
+        c * Real.sqrt (∑ x : ∀ i, α i, (∏ i, K i (a i) (x i)) * v x))
+    (hstrict : ∀ a : ∀ i, κ i, (∀ i, a i ∈ binary i) →
+      (∑ x : ∀ i, α i, (∏ i, K i (a i) (x i)) * f x) <
+        c * Real.sqrt (∑ x : ∀ i, α i, (∏ i, K i (a i) (x i)) * v x)) :
+    (∑ x : ∀ i, α i, (∏ i, m i (x i)) * f x) <
+      c * Real.sqrt (∑ x : ∀ i, α i, (∏ i, m i (x i)) * v x) := by
+  rw [sum_product_marginal_eq_sum_branches m w K hm f,
+      sum_product_marginal_eq_sum_branches m w K hm v]
+  refine strictness_transfer_centered_product_mixture w binary hw hw1 hbinary
+    _ _ (fun a => ?_) c hc hbound hstrict
+  exact Finset.sum_nonneg fun x _ =>
+    mul_nonneg (Finset.prod_nonneg fun i _ => hK i (a i) (x i)) (hv x)
+
+#print axioms strictness_transfer_centered_product_mixture
+#print axioms finite_product_mean_lt_of_centered_mixture
 #print axioms finite_max_marginal_moments
 #print axioms two_point_product_mean_max_lt
 #print axioms two_point_product_mean_max_with_zero_le
