@@ -64,7 +64,7 @@ private def actualOverlap.{u, v} : Realization overlapSignature.{u, v} :=
 
 private def rejectedOverlap.{u, v} : Realization overlapSignature.{u, v} :=
   realize overlapSignature.{u, v} (fun _ p x =>
-    @dite _ (p.2.1 = AuditInt.{v}) (Classical.propDecidable _) (fun h => cast h.symm 3)
+    @dite _ (p.2.1 = AuditInt.{v}) (Classical.propDecidable _) (fun h => cast h.symm 0)
       (fun _ => letI := p.2.2.1; p.2.2.2 1 x)) (fun e => nomatch e)
 
 private abbrev overlapArena.{u, v} : Arena.{max (u + 1) (v + 1), u, 0, v, 0} where
@@ -73,16 +73,17 @@ private abbrev overlapArena.{u, v} : Arena.{max (u + 1) (v + 1), u, 0, v, 0} whe
     [TrivialStar R] [LinearOrder R] [IsStrictOrderedRing R] {K : Matrix G G R},
     K.PosSemidef → K 1 1 = 1 → (∀ z x y, K (z * x) (z * y) = K x y) →
     (∀ z x y, K (x * z) (y * z) = K x y) → ∀ (g h : G),
-    0 ≤ K (h⁻¹ * (g * h)) (g * g) →
-    F.readout () ⟨G, R, ig, K⟩ g ^ 2 + K 1 g - 1 ≤ 2 * K 1 g * K (g * h) (h * g)
+    K 1 g ≤ 1 ∧ K (h⁻¹ * (g * h)) (g * g) ≤ 1 ∧
+      (F.readout () ⟨G, R, ig, K⟩ g - K (g * h) (h * g)) ^ 2 ≤
+        (1 - K 1 g) * (1 - K (h⁻¹ * (g * h)) (g * g))
 
 private theorem overlapRejected.{u, v} : ¬ overlapArena.{u, v}.Law rejectedOverlap.{u, v} := by
   intro h
   have bad := h (G := PUnit.{u + 1}) (R := AuditInt.{v}) (K := Matrix.of fun _ _ => 1) onePSD rfl
-    (fun _ _ _ => rfl) (fun _ _ _ => rfl) 1 1 (by decide)
+    (fun _ _ _ => rfl) (fun _ _ _ => rfl) 1 1
   dsimp [rejectedOverlap, realize] at bad
   rw [if_pos rfl] at bad
-  exact (by decide : ¬ ((3 : AuditInt.{v}) ^ (2 : ℕ) + 1 - 1 ≤ 2 * 1 * 1)) bad
+  exact (by decide : ¬ (((0 : AuditInt.{v}) - 1) ^ (2 : ℕ) ≤ (1 - 1) * (1 - 1))) bad.2.2
 
 private theorem overlapDependence.{u, v} :
     ObservationalDependence overlapSignature.{u, v} actualOverlap.{u, v} := by
@@ -187,8 +188,8 @@ def groupKernel_order_overlap_boundRegistration.{u, v} :
     readouts := #[{
       path := #[
         "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body",
-        "fn", "arg", "fn", "arg", "fn", "arg", "fn", "arg"]
+        "body", "body", "body", "body", "body", "body", "body",
+        "arg", "arg", "fn", "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 13
       functionOperand := false
       stateOperand := none

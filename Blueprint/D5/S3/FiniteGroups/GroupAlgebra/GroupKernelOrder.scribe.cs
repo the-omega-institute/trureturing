@@ -29,18 +29,31 @@ internal sealed class GroupKernelOrderDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("group-kernel-order-overlap-bound"),
                 DeclarationHandle.Create(Prefix + "groupKernel_order_overlap_bound"),
-                H("Polynomial bound for reversed-order overlap"),
+                H("Signed determinant bound for reversed-order overlap"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "In a linearly ordered commutative ring with strict ordered-ring laws and "
-                    + "trivial star, assume m ≥ 0. Taking a = t in the four-word inequality "
-                    + "and using t²m ≥ 0 gives t² + t − 1 ≤ 2tk."))),
+                    + "trivial star, t ≤ 1, m ≤ 1, and (t − k)² ≤ (1 − t)(1 − m). "
+                    + "The span of (1, 0, 0, −1) and (0, −1, 1, 0) has quadratic form "
+                    + "2(Ax² − 2Bxy + Cy²), where A = 1 − t, B = t − k, and C = 1 − m. "
+                    + "Testing the two basis vectors gives A ≥ 0 and C ≥ 0. If C > 0, "
+                    + "the test (x, y) = (C, B) gives C(AC − B²) ≥ 0. If C = 0, "
+                    + "the test (2B, A + 1) gives −4B² ≥ 0 after canceling the factor 2. "
+                    + "Both cases use the ordered-ring laws without division."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
-                "In the group-kernel example in Quantum Geometry §25.1.4, "
-                + "the five-point table gives t = 3/4, k = 1/8 and equal probe readings. "
-                + "The four-word test with a = 1/2, rescaled by four, gives "
-                + "10 − 16t + 8k − 2m ≥ 0. Thus a whole-group realization with m ≥ 0 "
-                + "requires k ≥ 1/4 at t = 3/4. The book's hexagonal trace kernel "
-                + "attains that boundary. The application uses the arbitrary-weight test.")))));
+                "Taking a = t − k in the arbitrary-weight test gives (1 + m)(t − k)² + t ≤ 1 "
+                + "for signed m. The determinant also gives this bound. For 1 + m ≥ 0, "
+                + "multiply the determinant inequality by 1 + m and use "
+                + "(1 − t)(1 − m²) ≤ 1 − t. For 1 + m < 0, use t ≤ 1. "
+                + "With m ≥ 0 the determinant gives (t − k)² + t ≤ 1.")),
+            Paragraph(Text(
+                "The five-point table in Quantum Geometry gives t = 3/4, k = 1/8 and equal "
+                + "probe readings. With m ≥ 0, the determinant gives (3/4 − k)² ≤ 1/4, "
+                + "so k ≥ 1/4 and the five-point readings have no whole-group realization "
+                + "with this mixed-entry sign. The hexagonal trace kernel attains equality "
+                + "with t = 3/4, k = 1/4 and m = 0. "
+                + "https://github.com/the-omega-institute/trureturing-books/blob/"
+                + "c98b641c5bbebb8d93011063f854ebf213569785/books/quantum-geometry/en/"
+                + "ch29-s03-timeless-gram-causality.md#ex-ch29-global-commutator-check")))));
 }

@@ -50,7 +50,7 @@ Lean statement: `D5/S3/FiniteGroups/GroupAlgebra/DihedralPlateau.pentagonDihedra
 
 *Commentary.*
 
-With the same ring hypotheses, 0 ≤ t and t² + t ≤ 1 suffice. Take g to be the unit rotation and h the chosen reflection. The kernel is PSD, normalized at the identity, entrywise nonnegative, and left- and right-translation invariant. Its readings are K(1, g) = t, K(1, h) = K(g, h) = 0, and K(gh, hg) = 0. This statement also applies to rational coefficients.
+With the same ring hypotheses, 0 ≤ t and t² + t ≤ 1 suffice. Take g to be the unit rotation and h the chosen reflection. The kernel is PSD, normalized at the identity, entrywise nonnegative, and left- and right-translation invariant. Its readings are K(1, g) = t, K(1, h) = 0, K(g, h) = 0, K(gh, hg) = 0, and K(h⁻¹(gh), g²) = 0. This statement also applies to rational coefficients.
 
 **Theorem 1.5 (Exact real interval on the fixed dihedral group).**
 
@@ -74,7 +74,7 @@ Lean statement: `D5/S3/FiniteGroups/GroupAlgebra/DihedralPlateau.exists_groupKer
 
 *Commentary.*
 
-Allowing an arbitrary group as a witness gives the same interval. For any such normalized entrywise nonnegative bi-invariant PSD kernel with K(gh, hg) = 0, the four-word overlap bound implies t² + t ≤ 1. Mathlib's golden conjugate gives the positive root as its negative. The fixed dihedral construction supplies every permitted t. The inequality uses the sign of K(1, g) and of the single mixed entry. Equality of the two probe readings is part of the attained plateau.
+Allowing an arbitrary group as a witness gives the same interval. At K(gh, hg) = 0 the signed determinant gives t² ≤ (1 − t)(1 − m), where m = K(h⁻¹(gh), g²). The determinant theorem also supplies t ≤ 1. The local sign m ≥ 0 then gives t² + t ≤ 1 and the upper endpoint (√5 − 1)/2, including when t is negative. The local sign K(1, g) ≥ 0 supplies the lower endpoint. The fixed dihedral kernel supplies every permitted t with entrywise nonnegativity and both probe readings zero. `D5/S3/FiniteGroups/GroupAlgebra/GroupKernelOrder.groupKernel_order_overlap_bound`
 
 ## References
 
@@ -84,6 +84,7 @@ Allowing an arbitrary group as a witness gives the same interval. For any such n
 - Truth anchor: `D5/S3/FiniteGroups/GroupAlgebra/DihedralPlateau.pentagonDihedralKernel_plateau`
 - Truth anchor: `D5/S3/FiniteGroups/GroupAlgebra/DihedralPlateau.pentagonDihedralKernel_posSemidef_iff`
 - Truth anchor: `D5/S3/FiniteGroups/GroupAlgebra/DihedralPlateau.pentagonDisplacement`
+- Truth anchor: `D5/S3/FiniteGroups/GroupAlgebra/GroupKernelOrder.groupKernel_order_overlap_bound`
 - Truth anchor: `D5/S3/FiniteGroups/GroupAlgebra/PentagonCirculant.pentagonCirculant_posSemidef_iff`
 - Dependency: [D5/S3/FiniteGroups/GroupAlgebra/GroupKernelOrder](GroupKernelOrder.md)
 - Dependency: [D5/S3/FiniteGroups/GroupAlgebra/PentagonCirculant](PentagonCirculant.md)

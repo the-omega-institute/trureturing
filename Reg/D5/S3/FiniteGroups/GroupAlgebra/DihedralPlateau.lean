@@ -37,7 +37,8 @@ private abbrev witnessArena.{u} : Arena.{u + 1, u, 0, u, 0} where
     K.PosSemidef ∧ K 1 1 = 1 ∧ (∀ x y, 0 ≤ K x y) ∧
       (∀ z x y, K (z * x) (z * y) = K x y) ∧
       (∀ z x y, K (x * z) (y * z) = K x y) ∧
-      K 1 g = t ∧ K 1 h = K g h ∧ K (g * h) (h * g) = 0
+      K 1 g = t ∧ K 1 h = 0 ∧ K g h = 0 ∧ K (g * h) (h * g) = 0 ∧
+      K (h⁻¹ * (g * h)) (g * g) = 0
 
 private theorem witnessRejected.{u} : ¬ witnessArena.{u}.Law (constantSquare 0) := by
   intro h

@@ -100,8 +100,8 @@ theorem pentagonDihedralKernel_posSemidef_iff (t : R) :
         add_nonneg (h.dotProduct_mulVec_nonneg (x ∘ Sum.inl))
           (h.dotProduct_mulVec_nonneg (x ∘ Sum.inr))
 
-/-- The pentagon kernel realizes overlap `t` with equal probe readings and zero reversed-order
-overlap. The same construction applies to rational coefficients. -/
+/-- The pentagon kernel realizes overlap `t` with both reflection readings, the reversed-order
+overlap, and the mixed entry all zero. The same construction applies to rational coefficients. -/
 theorem pentagonDihedralKernel_plateau {t : R} (ht : 0 ≤ t) (hp : t ^ 2 + t ≤ 1) :
     let K := pentagonDihedralKernel t
     let g : DihedralGroup 5 := .r 1
@@ -109,7 +109,8 @@ theorem pentagonDihedralKernel_plateau {t : R} (ht : 0 ≤ t) (hp : t ^ 2 + t �
     K.PosSemidef ∧ K 1 1 = 1 ∧ (∀ x y, 0 ≤ K x y) ∧
       (∀ z x y, K (z * x) (z * y) = K x y) ∧
       (∀ z x y, K (x * z) (y * z) = K x y) ∧
-      K 1 g = t ∧ K 1 h = K g h ∧ K (g * h) (h * g) = 0 := by
+      K 1 g = t ∧ K 1 h = 0 ∧ K g h = 0 ∧ K (g * h) (h * g) = 0 ∧
+      K (h⁻¹ * (g * h)) (g * g) = 0 := by
   refine ⟨(pentagonDihedralKernel_posSemidef_iff t).2 ⟨by positivity, hp⟩, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [pentagonDihedralKernel, inv_mul_cancel, DihedralGroup.one_def,
       pentagonDisplacement, ite_true]
@@ -125,7 +126,7 @@ theorem pentagonDihedralKernel_plateau {t : R} (ht : 0 ≤ t) (hp : t ^ 2 + t �
     simp only [pentagonDihedralKernel, _root_.mul_inv_rev]
     rw [show z⁻¹ * x⁻¹ * (y * z) = z⁻¹ * (x⁻¹ * y) * z by group,
       pentagonDisplacement_conj]
-  · change t = t ∧ (0 : R) = 0 ∧ (0 : R) = 0
+  · change t = t ∧ (0 : R) = 0 ∧ (0 : R) = 0 ∧ (0 : R) = 0 ∧ (0 : R) = 0
     simp
 
 end Ordered
@@ -148,15 +149,19 @@ private theorem overlapPolynomial_iff {t : ℝ} (ht : 0 ≤ t) :
 
 private theorem overlap_le_goldenConj {G : Type*} [Group G] {K : Matrix G G ℝ}
     (hPSD : K.PosSemidef) (hunit : K 1 1 = 1)
-    (hn : ∀ x y, 0 ≤ K x y)
     (hl : ∀ z x y, K (z * x) (z * y) = K x y)
     (hr : ∀ z x y, K (x * z) (y * z) = K x y) (g h : G) {t : ℝ}
-    (ht : K 1 g = t) (hk : K (g * h) (h * g) = 0) :
-    0 ≤ t ∧ t ≤ -Real.goldenConj := by
-  have hnonneg := ht ▸ hn 1 g
-  have hb := groupKernel_order_overlap_bound hPSD hunit hl hr g h (hn _ _)
-  rw [ht, hk, mul_zero] at hb
-  exact ⟨hnonneg, (overlapPolynomial_iff hnonneg).1 (by linarith only [hb])⟩
+    (ht : K 1 g = t) (hk : K (g * h) (h * g) = 0)
+    (hm : 0 ≤ K (h⁻¹ * (g * h)) (g * g)) : t ≤ -Real.goldenConj := by
+  obtain ⟨htop, _, hdet⟩ := groupKernel_order_overlap_bound hPSD hunit hl hr g h
+  rw [ht] at htop
+  rw [ht, hk, sub_zero] at hdet
+  have hp : t ^ 2 + t ≤ 1 := by
+    have hmul := mul_nonneg (sub_nonneg.mpr htop) hm
+    nlinarith only [hdet, hmul]
+  rcases le_or_gt 0 t with hnonneg | hneg
+  · exact (overlapPolynomial_iff hnonneg).1 hp
+  · exact hneg.le.trans (neg_pos.mpr Real.goldenConj_neg).le
 
 /-- The sharp overlap interval is attained within the ten-element dihedral group. -/
 theorem exists_dihedralGroupKernel_plateau_iff (t : ℝ) :
@@ -168,10 +173,11 @@ theorem exists_dihedralGroupKernel_plateau_iff (t : ℝ) :
     0 ≤ t ∧ t ≤ -Real.goldenConj := by
   constructor
   · rintro ⟨K, g, h, hPSD, hunit, hn, hl, hr, ht, _, hk⟩
-    exact overlap_le_goldenConj hPSD hunit hn hl hr g h ht hk
+    exact ⟨ht ▸ hn 1 g, overlap_le_goldenConj hPSD hunit hl hr g h ht hk (hn _ _)⟩
   · rintro ⟨ht, hb⟩
-    exact ⟨pentagonDihedralKernel t, .r 1, .sr 0,
-      pentagonDihedralKernel_plateau ht ((overlapPolynomial_iff ht).2 hb)⟩
+    obtain ⟨hPSD, hunit, hn, hl, hr, hg, hh, hgh, hk, _⟩ :=
+      pentagonDihedralKernel_plateau ht ((overlapPolynomial_iff ht).2 hb)
+    exact ⟨pentagonDihedralKernel t, .r 1, .sr 0, hPSD, hunit, hn, hl, hr, hg, hh.trans hgh.symm, hk⟩
 
 /-- Over the reals, discrepancy one with equal probe readings is attainable exactly from
 zero to the negative of the golden conjugate, `(√5 - 1) / 2`. -/
@@ -184,7 +190,7 @@ theorem exists_groupKernel_plateau_iff (t : ℝ) :
     0 ≤ t ∧ t ≤ -Real.goldenConj := by
   constructor
   · rintro ⟨G, inst, K, g, h, hPSD, hunit, hn, hl, hr, ht, _, hk⟩
-    exact overlap_le_goldenConj hPSD hunit hn hl hr g h ht hk
+    exact ⟨ht ▸ hn 1 g, overlap_le_goldenConj hPSD hunit hl hr g h ht hk (hn _ _)⟩
   · intro ht
     obtain ⟨K, g, h, hK⟩ := (exists_dihedralGroupKernel_plateau_iff t).2 ht
     exact ⟨DihedralGroup 5, inferInstance, K, g, h, hK⟩
