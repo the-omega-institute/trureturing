@@ -13,7 +13,7 @@ triage: anchor
 
 ## Verified locator
 
-https://arxiv.org/abs/math/0011254v1, Sections 1.1--1.3 for the
+https://arxiv.org/abs/math/0011254v1, Sections 1.1--1.2 for the
 complex fractional-part family, reciprocal tail and parameter-one
 correction; Section 4 for the natural-prefix obstruction.
 
@@ -43,7 +43,7 @@ $$
 Section 1.1 permits arbitrary complex coefficients in the finite
 fractional-part family and defines the constrained subspace by
 $\sum_k c_k\theta_k=0$. Section 1.2 gives its literal tail
-$f(x)=x^{-1}\sum_k c_k\theta_k$ for $x>1$. Section 1.3, equation
+$f(x)=x^{-1}\sum_k c_k\theta_k$ for $x>1$. The same section, equation
 labelled `Vn` in the author source, records Vasyunin's correction
 $V_n=S_n-g(n)\rho(1/x)$ at parameter one.
 
