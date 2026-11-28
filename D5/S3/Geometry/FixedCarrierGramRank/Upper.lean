@@ -1,7 +1,15 @@
+/- GID: D5/S3/Geometry/FixedCarrierGramRank/Upper
+   generality: G
+   mirror-B: none(waiver:covered-by-fixed-carrier-contrast-rank-blueprint)
+   mirror-E: none(waiver:exact-symbolic-construction)
+   anchors: []
+   utility: none
+   digest: Realize all admissible rational readings on the fixed carrier in Gram rank five. -/
+
 module
 
-public import OmegaMath.Geometry.FixedCarrierGramRank.Basic
-import OmegaMath.Geometry.FixedCarrierGramRank.Rotation
+public import D5.S3.Geometry.FixedCarrierGramRank.Basic
+import D5.S3.Geometry.FixedCarrierGramRank.Rotation
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Algebra.Order.Star.Real
@@ -57,7 +65,7 @@ private theorem tensorKernel_bounds {r : ℚ} (hr : Admissible r) (x y : Carrier
         mul_le_mul_of_nonneg_right (cyclic_bound _) (abs_nonneg _)
       _ ≤ 1 := by
         rw [one_mul]
-        exact plane_re_bound (parameter_pos hr) (turn r ^ (x.2 - y.2))
+        exact plane_re_bound (parameter_pos hr.1 hr.2.1).le (turn r ^ (x.2 - y.2))
   obtain ⟨hl, hu⟩ := abs_le.mp h
   unfold tensorKernel
   constructor <;> linarith only [hl, hu]
@@ -384,7 +392,7 @@ private theorem tensorKernel_gram_five {r : ℚ} (hr : Admissible r)
     {ι : Type*} [Fintype ι] (v : ι → Carrier) :
     let M := Matrix.of fun i j => (tensorKernel r (v i) (v j) : ℝ)
     M.PosSemidef ∧ M.rank ≤ 5 := by
-  have hq : 0 ≤ 1 - (r : ℝ) ^ 2 := by exact_mod_cast (parameter_pos hr).le
+  have hq : 0 ≤ 1 - (r : ℝ) ^ 2 := by exact_mod_cast (parameter_pos hr.1 hr.2.1).le
   simpa only [Fintype.card_fin] using posSemidef_rank_le_of_weighted_gram
     (Matrix.of fun i j => (tensorKernel r (v i) (v j) : ℝ))
     (fun i => (![1,
@@ -539,12 +547,12 @@ private theorem fixed_pure_kernel : IsGramKernelWithZero 5 (weightedKernel fixed
 /-- Both probe readings at coincidence, with one rational sign weight. -/
 private theorem coincident_readings :
     ∃ K : Carrier → Carrier → ℚ, IsGramKernelWithZero 5 K ∧
-      K 0 0 = 1 ∧ K 0 (0, 1) = 1 / 2 := by
+      K 0 (3, 0) = 0 ∧ K 0 0 = 1 ∧ K 0 (0, 1) = 1 / 2 := by
   let K := weightedKernel fixedPhase (7 / 8) 0 (1 / 8)
   have h : IsGramKernelWithZero 5 K :=
     weightedKernel_isGramKernelWithZero _ (phase_infinite_order _ fixed_phase_admissible)
       (by norm_num) le_rfl (by norm_num) (by norm_num)
-  refine ⟨K, h, h.normalized 0, ?_⟩
+  refine ⟨K, h, zero_overlap _ _ _ (by norm_num), h.normalized 0, ?_⟩
   change weightedKernel fixedPhase (7 / 8) 0 (1 / 8) 0 (0, 1) = _
   rw [probe_reading]
   norm_num
@@ -618,58 +626,59 @@ private theorem pure_horizontal_readings :
 /-- Nonzero strict interior targets use the full rational character mixture. -/
 private theorem strict_rank_five {t d : ℚ} (ht : 0 < t) (hd : t + d ^ 2 < 1) :
     ∃ K : Carrier → Carrier → ℚ, IsGramKernelWithZero 5 K ∧
-      K 0 (3, 2) = t ∧ K 0 (0, 1) = (1 + d) / 2 ∧ K (3, 2) (0, 1) = (1 - d) / 2 := by
+      K 0 (3, 0) = 0 ∧ K 0 (3, 2) = t ∧ K 0 (0, 1) = (1 + d) / 2 ∧
+        K (3, 2) (0, 1) = (1 - d) / 2 := by
   obtain ⟨a, b, w, p, m, ha, hu, hw, hp, hm, hsum, ht', hplus, hminus⟩ :=
     strict_phase_weights exceptions ht hd
   obtain ⟨hoverlap, hprobe, hcross⟩ := standard_readings hu w p m
   refine ⟨weightedKernel (phase a b hu) w p m,
     weightedKernel_isGramKernelWithZero _ (phase_infinite_order hu (admissible_of_avoid hu ha))
-      hw hp.le hm.le hsum, ?_, hprobe.trans hplus, hcross.trans hminus⟩
+      hw hp.le hm.le hsum, zero_overlap _ _ _ hsum, ?_, hprobe.trans hplus, hcross.trans hminus⟩
   rw [hoverlap]
   linear_combination ht' - hsum / 2
 
-/-- Every admissible rational target has a zero-attaining kernel of rank at most five
-with the three prescribed readings. -/
+/-- Every admissible rational target has a kernel with the prescribed readings, real Gram rank
+at most five, and zero overlap at the fixed displacement `(3, 0)`. -/
 theorem uniform_rank_five {t d : ℚ} (ht : 0 ≤ t) (hd : d ^ 2 ≤ 1 - t) :
-    ∃ K : Carrier → Carrier → ℚ, IsGramKernelWithZero 5 K ∧
+    ∃ K : Carrier → Carrier → ℚ, IsGramKernelWithZero 5 K ∧ K 0 (3, 0) = 0 ∧
       ∃ g h : Carrier, K 0 g = t ∧ K 0 h - K g h = d ∧
         K 0 h = (1 + d) / 2 ∧ K g h = (1 - d) / 2 := by
   have witness {K : Carrier → Carrier → ℚ} (hK : IsGramKernelWithZero 5 K)
-      (g h : Carrier) (hg : K 0 g = t) (h₁ : K 0 h = (1 + d) / 2)
+      (hkzero : K 0 (3, 0) = 0) (g h : Carrier) (hg : K 0 g = t) (h₁ : K 0 h = (1 + d) / 2)
       (h₂ : K g h = (1 - d) / 2) :
-      ∃ K : Carrier → Carrier → ℚ, IsGramKernelWithZero 5 K ∧
+      ∃ K : Carrier → Carrier → ℚ, IsGramKernelWithZero 5 K ∧ K 0 (3, 0) = 0 ∧
         ∃ g h : Carrier, K 0 g = t ∧ K 0 h - K g h = d ∧
           K 0 h = (1 + d) / 2 ∧ K g h = (1 - d) / 2 :=
-    ⟨K, hK, g, h, hg, by rw [h₁, h₂]; ring, h₁, h₂⟩
+    ⟨K, hK, hkzero, g, h, hg, by rw [h₁, h₂]; ring, h₁, h₂⟩
   have ht' : t ≤ 1 := by linarith only [hd, sq_nonneg d]
   rcases ht'.eq_or_lt with he | hlt
   · have hzero : d = 0 := by nlinarith only [hd, he]
-    obtain ⟨K, hK, hnorm, hprobe⟩ := coincident_readings
-    exact witness hK 0 (0, 1) (hnorm.trans he.symm)
+    obtain ⟨K, hK, hkzero, hnorm, hprobe⟩ := coincident_readings
+    exact witness hK hkzero 0 (0, 1) (hnorm.trans he.symm)
       (by simpa [hzero] using hprobe) (by simpa [hzero] using hprobe)
   obtain ⟨hz, hp, hm, hfive, hfp, hpm⟩ := pure_horizontal_readings
   rcases ht.eq_or_lt with hzero | hpos
   · have hdlo : -1 ≤ d := by nlinarith only [hd, ht]
     have hdhi : d ≤ 1 := by nlinarith only [hd, ht]
     rcases hdlo.eq_or_lt with he | hlo
-    · exact witness fixed_pure_kernel (3, 0) (3, 0) (hz.trans hzero)
+    · exact witness fixed_pure_kernel hz (3, 0) (3, 0) (hz.trans hzero)
         (by rw [hz, ← he]; norm_num)
         (by rw [fixed_pure_kernel.normalized, ← he]; norm_num)
     rcases hdhi.eq_or_lt with he | hhi
-    · exact witness fixed_pure_kernel (3, 0) 0 (hz.trans hzero)
+    · exact witness fixed_pure_kernel hz (3, 0) 0 (hz.trans hzero)
         (by rw [fixed_pure_kernel.normalized, he]; norm_num)
         (by rw [fixed_pure_kernel.symmetric, hz, he]; norm_num)
     obtain ⟨K, hK, hg, h₁, h₂⟩ := zero_overlap_readings hlo hhi
-    exact witness hK (3, 0) (0, 1) (hg.trans hzero) h₁ h₂
+    exact witness hK hg (3, 0) (0, 1) (hg.trans hzero) h₁ h₂
   rcases hd.eq_or_lt with he | hs
   · have htSat : t = 1 - d ^ 2 := by linarith only [he]
     by_cases hhalf : d = 1 / 2
     · have hval : t = 3 / 4 := by rw [htSat, hhalf]; norm_num
-      exact witness fixed_pure_kernel (5, 0) (1, 0) (hfive.trans hval.symm)
+      exact witness fixed_pure_kernel hz (5, 0) (1, 0) (hfive.trans hval.symm)
         (by rw [hhalf]; norm_num; exact hp) (by rw [hhalf]; norm_num; exact hfp)
     by_cases hnhalf : d = -1 / 2
     · have hval : t = 3 / 4 := by rw [htSat, hnhalf]; norm_num
-      exact witness fixed_pure_kernel (1, 0) (2, 0) (hp.trans hval.symm)
+      exact witness fixed_pure_kernel hz (1, 0) (2, 0) (hp.trans hval.symm)
         (by rw [hnhalf]; norm_num; exact hm) (by rw [hnhalf]; norm_num; exact hpm)
     have had : Admissible d := by
       refine ⟨by nlinarith only [hd, hpos], by nlinarith only [hd, hpos], hnhalf, ?_, hhalf⟩
@@ -678,8 +687,9 @@ theorem uniform_rank_five {t d : ℚ} (ht : 0 ≤ t) (hd : d ^ 2 ≤ 1 - t) :
       norm_num at he
       linarith only [he, hlt]
     obtain ⟨hK, hg, h₁, h₂⟩ := tensor_rank_five had
-    exact witness hK (3, 2) (0, 1) (hg.trans htSat.symm) h₁ h₂
-  obtain ⟨K, hK, hg, h₁, h₂⟩ := strict_rank_five (d := d) hpos (by linarith only [hs])
-  exact witness hK (3, 2) (0, 1) hg h₁ h₂
+    exact witness hK ((hK.symmetric _ _).trans (tensorKernel_zero d)) (3, 2) (0, 1)
+      (hg.trans htSat.symm) h₁ h₂
+  obtain ⟨K, hK, hkzero, hg, h₁, h₂⟩ := strict_rank_five (d := d) hpos (by linarith only [hs])
+  exact witness hK hkzero (3, 2) (0, 1) hg h₁ h₂
 
 end Omega.Geometry.FixedCarrierGramRank

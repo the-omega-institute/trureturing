@@ -1,3 +1,11 @@
+/- GID: D5/S3/Geometry/FixedCarrierGramRank/Rotation
+   generality: G
+   mirror-B: none(waiver:covered-by-fixed-carrier-contrast-rank-blueprint)
+   mirror-E: none(waiver:exact-symbolic-construction)
+   anchors: []
+   utility: none
+   digest: Construct rational rotations and cyclic coordinates for the fixed-carrier kernels. -/
+
 module
 
 import OmegaBuild.Commands
@@ -56,10 +64,10 @@ theorem plane_re_div {q : ℚ} (u v : unitary (Plane q)) :
   change _ = (u.val * star v.val).re
   simp
 
-theorem plane_re_bound {q : ℚ} (hq : 0 < q) (u : unitary (Plane q)) :
+theorem plane_re_bound {q : ℚ} (hq : 0 ≤ q) (u : unitary (Plane q)) :
     |u.val.re| ≤ 1 := by
   have h := plane_norm u
-  have hnonneg := mul_nonneg hq.le (sq_nonneg u.val.im)
+  have hnonneg := mul_nonneg hq (sq_nonneg u.val.im)
   rw [abs_le]
   constructor <;> nlinarith only [h, hnonneg]
 
@@ -72,9 +80,9 @@ private theorem plane_im_eq_zero {q : ℚ} (hq : 0 < q) (u : unitary (Plane q))
   rw [hs, add_eq_left, mul_eq_zero] at h
   exact (pow_eq_zero_iff (by decide : (2 : ℕ) ≠ 0)).mp (h.resolve_left hq.ne')
 
-theorem parameter_pos {r : ℚ} (hr : Admissible r) : 0 < 1 - r ^ 2 := by
-  nlinarith only [mul_pos (show 0 < 1 + r by linarith [hr.1])
-    (show 0 < 1 - r by linarith [hr.2.1])]
+theorem parameter_pos {r : ℚ} (hlo : -1 < r) (hhi : r < 1) : 0 < 1 - r ^ 2 := by
+  nlinarith only [mul_pos (show 0 < 1 + r by linarith [hlo])
+    (show 0 < 1 - r by linarith [hhi])]
 
 theorem angle_recurrence (r : ℚ) (n : ℤ) :
     (angle r (n + 2)).re = 2 * r * (angle r (n + 1)).re - (angle r n).re := by
@@ -126,9 +134,9 @@ theorem not_isOfFinOrder {q : ℚ} (u : unitary (Plane q))
 
 theorem angle_re_strict {r : ℚ} (hr : Admissible r) {n : ℤ} (hn : n ≠ 0) :
     |(angle r n).re| < 1 := by
-  refine lt_of_le_of_ne (plane_re_bound (parameter_pos hr) (turn r ^ n)) ?_
+  refine lt_of_le_of_ne (plane_re_bound (parameter_pos hr.1 hr.2.1).le (turn r ^ n)) ?_
   intro he
-  have him := plane_im_eq_zero (parameter_pos hr) (turn r ^ n) he
+  have him := plane_im_eq_zero (parameter_pos hr.1 hr.2.1) (turn r ^ n) he
   have hsq : (angle r n).re ^ 2 = 1 := by
     rw [← sq_abs, he]
     norm_num

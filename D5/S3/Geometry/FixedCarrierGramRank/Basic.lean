@@ -1,3 +1,11 @@
+/- GID: D5/S3/Geometry/FixedCarrierGramRank/Basic
+   generality: G
+   mirror-B: none(waiver:covered-by-fixed-carrier-contrast-rank-blueprint)
+   mirror-E: none(waiver:exact-symbolic-construction)
+   anchors: []
+   utility: none
+   digest: Define the carrier and real Gram rank budgets for rational invariant kernels. -/
+
 module
 
 import OmegaBuild.Commands
