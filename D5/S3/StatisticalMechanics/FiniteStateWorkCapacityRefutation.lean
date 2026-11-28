@@ -14,6 +14,8 @@ public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.Logic.Equiv.Prod
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 import OmegaBuild.Commands
 
 /-! Finite path sums for Merhav's segment-first cascade, arXiv:2611.33984v1,
@@ -461,6 +463,7 @@ variable [Nonempty X]
 private theorem gibbsWeight_pos (Q : Cycle X) (x : X) : 0 < gibbsWeight Q x :=
   div_pos (Real.exp_pos _) (Finset.sum_pos (fun _ _ => Real.exp_pos _) Finset.univ_nonempty)
 
+omit [Nonempty X] in
 private theorem gibbsWeight_le_square_diagonal (Q : Cycle X)
     (hQ : ∀ x y, Q.kernel x y * Real.exp (-Q.energy x) =
       Q.kernel y x * Real.exp (-Q.energy y)) (x : X) :
@@ -544,20 +547,257 @@ end ActiveMemory
 
 section LocalStages
 
-variable [Fintype B] [DecidableEq B] [Nonempty B] {L : ℕ} (S : Fin L → Type*)
-variable [∀ r, Fintype (S r)] [∀ r, DecidableEq (S r)] [∀ r, Nonempty (S r)]
+variable [Fintype B] [DecidableEq B] {L : ℕ} (S : Fin L → Type*)
+variable [∀ r, Fintype (S r)] [∀ r, DecidableEq (S r)]
 
-/-- The stage list in order, with each full-time local kernel acting only on its own memory. -/
-def localStages (Q : (r : Fin L) → Cycle (B × S r))
-    (hQ : ∀ r x y, (Q r).kernel x y * Real.exp (-(Q r).energy x) =
-      (Q r).kernel y x * Real.exp (-(Q r).energy y)) :
+private def liftStages (stages : (r : Fin L) → Ratchet (B × S r)) :
     List (Ratchet (B × ((r : Fin L) → S r))) :=
   (List.finRange L).map fun r =>
-    (Ratchet.ofHalfTime (Q r) (hQ r)).lift
+    (stages r).lift
       ((Equiv.prodCongr (Equiv.refl B) (Equiv.piSplitAt r S)).trans
         (Equiv.prodAssoc B (S r) ((j : { j // j ≠ r }) → S j)).symm)
 
 end LocalStages
+
+section Generator
+
+open scoped Matrix.Norms.Operator
+
+variable [Fintype X] [DecidableEq X]
+
+/-- A finite continuous-time generator at fixed dimensionless energies. -/
+structure Generator (X : Type*) [Fintype X] [DecidableEq X] where
+  rates : Matrix X X ℝ
+  energy : X → ℝ
+  offDiagonal_nonneg : ∀ x y, x ≠ y → 0 ≤ rates x y
+  rowSum_zero : ∀ x, ∑ y, rates x y = 0
+  balance : ∀ x y,
+    rates x y * Real.exp (-energy x) = rates y x * Real.exp (-energy y)
+
+private theorem exp_hasSum_entry (A : Matrix X X ℝ) (x y : X) :
+    HasSum (fun n : ℕ => ((n.factorial : ℝ)⁻¹) * (A ^ n) x y) (NormedSpace.exp A x y) := by
+  have h := NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) A
+  have hc : Continuous (Matrix.entryAddMonoidHom ℝ x y) :=
+    continuous_id.matrix_elem x y
+  have he := h.map (Matrix.entryAddMonoidHom ℝ x y) hc
+  change HasSum (fun n : ℕ => (n.factorial : ℝ)⁻¹ * (A ^ n) x y)
+    (NormedSpace.exp A x y) at he
+  exact he
+
+private theorem exp_entry_nonneg (A : Matrix X X ℝ) (hA : ∀ x y, 0 ≤ A x y) (x y : X) :
+    0 ≤ NormedSpace.exp A x y := by
+  have hpow (n : ℕ) : ∀ i j, 0 ≤ (A ^ n) i j := by
+    induction n with
+    | zero =>
+      intro i j
+      rw [pow_zero, Matrix.one_apply]
+      split <;> norm_num
+    | succ n ih =>
+      intro i j
+      rw [pow_succ, Matrix.mul_apply]
+      exact Finset.sum_nonneg fun k _ => mul_nonneg (ih i k) (hA k j)
+  rw [← (exp_hasSum_entry A x y).tsum_eq]
+  exact tsum_nonneg fun n => mul_nonneg (by positivity) (hpow n x y)
+
+private theorem Generator.exp_nonneg (G : Generator X) (t : ℝ) (ht : 0 ≤ t) (x y : X) :
+    0 ≤ NormedSpace.exp (t • G.rates) x y := by
+  let c : ℝ := ∑ z, |t * G.rates z z|
+  let H : Matrix X X ℝ := t • G.rates + algebraMap ℝ (Matrix X X ℝ) c
+  have hH (i j : X) : 0 ≤ H i j := by
+    change 0 ≤ (t • G.rates + algebraMap ℝ (Matrix X X ℝ) c) i j
+    rw [Algebra.algebraMap_eq_smul_one, Matrix.add_apply, Matrix.smul_apply,
+      Matrix.smul_apply, Matrix.one_apply]
+    by_cases hij : i = j
+    · subst j
+      simp only [ite_true, smul_eq_mul, mul_one]
+      have h := Finset.single_le_sum (f := fun z : X => |t * G.rates z z|)
+        (fun z _ => abs_nonneg _) (Finset.mem_univ i)
+      linarith [neg_abs_le (t * G.rates i i)]
+    · simpa [hij, smul_eq_mul] using mul_nonneg ht (G.offDiagonal_nonneg i j hij)
+  have he := exp_entry_nonneg H hH x y
+  have hshift :
+      NormedSpace.exp H = Real.exp c • NormedSpace.exp (t • G.rates) := by
+    change NormedSpace.exp (t • G.rates + algebraMap ℝ (Matrix X X ℝ) c) = _
+    have hmap (r : ℝ) :
+        algebraMap ℝ (Matrix X X ℝ) r = Matrix.diagonal (fun _ : X => r) := by
+      ext i j
+      simp [Matrix.algebraMap_matrix_apply, Matrix.diagonal_apply]
+    calc
+      _ = NormedSpace.exp (t • G.rates) * NormedSpace.exp (algebraMap ℝ (Matrix X X ℝ) c) :=
+        Matrix.exp_add_of_commute _ _ (Algebra.commute_algebraMap_left c (t • G.rates)).symm
+      _ = NormedSpace.exp (t • G.rates) * algebraMap ℝ (Matrix X X ℝ) (Real.exp c) := by
+        rw [hmap c, Matrix.exp_diagonal, hmap (Real.exp c), Real.exp_eq_exp_ℝ]
+        congr 2
+        funext i
+        exact NormedSpace.map_exp (Pi.evalRingHom (fun _ : X => ℝ) i)
+          (continuous_apply i) (fun _ : X => c)
+      _ = _ := by rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, mul_one]
+  rw [hshift, Matrix.smul_apply, smul_eq_mul] at he
+  exact nonneg_of_mul_nonneg_right he (Real.exp_pos c)
+
+private theorem Generator.exp_rowSum (G : Generator X) (t : ℝ) (x : X) :
+    (∑ y, NormedSpace.exp (t • G.rates) x y) = 1 := by
+  let A : Matrix X X ℝ := t • G.rates
+  have hA : A *ᵥ (1 : X → ℝ) = 0 := by
+    ext i
+    simp [A, Matrix.mulVec, dotProduct, Matrix.smul_apply, ← Finset.mul_sum, G.rowSum_zero]
+  have hpow (n : ℕ) : A ^ (n + 1) *ᵥ (1 : X → ℝ) = 0 := by
+    rw [pow_succ, ← Matrix.mulVec_mulVec, hA, Matrix.mulVec_zero]
+  change (∑ y, NormedSpace.exp A x y) = 1
+  simp_rw [← (exp_hasSum_entry A x _).tsum_eq]
+  rw [← Summable.tsum_finsetSum (fun y _ => (exp_hasSum_entry A x y).summable)]
+  rw [tsum_eq_single 0]
+  · simp [Matrix.one_apply]
+  · intro n hn
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
+    rw [← Finset.mul_sum]
+    have h := congrFun (hpow n) x
+    simp only [Matrix.mulVec, dotProduct, Pi.one_apply, mul_one, Pi.zero_apply] at h
+    rw [h, mul_zero]
+
+private theorem balance_pow (A : Matrix X X ℝ) (g : X → ℝ)
+    (hA : ∀ x y, A x y * g x = A y x * g y) (n : ℕ) (x y : X) :
+    (A ^ n) x y * g x = (A ^ n) y x * g y := by
+  induction n generalizing x y with
+  | zero =>
+    by_cases h : x = y
+    · subst y
+      rfl
+    · simp [h, Ne.symm h]
+  | succ n ih =>
+    conv_lhs => rw [pow_succ', Matrix.mul_apply, Finset.sum_mul]
+    conv_rhs => rw [pow_succ, Matrix.mul_apply, Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro z _
+    calc
+      _ = (A x z * g x) * (A ^ n) z y := by ring
+      _ = A z x * ((A ^ n) z y * g z) := by rw [hA]; ring
+      _ = _ := by rw [ih]; ring
+
+private theorem Generator.exp_balance (G : Generator X) (t : ℝ) (x y : X) :
+    NormedSpace.exp (t • G.rates) x y * Real.exp (-G.energy x) =
+      NormedSpace.exp (t • G.rates) y x * Real.exp (-G.energy y) := by
+  let A : Matrix X X ℝ := t • G.rates
+  let g (i : X) := Real.exp (-G.energy i)
+  have hA (i j : X) : A i j * g i = A j i * g j := by
+    simp only [A, g, Matrix.smul_apply, smul_eq_mul, mul_assoc, G.balance i j]
+  change NormedSpace.exp A x y * g x = NormedSpace.exp A y x * g y
+  have hy := (exp_hasSum_entry A y x).mul_right (g y)
+  have hterm :
+      (fun n : ℕ => (n.factorial : ℝ)⁻¹ * (A ^ n) y x * g y) =
+        (fun n : ℕ => (n.factorial : ℝ)⁻¹ * (A ^ n) x y * g x) := by
+    funext n
+    rw [mul_assoc, mul_assoc, balance_pow A g hA n x y]
+  rw [hterm] at hy
+  exact ((exp_hasSum_entry A x y).mul_right (g x)).unique hy
+
+/-- The matrix exponential at a nonnegative interaction time defines a physical cycle. -/
+def Generator.cycle (G : Generator X) (t : ℝ) (ht : 0 ≤ t) : Cycle X where
+  kernel := NormedSpace.exp (t • G.rates)
+  energy := G.energy
+  stochastic := Matrix.mem_rowStochastic_iff_sum.mpr
+    ⟨G.exp_nonneg t ht, G.exp_rowSum t⟩
+
+variable [Nonempty X]
+
+omit [Nonempty X] in
+private theorem exp_half_mul_exp_half (G : Generator X) (t : ℝ) :
+    NormedSpace.exp ((t / 2) • G.rates) * NormedSpace.exp ((t / 2) • G.rates) =
+      NormedSpace.exp (t • G.rates) := by
+  let A : Matrix X X ℝ := (t / 2) • G.rates
+  change NormedSpace.exp A * NormedSpace.exp A = _
+  rw [← Matrix.exp_add_of_commute A A (Commute.refl A)]
+  congr 1
+  simp [A, ← add_smul, show t / 2 + t / 2 = t by ring]
+
+/-- The finite-time ratchet has the source endpoint and the minimum Gibbs diagonal floor. -/
+def Generator.ratchet (G : Generator X) (t : ℝ) (ht : 0 ≤ t) : Ratchet X := by
+  let square := Ratchet.ofHalfTime (G.cycle (t / 2) (by positivity)) (G.exp_balance (t / 2))
+  have hk : square.kernel = NormedSpace.exp (t • G.rates) := exp_half_mul_exp_half G t
+  exact
+    { kernel := NormedSpace.exp (t • G.rates)
+      energy := G.energy
+      stochastic := (G.cycle t ht).stochastic
+      balance := G.exp_balance t
+      floor := square.floor
+      floor_pos := square.floor_pos
+      floor_le_diagonal := fun x => by rw [← hk]; exact square.floor_le_diagonal x }
+
+end Generator
+
+section WorkRate
+
+variable {A : Type*} [Fintype A] [DecidableEq A]
+variable {m : ℕ} [Nonempty R] [Fintype R] [DecidableEq R]
+
+/-- The ceiling for the work per symbol is uniform over input prefixes of the fixed engine. -/
+theorem workRate_eventually_le (hm : 0 < m) (hA : 1 < Fintype.card A)
+    (stages : List (Ratchet ((Fin m → A) × R))) (a : A)
+    (μ : R → ℝ) (hμ : ∀ u, 0 ≤ μ u) (hμsum : ∑ u, μ u = 1) :
+    ∃ ceiling : ℝ, ceiling < Real.log (Fintype.card A : ℝ) ∧
+      ∀ ε : ℝ, 0 < ε → ∃ J₀ : ℕ, ∀ tape : List (Fin m → A), J₀ ≤ tape.length →
+        meanWork (stages.map Ratchet.toCycle) tape (fun _ => a) μ /
+          ((m : ℝ) * (tape.length : ℝ)) ≤ ceiling + ε := by
+  let M : ℝ := Fintype.card (Fin m → A)
+  let bound := M - (M - 1) * cascadeFloor stages
+  have hcard : Fintype.card (Fin m → A) = Fintype.card A ^ m := by
+    simp
+  have hB : 1 < Fintype.card (Fin m → A) := by
+    rw [hcard]
+    exact one_lt_pow₀ hA hm.ne'
+  have hM : M = (Fintype.card A : ℝ) ^ m := by
+    simp [M, hcard]
+  have hmreal : (0 : ℝ) < m := by exact_mod_cast hm
+  have hb (tape : List (Fin m → A)) :=
+    meanWork_le stages tape (fun _ => a) μ hμ hμsum hB
+  have hbound : 0 < bound := zero_lt_one.trans_le (hb []).1
+  refine ⟨Real.log bound / m, ?_, ?_⟩
+  · apply (div_lt_iff₀ hmreal).2
+    have hlog := Real.log_lt_log hbound (hb []).2.1
+    change Real.log bound < Real.log M at hlog
+    rwa [hM, Real.log_pow, mul_comm (m : ℝ)] at hlog
+  · intro ε hε
+    obtain ⟨N, hN⟩ := exists_nat_gt (Real.log (Fintype.card R : ℝ) / (ε * m))
+    refine ⟨N + 1, fun tape hlen => ?_⟩
+    have hNJ : (N : ℝ) ≤ (tape.length : ℝ) := by
+      exact_mod_cast (Nat.le_succ N).trans hlen
+    have hJ : (0 : ℝ) < tape.length := by
+      exact_mod_cast (Nat.zero_lt_succ N).trans_le hlen
+    have hsmall := (div_lt_iff₀ (mul_pos hε hmreal)).1 (hN.trans_le hNJ)
+    apply (div_le_iff₀ (mul_pos hmreal hJ)).2
+    calc
+      _ ≤ Real.log (Fintype.card R : ℝ) + (tape.length : ℝ) * Real.log bound :=
+        (hb tape).2.2
+      _ ≤ (Real.log bound / (m : ℝ) + ε) * ((m : ℝ) * (tape.length : ℝ)) := by
+        rw [add_mul, ← mul_assoc (Real.log bound / (m : ℝ)), div_mul_cancel₀ _ hmreal.ne']
+        nlinarith only [hsmall]
+
+/-- The ordered Merhav cascade has a separate finite continuous-time generator on each
+block and active memory. Every other memory is retained in a cycle. -/
+def finiteTimeStages [Nonempty A] {L : ℕ} (S : Fin L → Type*)
+    [∀ r, Fintype (S r)] [∀ r, DecidableEq (S r)] [∀ r, Nonempty (S r)]
+    (G : (r : Fin L) → Generator ((Fin m → A) × S r))
+    (τ : Fin L → ℝ) (hτ : ∀ r, 0 ≤ τ r) :
+    List (Ratchet ((Fin m → A) × ((r : Fin L) → S r))) :=
+  liftStages S fun r => (G r).ratchet (τ r) (hτ r)
+
+/-- The physical finite-time engine has an eventual work-rate ceiling strictly below the
+log alphabet size, uniformly in the input prefix. -/
+theorem finiteTime_workRate_eventually_le (hm : 0 < m) (hA : 1 < Fintype.card A)
+    (a : A) {L : ℕ} (S : Fin L → Type*)
+    [∀ r, Fintype (S r)] [∀ r, DecidableEq (S r)] [∀ r, Nonempty (S r)]
+    (G : (r : Fin L) → Generator ((Fin m → A) × S r))
+    (τ : Fin L → ℝ) (hτ : ∀ r, 0 ≤ τ r)
+    (μ : ((r : Fin L) → S r) → ℝ) (hμ : ∀ u, 0 ≤ μ u) (hμsum : ∑ u, μ u = 1) :
+    let stages := @finiteTimeStages A _ _ m ⟨a⟩ L S _ _ _ G τ hτ
+    ∃ ceiling : ℝ, ceiling < Real.log (Fintype.card A : ℝ) ∧
+      ∀ ε : ℝ, 0 < ε → ∃ J₀ : ℕ, ∀ tape : List (Fin m → A), J₀ ≤ tape.length →
+        meanWork (stages.map Ratchet.toCycle) tape (fun _ => a) μ /
+          ((m : ℝ) * (tape.length : ℝ)) ≤ ceiling + ε := by
+  let _ : Nonempty A := ⟨a⟩
+  exact workRate_eventually_le hm hA (finiteTimeStages S G τ hτ) a μ hμ hμsum
+
+end WorkRate
 
 end
 
