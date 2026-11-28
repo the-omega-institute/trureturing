@@ -7,6 +7,7 @@
    digest: The Virasoro vacuum Ward calculation for grade-three one-point traces at c=48. -/
 
 import D5.S3.VertexAlgebra.StateField.C48LowerPairTrace
+import Mathlib.Data.Set.Finite.List
 import Mathlib.Tactic.FinCases
 
 /-! Positive-mode Ward pairings and the finite Virasoro vacuum trace calculation.
@@ -243,6 +244,214 @@ theorem vacuumGram_eq_pairing {ω : V} {form : BilinForm ℂ V}
 
 end Gram
 
+section Descendants
+
+open StateFieldResidueReconstruction (integerBinomial epsilon)
+
+/-- Negative Virasoro modes applied in operator order to a highest-weight vector. -/
+noncomputable def descendant (F : StateFieldVertexAlgebra V) (ω x : V) : List ℤ → V
+  | [] => x
+  | r :: rs => modesOfStateField F.stateField (1 - r) ω (descendant F ω x rs)
+
+/-- The level-`d` span uses all negative-mode words of total degree `d`. -/
+noncomputable def descendantLevel (F : StateFieldVertexAlgebra V) (ω x : V)
+    (d : ℤ) : Submodule ℂ V :=
+  Submodule.span ℂ {y | ∃ rs : List ℤ, (∀ r ∈ rs, 0 < r) ∧
+    rs.sum = d ∧ descendant F ω x rs = y}
+
+/-- Each descendant level is finite dimensional. Positive word entries at
+level `d` bound both the word length and every entry by `d`. -/
+theorem finiteDimensional_descendantLevel (F : StateFieldVertexAlgebra V) (ω x : V)
+    (d : ℤ) : FiniteDimensional ℂ (descendantLevel F ω x d) := by
+  classical
+  apply FiniteDimensional.span_of_finite
+  let I := Fin (d.toNat + 1)
+  let value : I → ℤ := fun i => (i.val : ℤ)
+  have bounded : ∀ rs : List ℤ, (∀ r ∈ rs, 0 < r) →
+      (rs.length : ℤ) ≤ rs.sum ∧ ∀ r ∈ rs, r ≤ rs.sum := by
+    intro rs
+    induction rs with
+    | nil => simp
+    | cons r rs ih =>
+      intro hrs
+      obtain ⟨hlen, hentry⟩ := ih (fun s hs => hrs s (by simp [hs]))
+      have hr := hrs r (by simp)
+      simp only [List.length_cons, List.sum_cons, Nat.cast_add, Nat.cast_one]
+      refine ⟨by omega, ?_⟩
+      intro s hs
+      rcases List.mem_cons.mp hs with rfl | hs
+      · omega
+      · have := hentry s hs
+        omega
+  refine ((List.finite_length_le I d.toNat).image
+    (fun rs => descendant F ω x (rs.map value))).subset ?_
+  rintro _ ⟨rs, hrs, hsum, rfl⟩
+  obtain ⟨hlen, hentry⟩ := bounded rs hrs
+  let lift (r : ℤ) (hr : 0 < r ∧ r ≤ d) : I :=
+    ⟨r.toNat, by omega⟩
+  have h (r : ℤ) (hr : r ∈ rs) : 0 < r ∧ r ≤ d :=
+    ⟨hrs r hr, hsum ▸ hentry r hr⟩
+  refine ⟨rs.pmap lift h, by simp only [Set.mem_setOf_eq, List.length_pmap]; omega, ?_⟩
+  apply congrArg (descendant F ω x)
+  rw [List.map_pmap]
+  calc
+    _ = rs.pmap (fun r _ => r) h := by
+      apply List.pmap_congr_left
+      intro r _ hr _
+      exact Int.toNat_of_nonneg hr.1.le
+    _ = rs := by simp [List.pmap_eq_map]
+
+private theorem descendantLevel_word {ω x : V} (rs : List ℤ)
+    (hrs : ∀ r ∈ rs, 0 < r) :
+    descendant F ω x rs ∈ descendantLevel F ω x rs.sum :=
+  Submodule.subset_span ⟨rs, hrs, rfl, rfl⟩
+
+private theorem descendantLevel_nonpositive {ω x y : V} {d : ℤ} (hd : d ≤ 0)
+    (hy : y ∈ descendantLevel F ω x d) :
+    y ∈ if d = 0 then Submodule.span ℂ {x} else ⊥ := by
+  classical
+  refine (Submodule.span_le.mpr ?_) hy
+  rintro _ ⟨rs, hrs, hsum, rfl⟩
+  cases rs with
+  | nil =>
+    simp only [List.sum_nil] at hsum
+    simp [← hsum, descendant, Submodule.mem_span_singleton_self]
+  | cons r rs =>
+    have hr := hrs r (by simp)
+    have htail : 0 ≤ rs.sum :=
+      List.sum_nonneg fun s hs => (hrs s (by simp [hs])).le
+    simp only [List.sum_cons] at hsum
+    omega
+
+private theorem negative_mode_mem_descendantLevel {ω x y : V} {d m : ℤ} (hm : m < 0)
+    (hy : y ∈ descendantLevel F ω x d) :
+    μ (m + 1) ω y ∈ descendantLevel F ω x (d - m) := by
+  change y ∈ (descendantLevel F ω x (d - m)).comap (μ (m + 1) ω)
+  refine (Submodule.span_le.mpr ?_) hy
+  rintro _ ⟨rs, hrs, rfl, rfl⟩
+  have h := descendantLevel_word (F := F) (ω := ω) (x := x) (-m :: rs) (by
+    intro r hr
+    rcases List.mem_cons.mp hr with rfl | hr
+    · omega
+    · exact hrs r hr)
+  rwa [descendant, List.sum_cons, show 1 - -m = m + 1 by omega,
+    show -m + rs.sum = rs.sum - m by omega] at h
+
+/-- Every Virasoro mode shifts the descendant level by its negative index. -/
+theorem virasoro_mode_mem_descendantLevel {ω x : V} {h : ℤ}
+    (vir : ∀ (m n : ℤ) (y : V),
+      μ (m + 1) ω (μ (n + 1) ω y) =
+        μ (n + 1) ω (μ (m + 1) ω y) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω y + (central m n : ℂ) • y)
+    (highest : ∀ m > (0 : ℤ), μ (m + 1) ω x = 0)
+    (weight : μ 1 ω x = (h : ℂ) • x)
+    (m d : ℤ) {y : V} (hy : y ∈ descendantLevel F ω x d) :
+    μ (m + 1) ω y ∈ descendantLevel F ω x (d - m) := by
+  suffices words : ∀ (rs : List ℤ), (∀ r ∈ rs, 0 < r) → ∀ m : ℤ,
+      μ (m + 1) ω (descendant F ω x rs) ∈ descendantLevel F ω x (rs.sum - m) by
+    change y ∈ (descendantLevel F ω x (d - m)).comap (μ (m + 1) ω)
+    refine (Submodule.span_le.mpr ?_) hy
+    rintro _ ⟨rs, hrs, rfl, rfl⟩
+    exact words rs hrs m
+  intro rs
+  induction rs with
+  | nil =>
+    intro _ m
+    have hx := descendantLevel_word (F := F) (ω := ω) (x := x) [] (by simp)
+    rcases lt_trichotomy m 0 with hm | rfl | hm
+    · exact negative_mode_mem_descendantLevel hm hx
+    · simp only [List.sum_nil, sub_zero, zero_add, descendant] at *
+      rw [weight]
+      exact Submodule.smul_mem _ _ hx
+    · rw [descendant, highest m hm]
+      exact Submodule.zero_mem _
+  | cons r rs ih =>
+    intro hrs m
+    have hr := hrs r (by simp)
+    have tail : ∀ s ∈ rs, 0 < s := fun s hs => hrs s (by simp [hs])
+    rw [descendant, List.sum_cons, show 1 - r = -r + 1 by omega, vir]
+    refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_
+    · have pass := negative_mode_mem_descendantLevel
+        (show -r < 0 by omega) (ih tail m)
+      simpa only [show rs.sum - m - -r = r + rs.sum - m by omega] using pass
+    · apply Submodule.smul_mem
+      simpa only [show m + -r = m - r by omega,
+        show rs.sum - (m - r) = r + rs.sum - m by omega] using ih tail (m - r)
+    · by_cases hm : m + -r = 0
+      · rw [show r + rs.sum - m = rs.sum by omega]
+        exact Submodule.smul_mem _ _ (descendantLevel_word rs tail)
+      · simp [central, hm]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem vacuum_mode_apply (j : ℤ) (y : V) :
+    μ j F.vacuum y = if j = -1 then y else 0 := by
+  classical
+  change (VertexOperator.ncoeff (F.stateField F.vacuum) j) y = _
+  rw [F.vacuum_field, FieldNormalProduct.identityField, VertexOperator.ncoeff_of_coeff]
+  by_cases hj : j = -1
+  · simp [hj]
+  · simp [hj, show -j - 1 ≠ 0 by omega]
+
+private theorem borcherds_iterate_zero (a u x : V) (j k : ℤ) :
+    μ j (μ k a u) x = ∑ᶠ i : ℕ, ((-1 : ℂ) ^ i * integerBinomial k i) •
+      (μ (k - i) a (μ (j + i) u x) -
+        epsilon k • μ (j + k - i) u (μ i a x)) := by
+  have raw := (F.borcherds a u x 0 j k).2.2.2
+  change (∑ᶠ i : ℕ, integerBinomial 0 i • μ (0 + j - i) (μ (k + i) a u) x) =
+    ∑ᶠ i : ℕ, ((-1 : ℂ) ^ i * integerBinomial k i) •
+      (μ (0 + k - i) a (μ (j + i) u x) -
+        epsilon k • μ (j + k - i) u (μ (0 + i) a x)) at raw
+  rw [finsum_eq_single _ 0] at raw
+  · simpa only [integerBinomial, Ring.choose_zero_right, Int.cast_one,
+      Nat.cast_zero, add_zero, zero_add, sub_zero, one_smul] using raw
+  · intro i hi
+    rw [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hi), Int.cast_zero, zero_smul]
+
+/-- Every mode of a vacuum word preserves the Virasoro descendants of a
+highest-weight vector, with the shift given by the word's weight and mode index. -/
+theorem vacuumWord_mode_mem_descendantLevel {ω x : V} {h : ℤ}
+    (vir : ∀ (m n : ℤ) (y : V),
+      μ (m + 1) ω (μ (n + 1) ω y) =
+        μ (n + 1) ω (μ (m + 1) ω y) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω y + (central m n : ℂ) • y)
+    (highest : ∀ m > (0 : ℤ), μ (m + 1) ω x = 0)
+    (weight : μ 1 ω x = (h : ℂ) • x)
+    (rs : List ℤ) (d j : ℤ) {y : V} (hy : y ∈ descendantLevel F ω x d) :
+    μ j (vacuumWord F ω rs) y ∈ descendantLevel F ω x (d + rs.sum - j - 1) := by
+  classical
+  induction rs generalizing d j y with
+  | nil =>
+    simp only [vacuumWord, List.sum_nil, add_zero]
+    rw [vacuum_mode_apply]
+    split
+    · rename_i hj
+      simpa [hj] using hy
+    · exact Submodule.zero_mem _
+  | cons r rs ih =>
+    rw [vacuumWord, borcherds_iterate_zero, List.sum_cons]
+    have term (i : ℕ) :
+        ((-1 : ℂ) ^ i * integerBinomial (1 - r) i) •
+          (μ (1 - r - i) ω (μ (j + i) (vacuumWord F ω rs) y) -
+            epsilon (1 - r) • μ (j + (1 - r) - i) (vacuumWord F ω rs) (μ i ω y)) ∈
+          descendantLevel F ω x (d + (r + rs.sum) - j - 1) := by
+      refine Submodule.smul_mem _ _ (Submodule.sub_mem _ ?_ (Submodule.smul_mem _ _ ?_))
+      · have hf := virasoro_mode_mem_descendantLevel vir highest weight
+          (-r - i) _ (ih d (j + i) hy)
+        simpa only [show -r - (i : ℤ) + 1 = 1 - r - i by omega,
+          show d + rs.sum - (j + (i : ℤ)) - 1 - (-r - i) = d + (r + rs.sum) - j - 1 by
+            omega] using hf
+      · have hs := virasoro_mode_mem_descendantLevel vir highest weight ((i : ℤ) - 1) d hy
+        rw [sub_add_cancel] at hs
+        have hg := ih _ (j + (1 - r) - i) hs
+        simpa only [show d - ((i : ℤ) - 1) + rs.sum - (j + (1 - r) - i) - 1 =
+          d + (r + rs.sum) - j - 1 by omega] using hg
+    rw [finsum_def]
+    split
+    · exact Submodule.sum_mem _ fun i _ => term i
+    · exact Submodule.zero_mem _
+
+end Descendants
+
 section Certificate
 
 /-- The block index is the weight minus four. Each row lists the descending
@@ -284,6 +493,134 @@ def primaryEigenvalue : List ℤ → ℤ
   | [] => 1
   | r :: rs =>
     (if r % 2 = 0 then 1 else -1) * (rs.sum + 3 * (r - 1)) * primaryEigenvalue rs
+
+open StateFieldResidueReconstruction (integerBinomial epsilon)
+
+private theorem primary_zero_mode_step {ω x u : V} {r w : ℤ}
+    (translate : F.translation = μ 0 ω)
+    (highest : ∀ m > (0 : ℤ), μ (m + 1) ω x = 0)
+    (weight : μ 1 ω x = (3 : ℂ) • x)
+    (above : ∀ j ≥ w, μ j u x = 0) (hr : 1 < r) :
+    μ (r + w - 1) (μ (1 - r) ω u) x =
+      (((if r % 2 = 0 then 1 else -1) * (w + 3 * (r - 1)) : ℤ) : ℂ) •
+        μ (w - 1) u x := by
+  classical
+  have cov := F.covariance u w
+  change F.translation * μ w u - μ w u * F.translation = -(w : ℂ) • μ (w - 1) u at cov
+  have covx := LinearMap.congr_fun cov x
+  simp only [LinearMap.sub_apply, Module.End.mul_apply,
+    above w le_rfl, map_zero, zero_sub, translate, neg_smul] at covx
+  have move : μ w u (μ 0 ω x) = (w : ℂ) • μ (w - 1) u x := neg_injective covx
+  let sign : ℂ := if r % 2 = 0 then 1 else -1
+  have eps : epsilon (1 - r) = -sign := by
+    rw [epsilon, neg_one_zpow_eq_ite]
+    by_cases parity : r % 2 = 0
+    · have odd : ¬ Even (1 - r) := by rw [Int.even_iff]; omega
+      simp [sign, parity, odd]
+    · have even : Even (1 - r) := by rw [Int.even_iff]; omega
+      simp [sign, parity, even]
+  rw [borcherds_iterate_zero]
+  have simplify (i : ℕ) :
+      μ (1 - r - i) ω (μ (r + w - 1 + i) u x) -
+        epsilon (1 - r) • μ (r + w - 1 + (1 - r) - i) u (μ i ω x) =
+      sign • μ (w - i) u (μ i ω x) := by
+    rw [above _ (by omega), map_zero, eps, neg_smul, zero_sub, neg_neg,
+      show r + w - 1 + (1 - r) - (i : ℤ) = w - i by omega]
+  simp_rw [simplify]
+  rw [finsum_eq_sum_of_support_subset (s := Finset.range 2)]
+  · simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
+      pow_zero, pow_one, one_mul, integerBinomial, Ring.choose_zero_right,
+      Ring.choose_one_right, Int.cast_one, Nat.cast_zero, sub_zero,
+      Nat.cast_one, move, weight, map_smul, smul_smul, ← add_smul]
+    apply congrArg (fun c : ℂ => c • μ (w - 1) u x)
+    push_cast
+    change sign * (w : ℂ) + (-1 * (1 - (r : ℂ))) * sign * 3 =
+      sign * ((w : ℂ) + 3 * ((r : ℂ) - 1))
+    ring
+  · intro i hi
+    refine Finset.mem_range.mpr (Nat.lt_of_not_ge fun h => hi ?_)
+    dsimp only
+    rw [show (i : ℤ) = ((i : ℤ) - 1) + 1 by omega,
+      highest ((i : ℤ) - 1) (by omega), map_zero, smul_zero, smul_zero]
+
+/-- The zero mode of a vacuum word acts on every weight-three highest-weight
+vector by the integer scalar used in the primary trace certificate. -/
+theorem vacuumWord_zero_mode_on_primary {ω x : V}
+    (vir : ∀ (m n : ℤ) (y : V),
+      μ (m + 1) ω (μ (n + 1) ω y) =
+        μ (n + 1) ω (μ (m + 1) ω y) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω y + (central m n : ℂ) • y)
+    (translate : F.translation = μ 0 ω)
+    (highest : ∀ m > (0 : ℤ), μ (m + 1) ω x = 0)
+    (weight : μ 1 ω x = (3 : ℂ) • x)
+    (rs : List ℤ) (valid : ∀ r ∈ rs, 1 < r) :
+    μ (rs.sum - 1) (vacuumWord F ω rs) x = (primaryEigenvalue rs : ℂ) • x := by
+  induction rs with
+  | nil => simp [vacuumWord, primaryEigenvalue, vacuum_mode_apply]
+  | cons r rs ih =>
+    have hx := descendantLevel_word (F := F) (ω := ω) (x := x) [] (by simp)
+    change x ∈ descendantLevel F ω x 0 at hx
+    have above (j : ℤ) (hj : rs.sum ≤ j) : μ j (vacuumWord F ω rs) x = 0 := by
+      have mem := vacuumWord_mode_mem_descendantLevel vir highest (h := 3) (by simpa only [Int.cast_ofNat] using weight)
+        rs 0 j hx
+      have low := descendantLevel_nonpositive (by omega) mem
+      have neg : (0 : ℤ) + rs.sum - j - 1 ≠ 0 := by omega
+      simpa [neg, show rs.sum - j - 1 ≠ 0 by omega] using low
+    rw [List.sum_cons, vacuumWord, primary_zero_mode_step translate highest weight above
+      (valid r (by simp)), ih (fun s hs => valid s (by simp [hs])),
+      primaryEigenvalue, smul_smul]
+    push_cast
+    rfl
+
+/-- A vacuum word is homogeneous of weight equal to the sum of its indices. -/
+theorem vacuumWord_mem_grade (G : Grading F) {ω : V}
+    (homega : ω ∈ G.grade 2) (hvac : F.vacuum ∈ G.grade 0) (rs : List ℤ) :
+    vacuumWord F ω rs ∈ G.grade rs.sum := by
+  induction rs with
+  | nil => exact hvac
+  | cons r rs ih =>
+    simpa only [vacuumWord, List.sum_cons,
+      show (2 : ℤ) + rs.sum - (1 - r) - 1 = r + rs.sum by omega] using
+      G.mode_mem homega ih (1 - r)
+
+/-- The trace on grade three is the vacuum-line scalar plus the dimension
+of the primary summand times the Borcherds-derived scalar. -/
+theorem vacuumWord_trace_grade_three {G : Grading F} {ω : V}
+    {P : Type*} [AddCommGroup P] [Module ℂ P] [FiniteDimensional ℂ P]
+    (iP : P →ₗ[ℂ] V) (e : (P × ℂ) ≃ₗ[ℂ] G.grade 3)
+    (coords : ∀ z : P × ℂ, (e z : V) = iP z.1 + z.2 • μ (-2) ω F.vacuum)
+    (vir : ∀ (m n : ℤ) (y : V),
+      μ (m + 1) ω (μ (n + 1) ω y) =
+        μ (n + 1) ω (μ (m + 1) ω y) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω y + (central m n : ℂ) • y)
+    (translate : F.translation = μ 0 ω)
+    (highest : ∀ (p : P) (m : ℤ), 0 < m → μ (m + 1) ω (iP p) = 0)
+    (weightThree : ∀ p : P, μ 1 ω (iP p) = (3 : ℂ) • iP p)
+    (rs : List ℤ) (valid : ∀ r ∈ rs, 1 < r)
+    (hw : vacuumWord F ω rs ∈ G.grade rs.sum) (c : ℂ)
+    (vacuumAction : μ (rs.sum - 1) (vacuumWord F ω rs) (μ (-2) ω F.vacuum) =
+      c • μ (-2) ω F.vacuum) :
+    LinearMap.trace ℂ (G.grade 3) (G.modeBlock hw 3 3) =
+      c + (Module.finrank ℂ P : ℂ) * (primaryEigenvalue rs : ℂ) := by
+  let a : ℂ := (primaryEigenvalue rs : ℂ)
+  have diag : e.symm.conj (G.modeBlock hw 3 3) =
+      LinearMap.prodMap (a • LinearMap.id) (c • LinearMap.id) := by
+    apply LinearMap.ext
+    intro z
+    apply e.injective
+    rw [LinearEquiv.conj_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.symm_symm, LinearEquiv.coe_coe, e.apply_symm_apply]
+    apply Subtype.ext
+    change μ (rs.sum + 3 - 3 - 1) (vacuumWord F ω rs) (e z) =
+      (e (a • z.1, c • z.2) : V)
+    rw [add_sub_cancel_right, coords, map_add, map_smul, vacuumAction,
+      vacuumWord_zero_mode_on_primary vir translate (highest z.1) (weightThree z.1) rs valid,
+      coords, map_smul, smul_smul, smul_eq_mul, mul_comm z.2 c]
+  rw [← LinearMap.trace_conj' (G.modeBlock hw 3 3) e.symm, diag, LinearMap.trace_prodMap',
+    map_smul, map_smul, LinearMap.trace_id, LinearMap.trace_id, Module.finrank_self,
+    Nat.cast_one, smul_eq_mul, smul_eq_mul, mul_one]
+  dsimp [a]
+  ring
 
 def weight (block : Fin 7) : ℤ := (block.val : ℤ) + 4
 
@@ -432,8 +769,20 @@ end Certificate
 #print axioms positiveWord_on_primary_iterate
 #print axioms projected_vacuum_pairing
 #print axioms vacuumGram_eq_pairing
+#print axioms virasoro_mode_mem_descendantLevel
+#print axioms vacuumWord_mode_mem_descendantLevel
+#print axioms vacuumWord_zero_mode_on_primary
+#print axioms vacuumWord_trace_grade_three
 #print axioms primary_dual_certificate
 #print axioms one_point_scalar_table
 #print axioms projected_iterate_trace
+
+run_cmd do
+  for name in [``finiteDimensional_descendantLevel, ``virasoro_mode_mem_descendantLevel,
+      ``vacuumWord_mode_mem_descendantLevel, ``vacuumWord_zero_mode_on_primary,
+      ``vacuumWord_trace_grade_three] do
+    let axioms ← Lean.collectAxioms name
+    unless axioms.all (fun axiomName => [``propext, ``Classical.choice, ``Quot.sound].contains axiomName) do
+      throwError "Unexpected axiom closure for {name}: {axioms}"
 
 end D5.S3.VertexAlgebra.StateField.C48VacuumWard
