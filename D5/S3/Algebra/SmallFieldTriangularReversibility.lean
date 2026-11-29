@@ -20,8 +20,6 @@ public import Mathlib.Tactic.FinCases
 
 /-! Polynomial obstructions for lower triangular reversers over the two smallest fields. -/
 
-compile_only_with_mathlib
-
 public section
 
 noncomputable section

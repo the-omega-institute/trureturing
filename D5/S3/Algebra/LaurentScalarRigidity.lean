@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Algebra.GCDMonoid.IntegrallyClosed
 public import Mathlib.Algebra.Polynomial.Eval.Irreducible
 public import Mathlib.Algebra.Polynomial.FieldDivision
@@ -26,8 +25,6 @@ A bilateral recurrence of Laurent-polynomial values has a finite module of seque
 The inverse shift is integral on this module. Its reversed annihilator excludes the
 cubic factor of the forward relation by reduction at the constant coefficient.
 -/
-
-compile_only_with_mathlib
 
 public section
 
