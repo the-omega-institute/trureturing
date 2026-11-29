@@ -316,6 +316,124 @@ theorem virasoro_mode_mem_descendantLevel {ω x : V} {h : ℤ}
         exact Submodule.smul_mem _ _ (descendantLevel_word rs tail)
       · simp [central, hm]
 
+private theorem descendantLevel_le_grade {G : Grading F} {ω b : V} {k : ℤ}
+    (hω : ω ∈ G.grade 2) (hb : b ∈ G.grade k) (d : ℤ) :
+    descendantLevel F ω b d ≤ G.grade (k + d) := by
+  have word (rs : List ℤ) : descendant F ω b rs ∈ G.grade (k + rs.sum) := by
+    induction rs with
+    | nil => simpa only [descendant, List.sum_nil, add_zero] using hb
+    | cons r rs ih =>
+      simpa only [descendant, List.sum_cons, show -r + 1 = 1 - r by omega,
+        show k + rs.sum - -r = k + (r + rs.sum) by omega] using
+        G.virasoroMode_mem hω ih (-r)
+  apply Submodule.span_le.mpr
+  rintro _ ⟨rs, _, rfl, rfl⟩
+  exact word rs
+
+/-- In a Virasoro highest-weight module at central charge 48, vanishing
+ordinary zero-mode traces of its primary through grade `N` propagate to
+every homogeneous descendant on that same grade prefix. -/
+theorem descendantLevel_trace_zero {G : Grading F} {ω b : V} {k N : ℕ}
+    (hω : ω ∈ G.grade (2 : ℕ)) (hb : b ∈ G.grade k)
+    (translate : F.translation = μ 0 ω)
+    (energy : ∀ (n : ℕ) {x : V}, x ∈ G.grade n → μ 1 ω x = (n : ℂ) • x)
+    (vir : ∀ (m n : ℤ) (y : V),
+      μ (m + 1) ω (μ (n + 1) ω y) =
+        μ (n + 1) ω (μ (m + 1) ω y) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω y + (central m n : ℂ) • y)
+    (highest : ∀ m > (0 : ℤ), μ (m + 1) ω b = 0)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)]
+    (vanish : ∀ n ≤ N, LinearMap.trace ℂ (G.grade n) (G.modeBlock hb n n) = 0)
+    (d : ℕ) {w : V} (hw : w ∈ descendantLevel F ω b d) (n : ℕ) (hn : n ≤ N) :
+    G.zeroModeTraceAt n ((k : ℤ) + d) w = 0 := by
+  have weight : μ 1 ω b = ((k : ℤ) : ℂ) • b := by
+    simpa only [Int.cast_natCast] using energy k hb
+  suffices all : ∀ e : ℕ, ∀ t ≤ N,
+      descendantLevel F ω b e ≤ LinearMap.ker (G.zeroModeTraceAt t ((k : ℤ) + e)) by
+    exact LinearMap.mem_ker.mp (all d n hn hw)
+  intro e
+  induction e using Nat.strong_induction_on with
+  | h e ih =>
+    intro t ht
+    apply Submodule.span_le.mpr
+    rintro _ ⟨rs, hrs, hsum, rfl⟩
+    rw [SetLike.mem_coe, LinearMap.mem_ker]
+    cases rs with
+    | nil =>
+      have he : e = 0 := by simp only [List.sum_nil] at hsum; omega
+      subst e
+      simpa only [descendant, Nat.cast_zero, add_zero, G.zeroModeTraceAt_eq t hb] using vanish t ht
+    | cons r rs =>
+      have hr := hrs r (by simp)
+      have tailPos : ∀ s ∈ rs, 0 < s := fun s hs => hrs s (by simp [hs])
+      have sumNonneg : 0 ≤ rs.sum := List.sum_nonneg fun s hs => (tailPos s hs).le
+      simp only [List.sum_cons] at hsum
+      let l := rs.sum.toNat
+      have hl : (l : ℤ) = rs.sum := Int.toNat_of_nonneg sumNonneg
+      have hlt : l < e := by omega
+      let y := descendant F ω b rs
+      have hy : y ∈ descendantLevel F ω b l := hl ▸ descendantLevel_word rs tailPos
+      have hyGrade : y ∈ G.grade (↑(k + l) : ℤ) := by
+        rw [Nat.cast_add]
+        exact descendantLevel_le_grade hω hb l hy
+      have lowerTrace (a : ℤ) (ha : a < (e : ℤ)) {v : V}
+          (hv : v ∈ descendantLevel F ω b a) (u : ℕ) (hu : u ≤ N) :
+          G.zeroModeTraceAt u ((k : ℤ) + a) v = 0 := by
+        by_cases hnneg : 0 ≤ a
+        · have cast : (a.toNat : ℤ) = a := Int.toNat_of_nonneg hnneg
+          have zero := ih a.toNat (by omega) u hu
+          rw [cast] at zero
+          exact LinearMap.mem_ker.mp (zero hv)
+        · have zero := descendantLevel_nonpositive (show a ≤ 0 by omega) hv
+          simp only [ite_eq_right (show a ≠ 0 by omega), Submodule.mem_bot] at zero
+          rw [zero, map_zero]
+      have traceY (u : ℕ) (hu : u ≤ N) :
+          LinearMap.trace ℂ (G.grade u) (G.modeBlock hyGrade u u) = 0 := by
+        have z := lowerTrace l (by omega) hy u hu
+        rw [← Nat.cast_add, G.zeroModeTraceAt_eq u hyGrade] at z
+        exact z
+      have positive (u : ℕ) (hu : u ≤ N) (j : ℕ) (_ : j < 2 + (k + l)) (hj : 2 ≤ j) :
+          LinearMap.trace ℂ (G.grade u) (G.iterateBlock hω hyGrade (j + 1) u) = 0 := by
+        have closed := virasoro_mode_mem_descendantLevel vir highest weight ((j : ℤ) - 1) l hy
+        rw [sub_add_cancel] at closed
+        have z := lowerTrace ((l : ℤ) - (j - 1)) (by omega) closed u hu
+        have hjGrade : μ j ω y ∈ G.grade ((k : ℤ) + ((l : ℤ) - (j - 1))) :=
+          descendantLevel_le_grade hω hb _ closed
+        rw [G.zeroModeTraceAt_eq u hjGrade] at z
+        have block : G.iterateBlock hω hyGrade (j + 1) u = G.modeBlock hjGrade u u := by
+          apply LinearMap.ext
+          intro x
+          apply Subtype.ext
+          change μ (2 + ↑(k + l) - ↑(j + 1) + u - u - 1)
+              (μ (↑(j + 1) - 1) ω y) x =
+            μ ((k : ℤ) + ((l : ℤ) - (j - 1)) + u - u - 1) (μ j ω y) x
+          rw [show (↑(j + 1) : ℤ) - 1 = j by push_cast; omega,
+            show (2 : ℤ) + ↑(k + l) - ↑(j + 1) + u - u - 1 =
+              k + ((l : ℤ) - (j - 1)) + u - u - 1 by push_cast; omega]
+        rwa [block]
+      let m := (r - 1).toNat
+      have rindex : -(m : ℤ) - 1 = -r := by
+        dsimp [m]
+        rw [Int.toNat_of_nonneg (by omega)]
+        omega
+      have z := G.negative_virasoro_trace_zero hω hyGrade translate energy traceY positive m t ht
+      have descendantGrade : descendant F ω b (r :: rs) ∈ G.grade ((k : ℤ) + e) :=
+        descendantLevel_le_grade hω hb _ (hsum ▸ descendantLevel_word (r :: rs) hrs)
+      rw [G.zeroModeTraceAt_eq t descendantGrade]
+      have block :
+          G.modeBlock descendantGrade t t =
+            G.modeBlock (G.virasoroMode_mem hω hyGrade (-(m : ℤ) - 1)) t t := by
+        apply LinearMap.ext
+        intro x
+        apply Subtype.ext
+        change μ ((k : ℤ) + e + t - t - 1) (μ (1 - r) ω y) x =
+          μ (↑(k + l) - (-(m : ℤ) - 1) + t - t - 1) (μ (-(m : ℤ) - 1 + 1) ω y) x
+        rw [rindex, show -r + 1 = 1 - r by omega, Nat.cast_add,
+          show (k : ℤ) + e + t - t - 1 = (k : ℤ) + l - -r + t - t - 1 by omega]
+      rwa [block]
+
+#print axioms descendantLevel_trace_zero
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem vacuum_mode_apply (j : ℤ) (y : V) :
     μ j F.vacuum y = if j = -1 then y else 0 := by

@@ -57,25 +57,33 @@ private theorem modeBlock_apply {h : ℤ} {a : V} (ha : a ∈ G.grade h) (d e : 
     (G.modeBlock ha d e x : V) = μ (h + d - e - 1) a x :=
   rfl
 
-/-- At a fixed weight, extend the ordinary grade-three trace to a linear
-functional on all states by projecting the mode's output onto grade three. -/
-def zeroModeTrace (h : ℤ) : V →ₗ[ℂ] ℂ :=
-  let pr := (G.grade 3).subtype.leftInverse
-  (LinearMap.trace ℂ (G.grade 3)).comp (((μ (h - 1)).compl₂ (G.grade 3).subtype).compr₂ pr)
+/-- Extend the ordinary trace at weight `h` to a linear functional on all
+states by projecting the mode's output onto grade `n`. -/
+def zeroModeTraceAt (n h : ℤ) : V →ₗ[ℂ] ℂ :=
+  let pr := (G.grade n).subtype.leftInverse
+  (LinearMap.trace ℂ (G.grade n)).comp (((μ (h - 1)).compl₂ (G.grade n).subtype).compr₂ pr)
 
 /-- On the specified weight the extension agrees with the trace of the
 ordinary restricted zero mode, independently of the complement. -/
-theorem zeroModeTrace_eq {h : ℤ} {a : V} (ha : a ∈ G.grade h) :
-    G.zeroModeTrace h a = LinearMap.trace ℂ (G.grade 3) (G.modeBlock ha 3 3) := by
-  unfold zeroModeTrace
-  apply congrArg (LinearMap.trace ℂ (G.grade 3))
+theorem zeroModeTraceAt_eq (n : ℤ) {h : ℤ} {a : V} (ha : a ∈ G.grade h) :
+    G.zeroModeTraceAt n h a = LinearMap.trace ℂ (G.grade n) (G.modeBlock ha n n) := by
+  unfold zeroModeTraceAt
+  apply congrArg (LinearMap.trace ℂ (G.grade n))
   apply LinearMap.ext
   intro x
-  change (G.grade 3).subtype.leftInverse (μ (h - 1) a x) = G.modeBlock ha 3 3 x
-  rw [← show (G.grade 3).subtype (G.modeBlock ha 3 3 x) = μ (h - 1) a x by
-    change (G.modeBlock ha 3 3 x : V) = _
+  change (G.grade n).subtype.leftInverse (μ (h - 1) a x) = G.modeBlock ha n n x
+  rw [← show (G.grade n).subtype (G.modeBlock ha n n x) = μ (h - 1) a x by
+    change (G.modeBlock ha n n x : V) = _
     rw [modeBlock_apply, add_sub_cancel_right]]
-  exact LinearMap.leftInverse_apply_of_inj (G.grade 3).ker_subtype _
+  exact LinearMap.leftInverse_apply_of_inj (G.grade n).ker_subtype _
+
+/-- The ordinary grade-three trace, extended linearly at weight `h`. -/
+def zeroModeTrace (h : ℤ) : V →ₗ[ℂ] ℂ := G.zeroModeTraceAt 3 h
+
+/-- The linear extension at grade three agrees with the restricted trace. -/
+theorem zeroModeTrace_eq {h : ℤ} {a : V} (ha : a ∈ G.grade h) :
+    G.zeroModeTrace h a = LinearMap.trace ℂ (G.grade 3) (G.modeBlock ha 3 3) :=
+  G.zeroModeTraceAt_eq 3 ha
 
 /-- The ordered product with the right factor taking grade `d` to grade `e`. -/
 def modeProduct {h k : ℤ} {a b : V} (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
@@ -430,6 +438,26 @@ private theorem conformal_translationBlock {k : ℕ} {ω b : V}
     Nat.cast_ofNat, Nat.cast_one, Int.cast_natCast, sub_self, add_sub_cancel_right,
     show (2 : ℤ) + k - 1 - 1 = k by omega] using comm.symm.trans cov
 
+private theorem conformal_zeroMode {ω : V} (hω : ω ∈ G.grade (2 : ℕ))
+    (energy : ∀ (n : ℕ) {x : V}, x ∈ G.grade n → μ 1 ω x = (n : ℂ) • x)
+    (n : ℕ) : G.modeBlock hω n n = (n : ℂ) • LinearMap.id := by
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
+  simpa only [modeBlock_apply, add_sub_cancel_right, Nat.cast_ofNat, Int.reduceSub,
+    LinearMap.smul_apply, LinearMap.id_apply, Submodule.coe_smul] using energy n x.property
+
+private theorem conformal_energyBlock {k : ℕ} {ω b : V}
+    (hω : ω ∈ G.grade (2 : ℕ)) (hb : b ∈ G.grade k)
+    (energy : ∀ (n : ℕ) {x : V}, x ∈ G.grade n → μ 1 ω x = (n : ℂ) • x)
+    (n : ℕ) : G.iterateBlock hω hb 2 n = (k : ℂ) • G.modeBlock hb n n := by
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
+  simp only [iterateBlock_apply, modeBlock_apply, Nat.cast_ofNat,
+    show (2 : ℤ) + k - 2 - 1 = k - 1 by omega, Int.reduceSub, energy k hb,
+    LinearMap.smul_apply, Submodule.coe_smul, add_sub_cancel_right, map_smul]
+
 /-- The ordinary one-point coefficient of `L_{-2} b` for a homogeneous
 primary `b`. Here `iterateBlock hω hb 0 N` is the restricted zero mode of
 `ω_{-1} b = L_{-2} b`, and the two finite ranges count the positive shift
@@ -447,19 +475,6 @@ theorem primary_L_neg_two_trace {k : ℕ} {ω b : V}
             LinearMap.trace ℂ (G.grade (↑(N - (d + 1) * (m + 1) : ℕ)))
               (G.modeBlock hb (↑(N - (d + 1) * (m + 1) : ℕ))
                 (↑(N - (d + 1) * (m + 1) : ℕ))) := by
-  have zeroModeω (n : ℕ) : G.modeBlock hω n n = (n : ℂ) • LinearMap.id := by
-    apply LinearMap.ext
-    intro x
-    apply Subtype.ext
-    simpa only [modeBlock_apply, add_sub_cancel_right, Nat.cast_ofNat, Int.reduceSub,
-      LinearMap.smul_apply, LinearMap.id_apply, Submodule.coe_smul] using energy n x.property
-  have energyBlock (n : ℕ) : G.iterateBlock hω hb 2 n = (k : ℂ) • G.modeBlock hb n n := by
-    apply LinearMap.ext
-    intro x
-    apply Subtype.ext
-    simp only [iterateBlock_apply, modeBlock_apply, Nat.cast_ofNat,
-      show (2 : ℤ) + k - 2 - 1 = k - 1 by omega, Int.reduceSub, energy k hb,
-      LinearMap.smul_apply, Submodule.coe_smul, add_sub_cancel_right, map_smul]
   have correction (m n : ℕ) :
       (∑ j ∈ Finset.range (2 + k),
         (integerBinomial ((2 : ℤ) - 1 + (m + 1 : ℕ)) j -
@@ -468,8 +483,8 @@ theorem primary_L_neg_two_trace {k : ℕ} {ω b : V}
         2 * (k : ℂ) * (((m + 1 : ℕ) : ℂ) *
           LinearMap.trace ℂ (G.grade n) (G.modeBlock hb n n)) := by
     rw [Finset.sum_eq_single_of_mem 1 (Finset.mem_range.mpr (by omega))]
-    · simp only [integerBinomial, Ring.choose_one_right, energyBlock, map_smul, smul_eq_mul,
-        Int.cast_add, Int.cast_sub, Int.cast_natCast]
+    · simp only [integerBinomial, Ring.choose_one_right, G.conformal_energyBlock hω hb energy,
+        map_smul, smul_eq_mul, Int.cast_add, Int.cast_sub, Int.cast_natCast]
       ring
     · intro j _ hj
       rcases Nat.eq_zero_or_pos j with rfl | hj₀
@@ -482,16 +497,189 @@ theorem primary_L_neg_two_trace {k : ℕ} {ω b : V}
             highest j (by omega), map_zero, LinearMap.zero_apply, Submodule.coe_zero]
         rw [vanish, map_zero, mul_zero]
   have trace := G.two_zero_mode_trace_torus (h := 2) (by decide) hω hb N
-  simp only [modeProduct, zeroModeω, LinearMap.smul_comp, LinearMap.id_comp,
+  simp only [modeProduct, G.conformal_zeroMode hω energy, LinearMap.smul_comp, LinearMap.id_comp,
     map_smul, smul_eq_mul, Finset.sum_range_succ, Finset.sum_range_zero,
-    Nat.reduceSub, Nat.choose_zero_right, Nat.choose_self, Nat.cast_one, Nat.cast_ofNat, one_mul, zero_add,
+    Nat.reduceSub, Nat.choose_zero_right, Nat.choose_self, Nat.cast_one, Nat.cast_ofNat,
+    one_mul, zero_add,
     G.conformal_translationBlock hω hb translate, correction, ← Finset.mul_sum] at trace
   simp only [← Finset.mul_sum]
   linear_combination -trace
 
+private theorem lowering_products_trace_zero {h k : ℕ} {a b : V}
+    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)] {N : ℕ}
+    (vanish : ∀ n ≤ N, ∀ j < h + k,
+      LinearMap.trace ℂ (G.grade n) (G.iterateBlock ha hb (j + 1) n) = 0)
+    (s : ℕ) (hs : 0 < s) (n : ℕ) (hn : n ≤ N) :
+    LinearMap.trace ℂ (G.grade n) (G.modeProduct ha hb n ((n : ℤ) - s)) = 0 ∧
+      LinearMap.trace ℂ (G.grade n) (G.modeProduct hb ha n ((n : ℤ) - s)) = 0 := by
+  have comm (d : ℕ) (hd : d ≤ N) (r : ℤ) :
+      LinearMap.trace ℂ (G.grade d) (G.modeProduct ha hb d ((d : ℤ) + r)) =
+        LinearMap.trace ℂ (G.grade d) (G.modeProduct hb ha d ((d : ℤ) - r)) := by
+    apply sub_eq_zero.mp
+    rw [← map_sub, G.finite_borcherds_commutator ha hb d r, map_sum]
+    apply Finset.sum_eq_zero
+    intro j hj
+    simp only [map_smul, vanish d hd j (Finset.mem_range.mp hj), smul_zero]
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    by_cases below : n < s
+    · have zero {u v : ℕ} {x y : V} (hx : x ∈ G.grade u) (hy : y ∈ G.grade v) :
+          G.modeProduct hx hy n ((n : ℤ) - s) = 0 := by
+        apply LinearMap.ext
+        intro z
+        apply Subtype.ext
+        simp only [modeProduct, LinearMap.comp_apply, modeBlock_apply G hx,
+          G.modeBlock_negative hy (show (n : ℤ) - s < 0 by omega), map_zero,
+          LinearMap.zero_apply, Submodule.coe_zero]
+      simp only [zero ha hb, zero hb ha, map_zero, and_self]
+    · let d := n - s
+      have level : (n : ℤ) - s = d := by dsimp [d]; omega
+      have up : (d : ℤ) + s = n := by omega
+      have hd : d ≤ N := by dsimp [d]; omega
+      obtain ⟨first, second⟩ := ih d (by dsimp [d]; omega) hd
+      rw [level]
+      constructor
+      · calc
+          _ = LinearMap.trace ℂ (G.grade d) (G.modeProduct hb ha d n) :=
+            LinearMap.trace_comp_comm' _ _
+          _ = 0 := by
+            rw [← up, ← sub_neg_eq_add, ← comm d hd (-(s : ℤ)), ← sub_eq_add_neg]
+            exact first
+      · calc
+          _ = LinearMap.trace ℂ (G.grade d) (G.modeProduct ha hb d n) :=
+            LinearMap.trace_comp_comm' _ _
+          _ = 0 := by rw [← up, comm d hd s, second]
+
+/-- The conformal mode `L_r b` is homogeneous of weight `k-r`. -/
+theorem virasoroMode_mem {k : ℤ} {ω b : V} (hω : ω ∈ G.grade 2) (hb : b ∈ G.grade k)
+    (r : ℤ) : μ (r + 1) ω b ∈ G.grade (k - r) := by
+  simpa only [show (2 : ℤ) + k - (r + 1) - 1 = k - r by omega] using
+    G.mode_mem hω hb (r + 1)
+
+private theorem negative_virasoro_blocks {k : ℕ} {ω b : V}
+    (hω : ω ∈ G.grade (2 : ℕ)) (hb : b ∈ G.grade k) (m n : ℕ) :
+    G.modeBlock (G.virasoroMode_mem hω hb (-(m : ℤ) - 2)) n n +
+        G.modeBlock (G.virasoroMode_mem hω hb (-(m : ℤ) - 1)) n n =
+      (∑ i ∈ Finset.range n, ((-1 : ℂ) ^ i * integerBinomial (-(m : ℤ) - 1) i) •
+        G.modeProduct hω hb n ((n : ℤ) - m - 1 - i)) -
+      (∑ i ∈ Finset.range (n + 1),
+        (epsilon (-(m : ℤ) - 1) * ((-1 : ℂ) ^ i * integerBinomial (-(m : ℤ) - 1) i)) •
+          G.modeProduct hb hω n ((n : ℤ) - i)) := by
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
+  let q : ℤ := (k : ℤ) + m
+  let r : ℤ := -(m : ℤ) - 1
+  let c (i : ℕ) : ℂ := (-1 : ℂ) ^ i * integerBinomial r i
+  let first (i : ℕ) : V := c i • G.modeProduct hω hb n ((n : ℤ) - m - 1 - i) x
+  let second (i : ℕ) : V := (epsilon r * c i) • G.modeProduct hb hω n ((n : ℤ) - i) x
+  have first_tail (i : ℕ) (hi : n ≤ i) : first i = 0 := by
+    simp only [first, modeProduct, LinearMap.comp_apply, modeBlock_apply G hω,
+      G.modeBlock_negative hb (show (n : ℤ) - m - 1 - i < 0 by omega), map_zero, smul_zero]
+  have second_tail (i : ℕ) (hi : n + 1 ≤ i) : second i = 0 := by
+    simp only [second, modeProduct, LinearMap.comp_apply, modeBlock_apply G hb,
+      G.modeBlock_negative hω (show (n : ℤ) - i < 0 by omega), map_zero, smul_zero]
+  have raw := (F.borcherds ω b x 1 q r).2.2.2
+  change (∑ᶠ i : ℕ, integerBinomial 1 i • μ (1 + q - i) (μ (r + i) ω b) x) =
+    ∑ᶠ i : ℕ, c i •
+      (μ (1 + r - i) ω (μ (q + i) b x) - epsilon r • μ (q + r - i) b (μ (1 + i) ω x)) at raw
+  have first_eq (i : ℕ) : c i • μ (1 + r - i) ω (μ (q + i) b x) = first i := by
+    simp only [first, modeProduct, LinearMap.comp_apply, modeBlock_apply, Nat.cast_ofNat]
+    rw [show (2 : ℤ) + ((n : ℤ) - m - 1 - i) - n - 1 = 1 + r - i by dsimp [r]; omega,
+      show (k : ℤ) + n - ((n : ℤ) - m - 1 - i) - 1 = q + i by dsimp [q]; omega]
+  have second_eq (i : ℕ) :
+      (c i * epsilon r) • μ (q + r - i) b (μ (1 + i) ω x) = second i := by
+    simp only [second, modeProduct, LinearMap.comp_apply, modeBlock_apply, Nat.cast_ofNat]
+    rw [mul_comm (c i), show (k : ℤ) + ((n : ℤ) - i) - n - 1 = q + r - i by
+      dsimp [q, r]; omega, show (2 : ℤ) + n - ((n : ℤ) - i) - 1 = 1 + i by omega]
+  simp_rw [smul_sub, smul_smul, first_eq, second_eq] at raw
+  have finite {f : ℕ → V} {j : ℕ} (tail : ∀ i ≥ j, f i = 0) :
+      Function.HasFiniteSupport f :=
+    (Finset.range j).finite_toSet.subset fun _ hi =>
+      Finset.mem_range.mpr (Nat.lt_of_not_ge fun hn => hi (tail _ hn))
+  rw [finsum_sub_distrib (finite first_tail) (finite second_tail),
+    finsum_range first_tail, finsum_range second_tail,
+    finsum_range (n := 2) (fun i hi => by
+      rw [integerBinomial, ← Int.natCast_one, Ring.choose_natCast,
+        Nat.choose_eq_zero_of_lt (by omega : 1 < i), Int.cast_natCast, Nat.cast_zero, zero_smul])]
+    at raw
+  have iterates :
+    (∑ i ∈ Finset.range 2, integerBinomial 1 i • μ (1 + q - i) (μ (r + i) ω b) x) =
+      μ (1 + q) (μ r ω b) x + μ (1 + q - 1) (μ (r + 1) ω b) x := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.cast_zero, Nat.cast_one,
+      integerBinomial, Ring.choose_zero_right, Ring.choose_one_right, Int.cast_one,
+      add_zero, sub_zero, zero_add, one_smul]
+  rw [iterates] at raw
+  simp only [LinearMap.add_apply, LinearMap.sub_apply, LinearMap.sum_apply, LinearMap.smul_apply,
+    Submodule.coe_add, Submodule.coe_sub, Submodule.coe_sum, Submodule.coe_smul, modeBlock_apply,
+    add_sub_cancel_right]
+  have outer₁ : (k : ℤ) - (-(m : ℤ) - 2) - 1 = 1 + q := by dsimp [q]; omega
+  have outer₂ : (k : ℤ) - (-(m : ℤ) - 1) - 1 = 1 + q - 1 := by dsimp [q]; omega
+  have inner₁ : -(m : ℤ) - 2 + 1 = r := by dsimp [r]; omega
+  have inner₂ : -(m : ℤ) - 1 + 1 = r + 1 := rfl
+  rw [outer₁, outer₂, inner₁, inner₂]
+  exact raw
+
+/-- If a homogeneous state's zero-mode traces and those of its positive
+Virasoro iterates vanish through grade `N`, every negative Virasoro mode
+on that state has vanishing zero-mode traces through grade `N`. -/
+theorem negative_virasoro_trace_zero {k : ℕ} {ω b : V}
+    (hω : ω ∈ G.grade (2 : ℕ)) (hb : b ∈ G.grade k)
+    (translate : F.translation = μ 0 ω)
+    (energy : ∀ (n : ℕ) {x : V}, x ∈ G.grade n → μ 1 ω x = (n : ℂ) • x)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)] {N : ℕ}
+    (vanish : ∀ n ≤ N, LinearMap.trace ℂ (G.grade n) (G.modeBlock hb n n) = 0)
+    (positive : ∀ n ≤ N, ∀ j < 2 + k, 2 ≤ j →
+      LinearMap.trace ℂ (G.grade n) (G.iterateBlock hω hb (j + 1) n) = 0)
+    (m n : ℕ) (hn : n ≤ N) :
+    LinearMap.trace ℂ (G.grade n)
+      (G.modeBlock (G.virasoroMode_mem hω hb (-(m : ℤ) - 1)) n n) = 0 := by
+  have translateTrace (u : ℕ) (hu : u ≤ N) :
+      LinearMap.trace ℂ (G.grade u) (G.iterateBlock hω hb 1 u) = 0 := by
+    rw [G.conformal_translationBlock hω hb translate, map_smul, vanish u hu, smul_zero]
+  have singular (u : ℕ) (hu : u ≤ N) (j : ℕ) (hj : j < 2 + k) :
+      LinearMap.trace ℂ (G.grade u) (G.iterateBlock hω hb (j + 1) u) = 0 := by
+    match j with
+    | 0 => exact translateTrace u hu
+    | 1 => rw [G.conformal_energyBlock hω hb energy, map_smul, vanish u hu, smul_zero]
+    | j + 2 => exact positive u hu (j + 2) hj (by omega)
+  induction m with
+  | zero =>
+    have block : G.modeBlock (G.virasoroMode_mem hω hb (-(0 : ℤ) - 1)) n n =
+        G.iterateBlock hω hb 1 n := by
+      apply LinearMap.ext
+      intro x
+      apply Subtype.ext
+      simp only [modeBlock_apply, iterateBlock_apply, Nat.cast_ofNat, Nat.cast_one, neg_zero,
+        Int.reduceSub, add_sub_cancel_right, sub_neg_eq_add, neg_add_cancel,
+        show (2 : ℤ) + k - 1 - 1 = k by omega]
+    rw [block, translateTrace n hn]
+  | succ m ih =>
+    have raw := congrArg (LinearMap.trace ℂ (G.grade n)) (G.negative_virasoro_blocks hω hb m n)
+    have left (i : ℕ) :
+        LinearMap.trace ℂ (G.grade n) (G.modeProduct hω hb n ((n : ℤ) - m - 1 - i)) = 0 := by
+      rw [show (n : ℤ) - m - 1 - i = (n : ℤ) - (↑(m + 1 + i) : ℤ) by push_cast; omega]
+      exact (G.lowering_products_trace_zero hω hb singular (m + 1 + i) (by omega) n hn).1
+    have right (i : ℕ) :
+        LinearMap.trace ℂ (G.grade n) (G.modeProduct hb hω n ((n : ℤ) - i)) = 0 := by
+      by_cases hi : 0 < i
+      · exact (G.lowering_products_trace_zero hω hb singular i hi n hn).2
+      · have iz : i = 0 := by omega
+        subst i
+        rw [show (n : ℤ) - (↑(0 : ℕ) : ℤ) = n by omega]
+        simp only [modeProduct, G.conformal_zeroMode hω energy, LinearMap.comp_smul,
+          LinearMap.comp_id, map_smul, vanish n hn, smul_zero]
+    simp only [map_add, map_sub, map_sum, map_smul, left, right, smul_zero,
+      Finset.sum_const_zero, sub_self, ih, add_zero] at raw
+    have index : (-(↑(m + 1) : ℤ) - 1) = -(m : ℤ) - 2 := by push_cast; omega
+    rw [index]
+    exact raw
+
 #print axioms two_zero_mode_trace_grade_three
 #print axioms two_zero_mode_trace_torus
 #print axioms primary_L_neg_two_trace
+#print axioms negative_virasoro_trace_zero
 
 end Grading
 
