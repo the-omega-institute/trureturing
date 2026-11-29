@@ -620,6 +620,75 @@ theorem mixed_triple_trace_gradeThree [FiniteDimensional ℂ P] [FiniteDimension
   push_cast at scalar
   rw [scalar]
 
+local notation "split₃" => Subtype.val (splitOfRange vir grades iP hi primaryRange)
+local notation "d₃" => μ (-2) ω F.vacuum
+
+include vir grades gradeOne hi primaryRange virAdj in
+private theorem gradeThree_vacuum_coordinate (z : P × ℂ) :
+    form (split₃ z : V) d₃ = z.2 * 96 := by
+  have ortho : form (iP z.1) d₃ = 0 := by
+    obtain ⟨y, hy, hval⟩ := Submodule.mem_map.mp
+      (primaryRange ▸ LinearMap.mem_range_self iP z.1)
+    have highest := (mem_primary_iff vir grades gradeOne y).mp hy 3 (by decide)
+    rw [grades.symmetric.eq, ← hval]
+    change form (μ (1 - 3) ω F.vacuum) (y : V) = 0
+    rw [virAdj, highest, map_zero]
+  have norm : form d₃ d₃ = 96 := by
+    change form (μ (1 - 3) ω F.vacuum) d₃ = 96
+    rw [virAdj, show (3 : ℤ) + 1 = 4 by decide, mode_three_descendant vir, map_smul,
+      grades.vacuum_norm, smul_eq_mul, mul_one]
+  rw [(splitOfRange vir grades iP hi primaryRange).property, form.map_add₂,
+    form.map_smul₂, ortho, norm, zero_add, smul_eq_mul]
+
+include vir grades gradeOne hi primaryRange translate virAdj in
+private theorem even_zeroMode_block {v : V} (hv : v ∈ G.grade 4)
+    (weightV : μ 1 ω v = (4 : ℂ) • v) (highestV : ∀ r > (0 : ℤ), μ (r + 1) ω v = 0)
+    (adjV : ∀ x y : V, form (μ 3 v x) y = form x (μ 3 v y)) (z : P × ℂ) :
+    (split₃).symm (G.modeBlock hv 3 3 (split₃ z)) = (projectedZeroModeAt split₃ hv z.1, 0) := by
+  have comm := C48MixedPrimaryTrace.primary_commutator (translation_mode_of_conformal translate)
+    (show μ 0 ω v = F.translation v by rw [translate]) (h := 4)
+    (by simpa using weightV) highestV
+  have kill : μ 3 v d₃ = 0 := by
+    simpa only [show (-3 : ℤ) + 1 = -2 by decide] using
+      C48EvenPrimaryTrace.kills_vacuum_descendant (F := F) (ω := ω) (a := v)
+        (fun m j => comm m j F.vacuum) (-3) 3 (by decide) (by decide)
+  let T := (split₃).symm.conj (G.modeBlock hv 3 3)
+  have eval (x : P × ℂ) : (split₃ (T x) : V) = μ 3 v (iP x.1) := by
+    change (split₃ ((split₃).symm (G.modeBlock hv 3 3 (split₃ x))) : V) = _
+    rw [(split₃).apply_symm_apply]
+    change μ 3 v (split₃ x : V) = _
+    rw [(splitOfRange vir grades iP hi primaryRange).property, map_add, map_smul, kill,
+      smul_zero, add_zero]
+  change T z = _
+  apply Prod.ext
+  · change (T z).1 = (T (z.1, 0)).1
+    exact congrArg Prod.fst ((split₃).injective (Subtype.ext ((eval z).trans (eval (z.1, 0)).symm)))
+  · have pair := adjV (iP z.1) d₃
+    rw [kill, map_zero, ← eval z, gradeThree_vacuum_coordinate vir grades gradeOne iP hi
+      primaryRange virAdj] at pair
+    exact (mul_eq_zero.mp pair).resolve_right (by norm_num)
+
+private theorem trace_gradeThree_blocks [FiniteDimensional ℂ P] [FiniteDimensional ℂ (G.grade 3)]
+    (E : (P × ℂ) ≃ₗ[ℂ] G.grade 3) (T : Module.End ℂ (G.grade 3)) (A : Module.End ℂ P)
+    (pp : ∀ p : P, (E.symm (T (E (p, 0)))).1 = A p) :
+    LinearMap.trace ℂ (G.grade 3) T = LinearMap.trace ℂ P A + (E.symm (T (E (0, 1)))).2 := by
+  let C := E.symm.conj T
+  have primaryBlock :
+      (LinearMap.fst ℂ P ℂ).comp (C.comp (LinearMap.inl ℂ P ℂ)) = A :=
+    LinearMap.ext pp
+  have vacuumBlock :
+      (LinearMap.snd ℂ P ℂ).comp (C.comp (LinearMap.inr ℂ P ℂ)) =
+        (LinearMap.id : ℂ →ₗ[ℂ] ℂ).smulRight (C (0, 1)).2 := by
+    apply LinearMap.ext
+    intro c
+    change (C (0, c)).2 = c • (C (0, 1)).2
+    calc
+      (C (0, c)).2 = (C (c • (0, 1))).2 := by simp
+      _ = _ := by rw [map_smul]; rfl
+  change _ = _ + (C (0, 1)).2
+  rw [← LinearMap.trace_conj' T E.symm, C48MixedPrimaryTrace.trace_prod_diagonal,
+    primaryBlock, vacuumBlock, LinearMap.trace_smulRight, LinearMap.id_apply]
+
 include vir grades gradeOne hi primaryRange translate virAdj design weightThree in
 /-- The same mixed trace on the primary summand. Both even modes preserve
 that summand and annihilate the grade-three vacuum descendant. -/
@@ -636,77 +705,29 @@ theorem mixed_triple_trace_primary [FiniteDimensional ℂ P] [FiniteDimensional 
     LinearMap.trace ℂ P ((projectedZeroModeAt split he).comp
       ((projectedZeroModeAt split hf).comp (projectedZeroModeAt split ha))) =
       59 * form (μ 2 a e) f := by
-  let split := (splitOfRange vir grades iP hi primaryRange).val
-  let d := μ (-2) ω F.vacuum
-  have coords (z : P × ℂ) : (split z : V) = iP z.1 + z.2 • d :=
-    (splitOfRange vir grades iP hi primaryRange).property z
-  have ortho (p : P) : form d (iP p) = 0 := by
-    obtain ⟨y, hy, hval⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
-    have highest := (mem_primary_iff vir grades gradeOne y).mp hy 3 (by decide)
-    rw [← hval]
-    change form (μ (1 - 3) ω F.vacuum) (y : V) = 0
-    rw [virAdj, highest, map_zero]
-  have norm : form d d = 96 := by
-    change form (μ (1 - 3) ω F.vacuum) (μ (-2) ω F.vacuum) = 96
-    rw [virAdj, show (3 : ℤ) + 1 = 4 by decide, mode_three_descendant vir, map_smul,
-      grades.vacuum_norm, smul_eq_mul, mul_one]
-  have evenBlock {v : V} (hv : v ∈ G.grade 4) (weightV : μ 1 ω v = (4 : ℂ) • v)
-      (highestV : ∀ r > (0 : ℤ), μ (r + 1) ω v = 0)
-      (adjV : ∀ x y : V, form (μ 3 v x) y = form x (μ 3 v y)) (z : P × ℂ) :
-      split.symm (G.modeBlock hv 3 3 (split z)) = (projectedZeroModeAt split hv z.1, 0) := by
-    have comm := C48MixedPrimaryTrace.primary_commutator (translation_mode_of_conformal translate)
-      (show μ 0 ω v = F.translation v by rw [translate]) (h := 4)
-      (by simpa using weightV) highestV
-    have kill : μ 3 v d = 0 := by
-      simpa only [d, show (-3 : ℤ) + 1 = -2 by decide] using
-        C48EvenPrimaryTrace.kills_vacuum_descendant (F := F) (ω := ω) (a := v)
-          (fun m j => comm m j F.vacuum) (-3) 3 (by decide) (by decide)
-    let T := split.symm.conj (G.modeBlock hv 3 3)
-    have eval (x : P × ℂ) : (split (T x) : V) = μ 3 v (iP x.1) := by
-      change (split (split.symm (G.modeBlock hv 3 3 (split x))) : V) = _
-      rw [split.apply_symm_apply]
-      change μ 3 v (split x : V) = _
-      rw [coords, map_add, map_smul, kill, smul_zero, add_zero]
-    change T z = _
-    apply Prod.ext
-    · change (T z).1 = (T (z.1, 0)).1
-      exact congrArg Prod.fst
-        (split.injective (Subtype.ext ((eval z).trans (eval (z.1, 0)).symm)))
-    · have pair := adjV (iP z.1) d
-      rw [kill, map_zero, ← eval z, coords, grades.symmetric.eq _ d,
-        map_add, map_smul, ortho, norm, zero_add, smul_eq_mul] at pair
-      exact (mul_eq_zero.mp pair).resolve_right (by norm_num)
   let full := (G.modeBlock he 3 3).comp (G.modeProduct hf ha 3 3)
-  let compressed := (projectedZeroModeAt split he).comp
-    ((projectedZeroModeAt split hf).comp (projectedZeroModeAt split ha))
-  have blocks := C48MixedPrimaryTrace.trace_prod_diagonal (split.symm.conj full)
+  let compressed := (projectedZeroModeAt split₃ he).comp
+    ((projectedZeroModeAt split₃ hf).comp (projectedZeroModeAt split₃ ha))
   have eval (z : P × ℂ) :
-      split.symm.conj full z =
-        (projectedZeroModeAt split he (projectedZeroModeAt split hf
-          (split.symm (G.modeBlock ha 3 3 (split z))).1), 0) := by
-    let y := G.modeBlock ha 3 3 (split z)
+      (split₃).symm (full (split₃ z)) =
+        (projectedZeroModeAt split₃ he (projectedZeroModeAt split₃ hf
+          ((split₃).symm (G.modeBlock ha 3 3 (split₃ z))).1), 0) := by
+    let y := G.modeBlock ha 3 3 (split₃ z)
     let x := G.modeBlock hf 3 3 y
-    have left := evenBlock he weightE highestE (adjE 3) (split.symm x)
-    have middle := evenBlock hf weightF highestF (adjF 3) (split.symm y)
-    simp only [split.apply_symm_apply] at left middle
-    change split.symm (G.modeBlock he 3 3 x) = _
+    have left := even_zeroMode_block vir grades gradeOne iP hi primaryRange translate virAdj
+      he weightE highestE (adjE 3) ((split₃).symm x)
+    have middle := even_zeroMode_block vir grades gradeOne iP hi primaryRange translate virAdj
+      hf weightF highestF (adjF 3) ((split₃).symm y)
+    simp only [(split₃).apply_symm_apply] at left middle
+    change (split₃).symm (G.modeBlock he 3 3 x) = _
     rw [left]
-    change (projectedZeroModeAt split he (split.symm (G.modeBlock hf 3 3 y)).1, 0) = _
+    change (projectedZeroModeAt split₃ he ((split₃).symm (G.modeBlock hf 3 3 y)).1, 0) = _
     rw [middle]
-  have pp : (LinearMap.fst ℂ P ℂ).comp ((split.symm.conj full).comp (LinearMap.inl ℂ P ℂ)) =
-      compressed := by
-    apply LinearMap.ext
-    intro p
+  have pp (p : P) : ((split₃).symm (full (split₃ (p, 0)))).1 = compressed p := by
     have h := congrArg (fun z : P × ℂ => z.1) (eval (p, 0))
-    change ((split.symm.conj full) (p, 0)).1 =
-      projectedZeroModeAt split he (projectedZeroModeAt split hf
-        (projectedZeroModeAt split ha p))
     exact h
-  have vv : (LinearMap.snd ℂ P ℂ).comp ((split.symm.conj full).comp (LinearMap.inr ℂ P ℂ)) = 0 := by
-    apply LinearMap.ext
-    intro c
-    exact congrArg Prod.snd (eval (0, c))
-  rw [pp, vv, map_zero, add_zero, LinearMap.trace_conj'] at blocks
+  have blocks := trace_gradeThree_blocks split₃ full compressed pp
+  rw [congrArg Prod.snd (eval (0, 1)), add_zero] at blocks
   change LinearMap.trace ℂ P compressed = _
   rw [← blocks]
   exact mixed_triple_trace_gradeThree vir grades gradeOne iP hi primaryRange translate virAdj
@@ -866,6 +887,78 @@ theorem odd_outer_triple_trace_gradeThree [FiniteDimensional ℂ P]
   push_cast at scalar
   rw [scalar]
   simp only [C, mul_neg, neg_mul]
+
+include translate in
+private theorem odd_zeroMode_on_vacuum {a : V}
+    (weightA : μ 1 ω a = (3 : ℂ) • a) (highestA : ∀ r > (0 : ℤ), μ (r + 1) ω a = 0) :
+    μ 2 a d₃ = (6 : ℂ) • a := by
+  have comm := C48MixedPrimaryTrace.primary_commutator (translation_mode_of_conformal translate)
+    (show μ 0 ω a = F.translation a by rw [translate]) (h := 3)
+    (by simpa using weightA) highestA (-3) 2 F.vacuum
+  norm_num at comm
+  rw [show μ 2 a F.vacuum = 0 from F.creativity a 2 (by decide),
+    show μ (-1) a F.vacuum = a from F.creation a, map_zero, zero_sub] at comm
+  exact neg_injective comm
+
+include vir grades gradeOne hi primaryRange translate virAdj in
+private theorem odd_zeroMode_vacuum_coordinate {a : V} (ha : a ∈ G.grade 3)
+    (weightA : μ 1 ω a = (3 : ℂ) • a) (highestA : ∀ r > (0 : ℤ), μ (r + 1) ω a = 0)
+    (adjA : ∀ (j : ℤ) (x y : V), form (μ j a x) y = -form x (μ (4 - j) a y))
+    (x : G.grade 3) :
+    ((split₃).symm (G.modeBlock ha 3 3 x)).2 = -(1 / 16 : ℂ) * form a x := by
+  have pair := gradeThree_vacuum_coordinate vir grades gradeOne iP hi primaryRange virAdj
+    ((split₃).symm (G.modeBlock ha 3 3 x))
+  rw [(split₃).apply_symm_apply] at pair
+  change form (μ 2 a x) d₃ = _ at pair
+  rw [adjA 2, show (4 : ℤ) - 2 = 2 by decide, odd_zeroMode_on_vacuum translate weightA highestA,
+    map_smul, smul_eq_mul, grades.symmetric.eq (x : V) a] at pair
+  linear_combination -(1 / 96 : ℂ) * pair
+
+include vir grades gradeOne hi primaryRange translate virAdj design weightThree in
+/-- The ordered weight-three, weight-four, weight-three trace on the primary
+summand. The only discarded diagonal term is the two odd transfers through
+the vacuum line, with the even mode acting on the primary summand between them. -/
+theorem odd_outer_triple_trace_primary [FiniteDimensional ℂ P]
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)]
+    (dim : Module.finrank ℂ P = 42987519)
+    {a e b : V} (ha : a ∈ G.grade 3) (he : e ∈ G.grade 4) (hb : b ∈ G.grade 3)
+    (weightA : μ 1 ω a = (3 : ℂ) • a) (highestA : ∀ r > (0 : ℤ), μ (r + 1) ω a = 0)
+    (adjA : ∀ (j : ℤ) (x y : V), form (μ j a x) y = -form x (μ (4 - j) a y))
+    (weightE : μ 1 ω e = (4 : ℂ) • e) (highestE : ∀ r > (0 : ℤ), μ (r + 1) ω e = 0)
+    (adjE : ∀ (j : ℤ) (x y : V), form (μ j e x) y = form x (μ (6 - j) e y))
+    (weightB : μ 1 ω b = (3 : ℂ) • b) (highestB : ∀ r > (0 : ℤ), μ (r + 1) ω b = 0) :
+    LinearMap.trace ℂ P ((projectedZeroModeAt split₃ ha).comp
+      ((projectedZeroModeAt split₃ he).comp (projectedZeroModeAt split₃ hb))) =
+      -(5707 / 24 : ℂ) * form a (μ 3 e b) := by
+  let full := (G.modeBlock ha 3 3).comp (G.modeProduct he hb 3 3)
+  let compressed := (projectedZeroModeAt split₃ ha).comp
+    ((projectedZeroModeAt split₃ he).comp (projectedZeroModeAt split₃ hb))
+  have pp (p : P) : ((split₃).symm (full (split₃ (p, 0)))).1 = compressed p := by
+    let y := G.modeBlock hb 3 3 (split₃ (p, 0))
+    have middle := even_zeroMode_block vir grades gradeOne iP hi primaryRange translate virAdj
+      he weightE highestE (adjE 3) ((split₃).symm y)
+    rw [(split₃).apply_symm_apply] at middle
+    change ((split₃).symm (G.modeBlock ha 3 3 (G.modeBlock he 3 3 y))).1 = _
+    rw [← (split₃).apply_symm_apply (G.modeBlock he 3 3 y), middle]
+    rfl
+  have vacuum : ((split₃).symm (full (split₃ (0, 1)))).2 =
+      -(3 / 8 : ℂ) * form a (μ 3 e b) := by
+    change ((split₃).symm (G.modeBlock ha 3 3 (G.modeProduct he hb 3 3 (split₃ (0, 1))))).2 = _
+    rw [odd_zeroMode_vacuum_coordinate vir grades gradeOne iP hi primaryRange translate virAdj
+      ha weightA highestA adjA]
+    change -(1 / 16 : ℂ) * form a (μ 3 e (μ 2 b (split₃ (0, 1) : V))) = _
+    rw [(splitOfRange vir grades iP hi primaryRange).property, map_zero, one_smul, zero_add,
+      odd_zeroMode_on_vacuum translate weightB highestB, map_smul, map_smul, smul_eq_mul]
+    ring
+  have trace := odd_outer_triple_trace_gradeThree vir grades gradeOne iP hi primaryRange
+    translate virAdj design weightThree dim ha he hb weightA highestA adjA
+    weightE highestE adjE highestB
+  change LinearMap.trace ℂ (G.grade 3) full = _ at trace
+  rw [trace_gradeThree_blocks split₃ full compressed pp, vacuum] at trace
+  change LinearMap.trace ℂ P compressed = _
+  linear_combination trace
+
+#print axioms odd_outer_triple_trace_primary
 
 #print axioms odd_outer_triple_trace_gradeThree
 
