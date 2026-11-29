@@ -126,7 +126,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro he
   have hv := congrArg (fun L : Coeff 1 →ₗ[ℂ] Coeff 1 =>
     L (EuclideanSpace.basisFun (Fin 1) ℂ 0) 0) he
-  simpa using hv
+  norm_num at hv
 
 def family : Registration arena (type_of% @finite_gram_distance_inverse) where
   actual := actual
