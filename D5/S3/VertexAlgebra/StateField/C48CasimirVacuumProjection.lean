@@ -26,7 +26,8 @@ open GradeThreeTraceReduction (Grading)
 open C48LowerPairTrace (LowerGrades)
 open C48PrimaryGradeThree (VirasoroRelations primary)
 open C48CasimirTrace (GradeThreeConformalTraceDesign casimir casimir_mem_grade
-  casimir_mem_vacuum_of_trace_design primary_highest)
+  casimir_mem_vacuum_of_trace_design primary_highest
+  trace_eq_primary_of_vacuum_orthogonal casimir_pair_eq_neg_trace)
 open C48VacuumWard (central descendantLevel positiveWord wardFactor vacuumGram vacuumWord)
 open BorcherdsPermutations (modesOfStateField)
 open StateFieldResidueReconstruction (integerBinomial epsilon)
@@ -49,7 +50,7 @@ variable (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form)
 section Ward
 
 /-- Translation and the primary Virasoro identities give the mode commutator. -/
-private theorem primary_commutator {ω a : V} {h : ℤ}
+theorem primary_commutator {ω a : V} {h : ℤ}
     (translate : ∀ n : ℤ, ∀ v x : V, μ n (F.translation v) x = -(n : ℂ) • μ (n - 1) v x)
     (LminusOne : μ 0 ω a = F.translation a)
     (weight_eq : μ 1 ω a = (h : ℂ) • a)
@@ -87,7 +88,7 @@ private theorem primary_commutator {ω a : V} {h : ℤ}
     simp [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hi)]
 
 /-- Borcherds and translation covariance identify the modes of a translated state. -/
-private theorem translation_mode_of_conformal {ω : V} (translate : F.translation = μ 0 ω)
+theorem translation_mode_of_conformal {ω : V} (translate : F.translation = μ 0 ω)
     (n : ℤ) (a x : V) : μ n (F.translation a) x = -(n : ℂ) • μ (n - 1) a x := by
   have raw := (F.borcherds ω a x 0 n 0).2.2.2
   change (∑ᶠ i : ℕ, integerBinomial 0 i • μ (0 + n - i) (μ (0 + i) ω a) x) =
@@ -299,26 +300,31 @@ theorem descendantLevel_twelve_eq_word_span :
   simpa only [ho, decide_true, Bool.not_true, Bool.false_or, List.contains_iff_mem,
     List.mem_ofFn'] using covered
 
-private def lowerVacuumWords (n : Fin 12) : List (List ℤ) :=
+/-- Ordered Virasoro vacuum words at weights below twelve. -/
+def lowerVacuumWords (n : Fin 12) : List (List ℤ) :=
   (vacuumCompositions 5 n.val).filter
     (fun rs => decide (rs.Pairwise (· ≥ ·)))
 
-private def lowerVacuumWord (n : Fin 12) (i : Fin (lowerVacuumWords n).length) : List ℤ :=
+/-- An indexed Virasoro word in the lower vacuum Gram matrix. -/
+def lowerVacuumWord (n : Fin 12) (i : Fin (lowerVacuumWords n).length) : List ℤ :=
   (lowerVacuumWords n).get i
 
-private theorem lower_word_valid (n : Fin 12) (i : Fin (lowerVacuumWords n).length) :
+/-- Each entry of a lower vacuum word exceeds one. -/
+theorem lower_word_valid (n : Fin 12) (i : Fin (lowerVacuumWords n).length) :
     ∀ r ∈ lowerVacuumWord n i, 1 < r := by
   have check : ∀ (k : Fin 12) (j : Fin (lowerVacuumWords k).length),
       (lowerVacuumWord k j).all (fun r => decide (1 < r)) = true := by
     decide +kernel
   simpa only [List.all_eq_true, decide_eq_true_eq] using check n i
 
-private theorem lower_word_weight : ∀ (n : Fin 12) (i : Fin (lowerVacuumWords n).length),
+/-- Each lower vacuum word has the weight of its vacuum level. -/
+theorem lower_word_weight : ∀ (n : Fin 12) (i : Fin (lowerVacuumWords n).length),
     (lowerVacuumWord n i).sum = (n.val : ℤ) := by
   decide +kernel
 
 include vir in
-private theorem descendantLevel_lower_eq_word_span (n : Fin 12) :
+/-- The indexed words span the full lower vacuum level. -/
+theorem descendantLevel_lower_eq_word_span (n : Fin 12) :
     descendantLevel F ω F.vacuum (n.val : ℤ) = Submodule.span ℂ
       (Set.range fun i => vacuumWord F ω (lowerVacuumWord n i)) := by
   apply C48VacuumWard.descendantLevel_eq_span_word_family vir (lowerVacuumWord n)
@@ -432,7 +438,8 @@ variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
       -form x (modesOfStateField F.stateField (2 * 3 - 2 - j) (iP p) y))
 
 include vir grades virAdj in
-private theorem vacuumWord_pair_word (rs ts : List ℤ) (valid : ∀ r ∈ ts, 1 < r) :
+/-- The normalized invariant form evaluates the integral vacuum Gram entry. -/
+theorem vacuumWord_pair_word (rs ts : List ℤ) (valid : ∀ r ∈ ts, 1 < r) :
     form (vacuumWord F ω rs) (vacuumWord F ω ts) = (vacuumGram rs ts : ℂ) := by
   have adj (r : ℤ) (x : V) :
       form F.vacuum (μ (1 - r) ω x) = form (μ (r + 1) ω F.vacuum) x := by
@@ -541,8 +548,44 @@ variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
 local notation "W" => descendantLevel F ω F.vacuum
 local notation "K₁₂" => casimirResidualTwelve F ω b hs iP
 
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The weight-twelve trace defect is the negative residual Casimir pairing,
+using the actual orthogonal difference from any vacuum representative. -/
+theorem weightTwelve_trace_sub_vacuum {x v : V} (hx : x ∈ G.grade 12)
+    (hv : v ∈ W 12) (orthogonal : ∀ w ∈ W 12, form w (x - v) = 0) :
+    G.zeroModeTrace 12 x - G.zeroModeTrace 12 v = -form K₁₂ x := by
+  let _ := b.finiteDimensional_of_finite
+  have proj := casimirTwelve_vacuumProjection vir grades gradeOne iP primaryRange
+    b hs dim translate weightThree pairing virAdj adjP
+  have vp : form K₁₂ v = 0 := (grades.symmetric.eq _ _).trans (proj.2 v hv)
+  have hp : form (vacuumProjectionTwelve F ω) (x - v) = 0 := orthogonal _ proj.1
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have hvac : F.vacuum ∈ G.grade 0 :=
+    grades.vacuum_span ▸ Submodule.mem_span_singleton_self F.vacuum
+  have hvg : v ∈ G.grade 12 := by
+    have vacuumGrade : W 12 ≤ G.grade 12 := by
+      rw [descendantLevel_twelve_eq_word_span vir]
+      refine Submodule.span_le.mpr ?_
+      rintro _ ⟨i, rfl⟩
+      rw [← word_twelve_weight i]
+      exact C48VacuumWard.vacuumWord_mem_grade G homega hvac _
+    exact vacuumGrade hv
+  have hsub := (G.grade 12).sub_mem hx hvg
+  have pair : form (casimir F 12 iP b hs) (x - v) = form K₁₂ x := by
+    rw [← sub_zero (form (casimir F 12 iP b hs) (x - v)), ← hp, ← form.map_sub₂]
+    change form K₁₂ (x - v) = _
+    rw [map_sub, vp, sub_zero]
+  rw [← map_sub, G.zeroModeTrace_eq hsub,
+    trace_eq_primary_of_vacuum_orthogonal vir grades gradeOne iP hi primaryRange
+      translate virAdj hsub (by decide) orthogonal]
+  rw [← pair, casimir_pair_eq_neg_trace vir grades gradeOne iP hi primaryRange
+    (show Even (12 : ℤ) by decide) b hs pairing translate virAdj adjP hsub, neg_neg]
+
+#print axioms weightTwelve_trace_sub_vacuum
+
 include vir in
-private theorem vacuum_mode_mem_descendantLevel (m n : ℤ) {x : V} (hx : x ∈ W n) :
+/-- The Virasoro action lowers the vacuum level by its mode index. -/
+theorem vacuum_mode_mem_descendantLevel (m n : ℤ) {x : V} (hx : x ∈ W n) :
     μ (m + 1) ω x ∈ W (n - m) :=
   C48VacuumWard.virasoro_mode_mem_descendantLevel vir (h := 0)
     (fun r hr => F.creativity ω (r + 1) (by omega))

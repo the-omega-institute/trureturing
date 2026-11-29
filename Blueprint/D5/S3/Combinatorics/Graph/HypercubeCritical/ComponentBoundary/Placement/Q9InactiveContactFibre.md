@@ -268,7 +268,23 @@ A transverse flip takes the opposite parity bank of a neighbouring fibre back in
 
 If one colour of a mixed fibre has five chosen vertices, each is at free-coordinate distance four from a fixed chosen vertex of the other colour. The five vertices are the neighbours of its antipode in the free five-cube. The signed incidence bound allows at most twelve free edges incident to them. Coordinate permutations, transverse translations and colour exchange preserve both inequalities.
 
-**Theorem 1.16 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
+**Theorem 1.16 (The five-axis contact branch excludes seven pure fibres).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9FullyExposedSevenPureExclusion.no_seven_pure`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9FullyExposedSevenPureExclusion.no_seven_pure` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The geometric incidence profile derives seven exposed pure fibres, nine mixed fibres and a split of one pure fibre against six of the other colour. Translation sends the singleton to zero. Permuting the four transverse coordinates preserves the admissible counts and the additional edge bounds.
+
+There are 462 candidate six-element subsets outside the closed star of zero. The 432 fully exposed candidates are covered by 32 representatives. A directional cut excludes two representatives fixed by a coordinate flip. For each of the other 30, an exact weighted sum of the incidence constraints cancels the count variables and gives a contradiction.
+
+This excludes seven pure fibres under the five-free-axis contact and inactive-axis hypotheses. Hong, Wu and Xia's original Problem 2 asks for the value of the sensitivity threshold over the entire nine-cube.
+
+**Theorem 1.17 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
 
@@ -282,7 +298,7 @@ The retained and missing rows of the free-axis signed incidence matrix have Gram
 
 Switching produces the ordinary incidence block. Entrywise absolute values preserve the sharp Gram eigenvector equation, and a zero entry would propagate through its connected component. Thus each contributing component adds at most one dimension. A bipartite graph of maximum degree three without four- or six-cycles needs at least ten vertices to contribute. The resulting dimension bound gives the stated occupancy.
 
-**Theorem 1.17 (The linear edge bounds restrict the six-pure case).**
+**Theorem 1.18 (The linear edge bounds restrict the six-pure case).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.six_pure_fibre_capacity`
 
@@ -299,6 +315,7 @@ Nine or more mixed patterns leave room for at most one pure pattern whose entire
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9FullyExposedSevenPureExclusion.no_seven_pure`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9GeometricNumericalBridge.of_seven_pure`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9PureInvariantCut.no_invariant_majority`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FibreStarIncidence.fibre_star_outside_incidence`

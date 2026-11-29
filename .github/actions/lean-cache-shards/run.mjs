@@ -372,14 +372,23 @@ async function generationIndex(digest, file) {
   // operations must use this workspace-relative name, regardless of caller.
   const path = 'build/lean-cache/generation/index.json';
   const key = 'lean-generation-v1-' + digest;
-  const { cache } = await loadCacheClient();
+  const receipt = operation === 'compiler-receipts-put' || operation === 'compiler-assigned';
+  const { cache, packageFile } = await loadCacheClient();
+  const core = createRequire(packageFile)('@actions/core');
   await mkdir(dirname(path), { recursive: true });
-  if (put && await cache.restoreCache([path], key, [], { lookupOnly: true }) !== key) {
+  if (!put || resolve(file) !== resolve(path)) await rm(path, { force: true });
+  let restored = await restoreCheckpoint(cache, core, path, key, receipt && !put);
+  if (put && !restored) {
     if (resolve(file) !== resolve(path)) await copyFile(file, path);
-    await cache.saveCache([path], key);
+    if (await digestFile(path) !== digest) throw new Error('generation index digest mismatch');
+    // The SDK returns a positive entry ID after the service finalizes the upload.
+    const finalized = id => Number.isSafeInteger(id) && id > 0;
+    const saved = await checkpointRequest(core, () => cache.saveCache([path], key), finalized, true);
+    if (receipt && finalized(saved)) return;
+    await rm(path, { force: true });
+    restored = await restoreCheckpoint(cache, core, path, key, receipt);
   }
-  await rm(path, { force: true });
-  if (await cache.restoreCache([path], key, []) !== key) {
+  if (!restored) {
     if (!put) process.exitCode = 4;
     throw new Error('missing Actions generation index ' + digest);
   }
@@ -441,12 +450,15 @@ async function checkpointRequest(core, request, succeeded, verifyReservation = f
   for (;;) {
     let retrySeconds;
     let failure;
-    const capture = log => (message, ...args) => {
-      const detail = String(message);
+    const diagnose = detail => {
       const reset = /rate limit will reset in (\d+) seconds?/i.exec(detail);
       if (reset) retrySeconds = Number(reset[1]);
       else if (/rate limited|too many requests|\b429\b/i.test(detail)) retrySeconds ??= 2;
+      else if (/\b(?:502|503|504|ECONNRESET|ETIMEDOUT|EAI_AGAIN)\b/i.test(detail)) retrySeconds ??= 1;
       failure = detail;
+    };
+    const capture = log => (message, ...args) => {
+      diagnose(String(message));
       log(message, ...args);
     };
     core.warning = capture(warning);
@@ -454,27 +466,37 @@ async function checkpointRequest(core, request, succeeded, verifyReservation = f
     let result;
     try {
       result = await request();
+    } catch (error) {
+      diagnose([error?.statusCode, error?.code, error?.message ?? error].join(' '));
+      if (retrySeconds === undefined) throw error;
     } finally {
       core.warning = warning;
       core.error = error;
     }
     if (succeeded(result)) return result;
     if (retrySeconds === undefined) {
-      if (failure && !verifyReservation) throw new Error(failure);
+      if (failure && !(verifyReservation && /already exists|another job may be (?:creating|finalizing)|already reserv/i.test(failure))) {
+        throw new Error(failure);
+      }
       return result;
     }
     const ms = 1000 * Math.max(retrySeconds, Math.min(16, 2 ** attempts)) + Math.random() * 2000;
     if (performance.now() + ms >= deadline) throw new Error(failure);
-    console.log('Actions Cache throttled compiler checkpoint, retrying in ' + Math.ceil(ms / 1000) + 's');
+    console.log('Retrying Actions Cache request in ' + Math.ceil(ms / 1000) + 's');
     await delay(ms);
     attempts++;
   }
 }
 
-async function restoreCheckpoint(cache, core, path, key) {
-  const matched = await checkpointRequest(core, () => cache.restoreCache([path], key, []), result => result === key);
-  if (matched !== undefined && matched !== key) throw new Error('unexpected compiler checkpoint key ' + matched);
-  return matched === key;
+async function restoreCheckpoint(cache, core, path, key, waitForPublication = false) {
+  // A successful upload or competing reservation can take time to become readable.
+  for (const ms of waitForPublication ? [0, 1000, 2000, 4000, 8000, 16000] : [0]) {
+    if (ms) await delay(ms);
+    const matched = await checkpointRequest(core, () => cache.restoreCache([path], key, []), result => result === key);
+    if (matched === key) return true;
+    if (matched !== undefined) throw new Error('unexpected Actions cache key ' + matched);
+  }
+  return false;
 }
 
 async function compilerEntries(prefix) {
@@ -563,13 +585,9 @@ async function compilerCheckpoint(kind, ...args) {
       await verify(path);
       if (await checkpointRequest(core, () => cache.saveCache([path], key), id => id > 0, true) > 0) return;
       await rm(path, { force: true });
-      // A competing reservation can be visible only after its upload finalizes.
-      for (const ms of [0, 1000, 2000, 4000, 8000, 16000]) {
-        if (ms) await delay(ms);
-        if (await restoreCheckpoint(cache, core, path, key)) {
-          await verify(path);
-          return;
-        }
+      if (await restoreCheckpoint(cache, core, path, key, true)) {
+        await verify(path);
+        return;
       }
       throw new Error('Actions Cache did not publish compiler checkpoint ' + key);
     }

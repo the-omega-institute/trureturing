@@ -353,7 +353,7 @@ private theorem sum_sq_gaussianTheta_below_div_le
       field_simp
 
 open DirichletCharacter jacobiSym legendreSym Nat in
-private theorem quadTwist_eq_jacobi_of_mod_eight {f d : ℕ} [Fact d.Prime]
+theorem quadTwist_eq_jacobi_of_mod_eight {f d : ℕ} [Fact d.Prime]
     (ψ : DirichletCharacter ℂ f) (hd : d % 8 = 7) (n : ℕ) (hn : 0 < n) :
     quadTwist ψ d n = ψ n * J(-(d : ℤ) | n) := by
   let ⟨k, m, hm, e⟩ := exists_eq_two_pow_mul_odd hn.ne'

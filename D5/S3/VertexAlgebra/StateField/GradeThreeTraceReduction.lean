@@ -57,6 +57,28 @@ private theorem modeBlock_apply {h : ℤ} {a : V} (ha : a ∈ G.grade h) (d e : 
     (G.modeBlock ha d e x : V) = μ (h + d - e - 1) a x :=
   rfl
 
+/-- Extend the ordinary grade-three zero-mode trace at weight `h` linearly
+to all states by projecting the mode output onto grade three. -/
+def zeroModeTrace (h : ℤ) : V →ₗ[ℂ] ℂ :=
+  let pr := (G.grade 3).subtype.leftInverse
+  (LinearMap.trace ℂ (G.grade 3)).comp (((μ (h - 1)).compl₂ (G.grade 3).subtype).compr₂ pr)
+
+/-- On homogeneous states of the specified weight the extension agrees with
+the trace of the restricted zero mode, independently of the complement. -/
+theorem zeroModeTrace_eq {h : ℤ} {a : V} (ha : a ∈ G.grade h) :
+    G.zeroModeTrace h a = LinearMap.trace ℂ (G.grade 3) (G.modeBlock ha 3 3) := by
+  unfold zeroModeTrace
+  apply congrArg (LinearMap.trace ℂ (G.grade 3))
+  apply LinearMap.ext
+  intro x
+  change (G.grade 3).subtype.leftInverse (μ (h - 1) a x) = G.modeBlock ha 3 3 x
+  rw [← show (G.grade 3).subtype (G.modeBlock ha 3 3 x) = μ (h - 1) a x by
+    change (G.modeBlock ha 3 3 x : V) = _
+    rw [modeBlock_apply, add_sub_cancel_right]]
+  exact LinearMap.leftInverse_apply_of_inj (G.grade 3).ker_subtype _
+
+#print axioms zeroModeTrace_eq
+
 /-- The ordered product with the right factor taking grade `d` to grade `e`. -/
 def modeProduct {h k : ℤ} {a b : V} (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
     (d e : ℤ) : Module.End ℂ (G.grade d) :=
@@ -77,7 +99,8 @@ private theorem modeBlock_negative {h d e : ℤ} {a : V} (ha : a ∈ G.grade h)
   simpa only [Submodule.mem_bot] using hx
 
 omit [Module ℂ V] in
-private theorem finsum_range {f : ℕ → V} {n : ℕ} (off : ∀ i ≥ n, f i = 0) :
+/-- If the tail vanishes, the finite-support sum truncates to the indicated range. -/
+theorem finsum_range {f : ℕ → V} {n : ℕ} (off : ∀ i ≥ n, f i = 0) :
     (∑ᶠ i, f i) = ∑ i ∈ Finset.range n, f i := by
   apply finsum_eq_sum_of_support_subset
   intro i hi
