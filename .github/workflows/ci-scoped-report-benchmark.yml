@@ -1,0 +1,280 @@
+name: Scoped Lean report ARM benchmark
+
+on:
+  workflow_call:
+    inputs:
+      candidate_sha:
+        description: Reviewed main-repository commit supplying the tools pin and input manifests
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  measure:
+    name: ${{ matrix.scope }} modules, round ${{ matrix.repeat }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [218, 219, 373]
+        repeat: [0, 1, 2, 3, 4]
+        include:
+          - scope: 218
+            snapshot: 854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a
+          - scope: 219
+            snapshot: 9ecf1146bd2c24d35006b7901810539f5bb0e84e
+          - scope: 373
+            snapshot: 10e12f3e6aaba35d74ffe07bdd32586b50397dd2
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha || github.sha }}
+      LEAN_NUM_THREADS: '1'
+      FULL_BUILD: '0'
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      LAKE_ARTIFACT_CACHE: 'false'
+      SCOPE: ${{ matrix.scope }}
+      REPEAT: ${{ matrix.repeat }}
+    steps:
+      - name: Select the reviewed candidate or the invoking branch
+        env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          if [[ -n "$REQUESTED_SHA" && "$REQUESTED_SHA" != e5feaf91badbabcaf6d83d25232ab65e7a50e8c3 ]]; then
+            echo 'Unknown scoped-report candidate commit' >&2
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.candidate_sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            Meta/tools-release.json
+            Meta/FILEMAP.toml
+            lean-report-inputs.json
+          sparse-checkout-cone-mode: false
+      - name: Retain the candidate tools pin and input manifests
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          mkdir "$RUNNER_TEMP/bench"
+          sha256sum Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json > "$RUNNER_TEMP/bench/overlay.sha256"
+          cp Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json "$RUNNER_TEMP/bench/"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.snapshot }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install the integration preview into the historical checkout
+        run: |
+          cp "$RUNNER_TEMP/bench/tools-release.json" Meta/tools-release.json
+          cp "$RUNNER_TEMP/bench/FILEMAP.toml" Meta/FILEMAP.toml
+          cp "$RUNNER_TEMP/bench/lean-report-inputs.json" lean-report-inputs.json
+          sha256sum --check "$RUNNER_TEMP/bench/overlay.sha256"
+          make install-tools
+          python3 .github/scripts/install-tools.py --cache-revision HEAD^1
+          python3 -c 'import sys; assert sys.version_info >= (3, 12)'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Build the candidate report consumers
+        run: |
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Scribe/StrataLint.Scribe.csproj
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          echo "STRATALINT_LEAN_PRODUCER_DLL=$PWD/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll" >> "$GITHUB_ENV"
+      - name: Reconstruct the CI scope and select dependency cache keys
+        id: keys
+        run: |
+          python3 -B tools/benchmarks/scoped_report.py plan --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
+          python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+      - name: Bind the candidate and its comparison base to the same tools overlay
+        env:
+          HISTORICAL_HEAD: ${{ matrix.snapshot }}
+        run: |
+          python3 - "$RUNNER_TEMP/bench" <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+
+          def git(*args, env=None, input=None):
+              return subprocess.check_output(["git", *args], env=env, input=input)
+
+          area = Path(sys.argv[1])
+          plan = json.loads((area / "plan.json").read_bytes())
+          head = git("rev-parse", "HEAD").decode().strip()
+          base = git("rev-parse", "HEAD^1").decode().strip()
+          if head != os.environ["HISTORICAL_HEAD"] or base != plan["base"]:
+              raise ValueError("scope was planned against a different historical comparison")
+          overlay = ["Meta/tools-release.json", "Meta/FILEMAP.toml", "lean-report-inputs.json"]
+          content_roots = (b"Blueprint/", b"D5/", b"Golden/Frozen/state/", b"Library/", b"Problems/", b"Reg/")
+          paths = git("diff", "--name-only", "--no-renames", "-z", base, head).split(b"\0")
+          if any(path and not path.startswith(content_roots) for path in paths):
+              raise ValueError("historical delta extends beyond the benchmark content roots")
+          patch = git("diff", "--binary", "--full-index", "--no-renames", "--no-ext-diff", "--no-textconv", base, head)
+          with tempfile.TemporaryDirectory() as temporary:
+              env = dict(os.environ, GIT_INDEX_FILE=str(Path(temporary) / "index"))
+              git("read-tree", "HEAD", env=env)
+              git("add", "--", *overlay, env=env)
+              candidate_tree = git("write-tree", env=env).decode().strip()
+              git("apply", "--cached", "--reverse", "--whitespace=nowarn", env=env, input=patch)
+              base_tree = git("write-tree", env=env).decode().strip()
+          git("diff", "--exit-code", "--quiet", candidate_tree, "--")
+          if git("ls-files", "--others", "--exclude-standard", "-z"):
+              raise ValueError("untracked candidate contents in the historical checkout")
+          raw = ["diff-tree", "--no-commit-id", "--raw", "--no-abbrev", "--no-renames", "-r", "-z"]
+          original = git(*raw, base, head)
+          if not original or git(*raw, base_tree, candidate_tree) != original:
+              raise ValueError("historical paths, modes or blob identities differ after applying the overlay")
+          comparison = git("-c", "user.name=Benchmark", "-c", "user.email=benchmark@invalid",
+                           "commit-tree", base_tree, "-p", base, "-m", "Historical benchmark parent with candidate tools").decode().strip()
+          subprocess.run([sys.executable, "tools/scripts/workflow/ci_contract.py", "--base", comparison,
+                          "--output", str(area / "paired-paths")], check=True)
+          if (area / "paired-paths").read_bytes() != (area / "changed").read_bytes():
+              raise ValueError("paired checkout differs from the original changed-path manifest")
+          overlay = ("Meta/tools-release.json", "Meta/FILEMAP.toml", "lean-report-inputs.json")
+          hashes = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in overlay}
+          identity = dict(comparison="historical-content-with-candidate-tools", integration=os.environ["GITHUB_SHA"],
+                          controller_sha=os.environ["GITHUB_SHA"], candidate_sha=os.environ["CANDIDATE_SHA"],
+                          candidate_files_sha256=hashes,
+                          historical_base=base, historical_head=head, paired_base=comparison,
+                          paired_head_tree=candidate_tree, raw_delta_sha256=hashlib.sha256(original).hexdigest())
+          (area / "comparison.json").write_text(json.dumps(identity, sort_keys=True) + "\n")
+          (area / "plan.json").write_text(json.dumps(dict(plan, base=comparison)) + "\n")
+          print(json.dumps(identity, sort_keys=True))
+          PY
+      - uses: actions/cache/restore@v5
+        if: steps.keys.outputs.elan_key != ''
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Start measuring compiler preparation
+        run: python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-start"
+      - uses: actions/cache/restore@v5
+        id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Install validated Lean dependencies and restore compiler products
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+        run: |
+          python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          python3 tools/scripts/worktree/lean_module_cache.py --repository "$PWD" restore --lake-seed --targets-file "$RUNNER_TEMP/bench/targets"
+      - name: Prepare shared compiler inputs and time the candidate report additions
+        run: |
+          bash tools/scripts/worktree/lean-cache-run.sh python3 -B tools/benchmarks/scoped_report.py prepare --area "$RUNNER_TEMP/bench"
+          python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
+      - name: Produce and validate immutable reference shards
+        run: python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
+      - uses: actions/upload-artifact@v6
+        id: full
+        with:
+          path: ${{ runner.temp }}/bench/remote/
+          name: full-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@v6
+        id: partial
+        with:
+          path: ${{ runner.temp }}/bench/partial/
+          name: partial-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - name: Measure requests and run the scoped consumers
+        env:
+          BENCH_REMOTE_ID: ${{ steps.full.outputs.artifact-id }}
+          BENCH_PARTIAL_ID: ${{ steps.partial.outputs.artifact-id }}
+        run: |
+          python3 -B tools/benchmarks/scoped_report.py round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results"
+      - name: Install the original published tools on the same runner
+        run: |
+          cp tools/benchmarks/scoped_report.py "$RUNNER_TEMP/scoped_report.py"
+          git restore --source=HEAD -- Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json
+          python3 -c 'import json; assert json.load(open("Meta/tools-release.json"))["source_sha"] == "a2d75f29ea362eb61e56ac2d3fc2c39ba13e1953"'
+          make install-tools
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Scribe/StrataLint.Scribe.csproj
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          mkdir "$RUNNER_TEMP/historical"
+          python3 -B "$RUNNER_TEMP/scoped_report.py" plan --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
+          for manifest in changed roots documents targets; do
+            cmp "$RUNNER_TEMP/bench/$manifest" "$RUNNER_TEMP/historical/$manifest"
+          done
+      - name: Prepare and authenticate original Lake report shards
+        run: |
+          python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/historical/build-start"
+          make lean-report-prepare LEAN_TARGETS="$(cat "$RUNNER_TEMP/historical/targets")"
+          python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/historical/build-finish"
+          python3 -B "$RUNNER_TEMP/scoped_report.py" seed --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
+      - uses: actions/upload-artifact@v6
+        id: old-full
+        with:
+          path: ${{ runner.temp }}/historical/remote/
+          name: original-full-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@v6
+        id: old-partial
+        with:
+          path: ${{ runner.temp }}/historical/partial/
+          name: original-partial-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - name: Measure original Lake requests and run their pinned consumers
+        env:
+          BENCH_REMOTE_ID: ${{ steps.old-full.outputs.artifact-id }}
+          BENCH_PARTIAL_ID: ${{ steps.old-partial.outputs.artifact-id }}
+        run: |
+          python3 -B "$RUNNER_TEMP/scoped_report.py" round --area "$RUNNER_TEMP/historical" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          path: ${{ runner.temp }}/bench/comparison.json
+          name: comparison-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          path: ${{ runner.temp }}/results/
+          name: samples-${{ matrix.scope }}-${{ matrix.repeat }}
+          if-no-files-found: warn
+          overwrite: true
+
+  evaluate:
+    name: Evaluate fixed-scope medians and equivalence
+    needs: measure
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.candidate_sha || github.sha }}
+          persist-credentials: false
+      - run: make install-tools
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: samples-*
+          path: ${{ runner.temp }}/samples
+      - run: python3 -B tools/benchmarks/scoped_report.py summary --evidence "$RUNNER_TEMP/samples" --output "$RUNNER_TEMP/summary.json"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: scoped-report-summary
+          path: ${{ runner.temp }}/summary.json
+          if-no-files-found: error
+          overwrite: true
