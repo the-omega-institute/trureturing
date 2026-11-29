@@ -22,6 +22,8 @@ triage: anchor
 
 ## Verified locator
 
+[Canonical repository note](https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026relativeconecovers.md)
+
 The linked modules prove `two_cover_of_upper_base_fence` and
 `two_cover_of_relative_derived_cone`.
 [Upper base incidence](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacePartition.lean) ·
