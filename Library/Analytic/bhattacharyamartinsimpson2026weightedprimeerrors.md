@@ -180,6 +180,6 @@ a signed transport to that complete functional with its remainder paid.
 The stated growing-modulus average does not pay the individual
 cross-family bound above or the
 complete same-source head-plus-cost requirement in
-[the existing heat transport](../ArithSums/nicolas2025comparison.md#the-same-source-price-minimum-gives-a-nonnegative-heat-cost).
+[the existing heat transport](../Estimation/nicolas2025comparisonsmallermovingcutjoint.md#the-same-source-price-minimum-gives-a-nonnegative-heat-cost).
 The original signed Robin estimate remains unproved; no new
 criterion, original theorem or Lean verification is claimed.

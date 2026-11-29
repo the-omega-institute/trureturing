@@ -585,7 +585,7 @@ same-source arithmetic relations remains outside its scope.
 
 ## General density also pays the same original mask relative to source height
 
-The [same-source all-zero application](../Estimation/trureturing2026pricegapconvexity.md#the-retained-source-height-pays-every-zero-in-the-same-frequency-mask)
+The [same-source all-zero application](../Estimation/trureturing2026pricegapconvexitystrongerpublishedcountsincrease.md#the-retained-source-height-pays-every-zero-in-the-same-frequency-mask)
 combines Theorem 1.2's density exponent with the already recorded
 Ingham exponent, the complete original compensated coefficient and
 the original positive source height. For the originally supplied

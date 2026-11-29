@@ -31,7 +31,7 @@ nontrivial zeta zero with $|\Im\rho|\le T$, including the height
 boundary, lies on $\Re\rho=1/2$. The source supplies this premise at
 $T_0=3\cdot10^{12}$; it does not supply unbounded verified heights.
 
-The [existing actual-source account](suzuki2026screw.md#a-finite-verified-zero-height-controls-the-entire-actual-negative-allowance),
+The [existing actual-source account](suzuki2026screwfoldedfirstmodemodel.md#a-finite-verified-zero-height-controls-the-entire-actual-negative-allowance),
 W359 and W365--W371, supplies the exact full-form identification,
 weighted profile bounds and entire signed zero tail. Its allowance is
 $O(M(F)(\log T)^{-1/3})$. These results are reused unchanged.
