@@ -89,6 +89,8 @@ class MigrationTests(unittest.TestCase):
         self.plan["compiler_dag"] = {"coherent": True}
         self.layout.update(compiler_plan_digest=job.progress.digest(self.plan), compiler_parent={"run": 123, "attempt": 2})
         compiler = self.enterContext(patch.object(job.progress, "Remote")).return_value
+        self.compiler = compiler
+        compiler.confirmed.side_effect = dict
         compiler.version.return_value = self.plan["version"]
         compiler.publication_layout.return_value = self.plan
         compiler.api.return_value = {"id": 123, "run_attempt": 2}
@@ -123,6 +125,21 @@ class MigrationTests(unittest.TestCase):
         self.migrate(["D5.A"])
         self.assertEqual(f.service.uploads, uploads)
         self.extract.assert_not_called()
+
+    def test_inherited_compiler_owner_supplies_its_confirmed_physical_identity(self):
+        group = "D5.A"
+        inherited = dict(self.plan["shards"][group], sha256="d" * 64, bytes=123, version="old-compiler")
+        self.plan["inherited"] = {group: inherited}
+        self.layout["compiler_plan_digest"] = job.progress.digest(self.plan)
+        self.observe.side_effect = None
+        self.observe.return_value = {}
+        for path in import_module("lean_module_shards").report_paths(group):
+            file = self.f.root / job.progress.PROJECT_BUILD / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(b"exact legacy report")
+        self.migrate([group])
+        self.compiler.confirmed.assert_called_once_with({group: inherited})
+        self.assertIn((self.f.remote.version(self.f.source), "v1.2.3-D5.A.tar.gz-report"), self.f.service.files)
 
     def test_wrong_attempt_source_and_mismatched_plan_do_not_write(self):
         self.pin.return_value = "b" * 40

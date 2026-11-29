@@ -34,8 +34,9 @@ def migrate_legacy_reports(root, remote, source, layout, modules, targets, verif
     if (not report_backlog.compiler_origin(origin) or (origin["id"], origin["run_attempt"]) != (run, attempt)
             or report_backlog.recorded_parent_source(run) != source):
         raise ValueError("legacy report migration requires its recorded protected compiler source")
-    physical = {}
-    available = progress.current_compilers(dict(plan, source_only=True), compiler, physical_rows=physical)
+    physical = compiler.confirmed(progress.matching(plan, plan["inherited"]))
+    available = {n: row for row in physical.values() for n in row["members"]}
+    available.update(progress.current_compilers(dict(plan, source_only=True), compiler, physical_rows=physical))
     rows = progress.paired_rows(plan, targets, physical, verified, available)
     complete = {g: row for g, row in rows.items() if set(row["members"]) <= verified}
     if not complete:
