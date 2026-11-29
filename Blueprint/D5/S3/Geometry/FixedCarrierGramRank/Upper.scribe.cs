@@ -17,8 +17,8 @@ internal sealed class FixedCarrierGramRankUpperDocument : IScribeDocumentDefinit
             Blocks(Paragraph(Text(text))), DescribeRole.Theorem);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Which rational readings admit a Gram kernel of rank at most five on C₆ × ℤ?",
-        H("The rank-five reading region on C₆ × ℤ"),
+        "Can every admissible rational pair be realized by a Gram kernel of rank at most five on C₆ × ℤ?",
+        H("The rank-five construction on C₆ × ℤ"),
         Blocks(
             Definition("def-fixed-carrier-c6-times-z", "Carrier", "Cyclic and integer coordinates",
                 "The fixed carrier G is the additive group (ℤ/6ℤ) × ℤ, with addition in each "
@@ -96,32 +96,18 @@ internal sealed class FixedCarrierGramRankUpperDocument : IScribeDocumentDefinit
                         + "and 1. The lag has infinite order and both (0, 1) and (1, 0) "
                         + "map to 1. A finite index type alone permits overlapping translates."))),
                 DescribeRole.Theorem),
-            Result("thm-fixed-carrier-character-faithful", "character_faithful",
-                "Exactly when the character separates points",
-                "For any unitary u, χᵤ is injective if and only if u has infinite order. "
-                + "The six cyclic values are distinct and each relative difference has sixth "
-                + "power one. For an infinite-order u, its cyclic subgroup contains no "
-                + "nonidentity element of finite order. The product criterion therefore "
-                + "gives faithfulness. In the weighted kernel, a reading of one forces the "
-                + "character of the displacement to be one, and faithfulness identifies "
-                + "the two points."),
             Describe.Lean(DescribeId.Create("thm-fixed-carrier-uniform-rank-five"),
                 DeclarationHandle.Create(Owner + "uniform_rank_five"),
-                H("Exact realization of the three readings"),
+                H("Construction for every admissible pair"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("For rational t and d, seek a rational kernel K on G and "
-                        + "points g, h in G with K(0, g) = t, K(0, h) = (1 + d)/2, "
-                        + "K(g, h) = (1 − d)/2, and K(0, h) − K(g, h) = d. "
-                        + "The kernel is symmetric, invariant under simultaneous translation, "
-                        + "takes values in [0, 1], and equals one exactly on the diagonal. "
-                        + "It has K(0, (3, 0)) = 0, and every finite real Gram matrix is "
-                        + "positive semidefinite of rank at most five. Such K, g, and h "
-                        + "exist exactly when 0 ≤ t and d² ≤ 1 − t.")),
-                    Paragraph(Text("The kernel's range gives 0 ≤ t ≤ 1 and s ≥ 0 for "
-                        + "s = K(0, g − 2h). Its four-point Gram form satisfies the "
-                        + "reflected contrast theorem, so d² ≤ (1 − t)(1 − s) ≤ 1 − t. "
-                        + "The reflected reading s belongs to the chosen kernel and points.")),
+                    Paragraph(Text("For rational t and d with 0 ≤ t and d² ≤ 1 − t, construct "
+                        + "a rational kernel K on G and points g, h in G with K(0, g) = t, "
+                        + "K(0, h) = (1 + d)/2, K(g, h) = (1 − d)/2, and "
+                        + "K(0, h) − K(g, h) = d. The kernel is symmetric and invariant under "
+                        + "simultaneous translation. Its values lie in [0, 1] and equal one "
+                        + "exactly on the diagonal. It has K(0, (3, 0)) = 0, and every finite "
+                        + "real Gram matrix is positive semidefinite with rank at most five.")),
                     Paragraph(Text("For 0 < t and t + d² < 1, put g = (3, 2) and h = (0, 1). "
                         + "Choose a rational point (a, b) of a² + 3b² = 1 with a in the open "
                         + "interval from t/(1 − d) − 1 to 1 − t/(1 + d). The rational conic "
@@ -133,9 +119,15 @@ internal sealed class FixedCarrierGramRankUpperDocument : IScribeDocumentDefinit
                         + "The interval for a makes all three weights positive and their sum "
                         + "is one. Add one to the mixture at x − y and divide by two to obtain "
                         + "K(x, y). The constant, the two real coordinates of "
-                        + "χᵤ, and the two signs give five real Gram coordinates. The positive "
-                        + "weight on the faithful character makes the kernel separating. All "
-                        + "three summands take value −1 at (3, 0), giving the common zero.")),
+                        + "χᵤ, and the two signs give five real Gram coordinates. All three "
+                        + "summands take value −1 at (3, 0), giving the common zero.")),
+                    Paragraph(Text("When the weighted kernel equals one, the positive weight on "
+                        + "Re χᵤ forces χᵤ(x − y) = 1. The six cyclic rotations are distinct "
+                        + "and each quotient of two rotations has sixth power one. The cyclic "
+                        + "subgroup of an infinite-order lag contains only the identity among "
+                        + "elements of finite order. The rotations therefore represent distinct "
+                        + "left cosets. The integer-power criterion makes χᵤ injective, so "
+                        + "χᵤ(x − y) = 1 gives x = y.")),
                     Paragraph(Text("On t + d² = 1 with admissible d, use the same g, h and "
                         + "the kernel (1 + C(k) R_d(n))/2 at displacement (k, n), where C(k) "
                         + "is the real coordinate of ζᵏ and R_d(n) is the real coordinate of "
@@ -149,7 +141,7 @@ internal sealed class FixedCarrierGramRankUpperDocument : IScribeDocumentDefinit
                         + "avoiding the same five coordinates, give Re χᵤ weight (1 − d)/(1 − a), and "
                         + "give the sign (−1)ᵏ the remaining weight.")),
                     Paragraph(Text("The horizontal special cases use the finite values ζᵏ "
-                        + "at lag zero inside the faithful character with lag generator "
+                        + "at lag zero with the infinite-order lag generator "
                         + "(1 + 4J)/7. Use K(x, y) = (1 + Re χᵤ(x − y))/2. "
                         + "At t = 0 take g = (3, 0), with h = 0 for d = 1 and h = g "
                         + "for d = −1. At t = 3/4 the saturated contrasts d = 1/2 and "
