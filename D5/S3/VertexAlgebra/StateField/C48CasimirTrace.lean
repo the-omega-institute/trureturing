@@ -6279,7 +6279,7 @@ open C48VacuumWard (vacuumWord descendantLevel vacuumGram wardFactor)
 open StateFieldResidueReconstruction (epsilon integerBinomial)
 open private vacuum_mode_apply from D5.S3.VertexAlgebra.StateField.C48VacuumWordTrace
 
-private def crossingVacuumWords (j : Fin 9) : List (ℚ × List ℤ) :=
+private def crossingVacuumWords (j : Fin 11) : List (ℚ × List ℤ) :=
   match j.val with
   | 0 => [(-42987519, [])]
   | 1 => []
@@ -6291,13 +6291,21 @@ private def crossingVacuumWords (j : Fin 9) : List (ℚ × List ℤ) :=
       (-52383 / 4, [2, 2, 2])]
   | 7 => [(-1847313 / 4, [7]), (-924255 / 8, [5, 2]), (-1386639 / 16, [4, 3]),
       (-157149 / 8, [3, 2, 2])]
-  | _ => [(-1381327 / 4, [8]), (-453509 / 6, [6, 2]), (-5546231 / 96, [5, 3]),
+  | 8 => [(-1381327 / 4, [8]), (-453509 / 6, [6, 2]), (-5546231 / 96, [5, 3]),
       (-183057 / 8, [4, 4]), (-249551 / 24, [4, 2, 2]), (-29468 / 3, [3, 3, 2]),
       (-27737 / 72, [2, 2, 2, 2])]
+  | 9 => [(-272721, [9]), (-170060 / 3, [7, 2]), (-113389 / 3, [6, 3]),
+      (-61019 / 2, [5, 4]), (-41585 / 6, [5, 2, 2]), (-31199 / 3, [4, 3, 2]),
+      (-78595 / 48, [3, 3, 3]), (-27737 / 36, [3, 2, 2, 2])]
+  | _ => [(-865093 / 4, [10]), (-2036441 / 48, [8, 2]), (-907043 / 32, [7, 3]),
+      (-159643 / 8, [6, 4]), (-36345 / 8, [6, 2, 2]), (-30511 / 3, [5, 5]),
+      (-166369 / 24, [5, 3, 2]), (-88073 / 32, [4, 4, 2]), (-41609 / 16, [4, 3, 3]),
+      (-19613 / 48, [4, 2, 2, 2]), (-6935 / 12, [3, 3, 2, 2]),
+      (-12859 / 1440, [2, 2, 2, 2, 2])]
 
-private def lowCrossingIndex (j : Fin 9) : Fin 12 := j.castLE (by decide)
+private def lowCrossingIndex (j : Fin 11) : Fin 12 := j.castLE (by decide)
 
-private theorem crossing_vacuum_rows (j : Fin 9) (q : Fin (lowerVacuumWords
+private theorem crossing_vacuum_rows (j : Fin 11) (q : Fin (lowerVacuumWords
     (lowCrossingIndex j)).length) :
     ((crossingVacuumWords j).map (fun term =>
       term.1 * (vacuumGram (lowerVacuumWord (lowCrossingIndex j) q) term.2 : ℚ))).sum =
@@ -6306,17 +6314,17 @@ private theorem crossing_vacuum_rows (j : Fin 9) (q : Fin (lowerVacuumWords
   revert j q
   decide +kernel
 
-private theorem crossing_vacuum_word_spec (j : Fin 9) (term : ℚ × List ℤ)
+private theorem crossing_vacuum_word_spec (j : Fin 11) (term : ℚ × List ℤ)
     (hm : term ∈ crossingVacuumWords j) :
     term.2.sum = (j.val : ℤ) ∧ ∀ r ∈ term.2, 1 < r := by
-  have checked : ∀ j : Fin 9, ((crossingVacuumWords j).map Prod.snd).all
+  have checked : ∀ j : Fin 11, ((crossingVacuumWords j).map Prod.snd).all
       (fun rs => decide (rs.sum = (j.val : ℤ)) && rs.all (fun r => decide (1 < r))) =
         true := by decide +kernel
   have h := List.all_eq_true.mp (checked j) _ (List.mem_map_of_mem hm)
   exact ⟨of_decide_eq_true (Bool.and_eq_true_iff.mp h).1,
     fun r hr => of_decide_eq_true (List.all_eq_true.mp (Bool.and_eq_true_iff.mp h).2 r hr)⟩
 
-private def crossingVacuumProjection (F : StateFieldVertexAlgebra V) (ω : V) (j : Fin 9) : V :=
+private def crossingVacuumProjection (F : StateFieldVertexAlgebra V) (ω : V) (j : Fin 11) : V :=
   ((crossingVacuumWords j).map (fun term => (term.1 : ℂ) • vacuumWord F ω term.2)).sum
 
 variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
@@ -6332,8 +6340,8 @@ variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
 
 include vir grades gradeOne primaryRange translate weightThree in
 private theorem crossing_casimirs_vacuum
-    (eight : casimir F 8 iP b hs ∈ descendantLevel F ω F.vacuum 8)
-    (j : Fin 9) : casimir F j.val iP b hs ∈ descendantLevel F ω F.vacuum j.val := by
+    (top : ℕ) (htop : casimir F top iP b hs ∈ descendantLevel F ω F.vacuum top)
+    (j : ℕ) (hj : j ≤ top) : casimir F j iP b hs ∈ descendantLevel F ω F.vacuum j := by
   have down (n : ℤ) (hn : 2 ≤ n)
       (mem : casimir F n iP b hs ∈ descendantLevel F ω F.vacuum n) :
       casimir F (n - 1) iP b hs ∈ descendantLevel F ω F.vacuum (n - 1) := by
@@ -6356,24 +6364,24 @@ private theorem crossing_casimirs_vacuum
       rw [Set.mem_singleton_iff] at hx
       subst x
       exact Submodule.subset_span ⟨[], by simp, rfl, rfl⟩)) vac0
-  have lower (d : ℕ) (hd : d ≤ 7) :
-      casimir F (8 - (d : ℤ)) iP b hs ∈ descendantLevel F ω F.vacuum (8 - (d : ℤ)) := by
+  have lower (d : ℕ) (hd : d < top) :
+      casimir F ((top : ℤ) - (d : ℤ)) iP b hs ∈
+        descendantLevel F ω F.vacuum ((top : ℤ) - (d : ℤ)) := by
     induction d with
-    | zero => simpa only [Nat.cast_zero, sub_zero] using eight
+    | zero => simpa only [Nat.cast_zero, sub_zero] using htop
     | succ d ih =>
-      have step := down (8 - (d : ℤ)) (by omega) (ih (by omega))
-      rwa [show 8 - (d : ℤ) - 1 = 8 - (d.succ : ℤ) by omega] at step
-  by_cases j0 : j.val = 0
+      have step := down ((top : ℤ) - (d : ℤ)) (by omega) (ih (by omega))
+      rwa [show (top : ℤ) - (d : ℤ) - 1 = (top : ℤ) - (d.succ : ℤ) by omega] at step
+  by_cases j0 : j = 0
   · simpa only [j0, Nat.cast_zero] using vac0'
-  · have bound := j.isLt
-    have step := lower (8 - j.val) (by omega)
-    rwa [show 8 - ((8 - j.val : ℕ) : ℤ) = (j.val : ℤ) by omega] at step
+  · have step := lower (top - j) (by omega)
+    rwa [show (top : ℤ) - ((top - j : ℕ) : ℤ) = (j : ℤ) by omega] at step
 
 set_option maxHeartbeats 800000 in
 -- Comparing a dependent row of the vacuum Gram certificate requires extra elaboration.
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
-private theorem crossing_casimir_projection (j : Fin 9)
-    (eight : casimir F 8 iP b hs ∈ descendantLevel F ω F.vacuum 8) :
+private theorem crossing_casimir_projection (j : Fin 11)
+    (mem : casimir F j.val iP b hs ∈ descendantLevel F ω F.vacuum j.val) :
     casimir F j.val iP b hs = crossingVacuumProjection F ω j := by
   let W := descendantLevel F ω F.vacuum j.val
   let d := casimir F j.val iP b hs - crossingVacuumProjection F ω j
@@ -6385,9 +6393,7 @@ private theorem crossing_casimir_projection (j : Fin 9)
     exact Submodule.smul_mem _ _ (Submodule.subset_span
       ⟨term.2, fun r hr => lt_trans (by decide) (valid r hr), sum,
         C48VacuumWard.descendant_vacuum_eq_word ω term.2⟩)
-  have hd : d ∈ W := Submodule.sub_mem _
-    (crossing_casimirs_vacuum vir grades gradeOne iP primaryRange b hs translate weightThree eight j)
-    pv
+  have hd : d ∈ W := Submodule.sub_mem _ mem pv
   let r := lowCrossingIndex j
   have orth : W ≤ LinearMap.ker (form.flip d) := by
     change descendantLevel F ω F.vacuum (r.val : ℤ) ≤ _
@@ -6474,24 +6480,31 @@ def crossingVacuumScalar (p : ℂ) (j : Fin 9) : ℂ :=
     171 * p * (1838 * p ^ 2 + 53299 * p + 172125) / 8,
     -p * (55474 * p ^ 3 + 10815462 * p ^ 2 + 187847498 * p + 488105067) / 144] j
 
-private theorem crossing_vacuum_scalar (p : ℂ) (j : Fin 9) :
+private def crossingVacuumScalarThroughTen (p : ℂ) (j : Fin 11) : ℂ :=
+  if hj : j.val < 9 then crossingVacuumScalar p ⟨j.val, hj⟩
+  else if j.val = 9 then
+    p * (55474 * p ^ 3 + 4215204 * p ^ 2 + 51579821 * p + 113162601) / 36
+  else
+    -p * (12859 * p ^ 4 + 5351150 * p ^ 3 + 234062525 * p ^ 2 +
+      2206850590 * p + 4222038426) / 1440
+
+private theorem crossing_vacuum_scalar (p : ℂ) (j : Fin 11) :
     ((crossingVacuumWords j).map (fun (a, rs) =>
-      (a : ℂ) * crossingWordScalar p rs)).sum = crossingVacuumScalar p j := by
+      (a : ℂ) * crossingWordScalar p rs)).sum = crossingVacuumScalarThroughTen p j := by
   fin_cases j <;>
-    norm_num [crossingVacuumWords, crossingVacuumScalar, crossingWordScalar] <;> ring
+    norm_num [crossingVacuumWords, crossingVacuumScalarThroughTen,
+      crossingVacuumScalar, crossingWordScalar] <;> ring
 
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
-/-- The weight-eight vacuum membership determines all nine ordinary Casimir
-matrix elements on highest-weight vectors through its lower Ward descendants. -/
-theorem crossing_vacuum_casimir_pair (j : Fin 9)
-    (eight : casimir F 8 iP b hs ∈ descendantLevel F ω F.vacuum 8)
+private theorem crossing_vacuum_casimir_pair_of_mem (j : Fin 11)
+    (mem : casimir F j.val iP b hs ∈ descendantLevel F ω F.vacuum j.val)
     (p : ℂ) {x y : V} (weight : μ 1 ω x = p • x)
     (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
     (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0) :
     form (μ ((j.val : ℤ) - 1) (casimir F j.val iP b hs) x) y =
-      crossingVacuumScalar p j * form x y := by
+      crossingVacuumScalarThroughTen p j * form x y := by
   rw [crossing_casimir_projection vir grades gradeOne iP primaryRange b hs dim translate
-    weightThree pairing virAdj adjP j eight, ← crossing_vacuum_scalar, crossingVacuumProjection]
+    weightThree pairing virAdj adjP j mem, ← crossing_vacuum_scalar, crossingVacuumProjection]
   let eval := (form.flip y).comp ((μ ((j.val : ℤ) - 1)).flip x)
   change eval _ = _
   rw [map_list_sum, List.map_map, ← List.sum_map_mul_right]
@@ -6503,6 +6516,22 @@ theorem crossing_vacuum_casimir_pair (j : Fin 9)
   rw [map_smul, LinearMap.smul_apply, form.map_smul₂, ← sum,
     crossing_vacuum_word_pair translate virAdj p weight hx hy _ valid]
   exact (mul_assoc _ _ _).symm
+
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The weight-eight vacuum membership determines all nine ordinary Casimir
+matrix elements on highest-weight vectors through its lower Ward descendants. -/
+theorem crossing_vacuum_casimir_pair (j : Fin 9)
+    (eight : casimir F 8 iP b hs ∈ descendantLevel F ω F.vacuum 8)
+    (p : ℂ) {x y : V} (weight : μ 1 ω x = p • x)
+    (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
+    (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0) :
+    form (μ ((j.val : ℤ) - 1) (casimir F j.val iP b hs) x) y =
+      crossingVacuumScalar p j * form x y := by
+  have mem := crossing_casimirs_vacuum vir grades gradeOne iP primaryRange b hs translate
+    weightThree 8 eight j.val (by have := j.isLt; omega)
+  have read := crossing_vacuum_casimir_pair_of_mem vir grades gradeOne iP primaryRange b hs dim
+    translate weightThree pairing virAdj adjP ⟨j.val, by have := j.isLt; omega⟩ mem p weight hx hy
+  simpa only [crossingVacuumScalarThroughTen, dite_eq_left j.isLt, Fin.eta] using read
 
 /-- The fourth symmetric crossing coefficient divided by the external pairing. -/
 def fourthCrossingScalar (p : ℂ) : ℂ :=
@@ -6543,7 +6572,7 @@ run_cmd do
       throwError "Unexpected axiom closure for {name}: {axioms}"
 
 
-open C48CrossingCoefficients (signed_choose_neg_three choose_successive_sum_sq)
+open C48CrossingCoefficients (signed_choose_negative crossingDropWeight choose_successive_sum_sq)
 
 include vir grades gradeOne primaryRange translate weightThree in
 private theorem primary_product_below_three (p : ℕ) (hp : 4 ≤ p)
@@ -6585,102 +6614,161 @@ private def ordinaryProductPair (x y : V) (t : ℤ) : P →ₗ[ℂ] P →ₗ[ℂ
     (by intros; simp [orderedProduct]) (by intros; simp [orderedProduct])
     (by intros; simp [orderedProduct]) (by intros; simp [orderedProduct])
 
--- The ordinary Borcherds relation at (4, 3, -3) reads the fourth crossing coefficient.
+-- The odd iterate index gives a sum of the forward and shifted reverse product weights.
 include vir grades gradeOne primaryRange translate weightThree in
-private theorem ordinary_product_moment (p : ℕ) (hp : 4 ≤ p) {x y : V}
+private theorem ordinary_product_moment (p h : ℕ) (hh : 4 ≤ h) (hp : h ≤ p) {x y : V}
     (xGrade : x ∈ G.grade p) (highest : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
     (symm : s.IsSymm) :
-    (∑ j ∈ Finset.range 5, (Nat.choose 4 j : ℂ) *
-      form (μ (7 - (j : ℤ)) (casimir F (8 - (j : ℤ)) iP b hs) x) y) =
-    ∑ j ∈ Finset.range (p - 3), ((j : ℂ) + 1) ^ 2 *
-      ∑ a, ordinaryProductPair (F := F) (form := form) iP x y (2 - (j : ℤ))
+    (∑ j ∈ Finset.range (h + 1), (Nat.choose h j : ℂ) *
+      form (μ (2 * (h : ℤ) - 1 - (j : ℤ)) (casimir F (2 * (h : ℤ) - (j : ℤ)) iP b hs) x) y) =
+    ∑ j ∈ Finset.range (p - h + 1), crossingDropWeight h (j + (h - 3)) *
+      ∑ a, ordinaryProductPair (F := F) (form := form) iP x y (6 - (h : ℤ) - (j : ℤ))
         (b a) (s.dualBasis hs b a) := by
   let L := ordinaryProductPair (F := F) (form := form) iP x y
-  let A (j : ℕ) : ℂ := ((j + 2).choose 2 : ℂ)
-  let B (j : ℕ) : ℂ := ((j + 1).choose 2 : ℂ)
-  let N := p - 3
-  have below (a : P) (j : ℤ) (hj : (p : ℤ) - 1 - j < 3) :
-      μ (3 + j) (iP a) x = 0 := by
-    simpa only [show (p : ℤ) + 2 - ((p : ℤ) - 1 - j) = 3 + j by omega] using
+  let r := 2 * (h - 3)
+  let A (j : ℕ) : ℂ := ((j + r).choose r : ℂ)
+  let B (j : ℕ) : ℂ := ((j + r - 1).choose r : ℂ)
+  let N := p - h + 1
+  have below (a : P) (j : ℤ) (hj : (p : ℤ) + 3 - (h : ℤ) - j < 3) :
+      μ ((h : ℤ) - 1 + j) (iP a) x = 0 := by
+    simpa only [show (p : ℤ) + 2 - ((p : ℤ) + 3 - (h : ℤ) - j) = (h : ℤ) - 1 + j by omega] using
       primary_product_below_three vir grades gradeOne iP primaryRange translate weightThree
-        p hp xGrade highest a ((p : ℤ) - 1 - j) hj
+        p (by omega) xGrade highest a ((p : ℤ) + 3 - (h : ℤ) - j) hj
   have low (j : ℕ) (hj : N ≤ j) (a d : P) :
-      L (2 - (j : ℤ)) a d = 0 := by
-    have h := below d j (by dsimp only [N] at hj; omega)
-    simp [L, ordinaryProductPair, orderedProduct, show 5 - (2 - (j : ℤ)) = 3 + j by omega, h]
-  have shifted (j : ℕ) : (1 - (j : ℤ)) = 2 - ((j + 1 : ℕ) : ℤ) := by push_cast; omega
+      L (6 - (h : ℤ) - (j : ℤ)) a d = 0 := by
+    have vanish := below d j (by dsimp only [N] at hj; omega)
+    simp [L, ordinaryProductPair, orderedProduct, vanish,
+      show 5 - (6 - (h : ℤ) - (j : ℤ)) = (h : ℤ) - 1 + j by omega]
+  have shifted (j : ℕ) : 5 - (h : ℤ) - (j : ℤ) = 6 - (h : ℤ) - ((j + 1 : ℕ) : ℤ) := by
+    push_cast
+    omega
   have raw (a d : P) :
-      (∑ j ∈ Finset.range 5, (Nat.choose 4 j : ℂ) *
-        form (μ (7 - (j : ℤ)) (μ (-3 + (j : ℤ)) (iP a) (iP d)) x) y) =
-      ∑ j ∈ Finset.range N, A j * (L (2 - (j : ℤ)) a d + L (1 - (j : ℤ)) d a) := by
-    have h := (F.borcherds (iP a) (iP d) x 4 3 (-3)).2.2.2
-    change (∑ᶠ j : ℕ, integerBinomial 4 j •
-        μ (7 - (j : ℤ)) (μ (-3 + (j : ℤ)) (iP a) (iP d)) x) =
-      ∑ᶠ j : ℕ, ((-1 : ℂ) ^ j * integerBinomial (-3) j) •
-        (μ (1 - (j : ℤ)) (iP a) (μ (3 + (j : ℤ)) (iP d) x) -
-          epsilon (-3) • μ (0 - (j : ℤ)) (iP d) (μ (4 + (j : ℤ)) (iP a) x)) at h
-    have chooseFour (j : ℕ) : integerBinomial 4 j = (Nat.choose 4 j : ℂ) := by
-      change ((Ring.choose ((4 : ℕ) : ℤ) j : ℤ) : ℂ) = _
-      rw [Ring.choose_natCast, Int.cast_natCast]
-    have chooseThree (j : ℕ) : (-1 : ℂ) ^ j * integerBinomial (-3) j = A j :=
-      signed_choose_neg_three j
-    have sign : epsilon (-3) = (-1 : ℂ) := by norm_num [epsilon]
-    simp only [chooseFour, chooseThree, sign, neg_one_smul, sub_neg_eq_add] at h
-    let f (j : ℕ) : V := (Nat.choose 4 j : ℂ) •
-      μ (7 - (j : ℤ)) (μ (-3 + (j : ℤ)) (iP a) (iP d)) x
+      (∑ j ∈ Finset.range (h + 1), (Nat.choose h j : ℂ) *
+        form (μ (2 * (h : ℤ) - 1 - (j : ℤ)) (μ (5 - 2 * (h : ℤ) + (j : ℤ)) (iP a) (iP d)) x) y) =
+      ∑ j ∈ Finset.range N, A j * (L (6 - (h : ℤ) - (j : ℤ)) a d + L (5 - (h : ℤ) - (j : ℤ)) d a) := by
+    have borcherds := (F.borcherds (iP a) (iP d) x h ((h : ℤ) - 1) (5 - 2 * (h : ℤ))).2.2.2
+    change (∑ᶠ j : ℕ, integerBinomial h j •
+        μ ((h : ℤ) + ((h : ℤ) - 1) - (j : ℤ))
+          (μ (5 - 2 * (h : ℤ) + (j : ℤ)) (iP a) (iP d)) x) =
+      ∑ᶠ j : ℕ, ((-1 : ℂ) ^ j * integerBinomial (5 - 2 * (h : ℤ)) j) •
+        (μ ((h : ℤ) + (5 - 2 * (h : ℤ)) - (j : ℤ)) (iP a)
+          (μ ((h : ℤ) - 1 + (j : ℤ)) (iP d) x) -
+          epsilon (5 - 2 * (h : ℤ)) •
+            μ ((h : ℤ) - 1 + (5 - 2 * (h : ℤ)) - (j : ℤ)) (iP d)
+              (μ ((h : ℤ) + (j : ℤ)) (iP a) x)) at borcherds
+    have chooseH (j : ℕ) : integerBinomial h j = (Nat.choose h j : ℂ) := by
+      rw [integerBinomial, Ring.choose_natCast, Int.cast_natCast]
+    have chooseR (j : ℕ) : (-1 : ℂ) ^ j * integerBinomial (5 - 2 * (h : ℤ)) j = A j := by
+      rw [show 5 - 2 * (h : ℤ) = -((r + 1 : ℕ) : ℤ) by dsimp [r]; omega]
+      exact signed_choose_negative r j
+    have sign : epsilon (5 - 2 * (h : ℤ)) = (-1 : ℂ) := by
+      rw [epsilon, neg_one_zpow_eq_ite, ite_eq_right]
+      rw [Int.even_iff]
+      omega
+    simp only [chooseH, chooseR, sign, neg_one_smul, sub_neg_eq_add,
+      show (h : ℤ) + ((h : ℤ) - 1) = 2 * (h : ℤ) - 1 by omega,
+      show (h : ℤ) + (5 - 2 * (h : ℤ)) = 5 - (h : ℤ) by omega,
+      show (h : ℤ) - 1 + (5 - 2 * (h : ℤ)) = 4 - (h : ℤ) by omega] at borcherds
+    let f (j : ℕ) : V := (Nat.choose h j : ℂ) •
+      μ (2 * (h : ℤ) - 1 - (j : ℤ)) (μ (5 - 2 * (h : ℤ) + (j : ℤ)) (iP a) (iP d)) x
     let g (j : ℕ) : V := A j •
-      (μ (1 - (j : ℤ)) (iP a) (μ (3 + (j : ℤ)) (iP d) x) +
-        μ (0 - (j : ℤ)) (iP d) (μ (4 + (j : ℤ)) (iP a) x))
-    change (∑ᶠ j, f j) = ∑ᶠ j, g j at h
-    have fTail (j : ℕ) (hj : 5 ≤ j) : f j = 0 := by
-      simp [f, Nat.choose_eq_zero_of_lt (show 4 < j by omega)]
+      (μ (5 - (h : ℤ) - (j : ℤ)) (iP a) (μ ((h : ℤ) - 1 + (j : ℤ)) (iP d) x) +
+        μ (4 - (h : ℤ) - (j : ℤ)) (iP d) (μ ((h : ℤ) + (j : ℤ)) (iP a) x))
+    change (∑ᶠ j, f j) = ∑ᶠ j, g j at borcherds
+    have fTail (j : ℕ) (hj : h + 1 ≤ j) : f j = 0 := by
+      simp [f, Nat.choose_eq_zero_of_lt (show h < j by omega)]
     have gTail (j : ℕ) (hj : N ≤ j) : g j = 0 := by
       dsimp only [N] at hj
-      have next : μ (4 + (j : ℤ)) (iP a) x = 0 := by
-        rw [show (4 + (j : ℤ)) = 3 + ((j : ℤ) + 1) by omega]
+      have next : μ ((h : ℤ) + (j : ℤ)) (iP a) x = 0 := by
+        rw [show (h : ℤ) + (j : ℤ) = (h : ℤ) - 1 + ((j : ℤ) + 1) by omega]
         exact below a ((j : ℤ) + 1) (by omega)
       dsimp only [g]
       simp only [below d j (by omega), next, map_zero, add_zero, smul_zero]
-    rw [crossing_finsum_range f 5 fTail, crossing_finsum_range g N gTail] at h
-    have paired := congrArg (fun v : V => form v y) h
+    rw [crossing_finsum_range f (h + 1) fTail, crossing_finsum_range g N gTail] at borcherds
+    have paired := congrArg (fun v : V => form v y) borcherds
     simpa only [f, g, map_sum, LinearMap.sum_apply, form.map_smul₂, form.map_add₂,
       smul_eq_mul, L, ordinaryProductPair, LinearMap.mk₂_apply, orderedProduct,
-      show ∀ j : ℕ, 2 - (j : ℤ) - 1 = 1 - j by intro; omega,
-      show ∀ j : ℕ, 1 - (j : ℤ) - 1 = 0 - j by intro; omega,
-      show ∀ j : ℕ, 5 - (2 - (j : ℤ)) = 3 + j by intro; omega,
-      show ∀ j : ℕ, 5 - (1 - (j : ℤ)) = 4 + j by intro; omega] using paired
-  let f (j : ℕ) : ℂ := ∑ a, L (2 - (j : ℤ)) (b a) (s.dualBasis hs b a)
+      show ∀ j : ℕ, 6 - (h : ℤ) - (j : ℤ) - 1 = 5 - (h : ℤ) - j by intro; omega,
+      show ∀ j : ℕ, 5 - (h : ℤ) - (j : ℤ) - 1 = 4 - (h : ℤ) - j by intro; omega,
+      show ∀ j : ℕ, 5 - (6 - (h : ℤ) - (j : ℤ)) = (h : ℤ) - 1 + j by intro; omega,
+      show ∀ j : ℕ, 5 - (5 - (h : ℤ) - (j : ℤ)) = (h : ℤ) + j by intro; omega] using paired
+  let f (j : ℕ) : ℂ := ∑ a, L (6 - (h : ℤ) - (j : ℤ)) (b a) (s.dualBasis hs b a)
   have fN : f N = 0 := Finset.sum_eq_zero fun a _ => low N le_rfl _ _
   have shift :
       (∑ j ∈ Finset.range N, A j * f (j + 1)) = ∑ j ∈ Finset.range N, B j * f j := by
-    have h := Finset.sum_range_succ' (fun j => B j * f j) N
-    rw [Finset.sum_range_succ, fN, mul_zero, add_zero] at h
-    have b0 : B 0 = 0 := by norm_num [B]
-    rw [b0, zero_mul, add_zero] at h
-    exact h.symm
-  change _ = ∑ j ∈ Finset.range N, ((j : ℂ) + 1) ^ 2 * f j
+    have sum := Finset.sum_range_succ' (fun j => B j * f j) N
+    rw [Finset.sum_range_succ, fN, mul_zero, add_zero] at sum
+    have b0 : B 0 = 0 := by
+      have hr : r - 1 < r := by dsimp [r]; omega
+      simp [B, Nat.choose_eq_zero_of_lt hr]
+    rw [b0, zero_mul, add_zero] at sum
+    have step (j : ℕ) : B (j + 1) = A j := by
+      dsimp only [B, A]
+      rw [show j + 1 + r - 1 = j + r by omega]
+    simpa only [step] using sum.symm
+  change _ = ∑ j ∈ Finset.range N, crossingDropWeight h (j + (h - 3)) * f j
   calc
-    _ = ∑ a, ∑ j ∈ Finset.range 5, (Nat.choose 4 j : ℂ) *
-        form (μ (7 - (j : ℤ)) (μ (-3 + (j : ℤ)) (iP (b a)) (iP (s.dualBasis hs b a))) x) y := by
+    _ = ∑ a, ∑ j ∈ Finset.range (h + 1), (Nat.choose h j : ℂ) *
+        form (μ (2 * (h : ℤ) - 1 - (j : ℤ))
+          (μ (5 - 2 * (h : ℤ) + (j : ℤ)) (iP (b a)) (iP (s.dualBasis hs b a))) x) y := by
       unfold casimir
       simp only [map_sum, LinearMap.sum_apply, Finset.mul_sum,
-        show ∀ j : ℕ, 5 - (8 - (j : ℤ)) = -3 + j by intro; omega]
+        show ∀ j : ℕ, 5 - (2 * (h : ℤ) - (j : ℤ)) = 5 - 2 * (h : ℤ) + j by intro; omega]
       exact Finset.sum_comm
     _ = ∑ a, ∑ j ∈ Finset.range N, A j *
-        (L (2 - (j : ℤ)) (b a) (s.dualBasis hs b a) +
-          L (1 - (j : ℤ)) (s.dualBasis hs b a) (b a)) :=
+        (L (6 - (h : ℤ) - (j : ℤ)) (b a) (s.dualBasis hs b a) +
+          L (5 - (h : ℤ) - (j : ℤ)) (s.dualBasis hs b a) (b a)) :=
       Finset.sum_congr rfl fun a _ => raw _ _
     _ = ∑ j ∈ Finset.range N, A j * (f j + f (j + 1)) := by
       rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
       intro j _
       rw [← Finset.mul_sum, Finset.sum_add_distrib, sum_dual_swap _ b hs symm, shifted j]
-    _ = ∑ j ∈ Finset.range N, ((j : ℂ) + 1) ^ 2 * f j := by
+    _ = ∑ j ∈ Finset.range N, crossingDropWeight h (j + (h - 3)) * f j := by
       simp only [mul_add, Finset.sum_add_distrib]
       rw [shift, ← Finset.sum_add_distrib]
       apply Finset.sum_congr rfl
       intro j _
-      rw [← add_mul, show A j + B j = ((j : ℂ) + 1) ^ 2 from choose_successive_sum_sq j]
+      rw [← add_mul]
+      have index : j + (h - 3) + (h - 3) = j + r := by dsimp [r]; omega
+      simp only [crossingDropWeight, index, A, B, r]
+
+include vir grades gradeOne primaryRange translate weightThree pairing adjP in
+/-- The paired ordinary Borcherds moment at coordinate `h`. The external
+test vector is arbitrary and only the input needs to be a primary. -/
+theorem ordinary_crossing_gram (p h : ℕ) (hh : 4 ≤ h) (hp : h ≤ p) {x y : V}
+    (xGrade : x ∈ G.grade p) (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0) :
+    (∑ k ∈ Finset.Ico 3 (p - h + 4), crossingDropWeight h (p - k) *
+      ∑ a, form (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (s.dualBasis hs b a)) x)
+        (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (b a)) y)) =
+      -(∑ j ∈ Finset.range (h + 1), (Nat.choose h j : ℂ) *
+        form (μ (2 * (h : ℤ) - 1 - (j : ℤ)) (casimir F (2 * (h : ℤ) - (j : ℤ)) iP b hs) x) y) := by
+  have symm : s.IsSymm := ⟨fun a d => by rw [← pairing, ← pairing, grades.symmetric.eq]⟩
+  have raw := ordinary_product_moment vir grades gradeOne iP primaryRange b hs translate
+    weightThree p h hh hp xGrade hx symm (y := y)
+  have product (j : ℕ) (a : ι) :
+      ordinaryProductPair (F := F) (form := form) iP x y (6 - (h : ℤ) - (j : ℤ))
+        (b a) (s.dualBasis hs b a) =
+        -form (μ ((h : ℤ) - 1 + (j : ℤ)) (iP (s.dualBasis hs b a)) x)
+          (μ ((h : ℤ) - 1 + (j : ℤ)) (iP (b a)) y) := by
+    change form (μ (6 - (h : ℤ) - (j : ℤ) - 1) (iP (b a))
+      (μ (5 - (6 - (h : ℤ) - (j : ℤ))) (iP (s.dualBasis hs b a)) x)) y = _
+    rw [adjP, show 5 - (6 - (h : ℤ) - (j : ℤ)) = (h : ℤ) - 1 + j by omega,
+      show 4 - (6 - (h : ℤ) - (j : ℤ) - 1) = (h : ℤ) - 1 + j by omega]
+  simp_rw [product, Finset.sum_neg_distrib, mul_neg] at raw
+  rw [Finset.sum_neg_distrib] at raw
+  have lowered := congrArg Neg.neg raw
+  rw [neg_neg] at lowered
+  rw [Finset.sum_Ico_eq_sum_range, show p - h + 4 - 3 = p - h + 1 by omega]
+  rw [← Finset.sum_range_reflect]
+  refine Eq.trans ?_ lowered.symm
+  apply Finset.sum_congr rfl
+  intro j hj
+  have bound := Finset.mem_range.mp hj
+  have index : ((3 + (p - h + 1 - 1 - j) : ℕ) : ℤ) = (p : ℤ) + 3 - (h : ℤ) - j := by
+    omega
+  rw [show p - (3 + (p - h + 1 - 1 - j)) = j + (h - 3) by omega, index,
+    show (p : ℤ) + 2 - ((p : ℤ) + 3 - (h : ℤ) - (j : ℤ)) = (h : ℤ) - 1 + j by omega]
 
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
 /-- The all-weight ordinary Gram on external primaries, expressed by the
@@ -6694,9 +6782,10 @@ theorem all_weight_ordinary_gram (p : ℕ) (hp : 4 ≤ p) {x y : V}
       ∑ a, form (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (s.dualBasis hs b a)) x)
         (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (b a)) y)) =
       -fourthCrossingScalar (p : ℂ) * form x y := by
-  have symm : s.IsSymm := ⟨fun a d => by rw [← pairing, ← pairing, grades.symmetric.eq]⟩
-  have raw := ordinary_product_moment vir grades gradeOne iP primaryRange b hs translate
-    weightThree p hp xGrade hx symm (y := y)
+  have raw := ordinary_crossing_gram vir grades gradeOne iP primaryRange b hs translate
+    weightThree pairing adjP p 4 (by decide) hp xGrade hx (y := y)
+  have range : p - 4 + 4 = p := by omega
+  rw [range] at raw
   have vacuum (j : Fin 9) :
       form (μ ((j.val : ℤ) - 1) (casimir F j.val iP b hs) x) y =
         crossingVacuumScalar (p : ℂ) j * form x y :=
@@ -6714,31 +6803,28 @@ theorem all_weight_ordinary_gram (p : ℕ) (hp : 4 ≤ p) {x y : V}
     norm_num [Finset.sum_range_succ, Nat.choose] at read4 read5 read6 read7 read8 ⊢
     rw [read4, read5, read6, read7, read8, ← crossing_vacuum_fourth]
     ring
-  rw [readout] at raw
-  have product (j : ℕ) (a : ι) :
-      ordinaryProductPair (F := F) (form := form) iP x y (2 - (j : ℤ))
-        (b a) (s.dualBasis hs b a) =
-        -form (μ (3 + (j : ℤ)) (iP (s.dualBasis hs b a)) x)
-          (μ (3 + (j : ℤ)) (iP (b a)) y) := by
-    change form (μ (2 - (j : ℤ) - 1) (iP (b a))
-      (μ (5 - (2 - (j : ℤ))) (iP (s.dualBasis hs b a)) x)) y = _
-    rw [adjP, show (5 - (2 - (j : ℤ))) = 3 + j by omega,
-      show (4 - (2 - (j : ℤ) - 1)) = 3 + j by omega]
-  simp_rw [product, Finset.sum_neg_distrib, mul_neg] at raw
-  rw [Finset.sum_neg_distrib] at raw
-  have lowered := congrArg Neg.neg raw
-  rw [neg_neg, ← neg_mul] at lowered
-  rw [Finset.sum_Ico_eq_sum_range]
-  rw [← Finset.sum_range_reflect]
-  refine Eq.trans ?_ lowered.symm
+  change _ = -(∑ j ∈ Finset.range 5, (Nat.choose 4 j : ℂ) *
+    form (μ (7 - (j : ℤ)) (casimir F (8 - (j : ℤ)) iP b hs) x) y) at raw
+  rw [readout, ← neg_mul] at raw
+  refine Eq.trans ?_ raw
   apply Finset.sum_congr rfl
-  intro j hj
-  have bound := Finset.mem_range.mp hj
-  have index : ((3 + (p - 3 - 1 - j) : ℕ) : ℤ) = (p : ℤ) - 1 - j := by omega
-  have weightIndex : ((3 + (p - 3 - 1 - j) : ℕ) : ℂ) = (p : ℂ) - 1 - (j : ℂ) := by
-    exact_mod_cast index
-  rw [weightIndex, index, show (p : ℤ) + 2 - ((p : ℤ) - 1 - (j : ℤ)) = 3 + j by omega,
-    show (p : ℂ) - ((p : ℂ) - 1 - (j : ℂ)) = (j : ℂ) + 1 by ring]
+  intro k hk
+  have bound := Finset.mem_Ico.mp hk
+  have drop : p - k = (p - k - 1) + 1 := by omega
+  have cast : ((p - k - 1 : ℕ) : ℂ) + 1 = (p : ℂ) - (k : ℂ) := by
+    rw [Nat.cast_sub (show 1 ≤ p - k by omega), Nat.cast_sub (by omega : k ≤ p), Nat.cast_one]
+    ring
+  have weight4 : crossingDropWeight 4 (p - k) = ((p : ℂ) - (k : ℂ)) ^ 2 := by
+    calc
+      _ = crossingDropWeight 4 ((p - k - 1) + 1) := congrArg _ drop
+      _ = (((p - k - 1 : ℕ) : ℂ) + 1) ^ 2 := by
+        let d := p - k - 1
+        change (((d + 1 + 1).choose 2 : ℂ) + (((d + 1 + 1) - 1).choose 2 : ℂ)) =
+          ((d : ℂ) + 1) ^ 2
+        rw [Nat.add_sub_cancel]
+        exact choose_successive_sum_sq d
+      _ = _ := congrArg (fun t : ℂ => t ^ 2) cast
+  rw [weight4]
 
 #print axioms all_weight_ordinary_gram
 
@@ -6796,6 +6882,82 @@ run_cmd do
   let axioms ← Lean.collectAxioms name
   unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
     throwError "Unexpected axiom closure for {name}: {axioms}"
+
+/-- The fifth symmetric coordinate divided by the external pairing when
+the weight-ten Casimir is a vacuum descendant. -/
+def fifthCrossingScalar (p : ℂ) : ℂ :=
+  -p * (p - 4) * (12859 * p ^ 3 - 144814 * p ^ 2 + 541669 * p - 671754) / 1440
+
+/-- The weight-ten crossing scalar is nonzero at every integral external
+weight at least five. -/
+theorem fifthCrossingScalar_ne_zero (p : ℕ) (hp : 5 ≤ p) :
+    fifthCrossingScalar (p : ℂ) ≠ 0 := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hp
+  have positive : 0 < (12859 * n ^ 3 + 48071 * n ^ 2 + 57954 * n + 23616 : ℕ) :=
+    by positivity
+  have cubic : (12859 * (n : ℂ) ^ 3 + 48071 * (n : ℂ) ^ 2 + 57954 * (n : ℂ) + 23616) ≠ 0 :=
+    by exact_mod_cast positive.ne'
+  have extWeight : ((5 + n : ℕ) : ℂ) ≠ 0 := by exact_mod_cast (show 5 + n ≠ 0 by omega)
+  have drop : (1 : ℂ) + (n : ℂ) ≠ 0 := by exact_mod_cast (show 1 + n ≠ 0 by omega)
+  rw [show fifthCrossingScalar ((5 + n : ℕ) : ℂ) =
+      -((5 + n : ℕ) : ℂ) * (1 + (n : ℂ)) *
+        (12859 * (n : ℂ) ^ 3 + 48071 * (n : ℂ) ^ 2 + 57954 * (n : ℂ) + 23616) / 1440 by
+    unfold fifthCrossingScalar
+    push_cast
+    ring]
+  exact div_ne_zero (mul_ne_zero (mul_ne_zero (neg_ne_zero.mpr extWeight) drop) cubic) (by norm_num)
+
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The weight-ten vacuum Casimir gives the all-weight Gram using only
+intermediate grades at least two below the external weight. -/
+theorem all_weight_ordinary_gram_drop_two (p : ℕ) (hp : 5 ≤ p) {x y : V}
+    (xGrade : x ∈ G.grade p) (weight : μ 1 ω x = (p : ℂ) • x)
+    (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
+    (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0)
+    (ten : casimir F 10 iP b hs ∈ descendantLevel F ω F.vacuum 10) :
+    (∑ k ∈ Finset.Ico 3 (p - 1), crossingDropWeight 5 (p - k) *
+      ∑ a, form (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (s.dualBasis hs b a)) x)
+        (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (b a)) y)) =
+      -fifthCrossingScalar (p : ℂ) * form x y := by
+  have raw := ordinary_crossing_gram vir grades gradeOne iP primaryRange b hs translate
+    weightThree pairing adjP p 5 (by decide) hp xGrade hx (y := y)
+  rw [show p - 5 + 4 = p - 1 by omega] at raw
+  have vacuum (j : Fin 11) :
+      form (μ ((j.val : ℤ) - 1) (casimir F j.val iP b hs) x) y =
+        crossingVacuumScalarThroughTen (p : ℂ) j * form x y :=
+    crossing_vacuum_casimir_pair_of_mem vir grades gradeOne iP primaryRange b hs dim translate
+      weightThree pairing virAdj adjP j
+      (crossing_casimirs_vacuum vir grades gradeOne iP primaryRange b hs translate weightThree
+        10 ten j.val (by have := j.isLt; omega))
+      p weight hx hy
+  have read5 := vacuum 5
+  have read6 := vacuum 6
+  have read7 := vacuum 7
+  have read8 := vacuum 8
+  have read9 := vacuum 9
+  have read10 := vacuum 10
+  have readout :
+      (∑ j ∈ Finset.range 6, (Nat.choose 5 j : ℂ) *
+        form (μ (9 - (j : ℤ)) (casimir F (10 - (j : ℤ)) iP b hs) x) y) =
+        fifthCrossingScalar (p : ℂ) * form x y := by
+    norm_num [Finset.sum_range_succ, Nat.choose] at read5 read6 read7 read8 read9 read10 ⊢
+    rw [read5, read6, read7, read8, read9, read10]
+    norm_num [crossingVacuumScalarThroughTen, crossingVacuumScalar, fifthCrossingScalar]
+    ring
+  change _ = -(∑ j ∈ Finset.range 6, (Nat.choose 5 j : ℂ) *
+    form (μ (9 - (j : ℤ)) (casimir F (10 - (j : ℤ)) iP b hs) x) y) at raw
+  rwa [readout, ← neg_mul] at raw
+
+#print axioms ordinary_crossing_gram
+#print axioms all_weight_ordinary_gram_drop_two
+#print axioms fifthCrossingScalar_ne_zero
+
+run_cmd do
+  for name in [``ordinary_crossing_gram, ``all_weight_ordinary_gram_drop_two,
+      ``fifthCrossingScalar_ne_zero] do
+    let axioms ← Lean.collectAxioms name
+    unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
+      throwError "Unexpected axiom closure for {name}: {axioms}"
 
 end AllWeightCrossing
 
