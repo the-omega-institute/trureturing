@@ -6,9 +6,12 @@
    utility: none
    digest: Exponential density cutoffs control complete multiplicity-weighted cosine squares and transfer nonnegativity to their limits. -/
 
+import OmegaBuild.Commands
 import D5.S3.Weil.BurnolGram.FiniteMixedWeilMajorant
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Analysis.SpecialFunctions.Exp
+
+compile_only_with_mathlib
 
 /-!
 # Exponential cutoffs of complete cosine squares

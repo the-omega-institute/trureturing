@@ -24,6 +24,10 @@ internal sealed class CosineDensityCutoffDocument : IScribeDocumentDefinition
                         + "Thus w_n=m_n F_g(z_n) conjugate(F_g(conjugate(z_n))); this is not replaced by an absolute square at a nonreal node. "
                         + "All spectral sums below run over the complete enumeration. The established absolute summability of the mixed Weil summands gives C(Z,g)=sum_n norm(w_n), a finite nonnegative number.")),
                     Paragraph(Text(
+                        "The complete fourth-moment envelope is Theta=sum_n m_n/(1+(Re z_n)^2)^2<infinity, with the actual analytic multiplicities and both ordinate signs retained. "
+                        + "The unconditional rational tail estimate in ExplicitWeilFourthMomentTail, together with a finite head, gives this summability. "
+                        + "The present theorem directly reuses absolute mixed-summand summability, rather than assuming an unproved finite-spectrum truncation.")),
+                    Paragraph(Text(
                         "For a complex constant c and an AE strongly measurable complex density mu, define M(mu,a)=integral_R norm(mu(t)) exp(a abs(t)) dt, "
                         + "E(c,mu,z)=c+integral_R mu(t) cos(tz) dt, and E_L(c,mu,z)=c+integral_[-L,L] mu(t) cos(tz) dt. "
                         + "The source definitions are exponentialMass, cosineMixture and cutoffCosineMixture. "
@@ -37,8 +41,9 @@ internal sealed class CosineDensityCutoffDocument : IScribeDocumentDefinition
                         + "The constant atom c cancels exactly from this difference. Factoring E^2-E_L^2=(E-E_L)(E+E_L), then summing the absolute bounds against all norm(w_n), proves the stated constant 2.")),
                     Paragraph(Text(
                         "The estimate holds for every real L, including negative L, where the density interval is empty but the atom remains. "
-                        + "It also permits b=1/2; a strict excess is needed only for a vanishing error as L increases. "
-                        + "Complex densities and complex seeds are allowed in this norm estimate. Identifying Q_L with a Hermitian Weil square requires additional reality identities and an actual compact smooth-test construction; no such identification is asserted here."))),
+                        + "It also permits b=1/2; a strict excess makes the displayed exponential upper bound tend to zero as L increases. "
+                        + "Complex densities and complex seeds are allowed in this norm estimate. Identifying Q_L with a Hermitian Weil square requires additional reality identities and an actual compact smooth-test construction; no such identification is asserted here. "
+                        + "Q and Q_L contain the complete nontrivial-zero contribution. The two pole terms in the arithmetic explicit formula remain separate; an adapter that cancels them must prove vanishing of its test transform at both i/2 and -i/2."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("complete-cosine-density-cutoff-nonnegative-limit"),
                 DeclarationHandle.Create(Prefix + "full_cosine_square_nonneg_of_cutoffs"),
@@ -52,7 +57,7 @@ internal sealed class CosineDensityCutoffDocument : IScribeDocumentDefinition
                         + "No assertion that Q itself is real is needed. The proof uses the complete cutoff estimate, rather than positivity of a finite zero head.")),
                     Paragraph(Text(
                         "This is a conditional closure statement. Finite cosine-Gram positivity, the Laplace polynomial moment identity and the compact smooth-test Fourier identity remain separate requirements. "
-                        + "Changing the seed, density or polynomial degree along the cutoffs also changes the coefficient budgets; convergence then requires an explicit bound on their growth. "
+                        + "Changing the seed, density or polynomial degree along the cutoffs also changes the coefficient budgets; using this estimate then requires explicit control of those budgets relative to the exponential decay. "
                         + "The theorem supplies neither unconditional Weil positivity nor an independent proof of RH."))),
                 DescribeRole.Theorem)), []));
 
