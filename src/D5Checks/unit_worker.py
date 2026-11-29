@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 
-from host_lake import ROOT, UPSTREAM, lake_layout, stage_foundations, unit_profile, upstream_portable
+from host_lake import ROOT, UPSTREAM, hosted_package_config, lake_layout, stage_foundations, unit_profile, upstream_portable
 import portable
 
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
@@ -134,9 +134,12 @@ class Compiler:
         with_reg = namespace in {"Reg", "LeanInformationAuditInterface"}
         self.lake, self.libraries = unit_layout(self.backend, with_reg, hosted)
         self.library = self.libraries.get(namespace, self.libraries[""])
-        # Hosted Omega witnesses emit oleans into a copy of the projection and IR under the strict build.
-        self.ir = (UPSTREAM / ".lake/build/omega-strict/ir"
-                   if hosted and self.library == hosted[0] else self.library.parent.parent / "ir")
+        if hosted and self.library == hosted[0]:
+            # The package writes oleans into the projection, and C into its own build directory.
+            descriptor = tomllib.loads(hosted_package_config(hosted).read_text())
+            self.ir = UPSTREAM / descriptor["buildDir"] / descriptor.get("irDir", "ir")
+        else:
+            self.ir = self.library.parent.parent / "ir"
         self.module = Module("trureturing", Path(*self.name.split(".")).with_suffix(".lean"), Path("."))
         self.facet = unit.get("facet", "olean")
         self.source = ROOT / unit["source"]
