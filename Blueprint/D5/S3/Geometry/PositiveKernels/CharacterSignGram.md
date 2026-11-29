@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_eq_zero
 
 *Commentary.*
 
-Write A = w(1 + Re χ(x − y)) and B = (1 − w)(1 + σ(x − y)). When AB ≥ 0, the overlap is zero exactly when each reading with nonzero coefficient equals −1. If A + B = 0 then AB = −A², so the product condition forces A = B = 0, including at both endpoints.
+Write A = w(1 + Re χ(x − y)) and B = (1 − w)(1 + σ(x − y)). When AB ≥ 0 or A² ≠ B², the overlap is zero exactly when each reading with nonzero coefficient equals −1. A zero gives B = −A, so the two squares agree. The remaining inequality AB ≥ 0 forces A = B = 0, including at both endpoints.
 
 **Theorem 1.3 (Exact rank from a weighted subtraction identity).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_gram`
 
 *Commentary.*
 
-Under the same weighted identity the finite Gram matrix has rank at most four. It is positive semidefinite exactly when the signed feature form is nonnegative on the realized sample image. Nonnegative weights on all nonzero feature columns suffice.
+Under the same weighted identity the finite Gram matrix has rank at most the rank of its diagonal weight matrix D. It is positive semidefinite exactly when the signed feature form is nonnegative on the realized sample image. Nonnegative weights on all nonzero feature columns suffice.
 
 **Theorem 1.5 (Normalization and separation under a weighted subtraction law).**
 
@@ -120,7 +120,7 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_gram_of
 
 *Commentary.*
 
-The same two sampled laws imply rank at most four for any rational w and q. The image of F D Fᵀ lies in the image of F, which has four columns. This applies to repeated points and to the empty sample. Five repeats of a point with unit self-overlap give an all-ones matrix of rank one.
+The same two sampled laws bound the sample rank by the rank of D for every rational w and q. Multiplication on either side cannot increase rank. At w = 0 at most two diagonal weights survive, and at w = 1 at most three survive. This applies to repeated points and to the empty sample. Five repeats of a point with unit self-overlap give an all-ones matrix of rank one.
 
 The matrix M is positive semidefinite exactly when yᵀDy ≥ 0 for every y in U. Each quadratic value xᵀMx is the restricted value at y = Fᵀx, and every y in U occurs this way. Nonnegative coefficients on nonzero sampled columns suffice, since the quadratic value is then a sum of nonnegative terms. A zero sampled column puts no restriction on its coefficient.
 
