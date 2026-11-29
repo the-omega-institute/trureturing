@@ -62,7 +62,9 @@ internal sealed class OeisA229049ExactConstantDocument : IScribeDocumentDefiniti
                         + "equation verifies the exact root. The squared-root equation has no root "
                         + "at or above 1/3. On (0,1/3), the change of variable z = t/(3(1+t)) "
                         + "reduces uniqueness to a strictly increasing rational expression for t > 0."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("oeis-a229049-exact-constant"), ResolutionKind.Proved)))));
 
     private static Formula SequenceFormula()
     {

@@ -46,6 +46,10 @@ $$(\exists! d: \mathbb{R}, 1<d \land \operatorname{growthPolynomial}\left(d\righ
 
 *Proof.* Machine-checked in Lean as `D5/S3/AnalyticClosure/OeisA229049ExactConstant.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/oeis-a229049-exact-constant` (proved) by `D5/S3/AnalyticClosure/OeisA229049ExactConstant.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"oeis-a229049-exact-constant","declaration_gid":"D5/S3/AnalyticClosure/OeisA229049ExactConstant.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Le Duy Phuc (2026). *OEIS A229049: exact leading constant conjecture*. URL: <https://oeis.org/A229049>.
