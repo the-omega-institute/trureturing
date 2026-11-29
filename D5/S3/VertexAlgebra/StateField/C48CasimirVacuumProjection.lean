@@ -26,7 +26,8 @@ open GradeThreeTraceReduction (Grading)
 open C48LowerPairTrace (LowerGrades)
 open C48PrimaryGradeThree (VirasoroRelations primary)
 open C48CasimirTrace (GradeThreeConformalTraceDesign casimir casimir_mem_grade
-  casimir_mem_vacuum_of_trace_design primary_highest)
+  casimir_mem_vacuum_of_trace_design primary_highest
+  trace_eq_primary_of_vacuum_orthogonal casimir_pair_eq_neg_trace)
 open C48VacuumWard (central descendantLevel positiveWord wardFactor vacuumGram vacuumWord)
 open BorcherdsPermutations (modesOfStateField)
 open StateFieldResidueReconstruction (integerBinomial epsilon)
@@ -540,6 +541,41 @@ variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
 
 local notation "W" => descendantLevel F ω F.vacuum
 local notation "K₁₂" => casimirResidualTwelve F ω b hs iP
+
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The weight-twelve trace defect is the negative residual Casimir pairing,
+using the actual orthogonal difference from any vacuum representative. -/
+theorem weightTwelve_trace_sub_vacuum {x v : V} (hx : x ∈ G.grade 12)
+    (hv : v ∈ W 12) (orthogonal : ∀ w ∈ W 12, form w (x - v) = 0) :
+    G.zeroModeTrace 12 x - G.zeroModeTrace 12 v = -form K₁₂ x := by
+  let _ := b.finiteDimensional_of_finite
+  have proj := casimirTwelve_vacuumProjection vir grades gradeOne iP primaryRange
+    b hs dim translate weightThree pairing virAdj adjP
+  have vp : form K₁₂ v = 0 := (grades.symmetric.eq _ _).trans (proj.2 v hv)
+  have hp : form (vacuumProjectionTwelve F ω) (x - v) = 0 := orthogonal _ proj.1
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have hvac : F.vacuum ∈ G.grade 0 :=
+    grades.vacuum_span ▸ Submodule.mem_span_singleton_self F.vacuum
+  have hvg : v ∈ G.grade 12 := by
+    have vacuumGrade : W 12 ≤ G.grade 12 := by
+      rw [descendantLevel_twelve_eq_word_span vir]
+      refine Submodule.span_le.mpr ?_
+      rintro _ ⟨i, rfl⟩
+      rw [← word_twelve_weight i]
+      exact C48VacuumWard.vacuumWord_mem_grade G homega hvac _
+    exact vacuumGrade hv
+  have hsub := (G.grade 12).sub_mem hx hvg
+  have pair : form (casimir F 12 iP b hs) (x - v) = form K₁₂ x := by
+    rw [← sub_zero (form (casimir F 12 iP b hs) (x - v)), ← hp, ← form.map_sub₂]
+    change form K₁₂ (x - v) = _
+    rw [map_sub, vp, sub_zero]
+  rw [← map_sub, G.zeroModeTrace_eq hsub,
+    trace_eq_primary_of_vacuum_orthogonal vir grades gradeOne iP hi primaryRange
+      translate virAdj hsub (by decide) orthogonal]
+  rw [← pair, casimir_pair_eq_neg_trace vir grades gradeOne iP hi primaryRange
+    (show Even (12 : ℤ) by decide) b hs pairing translate virAdj adjP hsub, neg_neg]
+
+#print axioms weightTwelve_trace_sub_vacuum
 
 include vir in
 private theorem vacuum_mode_mem_descendantLevel (m n : ℤ) {x : V} (hx : x ∈ W n) :
