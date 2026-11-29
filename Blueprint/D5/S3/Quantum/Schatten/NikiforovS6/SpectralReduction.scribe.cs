@@ -17,5 +17,9 @@ internal sealed class SpectralReductionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("spectralreduction-flat-spectrum-psd"),
                 DeclarationHandle.Create(Module + ".flat_spectrum_psd"), H("flat_spectrum_psd"),
                 StatementSource.WithoutFormula(), Provenance,
-                Blocks(Paragraph(Text("The flat spectrum gives positive semidefinite inequalities used in the frequency obstruction."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The flat spectrum gives positive semidefinite inequalities used in the frequency obstruction."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("spectralreduction-eigenvalues-of-flat-singular-values"),
+                DeclarationHandle.Create(Module + ".eigenvalues_of_flat_singular_values"), H("eigenvalues_of_flat_singular_values"),
+                StatementSource.WithoutFormula(), Provenance,
+                Blocks(Paragraph(Text("A real symmetric matrix whose Gram singular values are zero or s has each eigenvalue in the three-point set consisting of zero, s and −s."))), DescribeRole.Theorem))));
 }

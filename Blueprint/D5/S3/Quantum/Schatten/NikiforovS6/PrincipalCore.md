@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Quantum/Schatten/NikiforovS6/PrincipalCore.exists_princip
 
 *Commentary.*
 
-A nonzero diagonal index lies in an invertible principal block with size equal to the rank.
+For a symmetric matrix over a field, a specified nonzero column belongs to an invertible principal block of size equal to the rank. Its full selected columns give the Schur reconstruction.
 
 **Theorem 1.2 (principal_core_gram_identity).**
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Quantum/Schatten/NikiforovS6/PrincipalCore.principal_core
 
 *Commentary.*
 
-The selected columns and the inverse principal block reconstruct the symmetric matrix.
+Given the cubic relation A³ = cA and the Schur reconstruction, the Gram matrix G of the selected columns satisfies G B⁻¹ G = cB for the principal block B.
 
 ## References
 

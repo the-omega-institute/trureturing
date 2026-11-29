@@ -17,5 +17,13 @@ internal sealed class NormalizationDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("normalization-normalized-principal-core"),
                 DeclarationHandle.Create(Module + ".normalized_principal_core"), H("normalized_principal_core"),
                 StatementSource.WithoutFormula(), Provenance,
-                Blocks(Paragraph(Text("A flat rank-six sign matrix of trace zero can be relabelled and normalized with an invertible principal core containing the first index."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("A flat rank-six sign matrix of trace zero can be relabelled and normalized with an invertible principal core containing the first index."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("normalization-positive-diagonal-of-trace-zero"),
+                DeclarationHandle.Create(Module + ".positive_diagonal_of_trace_zero"), H("positive_diagonal_of_trace_zero"),
+                StatementSource.WithoutFormula(), Provenance,
+                Blocks(Paragraph(Text("A nonempty sign matrix of trace zero has a positive diagonal entry. All negative diagonal entries would give trace equal to the negative order."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("normalization-relabel-schur"),
+                DeclarationHandle.Create(Module + ".relabel_schur"), H("relabel_schur"),
+                StatementSource.WithoutFormula(), Provenance,
+                Blocks(Paragraph(Text("Permuting the selected core indices and corresponding full columns preserves the Schur reconstruction."))), DescribeRole.Theorem))));
 }
