@@ -23,7 +23,8 @@ set_option autoImplicit false
 
 namespace D5.S3.Quantum.Analysis.Wigner
 
-private theorem thermalProfile_schwartz {s : ℝ} (hs : 0 < s) :
+/-- The thermal Wigner profile is Schwartz in the two real quadratures. -/
+theorem thermalProfile_schwartz {s : ℝ} (hs : 0 < s) :
     ∃ W : 𝓢(ℝ × ℝ, ℝ), ∀ z, W z = thermalProfile s z := by
   let V := WithLp 2 (ℝ × ℝ)
   let e : (ℝ × ℝ) ≃L[ℝ] V := (WithLp.prodContinuousLinearEquiv 2 ℝ ℝ ℝ).symm

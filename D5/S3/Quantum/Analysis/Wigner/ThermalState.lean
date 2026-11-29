@@ -141,7 +141,8 @@ theorem memLp_thermalKernel {s : ℝ} (hs : 1 ≤ s) :
     exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr
       (sub_le_self _ (by positivity))) (sq_nonneg _)
 
-private theorem position_basis :
+/-- One-mode position L² admits a countable complex Hilbert basis. -/
+theorem position_basis :
     ∃ (w : Set Position) (b : HilbertBasis w ℂ Position), Countable w := by
   obtain ⟨w, b, hb⟩ := exists_hilbertBasis ℂ Position
   have : IsSeparable (volume : Measure ℝ) := isSeparable_of_sigmaFinite volume
