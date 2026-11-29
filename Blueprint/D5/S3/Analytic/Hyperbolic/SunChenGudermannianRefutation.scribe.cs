@@ -44,7 +44,9 @@ internal sealed class SunChenGudermannianRefutationDocument : IScribeDocumentDef
                     Paragraph(Text("The proof establishes the strict reverse throughout the real interval "
                         + "[8, ∞). The proposed upper bound decreases there, and the Gudermannian increases. "
                         + "The refutation uses this estimate at eight."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("sun-chen-2025-gudermannian-conjecture-5"), ResolutionKind.Refuted)))));
 
     private static Formula At(string name, Formula input) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [input]);

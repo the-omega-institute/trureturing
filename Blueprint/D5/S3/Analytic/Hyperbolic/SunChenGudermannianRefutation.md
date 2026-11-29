@@ -46,6 +46,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Hyperbolic/SunChenGudermannianRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/sun-chen-2025-gudermannian-conjecture-5` (refuted) by `D5/S3/Analytic/Hyperbolic/SunChenGudermannianRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"sun-chen-2025-gudermannian-conjecture-5","declaration_gid":"D5/S3/Analytic/Hyperbolic/SunChenGudermannianRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Jun-Ling Sun and Chao-Ping Chen (2025). *Sharp Shafer-Fink, Lazarević and Cusa type inequalities for the Gudermannian and inverse Gudermannian functions*. DOI: [10.2298/AADM230809021S](https://doi.org/10.2298/AADM230809021S). URL: <https://pefmath.etf.bg.ac.rs/vol19num1/AADM-Vol19-No1-130-149.pdf>.
