@@ -5220,17 +5220,20 @@ private theorem even_product_gram
   ring
 
 set_option maxHeartbeats 800000 in
--- Expanding the four vacuum words and all iterates in one pairing needs extra elaboration.
-private theorem even_iterate_pair
+-- Expanding the four vacuum words and all iterates needs extra elaboration.
+private theorem weight_four_five_iterate_pair
     (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
     (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
     (highestP : ∀ a n, 0 < n → L n (ope.iP a) = 0)
     (vir : VirasoroRelations F ω) (a b x y : P) :
     let z (n : ℤ) (u : V) := form (μ n u (ope.iP x)) (ope.iP y)
-    z 4 (μ 0 (ope.iP a) (ope.iP b)) + z 3 (μ 1 (ope.iP a) (ope.iP b)) =
-      z 4 (ope.iR (D (wedge a b))) - z 3 (ope.iQ (ope.C a b)) +
-        (29 / 50 : ℂ) * z 2 (ope.iP (B (wedge a b))) +
-        (75 / 2096 : ℂ) * s a b * form (ope.iP x) (ope.iP y) := by
+    z 4 (μ 0 (ope.iP a) (ope.iP b)) =
+      z 4 (ope.iR (D (wedge a b))) - 2 * z 3 (ope.iQ (ope.C a b)) +
+        (52 / 25 : ℂ) * z 2 (ope.iP (B (wedge a b))) +
+        (117 / 262 : ℂ) * s a b * form (ope.iP x) (ope.iP y) ∧
+    z 3 (μ 1 (ope.iP a) (ope.iP b)) =
+      z 3 (ope.iQ (ope.C a b)) - (3 / 2 : ℂ) * z 2 (ope.iP (B (wedge a b))) -
+        (861 / 2096 : ℂ) * s a b * form (ope.iP x) (ope.iP y) := by
   let z (n : ℤ) (u : V) := form (μ n u (ope.iP x)) (ope.iP y)
   have weight : L 0 (ope.iP x) = (3 : ℂ) • ope.iP x := conformal ▸ ope.conformal_weight x
   have shift (n : ℤ) (u : V) : z n (F.translation u) = -(n : ℂ) * z (n - 1) u := by
@@ -5268,17 +5271,32 @@ private theorem even_iterate_pair
     have h := read [3, 2] (by simp)
     norm_num [primaryEigenvalue] at h
     simpa only [neg_mul] using h
-  change z 4 (μ 0 (ope.iP a) (ope.iP b)) + z 3 (μ 1 (ope.iP a) (ope.iP b)) = _
+  change z 4 (μ 0 (ope.iP a) (ope.iP b)) = _ ∧ z 3 (μ 1 (ope.iP a) (ope.iP b)) = _
   rw [ope.ope_zero, ope.ope_one, conformal]
   change z 4 (ope.iR (D (wedge a b)) + (1 / 2 : ℂ) • F.translation (ope.iQ (ope.C a b)) +
           (8 / 75 : ℂ) • μ (-1) ω (ope.iP (B (wedge a b))) +
           (3 / 25 : ℂ) • F.translation (F.translation (ope.iP (B (wedge a b)))) +
-          s a b • vac₅) +
+          s a b • vac₅) = _ ∧
       z 3 (ope.iQ (ope.C a b) + (1 / 2 : ℂ) • F.translation (ope.iP (B (wedge a b))) +
           s a b • vac₄) = _
-  simp only [z_add, z_sub, z_smul, shift, levelTwo, r4, r22, r5, r32,
+  constructor <;> simp only [z_add, z_sub, z_smul, shift, levelTwo, r4, r22, r5, r32,
     show (4 : ℤ) - 1 = 3 by decide, show (3 : ℤ) - 1 = 2 by decide]
-  push_cast
+  all_goals push_cast; ring
+
+private theorem even_iterate_pair
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (highestP : ∀ a n, 0 < n → L n (ope.iP a) = 0)
+    (vir : VirasoroRelations F ω) (a b x y : P) :
+    let z (n : ℤ) (u : V) := form (μ n u (ope.iP x)) (ope.iP y)
+    z 4 (μ 0 (ope.iP a) (ope.iP b)) + z 3 (μ 1 (ope.iP a) (ope.iP b)) =
+      z 4 (ope.iR (D (wedge a b))) - z 3 (ope.iQ (ope.C a b)) +
+        (29 / 50 : ℂ) * z 2 (ope.iP (B (wedge a b))) +
+        (75 / 2096 : ℂ) * s a b * form (ope.iP x) (ope.iP y) := by
+  obtain ⟨zero, one⟩ := weight_four_five_iterate_pair ope conformal translate virAdj
+    highestP vir a b x y
+  dsimp only at zero one ⊢
+  rw [zero, one]
   ring
 
 set_option maxHeartbeats 800000 in
@@ -5309,6 +5327,179 @@ theorem even_primary_mode_pair
       congrArg Neg.neg (even_product_pair_primary ope conformal translate virAdj
         x y (u := ope.iQ c) (highestQ c))
     _ = -form (ope.iQ c) (ope.iQ (ope.C x y)) := congrArg Neg.neg (grades.symmetric.eq _ _)
+
+private theorem five_primary_mode_pair
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (highestR : ∀ r n, 0 < n → L n (ope.iR r) = 0)
+    (adjP : ∀ (a : P) (j : ℤ) (v w : V),
+      form (μ j (ope.iP a) v) w = -form v (μ (4 - j) (ope.iP a) w))
+    (symm : form.IsSymm)
+    (highestP : ∀ a n, 0 < n → L n (ope.iP a) = 0) (r : R) (x y : P) :
+    form (μ 4 (ope.iR r) (ope.iP x)) (ope.iP y) =
+      form (ope.iR r) (ope.iR (D (wedge x y))) := by
+  have kills (v : V) : form (F.translation v) (ope.iP y) = 0 := by
+    rw [translate, show (0 : ℤ) = 1 - 1 by decide, virAdj 1, highestP y 1 (by decide), map_zero]
+  have product :
+      form (μ 0 (ope.iP x) (ope.iP y)) (ope.iR r) = form (ope.iR (D (wedge x y))) (ope.iR r) := by
+    have erase (n : ℤ) (hn : 0 < n) (v : V) : form (μ (1 - n) ω v) (ope.iR r) = 0 := by
+      rw [virAdj, highestR r n hn, map_zero]
+    have e0 (v : V) : form (μ 0 ω v) (ope.iR r) = 0 := erase 1 (by decide) v
+    have e1 (v : V) : form (μ (-1) ω v) (ope.iR r) = 0 := erase 2 (by decide) v
+    have e2 (v : V) : form (μ (-2) ω v) (ope.iR r) = 0 := erase 3 (by decide) v
+    have e4 (v : V) : form (μ (-4) ω v) (ope.iR r) = 0 := erase 5 (by decide) v
+    rw [ope.ope_zero, conformal, translate]
+    simp only [form.map_add₂, form.map_sub₂, form.map_smul₂, e0, e1, e2, e4,
+      smul_zero, sub_self, add_zero]
+  have skew := skew_pair 5 symm (a := ope.iR r) (v := ope.iP x) kills
+  norm_num at skew
+  rw [symm.eq _ (ope.iP y), skew, adjP x 4, show (4 : ℤ) - 4 = 0 by decide, neg_neg,
+    symm.eq (ope.iR r), product, symm.eq _ (ope.iR r)]
+
+set_option maxHeartbeats 800000 in
+-- The six commutator terms are paired through the same invariant form.
+/-- The invariant pairing of two raw products of weight-three primaries at
+weight `k + 1` is determined by the singular OPE. The direct contraction
+survives only at weight six. -/
+theorem primary_product_raw_pairing
+    (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (gradeP : ∀ a, ope.iP a ∈ G.grade 3)
+    (highestP : ∀ a n, 0 < n → L n (ope.iP a) = 0)
+    (highestQ : ∀ q n, 0 < n → L n (ope.iQ q) = 0)
+    (highestR : ∀ r n, 0 < n → L n (ope.iR r) = 0)
+    (pairing : ∀ a b, form (ope.iP a) (ope.iP b) = s a b)
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (adjP : ∀ (a : P) (j : ℤ) (v w : V),
+      form (μ j (ope.iP a) v) w = -form v (μ (4 - j) (ope.iP a) w))
+    (k : ℕ) (hk : 5 ≤ k) (a b c d : P) :
+    form (μ (4 - k) (ope.iP a) (ope.iP b)) (μ (4 - k) (ope.iP c) (ope.iP d)) =
+      (if k = 5 then s a d * s b c else 0) +
+        ((k.choose 2 : ℂ) - 3 * (k : ℂ) / 2 + 52 / 25) *
+          s (B (wedge a c)) (B (wedge b d)) +
+        ((k : ℂ) - 2) * form (ope.iQ (ope.C a c)) (ope.iQ (ope.C b d)) +
+        form (ope.iR (D (wedge a c))) (ope.iR (D (wedge b d))) +
+        ((k.choose 5 : ℂ) + (3 / 8 : ℂ) * ((k.choose 3 : ℂ) - (k.choose 2 : ℂ)) +
+          861 * (k : ℂ) / 2096 - 117 / 262) * s a c * s b d := by
+  have formP : s.IsSymm :=
+    ⟨fun x y => (pairing x y).symm.trans ((grades.symmetric.eq _ _).trans (pairing y x))⟩
+  have weight (x : P) : L 0 (ope.iP x) = (3 : ℂ) • ope.iP x :=
+    conformal ▸ ope.conformal_weight x
+  have topAdj (x y : P) :
+      form (μ 5 (ope.iP x) (ope.iP y)) F.vacuum =
+        -form (ope.iP y) (μ (-1) (ope.iP x) F.vacuum) := adjP x 5 _ _
+  have top (x y : P) : μ 5 (ope.iP x) (ope.iP y) = (-s x y) • F.vacuum := by
+    rw [gradeThree_mode_five grades (gradeP x) (gradeP y) (topAdj x y), pairing]
+  have direct :
+      -form (μ (4 - k) (ope.iP c) (μ k (ope.iP a) (ope.iP d))) (ope.iP b) =
+        if k = 5 then s a d * s b c else 0 := by
+    by_cases h : k = 5
+    · subst k
+      change -form (μ (-1) (ope.iP c) (μ 5 (ope.iP a) (ope.iP d))) (ope.iP b) = s a d * s b c
+      rw [top, map_smul, creation_mode, form.map_smul₂, smul_eq_mul,
+        pairing, formP.eq c b]
+      ring
+    · rw [ite_eq_right h, gradeThree_mode_zero (gradeP a) (gradeP d) (by omega : (5 : ℤ) < k),
+        map_zero, form.map_zero₂, neg_zero]
+  have bracket (p x y : P) :
+      form (μ 2 (ope.iP p) (ope.iP x)) (ope.iP y) = s (B (wedge p x)) y := by
+    have erase : form (μ (-2) ω F.vacuum) (ope.iP y) = 0 := by
+      rw [show (-2 : ℤ) = 1 - 3 by decide, virAdj 3, highestP y 3 (by decide), map_zero]
+    rw [ope.ope_two, conformal, form.map_sub₂, form.map_smul₂, erase, smul_zero, sub_zero, pairing]
+  have bracketGram (p : P) :
+      form (μ 2 (ope.iP p) (ope.iP d)) (ope.iP b) = -s p (B (wedge b d)) := by
+    have h := adjP d 2 (ope.iP p) (ope.iP b)
+    change form (μ 2 (ope.iP d) (ope.iP p)) (ope.iP b) =
+      -form (ope.iP p) (μ 2 (ope.iP d) (ope.iP b)) at h
+    rw [grades.symmetric.eq (ope.iP p)] at h
+    simp only [bracket, LocalOPE.wedge_swap p d, LocalOPE.wedge_swap b d,
+      map_neg, LinearMap.neg_apply, neg_neg] at h
+    rw [bracket]
+    simpa only [neg_neg, formP.eq (B (wedge b d)) p] using congrArg Neg.neg h
+  have fourGram (q : Q) :
+      form (μ 3 (ope.iQ q) (ope.iP d)) (ope.iP b) = -form (ope.iQ q) (ope.iQ (ope.C b d)) := by
+    have kills (v : V) : form (F.translation v) (ope.iQ q) = 0 := by
+      rw [translate, show (0 : ℤ) = 1 - 1 by decide, virAdj 1, highestQ q 1 (by decide), map_zero]
+    have swap := skew_pair 2 grades.symmetric (a := ope.iP d) (v := ope.iP b) kills
+    norm_num at swap
+    rw [grades.symmetric.eq (ope.iQ q),
+      even_product_pair_primary ope conformal translate virAdj d b (highestQ q),
+      even_product_pair_primary ope conformal translate virAdj b d (highestQ q)] at swap
+    rw [even_primary_mode_pair ope conformal translate virAdj highestQ adjP grades highestP,
+      grades.symmetric.eq (ope.iQ q) (ope.iQ (ope.C d b)), swap,
+      grades.symmetric.eq (ope.iQ (ope.C b d)) (ope.iQ q)]
+  have fiveGram (r : R) :
+      form (μ 4 (ope.iR r) (ope.iP d)) (ope.iP b) = -form (ope.iR r) (ope.iR (D (wedge b d))) := by
+    rw [five_primary_mode_pair ope conformal translate virAdj highestR adjP grades.symmetric
+      highestP, LocalOPE.wedge_swap b d, map_neg, map_neg, map_neg]
+  let z (j : ℤ) (u : V) := form (μ j u (ope.iP d)) (ope.iP b)
+  have readTwo : z 2 (μ 2 (ope.iP a) (ope.iP c)) =
+      -s (B (wedge a c)) (B (wedge b d)) + (3 / 8 : ℂ) * s a c * s b d := by
+    have vac := vacuumWord_zero_mode_on_primary (ω := ω) vir translate (highestP d) (weight d)
+      [3] (by simp)
+    norm_num [primaryEigenvalue] at vac
+    rw [← neg_smul] at vac
+    change μ 2 (μ (-2) ω F.vacuum) (ope.iP d) = (-6 : ℂ) • ope.iP d at vac
+    dsimp only [z]
+    rw [ope.ope_two, conformal]
+    simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
+      smul_eq_mul, bracketGram, vac, pairing, formP.eq d b]
+    ring
+  have readThree : z 1 (μ 3 (ope.iP a) (ope.iP c)) = -(3 / 8 : ℂ) * s a c * s b d := by
+    have h := gradeThree_mode_three vir grades (gradeP a) (gradeP c) translate (weight a)
+      (highestP a) (highestP c) (topAdj a c)
+    change μ 3 (ope.iP a) (ope.iP c) = form (ope.iP a) (ope.iP c) •
+      ((-(1 / 8) : ℂ) • μ (-1) ω F.vacuum) at h
+    dsimp only [z]
+    rw [h, pairing, creation_mode]
+    simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, show
+      μ 1 ω (ope.iP d) = (3 : ℂ) • ope.iP d from weight d, pairing, formP.eq d b]
+    ring
+  have readFour : z 0 (μ 4 (ope.iP a) (ope.iP c)) = 0 := by
+    simp [z, gradeThree_mode_four gradeOne (gradeP a) (gradeP c)]
+  have readFive : z (-1) (μ 5 (ope.iP a) (ope.iP c)) = -s a c * s b d := by
+    have vac := vacuumWord_zero_mode_on_primary (ω := ω) vir translate (highestP d) (weight d)
+      [] (by simp)
+    norm_num [primaryEigenvalue] at vac
+    change μ (-1) F.vacuum (ope.iP d) = ope.iP d at vac
+    dsimp only [z]
+    rw [top, map_smul, LinearMap.smul_apply, vac, form.map_smul₂, smul_eq_mul, pairing,
+      formP.eq d b]
+  have comm := nonnegative_mode_commutator (F := F) (ope.iP a) (ope.iP c) (ope.iP d)
+    k (4 - k)
+  rw [show (k : ℤ) + (4 - k) = 4 by omega,
+    ← Finset.sum_subset (Finset.range_mono (by omega : 6 ≤ k + 1))] at comm
+  swap
+  · intro j _ hj
+    have hj' : 6 ≤ j := by simpa using hj
+    rw [gradeThree_mode_zero (gradeP a) (gradeP c) (by omega : (5 : ℤ) < j),
+      map_zero, LinearMap.zero_apply, smul_zero]
+  have commPair := congrArg (fun v => form v (ope.iP b)) comm
+  norm_num [Finset.sum_range_succ, Nat.choose_one_right, form.map_sub₂, form.map_add₂,
+    form.map_smul₂, smul_eq_mul] at commPair
+  change _ - _ = z 4 (μ 0 (ope.iP a) (ope.iP c)) +
+    (k : ℂ) * z 3 (μ 1 (ope.iP a) (ope.iP c)) +
+    (k.choose 2 : ℂ) * z 2 (μ 2 (ope.iP a) (ope.iP c)) +
+    (k.choose 3 : ℂ) * z 1 (μ 3 (ope.iP a) (ope.iP c)) +
+    (k.choose 4 : ℂ) * z 0 (μ 4 (ope.iP a) (ope.iP c)) +
+    (k.choose 5 : ℂ) * z (-1) (μ 5 (ope.iP a) (ope.iP c)) at commPair
+  obtain ⟨zero, one⟩ := weight_four_five_iterate_pair ope conformal translate virAdj
+    highestP vir a c d b
+  change z 4 _ = _ at zero
+  change z 3 _ = _ at one
+  rw [zero, one, readTwo, readThree, readFour, readFive, mul_zero, add_zero] at commPair
+  dsimp only [z] at commPair
+  rw [fiveGram, fourGram, bracketGram, pairing, formP.eq d b] at commPair
+  rw [adjP, show (4 : ℤ) - (4 - k) = k by omega, grades.symmetric.eq (ope.iP b), ← direct]
+  linear_combination -commPair
+
+#print axioms primary_product_raw_pairing
+
+run_cmd do
+  let name := ``primary_product_raw_pairing
+  let axioms ← Lean.collectAxioms name
+  unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
+    throwError "Unexpected axiom closure for {name}: {axioms}"
 
 set_option maxHeartbeats 800000 in
 -- The two evaluations of the commutator include all primary channels.
