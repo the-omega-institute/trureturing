@@ -40,6 +40,12 @@ def minimalFillings (M : Matrix P E (ZMod 2)) (c : E → ZMod 2) : Finset (P →
     ∀ T ∈ fillings M c, plaquetteSupport T ⊆ plaquetteSupport S →
       plaquetteSupport S ⊆ plaquetteSupport T
 
+/-- The weighted sum over minimal fillings and closed surfaces with disjoint supports. -/
+def disjointFillingSum (M : Matrix P E (ZMod 2)) (t : ℝ) (c : E → ZMod 2) : ℝ :=
+  ∑ s ∈ ((minimalFillings M c) ×ˢ (fillings M 0)).filter
+      (fun s => Disjoint (plaquetteSupport s.1) (plaquetteSupport s.2)),
+    t ^ (plaquetteSupport s.1).card * t ^ (plaquetteSupport s.2).card
+
 omit [DecidableEq E] in
 private theorem one_le_closedSurfaceSum (M : Matrix P E (ZMod 2)) {t : ℝ} (ht : 0 ≤ t) :
     1 ≤ surfaceSum M t 0 := by
@@ -74,10 +80,9 @@ private theorem exists_minimalFilling_subset (M : Matrix P E (ZMod 2)) (c : E �
     (hmin U (Finset.mem_filter.mpr ⟨hU, hUT.trans hTS⟩))).ge
 
 omit [DecidableEq E] in
-private theorem surfaceSum_le_minimal_mul_closed (M : Matrix P E (ZMod 2))
+private theorem surfaceSum_le_disjointFillingSum (M : Matrix P E (ZMod 2))
     (c : E → ZMod 2) {t : ℝ} (ht : 0 ≤ t) :
-    surfaceSum M t c ≤ (∑ T ∈ minimalFillings M c, t ^ (plaquetteSupport T).card) *
-      surfaceSum M t 0 := by
+    surfaceSum M t c ≤ disjointFillingSum M t c := by
   classical
   choose T hT hTS using fun S : (fillings M c) => exists_minimalFilling_subset M c S.property
   let split (S : (fillings M c)) := (T S, (S : P → ZMod 2) - T S)
@@ -89,28 +94,39 @@ private theorem surfaceSum_le_minimal_mul_closed (M : Matrix P E (ZMod 2))
     apply Subtype.ext
     simpa [split, add_comm (T S), add_comm (T U)] using
       congrArg (fun s : (P → ZMod 2) × (P → ZMod 2) => s.1 + s.2) h
-  unfold surfaceSum
-  rw [Finset.sum_mul]
-  simp_rw [Finset.mul_sum]
-  rw [← Finset.sum_product', ← Finset.sum_attach (fillings M c)]
+  have split_disjoint (S : fillings M c) :
+      Disjoint (plaquetteSupport (T S)) (plaquetteSupport (↑S - T S)) := by
+    rw [plaquetteSupport_sub (hTS S)]
+    exact Finset.disjoint_sdiff
+  unfold surfaceSum disjointFillingSum
+  rw [← Finset.sum_attach (fillings M c)]
   refine Finset.sum_le_sum_of_injOn (g := weight) split hsplit.injOn ?_ ?_ ?_
   · intro s hs
     obtain ⟨S, _, rfl⟩ := Finset.mem_image.mp hs
-    refine Finset.mem_product.mpr ⟨hT S, ?_⟩
+    refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hT S, ?_⟩, split_disjoint S⟩
     have hSc := (Finset.mem_filter.mp S.property).2
     have hTc := (Finset.mem_filter.mp (Finset.mem_filter.mp (hT S)).1).2
     simp [split, fillings, Matrix.mulVec_sub, hSc, hTc]
   · intro S _
-    have hdiff := plaquetteSupport_sub (hTS S)
-    have hdisjoint : Disjoint (plaquetteSupport (T S)) (plaquetteSupport (↑S - T S)) := by
-      rw [hdiff]
-      exact Finset.disjoint_sdiff
     have hunion : plaquetteSupport (T S) ∪ plaquetteSupport (↑S - T S) = plaquetteSupport ↑S := by
-      rw [hdiff, Finset.union_sdiff_of_subset (hTS S)]
+      rw [plaquetteSupport_sub (hTS S), Finset.union_sdiff_of_subset (hTS S)]
     dsimp [weight, split]
-    rw [← pow_add, ← Finset.card_union_of_disjoint hdisjoint, hunion]
+    rw [← pow_add, ← Finset.card_union_of_disjoint (split_disjoint S), hunion]
   · intro s _ _
     exact mul_nonneg (pow_nonneg ht _) (pow_nonneg ht _)
+
+omit [DecidableEq E] in
+private theorem disjointFillingSum_le_minimal_mul_closed (M : Matrix P E (ZMod 2))
+    (c : E → ZMod 2) {t : ℝ} (ht : 0 ≤ t) :
+    disjointFillingSum M t c ≤ (∑ T ∈ minimalFillings M c, t ^ (plaquetteSupport T).card) *
+      surfaceSum M t 0 := by
+  classical
+  unfold disjointFillingSum surfaceSum
+  rw [Finset.sum_mul]
+  simp_rw [Finset.mul_sum]
+  rw [← Finset.sum_product']
+  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+    (fun _ _ _ => mul_nonneg (pow_nonneg ht _) (pow_nonneg ht _))
 
 omit [DecidableEq E] in
 private theorem minimalFilling_boundary (M : Matrix P E (ZMod 2)) (c : E → ZMod 2)
@@ -193,8 +209,8 @@ theorem rectangle_filling_minimum_area {d : ℕ} {w : Fin d → ℕ} (r : Rectan
     (fun q _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, hn q⟩) inj.injOn
   simpa using bound
 
-/-- Minimal fillings satisfy the geometric area bound. At nonnegative coupling the closed surfaces
-cancel from the upper bound on the Wilson expectation. -/
+/-- At nonnegative coupling the Wilson expectation is bounded by the normalized disjoint pair sum,
+which is bounded by the minimal-filling sum. Each minimal filling satisfies the geometric bound. -/
 theorem strong_coupling_minimal_surface_expansion_bound {d : ℕ} {w : Fin d → ℕ}
     (r : Rectangle w) :
     (∀ S ∈ minimalFillings (incidence w) r.perimeter,
@@ -202,6 +218,10 @@ theorem strong_coupling_minimal_surface_expansion_bound {d : ℕ} {w : Fin d →
       (∀ {β : ℝ}, 0 ≤ β →
         0 ≤ wilsonExpectation (incidence w) β r.perimeter ∧
           wilsonExpectation (incidence w) β r.perimeter ≤
+            disjointFillingSum (incidence w) (Real.tanh β) r.perimeter /
+              surfaceSum (incidence w) (Real.tanh β) 0 ∧
+          disjointFillingSum (incidence w) (Real.tanh β) r.perimeter /
+              surfaceSum (incidence w) (Real.tanh β) 0 ≤
             ∑ S ∈ minimalFillings (incidence w) r.perimeter, Real.tanh β ^ (plaquetteSupport S).card) := by
   classical
   refine ⟨fun S hS => (rectangle_filling_minimum_area r).2.2 S (minimalFilling_boundary _ _ hS),
@@ -212,6 +232,7 @@ theorem strong_coupling_minimal_surface_expansion_bound {d : ℕ} {w : Fin d →
     zero_lt_one.trans_le (one_le_closedSurfaceSum (incidence w) ht)
   rw [wilsonExpectation_eq_surfaceRatio]
   exact ⟨div_nonneg (Finset.sum_nonneg fun _ _ => pow_nonneg ht _) hden.le,
-    (div_le_iff₀ hden).mpr (surfaceSum_le_minimal_mul_closed (incidence w) _ ht)⟩
+    div_le_div_of_nonneg_right (surfaceSum_le_disjointFillingSum (incidence w) _ ht) hden.le,
+    (div_le_iff₀ hden).mpr (disjointFillingSum_le_minimal_mul_closed (incidence w) _ ht)⟩
 
 end D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D

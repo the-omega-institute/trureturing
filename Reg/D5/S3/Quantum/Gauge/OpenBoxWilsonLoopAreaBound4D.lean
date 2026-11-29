@@ -135,6 +135,10 @@ private abbrev minimalArena : Arena where
       (∀ {β : ℝ}, 0 ≤ β →
         0 ≤ wilsonExpectation (incidence w) β r.perimeter ∧
           wilsonExpectation (incidence w) β r.perimeter ≤
+            disjointFillingSum (incidence w) (Real.tanh β) r.perimeter /
+              surfaceSum (incidence w) (Real.tanh β) 0 ∧
+          disjointFillingSum (incidence w) (Real.tanh β) r.perimeter /
+              surfaceSum (incidence w) (Real.tanh β) 0 ≤
             ∑ S ∈ minimalFillings (incidence w) r.perimeter,
               Real.tanh β ^ (plaquetteSupport S).card)
 

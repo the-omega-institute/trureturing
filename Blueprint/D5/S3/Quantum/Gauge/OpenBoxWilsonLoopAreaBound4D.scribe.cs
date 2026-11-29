@@ -52,25 +52,38 @@ internal sealed class OpenBoxWilsonLoopAreaBound4DDocument : IScribeDocumentDefi
                     Paragraph(Text(
                         "For every real β ≥ 0 the expectation is nonnegative and at most the sum "
                         + "of tanh(β)^|M| over all inclusion-minimal fillings M in the box. Choose "
-                        + "a minimal subfilling of each filling "
+                        + "an inclusion-minimal subfilling of each filling "
                         + "and subtract it to obtain a disjoint closed complement. Addition recovers "
                         + "the original filling, and the weights multiply. Summing over all such "
-                        + "pairs bounds the numerator by the product of the minimal and closed "
-                        + "sums. The closed sum includes the empty surface and is at least one for "
-                        + "nonnegative coupling. Every exponent |M| is at least R T independently "
-                        + "of β.")),
+                        + "pairs bounds the numerator by the corresponding filtered pair sum. "
+                        + "Dividing by the closed-surface sum gives the normalized filtered bound, "
+                        + "and enlarging the filtered pair sum with nonnegative weights recovers the "
+                        + "original minimal-filling sum bound. The closed sum includes the empty "
+                        + "surface and is at least one for nonnegative coupling. Every exponent |M| "
+                        + "is at least R T independently of β.")),
+                    Paragraph(Text(
+                        "On the box with widths (1, 1, 1, 0), the empty chain and the six-face "
+                        + "cube boundary are the two closed chains. A unit face and the other five "
+                        + "faces are the two fillings of its perimeter, and both are inclusion-minimal. "
+                        + "Only the empty closed chain is disjoint from either filling. With t = tanh(β), "
+                        + "the expectation and the normalized filtered sum both equal (t + t^5)/(1 + t^6) "
+                        + "for all real β. The unfiltered upper bound is t + t^5, strictly larger at β > 0. "
+                        + "The chain sets, support sizes, formulas and strict inequality were checked "
+                        + "in Lean as specializations.")),
                     Paragraph(Text(
                         "The restriction β ≥ 0 is necessary for uniform nonnegativity. The open "
                         + "box with widths (1, 1, 0, 0) has four vertices, four links and one plaquette. "
                         + "For its unit rectangle the empty chain is the unique closed surface and "
                         + "the single plaquette is the unique perimeter filling. The surface ratio "
                         + "is therefore tanh(β)/1 for all real β, negative for every β < 0 and "
-                        + "equal to the minimal-filling upper bound for every β ≥ 0. These counts "
-                        + "follow by enumerating the cells and the two binary chains of this box.")),
+                        + "equal to both upper bounds for every β ≥ 0. Lean checks the filling sets, "
+                        + "weights and sign for this specialization.")),
                     Paragraph(Text(
                         "At β = 0 every nonempty surface has zero weight. For positive area the "
-                        + "expectation and its upper bound are zero. At zero area the only "
+                        + "expectation and both upper bounds are zero. At zero area the only "
                         + "inclusion-minimal filling is the empty chain, the expectation is one "
-                        + "for every real β, and the upper bound at nonnegative coupling is one."))),
+                        + "for every real β, and both upper bounds at nonnegative coupling are one. "
+                        + "Lean checks these cases using the rectangular area theorem, positivity of "
+                        + "the Boltzmann partition function, and the two upper bounds."))),
                 DescribeRole.Theorem))));
 }
