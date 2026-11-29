@@ -44,14 +44,20 @@ private lemma integral_cubic (ν : Measure ℝ) [IsFiniteMeasure ν] {B : ℝ}
       (∫ u : ℝ, (a + b * u + c * u ^ 2 + d * u ^ 3) ∂ν) =
         a * ν.real univ + b * (∫ u : ℝ, u ∂ν) +
           c * (∫ u : ℝ, u ^ 2 ∂ν) + d * (∫ u : ℝ, u ^ 3 ∂ν) := by
-  have ha : Integrable (fun _ : ℝ => a) ν := integrable_const a
-  have hb : Integrable (fun u : ℝ => b * u) ν := by
+  let f : ℝ → ℝ := fun _ => a
+  let g : ℝ → ℝ := fun u => b * u
+  let h : ℝ → ℝ := fun u => c * u ^ 2
+  let i : ℝ → ℝ := fun u => d * u ^ 3
+  have ha : Integrable f ν := integrable_const a
+  have hb : Integrable g ν := by
     simpa only [pow_one] using (integrable_power ν hB 1).const_mul b
-  have hc := (integrable_power ν hB 2).const_mul c
-  have hd := (integrable_power ν hB 3).const_mul d
+  have hc : Integrable h ν := (integrable_power ν hB 2).const_mul c
+  have hd : Integrable i ν := (integrable_power ν hB 3).const_mul d
   refine ⟨((ha.add hb).add hc).add hd, ?_⟩
+  change (∫ u, (f + g + h + i) u ∂ν) = _
   rw [integral_add' ((ha.add hb).add hc) hd, integral_add' (ha.add hb) hc, integral_add' ha hb]
-  simp only [integral_const_mul, integral_const, smul_eq_mul] <;> ring
+  simp only [f, h, i, integral_const_mul, integral_const, smul_eq_mul, mul_comm (ν.real univ) a]
+  rw [show (∫ u, g u ∂ν) = b * (∫ u : ℝ, u ∂ν) from integral_const_mul b id]
 
 /-- The exact integrated gap for an affine trial and its equality criterion. Purely
 almost-everywhere positivity allows the spectral support to accumulate at zero. -/
@@ -161,7 +167,8 @@ theorem degree_one_certificate (ν : Measure ℝ) [IsFiniteMeasure ν] [NeZero �
   have hwval : (∫ u : ℝ, (u * (u - r) ^ 2) ∂ν) = D / m₁ := hw.2.trans (by
     change 0 * m₀ + r ^ 2 * m₁ + (-2 * r) * m₂ + 1 * m₃ = D / m₁
     dsimp only [r, D]
-    field_simp [hm₁.ne'] <;> ring)
+    field_simp [hm₁.ne']
+    ring)
   have hwn : 0 ≤ᵐ[ν] (fun u : ℝ => u * (u - r) ^ 2) :=
     hB.mono fun u hu => mul_nonneg hu.1.le (sq_nonneg (u - r))
   have hD : 0 ≤ D := by
@@ -187,7 +194,8 @@ theorem degree_one_certificate (ν : Measure ℝ) [IsFiniteMeasure ν] [NeZero �
   by_cases hz : D = 0
   · have hvalue : Q (m₀ / m₁, 0) = m₀ ^ 2 / m₁ := by
       dsimp only [Q, Prod.fst, Prod.snd]
-      field_simp [hm₁.ne'] <;> ring
+      field_simp [hm₁.ne']
+      ring
     have hL : L = Q (m₀ / m₁, 0) := by
       dsimp only [L]
       rw [ite_eq_left hz, hvalue]
@@ -195,7 +203,8 @@ theorem degree_one_certificate (ν : Measure ℝ) [IsFiniteMeasure ν] [NeZero �
       apply (affine_variational_gap ν hB hinv (m₀ / m₁) 0).2.2.2.mpr
       filter_upwards [hDzero.mp hz] with u hu
       rw [hu]
-      field_simp [hm₀.ne', hm₁.ne'] <;> ring
+      field_simp [hm₀.ne', hm₁.ne']
+      ring
     have hLΔ : L = Δ := hL.trans hexact.symm
     refine ⟨⟨⟨(m₀ / m₁, 0), hL.symm⟩, ?_⟩, hLΔ.le, fun _ => hLΔ, ?_⟩
     · rintro _ ⟨⟨a, b⟩, rfl⟩
@@ -211,9 +220,11 @@ theorem degree_one_certificate (ν : Measure ℝ) [IsFiniteMeasure ν] [NeZero �
         Q (a, b) = m₀ ^ 2 / m₁ - m₁ * (a + r * b - m₀ / m₁) ^ 2 +
           (2 * k * b - q * b ^ 2) := by
       dsimp only [Q, Prod.fst, Prod.snd, k, q, r, D]
-      field_simp [hm₁.ne'] <;> ring
+      field_simp [hm₁.ne']
+      ring
     have hline (b : ℝ) : 2 * k * b - q * b ^ 2 = k ^ 2 / q - q * (b - k / q) ^ 2 := by
-      field_simp [hq.ne'] <;> ring
+      field_simp [hq.ne']
+      ring
     have hL : L = m₀ ^ 2 / m₁ + k ^ 2 / q := ite_eq_right hz
     let b := k / q
     let a := m₀ / m₁ - r * b
@@ -223,7 +234,6 @@ theorem degree_one_certificate (ν : Measure ℝ) [IsFiniteMeasure ν] [NeZero �
       ring
     refine ⟨⟨⟨(a, b), hbest⟩, ?_⟩, ?_, fun hd => (hz hd).elim, ?_⟩
     · rintro _ ⟨⟨x, y⟩, rfl⟩
-      change Q (x, y) ≤ L
       rw [hdiag, hline, hL]
       exact add_le_add (sub_le_self _ (mul_nonneg hm₁.le (sq_nonneg _)))
         (sub_le_self _ (mul_nonneg hq.le (sq_nonneg _)))
@@ -251,7 +261,8 @@ theorem degree_one_certificate (ν : Measure ℝ) [IsFiniteMeasure ν] [NeZero �
           change c ^ 2 * m₀ + (-2 * c) * m₁ + 1 * m₂ + 0 * m₃ = 0
           rw [hratio]
           dsimp only [c]
-          field_simp [hm₀.ne'] <;> ring)
+          field_simp [hm₀.ne']
+          ring)
         have he := (integral_eq_zero_iff_of_nonneg (fun u => sq_nonneg (u - c)) hv.1).mp hvzero
         apply hz
         apply hDzero.mpr

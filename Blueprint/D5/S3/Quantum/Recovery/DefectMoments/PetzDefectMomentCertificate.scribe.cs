@@ -98,8 +98,8 @@ internal sealed class PetzDefectMomentCertificateDocument : IScribeDocumentDefin
     private static Formula MomentDefinitions()
     {
         Formula j = F.Id("j"), m = F.Id("m");
-        return F.Seq(Sub(m, zero), F.Eq, nu, Par(R), F.Comma, F.Quad,
-            Sub(m, j), F.Eq, Integrate(Pow(u, j)), F.Comma, F.Quad, j, F.Eq,
+        return F.Seq(Sub(m, zero), F.Eq, nu, Par(R), F.Comma, F.Quad, F.Sp,
+            Sub(m, j), F.Eq, Integrate(Pow(u, j)), F.Comma, F.Quad, F.Sp, j, F.Eq,
             one, F.Comma, two, F.Comma, three);
     }
 
@@ -109,7 +109,7 @@ internal sealed class PetzDefectMomentCertificateDocument : IScribeDocumentDefin
         return F.Seq(q, Par(a, F.Comma, b), F.Eq,
             two, Par(Sub(m, zero), a, F.Plus, Sub(m, one), b), F.Minus,
             Par(Sub(m, one), Sq(a), F.Plus, two, Sub(m, two), a, b, F.Plus, Sub(m, three), Sq(b)),
-            F.Comma, F.Quad, loss, F.Eq, Integrate(Fr(one, u)));
+            F.Comma, F.Quad, F.Sp, loss, F.Eq, Integrate(Fr(one, u)));
     }
 
     private static Formula Gap()
@@ -137,7 +137,7 @@ internal sealed class PetzDefectMomentCertificateDocument : IScribeDocumentDefin
         return Aligned(
             F.Seq(MeasureBinder, F.Comma, F.Sp, B, F.InMacro, F.Sp, R),
             MomentDefinitions(), TrialDefinition(),
-            F.Seq(gram, F.Eq, Gram(m1, m2, m3), F.Comma, F.Quad, ell, F.Eq, piecewise),
+            F.Seq(gram, F.Eq, Gram(m1, m2, m3), F.Comma, F.Quad, F.Sp, ell, F.Eq, piecewise),
             F.Seq(Op("Finite"), Par(nu), F.Land, F.Sp, nu, F.Neq, F.Sp, zero,
                 F.Land, F.Sp, Hypotheses(), F.Rightarrow, F.Sp),
             F.Seq(zero, F.Lt, m1, F.Land, F.Sp, zero, F.Le, F.Sp, gram, F.Land, F.Sp,
@@ -163,9 +163,9 @@ internal sealed class PetzDefectMomentCertificateDocument : IScribeDocumentDefin
         return Aligned(
             F.Seq(Sub(M, j), F.Eq, F.Sum, F.Underscore, F.Grp(k, F.Eq, zero),
                 F.Caret, F.Grp(j), F.Sp, summand,
-                F.Comma, F.Quad, j, F.InMacro, F.Sp, F.Mathbb, F.Grp(F.Id("N"))),
-            F.Seq(gram, F.Eq, Gram(m1, m2, m3), F.Comma, F.Quad, n, F.Eq, Sq(Par(two, weight)),
-                F.Comma, F.Quad, l0, F.Eq, Fr(Sq(m0), m1), F.Comma, F.Quad,
+                F.Comma, F.Quad, F.Sp, j, F.InMacro, F.Sp, F.Mathbb, F.Grp(F.Id("N"))),
+            F.Seq(gram, F.Eq, Gram(m1, m2, m3), F.Comma, F.Quad, F.Sp, n, F.Eq, Sq(Par(two, weight)),
+                F.Comma, F.Quad, F.Sp, l0, F.Eq, Fr(Sq(m0), m1), F.Comma, F.Quad, F.Sp,
                 l1, F.Eq, l0, F.Plus, Correction(m0, m1, m2)),
             F.Seq(m0, F.Eq, Fr(F.D(1, 7), F.D(1, 0)), F.Land, F.Sp,
                 m1, F.Eq, Fr(F.D(2, 1, 3), F.D(1, 0)), F.Land, F.Sp,
