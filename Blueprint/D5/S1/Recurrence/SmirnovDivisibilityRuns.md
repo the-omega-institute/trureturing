@@ -26,6 +26,10 @@ $$\forall r \in \mathbb{N}, \exists B_{0} \in \mathbb{N}, (1 \le B_{0} \land (\f
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/SmirnovDivisibilityRuns.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/smirnov-2026-divisibility-runs` (proved) by `D5/S1/Recurrence/SmirnovDivisibilityRuns.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"smirnov-2026-divisibility-runs","declaration_gid":"D5/S1/Recurrence/SmirnovDivisibilityRuns.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Nicholas Smirnov (2026). *Finite Divisibility Runs Between Generalized Fibonacci and Tribonacci Sequences*. DOI: [10.5281/zenodo.23217284](https://doi.org/10.5281/zenodo.23217284). URL: <https://doi.org/10.5281/zenodo.23217284>.

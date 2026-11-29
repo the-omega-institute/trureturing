@@ -62,7 +62,10 @@ internal sealed class SmirnovDivisibilityRunsDocument : IScribeDocumentDefinitio
                     Paragraph(Text("The threshold proof also gives the real-B interpretation because "
                         + "membership in the integer seed box depends only on the floor of B. "
                         + "A matching growth rate for E(B) and further counting asymptotics remain open here."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("smirnov-2026-divisibility-runs"),
+                    ResolutionKind.Proved)))));
 
     private static Formula App(string name, Formula argument) =>
         new Formula.Apply(F.Id(name), [argument]);
