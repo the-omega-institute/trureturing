@@ -61,6 +61,7 @@ internal sealed class SmallFieldTriangularReversibilityDocument : IScribeDocumen
                         + "and by t¹³ over F₃. Four-periodicity in these two fields remains open."))),
                 DescribeRole.Theorem))));
 
-    private static Formula PropAt(int p) =>
-        Seq(Operatorname("SixPeriodicReversal"), Par(Seq(F.Id("ZMod"), Sp, D(p))));
+    private static Formula PropAt(byte p) =>
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id("SixPeriodicReversal"))),
+            [new Formula.Apply(Seq(Operatorname, Grp(F.Id("ZMod"))), [D(p)])]);
 }
