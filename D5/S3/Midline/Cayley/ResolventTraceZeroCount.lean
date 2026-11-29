@@ -12,12 +12,21 @@ public import OmegaBuild.Commands
 public import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Algebra.Polynomial.Degree.Monomial
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Omega
+public import Lean.Elab.Tactic.Omega
+
+/-!
+# Finite resolvent sampling
+
+A Rolle induction bounds stationary points of a polynomial ratio and
+recovers a polynomial from its leading coefficients and sampled logarithmic derivatives.
+-/
 
 compile_only_with_mathlib
 
@@ -40,7 +49,7 @@ private theorem auxiliary_derivative (H P : ℝ[X]) (x : ℝ)
   convert (H.hasDerivAt x).sub
     (((P.hasDerivAt x).mul (H.derivative.hasDerivAt x)).div
       (P.derivative.hasDerivAt x) hx) using 1 <;>
-    simp only [eval_sub, eval_mul] <;> field_simp <;> ring
+    simp only [eval_sub, eval_mul, Pi.mul_apply] <;> field_simp <;> ring
 
 /-- If the denominator and its derivatives through order `deg H + 1` are
 positive on the positive half-line, its ratio with a nonzero polynomial `H`
@@ -56,7 +65,7 @@ theorem stationary_card_le (H P : ℝ[X]) (s : Finset ℝ) (hH : H ≠ 0)
   | h n ih =>
     by_cases hn0 : H.natDegree = 0
     · have he : s = ∅ := by
-        apply Finset.eq_empty_iff_forall_not_mem.mpr
+        apply Finset.eq_empty_iff_forall_notMem.mpr
         intro x hx
         have hpd : 0 < P.derivative.eval x := by
           simpa using hP 1 (by omega) x (hs x hx)
@@ -67,7 +76,7 @@ theorem stationary_card_le (H P : ℝ[X]) (s : Finset ℝ) (hH : H ≠ 0)
         have hz := hzero x hx
         rw [Polynomial.derivative_of_natDegree_zero hn0,
           Polynomial.eq_C_of_natDegree_eq_zero hn0] at hz
-        simp only [zero_mul, eval_sub, eval_zero, eval_mul, eval_C, zero_sub,
+        simp only [zero_mul, zero_sub, eval_neg, eval_mul, eval_C,
           neg_eq_zero, mul_eq_zero] at hz
         exact hz.elim hhc (ne_of_gt hpd)
       simp [he]
@@ -152,7 +161,7 @@ then recover the entire polynomial. Only the reference polynomial needs
 positive derivatives; no sign or root hypothesis is imposed on `Q`. -/
 theorem eq_of_log_derivative_samples (P Q : ℝ[X]) (n : ℕ) (s : Finset ℝ)
     (hn : 2 ≤ n) (hPdeg : P.natDegree ≤ n) (hQdeg : Q.natDegree ≤ n)
-    (htop : P.coeff n = Q.coeff n) (htrace : P.coeff (n-1) = Q.coeff (n-1))
+    (htop : P.coeff n = Q.coeff n) (htrace : P.coeff (n - 1) = Q.coeff (n - 1))
     (hP : ∀ k ≤ n - 1, ∀ x : ℝ, 0 < x →
       0 < ((Polynomial.derivative^[k]) P).eval x)
     (hs : ∀ x ∈ s, 0 < x) (hcard : n - 1 ≤ s.card)
@@ -161,17 +170,17 @@ theorem eq_of_log_derivative_samples (P Q : ℝ[X]) (n : ℕ) (s : Finset ℝ)
   classical
   by_contra hpq
   have hH : Q - P ≠ 0 := sub_ne_zero.mpr (Ne.symm hpq)
-  have hdeg0 : (Q-P).natDegree ≤ n := (Polynomial.natDegree_sub_le Q P).trans (max_le hQdeg hPdeg)
-  have hdeg1 : (Q-P).natDegree ≤ n-1 :=
+  have hdeg0 : (Q - P).natDegree ≤ n := (Polynomial.natDegree_sub_le Q P).trans (max_le hQdeg hPdeg)
+  have hdeg1 : (Q - P).natDegree ≤ n-1 :=
     Polynomial.natDegree_le_pred hdeg0 (by simp [coeff_sub, htop])
-  have hdeg2 : (Q-P).natDegree ≤ n-2 := by
+  have hdeg2 : (Q - P).natDegree ≤ n-2 := by
     have h := Polynomial.natDegree_le_pred hdeg1 (by simp [coeff_sub, htrace])
     omega
-  have hpositive : ∀ k ≤ (Q-P).natDegree + 1, ∀ x : ℝ, 0 < x →
+  have hpositive : ∀ k ≤ (Q - P).natDegree + 1, ∀ x : ℝ, 0 < x →
       0 < ((Polynomial.derivative^[k]) P).eval x := by
     intro k hk x hx
     exact hP k (by omega) x hx
-  have hzero : ∀ x ∈ s, ((Q-P).derivative * P - (Q-P) * P.derivative).eval x = 0 := by
+  have hzero : ∀ x ∈ s, ((Q - P).derivative * P - (Q - P) * P.derivative).eval x = 0 := by
     intro x hx
     have hp0 : 0 < P.eval x := by simpa using hP 0 (by omega) x (hs x hx)
     have hp1 : 0 < P.derivative.eval x := by simpa using hP 1 (by omega) x (hs x hx)
@@ -183,7 +192,7 @@ theorem eq_of_log_derivative_samples (P Q : ℝ[X]) (n : ℕ) (s : Finset ℝ)
     have hr := (div_eq_div_iff (ne_of_gt hp0) hq0).mp (hread x hx)
     simp only [derivative_sub, eval_sub, eval_mul]
     nlinarith
-  have hbound := stationary_card_le (Q-P) P s hH hpositive hs hzero
+  have hbound := stationary_card_le (Q - P) P s hH hpositive hs hzero
   omega
 
 end D5.S3.Midline.Cayley.ResolventTraceZeroCount
