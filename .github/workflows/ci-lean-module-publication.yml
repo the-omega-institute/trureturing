@@ -167,6 +167,7 @@ jobs:
     needs: verify
     if: ${{ !cancelled() && needs.verify.result == 'success' && !inputs.already_published }}
     runs-on: ubuntu-24.04-arm
+    environment: ${{ inputs.kind == 'compiler' && 'cache-release' || 'report-release' }}
     permissions:
       contents: write
       actions: read

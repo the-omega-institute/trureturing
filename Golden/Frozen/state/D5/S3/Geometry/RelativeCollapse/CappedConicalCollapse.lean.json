@@ -1,0 +1,1 @@
+{"statement_id":"sha256:4333259b4ce12b5089ebda63c692a4b2b8df2173685f5aa95b1edc2247e5398e","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(n0,2:D5),2:S3),8:Geometry),21:CappedConicalCollapse),15:exists_sequence)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
