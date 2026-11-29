@@ -1,7 +1,7 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import D5.S3.Weil.TestFunctions.DyadicCellKernel
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 
 /-! The readout is the complete geometric cell transform of the same source sequence. -/
 
@@ -55,7 +55,8 @@ def family : Registration arena (type_of% @dyadic_cell_kernel_iff) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨dyadic_cell_kernel_iff, rejected, rejected_law⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
+  sensitivity :=
+    Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
   dependence := dependence
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -94,5 +95,5 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 #print axioms family
 #print axioms audit
 
-end
 end Reg.D5.S3.Weil.TestFunctions.DyadicCellKernel
+end

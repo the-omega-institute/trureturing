@@ -7,8 +7,8 @@ internal sealed class DyadicCellKernelDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Weil/TestFunctions/DyadicCellKernel.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The geometric dyadic cell matrix has one null direction precisely in sizes one modulo four.",
-        H("The null mode of the dyadic cell matrix"),
+        "The dyadic cell matrix minus the identity has one null direction precisely in sizes one modulo four.",
+        H("The null mode of the dyadic cell operator"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("geometric-dyadic-cell-action"),

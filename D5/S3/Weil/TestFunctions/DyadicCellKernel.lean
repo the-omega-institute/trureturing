@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Classify the null mode of every dyadic geometric cell matrix. -/
+   digest: Classify the kernel of dyadic geometric cell matrices minus the identity. -/
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -17,7 +17,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! The dyadic geometric cell matrix has a nonzero null mode exactly in sizes one modulo four. -/
+/-! Dyadic geometric cell matrices minus the identity have a nonzero kernel exactly in sizes one modulo four. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
