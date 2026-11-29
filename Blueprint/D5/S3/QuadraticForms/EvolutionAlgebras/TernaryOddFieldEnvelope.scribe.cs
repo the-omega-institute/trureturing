@@ -18,6 +18,9 @@ internal sealed class TernaryOddFieldEnvelopeDocument : IScribeDocumentDefinitio
 
     private static Formula Apply(Formula map, params Formula[] args) => new Formula.Apply(map, [.. args]);
 
+    private static Formula CurriedProduct(Formula field, Formula space) =>
+        Call("LinearMap", field, space, Call("LinearMap", field, space, space));
+
     private static Formula Bind(FormulaQuantifier quantifier, string name, Formula type, Formula body) =>
         new Formula.Bind(quantifier, FormulaIdentifier.Create(name), type, body);
 
@@ -66,13 +69,13 @@ internal sealed class TernaryOddFieldEnvelopeDocument : IScribeDocumentDefinitio
             And(Call("IsEvolutionAlgebra", nu), And(Seq(Open, naturalBasis, Close),
                 And(Call("Injective", f), And(Seq(Open, multiplicative, Close),
                     Le(Call("ProductSpan", nu), Call("Range", f)))))));
-        var envelope = Some("nu", Call("BilinearProduct", k, target),
+        var envelope = Some("nu", CurriedProduct(k, target),
             Some("f", Call("LinearMap", k, v, target), conclusions));
         var hypotheses = And(Ne(Call("Cast", k, D(2)), D(0)),
             And(Le(D(4), Call("Cardinal", k)),
                 And(Eq(Call("finrank", k, v), D(3)), Seq(Open, commutes, Close))));
         return All("K", F.Id("Field"), All("V", Call("Module", k),
-            All("mu", Call("BilinearProduct", k, v), Imp(Seq(Open, hypotheses, Close), envelope))));
+            All("mu", CurriedProduct(k, v), Imp(Seq(Open, hypotheses, Close), envelope))));
     }
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
