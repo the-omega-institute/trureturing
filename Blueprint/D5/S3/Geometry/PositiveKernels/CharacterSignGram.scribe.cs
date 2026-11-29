@@ -24,7 +24,40 @@ internal sealed class CharacterSignGramDocument : IScribeDocumentDefinition
                     + "and σ is rational-valued. The overlap K(x, y) is "
                     + "(1 + w Re χ(x − y) + (1 − w) σ(x − y))/2 for rational weight w."))),
                 DescribeRole.Definition),
-            Result("thm-character-sign-zero", "kernel_eq_zero_iff", "Which displacements give zero?",
+            Result("thm-character-sign-product-zero", "kernel_eq_zero_iff",
+                "Zero overlap without cancellation",
+                "Write A = w(1 + Re χ(x − y)) and B = (1 − w)(1 + σ(x − y)). "
+                + "When AB ≥ 0, the overlap is zero exactly when each reading with nonzero "
+                + "coefficient equals −1. If A + B = 0 then AB = −A², so the product condition "
+                + "forces A = B = 0, including at both endpoints."),
+            Result("thm-character-sign-weighted-rank", "rank_eq_finrank_activeFeatures",
+                "Exact rank from a weighted subtraction identity",
+                "It suffices to identify the weighted sum of the two difference readings on the "
+                + "sample with the diagonal feature pairing. The two readings need only satisfy this "
+                + "single equality together. The rank equals the dimension of the realized image "
+                + "less its restricted radical. If the weights of the nonzero feature columns are "
+                + "nonnegative, the rank is the dimension of their active span."),
+            Result("thm-character-sign-weighted-sample", "kernel_gram",
+                "The weighted sample and its signed form",
+                "Under the same weighted identity the finite Gram matrix has rank at most four. "
+                + "It is positive semidefinite exactly when the signed feature form is nonnegative "
+                + "on the realized sample image. Nonnegative weights on all nonzero feature columns suffice."),
+            Result("thm-character-sign-weighted-separation", "isGramKernel_iff",
+                "Normalization and separation under a weighted subtraction law",
+                "For weights between zero and one, assume the quadratic parameter is nonnegative "
+                + "where the active imaginary coordinate is nonzero. Under the weighted identity "
+                + "on every pair, the sign at zero must be normalized when active, and only the "
+                + "identity displacement may have every active reading equal to one. These "
+                + "two conditions characterize a separating Gram kernel of rank at most four."),
+            Result("thm-character-sign-span", "isGramKernel_iff_span",
+                "The whole-carrier criterion with signed weights",
+                "For arbitrary rational weights and the weighted identity on all pairs, test the "
+                + "diagonal form on the actual real span of the four feature coordinates. "
+                + "Nonnegativity on this span is equivalent to positivity on every finite sample. "
+                + "Together with normalization at zero, a lower overlap bound of −1, and trivial "
+                + "null distance from the identity displacement, it characterizes a separating "
+                + "Gram kernel of rank at most four."),
+            Result("thm-character-sign-zero", "kernel_eq_zero_iff_of_active_bounds", "Which displacements give zero?",
                 "Take 0 ≤ w ≤ 1 and fix d = x − y. Require −1 ≤ Re χ(d) when w > 0 and "
                 + "−1 ≤ σ(d) when w < 1. Twice the overlap is w(1 + Re χ(d)) + "
                 + "(1 − w)(1 + σ(d)). The active summands are nonnegative, so K(x, y) = 0 "
@@ -36,7 +69,7 @@ internal sealed class CharacterSignGramDocument : IScribeDocumentDefinition
                 "On C₂ × C₂ let the phase read the first coordinate and the sign the second. "
                 + "At w = 1/2 the displacement (1, 0) has phase −1 and sign +1, so its overlap "
                 + "is 1/2. At (1, 1) both readings are −1 and the overlap is zero."),
-            Result("thm-character-sign-active-rank", "rank_eq_finrank_activeFeatures",
+            Result("thm-character-sign-active-rank", "rank_eq_finrank_activeFeatures_of_subtraction",
                 "Exact rank on a finite sample",
                 "Let v be a finite sample. Form the real matrix F with rows indexed by sample "
                 + "points and columns given by the sampled functions 1, Re χ, Im χ and σ. "
@@ -61,7 +94,7 @@ internal sealed class CharacterSignGramDocument : IScribeDocumentDefinition
                 + "and w = 1/2 a constant phase equal to 1 on the two cyclic inputs (0, 0) "
                 + "and (3, 0) has zero imaginary column with coefficient −1/4. The constant "
                 + "and parity columns give rank two."),
-            Result("thm-character-sign-gram", "kernel_gram", "Positivity and the rank-four bound",
+            Result("thm-character-sign-gram", "kernel_gram_of_subtraction", "Positivity and the rank-four bound",
                 "The same two sampled laws imply rank at most four for any rational w and q. "
                 + "The image of F D Fᵀ lies in the image of F, which has four columns. "
                 + "This applies to repeated points and to the empty sample. Five repeats of "
@@ -76,7 +109,7 @@ internal sealed class CharacterSignGramDocument : IScribeDocumentDefinition
                 + "span dimension two and the restricted form has a one-dimensional radical. "
                 + "The matrix is positive semidefinite despite the negative parity coefficient. "
                 + "At weight two, the sample vector (1, −1) gives quadratic value −1."),
-            Result("thm-character-sign-separation", "isGramKernel_iff",
+            Result("thm-character-sign-separation", "isGramKernel_iff_of_subtraction",
                 "When does the overlap give a separating Gram kernel?",
                 "Let G be an additive group and take 0 ≤ w ≤ 1. For w > 0 require "
                 + "Re χ(x − y) = Re(χ(x)/χ(y)) for all x and y. In this case require "

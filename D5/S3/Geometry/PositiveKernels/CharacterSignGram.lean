@@ -12,6 +12,7 @@ import OmegaBuild.Commands
 public import D5.S3.Geometry.FixedCarrierGramRank.Upper
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Order.Star.Real
 meta import Mathlib.Tactic.FinCases
@@ -24,9 +25,12 @@ meta import Mathlib.Tactic.Ring
 A rational phase and sign give a rank-four Gram certificate on an additive group.
 The signed diagonal form restricted to the sampled feature image determines both
 positive semidefiniteness and rank.
-The zero and separation criteria include both endpoints of the weight interval.
-On a sample, subtraction is tested on active coefficients and sampled pairs.
-A zero sampled column can carry any coefficient.
+The zero criterion uses a no-cancellation product condition for arbitrary weights.
+Its positive-weight corollary and the separation theorem include both endpoints.
+One weighted subtraction law is tested only on the pairs used by each theorem.
+A zero sampled column can carry any coefficient. On the whole carrier, signed
+coefficients are governed by positivity on the actual feature span and by
+separation through weighted feature distance.
 -/
 
 compile_only_with_mathlib
@@ -66,38 +70,6 @@ private theorem active_mul_nonneg (hw : 0 ≤ w) (ha : 0 < w → 0 ≤ a) : 0 �
   · simp [← h]
   · exact mul_nonneg h.le (ha h)
 
-private theorem active_mul_eq_zero (hw : 0 ≤ w) (ha : 0 < w → a = 0) : w * a = 0 := by
-  rcases hw.eq_or_lt with h | h
-  · simp [← h]
-  · simp [ha h]
-
-/-- Only the summands with positive weight contribute to the zero test. -/
-private theorem mixture_eq_zero_iff (hw₀ : 0 ≤ w) (hw₁ : w ≤ 1)
-    (ha : 0 < w → 0 ≤ a) (hb : w < 1 → 0 ≤ b) :
-    w * a + (1 - w) * b = 0 ↔ (0 < w → a = 0) ∧ (w < 1 → b = 0) := by
-  have hA := active_mul_nonneg hw₀ ha
-  have hB := active_mul_nonneg (sub_nonneg.mpr hw₁) (fun h => hb (sub_pos.mp h))
-  constructor
-  · intro h
-    have hza : w * a = 0 := by linarith only [h, hA, hB]
-    have hzb : (1 - w) * b = 0 := by linarith only [h, hA, hB]
-    exact ⟨fun hw => (mul_eq_zero.mp hza).resolve_left hw.ne',
-      fun hw => (mul_eq_zero.mp hzb).resolve_left (sub_pos.mpr hw).ne'⟩
-  · rintro ⟨hA, hB⟩
-    rw [active_mul_eq_zero hw₀ hA,
-      active_mul_eq_zero (sub_nonneg.mpr hw₁) (fun h => hB (sub_pos.mp h)), add_zero]
-
-/-- The unit test is the zero test applied to the deficits from one. -/
-private theorem mixture_eq_one_iff (hw₀ : 0 ≤ w) (hw₁ : w ≤ 1)
-    (ha : 0 < w → a ≤ 1) (hb : w < 1 → b ≤ 1) :
-    w * a + (1 - w) * b = 1 ↔ (0 < w → a = 1) ∧ (w < 1 → b = 1) := by
-  have h :
-      w * a + (1 - w) * b = 1 ↔ w * (1 - a) + (1 - w) * (1 - b) = 0 := by
-    constructor <;> intro h <;> linarith only [h]
-  rw [h, mixture_eq_zero_iff hw₀ hw₁ (fun hw => sub_nonneg.mpr (ha hw))
-    (fun hw => sub_nonneg.mpr (hb hw))]
-  simp only [sub_eq_zero, eq_comm (a := (1 : ℚ))]
-
 end Mixture
 
 section Subtraction
@@ -105,43 +77,119 @@ section Subtraction
 variable {G : Type*} [Sub G] {q w : ℚ}
 variable {χ : G → unitary (Plane q)} {σ : G → ℚ}
 
-private theorem kernel_eq_mixture (x y : G) :
-    kernel χ σ w x y =
-      w * ((1 + (χ (x - y)).val.re) / 2) + (1 - w) * ((1 + σ (x - y)) / 2) := by
-  unfold kernel
-  ring
-
-/-- Zero requires minus one at the difference in each positively weighted reading. -/
+/-- Under the no-cancellation product condition, every nonzero weighted reading
+equals minus one at a zero. Both weight endpoints satisfy the product condition. -/
 theorem kernel_eq_zero_iff {G : Type*} [Sub G] {q w : ℚ}
+    {χ : G → unitary (Plane q)} {σ : G → ℚ} (x y : G)
+    (hcancel : 0 ≤ (w * (1 + (χ (x - y)).val.re)) *
+      ((1 - w) * (1 + σ (x - y)))) :
+    kernel χ σ w x y = 0 ↔
+      (w ≠ 0 → (χ (x - y)).val.re = -1) ∧ (w ≠ 1 → σ (x - y) = -1) := by
+  let A := w * (1 + (χ (x - y)).val.re)
+  let B := (1 - w) * (1 + σ (x - y))
+  have hsum : 2 * kernel χ σ w x y = A + B := by
+    dsimp [kernel, A, B]
+    ring
+  change 0 ≤ A * B at hcancel
+  constructor
+  · intro hK
+    have hs : A + B = 0 := by rw [hK] at hsum; linarith only [hsum]
+    have hBA : B = -A := by linarith only [hs]
+    rw [hBA] at hcancel
+    have hA : A = 0 := by
+      have hAA : A * A = 0 := by nlinarith only [hcancel, sq_nonneg A]
+      exact (mul_eq_zero.mp hAA).elim id id
+    have hB : B = 0 := by linarith only [hs, hA]
+    change w * (1 + (χ (x - y)).val.re) = 0 at hA
+    change (1 - w) * (1 + σ (x - y)) = 0 at hB
+    refine ⟨fun hw => ?_, fun hw => ?_⟩
+    · have ha := (mul_eq_zero.mp hA).resolve_left hw
+      linarith only [ha]
+    · have hc : 1 - w ≠ 0 := sub_ne_zero.mpr hw.symm
+      have hb := (mul_eq_zero.mp hB).resolve_left hc
+      linarith only [hb]
+  · rintro ⟨ha, hb⟩
+    have hA : A = 0 := by
+      by_cases hw : w = 0
+      · simp [A, hw]
+      · simp [A, ha hw]
+    have hB : B = 0 := by
+      by_cases hw : w = 1
+      · simp [B, hw]
+      · simp [B, hb hw]
+    linarith only [hsum, hA, hB]
+
+/-- The original positive-weight zero criterion follows from the product condition. -/
+theorem kernel_eq_zero_iff_of_active_bounds {G : Type*} [Sub G] {q w : ℚ}
     {χ : G → unitary (Plane q)} {σ : G → ℚ}
     (hw₀ : 0 ≤ w) (hw₁ : w ≤ 1) (x y : G)
     (hχ : 0 < w → -1 ≤ (χ (x - y)).val.re) (hσ : w < 1 → -1 ≤ σ (x - y)) :
     kernel χ σ w x y = 0 ↔
       (0 < w → (χ (x - y)).val.re = -1) ∧ (w < 1 → σ (x - y) = -1) := by
-  rw [kernel_eq_mixture, mixture_eq_zero_iff hw₀ hw₁
-    (fun hw => by linarith only [hχ hw]) (fun hw => by linarith only [hσ hw])]
-  have reading (t : ℚ) : (1 + t) / 2 = 0 ↔ t = -1 := by
-    constructor <;> intro h <;> linarith only [h]
-  simp only [reading]
+  have hA : 0 ≤ w * (1 + (χ (x - y)).val.re) :=
+    active_mul_nonneg hw₀ (fun hw => by linarith only [hχ hw])
+  have hB : 0 ≤ (1 - w) * (1 + σ (x - y)) :=
+    active_mul_nonneg (sub_nonneg.mpr hw₁)
+      (fun hw => by linarith only [hσ (sub_pos.mp hw)])
+  rw [kernel_eq_zero_iff x y (mul_nonneg hA hB)]
+  constructor
+  · rintro ⟨ha, hb⟩
+    exact ⟨fun hw => ha hw.ne', fun hw => hb (ne_of_lt hw)⟩
+  · rintro ⟨ha, hb⟩
+    exact ⟨fun hw => ha (lt_of_le_of_ne hw₀ hw.symm),
+      fun hw => hb (lt_of_le_of_ne hw₁ hw)⟩
 
-/-- Pointwise upper bounds on the active readings suffice for the unit level set. -/
+/-- The unit level set uses the public zero theorem on the negated readings. -/
 private theorem kernel_eq_one_iff (hw₀ : 0 ≤ w) (hw₁ : w ≤ 1) (x y : G)
     (hχ : 0 < w → (χ (x - y)).val.re ≤ 1) (hσ : w < 1 → σ (x - y) ≤ 1) :
     kernel χ σ w x y = 1 ↔
       (0 < w → (χ (x - y)).val.re = 1) ∧ (w < 1 → σ (x - y) = 1) := by
-  rw [kernel_eq_mixture, mixture_eq_one_iff hw₀ hw₁
-    (fun hw => by linarith only [hχ hw]) (fun hw => by linarith only [hσ hw])]
-  have reading (t : ℚ) : (1 + t) / 2 = 1 ↔ t = 1 := by
-    constructor <;> intro h <;> linarith only [h]
-  simp only [reading]
+  have hA : 0 ≤ w * (1 + (-χ (x - y)).val.re) := by
+    apply active_mul_nonneg hw₀
+    intro hw
+    change 0 ≤ 1 + -(χ (x - y)).val.re
+    linarith only [hχ hw]
+  have hB : 0 ≤ (1 - w) * (1 + -σ (x - y)) := by
+    apply active_mul_nonneg (sub_nonneg.mpr hw₁)
+    intro hw
+    linarith only [hσ (sub_pos.mp hw)]
+  have hz := kernel_eq_zero_iff (χ := fun g => -χ g)
+    (σ := fun g => -σ g) (w := w) x y (mul_nonneg hA hB)
+  have hcomp : kernel (fun g => -χ g) (fun g => -σ g) w x y =
+      1 - kernel χ σ w x y := by
+    unfold kernel
+    change (1 + w * -(χ (x - y)).val.re + (1 - w) * -σ (x - y)) / 2 =
+      1 - (1 + w * (χ (x - y)).val.re + (1 - w) * σ (x - y)) / 2
+    ring
+  constructor
+  · intro h
+    have hn : kernel (fun g => -χ g) (fun g => -σ g) w x y = 0 := by
+      rw [hcomp, h]
+      norm_num
+    obtain ⟨hp, hs⟩ := hz.mp hn
+    refine ⟨fun hw => ?_, fun hw => ?_⟩
+    · have ht := hp hw.ne'
+      change -(χ (x - y)).val.re = -1 at ht
+      linarith only [ht]
+    · have ht := hs (ne_of_lt hw)
+      change -σ (x - y) = -1 at ht
+      linarith only [ht]
+  · rintro ⟨hp, hs⟩
+    have hn : kernel (fun g => -χ g) (fun g => -σ g) w x y = 0 := by
+      apply hz.mpr
+      refine ⟨fun hw => ?_, fun hw => ?_⟩
+      · change -(χ (x - y)).val.re = -1
+        rw [hp (lt_of_le_of_ne hw₀ hw.symm)]
+      · rw [hs (lt_of_le_of_ne hw₁ hw)]
+    rw [hcomp] at hn
+    linarith only [hn]
 
-private theorem kernel_apply (x y : G)
+private theorem weighted_subtraction_of_subtraction (x y : G)
     (hχ : w ≠ 0 → (χ (x - y)).val.re = (χ x / χ y).val.re)
     (hσ : w ≠ 1 → σ (x - y) = σ x * σ y) :
-    kernel χ σ w x y =
-      (1 + w * ((χ x).val.re * (χ y).val.re + q * (χ x).val.im * (χ y).val.im) +
-        (1 - w) * (σ x * σ y)) / 2 := by
-  unfold kernel
+    w * (χ (x - y)).val.re + (1 - w) * σ (x - y) =
+      w * ((χ x).val.re * (χ y).val.re + q * (χ x).val.im * (χ y).val.im) +
+        (1 - w) * (σ x * σ y) := by
   have hp : w * (χ (x - y)).val.re =
       w * ((χ x).val.re * (χ y).val.re + q * (χ x).val.im * (χ y).val.im) := by
     by_cases hw : w = 0
@@ -153,17 +201,29 @@ private theorem kernel_apply (x y : G)
     · rw [hσ hw]
   rw [hp, hs]
 
-/-- The four entries of the weighted diagonal give the kernel on each sample pair. -/
+private theorem kernel_apply (x y : G)
+    (H : w * (χ (x - y)).val.re + (1 - w) * σ (x - y) =
+      w * ((χ x).val.re * (χ y).val.re + q * (χ x).val.im * (χ y).val.im) +
+        (1 - w) * (σ x * σ y)) :
+    kernel χ σ w x y =
+      (1 + w * ((χ x).val.re * (χ y).val.re + q * (χ x).val.im * (χ y).val.im) +
+        (1 - w) * (σ x * σ y)) / 2 := by
+  unfold kernel
+  linarith only [H]
+
+/-- The single weighted subtraction law gives the four-feature factorization. -/
 private theorem kernel_factor {ι : Type*} (v : ι → G)
-    (hχ : w ≠ 0 → ∀ i j, (χ (v i - v j)).val.re = (χ (v i) / χ (v j)).val.re)
-    (hσ : w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j)) :
+    (H : ∀ i j,
+      w * (χ (v i - v j)).val.re + (1 - w) * σ (v i - v j) =
+        w * ((χ (v i)).val.re * (χ (v j)).val.re +
+          q * (χ (v i)).val.im * (χ (v j)).val.im) +
+        (1 - w) * (σ (v i) * σ (v j))) :
     let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
     (Matrix.of fun i j => (kernel χ σ w (v i) (v j) : ℝ)) =
       F * Matrix.diagonal (featureWeights q w) * Fᵀ := by
   dsimp only
   ext i j
-  rw [Matrix.of_apply, kernel_apply (v i) (v j) (fun hw => hχ hw i j)
-    (fun hw => hσ hw i j), Matrix.mul_apply]
+  rw [Matrix.of_apply, kernel_apply (v i) (v j) (H i j), Matrix.mul_apply]
   simp only [Matrix.mul_diagonal, Matrix.transpose_apply, Matrix.of_apply, Fin.sum_univ_succ,
     Finset.univ_eq_empty, Finset.sum_empty, sampleFeatures, featureWeights,
     Matrix.cons_val_zero, Matrix.cons_val_succ]
@@ -285,8 +345,11 @@ With nonnegative weights on nonzero columns it is the dimension of the active co
 theorem rank_eq_finrank_activeFeatures {G ι : Type*} [Sub G] [Fintype ι]
     {q w : ℚ} {χ : G → unitary (Plane q)} {σ : G → ℚ}
     (v : ι → G)
-    (hχ : w ≠ 0 → ∀ i j, (χ (v i - v j)).val.re = (χ (v i) / χ (v j)).val.re)
-    (hσ : w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j)) :
+    (H : ∀ i j,
+      w * (χ (v i - v j)).val.re + (1 - w) * σ (v i - v j) =
+        w * ((χ (v i)).val.re * (χ (v j)).val.re +
+          q * (χ (v i)).val.im * (χ (v j)).val.im) +
+        (1 - w) * (σ (v i) * σ (v j))) :
     let M := Matrix.of fun i j => (kernel χ σ w (v i) (v j) : ℝ)
     let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
     let D := Matrix.diagonal (featureWeights q w)
@@ -297,7 +360,7 @@ theorem rank_eq_finrank_activeFeatures {G ι : Type*} [Sub G] [Fintype ι]
         M.rank = Module.finrank ℝ
           (Submodule.span ℝ (activeFeatures (sampleFeatures χ σ v) (featureWeights q w)))) := by
   dsimp only
-  rw [kernel_factor v hχ hσ]
+  rw [kernel_factor v H]
   refine ⟨rank_eq_finrank_image_sub_radical _ _, fun hc => ?_⟩
   rw [diagonal_eq_sqrt_gram _ _ hc, Matrix.rank_self_mul_transpose,
     Matrix.rank_eq_finrank_span_cols]
@@ -310,8 +373,11 @@ feature image exactly when the kernel matrix is PSD. -/
 theorem kernel_gram {G ι : Type*} [Sub G] [Fintype ι]
     {q w : ℚ} {χ : G → unitary (Plane q)} {σ : G → ℚ}
     (v : ι → G)
-    (hχ : w ≠ 0 → ∀ i j, (χ (v i - v j)).val.re = (χ (v i) / χ (v j)).val.re)
-    (hσ : w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j)) :
+    (H : ∀ i j,
+      w * (χ (v i - v j)).val.re + (1 - w) * σ (v i - v j) =
+        w * ((χ (v i)).val.re * (χ (v j)).val.re +
+          q * (χ (v i)).val.im * (χ (v j)).val.im) +
+        (1 - w) * (σ (v i) * σ (v j))) :
     let M := Matrix.of fun i j => (kernel χ σ w (v i) (v j) : ℝ)
     let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
     let D := Matrix.diagonal (featureWeights q w)
@@ -320,7 +386,7 @@ theorem kernel_gram {G ι : Type*} [Sub G] [Fintype ι]
       (M.PosSemidef ↔ ∀ y : U, 0 ≤ y.val ⬝ᵥ (D *ᵥ y.val)) ∧
       ((∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) → M.PosSemidef) := by
   dsimp only
-  rw [kernel_factor v hχ hσ]
+  rw [kernel_factor v H]
   refine ⟨?_, diagonal_posSemidef_iff _ _, fun hc => ?_⟩
   · let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
     let D := Matrix.diagonal (featureWeights q w)
@@ -331,57 +397,127 @@ theorem kernel_gram {G ι : Type*} [Sub G] [Fintype ι]
       Matrix.posSemidef_self_mul_conjTranspose
         (Matrix.of fun i k => Real.sqrt (featureWeights q w k) * sampleFeatures χ σ v k i)
 
+/-- The separate active subtraction laws imply the weighted rank theorem. -/
+theorem rank_eq_finrank_activeFeatures_of_subtraction {G ι : Type*} [Sub G] [Fintype ι]
+    {q w : ℚ} {χ : G → unitary (Plane q)} {σ : G → ℚ}
+    (v : ι → G)
+    (hχ : w ≠ 0 → ∀ i j, (χ (v i - v j)).val.re = (χ (v i) / χ (v j)).val.re)
+    (hσ : w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j)) :
+    let M := Matrix.of fun i j => (kernel χ σ w (v i) (v j) : ℝ)
+    let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
+    let D := Matrix.diagonal (featureWeights q w)
+    let U := LinearMap.range Fᵀ.mulVecLin
+    let R := LinearMap.ker ((D.toBilin'.restrict U).flip)
+    M.rank = Module.finrank ℝ U - Module.finrank ℝ R ∧
+      ((∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) →
+        M.rank = Module.finrank ℝ
+          (Submodule.span ℝ (activeFeatures (sampleFeatures χ σ v) (featureWeights q w)))) := by
+  exact rank_eq_finrank_activeFeatures v (fun i j =>
+    weighted_subtraction_of_subtraction (v i) (v j)
+      (fun hw => hχ hw i j) (fun hw => hσ hw i j))
+
+/-- The separate active subtraction laws imply the weighted Gram theorem. -/
+theorem kernel_gram_of_subtraction {G ι : Type*} [Sub G] [Fintype ι]
+    {q w : ℚ} {χ : G → unitary (Plane q)} {σ : G → ℚ}
+    (v : ι → G)
+    (hχ : w ≠ 0 → ∀ i j, (χ (v i - v j)).val.re = (χ (v i) / χ (v j)).val.re)
+    (hσ : w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j)) :
+    let M := Matrix.of fun i j => (kernel χ σ w (v i) (v j) : ℝ)
+    let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
+    let D := Matrix.diagonal (featureWeights q w)
+    let U := LinearMap.range Fᵀ.mulVecLin
+    M.rank ≤ 4 ∧
+      (M.PosSemidef ↔ ∀ y : U, 0 ≤ y.val ⬝ᵥ (D *ᵥ y.val)) ∧
+      ((∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) → M.PosSemidef) := by
+  exact kernel_gram v (fun i j =>
+    weighted_subtraction_of_subtraction (v i) (v j)
+      (fun hw => hχ hw i j) (fun hw => hσ hw i j))
+
+
+
 end Subtraction
 
 variable {G : Type*} [AddGroup G] {q w : ℚ}
 variable {χ : G → unitary (Plane q)} {σ : G → ℚ}
 
-private theorem sign_bound_of_normalized (hσ : ∀ x y, σ (x - y) = σ x * σ y)
-    (hσ₀ : σ 0 = 1) (g : G) : |σ g| ≤ 1 := by
-  have hsq : σ g ^ 2 = 1 := by simpa only [sub_self, hσ₀, pow_two] using (hσ g g).symm
-  rw [abs_le]
-  constructor <;> nlinarith only [hsq]
-
-/-- With active subtraction laws, the only remaining tests are sign normalization and separation
-by the active readings. A singular phase parameter is allowed via its real part. -/
+/-- With the weighted subtraction law and nonnegative weights on active coordinates,
+the remaining tests are sign normalization and separation by the active readings. -/
 theorem isGramKernel_iff {G : Type*} [AddGroup G] {q w : ℚ}
     {χ : G → unitary (Plane q)} {σ : G → ℚ}
     (hw₀ : 0 ≤ w) (hw₁ : w ≤ 1) (hq : 0 < w → ∀ g, (χ g).val.im ≠ 0 → 0 ≤ q)
-    (hχ : 0 < w → ∀ x y, (χ (x - y)).val.re = (χ x / χ y).val.re)
-    (hσ : w < 1 → ∀ x y, σ (x - y) = σ x * σ y) :
+    (H : ∀ x y,
+      w * (χ (x - y)).val.re + (1 - w) * σ (x - y) =
+        w * ((χ x).val.re * (χ y).val.re + q * (χ x).val.im * (χ y).val.im) +
+          (1 - w) * (σ x * σ y)) :
     IsGramKernel 4 (kernel χ σ w) ↔
       (w < 1 → σ 0 = 1) ∧
       ∀ g, (0 < w → (χ g).val.re = 1) → (w < 1 → σ g = 1) → g = 0 := by
-  have hphase₀ (hw : 0 < w) : (χ 0).val.re = 1 := by
-    simpa [QuadraticAlgebra.re_one] using hχ hw 0 0
-  have hdiag : kernel χ σ w 0 0 = 1 ↔ (w < 1 → σ 0 = 1) := by
-    have hp : w * ((χ 0).val.re - 1) = 0 :=
-      active_mul_eq_zero hw₀ (fun hw => by rw [hphase₀ hw, sub_self])
-    have hdiag' : kernel χ σ w 0 0 = 1 ↔ (1 - w) * (σ 0 - 1) = 0 := by
-      simp only [kernel, sub_self]
-      constructor <;> intro h <;> linarith only [h, hp]
-    rw [hdiag']
-    constructor
-    · intro h hs
-      exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left (sub_pos.mpr hs).ne')
-    · intro h
-      exact active_mul_eq_zero (sub_nonneg.mpr hw₁) (fun hs => sub_eq_zero.mpr (h (sub_pos.mp hs)))
   have hphaseBounds (hw : 0 < w) (g : G) : |(χ g).val.re| ≤ 1 := by
     by_cases him : (χ g).val.im = 0
     · have hn : (χ g).val.re ^ 2 = 1 := by simpa [him] using plane_norm (χ g)
       rw [abs_le]
       constructor <;> nlinarith only [hn]
     · exact plane_re_bound (hq hw g him) (χ g)
+  have hself (g : G) :
+      w * (χ 0).val.re + (1 - w) * σ 0 =
+        w + (1 - w) * (σ g * σ g) := by
+    have hu : (χ g).val.re * (χ g).val.re +
+        q * (χ g).val.im * (χ g).val.im = 1 := by
+      nlinarith only [plane_norm (χ g)]
+    simpa only [sub_self, hu, mul_one] using H g g
+  have hdiag : kernel χ σ w 0 0 = 1 ↔ (w < 1 → σ 0 = 1) := by
+    constructor
+    · intro hk hs
+      have hc : 0 < 1 - w := sub_pos.mpr hs
+      have hn : w * (χ 0).val.re + (1 - w) * σ 0 = 1 := by
+        have hk' := hk
+        simp only [kernel, sub_self] at hk'
+        linarith only [hk']
+      have hz : (1 - w) * (σ 0 * σ 0 - 1) = 0 := by
+        nlinarith only [hn, hself 0]
+      have hsquare : σ 0 * σ 0 = 1 :=
+        sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left hc.ne')
+      have hprod : (σ 0 - 1) * (σ 0 + 1) = 0 := by
+        nlinarith only [hsquare]
+      rcases mul_eq_zero.mp hprod with hpos | hneg
+      · exact sub_eq_zero.mp hpos
+      · have hsneg : σ 0 = -1 := by linarith only [hneg]
+        have hu : 0 ≤ w * (1 - (χ 0).val.re) :=
+          active_mul_nonneg hw₀
+            (fun hw => sub_nonneg.mpr (abs_le.mp (hphaseBounds hw 0)).2)
+        rw [hsneg] at hn
+        nlinarith only [hn, hu, hc]
+    · intro hs0
+      have hweighted_square : (1 - w) * (σ 0 * σ 0) = 1 - w := by
+        by_cases hw : w = 1
+        · simp [hw]
+        · rw [hs0 (lt_of_le_of_ne hw₁ hw)]
+          ring
+      have hn : w * (χ 0).val.re + (1 - w) * σ 0 = 1 := by
+        calc
+          w * (χ 0).val.re + (1 - w) * σ 0 =
+              w + (1 - w) * (σ 0 * σ 0) := hself 0
+          _ = 1 := by rw [hweighted_square]; ring
+      simp only [kernel, sub_self]
+      linarith only [hn]
+  have hsignBounds (hσ₀ : w < 1 → σ 0 = 1)
+      (hs : w < 1) (g : G) : |σ g| ≤ 1 := by
+    have hn := hdiag.mpr hσ₀
+    simp only [kernel, sub_self] at hn
+    have hz : (1 - w) * (σ g * σ g - 1) = 0 := by
+      nlinarith only [hn, hself g]
+    have hsquare : σ g * σ g = 1 :=
+      sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left (sub_pos.mpr hs).ne')
+    rw [abs_le]
+    constructor <;> nlinarith only [hsquare]
   have hlevels (hσ₀ : w < 1 → σ 0 = 1) (x y : G) :
       kernel χ σ w x y = 1 ↔
         (0 < w → (χ (x - y)).val.re = 1) ∧ (w < 1 → σ (x - y) = 1) :=
     kernel_eq_one_iff hw₀ hw₁ x y
       (fun hw => (abs_le.mp (hphaseBounds hw (x - y))).2)
-      (fun hs => (abs_le.mp (sign_bound_of_normalized (hσ hs) (hσ₀ hs) (x - y))).2)
+      (fun hs => (abs_le.mp (hsignBounds hσ₀ hs (x - y))).2)
   have hgram {ι : Type} [Fintype ι] (v : ι → G) :=
-    kernel_gram v
-      (fun hw i j => hχ (lt_of_le_of_ne hw₀ hw.symm) (v i) (v j))
-      (fun hw i j => hσ (lt_of_le_of_ne hw₁ hw) (v i) (v j))
+    kernel_gram v (fun i j => H (v i) (v j))
   have hweights {ι : Type} (v : ι → G)
       (k : Fin 4) (hf : sampleFeatures χ σ v k ≠ 0) : 0 ≤ featureWeights q w k := by
     have hwR : 0 ≤ (w : ℝ) := by exact_mod_cast hw₀
@@ -418,14 +554,12 @@ theorem isGramKernel_iff {G : Type*} [AddGroup G] {q w : ℚ}
       psd := fun _ v => (hgram v).2.2 (hweights v)
       rank := fun _ v => (hgram v).1 }
     · intro x y
-      have happly (x y : G) := kernel_apply x y
-        (fun hw => hχ (lt_of_le_of_ne hw₀ hw.symm) x y)
-        (fun hw => hσ (lt_of_le_of_ne hw₁ hw) x y)
+      have happly (x y : G) := kernel_apply x y (H x y)
       rw [happly x y, happly y x]
       ring
     · intro x y
       have hχb (hw : 0 < w) := abs_le.mp (hphaseBounds hw (x - y))
-      have hσb (hs : w < 1) := abs_le.mp (sign_bound_of_normalized (hσ hs) (hσ₀ hs) (x - y))
+      have hσb (hs : w < 1) := abs_le.mp (hsignBounds hσ₀ hs (x - y))
       have hsw := sub_nonneg.mpr hw₁
       have hpl := active_mul_nonneg hw₀ (fun hw => sub_nonneg.mpr (hχb hw).1)
       have hpu := active_mul_nonneg hw₀ (fun hw => sub_nonneg.mpr (hχb hw).2)
@@ -437,5 +571,203 @@ theorem isGramKernel_iff {G : Type*} [AddGroup G] {q w : ℚ}
       · linarith only [hpu, hsu]
     · obtain ⟨hphase, hsign⟩ := (hlevels hσ₀ x y).mp h
       exact sub_eq_zero.mp (hseparates (x - y) hphase hsign)
+
+/-- The original active subtraction hypotheses imply the weighted whole-carrier theorem. -/
+theorem isGramKernel_iff_of_subtraction {G : Type*} [AddGroup G] {q w : ℚ}
+    {χ : G → unitary (Plane q)} {σ : G → ℚ}
+    (hw₀ : 0 ≤ w) (hw₁ : w ≤ 1) (hq : 0 < w → ∀ g, (χ g).val.im ≠ 0 → 0 ≤ q)
+    (hχ : 0 < w → ∀ x y, (χ (x - y)).val.re = (χ x / χ y).val.re)
+    (hσ : w < 1 → ∀ x y, σ (x - y) = σ x * σ y) :
+    IsGramKernel 4 (kernel χ σ w) ↔
+      (w < 1 → σ 0 = 1) ∧
+      ∀ g, (0 < w → (χ g).val.re = 1) → (w < 1 → σ g = 1) → g = 0 := by
+  exact isGramKernel_iff hw₀ hw₁ hq (fun x y =>
+    weighted_subtraction_of_subtraction x y
+      (fun hw => hχ (lt_of_le_of_ne hw₀ hw.symm) x y)
+      (fun hw => hσ (lt_of_le_of_ne hw₁ hw) x y))
+
+/-- The four unscaled feature coordinates at a carrier point. -/
+@[expose] def featureRow {G : Type*} {q : ℚ}
+    (χ : G → unitary (Plane q)) (σ : G → ℚ) (g : G) : Fin 4 → ℝ :=
+  fun k => sampleFeatures χ σ (fun x : G => x) k g
+
+/-- The actual span of the carrier's feature rows. -/
+def featureSpan {G : Type*} {q : ℚ}
+    (χ : G → unitary (Plane q)) (σ : G → ℚ) : Submodule ℝ (Fin 4 → ℝ) :=
+  Submodule.span ℝ (Set.range (featureRow χ σ))
+
+/-- The signed quadratic form whose restriction governs sample positivity. -/
+@[expose] noncomputable def weightedSquare (q w : ℚ) (z : Fin 4 → ℝ) : ℝ :=
+  z ⬝ᵥ (Matrix.diagonal (featureWeights q w) *ᵥ z)
+
+private theorem sampled_mulVec_eq_sum {G ι : Type*} [Fintype ι] {q : ℚ}
+    (χ : G → unitary (Plane q)) (σ : G → ℚ) (v : ι → G) (c : ι → ℝ) :
+    (Matrix.of fun i k => sampleFeatures χ σ v k i)ᵀ *ᵥ c =
+      ∑ i, c i • featureRow χ σ (v i) := by
+  ext k
+  simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Matrix.of_apply,
+    Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  apply Finset.sum_congr rfl
+  intro i _
+  change sampleFeatures χ σ v k i * c i = c i * sampleFeatures χ σ v k i
+  exact mul_comm _ _
+
+private theorem sampled_image_mem_span {G ι : Type*} [Fintype ι] {q : ℚ}
+    (χ : G → unitary (Plane q)) (σ : G → ℚ) (v : ι → G)
+    (z : LinearMap.range (Matrix.of fun i k => sampleFeatures χ σ v k i)ᵀ.mulVecLin) :
+    (z : Fin 4 → ℝ) ∈ featureSpan χ σ := by
+  obtain ⟨c, hc⟩ := z.property
+  change (Matrix.of fun i k => sampleFeatures χ σ v k i)ᵀ *ᵥ c = z.val at hc
+  rw [← hc, sampled_mulVec_eq_sum]
+  exact Submodule.sum_mem _ fun i _ =>
+    Submodule.smul_mem _ (c i) (Submodule.subset_span ⟨v i, rfl⟩)
+
+/-- Testing the signed form on the whole feature span is equivalent to testing
+positive semidefiniteness on every finite sample. -/
+private theorem all_samples_psd_iff_span {G : Type*} [Sub G] {q w : ℚ}
+    {χ : G → unitary (Plane q)} {σ : G → ℚ}
+    (H : ∀ x y,
+      w * (χ (x - y)).val.re + (1 - w) * σ (x - y) =
+        w * ((χ x).val.re * (χ y).val.re + q * (χ x).val.im * (χ y).val.im) +
+          (1 - w) * (σ x * σ y)) :
+    (∀ n (v : Fin n → G),
+      (Matrix.of fun i j => (kernel χ σ w (v i) (v j) : ℝ)).PosSemidef) ↔
+      ∀ z : featureSpan χ σ, 0 ≤ weightedSquare q w z.val := by
+  classical
+  constructor
+  · intro hall z
+    have hz : z.val ∈ Submodule.span ℝ (featureRow χ σ '' Set.univ) := by
+      simpa only [Set.image_univ, featureSpan] using z.property
+    obtain ⟨t, _, c, hc⟩ := (Submodule.mem_span_image_iff_exists_fun ℝ).mp hz
+    let v : t → G := fun i => i.val
+    let e : t ≃ Fin (Fintype.card t) := Fintype.equivFin t
+    have hp := (hall (Fintype.card t) (fun i => v (e.symm i))).submatrix e
+    have hfinite :
+        (Matrix.of fun i j : t => (kernel χ σ w (v i) (v j) : ℝ)).PosSemidef := by
+      simpa only [Matrix.submatrix, Matrix.of_apply, Equiv.symm_apply_apply] using hp
+    have hrepr :
+        (Matrix.of fun i k => sampleFeatures χ σ v k i)ᵀ.mulVecLin c = z.val := by
+      change (Matrix.of fun i k => sampleFeatures χ σ v k i)ᵀ *ᵥ c = z.val
+      exact (sampled_mulVec_eq_sum χ σ v c).trans hc
+    exact ((kernel_gram v (fun i j => H (v i) (v j))).2.1.mp hfinite)
+      ⟨z.val, ⟨c, hrepr⟩⟩
+  · intro hspan n v
+    apply ((kernel_gram v (fun i j => H (v i) (v j))).2.1).mpr
+    intro z
+    change 0 ≤ weightedSquare q w z.val
+    exact hspan ⟨z.val, sampled_image_mem_span χ σ v z⟩
+
+private theorem kernel_eq_feature_pairing {G : Type*} [Sub G] {q w : ℚ}
+    {χ : G → unitary (Plane q)} {σ : G → ℚ}
+    (H : ∀ x y,
+      w * (χ (x - y)).val.re + (1 - w) * σ (x - y) =
+        w * ((χ x).val.re * (χ y).val.re + q * (χ x).val.im * (χ y).val.im) +
+          (1 - w) * (σ x * σ y)) (x y : G) :
+    (kernel χ σ w x y : ℝ) =
+      featureRow χ σ x ⬝ᵥ (Matrix.diagonal (featureWeights q w) *ᵥ featureRow χ σ y) := by
+  rw [kernel_apply x y (H x y)]
+  simp only [dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_succ,
+    Finset.univ_eq_empty, Finset.sum_empty, featureRow, sampleFeatures, featureWeights,
+    Matrix.cons_val_zero, Matrix.cons_val_succ]
+  push_cast
+  ring
+
+private theorem kernel_symmetric_of_weighted {G : Type*} [Sub G] {q w : ℚ}
+    {χ : G → unitary (Plane q)} {σ : G → ℚ}
+    (H : ∀ x y,
+      w * (χ (x - y)).val.re + (1 - w) * σ (x - y) =
+        w * ((χ x).val.re * (χ y).val.re + q * (χ x).val.im * (χ y).val.im) +
+          (1 - w) * (σ x * σ y)) (x y : G) :
+    kernel χ σ w x y = kernel χ σ w y x := by
+  rw [kernel_apply x y (H x y), kernel_apply y x (H y x)]
+  ring
+
+/-- With unit diagonal, signed feature distance is twice the overlap deficit. -/
+private theorem weightedSquare_sub_features {G : Type*} [AddGroup G] {q w : ℚ}
+    {χ : G → unitary (Plane q)} {σ : G → ℚ}
+    (H : ∀ x y,
+      w * (χ (x - y)).val.re + (1 - w) * σ (x - y) =
+        w * ((χ x).val.re * (χ y).val.re + q * (χ x).val.im * (χ y).val.im) +
+          (1 - w) * (σ x * σ y))
+    (hN : w * (χ 0).val.re + (1 - w) * σ 0 = 1) (x y : G) :
+    weightedSquare q w (featureRow χ σ x - featureRow χ σ y) =
+      2 * (1 - (kernel χ σ w x y : ℝ)) := by
+  have hn (g : G) : kernel χ σ w g g = 1 := by
+    simp only [kernel, sub_self]
+    linarith only [hN]
+  simp only [weightedSquare, Matrix.mulVec_sub, sub_dotProduct, dotProduct_sub]
+  rw [← kernel_eq_feature_pairing H x x, ← kernel_eq_feature_pairing H x y,
+    ← kernel_eq_feature_pairing H y x, ← kernel_eq_feature_pairing H y y,
+    hn x, hn y, kernel_symmetric_of_weighted H y x]
+  push_cast
+  ring
+
+/-- For arbitrary signed coefficients, normalization, positivity on the actual
+feature span, the lower overlap bound, and trivial null distance give the exact
+whole-carrier criterion. Positivity itself supplies the upper overlap bound. -/
+theorem isGramKernel_iff_span {G : Type*} [AddGroup G] {q w : ℚ}
+    {χ : G → unitary (Plane q)} {σ : G → ℚ}
+    (H : ∀ x y,
+      w * (χ (x - y)).val.re + (1 - w) * σ (x - y) =
+        w * ((χ x).val.re * (χ y).val.re + q * (χ x).val.im * (χ y).val.im) +
+          (1 - w) * (σ x * σ y)) :
+    IsGramKernel 4 (kernel χ σ w) ↔
+      (w * (χ 0).val.re + (1 - w) * σ 0 = 1) ∧
+      (∀ z : featureSpan χ σ, 0 ≤ weightedSquare q w z.val) ∧
+      (∀ g, -1 ≤ w * (χ g).val.re + (1 - w) * σ g) ∧
+      (∀ g, weightedSquare q w (featureRow χ σ g - featureRow χ σ 0) = 0 → g = 0) := by
+  constructor
+  · intro hK
+    have hN : w * (χ 0).val.re + (1 - w) * σ 0 = 1 := by
+      have h := hK.normalized 0
+      simp only [kernel, sub_self] at h
+      linarith only [h]
+    refine ⟨hN, (all_samples_psd_iff_span H).mp hK.psd, ?_, ?_⟩
+    · intro g
+      have h := (hK.bounds g 0).1
+      simp only [kernel, sub_zero] at h
+      linarith only [h]
+    · intro g hzero
+      have hd := weightedSquare_sub_features H hN g 0
+      have hreal : (kernel χ σ w g 0 : ℝ) = 1 := by
+        linarith only [hd, hzero]
+      have hrat : kernel χ σ w g 0 = 1 := by exact_mod_cast hreal
+      exact hK.separates g 0 hrat
+  · rintro ⟨hN, hspan, hlower, hseparates⟩
+    refine {
+      symmetric := kernel_symmetric_of_weighted H
+      translate := fun x y a => by simp only [kernel, add_sub_add_right_eq_sub]
+      normalized := ?_
+      bounds := ?_
+      separates := ?_
+      psd := (all_samples_psd_iff_span H).mpr hspan
+      rank := fun n v => (kernel_gram v (fun i j => H (v i) (v j))).1 }
+    · intro x
+      simp only [kernel, sub_self]
+      linarith only [hN]
+    · intro x y
+      constructor
+      · have h := hlower (x - y)
+        unfold kernel
+        linarith only [h]
+      · have hx : featureRow χ σ x ∈ featureSpan χ σ :=
+          Submodule.subset_span ⟨x, rfl⟩
+        have hy : featureRow χ σ y ∈ featureSpan χ σ :=
+          Submodule.subset_span ⟨y, rfl⟩
+        have hp := hspan ⟨featureRow χ σ x - featureRow χ σ y,
+          Submodule.sub_mem _ hx hy⟩
+        have hd := weightedSquare_sub_features H hN x y
+        have hreal : (kernel χ σ w x y : ℝ) ≤ 1 := by
+          linarith only [hp, hd]
+        exact_mod_cast hreal
+    · intro x y hxy
+      apply sub_eq_zero.mp
+      apply hseparates (x - y)
+      have hz : kernel χ σ w (x - y) 0 = 1 := by
+        simpa only [kernel, sub_zero] using hxy
+      rw [weightedSquare_sub_features H hN (x - y) 0, hz]
+      norm_num
+
+
 
 end Omega.Geometry.FixedCarrierGramRank.CharacterGram
