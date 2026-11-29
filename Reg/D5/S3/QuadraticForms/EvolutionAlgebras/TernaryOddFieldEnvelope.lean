@@ -25,7 +25,11 @@ set_option linter.checkUnivs false in
 abbrev Inputs :=
   Σ (K : Type k) (V : Type v) (field : Field K) (group : AddCommGroup V)
     (module : @Module K V field.toSemiring group.toAddCommMonoid)
-    (_ : @Product K V field group module), V
+    (_ : by
+      letI := field
+      letI := group
+      letI := module
+      exact V →ₗ[K] V →ₗ[K] V), V
 
 abbrev signature : Signature :=
   Reg.Support.UniverseSingleReadout.signature Inputs.{k,v} (fun p => p.2.1) (fun p => p.2.1)
@@ -41,9 +45,9 @@ The altered premise becomes reflexive even for a noncommutative product. -/
 def envelopeLaw (r : Realization signature.{k,v}) : Prop :=
   ∀ {K : Type k} {V : Type v} [field : Field K] [group : AddCommGroup V]
     [module : Module K V] (_two : (2 : K) ≠ 0) (_width : (4 : Cardinal) ≤ Cardinal.mk K)
-    (μ : Product K V) (_hdim : Module.finrank K V = 3),
+    (μ : V →ₗ[K] V →ₗ[K] V) (_hdim : Module.finrank K V = 3),
     (∀ x y, r.readout () ⟨K, V, field, group, module, μ, x⟩ y = μ y x) →
-    ∃ (ν : Product K (Fin 5 → K)) (f : V →ₗ[K] (Fin 5 → K)),
+    ∃ (ν : (Fin 5 → K) →ₗ[K] (Fin 5 → K) →ₗ[K] (Fin 5 → K)) (f : V →ₗ[K] (Fin 5 → K)),
       Module.finrank K (Fin 5 → K) = 5 ∧ IsEvolutionAlgebra ν ∧
       (∀ i j : Fin 5, i ≠ j →
         ν (Pi.basisFun K (Fin 5) i) (Pi.basisFun K (Fin 5) j) = 0) ∧
@@ -67,7 +71,7 @@ private def coordEquiv : Coordinates.{v} ≃ₗ[Scalars.{k}] (Fin 3 → Scalars.
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private def asymmetric : Product Scalars.{k} Coordinates.{v} :=
+private def asymmetric : Coordinates.{v} →ₗ[Scalars.{k}] Coordinates.{v} →ₗ[Scalars.{k}] Coordinates.{v} :=
   ((LinearMap.proj (0 : Fin 3)).comp coordEquiv.{k,v}.toLinearMap).smulRight LinearMap.id
 
 private theorem reversed_law : ¬ arena.{k,v}.Law reversed.{k,v} := by

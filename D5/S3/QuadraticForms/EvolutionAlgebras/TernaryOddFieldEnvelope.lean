@@ -450,7 +450,7 @@ private theorem slot_covers (i j : Fin 3) :
     ∃ k : Fin 6, (left k = i ∧ right k = j) ∨ (left k = j ∧ right k = i) := by
   fin_cases i <;> fin_cases j <;> decide
 
-abbrev Product (K A : Type*) [Field K] [AddCommGroup A] [Module K A] :=
+private abbrev Product (K A : Type*) [Field K] [AddCommGroup A] [Module K A] :=
   A →ₗ[K] A →ₗ[K] A
 
 private theorem realizeEnvelope (μ : Product K (Vec K 3))
@@ -557,8 +557,8 @@ characteristic or characteristic zero with at least four elements embeds in a
 five-dimensional evolution algebra. The image contains the span of all target products. -/
 theorem five_dimensional_envelope (two : (2 : K) ≠ 0)
     (width : (4 : Cardinal) ≤ Cardinal.mk K)
-    (μ : Product K V) (hdim : Module.finrank K V = 3) (comm : ∀ x y, μ x y = μ y x) :
-    ∃ (ν : Product K (Fin 5 → K)) (f : V →ₗ[K] (Fin 5 → K)),
+    (μ : V →ₗ[K] V →ₗ[K] V) (hdim : Module.finrank K V = 3) (comm : ∀ x y, μ x y = μ y x) :
+    ∃ (ν : (Fin 5 → K) →ₗ[K] (Fin 5 → K) →ₗ[K] (Fin 5 → K)) (f : V →ₗ[K] (Fin 5 → K)),
       Module.finrank K (Fin 5 → K) = 5 ∧ IsEvolutionAlgebra ν ∧
       (∀ i j : Fin 5, i ≠ j →
         ν (Pi.basisFun K (Fin 5) i) (Pi.basisFun K (Fin 5) j) = 0) ∧

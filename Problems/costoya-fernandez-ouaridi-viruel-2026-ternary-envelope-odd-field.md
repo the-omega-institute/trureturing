@@ -80,3 +80,11 @@ construction gives the matching upper bound. This is a literature consequence.
 
 Theorem-level nonattainment of six in dimension three under the stated field
 hypotheses.
+
+## ASSUMED-UNVERIFIED
+
+Publication priority for the universal five-dimensional bound over fields with
+$2\ne 0$ and $4\le |K|$ remains unverified. The bounded literature search found
+related Veronese-section and generic rank results and found no exact universal
+bound in this field and product range.
+[Preregistration and source search](https://github.com/the-omega-institute/trureturing/issues/35603)
