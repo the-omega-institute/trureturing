@@ -129,8 +129,9 @@ private abbrev arena : Arena where
   signature := signature.{u, v}
   Law R := ∀ {A : Type u} {X : Type v} (G : Omega.AddGroup A) (_ : G.Laws)
     (move : X → A → X) (f g : X → A) (_ : Reads G move g) (x : X) (a : A),
-    (g (move x a) = f x ↔ a = G.add (G.neg (g x)) (f x)) ∧
-      (move x a = R.readout () ⟨A, X, G, move, f, g⟩ x ↔ a = G.add (G.neg (g x)) (f x))
+    Omega.And (Omega.Iff (g (move x a) = f x) (a = G.add (G.neg (g x)) (f x)))
+      (Omega.Iff (move x a = R.readout () ⟨A, X, G, move, f, g⟩ x)
+        (a = G.add (G.neg (g x)) (f x)))
 
 private theorem fails : ¬ arena.{u, v}.Law unchanged := by
   intro h
