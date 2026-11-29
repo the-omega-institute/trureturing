@@ -321,6 +321,27 @@ class ProgressTest(unittest.TestCase):
               self.assertRaisesRegex(ValueError, "incomplete report compiler prerequisites")):
             progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, {})
 
+    def test_changed_compiler_digest_replaces_only_the_selected_local_outputs(self):
+        row = dict(self.compiler["shards"]["D5.A"], version=self.compiler["version"], sha256="e" * 64)
+        installed = {"D5.A": "0" * 64}
+        destination = self.root / progress.PROJECT_BUILD
+        previous = destination / "lib/lean/D5/A.olean"
+        sibling = destination / "lib/lean/D5/B.olean"
+        previous.parent.mkdir(parents=True)
+        previous.write_bytes(b"previous")
+        sibling.write_bytes(b"sibling")
+
+        def restore(*_):
+            self.assertFalse(previous.exists())
+            previous.write_bytes(b"replacement")
+            return {"D5.A"}
+
+        with patch.object(progress, "restore_artifacts", side_effect=restore):
+            progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, installed)
+        self.assertEqual(installed, {"D5.A": row["sha256"]})
+        self.assertEqual(previous.read_bytes(), b"replacement")
+        self.assertEqual(sibling.read_bytes(), b"sibling")
+
     def test_canonical_publication_takes_over_between_ready_batches(self):
         layout = self.prepare(1)
         for terminal, index in (("success", None), (None, self.compiler)):
