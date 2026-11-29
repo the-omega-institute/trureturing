@@ -6,7 +6,6 @@
    utility: none
    digest: Finite Wilson reflection positivity on an open time interval and spatial torus. -/
 
-import OmegaBuild.Commands
 import D5.S3.Weil.Probability.FiniteGaussianSchoenberg
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.InnerProductSpace.Defs
@@ -18,8 +17,6 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 A real Gram expansion gives reflection positivity of the finite Wilson pairing after the
 crossing links are fixed to one and the observables are averaged over the cut gauges.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -6,9 +6,8 @@
    utility: none
    digest: Exact planar Z₂ Wilson-loop area law on open cubical boxes. -/
 
-import OmegaBuild.Commands
 import D5.S3.StatisticalMechanics.ZTwoHighTemperatureExpansion
-import OmegaMath.Topology.CubicalBox
+import D5.S3.Topology.CubicalChains.CubicalBox
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -18,8 +17,6 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 The mod-two plaquette expansion and injectivity of the open planar boundary give
 the exact normalized Wilson-loop expectation for every real coupling.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

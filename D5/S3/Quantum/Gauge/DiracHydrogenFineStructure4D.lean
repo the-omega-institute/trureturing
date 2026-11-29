@@ -6,8 +6,7 @@
    utility: none
    digest: Runge–Lenz symmetry, circular Dirac radial states and Sommerfeld energy coefficients. -/
 
-import OmegaBuild.Commands
-import OmegaMath.Geometry.OrthogonalFourSplit
+import D5.S3.Geometry.Orthogonality.OrthogonalFourSplit
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -22,8 +21,6 @@ import Mathlib.Tactic.Ring
 /-! Hydrogen shell counts, explicit radial solutions and the fine-structure expansion.
 The concrete orthogonal split uses two copies of the oriented cross-product Lie algebra,
 with the inverse coordinates given by the sum and difference of the two factors. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

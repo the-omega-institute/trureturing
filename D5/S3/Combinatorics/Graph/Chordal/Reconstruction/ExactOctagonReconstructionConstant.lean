@@ -6,15 +6,12 @@
    utility: none
    digest: Exact regular octagon reconstruction and strict finite-graph unattainability. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.Octagon.BinaryFlow
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.Octagon.Gap
-import OmegaMath.Combinatorics.Graph.ChordalScalarFit
-import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
+import D5.S3.Combinatorics.Graph.Chordal.ChordalScalarFit
+import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 
 /-! # Exact chordal reconstruction in the regular octagon plane -/
-
-compile_only_with_mathlib
 
 namespace OctagonReconstruction
 

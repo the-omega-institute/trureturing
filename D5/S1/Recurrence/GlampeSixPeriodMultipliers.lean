@@ -6,7 +6,6 @@
    utility: none
    digest: Scaled six-period recurrences admit exactly the multipliers congruent to one mod six. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.LinearRecurrence
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Data.Int.Cast.Lemmas
@@ -16,8 +15,6 @@ import Mathlib.Tactic.IntervalCases
 The multiplier question of Glampe et al., arXiv:2610.15131v1, equation (10),
 for the integer recurrence with seeds `(1, 0)` and coefficients `(t, -t²)`.
 -/
-
-compile_only_with_mathlib
 
 namespace D5.S1.Recurrence.GlampeSixPeriodMultipliers
 

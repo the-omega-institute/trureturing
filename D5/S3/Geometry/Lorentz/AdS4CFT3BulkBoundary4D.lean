@@ -6,15 +6,12 @@
    utility: none
    digest: Anti-de Sitter geometry, real indicial roots and scalar kernels. -/
 
-import OmegaBuild.Commands
-import OmegaMath.Geometry.OrthogonalMatrixGenerators
-import OmegaMath.Analysis.ConformalHalfSpaceKernel
+import D5.S3.Geometry.Orthogonality.OrthogonalMatrixGenerators
+import D5.S3.Analysis.ConformalHalfSpaceKernel
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-! The ambient quadric, its Poincare chart and scalar fields in four dimensions. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

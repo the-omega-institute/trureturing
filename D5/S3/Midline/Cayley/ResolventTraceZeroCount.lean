@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -27,8 +26,6 @@ public import Lean.Elab.Tactic.Omega
 A Rolle induction bounds stationary points of a polynomial ratio and
 recovers a polynomial from its leading coefficients and sampled logarithmic derivatives.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

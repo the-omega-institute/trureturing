@@ -6,12 +6,9 @@
    utility: none
    digest: The optimal norm of a left inverse of the regular octagon facet embedding. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.Octagon.Plane
 
 /-! # Projections from the four-facet sup space -/
-
-compile_only_with_mathlib
 
 namespace OctagonReconstruction
 

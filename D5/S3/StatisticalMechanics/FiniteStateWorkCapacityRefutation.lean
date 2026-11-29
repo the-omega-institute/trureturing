@@ -10,11 +10,8 @@ module
 
 public import D5.S3.StatisticalMechanics.FiniteStateWorkPathBound
 import all D5.S3.StatisticalMechanics.FiniteStateWorkPathBound
-import OmegaBuild.Commands
 
 /-! Work capacity and fixed finite-time engines in Merhav's model. -/
-
-compile_only_with_mathlib
 
 public section
 

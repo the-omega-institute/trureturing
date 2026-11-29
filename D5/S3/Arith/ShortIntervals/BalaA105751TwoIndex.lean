@@ -17,7 +17,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-!
 # Two-index gcd bound for Bala's sequence
@@ -27,8 +26,6 @@ from one to the given endpoint. The real part supplies the common content at
 the first index. The short interval between the two indices controls the
 remaining gcd.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

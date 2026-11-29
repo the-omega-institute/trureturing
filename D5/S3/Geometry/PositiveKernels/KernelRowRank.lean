@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
 import D5.S3.Quantum.TensorNetworks.BridgeGraph.QuantumMaxFlowBound
@@ -32,8 +31,6 @@ The positivity field may have nontrivial star.
 The universal right-null-vector law holds exactly when the sampled matrix and its
 transpose have the same kernel and every outside column is in the sampled range.
 -/
-
-compile_only_with_mathlib
 
 public section
 

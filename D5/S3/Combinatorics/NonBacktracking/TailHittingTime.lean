@@ -6,13 +6,10 @@
    utility: none
    digest: Equality of the two vertex Kemeny constants forces locally uniform positive return times. -/
 
-import OmegaBuild.Commands
 import D5.S3.Estimation.SequentialDecisionRisk.FiniteMarkovEverHit
 import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Combinatorics.SimpleGraph.Matching
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-
-compile_only_with_mathlib
 
 open scoped BigOperators Topology Classical
 open Filter Matrix
