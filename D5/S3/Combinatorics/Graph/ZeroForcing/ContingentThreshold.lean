@@ -184,7 +184,7 @@ theorem critical_edges_fort_minimality (W : Finset V) (hW : W.Nonempty) :
     rw [heq]
     simp
 
-private theorem closure_complement_fort (S : Finset V)
+theorem closure_complement_fort (S : Finset V)
     (hz : ¬ IsZeroForcing G (S : Set V)) :
     ∃ W : Finset V, IsFort G W ∧ Disjoint S W := by
   classical
