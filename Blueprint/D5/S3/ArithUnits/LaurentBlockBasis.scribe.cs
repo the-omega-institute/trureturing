@@ -1,6 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra;
+namespace StrataLint.Scribe.Blueprint.D5.S3.ArithUnits;
 
 internal sealed class LaurentBlockBasisDocument : IScribeDocumentDefinition
 {
