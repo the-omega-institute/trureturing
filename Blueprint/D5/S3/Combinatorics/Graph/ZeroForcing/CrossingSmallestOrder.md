@@ -16,7 +16,19 @@ Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/CrossingSmallestOrder.cla
 
 For a fixed order n: for every two trees T₁, T₂ on n vertices, with any leaf counts, there is an integer l with 1 ≤ l ≤ n such that Z_c(T₁, i) ≤ Z_c(T₂, i) for 1 ≤ i ≤ l and Z_c(T₂, i) ≤ Z_c(T₁, i) for l + 1 ≤ i ≤ n. This is Problem 5.3 of S. Mukherjee and P. Ray, On the connected zero forcing polynomial of finite trees (arXiv:2611.10985), restricted to one order; the full assertion is its conjunction over all orders.
 
-**Theorem 1.2 (Exactly the orders up to three).**
+**Theorem 1.2 (Coefficient invariance).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/CrossingSmallestOrder.coefficient_iso`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroForcing/CrossingSmallestOrder.coefficient_iso` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Isomorphic finite graphs have equal connected zero forcing coefficients at every cardinality. Relabelling gives a bijection between the corresponding initial vertex subsets and transports both connectivity and forcing.
+
+**Theorem 1.3 (Exactly the orders up to three).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/CrossingSmallestOrder.result`
 
@@ -35,5 +47,6 @@ Connected zero forcing coefficients are invariant under graph isomorphism, since
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/CrossingSmallestOrder.claimAt`
+- Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/CrossingSmallestOrder.coefficient_iso`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/CrossingSmallestOrder.result`
 - Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/StarConnectedForcing](StarConnectedForcing.md)
