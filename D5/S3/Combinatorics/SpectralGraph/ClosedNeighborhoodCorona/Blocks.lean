@@ -11,7 +11,6 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 
-import OmegaBuild.Commands
 
 /-! # Closed-neighborhood corona blocks
 
@@ -20,8 +19,6 @@ For normalized Laplacian applications, Sason et al. use
 This gives an isolated vertex a zero row and column.
 See [equations (2.16)–(2.18)](https://arxiv.org/html/2412.20775v6#S2.E16).
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

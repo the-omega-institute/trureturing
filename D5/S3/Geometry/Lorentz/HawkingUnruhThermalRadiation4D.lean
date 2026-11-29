@@ -6,7 +6,6 @@
    utility: none
    digest: Horizon periodicity, thermal spectra, and Schwarzschild evaporation entropy. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -18,8 +17,6 @@ import D5.S3.Quantum.Analysis.NullConeGravity.NullModularKMSUniqueness
 
 /-! In geometric units, the Euclidean horizon circle fixes the period and the
 thermal flux gives a finite evaporation time with a positive entropy gain. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

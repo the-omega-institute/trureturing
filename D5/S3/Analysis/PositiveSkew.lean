@@ -6,13 +6,10 @@
    utility: none
    digest: Signed positivity for a skew-adjoint element gives a contractive positive defect and an inverse identity for the sum of its defect root and the identity. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.NormNum
-
-compile_only_with_mathlib
 
 /-!
 Omega original.

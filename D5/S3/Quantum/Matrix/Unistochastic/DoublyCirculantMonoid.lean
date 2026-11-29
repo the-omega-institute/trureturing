@@ -6,11 +6,8 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/Matrix/Unistochastic/DoublyCirculantMonoid.claim; result=D5/S3/Quantum/Matrix/Unistochastic/DoublyCirculantMonoid.result; claim=D5/S3/Quantum/Matrix/Unistochastic/DoublyCirculantMonoid.claim
    digest: The doubly circulant unistochastic set fails closure under squaring. -/
 import D5.S3.Quantum.Matrix.CirculantUnitaryLiftRefutation
-import OmegaBuild.Commands
 
 /-! # Failure of doubly circulant unistochastic closure -/
-
-compile_only_with_mathlib
 
 noncomputable section
 

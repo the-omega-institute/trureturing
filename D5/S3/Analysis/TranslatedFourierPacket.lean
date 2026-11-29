@@ -6,7 +6,6 @@
    utility: none
    digest: Pairing growth and Fourier norm invariance for translations of compact packets. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Fourier.FourierTransform
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -18,8 +17,6 @@ Omega original.
 Pairing growth and Fourier norm invariance for translations of compact packets.
 A logistic change of coordinates transfers power singularities to this setting.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

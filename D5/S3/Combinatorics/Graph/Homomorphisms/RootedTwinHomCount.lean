@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Logic.Embedding.Set
 public import Mathlib.Order.RelIso.Basic
@@ -25,8 +24,6 @@ whose root images are respectively an in-neighbour and an out-neighbour of that
 image. Asymmetry makes these two classes disjoint. This is the rooted counting
 step in Proposition 5.2 of He, Mani, Nie, Tung and Wei, arXiv:2512.11222.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

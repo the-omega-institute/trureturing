@@ -6,13 +6,10 @@
    utility: none
    digest: Gradient and cycle energies on a tetrahedron -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

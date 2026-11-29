@@ -12,14 +12,11 @@ public import D5.S3.Arith.Lattices.Counting.ShiftedBallCount
 public import Mathlib.RingTheory.PowerSeries.Expand
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import OmegaBuild.Commands
 
 /-! The diamond theta series is given in N. J. A. Sloane, *Theta series and magic
 numbers for diamond and certain ionic crystal structures*, J. Math. Phys. 28 (1987),
 1653–1657, DOI 10.1063/1.527472. OEIS A005926 attributes the summatory conjecture to
 Vaclav Kotesovec (November 26, 2026). -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

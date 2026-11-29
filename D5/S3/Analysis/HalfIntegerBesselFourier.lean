@@ -6,7 +6,6 @@
    utility: none
    digest: The elementary half-integer Bessel correction in modular coordinates. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.LogisticCoordinate
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
@@ -25,8 +24,6 @@ The elementary half-integer Bessel correction in modular coordinates.
 The separate roots of the two logistic coordinates give a single-valued
 holomorphic continuation and a quantitative double Fourier estimate.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

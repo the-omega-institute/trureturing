@@ -6,10 +6,7 @@
    utility: none
    digest: Projection, normalization, and symmetrization of finite real graph chains. -/
 
-import OmegaBuild.Commands
 import D5.S3.Topology.GraphChains.FiniteGraphChainNorm
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

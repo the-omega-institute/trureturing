@@ -6,7 +6,6 @@
    utility: none
    digest: The cubic Bose integral is a sum of positive exponential moments. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -21,8 +20,6 @@ Omega original.
 The cubic Bose integral is a sum of positive exponential moments. Subtracting a
 rescaled Bose integrand gives the cubic Fermi integral on the same half-line.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

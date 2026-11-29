@@ -6,7 +6,6 @@
    utility: none
    digest: Planar Gaussian integration in complex coordinates and integrability of finite products. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Analysis.Normed.Operator.LinearIsometry
@@ -16,8 +15,6 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-! Omega original.
 Planar Gaussian integration in complex coordinates and integrability of finite products. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

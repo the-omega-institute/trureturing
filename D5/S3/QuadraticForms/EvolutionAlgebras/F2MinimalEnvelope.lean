@@ -18,15 +18,12 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.FinCases
-import OmegaBuild.Commands
 
 /-! The two-dimensional case over the two-element field of Costoya, Fernández
 Ouaridi and Viruel, Question 5.8 (arXiv:2609.32784v1). Their Theorems 2.1 and
 3.5 supply the general existence and dimension bound. Existence here uses
 `EvolutionEnvelopeBound.coordinateEnvelope` with one added coordinate. Over the
 two-element field, the three nonzero coordinate restrictions force all diagonal weights. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -6,7 +6,6 @@
    utility: none
    digest: Real block matrices for complex linear maps and their determinant. -/
 
-import OmegaBuild.Commands
 import Mathlib.Basic.Complex.BigOperators
 import Mathlib.LinearAlgebra.Matrix.Reindex
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
@@ -15,8 +14,6 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 /-! Omega original.
 
 Real block matrices for complex linear maps and their determinant. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

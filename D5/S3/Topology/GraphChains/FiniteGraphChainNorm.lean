@@ -6,12 +6,9 @@
    utility: none
    digest: The bounded-cochain dual norm on finite real graph chains and its rooted cycle-space realization. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Tactic.Linarith
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

@@ -22,8 +22,6 @@ column has likelihood one and weight zero.  Reconstruction identities retain
 zero columns and zero overlaps in the exact common-input product capacity.
 -/
 
-compile_only_with_mathlib
-
 @[expose] public section
 
 set_option autoImplicit false

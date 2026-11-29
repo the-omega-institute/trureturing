@@ -6,11 +6,8 @@
    utility: none
    digest: Face energy bounds for four Hilbert candidates at low radius. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.HilbertTetrahedronGeometryContacts
 import D5.S3.Combinatorics.Graph.Chordal.HilbertGeometry.HilbertTetrahedronGeometryRows
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

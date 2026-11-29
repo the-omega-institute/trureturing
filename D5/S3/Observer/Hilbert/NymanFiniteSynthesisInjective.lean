@@ -6,12 +6,9 @@
    utility: none
    digest: Reciprocal integer cells recover every coefficient of finite Nyman synthesis. -/
 
-import OmegaBuild.Commands
 import D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance
 
 /-! Finite fractional-reciprocal synthesis is injective by recovery on reciprocal integer cells. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

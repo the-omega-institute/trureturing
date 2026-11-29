@@ -6,7 +6,6 @@
    utility: none
    digest: Charging ordered pairs to their endpoints. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Indicator
@@ -18,8 +17,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-! # Charging ordered pairs to their endpoints -/
-
-compile_only_with_mathlib
 
 open scoped BigOperators
 

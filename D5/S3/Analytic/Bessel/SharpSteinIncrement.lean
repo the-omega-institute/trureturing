@@ -6,11 +6,8 @@
    utility: none
    digest: Exact Bessel indicator increment factor and unique maximizing index. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analytic.BesselRedheffer.Series
 import Mathlib.Analysis.SpecificLimits.Normed
-
-compile_only_with_mathlib
 
 namespace D5.Analytic.Bessel.SharpSteinIncrement
 

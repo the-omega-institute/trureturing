@@ -6,11 +6,8 @@
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/Chordal/Reconstruction/ChordalBanachExactStrata.not_subtwo_finite_group; premises=D5/S3/Combinatorics/Graph/Chordal/ChordalEightVertex.exists_nonunit_residual
    digest: The eight-vertex split-graph certificate gives a residual of at least two in its bi-invariant Cayley metric. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ChordalEightVertex
 import D5.S3.Combinatorics.Graph.CayleyGraphs.GroupWordMetric
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

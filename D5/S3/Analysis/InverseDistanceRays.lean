@@ -6,15 +6,12 @@
    utility: none
    digest: The inverse-distance gradient along a ray and its leading coefficient at infinity. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.InverseDistanceThree
 
 /-! Omega original.
 
 The inverse-distance gradient along a ray and its leading coefficient at infinity.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

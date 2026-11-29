@@ -6,14 +6,11 @@
    utility: none
    digest: The norm estimates for weighted breadth-first sites. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.FiniteHeight.Perturbation
 import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 import Mathlib.Algebra.Module.BigOperators
 
 /-! # Weighted breadth-first sites in a real normed space -/
-
-compile_only_with_mathlib
 
 namespace SimpleGraph.FiniteHeightBanach
 

@@ -6,7 +6,6 @@
    utility: none
    digest: Multiplicity complementation, labelled cyclic moves and directed connectivity. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Basic.Real.Basic
@@ -26,8 +25,6 @@ import Mathlib.Tactic.FieldSimp
 
 
 /-! Multiplicity complementation, labelled cyclic moves and directed connectivity. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

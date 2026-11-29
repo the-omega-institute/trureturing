@@ -6,13 +6,10 @@
    utility: none
    digest: The order-49 Cayley metric converts word-budget obstructions on path powers to metric obstructions. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ChordalPath49
 import D5.S3.Combinatorics.Graph.CayleyGraphs.GroupWordMetric
 import D5.S3.Combinatorics.Graph.Chordal.ChordalBanachLimitTwo
 import Mathlib.Tactic.Abel
-
-compile_only_with_mathlib
 
 /-!
 Omega original.

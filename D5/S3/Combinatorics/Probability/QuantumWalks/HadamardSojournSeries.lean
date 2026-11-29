@@ -15,7 +15,6 @@ import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.RingTheory.PowerSeries.Substitution
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-!
 Omega original.
@@ -24,8 +23,6 @@ The positive-sojourn recurrence for the Hadamard sign coin has a formal-series
 solution obtained from half-line Catalan transfers. The series degree records
 elapsed time and the coefficient polynomial records positive intervals.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

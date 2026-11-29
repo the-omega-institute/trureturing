@@ -5,12 +5,9 @@
    anchors: []
    utility: none
    digest: The traceless fourth-order tensor yields the spherical majorant and its quantitative slack. -/
-import OmegaBuild.Commands
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 
