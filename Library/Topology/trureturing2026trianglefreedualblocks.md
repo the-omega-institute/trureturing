@@ -1570,6 +1570,28 @@ gives original-vertex rigidity in the ambient complex and the
 all-depth lower bound. Gluing PL balls along boundary tetrahedra gives
 a PL ball, so the weak category equals one.
 
-The arbitrary-tree result is a paper proof. Question 6.3 for all
-finite spaces remains open. [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+`CappedConeAttachment` verifies the two colour contractions across
+one simplex gate. `CappedCycleTree.two_cover_of_capped_cycle_gluing`
+checks the cap incidence, passes the two contractions through the
+actual embedded blocks, and gives the depth-two cover.
+`CappedCycleTree.stable_category_two_of_capped_cycle_gluing`
+adds the all-depth lower bound.
+
+The formal construction also allows an interior tetrahedron as the
+gate. `RelativeExteriorCollapse.exists_sequence` checks the relative
+collapse by pairing each maximal exterior face missing its apex with
+its sole strict coface. On the nonentering caps the unique tip edge
+determines the pivot and keeps both faces outside the old complex, the
+core, and the entering facet. The remaining exterior faces use the
+common centre in the gate. Appending the attachment collapses in
+reverse order gives the collapse onto the initial tetrahedron.
+
+`CappedCycleTreeCollapse.contractible_face_order_complex_of_capped_cycle_gluing`
+checks contractibility of the realized face order complex, giving weak
+category one. With an embedded capped-cycle block,
+`CappedCycleTreeCollapse.contractible_order_complex_and_stable_category_two_of_capped_cycle_gluing`
+checks that the order complex is contractible and two is the least
+categorical cover size over all ordinary subdivision depths. This family
+advances Question 6.3 independently of the general finite-space claim,
+which remains open. [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
 [Strong collapses and ordinary subdivisions](https://arxiv.org/abs/0907.2954)

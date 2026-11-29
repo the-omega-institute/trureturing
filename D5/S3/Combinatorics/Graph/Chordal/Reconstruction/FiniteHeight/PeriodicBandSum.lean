@@ -6,7 +6,7 @@
    utility: none
    digest: Telescoping periodic-band inequalities with lighter initial rows. -/
 
-import OmegaMath.Combinatorics.Graph.PeriodicBandCochains
+import D5.S3.Combinatorics.Graph.Chordal.PeriodicBandCochains
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
