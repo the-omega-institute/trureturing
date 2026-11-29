@@ -21,15 +21,15 @@ namespace Reg.D5.S3.QuadraticForms.EvolutionAlgebras.TernaryOddFieldEnvelope
 
 universe k v
 
+private abbrev BilinearProduct (K : Type k) (V : Type v)
+    [Field K] [AddCommGroup V] [Module K V] :=
+  V →ₗ[K] V →ₗ[K] V
+
 set_option linter.checkUnivs false in
 abbrev Inputs :=
   Σ (K : Type k) (V : Type v) (field : Field K) (group : AddCommGroup V)
     (module : @Module K V field.toSemiring group.toAddCommMonoid)
-    (_ : by
-      letI := field
-      letI := group
-      letI := module
-      exact V →ₗ[K] V →ₗ[K] V), V
+    (_ : @BilinearProduct K V field group module), V
 
 abbrev signature : Signature :=
   Reg.Support.UniverseSingleReadout.signature Inputs.{k,v} (fun p => p.2.1) (fun p => p.2.1)
