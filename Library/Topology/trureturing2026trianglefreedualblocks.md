@@ -1483,8 +1483,93 @@ three-candidate and two-exclusion conditions. It gives a unique
 admissible omission for each saturated block and avoids forbidden
 vertices at sensitive blocks. `CappedCycleTwoCentres` checks the
 folds at a long gap and two steps from a sole missing pivot.
+`TwoCentreProtectedInterval` and `TwoCentreIntervalFolds`
+verify the repeated folds for protected consecutive links and
+for both tips of a missing pivot. `SupportedVertexFold` turns
+dominated deletions into a fence fixing the final support.
+`CappedCycleAssembly` extends the local deletions to a prescribed
+retained face, prunes supports across successive gluings, and contracts
+the region above a set of marks using a categorical support and
+unique cofacets of unhit marks.
 The combination with the block geometry and the full
 arbitrary-gluing chain theorem above are paper proofs. The general
 finite-space Question 6.3 remains open.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
 [Strong collapses](https://arxiv.org/abs/0907.2954)
+
+## Arbitrary trees with tetrahedral gluings
+
+Start with one capped-cycle block. Successively attach capped-cycle
+blocks along available boundary tetrahedra, using fresh vertices off
+each attaching tetrahedron. Each link cycle has length at least six and
+divisible by three. Any bijection of the four attaching vertices is
+allowed. The nonempty face poset of the resulting PL four-ball has a
+categorical lower blue region and a categorical upper red complement.
+Its category equals two after two ordinary barycentric subdivisions,
+its stable category equals two, and its weak category equals one.
+
+Let `R` be the retained complex, `B` the incoming block, and `I` their
+shared tetrahedron. Write `Q = I ∪ {v}` for the incoming facet. Every
+facet has at least two centres, so choose a centre `b` of `Q` in `I`.
+First extend over `Q` as a cone at `b`. Then extend over the union of
+the core of `B` and `Q`, again as a cone at `b`. The shared vertex
+sets at these two steps are `I` and `Q`. The cone trace fixes the old
+labels, and the blue region contracts into the old blue region at
+each step. A new face disjoint from `I` traces to `{b}` in the first
+step and to a face of `{b,v}` in the second. All singletons are blue,
+and `{b,v}` is blue by its first trace `{b}`. Thus every red face
+introduced in these two steps meets `I`.
+
+Next attach the remaining caps at their pivots. A cap face missing
+one tip belongs to the core, and its two-tip edge occurs only in
+that cap. This edge lies outside `Q`. It also lies outside `R`,
+because otherwise it would lie in `I`. Each cap therefore introduces
+exactly the faces containing its two-tip edge. The pivot trace still
+contains the edge and stays outside the preceding complex. These
+faces are red, and every coface of the edge in the enlarged complex
+is contained in the cap.
+
+If `I` is blue, all new bridge and core faces are blue. Each new
+red face lies above one of the new tip edges. Red faces above the
+same edge form an interval with the cap as maximum. Comparisons with
+other red faces are impossible. A red subface of the cap outside
+the interval would be an old red face in `I`, a red bridge or core
+face, or a face containing a different new tip edge. Each interval
+contracts to its maximum and then follows ambient comparisons to
+the endpoint of the old red contraction.
+
+If `I` is red, first handle the caps disjoint from `I` in the same
+way. They contain no old face or red bridge or core face, so their
+red intervals are separate comparison components. On the rest of
+red define three order maps on the same domain. The first raises a
+face containing a new tip edge to its unique cap and fixes the other
+faces. It is increasing since every coface of a raised face goes to
+the same cap. Every new image face now meets `I`. The second map
+intersects each new image with `I`, keeping old faces fixed. The
+third map sends each new input to `I`, keeping old faces fixed again.
+For a comparison from old to new, the old face is in `I` by
+freshness and is contained in the intersection. Comparisons between
+new inputs are preserved by intersection or by the common value
+`I`. The first map is above the inclusion and the second map is
+below both the first and the third. The third lands in the old red
+region, which is categorical. This gives the red contraction for
+the enlarged complex.
+
+In the initial block the core is blue. The red intervals above
+distinct tip edges have no comparisons between them. The ambient face
+poset is connected by comparisons because the core is a cone, each
+cap meets it, and each attachment meets the preceding complex in
+`I`. This permits all component endpoints to move to one point.
+The categorical partition gives the claimed upper bound by the
+double subdivision theorem. Each generating facet has five vertices
+and remains maximal under the gluings. A centre can avoid any other
+centre in a cap and any given link vertex in a core facet. The two
+incident core facets separate a link from other link vertices, and
+the three caps containing it omit all three centres in turn. This
+gives original-vertex rigidity in the ambient complex and the
+all-depth lower bound. Gluing PL balls along boundary tetrahedra gives
+a PL ball, so the weak category equals one.
+
+The arbitrary-tree result is a paper proof. Question 6.3 for all
+finite spaces remains open. [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+[Strong collapses and ordinary subdivisions](https://arxiv.org/abs/0907.2954)
