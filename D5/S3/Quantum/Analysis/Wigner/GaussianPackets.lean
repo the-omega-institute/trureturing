@@ -167,29 +167,39 @@ theorem integrable_cross_integrand (a b : ℝ) (z : ℝ × ℝ) :
 /-- The pointwise kernel of a vector in position coordinates. -/
 def pureKernel (ψ : ℝ → ℂ) (xy : ℝ × ℝ) : ℂ := ψ xy.1 * conj (ψ xy.2)
 
-theorem wigner_packet_sum {ι : Type*} [Fintype ι] (a : ι → ℝ) (r : ℝ) (z : ℝ × ℝ) :
-    wigner (pureKernel (fun x => (r * ∑ i, packet (a i) x : ℝ))) z =
-      (r : ℂ) ^ 2 * ∑ i, ∑ j, wigner (crossKernel (a i) (a j)) z := by
-  classical
-  have expansion (u : ℝ) :
+private theorem packet_sum_integrand_expand {ι : Type*} [Fintype ι]
+    (a : ι → ℝ) (r : ℝ) (z : ℝ × ℝ) (u : ℝ) :
       Complex.exp (Complex.I * (z.2 : ℂ) * u) *
         pureKernel (fun x => (r * ∑ i, packet (a i) x : ℝ))
           (z.1 - u / 2, z.1 + u / 2) =
         (r : ℂ) ^ 2 * ∑ i, ∑ j, Complex.exp (Complex.I * (z.2 : ℂ) * u) *
           crossKernel (a i) (a j) (z.1 - u / 2, z.1 + u / 2) := by
-    simp only [pureKernel, Complex.conj_ofReal, crossKernel]
-    push_cast
-    let E := Complex.exp (Complex.I * (z.2 : ℂ) * u)
-    change E * ((r * ∑ i, (packet (a i) (z.1 - u / 2) : ℂ)) *
-      (r * ∑ j, (packet (a j) (z.1 + u / 2) : ℂ))) = _
-    rw [show E * ((r * ∑ i, (packet (a i) (z.1 - u / 2) : ℂ)) *
-        (r * ∑ j, (packet (a j) (z.1 + u / 2) : ℂ))) =
-      (r : ℂ) ^ 2 * (E * ((∑ i, (packet (a i) (z.1 - u / 2) : ℂ)) *
-        (∑ j, (packet (a j) (z.1 + u / 2) : ℂ)))) by ring]
-    simp only [Finset.sum_mul, Finset.mul_sum, E]
-    exact Finset.sum_comm
+  simp only [pureKernel, Complex.conj_ofReal, crossKernel]
+  push_cast
+  let E := Complex.exp (Complex.I * (z.2 : ℂ) * u)
+  change E * ((r * ∑ i, (packet (a i) (z.1 - u / 2) : ℂ)) *
+    (r * ∑ j, (packet (a j) (z.1 + u / 2) : ℂ))) = _
+  rw [show E * ((r * ∑ i, (packet (a i) (z.1 - u / 2) : ℂ)) *
+      (r * ∑ j, (packet (a j) (z.1 + u / 2) : ℂ))) =
+    (r : ℂ) ^ 2 * (E * ((∑ i, (packet (a i) (z.1 - u / 2) : ℂ)) *
+      (∑ j, (packet (a j) (z.1 + u / 2) : ℂ)))) by ring]
+  simp only [Finset.sum_mul, Finset.mul_sum, E]
+  exact Finset.sum_comm
+
+theorem integrable_packet_sum_integrand {ι : Type*} [Fintype ι]
+    (a : ι → ℝ) (r : ℝ) (z : ℝ × ℝ) :
+    Integrable (fun u : ℝ => Complex.exp (Complex.I * (z.2 : ℂ) * u) *
+      pureKernel (fun x => (r * ∑ i, packet (a i) x : ℝ)) (z.1 - u / 2, z.1 + u / 2)) := by
+  simp_rw [packet_sum_integrand_expand]
+  exact (integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
+    integrable_cross_integrand (a i) (a j) z).const_mul _
+
+theorem wigner_packet_sum {ι : Type*} [Fintype ι] (a : ι → ℝ) (r : ℝ) (z : ℝ × ℝ) :
+    wigner (pureKernel (fun x => (r * ∑ i, packet (a i) x : ℝ))) z =
+      (r : ℂ) ^ 2 * ∑ i, ∑ j, wigner (crossKernel (a i) (a j)) z := by
+  classical
   unfold wigner
-  simp_rw [expansion]
+  simp_rw [packet_sum_integrand_expand]
   rw [integral_const_mul, integral_finsetSum _ (fun i _ =>
     integrable_finsetSum _ fun j _ => integrable_cross_integrand (a i) (a j) z)]
   simp_rw [integral_finsetSum Finset.univ (fun j _ => integrable_cross_integrand (a _) (a j) z),

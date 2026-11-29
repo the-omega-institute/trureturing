@@ -41,7 +41,7 @@ private theorem thermalProfile_schwartz {s : ℝ} (hs : 0 < s) :
   congr 2
   ring
 
-/-- The real-quadrature mixture with (k) equally weighted position displacements. -/
+/-- The real-quadrature mixture with k equally weighted position displacements. -/
 def thermalPacketProfile {k : ℕ} (thermal packet : (ℝ × ℝ) → ℝ) (d t : ℝ)
     (z : ℝ × ℝ) : ℝ :=
   let b : Fin (k + 1) → ℝ := Fin.cons 1 (fun _ => 0)
@@ -49,13 +49,105 @@ def thermalPacketProfile {k : ℕ} (thermal packet : (ℝ × ℝ) → ℝ) (d t 
   ∑ i, ((1 - t) * b i + t * c i) *
     Fin.cons (α := fun _ => (ℝ × ℝ) → ℝ) thermal (fun _ => packet) i (z - (d * (i.val : ℝ), 0))
 
-/-- At every mass (Ngeq 1), these kernel transforms admit a translated mixture with exact
+/-- Translate the row and column coordinates of a position kernel by the same amount. -/
+def positionTranslatedKernel (b : ℝ) (K : ℝ × ℝ → ℂ) (xy : ℝ × ℝ) : ℂ :=
+  K (xy.1 - b, xy.2 - b)
+
+private theorem translate_section (b : ℝ) (K : ℝ × ℝ → ℂ) (z : ℝ × ℝ) (u : ℝ) :
+    positionTranslatedKernel b K (z.1 - u / 2, z.1 + u / 2) =
+      K ((z - (b, 0)).1 - u / 2, (z - (b, 0)).1 + u / 2) := by
+  unfold positionTranslatedKernel
+  change K (z.1 - u / 2 - b, z.1 + u / 2 - b) =
+    K (z.1 - b - u / 2, z.1 - b + u / 2)
+  congr 2 <;> ring
+
+private theorem wigner_translate (b : ℝ) (K : ℝ × ℝ → ℂ) (z : ℝ × ℝ) :
+    wigner (positionTranslatedKernel b K) z = wigner K (z - (b, 0)) := by
+  unfold wigner
+  simp only [translate_section, Prod.snd_sub, sub_zero]
+
+private theorem thermal_section_integrable {s : ℝ} (hs : 0 < s) (z : ℝ × ℝ) :
+    Integrable (fun u : ℝ => Complex.exp (Complex.I * (z.2 : ℂ) * u) *
+      thermalKernel s (z.1 - u / 2, z.1 + u / 2)) := by
+  by_contra h
+  have hz := thermalKernel_wigner hs z
+  unfold wigner at hz
+  rw [integral_undef h, mul_zero, eq_comm, Complex.ofReal_eq_zero] at hz
+  unfold thermalProfile at hz
+  exact (show 0 < (Real.pi * s)⁻¹ * Real.exp (-(z.1 ^ 2 + z.2 ^ 2) / s) by positivity).ne' hz
+
+/-- The mixed position kernel for the same affine weights and translations as the real profile. -/
+def thermalPacketKernel {k : ℕ} (s : ℝ) (ψ : ℝ → ℂ) (d t : ℝ)
+    (xy : ℝ × ℝ) : ℂ :=
+  let b : Fin (k + 1) → ℝ := Fin.cons 1 (fun _ => 0)
+  let c : Fin (k + 1) → ℝ := Fin.cons (1 / 2) (fun _ => 1 / (2 * (k : ℝ)))
+  ∑ i, (((1 - t) * b i + t * c i : ℝ) : ℂ) *
+    positionTranslatedKernel (d * (i.val : ℝ))
+      (Fin.cons (α := fun _ => (ℝ × ℝ) → ℂ) (thermalKernel s) (fun _ => pureKernel ψ) i) xy
+
+theorem wigner_thermalPacketKernel {k m : ℕ} {s : ℝ} (hs : 0 < s) (a : Fin m → ℝ)
+    (r d t : ℝ) (z : ℝ × ℝ) :
+    wigner (thermalPacketKernel (k := k) s (packetSum a r) d t) z =
+      (thermalPacketProfile (k := k) (thermalProfile s)
+        (fun w => (wigner (pureKernel (packetSum a r)) w).re) d t z : ℂ) := by
+  classical
+  let K : Fin (k + 1) → ℝ × ℝ → ℂ :=
+    Fin.cons (α := fun _ => ℝ × ℝ → ℂ) (thermalKernel s)
+      (fun _ => pureKernel (packetSum a r))
+  let W : Fin (k + 1) → ℝ × ℝ → ℝ :=
+    Fin.cons (α := fun _ => ℝ × ℝ → ℝ) (thermalProfile s)
+      (fun _ z => (wigner (pureKernel (packetSum a r)) z).re)
+  let shift (i : Fin (k + 1)) := d * (i.val : ℝ)
+  let weight (i : Fin (k + 1)) := (1 - t) * Fin.cons (α := fun _ => ℝ) 1 (fun _ => 0) i +
+    t * Fin.cons (α := fun _ => ℝ) (1 / 2) (fun _ => 1 / (2 * (k : ℝ))) i
+  have hw (i : Fin (k + 1)) (w : ℝ × ℝ) : wigner (K i) w = (W i w : ℂ) := by
+    cases i using Fin.cases with
+    | zero => exact thermalKernel_wigner hs w
+    | succ i => exact (wigner_packet_sum_real a r w).symm
+  have hi (i : Fin (k + 1)) (w : ℝ × ℝ) :
+      Integrable (fun u : ℝ => Complex.exp (Complex.I * (w.2 : ℂ) * u) *
+        K i (w.1 - u / 2, w.1 + u / 2)) := by
+    cases i using Fin.cases with
+    | zero => exact thermal_section_integrable hs w
+    | succ i => exact integrable_packet_sum_integrand a r w
+  let G (i : Fin (k + 1)) (u : ℝ) :=
+    Complex.exp (Complex.I * (z.2 : ℂ) * u) *
+      positionTranslatedKernel (shift i) (K i) (z.1 - u / 2, z.1 + u / 2)
+  have hG (i : Fin (k + 1)) : Integrable (G i) := by
+    have hg (u : ℝ) : G i u =
+        Complex.exp (Complex.I * ((z - (shift i, 0)).2 : ℂ) * u) *
+          K i ((z - (shift i, 0)).1 - u / 2, (z - (shift i, 0)).1 + u / 2) := by
+      unfold G
+      rw [translate_section, Prod.snd_sub, sub_zero]
+    exact (hi i (z - (shift i, 0))).congr (.of_forall fun u => (hg u).symm)
+  have hsum :
+      wigner (thermalPacketKernel (k := k) s (packetSum a r) d t) z =
+        ∑ i, (weight i : ℂ) *
+          wigner (positionTranslatedKernel (shift i) (K i)) z := by
+    have hpt (u : ℝ) : Complex.exp (Complex.I * (z.2 : ℂ) * u) *
+        thermalPacketKernel (k := k) s (packetSum a r) d t (z.1 - u / 2, z.1 + u / 2) =
+          ∑ i, (weight i : ℂ) * G i u := by
+      change Complex.exp (Complex.I * (z.2 : ℂ) * u) * ∑ i,
+          (weight i : ℂ) * positionTranslatedKernel (shift i) (K i)
+            (z.1 - u / 2, z.1 + u / 2) = _
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
+    unfold wigner
+    simp_rw [hpt]
+    rw [integral_finsetSum _ (fun i _ => (hG i).const_mul _)]
+    simp_rw [integral_const_mul]
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _
+  rw [hsum]
+  simp_rw [wigner_translate, hw, ← Complex.ofReal_mul, ← Complex.ofReal_sum]
+  rfl
+
+/-- At every mass N ≥ 1, these kernel transforms admit a translated mixture with exact
 absolute mass and arbitrarily small squared gradient relative to the squared profile. -/
 theorem thermal_packet_exact_profile {N E : ℝ} (hN : 1 ≤ N) (hE : 0 < E) :
     ∃ (s : ℝ) (_ : 1 < s) (m : ℕ) (a : Fin m → ℝ) (r : ℝ) (_ : ‖packetSumVector a r‖ = 1)
       (k : ℕ) (_ : 0 < k) (d : ℝ) (_ : 0 < d) (t : ℝ) (_ : t ∈ Icc (0 : ℝ) 1),
-      let F := thermalPacketProfile (k := k) (thermalProfile s)
-        (fun z => (wigner (pureKernel (packetSum a r)) z).re) d t
+      let F := fun z => (wigner (thermalPacketKernel (k := k) s (packetSum a r) d t) z).re
       (∫ z, ‖F z‖) = N ∧
       0 < (∫ z, (F z) ^ 2) ∧
       (∑ j, ∫ z, (fderiv ℝ F z (quadratureDirections j)) ^ 2) < 2 * E * ∫ z, (F z) ^ 2 := by
@@ -117,7 +209,11 @@ theorem thermal_packet_exact_profile {N E : ℝ} (hN : 1 ≤ N) (hE : 0 < E) :
     apply Finset.sum_congr rfl
     intro i _
     cases i using Fin.cases <;> rfl
-  rw [← ht, ← hp]
-  simpa only [hmix] using hF
+  have hkernel : (fun z => (wigner (thermalPacketKernel (k := k) s (packetSum a r) d t) z).re) =
+      thermalPacketProfile (k := k) T P d t := by
+    funext z
+    rw [wigner_thermalPacketKernel hs', Complex.ofReal_re, ht, hp]
+  rw [hkernel, hmix]
+  exact hF
 
 end D5.S3.Quantum.Analysis.Wigner
