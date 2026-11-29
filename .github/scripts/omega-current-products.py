@@ -13,9 +13,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
-from lean_artifact_inventory import Module, PROJECT_BUILD, required_compiler_paths
+from lean_artifact_inventory import Module, PROJECT_BUILD, compiler_path, required_compiler_paths
 from lean_cache import binary_platform
-from lean_module_shards import pack_shard, restore_shard
+from lean_module_shards import checked_shard_files, pack_shard, restore_shard
 
 
 workers = importlib.import_module("omega-ci-workers")
@@ -58,8 +58,18 @@ def wave_zero(units, batches):
 
 def pack(directory, assigned, identity):
     build = ROOT / PROJECT_BUILD
-    available = {name: module for name, module in assigned.items()
-                 if all((build / path).is_file() for path in required_compiler_paths(name, module))}
+    available = {}
+    for name, module in assigned.items():
+        if not all((build / path).is_file() for path in required_compiler_paths(name, module)):
+            continue
+        try:
+            files, _ = checked_shard_files(ROOT, {name: module}, "compiler", verify_compilers=False)
+        except (OSError, ValueError) as error:
+            print(f"CURRENT_OMEGA_PRODUCT skipped {name}: {error}", file=sys.stderr)
+            continue
+        # The ordinary Lake seed installer leaves the whole bitcode facet to Lake.
+        if compiler_path(name, module, "ir", "bc") not in files[name]:
+            available[name] = module
     if not available:
         return False
     fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
