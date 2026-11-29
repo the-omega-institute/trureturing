@@ -12,7 +12,7 @@ Lean statement: `D5/S3/Analytic/GoldenTomography/FinitePronyFourthMomentRange.fi
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Konrad Schmüdgen (2020). *Ten Lectures on the Moment Problem*. URL: <https://arxiv.org/abs/2008.12698v1>.
+*Acknowledgement.* Konrad Schmüdgen (2020). *Ten Lectures on the Moment Problem*. DOI: [10.48550/arXiv.2008.12698](https://doi.org/10.48550/arXiv.2008.12698). URL: <https://arxiv.org/abs/2008.12698v1>.
 
 *Commentary.*
 
