@@ -16,7 +16,7 @@ internal sealed class PairedDigraphEvolutionAlgebraDocument : IScribeDocumentDef
     private static Formula Op(string name, params Formula[] args) =>
         Apply(Seq(Operatorname, Grp(F.Id(name))), args);
     private static Formula Sub(Formula value, Formula index) => new Formula.Subscript(value, index);
-    private static Formula Sup(Formula value, Formula exponent) => new Formula.Superscript(value, exponent);
+    private static Formula Sup(Formula value, Formula exponent) => Seq(Grp(value), Caret, Grp(exponent));
     private static Formula All(string name, Formula type, Formula body) =>
         new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
     private static Formula Some(string name, Formula type, Formula body) =>
@@ -25,7 +25,6 @@ internal sealed class PairedDigraphEvolutionAlgebraDocument : IScribeDocumentDef
     private static Formula Imp(Formula premise, Formula body) =>
         new Formula.Logic(premise, FormulaLogicOperator.Implies, body);
     private static Formula Compose(Formula left, Formula right) => Seq(left, Sp, Circ, Sp, right);
-    private static Formula Parens(Formula value) => Seq(Open, value, Close);
 
     private static DocumentBlock DescribeStatement(string declaration, string title, Formula formula, string explanation,
         DescribeRole role = DescribeRole.Theorem) =>
@@ -58,7 +57,11 @@ internal sealed class PairedDigraphEvolutionAlgebraDocument : IScribeDocumentDef
         var e = F.Id("e");
         var z = F.Id("z");
         var s = F.Id("s");
-        var groups = Seq(Op("RootsOfUnity", Subtract(m, D(1)), k), Sp, Times, Sp, Op("Aut", Gamma));
+        var scalarGroup = Op("RootsOfUnity", Subtract(m, D(1)), k);
+        var graphGroup = Op("Aut", Gamma);
+        var groups = Seq(scalarGroup, Sp, Times, Sp, graphGroup);
+        var positive = new Formula.Relation(D(0), FormulaRelationOperator.LessThan, m);
+        var atLeastTwo = new Formula.Relation(D(2), FormulaRelationOperator.LessThanOrEqual, m);
         var paired = Op("pair", s);
         var actual = Apply(e, z, s);
         var inverse = Sup(paired, Seq(Minus, D(1)));
@@ -68,9 +71,11 @@ internal sealed class PairedDigraphEvolutionAlgebraDocument : IScribeDocumentDef
                 Equal(Apply(f, Apply(b, i)), Multiply(Apply(a, i), Apply(b, Apply(p, i))))))));
         var leftProduct = Equal(Apply(product, Op("const", Sub(e, v))),
             Add(Add(Sub(e, v), Sub(f, v)), Seq(Sub(Sum, Seq(v, Sp, To, Sp, w)), Sp, Sub(e, w))));
-        var equivalent = Seq(groups, Quad, OversetIsomorphism(), Quad, Sub(Op("Aut", product), k));
-        var coordinateAction = Equal(Apply(actual, x, j), Multiply(z, Apply(x, Apply(inverse, j))));
-        var basisAction = Equal(Apply(actual, Sub(b, i)), Multiply(z, Sub(b, Apply(paired, i))));
+        var equivalent = Seq(e, Colon, Sp, groups, Sp, Sim, Sp, Sub(Op("Aut", product), k));
+        var coordinateAction = All("z", scalarGroup, All("s", graphGroup, All("x", space, All("j", tagged,
+            Equal(Apply(actual, x, j), Multiply(z, Apply(x, Apply(inverse, j))))))));
+        var basisAction = All("z", scalarGroup, All("s", graphGroup, All("i", tagged,
+            Equal(Apply(actual, Sub(b, i)), Multiply(z, Sub(b, Apply(paired, i)))))));
 
         return DocumentDefinition.Create(ScribeNode.Create(Digest, H("The paired digraph m-ary evolution algebra"),
             Blocks(
@@ -86,14 +91,14 @@ internal sealed class PairedDigraphEvolutionAlgebraDocument : IScribeDocumentDef
                     + "incoming coordinates along arrows. The inverse sends (u, v) to (v, u − (I + N)v).",
                     DescribeRole.Definition),
                 DescribeStatement("graphProduct_e", "The first copy",
-                    All("v", vertices, leftProduct),
+                    Imp(positive, All("v", vertices, leftProduct)),
                     "For m > 0, const(eᵥ) is the input tuple with eᵥ in every slot. The sum uses the out-neighbors of v."),
                 DescribeStatement("graphProduct_f", "The second copy",
-                    All("v", vertices, Equal(Apply(product, Op("const", Sub(f, v))), Sub(e, v))),
+                    Imp(positive, All("v", vertices, Equal(Apply(product, Op("const", Sub(f, v))), Sub(e, v)))),
                     "For m > 0, the constant tuple of fᵥ multiplies to its partner eᵥ."),
                 DescribeStatement("graphProduct_mixed", "Mixed basis products vanish",
                     All("t", new Formula.TypeArrow(slots, tagged),
-                        Imp(Some("j", slots, Some("k", slots, NotEqual(Apply(tuple, j), Apply(tuple, k)))),
+                        Imp(Some("j", slots, Some("k", slots, NotEqual(Apply(tuple, j), Apply(tuple, F.Id("k"))))),
                             Equal(Apply(product, Compose(b, tuple)), D(0)))),
                     "Every coordinate has a zero input factor whenever two basis labels differ."),
                 DescribeStatement("graphProduct_symmetric", "Symmetry of the product",
@@ -101,10 +106,11 @@ internal sealed class PairedDigraphEvolutionAlgebraDocument : IScribeDocumentDef
                         Equal(Apply(product, Compose(x, s)), Apply(product, x)))),
                     "Permuting the input slots preserves each coordinate product."),
                 DescribeStatement("perfect", "Products span the carrier",
-                    Equal(Op("span", k, Op("range", product)), space),
+                    Imp(positive, Equal(Op("span", k, Op("range", product)), space)),
                     "For m > 0, each transported basis vector occurs as a constant basis product."),
                 DescribeStatement("monomial", "Monomiality over every field",
-                    Imp(And(Op("LinearIndependent", k, c), Seq(f, Sp, InMacro, Sp, Op("Aut", Op("diagonal", b, c, m))),
+                    Imp(And(atLeastTwo, And(Op("LinearIndependent", k, c),
+                        Seq(f, Sp, InMacro, Sp, Op("Aut", Op("diagonal", b, c, m))))),
                         monomial),
                     "Here I is any finite basis index set, b is a basis of any K-vector space, and m ≥ 2. "
                     + "The diagonal product has constant products c and zero mixed products. Its automorphisms "
@@ -122,7 +128,7 @@ internal sealed class PairedDigraphEvolutionAlgebraDocument : IScribeDocumentDef
                 DescribeStatement("automorphismMulEquiv", "The full field-valued group and its actual action",
                     new Formula.Aligned([equivalent, coordinateAction, basisAction]),
                     "Assume m ≥ 2 and Γ is nonempty, loopless and strongly connected. The isomorphism e takes "
-                    + "a scalar root z with z^(m−1) = 1 and a directed graph permutation s. Pair(s) applies s "
+                    + "a scalar root z with z^(m−1) = 1 and a directed graph permutation s. The paired permutation applies s "
                     + "to both tagged copies. The two action equations hold for every root, graph permutation, "
                     + "vector x and appropriate basis or coordinate index. A monomial automorphism preserves "
                     + "the support of the constant products. The added loops identify the first copy, and "
@@ -135,6 +141,4 @@ internal sealed class PairedDigraphEvolutionAlgebraDocument : IScribeDocumentDef
                     + "second interrogative. The functor over arbitrary commutative K-algebras, including nonreduced "
                     + "algebras, and the corresponding universality question remain open here.")))));
     }
-
-    private static Formula OversetIsomorphism() => Seq(Sim);
 }
