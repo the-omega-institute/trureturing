@@ -5911,20 +5911,6 @@ private theorem RootMirror.eval_zero {R : Type*} [CommRing R] {n : ℕ} (f : ℤ
             Pi.single_eq_of_ne (ne_of_gt hp.1), he]
         rw [hzv, hp.eval_zero f w hwp, sub_self]
 
-/-- Mirror Lemma II at t=1, via cancellation of the shifted product. -/
-private theorem RootMirror.eval_insert_eq {R : Type*} [CommRing R] {n : ℕ} (f : ℤ → R)
-    {E : Finset (Fin n × Fin n)} {path : List (Fin n × Fin n)}
-    (hm : RootMirror E path)
-    (ho : path.Pairwise (fun p q => q.2 < p.1))
-    (hf : ∀ p ∈ path, p.1 < p.2)
-    {v : Fin n → ℤ} {r z : Fin n × Fin n} (hr : r ∉ E) (hz : z ∈ path)
-    (hv : ∀ p ∈ path, let w := v + (Pi.single r.1 1 - Pi.single r.2 1)
-      w p.1 + (if p = z then 1 else 0) = w p.2) :
-    evalFiniteRoots f (insert r E) v = evalFiniteRoots f E v := by
-  classical
-  rw [evalFiniteRoots_erase f (Finset.mem_insert_self r E), Finset.erase_insert hr,
-    hm.eval_zero f path E ho hf _ z hz hv, sub_zero]
-
 private def boundedWeight {n : ℕ} (k : ℕ) (v : Fin n → ℤ) : Prop :=
   Antitone v ∧ ∀ i, 0 ≤ v i ∧ v i ≤ k
 
@@ -5968,13 +5954,6 @@ private theorem weightRoots_twin_sdiff {n : ℕ} (v : Fin n → ℤ) {a b : Fin 
     simp [hja]
     omega
 
-private theorem weightValue_zero_of_no_entering_boundary {n : ℕ} (v : Fin n → ℤ)
-    {a b : Fin n} (hab : b.val = a.val + 1) (hv : v a + 1 = v b) (hb : v b ≤ k)
-    (hzero : weightBoundary k v a b = ∅) : weightValue k v = 0 := by
-  have h := weightRoots_twin_sdiff v hab hv hb
-  rw [hzero, Finset.sdiff_empty] at h
-  exact h.eval_zero reciprocalFactorial v hv
-
 private theorem weightValue_transfer_to_boundary {n : ℕ} (v : Fin n → ℤ)
     {a b c : Fin n} (hab : b.val = a.val + 1) (hv : v a + 1 = v b) (hb : v b ≤ k)
     (hS : weightBoundary k v a b = {(c, a)}) :
@@ -6017,7 +5996,7 @@ private theorem weightRoots_eq_cutoffRoots {n : ℕ} (v : Fin n → ℤ) :
   omega
 
 private theorem cutoffRoots_erase_boundary {n : ℕ} (cutoff : Fin n → ℤ) (a b : Fin n)
-    (_hab : a < b) (hb : cutoff a = (b.val : ℤ) + 1) :
+    (hb : cutoff a = (b.val : ℤ) + 1) :
     cutoffRoots (Function.update cutoff a (b.val : ℤ)) =
       (cutoffRoots cutoff).erase (a, b) := by
   ext ⟨i, j⟩
@@ -6115,7 +6094,7 @@ private theorem rootMirror_of_cutoff {n : ℕ} (cutoff : Fin n → ℤ) (p : Fin
     have hedge : (q.2, p.1) ∈ cutoffRoots cutoff :=
       (mem_cutoffRoots _ _ _).mpr ⟨hqp, by omega⟩
     have hE : cutoffRoots next = (cutoffRoots cutoff).erase (q.2, p.1) :=
-      cutoffRoots_erase_boundary cutoff q.2 p.1 hqp (by omega)
+      cutoffRoots_erase_boundary cutoff q.2 p.1 (by omega)
     have hceiling (i : Fin n) (hi : i < p.1) : next i ≠ p.2.val := by
       by_cases h : i = q.2
       · subst i
@@ -6791,8 +6770,9 @@ private theorem weightValue_eq_cover_on_exit {n : ℕ} {v : Fin n → ℤ}
     (hrows : ∀ p ∈ ps, p.2.val + h ≤ z.val ∧ ConstantRows v p.1 (h + 1))
     (hsrc : c.val + h ≤ z.val) (hc : ConstantRows v c h)
     (hx : ExitColumns (fun i => (i.val : ℤ) + k + 1 - v i) c ((z, b) :: ps)) :
-    weightValue k (v - Pi.single z 1) =
-      weightValue k (transferInterval (v - Pi.single z 1) c.val b.val h) := by
+    (weightValue k (v - Pi.single z 1) =
+      weightValue k (transferInterval (v - Pi.single z 1) c.val b.val h)) ∧
+      ∀ q ∈ (z, b) :: ps, c.val + h ≤ q.1.val := by
   let C (i : Fin n) : ℤ := (i.val : ℤ) + k + 1 - v i
   let u : Fin n → ℤ := v - Pi.single z 1
   let F (i : Fin n) := weightValue k (transferInterval u i.val b.val h)
@@ -6801,7 +6781,7 @@ private theorem weightValue_eq_cover_on_exit {n : ℕ} {v : Fin n → ℤ}
       (hpe : v p.1 = v p.2) (hpr : ConstantRows v p.2 h)
       (hp0 : p.2 = b ∨ (p.2.val + h ≤ z.val ∧ (p.2.val : ℤ) + h < C p.2))
       (hd : d < p.1) (hcd : C d = p.2.val)
-      (hd0 : d.val + h ≤ z.val) (hdr : ConstantRows v d h) : F p.2 = F d := by
+      (hd0 : d.val + h ≤ z.val) (hdr : ConstantRows v d h) : d.val + h < p.2.val ∧ F p.2 = F d := by
     have hsep : d.val + h < p.2.val := by
       rcases hp0 with he | ⟨_, hgap⟩
       · rw [he]
@@ -6816,6 +6796,7 @@ private theorem weightValue_eq_cover_on_exit {n : ℕ} {v : Fin n → ℤ}
       have hgap := (hp0.resolve_left hpb).2
       dsimp [C] at hgap
       omega
+    refine ⟨hsep, ?_⟩
     apply weightValue_cover_step hv z b p.1 p.2 d h hb hpa hsep hpfit hlower hpe hbound hdr hpr
     dsimp [C] at hcd
     omega
@@ -6825,11 +6806,14 @@ private theorem weightValue_eq_cover_on_exit {n : ℕ} {v : Fin n → ℤ}
       (ho : (p :: qs).Pairwise (fun p q => q.2 < p.1))
       (ha : ∀ q ∈ p :: qs, q.2.val = q.1.val + 1)
       (hrows : ∀ q ∈ qs, q.2.val + h ≤ z.val ∧ ConstantRows v q.1 (h + 1))
-      (hx : ExitColumns C c (p :: qs)) : F p.2 = F c := by
+      (hx : ExitColumns C c (p :: qs)) :
+      F p.2 = F c ∧ ∀ q ∈ p :: qs, c.val + h ≤ q.1.val := by
     induction qs generalizing p with
     | nil =>
       obtain ⟨hh, hc', _⟩ := hx
-      exact step p c (ha p (by simp)) hpfit hpe hpr hp0 hh hc' hsrc hc
+      have hpa := ha p (by simp)
+      obtain ⟨hs, hv⟩ := step p c hpa hpfit hpe hpr hp0 hh hc' hsrc hc
+      exact ⟨hv, by simpa using (show c.val + h ≤ p.1.val by omega)⟩
     | cons q qs ih =>
       obtain ⟨hq1, hq2, htail⟩ := hx
       obtain ⟨hpq, ho'⟩ := List.pairwise_cons.mp ho
@@ -6843,23 +6827,123 @@ private theorem weightValue_eq_cover_on_exit {n : ℕ} {v : Fin n → ℤ}
       have hqr : ConstantRows v q.2 h := by
         intro i hi ht
         exact (hqc i (by omega) (by omega)).trans hqe
-      have hs := step p q.2 hpa hpfit hpe hpr hp0 hqp hq2 hqz hqr
-      have hgap : (q.2.val : ℤ) + h < C q.2 := by
-        rw [hq2]
-        rcases hp0 with he | ⟨_, hgap⟩
-        · rw [he]
-          omega
-        by_contra hfail
-        have hqv : v p.1 = v q.2 := hqr p.1 (by rw [Fin.lt_def] at hqp; omega) (by omega)
-        dsimp [C] at hq2 hgap
+      obtain ⟨hsep, hs⟩ := step p q.2 hpa hpfit hpe hpr hp0 hqp hq2 hqz hqr
+      have hgap : (q.2.val : ℤ) + h < C q.2 := by rw [hq2]; exact_mod_cast hsep
+      obtain ⟨hvc, hsep'⟩ := ih q (by have := z.isLt; omega) hqe hqr
+        (Or.inr ⟨hqz, hgap⟩) ho' (fun r hr => ha r (List.mem_cons_of_mem _ hr))
+        (fun r hr => hrows r (List.mem_cons_of_mem _ hr)) htail
+      refine ⟨hs.trans hvc, ?_⟩
+      intro r hr
+      rcases List.mem_cons.mp hr with rfl | hr
+      · have hq := hsep' q (by simp)
         omega
-      exact hs.trans (ih q (by have := z.isLt; omega) hqe hqr (Or.inr ⟨hqz, hgap⟩)
-        ho' (fun r hr => ha r (List.mem_cons_of_mem _ hr))
-        (fun r hr => hrows r (List.mem_cons_of_mem _ hr)) htail)
-  have hh := iter (z, b) ps hfit heq hbase (Or.inl rfl) ho ha hrows hx
+      · exact hsep' r hr
+  obtain ⟨hh, hs⟩ := iter (z, b) ps hfit heq hbase (Or.inl rfl) ho ha hrows hx
   change weightValue k (transferInterval u b.val b.val h) =
     weightValue k (transferInterval u c.val b.val h) at hh
-  simpa only [transferInterval_self] using hh
+  exact ⟨by simpa only [transferInterval_self] using hh, hs⟩
+
+private structure CoverWidth {n : ℕ} (v : Fin n → ℤ) (z b c : Fin n)
+    (ps : List (Fin n × Fin n)) (h : ℕ) : Prop where
+  positive : 0 < h
+  bottom_fit : b.val + h ≤ n
+  bottom_rows : ConstantRows v b h
+  mirror_rows : ∀ p ∈ ps, p.2.val + h ≤ z.val ∧ ConstantRows v p.1 (h + 1)
+  source_fit : c.val + h ≤ z.val
+  source_rows : ConstantRows v c h
+
+private theorem ExitColumns.lt_head {n : ℕ} {C : Fin n → ℤ} {c : Fin n}
+    (p : Fin n × Fin n) (ps : List (Fin n × Fin n))
+    (ho : (p :: ps).Pairwise (fun p q => q.2 < p.1))
+    (ha : ∀ q ∈ ps, q.2.val = q.1.val + 1)
+    (hx : ExitColumns C c (p :: ps)) : c < p.1 := by
+  induction ps generalizing p with
+  | nil => exact hx.1
+  | cons q qs ih =>
+    have hqp := (List.pairwise_cons.mp ho).1 q (by simp)
+    have hqa := ha q (by simp)
+    have hq : q.1 < q.2 := Fin.lt_def.mpr (by omega)
+    exact (ih q (List.pairwise_cons.mp ho).2 (fun r hr => ha r (List.mem_cons_of_mem _ hr))
+      hx.2.2).trans (hq.trans hqp)
+
+private theorem ExitColumns.eq_weights {n : ℕ} (v : Fin n → ℤ) {c : Fin n}
+    (p : Fin n × Fin n) (ps : List (Fin n × Fin n))
+    (ha : ∀ q ∈ p :: ps, q.2.val = q.1.val + 1)
+    (hx : ExitColumns (fun i => (i.val : ℤ) + k + 1 - v i) c (p :: ps)) :
+    ∀ q ∈ ps, v q.1 = v q.2 := by
+  induction ps generalizing p with
+  | nil => simp
+  | cons q qs ih =>
+    obtain ⟨hq, hq', htail⟩ := hx
+    intro r hr
+    rcases List.mem_cons.mp hr with rfl | hr
+    · have hp := ha p (by simp)
+      have ht := ha r (by simp)
+      change (r.1.val : ℤ) + k + 1 - v r.1 = p.1.val at hq
+      change (r.2.val : ℤ) + k + 1 - v r.2 = p.2.val at hq'
+      omega
+    · exact ih q (fun r hr => ha r (List.mem_cons_of_mem _ hr)) htail r hr
+
+private theorem ExitColumns.source_raise {n : ℕ} {v : Fin n → ℤ} (hv : boundedWeight k v)
+    (c : Fin n) (p : Fin n × Fin n) (ps : List (Fin n × Fin n))
+    (ha : ∀ q ∈ p :: ps, q.2.val = q.1.val + 1)
+    (hx : ExitColumns (fun i => (i.val : ℤ) + k + 1 - v i) c (p :: ps)) :
+    v c < k ∧ ∀ i, i < c → v c < v i := by
+  induction ps generalizing p with
+  | nil =>
+    obtain ⟨hc, hb, hp⟩ := hx
+    have hpa := ha p (by simp)
+    change (c.val : ℤ) + k + 1 - v c = p.2.val at hb
+    rw [Fin.lt_def] at hc
+    refine ⟨by omega, ?_⟩
+    intro i hi
+    have hi' := Fin.lt_def.mp hi
+    let j : Fin n := ⟨c.val - 1, by have := c.isLt; omega⟩
+    have hj : j.val + 1 = c.val := by dsimp [j]; omega
+    have hj' := hp j hj
+    change (j.val : ℤ) + k + 1 - v j < p.1.val at hj'
+    have hmono := hv.1 (Fin.le_def.mpr (show i.val ≤ j.val by omega))
+    omega
+  | cons q qs ih =>
+    exact ih q (fun r hr => ha r (List.mem_cons_of_mem _ hr)) hx.2.2
+
+private theorem max_coverWidth {n : ℕ} (v : Fin n → ℤ)
+    (z b c : Fin n) (ps : List (Fin n × Fin n))
+    (ho : ((z, b) :: ps).Pairwise (fun p q => q.2 < p.1))
+    (ha : ∀ p ∈ (z, b) :: ps, p.2.val = p.1.val + 1)
+    (hx : ExitColumns (fun i => (i.val : ℤ) + k + 1 - v i) c ((z, b) :: ps)) :
+    ∃ h, CoverWidth v z b c ps h ∧ ¬ CoverWidth v z b c ps (h + 1) := by
+  classical
+  have single (a : Fin n) : ConstantRows v a 1 := by
+    intro i hi hj
+    have eq : i = a := Fin.ext (by omega)
+    simp [eq]
+  have hone : CoverWidth v z b c ps 1 := by
+    refine ⟨by omega, by have := b.isLt; omega, single b, ?_, ?_, single c⟩
+    · intro p hp
+      have hz := (List.pairwise_cons.mp ho).1 p hp
+      have hp' := ha p (List.mem_cons_of_mem _ hp)
+      have hvalue := ExitColumns.eq_weights v (z, b) ps ha hx p hp
+      change p.2 < z at hz
+      refine ⟨by rw [Fin.lt_def] at hz; omega, ?_⟩
+      intro i hi ht
+      have hval : i.val = p.1.val ∨ i.val = p.2.val := by omega
+      rcases hval with hi' | hi'
+      · rw [Fin.ext hi']
+      · rw [Fin.ext hi', hvalue]
+    · have hc := ExitColumns.lt_head (z, b) ps ho
+        (fun p hp => ha p (List.mem_cons_of_mem _ hp)) hx
+      exact Fin.lt_def.mp hc
+  let S := (Finset.range (n + 1)).filter (CoverWidth v z b c ps)
+  have hS : S.Nonempty := ⟨1, Finset.mem_filter.mpr
+    ⟨Finset.mem_range.mpr (by have := b.isLt; omega), hone⟩⟩
+  let h := S.max' hS
+  have hh := (Finset.mem_filter.mp (Finset.max'_mem S hS)).2
+  refine ⟨h, hh, fun he => ?_⟩
+  have hm : h + 1 ∈ S := Finset.mem_filter.mpr
+    ⟨Finset.mem_range.mpr (by have := he.bottom_fit; omega), he⟩
+  have hg : h + 1 ≤ h := Finset.le_max' S _ hm
+  omega
 
 /-- Scalar lowering recurrence along the increasing boundary paths of the root ideal. -/
 private theorem evalFiniteRoots_lower_nonnegative {n : ℕ} (v : Fin n → ℤ)
@@ -7037,6 +7121,299 @@ private theorem lowered_weight_zero_bounded_or_exit {n : ℕ} {v : Fin n → ℤ
     · exact hzero
   · exact Or.inr (Or.inr ⟨hzpos, b, ps, c, rfl, heq, ho, ha, hc⟩)
 
+private theorem ConstantRows.extend {n : ℕ} {v : Fin n → ℤ} {a : Fin n} {h : ℕ}
+    (old : ConstantRows v a h) (j : Fin n) (hj : j.val = a.val + h) (he : v j = v a) :
+    ConstantRows v a (h + 1) := by
+  intro i hi ht
+  by_cases hit : i.val < a.val + h
+  · exact old i hi hit
+  · have h := Fin.ext (show i.val = j.val by omega)
+    exact h ▸ he
+
+private theorem coverWeight_terminal_zero {n : ℕ} {v : Fin n → ℤ} (hv : boundedWeight k v)
+    (z b c : Fin n) (ps : List (Fin n × Fin n)) (h : ℕ)
+    (hb : b.val = z.val + 1)
+    (ho : ((z, b) :: ps).Pairwise (fun p q => q.2 < p.1))
+    (ha : ∀ p ∈ (z, b) :: ps, p.2.val = p.1.val + 1)
+    (hx : ExitColumns (fun i => (i.val : ℤ) + k + 1 - v i) c ((z, b) :: ps))
+    (hw : CoverWidth v z b c ps h) (hmax : ¬ CoverWidth v z b c ps (h + 1))
+    (hsep : ∀ q ∈ (z, b) :: ps, c.val + h ≤ q.1.val)
+    (d : Fin n) (hd : d.val = b.val + h) (hde : v d = v b) :
+    weightValue k (transferInterval (v - Pi.single z 1) c.val b.val h) = 0 := by
+  let w := transferInterval (v - Pi.single z 1) c.val b.val h
+  let C (i : Fin n) : ℤ := (i.val : ℤ) + k + 1 - v i
+  let D (i : Fin n) : ℤ := (i.val : ℤ) + k + 1 - w i
+  let u (i : Fin n) : ℤ := v i + if c.val ≤ i.val ∧ i.val < c.val + h then 1 else 0
+  have hwpos := hw.positive
+  have hcfit := hw.source_fit
+  have hpoint (i : Fin n) : w i =
+      u i - if z.val ≤ i.val ∧ i.val < z.val + (h + 1) then 1 else 0 :=
+    congrFun (coverWeight_values v z b c hb h) i
+  obtain ⟨hck, hstart⟩ := ExitColumns.source_raise hv c (z, b) ps ha hx
+  have hu : boundedWeight k u := boundedWeight_add_interval hv c h hck hstart
+  have hstrict (i j : Fin n) (hij : i < j) (hj : j.val ≤ z.val + h) : D i < D j := by
+    have hm := hu.1 hij.le
+    rw [Fin.lt_def] at hij
+    dsimp [D]
+    rw [hpoint i, hpoint j]
+    split_ifs <;> omega
+  have hgap {i j : Fin n} (hadj : j.val = i.val + 1) {target : ℤ}
+      (hj : j.val ≤ z.val + h) (hli : D i < target) (hrj : target < D j)
+      (r : Fin n) (hr : r.val ≤ z.val + h) : D r ≠ target := by
+    by_cases hri : r ≤ i
+    · rcases hri.eq_or_lt with rfl | hri
+      · exact hli.ne
+      · exact ((hstrict r i hri (by omega)).trans hli).ne
+    · have h : j ≤ r := Fin.le_def.mpr (by rw [not_le, Fin.lt_def] at hri; omega)
+      rcases h.eq_or_lt with rfl | hjr
+      · exact hrj.ne'
+      · exact (hrj.trans (hstrict j r hjr hr)).ne'
+  have same (i : Fin n) (hleft : c.val + h ≤ i.val) (hright : i < z) :
+      w i = v i := by
+    rw [hpoint]
+    have h1 : ¬ (c.val ≤ i.val ∧ i.val < c.val + h) := by omega
+    have h2 : ¬ (z.val ≤ i.val ∧ i.val < z.val + (h + 1)) := by
+      rw [Fin.lt_def] at hright
+      omega
+    simp only [u, ite_eq_right h1, ite_eq_right h2, add_zero, sub_zero]
+  have stop (P : Fin n × Fin n) (hPA : P.2.val = P.1.val + 1)
+      (hlim : P.1.val ≤ z.val + h)
+      {i j : Fin n} (hadj : j.val = i.val + 1) (hj : j.val ≤ z.val + h)
+      (hli : D i < P.2.val) (hrj : (P.2.val : ℤ) < D j) :
+      ∃ ts, (P :: ts).Pairwise (fun p q => q.2 < p.1) ∧
+        (∀ t ∈ P :: ts, t.2.val = t.1.val + 1) ∧ MirrorColumns D (P :: ts) :=
+    ⟨[], by simp, by simpa using hPA, fun r hr =>
+      hgap hadj hj hli hrj r (by rw [Fin.lt_def] at hr; omega)⟩
+  have right_value (i : Fin n) (hic : c.val + h ≤ i.val) (hiz : i.val ≤ z.val) :
+      w i = v i - if i = z then 1 else 0 := by
+    rw [hpoint]
+    have he : (z.val ≤ i.val ∧ i.val < z.val + (h + 1)) ↔ i = z := by
+      constructor
+      · intro he
+        exact Fin.ext (by omega)
+      · intro he
+        subst i
+        omega
+    simp only [u, ite_eq_right (show ¬ (c.val ≤ i.val ∧ i.val < c.val + h) by omega),
+      add_zero, he]
+  have shifted (p : Fin n × Fin n) (qs : List (Fin n × Fin n))
+      (hp : p.2.val + h < n)
+      (hplim : p.1.val + h ≤ z.val + h)
+      (ho : (p :: qs).Pairwise (fun p q => q.2 < p.1))
+      (ha : ∀ q ∈ p :: qs, q.2.val = q.1.val + 1)
+      (hrows : ∀ q ∈ qs, q.2.val + h ≤ z.val ∧ ConstantRows v q.1 (h + 1))
+      (hsep : ∀ q ∈ p :: qs, c.val + h ≤ q.1.val)
+      (hx : ExitColumns C c (p :: qs)) :
+      let P : Fin n × Fin n :=
+        (⟨p.1.val + h, by have := ha p (by simp); omega⟩, ⟨p.2.val + h, hp⟩)
+      (∃ ts : List (Fin n × Fin n),
+        (P :: ts).Pairwise (fun p q => q.2 < p.1) ∧
+        (∀ t ∈ P :: ts, t.2.val = t.1.val + 1) ∧ MirrorColumns D (P :: ts)) ∨
+      ((c.val + (h + 1) ≤ z.val ∧ ConstantRows v c (h + 1)) ∧
+        ∀ q ∈ qs, q.2.val + (h + 1) ≤ z.val ∧ ConstantRows v q.1 (h + 2)) := by
+    induction qs generalizing p with
+    | nil =>
+      dsimp only
+      have hpa := ha p (by simp)
+      let P : Fin n × Fin n :=
+        (⟨p.1.val + h, by omega⟩, ⟨p.2.val + h, hp⟩)
+      have hPA : P.2.val = P.1.val + 1 := by dsimp [P]; omega
+      change (∃ ts, (P :: ts).Pairwise (fun p q => q.2 < p.1) ∧
+        (∀ t ∈ P :: ts, t.2.val = t.1.val + 1) ∧ MirrorColumns D (P :: ts)) ∨ _
+      obtain ⟨hcp, hC, _⟩ := hx
+      change (c.val : ℤ) + k + 1 - v c = p.2.val at hC
+      let l : Fin n := ⟨c.val + h - 1, by have := z.isLt; omega⟩
+      let r : Fin n := ⟨c.val + h, by have := z.isLt; omega⟩
+      have hl : l.val + 1 = r.val := by dsimp [l, r]; omega
+      have hvL : v l = v c := hw.source_rows l (by dsimp [l]; omega) (by dsimp [l]; omega)
+      have hwL : w l = v c + 1 := by
+        rw [hpoint, show u l = v l + 1 by
+          simp only [u, ite_eq_left (show c.val ≤ l.val ∧ l.val < c.val + h by dsimp [l]; omega)],
+          hvL, ite_eq_right (show ¬ (z.val ≤ l.val ∧ l.val < z.val + (h + 1)) by dsimp [l]; omega),
+          sub_zero]
+      have hDl : D l < P.2.val := by
+        change (l.val : ℤ) + k + 1 - w l < ((p.2.val + h : ℕ) : ℤ)
+        rw [hwL]
+        have hlv : l.val = c.val + h - 1 := rfl
+        omega
+      have hvr := hv.1 (Fin.le_def.mpr (show c.val ≤ r.val by dsimp [r]; omega))
+      have hwR := right_value r le_rfl (by dsimp [r]; omega)
+      have hrv : r.val = c.val + h := rfl
+      by_cases he : r = z
+      · left
+        apply stop P hPA hplim hl.symm (by dsimp [r]; omega) hDl
+        change ((p.2.val + h : ℕ) : ℤ) < (r.val : ℤ) + k + 1 - w r
+        rw [hwR, ite_eq_left he]
+        omega
+      · by_cases hvR : v r = v c
+        · right
+          refine ⟨⟨?_, hw.source_rows.extend r rfl hvR⟩, by simp⟩
+          have hrz : r.val ≠ z.val := fun h => he (Fin.ext h)
+          dsimp [r] at hrz
+          omega
+        · left
+          apply stop P hPA hplim hl.symm (by dsimp [r]; omega) hDl
+          change ((p.2.val + h : ℕ) : ℤ) < (r.val : ℤ) + k + 1 - w r
+          rw [hwR, ite_eq_right he, sub_zero]
+          omega
+    | cons q qs ih =>
+      dsimp only
+      have hpa := ha p (by simp)
+      have hqa := ha q (by simp)
+      let P : Fin n × Fin n :=
+        (⟨p.1.val + h, by omega⟩, ⟨p.2.val + h, hp⟩)
+      have hPA : P.2.val = P.1.val + 1 := by dsimp [P]; omega
+      change (∃ ts, (P :: ts).Pairwise (fun p q => q.2 < p.1) ∧
+        (∀ t ∈ P :: ts, t.2.val = t.1.val + 1) ∧ MirrorColumns D (P :: ts)) ∨ _
+      obtain ⟨hqp, hoo⟩ := List.pairwise_cons.mp ho
+      have hqP := hqp q (by simp)
+      have hqP' := Fin.lt_def.mp hqP
+      obtain ⟨hqfit, hqc⟩ := hrows q (by simp)
+      obtain ⟨hqL, hqR, htail⟩ := hx
+      change (q.1.val : ℤ) + k + 1 - v q.1 = p.1.val at hqL
+      change (q.2.val : ℤ) + k + 1 - v q.2 = p.2.val at hqR
+      have hqe : v q.1 = v q.2 := by omega
+      have hzlt := z.isLt
+      let Q : Fin n × Fin n :=
+        (⟨q.1.val + h, by omega⟩, ⟨q.2.val + h, by omega⟩)
+      have hQA : Q.2.val = Q.1.val + 1 := by dsimp [Q]; omega
+      have hQL : v Q.1 = v q.1 := hqc Q.1 (by dsimp [Q]; omega) (by dsimp [Q]; omega)
+      have hQR : v Q.2 ≤ v q.2 := hv.1 (Fin.le_def.mpr (by dsimp [Q]; omega))
+      have hQse := hsep q (by simp)
+      have hQLv : Q.1.val = q.1.val + h := rfl
+      have hQRv : Q.2.val = q.2.val + h := rfl
+      have hPLv : P.1.val = p.1.val + h := rfl
+      have hPRv : P.2.val = p.2.val + h := rfl
+      have hQD : D Q.1 = P.1.val := by
+        change (Q.1.val : ℤ) + k + 1 - w Q.1 = P.1.val
+        rw [same Q.1 (by omega) (Fin.lt_def.mpr (by omega)), hQL]
+        omega
+      have hQWD := right_value Q.2 (by dsimp [Q]; omega) (by dsimp [Q]; omega)
+      have hQle : (P.2.val : ℤ) ≤ D Q.2 := by
+        change (P.2.val : ℤ) ≤ (Q.2.val : ℤ) + k + 1 - w Q.2
+        rw [hQWD]
+        split_ifs <;> omega
+      by_cases hQeq : D Q.2 = P.2.val
+      · have hqext : q.2.val + (h + 1) ≤ z.val ∧ ConstantRows v q.1 (h + 2) := by
+          have hne : Q.2 ≠ z := by
+            intro he
+            have hdq := hQeq
+            change (Q.2.val : ℤ) + k + 1 - w Q.2 = P.2.val at hdq
+            rw [hQWD, ite_eq_left he] at hdq
+            omega
+          have hvals : v Q.2 = v q.1 := by
+            have hdq := hQeq
+            change (Q.2.val : ℤ) + k + 1 - w Q.2 = P.2.val at hdq
+            rw [hQWD, ite_eq_right hne, sub_zero] at hdq
+            omega
+          have hvne : Q.2.val ≠ z.val := fun he => hne (Fin.ext he)
+          refine ⟨by dsimp [Q] at hvne; omega, hqc.extend Q.2 ?_ hvals⟩
+          dsimp [Q]
+          omega
+        have hfitQ : q.2.val + h < n := by omega
+        have hlimQ : q.1.val + h ≤ z.val + h := by omega
+        have hnext := ih q hfitQ hlimQ hoo
+          (fun r hr => ha r (List.mem_cons_of_mem _ hr))
+          (fun r hr => hrows r (List.mem_cons_of_mem _ hr))
+          (fun r hr => hsep r (List.mem_cons_of_mem _ hr)) htail
+        rcases hnext with ⟨ts, hot, hat, hmt⟩ | hext
+        · have hQP : Q.2 < P.1 := Fin.lt_def.mpr (by dsimp [P, Q]; omega)
+          have hone (i : Fin n) (hi : i < P.1) (he : D i = P.2.val) : i = Q.2 := by
+            have hil := Fin.lt_def.mp hi
+            have hiBound : i.val ≤ z.val + h := by omega
+            have hqBound : Q.2.val ≤ z.val + h := by omega
+            rcases lt_trichotomy i Q.2 with h | h | h
+            · exact False.elim (((hstrict i Q.2 h hqBound).ne) (he.trans hQeq.symm))
+            · exact h
+            · exact False.elim (((hstrict Q.2 i h hiBound).ne) (hQeq.trans he.symm))
+          refine Or.inl ⟨Q :: ts, List.pairwise_cons.mpr ⟨?_, hot⟩, ?_, ?_⟩
+          · intro r hr
+            rcases List.mem_cons.mp hr with rfl | hr
+            · exact hQP
+            · have ht := (List.pairwise_cons.mp hot).1 r hr
+              exact ht.trans ((Fin.lt_def.mpr (by omega) : Q.1 < Q.2).trans hQP)
+          · intro r hr
+            rcases List.mem_cons.mp hr with rfl | hr
+            · exact hPA
+            · exact hat r hr
+          · exact ⟨hQD, hQeq, hone, hmt⟩
+        · exact Or.inr ⟨hext.1, fun r hr => by
+            rcases List.mem_cons.mp hr with rfl | hr
+            · exact hqext
+            · exact hext.2 r hr⟩
+      · have hqlt : D Q.1 < P.2.val := by rw [hQD]; omega
+        exact Or.inl (stop P hPA hplim hQA (by dsimp [Q]; omega) hqlt
+          (lt_of_le_of_ne hQle (Ne.symm hQeq)))
+  have hfit : b.val + h < n := hd ▸ d.isLt
+  obtain hm | hm := shifted (z, b) ps hfit (by simp) ho ha hw.mirror_rows hsep hx
+  · let t : Fin n := ⟨z.val + h, by omega⟩
+    have hta : d.val = t.val + 1 := by dsimp [t]; omega
+    have htb : v t = v b := hw.bottom_rows t (by dsimp [t]; omega) (by dsimp [t]; omega)
+    have hwt : w t = v t - 1 := by
+      rw [hpoint]
+      have hct : ¬ (c.val ≤ t.val ∧ t.val < c.val + h) := by dsimp [t]; omega
+      have hzt : z.val ≤ t.val ∧ t.val < z.val + (h + 1) := by dsimp [t]; omega
+      simp only [u, ite_eq_right hct, ite_eq_left hzt, add_zero]
+    have hwd : w d = v d := by
+      rw [hpoint]
+      have hcd : ¬ (c.val ≤ d.val ∧ d.val < c.val + h) := by omega
+      have hzd : ¬ (z.val ≤ d.val ∧ d.val < z.val + (h + 1)) := by omega
+      simp only [u, ite_eq_right hcd, ite_eq_right hzd, add_zero, sub_zero]
+    have hdef : w t + 1 = w d := by rw [hwt, hwd, htb, hde]; omega
+    have hm' : ∃ ts, ((t, d) :: ts).Pairwise (fun p q => q.2 < p.1) ∧
+        (∀ q ∈ (t, d) :: ts, q.2.val = q.1.val + 1) ∧ MirrorColumns D ((t, d) :: ts) := by
+      have hd' : d = ⟨b.val + h, hfit⟩ := Fin.ext hd
+      simpa only [hd'] using hm
+    obtain ⟨ts, hot, hat, hmt⟩ := hm'
+    exact weightValue_zero_of_mirror_columns w (t, d) ts hot hat hdef
+      (by rw [hwd]; exact (hv.2 d).2) (MirrorColumns.eq_weights w (t, d) ts hat hmt) hmt
+  · exact False.elim (hmax ⟨by omega, by omega, hw.bottom_rows.extend d hd hde, hm.2, hm.1.1, hm.1.2⟩)
+
+/-- Scalar one-row straightening, including the zero branch of BMPS Theorem 7.12. -/
+private theorem weightValue_one_row_straightening {k n : ℕ} (v : Fin n → ℤ)
+    (hv : boundedWeight k v) (z : Fin n) :
+    weightValue k (v - Pi.single z 1) = 0 ∨
+      ∃ w : Fin n → ℤ, boundedWeight k w ∧ (∑ j, w j) = (∑ j, v j) - 1 ∧
+        weightValue k (v - Pi.single z 1) = weightValue k w := by
+  let u : Fin n → ℤ := v - Pi.single z 1
+  have hu : (∑ j, u j) = (∑ j, v j) - 1 := by
+    simp [u, Pi.sub_apply, Finset.sum_sub_distrib]
+  rcases lowered_weight_zero_bounded_or_exit hv z with hz | hbounded | ⟨hp, b, ps, c, hb, heq, ho, ha, hx⟩
+  · exact Or.inl hz
+  · exact Or.inr ⟨u, hbounded, hu, rfl⟩
+  have hx' : ExitColumns (fun i => (i.val : ℤ) + k + 1 - v i) c ((z, b) :: ps) := by
+    apply ExitColumns.of_eq_before c (z, b) ps ho ha _ hx
+    intro i hi
+    change i < z at hi
+    simp [Pi.single_eq_of_ne hi.ne]
+  obtain ⟨h, hw, hmax⟩ := max_coverWidth v z b c ps ho ha hx'
+  obtain ⟨hval, hsep⟩ := weightValue_eq_cover_on_exit hv z b c ps h hb heq hw.positive
+    hw.bottom_fit hw.bottom_rows ho ha hw.mirror_rows hw.source_fit hw.source_rows hx'
+  let w := transferInterval u c.val b.val h
+  have hrow (i : Fin n) (hi : z.val ≤ i.val) (ht : i.val < z.val + (h + 1)) : v i = v b := by
+    by_cases hiz : i = z
+    · simpa [hiz] using heq
+    · have hne : i.val ≠ z.val := fun h => hiz (Fin.ext h)
+      exact hw.bottom_rows i (by omega) (by omega)
+  by_cases hend : ∀ j : Fin n, b.val + h ≤ j.val → v j < v b
+  · obtain ⟨hck, hc⟩ := ExitColumns.source_raise hv c (z, b) ps ha hx'
+    have hbounded := coverWeight_bounded hv z b c hb h hw.source_fit hck hc
+      (fun i hi ht => by rw [hrow i hi ht, ← heq]; exact hp)
+      (fun i j hi ht hj => by rw [hrow i hi ht]; exact hend j (by omega))
+    right
+    refine ⟨w, hbounded, ?_, hval⟩
+    have hfit := hw.source_fit
+    have hzl := z.isLt
+    rw [sum_transferInterval u c b h (by omega) hw.bottom_fit, hu]
+  · push Not at hend
+    obtain ⟨j, hj, hge⟩ := hend
+    let d : Fin n := ⟨b.val + h, by have := j.isLt; omega⟩
+    have hdb : b ≤ d := Fin.le_def.mpr (by dsimp [d]; omega)
+    have hdj : d ≤ j := Fin.le_def.mpr hj
+    have hdv : v d = v b := le_antisymm (hv.1 hdb) (hge.trans (hv.1 hdj))
+    exact Or.inl (hval.trans (coverWeight_terminal_zero hv z b c ps h hb ho ha hx'
+      hw hmax hsep d rfl hdv))
+
 private theorem evalFiniteRoots_zero_weight {n : ℕ} (E : Finset (Fin n × Fin n))
     (hE : ∀ p ∈ E, p.1 < p.2) : evalFiniteRoots reciprocalFactorial E 0 = 1 := by
   classical
@@ -7075,37 +7452,7 @@ private theorem evalFiniteRoots_zero_weight {n : ℕ} (E : Finset (Fin n × Fin 
   rw [hrest, zero_add]
   simp [Omega.RaisingOperatorDeterminant.reciprocalFactorial]
 
-private theorem boundedWeight_lower_of_last_positive {n : ℕ} {v : Fin n → ℤ}
-    (hv : boundedWeight k v) (i : Fin n) (hi : 0 < v i)
-    (hlast : ∀ j, i < j → v j = 0) : boundedWeight k (v - Pi.single i 1) := by
-  constructor
-  · intro a b hab
-    by_cases ha : a = i
-    · subst a
-      rcases hab.eq_or_lt with rfl | hab
-      · rfl
-      · simp [Pi.single_eq_of_ne (ne_of_gt hab), hlast b hab]
-        omega
-    · have h := hv.1 hab
-      by_cases hb : b = i
-      · subst b
-        simp [ha]
-        omega
-      · simpa [ha, hb] using h
-  · intro j
-    by_cases hj : j = i
-    · subst j
-      have h := hv.2 i
-      simp
-      omega
-    · simpa [hj] using hv.2 j
-
-private theorem weightValue_pos_of_straightening
-    (straighten : ∀ {n : ℕ} (v : Fin n → ℤ), boundedWeight k v → ∀ i,
-      weightValue k (v - Pi.single i 1) = 0 ∨
-        ∃ w : Fin n → ℤ, boundedWeight k w ∧ (∑ j, w j) = (∑ j, v j) - 1 ∧
-          weightValue k (v - Pi.single i 1) = weightValue k w)
-    {n : ℕ} (v : Fin n → ℤ) (hv : boundedWeight k v) : 0 < weightValue k v := by
+private theorem weightValue_pos {n : ℕ} (v : Fin n → ℤ) (hv : boundedWeight k v) : 0 < weightValue k v := by
   classical
   have sum_nonnegative (w : Fin n → ℤ) (hw : boundedWeight k w) : 0 ≤ ∑ j, w j :=
     Finset.sum_nonneg fun j _ => (hw.2 j).1
@@ -7125,7 +7472,7 @@ private theorem weightValue_pos_of_straightening
       have hw' := sum_nonnegative w hw
       exact ih _ (by omega) w hw rfl
     have hs (j : Fin n) : 0 ≤ weightValue k (v - Pi.single j 1) := by
-      rcases straighten v hv j with hz | ⟨w, hw, hd, he⟩
+      rcases weightValue_one_row_straightening v hv j with hz | ⟨w, hw, hd, he⟩
       · rw [hz]
       · rw [he]
         exact (smaller w hw hd).le
@@ -7145,7 +7492,7 @@ private theorem weightValue_pos_of_straightening
       exact le_of_not_gt fun hj => (not_lt_of_ge
         (Finset.le_max' S j (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj⟩))) hij
     have hsmall : 0 < weightValue k (v - Pi.single i 1) := by
-      apply smaller _ (boundedWeight_lower_of_last_positive hv i hi hlast)
+      apply smaller _ (boundedWeight_lower_of_drop hv i hi (fun j hj => by rw [hlast j hj]; exact hi))
       simp [Finset.sum_sub_distrib]
     have hpos : 0 < ∑ j, evalFiniteRoots reciprocalFactorial (weightRoots k v)
         (v - Pi.single j 1) := by
@@ -7154,14 +7501,10 @@ private theorem weightValue_pos_of_straightening
     rw [← evalFiniteRoots_lower_sum] at hpos
     exact pos_of_mul_pos_right hpos (by exact_mod_cast hsumpos.le)
 
-private theorem sourceCoefficient_pos_of_straightening
-    (straighten : ∀ {n : ℕ} (v : Fin n → ℤ), boundedWeight k v → ∀ i,
-      weightValue k (v - Pi.single i 1) = 0 ∨
-        ∃ w : Fin n → ℤ, boundedWeight k w ∧ (∑ j, w j) = (∑ j, v j) - 1 ∧
-          weightValue k (v - Pi.single i 1) = weightValue k w)
+private theorem sourceCoefficient_pos
     (m : Multiplicities k) : 0 < sourceCoefficient m := by
   rw [← weightValue_integerRows]
-  apply weightValue_pos_of_straightening straighten
+  apply weightValue_pos
   constructor
   · intro a b h
     rcases h.eq_or_lt with rfl | h
