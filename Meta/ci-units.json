@@ -42,6 +42,7 @@
     "lean-toolchain",
     "Makefile",
     ".github/scripts/omega-consumer.py",
+    ".github/scripts/omega_consumer_dag.py",
     ".github/scripts/test-omega-consumer.py",
     ".github/scripts/omega-audit-results.py",
     ".github/scripts/test-omega-audit-results.py",

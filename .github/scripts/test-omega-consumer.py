@@ -220,73 +220,69 @@ class ConsumerTests(unittest.TestCase):
                     consumer.load_scope(path)
 
 
-class ParallelTests(unittest.TestCase):
-    def test_thresholds_and_dependency_affinity(self):
-        names = [f"D5.M{i:03}" for i in range(257)]
-        graph = {name: {f"Leaf{i // 8}"} for i, name in enumerate(names)}
-        for size, workers in [(0, 1), (64, 1), (65, 2), (128, 2), (129, 3), (257, 4)]:
-            groups = consumer.partition_consumers(names[:size], graph)
-            self.assertEqual(len(groups), workers)
-            self.assertEqual(sorted(sum(groups, [])), names[:size])
-            self.assertLessEqual(max(map(len, groups)) - min(map(len, groups)), 1)
-        # The allocation can distinguish two equal-sized families with shared imports.
-        graph = {n: {f"Shared{j}-{i % 2}" for j in range(10)} for i, n in enumerate(names[:66])}
-        groups = consumer.partition_consumers(names[:66], graph)
-        self.assertEqual({frozenset(g) for g in groups}, {frozenset(names[:66:2]), frozenset(names[1:66:2])})
-
-    def test_merge_reports_and_fail_closed_on_missing_or_disagreeing_workers(self):
+class DagTests(unittest.TestCase):
+    def test_one_module_per_unit_and_actual_backend_dependencies(self):
+        import omega_consumer_dag as dag
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
-            parts = root / "parts"
-            names = ["D5.A", "D5.B"]
-            graph = {name: {"D5.Common"} for name in names}
-            scope = {"consumers": names, "verify_release": True}
-            (root / "scope.json").write_text(json.dumps(scope))
-            with patch.object(consumer, "TARGETS_PER_WORKER", 1):
-                consumer.write_matrix(root / "matrix.json", scope, graph)
-            reports = []
-            common = {"name": "common", "module": "D5.Common", "axioms": []}
-            for i in range(2):
-                name, = consumer.load_scope(root / f"scope-{i}.json")["consumers"]
-                group = parts / str(i)
-                group.mkdir(parents=True)
-                (group / "unit").write_text("omega-consumer\n")
-                row = {"name": name, "module": name, "axioms": ["propext"]}
-                report = {"backend": "mathlib", "consumerModules": [name,"D5.Common"],
-                          "declarations": [row, common], "mathlibOnly": {name: [name]}}
-                (group / "report.json").write_text(json.dumps(report))
-                reports.append(report)
-            output = root / "result.json"
-            consumer.collect_reports(root, parts, output)
-            merged = json.loads(output.read_text())
-            self.assertEqual(merged["consumerModules"], sorted(names + ["D5.Common"]))
-            self.assertEqual(len(merged["declarations"]), 3)
-            self.assertEqual(set(merged["mathlibOnly"]), set(names))
-            second = reports[1]
-            second["declarations"][-1] = {**common, "axioms": ["Classical.choice"]}
-            (parts / "1/report.json").write_text(json.dumps(second))
-            with self.assertRaisesRegex(ValueError, "inconsistent official"):
-                consumer.collect_reports(root, parts, output)
-            second["consumerModules"] = []
-            (parts / "1/report.json").write_text(json.dumps(second))
-            with self.assertRaisesRegex(ValueError, "incomplete Omega report"):
-                consumer.collect_reports(root, parts, output)
-            (parts / "1/unit").write_text("current")
-            with self.assertRaisesRegex(ValueError, "did not execute"):
-                consumer.collect_reports(root, parts, output)
+            graph = {"OmegaInit.A": set(), "D5.A": {"OmegaInit.A"}, "Reg.B": {"D5.A"},
+                     "OmegaChecks.InitPort.Hosted": set(), "OmegaChecks.Certificate": set(),
+                     "OmegaChecks.Plugin": set()}
+            graphs = {backend: dict(graph) for backend in ("product", "strict", "reference")}
+            graphs["reference"]["D5.A"] = {"OmegaInit.A", "OmegaChecks.Certificate"}
+            sources = {}
+            for backend in graphs:
+                sources[backend] = {}
+                for n in graph:
+                    path = root / f"{backend}.{n}.lean"
+                    path.write_text(n)
+                    sources[backend][n] = path
+            result = dag.build({"consumers": ["Reg.B"], "verify_release": True}, sources, graphs,
+                               mixed={"Reg.B"}, certificates=["OmegaChecks.Certificate"],
+                               toolchain="lean", context={}, root=root,
+                               strict_needs=[("OmegaChecks.Plugin", "shared")])
+            units = result["compiler_dag"]["units"]
+            by = {(v["kind"], v["backend"], v["module"]): key for key,v in units.items()}
+            self.assertTrue(all(v["members"] == [v["module"]] for v in units.values()))
+            self.assertEqual(result["report_modules"], ["D5.A", "Reg.B"])
+            audit = units[by["audit", "both", "Reg.B"]]
+            self.assertIn(by["compile", "hosted", "Reg.B"], audit["deps"])
+            self.assertIn(by["compile", "reference", "OmegaChecks.Certificate"], audit["deps"])
+            self.assertNotIn(("compile", "strict", "Reg.B"), by)
+            projection = by["projection", "hosted", "OmegaChecks.InitPort.Hosted"]
+            self.assertIn(by["compile", "strict", "OmegaInit.A"], units[projection]["deps"])
+            self.assertIn(projection, units[by["compile", "hosted", "D5.A"]]["deps"])
+            plugin = by["compile", "strict", "OmegaChecks.Plugin"]
+            self.assertEqual(units[plugin]["facet"], "shared")
+            self.assertIn(plugin, units[by["compile", "strict", "OmegaInit.A"]]["deps"])
 
-    def test_empty_release_scope_keeps_worker_proof_and_produces_no_report(self):
+    def test_collect_only_verified_complete_unit_reports(self):
+        import hashlib
+        import omega_consumer_dag as dag
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
-            scope = {"consumers": [], "verify_release": True}
-            (root / "scope.json").write_text(json.dumps(scope))
-            consumer.write_matrix(root / "matrix.json", scope, {})
-            parts = root / "parts"
-            (parts / "0").mkdir(parents=True)
-            (parts / "0/unit").write_text("omega-consumer")
-            self.assertEqual(consumer.load_scope(root / "scope-0.json"), scope)
-            consumer.collect_reports(root, parts, root / "result.json")
-            self.assertFalse((root / "result.json").exists())
+            key = "a" * 64
+            unit = {**dag.unit_row(key, ["D5.A"]), "kind": "audit", "module": "D5.A"}
+            plan = {"selected": ["D5.A"], "report_modules": ["D5.A"],
+                    "compiler_dag": {"units": {key: unit}}}
+            (root / "plan.json").write_text(json.dumps(plan))
+            part = root / "parts/0"
+            (part / "audits").mkdir(parents=True)
+            output = root / "out.json"
+            report = {"backend": "mathlib", "consumerModules": ["D5.A"], "declarations": [],
+                      "mathlibOnly": {"D5.A": ["D5.A"]}}
+            data = json.dumps(report).encode()
+            (part / "audits" / (key + ".json")).write_bytes(data)
+            receipt = {**unit, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            (part / "result.json").write_text(json.dumps({key: receipt}))
+            dag.collect_reports(root / "plan.json", root / "parts", output)
+            self.assertEqual(json.loads(output.read_bytes()), report)
+            (part / "audits" / (key + ".json")).write_bytes(data + b" ")
+            with self.assertRaisesRegex(ValueError, "digest"):
+                dag.collect_reports(root / "plan.json", root / "parts", output)
+            (part / "result.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "missing"):
+                dag.collect_reports(root / "plan.json", root / "parts", output)
 
 
 if __name__ == "__main__":

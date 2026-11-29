@@ -429,7 +429,7 @@ comparison when their representations differ. Keep imports, names, links and
 migration notes directed from the consumers to the library. Follow the scoped
 report and frozen-state procedure in the [migration skill](../skills/omega-math-migration/SKILL.md).
 
-OmegaMath publishes the library and verifies its strict and official backends. This repository selects the affected D5 and Reg consumers for its checks. A PR can reuse a published ordinary Lean module as a build seed. Lake checks it against the current consumer, dependency and compiler inputs before use. The Omega consumer check assigns up to 64 selected modules to one worker. Larger selections run on up to four Linux ARM64 workers, grouping targets by their shared imports. Each worker verifies its group with the production backends. The collector checks that the groups cover the original selection and merges their official axiom reports.
+OmegaMath publishes the library and verifies its strict and official backends. This repository selects the affected D5 and Reg consumers for its checks. A PR can reuse a published ordinary Lean module as a build seed. Lake checks it against the current consumer, dependency and compiler inputs before use. Omega consumer CI plans the actual Lean imports as a DAG. A compiler unit owns one module in one backend, and each module comparison produces an audit receipt. Collaborators can build several ready units in one assignment. The collector checks unit coverage and verifies the official declaration reports against their receipts.
 
 ### D5 publication references
 
