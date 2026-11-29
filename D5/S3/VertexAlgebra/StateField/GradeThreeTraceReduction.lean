@@ -219,18 +219,21 @@ theorem two_zero_mode_trace_grade_three {h : ℕ} {k : ℤ} {a b : V}
   simp only [map_add]
   linear_combination -trace_eq
 
-private theorem finite_borcherds_commutator {h k : ℕ} {a b : V}
-    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k) (n s : ℤ) :
-    G.modeProduct ha hb n (n + s) - G.modeProduct hb ha n (n - s) =
-      ∑ j ∈ Finset.range (h + k),
-        integerBinomial ((h : ℤ) - 1 + s) j • G.iterateBlock ha hb (j + 1) n := by
+/-- Borcherds commutation between arbitrary source and target grades.
+The reversed composite uses the grade determined by keeping both mode indices. -/
+theorem modeBlock_commutator {h k : ℕ} {a b : V}
+    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k) (d e t : ℤ) :
+    (G.modeBlock ha e t).comp (G.modeBlock hb d e) -
+      (G.modeBlock hb (d + t - e) t).comp (G.modeBlock ha d (d + t - e)) =
+      ∑ j ∈ Finset.range (h + k), integerBinomial ((h : ℤ) + e - t - 1) j •
+        G.modeBlock (G.mode_mem ha hb j) d t := by
   apply LinearMap.ext
   intro x
   apply Subtype.ext
-  let p : ℤ := (h : ℤ) - 1 + s
-  let q : ℤ := (k : ℤ) - 1 - s
+  let p := (h : ℤ) + e - t - 1
+  let q := (k : ℤ) + d - e - 1
   have raw := (F.borcherds a b x p q 0).2.2.2
-  change (∑ᶠ j : ℕ, integerBinomial p j • μ (p + q - j) (μ (0 + j) a b) x) =
+  change (∑ᶠ j : ℕ, integerBinomial p j • μ (p + q - j) (μ (0 + (j : ℤ)) a b) x) =
     ∑ᶠ j : ℕ, ((-1 : ℂ) ^ j * integerBinomial 0 j) •
       (μ (p + 0 - j) a (μ (q + j) b x) -
         epsilon 0 • μ (q + 0 - j) b (μ (p + j) a x)) at raw
@@ -243,26 +246,50 @@ private theorem finite_borcherds_commutator {h k : ℕ} {a b : V}
   swap
   · intro j hj
     simp [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hj)]
-  have iterate (j : ℕ) :
-      μ (p + q - j) (μ (0 + (j : ℤ)) a b) x =
-        (G.iterateBlock ha hb (j + 1) n x : V) := by
-    simp only [iterateBlock, modeBlock_apply, Nat.cast_add, Nat.cast_one]
-    rw [show (h : ℤ) + k - ((j : ℤ) + 1) + n - n - 1 = p + q - j by dsimp [p, q]; omega,
-      show (j : ℤ) + 1 - 1 = 0 + j by omega]
-  have forward : (G.modeProduct ha hb n (n + s) x : V) = μ p a (μ q b x) := by
-    simp only [modeProduct, LinearMap.comp_apply, modeBlock_apply]
-    rw [show (h : ℤ) + (n + s) - n - 1 = p by dsimp [p]; omega,
-      show (k : ℤ) + n - (n + s) - 1 = q by dsimp [q]; omega]
-  have reverse : (G.modeProduct hb ha n (n - s) x : V) = μ q b (μ p a x) := by
-    simp only [modeProduct, LinearMap.comp_apply, modeBlock_apply]
-    rw [show (k : ℤ) + (n - s) - n - 1 = q by dsimp [q]; omega,
-      show (h : ℤ) + n - (n - s) - 1 = p by dsimp [p]; omega]
+  have outer (j : ℕ) : (h : ℤ) + k - j - 1 + d - t - 1 = p + q - j := by
+    dsimp [p, q]
+    omega
+  have revB : (k : ℤ) + (d + t - e) - t - 1 = q := by dsimp [q]; omega
+  have revA : (h : ℤ) + d - (d + t - e) - 1 = p := by dsimp [p]; omega
   simp only [LinearMap.sub_apply, LinearMap.sum_apply, LinearMap.smul_apply,
-    Submodule.coe_sub, Submodule.coe_sum, Submodule.coe_smul, forward, reverse]
-  simp only [iterate, Nat.cast_zero, add_zero, sub_zero, pow_zero, one_mul, one_smul,
+    Submodule.coe_sub, Submodule.coe_sum, Submodule.coe_smul, LinearMap.comp_apply,
+    modeBlock_apply, outer, revB, revA]
+  simp only [Nat.cast_zero, add_zero, zero_add, sub_zero, pow_zero, one_mul, one_smul,
     show integerBinomial 0 0 = 1 by simp [integerBinomial],
     show epsilon 0 = 1 by simp [epsilon]] at raw
   exact raw.symm
+
+private theorem finite_borcherds_commutator {h k : ℕ} {a b : V}
+    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k) (n s : ℤ) :
+    G.modeProduct ha hb n (n + s) - G.modeProduct hb ha n (n - s) =
+      ∑ j ∈ Finset.range (h + k),
+        integerBinomial ((h : ℤ) - 1 + s) j • G.iterateBlock ha hb (j + 1) n := by
+  have idx : n + n - (n + s) = n - s := by omega
+  have coeff : (h : ℤ) + (n + s) - n - 1 = h - 1 + s := by omega
+  rw [modeProduct, modeProduct]
+  rw [← idx, G.modeBlock_commutator ha hb, coeff]
+  apply Finset.sum_congr rfl
+  intro j _
+  congr 1
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
+  simp only [modeBlock_apply, iterateBlock, Nat.cast_add, Nat.cast_one]
+  rw [show (j : ℤ) + 1 - 1 = j by omega,
+    show (h : ℤ) + k - j - 1 = h + k - ((j : ℤ) + 1) by omega]
+
+/-- Rectangular cyclicity with a mark at each end of an actual grade cut.
+The difference records the failure of the downward leg to intertwine the marks. -/
+theorem trace_marked_shift {n l : ℤ} [FiniteDimensional ℂ (G.grade n)]
+    [FiniteDimensional ℂ (G.grade l)]
+    (M : Module.End ℂ (G.grade n)) (M' : Module.End ℂ (G.grade l))
+    (up : G.grade l →ₗ[ℂ] G.grade n) (down : G.grade n →ₗ[ℂ] G.grade l) :
+    LinearMap.trace ℂ (G.grade n) (M.comp (up.comp down)) =
+      LinearMap.trace ℂ (G.grade l) (M'.comp (down.comp up)) +
+      LinearMap.trace ℂ (G.grade l) ((down.comp M - M'.comp down).comp up) := by
+  rw [← LinearMap.comp_assoc, LinearMap.trace_comp_comm' down (M.comp up)]
+  rw [LinearMap.sub_comp, map_sub, LinearMap.comp_assoc, LinearMap.comp_assoc]
+  abel
 
 /-- The trace of the actual commutator of modes with shifts `-s` and `s`. -/
 def shiftedCommutatorTrace {h k : ℤ} {a b : V}
@@ -364,6 +391,41 @@ private theorem sum_of_step {x c : ℕ → ℂ} {m : ℕ} (hm : 0 < m)
       intro d _
       rw [Nat.sub_sub, show m + (d + 1) * m = (d + 1 + 1) * m by ring]
 
+/-- The ordinary one-point trace of the contraction `a_(i-1)b` on grade `n`. -/
+def iterateTraceAt {h k : ℤ} {a b : V} (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
+    (i : ℕ) (n : ℤ) : ℂ :=
+  G.zeroModeTraceAt n (h + k - i) (μ ((i : ℤ) - 1) a b)
+
+theorem iterateTraceAt_eq {h k : ℤ} {a b : V} (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
+    (i : ℕ) (n : ℤ) :
+    G.iterateTraceAt ha hb i n = LinearMap.trace ℂ (G.grade n) (G.iterateBlock ha hb i n) := by
+  unfold iterateTraceAt iterateBlock
+  apply G.zeroModeTraceAt_eq
+
+/-- The finite one-point expansion of the shifted commutator, including
+negative mode indices with their integer binomial coefficients. -/
+theorem shiftedCommutatorTrace_eq_onePoint {h k : ℕ} {a b : V}
+    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k) (n s : ℤ) :
+    G.shiftedCommutatorTrace ha hb n s =
+      ∑ j ∈ Finset.range (h + k), integerBinomial ((h : ℤ) - 1 + s) j *
+        G.iterateTraceAt ha hb (j + 1) n := by
+  rw [shiftedCommutatorTrace, G.finite_borcherds_commutator ha hb, map_sum]
+  simp only [map_smul, smul_eq_mul, iterateTraceAt_eq]
+
+/-- The two orders of a lowering-and-raising pair telescope to one-point
+traces on the grades reached by repeated downward shifts. -/
+theorem trace_lowering_pair {h k : ℕ} {a b : V}
+    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)] (m n : ℕ) (hm : 0 < m) :
+    LinearMap.trace ℂ (G.grade n)
+        (G.modeProduct ha hb n ((n : ℤ) - m) + G.modeProduct hb ha n ((n : ℤ) - m)) =
+      ∑ d ∈ Finset.range (n / m), ∑ j ∈ Finset.range (h + k),
+        (integerBinomial ((h : ℤ) - 1 + m) j - integerBinomial ((h : ℤ) - 1 - m) j) *
+          G.iterateTraceAt ha hb (j + 1) (↑(n - (d + 1) * m : ℕ)) := by
+  simp only [iterateTraceAt_eq]
+  exact sum_of_step hm (fun _ hn => G.loweringTrace_eq_zero ha hb hn)
+    (G.loweringTrace_add ha hb m) n
+
 /-- The coefficientwise torus trace relation for ordinary modes. The summand
 at `(m, d, j)` in the correction uses shift `m + 1`, its `d + 1`-st multiple,
 and the zero mode of `a_j b` on grade `N - (d + 1) * (m + 1)`. -/
@@ -402,6 +464,23 @@ theorem two_zero_mode_trace_torus {h k : ℕ} {a b : V}
   simp_rw [← coefficient]
   rw [shifts]
   linear_combination -iterate
+
+/-- The one-point expression for two ordinary zero modes on grade `n`. -/
+def twoZeroModeTraceRead {h k : ℕ} {a b : V} (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
+    (n : ℕ) : ℂ :=
+  (∑ i ∈ Finset.range h, ((h - 1).choose i : ℂ) * G.iterateTraceAt ha hb i n) -
+    ∑ m ∈ Finset.range n, ∑ d ∈ Finset.range (n / (m + 1)), ∑ j ∈ Finset.range (h + k),
+      (integerBinomial ((h : ℤ) - 1 + (m + 1 : ℕ)) j -
+        integerBinomial ((h : ℤ) - 1 - (m + 1 : ℕ)) j) *
+        G.iterateTraceAt ha hb (j + 1) (↑(n - (d + 1) * (m + 1) : ℕ))
+
+theorem twoZeroModeTraceRead_eq {h k : ℕ} {a b : V} (hh : 0 < h)
+    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)] (n : ℕ) :
+    G.twoZeroModeTraceRead ha hb n =
+      LinearMap.trace ℂ (G.grade n) (G.modeProduct ha hb n n) := by
+  simpa only [twoZeroModeTraceRead, iterateTraceAt_eq] using
+    (G.two_zero_mode_trace_torus hh ha hb n).symm
 
 private theorem iterateBlock_apply {h k : ℤ} {a b : V}
     (ha : a ∈ G.grade h) (hb : b ∈ G.grade k) (i : ℕ) (n : ℤ) (x : G.grade n) :
