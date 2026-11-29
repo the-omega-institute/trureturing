@@ -1,6 +1,6 @@
 /- GID: D5/S3/FiniteGroups/HeapDiscrepancy/FiniteGroupHeapDiscrepancy
    generality: G
-   mirror-B: D5/B/S3/FiniteGroups/FiniteGroupHeapDiscrepancy
+   mirror-B: D5/B/S3/FiniteGroups/HeapDiscrepancy/FiniteGroupHeapDiscrepancy
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
