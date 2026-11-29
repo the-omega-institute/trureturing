@@ -265,17 +265,10 @@ private abbrev Pair (n : ℕ) := {p : Fin n × Fin n // p.1 < p.2}
 
 private abbrev Edge (n : ℕ) := (⊤ : SimpleGraph (Fin (n + 1))).edgeSet
 
-private theorem castSucc_ne_last {n : ℕ} (g : Fin n) : g.castSucc ≠ Fin.last n := by
-  intro h
-  have hg := congrArg Fin.val h
-  have := g.isLt
-  simp only [Fin.val_castSucc, Fin.val_last] at hg
-  omega
-
 private def phaseEdge {n : ℕ} : Pair n ⊕ Fin n → Edge n
   | .inl a => ⟨s(a.val.1.castSucc, a.val.2.castSucc), by
       simpa using a.property.ne⟩
-  | .inr g => ⟨s(Fin.last n, g.castSucc), by simp [castSucc_ne_last g, ne_comm]⟩
+  | .inr g => ⟨s(Fin.last n, g.castSucc), by simp [Fin.castSucc_ne_last g, ne_comm]⟩
 
 private theorem phaseEdge_bijective (n : ℕ) :
     Function.Bijective (phaseEdge (n := n)) := by
@@ -297,18 +290,18 @@ private theorem phaseEdge_bijective (n : ℕ) :
           exact (ha.not_gt hb).elim
       | inr b =>
         obtain ⟨h₁, _⟩ | ⟨_, h₂⟩ := Sym2.eq_iff.mp h
-        · exact (castSucc_ne_last _ h₁).elim
-        · exact (castSucc_ne_last _ h₂).elim
+        · exact (Fin.castSucc_ne_last _ h₁).elim
+        · exact (Fin.castSucc_ne_last _ h₂).elim
     | inr a =>
       cases b with
       | inl b =>
         obtain ⟨h₁, _⟩ | ⟨h₁, _⟩ := Sym2.eq_iff.mp h
-        · exact (castSucc_ne_last _ h₁.symm).elim
-        · exact (castSucc_ne_last _ h₁.symm).elim
+        · exact (Fin.castSucc_ne_last _ h₁.symm).elim
+        · exact (Fin.castSucc_ne_last _ h₁.symm).elim
       | inr b =>
         obtain ⟨_, h₂⟩ | ⟨h₁, _⟩ := Sym2.eq_iff.mp h
         · exact congrArg Sum.inr (Fin.castSucc_injective _ h₂)
-        · exact (castSucc_ne_last _ h₁.symm).elim
+        · exact (Fin.castSucc_ne_last _ h₁.symm).elim
   · rintro ⟨e, he⟩
     induction e using Sym2.inductionOn with
     | hf x y =>

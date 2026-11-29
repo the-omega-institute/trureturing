@@ -26,10 +26,6 @@ abbrev Side (A : Type*) := A × Bool
 /-- The opposite side of the same glove. -/
 def flip (a : Side A) : Side A := (a.1, !a.2)
 
-@[simp] theorem flip_flip (a : Side A) : flip (flip a) = a := by
-  cases a with
-  | mk g b => cases b <;> rfl
-
 @[simp] theorem flip_ne (a : Side A) : flip a ≠ a := by
   rcases a with ⟨g, b⟩
   intro h
