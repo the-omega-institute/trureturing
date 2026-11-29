@@ -1,5 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { once } from 'node:events';
 import { latestSeed, migrateSeed, selectSeed } from './legacy-seed.mjs';
 import { createReadStream } from 'node:fs';
 import { copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
@@ -391,14 +392,12 @@ async function generationIndex(digest, file) {
 
 async function moduleCacheEntry(key, digest, file) {
   const put = operation === 'module-put';
-  if (put) {
-    const env = process.env;
-    const hostOverlay = key === 'omega-overlay-' + digest &&
-      env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF === 'refs/heads/dev' &&
-      env.GITHUB_REF_PROTECTED === 'true' &&
-      env.GITHUB_WORKFLOW_REF === env.GITHUB_REPOSITORY + '/.github/workflows/ci-current.yml@refs/heads/dev';
-    if (!hostOverlay) requirePublisher(key?.endsWith('-report') ? 'report' : 'compiler', true);
-  }
+  const env = process.env;
+  const hostOverlay = key === 'omega-overlay-' + digest &&
+    env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF === 'refs/heads/dev' &&
+    env.GITHUB_REF_PROTECTED === 'true' &&
+    env.GITHUB_WORKFLOW_REF === env.GITHUB_REPOSITORY + '/.github/workflows/ci-current.yml@refs/heads/dev';
+  if (put && !hostOverlay) requirePublisher(key?.endsWith('-report') ? 'report' : 'compiler', true);
   if (!key || key.length > 512 || /[,\r\n]/.test(key) || !/^[0-9a-f]{64}$/.test(digest) || !file) {
     throw new Error('invalid module cache address');
   }
@@ -411,7 +410,8 @@ async function moduleCacheEntry(key, digest, file) {
     if (put && await cache.restoreCache([path], key, [], { lookupOnly: true }) !== key) {
       if (await digestFile(file) !== digest) throw new Error('module cache upload checksum mismatch');
       await copyFile(file, path);
-      await cache.saveCache([path], key);
+      const saved = await cache.saveCache([path], key);
+      if (hostOverlay && Number.isSafeInteger(saved) && saved > 0) return;
     }
     await rm(path, { force: true });
     if (await cache.restoreCache([path], key, []) !== key) {
@@ -896,6 +896,15 @@ async function saveContinuation() {
 }
 
 async function main() {
+  if (operation === 'omega-consumer') {
+    // Keep the cache runtime within the registered consumer action's process tree.
+    const child = spawn('bash', ['.github/actions/lean-compile-layer/measure.sh', '--compile', 'python3',
+      'tools/scripts/workflow/ci_checks.py', 'unit', 'omega-consumer'], { cwd: workspace, stdio: 'inherit' });
+    const [code, signal] = await once(child, 'exit');
+    if (signal) process.kill(process.pid, signal);
+    else process.exitCode = code;
+    return;
+  }
   if (['compiler-coordinate-prepare', 'compiler-coordinate', 'compiler-assigned'].includes(operation)) return runCompilerDispatch();
   if (['module-plan', 'module-worker', 'module-stage', 'module-promote', 'restore-published'].includes(operation)) return runModuleCache();
   if (['compiler-cache-list', 'compiler-cache-put', 'compiler-cache-get'].includes(operation)) {

@@ -72,6 +72,7 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
   if (paths[0].startsWith("build/lean-cache/modules/")) {
     const storage = key + "." + paths[0].split("/")[3];
     fs.appendFileSync("requests", "get " + key + "\\n");
+    if (process.env.CACHE_UPLOAD_VISIBILITY_DELAY && !options?.lookupOnly) return undefined;
     if (!fs.existsSync(storage)) return undefined;
     if (!options?.lookupOnly) fs.copyFileSync(storage, paths[0]);
     return key;
@@ -129,8 +130,8 @@ exports.saveCache = async function(paths, key) {
   return { root, requests, run, env };
 }
 
-test('only protected dev CI can publish a content-addressed Omega overlay, PRs can read it', async t => {
-  const { root, env } = await fixture(t);
+test('protected dev CI receives its Omega upload receipt before the bytes become visible to a PR', async t => {
+  const { root, env, requests } = await fixture(t);
   const key = 'omega-overlay-' + digest;
   const normal = { ...env, STRATALINT_CACHE_WRITES: '', GITHUB_EVENT_NAME: 'push',
     GITHUB_WORKFLOW_REF: 'owner/repo/.github/workflows/ci-current.yml@refs/heads/dev' };
@@ -141,11 +142,43 @@ test('only protected dev CI can publish a content-addressed Omega overlay, PRs c
     assert.match(invoke('module-put', key, overrides, 'input.json').stderr, /protected dev Release publisher/);
   }
   assert.match(invoke('module-put', 'regular-shard', {}, 'input.json').stderr, /protected dev Release publisher/);
-  const put = invoke('module-put', key, {}, 'input.json');
+  const put = invoke('module-put', key, { CACHE_UPLOAD_VISIBILITY_DELAY: '1' }, 'input.json');
   assert.equal(put.status, 0, put.stderr);
   const get = invoke('module-get', key, { GITHUB_EVENT_NAME: 'pull_request' }, 'restored');
   assert.equal(get.status, 0, get.stderr);
   assert.equal(await readFile(join(root, 'restored'), 'utf8'), bytes);
+  assert.deepEqual((await requests()).trim().split('\n'), ['get ' + key, 'put ' + key, 'get ' + key]);
+  await writeFile(join(root, key + '.' + digest), 'damaged');
+  assert.equal(invoke('module-get', key, { GITHUB_EVENT_NAME: 'pull_request' }, 'restored').status, 5);
+});
+
+test('Omega consumer runs the registered measured command with action runtime and propagates child status', async t => {
+  const { root, env } = await fixture(t);
+  const githubEnv = join(root, 'github-env');
+  await writeFile(githubEnv, '');
+  await writeFile(join(root, 'bin', 'bash'), `#!/usr/bin/env node
+const assert = require('node:assert/strict');
+assert.deepEqual(process.argv.slice(2), ['.github/actions/lean-compile-layer/measure.sh', '--compile',
+  'python3', 'tools/scripts/workflow/ci_checks.py', 'unit', 'omega-consumer']);
+const env = process.env;
+assert.equal(env.CI, 'true');
+assert.equal(env.LEAN_NUM_THREADS, '1');
+assert.equal(env.OMEGA_SCOPE_FILE, env.RUNNER_TEMP + '/omega-scope.json');
+assert.equal(env.ACTIONS_RUNTIME_TOKEN, 'test-only');
+if (env.TEST_CHILD_STATUS === 'SIGTERM') process.kill(process.pid, 'SIGTERM');
+else process.exitCode = Number(env.TEST_CHILD_STATUS);
+`, { mode: 0o755 });
+  const child = status => spawnSync(process.execPath, [action], {
+    cwd: root, encoding: 'utf8', env: { ...env, INPUT_OPERATION: 'omega-consumer', CI: 'true',
+      LEAN_NUM_THREADS: '1', OMEGA_SCOPE_FILE: join(root, 'omega-scope.json'), GITHUB_ENV: githubEnv,
+      ACTIONS_RUNTIME_TOKEN: 'test-only', TEST_CHILD_STATUS: status },
+  });
+  for (const code of [0, 42]) {
+    const result = child(String(code));
+    assert.equal(result.status, code, result.stderr);
+  }
+  assert.equal(child('SIGTERM').signal, 'SIGTERM');
+  assert.equal(await readFile(githubEnv, 'utf8'), '');
 });
 
 for (const event of ['push', 'pull_request']) {
