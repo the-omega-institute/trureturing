@@ -2,7 +2,7 @@
 slug: oeis-a135422-mcgarvey-double-exponential
 bibkey: mcgarvey2007a135422
 doi: null
-url: https://oeis.org/A135422
+url: https://github.com/oeis/oeisdata/blob/1adc65f9f1fda16f4c380b63a2d49e283518ee11/seq/A135/A135422.seq
 triage: theorem
 motivation_gids:
   - D5/S1/Recurrence/Asymptotic/McGarveyA135422.result
