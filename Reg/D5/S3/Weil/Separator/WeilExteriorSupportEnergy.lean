@@ -65,7 +65,7 @@ private theorem native_tail_one_pos :
 
 private theorem support_rejected : ¬ supportArena.Law rejected := by
   intro h
-  have hZero := h zeroTest ∅ measurableSet_empty
+  have hZero := h zeroTest ∅ MeasurableSet.empty
     (fun x _ => zeroTest_apply x) (1 : ℝ≥0) (by norm_num) (by simp)
   have hFalse : (∫⁻ y : ℝ in (Ioo (-1 : ℝ) 1)ᶜ,
       ENNReal.ofReal (archimedeanJumpDensity |y|)) ≤ 0 := by
@@ -73,17 +73,20 @@ private theorem support_rejected : ¬ supportArena.Law rejected := by
       zeroTest_apply] using hZero
   exact (not_le_of_gt native_tail_one_pos) hFalse
 
-def supportFamily : Registration supportArena (type_of% @support_volume_jump_energy_lower) where
+def supportFamily :
+    Registration supportArena (type_of% @support_volume_jump_energy_lower) where
   actual := mass
   bridge := Iff.rfl
   variation := ⟨support_volume_jump_energy_lower, rejected, support_rejected⟩
   sensitivity := sensitive supportArena.Law support_rejected
   dependence := mass_dependence
 
-def supportAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@support_volume_jump_energy_lower) (Realization signature) Unit Unit where
-  unitName :=
-    `D5.S3.Weil.Separator.WeilExteriorSupportEnergy.support_volume_jump_energy_lower.__information_unit
+def supportAudit :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@support_volume_jump_energy_lower) (Realization signature) Unit Unit where
+  unitName := .str
+    `D5.S3.Weil.Separator.WeilExteriorSupportEnergy.support_volume_jump_energy_lower
+    "__information_unit"
   realizationName := `Reg.D5.S3.Weil.Separator.WeilExteriorSupportEnergy.supportFamily
   realizationSource := none
   generated := false
