@@ -1973,6 +1973,114 @@ end Crossing
 section MixedMatrixElement
 
 open StateFieldResidueReconstruction (integerBinomial epsilon)
+open C48MixedPrimaryTrace (primary_commutator translation_mode_of_conformal)
+
+/-- The ordinary Borcherds commutator with nonnegative first mode index. -/
+theorem nonnegative_mode_commutator (a r x : V) (m : ℕ) (n : ℤ) :
+    μ m a (μ n r x) - μ n r (μ m a x) =
+      ∑ j ∈ Finset.range (m + 1), (m.choose j : ℂ) •
+        μ ((m : ℤ) + n - j) (μ j a r) x := by
+  have raw := (F.borcherds a r x m n 0).2.2.2
+  change (∑ᶠ j : ℕ, integerBinomial m j • μ ((m : ℤ) + n - j) (μ (0 + j) a r) x) =
+    ∑ᶠ j : ℕ, ((-1 : ℂ)^j * integerBinomial 0 j) •
+      (μ ((m : ℤ) + 0 - j) a (μ (n + j) r x) -
+        epsilon 0 • μ (n + 0 - j) r (μ ((m : ℤ) + j) a x)) at raw
+  have choose (j : ℕ) : integerBinomial m j = (m.choose j : ℂ) := by
+    simp [integerBinomial, Ring.choose_natCast]
+  rw [finsum_eq_sum_of_support_subset (s := Finset.range (m + 1)),
+    finsum_eq_single _ 0] at raw
+  · simp only [choose, zero_add] at raw
+    simpa [integerBinomial, epsilon] using raw.symm
+  · intro j hj
+    simp [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hj)]
+  · intro j hj
+    refine Finset.mem_range.mpr (Nat.lt_of_not_ge fun h => hj ?_)
+    simp [choose, Nat.choose_eq_zero_of_lt (by omega : m < j)]
+
+include gradeOne in
+/-- Compression of the ordinary (3,5) commutator to the actual grade-three
+primary summand. The weight-five zero mode annihilates the vacuum line and
+preserves its orthogonal complement, so the vacuum terms drop out. -/
+theorem projected_mixed_commutator
+    (hn : s.Nondegenerate)
+    (pairing : ∀ p q : P, form (iP p) (iP q) = s p q)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (j : ℤ) (x y : V), form (μ (1 - j) ω x) y = form x (μ (j + 1) ω y))
+    {a r : V} (ha : a ∈ G.grade 3) (hr : r ∈ G.grade 5)
+    (weightR : μ 1 ω r = (5 : ℂ) • r)
+    (highestR : ∀ j > (0 : ℤ), μ (j + 1) ω r = 0)
+    (adjR : ∀ x y : V, form (μ 4 r x) y = -form x (μ 4 r y)) :
+    projectedZeroModeAt e ha * projectedZeroModeAt e hr -
+      projectedZeroModeAt e hr * projectedZeroModeAt e ha =
+      projectedZeroModeAt e (G.mode_mem ha hr 2) +
+        (2 : ℂ) • projectedZeroModeAt e (G.mode_mem ha hr 1) +
+        projectedZeroModeAt e (G.mode_mem ha hr 0) := by
+  let d := μ (-2) ω F.vacuum
+  have coords := (splitOfRange vir grades iP hi primaryRange).property
+  have split_mode {h : ℤ} {v : V} (hv : v ∈ G.grade h) (p : P) :
+      ∃ c : ℂ, μ (h - 1) v (iP p) = iP (projectedZeroModeAt e hv p) + c • d := by
+    let z := (e).symm (G.modeBlock hv 3 3 (e (p, 0)))
+    refine ⟨z.2, ?_⟩
+    have hz := congrArg Subtype.val ((e).apply_symm_apply (G.modeBlock hv 3 3 (e (p, 0))))
+    change (e z : V) = μ (h + 3 - 3 - 1) v (e (p, 0) : V) at hz
+    rw [coords z, add_sub_cancel_right, coords (p, 0), zero_smul, add_zero] at hz
+    exact hz.symm
+  have kill : μ 4 r d = 0 := by
+    have law := primary_commutator (translation_mode_of_conformal translate)
+      (show μ 0 ω r = F.translation r by rw [translate]) (h := 5) weightR highestR (-3) 4 F.vacuum
+    have c4 : μ 4 r F.vacuum = 0 := F.creativity _ _ (by decide)
+    have c1 : μ 1 r F.vacuum = 0 := F.creativity _ _ (by decide)
+    norm_num only [Int.reduceAdd] at law
+    rw [c4, c1, map_zero, smul_zero, zero_sub, neg_eq_zero] at law
+    exact law
+  have vac_pair (p : P) : form d (iP p) = 0 := by
+    change form (μ (1 - 3) ω F.vacuum) (iP p) = 0
+    rw [virAdj, primary_highest vir grades gradeOne iP primaryRange p 3 (by decide), map_zero]
+  have vac_norm : form d d = 96 := by
+    change form (μ (1 - 3) ω F.vacuum) d = _
+    rw [virAdj 3, show (3 : ℤ) + 1 = 4 by decide]
+    change form F.vacuum (μ 4 ω (μ (-2) ω F.vacuum)) = _
+    rw [C48PrimaryGradeThree.mode_three_descendant vir, map_smul, smul_eq_mul,
+      grades.vacuum_norm, mul_one]
+  have r_preserves (p : P) : μ 4 r (iP p) = iP (projectedZeroModeAt e hr p) := by
+    obtain ⟨c, hc⟩ := split_mode hr p
+    change μ 4 r (iP p) = _ at hc
+    have z := adjR (iP p) d
+    rw [kill, map_zero, neg_zero, hc, form.map_add₂, form.map_smul₂,
+      grades.symmetric.eq (iP _), vac_pair, vac_norm, zero_add, smul_eq_mul] at z
+    have cz : c = 0 := (mul_eq_zero.mp z).resolve_right (by norm_num)
+    rw [hc, cz, zero_smul, add_zero]
+  have a_then_r (p : P) : μ 4 r (μ 2 a (iP p)) =
+      μ 4 r (iP (projectedZeroModeAt e ha p)) := by
+    obtain ⟨c, hc⟩ := split_mode ha p
+    change μ 2 a (iP p) = _ at hc
+    rw [hc, map_add, map_smul, kill, smul_zero, add_zero]
+  apply LinearMap.ext
+  intro p
+  apply sub_eq_zero.mp
+  apply hn.1
+  intro q
+  rw [s.map_sub₂, sub_eq_zero, LinearMap.sub_apply, Module.End.mul_apply,
+    Module.End.mul_apply, LinearMap.add_apply, LinearMap.add_apply, LinearMap.smul_apply,
+    s.map_sub₂]
+  simp only [s.map_add₂, s.map_smul₂, smul_eq_mul]
+  rw [← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj ha,
+    ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj hr,
+    ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj (G.mode_mem ha hr 2),
+    ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj (G.mode_mem ha hr 1),
+    ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj (G.mode_mem ha hr 0)]
+  change form (μ 2 a (iP (projectedZeroModeAt e hr p))) (iP q) -
+    form (μ 4 r (iP (projectedZeroModeAt e ha p))) (iP q) =
+    form (μ 4 (μ 2 a r) (iP p)) (iP q) +
+      2 * form (μ 5 (μ 1 a r) (iP p)) (iP q) + form (μ 6 (μ 0 a r) (iP p)) (iP q)
+  rw [← r_preserves p, ← a_then_r p, ← form.map_sub₂]
+  have ordinary := nonnegative_mode_commutator (F := F) a r (iP p) 2 4
+  norm_num [Finset.sum_range_succ, Nat.choose] at ordinary
+  rw [ordinary, form.map_add₂, form.map_add₂, form.map_smul₂, smul_eq_mul]
+  ring
+
+#print axioms nonnegative_mode_commutator
+#print axioms projected_mixed_commutator
 
 private theorem iterate_coefficient (j : ℕ) :
     (-1 : ℂ) ^ j * integerBinomial (-7) j = (Nat.choose (j + 6) 6 : ℂ) := by
