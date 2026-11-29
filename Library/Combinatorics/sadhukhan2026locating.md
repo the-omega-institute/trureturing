@@ -142,5 +142,6 @@ The common construction is in
 The quantitative extension is repository-derived, not attributed as a
 statement of the paper and not a literature novelty claim. It neither
 resolves Conjecture 1.4 or 1.6 nor proves ordinary Seymour existence.
-The sharpness family's bad vertices have deficit one, so that family
-does not justify a general c=3 application.
+For r>0, the sharpness family's vertices in blocks before r have deficit
+one. Those vertices rule out the global deficit-three premise, so the
+family does not justify a general c=3 application.
