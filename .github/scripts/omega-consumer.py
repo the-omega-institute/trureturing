@@ -145,10 +145,11 @@ def needs_host_headers(contract, paths):
 
 
 def host_source_impact(paths):
-    """Read candidate Lean headers without resolving Lake packages or building any modules."""
+    """Resolve package headers only when host headers leave consumer eligibility undecided."""
     from lean_artifact_inventory import project_imports, workspace_modules
     sys.path.insert(0, str(ROOT / "src/D5Checks"))
     from host_lake import OMEGA_ROOTS
+    from pure_mathlib import LIBRARIES
 
     modules = {name: module for name, module in workspace_modules(ROOT).items()
                if namespace(name) in CONSUMER_ROOTS | {"LeanInformationAuditInterface"}}
@@ -159,8 +160,23 @@ def host_source_impact(paths):
     # A changed prerequisite may itself be pure Mathlib. Inspect the prerequisites
     # of its reverse importers as well, including the pinned Reg interface.
     affected = select(graph, graph, paths)
-    return any(namespace(dep) in OMEGA_ROOTS
-               for name in reachable(graph, affected) for dep in graph[name])
+    imports = {dep for name in reachable(graph, affected) for dep in graph[name]
+               if namespace(dep) in OMEGA_ROOTS}
+    if not imports:
+        return False
+    if "OmegaBuild.Commands" in imports or any(namespace(dep) in LIBRARIES for dep in imports):
+        return True
+
+    # OmegaChecks and other OmegaBuild helpers can import just Lean, or lead
+    # transitively to a consumer seed. Use the pinned selector on their real headers.
+    adapter, lean = portable_adapter()
+    _, upstream = adapter.upstream_portable().import_graph(lean)
+    graph.update(upstream)
+    missing = {dep for name in reachable(graph, affected) for dep in graph[name]
+               if namespace(dep) in OMEGA_ROOTS and dep not in graph}
+    if missing:
+        raise ValueError(f"missing imported Omega modules: {sorted(missing)}")
+    return not set(affected).isdisjoint(adapter.consumers(graph))
 
 
 def portable_adapter():

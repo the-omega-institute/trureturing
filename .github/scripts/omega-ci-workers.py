@@ -158,6 +158,7 @@ def layout(plan, seconds=7200):
         raise ValueError("no valid Omega compute allowance remaining")
     if not group_count:
         return {}
+    seconds = math.floor(seconds)
     setup_weight = math.ceil(total_units / group_count)
     weight = total_units + setup_weight * group_count
     for wave, groups in enumerate(waves):
@@ -427,7 +428,7 @@ def main():
             sub.add_argument("destination", type=Path)
     args = parser.parse_args()
     if args.operation == "plan":
-        publish_plan(args.plan, math.floor(args.remaining))
+        publish_plan(args.plan, args.remaining)
     elif args.operation == "inputs":
         assignments = compiler.read(args.plan.parent / "workers.json")
         item = assignments[args.batch]
