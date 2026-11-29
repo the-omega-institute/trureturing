@@ -47,7 +47,7 @@ open scoped BigOperators VertexOperator
 noncomputable section
 
 open private defect defectMatrix defect_symmetric defect_pairing
-  additive_expansion oscillator_X oscillator_charge mixingMatrix from
+  additive_expansion oscillator_charge mixingMatrix from
   D5.S3.VertexAlgebra.Lattice.IsometryLift
 
 private def q (D : LatticeData) (g : Charge D ≃+ Charge D) (a : Charge D) : F₂ :=
@@ -66,6 +66,14 @@ private theorem phase_sign (D : LatticeData) (g : Charge D ≃+ Charge D)
     (IsometryLift.phase D g a : ℂ) = complexSign (q D g a) := by
   change liftPhase (defectMatrix D g) (reduceCharge D a) = _
   simp [liftPhase, diagonalPhase, defect_diagonal D g hg, fourthRoot, q]
+
+/-- The native phase of a lattice isometry squares to one in the complex units. -/
+theorem phase_square (D : LatticeData) (g : Charge D ≃+ Charge D)
+    (hg : ∀ a b, bilinear D (g a) (g b) = bilinear D a b) (a : Charge D) :
+    IsometryLift.phase D g a * IsometryLift.phase D g a = 1 := by
+  apply Units.ext
+  simp only [Units.val_mul, Units.val_one, phase_sign D g hg,
+    LatticeTwistedGroundRealization.sign_square]
 
 private theorem sign_injective : Function.Injective complexSign := by
   intro a b h

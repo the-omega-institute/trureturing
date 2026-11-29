@@ -17,12 +17,22 @@ import D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Sourc
 namespace D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Chunks0.Source0
 open D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Data
 open D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Sources
+open D5.S3.StatisticalMechanics.Potts.StripDefects.DefectTransfer (bondDefects)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem successor_rows : ∀ i : Fin 3,
     successors (sources ⟨0+i.val, by omega⟩).1 (sources ⟨0+i.val, by omega⟩).2.val =
       classList (cl (sources ⟨0+i.val, by omega⟩).1
         (sources ⟨0+i.val, by omega⟩).2.val) := by
+  have budget (a b d : Nat) : a + b ≤ d ↔ a ≤ d ∧ b ≤ d - a := by omega
+  have crossing_defects (p r : Row) : bondDefects between p r =
+      bondDefects (between.filter fun e => e.1 = e.2) p r +
+        bondDefects (between.filter fun e => e.1 ≠ e.2) p r := by
+    unfold bondDefects
+    rw [Finset.filter_comm (p := fun e : Fin 6 × Fin 6 => e.1 = e.2) (q := fun e => p e.1 = r e.2),
+      Finset.filter_comm (p := fun e : Fin 6 × Fin 6 => e.1 ≠ e.2) (q := fun e => p e.1 = r e.2),
+      Finset.card_filter_add_card_filter_not]
+  simp only [successors, crossing_defects, Nat.add_assoc, budget, ite_and, ← Nat.sub_sub]
   intro i
   fin_cases i <;> decide +kernel
 end D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Chunks0.Source0

@@ -224,7 +224,11 @@ describes a wider design whose implementation remains incomplete.
 
 Mathematical reuse rests on the statements, checked proof terms and axiom
 dependencies in the [Lean source](D5/). The
-[frozen ledger](Golden/Frozen/state/) tracks frozen module identities.
+[frozen ledger](Golden/Frozen/state/) tracks frozen module identities. A declaration
+row can also show the libraries and axioms measured from its compiled statement
+and proof. An omitted library field leaves provenance unknown. An omitted axiom
+field gives the standard three-axiom upper bound, and an empty array records
+a measurement of zero axioms. [Reading and refreshing frozen evidence](docs/CONTRIBUTING.md#refresh-frozen-declaration-evidence)
 [Theory prose](https://github.com/the-omega-institute/trureturing-source-theories/tree/dev/docs/develop/theory/) supplies research input, and
 [experiments](Evidence/) supply observations within their declared scope;
 neither substitutes for a Lean proof. The C# harness checks repository rules,
@@ -244,8 +248,9 @@ Two explicit boundaries live in [Hearts.lean](D5/X_Frontier/Hearts.lean):
 - **O-6:** `o6WeilPositivityStatement` defines a Weil-positivity proposition.
   Defining that proposition supplies no proof of it.
 
-These are open research obligations, not established impossibility results.
-This repository does **not** establish the Riemann hypothesis.
+Both obligations remain open. Levent Alpöge’s proof establishes the classical
+Riemann hypothesis. The recommended Lean repository for that proof and Dirichlet
+GRH is maintained in the community’s primary repository [leanprover-community/riemann-hypothesis](https://github.com/leanprover-community/riemann-hypothesis). [Lean and Mathlib statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)
 
 ## First run
 
@@ -293,6 +298,16 @@ Evaluating 42 illustrates the encoding; the theorem covers every natural number.
 
 [Read the explanation](Blueprint/D5/S0/Conventions/WDigits.md).
 `make help` lists the repository's command entry points.
+
+## Strict Omega mathematics
+
+The `trureturing` Lake package builds `OmegaMath` against pinned Lean Init and
+Mathlib by default. For the chapter 39 projective overlap, import
+`OmegaMath.Projective.Basic` to compute the reading or `OmegaMath.Projective`
+to use the scaling theorem. Admission recompiles the same source against
+`OmegaInit` and `OmegaMathlib`, compares the exported mathematics, and replays
+the strict library in an empty Lean kernel with zero axioms.
+[Build commands and interface checks](src/README.md)
 
 ## Take part
 
