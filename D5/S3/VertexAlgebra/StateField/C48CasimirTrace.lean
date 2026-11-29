@@ -731,6 +731,39 @@ private theorem gramPivotsNonzero_sound {n : ℕ} (a : Vector (Vector ℚ n) n)
     funext j
     exact Fin.cases ((mul_eq_zero.mp head).resolve_left hp) htail j
 
+open C48VacuumWard (primaryWords primaryGram)
+
+/-- The rational Gram block on all descending positive words at level `d`. -/
+def primaryGramBlock (h d : ℕ) :
+    Vector (Vector ℚ (primaryWords d).length) (primaryWords d).length :=
+  Vector.ofFn fun i => Vector.ofFn fun j =>
+    (primaryGram (h : ℤ) ((primaryWords d).get i) ((primaryWords d).get j) : ℚ)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 8000000 in
+private theorem primary_gram_certificate :
+    ∀ h d : Fin 9, h.val + d.val ≤ 8 →
+      gramPivotsNonzero (primaryGramBlock (3 + h.val) d.val) = true := by
+  decide +kernel
+
+/-- Every c=48 primary Gram block for `3 ≤ h` and `h + d ≤ 11` has
+trivial kernel over `ℂ`. The pivots are evaluated over the rationals. -/
+theorem primaryGramBlock_trivial_kernel (h d : ℕ) (hh : 3 ≤ h) (hd : h + d ≤ 11)
+    (a : Fin (primaryWords d).length → ℂ)
+    (row : ∀ i, (∑ j, (primaryGram (h : ℤ)
+      ((primaryWords d).get i) ((primaryWords d).get j) : ℂ) * a j) = 0) :
+    a = 0 := by
+  let k : Fin 9 := ⟨h - 3, by omega⟩
+  let l : Fin 9 := ⟨d, by omega⟩
+  have cert := primary_gram_certificate k l (by dsimp [k, l]; omega)
+  have hval : 3 + k.val = h := by dsimp [k]; omega
+  rw [hval] at cert
+  refine gramPivotsNonzero_sound (primaryGramBlock h d) cert a ?_
+  simpa only [primaryGramBlock, vector_get_ofFn, Rat.cast_intCast] using row
+
+#print axioms primary_gram_certificate
+#print axioms primaryGramBlock_trivial_kernel
+
 private def lowerVacuumGram (n : Fin 12) :
     Vector (Vector ℚ (lowerVacuumWords n).length) (lowerVacuumWords n).length :=
   Vector.ofFn fun i => Vector.ofFn fun j =>

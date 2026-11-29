@@ -133,13 +133,54 @@ private theorem primaryWordAction_positive {h m : ℤ} {rs : List ℤ}
       · exact fun s hs => ih tail ht s hs
       · exact tail
 
+private def addWordTerm (term : ℤ × List ℤ) :
+    List (ℤ × List ℤ) → List (ℤ × List ℤ)
+  | [] => [term]
+  | head :: rest =>
+    if term.2 = head.2 then (term.1 + head.1, head.2) :: rest
+    else head :: addWordTerm term rest
+
+private theorem sum_addWordTerm (term : ℤ × List ℤ) (terms : List (ℤ × List ℤ))
+    (f : List ℤ → ℤ) :
+    ((addWordTerm term terms).map (fun (c, w) => c * f w)).sum =
+      term.1 * f term.2 + (terms.map (fun (c, w) => c * f w)).sum := by
+  rcases term with ⟨c, w⟩
+  induction terms with
+  | nil => simp [addWordTerm]
+  | cons head rest ih =>
+    rcases head with ⟨d, v⟩
+    by_cases same : w = v
+    · subst v
+      simp only [addWordTerm, ↓reduceIte, List.map_cons, List.sum_cons]
+      rw [add_mul, add_assoc]
+    · simp only [addWordTerm, same, ↓reduceIte, List.map_cons, List.sum_cons] at *
+      rw [ih, add_left_comm]
+
+/-- Collect equal descendant words before further Gram recursion. -/
+private def collectWordTerms : List (ℤ × List ℤ) → List (ℤ × List ℤ)
+  | [] => []
+  | term :: rest =>
+    if term.1 = 0 then collectWordTerms rest else addWordTerm term (collectWordTerms rest)
+
+private theorem sum_collectWordTerms (terms : List (ℤ × List ℤ)) (f : List ℤ → ℤ) :
+    ((collectWordTerms terms).map (fun (c, w) => c * f w)).sum =
+      (terms.map (fun (c, w) => c * f w)).sum := by
+  induction terms with
+  | nil => rfl
+  | cons term rest ih =>
+    rcases term with ⟨c, w⟩
+    by_cases hc : c = 0
+    · simp [collectWordTerms, hc, ih]
+    · simp [collectWordTerms, hc, sum_addWordTerm, ih]
+
 /-- The coefficient of the primary after commuting the adjoint word through
 the negative modes. The head has `L₀` eigenvalue `h`. -/
 def primaryGram (h : ℤ) (positive negative : List ℤ) : ℤ :=
   match positive with
   | [] => if negative.isEmpty then 1 else 0
   | r :: rs =>
-    ((primaryWordAction h r negative).map (fun (c, word) => c * primaryGram h rs word)).sum
+    ((collectWordTerms (primaryWordAction h r negative)).map
+      (fun (c, word) => c * primaryGram h rs word)).sum
 
 /-- Both descendant words pair by an integer Gram coefficient times the pairing
 of their highest-weight heads. The recurrence uses the right head's eigenvalue. -/
@@ -163,7 +204,7 @@ theorem descendant_pair_eq_primaryGram {ω a b : V} {h : ℤ} {form : BilinForm 
       simpa [descendant, primaryGram] using step.symm
   | cons r rs ih =>
     rw [descendant, adj, primaryWordAction_sound vir weight hb, map_list_sum, primaryGram,
-      Int.cast_list_sum]
+      sum_collectWordTerms, Int.cast_list_sum]
     simp only [List.map_map]
     rw [← List.sum_map_mul_right]
     congr 1
@@ -207,26 +248,26 @@ private theorem vacuumWord_append_one {ω : V} (rs : List ℤ) :
     exact F.creativity ω 0 (by decide)
   | cons r rs ih => simp only [List.cons_append, vacuumWord, ih, map_zero]
 
-private theorem vacuumWord_swap {ω : V}
+private theorem descendant_swap {ω x : V}
     (vir : ∀ (m n : ℤ) (x : V),
       μ (m + 1) ω (μ (n + 1) ω x) =
         μ (n + 1) ω (μ (m + 1) ω x) +
           ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω x + (central m n : ℂ) • x)
     (pre : List ℤ) (r t : ℤ) (rs : List ℤ) (hr : 0 < r) (ht : 0 < t) :
-    vacuumWord F ω (pre ++ r :: t :: rs) =
-      vacuumWord F ω (pre ++ t :: r :: rs) +
-        ((t - r : ℤ) : ℂ) • vacuumWord F ω (pre ++ (r + t) :: rs) := by
+    descendant F ω x (pre ++ r :: t :: rs) =
+      descendant F ω x (pre ++ t :: r :: rs) +
+        ((t - r : ℤ) : ℂ) • descendant F ω x (pre ++ (r + t) :: rs) := by
   induction pre with
   | nil =>
-    have h := vir (-r) (-t) (vacuumWord F ω rs)
+    have h := vir (-r) (-t) (descendant F ω x rs)
     have hc : central (-r) (-t) = 0 := by
       simp only [central, show -r + -t ≠ 0 by omega, ↓reduceIte]
-    simpa only [List.nil_append, vacuumWord, hc, Int.cast_zero, zero_smul, add_zero,
+    simpa only [List.nil_append, descendant, hc, Int.cast_zero, zero_smul, add_zero,
       show -r + 1 = 1 - r by omega, show -t + 1 = 1 - t by omega,
       show -r - -t = t - r by omega, show -r + -t + 1 = 1 - (r + t) by omega] using h
-  | cons a pre ih => simp only [List.cons_append, vacuumWord, ih, map_add, map_smul]
+  | cons a pre ih => simp only [List.cons_append, descendant, ih, map_add, map_smul]
 
-private theorem vacuumWord_sub_mem_of_perm {ω : V}
+private theorem descendant_sub_mem_of_perm {ω x : V}
     (vir : ∀ (m n : ℤ) (x : V),
       μ (m + 1) ω (μ (n + 1) ω x) =
         μ (n + 1) ω (μ (m + 1) ω x) +
@@ -234,8 +275,8 @@ private theorem vacuumWord_sub_mem_of_perm {ω : V}
     (S : Submodule ℂ V) {rs ts : List ℤ} (perm : rs.Perm ts)
     (pre : List ℤ) (positive : ∀ r ∈ pre ++ rs, 0 < r)
     (shorter : ∀ us : List ℤ, (∀ r ∈ us, 0 < r) → us.sum = (pre ++ rs).sum →
-      us.length < (pre ++ rs).length → vacuumWord F ω us ∈ S) :
-    vacuumWord F ω (pre ++ rs) - vacuumWord F ω (pre ++ ts) ∈ S := by
+      us.length < (pre ++ rs).length → descendant F ω x us ∈ S) :
+    descendant F ω x (pre ++ rs) - descendant F ω x (pre ++ ts) ∈ S := by
   induction perm generalizing pre with
   | nil => rw [sub_self]; exact S.zero_mem
   | cons a perm ih =>
@@ -246,7 +287,7 @@ private theorem vacuumWord_sub_mem_of_perm {ω : V}
   | swap t r tail =>
     have hr := positive r (by simp)
     have ht := positive t (by simp)
-    rw [vacuumWord_swap vir pre r t tail hr ht, add_sub_cancel_left]
+    rw [descendant_swap vir pre r t tail hr ht, add_sub_cancel_left]
     apply S.smul_mem
     apply shorter
     · intro q hq
@@ -265,6 +306,39 @@ private theorem vacuumWord_sub_mem_of_perm {ω : V}
       (fun r hr => positive r ((p.append_left pre).mem_iff.mpr hr))
       (fun us hu hsum hlen => shorter us hu (hsum.trans sameSum.symm) (sameLength ▸ hlen))
     simpa only [sub_add_sub_cancel] using S.add_mem (ihp pre positive shorter) hy
+
+private theorem descendant_mem_of_sorted {ω x : V}
+    (vir : VirasoroRelations F ω) (S : Submodule ℂ V) (d : ℤ)
+    (ordered : ∀ rs : List ℤ, (∀ r ∈ rs, 0 < r) → rs.sum = d →
+      rs.Pairwise (· ≥ ·) → descendant F ω x rs ∈ S)
+    (rs : List ℤ) (hp : ∀ r ∈ rs, 0 < r) (hs : rs.sum = d) :
+    descendant F ω x rs ∈ S := by
+  induction hlen : rs.length using Nat.strong_induction_on generalizing rs with
+  | h k ih =>
+    let ts := rs.mergeSort (· ≥ ·)
+    have perm : rs.Perm ts := (List.mergeSort_perm _ _).symm
+    have hts := ordered ts (fun r hr => hp r (perm.mem_iff.mpr hr))
+      (perm.sum_eq.symm.trans hs) List.sortedGE_mergeSort.pairwise
+    have diff := descendant_sub_mem_of_perm vir S perm [] (by simpa using hp)
+      (fun us hu hsum hlt => ih us.length (by simpa [hlen] using hlt) us hu
+        (by simpa [hs] using hsum) rfl)
+    simpa only [List.nil_append, sub_add_cancel] using S.add_mem diff hts
+
+/-- Virasoro commutation orders the descendants of any head at each level. -/
+theorem descendantLevel_eq_span_ordered_words {ω x : V} (vir : VirasoroRelations F ω)
+    (d : ℤ) :
+    descendantLevel F ω x d = Submodule.span ℂ
+      {v | ∃ rs : List ℤ, (∀ r ∈ rs, 0 < r) ∧ rs.Pairwise (· ≥ ·) ∧
+        rs.sum = d ∧ descendant F ω x rs = v} := by
+  apply le_antisymm
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨rs, hp, hs, rfl⟩
+    apply descendant_mem_of_sorted vir _ d _ rs hp hs
+    intro ts ht tsSum tsOrd
+    exact Submodule.subset_span ⟨ts, ht, tsOrd, tsSum, rfl⟩
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨rs, hp, _, hs, rfl⟩
+    exact Submodule.subset_span ⟨rs, hp, hs, rfl⟩
 
 /-- Virasoro commutation orders the vacuum descendants at each weight. A
 commutator shortens the word, and any ordered word ending in `L₋₁` vanishes. -/
@@ -299,17 +373,11 @@ theorem descendantLevel_eq_span_ordered {ω : V}
   · apply Submodule.span_le.mpr
     rintro _ ⟨rs, hp, hs, rfl⟩
     rw [descendant_vacuum_eq_word]
-    change vacuumWord F ω rs ∈ S
-    induction hlen : rs.length using Nat.strong_induction_on generalizing rs with
-    | h k ih =>
-      let ts := rs.mergeSort (· ≥ ·)
-      have perm : rs.Perm ts := (List.mergeSort_perm _ _).symm
-      have hts := ordered ts (fun r hr => hp r (perm.mem_iff.mpr hr))
-        (perm.sum_eq.symm.trans hs) (List.sortedGE_mergeSort.pairwise)
-      have diff := vacuumWord_sub_mem_of_perm vir S perm [] (by simpa using hp)
-        (fun us hu hsum hlt => ih us.length (by simpa [hlen] using hlt) us hu
-          (by simpa [hs] using hsum) rfl)
-      simpa only [List.nil_append, sub_add_cancel] using S.add_mem diff hts
+    rw [← descendant_vacuum_eq_word]
+    apply descendant_mem_of_sorted vir S d _ rs hp hs
+    intro ts hp' hs' ho
+    rw [descendant_vacuum_eq_word]
+    exact ordered ts hp' hs' ho
   · apply Submodule.span_le.mpr
     rintro _ ⟨rs, hp, _, hs, rfl⟩
     exact Submodule.subset_span ⟨rs, fun r hr => lt_trans (by decide) (hp r hr), hs,
@@ -1055,6 +1123,91 @@ theorem word_weight (block : Fin 7) (q : Fin (words block).length) :
     (word block q).sum = weight block := by
   revert block q
   decide +kernel
+
+/-- Positive-part compositions with bounded length, including the empty
+composition of zero. -/
+private def primaryCompositions : ℕ → ℕ → List (List ℤ)
+  | 0, d => if d = 0 then [[]] else []
+  | k + 1, d => if d = 0 then [[]] else
+      (List.range d).flatMap fun j =>
+        (primaryCompositions k (d - (j + 1))).map fun rs => ((j + 1 : ℕ) : ℤ) :: rs
+
+private theorem mem_primaryCompositions_iff (k d : ℕ) (rs : List ℤ) :
+    rs ∈ primaryCompositions k d ↔
+      rs.length ≤ k ∧ (∀ r ∈ rs, 0 < r) ∧ rs.sum = (d : ℤ) := by
+  induction k generalizing d rs with
+  | zero =>
+    cases rs <;> by_cases hd : d = 0 <;> simp [primaryCompositions, hd, eq_comm (a := (0 : ℤ))]
+  | succ k ih =>
+    cases rs with
+    | nil => by_cases hd : d = 0 <;> simp [primaryCompositions, hd, eq_comm (a := (0 : ℤ))]
+    | cons r rs =>
+      have len : (r :: rs).length ≤ k + 1 ↔ rs.length ≤ k := by simp
+      have pos : (∀ z ∈ r :: rs, 0 < z) ↔ 0 < r ∧ (∀ z ∈ rs, 0 < z) := by
+        simp only [List.mem_cons, forall_eq_or_imp]
+      rw [len, pos, List.sum_cons, primaryCompositions]
+      split
+      · rename_i hd
+        subst d
+        simp only [List.mem_singleton, List.cons_ne_nil, false_iff]
+        rintro ⟨_, ⟨hr, hpos⟩, hsum⟩
+        have nonneg := List.sum_nonneg fun t ht => (hpos t ht).le
+        omega
+      · rename_i hd
+        constructor
+        · intro mem
+          obtain ⟨j, hj, hjmem⟩ := List.mem_flatMap.mp mem
+          obtain ⟨ts, ht, heq⟩ := List.mem_map.mp hjmem
+          simp only [List.cons.injEq] at heq
+          obtain ⟨rfl, rfl⟩ := heq
+          have lt := List.mem_range.mp hj
+          obtain ⟨hlen, hpos, hsum⟩ := (ih _ _).mp ht
+          exact ⟨hlen, ⟨by omega, hpos⟩, by omega⟩
+        · rintro ⟨hlen, ⟨hr, hpos⟩, hsum⟩
+          have nonneg := List.sum_nonneg fun t ht => (hpos t ht).le
+          let j := r.toNat - 1
+          have hj : j < d := by dsimp [j]; omega
+          have hcast : ((j + 1 : ℕ) : ℤ) = r := by dsimp [j]; omega
+          refine List.mem_flatMap.mpr ⟨j, List.mem_range.mpr hj, ?_⟩
+          exact List.mem_map.mpr ⟨rs, (ih _ _).mpr ⟨hlen, hpos, by omega⟩, by rw [hcast]⟩
+
+/-- The descending positive words of level `d`, i.e. the partitions of `d`. -/
+def primaryWords (d : ℕ) : List (List ℤ) :=
+  (primaryCompositions d d).filter fun rs => decide (rs.Pairwise (· ≥ ·))
+
+theorem mem_primaryWords_iff (d : ℕ) (rs : List ℤ) :
+    rs ∈ primaryWords d ↔ (∀ r ∈ rs, 0 < r) ∧ rs.sum = (d : ℤ) ∧ rs.Pairwise (· ≥ ·) := by
+  simp only [primaryWords, List.mem_filter, decide_eq_true_eq, mem_primaryCompositions_iff]
+  constructor
+  · rintro ⟨⟨_, hp, hs⟩, ho⟩
+    exact ⟨hp, hs, ho⟩
+  · rintro ⟨hp, hs, ho⟩
+    have length_le_sum : (rs.length : ℤ) ≤ rs.sum := by
+      clear hs ho
+      induction rs with
+      | nil => simp
+      | cons r rs ih =>
+        have hr := hp r (by simp)
+        have ht := ih (fun s hs => hp s (List.mem_cons_of_mem _ hs))
+        simp only [List.length_cons, List.sum_cons, Nat.cast_add, Nat.cast_one]
+        omega
+    exact ⟨⟨by omega, hp, hs⟩, ho⟩
+
+/-- The enumerated partitions span every actual primary descendant level. -/
+theorem descendantLevel_eq_primaryWords_span {ω x : V} (vir : VirasoroRelations F ω) (d : ℕ) :
+    descendantLevel F ω x d = Submodule.span ℂ
+      (Set.range fun i : Fin (primaryWords d).length =>
+        descendant F ω x ((primaryWords d).get i)) := by
+  rw [descendantLevel_eq_span_ordered_words vir]
+  congr 1
+  ext v
+  constructor
+  · rintro ⟨rs, hp, ho, hs, rfl⟩
+    obtain ⟨i, hi⟩ := List.get_of_mem ((mem_primaryWords_iff d rs).mpr ⟨hp, hs, ho⟩)
+    exact ⟨i, congrArg (descendant F ω x) hi⟩
+  · rintro ⟨i, rfl⟩
+    obtain ⟨hp, hs, ho⟩ := (mem_primaryWords_iff d _).mp (List.get_mem ..)
+    exact ⟨_, hp, ho, hs, rfl⟩
 
 /-- Words of a given weight with parts at least two and bounded length. -/
 def vacuumCompositions : ℕ → ℕ → List (List ℤ)
