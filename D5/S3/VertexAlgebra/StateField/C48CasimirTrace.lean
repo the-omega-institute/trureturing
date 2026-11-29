@@ -2085,9 +2085,9 @@ theorem projected_mixed_commutator
 #print axioms nonnegative_mode_commutator
 #print axioms projected_mixed_commutator
 
-/-- A negative Virasoro mode on an insertion has an explicit zero-mode
-pairing between highest-weight vectors. The insertion may be a descendant. -/
-theorem descendant_zero_mode_pair {u x y : V} {p : ℂ} (h k : ℤ) (hk : 0 < k)
+/-- Here `h - 1` is the mode on the seed, so `h` includes any shift
+between the weights of the two highest-weight vectors. -/
+private theorem descendant_mode_pair {u x y : V} {p : ℂ} (h k : ℤ) (hk : 0 < k)
     (translate : F.translation = μ 0 ω)
     (virAdj : ∀ (j : ℤ) (v w : V), form (μ (1 - j) ω v) w = form v (μ (j + 1) ω w))
     (weightX : μ 1 ω x = p • x)
@@ -2148,6 +2148,19 @@ theorem descendant_zero_mode_pair {u x y : V} {p : ℂ} (h k : ℤ) (hk : 0 < k)
     change form (t i) y = 0
     rw [pair, show (i : ℤ) = ((i : ℤ) - 1) + 1 by omega,
       highestX ((i : ℤ) - 1) (by omega), map_zero, form.map_zero₂, mul_zero, mul_zero]
+
+/-- A negative Virasoro mode on an insertion has an explicit zero-mode
+pairing between highest-weight vectors. The insertion may be a descendant. -/
+theorem descendant_zero_mode_pair {u x y : V} {p : ℂ} (h k : ℤ) (hk : 0 < k)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (j : ℤ) (v w : V), form (μ (1 - j) ω v) w = form v (μ (j + 1) ω w))
+    (weightX : μ 1 ω x = p • x)
+    (highestX : ∀ j > (0 : ℤ), μ (j + 1) ω x = 0)
+    (highestY : ∀ j > (0 : ℤ), μ (j + 1) ω y = 0) :
+    form (μ (h + k - 1) (μ (1 - k) ω u) x) y =
+      (-epsilon (1 - k) * ((h : ℂ) + p * ((k : ℂ) - 1))) *
+        form (μ (h - 1) u x) y :=
+  descendant_mode_pair h k hk translate virAdj weightX highestX highestY
 
 include gradeOne in
 /-- The weight-three primary component of the ordinary mixed iterate `a₄r`
@@ -2804,6 +2817,70 @@ theorem primary_commutator_five_pair
     mixed_mode_two_pair _ _ adj pv]
 
 #print axioms primary_commutator_five_pair
+
+open C48MixedPrimaryOPE (LocalOPE wedge) in
+/-- The iterate side of the weight-five to weight-three compression of
+the ordinary commutator `[a₃,b₃]`. The Ward input is the three self-OPE
+decompositions in `LocalOPE.ope_zero`, `LocalOPE.ope_one`, and `LocalOPE.ope_two`. -/
+theorem primary_commutator_three_borcherds_pair
+    {Q R : Type*} [AddCommGroup Q] [Module ℂ Q] [AddCommGroup R] [Module ℂ R]
+    {B : (⋀[ℂ]^2 P) →ₗ[ℂ] P} {D : (⋀[ℂ]^2 P) →ₗ[ℂ] R}
+    (ope : LocalOPE (Q := Q) F s B D) (formP : s.IsSymm)
+    (grades : LowerGrades G ω form) (gradeP : ∀ a, ope.iP a ∈ G.grade 3)
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (a b : P) {r v : V}
+    (wr : L 0 r = (5 : ℂ) • r) (pr : ∀ n > (0 : ℤ), L n r = 0)
+    (pv : ∀ n > (0 : ℤ), L n v = 0) :
+    form (μ 3 (ope.iP a) (μ 3 (ope.iP b) r) -
+      μ 3 (ope.iP b) (μ 3 (ope.iP a) r)) v =
+      form (μ 6 (ope.iR (D (wedge a b))) r) v +
+        (1 / 6 : ℂ) * form (μ 4 (ope.iP (B (wedge a b))) r) v := by
+  let z (n : ℤ) (u : V) := form (μ n u r) v
+  have shift (n : ℤ) (u : V) : z n (F.translation u) = -(n : ℂ) * z (n - 1) u := by
+    simp [z, ope.translation_mode, smul_eq_mul]
+  have levelTwo (u : V) : z 6 (μ (-1) ω u) = 10 * z 4 u := by
+    have h := descendant_mode_pair (u := u) (form := form) 5 2 (by decide)
+      translate virAdj wr pr pv
+    norm_num [epsilon] at h
+    exact h
+  have top (a b : P) : z 3 (μ 3 (ope.iP a) (ope.iP b)) = 0 := by
+    have mem : μ 3 (ope.iP a) (ope.iP b) ∈ G.grade 2 := G.mode_mem (gradeP a) (gradeP b) 3
+    obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp (grades.conformal_span ▸ mem)
+    rw [← hk]
+    simp [z, show μ 3 ω r = 0 from pr 2 (by decide)]
+  let vac4 := (-(69 / 2096) : ℂ) • μ (-3) ω F.vacuum -
+    (1 / 131 : ℂ) • μ (-1) ω (μ (-1) ω F.vacuum)
+  let vac5 := (-(23 / 1048) : ℂ) • μ (-4) ω F.vacuum -
+    (1 / 131 : ℂ) • μ (-2) ω (μ (-1) ω F.vacuum)
+  have z_add (n : ℤ) (u w : V) : z n (u + w) = z n u + z n w := by simp [z]
+  have z_sub (n : ℤ) (u w : V) : z n (u - w) = z n u - z n w := by simp [z]
+  have z_smul (n : ℤ) (c : ℂ) (u : V) : z n (c • u) = c * z n u := by
+    simp [z, smul_eq_mul]
+  have ordered (a b : P) :
+      form (μ 3 (ope.iP a) (μ 3 (ope.iP b) r) -
+        μ 3 (ope.iP b) (μ 3 (ope.iP a) r)) v =
+        z 6 (ope.iR (D (wedge a b))) + (1 / 6 : ℂ) * z 4 (ope.iP (B (wedge a b))) +
+          s a b * (z 6 vac5 + 3 * z 5 vac4 - 3 * z 4 (μ (-2) ω F.vacuum) / 16) := by
+    have h := nonnegative_mode_commutator (F := F) (ope.iP a) (ope.iP b) r 3 3
+    norm_num [Finset.sum_range_succ, Nat.choose] at h
+    rw [h]
+    simp only [form.map_add₂, form.map_smul₂, smul_eq_mul]
+    change z 6 (μ 0 (ope.iP a) (ope.iP b)) + 3 * z 5 (μ 1 (ope.iP a) (ope.iP b)) +
+      3 * z 4 (μ 2 (ope.iP a) (ope.iP b)) + z 3 (μ 3 (ope.iP a) (ope.iP b)) = _
+    rw [top, ope.ope_zero, ope.ope_one, ope.ope_two, conformal]
+    refold_let vac4 vac5
+    simp only [z_add, z_sub, z_smul, shift, levelTwo]
+    norm_num
+    ring
+  have ab := ordered a b
+  have ba := ordered b a
+  rw [LocalOPE.wedge_swap a b, formP.eq b a] at ba
+  simp only [map_neg, z, LinearMap.neg_apply, form.map_sub₂] at ab ba
+  rw [form.map_sub₂]
+  linear_combination (ab - ba) / 2
+
+#print axioms primary_commutator_three_borcherds_pair
 
 private def mixedChannelFactor (h j : ℤ) : ℂ :=
   ((mixedChannelWords h j).map fun (c, w) => (c : ℂ) * descendantPairFactor h w).sum
