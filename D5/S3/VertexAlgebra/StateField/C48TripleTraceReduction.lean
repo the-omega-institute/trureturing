@@ -7,7 +7,7 @@
    digest: Grade-three mixed and weight-four cubic traces, with the weight-twelve Casimir defect. -/
 
 import D5.S3.VertexAlgebra.StateField.C48CasimirTrace
-import D5.S3.VertexAlgebra.StateField.C48PrimaryTripleTrace
+import D5.S3.VertexAlgebra.StateField.C48QuadraticContact
 
 /-! The right-nested Zhu summands are evaluated against the vacuum trace dual.
 At weight twelve the trace also detects the residual ordinary Casimir. -/
@@ -26,10 +26,14 @@ open C48VacuumWard (descendant descendantLevel descendant_vacuum_eq_word positiv
   primaryDual words word vacuumWord_trace_grade_three zero_mode_vacuum_coordinate)
 open C48PrimaryTripleTrace (tripleWardFactor rightNested_vacuum_ward weightFour_triple_trace
   rightNestedWardFactor rightNested_vacuum_ward_of_weight mixed_triple_pair
-  weightFour_weightFour_triple_trace)
+  weightFour_weightFour_triple_trace weightFour_zhu_gradeThree oddOuterWardFactor
+  odd_outer_vacuum_ward)
 open C48PrimaryGradeThree (mode_three_descendant)
 open C48MixedPrimaryTrace (translation_mode_of_conformal)
-open StateFieldResidueReconstruction (epsilon)
+open C48QuadraticContact (trace_vacuum trace_grade_one trace_conformal_vacuum
+  trace_conformal_weight_two)
+open C48MixedPrimaryCovariance.WardData (grade_two_zero_mode_coordinate)
+open StateFieldResidueReconstruction (epsilon integerBinomial)
 open BorcherdsPermutations (modesOfStateField)
 open LinearMap (BilinForm)
 open scoped BigOperators
@@ -145,6 +149,49 @@ set_option maxHeartbeats 4000000 in
 private theorem mixed_scalar_certificate :
     (∑ j : Fin 5, ∑ i : Fin 5,
       ((4 : ℕ).choose i.val : ℚ) * ((4 : ℕ).choose j.val : ℚ) * mixedInsertionScalar i j) = 59 := by
+  decide +kernel
+
+private def oddTripleWeight (i j : ℕ) : ℤ := 10 - (i : ℤ) - (j : ℤ)
+
+private def oddTripleBlock (i : Fin 5) (j : Fin 3) : Fin 9 := ⟨6 - i.val - j.val, by omega⟩
+
+private theorem oddTripleBlock_weight (i : Fin 5) (j : Fin 3) :
+    weight (oddTripleBlock i j) = oddTripleWeight i j := by
+  change ((6 - i.val - j.val : ℕ) : ℤ) + 4 = 10 - (i.val : ℤ) - (j.val : ℤ)
+  omega
+
+private def lowerTraceRows (n : ℕ) (w : ℤ) : List (ℚ × List ℤ) :=
+  if n = 1 then []
+  else if w = 0 then [(1, [])]
+  else if n = 0 ∨ w = 1 then []
+  else if w = 2 then [(1 / 12, [2])]
+  else [((if w % 2 = 0 then 1 else -1) / 24, [w - 2, 2])]
+
+private theorem lowerTraceRows_valid (n : ℕ) (w : ℤ) (hw : 0 ≤ w) :
+    (lowerTraceRows n w).all (fun row => decide (row.2.sum = w) &&
+      row.2.all (fun r => decide (0 < r))) = true := by
+  unfold lowerTraceRows
+  split_ifs <;> simp_all <;> omega
+
+private def oddTripleScalar (rows : List (ℚ × List ℤ)) (i j : ℕ) : ℚ :=
+  (rows.map (fun (d, rs) => d * (oddOuterWardFactor ((j : ℤ) - 1) ((i : ℤ) - 1) rs : ℚ))).sum
+
+private def oddTorusCoefficient (m j : ℕ) : ℚ :=
+  ((Ring.choose (2 + (m + 1 : ℕ) : ℤ) j : ℤ) : ℚ) -
+    ((Ring.choose (2 - (m + 1 : ℕ) : ℤ) j : ℤ) : ℚ)
+
+private def oddTorusScalar (i : Fin 5) : ℚ :=
+  (∑ j : Fin 3, ((2 : ℕ).choose j.val : ℚ) * oddTripleScalar (traceRows (oddTripleBlock i j)) i j) -
+    ∑ m ∈ Finset.range 3, ∑ d ∈ Finset.range (3 / (m + 1)), ∑ j ∈ Finset.range (3 + (7 - i.val)),
+      oddTorusCoefficient m j *
+        oddTripleScalar (lowerTraceRows (3 - (d + 1) * (m + 1)) (oddTripleWeight i (j + 1)))
+          i (j + 1)
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+-- Reduce the finite Zhu and torus sums over rational coefficients in the kernel.
+private theorem odd_scalar_certificate :
+    (∑ i : Fin 5, ((4 : ℕ).choose i.val : ℚ) * oddTorusScalar i) = 1429 / 6 := by
   decide +kernel
 
 noncomputable section
@@ -664,6 +711,163 @@ theorem mixed_triple_trace_primary [FiniteDimensional ℂ P] [FiniteDimensional 
   rw [← blocks]
   exact mixed_triple_trace_gradeThree vir grades gradeOne iP hi primaryRange translate virAdj
     design weightThree dim he hf ha weightE highestE adjE weightF highestF adjF highestA adjA
+
+include grades gradeOne vir virAdj in
+private theorem lowerTraceRows_trace (n : ℕ) (hn : n < 3) {w : ℤ} {x : V}
+    (hw : 0 ≤ w) (hx : x ∈ G.grade w) :
+    G.zeroModeTraceAt n w x =
+      wardRead (F := F) (ω := ω) (form := form) (lowerTraceRows n w) x := by
+  interval_cases n <;> simp only [Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat]
+  · rw [trace_vacuum grades hx hw]
+    by_cases h : w = 0 <;> simp [h, lowerTraceRows, wardRead_apply, positiveWord]
+  · simp [lowerTraceRows, wardRead_apply, trace_grade_one gradeOne hx]
+  · by_cases h0 : w = 0
+    · subst w
+      rw [trace_conformal_vacuum grades hx]
+      simp [lowerTraceRows, wardRead_apply, positiveWord]
+    by_cases h1 : w = 1
+    · have hz : x = 0 := by simpa [h1, gradeOne] using hx
+      simp [h1, hz, lowerTraceRows, wardRead_apply]
+    by_cases h2 : w = 2
+    · subst w
+      rw [trace_conformal_weight_two grades vir hx]
+      norm_num [lowerTraceRows, wardRead_apply, positiveWord]
+      ring
+    rw [G.zeroModeTraceAt_eq _ hx, grade_two_zero_mode_coordinate hx grades gradeOne virAdj,
+      neg_one_zpow_eq_ite]
+    simp only [Int.even_iff, lowerTraceRows, show (2 : ℕ) ≠ 1 by decide, h0,
+      show (2 : ℕ) ≠ 0 by decide, h1, h2, false_or, ite_false, wardRead_apply,
+      List.map_cons, List.map_nil, List.sum_cons,
+      List.sum_nil, add_zero, positiveWord, LinearMap.comp_apply, LinearMap.id_apply,
+      show w - 2 + 1 = w - 1 by omega, show (2 : ℤ) + 1 = 3 by decide]
+    split_ifs <;> push_cast <;> ring
+
+set_option maxHeartbeats 1500000 in
+-- The torus relation combines three nested finite sums of homogeneous traces.
+include vir grades gradeOne hi primaryRange translate virAdj design weightThree in
+/-- The ordered weight-three, weight-four, weight-three zero-mode trace on
+grade three. Zhu removes the inner product of zero modes, and the torus
+relation evaluates the resulting two-point traces. -/
+theorem odd_outer_triple_trace_gradeThree [FiniteDimensional ℂ P]
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)]
+    (dim : Module.finrank ℂ P = 42987519)
+    {a e b : V} (ha : a ∈ G.grade 3) (he : e ∈ G.grade 4) (hb : b ∈ G.grade 3)
+    (weightA : μ 1 ω a = (3 : ℂ) • a) (highestA : ∀ r > (0 : ℤ), μ (r + 1) ω a = 0)
+    (adjA : ∀ (j : ℤ) (x y : V), form (μ j a x) y = -form x (μ (4 - j) a y))
+    (weightE : μ 1 ω e = (4 : ℂ) • e) (highestE : ∀ r > (0 : ℤ), μ (r + 1) ω e = 0)
+    (adjE : ∀ (j : ℤ) (x y : V), form (μ j e x) y = form x (μ (6 - j) e y))
+    (highestB : ∀ r > (0 : ℤ), μ (r + 1) ω b = 0) :
+    LinearMap.trace ℂ (G.grade 3) ((G.modeBlock ha 3 3).comp (G.modeProduct he hb 3 3)) =
+      -(1429 / 6 : ℂ) * form a (μ 3 e b) := by
+  let inner (i : ℕ) := μ ((i : ℤ) - 1) e b
+  let x (i j : ℕ) := μ ((j : ℤ) - 1) a (inner i)
+  let C := -form a (μ 3 e b)
+  have innerMem (i : Fin 5) : inner i ∈ G.grade (↑(7 - i.val : ℕ) : ℤ) := by
+    simpa only [inner, show (4 : ℤ) + 3 - ((i.val : ℤ) - 1) - 1 = ↑(7 - i.val : ℕ) by omega]
+      using G.mode_mem he hb ((i.val : ℤ) - 1)
+  have mem (i : Fin 5) (j : ℕ) : x i j ∈ G.grade (oddTripleWeight i j) := by
+    simpa only [x, show (3 : ℤ) + ↑(7 - i.val : ℕ) - ((j : ℤ) - 1) - 1 =
+      oddTripleWeight i j by unfold oddTripleWeight; omega] using
+      G.mode_mem ha (innerMem i) ((j : ℤ) - 1)
+  have ward (i j : ℕ) (rows : List (ℚ × List ℤ))
+      (valid : rows.all (fun row => decide (row.2.sum = oddTripleWeight i j) &&
+        row.2.all (fun r => decide (0 < r))) = true) :
+      wardRead (F := F) (ω := ω) (form := form) rows (x i j) =
+        (oddTripleScalar rows i j : ℂ) * C := by
+    rw [wardRead_apply, oddTripleScalar, Rat.cast_list_sum, ← List.sum_map_mul_right]
+    simp only [List.map_map]
+    congr 1
+    apply List.map_congr_left
+    rintro ⟨d, rs⟩ hrow
+    have row := List.all_eq_true.mp valid _ hrow
+    simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at row
+    have total : rs.sum + ((j : ℤ) - 1) + ((i : ℤ) - 1) = 8 := by
+      rw [row.1, oddTripleWeight]
+      omega
+    change (d : ℂ) * form F.vacuum (positiveWord F ω rs (x i j)) =
+      ((d * (oddOuterWardFactor ((j : ℤ) - 1) ((i : ℤ) - 1) rs : ℚ) : ℚ) : ℂ) * C
+    rw [show x i j = _ from rfl, odd_outer_vacuum_ward translate virAdj weightE highestE
+      highestB grades.symmetric weightA highestA adjA rs row.2 _ _ (by omega) total]
+    push_cast
+    exact (mul_assoc _ _ _).symm
+  have upper (i : Fin 5) (j : Fin 3) :
+      G.iterateTraceAt ha (innerMem i) j 3 =
+        (oddTripleScalar (traceRows (oddTripleBlock i j)) i j : ℂ) * C := by
+    change G.zeroModeTrace (3 + ↑(7 - i.val : ℕ) - j.val) (x i j) = _
+    have hw : 3 + (↑(7 - i.val : ℕ) : ℤ) - j.val = oddTripleWeight i j := by
+      unfold oddTripleWeight
+      omega
+    have hx : x i j ∈ G.grade (weight (oddTripleBlock i j)) :=
+      (oddTripleBlock_weight i j).symm ▸ mem i j
+    have project : G.zeroModeTrace (weight (oddTripleBlock i j)) (x i j) =
+        G.zeroModeTrace (weight (oddTripleBlock i j)) (design.projection (x i j)) := by
+      rw [G.zeroModeTrace_eq hx, G.zeroModeTrace_eq (design.map_grade hx)]
+      exact design.trace_eq hx
+        (by rw [oddTripleBlock_weight, oddTripleWeight]; omega)
+        (by rw [oddTripleBlock_weight, oddTripleWeight]; omega)
+    rw [hw, ← oddTripleBlock_weight i j, project,
+      traceRows_on_vacuum vir grades gradeOne iP hi primaryRange translate virAdj
+        dim weightThree (oddTripleBlock i j) (design.vacuum_image hx),
+      traceRows_project grades design _ hx]
+    exact ward i j _ (by
+      simpa only [oddTripleBlock_weight] using traceRows_valid (oddTripleBlock i j))
+  have lower (i : Fin 5) (j n : ℕ) (hj : j < 3 + (7 - i.val)) (hn : n < 3) :
+      G.iterateTraceAt ha (innerMem i) (j + 1) n =
+        (oddTripleScalar (lowerTraceRows n (oddTripleWeight i (j + 1))) i (j + 1) : ℂ) * C := by
+    change G.zeroModeTraceAt n (3 + ↑(7 - i.val : ℕ) - ↑(j + 1 : ℕ)) (x i (j + 1)) = _
+    have hw : 3 + (↑(7 - i.val : ℕ) : ℤ) - ↑(j + 1 : ℕ) = oddTripleWeight i (j + 1) := by
+      unfold oddTripleWeight
+      omega
+    have hnonneg : 0 ≤ oddTripleWeight i (j + 1) := by unfold oddTripleWeight; omega
+    rw [hw, lowerTraceRows_trace vir grades gradeOne virAdj n hn hnonneg (mem i (j + 1))]
+    exact ward i (j + 1) _ (lowerTraceRows_valid _ _ hnonneg)
+  have torus (i : Fin 5) :
+      LinearMap.trace ℂ (G.grade 3) (G.modeProduct ha (innerMem i) 3 3) =
+        (oddTorusScalar i : ℂ) * C := by
+    have reduction : LinearMap.trace ℂ (G.grade 3) (G.modeProduct ha (innerMem i) 3 3) =
+        G.twoZeroModeTraceRead ha (innerMem i) 3 :=
+      (G.twoZeroModeTraceRead_eq (h := 3) (by decide) ha (innerMem i) 3).symm
+    rw [reduction]
+    unfold Grading.twoZeroModeTraceRead oddTorusScalar
+    push_cast
+    conv_rhs => rw [sub_mul]
+    congr 1
+    · rw [← Fin.sum_univ_eq_sum_range, Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro j _
+      change ((2 : ℕ).choose j.val : ℂ) * G.iterateTraceAt ha (innerMem i) j 3 = _
+      rw [upper i j, mul_assoc]
+    · simp_rw [Finset.sum_mul, mul_assoc]
+      apply Finset.sum_congr rfl
+      intro m hm
+      apply Finset.sum_congr rfl
+      intro d hd
+      have hpos : 0 < (d + 1) * (m + 1) := Nat.mul_pos (by omega) (by omega)
+      apply Finset.sum_congr rfl
+      intro j hj
+      rw [lower i j _ (Finset.mem_range.mp hj) (by omega)]
+      simp [oddTorusCoefficient, integerBinomial, Nat.cast_add]
+  have block (i : Fin 5) : (G.modeBlock ha 3 3).comp (G.iterateBlock he hb i 3) =
+      G.modeProduct ha (innerMem i) 3 3 := by
+    apply LinearMap.ext
+    intro y
+    apply Subtype.ext
+    change μ (3 + 3 - 3 - 1) a (μ (4 + 3 - i.val + 3 - 3 - 1) (inner i) y) =
+      μ (3 + 3 - 3 - 1) a (μ (↑(7 - i.val : ℕ) + 3 - 3 - 1) (inner i) y)
+    rw [show (4 : ℤ) + 3 - i.val = ↑(7 - i.val : ℕ) by omega]
+  rw [← weightFour_zhu_gradeThree G he hb grades gradeOne translate weightE highestE adjE,
+    ← Fin.sum_univ_eq_sum_range]
+  change LinearMap.trace ℂ (G.grade 3)
+    ((LinearMap.llcomp ℂ (G.grade 3) (G.grade 3) (G.grade 3) (G.modeBlock ha 3 3))
+      (∑ i : Fin 5, ((4 : ℕ).choose i.val : ℂ) • G.iterateBlock he hb i 3)) = _
+  simp only [map_sum, map_smul, smul_eq_mul, LinearMap.llcomp_apply', block,
+    torus, ← mul_assoc, ← Finset.sum_mul]
+  have scalar := congrArg (fun u : ℚ => (u : ℂ)) odd_scalar_certificate
+  push_cast at scalar
+  rw [scalar]
+  simp only [C, mul_neg, neg_mul]
+
+#print axioms odd_outer_triple_trace_gradeThree
 
 #print axioms mixed_triple_trace_primary
 

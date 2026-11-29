@@ -114,7 +114,8 @@ private theorem insertion_mem {x : V} (hx : x ∈ G.grade 4) (a : ℕ × ℕ) :
   simpa only [insertion, show (4 : ℤ) + (4 + 4 - (a.1 : ℤ) - 1) - (a.2 : ℤ) - 1 =
     insertionWeight a by unfold insertionWeight; omega] using mem
 
-private theorem trace_vacuum (grades : LowerGrades G ω form) {h : ℤ} {v : V}
+/-- The vacuum trace is the normalized vacuum coordinate at weight zero. -/
+theorem trace_vacuum (grades : LowerGrades G ω form) {h : ℤ} {v : V}
     (hv : v ∈ G.grade h) (hh : 0 ≤ h) :
     G.zeroModeTraceAt 0 h v = if h = 0 then form F.vacuum v else 0 := by
   rw [G.zeroModeTraceAt_eq _ hv,
@@ -128,14 +129,16 @@ private theorem trace_vacuum (grades : LowerGrades G ω form) {h : ℤ} {v : V}
   · simp only [show μ (h - 1) v F.vacuum = 0 from F.creativity v _ (by omega),
       map_zero, LinearMap.zero_apply]
 
-private theorem trace_grade_one (gradeOne : G.grade 1 = ⊥) {h : ℤ} {v : V}
+/-- The trace on the zero grade-one space vanishes. -/
+theorem trace_grade_one (gradeOne : G.grade 1 = ⊥) {h : ℤ} {v : V}
     (hv : v ∈ G.grade h) : G.zeroModeTraceAt 1 h v = 0 := by
   have : Subsingleton (G.grade 1) := gradeOne ▸ inferInstanceAs (Subsingleton (⊥ : Submodule ℂ V))
   rw [G.zeroModeTraceAt_eq _ hv,
     Subsingleton.elim (G.modeBlock hv 1 1) 0, map_zero]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem trace_conformal_vacuum (grades : LowerGrades G ω form) {v : V}
+/-- At weight zero the trace on the conformal line is the vacuum coordinate. -/
+theorem trace_conformal_vacuum (grades : LowerGrades G ω form) {v : V}
     (hv : v ∈ G.grade 0) :
     G.zeroModeTraceAt 2 0 v = form F.vacuum v := by
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp ((le_of_eq grades.vacuum_span) hv)
@@ -159,7 +162,8 @@ private theorem trace_conformal_vacuum (grades : LowerGrades G ω form) {v : V}
     rw [grades.conformal_span, finrank_span_singleton hω]
   rw [LinearMap.trace_id, dim, Nat.cast_one, mul_one]
 
-private theorem trace_conformal_weight_two (grades : LowerGrades G ω form)
+/-- At weight two the trace on the conformal line is the normalized Ward readout. -/
+theorem trace_conformal_weight_two (grades : LowerGrades G ω form)
     (vir : VirasoroRelations F ω) {v : V} (hv : v ∈ G.grade 2) :
     G.zeroModeTraceAt 2 2 v = form F.vacuum (μ 3 ω v) / 12 := by
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp ((le_of_eq grades.conformal_span) hv)

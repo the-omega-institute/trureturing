@@ -638,13 +638,19 @@ open C48VacuumWard (positiveWord)
 private def rightNestedWardTop (d q : ℤ) : ℤ :=
   ((6 - q).toNat.choose (7 - d).toNat : ℤ)
 
-/-- Positive Virasoro modes commute through the two weight-four primaries.
-The last insertion has weight `d`; `p` and `q` are the outer and inner modes. -/
-def rightNestedWardFactor (d p q : ℤ) : List ℤ → ℤ
+private def nestedWardFactor (h d p q : ℤ) : List ℤ → ℤ
   | [] => rightNestedWardTop d q
   | r :: rs =>
-      (3 * (r + 1) - p) * rightNestedWardFactor d (p + r) q rs +
-      (3 * (r + 1) - q) * rightNestedWardFactor d p (q + r) rs
+      ((h - 1) * (r + 1) - p) * nestedWardFactor h d (p + r) q rs +
+      (3 * (r + 1) - q) * nestedWardFactor h d p (q + r) rs
+
+/-- Positive Virasoro modes commute through the two weight-four primaries.
+The last insertion has weight `d`; `p` and `q` are the outer and inner modes. -/
+abbrev rightNestedWardFactor (d : ℤ) := nestedWardFactor 4 d
+
+/-- The unsigned Ward factor for outer weight three, inner weight four and
+final weight three. The outer odd adjoint contributes a separate minus sign. -/
+abbrev oddOuterWardFactor := nestedWardFactor 3 4
 
 /-- The Ward factor with three weight-four insertions. -/
 abbrev tripleWardFactor := rightNestedWardFactor 4
@@ -685,11 +691,17 @@ private theorem primary_skew_pair (symm : form.IsSymm) {a b z : V}
       show (0 : ℤ) = 1 - 1 by decide, virAdj 1, highestZ 1 (by decide), map_zero, smul_zero]
 
 set_option maxHeartbeats 600000 in
-include translate virAdj weightE highestE weightF highestF highestG adjE in
-private theorem rightNested_ward_top (symm : form.IsSymm) {d : ℤ} (hd : d = 3 ∨ d = 4)
+-- The vacuum creation pairing is computed by finite induction on the inner mode.
+include translate virAdj weightF highestF highestG in
+private theorem rightNested_ward_top (symm : form.IsSymm) {h d : ℤ} (hd : d = 3 ∨ d = 4)
+    {sign : ℂ}
+    (weight : μ 1 ω e = (h : ℂ) • e)
+    (highest : ∀ r > (0 : ℤ), μ (r + 1) ω e = 0)
+    (adjoint : ∀ (j : ℤ) (x y : V), form (μ j e x) y =
+      sign * form x (μ (2 * h - 2 - j) e y))
     (q : ℤ) (hq : -1 ≤ q) :
-    form F.vacuum (μ (6 + d - q) e (μ q f g)) =
-      (rightNestedWardTop d q : ℂ) * form (μ (d - 1) f g) e := by
+    form F.vacuum (μ (2 * h - 2 + d - q) e (μ q f g)) =
+      (rightNestedWardTop d q : ℂ) * (sign * form (μ (d - 1) f g) e) := by
   let read (t : ℤ) := form (μ t f g) (μ (t - d) e F.vacuum)
   let C := form (μ (d - 1) f g) e
   have base : read (d - 1) = C := by
@@ -699,14 +711,14 @@ private theorem rightNested_ward_top (symm : form.IsSymm) {d : ℤ} (hd : d = 3 
       ((d - 1 - t : ℤ) : ℂ) * read t = ((6 - t : ℤ) : ℂ) * read (t + 1) := by
     have ce := primary_commutator (translation_mode_of_conformal translate)
       (show μ 0 ω e = F.translation e by rw [translate])
-      (h := 4) (by simpa using weightE) highestE (-1) (t + 1 - d) F.vacuum
+      weight highest (-1) (t + 1 - d) F.vacuum
     have cf := primary_commutator (translation_mode_of_conformal translate)
       (show μ 0 ω f = F.translation f by rw [translate])
       (h := 4) (by simpa using weightF) highestF 1 t g
     have vacZero : μ 0 ω F.vacuum = 0 := F.creativity ω 0 (by decide)
     rw [show (-1 : ℤ) + 1 = 0 by decide, vacZero, map_zero, sub_zero,
       show (-1 : ℤ) + (t + 1 - d) = t - d by omega,
-      show 0 * (4 - 1) - (t + 1 - d) = d - 1 - t by omega] at ce
+      show 0 * (h - 1) - (t + 1 - d) = d - 1 - t by omega] at ce
     rw [highestG 1 (by decide), map_zero, sub_zero,
       show (1 : ℤ) + t = t + 1 by omega,
       show (1 + 1) * (4 - 1) - t = 6 - t by ring] at cf
@@ -714,8 +726,10 @@ private theorem rightNested_ward_top (symm : form.IsSymm) {d : ℤ} (hd : d = 3 
     rw [← smul_eq_mul, ← (form (μ t f g)).map_smul, ← ce, symm.eq (μ t f g),
       show (0 : ℤ) = 1 - 1 by decide, virAdj 1, cf, map_smul, smul_eq_mul,
       symm.eq (μ (t + 1 - d) e F.vacuum)]
-  rw [symm.eq F.vacuum, adjE, show 6 - (6 + d - q) = q - d by omega]
-  change read q = (rightNestedWardTop d q : ℂ) * C
+  rw [symm.eq F.vacuum, adjoint, show 2 * h - 2 - (2 * h - 2 + d - q) = q - d by omega]
+  suffices read q = (rightNestedWardTop d q : ℂ) * C by
+    change sign * read q = (rightNestedWardTop d q : ℂ) * (sign * C)
+    rw [this, mul_left_comm]
   by_cases hq' : d - 1 < q
   · have hz : rightNestedWardTop d q = 0 :=
       congrArg Int.ofNat (Nat.choose_eq_zero_of_lt (show (6 - q).toNat < (7 - d).toNat by
@@ -743,25 +757,28 @@ private theorem rightNested_ward_top (symm : form.IsSymm) {d : ℤ} (hd : d = 3 
         exact_mod_cast row
     exact evaluate (d - 1 - q).toNat q hq (by omega)
 
-include translate virAdj weightE highestE weightF highestF highestG adjE in
-/-- Positive vacuum words of complementary weight evaluate the right-nested
-insertion with final primary weight three or four. -/
-theorem rightNested_vacuum_ward_of_weight (symm : form.IsSymm) {d : ℤ} (hd : d = 3 ∨ d = 4)
+include translate virAdj weightF highestF highestG in
+private theorem nested_vacuum_ward (symm : form.IsSymm) {h d : ℤ} (hd : d = 3 ∨ d = 4)
+    {sign : ℂ}
+    (weight : μ 1 ω e = (h : ℂ) • e)
+    (highest : ∀ r > (0 : ℤ), μ (r + 1) ω e = 0)
+    (adjoint : ∀ (j : ℤ) (x y : V), form (μ j e x) y =
+      sign * form x (μ (2 * h - 2 - j) e y))
     (rs : List ℤ) (positive : ∀ r ∈ rs, 0 < r) (p q : ℤ) (hq : -1 ≤ q)
-    (total : rs.sum + p + q = 6 + d) :
+    (total : rs.sum + p + q = 2 * h - 2 + d) :
     form F.vacuum (positiveWord F ω rs (μ p e (μ q f g))) =
-      (rightNestedWardFactor d p q rs : ℂ) * form (μ (d - 1) f g) e := by
+      (nestedWardFactor h d p q rs : ℂ) * (sign * form (μ (d - 1) f g) e) := by
   induction rs generalizing p q with
   | nil =>
-    simp only [positiveWord, LinearMap.id_apply, rightNestedWardFactor, List.sum_nil, zero_add]
+    simp only [positiveWord, LinearMap.id_apply, nestedWardFactor, List.sum_nil, zero_add]
       at total ⊢
-    rw [show p = 6 + d - q by omega]
-    exact rightNested_ward_top translate virAdj weightE highestE weightF highestF highestG adjE
-      symm hd q hq
+    rw [show p = 2 * h - 2 + d - q by omega]
+    exact rightNested_ward_top translate virAdj weightF highestF highestG
+      symm hd weight highest adjoint q hq
   | cons r rs ih =>
     have ce := primary_commutator (translation_mode_of_conformal translate)
       (show μ 0 ω e = F.translation e by rw [translate])
-      (h := 4) (by simpa using weightE) highestE r p (μ q f g)
+      weight highest r p (μ q f g)
     have cf := primary_commutator (translation_mode_of_conformal translate)
       (show μ 0 ω f = F.translation f by rw [translate])
       (h := 4) (by simpa using weightF) highestF r q g
@@ -769,12 +786,43 @@ theorem rightNested_vacuum_ward_of_weight (symm : form.IsSymm) {d : ℤ} (hd : d
     have tail (t : ℤ) (ht : t ∈ rs) : 0 < t := positive t (by simp [ht])
     rw [List.sum_cons] at total
     rw [positiveWord, LinearMap.comp_apply, sub_eq_iff_eq_add.mp ce, cf]
-    simp only [map_add, map_smul, smul_eq_mul, rightNestedWardFactor, Int.cast_add, Int.cast_mul,
-      show (4 : ℤ) - 1 = 3 by decide, mul_comm (r + 1) (3 : ℤ),
+    simp only [map_add, map_smul, smul_eq_mul, nestedWardFactor, Int.cast_add, Int.cast_mul,
+      show (4 : ℤ) - 1 = 3 by decide, mul_comm (r + 1) (h - 1), mul_comm (r + 1) (3 : ℤ),
       add_comm r p, add_comm r q]
     rw [ih tail p (q + r) (by have := positive r (by simp); omega) (by omega),
       ih tail (p + r) q hq (by omega)]
     ring
+
+include translate virAdj weightE highestE weightF highestF highestG adjE in
+/-- Positive vacuum words of complementary weight evaluate the right-nested
+insertion with two weight-four primaries and a last primary of weight three or four. -/
+theorem rightNested_vacuum_ward_of_weight (symm : form.IsSymm) {d : ℤ} (hd : d = 3 ∨ d = 4)
+    (rs : List ℤ) (positive : ∀ r ∈ rs, 0 < r) (p q : ℤ) (hq : -1 ≤ q)
+    (total : rs.sum + p + q = 6 + d) :
+    form F.vacuum (positiveWord F ω rs (μ p e (μ q f g))) =
+      (rightNestedWardFactor d p q rs : ℂ) * form (μ (d - 1) f g) e := by
+  have adjoint (j : ℤ) (x y : V) :
+      form (μ j e x) y = (1 : ℂ) * form x (μ (2 * 4 - 2 - j) e y) := by
+    simpa only [one_mul, show (2 * 4 - 2 : ℤ) = 6 by decide] using adjE j x y
+  simpa only [one_mul] using nested_vacuum_ward translate virAdj weightF highestF highestG
+    symm hd (h := 4) weightE highestE adjoint rs positive p q hq total
+
+include translate virAdj weightF highestF highestG in
+/-- The vacuum readout for the ordered weight-three, weight-four, weight-three
+insertion includes the negative adjoint sign of the outer state. -/
+theorem odd_outer_vacuum_ward (symm : form.IsSymm)
+    (weightA : μ 1 ω e = (3 : ℂ) • e) (highestA : ∀ r > (0 : ℤ), μ (r + 1) ω e = 0)
+    (adjA : ∀ (j : ℤ) (x y : V), form (μ j e x) y = -form x (μ (4 - j) e y))
+    (rs : List ℤ) (positive : ∀ r ∈ rs, 0 < r) (p q : ℤ) (hq : -1 ≤ q)
+    (total : rs.sum + p + q = 8) :
+    form F.vacuum (positiveWord F ω rs (μ p e (μ q f g))) =
+      (oddOuterWardFactor p q rs : ℂ) * (-form e (μ 3 f g)) := by
+  have adjoint (j : ℤ) (x y : V) :
+      form (μ j e x) y = (-1 : ℂ) * form x (μ (2 * 3 - 2 - j) e y) := by
+    simpa only [neg_one_mul, show (2 * 3 - 2 : ℤ) = 4 by decide] using adjA j x y
+  simpa only [neg_one_mul, show (4 : ℤ) - 1 = 3 by decide, symm.eq (μ 3 f g) e] using
+    nested_vacuum_ward translate virAdj weightF highestF highestG symm (Or.inr rfl)
+      (h := 3) weightA highestA adjoint rs positive p q hq total
 
 include translate virAdj weightE highestE weightF highestF highestG adjE adjF in
 /-- Every positive vacuum word of the complementary weight contracts the
