@@ -4,7 +4,7 @@
 
 Invertible matrices preserving perfect diagonal products decompose over orthogonal idempotents.
 
-Let a finite basis b of a module over a commutative ring have zero mixed products and a linearly independent family of constant products. The arity m is at least two. Write A for a matrix acting on column vectors and B for its inverse.
+Let b be a finite basis of a module over a commutative ring. Assume mixed products vanish and the constant products of b form a second basis. The arity m is at least two. Write A for a matrix acting on column vectors and B for its inverse.
 
 **Theorem 1.1 (The inverse matrix determines the permutation partition).**
 
@@ -20,7 +20,7 @@ In row i, let a and c be entries from distinct columns. Put both labels into a m
 
 **Theorem 1.2 (Product preservation on each corner).**
 
-$$w_{j} \cdot c\left(p\left(i\right), p\left(j\right)\right) = {w_{i}}^{m} \cdot c\left(i, j\right)$$
+$$w_{j} \cdot c\left(i, j\right) = {w_{i}}^{m} \cdot c\left(p\left(i\right), p\left(j\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/DiagonalRingMonomial.projected_structure_coefficients` (`✓ std3`). ∎
 

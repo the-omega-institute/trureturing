@@ -29,8 +29,8 @@ internal sealed class DiagonalRingMonomialDocument : IScribeDocumentDefinition
         var m = F.Id("m");
         var weight = Sub(w, j);
         var power = Seq(Grp(Sub(w, i)), Caret, Grp(m));
-        var coefficients = Equal(Multiply(weight, Apply(c, Apply(p, i), Apply(p, j))),
-            Multiply(power, Apply(c, i, j)));
+        var coefficients = Equal(Multiply(weight, Apply(c, i, j)),
+            Multiply(power, Apply(c, Apply(p, i), Apply(p, j))));
         return declaration switch
         {
             "product_preserving_monomial" => new Formula.Logic(
@@ -50,8 +50,8 @@ internal sealed class DiagonalRingMonomialDocument : IScribeDocumentDefinition
         DocumentDefinition.Create(ScribeNode.Create(Digest, H("Monomial decomposition over a commutative ring"),
             Blocks(
                 Paragraph(Text(
-                    "Let a finite basis b of a module over a commutative ring have zero mixed products "
-                    + "and a linearly independent family of constant products. The arity m is at least two. "
+                    "Let b be a finite basis of a module over a commutative ring. Assume mixed products vanish "
+                    + "and the constant products of b form a second basis. The arity m is at least two. "
                     + "Write A for a matrix acting on column vectors and B for its inverse.")),
                 DescribeResult("permutation-decomposition", "product_preserving_monomial",
                     "The inverse matrix determines the permutation partition",
