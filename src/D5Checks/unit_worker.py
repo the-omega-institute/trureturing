@@ -534,9 +534,11 @@ class Worker:
             for key in keys:
                 unit = self.units[key]
                 name = unit["module"]
-                if (kind == "audit" and not unit.get("basis_only")
-                        or any(self.units[d]["backend"] == "product" and self.units[d]["module"] == name
-                               for d in unit["deps"])):
+                select = unit.get("select_backend")
+                if select is None:
+                    select = any(self.units[d]["backend"] == "product" and self.units[d]["module"] == name
+                                 for d in unit["deps"])
+                if kind == "audit" and not unit.get("basis_only") or select:
                     selectable.add(name)
             self.select_many(selectable)
         with tempfile.TemporaryDirectory(dir=self.directory) as temp:
