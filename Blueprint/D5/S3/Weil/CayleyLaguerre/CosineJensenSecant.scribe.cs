@@ -26,8 +26,8 @@ internal sealed class CosineJensenSecantDocument : IScribeDocumentDefinition
                     "Here c and t are real, m is a natural number, and J(d,n) is the native "
                     + "binomial Jensen polynomial of the full Taylor derivatives at zero of "
                     + "exp(t) cos(z)+c. Hyperbolicity means that every zero of its complexification "
-                    + "is real. For m>=3, the condition is equivalent to c/exp(t) being at most "
-                    + "sec(pi/m) to the power m, together with c>=-exp(t). Equality is included, so repeated real roots "
+                    + "is real. For m>=3, a sufficient parameter range is c>=-exp(t) and "
+                    + "c/exp(t) at most sec(pi/m) to the power m. Equality is included, so repeated real roots "
                     + "and the degree drop in odd rows require no perturbation argument.")),
                 Paragraph(Text(
                     "Put p=J(m+1,0) and q=J(m,1). The binomial coefficient identities give "
