@@ -34,7 +34,7 @@ internal sealed class NymanSmoothJumpSharpnessDocument : IScribeDocumentDefiniti
                     NormSq(Seq(Frac, Grp(Sub(F.Id("c"), F.Id("i"))), Grp(F.Id("i")))),
                     Sp, Le, Sp, Sub(Sum, Seq(F.Id("m"), Ge, D(1))),
                     NormSq(Seq(Sub(F.Id("J"), F.Id("m")), Open, F.Id("c"), Close)),
-                    Comma, Quad, Constant, Eq, Frac, Grp(Sq(Pi)), Grp(D(6)), Sp,
+                    Comma, Quad, Sp, Constant, Eq, Frac, Grp(Sq(Pi)), Grp(D(6)), Sp,
                     Sub(F.Prod, Seq(F.Id("p"), Sp, InMacro, Sp, F.Id("S"))), Sp,
                     Frac, Grp(F.Id("p"), Minus, D(1)), Grp(F.Id("p"), Plus, D(1))))),
                 AssessedProvenance.FromRepo(),
