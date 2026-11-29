@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Algebra.Polynomial.FieldDivision
 public import Mathlib.Algebra.Polynomial.Degree.Monomial
 public import Mathlib.RingTheory.PrincipalIdealDomain
@@ -27,8 +26,6 @@ The derivative-to-divisibility correspondence is classical Hermite
 interpolation; see C. de Boor, *Divided Differences*, Surveys in Approximation
 Theory 1 (2005), Proposition 7 and equation (9), arXiv:math/0502036.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 
