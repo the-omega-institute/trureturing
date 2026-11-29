@@ -195,6 +195,70 @@ theorem selected_readout_has_no_registration :
 
 end Critical
 
+namespace ClosureComplement
+
+structure Source where
+  V : Type u
+  finiteV : Fintype V
+  eqV : DecidableEq V
+  graph : SimpleGraph V
+  adjacency : DecidableRel graph.Adj
+  placement : Finset V
+  nonforcing : ¬ IsZeroForcing graph (placement : Set V)
+
+attribute [local instance] Source.finiteV Source.eqV Source.adjacency
+
+abbrev signature : Signature where
+  Params := Unit
+  State _ := Source.{u}
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := Prop
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+noncomputable def actual : Realization signature.{u} :=
+  realize signature (fun _ _ s =>
+    ∃ W : Finset s.V, IsFort s.graph W ∧ Disjoint s.placement W) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature.{u}
+  Law R := ∀ s : Source.{u}, R.readout () () s
+
+theorem exact_source_bridge : (type_of% (@closure_complement_fort.{u})) ↔ arena.{u}.Law actual := by
+  constructor
+  · intro h s
+    exact h s.graph s.placement s.nonforcing
+  · intro h V fv eq G da S hz
+    exact h ⟨V, fv, eq, G, da, S, hz⟩
+
+theorem actual_law : arena.{u}.Law actual := by
+  intro s
+  exact closure_complement_fort s.graph s.placement s.nonforcing
+
+theorem selected_readout_has_no_observational_dependence :
+    ¬ ObservationalDependence signature.{u} actual := by
+  intro h
+  obtain ⟨p, x, y, hxy⟩ := h ()
+  cases p
+  apply hxy
+  exact propext ⟨fun _ => actual_law y, fun _ => actual_law x⟩
+
+/-- A source binding still needs a scoped readout with actual observational dependence. -/
+theorem selected_readout_has_no_registration :
+    ¬ ∃ R : Registration arena.{u} (type_of% (@closure_complement_fort.{u})),
+      R.actual = actual := by
+  rintro ⟨R, he⟩
+  exact selected_readout_has_no_observational_dependence (he ▸ R.dependence)
+
+#print axioms exact_source_bridge
+#print axioms actual_law
+#print axioms selected_readout_has_no_observational_dependence
+#print axioms selected_readout_has_no_registration
+
+end ClosureComplement
+
 namespace Threshold
 
 structure Source where
