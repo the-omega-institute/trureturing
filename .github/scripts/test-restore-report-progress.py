@@ -193,6 +193,19 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(result["versions"], [self.version])
         self.assert_present({"Demo.Root"})
 
+    def test_legacy_compiler_key_can_own_a_canonical_report_before_index(self):
+        name = "Demo.Unrelated"
+        tag, old = self.stage_group("group", [name], overflow=True)
+        self.assets[tag].pop(old)
+        self.upload_fixture(tag, self.mathlib + "-Demo-report", self.payloads[tag, old])
+        self.upload_fixture(self.version, reader.OWNER_LAYOUT, json.dumps(dict(
+            schema=reader.PROGRESS_SCHEMA, layout_kind="compiler-owners", source=self.source,
+            mathlib=self.mathlib, mathlib_version="v1.2.3", groups={"Demo": dict(members={name: self.targets[name]["key"]})}
+        )).encode())
+        result = reader.restore(self.root, [name])
+        self.assertEqual(result["restored_module_names"], [name])
+        self.assert_present({name})
+
     def test_mixed_scoped_hits_with_no_complete_report_release(self):
         self.base = None
         mixed = self.stage_group("mixed", ["Demo.Dependency", "Demo.Changed", "Demo.Unrelated"],

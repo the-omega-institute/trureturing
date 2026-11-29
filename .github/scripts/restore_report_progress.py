@@ -197,8 +197,12 @@ def restore_owner_reports(root, remote, version, layout, source, mathlib, module
         return
     check_tag(remote, version, source)
     plan = dict(kind="report", version=version, source_only=True)
-    prefix = layout["mathlib_version"] + "-"
-    expected = {prefix + owner + ".tar.gz-report" for n in requested for owner in (owners[n], *prefixes(n))}
+    expected = set()
+    for n in requested:
+        for owner in (owners[n], *prefixes(n)):
+            # The pinned compiler accepts both historical commit keys and tag keys.
+            expected.update((f'{layout["mathlib_version"]}-{owner}.tar.gz-report',
+                             f"{mathlib}-{owner}.tar.gz-report", f"{mathlib}-{owner}-report"))
     rows = {}
     conflicts = set()
     for tag, assets in remote.candidates(plan):

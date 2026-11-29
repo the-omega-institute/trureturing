@@ -347,7 +347,7 @@ def paired_rows(compiler_plan, targets, physical, owned, available):
     rows = {}
     for group, row in physical.items():
         members = {n for n in row["members"] if "report_inputs" in targets[n]}
-        if not members or min(members) not in owned:
+        if not owned.intersection(members):
             continue
         if any(available.get(n, {}).get("sha256") != row["sha256"] for n in row["members"]):
             continue
@@ -471,39 +471,49 @@ def report_cache_batch(plan, targets):
     source = TAG.fullmatch(plan["version"])[1]
     with tempfile.TemporaryDirectory(prefix="report-cache-") as temp:
         directory = Path(temp)
-        rows = []
-
-        def flush():
-            if not rows:
-                return
+        def upload(rows):
             request = directory / "uploads.json"
+            receipt = directory / "confirmed.json"
             try:
+                receipt.unlink(missing_ok=True)
                 request.write_text(json.dumps(rows))
-                subprocess.run(["node", bridge, "put", str(request)], check=True, timeout=180)
-            except (OSError, subprocess.SubprocessError) as error:
+                subprocess.run(["node", bridge, "put", str(request), str(receipt)], check=True, timeout=180)
+                confirmed = json.loads(receipt.read_text())
+                if (not isinstance(confirmed, list) or not all(isinstance(key, str) for key in confirmed)
+                        or not set(confirmed) <= {row["id"] for row in rows}):
+                    raise ValueError("invalid module cache acknowledgement")
+                return set(confirmed)
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
                 print(f"Report Actions Cache upload unavailable: {error}", file=sys.stderr, flush=True)
-            finally:
-                for row in rows:
-                    Path(row["path"]).unlink(missing_ok=True)
-                rows.clear()
+                return set()
 
         def verified(group, archive, descriptor, names):
+            keys = {targets[name]["key"]: name for name in names}
+            confirmed = set()
             try:
-                for row in singleton_reports(archive, descriptor, names, plan["mathlib"], targets, source, directory):
-                    rows.append(row)
-                    if len(rows) == REPORTS_PER_BUILD:
-                        flush()
-                flush()
+                exports = singleton_reports(archive, descriptor, names, plan["mathlib"], targets, source, directory)
+                for batch in batched(exports, REPORTS_PER_BUILD):
+                    pending = list(batch)
+                    try:
+                        for attempt in range(3):
+                            if attempt:
+                                time.sleep(2 ** (attempt - 1))
+                            saved = upload(pending)
+                            confirmed.update(keys[key] for key in saved)
+                            pending = [row for row in pending if row["id"] not in saved]
+                            if not pending:
+                                break
+                    finally:
+                        for row in batch:
+                            Path(row["path"]).unlink(missing_ok=True)
             except REPORT_READ_ERRORS as error:
                 print(f"Report Actions Cache export unavailable for {group}: {error}", file=sys.stderr, flush=True)
+            return confirmed
 
-        try:
-            yield verified
-        finally:
-            flush()
+        yield verified
 
 
-def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, progress=None, *, ready_reports=()):
+def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, progress=None, *, ready_reports=(), cache_confirmed=None):
     reports = {n for group in groups for n in plan["shards"][group]["members"]}
     restored = reports.intersection(ready_reports)
     try:
@@ -520,7 +530,9 @@ def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, p
             path = Path(directory) / shard["asset"]
             archive = pack_shard(root, modules, shard["members"], path, shard["fingerprint"], kind="report")
             if cache:
-                cache(group, path, archive, shard["members"])
+                saved = cache(group, path, archive, shard["members"])
+                if cache_confirmed is not None:
+                    cache_confirmed.update(saved)
             try:
                 saved = remote.save(plan, group, path, dict(shard, **archive, version=plan["version"]))
             except ValueError as error:
@@ -572,7 +584,7 @@ class CacheReportShards(Remote):
 
 
 def cache_final_lane(root, plan, lane):
-    from restore_report_progress import verified_reports
+    from restore_report_progress import restore_actions, verified_reports
     publisher("report")
     source = checkout(root)
     if (plan.get("kind") != "report" or plan["source"] != source
@@ -590,6 +602,9 @@ def cache_final_lane(root, plan, lane):
             modules, targets = checkout_targets(root, kind="report", requested=sorted(wanted))
             if any(targets[n]["key"] != plan["targets"][n]["key"] for n in wanted):
                 raise ValueError("final report cache inputs differ from the pinned checkout")
+            if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
+                hits = restore_actions(root, plan["mathlib"], modules, targets, wanted, bridge)
+                print(f"Final report lane {lane}: restored {len(hits)} verified module cache entries.", flush=True)
             with report_cache_batch(plan, targets) as cache:
                 if cache:
                     verified_reports(root, remote, scoped, modules, members, verified_shard=cache)
@@ -638,6 +653,7 @@ class ReportProgress:
         self.total = total
         self.published = self.recovered = self.conflicts = self.input_misses = 0
         self.ready = None
+        self.cached_modules = None
         self.last_log = float("-inf")
         self.lock = threading.Lock()
         self.stop = threading.Event()
@@ -652,11 +668,14 @@ class ReportProgress:
             filled = fraction * 20 // 1000
             bar = "#" * filled + "-" * (20 - filled)
             waiting = self.total - self.published - self.conflicts - self.input_misses
-            readiness = (f"ready {self.ready} | waiting for inputs {waiting - self.ready}" if self.ready is not None
+            waiting_for = "awaiting physical report shard" if self.unit == "modules" else "waiting for inputs"
+            readiness = (f"ready {self.ready} | {waiting_for} {waiting - self.ready}" if self.ready is not None
                          else f"readiness unchecked {waiting}")
             line = (f"Early report lane {self.lane} {phase} | verified published {self.unit} [{bar}] "
                     f"{self.published}/{self.total} ({fraction / 10:.1f}%) | recovered {self.recovered} | "
                     f"{readiness} | deferred conflicts {self.conflicts} | deferred compiler inputs {self.input_misses}")
+            if self.cached_modules is not None:
+                line += f" | confirmed Actions Cache modules {self.cached_modules}/{self.total}"
             print(line, flush=True)
             if final and (summary := os.environ.get("GITHUB_STEP_SUMMARY")):
                 with Path(summary).open("a") as out:
@@ -668,6 +687,10 @@ class ReportProgress:
                 self.recovered = self.published = recovered
             self.ready = ready
             self.input_misses = input_misses
+
+    def cached(self, count):
+        with self.lock:
+            self.cached_modules = count
 
     def recover(self, count):
         with self.lock:
@@ -718,11 +741,11 @@ def cache_local_reports(root, modules, targets, names, plan, cache):
         path = Path(directory) / "batch.tar.gz"
         fingerprint = shard_fingerprint(plan["mathlib"], targets, names, "report")
         descriptor = pack_shard(root, modules, names, path, fingerprint, kind="report")
-        cache(names[0], path, descriptor, names)
+        return cache(names[0], path, descriptor, names)
 
 
 def cache_ready_modules(root, modules, targets, compiler_remote, plan, available, installed,
-                       scopes, previous, unavailable, cache):
+                       scopes, previous, unavailable, cache, confirmed, retry_after):
     """Check independently ready inputs before any complete physical report shard is required."""
     def extract(names):
         dependencies = set().union(*(scopes[n] for n in names))
@@ -737,21 +760,33 @@ def cache_ready_modules(root, modules, targets, compiler_remote, plan, available
             extract(names[:middle])
             extract(names[middle:])
             return
-        cache_local_reports(root, modules, targets, names, plan, cache)
+        send(names)
         for name in names:
             previous[name] = snapshots[name]
 
+    def send(names):
+        saved = cache_local_reports(root, modules, targets, names, plan, cache)
+        confirmed.update(saved)
+        for name in set(names) - saved:
+            retry_after[name] = time.monotonic() + POLL_SECONDS
+
     snapshots = {n: tuple(available[d]["sha256"] for d in sorted(scope))
                  for n, scope in scopes.items() if scope <= available.keys()}
-    ready = [n for n, snapshot in snapshots.items() if previous.get(n) != snapshot and unavailable.get(n) != snapshot]
-    batch = next(batched(sorted(ready), REPORTS_PER_BUILD), ())
+    ready = sorted(n for n, snapshot in snapshots.items()
+                   if previous.get(n) != snapshot and unavailable.get(n) != snapshot)
+    pending = sorted(n for n, snapshot in snapshots.items() if previous.get(n) == snapshot and n not in confirmed
+                     and time.monotonic() >= retry_after.get(n, 0))
+    retry = pending[:REPORTS_PER_BUILD]
+    if retry:
+        send(retry)
+    batch = ready[:REPORTS_PER_BUILD]
     if batch:
         extract(batch)
-    return len(ready) > len(batch)
+    return len(ready) > len(batch) or len(pending) > len(retry)
 
 
 def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler_remote, progress, modules, targets):
-    from restore_report_progress import matching_groups, verified_reports
+    from restore_report_progress import matching_groups, restore_actions, verified_reports
 
     owned = {n for group in groups for n in layout["groups"][group]["members"]}
     remaining = set(owned)
@@ -761,22 +796,26 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
     version = remote.version(layout["source"])
     plan = dict(kind="report", version=version, source=layout["source"], mathlib=layout["mathlib"], source_only=True)
     legacy = remote.publication_layout(version, LAYOUT)
-    seeded = set()
+    seeded, confirmed = set(), set()
+    if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
+        try:
+            confirmed.update(restore_actions(root, layout["mathlib"], modules, targets, owned, bridge))
+            seeded.update(confirmed)
+        except REPORT_READ_ERRORS as error:
+            print(f"Existing module Actions Cache unavailable: {error}", file=sys.stderr, flush=True)
     if legacy:
-        old_rows, selected = matching_groups(legacy, layout["source"], layout["mathlib"], owned, targets)
+        old_rows, selected = matching_groups(legacy, layout["source"], layout["mathlib"], owned - seeded, targets)
         if old_rows:
-            seeded = verified_reports(root, remote, dict(plan, shards=old_rows), modules, selected, root / PROJECT_BUILD)
-            with report_cache_batch(plan, targets) as cache:
-                if cache:
-                    for batch in batched(sorted(seeded), REPORTS_PER_BUILD):
-                        cache_local_reports(root, modules, targets, batch, plan, cache)
+            legacy_hits = verified_reports(root, remote, dict(plan, shards=old_rows), modules, selected, root / PROJECT_BUILD)
+            seeded.update(legacy_hits)
     try:
         base = remote.latest()
     except REPORT_READ_ERRORS as error:
         print(f"Previous reports unavailable: {error}", file=sys.stderr, flush=True)
         base = None
     installed, checked, blocked = {}, set(), {}
-    cached, cache_misses = {}, {}
+    cached, cache_misses, retry_after = {}, {}, {}
+    progress.cached(len(confirmed))
     module_scopes = {n: import_closure(graph, targets[n]["report_inputs"]) for n in owned}
     first = True
     while remaining:
@@ -795,26 +834,39 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
         if unchecked:
             scoped = dict(plan, shards={g: rows[g] for g in unchecked})
             with report_cache_batch(plan, targets) as cache:
-                hits = verified_reports(root, remote, scoped, modules, unchecked, verified_shard=cache)
+                def cache_verified(group, archive, row, names):
+                    confirmed.update(cache(group, archive, row, names))
+                hits = verified_reports(root, remote, scoped, modules, unchecked,
+                                        verified_shard=cache_verified if cache else None)
+            progress.cached(len(confirmed & owned))
             progress.recover(len(remaining & hits))
             remaining.difference_update(hits)
-            checked.update((g, rows[g]["fingerprint"]) for g in unchecked)
+            # Other lanes may commit a shared physical owner after this inventory.
+            # Only the lane assigned the first member owns the write.
+            checked.update((g, rows[g]["fingerprint"]) for g, names in unchecked.items() if min(names) in owned)
         if not remaining:
             progress.inventory(ready=0)
             return "complete"
         cache_pending = False
         with report_cache_batch(plan, targets) as cache:
             if cache:
+                for batch in batched(sorted(n for n in seeded - confirmed if time.monotonic() >= retry_after.get(n, 0)),
+                                     REPORTS_PER_BUILD):
+                    saved = cache_local_reports(root, modules, targets, batch, plan, cache)
+                    confirmed.update(saved)
+                    retry_after.update(dict.fromkeys(set(batch) - saved, time.monotonic() + POLL_SECONDS))
                 active_scopes = {n: module_scopes[n] for n in remaining - seeded}
                 while True:
                     cache_pending = cache_ready_modules(root, modules, targets, compiler_remote, plan, available,
-                                                        installed, active_scopes, cached, cache_misses, cache)
+                                                        installed, active_scopes, cached, cache_misses, cache,
+                                                        confirmed, retry_after)
                     if not terminal or not cache_pending:
                         break
         scopes = {g: set().union(*(module_scopes.get(n) or import_closure(graph, targets[n]["report_inputs"]) for n in names))
-                  for g, names in candidates.items() if remaining.intersection(names)}
+                  for g, names in candidates.items() if min(names) in owned and remaining.intersection(names)}
         ready = [g for g, scope in scopes.items() if scope <= available.keys()
                  and blocked.get(g) != tuple(available[n]["sha256"] for n in sorted(scope))]
+        progress.cached(len(confirmed & owned))
         progress.inventory(ready=sum(len(candidates[g] & remaining) for g in ready))
         progress.emit()
         until = time.monotonic() + POLL_SECONDS
@@ -826,13 +878,15 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
             ready_reports.update(names & seeded)
             try:
                 publish_groups(root, modules, targets, remote, plan, [group],
-                               {n: targets[n]["report_inputs"] for n in names}, base, ready_reports=ready_reports)
+                               {n: targets[n]["report_inputs"] for n in names}, base, ready_reports=ready_reports,
+                               cache_confirmed=confirmed)
             except PrebuiltMiss:
                 blocked[group] = tuple(available[n]["sha256"] for n in sorted(scopes[group]))
                 continue
             hits = verified_reports(root, remote, dict(plan, shards={group: rows[group]}), modules, {group: names})
             if hits != names:
                 raise ValueError("canonical report readback differs from the verified physical group: " + group)
+            progress.cached(len(confirmed & owned))
             progress.settled(conflict=False, count=len(remaining & names))
             remaining.difference_update(names)
             progress.emit("first batch" if first else "progress", force=first)

@@ -152,10 +152,11 @@ export async function get(ids, directory) {
   console.log('Report Actions Cache lookup ' + JSON.stringify({requested: wanted.size, downloaded: Object.keys(hits).length, unavailable}));
 }
 
-export async function put(rows) {
+export async function put(rows, receipt) {
   requirePublisher(process.env);
   let saved = 0, existing = 0, unavailable = 0;
   const failures = {};
+  const confirmed = new Set();
   await mapEntries(rows, async row => {
     const {id, sha256, bytes, source, path} = row;
     const key = prefix + [id, sha256, bytes, source].join('-');
@@ -163,7 +164,11 @@ export async function put(rows) {
       if (!address.test(key) || !Number.isSafeInteger(bytes) || (await stat(path)).size !== bytes) {
         throw Error('Invalid report upload address');
       }
-      if ((await lookup(key))?.key === key) { existing++; return; }
+      if ((await lookup(key))?.key === key) {
+        existing++;
+        confirmed.add(id);
+        return;
+      }
       const entry = await rpc('CreateCacheEntry', {key, version});
       if (!entry.ok) throw Error('reservation declined');
       // The v2 cache upload URL is a signed Azure block-blob URL. Each singleton fits a single PUT.
@@ -178,12 +183,18 @@ export async function put(rows) {
       const final = await rpc('FinalizeCacheEntryUpload', {key, version, size_bytes: String(bytes)});
       if (!final.ok) throw Error('Report cache finalization failed');
       saved++;
+      confirmed.add(id);
     } catch (error) {
       unavailable++;
       const status = /HTTP \d{3}/.exec(error.message)?.[0] ?? error.name;
       failures[status] = (failures[status] ?? 0) + 1;
     }
   });
+  if (receipt) {
+    const temporary = receipt + '.pending';
+    await writeFile(temporary, JSON.stringify([...confirmed].sort()));
+    await rename(temporary, receipt);
+  }
   console.log('Report Actions Cache ' + JSON.stringify({saved, existing, unavailable, failures}));
 }
 
@@ -226,7 +237,7 @@ if (process.argv[1] && resolve(process.argv[1]) === script) try {
   const [op, request, directory] = process.argv.slice(2);
   if (!op) await action();
   else if (op === 'get') await get(JSON.parse(await readFile(request, 'utf8')), directory);
-  else if (op === 'put') await put(JSON.parse(await readFile(request, 'utf8')));
+  else if (op === 'put') await put(JSON.parse(await readFile(request, 'utf8')), directory);
   else throw Error('Unknown report cache operation');
 } catch (error) {
   // Signed blob URL query strings and runtime credentials must stay out of logs.

@@ -171,12 +171,13 @@ class ProgressTest(unittest.TestCase):
         available = {"D5.A": {"sha256": "a" * 64}}
         scopes = {"D5.A": {"D5.A"}, "D5.B": {"D5.B", "Reg.Claim"}}
         plan = {"mathlib": self.mathlib}
-        previous, unavailable = {}, {}
+        previous, unavailable, confirmed, retry_after = {}, {}, set(), {}
         captured = []
         def cache(_, path, descriptor, names):
             self.assertTrue(path.is_file())
             self.assertEqual(descriptor["artifact_kind"], "report")
             captured.extend(names)
+            return set(names)
         def pack(_, modules, names, path, fingerprint, *, kind):
             self.assertEqual(fingerprint, progress.shard_fingerprint(self.mathlib, self.targets, names, "report"))
             path.write_bytes(b"verified")
@@ -186,11 +187,74 @@ class ProgressTest(unittest.TestCase):
             for newly_ready in ({}, {}, {"D5.B": {"sha256": "b" * 64}, "Reg.Claim": {"sha256": "c" * 64}}):
                 available.update(newly_ready)
                 progress.cache_ready_modules(self.root, self.modules, self.targets, Mock(), plan, available, {},
-                                             scopes, previous, unavailable, cache)
+                                             scopes, previous, unavailable, cache, confirmed, retry_after)
                 if "D5.B" not in available:
                     self.assertEqual(captured, ["D5.A"])
             self.assertEqual(extract.call_count, 2)
             self.assertEqual(captured, ["D5.A", "D5.B"])
+
+    def test_partial_upload_retries_only_unconfirmed_materialized_members(self):
+        plan = {"mathlib": self.mathlib}
+        available = {name: {"sha256": progress.digest(name)} for name in self.targets}
+        scopes = {n: {n} for n in ("D5.A", "D5.B")}
+        previous, unavailable, confirmed, retry_after = {}, {}, set(), {}
+        clock = [0]
+        def send(root, modules, targets, names, plan, cache):
+            calls.append(list(names))
+            return set(names) if clock[0] else {"D5.A"}
+        calls = []
+        with (patch.object(progress, "install_compilers"), patch.object(progress, "materialize") as extract,
+              patch.object(progress.time, "monotonic", side_effect=lambda: clock[0]),
+              patch.object(progress, "cache_local_reports", side_effect=send)):
+            for now in (0, 1, progress.POLL_SECONDS):
+                clock[0] = now
+                progress.cache_ready_modules(self.root, self.modules, self.targets, Mock(), plan, available, {},
+                                             scopes, previous, unavailable, Mock(), confirmed, retry_after)
+                self.assertEqual(confirmed, {"D5.A", "D5.B"} if now == progress.POLL_SECONDS else {"D5.A"})
+        self.assertEqual(calls, [["D5.A", "D5.B"], ["D5.B"]])
+        extract.assert_called_once()
+
+    def test_restart_uses_protected_singletons_before_the_last_physical_compiler_arrives(self):
+        layout = self.prepare(1)
+        compiler = Mock()
+        compiler.confirmed.return_value = {}
+        counter = progress.ReportProgress(0, 2, unit="modules")
+        self.remote.latest = lambda *_: None
+        with (patch.dict(progress.os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+              patch("restore_report_progress.restore_actions", return_value={"D5.A"}) as restore,
+              patch.object(progress, "compiler_status", return_value="failure"),
+              patch.object(progress, "parent_state", return_value="failure"),
+              patch.object(progress, "current_compilers", return_value={}),
+              patch.object(progress, "materialize") as extract):
+            self.assertEqual(progress.run_owner_lane(self.root, layout, self.compiler, layout["lanes"][0], (123, 2),
+                                                     self.remote, compiler, counter, self.modules, self.targets),
+                             "compiler failure")
+        restore.assert_called_once_with(self.root, self.mathlib, self.modules, self.targets, {"D5.A", "D5.B"}, "bridge")
+        extract.assert_not_called()
+        self.assertEqual((counter.cached_modules, counter.published), (1, 0))
+
+    def test_retry_with_combined_owner_observes_other_lanes_completed_physical_shard(self):
+        layout = self.prepare(2)
+        combined = dict(members=["D5.A", "D5.B"], sha256="a" * 64, key="v1.2.3-D5.tar.gz")
+        def observe(plan, remote, *, physical_rows):
+            physical_rows["D5"] = combined
+            return dict.fromkeys(combined["members"], combined)
+        compiler = Mock()
+        compiler.confirmed.return_value = {}
+        compiler.deadline = None
+        counter = progress.ReportProgress(1, 1, unit="modules")
+        self.remote.latest = lambda *_: None
+        with (patch.object(progress, "compiler_status", return_value=None),
+              patch.object(progress, "current_compilers", side_effect=observe),
+              patch("restore_report_progress.verified_reports", side_effect=[set(), {"D5.A", "D5.B"}]) as verify,
+              patch.object(progress, "publish_groups") as publish, patch.object(progress.time, "sleep"),
+              patch.object(progress.host, "remaining", return_value=60)):
+            result = progress.run_owner_lane(self.root, layout, self.compiler, ["D5.B"], (123, 2), self.remote,
+                                             compiler, counter, self.modules, self.targets)
+        self.assertEqual(result, "complete")
+        self.assertEqual(verify.call_count, 2)
+        self.assertEqual(counter.recovered, 1)
+        publish.assert_not_called()
 
     def test_verified_physical_report_is_adopted_unchanged_by_the_pinned_finalizer(self):
         layout = self.prepare(2)
