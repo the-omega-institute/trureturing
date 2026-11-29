@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 import D5.S3.Combinatorics.Graph.SeymourSharpness.GapLocation
 
+/-! # The full quantitative Seymour endpoint-goodness family -/
+
 set_option autoImplicit false
 
 namespace Reg.D5.S3.Combinatorics.Graph.SeymourSharpness.GapLocation
@@ -51,10 +53,14 @@ theorem source_bridge : sourceScope.{u} ↔ arena.{u}.Law actual.{u} := by
   constructor
   · intro h P hfinite hereditary deficit v
     obtain ⟨w, k, hk, hw, hg⟩ := @h P.V hfinite P.R P.c hereditary deficit v
-    exact ⟨w, k, hk, hw, by simpa [actual, DependentFamily.realize, goodReadout] using hg⟩
+    exact ⟨w, k, hk, hw, by
+      change decide (Good P.R w) = true
+      exact decide_eq_true hg⟩
   · intro h V hfinite R c hereditary deficit v
     obtain ⟨w, k, hk, hw, hg⟩ := h ⟨V, R, c⟩ hereditary deficit v
-    exact ⟨w, k, hk, hw, by simpa [actual, DependentFamily.realize, goodReadout] using hg⟩
+    exact ⟨w, k, hk, hw, by
+      change decide (Good R w) = true at hg
+      exact of_decide_eq_true hg⟩
 
 theorem actual_positive : arena.{u}.Law actual.{u} := source_bridge.mp (@gap_location.{u})
 
@@ -66,7 +72,7 @@ def edgeless : Inputs.{u} := ⟨ULift.{u} Unit, fun _ _ => False, 0⟩
 private theorem edgeless_good {W : Type*} (x : W) : Good (fun _ _ : W => False) x := by
   haveI : IsEmpty {y : W // False} := ⟨fun y => y.2.elim⟩
   change Nat.card {y : W // False} ≤ _
-  rw [Nat.card_eq_zero_of_isEmpty]
+  rw [Nat.card_of_isEmpty]
   exact Nat.zero_le _
 
 theorem rejected_law : ¬ arena.{u}.Law rejected.{u} := by
@@ -80,6 +86,7 @@ theorem rejected_law : ¬ arena.{u}.Law rejected.{u} := by
       secondDegree edgeless.R x + edgeless.c ≤ outDegree edgeless.R x := by
     intro x hx
     exact (hx (edgeless_good x)).elim
+  letI : Finite edgeless.{u}.V := inferInstanceAs (Finite (ULift.{u} Unit))
   obtain ⟨w, k, hk, hw, hg⟩ := h edgeless hh hd (ULift.up ())
   cases hg
 
@@ -90,21 +97,22 @@ private theorem edge_good : Good edge.{u}.R (ULift.up true) := by
   haveI : IsEmpty {y : edge.{u}.V // edge.R (ULift.up true) y} :=
     ⟨fun y => Bool.noConfusion y.2.1⟩
   change Nat.card {y : edge.{u}.V // edge.R (ULift.up true) y} ≤ _
-  rw [Nat.card_eq_zero_of_isEmpty]
+  rw [Nat.card_of_isEmpty]
   exact Nat.zero_le _
 
 private theorem edge_bad : ¬ Good edge.{u}.R (ULift.up false) := by
+  letI : Finite edge.{u}.V := inferInstanceAs (Finite (ULift.{u} Bool))
   haveI : IsEmpty {z : edge.{u}.V // ExactSecond edge.R (ULift.up false) z} := by
     constructor
     rintro ⟨z, _, _, y, hxy, hyz⟩
     exact Bool.noConfusion (hxy.2.symm.trans hyz.1)
-  have hz : secondDegree edge.{u}.R (ULift.up false) = 0 := Nat.card_eq_zero_of_isEmpty
+  have hz : secondDegree edge.{u}.R (ULift.up false) = 0 := Nat.card_of_isEmpty
   have hp : 1 ≤ outDegree edge.{u}.R (ULift.up false) := by
     have hh := Nat.card_le_card_of_injective
       (fun _ : Unit => (⟨ULift.up true, rfl, rfl⟩ :
         {y : edge.{u}.V // edge.R (ULift.up false) y}))
       (by intro a b _; exact Subsingleton.elim a b)
-    simpa only [Nat.card_unique] using hh
+    simpa only [Nat.card_unique, outDegree] using hh
   unfold Good
   rw [hz]
   omega
@@ -118,7 +126,7 @@ noncomputable def familyRegistration : DependentFamily.Registration arena.{u} so
     · intro i
       refine ⟨rejected, ?_, rfl, rejected_law⟩
       intro j hji
-      exact (hji (Subsingleton.elim j i)).elim
+      exact (hji (@Subsingleton.elim Unit _ j i)).elim
     · intro a
       exact nomatch a
   dependence := by
@@ -127,11 +135,13 @@ noncomputable def familyRegistration : DependentFamily.Registration arena.{u} so
     cases i
     refine ⟨edge, ULift.up true, ULift.up false, ?_⟩
     have hg : actual.readout () edge (ULift.up true) = true := by
-      simpa [actual, DependentFamily.realize, goodReadout] using edge_good.{u}
+      change decide (Good edge.R (ULift.up true)) = true
+      exact decide_eq_true edge_good.{u}
     have hb : actual.readout () edge (ULift.up false) = false := by
-      simpa [actual, DependentFamily.realize, goodReadout] using edge_bad.{u}
+      change decide (Good edge.R (ULift.up false)) = false
+      exact decide_eq_false edge_bad.{u}
     rw [hg, hb]
-    decide
+    exact Bool.noConfusion
 
 noncomputable def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
