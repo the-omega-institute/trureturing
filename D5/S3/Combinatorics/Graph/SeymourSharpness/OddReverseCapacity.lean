@@ -13,8 +13,6 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Push
 
-compile_only_with_mathlib
-
 /-!
 # Odd reverse capacity endpoints
 
@@ -33,6 +31,8 @@ Lemma 2.2. The ports retire when the repository's own pinned Mathlib supplies
 equivalent declarations with the same predicate correspondence.
 -/
 
+compile_only_with_mathlib
+
 @[expose] public section
 set_option autoImplicit false
 attribute [local instance] Classical.propDecidable
@@ -41,7 +41,7 @@ namespace D5.S3.Combinatorics.Graph.SeymourSharpness
 open Omega.Combinatorics.Graph.SeymourSharpness
 open Finset
 
-variable {V : Type*} [Fintype V]
+variable {V : Type*}
 
 /-- Faithful relation/filter port of Hughes's internal arc bound. -/
 private lemma arc_bound (R : V → V → Prop) [DecidableRel R]
@@ -109,10 +109,10 @@ private lemma tournament_second (R : V → V → Prop) (S : Finset V)
     omega
 
 /-- Equality in the reverse capacity bound determines the actual predecessor relation. -/
-private lemma endpoint_structure (R : V → V → Prop)
+private lemma endpoint_structure [Fintype V] (R : V → V → Prop)
     (ha : ∀ ⦃x y⦄, R x y → ¬ R y x) (h : ℕ)
-    (hin : ∀ x, outDegree (Function.swap R) x = 2*h+1)
-    (v : V) (hv : secondDegree (Function.swap R) v = h+1) :
+    (hin : ∀ x, outDegree (Function.swap R) x = 2 * h + 1)
+    (v : V) (hv : secondDegree (Function.swap R) v = h + 1) :
     let S := univ.filter (fun x => R x v)
     let U := univ.filter (ExactSecond (Function.swap R) v)
     (∀ s ∈ S, (S.filter (fun x => R x s)).card = h) ∧
@@ -123,9 +123,10 @@ private lemma endpoint_structure (R : V → V → Prop)
   dsimp only
   let S := univ.filter (fun x => R x v)
   let U := univ.filter (ExactSecond (Function.swap R) v)
-  have hS : S.card = 2*h+1 := by
-    simpa [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype, S, Function.swap_def] using hin v
-  have hU : U.card = h+1 := by
+  have hS : S.card = 2 * h + 1 := by
+    simpa [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype,
+      S, Function.swap_def] using hin v
+  have hU : U.card = h + 1 := by
     simpa [secondDegree, Nat.card_eq_fintype_card, Fintype.card_subtype, U] using hv
   have enters (s : V) (hs : s ∈ S) :
       univ.filter (fun x => R x s) ⊆ (S.filter (fun x => R x s)) ∪ U := by
@@ -142,17 +143,18 @@ private lemma endpoint_structure (R : V → V → Prop)
       · simpa [S] using hxS
   have hlo (s : V) (hs : s ∈ S) : h ≤ (S.filter (fun x => R x s)).card := by
     have hc := (card_le_card (enters s hs)).trans (card_union_le _ _)
-    have hc' : (univ.filter (fun x => R x s)).card = 2*h+1 := by
-      simpa [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype, Function.swap_def] using hin s
+    have hc' : (univ.filter (fun x => R x s)).card = 2 * h + 1 := by
+      simpa [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype,
+        Function.swap_def] using hin s
     omega
   have hbound := arc_bound (Function.swap R) (fun _ _ hxy => ha hxy) S
-  have hsum : (∑ s ∈ S, (S.filter (fun x => R x s)).card) = S.card*h := by
+  have hsum : (∑ s ∈ S, (S.filter (fun x => R x s)).card) = S.card * h := by
     have hlo' := Finset.sum_le_sum (s := S) (f := fun _ => h)
       (g := fun s => (S.filter (fun x => R x s)).card) hlo
     simp only [sum_const, Nat.nsmul_eq_mul] at hlo'
     change 2 * (∑ s ∈ S, (S.filter (fun x => R x s)).card) ≤ _ at hbound
     rw [hS] at *
-    have hsub : 2*h+1-1 = 2*h := by omega
+    have hsub : 2 * h + 1-1 = 2 * h := by omega
     rw [hsub] at hbound
     nlinarith
   have hi (s : V) (hs : s ∈ S) : (S.filter (fun x => R x s)).card = h := by
@@ -162,7 +164,7 @@ private lemma endpoint_structure (R : V → V → Prop)
     simp only [sum_const, Nat.nsmul_eq_mul] at hc
     omega
   have hpair (s : V) (hs : s ∈ S) :
-      (S.filter (R s)).card + (S.filter (fun x => R x s)).card ≤ S.card-1 := by
+      (S.filter (R s)).card + (S.filter (fun x => R x s)).card ≤ S.card - 1 := by
     have hd : Disjoint (S.filter (R s)) (S.filter (fun x => R x s)) := by
       apply disjoint_left.mpr
       intro x hx hy
@@ -212,8 +214,9 @@ private lemma endpoint_structure (R : V → V → Prop)
     · exact Or.inl (mem_filter.mp hst).2
     · exact Or.inr (mem_filter.mp hts).2
   · intro u hu s hs
-    have hc' : (univ.filter (fun x => R x s)).card = 2*h+1 := by
-      simpa [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype, Function.swap_def] using hin s
+    have hc' : (univ.filter (fun x => R x s)).card = 2 * h + 1 := by
+      simpa [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype,
+        Function.swap_def] using hin s
     have heq := eq_of_subset_of_card_le (enters s hs) (show
         ((S.filter (fun x => R x s)) ∪ U).card ≤
           (univ.filter (fun x => R x s)).card from by
@@ -226,19 +229,21 @@ private lemma endpoint_structure (R : V → V → Prop)
 /-- In any finite regular orientation of odd degree at least three, a reverse
 capacity endpoint has an actual predecessor with strictly larger forward exact
 second degree. The first and second degrees refer to the same relation. -/
-theorem odd_reverse_capacity (R : V → V → Prop)
+theorem odd_reverse_capacity [Finite V] (R : V → V → Prop)
     (ha : ∀ ⦃x y⦄, R x y → ¬ R y x) (h : ℕ) (hh : 1 ≤ h)
-    (hout : ∀ x, outDegree R x = 2*h+1)
-    (hin : ∀ x, outDegree (Function.swap R) x = 2*h+1)
-    (v : V) (hv : secondDegree (Function.swap R) v = h+1) :
-    ∃ s, R s v ∧ 2*h+1 < secondDegree R s := by
+    (hout : ∀ x, outDegree R x = 2 * h + 1)
+    (hin : ∀ x, outDegree (Function.swap R) x = 2 * h + 1)
+    (v : V) (hv : secondDegree (Function.swap R) v = h + 1) :
+    ∃ s, R s v ∧ 2 * h + 1 < secondDegree R s := by
   classical
+  letI := Fintype.ofFinite V
   let S := univ.filter (fun x => R x v)
   let U := univ.filter (ExactSecond (Function.swap R) v)
   let O := univ.filter (R v)
-  have hS : S.card = 2*h+1 := by
-    simpa [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype, S, Function.swap_def] using hin v
-  have hO : O.card = 2*h+1 := by
+  have hS : S.card = 2 * h + 1 := by
+    simpa [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype,
+      S, Function.swap_def] using hin v
+  have hO : O.card = 2 * h + 1 := by
     simpa [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype, O] using hout v
   obtain ⟨hi,ho,ht,hUS⟩ := endpoint_structure R ha h hin v hv
   change (∀ s ∈ S, (S.filter (fun x => R x s)).card = h) at hi
@@ -252,29 +257,29 @@ theorem odd_reverse_capacity (R : V → V → Prop)
     intro x hx hy
     exact ha (mem_filter.mp hx).2 (mem_filter.mp hy).2
   by_contra hno
-  push_neg at hno
-  have hbad (s : V) (hs : s ∈ S) : secondDegree R s ≤ 2*h+1 :=
+  push Not at hno
+  have hbad (s : V) (hs : s ∈ S) : secondDegree R s ≤ 2 * h + 1 :=
     hno s (mem_filter.mp hs).2
   have local_closure (s : V) (hs : s ∈ S) :
       let A := univ.filter (R s)
       let B := univ.filter (ExactSecond R s)
       let Q := A \ S
-      Q.card = h+1 ∧ v ∈ Q ∧ Q.erase v ⊆ O ∧
+      Q.card = h + 1 ∧ v ∈ Q ∧ Q.erase v ⊆ O ∧
         ∀ z, z ∉ S → (z ∈ A ∨ z ∈ B) → z = v ∨ z ∈ O := by
     let A := univ.filter (R s)
     let B := univ.filter (ExactSecond R s)
     let Q := A \ S
     let I := S.filter (fun t => R t s)
-    have hA : A.card = 2*h+1 := by
+    have hA : A.card = 2 * h + 1 := by
       simpa [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype, A] using hout s
-    have hB : B.card ≤ 2*h+1 := by
+    have hB : B.card ≤ 2 * h + 1 := by
       simpa [secondDegree, Nat.card_eq_fintype_card, Fintype.card_subtype, B] using hbad s hs
     have hI : I.card = h := hi s hs
     have hAS : A ∩ S = S.filter (R s) := by ext x; simp [A,and_comm]
-    have hQ : Q.card = h+1 := by
+    have hQ : Q.card = h + 1 := by
       have hc := card_inter_add_card_sdiff A S
       rw [hAS,ho s hs,hA] at hc
-      change h + Q.card = 2*h+1 at hc
+      change h + Q.card = 2 * h + 1 at hc
       omega
     have hvQ : v ∈ Q := mem_sdiff.mpr ⟨by simp [A,(mem_filter.mp hs).2],hnotvS⟩
     have hIB : I ⊆ B := by
@@ -309,7 +314,7 @@ theorem odd_reverse_capacity (R : V → V → Prop)
     rw [card_erase_of_mem hvQ,hQ] at hint
     have hpart := card_inter_add_card_sdiff O Q
     rw [hO] at hpart
-    have hdiff : (O \ Q).card = h+1 := by omega
+    have hdiff : (O \ Q).card = h + 1 := by omega
     have hinter : (O ∩ Q).card = h := by omega
     have hfull : B = I ∪ (O \ Q) := by
       apply (eq_of_subset_of_card_le hsub ?_).symm
@@ -326,14 +331,15 @@ theorem odd_reverse_capacity (R : V → V → Prop)
     · by_cases hzv : z = v
       · exact Or.inl hzv
       · exact Or.inr (hQO (mem_erase.mpr ⟨hzv,mem_sdiff.mpr ⟨hzA,hzS⟩⟩))
-    · rw [hfull] at hzB
+    · change z ∈ B at hzB
+      rw [hfull] at hzB
       rcases mem_union.mp hzB with hzI | hzO
       · exact (hzS (mem_filter.mp hzI).1).elim
       · exact Or.inr (mem_sdiff.mp hzO).1
   obtain ⟨s,hs⟩ := card_pos.mp (show 0 < S.card by omega)
   obtain ⟨hQ,hvQ,hQO,hclose⟩ := local_closure s hs
   let Q := (univ.filter (R s)) \ S
-  change Q.card = h+1 at hQ
+  change Q.card = h + 1 at hQ
   change v ∈ Q at hvQ
   change Q.erase v ⊆ O at hQO
   have hQt : 0 < (Q.erase v).card := by rw [card_erase_of_mem hvQ,hQ]; omega
@@ -365,7 +371,7 @@ theorem odd_reverse_capacity (R : V → V → Prop)
       · exact hzO
     exact mem_erase.mpr ⟨by rintro rfl; exact ha htz htz,hzO⟩
   have hc := card_le_card hclosed
-  have htdegree : (univ.filter (R t)).card = 2*h+1 := by
+  have htdegree : (univ.filter (R t)).card = 2 * h + 1 := by
     simpa [outDegree,Nat.card_eq_fintype_card, Fintype.card_subtype] using hout t
   rw [htdegree,card_erase_of_mem htO,hO] at hc
   omega
