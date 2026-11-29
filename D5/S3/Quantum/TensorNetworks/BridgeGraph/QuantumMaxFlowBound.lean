@@ -42,10 +42,16 @@ selection coordinates, whole-family variation, slot sensitivity and observationa
 are not all established by the retained registration evidence.
 -/
 
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Data.Complex.Basic
-import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
-import Mathlib.Algebra.Algebra.Rat
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Data.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
+public import Mathlib.Algebra.Algebra.Rat
+
+/-! # Quantum max-flow bounds for bridge graphs -/
+
+@[expose] public section
 
 set_option backward.isDefEq.respectTransparency false
 
