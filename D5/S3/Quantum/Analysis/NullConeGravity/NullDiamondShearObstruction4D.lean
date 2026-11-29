@@ -6,7 +6,6 @@
    utility: none
    digest: Exact Ricci-flat point-cone screens and the Weyl-shear obstruction. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Lorentz.PerturbedCausalOrderWeyl4D
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondKernelHS
 import D5.S3.Analysis.ScreenAnisotropy
@@ -17,7 +16,6 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-! Exact pre-caustic point-cone screen forms for a four-dimensional Ricci-flat plane wave. -/
 
-compile_only_with_mathlib
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

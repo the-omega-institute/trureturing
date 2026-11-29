@@ -6,7 +6,6 @@
    utility: none
    digest: Bounds for a logarithmic kernel evaluated at a regulated radial separation. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.RightHalfPlaneLogIntegral
 
 /-!
@@ -14,8 +13,6 @@ Omega original.
 
 Bounds for a logarithmic kernel evaluated at a regulated radial separation.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

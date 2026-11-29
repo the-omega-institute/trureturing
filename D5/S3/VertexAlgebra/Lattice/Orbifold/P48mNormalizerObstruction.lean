@@ -9,7 +9,6 @@
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qInvariantQuadratics
 import Mathlib.Algebra.Group.Subgroup.Finite
 import Mathlib.RepresentationTheory.Invariants
-import OmegaBuild.Commands
 
 /-!
 Nebe, arXiv:1312.3780v2, Section 2 and Theorem 3.2 identify P48m as a
@@ -23,8 +22,6 @@ P48m entry `GROUP_ORDER`, gives 1200 for the full automorphism group.
 * <https://arxiv.org/html/1312.3780v2#S3.Thmtheorem3>
 * <https://www.math.rwth-aachen.de/~Gabriele.Nebe/LATTICES/P48m.html#GROUP_ORDER>
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

@@ -6,7 +6,6 @@
    utility: none
    digest: Elementary generators and upper-triangular coordinates for a real diagonal orthogonal Lie algebra whose diagonal entries square to one. -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.Matrix.Basis
 import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
@@ -17,8 +16,6 @@ import Mathlib.Tactic.Linarith
 
 Elementary generators and upper-triangular coordinates for a real diagonal
 orthogonal Lie algebra whose diagonal entries square to one. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

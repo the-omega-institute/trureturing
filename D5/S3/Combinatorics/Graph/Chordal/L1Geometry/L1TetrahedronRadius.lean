@@ -6,15 +6,12 @@
    utility: none
    digest: The four vertices of the balanced sign tetrahedron have diameter one and average distance at least three halves after doubling in real three-dimensional L1. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Normed.Lp.PiLp
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

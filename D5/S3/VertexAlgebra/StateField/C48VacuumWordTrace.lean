@@ -316,7 +316,8 @@ theorem virasoro_mode_mem_descendantLevel {ω x : V} {h : ℤ}
       · simp [central, hm]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem vacuum_mode_apply (j : ℤ) (y : V) :
+/-- The vacuum field acts by the identity at mode −1 and by zero elsewhere. -/
+theorem vacuum_mode_apply (j : ℤ) (y : V) :
     μ j F.vacuum y = if j = -1 then y else 0 := by
   classical
   change (VertexOperator.ncoeff (F.stateField F.vacuum) j) y = _

@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
@@ -34,8 +33,6 @@ Omega original.
 Rank-five rational kernels on `ZMod 6 × ℤ` realize all three prescribed readings
 and vanish at the common displacement `(3, 0)`.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

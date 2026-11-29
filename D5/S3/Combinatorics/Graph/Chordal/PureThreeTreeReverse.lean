@@ -6,10 +6,7 @@
    utility: none
    digest: Maximal-depth deletions give stacking presentations of finite replicated three-tree histories. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.PureThreeTreeEmbedding
-
-compile_only_with_mathlib
 
 /-! A maximal-depth deletion recovers a stacking presentation of the
 finite replicated history graph. -/

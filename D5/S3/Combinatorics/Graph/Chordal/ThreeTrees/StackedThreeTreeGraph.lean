@@ -6,13 +6,10 @@
    utility: none
    digest: The simple graph and oriented triangle enumeration of a three-tree stacking history. -/
 
-import OmegaBuild.Commands
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Isomorphisms
 import D5.S3.Combinatorics.Graph.Chordal.ThreeTrees.StackedTriangleCurvature
-
-compile_only_with_mathlib
 
 /-! The simple graph and oriented triangle enumeration of a three-tree stacking history. -/
 

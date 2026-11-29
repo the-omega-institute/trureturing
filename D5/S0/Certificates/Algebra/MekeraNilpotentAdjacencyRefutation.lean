@@ -6,15 +6,12 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S0/Certificates/Algebra/MekeraNilpotentAdjacencyRefutation.claim; result=D5/S0/Certificates/Algebra/MekeraNilpotentAdjacencyRefutation.result; claim=D5/S0/Certificates/Algebra/MekeraNilpotentAdjacencyRefutation.claim
    digest: Two opposite matrix units refute nilpotent adjacency in the annihilator digraph. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Ring.ULift
 import Mathlib.Data.Matrix.Basis
 import Mathlib.Data.ZMod.Defs
 import D5.S0.Certificates.Algebra.BergmanQuestion15Refutation
 
 /-! A counterexample to nilpotent adjacency in arXiv:2608.09243v2, Section 7. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

@@ -6,7 +6,6 @@
    utility: none
    digest: Sharp extension along a retained pair, and recursive pair-clique layers. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Analysis.Normed.Group.Constructions
 import Mathlib.Algebra.Module.BigOperators
@@ -20,8 +19,6 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

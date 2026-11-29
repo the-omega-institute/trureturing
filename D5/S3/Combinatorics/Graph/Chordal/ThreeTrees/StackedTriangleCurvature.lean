@@ -6,7 +6,6 @@
    utility: none
    digest: Linear functionals on bounded curvatures of successively stacked tetrahedra attain their maxima at sign curvatures. -/
 
-import OmegaBuild.Commands
 import Mathlib.Basic.Real.Basic
 
 import Mathlib.Algebra.BigOperators.Fin
@@ -25,8 +24,6 @@ import Mathlib.Tactic.SplitIfs
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

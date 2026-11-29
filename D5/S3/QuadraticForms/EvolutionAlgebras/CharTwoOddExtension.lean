@@ -11,12 +11,9 @@ import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
 import Mathlib.Algebra.CharP.Algebra
 import D5.S3.QuadraticForms.EvolutionAlgebras.DerivationAnnihilatorObstruction
 
-import OmegaBuild.Commands
 
 /-! Perfect evolution algebras on trace kernels of odd-degree extensions with degree greater
 than one in characteristic two. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

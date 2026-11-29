@@ -6,13 +6,10 @@
    utility: none
    digest: Periodic scalar cochains on path powers and their extensions by two tagged vertices. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Order.Sum.Order
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

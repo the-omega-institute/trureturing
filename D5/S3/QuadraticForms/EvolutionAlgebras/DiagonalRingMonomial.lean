@@ -12,7 +12,6 @@ import Mathlib.LinearAlgebra.Multilinear.Basis
 import Mathlib.RingTheory.Ideal.Colon
 import Mathlib.RingTheory.Idempotents
 
-import OmegaBuild.Commands
 
 /-!
 # Permutation components of an automorphism of a perfect diagonal product
@@ -21,8 +20,6 @@ The matrix convention is row to column: on the component for `σ`, row `i`
 has its unit in column `σ i`. Thus the corresponding basis action is indexed
 by `σ.symm`. The coefficient ring may be disconnected or nonreduced.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

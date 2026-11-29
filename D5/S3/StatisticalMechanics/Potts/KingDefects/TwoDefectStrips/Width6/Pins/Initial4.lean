@@ -24,10 +24,8 @@ set_option maxHeartbeats 0 in
 private theorem own_certificate : ∀ s : Fin 12,
     (∑ r : Row, if bondDefects horizontal r r ≤ 2 ∧
       cl r (2 - bondDefects horizontal r r) = (⟨48+s.val, by omega⟩ : Fin 96) then (1 : ℤ) else 0) = initial (⟨48+s.val, by omega⟩ : Fin 96) := by
-  simp_rw [← (finFunctionFinEquiv (m := 4) (n := 6)).symm.sum_comp,
-    Finset.sum_boole, ← List.toFinset_finRange (4 ^ 6),
-    List.Nodup.card_eq_countP (List.nodup_finRange _)]
-  decide +kernel
+  intro s
+  exact D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Pins.Initial0.initial_count _
 
 theorem certificate : ∀ s : Fin 48,
     (∑ r : Row, if bondDefects horizontal r r ≤ 2 ∧

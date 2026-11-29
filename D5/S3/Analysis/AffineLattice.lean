@@ -6,7 +6,6 @@
    utility: none
    digest: A finite set of consecutive representatives of an affine lattice in a half-open interval. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.FieldSimp
@@ -17,8 +16,6 @@ import Mathlib.Tactic.Ring
 
 A finite set of consecutive representatives of an affine lattice in a half-open interval.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

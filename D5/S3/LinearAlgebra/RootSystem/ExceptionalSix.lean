@@ -6,7 +6,6 @@
    utility: none
    digest: A doubled integral presentation of the six-dimensional exceptional root system and its realization in Euclidean space. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Fintype.Pi
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -18,8 +17,6 @@ import Mathlib.Tactic.NormNum
 
 A doubled integral presentation of the six-dimensional exceptional root system
 and its realization in Euclidean space. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

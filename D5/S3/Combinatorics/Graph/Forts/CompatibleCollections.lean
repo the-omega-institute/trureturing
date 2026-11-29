@@ -25,9 +25,6 @@ import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Logic.Equiv.Sum
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

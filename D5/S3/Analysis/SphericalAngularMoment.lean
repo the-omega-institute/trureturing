@@ -6,7 +6,6 @@
    utility: none
    digest: Evaluation and differentiation of closed spherical angular moments. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
@@ -16,8 +15,6 @@ Omega original.
 
 Evaluation and differentiation of closed spherical angular moments.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

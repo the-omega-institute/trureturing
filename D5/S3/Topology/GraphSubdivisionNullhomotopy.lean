@@ -9,11 +9,8 @@
 import D5.S3.Topology.GraphSubdivisionIntervals
 import D5.S3.Topology.GraphSubdivisionHalves
 import D5.S3.Topology.FixedTargetGraphTermination
-import OmegaBuild.Commands
 
 /-! Finite edge-path witnesses give a contiguity contraction after subdividing the source graph. -/
-
-compile_only_with_mathlib
 
 
 namespace D5.S3.Topology.GraphSubdivisionNullhomotopy

@@ -6,7 +6,6 @@
    utility: none
    digest: An invariant polygon for residuals on the faces of an ordered tetrahedron. -/
 
-import OmegaBuild.Commands
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Analysis.Convex.Join
@@ -16,8 +15,6 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

@@ -8,11 +8,8 @@
 
 import D5.S1.Depth.ContinuedFractions.KimStolarskyEventualPrefixRefutation
 import Mathlib.Algebra.BigOperators.Intervals
-import OmegaBuild.Commands
 
 /-! The standalone odd Q clause of the Kim–Stolarsky continued-fraction conjecture. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

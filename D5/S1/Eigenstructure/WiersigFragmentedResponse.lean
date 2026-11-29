@@ -14,14 +14,11 @@
    Direct frozen dependencies:
      D5/S1/Eigenstructure/NilpotentJordanChains.nilpotent_jordan_chains_rank -/
 
-import OmegaBuild.Commands
 import D5.S1.Eigenstructure.NilpotentJordanChains
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-! # Passive fragmented response at a sole eigenvalue -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

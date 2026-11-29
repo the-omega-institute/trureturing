@@ -16,13 +16,10 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Tactic.FinCases
 
-import OmegaBuild.Commands
 
 /-! A sharp evolution envelope bound for perfect alternating ternary products over
 arbitrary characteristic-two fields. The upper construction is the ternary case of
 Costoya–Fernández Ouaridi–Viruel, Theorem 3.5 (arXiv:2609.32784v1). -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

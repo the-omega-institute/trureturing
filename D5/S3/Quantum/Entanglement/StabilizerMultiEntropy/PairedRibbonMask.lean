@@ -7,9 +7,6 @@
    digest: From literal interlaced signed ribbon masks to normalized conditional Bell amplitudes. -/
 import D5.S3.Quantum.Entanglement.StabilizerMultiEntropy.MarkedRibbonErasure
 import Mathlib.Logic.Equiv.Fin.Rotate
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 noncomputable section
 
