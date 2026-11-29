@@ -25,13 +25,13 @@ open scoped ENNReal InnerProductSpace BigOperators
 open D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance
 open D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct
 
-private def slope (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) : ℂ :=
+def slope (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) : ℂ :=
   ∑ i : Fin N, c i / ((i.val + 1 : ℕ) : ℂ)
 
-private def floorMoment (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (m : ℕ) : ℂ :=
+def floorMoment (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (m : ℕ) : ℂ :=
   ∑ i : Fin N, c i * ((m / (i.val + 1) : ℕ) : ℂ)
 
-private theorem cell_identity (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
+theorem cell_identity (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     (m : ℕ) {x : ℝ} (hm : (m : ℝ) ≤ 1 / x)
     (hm' : 1 / x < (m : ℝ) + 1) :
     (∑ i : Fin N, c i *
