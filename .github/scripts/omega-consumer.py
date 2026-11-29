@@ -13,6 +13,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/scripts/workflow"))
 from ci_detect import read_changed
+from omega_consumer_dag import OMEGA_URL, host_pin_file
 
 CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}
 SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "Makefile", ".github/scripts/omega_consumer_dag.py",
@@ -42,25 +43,10 @@ def shared_change(paths):
 
 
 PIN_FILES = {"lakefile.toml", "lake-manifest.json", "Reg/lake-manifest.json"}
-OMEGA_URL = "https://github.com/the-omega-institute/omegamath"
 
 
 def git_blob(repo, commit, path):
     return subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=repo)
-
-
-def host_pin_file(path, content):
-    """Separate the immutable Omega revision from every other Lake input."""
-    config = path.endswith(".toml")
-    doc = tomllib.loads(content.decode()) if config else json.loads(content)
-    entries = doc["require" if config else "packages"]
-    omega, = (entry for entry in entries if entry["name"] == "omegamath")
-    if omega["git" if config else "url"].removesuffix(".git") != OMEGA_URL:
-        raise ValueError("unexpected OmegaMath dependency URL")
-    rev = omega.pop("rev")
-    if not re.fullmatch("[0-9a-f]{40}", rev) or not config and omega.pop("inputRev") != rev:
-        raise ValueError("expected an immutable OmegaMath source pin")
-    return rev, doc
 
 
 def upstream_delta(repo, old, new):

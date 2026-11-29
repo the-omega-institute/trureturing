@@ -246,6 +246,9 @@ class DagTests(unittest.TestCase):
             self.assertTrue(all(v["members"] == [v["module"]] for v in units.values()))
             self.assertEqual(result["report_modules"], ["D5.A", "Reg.B"])
             audit = units[by["audit", "both", "Reg.B"]]
+            self.assertEqual(audit["comparisons"], ["hosted"])
+            self.assertEqual(units[by["audit", "both", "D5.A"]]["comparisons"], ["strict", "hosted"])
+            self.assertTrue(units[by["audit", "both", "OmegaInit.A"]]["basis_only"])
             self.assertIn(by["compile", "hosted", "Reg.B"], audit["deps"])
             self.assertIn(by["compile", "reference", "OmegaChecks.Certificate"], audit["deps"])
             self.assertNotIn(("compile", "strict", "Reg.B"), by)
@@ -273,7 +276,8 @@ class DagTests(unittest.TestCase):
                       "mathlibOnly": {"D5.A": ["D5.A"]}}
             data = json.dumps(report).encode()
             (part / "audits" / (key + ".json")).write_bytes(data)
-            receipt = {**unit, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            receipt = {**unit, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+                       "cache_id": key, "outcome": "audit"}
             (part / "result.json").write_text(json.dumps({key: receipt}))
             dag.collect_reports(root / "plan.json", root / "parts", output)
             self.assertEqual(json.loads(output.read_bytes()), report)

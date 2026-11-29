@@ -3,13 +3,31 @@
 from graphlib import TopologicalSorter
 import hashlib
 import json
+import re
 import tomllib
 from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
-from lean_module_dag import unit_key, unit_row
+from lean_module_dag import receipt_cache_id, unit_key, unit_row
+from lean_generation_plan import digest
+
+OMEGA_URL = "https://github.com/the-omega-institute/omegamath"
+
+
+def host_pin_file(path, content):
+    """Separate the immutable Omega revision from every other Lake input."""
+    config = path.endswith(".toml")
+    doc = tomllib.loads(content.decode()) if config else json.loads(content)
+    entries = doc["require" if config else "packages"]
+    omega, = (entry for entry in entries if entry["name"] == "omegamath")
+    if omega["git" if config else "url"].removesuffix(".git") != OMEGA_URL:
+        raise ValueError("unexpected OmegaMath dependency URL")
+    rev = omega.pop("rev")
+    if not re.fullmatch("[0-9a-f]{40}", rev) or not config and omega.pop("inputRev") != rev:
+        raise ValueError("expected an immutable OmegaMath source pin")
+    return rev, doc
 
 
 def reachable(graph, roots):
@@ -36,14 +54,14 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
     parents = {}
     ids = {}
     hashes = {}
-    def add(kind, backend, name, source, deps):
+    def add(kind, backend, name, source, deps, **options):
         rel = source.relative_to(root).as_posix()
         if rel not in hashes:
             hashes[rel] = hashlib.sha256(source.read_bytes()).hexdigest()
-        identity = [kind, backend, name, context]
+        identity = [kind, backend, name, context.get(backend), options]
         key = unit_key(toolchain, {rel: hashes[rel]}, identity)
         units[key] = {**unit_row(key, [name]), "kind": kind, "backend": backend,
-                      "module": name, "source": rel, "context": identity}
+                      "module": name, "source": rel, "context": identity, **options}
         ids[(kind, backend, name)] = key
         parents[key] = set(deps)
 
@@ -71,24 +89,36 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
                 units[ids[("compile", backend, n)]]["facet"] = dict(strict_needs)[n]
 
     projection = ("projection", "hosted", "OmegaChecks.InitPort.Hosted")
+    hosted_closure = reachable(strict, mixed)
     if mixed:
         foundation = {n for n in members - mixed if family(n) in bases | {"OmegaMath"}}
         add(*projection, sources["strict"][projection[2]], {("compile", "strict", n) for n in foundation})
         # Mixed host code sees the official Init environment with certified
         # foundation artifacts first. Shared prerequisites can need both views.
-        witnesses = {n for n in reachable(strict, mixed) if family(n) not in bases | {"OmegaMath"}}
+        witnesses = {n for n in hosted_closure if family(n) not in bases | {"OmegaMath"}}
         for n in sorted(witnesses):
             deps = {("compile", "hosted", d) for d in strict[n] if d in witnesses}
             deps.update({projection, ("compile", "product", n)})
             add("compile", "hosted", n, sources["strict"][n], deps)
 
-    for n in report_modules:
-        mode = "hosted" if n in mixed else "strict"
-        deps = {("compile", "product", n), ("compile", "reference", n), ("compile", mode, n)}
+    basis = {n for n in members if family(n) in bases}
+    for n in sorted(set(report_modules) | basis):
+        basis_only = n in basis
+        ports = {n} if basis_only else basis.intersection(reachable(strict, [n]))
+        comparisons = ["strict"] if n not in mixed else []
+        if n in hosted_closure and not basis_only:
+            comparisons.append("hosted")
+        deps = {("compile", "product", n), ("compile", "reference", n)}
+        if "strict" in comparisons:
+            deps.add(("compile", "strict", n))
+        deps.update(("compile", "reference", port) for port in ports)
         deps.update(("compile", "reference", c) for c in certificates)
-        if mode == "hosted":
+        if "hosted" in comparisons:
             deps.add(projection)
-        add("audit", "both", n, sources["product"][n], deps)
+            if family(n) != "OmegaMath":
+                deps.add(("compile", "hosted", n))
+        add("audit", "both", n, sources["product"][n], deps, basis_only=basis_only,
+            basis=sorted(ports), comparisons=comparisons)
 
     for key, deps in parents.items():
         units[key]["deps"] = sorted(ids[d] for d in deps)
@@ -117,8 +147,7 @@ def discover_plan(scope, adapter, discovered, lean, *, root=ROOT):
     graphs = {"strict": strict, "product": {**strict, **product}, "reference": {**strict, **reference}}
     paths = {"strict": strict_sources, "product": {**strict_sources, **product_sources},
              "reference": {**strict_sources, **reference_sources}}
-    configs = ("lakefile.toml", "lake-manifest.json", "Reg/lake-manifest.json", "Meta/tools-release.json")
-    context = {name: hashlib.sha256((root/name).read_bytes()).hexdigest() for name in configs}
+    context = compiler_context(root, adapter.UPSTREAM, strict_sources, strict)
     from host_lake import foundation
     descriptor = tomllib.loads(foundation().isolated_config().read_text())
     init, = (lib for lib in descriptor["lean_lib"] if lib["name"] == "OmegaInit")
@@ -127,11 +156,42 @@ def discover_plan(scope, adapter, discovered, lean, *, root=ROOT):
                  toolchain=(root/"lean-toolchain").read_text().strip(), context=context, root=root)
 
 
+def compiler_context(root, package, sources, graph):
+    # The checkout and release verifier pin the Omega revision. A unit checkpoint
+    # depends on the selected sources, compiler options and prerequisite outputs.
+    def files(paths):
+        return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+
+    def implementation(names):
+        return files(sources[n] for n in reachable(graph, names))
+
+    host = [host_pin_file(p, (root / p).read_bytes())[1]
+            for p in ("lakefile.toml", "lake-manifest.json", "Reg/lake-manifest.json")]
+    product = tomllib.loads((package / "lakefile.toml").read_text())
+    for metadata in ("version", "preferReleaseBuild", "releaseRepo"):
+        product.pop(metadata, None)
+    shared = digest([host, product, files(root / p for p in (
+        "Reg/lakefile.toml", "Meta/tools-release.json", "src/D5Checks/host_lake.py",
+        "src/D5Checks/unit_worker.py"))])
+    checks = package / "src/OmegaChecks"
+    overlays = digest([shared, files([package / "checks/mathlib/lakefile.toml",
+                                      package / "checks/mathlib/lake-manifest.json",
+                                      checks / "strict_lake.py", checks / "portable.py",
+                                      root / "src/D5Checks/portable.py"]),
+                       implementation(["OmegaBuild.Plan"])])
+    strict = digest([overlays, files(checks / "InitPort" / name for name in
+                                    ("byte_seed.c", "strict_byte_array.h", "strict_nat.h"))])
+    hosted = digest([strict, files([checks / "hosted.py"]), implementation(["OmegaChecks.InitPort.Hosted"])])
+    audit = digest([overlays, implementation(["OmegaChecks.Audit"])])
+    return {"product": shared, "strict": strict, "reference": overlays, "hosted": hosted, "both": audit}
+
+
 def collect_reports(plan_path, parts, output):
     plan = json.loads(plan_path.read_bytes())
     units = plan["compiler_dag"]["units"]
     expected = {key: unit["module"] for key, unit in units.items() if unit["kind"] == "audit"}
-    if set(expected.values()) != set(plan["report_modules"]) or not set(plan["selected"]) <= set(expected.values()):
+    clients = {name for key, name in expected.items() if not units[key].get("basis_only")}
+    if clients != set(plan["report_modules"]) or not set(plan["selected"]) <= clients:
         raise ValueError("audit units do not cover the planned consumer closure")
     receipts = {}
     modes = {}
@@ -153,8 +213,8 @@ def collect_reports(plan_path, parts, output):
             report = json.loads(data)
             names = set(report["consumerModules"])
             excluded = report["mathlibOnly"]
-            if (report["backend"] != "mathlib" or expected[key] not in names or
-                    not names <= set(plan["report_modules"]) or not excluded.keys() <= names):
+            required = set() if unit.get("basis_only") else {expected[key]}
+            if (report["backend"] != "mathlib" or names != required or not excluded.keys() <= names):
                 raise ValueError(f"incomplete audit report for {expected[key]}")
             for name in names:
                 reason = excluded.get(name)
@@ -164,8 +224,15 @@ def collect_reports(plan_path, parts, output):
                 name = decl["name"]
                 if declarations.setdefault(name, decl) != decl:
                     raise ValueError(f"inconsistent official axiom measurement for {name}")
-    if receipts.keys() != units.keys() or modes.keys() != set(expected.values()):
+    if receipts.keys() != units.keys() or modes.keys() != clients:
         raise ValueError("missing Omega unit receipts or module audit reports")
+    for key, unit in units.items():
+        row = receipts[key]
+        outcomes = {"compile", "skipped"} if unit["kind"] == "compile" else {unit["kind"]}
+        if (row.get("outcome") not in outcomes or type(row.get("bytes")) is not int or row["bytes"] <= 0
+                or not re.fullmatch("[0-9a-f]{64}", row.get("sha256", ""))
+                or row.get("cache_id") != receipt_cache_id(key, unit, receipts)):
+            raise ValueError(f"invalid outcome or prerequisite receipt for {key}")
     if expected:
         output.parent.mkdir(parents=True, exist_ok=True)
         merged = {"backend": "mathlib", "consumerModules": sorted(modes),
