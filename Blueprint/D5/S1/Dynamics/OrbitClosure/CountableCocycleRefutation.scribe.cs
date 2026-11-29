@@ -123,7 +123,7 @@ internal sealed class CountableCocycleRefutationDocument : IScribeDocumentDefini
                             + "For g=(v,e), the actual action is alpha(g)(y,b)=(y,b+e+sum_n v(n)y(n)); the sum is over the finite support of v. "
                             + "The displayed action homomorphism lands in Homeomorph(PhaseSpace,PhaseSpace). "
                             + "Each shear is its own inverse, and each coordinate evaluation and finite sum is continuous.")),
-                        Paragraph(Text("In the source definitions, pairing(v,y) is the finite sum sum_n v(n)y(n). "
+                        Paragraph(Text("In the Lean definitions, pairing(v,y) is the finite sum sum_n v(n)y(n). "
                             + "For each fixed y, character(g,y)=e+pairing(v,y) is additive in the group element g=(v,e). "
                             + "The map shear(g) keeps y fixed and adds this character to b. "
                             + "Its continuity and involutivity define shearHomeomorph(g), with shear(g) as both forward and inverse map. "
