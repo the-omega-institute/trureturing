@@ -7,6 +7,7 @@
    digest: The projected transition, harmonic kernel and weighted labelled moves. -/
 
 import D5.S3.Combinatorics.Partitions.KPlancherel.OneBoxPieri
+import D5.S3.Combinatorics.Partitions.KPlancherel.FiniteKernel
 
 /-! The projected transition, harmonic kernel and weighted labelled moves. -/
 
