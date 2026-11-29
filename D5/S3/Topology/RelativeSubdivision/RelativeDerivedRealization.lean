@@ -1,6 +1,6 @@
 /- GID: D5/S3/Topology/RelativeSubdivision/RelativeDerivedRealization
    generality: G
-   mirror-B: D5/B/S3/Topology/RelativeDerivedRealization
+   mirror-B: D5/B/S3/Topology/RelativeSubdivision/RelativeDerivedRealization
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
