@@ -24,6 +24,30 @@ internal sealed class NymanFiniteSynthesisInjectiveDocument : IScribeDocumentDef
                 + "synthesis with columns f_1 through f_N. The coefficient space is C^N "
                 + "with its usual Hermitian inner product.")),
             Describe.Lean(
+                DescribeId.Create("fractional-reciprocal-integer-cell"),
+                DeclarationHandle.Create(Prefix + "fractional_on_integer_cell"),
+                H("The quotient on an integer reciprocal cell"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, F.Id("n"), Comma, F.Id("m"), InMacro, Sp,
+                    Mathbb, Grp(F.Id("N")), Comma, Sp,
+                    Forall, Sp, F.Id("x"), InMacro, Sp, Mathbb, Grp(F.Id("R")), Comma, Sp,
+                    F.Id("m"), Le, Frac, Grp(D(1)), Grp(F.Id("x")), Lt,
+                    F.Id("m"), Plus, D(1), Rightarrow, Sp,
+                    Operatorname, Grp(F.Id("fract")), Open,
+                    Frac, Grp(D(1)), Grp(F.Id("n"), F.Id("x")), Close, Eq,
+                    Frac, Grp(D(1)), Grp(F.Id("n"), F.Id("x")), Minus,
+                    Operatorname, Grp(F.Id("div")), Underscore, Grp(F.Id("N")), Open,
+                    F.Id("m"), Comma, F.Id("n"), Close))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "The symbol div_N denotes natural-number division. The reciprocal-cell "
+                    + "condition fixes floor(1/x)=m, and division of a real argument by a "
+                    + "natural number commutes with taking its integer floor. Consequently "
+                    + "the subtracted integer is the natural quotient m/n. Division by zero "
+                    + "is zero; no positivity hypothesis on n or x is needed. The same identity "
+                    + "determines the representative of every finite synthesis on the cell."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("nyman-finite-synthesis-injective"),
                 DeclarationHandle.Create(Prefix + "synthesis_injective"),
                 H("Recovery of finite coefficients"),
