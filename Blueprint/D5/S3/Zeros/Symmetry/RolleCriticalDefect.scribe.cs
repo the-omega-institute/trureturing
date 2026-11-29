@@ -185,7 +185,8 @@ internal sealed class RolleCriticalDefectDocument : IScribeDocumentDefinition
                 Sp, Rightarrow, Sp, All("x", Real,
                     Seq(D(0), Sp, Le, Sp, Eval(Call(name, Call("J", p, j)), x)))));
         return Disp(All("p", Poly,
-            Seq(Grp(Grp(Test("A", 2)), Sp, Land, Sp, Grp(Test("B", 4))), Sp,
+            Seq(Open, Test("A", 2), Close, Sp, Land, Sp,
+                Open, Test("B", 4), Close, Sp,
                 Rightarrow, Sp, Call("Splits", p))));
     }
 

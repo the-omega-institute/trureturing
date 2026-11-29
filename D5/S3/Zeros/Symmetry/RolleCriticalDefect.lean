@@ -57,6 +57,8 @@ private theorem defect_nonroot (p : ℝ[X]) (hp : p.derivative ≠ 0) (r : ℝ)
   have hj : cauchyJump p.derivative p r =
       if Odd k then (sign a : ℤ) else 0 := by
     rw [cauchyJump_def, rootMultiplicity_eq_zero hr, Nat.sub_zero, hs]
+    change (if 0 < k ∧ Odd k then (sign a : ℤ) else 0) =
+      if Odd k then (sign a : ℤ) else 0
     by_cases hk : Odd k
     · have hk0 : 0 < k := by obtain ⟨n, hn⟩ := hk; omega
       simp only [hk, hk0, and_self, ite_true]
@@ -65,7 +67,7 @@ private theorem defect_nonroot (p : ℝ[X]) (hp : p.derivative ≠ 0) (r : ℝ)
   change ((if p.eval r = 0 then 0 else
       2 * (k / 2) + if Odd k ∧ 0 < a then 2 else 0 : ℕ) : ℤ) =
     (k : ℤ) + if Odd k then (sign a : ℤ) else 0
-  rw [if_neg hr]
+  rw [ite_eq_right hr]
   rcases Nat.even_or_odd k with he | ho
   · have hno : ¬ Odd k := Nat.not_odd_iff_even.mpr he
     have hmod : k % 2 = 0 := Nat.even_iff.mp he
@@ -95,7 +97,7 @@ private theorem defect_balance (p : ℝ[X]) (hp : p.derivative ≠ 0) (r : ℝ) 
       cauchyJump_of_rootMultiplicity_le (by rw [hd]; omega)
     simp only [criticalDefect, hr, ite_true, Nat.cast_zero, add_zero, hj]
     omega
-  · rw [rootMultiplicity_eq_zero hr, Nat.cast_zero, zero_add, if_neg hr,
+  · rw [rootMultiplicity_eq_zero hr, Nat.cast_zero, zero_add, ite_eq_right hr,
       add_zero, defect_nonroot p hp r hr]
 
 private theorem signed_critical_count (p : ℝ[X]) (hp : p.derivative ≠ 0) :
@@ -112,7 +114,7 @@ private theorem signed_critical_count (p : ℝ[X]) (hp : p.derivative ≠ 0) :
     generalize sign p.leadingCoeff = s at *
     cases s <;> simp_all
   have hi := cauchyIndex_univ_eq_add_cauchyIndex_neg_mod hp0 hp
-  rw [if_pos hodd, hs, cauchyIndex_neg_right, cauchyIndex_mod] at hi
+  rw [ite_eq_left hodd, hs, cauchyIndex_neg_right, cauchyIndex_mod] at hi
   have hc := cauchyIndex_derivative p Set.univ
   simp only [Set.mem_univ, Finset.filter_true] at hc
   omega
@@ -174,9 +176,9 @@ theorem roots_card_add_critical_defect (p : ℝ[X]) (hp : p.derivative ≠ 0) :
       (p.roots.toFinset.card : ℤ) := by
     rw [← Finset.sum_filter, hfilter]
     simp
-  have hs : (∑ r ∈ s, (p.rootMultiplicity r : ℤ) + criticalDefect p r) =
-      ∑ r ∈ s, (p.derivative.rootMultiplicity r : ℤ) +
-        (if p.eval r = 0 then 1 else 0) + cauchyJump p.derivative p r :=
+  have hs : (∑ r ∈ s, ((p.rootMultiplicity r : ℤ) + criticalDefect p r)) =
+      ∑ r ∈ s, ((p.derivative.rootMultiplicity r : ℤ) +
+        (if p.eval r = 0 then 1 else 0) + cauchyJump p.derivative p r) :=
     Finset.sum_congr rfl (fun r _ => defect_balance p hp r)
   simp only [Finset.sum_add_distrib] at hs
   rw [hm, hd, hdef, hc, hj] at hs
@@ -224,7 +226,7 @@ private theorem double_critical_common (p u : ℝ[X]) (r : ℝ)
   have h2 : p.derivative.derivative.eval r = 0 := by simp [hd2]
   have h3 : p.derivative.derivative.derivative.eval r = 2 * u.eval r := by
     rw [hd2]
-    simp [derivative_mul, derivative_add, derivative_C_mul, derivative_sub]
+    simp [derivative_mul, derivative_add, derivative_sub]
   have hzero : (firstLaguerre p).eval r = 0 := by simp [firstLaguerre, h1, h2]
   have hmin : IsLocalMin (fun x : ℝ => (firstLaguerre p).eval x) r := by
     filter_upwards [] with x
@@ -249,8 +251,7 @@ private theorem higher_critical_common (p u : ℝ[X]) (r : ℝ) (n : ℕ)
   let u2 := C ((n + 2 : ℕ) : ℝ) * u1 + Y * u1.derivative
   let u3 := C ((n + 1 : ℕ) : ℝ) * u2 + Y * u2.derivative
   have h2 : p.derivative.derivative = Y ^ (n + 2) * u1 := by
-    rw [hd, show n + 3 = (n + 2) + 1 by omega, derivative_factor]
-    rfl
+    rw [hd, show n + 3 = (n + 2) + 1 by omega, derivative_factor] <;> rfl
   have h3 : p.derivative.derivative.derivative = Y ^ (n + 1) * u2 := by
     rw [h2, show n + 2 = (n + 1) + 1 by omega]
     exact derivative_factor (n + 1) r u1
@@ -264,7 +265,7 @@ private theorem higher_critical_common (p u : ℝ[X]) (r : ℝ) (n : ℕ)
     rw [h2, hd]
     change (Y ^ (n + 3) * u) ^ 2 - p * (Y ^ (n + 2) * u1) = _
     dsimp only [v]
-    simp only [pow_add, pow_succ]
+    simp only [pow_succ]
     ring
   have hBf : secondLaguerreNumerator p = Y ^ n * w := by
     unfold secondLaguerreNumerator
@@ -272,15 +273,24 @@ private theorem higher_critical_common (p u : ℝ[X]) (r : ℝ) (n : ℕ)
     change C 3 * (Y ^ (n + 2) * u1) ^ 2 -
       C 4 * (Y ^ (n + 3) * u) * (Y ^ (n + 1) * u2) + p * (Y ^ n * u3) = _
     dsimp only [w]
-    simp only [pow_add, pow_succ]
+    simp only [pow_succ]
     ring
-  have hv : 0 ≤ v.eval r := residual_nonneg v r (n + 2) (by simpa only [← hAf] using hA)
-  have hw : 0 ≤ w.eval r := residual_nonneg w r n (by simpa only [← hBf] using hB)
+  have hv : 0 ≤ v.eval r := by
+    apply residual_nonneg v r (n + 2)
+    intro x
+    change 0 ≤ (Y ^ (n + 2) * v).eval x
+    rw [← hAf]
+    exact hA x
+  have hw : 0 ≤ w.eval r := by
+    apply residual_nonneg w r n
+    intro x
+    change 0 ≤ (Y ^ n * w).eval x
+    rw [← hBf]
+    exact hB x
   have hvv : v.eval r = -p.eval r * ((n + 3) * u.eval r) := by
-    simp [v, u1, Y]
-    ring
+    simp [v, u1, Y] <;> ring
   have hww : w.eval r = p.eval r * ((n + 1) * ((n + 2) * ((n + 3) * u.eval r))) := by
-    simp [w, u3, u2, u1, Y]
+    simp [w, u3, u2, u1, Y] <;> ring
   rw [hvv] at hv
   rw [hww] at hw
   have hc : (0 : ℝ) < (n + 1) * (n + 2) := by positivity
