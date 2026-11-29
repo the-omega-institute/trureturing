@@ -43,7 +43,7 @@ theorem contrast_distance_sq (c a b d u v : ℝ) :
 /-- A uniform error budget on the two contrasts gives the exact diamond in transverse coordinates. -/
 theorem contrasts_within_iff (c a b ε : ℝ) :
     (|positiveContrast c a b| ≤ ε ∧ |negativeContrast c a b| ≤ ε) ↔ |a| + |b| ≤ ε := by
-  simp only [positiveContrast, negativeContrast, abs_le, abs_eq_max_neg]
+  simp only [positiveContrast, negativeContrast, abs_eq_max_neg]
   grind
 
 end D5.S3.Analytic.QuarterTurnObserver
