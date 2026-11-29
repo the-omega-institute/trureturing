@@ -40,7 +40,7 @@ $$\forall X, A, Y : Type, \forall S : \operatorname{System}\left(X, A, Y\right),
 
 Let the state list cover the state type and let its length be n. A uniform integer radius r exists exactly when every reachable closed synchronized return has equal clocks and all synchronized words of length at most n times its predecessor have absolute clock difference at most 2r.
 
-The proof matches the visible archives and their clock totals with OmegaMath replays, including both terminal states. Repeated ordered pairs factor a synchronized archive into a prefix and a closed return. A nonzero return can be repeated. Once both runs reach the same state, their remaining costs agree. The finite criterion reduces the remaining gap bounds to short archives.
+A shortest synchronized word realizing a given clock difference visits distinct ordered pairs before its two runs meet. Repeated ordered pairs factor a synchronized archive into a prefix and a closed return. A nonzero return can be repeated. Once both runs reach the same state, their remaining costs agree. The finite criterion reduces the remaining gap bounds to short archives.
 
 ## References
 

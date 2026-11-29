@@ -46,8 +46,8 @@ internal sealed class WeightedArchiveClockDocument : IScribeDocumentDefinition
                         + "has equal clocks and all synchronized words of length at most n times its "
                         + "predecessor have absolute clock difference at most 2r.")),
                     Paragraph(Text(
-                        "The proof matches the visible archives and their clock totals with OmegaMath replays, "
-                        + "including both terminal states. Repeated ordered pairs factor a synchronized archive "
+                        "A shortest synchronized word realizing a given clock difference visits distinct "
+                        + "ordered pairs before its two runs meet. Repeated ordered pairs factor a synchronized archive "
                         + "into a prefix and a closed return. A nonzero return can be repeated. Once both "
                         + "runs reach the same state, their remaining costs agree. The finite criterion "
                         + "reduces the remaining gap bounds to short archives."))),
