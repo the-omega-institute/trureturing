@@ -80,12 +80,25 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
     # compiler only when the module and every tracked import use the same source.
     # Product modules carry different Lake options under the pinned descriptors.
     shared_helpers = set()
+    shared_host = set()
+    tracked = set().union(*active.values())
     strict_graph = {n: strict[n] & active["strict"] for n in active["strict"]}
-    for n in TopologicalSorter(strict_graph).static_order():
+    ordered = list(TopologicalSorter(strict_graph).static_order())
+    for n in ordered:
         if (family(n) == "OmegaChecks" and n in active["reference"] and facets.get(n, "olean") == "olean"
                 and sources["strict"][n] == sources["reference"][n] and strict[n] == graphs["reference"][n]
                 and (strict[n] & (active["strict"] | active["reference"])) <= shared_helpers):
             shared_helpers.add(n)
+
+    # The host uses the same Lake options across its three descriptors. Only reuse
+    # a product seed if the entire tracked import closure uses the same host sources.
+    for n in ordered:
+        if (family(n) in {"D5", "Reg", "LeanInformationAuditInterface", "Trureturing"}
+                and n in active["reference"] and n in active["product"]
+                and sources["reference"][n] == sources["strict"][n] == sources["product"][n]
+                and graphs["reference"][n] == strict[n] == graphs["product"][n]
+                and (strict[n] & tracked) <= shared_host):
+            shared_host.add(n)
 
     for backend in ("product", "strict", "reference"):
         for n in sorted(active[backend]):
@@ -101,8 +114,8 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
             options = {"facet": facets[n]} if backend == "strict" and n in facets else {}
             if backend != "product":
                 options["select_backend"] = n in members
-                if backend == "reference" and n in shared_helpers:
-                    seed = ("compile", "strict", n)
+                if n in shared_host or (backend == "reference" and n in shared_helpers):
+                    seed = ("compile", "product" if n in shared_host else "strict", n)
                     deps.add(seed)
                     options["seed_from"] = ids[seed]
             add("compile", backend, n, sources[backend][n], deps, **options)

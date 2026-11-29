@@ -225,7 +225,8 @@ class DagTests(unittest.TestCase):
         import omega_consumer_dag as dag
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
-            graph = {"OmegaInit.A": set(), "D5.A": {"OmegaInit.A"}, "Reg.B": {"D5.A"},
+            graph = {"OmegaInit.A": set(), "D5.A": {"OmegaInit.A"}, "Reg.B": {"D5.A", "D5.Parent"},
+                     "D5.Leaf": {"Mathlib.Fake"}, "D5.Parent": {"D5.Leaf"},
                      "OmegaChecks.InitPort.Hosted": set(), "OmegaChecks.Certificate": set(),
                      "OmegaChecks.Plugin": {"OmegaChecks.Certificate"}, "OmegaChecks.Audit": {"OmegaChecks.Certificate"}}
             graphs = {backend: dict(graph) for backend in ("product", "strict", "reference")}
@@ -238,7 +239,8 @@ class DagTests(unittest.TestCase):
                     path.write_text(n)
                     sources[backend][n] = path
             for backend in graphs:
-                sources[backend]["OmegaChecks.Certificate"] = sources["product"]["OmegaChecks.Certificate"]
+                for name in ("OmegaChecks.Certificate", "D5.Leaf", "D5.Parent", "D5.A"):
+                    sources[backend][name] = sources["product"][name]
             result = dag.build({"consumers": ["Reg.B"], "verify_release": True}, sources, graphs,
                                mixed={"Reg.B"}, certificates=["OmegaChecks.Certificate"],
                                toolchain="lean", context={}, root=root,
@@ -246,7 +248,13 @@ class DagTests(unittest.TestCase):
             units = result["compiler_dag"]["units"]
             by = {(v["kind"], v["backend"], v["module"]): key for key,v in units.items()}
             self.assertTrue(all(v["members"] == [v["module"]] for v in units.values()))
-            self.assertEqual(result["report_modules"], ["D5.A", "Reg.B"])
+            self.assertEqual(result["report_modules"], ["D5.A", "D5.Leaf", "D5.Parent", "Reg.B"])
+            for backend in ("strict", "reference"):
+                for name in ("D5.Leaf", "D5.Parent"):
+                    target = units[by["compile", backend, name]]
+                    self.assertEqual(target["seed_from"], by["compile", "product", name])
+                    self.assertTrue(target["select_backend"])
+                self.assertNotIn("seed_from", units[by["compile", backend, "D5.A"]])
             audit = units[by["audit", "both", "Reg.B"]]
             self.assertIn(by["tool", "product", "OmegaChecks.Audit"], audit["deps"])
             self.assertEqual(audit["comparisons"], ["hosted"])
