@@ -66,56 +66,6 @@ private theorem dependence : ObservationalDependence signature exactEquality := 
   intro h
   exact (one_ne_zero : (1 : ℂ) ≠ 0) (Eq.mp (congrFun h 0) rfl)
 
-private abbrev onePointArena : Arena where
-  signature := signature
-  Law R := ∀ {V : Type u} [AddCommGroup V] [Module ℂ V] {F : StateFieldVertexAlgebra V}
-    (G : Grading F) {h : ℤ} {a : V} (ha : a ∈ G.grade h),
-    R.readout () () (G.zeroModeTrace h a) (LinearMap.trace ℂ (G.grade 3) (G.modeBlock ha 3 3))
-
-private theorem onePointRejected : ¬ onePointArena.{u}.Law reversedEquality := by
-  intro h
-  have ha : (0 : ZeroSpace.{u}) ∈ zeroGrading.grade 0 := Submodule.zero_mem _
-  exact h zeroGrading ha (zeroGrading.zeroModeTrace_eq ha)
-
-def onePointSource : Registration onePointArena.{u} (type_of% @Grading.zeroModeTrace_eq.{u}) where
-  actual := exactEquality
-  bridge := Iff.rfl
-  variation := ⟨@Grading.zeroModeTrace_eq, reversedEquality, onePointRejected⟩
-  sensitivity := sensitivity _ _ _ onePointRejected
-  dependence := dependence
-
-def onePointRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@Grading.zeroModeTrace_eq.{u}) (Realization signature) Unit Unit where
-  unitName := `D5.S3.VertexAlgebra.StateField.GradeThreeTraceReduction.Grading.zeroModeTrace_eq.__information_unit
-  realizationName := `Reg.D5.S3.VertexAlgebra.StateField.GradeThreeTraceReduction.onePointSource
-  realizationSource := none
-  arena := .source ⟨onePointArena⟩
-  objectArena := .source ⟨onePointArena⟩
-  catalog := Lean.Name.anonymous
-  generated := false
-  localNames := false
-  realization := .source onePointArena ⟨onePointSource⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ x y => x = y) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.VertexAlgebra.StateField.GradeThreeTraceReduction
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "fn"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
 private abbrev reductionArena : Arena where
   signature := signature
   Law R := ∀ {V : Type u} [AddCommGroup V] [Module ℂ V] {F : StateFieldVertexAlgebra V}

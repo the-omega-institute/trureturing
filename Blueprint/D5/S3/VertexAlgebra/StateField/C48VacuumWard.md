@@ -28,7 +28,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWard.projected_vacuum_p
 
 *Commentary.*
 
-For homogeneous a and b of weights h and k, a linear map fixing the vacuum and commuting with the positive modes has the same top pairing after the index reaches h+k−1. If grade zero is the normalized vacuum line and the form is symmetric, the projected vacuum pairing is the prescribed top scalar times the coefficient from the positive word. The list has positive indices and their sum plus the starting mode index is h+k−1.
+For homogeneous a and b of weights h and k, assume the positive-mode primary commutator L_r(a_j b) − a_j(L_r b) = ((r+1)(h−1)−j) a_(r+j) b and L_r b = 0 for every r > 0 and every j. Let the linear map fix the vacuum and commute with the positive modes. If grade zero is the normalized vacuum line and the form is symmetric, the projected vacuum pairing is the prescribed top scalar B(a_(h+k−1) b, 1) times the coefficient from the positive word. The list has positive indices and their sum plus the starting mode index is h+k−1.
 
 **Theorem 1.3 (The signed odd-primary top pairing).**
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWard.projected_vacuum_p
 
 *Commentary.*
 
-Under the same conditions and the odd-primary adjoint for a, the top scalar is the negative of the pairing of b with a_(h−k−1) applied to the vacuum.
+The projected pairing assumes the same grading, form and linear map, with the positive-mode primary commutator L_r(a_j b) − a_j(L_r b) = ((r+1)(h−1)−j) a_(r+j) b and L_r b = 0 for every r > 0 and every j. Under the odd-primary adjoint for a, the top scalar is the negative of the pairing of b with a_(h−k−1) applied to the vacuum.
 
 **Theorem 1.4 (The vacuum Gram recurrence).**
 
@@ -52,7 +52,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWard.vacuumGram_eq_pair
 
 *Commentary.*
 
-Assume the normalized vacuum pairing, the stated vacuum adjoint of a conformal mode and the Virasoro commutator at central charge 48. For a creating word whose entries exceed one, pairing the acted-on word with the vacuum equals the integer recurrence. The list of acting modes can be arbitrary. Commuting a mode through the word gives the passed-mode, commutator and central terms. The empty acting list reads out the coefficient of the empty creating word.
+Assume B(1, 1) = 1, the vacuum adjoint identity B(1, L_(-r) x) = B(L_r 1, x), and the Virasoro commutator at central charge 48. The integer recurrence computes the vacuum matrix element B(1, positiveWord(P)(vacuumWord(Q))) for arbitrary acting list P and creating list Q with entries greater than one. Full Virasoro adjointness identifies this matrix element with B(vacuumWord(P), vacuumWord(Q)). Commuting a mode through the word gives the passed-mode, commutator and central terms. The empty acting list reads out the coefficient of the empty creating word.
 
 **Theorem 1.5 (Homogeneity of a vacuum word).**
 

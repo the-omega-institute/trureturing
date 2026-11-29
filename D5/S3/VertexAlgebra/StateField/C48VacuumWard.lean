@@ -218,8 +218,10 @@ def vacuumGram (positive negative : List ℤ) : ℤ :=
   | r :: rs =>
     ((actOnWord r negative).map (fun (c, word) => c * vacuumGram rs word)).sum
 
-/-- The integer recurrence computes the normalized invariant-form Gram
-pairing of two actual vacuum words. -/
+/-- The integer recurrence computes the normalized vacuum matrix element
+`B(1, positiveWord(P)(vacuumWord(Q)))` using the vacuum adjoint identity
+`B(1, L_{-r} x) = B(L_r 1, x)`. Full Virasoro adjointness identifies this
+matrix element with the bilinear pairing of the two created words. -/
 theorem vacuumGram_eq_pairing {ω : V} {form : BilinForm ℂ V}
     (norm : form F.vacuum F.vacuum = 1)
     (adj : ∀ (r : ℤ) (x : V),

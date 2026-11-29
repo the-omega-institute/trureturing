@@ -6,19 +6,7 @@ Borcherds reduction of the grade-three two-zero-mode trace
 
 Use ordinary modes, with index j denoting the coefficient of z^(-j-1). A weight-h state acts from grade d to grade e by its mode of index h+d-e-1. The grading respects these shifts and has zero negative grades.
 
-**Theorem 1.1 (The homogeneous one-point trace).**
-
-Lean statement: `D5/S3/VertexAlgebra/StateField/GradeThreeTraceReduction.zeroModeTrace_eq`
-
-*Proof.* Machine-checked in Lean as `D5/S3/VertexAlgebra/StateField/GradeThreeTraceReduction.zeroModeTrace_eq` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For a state of weight h, the linear trace readout at h agrees with the trace on grade three of its restricted zero mode. The left inverse used to extend the readout to arbitrary states gives the same answer on homogeneous states.
-
-**Theorem 1.2 (Finite trace reduction).**
+**Theorem 1.1 (Finite trace reduction).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/GradeThreeTraceReduction.two_zero_mode_trace_grade_three`
 
@@ -33,6 +21,5 @@ Let a have positive integral weight h and b have integral weight k. Assume grade
 ## References
 
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/GradeThreeTraceReduction.two_zero_mode_trace_grade_three`
-- Truth anchor: `D5/S3/VertexAlgebra/StateField/GradeThreeTraceReduction.zeroModeTrace_eq`
 - Dependency: [D5/S3/VertexAlgebra/LatticeActualVertexAlgebra](../LatticeActualVertexAlgebra.md)
 - Dependency: [D5/S3/VertexAlgebra/StateField/BorcherdsPermutations](BorcherdsPermutations.md)
