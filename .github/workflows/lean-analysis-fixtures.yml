@@ -17,6 +17,10 @@ on:
           - fixtures
           - scoped-report
         default: fixtures
+      candidate_sha:
+        description: 受审的报告基准候选提交，留空使用本分支的工具 pin
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -30,6 +34,8 @@ jobs:
       contents: read
       actions: read
     uses: ./.github/workflows/ci-scoped-report-benchmark.yml
+    with:
+      candidate_sha: ${{ inputs.candidate_sha }}
 
   analysis-fixtures:
     name: Build and export Lean analysis fixtures

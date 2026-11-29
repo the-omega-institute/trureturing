@@ -2,6 +2,11 @@ name: Scoped Lean report ARM benchmark
 
 on:
   workflow_call:
+    inputs:
+      candidate_sha:
+        description: Reviewed main-repository commit supplying the tools pin and input manifests
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -26,6 +31,7 @@ jobs:
             snapshot: 10e12f3e6aaba35d74ffe07bdd32586b50397dd2
     env:
       GH_TOKEN: ${{ github.token }}
+      CANDIDATE_SHA: ${{ inputs.candidate_sha || github.sha }}
       LEAN_NUM_THREADS: '1'
       FULL_BUILD: '0'
       STRATALINT_ACCEPT_COLD_BUILD: '1'
@@ -33,18 +39,28 @@ jobs:
       SCOPE: ${{ matrix.scope }}
       REPEAT: ${{ matrix.repeat }}
     steps:
+      - name: Select the reviewed candidate or the invoking branch
+        env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          if [[ -n "$REQUESTED_SHA" && "$REQUESTED_SHA" != e5feaf91badbabcaf6d83d25232ab65e7a50e8c3 ]]; then
+            echo 'Unknown scoped-report candidate commit' >&2
+            exit 1
+          fi
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.candidate_sha || github.sha }}
           persist-credentials: false
           sparse-checkout: |
             Meta/tools-release.json
             Meta/FILEMAP.toml
             lean-report-inputs.json
           sparse-checkout-cone-mode: false
-      - name: Retain the integration tools pin and producer manifest
+      - name: Retain the candidate tools pin and input manifests
         run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           mkdir "$RUNNER_TEMP/bench"
+          sha256sum Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json > "$RUNNER_TEMP/bench/overlay.sha256"
           cp Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json "$RUNNER_TEMP/bench/"
       - uses: actions/checkout@v5
         with:
@@ -56,6 +72,7 @@ jobs:
           cp "$RUNNER_TEMP/bench/tools-release.json" Meta/tools-release.json
           cp "$RUNNER_TEMP/bench/FILEMAP.toml" Meta/FILEMAP.toml
           cp "$RUNNER_TEMP/bench/lean-report-inputs.json" lean-report-inputs.json
+          sha256sum --check "$RUNNER_TEMP/bench/overlay.sha256"
           make install-tools
           python3 .github/scripts/install-tools.py --cache-revision HEAD^1
           python3 -c 'import sys; assert sys.version_info >= (3, 12)'
@@ -121,7 +138,11 @@ jobs:
                           "--output", str(area / "paired-paths")], check=True)
           if (area / "paired-paths").read_bytes() != (area / "changed").read_bytes():
               raise ValueError("paired checkout differs from the original changed-path manifest")
+          overlay = ("Meta/tools-release.json", "Meta/FILEMAP.toml", "lean-report-inputs.json")
+          hashes = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in overlay}
           identity = dict(comparison="historical-content-with-candidate-tools", integration=os.environ["GITHUB_SHA"],
+                          controller_sha=os.environ["GITHUB_SHA"], candidate_sha=os.environ["CANDIDATE_SHA"],
+                          candidate_files_sha256=hashes,
                           historical_base=base, historical_head=head, paired_base=comparison,
                           paired_head_tree=candidate_tree, raw_delta_sha256=hashlib.sha256(original).hexdigest())
           (area / "comparison.json").write_text(json.dumps(identity, sort_keys=True) + "\n")
@@ -242,7 +263,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.candidate_sha || github.sha }}
           persist-credentials: false
       - run: make install-tools
       - uses: actions/download-artifact@v8
