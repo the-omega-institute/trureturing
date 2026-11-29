@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/DecayRamsey/FirstDifferenceColoring
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/DecayRamsey/FirstDifferenceColoring
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: First-difference label graphs and prefix-fibre edge densities. -/
+
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Clique
@@ -11,8 +19,6 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
-Omega original.
-
 # First-difference edge colorings of finite products
 
 The first coordinate distinguishing the endpoints chooses both the factor

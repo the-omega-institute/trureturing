@@ -9,7 +9,7 @@
 module
 
 public import D5.S3.Combinatorics.Graph.DecayRamsey.Supplier.LogCoefficients
-public import OmegaMath.Combinatorics.Graph.FirstDifferenceColoring
+public import D5.S3.Combinatorics.Graph.DecayRamsey.FirstDifferenceColoring
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-! # Superexponential Decay-Ramsey sequences -/

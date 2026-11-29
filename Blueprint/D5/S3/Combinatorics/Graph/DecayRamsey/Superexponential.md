@@ -46,4 +46,5 @@ The sequence assigns 1/P throughout that palette. This value depends only on the
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/DecayRamsey/Superexponential.claim`
 - Truth anchor: `D5/S3/Combinatorics/Graph/DecayRamsey/Superexponential.result`
+- Dependency: [D5/S3/Combinatorics/Graph/DecayRamsey/FirstDifferenceColoring](FirstDifferenceColoring.md)
 - Dependency: [D5/S3/Combinatorics/Graph/DecayRamsey/Supplier/LogCoefficients](Supplier/LogCoefficients.md)

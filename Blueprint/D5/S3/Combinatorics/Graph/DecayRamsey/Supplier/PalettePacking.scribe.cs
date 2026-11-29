@@ -6,7 +6,7 @@ internal sealed class PalettePackingDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/DecayRamsey/Supplier/PalettePacking.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/openai2026multicolortriangleramsey");
+        LibraryNoteRef.Create("D5/L/Hamming/openai2026multicolortriangleramsey");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Ramsey numbers and separated palette packings.",
