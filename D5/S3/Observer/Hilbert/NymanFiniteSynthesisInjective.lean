@@ -103,8 +103,7 @@ private theorem coefficients_zero (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     have hr :
       (synthesis N c : ℝ → ℂ) =ᵐ[positiveMeasure]
         fun x => ∑ i : Fin N, c i *
-          ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ)
- := by
+          ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ) := by
       rw [synthesis_apply]
       have hs : ∀ i : Fin N,
           (c i • sourceVector (i.val + 1) (by omega) : Carrier) =ᵐ[positiveMeasure]
