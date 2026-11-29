@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/FiniteGroups/HeapDiscrepancy/OddOrderStars
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
+   utility: none
    digest: Inversion pairs returning elements in an odd-order group and fixes every centralizer moment modulo four. -/
 
 import Mathlib.GroupTheory.Subgroup.Centralizer
