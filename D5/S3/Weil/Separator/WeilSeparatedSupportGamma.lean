@@ -96,7 +96,7 @@ private theorem tail_le_native (e : ℝ) (he : 0 ≤ e) :
   filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with t ht
   have ht0 : 0 < t := he.trans_lt ht
   have hn : ‖t‖₊ ≠ 0 := nnnorm_ne_zero_iff.mpr ht0.ne'
-  rw [extendedJumpKernel, if_neg hn]
+  rw [extendedJumpKernel, ite_eq_right hn]
   have hnorm : (‖t‖₊ : ℝ) = t := Real.norm_of_nonneg ht0.le
   rw [hnorm]
   exact ENNReal.ofReal_le_ofReal (kernel_le_native t ht0)
@@ -107,7 +107,7 @@ private theorem tail_linear_lower (e : ℝ) :
     have hExp : 1 - rate j * e ≤ Real.exp (-(rate j) * e) := by
       simpa only [neg_mul] using Real.one_sub_le_exp_neg (rate j * e)
     calc
-      _ = (1 - rate j * e) / rate j := by field_simp [(rate_pos j).ne']; ring
+      _ = (1 - rate j * e) / rate j := by field_simp [(rate_pos j).ne']
       _ ≤ _ := div_le_div_of_nonneg_right hExp (rate_pos j).le
   have hSum := sum_le_sum (s := range 32) (fun j _ => hTerm j)
   have hRewrite : (∑ j ∈ range 32, (1 / rate j - e)) =
@@ -146,7 +146,8 @@ theorem separated_support_gamma_lower (f : WeilTestFunction) (C : Finset ℝ)
     exact (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left (tail_le_native e he) (by positivity))
         (by positivity)).trans hSeparated
-  have hReal := ENNReal.toReal_mono (by simp) hFour
+  have hReal := ENNReal.toReal_mono
+    (ENNReal.mul_ne_top (by norm_num) ENNReal.ofReal_ne_top) hFour
   simp only [ENNReal.toReal_mul, ENNReal.toReal_ofReal hd,
     ENNReal.toReal_ofReal hT, ENNReal.toReal_ofReal hM,
     ENNReal.toReal_ofReal hE, ENNReal.toReal_ofNat] at hReal
