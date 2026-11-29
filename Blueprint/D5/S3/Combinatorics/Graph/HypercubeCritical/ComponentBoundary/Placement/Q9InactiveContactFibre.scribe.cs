@@ -154,6 +154,25 @@ internal sealed class Q9InactiveContactFibreDocument : IScribeDocumentDefinition
                     Paragraph(Text("For a leaf of joint occupancy twenty-nine and total occupancy at most seventeen, at most two edges enter its opposite-parity bank from the neighbouring chosen-parity bank along a fixed transverse direction. In the four-hole case, three opposite vertices meeting triples of holes force a fourth triple centre. Every pair of holes then already has two common neighbours, so a fifth opposite vertex meeting two holes is impossible. The cubic incidence demand at the centre forces the same weighted deficit to be at least ten. Thus every pure fibre in the bichromatic seven-pure case has a mixed neighbour."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("q9-fully-exposed-singleton-orbits"),
+                DeclarationHandle.Create(Placement + "FiveCube/Q9PureInvariantCut.no_invariant_majority"),
+                H("A transverse cut excludes the two flip-invariant majority layouts"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("When all seven pure fibres have a mixed neighbour, one pure colour has a single fibre and the other has six. Translate the singleton to zero and permute the four transverse axes. These symmetries preserve the count and edge constraints while relabeling the axes.")),
+                    Paragraph(Text("Sum the cubic equations over the six majority fibres. If a coordinate flip preserves these fibres, the incoming and outgoing counts in that direction cancel. Each of the other three directions contributes at most its global edge count. Consequently the difference between chosen and opposite majority occupancy is at most the edge count per direction, which is at most 32.")),
+                    Paragraph(Text("At a pure fibre the difference is at least seven minus twice the local joint deficit, by the total occupancy bound of seventeen. Summing over the six majority fibres spends all five deficit units there. Two length-two paths through a mixed midpoint then require three units each at distinct majority endpoints. This rules out both flip-invariant layouts with majority masks 3, 5, 6, 11, 13, 14 and with majority masks 3, 5, 7, 11, 13, 15."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-seven-pure-matching-and-free-incidence"),
+                DeclarationHandle.Create(Placement + "FiveCube/Q9GeometricNumericalBridge.of_seven_pure"),
+                H("Parity-bank overlap and the five-point free-edge bound"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("A transverse flip takes the opposite parity bank of a neighbouring fibre back into the chosen parity bank of the source. Both banks then lie in the same sixteen slots. Their intersection counts exactly the matching edges, giving a lower bound of the sum of the bank sizes minus sixteen.")),
+                    Paragraph(Text("If one colour of a mixed fibre has five chosen vertices, each is at free-coordinate distance four from a fixed chosen vertex of the other colour. The five vertices are the neighbours of its antipode in the free five-cube. The signed incidence bound allows at most twelve free edges incident to them. Coordinate permutations, transverse translations and colour exchange preserve both inequalities."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("q9-balanced-five-axis-occupancy"),
                 DeclarationHandle.Create(Placement + "FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen"),
                 H("A balanced subcubic five-axis fibre has at most seventeen vertices"),

@@ -7,7 +7,7 @@
    digest: Feasible means, second moments and minimum support for positive Prony families. -/
 
 import D5.S3.Analytic.GoldenTomography.FinitePronyHankelReconstruction
-import OmegaMath.MeasureTheory.FiniteWeightedSecondMoment
+import D5.S3.MeasureTheory.FiniteWeightedSecondMoment
 import OmegaBuild.Commands
 
 /-!

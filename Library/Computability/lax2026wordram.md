@@ -28,7 +28,7 @@ is the unfilled Apache template, not a separate copyright notice.
 `concepts/Lax13/Ram.lean` supplies the original namespace `Lax13.Ram` and
 its `Instr`, `Program`, `State`, `setCell`, `Instr.effect`, `step`, `run`,
 `initState` and `RunsTo` definitions. The definitions are retained in `D5/S0/Computability/WordRam/Machine` without
-semantic changes. Imports are adapted to the current Mathlib pin. The private
+semantic changes. Imports are adapted to the current Mathlib pin. The
 run-composition helper adapts `proofs/Lax13Proofs/Machine.lean:236-244`, replacing
 its equation lemmas with unfolding of the same definition.
 
