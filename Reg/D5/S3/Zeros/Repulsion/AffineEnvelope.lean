@@ -17,18 +17,15 @@ open LeanInformationAudit
 
 universe u
 
-private abbrev Spaces := Σ E : Type u, Σ additive : NormedAddCommGroup E,
-  @InnerProductSpace ℝ E _ additive.toSeminormedAddCommGroup
-private abbrev Params := Σ p : Spaces.{u}, p.1
+private abbrev Params := Σ E : Type u, Σ _ : NormedAddCommGroup E, E
 
 private abbrev signature : Signature :=
-  Reg.Support.UniverseSingleReadout.signature Params.{u} (fun p => p.1.1) (fun _ => ℝ)
+  Reg.Support.UniverseSingleReadout.signature Params.{u} (fun p => p.1) (fun _ => ℝ)
 
 private def actual : Realization signature.{u} :=
   realize signature (fun _ p b => by
-    letI := p.1.2.1
-    letI := p.1.2.2
-    exact (12 + 1 / 1800 : ℝ) * (‖p.2‖ ^ 2 + ‖b‖ ^ 2 / 12))
+    letI := p.2.1
+    exact (12 + 1 / 1800 : ℝ) * (‖p.2.2‖ ^ 2 + ‖b‖ ^ 2 / 12))
     (fun e => nomatch e)
 
 private def rejected : Realization signature.{u} :=
@@ -39,7 +36,7 @@ private abbrev arena : Arena where
   Law R := ∀ {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (u b : E),
     ‖u - (1 / 2 : ℝ) • b‖ ^ 2 + ‖u + (1 / 2 : ℝ) • b‖ ^ 2 +
       2 * ‖b‖ * (∫ y in (-1 / 2 : ℝ)..(1 / 2 : ℝ), ‖u + y • b‖) ≤
-      R.readout () ⟨⟨E, inferInstance, inferInstance⟩, u⟩ b
+      R.readout () ⟨E, inferInstance, u⟩ b
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
@@ -50,7 +47,7 @@ private theorem dependence : ObservationalDependence signature.{u} actual := by
   intro role
   let E := EuclideanSpace ℝ (ULift.{u} Unit)
   let e : E := EuclideanSpace.single ⟨()⟩ 1
-  refine ⟨⟨⟨E, inferInstance, inferInstance⟩, 0⟩, 0, e, ?_⟩
+  refine ⟨⟨E, inferInstance, 0⟩, 0, e, ?_⟩
   norm_num [actual, realize, e]
   rw [norm_eq_zero]
   intro h
@@ -79,9 +76,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature (fun _ p b => by
-    letI := p.1.2.1
-    letI := p.1.2.2
-    exact (12 + 1 / 1800 : ℝ) * (‖p.2‖ ^ 2 + ‖b‖ ^ 2 / 12))
+    letI := p.2.1
+    exact (12 + 1 / 1800 : ℝ) * (‖p.2.2‖ ^ 2 + ‖b‖ ^ 2 / 12))
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
