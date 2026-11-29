@@ -7,7 +7,7 @@
    digest: Labelled cyclic reversal and the stationary product for harmonic kernels. -/
 
 import OmegaBuild.Commands
-import OmegaMath.Combinatorics.RaisingOperatorDeterminant
+import OmegaMath.Combinatorics.RaisingOperatorLaurent
 import OmegaMath.Combinatorics.SquarefreeValues
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -2828,74 +2828,207 @@ private theorem rows_sum (m : Multiplicities k) : (rows m).sum = degree m := by
   rw [rows, h, List.map_reverse, List.sum_reverse, degree]
   simp only [List.finRange, List.map_ofFn, List.sum_ofFn, Function.comp_apply]
 
-private theorem rows_add_last_rectangle {k : ℕ} (m : Multiplicities (k + 1)) :
-    rows (fun j => m j + rectangle (Fin.last k) j) = (k + 1) :: rows m := by
-  unfold rows
-  simp only [List.finRange_succ_last, List.reverse_append, List.reverse_singleton,
-    ← List.map_reverse, List.singleton_append, List.flatMap_cons, List.flatMap_map]
-  have left : ∀ j : Fin k, rectangle (Fin.last k) j.castSucc = 0 := by
-    intro j
-    have hn : j.castSucc ≠ Fin.last k := by
-      intro he
-      have hv := congrArg Fin.val he
-      have hj := j.isLt
-      simp at hv
-      omega
-    simp [rectangle, hn]
-  simp only [left, Nat.add_zero]
-  simp only [rectangle, ite_true, Fin.val_last, Nat.add_sub_cancel_left]
-  rw [List.replicate_succ]
-  rfl
+private theorem rows_sortedGE (m : Multiplicities k) : (rows m).SortedGE := by
+  apply List.Pairwise.sortedGE
+  rw [rows, List.pairwise_flatMap]
+  refine ⟨fun _ _ => List.pairwise_replicate_of_refl, ?_⟩
+  rw [List.pairwise_reverse]
+  apply (List.pairwise_le_finRange k).imp
+  intro a b hab x hx y hy
+  rw [List.eq_of_mem_replicate hx, List.eq_of_mem_replicate hy]
+  exact Nat.add_le_add_right hab 1
 
-private def succPair (l : List ℕ) :
-    (Fin l.length × Fin l.length) ↪ (Fin (l.length + 1) × Fin (l.length + 1)) :=
-  (Fin.succEmb l.length).prodMap (Fin.succEmb l.length)
+private theorem rows_split_at_width (m : Multiplicities k) (w : ℕ) :
+    let A := (rows m).filter fun p => decide (w ≤ p)
+    let B := (rows m).filter fun p => decide (p < w)
+    rows m = A ++ B := by
+  let A := (rows m).filter fun p => decide (w ≤ p)
+  let B := (rows m).filter fun p => decide (p < w)
+  change rows m = A ++ B
+  have hperm : List.Perm (A ++ B) (rows m) := by
+    have hp : (fun p => !decide (w ≤ p)) = (fun p => decide (p < w)) := by
+      funext p
+      by_cases h : w ≤ p <;> simp [h, Nat.lt_of_not_ge]
+    simpa only [hp, A, B] using
+      (List.filter_append_perm (fun p => decide (w ≤ p)) (rows m))
+  refine List.Perm.eq_of_sortedGE (rows_sortedGE m) ?_ hperm.symm
+  apply List.Pairwise.sortedGE
+  rw [List.pairwise_append]
+  refine ⟨(rows_sortedGE m).pairwise.filter _, (rows_sortedGE m).pairwise.filter _, ?_⟩
+  intro a ha b hb
+  have ha' : w ≤ a := by simpa [A] using (List.mem_filter.mp ha).2
+  have hb' : b < w := by simpa [B] using (List.mem_filter.mp hb).2
+  omega
 
-private theorem raisingPairs_max_cons (k : ℕ) (l : List ℕ) :
-    raisingPairs k (k :: l) = (raisingPairs k l).map (succPair l) := by
-  ext ⟨a, b⟩
-  have hs (a b : Fin (l.length + 1)) :
-      (a, b) ∈ raisingPairs k (k :: l) ↔ a < b ∧ b.val + (k :: l).get a ≤ a.val + k := by
-    simp [raisingPairs]
-  constructor
-  · intro hp
-    have hp' := (hs a b).mp hp
-    have ha : a ≠ 0 := by
-      intro he
-      subst a
-      have hb : 0 < b.val := hp'.1
-      have hle : b.val + k ≤ 0 + k := hp'.2
-      omega
-    have hb : b ≠ 0 := by
-      intro he
-      subst b
-      exact (not_lt_of_ge (Fin.zero_le _)) hp'.1
-    obtain ⟨a, rfl⟩ := a.eq_succ_of_ne_zero ha
-    obtain ⟨b, rfl⟩ := b.eq_succ_of_ne_zero hb
-    refine Finset.mem_map.mpr ⟨(a, b), ?_, rfl⟩
-    have hlt : a < b := Fin.succ_lt_succ_iff.mp hp'.1
-    have hle : b.val + 1 + l.get a ≤ a.val + 1 + k := hp'.2
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt, by omega⟩
-  · intro hp
-    obtain ⟨⟨a', b'⟩, hp', e⟩ := Finset.mem_map.mp hp
-    change (a'.succ, b'.succ) = (a, b) at e
-    cases e
-    obtain ⟨_, hlt, hle⟩ := Finset.mem_filter.mp hp'
-    refine (hs _ _).mpr ⟨Fin.succ_lt_succ_iff.mpr hlt, ?_⟩
-    change b'.val + 1 + l.get a' ≤ a'.val + 1 + k
+private theorem rows_add_rectangle_split (m : Multiplicities k) (i : Fin k) :
+    let w := i.val + 1
+    let A := (rows m).filter fun p => decide (w ≤ p)
+    let B := (rows m).filter fun p => decide (p < w)
+    rows (fun j => m j + rectangle i j) =
+      A ++ List.replicate (k - i.val) w ++ B := by
+  classical
+  let w := i.val + 1
+  let A := (rows m).filter fun p => decide (w ≤ p)
+  let B := (rows m).filter fun p => decide (p < w)
+  let C := List.replicate (k - i.val) w
+  change rows (fun j => m j + rectangle i j) = A ++ C ++ B
+  have hA (a : ℕ) (ha : a ∈ A) : w ≤ a := of_decide_eq_true (List.mem_filter.mp ha).2
+  have hB (b : ℕ) (hb : b ∈ B) : b < w := of_decide_eq_true (List.mem_filter.mp hb).2
+  have hC (a : ℕ) (ha : a ∈ C) : a = w := List.eq_of_mem_replicate ha
+  have hsorted : (A ++ C ++ B).SortedGE := by
+    apply List.Pairwise.sortedGE
+    rw [List.pairwise_append, List.pairwise_append]
+    refine ⟨⟨(rows_sortedGE m).pairwise.filter _, List.pairwise_replicate_of_refl, ?_⟩,
+      (rows_sortedGE m).pairwise.filter _, ?_⟩
+    · intro a ha c hc
+      rw [hC c hc]
+      exact hA a ha
+    · intro a ha b hb
+      have hbw := hB b hb
+      obtain ha | ha := List.mem_append.mp ha
+      · exact hbw.le.trans (hA a ha)
+      · rw [hC a ha]
+        exact hbw.le
+  refine List.Perm.eq_of_sortedGE (rows_sortedGE _) hsorted (List.perm_iff_count.mpr ?_)
+  intro p
+  have hsplit : rows m = A ++ B := rows_split_at_width m w
+  have hold : (rows m).count p = A.count p + B.count p := by
+    rw [hsplit, List.count_append]
+  simp only [List.count_append]
+  have hsum : A.count p + C.count p + B.count p = (rows m).count p + C.count p := by omega
+  rw [hsum]
+  by_cases hp : 0 < p ∧ p ≤ k
+  · let j : Fin k := ⟨p - 1, by omega⟩
+    have hj : j.val + 1 = p := by dsimp [j]; omega
+    rw [← hj, count_rows, count_rows]
+    congr 1
+    dsimp only [C, w]
+    rw [← rows_rectangle i, count_rows]
+  · have hout (m' : Multiplicities k) : p ∉ rows m' := by
+      intro hm'
+      obtain ⟨j, _, hj⟩ := List.mem_flatMap.mp hm'
+      have hval := j.isLt
+      have he := List.eq_of_mem_replicate hj
+      exact hp ⟨by omega, by omega⟩
+    dsimp only [C, w]
+    rw [← rows_rectangle i, List.count_eq_zero.mpr (hout _), List.count_eq_zero.mpr (hout _),
+      List.count_eq_zero.mpr (hout _), Nat.add_zero]
+
+
+private def leftRow (A B : List ℕ) (u : Fin A.length) : Fin (A ++ B).length :=
+  ⟨u.val, by simp; omega⟩
+
+private def rightRow (A B : List ℕ) (u : Fin B.length) : Fin (A ++ B).length :=
+  ⟨A.length + u.val, by simp⟩
+
+@[simp] private theorem get_leftRow (A B : List ℕ) (u : Fin A.length) :
+    (A ++ B).get (leftRow A B u) = A.get u :=
+  List.getElem_append_left u.isLt
+
+@[simp] private theorem get_rightRow (A B : List ℕ) (u : Fin B.length) :
+    (A ++ B).get (rightRow A B u) = B.get u :=
+  by
+    change (A ++ B)[A.length + u.val] = B[u.val]
+    rw [List.getElem_append_right (by omega)]
+    congr 1
     omega
 
-private theorem shiftedRow_succPair_zero (k : ℕ) (l : List ℕ)
-    (U : Finset (Fin l.length × Fin l.length)) :
-    shiftedRow (l := k :: l) (U.map (succPair l)) 0 = (k : ℤ) := by
-  simp [shiftedRow, Finset.filter_map, succPair, Function.comp_def]
+@[simp] private theorem get_rectRow (t w : ℕ) (a : Fin (List.replicate t w).length) :
+    (List.replicate t w).get a = w :=
+  List.eq_of_mem_replicate (List.get_mem _ _)
 
-private theorem shiftedRow_succPair_succ (k : ℕ) (l : List ℕ)
-    (U : Finset (Fin l.length × Fin l.length)) (a : Fin l.length) :
-    shiftedRow (l := k :: l) (U.map (succPair l)) a.succ = shiftedRow U a := by
-  unfold shiftedRow
-  rw [Finset.filter_map, Finset.filter_map, Finset.card_map, Finset.card_map]
-  rfl
+private def crossThreshold (k : ℕ) (A : List ℕ) (u : Fin A.length) : ℤ :=
+  (u.val : ℤ) + k - A.get u - A.length + 1
+
+private theorem crossThreshold_strictMono (k : ℕ) {A : List ℕ} (hA : A.SortedGE) :
+    StrictMono (crossThreshold k A) := by
+  intro u v huv
+  have hvu : A.get v ≤ A.get u := hA.pairwise.rel_get_of_lt huv
+  have h : u.val < v.val := huv
+  unfold crossThreshold
+  omega
+
+private theorem crossThreshold_le_height (k w t : ℕ) {A : List ℕ}
+    (hA : ∀ p ∈ A, w ≤ p) (ht : w + t = k + 1) (u : Fin A.length) :
+    crossThreshold k A u ≤ (t : ℤ) - 1 := by
+  have hw := hA (A.get u) (List.get_mem A u)
+  have hu := u.isLt
+  unfold crossThreshold
+  omega
+
+private noncomputable def incomingRows (k : ℕ) (A : List ℕ) (a : ℕ) : Finset (Fin A.length) :=
+  Finset.univ.filter fun u => (a : ℤ) < crossThreshold k A u
+
+private theorem card_incomingRows_lt (k w t : ℕ) {A : List ℕ}
+    (hs : A.SortedGE) (hA : ∀ p ∈ A, w ≤ p) (ht : w + t = k + 1) (a : Fin t) :
+    (incomingRows k A a.val).card < t - a.val := by
+  classical
+  have ha := a.isLt
+  have hcard :
+      (incomingRows k A a.val).card ≤ (Finset.range (t - a.val - 1)).card := by
+    apply Finset.card_le_card_of_injOn
+      (fun u => (crossThreshold k A u - a.val - 1).toNat)
+    · intro u hu
+      have hlt : (a.val : ℤ) < crossThreshold k A u :=
+        (Finset.mem_filter.mp hu).2
+      have hle := crossThreshold_le_height k w t hA ht u
+      change (crossThreshold k A u - a.val - 1).toNat ∈ Finset.range _
+      apply Finset.mem_range.mpr
+      omega
+    · intro u hu v hv he
+      have hltu : (a.val : ℤ) < crossThreshold k A u :=
+        (Finset.mem_filter.mp hu).2
+      have hltv : (a.val : ℤ) < crossThreshold k A v :=
+        (Finset.mem_filter.mp hv).2
+      apply (crossThreshold_strictMono k hs).injective
+      change (crossThreshold k A u - a.val - 1).toNat =
+        (crossThreshold k A v - a.val - 1).toNat at he
+      omega
+  rw [Finset.card_range] at hcard
+  omega
+
+private theorem raisingPairs_append_cross (k : ℕ) (A B : List ℕ)
+    (u : Fin A.length) (b : Fin B.length) :
+    (leftRow A B u, rightRow A B b) ∈ raisingPairs k (A ++ B) ↔
+      (b.val : ℤ) < crossThreshold k A u := by
+  have hu := u.isLt
+  simp only [raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and, get_leftRow]
+  simp only [Fin.lt_def, leftRow, rightRow, crossThreshold]
+  omega
+
+private theorem raisingPairs_rectangle_edges (k w t : ℕ) (A B : List ℕ)
+    (ht : w + t = k + 1) (hA : ∀ p ∈ A, w ≤ p) :
+    let C := List.replicate t w
+    let u₀ := fun u : Fin A.length => leftRow (A ++ C) B (leftRow A C u)
+    let a₀ := fun a : Fin C.length => leftRow (A ++ C) B (rightRow A C a)
+    let b₀ := fun b : Fin B.length => rightRow (A ++ C) B b
+    (∀ u a, (u₀ u, a₀ a) ∈ raisingPairs k (A ++ C ++ B) ↔
+      (a.val : ℤ) < crossThreshold k A u) ∧
+    (∀ a b, (a₀ a, b₀ b) ∈ raisingPairs k (A ++ C ++ B) ↔ b.val < a.val) ∧
+    (∀ u b, (u₀ u, b₀ b) ∉ raisingPairs k (A ++ C ++ B)) ∧
+    (∀ a a', (a₀ a, a₀ a') ∈ raisingPairs k (A ++ C ++ B) ↔ a < a') := by
+  dsimp only
+  simp only [raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and, get_leftRow,
+    get_rightRow, get_rectRow]
+  simp only [List.length_append, List.length_replicate, Fin.lt_def, leftRow, rightRow,
+    crossThreshold]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro u a
+    have hu := u.isLt
+    omega
+  · intro a b
+    have ha := a.isLt
+    simp only [List.length_replicate] at ha
+    omega
+  · intro u b
+    have hu := u.isLt
+    have hw := hA (A.get u) (List.get_mem A u)
+    omega
+  · intro a a'
+    have ha' := a'.isLt
+    simp only [List.length_replicate] at ha'
+    omega
+
 
 variable (σ : Type*) [Fintype σ] [DecidableEq σ]
 
@@ -2918,49 +3051,6 @@ private noncomputable def raisingPolynomialRows (k : ℕ) (l : List ℕ) : MvPol
 private noncomputable def sourcePolynomial (m : Multiplicities k) : MvPolynomial σ ℚ :=
   raisingPolynomialRows σ k (rows m)
 
-private theorem raisingPolynomialRows_max_cons (k : ℕ) (l : List ℕ) :
-    raisingPolynomialRows σ k (k :: l) = completeAt σ k * raisingPolynomialRows σ k l := by
-  classical
-  unfold raisingPolynomialRows
-  have hmap (E : Finset (Fin l.length × Fin l.length)) :
-      (E.map (succPair l)).powerset =
-        E.powerset.map (Finset.mapEmbedding (succPair l)).toEmbedding := by
-    have he : ⇑(Finset.mapEmbedding (succPair l)).toEmbedding =
-        fun T => T.image (succPair l) := by
-      funext T
-      change T.map (succPair l) = _
-      rw [Finset.map_eq_image]
-    rw [Finset.map_eq_image, Finset.map_eq_image, he]
-    exact Finset.powerset_image
-  rw [raisingPairs_max_cons, hmap, Finset.sum_map, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro U _
-  change MvPolynomial.C ((-1 : ℚ) ^ (U.map (succPair l)).card) *
-    (∏ a : Fin (l.length + 1), completeAt σ (shiftedRow (l := k :: l) (U.map (succPair l)) a)) = _
-  rw [Finset.card_map, Fin.prod_univ_succ, shiftedRow_succPair_zero]
-  simp_rw [shiftedRow_succPair_succ]
-  ac_rfl
-
-private theorem sourcePolynomial_add_last_rectangle (k : ℕ) (m : Multiplicities (k + 1)) :
-    sourcePolynomial σ (fun j => m j + rectangle (Fin.last k) j) =
-      sourcePolynomial σ m * sourcePolynomial σ (rectangle (Fin.last k)) := by
-  classical
-  change raisingPolynomialRows σ (k + 1) (rows (fun j => m j + rectangle (Fin.last k) j)) =
-    raisingPolynomialRows σ (k + 1) (rows m) *
-      raisingPolynomialRows σ (k + 1) (rows (rectangle (Fin.last k)))
-  rw [rows_add_last_rectangle, rows_rectangle, raisingPolynomialRows_max_cons]
-  have hr : List.replicate (k + 1 - (Fin.last k).val) ((Fin.last k).val + 1) =
-      [k + 1] := by simp
-  rw [hr, raisingPolynomialRows_max_cons]
-  have h : raisingPairs (k + 1) [] = ∅ := by
-    ext ⟨a, _⟩
-    exact Fin.elim0 a
-  have hnil : raisingPolynomialRows σ (k + 1) [] = 1 := by
-    unfold raisingPolynomialRows
-    rw [h]
-    simp
-  rw [hnil, mul_one, mul_comm]
-
 /-- The ordinary Schur polynomial of the rectangle, in Jacobi–Trudi form. -/
 private noncomputable def rectangleSchur (i : Fin k) : MvPolynomial σ ℚ :=
   (Matrix.of fun a b : Fin (k - i.val) =>
@@ -2972,6 +3062,447 @@ private theorem sourcePolynomial_rectangle (i : Fin k) :
   unfold sourcePolynomial raisingPolynomialRows rectangleSchur
   simp only [map_pow, map_neg, map_one]
   exact rectangle_raising_sum_eq_det i (completeAt σ)
+
+open Omega.RaisingOperatorDeterminant
+
+private def rowEdge (k : ℕ) (l : List ℕ) (a b : Fin l.length) : Prop :=
+  a < b ∧ b.val + l.get a ≤ a.val + k
+
+private instance (k : ℕ) (l : List ℕ) : DecidableRel (rowEdge k l) :=
+  fun _ _ => inferInstanceAs (Decidable (_ ∧ _))
+
+private theorem raisingPolynomialRows_eq_exteriorEval
+    {α G : Type*} [Fintype α] [AddCommGroup G]
+    (k : ℕ) (l : List ℕ) (d : α ≃ Fin l.length) (F : (Fin l.length → ℤ) →+ G)
+    (v : α → G) (g : G → MvPolynomial σ ℚ)
+    (hv : ∀ a, F (Pi.single (d a) 1) = v a)
+    (hg : ∀ δ, g (F δ) = ∏ a : Fin l.length, completeAt σ ((l.get a : ℤ) + δ a)) :
+    raisingPolynomialRows σ k l = exteriorEval g
+      (rootFactors (fun a b => rowEdge k l (d a) (d b)) v) := by
+  classical
+  symm
+  have he : v = fun a => F (Pi.single (d a) 1) := funext fun a => (hv a).symm
+  rw [he, eval_reindexed_rootFactors (rowEdge k l) d F g]
+  unfold raisingPolynomialRows
+  refine Finset.sum_congr rfl fun U _ => ?_
+  rw [hg]
+  simp only [map_pow, map_neg, map_one, shiftedRow, add_sub_assoc]
+
+private def appendRowEquiv (A B : List ℕ) :
+    Fin A.length ⊕ Fin B.length ≃ Fin (A ++ B).length :=
+  finSumFinEquiv.trans (finCongr (List.length_append (as := A) (bs := B)).symm)
+
+@[simp] private theorem appendRowEquiv_inl (A B : List ℕ) (u : Fin A.length) :
+    appendRowEquiv A B (.inl u) = leftRow A B u := rfl
+
+@[simp] private theorem appendRowEquiv_inr (A B : List ℕ) (b : Fin B.length) :
+    appendRowEquiv A B (.inr b) = rightRow A B b := rfl
+
+private abbrev ExteriorRows (A B : List ℕ) := Fin A.length ⊕ Fin B.length
+
+private def appendedWidth (A B : List ℕ) : ExteriorRows A B → ℕ :=
+  Sum.elim A.get B.get
+
+private def rectangleRowsEquiv (A B : List ℕ) (t w : ℕ) :
+    (Fin A.length ⊕ Fin t) ⊕ Fin B.length ≃ Fin (A ++ List.replicate t w ++ B).length :=
+  (Equiv.sumCongr (Equiv.sumCongr (Equiv.refl _) (finCongr (List.length_replicate).symm))
+      (Equiv.refl _)).trans
+    ((Equiv.sumCongr (appendRowEquiv A (List.replicate t w)) (Equiv.refl _)).trans
+      (appendRowEquiv (A ++ List.replicate t w) B))
+
+private def outsideRect {A B : List ℕ} {t : ℕ} :
+    ExteriorRows A B → (Fin A.length ⊕ Fin t) ⊕ Fin B.length :=
+  Sum.elim (Sum.inl ∘ Sum.inl) Sum.inr
+
+private def insideRect {A B : List ℕ} {t : ℕ} :
+    Fin t → (Fin A.length ⊕ Fin t) ⊕ Fin B.length :=
+  Sum.inl ∘ Sum.inr
+
+private def rectangleShift (A B : List ℕ) (t w : ℕ) :
+    (Fin (A ++ List.replicate t w ++ B).length → ℤ) →+
+      (ExteriorRows A B → ℤ) × (Fin t → ℤ) where
+  toFun δ :=
+    (fun u => δ (rectangleRowsEquiv A B t w (outsideRect u)),
+      fun a => δ (rectangleRowsEquiv A B t w (insideRect a)))
+  map_zero' := rfl
+  map_add' _ _ := rfl
+
+private abbrev TopVertex (A B : List ℕ) (u : Fin A.length) : ExteriorRows A B → ℤ :=
+  Pi.single (.inl u) 1
+
+private abbrev BottomVertex (A B : List ℕ) (b : Fin B.length) : ExteriorRows A B → ℤ :=
+  Pi.single (.inr b) 1
+
+open Omega.RaisingOperatorDeterminant in
+private def rectangleVertex (A B : List ℕ) (t : ℕ) :
+    (Fin A.length ⊕ Fin t) ⊕ Fin B.length → (ExteriorRows A B → ℤ) × (Fin t → ℤ) :=
+  Sum.elim (Sum.elim (fun u => exteriorInsert _ t (TopVertex A B u))
+    (fun a => (0, Pi.single a 1))) (fun b => exteriorInsert _ t (BottomVertex A B b))
+
+private theorem rectangleShift_single (A B : List ℕ) (t w : ℕ)
+    (u : (Fin A.length ⊕ Fin t) ⊕ Fin B.length) :
+    rectangleShift A B t w (Pi.single (rectangleRowsEquiv A B t w u) 1) =
+      rectangleVertex A B t u := by
+  classical
+  have he (x y : (Fin A.length ⊕ Fin t) ⊕ Fin B.length) :
+      rectangleRowsEquiv A B t w x = rectangleRowsEquiv A B t w y ↔ x = y :=
+    (rectangleRowsEquiv A B t w).injective.eq_iff
+  cases u with
+  | inl u =>
+    cases u with
+    | inl u =>
+      apply Prod.ext
+      · funext v
+        cases v <;> simp [rectangleShift, rectangleVertex, exteriorInsert, outsideRect,
+          Pi.single_apply, he]
+      · funext a
+        simp [rectangleShift, rectangleVertex, exteriorInsert, insideRect, Pi.single_apply, he]
+    | inr a =>
+      apply Prod.ext
+      · funext u
+        cases u <;> simp [rectangleShift, rectangleVertex, exteriorInsert, outsideRect,
+          Pi.single_apply, he]
+      · funext b
+        simp [rectangleShift, rectangleVertex, insideRect, Pi.single_apply, he]
+  | inr b =>
+    apply Prod.ext
+    · funext u
+      cases u <;> simp [rectangleShift, rectangleVertex, exteriorInsert, outsideRect,
+        Pi.single_apply, he]
+    · funext a
+      simp [rectangleShift, rectangleVertex, exteriorInsert, insideRect, Pi.single_apply, he]
+
+private noncomputable def outsideEval (A B : List ℕ) (δ : ExteriorRows A B → ℤ) : MvPolynomial σ ℚ :=
+  ∏ a : ExteriorRows A B, completeAt σ ((appendedWidth A B a : ℤ) + δ a)
+
+private theorem rectangleEval_eq (A B : List ℕ) (w t : ℕ)
+    (δ : Fin (A ++ List.replicate t w ++ B).length → ℤ) :
+    jointEval (outsideEval σ A B) (completeAt σ) w (rectangleShift A B t w δ) =
+      ∏ a : Fin (A ++ List.replicate t w ++ B).length,
+        completeAt σ (((A ++ List.replicate t w ++ B).get a : ℤ) + δ a) := by
+  rw [← (rectangleRowsEquiv A B t w).prod_comp]
+  simp only [jointEval, outsideEval, Fintype.prod_sum_type, rectangleShift,
+    AddMonoidHom.coe_mk, ZeroHom.coe_mk, rectangleRowsEquiv, Equiv.trans_apply,
+    Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, Equiv.refl_apply, outsideRect, insideRect, Function.comp_apply,
+    appendedWidth, Sum.elim_inl, Sum.elim_inr, appendRowEquiv_inl, appendRowEquiv_inr,
+    get_leftRow, get_rightRow, get_rectRow]
+  ac_rfl
+
+
+private def bottomShift (A B : List ℕ) (j : ℕ) : Option (ExteriorRows A B → ℤ) :=
+  if hj : j < B.length then some (-BottomVertex A B ⟨j, hj⟩) else none
+
+private noncomputable def outsideInternalProduct (k : ℕ) (A B : List ℕ) :
+    AddMonoidAlgebra (MvPolynomial σ ℚ) (ExteriorRows A B → ℤ) :=
+  rootFactors (rowEdge k A) (TopVertex A B) *
+    rootFactors (rowEdge k B) (BottomVertex A B)
+
+private theorem prod_two_ranges_swap {M : Type*} [CommMonoid M]
+    (u v : ℕ) (F : ℕ → M) :
+    (∏ i : Fin u, if i.val < v then F i.val else 1) =
+      ∏ i ∈ Finset.range v, if i < u then F i else 1 := by
+  rw [Fin.prod_univ_eq_prod_range (fun j => if j < v then F j else 1)]
+  simp_rw [← Finset.prod_filter]
+  congr 1
+  ext i
+  simp [and_comm]
+
+private theorem rectangleRowsEquiv_top (A B : List ℕ) (t w : ℕ) (u : Fin A.length) :
+    rectangleRowsEquiv A B t w (.inl (.inl u)) =
+      leftRow (A ++ List.replicate t w) B (leftRow A (List.replicate t w) u) := rfl
+
+private theorem rectangleRowsEquiv_middle (A B : List ℕ) (t w : ℕ) (u : Fin t) :
+    rectangleRowsEquiv A B t w (.inl (.inr u)) =
+      leftRow (A ++ List.replicate t w) B (rightRow A (List.replicate t w)
+        ((finCongr (List.length_replicate).symm) u)) := rfl
+
+private theorem rectangleRowsEquiv_bottom (A B : List ℕ) (t w : ℕ) (u : Fin B.length) :
+    rectangleRowsEquiv A B t w (.inr u) =
+      rightRow (A ++ List.replicate t w) B u := rfl
+
+omit [Fintype σ] [DecidableEq σ] in
+private theorem oldRectangleProducts (k w t : ℕ) (A B : List ℕ)
+    (hA : ∀ p ∈ A, w ≤ p) (ht : w + t = k + 1) :
+    rootFactors (R := MvPolynomial σ ℚ)
+        (fun a b => rowEdge k (A ++ B) (appendRowEquiv A B a) (appendRowEquiv A B b))
+        (fun a => Pi.single a 1) =
+      outsideInternalProduct σ k A B *
+        ∏ a : Fin t, ∏ u ∈ incomingRows k A a.val,
+          (1 - exponentMonomial (TopVertex A B u) * optionalMonomial (bottomShift A B a.val)) := by
+  classical
+  have hc (u : Fin A.length) (b : Fin B.length) :
+      rowEdge k (A ++ B) (leftRow A B u) (rightRow A B b) ↔
+        (b.val : ℤ) < crossThreshold k A u := by
+    simpa only [rowEdge, raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and]
+      using raisingPairs_append_cross k A B u b
+  have ha (u v : Fin A.length) :
+      rowEdge k (A ++ B) (leftRow A B u) (leftRow A B v) ↔ rowEdge k A u v := by
+    simp only [rowEdge, get_leftRow]
+    simp only [Fin.lt_def, leftRow]
+  have hb (u v : Fin B.length) :
+      rowEdge k (A ++ B) (rightRow A B u) (rightRow A B v) ↔ rowEdge k B u v := by
+    simp only [rowEdge, get_rightRow]
+    simp only [Fin.lt_def, rightRow]
+    omega
+  have hn (u : Fin B.length) (v : Fin A.length) :
+      ¬rowEdge k (A ++ B) (rightRow A B u) (leftRow A B v) := by
+    have hv := v.isLt
+    simp only [rowEdge, Fin.lt_def, rightRow, leftRow]
+    omega
+  have hx :
+      (∏ u : Fin A.length, ∏ b : Fin B.length,
+        if (b.val : ℤ) < crossThreshold k A u then
+          (1 - exponentMonomial (R := MvPolynomial σ ℚ)
+            (TopVertex A B u - BottomVertex A B b)) else 1) =
+        ∏ a : Fin t, ∏ u ∈ incomingRows k A a.val,
+          (1 - exponentMonomial (TopVertex A B u) * optionalMonomial (bottomShift A B a.val)) := by
+    simp only [incomingRows, Finset.prod_filter]
+    conv_rhs => rw [Finset.prod_comm]
+    refine Finset.prod_congr rfl fun u _ => ?_
+    let F (a : ℕ) : AddMonoidAlgebra (MvPolynomial σ ℚ) (ExteriorRows A B → ℤ) :=
+      if (a : ℤ) < crossThreshold k A u then
+        1 - exponentMonomial (TopVertex A B u) * optionalMonomial (bottomShift A B a) else 1
+    have hcap := crossThreshold_le_height k w t hA ht u
+    have hleft :
+        (∏ b : Fin B.length, if (b.val : ℤ) < crossThreshold k A u then
+          (1 - exponentMonomial (R := MvPolynomial σ ℚ)
+            (TopVertex A B u - BottomVertex A B b)) else 1) =
+          ∏ b : Fin B.length, if b.val < t then F b.val else 1 := by
+      refine Finset.prod_congr rfl fun b _ => ?_
+      by_cases h₁ : b.val < t
+      · simp [F, bottomShift, b.isLt, h₁, optionalMonomial, exponentMonomial,
+          AddMonoidAlgebra.single_mul_single, sub_eq_add_neg]
+      · have h₂ : ¬(b.val : ℤ) < crossThreshold k A u := by omega
+        simp [h₁, h₂]
+    rw [hleft, prod_two_ranges_swap]
+    rw [Fin.prod_univ_eq_prod_range F]
+    refine Finset.prod_congr rfl fun a _ => ?_
+    by_cases h₁ : a < B.length
+    · simp [F, h₁]
+    · simp [F, h₁, bottomShift, optionalMonomial]
+  simp only [rootFactors, Fintype.prod_sum_type, appendRowEquiv_inl, appendRowEquiv_inr,
+    ha, hb, hc, hn, ite_false, Finset.prod_const_one, Finset.prod_mul_distrib]
+  change _ = outsideInternalProduct σ k A B * _
+  rw [← hx]
+  unfold outsideInternalProduct rootFactors
+  ac_rfl
+
+
+private theorem finCongr_value {m n : ℕ} (h : m = n) (a : Fin m) :
+    (finCongr h a).val = a.val := rfl
+
+omit [Fintype σ] [DecidableEq σ] in
+private theorem newRectangleProducts (k w t : ℕ) (A B : List ℕ)
+    (hA : ∀ p ∈ A, w ≤ p) (ht : w + t = k + 1) :
+    let l := A ++ List.replicate t w ++ B
+    let d := rectangleRowsEquiv A B t w
+    rootFactors (R := MvPolynomial σ ℚ) (fun a b => rowEdge k l (d a) (d b))
+        (rectangleVertex A B t) =
+      AddMonoidAlgebra.mapDomainRingHom (MvPolynomial σ ℚ)
+        (exteriorInsert (ExteriorRows A B → ℤ) t) (outsideInternalProduct σ k A B) *
+        (jointCrossProduct (fun a : Fin t => incomingRows k A a.val)
+          (TopVertex A B) (bottomShift A B) * blockRootProduct (MvPolynomial σ ℚ) _ t) := by
+  classical
+  let C := List.replicate t w
+  let L := A ++ C ++ B
+  let d := rectangleRowsEquiv A B t w
+  let v := rectangleVertex A B t
+  change rootFactors (fun a b => rowEdge k L (d a) (d b)) v = _
+  have hAA (u u' : Fin A.length) :
+      rowEdge k L (d (.inl (.inl u))) (d (.inl (.inl u'))) ↔ rowEdge k A u u' := by
+    simp only [L, C, d, rectangleRowsEquiv_top, rowEdge, get_leftRow]
+    simp only [Fin.lt_def, leftRow]
+  have hBB (b b' : Fin B.length) :
+      rowEdge k L (d (.inr b)) (d (.inr b')) ↔ rowEdge k B b b' := by
+    simp only [L, C, d, rectangleRowsEquiv_bottom, rowEdge, get_rightRow]
+    simp only [Fin.lt_def, rightRow]
+    omega
+  have hAM (u : Fin A.length) (a : Fin t) :
+      rowEdge k L (d (.inl (.inl u))) (d (.inl (.inr a))) ↔
+        (a.val : ℤ) < crossThreshold k A u := by
+    simpa only [L, C, d, rectangleRowsEquiv_top, rectangleRowsEquiv_middle,
+      rowEdge, raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and, finCongr_value]
+      using (raisingPairs_rectangle_edges k w t A B ht hA).1 u
+        ((finCongr (List.length_replicate).symm) a)
+  have hMB (a : Fin t) (b : Fin B.length) :
+      rowEdge k L (d (.inl (.inr a))) (d (.inr b)) ↔ b.val < a.val := by
+    simpa only [L, C, d, rectangleRowsEquiv_middle, rectangleRowsEquiv_bottom,
+      rowEdge, raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and, finCongr_value]
+      using (raisingPairs_rectangle_edges k w t A B ht hA).2.1
+        ((finCongr (List.length_replicate).symm) a) b
+  have hMM (a a' : Fin t) :
+      rowEdge k L (d (.inl (.inr a))) (d (.inl (.inr a'))) ↔ a < a' := by
+    simpa only [L, C, d, rectangleRowsEquiv_middle, rowEdge, raisingPairs,
+      Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def, finCongr_value]
+      using (raisingPairs_rectangle_edges k w t A B ht hA).2.2.2
+        ((finCongr (List.length_replicate).symm) a)
+        ((finCongr (List.length_replicate).symm) a')
+  have hAB (u : Fin A.length) (b : Fin B.length) :
+      ¬rowEdge k L (d (.inl (.inl u))) (d (.inr b)) := by
+    simpa only [L, C, d, rectangleRowsEquiv_top, rectangleRowsEquiv_bottom,
+      rowEdge, raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and]
+      using (raisingPairs_rectangle_edges k w t A B ht hA).2.2.1 u b
+  have hMA (a : Fin t) (u : Fin A.length) :
+      ¬rowEdge k L (d (.inl (.inr a))) (d (.inl (.inl u))) := by
+    have hu := u.isLt
+    simp only [L, C, d, rectangleRowsEquiv_middle, rectangleRowsEquiv_top, rowEdge,
+      Fin.lt_def, leftRow, rightRow, finCongr_value]
+    omega
+  have hBA (b : Fin B.length) (u : Fin A.length) :
+      ¬rowEdge k L (d (.inr b)) (d (.inl (.inl u))) := by
+    have hu := u.isLt
+    simp only [L, C, d, rectangleRowsEquiv_bottom, rectangleRowsEquiv_top, rowEdge,
+      Fin.lt_def, leftRow, rightRow, List.length_append, List.length_replicate]
+    omega
+  have hBM (b : Fin B.length) (a : Fin t) :
+      ¬rowEdge k L (d (.inr b)) (d (.inl (.inr a))) := by
+    have ha := a.isLt
+    simp only [L, C, d, rectangleRowsEquiv_bottom, rectangleRowsEquiv_middle, rowEdge,
+      Fin.lt_def, leftRow, rightRow, finCongr_value, List.length_append, List.length_replicate]
+    omega
+  have hExt (e : ExteriorRows A B → ℤ) :
+      AddMonoidAlgebra.mapDomainRingHom (MvPolynomial σ ℚ)
+          (exteriorInsert (ExteriorRows A B → ℤ) t) (exponentMonomial e) =
+        exponentMonomial (exteriorInsert (ExteriorRows A B → ℤ) t e) := by
+    change AddMonoidAlgebra.mapDomain _ (AddMonoidAlgebra.single _ 1) = _
+    rw [AddMonoidAlgebra.mapDomain_single]
+    rfl
+  have hMapped (p : Prop) [Decidable p] (e : ExteriorRows A B → ℤ) :
+      AddMonoidAlgebra.mapDomainRingHom (MvPolynomial σ ℚ)
+          (exteriorInsert (ExteriorRows A B → ℤ) t)
+          (if p then 1 - exponentMonomial e else 1) =
+        (if p then 1 - exponentMonomial (exteriorInsert (ExteriorRows A B → ℤ) t e) else 1) := by
+    by_cases hp : p
+    · simp only [ite_eq_left hp, map_sub, map_one, hExt]
+    · simp only [ite_eq_right hp, map_one]
+  have hCrossIn (a : Fin t) (u : Fin A.length) :
+      v (.inl (.inl u)) - v (.inl (.inr a)) = (TopVertex A B u, -Pi.single a 1) := by
+    change (TopVertex A B u, 0) - (0, Pi.single a 1) = _
+    simp [Prod.mk_sub_mk]
+  have hCrossOut (a : Fin t) (b : Fin B.length) :
+      v (.inl (.inr a)) - v (.inr b) = (-BottomVertex A B b, Pi.single a 1) := by
+    change (0, Pi.single a 1) - (BottomVertex A B b, 0) = _
+    simp [Prod.mk_sub_mk]
+  have hBlock (a a' : Fin t) :
+      v (.inl (.inr a)) - v (.inl (.inr a')) = (0, Pi.single a 1 - Pi.single a' 1) := by
+    change (0, Pi.single a 1) - (0, Pi.single a' 1) = _
+    simp [Prod.mk_sub_mk]
+  have hTop (u u' : Fin A.length) :
+      v (.inl (.inl u)) - v (.inl (.inl u')) =
+        exteriorInsert _ t (TopVertex A B u - TopVertex A B u') :=
+    (map_sub (exteriorInsert (ExteriorRows A B → ℤ) t) _ _).symm
+  have hBottom (b b' : Fin B.length) :
+      v (.inr b) - v (.inr b') =
+        exteriorInsert _ t (BottomVertex A B b - BottomVertex A B b') :=
+    (map_sub (exteriorInsert (ExteriorRows A B → ℤ) t) _ _).symm
+  have hOutgoing (a : Fin t) :
+      (∏ b : Fin B.length, if b.val < a.val then
+        (1 - exponentMonomial (R := MvPolynomial σ ℚ) (-BottomVertex A B b, Pi.single a 1))
+        else 1) = ∏ j ∈ Finset.range a.val,
+          (1 - optionalMonomial ((bottomShift A B j).map
+            fun e => (e, (Pi.single a 1 : Fin t → ℤ)))) := by
+    let F (j : ℕ) : AddMonoidAlgebra (MvPolynomial σ ℚ)
+        ((ExteriorRows A B → ℤ) × (Fin t → ℤ)) :=
+      1 - optionalMonomial ((bottomShift A B j).map fun e => (e, Pi.single a 1))
+    have hm (b : Fin B.length) :
+        (1 - exponentMonomial (R := MvPolynomial σ ℚ) (-BottomVertex A B b, Pi.single a 1)) =
+          F b.val := by simp [F, bottomShift, b.isLt, optionalMonomial]
+    simp_rw [hm]
+    rw [prod_two_ranges_swap]
+    refine Finset.prod_congr rfl fun j _ => ?_
+    by_cases hj : j < B.length <;> simp [F, hj, bottomShift, optionalMonomial]
+  simp only [rootFactors, Fintype.prod_sum_type, hAA, hBB, hAM, hMB, hMM, hAB, hMA, hBA, hBM,
+    ite_false, Finset.prod_const_one, mul_one, one_mul, Finset.prod_mul_distrib,
+    hCrossIn, hCrossOut, hBlock, hTop, hBottom]
+  unfold outsideInternalProduct rootFactors jointCrossProduct blockRootProduct
+  simp only [map_mul, map_prod, hMapped, incomingRows, Finset.prod_filter,
+    upperPairs, Fintype.prod_prod_type, Finset.prod_mul_distrib]
+  simp_rw [← hOutgoing]
+  have hc :
+      (∏ u : Fin A.length, ∏ a : Fin t, if (a.val : ℤ) < crossThreshold k A u then
+        1 - exponentMonomial (R := MvPolynomial σ ℚ) (TopVertex A B u, -(Pi.single a 1 : Fin t → ℤ)) else 1) =
+      ∏ a : Fin t, ∏ u : Fin A.length, if (a.val : ℤ) < crossThreshold k A u then
+        1 - exponentMonomial (R := MvPolynomial σ ℚ) (TopVertex A B u, -(Pi.single a 1 : Fin t → ℤ)) else 1 :=
+    Finset.prod_comm
+  rw [hc]
+  let e := exteriorInsert (ExteriorRows A B → ℤ) t
+  let R := MvPolynomial σ ℚ
+  generalize (∏ u : Fin A.length, ∏ u' : Fin A.length, if rowEdge k A u u' then
+    (1 - exponentMonomial (R := R) (e (TopVertex A B u - TopVertex A B u'))) else 1) = P
+  generalize (∏ b : Fin B.length, ∏ b' : Fin B.length, if rowEdge k B b b' then
+    (1 - exponentMonomial (R := R) (e (BottomVertex A B b - BottomVertex A B b'))) else 1) = Q
+  generalize (∏ a : Fin t, ∏ u : Fin A.length, if (a.val : ℤ) < crossThreshold k A u then
+    (1 - exponentMonomial (R := R) (TopVertex A B u, -(Pi.single a 1 : Fin t → ℤ))) else 1) = X
+  generalize (∏ a : Fin t, ∏ b : Fin B.length, if b.val < a.val then
+    (1 - exponentMonomial (R := R) (-BottomVertex A B b, (Pi.single a 1 : Fin t → ℤ))) else 1) = Y
+  generalize (∏ a : Fin t, ∏ a' : Fin t, if a < a' then
+    (1 - exponentMonomial (R := R) ((0 : ExteriorRows A B → ℤ),
+      (Pi.single a 1 - Pi.single a' 1 : Fin t → ℤ))) else 1) = Z
+  ac_rfl
+
+
+private theorem raisingPolynomialRows_insert_rectangle (k w t : ℕ) (A B : List ℕ)
+    (hA : ∀ p ∈ A, w ≤ p) (hSorted : A.SortedGE) (ht : w + t = k + 1) :
+    raisingPolynomialRows σ k (A ++ List.replicate t w ++ B) =
+      raisingPolynomialRows σ k (A ++ B) *
+        (Matrix.of fun a b : Fin t => completeAt σ ((w : ℤ) + b.val - a.val)).det := by
+  classical
+  let F : (Fin (A ++ B).length → ℤ) →+ (ExteriorRows A B → ℤ) :=
+    { toFun := fun δ a => δ (appendRowEquiv A B a)
+      map_zero' := rfl
+      map_add' := fun _ _ => rfl }
+  have hBasis (a : ExteriorRows A B) : F (Pi.single (appendRowEquiv A B a) 1) = Pi.single a 1 := by
+    funext b
+    have h := (appendRowEquiv A B).injective.eq_iff (a := b) (b := a)
+    simp only [F, AddMonoidHom.coe_mk, ZeroHom.coe_mk, Pi.single_apply, h]
+  have hOldEval (δ : Fin (A ++ B).length → ℤ) :
+      outsideEval σ A B (F δ) =
+        ∏ a : Fin (A ++ B).length, completeAt σ (((A ++ B).get a : ℤ) + δ a) := by
+    rw [← (appendRowEquiv A B).prod_comp]
+    apply Finset.prod_congr rfl
+    intro a _
+    cases a <;> simp only [appendedWidth, F, Sum.elim_inl, Sum.elim_inr,
+      AddMonoidHom.coe_mk, ZeroHom.coe_mk, appendRowEquiv_inl, appendRowEquiv_inr,
+      get_leftRow, get_rightRow]
+  have hOld := raisingPolynomialRows_eq_exteriorEval σ k (A ++ B) (appendRowEquiv A B)
+    F (fun a => Pi.single a 1) (outsideEval σ A B) hBasis hOldEval
+  have hNew := raisingPolynomialRows_eq_exteriorEval σ k (A ++ List.replicate t w ++ B)
+    (rectangleRowsEquiv A B t w) (rectangleShift A B t w) (rectangleVertex A B t)
+    (jointEval (outsideEval σ A B) (completeAt σ) w)
+    (rectangleShift_single A B t w) (rectangleEval_eq σ A B w t)
+  rw [hNew]
+  have hGraph := newRectangleProducts σ k w t A B hA ht
+  change rootFactors _ _ = _ at hGraph
+  rw [hGraph, eval_exterior_mul_jointRectangle _
+    (TopVertex A B) (bottomShift A B) (card_incomingRows_lt k w t hSorted hA ht)]
+  rw [← oldRectangleProducts σ k w t A B hA ht, ← hOld]
+
+private theorem sourcePolynomial_add_rectangle (m : Multiplicities k) (i : Fin k) :
+    sourcePolynomial σ (fun j => m j + rectangle i j) =
+      sourcePolynomial σ m * rectangleSchur σ i := by
+  let w := i.val + 1
+  let t := k - i.val
+  let A := (rows m).filter fun p => decide (w ≤ p)
+  let B := (rows m).filter fun p => decide (p < w)
+  have hA (p : ℕ) (hp : p ∈ A) : w ≤ p := of_decide_eq_true (List.mem_filter.mp hp).2
+  have ht : w + t = k + 1 := by
+    have := i.isLt
+    dsimp [w, t]
+    omega
+  have hSorted : A.SortedGE := List.Pairwise.sortedGE ((rows_sortedGE m).pairwise.filter _)
+  have ho : rows m = A ++ B := rows_split_at_width m w
+  have hn : rows (fun j => m j + rectangle i j) = A ++ List.replicate t w ++ B :=
+    rows_add_rectangle_split m i
+  unfold sourcePolynomial rectangleSchur
+  rw [ho, hn, raisingPolynomialRows_insert_rectangle σ k w t A B hA hSorted ht]
+  have hDet :
+      (Matrix.of fun a b : Fin t => completeAt σ ((w : ℤ) + b.val - a.val)).det =
+        (Matrix.of fun a b : Fin t => completeAt σ ((i.val : ℤ) + 1 + a.val - b.val)).det := by
+    rw [← Matrix.det_transpose (Matrix.of fun a b : Fin t =>
+      completeAt σ ((w : ℤ) + b.val - a.val))]
+    congr 1
+  rw [hDet]
+
 
 private theorem sourcePolynomial_hasValue (m : Multiplicities k) :
     HasValue (sourcePolynomial σ m) (degree m) (sourceCoefficient m) := by
@@ -3613,10 +4144,6 @@ private theorem sourceTransition_connected
   exact (weightPositive i j).trans_le hle
 
 private theorem real_stationary_of_source_identities (hk : 0 < k)
-    (rectanglePolynomial : ∀ (r : Reduced k) (i : Fin k), i.val + 1 < k →
-      let σ := Fin (degree (liftReduced r) + degree (rectangle i))
-      sourcePolynomial σ (fun j => liftReduced r j + rectangle i j) =
-        sourcePolynomial σ (liftReduced r) * rectangleSchur σ i)
     (pieriPolynomial : ∀ r : Reduced k,
       let m := liftReduced r
       let σ := Fin (degree m + 1)
@@ -3634,20 +4161,9 @@ private theorem real_stationary_of_source_identities (hk : 0 < k)
       sourceCoefficient (fun j => liftReduced r j + rectangle i j) =
         sourceCoefficient (liftReduced r) * sourceCoefficient (rectangle i) := by
     apply rectangleProduct_of_polynomial
-    by_cases hi : i.val + 1 < k
-    · dsimp only
-      rw [sourcePolynomial_rectangle]
-      exact rectanglePolynomial r i hi
-    · cases k with
-      | zero => exact Fin.elim0 i
-      | succ k =>
-        have he : i = Fin.last k := by
-          apply Fin.ext
-          simp only [Fin.val_last]
-          have := i.isLt
-          omega
-        subst i
-        exact sourcePolynomial_add_last_rectangle _ k (liftReduced r)
+    dsimp only
+    rw [sourcePolynomial_rectangle]
+    exact sourcePolynomial_add_rectangle _ (liftReduced r) i
   have pieri (r : Reduced k) :=
     pieri_of_polynomial hk (liftReduced r) (pieriPolynomial r)
   let : Nonempty (Reduced k) := ⟨fun i => ⟨0, Nat.sub_pos_of_lt i.isLt⟩⟩

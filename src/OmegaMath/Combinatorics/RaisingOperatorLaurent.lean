@@ -176,8 +176,8 @@ theorem eval_rootProduct {α : Type*} [DecidableEq α]
     eq_comm (a := a), Finset.sum_filter, Finset.card_eq_sum_ones, Nat.cast_sum,
     apply_ite (fun n : ℕ => (n : ℤ)), Nat.cast_one, Nat.cast_zero]
 
-private abbrev BlockExp (n : ℕ) := Fin n → ℤ
-private abbrev Joint (R : Type*) [Semiring R] (G : Type*) (n : ℕ) := AddMonoidAlgebra R (G × BlockExp n)
+abbrev BlockExp (n : ℕ) := Fin n → ℤ
+abbrev Joint (R : Type*) [Semiring R] (G : Type*) (n : ℕ) := AddMonoidAlgebra R (G × BlockExp n)
 
 /-- The product of the internal raising factors of a full rectangular block. -/
 noncomputable def blockRootProduct (R : Type*) [CommRing R]
@@ -347,5 +347,96 @@ theorem eval_jointRectangle {ι : Type*} {n : ℕ}
           w + b.val - ((a.val : ℤ) + (C a).1.card - (C a).2.card) := by ring
     simp_rw [he]
   · simp
+
+private theorem exteriorEval_single_mul {M : Type*} [AddCommMonoid M]
+    (g : M → R) (e : M) (c : R) (p : AddMonoidAlgebra R M) :
+    exteriorEval g (AddMonoidAlgebra.single e c * p) =
+      c * exteriorEval (fun a => g (e + a)) p := by
+  induction p using AddMonoidAlgebra.induction_linear with
+  | zero => simp
+  | add a b ha hb => rw [mul_add, map_add, ha, hb, map_add, mul_add]
+  | single a d =>
+    simp only [AddMonoidAlgebra.single_mul_single, exteriorEval, AddMonoidAlgebra.liftNC_single,
+      AddMonoidHom.id_apply, Multiplicative.toAdd, Equiv.symm_apply_apply]
+    ac_rfl
+
+/-- Insert an exterior exponent with zero shift at every row of the block. -/
+def exteriorInsert (G : Type*) [AddCommMonoid G] (n : ℕ) : G →+ G × BlockExp n where
+  toFun g := (g, 0)
+  map_zero' := rfl
+  map_add' _ _ := rfl
+
+/-- Under the joint evaluation, arbitrary exterior raising factors multiply
+both sides of the rectangle factorization. -/
+theorem eval_exterior_mul_jointRectangle {ι : Type*} {n : ℕ}
+    (s : Fin n → Finset ι) (x : ι → G) (y : ℕ → Option G)
+    (h : ∀ a, (s a).card < n - a.val) (g : G → R) (f : ℤ → R) (w : ℤ)
+    (p : AddMonoidAlgebra R G) :
+    exteriorEval (jointEval g f w)
+        (AddMonoidAlgebra.mapDomainRingHom R (exteriorInsert G n) p *
+          (jointCrossProduct s x y * blockRootProduct R G n)) =
+      exteriorEval g (p * ∏ a : Fin n, ∏ u ∈ s a,
+        (1 - exponentMonomial (R := R) (x u) * optionalMonomial (R := R) (y a.val))) *
+      (Matrix.of fun a b : Fin n => f (w + b.val - a.val)).det := by
+  induction p using AddMonoidAlgebra.induction_linear with
+  | zero => simp
+  | add a b ha hb => rw [map_add, add_mul, map_add, ha, hb, add_mul, map_add, add_mul]
+  | single a c =>
+    change exteriorEval (jointEval g f w)
+        (AddMonoidAlgebra.mapDomain (exteriorInsert G n) (AddMonoidAlgebra.single a c) * _) = _
+    rw [AddMonoidAlgebra.mapDomain_single, exteriorEval_single_mul, exteriorEval_single_mul]
+    have he : (fun e => jointEval g f w (exteriorInsert G n a + e)) =
+        jointEval (fun e => g (a + e)) f w := by
+      funext e
+      simp [jointEval, exteriorInsert, Prod.fst_add, Prod.snd_add]
+    rw [he, eval_jointRectangle s x y h, mul_assoc]
+
+/-- Additive evaluation commutes with transport of exponent vectors. -/
+theorem exteriorEval_mapDomain {M N : Type*} [AddCommMonoid M] [AddCommMonoid N]
+    (g : N → R) (F : M →+ N) (p : AddMonoidAlgebra R M) :
+    exteriorEval g (AddMonoidAlgebra.mapDomainRingHom R F p) = exteriorEval (g ∘ F) p := by
+  induction p using AddMonoidAlgebra.induction_linear with
+  | zero => simp
+  | add a b ha hb => rw [map_add, map_add, ha, hb, map_add]
+  | single a c =>
+    change exteriorEval g (AddMonoidAlgebra.mapDomain F (AddMonoidAlgebra.single a c)) = _
+    rw [AddMonoidAlgebra.mapDomain_single]
+    simp only [exteriorEval, AddMonoidAlgebra.liftNC_single, AddMonoidHom.id_apply, Function.comp_apply, Multiplicative.toAdd, Equiv.symm_apply_apply]
+
+/-- The raising product for a finite graph with the displayed exponent at each vertex. -/
+noncomputable def rootFactors {α : Type*} [Fintype α] {H : Type*} [AddCommGroup H]
+    (edge : α → α → Prop) [DecidableRel edge] (v : α → H) : AddMonoidAlgebra R H :=
+  ∏ a, ∏ b, if edge a b then 1 - exponentMonomial (v a - v b) else 1
+
+/-- Relabel vertices and transport their exponents before evaluating the raising product. -/
+theorem eval_reindexed_rootFactors {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
+    {H : Type*} [AddCommGroup H] (q : β → β → Prop) [DecidableRel q]
+    (d : α ≃ β) (F : (β → ℤ) →+ H) (g : H → R) :
+    exteriorEval g (rootFactors (R := R) (fun a b => q (d a) (d b)) (fun a => F (Pi.single (d a) 1))) =
+    ∑ U ∈ (univ.filter (fun p : β × β => q p.1 p.2)).powerset, (-1 : R) ^ U.card *
+      g (F (fun a => ((U.filter fun p => p.1 = a).card : ℤ) -
+        ((U.filter fun p => p.2 = a).card : ℤ))) := by
+  classical
+  let E := univ.filter fun p : β × β => q p.1 p.2
+  let P : AddMonoidAlgebra R (β → ℤ) := ∏ p ∈ E, (1 - rootMonomial p)
+  have hp : AddMonoidAlgebra.mapDomainRingHom R F P =
+      rootFactors (R := R) (fun a b => q (d a) (d b)) (fun a => F (Pi.single (d a) 1)) := by
+    dsimp only [P]
+    rw [map_prod]
+    have hp' (p : β × β) :
+        AddMonoidAlgebra.mapDomainRingHom R F (1 - rootMonomial p) =
+          1 - exponentMonomial (F (Pi.single p.1 1) - F (Pi.single p.2 1)) := by
+      rw [map_sub, map_one]
+      congr 1
+      change AddMonoidAlgebra.mapDomain F (AddMonoidAlgebra.single _ 1) = _
+      rw [AddMonoidAlgebra.mapDomain_single, map_sub]
+      rfl
+    simp_rw [hp']
+    dsimp only [E]
+    rw [Finset.prod_filter, Fintype.prod_prod_type]
+    unfold rootFactors
+    simp_rw [← d.prod_comp]
+  rw [← hp, exteriorEval_mapDomain]
+  exact eval_rootProduct (g ∘ F) E
 
 end Omega.RaisingOperatorDeterminant
