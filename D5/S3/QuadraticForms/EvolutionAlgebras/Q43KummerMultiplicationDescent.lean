@@ -98,7 +98,8 @@ private def pair {A B : Type*} [CommRing A] [Algebra K A] [CommRing B] [Algebra 
 
 @[simp] private theorem pair_left {A B : Type*}
     [CommRing A] [Algebra K A] [CommRing B] [Algebra K B]
-    (f : A →ₐ[K] S) (g : B →ₐ[K] S) (x : A) : pair f g ((includeLeft : A →ₐ[K] A ⊗[K] B) x) = f x := by
+    (f : A →ₐ[K] S) (g : B →ₐ[K] S) (x : A) :
+    pair f g ((includeLeft : A →ₐ[K] A ⊗[K] B) x) = f x := by
   simp [pair, Algebra.TensorProduct.includeLeft_apply]
 
 @[simp] private theorem pair_right {A B : Type*}
@@ -337,7 +338,8 @@ private theorem product_formula (h : Laws M hm hs) {q r : Q}
 
 omit [Nontrivial K] in
 private theorem units_injective_of_retract {A : Type u} [CommRing A] [Algebra K A]
-    (ε : A →ₗ[K] K) (hε : ε 1 = 1) : Function.Injective (Units.map (algebraMap K A).toMonoidHom) :=
+    (ε : A →ₗ[K] K) (hε : ε 1 = 1) :
+    Function.Injective (Units.map (algebraMap K A).toMonoidHom) :=
   fun _ _ h => Units.ext (algebraMap_injective_of_retract ε hε (congrArg Units.val h))
 
 /-- The descended constants with their normalization, cocycle and power equations. -/
