@@ -54,7 +54,8 @@ internal sealed class PetzQubitFlagPoolingDocument : IScribeDocumentDefinition
                         "Assume m ≠ 0 and put n = ‖m‖, u = m/n, and c = Tr[(I₃ − uuᵀ)C] = uᵀHu. " +
                         "If d is the denominator of the pooled reference block and D the sum of " +
                         "individual denominators, the full trace norm satisfies " +
-                        "n c ≤ ‖Δ‖₁ ≤ n √((d − D)c).")),
+                        "n c ≤ ‖Δ‖₁ ≤ n √((d − D)c). For d > D, equivalently these estimates bound " +
+                        "c between ‖Δ‖₁²/[n²(d − D)] and ‖Δ‖₁/n.")),
                     Paragraph(Text(
                         "The trace norm of the traceless qubit defect is ‖Hm‖. Cauchy–Schwarz " +
                         "gives the lower bound from uᵀHu, and H² ≤ (d − D)H in the positive " +

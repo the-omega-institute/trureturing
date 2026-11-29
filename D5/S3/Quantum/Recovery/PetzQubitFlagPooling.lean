@@ -259,9 +259,19 @@ theorem actual_pooling_zero_iff (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef
     defect S (scalarB m0 (WithLp.toLp 2 m)) = 0 ↔
       proportional S ∨ ∀ j, Commute (S j) (scalarB m0 (WithLp.toLp 2 m)) := by
   by_cases hw : weight (pooled S) = 0
-  · have hz := pooled_zero hS hw
+  · rw [zero_weight_defect S hS hw]
+    have hz := pooled_zero hS hw
     have hp := weight_zero (pooled_psd S hS) hw
-    simp [proportional, hz, hp, defect, recovered]
+    simp [proportional, hz, hp]
+  by_cases hm : m = 0
+  · subst m
+    have hM : scalarB m0 (WithLp.toLp 2 (0 : Vec)) = (m0 : ℂ) • (1 : Qubit) := by
+      rw [scalarB, B_formula_core]
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp
+    refine iff_of_true ?_ (Or.inr fun j => ?_)
+    · rw [hM, actual_pooling_scalar S hS]
+    · exact (commute_iff_parallel _ (hS j).isHermitian m0 0).mpr (by simp [parallel])
   have hp := lt_of_le_of_ne (weight_nonneg (pooled_psd S hS)) (Ne.symm hw)
   have hd := denom_pos hp
   have hD := totalDenom_pos hS hp
@@ -402,7 +412,7 @@ private theorem transverse_action_bound (S : ι → Qubit) (hS : ∀ j, (S j).Po
     ← Matrix.mulVec_mulVec, smul_eq_mul, star_trivial, he] at hp
   exact sub_nonneg.mp hp
 
-/-- The two-sided estimate in Section 1 with u = m/|m|. -/
+/-- The two-sided trace-norm estimate with u = m/|m|. -/
 theorem actual_pooling_norm_bounds (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef)
     (m0 : ℝ) (m : Vec) (hm : m ≠ 0) :
     let n := ‖WithLp.toLp 2 m‖

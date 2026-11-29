@@ -45,6 +45,11 @@ internal sealed class PetzQubitFlagPoolingBasicDocument : IScribeDocumentDefinit
                         "Its remaining Pauli coefficients come from applying H to the likelihood " +
                         "direction. The trace of C equals d − D."))),
                 DescribeRole.Theorem),
+            Paragraph(
+                Text("The full trace norm is ‖Δ‖₁ = ‖Hm‖, and its pairing with the common " +
+                    "likelihood is Tr(MΔ) = mᵀHm. "),
+                Ref(Module + "actual_pooling_traceNorm"), Text(" "),
+                Ref(Module + "actual_pooling_pairing")),
             Describe.Lean(
                 DescribeId.Create("petz-qubit-flag-pooling-denominator-gap"),
                 DeclarationHandle.Create(Module + "denom_gap_ge_variance"),
