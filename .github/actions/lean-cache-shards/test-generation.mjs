@@ -23,7 +23,7 @@ async function fixture(t) {
 set -eu
 echo install >> "$(dirname "$0")/installs"
 mkdir -p node_modules/@actions/cache node_modules/@actions/core
-echo "exports.warning = console.warn; exports.error = console.error;" > node_modules/@actions/core/index.js
+echo "exports.warning = console.warn; exports.error = console.error; exports.info = console.log;" > node_modules/@actions/core/index.js
 cp -R "$(dirname "$0")/sdk" node_modules/@actions/cache/lib
 `, { mode: 0o755 });
   await writeFile(join(sdk, 'internal/cacheUtils.js'),
@@ -44,7 +44,7 @@ function throttleOnce(storage, op) {
   fs.unlinkSync(marker);
   const core = require("@actions/core");
   core.warning("You've hit a rate limit, your rate limit will reset in 1 seconds");
-  core.warning("Failed request: (429) Too Many Requests: rate limit exceeded");
+  if (op !== "put") core.warning("Failed request: (429) Too Many Requests: rate limit exceeded");
   return true;
 }
 exports.restoreCache = async function(paths, key, prefixes, options) {
@@ -72,6 +72,17 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
   if (paths[0].startsWith("build/lean-cache/modules/")) {
     const storage = key + "." + paths[0].split("/")[3];
     fs.appendFileSync("requests", "get " + key + "\\n");
+    if (key.startsWith("omega-run-") && !options?.lookupOnly) {
+      assert.equal(fs.existsSync(paths[0]), false, "restore inherited a staged payload");
+    }
+    if (throttleOnce(storage, options?.lookupOnly ? "lookup" : "get")) {
+      if (!options?.lookupOnly) fs.writeFileSync(paths[0], "partial");
+      return undefined;
+    }
+    if (fs.existsSync(storage + ".pending")) {
+      fs.renameSync(storage + ".pending", storage);
+      return undefined;
+    }
     if (process.env.CACHE_UPLOAD_VISIBILITY_DELAY && !options?.lookupOnly) return undefined;
     if (!fs.existsSync(storage)) return undefined;
     if (!options?.lookupOnly) fs.copyFileSync(storage, paths[0]);
@@ -109,8 +120,18 @@ exports.saveCache = async function(paths, key) {
     return 1;
   }
   if (paths[0].startsWith("build/lean-cache/modules/")) {
+    const storage = key + "." + paths[0].split("/")[3];
     fs.appendFileSync("requests", "put " + key + "\\n");
-    fs.copyFileSync(paths[0], key + "." + paths[0].split("/")[3], fs.constants.COPYFILE_EXCL);
+    if (throttleOnce(storage, "put")) {
+      require("@actions/core").info("Failed to save: another job may be creating this cache.");
+      return -1;
+    }
+    if (fs.existsSync(storage + ".reserved")) {
+      fs.renameSync(storage + ".reserved", storage + ".pending");
+      require("@actions/core").info("Failed to save: another job may be creating this cache.");
+      return -1;
+    }
+    fs.copyFileSync(paths[0], storage, fs.constants.COPYFILE_EXCL);
     return 1;
   }
   assert.deepEqual(paths, [wire]);
@@ -201,7 +222,7 @@ else process.exitCode = Number(env.TEST_CHILD_STATUS);
 });
 
 test('Omega workers exchange content addressed within their exact CI run and candidate', async t => {
-  const { root, env } = await fixture(t);
+  const { root, env, requests } = await fixture(t);
   const candidate = 'a'.repeat(40);
   const ref = 'refs/pull/12/merge';
   const key = 'omega-run-32-' + candidate + '-' + digest;
@@ -215,10 +236,51 @@ test('Omega workers exchange content addressed within their exact CI run and can
     assert.equal(call('module-put', key, altered).status, 1);
   }
   assert.equal(call('module-put', 'omega-overlay-' + digest).status, 1);
+
+  const storage = join(root, key + '.' + digest);
+  const staged = join(root, 'build/lean-cache/modules', digest, 'payload');
+  const output = join(root, 'output');
+  await writeFile(storage + '.lookup-429', '');
+  await writeFile(storage + '.put-429', '');
   const put = call('module-put', key);
   assert.equal(put.status, 0, put.stderr);
-  assert.equal(call('module-get', key).status, 0);
-  assert.equal(await readFile(join(root, 'output'), 'utf8'), bytes);
+  assert.equal(put.stdout.match(/Retrying Actions Cache request/g)?.length, 2);
+  assert.deepEqual((await requests()).trim().split('\n'), [
+    'get ' + key, 'get ' + key, 'put ' + key, 'put ' + key,
+  ]);
+  await assert.rejects(readFile(staged), { code: 'ENOENT' });
+
+  await writeFile(storage + '.get-429', '');
+  const get = call('module-get', key);
+  assert.equal(get.status, 0, get.stderr);
+  assert.match(get.stdout, /Retrying Actions Cache request/);
+  assert.equal(await readFile(output, 'utf8'), bytes);
+  await assert.rejects(readFile(staged), { code: 'ENOENT' });
+  await rm(output);
+
+  await rm(storage);
+  const miss = call('module-get', key);
+  assert.equal(miss.status, 4, miss.stderr);
+  assert.match(miss.stderr, /module cache entry unavailable/);
+  assert.doesNotMatch(miss.stdout, /Retrying Actions Cache request/);
+
+  // A competing upload may become readable after the failed reservation.
+  await writeFile(storage + '.reserved', bytes);
+  const collision = call('module-put', key);
+  assert.equal(collision.status, 0, collision.stderr);
+  await assert.rejects(readFile(staged), { code: 'ENOENT' });
+
+  await rm(storage);
+  await writeFile(storage + '.reserved', 'damaged');
+  const corruptCollision = call('module-put', key);
+  assert.equal(corruptCollision.status, 5, corruptCollision.stderr);
+  assert.match(corruptCollision.stderr, /module cache entry checksum mismatch/);
+  const corrupt = call('module-get', key);
+  assert.equal(corrupt.status, 5, corrupt.stderr);
+  assert.match(corrupt.stderr, /module cache entry checksum mismatch/);
+  assert.doesNotMatch(corrupt.stdout, /Retrying Actions Cache request/);
+  await assert.rejects(readFile(output), { code: 'ENOENT' });
+  await assert.rejects(readFile(staged), { code: 'ENOENT' });
 });
 
 for (const event of ['push', 'pull_request']) {

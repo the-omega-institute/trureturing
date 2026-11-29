@@ -417,17 +417,32 @@ async function moduleCacheEntry(key, digest, file) {
   // The user-visible key stays stable. The Actions SDK binds the content-specific
   // relative path into its cache version so two revisions of a shard can coexist.
   const path = join('build/lean-cache/modules', digest, 'payload');
-  const { cache } = await loadCacheClient();
+  const { cache, packageFile } = await loadCacheClient();
+  const core = runUnit ? createRequire(packageFile)('@actions/core') : undefined;
+  const matchesKey = result => result === key;
+  const finalized = id => Number.isSafeInteger(id) && id > 0;
+  const clearCandidate = () => rm(path, { force: true });
+  let waitForPublication = false;
   await mkdir(dirname(path), { recursive: true });
   try {
-    if (put && await cache.restoreCache([path], key, [], { lookupOnly: true }) !== key) {
-      if (await digestFile(file) !== digest) throw new Error('module cache upload checksum mismatch');
-      await copyFile(file, path);
-      const saved = await cache.saveCache([path], key);
-      if ((hostOverlay || runUnit) && Number.isSafeInteger(saved) && saved > 0) return;
+    if (put) {
+      const lookup = () => cache.restoreCache([path], key, [], { lookupOnly: true });
+      const existing = runUnit ? await checkpointRequest(core, lookup, matchesKey) : await lookup();
+      if (existing !== key) {
+        if (await digestFile(file) !== digest) throw new Error('module cache upload checksum mismatch');
+        await copyFile(file, path);
+        const save = () => cache.saveCache([path], key);
+        const saved = runUnit ? await checkpointRequest(core, save, finalized, true) : await save();
+        if ((hostOverlay || runUnit) && finalized(saved)) return;
+        // A competing reservation can succeed before its payload is readable.
+        waitForPublication = true;
+      }
     }
-    await rm(path, { force: true });
-    if (await cache.restoreCache([path], key, []) !== key) {
+    if (!runUnit) await clearCandidate();
+    const restored = runUnit
+      ? await restoreCheckpoint(cache, core, path, key, waitForPublication, clearCandidate)
+      : await cache.restoreCache([path], key, []) === key;
+    if (!restored) {
       process.exitCode = 4;
       throw new Error('module cache entry unavailable');
     }
@@ -437,7 +452,7 @@ async function moduleCacheEntry(key, digest, file) {
     }
     if (!put) await copyFile(path, file);
   } finally {
-    await rm(path, { force: true });
+    await clearCandidate();
   }
 }
 
@@ -488,11 +503,14 @@ async function checkpointRequest(core, request, succeeded, verifyReservation = f
   }
 }
 
-async function restoreCheckpoint(cache, core, path, key, waitForPublication = false) {
+async function restoreCheckpoint(cache, core, path, key, waitForPublication = false, prepareRestore) {
   // A successful upload or competing reservation can take time to become readable.
   for (const ms of waitForPublication ? [0, 1000, 2000, 4000, 8000, 16000] : [0]) {
     if (ms) await delay(ms);
-    const matched = await checkpointRequest(core, () => cache.restoreCache([path], key, []), result => result === key);
+    const matched = await checkpointRequest(core, async () => {
+      if (prepareRestore) await prepareRestore();
+      return cache.restoreCache([path], key, []);
+    }, result => result === key);
     if (matched === key) return true;
     if (matched !== undefined) throw new Error('unexpected Actions cache key ' + matched);
   }
