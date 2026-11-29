@@ -17,7 +17,7 @@ import OmegaBuild.Commands
 For finite PSD matrices and a positive trace-preserving complex-linear map,
 the entropy loss is the Lebesgue integral of the Helstrom gap divided by
 the threshold. The input and output references are positive definite.
-For trace-one PSD inputs the density is bounded by one, with a sharp lower-tail coefficient.
+The density has a pointwise trace-mass bound, with a sharp lower-tail coefficient for states.
 -/
 
 compile_only_with_mathlib
@@ -122,40 +122,37 @@ private theorem traceNorm_eq_rtrace {X : Matrix a a ℂ} (hX : X.PosSemidef) :
   exact h
 
 omit [DecidableEq a] [DecidableEq b] in
-private theorem helstromGap_le (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
+/-- The density is nonnegative and bounded by the two scaled input trace masses. -/
+theorem helstromGapDensity_bounds (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (hpos : ∀ X, 0 ≤ X → 0 ≤ T X) (htrace : ∀ X, (T X).trace = X.trace)
-    {ρ σ : Matrix a a ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
-    (hρtr : ρ.trace = 1) (hσtr : σ.trace = 1) {u : ℝ} (hu : 0 ≤ u) :
-    helstromGap T ρ σ u ≤ u := by
+    {ρ σ : Matrix a a ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) {u : ℝ} (hu : 0 < u) :
+    0 ≤ helstromGapDensity T ρ σ u ∧
+      helstromGapDensity T ρ σ u ≤ min (rtrace ρ / u) (rtrace σ) := by
   classical
-  have hρmass : rtrace ρ = 1 := by simp only [rtrace, hρtr, RCLike.one_re]
-  have hσmass : rtrace σ = 1 := by simp only [rtrace, hσtr, RCLike.one_re]
-  have hinput : traceNorm (ρ - u • σ) ≤ 1 + u := calc
+  have hinput : traceNorm (ρ - u • σ) ≤ rtrace ρ + u * rtrace σ := calc
     traceNorm (ρ - u • σ) ≤ traceNorm ρ + traceNorm (u • σ) := by
       simpa only [sub_eq_add_neg, traceNorm_neg] using traceNorm_add_le ρ (-(u • σ))
-    _ = 1 + u := by
-      rw [traceNorm_eq_rtrace hρ, traceNorm_eq_rtrace (hσ.smul hu), hρmass]
-      simp only [rtrace, Matrix.trace_smul, hσtr, RCLike.smul_re, RCLike.one_re, mul_one]
+    _ = _ := by
+      rw [traceNorm_eq_rtrace hρ, traceNorm_eq_rtrace (hσ.smul hu.le)]
+      simp only [rtrace, Matrix.trace_smul, RCLike.smul_re]
   have hTout : (T ρ - u • T σ).IsHermitian :=
     (hpos ρ hρ.nonneg).posSemidef.isHermitian.sub
       ((hpos σ hσ.nonneg).posSemidef.isHermitian.smul (IsSelfAdjoint.all u))
-  have hj := (jordan_trace_masses _ hTout).2
-  rw [map_trace_pencil T htrace ρ σ u, trace_pencil, hρmass, hσmass, mul_one] at hj
+  have ⟨hposMass, hnegMass⟩ := jordan_trace_masses _ hTout
+  rw [map_trace_pencil T htrace ρ σ u, trace_pencil] at hposMass hnegMass
+  have hpositive : 0 ≤ rtrace (hermPosPart hTout) :=
+    (Complex.nonneg_iff.mp (hermPosPart_posSemidef hTout).trace_nonneg).1
   have hnegative : 0 ≤ rtrace (hermNegPart hTout) :=
     (Complex.nonneg_iff.mp (hermNegPart_posSemidef hTout).trace_nonneg).1
-  unfold helstromGap
-  linarith
-
-omit [DecidableEq a] [DecidableEq b] in
-/-- The density lies in the unit interval at every positive threshold. -/
-theorem helstromGapDensity_nonneg_le_one (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
-    (hpos : ∀ X, 0 ≤ X → 0 ≤ T X) (htrace : ∀ X, (T X).trace = X.trace)
-    {ρ σ : Matrix a a ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
-    (hρtr : ρ.trace = 1) (hσtr : σ.trace = 1) {u : ℝ} (hu : 0 < u) :
-    0 ≤ helstromGapDensity T ρ σ u ∧ helstromGapDensity T ρ σ u ≤ 1 := by
+  have hsource : helstromGap T ρ σ u ≤ rtrace ρ := by
+    unfold helstromGap
+    linarith
+  have href : helstromGap T ρ σ u ≤ rtrace σ * u := by
+    unfold helstromGap
+    linarith
   rw [density_eq_gap_div]
   exact ⟨div_nonneg (helstromGap_nonneg T hpos htrace hρ.isHermitian hσ.isHermitian u) hu.le,
-    (div_le_one hu).mpr (helstromGap_le T hpos htrace hρ hσ hρtr hσtr hu.le)⟩
+    le_min (div_le_div_of_nonneg_right hsource hu.le) ((div_le_iff₀ hu).mpr href)⟩
 
 /-- The Helstrom density integrates to the Umegaki entropy loss. The source
 and its image may be singular, and the trace masses need not be normalized. -/
@@ -225,24 +222,69 @@ theorem relativeEntropyLoss_eq_integral_helstromGapDensity
     rw [hsplit, hIL, hIR, hIn, hOut, hcorrection]
     ring
 
+omit [DecidableEq a] in
+private theorem continuous_pencil_traceNorm (A B : Matrix a a ℂ) (hB : B.PosSemidef) :
+    Continuous (fun u : ℝ => traceNorm (A - u • B)) := by
+  classical
+  have hmass : 0 ≤ rtrace B := (Complex.nonneg_iff.mp hB.trace_nonneg).1
+  have step (u v : ℝ) (huv : u ≤ v) :
+      dist (traceNorm (A - u • B)) (traceNorm (A - v • B)) ≤ rtrace B * dist u v := by
+    have hnorm : traceNorm ((v - u) • B) = (v - u) * rtrace B := by
+      rw [traceNorm_eq_rtrace (hB.smul (sub_nonneg.mpr huv))]
+      simp only [rtrace, Matrix.trace_smul, RCLike.smul_re]
+    have hleft : (A - v • B) + (v - u) • B = A - u • B := by
+      rw [sub_smul]
+      abel
+    have hright : (A - u • B) + -((v - u) • B) = A - v • B := by
+      rw [sub_smul]
+      abel
+    have h₁ := traceNorm_add_le (A - v • B) ((v - u) • B)
+    have h₂ := traceNorm_add_le (A - u • B) (-((v - u) • B))
+    rw [hleft, hnorm] at h₁
+    rw [hright, traceNorm_neg, hnorm] at h₂
+    simp only [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr huv), neg_sub]
+    exact abs_le.mpr ⟨by linarith, by linarith⟩
+  have hlip : LipschitzWith (rtrace B).toNNReal (fun u : ℝ => traceNorm (A - u • B)) := by
+    apply LipschitzWith.of_dist_le_mul
+    intro u v
+    rw [Real.coe_toNNReal _ hmass]
+    rcases le_total u v with h | h
+    · exact step u v h
+    · rw [dist_comm u v, dist_comm (traceNorm (A - u • B)) (traceNorm (A - v • B))]
+      exact step v u h
+  exact hlip.continuous
+
 omit [DecidableEq a] [DecidableEq b] in
-/-- The physical entropy loss on a lower interval has a dimension-free upper bound. -/
+/-- The lower-interval bound uses only the reference trace mass, even for singular references. -/
 theorem integral_helstromGapDensity_Ioc_le (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (hpos : ∀ X, 0 ≤ X → 0 ≤ T X) (htrace : ∀ X, (T X).trace = X.trace)
-    {ρ σ : Matrix a a ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosDef) (hTσ : (T σ).PosDef)
-    (hρtr : ρ.trace = 1) (hσtr : σ.trace = 1) {δ : ℝ} (hδ : 0 ≤ δ) :
-    (∫ u in Ioc (0 : ℝ) δ, helstromGapDensity T ρ σ u) ≤ δ := by
-  classical
-  have hi := (relativeEntropyLoss_eq_integral_helstromGapDensity T hpos htrace hρ hσ hTσ).1.mono_set
-    (show Ioc (0 : ℝ) δ ⊆ Ioi 0 from fun _ hu => hu.1)
-  have hconst : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Ioc 0 δ) :=
+    {ρ σ : Matrix a a ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
+    {δ : ℝ} (hδ : 0 ≤ δ) :
+    IntegrableOn (helstromGapDensity T ρ σ) (Ioc 0 δ) ∧
+      (∫ u in Ioc (0 : ℝ) δ, helstromGapDensity T ρ σ u) ≤ δ * rtrace σ := by
+  have hTσ : (T σ).PosSemidef := (hpos σ hσ.nonneg).posSemidef
+  have hm : Measurable (helstromGapDensity T ρ σ) := by
+    unfold helstromGapDensity
+    exact ((continuous_pencil_traceNorm ρ σ hσ).sub
+      (continuous_pencil_traceNorm (T ρ) (T σ) hTσ)).measurable.div
+      (measurable_const.mul measurable_id)
+  have hconst : IntegrableOn (fun _ : ℝ => rtrace σ) (Ioc 0 δ) :=
     integrableOn_const (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top)
+  have hb (u : ℝ) (hu : 0 < u) : 0 ≤ helstromGapDensity T ρ σ u ∧
+      helstromGapDensity T ρ σ u ≤ rtrace σ := by
+    obtain ⟨hn, hle⟩ := helstromGapDensity_bounds T hpos htrace hρ hσ hu
+    exact ⟨hn, hle.trans (min_le_right _ _)⟩
+  have hi : IntegrableOn (helstromGapDensity T ρ σ) (Ioc 0 δ) := by
+    refine hconst.mono' hm.aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioc (μ := volume)] with u hu
+    rw [Real.norm_eq_abs, abs_of_nonneg (hb u hu.1).1]
+    exact (hb u hu.1).2
+  refine ⟨hi, ?_⟩
   calc
-    _ ≤ ∫ _ in Ioc (0 : ℝ) δ, (1 : ℝ) :=
-      setIntegral_mono_on hi hconst measurableSet_Ioc fun _ hu =>
-        (helstromGapDensity_nonneg_le_one T hpos htrace hρ hσ.posSemidef hρtr hσtr hu.1).2
-    _ = δ := by
-      rw [setIntegral_const, Real.volume_real_Ioc_of_le hδ, sub_zero, smul_eq_mul, mul_one]
+    _ ≤ ∫ _ in Ioc (0 : ℝ) δ, rtrace σ :=
+      setIntegral_mono_on hi hconst measurableSet_Ioc fun u hu => (hb u hu.1).2
+    _ = δ * rtrace σ := by
+      rw [setIntegral_const, Real.volume_real_Ioc_of_le hδ, sub_zero, smul_eq_mul]
 
 /-- A diagonal two-state experiment with scalar output approaches the coefficient one. -/
 theorem helstromGap_sharp_example {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :

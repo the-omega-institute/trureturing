@@ -16,7 +16,7 @@ internal sealed class PetzPhysicalHelstromDensityDocument : IScribeDocumentDefin
             Entry("petz-physical-gap", "helstromGap", "The physical testing gap",
                 F.Disp(F.Seq(Gap, F.Eq, new Formula.Fraction(
                     F.Seq(TraceNorm(Input), F.Minus, TraceNorm(Output)), F.D(2)))),
-                "The norm is the full trace norm. For binary testing with prior p on the source, the threshold is (1 − p)/p and the increase in optimal error probability is p times this gap.",
+                "The norm is the full trace norm. For trace-one positive semidefinite states and a positive trace-preserving map, take a prior 0 < p < 1 on the source. The threshold is (1 − p)/p, and the increase in optimal binary error probability is p times this gap.",
                 DescribeRole.Definition),
             Entry("petz-physical-density", "helstromGapDensity", "Density in the threshold variable",
                 F.Disp(F.Seq(Density, F.Eq, new Formula.Fraction(Gap, Threshold))),
@@ -29,12 +29,14 @@ internal sealed class PetzPhysicalHelstromDensityDocument : IScribeDocumentDefin
                         F.Rightarrow, F.Sp),
                     F.Seq(Gap, F.Eq, Trace(Part(Input)), F.Minus, Trace(Part(Output)))),
                 "For any real threshold the two Hermitian pencils have the same trace. Half the trace norm plus half the trace is the positive-part trace, so the trace terms cancel."),
-            Entry("petz-physical-pointwise-bound", "helstromGapDensity_nonneg_le_one", "The pointwise unit bound",
+            Entry("petz-physical-pointwise-bound", "helstromGapDensity_bounds", "Pointwise trace-mass bounds",
                 Rows(
-                    F.Seq(PositiveTracePreserving, F.Land, F.Sp, States, F.Land, F.Sp,
+                    F.Seq(PositiveTracePreserving, F.Land, F.Sp, PositivePair, F.Land, F.Sp,
                         Zero, F.Lt, Threshold, F.Rightarrow, F.Sp),
-                    F.Seq(Zero, F.Le, F.Sp, Density, F.Land, F.Sp, Density, F.Le, F.Sp, One)),
-                "Positive trace-preserving maps contract the trace norm on Hermitian matrices. The triangle inequality bounds the input pencil norm by 1 + u. Its output pencil norm is at least its trace 1 − u, giving the upper bound after division by 2u."),
+                    F.Seq(Zero, F.Le, F.Sp, Density, F.Land, F.Sp, Density, F.Le, F.Sp,
+                        F.Min, F.Sp, Par(new Formula.Fraction(Trace(F.Rho), Threshold),
+                            F.Comma, Trace(F.SigmaLower)))),
+                "Positive trace-preserving maps contract the trace norm on Hermitian matrices. The triangle inequality bounds the input norm by the sum of the source mass and the threshold times the reference mass. Both signs of the output trace lower-bound its norm. Dividing gives the minimum of the two bounds. For trace-one states the density is at most one."),
             Entry("petz-physical-entropy-loss", "relativeEntropyLoss_eq_integral_helstromGapDensity", "Entropy loss is the total mass",
                 Rows(
                     F.Seq(FaithfulReferences, F.Rightarrow, F.Sp),
@@ -44,10 +46,12 @@ internal sealed class PetzPhysicalHelstromDensityDocument : IScribeDocumentDefin
                 "D denotes the real trace of A(log A − log B), with the zero eigenvalues of A contributing zero. The two references are positive definite. The source and its image may be singular, and their traces need not be one. In Frenkel's forward-profile formula, subtract the input and output integrals on each side of u = 1. Equal pencil traces cancel the correction on (0,1) and the boundary trace term. The two integrable differences join on the positive half-line."),
             Entry("petz-physical-lower-tail", "integral_helstromGapDensity_Ioc_le", "Dimension-free lower-tail mass",
                 Rows(
-                    F.Seq(FaithfulReferences, F.Land, F.Sp, TraceOne, F.Land, F.Sp,
+                    F.Seq(PositiveTracePreserving, F.Land, F.Sp, PositivePair, F.Land, F.Sp,
                         Zero, F.Le, F.Sp, F.DeltaLower, F.Rightarrow, F.Sp),
-                    F.Seq(Integral(LowerInterval), F.Le, F.Sp, F.DeltaLower)),
-                "Integrating the pointwise bound over the lower interval gives its length. Thus the entropy-loss mass from small positive thresholds is controlled by the cutoff alone."),
+                    F.Seq(DensityFunction, F.InMacro, F.Sp, new Formula.Power(F.Id("L"), One),
+                        Par(LowerInterval), F.Land, F.Sp),
+                    F.Seq(Integral(LowerInterval), F.Le, F.Sp, F.DeltaLower, Trace(F.SigmaLower))),
+                "The two trace norms are continuous along the pencils. The density is measurable and bounded by the reference mass on the cutoff interval, which gives integrability and the bound. For a trace-one reference the bound is δ, including for singular references."),
             Entry("petz-physical-sharp-example", "helstromGap_sharp_example", "A two-state family approaches the coefficient one",
                 Rows(
                     F.Seq(Zero, F.Lt, F.Varepsilon, F.Lt, One, F.Rightarrow, F.Sp,
@@ -92,9 +96,8 @@ internal sealed class PetzPhysicalHelstromDensityDocument : IScribeDocumentDefin
         F.Seq(Predicate("Pos"), F.Land, F.Sp, Predicate("TP"));
     private static Formula TraceOne =>
         F.Seq(Trace(F.Rho), F.Eq, One, F.Land, F.Sp, Trace(F.SigmaLower), F.Eq, One);
-    private static Formula States =>
-        F.Seq(F.Rho, F.Ge, F.Sp, Zero, F.Land, F.Sp, F.SigmaLower, F.Ge, F.Sp, Zero,
-            F.Land, F.Sp, TraceOne);
+    private static Formula PositivePair =>
+        F.Seq(F.Rho, F.Ge, F.Sp, Zero, F.Land, F.Sp, F.SigmaLower, F.Ge, F.Sp, Zero);
     private static Formula FaithfulReferences =>
         F.Seq(PositiveTracePreserving, F.Land, F.Sp, F.Rho, F.Ge, F.Sp, Zero, F.Land, F.Sp,
             F.SigmaLower, F.Gt, Zero, F.Land, F.Sp, P, F.Gt, Zero);
