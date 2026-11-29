@@ -8,7 +8,7 @@ For a real kernel K on two copies of a finite set X, the reflection pairing of f
 
 For every real weight w on X, the pairing of f with itself for K(x,y) = w(x)w(y) equals the squared norm of Σₓ w(x) f(x), regarded as a complex number.
 
-For finitely many complex features Aᵢ and real coefficients cᵢ ≥ 0, put V(x,y) = Σᵢ cᵢ Re(Aᵢ(x) overline(Aᵢ(y))). The real coordinates B of the feature vector are the real and imaginary parts of Aᵢ scaled by √cᵢ, so V(x,y) is their dot product. For each natural n, expanding V(x,y)ⁿ gives one product ∏ₖ Bₚ₍ₖ₎(x) Bₚ₍ₖ₎(y) for each length-n word p in the coordinate indices. Summing each term over x and y in the diagonal pairing gives the squared modulus |Σₓ w(x) f(x) ∏ₖ Bₚ₍ₖ₎(x)|². Thus the pairing for w(x)w(y)V(x,y)ⁿ is the sum of these squared moduli. Its real part is nonnegative and its imaginary part is zero for every real w and complex f. At n = 0 the empty word gives the unperturbed product pairing, including when the feature set is empty.
+For finitely many complex features Aᵢ and real coefficients cᵢ, put V(x,y) = Σᵢ cᵢ Re(Aᵢ(x) overline(Aᵢ(y))). When the coefficients are nonnegative, the coordinates B are the real and imaginary parts of Aᵢ scaled by √cᵢ, so V(x,y) is their dot product. For each natural n, expanding V(x,y)ⁿ gives one product ∏ₖ Bₚ₍ₖ₎(x) Bₚ₍ₖ₎(y) for each length-n word p in the coordinate indices. Summing each term over x and y in the diagonal pairing gives the squared modulus |Σₓ w(x) f(x) ∏ₖ Bₚ₍ₖ₎(x)|². Thus the pairing for w(x)w(y)V(x,y)ⁿ is the sum of these squared moduli. Its real part is nonnegative and its imaginary part is zero for every real w and complex f. At n = 0 the empty word gives the unperturbed product pairing, including when the feature set is empty.
 
 **Theorem 1.1 (Exponential reflection positivity).**
 
@@ -22,7 +22,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.expon
 
 *Commentary.*
 
-For every real half action S and β ≥ 0, the diagonal pairing with weight w(x)w(y) exp(β(S(x) + S(y) + V(x,y))) is real and nonnegative. Apply Omega.LatticeGauge.expGram_diagonal with counting measure on the finite discrete space X, real features B, and observable x ↦ w(x) exp(β S(x)) f(x). The product counting integral is exactly the double sum, with no volume factors.
+For every real half action S and real β, assume βcᵢ ≥ 0 for each feature. The diagonal pairing with weight w(x)w(y) exp(β(S(x) + S(y) + V(x,y))) is real and nonnegative. The real and imaginary features scaled by √(βcᵢ) have dot product βV(x,y). Apply Omega.LatticeGauge.expGram_diagonal at coupling one with counting measure on the finite discrete space X and observable x ↦ w(x) exp(β S(x)) f(x). The product counting integral is exactly the double sum, with no volume factors.
 
 **Theorem 1.2 (The exact coupling range).**
 
@@ -50,9 +50,11 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.tempo
 
 *Commentary.*
 
-For any summand into an additive commutative monoid, assume it is invariant at each configuration under the explicit temporal gauge determined by that configuration's crossing field. Then the full sum is |G|^(L³) copies of the sum with unit crossing links. Invariance under all site gauges implies this premise. An indicator in ℕ that a single crossing link is one gives a strict counterexample to the unrestricted counting formula for any nontrivial finite G. Every fixed-cut term is one, while a crossing field with a nonidentity value at the selected link contributes zero for every half configuration.
+Fix a crossing field c. For any summand into an additive commutative monoid, assume it is invariant on that fiber under the temporal gauge determined by c. The sum over the two half fields at c equals their sum with unit crossing links by the half-field bijection. When this premise holds on each fiber, the full sum is |G|^(L³) copies of the unit-cut sum. Invariance under all site gauges implies the premise on every fiber. An indicator in ℕ that a single crossing link is one gives a strict counterexample to the unrestricted counting formula for any nontrivial finite G. Every fixed-cut term is one, while a crossing field with a nonidentity value at the selected link contributes zero for every half configuration.
 
-Let Aₐ be the permutation of half configurations induced by extending a cut field a constantly in time. Average a half observable f by summing f(Aₐ⁻¹ x) over all cut fields and dividing by C = |G|^(L³). Gauging the positive and negative halves by a and b sends the crossing field b⁻¹a to one. In the fixed-cut pairing of the two averaged observables, reindex the half fields by Aₐ and Aᵦ. For each b, the map a ↦ b⁻¹a is a bijection on cut fields. Thus the two sums with total prefactor 1/C² give the full counting numerator divided by C. Multiplying by C/Z gives the original normalized pairing for arbitrary observables and every real β. A gauge-invariant half observable equals its cut average.
+The Wilson weight is gauge-invariant. The fiber identity gives Z = C Z₁, where C = |G|^(L³) and Z₁ is the counting sum of that weight with all crossing links set to one. The normalized fixed-cut kernel is the unit-cut weight divided by Z₁, so its scale is C/Z.
+
+Let Aₐ be the permutation of half configurations induced by extending a cut field a constantly in time. Average a half observable f by summing f(Aₐ⁻¹ x) over all cut fields and dividing by C = |G|^(L³). Gauging the positive and negative halves by a and b sends the crossing field b⁻¹a to one. In the fixed-cut pairing of the two averaged observables, reindex the half fields by Aₐ and Aᵦ. For each b, the map a ↦ b⁻¹a is a bijection on cut fields. Thus the two sums with total prefactor 1/C² give the full counting numerator divided by C. Dividing by Z₁ gives the original normalized pairing for arbitrary observables and every real β. A gauge-invariant half observable equals its cut average.
 
 When crossing links are one, the crossing plaquette holonomy is U₊ U₋⁻¹ for the paired spatial links at the cut. Its real trace is the sum over row and column indices of Re(rep(U₊)ₐᵦ overline(rep(U₋)ₐᵦ)).
 
