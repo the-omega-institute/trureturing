@@ -6,14 +6,14 @@
    utility: none
    digest: Interference between ternary-separated Gaussian packets gives unbounded Wigner mass. -/
 
-module
-
-public import D5.S3.Quantum.Analysis.Wigner.GaussianPackets
-public import D5.S3.Analytic.Measure.SeparatedTranslateNorms
-public import Mathlib.Data.Sym.Card
-public import Mathlib.Data.Sym.Sym2.Card
-public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-public import Mathlib.MeasureTheory.Group.Prod
+import D5.S3.Quantum.Analysis.Wigner.GaussianPackets
+import D5.S3.Analytic.Measure.SeparatedTranslateNorms
+import D5.S3.Quantum.Analysis.GaussianSchwartz
+import Mathlib.Analysis.InnerProductSpace.ProdL2
+import Mathlib.Data.Sym.Card
+import Mathlib.Data.Sym.Sym2.Card
+import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+import Mathlib.MeasureTheory.Group.Prod
 import OmegaBuild.Commands
 import Mathlib.Tactic
 
@@ -21,12 +21,10 @@ import Mathlib.Tactic
 
 compile_only_with_mathlib
 
-@[expose] public section
-
 noncomputable section
 
 open MeasureTheory Filter Function Set
-open scoped BigOperators Topology
+open scoped BigOperators Topology SchwartzMap
 
 set_option autoImplicit false
 
@@ -448,6 +446,80 @@ private theorem sym2_card_ge {m : ℕ} :
     exact Nat.mul_le_mul_left _ (by omega)
   exact (div_le_iff₀ (by norm_num)).2 (by exact_mod_cast hle)
 
+private theorem packet_profile_formula {m : ℕ} (a : Fin m → ℝ) (r : ℝ) (z : ℝ × ℝ) :
+    (wigner (pureKernel (packetSum a r)) z).re =
+      r ^ 2 * ∑ i, ∑ j, interference ((a i + a j) / 2) (a i - a j) z := by
+  unfold packetSum
+  rw [wigner_packet_sum, ← Complex.ofReal_pow, Complex.mul_re]
+  simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Complex.re_sum,
+    re_wigner_cross]
+
+private theorem interference_integral (c d : ℝ) :
+    (∫ z, interference c d z) = Real.exp (-d ^ 2 / 4) := by
+  unfold interference
+  rw [Measure.volume_eq_prod ℝ ℝ, integral_prod_mul (fun x => Real.pi⁻¹ * gauss (x - c))
+    (fun p => gauss p * Real.cos (d * p)), integral_const_mul, integral_gauss_cos]
+  have h := integral_add_right_eq_self (μ := volume) gauss (-c)
+  simp only [← sub_eq_add_neg] at h
+  rw [h, gauss_integral]
+  have hg : Real.sqrt Real.pi * Real.sqrt Real.pi = Real.pi := by
+    rw [← sq, Real.sq_sqrt Real.pi_pos.le]
+  rw [mul_assoc, ← mul_assoc (Real.sqrt Real.pi), hg, inv_mul_cancel_left₀ Real.pi_ne_zero]
+
+/-- The signed Wigner mass equals the square of the actual position-space vector norm. -/
+theorem packet_wigner_integral {m : ℕ} (a : Fin m → ℝ) (r : ℝ) :
+    (∫ z, (wigner (pureKernel (packetSum a r)) z).re) = ‖packetSumVector a r‖ ^ 2 := by
+  simp_rw [packet_profile_formula]
+  rw [integral_const_mul, integral_finsetSum _ (fun i _ =>
+    integrable_finsetSum _ fun j _ => interference_integrable _ _), norm_sq_packetSumVector]
+  simp_rw [integral_finsetSum Finset.univ fun j _ => interference_integrable _ _,
+    interference_integral]
+  rfl
+
+private theorem interference_schwartz (c d : ℝ) :
+    ∃ f : 𝓢(ℝ × ℝ, ℝ), ∀ z, f z = interference c d z := by
+  let V := WithLp 2 (ℝ × ℝ)
+  let e : (ℝ × ℝ) ≃L[ℝ] V := (WithLp.prodContinuousLinearEquiv 2 ℝ ℝ ℝ).symm
+  let s : V ≃L[ℝ] V :=
+    (LinearEquiv.smulOfNeZero ℝ V (Real.sqrt 2) (by positivity)).toContinuousLinearEquiv
+  obtain ⟨g, hg⟩ := GaussianSchwartz.exists_gaussian_schwartz V
+  let tr (z : ℝ × ℝ) := z - (c, 0)
+  have htr : tr.HasTemperateGrowth :=
+    (ContinuousLinearMap.id ℝ (ℝ × ℝ)).hasTemperateGrowth.sub
+      (Function.HasTemperateGrowth.const _)
+  have hanti : AntilipschitzWith 1 tr := by
+    apply Isometry.antilipschitzWith
+    intro x y
+    simp only [edist_dist, dist_eq_norm, tr, sub_sub_sub_cancel_right]
+  let b := SchwartzMap.compCLMOfAntilipschitz ℝ htr hanti
+    (SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (e.trans s) g)
+  let p : (ℝ × ℝ) →L[ℝ] ℝ := d • ContinuousLinearMap.snd ℝ ℝ ℝ
+  have hp : (fun z => Real.cos (p z)).HasTemperateGrowth :=
+    Real.hasTemperateGrowth_cos.comp p.hasTemperateGrowth
+  refine ⟨Real.pi⁻¹ • SchwartzMap.smulLeftCLM ℝ (fun z => Real.cos (p z)) b, fun z => ?_⟩
+  rw [smul_apply, SchwartzMap.smulLeftCLM_apply_apply hp]
+  have hb : b z = Real.exp (-(z.1 - c) ^ 2 - z.2 ^ 2) := by
+    change g (s (e (tr z))) = _
+    rw [hg, WithLp.prod_norm_sq_eq_of_L2]
+    change Real.exp (-2⁻¹ * (‖Real.sqrt 2 * (z.1 - c)‖ ^ 2 +
+      ‖Real.sqrt 2 * (z.2 - 0)‖ ^ 2)) = _
+    simp only [Real.norm_eq_abs, sq_abs, mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2),
+      sub_zero]
+    congr 1
+    ring
+  rw [hb, sub_eq_add_neg, Real.exp_add]
+  have hcoord : p z = d * z.2 := rfl
+  rw [hcoord]
+  simp only [interference, gauss, smul_eq_mul]
+  ring
+
+/-- The real packet Wigner function is a Schwartz profile in the two phase-space coordinates. -/
+theorem packet_wigner_schwartz {m : ℕ} (a : Fin m → ℝ) (r : ℝ) :
+    ∃ f : 𝓢(ℝ × ℝ, ℝ), ∀ z, f z = (wigner (pureKernel (packetSum a r)) z).re := by
+  choose f hf using fun i j : Fin m => interference_schwartz ((a i + a j) / 2) (a i - a j)
+  refine ⟨r ^ 2 • ∑ i, ∑ j, f i j, fun z => ?_⟩
+  simp [packet_profile_formula, hf, smul_eq_mul]
+
 /-- Normalized Gaussian superpositions in one-mode position space have unbounded absolute
 Wigner mass. Both the wavefunction and its Wigner transform are given by actual integrals. -/
 theorem packet_wigner_mass_unbounded (M : ℝ) :
@@ -458,7 +530,8 @@ theorem packet_wigner_mass_unbounded (M : ℝ) :
   classical
   obtain ⟨m, hm⟩ := exists_nat_gt (8 * (|M| + 1))
   have hm' : (0 : ℝ) < m := lt_trans (by positivity) hm
-  obtain ⟨L, hL⟩ := (tails_tendsto.eventually (gt_mem_nhds (show (0 : ℝ) < 1 / 8 by norm_num))).exists
+  obtain ⟨L, hL⟩ :=
+    (tails_tendsto.eventually (gt_mem_nhds (show (0 : ℝ) < 1 / 8 by norm_num))).exists
   let R := max (2 * (L : ℝ)) ((m : ℝ) + 1) + 1
   have hRL : 2 * (L : ℝ) < R := lt_add_of_le_of_pos (le_max_left _ _) one_pos
   have hRm : (m : ℝ) + 1 < R := lt_add_of_le_of_pos (le_max_right _ _) one_pos
@@ -486,20 +559,14 @@ theorem packet_wigner_mass_unbounded (M : ℝ) :
   let r := (Real.sqrt D)⁻¹
   have hr : r ^ 2 = D⁻¹ := by
     rw [show r = (Real.sqrt D)⁻¹ from rfl, inv_pow, Real.sq_sqrt hDp.le]
-  have h (z : ℝ × ℝ) : (wigner (pureKernel (packetSum a r)) z).re =
-      r ^ 2 * ∑ i, ∑ j, interference ((a i + a j) / 2) (a i - a j) z := by
-    unfold packetSum
-    rw [wigner_packet_sum, ← Complex.ofReal_pow, Complex.mul_re]
-    simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Complex.re_sum,
-      re_wigner_cross]
   refine ⟨m, a, r, ?_, ?_, ?_⟩
   · have hn := norm_sq_packetSumVector a r
     rw [hr, inv_mul_cancel₀ hDp.ne'] at hn
     nlinarith [norm_nonneg (packetSumVector a r)]
-  · simp_rw [h]
+  · simp_rw [packet_profile_formula]
     exact (integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
       interference_integrable _ _).const_mul _
-  · simp_rw [h, abs_mul, abs_of_nonneg (sq_nonneg r)]
+  · simp_rw [packet_profile_formula, abs_mul, abs_of_nonneg (sq_nonneg r)]
     rw [integral_const_mul, hr, inv_mul_eq_div, lt_div_iff₀ hDp]
     have hl := (div_le_div_of_nonneg_right (sym2_card_ge (m := m))
       (by norm_num : (0 : ℝ) ≤ 2)).trans hmass

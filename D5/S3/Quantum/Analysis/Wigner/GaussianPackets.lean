@@ -20,7 +20,8 @@ import Mathlib.Tactic
 The quadratures use units with ℏ = 1. The complex phase-space coordinate is
 \((q+ip)/\sqrt{2}\), so its area measure is \(dq\,dp/2\). The transform below
 is half of the Wigner function in Arnhem et al., arXiv:2610.10073v1, Eq. (6),
-and uses Lebesgue area measure in the real quadratures.
+and uses Lebesgue area measure in the real quadratures. The undisplaced packet
+is the vacuum wavefunction from Eq. (121) at squeezing parameter zero.
 -/
 
 compile_only_with_mathlib
@@ -138,6 +139,16 @@ theorem wigner_crossKernel (a b : ℝ) (z : ℝ × ℝ) :
   ring_nf
   simp only [← Complex.exp_add, sub_eq_add_neg]
 
+private theorem conj_wigner_crossKernel (a b : ℝ) (z : ℝ × ℝ) :
+    conj (wigner (crossKernel a b) z) = wigner (crossKernel b a) z := by
+  rw [wigner_crossKernel, wigner_crossKernel, map_mul, Complex.conj_ofReal, ← Complex.exp_conj]
+  congr 1
+  · rw [add_comm a b]
+  · congr 1
+    simp only [map_mul, map_neg, Complex.conj_I, neg_neg, Complex.conj_ofReal]
+    push_cast
+    ring
+
 /-- The integral for a single cross kernel has no nonintegrable sections. -/
 theorem integrable_cross_integrand (a b : ℝ) (z : ℝ × ℝ) :
     Integrable (fun u : ℝ => Complex.exp (Complex.I * (z.2 : ℂ) * u) *
@@ -184,6 +195,16 @@ theorem wigner_packet_sum {ι : Type*} [Fintype ι] (a : ι → ℝ) (r : ℝ) (
   simp_rw [integral_finsetSum Finset.univ (fun j _ => integrable_cross_integrand (a _) (a j) z),
     ← Finset.mul_sum]
   ring
+
+/-- The Wigner transform of the packet projection kernel is real pointwise. -/
+theorem wigner_packet_sum_real {ι : Type*} [Fintype ι] (a : ι → ℝ) (r : ℝ) (z : ℝ × ℝ) :
+    let w := wigner (pureKernel (fun x => (r * ∑ i, packet (a i) x : ℝ))) z
+    (w.re : ℂ) = w := by
+  dsimp only
+  apply Complex.conj_eq_iff_re.mp
+  rw [wigner_packet_sum, map_mul, map_pow, Complex.conj_ofReal]
+  simp only [map_sum, conj_wigner_crossKernel]
+  rw [Finset.sum_comm]
 
 theorem memLp_packet (a : ℝ) : MemLp (fun x => (packet a x : ℂ)) 2 volume := by
   refine (memLp_two_iff_integrable_sq_norm (by unfold packet; fun_prop)).2 ?_
