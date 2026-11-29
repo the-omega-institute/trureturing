@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 360
     permissions:
       contents: read
-      actions: write
+      actions: read
     outputs:
       source: ${{ steps.pin.outputs.source }}
       already_published: ${{ steps.pin.outputs.already_published }}
@@ -34,12 +34,13 @@ jobs:
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/report_backlog.py
+            /.github/scripts/report_schedule.py
           persist-credentials: false
       - id: pin
         env:
           GH_TOKEN: ${{ github.token }}
           PHASE: ${{ inputs.phase }}
-        run: python3 .github/actions/lean-cache-shards/pin-source.py --pin-report-phase "$PHASE"
+        run: python3 .github/scripts/report_schedule.py --pin-report-phase "$PHASE"
       - if: steps.pin.outputs.upload == 'true'
         uses: actions/upload-artifact@v6
         with:
@@ -72,6 +73,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/report_backlog.py
+            /.github/scripts/report_schedule.py
             /.github/scripts/report_progress*.py
           persist-credentials: false
       - id: compiler_plan
@@ -81,7 +84,7 @@ jobs:
           PARENT_RUN: ${{ needs.pin.outputs.parent_run }}
           PARENT_ATTEMPT: ${{ needs.pin.outputs.parent_attempt }}
         run: |
-          python3 report-workflow/.github/actions/lean-cache-shards/pin-source.py --wait-compiler-plan \
+          python3 report-workflow/.github/scripts/report_schedule.py --wait-compiler-plan \
             --parent-run "$PARENT_RUN" --parent-attempt "$PARENT_ATTEMPT"
       - uses: actions/download-artifact@v8
         if: steps.compiler_plan.outputs.artifact_id != ''
@@ -116,7 +119,7 @@ jobs:
           jq -e --arg source "$SOURCE" '
             .source == $source and .kind == "compiler" and (.compiler_dag | type == "object")
           ' "$directory/module-plan.json" > /dev/null
-          python3 report-workflow/.github/actions/lean-cache-shards/pin-source.py --verify-compiler-parent \
+          python3 report-workflow/.github/scripts/report_schedule.py --verify-compiler-parent \
             --parent-run "$PARENT_RUN" --parent-attempt "$PARENT_ATTEMPT"
           python3 report-workflow/.github/scripts/report_progress.py prepare \
             --source "$SOURCE" --workers "$LEAN_REPORT_WORKERS" --output "$directory/report-plan.json" \
@@ -159,7 +162,10 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/report_backlog.py
+            /.github/scripts/report_schedule.py
             /.github/scripts/report_progress*.py
+            /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
@@ -207,7 +213,7 @@ jobs:
           PARENT_ATTEMPT: ${{ needs.pin.outputs.parent_attempt }}
         run: |
           directory="$RUNNER_TEMP/report-progress"
-          python3 report-workflow/.github/actions/lean-cache-shards/pin-source.py --verify-compiler-parent \
+          python3 report-workflow/.github/scripts/report_schedule.py --verify-compiler-parent \
             --parent-run "$PARENT_RUN" --parent-attempt "$PARENT_ATTEMPT"
           python3 report-workflow/.github/scripts/report_progress.py work \
             --plan "$directory/report-plan.json" --compiler-plan "$directory/module-plan.json" \
@@ -233,6 +239,7 @@ jobs:
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/report_backlog.py
+            /.github/scripts/report_schedule.py
           persist-credentials: false
       - name: Verify successful compiler publication at the same source
         id: verify
@@ -246,7 +253,7 @@ jobs:
           if [[ -n "$PARENT_RUN" ]]; then
             args+=(--parent-run "$PARENT_RUN" --parent-attempt "$PARENT_ATTEMPT")
           fi
-          python3 .github/actions/lean-cache-shards/pin-source.py "${args[@]}"
+          python3 .github/scripts/report_schedule.py "${args[@]}"
 
   publish:
     needs: [pin, compiler-ready]
@@ -275,9 +282,10 @@ jobs:
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/report_backlog.py
+            /.github/scripts/report_schedule.py
           persist-credentials: false
       - name: Confirm the exact report release before proceeding
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ needs.pin.outputs.source }}
-        run: python3 .github/actions/lean-cache-shards/pin-source.py --confirm-report "$SOURCE"
+        run: python3 .github/scripts/report_schedule.py --confirm-report "$SOURCE"

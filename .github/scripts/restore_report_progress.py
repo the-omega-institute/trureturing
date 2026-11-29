@@ -6,6 +6,7 @@ from itertools import islice
 import json
 from pathlib import Path
 import sys
+import tempfile
 import time
 import zlib
 
@@ -15,9 +16,9 @@ sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 
 from lean_artifact_inventory import PROJECT_BUILD, import_closure
 from lean_cache import publication_mathlib
-from lean_module_cache import REPORT_READ_ERRORS, SCHEMA, checkout_targets, restore_artifacts, shard_fingerprint
+from lean_module_cache import REPORT_READ_ERRORS, SCHEMA, checkout_targets, shard_fingerprint
 from lean_module_remote import TAG, Remote
-from lean_module_shards import NAME, has_unsafe_parent, report_paths
+from lean_module_shards import NAME, has_unsafe_parent, report_paths, restore_shard
 from lean_release_index import valid_digest
 
 
@@ -53,15 +54,11 @@ def versions(remote, tip):
             yield version
 
 
-def check_source(remote, version, source, tip):
+def check_tag(remote, version, source):
     ref = remote.api("git/ref/tags/" + version)
     if (ref["ref"] != "refs/tags/" + version or ref["object"]["type"] != "commit"
             or ref["object"]["sha"] != source):
         raise ValueError("early report tag differs from its source")
-    if source != tip:
-        comparison = remote.api(f"compare/{source}...{tip}?per_page=1")
-        if comparison["status"] != "ahead" or comparison["merge_base_commit"]["sha"] != source:
-            raise ValueError("early report source is outside protected dev")
 
 
 def matching_groups(layout, source, mathlib, wanted, targets):
@@ -71,7 +68,7 @@ def matching_groups(layout, source, mathlib, wanted, targets):
     if layout.get("mathlib") != mathlib:
         return {}, {}
 
-    shards, selected = {}, {}
+    shards, selections, selected = {}, {}, set()
     for group, row in layout["groups"].items():
         members = row["members"]
         if not isinstance(members, dict) or not members:
@@ -86,12 +83,43 @@ def matching_groups(layout, source, mathlib, wanted, targets):
         asset = f"early-report-{fingerprint}.tar.gz"
         if row["fingerprint"] != fingerprint or row["asset"] != asset:
             raise ValueError("early report fingerprint or asset differs from its input map")
-        if matches & selected.keys():
+        if matches & selected:
             raise ValueError("a requested report belongs to multiple early shards")
         shards[group] = dict(asset=asset, key=asset, artifact_kind="report",
                              fingerprint=fingerprint, members=sorted(members))
-        selected.update({name: dict(key=members[name], shard=group) for name in matches})
-    return shards, selected
+        selections[group] = matches
+        selected.update(matches)
+    return shards, selections
+
+
+def verified_reports(root, remote, plan, modules, members_by_group, destination=None):
+    """Verify each physical tag and its archive. A publisher retry can discard the installed copies."""
+    version = plan["version"]
+    source = TAG.fullmatch(version)[1]
+    check_tag(remote, version, source)
+    checked_tags = {version}
+    restored = set()
+    for group, row in remote.partials(plan).items():
+        tag = row["version"]
+        try:
+            if tag not in checked_tags:
+                check_tag(remote, tag, source)
+                checked_tags.add(tag)
+            with tempfile.TemporaryDirectory() as directory:
+                archive = Path(directory) / "report.tar.gz"
+                remote.download(row, archive)
+                with archive.open("rb") as payload:
+                    header = payload.read(75)
+                # pack_shard writes the 64-byte input fingerprint as the gzip FNAME.
+                fingerprint = plan["shards"][group]["fingerprint"]
+                if header[:4] != b"\x1f\x8b\x08\x08" or header[10:] != fingerprint.encode("ascii") + b"\x00":
+                    raise ValueError("embedded report fingerprint differs from its input map")
+                members = members_by_group[group]
+                restored.update(restore_shard(archive, row, members, modules, destination or Path(directory) / "check",
+                                              root=root, kind="report"))
+        except READ_ERRORS as error:
+            warn(f"shard {row['asset']}", error)
+    return restored
 
 
 def restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored):
@@ -99,20 +127,17 @@ def restore_version(root, remote, version, tip, mathlib, modules, targets, wante
     if layout is None:
         return False
     source = TAG.fullmatch(version)[1]
-    shards, selected = matching_groups(layout, source, mathlib, wanted, targets)
+    shards, selections = matching_groups(layout, source, mathlib, wanted, targets)
     if not shards:
         return False
-    check_source(remote, version, source, tip)
-    partials = remote.partials(dict(kind="report", version=version, mathlib=mathlib, shards=shards, source_only=True))
-    for group, shard in partials.items():
-        names = {name for name in shard["members"] if name in selected and selected[name]["shard"] == group}
-        index = dict(schema=SCHEMA, kind="report", targets=selected, shards={group: shard})
-        try:
-            restore_artifacts(root, modules, targets, index, names, remote, root / PROJECT_BUILD,
-                              "report", restored=restored)
-        except READ_ERRORS as error:
-            warn(f"shard {shard['asset']}", error)
-    return bool(restored & selected.keys())
+    if source != tip:
+        comparison = remote.api(f"compare/{source}...{tip}?per_page=1")
+        if comparison["status"] != "ahead" or comparison["merge_base_commit"]["sha"] != source:
+            raise ValueError("early report source is outside protected dev")
+    plan = dict(kind="report", version=version, mathlib=mathlib, shards=shards, source_only=True)
+    hits = verified_reports(root, remote, plan, modules, selections, root / PROJECT_BUILD)
+    restored.update(hits)
+    return bool(hits)
 
 
 def local_report_present(destination, name):

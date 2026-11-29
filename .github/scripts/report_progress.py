@@ -2,6 +2,7 @@
 
 import argparse
 from collections import defaultdict
+from graphlib import TopologicalSorter
 from itertools import batched
 import json
 import os
@@ -35,7 +36,7 @@ LAYOUT = "report-progress-v1.json"
 SCHEMA_PROGRESS = "report-progress-v1"
 PARENT = ".github/workflows/cache-release-publish.yml"
 REPORTS_PER_GROUP = 16
-GROUPS_PER_BUILD = 4
+REPORTS_PER_BUILD = 64
 POLL_SECONDS = 30
 
 
@@ -64,28 +65,58 @@ def check_inputs(root, source, compiler_plan):
     return modules, targets
 
 
+def compiler_prerequisites(plan):
+    """Identify inputs that become available together in the physical checkpoint reader."""
+    dag = plan.get("compiler_dag", {})
+    targets = plan["targets"]
+    masks = {}
+    if dag.get("coherent"):
+        units = dag["units"]
+        # select_receipts requires every member of the unit, including across
+        # physical splits, and a compatible receipt for every predecessor.
+        unit_masks = {}
+        for i, unit in enumerate(TopologicalSorter({k: u["deps"] for k, u in units.items()}).static_order()):
+            mask = 1 << i
+            for dep in units[unit]["deps"]:
+                mask |= unit_masks[dep]
+            unit_masks[unit] = mask
+            masks.update(dict.fromkeys(units[unit]["members"], mask))
+    else:
+        # An unfinished legacy shard can split during publication. Only
+        # inherited members have a common, already available readiness state.
+        warm = {n for row in plan["inherited"].values() for n in row["members"]}
+        masks = {name: 1 << i for i, name in enumerate(sorted(targets.keys() - warm))}
+    graph = {name: row["deps"] for name, row in targets.items()}
+    for name in TopologicalSorter(graph).static_order():
+        mask = masks.get(name, 0)
+        for dep in graph[name]:
+            mask |= masks[dep]
+        masks[name] = mask
+    return masks
+
+
 def make_layout(compiler_plan, targets, workers):
     if not 1 <= workers <= 256:
         raise ValueError("worker count must be within the Actions matrix limit")
     keys = report_keys(targets)
-    # Put earlier compiler units first within each namespace. Bound the group
-    # size and give already usable compiler inputs their own groups.
-    unit_ranks = {name: unit["rank"] for unit in compiler_plan.get("compiler_dag", {}).get("units", {}).values()
-                  for name in unit["members"]}
+    masks = compiler_prerequisites(compiler_plan)
     by_shard = defaultdict(list)
     owners = {n: s for s, row in compiler_plan["shards"].items() for n in row["members"]}
     for name in sorted(keys):
         owner = compiler_plan["targets"][name]["shard"]
         if owners.get(name) != owner:
             raise ValueError("compiler shard disagrees with its target: " + name)
-        cold = any(n in unit_ranks for n in targets[name]["report_inputs"])
-        by_shard[owner, cold].append(name)
+        mask = 0
+        for dependency in targets[name]["report_inputs"]:
+            mask |= masks[dependency]
+        by_shard[owner, mask].append(name)
 
     groups = {}
     positions = defaultdict(int)
-    for (owner, _cold), names in sorted(by_shard.items()):
-        ordered = sorted(names, key=lambda name: (-unit_ranks.get(name, 0), name))
-        for members in batched(ordered, REPORTS_PER_GROUP):
+    # Allocate short, independent frontiers first. The first member gives a
+    # stable tie-breaker across deserializations of the compiler DAG.
+    for (owner, _), names in sorted(by_shard.items(), key=lambda pair: (pair[0][1].bit_count(), pair[1][0])):
+        for members in batched(names, REPORTS_PER_GROUP):
             fingerprint = shard_fingerprint(compiler_plan["mathlib"], targets, members, "report")
             positions[owner] += 1
             name = f"{owner}-early-{positions[owner]}"
@@ -212,22 +243,6 @@ def current_compilers(plan, remote):
     return rows
 
 
-def exact_compilers(plan, remote):
-    index = remote.published(plan["version"])
-    if index is None:
-        return None
-    targets = index["targets"]
-    planned = plan["targets"]
-    if (any(index.get(field) != plan[field] for field in ("schema", "version", "source", "mathlib"))
-            or index.get("kind") not in (None, "compiler") or targets.keys() != planned.keys()
-            or any(row.get("compiler_input", row["key"]) != planned[n]["key"] for n, row in targets.items())
-            or (plan.get("compiler_dag", {}).get("coherent") and index.get("compiler_imports_verified") != 1)):
-        raise ValueError("published compiler index differs from the pinned inputs")
-    rows = remote.confirmed(index["shards"])
-    return {n: rows[t["shard"]] for n, t in targets.items()
-            if t["shard"] in rows and n in rows[t["shard"]]["members"]}
-
-
 def install_compilers(root, modules, targets, remote, available, needed, installed):
     destination = root / PROJECT_BUILD
     if any(available[n].get("artifact_kind") not in (None, "compiler") for n in needed):
@@ -262,15 +277,57 @@ def publish_groups(root, modules, targets, remote, plan, groups, inputs, base):
             shard = plan["shards"][group]
             path = Path(directory) / shard["asset"]
             archive = pack_shard(root, modules, shard["members"], path, shard["fingerprint"], kind="report")
-            saved = remote.save(plan, group, path, dict(shard, **archive, version=plan["version"]))
+            try:
+                saved = remote.save(plan, group, path, dict(shard, **archive, version=plan["version"]))
+            except ValueError as error:
+                if str(error) != "immutable Release asset conflicts: " + shard["asset"]:
+                    raise
+                print(f"Early report {group} has conflicting immutable bytes; "
+                      "the final report publisher will rebuild this group.", file=sys.stderr, flush=True)
+                continue
             if saved["sha256"] != archive["sha256"] or saved["bytes"] != archive["bytes"]:
                 raise ValueError("saved early report payload differs: " + group)
             print(f'Early report {group}: {len(shard["members"])} modules, sha256 {saved["sha256"]}', flush=True)
             path.unlink()
 
 
+def build_batches(ready, members, *, first):
+    batch = []
+    size = 0
+    for group in ready:
+        if first:
+            yield [group]
+            first = False
+            continue
+        count = len(members[group])
+        if batch and size + count > REPORTS_PER_BUILD:
+            yield batch
+            batch = []
+            size = 0
+        batch.append(group)
+        size += count
+    if batch:
+        yield batch
+
+
+def compiler_status(remote, plan, run, attempt):
+    status = parent_state(remote, run, attempt)
+    if status is None:
+        # published() may reuse the primary catalog when its marker just advanced.
+        remote.catalog(plan["version"], refresh=True)
+        if remote.published(plan["version"]) is not None:
+            status = "published"
+    if status in ("success", "published"):
+        print(f'Compiler {plan["version"]} ({run}/{attempt}) {status}. Handing off to final publication.', flush=True)
+    return status
+
+
 def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote):
     publisher("report")
+    next_check = time.monotonic() + POLL_SECONDS
+    terminal = compiler_status(compiler_remote, compiler_plan, parent_run, parent_attempt)
+    if terminal in ("success", "published"):
+        return
     modules, targets = check_inputs(root, layout["source"], compiler_plan)
     check_layout(layout, compiler_plan, targets)
     if not 0 <= lane < len(layout["lanes"]):
@@ -279,7 +336,10 @@ def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, 
     if remote.publication_layout(version, LAYOUT) != layout:
         raise ValueError("worker layout differs from the primary report Release")
     plan = partial_plan(layout, version, layout["lanes"][lane])
-    pending = plan["shards"].keys() - matching(plan, remote.partials(plan)).keys()
+    from restore_report_progress import verified_reports
+    members = {group: set(shard["members"]) for group, shard in plan["shards"].items()}
+    verified = verified_reports(root, remote, plan, modules, members)
+    pending = {group for group, names in members.items() if not names <= verified}
     if not pending:
         return
 
@@ -296,32 +356,36 @@ def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, 
     if base is not None and base["mathlib"] != plan["mathlib"]:
         base = None
     installed = {}
-    exact = None
+    first = True
     while pending:
-        terminal = parent_state(compiler_remote, parent_run, parent_attempt)
-        if terminal is not None and terminal != "success":
-            print(f"Compiler attempt {parent_run}/{parent_attempt} ended with {terminal}", flush=True)
-            return
-        if exact is None:
-            # Candidate discovery refreshes Release metadata before an exact
-            # index that may have been promoted since the preceding poll.
-            current = current_compilers(dict(compiler_plan, source_only=True), compiler_remote)
-            exact = exact_compilers(compiler_plan, compiler_remote)
-        available = exact if exact is not None else {**warm, **current}
-        ready = sorted(g for g in pending if scopes[g] <= available.keys())
-        for batch in batched(ready, GROUPS_PER_BUILD):
-            needed = set().union(*(scopes[g] for g in batch))
-            install_compilers(root, modules, targets, compiler_remote, available, needed, installed)
-            publish_groups(root, modules, targets, remote, plan, batch, inputs, base)
-            pending.difference_update(batch)
-        if not pending:
-            return
+        if time.monotonic() >= next_check:
+            terminal = compiler_status(compiler_remote, compiler_plan, parent_run, parent_attempt)
+            if terminal in ("success", "published"):
+                return
+        # The initial check covers a short setup; each later poll needs a new observation.
+        next_check = 0
+        current = current_compilers(dict(compiler_plan, source_only=True), compiler_remote)
+        available = {**warm, **current}
         if terminal is not None:
             print(f"Compiler attempt {parent_run}/{parent_attempt} {terminal}. "
-                  f"{len(pending)} early report groups lack compiler prerequisites.", flush=True)
-            if terminal == "success" and exact is not None:
-                raise ValueError("verified compiler publication omits required report compiler artifacts")
+                  f"{len(pending)} pending groups in {version}/{LAYOUT}.", flush=True)
+            for group in sorted(pending):
+                missing = sorted(scopes[group] - available.keys())
+                print(f"{group}: {len(missing)} missing compiler prerequisites"
+                      + (" including " + ", ".join(missing[:5]) if missing else " (ready to retry)"), flush=True)
             return
+        ready = sorted(g for g in pending if scopes[g] <= available.keys())
+        if ready:
+            next_poll = time.monotonic() + POLL_SECONDS
+            for batch in build_batches(ready, members, first=first):
+                needed = set().union(*(scopes[g] for g in batch))
+                install_compilers(root, modules, targets, compiler_remote, available, needed, installed)
+                publish_groups(root, modules, targets, remote, plan, batch, inputs, base)
+                pending.difference_update(batch)
+                first = False
+                if time.monotonic() >= next_poll:
+                    break
+            continue
         print(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} "
               f"Lane {lane}: {len(pending)} early report groups waiting for compiler shards", flush=True)
         time.sleep(min(POLL_SECONDS, host.remaining(compiler_remote.deadline)))

@@ -1,6 +1,10 @@
 """Exercise early report scheduling and the pinned Release transport."""
 
 from collections import Counter
+from contextlib import redirect_stderr, redirect_stdout
+import gzip
+import hashlib
+import io
 import json
 from pathlib import Path
 import sys
@@ -18,12 +22,20 @@ from lean_module_shards import report_paths
 from test_lean_module_remote import Service
 
 
+class ReportReleaseService(Service):
+    def api(self, path, **kwargs):
+        if path.startswith("git/ref/tags/"):
+            tag = path.removeprefix("git/ref/tags/")
+            return {"ref": "refs/tags/" + tag, "object": {"type": "commit", "sha": self.releases[tag]["target_commitish"]}}
+        return super().api(path, **kwargs)
+
+
 class ProgressTest(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        self.service = Service()
+        self.service = ReportReleaseService()
         self.source = "a" * 40
         self.mathlib = "b" * 40
         self.mathlib_version = "v1.2.3"
@@ -105,7 +117,7 @@ class ProgressTest(unittest.TestCase):
 
     def test_scope_drains_newly_ready_groups_and_reuses_uploaded_assets(self):
         layout = self.prepare(2)
-        phases = iter(["in_progress", "in_progress", "in_progress"])
+        phases = iter(["in_progress"] * 4)
         parent_remote = Mock()
         parent_remote.deadline = None
         parent_remote.published.return_value = None
@@ -150,7 +162,7 @@ class ProgressTest(unittest.TestCase):
             self.assertEqual(built["D5.B"], {"D5.B", "Reg.Claim"})
             self.assertEqual(install.call_args_list[2].args[4], {"D5.A", "D5.B", "Reg.Claim"})
             progress.work(self.root, layout, self.compiler, 0, 123, 2, lane_a, parent_remote)
-            self.assertEqual(parent_remote.api.call_count, 3)
+            self.assertEqual(parent_remote.api.call_count, 4)
             self.assertEqual(install.call_count, 4)
 
         tag = self.remote.version(self.source)
@@ -172,7 +184,8 @@ class ProgressTest(unittest.TestCase):
         compiler.splits.return_value = {}
         compiler.partials.return_value = {}
         compiler.published.return_value = None
-        with (patch.object(progress, "parent_state", return_value="failure"),
+        output = io.StringIO()
+        with (redirect_stdout(output), patch.object(progress, "parent_state", return_value="failure"),
               patch.object(progress, "materialize") as extract,
               patch.object(progress.time, "sleep") as pause):
             progress.work(self.root, layout, self.compiler, 1, 123, 2,
@@ -180,6 +193,47 @@ class ProgressTest(unittest.TestCase):
         extract.assert_not_called()
         pause.assert_not_called()
         self.assertEqual(self.service.uploads, 1)
+        self.assertIn("D5.B-early-1: 3 missing compiler prerequisites including D5.A, D5.B, Reg.Claim",
+                      output.getvalue())
+
+    def test_same_shard_diamond_splits_independent_units_and_registry_dependencies(self):
+        graph = {"Left": [], "AlsoLeft": [], "LeftRegistered": [], "Right": [], "Join": ["Left", "Right"],
+                 "Registry": [], "Indirect": ["Registry"]}
+        targets = {n: dict(key=progress.digest(n), deps=deps, shard="All") for n, deps in graph.items()}
+        reports = {n: dict(row, report_inputs=[n]) for n, row in targets.items()
+                   if n not in ("Registry", "Indirect")}
+        reports["LeftRegistered"]["report_inputs"].append("Indirect")
+        units = {
+            "l": dict(members=["Left", "AlsoLeft", "LeftRegistered"], deps=[]),
+            "r": dict(members=["Right"], deps=[]), "reg": dict(members=["Registry"], deps=[]),
+            "both": dict(members=["Join"], deps=["l", "r"]),
+        }
+        plan = dict(self.compiler, targets=targets, shards={"All": {"members": list(targets)}},
+                    compiler_dag=dict(coherent=True, units=units))
+        layout = progress.make_layout(plan, {**targets, **reports}, 2)
+        groups = [set(row["members"]) for row in layout["groups"].values()]
+        self.assertCountEqual(groups, [{"Left", "AlsoLeft"}, {"Right"}, {"Join"}, {"LeftRegistered"}])
+        lanes = {n: i for i, groups in enumerate(layout["lanes"])
+                 for group in groups for n in layout["groups"][group]["members"]}
+        self.assertNotEqual(lanes["Left"], lanes["Right"])
+
+    def test_retry_rechecks_archives_before_skipping_already_uploaded_groups(self):
+        layout = self.prepare(2)
+        group = layout["groups"][layout["lanes"][0][0]]
+        version = self.remote.version(self.source)
+        payload = io.BytesIO()
+        with gzip.GzipFile(fileobj=payload, mode="wb", filename=group["fingerprint"], mtime=0) as stream:
+            stream.write(b"missing module manifest")
+        data = payload.getvalue()
+        asset = dict(name=group["asset"], id=20, size=len(data), state="uploaded",
+                     label=group["fingerprint"], digest="sha256:" + hashlib.sha256(data).hexdigest())
+        self.service.releases[version]["assets"].append(asset)
+        self.service.files[version, group["asset"]] = data
+        with patch.object(progress, "compiler_status", return_value=None), \
+                patch.object(progress, "warm_compilers", side_effect=RuntimeError("group still pending")), \
+                redirect_stderr(io.StringIO()) as warning, self.assertRaisesRegex(RuntimeError, "still pending"):
+            progress.work(self.root, layout, self.compiler, 0, 123, 2, self.remote, Mock())
+        self.assertIn(group["asset"], warning.getvalue())
 
     def test_compiler_physical_splits_require_a_coherent_dependency_chain(self):
         remote = self.make_remote(kind="compiler")
@@ -233,16 +287,32 @@ class ProgressTest(unittest.TestCase):
               self.assertRaisesRegex(ValueError, "incomplete report compiler prerequisites")):
             progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, {})
 
-    def test_exact_index_uses_its_own_split_layout_and_rejects_stale_inputs(self):
-        final = expanded(self.compiler, {"D5.A": {"D5.A.part1": ["D5.A"]}})
-        remote = Mock()
-        remote.published.return_value = final
-        remote.confirmed.side_effect = dict
-        rows = progress.exact_compilers(self.compiler, remote)
-        self.assertEqual(rows["D5.A"], final["shards"]["D5.A.part1"])
-        final["targets"]["D5.A"]["key"] = "0" * 64
-        with self.assertRaisesRegex(ValueError, "published compiler index differs"):
-            progress.exact_compilers(self.compiler, remote)
+    def test_canonical_publication_takes_over_between_ready_batches(self):
+        layout = self.prepare(1)
+        for terminal, index in (("success", None), (None, self.compiler)):
+            with self.subTest(terminal=terminal):
+                compiler = Mock()
+                compiler.confirmed.return_value = {}
+                compiler.published.side_effect = [None, index]
+                clock = [0]
+
+                def published_batch(*args):
+                    clock[0] += progress.POLL_SECONDS
+
+                with (patch.object(progress.time, "monotonic", side_effect=lambda: clock[0]),
+                      patch.object(progress, "parent_state", side_effect=[None, terminal]),
+                      patch.object(progress, "current_compilers", return_value=dict.fromkeys(self.targets)),
+                      patch.object(progress, "install_compilers"),
+                      patch.object(progress, "publish_groups", side_effect=published_batch) as publish):
+                    progress.work(self.root, layout, self.compiler, 0, 123, 2,
+                                  self.make_remote(kind="report", lane=0), compiler)
+                self.assertEqual(publish.call_count, 1)
+                self.assertEqual(compiler.published.call_args.args, (self.compiler["version"],))
+
+    def test_ready_batches_publish_the_first_group_then_fill_by_member_count(self):
+        members = {name: range(size) for name, size in zip("abcdefg", [4, 16, 16, 15, 15, 3, 16], strict=True)}
+        self.assertEqual(list(progress.build_batches(list(members), members, first=True)),
+                         [["a"], ["b", "c", "d", "e"], ["f", "g"]])
 
     def test_only_confirmed_warm_seeds_are_eligible(self):
         warm = dict(self.compiler["shards"]["D5.A"], version=self.compiler["version"], sha256="a" * 64)
@@ -280,6 +350,27 @@ class ProgressTest(unittest.TestCase):
                                     {"D5.A": ["D5.A"]}, base)
         extract.assert_not_called()
         self.assertEqual(self.remote.partials(plan).keys(), {group})
+
+    def test_conflicting_early_asset_leaves_other_ready_groups_publishable(self):
+        layout = self.prepare(1)
+        version = self.remote.version(self.source)
+        groups = layout["lanes"][0]
+        plan = progress.partial_plan(layout, version, groups)
+        rejected = plan["shards"][groups[0]]["asset"]
+        bad = self.root / rejected
+        bad.write_bytes(b"interrupted report transport")
+        self.remote.stage(version, rejected, bad, progress.host.archive_sha(bad, None))
+        for target in ("D5.A", "D5.B"):
+            for name in report_paths(target):
+                path = self.root / progress.PROJECT_BUILD / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(target.encode())
+        with (patch.object(progress, "restore_artifacts"), patch.object(progress, "materialize"),
+              patch("lean_module_shards.verify_backend_hashes")):
+            progress.publish_groups(self.root, self.modules, self.targets, self.remote, plan, groups,
+                                    {n: [n] for n in ("D5.A", "D5.B")}, None)
+        self.assertEqual(self.service.files[version, rejected], bad.read_bytes())
+        self.assertEqual(self.remote.partials(plan).keys(), set(groups[1:]))
 
     def test_corrupt_upload_receipt_cannot_complete_group(self):
         layout = self.prepare(1)

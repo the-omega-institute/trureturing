@@ -20,7 +20,6 @@ concurrency:
   group: >-
     ${{ github.ref == 'refs/heads/dev' && github.ref_protected &&
     ((github.event_name == 'workflow_run' &&
-      (github.event.action == 'in_progress' || github.event.workflow_run.conclusion == 'success') &&
       github.event.workflow_run.head_repository.full_name == github.repository) ||
      github.event_name == 'schedule' ||
      (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning')) &&
@@ -34,14 +33,13 @@ jobs:
     if: >-
       github.ref == 'refs/heads/dev' && github.ref_protected &&
       ((github.event_name == 'workflow_run' &&
-        (github.event.action == 'in_progress' || github.event.workflow_run.conclusion == 'success') &&
         github.event.workflow_run.head_repository.full_name == github.repository) ||
        github.event_name == 'schedule' ||
        (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning'))
     uses: ./.github/workflows/ci-lean-report-source.yml
     permissions:
       contents: write
-      actions: write
+      actions: read
     with:
       phase: backlog
       shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
@@ -51,7 +49,7 @@ jobs:
     uses: ./.github/workflows/ci-lean-report-source.yml
     permissions:
       contents: write
-      actions: write
+      actions: read
     with:
       phase: current
       shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}

@@ -35,6 +35,7 @@ class ReportProgressTests(unittest.TestCase):
         self.base_version = f"lean-modules-{self.base}-report"
         self.mathlib = "a" * 40
         self.tag_source = self.source
+        self.overflow_source = self.source
         self.protected = True
         self.ancestry = True
         self.tags = [self.version, self.base_version]
@@ -95,6 +96,8 @@ class ReportProgressTests(unittest.TestCase):
             return dict(name="dev", protected=self.protected, commit={"sha": self.dev})
         if path == "git/ref/tags/" + self.version:
             return dict(ref="refs/tags/" + self.version, object=dict(type="commit", sha=self.tag_source))
+        if path == "git/ref/tags/" + self.version + "-part-2":
+            return dict(ref="refs/tags/" + self.version + "-part-2", object=dict(type="commit", sha=self.overflow_source))
         if path == f"compare/{self.source}...{self.dev}?per_page=1":
             return dict(status="ahead" if self.ancestry else "diverged", merge_base_commit={"sha": self.source})
         if path == "git/matching-refs/tags/" + self.version + "-part-":
@@ -207,13 +210,30 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(self.downloads, [(self.version, reader.LAYOUT, None)])
         self.assert_present(set())
 
+    def test_asset_label_cannot_replace_the_embedded_gzip_fingerprint(self):
+        tag, name = self.stage_group("labeled", ["Demo.Root"])
+        data = self.payloads[tag, name]
+        self.upload_fixture(tag, name, data[:10] + b"0" * 64 + data[74:])
+        self.assets[tag][name]["label"] = self.layout["groups"]["labeled"]["fingerprint"]
+        self.assertEqual(self.restore("Demo.Root")["restored"], 0)
+        self.assert_present(set())
+
+    def test_overflow_tag_must_point_at_the_primary_source(self):
+        tag, name = self.stage_group("overflow", ["Demo.Root"], overflow=True)
+        self.overflow_source = self.base
+        self.stage_group("valid", ["Demo.Dependency"])
+        self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Dependency"])
+        self.assertNotIn((tag, name, None), self.downloads)
+        self.assert_present({"Demo.Dependency"})
+
     def test_corrupt_archive_leaves_other_shards_available(self):
         corrupt = self.stage_group("corrupt", ["Demo.Root"])
         original = self.payloads[corrupt]
         self.payloads[corrupt] = original[:-1] + bytes([original[-1] ^ 1])
         self.stage_group("valid", ["Demo.Dependency"])
         self.assertEqual(self.restore("Demo.Root"),
-                         dict(requested=4, already_present=0, restored=1, missed=3, versions=[self.version]))
+                         dict(requested=4, already_present=0, restored=1, missed=3, versions=[self.version],
+                              restored_module_names=["Demo.Dependency"]))
         self.assert_present({"Demo.Dependency"})
 
     def test_report_for_changed_source_fails_pinned_verification(self):

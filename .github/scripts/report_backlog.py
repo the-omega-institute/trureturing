@@ -27,9 +27,50 @@ MAX_INDEX = 128 * 1024 * 1024
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 
 
+COMPILER_WORKFLOW = "cache-release-publish.yml"
+SHA = re.compile(r"[0-9a-f]{40}")
+LIVE_RUN_STATES = {"in_progress", "waiting", "pending", "queued", "requested"}
+
+
+def outputs(**values):
+    with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
+        for name, value in values.items():
+            print(f"{name}={value}", file=output)
+
+
+def positive_id(value):
+    if type(value) is not int or value < 1:
+        raise ValueError("expected a positive GitHub ID or attempt number")
+    return value
+
+
+def compiler_origin(row):
+    repo = os.environ["GITHUB_REPOSITORY"]
+    event = row.get("event")
+    return (row.get("path") == ".github/workflows/" + COMPILER_WORKFLOW
+            and row.get("head_branch") == "dev"
+            and (row.get("repository") or {}).get("full_name") == repo
+            and (row.get("head_repository") or {}).get("full_name") == repo
+            and (event in {"push", "schedule"} or (event == "workflow_dispatch"
+                 and (row.get("actor") or {}).get("login") == "loning"
+                 and (row.get("triggering_actor") or {}).get("login") == "loning")))
+
+
+def run_artifacts(run):
+    return [item for page in pin.api(f"actions/runs/{run}/artifacts?per_page=100", pages=True)
+            for item in page["artifacts"]]
+
+
+def named_artifact(artifacts, name):
+    matching = [item for item in artifacts if item["name"] == name]
+    if len(matching) > 1 or any(item["expired"] for item in matching):
+        raise ValueError(f"expected a single unexpired artifact named {name}")
+    return matching[0] if matching else None
+
+
 def first_parents(tip, marker):
     """Walk protected dev in newest-first order, stopping at the report marker."""
-    if not pin.SHA.fullmatch(tip):
+    if not SHA.fullmatch(tip):
         raise ValueError("invalid protected dev tip")
     if tip == marker:
         return []
@@ -97,7 +138,7 @@ def unique_object(pairs):
 
 def read_asset(row):
     repository = os.environ["GITHUB_REPOSITORY"]
-    asset = pin.positive_id(row["id"])
+    asset = positive_id(row["id"])
     data, _ = pin.gh_read("api", "-H", "Accept: application/octet-stream",
                           f"repos/{repository}/releases/assets/{asset}")
     if len(data) != row["size"] or "sha256:" + hashlib.sha256(data).hexdigest() != row["digest"]:
@@ -127,7 +168,7 @@ def read_report_plan(tag, source, assets, name):
 
 def publication_status(kind, source):
     """Classify the exact version of a source already verified on protected dev."""
-    if not pin.SHA.fullmatch(source):
+    if not SHA.fullmatch(source):
         raise ValueError("invalid publication source")
     if kind not in ("compiler", "report"):
         raise ValueError("invalid publication kind")
@@ -169,12 +210,12 @@ def publication_status(kind, source):
 
 def recorded_parent_source(run):
     """Read the run-scoped source pin even when its current attempt has failed."""
-    artifact = pin.named_artifact(
-        [row for row in pin.run_artifacts(run) if not row["expired"]], f"generation-pin-{run}",
+    artifact = named_artifact(
+        [row for row in run_artifacts(run) if not row["expired"]], f"generation-pin-{run}",
     )
     if artifact is None:
         return None
-    identifier = pin.positive_id(artifact["id"])
+    identifier = positive_id(artifact["id"])
     repository = os.environ["GITHUB_REPOSITORY"]
     data, _ = pin.gh_read("api", f"repos/{repository}/actions/artifacts/{identifier}/zip")
     if artifact.get("digest") != "sha256:" + hashlib.sha256(data).hexdigest():
@@ -183,7 +224,7 @@ def recorded_parent_source(run):
         if archive.namelist() != ["source"] or archive.getinfo("source").file_size != 41:
             raise ValueError(f"invalid source pin archive for compiler run {run}")
         source = archive.read("source").decode().removesuffix("\n")
-    if not pin.SHA.fullmatch(source):
+    if not SHA.fullmatch(source):
         raise ValueError(f"invalid pinned source for compiler run {run}")
     return source
 
@@ -193,10 +234,10 @@ def active_compiler_runs():
     live = []
     for status in ("in_progress", "waiting"):
         for page in pin.api(
-                f"actions/workflows/{pin.COMPILER_WORKFLOW}/runs?branch=dev&status={status}&per_page=100",
+                f"actions/workflows/{COMPILER_WORKFLOW}/runs?branch=dev&status={status}&per_page=100",
                 pages=True):
             live.extend(row for row in page["workflow_runs"]
-                        if pin.compiler_origin(row) and row["status"] == status)
+                        if compiler_origin(row) and row["status"] == status)
     return sorted(live, key=lambda row: (row["run_started_at"], row["id"]), reverse=True)
 
 
@@ -204,15 +245,15 @@ def matching_parent(source, *saved_runs):
     """Find the current attempt that owns a pending source, with an optional saved run ID."""
     def read_run(run):
         row = pin.api(f"actions/runs/{run}")
-        if row.get("id") != run or not pin.compiler_origin(row):
+        if row.get("id") != run or not compiler_origin(row):
             raise ValueError(f"invalid protected compiler run {run}")
-        pin.positive_id(row["run_attempt"])
+        positive_id(row["run_attempt"])
         return row
 
-    runs = dict.fromkeys(pin.positive_id(row["id"]) for row in active_compiler_runs())
+    runs = dict.fromkeys(positive_id(row["id"]) for row in active_compiler_runs())
     for run in saved_runs:
         if run is not None:
-            runs[pin.positive_id(run)] = None
+            runs[positive_id(run)] = None
     ended = None
     for run in runs:
         read_run(run)
@@ -220,7 +261,7 @@ def matching_parent(source, *saved_runs):
             # The artifact is stable across attempts. Refresh the current attempt
             # after reading it, and let the planner verify that attempt's plan.
             row = read_run(run)
-            if row["status"] in pin.LIVE_RUN_STATES and row["conclusion"] is None:
+            if row["status"] in LIVE_RUN_STATES and row["conclusion"] is None:
                 return row
             if ended is None:
                 ended = row
@@ -256,12 +297,12 @@ def select_backlog(*, parent_run=None):
         saved = progress.get("compiler_parent") if progress else None
         saved_run = None
         if saved is not None:
-            saved_run = pin.positive_id(saved["run"])
-            pin.positive_id(saved["attempt"])
+            saved_run = positive_id(saved["run"])
+            positive_id(saved["attempt"])
         parent = matching_parent(source, saved_run, parent_run)
         if parent and parent["id"] == saved_run and parent["run_attempt"] < saved["attempt"]:
             raise ValueError(f"compiler attempt for {source} predates its persisted report plan")
-        active = parent is not None and parent["status"] in pin.LIVE_RUN_STATES and parent["conclusion"] is None
+        active = parent is not None and parent["status"] in LIVE_RUN_STATES and parent["conclusion"] is None
         reason = f"compiler-{compiler}"
         if active:
             reason = "compiler-active"
@@ -278,7 +319,7 @@ def main():
     parser.add_argument("--parent-run", type=int, help="saved compiler run ID to check for a pending report")
     result = select_backlog(parent_run=parser.parse_args().parent_run)
     if os.environ.get("GITHUB_OUTPUT"):
-        pin.outputs(**result)
+        outputs(**result)
     else:
         for name, value in result.items():
             print(f"{name}={value}")
