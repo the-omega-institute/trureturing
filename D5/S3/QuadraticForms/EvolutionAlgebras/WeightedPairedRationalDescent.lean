@@ -16,8 +16,6 @@ On each nonzero permutation corner the same normalized lift determines the
 projected automorphism up to a scalar root of unity in that corner.
 -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 
 noncomputable section
