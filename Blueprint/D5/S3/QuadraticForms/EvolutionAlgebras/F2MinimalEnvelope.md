@@ -77,3 +77,4 @@ This settles Question 5.8 and the uniqueness clause of survey Question 42 for tw
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/F2MinimalEnvelope.IsMinimalEnvelope`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/F2MinimalEnvelope.result`
 - Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/DerivationAnnihilatorObstruction](DerivationAnnihilatorObstruction.md)
+- Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/EvolutionEnvelopeBound](EvolutionEnvelopeBound.md)
