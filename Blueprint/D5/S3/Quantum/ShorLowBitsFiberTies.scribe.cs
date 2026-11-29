@@ -96,4 +96,3 @@ internal sealed class ShorLowBitsFiberTiesDocument : IScribeDocumentDefinition
         return body;
     }
 }
-

@@ -925,4 +925,3 @@ theorem shor_lowBits_adjacentFiber_absoluteTie
     (by positivity) bound aFits zFits
 
 end ShorLowBitsFiberTies
-
