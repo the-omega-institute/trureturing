@@ -73,6 +73,59 @@ jobs:
         run: |
           python3 -B tools/benchmarks/scoped_report.py plan --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
           python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+      - name: Bind the candidate and its comparison base to the same tools overlay
+        env:
+          HISTORICAL_HEAD: ${{ matrix.snapshot }}
+        run: |
+          python3 - "$RUNNER_TEMP/bench" <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+
+          def git(*args, env=None):
+              return subprocess.check_output(["git", *args], env=env)
+
+          area = Path(sys.argv[1])
+          plan = json.loads((area / "plan.json").read_bytes())
+          head = git("rev-parse", "HEAD").decode().strip()
+          base = git("rev-parse", "HEAD^1").decode().strip()
+          if head != os.environ["HISTORICAL_HEAD"] or base != plan["base"]:
+              raise ValueError("scope was planned against a different historical comparison")
+          overlay = ["Meta/tools-release.json", "Meta/FILEMAP.toml", "lean-report-inputs.json"]
+          if git("diff", "--name-only", base, head, "--", *overlay):
+              raise ValueError("historical content delta overlaps a benchmark overlay")
+          with tempfile.TemporaryDirectory() as temporary:
+              env = dict(os.environ, GIT_INDEX_FILE=str(Path(temporary) / "index"))
+              def overlay_tree(revision):
+                  git("read-tree", revision, env=env)
+                  git("add", "--", *overlay, env=env)
+                  return git("write-tree", env=env).decode().strip()
+              base_tree = overlay_tree(base)
+              candidate_tree = overlay_tree(head)
+          git("diff", "--exit-code", "--quiet", candidate_tree, "--")
+          if git("ls-files", "--others", "--exclude-standard", "-z"):
+              raise ValueError("untracked candidate contents in the historical checkout")
+          raw = ["diff-tree", "--no-commit-id", "--raw", "--no-abbrev", "--no-renames", "-r", "-z"]
+          original = git(*raw, base, head)
+          if not original or git(*raw, base_tree, candidate_tree) != original:
+              raise ValueError("historical paths, modes or blob identities differ after applying the overlay")
+          comparison = git("-c", "user.name=Benchmark", "-c", "user.email=benchmark@invalid",
+                           "commit-tree", base_tree, "-p", base, "-m", "Historical benchmark parent with candidate tools").decode().strip()
+          subprocess.run([sys.executable, "tools/scripts/workflow/ci_contract.py", "--base", comparison,
+                          "--output", str(area / "paired-paths")], check=True)
+          if (area / "paired-paths").read_bytes() != (area / "changed").read_bytes():
+              raise ValueError("paired checkout differs from the original changed-path manifest")
+          identity = dict(comparison="historical-content-with-candidate-tools", integration=os.environ["GITHUB_SHA"],
+                          historical_base=base, historical_head=head, paired_base=comparison,
+                          paired_head_tree=candidate_tree, raw_delta_sha256=hashlib.sha256(original).hexdigest())
+          (area / "comparison.json").write_text(json.dumps(identity, sort_keys=True) + "\n")
+          (area / "plan.json").write_text(json.dumps(dict(plan, base=comparison)) + "\n")
+          print(json.dumps(identity, sort_keys=True))
+          PY
       - uses: actions/cache/restore@v5
         if: steps.keys.outputs.elan_key != ''
         with:
@@ -166,6 +219,12 @@ jobs:
           BENCH_PARTIAL_ID: ${{ steps.old-partial.outputs.artifact-id }}
         run: |
           python3 -B "$RUNNER_TEMP/scoped_report.py" round --area "$RUNNER_TEMP/historical" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          path: ${{ runner.temp }}/bench/comparison.json
+          name: comparison-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v6
         if: always()
         with:
