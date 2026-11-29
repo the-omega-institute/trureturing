@@ -5,7 +5,9 @@ description: Use when asked to formalize mathematics in this repository, using D
 
 # Codex Formalization Workflow
 
-Use the common interface to compile one source on both backends. `OmegaMathlib` is the checked strict subset of pinned Mathlib. Pure Mathlib modules import Mathlib directly and omit the backend command. If an Omega consumer needs the full official API, import `OmegaBuild.Commands`, put `compile_only_with_mathlib` after the imports, and use Mathlib directly. All modules importing that consumer inherit the choice. [Two compilable examples](../../src/README.md#选择编译后端)
+Write the imports for the proof you are formalizing. A pure Mathlib D5 file or Reg consumer imports its Mathlib and project dependencies directly and omits both `OmegaBuild.Commands` and `compile_only_with_mathlib`. A D5 or Reg import can already carry an Omega dependency or a backend selection.
+
+Omega consumers use the common interface to compile one source on both backends. `OmegaMathlib` is the checked strict subset of pinned Mathlib. If an Omega consumer needs an official-only Mathlib interface and its imports have not already selected that backend, import `OmegaBuild.Commands`, put `compile_only_with_mathlib` after the imports, and use Mathlib directly. All modules importing that consumer inherit the choice. [Two compilable examples](../../src/README.md#选择编译后端)
 
 ## Install
 

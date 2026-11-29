@@ -213,6 +213,30 @@ private theorem sum_filling (f : Plaquette w → ZMod 2) :
   · intro p _ hp
     simp [filling, hp]
 
+/- Authors of projected_filling: quality-review. -/
+/-- Every occupied square has coefficient one in the projected rectangle. -/
+theorem projected_filling (q : Fin r.width × Fin r.height) :
+    projectedCoefficient r.i r.j ((r.corner r.i).val + q.1.val)
+      ((r.corner r.j).val + q.2.val) r.filling = 1 := by
+  unfold projectedCoefficient
+  have bit_mul (P : Prop) [Decidable P] (x : ZMod 2) :
+      (if P then (1 : ZMod 2) else 0) * x = if P then x else 0 := by
+    split <;> simp
+  conv_lhs =>
+    arg 2
+    intro p
+    rw [← bit_mul]
+  rw [r.sum_filling]
+  have unique (s : Fin r.width × Fin r.height) :
+      ((r.cells s).1.1 = (r.i, r.j) ∧
+        ((r.cells s).1.2 r.i).val = (r.corner r.i).val + q.1.val ∧
+        ((r.cells s).1.2 r.j).val = (r.corner r.j).val + q.2.val) ↔ s = q := by
+    change ((r.i, r.j) = (r.i, r.j) ∧
+      (r.point s.1.castSucc s.2.castSucc r.i).val = (r.corner r.i).val + q.1.val ∧
+      (r.point s.1.castSucc s.2.castSucc r.j).val = (r.corner r.j).val + q.2.val) ↔ s = q
+    simp [point, ne_of_gt r.ordered, Prod.ext_iff, Fin.ext_iff]
+  simp [unique]
+
 /-- The four sides of the rectangle, added as edge chains. Coincident sides cancel. -/
 def perimeter (e : Link w) : ZMod 2 :=
   (∑ a : Fin r.width, (linkBit (r.horizontal a 0) e +
