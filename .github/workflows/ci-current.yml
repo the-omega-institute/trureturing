@@ -299,7 +299,7 @@ jobs:
           path: ${{ runner.temp }}/current-reports
           if-no-files-found: error
       - name: Share available compiler outputs with Omega
-        if: ${{ !cancelled() && needs.omega-plan.result == 'success' && contains(fromJSON('["success","failure"]'), steps.build.outcome) }}
+        if: ${{ !cancelled() && needs.omega-plan.result == 'success' && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}
         continue-on-error: true
         uses: ./.github/actions/current-omega-products
         with:
@@ -417,7 +417,7 @@ jobs:
         if: >-
           ${{ !cancelled() && needs.omega-plan.result == 'success'
           && (needs.source.outputs.needs-lean == 'true' || steps.fallback.outputs.needs_lean == 'true')
-          && contains(fromJSON('["success","failure"]'), steps.serial.outcome) }}
+          && (steps.serial.outcome == 'success' || steps.serial.outcome == 'failure') }}
         continue-on-error: true
         uses: ./.github/actions/current-omega-products
         with:
