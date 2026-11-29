@@ -162,12 +162,9 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Data.Rat.BigOperators
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import OmegaBuild.Commands
 
 /-! The discrete parking CDFs and a counterexample to Conjecture 5.2 of
 Higuita-Diaz, López and Roldán-Correa (arXiv:2611.14718v2). -/
-
-compile_only_with_mathlib
 
 public section
 

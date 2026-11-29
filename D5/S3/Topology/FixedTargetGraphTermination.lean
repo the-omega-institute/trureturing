@@ -10,13 +10,10 @@ import D5.S3.Topology.PathContiguity
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Tactic
-import OmegaBuild.Commands
 
 /-! The finite edge-path argument in Section 24 of two-dimensional-factor-two.
 A path is indexed by its vertices, since consecutive equal vertices are allowed.
 Every face condition is checked in the given target complex. -/
-
-compile_only_with_mathlib
 
 
 namespace D5.S3.Topology.FixedTargetGraphTermination

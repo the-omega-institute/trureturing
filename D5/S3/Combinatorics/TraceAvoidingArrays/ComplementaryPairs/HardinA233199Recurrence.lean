@@ -9,9 +9,6 @@
 import D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233196Strip
 import D5.S3.Combinatorics.TraceAvoidingArrays.TransferMatrix
 import Mathlib.Tactic.FinCases
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-! OEIS A233199 revision 6, as pinned at
 https://raw.githubusercontent.com/oeis/oeisdata/d4ade8b4ca7c6ff0ac8931532918fd4f6176805e/seq/A233/A233199.seq

@@ -19,7 +19,6 @@ D5/S3/QuadraticForms/EvolutionAlgebras/NaturalBasisDerivationEquations
   sha256:7fad0934c48e63918cffd6e91ed63a10b09f6bcd2c0e0c56b54bdbf6a106b2b5
 -/
 
-import OmegaBuild.Commands
 import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -27,8 +26,6 @@ import D5.S3.QuadraticForms.EvolutionAlgebras.NaturalBasisDerivationEquations
 import D5.S3.QuadraticForms.EvolutionAlgebras.RationalHassePrinciple
 
 /-! The real graph and random-walk evolution algebras of a finite simple graph. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

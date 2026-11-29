@@ -12,13 +12,10 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Order.Preorder.Chain
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic
-import OmegaBuild.Commands
 
 /-! Bound the number of forced distinct labels supported by a single chain
 inside a ranked fiber. This is the cardinality step in the ordinary
 triangle-cone obstruction for Mosquera-Lois and Tanaka Question 6.3. -/
-
-compile_only_with_mathlib
 
 public section
 

@@ -6,10 +6,7 @@
    utility: none
    digest: Chordality from a perfect elimination order. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.EliminationForest
-
-compile_only_with_mathlib
 
 /-
 Copyright (c) 2026 Juan Pablo Traverso Gianini. All rights reserved.

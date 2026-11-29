@@ -9,9 +9,6 @@
 import D5.S3.Combinatorics.Graph.LayeredCirculation.SupplierDual
 import Mathlib.Algebra.Group.Subgroup.Lattice
 import Mathlib.Algebra.Group.Submonoid.BigOperators
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 # Cycle displacement under a change of vertex coordinates

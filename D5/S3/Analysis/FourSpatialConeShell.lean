@@ -6,7 +6,6 @@
    utility: none
    digest: Regulated cone shell squares and their position-space representation for a compact angular space mapped continuously into four-dimensional Euclidean space. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.FourSpatialMassShell
 import D5.S3.Analysis.WeightedConeProfiles
 import D5.S3.Analysis.ShellPairing
@@ -19,8 +18,6 @@ Omega original.
 Regulated cone shell squares and their position-space representation for a
 compact angular space mapped continuously into four-dimensional Euclidean space.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

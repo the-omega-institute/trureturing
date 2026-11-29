@@ -6,7 +6,6 @@
    utility: none
    digest: Transverse traceless polarization and circular binary quadrupole inspiral. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -23,8 +22,6 @@ import Mathlib.Tactic.Positivity
 
 /-! The transverse projection acts on spatial strains in three dimensions.
 The circular binary equations use the Newtonian energy and leading quadrupole flux. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -6,7 +6,6 @@
    utility: none
    digest: The complex chiral blocks of a six-dimensional Clifford module can be computed over Gaussian integers before scalar extension. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Orthogonality.OrthogonalMatrixGenerators
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
@@ -18,8 +17,6 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 The complex chiral blocks of a six-dimensional Clifford module can be computed
 over Gaussian integers before scalar extension. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

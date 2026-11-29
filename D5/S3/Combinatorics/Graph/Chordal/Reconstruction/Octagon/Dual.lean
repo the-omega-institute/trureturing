@@ -5,10 +5,7 @@
    anchors: []
    utility: none
    digest: The eight signed normal rays decompose every functional with its exact dual mass. -/
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.Octagon.Plane
-
-compile_only_with_mathlib
 
 namespace OctagonReconstruction
 

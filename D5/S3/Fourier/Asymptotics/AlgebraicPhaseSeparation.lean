@@ -8,11 +8,8 @@
 
 import Mathlib.NumberTheory.NumberField.House
 import Mathlib.Tactic.Positivity
-import OmegaBuild.Commands
 
 /-! Denominator clearing for signed products of algebraic phases. -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Fourier.Asymptotics.AlgebraicPhaseSeparation
 

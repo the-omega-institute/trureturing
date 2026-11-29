@@ -6,7 +6,6 @@
    utility: none
    digest: Kepler's class sum counts supports, with two signed vectors per support. -/
 
-import OmegaBuild.Commands
 import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Tactic.Linarith
@@ -19,8 +18,6 @@ import Mathlib.Data.Fintype.BigOperators
 The graph is a Mathlib simple graph. The twin relation compares adjacency to every vertex
 outside the pair. It relates each vertex to itself, so its quotient indexes the twin classes.
 -/
-
-compile_only_with_mathlib
 
 open Matrix
 open scoped BigOperators

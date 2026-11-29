@@ -11,11 +11,8 @@ import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
-import OmegaBuild.Commands
 
 /-! The strict-increase conjecture in OEIS A289262, revision 23. -/
-
-compile_only_with_mathlib
 
 namespace D5.S1.Recurrence.Algebraic.FloorSeries.KimberlingA289262StrictIncrease
 

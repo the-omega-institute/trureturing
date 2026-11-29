@@ -6,12 +6,9 @@
    utility: none
    digest: Finite-order Euclidean reconstruction bounds on chordal graphs. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.EuclideanChordalScalar
 import D5.S3.Combinatorics.Graph.Chordal.EuclideanChordalGaussian
 import Mathlib.MeasureTheory.Integral.Pi
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

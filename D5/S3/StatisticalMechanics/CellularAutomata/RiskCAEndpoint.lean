@@ -9,7 +9,6 @@
 import Lean.Elab.Tactic.Omega
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Fintype.EquivFin
-import OmegaBuild.Commands
 
 /-!
 # The highest active threshold in RiskCA
@@ -19,8 +18,6 @@ arXiv:2611.34784v1, §3.2 and Appendix B, Algorithm 1. The indexed transition
 through 'step' and the indicated lemmas are adapted from the author's
 MIT-licensed Lean sources at commit 67bb577bd35855cf605e4457ad8795ec0e923991.
 -/
-
-compile_only_with_mathlib
 
 /-
 MIT License

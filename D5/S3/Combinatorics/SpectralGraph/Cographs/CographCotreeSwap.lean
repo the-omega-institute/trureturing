@@ -6,7 +6,6 @@
    utility: none
    digest: Nonisomorphism and Laplacian preservation for cotree substitutions. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.SpectralGraph.NormalizedCographCotree
 import D5.S3.Combinatorics.SpectralGraph.Cographs.CographLaplacianSubstitution
 
@@ -19,8 +18,6 @@ child's isomorphism class lowers the multiplicity of the old class by one.
 
 This is the step from a changed child to its parent for issue #35187.
 -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Combinatorics.SpectralGraph.NormalizedCographCotree
 
