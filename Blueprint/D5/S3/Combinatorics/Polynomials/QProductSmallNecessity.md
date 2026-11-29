@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Polynomials/QProductSmallNecessity.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Polynomials/QProductSmallNecessity.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/connelly-2026-q-fibonomial-small-factor-necessity` (proved) by `D5/S3/Combinatorics/Polynomials/QProductSmallNecessity.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"connelly-2026-q-fibonomial-small-factor-necessity","declaration_gid":"D5/S3/Combinatorics/Polynomials/QProductSmallNecessity.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Brendan B. Connelly; Ezekiel Ito; Thomas C. Martinez; Olha Shevchenko; Kacey Yang (2026). *Unimodality of q-Fibonomial coefficients for small cases*. URL: <https://arxiv.org/html/2605.12822v1>.

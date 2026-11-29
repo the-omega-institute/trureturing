@@ -40,6 +40,9 @@ internal sealed class QProductSmallNecessityDocument : IScribeDocumentDefinition
                             + "three-factor strides follow from the same coefficient calculation. "
                             + "The uniform stride-at-most-three branch is refuted by the six-factor "
                             + "product at stride three."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("connelly-2026-q-fibonomial-small-factor-necessity"),
+                    ResolutionKind.Proved))),
         []));
 }
