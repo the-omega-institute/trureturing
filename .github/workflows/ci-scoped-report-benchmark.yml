@@ -43,7 +43,7 @@ jobs:
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
         run: |
-          if [[ -n "$REQUESTED_SHA" && "$REQUESTED_SHA" != e5feaf91badbabcaf6d83d25232ab65e7a50e8c3 ]]; then
+          if [[ -n "$REQUESTED_SHA" && "$REQUESTED_SHA" != 807ba33a0d5de51cfa227e06f9336fd157020012 ]]; then
             echo 'Unknown scoped-report candidate commit' >&2
             exit 1
           fi
