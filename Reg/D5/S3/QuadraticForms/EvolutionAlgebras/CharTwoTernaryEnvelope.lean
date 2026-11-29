@@ -28,7 +28,10 @@ namespace Minimum
 abbrev SourceProduct :=
   Σ (K : Type k) (A : Type a) (field : Field K) (group : AddCommGroup A)
     (module : @Module K A field.toSemiring group.toAddCommMonoid),
-    @Product K A field group module
+    letI := field
+    letI := group
+    letI := module
+    A →ₗ[K] A →ₗ[K] A
 
 abbrev signature : Signature := Reg.Support.UniverseSingleReadout.signature
   SourceProduct.{k,a} (fun p => p.2.1) (fun p => p.2.1)
@@ -44,7 +47,7 @@ def rejected : Realization signature.{k,a} :=
 abbrev arena : Arena where
   signature := signature.{k,a}
   Law r := ∀ {K : Type k} {A : Type a} [field : Field K] [group : AddCommGroup A]
-    [module : Module K A] [CharP K 2] (μ : Product K A),
+    [module : Module K A] [CharP K 2] (μ : A →ₗ[K] A →ₗ[K] A),
     Module.finrank K A = 3 → (∀ x y, μ x y = μ y x) →
       (∀ x, r.readout () ⟨K,A,field,group,module,μ⟩ x = 0) →
       square μ = ⊤ → MinimumEvolutionDimensionIsSix.{v} μ
@@ -64,7 +67,7 @@ private theorem coord_finrank : Module.finrank Binary.{k} Coord.{a} = 3 := by
   rw [coordEquiv.{k,a}.finrank_eq]
   simp [Binary]
 
-private def coordProduct : Product Binary.{k} Coord.{a} :=
+private def coordProduct : Coord.{a} →ₗ[Binary.{k}] Coord.{a} →ₗ[Binary.{k}] Coord.{a} :=
   LinearMap.mul Binary.{k} Coord.{a}
 
 private theorem rejected_law : ¬ arena.{v,k,a}.Law rejected := by

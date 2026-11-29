@@ -17,7 +17,8 @@ commutative $K$-algebra of evolution embedding dimension $3(3+1)/2=6$.
 An evolution algebra has a basis with zero mixed products. An evolution
 envelope is an injective multiplicative linear map into such an algebra
 whose entire product span lies in the image. This is the $n=3$,
-characteristic-two scope of the question. [Definition 3.1 and Question 3.7](https://arxiv.org/html/2609.32784v1#S3.Thmtheorem7) ·
+characteristic-two scope of the question. [CFV Definition 3.1](https://arxiv.org/html/2609.32784v1#S3.Thmtheorem1) ·
+[CFV Question 3.7](https://arxiv.org/html/2609.32784v1#S3.Thmtheorem7) ·
 [Survey Question 42](https://arxiv.org/html/2610.22248v1#Thmquestion42)
 
 ## Motivation
@@ -32,11 +33,18 @@ the symmetric multiplication decomposition correspondence.
 
 ## Gap
 
-The ternary characteristic-two result requires a lower bound over arbitrary
-fields, including imperfect fields. The bounded literature screen found the
-general upper construction and the binary special case. Publication priority
-remains unverified. Bounds in dimensions $n\ge 4$ concern separate questions.
-[Preregistered scope and literature screen](https://github.com/the-omega-institute/trureturing/issues/35602)
+The dimension-six result follows from the published formula. In any basis
+$B$ of a perfect alternating ternary algebra $A$, the three mixed products
+span $A$ by bilinearity, commutativity and vanishing basis squares. Every
+representation in Definition 3.3 expresses the mixed products in the span
+of its output vectors, so at least three output vectors are necessary.
+The unordered-pair construction in Remark 3.4 gives the matching upper
+bound $\varepsilon_B(A)\leq 3$. Hence $\varepsilon(A)=3$, and Corollary 3.6
+gives $\operatorname{edim}(A)=3+3=6$. The formalization supplies an
+independent Frobenius proof that works over arbitrary characteristic-two
+fields, including imperfect fields.
+[CFV Definition 3.3 and Remark 3.4](https://arxiv.org/html/2609.32784v1#S3.Thmtheorem3) ·
+[CFV Corollary 3.6](https://arxiv.org/html/2609.32784v1#S3.Thmtheorem6)
 
 ## Route
 
@@ -68,5 +76,10 @@ These three mixed products span $K^3$.
 
 ## Triage
 
-Theorem-level affirmative answer for dimension three over every field of
-characteristic two.
+Formalized prior result for the dimension-three characteristic-two case of
+CFV Question 3.7 and Survey Question 42.
+
+## ASSUMED-UNVERIFIED
+
+Publication priority for the independent Frobenius proof remains unverified.
+Attainment in dimensions at least four lies outside this dossier's scope.

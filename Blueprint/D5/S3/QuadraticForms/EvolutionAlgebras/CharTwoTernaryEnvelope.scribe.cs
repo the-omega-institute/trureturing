@@ -32,7 +32,7 @@ internal sealed class CharTwoTernaryEnvelopeDocument : IScribeDocumentDefinition
         var implication = new Formula.Logic(Seq(Open, hypotheses, Close),
             FormulaLogicOperator.Implies, Call("MinimumEvolutionDimensionIsSix", mu));
         return All("K", F.Id("FieldOfCharacteristicTwo"), All("A", Call("Module", k),
-            All("mu", Call("BilinearProduct", k, a), implication)));
+            All("mu", Call("LinearMap", k, a, Call("LinearMap", k, a, a)), implication)));
     }
 
     private static Formula WitnessStatement()
@@ -66,7 +66,14 @@ internal sealed class CharTwoTernaryEnvelopeDocument : IScribeDocumentDefinition
                         + "linear map into a six-dimensional evolution algebra whose whole product span lies in the image. "
                         + "It also bounds the dimension of every finite-dimensional evolution target of an injective multiplicative "
                         + "linear map from below by six, even without the product-span condition.")),
-                    Paragraph(Text("In any natural basis of the target let S send the i-th coordinate vector to the square of "
+                    Paragraph(Text("In any source basis B the three mixed products span A by bilinearity, "
+                        + "commutativity and vanishing basis squares. In Definition 3.3 of Costoya, Fernández Ouaridi "
+                        + "and Viruel, the output vectors of each epsilon_B representation must therefore span A, "
+                        + "so at least three are necessary. Their unordered-pair construction in Remark 3.4 gives "
+                        + "the matching upper bound. Thus epsilon_B is three for every B and Corollary 3.6 gives "
+                        + "evolution embedding dimension six.")),
+                    Paragraph(Text("Lean formalizes this consequence with an independent Frobenius proof. "
+                        + "In any natural basis of the target let S send the i-th coordinate vector to the square of "
                         + "the i-th basis vector. The product is S applied to the pointwise coordinate product. "
                         + "The embedding matrix has a left inverse. Entrywise Frobenius preserves that matrix identity, "
                         + "so the three squared columns are independent and lie in the kernel of S by alternation. "
@@ -88,11 +95,10 @@ internal sealed class CharTwoTernaryEnvelopeDocument : IScribeDocumentDefinition
                         + "Commutativity extends the products to both orders. In characteristic two all element "
                         + "squares vanish, and the mixed products span K cubed. "
                         + "The minimum is six, which gives n(n+1)/2 at n = 3 for each field of characteristic two. "
-                        + "This answers the indicated scope of Question 3.7 and survey Question 42. "
+                        + "This formalizes a prior consequence of the published formula for Question 3.7 "
+                        + "and Survey Question 42 in dimension three and characteristic two. The corresponding "
+                        + "dossier is Problems/costoya-fernandez-ouaridi-viruel-2026-ternary-envelope-char-two.md. "
                         + "Over the binary field the separate field-multiplication witness on F8 follows from "
                         + "the published symmetric bilinear rank of finite-field multiplication."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("costoya-fernandez-ouaridi-viruel-2026-ternary-envelope-char-two"),
-                    ResolutionKind.Proved))), []));
+                DescribeRole.Theorem)), []));
 }

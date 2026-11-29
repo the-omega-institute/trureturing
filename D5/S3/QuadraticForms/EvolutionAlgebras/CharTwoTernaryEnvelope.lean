@@ -35,7 +35,7 @@ open D5.S3.QuadraticForms.EvolutionAlgebras.DerivationAnnihilatorObstruction.Ann
   (square)
 open scoped BigOperators
 
-abbrev Product (K V : Type*) [Field K] [AddCommGroup V] [Module K V] :=
+private abbrev Product (K V : Type*) [Field K] [AddCommGroup V] [Module K V] :=
   V →ₗ[K] V →ₗ[K] V
 
 universe v k a
@@ -43,7 +43,8 @@ universe v k a
 variable {K : Type k} {A : Type a} {E : Type v} [Field K] [AddCommGroup A] [Module K A]
   [AddCommGroup E] [Module K E]
 
-def PreservesProduct (μ : Product K A) (ν : Product K E) (f : A →ₗ[K] E) : Prop :=
+def PreservesProduct (μ : A →ₗ[K] A →ₗ[K] A) (ν : E →ₗ[K] E →ₗ[K] E)
+    (f : A →ₗ[K] E) : Prop :=
   ∀ x y, f (μ x y) = ν (f x) (f y)
 
 private theorem single_mul_single_eq_zero {ι : Type*} [DecidableEq ι]
@@ -183,8 +184,9 @@ private theorem decode_mul (b : Module.Basis (Fin 3) K A) (μ : Product K A)
 
 /-- Existence of a six-dimensional evolution envelope with the entire target
 square in the image. -/
-def HasSixDimensionalEnvelope (μ : Product K A) : Prop :=
-  ∃ (ν : Product K (EnvelopeSpace K)) (f : A →ₗ[K] (EnvelopeSpace K)),
+def HasSixDimensionalEnvelope (μ : A →ₗ[K] A →ₗ[K] A) : Prop :=
+  ∃ (ν : EnvelopeSpace K →ₗ[K] EnvelopeSpace K →ₗ[K] EnvelopeSpace K)
+    (f : A →ₗ[K] (EnvelopeSpace K)),
     Module.finrank K (EnvelopeSpace K) = 6 ∧ IsEvolutionAlgebra ν ∧
     Function.Injective f ∧ PreservesProduct μ ν f ∧ square ν ≤ LinearMap.range f
 
@@ -215,10 +217,10 @@ private theorem six_dimensional_envelope
 
 /-- Six is attained by an evolution envelope and bounds all finite-dimensional
 evolution targets of injective multiplicative linear maps. -/
-def MinimumEvolutionDimensionIsSix (μ : Product K A) : Prop :=
+def MinimumEvolutionDimensionIsSix (μ : A →ₗ[K] A →ₗ[K] A) : Prop :=
   HasSixDimensionalEnvelope μ ∧
     ∀ (E : Type v) [AddCommGroup E] [Module K E] [FiniteDimensional K E]
-      (ν : Product K E) (f : A →ₗ[K] E),
+      (ν : E →ₗ[K] E →ₗ[K] E) (f : A →ₗ[K] E),
       IsEvolutionAlgebra ν → Function.Injective f → PreservesProduct μ ν f →
         6 ≤ Module.finrank K E
 
@@ -226,7 +228,7 @@ def MinimumEvolutionDimensionIsSix (μ : Product K A) : Prop :=
 evolution envelope dimension six. The lower bound also applies without the
 envelope's ideal condition. -/
 theorem minimum_evolution_dimension_eq_six [CharP K 2]
-    (μ : Product K A) (hA : Module.finrank K A = 3)
+    (μ : A →ₗ[K] A →ₗ[K] A) (hA : Module.finrank K A = 3)
     (hcomm : ∀ x y, μ x y = μ y x) (halt : ∀ x, μ x x = 0)
     (hperfect : square μ = ⊤) : MinimumEvolutionDimensionIsSix.{v} μ := by
   refine ⟨six_dimensional_envelope μ hA hcomm, ?_⟩
@@ -241,7 +243,7 @@ private def mixed (i j : Fin 3) : Triple K →ₗ[K] Triple K →ₗ[K] K :=
 
 /-- The products of the coordinate basis pairs 01, 02 and 12 are respectively
 the basis vectors 0, 1 and 2. -/
-noncomputable def ternaryProduct (K : Type*) [Field K] : Product K (Triple K) :=
+noncomputable def ternaryProduct (K : Type*) [Field K] : Triple K →ₗ[K] Triple K →ₗ[K] Triple K :=
   let b := Pi.basisFun K (Fin 3)
   (mixed 0 1).compr₂ (LinearMap.id.smulRight (b 0)) +
     (mixed 0 2).compr₂ (LinearMap.id.smulRight (b 1)) +
