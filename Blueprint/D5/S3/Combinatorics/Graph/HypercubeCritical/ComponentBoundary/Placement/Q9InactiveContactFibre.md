@@ -228,6 +228,8 @@ Translate the pure interior to zero and permute the four transverse coordinates.
 
 For the extra pair 12 and 134, the odd-neighbour equations reduce two opposite banks to a full star centre toggled by a transverse correction. A selected centre would have five free neighbours. Once it is removed, any other corrected point in the repeated neighbouring bank would have two free neighbours and three transverse neighbours. The two resulting intersection bounds contradict each of the four count profiles for this pair.
 
+For the disjoint pair 12 and 34, completing the top star on the opposite parity contradicts cubicity in the paired rows. For 123 and 1234, three equal full stars at the top force at least thirty-eight opposite points across seven rows, above the budget of thirty-three. For 12 and 1234, the cubic equations at two full stars saturate the opposite budget and force equality of two completed banks. Odd-neighbour completion is an involution on the free five-cube because each pair of distinct flips occurs twice in its square. The forced equality then contradicts the size of the completed four-leaf bank. Applying these obstructions after the transverse translation and coordinate permutation excludes monochromatic purity, with the colours interchangeable.
+
 **Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
