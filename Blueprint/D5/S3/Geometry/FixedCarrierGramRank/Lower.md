@@ -1,0 +1,99 @@
+# Saturation and the rank-four obstruction on C₆ × ℤ
+
+## Abstract
+
+Which nonzero saturated contrasts can a rank-four Gram kernel realize on C₆ × ℤ?
+
+**Definition 1.1 (The sampled Gram form).**
+
+Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Lower.gramQuadratic`
+
+*Formalization.* `D5/S3/Geometry/FixedCarrierGramRank/Lower.gramQuadratic` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any type G, take a kernel K on G with values in R, a tuple p indexed by Fin n, and coefficients a in R on the same indices. The form is the sum over i of aᵢ times the sum over j of K(pᵢ, pⱼ) aⱼ. The scalar operations required are those of an additive commutative monoid and multiplication.
+
+The empty sample gives zero. For a commutative ring, sampling one point twice with coefficients 1 and −1 also gives zero, since both rows of the sampled matrix coincide.
+
+**Theorem 1.2 (The four-point reflected Gram form).**
+
+Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Lower.reflected_gram_quadratic`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/FixedCarrierGramRank/Lower.reflected_gram_quadratic` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let K take values in a commutative ring and be invariant under adding the same element to both arguments in an additive commutative group. Every diagonal entry equals e = K(0, 0). Set x = g − h − h. On the tuple (0, g, h, g − h) with coefficients (1, −1, −c, c), the form equals 2e − (K(0, g) + K(g, 0)) − 2c((K(0, h) − K(g, h)) + (K(h, 0) − K(h, g))) + c²(2e − (K(0, x) + K(x, 0))).
+
+Translate the pairs involving g − h to collect the sixteen summands. The expansion retains both orientations of each off-diagonal pair. For a symmetric kernel with K(0, 0) = 1 it becomes 2(1 − K(0, g)) − 4c(K(0, h) − K(g, h)) + 2c²(1 − K(0, x)).
+
+Over the integers take K(x, y) equal to two on the diagonal and zero elsewhere, with g = 1 and h = 0. The factor multiplying c² is four. Replacing c² by c² + 1 changes the value at c = 0 by four.
+
+**Theorem 1.3 (The witness-level reflected contrast bound).**
+
+Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Lower.reflected_contrast_bound`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/FixedCarrierGramRank/Lower.reflected_contrast_bound` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let a symmetric, translation-invariant kernel K on an additive commutative group take values in a linearly ordered field, with K(0, 0) = 1. Write t = K(0, g), d = K(0, h) − K(g, h), and s = K(0, g − h − h). Assume the Gram form on (0, g, h, g − h) is nonnegative on (1, −1, −c, c) for each scalar c. Then d² ≤ (1 − t)(1 − s).
+
+The symmetric, normalized expansion of the four-point form gives twice the polynomial (1 − t) − 2cd + c²(1 − s). Mathlib's discrim_le_zero gives a nonpositive discriminant, including the linear case s = 1. At c = 0 nonnegativity gives t ≤ 1. If s ≥ 0, the product is at most 1 − t. If moreover d ≠ 0 and d² = 1 − t, cancellation of the positive factor d² forces s = 0. For rational Gram kernels, positivity of the sampled real matrix gives the required nonnegativity by casting the rational form into ℝ.
+
+On ℤ take the rational kernel equal to one on the diagonal and zero elsewhere. At g = 1 and h = 0 its sampled form is 2(c − 1)², with (t, d, s) = (0, 1, 0). Replacing the reflected overlap s by K(0, 0) would require 1 ≤ 0.
+
+**Theorem 1.4 (The rational phase constraint at saturation).**
+
+Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Lower.saturated_phase_constraint`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/FixedCarrierGramRank/Lower.saturated_phase_constraint` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let K be a rational Gram kernel on G = (ℤ/6ℤ) × ℤ whose finite real Gram matrices have rank at most four. If g, h in G and a nonzero rational d satisfy K(0, g) = 1 − d² and K(0, h) − K(g, h) = d, there exists a rational b with d² + 3b² = 1. The reflected zero K(0, g − h − h) = 0 follows from these hypotheses.
+
+The proof of the full row identity first uses the reflected contrast bound to force that zero. It then uses the ring expansion at c = d to show that the sampled form vanishes. Append any test point x with coefficient zero. For a positive semidefinite matrix, a vector with zero quadratic form lies in the matrix kernel. The coordinate at the appended point, using symmetry, yields K(0, x) − K(g, x) = d(K(h, x) − K(g − h, x)) for every x.
+
+The rank theorem for complete kernel rows bounds the rational row span by dimension four. Let T shift the argument by r = (2, 0). The order-three average (I + T + T²)/3 splits the row space into its fixed part and the kernel of the average. Both are nonzero. The averaged row at zero is positive there, and its difference from the original row is nonzero by strict separation at r. On the kernel, J = I + 2T satisfies J² = −3I. Taking determinants forces that kernel to have even dimension, hence dimension two.
+
+Write B for the average of K(0, ·), m for the difference K(0, ·) − B, and A = m(0) > 0. Evaluations at 0 and r determine a vector in the two-dimensional kernel of the average. In the basis given by m and Jm, translation by s has a rational phase P(s) in the algebra J² = −3. It satisfies P(s + u) = P(s)P(u), P(−s) = conjugate P(s), and Re(P(s))² + 3 Im(P(s))² = 1. In particular K(0, s) = B(s) + A Re(P(s)).
+
+The fixed part has dimension at most two, so the translates of B by 0, s and −s are linearly dependent. Evenness gives invariance under translation by 2s when the coefficients at s and −s differ. When they coincide, boundedness of B and the resulting symmetric recurrence give invariance under translation by s. Thus B is constant along the even integer shifts. The phase of (0, 2) has infinite order, since a nonzero period there would make a nondiagonal kernel entry one. Its powers are dense on the unit circle. The bounds on K along these shifts therefore give A ≤ B(s) and B(s) + A ≤ 1 for every s. A zero of K(0, s) then forces P(s) = −1.
+
+Subtracting the order-three average from the full row identity and evaluating at 0 and r gives 1 − P(g) = d(P(h) − P(g − h)). Set q = P(h). The reflected zero gives P(g − h) = −q and P(g) = −q², so 1 + q² = 2dq. The real coordinate and the unit norm give Re(q)(Re(q) − d) = 0. If Re(q) = 0, the imaginary coordinate and d ≠ 0 force Im(q) = 0, contradicting the unit norm. Hence Re(q) = d and b = Im(q) gives the claimed equation.
+
+For a contrast of 1/2, the phase equation has rational coordinates 1/2 and ±1/2. The overlap 3/4 is the corresponding saturated overlap.
+
+**Theorem 1.5 (The obstruction at overlap eight ninths and contrast one third).**
+
+Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Lower.impossible_rank_four`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/FixedCarrierGramRank/Lower.impossible_rank_four` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A rational Gram kernel on (ℤ/6ℤ) × ℤ with a uniform real Gram-rank budget of four cannot have K(0, g) = 8/9 and K(0, h) − K(g, h) = 1/3. The contrast and overlap already suffice, with no prescribed values for the individual mixed readings.
+
+These values satisfy d ≠ 0 and d² = 1 − t. Applying the saturated phase constraint gives b² = 8/27. The fraction is reduced and its numerator 8 lies strictly between the squares 4 and 9. A reduced rational square has a square numerator, so the required rational b cannot exist.
+
+## References
+
+- Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Lower.gramQuadratic`
+- Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Lower.impossible_rank_four`
+- Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Lower.reflected_contrast_bound`
+- Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Lower.reflected_gram_quadratic`
+- Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Lower.saturated_phase_constraint`
+- Dependency: [D5/S3/Geometry/FixedCarrierGramRank/Upper](Upper.md)
+- Dependency: [D5/S3/Geometry/PositiveKernels/KernelRowRank](../PositiveKernels/KernelRowRank.md)
