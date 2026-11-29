@@ -23,7 +23,8 @@ internal sealed class BinaryIcosahedralD5Document : IScribeDocumentDefinition
         "The golden half-icosians, their five Hurwitz conjugates, and commutator generation.",
         H("The binary icosahedral group over the golden integers"),
         Blocks(
-            Paragraph(Text("Use the positive real root of X squared minus X minus one. "
+            Paragraph(Text("Use GoldenInt from D5.S0.Carrier.Ring for the quaternion coefficients. "
+                + "Its distinguished generator maps to Mathlib's real golden ratio. "
                 + "Write b for the doubled coordinates in the ordered Hamilton basis and q for "
                 + "the multiplicative real realization. The first eight doubled coordinates are "
                 + "the permutations of (plus or minus 2, 0, 0, 0). The next sixteen are all "
@@ -55,10 +56,22 @@ internal sealed class BinaryIcosahedralD5Document : IScribeDocumentDefinition
                 + "s times t times inverse s times inverse t. Put d equal to its conjugate by "
                 + "the positive j unit. The two displayed products give back s and t. Their images "
                 + "therefore generate the alternating group. Normality puts c and d in the "
-                + "commutator subgroup. The derived series of each group stays at the full group."),
+                + "commutator subgroup. The alternating group also satisfies Mathlib's perfection "
+                + "theorem for at least five letters. The derived series of each group stays "
+                + "at the full group."),
             Result("abelian_hom_trivial", "Homomorphisms into abelian groups", Abelian(),
                 "A homomorphism to an abelian group kills the designated commutator c and hence "
-                + "also its conjugate d. Those two elements generate the group."))));
+                + "also its conjugate d. Those two elements generate the group."),
+            Result("binary_icosahedral_hom_to_solvable",
+                "Every map from the binary icosahedral group to a solvable group has nontrivial kernel",
+                SolvableCodomain(G),
+                "An injective homomorphism into a solvable group would make the binary icosahedral "
+                + "group solvable. Triviality of the kernel is equivalent to injectivity."),
+            Result("alternating_five_hom_to_solvable",
+                "Every map from the alternating group on five letters to a solvable group has nontrivial kernel",
+                SolvableCodomain(A5),
+                "An injective homomorphism into a solvable group would make the alternating group "
+                + "on five letters solvable. This also rules out a solvable quotient with trivial kernel."))));
 
     private static DocumentBlock.Describe Result(string name, string heading, Formula statement, string proof) =>
         Describe.Lean(DescribeId.Create(name.Replace('_', '-')),
@@ -142,4 +155,11 @@ internal sealed class BinaryIcosahedralD5Document : IScribeDocumentDefinition
         AllOf("A", Id("Type"), Seq(Instance(Call("CommGroup", Id("A"))),
             AllOf("f", Call("MonoidHom", G, Id("A")),
                 AllOf("g", G, Equal(Call("f", GElement), D(1))))));
+
+    private static Formula SolvableCodomain(Formula domain) =>
+        AllOf("S", Id("Type"), Seq(Instance(Call("Group", Id("S"))),
+            Instance(Call("IsSolvable", Id("S"))),
+            AllOf("f", Call("MonoidHom", domain, Id("S")),
+                And(Seq(Neg, Sp, Call("Injective", Id("f"))),
+                    Binary(Apply(Ker, Id("f")), Neq, Perp)))));
 }

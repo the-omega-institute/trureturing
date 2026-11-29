@@ -269,10 +269,10 @@ def generationRegistration :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["arg", "arg", "arg", "fn", "arg", "fn", "arg", "arg", "fn", "arg", "fn"]
+      path := #["arg", "arg", "arg", "fn", "arg", "fn", "arg", "arg", "fn", "arg"]
       stateBinder := 0
-      functionOperand := true
-      stateOperand := none
+      functionOperand := false
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

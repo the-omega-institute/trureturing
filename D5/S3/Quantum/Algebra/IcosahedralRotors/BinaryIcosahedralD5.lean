@@ -6,14 +6,13 @@
    utility: none
    digest: The 120 golden half-icosians form a perfect double cover of A5. -/
 
-module
-
-public import Mathlib.Algebra.QuadraticAlgebra.Basic
-public import Mathlib.Algebra.Quaternion
+import D5.S0.Carrier.Ring
+import Mathlib.Algebra.Quaternion
 import Mathlib.GroupTheory.Index
-public import Mathlib.GroupTheory.Solvable
-public import Mathlib.GroupTheory.SpecificGroups.Alternating
-public import Mathlib.NumberTheory.Real.Irrational
+import Mathlib.GroupTheory.Solvable
+import Mathlib.GroupTheory.SpecificGroups.Alternating
+import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
+import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -29,55 +28,42 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 4096
 
-public section
-
 namespace D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5
 
 open scoped commutatorElement
-
-/-- The golden quadratic integers, with generator satisfying omega squared equals omega plus one. -/
-abbrev ZPhi := QuadraticAlgebra ℤ 1 1
+open D5.S0.Carrier (GoldenInt)
 
 /-- Doubled coordinates in the Hamilton basis, in scalar, i, j, k order. -/
-abbrev Icosian := Quaternion ZPhi
-
-/-- The positive real root of X squared minus X minus one. -/
-noncomputable def phi : ℝ := (1 + Real.sqrt 5) / 2
-
-private theorem phi_mul : phi * phi = 1 + phi := by
-  unfold phi
-  nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 5 by norm_num)]
+abbrev Icosian := Quaternion GoldenInt
 
 /-- The real embedding of the golden quadratic integers. -/
-noncomputable def goldenEmbedding : ZPhi →+* ℝ :=
-  (QuadraticAlgebra.lift (a := (1 : ℤ)) (b := 1)
-    ⟨phi, by simpa using phi_mul⟩).toRingHom
-
-private theorem golden_apply (x : ZPhi) :
-    goldenEmbedding x = (x.re : ℝ) + (x.im : ℝ) * phi := by
-  change x.re • (1 : ℝ) + x.im • phi = _
-  simp [zsmul_eq_mul]
+noncomputable def goldenEmbedding : GoldenInt →+* ℝ where
+  toFun x := (x.a : ℝ) + (x.b : ℝ) * Real.goldenRatio
+  map_zero' := by simp
+  map_one' := by simp
+  map_add' x y := by
+    simp only [D5.S0.Carrier.a_add, D5.S0.Carrier.b_add, Int.cast_add]
+    ring
+  map_mul' x y := by
+    simp only [D5.S0.Carrier.a_mul, D5.S0.Carrier.b_mul, Int.cast_add, Int.cast_mul]
+    linear_combination -(x.b : ℝ) * (y.b : ℝ) * Real.goldenRatio_sq
 
 private theorem golden_injective : Function.Injective goldenEmbedding := by
   apply (injective_iff_map_eq_zero _).2
   intro x hx
-  rw [golden_apply] at hx
-  have him : x.im = 0 := by
+  change (x.a : ℝ) + (x.b : ℝ) * Real.goldenRatio = 0 at hx
+  have hb : x.b = 0 := by
     by_contra h
-    have hb : (x.im : ℝ) ≠ 0 := by exact_mod_cast h
-    have hrat : Real.sqrt 5 = ((-2 * x.re - x.im : ℤ) : ℝ) / x.im := by
-      apply (eq_div_iff hb).2
+    have hb' : (x.b : ℝ) ≠ 0 := by exact_mod_cast h
+    have hrat : Real.goldenRatio = ((-x.a : ℤ) : ℝ) / x.b := by
+      apply (eq_div_iff hb').2
       push_cast
-      unfold phi at hx
-      linarith only [show (x.re : ℝ) + (x.im : ℝ) * ((1 + Real.sqrt 5) / 2) = 0 from hx,
-        show (x.im : ℝ) * ((1 + Real.sqrt 5) / 2) =
-          (x.im : ℝ) / 2 + Real.sqrt 5 * (x.im : ℝ) / 2 by ring]
-    exact ((Nat.Prime.irrational_sqrt (by decide : Nat.Prime 5)).ne_rational
-      (-2 * x.re - x.im) x.im) hrat
-  have hre : x.re = 0 := by
-    rw [him, Int.cast_zero, zero_mul, add_zero] at hx
+      linear_combination hx
+    exact (Real.goldenRatio_irrational.ne_rational (-x.a) x.b) hrat
+  have ha : x.a = 0 := by
+    rw [hb, Int.cast_zero, zero_mul, add_zero] at hx
     exact_mod_cast hx
-  exact QuadraticAlgebra.ext hre him
+  exact GoldenInt.ext ha hb
 
 /-- Convert the doubled coefficients to real quaternion coordinates. -/
 noncomputable def Icosian.toQuaternion (q : Icosian) : Quaternion ℝ :=
@@ -126,9 +112,9 @@ private instance : DecidableEq Icosian := fun q r =>
     (q.re = r.re ∧ q.imI = r.imI ∧ q.imJ = r.imJ ∧ q.imK = r.imK)
     QuaternionAlgebra.ext_iff.symm
 
-private def pack (p : Fin 4 → ZPhi) : Icosian := ⟨p 0, p 1, p 2, p 3⟩
+private def pack (p : Fin 4 → GoldenInt) : Icosian := ⟨p 0, p 1, p 2, p 3⟩
 
-private def signed (b : Bool) (a : ZPhi) : ZPhi := if b then -a else a
+private def signed (b : Bool) (a : GoldenInt) : GoldenInt := if b then -a else a
 
 /-- Coordinate orders of the even permutations of four places. -/
 private def evenOrders : List (Fin 4 × Fin 4 × Fin 4 × Fin 4) :=
@@ -144,7 +130,7 @@ private def points : List Icosian :=
     pack (fun j => signed (n.testBit (3 - j.val)) 1)
   let golden := evenOrders.flatMap fun (a, b, c, d) =>
     (List.range 8).map fun n =>
-      let p : Fin 4 → ZPhi := ![0, signed (n.testBit 2) 1,
+      let p : Fin 4 → GoldenInt := ![0, signed (n.testBit 2) 1,
         signed (n.testBit 1) ⟨-1, 1⟩, signed (n.testBit 0) ⟨0, 1⟩]
       ⟨p a, p b, p c, p d⟩
   axes ++ corners ++ golden
@@ -152,7 +138,7 @@ private def points : List Icosian :=
 private theorem points_length : points.length = 120 := by decide
 
 /-- An index into the ordered families of 8, 16 and 96 golden half-icosians. -/
-@[expose] def BinaryIcosahedral := Fin 120
+def BinaryIcosahedral := Fin 120
 
 instance : DecidableEq BinaryIcosahedral := inferInstanceAs (DecidableEq (Fin 120))
 
@@ -293,7 +279,7 @@ private theorem inverse_certificate (g : BinaryIcosahedral) :
   exact cert g
 
 private theorem realPoint_one : realPoint scalarOne = 1 := by
-  have htwo : goldenEmbedding (2 : ZPhi) = 2 := map_ofNat goldenEmbedding 2
+  have htwo : goldenEmbedding (2 : GoldenInt) = 2 := map_ofNat goldenEmbedding 2
   ext <;> norm_num [realPoint, Icosian.toQuaternion, htwo,
     show doubled scalarOne = ⟨2, 0, 0, 0⟩ by decide]
 
@@ -339,7 +325,7 @@ private theorem product_inverse_left (a : BinaryIcosahedral) :
     simp only [product, realPoint_mul, realPoint_inverse, Quaternion.star_mul_self, realPoint_norm,
       realPoint_one, Quaternion.coe_one])
 
-@[no_expose] instance : Group BinaryIcosahedral where
+instance : Group BinaryIcosahedral where
   one := scalarOne
   mul := product
   inv := inverse
@@ -689,10 +675,6 @@ private theorem perfect_binary : commutator BinaryIcosahedral = ⊤ := by
   · exact hc
   · exact (inferInstance : (commutator BinaryIcosahedral).Normal).conj_mem _ hc jUnit
 
-private theorem perfect_alternating : commutator (alternatingGroup (Fin 5)) = ⊤ := by
-  rw [← map_commutator_of_surjective pi_surjective, perfect_binary,
-    Subgroup.map_top_of_surjective π pi_surjective]
-
 private theorem nonsolvable_of_perfect {G : Type*} [Group G] [Nontrivial G]
     (h : commutator G = ⊤) : ¬ Group.IsSolvable G := by
   intro hs
@@ -705,7 +687,7 @@ private theorem nonsolvable_of_perfect {G : Type*} [Group G] [Nontrivial G]
   exact top_ne_bot ((hd n).symm.trans hn)
 
 private theorem quaternion_neg_one : toQuaternion minusOne = -1 := by
-  have htwo : goldenEmbedding (2 : ZPhi) = 2 := map_ofNat goldenEmbedding 2
+  have htwo : goldenEmbedding (2 : GoldenInt) = 2 := map_ofNat goldenEmbedding 2
   change realPoint minusOne = (-1 : Quaternion ℝ)
   ext <;> norm_num [realPoint, Icosian.toQuaternion, htwo,
     show doubled minusOne = ⟨-2, 0, 0, 0⟩ by decide]
@@ -723,9 +705,9 @@ theorem commutator_generation_and_perfection :
     apply Fintype.one_lt_card_iff_nontrivial.1
     rw [card_alternatingGroup]
     decide
+  have hA5 := commutator_alternatingGroup_eq_top (α := Fin 5) (by rw [Nat.card_fin])
   exact ⟨commutator_words.1, commutator_words.2, pair_top, pair_top_A5,
-    perfect_binary, perfect_alternating, nonsolvable_of_perfect perfect_binary,
-    nonsolvable_of_perfect perfect_alternating⟩
+    perfect_binary, hA5, nonsolvable_of_perfect perfect_binary, nonsolvable_of_perfect hA5⟩
 
 /-- Every homomorphism to an abelian group sends all half-icosians to the identity. -/
 theorem abelian_hom_trivial {A : Type*} [CommGroup A] (f : BinaryIcosahedral →* A)
@@ -744,9 +726,30 @@ theorem abelian_hom_trivial {A : Type*} [CommGroup A] (f : BinaryIcosahedral →
   rw [pair_top] at hle
   exact hle (Subgroup.mem_top g)
 
+/-- Every homomorphism from the binary icosahedral group to a solvable group has nontrivial kernel. -/
+theorem binary_icosahedral_hom_to_solvable {S : Type*} [Group S] [Group.IsSolvable S]
+    (f : BinaryIcosahedral →* S) : ¬ Function.Injective f ∧ f.ker ≠ ⊥ := by
+  have h : ¬ Function.Injective f := fun hf =>
+    commutator_generation_and_perfection.2.2.2.2.2.2.1
+      (Group.isSolvable_of_isSolvable_injective (f := f) hf)
+  exact ⟨h, fun hk => h ((MonoidHom.ker_eq_bot_iff f).1 hk)⟩
+
+/-- Every homomorphism from the alternating group on five letters to a solvable group has nontrivial kernel. -/
+theorem alternating_five_hom_to_solvable {S : Type*} [Group S] [Group.IsSolvable S]
+    (f : alternatingGroup (Fin 5) →* S) : ¬ Function.Injective f ∧ f.ker ≠ ⊥ := by
+  have h : ¬ Function.Injective f := fun hf =>
+    commutator_generation_and_perfection.2.2.2.2.2.2.2
+      (Group.isSolvable_of_isSolvable_injective (f := f) hf)
+  exact ⟨h, fun hk => h ((MonoidHom.ker_eq_bot_iff f).1 hk)⟩
+
 example : doubled s = ⟨⟨0, 1⟩, ⟨-1, 1⟩, 1, 0⟩ := by decide
 example : (1 : BinaryIcosahedral) ≠ minusOne := by decide
 example : toQuaternion minusOne = -1 := quaternion_neg_one
 example : π s ≠ 1 := by decide
+example (f : BinaryIcosahedral →* Multiplicative ℤ) : f s = 1 := abelian_hom_trivial f s
+example (f : BinaryIcosahedral →* Multiplicative ℤ) : ¬ Function.Injective f :=
+  (binary_icosahedral_hom_to_solvable f).1
+example (f : alternatingGroup (Fin 5) →* Multiplicative ℤ) : f.ker ≠ ⊥ :=
+  (alternating_five_hom_to_solvable f).2
 
 end D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5
