@@ -1,7 +1,7 @@
 /- GID: D5/S3/QuadraticForms/EvolutionAlgebras/SymmetricMultilinearAlgorithm
    generality: G
    mirror-B: D5/B/S3/QuadraticForms/EvolutionAlgebras/SymmetricMultilinearAlgorithm
-   mirror-E: none(waiver:abstract-symbolic-claim)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Evaluation-span criteria for finite symmetric multilinear algorithms over fields. -/
