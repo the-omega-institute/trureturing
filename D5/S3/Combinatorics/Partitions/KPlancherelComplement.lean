@@ -599,6 +599,128 @@ private theorem digit_max_iff_of_edge {k : ℕ} (m : Reduced k) (i : Fin k)
         ← hbval, Nat.add_right_cancel_iff, Nat.add_assoc] using
         ih (tailReduced m) i b hlt' et
 
+private theorem rotated_filter {α : Type*} {l t : List α}
+    (h : l ~r t) (f : α → Bool) : l.filter f ~r t.filter f := by
+  obtain ⟨n, rfl⟩ := h
+  let p := l.take (n % l.length)
+  let q := l.drop (n % l.length)
+  have hpq : p ++ q = l := List.take_append_drop _ _
+  have hrot : l.rotate n = q ++ p := List.rotate_eq_drop_append_take_mod
+  rw [hrot, ← hpq, List.filter_append, List.filter_append]
+  exact List.isRotated_append
+
+/-- Read a digit from any representative of the insertion cycle that starts at
+the smaller of two successive ranks. Only the intervening larger ranks count. -/
+private theorem cycleWord_count_arc (k : ℕ) (m : Reduced k) (i : Fin k)
+    (p q : List (Fin (k + 1)))
+    (h : cycleWord k m ~r (i.castSucc :: p ++ i.succ :: q)) :
+    (p.countP fun x => decide (i.succ < x)) = (m i).val := by
+  induction k with
+  | zero => exact i.elim0
+  | succ k ih =>
+    revert p q h
+    refine Fin.cases ?_ (fun i => ?_) i
+    · intro p q h
+      let l := (cycleWord k (tailReduced m)).map Fin.succ
+      let d := (m 0).val
+      let n := k + 1
+      let r := l.rotate (n - d)
+      have hl : l.length = n := by simp [l, n, cycleWord_length]
+      have hr : r.length = n := by simp [r, hl]
+      have hd : d < n := by simpa [d, n] using (m 0).isLt
+      change (0 :: r) ~r (0 :: (p ++ (1 : Fin (k + 2)) :: q)) at h
+      have hnd : (0 :: r).Nodup := cycleWord_nodup _ _
+      have he := eq_of_rotated_cons hnd h
+      have hpn : p.length < n := by
+        have hh := congrArg List.length he
+        simp [hr] at hh
+        omega
+      have hpget : r[p.length]'(by omega) = (1 : Fin (k + 2)) := by
+        have hpq : (p ++ (1 : Fin (k + 2)) :: q)[p.length]'(by simp) = 1 := by
+          simp
+        exact (List.getElem_of_eq he (by omega)).trans hpq
+      have hhead : l[0]'(by omega) = (1 : Fin (k + 2)) := by
+        obtain ⟨t, ht⟩ := cycleWord_head k (tailReduced m)
+        simp [l, ht]
+      have hlnd : l.Nodup := (cycleWord_nodup k _).map (Fin.succ_injective _)
+      have hidx : (p.length + (n - d)) % n = 0 := by
+        have heq : l[(p.length + (n - d)) % l.length]'(Nat.mod_lt _ (by omega)) =
+            l[0]'(by omega) := by
+          calc
+            _ = r[p.length]'(by omega) :=
+              (List.getElem_rotate l (n - d) _ (by simp [hl, hpn])).symm
+            _ = _ := hpget.trans hhead.symm
+        simpa only [hl] using hlnd.getElem_inj_iff.mp heq
+      have hval : p.length = d := by
+        by_cases hp : d ≤ p.length
+        · have heq : p.length + (n - d) = p.length - d + n := by omega
+          rw [heq, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at hidx
+          omega
+        · rw [Nat.mod_eq_of_lt (by omega)] at hidx
+          omega
+      change (p.countP fun x => decide ((1 : Fin (k + 2)) < x)) = d
+      rw [← hval, List.countP_eq_length]
+      intro x hx
+      have hn0 : (0 : Fin (k + 2)) ∉ p ++ (1 : Fin (k + 2)) :: q :=
+        he ▸ (List.nodup_cons.mp hnd).1
+      have hn1 : (1 : Fin (k + 2)) ∉ p := by
+        intro hmem
+        have hn : (p ++ (1 : Fin (k + 2)) :: q).Nodup :=
+          he ▸ (List.nodup_cons.mp hnd).2
+        exact (List.nodup_append.mp hn).2.2 _ hmem _ (by simp) rfl
+      apply decide_eq_true
+      have hx0 : x ≠ 0 := fun hz => hn0 (List.mem_append_left _ (hz ▸ hx))
+      have hx1 : x ≠ 1 := fun hz => hn1 (hz ▸ hx)
+      exact Fin.lt_def.mpr (by
+        have h0 : x.val ≠ 0 := fun hh => hx0 (Fin.ext hh)
+        have h1 : x.val ≠ 1 := fun hh => hx1 (Fin.ext (by simp [hh]))
+        simp
+        omega)
+    · intro p q h
+      let larger := (cycleWord k (tailReduced m)).map Fin.succ
+      let r := larger.rotate (k + 1 - (m 0).val)
+      let keep (x : Fin (k + 2)) := decide (x ≠ 0)
+      let lower : Fin (k + 2) → Fin (k + 1) := Fin.cases 0 id
+      have hr : r.filter keep = r := by
+        apply List.filter_eq_self.mpr
+        intro x hx
+        have hx' : x ∈ larger := List.mem_rotate.mp hx
+        obtain ⟨z, _, rfl⟩ := List.mem_map.mp hx'
+        exact decide_eq_true (Fin.succ_ne_zero z)
+      have hi (x : Fin (k + 1)) : lower x.succ = x := by simp [lower]
+      have ha : (i.succ.castSucc : Fin (k + 2)) = i.castSucc.succ := rfl
+      have hkeepa : keep i.succ.castSucc = true := by rw [ha]; simp [keep]
+      have hkeepb : keep i.succ.succ = true := by simp [keep]
+      have hfilter := rotated_filter h keep
+      change ((0 :: r).filter keep) ~r ((i.succ.castSucc :: p ++ i.succ.succ :: q).filter keep)
+        at hfilter
+      simp only [List.filter_cons, List.filter_append, hkeepa, hkeepb,
+        keep, decide_false, ne_eq, not_true_eq_false, Bool.false_eq_true, ite_false,
+        ite_true, hr] at hfilter
+      have hfilter' : r ~r (i.succ.castSucc :: p.filter keep ++ i.succ.succ :: q.filter keep) :=
+        hfilter
+      have hrotate : larger ~r r := ⟨_, rfl⟩
+      have hsmall := (hrotate.trans hfilter').map lower
+      have hleft : larger.map lower = cycleWord k (tailReduced m) := by
+        rw [List.map_map]
+        simp [Function.comp_def, hi]
+      simp only [hleft, List.map_cons, List.map_append, ha, hi] at hsmall
+      have hIH := ih (tailReduced m) i ((p.filter keep).map lower) ((q.filter keep).map lower) hsmall
+      rw [List.countP_map, List.countP_filter] at hIH
+      change _ = (m i.succ).val
+      rw [← show (tailReduced m i).val = (m i.succ).val from rfl, ← hIH]
+      apply List.countP_congr
+      intro x hx
+      refine Fin.cases ?_ (fun y => ?_) x
+      · simp [keep, lower]
+      · have hlt : i.succ < y ↔ i.succ.succ < y.succ := by
+          simp only [Fin.lt_def, Fin.val_succ, Nat.add_lt_add_iff_right]
+        change decide (i.succ.succ < y.succ) = true ↔
+          ((decide (i.succ < lower y.succ) && keep y.succ) = true)
+        have hv : keep y.succ = true := decide_eq_true (Fin.succ_ne_zero y)
+        rw [hi, hv, Bool.and_true]
+        simpa only [decide_eq_true_eq] using hlt.symm
+
 end ReducedCycle
 
 section FiniteKernel
@@ -1495,6 +1617,124 @@ private theorem rowMultiplicity_mod (κ : YoungDiagram) (core : IsCore k κ)
   rw [hfull, hlabels, Nat.mul_add_mod, Nat.mod_eq_of_lt harc_lt, harc]
   rfl
 
+
+private def residueWord (e : Equiv.Perm (Fin (k + 1))) : List (Fin (k + 1)) :=
+  (List.finRange (k + 1)).map e.symm
+
+private theorem residueWord_nodup (e : Equiv.Perm (Fin (k + 1))) :
+    (residueWord e).Nodup :=
+  (List.nodup_finRange _).map e.symm.injective
+
+/-- The cyclic insertion digits of a bounded diagram are the open arcs of
+its native ranked abacus minima. -/
+private theorem reducedCycle_eq_residueWord (κ : YoungDiagram) (core : IsCore k κ)
+    (m : Multiplicities k) (hm : boundedRows k κ = rows m) :
+    reducedCycle (reduce m) = (residueWord (rankedRunner κ k core)).formPerm := by
+  classical
+  let e := rankedRunner κ k core
+  let w := residueWord e
+  have hn : w.Nodup := residueWord_nodup e
+  have hall (l : Fin (k + 1)) : l ∈ w := by
+    exact List.mem_map.mpr ⟨e l, List.mem_finRange _, e.symm_apply_apply _⟩
+  obtain ⟨μ, hμ⟩ := cycleWord_represents k w hn hall
+  suffices he : reduce m = μ by
+    rw [he, reducedCycle, List.formPerm_eq_of_isRotated (cycleWord_nodup _ _) hμ]
+  funext i
+  apply Fin.ext
+  let a := i.castSucc
+  let b := i.succ
+  let shift := (e a).val
+  let t := w.rotate shift
+  let distance (l : Fin (k + 1)) : ℤ := ((e l).val - (e a).val : ℤ) % (k + 1 : ℤ)
+  have ht : t.length = k + 1 := by simp [t, w, residueWord]
+  have hget (n : ℕ) (hn : n < t.length) (l : Fin (k + 1)) :
+      t[n]'hn = l ↔ (n : ℤ) = distance l := by
+    have hval : ((e (t[n]'hn)).val : ℤ) = ((n : ℤ) + shift) % (k + 1 : ℤ) := by
+      simp only [t, List.getElem_rotate, w, residueWord, List.length_map,
+        List.length_finRange, List.getElem_map, List.getElem_finRange, Equiv.apply_symm_apply, Fin.val_cast]
+      rw [Int.natCast_mod, Int.natCast_add]
+      rfl
+    constructor
+    · intro he
+      rw [he] at hval
+      dsimp only [distance]
+      rw [hval]
+      change (n : ℤ) = (((n : ℤ) + shift) % (k + 1 : ℤ) - shift) % (k + 1 : ℤ)
+      rw [Int.emod_sub_emod, Int.add_sub_cancel]
+      exact (Int.emod_eq_of_lt (by omega) (by omega)).symm
+    · intro he
+      apply e.injective
+      apply Fin.ext
+      have hr : ((n : ℤ) + shift) % (k + 1 : ℤ) = (e l).val := by
+        rw [he]
+        change ((((e l).val : ℤ) - shift) % (k + 1 : ℤ) + shift) % (k + 1 : ℤ) = _
+        rw [Int.emod_add_emod, Int.sub_add_cancel]
+        exact Int.emod_eq_of_lt (by omega) (by have := (e l).isLt; omega)
+      exact_mod_cast hval.trans hr
+  have hhead : t[0]'(by omega) = a := (hget 0 (by omega) a).mpr (by simp [distance])
+  have ha : a ≠ b := by
+    intro he
+    have h := congrArg Fin.val he
+    simp [a, b] at h
+  have htb : b ∈ t := List.mem_rotate.mpr (hall b)
+  obtain ⟨tail, htail⟩ : ∃ tail, t = a :: tail := by
+    cases h : t with
+    | nil => simp [h] at ht
+    | cons x tail =>
+      have hxa : x = a := (List.getElem_of_eq h (by omega)).symm.trans hhead
+      exact ⟨tail, congrArg (fun n => n :: tail) hxa⟩
+  have hb : b ∈ tail := by
+    rw [htail, List.mem_cons] at htb
+    exact htb.resolve_left ha.symm
+  obtain ⟨p, q, hpq⟩ := List.append_of_mem hb
+  let split := a :: p ++ b :: q
+  have hsplit : t = split := htail.trans (congrArg (List.cons a) hpq)
+  have hsplitlen : split.length = k + 1 := hsplit ▸ ht
+  have hindex : p.length + 1 < t.length := by
+    have h := congrArg List.length hsplit
+    simp [split] at h
+    omega
+  have hgetb : t[p.length + 1]'hindex = b := by
+    have he := List.getElem_of_eq hsplit hindex
+    exact he.trans (by simp [split])
+  have hdistb : ((p.length + 1 : ℕ) : ℤ) = distance b := (hget _ hindex b).mp hgetb
+  have hbetween (l : Fin (k + 1)) :
+      l ∈ p ↔ 0 < distance l ∧ distance l < distance b := by
+    constructor
+    · intro hl
+      obtain ⟨n, hn, hnl⟩ := List.mem_iff_getElem.mp hl
+      have hlt : n + 1 < t.length := by omega
+      have he := List.getElem_of_eq hsplit hlt
+      have hh : t[n + 1]'hlt = l :=
+        he.trans (by simpa [split, List.getElem_append_left hn] using hnl)
+      have hd := (hget _ hlt l).mp hh
+      omega
+    · rintro ⟨h₀, hb⟩
+      have hcast : ((distance l).toNat : ℤ) = distance l := Int.toNat_of_nonneg h₀.le
+      let n := (distance l).toNat - 1
+      have hn : n < p.length := by dsimp [n]; omega
+      have hlt : n + 1 < t.length := by omega
+      have hd : ((n + 1 : ℕ) : ℤ) = distance l := by dsimp [n]; omega
+      have he := List.getElem_of_eq hsplit hlt
+      have hl := (hget _ hlt l).mpr hd
+      exact List.mem_iff_getElem.mpr ⟨n, hn,
+        by simpa [split, List.getElem_append_left hn] using he.symm.trans hl⟩
+  have hpc : p.Nodup := by
+    have hh : t.Nodup := List.nodup_rotate.mpr hn
+    rw [hsplit] at hh
+    exact (List.nodup_append.mp (List.nodup_cons.mp hh).2).1
+  have hdigit := cycleWord_count_arc k μ i p q (hμ.trans ⟨shift, hsplit⟩)
+  rw [← hdigit, List.countP_eq_length_filter]
+  rw [← List.toFinset_card_of_nodup (hpc.filter _)]
+  have hset : (p.filter fun l => decide (b < l)).toFinset =
+      Finset.univ.filter fun l => b < l ∧ 0 < distance l ∧ distance l < distance b := by
+    ext l
+    simp only [List.mem_toFinset, List.mem_filter, decide_eq_true_eq, Finset.mem_filter,
+      Finset.mem_univ, true_and, hbetween]
+    tauto
+  rw [hset]
+  exact rowMultiplicity_mod κ core m hm i
+
 private def content (c : ℕ × ℕ) : ℤ := (c.2 : ℤ) - c.1
 
 private theorem consecutive_residue_ne (k : ℕ) (hk : 0 < k) (x : ℤ) :
@@ -2204,6 +2444,114 @@ private noncomputable def projectedColumns (m μ : Reduced k) : Finset (Fin k) :
   classical
   exact (weakCoverColumns (liftReduced m)).filter fun i =>
     reduce (rawColumnTarget (liftReduced m) i) = μ
+
+/-- Successive residues in the native abacus give successive entries of the
+residue word, including the wrap from the last runner to the first. -/
+private theorem residueWord_formPerm_apply (e : Equiv.Perm (Fin (k + 1)))
+    (l : Fin (k + 1)) :
+    (residueWord e).formPerm l = e.symm (runner k ((e l).val + 1)) := by
+  let w := residueWord e
+  have hw : w.length = k + 1 := by simp [w, residueWord]
+  have hi : (e l).val < w.length := by rw [hw]; exact (e l).isLt
+  have hget (i : ℕ) (hlt : i < w.length) :
+      w[i]'hlt = e.symm ⟨i, hw ▸ hlt⟩ := by
+    simp [w, residueWord]
+  have hl : w[(e l).val]'hi = l := (hget _ hi).trans (e.symm_apply_apply l)
+  change w.formPerm l = _
+  calc
+    w.formPerm l = w.formPerm (w[(e l).val]'hi) := congrArg w.formPerm hl.symm
+    _ = e.symm (runner k ((e l).val + 1)) := by
+      rw [List.formPerm_apply_getElem w (residueWord_nodup e), hget]
+      apply congrArg e.symm
+      apply Fin.ext
+      apply Int.ofNat_inj.mp
+      change (((((e l).val + 1) % w.length) : ℕ) : ℤ) =
+        ((runner k ((e l).val + 1)).val : ℤ)
+      rw [hw, runner_val, Int.natCast_mod, Int.natCast_add, Int.natCast_one]
+      rfl
+
+private theorem residueWord_exchange (e : Equiv.Perm (Fin (k + 1))) (a b : Fin (k + 1)) :
+    (residueWord (e.trans (Equiv.swap (e a) (e b)))).formPerm =
+      exchange (residueWord e).formPerm a b := by
+  classical
+  have hswap (l : Fin (k + 1)) :
+      Equiv.swap (e a) (e b) (e l) = e (Equiv.swap a b l) := by
+    by_cases ha : l = a
+    · subst l
+      simp
+    · by_cases hb : l = b
+      · subst l
+        simp
+      · rw [Equiv.swap_apply_of_ne_of_ne (e.injective.ne ha) (e.injective.ne hb),
+          Equiv.swap_apply_of_ne_of_ne ha hb]
+  apply Equiv.ext
+  intro l
+  rw [residueWord_formPerm_apply]
+  simp only [exchange, Equiv.permCongr_apply, Equiv.symm_swap]
+  rw [residueWord_formPerm_apply]
+  have he : e.trans (Equiv.swap (e a) (e b)) = (Equiv.swap a b).trans e :=
+    Equiv.ext hswap
+  simp only [he, Equiv.trans_apply, Equiv.symm_trans_apply, Equiv.symm_swap]
+
+private theorem residueWord_predecessor (e : Equiv.Perm (Fin (k + 1)))
+    {a b : Fin (k + 1)} (h : e b = runner k (((e a).val : ℤ) - 1)) :
+    (residueWord e).formPerm b = a := by
+  rw [residueWord_formPerm_apply, e.symm_apply_eq, h]
+  apply Fin.ext
+  apply Int.ofNat_inj.mp
+  rw [runner_val, runner_val, Int.emod_add_emod,
+    show ((e a).val : ℤ) - 1 + 1 = (e a).val by omega]
+  exact Int.emod_eq_of_lt (by omega) (by have := (e a).isLt; omega)
+
+private theorem rows_injective : Function.Injective (@rows k) := by
+  intro m n h
+  funext i
+  rw [← count_rows m i, ← count_rows n i, h]
+
+private theorem rawColumnTarget_injective (m : Multiplicities k) :
+    Function.Injective (rawColumnTarget m) := by
+  intro i j h
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with hlt | hlt
+  · have he := congrFun h j
+    have hnot : j.val + 1 ≠ i.val := by
+      have := Fin.lt_def.mp hlt
+      omega
+    simp [rawColumnTarget, Ne.symm hne, hnot] at he
+  · have he := congrFun h i
+    have hnot : i.val + 1 ≠ j.val := by
+      have := Fin.lt_def.mp hlt
+      omega
+    simp [rawColumnTarget, hne, hnot] at he
+
+/-- Every projected native cover supplies its labelled edge in the same column.
+Distinct columns keep their own labels even when their reduced targets coincide. -/
+private theorem labelledMove_of_mem_projectedColumns (m μ : Reduced k) (i : Fin k)
+    (h : i ∈ projectedColumns m μ) :
+    LabelledMove (reducedCycle m) (reducedCycle μ)
+      i.castSucc ((reducedCycle m).symm i.castSucc) := by
+  classical
+  obtain ⟨hcol, hred⟩ := Finset.mem_filter.mp h
+  obtain ⟨_, hcover⟩ := (Finset.mem_filter.mp hcol).2
+  obtain ⟨κ, τ, core, core', hm, hτ, hlt, residue, same⟩ := hcover
+  obtain ⟨col, _, htarget, j, hlt', hadj, hswap⟩ :=
+    sameResidue_rawColumnTarget κ τ (Nat.zero_lt_of_lt i.isLt) core core' hlt residue same hm
+  have hi : col = i := rawColumnTarget_injective _
+    (rows_injective (htarget.symm.trans hτ))
+  subst col
+  have hs := reducedCycle_eq_residueWord κ core (liftReduced m) hm
+  have ht := reducedCycle_eq_residueWord τ core' _ hτ
+  have hreduce : reduce (liftReduced m) = m := by
+    funext l
+    exact Fin.ext (Nat.mod_eq_of_lt (m l).isLt)
+  rw [hreduce] at hs
+  rw [hred] at ht
+  have hpred : reducedCycle m j = i.castSucc := hs.symm ▸ residueWord_predecessor _ hadj
+  have hj : (reducedCycle m).symm i.castSucc = j :=
+    ((reducedCycle m).symm_apply_eq).mpr hpred.symm
+  rw [hj]
+  refine ⟨hlt', hpred, ?_⟩
+  rw [ht, hs, hswap, residueWord_exchange]
 
 /-- The projected probability adds every raw weak cover in the target fibre. -/
 noncomputable def sourceTransition (m μ : Reduced k) : ℚ :=
