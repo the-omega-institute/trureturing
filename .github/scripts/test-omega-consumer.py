@@ -33,14 +33,24 @@ class ConsumerTests(unittest.TestCase):
                 self.assertEqual(consumer.select(self.graph, self.eligible, [path]),
                                  ["D5.Direct", "D5.Inherited", "Reg.Observation", "Trureturing"])
 
-    def test_only_affected_reg_modules_on_reg_pin_change(self):
-        self.assertEqual(consumer.select(self.graph, self.eligible, ["Reg/lake-manifest.json"]),
-                         ["Reg.Observation", "Reg.Separate"])
+    def test_check_only_changes_leave_the_matrix_empty(self):
+        paths = ["Meta/tools-release.json", ".github/workflows/ci-omega-batch.yml",
+                 ".github/workflows/ci-current.yml", "src/D5Checks/portable.py",
+                 ".github/scripts/compiler-release-coordinator.py", "Meta/ci-units.json"]
+        contract, _ = load(consumer.ROOT)
+        for purpose in ("pull-request", "push"):
+            self.assertFalse(selection(contract, paths, purpose)["hits"]["omega-consumer"])
+        with patch.object(consumer, "read_changed", return_value=paths), \
+             patch.object(consumer, "portable_adapter") as adapter:
+            self.assertEqual(consumer.discover(Path("paths"))[0], {"consumers": [], "verify_release": False})
+            adapter.assert_not_called()
+        self.assertEqual(consumer.select(self.graph, self.eligible, [*paths, "Reg/Observation.lean"]),
+                         ["Reg.Observation"])
 
-    def test_package_pin_and_adapter_changes_select_all_consumer_roots(self):
-        expected = ["D5.Direct", "D5.Independent", "D5.Inherited", "Reg.Observation", "Reg.Separate", "Trureturing"]
-        for paths in (None, ["lake-manifest.json"], ["src/D5Checks/portable.py"]):
-            self.assertEqual(consumer.select(self.graph, self.eligible, paths), expected)
+    def test_full_local_check_and_independent_module(self):
+        self.assertEqual(consumer.select(self.graph, self.eligible, None),
+                         ["D5.Direct", "D5.Independent", "D5.Inherited", "Reg.Observation", "Reg.Separate", "Trureturing"])
+        self.assertEqual(consumer.select(self.graph, self.eligible, ["D5/Unrelated.lean"]), [])
 
     def test_pinned_module_changes_follow_all_three_backend_graphs(self):
         changed = Path("pin-paths")
@@ -54,7 +64,7 @@ class ConsumerTests(unittest.TestCase):
         with patch.object(consumer, "read_changed", return_value=list(consumer.PIN_FILES)), \
              patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
             for module in ("OmegaInit.Product", "OmegaInit.Reference", "OmegaMath.Unused"):
-                with self.subTest(module=module), patch.object(consumer, "pin_delta", return_value={module}):
+                with self.subTest(module=module), patch.object(consumer, "pin_delta", return_value=(True, {module})):
                     scope, _, _ = consumer.discover(changed, "a" * 40)
                     self.assertTrue(scope["verify_release"])
                     self.assertEqual("D5.Direct" in scope["consumers"], module != "OmegaMath.Unused")
@@ -85,8 +95,14 @@ class ConsumerTests(unittest.TestCase):
             self.assertEqual(consumer.upstream_delta(Path("."), "old", "new"), set())
             blob.side_effect = [b'version="1"', b'version="2"\nmoreLeanArgs=["-DautoImplicit=false"]']
             self.assertIsNone(consumer.upstream_delta(Path("."), "old", "new"))
-            git.return_value = b"src/OmegaChecks/strict_lake.py\0"
-            self.assertIsNone(consumer.upstream_delta(Path("."), "old", "new"))
+            git.return_value = b"src/OmegaChecks/strict_lake.py\0.config/example.toml\0checks/mathlib/README.md\0"
+            self.assertEqual(consumer.upstream_delta(Path("."), "old", "new"), set())
+            git.return_value += b"src/OmegaChecks/Portable/Common.lean\0src/OmegaBuild/Commands.lean\0"
+            changed_modules = consumer.upstream_delta(Path("."), "old", "new")
+            self.assertEqual(changed_modules, {"OmegaChecks.Portable.Common", "OmegaBuild.Commands"})
+            graph = {**self.graph, "D5.Direct": {"OmegaChecks.Portable.Common"}}
+            self.assertEqual(consumer.select(graph, self.eligible, [], omega_modules=changed_modules),
+                             ["D5.Direct", "D5.Inherited", "Reg.Observation", "Trureturing"])
 
     def test_removed_leaf_is_empty_and_remaining_import_is_an_error(self):
         self.assertEqual(consumer.select(self.graph, self.eligible, ["D5/Removed.lean"]), [])
@@ -131,26 +147,77 @@ class ConsumerTests(unittest.TestCase):
                     consumer.main()
                 adapter.check.assert_called_once_with(["Reg.Observation"], "both", basis_roots=[], common_roots=(), discovered=None)
 
-    def test_release_gate_is_selected_by_pins_receipt_and_verifier(self):
+    def test_unscoped_and_empty_manifest_are_distinct(self):
         adapter = Mock()
         adapter.import_graph.return_value = ({}, self.graph)
         adapter.consumers.return_value = self.eligible
         with tempfile.TemporaryDirectory() as temporary, patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
             path = Path(temporary) / "changed"
-            for changed in sorted(consumer.RELEASE_INPUTS):
-                with self.subTest(changed=changed):
-                    path.write_bytes(changed.encode() + b"\0")
-                    scope, _, _ = consumer.discover(path)
-                    self.assertTrue(scope["verify_release"])
             scope, _, _ = consumer.discover(None)
             self.assertTrue(scope["verify_release"])
+            self.assertEqual(scope["consumers"], consumer.select(self.graph, self.eligible, None))
             path.write_bytes(b"")
             scope, _, _ = consumer.discover(path)
-            self.assertFalse(scope["verify_release"])
+            self.assertEqual(scope, {"consumers": [], "verify_release": False})
+
+    def test_changed_pins_use_omega_revision_and_union_host_edits(self):
+        adapter = Mock()
+        graph = {**self.graph, "D5.Direct": {"OmegaBuild.Commands", "D5.Plain"}, "OmegaBuild.Commands": set()}
+        adapter.import_graph.return_value = ({}, graph)
+        adapter.consumers.return_value = self.eligible
+        upstream = adapter.upstream_portable.return_value
+        upstream.import_graph.return_value = upstream.source_graph.return_value = ({}, {})
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            def write_pins(omega, mathlib):
+                config = f'[[require]]\nname="omegamath"\ngit="{consumer.OMEGA_URL}"\nrev="{omega}"\n'
+                (root / "lakefile.toml").write_text(config)
+                doc = {"packages": [{"name": "omegamath", "url": consumer.OMEGA_URL, "rev": omega, "inputRev": omega},
+                                    {"name": "mathlib", "rev": mathlib}]}
+                for path in ("lake-manifest.json", "Reg/lake-manifest.json"):
+                    (root / path).write_text(json.dumps(doc))
+
+            def git(*args):
+                return subprocess.check_output(["git", "-c", "user.name=test", "-c", "user.email=test@example.org",
+                                                "-c", "commit.gpgSign=false", *args], cwd=root, text=True).strip()
+
+            old, new = "1" * 40, "2" * 40
+            (root / "Reg").mkdir()
+            (root / "Meta").mkdir()
+            (root / consumer.RECEIPT).write_text("{}")
+            write_pins(old, "a" * 40)
+            git("init", "-q")
+            git("add", ".")
+            git("commit", "-qm", "base pins")
+            base = git("rev-parse", "HEAD")
+            changed = root / "changed"
+            paths = ["lake-manifest.json", "Reg/lake-manifest.json", "src/D5Checks/portable.py", "Reg/Separate.lean"]
+            changed.write_bytes(b"".join(p.encode() + b"\0" for p in paths))
+            with patch.object(consumer, "ROOT", root), patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")), \
+                 patch.object(consumer, "resolved_upstream_delta") as delta:
+                write_pins(old, "b" * 40)
+                scope, _, _ = consumer.discover(changed, base)
+                self.assertEqual(scope, {"consumers": ["Reg.Separate"], "verify_release": False})
+                delta.assert_not_called()
+                with self.assertRaisesRegex(ValueError, "comparison base"):
+                    consumer.discover(changed)
+                changed.write_bytes(changed.read_bytes() + b"lakefile.toml\0")
+                write_pins(new, "b" * 40)
+                delta.return_value = {"OmegaBuild.Commands"}
+                scope, _, _ = consumer.discover(changed, base)
+                self.assertEqual(scope, {"consumers": ["D5.Direct", "D5.Inherited", "Reg.Observation", "Reg.Separate", "Trureturing"],
+                                         "verify_release": True})
+                delta.assert_called_once_with(old, new)
+                delta.return_value = set()
+                scope, _, _ = consumer.discover(changed, base)
+                self.assertEqual(scope, {"consumers": ["Reg.Separate"], "verify_release": True})
+                (root / "Reg/lake-manifest.json").write_bytes(consumer.git_blob(root, base, "Reg/lake-manifest.json"))
+                with self.assertRaisesRegex(ValueError, "inconsistent"):
+                    consumer.discover(changed, base)
 
     def test_required_unit_accounts_for_release_and_dag_on_both_events(self):
         contract, _ = load(consumer.ROOT)
-        for changed in sorted(consumer.RELEASE_INPUTS | consumer.SHARED):
+        for changed in sorted(consumer.PIN_FILES | {"Meta/omegamath-release.json", "D5/Direct.lean", "Reg/Observation.lean"}):
             for purpose in ("pull-request", "push"):
                 with self.subTest(path=changed, purpose=purpose):
                     hits = selection(contract, [changed], purpose)["hits"]

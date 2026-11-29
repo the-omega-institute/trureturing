@@ -121,13 +121,13 @@ jobs:
             python3 -B .github/scripts/test-read-module-reports.py
             python3 -B .github/scripts/test-compiler-release-coordinator.py
           fi
-          if grep -zEq '^(Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
             python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py
             python3 -B .github/scripts/test-omega-current-products.py
           fi
-          if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake)\.py|Meta/tools-release\.json|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake)\.py|Meta/tools-release\.json|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_unit_worker.py
           fi
           if grep -zEq '^(src/D5Checks/(portable|overlay_cache|test_overlay_cache)\.py|Meta/tools-release\.json|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then

@@ -16,18 +16,8 @@ from ci_detect import read_changed
 from omega_consumer_dag import OMEGA_URL, host_pin_file
 
 CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}
-SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "Makefile", ".github/scripts/omega_consumer_dag.py",
-          "Meta/ci-units.json", "Meta/tools-release.json", ".github/workflows/ci-current.yml",
-          ".github/workflows/ci-omega-batch.yml",
-          ".github/workflows/ci-omega-worker.yml", ".github/scripts/omega-ci-workers.py",
-          ".github/scripts/test-omega-ci-workers.py", ".github/scripts/compiler-release-coordinator.py",
-          ".github/actions/lean-cache-shards/action.yml", ".github/actions/lean-cache-shards/run.mjs",
-          ".github/scripts/omega-consumer.py", ".github/scripts/test-omega-consumer.py",
-          ".github/scripts/omega-audit-results.py", ".github/scripts/test-omega-audit-results.py"}
-REG_INPUTS = {"Reg/lakefile.toml", "Reg/lake-manifest.json"}
-RELEASE_INPUTS = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "Makefile",
-                  "Meta/omegamath-release.json", ".github/scripts/verify-omegamath-release.py",
-                  ".github/scripts/test-verify-omegamath-release.py"} | REG_INPUTS
+PIN_FILES = {"lakefile.toml", "lake-manifest.json", "Reg/lake-manifest.json"}
+RECEIPT = "Meta/omegamath-release.json"
 REPORT = ".lake/build/omega-checks/selected-official-axioms.json"
 
 
@@ -41,14 +31,6 @@ def downstream_module(path):
     return None
 
 
-def shared_change(paths):
-    return bool(SHARED.intersection(paths)) or any(
-        path.startswith("src/D5Checks/") and path.endswith(".py") for path in paths)
-
-
-PIN_FILES = {"lakefile.toml", "lake-manifest.json", "Reg/lake-manifest.json"}
-
-
 def git_blob(repo, commit, path):
     return subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=repo)
 
@@ -58,47 +40,49 @@ def upstream_delta(repo, old, new):
                                       cwd=repo).decode().split("\0")
     modules = set()
     for path in filter(None, changes):
-        if path == "lakefile.toml":
-            # Publishing a new tag or changing archive discovery does not change Lean inputs.
+        if path in {"lakefile.toml", "checks/mathlib/lakefile.toml"}:
             configs = [tomllib.loads(git_blob(repo, sha, path).decode()) for sha in (old, new)]
             for config in configs:
-                for field in ("version", "preferReleaseBuild", "releaseRepo"):
+                for field in ("version", "preferReleaseBuild", "releaseRepo", "defaultTargets",
+                              "testDriver", "lintDriver", "lean_exe"):
                     config.pop(field, None)
-            if configs[0] == configs[1]:
-                continue
-        if path.startswith((".github/", "docs/", ".chrono-harness/", "skills/")) or path in {
-                "README.md", "LICENSE", "AGENTS.md", "CLAUDE.md"}:
+            if configs[0] != configs[1]:
+                return None  # Shared library build settings can affect every consumer.
             continue
+        if path in {"lean-toolchain", "lake-manifest.json", "checks/mathlib/lean-toolchain",
+                    "checks/mathlib/lake-manifest.json"}:
+            return None
         prefix = next((p for p in ("src/", "strict/", "checks/mathlib/src/") if path.startswith(p)), None)
         if prefix and path.endswith(".lean"):
             name = path.removeprefix(prefix).removesuffix(".lean").replace("/", ".")
-            if namespace(name) in {"OmegaInit", "OmegaMathlib", "OmegaMath"}:
-                modules.add(name)
-                continue
-        # Compiler, comparison rules, facade generation, toolchain or other shared inputs.
-        return None
+            modules.add(name)
     return modules
 
 
 def pin_delta(paths, base):
-    if not base or not PIN_FILES.intersection(paths) or shared_change(set(paths) - PIN_FILES):
-        return None
+    """Return whether the Omega source pin changed and which modules it affects."""
+    if not PIN_FILES.intersection(paths):
+        return False, set()
+    if not base:
+        raise ValueError("a changed Lake pin file requires the host comparison base")
     if not re.fullmatch("[0-9a-f]{40}", base):
         raise ValueError("expected the verified base commit for the host change")
-    if not subprocess.check_output(["git", "ls-tree", base, "--", "Meta/omegamath-release.json"], cwd=ROOT):
-        return None  # First adoption runs the complete consumer check.
+    if not subprocess.check_output(["git", "ls-tree", base, "--", RECEIPT], cwd=ROOT):
+        return True, None  # First adoption runs the complete consumer check.
     versions = set()
     for path in sorted(PIN_FILES):
-        old, before = host_pin_file(path, git_blob(ROOT, base, path))
-        new, after = host_pin_file(path, (ROOT / path).read_bytes())
-        if before != after:
-            return None
+        old, _ = host_pin_file(path, git_blob(ROOT, base, path))
+        new, _ = host_pin_file(path, (ROOT / path).read_bytes())
         versions.add((old, new))
     if len(versions) != 1:
         raise ValueError("inconsistent root and Reg OmegaMath pins")
     old, new = versions.pop()
     if old == new:
-        return set()
+        return False, set()
+    return True, resolved_upstream_delta(old, new)
+
+
+def resolved_upstream_delta(old, new):
     subprocess.run(["lake", "env", "true"], cwd=ROOT, check=True)
     manifest = json.loads((ROOT / "lake-manifest.json").read_bytes())
     repo = ROOT / manifest["packagesDir"] / "omegamath"
@@ -123,10 +107,6 @@ def select(graph, consumers, paths, *, omega_modules=()):
     missing = {name for name in changed - graph.keys() if reverse[name]}
     if missing:
         raise ValueError(f"removed consumer inputs still imported: {sorted(missing)}")
-    if shared_change(paths):
-        return sorted(eligible)
-    if paths & REG_INPUTS:
-        changed.update(name for name in graph if namespace(name) in {"Reg", "LeanInformationAuditInterface"})
     affected = set(changed)
     pending = list(affected)
     while pending:
@@ -148,13 +128,9 @@ def discover(changed, base=None):
     paths = read_changed(changed) if changed is not None else None
     if changed is not None and paths is None:
         raise ValueError(f"missing changed-path manifest: {changed}")
-    scope = {"consumers": [], "verify_release": paths is None or bool(RELEASE_INPUTS.intersection(paths))}
-    modules = pin_delta(paths, base) if paths is not None else None
-    if modules is not None:
-        paths = set(paths) - PIN_FILES
-        print(f"OmegaMath pin delta: {len(modules)} changed library modules", flush=True)
-    if paths is not None and not (modules or shared_change(paths) or REG_INPUTS.intersection(paths)
-                                  or any(downstream_module(path) for path in paths)):
+    verify, modules = pin_delta(paths, base) if paths is not None else (True, None)
+    scope = {"consumers": [], "verify_release": verify or RECEIPT in paths}
+    if modules == set() and not any(downstream_module(path) for path in paths):
         return scope, None, None
     adapter, lean = portable_adapter()
     sources, graph = adapter.import_graph(lean, with_reg=True)
@@ -168,7 +144,8 @@ def discover(changed, base=None):
         for variant in (reference, product):
             for name, imports in variant.items():
                 selection_graph[name] = selection_graph.get(name, set()) | imports
-    scope["consumers"] = select(selection_graph, adapter.consumers(graph), paths, omega_modules=modules or ())
+    scope["consumers"] = select(selection_graph, adapter.consumers(graph),
+                                None if modules is None else paths, omega_modules=modules or ())
     return scope, adapter, (sources, graph)
 
 

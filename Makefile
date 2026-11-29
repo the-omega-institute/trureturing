@@ -188,7 +188,9 @@ pr-watch:
 	@/bin/bash tools/scripts/pr.sh watch --pr "$(PR)" --head-sha "$(HEAD_SHA)" $(if $(WATCH_TIMEOUT_SECONDS),--timeout-seconds "$(WATCH_TIMEOUT_SECONDS)",) $(if $(WATCH_INTERVAL_SECONDS),--interval-seconds "$(WATCH_INTERVAL_SECONDS)",)
 
 gate:
-	@/bin/bash tools/scripts/local-harness-gate.sh --base "$$GATE_BASE" --purpose "$$GATE_PURPOSE"
+	@CI_EXPECTED_BASE=$$(git rev-parse --verify --end-of-options "$$GATE_BASE^{commit}") && \
+		export CI_EXPECTED_BASE && \
+		/bin/bash tools/scripts/local-harness-gate.sh --base "$$CI_EXPECTED_BASE" --purpose "$$GATE_PURPOSE"
 gate: export GATE_BASE := $(value BASE)
 gate: export GATE_PURPOSE := $(if $(PURPOSE),$(value PURPOSE),pull-request)
 
