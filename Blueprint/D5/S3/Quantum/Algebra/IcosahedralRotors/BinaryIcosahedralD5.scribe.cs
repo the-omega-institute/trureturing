@@ -55,10 +55,10 @@ internal sealed class BinaryIcosahedralD5Document : IScribeDocumentDefinition
                 + "(1, 1, 1, 1). Put c equal to the commutator of s and t in the order "
                 + "s times t times inverse s times inverse t. Put d equal to its conjugate by "
                 + "the positive j unit. The two displayed products give back s and t. Their images "
-                + "therefore generate the alternating group. Normality puts c and d in the "
-                + "commutator subgroup. The alternating group also satisfies Mathlib's perfection "
-                + "theorem for at least five letters. The derived series of each group stays "
-                + "at the full group."),
+                + "therefore generate the alternating group. In each group the commutator "
+                + "subgroup contains the first generator of the pair and, by normality, its "
+                + "conjugate. It therefore equals the full group. "
+                + "The derived series of each group stays at the full group."),
             Result("abelian_hom_trivial", "Homomorphisms into abelian groups", Abelian(),
                 "A homomorphism to an abelian group kills the designated commutator c and hence "
                 + "also its conjugate d. Those two elements generate the group."),
@@ -66,12 +66,7 @@ internal sealed class BinaryIcosahedralD5Document : IScribeDocumentDefinition
                 "Every map from the binary icosahedral group to a solvable group has nontrivial kernel",
                 SolvableCodomain(G),
                 "An injective homomorphism into a solvable group would make the binary icosahedral "
-                + "group solvable. Triviality of the kernel is equivalent to injectivity."),
-            Result("alternating_five_hom_to_solvable",
-                "Every map from the alternating group on five letters to a solvable group has nontrivial kernel",
-                SolvableCodomain(A5),
-                "An injective homomorphism into a solvable group would make the alternating group "
-                + "on five letters solvable. This also rules out a solvable quotient with trivial kernel."))));
+                + "group solvable. Triviality of the kernel is equivalent to injectivity."))));
 
     private static DocumentBlock.Describe Result(string name, string heading, Formula statement, string proof) =>
         Describe.Lean(DescribeId.Create(name.Replace('_', '-')),

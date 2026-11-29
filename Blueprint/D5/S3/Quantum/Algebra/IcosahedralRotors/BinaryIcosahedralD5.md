@@ -40,7 +40,7 @@ $$s = c \cdot d \land t = c \cdot d \cdot d \land Closure(\{c, d\}) = Top_{2I} \
 
 *Commentary.*
 
-The doubled coordinates of s are (phi, phi minus 1, 1, 0). Those of t are (1, 1, 1, 1). Put c equal to the commutator of s and t in the order s times t times inverse s times inverse t. Put d equal to its conjugate by the positive j unit. The two displayed products give back s and t. Their images therefore generate the alternating group. Normality puts c and d in the commutator subgroup. The alternating group also satisfies Mathlib's perfection theorem for at least five letters. The derived series of each group stays at the full group.
+The doubled coordinates of s are (phi, phi minus 1, 1, 0). Those of t are (1, 1, 1, 1). Put c equal to the commutator of s and t in the order s times t times inverse s times inverse t. Put d equal to its conjugate by the positive j unit. The two displayed products give back s and t. Their images therefore generate the alternating group. In each group the commutator subgroup contains the first generator of the pair and, by normality, its conjugate. It therefore equals the full group. The derived series of each group stays at the full group.
 
 **Theorem 1.4 (Homomorphisms into abelian groups).**
 
@@ -66,22 +66,9 @@ $$\forall (S: Type), [Group(S)], [IsSolvable(S)], \forall (f: MonoidHom(2I, S)),
 
 An injective homomorphism into a solvable group would make the binary icosahedral group solvable. Triviality of the kernel is equivalent to injectivity.
 
-**Theorem 1.6 (Every map from the alternating group on five letters to a solvable group has nontrivial kernel).**
-
-$$\forall (S: Type), [Group(S)], [IsSolvable(S)], \forall (f: MonoidHom(A_{5}, S)), \neg Injective(f) \land \ker(f) \neq \perp$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/IcosahedralRotors/BinaryIcosahedralD5.alternating_five_hom_to_solvable` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-An injective homomorphism into a solvable group would make the alternating group on five letters solvable. This also rules out a solvable quotient with trivial kernel.
-
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Algebra/IcosahedralRotors/BinaryIcosahedralD5.abelian_hom_trivial`
-- Truth anchor: `D5/S3/Quantum/Algebra/IcosahedralRotors/BinaryIcosahedralD5.alternating_five_hom_to_solvable`
 - Truth anchor: `D5/S3/Quantum/Algebra/IcosahedralRotors/BinaryIcosahedralD5.binary_icosahedral_hom_to_solvable`
 - Truth anchor: `D5/S3/Quantum/Algebra/IcosahedralRotors/BinaryIcosahedralD5.commutator_generation_and_perfection`
 - Truth anchor: `D5/S3/Quantum/Algebra/IcosahedralRotors/BinaryIcosahedralD5.golden_quaternion_embedding`

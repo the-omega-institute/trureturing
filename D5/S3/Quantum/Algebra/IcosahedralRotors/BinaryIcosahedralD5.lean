@@ -9,9 +9,8 @@
 import D5.S0.Carrier.Ring
 import Mathlib.Algebra.Quaternion
 import Mathlib.GroupTheory.Index
-import Mathlib.GroupTheory.Solvable
+import Mathlib.GroupTheory.IsPerfect
 import Mathlib.GroupTheory.SpecificGroups.Alternating
-import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -675,17 +674,6 @@ private theorem perfect_binary : commutator BinaryIcosahedral = ⊤ := by
   · exact hc
   · exact (inferInstance : (commutator BinaryIcosahedral).Normal).conj_mem _ hc jUnit
 
-private theorem nonsolvable_of_perfect {G : Type*} [Group G] [Nontrivial G]
-    (h : commutator G = ⊤) : ¬ Group.IsSolvable G := by
-  intro hs
-  obtain ⟨n, hn⟩ := hs.solvable
-  have hd (k : ℕ) : derivedSeries G k = ⊤ := by
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      rw [derivedSeries_succ, ih, ← commutator_def, h]
-  exact top_ne_bot ((hd n).symm.trans hn)
-
 private theorem quaternion_neg_one : toQuaternion minusOne = -1 := by
   have htwo : goldenEmbedding (2 : GoldenInt) = 2 := map_ofNat goldenEmbedding 2
   change realPoint minusOne = (-1 : Quaternion ℝ)
@@ -699,15 +687,29 @@ theorem commutator_generation_and_perfection :
     Subgroup.closure ({π c, π d} : Set (alternatingGroup (Fin 5))) = ⊤ ∧
     commutator BinaryIcosahedral = ⊤ ∧ commutator (alternatingGroup (Fin 5)) = ⊤ ∧
     ¬ Group.IsSolvable BinaryIcosahedral ∧ ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
-  have : Nontrivial BinaryIcosahedral := ⟨⟨1, minusOne, by decide⟩⟩
-  have : Nontrivial (alternatingGroup (Fin 5)) := by
+  letI : Nontrivial BinaryIcosahedral := ⟨⟨1, minusOne, by decide⟩⟩
+  letI : Nontrivial (alternatingGroup (Fin 5)) := by
     classical
     apply Fintype.one_lt_card_iff_nontrivial.1
     rw [card_alternatingGroup]
     decide
-  have hA5 := commutator_alternatingGroup_eq_top (α := Fin 5) (by rw [Nat.card_fin])
+  have hA5 : commutator (alternatingGroup (Fin 5)) = ⊤ := by
+    apply top_unique
+    rw [← pair_top_A5, Subgroup.closure_le]
+    have hc : π c ∈ commutator (alternatingGroup (Fin 5)) := by
+      rw [c, map_commutatorElement]
+      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top (π s)) (Subgroup.mem_top (π t))
+    intro g hg
+    change g = π c ∨ g = π d at hg
+    rcases hg with rfl | rfl
+    · exact hc
+    · rw [d, map_mul, map_mul, map_inv]
+      exact (inferInstance : (commutator (alternatingGroup (Fin 5))).Normal).conj_mem _ hc (π jUnit)
+  letI : Group.IsPerfect BinaryIcosahedral := ⟨perfect_binary⟩
+  letI : Group.IsPerfect (alternatingGroup (Fin 5)) := ⟨hA5⟩
   exact ⟨commutator_words.1, commutator_words.2, pair_top, pair_top_A5,
-    perfect_binary, hA5, nonsolvable_of_perfect perfect_binary, nonsolvable_of_perfect hA5⟩
+    perfect_binary, hA5, Group.IsPerfect.not_isSolvable BinaryIcosahedral,
+    Group.IsPerfect.not_isSolvable (alternatingGroup (Fin 5))⟩
 
 /-- Every homomorphism to an abelian group sends all half-icosians to the identity. -/
 theorem abelian_hom_trivial {A : Type*} [CommGroup A] (f : BinaryIcosahedral →* A)
@@ -729,16 +731,10 @@ theorem abelian_hom_trivial {A : Type*} [CommGroup A] (f : BinaryIcosahedral →
 /-- Every homomorphism from the binary icosahedral group to a solvable group has nontrivial kernel. -/
 theorem binary_icosahedral_hom_to_solvable {S : Type*} [Group S] [Group.IsSolvable S]
     (f : BinaryIcosahedral →* S) : ¬ Function.Injective f ∧ f.ker ≠ ⊥ := by
+  letI : Nontrivial BinaryIcosahedral := ⟨⟨1, minusOne, by decide⟩⟩
+  letI : Group.IsPerfect BinaryIcosahedral := ⟨perfect_binary⟩
   have h : ¬ Function.Injective f := fun hf =>
-    commutator_generation_and_perfection.2.2.2.2.2.2.1
-      (Group.isSolvable_of_isSolvable_injective (f := f) hf)
-  exact ⟨h, fun hk => h ((MonoidHom.ker_eq_bot_iff f).1 hk)⟩
-
-/-- Every homomorphism from the alternating group on five letters to a solvable group has nontrivial kernel. -/
-theorem alternating_five_hom_to_solvable {S : Type*} [Group S] [Group.IsSolvable S]
-    (f : alternatingGroup (Fin 5) →* S) : ¬ Function.Injective f ∧ f.ker ≠ ⊥ := by
-  have h : ¬ Function.Injective f := fun hf =>
-    commutator_generation_and_perfection.2.2.2.2.2.2.2
+    Group.IsPerfect.not_isSolvable BinaryIcosahedral
       (Group.isSolvable_of_isSolvable_injective (f := f) hf)
   exact ⟨h, fun hk => h ((MonoidHom.ker_eq_bot_iff f).1 hk)⟩
 
@@ -749,7 +745,5 @@ example : π s ≠ 1 := by decide
 example (f : BinaryIcosahedral →* Multiplicative ℤ) : f s = 1 := abelian_hom_trivial f s
 example (f : BinaryIcosahedral →* Multiplicative ℤ) : ¬ Function.Injective f :=
   (binary_icosahedral_hom_to_solvable f).1
-example (f : alternatingGroup (Fin 5) →* Multiplicative ℤ) : f.ker ≠ ⊥ :=
-  (alternating_five_hom_to_solvable f).2
 
 end D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5
