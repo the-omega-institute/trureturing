@@ -542,5 +542,29 @@ class ProgressTest(unittest.TestCase):
         self.assertIn(lines[-1], summary.read_text())
 
 
+    def test_cache_singletons_match_separately_packed_verified_report_shards(self):
+        names = ["D5.A", "D5.B"]
+        files = {name: set(report_paths(name)) for name in names}
+        for paths in files.values():
+            for path in paths:
+                file = self.root / progress.PROJECT_BUILD / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(str(path).encode())
+        group = self.root / "group.tar.gz"
+        with patch("lean_module_shards.checked_shard_files", return_value=(files, {})):
+            fingerprint = progress.shard_fingerprint(self.mathlib, self.targets, names, "report")
+            descriptor = progress.pack_shard(self.root, self.modules, names, group, fingerprint, kind="report")
+            rows = list(progress.singleton_reports(group, descriptor, names, self.mathlib, self.targets,
+                                                   self.source, self.root))
+            self.assertEqual(len(rows), 2)
+            for name, row in zip(names, rows, strict=True):
+                fingerprint = progress.shard_fingerprint(self.mathlib, self.targets, [name], "report")
+                reference = self.root / "reference.gz"
+                expected = progress.pack_shard(self.root, self.modules, [name], reference, fingerprint, kind="report")
+                self.assertEqual((row["id"], row["source"]), (self.targets[name]["key"], self.source))
+                self.assertEqual((row["bytes"], row["sha256"]), (expected["bytes"], expected["sha256"]))
+                self.assertEqual(Path(row["path"]).read_bytes(), reference.read_bytes())
+
+
 if __name__ == "__main__":
     unittest.main()

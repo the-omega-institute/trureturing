@@ -2,6 +2,10 @@
 
 import argparse
 from collections import defaultdict
+from contextlib import contextmanager
+import gzip
+import hashlib
+import io
 from graphlib import TopologicalSorter
 from itertools import batched
 import json
@@ -11,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -27,10 +32,10 @@ from lean_generation_index import read
 from lean_generation_plan import digest, write
 from lean_module_cache import (
     REPORT_READ_ERRORS, SCHEMA, expanded, matching, restore_artifacts, shard_fingerprint,
-    checkout_targets,
+    checkout_targets, work as publication_work,
 )
-from lean_module_remote import CAPACITY, Remote, select_receipts
-from lean_module_shards import NAME, pack_shard
+from lean_module_remote import CAPACITY, TAG, Remote, select_receipts
+from lean_module_shards import MANIFEST, NAME, pack_shard
 from lean_release_index import valid_digest
 
 
@@ -364,6 +369,90 @@ def materialize(root, names, inputs):
         result.check_returncode()
 
 
+def singleton_reports(archive, descriptor, names, mathlib, targets, source, directory):
+    """Stream a verified report shard into input-addressed singleton shards."""
+    if (set(names) != set(descriptor["members"]) or descriptor.get("artifact_kind") != "report"
+            or any(not valid_digest(targets[n]["key"]) for n in names)):
+        raise ValueError("cache export requires a complete verified report shard")
+    if len(names) == 1:
+        name, = names
+        target = directory / targets[name]["key"]
+        # The verified source and cache staging directories may be on different devices.
+        shutil.copyfile(archive, target)
+        yield dict(id=target.name, path=str(target), source=source, bytes=descriptor["bytes"], sha256=descriptor["sha256"])
+        return
+    with tarfile.open(archive, "r|gz") as bundle:
+        entries = iter(bundle)
+        header = next(entries, None)
+        if header is None or header.name != MANIFEST:
+            raise ValueError("missing verified report manifest")
+        manifest = json.load(bundle.extractfile(header))
+        if set(manifest) != set(names):
+            raise ValueError("verified report manifest differs from its descriptor")
+        for name, row in manifest.items():
+            fingerprint = shard_fingerprint(mathlib, targets, [name], "report")
+            target = directory / targets[name]["key"]
+            with target.open("wb") as raw, gzip.GzipFile(
+                filename=fingerprint, fileobj=raw, mode="wb", compresslevel=1, mtime=0,
+            ) as zipped, tarfile.open(fileobj=zipped, mode="w") as single:
+                data = json.dumps({name: row}, separators=(",", ":")).encode()
+                member = tarfile.TarInfo(MANIFEST)
+                member.size = len(data)
+                single.addfile(member, io.BytesIO(data))
+                zipped.flush()
+                for path in row["paths"]:
+                    member = next(entries, None)
+                    if member is None or member.name != path or not member.isfile():
+                        raise ValueError("verified report archive differs from pack_shard member order")
+                    with bundle.extractfile(member) as payload:
+                        single.addfile(member, payload)
+                zipped.flush()
+            with target.open("rb") as raw:
+                sha = hashlib.file_digest(raw, "sha256").hexdigest()
+            yield dict(id=target.name, path=str(target), source=source, bytes=target.stat().st_size, sha256=sha)
+
+
+@contextmanager
+def report_cache_batch(plan, targets):
+    bridge = os.environ.get("LEAN_REPORT_CACHE_BRIDGE")
+    if not bridge:
+        yield None
+        return
+    source = TAG.fullmatch(plan["version"])[1]
+    with tempfile.TemporaryDirectory(prefix="report-cache-") as temp:
+        directory = Path(temp)
+        rows = []
+
+        def flush():
+            if not rows:
+                return
+            request = directory / "uploads.json"
+            try:
+                request.write_text(json.dumps(rows))
+                subprocess.run(["node", bridge, "put", str(request)], check=True, timeout=180)
+            except (OSError, subprocess.SubprocessError) as error:
+                print(f"Report Actions Cache upload unavailable: {error}", file=sys.stderr, flush=True)
+            finally:
+                for row in rows:
+                    Path(row["path"]).unlink(missing_ok=True)
+                rows.clear()
+
+        def verified(group, archive, descriptor, names):
+            try:
+                for row in singleton_reports(archive, descriptor, names, plan["mathlib"], targets, source, directory):
+                    rows.append(row)
+                    if len(rows) == REPORTS_PER_BUILD:
+                        flush()
+                flush()
+            except REPORT_READ_ERRORS as error:
+                print(f"Report Actions Cache export unavailable for {group}: {error}", file=sys.stderr, flush=True)
+
+        try:
+            yield verified
+        finally:
+            flush()
+
+
 def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, progress=None):
     reports = {n for group in groups for n in plan["shards"][group]["members"]}
     restored = set()
@@ -375,11 +464,13 @@ def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, p
     pending = reports - restored
     if pending:
         materialize(root, sorted(pending), {n for report in pending for n in inputs[report]})
-    with tempfile.TemporaryDirectory(prefix="report-progress-") as directory:
+    with tempfile.TemporaryDirectory(prefix="report-progress-") as directory, report_cache_batch(plan, targets) as cache:
         for group in groups:
             shard = plan["shards"][group]
             path = Path(directory) / shard["asset"]
             archive = pack_shard(root, modules, shard["members"], path, shard["fingerprint"], kind="report")
+            if cache:
+                cache(group, path, archive, shard["members"])
             try:
                 saved = remote.save(plan, group, path, dict(shard, **archive, version=plan["version"]))
             except ValueError as error:
@@ -418,6 +509,45 @@ def publish_ready(root, modules, targets, remote, plan, batch, inputs, base, pro
             progress.deferred_input()
             misses[group] = str(error)
     return misses
+
+
+class CacheReportShards(Remote):
+    """Export source-verified reports as the source-pinned final worker packs them."""
+
+    def save(self, plan, group, path, row):
+        with report_cache_batch(plan, plan["targets"]) as cache:
+            if cache:
+                cache(group, path, row, row["members"])
+        return super().save(plan, group, path, row)
+
+
+def cache_final_lane(root, plan, lane):
+    from restore_report_progress import verified_reports
+    publisher("report")
+    source = checkout(root)
+    if (plan.get("kind") != "report" or plan["source"] != source
+            or plan["version"] != "lean-modules-" + source + "-report"
+            or publication_mathlib(root) != (plan["mathlib"], plan["mathlib_version"])
+            or not 0 <= lane < len(plan["lanes"])):
+        raise ValueError("final report cache lane differs from its pinned checkout")
+    remote = CacheReportShards(root, kind="report", lane=lane, lanes=len(plan["lanes"]))
+    groups = plan["lanes"][lane]
+    scoped = dict(plan, source_only=True, shards={g: plan["shards"][g] for g in groups})
+    members = {g: scoped["shards"][g]["members"] for g in groups}
+    wanted = {name for names in members.values() for name in names}
+    if wanted:
+        try:
+            modules, targets = checkout_targets(root, kind="report", requested=sorted(wanted))
+            if any(targets[n]["key"] != plan["targets"][n]["key"] for n in wanted):
+                raise ValueError("final report cache inputs differ from the pinned checkout")
+            with report_cache_batch(plan, targets) as cache:
+                if cache:
+                    verified_reports(root, remote, scoped, modules, members, verified_shard=cache)
+        except REPORT_READ_ERRORS as error:
+            print(f"Existing report cache entries unavailable: {error}", file=sys.stderr, flush=True)
+    result = publication_work(root, plan, lane, remote, Path(os.environ["RUNNER_TEMP"]) / "module-worker",
+                              compiler_remote=Remote(root))
+    print(json.dumps(result), flush=True)
 
 
 def build_batches(ready, members, *, first):
@@ -538,7 +668,8 @@ def run_lane(root, layout, compiler_plan, groups, parent_run, parent_attempt, re
     plan = partial_plan(layout, version, groups)
     from restore_report_progress import verified_reports
     members = {group: set(shard["members"]) for group, shard in plan["shards"].items()}
-    verified = verified_reports(root, remote, plan, modules, members)
+    with report_cache_batch(plan, targets) as cache:
+        verified = verified_reports(root, remote, plan, modules, members, **({"verified_shard": cache} if cache else {}))
     pending = {group for group, names in members.items() if not names <= verified}
     progress.inventory(recovered=len(members) - len(pending))
     if not pending:
@@ -624,9 +755,15 @@ def main():
     worker.add_argument("--lane", type=int, required=True)
     worker.add_argument("--parent-run", type=int, required=True)
     worker.add_argument("--parent-attempt", type=int, required=True)
+    final = commands.add_parser("cache-final-lane")
+    final.add_argument("--plan", type=Path, required=True)
+    final.add_argument("--lane", type=int, required=True)
     for command in (planning, worker):
         command.add_argument("--compiler-plan", type=Path, required=True)
     args = parser.parse_args()
+    if args.command == "cache-final-lane":
+        cache_final_lane(ROOT, read(args.plan), args.lane)
+        return
     if args.command == "extract":
         from lean_generation_facets import materialize as pinned_materialize
         request = json.load(sys.stdin)

@@ -186,17 +186,30 @@ jobs:
             done
           fi
           python3 -B "$directory/seed-final-reports.py" --plan "$RUNNER_TEMP/module-plan.json" --lane "$MODULE_LANE"
-      - name: Build and checkpoint the assigned publication targets
+      - name: Check out the protected report cache writer
         if: inputs.kind == 'report'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: report-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-report-cache/
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/report_progress.py
+            /.github/scripts/report_backlog.py
+            /.github/scripts/restore_report_progress.py
+          persist-credentials: false
+      - name: Build and cache each verified report shard
+        if: inputs.kind == 'report'
+        uses: ./report-workflow/.github/actions/lean-report-cache
         env:
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
           MODULE_LANE: ${{ matrix.lane }}
           LEAN_NUM_THREADS: '1'
-        uses: ./.github/actions/lean-cache-shards
         with:
-          kind: ${{ inputs.kind }}
-          operation: module-worker
+          operation: finalize-lane
       - name: Confirm the parent attempt before writing checkpoints
         if: inputs.kind != 'report'
         env:
