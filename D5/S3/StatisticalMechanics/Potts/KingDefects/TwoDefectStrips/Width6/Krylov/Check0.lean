@@ -22,6 +22,15 @@ theorem certificate :
       Matrix.vecMul (W i.castSucc) T (⟨0+s.val, by omega⟩ : Fin 96)) ∧
     (∀ s : Fin 12, W 11 (⟨0+s.val, by omega⟩ : Fin 96) =
       (∑ j : Fin 6, (![-8,36,-66,63,-33,9] j : ℤ) • W ⟨5+j.val, by omega⟩) (⟨0+s.val, by omega⟩ : Fin 96)) := by
+  have sparse (v : Fin 96 → ℤ) (s : Fin 96) :
+      Matrix.vecMul v T s = ∑ j ∈ Finset.univ.filter (fun j => T j s ≠ 0), v j * T j s := by
+    rw [Matrix.vecMul_apply_eq_sum]
+    symm
+    exact Finset.sum_subset (Finset.filter_subset _ _) (by
+      intro j _ outside
+      have zero : T j s = 0 := by simpa only [Finset.mem_filter, Finset.mem_univ, true_and, not_not] using outside
+      rw [zero, mul_zero])
+  simp only [sparse]
   decide +kernel
 
 end D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Krylov.Check0
