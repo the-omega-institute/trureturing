@@ -6,7 +6,6 @@
    utility: none
    digest: Exponential cutoffs control complete cosine squares and their limits. -/
 
-import OmegaBuild.Commands
 import D5.S3.Weil.BurnolGram.FiniteMixedWeilMajorant
 
 /-!
@@ -21,8 +20,6 @@ The nonnegativity theorem assumes nonnegativity at arbitrarily large integer cut
 It does not construct a positive Gram representation or identify a spectral
 multiplier with an averaged compact smooth test.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
