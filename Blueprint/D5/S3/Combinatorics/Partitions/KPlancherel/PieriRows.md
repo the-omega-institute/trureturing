@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.weakRows`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.sum_increm
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -42,7 +42,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.weakCoverT
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -56,7 +56,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.sourcePoly
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -70,7 +70,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.rows_mem_p
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -84,7 +84,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.rows_liftR
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -98,7 +98,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.rows_rawCo
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -112,7 +112,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.rows_rawCo
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -126,7 +126,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.raisingPol
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -140,7 +140,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.pieri_of_p
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -154,7 +154,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.mem_weakRo
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -168,7 +168,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.first_of_m
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 

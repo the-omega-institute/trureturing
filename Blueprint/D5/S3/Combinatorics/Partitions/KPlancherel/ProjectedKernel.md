@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ProjectedKernel.sour
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ProjectedKernel.colu
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -42,7 +42,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ProjectedKernel.colu
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -56,7 +56,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ProjectedKernel.sour
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -70,7 +70,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ProjectedKernel.colu
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -84,7 +84,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ProjectedKernel.colu
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -98,7 +98,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ProjectedKernel.sour
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
+*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
 
 *Commentary.*
 
@@ -113,5 +113,5 @@ theorem sourceTransition_connected (rectangleProduct : ∀ (n : Reduced k) (i : 
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/ProjectedKernel.sourceTransition`
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/ProjectedKernel.sourceTransition_connected`
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/ProjectedKernel.sourceTransition_eq_doob`
-- Dependency: [D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel](FiniteKernel.md)
 - Dependency: [D5/S3/Combinatorics/Partitions/KPlancherel/OneBoxPieri](OneBoxPieri.md)
+- Dependency: [D5/S3/Combinatorics/Probability/FiniteKernel](../../Probability/FiniteKernel.md)

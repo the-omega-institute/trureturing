@@ -20,4 +20,4 @@ Section 3.5, page 14, defines the complement by requiring the two multiplicities
 
 ## Verified locator
 
-The title follows the v1 front page. The arXiv record lists December 30, 2025 and specifies CC BY 4.0. [Version 1](https://arxiv.org/abs/2512.24346v1) · [Conjecture 1](https://arxiv.org/pdf/2512.24346v1#page=14) · [License](https://creativecommons.org/licenses/by/4.0/)
+The title follows the v1 front page. The arXiv record lists December 30, 2025 and specifies CC BY 4.0. [Version 1](https://arxiv.org/abs/2512.24346v1) · [DOI 10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346) · [Conjecture 1](https://arxiv.org/pdf/2512.24346v1#page=14) · [License](https://creativecommons.org/licenses/by/4.0/)
