@@ -8,6 +8,8 @@
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Topology.StableCategory.MarkedNerveGraphAbsorption
+import D5.S3.Topology.StableCategory.UnrestrictedFactorPowers
+import D5.S3.Topology.StableCategory.RealizedOrderMapHomotopy
 
 /-! A union of facets retracts, above the identity, onto their nonempty
 intersections. This reduces a same-depth categorical cover to a partition of
@@ -226,6 +228,169 @@ theorem has_stable_two_cover_of_facet_constraints
     (fence true _ trueRegion) (fence false _ falseRegion)
     (fun {_ _ _} hxy hyz => height true hxy hyz)
     (fun {_ _ _} hxy hyz => height false hxy hyz)
+
+open PartialOrder.NonemptyFiniteChains (orderHomMap)
+open OrderComplexNullhomotopy (orderComplex realizedOrderHom)
+open RealizedOrderMapHomotopy (realizedOrderHom_comp realizedOrderHom_id homotopic_of_fence)
+open MaximumProjectionRealization (faceOrderComplexHomeomorph)
+open D5.S3.Geometry.FiniteSubcomplexCylinder (realization_nonempty_iff_faces_nonempty)
+open scoped ContinuousMap
+open private pullback_cover chainMap_id chainMap_comp from
+  D5.S3.Topology.StableCategory.UnrestrictedFactorPowers
+
+private theorem lift_order_factors {P Q : Type} [PartialOrder P] [PartialOrder Q]
+    [Finite P] (pre : P →o Q) (post : Q →o P)
+    (h : Relation.EqvGen (· ≤ ·) (OrderHom.id : P →o P) (post.comp pre)) (r : ℕ) :
+    let A := finiteSpaceSubdivision P r
+    let B := finiteSpaceSubdivision Q r
+    letI := A.2
+    letI := B.2
+    ∃ pre' : A.1 →o B.1, ∃ post' : B.1 →o A.1,
+      Relation.EqvGen (· ≤ ·) OrderHom.id (post'.comp pre') := by
+  induction r with
+  | zero => exact ⟨pre, post, h⟩
+  | succ r ih =>
+    let A := finiteSpaceSubdivision P r
+    let B := finiteSpaceSubdivision Q r
+    let := A.2
+    let := B.2
+    have finiteAt (n : ℕ) : Finite (finiteSpaceSubdivision P n).1 := by
+      induction n with
+      | zero => exact inferInstanceAs (Finite P)
+      | succ n hn =>
+        let T := finiteSpaceSubdivision P n
+        let := T.2
+        let := Fintype.ofFinite T.1
+        exact Finite.of_injective (fun c : PartialOrder.NonemptyFiniteChains T.1 => c.finset)
+          (fun _ _ eq => PartialOrder.NonemptyFiniteChains.ext eq)
+    let : Finite A.1 := finiteAt r
+    obtain ⟨pre', post', hf⟩ := ih
+    refine ⟨orderHomMap pre', orderHomMap post', ?_⟩
+    change Relation.EqvGen (· ≤ ·)
+      (OrderHom.id : PartialOrder.NonemptyFiniteChains A.1 →o _)
+      ((orderHomMap post').comp (orderHomMap pre'))
+    simpa only [chainMap_id, chainMap_comp] using
+      SubdivisionCategoricalCover.subdivision_map_fence hf
+
+/-- A contractible finite complex whose nonempty facet intersections have
+order dimension at most three has a stable categorical two-cover, without
+a dimension bound on the ambient complex. -/
+theorem has_stable_two_cover_of_facet_intersection_dimension
+    {X : Type} [Finite X] (L : PreAbstractSimplicialComplex X)
+    [ContractibleSpace (Space L)]
+    (dimension : Order.krullDim (intersectionPoset {f : Face L | IsMax f}) ≤ (3 : ℕ∞)) :
+    ∃ r : ℕ, let S := finiteSpaceSubdivision (Face L) r
+      @HasCategoricalCover S.1 S.2 2 := by
+  classical
+  let P := Face L
+  let F : Set P := {f | IsMax f}
+  let Q := ↥(intersectionPoset F)
+  have hull (s : P) : s ∈ lowerRegion F := by
+    obtain ⟨f, hsf, hmax⟩ := Finite.exists_le_maximal (p := fun _ : P => True)
+      (a := s) trivial
+    exact ⟨f, (fun _ h => hmax.2 trivial h), hsf⟩
+  let model (s : P) : lowerRegion F := ⟨s, hull s⟩
+  let pre : P →o Q :=
+    ⟨fun s => ⟨closure F (model s), ⟨model s, rfl⟩⟩,
+      fun s t h => (closure F).monotone (show model s ≤ model t from h)⟩
+  let post : Q →o P := (OrderEmbedding.subtype _).toOrderHom
+  have hleft : pre.comp post = OrderHom.id := by
+    apply OrderHom.ext
+    funext s
+    apply Subtype.ext
+    change closeFace F (model s.val) = s.val
+    refine le_antisymm ?_ (le_closeFace F (model s.val))
+    obtain ⟨A, _, hAF, hA⟩ := (mem_intersection_poset_iff F s.val).mp s.property
+    intro v hv
+    exact (hA v).mpr fun f hf => (mem_closeFace F (model s.val) v).mp hv f (hAF hf)
+      (fun w hw => (hA w).mp hw f hf)
+  have hright : Relation.EqvGen (· ≤ ·) (OrderHom.id : P →o P) (post.comp pre) :=
+    .rel _ _ (fun s => le_closeFace F (model s))
+  let : Fintype X := Fintype.ofFinite X
+  let : Fintype P := Fintype.ofFinite P
+  let : Fintype Q := Fintype.ofFinite Q
+  obtain ⟨p, _⟩ := id_nullhomotopic (Space L)
+  obtain ⟨face, hface⟩ := (realization_nonempty_iff_faces_nonempty L).mp ⟨p.val, p.property⟩
+  let anchor : P := ⟨face, hface⟩
+  let target := BarycentricBaseRigidity.sd L
+  let contractibleWith (dec : DecidableEq P) : Prop :=
+    @ContractibleSpace (@Space P dec target) inferInstance
+  have dc : ∃ dec, contractibleWith dec :=
+    ⟨_, (BarycentricRealization.realizationHomeomorph L).contractibleSpace⟩
+  obtain ⟨dec, dc⟩ := dc
+  let : ContractibleSpace (Space target) :=
+    (congrArg contractibleWith (Subsingleton.elim dec (inferInstance : DecidableEq P))).mp dc
+  let : ContractibleSpace (Space (orderComplex P)) :=
+    (faceOrderComplexHomeomorph L).contractibleSpace
+  let e : Space (orderComplex Q) ≃ₕ Space (orderComplex P) :=
+    { toFun := realizedOrderHom anchor post
+      invFun := realizedOrderHom (pre anchor) pre
+      left_inv := by rw [← realizedOrderHom_comp, hleft, realizedOrderHom_id]
+      right_inv := by
+        rw [← realizedOrderHom_comp, ← realizedOrderHom_id anchor]
+        exact (homotopic_of_fence anchor hright).symm }
+  let : ContractibleSpace (Space (orderComplex Q)) := e.contractibleSpace
+  obtain ⟨q, ⟨H⟩⟩ := id_nullhomotopic (Space (orderComplex Q))
+  obtain ⟨r, cover⟩ :=
+    TetrahedralCategoricalCover.two_lower_sets_of_contractible_order_complex Q dimension q H
+  let A := finiteSpaceSubdivision P r
+  let B := finiteSpaceSubdivision Q r
+  let := A.2
+  let := B.2
+  obtain ⟨pre', post', fence⟩ := lift_order_factors pre post hright r
+  exact ⟨r, pullback_cover pre' post' fence cover⟩
+
+/-- The two-cover conclusion holds in arbitrary ambient dimension if
+distinct maximal faces meet in at most three vertices. -/
+theorem has_stable_two_cover_of_small_facet_intersections
+    {X : Type} [Finite X] (L : PreAbstractSimplicialComplex X)
+    [ContractibleSpace (Space L)]
+    (small : ∀ f g : Face L, IsMax f → IsMax g → f ≠ g → (f.val ∩ g.val).card ≤ 3) :
+    ∃ r : ℕ, let S := finiteSpaceSubdivision (Face L) r
+      @HasCategoricalCover S.1 S.2 2 := by
+  classical
+  let F : Set (Face L) := {f | IsMax f}
+  let Q := ↥(intersectionPoset F)
+  have nonmax_small {a b : Q} (h : a < b) : a.val.val.card ≤ 3 := by
+    obtain ⟨A, ⟨f, hf⟩, hAF, hA⟩ := (mem_intersection_poset_iff F a.val).mp a.property
+    have two : ∃ g ∈ A, f ≠ g := by
+      by_contra no
+      push Not at no
+      have eq : a.val = f := by
+        apply Subtype.ext
+        ext v
+        exact (hA v).trans ⟨fun hv => hv f hf, fun hv g hg => no g hg ▸ hv⟩
+      have fb : f ≤ b.val := eq ▸ h.le
+      have bf : b.val ≤ f := hAF hf fb
+      have ba : b.val ≤ a.val := eq.symm ▸ bf
+      exact (not_le_of_gt h) ba
+    obtain ⟨g, hg, hfg⟩ := two
+    have sub : a.val.val ⊆ f.val ∩ g.val := fun v hv =>
+      Finset.mem_inter.mpr ⟨(hA v).mp hv f hf, (hA v).mp hv g hg⟩
+    exact (Finset.card_le_card sub).trans (small f g (hAF hf) (hAF hg) hfg)
+  let rank (q : Q) : Fin 4 := ⟨min 3 (q.val.val.card - 1),
+    Nat.lt_succ_of_le (min_le_left _ _)⟩
+  have strict : StrictMono rank := by
+    intro a b hab
+    have hcard : a.val.val.card < b.val.val.card :=
+      Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr
+        ⟨hab.le, fun e => hab.ne (Subtype.ext (Subtype.ext e))⟩)
+    have hpos : 0 < a.val.val.card := Finset.card_pos.mpr (L.isRelLowerSet_faces a.val.property).1
+    change min 3 (a.val.val.card - 1) < min 3 (b.val.val.card - 1)
+    have ltThree : a.val.val.card - 1 < 3 :=
+      (Nat.sub_lt hpos Nat.one_pos).trans_le (nonmax_small hab)
+    have ltNext : a.val.val.card - 1 < b.val.val.card - 1 :=
+      Nat.sub_lt_sub_right hpos hcard
+    exact lt_min ((min_le_right _ _).trans_lt ltThree) ((min_le_right _ _).trans_lt ltNext)
+  apply has_stable_two_cover_of_facet_intersection_dimension L
+  change Order.krullDim Q ≤ _
+  unfold Order.krullDim
+  apply iSup_le
+  intro chain
+  have len : (chain.map rank strict).length < Fintype.card (Fin 4) :=
+    (chain.map rank strict).length_lt_card
+  have hle : chain.length ≤ 3 := by simpa using (Nat.le_of_lt_succ (by simpa using len))
+  exact_mod_cast hle
 
 end GraphFactor
 end

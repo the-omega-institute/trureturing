@@ -14,6 +14,8 @@ strata_touched:
   - D5/S3/Topology/StableCategory/RelativeGraphFactorObstruction
   - D5/S3/Topology/StableCategory/MarkedNerveGraphAbsorption
   - D5/S3/Topology/StableCategory/SelectorCarrierNormalForm
+  - D5/S3/Topology/StableCategory/AmbientGraphCarrierObstruction
+  - D5/S3/Topology/StableCategory/FacetIntersectionCover
   - D5/S3/Topology/MatchedFaceIncidenceForest
   - D5/S3/Topology/DescendingClosureContiguity
   - D5/S3/Topology/SubdivisionCategoricalCover
@@ -808,6 +810,71 @@ colour while accelerating that parameter remains open.
 Lean: `D5.S3.Topology.StableCategory.SelectorCarrierNormalForm`,
 `accelerated_carrier_normal_form` and
 `eventually_contracts_accelerated_carrier`.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Ambient graph factors and homologous routes
+
+A map through a graph pulls every symmetric mod-two edge weight with
+zero diagonal back to a closed cochain, since each triangle has at most
+two image vertices. Suppose three homologous routes join the same
+endpoints. The two halves of the first route lie in carriers (S,T).
+The indicator of (S\cap T), restricted to edges in (S), has
+integral one on the first route when one endpoint lies in a set
+(U) disjoint from (S\cap T). If the two other routes lie in
+(F_0,F_1), each restriction of the edge weight to one of these
+carriers leaves the integral unchanged. If (S\cap F_0\cap F_1)
+lies in (U), the restricted cochain vanishes. In Lean the route
+integrals can be identified using exact full subcomplexes on the
+two sides and a connecting walk in their intersection.
+
+For a paper application, take the induced red disk in the second
+ordinary subdivision of the four-simplex (abcxy) that copies the
+third subdivision of (abc). Its three open arcs use the supports
+(abxy,acxy,bcxy), and the interior uses (abcxy). The blue routes
+go from (x) to (y) through the respective barycentres of the
+red edges. The blue restrictions to (abcx) and (abcy) contract
+by adjoining their maximal face to each flag. Paths joining the
+red-edge barycentres in (abc) then identify the three route
+integrals. Take (S=abx, T=aby, U=x, F_0=acxy, F_1=bcxy),
+interpreted as the subdivided face vertex sets. The blue inclusion
+has no graph factor whose composite preserves the old faces,
+even with a target in the full ambient complex.
+
+Lean: `D5.S3.Topology.StableCategory.AmbientGraphCarrierObstruction`.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Stable categorical covers from facet intersections
+
+For a family of maximal faces, close a nonempty face in their
+union by intersecting the members of the family that contain it.
+The closure is an order map above the identity and fixes its
+image, the poset of nonempty intersections. The inclusion of the
+lower region is categorical precisely when the inclusion of
+this intersection poset is categorical. Assigning each maximal
+face to one of its covering pieces gives an exact partition
+criterion for a categorical lower cover at any ordinary depth.
+
+For a contractible realization, a two-colouring of the maximal
+faces suffices if no monochromatic triple cuts a nonempty proper
+part from the intersection of its first two distinct facets.
+Indeed a strict three-term chain in either intersection poset would
+witness such a triple. The two posets therefore have height at
+most two, so the ordinary graph refinement supplies the stable
+two-cover.
+
+The full intersection poset gives a second criterion. It has
+contractible order-complex realization when the original complex
+is contractible, by the realized order retraction and the
+barycentric homeomorphism. If its Krull dimension is at most
+three, the three-dimensional bound applies there and pulls back
+to the original face poset at a common depth. In particular,
+distinct maximal faces may meet arbitrarily as long as their
+intersection has at most three vertices. Every nonmaximal
+intersection then has cardinality at most three, so truncated
+cardinality gives a strict four-level rank. These statements
+hold in any finite ambient dimension.
+
+Lean: `D5.S3.Topology.StableCategory.FacetIntersectionCover`.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
 
 ## Stable two-covers from height-two order factors
