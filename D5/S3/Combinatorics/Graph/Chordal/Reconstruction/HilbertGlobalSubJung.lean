@@ -6,7 +6,6 @@
    utility: none
    digest: Global Hilbert gain reconstruction with an ordered triangle invariant. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.EliminationForest
 import D5.S3.Combinatorics.Graph.Chordal.GainPotential
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.HilbertGlobalSubJungCertificate
@@ -20,8 +19,6 @@ import D5.S3.Combinatorics.Graph.Chordal.HilbertPrefixDeficit
 import Mathlib.Algebra.Order.Chebyshev
 
 /-! # Hilbert gain reconstruction below the Jung threshold -/
-
-compile_only_with_mathlib
 
 open scoped BigOperators
 

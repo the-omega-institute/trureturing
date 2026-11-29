@@ -9,11 +9,8 @@
 import D5.S3.Analytic.Oscillation.MontgomeryAutocorrelationLimit
 import D5.S3.Analytic.Oscillation.MontgomeryCountUpper
 import D5.S3.Analytic.Oscillation.SmoothedSpectrumCounting
-import OmegaBuild.Commands
 
 /-! Disjoint close pairs amplify a local phase defect into the ordered Lorentz sum. -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Analytic.Oscillation.MontgomeryMatchingCap
 

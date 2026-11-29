@@ -6,13 +6,10 @@
    utility: none
    digest: Alternating series bounds for the cosine, sine and arctangent supply the rational endpoint estimates in the spherical cap inequalities. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 /-!
 Omega original.

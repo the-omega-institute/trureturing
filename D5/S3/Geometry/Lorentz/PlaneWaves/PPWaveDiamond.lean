@@ -6,7 +6,6 @@
    utility: none
    digest: Comparison of circular and hyperbolic Jacobi factors in axial plane-wave diamonds. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -18,8 +17,6 @@ Omega original.
 
 Comparison of circular and hyperbolic Jacobi factors in axial plane-wave diamonds.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

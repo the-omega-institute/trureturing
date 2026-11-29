@@ -5,15 +5,12 @@
    anchors: [mathlib/module/Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic]
    utility: none
    digest: Integrated Bellman slack and endpoint mismatch bounds for partitioned rotations. -/
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Walks.Q61CriticalPotential
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! The real integral argument applied to the one-step inequalities from
 `Q61CriticalPotential.feasible_iff` in the translated phase coordinate. -/

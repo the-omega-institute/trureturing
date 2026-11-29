@@ -6,7 +6,6 @@
    utility: none
    digest: The GNS Hilbert space of a vector functional is identified with its cyclic representation by extending the linear map from the pre-GNS space. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
 import Mathlib.Analysis.Normed.Operator.Extend
 
@@ -16,8 +15,6 @@ Omega original.
 The GNS Hilbert space of a vector functional is identified with its cyclic
 representation by extending the linear map from the pre-GNS space.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

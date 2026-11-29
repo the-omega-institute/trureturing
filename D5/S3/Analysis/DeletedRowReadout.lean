@@ -11,15 +11,12 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.Normed.Operator.Asymptotics
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.Determinant
-import OmegaBuild.Commands
 
 /-!
 Omega original.
 
 Transfer of a deleted-row residual to an eigenvector observation.
 -/
-
-compile_only_with_mathlib
 
 namespace Omega.Analysis.DeletedRowReadout
 

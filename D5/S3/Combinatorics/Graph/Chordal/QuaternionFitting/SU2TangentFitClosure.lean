@@ -6,13 +6,10 @@
    utility: none
    digest: Exact finite-dimensional graph fitting by closed-range minimization. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

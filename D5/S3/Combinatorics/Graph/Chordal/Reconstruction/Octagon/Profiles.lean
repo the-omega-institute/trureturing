@@ -6,12 +6,9 @@
    utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/Graph/Chordal/Reconstruction/Octagon/Profiles.triangle_link_cap; instance=D5/S3/Combinatorics/Graph/Chordal/Reconstruction/Octagon/Profiles.spoke_one
    digest: Exact local gain caps for binary octagon splitting at every height. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.Octagon.Plane
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.Tactic.FinCases
-
-compile_only_with_mathlib
 
 /-! # Exact binary octagon gain profiles -/
 

@@ -6,7 +6,6 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Analytic/Hyperbolic/BariczBhayoVuorinenArcsinhConcavity.claim; result=D5/S3/Analytic/Hyperbolic/BariczBhayoVuorinenArcsinhConcavity.result; claim=D5/S3/Analytic/Hyperbolic/BariczBhayoVuorinenArcsinhConcavity.claim
    digest: Two-sided integral bounds reverse midpoint concavity for generalized arcsinh. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Convex.Function
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.FieldSimp
@@ -14,8 +13,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 noncomputable section
 

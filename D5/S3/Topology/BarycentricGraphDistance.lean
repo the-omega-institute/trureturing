@@ -11,7 +11,6 @@ module
 public import Mathlib.AlgebraicTopology.SimplicialComplex.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Data.ENat.Lattice
-import OmegaBuild.Commands
 
 /-! # Graph distance under barycentric subdivision
 
@@ -20,8 +19,6 @@ alternates between inclusion minima and maxima. Vertices chosen in successive
 minima lie together in the intervening maximum. In the other direction, each
 edge of the original complex is bisected at its two-vertex face.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

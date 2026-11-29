@@ -18,12 +18,9 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-! The Ward contractions recover the bracket Gram from the Jacobi operator.
 The cyclic pairings and the mixed commutator identity then recover the bracket up to sign. -/
-
-compile_only_with_mathlib
 
 public section
 

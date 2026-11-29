@@ -6,14 +6,11 @@
    utility: none
    digest: Oldest-anchor group gain bounds on clique-tree separators. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeBanachPotential
 import D5.S3.Combinatorics.Graph.Chordal.RootedAncestorReconstruction
 import Mathlib.Topology.MetricSpace.IsometricSMul
 import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Tactic.Group
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

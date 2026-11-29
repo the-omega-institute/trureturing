@@ -10,11 +10,8 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import OmegaBuild.Commands
 
 /-! # Fold minima of doubled triangular subdivisions -/
-
-compile_only_with_mathlib
 
 noncomputable section
 

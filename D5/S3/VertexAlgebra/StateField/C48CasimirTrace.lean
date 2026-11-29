@@ -83,7 +83,8 @@ variable (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form)
     (gradeOne : G.grade 1 = ⊥) (iP : P →ₗ[ℂ] V) (hi : Function.Injective iP)
     (primaryRange : LinearMap.range iP = (primary G ω form).map (G.grade 3).subtype)
 
-private def splitOfRange :
+/-- Identify grade three with the embedded primary space and the vacuum line. -/
+def splitOfRange :
     {e : (P × ℂ) ≃ₗ[ℂ] G.grade 3 //
       ∀ x : P × ℂ, (e x : V) = iP x.1 + x.2 • μ (-2) ω F.vacuum} := by
   let j := (primary G ω form).equivMapOfInjective (G.grade 3).subtype Subtype.val_injective
@@ -243,10 +244,40 @@ theorem trace_eq_primary_of_vacuum_orthogonal [FiniteDimensional ℂ P]
   simp only [rowOne, rowTwo, mul_zero, zero_div, add_zero] at vacuumZero
   exact trace_eq_primary_of_vacuum_diagonal_zero e hv vacuumZero
 
+include vir grades gradeOne hi primaryRange in
+/-- If the grade-three primary compression pairs as a scalar and the vacuum
+diagonal vanishes by vacuum orthogonality, the trace is that scalar times
+the primary dimension. -/
+theorem zeroModeTrace_eq_card_mul_of_primary_scalar
+    (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+    (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    {h : ℤ} {v : V} (hv : v ∈ G.grade h) (hh : 4 ≤ h)
+    (orthogonal : ∀ w ∈ descendantLevel F ω F.vacuum h, form w v = 0)
+    (c : ℂ) (scalar : ∀ x y : P, form (μ (h - 1) v (iP x)) (iP y) = c * form (iP x) (iP y)) :
+    G.zeroModeTrace h v = c * (Fintype.card ι : ℂ) := by
+  let _ := b.finiteDimensional_of_finite
+  have compression : projectedZeroModeAt e hv = c • LinearMap.id := by
+    apply LinearMap.ext
+    intro x
+    apply sub_eq_zero.mp
+    apply hs.1
+    intro y
+    rw [s.map_sub₂, ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange
+      pairing virAdj hv, scalar, LinearMap.smul_apply, LinearMap.id_apply,
+      s.map_smul₂, smul_eq_mul, pairing, sub_self]
+  rw [G.zeroModeTrace_eq hv,
+    trace_eq_primary_of_vacuum_orthogonal vir grades gradeOne iP hi primaryRange
+      translate virAdj hv hh orthogonal, compression, map_smul, LinearMap.trace_id,
+      Module.finrank_eq_card_basis b, smul_eq_mul]
+
 #print axioms trace_eq_primary_of_vacuum_orthogonal
 
 include vir grades gradeOne hi primaryRange in
-private theorem trace_eq_primary_of_highest [FiniteDimensional ℂ P]
+/-- For a highest-weight insertion of weight at least four, the grade-three
+zero-mode trace equals its compression to the primary summand. -/
+theorem trace_eq_primary_of_highest [FiniteDimensional ℂ P]
     (translate : F.translation = μ 0 ω) {h : ℤ} {v : V} (hv : v ∈ G.grade h) (hh : 4 ≤ h)
     (highest : ∀ r > (0 : ℤ), μ (r + 1) ω v = 0) :
     LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) =

@@ -6,7 +6,6 @@
    utility: none
    digest: Coordinate derivatives and conformal covariance of a half-space power kernel for a diagonal quadratic form with one variable sign. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -15,8 +14,6 @@ import Mathlib.Tactic.LinearCombination
 
 Coordinate derivatives and conformal covariance of a half-space power kernel
 for a diagonal quadratic form with one variable sign. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

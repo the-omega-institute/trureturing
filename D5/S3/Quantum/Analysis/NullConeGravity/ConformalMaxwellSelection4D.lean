@@ -6,15 +6,12 @@
    utility: none
    digest: Conformal Maxwell transport and transverse and longitudinal Proca identities. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.InverseTimeRescaling
 import D5.S3.Quantum.Analysis.NullConeGravity.CCRWeylState
 import D5.S3.Quantum.Analysis.NullConeGravity.QuarterPowerSqrtHilbertSchmidt
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-! Conformal Maxwell transport and weighted Proca mode equations. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

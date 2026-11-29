@@ -17,8 +17,6 @@ The only old-clique input is the combined credit from (20) and (21).
 All mixtures, including mixtures with zero vertex weights, are covered.
 -/
 
-compile_only_with_mathlib
-
 open scoped BigOperators
 open HilbertWeightedEnergy
 

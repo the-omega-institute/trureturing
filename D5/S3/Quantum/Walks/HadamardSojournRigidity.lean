@@ -16,11 +16,8 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.RingTheory.PowerSeries.Catalan
 import D5.S3.Combinatorics.Probability.QuantumWalks.HadamardSojournSeries
-import OmegaBuild.Commands
 
 /-! Positive sojourn time in the fixed direction basis of a two-state quantum walk. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

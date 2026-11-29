@@ -6,7 +6,6 @@
    utility: none
    digest: The Gaussian subordination integral on the positive half-line follows from the Gaussian integral under `x ↦ wx - b/x`, with the two terms of the Jacobian related by reciprocal substitution. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Function.JacobianOneDim
@@ -18,8 +17,6 @@ The Gaussian subordination integral on the positive half-line follows from
 the Gaussian integral under `x ↦ wx - b/x`, with the two terms of the
 Jacobian related by reciprocal substitution.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

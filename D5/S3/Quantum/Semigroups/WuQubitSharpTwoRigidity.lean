@@ -17,6 +17,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import D5.S3.Analytic.Hyperbolic.RealTanhNonneg
 
 /-!
 # Sharp normalized qubit two-entropy deficit on the closed spectrum
@@ -219,10 +220,6 @@ private theorem sinh_ratio_strictMonoOn :
     rw [hd.deriv]
     exact div_pos (haux u hu0) (pow_pos hu0 2)
 
-private theorem tanh_nonneg {h : ℝ} (hh : 0 ≤ h) : 0 ≤ Real.tanh h := by
-  rw [Real.tanh_eq_sinh_div_cosh]
-  exact div_nonneg (Real.sinh_nonneg_iff.mpr hh) (Real.cosh_pos h).le
-
 private theorem tanh_pos {h : ℝ} (hh : 0 < h) : 0 < Real.tanh h := by
   rw [Real.tanh_eq_sinh_div_cosh]
   exact div_pos (Real.sinh_pos_iff.mpr hh) (Real.cosh_pos h)
@@ -359,7 +356,8 @@ theorem radialDeficit_strictMonoOn {h : ℝ} (hh : 0 ≤ h) :
     (continuous_radialDeficit h).continuousOn ?_
   intro v hv
   rw [interior_Icc] at hv
-  have hv' : v ∈ Ioo (0 : ℝ) 1 := ⟨(tanh_nonneg hh).trans_lt hv.1, hv.2⟩
+  have hv' : v ∈ Ioo (0 : ℝ) 1 :=
+    ⟨(Analytic.Hyperbolic.RealTanhNonneg.tanh_nonneg hh).trans_lt hv.1, hv.2⟩
   have hv'' : v ∈ Ioo (-1 : ℝ) 1 := ⟨by linarith [hv'.1], hv'.2⟩
   have hhu : h < Real.artanh v := by
     rw [← Real.artanh_tanh h]
@@ -375,7 +373,8 @@ theorem radialDeficit_pos_of_ne {h v : ℝ} (hh : 0 ≤ h)
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · have hstrict := radialDeficit_strictAntiOn hh
       (show v ∈ Icc 0 (Real.tanh h) from ⟨hv.1, hlt.le⟩)
-      (show Real.tanh h ∈ Icc 0 (Real.tanh h) from ⟨tanh_nonneg hh, le_rfl⟩)
+      (show Real.tanh h ∈ Icc 0 (Real.tanh h) from
+        ⟨Analytic.Hyperbolic.RealTanhNonneg.tanh_nonneg hh, le_rfl⟩)
       hlt
     rwa [radialDeficit_tanh] at hstrict
   · have hstrict := radialDeficit_strictMonoOn hh

@@ -5,7 +5,6 @@
    anchors: []
    utility: none
    digest: Rational scalar profile and suffix-envelope certificate. -/
-import OmegaBuild.Commands
 import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.NormNum
@@ -22,8 +21,6 @@ All arithmetic data are rational. The profile is expressed by clipped pieces,
 so its continuity and the sharp slope bound follow without differentiating at
 breakpoints. The suffix bound uses quadratic supporting certificates.
 -/
-compile_only_with_mathlib
-
 namespace SimpleGraph.HilbertGlobalSubJungCertificate
 
 namespace Data

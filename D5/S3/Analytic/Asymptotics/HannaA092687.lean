@@ -6,7 +6,6 @@
    utility: none
    digest: The real nth roots of OEIS A092687 converge to three. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analytic.Polynomial.A192205RootLimit
 
 /-! # Root limit of OEIS A092687
@@ -15,8 +14,6 @@ Hanna's binomial recurrence gives the common endpoints of the rows of A092686.
 Its transform on powers of three satisfies a two-step recurrence. The resulting
 bounds on that transform control both sides of the original recurrence.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

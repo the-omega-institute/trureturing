@@ -6,15 +6,12 @@
    utility: none
    digest: Distances after moving a terminal leaf in a tree. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Distances.GraphDistance
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Tactic
 
 /-! Omega original. Distances after moving a terminal leaf in a tree. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

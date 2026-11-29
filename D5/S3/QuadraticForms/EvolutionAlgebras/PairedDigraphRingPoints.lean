@@ -8,7 +8,6 @@
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.DiagonalRingMonomial
 import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra
-import OmegaBuild.Commands
 
 /-!
 # Automorphisms of the graph product over a commutative ring
@@ -16,8 +15,6 @@ import OmegaBuild.Commands
 The matrices act on column vectors. A permutation in the monomial
 decomposition specifies the input column as a function of the output row.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -333,7 +330,7 @@ noncomputable instance graphAutFintype : Fintype (GraphAut R) := Fintype.ofFinit
 /-- The supported column in each row of the simultaneous permutation matrix. -/
 def rowPerm (σ : GraphAut R) : Equiv.Perm (V ⊕ V) := (pairedPerm σ.val).symm
 
-private theorem rowPerm_injective : Injective (rowPerm R) := by
+theorem rowPerm_injective : Injective (rowPerm R) := by
   intro σ τ h
   have h' := congrArg Equiv.symm h
   apply Subtype.ext
@@ -514,7 +511,7 @@ private theorem root_pow_arity (hm : 2 ≤ m) (ζ : rootsOfUnity (m - 1) K) :
       congrArg (fun n : ℕ => (ζ.val : K) ^ n) (by omega)
     _ = (ζ.val : K) := by rw [pow_succ, hz, one_mul]
 
-private theorem toLin_natural (A : GraphMatrix K V) (x : Coordinates K V) :
+theorem toLin_natural (A : GraphMatrix K V) (x : Coordinates K V) :
     Matrix.toLin (naturalBasis (K := K) (V := V)) (naturalBasis (K := K) (V := V)) A x =
       A *ᵥ x := by
   rw [naturalBasis, Matrix.toLin_eq_toLin', Matrix.toLin'_apply]

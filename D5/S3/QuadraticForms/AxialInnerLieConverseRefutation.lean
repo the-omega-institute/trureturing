@@ -13,9 +13,6 @@
 
 import D5.S3.QuadraticForms.OrthogonalLieStructure
 import D5.S3.Algebra.RationalSpinFactor
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 The converse in Gorshkov–Shpectorov, Problem 3.20 (journal Problem 2.20).

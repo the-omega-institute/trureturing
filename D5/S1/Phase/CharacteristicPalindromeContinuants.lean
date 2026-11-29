@@ -7,7 +7,6 @@
    digest: Derive the denominator growth and approximation bounds for the pinned continued fractions. -/
 
 import D5.S1.Phase.CharacteristicPalindromeScoreCore
-import OmegaBuild.Commands
 import Mathlib.Algebra.ContinuedFractions.Computation.Approximations
 import Mathlib.Algebra.ContinuedFractions.Computation.TerminatesIffRat
 import Mathlib.NumberTheory.Real.Irrational
@@ -19,8 +18,6 @@ The natural and integer floor readouts recover the real continuants exactly.
 The exact error formula and unimodular determinant supply the estimates used
 in finite averaging and the rotation-cell mesh bound.
 -/
-
-compile_only_with_mathlib
 
 namespace D5.S1.Phase.CharacteristicPalindromeScore
 
