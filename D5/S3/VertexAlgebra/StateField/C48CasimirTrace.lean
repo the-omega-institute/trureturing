@@ -773,12 +773,143 @@ end Projection
 
 section Crossing
 
-open StateFieldResidueReconstruction (integerBinomial)
+open StateFieldResidueReconstruction (integerBinomial epsilon)
 
 /-- The coefficient of `ζ^n` in the iterate expansion of the shared numerator
 of Tuite–Van (41), with `x/y = 1 + ζ` and lowest weight three. -/
 def crossingCoefficient (A : Fin 13 → ℂ) (n : ℕ) : ℂ :=
   ∑ i : Fin 13, A i * integerBinomial (6 - (i.val : ℤ)) n
+
+private theorem gradeThree_mode_zero {u v : V}
+    (hu : u ∈ G.grade 3) (hv : v ∈ G.grade 3) {j : ℤ} (hj : 5 < j) :
+    μ j u v = 0 := by
+  have mem := G.mode_mem hu hv j
+  rwa [G.negative _ (by omega), Submodule.mem_bot] at mem
+
+private theorem crossingBinomial_six (j : ℕ) :
+    integerBinomial 6 j = (Nat.choose 6 j : ℂ) := by
+  change ((Ring.choose ((6 : ℕ) : ℤ) j : ℤ) : ℂ) = _
+  rw [Ring.choose_natCast, Int.cast_natCast]
+
+private def orderedProduct (u v x : V) (k : ℤ) : V :=
+  μ (k - 1) u (μ (5 - k) v x)
+
+private def clearProduct {E : Type*} [AddCommGroup E] [Module ℂ E]
+    (p : ℤ → E) (k : ℤ) : E :=
+  ∑ j ∈ Finset.range 7, ((-1 : ℂ) ^ j * (Nat.choose 6 j : ℂ)) • p (k - j)
+
+private theorem clearProduct_reverse {u v x : V}
+    (hu : u ∈ G.grade 3) (hv : v ∈ G.grade 3) (k : ℤ) :
+    clearProduct (orderedProduct (F := F) u v x) k =
+      clearProduct (orderedProduct (F := F) v u x) (12 - k) := by
+  have raw := (F.borcherds u v x (k - 7) (5 - k) 6).2.2.2
+  change (∑ᶠ j : ℕ, integerBinomial (k - 7) j •
+      μ (k - 7 + (5 - k) - j) (μ (6 + j) u v) x) =
+    ∑ᶠ j : ℕ, ((-1 : ℂ) ^ j * integerBinomial 6 j) •
+      (μ (k - 7 + 6 - j) u (μ (5 - k + j) v x) -
+        epsilon 6 • μ (5 - k + 6 - j) v (μ (k - 7 + j) u x)) at raw
+  have vanish (j : ℕ) : μ (6 + j) u v = 0 := gradeThree_mode_zero hu hv (by omega)
+  have sign : epsilon 6 = 1 := by norm_num [epsilon]
+  simp only [vanish, map_zero, LinearMap.zero_apply, smul_zero, finsum_zero,
+    sign, one_smul, crossingBinomial_six] at raw
+  have cutoff : (∑ᶠ j : ℕ, ((-1 : ℂ) ^ j * (Nat.choose 6 j : ℂ)) •
+      (μ (k - 7 + 6 - j) u (μ (5 - k + j) v x) -
+        μ (5 - k + 6 - j) v (μ (k - 7 + j) u x))) =
+      ∑ j ∈ Finset.range 7, ((-1 : ℂ) ^ j * (Nat.choose 6 j : ℂ)) •
+      (μ (k - 7 + 6 - j) u (μ (5 - k + j) v x) -
+        μ (5 - k + 6 - j) v (μ (k - 7 + j) u x)) := by
+    apply finsum_eq_sum_of_support_subset
+    intro j hj
+    by_contra outside
+    have bound : 7 ≤ j := by simpa using outside
+    exact hj (by simp [Nat.choose_eq_zero_of_lt (show 6 < j by omega)])
+  rw [cutoff] at raw
+  have forward (j : ℕ) : k - 7 + 6 - (j : ℤ) = k - j - 1 := by omega
+  have forwardInner (j : ℕ) : 5 - k + (j : ℤ) = 5 - (k - j) := by omega
+  have reverse (j : ℕ) : 5 - k + 6 - (j : ℤ) = 12 - k - j - 1 := by omega
+  have reverseInner (j : ℕ) : k - 7 + (j : ℤ) = 5 - (12 - k - j) := by omega
+  rw [← sub_eq_zero]
+  simpa only [clearProduct, orderedProduct, smul_sub, Finset.sum_sub_distrib,
+    forward, forwardInner, reverse, reverseInner] using raw.symm
+
+private theorem sum_dual_swap (L : P →ₗ[ℂ] P →ₗ[ℂ] ℂ)
+    (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate) (symm : s.IsSymm) :
+    (∑ i, L (s.dualBasis hs b i) (b i)) = ∑ i, L (b i) (s.dualBasis hs b i) := by
+  let d := s.dualBasis hs b
+  change (∑ i, L (d i) (b i)) = ∑ i, L (b i) (d i)
+  have coeff (i j : ι) : b.repr (d i) j = b.repr (d j) i := by
+    have repr (i j : ι) : b.repr (d i) j = s (d i) (d j) := by
+      have h := BilinForm.dualBasis_repr_apply hs d (d i) j
+      rw [show s.dualBasis hs d = b from BilinForm.dualBasis_dualBasis hs symm b] at h
+      exact h
+    rw [repr, repr, symm.eq (d i)]
+  have left (i : ι) : L (d i) (b i) = ∑ j, b.repr (d i) j • L (b j) (b i) := by
+    conv_lhs => rw [← b.sum_repr (d i)]
+    simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply]
+  have right (i : ι) : L (b i) (d i) = ∑ j, b.repr (d i) j • L (b i) (b j) := by
+    conv_lhs => rw [← b.sum_repr (d i)]
+    simp only [map_sum, map_smul]
+  simp_rw [left, right]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by rw [coeff j i]
+
+variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+
+private def crossingProduct (p q : P) (k : ℤ) : ℂ :=
+  ∑ i, form (orderedProduct (F := F) (iP (b i)) (iP (s.dualBasis hs b i)) (iP q) k) (iP p)
+
+include primaryRange in
+private theorem crossingProduct_negative (p q : P) {k : ℤ} (hk : k < 0) :
+    crossingProduct (F := F) (form := form) iP b hs p q k = 0 := by
+  unfold crossingProduct orderedProduct
+  apply Finset.sum_eq_zero
+  intro i _
+  rw [gradeThree_mode_zero (primary_mem_grade_three iP primaryRange (s.dualBasis hs b i))
+    (primary_mem_grade_three iP primaryRange q) (show 5 < 5 - k by omega)]
+  simp
+
+include primaryRange in
+private theorem crossingNumerator_symmetric (symm : s.IsSymm) (p q : P) (k : ℤ) :
+    clearProduct (crossingProduct (F := F) (form := form) iP b hs p q) k =
+      clearProduct (crossingProduct (F := F) (form := form) iP b hs p q) (12 - k) := by
+  let L (t : ℤ) : P →ₗ[ℂ] P →ₗ[ℂ] ℂ :=
+    LinearMap.mk₂ ℂ (fun u v => form (orderedProduct (F := F) (iP u) (iP v) (iP q) t) (iP p))
+      (by intros; simp [orderedProduct]) (by intros; simp [orderedProduct])
+      (by intros; simp [orderedProduct]) (by intros; simp [orderedProduct])
+  have read (u v : P) (t : ℤ) :
+      (∑ j ∈ Finset.range 7, ((-1 : ℂ) ^ j * (Nat.choose 6 j : ℂ)) • L (t - j) u v) =
+      form (clearProduct (orderedProduct (F := F) (iP u) (iP v) (iP q)) t) (iP p) := by
+    simp only [clearProduct, map_sum, LinearMap.sum_apply, form.map_smul₂]
+    rfl
+  unfold clearProduct crossingProduct
+  change (∑ j ∈ Finset.range 7, _ • ∑ i, L (k - j) (b i) (s.dualBasis hs b i)) =
+    ∑ j ∈ Finset.range 7, _ • ∑ i, L (12 - k - j) (b i) (s.dualBasis hs b i)
+  have swap (t : ℤ) :
+      (∑ j ∈ Finset.range 7, ((-1 : ℂ) ^ j * (Nat.choose 6 j : ℂ)) •
+        ∑ i, L (t - j) (s.dualBasis hs b i) (b i)) =
+      ∑ j ∈ Finset.range 7, ((-1 : ℂ) ^ j * (Nat.choose 6 j : ℂ)) •
+        ∑ i, L (t - j) (b i) (s.dualBasis hs b i) := by
+    simp only [sum_dual_swap (L _) b hs symm]
+  rw [← swap (12 - k)]
+  simp only [Finset.smul_sum]
+  rw [Finset.sum_comm, Finset.sum_comm (s := Finset.range 7)]
+  simp only [read]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [clearProduct_reverse (primary_mem_grade_three iP primaryRange (b i))
+    (primary_mem_grade_three iP primaryRange (s.dualBasis hs b i)) k]
+
+private def crossingNumerator (p q : P) (i : Fin 13) : ℂ :=
+  clearProduct (crossingProduct (F := F) (form := form) iP b hs p q) i.val
+
+include primaryRange in
+private theorem crossingNumerator_rev (symm : s.IsSymm) (p q : P) (i : Fin 13) :
+    crossingNumerator (F := F) (form := form) iP b hs p q i.rev =
+      crossingNumerator (F := F) (form := form) iP b hs p q i := by
+  have index : ∀ i : Fin 13, (i.rev.val : ℤ) = 12 - (i.val : ℤ) := by decide +kernel
+  unfold crossingNumerator
+  rw [index i]
+  exact (crossingNumerator_symmetric iP primaryRange b hs symm p q (i.val : ℤ)).symm
 
 private def crossingBinomial (i : Fin 7) (n : ℕ) : ℤ :=
   Ring.choose (6 - (i.val : ℤ)) n +
@@ -864,7 +995,7 @@ theorem crossing_numerator_determination (A : Fin 13 → ℂ) (c : ℂ)
 open C48VacuumWard (positiveWord vacuumGram wardFactor)
 open C48VacuumWard (primaryEigenvalue vacuumWord_zero_mode_on_primary)
 
-variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+variable
   (dim : Fintype.card ι = 42987519)
   (translate : F.translation = modesOfStateField F.stateField 0 ω)
   (weightThree : ∀ p : P, modesOfStateField F.stateField 1 ω (iP p) = (3 : ℂ) • iP p)
