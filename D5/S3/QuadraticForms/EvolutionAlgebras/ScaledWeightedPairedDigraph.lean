@@ -67,11 +67,9 @@ open WeightedPairedDigraphEvolutionAlgebra (coeff_ee coeff_ef coeff_fe coeff_ff)
 private theorem coeff_map {T : Type*} [CommRing T] (φ : R →+* T) (i j : V ⊕ V) :
     φ (productBasis w d i j) =
       productBasis (fun v u => φ (w v u)) (fun v => Units.map φ (d v)) i j := by
-  classical
-  simp only [coeff, map_mul]
-  cases i <;> cases j <;>
-    simp only [tagged, Sum.elim_inl, Sum.elim_inr, Units.coe_map, MonoidHom.coe_ofClass,
-      coeff_ee, coeff_ef, coeff_fe, coeff_ff, map_add, apply_ite φ, map_one, map_zero]
+  have htag : φ (tagged d i) = (tagged (fun v => Units.map φ (d v)) i : T) := by
+    cases i <;> rfl
+  rw [coeff, coeff, map_mul, htag, WeightedPairedDigraphRingPoints.coeff_map]
 
 /-- Entrywise ring maps transport the actual scaled product. -/
 theorem product_map {T : Type*} [CommRing T] (φ : R →+* T)
@@ -97,29 +95,8 @@ private theorem coeff_support [Nontrivial R] (hE : ∀ v, ¬ E v v)
   classical
   rw [coeff]
   refine ((not_congr (tagged d i).isUnit.mul_right_eq_zero)).trans ?_
-  cases i with
-  | inl v =>
-    cases j with
-    | inl u =>
-      by_cases h : u = v
-      · subst u
-        simp [Support, (hw v v).2 (hE v)]
-      · have hs : w v u ≠ 0 ↔ E v u :=
-          ⟨fun hn => not_imp_comm.mp (hw v u).2 hn, fun he => ((hw v u).1 he).ne_zero⟩
-        simpa [Support, h, Ne.symm h] using hs
-    | inr u =>
-      by_cases h : u = v
-      · subst u
-        simp [Support]
-      · simp [Support, h, Ne.symm h]
-  | inr v =>
-    cases j with
-    | inl u =>
-      by_cases h : u = v
-      · subst u
-        simp [Support]
-      · simp [Support, h, Ne.symm h]
-    | inr u => simp [Support]
+  obtain ⟨hunit, hzero⟩ := WeightedPairedDigraphRingPoints.coeff_cases hE hw i j
+  exact ⟨fun h => not_imp_comm.mp hzero h, fun h => (hunit h).ne_zero⟩
 
 private theorem classify_coefficients [Nontrivial R] (hm : 2 ≤ m)
     (hE : ∀ v, ¬ E v v) (hw : UnitWeights E w)
@@ -324,17 +301,29 @@ theorem classify_corner (hm : 2 ≤ m) (hE : ∀ v, ¬ E v v) (hw : UnitWeights 
     simpa only [Equiv.apply_symm_apply] using h.corner_unit p (p.symm i)
   let phase (i : V ⊕ V) : Cˣ := (hu i).unit
   have hphase (i : V ⊕ V) : (phase i : C) = proj (A (p.symm i) i) := (hu i).unit_spec
+  have hmpos : 0 < m := by omega
+  have hcoeff (i j : V ⊕ V) : proj (productBasis w d i j) =
+      productBasis (fun v u => proj (w v u)) (fun v => Units.map proj (d v)) i j := by
+    have htuple : (fun (_ : Fin m) k => proj (naturalBasis i k)) =
+        fun _ => naturalBasis (K := C) i := by
+      funext _ k
+      classical
+      by_cases hk : k = i <;> simp [naturalBasis, Pi.single_apply, hk]
+    have hmap := product_map (w := w) (d := d) proj
+      (fun _ : Fin m => naturalBasis i) j
+    rw [htuple, product_constant hmpos, product_constant hmpos] at hmap
+    exact hmap
   have heq (i j : V ⊕ V) :
       (phase j : C) * productBasis (fun v u => proj (w v u)) (fun v => Units.map proj (d v)) i j =
         (phase i : C) ^ m * productBasis (fun v u => proj (w v u))
           (fun v => Units.map proj (d v)) (p.symm i) (p.symm j) := by
     have hc := projected_structure_coefficients (naturalBasis (K := R) (V := V))
       (productBasis w d) (product w d m) hm A B (matrix_inverse a)
-      (product_constant (w := w) (d := d) (m := m) (by omega))
+      (product_constant (w := w) (d := d) (m := m) hmpos)
         (product_mixed (w := w) (d := d) (m := m)) (matrix_preserves a) p (p.symm j) i
     simp only [naturalBasis, Pi.basisFun_equivFun, LinearEquiv.refl_apply,
       Equiv.apply_symm_apply] at hc
-    simpa only [map_mul, map_pow, hproj, one_mul, coeff_map, hphase] using congrArg proj hc
+    simpa only [map_mul, map_pow, hproj, one_mul, hcoeff, hphase] using congrArg proj hc
   obtain ⟨t, ht, htag⟩ := classify_coefficients hm hE (hw.map proj) p.symm phase heq
   refine ⟨t, congrArg Equiv.symm ht, fun x i => ?_⟩
   rw [actionLinear_apply, ← htag, hphase]
