@@ -12,7 +12,7 @@ internal sealed class CliqueWeightDocument : IScribeDocumentDefinition
         Blocks(
             Result("weighted-clique", "orderedAdjWeight_le_clique", "Motzkin–Straus bound for arbitrary nonnegative weights",
                 "If the total mass is zero, every weight vanishes. Otherwise divide each vertex mass by the positive total, obtaining a probability simplex point.",
-                "Diagonal terms and the ordered edges of the complementary graph partition all ordered pairs together with the original edges. Apply the frozen unpenalized simplex minimum on the complementary graph. Its independence number is the original graph's clique number. Rescale the inequality by the square of the total mass."))));
+                "Transfer mass to a clique without decreasing the ordered adjacent weight. Cauchy–Schwarz bounds the sum of squared masses on that clique below by the reciprocal of the clique number. Subtract the diagonal contribution from the total ordered mass and rescale by the square of the original total."))));
 
     private static DocumentBlock.Describe Result(string id, string declaration, string heading,
         params string[] paragraphs) =>

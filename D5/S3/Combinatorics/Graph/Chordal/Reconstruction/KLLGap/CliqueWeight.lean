@@ -7,20 +7,21 @@
    digest: Motzkin–Straus controls the ordered mass of a band graph by its maximum clique size. -/
 
 import OmegaBuild.Commands
-import D5.S3.Quantum.Semigroups.WuQuarticGraph
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.BandSelection
+import Mathlib.Combinatorics.SimpleGraph.Clique
 
 compile_only_with_mathlib
 
 /-! # Weighted clique bound
 
-The frozen quartic simplex minimum on the complementary graph yields the
+Moving mass onto a clique and applying Cauchy–Schwarz gives the
 Motzkin–Straus bound for arbitrary nonnegative real weights.
 -/
 
 namespace KLLChordalGap
 
 open scoped BigOperators
-open _root_.D5.S3.Quantum.Semigroups.WuQuarticGraph
+open Finset
 
 /-- Sum over both orientations of each edge, allowing arbitrary vertex masses. -/
 noncomputable def orderedAdjWeight {I : Type*} [Fintype I] (G : SimpleGraph I)
@@ -28,40 +29,55 @@ noncomputable def orderedAdjWeight {I : Type*} [Fintype I] (G : SimpleGraph I)
   classical
   exact ∑ i, ∑ j, if G.Adj i j then ν i * ν j else 0
 
-private theorem normalized_adj_weight_le {I : Type*} [Fintype I] [Nonempty I]
-    (G : SimpleGraph I) (w : I → ℝ) (hw : w ∈ simplex I)
-    {m : ℕ} (_hm : 0 < m) (hcl : G.cliqueNum ≤ m) :
+private theorem normalized_adj_weight_le {I : Type*} [Fintype I]
+    (G : SimpleGraph I) (w : I → ℝ) (hw : w ∈ stdSimplex ℝ I)
+    {m : ℕ} (hm : 0 < m) (hcl : G.cliqueNum ≤ m) :
     orderedAdjWeight G w ≤ 1 - 1 / (m : ℝ) := by
   classical
-  have hpartition (i : I) : w i ^ 2 +
-      (∑ j, @ite ℝ (Gᶜ.Adj i j) (Classical.propDecidable _) (w i * w j) 0) +
-      (∑ j, if G.Adj i j then w i * w j else 0) =
-      ∑ j, w i * w j := by
-    have hdiag : w i ^ 2 = ∑ j : I, if j = i then w i * w j else 0 := by
-      simp [pow_two]
-    rw [hdiag, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    by_cases h : j = i
+  let F (i j : I) : ℝ := if G.Adj i j then 1 else 0
+  have hsymm (i j : I) : F i j = F j i := by simp [F, G.adj_comm]
+  have hdiag (i : I) : F i i = 0 := by simp [F]
+  obtain ⟨v, hv, hmove, hsupport⟩ := band_objective_clique_support F 0 w hsymm hdiag hw
+  have henergy (p : I → ℝ) : bandObjective F 0 p = 1 - orderedAdjWeight G p := by
+    unfold bandObjective orderedAdjWeight
+    simp only [Pi.zero_apply, mul_zero, sum_const_zero, add_zero, F, mul_ite, mul_one]
+  rw [henergy, henergy] at hmove
+  let s := positiveSupport v
+  have hclique : G.IsClique (s : Set I) := by
+    intro i hi j hj hij
+    by_contra hn
+    exact hsupport i hi j hj hij (by simp [F, hn])
+  have hcard : (s.card : ℝ) ≤ m := by
+    exact_mod_cast hclique.card_le_cliqueNum.trans hcl
+  have hsum : ∑ i ∈ s, v i = 1 := by
+    rw [← hv.2]
+    exact sum_subset (subset_univ s) fun i _ hi =>
+      le_antisymm (le_of_not_gt (by simpa [s, positiveSupport] using hi)) (hv.1 i)
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq s (fun _ => (1 : ℝ)) v
+  simp only [one_mul, hsum, one_pow, sum_const, nsmul_eq_mul, mul_one] at hcs
+  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
+  have hsq : 1 / (m : ℝ) ≤ ∑ i, v i ^ 2 := by
+    apply (div_le_iff₀ hmR).2
+    rw [mul_comm]
+    exact hcs.trans ((mul_le_mul_of_nonneg_right hcard
+      (sum_nonneg fun i _ => sq_nonneg (v i))).trans
+        (mul_le_mul_of_nonneg_left
+          (sum_le_sum_of_subset_of_nonneg (subset_univ s) fun i _ _ => sq_nonneg (v i))
+          hmR.le))
+  have hpartition (i : I) : (∑ j, if G.Adj i j then v i * v j else 0) + v i ^ 2 ≤
+      ∑ j, v i * v j := by
+    rw [show v i ^ 2 = ∑ j : I, if j = i then v i * v j else 0 by simp [pow_two],
+      ← sum_add_distrib]
+    refine sum_le_sum fun j _ => ?_
+    by_cases heq : j = i
     · subst j
       simp
-    · by_cases h' : G.Adj i j <;> simp [SimpleGraph.compl_adj, h, Ne.symm h, h']
-  have hidentity : objective Gᶜ 0 1 w + orderedAdjWeight G w = 1 := by
-    unfold objective orderedAdjWeight
-    simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, zero_add, one_mul]
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    calc
-      _ = ∑ i, ∑ j, w i * w j := by
-        refine Finset.sum_congr rfl fun i _ => ?_
-        exact hpartition i
-      _ = 1 := by simp only [← Finset.mul_sum, hw.2, mul_one]
-  obtain ⟨s, _, _, _, hmin⟩ := unpenalized_minimum Gᶜ (κ := 1) zero_lt_one
-  have hleast := hmin.2 ⟨w, hw, rfl⟩
-  rw [SimpleGraph.indepNum_compl] at hleast
-  have hcpos : 0 < (G.cliqueNum : ℝ) := by
-    exact_mod_cast Nat.pos_of_ne_zero G.cliqueNum_ne_zero_of_finite
-  have hrecip : (1 : ℝ) / (m : ℝ) ≤ 1 / (G.cliqueNum : ℝ) :=
-    one_div_le_one_div_of_le hcpos (by exact_mod_cast hcl)
-  linarith only [hleast, hidentity, hrecip]
+    · by_cases ha : G.Adj i j <;> simp [heq, ha, mul_nonneg (hv.1 i) (hv.1 j)]
+  have hupper := sum_le_sum fun i (_ : i ∈ (univ : Finset I)) => hpartition i
+  rw [sum_add_distrib] at hupper
+  change orderedAdjWeight G v + (∑ i, v i ^ 2) ≤ _ at hupper
+  simp only [← mul_sum, hv.2, mul_one] at hupper
+  linarith only [hmove, hsq, hupper]
 
 /-- Any finite graph with clique number at most `m` has ordered adjacent
 weight at most `(1 - 1/m)` times the squared total nonnegative mass. -/
@@ -80,12 +96,8 @@ theorem orderedAdjWeight_le_clique {I : Type*} [Fintype I]
       change ν i ≤ S at h
       simpa [hS0] using h
     simp [orderedAdjWeight, hz]
-  have : Nonempty I := by
-    by_contra h
-    have : IsEmpty I := not_nonempty_iff.mp h
-    exact hS0 (by simp [S])
   let w (i : I) : ℝ := ν i / S
-  have hw : w ∈ simplex I := by
+  have hw : w ∈ stdSimplex ℝ I := by
     refine ⟨fun i => div_nonneg (hν i) hS, ?_⟩
     change (∑ i, ν i / S) = 1
     simp_rw [div_eq_mul_inv]

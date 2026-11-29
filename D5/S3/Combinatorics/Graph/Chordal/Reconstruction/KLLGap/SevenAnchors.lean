@@ -15,7 +15,6 @@ namespace KLLChordalGap
 
 open Finset
 open scoped BigOperators
-open _root_.D5.S3.Quantum.Semigroups.WuQuarticGraph (simplex positiveSupport)
 
 private noncomputable def band7 (t : ℝ) : ℝ :=
   if |t - 1 / 3| ≤ (11 / 250 : ℝ) then 1 - (250 / 11 : ℝ) ^ 2 * (t - 1 / 3) ^ 2 else 0
@@ -35,7 +34,7 @@ theorem exists_seven_anchors {I : Type*} [Fintype I] [DecidableEq I] (u : I → 
     (hnear : kllBound 7 - 1 / (4800 : ℝ)^2 ≤
       ∑ i, ∑ j, ν i * ν j * |dot (u i) (u j)|) :
     let τ := fun i => ν i / (∑ j, ν j)
-    ∃ (U : Finset I) (p : I → ℝ), U.card = 28 ∧ p ∈ simplex I ∧
+    ∃ (U : Finset I) (p : I → ℝ), U.card = 28 ∧ p ∈ stdSimplex ℝ I ∧
       U = positiveSupport p ∧
       (∀ i ∈ U, 3 / 100 ≤ p i) ∧
       (∀ i ∈ U, ∀ j ∈ U, i ≠ j →
@@ -60,7 +59,7 @@ theorem exists_seven_anchors {I : Type*} [Fintype I] [DecidableEq I] (u : I → 
     have : σ = 0 := le_antisymm h hn
     rw [this] at hσ2
     norm_num at hσ2
-  have hτ : τ ∈ simplex I := by
+  have hτ : τ ∈ stdSimplex ℝ I := by
     refine ⟨fun i => div_nonneg (hν i) hσ.le, ?_⟩
     simp [τ, ← sum_div, σ, hσ.ne']
   have ht (i j : I) : 0 ≤ t i j ∧ t i j ≤ 1 :=

@@ -5,17 +5,25 @@
    anchors: []
    utility: none
    digest: A weighted band objective admits a clique-supported improvement. -/
-import D5.S3.Quantum.Semigroups.WuQuarticGraph
+import OmegaBuild.Commands
+import Mathlib.Analysis.Convex.StdSimplex
+import Mathlib.Tactic
 
 /-! # Clique support for a weighted band -/
+
+compile_only_with_mathlib
 
 namespace KLLChordalGap
 
 open Finset
 open scoped BigOperators
-open _root_.D5.S3.Quantum.Semigroups.WuQuarticGraph (simplex positiveSupport)
 
 variable {I : Type*} [Fintype I]
+
+/-- The finite set of strictly positive coordinates of a mass distribution. -/
+noncomputable def positiveSupport (p : I → ℝ) : Finset I := by
+  classical
+  exact Finset.univ.filter fun i => 0 < p i
 
 private noncomputable def move (p : I → ℝ) (i j : I) : I → ℝ := by
   classical
@@ -28,8 +36,8 @@ private theorem move_dot (p f : I → ℝ) (i j : I) :
     ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
   ring
 
-private theorem move_simplex (p : I → ℝ) (hp : p ∈ simplex I)
-    {i j : I} (hij : i ≠ j) : move p i j ∈ simplex I := by
+private theorem move_simplex (p : I → ℝ) (hp : p ∈ stdSimplex ℝ I)
+    {i j : I} (hij : i ≠ j) : move p i j ∈ stdSimplex ℝ I := by
   classical
   refine ⟨fun k => ?_, ?_⟩
   · by_cases hi : k = i
@@ -90,8 +98,8 @@ private theorem move_objective (F : I → I → ℝ) (e p : I → ℝ)
 /-- For a band that vanishes on the diagonal, a probability vector can be
 replaced by one whose distinct positive coordinates interact through nonzero band entries. -/
 theorem band_objective_clique_support (F : I → I → ℝ) (e p : I → ℝ)
-    (hF : ∀ i j, F i j = F j i) (hdiag : ∀ i, F i i = 0) (hp : p ∈ simplex I) :
-    ∃ w ∈ simplex I, bandObjective F e w ≤ bandObjective F e p ∧
+    (hF : ∀ i j, F i j = F j i) (hdiag : ∀ i, F i i = 0) (hp : p ∈ stdSimplex ℝ I) :
+    ∃ w ∈ stdSimplex ℝ I, bandObjective F e w ≤ bandObjective F e p ∧
       ∀ i ∈ positiveSupport w, ∀ j ∈ positiveSupport w, i ≠ j → F i j ≠ 0 := by
   classical
   induction hn : (positiveSupport p).card using Nat.strong_induction_on generalizing p with
@@ -104,7 +112,7 @@ theorem band_objective_clique_support (F : I → I → ℝ) (e p : I → ℝ)
     have improve (i j : I) (hij : i ≠ j)
         (hi : i ∈ positiveSupport p) (hj : j ∈ positiveSupport p)
         (hobj : bandObjective F e (move p i j) ≤ bandObjective F e p) :
-        ∃ w ∈ simplex I, bandObjective F e w ≤ bandObjective F e p ∧
+        ∃ w ∈ stdSimplex ℝ I, bandObjective F e w ≤ bandObjective F e p ∧
           ∀ i ∈ positiveSupport w, ∀ j ∈ positiveSupport w, i ≠ j → F i j ≠ 0 := by
       obtain ⟨w, hw, hcost, hcl⟩ := ih _ (hn ▸ card_lt_card (move_support p hij hi hj)) _
         (move_simplex p hp hij) rfl
