@@ -8,7 +8,7 @@
 
 module
 
-public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
+public import D5.S3.Zeros.Hecke.MonodromyHomKernel
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
@@ -31,24 +31,18 @@ abbrev gradedKernel (N : Module.End k V) (r : ℕ) :=
   (LinearMap.ker (N ^ (r + 1))) ⧸
     (LinearMap.ker (N ^ r)).comap (LinearMap.ker (N ^ (r + 1))).subtype
 
-private theorem pow_covariance (N B : Module.End k V) (c : kˣ)
-    (h : N * B = (c : k) • (B * N)) (r : ℕ) (v : V) :
-    (N ^ r) (B v) = (c : k) ^ r • B ((N ^ r) v) := by
-  induction r with
-  | zero => simp
-  | succ r ih =>
-    have hv := congrArg (fun f : Module.End k V => f ((N ^ r) v)) h
-    change N (B ((N ^ r) v)) = (c : k) • B (N ((N ^ r) v)) at hv
-    rw [pow_succ', Module.End.mul_apply, ih, map_smul, hv]
-    simp [pow_succ', Module.End.mul_apply, smul_smul, mul_comm]
-
 private theorem preserves_kernel (N B : Module.End k V) (c : kˣ)
     (h : N * B = (c : k) • (B * N)) (r : ℕ) :
     ∀ v ∈ LinearMap.ker (N ^ r), B v ∈ LinearMap.ker (N ^ r) := by
-  intro v hv
-  change (N ^ r) v = 0 at hv
-  change (N ^ r) (B v) = 0
-  rw [pow_covariance N B c h, hv, map_zero, smul_zero]
+  cases r with
+  | zero =>
+    intro v hv
+    have hv0 : v = 0 := by simpa using hv
+    simp [hv0]
+  | succ n =>
+    intro v hv
+    have hv' := (MonodromyHomKernel.kernelFrobenius N B (c ^ n)⁻¹ c h n ⟨v, hv⟩).property
+    simpa [MonodromyHomKernel.kernelFrobenius] using hv'
 
 private theorem preserves_lower (N B : Module.End k V) (c : kˣ)
     (h : N * B = (c : k) • (B * N)) (r : ℕ) :

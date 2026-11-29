@@ -47,7 +47,10 @@ internal sealed class MonodromyKernelFiltrationDocument : IScribeDocumentDefinit
                     + "denotes gradedFrobenius, and products of endomorphisms mean composition. "
                     + "Iterating covariance gives N^s*B=c^s*(B*N^s), hence B preserves every "
                     + "power kernel and its adjacent denominator. The induced action is "
-                    + "therefore [v] -> [Bv]. The defining covariance proof is an explicit "
+                    + "therefore [v] -> [Bv]. The cyclic-source kernel action "
+                    + "MonodromyHomKernel.kernelFrobenius has scalar (alpha*c^n)^-1; "
+                    + "taking alpha=(c^n)^-1 makes it exactly B on K(N,n+1), which supplies "
+                    + "power-kernel preservation here. The defining covariance proof is an explicit "
                     + "hypothesis in the displayed implication."))),
                 DescribeRole.Definition),
             Describe.Lean(
@@ -116,7 +119,7 @@ internal sealed class MonodromyKernelFiltrationDocument : IScribeDocumentDefinit
                         + "characteristic is allowed. Zero-dimensional pieces contribute the "
                         + "constant polynomial 1. For a unit q and invertible geometric Frobenius B satisfying "
                         + "B*N*B^-1=q^-1*N, the covariance parameter in this statement is c=q. "
-                        + "Finite inertia invariants, cyclic-source Hom transport, and global "
+                        + "Iterating the recursion, passing to finite inertia invariants, and global "
                         + "theta-lift or prime-sum estimates require additional arguments."))),
                 DescribeRole.Theorem)),
         []));
