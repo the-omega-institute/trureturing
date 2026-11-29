@@ -205,7 +205,7 @@ theorem exists_positive_spectral_twin (P : ℝ[X]) (n : ℕ) (b : ℝ) (s : Fins
     (hb : b < 0) (hcard : s.card + 2 ≤ n)
     (hP : ∀ k ≤ s.card + 1, ∀ x : ℝ, b < x →
       0 < ((Polynomial.derivative^[k]) P).eval x)
-    (hs : ∀ x ∈ s, 0 < x) (huv : ∀ j, u j < v j) (hv : ∀ j, v j < 0)
+    (hs : ∀ x ∈ s, 0 < x) (huv : ∀ j, u j < v j) (hv : ∀ j, v j ≤ 0)
     (hsep : ∀ i j, i ≠ j → Disjoint (Set.Ioo (u i) (v i)) (Set.Ioo (u j) (v j)))
     (hsign : ∀ j, P.eval (u j) * P.eval (v j) < 0) :
     ∃ (Q : ℝ[X]) (mu : Fin n → ℝ),
@@ -271,10 +271,10 @@ theorem exists_positive_spectral_twin (P : ℝ[X]) (n : ℕ) (b : ℝ) (s : Fins
     linarith
   have hroot (j : Fin n) : ∃ r : ℝ, r ∈ Set.Ioo (u j) (v j) ∧ Q.eval r = 0 := by
     rcases mul_neg_iff.mp (hsign j) with hh | hh
-    · exact Set.mem_image.mp (intermediate_value_Ioo (huv j).le Q.continuous.continuousOn
-        ⟨hneg _ (hBu j) hh.1, hpos _ (hBv j) hh.2⟩)
     · exact Set.mem_image.mp (intermediate_value_Ioo' (huv j).le Q.continuous.continuousOn
         ⟨hneg _ (hBv j) hh.2, hpos _ (hBu j) hh.1⟩)
+    · exact Set.mem_image.mp (intermediate_value_Ioo (huv j).le Q.continuous.continuousOn
+        ⟨hneg _ (hBu j) hh.1, hpos _ (hBv j) hh.2⟩)
   choose r hr hrzero using hroot
   have hrinj : Function.Injective r := by
     intro i j hij
@@ -287,7 +287,7 @@ theorem exists_positive_spectral_twin (P : ℝ[X]) (n : ℕ) (b : ℝ) (s : Fins
     simp
   have hroots : Q.roots = S.val := roots_eq_of_natDegree_le_card_of_ne_zero
     (by intro x hx; obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hx; exact hrzero j)
-    (by rw [hQdegree, hScard]) hQmonic.ne_zero
+    (by simp only [hQdegree, hScard, le_refl]) hQmonic.ne_zero
   have hprod : (∏ j : Fin n, (X - C (r j))) = Q := by
     have hh := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hQmonic
       (by rw [hroots]; simp [hScard, hQdegree])

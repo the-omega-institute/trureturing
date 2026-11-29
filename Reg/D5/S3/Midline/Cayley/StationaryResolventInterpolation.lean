@@ -111,7 +111,7 @@ abbrev arena : Arena where
     R.readout () () s + 2 ≤ n →
     (∀ k ≤ s.card + 1, ∀ x : ℝ, b < x →
       0 < ((Polynomial.derivative^[k]) P).eval x) →
-    (∀ x ∈ s, 0 < x) → (∀ j, u j < v j) → (∀ j, v j < 0) →
+    (∀ x ∈ s, 0 < x) → (∀ j, u j < v j) → (∀ j, v j ≤ 0) →
     (∀ i j, i ≠ j → Disjoint (Set.Ioo (u i) (v i)) (Set.Ioo (u j) (v j))) →
     (∀ j, P.eval (u j) * P.eval (v j) < 0) →
     ∃ (Q : ℝ[X]) (mu : Fin n → ℝ),
@@ -153,6 +153,13 @@ private theorem rejected_law : ¬ arena.Law rejected := by
       norm_num [u, v, Set.mem_Ioo] at hx hy
       linarith [hx.2, hy.1]
     · exact (hij rfl).elim
+  have _nonvacuous := exists_positive_spectral_twin P 2 (-1/2) ∅ u v hpmonic hpdeg
+    (by norm_num) (by simp)
+    (by intro k hk x hx; exact hp k (by norm_num at hk ⊢; omega) x hx)
+    (by simp)
+    (by intro j; fin_cases j <;> norm_num [u,v])
+    (by intro j; fin_cases j <;> norm_num [v]) hsep
+    (by intro j; fin_cases j <;> norm_num [P,u,v])
   obtain ⟨Q, mu, hQmonic, hQdeg, hQne, htrace, _, _, _, hmatch⟩ :=
     h P 2 (-1/2) {1} u v hpmonic hpdeg (by norm_num)
       (by norm_num [rejected, realize]) hp (by simp)

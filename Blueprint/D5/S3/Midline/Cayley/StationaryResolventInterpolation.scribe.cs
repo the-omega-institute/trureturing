@@ -8,7 +8,7 @@ internal sealed class StationaryResolventInterpolationDocument : IScribeDocument
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An explicit uniform bracket perturbation produces positive spectral twins with prescribed resolvent matches without an RH premise.",
-        H("Exact stationary interpolation for finite resolvent samples"),
+        H("Positive spectral twins with prescribed resolvent matches"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("unique-monic-stationary-resolvent-interpolant"),
@@ -34,7 +34,7 @@ internal sealed class StationaryResolventInterpolationDocument : IScribeDocument
                 Blocks(
                     Paragraph(Text(
                         "Let P be monic of degree n and let b<0. Let s contain m distinct positive parameters, with m+2 at most n, and assume the derivatives of P through order m+1 are strictly positive on x>b. " +
-                        "Suppose n pairwise disjoint open intervals (u_j,v_j) have u_j<v_j<0 and strict opposite endpoint signs for P. There exist a different monic degree-n polynomial Q and distinct positive numbers mu_j in (-v_j,-u_j) such that Q is the product of X+mu_j. " +
+                        "Suppose n pairwise disjoint open intervals (u_j,v_j) have u_j<v_j<=0 and strict opposite endpoint signs for P. There exist a different monic degree-n polynomial Q and distinct positive numbers mu_j in (-v_j,-u_j) such that Q is the product of X+mu_j. " +
                         "The coefficient of degree n-1 is unchanged. For every nonnegative x, Q'(x)/Q(x) equals P'(x)/P(x) exactly when x belongs to s. In particular, the readings at zero differ.")),
                     Paragraph(Text(
                         "Take the stationary interpolant H and collect all interval endpoints in a finite set B. Every P(a) at an endpoint is nonzero. Let delta be the minimum over B of |P(a)| divided by 1+|H(a)|, and take e=delta/2. " +
@@ -46,7 +46,7 @@ internal sealed class StationaryResolventInterpolationDocument : IScribeDocument
             Paragraph(Text(
                 "For a strictly positive finite spectrum, the polynomial P(t) is the product of t+lambda over the eigenvalue copies, and its logarithmic derivative is the ordinary resolvent trace F(t). Its derivatives through its degree remain positive on any half-line to the right of the largest negative spectral pole. " +
                 "For a real scalar e, put Q=P+eH. Wherever P and Q are nonzero, the difference Q'/Q-P'/P equals e times (H'P-HP') divided by PQ. Thus nonzero e preserves the prescribed observations and introduces no additional matching point on the chosen half-line where Q is nonzero. " +
-                "When m is at most degree P minus two, the perturbation preserves the leading and trace coefficients. The following bracket criterion supplies real negative simple roots by an explicit common perturbation bound.")),
+                "When m is at most degree P minus two, the perturbation preserves the leading and trace coefficients. The bracket criterion supplies real negative simple roots by an explicit common perturbation bound.")),
             Paragraph(Text(
                 "The theta-kernel bounds and complex Hilbert positivity occupy different roles. In Alpoge's definite unitary kernels, New.Kernel.raises in ThetaLiftGauge bounds a p-adic ultrametric gauge. New.Rows.IsModKernelScale in DefiniteKernelSize controls scaled p-adic integrality and archimedean conjugate sizes. " +
                 "The complex adjoint belongs instead to the original Petersson metrics: New.Data.coe_adjoint_singleLift identifies normalized descent, including reciprocal automorphism masses. New.Data.exists_adjoint_singleLift_comp_eq identifies T adjoint composed with T with a Rallis operator multiplied by the full nonzero complex scalar c times twistFactor. That statement does not assert that c is positive real.")),
@@ -55,6 +55,6 @@ internal sealed class StationaryResolventInterpolationDocument : IScribeDocument
                 "This Gram is similar to T adjoint composed with T and preserves its ordinary determinant polynomial and shifted resolvent traces. The trace must be taken over an orthonormal source basis; unnormalized coordinate probes introduce metric weights.")),
             Paragraph(Text(
                 "For that positive Gram G, the chiral self-adjoint block operator with off-diagonal blocks T-hat and its adjoint has summed source Weyl function m(z)=z Tr((G-z squared I) inverse), using the resolvent convention (D-zI) inverse. For t>0, at z=i sqrt(t), it equals i sqrt(t) F(t). " +
-                "For s,r>0, the resulting Pick entry at imaginary nodes i s and i r is (s F(s squared)+r F(r squared))/(s+r), so these Pick matrices depend only on the sampled ordinary traces. The Cayley ratio is S=(m-i)/(m+i); for a coprime real polynomial representation m=B/A, E=B+iA has E sharp divided by E equal to S. " +
+                "For s,r>0, the resulting Pick entry at imaginary nodes i s and i r is (s F(s squared)+r F(r squared))/(s+r), so these Pick matrices depend only on the sampled ordinary traces. The finite self-adjoint resolvent identity makes the imaginary part of m positive in the upper half-plane, and its Pick matrices are positive semidefinite. The Cayley ratio S=(m-i)/(m+i) is contractive there and has modulus one at regular real arguments. For a coprime real polynomial representation m=B/A, E=B+iA has E sharp divided by E equal to S, and |E| squared minus |E sharp| squared equals 4|A| squared times the imaginary part of m. This is the Hermite-Biehler positivity condition. " +
                 "These finite correspondences retain the metric and counting weights. They supply no arithmetic spectral divisor or limiting completed-zeta logarithmic-derivative identity.")))));
 }
