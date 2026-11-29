@@ -9,7 +9,6 @@
 import D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral
 import D5.S3.Quantum.Divergence.FaithfulConditionalGap
 import D5.S3.Quantum.Foundation.FiniteTraceDistance
-import OmegaBuild.Commands
 
 /-!
 # The physical Helstrom density of Umegaki entropy loss
@@ -19,8 +18,6 @@ the entropy loss is the Lebesgue integral of the Helstrom gap divided by
 the threshold. The input and output references are positive definite.
 The density has a pointwise trace-mass bound, with a sharp lower-tail coefficient for states.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
