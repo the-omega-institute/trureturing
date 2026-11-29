@@ -152,6 +152,9 @@ jobs:
             lake-manifest.json
             lakefile.*
             lean-report-inputs.json
+            Meta/omegamath-release.json
+            src/D5Checks/portable.py
+            src/D5Checks/host_lake.py
             lean-toolchain
             nuget.config
           CI_PUSH_BEFORE: ${{ github.event.before }}

@@ -122,7 +122,16 @@ async function generationIndex(digest, file) {
 
 async function moduleCacheEntry(key, digest, file) {
   const put = operation === 'module-put';
-  if (put) requirePublisher(key?.endsWith('-report') ? 'report' : 'compiler', true);
+  const env = process.env;
+  const hostOverlay = key === 'omega-overlay-' + digest &&
+    env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF === 'refs/heads/dev' &&
+    env.GITHUB_REF_PROTECTED === 'true' &&
+    env.GITHUB_WORKFLOW_REF === env.GITHUB_REPOSITORY + '/.github/workflows/ci-current.yml@refs/heads/dev';
+  const runUnit = /^[1-9][0-9]*$/.test(env.GITHUB_RUN_ID) && /^[0-9a-f]{40}$/.test(env.GITHUB_SHA) &&
+    key === `omega-run-${env.GITHUB_RUN_ID}-${env.GITHUB_SHA}-${digest}` &&
+    ['push', 'pull_request'].includes(env.GITHUB_EVENT_NAME) &&
+    env.GITHUB_WORKFLOW_REF === env.GITHUB_REPOSITORY + '/.github/workflows/ci-current.yml@' + env.GITHUB_REF;
+  if (put && !hostOverlay && !runUnit) requirePublisher(key?.endsWith('-report') ? 'report' : 'compiler', true);
   if (!key || key.length > 512 || /[,\r\n]/.test(key) || !/^[0-9a-f]{64}$/.test(digest) || !file) {
     throw new Error('invalid module cache address');
   }
@@ -135,7 +144,8 @@ async function moduleCacheEntry(key, digest, file) {
     if (put && await cache.restoreCache([path], key, [], { lookupOnly: true }) !== key) {
       if (await digestFile(file) !== digest) throw new Error('module cache upload checksum mismatch');
       await copyFile(file, path);
-      await cache.saveCache([path], key);
+      const saved = await cache.saveCache([path], key);
+      if ((hostOverlay || runUnit) && Number.isSafeInteger(saved) && saved > 0) return;
     }
     await rm(path, { force: true });
     if (await cache.restoreCache([path], key, []) !== key) {
@@ -372,6 +382,11 @@ async function restorePublished(tool, env, kind) {
   if (kind) args.push('--kind', kind);
   if (process.env.INPUT_STAGED === 'true') args.push('--staged');
   if (process.env.INPUT_VERSION) args.push('--version', process.env.INPUT_VERSION);
+  if (process.env['INPUT_LAKE-SEED'] === 'true' && process.env.GITHUB_EVENT_NAME === 'pull_request'
+      && ['current', 'omega-batch'].includes(process.env.GITHUB_JOB) && kind !== 'report'
+      && !process.env.INPUT_VERSION && process.env.INPUT_STAGED !== 'true') {
+    args.push('--lake-seed');
+  }
   if (targetsFile) args.push('--targets-file', targetsFile);
   else if (targets.length) args.push('--targets', ...targets);
   const child = spawn('python3', args, { env, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -441,6 +456,21 @@ async function runModuleCache() {
 }
 
 async function main() {
+  if (operation === 'omega-unit-worker') {
+    // Keep the cache runtime within the registered consumer action's process tree.
+    const inputs = ['PLAN', 'ASSIGNMENT', 'RECEIPTS', 'RESULT'].map(name => {
+      const value = process.env['OMEGA_UNIT_' + name];
+      if (!value) throw new Error('missing Omega unit worker input ' + name);
+      return value;
+    });
+    const command = ['-B', 'src/D5Checks/unit_worker.py', '--ci', ...inputs];
+    const child = spawn('bash', ['.github/actions/lean-compile-layer/measure.sh', '--compile', 'python3', ...command],
+      { cwd: workspace, stdio: 'inherit' });
+    const [code, signal] = await once(child, 'exit');
+    if (signal) process.kill(process.pid, signal);
+    else process.exitCode = code;
+    return;
+  }
   if (['compiler-coordinate-prepare', 'compiler-coordinate', 'compiler-assigned'].includes(operation)) return runCompilerDispatch();
   if (['module-plan', 'module-worker', 'module-stage', 'module-promote', 'restore-published'].includes(operation)) return runModuleCache();
   if (['compiler-cache-list', 'compiler-cache-put', 'compiler-cache-get'].includes(operation)) {
