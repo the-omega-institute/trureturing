@@ -11,7 +11,11 @@ admission_basis: open-problem-resolution (#36089; Proved)
 escape_witness: none
 proof_shape:
   result: bind-only; full external endpoint: #36089.
-claim is the exact source proposition consumed by result.
+  claim: exact source definition consumed by result.
+Direct frozen dependencies:
+  claim: OeisA344695GcdSigmaPsiPrimes.psi.
+  result: DimitrovLowerBoundsC4C5.psi_ge, sigma_ge_psi, mixed_bound;
+    DimitrovNesbittC8.normalized_nesbitt_ratio_inequality.
 -/
 import D5.S3.Arith.Divisors.DimitrovNesbittC8
 

@@ -28,7 +28,7 @@ $$\forall n \in \mathbb{N},\; (2 \le n) \Rightarrow (\forall k \in \mathbb{N},\;
 
 *Commentary.*
 
-Let u=(n−1)^k and v=(n+1)^k. The arithmetic bounds give 0 < a ≤ u ≤ v ≤ b ≤ c. Applying mixed_bound with exponent one gives 0 < A ≤ B ≤ C and r ≤ B/A, with r=(u+v)/(2u) ≥ 1. The normalized Nesbitt bound in DimitrovNesbittC8 at x=B/A and y=C/A gives (4r²+r+1)/(2(r²+r)). Substitution gives the displayed lower bound, with (n²−1)^k=uv.
+Write a, b and c for the powered totient, psi and divisor sum, and A=a(b+c), B=b(a+c), C=c(a+b). Let u=(n−1)^k and v=(n+1)^k. The arithmetic bounds give 0 < a ≤ u ≤ v ≤ b ≤ c. Applying mixed_bound with exponent one gives 0 < A ≤ B ≤ C and r ≤ B/A, with r=(u+v)/(2u) ≥ 1. The normalized Nesbitt bound in DimitrovNesbittC8 at x=B/A and y=C/A gives (4r²+r+1)/(2(r²+r)). Substitution gives the displayed lower bound, with (n²−1)^k=uv.
 
 ## References
 
