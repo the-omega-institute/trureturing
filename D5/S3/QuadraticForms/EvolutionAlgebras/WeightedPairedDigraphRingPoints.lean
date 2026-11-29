@@ -41,7 +41,7 @@ theorem UnitWeights.map {T : Type*} [CommRing T] (hw : UnitWeights E w)
     (f : S →+* T) : UnitWeights E (fun v u => f (w v u)) :=
   fun v u => ⟨fun h => ((hw v u).1 h).map f, fun h => by simp [(hw v u).2 h]⟩
 
-private theorem coeff_map {T : Type*} [CommRing T] (f : S →+* T) (i j : V ⊕ V) :
+theorem coeff_map {T : Type*} [CommRing T] (f : S →+* T) (i j : V ⊕ V) :
     f (productBasis w i j) = productBasis (fun v u => f (w v u)) i j := by
   classical
   cases i <;> cases j <;>
@@ -54,7 +54,7 @@ theorem product_map {T : Type*} [CommRing T] (f : S →+* T) (x : Fin m → Coor
   simp only [product, diagonal_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
     naturalBasis, Pi.basisFun_equivFun, LinearEquiv.refl_apply, map_sum, map_mul, map_prod, coeff_map]
 
-private theorem coeff_cases (hE : ∀ v, ¬ E v v) (hw : UnitWeights E w) (i j : V ⊕ V) :
+theorem coeff_cases (hE : ∀ v, ¬ E v v) (hw : UnitWeights E w) (i j : V ⊕ V) :
     (Support E i j → IsUnit (productBasis w i j)) ∧
       (¬ Support E i j → productBasis w i j = 0) := by
   classical
