@@ -81,14 +81,14 @@ in the 2026 preprint.
 
 - **Proved ($N\ge3$).** Entrywise conjugation preserves every labelled
   pair trace because each is a real squared overlap. It reverses the
-  nonzero imaginary part of the ordered four-projector trace in
-  [Falsifier](#falsifier), which any common unitary would preserve.
+  nonzero imaginary part of the ordered four-projector trace, which
+  any common unitary would preserve.
   Even the full labelled pair-trace table fails to determine the
-  common-unitary class at every such side.
+  common-unitary class at every such side. [Falsifier](#falsifier)
 - **Proved in the paper ($N=2$).** Theorem 7.2(1) gives equivalence at
   the original cell labels exactly when the ordered first-block
-  probabilities agree. Its side-two conclusion stands, and the
-  imaginary part used here vanishes at that side.
+  probabilities agree. The obstruction's coefficient $N-2$ vanishes
+  at side two.
   [Fixed original, p. 15](https://arxiv.org/pdf/2611.29420v1#page=15)
 - **Unsettled here.** This collision leaves the higher-order convex
   interpolation analogue of Theorem 7.2(2), the other analogues in §9

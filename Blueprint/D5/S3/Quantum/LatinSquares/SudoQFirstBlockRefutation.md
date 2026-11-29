@@ -138,7 +138,7 @@ Lean statement: `D5/S3/Quantum/LatinSquares/SudoQFirstBlockRefutation.phaseGrid`
 
 *Commentary.*
 
-The cell at row (a,b), column (c,d) is the projector of the wave with first label b+c and second column label a+d. Proposition 17 and Eq. (11) of Paczos et al. give the tensor arrangement. For these matrices, the shifted all-ones term acts as phase i on the constant vector and as identity on its orthogonal complement.
+The cell at row (a,b), column (c,d) is the projector of the wave with first label b+c and second column label a+d. Proposition 17 and Eq. (11) of Paczos et al. give the tensor arrangement. The shifted basis matrix acts by phase i on the line of constant vectors and as the identity on its orthogonal complement.
 
 **Definition 1.11 (Conjugate grid).**
 
@@ -261,3 +261,4 @@ At any proposed side N at least three, the certified pair agrees on every ordere
 - Truth anchor: `D5/S3/Quantum/LatinSquares/SudoQFirstBlockRefutation.projector`
 - Truth anchor: `D5/S3/Quantum/LatinSquares/SudoQFirstBlockRefutation.result`
 - Truth anchor: `D5/S3/Quantum/LatinSquares/SudoQFirstBlockRefutation.wave`
+- Dependency: [D5/S3/Observer/BornReduction](../../Observer/BornReduction.md)

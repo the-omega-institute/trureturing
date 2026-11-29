@@ -6,21 +6,17 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/LatinSquares/SudoQFirstBlockRefutation.claim; result=D5/S3/Quantum/LatinSquares/SudoQFirstBlockRefutation.result; claim=D5/S3/Quantum/LatinSquares/SudoQFirstBlockRefutation.claim
    digest: First-block probabilities fail to determine a higher-order quantum Sudoku. -/
 
-module
-
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.UnitaryGroup
 import D5.S3.Observer.BornReduction
+import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Tactic.Positivity
 import OmegaBuild.Commands
 
 /-! A family of counterexamples to first-block injectivity for labelled quantum Sudoku. -/
 
 compile_only_with_mathlib
-
-public section
 
 open scoped BigOperators Matrix
 
@@ -38,49 +34,49 @@ abbrev Cell (N : ℕ) := Coordinate N × Coordinate N
 abbrev Grid (N : ℕ) := Cell N → Matrix (Coordinate N) (Coordinate N) ℂ
 
 /-- The outer product of a vector with its adjoint. -/
-@[expose] def projector {ι : Type} (v : ι → ℂ) : Matrix ι ι ℂ :=
+def projector {ι : Type} (v : ι → ℂ) : Matrix ι ι ℂ :=
   Matrix.vecMulVec v (star v)
 
 /-- Definition 2.1 on paired labels. A normalized outer product is a rank-one
 orthogonal projector. The three sums run over the source row, column and block. -/
-@[expose] def IsSudoku {N : ℕ} [NeZero N] (P : Grid N) : Prop :=
+def IsSudoku {N : ℕ} [NeZero N] (P : Grid N) : Prop :=
   (∀ u, ∃ v : Coordinate N → ℂ, star v ⬝ᵥ v = 1 ∧ P u = projector v) ∧
   (∀ ab, ∑ cd : Coordinate N, P (ab, cd) = 1) ∧
   (∀ cd, ∑ ab : Coordinate N, P (ab, cd) = 1) ∧
   (∀ a c : ZMod N, ∑ bd : Coordinate N, P ((a, bd.1), (c, bd.2)) = 1)
 
 /-- A single unitary acts at every fixed label, as in Definition 2.2. -/
-@[expose] def CommonUnitary {N : ℕ} [NeZero N] (P Q : Grid N) : Prop :=
+def CommonUnitary {N : ℕ} [NeZero N] (P Q : Grid N) : Prop :=
   ∃ U : Matrix.unitaryGroup (Coordinate N) ℂ, ∀ u,
     Q u = (U : Matrix _ _ ℂ) * P u * star (U : Matrix _ _ ℂ)
 
 /-- The outcome `(s,t)` in Eq. (7.1) is the top-left-block cell `((0,s),(0,t))`. -/
-@[expose] def firstBlockProbabilities {N : ℕ} [NeZero N] (P : Grid N)
+def firstBlockProbabilities {N : ℕ} [NeZero N] (P : Grid N)
     (st : Coordinate N) (u : Cell N) : ℝ :=
   (Matrix.trace (P ((0, st.1), (0, st.2)) * P u)).re
 
 /-- The phase-shifted basis is used in block column one, and the standard basis elsewhere. -/
-@[expose] def basisMatrix {N : ℕ} (c : ZMod N) : Matrix (ZMod N) (ZMod N) ℂ :=
+def basisMatrix {N : ℕ} (c : ZMod N) : Matrix (ZMod N) (ZMod N) ℂ :=
   if c = 1 then 1 + Matrix.of (fun _ _ => (Complex.I - 1) / (N : ℂ)) else 1
 
 /-- A tensor basis vector with the second coordinate taken from a column of the chosen matrix. -/
-@[expose] def wave {N : ℕ} (c s t : ZMod N) (x : Coordinate N) : ℂ :=
+def wave {N : ℕ} (c s t : ZMod N) (x : Coordinate N) : ℂ :=
   if x.1 = s then basisMatrix c x.2 t else 0
 
 /-- The projector of `e_(b+c) ⊗ V_c e_(a+d)` at the labelled cell. -/
-@[expose] def phaseGrid {N : ℕ} : Grid N := fun u =>
+def phaseGrid {N : ℕ} : Grid N := fun u =>
   projector (wave u.2.1 (u.1.2 + u.2.1) (u.1.1 + u.2.2))
 
 /-- Entrywise conjugation of the phase grid in the paired coordinate basis. -/
-@[expose] def conjugateGrid {N : ℕ} : Grid N :=
+def conjugateGrid {N : ℕ} : Grid N :=
   fun u => (phaseGrid u).map (starRingEnd ℂ)
 
 /-- Four cells in cyclic order, all with first tensor coordinate zero. -/
-@[expose] def cycleCells (N : ℕ) : Cell N × Cell N × Cell N × Cell N :=
+def cycleCells (N : ℕ) : Cell N × Cell N × Cell N × Cell N :=
   (((0, 0), (0, 0)), ((0, -1), (1, 0)), ((0, 0), (0, 1)), ((0, -1), (1, 1)))
 
 /-- Trace of the ordered product along the four cells. -/
-@[expose] def cycleTrace {N : ℕ} [NeZero N] (P : Grid N) : ℂ :=
+def cycleTrace {N : ℕ} [NeZero N] (P : Grid N) : ℂ :=
   let cells := cycleCells N
   Matrix.trace (P cells.1 * P cells.2.1 * P cells.2.2.1 * P cells.2.2.2)
 
@@ -98,7 +94,7 @@ structure Collision (N : ℕ) [NeZero N] (P Q : Grid N) : Prop where
   inequivalent : ¬ CommonUnitary P Q
 
 /-- Some block side at least three has injective first-block readout on common-unitary classes. -/
-@[expose] def claim : Prop :=
+def claim : Prop :=
   ∃ N : ℕ, ∃ hN : 3 ≤ N,
     letI : NeZero N := ⟨by omega⟩
     ∀ P Q : Grid N, IsSudoku P → IsSudoku Q →
