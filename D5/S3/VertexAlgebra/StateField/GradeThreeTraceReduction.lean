@@ -395,8 +395,103 @@ theorem two_zero_mode_trace_torus {h k : ℕ} {a b : V}
   rw [shifts]
   linear_combination -iterate
 
+private theorem iterateBlock_apply {h k : ℤ} {a b : V}
+    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k) (i : ℕ) (n : ℤ) (x : G.grade n) :
+    (G.iterateBlock ha hb i n x : V) =
+      μ (h + k - i - 1) (μ ((i : ℤ) - 1) a b) x := by
+  simp only [iterateBlock, modeBlock_apply, add_sub_cancel_right]
+
+private theorem conformal_translationBlock {k : ℕ} {ω b : V}
+    (hω : ω ∈ G.grade (2 : ℕ)) (hb : b ∈ G.grade k)
+    (translate : F.translation = μ 0 ω) (n : ℤ) :
+    G.iterateBlock hω hb 1 n = -(k : ℂ) • G.modeBlock hb n n := by
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
+  have blocks := G.finite_borcherds_commutator hω hb n (-1)
+  rw [show ((2 : ℕ) : ℤ) - 1 + (-1) = 0 by decide,
+    ← Nat.sub_add_cancel (show 1 ≤ 2 + k by omega), Finset.sum_range_succ'] at blocks
+  simp only [integerBinomial, Ring.choose_zero_pos ℤ (Nat.succ_pos _),
+    Int.cast_zero, zero_smul, Finset.sum_const_zero, Ring.choose_zero_right, Int.cast_one,
+    one_smul, zero_add] at blocks
+  have comm := congrArg (fun T : Module.End ℂ (G.grade n) => (T x : V)) blocks
+  simp only [LinearMap.sub_apply, Submodule.coe_sub, modeProduct, LinearMap.comp_apply,
+    modeBlock_apply, iterateBlock_apply, Nat.cast_ofNat, Nat.cast_one, sub_self,
+    show (2 : ℤ) + k - 1 - 1 = k by omega,
+    show (k : ℤ) + n - (n + -1) - 1 = k by omega,
+    show (2 : ℤ) + (n + -1) - n - 1 = 0 by omega,
+    show (k : ℤ) + (n - -1) - n - 1 = k by omega,
+    show (2 : ℤ) + n - (n - -1) - 1 = 0 by omega] at comm
+  have cov := congrArg (fun T : Module.End ℂ V => T x) (F.covariance b (k : ℤ))
+  change F.translation (μ (k : ℤ) b x) - μ (k : ℤ) b (F.translation x) =
+    -((k : ℤ) : ℂ) • μ ((k : ℤ) - 1) b x at cov
+  rw [translate] at cov
+  simpa only [iterateBlock_apply, LinearMap.smul_apply, Submodule.coe_smul, modeBlock_apply,
+    Nat.cast_ofNat, Nat.cast_one, Int.cast_natCast, sub_self, add_sub_cancel_right,
+    show (2 : ℤ) + k - 1 - 1 = k by omega] using comm.symm.trans cov
+
+/-- The ordinary one-point coefficient of `L_{-2} b` for a homogeneous
+primary `b`. Here `iterateBlock hω hb 0 N` is the restricted zero mode of
+`ω_{-1} b = L_{-2} b`, and the two finite ranges count the positive shift
+`m + 1` and the positive multiple `d + 1`. -/
+theorem primary_L_neg_two_trace {k : ℕ} {ω b : V}
+    (hω : ω ∈ G.grade (2 : ℕ)) (hb : b ∈ G.grade k)
+    (translate : F.translation = μ 0 ω)
+    (energy : ∀ (n : ℕ) {x : V}, x ∈ G.grade n → μ 1 ω x = (n : ℂ) • x)
+    (highest : ∀ j : ℤ, 1 < j → μ j ω b = 0)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)] (N : ℕ) :
+    LinearMap.trace ℂ (G.grade N) (G.iterateBlock hω hb 0 N) =
+      ((N : ℂ) + k) * LinearMap.trace ℂ (G.grade N) (G.modeBlock hb N N) +
+        2 * (k : ℂ) * ∑ m ∈ Finset.range N, ∑ d ∈ Finset.range (N / (m + 1)),
+          ((m + 1 : ℕ) : ℂ) *
+            LinearMap.trace ℂ (G.grade (↑(N - (d + 1) * (m + 1) : ℕ)))
+              (G.modeBlock hb (↑(N - (d + 1) * (m + 1) : ℕ))
+                (↑(N - (d + 1) * (m + 1) : ℕ))) := by
+  have zeroModeω (n : ℕ) : G.modeBlock hω n n = (n : ℂ) • LinearMap.id := by
+    apply LinearMap.ext
+    intro x
+    apply Subtype.ext
+    simpa only [modeBlock_apply, add_sub_cancel_right, Nat.cast_ofNat, Int.reduceSub,
+      LinearMap.smul_apply, LinearMap.id_apply, Submodule.coe_smul] using energy n x.property
+  have energyBlock (n : ℕ) : G.iterateBlock hω hb 2 n = (k : ℂ) • G.modeBlock hb n n := by
+    apply LinearMap.ext
+    intro x
+    apply Subtype.ext
+    simp only [iterateBlock_apply, modeBlock_apply, Nat.cast_ofNat,
+      show (2 : ℤ) + k - 2 - 1 = k - 1 by omega, Int.reduceSub, energy k hb,
+      LinearMap.smul_apply, Submodule.coe_smul, add_sub_cancel_right, map_smul]
+  have correction (m n : ℕ) :
+      (∑ j ∈ Finset.range (2 + k),
+        (integerBinomial ((2 : ℤ) - 1 + (m + 1 : ℕ)) j -
+          integerBinomial ((2 : ℤ) - 1 - (m + 1 : ℕ)) j) *
+            LinearMap.trace ℂ (G.grade n) (G.iterateBlock hω hb (j + 1) n)) =
+        2 * (k : ℂ) * (((m + 1 : ℕ) : ℂ) *
+          LinearMap.trace ℂ (G.grade n) (G.modeBlock hb n n)) := by
+    rw [Finset.sum_eq_single_of_mem 1 (Finset.mem_range.mpr (by omega))]
+    · simp only [integerBinomial, Ring.choose_one_right, energyBlock, map_smul, smul_eq_mul,
+        Int.cast_add, Int.cast_sub, Int.cast_natCast]
+      ring
+    · intro j _ hj
+      rcases Nat.eq_zero_or_pos j with rfl | hj₀
+      · simp [integerBinomial]
+      · have vanish : G.iterateBlock hω hb (j + 1) n = 0 := by
+          apply LinearMap.ext
+          intro x
+          apply Subtype.ext
+          simp only [iterateBlock_apply, Nat.cast_add, Nat.cast_one, add_sub_cancel_right,
+            highest j (by omega), map_zero, LinearMap.zero_apply, Submodule.coe_zero]
+        rw [vanish, map_zero, mul_zero]
+  have trace := G.two_zero_mode_trace_torus (h := 2) (by decide) hω hb N
+  simp only [modeProduct, zeroModeω, LinearMap.smul_comp, LinearMap.id_comp,
+    map_smul, smul_eq_mul, Finset.sum_range_succ, Finset.sum_range_zero,
+    Nat.reduceSub, Nat.choose_zero_right, Nat.choose_self, Nat.cast_one, Nat.cast_ofNat, one_mul, zero_add,
+    G.conformal_translationBlock hω hb translate, correction, ← Finset.mul_sum] at trace
+  simp only [← Finset.mul_sum]
+  linear_combination -trace
+
 #print axioms two_zero_mode_trace_grade_three
 #print axioms two_zero_mode_trace_torus
+#print axioms primary_L_neg_two_trace
 
 end Grading
 
