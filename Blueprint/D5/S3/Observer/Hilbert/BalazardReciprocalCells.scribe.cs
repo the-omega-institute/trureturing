@@ -46,7 +46,8 @@ internal sealed class BalazardReciprocalCellsDocument : IScribeDocumentDefinitio
                         + "lower bound or Riemann hypothesis.")),
                     Paragraph(Text(
                         "Write I_m=(1/(m+1),1/m], k=1_(1,infinity)/x, and "
-                        + "eta_m=(m+1)log(m+1)-2m log(m)+(m-1)log(m-1). "
+                        + "eta_m=(m+1)log(m+1)-2m log(m)+(m-1)log(m-1), "
+                        + "with the last summand zero at m=1, so eta_1=2log2. "
                         + "The first dual vector is q_1=-2*1_I_1+2*log(2)*k. For m>=2, "
                         + "q_m=(m-1)*1_I_(m-1)-(m+1)*1_I_m+eta_m*k. "
                         + "Literal cell integration gives inner(q_m,rho_n)=1_(n divides m)/m. "
@@ -54,7 +55,7 @@ internal sealed class BalazardReciprocalCellsDocument : IScribeDocumentDefinitio
                         + "(floor(m/n)-floor((m-1)/n))/m. The m=1 calculation uses only I_1 "
                         + "and the common reciprocal tail.")),
                     Paragraph(Text(
-                        "A packet sum z_m q_m has a constant value "
+                        "For a finite packet with z_0=z_(M+1)=0, the sum z_m q_m has a constant value "
                         + "j*z_(j+1)-(j+1)*z_j on I_j and reciprocal tail "
                         + "(sum eta_m*z_m)/x. Its cell energies telescope to the Dirichlet "
                         + "difference energy with both endpoints retained. The finite logarithmic "
