@@ -148,3 +148,5 @@ If each birth separator lies in a single earlier birth cohort, a common pivot in
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/BanachFiniteHeightStrictSubFour.banach_single_cohort_retention_le_two`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/BanachFiniteHeightStrictSubFour.weighted_periodic_band_asymptotic_sharp`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/BanachFiniteHeightStrictSubFour.weighted_periodic_band_ratio_le_banach_coefficient`
+- Dependency: [D5/S3/Combinatorics/Graph/Chordal/Reconstruction/FiniteHeight/BreadthFirstSites](FiniteHeight/BreadthFirstSites.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Chordal/Reconstruction/FiniteHeight/PeriodicBandRealization](FiniteHeight/PeriodicBandRealization.md)
