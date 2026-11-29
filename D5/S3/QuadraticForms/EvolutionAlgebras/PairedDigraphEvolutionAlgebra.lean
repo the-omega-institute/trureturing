@@ -52,7 +52,7 @@ private theorem diagonal_apply (b : Module.Basis ι K A) (c : ι → A) (x : Fin
   simp [diagonal, Module.Basis.equivFun_apply,
     Module.Basis.coord_apply]
 
-theorem diagonal_basis (hm : 0 < m) (b : Module.Basis ι K A) (c : ι → A)
+private theorem diagonal_basis (hm : 0 < m) (b : Module.Basis ι K A) (c : ι → A)
     (i : ι) :
     diagonal b c m (fun _ => b i) = c i := by
   classical
@@ -63,7 +63,7 @@ theorem diagonal_basis (hm : 0 < m) (b : Module.Basis ι K A) (c : ι → A)
     simp [b.equivFun_self, Ne.symm hj]
   · simp
 
-theorem diagonal_mixed (b : Module.Basis ι K A) (c : ι → A)
+private theorem diagonal_mixed (b : Module.Basis ι K A) (c : ι → A)
     (t : Fin m → ι) (ht : ∃ k l, t k ≠ t l) :
     diagonal b c m (b ∘ t) = 0 := by
   classical
