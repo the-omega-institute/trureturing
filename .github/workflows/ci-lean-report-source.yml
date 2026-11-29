@@ -61,7 +61,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       actions: read
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -86,7 +86,7 @@ jobs:
           global-json-file: global.json
           cache: false
       - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Cache previously verified reports for ordinary PRs
+      - name: Cache verified reports and migrate complete physical report groups
         uses: ./report-workflow/.github/actions/lean-report-cache
         with:
           operation: backfill
