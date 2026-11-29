@@ -34,28 +34,28 @@ private meta def readNatLiteral? (e : Expr) : MetaM (Option Nat) := do
     return some n
   return none
 
-private meta def readTerm? (e : Expr) : MetaM (Option Term) := OptionT.run do
+private meta def readTerm? (e : Expr) : MetaM (Option DimThree.Certificate.Term) := OptionT.run do
   let_expr DimThree.Certificate.Term.mk exponents coefficient ← e | failure
   let_expr Prod.mk _ _ i jk ← exponents | failure
   let_expr Prod.mk _ _ j k ← jk | failure
-  let some i ← readNatLiteral? i | failure
-  let some j ← readNatLiteral? j | failure
-  let some k ← readNatLiteral? k | failure
-  let some c ← Lean.Meta.getIntValue? coefficient | failure
+  let i ← OptionT.mk (readNatLiteral? i)
+  let j ← OptionT.mk (readNatLiteral? j)
+  let k ← OptionT.mk (readNatLiteral? k)
+  let c ← OptionT.mk (Lean.Meta.getIntValue? coefficient)
   guard (coefficient.consumeMData == toExpr c)
   return ⟨(i, j, k), c⟩
 
 private meta def readModel? (e : Expr) : MetaM (Option Model) := OptionT.run do
   let_expr Model.mk polynomial radius ← e | failure
   let_expr Sparse.mk terms ← polynomial | failure
-  let some terms ← getListLitOf? terms readTerm? | failure
-  let some radius ← readNatLiteral? radius | failure
+  let terms ← OptionT.mk (getListLitOf? terms readTerm?)
+  let radius ← OptionT.mk (readNatLiteral? radius)
   return ⟨⟨terms.toList⟩, radius⟩
 
 private meta def proposeModelMul (e : Expr) : MetaM (Option Model) := OptionT.run do
   let_expr Model.mul p q ← e | failure
-  let some p ← readModel? p | failure
-  let some q ← readModel? q | failure
+  let p ← OptionT.mk (readModel? p)
+  let q ← OptionT.mk (readModel? q)
   return Model.mul p q
 
 /-- Remaining budget for an expression serialized as a tree. Repeated subexpressions
