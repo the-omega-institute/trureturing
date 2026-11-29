@@ -46,7 +46,18 @@ internal sealed class CosineJensenSecantDocument : IScribeDocumentDefinition
                     + "The model exp(t) cos(z)+c is discussed by Newman and Wu in section 3.2.1 "
                     + "of Constants of de Bruijn-Newman type in analytic number theory and "
                     + "statistical physics (https://arxiv.org/abs/1901.06596). No mathematical "
-                    + "priority is asserted for the criterion."))),
+                    + "priority is asserted for the criterion.")),
+                Paragraph(Text(
+                    "The strict secant threshold is classical in cyclic feedback stability. "
+                    + "Arcak and Sontag, Diagonal stability of a class of cyclic systems and "
+                    + "its connection with the secant criterion, Automatica 42 (2006), "
+                    + "1531-1537, equations (2)-(3), give this threshold for cyclic matrices. "
+                    + "With equal diagonal rates their characteristic polynomial becomes "
+                    + "(1+s)^m+c/exp(t); substituting s=i*z identifies the strict half-plane "
+                    + "condition. The argument above includes its closed boundary and connects "
+                    + "it to the full Taylor Jensen row. The published text is available at "
+                    + "https://sontaglab.org/FTPDIR/arcak_sontag_automatica06.pdf "
+                    + "(doi:10.1016/j.automatica.2006.04.009)."))),
             DescribeRole.Theorem))));
 
     private static Formula Pow(Formula a, Formula b) => Seq(a, Caret, Grp(b));
