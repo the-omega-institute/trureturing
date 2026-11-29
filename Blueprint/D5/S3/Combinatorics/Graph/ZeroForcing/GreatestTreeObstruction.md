@@ -16,7 +16,7 @@ $$\forall p, n \in \mathbb{N}, 5 \le p \land p \cdot \operatorname{choose}\left(
 
 *Commentary.*
 
-Mukherjee and Ray ask this question in the first sentence of Conjecture 6.1 on printed page 24 of arXiv:2611.10985v2.
+Mukherjee and Ray ask this question in the first sentence of Conjecture 6.1 on printed page 24 of arXiv:2611.10985v2. The later qualitative clause on the growth of incomparable maximal elements remains open.
 
 For each natural number p at least five and order n at least p times choose(p, 2) plus one, every finite simple tree T on n vertices with p degree-one vertices has a finite simple tree U on n vertices with p degree-one vertices and a natural number i such that U has strictly more connected zero forcing sets of size i than T. Trees(n, p) represents this class of finite graphs. The function z gives the connected zero forcing coefficient.
 
@@ -25,6 +25,10 @@ For each natural number p at least five and order n at least p times choose(p, 2
 $$\forall p, n \in \mathbb{N}, 5 \le p \land p \cdot \operatorname{choose}\left(p, 2\right) + 1 \le n \Rightarrow \forall T \in \operatorname{Trees}\left(n, p\right), \exists U \in \operatorname{Trees}\left(n, p\right), \exists i \in \mathbb{N}, \operatorname{z}\left(T, i\right) < \operatorname{z}\left(U, i\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroForcing/GreatestTreeObstruction.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/mukherjee-ray-greatest-tree` (proved) by `D5/S3/Combinatorics/Graph/ZeroForcing/GreatestTreeObstruction.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mukherjee-ray-greatest-tree","declaration_gid":"D5/S3/Combinatorics/Graph/ZeroForcing/GreatestTreeObstruction.result","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 

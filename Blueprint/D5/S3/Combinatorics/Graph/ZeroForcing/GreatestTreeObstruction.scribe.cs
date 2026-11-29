@@ -21,7 +21,8 @@ internal sealed class GreatestTreeObstructionDocument : IScribeDocumentDefinitio
                 StatementSource.FromAuthor(ClaimFormula()), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
                     "Mukherjee and Ray ask this question in the first sentence of Conjecture 6.1 "
-                    + "on printed page 24 of arXiv:2611.10985v2.")),
+                    + "on printed page 24 of arXiv:2611.10985v2. The later qualitative clause "
+                    + "on the growth of incomparable maximal elements remains open.")),
                 Paragraph(Text(
                     "For each natural number p at least five and order n at least p times "
                     + "choose(p, 2) plus one, every finite simple tree T on n vertices with p "
@@ -55,7 +56,9 @@ internal sealed class GreatestTreeObstructionDocument : IScribeDocumentDefinitio
                         + "centers carrying two and p minus two legs, the degree-p sets contain both "
                         + "centers and the first vertices of all legs except one at each center. "
                         + "The resulting coefficient 2 times (p minus two) is strictly larger than p."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mukherjee-ray-greatest-tree"), ResolutionKind.Proved)))));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
