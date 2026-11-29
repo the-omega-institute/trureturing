@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Weil.CayleyLaguerre.CosineJensenSecant
 import Reg.Support.SingleDependentReadout
 
+/-! Boolean observations of the cosine Jensen classification. -/
+
 noncomputable section
 open scoped Classical
 open Polynomial
@@ -125,20 +127,26 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   norm_num [rejected, realize, Real.exp_zero, Real.cos_pi] at hn
 
 private theorem actual_dependence : ObservationalDependence signature actual := by
-  have hgood : PolynomialHyperbolic (row ⟨(0, 0, 1), by omega⟩) := by
+  have hgood : PolynomialHyperbolic (row ⟨(0, 0, 1), Nat.zero_lt_succ 0⟩) := by
     apply (cosine_jensen_secant_iff 0 0 1 (by omega)).mpr
     norm_num [Real.exp_zero, Real.cos_pi]
-  have hbad : ¬ PolynomialHyperbolic (row ⟨(-2, 0, 1), by omega⟩) := by
+  have hbad : ¬ PolynomialHyperbolic (row ⟨(-2, 0, 1), Nat.zero_lt_succ 0⟩) := by
     intro h
     have hn := ((cosine_jensen_secant_iff (-2) 0 1 (by omega)).mp h).1
     norm_num at hn
   intro i
-  refine ⟨(), ⟨(0, 0, 1), by omega⟩, ⟨(-2, 0, 1), by omega⟩, ?_⟩
+  refine ⟨(), ⟨(0, 0, 1), Nat.zero_lt_succ 0⟩,
+    ⟨(-2, 0, 1), Nat.zero_lt_succ 0⟩, ?_⟩
   simp [actual, realize, hgood, hbad]
 
 def family : Registration arena (type_of% @cosine_jensen_secant_iff) where
   actual := actual
-  bridge := by simp only [arena, actual, realize, row, decide_eq_decide]
+  bridge := by
+    constructor
+    · intro h c t m hm
+      exact decide_eq_decide.mpr (h c t m hm)
+    · intro h c t m hm
+      exact decide_eq_decide.mp (h c t m hm)
   variation := ⟨by
     intro c t m hm
     exact decide_eq_decide.mpr (cosine_jensen_secant_iff c t m hm),
