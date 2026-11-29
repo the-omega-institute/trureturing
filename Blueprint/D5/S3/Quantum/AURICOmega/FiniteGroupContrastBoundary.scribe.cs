@@ -32,6 +32,13 @@ internal sealed class FiniteGroupContrastBoundaryDocument : IScribeDocumentDefin
                         + "the five pairs (0,−1), (0,1), (3/4,−1/2), (3/4,1/2), and (1,0). "
                         + "The compared points may coincide. For arbitrary reference point x, "
                         + "left translation by its inverse gives g and h from y and z.")),
+                    Paragraph(Text("The same five pairs exhaust the boundary when K has arbitrary "
+                        + "real nonnegative entries, unit diagonal, both translation invariances "
+                        + "and positive semidefiniteness. Here d is rational, and t may start "
+                        + "as a real number: the equality t = 1 − d² forces it to be rational. "
+                        + "For necessity, entrywise nonnegativity supplies the reflected sign in "
+                        + "the signed boundary theorem. For sufficiency, take the six-cycle "
+                        + "witnesses given below and retain their real nonnegative Gram kernels.")),
                     Paragraph(Text("Put w = h⁻¹g. Reflection swaps the mixed readings and reverses "
                         + "the sign of d while preserving the reflected overlap K(h,w). "
                         + "For normalized Gram vectors vₐ, the squared norm of "

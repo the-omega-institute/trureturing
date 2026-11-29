@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega;
 internal sealed class FiniteOrderContrastDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "When does a relation between finite-order complex endomorphisms force a rational coefficient?",
+        "Which rational coefficients can occur in the reflection relation between finite-order complex endomorphisms?",
         H("Rational contrast for finite-order endomorphisms"),
         Blocks(Describe.Lean(DescribeId.Create("finite-order-contrast"),
             DeclarationHandle.Create(

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-When does a relation between finite-order complex endomorphisms force a rational coefficient?
+Which rational coefficients can occur in the reflection relation between finite-order complex endomorphisms?
 
 **Theorem 1.1 (The three possible absolute coefficients).**
 
