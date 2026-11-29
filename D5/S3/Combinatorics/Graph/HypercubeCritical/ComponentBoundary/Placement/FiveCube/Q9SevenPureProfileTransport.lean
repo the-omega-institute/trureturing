@@ -83,11 +83,15 @@ theorem Admissible.reindex {K : Counts} {layout : Bool → Finset Mask}
     edge_source := fun c p i => h.edge_source c (E.symm p) (σ.symm i)
     edge_target := fun c p i => by
       simpa only [K', Counts.reindex, flip_symm] using h.edge_target c (E.symm p) (σ.symm i)
+    edge_overlap := fun c p i => by
+      simpa only [K', Counts.reindex, flip_symm] using h.edge_overlap c (E.symm p) (σ.symm i)
     pure_empty := fun c p hp => h.pure_empty c _ ((pure_mem c p).mp hp)
     pure_positive := fun c p hp => h.pure_positive c _ ((pure_mem c p).mp hp)
     mixed_positive := fun c p hp => h.mixed_positive c _ ((mixed_mem p).mp hp)
     total_cap := fun p => h.total_cap (E.symm p)
     mixed_cap := fun p hp => h.mixed_cap _ ((mixed_mem p).mp hp)
+    mixed_five_free := fun c p hp h5 =>
+      h.mixed_five_free c (E.symm p) ((mixed_mem p).mp hp) h5
     exposed_pure := fun c p hp he =>
       h.exposed_pure c _ ((pure_mem c p).mp hp) ((exposed_iff p).mp he)
     interior_pure := fun c p hp he =>
@@ -164,11 +168,13 @@ theorem Admissible.swapColours {K : Counts} {pure : Bool → Finset Mask}
     opposite_degree := fun c p => h.opposite_degree (!c) p
     edge_source := fun c p i => h.edge_source (!c) p i
     edge_target := fun c p i => h.edge_target (!c) p i
+    edge_overlap := fun c p i => h.edge_overlap (!c) p i
     pure_empty := fun c p hp => h.pure_empty (!c) p hp
     pure_positive := fun c p hp => h.pure_positive (!c) p hp
     mixed_positive := fun c p hp => h.mixed_positive (!c) p (hm ▸ hp)
     total_cap := fun p => (htotal p).trans_le (h.total_cap p)
     mixed_cap := ?_
+    mixed_five_free := fun c p hp h5 => h.mixed_five_free (!c) p (hm ▸ hp) h5
     exposed_pure := ?_
     interior_pure := ?_
     large_pure := fun c p hp => h.large_pure (!c) p ((hlarge c p).mp hp)
