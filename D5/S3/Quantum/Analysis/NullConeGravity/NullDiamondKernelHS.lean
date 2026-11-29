@@ -37,33 +37,33 @@ private theorem lp_norm_sq {f : X → ℂ} (hf : MemLp f 2 μ) :
   rw [ENNReal.toReal_ofReal (by positivity), show (2 : ℝ)⁻¹ = 1 / 2 by norm_num,
     ← Real.sqrt_eq_rpow, Real.sq_sqrt (integral_nonneg fun x => sq_nonneg _)]
 
-private theorem lp_norm_sq_integral (f : Lp ℂ 2 μ) :
+theorem lp_norm_sq_integral (f : Lp ℂ 2 μ) :
     ‖f‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂μ := by
   rw [← lp_norm_sq μ (Lp.memLp f), Lp.toLp_coeFn]
 
-private theorem kernel_sq_integrable {K : X × X → ℂ} (hK : MemLp K 2 (μ.prod μ)) :
+theorem kernel_sq_integrable {K : X × X → ℂ} (hK : MemLp K 2 (μ.prod μ)) :
     Integrable (fun p => ‖K p‖ ^ 2) (μ.prod μ) :=
   (memLp_two_iff_integrable_sq_norm hK.aestronglyMeasurable).1 hK
 
 variable [SFinite μ]
 
-private theorem kernel_section_memLp {K : X × X → ℂ} (hK : MemLp K 2 (μ.prod μ)) :
+theorem kernel_section_memLp {K : X × X → ℂ} (hK : MemLp K 2 (μ.prod μ)) :
     ∀ᵐ x ∂μ, MemLp (fun y => K (x, y)) 2 μ := by
   filter_upwards [hK.aestronglyMeasurable.prodMk_left, (kernel_sq_integrable μ hK).prod_right_ae]
     with x hmeas hint
   exact (memLp_two_iff_integrable_sq_norm hmeas).2 hint
 
-private theorem kernel_mass_integrable {K : X × X → ℂ} (hK : MemLp K 2 (μ.prod μ)) :
+theorem kernel_mass_integrable {K : X × X → ℂ} (hK : MemLp K 2 (μ.prod μ)) :
     Integrable (fun x => ∫ y, ‖K (x, y)‖ ^ 2 ∂μ) μ := by
   have hint := kernel_sq_integrable μ hK
   simpa only [Real.norm_eq_abs, abs_pow, abs_norm] using
     ((integrable_prod_iff hint.aestronglyMeasurable).1 hint).2
 
-private def kernelEval (K : X × X → ℂ) (f : Lp ℂ 2 μ) (x : X) : ℂ :=
+def kernelEval (K : X × X → ℂ) (f : Lp ℂ 2 μ) (x : X) : ℂ :=
   ∫ y, K (x, y) * f y ∂μ
 
 omit [SFinite μ] in
-private theorem section_inner {k : X → ℂ} (hk : MemLp k 2 μ) (f : Lp ℂ 2 μ) :
+theorem section_inner {k : X → ℂ} (hk : MemLp k 2 μ) (f : Lp ℂ 2 μ) :
     ⟪hk.star.toLp (star k), f⟫_ℂ = ∫ y, k y * f y ∂μ := by
   rw [L2.inner_def]
   apply integral_congr_ae
@@ -72,7 +72,7 @@ private theorem section_inner {k : X → ℂ} (hk : MemLp k 2 μ) (f : Lp ℂ 2 
   simp
 
 omit [SFinite μ] in
-private theorem section_norm {k : X → ℂ} (hk : MemLp k 2 μ) :
+theorem section_norm {k : X → ℂ} (hk : MemLp k 2 μ) :
     ‖hk.star.toLp (star k)‖ ^ 2 = ∫ y, ‖k y‖ ^ 2 ∂μ := by
   rw [lp_norm_sq]
   simp
@@ -184,12 +184,12 @@ theorem integralKernelOp_hsSq_le (K : X × X → ℂ) (hK : MemLp K 2 (μ.prod �
   exact Real.tsum_le_of_sum_le (fun _ => sq_nonneg _)
     (kernel_basis_sum_le μ K hK (exists_hilbertBasis ℂ (Lp ℂ 2 μ)).choose_spec.choose)
 
-private theorem memLp_conj_swap {K : X × X → ℂ} (hK : MemLp K 2 (μ.prod μ)) :
+theorem memLp_conj_swap {K : X × X → ℂ} (hK : MemLp K 2 (μ.prod μ)) :
     MemLp (fun p : X × X => conj (K (p.2, p.1))) 2 (μ.prod μ) :=
   hK.star.comp_measurePreserving measurePreserving_swap
 
 omit [SFinite μ] in
-private theorem memLp_separated (f g : Lp ℂ 2 μ) :
+theorem memLp_separated (f g : Lp ℂ 2 μ) :
     MemLp (fun p : X × X => conj (f p.1) * g p.2) 2 (μ.prod μ) := by
   have hf := (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable f)).mp (Lp.memLp f)
   have hg := (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable g)).mp (Lp.memLp g)
