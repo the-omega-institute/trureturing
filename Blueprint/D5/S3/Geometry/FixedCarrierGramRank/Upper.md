@@ -40,49 +40,9 @@ Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Upper.IsGramKernelWithZero`
 
 A Gram kernel with budget r attains zero when some pair x, y has K(x, y) = 0.
 
-**Definition 1.4 (The sampled Gram form).**
-
-Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Upper.gramQuadratic`
-
-*Formalization.* `D5/S3/Geometry/FixedCarrierGramRank/Upper.gramQuadratic` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For a finite tuple p and coefficients a in the scalar type of K, the form is the sum over i of aᵢ times the sum over j of K(pᵢ, pⱼ) aⱼ. The scalar operations used are commutative addition with zero and multiplication.
-
-**Theorem 1.5 (The four-point reflected Gram form).**
-
-Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Upper.reflected_gram_quadratic`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/FixedCarrierGramRank/Upper.reflected_gram_quadratic` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Let K take values in a commutative ring and be invariant under adding the same element to both arguments in an additive commutative group. Every diagonal entry equals d = K(0, 0). Set s = g − h − h. On the tuple (0, g, h, g − h) with coefficients (1, −1, −c, c), the form equals 2d − (K(0, g) + K(g, 0)) − 2c((K(0, h) − K(g, h)) + (K(h, 0) − K(h, g))) + c²(2d − (K(0, s) + K(s, 0))).
-
-For a symmetric kernel with K(0, 0) = 1 this becomes 2(1 − K(0, g)) − 4c(K(0, h) − K(g, h)) + 2c²(1 − K(0, s)).
-
-**Theorem 1.6 (The witness-level reflected contrast bound).**
-
-Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Upper.reflected_contrast_bound`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/FixedCarrierGramRank/Upper.reflected_contrast_bound` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Let a symmetric, translation-invariant kernel K on an additive commutative group take values in a linearly ordered field, with K(0, 0) = 1. Write t = K(0, g), d = K(0, h) − K(g, h), and s = K(0, g − 2h). Assume the Gram form on (0, g, h, g − h) is nonnegative on (1, −1, −c, c) for each scalar c. Then d² ≤ (1 − t)(1 − s). The hypothesis follows from positive semidefiniteness of the sampled matrix.
-
-Half the reflected Gram form is the polynomial (1 − t) − 2cd + c²(1 − s). Its nonnegativity gives a nonpositive discriminant by Mathlib's discrim_le_zero, including the linear case s = 1. At c = 0 it also gives t ≤ 1. If s ≥ 0, the product is at most 1 − t. If moreover d ≠ 0 and d² = 1 − t, cancellation of the positive factor d² forces s = 0.
-
 Let G = (ℤ/6ℤ) × ℤ. Work in the rational quadratic algebra with J² = −3 and let ζ = (1 + J)/2, of order six. For any unitary u, the character χᵤ(k, n) = ζᵏuⁿ takes values in the unitary group of this algebra.
 
-**Theorem 1.7 (Differences of carrier points).**
+**Theorem 1.4 (Differences of carrier points).**
 
 Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Upper.character_sub`
 
@@ -94,7 +54,7 @@ Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Upper.character_sub`
 
 For any unitary u and points x, y in G, χᵤ(x − y) = χᵤ(x) / χᵤ(y).
 
-**Theorem 1.8 (When integer-power translates separate points).**
+**Theorem 1.5 (When integer-power translates separate points).**
 
 Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Upper.injective_mul_zpow_iff`
 
@@ -110,7 +70,7 @@ A single basepoint detects every period of u. A collision between f(i)uⁿ and f
 
 In the additive group ℤ, take lag 1 and the two basepoints 0 and 1. The lag has infinite order and both (0, 1) and (1, 0) map to 1. A finite index type alone permits overlapping translates.
 
-**Theorem 1.9 (Construction for every admissible pair).**
+**Theorem 1.6 (Construction for every admissible pair).**
 
 Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Upper.uniform_rank_five`
 
@@ -136,9 +96,6 @@ The horizontal special cases use the finite values ζᵏ at lag zero with the in
 - Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.IsGramKernel`
 - Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.IsGramKernelWithZero`
 - Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.character_sub`
-- Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.gramQuadratic`
 - Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.injective_mul_zpow_iff`
-- Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.reflected_contrast_bound`
-- Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.reflected_gram_quadratic`
 - Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.uniform_rank_five`
 - Dependency: [D5/S3/Geometry/FixedCarrierGramRank/Rotation](Rotation.md)
