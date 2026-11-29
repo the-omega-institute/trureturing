@@ -62,7 +62,10 @@ internal sealed class TaFreeQuandleQuotientsDocument : IScribeDocumentDefinition
                 + "and repetitions of axis generators give the desired coordinates. "
                 + "An associator supplies the first coordinate generator of D(1). "
                 + "The presentation lift maps any four selected free generators to the selected values.",
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ta-2026-remark-6-3-free-quandle-quotients"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock Node(string name, string title, string prose, DescribeRole role,
         OpenProblemResolutionClaim? claim = null) =>
