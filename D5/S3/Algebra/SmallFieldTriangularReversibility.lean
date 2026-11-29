@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Algebra/SmallFieldTriangularReversibility
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [lit/nhan2026infinitelowertriangular]
+   anchors: [mathlib/module/Mathlib.Algebra.Polynomial.Laurent]
    utility: none
    digest: Triangular reversal over the two smallest fields. -/
 
