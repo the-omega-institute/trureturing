@@ -2,27 +2,11 @@
 
 ## Abstract
 
-Which overlap and order-discrepancy pairs require a different group?
+Which overlap and order-discrepancy pairs occur at a given cyclic modulus?
 
-The full-group reading problem asks how large the order discrepancy J can be when the overlap t is fixed. For probes g and h, write t = K(1,g), d = K(1,h) − K(g,h), and J = 1 − K(gh,hg). The transported points gh and hg belong to the same group with the same kernel. The whole-group optimization of J has an exact reduction to a single group with two prescribed probes.
+The full-group reading problem asks how large the order discrepancy J can be when the overlap t is fixed. For probes g and h, write t = K(1,g), d = K(1,h) − K(g,h), and J = 1 − K(gh,hg). The transported points gh and hg belong to the same group with the same kernel. A relation gⁿ = 1 lets us realize the pair (t,J) on a fixed coordinate-interchange carrier at zero contrast.
 
-**Theorem 1.1 (One kernel for every first-coordinate probe).**
-
-Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.simultaneous_reduction`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.simultaneous_reduction` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Let A be a commutative group, G a group, f a homomorphism from A to G, and h a fixed element of G. Suppose the real kernel K on G is normalized on the diagonal, entrywise nonnegative, symmetric and bi-invariant, with positive semidefinite Gram matrices on every finite indexed list. On the semidirect product of A × A by the group of order two acting by coordinate interchange, there is a single kernel L with the same properties. For every e in A the first-coordinate probe (e,1) has the overlap of f(e) under K. Against the flip it has zero contrast and the order discrepancy of f(e) against h under K. If K has rational entries, L has rational entries.
-
-Write k(x) = K(1,x), let q(b) = h⁻¹f(b)h, and set P(a,b) = k(f(a)q(b)). Left invariance reconstructs K from k, and right invariance makes k central. Moving q(b)⁻¹ cyclically through the reading and using commutativity in A gives K(f(a)q(b),f(c)q(d)) = P(a⁻¹c,b⁻¹d). Thus the difference kernel of P has the original Gram form on the list of ordered products, including lists with repeated points.
-
-Average P(a,b) and P(b,a), extend the averaged function by zero on the odd coset, and take the difference kernel. Averaging preserves Gram positivity and the new Gram form splits into the two parity blocks. Both contrast entries vanish because the flip and its left translate by the inverse first probe have odd parity. Centrality identifies P(e,1) with P(1,e). The signed reading P(e⁻¹,e) equals K(f(e),q(e)), which is the comparison of hf(e) and f(e)h by left invariance. Gram symmetry makes the profile invariant under inversion, so the transposed argument (e,e⁻¹) gives the same reading. All entries of L are averages of two source entries or zero.
-
-**Theorem 1.2 (Transfer to a fixed cyclic coordinate-interchange group).**
+**Theorem 1.1 (Transfer to a fixed cyclic coordinate-interchange group).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.fixed_cyclic_reduction`
 
@@ -32,11 +16,17 @@ Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.fixed_cycl
 
 *Commentary.*
 
-Assume the same kernel hypotheses and suppose g raised to n equals the identity. The power homomorphism from the additive group ZMod n sends the unit step to g. Apply the simultaneous reduction to this homomorphism and evaluate at the unit step. On the semidirect product W_n of two copies of the additive group ZMod n by the cyclic group of order two acting by coordinate interchange, there is a kernel L satisfying all the same hypotheses. With probes the first coordinate generator and the interchange, L has overlap t, contrast zero, and discrepancy J. If all entries of K are rational, so are those of L. Taking n = 0 uses ZMod 0, the integers, and imposes no restriction on g.
+Let G be any group and K a real kernel on G, normalized on the diagonal, entrywise nonnegative, symmetric, invariant under both left and right translations, and positive semidefinite on every finite indexed list with real coefficients. Suppose g raised to n equals the identity. On the semidirect product W_n of two copies of the additive group ZMod n by the cyclic group of order two acting by coordinate interchange, there is a kernel L satisfying all the same hypotheses. With probes the first coordinate generator and the interchange, L has overlap t, contrast zero, and discrepancy J. If all entries of K are rational, so are those of L. Taking n = 0 uses ZMod 0, the integers, and imposes no restriction on g.
+
+Put f(x) = K(1,x) and q = h⁻¹gh. Left invariance reconstructs the kernel as f(x⁻¹y). Right invariance makes f central, and symmetry makes f invariant under inversion. Define P(i,j) = f(g^i q^j). Moving q^(-b) cyclically through the reading gives K(g^a q^b, g^c q^e) = P(c−a,e−b). Thus P has a positive semidefinite difference kernel, including lists with repeated points. The powers descend to residues when g^n = 1.
+
+Set H(i,j) = (P(i,j) + P(j,i))/2. The Gram form of H is the mean of the Gram forms before and after coordinate interchange. Extend H by zero on elements with odd parity and call the profile F. Inversion preserves F because H is even. Conjugation on the even base acts by the identity or coordinate interchange, and conjugation preserves parity, so F is central. The kernel L(x,y) = F(x⁻¹y) is therefore symmetric and bi-invariant. It is normalized and nonnegative, and its Gram form splits into the two parity blocks, each with the difference kernel of H.
+
+Both odd probe arguments h' and g'⁻¹h' have zero reading. The first coordinate generator has reading t because P(1,0) and P(0,1) are equal by centrality. The signed mixed moment P(−1,1) is K(g,q) = K(hg,gh) = 1−J. Its inversion P(1,−1) has the same value, so interchange averaging preserves the comparison between g'h' and h'g'. Every target entry is an average of two source entries or zero.
 
 For example, in the symmetric group on four points let g be the cycle (0 1 2), h the transposition (2 3), and let K(x,y) be the fraction of points on which x and y agree. The input readings are t = 1/4, d = 1/2, and J = 3/4. The signed lattice moment P(−1,1) is 1/4 while P(1,1) is zero. The transported kernel on W_3 has t = 1/4 and J = 3/4, with both odd probe readings zero. This realizes the same nonzero order discrepancy at zero contrast.
 
-**Theorem 1.3 (Exact cyclic projections at zero contrast).**
+**Theorem 1.2 (Exact cyclic projections at zero contrast).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_cyclic_tfae`
 
@@ -48,9 +38,9 @@ Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable
 
 Fix a modulus n and a source universe. Under the same kernel hypotheses, three conditions on a real pair (t,J) are equivalent. It is realized by a source with gⁿ = 1, it is realized by a source with orderOf g = n, and it is realized on W_n at zero contrast with the first-coordinate unit step and the interchange as probes. Exact order implies the power condition. The cyclic transfer gives the forward direction with rational target entries whenever the source entries are rational.
 
-For the reverse direction use the given kernel on W_n with its prescribed probes. The unit step of ZMod n has additive order n. The first-coordinate inclusion and the base inclusion into the semidirect product are injective homomorphisms, so the first probe has the same order. To obtain a source in any universe, lift W_n and pull the kernel back along the projection. This projection is a group isomorphism and preserves the probe orders and readings. At positive n the fixed carrier and its lift are finite, including n = 1 where the first probe is the identity. At n = 0 the power condition is automatic, the base is the integer lattice, and orderOf = 0 denotes infinite order.
+For the reverse direction use the given kernel on W_n with its prescribed probes. The unit step of ZMod n has additive order n. The first-coordinate inclusion and the base inclusion into the semidirect product are injective homomorphisms, so the first probe has the same order. To obtain a source in any universe, lift W_n and pull the kernel back along the projection. This projection is a group isomorphism and preserves the probe orders and readings. Each lifted Gram test is the original test on the list of projected points. At positive n the carrier has n² base points and two parities, so the reverse witness has 2n² points. At n = 1 its first probe is the identity and normalization forces (t,J) = (1,0). At n = 0 the power condition is automatic, the base is the integer lattice, and orderOf = 0 denotes infinite order. The Lean equivalence checks the exact-order reverse for real kernels. The forward rationality clause is checked in the cyclic transfer theorem.
 
-**Theorem 1.4 (Exact attainable projection at zero contrast).**
+**Theorem 1.3 (Exact attainable projection at zero contrast).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_iff_fixed`
 
@@ -60,13 +50,20 @@ Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable
 
 *Commentary.*
 
-In any universe, a real pair (t,J) is attainable with the stated kernel hypotheses if and only if it is attainable on the fixed integer coordinate-interchange group W = W_0 with the prescribed two probes and d = 0. The forward direction uses the cyclic transfer with n = 0. For the reverse direction, lift W to the source universe and pull L back along the projection to W. Each lifted Gram test is the test on the list of projected points, and the lifted probes give the same readings. At every attainable pair the minimum of the absolute contrast is zero.
+For groups in Type, a real pair (t,J) is attainable with the stated kernel hypotheses if and only if it is attainable on the fixed integer coordinate-interchange group W = W_0 with the prescribed two probes and d = 0. The forward direction uses the cyclic transfer with n = 0. The reverse direction takes W itself as the source group. Consequently at any attainable pair the minimum of the absolute contrast is zero. The transfer from an individual source group is universe-polymorphic.
 
 Strict separation imposes an additional property. If t = 1, the first coordinate generator has reading one against the identity. If J = 0, the elements g'h' and h'g' have reading one against each other. These elements are distinct on W, so neither boundary admits a strictly separating kernel on W with these probes. A null subgroup quotient can change the carrier. Interior separation, Fourier representation, density of rational or finite realizations, and the numerical upper envelope of J are separate mathematical questions.
+
+## Book application for Chapter 25, §25.1.4
+
+中文。以 t = K(1,g) 记录重叠，以 J = 1 − K(gh,hg) 记录换序差异。设群核为实值、逐项非负、对称且左右平移不变，对角线为 1，任意有限点列的格拉姆矩阵均半正定。若 gⁿ = 1，可在 W_n 中重现同一对读数。W_n 由两条模 n 的坐标轴与交换两轴的操作组成，固定探针为第一轴走一步和交换两轴，探针对比度为零。构造读取 gⁱ(h⁻¹gh)ʲ，平均交换坐标前后的读数，并把奇陪集的读数置零，因此有理核仍取有理值。当 n > 0 时，反向用有限载体上的第一轴探针实现恰好 n 阶。当 n = 0 时，两轴取整数，幂条件自动成立，第一轴探针为无限阶。
+
+English. Record the overlap t = K(1,g) and the order discrepancy J = 1 − K(gh,hg). Assume a real, entrywise nonnegative, symmetric, bi-invariant kernel with diagonal entries one and positive semidefinite Gram matrices on every finite list. If gⁿ = 1, the same pair occurs on W_n, which has two axes modulo n and an interchange of the axes. The fixed probes are a unit step on the first axis and the interchange. Their contrast is zero. Read gⁱ(h⁻¹gh)ʲ, average the two coordinate orders, and assign zero to the odd coset. This preserves rational entries. For n > 0, the first-axis probe gives an exact-order-n reverse witness on the finite carrier. At n = 0, the axes are integer lattices, the power condition is automatic, and the first-axis probe has infinite order.
+
+[Original question](https://github.com/the-omega-institute/trureturing/issues/35300#issuecomment-7244661419) · [Public derivation](https://github.com/the-omega-institute/trureturing/issues/35300#issuecomment-7244916849) · [Cyclic projection amendment](https://github.com/the-omega-institute/trureturing/issues/35300#issuecomment-7247712993) · [Bilingual book proposal](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7244981510)
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_cyclic_tfae`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_iff_fixed`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.fixed_cyclic_reduction`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.simultaneous_reduction`

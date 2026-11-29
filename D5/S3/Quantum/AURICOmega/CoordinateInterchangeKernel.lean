@@ -10,7 +10,6 @@ import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.Algebra.Group.ULift
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Group
@@ -25,22 +24,19 @@ compile_only_with_mathlib
 # Fixed coordinate-interchange kernels
 
 For normalized nonnegative symmetric bi-invariant Gram kernels, the order discrepancy
-between gh and hg is preserved by a passage to two conjugate families, each internally
-commutative. Cyclicity of the central reading provides the finite Gram identity.
-Averaging the two directions and extending by zero
-across the interchange coset preserves finite Gram positivity and gives zero contrast
-simultaneously for every first-coordinate probe.
+between gh and hg is preserved by a passage to two conjugate cyclic directions.
+The pullback need not be by a group homomorphism. Cyclicity of the central reading
+provides the finite Gram identity. Averaging the two directions and extending by zero
+across the interchange coset preserves finite Gram positivity and gives zero probe contrast.
 
-The integer carrier works for any source group. At each modulus n, the fixed probes
-give exactly the pairs attainable with g raised to n equal to the identity, and exactly
-the pairs attainable with orderOf g = n. Strict separation is a separate condition.
+At each modulus n, the fixed probes give exactly the pairs attainable with g raised to n
+equal to the identity, and exactly the pairs attainable with orderOf g = n. The integer
+carrier at n = 0 works for any source group. Strict separation is a separate condition.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel
 
 open scoped BigOperators
-
-universe u v
 
 /-- Nonnegative quadratic forms on every finite indexed list, allowing repetitions. -/
 def FinitePSD {X : Type*} (K : X → X → ℝ) : Prop :=
@@ -373,22 +369,6 @@ private theorem transfer_readings {K : G → G → ℝ} (hk : IsKernel K)
 
 end Swap
 
-/-- A single kernel on the interchange group realizes the overlap and order discrepancy
-of every probe in the image of the commutative group, at zero contrast with the flip.
-The construction preserves rational entries. -/
-theorem simultaneous_reduction {A : Type u} [CommGroup A] {G : Type v} [Group G]
-    {K : G → G → ℝ} (hk : IsKernel K) (f : A →* G) (h : G) :
-    ∃ L : SwapGroup A → SwapGroup A → ℝ, IsKernel L ∧
-      (RationalEntries K → RationalEntries L) ∧
-      (∀ e : A, overlap L (first e) = overlap K (f e) ∧ contrast L (first e) flip = 0) ∧
-      (fun e : A ↦ discrepancy L (first e) flip) = (fun e : A ↦ discrepancy K (f e) h) := by
-  refine ⟨transfer K f h, transfer_isKernel hk f h, fun hr ↦ transfer_rational hr f h, ?_, ?_⟩
-  · intro e
-    obtain ⟨ht, hd, _⟩ := transfer_readings hk f e h
-    exact ⟨ht, hd⟩
-  · funext e
-    exact (transfer_readings hk f e h).2.2
-
 abbrev Cyclic (n : ℕ) := Multiplicative (ZMod n)
 abbrev Wn (n : ℕ) := SwapGroup (Cyclic n)
 abbrev W := Wn 0
@@ -418,12 +398,10 @@ theorem fixed_cyclic_reduction {G : Type*} [Group G] {K : G → G → ℝ} (hk :
       overlap L (first (Multiplicative.ofAdd (1 : ZMod n))) = overlap K g ∧
       contrast L (first (Multiplicative.ofAdd (1 : ZMod n))) flip = 0 ∧
       discrepancy L (first (Multiplicative.ofAdd (1 : ZMod n))) flip = discrepancy K g h := by
-  obtain ⟨L, hL, hRat, hProbes, hDiscrepancy⟩ := simultaneous_reduction hk (powerMod g n hn) h
-  let e := Multiplicative.ofAdd (1 : ZMod n)
-  obtain ⟨ht, hd⟩ := hProbes e
-  refine ⟨L, hL, hRat, ?_, hd, ?_⟩
-  · simpa only [e, powerMod_one] using ht
-  · simpa only [e, powerMod_one] using congrFun hDiscrepancy e
+  refine ⟨transfer K (powerMod g n hn) h, transfer_isKernel hk _ _,
+    fun hr ↦ transfer_rational hr _ _, ?_⟩
+  simpa only [powerMod_one] using
+    transfer_readings hk (powerMod g n hn) (Multiplicative.ofAdd (1 : ZMod n)) h
 
 private theorem fixed_group_reduction {G : Type*} [Group G] {K : G → G → ℝ} (hk : IsKernel K)
     (g h : G) :
@@ -434,8 +412,24 @@ private theorem fixed_group_reduction {G : Type*} [Group G] {K : G → G → ℝ
   fixed_cyclic_reduction hk g h 0 (pow_zero g)
 
 def Attainable (t J : ℝ) : Prop :=
-  ∃ (G : Type u) (_ : Group G) (K : G → G → ℝ) (g h : G),
+  ∃ (G : Type) (_ : Group G) (K : G → G → ℝ) (g h : G),
     IsKernel K ∧ overlap K g = t ∧ discrepancy K g h = J
+
+/-- The entire real overlap and discrepancy projection, for groups in Type, is the
+zero-contrast slice of the fixed integer coordinate-interchange group. -/
+theorem attainable_iff_fixed (t J : ℝ) :
+    Attainable t J ↔ ∃ L : W → W → ℝ, IsKernel L ∧
+      overlap L (first (Multiplicative.ofAdd (1 : ZMod 0))) = t ∧
+      contrast L (first (Multiplicative.ofAdd (1 : ZMod 0))) flip = 0 ∧
+      discrepancy L (first (Multiplicative.ofAdd (1 : ZMod 0))) flip = J := by
+  constructor
+  · rintro ⟨G, inst, K, g, h, hk, ht, hJ⟩
+    obtain ⟨L, hL, _, hLt, hLd, hLJ⟩ := fixed_group_reduction hk g h
+    exact ⟨L, hL, hLt.trans ht, hLd, hLJ.trans hJ⟩
+  · rintro ⟨L, hL, hLt, _, hLJ⟩
+    exact ⟨W, inferInstance, L, first (Multiplicative.ofAdd (1 : ZMod 0)), flip, hL, hLt, hLJ⟩
+
+universe u v
 
 private theorem isKernel_ulift {G : Type v} [Group G] {K : G → G → ℝ} (hk : IsKernel K) :
     IsKernel (fun x y : ULift.{u} G ↦ K x.down y.down) where
@@ -445,27 +439,6 @@ private theorem isKernel_ulift {G : Type v} [Group G] {K : G → G → ℝ} (hk 
   left := fun z x y ↦ hk.left z.down x.down y.down
   right := fun z x y ↦ hk.right z.down x.down y.down
   psd := fun n x c ↦ hk.psd n (fun i ↦ (x i).down) c
-
-/-- In every universe the entire real overlap and discrepancy projection is the
-zero-contrast slice of the fixed integer coordinate-interchange group. -/
-theorem attainable_iff_fixed (t J : ℝ) :
-    Attainable.{u} t J ↔ ∃ L : W → W → ℝ, IsKernel L ∧
-      overlap L (first (Multiplicative.ofAdd (1 : ZMod 0))) = t ∧
-      contrast L (first (Multiplicative.ofAdd (1 : ZMod 0))) flip = 0 ∧
-      discrepancy L (first (Multiplicative.ofAdd (1 : ZMod 0))) flip = J := by
-  constructor
-  · rintro ⟨G, inst, K, g, h, hk, ht, hJ⟩
-    obtain ⟨L, hL, _, hLt, hLd, hLJ⟩ := fixed_group_reduction hk g h
-    exact ⟨L, hL, hLt.trans ht, hLd, hLJ.trans hJ⟩
-  · rintro ⟨L, hL, hLt, _, hLJ⟩
-    exact ⟨ULift.{u} W, inferInstance, fun x y ↦ L x.down y.down,
-      ULift.up (first (Multiplicative.ofAdd (1 : ZMod 0))), ULift.up flip,
-      isKernel_ulift hL, hLt, hLJ⟩
-
-/-- At positive moduli the fixed interchange carrier is finite. -/
-instance (n : ℕ) [NeZero n] : Finite (Wn n) :=
-  Finite.of_injective (fun x : Wn n ↦ (x.left, x.right))
-    (fun _ _ h ↦ SemidirectProduct.ext (congrArg Prod.fst h) (congrArg Prod.snd h))
 
 private theorem first_unit_order (n : ℕ) :
     orderOf (first (Multiplicative.ofAdd (1 : ZMod n))) = n := by
