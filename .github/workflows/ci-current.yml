@@ -65,6 +65,17 @@ jobs:
           CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
           GH_TOKEN: ${{ github.event_name == 'push' && github.event.created && github.token || '' }}
         run: bash tools/scripts/workflow/ci-entry.sh
+      - name: Freeze writes to the old Omega sources during migration
+        env:
+          CI_BASE: ${{ steps.entry.outputs.base }}
+        run: |
+          git diff --no-renames --diff-filter=d --name-status "${CI_BASE:?missing verified CI base}" HEAD \
+            -- 'src/Omega*' 'strict/Omega*' > "$RUNNER_TEMP/omega-writes"
+          if [[ -s "$RUNNER_TEMP/omega-writes" ]]; then
+            echo '::error::迁移期间禁止写入 trureturing 的旧 Omega 目录，仅允许删除或移出。Omega 禁止依赖 Mathlib。纯 Lean 的需求请提交到 https://github.com/the-omega-institute/omegamath ，需要 Mathlib 的定义和证明请放在 trureturing 的 D5。'
+            cat "$RUNNER_TEMP/omega-writes"
+            exit 1
+          fi
       - id: detect
         name: Decide which units the change hits
         env:
@@ -105,9 +116,10 @@ jobs:
       - name: Verify the changed generation transport
         shell: bash
         run: |
-          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer)/|scripts/(test-)?read-module-reports\.py$|workflows/(ci-current|ci-lean-generation-compile|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator)\.py$|workflows/(ci-current|ci-lean-generation-compile|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             node --test .github/actions/lean-cache-shards/test-generation.mjs
             python3 -B .github/scripts/test-read-module-reports.py
+            python3 -B .github/scripts/test-compiler-release-coordinator.py
           fi
           if grep -zEq '^\.github/(scripts/(test-)?omega-audit-results\.py|workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
@@ -482,7 +494,8 @@ jobs:
         env:
           CI: 'true'
           OMEGA_SCOPE_FILE: ${{ runner.temp }}/omega-scope.json
-        run: python3 tools/scripts/workflow/ci_checks.py unit omega
+          LEAN_NUM_THREADS: '1'
+        run: bash .github/actions/lean-compile-layer/measure.sh --compile python3 tools/scripts/workflow/ci_checks.py unit omega
       - name: Publish official declaration axiom dependencies
         if: steps.omega_scope.outputs.report-file != ''
         uses: actions/upload-artifact@v4
