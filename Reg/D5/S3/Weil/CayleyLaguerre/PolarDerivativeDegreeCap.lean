@@ -17,34 +17,37 @@ private def Upper (P : ℂ[X]) : Prop := ∀ z : ℂ, P.eval z = 0 → 0 ≤ z.i
 
 abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit
-    (fun _ => ℂ[X]) (fun _ => Bool)
+    (fun _ => ℝ) (fun _ => Bool)
 
 def actual : Realization signature :=
-  realize signature (fun _ _ P => decide (Upper P)) (fun e => nomatch e)
+  realize signature (fun _ _ y => decide (0 ≤ y)) (fun e => nomatch e)
 
 def rejected : Realization signature :=
   realize signature (fun _ _ _ => false) (fun e => nomatch e)
 
 private theorem actual_dependence : ObservationalDependence signature actual := by
-  have hzero : ¬ Upper 0 := by
-    intro h
-    have hn := h (-Complex.I) (by simp)
-    norm_num at hn
-  have hone : Upper 1 := by intro z hz; simp at hz
   intro i
-  refine ⟨(), (0 : ℂ[X]), (1 : ℂ[X]), ?_⟩
-  simp [actual, realize, hzero, hone]
+  refine ⟨(), (-1 : ℝ), (1 : ℝ), ?_⟩
+  norm_num [actual, realize]
 
 def arena : Arena where
   signature := signature
   Law R := ∀ (P : ℂ[X]) (a : ℂ) (D : ℝ) (_hD : 0 < D) (_ha : a.im < 0)
     (_hd : (P.natDegree : ℝ) ≤ D) (_hP : Upper P),
-    R.readout () () (C (D : ℂ) * P - (X - C a) * P.derivative) = true
+    ∀ z : ℂ, (C (D : ℂ) * P - (X - C a) * P.derivative).eval z = 0 →
+      R.readout () () z.im = true
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hP : Upper 1 := by intro z hz; simp at hz
-  have hn := h 1 (-Complex.I) 1 (by norm_num) (by norm_num) (by simp) hP
+  have hP : Upper X := by
+    intro z hz
+    have hz0 : z = 0 := by simpa using hz
+    simp [hz0]
+  have hz : (C (2 : ℂ) * X -
+      (X - C (-Complex.I)) * (X : ℂ[X]).derivative).eval Complex.I = 0 := by
+    simp <;> ring
+  have hn := h X (-Complex.I) 2 (by norm_num) (by norm_num) (by norm_num)
+    hP Complex.I hz
   change false = true at hn
   cases hn
 
@@ -52,8 +55,8 @@ def family : Registration arena (type_of% @polar_derivative_upper) where
   actual := actual
   bridge := by simp only [arena, actual, realize, decide_eq_true_eq, Upper]
   variation := ⟨by
-    intro P a D hD ha hd hP
-    exact decide_eq_true (polar_derivative_upper P a D hD ha hd hP),
+    intro P a D hD ha hd hP z hz
+    exact decide_eq_true (polar_derivative_upper P a D hD ha hd hP z hz),
     rejected, rejected_law⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     arena.Law actual rejected rejected_law
@@ -72,7 +75,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ P => decide (Upper P)) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ y => decide (0 ≤ y)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -82,7 +85,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -93,14 +96,21 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 def equivalenceArena : Arena where
   signature := signature
-  Law R := ∀ (p : ℝ[X]) (D : ℝ) (_hD : 0 < D) (_hd : (p.natDegree : ℝ) ≤ D),
+  Law R := ∀ (p : ℝ[X]) (D : ℝ) (_hd : (p.natDegree : ℝ) ≤ D),
     PolynomialHyperbolic p ↔
-      R.readout () () (polarCompanion p (C (D⁻¹) * p.derivative)) = true
+      ∀ z : ℂ, (polarCompanion p (C (D⁻¹) * p.derivative)).eval z = 0 →
+        R.readout () () z.im = true
 
 private theorem rejected_equivalence_law : ¬ equivalenceArena.Law rejected := by
   intro h
-  have hP : PolynomialHyperbolic 1 := by intro z hz; simp at hz
-  have hn := (h 1 1 (by norm_num) (by simp)).mp hP
+  have hP : PolynomialHyperbolic X := by
+    intro z hz
+    have hz0 : z = 0 := by simpa using hz
+    simp [hz0]
+  have hz : (polarCompanion X (C ((2 : ℝ)⁻¹) * (X : ℝ[X]).derivative)).eval
+      Complex.I = 0 := by
+    norm_num [polarCompanion] <;> ring
+  have hn := (h X 2 (by norm_num)).mp hP Complex.I hz
   change false = true at hn
   cases hn
 
@@ -109,9 +119,9 @@ def equivalenceFamily : Registration equivalenceArena
   actual := actual
   bridge := by simp only [equivalenceArena, actual, realize, decide_eq_true_eq, Upper]
   variation := ⟨by
-    intro p D hD hd
+    intro p D hd
     simpa only [actual, realize, decide_eq_true_eq, Upper] using
-      hyperbolic_iff_normalized_polar_upper p D hD hd,
+      hyperbolic_iff_normalized_polar_upper p D hd,
     rejected, rejected_equivalence_law⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     equivalenceArena.Law actual rejected rejected_equivalence_law
@@ -130,12 +140,21 @@ def equivalenceRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, 
   realization := .source equivalenceArena ⟨equivalenceFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ P => decide (Upper P)) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ y => decide (0 ≤ y)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
   escapeFrom := none
-  sourceSelection := none
+  sourceSelection := some {
+    owner := `D5.S3.Weil.CayleyLaguerre.PolarDerivativeDegreeCap
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "arg", "body", "body"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

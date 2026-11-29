@@ -54,8 +54,10 @@ internal sealed class PolarDerivativeDegreeCapDocument : IScribeDocumentDefiniti
                 Blocks(Paragraph(Text(
                     "For a real polynomial p, pc denotes coefficientwise complexification, "
                     + "and H(p) means that every complex evaluation zero of pc(p) is real. "
-                    + "For D positive and at least the natural degree, take the real companion "
-                    + "q=p'/D. Applying preservation to pc(p) at a=-i proves that H(p) "
+                    + "For D at least the natural degree, take the real companion "
+                    + "q=p'/D, with inverse zero at D=0. At D=0 the degree bound forces p "
+                    + "to be constant and the polar expression is pc(p). For D positive, applying "
+                    + "preservation to pc(p) at a=-i proves that H(p) "
                     + "implies U(pc(p)-(X+i)pc(q)). The reverse direction is the polar "
                     + "companion reflection theorem and needs no degree assumption. Thus "
                     + "the normalized genuine derivative gives an equivalence, retaining "
@@ -80,7 +82,7 @@ internal sealed class PolarDerivativeDegreeCapDocument : IScribeDocumentDefiniti
         return Disp(All("P", Poly(Complex), All("a", Complex, All("D", Real,
             Seq(D(0), Sp, Lt, Sp, d, Sp, Land, Sp, Call("Im", a), Sp, Lt, Sp, D(0),
                 Sp, Land, Sp, Call("natDegree", p), Sp, Le, Sp, d,
-                Sp, Land, Sp, Call("U", p), Sp, Rightarrow, Sp, Call("U", Call("E", p, a, d))))));
+                Sp, Land, Sp, Call("U", p), Sp, Rightarrow, Sp, Call("U", Call("E", p, a, d)))))));
     }
     private static Formula EquivalenceFormula()
     {
@@ -89,7 +91,7 @@ internal sealed class PolarDerivativeDegreeCapDocument : IScribeDocumentDefiniti
         var e = Seq(Call("pc", p), Sp, Minus, Sp, Open, x, Sp, Plus, Sp, F.Id("i"), Close,
             Call("pc", q));
         return Disp(All("p", Poly(Real), All("D", Real,
-            Seq(D(0), Sp, Lt, Sp, d, Sp, Land, Sp, Call("natDegree", p), Sp, Le, Sp, d,
+            Seq(Call("natDegree", p), Sp, Le, Sp, d,
                 Sp, Rightarrow, Sp, Open, Call("H", p), Sp, Iff, Sp, Call("U", e), Close))));
     }
 }

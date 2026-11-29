@@ -48,7 +48,7 @@ theorem polar_derivative_upper (P : ℂ[X]) (a : ℂ) (D : ℝ)
   have hlog : P.derivative.eval z / P.eval z = S := by
     rw [(IsAlgClosed.splits P).eval_derivative_div_eval_of_ne_zero hpz]
     simpa only [S, s, k, u, nsmul_eq_mul, Complex.ofReal_natCast, one_div] using
-      (Finset.sum_multiset_map_count P.roots (fun r => 1 / (z - r))).symm
+      (Finset.sum_multiset_map_count P.roots (fun r => 1 / (z - r)))
   have hnorm : ‖S‖ ≤ ∑ r ∈ s, k r * ‖u r‖ := by
     calc
       ‖S‖ ≤ ∑ r ∈ s, ‖(k r : ℂ) * u r‖ := norm_sum_le _ _
@@ -72,13 +72,13 @@ theorem polar_derivative_upper (P : ℂ[X]) (a : ℂ) (D : ℝ)
         Complex.sub_im]
       have hnonneg : 0 ≤ (Complex.normSq (z - r))⁻¹ := inv_nonneg.mpr (Complex.normSq_nonneg _)
       rw [div_eq_mul_inv]
-      nlinarith [mul_nonneg hrim hnonneg]
+      nlinarith only [mul_nonneg hrim hnonneg]
     calc
       -z.im * Q = ∑ r ∈ s, k r * (-z.im * ‖u r‖ ^ 2) := by
         dsimp [Q]; rw [Finset.mul_sum]; congr 1; ext r; ring
       _ ≤ ∑ r ∈ s, k r * (u r).im := Finset.sum_le_sum fun r hr =>
         mul_le_mul_of_nonneg_left (hlocal r hr) (hk r)
-      _ = S.im := by simp [S, Complex.sum_im, Complex.mul_im]
+      _ = S.im := by simp [S, Complex.im_sum, Complex.mul_im]
   have heq : (z - a) * S = (D : ℂ) := by
     simp only [eval_sub, eval_mul, eval_C, eval_X] at hz
     rw [← hlog, ← mul_div_assoc]
@@ -93,26 +93,32 @@ theorem polar_derivative_upper (P : ℂ[X]) (a : ℂ) (D : ℝ)
   have heqim : (z.im - a.im) * ‖S‖ ^ 2 = -D * S.im := by
     have he := congrArg Complex.im (congrArg (fun v : ℂ => v * conj S) heq)
     rw [mul_assoc, Complex.mul_conj'] at he
-    simpa only [Complex.mul_im, Complex.sub_im, Complex.ofReal_im,
+    simpa only [← Complex.ofReal_pow, Complex.mul_im, Complex.sub_im, Complex.ofReal_im,
       Complex.ofReal_re, Complex.conj_im, mul_zero, zero_mul, add_zero, zero_add,
       mul_neg] using he
   have hfirst : (z.im - a.im) * ‖S‖ ^ 2 ≤ D * z.im * Q := by
     rw [heqim]
-    nlinarith [mul_le_mul_of_nonneg_left him hD.le]
+    nlinarith only [mul_le_mul_of_nonneg_left him hD.le]
   have hlast : D * z.im * Q ≤ z.im * ‖S‖ ^ 2 := by
-    nlinarith [mul_le_mul_of_nonpos_left hmass hy.le]
+    nlinarith only [mul_le_mul_of_nonpos_left hmass hy.le]
   have hbad := hfirst.trans hlast
-  nlinarith [mul_pos (neg_pos.mpr ha) hM]
+  nlinarith only [hbad, mul_pos (neg_pos.mpr ha) hM]
 
-/-- For a positive cap above the degree, the normalized true derivative
-companion characterizes real-rootedness, including deficient degrees. -/
+/-- For a cap above the degree, the normalized true derivative companion
+characterizes real-rootedness, including zero caps and deficient degrees. -/
 theorem hyperbolic_iff_normalized_polar_upper (p : ℝ[X]) (D : ℝ)
-    (hD : 0 < D) (hdegree : (p.natDegree : ℝ) ≤ D) :
+    (hdegree : (p.natDegree : ℝ) ≤ D) :
     PolynomialHyperbolic p ↔
       ∀ z : ℂ, (polarCompanion p (C (D⁻¹) * p.derivative)).eval z = 0 →
         0 ≤ z.im := by
   constructor
   · intro hp z hz
+    by_cases hD0 : D = 0
+    · simp only [hD0, inv_zero, C_0, zero_mul, polarCompanion,
+        Polynomial.map_zero, mul_zero, sub_zero] at hz
+      exact (hp z hz).ge
+    have hD : 0 < D := lt_of_le_of_ne
+      ((Nat.cast_nonneg p.natDegree).trans hdegree) (Ne.symm hD0)
     have hmap : (p.map (algebraMap ℝ ℂ)).natDegree = p.natDegree :=
       natDegree_map_eq_of_injective (algebraMap ℝ ℂ).injective p
     apply polar_derivative_upper (p.map (algebraMap ℝ ℂ)) (-Complex.I) D hD
