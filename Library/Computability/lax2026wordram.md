@@ -7,6 +7,7 @@ doi: null
 url: https://github.com/lax-archive/lax-submissions/tree/92ae2d6275d09b856c02d6f851755590fdcb30ed/word-ram
 claim: "Intrinsic word-RAM instruction semantics with bounded values, unbounded program addresses and exact successful-transition counts."
 strata_touched:
+  - D5/S0/Computability/WordRam/Machine
   - D5/S3/Arith/Miller/WordPower
 license: Apache-2.0
 triage: anchor
@@ -26,7 +27,7 @@ is the unfilled Apache template, not a separate copyright notice.
 
 `concepts/Lax13/Ram.lean` supplies the original namespace `Lax13.Ram` and
 its `Instr`, `Program`, `State`, `setCell`, `Instr.effect`, `step`, `run`,
-`initState` and `RunsTo` definitions. These definitions are retained without
+`initState` and `RunsTo` definitions. The definitions are retained in `D5/S0/Computability/WordRam/Machine` without
 semantic changes. Imports are adapted to the current Mathlib pin. The private
 run-composition helper adapts `proofs/Lax13Proofs/Machine.lean:236-244`, replacing
 its equation lemmas with unfolding of the same definition.
