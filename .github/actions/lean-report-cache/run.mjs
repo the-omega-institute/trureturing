@@ -25,8 +25,32 @@ function requirePublisher(env) {
 
 async function checkedFetch(url, options) {
   const response = await fetch(url, {...options, signal: AbortSignal.timeout(45000)});
-  if (!response.ok) throw Error('cache request returned HTTP ' + response.status);
-  return response;
+  if (response.ok) return response;
+  const error = Error('cache request returned HTTP ' + response.status);
+  error.status = response.status;
+  error.retryAfter = response.headers.get('retry-after');
+  await response.body?.cancel();
+  throw error;
+}
+
+// Retry only the rejected write step. A blob PUT reopens the verified file
+// against the same reservation. A throttled finalization never reuploads it.
+async function writeStep(stage, operation) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (error.status !== 429 || attempt >= 4) throw error;
+      const header = error.retryAfter;
+      const seconds = header && /^\d+$/.test(header) ? Number(header) : NaN;
+      const requested = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(header) - Date.now();
+      const minimum = Number.isFinite(requested) ? Math.max(0, requested) : 1000 * 2 ** attempt;
+      if (minimum > 120_000) throw error;
+      const delay = minimum + Math.floor(Math.random() * 1000);
+      console.log(`Report Actions Cache ${stage} received HTTP 429, retry ${attempt + 1}/4 in ${delay}ms`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
 }
 
 function httpsUrl(value) {
@@ -173,43 +197,45 @@ export async function put(rows, receipt) {
   const failures = {};
   const progress = publisherCacheProgress('upload', () => ({requested: rows.length, saved, existing, unavailable}));
   const confirmed = new Set();
-  await mapEntries(rows, async row => {
+  if (receipt) await writeFile(receipt, '[]');
+  for (const row of rows) {
     const {id, sha256, bytes, source, path} = row;
     const key = prefix + [id, sha256, bytes, source].join('-');
     try {
       if (!address.test(key) || !Number.isSafeInteger(bytes) || (await stat(path)).size !== bytes) {
         throw Error('Invalid report upload address');
       }
-      if ((await lookup(key))?.key === key) {
+      const hit = await writeStep('lookup', () => lookup(key));
+      if (hit?.key === key) {
         existing++;
-        confirmed.add(id);
-        return;
+      } else {
+        const entry = await writeStep('reserve', () => rpc('CreateCacheEntry', {key, version}));
+        if (!entry.ok) throw Error('reservation declined');
+        const destination = httpsUrl(entry.signed_upload_url ?? entry.signedUploadUrl);
+        await writeStep('upload', async () => {
+          const body = measure(row);
+          await Promise.all([
+            pipeline(createReadStream(path), body),
+            checkedFetch(destination, {method: 'PUT', redirect: 'error',
+              headers: {'x-ms-blob-type': 'BlockBlob', 'x-ms-version': '2023-11-03', 'x-ms-date': new Date().toUTCString(),
+                'Content-Type': 'application/octet-stream', 'Content-Length': String(bytes)}, body, duplex: 'half'})
+              .finally(() => body.destroy())
+          ]);
+        });
+        const final = await writeStep('finalize', () => rpc('FinalizeCacheEntryUpload', {key, version, size_bytes: String(bytes)}));
+        if (!final.ok) throw Error('Report cache finalization failed');
+        saved++;
       }
-      const entry = await rpc('CreateCacheEntry', {key, version});
-      if (!entry.ok) throw Error('reservation declined');
-      // The v2 cache upload URL is a signed Azure block-blob URL. Each singleton fits a single PUT.
-      const body = measure(row);
-      await Promise.all([
-        pipeline(createReadStream(path), body),
-        checkedFetch(httpsUrl(entry.signed_upload_url ?? entry.signedUploadUrl), {method: 'PUT', redirect: 'error',
-          headers: {'x-ms-blob-type': 'BlockBlob', 'x-ms-version': '2023-11-03', 'x-ms-date': new Date().toUTCString(),
-            'Content-Type': 'application/octet-stream', 'Content-Length': String(bytes)}, body, duplex: 'half'})
-          .finally(() => body.destroy())
-      ]);
-      const final = await rpc('FinalizeCacheEntryUpload', {key, version, size_bytes: String(bytes)});
-      if (!final.ok) throw Error('Report cache finalization failed');
-      saved++;
       confirmed.add(id);
+      if (receipt) {
+        await writeFile(receipt + '.pending', JSON.stringify([...confirmed].sort()));
+        await rename(receipt + '.pending', receipt);
+      }
     } catch (error) {
       unavailable++;
       const status = /HTTP \d{3}/.exec(error.message)?.[0] ?? error.name;
       failures[status] = (failures[status] ?? 0) + 1;
     } finally { progress(); }
-  });
-  if (receipt) {
-    const temporary = receipt + '.pending';
-    await writeFile(temporary, JSON.stringify([...confirmed].sort()));
-    await rename(temporary, receipt);
   }
   console.log('Report Actions Cache ' + JSON.stringify({saved, existing, unavailable, failures}));
 }

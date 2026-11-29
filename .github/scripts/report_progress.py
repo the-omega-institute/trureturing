@@ -741,7 +741,10 @@ def report_cache_batch(plan, targets):
             try:
                 receipt.unlink(missing_ok=True)
                 request.write_text(json.dumps(rows))
-                subprocess.run(["node", bridge, "put", str(request), str(receipt)], check=True, timeout=180)
+                try:
+                    subprocess.run(["node", bridge, "put", str(request), str(receipt)], check=True, timeout=180)
+                except subprocess.TimeoutExpired:
+                    print("Report cache batch timed out; recovering its verified acknowledgements.", flush=True)
                 confirmed = json.loads(receipt.read_text())
                 if (not isinstance(confirmed, list) or not all(isinstance(key, str) for key in confirmed)
                         or not set(confirmed) <= {row["id"] for row in rows}):
@@ -1308,7 +1311,7 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
     outstanding = owned - (confirmed if cache else recovered)
     missing_groups = {g for g in selected if g not in members or not members[g] <= recovered}
     if outstanding:
-        if pending_upload := outstanding.intersection(retry):
+        if pending_upload := outstanding.intersection(retry.keys() | recovered | seeded):
             progress.activity("wait for module cache retry", f"{len(pending_upload)} reports including {min(pending_upload)}")
         else:
             progress.waiting(outstanding, scopes, available, unavailable, seeded | previous.keys())
