@@ -36,12 +36,14 @@ internal sealed class DimitrovNesbittC8Document : IScribeDocumentDefinition
                 "The normalized expression is bounded below by its value at x = y = r. "
                 + "The binary fractions admit a lower bound depending only on x + y, "
                 + "and the resulting one-variable function is increasing for x + y ≥ 2.",
-                DescribeRole.Theorem, AssessedProvenance.FromLiterature(Source))
+                DescribeRole.Theorem, AssessedProvenance.FromLiterature(Source),
+                id: "normalized-nesbitt-ratio-inequality")
         )));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
-        DescribeRole role, AssessedProvenance provenance, OpenProblemResolutionClaim? resolution = null) =>
-        Describe.Lean(DescribeId.Create("dimitrov-c8-" + name), DeclarationHandle.Create(Prefix + name), H(title),
+        DescribeRole role, AssessedProvenance provenance, OpenProblemResolutionClaim? resolution = null,
+        string? id = null) =>
+        Describe.Lean(DescribeId.Create("dimitrov-c8-" + (id ?? name)), DeclarationHandle.Create(Prefix + name), H(title),
             StatementSource.FromAuthor(Disp(formula)), provenance, Blocks(Paragraph(Text(prose))), role,
             openProblemResolutionClaim: resolution);
 

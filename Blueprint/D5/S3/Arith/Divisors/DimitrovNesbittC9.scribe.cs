@@ -39,9 +39,9 @@ internal sealed class DimitrovNesbittC9Document : IScribeDocumentDefinition
         Formula p = Pow(Phi(n), k);
         Formula q = Pow(Psi(n), k);
         Formula s = Pow(Sigma(n), k);
-        Formula a = Mul(p, Add(q, s));
-        Formula b = Mul(q, Add(p, s));
-        Formula c = Mul(s, Add(p, q));
+        Formula a = Mul(p, Parenthesized(Add(q, s)));
+        Formula b = Mul(q, Parenthesized(Add(p, s)));
+        Formula c = Mul(s, Parenthesized(Add(p, q)));
         Formula lhs = Add(Add(Div(a, Add(b, c)), Div(b, Add(a, c))), Div(c, Add(a, b)));
         Formula nm1 = Sub(Cast(n), D(1));
         Formula np1 = Add(Cast(n), D(1));
@@ -51,7 +51,7 @@ internal sealed class DimitrovNesbittC9Document : IScribeDocumentDefinition
             Mul(D(2), Pow(np1, twiceK)));
         Formula u = Pow(nm1, k);
         Formula v = Pow(np1, k);
-        Formula denominator = Mul(Add(Mul(D(3), u), v), Add(u, v));
+        Formula denominator = Mul(Parenthesized(Add(Mul(D(3), u), v)), Parenthesized(Add(u, v)));
         return All("n", Naturals(), Imp(Le(D(2), n),
             All("k", Naturals(), Imp(Le(D(1), k), Ge(lhs, Div(numerator, denominator))))));
     }
@@ -64,9 +64,7 @@ internal sealed class DimitrovNesbittC9Document : IScribeDocumentDefinition
     private static Formula Div(Formula numerator, Formula denominator) => new Formula.Fraction(numerator, denominator);
     private static Formula Add(Formula left, Formula right) => new Formula.Binary(left, FormulaBinaryOperator.Add, right);
     private static Formula Sub(Formula left, Formula right) => new Formula.Binary(left, FormulaBinaryOperator.Subtract, right);
-    private static Formula Mul(Formula left, Formula right) => new Formula.Binary(Factor(left), FormulaBinaryOperator.Multiply, Factor(right));
-    private static Formula Factor(Formula value) => value is Formula.Binary { Operator: FormulaBinaryOperator.Add }
-        ? Parenthesized(value) : value;
+    private static Formula Mul(Formula left, Formula right) => new Formula.Binary(left, FormulaBinaryOperator.Multiply, right);
     private static Formula Le(Formula left, Formula right) => new Formula.Relation(left, FormulaRelationOperator.LessThanOrEqual, right);
     private static Formula Ge(Formula left, Formula right) => new Formula.Relation(left, FormulaRelationOperator.GreaterThanOrEqual, right);
     private static Formula Imp(Formula left, Formula right) => new Formula.Logic(Parenthesized(left), FormulaLogicOperator.Implies, Parenthesized(right));
