@@ -16,12 +16,12 @@ internal sealed class ConfluentResolventRecoveryDocument : IScribeDocumentDefini
                 H("Two leading coefficients and n-1 stationary jets determine the polynomial"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Let n be at least two, let P and Q be real polynomials of degree at most n, and fix any real node a. " +
+                    "Let n be a natural number, let P and Q be real polynomials of degree at most n, and fix any real node a. All index subtractions are truncated at zero. " +
                     "Suppose their coefficients of powers n and n-1 agree, P(a) is nonzero, and the derivative of P of order n-1 is nonzero at a. " +
-                    "If every derivative of Q'P-QP' of orders zero through n-2 vanishes at a, then P equals Q. " +
-                    "There is no root condition on either polynomial and no nonvanishing condition on Q(a). Positivity of intermediate derivatives is unnecessary.")),
+                    "For n at least two, suppose every derivative of Q'P-QP' of orders zero through n-2 vanishes at a. Then P equals Q. For n zero or one, the jet condition is empty and the two coefficients already give equality. " +
+                    "There is no restriction on the root locations of either polynomial and no nonvanishing condition on Q(a). Positivity of intermediate derivatives is unnecessary.")),
                     Paragraph(Text(
-                    "Put H=Q-P and r=n-1. The leading coefficients cancel, so H has degree less than r. Set c=H(a)/P(a) and D=H-cP. " +
+                    "For n at least two, put H=Q-P and r=n-1. The leading coefficients cancel, so H has degree less than r. Set c=H(a)/P(a) and D=H-cP. " +
                     "Then D(a)=0 and D'P-DP'=H'P-HP'. If a nonzero D has a root of multiplicity k at a, its derivative has multiplicity k-1. " +
                     "When k is at most r, divisibility of the stationary expression by (X-a) to power r implies divisibility of D'P by (X-a) to power k. " +
                     "Since P(a) is nonzero, this forces the same divisibility for D', a contradiction. Thus D vanishes to order at least r+1. " +
@@ -30,10 +30,10 @@ internal sealed class ConfluentResolventRecoveryDocument : IScribeDocumentDefini
                     "The derivative-to-divisibility correspondence is classical repeated-node Hermite interpolation; see Carl de Boor, Divided Differences, Surveys in Approximation Theory 1 (2005), Proposition 7 and equation (9), arXiv:math/0502036."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
-                "For monic P of degree n with coefficient tau at power n-1, its derivative of order n-1 at a is (n-1)! times (n a+tau). " +
+                "For n at least one and monic P of degree n with coefficient tau at power n-1, its derivative of order n-1 at a is (n-1)! times (n a+tau). " +
                 "The second local condition therefore excludes exactly the node a=-tau/n. It can be checked using the already known trace coefficient.")),
             Paragraph(Text(
-                "For an n-dimensional positive semidefinite Hermitian operator G, take P(t)=det(tI+G), the product of t+lambda over all eigenvalue copies, and take a positive shift a. " +
+                "For n at least two and an n-dimensional positive semidefinite Hermitian operator G, take P(t)=det(tI+G), the product of t+lambda over all eigenvalue copies, and take a positive shift a. " +
                 "P(a) and its derivative of order n-1 are strictly positive, even for zero or repeated eigenvalues. The coefficient of power n is one and that of power n-1 is the ordinary trace. " +
                 "Writing F=P'/P gives the derivative of order q of F at a as (-1) to power q times q! times Tr((G+aI) to power -(q+1)). " +
                 "At a node where P and Q are nonzero, equality of these F derivatives for q from zero through n-2 is equivalent to the stationary jets in the theorem, because F_Q-F_P=(Q'P-QP')/(PQ). " +

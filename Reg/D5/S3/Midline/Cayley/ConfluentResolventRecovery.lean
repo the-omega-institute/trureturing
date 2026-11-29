@@ -26,7 +26,7 @@ def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ (P Q : ℝ[X]) (n : ℕ) (a : ℝ),
-    2 ≤ n → P.natDegree ≤ n → Q.natDegree ≤ n →
+    P.natDegree ≤ n → Q.natDegree ≤ n →
     P.coeff n = Q.coeff n → P.coeff (n - 1) = Q.coeff (n - 1) →
     P.eval a ≠ 0 → ((Polynomial.derivative^[n - 1]) P).eval a ≠ 0 →
     (∀ k < R.readout () () n, ((Polynomial.derivative^[k])
@@ -38,7 +38,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   let Q : ℝ[X] := X^2 + 2*X + 2
   have hpdeg : P.natDegree ≤ 2 := by dsimp [P]; compute_degree
   have hqdeg : Q.natDegree ≤ 2 := by dsimp [Q]; compute_degree
-  have he := h P Q 2 0 (by norm_num) hpdeg hqdeg
+  have he := h P Q 2 0 hpdeg hqdeg
     (by norm_num [P, Q, coeff_add, coeff_mul, coeff_one])
     (by norm_num [P, Q, coeff_add, coeff_mul, coeff_one])
     (by norm_num [P])
@@ -87,7 +87,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "domain", "body", "domain", "arg"]
+        "body", "body", "body", "domain", "body", "domain", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none

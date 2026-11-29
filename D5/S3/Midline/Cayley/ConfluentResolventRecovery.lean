@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Single-node stationary jets recover a spectral polynomial with two local nonvanishing conditions. -/
+   digest: Single-node stationary jets determine a polynomial from two leading coefficients. -/
 
 module
 
@@ -12,7 +12,7 @@ public import OmegaBuild.Commands
 public import Mathlib.Algebra.Polynomial.FieldDivision
 public import Mathlib.Algebra.Polynomial.Degree.Monomial
 public import Mathlib.RingTheory.PrincipalIdealDomain
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Ring
 public import Lean.Elab.Tactic.Omega
 
@@ -95,7 +95,7 @@ private theorem eq_zero_of_stationary_ideal (H P : ℝ[X]) (a : ℝ) (r : ℕ)
   have hc : c = 0 := by
     have hz : -(c * ((Polynomial.derivative^[r]) P).eval a) = 0 := by
       simpa only [D, iterate_derivative_sub, iterate_derivative_C_mul,
-        hHder, eval_sub, eval_zero, eval_mul, eval_C, zero_sub] using hDr
+        hHder, eval_sub, eval_neg, eval_zero, eval_mul, eval_C, zero_sub] using hDr
     exact (mul_eq_zero.mp (neg_eq_zero.mp hz)).resolve_right hPr
   have hHp : (X - C a) ^ (r + 1) ∣ H := by simpa only [D, hc, C_0, zero_mul, sub_zero] using hDp
   by_contra hH
@@ -103,33 +103,47 @@ private theorem eq_zero_of_stationary_ideal (H P : ℝ[X]) (a : ℝ) (r : ℕ)
   simp only [natDegree_pow, natDegree_X_sub_C, Nat.mul_one] at hd
   omega
 
-/-- A single node with `n-1` stationary jets determines a polynomial of degree
+/-- Leading and trace coefficients, and `n-1` stationary jets when `n ≥ 2`,
+determine a polynomial of degree
 at most `n` with prescribed leading and trace coefficients. Only `P(a)` and
-`P`'s derivative of order `n-1` must be nonzero; no condition is imposed on `Q(a)`. -/
+`P`'s derivative of order `n-1` must be nonzero; no condition is imposed on `Q(a)`.
+For `n ≤ 1`, the two coefficients already determine the polynomial. -/
 theorem eq_of_stationary_jets_at (P Q : ℝ[X]) (n : ℕ) (a : ℝ)
-    (hn : 2 ≤ n) (hPdeg : P.natDegree ≤ n) (hQdeg : Q.natDegree ≤ n)
+    (hPdeg : P.natDegree ≤ n) (hQdeg : Q.natDegree ≤ n)
     (htop : P.coeff n = Q.coeff n) (htrace : P.coeff (n - 1) = Q.coeff (n - 1))
     (hP : P.eval a ≠ 0) (hPr : ((Polynomial.derivative^[n - 1]) P).eval a ≠ 0)
     (hjets : ∀ k < n - 1, ((Polynomial.derivative^[k])
       (Q.derivative * P - Q * P.derivative)).eval a = 0) : P = Q := by
-  have hd0 : (Q - P).natDegree ≤ n :=
-    (natDegree_sub_le Q P).trans (max_le hQdeg hPdeg)
-  have hd1 : (Q - P).natDegree ≤ n - 1 :=
-    natDegree_le_pred hd0 (by simp only [coeff_sub, htop, sub_self])
-  have hd2 : (Q - P).natDegree < n - 1 := by
-    have hd := natDegree_le_pred hd1 (by simp only [coeff_sub, htrace, sub_self])
-    omega
-  have hpow : (X - C a) ^ (n - 1) ∣ Q.derivative * P - Q * P.derivative := by
-    by_cases hW : Q.derivative * P - Q * P.derivative = 0
-    · simp only [hW, dvd_zero]
-    apply (le_rootMultiplicity_iff hW).mp
-    have hm := lt_rootMultiplicity_of_isRoot_iterate_derivative hW
-      (n := n - 2) (fun k hk => hjets k (by omega))
-    omega
-  have hid : (Q - P).derivative * P - (Q - P) * P.derivative =
-      Q.derivative * P - Q * P.derivative := by rw [derivative_sub]; ring
-  have hz := eq_zero_of_stationary_ideal (Q - P) P a (n - 1) hd2 hP hPr
-    (hid.symm ▸ hpow)
-  exact (sub_eq_zero.mp hz).symm
+  by_cases hn : 2 ≤ n
+  · have hd0 : (Q - P).natDegree ≤ n :=
+      (natDegree_sub_le Q P).trans (max_le hQdeg hPdeg)
+    have hd1 : (Q - P).natDegree ≤ n - 1 :=
+      natDegree_le_pred hd0 (by simp only [coeff_sub, htop, sub_self])
+    have hd2 : (Q - P).natDegree < n - 1 := by
+      have hd := natDegree_le_pred hd1 (by simp only [coeff_sub, htrace, sub_self])
+      omega
+    have hpow : (X - C a) ^ (n - 1) ∣ Q.derivative * P - Q * P.derivative := by
+      by_cases hW : Q.derivative * P - Q * P.derivative = 0
+      · simp only [hW, dvd_zero]
+      apply (le_rootMultiplicity_iff hW).mp
+      have hm := lt_rootMultiplicity_of_isRoot_iterate_derivative hW
+        (n := n - 2) (fun k hk => hjets k (by omega))
+      omega
+    have hid : (Q - P).derivative * P - (Q - P) * P.derivative =
+        Q.derivative * P - Q * P.derivative := by rw [derivative_sub]; ring
+    have hz := eq_zero_of_stationary_ideal (Q - P) P a (n - 1) hd2 hP hPr
+      (hid.symm ▸ hpow)
+    exact (sub_eq_zero.mp hz).symm
+  · apply Polynomial.ext
+    intro k
+    by_cases hk : k = n
+    · subst k
+      exact htop
+    by_cases hk' : k = n - 1
+    · subst k
+      exact htrace
+    have hnk : n < k := by omega
+    rw [coeff_eq_zero_of_natDegree_lt (hPdeg.trans_lt hnk),
+      coeff_eq_zero_of_natDegree_lt (hQdeg.trans_lt hnk)]
 
 end D5.S3.Midline.Cayley.ConfluentResolventRecovery
