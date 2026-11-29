@@ -100,8 +100,10 @@ internal sealed class RolleCriticalDefectDocument : IScribeDocumentDefinition
                         + "is nonnegative for all real x whenever j+2 is at most N, and "
                         + "B(J(p,j))(x) is nonnegative whenever j+4 is at most N. Then p "
                         + "splits over the reals. Zero polynomials, constants, linear "
-                        + "polynomials and repeated roots are included. The degree cutoffs "
-                        + "avoid truncated subtraction and omit identically unnecessary tests.")),
+                        + "polynomials and repeated roots are included. The zero polynomial splits "
+                        + "by the algebraic convention; the equivalent description that all complex "
+                        + "zeros are real requires p to be nonzero. The degree cutoffs "
+                        + "avoid truncated subtraction and omit derivative levels unnecessary for the induction.")),
                     Paragraph(Text(
                         "The decisive local step excludes a repeated root r of p' with "
                         + "p(r) nonzero. If its multiplicity is two, A(p) vanishes at r "
@@ -183,7 +185,7 @@ internal sealed class RolleCriticalDefectDocument : IScribeDocumentDefinition
                 Sp, Rightarrow, Sp, All("x", Real,
                     Seq(D(0), Sp, Le, Sp, Eval(Call(name, Call("J", p, j)), x)))));
         return Disp(All("p", Poly,
-            Seq(Grp(Test("A", 2), Sp, Land, Sp, Test("B", 4)), Sp,
+            Seq(Grp(Grp(Test("A", 2)), Sp, Land, Sp, Grp(Test("B", 4))), Sp,
                 Rightarrow, Sp, Call("Splits", p))));
     }
 

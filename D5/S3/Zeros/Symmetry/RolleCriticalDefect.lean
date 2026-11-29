@@ -260,13 +260,15 @@ private theorem higher_critical_common (p u : ℝ[X]) (r : ℝ) (n : ℕ)
   let v := Y ^ (n + 4) * u ^ 2 - p * u1
   let w := Y ^ (n + 4) * (C 3 * u1 ^ 2 - C 4 * u * u2) + p * u3
   have hAf : firstLaguerre p = Y ^ (n + 2) * v := by
-    simp only [firstLaguerre, hd, h2]
+    unfold firstLaguerre
+    rw [h2, hd]
     change (Y ^ (n + 3) * u) ^ 2 - p * (Y ^ (n + 2) * u1) = _
     dsimp only [v]
     simp only [pow_add, pow_succ]
     ring
   have hBf : secondLaguerreNumerator p = Y ^ n * w := by
-    simp only [secondLaguerreNumerator, hd, h2, h3, h4]
+    unfold secondLaguerreNumerator
+    rw [h4, h3, h2, hd]
     change C 3 * (Y ^ (n + 2) * u1) ^ 2 -
       C 4 * (Y ^ (n + 3) * u) * (Y ^ (n + 1) * u2) + p * (Y ^ n * u3) = _
     dsimp only [w]
@@ -307,8 +309,8 @@ private theorem repeated_critical_common (p : ℝ[X]) (r : ℝ)
     apply higher_critical_common p u r n (by simpa only [hn, Nat.add_comm] using hd) hu hA
     exact hB hk3
 
-/-- Two weak Laguerre tests along the finite derivative tower force every
-root to be real. The bounds use the actual degree and include multiple roots. -/
+/-- Two weak Laguerre tests along the finite derivative tower force
+splitting over the real numbers. The bounds use the actual degree and include multiple roots. -/
 theorem splits_of_two_laguerre_tower (p : ℝ[X])
     (hA : ∀ j : ℕ, j + 2 ≤ p.natDegree →
       ∀ x : ℝ, 0 ≤ (firstLaguerre (derivative^[j] p)).eval x)
@@ -316,8 +318,16 @@ theorem splits_of_two_laguerre_tower (p : ℝ[X])
       ∀ x : ℝ, 0 ≤ (secondLaguerreNumerator (derivative^[j] p)).eval x) :
     p.Splits := by
   classical
-  induction hn : p.natDegree using Nat.strong_induction_on generalizing p with
+  suffices hall : ∀ n : ℕ, ∀ q : ℝ[X], q.natDegree = n →
+      (∀ j : ℕ, j + 2 ≤ q.natDegree →
+        ∀ x : ℝ, 0 ≤ (firstLaguerre (derivative^[j] q)).eval x) →
+      (∀ j : ℕ, j + 4 ≤ q.natDegree →
+        ∀ x : ℝ, 0 ≤ (secondLaguerreNumerator (derivative^[j] q)).eval x) →
+      q.Splits by exact hall p.natDegree p rfl hA hB
+  intro n
+  induction n using Nat.strong_induction_on with
   | h n ih =>
+    intro p hn hA hB
     by_cases hn1 : p.natDegree ≤ 1
     · exact Splits.of_natDegree_le_one hn1
     have hn0 : p.natDegree ≠ 0 := by omega
@@ -325,12 +335,11 @@ theorem splits_of_two_laguerre_tower (p : ℝ[X])
     have hd : p.derivative.natDegree = p.natDegree - 1 := natDegree_derivative p
     have hs : p.derivative.Splits := by
       apply ih p.derivative.natDegree (by rw [← hn]; exact natDegree_derivative_lt hn0)
-        p.derivative
+        p.derivative rfl
       · intro j hj x
         simpa only [← Function.iterate_succ_apply] using hA (j + 1) (by omega) x
       · intro j hj x
         simpa only [← Function.iterate_succ_apply] using hB (j + 1) (by omega) x
-      · rfl
     have hdef : ∀ r ∈ p.derivative.roots.toFinset, criticalDefect p r = 0 := by
       intro r hr
       have hr0 : p.derivative.eval r = 0 := by
