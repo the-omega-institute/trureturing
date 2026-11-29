@@ -1,8 +1,13 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
+import Mathlib.Tactic.Linarith
 import D5.S3.Quantum.AURICOmega.IntegerGramUnitFidelity
 
-/-! Audit the scaled gap and the minimum reading in the bounded integer Gram tests. -/
+/-!
+Audit the scaled gap and the minimum reading in the bounded integer Gram tests.
+The interventions raise the cap in the scaled readout and shift both readings down in
+the minimum readout. Zero adjustment recovers the original law in both cases.
+-/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.IntegerGramUnitFidelity
 
@@ -21,8 +26,9 @@ private abbrev signature : Signature :=
 private def actual : Realization signature :=
   realize signature (fun _ B d => 2 * (B : ℚ) * d) (fun e => nomatch e)
 
-private def rejected : Realization signature :=
-  realize signature (fun _ B d => 2 * (B : ℚ) * d + 1) (fun e => nomatch e)
+private def raisedCap (extra : ℕ) : Realization signature :=
+  realize signature (fun _ B d => 2 * ((B + (extra : ℤ) : ℤ) : ℚ) * d)
+    (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
@@ -33,20 +39,33 @@ private abbrev arena : Arena where
           2 * (r : ℚ) * ((p : ℚ) * a + (q : ℚ) * b)) ↔
     0 ≤ d ∧ R.readout () B d ≤ 1
 
-private theorem rejected_law : ¬ arena.Law rejected := by
-  intro h
-  have hB : (0 : ℤ) < 1 := by norm_num
-  have attainable := (exists_integer_gram_gap_iff 1 hB (1/2)).mpr (by norm_num)
-  have bound := ((h 1 hB (1/2)).mp attainable).2
-  change (2 : ℚ) * (1 : ℤ) * (1/2) + 1 ≤ 1 at bound
-  norm_num at bound
+private theorem actual_law : arena.Law actual :=
+  @exists_integer_gram_gap_iff
+
+private theorem raised_cap_law_iff (extra : ℕ) : arena.Law (raisedCap extra) ↔ extra = 0 := by
+  constructor
+  · intro h
+    have hB : (0 : ℤ) < 1 := by norm_num
+    have attainable := (exists_integer_gram_gap_iff 1 hB (1 / 2)).mpr (by norm_num)
+    have bound := ((h 1 hB (1 / 2)).mp attainable).2
+    change (2 : ℚ) * ((1 + (extra : ℤ) : ℤ) : ℚ) * (1 / 2) ≤ 1 at bound
+    push_cast at bound
+    have hExtra : (extra : ℚ) ≤ 0 := by linarith only [bound]
+    exact Nat.eq_zero_of_le_zero (by exact_mod_cast hExtra)
+  · rintro rfl B hB d
+    simpa only [raisedCap, realize, Nat.cast_zero, add_zero] using
+      exists_integer_gram_gap_iff B hB d
+
+private theorem raised_cap_rejected : ¬ arena.Law (raisedCap 1) :=
+  fun h => Nat.one_ne_zero ((raised_cap_law_iff 1).mp h)
 
 def family : Registration arena (type_of% @exists_integer_gram_gap_iff) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@exists_integer_gram_gap_iff, rejected, rejected_law⟩
+  variation := ⟨actual_law, ⟨raisedCap 1, raised_cap_rejected⟩⟩
   sensitivity :=
-    Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
+    Reg.Support.SingleDependentReadout.sensitivity arena.Law actual (raisedCap 1)
+      raised_cap_rejected
   dependence := fun _ => ⟨1, 0, 1, by
     change (2 : ℚ) * (1 : ℤ) * 0 ≠ 2 * (1 : ℤ) * 1
     norm_num⟩
@@ -89,35 +108,51 @@ private abbrev minimumSignature : Signature :=
 private def minimumActual : Realization minimumSignature :=
   realize minimumSignature (fun _ a b => min a b) (fun e => nomatch e)
 
-private def minimumRejected : Realization minimumSignature :=
-  realize minimumSignature (fun _ _ _ => 0) (fun e => nomatch e)
+-- Translating both readings by the same amount preserves their gap.
+private def shiftedMinimum (shift : ℚ) : Realization minimumSignature :=
+  realize minimumSignature (fun _ a b => min a b - shift) (fun e => nomatch e)
 
 private abbrev minimumArena : Arena where
   signature := minimumSignature
-  Law R := ∀ (B : ℤ) (_hB : 0 < B) (a b : ℚ)
-      (_ha : 0 ≤ a) (_ha1 : a ≤ 1) (_hb : 0 ≤ b) (_hb1 : b ≤ 1),
+  Law R := ∀ (B : ℤ) (_hB : 0 < B) (a b : ℚ),
     (∀ p q r : ℤ, |p| ≤ B → |q| ≤ B → |r| ≤ B →
       0 ≤ ((p : ℚ) + (q : ℚ)) ^ 2 + (r : ℚ) ^ 2 +
         2 * (r : ℚ) * ((p : ℚ) * a + (q : ℚ) * b)) ↔
-    2 * (B : ℚ) * |a - b| ≤ 1 ∧ (B : ℚ) * |a - b| ≤ 1 - R.readout () a b
+    2 * (B : ℚ) * |a - b| ≤ 1 ∧ (B : ℚ) * |a - b| ≤ 1 - R.readout () a b ∧
+      (B : ℚ) * |a - b| ≤ 1 + max a b
 
-private theorem minimum_rejected_law : ¬ minimumArena.Law minimumRejected := by
-  intro h
-  have hclassification := h 2 (by norm_num) 1 (3 / 4)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  -- Both bounds hold with the zero readout, but the Gram form at (-2, 1, 1) is -1/2.
-  have hprobe := hclassification.mpr (by
-    change 2 * (2 : ℚ) * |1 - 3 / 4| ≤ 1 ∧ (2 : ℚ) * |1 - 3 / 4| ≤ 1 - 0
-    norm_num)
-  have hvalue := hprobe (-2) 1 1 (by norm_num) (by norm_num) (by norm_num)
-  norm_num at hvalue
+private theorem minimum_actual_law : minimumArena.Law minimumActual :=
+  @integer_gram_nonneg_iff
+
+private theorem shifted_minimum_law_iff {shift : ℚ} (hs : 0 ≤ shift) :
+    minimumArena.Law (shiftedMinimum shift) ↔ shift = 0 := by
+  constructor
+  · intro h
+    by_contra! hne
+    have hpos : 0 < shift := lt_of_le_of_ne hs (Ne.symm hne)
+    have hB : (0 : ℤ) < 1 := by norm_num
+    -- Equal readings just above one pass the modified upper facet only.
+    have hprobe := (h 1 hB (1 + shift) (1 + shift)).mpr (by
+      change (2 : ℚ) * 1 * |1 + shift - (1 + shift)| ≤ 1 ∧
+        (1 : ℚ) * |1 + shift - (1 + shift)| ≤ 1 - (min (1 + shift) (1 + shift) - shift) ∧
+        (1 : ℚ) * |1 + shift - (1 + shift)| ≤ 1 + max (1 + shift) (1 + shift)
+      simp only [sub_self, abs_zero, mul_zero, min_self, max_self]
+      exact ⟨by norm_num, by linarith only, by linarith only [hs]⟩)
+    have bound := ((integer_gram_nonneg_iff 1 hB (1 + shift) (1 + shift)).mp hprobe).2.1
+    simp only [sub_self, abs_zero, mul_zero, min_self] at bound
+    linarith only [hpos, bound]
+  · rintro rfl B hB a b
+    simpa only [shiftedMinimum, realize, sub_zero] using integer_gram_nonneg_iff B hB a b
+
+private theorem shifted_minimum_rejected : ¬ minimumArena.Law (shiftedMinimum (1 / 4)) :=
+  fun h => (by norm_num : (1 / 4 : ℚ) ≠ 0) ((shifted_minimum_law_iff (by norm_num)).mp h)
 
 def minimumFamily : Registration minimumArena (type_of% @integer_gram_nonneg_iff) where
   actual := minimumActual
   bridge := Iff.rfl
-  variation := ⟨@integer_gram_nonneg_iff, minimumRejected, minimum_rejected_law⟩
+  variation := ⟨minimum_actual_law, ⟨shiftedMinimum (1 / 4), shifted_minimum_rejected⟩⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity minimumArena.Law
-    minimumActual minimumRejected minimum_rejected_law
+    minimumActual (shiftedMinimum (1 / 4)) shifted_minimum_rejected
   dependence := fun _ => ⟨1, 0, 1, by
     change min (1 : ℚ) 0 ≠ min 1 1
     rw [min_eq_right zero_le_one, min_self]
@@ -146,8 +181,7 @@ def minimumAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "arg", "arg", "arg", "arg"]
+      path := #["body", "body", "body", "body", "arg", "arg", "fn", "arg", "arg", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none
