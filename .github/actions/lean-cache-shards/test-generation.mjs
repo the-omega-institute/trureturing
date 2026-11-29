@@ -543,13 +543,18 @@ esac
 test('protected publication retries rate-limited pin reads within its budget', async t => {
   const { root, env } = await fixture(t);
   const command = fileURLToPath(new URL('pin-source.py', import.meta.url));
-  await writeFile(join(root, 'sitecustomize.py'), `
+  const harness = join(root, 'pin-clock.py');
+  await writeFile(harness, `
+import runpy
+import sys
 import time
-time.time = lambda: 1000
+from types import SimpleNamespace
 def sleep(seconds):
     with open("sleeps", "a") as log:
         print(seconds, file=log)
-time.sleep = sleep
+pin = runpy.run_path(sys.argv[1])["pin"]
+pin.__globals__["time"] = SimpleNamespace(time=lambda: 1000, monotonic=time.monotonic, sleep=sleep)
+pin()
 `);
   await writeFile(join(root, 'bin/gh'), `#!/bin/sh
 set -eu
@@ -570,9 +575,9 @@ esac
   const invoke = async (headers, error, operation = 'api', persistent = false) => {
     await rm(join(root, 'sleeps'), { force: true });
     await writeFile(join(root, 'next'), headers + '\r\n\r\n{}');
-    return spawnSync('python3', ['-B', command], { cwd: root, encoding: 'utf8', env: { ...env,
+    return spawnSync('python3', ['-B', harness, command], { cwd: root, encoding: 'utf8', env: { ...env,
       GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: operation === 'api' ? '1' : '2',
-      PYTHONPATH: root, TEST_ERROR: error, TEST_OPERATION: operation, TEST_PERSISTENT: String(persistent) } });
+      TEST_ERROR: error, TEST_OPERATION: operation, TEST_PERSISTENT: String(persistent) } });
   };
   const primary = await invoke('HTTP/2.0 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 1400',
     'API rate limit exceeded for installation (HTTP 403)');
