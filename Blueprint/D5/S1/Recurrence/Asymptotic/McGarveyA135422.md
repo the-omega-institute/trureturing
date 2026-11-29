@@ -38,6 +38,10 @@ Lean statement: `D5/S1/Recurrence/Asymptotic/McGarveyA135422.result`
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/Asymptotic/McGarveyA135422.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/oeis-a135422-mcgarvey-double-exponential` (proved) by `D5/S1/Recurrence/Asymptotic/McGarveyA135422.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"oeis-a135422-mcgarvey-double-exponential","declaration_gid":"D5/S1/Recurrence/Asymptotic/McGarveyA135422.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Gerald McGarvey (2007). *OEIS A135422, Fibonacci-exponent recurrence*. URL: <https://github.com/oeis/oeisdata/blob/1adc65f9f1fda16f4c380b63a2d49e283518ee11/seq/A135/A135422.seq>.

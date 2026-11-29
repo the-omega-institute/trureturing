@@ -58,5 +58,8 @@ internal sealed class McGarveyA135422Document : IScribeDocumentDefinition
                         + "((1−√5)/2) raised to (n−4), divided by √5. That exponent tends to "
                         + "zero, while the sequence divided by its k=4 term tends to one. "
                         + "Their quotient gives McGarvey's limit."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("oeis-a135422-mcgarvey-double-exponential"),
+                    ResolutionKind.Proved)))));
 }
