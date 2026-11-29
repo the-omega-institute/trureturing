@@ -174,7 +174,7 @@ The centre and its four neighbours leave one other pure fibre. The total pure ho
 
 The incidence inequality and exposed edge caps bound the integer search. Five unordered hole profiles satisfy the two aggregate tests. For each profile the pointwise transverse-degree bound forces a centre edge count above the available upper bound.
 
-**Theorem 1.13 (Five and six pure fibres are impossible).**
+**Theorem 1.13 (Five and six pure fibres are impossible, and seven restrict the opposite edges).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits`
 
@@ -195,6 +195,20 @@ A pure fibre facing an opposite mixed bank of size five has at least eight holes
 For six pure fibres the pure-centre obstruction leaves every pure fibre adjacent to a mixed one. Its weighted bound of thirty-four gives total mixed occupancy deficit at most six.
 
 Count both components in the opposite parity of each pure fibre. Free flips land on an occupied point or a hole, so the free-edge bound limits how many opposite points can supply edges. A mixed fibre of occupancy n supplies at most six plus twelve times its occupancy deficit, with an extra contribution from the minority points of a full mixed fibre charged to a large exposure. The extra supply is absorbed by the corresponding pure-fibre penalty. With total deficit d, supply is at most 186 plus 6d and cubic degree demands 207 plus 3d. This forces d to be at least seven.
+
+With seven pure fibres and one empty fibre, eight mixed fibres remain. The seventeen-point bound limits the opposite occupancy of a pure fibre with h holes to h plus one. Comparing the cubic demand with the weighted edge budget forces deficit six, no large exposure, and two pure centres.
+
+The closed stars of the two pure centres exhaust the eight nonmixed patterns. Translate one centre to zero in the transverse cube. Every noncentral point in the union then has at least two mixed neighbours. An opposite-parity vertex of the empty fibre can send at most two edges to pure fibres, so the empty fibre supplies at most thirty-two incidences. The cubic demand exceeds the resulting combined supply.
+
+With nine mixed fibres, a full mixed bank has total occupancy at most fifteen. Its majority opposite bank has at most six vertices, since each uses two of the at most twelve signed-compatible free edges. The minority opposite bank has at most three vertices by cubicity at the singleton. The remaining fibres have at most seventeen vertices. Hence the total mixed deficit is at least two.
+
+The two missing contact corrections generate a two-point action on the chosen parity bank. For an opposite-colour pure edge, transporting one endpoint bank by a transverse flip and one special flip packs both orbit closures into sixteen slots. An exposed pure bank uses at most fourteen slots, since its mixed neighbour excludes one whole orbit. Two disjoint opposite pure edges and at most one pure interior would leave at most seventy-six slots for all seven pure banks, even before counting any split orbits. Their chosen occupancy is seventy-five plus the deficit, so such a matching is impossible.
+
+A mixed fibre with five chosen vertices has at most sixteen occupied vertices in total. Summing the local caps gives at least four units of mixed deficit. If there were two large exposures, the weighted free-edge bound would leave deficit four or five. The seven pure fibres then have at most one unit of unused capacity below seventeen.
+
+A seventeen-point pure fibre with thirteen chosen vertices has three chosen holes and four opposite vertices. Two distinct opposite vertices have at most two common neighbours, so at most one can meet all three holes. The four opposite vertices therefore use at least eleven free edges. An exposed pure bank with three holes has at most nine. Together with the eight-point chosen cap of a large exposure, these counts force the only remaining equality case to have a sixteen-point pure interior.
+
+That interior needs at least forty-seven transverse incidences. Each coordinate flip injects its incidences into one neighbouring opposite bank. Each of the four pure neighbours has at least eight chosen vertices among at most seventeen total, so the four banks supply at most thirty-six. This leaves at most one large exposure in the seven-pure case.
 
 **Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
 
