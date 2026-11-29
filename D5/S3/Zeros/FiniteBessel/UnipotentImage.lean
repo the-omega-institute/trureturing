@@ -6,7 +6,10 @@
    utility: none
    digest: Integral unipotent lifts at the actual chosen split places. -/
 
+import OmegaBuild.Commands
 import D5.S3.Zeros.GRH.New.Filling.CrudeBoundDefs
+
+compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

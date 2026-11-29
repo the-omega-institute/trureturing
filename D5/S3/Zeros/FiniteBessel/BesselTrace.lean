@@ -8,9 +8,12 @@
 
 -- Source adapter: https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/New/Spanning/Unfolding/Moments.lean
 -- Apache 2.0 license; compact-source normalization uses columnDim and unipCovolume.
+import OmegaBuild.Commands
 import D5.S3.Zeros.GRH.New.Filling.AmplitudeSums
 import D5.S3.Zeros.FiniteBessel.ResidueCharacter
 import D5.S3.Zeros.FiniteBessel.UnipotentImage
+
+compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

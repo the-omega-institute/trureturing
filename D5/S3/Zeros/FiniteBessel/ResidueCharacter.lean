@@ -6,7 +6,10 @@
    utility: none
    digest: Residue characters constructed from the actual filling character. -/
 
+import OmegaBuild.Commands
 import D5.S3.Zeros.GRH.New.Filling.CrudeBoundDefs
+
+compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
