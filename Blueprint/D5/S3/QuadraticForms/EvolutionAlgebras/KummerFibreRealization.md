@@ -1,0 +1,77 @@
+# Central Kummer fibres of paired products
+
+## Abstract
+
+Explicit central Kummer data realize the fibres of scaled paired graph automorphisms.
+
+Let Q be a finite group and let an injective length code label its right Cayley subdivision. Write x(v) for the origin of a vertex v and n = m − 1 for the exponent in arity m. The row unit at v is the inverse of s(x(v)). The terminal edge of a chain from x to xt carries c(x,t). The other edges have weight one and all weights outside the support vanish.
+
+**Definition 1.1 (Central Kummer data).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.Data`
+
+*Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.Data` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The unit s(1) is one. The unit-valued cocycle c is normalized and c(q,r)^n = s(qr)/(s(q)s(r)).
+
+**Theorem 1.2 (Parameters of a Kummer lift).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.liftParameters`
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.liftParameters` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Over a coefficient map φ, a point z with z^n = φ(s(q)) gives the phase zφ(c(q,x(v))) at v. Its power is the ratio of the row units at v and qv. The cocycle equation supplies compatibility on terminal edges, and ordinary edges preserve the origin.
+
+**Theorem 1.3 (Composition of lifts).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.lift_mul`
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.lift_mul` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The composite of the q-lift with coordinate z after the r-lift with coordinate y is the qr-lift with coordinate zyφ(c(q,r)).
+
+**Theorem 1.4 (Change of coefficient ring).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.lift_natural`
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.lift_natural` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Applying a ring map to the output agrees with applying the transported lift to the mapped input coordinates.
+
+**Theorem 1.5 (Kummer coordinates on permutation corners).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.classify_fibre`
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.classify_fibre` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+On each nonzero canonical permutation corner, the action has a unique quotient label q and a unique Kummer coordinate z in the corner ring. The projected action equals the lift of that point on both tags. The subdivision recovers q from the permutation. Unit weights propagate the phase comparison along weak paths, and normalization recovers z at the identity core. This classification permits a quotient label whose fibre has no base-field point.
+
+## References
+
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.Data`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.classify_fibre`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.liftParameters`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.lift_mul`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.lift_natural`
+- Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/ScaledWeightedPairedDigraph](ScaledWeightedPairedDigraph.md)
+- Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedCocycleRealization](WeightedPairedCocycleRealization.md)

@@ -304,4 +304,67 @@ theorem classify_fibre (hm : 2 ≤ m) (hcode : Injective code)
   subst y
   rfl
 
+section Simplicity
+
+open PairedDigraphRingPoints (naturalBasis diagonal_apply)
+open WeightedPairedDigraphEvolutionAlgebra (IsSimple)
+open scoped BigOperators
+
+/-- The scaled paired product is simple over every field receiving the
+coefficient map. -/
+theorem simple_over {L : Type*} [Field L] (ψ : K →+* L) (hm : 2 ≤ m) :
+    IsSimple (product (code := code) D ψ) := by
+  classical
+  let w (v u : V) := ψ (D.weight v u)
+  let d (v : V) : Lˣ := Units.map ψ (D.rowUnit v)
+  let B := WeightedPairedDigraphEvolutionAlgebra.productBasis w
+  let B' := ScaledWeightedPairedDigraph.productBasis w d
+  let μ := WeightedPairedDigraphEvolutionAlgebra.product w m
+  let ν := product (code := code) D ψ
+  let Ls := B.equiv B' (Equiv.refl _)
+  have hLs (i : V ⊕ V) : Ls (B i) = B' i := by simp [Ls]
+  have hscale (i : V ⊕ V) :
+      B' i = (Sum.elim d d i).val • B i := by
+    exact Module.Basis.unitsSMul_apply i
+  have hproduct (x : Fin m → Coordinates L V) : ν x = Ls (μ x) := by
+    change PairedDigraphRingPoints.diagonal naturalBasis B' m x =
+      Ls (PairedDigraphRingPoints.diagonal naturalBasis B m x)
+    simp only [diagonal_apply, map_sum, map_smul, hLs]
+  have hspan : Submodule.span L (Set.range ν) = ⊤ := by
+    rw [← B'.span_eq]
+    apply le_antisymm (B'.span_eq ▸ le_top)
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨i, rfl⟩
+    exact Submodule.subset_span ⟨fun _ => naturalBasis i,
+      ScaledWeightedPairedDigraph.product_constant (by omega) i⟩
+  have hw : UnitWeights E w :=
+    (WeightedPairedCocycleRealization.unitWeights D.unitCocycle).map ψ
+  have connected (v u : V) : Relation.ReflTransGen (fun a b => w a b ≠ 0) v u :=
+    Relation.ReflTransGen.mono (fun a b hab => ((hw a b).1 hab).ne_zero) v u
+      (stronglyConnected v u).to_reflTransGen
+  have : Nonempty V := ⟨.core 1⟩
+  have hsimple : IsSimple μ :=
+    (WeightedPairedDigraphEvolutionAlgebra.simple_iff hm).mpr connected
+  refine ⟨hspan ▸ top_ne_bot, fun I hI => hsimple.2 I ?_⟩
+  rintro x ⟨j, hj⟩
+  change PairedDigraphRingPoints.diagonal naturalBasis B m x ∈ I
+  rw [diagonal_apply]
+  apply Submodule.sum_mem
+  intro i _
+  by_cases hz : x j i = 0
+  · have hp : (∏ k, naturalBasis.equivFun (x k) i) = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ j) hz
+    rw [hp, zero_smul]
+    exact I.zero_mem
+  · let j₀ : Fin m := ⟨0, by omega⟩
+    let y (k : Fin m) := if k = j₀ then x j else naturalBasis i
+    have hy : ν y ∈ I := hI y ⟨j₀, by simpa [y] using hj⟩
+    rw [hproduct, show μ y = x j i • B i from
+      WeightedPairedDigraphEvolutionAlgebra.product_isolate hm (x j) i,
+      map_smul, hLs, hscale] at hy
+    exact I.smul_mem _ ((I.smul_mem_iff (Sum.elim d d i).ne_zero).mp
+      ((I.smul_mem_iff hz).mp hy))
+
+end Simplicity
+
 end D5.S3.QuadraticForms.EvolutionAlgebras.KummerFibreRealization
