@@ -1233,6 +1233,268 @@ private theorem boundedRow_rank_interval (κ : YoungDiagram) (k : ℕ)
 private def boundedRows (k : ℕ) (κ : YoungDiagram) : List ℕ :=
   (((List.range (κ.colLen 0)).map (shortHookCount κ k)).filter (0 < ·))
 
+private theorem count_rows (m : Multiplicities k) (i : Fin k) :
+    (rows m).count (i.val + 1) = m i := by
+  classical
+  have count (l : List (Fin k)) (hd : l.Nodup) :
+      (l.flatMap fun j => List.replicate (m j) (j.val + 1)).count (i.val + 1) =
+        if i ∈ l then m i else 0 := by
+    induction l with
+    | nil => simp
+    | cons j l ih =>
+      obtain ⟨hj, hl⟩ := List.nodup_cons.mp hd
+      rw [List.flatMap_cons, List.count_append, ih hl]
+      by_cases h : j = i
+      · subst j
+        simp [hj]
+      · have hval : j.val ≠ i.val := fun he => h (Fin.ext he)
+        simp [List.count_replicate, hval, Ne.symm h]
+  simpa [rows] using count (List.finRange k).reverse
+    (List.nodup_reverse.mpr (List.nodup_finRange k))
+
+private theorem boundedRows_count (κ : YoungDiagram) (core : IsCore k κ)
+    (m : Multiplicities k) (hm : boundedRows k κ = rows m) (i : Fin k) :
+    m i = ((Finset.range (κ.colLen 0)).filter fun j =>
+      sortedTail κ k core i.castSucc < abacusHole κ j ∧
+      abacusHole κ j < sortedTail κ k core i.succ).card := by
+  classical
+  rw [← count_rows m i, ← hm, boundedRows, List.count_filter (by simp),
+    List.count_eq_countP, List.countP_map, List.countP_eq_length_filter]
+  let indices := (List.range (κ.colLen 0)).filter
+    (fun j => (shortHookCount κ k j == i.val + 1))
+  change indices.length = _
+  rw [← List.toFinset_card_of_nodup (List.Nodup.filter _ (List.nodup_range))]
+  congr 1
+  ext j
+  simp [boundedRow_rank_interval κ k core j i]
+
+private theorem card_range_residue (gap period residue : ℕ) (hp : 0 < period)
+    (hr : residue < period) :
+    ((Finset.range gap).filter fun t => t % period = residue).card =
+      gap / period + if residue < gap % period then 1 else 0 := by
+  let q := gap / period
+  let d := gap % period
+  have hd : d < period := Nat.mod_lt _ hp
+  have hg : period * q + d = gap := Nat.div_add_mod gap period
+  let limit := q + if residue < d then 1 else 0
+  have hcut (n : ℕ) : period * n + residue < gap ↔ n < limit := by
+    have hbefore (hn : n < q) : period * n + residue < gap := by
+      have hmul := Nat.mul_le_mul_left period (show n + 1 ≤ q by omega)
+      rw [Nat.mul_succ] at hmul
+      omega
+    have hafter (hn : q < n) : gap ≤ period * n + residue := by
+      have hmul := Nat.mul_le_mul_left period (show q + 1 ≤ n by omega)
+      rw [Nat.mul_succ] at hmul
+      omega
+    rcases lt_trichotomy n q with hn | rfl | hn
+    · simp [hbefore hn, show n < limit from lt_of_lt_of_le hn (Nat.le_add_right ..)]
+    · by_cases h : residue < d <;> simp [limit, h, ← hg]
+    · have hh : limit ≤ n := by
+        dsimp [limit]
+        split <;> omega
+      simp [not_lt.mpr (hafter hn), not_lt.mpr hh]
+  change _ = limit
+  rw [← Finset.card_range limit]
+  symm
+  refine Finset.card_bij (fun n _ => period * n + residue) ?_ ?_ ?_
+  · intro n hn
+    simp [Nat.mod_eq_of_lt hr, hcut, Finset.mem_range.mp hn]
+  · intro a _ b _ h
+    exact Nat.eq_of_mul_eq_mul_left hp (by omega)
+  · intro t ht
+    obtain ⟨ht, hmod⟩ := Finset.mem_filter.mp ht
+    have ht' : period * (t / period) + residue = t := by
+      rw [← hmod, Nat.div_add_mod]
+    exact ⟨t / period, Finset.mem_range.mpr ((hcut _).mp (ht'.trans_lt (Finset.mem_range.mp ht))), ht'⟩
+
+/-- The remainder of a native bounded-row multiplicity counts the larger
+labels on the open residue arc between the corresponding successive minima. -/
+private theorem rowMultiplicity_mod (κ : YoungDiagram) (core : IsCore k κ)
+    (m : Multiplicities k) (hm : boundedRows k κ = rows m) (i : Fin k) :
+    let e := rankedRunner κ k core
+    m i % (k - i.val) =
+      (Finset.univ.filter fun l : Fin (k + 1) =>
+        i.succ < l ∧
+        0 < (((e l).val : ℤ) - (e i.castSucc).val) % (k + 1 : ℤ) ∧
+        (((e l).val : ℤ) - (e i.castSucc).val) % (k + 1 : ℤ) <
+          (((e i.succ).val : ℤ) - (e i.castSucc).val) % (k + 1 : ℤ)).card := by
+  classical
+  let a := i.castSucc
+  let b := i.succ
+  let T := sortedTail κ k core
+  let e := rankedRunner κ k core
+  let A := T a
+  let B := T b
+  let N := k + 1
+  let gap := (B - A).toNat
+  let offset (l : Fin (k + 1)) := (((e l).val : ℤ) - (e a).val) % (N : ℤ)
+  let lab (t : ℕ) := e.symm (runner k (A + t))
+  have hAB : A < B := T.strictMono (show a < b by exact Nat.lt_succ_self _)
+  have hgap : (gap : ℤ) = B - A := Int.toNat_of_nonneg (by omega)
+  have hT (l : Fin (k + 1)) : T l % (N : ℤ) = (e l).val := by
+    rw [← rankedRunner_spec κ k core l]
+    exact (tailMin_spec κ k core (e l)).1
+  have hoff (l : Fin (k + 1)) : offset l = (T l - A) % (N : ℤ) := by
+    dsimp only [offset]
+    conv_rhs => rw [Int.sub_emod, hT, show A % (N : ℤ) = (e a).val from hT a]
+  have hbounds (l : Fin (k + 1)) :
+      0 ≤ offset l ∧ offset l < (N : ℤ) :=
+    ⟨Int.emod_nonneg _ (by omega), Int.emod_lt_of_pos _ (by omega)⟩
+  have hpos (l : Fin (k + 1)) (hl : a < l) : 0 < offset l := by
+    have hlne := e.injective.ne hl.ne
+    have h1 := (e l).isLt
+    have h2 := (e a).isLt
+    have hval : (e l).val ≠ (e a).val := fun h => hlne.symm (Fin.ext h)
+    apply lt_of_le_of_ne (hbounds l).1
+    intro he
+    have hmod : ((e l).val : ℤ) % (N : ℤ) = ((e a).val : ℤ) % (N : ℤ) :=
+      Int.emod_eq_emod_iff_emod_sub_eq_zero.mpr he.symm
+    rw [Int.emod_eq_of_lt (by omega) (by omega),
+      Int.emod_eq_of_lt (by omega) (by omega)] at hmod
+    exact hval (by omega)
+  have hlast : offset b = (gap % N : ℕ) := by
+    rw [hoff, Int.natCast_mod, hgap]
+  have hlab (t : ℕ) (l : Fin (k + 1)) : lab t = l ↔ (t % N : ℕ) = offset l := by
+    have hv : ((runner k (A + (t : ℤ))).val : ℤ) = (A + (t : ℤ)) % (N : ℤ) :=
+      runner_val k _
+    change e.symm (runner k (A + ↑t)) = l ↔ _
+    rw [Equiv.symm_apply_eq]
+    constructor
+    · intro h
+      rw [h] at hv
+      rw [Int.natCast_mod, ← show A + (t : ℤ) - A = t by omega,
+        Int.sub_emod, ← hv, hT a]
+    · intro h
+      apply Fin.ext
+      have hv' : (A + (t : ℤ)) % (N : ℤ) = (e l).val := by
+        rw [Int.add_emod, hT a, ← Int.natCast_mod, h]
+        dsimp only [offset]
+        rw [Int.add_emod_emod]
+        have he := (e l).isLt
+        rw [show ((e a).val : ℤ) + ((e l).val - (e a).val) = (e l).val by omega]
+        exact Int.emod_eq_of_lt (by omega) (by omega)
+      exact_mod_cast hv.trans hv'
+  have hclass (t : ℕ) (ht : t < gap) :
+      ¬ Occupied κ (A + t) ↔ a < lab t := by
+    rw [occupied_iff_tailMin κ k core]
+    have hrun : e (lab t) = runner k (A + (t : ℤ)) := e.apply_symm_apply _
+    rw [← hrun, rankedRunner_spec, not_le]
+    have hlo : A ≤ A + (t : ℤ) := by omega
+    have hhi : A + (t : ℤ) < B := by omega
+    refine ⟨fun h => T.lt_iff_lt.mp (hlo.trans_lt h), fun h => ?_⟩
+    have hnext : b ≤ lab t := by
+      change i.val + 1 ≤ (lab t).val
+      exact Nat.succ_le_of_lt h
+    exact hhi.trans_le (T.monotone hnext)
+  let labels := Finset.univ.filter fun l : Fin (k + 1) => a < l
+  let holes := (Finset.range gap).filter fun t => a < lab t
+  have hcard : m i = holes.card := by
+    rw [boundedRows_count κ core m hm i]
+    refine Finset.card_bij (fun j _ => (abacusHole κ j - A).toNat) ?_ ?_ ?_
+    · intro j hj
+      have hb : A < abacusHole κ j ∧ abacusHole κ j < B := (Finset.mem_filter.mp hj).2
+      have hcast := Int.toNat_of_nonneg (show 0 ≤ abacusHole κ j - A by omega)
+      have ht : (abacusHole κ j - A).toNat < gap := by omega
+      refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ht, (hclass _ ht).mp ?_⟩
+      rw [hcast, show A + (abacusHole κ j - A) = abacusHole κ j by omega]
+      exact (abacus_not_occupied_iff _ _).mpr ⟨j, rfl⟩
+    · intro j hj l hl heq
+      have hj' : A < abacusHole κ j := (Finset.mem_filter.mp hj).2.1
+      have hl' : A < abacusHole κ l := (Finset.mem_filter.mp hl).2.1
+      exact (abacusHole_strictAnti κ).injective (by omega)
+    · intro t ht
+      obtain ⟨ht, hlt⟩ := Finset.mem_filter.mp ht
+      have hlt' := Finset.mem_range.mp ht
+      obtain ⟨j, hj⟩ := (abacus_not_occupied_iff _ _).mp ((hclass t hlt').mpr hlt)
+      have hoffpos := hpos (lab t) hlt
+      have hrem := (hlab t (lab t)).mp rfl
+      have htpos : 0 < t := by
+        by_contra! h
+        have he : t = 0 := by omega
+        exact (ne_of_gt hoffpos) (hrem.symm.trans (by simp [he]))
+      have hb : A < abacusHole κ j ∧ abacusHole κ j < B := by
+        rw [hj]
+        omega
+      have hlen := (boundedRow_rank_interval κ k core j i).mpr hb
+      have hjheight : j < κ.colLen 0 := by
+        have hs : 0 < shortHookCount κ k j := by omega
+        obtain ⟨c, hc⟩ := Finset.card_pos.mp hs
+        have hc' := (Finset.mem_filter.mp hc).1
+        obtain ⟨hc', hcj⟩ := YoungDiagram.mem_row_iff.mp hc'
+        rw [← hcj]
+        exact YoungDiagram.mem_iff_lt_colLen.mp
+          (YoungDiagram.mem_iff_lt_rowLen.mpr
+            (Nat.zero_lt_of_lt (YoungDiagram.mem_iff_lt_rowLen.mp hc')))
+      exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hjheight, hb⟩, by omega⟩
+  have hlabels : labels.card = k - i.val := by
+    have hp (l : Fin (k + 1)) : ¬ a < l ↔ l.val < i.val + 1 := by
+      change ¬ i.val < l.val ↔ _
+      omega
+    have h := Finset.card_filter_add_card_filter_not
+      (s := (Finset.univ : Finset (Fin (k + 1)))) (fun l => a < l)
+    simp only [Finset.card_univ, Fintype.card_fin] at h
+    have heq : (Finset.univ.filter fun l : Fin (k + 1) => ¬ a < l).card =
+        i.val + 1 := by
+      simp_rw [hp]
+      rw [Fin.card_filter_val_lt, min_eq_right (by omega)]
+    change labels.card + _ = _ at h
+    rw [heq] at h
+    omega
+  let arc := labels.filter fun l => offset l < offset b
+  have harc : arc = Finset.univ.filter (fun l => b < l ∧ 0 < offset l ∧ offset l < offset b) := by
+    ext l
+    simp only [arc, labels, Finset.mem_filter, Finset.mem_univ, true_and]
+    constructor
+    · rintro ⟨hl, hd⟩
+      have hbl : b ≤ l := Nat.succ_le_of_lt hl
+      exact ⟨lt_of_le_of_ne hbl (fun he => (ne_of_lt hd) (congrArg offset he.symm)),
+        hpos _ hl, hd⟩
+    · rintro ⟨hl, _, hd⟩
+      exact ⟨lt_trans (Nat.lt_succ_self _) hl, hd⟩
+  have harc_lt : arc.card < k - i.val := by
+    rw [← hlabels]
+    apply Finset.card_lt_card
+    exact Finset.ssubset_iff_subset_ne.mpr
+      ⟨Finset.filter_subset _ _, fun he => by
+        have hbmem : b ∈ labels := Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, Nat.lt_succ_self _⟩
+        have hab := (Finset.mem_filter.mp (he.symm ▸ hbmem : b ∈ arc)).2
+        exact (lt_irrefl _) hab⟩
+  have hfibres : holes.card = ∑ l ∈ labels, ((Finset.range gap).filter fun t =>
+      t % N = (offset l).toNat).card := by
+    rw [Finset.card_eq_sum_card_fiberwise (f := lab)
+      (t := labels) (fun t ht => Finset.mem_filter.mpr
+        ⟨Finset.mem_univ _, (Finset.mem_filter.mp ht).2⟩)]
+    refine Finset.sum_congr rfl (fun l hl => ?_)
+    have ha := (Finset.mem_filter.mp hl).2
+    congr 1
+    ext t
+    simp only [Finset.mem_filter, hlab]
+    have hcast := Int.toNat_of_nonneg (hbounds l).1
+    constructor
+    · rintro ⟨⟨ht, _⟩, he⟩
+      exact ⟨ht, by omega⟩
+    · rintro ⟨ht, he⟩
+      have hll := (hlab t l).mpr (by omega)
+      exact ⟨⟨ht, hll.symm ▸ ha⟩, by omega⟩
+  have hterms (l : Fin (k + 1)) :
+      ((Finset.range gap).filter fun t => t % N = (offset l).toNat).card =
+        gap / N + if offset l < offset b then 1 else 0 := by
+    rw [card_range_residue gap N _ (by omega) (by have := (hbounds l).2; omega)]
+    congr 1
+    have hcmp : (offset l).toNat < gap % N ↔ offset l < offset b := by
+      have := Int.toNat_of_nonneg (hbounds l).1
+      omega
+    simp [hcmp]
+  have hfull : m i = labels.card * (gap / N) + arc.card := by
+    rw [hcard, hfibres]
+    simp_rw [hterms, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
+      ← Finset.sum_filter]
+    simp [arc]
+  change m i % (k - i.val) = _
+  rw [hfull, hlabels, Nat.mul_add_mod, Nat.mod_eq_of_lt harc_lt, harc]
+  rfl
+
 private def content (c : ℕ × ℕ) : ℤ := (c.2 : ℤ) - c.1
 
 private theorem consecutive_residue_ne (k : ℕ) (hk : 0 < k) (x : ℤ) :
