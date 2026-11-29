@@ -1,13 +1,9 @@
-module
-
-public import LeanInformationAuditInterface.Contract.Registration
-public import D5.S3.Zeros.Hecke.DihedralHomInertia
-public import Reg.Support.UniverseSingleReadout
-public import Mathlib.Algebra.Field.ULift
+import LeanInformationAuditInterface.Contract.Registration
+import D5.S3.Zeros.Hecke.DihedralHomInertia
+import Reg.Support.UniverseSingleReadout
+import Mathlib.Algebra.Field.ULift
 
 /-! Full-telescope source registration of the dihedral inertia polynomial product. -/
-
-public section
 
 namespace Reg.D5.S3.Zeros.Hecke.DihedralHomInertia
 
