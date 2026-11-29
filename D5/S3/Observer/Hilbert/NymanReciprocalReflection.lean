@@ -9,6 +9,8 @@
 import D5.S3.Observer.Hilbert.NymanHalflineMellinKernel
 import Mathlib.LinearAlgebra.Isomorphisms
 
+/-! # Reciprocal Gram reflection and finite Nyman range isometries -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -51,10 +53,8 @@ private theorem reciprocal_inner (L a b : ℝ) (hL : 0 < L)
     funext x
     have h₁ : (L / a) * ((a * b / L) * x) = b * x := by
       field_simp [ha0.ne', hb0.ne', hL.ne']
-      <;> ring
     have h₂ : (L / b) * ((a * b / L) * x) = a * x := by
       field_simp [ha0.ne', hb0.ne', hL.ne']
-      <;> ring
     dsimp only [g]
     rw [h₁, h₂, mul_comm]
   rw [heq] at hs
@@ -81,11 +81,13 @@ theorem reciprocal_gram (L a b : ℝ)
       _ = 1 := by rw [Real.mul_self_sqrt hL.le, div_self hL.ne']
   simp only [reflectedVector, inner_smul_left, inner_smul_right,
     Complex.conj_ofReal, reciprocal_inner L a b hL ha hb haL hbL]
-  change ((Real.sqrt L / a : ℝ) : ℂ) *
-    (((Real.sqrt L / b : ℝ) : ℂ) *
-      (((a * b / L : ℝ) : ℂ) * inner ℂ (realSourceVector a ha) (realSourceVector b hb))) = _
-  rw [← mul_assoc, ← mul_assoc, ← Complex.ofReal_mul, ← Complex.ofReal_mul, hw]
-  simp only [Complex.ofReal_one, one_mul]
+  rw [Complex.real_smul]
+  calc
+    _ = (((Real.sqrt L / a) * (Real.sqrt L / b) * (a * b / L) : ℝ) : ℂ) *
+        inner ℂ (realSourceVector a ha) (realSourceVector b hb) := by
+      simp only [Complex.ofReal_mul]
+      ring
+    _ = _ := by rw [hw, Complex.ofReal_one, one_mul]
 
 /-- Synthesis of an arbitrary finite family of actual Nyman columns. -/
 def sourceMap (N : ℕ) (a : Fin N → ℝ) (ha : ∀ i, 1 ≤ a i) :
@@ -143,9 +145,18 @@ theorem finite_reciprocal_isometry (N : ℕ) (L : ℝ) (a : Fin N → ℝ)
       D.quotKerEquivRange
   have he (c : EuclideanSpace ℂ (Fin N)) :
       (e ⟨B c, ⟨c, rfl⟩⟩ : Carrier) = D c := by
-    simp only [e, LinearEquiv.trans_apply,
-      LinearMap.quotKerEquivRange_symm_apply_image, Submodule.quotEquivOfEq_mk,
-      LinearMap.quotKerEquivRange_apply_mk]
+    have hp : B.quotKerEquivRange.symm ⟨B c, ⟨c, rfl⟩⟩ = B.ker.mkQ c :=
+      LinearMap.quotKerEquivRange_symm_apply_image B c ⟨c, rfl⟩
+    have hq : (Submodule.quotEquivOfEq B.ker D.ker hk) (B.ker.mkQ c) = D.ker.mkQ c :=
+      Submodule.quotEquivOfEq_mk B.ker D.ker hk c
+    calc
+      _ = (D.quotKerEquivRange
+          ((Submodule.quotEquivOfEq B.ker D.ker hk) (B.ker.mkQ c)) : Carrier) :=
+        congrArg (fun z => (D.quotKerEquivRange
+          ((Submodule.quotEquivOfEq B.ker D.ker hk) z) : Carrier)) hp
+      _ = (D.quotKerEquivRange (D.ker.mkQ c) : Carrier) :=
+        congrArg (fun z => (D.quotKerEquivRange z : Carrier)) hq
+      _ = D c := LinearMap.quotKerEquivRange_apply_mk D c
   let U : B.range ≃ₗᵢ[ℂ] D.range :=
     { toLinearEquiv := e
       norm_map' := by
@@ -165,6 +176,7 @@ theorem fixed_target_error (N : ℕ) (L : ℝ) (a : Fin N → ℝ)
           (sourceMap N a ha c - reflectedMap N L a ha haL c)) := by
   rw [norm_sub_sq (𝕜 := ℂ), norm_sub_sq (𝕜 := ℂ),
     synthesis_norm N L a ha haL, inner_sub_right, Complex.sub_re]
+  simp only [RCLike.re_to_complex]
   ring
 
 #print axioms reciprocal_gram
