@@ -397,18 +397,21 @@ private theorem zhu_outer_mem {e f g : V}
     G.mode_mem he (zhu_inner_mem G hf hg j) ((i.val : ℤ) - 1)
 
 /-- The lower-weight terms in the right-nested Zhu product of three weight-four states. -/
-def weightFourTripleZhuLower (e f g : V) (n : ℤ) : ℂ :=
+def weightFourTripleZhuLower {e f g : V}
+    (he : e ∈ G.grade 4) (hf : f ∈ G.grade 4) (hg : g ∈ G.grade 4) (n : ℤ) : ℂ :=
   ∑ ji ∈ (Finset.univ : Finset (Fin 5 × Fin 5)).erase (0, 0),
     ((4 : ℕ).choose ji.2.val : ℂ) * ((4 : ℕ).choose ji.1.val : ℂ) *
-      G.zeroModeTraceAt n (12 - (ji.2.val : ℤ) - (ji.1.val : ℤ))
-        (μ ((ji.2.val : ℤ) - 1) e (μ ((ji.1.val : ℤ) - 1) f g))
+      LinearMap.trace ℂ (G.grade n) (G.modeBlock (zhu_outer_mem G he hf hg ji.2 ji.1) n n)
 
-private theorem triple_zhu_sum (e f g : V) (n : ℤ) :
+private theorem triple_zhu_sum {e f g : V}
+    (he : e ∈ G.grade 4) (hf : f ∈ G.grade 4) (hg : g ∈ G.grade 4) (n : ℤ) :
     (∑ j : Fin 5, ∑ i : Fin 5, ((4 : ℕ).choose i.val : ℂ) * ((4 : ℕ).choose j.val : ℂ) *
       G.zeroModeTraceAt n (12 - (i.val : ℤ) - (j.val : ℤ))
         (μ ((i.val : ℤ) - 1) e (μ ((j.val : ℤ) - 1) f g))) =
-    G.zeroModeTraceAt n 12 (μ (-1) e (μ (-1) f g)) + weightFourTripleZhuLower G e f g n := by
+    G.zeroModeTraceAt n 12 (μ (-1) e (μ (-1) f g)) +
+      weightFourTripleZhuLower G he hf hg n := by
   rw [weightFourTripleZhuLower, add_comm]
+  simp_rw [← G.zeroModeTraceAt_eq n (zhu_outer_mem G he hf hg _ _)]
   rw [← Finset.sum_product', Finset.univ_product_univ]
   rw [← Finset.sum_erase_add _ _ (Finset.mem_univ (0, 0))]
   norm_num
@@ -451,7 +454,7 @@ theorem weightFour_triple_trace_gradeFour {e f g : V}
     (weightG : μ 1 ω g = (4 : ℂ) • g) (highestG : ∀ r > (0 : ℤ), μ (r + 1) ω g = 0)
     [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)] :
     LinearMap.trace ℂ (G.grade 4) ((G.modeBlock he 4 4).comp (G.modeProduct hf hg 4 4)) =
-      G.zeroModeTraceAt 4 12 (μ (-1) e (μ (-1) f g)) + weightFourTripleZhuLower G e f g 4 -
+      G.zeroModeTraceAt 4 12 (μ (-1) e (μ (-1) f g)) + weightFourTripleZhuLower G he hf hg 4 -
         (∑ j : Fin 5, ((4 : ℕ).choose j.val : ℂ) *
           weightFourZhuShiftTrace G he (zhu_inner_mem G hf hg j)) -
         ∑ m ∈ ({1, 2, 4} : Finset ℕ),
@@ -494,7 +497,7 @@ theorem weightFour_triple_trace_gradeFour {e f g : V}
       (∑ j : Fin 5, ∑ i : Fin 5, ((4 : ℕ).choose j.val : ℂ) *
         (((4 : ℕ).choose i.val : ℂ) * G.zeroModeTraceAt 4 (12 - (i.val : ℤ) - (j.val : ℤ))
           (μ ((i.val : ℤ) - 1) e (μ ((j.val : ℤ) - 1) f g)))) =
-      G.zeroModeTraceAt 4 12 (μ (-1) e (μ (-1) f g)) + weightFourTripleZhuLower G e f g 4 := by
+      G.zeroModeTraceAt 4 12 (μ (-1) e (μ (-1) f g)) + weightFourTripleZhuLower G he hf hg 4 := by
     rw [← triple_zhu_sum]
     apply Finset.sum_congr rfl
     intro j _
@@ -577,6 +580,39 @@ theorem weightFour_triple_trace [FiniteDimensional ℂ (G.grade 3)] {e f g : V}
     rw [idx]
     rfl
   rw [block]
+
+/-- In the weighted grade-four and grade-three comparison the same weight-twelve
+state occurs on both grades. Every remaining term is a lower-weight one-point trace. -/
+theorem weightFour_triple_trace_comparison {e f g : V}
+    (he : e ∈ G.grade 4) (hf : f ∈ G.grade 4) (hg : g ∈ G.grade 4)
+    (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (translate : F.translation = μ 0 ω)
+    (weightE : μ 1 ω e = (4 : ℂ) • e) (highestE : ∀ r > (0 : ℤ), μ (r + 1) ω e = 0)
+    (adjE : ∀ (k : ℤ) (x y : V), form (μ k e x) y = form x (μ (6 - k) e y))
+    (weightF : μ 1 ω f = (4 : ℂ) • f) (highestF : ∀ r > (0 : ℤ), μ (r + 1) ω f = 0)
+    (adjF : ∀ (k : ℤ) (x y : V), form (μ k f x) y = form x (μ (6 - k) f y))
+    (weightG : μ 1 ω g = (4 : ℂ) • g) (highestG : ∀ r > (0 : ℤ), μ (r + 1) ω g = 0)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)] :
+    LinearMap.trace ℂ (G.grade 4) ((G.modeBlock he 4 4).comp (G.modeProduct hf hg 4 4)) +
+        24 * LinearMap.trace ℂ (G.grade 3) ((G.modeBlock he 3 3).comp (G.modeProduct hf hg 3 3)) =
+      (G.zeroModeTraceAt 4 12 + 24 • G.zeroModeTraceAt 3 12) (μ (-1) e (μ (-1) f g)) +
+        weightFourTripleZhuLower G he hf hg 4 + 24 * weightFourTripleZhuLower G he hf hg 3 -
+        (∑ j : Fin 5, ((4 : ℕ).choose j.val : ℂ) *
+          weightFourZhuShiftTrace G he (zhu_inner_mem G hf hg j)) -
+        ∑ m ∈ ({1, 2, 4} : Finset ℕ),
+          (weightFourMarkedTrace G he hf hg (4 - m) +
+            weightFourMarkedTrace G he hg hf (4 - m)) := by
+  have third := weightFour_triple_trace G he hf hg grades gradeOne translate
+    weightE highestE adjE weightF highestF adjF
+  rw [← Fin.sum_univ_eq_sum_range] at third
+  simp_rw [← Fin.sum_univ_eq_sum_range, GradeThreeTraceReduction.Grading.zeroModeTrace] at third
+  rw [triple_zhu_sum G he hf hg] at third
+  rw [weightFour_triple_trace_gradeFour G he hf hg grades gradeOne translate
+    weightF highestF weightG highestG, third]
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
+  ring
+
+#print axioms weightFour_triple_trace_comparison
 
 #print axioms weightFour_zhu_gradeThree
 open C48VacuumWard (positiveWord)
