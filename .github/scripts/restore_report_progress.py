@@ -21,7 +21,7 @@ from lean_module_cache import REPORT_READ_ERRORS, SCHEMA, checkout_targets, shar
 from lean_module_remote import TAG, Remote
 from lean_module_shards import NAME, has_unsafe_parent, report_paths, restore_shard
 from lean_release_index import valid_digest
-from report_backlog import first_parents
+from report_backlog import PREFIX, REPORT_TAG, first_parents
 
 
 PROGRESS_SCHEMA = "report-progress-v1"
@@ -44,16 +44,27 @@ def protected_tip(remote):
     return tip
 
 
-def versions(remote, tip):
-    active = remote.version(tip)
-    last = remote.current()
-    base = remote.version(last) if last else None
-    if active != base:
-        yield active
-    for version in remote.tags(active, base):
-        tag = TAG.fullmatch(version)
-        if tag and tag[2] == "-report" and not tag[3] and version not in (active, base):
-            yield version
+def versions(remote, tip, lineage):
+    marker = remote.current()
+    if tip == marker:
+        return
+    refs = remote.api("git/matching-refs/tags/" + PREFIX)
+    by_source = {}
+    for ref in refs:
+        name = ref["ref"].removeprefix("refs/tags/")
+        tag = REPORT_TAG.fullmatch(name)
+        if tag and ref["object"].get("type") == "commit" and ref["object"].get("sha") == tag[1]:
+            by_source[tag[1]] = name
+    if not by_source.keys() - {marker}:
+        return
+    # The exclusive publisher resumes the oldest unfinished source after the
+    # published marker. A lightweight tag listing has no reliable time order.
+    deadline = time.monotonic() + remaining(remote.deadline)
+    history = first_parents(tip, marker, api=remote.api, deadline=deadline)
+    lineage.update(history)
+    for source in reversed(history):
+        if source in by_source:
+            yield by_source[source]
 
 
 def check_tag(remote, version, source):
@@ -196,7 +207,7 @@ def restore(root, requested):
             remote = Remote(root, time.monotonic() + READ_SECONDS, kind="report")
             tip = protected_tip(remote)
             lineage = {tip}
-            for version in islice(versions(remote, tip), MAX_VERSIONS):
+            for version in islice(versions(remote, tip, lineage), MAX_VERSIONS):
                 try:
                     if restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored,
                                        lineage=lineage):

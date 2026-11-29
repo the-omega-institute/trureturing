@@ -38,8 +38,9 @@ class ReportProgressTests(unittest.TestCase):
         self.overflow_source = self.source
         self.protected = True
         self.ancestry = True
+        self.history = [self.dev, self.source]
         self.tags = [self.version, self.base_version]
-        self.downloads, self.requests, self.tag_searches = [], [], []
+        self.downloads, self.requests = [], []
         self.assets, self.payloads = {}, {}
         self.layout = dict(schema=reader.PROGRESS_SCHEMA, source=self.source, mathlib=self.mathlib, groups={})
         self.scoped_roots = []
@@ -79,29 +80,25 @@ class ReportProgressTests(unittest.TestCase):
 
     def gh(self, deadline, *args):
         self.assertGreater(deadline, 0)
-        if args[1] == "graphql":
-            self.tag_searches.append(args)
-            return json.dumps({"data": {"repository": {"refs": {
-                "nodes": [{"name": tag} for tag in self.tags],
-                "pageInfo": {"hasNextPage": False},
-            }}}})
         self.assertTrue(args[1].endswith("/git/ref/heads/lean-modules-published-report"), args)
         if self.base is None:
             raise host.GitHubCommandError(1, args, output='{"status":"404"}', stderr="HTTP 404: Not Found")
         return json.dumps({"ref": "refs/heads/lean-modules-published-report", "object": {"sha": self.base}})
 
     def first_parents(self, tip, source, *, api, deadline):
-        self.assertEqual((tip, source), (self.dev, self.source))
+        self.assertEqual(tip, self.dev)
+        self.assertIn(source, (self.source, self.base))
         self.assertGreater(deadline, 0)
-        if not self.ancestry:
-            raise ValueError("source is outside the first-parent history")
-        return [tip]
+        return self.history if self.ancestry else [tip]
 
     def api(self, path, *, method="GET", **_):
         self.assertEqual(method, "GET")
         self.requests.append(path)
         if path == "branches/dev":
             return dict(name="dev", protected=self.protected, commit={"sha": self.dev})
+        if path == "git/matching-refs/tags/lean-modules-":
+            return [dict(ref="refs/tags/" + tag, object=dict(type="commit", sha=reader.TAG.fullmatch(tag)[1]))
+                    for tag in self.tags]
         if path == "git/ref/tags/" + self.version:
             return dict(ref="refs/tags/" + self.version, object=dict(type="commit", sha=self.tag_source))
         if path == "git/ref/tags/" + self.version + "-part-2":
@@ -304,17 +301,20 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(self.restore("Demo.Unrelated")["missed"], 1)
         self.assertEqual(self.requests, [])
 
-    def test_release_lookup_respects_the_published_marker_and_candidate_limit(self):
-        self.tags = [self.base_version, self.version]
+    def test_active_source_after_seven_old_tags_and_marker_is_found(self):
+        old = [f"lean-modules-{n:040x}-report" for n in range(1, 8)]
+        self.tags = [*old, self.base_version, self.version]
         self.stage_group("matching", ["Demo.Root"])
+        self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Root"])
+        self.assertFalse(any("releases/tags/" + tag in self.requests for tag in [*old, self.base_version]))
+
+    def test_lookup_budget_applies_to_primary_reports_in_publisher_order(self):
+        sources = [f"{n:040x}" for n in range(1, 9)]
+        self.history = [self.dev, *sources]
+        self.tags = [f"lean-modules-{s}-report" for s in sources]
         self.assertEqual(self.restore("Demo.Root")["restored"], 0)
-        self.assertNotIn("releases/tags/" + self.version, self.requests)
-        self.tags = [f"lean-modules-{n:040x}-report" for n in range(1, 9)] + [self.base_version]
-        self.requests.clear()
-        self.assertEqual(self.restore("Demo.Root")["restored"], 0)
-        self.assertEqual(self.requests, ["branches/dev", "releases/tags/" + self.active,
-                                         *["releases/tags/" + tag for tag in self.tags[:reader.MAX_VERSIONS - 1]]])
-        self.assertEqual(len(self.tag_searches), 2)
+        self.assertEqual([p for p in self.requests if p.startswith("releases/tags/")],
+                         ["releases/tags/" + t for t in self.tags[::-1][:reader.MAX_VERSIONS]])
 
     def test_cli_reports_empty_scope_without_network(self):
         targets = self.root / "targets"
