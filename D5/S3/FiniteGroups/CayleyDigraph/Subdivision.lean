@@ -11,8 +11,9 @@ import OmegaBuild.Commands
 
 /-! The core of the digraph is a copy of the group. There is a directed path
 from each core vertex for each right-multiplication label, including two labels
-for the identity. Subdivision gives these paths distinct lengths and explicit
-internal vertices that can carry weights. Frucht's graph realization theorem
+for the identity. Subdivision assigns lengths to these paths and gives them
+explicit internal vertices that can carry weights. Distinct lengths allow
+automorphisms to recover the labels. Frucht's graph realization theorem
 supplies the classical existence context. -/
 
 compile_only_with_mathlib
@@ -25,20 +26,15 @@ open SuccessorQuotient (relationAut)
 
 variable {H : Type*}
 
-/-- A length code exists for every finite group, independently of its multiplication. -/
-noncomputable def labelCode (H : Type*) [Finite H] : Option H ↪ ℕ :=
-  letI := Fintype.ofFinite (Option H)
-  (Fintype.equivFin (Option H)).toEmbedding.trans Fin.valEmbedding
-
 /-- The extra label and the ordinary identity label both act as the identity. -/
 def labelValue [One H] (label : Option H) : H := label.getD 1
 
 /-- Internal positions count down to zero, which is one arrow from the target core. -/
-inductive Vertex (code : Option H ↪ ℕ) where
+inductive Vertex (code : Option H → ℕ) where
   | core (g : H)
   | internal (g : H) (label : Option H) (position : Fin (code label + 1))
 
-variable {code : Option H ↪ ℕ}
+variable {code : Option H → ℕ}
 
 instance [One H] : Inhabited (Vertex code) := ⟨.core 1⟩
 
@@ -65,9 +61,7 @@ def adj [Mul H] [One H] : Vertex code → Vertex code → Prop
   | .core g, w => ∃ label, w = entry g label
   | .internal g label position, w => w = advance g label position
 
-variable [Group H]
-
-theorem adj_irrefl (v : Vertex code) : ¬ adj v v := by
+theorem adj_irrefl [Mul H] [One H] (v : Vertex code) : ¬ adj v v := by
   revert v
   rintro (g | ⟨g, label, i⟩) h
   · obtain ⟨label, hh⟩ := h
@@ -78,6 +72,8 @@ theorem adj_irrefl (v : Vertex code) : ¬ adj v v := by
     · have he : i.val = i.val - 1 := by
         simpa [advance, hi, Fin.ext_iff] using h
       omega
+
+variable [Group H]
 
 private theorem reach_chain (g : H) (label : Option H) (j : Fin (code label + 1))
     (i : ℕ) (hi : i ≤ j.val) :
@@ -113,7 +109,7 @@ private theorem reach_cores (g h : H) :
   have path := reach_finish g (some (g⁻¹ * h)) (Fin.last (code (some (g⁻¹ * h))))
   simpa [labelValue] using path.head edge
 
-theorem stronglyConnected (v w : Vertex code) : Relation.ReflTransGen adj v w := by
+private theorem reach_vertices (v w : Vertex code) : Relation.ReflTransGen adj v w := by
   obtain ⟨g, fromV⟩ : ∃ g, Relation.ReflTransGen adj v (.core g) := by
     cases v with
     | core g => exact ⟨g, .refl⟩
@@ -124,6 +120,15 @@ theorem stronglyConnected (v w : Vertex code) : Relation.ReflTransGen adj v w :=
     have edge : adj (.core h : Vertex code) (entry h label) := ⟨label, rfl⟩
     exact (fromV.trans (reach_cores g h)).trans
       ((reach_chain h label (Fin.last (code label)) i.val (Nat.le_of_lt_succ i.isLt)).head edge)
+
+theorem stronglyConnected (v w : Vertex code) : Relation.TransGen adj v w := by
+  cases v with
+  | core g =>
+    have edge : adj (.core g : Vertex code) (entry g none) := ⟨none, rfl⟩
+    exact Relation.TransGen.head' edge (reach_vertices (entry g none) w)
+  | internal g label i =>
+    have edge : adj (.internal g label i : Vertex code) (advance g label i) := rfl
+    exact Relation.TransGen.head' edge (reach_vertices (advance g label i) w)
 
 private def branching (v : Vertex code) : Prop :=
   ∃ x y, adj v x ∧ adj v y ∧ x ≠ y
@@ -199,7 +204,8 @@ private theorem map_core (σ : relationAut (adj (code := code))) (g : H) :
   | internal x label i =>
     exact False.elim (internal_not_branching x label i (he ▸ h))
 
-private theorem map_entry (σ : relationAut (adj (code := code))) (g : H) (label : Option H) :
+private theorem map_entry (hcode : Function.Injective code)
+    (σ : relationAut (adj (code := code))) (g : H) (label : Option H) :
     σ.val (entry g label) = entry (coreImage σ g) label := by
   have edge := (σ.property (.core g) (entry g label)).mpr ⟨label, rfl⟩
   rw [map_core] at edge
@@ -209,7 +215,7 @@ private theorem map_entry (σ : relationAut (adj (code := code))) (g : H) (label
   have finish := firstBranch_map σ _ start
   rw [he] at finish
   have hl := (firstBranch_internal _ _ _ _).mp finish
-  obtain rfl : label = other := code.injective (Nat.add_right_cancel hl)
+  obtain rfl : label = other := hcode (Nat.add_right_cancel hl)
   exact he
 
 private theorem map_advance (σ : relationAut (adj (code := code))) {g h : H}
@@ -220,14 +226,15 @@ private theorem map_advance (σ : relationAut (adj (code := code))) {g h : H}
   rw [he] at edge
   exact edge
 
-private theorem map_internal (σ : relationAut (adj (code := code))) (g : H) (label : Option H)
+private theorem map_internal (hcode : Function.Injective code)
+    (σ : relationAut (adj (code := code))) (g : H) (label : Option H)
     (i : Fin (code label + 1)) :
     σ.val (.internal g label i) = .internal (coreImage σ g) label i := by
   have aux (n : ℕ) (hn : n ≤ code label) :
       σ.val (.internal g label ⟨code label - n, by omega⟩) =
         .internal (coreImage σ g) label ⟨code label - n, by omega⟩ := by
     induction n with
-    | zero => simpa [entry, Fin.last] using map_entry σ g label
+    | zero => simpa [entry, Fin.last] using map_entry hcode σ g label
     | succ n ih =>
       have hprev : n ≤ code label := by omega
       have hpos : code label - n ≠ 0 := by omega
@@ -236,19 +243,21 @@ private theorem map_internal (σ : relationAut (adj (code := code))) (g : H) (la
   have hi : code label - (code label - i.val) = i.val := by have := i.isLt; omega
   simpa [hi] using aux (code label - i.val) (by omega)
 
-private theorem coreImage_mul_label (σ : relationAut (adj (code := code))) (g : H)
+private theorem coreImage_mul_label (hcode : Function.Injective code)
+    (σ : relationAut (adj (code := code))) (g : H)
     (label : Option H) : coreImage σ (g * labelValue label) = coreImage σ g * labelValue label := by
   let i : Fin (code label + 1) := ⟨0, Nat.zero_lt_succ _⟩
-  have he := map_advance σ (map_internal σ g label i)
+  have he := map_advance σ (map_internal hcode σ g label i)
   have hcore : σ.val (.core (g * labelValue label)) =
       .core (coreImage σ g * labelValue label) := by
     simpa [advance, i] using he
   rw [map_core] at hcore
   exact Vertex.core.inj hcore
 
-private theorem coreImage_eq (σ : relationAut (adj (code := code))) (g : H) :
+private theorem coreImage_eq (hcode : Function.Injective code)
+    (σ : relationAut (adj (code := code))) (g : H) :
     coreImage σ g = coreImage σ 1 * g := by
-  simpa [labelValue] using coreImage_mul_label σ 1 (some g)
+  simpa [labelValue] using coreImage_mul_label hcode σ 1 (some g)
 
 /-- Left multiplication changes the starting group element and keeps path coordinates. -/
 def translateVertex (a : H) : Vertex code → Vertex code
@@ -284,7 +293,7 @@ def leftTranslation (a : H) : relationAut (adj (code := code)) :=
     simpa only [Equiv.symm_apply_apply] using back⟩
 
 /-- Every relation automorphism is the left translation determined by the image of core 1. -/
-def autEquiv : H ≃* relationAut (adj (code := code)) where
+def autEquiv (hcode : Function.Injective code) : H ≃* relationAut (adj (code := code)) where
   toFun := leftTranslation
   invFun σ := coreImage σ 1
   left_inv a := mul_one a
@@ -294,8 +303,8 @@ def autEquiv : H ≃* relationAut (adj (code := code)) where
     intro v
     change translateVertex (coreImage σ 1) v = σ.val v
     cases v with
-    | core g => rw [map_core, coreImage_eq σ g]; rfl
-    | internal g label i => rw [map_internal, coreImage_eq σ g]; rfl
+    | core g => rw [map_core, coreImage_eq hcode σ g]; rfl
+    | internal g label i => rw [map_internal hcode, coreImage_eq hcode σ g]; rfl
   map_mul' a b := by
     apply Subtype.ext
     apply Equiv.ext
