@@ -2,7 +2,7 @@ import D5.S3.VertexAlgebra.StateField.GradeThreeTraceReduction
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! Source-bound equality readouts for the ordinary grade-three traces. -/
+/-! Source-bound equality readouts for ordinary zero-mode traces. -/
 
 namespace Reg.D5.S3.VertexAlgebra.StateField.GradeThreeTraceReduction
 
@@ -10,6 +10,7 @@ open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.VertexAlgebra.LatticeActualVertexAlgebra (StateFieldVertexAlgebra)
 open _root_.D5.S3.VertexAlgebra.StateField.GradeThreeTraceReduction (Grading)
+open _root_.D5.S3.VertexAlgebra.StateFieldResidueReconstruction (integerBinomial)
 open _root_.Reg.Support.SingleDependentReadout (sensitivity)
 open scoped BigOperators VertexOperator
 
@@ -122,6 +123,72 @@ def reductionRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev torusArena : Arena where
+  signature := signature
+  Law R := ∀ {V : Type u} [AddCommGroup V] [Module ℂ V] {F : StateFieldVertexAlgebra V}
+    (G : Grading F) {h k : ℕ} {a b : V} (_hh : 0 < h)
+    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)] (N : ℕ),
+    R.readout () () (LinearMap.trace ℂ (G.grade N) (G.modeProduct ha hb N N))
+      ((∑ i ∈ Finset.range h,
+        ((h - 1).choose i : ℂ) * LinearMap.trace ℂ (G.grade N) (G.iterateBlock ha hb i N)) -
+        ∑ m ∈ Finset.range N, ∑ d ∈ Finset.range (N / (m + 1)), ∑ j ∈ Finset.range (h + k),
+          (integerBinomial ((h : ℤ) - 1 + (m + 1 : ℕ)) j -
+            integerBinomial ((h : ℤ) - 1 - (m + 1 : ℕ)) j) *
+            LinearMap.trace ℂ (G.grade (↑(N - (d + 1) * (m + 1) : ℕ)))
+              (G.iterateBlock ha hb (j + 1) (↑(N - (d + 1) * (m + 1) : ℕ))))
+
+private theorem torusRejected : ¬ torusArena.{u}.Law reversedEquality := by
+  intro h
+  let (n : ℕ) : FiniteDimensional ℂ (zeroGrading.{u}.grade n) := by
+    change FiniteDimensional ℂ (⊥ : Submodule ℂ ZeroSpace.{u})
+    infer_instance
+  have falseEquality := h zeroGrading (h := 1) (k := 0) (a := 0) (b := 0)
+    Nat.one_pos (Submodule.zero_mem _) (Submodule.zero_mem _) 0
+  exact falseEquality (zeroGrading.two_zero_mode_trace_torus (h := 1) (k := 0) Nat.one_pos
+    (Submodule.zero_mem _) (Submodule.zero_mem _) 0)
+
+def torusSource : Registration torusArena.{u}
+    (type_of% @Grading.two_zero_mode_trace_torus.{u}) where
+  actual := exactEquality
+  bridge := Iff.rfl
+  variation := ⟨@Grading.two_zero_mode_trace_torus, reversedEquality, torusRejected⟩
+  sensitivity := sensitivity _ _ _ torusRejected
+  dependence := dependence
+
+def torusRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@Grading.two_zero_mode_trace_torus.{u}) (Realization signature) Unit Unit where
+  unitName := `D5.S3.VertexAlgebra.StateField.GradeThreeTraceReduction.Grading.two_zero_mode_trace_torus.__information_unit
+  realizationName := `Reg.D5.S3.VertexAlgebra.StateField.GradeThreeTraceReduction.torusSource
+  realizationSource := none
+  arena := .source ⟨torusArena⟩
+  objectArena := .source ⟨torusArena⟩
+  catalog := Lean.Name.anonymous
+  generated := false
+  localNames := false
+  realization := .source torusArena ⟨torusSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ x y => x = y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.VertexAlgebra.StateField.GradeThreeTraceReduction
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

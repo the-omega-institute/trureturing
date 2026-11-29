@@ -1,0 +1,1 @@
+{"statement_id":"sha256:a4e4d93193f4aa2985ad0be5915614e9df09b2201ad4a8ae40274822551f7382","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),13:Combinatorics),5:Graph),16:SeymourSharpness),19:hereditary_location)","kind":"theorem","libraries":["Batteries","Init","Mathlib","OmegaMath","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

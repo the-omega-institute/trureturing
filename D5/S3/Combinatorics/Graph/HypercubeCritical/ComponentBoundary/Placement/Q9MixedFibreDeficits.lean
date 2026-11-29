@@ -18,6 +18,7 @@ import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SevenPureEndpointSupply
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PurePairInvariance
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9SevenPureSaturationConsumer
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9MonochromaticExclusion
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9Gray54ExtensionBound
 import D5.S3.Combinatorics.Graph.HypercubeCritical.SixtyPointSupport.Q9SixtyExclusionProbe
 
@@ -62,18 +63,17 @@ open private freeEdges_eq_sum_directionEdges mixed_fibre_deficit_with_large_bank
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PureFibreEdgeCapacity
 open private five_axis_parity_fibre_card from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ExposedFibreEdgeCapacity
-
 open Q9FibreTransverseDegree (parityBank)
 open private mem_parityBank from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9FibreTransverseDegree
-
 set_option maxHeartbeats 4000000 in
 -- The proof elaborates both vertex and edge projections over the four-cube.
 open Classical in
 open scoped BigOperators in
 /-- Five pure fibres are impossible in the 258-vertex triangle-complement
 geometry. Reversed incidences also exclude six pure fibres, and the seven-pure
-case has nine mixed fibres, at most one large exposure, and no opposite pure edge. -/
+case has nine mixed fibres, at most one large exposure, and no opposite
+pure edge. In the bichromatic case each pure fibre has a mixed neighbour. -/
 theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
     (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
     (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
@@ -106,12 +106,16 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
         (∀ p ∈ P, ¬ ∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P)) ∧
       P.card ≠ 6 ∧
       (P.card = 7 → M.card = 9 ∧ largeExposure.card ≤ 1 ∧
+        (∀ p ∈ P, (∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P) → occ p ≤ 13) ∧
         (∀ (p : Q 4) (i : Fin 4),
           p ∈ P → BalancedCriticalSpectrum.flip p i ∈ P →
           (bank C p).Nonempty → (bank D (BalancedCriticalSpectrum.flip p i)).Nonempty → False) ∧
-        ((∀ q ∈ P, bank D q = ∅) → D.card = 66 ∧
-          ∃ p ∈ P, (∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P) ∧
-            Q9MonochromaticProfiles.HasProfile P (fun q => (bank D q).card) p)) := by
+        (¬ ∀ q ∈ P, bank D q = ∅) ∧
+        ((∀ p ∈ P, ∃ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ M) →
+          (P.filter (fun p => (bank C p).Nonempty)).card ≤ 1 ∨
+            (P.filter (fun p => (bank D p).Nonempty)).card ≤ 1) ∧
+        ((∃ p ∈ P, (bank C p).Nonempty) → (∃ p ∈ P, (bank D p).Nonempty) →
+          ∀ p ∈ P, ¬ ∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P)) := by
   intro bank M P largeExposure A occ edges deficit loss
   let project (x : Q 9) : Q 4 := fun i => x (g i)
   let lift (p : Q 4) (l : Fin 9) : Bool :=
@@ -123,19 +127,19 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
     (regular_directions C hrC hx).le
   have hd3 (x : Q 9) (hx : x ∈ D) : (directions D x).card ≤ 3 :=
     (regular_directions D hrD hx).le
-  have hparCard (S : Finset (Q 9)) :
-      (paritySide S b).card = (S.filter (fun x => parity x = b)).card := by
-    refine card_bij (s := paritySide S b) (t := S.filter (fun x => parity x = b))
+  have hparCard (S : Finset (Q 9)) (t : Bool) :
+      (paritySide S t).card = (S.filter (fun x => parity x = t)).card := by
+    refine card_bij (s := paritySide S t) (t := S.filter (fun x => parity x = t))
       (fun x _ => x.val) ?_ ?_ ?_
     · intro x hx
-      have he : parity x.val = b := (mem_filter.mp hx).2
+      have he : parity x.val = t := (mem_filter.mp hx).2
       exact mem_filter.mpr ⟨x.property, he⟩
     · intro x _ y _ he
       exact Subtype.ext he
     · intro x hx
-      obtain ⟨hxS, hxB⟩ := mem_filter.mp hx
+      obtain ⟨hxS, hxT⟩ := mem_filter.mp hx
       let y : (S : Set (Q 9)) := ⟨x, hxS⟩
-      have hy : y ∈ paritySide S b := mem_filter.mpr ⟨mem_univ y, hxB⟩
+      have hy : y ∈ paritySide S t := mem_filter.mpr ⟨mem_univ y, hxT⟩
       exact ⟨y, hy, rfl⟩
   have htotal : 129 = (C.filter (fun x => parity x = b)).card +
       (D.filter (fun x => parity x = b)).card := by
@@ -170,7 +174,8 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
     simp only [bank, restrictToFibre, mem_filter]
     change (_ ∧ project y = project x) ↔ _
     rw [h]
-    tauto
+    exact ⟨fun ⟨⟨hy, hb⟩, hf⟩ => ⟨⟨hy, hf⟩, hb⟩,
+      fun ⟨⟨hy, hf⟩, hb⟩ => ⟨⟨hy, hb⟩, hf⟩⟩
   have hrepr (S : Finset (Q 9)) (p : Q 4) :
       bank S p = (restrictToFibre S A (lift p)).filter (fun y => parity y = b) := by
     simpa only [hproj] using hbank S (lift p)
@@ -190,13 +195,13 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
     let H := (restrictToFibre univ A z).filter (fun x => parity x = b ∧ x ∉ S)
     have hS : (bank univ p).filter (fun x => x ∈ S) = bank S p := by
       ext x
-      simp [bank]
-      tauto
+      simp only [bank, mem_filter, mem_univ, true_and]
+      exact ⟨fun ⟨⟨hb, hp⟩, hx⟩ => ⟨⟨hx, hb⟩, hp⟩,
+        fun ⟨⟨hx, hb⟩, hp⟩ => ⟨⟨hb, hp⟩, hx⟩⟩
     have hH : (bank univ p).filter (fun x => x ∉ S) = H := by
       rw [← hz, hbank]
       ext x
-      simp [H, restrictToFibre]
-      tauto
+      simp only [H, restrictToFibre, mem_filter, and_assoc]
     have hsum := card_filter_add_card_filter_not (s := bank univ p) (fun x => x ∈ S)
     rw [hS, hH, hfibre p] at hsum
     change H.card = 16 - (bank S p).card
@@ -470,7 +475,13 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
   have hbankUnion (q : Q 4) : bank U q = bank C q ∪ bank D q := by
     ext x
     simp only [U, bank, mem_filter, mem_union]
-    tauto
+    constructor
+    · rintro ⟨⟨hx | hx, hb⟩, hp⟩
+      · exact Or.inl ⟨⟨hx, hb⟩, hp⟩
+      · exact Or.inr ⟨⟨hx, hb⟩, hp⟩
+    · rintro (⟨⟨hx, hb⟩, hp⟩ | ⟨⟨hx, hb⟩, hp⟩)
+      · exact ⟨⟨Or.inl hx, hb⟩, hp⟩
+      · exact ⟨⟨Or.inr hx, hb⟩, hp⟩
   have hsumOcc (q : Q 4) : (bank U q).card = occ q := by
     rw [hbankUnion, card_union_of_disjoint]
     exact disjoint_left.mpr fun x hx hy => disjoint_left.mp hCD
@@ -669,7 +680,8 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
           obtain ⟨i, rfl⟩ := (hcover a).mp ha
           exact congrFun (h.trans (hproj p).symm) i
       simp only [R, mem_parityBank, hF]
-      tauto
+      exact ⟨fun ⟨hy, hp, hb⟩ => ⟨hy, hb, hp⟩,
+        fun ⟨hy, hb, hp⟩ => ⟨hy, hp, hb⟩⟩
     have hLcard : L.card = ∑ p ∈ P, occ p := by
       rw [card_eq_sum_card_fiberwise (f := project) (t := P)
         (fun x hx => (hmemL.mp hx).2.2)]
@@ -902,16 +914,16 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       have hm9 := hseven hp
       have hDpar := regular_parity_card D b (by decide) hrD
       rw [hparCard] at hDpar
-      have hDsize := direction_edge_count (d := 3) D hrD hd (0 : Fin 9)
-      have hDmultiple : 6 ∣ D.card := ⟨directionEdges D 0, hDsize.symm⟩
-      have hnoD := PureTransverseRow.card_directions_ne_one hrD hd
-        (fun x hx => regular_directions D hrD hx)
-      obtain ⟨hlarge, hedge, hmonoBound⟩ := Q9SevenPureSaturationConsumer.seven_pure_restrictions
+      have hDmultiple : 6 ∣ D.card := ⟨_, (direction_edge_count (d := 3) D hrD hd 0).symm⟩
+      obtain ⟨hlarge, hedge, hmonoBound, hminority, hInterior, hInteriorExcluded⟩ :=
+        Q9SevenPureSaturationConsumer.seven_pure_restrictions
         b e g hcover hj hk hjk hmissing lift hproj hsep hinside hc hd
         (fun x hx => regular_directions C hrC hx) (fun x hx => regular_directions D hrD hx)
-        hsize hDpar hDmultiple hnoD hdis hp hm9 htotal hmoccOne hoccupancy hbudget hline hboundary hlargeSubset
+        hsize hDpar hDmultiple (PureTransverseRow.card_directions_ne_one hrD hd (fun x hx => regular_directions D hrD hx))
+        hdis hp hm9 htotal hmoccOne hoccupancy hbudget hline hboundary hlargeSubset
         hstrong (fun p h => (hlargeBounds p h).1) hslots hCD hnCD hnDC hbankUnion hsumOcc hdir
-      refine ⟨hm9, hlarge, hedge, fun hmono => ?_⟩
+      refine ⟨hm9, hlarge, fun p hp hi => (hInterior p hp hi).1, hedge, ?_, hminority, hInteriorExcluded⟩
+      intro hmono
       obtain ⟨hupper, hinterior⟩ := hmonoBound hmono
       have hDnonempty : D.Nonempty := by
         obtain ⟨p, hpM⟩ := card_pos.mp (show 0 < M.card by omega)
@@ -948,7 +960,17 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       have hnot60 : D.card ≠ 60 :=
         fun h60 => Q9SixtyExclusionProbe.result ⟨D, h60, hrD, hd⟩
       have h66 : D.card = 66 := by omega
-      exact ⟨h66, hinterior h66⟩⟩
+      obtain ⟨p, _, _, σ, a, c, _, hPmap, hProfile⟩ := hinterior h66
+      have hOpp : (D.filter (fun x => parity x = !b)).card = 33 := by
+        have h := regular_parity_card D (!b) (by decide) hrD
+        rw [hparCard] at h
+        omega
+      refine no_monochromatic_classified_pure_set b hrD hd
+        (fun x hx => regular_directions D hrD hx) g e hcover hsep hinside hOpp p σ P a c hPmap
+        hmono ?_ hProfile
+      intro q hnP
+      have hPm : P ∪ M = univ := hspace (by omega : P.card + M.card = 16)
+      exact ((mem_filter.mp ((mem_union.mp (hPm ▸ mem_univ q)).resolve_left hnP)).2).1⟩
     intro hpure
     obtain ⟨hm10, hweighted, _, hno⟩ := hsix hpure
     have hdefSum : (∑ p ∈ M, (6 - occ p)) = deficit := by
@@ -973,8 +995,6 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       (fun p hp => hboundary p hp (hexposed p hp)) hstrong hmoccOne
       (fun z => Q9SmallMixedSupply.small_mixed_transverseDegree_le e g hcover z b hsep hinside
         (fun x hx => regular_directions C hrC hx) (fun x hx => regular_directions D hrD hx))
-
-#print axioms triangle_complement_mixed_fibre_deficits
 
 end Q9MixedFibreDeficits
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement
