@@ -36,8 +36,11 @@ open private decode_flip relabel relabel_flip relabel_zero star_eq from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9MonochromaticProfiles
 open private projected_flip from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9FibreCoordinates
-open private mixed_five_axis_fibre_shape from
+open private mixed_five_axis_fibre_shape five_axis_cross_distance
+  freeEdges_le_of_five_near_antipodes from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9InactiveContactFibre
+open private mem_parityBank from
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9FibreTransverseDegree
 open private five_axis_parity_fibre_card from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ExposedFibreEdgeCapacity
 open private minimumDisplacements_swap_two from
@@ -499,14 +502,14 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
         (parityBank U A (lift (cubeMask p)) (!b)).card = _ at h
     rw [(hsides p).1, (hsides p).2] at h
     exact h.symm
+  have hambient16 (t : Bool) (p : Q 4) : (bank univ g t p).card = 16 := by
+    rw [hrepr]
+    exact five_axis_parity_fibre_card e (lift p) t
   have hbank16 (t : Bool) (p : Q 4) : (bank U g t p).card ≤ 16 := by
     have hsub : bank U g t p ⊆ bank univ g t p := by
       intro x hx
       exact mem_bank.mpr ⟨mem_univ _, (mem_bank.mp hx).2⟩
-    have h16 : (bank univ g t p).card = 16 := by
-      rw [hrepr]
-      exact five_axis_parity_fibre_card e (lift p) t
-    exact (card_le_card hsub).trans h16.le
+    exact (card_le_card hsub).trans (hambient16 t p).le
 
   have hsizeAxes (c : Bool) (i : Fin 9) :
       6 * directionEdges (component C D c) i = (component C D c).card := by
@@ -601,6 +604,49 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
       K.transverse c p i ≤ K.opposite c (maskFlip p i) := by
     simpa only [K, counts, decode_flip] using
       transverseEdgeCount_le_target (component C D c) g b (cubeMask p) i
+  have hoverlap (c : Bool) (p : Mask) (i : Fin 4) :
+      K.chosen c p + K.opposite c (maskFlip p i) ≤ 16 + K.transverse c p i := by
+    let S := component C D c
+    let q := cubeMask p
+    let X := bank S g b q
+    let Y := bank S g (!b) (BalancedCriticalSpectrum.flip q i)
+    let f (x : Q 9) := BalancedCriticalSpectrum.flip x (g i)
+    have hf : Function.Involutive f := fun x => BalancedCriticalSpectrum.flip_flip x (g i)
+    have hX : X ⊆ bank univ g b q := fun _ hx =>
+      mem_bank.mpr ⟨mem_univ _, (mem_bank.mp hx).2⟩
+    have hY : Y.image f ⊆ bank univ g b q := by
+      intro x hx
+      obtain ⟨y, hy, rfl⟩ := mem_image.mp hx
+      have hy' : y ∈ bank univ g (!b) (BalancedCriticalSpectrum.flip q i) :=
+        mem_bank.mpr ⟨mem_univ _, (mem_bank.mp hy).2⟩
+      simpa only [f, Bool.not_not, BalancedCriticalSpectrum.flip_flip] using
+        (flip_mem_bank (i := i) hy' (mem_univ _))
+    have hinter : (X ∩ Y.image f).card = transverseEdgeCount S g b q i := by
+      rw [transverseEdgeCount_eq_card_filter]
+      apply congrArg Finset.card
+      ext x
+      simp only [mem_inter, mem_filter]
+      refine and_congr_right fun hx => ?_
+      constructor
+      · intro himage
+        obtain ⟨y, hy, he⟩ := mem_image.mp himage
+        rw [← he]
+        change f (f y) ∈ S
+        rw [hf y]
+        exact (mem_bank.mp hy).1
+      · intro hfx
+        exact mem_image.mpr ⟨f x, flip_mem_bank (i := i) hx hfx, hf x⟩
+    have hYcard : (Y.image f).card = Y.card := card_image_of_injective _ hf.injective
+    have hunion : (X ∪ Y.image f).card ≤ 16 :=
+      (card_le_card (union_subset hX hY)).trans (hambient16 b q).le
+    change X.card + (bank S g (!b) (cubeMask (maskFlip p i))).card ≤
+      16 + transverseEdgeCount S g b q i
+    rw [decode_flip]
+    change X.card + Y.card ≤ 16 + transverseEdgeCount S g b q i
+    calc
+      _ = (X ∪ Y.image f).card + (X ∩ Y.image f).card := by
+        rw [card_union_add_card_inter, hYcard]
+      _ ≤ _ := by simpa only [hinter] using Nat.add_le_add_right hunion (X ∩ Y.image f).card
   have hzero (c : Bool) (p : Mask) (hp : p ∈ pure c) : K.chosen (!c) p = 0 :=
     card_eq_zero.mpr ((hpureMem c p).mp hp).2
   have hpos (c : Bool) (p : Mask) (hp : p ∈ pure c) : 0 < K.chosen c p :=
@@ -660,6 +706,32 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
     · have := ht.2 h5
       omega
     omega
+
+  have hfreeFiveBank {S T : Finset (Q 9)} (p : Mask)
+      (hTS : ∀ x ∈ T, ∀ y ∈ S, 2 ≤ hammingDist x y)
+      (hmask : ∀ W ∈ minimumDisplacements T S b 2, ¬ W ⊆ A)
+      (hbal : BalancedCriticalSpectrum.IsBalanced S)
+      (hdeg : ∀ y ∈ S, (directions S y).card ≤ 3)
+      (ht : (B T (cubeMask p)).Nonempty) (h5 : (B S (cubeMask p)).card = 5) :
+      (freeEdges S (B S (cubeMask p)) A).card ≤ 12 := by
+    let z := lift (cubeMask p)
+    have hTrepr : B T (cubeMask p) = parityBank T A z b := hrepr T b (cubeMask p)
+    have hSrepr : B S (cubeMask p) = parityBank S A z b := hrepr S b (cubeMask p)
+    obtain ⟨x, hx⟩ : (parityBank T A z b).Nonempty := hTrepr ▸ ht
+    obtain ⟨hxT, hxF, hxb⟩ := mem_parityBank.mp hx
+    rw [hSrepr] at h5 ⊢
+    have hA : A.card = 5 := by simp [A]
+    refine freeEdges_le_of_five_near_antipodes A hA x z hxF h5
+      (fun _ hy => (mem_parityBank.mp hy).1) ?_ hdeg hbal
+    intro y hy
+    obtain ⟨hyS, hyF, hyb⟩ := mem_parityBank.mp hy
+    exact ⟨hyF, five_axis_cross_distance b z A hA hTS hmask hxT hyS hxb hyb hxF hyF⟩
+  have hmixedFiveFree (c : Bool) (p : Mask) (hp : p ∈ mixed pure)
+      (h5 : K.chosen c p = 5) : K.free c p ≤ 12 := by
+    have hm := (hMm _).mp ((hmixedMem p).mp hp)
+    cases c
+    · exact hfreeFiveBank p hsep' hinside' hc (fun y hy => (hdegC y hy).le) hm.2 h5
+    · exact hfreeFiveBank p hsep hinside hd (fun y hy => (hdegD y hy).le) hm.1 h5
 
   have hboundaryBank {S T : Finset (Q 9)} (p : Mask) (i : Fin 4)
       (hST : ∀ x ∈ S, ∀ y ∈ T, 2 ≤ hammingDist x y)
@@ -884,11 +956,13 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
       opposite_degree := hoppDeg
       edge_source := hsource
       edge_target := htarget
+      edge_overlap := hoverlap
       pure_empty := hzero
       pure_positive := hpos
       mixed_positive := hmPos
       total_cap := h17
       mixed_cap := hmCap
+      mixed_five_free := hmixedFiveFree
       exposed_pure := hExposed
       interior_pure := hInteriorCap
       large_pure := hlarge
