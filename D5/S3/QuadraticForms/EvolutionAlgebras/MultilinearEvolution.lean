@@ -276,7 +276,8 @@ def FrobeniusExchange {K V W : Type*} [Field K]
   ∀ (r : ℕ) (e : Fin m ≃ Fin q ⊕ (Unit ⊕ Fin r)) (u v : V) (z : Fin r → V),
     μ (exchangeTuple e u v z) = μ (exchangeTuple e v u z)
 
-private theorem comp_exchangeTuple {V V' : Type*} {m q r : ℕ}
+/-- Applying a map slotwise commutes with assembling an exchange tuple. -/
+theorem comp_exchangeTuple {V V' : Type*} {m q r : ℕ}
     (e : Fin m ≃ Fin q ⊕ (Unit ⊕ Fin r)) (u v : V) (z : Fin r → V) (b : V → V') :
     b ∘ exchangeTuple e u v z = exchangeTuple e (b u) (b v) (b ∘ z) := by
   funext k

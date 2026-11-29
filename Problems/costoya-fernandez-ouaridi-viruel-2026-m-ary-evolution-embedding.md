@@ -81,24 +81,50 @@ Survey Question 43. The characteristic-zero or characteristic-$p>m$
 expectation and the survey’s second question on graphs, automorphism group
 schemes and universality are outside the claim.
 
-## Field-size transfer
+### Exact field-size classification
 
-For a finite-dimensional source an embedding into a Hamel natural-basis
-target is equivalent to a finite symmetric multilinear algorithm. Necessity
-uses the finite union of supports of the images of a source basis and a linear
-left inverse. Sufficiency appends zero-weight dual-basis coordinates to the
-algorithm forms and puts all target products in the embedded source. The
-carrier and basis-index universes are independent.
+Fix an arity $m\ge 2$ and a field $K$. Every finite-dimensional symmetric
+$m$-linear product over $K$ embeds into an evolution algebra when $K$ is
+infinite. Over a finite field of size $q$, every such product embeds exactly
+when $m\le q$, including $m=q$. For an individual symmetric product over a
+finite field in any arity $m\ge 2$, an embedding into an arbitrary Hamel
+natural-basis target exists if and only if Frobenius exchange holds. This
+identity requires the two evaluations obtained by interchanging $u$ and $v$
+in a block of $q$ repeated inputs and a singleton, with the remaining inputs
+fixed, to coincide. It is vacuous for $m\le q$.
+[Formal classification](../Blueprint/D5/S3/QuadraticForms/EvolutionAlgebras/SymmetricMultilinearAlgorithm.md)
 
-Over a field of size $q$, Frobenius exchange is necessary even for embeddings
-of infinite-dimensional sources. The coordinate-plane construction above
-extends to every $m>q$, including $q=2$ and $m=3$. The formal positive
-direction still requires the algorithm existence proof over infinite fields
-and the sufficiency of exchange over finite fields, including its vacuous
-range $m\le q$. Appendix A.7 is the published finite-field algorithm
-criterion. [Lean transfer](../D5/S3/QuadraticForms/EvolutionAlgebras/MultilinearEvolution.lean) ·
-[Statement and proof outline](../Blueprint/D5/S3/QuadraticForms/EvolutionAlgebras/MultilinearEvolution.md) ·
-[Randriambololona, Appendix A.7](https://arxiv.org/html/1312.0022v3#Ax1.entry7)
+A finite-dimensional source embeds into a Hamel natural-basis target if and
+only if it has a finite symmetric multilinear algorithm. The finite union of
+supports of the images of a source basis gives the linear forms, and a
+linear left inverse recovers the source weights. In the other direction, an
+algorithm of length $r$ yields a coordinate target of dimension
+$r+\dim_K V$. The first $r$ coordinates carry the algorithm, while the
+appended dual-basis coordinates force injectivity and have zero diagonal
+products. Every target product lies in the embedded source. The target
+carrier and basis index can be lifted independently.
+[Formal transfer](../Blueprint/D5/S3/QuadraticForms/EvolutionAlgebras/MultilinearEvolution.md)
+
+The coordinate-plane product above extends to each $m>q$. It gives $e_0$
+on the exchange tuple with one $e_1$ and vanishes on the swapped tuple with
+$q\ge 2$ copies of $e_1$. Exchange is necessary even for embeddings of
+infinite-dimensional sources. The same construction covers $q=2$, where
+the first excluded arity is three. The frozen arity-four refutation over
+$\mathbb F_3$ is the original resolution under [#35666](https://github.com/the-omega-institute/trureturing/issues/35666)
+and its [formalization](https://github.com/the-omega-institute/trureturing/pull/35689).
+The field-size and individual embedding results are the extension under
+[#35779](https://github.com/the-omega-institute/trureturing/issues/35779).
+
+Randriambololona gives the exchange identity and the finite-field symmetric
+algorithm criterion in Appendix A.5 and A.7. A.11 credits Ignacio Cascudo
+for the trilinear algorithm counterexample over $\mathbb F_2$. The formal
+interpolation permits an arbitrary output space for the algorithm criterion.
+It uses homogeneous vanishing through degree $q$, and in unrestricted
+degree uses exchange to identify basis values with equal reductions of their
+exponent vectors. A.8 attributes the underlying projective vanishing-ideal
+generators to Mercier and Rolland.
+[Randriambololona, Appendix A](https://arxiv.org/html/1312.0022v3#Ax1) ·
+[Citation note](../Library/QuadraticForms/randriambololona2015products.md)
 
 ## ASSUMED-UNVERIFIED
 

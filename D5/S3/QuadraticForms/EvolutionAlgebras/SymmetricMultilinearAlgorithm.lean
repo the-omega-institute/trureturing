@@ -4,8 +4,9 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Evaluation-span criteria for finite symmetric multilinear algorithms over fields. -/
+   digest: Field-size and individual Frobenius criteria for multilinear evolution embeddings. -/
 
+import D5.S3.QuadraticForms.EvolutionAlgebras.MultilinearEvolution
 import Mathlib.FieldTheory.Finite.Polynomial
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
@@ -24,6 +25,8 @@ equal reductions by transfers at fixed total degree.
 
 The interpolation uses one coordinate per basis multiset, or per reduced
 exponent vector over a finite field, with weights in an arbitrary target module.
+The algorithm criteria and the Hamel transfer give the field-size threshold for
+evolution embeddings and the exact criterion for an individual symmetric product.
 See https://arxiv.org/html/1312.0022v3#Ax1.entry5.
 -/
 
@@ -34,27 +37,9 @@ set_option autoImplicit false
 namespace D5.S3.QuadraticForms.EvolutionAlgebras.SymmetricMultilinearAlgorithm
 
 open scoped BigOperators
-open Function Module
+open Function Module MultilinearEvolution
 
 universe u
-
-/-- An arity-`m` multilinear operation with a common source and arbitrary target. -/
-abbrev Product (K : Type*) [Field K] (V W : Type*)
-    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] (m : ℕ) :=
-  MultilinearMap K (fun _ : Fin m => V) W
-
-/-- Invariance under every permutation of the input slots. -/
-abbrev IsSymmetric {K V W : Type*} [Field K]
-    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] {m : ℕ}
-    (μ : Product K V W m) : Prop :=
-  ∀ (σ : Equiv.Perm (Fin m)) (x : Fin m → V), μ (x ∘ σ) = μ x
-
-/-- A finite sum of terms using a single linear form in all slots and one vector weight. -/
-def HasAlgorithm {K V W : Type*} [Field K]
-    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] {m : ℕ}
-    (μ : Product K V W m) : Prop :=
-  ∃ (r : ℕ) (ℓ : Fin r → (V →ₗ[K] K)) (w : Fin r → W),
-    ∀ x : Fin m → V, μ x = ∑ j, (∏ k, ℓ j (x k)) • w j
 
 private def counts {S ι : Type*} [Fintype S] [DecidableEq ι] (t : S → ι) (i : ι) : ℕ :=
   Fintype.card {j // t j = i}
@@ -160,7 +145,8 @@ section Algorithms
 variable {K V W ι : Type*} [Field K] [AddCommGroup V] [Module K V]
     [AddCommGroup W] [Module K W] [Fintype ι] [DecidableEq ι] {m : ℕ}
 
-private theorem hasAlgorithm_of_evaluations (b : Basis ι K V) (μ : Product K V W m)
+private theorem hasAlgorithm_of_evaluations (b : Basis ι K V)
+    (μ : MultilinearMap K (fun _ : Fin m => V) W)
     (key : (Fin m → ι) → ι → ℕ)
     (hvalue : ∀ t u, key t = key u → μ (b ∘ t) = μ (b ∘ u))
     (heval : ∀ (x : ι → K) t, evaluation x (key t) = ∏ j, x (t j))
@@ -176,7 +162,7 @@ private theorem hasAlgorithm_of_evaluations (b : Basis ι K V) (μ : Product K V
   obtain ⟨r, points, weights, hweights⟩ := interpolate _ hspan value
   let ℓ (j : Fin r) := b.constr K (points j)
   refine ⟨r, ℓ, weights, ?_⟩
-  let ν : Product K V W m :=
+  let ν : MultilinearMap K (fun _ : Fin m => V) W :=
     ∑ j, (MultilinearMap.mkPiRing K (Fin m) (weights j)).compLinearMap (fun _ => ℓ j)
   have heq : μ = ν := by
     apply Basis.ext_multilinear (fun _ => b)
@@ -191,7 +177,8 @@ private theorem hasAlgorithm_of_evaluations (b : Basis ι K V) (μ : Product K V
   rw [heq]
   simp [ν]
 
-private theorem hasAlgorithm_of_cardinal_bound (b : Basis ι K V) (μ : Product K V W m)
+private theorem hasAlgorithm_of_cardinal_bound (b : Basis ι K V)
+    (μ : MultilinearMap K (fun _ : Fin m => V) W)
     (hsym : IsSymmetric μ) (hm : (m : Cardinal) ≤ Cardinal.mk K) : HasAlgorithm μ := by
   classical
   refine hasAlgorithm_of_evaluations b μ counts ?_ evaluation_counts ?_
@@ -369,24 +356,10 @@ private theorem eq_of_unit_transfers {A : Type*} {allowed : ι → Prop}
 
 end Compositions
 
-/-- Place `q` copies of `u`, one copy of `v`, and the remaining inputs `z`
-in the slots specified by `e`. -/
-def exchangeTuple {V : Type*} {m q r : ℕ}
-    (e : Fin m ≃ Fin q ⊕ (Unit ⊕ Fin r)) (u v : V) (z : Fin r → V) : Fin m → V :=
-  Sum.elim (fun _ => u) (Sum.elim (fun _ => v) z) ∘ e
-
-/-- Exchange the value of the repeated entry with the value of the singleton entry.
-The choice of slot decomposition does not matter for symmetric maps. -/
-def FrobeniusExchange {K V W : Type*} [Field K]
-    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] {m : ℕ}
-    (q : ℕ) (μ : Product K V W m) : Prop :=
-  ∀ (r : ℕ) (e : Fin m ≃ Fin q ⊕ (Unit ⊕ Fin r)) (u v : V) (z : Fin r → V),
-    μ (exchangeTuple e u v z) = μ (exchangeTuple e v u z)
-
 /-- Symmetry identifies the exchange condition with its instance for any one slot split. -/
 theorem frobeniusExchange_iff_on_split {K V W : Type*} [Field K]
     [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] {m q r : ℕ}
-    {μ : Product K V W m} (hsym : IsSymmetric μ) (e : Fin m ≃ Fin q ⊕ (Unit ⊕ Fin r)) :
+    {μ : MultilinearMap K (fun _ : Fin m => V) W} (hsym : IsSymmetric μ) (e : Fin m ≃ Fin q ⊕ (Unit ⊕ Fin r)) :
     FrobeniusExchange q μ ↔
       ∀ (u v : V) (z : Fin r → V), μ (exchangeTuple e u v z) = μ (exchangeTuple e v u z) := by
   constructor
@@ -403,14 +376,6 @@ theorem frobeniusExchange_iff_on_split {K V W : Type*} [Field K]
     rw [permute u v, permute v u, hsym σ, hsym σ]
     exact h u v z
 
-private theorem comp_exchangeTuple {V V' : Type*} {m q r : ℕ}
-    (e : Fin m ≃ Fin q ⊕ (Unit ⊕ Fin r)) (u v : V) (z : Fin r → V) (b : V → V') :
-    b ∘ exchangeTuple e u v z = exchangeTuple e (b u) (b v) (b ∘ z) := by
-  funext k
-  unfold exchangeTuple
-  simp only [Function.comp_apply]
-  rcases e k with a | (a | a) <;> rfl
-
 private theorem counts_exchangeTuple {ι : Type*} [DecidableEq ι] {m q r : ℕ}
     (e : Fin m ≃ Fin q ⊕ (Unit ⊕ Fin r)) (i j : ι) (t : Fin r → ι) :
     counts (exchangeTuple e i j t) = counts t + Pi.single i q + Pi.single j 1 := by
@@ -418,37 +383,17 @@ private theorem counts_exchangeTuple {ι : Type*} [DecidableEq ι] {m q r : ℕ}
     counts_const]
   simp [add_left_comm, add_comm]
 
-private theorem prod_exchangeTuple {K V : Type*} [CommMonoid K] {m q r : ℕ}
-    (e : Fin m ≃ Fin q ⊕ (Unit ⊕ Fin r)) (u v : V) (z : Fin r → V) (ℓ : V → K) :
-    (∏ k, ℓ (exchangeTuple e u v z k)) = ℓ u ^ q * ℓ v * ∏ k, ℓ (z k) := by
-  simp only [exchangeTuple, Function.comp_apply, Equiv.prod_comp e
-    (fun k => ℓ (Sum.elim (fun _ => u) (Sum.elim (fun _ => v) z) k))]
-  simp [Fintype.prod_sum_type, mul_assoc]
-
-/-- Frobenius fixes the scalar coefficients of each algorithm term. -/
-theorem HasAlgorithm.frobeniusExchange {K V W : Type*} [Field K] [Fintype K]
-    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] {m : ℕ}
-    {μ : Product K V W m} (h : HasAlgorithm μ) : FrobeniusExchange (Fintype.card K) μ := by
-  obtain ⟨s, ℓ, w, halg⟩ := h
-  intro r e u v z
-  rw [halg, halg]
-  apply Finset.sum_congr rfl
-  intro j _
-  simp only [prod_exchangeTuple e u v z (ℓ j), prod_exchangeTuple e v u z (ℓ j),
-    FiniteField.pow_card]
-  rw [mul_comm (ℓ j u) (ℓ j v)]
-
 section CountValues
 
 variable {K V W ι : Type*} [Field K] [AddCommGroup V] [Module K V]
     [AddCommGroup W] [Module K W] [Fintype ι] [DecidableEq ι] {m : ℕ}
 
-private noncomputable def countValue (b : Basis ι K V) (μ : Product K V W m) (d : ι → ℕ) : W :=
+private noncomputable def countValue (b : Basis ι K V) (μ : MultilinearMap K (fun _ : Fin m => V) W) (d : ι → ℕ) : W :=
   if h : (∑ i, d i) = m then
     μ (b ∘ (exists_tuple_of_counts (S := Fin m) d (by simpa using h)).choose)
   else 0
 
-private theorem countValue_counts (b : Basis ι K V) (μ : Product K V W m)
+private theorem countValue_counts (b : Basis ι K V) (μ : MultilinearMap K (fun _ : Fin m => V) W)
     (hsym : IsSymmetric μ) (t : Fin m → ι) : countValue b μ (counts t) = μ (b ∘ t) := by
   have h : ∑ i, counts t i = m := by simpa using sum_counts t
   rw [countValue, dite_eq_left h]
@@ -457,7 +402,7 @@ private theorem countValue_counts (b : Basis ι K V) (μ : Product K V W m)
   rw [hσ]
   exact hsym σ (b ∘ t)
 
-private theorem countValue_transfer (b : Basis ι K V) (μ : Product K V W m)
+private theorem countValue_transfer (b : Basis ι K V) (μ : MultilinearMap K (fun _ : Fin m => V) W)
     (hsym : IsSymmetric μ) {q : ℕ} (hex : FrobeniusExchange q μ)
     (c : ι → ℕ) (hc : (∑ k, c k) + q + 1 = m) (i j : ι) :
     countValue b μ (c + Pi.single i q + Pi.single j 1) =
@@ -471,7 +416,7 @@ private theorem countValue_transfer (b : Basis ι K V) (μ : Product K V W m)
     comp_exchangeTuple, comp_exchangeTuple]
   exact hex r e (b i) (b j) (b ∘ t)
 
-private theorem countValue_eq_of_reduced_counts (b : Basis ι K V) (μ : Product K V W m)
+private theorem countValue_eq_of_reduced_counts (b : Basis ι K V) (μ : MultilinearMap K (fun _ : Fin m => V) W)
     (hsym : IsSymmetric μ) {q : ℕ} (hq : 1 < q) (hex : FrobeniusExchange q μ)
     (t u : Fin m → ι)
     (h : (fun i => reduceExponent q (counts t i)) = fun i => reduceExponent q (counts u i)) :
@@ -556,7 +501,7 @@ end CountValues
 private theorem hasAlgorithm_of_frobenius_exchange_basis
     {K ι : Type u} {V W : Type*} [Field K] [Fintype K] [Fintype ι] [DecidableEq ι]
     [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] {m : ℕ}
-    (b : Basis ι K V) (μ : Product K V W m) (hsym : IsSymmetric μ)
+    (b : Basis ι K V) (μ : MultilinearMap K (fun _ : Fin m => V) W) (hsym : IsSymmetric μ)
     (hex : FrobeniusExchange (Fintype.card K) μ) : HasAlgorithm μ := by
   let q := Fintype.card K
   have hq : 1 < q := Fintype.one_lt_card
@@ -578,29 +523,102 @@ variable {K : Type u} {V W : Type*} [Field K] [AddCommGroup V] [Module K V] [Fin
     [AddCommGroup W] [Module K W] {m : ℕ}
 
 /-- Evaluation spans in every arity over an infinite field. -/
-theorem hasAlgorithm_of_infinite [Infinite K] (μ : Product K V W m)
+theorem hasAlgorithm_of_infinite [Infinite K] (μ : MultilinearMap K (fun _ : Fin m => V) W)
     (hsym : IsSymmetric μ) : HasAlgorithm μ :=
   hasAlgorithm_of_cardinal_bound (Module.finBasis K V) μ hsym
     (Cardinal.natCast_le_aleph0.trans (Cardinal.infinite_iff.mp ‹Infinite K›))
 
 /-- Over a finite field, the homogeneous evaluation argument includes arity equal to the field size. -/
-theorem hasAlgorithm_of_le_card [Fintype K] (μ : Product K V W m)
+theorem hasAlgorithm_of_le_card [Fintype K] (μ : MultilinearMap K (fun _ : Fin m => V) W)
     (hsym : IsSymmetric μ) (hm : m ≤ Fintype.card K) : HasAlgorithm μ := by
   apply hasAlgorithm_of_cardinal_bound (Module.finBasis K V) μ hsym
   rw [Cardinal.mk_fintype]
   exact_mod_cast hm
 
 /-- For a finite field, Frobenius exchange is sufficient in every arity. -/
-theorem hasAlgorithm_of_frobenius_exchange [Fintype K] (μ : Product K V W m)
+theorem hasAlgorithm_of_frobenius_exchange [Fintype K] (μ : MultilinearMap K (fun _ : Fin m => V) W)
     (hsym : IsSymmetric μ) (hex : FrobeniusExchange (Fintype.card K) μ) : HasAlgorithm μ :=
   hasAlgorithm_of_frobenius_exchange_basis
     ((Module.finBasis K V).reindex (Equiv.ulift.{u}).symm) μ hsym hex
 
 /-- Finite-field symmetric multilinear algorithm criterion of Randriambololona A.7. -/
-theorem hasAlgorithm_iff_frobenius_exchange [Fintype K] (μ : Product K V W m)
+theorem hasAlgorithm_iff_frobenius_exchange [Fintype K] (μ : MultilinearMap K (fun _ : Fin m => V) W)
     (hsym : IsSymmetric μ) : HasAlgorithm μ ↔ FrobeniusExchange (Fintype.card K) μ :=
   ⟨HasAlgorithm.frobeniusExchange, hasAlgorithm_of_frobenius_exchange μ hsym⟩
 
 end FiniteDimensional
+
+section EvolutionEmbeddings
+
+universe v e i
+
+variable {K : Type u} {V : Type v} [Field K] [AddCommGroup V] [Module K V]
+    [FiniteDimensional K V] {m : ℕ}
+
+/-- An embedding into a finite coordinate evolution algebra whose products lie in the
+embedded source. The final coordinates record a source basis and have zero diagonal products. -/
+def HasFiniteEvolutionEnvelope (μ : Product K m V) : Prop :=
+  ∃ (r : ℕ) (ν : Product K m (Fin r ⊕ Fin (finrank K V) → K))
+    (f : V →ₗ[K] (Fin r ⊕ Fin (finrank K V) → K)),
+      IsSymmetric ν ∧ IsNaturalBasis ν (Pi.basisFun K _) ∧
+      Injective f ∧ PreservesProduct μ ν f ∧
+      Submodule.span K (Set.range ν) ≤ LinearMap.range f ∧
+      (∀ x j, f x (Sum.inr j) = (Module.finBasis K V).coord j x) ∧
+      (∀ j, ν (fun _ => Pi.basisFun K _ (Sum.inr j)) = 0)
+
+private theorem hasFiniteEvolutionEnvelope_of_algorithm {μ : Product K m V} (hm : 2 ≤ m)
+    (h : HasAlgorithm μ) : HasFiniteEvolutionEnvelope μ := by
+  obtain ⟨r, forms, weights, expansion⟩ := h
+  obtain ⟨ν, f, sym, natural, inj, preserves, products, _, coordinates, zeroProducts⟩ :=
+    finite_envelope_of_algorithm hm forms weights expansion
+  exact ⟨r, ν, f, sym, natural, inj, preserves, products, coordinates, zeroProducts⟩
+
+/-- Every finite-dimensional symmetric product over an infinite field has a finite envelope. -/
+theorem hasFiniteEvolutionEnvelope_of_infinite [Infinite K] {μ : Product K m V}
+    (hm : 2 ≤ m) (hsym : IsSymmetric μ) : HasFiniteEvolutionEnvelope μ :=
+  hasFiniteEvolutionEnvelope_of_algorithm hm (hasAlgorithm_of_infinite μ hsym)
+
+/-- Finite envelopes exist uniformly up to and including arity equal to the field size. -/
+theorem hasFiniteEvolutionEnvelope_of_le_card [Fintype K] {μ : Product K m V}
+    (hm : 2 ≤ m) (hsym : IsSymmetric μ) (hcard : m ≤ Fintype.card K) :
+    HasFiniteEvolutionEnvelope μ :=
+  hasFiniteEvolutionEnvelope_of_algorithm hm (hasAlgorithm_of_le_card μ hsym hcard)
+
+/-- Frobenius exchange exactly characterizes existence of a finite envelope in each arity. -/
+theorem hasFiniteEvolutionEnvelope_iff_frobeniusExchange [Fintype K] {μ : Product K m V}
+    (hm : 2 ≤ m) (hsym : IsSymmetric μ) :
+    HasFiniteEvolutionEnvelope μ ↔ FrobeniusExchange (Fintype.card K) μ := by
+  constructor
+  · rintro ⟨_, ν, f, _, natural, inj, preserves, _, _, _⟩
+    exact frobeniusExchange_of_embedding (ν := ν) natural f inj preserves
+  · intro hex
+    exact hasFiniteEvolutionEnvelope_of_algorithm hm (hasAlgorithm_of_frobenius_exchange μ hsym hex)
+
+/-- The same individual criterion holds with an arbitrary Hamel natural-basis target. -/
+theorem evolutionEmbedding_iff_frobeniusExchange [Fintype K] {μ : Product K m V}
+    (hm : 2 ≤ m) (hsym : IsSymmetric μ) :
+    (∃ (E : Type (max u e)) (_ : AddCommGroup E) (_ : Module K E) (ν : Product K m E),
+      IsSymmetric ν ∧
+      (∃ (ι : Type i) (b : Basis ι K E), IsNaturalBasis ν b) ∧
+      ∃ f : V →ₗ[K] E, Injective f ∧ PreservesProduct μ ν f) ↔
+    FrobeniusExchange (Fintype.card K) μ :=
+  (hasAlgorithm_iff_embedding hm μ).symm.trans (hasAlgorithm_iff_frobenius_exchange μ hsym)
+
+/-- Every symmetric product in arity at least two embeds over a finite field exactly
+through the field size. Above that bound the coordinate plane already fails. -/
+theorem all_symmetric_products_embed_iff_le_card [Fintype K] (hm : 2 ≤ m) :
+    (∀ (V : Type u) [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+      (μ : Product K m V), IsSymmetric μ → HasFiniteEvolutionEnvelope μ) ↔
+    m ≤ Fintype.card K := by
+  constructor
+  · intro hall
+    by_contra! hcard
+    obtain ⟨_, sym, noExchange, _, _⟩ := finite_field_obstruction.{u, u, 0} (K := K) hcard
+    exact noExchange ((hasFiniteEvolutionEnvelope_iff_frobeniusExchange hm sym).mp
+      (hall (Fin 2 → K) (oneSecondProduct m) sym))
+  · intro hcard V _ _ _ μ sym
+    exact hasFiniteEvolutionEnvelope_of_le_card hm sym hcard
+
+end EvolutionEmbeddings
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.SymmetricMultilinearAlgorithm

@@ -35,48 +35,27 @@ internal sealed class SymmetricMultilinearAlgorithmDocument : IScribeDocumentDef
     private static readonly Formula Symmetry = Call("IsSymmetric", ProductValue);
     private static readonly Formula Algorithm = Call("HasAlgorithm", ProductValue);
     private static readonly Formula Exchange = Call("FrobeniusExchange", V("q"), ProductValue);
+    private static readonly Formula Envelope = Call("HasFiniteEvolutionEnvelope", ProductValue);
+    private static readonly Formula HamelEmbedding = Call("HamelEvolutionEmbedding", ProductValue);
+    private static readonly Formula MinimumArity =
+        new Formula.Relation(F.D(2), FormulaRelationOperator.LessThanOrEqual, V("m"));
     private static readonly Formula FieldSizeBound =
         new Formula.Relation(V("m"), FormulaRelationOperator.LessThanOrEqual, V("q"));
 
+    private static DocumentBlock DescribeEmbedding(string id, string name, string title, Formula formula, string proof) =>
+        Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + "." + name), H(title),
+            StatementSource.FromAuthor(F.Disp(formula)), AssessedProvenance.FromRepo(Randriambololona),
+            Blocks(Paragraph(Text(proof))), DescribeRole.Theorem);
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Evaluation spans give finite symmetric multilinear algorithms over infinite fields and an exact criterion over finite fields.",
-        H("Evaluation spans for symmetric multilinear algorithms"),
+        "Evaluation spans give the exact field-size threshold and individual Frobenius criterion for evolution embeddings.",
+        H("Exact criteria for multilinear evolution embeddings"),
         Blocks(
-            Describe.Lean(DescribeId.Create("product"), DeclarationHandle.Create(Module + ".Product"),
-                H("A multilinear operation with a common source"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "For a field K and K-vector spaces V and W, Product K V W m is a K-multilinear "
-                    + "map from m copies of V into W. The spaces may live in independent universes. "
-                    + "The existence theorems assume finite dimension only for V."))), DescribeRole.Definition),
-            Describe.Lean(DescribeId.Create("symmetric"), DeclarationHandle.Create(Module + ".IsSymmetric"),
-                H("Symmetry in the slots"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "IsSymmetric μ says that precomposing the input tuple with any permutation of Fin m "
-                    + "leaves its value under μ unchanged."))), DescribeRole.Definition),
-            Describe.Lean(DescribeId.Create("algorithm"), DeclarationHandle.Create(Module + ".HasAlgorithm"),
-                H("Finite symmetric multilinear algorithms"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Randriambololona),
-                Blocks(Paragraph(Text(
-                    "HasAlgorithm μ asserts a finite family of linear forms on V and a vector weight in W "
-                    + "for each form. For every input tuple, evaluate each form on all slots, multiply the "
-                    + "scalars, multiply that term's weight by the resulting scalar, and sum the vectors. "
-                    + "The same forms and weights serve every tuple."))), DescribeRole.Definition),
-            Describe.Lean(DescribeId.Create("exchange-tuple"), DeclarationHandle.Create(Module + ".exchangeTuple"),
-                H("A slot decomposition"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Randriambololona),
-                Blocks(Paragraph(Text(
-                    "Given an equivalence from Fin m to Fin q ⊕ (Unit ⊕ Fin r), the first block receives q "
-                    + "copies of u, the singleton receives v, and the last block receives the tuple z."))),
-                DescribeRole.Definition),
-            Describe.Lean(DescribeId.Create("exchange"), DeclarationHandle.Create(Module + ".FrobeniusExchange"),
-                H("Frobenius exchange"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Randriambololona),
-                Blocks(Paragraph(Text(
-                    "For every such slot decomposition and inputs u, v, z, exchanging u and v across "
-                    + "the repeated and singleton blocks gives the same value. With q equal to the "
-                    + "field size, this is Appendix A.5 for symmetric maps. When m ≤ q there is "
-                    + "no slot decomposition and the condition holds vacuously."))), DescribeRole.Definition),
+            Paragraph(Text(
+                "The source V and codomain W are vector spaces over K in independent universes. "
+                + "Only the source is assumed finite-dimensional in the existence theorems. "
+                + "MultilinearEvolution defines the shared symmetry, algorithm and exchange predicates "
+                + "and proves that every algorithm satisfies exchange over a finite field.")),
             Describe.Lean(DescribeId.Create("one-split"), DeclarationHandle.Create(Module + ".frobeniusExchange_iff_on_split"),
                 H("One slot decomposition suffices"), StatementSource.FromAuthor(F.Disp(Iff(Exchange, OnSplit(ProductValue, V("e"), V("r"))))),
                 AssessedProvenance.FromRepo(Randriambololona),
@@ -86,15 +65,6 @@ internal sealed class SymmetricMultilinearAlgorithmDocument : IScribeDocumentDef
                     + "Composing their equivalences gives a slot permutation. Symmetry transports the identity "
                     + "from the chosen decomposition to each other one. The forward direction specializes "
                     + "the definition."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("exchange-necessary"),
-                DeclarationHandle.Create(Module + ".frobeniusExchange"),
-                H("Every algorithm satisfies exchange over a finite field"), StatementSource.FromAuthor(F.Disp(Imp(Algorithm, Exchange))),
-                AssessedProvenance.FromLiterature(Randriambololona),
-                Blocks(Paragraph(Text(
-                    "Let q be the cardinality of the finite field K. For each linear form ℓ the two scalar coefficients have factors ℓ(u) raised to q "
-                    + "times ℓ(v), or ℓ(v) raised to q times ℓ(u), with the same product from the residual "
-                    + "slots. Raising a field element to q fixes it. This direction uses neither finite "
-                    + "dimension nor a separate symmetry hypothesis."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("infinite"), DeclarationHandle.Create(Module + ".hasAlgorithm_of_infinite"),
                 H("Every symmetric map over an infinite field has an algorithm"), StatementSource.FromAuthor(F.Disp(Imp(Symmetry, Algorithm))),
                 AssessedProvenance.FromRepo(Randriambololona),
@@ -144,5 +114,41 @@ internal sealed class SymmetricMultilinearAlgorithmDocument : IScribeDocumentDef
                     "With q the cardinality of K, the two directions give Appendix A.7 for every symmetric multilinear map from a "
                     + "finite-dimensional source, in every arity. Interpolation handles an arbitrary "
                     + "codomain directly and needs no choice of a codomain basis. The criterion applies "
-                    + "to individual maps above the field-size bound."))), DescribeRole.Theorem))));
+                    + "to individual maps above the field-size bound."))), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("finite-envelope"), DeclarationHandle.Create(Module + ".HasFiniteEvolutionEnvelope"),
+                H("The finite coordinate envelope"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For some r, the target carrier is the space of K-valued coordinates on Fin r ⊕ Fin (finrank K V). "
+                    + "Its symmetric product is natural for the standard basis and the injective linear map preserves "
+                    + "the source product. The span of all target products lies in the image. The final coordinates "
+                    + "are the dual coordinates of the chosen source basis and have zero diagonal products."))),
+                DescribeRole.Definition),
+            DescribeEmbedding("infinite-envelope", "hasFiniteEvolutionEnvelope_of_infinite",
+                "Finite evolution envelopes over infinite fields", Imp(MinimumArity, Imp(Symmetry, Envelope)),
+                "Let K be infinite and V finite-dimensional. Interpolate a symmetric algorithm and apply the finite "
+                + "coordinate construction, which puts every target product in the image."),
+            DescribeEmbedding("bounded-envelope", "hasFiniteEvolutionEnvelope_of_le_card",
+                "Finite evolution envelopes through the field size",
+                Imp(MinimumArity, Imp(Symmetry, Imp(FieldSizeBound, Envelope))),
+                "For finite K of size q and finite-dimensional V, homogeneous interpolation gives a finite algorithm "
+                + "through arity q, including equality. The same coordinate construction supplies the envelope."),
+            DescribeEmbedding("envelope-criterion", "hasFiniteEvolutionEnvelope_iff_frobeniusExchange",
+                "The finite-envelope criterion", Imp(MinimumArity, Imp(Symmetry, Iff(Envelope, Exchange))),
+                "For finite K of size q and finite-dimensional V, a natural-basis embedding forces exchange. "
+                + "Conversely exchange gives an algorithm by reduced-exponent interpolation, and the finite "
+                + "coordinate construction turns that algorithm into an envelope."),
+            DescribeEmbedding("hamel-criterion", "evolutionEmbedding_iff_frobeniusExchange",
+                "The arbitrary Hamel embedding criterion", Imp(MinimumArity, Imp(Symmetry, Iff(HamelEmbedding, Exchange))),
+                "For finite K of size q and finite-dimensional V, HamelEvolutionEmbedding denotes the existence "
+                + "of a symmetric product on a target of universe max u e with a natural Hamel basis indexed in "
+                + "universe i and an injective linear product-preserving map. The finite-support transfer and "
+                + "the algorithm criterion give the equivalence. The target need not be finite-dimensional."),
+            DescribeEmbedding("uniform-finite-threshold", "all_symmetric_products_embed_iff_le_card",
+                "Exact uniform threshold over finite fields",
+                Imp(MinimumArity, Iff(Call("AllSymmetricProductsHaveFiniteEnvelopes", V("K"), V("m")), FieldSizeBound)),
+                "Let K have size q. The left side quantifies over every finite-dimensional source in K's "
+                + "universe and every symmetric arity-m product on it. The positive result for individual sources "
+                + "allows any universe. For m > q the symmetric coordinate-plane product violates exchange "
+                + "and excludes even arbitrary Hamel targets. This includes arity three over the field of size two."))));
 }

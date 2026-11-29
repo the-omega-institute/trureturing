@@ -7,6 +7,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.QuadraticForms.EvolutionAlgebras;
 internal sealed class MultilinearEvolutionDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/QuadraticForms/EvolutionAlgebras/MultilinearEvolution";
+    private static readonly LibraryNoteRef Randriambololona =
+        LibraryNoteRef.Create("D5/L/QuadraticForms/randriambololona2015products");
 
     private static Formula X(string name) => F.Id(name);
     private static Formula Name(string name) => Seq(Operatorname, Grp(X(name)));
@@ -105,13 +107,34 @@ internal sealed class MultilinearEvolutionDocument : IScribeDocumentDefinition
                 + "Product(K, m, V) denotes a multilinear map with m copies of V as inputs and output in V. "
                 + "A natural Hamel basis annihilates each basis tuple using distinct indices in two slots. "
                 + "PreservesProduct means applying f to the source product gives the target product of the mapped tuple.")),
-            Paragraph(Text("An algorithm expresses μ on every tuple x as a sum over finitely many j of the weight wⱼ "
-                + "scaled by the product over slots k of ℓⱼ(xₖ), with each ℓⱼ a K-linear form on V. "
-                + "For a finite field of size q, FrobeniusExchange requires equality on tuples formed by placing q copies of u, "
-                + "one copy of v and n remaining inputs in any split of the m slots, then swapping u and v. "
-                + "For symmetric products this is the identity in Appendix A.5. The condition is vacuous for m ≤ q. "
-                + "Appendix A.7 gives the equivalence with algorithms for finite-dimensional symmetric maps over finite fields. "
-                + "(https://arxiv.org/html/1312.0022v3#Ax1.entry5, https://arxiv.org/html/1312.0022v3#Ax1.entry7)")),
+            Describe.Lean(DescribeId.Create("symmetric"), DeclarationHandle.Create(Module + ".IsSymmetric"),
+                H("Symmetry in the slots"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Precomposing the input tuple with any permutation of Fin m "
+                    + "leaves the value of the multilinear map unchanged. The output space can differ from the input space."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("algorithm"), DeclarationHandle.Create(Module + ".HasAlgorithm"),
+                H("Finite symmetric multilinear algorithms"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Randriambololona),
+                Blocks(Paragraph(Text("Use a finite family of linear forms on the source and one vector weight in the "
+                    + "codomain for each form. On each input tuple, evaluate the form on all slots, multiply the scalars, "
+                    + "scale its weight by that product and sum over the forms."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("exchange-tuple"), DeclarationHandle.Create(Module + ".exchangeTuple"),
+                H("A slot decomposition"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Randriambololona),
+                Blocks(Paragraph(Text("An equivalence from Fin m to Fin q ⊕ (Unit ⊕ Fin r) places q copies of u "
+                    + "in the first block, v in the singleton, and the inputs z in the remaining slots."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("exchange"), DeclarationHandle.Create(Module + ".FrobeniusExchange"),
+                H("Frobenius exchange"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Randriambololona),
+                Blocks(Paragraph(Text("For every such decomposition and inputs u, v, z, swapping u and v preserves "
+                    + "the value. At the field cardinality q this gives Appendix A.5 for symmetric maps. "
+                    + "The condition is vacuous for m ≤ q."))), DescribeRole.Definition),
+            DescribeResult("map-exchange-tuple", "comp_exchangeTuple", "Mapping an exchange tuple",
+                Eq(Call("compose", X("b"), Call("exchangeTuple", X("e"), X("u"), X("v"), X("z"))),
+                    Call("exchangeTuple", X("e"), Call("value", X("b"), X("u")), Call("value", X("b"), X("v")),
+                        Call("compose", X("b"), X("z")))),
+                "At each slot, its image under the splitting equivalence determines whether to use the map of the "
+                + "repeated value, of the singleton value or of the selected tail entry."),
             DescribeResult("has-algorithm-of-embedding", "hasAlgorithm_of_embedding", "Recovering an algorithm from a Hamel embedding",
                 TransferNecessity(),
                 "For finite-dimensional V, take the union of the supports of the images of a source basis. "
@@ -130,10 +153,15 @@ internal sealed class MultilinearEvolutionDocument : IScribeDocumentDefinition
                 Equivalence(),
                 "The finite coordinate target can be lifted to the stated carrier universe and its basis can be reindexed "
                 + "independently. The reverse direction uses the finite union of supports at the given carrier and index levels."),
-            DescribeResult("algorithm-frobenius-exchange", "frobeniusExchange", "Frobenius exchange for algorithms",
-                Imp(Call("HasAlgorithm", X("mu")), Call("FrobeniusExchange", X("q"), X("mu"))),
-                "Here q is the finite field size and the statement permits arbitrary source and output modules over K, "
-                + "in every arity. In each summand the two scalars satisfy a^q b = a b^q, using a^q = a and b^q = b."),
+            Describe.Lean(DescribeId.Create("algorithm-frobenius-exchange"),
+                DeclarationHandle.Create(Module + ".frobeniusExchange"),
+                H("Frobenius exchange for algorithms"),
+                StatementSource.FromAuthor(Disp(Imp(Call("HasAlgorithm", X("mu")),
+                    Call("FrobeniusExchange", X("q"), X("mu"))))),
+                AssessedProvenance.FromLiterature(Randriambololona),
+                Blocks(Paragraph(Text("Here q is the finite field size. In each algorithm summand the scalar "
+                    + "factors agree by a^q = a and b^q = b. The statement applies to arbitrary source "
+                    + "and output modules over K in every arity."))), DescribeRole.Theorem),
             DescribeResult("frobenius-exchange-of-embedding", "frobeniusExchange_of_embedding", "Frobenius exchange for Hamel embeddings",
                 Imp(And(Call("IsNaturalBasis", X("nu"), X("b")), Embedding(X("mu"), X("nu"), X("f"))), Call("FrobeniusExchange", X("q"), X("mu"))),
                 "For a field of size q, expand the two input tuples over the union of their finite coordinate supports. "
@@ -147,7 +175,7 @@ internal sealed class MultilinearEvolutionDocument : IScribeDocumentDefinition
                 + "With u the first basis vector, v the second and all remaining inputs equal to u, the exchange tuples "
                 + "evaluate to u and zero. The second tuple has q copies of v, and every field has q ≥ 2. The two "
                 + "necessity results exclude algorithms and embeddings. At q = 2 the first excluded arity is three."),
-            Paragraph(Text("The formal positive direction still requires algorithm existence over infinite fields and "
-                + "the sufficiency of Frobenius exchange over finite fields. The transfer applies once an evaluation-span "
-                + "proof supplies the algorithm. The broad refutation is recorded in FourAryFrobeniusObstruction.")))));
+            Paragraph(Text("SymmetricMultilinearAlgorithm proves the interpolation results that give the "
+                + "positive embedding direction and the exact classification. The broad refutation is recorded "
+                + "in FourAryFrobeniusObstruction.")))));
 }

@@ -7,6 +7,7 @@ doi: 10.1090/conm/637/12749
 url: https://arxiv.org/html/1312.0022v3
 claim: "Appendix A characterizes finite-field symmetric multilinear algorithms by Frobenius exchange."
 strata_touched:
+  - D5/S3/QuadraticForms/EvolutionAlgebras/MultilinearEvolution
   - D5/S3/QuadraticForms/EvolutionAlgebras/SymmetricMultilinearAlgorithm
 license: citation-only
 triage: anchor
