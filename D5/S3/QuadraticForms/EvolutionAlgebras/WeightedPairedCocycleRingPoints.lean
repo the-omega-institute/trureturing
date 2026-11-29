@@ -44,9 +44,6 @@ private abbrev Tagged (code : Option Q → ℕ) := Vertex code ⊕ Vertex code
 def row (hcode : Injective code) (q : Q) : Equiv.Perm (Tagged code) :=
   rowPerm adj (autEquiv hcode q)
 
-private theorem row_injective (hcode : Injective code) : Injective (row hcode) :=
-  (rowPerm_injective adj).comp (autEquiv hcode).injective
-
 variable (c : Cocycle K Q m) (φ : K →+* S) (hm : 2 ≤ m) (hcode : Injective code)
 
 local notation "root" => (Vertex.core (code := code) 1)
@@ -61,6 +58,11 @@ private theorem support (v u : Vertex code) : W v u ≠ 0 ↔ adj v u :=
     by_contra hn
     exact h ((unitWeights c v u).2 hn),
     fun h => ((unitWeights c v u).1 h).ne_zero⟩
+
+private theorem row_injective [Finite (Vertex code)] : Injective (row hcode) := by
+  classical
+  letI := Fintype.ofFinite (Vertex code)
+  exact (rowPerm_injective (adj (code := code))).comp (autEquiv hcode).injective
 
 variable [Fintype (Vertex code)] [DecidableEq (Vertex code)]
 
@@ -400,7 +402,8 @@ omit [Fintype (Vertex code)] [DecidableEq (Vertex code)] [Fintype Q] in
 private theorem scaled_lift (a : Extension c φ)
     (x : Coordinates S (Vertex code)) (i : Tagged code) :
     actionLinear (pointParameters c φ a) x i =
-      a.scalar.val.val * actionLinear (mapParameters φ (normalizedParameters c a.quotient)) x i := by
+    a.scalar.val.val *
+      actionLinear (mapParameters φ (normalizedParameters c a.quotient)) x i := by
   let t := pointParameters c φ (code := code) a
   obtain ⟨j, rfl⟩ := (pairedPerm t.perm.val).surjective i
   change actionLinear t x (pairedPerm t.perm.val j) =
@@ -552,7 +555,8 @@ theorem points_mul (a b : PointData Q S m) :
 private theorem multiplier_sum (a b : Partition Q S) :
     (multiplier c φ hm a b).val.val =
       ∑ p : Q × Q, (a.val p.1 * b.val p.2) * φ (c.value p.1 p.2).val.val := by
-  change (∑ p : Q × Q, (cornerProjection (product_partition a b) p (φ (c.value p.1 p.2).val.val)).val) = _
+  change (∑ p : Q × Q,
+    (cornerProjection (product_partition a b) p (φ (c.value p.1 p.2).val.val)).val) = _
   simp only [cornerProjection_val]
 
 private theorem map_twistedMul {T : Type*} [CommRing T] (f : S →+* T) (a b : PointData Q S m) :

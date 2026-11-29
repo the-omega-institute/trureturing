@@ -32,6 +32,10 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedCocycleRea
 
 Given a coefficient map φ from K to S, the underlying pairs are (u,q) with u an n-th root in S and q in Q. The product of (u,q) and (v,r) is (uvφ(c(q,r)),qr). This formula uses the group product of Q in the displayed order.
 
+The quotient projection sends (u,q) to q. Its kernel consists of the scalar pairs (u,1), which are central by normalization of c. Over K the normalized rational section sends q to (1,q) in these pair coordinates, or to (δ_q,1) in partition and scalar coordinates, where δ_q is one at q and zero elsewhere.
+
+In an abstract central extension of the constant group Q by μ_n, a normalized rational section s chooses a K-point in each quotient fibre with s(1)=1. The element s(q)s(r)s(qr)⁻¹ belongs to μ_n(K) and defines c(q,r). Associativity and centrality give the cocycle law. The Lean construction takes that normalized cocycle as input.
+
 **Definition 1.3 (Support and terminal weights).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedCocycleRealization.weight`
@@ -152,7 +156,9 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedCocycleRea
 
 Choose distinct natural numbers for the labels to construct the graph. The twisted group is isomorphic to the full automorphism group of the resulting algebra over K.
 
-For general commutative K-algebras, a point of the constant quotient is an idempotent partition indexed by Q. On each nonzero corner the lift belonging to that quotient element can be multiplied by an arbitrary scalar root of the corner. The transported action here gives the formula for a single quotient element. A natural equivalence on all coefficient algebras also requires assembly over these partitions and compatibility with convolution. Yoneda applies to that natural equivalence of represented functors.
+For general commutative K-algebras, a point of the constant quotient is an idempotent partition indexed by Q. On each nonzero corner the lift belonging to that quotient element can be multiplied by an arbitrary scalar root of the corner. The companion ring-points construction assembles these actions, proves the natural group-valued isomorphism, and identifies the representing algebra. Yoneda then identifies the corresponding affine group scheme.
+
+The scalar kernel μ_n can be nonsplit or nonreduced. A quotient fibre of Kummer form z^n=b with b outside (K×)^n has no K-point, so an extension with such a fibre admits no rational section of the required kind.
 
 ## References
 
