@@ -120,4 +120,3 @@ theorem starCount_eq_of_window {n k t : ℕ} (size : Fin k → ℕ)
   simp only [starCount_eq_sum G size unique left, starCount_eq_sum H size unique right, bins]
 
 end D5.S3.FiniteGroups.HeapDiscrepancy.ReturningCentralizerMoments
-
