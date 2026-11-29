@@ -8,7 +8,7 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
     private static LibraryNoteRef Reflection => LibraryNoteRef.Create("D5/L/LieTheory/jaffejanssens2017reflection");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Reflection positivity and Cauchy–Schwarz for the finite Wilson pairing.",
+        "Diagonal reality, reflection positivity, and Cauchy–Schwarz for the finite Wilson pairing.",
         H("Wilson reflection positivity on a finite spatial torus"),
         Blocks(
             Paragraph(Text(
@@ -35,10 +35,12 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
                 "For every real half action S and real β, assume βcᵢ ≥ 0 for each feature. "
                 + "The diagonal pairing with weight w(x)w(y) exp(β(S(x) + S(y) + V(x,y))) is real "
                 + "and nonnegative. The real and imaginary features scaled by √(βcᵢ) have dot "
-                + "product βV(x,y). Apply Omega.LatticeGauge.expGram_diagonal at coupling one "
-                + "with counting measure on the finite discrete space X and observable "
-                + "x ↦ w(x) exp(β S(x)) f(x). The product counting integral is exactly the double "
-                + "sum, with no volume factors.", Reflection),
+                + "product βV(x,y). FiniteGaussianSchoenberg.entrywise_exp_posSemidef gives "
+                + "positive semidefiniteness of the real matrix with entries exp(βV(x,y)), and "
+                + "FiniteGaussianSchoenberg.ofReal_posSemidef extends it to complex coefficients. "
+                + "Evaluate its quadratic form at x ↦ w(x) exp(β S(x)) f(x). Interchanging the "
+                + "two summation indices and using symmetry of V gives the reflection pairing "
+                + "with its exact counting normalization.", Reflection),
             Node("sharp-coupling-range", "exponential_boltzmann_rp_iff", "The exact coupling range",
                 "At fixed β, the diagonal pairing is real and nonnegative for all finite half "
                 + "spaces, finite feature families with nonnegative coefficients, real weights "
@@ -90,21 +92,49 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
                 "When crossing links are one, the crossing plaquette holonomy is U₊ U₋⁻¹ for the "
                 + "paired spatial links at the cut. Its real trace is the sum over row and column "
                 + "indices of Re(rep(U₊)ₐᵦ overline(rep(U₋)ₐᵦ)).")),
+            Node("wilson-diagonal-reality", "lattice_ym_4d_diagonal_im_eq_zero",
+                "Reality of the Wilson diagonal",
+                "For every real β and every positive-half observable F, the imaginary part "
+                + "of the normalized reflection pairing of F with itself is zero. The real "
+                + "fixed-cut kernel is symmetric in its two half configurations at every β. "
+                + "Exchanging them in the conjugated pairing fixes the diagonal of the cut average."),
             Node("wilson-reflection-positivity", "lattice_ym_4d_reflection_positivity",
                 "Reflection positivity of the four-dimensional Wilson action",
                 "For a finite gauge group, a unitary representation on a finite complex coordinate "
-                + "space, β ≥ 0, and every positive-half observable F, the normalized reflection "
-                + "pairing of F with itself is real and nonnegative. Use the fixed-cut kernel on "
-                + "the cut average of F, with crossing plaquette contributions as its features "
-                + "and constant real product weights √(C/Z). The same statement applies to "
-                + "gauge-invariant observables.", Reflection),
+                + "space, β ≥ 0 makes the real part of the Wilson diagonal nonnegative. Use the "
+                + "fixed-cut kernel on the cut average of F, with crossing plaquette contributions "
+                + "as its features and constant real product weights √(C/Z). Combining this inequality "
+                + "with diagonal reality gives the original conjunction. In particular it holds "
+                + "for gauge-invariant observables.", Reflection),
             Node("wilson-cauchy-schwarz", "lattice_ym_4d_cauchy_schwarz",
                 "Cauchy–Schwarz for the normalized pairing",
                 "For β ≥ 0 and any positive-half observables F and H, the squared norm of "
                 + "their reflection pairing is bounded by the product of the real diagonal pairings "
                 + "of F and H. The fixed-cut kernel is real and symmetric. Its nonnegative "
                 + "diagonal yields Cauchy–Schwarz for the cut averages and hence for the original "
-                + "observables, including gauge-invariant ones."))));
+                + "observables, including gauge-invariant ones."),
+            Paragraph(Text(
+                "For a physical sharpness example, take T = L = 1 and G = {−1, 1} in its "
+                + "one-dimensional unitary sign representation. Each half has three spatial "
+                + "loops and zero internal time links. All six spatial plaquettes have identity "
+                + "holonomy since the three loops commute. There is one crossing link, whose "
+                + "sign cancels in each of the three crossing plaquettes. For spatial link signs "
+                + "xⱼ and yⱼ on the two halves, their contributions are xⱼyⱼ. The unnormalized "
+                + "weight is exp(6β) ∏ⱼ exp(βxⱼyⱼ), with β multiplying the sum of the real "
+                + "traces in the exponent. For each direction the four pairs contribute 2(exp β + exp(−β)). "
+                + "The full partition function is 2 exp(6β)[2(exp β + exp(−β))]³, where the "
+                + "leading two counts the crossing link values.")),
+            Paragraph(Text(
+                "Let F read the sign of one positive-half loop. This observable is gauge-invariant, "
+                + "since the gauge acts by conjugation on the loop. With reflection exchanging the "
+                + "halves and complex conjugation fixing the signs, its diagonal inserts xⱼyⱼ into "
+                + "the corresponding directional sum, giving 2(exp β − exp(−β)). Normalization "
+                + "cancels the other factors and gives tanh β. The unit diagonal equals one and "
+                + "the mixed pairing vanishes by simultaneously reversing the two selected signs. "
+                + "For β < 0, the sign diagonal is negative and the pair F, 1 also violates the "
+                + "Cauchy–Schwarz inequality. This physical specialization and its sharpness "
+                + "calculation are checked by direct counting. The Lean coupling biconditional "
+                + "above concerns the abstract finite feature kernels.")))));
 
     private static DocumentBlock Node(string id, string name, string title, string prose,
         params LibraryNoteRef[] sources) =>

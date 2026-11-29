@@ -7,12 +7,10 @@
    digest: Finite Wilson reflection positivity on an open time interval and spatial torus. -/
 
 import OmegaBuild.Commands
-import OmegaMath.LatticeGauge.ReflectionPositivity
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+import D5.S3.Weil.Probability.FiniteGaussianSchoenberg
 import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.InnerProductSpace.Defs
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-! # Finite Wilson reflection positivity
@@ -25,7 +23,7 @@ compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-open scoped BigOperators ComplexConjugate
+open scoped BigOperators ComplexConjugate ComplexOrder Matrix
 noncomputable section
 
 namespace D5.S3.Quantum.Gauge.FiniteTorusWilsonReflectionPositivity
@@ -71,6 +69,11 @@ private theorem interaction_symm (A : ι → X → ℂ) (c : ι → ℝ)
 def boltzmann (S : X → ℝ) (A : ι → X → ℂ) (c : ι → ℝ) (β : ℝ) (x y : X) : ℝ :=
   Real.exp (β * (S x + S y + interaction A c x y))
 
+omit [Fintype X] in
+private theorem boltzmann_symm (S : X → ℝ) (A : ι → X → ℂ) (c : ι → ℝ) (β : ℝ)
+    (x y : X) : boltzmann S A c β x y = boltzmann S A c β y x := by
+  simp only [boltzmann, interaction_symm A c x y, add_comm (S x) (S y)]
+
 /-- Nonnegative effective feature coefficients give exponential reflection positivity. -/
 theorem exponential_boltzmann_reflection_positivity
     (w : X → ℝ) (S : X → ℝ) (A : ι → X → ℂ) (c : ι → ℝ) (β : ℝ)
@@ -78,38 +81,33 @@ theorem exponential_boltzmann_reflection_positivity
     0 ≤ (reflectionPairing (fun x y => w x * w y * boltzmann S A c β x y) f f).re ∧
       (reflectionPairing (fun x y => w x * w y * boltzmann S A c β x y) f f).im = 0 := by
   classical
-  let _ : MeasurableSpace X := ⊤
-  let _ : MeasurableSingletonClass X := ⟨fun _ => trivial⟩
   let d i := β * c i
-  let B := ∑ i : ι × Bool, ∑ x : X, ‖realFeature A d i x‖
-  have hB : 0 ≤ B := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
-  have hb (i : ι × Bool) (x : X) : ‖realFeature A d i x‖ ≤ B :=
-    (Finset.single_le_sum (fun y _ => norm_nonneg (realFeature A d i y)) (Finset.mem_univ x)).trans
-      (Finset.single_le_sum (fun j _ => Finset.sum_nonneg fun y _ => norm_nonneg
-        (realFeature A d j y)) (Finset.mem_univ i))
+  let B : Matrix (ι × Bool) X ℝ := fun i x => realFeature A d i x
+  have hgram (x y : X) : (Bᴴ * B) x y = β * interaction A c x y := by
+    calc
+      (Bᴴ * B) x y = ∑ i : ι × Bool, realFeature A d i x * realFeature A d i y := by
+        change (∑ i : ι × Bool, star (realFeature A d i x) * realFeature A d i y) = _
+        simp only [star_trivial]
+      _ = interaction A d x y := (interaction_gram A d hc x y).symm
+      _ = _ := by simp only [interaction, d, Finset.mul_sum, mul_assoc]
+  let E : Matrix X X ℝ := fun x y => Real.exp ((Bᴴ * B) x y)
+  have hE : E.PosSemidef :=
+    D5.S3.Weil.Probability.FiniteGaussianSchoenberg.entrywise_exp_posSemidef _
+      (Matrix.posSemidef_conjTranspose_mul_self B)
+  have hC := D5.S3.Weil.Probability.FiniteGaussianSchoenberg.ofReal_posSemidef E hE
   let u (x : X) := w x * Real.exp (β * S x)
   let v (x : X) : ℂ := (u x : ℂ) * f x
-  obtain ⟨r, hr, heq⟩ := Omega.LatticeGauge.expGram_diagonal
-    (MeasureTheory.Measure.count : MeasureTheory.Measure X)
-    (realFeature A d) (fun _ _ _ => trivial) B hB hb v
-    (MeasureTheory.Integrable.of_finite) 1 zero_le_one
-  rw [MeasureTheory.integral_prod _ MeasureTheory.Integrable.of_finite] at heq
-  simp only [MeasureTheory.integral_count] at heq
-  rw [Finset.sum_comm] at heq
-  have h : reflectionPairing (fun x y => w x * w y * boltzmann S A c β x y) f f =
-      (r : ℂ) := by
-    rw [← heq]
-    unfold reflectionPairing
+  have h : (star v ⬝ᵥ ((fun x y => (E x y : ℂ)) *ᵥ v)) =
+      reflectionPairing (fun x y => w x * w y * boltzmann S A c β x y) f f := by
+    simp only [dotProduct, Matrix.mulVec, Finset.mul_sum, reflectionPairing]
+    rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-    have hgram : (∑ i : ι × Bool, realFeature A d i y * realFeature A d i x) =
-        β * interaction A c x y := by
-      rw [← interaction_gram A d hc y x, interaction_symm A d y x]
-      simp only [interaction, d, Finset.mul_sum, mul_assoc]
-    simp only [one_mul, hgram, boltzmann, mul_add, Real.exp_add, Complex.ofReal_mul, v, u,
-      star_mul, Complex.star_def, Complex.conj_ofReal]
+    simp only [Pi.star_apply, E, hgram, interaction_symm A c y x, boltzmann, mul_add,
+      Real.exp_add, Complex.ofReal_mul, v, u, star_mul, Complex.star_def, Complex.conj_ofReal]
     ring
-  rw [h, Complex.ofReal_re, Complex.ofReal_im]
-  exact ⟨hr, rfl⟩
+  have hnonneg := hC.dotProduct_mulVec_nonneg v
+  rw [h, Complex.nonneg_iff] at hnonneg
+  exact ⟨hnonneg.1, hnonneg.2.symm⟩
 
 /-- On two configurations the sign observable has exactly the indicated negative pairing. -/
 private theorem negative_coupling_rp_counterexample (β : ℝ) (hβ : β < 0) :
@@ -146,21 +144,27 @@ theorem exponential_boltzmann_rp_iff (β : ℝ) :
   · intro hβ Y J _ _ w S A c hc f
     exact exponential_boltzmann_reflection_positivity w S A c β (fun i => mul_nonneg hβ (hc i)) f
 
+private theorem reflectionPairing_conj_symm (K : X → X → ℝ)
+    (hs : ∀ x y, K x y = K y x) (f g : X → ℂ) :
+    star (reflectionPairing K g f) = reflectionPairing K f g := by
+  simp only [reflectionPairing, map_sum, map_mul, Complex.conj_ofReal,
+    Complex.star_def, Complex.conj_conj]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+  rw [hs y x, mul_comm (g x)]
+
 private theorem reflectionPairing_cauchy_schwarz (K : X → X → ℝ)
     (hs : ∀ x y, K x y = K y x) (hp : ∀ f, 0 ≤ (reflectionPairing K f f).re)
     (f g : X → ℂ) :
-    ‖reflectionPairing K f g‖ ^ 2 ≤ (reflectionPairing K f f).re * (reflectionPairing K g g).re := by
+    ‖reflectionPairing K f g‖ ^ 2 ≤
+      (reflectionPairing K f f).re * (reflectionPairing K g g).re := by
   let core : PreInnerProductSpace.Core ℂ (X → ℂ) :=
     { inner := reflectionPairing K
-      conj_inner_symm := fun u v => by
-        simp only [reflectionPairing, map_sum, map_mul, Complex.conj_ofReal,
-          Complex.star_def, Complex.conj_conj]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-        rw [hs y x, mul_comm (v x)]
+      conj_inner_symm := reflectionPairing_conj_symm K hs
       re_inner_nonneg := hp
       add_left := fun u v z => by
-        simp only [reflectionPairing, Pi.add_apply, star_add, add_mul, mul_add, Finset.sum_add_distrib]
+        simp only [reflectionPairing, Pi.add_apply, star_add, add_mul, mul_add,
+          Finset.sum_add_distrib]
       smul_left := fun u v r => by
         simp only [reflectionPairing, Pi.smul_apply, smul_eq_mul, star_mul', Complex.star_def,
           Finset.mul_sum]
@@ -498,25 +502,43 @@ private theorem wilsonWeight_fixed (β : ℝ) (x y : HalfConfig T L G) :
   simp only [wilsonWeight, wilsonAction, boltzmann, interaction, Fintype.sum_prod_type,
     one_mul, crossing_plaquette_factorization]
 
+private def fixedWilsonKernel (β : ℝ) (x y : HalfConfig T L G) : ℝ :=
+  Real.sqrt (wilsonScale (T := T) (L := L) ρ β) *
+    Real.sqrt (wilsonScale (T := T) (L := L) ρ β) *
+    boltzmann (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β x y
+
+private theorem fixedWilsonKernel_symm (β : ℝ) (x y : HalfConfig T L G) :
+    fixedWilsonKernel ρ β x y = fixedWilsonKernel ρ β y x := by
+  rw [fixedWilsonKernel, fixedWilsonKernel,
+    boltzmann_symm (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β x y]
+
 private theorem wilsonPairing_eq_reflectionPairing (β : ℝ) (f g : HalfConfig T L G → ℂ) :
-    wilsonPairing ρ β f g = reflectionPairing (fun x y =>
-      Real.sqrt (wilsonScale (T := T) (L := L) ρ β) *
-      Real.sqrt (wilsonScale (T := T) (L := L) ρ β) *
-      boltzmann (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β x y)
-        (cutGaugeAverage f) (cutGaugeAverage g) := by
+    wilsonPairing ρ β f g = reflectionPairing (fixedWilsonKernel ρ β)
+      (cutGaugeAverage f) (cutGaugeAverage g) := by
   rw [wilsonPairing_fixed]
-  simp only [reflectionPairing, Real.mul_self_sqrt (wilsonScale_nonneg ρ β),
+  simp only [reflectionPairing, fixedWilsonKernel, Real.mul_self_sqrt (wilsonScale_nonneg ρ β),
     Finset.mul_sum, wilsonWeight_fixed, Complex.ofReal_mul, mul_assoc]
+
+/-- The normalized Wilson diagonal is real for every real coupling. -/
+theorem lattice_ym_4d_diagonal_im_eq_zero (β : ℝ) (f : HalfConfig T L G → ℂ) :
+    (wilsonPairing ρ β f f).im = 0 := by
+  rw [wilsonPairing_eq_reflectionPairing, ← Complex.conj_eq_iff_im]
+  exact reflectionPairing_conj_symm _ (fixedWilsonKernel_symm ρ β) _ _
+
+private theorem fixedWilsonKernel_diagonal_nonneg (β : ℝ) (hβ : 0 ≤ β)
+    (f : HalfConfig T L G → ℂ) : 0 ≤ (reflectionPairing (fixedWilsonKernel ρ β) f f).re :=
+  (exponential_boltzmann_reflection_positivity
+    (fun _ => Real.sqrt (wilsonScale (T := T) (L := L) ρ β))
+    (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β
+    (fun _ => mul_nonneg hβ zero_le_one) f).1
 
 /-- Finite-volume link reflection positivity for every half observable on the spatial torus. -/
 theorem lattice_ym_4d_reflection_positivity (β : ℝ) (hβ : 0 ≤ β)
     (f : HalfConfig T L G → ℂ) :
     0 ≤ (wilsonPairing ρ β f f).re ∧ (wilsonPairing ρ β f f).im = 0 := by
+  refine ⟨?_, lattice_ym_4d_diagonal_im_eq_zero ρ β f⟩
   rw [wilsonPairing_eq_reflectionPairing]
-  exact exponential_boltzmann_reflection_positivity
-    (fun _ => Real.sqrt (wilsonScale (T := T) (L := L) ρ β))
-    (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β
-    (fun _ => mul_nonneg hβ zero_le_one) (cutGaugeAverage f)
+  exact fixedWilsonKernel_diagonal_nonneg ρ β hβ (cutGaugeAverage f)
 
 /-- Cauchy–Schwarz for the normalized Wilson pairing of arbitrary half observables. -/
 theorem lattice_ym_4d_cauchy_schwarz (β : ℝ) (hβ : 0 ≤ β)
@@ -524,15 +546,8 @@ theorem lattice_ym_4d_cauchy_schwarz (β : ℝ) (hβ : 0 ≤ β)
     ‖wilsonPairing ρ β f g‖ ^ 2 ≤
       (wilsonPairing ρ β f f).re * (wilsonPairing ρ β g g).re := by
   simp only [wilsonPairing_eq_reflectionPairing]
-  apply reflectionPairing_cauchy_schwarz
-  · intro x y
-    have hv := interaction_symm (boundaryEntry ρ) (fun _ => 1) y x
-    simp only [boltzmann, hv, add_comm (halfWilsonAction ρ x) (halfWilsonAction ρ y)]
-  · intro u
-    exact (exponential_boltzmann_reflection_positivity
-      (fun _ => Real.sqrt (wilsonScale (T := T) (L := L) ρ β))
-      (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β
-      (fun _ => mul_nonneg hβ zero_le_one) u).1
+  exact reflectionPairing_cauchy_schwarz _ (fixedWilsonKernel_symm ρ β)
+    (fixedWilsonKernel_diagonal_nonneg ρ β hβ) _ _
 
 end WilsonGauge
 
