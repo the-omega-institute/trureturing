@@ -258,21 +258,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.reduced
 
 def reducedCycle {k : ℕ} (m : Reduced k) : Equiv.Perm (Fin (k + 1))
 
-**Theorem 1.19 (reducedCycle_isCycleOn).**
-
-Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.reducedCycle_isCycleOn`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.reducedCycle_isCycleOn` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. DOI: [10.48550/arXiv.2512.24346](https://doi.org/10.48550/arXiv.2512.24346). URL: <https://arxiv.org/abs/2512.24346v1>.
-
-*Commentary.*
-
-theorem reducedCycle_isCycleOn {k : ℕ} (m : Reduced k) : (reducedCycle m).IsCycleOn Set.univ
-
-**Theorem 1.20 (reducedCycle_complement).**
+**Theorem 1.19 (reducedCycle_complement).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.reducedCycle_complement`
 
@@ -286,7 +272,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.reduced
 
 theorem reducedCycle_complement {k : ℕ} (m : Reduced k) : reducedCycle (complement m) = (reducedCycle m).symm
 
-**Theorem 1.21 (cycleWord_represents).**
+**Theorem 1.20 (cycleWord_represents).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.cycleWord_represents`
 
@@ -300,7 +286,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.cycleWo
 
 theorem cycleWord_represents (k : ℕ) (l : List (Fin (k + 1))) (hd : l.Nodup) (hm : ∀ i, i ∈ l) : ∃ m : Reduced k, cycleWord k m ~r l
 
-**Theorem 1.22 (reducedCycle_injective).**
+**Theorem 1.21 (reducedCycle_injective).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.reducedCycle_injective`
 
@@ -314,7 +300,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.reduced
 
 theorem reducedCycle_injective {k : ℕ} : Function.Injective (@reducedCycle k)
 
-**Theorem 1.23 (labelledMove_connected).**
+**Theorem 1.22 (labelledMove_connected).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.labelledMove_connected`
 
@@ -328,7 +314,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.labelle
 
 theorem labelledMove_connected {k : ℕ} (m μ : Reduced k) : Relation.ReflTransGen (fun a b => ∃ i j, LabelledMove (reducedCycle a) (reducedCycle b) i j) m μ
 
-**Theorem 1.24 (digit_max_iff_of_edge).**
+**Theorem 1.23 (digit_max_iff_of_edge).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.digit_max_iff_of_edge`
 
@@ -342,7 +328,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.digit_m
 
 theorem digit_max_iff_of_edge {k : ℕ} (m : Reduced k) (i : Fin k) (j : Fin (k + 1)) (hlt : i.castSucc < j) (edge : reducedCycle m j = i.castSucc) : (m i).val + 1 = k - i.val ↔ j.val = i.val + 1
 
-**Theorem 1.25 (cycleWord_count_arc).**
+**Theorem 1.24 (cycleWord_count_arc).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.cycleWord_count_arc`
 
@@ -382,4 +368,3 @@ theorem cycleWord_count_arc (k : ℕ) (m : Reduced k) (i : Fin k) (p q : List (F
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.reducedCycle`
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.reducedCycle_complement`
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.reducedCycle_injective`
-- Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle.reducedCycle_isCycleOn`
