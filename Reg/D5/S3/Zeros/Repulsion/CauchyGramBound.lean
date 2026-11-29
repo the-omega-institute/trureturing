@@ -14,18 +14,14 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 open scoped BigOperators
 
-private structure Inputs where
-  n : ℕ
-  x : Fin n → ℝ
-  c : Fin n → ℂ
-  a : ℝ
-  b : ℝ
+private abbrev Inputs := (Σ _ : ℕ, ℝ)
 
 private abbrev signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature Inputs (fun _ => ℝ) (fun _ => ℝ)
+  _root_.Reg.Support.SingleDependentReadout.signature Inputs
+    (fun p => Fin p.1 → ℂ) (fun _ => ℝ)
 
 private def actual : Realization signature :=
-  realize signature (fun _ p K => 2 * K * ∑ j, ‖p.c j‖ ^ 2) (fun e => nomatch e)
+  realize signature (fun _ p c => 2 * p.2 * ∑ j, ‖c j‖ ^ 2) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
@@ -34,7 +30,7 @@ private abbrev arena : Arena where
     (_hrow : ∀ i, 3 * (∑ j, ((x i - x j)⁻¹) ^ 2) ≤ K ^ 2)
     (c : Fin n → ℂ) (a b : ℝ),
     |(∫ t in a..b, ‖∑ j, c j * Complex.exp ((x j : ℂ) * t * Complex.I)‖ ^ 2) -
-      (b - a) * ∑ j, ‖c j‖ ^ 2| ≤ R.readout () ⟨n, x, c, a, b⟩ K
+      (b - a) * ∑ j, ‖c j‖ ^ 2| ≤ R.readout () ⟨n, K⟩ c
 
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ => -1) (fun e => nomatch e)
@@ -47,7 +43,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
-  refine ⟨⟨1, (fun _ => 0), (fun _ => 1), 0, 0⟩, 0, 1, ?_⟩
+  refine ⟨⟨1, 1⟩, (fun _ => 0), (fun _ => 1), ?_⟩
   norm_num [actual, realize]
 
 def family : Registration arena (type_of% @exponential_gram_distortion_le) where
@@ -72,7 +68,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun _ p K => 2 * K * ∑ j, ‖p.c j‖ ^ 2) (fun e => nomatch e))
+    (fun _ p c => 2 * p.2 * ∑ j, ‖c j‖ ^ 2) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -80,10 +76,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Zeros.Repulsion.CauchyGramBound
     definition := none
-    coordinates := #[0]
+    coordinates := #[0, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 3
+      stateBinder := 6
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
