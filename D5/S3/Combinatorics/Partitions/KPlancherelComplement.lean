@@ -1849,13 +1849,39 @@ private theorem sameResidue_bead_change (κ τ : YoungDiagram) (hk : 0 < k)
   have h := sameResidue_corner_boundary κ τ k hk residue same hc
   exact ⟨_, hc, rfl, h.2.1, h.2.2.2⟩
 
+private theorem sameResidue_occupancy_changes (κ τ : YoungDiagram) (hk : 0 < k)
+    (hle : κ ≤ τ) (residue : ℤ)
+    (same : ∀ c ∈ τ.cells \ κ.cells, content c % (k + 1 : ℤ) = residue) :
+    (∀ x : ℤ, (∃ c ∈ τ.cells \ κ.cells, content c = x) ↔ Occupied κ x ∧ ¬ Occupied τ x) ∧
+    (∀ x : ℤ, (∃ c ∈ τ.cells \ κ.cells, content c = x + 1) ↔ ¬ Occupied κ x ∧ Occupied τ x) := by
+  let moved (x : ℤ) := ∃ c ∈ τ.cells \ κ.cells, content c = x
+  have hremove (x : ℤ) : moved x ↔ Occupied κ x ∧ ¬ Occupied τ x := by
+    constructor
+    · rintro ⟨⟨i, j⟩, hc, rfl⟩
+      have h := sameResidue_corner_boundary κ τ k hk residue same hc
+      exact ⟨⟨j, h.2.1⟩, (abacus_not_occupied_iff τ _).mpr ⟨i, h.2.2.1⟩⟩
+    · rintro ⟨⟨j, rfl⟩, hx⟩
+      have hn : abacusBead κ j ≠ abacusBead τ j := fun h => hx ⟨j, h.symm⟩
+      obtain ⟨c, hc, _, h, _⟩ := sameResidue_bead_change κ τ hk hle same j hn
+      exact ⟨c, hc, h.symm⟩
+  have hfill (x : ℤ) : moved (x + 1) ↔ ¬ Occupied κ x ∧ Occupied τ x := by
+    constructor
+    · rintro ⟨⟨i, j⟩, hc, hx⟩
+      have h := sameResidue_corner_boundary κ τ k hk residue same hc
+      exact ⟨(abacus_not_occupied_iff κ _).mpr ⟨i, by omega⟩, ⟨j, by omega⟩⟩
+    · rintro ⟨hx, ⟨j, rfl⟩⟩
+      have hn : abacusBead κ j ≠ abacusBead τ j := fun h => hx ⟨j, h⟩
+      obtain ⟨c, hc, _, _, h⟩ := sameResidue_bead_change κ τ hk hle same j hn
+      exact ⟨c, hc, by omega⟩
+  exact ⟨hremove, hfill⟩
+
 /-- A nonempty same-residue skew between cores exhausts the legal adjacent
 abacus exchanges. Its new minima are the two shifted endpoints of the packet. -/
 private theorem sameResidue_core_packet (κ τ : YoungDiagram) (hk : 0 < k)
     (core : IsCore k κ) (core' : IsCore k τ) (hlt : κ < τ) (residue : ℤ)
     (same : ∀ c ∈ τ.cells \ κ.cells, content c % (k + 1 : ℤ) = residue) :
     ∃ r s : Fin (k + 1),
-      s = runner k ((r.val : ℤ) - 1) ∧
+      s = runner k ((r.val : ℤ) - 1) ∧ (r.val : ℤ) = residue ∧
       tailMin κ k core r < tailMin κ k core s ∧
       (∀ t, tailMin τ k core' t =
         if t = r then tailMin κ k core s + 1
@@ -1889,24 +1915,7 @@ private theorem sameResidue_core_packet (κ τ : YoungDiagram) (hk : 0 < k)
   have hr (x : ℤ) (hx : moved x) : runner k x = r := by
     obtain ⟨c, hc, rfl⟩ := hx
     exact runner_eq_iff.mpr ((same c hc).trans hres₀.symm)
-  have hremove (x : ℤ) : moved x ↔ Occupied κ x ∧ ¬ Occupied τ x := by
-    constructor
-    · rintro ⟨⟨i, j⟩, hc, rfl⟩
-      have h := sameResidue_corner_boundary κ τ k hk residue same hc
-      exact ⟨⟨j, h.2.1⟩, (abacus_not_occupied_iff τ _).mpr ⟨i, h.2.2.1⟩⟩
-    · rintro ⟨⟨j, rfl⟩, hx⟩
-      have hn : abacusBead κ j ≠ abacusBead τ j := fun h => hx ⟨j, h.symm⟩
-      obtain ⟨c, hc, _, h, _⟩ := sameResidue_bead_change κ τ hk hlt.le same j hn
-      exact ⟨c, hc, h.symm⟩
-  have hfill (x : ℤ) : moved (x + 1) ↔ ¬ Occupied κ x ∧ Occupied τ x := by
-    constructor
-    · rintro ⟨⟨i, j⟩, hc, hx⟩
-      have h := sameResidue_corner_boundary κ τ k hk residue same hc
-      exact ⟨(abacus_not_occupied_iff κ _).mpr ⟨i, by omega⟩, ⟨j, by omega⟩⟩
-    · rintro ⟨hx, ⟨j, rfl⟩⟩
-      have hn : abacusBead κ j ≠ abacusBead τ j := fun h => hx ⟨j, h⟩
-      obtain ⟨c, hc, _, _, h⟩ := sameResidue_bead_change κ τ hk hlt.le same j hn
-      exact ⟨c, hc, by omega⟩
+  obtain ⟨hremove, hfill⟩ := sameResidue_occupancy_changes κ τ hk hlt.le residue same
   let R := tailMin κ k core r
   let S := tailMin κ k core s
   let R' := tailMin τ k core' r
@@ -1944,7 +1953,7 @@ private theorem sameResidue_core_packet (κ τ : YoungDiagram) (hk : 0 < k)
   have hRS : R < S := by
     have hne : R ≠ S := (tailMin_injective κ k core).ne hrs
     omega
-  refine ⟨r, s, hrval, hRS, ?_, ?_⟩
+  refine ⟨r, s, hrval, (runner_val k x₀).trans hres₀, hRS, ?_, ?_⟩
   · intro t
     by_cases htr : t = r
     · subst t
@@ -2198,6 +2207,186 @@ private theorem sameResidue_boundedRow_update (κ τ : YoungDiagram) (hk : 0 < k
     · let l : Fin (k + 1) := ⟨shortHookCount τ k j, Nat.lt_succ_of_le (lens τ j)⟩
       exact (lt_irrefl _) ((compareLen j l).mpr (Or.inl h))
 
+/-- Moving a bead into its preceding vacancy identifies an actual addable
+Young diagram corner of the same integer content. -/
+private theorem corner_of_bead_and_hole (κ : YoungDiagram) {x : ℤ}
+    (hb : Occupied κ x) (hh : ¬ Occupied κ (x - 1)) :
+    ∃ i j : ℕ, i = κ.colLen j ∧ j = κ.rowLen i ∧ content (i, j) = x := by
+  obtain ⟨j, hj⟩ := hb
+  obtain ⟨i, hi⟩ := (abacus_not_occupied_iff κ _).mp hh
+  have hc : (i, j) ∉ κ := by
+    rw [← abacusBead_lt_hole_iff, hj, hi]
+    omega
+  have hcol := not_lt.mp (mt YoungDiagram.mem_iff_lt_colLen.mpr hc)
+  have hrow := not_lt.mp (mt YoungDiagram.mem_iff_lt_rowLen.mpr hc)
+  simp only [abacusBead, abacusHole] at hj hi
+  refine ⟨i, j, ?_, ?_, ?_⟩
+  · omega
+  · omega
+  · unfold content
+    dsimp
+    omega
+
+private theorem runner_of_val (r : Fin (k + 1)) : runner k (r.val : ℤ) = r := by
+  apply Fin.ext
+  apply Int.ofNat_inj.mp
+  rw [runner_val]
+  exact Int.emod_eq_of_lt (by omega) (by have := r.isLt; omega)
+
+private theorem runner_pred_iff (r : Fin (k + 1)) (x : ℤ) :
+    runner k (x - 1) = runner k ((r.val : ℤ) - 1) ↔ runner k x = r := by
+  conv_rhs => rw [← runner_of_val r]
+  simp only [runner_eq_iff]
+  rw [Int.emod_eq_emod_iff_emod_sub_eq_zero, Int.emod_eq_emod_iff_emod_sub_eq_zero,
+    show x - 1 - ((r.val : ℤ) - 1) = x - r.val by omega]
+
+/-- The full packet of addable native corners on a descending adjacent runner
+pair forms a core. In particular this existence statement is about actual
+Young diagram inclusion and its skew cells. -/
+private theorem exists_sameResidue_core_packet (κ : YoungDiagram) (hk : 0 < k)
+    (core : IsCore k κ) (r : Fin (k + 1))
+    (hdesc : tailMin κ k core r < tailMin κ k core (runner k ((r.val : ℤ) - 1))) :
+    ∃ τ : YoungDiagram, IsCore k τ ∧ κ < τ ∧
+      ∀ c ∈ τ.cells \ κ.cells, content c % (k + 1 : ℤ) = r.val := by
+  classical
+  let s := runner k ((r.val : ℤ) - 1)
+  let A := tailMin κ k core r
+  let B := tailMin κ k core s
+  change A < B at hdesc
+  have hsr : s ≠ r := fun h => hdesc.ne (congrArg (tailMin κ k core) h.symm)
+  let corners :=
+    ((Finset.range (κ.colLen 0 + 1)) ×ˢ (Finset.range (κ.rowLen 0 + 1))).filter
+      fun c => c.1 = κ.colLen c.2 ∧ c.2 = κ.rowLen c.1 ∧ runner k (content c) = r
+  have hcorn (i j : ℕ) :
+      (i, j) ∈ corners ↔ i = κ.colLen j ∧ j = κ.rowLen i ∧ runner k (content (i, j)) = r := by
+    simp only [corners, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+    refine ⟨And.right, fun h => ⟨⟨?_, ?_⟩, h⟩⟩
+    · rw [h.1]
+      exact Nat.lt_succ_of_le (κ.colLen_anti 0 j (Nat.zero_le j))
+    · rw [h.2.1]
+      exact Nat.lt_succ_of_le (κ.rowLen_anti 0 i (Nat.zero_le i))
+  let τ : YoungDiagram :=
+    { cells := κ.cells ∪ corners
+      isLowerSet := by
+        rintro ⟨i', j'⟩ ⟨i, j⟩ ⟨hi, hj⟩ hc
+        rcases Finset.mem_union.mp hc with hc | hc
+        · exact Finset.mem_union.mpr (.inl (κ.up_left_mem hi hj hc))
+        · obtain ⟨hcol, hrow, _⟩ := (hcorn i' j').mp hc
+          rcases lt_or_eq_of_le hi with hi' | rfl
+          · have hc' : (i, j') ∈ κ := YoungDiagram.mem_iff_lt_colLen.mpr (hcol ▸ hi')
+            exact Finset.mem_union.mpr (.inl (κ.up_left_mem le_rfl hj hc'))
+          · rcases lt_or_eq_of_le hj with hj' | rfl
+            · exact Finset.mem_union.mpr (.inl (YoungDiagram.mem_iff_lt_rowLen.mpr (hrow ▸ hj')))
+            · exact Finset.mem_union.mpr (.inr hc) }
+  have hle : κ ≤ τ := fun _ hc => Finset.mem_union.mpr (.inl hc)
+  have hskew (c : ℕ × ℕ) : c ∈ τ.cells \ κ.cells ↔ c ∈ corners := by
+    obtain ⟨i, j⟩ := c
+    constructor
+    · intro h
+      exact (Finset.mem_union.mp (Finset.mem_sdiff.mp h).1).resolve_left
+        (Finset.mem_sdiff.mp h).2
+    · intro h
+      have he := ((hcorn i j).mp h).2.1
+      exact Finset.mem_sdiff.mpr ⟨Finset.mem_union.mpr (.inr h), fun h => by
+        have hh := YoungDiagram.mem_iff_lt_rowLen.mp h
+        omega⟩
+  have hsame (c : ℕ × ℕ) (hc : c ∈ τ.cells \ κ.cells) :
+      content c % (k + 1 : ℤ) = r.val := by
+    obtain ⟨i, j⟩ := c
+    have h := ((hcorn i j).mp ((hskew _).mp hc)).2.2
+    rw [← runner_val, h]
+  let moved (x : ℤ) := ∃ c ∈ τ.cells \ κ.cells, content c = x
+  have packet (x : ℤ) : moved x ↔ runner k x = r ∧ A ≤ x ∧ x - 1 < B := by
+    constructor
+    · rintro ⟨⟨i, j⟩, hc, rfl⟩
+      have hres := ((hcorn i j).mp ((hskew _).mp hc)).2.2
+      have hres' := (runner_pred_iff r _).mpr hres
+      have hb := sameResidue_corner_boundary κ τ k hk r.val hsame hc
+      refine ⟨hres, ?_, ?_⟩
+      · have h := (occupied_iff_tailMin κ k core _).mp ⟨j, hb.2.1⟩
+        rwa [hres] at h
+      · have h := (abacus_not_occupied_iff κ _).mpr ⟨i, hb.1⟩
+        rw [occupied_iff_tailMin κ k core, hres', not_le] at h
+        exact h
+    · rintro ⟨hr, hx, hx'⟩
+      have hs := (runner_pred_iff r x).mpr hr
+      have occupied : Occupied κ x := (occupied_iff_tailMin κ k core _).mpr (hr.symm ▸ hx)
+      have vacant : ¬ Occupied κ (x - 1) := by
+        rw [occupied_iff_tailMin κ k core, hs, not_le]
+        exact hx'
+      obtain ⟨i, j, hi, hj, hc⟩ := corner_of_bead_and_hole κ occupied vacant
+      exact ⟨_, (hskew _).mpr ((hcorn i j).mpr ⟨hi, hj, hc.symm ▸ hr⟩), hc⟩
+  obtain ⟨hremove, hfill⟩ := sameResidue_occupancy_changes κ τ hk hle r.val hsame
+  have hstep (x : ℤ) : runner k (x + (k + 1 : ℤ)) = runner k x := by
+    apply runner_eq_iff.mpr
+    exact Int.add_emod_right _ _
+  have hτr (x : ℤ) (hx : runner k x = r) : Occupied τ x ↔ B + 1 ≤ x := by
+    have ho : Occupied κ x ↔ A ≤ x := by rw [occupied_iff_tailMin κ k core, hx]
+    have hplus : runner k (x + 1) ≠ r := by
+      intro he
+      have hr := (runner_pred_iff r (x + 1)).mpr he
+      rw [add_sub_cancel_right, hx] at hr
+      exact hsr hr.symm
+    have hf : ¬ moved (x + 1) := fun hh => hplus ((packet _).mp hh).1
+    have hd : moved x ↔ A ≤ x ∧ x - 1 < B := by simp [packet, hx]
+    constructor
+    · intro ht
+      have hκ : Occupied κ x := by
+        by_contra hκ
+        exact hf ((hfill x).mpr ⟨hκ, ht⟩)
+      have hlo := ho.mp hκ
+      by_contra! hhi
+      exact ((hremove x).mp (hd.mpr ⟨hlo, by omega⟩)).2 ht
+    · intro hhi
+      by_contra ht
+      have hκ := ho.mpr (show A ≤ x by omega)
+      have hlow := (hd.mp ((hremove x).mpr ⟨hκ, ht⟩)).2
+      omega
+  have hτs (x : ℤ) (hx : runner k x = s) : Occupied τ x ↔ A - 1 ≤ x := by
+    have ho : Occupied κ x ↔ B ≤ x := by rw [occupied_iff_tailMin κ k core, hx]
+    have hnot : ¬ moved x := fun hh => hsr (hx.symm.trans ((packet _).mp hh).1)
+    have hplus : runner k (x + 1) = r := (runner_pred_iff r (x + 1)).mp (by
+      rwa [add_sub_cancel_right])
+    have hd : moved (x + 1) ↔ A ≤ x + 1 ∧ x < B := by
+      simp [packet, hplus]
+    constructor
+    · intro ht
+      by_cases hκ : Occupied κ x
+      · have hlo := ho.mp hκ
+        omega
+      · have hlo := (hd.mp ((hfill x).mpr ⟨hκ, ht⟩)).1
+        omega
+    · intro hlo
+      by_contra ht
+      by_cases hκ : Occupied κ x
+      · exact hnot ((hremove x).mpr ⟨hκ, ht⟩)
+      · have hhi := not_le.mpr (show x < B by
+          exact lt_of_not_ge (mt ho.mpr hκ))
+        exact ht ((hfill x).mp (hd.mpr ⟨by omega, by omega⟩)).2
+  have hτother (x : ℤ) (hr : runner k x ≠ r) (hs : runner k x ≠ s) :
+      Occupied τ x ↔ Occupied κ x := by
+    refine ⟨fun h => ?_, fun h => ?_⟩
+    · by_contra hh
+      have hm := (hfill x).mpr ⟨hh, h⟩
+      have hp := (runner_pred_iff r (x + 1)).mpr ((packet _).mp hm).1
+      rw [add_sub_cancel_right] at hp
+      exact hs hp
+    · by_contra hh
+      exact hr ((packet _).mp ((hremove x).mpr ⟨h, hh⟩)).1
+  have hcore : IsCore k τ := by
+    apply (isCore_iff_abacus_closed τ k).mpr
+    intro x hx
+    by_cases hr : runner k x = r
+    · exact (hτr _ (hstep x ▸ hr)).mpr (by have := (hτr _ hr).mp hx; omega)
+    · by_cases hs : runner k x = s
+      · exact (hτs _ (hstep x ▸ hs)).mpr (by have := (hτs _ hs).mp hx; omega)
+      · exact (hτother _ (hstep x ▸ hr) (hstep x ▸ hs)).mpr
+          ((isCore_iff_abacus_closed κ k).mp core _ ((hτother _ hr hs).mp hx))
+  obtain ⟨c, hc, _⟩ :=
+    (packet A).mpr ⟨tailMin_runner κ core r, le_rfl, by omega⟩
+  exact ⟨τ, hcore, lt_of_le_not_ge hle (fun h => (Finset.mem_sdiff.mp hc).2
+    (h (Finset.mem_sdiff.mp hc).1)), hsame⟩
+
 /-- A weak cover in the paper's core presentation, before rectangle removal. -/
 def WeakCover (m n : Multiplicities k) : Prop :=
   ∃ κ τ : YoungDiagram,
@@ -2354,6 +2543,7 @@ private theorem sameResidue_rawColumnTarget (κ τ : YoungDiagram) (hk : 0 < k)
     {m : Multiplicities k} (hm : boundedRows k κ = rows m) :
     ∃ i : Fin k, columnAddable m i ∧
       boundedRows k τ = rows (rawColumnTarget m i) ∧
+      (((rankedRunner κ k core) i.castSucc).val : ℤ) = residue ∧
       ∃ j : Fin (k + 1), i.castSucc < j ∧
         (rankedRunner κ k core) j =
           runner k (((rankedRunner κ k core i.castSucc).val : ℤ) - 1) ∧
@@ -2361,7 +2551,7 @@ private theorem sameResidue_rawColumnTarget (κ τ : YoungDiagram) (hk : 0 < k)
           (rankedRunner κ k core).trans
             (Equiv.swap (rankedRunner κ k core i.castSucc) (rankedRunner κ k core j)) := by
   classical
-  obtain ⟨r, s, hs, hmin, minima, packet⟩ :=
+  obtain ⟨r, s, hs, hres, hmin, minima, packet⟩ :=
     sameResidue_core_packet κ τ hk core core' hlt residue same
   let e := rankedRunner κ k core
   let a := e.symm r
@@ -2378,7 +2568,9 @@ private theorem sameResidue_rawColumnTarget (κ τ : YoungDiagram) (hk : 0 < k)
   obtain ⟨row, hrow, update⟩ :=
     sameResidue_boundedRow_update κ τ hk core core' hlt residue same hmin minima packet
   obtain ⟨addable, counts⟩ := boundedRows_rawColumnTarget_counts κ τ hm hlt.le i row hrow update
-  refine ⟨i, addable, boundedRows_eq_rows_of_counts τ core' _ counts, b, hi ▸ hab, ?_, ?_⟩
+  refine ⟨i, addable, boundedRows_eq_rows_of_counts τ core' _ counts, ?_, b, hi ▸ hab, ?_, ?_⟩
+  · change ((e i.castSucc).val : ℤ) = residue
+    rw [hi, ha, hres]
   · change e b = runner k ((e i.castSucc).val - 1)
     simpa only [hi, ha, hb] using hs
   · rw [rankedRunner_of_packet κ τ core core' hmin minima]
@@ -2534,7 +2726,7 @@ private theorem labelledMove_of_mem_projectedColumns (m μ : Reduced k) (i : Fin
   obtain ⟨hcol, hred⟩ := Finset.mem_filter.mp h
   obtain ⟨_, hcover⟩ := (Finset.mem_filter.mp hcol).2
   obtain ⟨κ, τ, core, core', hm, hτ, hlt, residue, same⟩ := hcover
-  obtain ⟨col, _, htarget, j, hlt', hadj, hswap⟩ :=
+  obtain ⟨col, _, htarget, _, j, hlt', hadj, hswap⟩ :=
     sameResidue_rawColumnTarget κ τ (Nat.zero_lt_of_lt i.isLt) core core' hlt residue same hm
   have hi : col = i := rawColumnTarget_injective _
     (rows_injective (htarget.symm.trans hτ))
@@ -2552,6 +2744,48 @@ private theorem labelledMove_of_mem_projectedColumns (m μ : Reduced k) (i : Fin
   rw [hj]
   refine ⟨hlt', hpred, ?_⟩
   rw [ht, hs, hswap, residueWord_exchange]
+
+
+/-- A legal labelled edge out of a realized reduced shape yields the native
+cover in the specified column of that shape. -/
+private theorem mem_projectedColumns_of_labelledMove_of_core (m μ : Reduced k) (i : Fin k)
+    (κ : YoungDiagram) (core : IsCore k κ) (hm : boundedRows k κ = rows (liftReduced m))
+    (move : LabelledMove (reducedCycle m) (reducedCycle μ)
+      i.castSucc ((reducedCycle m).symm i.castSucc)) :
+    i ∈ projectedColumns m μ := by
+  classical
+  let e := rankedRunner κ k core
+  let a := i.castSucc
+  let b := (reducedCycle m).symm a
+  have hreduce : reduce (liftReduced m) = m := by
+    funext l
+    exact Fin.ext (Nat.mod_eq_of_lt (m l).isLt)
+  have hcycle : reducedCycle m = (residueWord e).formPerm :=
+    hreduce ▸ reducedCycle_eq_residueWord κ core (liftReduced m) hm
+  have hpred : (residueWord e).formPerm b = a := hcycle ▸ move.2.1
+  rw [residueWord_formPerm_apply, e.symm_apply_eq] at hpred
+  have hres : e b = runner k (((e a).val : ℤ) - 1) := by
+    have h := (runner_pred_iff (e a) (((e b).val : ℤ) + 1)).mpr hpred
+    simpa only [add_sub_cancel_right, runner_of_val] using h
+  have hlt : tailMin κ k core (e a) < tailMin κ k core (e b) := by
+    rw [rankedRunner_spec, rankedRunner_spec]
+    exact (sortedTail κ k core).strictMono move.1
+  obtain ⟨τ, core', hκτ, same⟩ := exists_sameResidue_core_packet κ
+    (Nat.zero_lt_of_lt i.isLt) core (e a) (hres ▸ hlt)
+  obtain ⟨col, hcol, hτ, hrescol, j, hj, hresj, hswap⟩ :=
+    sameResidue_rawColumnTarget κ τ (Nat.zero_lt_of_lt i.isLt)
+      core core' hκτ ((e a).val : ℤ) same hm
+  have hcola : col.castSucc = a := e.injective (Fin.ext (by exact_mod_cast hrescol))
+  have hcoli : col = i := Fin.ext (congrArg (fun n : Fin (k + 1) => n.val) hcola)
+  subst col
+  have hjb : j = b := e.injective (hresj.trans hres.symm)
+  subst j
+  apply Finset.mem_filter.mpr
+  refine ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hcol,
+    ⟨κ, τ, core, core', hm, hτ, hκτ, _, same⟩⟩, ?_⟩
+  apply reducedCycle_injective
+  rw [reducedCycle_eq_residueWord τ core' _ hτ, hswap, residueWord_exchange, ← hcycle]
+  exact move.2.2.symm
 
 /-- The projected probability adds every raw weak cover in the target fibre. -/
 noncomputable def sourceTransition (m μ : Reduced k) : ℚ :=
