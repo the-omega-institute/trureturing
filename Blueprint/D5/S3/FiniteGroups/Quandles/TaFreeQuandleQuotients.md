@@ -148,7 +148,7 @@ Lean statement: `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.result`
 
 *Commentary.*
 
-For every finite type X of cardinality at least four, Free X with its generator map is free among commutative quandles. Both named target operations are nonmedial. There is a surjective quandle homomorphism from Free X to C1 and a surjective quandle homomorphism from Free X to C3. In D(1), zero and the second, third and fourth basis vectors generate the entire table. In D(3), zero and the three coordinate basis vectors generate the entire table. Lean checks the word evaluation for each coordinate tuple. The presentation lift maps any four selected free generators to these values.
+For every finite type X of cardinality at least four, Free X with its generator map is free among commutative quandles. Both named target operations are nonmedial. There is a surjective quandle homomorphism from Free X to C1 and a surjective quandle homomorphism from Free X to C3. In D(1), zero and the second, third and fourth basis vectors generate the entire carrier. In D(3), zero and the three coordinate basis vectors generate the entire carrier. In each model, the action at zero recovers the loop product, and repetitions of axis generators give the desired coordinates. An associator supplies the first coordinate generator of D(1). The presentation lift maps any four selected free generators to the selected values.
 
 ## References
 
