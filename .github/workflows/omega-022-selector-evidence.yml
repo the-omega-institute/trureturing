@@ -1,4 +1,4 @@
-name: Published and source-built OmegaMath inputs
+name: Linux incremental build across stable OmegaMath releases
 on:
   push:
     branches: [diag/omega-022-linux-selector]
@@ -45,13 +45,12 @@ jobs:
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-      - name: Verify the public RC in the host
-        run: make verify-omegamath-release
-      - name: Build from the pinned source and compare the import artifacts
-        run: python3 -B .github/scripts/omega-022-product-input.py
+      - name: Verify incremental compilation across published releases
+        run: python3 -B .github/scripts/omega-022-release-switch.py
       - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
         with:
-          name: stable-commands-inputs
-          path: ${{ runner.temp }}/product-comparison/result.json
+          name: stable-linux-release-switch
+          path: ${{ runner.temp }}/release-switch
           if-no-files-found: error
           retention-days: 3
