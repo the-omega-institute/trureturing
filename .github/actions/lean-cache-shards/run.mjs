@@ -900,16 +900,15 @@ async function saveContinuation() {
 }
 
 async function main() {
-  if (operation === 'omega-consumer' || operation === 'omega-unit-worker') {
+  if (operation === 'omega-unit-worker') {
     // Keep the cache runtime within the registered consumer action's process tree.
-    const command = operation === 'omega-consumer'
-      ? ['tools/scripts/workflow/ci_checks.py', 'unit', 'omega-consumer']
-      : ['tools/scripts/workflow/ci_compute.py', 'run', 'python3', '-B', 'src/D5Checks/unit_worker.py',
-        ...['PLAN', 'ASSIGNMENT', 'RECEIPTS', 'RESULT'].map(name => {
-        const value = process.env['OMEGA_UNIT_' + name];
-        if (!value) throw new Error('missing Omega unit worker input ' + name);
-        return value;
-      })];
+    const inputs = ['PLAN', 'ASSIGNMENT', 'RECEIPTS', 'RESULT'].map(name => {
+      const value = process.env['OMEGA_UNIT_' + name];
+      if (!value) throw new Error('missing Omega unit worker input ' + name);
+      return value;
+    });
+    const command = ['tools/scripts/workflow/ci_compute.py', 'run', 'python3', '-B',
+      'src/D5Checks/unit_worker.py', ...inputs];
     const child = spawn('bash', ['.github/actions/lean-compile-layer/measure.sh', '--compile', 'python3', ...command],
       { cwd: workspace, stdio: 'inherit' });
     const [code, signal] = await once(child, 'exit');

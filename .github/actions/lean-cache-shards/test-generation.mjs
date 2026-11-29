@@ -152,25 +152,26 @@ test('protected dev CI receives its Omega upload receipt before the bytes become
   assert.equal(invoke('module-get', key, { GITHUB_EVENT_NAME: 'pull_request' }, 'restored').status, 5);
 });
 
-test('Omega consumer runs the registered measured command with action runtime and propagates child status', async t => {
+test('Omega unit worker runs the budgeted assignment with action runtime and propagates child status', async t => {
   const { root, env } = await fixture(t);
   const githubEnv = join(root, 'github-env');
   await writeFile(githubEnv, '');
   await writeFile(join(root, 'bin', 'bash'), `#!/usr/bin/env node
 const assert = require('node:assert/strict');
 assert.deepEqual(process.argv.slice(2), ['.github/actions/lean-compile-layer/measure.sh', '--compile',
-  'python3', 'tools/scripts/workflow/ci_checks.py', 'unit', 'omega-consumer']);
+  'python3', 'tools/scripts/workflow/ci_compute.py', 'run', 'python3', '-B', 'src/D5Checks/unit_worker.py',
+  'plan.json', 'assignment.json', 'receipts.json', 'result.json']);
 const env = process.env;
 assert.equal(env.CI, 'true');
 assert.equal(env.LEAN_NUM_THREADS, '1');
-assert.equal(env.OMEGA_SCOPE_FILE, env.RUNNER_TEMP + '/omega-scope.json');
 assert.equal(env.ACTIONS_RUNTIME_TOKEN, 'test-only');
 if (env.TEST_CHILD_STATUS === 'SIGTERM') process.kill(process.pid, 'SIGTERM');
 else process.exitCode = Number(env.TEST_CHILD_STATUS);
 `, { mode: 0o755 });
   const child = status => spawnSync(process.execPath, [action], {
-    cwd: root, encoding: 'utf8', env: { ...env, INPUT_OPERATION: 'omega-consumer', CI: 'true',
-      LEAN_NUM_THREADS: '1', OMEGA_SCOPE_FILE: join(root, 'omega-scope.json'), GITHUB_ENV: githubEnv,
+    cwd: root, encoding: 'utf8', env: { ...env, INPUT_OPERATION: 'omega-unit-worker', CI: 'true',
+      LEAN_NUM_THREADS: '1', OMEGA_UNIT_PLAN: 'plan.json', OMEGA_UNIT_ASSIGNMENT: 'assignment.json',
+      OMEGA_UNIT_RECEIPTS: 'receipts.json', OMEGA_UNIT_RESULT: 'result.json', GITHUB_ENV: githubEnv,
       ACTIONS_RUNTIME_TOKEN: 'test-only', TEST_CHILD_STATUS: status },
   });
   for (const code of [0, 42]) {
