@@ -109,11 +109,9 @@ namespace Spectral
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (P : ℝ[X]) (n : ℕ) (b : ℝ) (s : Finset ℝ)
-    (u v : Fin n → ℝ), P.Monic → P.natDegree = n → b < 0 →
+  Law R := ∀ (P : ℝ[X]) (n : ℕ) (s : Finset ℝ)
+    (u v : Fin n → ℝ), P.Monic → P.natDegree = n →
     R.readout () () s + 2 ≤ n →
-    (∀ k ≤ s.card + 1, ∀ x : ℝ, b < x →
-      0 < ((Polynomial.derivative^[k]) P).eval x) →
     (∀ x ∈ s, 0 < x) → (∀ j, u j < v j) → (∀ j, v j ≤ 0) →
     (∀ i j, i ≠ j → Disjoint (Set.Ioo (u i) (v i)) (Set.Ioo (u j) (v j))) →
     (∀ j, P.eval (u j) * P.eval (v j) < 0) →
@@ -156,16 +154,14 @@ private theorem rejected_law : ¬ arena.Law rejected := by
       norm_num [u, v, Set.mem_Ioo] at hx hy
       linarith [hx.2, hy.1]
     · exact (hij rfl).elim
-  have _nonvacuous := exists_positive_spectral_twin P 2 (-1/2) ∅ u v hpmonic hpdeg
-    (by norm_num) (by simp)
-    (by intro k hk x hx; exact hp k (by norm_num at hk ⊢; omega) x hx)
+  have _nonvacuous := exists_positive_spectral_twin P 2 ∅ u v hpmonic hpdeg (by simp)
     (by simp)
     (by intro j; fin_cases j <;> norm_num [u,v])
     (by intro j; fin_cases j <;> norm_num [v]) hsep
     (by intro j; fin_cases j <;> norm_num [P,u,v])
   obtain ⟨Q, mu, hQmonic, hQdeg, hQne, htrace, _, _, _, hmatch⟩ :=
-    h P 2 (-1/2) {1} u v hpmonic hpdeg (by norm_num)
-      (by norm_num [rejected, realize]) hp (by simp)
+    h P 2 {1} u v hpmonic hpdeg
+      (by norm_num [rejected, realize]) (by simp)
       (by intro j; fin_cases j <;> norm_num [u,v])
       (by intro j; fin_cases j <;> norm_num [v]) hsep
       (by intro j; fin_cases j <;> norm_num [P,u,v])
@@ -221,9 +217,9 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body",
         "domain", "fn", "arg", "fn", "arg"]
-      stateBinder := 3
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false}]}

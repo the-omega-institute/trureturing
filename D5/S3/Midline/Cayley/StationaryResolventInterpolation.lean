@@ -206,14 +206,63 @@ theorem exists_unique_monic_stationary_interpolant (P : ℝ[X]) (b : ℝ) (s : F
   omega
 
 
+private theorem positive_derivatives_of_brackets (P : ℝ[X]) (n : ℕ)
+    (u v : Fin n → ℝ) (hmonic : P.Monic) (hdegree : P.natDegree = n)
+    (hn : 0 < n) (huv : ∀ j, u j < v j) (hv : ∀ j, v j ≤ 0)
+    (hsep : ∀ i j, i ≠ j → Disjoint (Set.Ioo (u i) (v i)) (Set.Ioo (u j) (v j)))
+    (hsign : ∀ j, P.eval (u j) * P.eval (v j) < 0) :
+    ∃ b : ℝ, b < 0 ∧ ∀ k ≤ n, ∀ x : ℝ, b < x →
+      0 < ((Polynomial.derivative^[k]) P).eval x := by
+  classical
+  have hroot (j : Fin n) : ∃ r : ℝ, r ∈ Set.Ioo (u j) (v j) ∧ P.eval r = 0 := by
+    rcases mul_neg_iff.mp (hsign j) with hh | hh
+    · exact intermediate_value_Ioo' (huv j).le P.continuous.continuousOn ⟨hh.2, hh.1⟩
+    · exact intermediate_value_Ioo (huv j).le P.continuous.continuousOn hh
+  choose r hr hrzero using hroot
+  have hrinj : Function.Injective r := by
+    intro i j hij
+    by_contra hne
+    exact Set.disjoint_left.mp (hsep i j hne) (hr i) (by simpa [hij] using hr j)
+  let S : Finset ℝ := Finset.univ.image r
+  have hScard : S.card = n := by
+    dsimp [S]
+    rw [Finset.card_image_of_injective _ hrinj]
+    simp
+  have hSne : S.Nonempty := ⟨r ⟨0, hn⟩, Finset.mem_image.mpr
+    ⟨⟨0, hn⟩, Finset.mem_univ _, rfl⟩⟩
+  have hroots : P.roots = S.val := roots_eq_of_natDegree_le_card_of_ne_zero
+    (by intro x hx; obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hx; exact hrzero j)
+    (by simp only [hdegree, hScard, le_refl]) hmonic.ne_zero
+  have hfactor : P = ∏ a ∈ S, (X - C a) := by
+    have hh := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmonic
+      (by rw [hroots]; simp [hScard, hdegree])
+    rw [hroots, Finset.prod_map_val] at hh
+    exact hh.symm
+  have hb : S.max' hSne < 0 := by
+    obtain ⟨j, _, hj⟩ := Finset.mem_image.mp (Finset.max'_mem S hSne)
+    rw [← hj]
+    exact (hr j).2.trans_le (hv j)
+  refine ⟨S.max' hSne, hb, ?_⟩
+  intro k hk x hx
+  rw [hfactor, iterate_derivative_prod_X_sub_C (by simpa [hScard] using hk)]
+  simp only [eval_mul, eval_natCast, eval_sum, eval_prod]
+  apply mul_pos
+  · exact_mod_cast Nat.factorial_pos k
+  · apply Finset.sum_pos
+    · intro T hT
+      apply Finset.prod_pos
+      intro a ha
+      have haS : a ∈ S := (Finset.mem_powersetCard.mp hT).1 ha
+      simp only [eval_sub, eval_X, eval_C]
+      exact sub_pos.mpr ((Finset.le_max' S a haS).trans_lt hx)
+    · exact Finset.powersetCard_nonempty.mpr (Nat.sub_le _ _)
+
 /-- Negative disjoint sign-changing brackets certify a positive simple
 spectral twin with the same trace coefficient and exactly the prescribed
 nonnegative logarithmic-derivative readings. -/
-theorem exists_positive_spectral_twin (P : ℝ[X]) (n : ℕ) (b : ℝ) (s : Finset ℝ)
+theorem exists_positive_spectral_twin (P : ℝ[X]) (n : ℕ) (s : Finset ℝ)
     (u v : Fin n → ℝ) (hmonic : P.Monic) (hdegree : P.natDegree = n)
-    (hb : b < 0) (hcard : s.card + 2 ≤ n)
-    (hP : ∀ k ≤ s.card + 1, ∀ x : ℝ, b < x →
-      0 < ((Polynomial.derivative^[k]) P).eval x)
+    (hcard : s.card + 2 ≤ n)
     (hs : ∀ x ∈ s, 0 < x) (huv : ∀ j, u j < v j) (hv : ∀ j, v j ≤ 0)
     (hsep : ∀ i j, i ≠ j → Disjoint (Set.Ioo (u i) (v i)) (Set.Ioo (u j) (v j)))
     (hsign : ∀ j, P.eval (u j) * P.eval (v j) < 0) :
@@ -225,6 +274,11 @@ theorem exists_positive_spectral_twin (P : ℝ[X]) (n : ℕ) (b : ℝ) (s : Fins
       ∀ x : ℝ, 0 ≤ x →
         (Q.derivative.eval x / Q.eval x = P.derivative.eval x / P.eval x ↔ x ∈ s) := by
   classical
+  obtain ⟨b, hb, hPfull⟩ := positive_derivatives_of_brackets P n u v hmonic hdegree
+    (by omega) huv hv hsep hsign
+  have hP : ∀ k ≤ s.card + 1, ∀ x : ℝ, b < x →
+      0 < ((Polynomial.derivative^[k]) P).eval x :=
+    fun k hk x hx => hPfull k (by omega) x hx
   obtain ⟨H, hH, _⟩ := exists_unique_monic_stationary_interpolant P b s hP
     (fun x hx => hb.trans (hs x hx))
   let B : Finset ℝ := Finset.univ.image u ∪ Finset.univ.image v
