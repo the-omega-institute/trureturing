@@ -80,7 +80,9 @@ private theorem gram_positive (z : ℂ) (hz : star z * z = 1) : (gram z).PosDef 
     fin_cases i <;> fin_cases j <;>
       simp [gram, cycle, Matrix.mul_apply, Fin.sum_univ_succ,
         Matrix.conjTranspose_apply, Matrix.one_apply, Matrix.smul_apply,
-        RCLike.real_smul_eq_coe_mul, hz] <;> ring
+        RCLike.real_smul_eq_coe_mul] <;>
+      dsimp only [starRingEnd_apply] at * <;> try ring
+    linear_combination -(1/2 : ℂ) * hz
   rw [hf]
   exact Matrix.PosDef.one.add_posSemidef
     ((Matrix.posSemidef_conjTranspose_mul_self (1 - cycle z)).smul (by norm_num))
@@ -89,7 +91,8 @@ private theorem shifted_det (z : ℂ) (t : ℝ) (hz : star z * z = 1) :
     Matrix.det (gram z + (t : ℂ) • 1) =
       ((t : ℂ) + 2)^3 - 3/4 * ((t : ℂ) + 2) - (z + star z)/8 := by
   rw [Matrix.det_fin_three]
-  simp [gram, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply]
+  simp [gram, Matrix.add_apply, Matrix.smul_apply]
+  dsimp only [starRingEnd_apply] at *
   linear_combination -((t : ℂ) + 2)/4 * hz
 
 private theorem trace_resolvent (z : ℂ) (t : ℝ) (hz : star z * z = 1) :
@@ -100,7 +103,8 @@ private theorem trace_resolvent (z : ℂ) (t : ℝ) (hz : star z * z = 1) :
       3 * ((t : ℂ) + 2)^2 - 3/4 := by
     rw [Matrix.adjugate_fin_three]
     simp [Matrix.trace, Fin.sum_univ_succ, gram, Matrix.add_apply,
-      Matrix.smul_apply, Matrix.one_apply]
+      Matrix.smul_apply]
+    dsimp only [starRingEnd_apply] at *
     linear_combination -(1/4 : ℂ) * hz
   rw [resolvent, Matrix.inv_def, Ring.inverse_eq_inv, Matrix.trace_smul, ha,
     shifted_det z t hz]
