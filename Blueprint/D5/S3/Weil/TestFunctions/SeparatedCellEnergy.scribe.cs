@@ -25,7 +25,7 @@ internal sealed class SeparatedCellEnergyDocument : IScribeDocumentDefinition
                         + "full symmetric Dirichlet energy is at least four times the nonnegative part "
                         + "of 1-2e/h, the one-sided radial tail beyond e, and the extended squared mass of f. "
                         + "Negative halfwidth gives empty support and a zero source; for 2e>h the "
-                        + "coefficient is zero. The geometric estimate is effective when 0≤2e<h.")),
+                        + "coefficient is zero. The coefficient is positive exactly when 2e<h.")),
                     Paragraph(Text(
                         "In the geometric range 0≤2e≤h, fix a point in one occupied cell. "
                         + "On either exterior ray, assign every "
