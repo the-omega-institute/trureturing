@@ -132,6 +132,7 @@ def supervise(dispatch, source, maximum, discover, stage, published):
     active = {}
     cooldown = {}
     batch = 0
+    compiler_published = False
     while True:
         if active:
             since = min(v[1] for v in active.values())
@@ -143,7 +144,8 @@ def supervise(dispatch, source, maximum, discover, stage, published):
                     cooldown.update(dict.fromkeys(names, time.monotonic() + wait))
                     del active[identifier]
                     print(f"Report worker {identifier}: {row['conclusion']}; rechecking published modules.", flush=True)
-        if published():
+        compiler_published = compiler_published or published()
+        if compiler_published:
             if not active:
                 print("Pinned compiler index published. Handing off to complete report index and readback.", flush=True)
                 return
