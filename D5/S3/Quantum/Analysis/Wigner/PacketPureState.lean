@@ -29,7 +29,8 @@ private theorem rankOne_diagonal {H : Type*} [NormedAddCommGroup H] [InnerProduc
   rw [rankOne_apply, inner_smul_right, ← inner_conj_symm v w, RCLike.conj_mul]
   norm_cast
 
-private theorem rankOne_trace {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+/-- The trace of a rank-one operator formed from a vector and itself. -/
+theorem rankOne_trace {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (v : H) :
     ∃ h : IsTraceClass (rankOne ℂ v v), trace (rankOne ℂ v v) h = ((‖v‖ ^ 2 : ℝ) : ℂ) := by
   obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ H
@@ -45,7 +46,8 @@ private theorem rankOne_trace {H : Type*} [NormedAddCommGroup H] [InnerProductSp
   simp_rw [rankOne_diagonal]
   exact (Complex.hasSum_ofReal.mpr hs).tsum_eq
 
-private theorem memLp_pureKernel {ψ : ℝ → ℂ} (hψ : MemLp ψ 2 volume) :
+/-- A pure-state kernel is square integrable whenever its wavefunction is square integrable. -/
+theorem memLp_pureKernel {ψ : ℝ → ℂ} (hψ : MemLp ψ 2 volume) :
     MemLp (pureKernel ψ) 2 volume := by
   apply (memLp_two_iff_integrable_sq_norm ?_).mpr
   · have hi := (memLp_two_iff_integrable_sq_norm hψ.aestronglyMeasurable).mp hψ
@@ -54,7 +56,8 @@ private theorem memLp_pureKernel {ψ : ℝ → ℂ} (hψ : MemLp ψ 2 volume) :
   · exact hψ.aestronglyMeasurable.comp_fst.mul
       (Complex.continuous_conj.comp_aestronglyMeasurable hψ.aestronglyMeasurable.comp_snd)
 
-private theorem rankOne_positionKernel {ψ : ℝ → ℂ} {v : Lp ℂ 2 (volume : Measure ℝ)}
+/-- The pure-state kernel of an L² representative acts by the corresponding rank-one map. -/
+theorem rankOne_positionKernel {ψ : ℝ → ℂ} {v : Lp ℂ 2 (volume : Measure ℝ)}
     (hψ : (v : ℝ → ℂ) =ᵐ[volume] ψ) (hK : MemLp (pureKernel ψ) 2 volume) :
     NullConeGravity.integralKernelOp volume (pureKernel ψ) hK = rankOne ℂ v v := by
   ext f : 1
