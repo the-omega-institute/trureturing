@@ -20,7 +20,10 @@ Problem 4.3 (page 13) asks “Determine ddD for lollipops, barbells and tadpoles
 
 Cuts bound the support of a native simple walk, and the consecutive bridge walk with full clique portions attains the bound. A detour different-distance set selects at most one vertex in each nonattachment class. Compression gives an odd-step bridge progression with two optional side labels, restricted by the endpoint exclusions and midpoint closure. Every admissible extension lifts while keeping the selected representatives. This identifies the two sets of maximal orders. The whole bridge supplies a candidate and the arithmetic minimum is attained.
 
+To classify bridge sets with at least two points, shift their indices by one and apply the lollipop progression lemma with path length L+1 and auxiliary clique parameter L+2. The shift preserves cardinality and midpoint closure. Every shifted index is at most L+1, which rules out a mixed collision. Subtract one from the resulting start to recover the bridge progression.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Barbell/DetourDistance.lower_detour_different_distance`
 - Dependency: [D5/S3/Combinatorics/Graph/Barbell/Definitions](Definitions.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Lollipop/DetourDistance](../Lollipop/DetourDistance.md)
