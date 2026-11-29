@@ -14,13 +14,13 @@ internal sealed class CleanHandshakeModelDocument : IScribeDocumentDefinition
         Blocks(
             Node("schedule", "Finite handshake schedule", "Schedule",
                 "A finite simple graph prescribes the unordered player pairs. A schedule has one slot per edge, with a unique slot covering each edge. Each move gives the inside oriented side of each worn glove.", DescribeRole.Definition),
-            Node("transition", "Set-union transition", "Move.Transition",
+            Node("transition", "Set-union transition", "Transition",
                 "Directly touched sides gain the touching player's label. A two-glove move takes the union of the outside labels on both outside sides. Sides outside the move retain their labels. If the two inside sides are opposite sides of the same glove, all of the equations apply simultaneously.", DescribeRole.Definition),
-            Node("trace", "Clean trace", "Schedule.CleanTrace",
+            Node("trace", "Clean trace", "CleanTrace",
                 "Every side starts with the empty set. The labels obey every step equation, and before a direct touch the labels on that side must be a subset of the touching player's singleton.", DescribeRole.Definition),
-            Node("cost", "Used-glove cost", "Schedule.cost",
+            Node("cost", "Used-glove cost", "cost",
                 "Count the physical gloves appearing in the moves, with each glove counted once.", DescribeRole.Definition),
-            Node("touch-owner", "Direct-touch ownership", "Schedule.CleanTrace.touch_unique",
+            Node("touch-owner", "Direct-touch ownership", "touch_unique",
                 "Any two direct touches of one oriented side have the same player. A label added by a direct touch persists and prevents a different player from directly touching that side later.", DescribeRole.Theorem)),
         []));
 

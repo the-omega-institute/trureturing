@@ -1,7 +1,55 @@
 # Byrne–Sherwood–Wilmarth Conjecture 2
 
-For every positive natural number `n`, `complete_glove_number n` states that the least used-glove cost of an exact clean handshake schedule for the complete graph on `n` players is `n - 1`.
+## Abstract
 
-The lower bound uses the endpoint graph on players and a dummy vertex. A first-contact marking in one component and a last-contact marking in another leave two unmarked players when fewer than `n - 1` gloves are used. Their handshake cannot be one-glove, and a two-glove handshake transfers a persistent label across the components through the exact union transition. The upper construction uses one glove on each of the first `n - 1` players, schedules all handshakes among those players first, and then schedules their one-glove handshakes with the last player. The `n = 1` schedule is empty and has cost zero.
+The least used-glove cost on a complete graph with n positive players is n minus one.
 
-Source: Byrne, Sherwood and Wilmarth, *Clean handshake sequences*, arXiv:2610.17602v2, Conjecture 2 and Section 3.3.2.
+**Definition 1.1 (Costs of complete-graph schedules).**
+
+Lean statement: `D5/S3/Combinatorics/CleanHandshake/Complete.completeCosts`
+
+*Formalization.* `D5/S3/Combinatorics/CleanHandshake/Complete.completeCosts` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* John Byrne, Colby Sherwood, Brian Wilmarth (2026). *Clean handshake sequences*. DOI: [10.48550/arXiv.2610.17602](https://doi.org/10.48550/arXiv.2610.17602). URL: <https://arxiv.org/abs/2610.17602v2>.
+
+*Commentary.*
+
+A natural number is a possible cost if some glove type has a schedule of that cost on the complete graph and the schedule has a clean trace.
+
+**Theorem 1.2 (Complete-graph lower bound).**
+
+Lean statement: `D5/S3/Combinatorics/CleanHandshake/Complete.clean_complete_lower_bound`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/CleanHandshake/Complete.clean_complete_lower_bound` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* John Byrne, Colby Sherwood, Brian Wilmarth (2026). *Clean handshake sequences*. DOI: [10.48550/arXiv.2610.17602](https://doi.org/10.48550/arXiv.2610.17602). URL: <https://arxiv.org/abs/2610.17602v2>.
+
+*Commentary.*
+
+Every clean schedule uses at least one fewer glove than there are players. Join the two owners of each used glove, assigning the distinguished vertex to an untouched side. With too few gloves, the component count gives two unmarked players, one for the first-touch marks and one for the last-touch marks. Their prescribed handshake must use two distinct physical gloves because all direct touches of one glove lie in a single component. The union transfers a persistent label from the first component to a side touched later in the second, which contradicts cleanliness.
+
+**Theorem 1.3 (Exact glove number).**
+
+Lean statement: `D5/S3/Combinatorics/CleanHandshake/Complete.complete_glove_number`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/CleanHandshake/Complete.complete_glove_number` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* John Byrne, Colby Sherwood, Brian Wilmarth (2026). *Clean handshake sequences*. DOI: [10.48550/arXiv.2610.17602](https://doi.org/10.48550/arXiv.2610.17602). URL: <https://arxiv.org/abs/2610.17602v2>.
+
+*Commentary.*
+
+For every positive n, the least cost for the complete graph on n players is n minus one. The matching construction gives each player except the last one glove, schedules every pair of those players first, and then schedules their single-glove handshakes with the last player. Each edge is scheduled exactly once. The one-player schedule has no moves and uses zero gloves.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/CleanHandshake/Complete.clean_complete_lower_bound`
+- Truth anchor: `D5/S3/Combinatorics/CleanHandshake/Complete.completeCosts`
+- Truth anchor: `D5/S3/Combinatorics/CleanHandshake/Complete.complete_glove_number`
+- Dependency: [D5/S3/Combinatorics/CleanHandshake/ComponentDeficit](ComponentDeficit.md)
+- Dependency: [D5/S3/Combinatorics/CleanHandshake/Model](Model.md)
