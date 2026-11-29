@@ -28,6 +28,19 @@ class WorkerTests(unittest.TestCase):
             worker.assigned(*paths)
         self.assertFalse(paths[3].exists())
 
+    def test_projection_only_reads_the_foundations_assigned_to_its_unit(self):
+        source = self.directory / "input"
+        (source / "OmegaInit").mkdir(parents=True)
+        for name in ("Core.olean", "Core.olean.private", "Unrelated.olean"):
+            (source / "OmegaInit" / name).write_text(name)
+        target = self.directory / "staging"
+        with patch("host_lake.hosted_foundation") as helper:
+            helper.return_value.PARTS = (".olean", ".olean.private")
+            worker.stage_foundations(source, target, ["OmegaInit.Core"])
+            with self.assertRaisesRegex(FileNotFoundError, "OmegaInit.Missing"):
+                worker.stage_foundations(source, target, ["OmegaInit.Missing"])
+        self.assertEqual(sorted(p.name for p in (target / "OmegaInit").iterdir()), ["Core.olean", "Core.olean.private"])
+
     def test_transfer_checks_bytes_and_binds_all_payloads_to_the_selected_run(self):
         blob = self.directory / "blob"
         blob.write_bytes(b"compiler output")
