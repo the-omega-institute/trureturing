@@ -325,7 +325,7 @@ $\varepsilon=\eta/2$. It would contradict PG13 on that same window.
 The cost signs and exact moment cancellations do not establish this
 lower bound on exterior flux. No favorable prime sign follows from
 convex order of the complete stock measure or from the old upper comparison.
-The independent fixed-source signed finite-head obligation remain unresolved.
+The independent fixed-source signed finite-head obligation remains unresolved.
 
 For historical reuse, the [Erdős--Nicolas benefit](../ArithSums/erdosnicolas1975repartition.md)
 is the existing fixed-linear-price loss. At a nonlinear switch the
@@ -1078,7 +1078,7 @@ The original height occurs once. A coefficient-one comparison would
 still have to pay $L_{p,u}+C_B(Y)+c_p$ from that height, the reserve or
 a proved same-source signed estimate. CR26's strict gap has no fixed
 normalized positive lower bound asserted here. The complete
-coefficient-one condition, CR21/CR23, PG15/J remains unproved.
+coefficient-one condition, CR21/CR23, and PG15/J remain unproved.
 This is an application of the named suppliers, without a new generic
 pressure theorem, literature originality claim or Lean verification.
 
@@ -1535,7 +1535,7 @@ to the archived primary and its historical references. This addition
 only pays its actual CR36 consumer after the explicit strict-endpoint
 and same-clock correspondence; it does not reprove that normal form,
 claim literature originality or supply Lean verification. The
-complete signed head upper estimate, CR21/CR23, PG15/J remains unproved.
+complete signed head upper estimate, CR21/CR23, and PG15/J remain unproved.
 
 ## The prime interval supplier and both competitor costs control actual stock
 
@@ -1710,7 +1710,7 @@ label or tie. No favorable sampling, new source or thinning is used.
 This is a supplier-relative actual arithmetic estimate, without a
 literature-originality or Lean-verification claim. CR44 controls one
 signed prime-error interaction, not the full original integral or its
-finite head; CR21/CR23, PG15/J remains unproved.
+finite head; CR21/CR23 and PG15/J remain unproved.
 
 ## A single core-selected height pays the complete compensation change
 
@@ -1855,7 +1855,7 @@ coefficient, count the source height twice, expend the reserve or
 assume self-tangency of the cores. The named prime interval theorem,
 CHJ supplier and original J4 are directly reused. This is a
 supplier-relative paper application with no originality or Lean claim.
-the complete CR21/CR23 upper estimate and PG15/J remain unproved.
+The complete CR21/CR23 upper estimate and PG15/J remain unproved.
 
 ### A sharper zero-free strip still cannot pay the same-cutoff head
 
@@ -2269,7 +2269,7 @@ cancellation of $e^{i\gamma\log B}$, control the growing family of zero
 frequencies, or bound the amplitude-weighted signed integral in SM5.
 SM1--SM3 pay an actual residence-weight interface using existing
 arithmetic and prime existence; they do not pay the signed upper estimate
-with CR20's required strict margin. CR21/CR23, CR47 remains unproved.
+with CR20's required strict margin. CR21/CR23 and CR47 remain unproved.
 
 ## The retained witness height bounds the actual selected core clocks
 

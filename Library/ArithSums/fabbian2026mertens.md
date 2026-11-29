@@ -468,7 +468,7 @@ The complete original coefficients, actual real parts, both signs,
 all heights and multiplicities return through (VE1), and $r_A$ and
 the strict core remain required. No numerical $c,C$ or finite-clock
 slack has been certified. The signed upper bound for
-$\sqrt A L Z_{\epsilon(A)}(A)$, the complete Robin target remains unproved. The original response and its accepted (NH1)–(NH18)
+$\sqrt A L Z_{\epsilon(A)}(A)$ needed for the complete signed comparison remains unproved. The original response and its accepted (NH1)–(NH18)
 supplier are preserved verbatim in the Nicolas note.
 
 ## The same negative-time prime filter has different absolute budgets on different cuts
@@ -697,7 +697,7 @@ actual real parts, both signs, infinite heights and multiplicities,
 elementary correction and strict core remain unchanged and unproved.
 No bound for the signed main trace in (VE10) or the actual
 $D_a$ lower allowance is obtained. The constants and asymptotic
-starting clocks have not been numerically certified;
+starting clocks have not been numerically certified.
 
 ## A uniform shrinking-time cutoff for the complete signed trace
 

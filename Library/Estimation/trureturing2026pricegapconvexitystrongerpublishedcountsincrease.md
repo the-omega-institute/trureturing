@@ -967,7 +967,8 @@ slice. The full subtraction, all original masks and all multiplicities are retai
 Low dyadic bins below $T_\ast$, low frequencies below $H_{B,X}$, real parts outside
 the chosen band, and zeros failing the all-scale condition remain in the exact
 complement. No assertion of membership, nonempty occupancy or favorable phase is
-inferred from the existence of this estimate. The full signed Robin joint comparison,
+inferred from the existence of this estimate. The full signed Robin joint comparison
+remains unproved.
 
 ## One local isolation scale suffices under the sharper original clock ceiling
 

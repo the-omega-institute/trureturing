@@ -1449,7 +1449,7 @@ Constants and starts may depend on the fixed $\Theta$, $\eta$ and $r$.
 No uniformity at the boundary of LDS2, absolute $o(M)$ recentering error,
 normalized-response ceiling, second compensation credit or signed upper
 on the selected set follows. This application has no host Lean
-verification; Full original-range compensation remains unproved.
+verification. Full original-range compensation remains unproved.
 
 ## The actual total-clock pressure supplies a joint margin without capacity loss
 

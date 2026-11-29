@@ -280,8 +280,6 @@ the selected source, the strict core, or the existing conclusion
 $A>10^{45}$. The asymptotic starting point in (GS2) has not been
 numerically compared with this finite exclusion. A full signed upper
 bound for $Z_\alpha(A)$ with enough strict slack remains required.
-Robin's criterionremain
-unproved by these applications.
 
 ## Reusing the coefficient remainder on a larger finite clock
 

@@ -672,4 +672,4 @@ $T_A\Delta(N_x)=T_Ad_A(N_x)+T_AI_\psi(A)+c_R+o(1)$.
 Neither term on the right has been bounded here sufficiently at that
 scale. No sign of $D_A(N_x)$, $\Delta(N_x)$ or a Robin violation is
 inferred. A joint arithmetic estimate preserving the root reserve
-can still succeed;
+can still succeed.

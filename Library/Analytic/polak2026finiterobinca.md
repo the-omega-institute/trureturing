@@ -1983,8 +1983,8 @@ external density theorem and source-selection hypotheses are unchanged.
 The gain comes from retaining $q=4-a$ inside the density integral,
 not from a new zero-density theorem or an assumption of cancellation.
 
-The full unbounded signed-tail condition at the selected source and
-In particular the growing fixed-$H$ allowance
+The full unbounded signed-tail condition at the selected source remains
+unproved by this argument. In particular the growing fixed-$H$ allowance
 in (X2) is still present; the finite interval cannot be extrapolated
 to all clocks. This is a paper-level application of existing results,
 without a mathematical originality claim or Lean certification.

@@ -766,7 +766,7 @@ established fixed-frequency comparison is reused; smoothness and
 high-frequency suppression do not pay the original residence's
 remaining phase relation. No independent sampling law, positive-
 definite completion, infinite-family cancellation or RH conclusion
-is inferred. The original first-prime bound, full signed upper estimate,
+is inferred. The original first-prime bound and the full signed upper estimate remain unproved.
 
 ## The joint height account forces complete-response occupation at the total clock
 
@@ -1246,7 +1246,7 @@ $u^2$ allowance of order $M_X/\sqrt u$, which is not one fixed
 tolerance across the full retained horizon. Counting exceptional
 centers without their amplitudes therefore leaves the stated gap.
 The finite past is paid jointly with the original subtraction.
-The amplitude-weighted forward-primitive estimate, original signed
+The amplitude-weighted forward-primitive estimate and the original signed
 upper comparison remain unproved.
 
 ## Future visits to the same selected set have a paid compensation bound
@@ -1416,7 +1416,7 @@ VP5 is not proved here. In particular $E_X^\circ$ retains the
 entire unvisited future, not just skipped gaps, and no sign or
 phase balance is assigned to it. This application introduces
 neither an independent sample nor a favorable tie choice or a
-new subsequence. The original strict signed-head estimate,
+new subsequence. The original strict signed-head estimate remains unproved.
 
 ## Actual activation counts pay a class of skipped-gap excursions
 
@@ -1638,7 +1638,7 @@ exterior future would remain in AC5. The missing sufficient estimate
 is still a strict joint upper comparison for this residual occupation
 and the same $V_X^K$ credit, leaving $C_*-\delta$ for fixed positive
 parameters on the original common cofinal sequence. That estimate,
-MT8 remain unproved.
+MT8 remains unproved.
 
 ## The original source clock localizes skipped-gap baselines
 
@@ -1847,7 +1847,7 @@ no estimate for the retained unclassified residuals and no signed
 bound for the exterior $E$. Near $w\asymp X$, even the baseline
 majorant $t_m/\sqrt w$ is of order $M_X$; the same localization bound
 does not pay that term with a vanishing allowance.
-The strict combined supplier BL8, MT8 remain unproved. This application has no Lean/kernel proof.
+The strict combined supplier BL8 and the MT8 estimate remain unproved. This application has no Lean/kernel proof.
 ## Weighted short-interval counts pay more actual gap residuals
 
 Retain the full source, all original windows and ties, $\Theta=1$,
@@ -2404,7 +2404,7 @@ debits, while BV4--BV5 locate the remaining same-source arithmetic
 comparison. To contradict the existing JM4 or applicable JM7 lower
 margin, their complete normalized signed upper still has to lie below
 $R_0-\delta$ or $R_\eta-\delta$ for a fixed $\delta>0$ on the same
-common cofinal original-window sequence. This strict comparison,
+common cofinal original-window sequence. This strict comparison remains unproved.
 
 ## An inventory lower count pays part of the lag without a clock ceiling
 

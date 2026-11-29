@@ -561,7 +561,7 @@ source, precision or cutoff scan/retry.
 This applies the existing projection and PSD Cauchy inequality. No new
 generic theorem, literature novelty or Lean proof is claimed. All
 original common-form, source-energy and physical-error premises remain;
-actual paid/center/full-border/good-block/cofinal positivity, Robin and
+actual paid/center/full-border/good-block/cofinal positivity remains unresolved.
 
 #### Supply a signed raw coordinate from the same cached source
 
@@ -2016,8 +2016,8 @@ producer, its fixtures or a different precision. The new application
 uses only saved scalar inputs and scalar inequalities. It does not
 assert an unseen far inverse-energy upper, comparison-parameter
 eligibility, transfer to the actual target, or actual-center/full-border/
-cofinal positivity and the signed Robin tail; no Lean-proof or
-generic-method novelty is claimed.
+cofinal positivity. The signed Robin tail estimate also remains open for
+this argument. No Lean proof or generic-method novelty is claimed.
 
 
 The [scalar norm consumer, directed fixed-comparison certificate and reproduction entry](https://github.com/the-omega-institute/trureturing-experiments/tree/7e5a0a22485af3938723588bbc78117c81e5caef/docs/reports/weil-c27) retain the source, single application and inherited comparison bindings.
@@ -2349,7 +2349,8 @@ are reused.
 The complete source and directed result are retained at [the immutable experimental commit](https://github.com/the-omega-institute/trureturing-experiments/tree/2d9951b20841ea1c839db256382ce33b1712e79e/docs/reports/weil-c27).
 This is an application of existing block minimization, determinant,
 PSD trace and energy inequalities, without generic novelty or a Lean
-proof. The actual stronger-target sign, retained/cofinal positivity,
+proof. The actual stronger-target sign and retained/cofinal positivity
+remain unresolved.
 
 ### Pay the same family's norm through its source responses
 

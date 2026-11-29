@@ -1248,7 +1248,7 @@ without a separately paid coefficient sum. CQ1--CQ3 are applications of
 the existing actual-source and quadrature suppliers, without a new
 sampling theorem, literature-priority claim or Lean verification.
 No $\Theta<1$, SI1, SC4 or DH1 condition is needed for this transport.
-the original signed comparison remains unproved.
+The original signed comparison remains unproved.
 
 ## The complete compensated sum has a tie-independent continuous account
 

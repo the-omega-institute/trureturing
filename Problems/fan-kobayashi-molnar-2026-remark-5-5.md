@@ -168,12 +168,14 @@ appendix estimate for $E_\kappa(x)$ assumes $\kappa\ge2$, so the layer
 comparison alone does not complete the alternative proof for all
 $\kappa>1$.
 
-Undecided: the optimal all-layer threshold as a function of $\kappa$.
-For the smaller parameters in the source Section 8, the eventual
-inequality in Theorem 6.1 fails at $\kappa=3/2$ by the frozen endpoint
-theorem applied to the frozen proof of RH. The separate Remark 4.16
-dossier records the written deduction for $1<\kappa<3/2$ and the endpoint
-Lean evidence. [Remark 4.16](fan-kobayashi-molnar-2026-remark-4-16.md)
+The optimal all-layer threshold as a function of $\kappa$ remains open.
+
+Section 8 of the source asks about extending the eventual inequality in
+Theorem 6.1 to smaller parameters. At $\kappa=3/2$, the frozen endpoint
+theorem applied to the frozen proof of RH gives strict reversal on every
+sufficiently late prefix least common multiple. For $1<\kappa<3/2$, the
+same violations follow using the source's written Lemma 5.3.
+[Remark 4.16 dossier](fan-kobayashi-molnar-2026-remark-4-16.md)
 
 ## ASSUMED-UNVERIFIED
 

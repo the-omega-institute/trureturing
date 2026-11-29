@@ -680,7 +680,7 @@ the remaining combined $J_\mu^\psi+\mathcal T_\vartheta$ at the same
 source. The full signed response still includes all actual zeros,
 real parts, coefficients and elementary terms. These ordinary
 applications are not new prime-counting theorems or Lean-certified
-results;
+results.
 
 ## A classical positive xi law pays the smoothed response on an unlimited range
 

@@ -991,7 +991,7 @@ geometric certificate are two different unpaid routes. The exact
 dual-kernel reduction, common-weight transmission and Euler endpoint
 estimate do not discharge either certificate at growing degree.
 No local all-critical premise has been removed, no FIB ATOM bridge to
-these complete signed responses has been established, and RH and
+these complete signed responses has been established.
 
 ## Wider analytic room pays the original response at every target node
 

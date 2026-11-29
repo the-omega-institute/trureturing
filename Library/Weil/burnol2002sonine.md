@@ -366,7 +366,7 @@ when its orthogonal complement is tested inside the actual $\mathcal V$.
 Density of ALL finite Gaussian features in W326 cannot be restricted
 to that radical subfamily. This does not give the example a negative
 Weil energy, a global supporting-null equation, or any favorable full
-arithmetic sign. The relevant matched-branch sign estimate, RH and
+arithmetic sign. The relevant matched-branch sign estimate remains unresolved.
 
 ## The selected source pays its radial boundary recovery cost
 

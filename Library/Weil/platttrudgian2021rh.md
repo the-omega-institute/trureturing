@@ -815,7 +815,7 @@ VHP9--VHP10 do not improve VHR1's allowance for the remaining
 positive-multiplier case. They supply the lower-multiplier premise
 needed by such a case's future estimates, up to the displayed height
 tail. They neither establish higher-log regularity nor remove the
-negative allowance in the original complete form. Full RH and strict
+negative allowance in the original complete form.
 
 ## Bootstrap the actual minimizing source before paying its moment loss
 
@@ -1455,7 +1455,7 @@ finite-height weak fifth-order tail is not a global strong fifth
 moment with which to restart the iteration. No limit in $j$ or
 $\eta\downarrow0$ with controlled constants is supplied. Thus the
 positive-multiplier regularity and branch rates in VHB20--VHB21
-remain distinct from a uniform improvement of VHR1. Full RH and
+remain distinct from a uniform improvement of VHR1.
 
 ## Obtain positive Sobolev order from the same global null equation
 
@@ -1675,7 +1675,7 @@ $$
 
 Its resulting exponent $1/\kappa<4$ does not improve VHR1's
 existing $(\log T)^{-4}$ allowance. The positive-order estimate
-and the uniform signed allowance are different conclusions. Full
+and the uniform signed allowance are different conclusions.
 
 ## Control the complete finite physical dilation on that same minimizer
 
@@ -1847,7 +1847,7 @@ norm; the corresponding norm has Hölder exponent $\rho/2$.
 The original moment error costs an additional
 $\lambda^{-1}$ in VHD7. The exponent remains below one, so this
 does not justify differentiating the physical dilation or asserting
-$Q_\lambda(D_aF)=o(a)$. The exponential cost in VHS10 persists;
+$Q_\lambda(D_aF)=o(a)$. The exponential cost in VHS10 persists.
 
 ## Recover the physical moment coordinate before estimating the source error
 

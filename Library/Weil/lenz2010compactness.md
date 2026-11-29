@@ -499,7 +499,7 @@ stated fixed gap. The whole-projector estimate below uses a separate
 bounded commutator and separated-spectra argument for mixtures of
 different eigenvalues. Interior discretization, a complete lower spectral
 certificate and control uniform as $\varepsilon\downarrow0$ remain missing. The radius in (FR) diverges
-with shrinking gap; Threshold accumulation remains unresolved.
+with shrinking gap. Threshold accumulation remains unresolved.
 
 ## Full fixed-gap low-spectral-subspace cutoff
 

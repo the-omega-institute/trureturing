@@ -2445,7 +2445,7 @@ The older unshifted actual-source exclusion is reused, not republished
 as new. All common-form/domain/inverse/legal-elimination/SAME-short,
 unitary/source/lift/comparison and sound full-far/cache premises remain
 conditions. The actual full far completion, actual retained/cofinal
-positivity and Robin tail and Lean verification remain unresolved.
+positivity, the signed Robin tail estimate, and Lean verification remain unresolved.
 
 ### Retain signed source correlations in the infinite principal tail
 

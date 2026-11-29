@@ -1568,7 +1568,7 @@ This is a saved-data application of classical matrix inertia, Schur
 complements, seminorm Cauchy bounds, reverse triangle inequality and
 scalar square completion. It introduces no new generic theorem,
 algorithm, literature novelty or Lean proof. The actual-center sign,
-good-block payment, full-border/cofinal positivity, Robinremain
+good-block payment, and full-border/cofinal positivity remain
 unresolved under the inherited premises.
 
 The single fixed1024-working/640-export application uses no new matrix,
@@ -2511,7 +2511,8 @@ This is a conditional application of the original jet/moment/forward
 certificates, Cauchy, existing common projection and scalar square
 completion. It asserts no generic theorem, novelty or Lean proof.
 The actual-form/domain, common-source/lift and physical error premises
-remain. Actual-center/full-border/good-block/cofinal positivity,
+remain. Actual-center/full-border/good-block/cofinal positivity remains
+unresolved.
 
 ### Retain both source responses in the same indefinite plane
 

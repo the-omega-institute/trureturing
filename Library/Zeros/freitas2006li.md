@@ -209,4 +209,4 @@ that the total $K_j^A$ is nonpositive or that all joint information
 in the $\tau=2$ data is insufficient. The remaining task is a signed
 bound on the actual common sequence in TL3, strong enough for the
 original probes. The approximation bound supplies no such bound.
-Robin, endpoint half-variance remains unresolved.
+The endpoint half-variance bound remains unresolved.

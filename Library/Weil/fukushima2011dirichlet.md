@@ -817,8 +817,8 @@ finite matrix signs or RH assumption.
 This excludes that sufficient pointwise gradient route at rate
 $e^{-t}$. It excludes neither a weaker gradient estimate nor an
 integrated or directly estimated global half-bound. The [accepted conditional $921/2000=0.4605$ lower bound](https://github.com/the-omega-institute/trureturing-experiments/blob/e5c5d8bf2b157e5c94af05ba724e18f4131b4c88/docs/reports/theta-mixed-matrix/target-correction.md#reuse-the-positive-blocks-when-a-requested-gap-test-fails)
-Remains reusable, while positivity on
-the complete critical quotient, the one-half bound remain unresolved. No precise smaller optimal curvature constant is
+remains reusable. Positivity on the complete critical quotient and the
+one-half bound remain unresolved. No precise smaller optimal curvature constant is
 asserted.
 
 

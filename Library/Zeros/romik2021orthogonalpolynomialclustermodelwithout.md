@@ -306,7 +306,8 @@ extractions and the entire remote source circle. The interval and
 cluster spread must also be small enough for a useful quadratic
 remainder; the displayed exponential is not automatically small on
 the whole disc. A uniform real-cluster premise, sufficient bounds
-through the unpaid moving real-node band, numerical constants, RH and
+through the unpaid moving real-node band, and numerical constants remain
+unresolved.
 
 ### Extract all four errors from the same undifferentiated source remainder
 
@@ -2321,7 +2322,7 @@ $J'(t)G(t)$ or the evolving exterior divisor of a heat flow. The
 unpaid task is the joint finite extraction of that same $A$ and $Q$,
 with all growing-multiplicity coupling terms retained. The local
 critical-line premise also remains conditional. Original-source
-all-node signs remains unresolved.
+all-node signs remain unresolved.
 
 ## Complete exterior dual responses and the exact coupled recurrence
 

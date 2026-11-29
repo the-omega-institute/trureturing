@@ -361,7 +361,7 @@ supplied. The passage from $L^2$ to form
 estimates uses (LG), (UC), (AF) and the form-valued (HS).
 A complete lower spectral certificate and control uniform as
 $\varepsilon\downarrow0$ remain missing. These model deductions are
-paper-level and have no new Lean certification or originality claim;
+paper-level and have no new Lean certification or originality claim.
 
 ## Explicit translated kernels and the legal FIB mesh
 
@@ -568,7 +568,7 @@ $\varepsilon\downarrow0$, or a separate uniform theorem, is still
 needed to exclude every nonconstant spectral value below one-half.
 The bounds do not establish computational feasibility. These explicit
 model transfers are paper-level, without new Lean certification or an
-originality claim;
+originality claim.
 
 ## Directed assembly for the actual mixed theta matrix
 

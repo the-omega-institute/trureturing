@@ -714,7 +714,7 @@ height $H_c$, including unverified off-line zeros and their
 multiplicities; no positivity or polynomial lower bound for that head
 has been acquired. With a fixed verified height instead, the allowance
 retains its factor $e^{c/(2H^2)}$ and supplies no cofinal polynomial
-budget. The original head probes, CS29 remain unresolved.
+budget. The original head probes and CS29 remain unresolved.
 
 ## The actual high-zero Fibonacci block carries a positive budget
 
@@ -1027,7 +1027,8 @@ No lower bound for $K_j^{\rm head}(h_c)$ has been acquired.
 It contains every actual zero through $h_c$, including any
 unverified off-line zeros; finite verification does not verify
 this unbounded head. CS29's original weak signed probes, full
-Li/Schur positivity, the same-source Robin strict upper,
+Li/Schur positivity, and the same-source Robin strict upper estimate
+remain unresolved for this method.
 
 ## The complete descended tail has the classical Li main term
 
@@ -1178,8 +1179,8 @@ $$
  \quad} \tag{DLM8}
 $$
 No sign or polynomial bound for this finite but growing signed
-low-radius defect has been obtained. The original CS29 probes,
-complete Li/Schur positivity remain unproved. No Lean certification, numerical starting value,
+low-radius defect has been obtained. The original CS29 probes and the direct Li/Schur positivity argument
+remain incomplete. No Lean certification, numerical starting value,
 new verified height or literature-priority claim is made.
 
 ## A finite verified head pays the entire Fibonacci–Li matrix

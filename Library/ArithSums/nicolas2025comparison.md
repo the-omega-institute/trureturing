@@ -982,8 +982,7 @@ all-strip identity is a sufficient universal matching requirement,
 not a necessary condition for every use of the weighted theorem.
 
 No estimate for the original signed $I_\psi(A)$ follows. Condition
-(G9), at the same selected integer and with the full tail remains
-unproved.
+(G9) remains unproved at the same selected integer with the full tail.
 
 ## Exact signed scale transport and the cost of its large-scale tail
 
@@ -1170,7 +1169,7 @@ complement. A cancellation-sensitive integrated remainder, a
 different large-scale error estimate, or matching only on the actual
 zero set could change the conclusion. No such supplier is established
 here. The original infinite $I_\psi(A)$ tail, same selected integer,
-and sufficient condition (G9) remain unchanged and unproved;
+and sufficient condition (G9) remain unproved.
 
 ## A finite first absolute moment controls a scale complement
 
@@ -1812,7 +1811,7 @@ The calculation identifies a remainder that any such finite exact
 replacement would otherwise omit. Controlling its signed sum, or
 constructing a different reconstruction with a uniform remainder at
 the same selected integer, remains necessary. Condition (G9), its full
-infinite tail and the strict core remain unchanged and unproved;
+infinite tail and the strict core remain unproved.
 
 ### The discrepancy also survives real conjugate pairing
 
@@ -2666,7 +2665,7 @@ a broader Gaussian window with a vanishing transport cost; it does
 not certify that cost numerically at $A>10^{36}$, control the remaining
 signed response, verify a new zero height, or turn the selected global
 maximizer into the least counterexample. All inputs are reused
-paper-level interfaces without Lean certification;
+paper-level interfaces without Lean certification.
 
 ## Related research notes
 

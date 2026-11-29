@@ -641,7 +641,7 @@ At a collision $a=0=\int P_n\,d\mu$, the scalar inequality is automatic;
 the separate required equality is $D_N+\mathcal R_N=b=0$.
 Neither the explicit absolute bound nor the endpoint cancellation supplies
 that equality or multiplicity propagation. These source-specific error
-applications are ordinary analysis, with no Lean or originality claim;
+applications are ordinary analysis, with no Lean or originality claim.
 
 ## A parameter-adapted direction for the correlated residual
 
@@ -789,7 +789,7 @@ that every node has the favorable orientation is made. At $a=0$, the
 scalar inequality still does not supply $D_N+\mathcal R_N=b=0$ or
 multiplicity propagation. This is a source-specific localization
 application of the classical suppliers, with no literature novelty or
-Lean proof claim;
+Lean proof claim.
 
 ## A single cutoff on a restricted source-parameter band
 

@@ -103,6 +103,6 @@ each zero of the degree-one infinite tail by absolute value.
 The pointwise theorem supplies no favorable sign for the corresponding
 joint finite head, no free payment of $K(A)-\psi(A)$, and no common
 cutoff chosen independently of the sources. The original actual
-complete-head condition CR23, PG15/J remains unproved. The
+complete-head condition CR23 and PG15/J remain unproved. The
 application is supplier-relative, without a literature-originality
 claim or a new generic explicit-formula theorem.

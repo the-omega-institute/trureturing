@@ -707,8 +707,7 @@ $I_\psi(\log N)$. The earlier XA criterion and the later relaxed
 infinitude statement are reused without reconstructing their proofs.
 The same selected integer, actual zero real parts and multiplicities,
 all heights, explicit-formula terms and strict Robin core remain
-unchanged. This source application is not Lean
-verified and claims no mathematical originality.
+unchanged. This source application is not Lean-verified and claims no mathematical originality.
 
 ## Positive psi points supply a strict actual CA increase
 
@@ -961,7 +960,7 @@ No bound in (S4) follows from those endpoint identities. The added
 interface is joint selection of proper GA1 regular sources with the
 same quantified excess, not a proof that every member of
 $\mathscr S_*$ is GA1. The full signed estimate remains unproved.
-this application is not Lean certified and claims no mathematical
+This application is not Lean certified and claims no mathematical
 originality.
 
 The [existing Johnston weighted-sign theorem](../Analytic/johnston2022average.md#direct-transport-to-the-existing-robin-kernel)
@@ -1530,7 +1529,8 @@ $$
 $$
 
 The complete original improper integral and all its prime-power and
-endpoint terms are retained. The independent signed lower bound (S4),
+endpoint terms are retained. The independent signed lower bound (S4)
+remains unproved.
 
 ## Reuse the cone-envelope minimum at the selected source
 

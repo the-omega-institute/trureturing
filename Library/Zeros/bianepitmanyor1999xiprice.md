@@ -25,7 +25,7 @@ here. The application below uses inverse normalization instead, with
 KTO's existing observation kernel. It supplies a sign for the actual
 occupied layers, rather than positivity of a signed measure or a new
 prime-distribution estimate. No literature priority or Lean certification
-is claimed remains unresolved.
+is claimed.
 
 [Classical RH and strict Robin for every integer above 5040](alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
 
@@ -758,7 +758,7 @@ The logarithmic remainder in IPX32--IPX33 and the unconditional
 prime-quadrature allowance do not supply that one-sided precision.
 A larger positive residual is favorable: no two-sided smallness of
 the actual difference is required or claimed. The joint bound
-IPX34, a certified numerical starting scale, full strict Robin and
+IPX34 and a certified numerical starting scale remain unproved.
 IPX26--IPX33 are paper-level applications of
 the cited source and existing arithmetic estimates, without Lean
 certification or a literature-priority claim.

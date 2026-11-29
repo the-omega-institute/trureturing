@@ -821,7 +821,8 @@ or the signed joint form. It does not rule out further signed arithmetic
 information, exact endpoint cancellation or a different representation.
 What remains unpaid is an estimate of the actual same-source middle
 with both endpoints, sufficient for CS29 or another valid RH route.
-Robin, the complete joint estimate and endpoint half-variance remain unresolved; no new Lean certification is asserted.
+The complete same-source joint estimate and endpoint half-variance remain
+unresolved. This estimate has no new Lean certification.
 
 ## CS12. A positive-data representation with a signed inversion
 
@@ -841,7 +842,7 @@ signed binomial weights: the coefficient matrix already at index
 $m=a<b<c$ is indefinite. Thus no termwise positivity transport is
 supplied. The same-source weighted sum retains the original unresolved
 sign problem; positivity of the whole transferred matrix is not
-asserted. The CS29 targets, endpoint half-variance remains unproved. The source identities and estimates are directly reused.
+asserted. The CS29 targets and endpoint half-variance remain unproved. The source identities and estimates are directly reused.
 the growing-parameter transfer is a paper application without Lean
 certification, numerical execution or a literature-priority claim.
 
@@ -1088,5 +1089,5 @@ EB5 is an effective approximation with the stated constants for every
 adjacent positive Fibonacci triple $c\ge10^{24}$; its error is
 $O(c^{3/4}(\log c)^{-3/4})$. EB8 additionally gives a finite sign for
 the original arithmetic middle, with CS28's unchanged source, cutoffs
-and full $h^*$. Cofinal positivity, an all-integer Robin interval beyond
-the existing results remain unresolved.
+and full $h^*$. The finite-matrix argument still needs cofinal positivity
+and an independent same-source estimate for the full CS29 target.

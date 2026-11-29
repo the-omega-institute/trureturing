@@ -2762,9 +2762,8 @@ summed under the one original fixed/polylog aggregate budget; they
 cannot enter an unspecified constant. A physical squarefree-row subset
 may be restricted after a complete positive energy bound, not by
 monotonicity of a signed nonexceptional or exceptional component.
-The actual same-beta signed contraction, signed Robin restoration and
-No Lean, source-major-proof or priority certification
-is made.
+The actual same-beta signed contraction and signed Robin restoration
+remain open. No Lean, source-major-proof or priority certification is made.
 
 ## Exact frequency residue and the averaged coupled theta
 
@@ -2985,4 +2984,5 @@ sixth-power repetitions, independent physical-row and column scales,
 one original coupled envelope and the weighted large-shell tail.
 The source-conditional raw $U^\kappa$, $D^{-2}$-restored $U^{B_*}$
 endpoint has zero strict C68 reserve; the exceptional original-W0
-principal scalar, other branches and full C68/J40/C51–C76 remain in this note.
+principal scalar, other branches, and full C68 and J40 remain open.
+This note retains C51–C76.
