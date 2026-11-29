@@ -83,7 +83,11 @@ The utility classification is `none`. The result's axiom closure is
 The Reg mirror models the full law with the Euler-totient family as the
 selected readout. Its bridge uses the original totient, and replacing the
 family by the constant zero violates the altered law at $n=2$, $k=1$.
-The actual family differs at inputs $2$ and $3$.
+The actual family differs at inputs $2$ and $3$. A constant-three family
+also violates the altered law at $n=2$, $k=1$. Both Dedekind's psi and the
+divisor sum are $3$ at $n=2$. The left quotient is $3$ with denominator
+$27$, and the right quotient is $55/9$.
+[Positive-denominator intervention](https://github.com/the-omega-institute/trureturing/pull/35053)
 
 The local compiled binding for `DimitrovPartFourC1.result` is
 `declared_validated` against the current source, with a source-equivalence
