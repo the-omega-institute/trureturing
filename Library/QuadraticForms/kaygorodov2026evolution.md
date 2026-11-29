@@ -41,7 +41,9 @@ sharp maximum, attainment or an exclusive extremizer classification.
 - URL: https://arxiv.org/abs/2610.22248v1
 - Text: https://arxiv.org/html/2610.22248v1
 - Locations: Theorem 4; section 2.1.6 and Remark 19; section 2.3, Conjecture 3;
-  Question 33 for the point-group sequence onto the permutation image.
+  Question 33 for the point-group sequence onto the permutation image and
+  Question 42 for evolution-envelope existence, attainment, uniqueness and
+  infinite-dimensional extension.
 
 The group-scheme sequence in equation (2) has no terminal surjectivity claim
 onto the full graph automorphism group. The formal model uses the actual image
