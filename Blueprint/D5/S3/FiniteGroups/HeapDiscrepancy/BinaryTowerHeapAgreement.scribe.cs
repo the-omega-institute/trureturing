@@ -15,17 +15,17 @@ internal sealed class BinaryTowerHeapAgreementDocument : IScribeDocumentDefiniti
                 "of its three relabeled words. Adjacent labelings are compatible when discarding " +
                 "the high bit commutes with relabeling.")),
             Describe.Lean(DescribeId.Create("binary-heap-adjacent"),
-                DeclarationHandle.Create(Module + ".agreementCount_succ_le_six"),
-                H("Sixfold bound for successive lifts"), StatementSource.WithoutFormula(),
+                DeclarationHandle.Create(Module + ".agreementCount_succ_bounds"),
+                H("Two-sided growth for successive lifts"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("At widths m, m+1 and m+2 assume both adjacent compatibilities " +
-                    "and injectivity at the top. A preimage of a lifted word projects to a preimage at the " +
-                    "middle width, so the finite middle map is also injective. The count at width m+2 is at most six " +
-                    "times that at m+1, including the step from one to two bits. The first lift makes " +
-                    "all eight middle-bit triples agree together or fail together. At the next lift " +
-                    "the signed carry can agree with an affine Boolean function at at most six of " +
-                    "the eight middle-bit triples. The three new input bits are free. Constant-zero " +
-                    "labelings preserve every triple and have successive count ratio eight."))),
+                Blocks(Paragraph(Text("At widths m, m+1 and m+2 assume both adjacent compatibilities. " +
+                    "Each of the two lifts sends the two words over any fixed lower word to distinct images. " +
+                    "The count at width m+2 lies between two and six times the middle count. " +
+                    "In a block that agrees at width m+1, the next lift compares the parity of the outgoing signed carry " +
+                    "with an affine Boolean function. Exactly two, four or six of the eight middle-bit triples pass. " +
+                    "Each gives eight free choices for the newest input bits. Clearing the lowest bit at widths one, " +
+                    "two and three gives compatible maps that separate the two words on each of the two lifts " +
+                    "although none of the three maps is injective. Constant-zero maps give the successive ratio eight."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("binary-heap-prefix"),
                 DeclarationHandle.Create(Module + ".agreementCount_prefix_le"),
@@ -34,7 +34,8 @@ internal sealed class BinaryTowerHeapAgreementDocument : IScribeDocumentDefiniti
                 Blocks(Paragraph(Text("Choose labelings at each width from zero through " +
                     "m+1, compatible on every adjacent pair and injective at the terminal width. At width m+1 at most 8 times 6 to the " +
                     "power m ordered triples agree. Each permutation at width one preserves all " +
-                    "eight triples. Iterating the adjacent inequality needs only this finite prefix."))),
+                    "eight triples. A preimage of a lifted word projects to a preimage at the preceding width. " +
+                    "Thus terminal injectivity descends the finite prefix and supplies the separation on every lift."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("binary-heap-digits"),
                 DeclarationHandle.Create(Module + ".agreementCount_digits"),
@@ -52,9 +53,12 @@ internal sealed class BinaryTowerHeapAgreementDocument : IScribeDocumentDefiniti
                 "ordinary digits at width five. The first square commutes, but the last two counts " +
                 "are 1600 and 10368.")),
             Paragraph(Text("The finite-tower optimum applies to relabelings respecting every low-bit " +
-                "quotient. The unrestricted optimum for arbitrary bijections in orders 32 and higher " +
-                "remains open. The book derives the two-bit count before stating the adjacent " +
+                "quotient. The manuscript leaves the optimum among unrestricted bijections at orders 32 " +
+                "and above undetermined. [Order-sixteen calculation and scope](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7251271592) " +
+                "It derives the two-bit count before stating the adjacent " +
                 "inequality, the finite-prefix bound and the sharp digit count. " +
+                "[Two-sided adjacent estimate](https://github.com/the-omega-institute/trureturing/issues/35760#issuecomment-7253028061) " +
+                "[Bilingual two-sided application](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7253043960) " +
                 "[Carry calculation and manuscript application](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7251694396)"))),
         []));
 }

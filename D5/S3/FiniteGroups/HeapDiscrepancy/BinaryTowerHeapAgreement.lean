@@ -39,6 +39,15 @@ open BitVec Finset
     (Q : BitVec (m + 1) → BitVec (m + 1)) : Prop :=
   ∀ x, (Q x).setWidth m = q (x.setWidth m)
 
+/-- Each pair of words with the same lower bits has distinct images. -/
+@[expose] def SeparatesFibers {m : ℕ} (Q : BitVec (m + 1) → BitVec (m + 1)) : Prop :=
+  ∀ x : BitVec m, Q (cons true x) ≠ Q (cons false x)
+
+private theorem separatesFibers_of_injective {m : ℕ} {Q : BitVec (m + 1) → BitVec (m + 1)}
+    (hQ : Function.Injective Q) : SeparatesFibers Q := by
+  intro x he
+  simpa using congrArg BitVec.msb (hQ he)
+
 private abbrev Triples (α : Type) := α × α × α
 
 private noncomputable def satisfying {α : Type} [Fintype α] (P : α → Prop) : Finset α :=
@@ -200,7 +209,7 @@ private def fiberSwitch {m : ℕ} (Q : BitVec (m + 1) → BitVec (m + 1)) (x : B
 
 private theorem map_cons {m : ℕ} {q : BitVec m → BitVec m}
     {Q : BitVec (m + 1) → BitVec (m + 1)}
-    (h : Compatible q Q) (hQ : Function.Injective Q) (x : BitVec m) (a : Bool) :
+    (h : Compatible q Q) (hQ : SeparatesFibers Q) (x : BitVec m) (a : Bool) :
     Q (cons a x) = cons (a ^^ fiberSwitch Q x) (q x) := by
   have hl (b : Bool) : (Q (cons b x)).setWidth m = q x := by
     simpa only [BitVec.setWidth_cons] using h (cons b x)
@@ -209,7 +218,7 @@ private theorem map_cons {m : ℕ} {q : BitVec m → BitVec m}
     have he' : Q (cons true x) = Q (cons false x) := by
       rw [← BitVec.cons_msb_setWidth (Q (cons true x)),
         ← BitVec.cons_msb_setWidth (Q (cons false x)), hl true, hl false, he]
-    simpa using congrArg BitVec.msb (hQ he')
+    exact hQ x he'
   rw [← BitVec.cons_msb_setWidth (Q (cons a x)), hl a, cons_eq_iff]
   refine ⟨?_, rfl⟩
   cases a
@@ -245,7 +254,7 @@ private def switchXor {m : ℕ} (f : BitVec m → Bool) (t : Triples (BitVec m))
 -- Each of the three highest input bits occurs on both sides of the XOR comparison.
 private theorem agree_cons {m : ℕ} {q : BitVec m → BitVec m}
     {Q : BitVec (m + 1) → BitVec (m + 1)}
-    (h : Compatible q Q) (hQ : Function.Injective Q) (t : Triples (BitVec m)) (w : Triples Bool) :
+    (h : Compatible q Q) (hQ : SeparatesFibers Q) (t : Triples (BitVec m)) (w : Triples Bool) :
     agrees Q (extendTriple t w) ↔ agrees q t ∧
       parity (signedCarry t.1 t.2.1 t.2.2) = switchXor (fiberSwitch Q) t := by
   obtain ⟨x, y, z⟩ := t
@@ -293,7 +302,7 @@ private noncomputable def fiberCount {m : ℕ} (Q : BitVec (m + 1) → BitVec (m
 
 private theorem fiberCount_eq {m : ℕ} {q : BitVec m → BitVec m}
     {Q : BitVec (m + 1) → BitVec (m + 1)}
-    (h : Compatible q Q) (hQ : Function.Injective Q) (t : Triples (BitVec m)) :
+    (h : Compatible q Q) (hQ : SeparatesFibers Q) (t : Triples (BitVec m)) :
     fiberCount Q t = if agrees q t ∧ highAgrees Q t then 8 else 0 := by
   exact (count_congr (Equiv.refl _) (fun w => agree_cons h hQ t w)).trans
     (count_constant_bool _)
@@ -310,8 +319,8 @@ private def carryBit (k : ℤ) (w : Triples Bool) : Bool :=
   parity (step k w.1 w.2.1 w.2.2 / 2)
 
 -- Check the sixteen affine functions on three bits for each of the three incoming carries.
-private theorem carry_affine_bound (k : ℤ) (hk : -1 ≤ k ∧ k ≤ 1) (i j l n : Bool) :
-    count (fun w => carryBit k w = affine i j l n w) ≤ 6 := by
+private theorem carry_affine_counts (k : ℤ) (hk : -1 ≤ k ∧ k ≤ 1) (i j l n : Bool) :
+    count (fun w => carryBit k w = affine i j l n w) ∈ ({2, 4, 6} : Finset ℕ) := by
   rw [count_eq_filter]
   have hk' : k = -1 ∨ k = 0 ∨ k = 1 := by omega
   rcases hk' with rfl | rfl | rfl <;> cases i <;> cases j <;> cases l <;> cases n <;> decide
@@ -341,9 +350,9 @@ private theorem xor_four_switches_affine (f g h j : Bool → Bool) (p : Bool) :
   let : Std.Associative Bool.xor := ⟨Bool.xor_assoc⟩
   ac_rfl
 
-private theorem highAgreement_block_bound {m : ℕ}
+private theorem highAgreement_block_counts {m : ℕ}
     (Q : BitVec (m + 2) → BitVec (m + 2)) (t : Triples (BitVec m)) :
-    count (fun w => highAgrees Q (extendTriple t w)) ≤ 6 := by
+    count (fun w => highAgrees Q (extendTriple t w)) ∈ ({2, 4, 6} : Finset ℕ) := by
   obtain ⟨x, y, z⟩ := t
   let v := x - y + z
   let k := signedCarry x y z
@@ -356,7 +365,8 @@ private theorem highAgreement_block_bound {m : ℕ}
       simp only [Equiv.refl_apply, highAgrees, extendTriple, signedCarry_cons, switchXor, heap_cons,
         parity_step, carryBit]
       exact iff_of_eq (congrArg (fun w => (parity (step k a b c / 2) = w)) (h (a, b, c))))
-  exact hc.le.trans (carry_affine_bound k (signedCarry_range x y z) i₀ i₁ i₂ i₃)
+  rw [hc]
+  exact carry_affine_counts k (signedCarry_range x y z) i₀ i₁ i₂ i₃
 
 private theorem sum_eight_ite (P : Triples Bool → Prop) [DecidablePred P] :
     (∑ w : Triples Bool, if P w then 8 else 0) = 8 * count P := by
@@ -368,8 +378,8 @@ private theorem sum_eight_ite (P : Triples Bool → Prop) [DecidablePred P] :
 -- An agreeing middle triple contributes all eight choices of the newest bits, or zero.
 private theorem sum_fiberCount_block {m : ℕ} {q : BitVec m → BitVec m}
     {Q : BitVec (m + 1) → BitVec (m + 1)} {R : BitVec (m + 2) → BitVec (m + 2)}
-    (h : Compatible q Q) (hQ : Function.Injective Q)
-    (h' : Compatible Q R) (hR : Function.Injective R) (t : Triples (BitVec m)) :
+    (h : Compatible q Q) (hQ : SeparatesFibers Q)
+    (h' : Compatible Q R) (hR : SeparatesFibers R) (t : Triples (BitVec m)) :
     (∑ w : Triples Bool, fiberCount R (extendTriple t w)) =
       if agrees q t ∧ highAgrees Q t
         then 8 * count (fun w => highAgrees R (extendTriple t w))
@@ -394,24 +404,27 @@ private theorem injective_of_compatible_lift {m : ℕ} {q : BitVec m → BitVec 
   obtain ⟨x, hx⟩ := Finite.surjective_of_injective hQ (cons false y)
   exact ⟨x.setWidth m, by simpa [hx] using (h x).symm⟩
 
-/-- Two compatible lifts with an injective top map give a factor of at most six
-from level `m + 1` to level `m + 2`. -/
-theorem agreementCount_succ_le_six {m : ℕ} {q : BitVec m → BitVec m}
+/-- On two adjacent compatible, fiber-separating lifts, each middle agreement
+contributes between two and six top agreements on average. -/
+theorem agreementCount_succ_bounds {m : ℕ} {q : BitVec m → BitVec m}
     {Q : BitVec (m + 1) → BitVec (m + 1)} {R : BitVec (m + 2) → BitVec (m + 2)}
-    (h : Compatible q Q) (h' : Compatible Q R) (hR : Function.Injective R) :
-    agreementCount R ≤ 6 * agreementCount Q := by
-  have hQ := injective_of_compatible_lift h' hR
+    (h : Compatible q Q) (h' : Compatible Q R) (hQ : SeparatesFibers Q)
+    (hR : SeparatesFibers R) :
+    agreementCount R ∈ Set.Icc (2 * agreementCount Q) (6 * agreementCount Q) := by
+  have block (t : Triples (BitVec m)) :
+      (∑ w : Triples Bool, fiberCount R (extendTriple t w)) ∈
+        Set.Icc (2 * fiberCount Q t) (6 * fiberCount Q t) := by
+    rw [sum_fiberCount_block h hQ h' hR, fiberCount_eq h hQ]
+    by_cases ht : agrees q t ∧ highAgrees Q t
+    · simp only [ite_eq_left ht, Set.mem_Icc]
+      have hb := highAgreement_block_counts R t
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hb
+      omega
+    · simp [ht]
   rw [agreementCount_sum R, agreementCount_sum Q]
-  change (∑ t, fiberCount R t) ≤ 6 * ∑ t, fiberCount Q t
-  rw [sum_extend (fiberCount R), Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro t _
-  rw [sum_fiberCount_block h hQ h' hR, fiberCount_eq h hQ]
-  by_cases ht : agrees q t ∧ highAgrees Q t
-  · simp only [ite_eq_left ht]
-    have hb := highAgreement_block_bound R t
-    omega
-  · simp [ht]
+  change (∑ t, fiberCount R t) ∈ Set.Icc (2 * ∑ t, fiberCount Q t) (6 * ∑ t, fiberCount Q t)
+  rw [sum_extend (fiberCount R), Finset.mul_sum, Finset.mul_sum]
+  exact ⟨Finset.sum_le_sum fun t _ => (block t).1, Finset.sum_le_sum fun t _ => (block t).2⟩
 
 private theorem signedCarry_zero_width (t : Triples (BitVec 0)) :
     signedCarry t.1 t.2.1 t.2.2 = 0 := by
@@ -431,7 +444,7 @@ private theorem agreementCount_one (Q : BitVec 1 → BitVec 1) (hQ : Function.In
   rw [agreementCount_sum Q]
   change (∑ t : Triples (BitVec 0), fiberCount Q t) = 8
   have hf (t : Triples (BitVec 0)) : fiberCount Q t = 8 := by
-    rw [fiberCount_eq h hQ, ite_eq_left]
+    rw [fiberCount_eq h (separatesFibers_of_injective hQ), ite_eq_left]
     refine ⟨agrees_zero_width _ _, ?_⟩
     unfold highAgrees switchXor
     rw [signedCarry_zero_width]
@@ -455,7 +468,9 @@ theorem agreementCount_prefix_le (m : ℕ) (q : (j : ℕ) → j ≤ m + 1 → Bi
         (fun j hj => hcompat j (by omega))
       calc
         agreementCount (q (m + 2) le_rfl) ≤ 6 * agreementCount (q (m + 1) (by omega)) :=
-          agreementCount_succ_le_six (hcompat m (by omega)) (hcompat (m + 1) le_rfl) hinj
+          (agreementCount_succ_bounds (hcompat m (by omega)) (hcompat (m + 1) le_rfl)
+            (separatesFibers_of_injective (injective_of_compatible_lift (hcompat (m + 1) le_rfl) hinj))
+            (separatesFibers_of_injective hinj)).2
         _ ≤ 6 * (8 * 6 ^ m) := Nat.mul_le_mul_left _ h
         _ = 8 * 6 ^ (m + 1) := by rw [pow_succ]; ac_rfl
 
@@ -493,8 +508,9 @@ private theorem agreementCount_id_succ (m : ℕ) :
   rw [sum_extend (fiberCount (id : BitVec (m + 2) → BitVec (m + 2))), Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro t _
-  rw [sum_fiberCount_block (id_compatible m) Function.injective_id (id_compatible (m + 1))
-    Function.injective_id, fiberCount_eq (id_compatible m) Function.injective_id]
+  rw [sum_fiberCount_block (id_compatible m) (separatesFibers_of_injective Function.injective_id)
+    (id_compatible (m + 1)) (separatesFibers_of_injective Function.injective_id),
+    fiberCount_eq (id_compatible m) (separatesFibers_of_injective Function.injective_id)]
   by_cases ht : agrees id t ∧ highAgrees (id : BitVec (m + 1) → BitVec (m + 1)) t
   · rw [ite_eq_left ht, ite_eq_left ht, highAgreement_block_id t ((highAgrees_id_iff t).1 ht.2)]
     decide

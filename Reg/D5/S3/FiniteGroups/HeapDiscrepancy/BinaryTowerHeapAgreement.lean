@@ -31,20 +31,23 @@ private abbrev arena : Arena where
   signature := signature
   Law L := ∀ {m : ℕ} {q : BitVec m → BitVec m}
     {Q : BitVec (m + 1) → BitVec (m + 1)} {R : BitVec (m + 2) → BitVec (m + 2)}
-    (_ : Compatible q Q) (_ : Compatible Q R) (_ : Function.Injective R),
-    L.readout () m R ≤ 6 * agreementCount Q
+    (_ : Compatible q Q) (_ : Compatible Q R) (_ : SeparatesFibers Q) (_ : SeparatesFibers R),
+    L.readout () m R ∈ Set.Icc (2 * agreementCount Q) (6 * agreementCount Q)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have z := @h 0 id id id (fun _ => rfl) (fun _ => rfl) Function.injective_id
+  have sep (m : ℕ) : SeparatesFibers (id : BitVec (m + 1) → BitVec (m + 1)) := by
+    intro x e
+    simpa using congrArg BitVec.msb e
+  have z := (@h 0 id id id (fun _ => rfl) (fun _ => rfl) (sep 0) (sep 1)).2
   change 49 ≤ 6 * agreementCount (id : BitVec 1 → BitVec 1) at z
   rw [agreementCount_digits 0] at z
   norm_num at z
 
-def family : Registration arena (type_of% @agreementCount_succ_le_six) where
+def family : Registration arena (type_of% @agreementCount_succ_bounds) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@agreementCount_succ_le_six, rejected, rejected_law⟩
+  variation := ⟨@agreementCount_succ_bounds, rejected, rejected_law⟩
   sensitivity :=
     Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
   dependence := by
@@ -53,7 +56,7 @@ def family : Registration arena (type_of% @agreementCount_succ_le_six) where
     decide
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@agreementCount_succ_le_six) (Realization signature) Unit Unit where
+    (@agreementCount_succ_bounds) (Realization signature) Unit Unit where
   unitName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.BinaryTowerHeapAgreement.Adjacent.unit
   realizationName :=
     `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.BinaryTowerHeapAgreement.Adjacent.family
@@ -77,7 +80,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none
