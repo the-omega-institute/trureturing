@@ -6,10 +6,7 @@
    utility: none
    digest: Construct a child history retaining a specified triangle of the parent spine. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ThreeTrees.PureThreeTreeSpines
-
-compile_only_with_mathlib
 
 /-! Construct a child history retaining a specified triangle of the parent spine. -/
 namespace Omega.PureThreeTree

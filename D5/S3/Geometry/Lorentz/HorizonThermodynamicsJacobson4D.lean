@@ -6,7 +6,6 @@
    utility: none
    digest: Null-cone closure, flat-chart Bianchi recovery, sharp optical focusing, and stationary quantum focusing in four dimensions. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Lorentz.WeylNullScreen
 import D5.S3.Quantum.Dynamics.EntropyProductionCoherenceDeletionIdentity
 import D5.S3.Quantum.Divergence.SpectralCeilingRelativeEntropy
@@ -14,8 +13,6 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Tactic.LinearCombination
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

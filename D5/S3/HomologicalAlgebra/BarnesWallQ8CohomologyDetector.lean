@@ -13,7 +13,6 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.Topology.Instances.AddCircle.Defs
 import Mathlib.Tactic
-import OmegaBuild.Commands
 
 /-!
 The candidate anomaly for the Barnes–Wall action of Keller, Roberts and
@@ -22,8 +21,6 @@ the quotient of the quaternion group by its center. A seven-term normalized
 bar cycle detects the inflation, and two degenerate terms lift the cycle to
 Mathlib's unnormalized complex.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

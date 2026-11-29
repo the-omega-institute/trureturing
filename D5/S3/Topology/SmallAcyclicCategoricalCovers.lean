@@ -11,11 +11,8 @@ module
 public import D5.S3.Topology.FiniteCategoricalCoverCertificate
 public import Mathlib.Data.Fin.VecNotation
 
-import OmegaBuild.Commands
 
 /-! Explicit category certificates for the three finite-space census sizes. -/
-
-compile_only_with_mathlib
 
 public section
 

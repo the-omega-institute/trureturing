@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.GroupTheory.Perm.Cycle.Basic
 import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.LinearAlgebra.Matrix.Permanent
@@ -19,8 +18,6 @@ import Mathlib.Tactic.SplitIfs
 The permanent is an alternating sum of products of cycle sums. Singleton cycles
 are included, so that the column fibres partition the entire index type.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

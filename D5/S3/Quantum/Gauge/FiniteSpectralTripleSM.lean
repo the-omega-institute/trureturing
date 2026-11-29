@@ -6,15 +6,12 @@
    utility: none
    digest: A finite real spectral triple for one generation of Standard Model fermions. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.AURICOmega.QuaternionComparisonModel
 import D5.S3.QuantumContext.ThreeAnchorGram
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Analysis.Complex.Polynomial.Basic
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

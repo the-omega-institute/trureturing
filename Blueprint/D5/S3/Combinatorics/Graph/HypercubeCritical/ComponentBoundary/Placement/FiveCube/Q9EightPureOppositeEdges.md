@@ -34,8 +34,78 @@ Filling sixteen chosen slots would assign each inactive double-flip orbit to exa
 
 The sum of these capacities over the three-cube is at most ten, as verified in Lean over all nonconstant colourings. The saturated edge would contribute at most forty-two to the joint sum. The six remaining pure fibres and eight mixed fibres contribute at most 344, giving 386 against 387.
 
+**Theorem 1.3 (The singleton and fourteen split is impossible).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_singleton_fourteen_opposite_edge`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_singleton_fourteen_opposite_edge` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The singleton and its inactive double flip force the two holes in the fourteen-point chosen bank. Every opposite point at the large endpoint must neighbour both holes to respect subcubicity. The holes have two common neighbours, one of which is adjacent to the singleton and is excluded by separation. At the singleton endpoint the two opposite colour banks have caps of two and eleven.
+
+The pair therefore has joint weight at most forty-four. The global weight of 387 then forces every remaining pure fibre to have joint weight at least twenty-eight. Its total occupancy is at most seventeen, so it contains at most six opposite points. In a mixed fibre the free neighbours of chosen points of different colours are disjoint, which bounds each opposite colour bank by nine.
+
+Cubic incidence balance requires at least thirty-nine transverse edges out of the fourteen-point chosen bank. The singleton endpoint and the other three neighbours can receive at most eleven plus three times nine, or thirty-eight.
+
+**Theorem 1.4 (An opposite-colour pure edge uses at most fourteen chosen slots).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_fourteen`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_fourteen` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Fifteen chosen slots leave one deficient orbit of the inactive double flip. Translating by its occupied corner puts the deficiency at the origin of the residual three-cube. The three active coordinates can then be permuted. The capacity of each slice depends on its same-colour degree, its distance from the deficient orbit, and the forbidden inactive square.
+
+The edge must have joint weight at least forty-three. At fifteen chosen slots this requires at least thirteen opposite points. With both chosen banks nonempty, the residual capacity inequality leaves only the colouring in which the deficient orbit is alone on its side. This yields the excluded one and fourteen split.
+
+The empty-bank case also fails. A fifteen-point chosen bank has no opposite points and must be interior to the pure set. Its four neighbours can supply at most seventeen plus three times nine transverse edges, while the chosen bank requires forty-five.
+
+**Theorem 1.5 (An opposite-colour pure edge uses at most thirteen chosen slots).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_thirteen`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_thirteen` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+With fourteen chosen slots, there are two missing positions in the inactive double-flip orbits. Even translations move a deficient slice to the origin. In each slice the inactive square caps the eligible opposite points. An exceptional configuration needs the cubic degree bounds at one or two chosen vertices. Their neighbourhoods are removed before applying the remaining slice capacities.
+
+If both chosen banks are nonempty, the larger uses at least twelve points and the joint weight of the pair is at most forty-four. The budget forces an outside interior of weight thirty adjacent to the smaller endpoint. Two such interiors would occupy at least nine pure transverse patterns through their closed stars. The unique interior needs twenty-seven transverse edges and can receive at most twenty-six.
+
+If one chosen bank is empty, the two holes bound the other endpoint to at most two opposite points. An interior then exceeds its neighbours' total receiving capacity. For an exposed endpoint, the empty bank forces two adjacent pure fibres. Their transverse squares exclude enough common free positions to leave capacity twenty-three against demand twenty-five.
+
+**Theorem 1.6 (An occupied pure centre has at most one opposite-colour pure neighbour).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_neighbour_card_le_one`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_neighbour_card_le_one` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+If three transverse flips lead to pure fibres of the other colour, every opposite-parity vertex of the centre's own colour has at least two free neighbours at the centre. Two distinct opposite vertices cannot share that pair, because the four vertices would form a square.
+
+Two closed stars of outside pure interior fibres cannot fit alongside the centre and its three leaves in the eight pure fibres. The remaining capacity therefore requires the centre and the three leaves to carry joint weight at least 102. The bound of thirteen chosen slots on each edge and the distinct-pair bound at the centre give a strictly smaller total.
+
+If exactly two flips lead to pure fibres of the other colour, the budget forces at most four chosen vertices and at least thirteen opposite vertices at the centre. Separation excludes foreign opposite vertices from the free stars of the chosen vertices. One, two, and three distinct stars cover at least five, eight, and nine slots respectively.
+
+Every foreign opposite vertex needs three transverse incidences, with at most two going to the pure leaves. The other colour must use the remaining directions. When there are mixed neighbours, the resulting demand exceeds their combined capacity of six chosen vertices each. Without a mixed neighbour the foreign opposite bank is empty, and twelve free incidences cannot serve thirteen vertices.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_singleton_fourteen_opposite_edge`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_fifteen`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_fourteen`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_thirteen`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_neighbour_card_le_one`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCubeGirth](../../../BalancedCubeGirth.md)

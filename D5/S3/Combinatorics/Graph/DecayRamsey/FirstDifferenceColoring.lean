@@ -14,7 +14,6 @@ public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Basic.Real.Basic
-public import OmegaBuild.Commands
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -25,8 +24,6 @@ The first coordinate distinguishing the endpoints chooses both the factor
 coloring and its palette. A label graph lies inside the disjoint complete
 graphs on fibres of the prefix restriction.
 -/
-
-compile_only_with_mathlib
 
 public section
 

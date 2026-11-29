@@ -16,9 +16,6 @@ Live consumers: classHeight, classInternalCount, ForkDecoration.classification.
 import D5.S1.FixedPoints.TransientTrees.RootedVertexClassification
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Prod
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-! Rooted parent data retain their actual vertices and all nonroot parent edges. -/
 

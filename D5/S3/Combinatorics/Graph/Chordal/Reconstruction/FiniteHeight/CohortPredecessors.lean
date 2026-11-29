@@ -13,8 +13,6 @@ import Mathlib.Data.Finset.Union
 
 /-! # Cohort weights on breadth-first predecessors -/
 
-compile_only_with_mathlib
-
 open scoped BigOperators
 
 namespace SimpleGraph.FiniteHeight

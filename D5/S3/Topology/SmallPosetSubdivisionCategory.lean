@@ -14,11 +14,8 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Prod
 import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Tactic
-import OmegaBuild.Commands
 
 /-! Categorical two-covers for finite posets with few intermediate vertices. -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

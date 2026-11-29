@@ -6,7 +6,6 @@
    utility: none
    digest: The regulated momentum integral on four-dimensional Euclidean space and its continuation from positive Euclidean time. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.HalfIntegerSchwingerIntegral
 import D5.S3.Analysis.GaussianSubordination
 import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -21,8 +20,6 @@ Omega original.
 The regulated momentum integral on four-dimensional Euclidean space and its
 continuation from positive Euclidean time.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

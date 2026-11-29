@@ -6,7 +6,6 @@
    utility: none
    digest: Weighted radial Fourier embeddings of separated interior cone profiles over compact angular spaces. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.FourierTestSeparation
 import D5.S3.Analysis.AngularFourierPairing
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
@@ -22,8 +21,6 @@ Omega original.
 
 Weighted radial Fourier embeddings of separated interior cone profiles over compact angular spaces.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

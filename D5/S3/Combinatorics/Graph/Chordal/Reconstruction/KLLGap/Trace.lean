@@ -5,15 +5,12 @@
    anchors: []
    utility: none
    digest: Weighted chordal dual pairings reduce to spherical moment bounds via orthogonal projection. -/
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.GainPotential
 import D5.S3.Combinatorics.Graph.Chordal.ChordalScalarFit
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 

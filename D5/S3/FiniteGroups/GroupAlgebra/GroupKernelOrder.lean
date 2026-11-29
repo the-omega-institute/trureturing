@@ -6,7 +6,6 @@
    utility: none
    digest: A four-word determinant bound for bi-invariant positive semidefinite group kernels. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Group.Basic
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Tactic.Linarith
@@ -18,8 +17,6 @@ import Mathlib.Tactic.Ring
 A local Gram test gives a homogeneous quadratic and a signed determinant bound
 for normalized, bi-invariant group kernels.
 -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.FiniteGroups.GroupAlgebra.GroupKernelOrder
 

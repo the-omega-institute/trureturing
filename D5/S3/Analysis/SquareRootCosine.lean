@@ -6,7 +6,6 @@
    utility: none
    digest: Derivatives of a positive square root with a cosine radicand at a cosine maximum. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -20,8 +19,6 @@ import Mathlib.Tactic.Ring
 Derivatives of a positive square root with a cosine radicand at a cosine maximum.
 The fourth-order identity follows by differentiating the squared function.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

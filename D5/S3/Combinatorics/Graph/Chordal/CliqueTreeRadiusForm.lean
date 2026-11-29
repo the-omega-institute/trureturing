@@ -6,10 +6,7 @@
    utility: none
    digest: Closed form of the clique-tree extension radius recurrence. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeBanachPotential
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

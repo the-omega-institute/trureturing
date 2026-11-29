@@ -11,9 +11,6 @@
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qFixedRankCertificate
 import D5.S3.VertexAlgebra.LatticeGeneratingFieldLocality
 import Mathlib.Data.List.OfFn
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 # The P48q Gram certificate

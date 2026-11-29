@@ -6,12 +6,9 @@
    utility: none
    digest: Banach gain reconstruction with controlled separator overlap. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeL1Separator
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

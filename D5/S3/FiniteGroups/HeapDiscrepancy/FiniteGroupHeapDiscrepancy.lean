@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 public import Mathlib.Algebra.Group.Basic
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Nat.Dist
@@ -24,8 +23,6 @@ disagrees with the heap operation on at least one quarter of all ordered triples
 For any bijection the number of disagreements is at least half the involution-count
 gap times the square of the common group order.
 -/
-
-compile_only_with_mathlib
 
 public section
 
