@@ -180,7 +180,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     exact ((hmatch 1 (by norm_num)).mpr (by simp)).symm
   have heq := _root_.D5.S3.Midline.Cayley.ResolventTraceZeroCount.eq_of_log_derivative_samples
     P Q 2 {1} (by norm_num) hpdeg.le hQdeg.le htop (by simpa using htrace.symm)
-    (by intro k hk x hx; exact hp k (by simpa using hk) x (by linarith))
+    (by intro k hk x hx; exact hp k (by norm_num at hk ⊢; omega) x (by linarith))
     (by simp) (by norm_num) hread
   exact hQne heq.symm
 
