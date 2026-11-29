@@ -22,7 +22,7 @@ internal sealed class OeisA023433ExactConstantDocument : IScribeDocumentDefiniti
             Describe.Lean(DescribeId.Create("a023433-growth-polynomial"), DeclarationHandle.Create(Prefix + "growthPolynomial"),
                 H("growthPolynomial"), StatementSource.FromAuthor(Disp(GrowthFormula())),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("The growth equation uses the reciprocal of the positive discriminant zero."))),
+                Blocks(Paragraph(Text("The growth equation uses the reciprocal of the smallest positive discriminant zero."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("a023433-quoted-constant"), DeclarationHandle.Create(Prefix + "quotedConstant"),
                 H("quotedConstant"), StatementSource.FromAuthor(Disp(ConstantFormula())),
@@ -52,7 +52,9 @@ internal sealed class OeisA023433ExactConstantDocument : IScribeDocumentDefiniti
                         + "exponentially bounded coefficients. Stirling's limit for the Catalan coefficients and dominated "
                         + "convergence transfer the square-root asymptotic through convolution. The coefficient shift "
                         + "by three and the growth polynomial determine the amplitude."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("oeis-a023433-exact-constant"), ResolutionKind.Proved)))));
 
     private static Formula LinearFactorFormula()
     {

@@ -26,7 +26,7 @@ $$\forall d \in \mathbb{R},\; \operatorname{growthPolynomial}\left(d\right) = d^
 
 *Commentary.*
 
-The growth equation uses the reciprocal of the positive discriminant zero.
+The growth equation uses the reciprocal of the smallest positive discriminant zero.
 
 **Definition 1.3 (quotedConstant).**
 
@@ -69,6 +69,10 @@ The coefficient index starts at zero as in the OEIS offset.
 $$(X^{3} \cdot generatingFunction^{2} - \operatorname{linearFactor}\left(X\right) \cdot generatingFunction + 1 = 0) \land (\forall A \in \operatorname{PowerSeries}\left(\mathbb{R}\right),\; X^{3} \cdot A^{2} - \operatorname{linearFactor}\left(X\right) \cdot A + 1 = 0 \implies A = generatingFunction) \land (\exists! d: \mathbb{R}, 2<d \land \operatorname{growthPolynomial}\left(d\right) = 0) \land (\forall d \in \mathbb{R},\; 2<d \implies \operatorname{growthPolynomial}\left(d\right) = 0 \implies (0<\operatorname{quotedConstant}\left(d\right) \land \lim_{n\in\mathbb{N}, n\to\infty}\frac{(n: \mathbb{R})^{\frac{3}{2}} \cdot \operatorname{a}\left(n\right)}{d^{n}} = \operatorname{quotedConstant}\left(d\right)))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/AnalyticClosure/OeisA023433ExactConstant.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/oeis-a023433-exact-constant` (proved) by `D5/S3/AnalyticClosure/OeisA023433ExactConstant.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"oeis-a023433-exact-constant","declaration_gid":"D5/S3/AnalyticClosure/OeisA023433ExactConstant.result","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
