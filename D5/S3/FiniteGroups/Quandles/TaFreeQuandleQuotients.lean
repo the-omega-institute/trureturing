@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Ta’s two nonmedial quandles are quotients of every free commutative quandle of finite rank at least four. -/
+   digest: Ta’s two nonmedial quandles are quotients of free commutative quandles of finite rank at least four. -/
 
 import D5.S0.Certificates.Quandles.PresentedQuandle
 import Mathlib.Data.Fintype.EquivFin
@@ -13,6 +13,10 @@ import Mathlib.Data.ZMod.Defs
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.Ring
 import Mathlib.Algebra.Quandle
+
+/-! The coordinate quandles D(1) and D(3) are quotients at every finite rank at least four. -/
+
+open scoped Quandles
 
 namespace D5.S3.FiniteGroups.Quandles.TaFreeQuandleQuotients
 
@@ -87,6 +91,7 @@ private def model3 (x y : C3) : C3 :=
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 3000000 in
+-- Evaluate the explicit operation on pairs of the 81-element carrier.
 private theorem model3_matches : ∀ x y, model3 x y = op3 x y := by decide
 
 private theorem proj_model3 (x y : C3) : proj (model3 x y) = pairOp (proj x) (proj y) := by
@@ -147,18 +152,22 @@ private def inv3 (x z : C3) : C3 :=
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 4000000 in
+-- Evaluate the explicit operation on pairs of the 81-element carrier.
 private theorem inv1_left : ∀ x y, inv1 x (op1 x y) = y := by decide
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 4000000 in
+-- Evaluate the explicit operation on pairs of the 81-element carrier.
 private theorem inv1_right : ∀ x y, op1 x (inv1 x y) = y := by decide
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 6000000 in
+-- Evaluate the explicit operation on pairs of the 81-element carrier.
 private theorem inv3_left : ∀ x y, inv3 x (op3 x y) = y := by decide
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 6000000 in
+-- Evaluate the explicit operation on pairs of the 81-element carrier.
 private theorem inv3_right : ∀ x y, op3 x (inv3 x y) = y := by decide
 
 instance quandle1 : Quandle C1 where
@@ -195,7 +204,6 @@ private theorem comm3 (x y : C3) : op3 x y = op3 y x := by
   exact ⟨by ring, by ring, by ring⟩
 
 open D5.S0.Certificates.Quandles.PresentedQuandle
-open scoped Quandles
 
 universe u v
 
