@@ -141,7 +141,7 @@ class ProgressTest(unittest.TestCase):
         with (patch.object(sys, "argv", args), patch.object(progress, "ROOT", self.root),
               patch.object(progress, "Remote", return_value=self.remote),
               patch.object(progress, "current_compilers", return_value={}),
-              patch.object(progress, "wave_evidence", return_value=(set(), set())),
+              patch.object(progress, "wave_evidence", return_value=(set(), set(), set(), set())),
               patch.dict(progress.os.environ, {"GITHUB_OUTPUT": str(output), "PARENT_RUN": "123", "PARENT_ATTEMPT": "2"})):
             progress.main()
         execution = progress.read(plan_path)
@@ -151,7 +151,7 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(output.read_text().splitlines(), ['matrix={"include":[]}', "has_work=false"])
 
     def test_ready_microbatches_leave_incomplete_siblings_and_busy_modules_unassigned(self):
-        names = [f"D5.M{i}" for i in range(1100)]
+        names = [f"D5.M{i}" for i in range(4300)]
         layout = {"groups": {"D5": {"members": dict.fromkeys(names, "key")}}}
         targets = {n: {"report_inputs": [n]} for n in names}
         ready = set(names[:3])
@@ -163,7 +163,9 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(len(lanes), 64)
         selected = [n for lane in lanes for n in lane["modules"]]
         self.assertEqual(len(selected), len(set(selected)))
-        self.assertEqual(len(selected), 64 * progress.REPORTS_PER_GROUP)
+        self.assertEqual({len(lane["modules"]) for lane in lanes}, {64})
+        self.assertEqual(len(selected), 64 * progress.REPORTS_PER_BUILD)
+        self.assertEqual(sorted(len(lane["modules"]) for lane in assign(set(names[:65]))), [1, 64])
         final = assign(set(names), selected)
         self.assertEqual(set(n for lane in final for n in lane["modules"]), set(names) - set(selected))
         self.assertEqual(len(assign(set(names), slots=2)), 2)
@@ -179,6 +181,40 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(assign(busy=["D5.A"]), [])
         self.assertEqual(progress.assign_ready_wave(layout, targets, {"D5.A"}, {"D5.A", "D5.B"},
                                                     physical, {"full"}, 64, set()), [])
+
+    def test_uploaded_large_owner_is_one_backfill_and_reserves_its_complete_membership(self):
+        names = [f"D5.M{i}" for i in range(75)]
+        targets = {n: {"report_inputs": [n]} for n in names}
+        owners = {"D5": {"members": dict.fromkeys(names, "key")}}
+        def assign(cached, busy=()):
+            return progress.assign_ready_wave({"groups": owners}, targets, set(), cached, owners, {"D5"}, 64, set(busy))
+        self.assertEqual(assign(set(names[:-1])), [{"modules": sorted(names), "owners": ["D5"]}])
+        self.assertEqual(assign(set(names[:-1]), names[:1]), [])
+        self.assertEqual(assign(set(names)), [])
+
+    def test_source_layout_payloads_are_read_once_per_digest_even_after_catalog_expiry(self):
+        version = self.remote.version(self.source)
+        legacy = progress.make_layout(self.compiler, self.targets, 2)
+        with patch.object(progress.time, "monotonic", return_value=4500):
+            self.prepare(2)
+        self.remote.save_publication_layout(version, legacy, progress.LAYOUT)
+        self.service.reads.clear()
+        with patch.object(progress.time, "monotonic", return_value=5000):
+            for _ in range(2):
+                self.prepare(1)
+                self.assertEqual(progress.read_progress_layout(self.remote, version, progress.LAYOUT), legacy)
+        with patch.object(progress.time, "monotonic", return_value=5500):
+            self.prepare(1)
+            self.assertEqual(progress.read_progress_layout(self.remote, version, progress.LAYOUT), legacy)
+        self.assertEqual(self.service.reads, [(progress.LAYOUT, 0, None)])
+        # A replaced asset (even at an unchanged tag and length) must be read and verified.
+        path = self.service.files[version, progress.LAYOUT].replace(self.source.encode(), b"f" * 40)
+        asset = next(a for a in self.service.releases[version]["assets"] if a["name"] == progress.LAYOUT)
+        asset["digest"] = "sha256:" + hashlib.sha256(path).hexdigest()
+        self.service.files[version, progress.LAYOUT] = path
+        with patch.object(progress.time, "monotonic", return_value=5900):
+            self.assertEqual(progress.read_progress_layout(self.remote, version, progress.LAYOUT)["source"], "f" * 40)
+        self.assertEqual(len(self.service.reads), 2)
 
     def test_cache_evidence_requires_exact_input_address_version_size_and_protected_ref(self):
         keys = {f"D5.M{i}": str(i)*64 for i in range(1, 5)}
@@ -416,19 +452,30 @@ class ProgressTest(unittest.TestCase):
         old["shards"] = {n: shard_row(self.mathlib, self.mathlib_version, old["targets"], n, [n], kind="report",
                                       compiler_key=self.compiler["shards"][n]["key"]) for n in old["targets"]}
         cache = Mock()
-        counter = progress.ReportProgress(0, 2, unit="modules")
-        with (patch.object(self.remote, "latest", return_value=old),
+        counter = progress.ReportProgress(0, 1, unit="modules")
+        def discover():
+            return progress.prepare(self.root, self.source, self.compiler, 64, self.remote, 123, 2,
+                                    compiler_remote=compiler)["lanes"]
+        cached = set()
+        with (patch.object(self.remote, "latest", return_value=old) as index,
               patch.object(compiler, "published", return_value=self.compiler),
-              patch.object(progress, "compiler_status", return_value="cancelled"),
-              patch.object(progress, "parent_state", return_value="cancelled"),
+              patch.object(self.remote, "confirmed", side_effect=lambda rows: rows),
+              patch.object(progress, "cached_report_names", side_effect=lambda *_: cached.copy()),
+              patch.object(progress, "compiler_status", return_value=None),
               patch.object(progress, "current_compilers", return_value={}),
               patch.object(progress, "restore_artifacts",
                            side_effect=lambda *args, restored: restored.update(args[4])) as restore,
               patch.object(progress, "report_cache_batch", return_value=nullcontext(cache)),
               patch.object(progress, "cache_local_reports", return_value={"D5.A"}) as export,
               patch.object(progress, "materialize") as extract):
-            progress.run_owner_lane(self.root, layout, self.compiler, layout["lanes"][0], (123, 2), self.remote,
-                                    compiler, counter, self.modules, self.targets)
+            lane, = discover()
+            self.assertEqual(lane, {"modules": ["D5.A"], "owners": [], "previous": ["D5.A"], "legacy": []})
+            self.assertEqual(discover(), [lane])
+            self.assertEqual(index.call_count, 1)
+            self.assertEqual(progress.run_owner_lane(self.root, layout, self.compiler, lane, (123, 2), self.remote,
+                                                     compiler, counter, self.modules, self.targets), "complete")
+            cached.add("D5.A")
+            self.assertEqual(discover(), [])
         self.assertEqual(restore.call_args.args[4], {"D5.A"})
         self.assertEqual(export.call_args.args[3], ("D5.A",))
         self.assertEqual(counter.cached_modules, 1)
@@ -690,7 +737,7 @@ class ProgressTest(unittest.TestCase):
         remote.save_split(ready, "D5.A", {"D5.A.part1": ["D5.A"], "D5.A.part2": ["Reg.Claim"]})
         physical = {}
         available = progress.current_compilers(plan, remote, physical_rows=physical)
-        reports = progress.paired_rows(plan, self.targets, physical, set(self.targets), available)
+        reports = progress.paired_rows(plan, self.targets, physical, self.targets.keys(), available)
         self.assertEqual(set(reports), {"D5.A.part1", "D5.B"})
         self.assertEqual(reports["D5.A.part1"]["asset"], ready["mathlib_version"] + "-D5.A.part1.tar.gz-report")
 

@@ -213,10 +213,35 @@ def assign_groups(groups, ready, workers):
     return lanes
 
 
+def release_asset_address(remote, version, name):
+    # The source catalog may already have been refreshed while looking for new shards.
+    now = time.monotonic()
+    checks = getattr(remote, "_report_catalog_checks", {})
+    refresh = now >= checks.get(version, 0)
+    catalog = remote.catalog(version, refresh=refresh)
+    if refresh:
+        checks[version] = now + 300
+        remote._report_catalog_checks = checks
+    asset = catalog[1].get(name) if catalog else None
+    if asset:
+        return (version, name, asset["state"], asset["id"], asset.get("digest"), asset["size"])
+    return None
+
+
+def read_progress_layout(remote, version, name):
+    address = release_asset_address(remote, version, name)
+    layouts = getattr(remote, "_report_layouts", {})
+    key = version, name
+    if key not in layouts or layouts[key][0] != address:
+        layouts[key] = (address, remote.publication_layout(version, name))
+        remote._report_layouts = layouts
+    return layouts[key][1]
+
+
 def ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, parent_attempt):
     version = remote.version(compiler_plan["source"])
     filename = OWNER_LAYOUT
-    layout = remote.publication_layout(version, filename)
+    layout = read_progress_layout(remote, version, filename)
     if layout is None:
         # The pinned tool normally reserves primary space for its own metadata.
         # Reserve this additional layout before matrix workers can write assets.
@@ -234,7 +259,7 @@ def ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, par
         layout["compiler_parent"] = {"run": parent_run, "attempt": parent_attempt}
         remote.save_publication_layout(version, layout, filename)
         remote.catalog(version, refresh=True)
-        if remote.publication_layout(version, filename) != layout:
+        if read_progress_layout(remote, version, filename) != layout:
             raise ValueError("primary report progress layout readback differs")
     else:
         check_layout(layout, compiler_plan, targets)
@@ -270,15 +295,18 @@ def cached_report_names(remote, keys):
         page += 1
 
 
-def assign_ready_wave(layout, targets, usable, reusable, physical, published, workers, exclude):
+def assign_ready_wave(layout, targets, usable, cached, physical, published, workers, exclude, *, restorable=frozenset()):
     """Reserve a complete physical shard once, or pack only ready individual reports."""
     ready = {n for n, row in targets.items() if "report_inputs" in row and all(d in usable for d in row["report_inputs"])}
-    can_pack = ready | reusable
-    candidates = ready - reusable - exclude
+    uploaded = {name for group in published for name in physical[group]["members"]}
+    can_pack = ready | cached | restorable | uploaded
+    candidates = (ready | restorable) - cached - exclude - uploaded
     lanes = []
     # A complete physical pack is indivisible even when it exceeds a singleton batch.
-    for group in sorted(physical.keys() - published):
+    for group in sorted(physical):
         names = set(physical[group]["members"])
+        if group in published and names <= cached:
+            continue
         if names.isdisjoint(exclude) and names <= can_pack:
             lanes.append({"modules": sorted(names), "owners": [group]})
             candidates.difference_update(names)
@@ -287,7 +315,7 @@ def assign_ready_wave(layout, targets, usable, reusable, physical, published, wo
     # Adjacent members of the same compiler owner can share prerequisite restoration.
     ordered = (n for group in sorted(layout["groups"])
                for n in sorted(layout["groups"][group]["members"].keys() & candidates))
-    for batch in batched(ordered, REPORTS_PER_GROUP):
+    for batch in batched(ordered, REPORTS_PER_BUILD):
         lanes.append({"modules": list(batch), "owners": []})
         if len(lanes) == workers:
             break
@@ -297,10 +325,13 @@ def assign_ready_wave(layout, targets, usable, reusable, physical, published, wo
 def wave_evidence(layout, targets, physical, remote, compiler_remote):
     from restore_report_progress import matching_groups, report_candidates
     keys = report_keys(targets)
-    reusable = cached_report_names(remote, keys)
+    cached = cached_report_names(remote, keys)
     source = layout["source"]
-    marker = remote.current() or compiler_remote.current()
-    identity = (source, layout["mathlib"], marker)
+    marker = remote.current()
+    primary = remote if marker else compiler_remote
+    marker = marker or compiler_remote.current()
+    base_address = release_asset_address(primary, primary.version(marker), "index.json") if marker else None
+    identity = (source, layout["mathlib"], primary.kind, marker, base_address)
     if getattr(remote, "_report_base_identity", None) != identity:
         index, index_remote = published_report_index(layout["mathlib"], remote, compiler_remote)
         base_names = set()
@@ -311,9 +342,9 @@ def wave_evidence(layout, targets, physical, remote, compiler_remote):
             base_names.update(n for n, g in matches.items() if g in confirmed)
         remote._report_base_names = base_names
         remote._report_base_identity = identity
-    reusable.update(remote._report_base_names)
+    legacy_names = set()
     version = remote.version(source)
-    legacy = remote.publication_layout(version, LAYOUT)
+    legacy = read_progress_layout(remote, version, LAYOUT)
     old, _ = matching_groups(legacy, source, layout["mathlib"], set(keys), targets) if legacy else ({}, {})
     # Legacy names commit to their input fingerprints. A physical filename can be
     # reused after a compiler retry, so check its embedded fingerprint as well.
@@ -337,9 +368,10 @@ def wave_evidence(layout, targets, physical, remote, compiler_remote):
             headers.add(identity)
         if group in physical:
             published.add(group)
-        reusable.update(row["members"])
+        else:
+            legacy_names.update(row["members"])
     remote._report_headers = headers
-    return reusable, published
+    return cached, remote._report_base_names, legacy_names, published
 
 
 def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_attempt, *, compiler_remote=None,
@@ -366,10 +398,17 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
         if name in available and all(dep in usable for dep in graph[name]):
             usable.add(name)
     paired = paired_rows(compiler_plan, targets, physical, report_keys(targets).keys(), available)
-    reusable, published = wave_evidence(layout, targets, paired, remote, compiler_remote)
-    lanes = assign_ready_wave(layout, targets, usable, reusable, paired, published, workers, set(exclude))
+    cached, previous, legacy, published = wave_evidence(layout, targets, paired, remote, compiler_remote)
+    restorable = previous | legacy
+    lanes = assign_ready_wave(layout, targets, usable, cached, paired, published, workers, set(exclude),
+                              restorable=restorable)
+    for lane in lanes:
+        # Only workers that can restore at least one exact key need these indexes.
+        lane["previous"] = sorted(previous.intersection(lane["modules"]))
+        lane["legacy"] = sorted(legacy.intersection(lane["modules"]))
     print(f'Assigned {sum(len(lane["modules"]) for lane in lanes)} ready report modules to {len(lanes)} workers; '
-          f'{len(reusable)} current reports reusable, {len(published)} physical shards already uploaded.', flush=True)
+          f'{len(cached)} in Actions Cache, {len(restorable)} restorable from Releases, '
+          f'{len(published)} physical shards already uploaded.', flush=True)
     return dict(wave=1, layout=layout, lanes=lanes, compiler_origins=compiler_remote.assembly_origins, unit_inventory=checkpoint,
                 parent={"run": parent_run, "attempt": parent_attempt})
 
@@ -472,7 +511,7 @@ def paired_rows(compiler_plan, targets, physical, owned, available):
     rows = {}
     for group, row in physical.items():
         members = {n for n in row["members"] if "report_inputs" in targets[n]}
-        if not owned.intersection(members):
+        if members.isdisjoint(owned):
             continue
         if any(available.get(n, {}).get("sha256") != row["sha256"] for n in row["members"]):
             continue
@@ -1192,7 +1231,8 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
     rows = {g: r for g, r in rows.items() if g in selected and set(r["members"]) <= owned}
     version = remote.version(layout["source"])
     plan = dict(kind="report", version=version, mathlib=layout["mathlib"], source_only=True, shards=rows)
-    legacy = remote.publication_layout(version, LAYOUT)
+    legacy_names = owned.intersection(groups.get("legacy", owned)) if explicit else owned
+    previous_names = owned.intersection(groups.get("previous", owned)) if explicit else owned
     seeded, confirmed = set(), set()
     if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
         try:
@@ -1203,12 +1243,12 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
         except REPORT_READ_ERRORS as error:
             print(f"Existing module Actions Cache unavailable: {error}", file=sys.stderr, flush=True)
     progress.activity("recover published reports", "checking existing Release reports")
-    if legacy:
-        old_rows, legacy_members = matching_groups(legacy, layout["source"], layout["mathlib"], owned - seeded, targets)
+    if legacy_names - seeded and (legacy := remote.publication_layout(version, LAYOUT)):
+        old_rows, selections = matching_groups(legacy, layout["source"], layout["mathlib"], legacy_names - seeded, targets)
         if old_rows:
-            legacy_hits = verified_reports(root, remote, dict(plan, shards=old_rows), modules, legacy_members, root / PROJECT_BUILD)
+            legacy_hits = verified_reports(root, remote, dict(plan, shards=old_rows), modules, selections, root / PROJECT_BUILD)
             seeded.update(legacy_hits)
-    base = seed_published_reports(root, layout["mathlib"], modules, targets, owned - seeded, remote, compiler_remote, seeded)
+    base = seed_published_reports(root, layout["mathlib"], modules, targets, previous_names - seeded, remote, compiler_remote, seeded)
     progress.observe("release", seeded - confirmed)
     members = {g: set(row["members"]) for g, row in rows.items()}
     if members:
@@ -1265,7 +1305,7 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
         recovered.update(hits)
         progress.cached(len(confirmed))
         progress.emit()
-    outstanding = owned - recovered - confirmed
+    outstanding = owned - (confirmed if cache else recovered)
     missing_groups = {g for g in selected if g not in members or not members[g] <= recovered}
     if outstanding:
         if pending_upload := outstanding.intersection(retry):
