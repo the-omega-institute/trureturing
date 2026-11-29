@@ -142,7 +142,9 @@ Lean statement: `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.result` (`✓ std3`). ∎
 
-*Citation.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
 
 *Commentary.*
 

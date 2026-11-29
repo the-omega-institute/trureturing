@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2602.08875
 url: https://arxiv.org/abs/2602.08875v2
 triage: theorem
 motivation_gids:
-  - D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.result
+  - D5/S0/Certificates/Quandles/PresentedQuandle.lift_unique
 ---
 
 # Ta’s two free commutative quandle quotients

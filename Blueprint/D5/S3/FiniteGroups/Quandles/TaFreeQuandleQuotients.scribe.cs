@@ -66,6 +66,8 @@ internal sealed class TaFreeQuandleQuotientsDocument : IScribeDocumentDefinition
         Describe.Lean(
             DescribeId.Create("ta-free-quotient-" + name.ToLowerInvariant()),
             DeclarationHandle.Create(Owner + name), H(title),
-            StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
+            StatementSource.WithoutFormula(),
+            role == DescribeRole.Theorem ? AssessedProvenance.FromRepo(Source)
+                : AssessedProvenance.FromLiterature(Source),
             Blocks(Paragraph(Text(prose))), role);
 }
