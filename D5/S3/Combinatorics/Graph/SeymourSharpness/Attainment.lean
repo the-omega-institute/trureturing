@@ -127,7 +127,7 @@ theorem exists_attainment (c n : ℕ) (hc : 0 < c) :
       (∀ x, ¬ Good R x → secondDegree R x + c = outDegree R x) ∧
       outDegree R v = c * n ∧
       (∃ w, Good R w ∧ Walk R n v w) ∧
-      (∀ w, Good R w → ∀ k, Walk R k v w → n ≤ k) := by
+      (∀ w, Good R w → ∀ k, Walk R k v w → n = k) := by
   classical
   let V := Vertex c n
   let root : V := ⟨⟨0, by omega⟩, ⟨0, Nat.mul_pos hc (by omega)⟩⟩
