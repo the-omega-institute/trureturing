@@ -4750,6 +4750,449 @@ run_cmd do
 
 end LocalOPEConstruction
 
+section EvenCrossing
+
+open C48MixedPrimaryOPE (LocalOPE wedge)
+open C48VacuumWard (vacuumWord vacuumGram vacuumGram_eq_pairing primaryEigenvalue
+  vacuumWord_zero_mode_on_primary)
+open StateFieldResidueReconstruction (epsilon)
+
+local notation "L" => fun (n : ℤ) => μ (n + 1) ω
+local notation "vac₄" => (-(69 / 2096) : ℂ) • vacuumWord F ω [4] -
+  (1 / 131 : ℂ) • vacuumWord F ω [2, 2]
+local notation "vac₅" => (-(23 / 1048) : ℂ) • vacuumWord F ω [5] -
+  (1 / 131 : ℂ) • vacuumWord F ω [3, 2]
+
+variable {Q R : Type*} [AddCommGroup Q] [Module ℂ Q] [AddCommGroup R] [Module ℂ R]
+variable {B : (⋀[ℂ]^2 P) →ₗ[ℂ] P} {D : (⋀[ℂ]^2 P) →ₗ[ℂ] R}
+variable (ope : LocalOPE (Q := Q) F s B D)
+
+private theorem even_vacuum_gram (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w)) :
+    form vac₄ vac₄ = (861 / 2096 : ℂ) := by
+  have adj (r : ℤ) (x : V) :
+      form F.vacuum (μ (1 - r) ω x) = form (L r F.vacuum) x := by
+    rw [grades.symmetric.eq F.vacuum, virAdj, grades.symmetric.eq x]
+  have read (p q : List ℤ) (valid : ∀ r ∈ q, 1 < r) :
+      form (vacuumWord F ω p) (vacuumWord F ω q) = (vacuumGram p q : ℂ) := by
+    rw [vacuumWord_adjoint virAdj]
+    exact vacuumGram_eq_pairing grades.vacuum_norm adj vir p q valid
+  simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
+  rw [read [4] [4] (by simp), read [4] [2, 2] (by simp),
+    read [2, 2] [4] (by simp), read [2, 2] [2, 2] (by simp)]
+  norm_num [vacuumGram, C48VacuumWard.actOnWord, C48VacuumWard.central]
+
+private theorem even_product_pair_primary (conformal : ope.conformal = ω)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (a b : P) {u : V} (highest : ∀ n > (0 : ℤ), L n u = 0) :
+    form (μ 1 (ope.iP a) (ope.iP b)) u = form (ope.iQ (ope.C a b)) u := by
+  have kills (n : ℤ) (hn : 0 < n) (v : V) : form (μ (1 - n) ω v) u = 0 := by
+    rw [virAdj, highest n hn, map_zero]
+  rw [ope.ope_one, conformal, translate]
+  have k0 (v : V) : form (μ 0 ω v) u = 0 := kills 1 (by decide) v
+  have k3 (v : V) : form (μ (-3) ω v) u = 0 := kills 4 (by decide) v
+  have k1 (v : V) : form (μ (-1) ω v) u = 0 := kills 2 (by decide) v
+  simp only [form.map_add₂, form.map_sub₂, form.map_smul₂, k0, k3, k1,
+    smul_zero, sub_self, add_zero]
+
+set_option maxHeartbeats 800000 in
+-- The expansion of the invariant form keeps all nine primary and descendant pairings.
+private theorem even_product_gram
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (highestP : ∀ a n, 0 < n → L n (ope.iP a) = 0)
+    (highestQ : ∀ c n, 0 < n → L n (ope.iQ c) = 0)
+    (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form)
+    (pairing : ∀ a b, form (ope.iP a) (ope.iP b) = s a b) (a b x y : P) :
+    form (μ 1 (ope.iP a) (ope.iP x)) (μ 1 (ope.iP b) (ope.iP y)) =
+      form (ope.iQ (ope.C a x)) (ope.iQ (ope.C b y)) +
+        (3 / 2 : ℂ) * s (B (wedge a x)) (B (wedge b y)) +
+        (861 / 2096 : ℂ) * s a x * s b y := by
+  let p := B (wedge a x)
+  let r := B (wedge b y)
+  let u := ope.iQ (ope.C a x)
+  let v := ope.iQ (ope.C b y)
+  have expand (c d : P) : μ 1 (ope.iP c) (ope.iP d) =
+      ope.iQ (ope.C c d) + (1 / 2 : ℂ) • μ 0 ω (ope.iP (B (wedge c d))) +
+        s c d • vac₄ := by
+    rw [ope.ope_one, conformal, translate]
+    rfl
+  have levelOne (c : P) :
+      L 1 (μ 0 ω (ope.iP c)) = (6 : ℂ) • ope.iP c := by
+    have h := vir 1 (-1) (ope.iP c)
+    rw [highestP c 1 (by decide), map_zero, zero_add] at h
+    norm_num [C48VacuumWard.central] at h
+    rw [← conformal, ope.conformal_weight, smul_smul] at h
+    norm_num at h
+    rw [conformal] at h
+    exact h
+  have move (w z : V) : form (μ 0 ω w) z = form w (L 1 z) := virAdj 1 w z
+  have vacuumCross (c : P) : form (ope.iP c) (L 1 vac₄) = 0 := by
+    rw [(primaryProduct_vacuum_ward vir).2.2.1, map_smul, map_smul]
+    change (3 : ℂ) • ((-(1 / 16) : ℂ) • form (ope.iP c) (μ (-2) ω F.vacuum)) = 0
+    rw [grades.symmetric.eq (ope.iP c), show (-2 : ℤ) = 1 - 3 by decide,
+      virAdj 3, highestP c 3 (by decide), map_zero, smul_zero, smul_zero]
+  have ortho (c : Q) : form vac₄ (ope.iQ c) = 0 := by
+    change form ((-(69 / 2096) : ℂ) • μ (-3) ω F.vacuum -
+      (1 / 131 : ℂ) • μ (-1) ω (μ (-1) ω F.vacuum)) (ope.iQ c) = 0
+    simp only [form.map_sub₂, form.map_smul₂,
+      show (-3 : ℤ) = 1 - 4 by decide, show (-1 : ℤ) = 1 - 2 by decide]
+    rw [virAdj 4, virAdj 2, highestQ c 4 (by decide), highestQ c 2 (by decide)]
+    simp
+  rw [expand, expand]
+  change form (u + (1 / 2 : ℂ) • μ 0 ω (ope.iP p) + s a x • vac₄)
+    (v + (1 / 2 : ℂ) • μ 0 ω (ope.iP r) + s b y • vac₄) = _
+  have uvac : form u vac₄ = 0 := (grades.symmetric.eq _ _).trans (ortho _)
+  have vacv : form vac₄ v = 0 := ortho _
+  have udesc : form u (μ 0 ω (ope.iP r)) = 0 := by
+    rw [grades.symmetric.eq u, move, highestQ _ 1 (by decide), map_zero]
+  have vacdesc : form vac₄ (μ 0 ω (ope.iP r)) = 0 := by
+    rw [grades.symmetric.eq vac₄, move, vacuumCross]
+  have descv : form (ope.iP p) (L 1 v) = 0 := by
+    rw [highestQ _ 1 (by decide), map_zero]
+  have vacuumNorm : form vac₄ vac₄ = (861 / 2096 : ℂ) := even_vacuum_gram vir grades virAdj
+  simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
+    uvac, vacv, udesc, vacdesc, move, descv, vacuumCross, levelOne, pairing, vacuumNorm]
+  dsimp only [u, v, p, r]
+  ring
+
+set_option maxHeartbeats 800000 in
+-- Expanding the four vacuum words and all iterates in one pairing needs extra elaboration.
+private theorem even_iterate_pair
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (highestP : ∀ a n, 0 < n → L n (ope.iP a) = 0)
+    (vir : VirasoroRelations F ω) (a b x y : P) :
+    let z (n : ℤ) (u : V) := form (μ n u (ope.iP x)) (ope.iP y)
+    z 4 (μ 0 (ope.iP a) (ope.iP b)) + z 3 (μ 1 (ope.iP a) (ope.iP b)) =
+      z 4 (ope.iR (D (wedge a b))) - z 3 (ope.iQ (ope.C a b)) +
+        (29 / 50 : ℂ) * z 2 (ope.iP (B (wedge a b))) +
+        (75 / 2096 : ℂ) * s a b * form (ope.iP x) (ope.iP y) := by
+  let z (n : ℤ) (u : V) := form (μ n u (ope.iP x)) (ope.iP y)
+  have weight : L 0 (ope.iP x) = (3 : ℂ) • ope.iP x := conformal ▸ ope.conformal_weight x
+  have shift (n : ℤ) (u : V) : z n (F.translation u) = -(n : ℂ) * z (n - 1) u := by
+    simp [z, ope.translation_mode, smul_eq_mul]
+  have levelTwo (u : V) : z 4 (μ (-1) ω u) = 6 * z 2 u := by
+    have h := descendant_zero_mode_pair (F := F) (ω := ω) (u := u)
+      (x := ope.iP x) (y := ope.iP y) (form := form) 3 2 (by decide)
+      translate virAdj weight (highestP x) (highestP y)
+    norm_num [epsilon] at h
+    exact h
+  have read (rs : List ℤ) (valid : ∀ r ∈ rs, 1 < r) :
+      z (rs.sum - 1) (vacuumWord F ω rs) =
+        (primaryEigenvalue rs : ℂ) * form (ope.iP x) (ope.iP y) := by
+    have h := vacuumWord_zero_mode_on_primary (ω := ω) (x := ope.iP x)
+      vir translate (highestP x) weight rs valid
+    change form (μ (rs.sum - 1) (vacuumWord F ω rs) (ope.iP x)) (ope.iP y) = _
+    rw [h, form.map_smul₂, smul_eq_mul]
+  have z_add (n : ℤ) (u w : V) : z n (u + w) = z n u + z n w := by simp [z]
+  have z_sub (n : ℤ) (u w : V) : z n (u - w) = z n u - z n w := by simp [z]
+  have z_smul (n : ℤ) (c : ℂ) (u : V) : z n (c • u) = c * z n u := by
+    simp [z, smul_eq_mul]
+  have r4 : z 3 (vacuumWord F ω [4]) = 9 * form (ope.iP x) (ope.iP y) := by
+    have h := read [4] (by simp)
+    norm_num [primaryEigenvalue] at h
+    exact h
+  have r22 : z 3 (vacuumWord F ω [2, 2]) = 15 * form (ope.iP x) (ope.iP y) := by
+    have h := read [2, 2] (by simp)
+    norm_num [primaryEigenvalue] at h
+    exact h
+  have r5 : z 4 (vacuumWord F ω [5]) = -12 * form (ope.iP x) (ope.iP y) := by
+    have h := read [5] (by simp)
+    norm_num [primaryEigenvalue] at h
+    simpa only [neg_mul] using h
+  have r32 : z 4 (vacuumWord F ω [3, 2]) = -24 * form (ope.iP x) (ope.iP y) := by
+    have h := read [3, 2] (by simp)
+    norm_num [primaryEigenvalue] at h
+    simpa only [neg_mul] using h
+  change z 4 (μ 0 (ope.iP a) (ope.iP b)) + z 3 (μ 1 (ope.iP a) (ope.iP b)) = _
+  rw [ope.ope_zero, ope.ope_one, conformal]
+  change z 4 (ope.iR (D (wedge a b)) + (1 / 2 : ℂ) • F.translation (ope.iQ (ope.C a b)) +
+          (8 / 75 : ℂ) • μ (-1) ω (ope.iP (B (wedge a b))) +
+          (3 / 25 : ℂ) • F.translation (F.translation (ope.iP (B (wedge a b)))) +
+          s a b • vac₅) +
+      z 3 (ope.iQ (ope.C a b) + (1 / 2 : ℂ) • F.translation (ope.iP (B (wedge a b))) +
+          s a b • vac₄) = _
+  simp only [z_add, z_sub, z_smul, shift, levelTwo, r4, r22, r5, r32,
+    show (4 : ℤ) - 1 = 3 by decide, show (3 : ℤ) - 1 = 2 by decide]
+  push_cast
+  ring
+
+set_option maxHeartbeats 800000 in
+-- Transporting the mode pairing through the invariant form elaborates several linear maps.
+/-- The even primary zero mode pairs with the negative even product of its
+two external weight-three primaries. -/
+private theorem even_primary_mode_pair
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (highestQ : ∀ c n, 0 < n → L n (ope.iQ c) = 0)
+    (adjP : ∀ (a : P) (j : ℤ) (v w : V),
+      form (μ j (ope.iP a) v) w = -form v (μ (4 - j) (ope.iP a) w))
+    (grades : LowerGrades G ω form)
+    (highestP : ∀ a n, 0 < n → L n (ope.iP a) = 0) (c : Q) (x y : P) :
+    form (μ 3 (ope.iQ c) (ope.iP x)) (ope.iP y) =
+      -form (ope.iQ c) (ope.iQ (ope.C x y)) := by
+  have kills (v : V) : form (F.translation v) (ope.iP y) = 0 := by
+    rw [translate, show (0 : ℤ) = 1 - 1 by decide, virAdj 1, highestP y 1 (by decide), map_zero]
+  have skew := skew_pair 4 grades.symmetric (a := ope.iQ c) (v := ope.iP x) kills
+  norm_num at skew
+  calc
+    form (μ 3 (ope.iQ c) (ope.iP x)) (ope.iP y) =
+        form (ope.iP y) (μ 3 (ope.iQ c) (ope.iP x)) := grades.symmetric.eq _ _
+    _ = form (μ 3 (ope.iP x) (ope.iQ c)) (ope.iP y) := skew
+    _ = -form (ope.iQ c) (μ 1 (ope.iP x) (ope.iP y)) := adjP x 3 _ _
+    _ = -form (μ 1 (ope.iP x) (ope.iP y)) (ope.iQ c) := congrArg Neg.neg (grades.symmetric.eq _ _)
+    _ = -form (ope.iQ (ope.C x y)) (ope.iQ c) :=
+      congrArg Neg.neg (even_product_pair_primary ope conformal translate virAdj
+        x y (u := ope.iQ c) (highestQ c))
+    _ = -form (ope.iQ c) (ope.iQ (ope.C x y)) := congrArg Neg.neg (grades.symmetric.eq _ _)
+
+set_option maxHeartbeats 800000 in
+-- The two evaluations of the commutator include all primary channels.
+/-- Pairing the actual ordinary commutator `[a₁,b₃]` on the weight-three
+primaries gives the crossing of the weight-four primary Gram form. -/
+theorem even_gram_crossing
+    (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (primaryRange : LinearMap.range ope.iP = (primary G ω form).map (G.grade 3).subtype)
+    (pairing : ∀ a b, form (ope.iP a) (ope.iP b) = s a b)
+    (projection : ∀ v a, s (ope.π v) a = form v (ope.iP a))
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (highestQ : ∀ c n, 0 < n → L n (ope.iQ c) = 0)
+    (adjP : ∀ (a : P) (j : ℤ) (v w : V),
+      form (μ j (ope.iP a) v) w = -form v (μ (4 - j) (ope.iP a) w))
+    (a b x y : P) :
+    form (ope.iQ (ope.C a x)) (ope.iQ (ope.C b y)) -
+        form (ope.iQ (ope.C a b)) (ope.iQ (ope.C x y)) =
+      s (ope.jacobiDefect (wedge a b) x) y +
+        (3 / 2 : ℂ) * (s (B (wedge a b)) (B (wedge x y)) - s (B (wedge a x)) (B (wedge b y))) +
+        (75 / 2096 : ℂ) * (s a b * s x y - s a x * s b y) := by
+  have highest := primary_highest vir grades gradeOne ope.iP primaryRange
+  have weight (p : P) : L 0 (ope.iP p) = (3 : ℂ) • ope.iP p := conformal ▸ ope.conformal_weight p
+  have formP : s.IsSymm :=
+    ⟨fun p q => (pairing p q).symm.trans ((grades.symmetric.eq _ _).trans (pairing q p))⟩
+  have bracket (p q r : P) : form (μ 2 (ope.iP p) (ope.iP q)) (ope.iP r) =
+      s (B (wedge p q)) r := by
+    rw [← projection]
+    exact congrArg (fun v => s v r) (ope.primaryAction_apply p q)
+  have bracketGram (p : P) : s (B (wedge p x)) y = s p (B (wedge x y)) := by
+    have swap := adjP x 2 (ope.iP p) (ope.iP y)
+    rw [show (4 : ℤ) - 2 = 2 by decide, bracket x p y, grades.symmetric.eq (ope.iP p),
+      bracket x y p, LocalOPE.wedge_swap p x, map_neg, s.map_neg₂,
+      formP.eq (B (wedge x y)) p] at swap
+    exact neg_injective swap
+  have fiveAction : form (μ 4 (ope.iR (D (wedge a b))) (ope.iP x)) (ope.iP y) =
+      s (ope.jacobiDefect (wedge a b) x) y +
+        (23 / 25 : ℂ) * s (B (wedge a b)) (B (wedge x y)) -
+        (3 / 8 : ℂ) * (s b x * s a y - s a x * s b y) := by
+    have factor := congrArg (fun T : (⋀[ℂ]^2 P) →ₗ[ℂ] Module.End ℂ P =>
+      s (T (wedge a b) x) y) (ope.mixed_primary_factorization formP)
+    simp only [LinearMap.add_apply, LinearMap.neg_apply, LinearMap.comp_apply,
+      LinearMap.smul_apply, C48MixedPrimaryOPE.W_wedge_apply, ope.primaryAction_apply,
+      s.map_sub₂, map_add, map_smul, map_neg, smul_eq_mul,
+      bracketGram] at factor
+    have read : form (μ 4 (ope.iR (D (wedge a b))) (ope.iP x)) (ope.iP y) =
+        s (ope.weightFiveAction (D (wedge a b)) x) y := (projection _ _).symm
+    rw [read]
+    linear_combination factor
+  have ordinary := nonnegative_mode_commutator (F := F) (ope.iP a) (ope.iP b) (ope.iP x) 1 3
+  norm_num [Finset.sum_range_succ, Nat.choose] at ordinary
+  have h := congrArg (fun v => form v (ope.iP y)) ordinary
+  simp only [form.map_sub₂, form.map_add₂] at h
+  rw [primary_conformal_product vir grades gradeOne ope.iP primaryRange translate weight pairing
+      virAdj adjP b x, map_smul, primary_mode_on_conformal vir grades gradeOne ope.iP
+      primaryRange translate weight a, smul_smul, form.map_smul₂, smul_eq_mul, pairing,
+    adjP b 3, show (4 : ℤ) - 3 = 1 by decide] at h
+  have gram := even_product_gram (form := form) ope conformal translate virAdj
+    highest highestQ vir grades pairing a b x y
+  rw [gram, formP.eq x b] at h
+  have iter := even_iterate_pair ope conformal translate virAdj highest vir a b x y
+  dsimp only at iter
+  have even := even_primary_mode_pair (form := form) ope conformal translate virAdj
+    highestQ adjP grades highest (ope.C a b) x y
+  rw [fiveAction, even, bracket, bracketGram, pairing x y] at iter
+  linear_combination h + iter
+
+/-- The quartic remaining after subtracting the crossed bracket Gram and
+restoring the metric term dictated by the even crossing. -/
+def evenGramResidual (form : BilinForm ℂ V) (ope : LocalOPE (Q := Q) F s B D)
+    (a b x y : P) : ℂ :=
+  form (ope.iQ (ope.C a b)) (ope.iQ (ope.C x y)) -
+    (s (B (wedge a x)) (B (wedge b y)) + s (B (wedge a y)) (B (wedge b x))) / 2 +
+    (75 / 2096 : ℂ) * s a b * s x y
+
+omit [AddCommGroup P] [Module ℂ P] in
+private theorem quartic_symmetry_of_adjacent (f : P → P → P → P → ℂ)
+    (first : ∀ a b x y, f b a x y = f a b x y)
+    (middle : ∀ a b x y, f a x b y = f a b x y)
+    (last : ∀ a b x y, f a b y x = f a b x y)
+    (v : Fin 4 → P) (σ : Equiv.Perm (Fin 4)) :
+    f (v (σ 0)) (v (σ 1)) (v (σ 2)) (v (σ 3)) = f (v 0) (v 1) (v 2) (v 3) := by
+  let evaluate (w : Fin 4 → P) := f (w 0) (w 1) (w 2) (w 3)
+  have adjacent (i : Fin 3) (w : Fin 4 → P) :
+      evaluate (w ∘ Equiv.swap i.castSucc i.succ) = evaluate w := by
+    fin_cases i
+    · exact first (w 0) (w 1) (w 2) (w 3)
+    · exact middle (w 0) (w 1) (w 2) (w 3)
+    · exact last (w 0) (w 1) (w 2) (w 3)
+  have mem : σ ∈ Submonoid.closure (Set.range fun i : Fin 3 => Equiv.swap i.castSucc i.succ) := by
+    rw [Equiv.Perm.mclosure_swap_castSucc_succ]
+    exact Submonoid.mem_top _
+  change evaluate (v ∘ σ) = evaluate v
+  refine Submonoid.closure_induction
+    (s := Set.range fun i : Fin 3 => Equiv.swap i.castSucc i.succ)
+    (motive := fun ρ _ => ∀ w, evaluate (w ∘ ρ) = evaluate w) ?_ ?_ ?_ mem v
+  · rintro ρ ⟨i, rfl⟩
+    exact adjacent i
+  · intro w
+    rfl
+  · intro ρ τ _ _ hρ hτ w
+    simpa only [Equiv.Perm.coe_mul, Function.comp_assoc] using (hτ (w ∘ ρ)).trans (hρ w)
+
+/-- The residual of the actual weight-four primary Gram is invariant under
+every permutation of its four entries. -/
+theorem evenGramResidual_symmetric
+    (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (primaryRange : LinearMap.range ope.iP = (primary G ω form).map (G.grade 3).subtype)
+    (pairing : ∀ a b, form (ope.iP a) (ope.iP b) = s a b)
+    (projection : ∀ v a, s (ope.π v) a = form v (ope.iP a))
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (highestQ : ∀ c n, 0 < n → L n (ope.iQ c) = 0)
+    (adjP : ∀ (a : P) (j : ℤ) (v w : V),
+      form (μ j (ope.iP a) v) w = -form v (μ (4 - j) (ope.iP a) w))
+    (evenSymm : ∀ a b, ope.C a b = ope.C b a)
+    (v : Fin 4 → P) (σ : Equiv.Perm (Fin 4)) :
+    evenGramResidual form ope (v (σ 0)) (v (σ 1)) (v (σ 2)) (v (σ 3)) =
+      evenGramResidual form ope (v 0) (v 1) (v 2) (v 3) := by
+  have formP : s.IsSymm :=
+    ⟨fun p q => (pairing p q).symm.trans ((grades.symmetric.eq _ _).trans (pairing q p))⟩
+  have skew (a x y : P) : s (ope.primaryAction a x) y = -s x (ope.primaryAction a y) := by
+    change s (ope.π (μ 2 (ope.iP a) (ope.iP x))) y =
+      -s x (ope.π (μ 2 (ope.iP a) (ope.iP y)))
+    rw [formP.eq x, projection, projection, adjP a 2, grades.symmetric.eq (ope.iP x)]
+    rfl
+  have cyclic (p x y : P) : s (ope.primaryAction p x) y = s p (B (wedge x y)) := by
+    have h := skew x p y
+    simp only [LocalOPE.primaryAction_apply, LocalOPE.wedge_swap p x, map_neg] at h
+    rw [ope.primaryAction_apply]
+    exact neg_injective h
+  have J (a b x y : P) : s (ope.jacobiDefect (wedge a b) x) y =
+      s (B (wedge a x)) (B (wedge b y)) -
+      s (B (wedge a y)) (B (wedge b x)) - s (B (wedge a b)) (B (wedge x y)) := by
+    simp only [LocalOPE.jacobiDefect, LinearMap.sub_apply, LinearMap.comp_apply,
+      C48MixedPrimaryOPE.commutator_wedge, Module.End.mul_apply, s.map_sub₂]
+    rw [skew a (ope.primaryAction b x) y, skew b (ope.primaryAction a x) y,
+      cyclic (B (wedge a b)) x y]
+    simp only [LocalOPE.primaryAction_apply, formP.eq (B (wedge b x))]
+    ring
+  have first (a b x y : P) :
+      evenGramResidual form ope b a x y = evenGramResidual form ope a b x y := by
+    unfold evenGramResidual
+    rw [evenSymm b a, formP.eq b a, formP.eq (B (wedge b x)), formP.eq (B (wedge b y))]
+    ring
+  have middle (a b x y : P) :
+      evenGramResidual form ope a x b y = evenGramResidual form ope a b x y := by
+    have cross := even_gram_crossing ope vir grades gradeOne primaryRange pairing projection
+      conformal translate virAdj highestQ adjP a b x y
+    rw [J] at cross
+    unfold evenGramResidual
+    simp only [LocalOPE.wedge_swap b x, map_neg]
+    linear_combination cross
+  have last (a b x y : P) :
+      evenGramResidual form ope a b y x = evenGramResidual form ope a b x y := by
+    unfold evenGramResidual
+    rw [evenSymm y x, formP.eq y x]
+    ring
+  exact quartic_symmetry_of_adjacent (evenGramResidual form ope) first middle last v σ
+
+/-- The contraction of the residual over a primary basis and its dual, using
+the weight-four vacuum Casimir condition and the normalized primary mode trace. -/
+theorem evenGramResidual_pair_trace
+    (b : Module.Basis ι ℂ P) (hn : s.Nondegenerate) (symm : s.IsSymm)
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (highestQ : ∀ c n, 0 < n → L n (ope.iQ c) = 0)
+    (projection : ∀ v a, s (ope.π v) a = form v (ope.iP a))
+    (formSymm : form.IsSymm)
+    (adjP : ∀ (a : P) (v w : V),
+      form (μ 2 (ope.iP a) v) w = -form v (μ 2 (ope.iP a) w))
+    (vacuumCasimir : casimir F 4 ope.iP b hn ∈
+      C48VacuumWard.descendantLevel F ω F.vacuum 4)
+    (tracePair : ∀ x y : P,
+      LinearMap.trace ℂ P ((ope.primaryAction x).comp (ope.primaryAction y)) =
+        (-104725 / 4 : ℂ) * s y x)
+    (x y : P) :
+    (∑ i, evenGramResidual form ope (b i) (s.dualBasis hn b i) x y) =
+      ((75 / 2096 : ℂ) * Fintype.card ι - 104725 / 4) * s x y := by
+  let d := s.dualBasis hn b
+  let u := ope.iQ (ope.C x y)
+  have vacPair : form (casimir F 4 ope.iP b hn) u = 0 := by
+    have orth : C48VacuumWard.descendantLevel F ω F.vacuum 4 ≤
+        LinearMap.ker (form.flip u) := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨rs, hrs, hsum, rfl⟩
+      cases rs with
+      | nil => simp at hsum
+      | cons r rs =>
+        change form (μ (1 - r) ω (C48VacuumWard.descendant F ω F.vacuum rs)) u = 0
+        rw [virAdj, highestQ _ r (hrs r (by simp)), map_zero]
+    exact orth vacuumCasimir
+  have evenSum : (∑ i, form (ope.iQ (ope.C (b i) (d i))) (ope.iQ (ope.C x y))) = 0 := by
+    rw [casimir, BilinForm.sum_left] at vacPair
+    change (∑ i, form (μ 1 (ope.iP (b i)) (ope.iP (d i))) u) = 0 at vacPair
+    have read (i : ι) : form (μ 1 (ope.iP (b i)) (ope.iP (d i))) u =
+        form (ope.iQ (ope.C (b i) (d i))) u :=
+      even_product_pair_primary ope conformal translate virAdj (b i) (d i)
+        (u := u) (highestQ (ope.C x y))
+    simpa only [read] using vacPair
+  let A := ope.primaryAction
+  have skew (a p q : P) : s (A a p) q = -s p (A a q) := by
+    change s (ope.π (μ 2 (ope.iP a) (ope.iP p))) q =
+      -s p (ope.π (μ 2 (ope.iP a) (ope.iP q)))
+    rw [symm.eq p, projection, projection, adjP, formSymm.eq (ope.iP p)]
+  have alternate (a p : P) : B (wedge p a) = -A a p := by
+    change B (wedge p a) = -ope.primaryAction a p
+    rw [LocalOPE.wedge_swap a p, map_neg, LocalOPE.primaryAction_apply]
+  have coordinate (p : P) (i : ι) : s p (d i) = b.repr p i := by
+    change s p (s.dualBasis hn b i) = b.repr p i
+    rw [← BilinForm.dualBasis_repr_apply hn, BilinForm.dualBasis_dualBasis hn symm]
+  have bracketSum (p q : P) :
+      (∑ i, s (B (wedge (b i) p)) (B (wedge (d i) q))) =
+        (104725 / 4 : ℂ) * s p q := by
+    have h := tracePair q p
+    change LinearMap.trace ℂ P ((A q).comp (A p)) = _ at h
+    rw [LinearMap.trace_eq_matrix_trace ℂ b, Matrix.trace] at h
+    simp only [Matrix.diag_apply, LinearMap.toMatrix_apply, LinearMap.comp_apply] at h
+    have diagonal (i : ι) : b.repr (A q (A p (b i))) i =
+        -s (A p (b i)) (A q (d i)) :=
+      (coordinate _ i).symm.trans (skew q _ _)
+    simp only [diagonal, Finset.sum_neg_distrib] at h
+    simp only [alternate, map_neg, LinearMap.neg_apply, neg_neg]
+    linear_combination -h
+  have metricSum : (∑ i, s (b i) (d i)) = (Fintype.card ι : ℂ) := by
+    simp [d, BilinForm.apply_dualBasis_right hn symm]
+  change (∑ i, evenGramResidual form ope (b i) (d i) x y) = _
+  unfold evenGramResidual
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, div_eq_mul_inv, ← Finset.sum_mul,
+    ← Finset.mul_sum, bracketSum, metricSum, symm.eq y x]
+  rw [evenSum]
+  ring
+
+#print axioms even_gram_crossing
+#print axioms evenGramResidual_symmetric
+#print axioms evenGramResidual_pair_trace
+
+run_cmd do
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for name in [``even_gram_crossing, ``evenGramResidual_symmetric, ``evenGramResidual_pair_trace] do
+    let axioms ← Lean.collectAxioms name
+    unless axioms.all allowed.contains do
+      throwError "Unexpected axiom closure for {name}: {axioms}"
+
+end EvenCrossing
+
 end
 
 end D5.S3.VertexAlgebra.StateField.C48CasimirTrace
