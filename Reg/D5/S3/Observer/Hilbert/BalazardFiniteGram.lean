@@ -73,7 +73,13 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sensitivity := .absent
   partialSensitivity := none
   escapeFrom := none
-  sourceSelection := none
+  sourceSelection := some {
+    owner := `D5.S3.Observer.Hilbert.BalazardFiniteGram
+    definition := none
+    coordinates := #[0]
+    readouts := #[{ path := #["body", "body", "body", "body", "fn", "arg"],
+      stateBinder := 1, functionOperand := false, stateOperand := none,
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
