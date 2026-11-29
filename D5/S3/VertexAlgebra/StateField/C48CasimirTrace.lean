@@ -6120,6 +6120,153 @@ run_cmd do
   unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
     throwError "Unexpected axiom closure for {name}: {axioms}"
 
+set_option maxHeartbeats 1000000 in
+-- Expands the four alternating raw pairings and the two crossed OPE channels.
+/-- The invariant Gram of the weight-seven primary product. The exterior
+bilinear form uses the determinant normalization on decomposable wedges. -/
+theorem primary_product_seven_gram
+    (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (primaryRange : LinearMap.range ope.iP = (primary G ω form).map (G.grade 3).subtype)
+    (highestQ : ∀ q n, 0 < n → L n (ope.iQ q) = 0)
+    (highestR : ∀ r n, 0 < n → L n (ope.iR r) = 0)
+    (pairing : ∀ a b, form (ope.iP a) (ope.iP b) = s a b)
+    (projection : ∀ v a, s (ope.π v) a = form v (ope.iP a))
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ n x y, form (μ (1 - n) ω x) y = form x (L n y))
+    (adjP : ∀ (a : P) (j : ℤ) (v w : V),
+      form (μ j (ope.iP a) v) w = -form v (μ (4 - j) (ope.iP a) w))
+    (a b c d : P) :
+    form (primaryProductSeven ope ω (wedge a b)) (primaryProductSeven ope ω (wedge c d)) =
+      (15 / 2 - 351903 / 104725 : ℂ) * s (B (wedge a b)) (B (wedge c d)) +
+      (9 / 2 : ℂ) * s (ope.jacobiDefect (wedge a b) c) d +
+      (81 / 16 : ℂ) * s.exteriorPower 2 (wedge a b) (wedge c d) -
+      (1964 / 439 : ℂ) * form (ope.iR (D (wedge a b))) (ope.iR (D (wedge c d))) := by
+  have gradeP := primary_mem_grade_three ope.iP primaryRange
+  have highestP := primary_highest vir grades gradeOne ope.iP primaryRange
+  have formP : s.IsSymm :=
+    ⟨fun p q => (pairing p q).symm.trans ((grades.symmetric.eq _ _).trans (pairing q p))⟩
+  let T (p q x y : P) := s (B (wedge p q)) (B (wedge x y))
+  let M (p q x y : P) := form (ope.iQ (ope.C p q)) (ope.iQ (ope.C x y))
+  let K (p q x y : P) := form (ope.iR (D (wedge p q))) (ope.iR (D (wedge x y)))
+  let J (p q x y : P) := s (ope.jacobiDefect (wedge p q) x) y
+  let I (p q x y : P) := s.exteriorPower 2 (wedge p q) (wedge x y)
+  let raw (p q : P) := μ (-2) (ope.iP p) (ope.iP q)
+  have determinant (p q x y : P) : I p q x y = s p x * s q y - s p y * s q x := by
+    have h := C48MixedPrimaryOPE.W_pairing s (wedge p q) x y
+    change _ = -I p q x y at h
+    simp only [C48MixedPrimaryOPE.W_wedge_apply, s.map_sub₂, s.map_smul₂, smul_eq_mul] at h
+    linear_combination h
+  have skew (p x y : P) : s (ope.primaryAction p x) y = -s x (ope.primaryAction p y) := by
+    change s (ope.π (μ 2 (ope.iP p) (ope.iP x))) y =
+      -s x (ope.π (μ 2 (ope.iP p) (ope.iP y)))
+    rw [formP.eq x, projection, projection, adjP p 2, grades.symmetric.eq (ope.iP x)]
+    rfl
+  have cyclic (p x y : P) : s (ope.primaryAction p x) y = s p (B (wedge x y)) := by
+    have h := skew x p y
+    simp only [LocalOPE.primaryAction_apply, LocalOPE.wedge_swap p x, map_neg] at h
+    rw [ope.primaryAction_apply]
+    exact neg_injective h
+  have jacobi (p q x y : P) : J p q x y = T p x q y - T p y q x - T p q x y := by
+    simp only [J, LocalOPE.jacobiDefect, LinearMap.sub_apply, LinearMap.comp_apply,
+      C48MixedPrimaryOPE.commutator_wedge, Module.End.mul_apply, s.map_sub₂]
+    rw [skew p (ope.primaryAction q x) y, skew q (ope.primaryAction p x) y,
+      cyclic (B (wedge p q)) x y]
+    simp only [T, LocalOPE.primaryAction_apply, formP.eq (B (wedge q x))]
+    ring
+  have jacobiCross : J a c b d - J a d b c = -2 * J a b c d := by
+    rw [jacobi a c b d, jacobi a d b c, jacobi a b c d]
+    simp only [T, LocalOPE.wedge_swap c d, LocalOPE.wedge_swap b d,
+      LocalOPE.wedge_swap b c, map_neg]
+    ring
+  have jacobiSwap : J a b d c = -J a b c d := by
+    rw [jacobi a b d c, jacobi a b c d]
+    simp only [T, LocalOPE.wedge_swap c d, map_neg]
+    ring
+  have five (p q x y : P) :
+      K p q x y = J p q x y + (23 / 25 : ℂ) * T p q x y + (3 / 8 : ℂ) * I p q x y := by
+    have fact := congrArg (fun A : (⋀[ℂ]^2 P) →ₗ[ℂ] Module.End ℂ P =>
+      s (A (wedge p q) x) y) (ope.mixed_primary_factorization formP)
+    have read : s (ope.weightFiveAction (D (wedge p q)) x) y = K p q x y := by
+      change s (ope.π (μ 4 (ope.iR (D (wedge p q))) (ope.iP x))) y = _
+      rw [projection, five_primary_mode_pair ope conformal translate virAdj highestR adjP
+        grades.symmetric highestP]
+    simp only [LinearMap.smul_apply, LinearMap.add_apply, LinearMap.comp_apply,
+      LinearMap.neg_apply, s.map_add₂, s.map_smul₂, s.map_neg₂, smul_eq_mul,
+      C48MixedPrimaryOPE.W_pairing, cyclic, read] at fact
+    change (3 / 8 : ℂ) * -I p q x y = J p q x y +
+      (23 / 25 : ℂ) * T p q x y + -K p q x y at fact
+    linear_combination fact
+  have fiveCross : K a c b d - K a d b c =
+      -2 * J a b c d + (23 / 25 : ℂ) * (J a b c d + T a b c d) + (3 / 8 : ℂ) * I a b c d := by
+    rw [five a c b d, five a d b c]
+    have met : I a c b d - I a d b c = I a b c d := by
+      simp only [determinant, formP.eq c b, formP.eq d b, formP.eq d c]
+      ring
+    linear_combination jacobiCross + (23 / 25 : ℂ) * (jacobi a b c d).symm + (3 / 8 : ℂ) * met
+  have evenSwap : M a b d c = M a b c d := by
+    let u := ope.iQ (ope.C a b)
+    have kills (v : V) : form (F.translation v) u = 0 := by
+      rw [translate, show (0 : ℤ) = 1 - 1 by decide, virAdj 1, highestQ _ 1 (by decide), map_zero]
+    have h := skew_pair 2 grades.symmetric (a := ope.iP d) (v := ope.iP c) kills
+    norm_num at h
+    rw [grades.symmetric.eq u, even_product_pair_primary ope conformal translate
+      virAdj d c (highestQ (ope.C a b)),
+      even_product_pair_primary ope conformal translate virAdj c d (highestQ (ope.C a b))] at h
+    exact (grades.symmetric.eq u _).trans (h.trans (grades.symmetric.eq _ u))
+  have fourCross : M a c b d - M a d b c =
+      (1 / 2 : ℂ) * J a b c d + (3 / 2 : ℂ) * T a b c d -
+        (75 / 2096 : ℂ) * I a b c d := by
+    have h := even_gram_crossing ope vir grades gradeOne primaryRange pairing projection
+      conformal translate virAdj highestQ adjP a b c d
+    have h' := even_gram_crossing ope vir grades gradeOne primaryRange pairing projection
+      conformal translate virAdj highestQ adjP a b d c
+    change M a c b d - M a b c d = J a b c d + (3 / 2 : ℂ) * (T a b c d - T a c b d) +
+      (75 / 2096 : ℂ) * (s a b * s c d - s a c * s b d) at h
+    change M a d b c - M a b d c = J a b d c + (3 / 2 : ℂ) * (T a b d c - T a d b c) +
+      (75 / 2096 : ℂ) * (s a b * s d c - s a d * s b c) at h'
+    have tSwap : T a b d c = -T a b c d := by
+      simp only [T, LocalOPE.wedge_swap c d, map_neg]
+    rw [evenSwap, jacobiSwap, tSwap, formP.eq d c] at h'
+    linear_combination h - h' + (3 / 2 : ℂ) * jacobi a b c d +
+      (75 / 2096 : ℂ) * determinant a b c d
+  have rawSix (p q x y : P) : form (raw p q) (raw x y) =
+      (202 / 25 : ℂ) * T p x q y + 4 * M p x q y + K p x q y +
+        ((81 / 8 : ℂ) + 4 * (75 / 2096) - 3 / 8) * s p x * s q y := by
+    have h := primary_product_raw_pairing ope vir grades gradeOne gradeP highestP highestQ
+      highestR pairing conformal translate virAdj adjP 6 (by decide) p q x y
+    norm_num [Nat.choose, raw, T, M, K] at h ⊢
+    linear_combination h
+  have rawSwap (p q x y : P) : form (raw q p) (raw x y) = form (raw p q) (raw y x) := by
+    rw [rawSix, rawSix]
+    dsimp only [T, M, K]
+    rw [formP.eq (B (wedge q x)), grades.symmetric.eq (ope.iQ (ope.C q x)),
+      grades.symmetric.eq (ope.iR (D (wedge q x)))]
+    ring
+  have rawAlternating :
+      form ((1 / 2 : ℂ) • (raw a b - raw b a)) ((1 / 2 : ℂ) • (raw c d - raw d c)) =
+        (15 / 2 : ℂ) * T a b c d + (9 / 2 : ℂ) * J a b c d + (81 / 16 : ℂ) * I a b c d := by
+    simp only [map_smul, map_sub, LinearMap.smul_apply, LinearMap.sub_apply, smul_eq_mul,
+      rawSwap a b c d, rawSwap a b d c, rawSix]
+    linear_combination (101 / 25 : ℂ) * (jacobi a b c d).symm + 2 * fourCross +
+      (1 / 2 : ℂ) * fiveCross +
+      (((81 / 8 : ℂ) + 4 * (75 / 2096) - 3 / 8) / 2) * (determinant a b c d).symm
+  have split := (primary_product_seven_descendant_subtraction ope vir grades gradeOne gradeP
+    highestP highestR pairing conformal translate virAdj adjP a b c d).2.2
+  change _ = form ((1 / 2 : ℂ) • (raw a b - raw b a)) ((1 / 2 : ℂ) • (raw c d - raw d c)) -
+    (351903 / 104725 : ℂ) * T a b c d - (1964 / 439 : ℂ) * K a b c d at split
+  rw [rawAlternating] at split
+  change _ = (15 / 2 - 351903 / 104725 : ℂ) * T a b c d +
+    (9 / 2 : ℂ) * J a b c d + (81 / 16 : ℂ) * I a b c d - (1964 / 439 : ℂ) * K a b c d
+  linear_combination split
+
+#print axioms primary_product_seven_gram
+
+run_cmd do
+  let name := ``primary_product_seven_gram
+  let axioms ← Lean.collectAxioms name
+  unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
+    throwError "Unexpected axiom closure for {name}: {axioms}"
+
 end OddProductSeven
 
 end EvenCrossing
