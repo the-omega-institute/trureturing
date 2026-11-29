@@ -50,7 +50,7 @@ internal sealed class CoprimeProductDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The proof is due to Haobo Ma and Wenlin Zhang, research note "
                         + "Normal-extension monotonicity: Problem 5.2 of Aivazidis, Loukaki and Müller, "
-                        + "Section 7, Corollary 7, source SHA-256 "
+                        + "Section 4, Corollary 7, source SHA-256 "
                         + "9018aa41822dc655bc91fea965ddbdbd66532ebc217166d7fb5642a9c0361c11. "
                         + "The formalization concerns the existing preregistration #28636.")),
                     Paragraph(Text(

@@ -52,7 +52,7 @@ $$
 
 Here $\operatorname{tp}(G)=\min_{A\le G}P_G(A)$ with the literal probability of Definition 3.1.
 
-Haobo Ma and Wenlin Zhang, *Normal-extension monotonicity: Problem 5.2 of Aivazidis, Loukaki and Müller*, Section 7, Corollary 7, prove this assertion, including when a factor is trivial. The supplied research note `note.tex` has SHA-256 `9018aa41822dc655bc91fea965ddbdbd66532ebc217166d7fb5642a9c0361c11`. The formalization in `TransversalProbability.CoprimeProduct` follows that existing proof under [#28636](https://github.com/the-omega-institute/trureturing/issues/28636) and uses integer powers and squaring for the final lower bound. The coprime-order assertion is the scope of [the dossier](../../Problems/alm2024-coprime-transversal-probability.md). The general equality classification of (4.13) is outside Corollary 7.
+Haobo Ma and Wenlin Zhang, *Normal-extension monotonicity: Problem 5.2 of Aivazidis, Loukaki and Müller*, Section 4, Corollary 7, prove this assertion, including when a factor is trivial. The supplied research note `note.tex` has SHA-256 `9018aa41822dc655bc91fea965ddbdbd66532ebc217166d7fb5642a9c0361c11`. The formalization in `TransversalProbability.CoprimeProduct` follows that existing proof under [#28636](https://github.com/the-omega-institute/trureturing/issues/28636) and uses integer powers and squaring for the final lower bound. The coprime-order assertion is the scope of [the dossier](../../Problems/alm2024-coprime-transversal-probability.md). The general equality classification of (4.13) is outside Corollary 7.
 
 ## Factorial-product uniqueness
 

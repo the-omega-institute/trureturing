@@ -41,7 +41,7 @@ The direct-product comparison relates the minima of actual finite-group transver
 
 ## Gap
 
-Haobo Ma and Wenlin Zhang already proved the coprime assertion in their research note *Normal-extension monotonicity: Problem 5.2 of Aivazidis, Loukaki and Müller*, Section 7, Corollary 7. The supplied original `note.tex` has SHA-256 `9018aa41822dc655bc91fea965ddbdbd66532ebc217166d7fb5642a9c0361c11`. The new delivery is a formalization of their existing proof under #28636. The general equality characterization in Problem 5.3 remains unresolved in this scope.
+Haobo Ma and Wenlin Zhang already proved the coprime assertion in their research note *Normal-extension monotonicity: Problem 5.2 of Aivazidis, Loukaki and Müller*, Section 4, Corollary 7. The supplied original `note.tex` has SHA-256 `9018aa41822dc655bc91fea965ddbdbd66532ebc217166d7fb5642a9c0361c11`. The new delivery is a formalization of their existing proof under #28636. The general equality characterization in Problem 5.3 remains unresolved in this scope.
 
 ## Route
 
@@ -77,7 +77,7 @@ The proof requires the injectivity of the grid map, the double-coset and fibre e
 
 ## Evidence
 
-The formal candidate is `D5.S3.FiniteGroups.TransversalProbability.CoprimeProduct.result`. The two dependencies and the new module compile with the selected Lake build. The axiom closure of the result is `[propext, Classical.choice, Quot.sound]`. Scoped report, emitted Blueprint, canonical owner repin and independent admission review remain pending. Escape registration of the type-varying finite-group pair equality remains unfinished under the existing #28636 handoff.
+The formal candidate is `D5.S3.FiniteGroups.TransversalProbability.CoprimeProduct.result`. The two dependencies and the new module compile with the selected Lake build. The axiom closure of the result is `[propext, Classical.choice, Quot.sound]`. The scoped report and emitted Blueprint mirror are available. Escape registration of the type-varying finite-group pair equality remains unfinished under the [source-binding disclosure](https://github.com/the-omega-institute/trureturing/issues/28636). The source-bound readout still needs a faithful bridge across the explicit group dictionaries.
 
 The previous ALM results are recorded in [Problem 5.2](alm2024.md) and [Problem 5.6](alm2024-factorial-product-uniqueness.md), and the common [source note](../Library/FiniteGroups/aivazidis2023commontransversal.md).
 

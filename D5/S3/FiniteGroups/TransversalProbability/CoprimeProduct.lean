@@ -7,7 +7,7 @@
    digest: Minimum common transversal probability of a coprime-order direct product. -/
 
 /-
-Formalization of Ma–Zhang, research note, Section 7, Corollary 7
+Formalization of Ma–Zhang, research note, Section 4, Corollary 7
 (preregistration #28636, existing proof; SHA-256
 9018aa41822dc655bc91fea965ddbdbd66532ebc217166d7fb5642a9c0361c11).
 The proof attribution is Haobo Ma and Wenlin Zhang.

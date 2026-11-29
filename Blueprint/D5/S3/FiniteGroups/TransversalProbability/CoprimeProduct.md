@@ -38,7 +38,7 @@ $$\forall G \in Type,\; \forall K \in Type,\; [Group\left(G\right)] [Finite\left
 
 *Commentary.*
 
-The proof is due to Haobo Ma and Wenlin Zhang, research note Normal-extension monotonicity: Problem 5.2 of Aivazidis, Loukaki and Müller, Section 7, Corollary 7, source SHA-256 9018aa41822dc655bc91fea965ddbdbd66532ebc217166d7fb5642a9c0361c11. The formalization concerns the existing preregistration #28636.
+The proof is due to Haobo Ma and Wenlin Zhang, research note Normal-extension monotonicity: Problem 5.2 of Aivazidis, Loukaki and Müller, Section 4, Corollary 7, source SHA-256 9018aa41822dc655bc91fea965ddbdbd66532ebc217166d7fb5642a9c0361c11. The formalization concerns the existing preregistration #28636.
 
 On an s by t grid, choose independent permutations of the t columns in each row, then independent permutations of the s rows in each column. The second coordinate of the composite recovers every row permutation. Surjectivity of each row permutation then recovers every column permutation. Counting this injection proves (t!)^s (s!)^t ≤ (st)!, which gives orbitWeight(st) ≥ orbitWeight(s)^t orbitWeight(t)^s.
 
