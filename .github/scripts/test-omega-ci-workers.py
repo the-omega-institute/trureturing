@@ -30,7 +30,7 @@ class WorkerTests(unittest.TestCase):
         self.parts.mkdir()
         self.enterContext(patch.dict(os.environ, {
             "GITHUB_SHA": "a" * 40, "GITHUB_RUN_ID": "641", "GITHUB_RUN_ATTEMPT": "2",
-            "GITHUB_REPOSITORY": "owner/repo", "GITHUB_OUTPUT": str(self.dir / "output"),
+            "GITHUB_REPOSITORY": "owner/repo", "OMEGA_PLAN_ARTIFACT": "omega-consumer-plan-2", "GITHUB_OUTPUT": str(self.dir / "output"),
         }))
 
     def write_plan(self, units):
@@ -92,8 +92,26 @@ class WorkerTests(unittest.TestCase):
         workers.prepare(self.plan, "1-0", self.parts, dest)
         self.assertEqual(workers.compiler.read(dest / "assignment.json"), [key(2), key(3)])
         self.assertEqual(workers.compiler.read(dest / "receipts.json"), {key(0): rows[key(0)]})
-        with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"), self.assertRaisesRegex(ValueError, "does not match"):
+        with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
+            self.assertEqual(workers.complete(self.plan, layout, self.parts, ["0-0"]), rows)
+            # A completely replanned attempt cannot adopt results from the old plan.
+            workers.publish_plan(self.plan)
+            with patch.dict(os.environ, OMEGA_PLAN_ARTIFACT="omega-consumer-plan-3"):
+                with self.assertRaisesRegex(ValueError, "does not match"):
+                    workers.complete(self.plan, layout, self.parts, ["0-0"])
+        workers.publish_plan(self.plan)
+        workers.dump(self.dir / "workers.json", layout)
+        with patch.dict(os.environ, OMEGA_PLAN_ARTIFACT="omega-consumer-plan-1"):
+            with self.assertRaisesRegex(ValueError, "selected artifact"):
+                workers.complete(self.plan, layout, self.parts, ["0-0"])
+        with patch.dict(os.environ, GITHUB_SHA="b" * 40):
+            with self.assertRaisesRegex(ValueError, "selected artifact"):
+                workers.complete(self.plan, layout, self.parts, ["0-0"])
+        with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
+            workers.seal(self.plan, "0-0", first / "result.json")
+        with self.assertRaisesRegex(ValueError, "does not match"):
             workers.complete(self.plan, layout, self.parts, ["0-0"])
+        workers.seal(self.plan, "0-0", first / "result.json")
         rows[key(0)]["version"] = "different"
         workers.dump(first / "result.json", rows)
         with self.assertRaisesRegex(ValueError, "does not match"):

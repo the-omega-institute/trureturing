@@ -27,6 +27,7 @@ jobs:
       STRATALINT_ACCEPT_COLD_BUILD: '1'
       STRATALINT_CACHE_WRITES: 'false'
       BATCH: ${{ matrix.batch }}
+      OMEGA_PLAN_ARTIFACT: ${{ inputs.plan }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -143,7 +144,7 @@ jobs:
           name: ${{ inputs.plan }}-receipts-${{ matrix.batch }}
           path: ${{ runner.temp }}/omega-receipts
           if-no-files-found: error
-          retention-days: 1
+          overwrite: true
       - name: Stage fresh Omega audit records
         id: audit
         if: github.event_name == 'push' && github.ref_protected && env.OMEGA_AUDIT_CACHE != ''

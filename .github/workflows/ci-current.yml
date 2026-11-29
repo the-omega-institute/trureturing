@@ -528,6 +528,8 @@ jobs:
     if: ${{ !cancelled() && !failure() && needs.omega-plan.result == 'success' && needs.omega-wave0.result == 'success' }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
+    env:
+      OMEGA_PLAN_ARTIFACT: ${{ needs.omega-plan.outputs.artifact }}
     outputs:
       unit: ${{ steps.collect.outputs.unit }}
     steps:

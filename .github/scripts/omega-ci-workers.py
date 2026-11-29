@@ -117,7 +117,7 @@ def split_components(order, deps, levels, batch_size):
     return waves
 
 
-def identity(plan):
+def current_identity(plan):
     return {
         "repository": os.environ["GITHUB_REPOSITORY"],
         "sha": os.environ["GITHUB_SHA"],
@@ -125,6 +125,18 @@ def identity(plan):
         "attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
         "plan": hashlib.sha256(plan.read_bytes()).hexdigest(),
     }
+
+
+def plan_identity(plan):
+    current = current_identity(plan)
+    start = compiler.read(plan.parent / "origin.json")
+    attempt = start.get("attempt")
+    expected = dict(current, attempt=attempt)
+    artifact = os.environ["OMEGA_PLAN_ARTIFACT"]
+    if (type(attempt) is not int or not 1 <= attempt <= current["attempt"] or start != expected
+            or artifact != f"omega-consumer-plan-{attempt}"):
+        raise ValueError("downloaded Omega plan differs from its selected artifact, run or commit")
+    return dict(start, plan_attempt=attempt)
 
 
 def layout(plan, seconds=7200):
@@ -162,6 +174,7 @@ def layout(plan, seconds=7200):
 
 def publish_plan(plan, seconds=7200):
     assignments = layout(plan, seconds)
+    dump(plan.parent / "origin.json", current_identity(plan))
     dump(plan.parent / "workers.json", assignments)
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
         for wave in range(3):
@@ -173,7 +186,8 @@ def publish_plan(plan, seconds=7200):
 def complete(plan, assignments, parts, expected):
     """Require the assigned outputs from each producing job in this run."""
     data = compiler.read(plan)
-    origin = identity(plan)
+    origin = plan_identity(plan)
+    current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
     found = {directory.name for directory in parts.iterdir()} if parts.is_dir() else set()
     if found != set(expected):
         raise ValueError(f"Omega result group mismatch: missing {set(expected)-found}, extra {found-set(expected)}")
@@ -182,8 +196,11 @@ def complete(plan, assignments, parts, expected):
         folder = parts / batch
         result_file = folder / "result.json"
         result = compiler.read(result_file)
-        claim = dict(origin, batch=batch, result=hashlib.sha256(result_file.read_bytes()).hexdigest())
-        if compiler.read(folder / "receipt.json") != claim or set(result) != set(assignments[batch]["keys"]):
+        receipt = compiler.read(folder / "receipt.json")
+        producing_attempt = receipt.get("attempt")
+        claim = dict(origin, attempt=producing_attempt, batch=batch, result=hashlib.sha256(result_file.read_bytes()).hexdigest())
+        if (type(producing_attempt) is not int or not origin["plan_attempt"] <= producing_attempt <= current_attempt
+                or receipt != claim or set(result) != set(assignments[batch]["keys"])):
             raise ValueError(f"Omega result does not match run, plan, or assignment {batch}")
         compiler.validate_receipts(data, result)
         if result.keys() & receipts.keys():
@@ -230,7 +247,9 @@ def seal(plan, batch, result):
     if set(rows) != set(assignments[batch]["keys"]):
         raise ValueError(f"Omega worker {batch} did not produce its assigned results")
     compiler.validate_receipts(compiler.read(plan), rows)
-    claim = dict(identity(plan), batch=batch, result=hashlib.sha256(result.read_bytes()).hexdigest())
+    origin = plan_identity(plan)
+    claim = dict(origin, attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), batch=batch,
+                 result=hashlib.sha256(result.read_bytes()).hexdigest())
     dump(result.parent / "receipt.json", claim)
 
 
