@@ -205,11 +205,11 @@ theorem full_cosine_square_nonneg_of_cutoffs (Z : ZeroData) (seed : WeilTestFunc
   let C : ℝ := 2 * (∑' n, ‖mixedWeilSummand Z seed seed n‖) *
     (‖c‖ + exponentialMass μ (1 / 2)) * exponentialMass μ b
   have hexp : Tendsto (fun L : ℕ => Real.exp (-(b - 1 / 2) * (L : ℝ))) atTop (𝓝 0) := by
-    simpa only [neg_mul] using Real.tendsto_exp_neg_atTop_nhds_zero.comp
+    simpa only [Function.comp_def, neg_mul] using Real.tendsto_exp_neg_atTop_nhds_zero.comp
       (tendsto_natCast_atTop_atTop.const_mul_atTop (by linarith : 0 < b - 1 / 2))
   have herr : Tendsto (fun L : ℕ => ‖Q - QL L‖) atTop (𝓝 0) := by
-    apply squeeze_zero (fun L => norm_nonneg _)
-      (fun L => (full_cosine_square_cutoff Z seed c μ b L hb.le hμ hint).2.2)
+    apply squeeze_zero (fun L : ℕ => norm_nonneg (Q - QL L))
+      (fun L : ℕ => (full_cosine_square_cutoff Z seed c μ b (L : ℝ) hb.le hμ hint).2.2)
     simpa only [mul_zero] using hexp.const_mul C
   have hQL : Tendsto QL atTop (𝓝 Q) := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
