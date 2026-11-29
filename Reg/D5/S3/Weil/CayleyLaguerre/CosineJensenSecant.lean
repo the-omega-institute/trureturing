@@ -97,10 +97,26 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 namespace Classification
 
+abbrev State := {v : ℝ × ℝ × ℕ // 0 < v.2.2}
+
+abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit
+    (fun _ => State) (fun _ => Bool)
+
+def row (x : State) : ℝ[X] :=
+  jensenPolynomial (cosineHeatJet x.1.1 x.1.2.1) (x.1.2.2 + 1) 0
+
+def actual : Realization signature :=
+  realize signature (fun _ _ x => decide (PolynomialHyperbolic (row x)))
+    (fun e => nomatch e)
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => false) (fun e => nomatch e)
+
 def arena : Arena where
   signature := signature
-  Law R := ∀ (c t : ℝ) (m : ℕ) (_hm : 0 < m),
-    R.readout () () (jensenPolynomial (cosineHeatJet c t) (m + 1) 0) =
+  Law R := ∀ (c t : ℝ) (m : ℕ) (hm : 0 < m),
+    R.readout () () ⟨(c, t, m), hm⟩ =
       decide (-Real.exp t ≤ c ∧ c * Real.cos (Real.pi / m) ^ m ≤ Real.exp t)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
@@ -108,9 +124,21 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hn := h 0 0 1 (by omega)
   norm_num [rejected, realize, Real.exp_zero, Real.cos_pi] at hn
 
+private theorem actual_dependence : ObservationalDependence signature actual := by
+  have hgood : PolynomialHyperbolic (row ⟨(0, 0, 1), by omega⟩) := by
+    apply (cosine_jensen_secant_iff 0 0 1 (by omega)).mpr
+    norm_num [Real.exp_zero, Real.cos_pi]
+  have hbad : ¬ PolynomialHyperbolic (row ⟨(-2, 0, 1), by omega⟩) := by
+    intro h
+    have hn := ((cosine_jensen_secant_iff (-2) 0 1 (by omega)).mp h).1
+    norm_num at hn
+  intro i
+  refine ⟨(), ⟨(0, 0, 1), by omega⟩, ⟨(-2, 0, 1), by omega⟩, ?_⟩
+  simp [actual, realize, hgood, hbad]
+
 def family : Registration arena (type_of% @cosine_jensen_secant_iff) where
   actual := actual
-  bridge := by simp only [arena, actual, realize, decide_eq_decide]
+  bridge := by simp only [arena, actual, realize, row, decide_eq_decide]
   variation := ⟨by
     intro c t m hm
     exact decide_eq_decide.mpr (cosine_jensen_secant_iff c t m hm),
@@ -133,7 +161,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun _ _ p => decide (PolynomialHyperbolic p)) (fun e => nomatch e))
+    (fun _ _ x => decide (PolynomialHyperbolic (row x))) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
