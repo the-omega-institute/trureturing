@@ -421,9 +421,7 @@ private theorem separated_potential_lower (κ : ℝ≥0 → ℝ≥0∞) (hκ : A
       exact add_le_add hleft hright
     _ = _ := (exterior_eq_right_add_reflected κ C e x).symm
 
-/-- A finite family of separated cells forces a uniform radial energy floor,
-independent of its cardinality and diameter. Singular kernels are admitted. -/
-theorem separated_cell_energy_lower (κ : ℝ≥0 → ℝ≥0∞) (hκ : Antitone κ)
+private theorem separated_cell_energy_lower_of_width (κ : ℝ≥0 → ℝ≥0∞) (hκ : Antitone κ)
     (C : Finset ℝ) (h e : ℝ) (hh : 0 < h) (he : 0 ≤ e) (heh : 2 * e ≤ h)
     (hsep : (C : Set ℝ).Pairwise (fun c d => h ≤ |c - d|))
     (f : ℝ → ℂ) (hf : Measurable f)
@@ -459,24 +457,34 @@ theorem separated_cell_energy_lower (κ : ℝ≥0 → ℝ≥0∞) (hκ : Antiton
       κ hκ.measurable f hf S hS hsupp
 
 
--- Transient inhabited, nonzero - source check; removed before publication.
-example : ∃ (κ : ℝ≥0 → ℝ≥0∞) (C : Finset ℝ) (h e : ℝ) (f : ℝ → ℂ),
-    Antitone κ ∧ 0 < h ∧ 0 ≤ e ∧ 2 * e ≤ h ∧
-    (C : Set ℝ).Pairwise (fun c d => h ≤ |c - d|) ∧ Measurable f ∧
-    (∀ x ∉ (⋃ c ∈ C, Icc (c - e) (c + e)), f x = 0) ∧ f 0 ≠ 0 := by
-  classical
-  refine ⟨fun _ => 1, {0}, 1, 1 / 10,
-    (Icc (-(1 / 10 : ℝ)) (1 / 10)).indicator (fun _ => (1 : ℂ)),
-    (fun _ _ _ => le_rfl), by norm_num, by norm_num, by norm_num, ?_,
-    measurable_const.indicator measurableSet_Icc, ?_, ?_⟩
-  · intro c hc d hd hcd
-    have hc0 : c = 0 := by simpa using hc
-    have hd0 : d = 0 := by simpa using hd
-    exact (hcd (hc0.trans hd0.symm)).elim
-  · intro x hx
-    have hnot : x ∉ Icc (-(1 / 10 : ℝ)) (1 / 10) := by simpa using hx
-    exact indicator_of_notMem hnot _
-  · norm_num
+/-- A finite family of separated cells forces a uniform radial energy floor,
+independent of its cardinality and diameter. Singular kernels are admitted.
+For negative halfwidth the source vanishes; for overwide cells the coefficient is zero. -/
+theorem separated_cell_energy_lower (κ : ℝ≥0 → ℝ≥0∞) (hκ : Antitone κ)
+    (C : Finset ℝ) (h e : ℝ) (hh : 0 < h)
+    (hsep : (C : Set ℝ).Pairwise (fun c d => h ≤ |c - d|))
+    (f : ℝ → ℂ) (hf : Measurable f)
+    (hsupp : ∀ x ∉ (⋃ c ∈ C, Icc (c - e) (c + e)), f x = 0) :
+    4 * ENNReal.ofReal (1 - 2 * e / h) * (∫⁻ t in Ioi e, κ ‖t‖₊) *
+      ExteriorDirichletEnergy.mass f ≤ ExteriorDirichletEnergy.energy κ f := by
+  by_cases he : 0 ≤ e
+  · by_cases heh : 2 * e ≤ h
+    · exact separated_cell_energy_lower_of_width κ hκ C h e hh he heh hsep f hf hsupp
+    · have hratio : 1 ≤ 2 * e / h := (le_div_iff₀ hh).2 (by linarith)
+      have hz : ENNReal.ofReal (1 - 2 * e / h) = 0 :=
+        ENNReal.ofReal_eq_zero.mpr (sub_nonpos.mpr hratio)
+      simp only [hz, mul_zero, zero_mul]
+      exact bot_le
+  · have hfzero : f = fun _ => 0 := by
+      funext x
+      apply hsupp x
+      intro hx
+      obtain ⟨c, _hc, hxc⟩ := mem_iUnion₂.1 hx
+      linarith [hxc.1, hxc.2]
+    have hm : ExteriorDirichletEnergy.mass f = 0 := by
+      simp [hfzero, ExteriorDirichletEnergy.mass]
+    rw [hm, mul_zero]
+    exact bot_le
 
 #print axioms separated_cell_energy_lower
 

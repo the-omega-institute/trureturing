@@ -51,7 +51,7 @@ private theorem sensitive (law : Realization signature → Prop)
 abbrev energyArena : Arena where
   signature := signature
   Law R := ∀ (κ : ℝ≥0 → ℝ≥0∞) (_hκ : Antitone κ)
-    (C : Finset ℝ) (h e : ℝ) (_hh : 0 < h) (_he : 0 ≤ e) (_heh : 2*e ≤ h)
+    (C : Finset ℝ) (h e : ℝ) (_hh : 0 < h)
     (_hsep : (C : Set ℝ).Pairwise (fun c d => h ≤ |c-d|))
     (f : ℝ → ℂ) (_hf : Measurable f)
     (_hsupp : ∀ x ∉ (⋃ c ∈ C, Icc (c-e) (c+e)), f x = 0),
@@ -61,7 +61,7 @@ abbrev energyArena : Arena where
 private theorem energy_rejected : ¬ energyArena.Law rejected := by
   intro h
   have hZero := h (fun _ => 1) (fun _ _ _ => le_rfl) ∅ 1 0
-    (by norm_num) (by norm_num) (by norm_num) (by simp)
+    (by norm_num) (by simp)
     (fun _ : ℝ => (0 : ℂ)) measurable_const (fun _ _ => rfl)
   have hFalse : (∞ : ℝ≥0∞) ≤ 0 := by
     simpa [rejected, realize, ExteriorDirichletEnergy.energy,
@@ -101,8 +101,8 @@ def energyAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[
       { path := #["body", "body", "body", "body", "body", "body", "body", "body",
-          "body", "body", "body", "body", "fn", "arg", "arg"]
-        stateBinder := 9
+          "body", "body", "fn", "arg", "arg"]
+        stateBinder := 7
         functionOperand := false
         stateOperand := none
         booleanPredicate := false }] }

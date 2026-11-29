@@ -20,12 +20,15 @@ internal sealed class SeparatedCellEnergyDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Let C be a finite set of real centers whose distinct elements are separated "
                         + "by at least h, with h positive. A measurable complex source f vanishes "
-                        + "outside the union of the closed intervals [c-e,c+e], where e is nonnegative "
-                        + "and 2e≤h. For every antitone nonnegative extended radial kernel k, its "
-                        + "full symmetric Dirichlet energy is at least four times the factor "
-                        + "1-2e/h, the one-sided radial tail beyond e, and the extended squared mass of f.")),
+                        + "outside the union of the closed intervals [c-e,c+e], with any real halfwidth e. "
+                        + "For every antitone nonnegative extended radial kernel k, its "
+                        + "full symmetric Dirichlet energy is at least four times the nonnegative part "
+                        + "of 1-2e/h, the one-sided radial tail beyond e, and the extended squared mass of f. "
+                        + "Negative halfwidth gives empty support and a zero source; for 2e>h the "
+                        + "coefficient is zero. The geometric estimate is effective when 0≤2e<h.")),
                     Paragraph(Text(
-                        "Fix a point in one occupied cell. On either exterior ray, assign every "
+                        "In the geometric range 0≤2e≤h, fix a point in one occupied cell. "
+                        + "On either exterior ray, assign every "
                         + "other occupied interval of length 2e to the final segment of a block of "
                         + "length h. Separation makes the full blocks disjoint. Antitonicity compares "
                         + "the kernel integral on each retained prefix with the integral on its final "
@@ -68,8 +71,8 @@ internal sealed class SeparatedCellEnergyDocument : IScribeDocumentDefinition
                 Apply(k, Call("nnnorm", t)), Close));
         Formula factor = Call("ofReal", Subtract(D(1), new Formula.Fraction(Multiply(D(2), e), h)));
         Formula lower = Multiply(Multiply(Multiply(D(4), factor), tail), Call("mass", f));
-        Formula assumptions = All(Call("Antitone", k), Lt(D(0), h), Le(D(0), e),
-            Le(Multiply(D(2), e), h), separated, Call("Measurable", f), support);
+        Formula assumptions = All(Call("Antitone", k), Lt(D(0), h),
+            separated, Call("Measurable", f), support);
         return Disp(ForAll([
             Bound("k", new Formula.TypeArrow(Call("NNReal"), Call("ENNReal"))),
             Bound("C", Call("Finset", Call("Real"))), Bound("h", Call("Real")),
