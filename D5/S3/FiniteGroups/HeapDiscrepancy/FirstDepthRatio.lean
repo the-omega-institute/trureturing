@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/FiniteGroups/HeapDiscrepancy/FirstDepthRatio
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
+   utility: none
    digest: The rational one-partner ratio of a first carry depth uniquely identifies its integer base and exponent. -/
 
 import Mathlib.Algebra.Ring.GeomSum
