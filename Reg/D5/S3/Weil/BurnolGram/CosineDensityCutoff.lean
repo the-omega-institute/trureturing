@@ -69,7 +69,9 @@ private theorem cutoffRejectedLaw : ¬ cutoffArena.Law normRejected := by
   intro h
   have hz := (h zetaZeroData standardTestFunction 0 (fun _ => 0) 1 0
     (by norm_num) (by fun_prop) (by simp)).2.2
-  norm_num [normRejected, realize, exponentialMass] at hz
+  change (1 : ℝ) ≤ _ at hz
+  simp only [exponentialMass, norm_zero, zero_mul, integral_zero, add_zero, mul_zero] at hz
+  norm_num at hz
 
 private def cutoffReconstruction : Analysis.Reconstruction
     (type_of% @full_cosine_square_cutoff) (cutoffArena.Law normActual) := .exact
@@ -84,7 +86,8 @@ def cutoffFamily : Registration cutoffArena (type_of% @full_cosine_square_cutoff
 
 def cutoffAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@full_cosine_square_cutoff) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Weil.BurnolGram.CosineDensityCutoff.full_cosine_square_cutoff.__information_unit
+  unitName :=
+    `D5.S3.Weil.BurnolGram.CosineDensityCutoff.full_cosine_square_cutoff.__information_unit
   realizationName := `Reg.D5.S3.Weil.BurnolGram.CosineDensityCutoff.cutoffFamily
   realizationSource := none
   generated := false
@@ -135,10 +138,12 @@ private theorem nonnegRejectedLaw : ¬ nonnegArena.Law realPartRejected := by
       simp [cutoffCosineMixture]).frequently
   have hz := h zetaZeroData standardTestFunction 0 (fun _ => 0) 1
     (by norm_num) (by fun_prop) (by simp) hpos
-  norm_num [realPartRejected, realize] at hz
+  change (0 : ℝ) ≤ -1 at hz
+  norm_num at hz
 
 private def nonnegReconstruction : Analysis.Reconstruction
-    (type_of% @full_cosine_square_nonneg_of_cutoffs) (nonnegArena.Law realPartActual) := .exact
+    (type_of% @full_cosine_square_nonneg_of_cutoffs)
+    (nonnegArena.Law realPartActual) := .exact
 
 def nonnegFamily : Registration nonnegArena
     (type_of% @full_cosine_square_nonneg_of_cutoffs) where
