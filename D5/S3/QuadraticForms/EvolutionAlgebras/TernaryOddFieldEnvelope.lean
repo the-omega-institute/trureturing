@@ -208,11 +208,6 @@ private theorem isotropic_separates (two : (2 : K) ≠ 0)
   simp only [map_add, map_smul, hl e he, hl f hf, smul_zero, zero_add] at hz
   simp [hx, hl e he, hl f hf, hz]
 
-#print axioms exists_polar_determinant
-#print axioms quadric_vanishing
-#print axioms isotropic_separates
-
-
 private abbrev Vec (K : Type*) (n : ℕ) := Fin n → K
 
 private def left : Fin 6 → Fin 3 := ![0, 1, 2, 0, 0, 1]
@@ -372,10 +367,6 @@ private theorem span_profiles (two : (2 : K) ≠ 0) (width : (4 : Cardinal) ≤ 
     have hy' : dot c y = 0 := hy
     rw [hreq, dot_comm, map_smul, dot_comm y c, hy', smul_zero]
 
-#print axioms exists_smooth_in_subspace
-#print axioms span_profiles
-
-
 /-- Choose five isotropic covectors whose profiles form a basis of the hyperplane. -/
 private theorem five_profiles (two : (2 : K) ≠ 0) (width : (4 : Cardinal) ≤ Cardinal.mk K)
     (c : Vec K 6) {e f : Vec K 3}
@@ -459,7 +450,7 @@ private theorem slot_covers (i j : Fin 3) :
     ∃ k : Fin 6, (left k = i ∧ right k = j) ∨ (left k = j ∧ right k = i) := by
   fin_cases i <;> fin_cases j <;> decide
 
-private abbrev Product (K A : Type*) [Field K] [AddCommGroup A] [Module K A] :=
+abbrev Product (K A : Type*) [Field K] [AddCommGroup A] [Module K A] :=
   A →ₗ[K] A →ₗ[K] A
 
 private theorem realizeEnvelope (μ : Product K (Vec K 3))

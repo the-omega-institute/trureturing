@@ -21,28 +21,25 @@ namespace Reg.D5.S3.QuadraticForms.EvolutionAlgebras.TernaryOddFieldEnvelope
 
 universe k v
 
-private abbrev Product (K V : Type*) [Field K] [AddCommGroup V] [Module K V] :=
-  V →ₗ[K] V →ₗ[K] V
-
-abbrev Inputs.{k,v} :=
+set_option linter.checkUnivs false in
+abbrev Inputs :=
   Σ (K : Type k) (V : Type v) (field : Field K) (group : AddCommGroup V)
     (module : @Module K V field.toSemiring group.toAddCommMonoid)
     (_ : @Product K V field group module), V
 
-abbrev signature.{k,v} : Signature :=
+abbrev signature : Signature :=
   Reg.Support.UniverseSingleReadout.signature Inputs.{k,v} (fun p => p.2.1) (fun p => p.2.1)
 
-def actual.{k,v} : Realization signature.{k,v} :=
+def actual : Realization signature.{k,v} :=
   realize signature (fun _ p y => p.2.2.2.2.2.1 p.2.2.2.2.2.2 y) (fun e => nomatch e)
 
-def reversed.{k,v} : Realization signature.{k,v} :=
+def reversed : Realization signature.{k,v} :=
   realize signature (fun _ p y => p.2.2.2.2.2.1 y p.2.2.2.2.2.2) (fun e => nomatch e)
 
 /-- Reverse the arguments at one occurrence of the source product.
 The altered premise becomes reflexive even for a noncommutative product. -/
-abbrev arena.{k,v} : Arena where
-  signature := signature.{k,v}
-  Law r := ∀ {K : Type k} {V : Type v} [field : Field K] [group : AddCommGroup V]
+def envelopeLaw (r : Realization signature.{k,v}) : Prop :=
+  ∀ {K : Type k} {V : Type v} [field : Field K] [group : AddCommGroup V]
     [module : Module K V] (_two : (2 : K) ≠ 0) (_width : (4 : Cardinal) ≤ Cardinal.mk K)
     (μ : Product K V) (_hdim : Module.finrank K V = 3),
     (∀ x y, r.readout () ⟨K, V, field, group, module, μ, x⟩ y = μ y x) →
@@ -52,6 +49,10 @@ abbrev arena.{k,v} : Arena where
         ν (Pi.basisFun K (Fin 5) i) (Pi.basisFun K (Fin 5) j) = 0) ∧
       Function.Injective f ∧ (∀ x y, f (μ x y) = ν (f x) (f y)) ∧
       square ν ≤ LinearMap.range f
+
+abbrev arena : Arena where
+  signature := signature.{k,v}
+  Law := envelopeLaw
 
 private local instance : Fact (Nat.Prime 5) := ⟨by decide⟩
 
@@ -83,9 +84,9 @@ private theorem reversed_law : ¬ arena.{k,v}.Law reversed.{k,v} := by
   have hcomm := hf ((hmul (b 0) (b 1)).trans
     ((hevol.1 (f (b 0)) (f (b 1))).trans (hmul (b 1) (b 0)).symm))
   have hleft : asymmetric.{k,v} (b 0) (b 1) = b 1 := by
-    simp [asymmetric, b, Pi.basisFun_apply, Pi.single_apply]
+    simp [asymmetric, b, Pi.basisFun_apply]
   have hright : asymmetric.{k,v} (b 1) (b 0) = 0 := by
-    simp [asymmetric, b, Pi.basisFun_apply, Pi.single_apply]
+    simp [asymmetric, b, Pi.basisFun_apply]
   rw [hleft, hright] at hcomm
   exact b.ne_zero 1 hcomm
 
@@ -95,16 +96,16 @@ private theorem dependence : ObservationalDependence signature.{k,v} actual.{k,v
   refine ⟨⟨Scalars.{k}, Coordinates.{v}, inferInstance, inferInstance, inferInstance,
     asymmetric.{k,v}, b 0⟩, b 1, 0, ?_⟩
   change asymmetric.{k,v} (b 0) (b 1) ≠ asymmetric.{k,v} (b 0) 0
-  simpa [asymmetric, b, Pi.basisFun_apply, Pi.single_apply] using b.ne_zero 1
+  simp [asymmetric, b, Pi.basisFun_apply, Pi.single_apply]
 
-def family.{k,v} : Registration arena.{k,v} (type_of% @five_dimensional_envelope.{k,v}) where
+def family : Registration arena.{k,v} (type_of% @five_dimensional_envelope.{k,v}) where
   actual := actual.{k,v}
   bridge := Iff.rfl
   variation := ⟨five_dimensional_envelope, reversed.{k,v}, reversed_law⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ reversed_law
   dependence := dependence
 
-def registration.{k,v} : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@five_dimensional_envelope.{k,v}) (Realization signature.{k,v}) Unit Unit where
   unitName :=
     `D5.S3.QuadraticForms.EvolutionAlgebras.TernaryOddFieldEnvelope.five_dimensional_envelope.__information_unit
