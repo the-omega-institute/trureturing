@@ -661,7 +661,7 @@ async function runModuleCache() {
     if (process.env.INPUT_STAGED === 'true') args.push('--staged');
     if (process.env.INPUT_VERSION) args.push('--version', process.env.INPUT_VERSION);
     if (process.env['INPUT_LAKE-SEED'] === 'true' && process.env.GITHUB_EVENT_NAME === 'pull_request'
-        && ['current', 'omega-batch'].includes(process.env.GITHUB_JOB) && kind !== 'report'
+        && ['current', 'current-batch', 'omega-batch'].includes(process.env.GITHUB_JOB) && kind !== 'report'
         && !process.env.INPUT_VERSION && process.env.INPUT_STAGED !== 'true') {
       args.push('--lake-seed');
     }

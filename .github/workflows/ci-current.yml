@@ -41,6 +41,7 @@ jobs:
       tools_pin_changed: ${{ steps.detect.outputs.tools_pin_changed }}
       hits: ${{ steps.detect.outputs.hits }}
       report: ${{ steps.detect.outputs.report }}
+      delta: ${{ steps.detect.outputs.delta }}
     steps:
       # Check out only the release bootstrap and CI selection contract.
       - uses: actions/checkout@v5
@@ -95,6 +96,10 @@ jobs:
       source_status: ${{ steps.prefix.outputs.source_status }}
       continuation: ${{ steps.prefix.outputs.continuation }}
       judge_key: ${{ steps.judge_key.outputs.key }}
+      plan-id: ${{ steps.scope_artifact.outputs.artifact-id }}
+      matrix: ${{ steps.layout.outputs.matrix }}
+      batch-count: ${{ steps.layout.outputs.count }}
+      needs-lean: ${{ steps.scope.outputs.needs_lean }}
       compute_remaining: ${{ steps.remainder.outputs.compute_remaining }}
     steps:
       - uses: actions/checkout@v5
@@ -116,6 +121,10 @@ jobs:
       - name: Verify the changed generation transport
         shell: bash
         run: |
+          if grep -zEq '^(Meta/tools-release\.json|\.github/(actions/current-[^/]+/action\.yml|scripts/(test-)?current-(report-matrix|matrix-compute)\.py|workflows/ci-current\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+            python3 -B .github/scripts/test-current-report-matrix.py
+            python3 -B .github/scripts/test-current-matrix-compute.py
+          fi
           if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator)\.py$|workflows/(ci-current|ci-lean-generation-compile|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             node --test .github/actions/lean-cache-shards/test-generation.mjs
             python3 -B .github/scripts/test-read-module-reports.py
@@ -201,189 +210,218 @@ jobs:
           JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
           CI_BASE: ${{ steps.entry.outputs.base }}
         run: python3 tools/scripts/workflow/ci_checks.py current prerequisite
+      - id: scope
+        name: Select affected Lean and Scribe inputs with the prepared judge
+        if: needs.detect.outputs.report == 'true'
+        env:
+          CI_BASE: ${{ steps.entry.outputs.base }}
+        run: python3 tools/scripts/workflow/ci_checks.py current lean-plan --scope-file "$RUNNER_TEMP/current-lean-plan.json"
+      - id: layout
+        if: steps.scope.outcome == 'success'
+        run: |
+          matrix=$(python3 -B .github/scripts/current-report-matrix.py matrix "$RUNNER_TEMP/current-lean-plan.json")
+          {
+            echo "count=$(jq '.include | length' <<< "$matrix")"
+            echo "matrix=$(jq -c . <<< "$matrix")"
+          } >> "$GITHUB_OUTPUT"
+      - id: scope_artifact
+        if: steps.layout.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: current-scope-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/current-lean-plan.json
+            ${{ runner.temp }}/changed-paths
+          if-no-files-found: error
       - id: remainder
         name: Carry the remaining current compute allowance
         if: ${{ !cancelled() && steps.compute_budget.outcome == 'success' }}
         run: python3 tools/scripts/workflow/ci_compute.py export-current "$STRATALINT_CI_COMPUTE_BUDGET" >> "$GITHUB_OUTPUT"
 
-  # Both events use the same scoped Lean and Scribe checks.
-  current:
+  current-batch:
+    name: Current reports ${{ needs.source.outputs.plan-id }} batch ${{ matrix.batch }}
     needs: [detect, source, omega-plan]
-    if: ${{ !cancelled() && needs.detect.result == 'success' && fromJSON(needs.detect.outputs.hits || '{}').current && needs.source.outputs.continuation == 'true' }}
+    if: ${{ !cancelled() && needs.source.result == 'success' && needs.source.outputs.batch-count > 1 }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.source.outputs.matrix) }}
     runs-on: ubuntu-24.04-arm
-    # Platform wall-clock cap, separate from the shared 120-minute compute allowance.
     timeout-minutes: 360
-    outputs:
-      unit: ${{ steps.checked.outputs.unit }}
-      product-batches: ${{ steps.product_upload.outputs.batches }}
-      product-prefix: ${{ steps.product_upload.outputs.prefix }}
     env:
       STRATALINT_ACCEPT_COLD_BUILD: '1'
+      LEAN_NUM_THREADS: '1'
+      CI_BASE: ${{ needs.detect.outputs.base }}
+      CURRENT_SHARD: ${{ matrix.batch }}
+      CURRENT_PLAN_ID: ${{ needs.source.outputs.plan-id }}
+      BATCH_COUNT: ${{ needs.source.outputs.batch-count }}
+      COMPUTE_REMAINING: ${{ needs.source.outputs.compute_remaining }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
-      - id: entry
-        name: Verify the candidate and list the changed paths
-        env:
-          CI_HIT_PATHS: '*'
-          CI_PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          CI_PUSH_BEFORE: ${{ github.event.before }}
-          CI_EXPECTED_BASE: ${{ needs.detect.outputs.base }}
-          CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
-        run: bash tools/scripts/workflow/ci-entry.sh
-      - name: Cache the tools used by the protected base snapshot
-        env:
-          BASE: ${{ needs.detect.outputs.base }}
-        run: python3 .github/scripts/install-tools.py --cache-revision "$BASE"
-      - name: Read the pinned .NET SDK version
-        id: dotnet-sdk
-        run: |
-          version="$(jq -er '.sdk.version' global.json)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
-          cache: false
-      - id: nuget
-        run: |
-          packages="$(dotnet nuget locals global-packages --list --force-english-output)"
-          echo "path=${packages#global-packages: }" >> "$GITHUB_OUTPUT"
-      - name: Restore the NuGet packages read-only
-        uses: actions/cache/restore@v5
-        with:
-          path: ${{ steps.nuget.outputs.path }}
-          key: dotnet-cache-${{ runner.os }}-${{ hashFiles(env.JUDGE_LOCKFILES) }}
       - id: judge
-        if: needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted'
-        continue-on-error: true
-        uses: actions/cache/restore@v5
+        uses: ./.github/actions/current-judge
         with:
-          path: |
-            tools/StrataLint.Cli/bin/Release/net10.0
-            tools/StrataLint.Scribe/bin/Release/net10.0
-          key: ${{ needs.source.outputs.judge_key }}
-      - id: compute_budget
-        name: Resume the cumulative current compute allowance
+          base: ${{ env.CI_BASE }}
+          judge-key: ${{ needs.source.outputs.judge_key }}
+          plan-id: ${{ env.CURRENT_PLAN_ID }}
+      - name: Build the batch judge
+        if: steps.judge.outputs.judge-hit != 'true'
         env:
-          COMPUTE_REMAINING: ${{ needs.source.outputs.compute_remaining }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B .github/scripts/current-matrix-compute.py run \
+            --remaining "$COMPUTE_REMAINING" --plan-id "$CURRENT_PLAN_ID" --count "$BATCH_COUNT" -- \
+            python3 tools/scripts/workflow/ci_checks.py current build-judge
+      - name: Select this batch's cache roots
+        run: |
+          python3 -B .github/scripts/current-report-matrix.py select "$RUNNER_TEMP/current-plan/current-lean-plan.json" \
+            "$CURRENT_SHARD" "$RUNNER_TEMP/batch-scope.json"
+      - uses: ./.github/actions/current-lean
+        with:
+          scope: ${{ runner.temp }}/batch-scope.json
+      - id: build
+        name: Check the Lean batch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
+        run: |
+          python3 -B .github/scripts/current-matrix-compute.py run \
+            --remaining "$COMPUTE_REMAINING" --plan-id "$CURRENT_PLAN_ID" --count "$BATCH_COUNT" -- \
+            python3 -B .github/scripts/current-report-matrix.py build "$RUNNER_TEMP/current-plan/current-lean-plan.json" \
+              "$CURRENT_SHARD" "$RUNNER_TEMP/current-reports"
+      - name: Publish this batch's checked report bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: current-reports-${{ env.CURRENT_PLAN_ID }}-${{ matrix.batch }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/current-reports
+          if-no-files-found: error
+      - name: Share available compiler outputs with Omega
+        if: ${{ !cancelled() && needs.omega-plan.result == 'success' && contains(fromJSON('["success","failure"]'), steps.build.outcome) }}
+        continue-on-error: true
+        uses: ./.github/actions/current-omega-products
+        with:
+          plan: ${{ needs.omega-plan.outputs.artifact }}
+
+  current:
+    needs: [detect, source, current-batch, omega-plan]
+    if: ${{ !cancelled() && needs.detect.result == 'success' && fromJSON(needs.detect.outputs.hits || '{}').current && needs.source.outputs.continuation == 'true' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    outputs:
+      unit: ${{ steps.checked.outputs.unit }}
+      product-batches: ${{ steps.serial_products.outputs.batches }}
+      product-prefix: ${{ steps.matrix_products.outputs.prefix || steps.serial_products.outputs.prefix }}
+    env:
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      CI_BASE: ${{ needs.detect.outputs.base }}
+      CURRENT_PLAN_ID: ${{ needs.source.outputs.plan-id }}
+      BATCH_COUNT: ${{ needs.source.outputs.batch-count }}
+      COMPUTE_REMAINING: ${{ needs.source.outputs.compute_remaining }}
+    steps:
+      - id: matrix_products
+        if: needs.source.outputs.batch-count > 1
+        run: echo "prefix=current-omega-shards-$CURRENT_PLAN_ID" >> "$GITHUB_OUTPUT"
+      - name: Verify the selected workers completed
+        env:
+          BATCH_RESULT: ${{ needs.current-batch.result }}
+        run: |
+          if (( BATCH_COUNT > 1 )); then
+            [[ "$BATCH_RESULT" == success && -n "$CURRENT_PLAN_ID" ]]
+          else
+            [[ "$BATCH_RESULT" == skipped ]]
+          fi
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - id: judge
+        uses: ./.github/actions/current-judge
+        with:
+          base: ${{ env.CI_BASE }}
+          judge-key: ${{ needs.source.outputs.judge_key }}
+          plan-id: ${{ env.CURRENT_PLAN_ID }}
+          needs-judge: ${{ needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted' }}
+      - name: Resume the shared current compute allowance
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           budget="$RUNNER_TEMP/current-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py resume-current "$budget" "$COMPUTE_REMAINING"
-          echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
-      - id: current_prepare
-        name: Prepare judge dependencies
-        if: needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted'
-        env:
-          JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
-        run: python3 tools/scripts/workflow/ci_checks.py current prepare
-      - id: build_judge
-        name: Build the judge
-        if: ${{ !cancelled() && (needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted') && steps.compute_budget.outcome == 'success' && steps.judge.outputs.cache-hit != 'true' }}
-        run: python3 tools/scripts/workflow/ci_checks.py current build-judge
-      - id: lean_plan
-        name: Select affected Lean inputs
-        if: ${{ !cancelled() && needs.detect.outputs.report == 'true' && steps.compute_budget.outcome == 'success' }}
-        env:
-          CI_BASE: ${{ steps.entry.outputs.base }}
-        run: python3 tools/scripts/workflow/ci_checks.py current lean-plan --scope-file "$RUNNER_TEMP/current-lean-plan.json"
-      - id: keys
-        if: ${{ !cancelled() && steps.lean_plan.outputs.needs_lean == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
-      - id: elan
-        if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
-        continue-on-error: true
-        uses: actions/cache/restore@v5
-        with:
-          path: ~/.elan
-          key: ${{ steps.keys.outputs.elan_key }}
-      - id: toolchain
-        if: ${{ !cancelled() && steps.keys.outcome == 'success' }}
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
-      - id: dependency
-        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' && steps.keys.outputs.dependency_key != '' }}
-        continue-on-error: true
-        uses: actions/cache/restore@v5
-        with:
-          path: ${{ steps.keys.outputs.dependency_archive_path }}
-          key: ${{ steps.keys.outputs.dependency_key }}
-          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
-      - id: lean_seeds
-        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
-        name: Install the restored Lean dependencies
-        env:
-          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-        run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-      - id: cache_scope
-        name: Select cached modules from the Lean build plan
-        if: steps.toolchain.outcome == 'success' && steps.lean_plan.outputs.needs_lean == 'true'
-        run: |
-          targets="$RUNNER_TEMP/lean-cache-targets"
-          python3 tools/scripts/workflow/ci_pr_lean.py "$RUNNER_TEMP/changed-paths" --cache-targets --read-plan "$RUNNER_TEMP/current-lean-plan.json" > "$targets"
-          if [[ -s "$targets" ]]; then
-            echo "targets-file=$targets" >> "$GITHUB_OUTPUT"
+          if (( BATCH_COUNT > 1 )); then
+            python3 -B .github/scripts/current-matrix-compute.py resume --plan-id "$CURRENT_PLAN_ID" \
+              --remaining "$COMPUTE_REMAINING" --count "$BATCH_COUNT" --budget-file "$budget"
+          else
+            python3 tools/scripts/workflow/ci_compute.py resume-current "$budget" "$COMPUTE_REMAINING"
           fi
-      - name: Restore the published shards for the selected modules
-        if: steps.cache_scope.outputs.targets-file != ''
-        continue-on-error: true
-        uses: ./.github/actions/lean-cache-shards
-        env:
-          GH_TOKEN: ${{ github.token }}
+          echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
+      - name: Build the judge
+        if: (needs.detect.outputs.report == 'true' || needs.source.outputs.source_status != 'accepted') && steps.judge.outputs.judge-hit != 'true'
+        run: python3 tools/scripts/workflow/ci_checks.py current build-judge
+      - id: fallback
+        name: Recover the scope when the source prerequisite could not prepare it
+        if: needs.detect.outputs.report == 'true' && env.CURRENT_PLAN_ID == ''
+        run: |
+          mkdir -p "$RUNNER_TEMP/current-plan"
+          python3 tools/scripts/workflow/ci_checks.py current lean-plan --scope-file "$RUNNER_TEMP/current-plan/current-lean-plan.json"
+      - uses: ./.github/actions/current-lean
+        if: needs.source.outputs.needs-lean == 'true' || steps.fallback.outputs.needs_lean == 'true'
         with:
-          operation: restore-published
-          targets-file: ${{ steps.cache_scope.outputs.targets-file }}
-          lake-seed: ${{ github.event_name == 'pull_request' }}
+          mode: ${{ needs.source.outputs.batch-count > 1 && 'verify' || 'build' }}
+          scope: ${{ runner.temp }}/current-plan/current-lean-plan.json
       - name: Theory-only file and capacity checks
         if: needs.detect.outputs.report == 'false' && needs.source.outputs.source_status != 'accepted'
-        env:
-          CI_BASE: ${{ steps.entry.outputs.base }}
         run: python3 tools/scripts/workflow/ci_checks.py current check-delta
-      - id: pr_lean
-        name: Check current and delta with affected Lean and Scribe inputs
-        if: ${{ !cancelled() && steps.lean_plan.outcome == 'success' && (steps.lean_plan.outputs.builds_lean == 'false' || steps.lean_seeds.outcome == 'success') }}
+      - id: serial
+        name: Check current and delta on one runner
+        if: needs.detect.outputs.report == 'true' && !(needs.source.outputs.batch-count > 1)
         env:
           LEAN_NUM_THREADS: '1'
-          CI_BASE: ${{ steps.entry.outputs.base }}
-        run: python3 tools/scripts/workflow/ci_checks.py current pr-lean --scope-file "$RUNNER_TEMP/current-lean-plan.json"
-      - id: checked
-        name: Confirm selected current checks succeeded
-        run: echo 'unit=current' >> "$GITHUB_OUTPUT"
-      - name: Download the Omega assignment plan for product reuse
-        id: omega_product_plan
-        if: >-
-          ${{ !cancelled() && steps.lean_plan.outputs.builds_lean == 'true' && needs.omega-plan.result == 'success'
-          && (steps.pr_lean.outcome == 'success' || steps.pr_lean.outcome == 'failure') }}
-        continue-on-error: true
+        run: python3 tools/scripts/workflow/ci_checks.py current pr-lean --scope-file "$RUNNER_TEMP/current-plan/current-lean-plan.json"
+      - name: Download the completed report batches for this plan
+        if: needs.source.outputs.batch-count > 1
         uses: actions/download-artifact@v8
         with:
-          name: ${{ needs.omega-plan.outputs.artifact }}
-          path: ${{ runner.temp }}/current-omega-plan
-      - name: Pack compiled product modules for their Omega assignments
-        id: product_pack
-        if: ${{ !cancelled() && steps.omega_product_plan.outcome == 'success' }}
-        continue-on-error: true
+          pattern: current-reports-${{ env.CURRENT_PLAN_ID }}-*
+          path: ${{ runner.temp }}/current-reports
+          digest-mismatch: error
+      - name: Check current and delta with the complete report set
+        if: needs.source.outputs.batch-count > 1
         env:
-          OMEGA_PLAN_ARTIFACT: ${{ needs.omega-plan.outputs.artifact }}
+          CHECK_DELTA: ${{ needs.detect.outputs.delta }}
+          CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
         run: |
-          mkdir "$RUNNER_TEMP/current-omega-products"
-          python3 -B .github/scripts/omega-current-products.py pack \
-            "$RUNNER_TEMP/current-omega-plan/plan.json" "$RUNNER_TEMP/current-omega-products"
-      - name: Upload the assignment compiler seeds
-        id: product_upload
-        if: ${{ !cancelled() && steps.product_pack.outcome == 'success' }}
-        continue-on-error: true
-        uses: ./.github/actions/lean-compile-checkpoint
+          reports="$RUNNER_TEMP/checked-reports"
+          compute=(python3 tools/scripts/workflow/ci_compute.py run --)
+          "${compute[@]}" python3 -B .github/scripts/current-report-matrix.py collect \
+            "$RUNNER_TEMP/current-plan/current-lean-plan.json" "$RUNNER_TEMP/current-reports" "$reports"
+          judge=(dotnet tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.dll)
+          args=(--changed-paths-from "$CI_CHANGED_PATHS_FILE" --scoped-reports-from "$reports")
+          base=()
+          if grep -Fxzq 'Meta/tools-release.json' "$CI_CHANGED_PATHS_FILE"; then base=(--scope-base "$CI_BASE"); fi
+          current=0
+          "${compute[@]}" "${judge[@]}" check-current "${args[@]}" "${base[@]}" || current=$?
+          if [[ "$CHECK_DELTA" == true ]]; then
+            delta=0
+            "${compute[@]}" "${judge[@]}" check-delta --protected-base "$CI_BASE" "${args[@]}" || delta=$?
+            if (( current == 0 && delta != 3 )); then current=$delta; fi
+          fi
+          exit "$current"
+      - id: checked
+        run: echo 'unit=current' >> "$GITHUB_OUTPUT"
+      - id: serial_products
         env:
-          CURRENT_PRODUCT_DIR: ${{ runner.temp }}/current-omega-products
+          CURRENT_PLAN_ID: ''
+        if: >-
+          ${{ !cancelled() && needs.omega-plan.result == 'success'
+          && (needs.source.outputs.needs-lean == 'true' || steps.fallback.outputs.needs_lean == 'true')
+          && contains(fromJSON('["success","failure"]'), steps.serial.outcome) }}
+        continue-on-error: true
+        uses: ./.github/actions/current-omega-products
         with:
-          operation: upload-current-products
+          plan: ${{ needs.omega-plan.outputs.artifact }}
 
   filemap:
     needs: [detect, source]

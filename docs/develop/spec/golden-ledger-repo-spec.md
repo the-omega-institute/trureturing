@@ -451,6 +451,8 @@ FILEMAP conformance 使用既有候选快照 reader 的当前路径和模式，�
 
 hosted 的 source 作业是 current 的前置 phase，由 detect 的 current 命中触发。其余命中作业按 source continuation 并行运行。源码检查已接受且报告阶段未选中时，current 直接确认执行身份。需要判官的 continuation 恢复已有种子，未命中时构建自己的判官。required 核对 source 的实际结果、accepted/continuation 输出和各命中单元的执行身份。source 与 current 共用累计 7200s。ci_compute 导出已扣除判官编译和源码执行的剩余秒数，continuation 接受 [0,7200] 范围内的余额并初始化新 job 的本地预算文件。缺失或非法输出导致失败。准备与下载在计算预算外，各 job 的平台上限为 360m。
 
+source 通过后用同一候选判官规划一次 Lean/Scribe 范围。小范围由 current 在本机完成。大范围按每批约 80 个根模块组织，一篇 Blueprint 的锚点在同一份报告内校验。一个矩阵最多 256 个 runner，超过时每个 runner 承担多个批。current 验证计划与变更清单，按分片收齐同一候选的报告、材料和回执，再执行完整的 check-current 和选中的 check-delta。分片的编译产物按 Omega assignment 供同次运行的消费者复用。
+
 current 在定向 Lean 和 Scribe 检查就绪后运行选中的 Fourier source evidence 和 compiled audit。每项检查按自己的前置条件执行并报告真实退出状态。
 
 确定性前置失败必须阻止由其成功守护的昂贵后继启动，最终 `required` 仍为失败；前置阻塞与未适用分列。成功前缀不认证余下检查，全部命中义务仍须成功。互无前置依赖的后续工作保留有效并行，不得按历史耗时排序将全部 hosted 作业串行化；YAML 文本顺序不建立执行依赖。本地串行次序与 hosted 依赖边可采用不同宿主布局，但保留共享的选中检查、前置关系和判词语义，不新增计时数据库或调度器。
@@ -495,7 +497,7 @@ Truth Release 直接信任已发布的报告。已有同一来源的正式 Truth
 
 **本机 Lake 缓存与定向构建。** 干净的主 `dev` 经 `make warm-donor FULL_BUILD=1` 完成各 workspace 的预热。Lake 将可缓存的产物和输入映射写入本机原生 artifact cache，并在开发检出保留可供现有消费者使用的产物。定向构建和报告准备按各目标的依赖 trace 在本工作树中恢复或编译。定向报告只读取或恢复与 trace 相符的编译产物；Git 源码使用 manifest 钉版。定向入口在私有写锁下核对 pin 和探针，项目层为空时也可运行。独立全量缓存准备显式调用 `make lean-cache-ensure FULL_BUILD=1`，仅全量路径允许 donor clonefile。Release 与 Actions 恢复使用各自的入口。
 
-**短 CI 计时边界。** `current` 的准备与计算交错，`ci_compute.py` 在 source 与 continuation 各自 job 的 `RUNNER_TEMP` 中独占保存剩余秒数。source 初次初始化，continuation 仅从上文已校验的 job-output 余额恢复，不重置或另给 120 分钟；文件本身不跨 job 运输。各串行计算调用使用同一累计余额、单调时钟和 GNU `timeout`，累计计算阶段挂钟而非 CPU 核秒，不是每步各给 120 分钟；超时返回 124，TERM 后最多 5 秒清理宽限，必要时 KILL（退出 137）。余额文件缺失、损坏或并发占用直接失败；启动前先清零，异常中断不留下未扣费余额。普通命令失败保留原非零退出码与输出。此文件不是缓存、receipt、调度器或持久账本。
+**短 CI 计时边界。** `current` 的准备与计算交错，`ci_compute.py` 在 source 与 continuation 各自 job 的 `RUNNER_TEMP` 中独占保存剩余秒数。source 初次初始化，continuation 仅从上文已校验的 job-output 余额恢复，不重置或另给 120 分钟；文件本身不跨 job 运输。大范围使用矩阵时按同一计划所有分片的计算时段并集扣时，汇总作业继承余额。重跑时按 GitHub 记录计入该计划先前尝试的计算时段。各串行计算调用使用同一累计余额、单调时钟和 GNU `timeout`，累计计算阶段挂钟而非 CPU 核秒，不是每步各给 120 分钟；超时返回 124，TERM 后最多 5 秒清理宽限，必要时 KILL（退出 137）。余额文件缺失、损坏或并发占用直接失败；启动前先清零，异常中断不留下未扣费余额。普通命令失败保留原非零退出码与输出。此文件不是缓存、receipt、调度器或持久账本。
 
 | 阶段 | 计算预算 |
 | --- | --- |
