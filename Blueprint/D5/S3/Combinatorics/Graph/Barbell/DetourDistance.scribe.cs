@@ -50,7 +50,9 @@ internal sealed class DetourDistanceDocument : IScribeDocumentDefinition
                         + "clique parameter L+2. The shift preserves cardinality and midpoint closure. "
                         + "Every shifted index is at most L+1, which rules out a mixed collision. "
                         + "Subtract one from the resulting start to recover the bridge progression."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem, new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("alsinai-ahmed-barbell-lower-detour-number"),
+                    ResolutionKind.Proved)))));
     }
 
     private static Formula Call(string name, params Formula[] args) =>
