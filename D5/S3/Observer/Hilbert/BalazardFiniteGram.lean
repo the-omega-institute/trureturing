@@ -161,7 +161,7 @@ private theorem eta_upper (m : ℝ) (hm : 2 ≤ m) :
   have hle : eta m ≤ ∫ t in (0 : ℝ)..1, p t := by
     rw [eta_integral m (by linarith)]
     apply intervalIntegral.integral_mono_on (by norm_num)
-      (hc.intervalIntegrable_of_Icc (by norm_num)) hp.intervalIntegrable
+      (hc.intervalIntegrable_of_Icc (by norm_num)) (hp.intervalIntegrable 0 1)
     intro t ht
     have hd : 0 < m ^ 2 - t ^ 2 := by
       nlinarith [mul_pos (show 0 < m - t by linarith [ht.2])
@@ -184,7 +184,7 @@ private theorem eta_upper (m : ℝ) (hm : 2 ≤ m) :
       dsimp [p]
       ring
     rw [hp', intervalIntegral.integral_sub intervalIntegrable_const
-      (continuous_const.mul continuous_id).intervalIntegrable,
+      ((continuous_const.mul continuous_id).intervalIntegrable 0 1),
       intervalIntegral.integral_const_mul, intervalIntegral.integral_const, integral_id]
     norm_num
     <;> ring
