@@ -8,7 +8,7 @@ namespace Reg.D5.S3.Zeros.GRH.Lib.Analytic.QuadraticTwist.MollifiedMoment
 
 open Finset Set LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open QuadraticTwist (blockCharacter mollifier)
+open _root_.QuadraticTwist (blockCharacter mollifier)
 
 attribute [local instance] QuadraticTwist.blockLevelNeZero
 
