@@ -15,7 +15,7 @@ internal sealed class CosineJensenSecantDocument : IScribeDocumentDefinition
                 "D5/S3/Weil/CayleyLaguerre/CosineJensenSecant.cosine_jensen_secant_hyperbolic"),
             H("The closed threshold is sufficient in every degree"),
             StatementSource.FromAuthor(Disp(Seq(
-                F.Id("c"), Sp, Gt, Sp, D(0), Comma, Sp,
+                Minus, Call("exp", F.Id("t")), Sp, Leq, Sp, F.Id("c"), Comma, Sp,
                 F.Id("m"), Sp, Gt, Sp, D(0), Comma, Sp,
                 F.Id("c"), Sp, Pow(Call("cos", Divide(Pi, F.Id("m"))), F.Id("m")),
                 Sp, Leq, Sp, Call("exp", F.Id("t")), Sp, Rightarrow, Sp,
@@ -27,17 +27,20 @@ internal sealed class CosineJensenSecantDocument : IScribeDocumentDefinition
                     + "binomial Jensen polynomial of the full Taylor derivatives at zero of "
                     + "exp(t) cos(z)+c. Hyperbolicity means that every zero of its complexification "
                     + "is real. For m>=3, the condition is equivalent to c/exp(t) being at most "
-                    + "sec(pi/m) to the power m. Equality is included, so repeated real roots "
+                    + "sec(pi/m) to the power m, together with c>=-exp(t). Equality is included, so repeated real roots "
                     + "and the degree drop in odd rows require no perturbation argument.")),
                 Paragraph(Text(
                     "Put p=J(m+1,0) and q=J(m,1). The binomial coefficient identities give "
                     + "p(z)-(z+i)q(z)=exp(t)(1+i*z)^m+c. If this expression vanishes, "
-                    + "w=1+i*z satisfies w^m=-c/exp(t). Its principal argument has absolute "
+                    + "w=1+i*z satisfies w^m=-c/exp(t). For c>0, its principal argument has absolute "
                     + "value at least pi/m: otherwise the cosine of m times that argument "
                     + "would be strictly greater than minus one. Monotonicity of cosine "
                     + "then gives Re(w) at most norm(w) cos(pi/m). The assumed cutoff bounds the mth power of norm(w) cos(pi/m) by one, "
                     + "which forces Re(w)<=1, "
-                    + "hence Im(z)>=0. The polar companion theorem now gives hyperbolicity of p.")),
+                    + "hence Im(z)>=0. For -exp(t)<=c<=0, the norm-power identity directly "
+                    + "gives norm(w)<=1 and the same enclosure. The polar companion theorem "
+                    + "now gives hyperbolicity of p. The condition m>0 excludes the zero "
+                    + "polynomial at m=0 and c=-exp(t).")),
                 Paragraph(Text(
                     "This is an unconditional finite-degree criterion for the cosine heat model. "
                     + "It proves sufficiency of the secant bound, without enumerating the roots "

@@ -53,7 +53,7 @@ private theorem negative_power_sector (m : ℕ) (hm : 0 < m)
   rw [← Complex.norm_mul_cos_arg w]
   exact mul_le_mul_of_nonneg_left hcos (norm_nonneg _)
 
-private theorem binomial_upper (A c : ℝ) (hA : 0 < A) (hc : 0 < c)
+private theorem binomial_upper (A c : ℝ) (hA : 0 < A) (hc : -A ≤ c)
     (m : ℕ) (hm : 0 < m)
     (hcut : c * Real.cos (Real.pi / m) ^ m ≤ A) (z : ℂ)
     (hz : (A : ℂ) * (1 + Complex.I * z) ^ m + c = 0) : 0 ≤ z.im := by
@@ -63,16 +63,28 @@ private theorem binomial_upper (A c : ℝ) (hA : 0 < A) (hc : 0 < c)
     push_cast
     apply (eq_div_iff hA0).mpr
     linear_combination hz
-  have hnorm : ‖1 + Complex.I * z‖ ^ m = c / A := by
-    have h := congrArg norm hw
-    simpa only [norm_pow, norm_neg, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos (div_pos hc hA)] using h
-  have hbound : ‖1 + Complex.I * z‖ * Real.cos (Real.pi / m) ≤ 1 := by
-    apply le_of_pow_le_pow_left₀ hm0 (by norm_num : (0 : ℝ) ≤ 1)
-    rw [mul_pow, hnorm, one_pow, div_mul_eq_mul_div]
-    exact (div_le_one hA).mpr hcut
-  have hre := (negative_power_sector m (by omega) (c / A) (div_pos hc hA)
-    (1 + Complex.I * z) hw).trans hbound
+  have hre : (1 + Complex.I * z).re ≤ 1 := by
+    by_cases hcp : 0 < c
+    · have hnorm : ‖1 + Complex.I * z‖ ^ m = c / A := by
+        have h := congrArg norm hw
+        simpa only [norm_pow, norm_neg, Complex.norm_real, Real.norm_eq_abs,
+          abs_of_pos (div_pos hcp hA)] using h
+      have hbound : ‖1 + Complex.I * z‖ * Real.cos (Real.pi / m) ≤ 1 := by
+        apply le_of_pow_le_pow_left₀ hm0 (by norm_num : (0 : ℝ) ≤ 1)
+        rw [mul_pow, hnorm, one_pow, div_mul_eq_mul_div]
+        exact (div_le_one hA).mpr hcut
+      exact (negative_power_sector m hm (c / A) (div_pos hcp hA)
+        (1 + Complex.I * z) hw).trans hbound
+    · have hcabs : |c| ≤ A :=
+        abs_le.mpr ⟨hc, (le_of_not_gt hcp).trans hA.le⟩
+      have hpow : ‖1 + Complex.I * z‖ ^ m ≤ 1 := by
+        rw [← norm_pow, hw, norm_neg, Complex.norm_real, Real.norm_eq_abs,
+          abs_div, abs_of_pos hA]
+        exact (div_le_one hA).mpr hcabs
+      have hnorm : ‖1 + Complex.I * z‖ ≤ 1 := by
+        apply le_of_pow_le_pow_left₀ hm0 (by norm_num : (0 : ℝ) ≤ 1)
+        simpa only [one_pow] using hpow
+      exact (Complex.re_le_norm _).trans hnorm
   simp only [Complex.add_re, Complex.one_re, Complex.mul_re,
     Complex.I_re, Complex.I_im, zero_mul, one_mul, zero_sub] at hre
   linarith
@@ -133,7 +145,7 @@ private theorem companion_eval (c t : ℝ) (m : ℕ) (z : ℂ) :
 
 /-- The closed secant bound guarantees hyperbolicity of the full Taylor
 shift-zero Jensen polynomial, uniformly over every degree at least two. -/
-theorem cosine_jensen_secant_hyperbolic (c t : ℝ) (hc : 0 < c)
+theorem cosine_jensen_secant_hyperbolic (c t : ℝ) (hc : -Real.exp t ≤ c)
     (m : ℕ) (hm : 0 < m)
     (hcut : c * Real.cos (Real.pi / m) ^ m ≤ Real.exp t) :
     PolynomialHyperbolic (jensenPolynomial (cosineHeatJet c t) (m + 1) 0) := by

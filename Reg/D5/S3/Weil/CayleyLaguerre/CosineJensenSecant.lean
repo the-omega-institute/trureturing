@@ -25,7 +25,7 @@ def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ (c t : ℝ) (_hc : 0 < c) (m : ℕ) (_hm : 0 < m)
+  Law R := ∀ (c t : ℝ) (_hc : -Real.exp t ≤ c) (m : ℕ) (_hm : 0 < m)
     (_hcut : c * Real.cos (Real.pi / m) ^ m ≤ Real.exp t),
     R.readout () () (jensenPolynomial (cosineHeatJet c t) (m + 1) 0) = true
 
