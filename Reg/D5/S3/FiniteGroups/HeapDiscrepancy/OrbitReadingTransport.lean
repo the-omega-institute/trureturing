@@ -2,8 +2,9 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.FiniteGroups.HeapDiscrepancy.OrbitReadingTransport
 import Reg.Support.DependentFamily
 
-/-! Observe the point reached by a change of readings. Replacing this operation by the identity
-map breaks each of the five laws on the two-element translation action. -/
+/-! Observe the point reached by a change of readings. In each registration, replacing the
+selected occurrence of this observation by the identity map breaks the registered law on the
+two-element translation action. -/
 
 namespace Reg.D5.S3.FiniteGroups.HeapDiscrepancy.OrbitReadingTransport
 
