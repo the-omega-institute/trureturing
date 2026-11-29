@@ -138,11 +138,27 @@ class ProgressTest(unittest.TestCase):
                 "--compiler-plan", str(compiler_path), "--output", str(plan_path)]
         with (patch.object(sys, "argv", args), patch.object(progress, "ROOT", self.root),
               patch.object(progress, "Remote", return_value=self.remote),
+              patch.object(progress, "current_compilers", return_value={}),
               patch.dict(progress.os.environ, {"GITHUB_OUTPUT": str(output), "PARENT_RUN": "123", "PARENT_ATTEMPT": "2"})):
             progress.main()
-        self.assertEqual(progress.read(plan_path), self.prepare(2))
+        execution = progress.read(plan_path)
+        self.assertEqual(execution["layout"], self.prepare(2))
+        self.assertEqual(execution["parent"], {"run": 123, "attempt": 2})
         self.assertEqual(output.read_text().splitlines(), ['matrix={"include":[{"lane":0},{"lane":1}]}',
                                                           "has_work=true"])
+
+    def test_64_lane_activation_resumes_old_eight_lane_layout_once_per_group(self):
+        groups = {str(n): {"members": {f"D5.M{n}": "key"}} for n in range(200)}
+        ready = set(list(groups)[:23])
+        durable_lanes = progress.assign_groups(groups, set(), 8)
+        lanes = progress.assign_groups(groups, ready, 64)
+        self.assertEqual(len(lanes), 64)
+        self.assertTrue(all(lanes))
+        self.assertEqual(sum(bool(set(lane) & ready) for lane in lanes), 23)
+        progress.check_lanes(groups, lanes)
+        progress.check_lanes(groups, durable_lanes)
+        self.assertLessEqual(max(map(len, lanes)) - min(map(len, lanes)), 1)
+        self.assertEqual(len(progress.assign_groups(dict(list(groups.items())[:3]), set(), 64)), 3)
 
     def test_stale_compiler_input_prevents_release_creation(self):
         self.compiler["targets"]["D5.B"]["key"] = "7" * 64
