@@ -8,7 +8,9 @@
 
 import D5.S3.Arith.ModularForms.IntegralDiscriminant
 import D5.S3.VertexAlgebra.StateField.C48LowerPairTrace
+import D5.S3.VertexAlgebra.StateField.C48PrimaryGradeThree
 import D5.S3.VertexAlgebra.StateField.C48SerreSolution
+import D5.S3.VertexAlgebra.StateField.C48VacuumWordTrace
 import D5.S3.VertexAlgebra.StateField.SkewSymmetry
 
 /-! For a c=48 character Z, the weight-24 form is Δ²Z. Its first three
@@ -26,7 +28,9 @@ open LatticeActualVertexAlgebra (StateFieldVertexAlgebra)
 open GradeThreeTraceReduction (Grading)
 open BorcherdsPermutations (modesOfStateField)
 open C48LowerPairTrace (LowerGrades)
+open C48PrimaryGradeThree (VirasoroRelations)
 open C48SerreSolution (numerator)
+open C48VacuumWard (descendant descendantLevel descendantLevel_trace_zero)
 open D5.S3.Arith.ModularForms
 open UpperHalfPlane ModularForm EisensteinSeries PowerSeries
 open scoped BigOperators MatrixGroups
@@ -355,10 +359,68 @@ theorem primary_ordinary_trace_zero_below_three {G : Grading F} {ω v : V} {h : 
     exact kills x x.property
   rw [G.zeroModeTraceAt_eq _ hv, zeroBlock, map_zero]
 
+/-- Under regularized modularity of the primaries and descendant spanning through
+weight eleven, every homogeneous insertion in the orthogonal complement of the
+vacuum descendants has zero ordinary trace in every nonnegative grade. -/
+theorem vacuum_complement_ordinary_trace_zero {G : Grading F} {ω : V}
+    {form : LinearMap.BilinForm ℂ V} (grades : LowerGrades G ω form)
+    (gradeOne : G.grade 1 = ⊥) (vir : VirasoroRelations F ω)
+    (translate : F.translation = modesOfStateField F.stateField 0 ω)
+    (energy : ∀ (n : ℕ) {x : V}, x ∈ G.grade n →
+      modesOfStateField F.stateField 1 ω x = (n : ℂ) • x)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)]
+    (modular : ∀ (k : ℕ), 3 ≤ k → k ≤ 11 → ∀ {b : V}, b ∈ G.grade k →
+      (∀ m > (0 : ℤ), modesOfStateField F.stateField (m + 1) ω b = 0) →
+      ∃ f : ModularForm 𝒮ℒ ((k : ℤ) + 24), qExpansion 1 f = normalizedDelta ^ 2 *
+        PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) (k : ℤ) b))
+    (spanning : ∀ (h : ℕ), 3 ≤ h → h ≤ 11 → ∀ {v : V}, v ∈ G.grade h →
+      (∀ w ∈ descendantLevel F ω F.vacuum h, form w v = 0) →
+      v ∈ Submodule.span ℂ {x | ∃ (k d : ℕ) (b : V), 3 ≤ k ∧ k + d = h ∧ b ∈ G.grade k ∧
+        (∀ m > (0 : ℤ), modesOfStateField F.stateField (m + 1) ω b = 0) ∧
+        x ∈ descendantLevel F ω b d})
+    {h : ℕ} (hh : h ≤ 11) {v : V} (hv : v ∈ G.grade h)
+    (orthogonal : ∀ w ∈ descendantLevel F ω F.vacuum h, form w v = 0) (n : ℕ) :
+    LinearMap.trace ℂ (G.grade n) (G.modeBlock hv n n) = 0 := by
+  rw [← G.zeroModeTraceAt_eq n hv]
+  by_cases hlo : 3 ≤ h
+  · have hω : ω ∈ G.grade (2 : ℕ) :=
+      grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+    refine LinearMap.mem_ker.mp ((Submodule.span_le.mpr ?_) (spanning h hlo hh hv orthogonal))
+    rintro x ⟨k, d, b, hk, hkd, hb, highest, hx⟩
+    have hkbound : k ≤ 11 := by omega
+    obtain ⟨f, regularized⟩ := modular k hk hkbound hb highest
+    have lower := primary_ordinary_trace_zero_below_three hb (by exact_mod_cast hk)
+      grades.vacuum_span gradeOne grades.conformal_span highest
+    have primaryTrace := ordinary_trace_zero_of_modular hkbound f regularized lower
+    have tracePrefix : ∀ t ≤ n, LinearMap.trace ℂ (G.grade t) (G.modeBlock hb t t) = 0 := by
+      intro t _
+      rw [← G.zeroModeTraceAt_eq t hb]
+      exact primaryTrace t
+    have zero :=
+      descendantLevel_trace_zero hω hb translate energy vir highest tracePrefix d hx n le_rfl
+    rw [← Nat.cast_add, hkd] at zero
+    exact LinearMap.mem_ker.mpr zero
+  · have hvzero : v = 0 := by
+      interval_cases h
+      · obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (grades.vacuum_span ▸ hv)
+        have pair := orthogonal F.vacuum (Submodule.subset_span ⟨[], by simp, by simp, rfl⟩)
+        rw [← hc, map_smul, smul_eq_mul, grades.vacuum_norm, mul_one] at pair
+        rw [← hc, pair, zero_smul]
+      · simpa only [Nat.cast_one, gradeOne, Submodule.mem_bot] using hv
+      · obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (grades.conformal_span ▸ hv)
+        have word : descendant F ω F.vacuum [2] = ω := by
+          change modesOfStateField F.stateField (-1) ω F.vacuum = ω
+          exact F.creation ω
+        have pair := orthogonal ω (Submodule.subset_span ⟨[2], by simp, by simp, word⟩)
+        rw [← hc, map_smul, smul_eq_mul, grades.conformal_norm] at pair
+        have hc0 : c = 0 := (mul_eq_zero.mp pair).resolve_right (by norm_num)
+        rw [← hc, hc0, zero_smul]
+    rw [hvzero, map_zero]
+
 run_cmd do
   for name in [``grade_finranks_of_character, ``primary_three_finrank_of_character,
       ``ordinary_trace_zero_of_modular, ``ordinary_trace_series_twelve_of_modular,
-      ``primary_ordinary_trace_zero_below_three] do
+      ``primary_ordinary_trace_zero_below_three, ``vacuum_complement_ordinary_trace_zero] do
     let axioms ← Lean.collectAxioms name
     unless axioms.all (fun axiomName => [``propext, ``Classical.choice, ``Quot.sound].contains axiomName) do
       throwError "Unexpected axiom closure for {name}: {axioms}"
