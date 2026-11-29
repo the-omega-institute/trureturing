@@ -6,14 +6,11 @@
    utility: none
    digest: Exceptional roots, orthogonal family weights and the two conjugate branches. -/
 
-import OmegaBuild.Commands
-import OmegaMath.LinearAlgebra.RootSystem.ExceptionalEightBranching
+import D5.S3.LinearAlgebra.RootSystem.ExceptionalEightBranching
 import D5.S3.Quantum.Gauge.E6TrinificationUnification4D
 
 /-! The exceptional root system and its root-level decomposition into the six-dimensional
 exceptional subsystem, the orthogonal family subsystem and two conjugate weight families. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

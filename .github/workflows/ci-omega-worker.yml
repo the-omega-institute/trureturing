@@ -1,0 +1,49 @@
+name: Omega DAG workers
+on:
+  workflow_call:
+    inputs:
+      plan:
+        required: true
+        type: string
+      batches:
+        required: true
+        type: string
+      product-prefix:
+        type: string
+        default: ''
+      product-batches:
+        type: string
+        default: '[]'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  omega-worker:
+    if: ${{ fromJSON(inputs.batches).peers.include[0] != null }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(inputs.batches).peers }}
+    uses: ./.github/workflows/ci-omega-batch.yml
+    with:
+      plan: ${{ inputs.plan }}
+      batch: ${{ matrix.batch }}
+      product-prefix: ${{ inputs.product-prefix }}
+      product-batches: ${{ inputs.product-batches }}
+
+  omega-deferred-worker:
+    needs: omega-worker
+    if: >-
+      ${{ !cancelled() && fromJSON(inputs.batches).tail != ''
+      && contains(fromJSON('["success","skipped"]'), needs.omega-worker.result) }}
+    strategy:
+      matrix:
+        batch:
+          - ${{ fromJSON(inputs.batches).tail }}
+    uses: ./.github/workflows/ci-omega-batch.yml
+    with:
+      plan: ${{ inputs.plan }}
+      batch: ${{ matrix.batch }}
+      product-prefix: ${{ inputs.product-prefix }}
+      product-batches: ${{ inputs.product-batches }}

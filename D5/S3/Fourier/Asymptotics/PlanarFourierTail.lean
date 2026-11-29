@@ -13,11 +13,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-! Absolute Fourier tails from counting square lattice shells. -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Fourier.Asymptotics.PlanarFourierTail
 

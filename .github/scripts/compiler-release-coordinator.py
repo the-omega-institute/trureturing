@@ -2,6 +2,8 @@
 
 import argparse
 import base64
+from collections import deque
+from datetime import timedelta
 import gzip
 import hashlib
 import io
@@ -13,7 +15,9 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+from email.utils import parsedate_to_datetime
 from urllib.parse import urlencode
 import zipfile
 
@@ -56,48 +60,20 @@ def validate_receipts(plan, receipts):
             raise ValueError(f"missing compiler artifact identity for {key}")
 
 
-class Schedule:
-    def __init__(self, plan, pending, receipts):
-        self.units = plan["compiler_dag"]["units"]
-        self.plan = plan
-        validate_receipts(plan, receipts)
+class ReadyUnits:
+    """Select ready batches and resolve their transitive prerequisite receipts."""
+
+    def __init__(self, units, keys, receipts):
+        self.units = units
         self.receipts = dict(receipts)
-        keys, lanes = pending["units"], pending["lanes"]
-        if not valid_ids(keys, lambda k: isinstance(k, str) and k in self.units and DIGEST.fullmatch(k)):
-            raise ValueError("unknown or duplicate pending compiler unit")
-        if not valid_ids(lanes, lambda n: type(n) is int and 0 <= n < len(plan["lanes"])):
-            raise ValueError("unknown or duplicate pending physical lane")
-        self.required = set(keys)
-        self.waiting = self.required - self.receipts.keys()
-        self.lanes = set(lanes)
-        self.lane_units = pending["lane_units"]
-        if set(self.lane_units) != {str(n) for n in lanes}:
-            raise ValueError("missing or unexpected physical lane dependency list")
-        known = set(keys) | self.receipts.keys()
-        for dependencies in [self.units[key]["deps"] for key in keys] + list(self.lane_units.values()):
-            if not valid_ids(dependencies, lambda key: isinstance(key, str) and key in known):
-                raise ValueError("physical plan omits a compiler prerequisite")
-
-        self.lane_receipts = {}
-        owners = {n: k for k, row in self.units.items() for n in row["members"]}
-        for lane in lanes:
-            # Include already assembled pieces too. The worker uses their receipt
-            # identities to rediscover any physical splits after an interruption.
-            groups = (plan["shards"][group] for group in plan["lanes"][lane])
-            self.lane_receipts[str(lane)] = {owners[n] for row in groups for n in row["members"] if n in owners}
-
+        self.waiting = set(keys) - self.receipts.keys()
         self.successors = {key: [] for key in keys}
         for child in keys:
             for parent in self.units[child]["deps"]:
                 if parent in self.successors:
                     self.successors[parent].append(child)
 
-    def take(self, unit_size, shard_size, slots=None):
-        ready = sorted(n for n in self.lanes if set(self.lane_units[str(n)]).issubset(self.receipts))
-        if ready:
-            selected = ready[:shard_size]
-            self.lanes.difference_update(selected)
-            return "shards", selected
+    def take_units(self, unit_size, slots=None):
         ready = sorted((key for key in self.waiting if set(self.units[key]["deps"]).issubset(self.receipts)),
                        key=lambda key: (-self.units[key]["rank"], key))
         if not ready:
@@ -107,9 +83,9 @@ class Schedule:
         runners = math.ceil(len(self.waiting) / unit_size)
         if slots is not None:
             runners = min(runners, slots)
-        # Amortize setup over at least half a batch when enough work is ready.
+        # Fill triples when possible, and at least half of larger configured batches.
         # Continue an unbranched dependency path up to the full batch size.
-        target = min(unit_size, max((unit_size + 1) // 2, math.ceil(len(ready) / runners)))
+        target = min(unit_size, max(3, (unit_size + 1) // 2, math.ceil(len(ready) / runners)))
         selected = []
         available = set(self.receipts)
         for root in ready:
@@ -126,13 +102,10 @@ class Schedule:
             if len(selected) >= target:
                 break
         self.waiting.difference_update(selected)
-        return "units", selected
+        return selected
 
-    def assignment_receipts(self, phase, assignment):
-        if phase == "shards":
-            needed = {key for lane in assignment for key in self.lane_receipts[str(lane)]}
-        else:
-            needed = set(assignment)
+    def dependency_receipts(self, keys):
+        needed = set(keys)
         frontier = list(needed)
         while frontier:
             parents = set(self.units[frontier.pop()]["deps"]) - needed
@@ -140,10 +113,58 @@ class Schedule:
             frontier.extend(parents)
         return {key: self.receipts[key] for key in sorted(needed & self.receipts.keys())}
 
+
+class Schedule(ReadyUnits):
+    def __init__(self, plan, pending, receipts):
+        self.units = plan["compiler_dag"]["units"]
+        self.plan = plan
+        validate_receipts(plan, receipts)
+        keys, lanes = pending["units"], pending["lanes"]
+        if not valid_ids(keys, lambda k: isinstance(k, str) and k in self.units and DIGEST.fullmatch(k)):
+            raise ValueError("unknown or duplicate pending compiler unit")
+        if not valid_ids(lanes, lambda n: type(n) is int and 0 <= n < len(plan["lanes"])):
+            raise ValueError("unknown or duplicate pending physical lane")
+        self.required = set(keys)
+        super().__init__(self.units, keys, receipts)
+        self.lanes = set(lanes)
+        self.finished_lanes = set(range(len(plan["lanes"]))) - self.lanes
+        self.lane_units = pending["lane_units"]
+        if set(self.lane_units) != {str(n) for n in lanes}:
+            raise ValueError("missing or unexpected physical lane dependency list")
+        known = set(keys) | self.receipts.keys()
+        for dependencies in [self.units[key]["deps"] for key in keys] + list(self.lane_units.values()):
+            if not valid_ids(dependencies, lambda key: isinstance(key, str) and key in known):
+                raise ValueError("physical plan omits a compiler prerequisite")
+
+        self.lane_receipts = {}
+        owners = {n: k for k, row in self.units.items() for n in row["members"]}
+        for lane in lanes:
+            # Include already assembled pieces too. The worker uses their receipt
+            # identities to rediscover any physical splits after an interruption.
+            groups = (plan["shards"][group] for group in plan["lanes"][lane])
+            self.lane_receipts[str(lane)] = {owners[n] for row in groups for n in row["members"] if n in owners}
+
+    def take(self, unit_size, shard_size, slots=None):
+        ready = sorted(n for n in self.lanes if set(self.lane_units[str(n)]).issubset(self.receipts))
+        if ready:
+            selected = ready[:shard_size]
+            self.lanes.difference_update(selected)
+            return "shards", selected
+        selected = self.take_units(unit_size, slots)
+        return ("units", selected) if selected else None
+
+    def assignment_receipts(self, phase, assignment):
+        if phase == "shards":
+            needed = {key for lane in assignment for key in self.lane_receipts[str(lane)]}
+        else:
+            needed = set(assignment)
+        return self.dependency_receipts(needed)
+
     def accept(self, phase, assignment, result):
         if phase == "shards":
             if result != {"lanes": assignment} or not valid_ids(result["lanes"], lambda n: type(n) is int):
                 raise ValueError("incomplete or unexpected physical shard result")
+            self.finished_lanes.update(assignment)
             return
         if not isinstance(result, dict) or set(result) != set(assignment):
             raise ValueError("incomplete or unexpected compiler unit result")
@@ -162,54 +183,67 @@ class DispatchRejected(RuntimeError):
     """GitHub explicitly rejected this POST, so no child was created."""
 
 
-class GitHub:
-    def __init__(self, source):
-        self.repo = os.environ["GITHUB_REPOSITORY"]
-        self.parent = str(positive(os.environ["GITHUB_RUN_ID"]))
-        self.attempt = str(positive(os.environ["GITHUB_RUN_ATTEMPT"]))
-        self.source = source
-        self.path = f"actions/workflows/{WORKFLOW}"
-        self.workflow_id = self.json(self.path)["id"]
-        self.last_dispatch = 0.0
+class GitHubAPI:
+    def __init__(self, repo):
+        self.repo = repo
 
-    def api(self, endpoint, *, payload=None, pages=False):
+    def api(self, endpoint, *, payload=None, pages=False, deadline=None):
         command = ["gh", "api", "--allow-escape-sequences"]
         if pages:
             command.extend(["--paginate", "--slurp"])
         if payload is not None:
             command.extend(["--method", "POST", "--include", "--input", "-"])
+        elif deadline is not None:
+            command.append("--include")
         command.append(f"repos/{self.repo}/{endpoint}")
         data = json.dumps(payload).encode() if payload is not None else None
         for attempt in range(4):
+            timeout = 120 if deadline is None else min(120, deadline - time.monotonic())
+            if timeout <= 0:
+                raise TimeoutError(f"deadline for GitHub {endpoint}")
             try:
-                result = subprocess.run(command, input=data, capture_output=True, timeout=120)
+                result = subprocess.run(command, input=data, capture_output=True, timeout=timeout)
             except subprocess.TimeoutExpired:
-                if payload is not None or attempt == 3:
+                delay = 2 ** attempt
+                if payload is not None or attempt == 3 or (deadline is not None and time.monotonic() + delay >= deadline):
                     raise
-                time.sleep(2 ** attempt)
+                time.sleep(delay)
                 continue
             body = result.stdout
             headers = {}
-            if payload is not None and body.startswith(b"HTTP/"):
+            status = ""
+            if (payload is not None or deadline is not None) and body.startswith(b"HTTP/"):
                 header, body = re.split(rb"\r?\n\r?\n", body, maxsplit=1)
-                for line in header.decode(errors="replace").splitlines()[1:]:
+                lines = header.decode(errors="replace").splitlines()
+                status = lines[0].split()[1]
+                for line in lines[1:]:
                     name, _, value = line.partition(":")
                     headers[name.lower()] = value.strip()
             if not result.returncode:
                 return body
             message = result.stderr.decode(errors="replace").strip()
-            limited = "HTTP 429" in message or ("HTTP 403" in message and "rate limit" in message.lower())
+            forbidden = status == "403" or "HTTP 403" in message
+            limited = status == "429" or "HTTP 429" in message or (forbidden and (
+                headers.get("x-ratelimit-remaining") == "0" or "retry-after" in headers or "rate limit" in message.lower()))
             temporary = any(f"HTTP {code}" in message for code in (404, 500, 502, 503, 504)) or any(
                 reason in message.lower() for reason in ("timed out", "connection reset", "unexpected eof", "tls handshake"))
-            if attempt == 3 or not (limited or (temporary and payload is None)):
+            if attempt == 3 or not (limited or (temporary and not forbidden and payload is None)):
                 if payload is not None and re.search(r"HTTP 4\d\d", message):
                     raise DispatchRejected(f"GitHub {endpoint}: {message}")
                 raise RuntimeError(f"GitHub {endpoint}: {message}")
             delay = 60 * 2 ** attempt if limited else 2 ** attempt
-            if limited and headers.get("retry-after", "").isdigit():
-                delay = max(1, int(headers["retry-after"]))
+            if limited and (after := headers.get("retry-after")):
+                if after.isdecimal():
+                    delay = max(1, int(after))
+                else:
+                    try:
+                        delay = max(1, math.ceil(parsedate_to_datetime(after).timestamp() - time.time()))
+                    except (ValueError, TypeError, OverflowError):
+                        pass
             if limited and headers.get("x-ratelimit-remaining") == "0" and headers.get("x-ratelimit-reset", "").isdigit():
                 delay = max(delay, int(headers["x-ratelimit-reset"]) - int(time.time()) + 1)
+            if deadline is not None and time.monotonic() + delay >= deadline:
+                raise TimeoutError(f"GitHub {endpoint} requires a retry after the parent check deadline")
             if limited:
                 print(f"GitHub rate limit for {endpoint}; retry in {delay}s", file=sys.stderr, flush=True)
             time.sleep(delay)
@@ -218,6 +252,17 @@ class GitHub:
     def json(self, endpoint, **options):
         data = self.api(endpoint, **options)
         return json.loads(data) if data.strip() else None
+
+
+class GitHub(GitHubAPI):
+    def __init__(self, source):
+        super().__init__(os.environ["GITHUB_REPOSITORY"])
+        self.parent = str(positive(os.environ["GITHUB_RUN_ID"]))
+        self.attempt = str(positive(os.environ["GITHUB_RUN_ATTEMPT"]))
+        self.source = source
+        self.path = f"actions/workflows/{WORKFLOW}"
+        self.workflow_id = self.json(self.path)["id"]
+        self.last_dispatch = 0.0
 
     def runs(self, created, *, all_pages=True):
         filters = {"event": "workflow_dispatch", "branch": "dev", "per_page": 100}
@@ -300,12 +345,114 @@ class GitHub:
             return json.loads(archive.read("result.json"))
 
 
+class CompilerProgress:
+    def __init__(self, schedule):
+        self.schedule = schedule
+        self.totals = (len(schedule.required), len(schedule.plan["lanes"]))
+        self.recovered = self.counts()
+        self.samples = deque()
+        self.started = time.monotonic()
+        self.last_log = float("-inf")
+        self.lock = threading.Lock()
+        self.snapshot = (self.recovered, (0, 0), 0)
+
+    def counts(self):
+        return len(self.schedule.required.intersection(self.schedule.receipts)), len(self.schedule.finished_lanes)
+
+    def eta(self, now, counts):
+        # Sample at most once per 30 seconds and forget superseded inventory estimates.
+        if self.samples and any(a < b for a, b in zip(counts, self.samples[-1][1])):
+            self.samples.clear()
+        while self.samples and now - self.samples[0][0] > 600:
+            self.samples.popleft()
+        if not self.samples or now - self.samples[-1][0] >= 30:
+            self.samples.append((now, counts))
+        if counts == self.totals:
+            return "0m"
+        start, baseline = self.samples[0]
+        estimates = []
+        for i, total in enumerate(self.totals):
+            if counts[i] == total:
+                continue
+            delta = counts[i] - baseline[i]
+            recent = any(value[i] < counts[i] for when, value in self.samples if now - when <= 300)
+            if now - start < 60 or delta <= 0 or not recent:
+                return "sampling"
+            estimates.append((total - counts[i]) * (now - start) / delta)
+        return f"~{math.ceil(max(estimates) / 60)}m at recent unit/lane rates"
+
+    def report(self, active, *, changed=False, final=None):
+        counts = self.counts() if changed or final else self.snapshot[0]
+        flying = [0, 0]
+        for _, phase, values in active.values():
+            if phase == "units":
+                flying[0] += sum(key not in self.schedule.receipts for key in values)
+            else:
+                flying[1] += sum(lane not in self.schedule.finished_lanes for lane in values)
+        with self.lock:
+            if any(a < b for a, b in zip(counts, self.snapshot[0])):
+                self.samples.clear()
+            self.snapshot = counts, flying, len(active)
+            self.emit(changed, final)
+
+    def heartbeat(self, stop):
+        # Long API requests and server-requested backoff can block the coordinator.
+        # The heartbeat only reads its last local observation.
+        while not stop.wait(60):
+            with self.lock:
+                self.emit(False, None)
+
+    def emit(self, changed, final):
+        now = time.monotonic()
+        if not changed and not final and now - self.last_log < 60:
+            return
+        self.last_log = now
+        counts, flying, runs = self.snapshot
+        elapsed = timedelta(seconds=int(now - self.started))
+        eta = "stopped" if final == "failed" else self.eta(now, counts)
+        lines = [f"Compiler scheduling {final or 'progress'} | elapsed {elapsed} | scheduling ETA {eta} | "
+                 f"active runs {runs} | pinned DAG units {len(self.schedule.units)}"]
+        for i, label in enumerate(("Required units", "Physical lanes")):
+            total, done = self.totals[i], counts[i]
+            fraction = done * 1000 // total if total else 1000
+            filled = fraction * 20 // 1000
+            bar = "#" * filled + "-" * (20 - filled)
+            lines.append(f"{label} [{bar}] {done}/{total} ({fraction / 10:.1f}%) | "
+                         f"recovered at start {self.recovered[i]} | in flight {flying[i]} | "
+                         f"waiting {total - done - flying[i]}")
+        print("\n".join(lines), flush=True)
+        if final and os.environ.get("GITHUB_STEP_SUMMARY"):
+            with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
+                print("### Compiler scheduling\n\n```text", *lines, "```", sep="\n", file=summary)
+
+
 def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
+    active = {}
+    progress = CompilerProgress(schedule)
+    progress.report(active)
+    stop = threading.Event()
+    heartbeat = threading.Thread(target=progress.heartbeat, args=(stop,), daemon=True)
+    heartbeat.start()
+    try:
+        if schedule.waiting or schedule.lanes:
+            if github is None:
+                github = GitHub(schedule.plan["source"])
+            dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, active, progress)
+    except BaseException:
+        progress.report(active, final="failed")
+        raise
+    else:
+        progress.report(active, final="complete")
+    finally:
+        stop.set()
+        heartbeat.join()
+
+
+def dispatch_ready(github, schedule, maximum, unit_size, shard_size, refresh, active, progress):
     # GitHub limits the combined workflow_dispatch input payload to 65,535 characters.
     # Unit keys are 64 hexadecimal characters. Keep room for the pinned source and run IDs.
     unit_size = min(unit_size, 940)
     shard_size = min(shard_size, 4000)
-    active = {}
     oldest = {}
     failures = {}
     serial = 0
@@ -327,10 +474,13 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
                 raise ValueError("multiple assignments resolved to the same workflow run")
             active[identifier] = (serial, phase, values)
             oldest[identifier] = since
+            progress.report(active)
             sent += 1
             print(f"Dispatched compiler {phase} batch {serial}: {len(values)} inputs, run {identifier}", flush=True)
         if not active:
             raise ValueError("compiler dependencies do not admit a ready batch")
+        if sent and serial == sent:
+            progress.report(active, changed=True)
         recent = {row["id"]: row for row in github.runs(min(oldest.values()), all_pages=len(active) > 80)}
         completed = False
         failed = []
@@ -370,6 +520,7 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
             else:
                 if pending is not None:
                     outstanding.intersection_update(pending["lanes"])
+                    schedule.finished_lanes.update(set(values) - outstanding)
                 schedule.lanes.update(outstanding)
             for value in sorted(outstanding):
                 attempts = failures.setdefault((phase, value), [])
@@ -379,6 +530,7 @@ def coordinate(github, schedule, maximum, unit_size, shard_size, refresh=None):
                                        f"child runs {attempts}; remaining inputs {sorted(outstanding)}")
             print(f"Compiler run {identifier} ended {conclusion}; "
                   f"{len(outstanding)} of {len(values)} inputs remain", file=sys.stderr, flush=True)
+        progress.report(active, changed=completed)
         if not completed and sent < 20:
             time.sleep(30)
 
@@ -388,16 +540,39 @@ def cache(operation, plan, output, *options):
                     "--output", str(output), *map(str, options)], check=True)
 
 
+def verify_parent():
+    repo = os.environ["GITHUB_REPOSITORY"]
+    run = os.environ["COMPILER_PARENT_RUN"]
+    attempt = os.environ["COMPILER_PARENT_ATTEMPT"]
+    batch = os.environ["COMPILER_BATCH"]
+    if not all(re.fullmatch(r"[1-9][0-9]*", value) for value in (run, attempt, batch)) or not SHA.fullmatch(
+            os.environ["COMPILER_SOURCE"]):
+        raise ValueError("invalid compiler dispatch inputs")
+    parent = GitHubAPI(repo).json(f"actions/runs/{run}", deadline=time.monotonic() + 65 * 60)
+    event = parent["event"]
+    if not (parent["path"] == ".github/workflows/cache-release-publish.yml" and parent["status"] == "in_progress"
+            and str(parent["run_attempt"]) == attempt and parent["head_branch"] == "dev"
+            and parent["repository"]["full_name"] == repo and (parent.get("head_repository") or {}).get("full_name") == repo
+            and (event in ("push", "schedule") or (event == "workflow_dispatch"
+                 and parent["actor"]["login"] == "loning" and parent["triggering_actor"]["login"] == "loning"))):
+        raise ValueError(f"run {run} is not the active protected compiler publisher attempt {attempt}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plan", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--plan", type=Path)
+    mode.add_argument("--verify-parent", action="store_true")
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--directory", type=Path)
     parser.add_argument("--pending", type=Path)
     parser.add_argument("--max-active", type=positive)
-    parser.add_argument("--units-per-batch", type=positive, default=8)
+    parser.add_argument("--units-per-batch", type=positive, default=3)
     parser.add_argument("--shards-per-batch", type=positive, default=1)
     args = parser.parse_args()
+    if args.verify_parent:
+        verify_parent()
+        return
     if args.prepare_only:
         if not args.directory or args.pending:
             parser.error("--prepare-only requires --directory")
@@ -424,8 +599,7 @@ def main():
             cache("compiler-pending-shards", args.plan, pending)
             return read(receipts), read(pending)
 
-        if schedule.waiting or schedule.lanes:
-            coordinate(GitHub(source), schedule, args.max_active, args.units_per_batch, args.shards_per_batch, refresh)
+        coordinate(None, schedule, args.max_active, args.units_per_batch, args.shards_per_batch, refresh)
 
 
 if __name__ == "__main__":

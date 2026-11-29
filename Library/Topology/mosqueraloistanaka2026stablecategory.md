@@ -11,6 +11,8 @@ strata_touched:
   - D5/S3/Topology/StableCategory/RootConeColour
   - D5/S3/Topology/StableCategory/CycleBasisVertexSplit
   - D5/S3/Topology/RelativeConeRigidity
+  - D5/S3/Topology/StableCategory/RelativeGraphFactorObstruction
+  - D5/S3/Topology/StableCategory/MarkedNerveGraphAbsorption
   - D5/S3/Topology/MatchedFaceIncidenceForest
   - D5/S3/Topology/DescendingClosureContiguity
   - D5/S3/Topology/SubdivisionCategoricalCover
@@ -727,6 +729,83 @@ vertex through all same-depth contiguity chains of the base inclusion.
 The Lean theorem holds at every subsequent ordinary subdivision depth.
 Question 6.3 also requires deciding the existence of a categorical
 two-cover, whose members may meet only parts of the base.
+
+### A graph factor can fail at every depth for a fixed rank split
+
+The Lean obstruction uses a finite subcomplex whose original vertices satisfy
+the incident-maximal-face criterion in the ambient complex. A full
+neighborhood of radius one contains its entire same-depth contiguity class
+after subdivision. Every source vertex has a walk of length at most
+\(2^r-1\) to an original vertex, and the neighborhood radius grows to
+\(2^r\). If the subdivided neighborhood retracts simplicially to the
+subdivided base and that base satisfies the incident-maximal-face criterion
+in itself, projecting each step into the base fixes every vertex there.
+Thus each endpoint is injective. In particular a base containing a triangle
+cannot have an endpoint that factors simplicially through a graph.
+
+For a paper application, take the tetrahedron boundary \(A\) and the first
+relative derived subdivision \(K\) of its cone fixing \(A\). The exterior
+vertices are \(e(S)\), indexed by faces \(S\) of \(A\) including the empty
+face. Each triangular base face has a different unique exterior tip. Delete
+\(e(\varnothing)\), which has no base neighbor, and keep the full complex on the
+remaining vertices. The map fixing \(A\) and sending \(e(S)\) to the least
+vertex of \(S\) retracts this neighborhood onto \(A\). All images of a mixed
+face lie in the greatest exterior carrier in its flag. The retraction
+subdivides. Every face of \(A\) is the intersection of its incident maximal
+faces. This property persists under barycentric subdivision. An unwanted
+face strictly between two successive faces of a flag can be excluded from a
+maximal extension by inserting a vertex outside it first. The same choice
+works below the bottom face. Above the top face, take a maximal face that
+omits a vertex of the unwanted face.
+
+Take the reverse nonempty face poset of \(K\), and place a separate minimum
+under each tetrahedron and its subfaces. Sending each added minimum to its
+tetrahedron gives a retraction above the identity. The resulting poset has
+contractible order-complex realization and height four. Its highest three
+ranks contain the order complex of \(A\). Restricting a putative graph factor
+of their inclusion to that sphere and applying the ambient retraction
+would contradict the obstruction at the next subdivision depth.
+
+A different partition gives stable category two for this example. In \(K\),
+give all exterior vertices and one old vertex the first colour. The other
+three old vertices are a simplex. Replace the first old vertex by the
+exterior vertex for its singleton. This is one contiguity step because
+all exterior carriers incident to the old vertex contain it. The exterior
+region then contracts at the vertex for the empty carrier. The order
+retraction transports the resulting cover. The rigidity of the sphere
+excludes a one-set cover at every depth. The explicit poset and its
+two-cover are paper applications of the Lean neighborhood and rigidity
+statements.
+
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Stable two-covers from height-two order factors
+
+For a finite simplicial complex with contractible realization, partition
+its nonempty faces by colour. Suppose each colour inclusion is joined by
+a finite fence of order maps to a composite through a finite poset
+without a strictly increasing triple. Its order complex is a graph,
+with the two ranks given by minimal and nonminimal elements. The two
+graph parameters enter the ordinary refinement and then contract
+in the same ambient subdivision. Lean gives two categorical lower sets
+after a common ordinary subdivision of the original face poset.
+
+For a categorical lower avoiding region, the complementary cofaces
+map downward to the union of all marks below them. It suffices that the
+range of the ambient union map has no strict triple. The cofacet nerve
+can itself have higher dimensional simplices. If every mark has at
+least \(d\) vertices and every face has at most \(d+1\), a strict triple
+of unions would force a face with at least \(d+2\) vertices. In dimension
+four this allows all minimal excluded faces to be tetrahedra or
+four-simplices. The construction still requires a categorical avoiding
+region.
+
+The theorem also applies if the identity of the cofacet nerve's face
+poset fences through a graph's face poset. The nerve can retain cycles
+because the postmap contracts after the parameter gains subdivisions in
+the contractible ambient realization.
+
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
 
 ## The factor-two bound for two-dimensional complexes
 
@@ -2895,3 +2974,7 @@ vertex is absent. This rules out the per-colour receiving-cone
 criterion for this cut and seed. These are paper applications of
 the Lean fence and obstruction to a specific triangulation.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Triangle-free rank-six blocks
+
+The pentagon and two-square extensions complete the relative proof for every rank-six block admitting a triangle-free overlap basis. [Relative colourings of triangle-free dual blocks](trureturing2026trianglefreedualblocks.md)

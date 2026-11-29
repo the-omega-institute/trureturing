@@ -10,7 +10,6 @@ import D5.S3.FiniteGroups.Cyclic.CyclicAssociatorObstruction
 import Mathlib.CategoryTheory.Monoidal.Center
 import Mathlib.CategoryTheory.Monoidal.Linear
 import Mathlib.Basic.Complex.Basic
-import OmegaBuild.Commands
 
 /-!
 The associator is read in the coordinates of chosen fusion isomorphisms.
@@ -18,8 +17,6 @@ A half-braiding gives the successive power comparisons via its hexagon and
 naturality. The two occurrences of the unit-degree comparison cancel upon
 telescoping, so the choice of fusion isomorphisms requires no unit normalization.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

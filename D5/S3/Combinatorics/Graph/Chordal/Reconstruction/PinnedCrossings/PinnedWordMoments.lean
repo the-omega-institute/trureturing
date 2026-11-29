@@ -6,7 +6,6 @@
    utility: none
    digest: Centered moments of uniform word-letter counts. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Pi
 import Mathlib.Algebra.Order.Chebyshev
@@ -16,8 +15,6 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! # Uniform averages on finite words -/
 

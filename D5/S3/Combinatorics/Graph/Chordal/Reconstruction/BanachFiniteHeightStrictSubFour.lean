@@ -6,17 +6,14 @@
    utility: none
    digest: Strict finite-height Banach reconstruction bounds and weighted periodic bands. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.FiniteHeight.BreadthFirstSites
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.FiniteHeight.CohortPredecessors
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.FiniteHeight.SingleCohort
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.FiniteHeight.PeriodicBandRealization
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.FiniteHeight.PeriodicBandAsymptotics
-import OmegaMath.Combinatorics.Graph.CliqueTreeL1Separator
+import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeL1Separator
 
 /-! # Strict finite-height Banach reconstruction -/
-
-compile_only_with_mathlib
 
 namespace SimpleGraph
 

@@ -1,0 +1,203 @@
+name: Omega DAG batch
+on:
+  workflow_call:
+    inputs:
+      plan:
+        required: true
+        type: string
+      batch:
+        required: true
+        type: string
+      product-prefix:
+        type: string
+        default: ''
+      product-batches:
+        type: string
+        default: '[]'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  omega-batch:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    env:
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      BATCH: ${{ inputs.batch }}
+      OMEGA_PLAN_ARTIFACT: ${{ inputs.plan }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install the pinned tools release
+        run: python3 .github/scripts/install-tools.py
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.plan }}
+          path: ${{ runner.temp }}/omega-plan
+      - id: inputs
+        run: python3 -B .github/scripts/omega-ci-workers.py inputs "$RUNNER_TEMP/omega-plan/plan.json" "$BATCH"
+      - uses: actions/download-artifact@v8
+        if: steps.inputs.outputs.suffix != ''
+        with:
+          pattern: ${{ inputs.plan }}-receipts-${{ steps.inputs.outputs.suffix }}
+          path: ${{ runner.temp }}/omega-inputs
+          merge-multiple: true
+      - name: Download the charges of completed worker groups
+        if: steps.inputs.outputs.usage-suffix != ''
+        uses: actions/download-artifact@v8
+        with:
+          pattern: ${{ inputs.plan }}-usage-${{ steps.inputs.outputs.usage-suffix }}
+          path: ${{ runner.temp }}/omega-usage
+          merge-multiple: true
+      - id: assignment
+        name: Verify prerequisite receipts and claim the pinned assignment
+        run: |
+          python3 -B .github/scripts/omega-ci-workers.py prepare "$RUNNER_TEMP/omega-plan/plan.json" \
+            "$BATCH" "$RUNNER_TEMP/omega-inputs" "$RUNNER_TEMP/omega-assignment" --usage "$RUNNER_TEMP/omega-usage"
+          echo "OMEGA_UNIT_PLAN=$RUNNER_TEMP/omega-plan/plan.json" >> "$GITHUB_ENV"
+          echo "OMEGA_UNIT_ASSIGNMENT=$RUNNER_TEMP/omega-assignment/assignment.json" >> "$GITHUB_ENV"
+          echo "OMEGA_UNIT_RECEIPTS=$RUNNER_TEMP/omega-assignment/receipts.json" >> "$GITHUB_ENV"
+          echo "OMEGA_UNIT_RESULT=$RUNNER_TEMP/omega-parts/$BATCH/result.json" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/omega-parts/$BATCH"
+      - id: keys
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+      - id: elan
+        if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - id: toolchain
+        if: ${{ !cancelled() && steps.keys.outcome == 'success' }}
+        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.toolchain.outcome == 'success' && steps.keys.outputs.dependency_key != ''
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - id: lean_seeds
+        if: steps.toolchain.outcome == 'success'
+        name: Install the restored Lean dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+        run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - if: steps.assignment.outputs.targets-file != ''
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - name: Download this batch's current compiler outputs
+        id: current_products
+        if: ${{ inputs.product-prefix != '' && contains(fromJSON(inputs.product-batches), inputs.batch) }}
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.product-prefix }}-${{ inputs.batch }}
+          path: ${{ runner.temp }}/current-omega-products
+      - name: Stage the same-run product seeds for Lake
+        if: steps.current_products.outcome == 'success'
+        continue-on-error: true
+        env:
+          CURRENT_PRODUCT_PREFIX: ${{ inputs.product-prefix }}
+        run: |
+          python3 -B .github/scripts/omega-current-products.py restore "$OMEGA_UNIT_PLAN" \
+            "$RUNNER_TEMP/current-omega-products" --batch "$BATCH" --prefix "$CURRENT_PRODUCT_PREFIX"
+      - name: Restore the published module shards for downstream consumers
+        if: steps.assignment.outputs.targets-file != ''
+        continue-on-error: true
+        uses: ./.github/actions/lean-cache-shards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          operation: restore-published
+          targets-file: ${{ steps.assignment.outputs.targets-file }}
+          lake-seed: ${{ github.event_name == 'pull_request' }}
+      - name: Restore trusted Omega audit and compiler results
+        if: steps.assignment.outputs.use-omega-cache == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OMEGA_AUDIT_CACHE="$(mktemp -d "$RUNNER_TEMP/omega-audit-XXXXXXXX")"
+          export OMEGA_AUDIT_CACHE
+          echo "OMEGA_AUDIT_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
+          echo "OMEGA_OVERLAY_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
+          python3 -B .github/scripts/omega-audit-results.py restore
+      - name: Initialize the assigned share of the Omega compute allowance
+        env:
+          ALLOWANCE: ${{ steps.assignment.outputs.seconds }}
+        run: |
+          budget="$RUNNER_TEMP/unit-compute-seconds"
+          python3 tools/scripts/workflow/ci_compute.py resume-current "$budget" "$ALLOWANCE"
+          echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
+      - name: Install the digest-pinned OmegaMath product for this assignment
+        if: steps.assignment.outputs.install-release == 'true'
+        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
+      - name: Compile and check the claimed units
+        uses: ./.github/actions/lean-cache-shards
+        env:
+          CI: 'true'
+          LEAN_NUM_THREADS: '1'
+          # The ARM64 runner has four vCPUs. Each product compiler uses its pinned -j1.
+          OMEGA_PRODUCT_LAKE_THREADS: '4'
+        with:
+          operation: omega-unit-worker
+      - name: Bind the result to the current run and assignment
+        run: python3 -B .github/scripts/omega-ci-workers.py seal "$OMEGA_UNIT_PLAN" "$BATCH" "$OMEGA_UNIT_RESULT"
+      - name: Record the compute balance for the next wave
+        run: |
+          usage="$RUNNER_TEMP/omega-usage-out/$BATCH"
+          mkdir -p "$usage"
+          python3 -B .github/scripts/omega-ci-workers.py charge "$OMEGA_UNIT_PLAN" "$BATCH" "$usage/usage.json" \
+            --budget "$STRATALINT_CI_COMPUTE_BUDGET" --allocation "$RUNNER_TEMP/omega-assignment/allowance"
+          cp "$usage/usage.json" "$RUNNER_TEMP/omega-parts/$BATCH/"
+      - name: Share the charge with later workers
+        if: steps.inputs.outputs.usage-needed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.plan }}-usage-${{ inputs.batch }}
+          path: ${{ runner.temp }}/omega-usage-out
+          if-no-files-found: error
+          overwrite: true
+      - name: Stage the prerequisite receipts for dependent batches
+        if: steps.inputs.outputs.receipts-needed == 'true'
+        run: |
+          receipts="$RUNNER_TEMP/omega-receipts/$BATCH"
+          mkdir -p "$receipts"
+          cp "$OMEGA_UNIT_RESULT" "$RUNNER_TEMP/omega-parts/$BATCH/receipt.json" "$receipts/"
+      - uses: actions/upload-artifact@v4
+        if: steps.inputs.outputs.receipts-needed == 'true'
+        with:
+          name: ${{ inputs.plan }}-receipts-${{ inputs.batch }}
+          path: ${{ runner.temp }}/omega-receipts
+          if-no-files-found: error
+          overwrite: true
+      - name: Stage fresh Omega audit records
+        id: audit
+        if: github.event_name == 'push' && github.ref_protected && env.OMEGA_AUDIT_CACHE != ''
+        continue-on-error: true
+        run: python3 -B .github/scripts/omega-audit-results.py prepare-upload
+      - if: steps.audit.outputs.path != ''
+        continue-on-error: true
+        env:
+          AUDIT_PART: ${{ steps.audit.outputs.path }}
+        run: mv "$AUDIT_PART" "$RUNNER_TEMP/omega-parts/$BATCH/audit"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.plan }}-part-${{ inputs.batch }}
+          path: ${{ runner.temp }}/omega-parts
+          if-no-files-found: error
+          overwrite: true

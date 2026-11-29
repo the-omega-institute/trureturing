@@ -6,10 +6,7 @@
    utility: none
    digest: Global birth bags and ancestor incidence in rooted clique trees. -/
 
-import OmegaBuild.Commands
-import OmegaMath.Combinatorics.Graph.CliqueTreeGroupSeparator
-
-compile_only_with_mathlib
+import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeGroupSeparator
 
 /-! # Birth bags in rooted clique trees -/
 
