@@ -1,6 +1,9 @@
 """Reject new direct imports of the vendored Omega libraries during extraction."""
 
 import argparse
+import base64
+import json
+import os
 import re
 import subprocess
 import sys
@@ -63,6 +66,22 @@ def git(*args):
     return subprocess.check_output(["git", *args])
 
 
+def read_blob(oid):
+    try:
+        return git("cat-file", "blob", oid)
+    except subprocess.CalledProcessError:
+        repository = os.environ.get("GITHUB_REPOSITORY")
+        if not repository:
+            raise
+    # Sparse Actions checkouts can omit blobs required by the comparison.
+    sha = oid.decode("ascii")
+    payload = json.loads(subprocess.check_output(
+        ["gh", "api", f"repos/{repository}/git/blobs/{sha}"]))
+    if payload["sha"] != sha or payload["encoding"] != "base64":
+        raise ValueError(f"Unexpected response for Git blob {sha}")
+    return base64.b64decode(payload["content"])
+
+
 def additions(base, head):
     # Once the host sources are removed, imports resolve to the independent release.
     if not git("ls-tree", head, "--", *VENDORED):
@@ -80,7 +99,7 @@ def additions(base, head):
             continue
 
         def imports(oid):
-            source = git("cat-file", "blob", oid)
+            source = read_blob(oid)
             return omega_imports(source.decode("utf-8-sig")) if b"Omega" in source else set()
 
         after = imports(new)

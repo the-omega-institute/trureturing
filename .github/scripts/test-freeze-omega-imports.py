@@ -1,12 +1,14 @@
 import runpy
+import subprocess
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 
 checker = runpy.run_path(str(Path(__file__).with_name("freeze-omega-imports.py")))
 imports = checker["omega_imports"]
 additions = checker["additions"]
+read_blob = checker["read_blob"]
 
 
 class FreezeOmegaImportsTests(unittest.TestCase):
@@ -50,6 +52,15 @@ def text := "import OmegaMath.Wrong"
         with patch.dict(additions.__globals__, git=lambda *args: b""):
             self.assertEqual(list(additions("base", "head")), [])
 
+    def test_reads_missing_blob_from_actions_repository(self):
+        failure = subprocess.CalledProcessError(128, ["git", "cat-file"])
+        with patch.dict("os.environ", GITHUB_REPOSITORY="owner/project"), \
+                patch.dict(read_blob.__globals__, git=Mock(side_effect=failure)), \
+                patch.object(subprocess, "check_output", return_value=(
+                    b'{"sha":"abc","encoding":"base64","content":"aW1wb3J0IE9tZWdhTWF0aC5B"}'
+                )) as api:
+            self.assertEqual(read_blob(b"abc"), b"import OmegaMath.A")
+            api.assert_called_once_with(["gh", "api", "repos/owner/project/git/blobs/abc"])
 
 if __name__ == "__main__":
     unittest.main()
