@@ -4,11 +4,12 @@
    mirror-E: none(waiver:polynomial-root-location)
    anchors: []
    utility: none
-   digest: The closed secant bound suffices for every native shift-zero cosine Jensen row. -/
+   digest: Two closed signed bounds classify every positive-degree native cosine Jensen row. -/
 
-import D5.S3.Weil.CayleyLaguerre.PolarDerivativeHalfPlane
+import D5.S3.Weil.CayleyLaguerre.PolarDerivativeDegreeCap
 import D5.S3.Weil.CayleyLaguerre.CosineJensenHeatObstruction
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-! A closed half-plane argument for signed cosine Jensen rows. -/
 
@@ -22,6 +23,7 @@ namespace D5.S3.Weil.CayleyLaguerre.CosineJensenSecant
 open Polynomial
 open D5.S3.Zeros.Jensen.JensenPolynomialObstruction
 open D5.S3.Weil.CayleyLaguerre.PolarDerivativeHalfPlane
+open D5.S3.Weil.CayleyLaguerre.PolarDerivativeDegreeCap
 open D5.S3.Weil.CayleyLaguerre.CosineJensenHeatObstruction
 private theorem negative_power_sector (m : ℕ) (hm : 0 < m)
     (r : ℝ) (hr : 0 < r) (w : ℂ) (hw : w ^ m = -(r : ℂ)) :
@@ -154,6 +156,147 @@ theorem cosine_jensen_secant_hyperbolic (c t : ℝ) (hc : -Real.exp t ≤ c)
   rw [companion_eval] at hz
   exact binomial_upper (Real.exp t) c (Real.exp_pos t) hc m hm hcut z hz
 
+private theorem jensen_coeff (gamma : ℕ → ℝ) (d n k : ℕ) :
+    (jensenPolynomial gamma d n).coeff k = (d.choose k : ℝ) * gamma (n + k) := by
+  classical
+  simp only [jensenPolynomial, finsetSum_coeff, coeff_C_mul_X_pow]
+  by_cases hk : k < d + 1
+  · simp [hk]
+  · simp [hk, Nat.choose_eq_zero_of_lt (by omega : d < k)]
+
+private theorem jensen_degree (gamma : ℕ → ℝ) (d n : ℕ) :
+    (jensenPolynomial gamma d n).natDegree ≤ d := by
+  apply natDegree_le_iff_coeff_eq_zero.mpr
+  intro k hk
+  rw [jensen_coeff, Nat.choose_eq_zero_of_lt hk]
+  simp
+
+private theorem jensen_derivative (gamma : ℕ → ℝ) (m n : ℕ) :
+    (jensenPolynomial gamma (m + 1) n).derivative =
+      C (m + 1 : ℝ) * jensenPolynomial gamma m (n + 1) := by
+  ext k
+  rw [coeff_derivative, jensen_coeff, coeff_C_mul, jensen_coeff]
+  have h := congrArg (fun a : ℕ => (a : ℝ)) (Nat.add_one_mul_choose_eq m k)
+  push_cast at h
+  rw [show n + (k + 1) = (n + 1) + k by omega]
+  linear_combination -gamma (n + 1 + k) * h
+
+private theorem binomial_enclosure_bounds (A c : ℝ) (hA : 0 < A)
+    (m : ℕ) (hm : 0 < m)
+    (hE : ∀ z : ℂ, (A : ℂ) * (1 + Complex.I * z) ^ m + c = 0 → 0 ≤ z.im) :
+    -A ≤ c ∧ c * Real.cos (Real.pi / m) ^ m ≤ A := by
+  have hm0 : m ≠ 0 := Nat.ne_of_gt hm
+  have hmR : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm0
+  have hlow : -A ≤ c := by
+    by_cases hc : 0 ≤ c
+    · linarith
+    have hbase : 0 ≤ -c / A := div_nonneg (by linarith) hA.le
+    let r : ℝ := (-c / A) ^ ((m : ℝ)⁻¹)
+    have hr : 0 ≤ r := Real.rpow_nonneg hbase _
+    have hpow : r ^ m = -c / A := Real.rpow_inv_natCast_pow hbase hm0
+    let z : ℂ := ((1 - r : ℝ) : ℂ) * Complex.I
+    have hw : 1 + Complex.I * z = (r : ℂ) := by
+      dsimp [z]
+      push_cast
+      ring_nf
+      simp [Complex.I_sq]
+    have hz : (A : ℂ) * (1 + Complex.I * z) ^ m + c = 0 := by
+      rw [hw]
+      have hreal : A * r ^ m + c = 0 := by rw [hpow]; field_simp [hA.ne']; ring
+      exact_mod_cast hreal
+    have hi := hE z hz
+    have hr1 : r ≤ 1 := by
+      simp only [z, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+        Complex.I_im, Complex.I_re, mul_one, zero_mul, add_zero] at hi
+      linarith
+    have hbound : -c / A ≤ 1 := hpow ▸ pow_le_one₀ hr hr1
+    have hh := (div_le_one hA).mp hbound
+    linarith
+  refine ⟨hlow, ?_⟩
+  by_cases hm1 : m = 1
+  · subst m
+    simp only [Nat.cast_one, div_one, Real.cos_pi, pow_one, mul_neg_one]
+    linarith
+  have hm2 : (2 : ℝ) ≤ m := by exact_mod_cast (show 2 ≤ m by omega)
+  have hangle : Real.pi / m ≤ Real.pi / 2 :=
+    div_le_div_of_nonneg_left Real.pi_pos.le (by norm_num) hm2
+  have hcos : 0 ≤ Real.cos (Real.pi / m) :=
+    Real.cos_nonneg_of_mem_Icc
+      ⟨(show -(Real.pi / 2) ≤ (0 : ℝ) by linarith [Real.pi_pos]).trans
+        (by positivity), hangle⟩
+  by_cases hc : c ≤ 0
+  · exact (mul_nonpos_of_nonpos_of_nonneg hc (pow_nonneg hcos _)).trans hA.le
+  have hcpos : 0 < c := lt_of_not_ge hc
+  let r : ℝ := (c / A) ^ ((m : ℝ)⁻¹)
+  have hr : 0 ≤ r := Real.rpow_nonneg (div_nonneg hcpos.le hA.le) _
+  have hpow : r ^ m = c / A :=
+    Real.rpow_inv_natCast_pow (div_nonneg hcpos.le hA.le) hm0
+  let a : ℝ := Real.pi / m
+  let v : ℂ := (Real.cos a : ℂ) + (Real.sin a : ℂ) * Complex.I
+  have hphase : v ^ m = -1 := by
+    dsimp only [v]
+    rw [Complex.ofReal_cos, Complex.ofReal_sin, Complex.cos_add_sin_mul_I_pow]
+    have ha : (m : ℂ) * (a : ℂ) = (Real.pi : ℂ) := by
+      exact_mod_cast (show (m : ℝ) * a = Real.pi by
+        dsimp only [a]; field_simp [hmR] <;> ring)
+    rw [ha, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_pi, Real.sin_pi]
+    simp
+  let w : ℂ := (r : ℂ) * v
+  let z : ℂ := -Complex.I * (w - 1)
+  have hw : 1 + Complex.I * z = w := by
+    dsimp only [z]
+    ring_nf
+    simp [Complex.I_sq]
+  have hz : (A : ℂ) * (1 + Complex.I * z) ^ m + c = 0 := by
+    rw [hw]
+    dsimp only [w]
+    rw [mul_pow, hphase]
+    have hreal : -(A * r ^ m) + c = 0 := by rw [hpow]; field_simp [hA.ne']; ring
+    have hcomplex : -((A : ℂ) * (r : ℂ) ^ m) + (c : ℂ) = 0 := by
+      exact_mod_cast hreal
+    convert hcomplex using 1 <;> ring
+  have hi := hE z hz
+  have hrc : r * Real.cos a ≤ 1 := by
+    dsimp only [z, w, v] at hi
+    simp only [Complex.neg_im, Complex.neg_re, Complex.I_re, Complex.I_im,
+      Complex.mul_im, Complex.mul_re, Complex.sub_re, Complex.one_re,
+      Complex.ofReal_re, Complex.ofReal_im, Complex.add_re, Complex.mul_re,
+      mul_zero, zero_mul, zero_add, add_zero, mul_one, sub_zero,
+      neg_zero] at hi
+    linarith
+  have hbound : r ^ m * Real.cos a ^ m ≤ 1 := by
+    rw [← mul_pow]
+    exact pow_le_one₀ (mul_nonneg hr hcos) hrc
+  rw [hpow] at hbound
+  have hh : c * Real.cos a ^ m / A ≤ 1 := by
+    simpa only [div_mul_eq_mul_div] using hbound
+  exact (div_le_one hA).mp hh
+
+/-- The two closed signed bounds exactly characterize every nonconstant
+native shift-zero cosine Jensen row, including deficient odd degrees. -/
+theorem cosine_jensen_secant_iff (c t : ℝ) (m : ℕ) (hm : 0 < m) :
+    PolynomialHyperbolic (jensenPolynomial (cosineHeatJet c t) (m + 1) 0) ↔
+      -Real.exp t ≤ c ∧ c * Real.cos (Real.pi / m) ^ m ≤ Real.exp t := by
+  constructor
+  · intro hp
+    apply binomial_enclosure_bounds (Real.exp t) c (Real.exp_pos t) m hm
+    intro z hz
+    let p := jensenPolynomial (cosineHeatJet c t) (m + 1) 0
+    let q := jensenPolynomial (cosineHeatJet c t) m 1
+    have hD : (0 : ℝ) < m + 1 := by positivity
+    have hd : (p.natDegree : ℝ) ≤ m + 1 := by
+      exact_mod_cast jensen_degree (cosineHeatJet c t) (m + 1) 0
+    have hq : C ((m + 1 : ℝ)⁻¹) * p.derivative = q := by
+      dsimp only [p, q]
+      rw [jensen_derivative, ← mul_assoc, ← C_mul, inv_mul_cancel₀ (ne_of_gt hD), C_1,
+        one_mul]
+    apply (hyperbolic_iff_normalized_polar_upper p (m + 1) hd).mp hp z
+    rw [hq]
+    exact (companion_eval c t m z).trans hz
+  · rintro ⟨hc, hcut⟩
+    exact cosine_jensen_secant_hyperbolic c t hc m hm hcut
+
 #print axioms cosine_jensen_secant_hyperbolic
+#print axioms cosine_jensen_secant_iff
 
 end D5.S3.Weil.CayleyLaguerre.CosineJensenSecant
