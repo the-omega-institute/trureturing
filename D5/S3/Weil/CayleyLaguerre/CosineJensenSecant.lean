@@ -220,7 +220,9 @@ private theorem binomial_enclosure_bounds (A c : ℝ) (hA : 0 < A)
   have hangle : Real.pi / m ≤ Real.pi / 2 :=
     div_le_div_of_nonneg_left Real.pi_pos.le (by norm_num) hm2
   have hcos : 0 ≤ Real.cos (Real.pi / m) :=
-    Real.cos_nonneg_of_mem_Icc ⟨le_trans (by linarith [Real.pi_pos]) (by positivity), hangle⟩
+    Real.cos_nonneg_of_mem_Icc
+      ⟨(show -(Real.pi / 2) ≤ (0 : ℝ) by linarith [Real.pi_pos]).trans
+        (by positivity), hangle⟩
   by_cases hc : c ≤ 0
   · exact (mul_nonpos_of_nonpos_of_nonneg hc (pow_nonneg hcos _)).trans hA.le
   have hcpos : 0 < c := lt_of_not_ge hc
@@ -235,7 +237,7 @@ private theorem binomial_enclosure_bounds (A c : ℝ) (hA : 0 < A)
     rw [Complex.ofReal_cos, Complex.ofReal_sin, Complex.cos_add_sin_mul_I_pow]
     have ha : (m : ℂ) * (a : ℂ) = (Real.pi : ℂ) := by
       exact_mod_cast (show (m : ℝ) * a = Real.pi by
-        dsimp only [a]; field_simp [hmR])
+        dsimp only [a]; field_simp [hmR] <;> ring)
     rw [ha, ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_pi, Real.sin_pi]
     simp
   let w : ℂ := (r : ℂ) * v
