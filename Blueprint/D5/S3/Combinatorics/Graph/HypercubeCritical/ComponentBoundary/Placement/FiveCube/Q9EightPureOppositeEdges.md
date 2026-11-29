@@ -116,8 +116,23 @@ Outside the edge there are therefore at most two units of deficit. If both colou
 
 The singleton endpoint and any two mixed fibres avoiding the six exterior pure fibres would have closed stars disjoint from those six. Counting the union of the three stars puts their centres within distance two of each other. The antipode of their coordinatewise majority then has its entire closed star among the six exterior pure fibres, contradicting their exposure. The majority colour then needs at least five five-point mixed banks after accounting for occupancy slack. Each such bank loses three free edges from the cubic bound, which forces the minority component below its minimum order.
 
+**Theorem 1.8 (The eight occupied pure fibres are disconnected).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightMonochromaticPure.eight_pure_transverse_disconnected`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightMonochromaticPure.eight_pure_transverse_disconnected` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A connected pure support would have one colour along every transverse walk. The absent colour would then place its entire chosen parity in the eight mixed fibres, with at least thirty-three chosen points.
+
+In a mixed fibre with n chosen points of the absent colour, the other colour has at most 13 minus twice n opposite points. Free stars give the bound for n up to three, and the four-point and five-point mixed bank bounds give it for larger n. The pure fibres can hold at most fifty-three opposite points in total. Summing over the eight mixed fibres and applying parity balance would limit the absent colour to twenty-eight chosen points.
+
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightMonochromaticPure.eight_pure_transverse_disconnected`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_singleton_fourteen_opposite_edge`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_fifteen`
