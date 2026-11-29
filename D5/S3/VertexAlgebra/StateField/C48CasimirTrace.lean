@@ -311,13 +311,69 @@ theorem casimir_mem_grade (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate) (n 
     G.mode_mem (primary_mem_grade_three iP primaryRange (b i))
       (primary_mem_grade_three iP primaryRange (s.dualBasis hs b i)) (5 - n)
 
-/-- The conformal trace-design condition on grade three, in the vanishing
-form for the orthogonal complement of the Virasoro vacuum module. -/
-def GradeThreeConformalTraceDesign (G : Grading F) (ω : V) (form : BilinForm ℂ V)
-    (t : ℤ) : Prop :=
-  ∀ {h : ℤ} {v : V} (hv : v ∈ G.grade h), 0 ≤ h → h ≤ t →
-    (∀ w ∈ descendantLevel F ω F.vacuum h, form w v = 0) →
-    LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) = 0
+/-- The ordinary conformal trace-design identity on grade three and the
+graded Virasoro projection onto the vacuum module. -/
+structure GradeThreeConformalTraceDesign (G : Grading F) (ω : V) (t : ℤ) where
+  projection : V →ₗ[ℂ] V
+  map_grade : ∀ {h : ℤ} {v : V}, v ∈ G.grade h → projection v ∈ G.grade h
+  vacuum_image : ∀ {h : ℤ} {v : V}, v ∈ G.grade h →
+    projection v ∈ descendantLevel F ω F.vacuum h
+  fix_vacuum : projection F.vacuum = F.vacuum
+  idempotent : ∀ v, projection (projection v) = projection v
+  commute_positive : ∀ r > (0 : ℤ), ∀ v, μ (r + 1) ω (projection v) = projection (μ (r + 1) ω v)
+  trace_eq : ∀ {h : ℤ} {v : V} (hv : v ∈ G.grade h), 0 ≤ h → h ≤ t →
+    LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) =
+      LinearMap.trace ℂ (G.grade 3) (G.modeBlock (map_grade hv) 3 3)
+
+include grades in
+private theorem trace_zero_of_orthogonal {t h : ℤ}
+    (design : GradeThreeConformalTraceDesign G ω t)
+    (virAdj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    (nondegenerate : (form.restrict (G.grade h)).Nondegenerate)
+    {v : V} (hv : v ∈ G.grade h) (h0 : 0 ≤ h) (ht : h ≤ t)
+    (orthogonal : ∀ w ∈ descendantLevel F ω F.vacuum h, form w v = 0) :
+    LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) = 0 := by
+  let π := design.projection
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have word (rs : List ℤ) (positive : ∀ r ∈ rs, 0 < r)
+      (x : V) (hx : x ∈ G.grade rs.sum) (hker : π x = 0) :
+      form (descendant F ω F.vacuum rs) x = 0 := by
+    induction rs generalizing x with
+    | nil =>
+      rw [List.sum_nil, grades.vacuum_span] at hx
+      obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hx
+      rw [← hc, map_smul, show π F.vacuum = F.vacuum from design.fix_vacuum, hc] at hker
+      rw [hker, map_zero]
+    | cons r rs ih =>
+      rw [descendant, virAdj]
+      apply ih (fun j hj => positive j (List.mem_cons_of_mem _ hj))
+      · simpa only [List.sum_cons, show 2 + (r + rs.sum) - (r + 1) - 1 = rs.sum by omega]
+          using G.mode_mem homega hx (r + 1)
+      · exact (design.commute_positive r (positive r (by simp)) x).symm.trans
+          (by rw [hker, map_zero])
+  have kernelOrthogonal {x : V} (hx : x ∈ G.grade h) (hker : π x = 0) :
+      ∀ w ∈ descendantLevel F ω F.vacuum h, form w x = 0 := by
+    change descendantLevel F ω F.vacuum h ≤ LinearMap.ker (form.flip x)
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨rs, hp, hw, rfl⟩
+    exact word rs hp x (hw ▸ hx) hker
+  have subKer (x : V) : π (x - π x) = 0 := by
+    rw [map_sub, show π (π x) = π x from design.idempotent x, sub_self]
+  let y : G.grade h := ⟨π v, design.map_grade hv⟩
+  have hy : y = 0 := by
+    apply nondegenerate.1
+    intro u
+    change form (π v) (u : V) = 0
+    have readU := kernelOrthogonal ((G.grade h).sub_mem u.property (design.map_grade u.property))
+      (subKer u) _ (design.vacuum_image hv)
+    have readV := kernelOrthogonal ((G.grade h).sub_mem hv (design.map_grade hv))
+      (subKer v) _ (design.vacuum_image u.property)
+    simp only [map_sub, sub_eq_zero] at readU readV
+    rw [readU, grades.symmetric.eq (π v), ← readV, orthogonal _ (design.vacuum_image u.property)]
+  have hvzero : π v = 0 := congrArg Subtype.val hy
+  rw [design.trace_eq hv h0 ht, ← G.zeroModeTrace_eq (design.map_grade hv)]
+  change G.zeroModeTrace h (π v) = 0
+  rw [hvzero, map_zero]
 
 include vir grades gradeOne hi primaryRange in
 /-- Höhn's trace-design vanishing on the orthogonal complement of the vacuum
@@ -1630,7 +1686,7 @@ theorem casimirResidualTwelve_square_of_trace_design
     [FiniteDimensional ℂ (G.grade 4)] [FiniteDimensional ℂ (G.grade 6)]
     (nondegenerate4 : (form.restrict (G.grade 4)).Nondegenerate)
     (nondegenerate6 : (form.restrict (G.grade 6)).Nondegenerate)
-    (design : GradeThreeConformalTraceDesign G ω form 11) :
+    (design : GradeThreeConformalTraceDesign G ω 11) :
     form (casimir F 12 iP b hs) (casimir F 12 iP b hs) = 21113878579659405 / 16 ∧
     form (casimirResidualTwelve F ω b hs iP) (casimirResidualTwelve F ω b hs iP) =
       46764556031250 / 230351 ∧ casimirResidualTwelve F ω b hs iP ≠ 0 := by
@@ -1640,14 +1696,16 @@ theorem casimirResidualTwelve_square_of_trace_design
     change casimir F 4 iP b hs ∈ descendantLevel F ω F.vacuum 4
     exact casimir_mem_vacuum_of_trace_vanishing vir grades gradeOne iP hi primaryRange
       ⟨2, by decide⟩ (by decide) b hs pairing translate virAdj adjP nondegenerate4
-      (fun hv => design hv (by decide) (by decide))
+      (fun hv => trace_zero_of_orthogonal grades design virAdj nondegenerate4 hv
+        (by decide) (by decide))
   have span6 : casimir F 6 iP b hs ∈ Submodule.span ℂ
       (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 2 j)) := by
     rw [← C48VacuumWard.descendantLevel_eq_word_span vir 2]
     change casimir F 6 iP b hs ∈ descendantLevel F ω F.vacuum 6
     exact casimir_mem_vacuum_of_trace_vanishing vir grades gradeOne iP hi primaryRange
       ⟨3, by decide⟩ (by decide) b hs pairing translate virAdj adjP nondegenerate6
-      (fun hv => design hv (by decide) (by decide))
+      (fun hv => trace_zero_of_orthogonal grades design virAdj nondegenerate6 hv
+        (by decide) (by decide))
   exact casimirResidualTwelve_square vir grades gradeOne iP hi primaryRange b hs dim translate
     weightThree pairing virAdj adjP span4 span6
 
