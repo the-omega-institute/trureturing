@@ -62,9 +62,7 @@ theorem cubic_clock_one_pole_tolerance {m₀ m₁ m₂ t w ε : K}
       _ = 3 * (m₀ - w) := by rw [h₀, h₁]; ring
       _ = _ := by
         rw [hw]
-        field_simp [hh'.ne']
-        dsimp [d, h]
-        ring
+        field_simp [hh'.ne'] <;> (dsimp [d, h]; ring)
   constructor
   · rintro ⟨_, _, _, h₀, h₁, herr⟩
     have ht : t = n / d := by
@@ -80,10 +78,11 @@ theorem cubic_clock_one_pole_tolerance {m₀ m₁ m₂ t w ε : K}
     exact ⟨ht, hw, by rw [← gap h₀ h₁ hw]; exact herr⟩
   · rintro ⟨ht, hw, herr⟩
     have h₀ : w * (1 - t) = d := by
-      rw [ht, hw]
-      field_simp [hd'.ne', hh'.ne']
-      rw [hdiff]
-      ring
+      have hratio : 1 - n / d = h / d := by
+        apply (eq_div_iff hd'.ne').mpr
+        rw [sub_mul, one_mul, div_mul_cancel₀ _ hd'.ne', hdiff]
+      rw [ht, hw, hratio]
+      field_simp [hd'.ne', hh'.ne'] <;> ring
     have h₁ : w * t * (1 - t) = n := by
       calc
         w * t * (1 - t) = (w * (1 - t)) * t := by ring
@@ -92,7 +91,7 @@ theorem cubic_clock_one_pole_tolerance {m₀ m₁ m₂ t w ε : K}
           exact div_mul_cancel₀ _ hd'.ne'
     refine ⟨?_, ?_, ?_, h₀, h₁, by rw [gap h₀ h₁ hw]; exact herr⟩
     · rw [ht, lt_div_iff₀ hd', neg_one_mul]
-      exact neg_lt_of_pos_add hsum
+      linarith only [hsum]
     · rw [ht, div_lt_iff₀ hd', one_mul]
       exact sub_pos.mp (hdiff ▸ hh')
     · rw [hw]; exact div_pos (pow_pos hd' _) hh'
