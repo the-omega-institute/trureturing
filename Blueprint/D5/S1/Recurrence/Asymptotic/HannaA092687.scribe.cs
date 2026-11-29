@@ -46,7 +46,9 @@ internal sealed class HannaA092687Document : IScribeDocumentDefinition
                         + "Both base indices satisfy the same bounds. Replacing n+1 by 3n+1 in the lower bound "
                         + "permits the existing degree-root limit for that denominator. "
                         + "For positive n the real nth root is between 3 divided by the nth root of 3n+1 and 3."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("oeis-a092687-root-limit"), ResolutionKind.Proved)))));
 
     private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
 
