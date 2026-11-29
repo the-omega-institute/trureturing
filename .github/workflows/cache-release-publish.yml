@@ -31,7 +31,12 @@ jobs:
       (github.event_name == 'push' || github.event_name == 'schedule' ||
        (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning'))
     runs-on: ubuntu-24.04-arm
+    concurrency:
+      group: release-deployment-${{ github.run_id }}-${{ github.run_attempt }}
+      cancel-in-progress: false
+      queue: max
     permissions:
+      deployments: write
       contents: read
       actions: read
     outputs:
@@ -43,7 +48,9 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
-          sparse-checkout: /.github/actions/lean-cache-shards/pin-source.py
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/release-deployment.cjs
           persist-credentials: false
       - id: pin
         env:
@@ -54,6 +61,13 @@ jobs:
         with:
           name: generation-pin-${{ github.run_id }}
           path: ${{ runner.temp }}/pin/source
+      - name: Start the release deployment
+        if: steps.pin.outputs.source != '' && steps.pin.outputs.superseded != 'true' && github.repository == 'the-omega-institute/trureturing'
+        uses: actions/github-script@v8
+        env:
+          RELEASE_SOURCE: ${{ steps.pin.outputs.source }}
+        with:
+          script: await require('./.github/scripts/release-deployment.cjs')(github, context, process.env.RELEASE_SOURCE)
 
   publish:
     needs: pin
