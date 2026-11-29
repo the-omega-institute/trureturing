@@ -1,16 +1,16 @@
 /- GID: D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldDistributionRefutation
    generality: I
    mirror-B: D5/B/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldDistributionRefutation
-   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   mirror-E: none(waiver:kernel-checked-refutation)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldDistributionRefutation.claim; result=D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldDistributionRefutation.result; claim=D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldDistributionRefutation.claim
-   digest: Two nonzero idempotents have zero probability in characteristic two, unlike two fixed points of a permutation of seven letters. -/
+   digest: Characteristic two refutes the finite-field idempotent count limit. -/
 
 import Mathlib.Algebra.CharP.Two
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Fintype.Perm
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import Mathlib.Tactic.NormNum
 
 import OmegaBuild.Commands
 
@@ -89,21 +89,21 @@ private theorem permutation_mass_two_pos : 0 < permutationMass 3 2 := by
 five-cycle with two fixed letters gives positive mass at two in `S₇`. -/
 theorem result : ¬ claim := by
   intro h
-  letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let c := permutationMass 3 2
   have hc : 0 < c := permutation_mass_two_pos
   obtain ⟨Q, hQ⟩ := h 3 (by decide) 2 (c / 2) (half_pos hc)
   let r := Q + 1
   have hr : 0 < r := Nat.succ_pos Q
   have hsize : Q ≤ Nat.card (GaloisField 2 r) := by
-    rw [GaloisField.card 2 (Nat.ne_of_gt hr)]
-    exact (Nat.le_succ Q).trans (Nat.lt_two_pow_self r).le
-  have hempty : IsEmpty
+    rw [GaloisField.card 2 r (Nat.ne_of_gt hr)]
+    exact (Nat.le_succ Q).trans (Nat.lt_two_pow_self (n := r)).le
+  let : IsEmpty
       {A : Matrix.GeneralLinearGroup (Fin 3) (GaloisField 2 r) //
         Nat.card (NonzeroIdempotents A.val) = 2} :=
     ⟨fun A => card_nonzero_idempotents_ne_two A.val.val A.property⟩
   have hzero : idempotentMass 3 (GaloisField 2 r) 2 = 0 := by
-    simp [idempotentMass, uniformMass, Nat.card_eq_zero_of_isEmpty]
+    simp [idempotentMass, uniformMass]
   have hclose := hQ 2 r hr hsize
   change |idempotentMass 3 (GaloisField 2 r) 2 - c| < c / 2 at hclose
   rw [hzero, zero_sub, abs_neg, abs_of_pos hc] at hclose
