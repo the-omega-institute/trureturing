@@ -7,6 +7,7 @@
    digest: The transverse joint budget excludes two disjoint opposite-colour pure edges. -/
 
 import D5.S3.Combinatorics.Graph.HypercubeCritical.BalancedCubeGirth
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9FourteenAmbient
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9SaturatedEdgeBridge
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9MixedFibreOccupancy
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PurePairInvariance
@@ -341,7 +342,9 @@ private theorem geometric_edge_obstructions {C D : Finset (Q 9)} (b : Bool)
       (∀ {p q : Q 4}, p ∈ P → q ∈ P → hammingDist p q = 1 → colour p ≠ colour q →
         (bank (C ∪ D) g b p).card = 1 → (bank (C ∪ D) g b q).card = 14 → False) ∧
       (∀ {p q : Q 4}, p ∈ P → q ∈ P → hammingDist p q = 1 → colour p ≠ colour q →
-        (bank (C ∪ D) g b p).card + (bank (C ∪ D) g b q).card ≤ 14) := by
+        (bank (C ∪ D) g b p).card + (bank (C ∪ D) g b q).card ≤ 14) ∧
+      (∀ {p q : Q 4}, p ∈ P → q ∈ P → hammingDist p q = 1 → colour p ≠ colour q →
+        (bank (C ∪ D) g b p).card + (bank (C ∪ D) g b q).card ≤ 13) := by
   have hC := fun x hx => regular_directions C hrC (x := x) hx
   have hD := fun x hx => regular_directions D hrD (x := x) hx
   let U := C ∪ D
@@ -709,8 +712,9 @@ private theorem geometric_edge_obstructions {C D : Finset (Q 9)} (b : Bool)
     have hcount := transverse_budget U g e b q i hcover hdU 17 hspecial hother
     change 3 * n q ≤ 17 + 27 + 3 * m q at hcount
     omega
-  refine ⟨hDisjoint, hFifteen, hNoSingleton, ?_⟩
-  · intro p q hp hq hadj hpqc
+  have hFourteen : ∀ {p q : Q 4}, p ∈ P → q ∈ P → hammingDist p q = 1 →
+      colour p ≠ colour q → n p + n q ≤ 14 := by
+    intro p q hp hq hadj hpqc
     change n p + n q ≤ 14
     have hle := hFifteen hp hq hadj hpqc
     by_contra hlarge
@@ -780,6 +784,16 @@ private theorem geometric_edge_obstructions {C D : Finset (Q 9)} (b : Bool)
     rcases hsplit with h | h
     · exact hNoSingleton hp hq hadj hpqc h.1 h.2
     · exact hNoSingleton hq hp ((hammingDist_comm q p).trans hadj) (Ne.symm hpqc) h.2 h.1
+
+
+  refine ⟨hDisjoint, hFifteen, hNoSingleton, hFourteen, ?_⟩
+  intro p q hp hq hadj hpqc
+  change n p + n q ≤ 13
+  have h14 : n p + n q ≤ 14 := hFourteen hp hq hadj hpqc
+  by_contra hlarge
+  have hExactly : n p + n q = 14 := by omega
+  exact Q9FourteenAmbient.no_fourteen b g e hcover hsep hinside hbU hC hD hdU hj hk hjk hmissing
+    P hP colour hpure hmixed hTotal hMixedJ hExposed hInterior h17 hp hq hadj hpqc hExactly
 
 
 open Classical in
@@ -878,8 +892,33 @@ theorem opposite_edge_chosen_le_fourteen {C D : Finset (Q 9)} (b : Bool)
     (hpqc : colour p ≠ colour q) :
     (bank (C ∪ D) g b p).card + (bank (C ∪ D) g b q).card ≤ 14 :=
   (geometric_edge_obstructions b g e hcover hsep hinside hc hd hrC hrD hj hk hjk hmissing
-    P hP colour hpure hmixed hsize).2.2.2 hp hq hpq hpqc
+    P hP colour hpure hmixed hsize).2.2.2.1 hp hq hpq hpqc
+
+open Classical in
+/-- An opposite-colour pure edge uses at most thirteen chosen slots. -/
+theorem opposite_edge_chosen_le_thirteen {C D : Finset (Q 9)} (b : Bool)
+    (g : Fin 4 ↪ Fin 9) (e : Fin 5 ↪ Fin 9)
+    (hcover : ∀ j, j ∉ univ.map e ↔ ∃ i, g i = j)
+    (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
+    (hinside : ∀ T ∈ minimumDisplacements C D b 2, ¬ T ⊆ univ.map e)
+    (hc : IsBalanced C) (hd : IsBalanced D)
+    (hrC : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
+    (hrD : ((hypercube 9).induce (D : Set (Q 9))).IsRegularOfDegree 3)
+    {j k : Fin 9} (hj : j ∈ univ.map e) (hk : k ∈ univ.map e) (hjk : j ≠ k)
+    (hmissing : ∀ i ∉ univ.map e,
+      ({i, j} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2 ∧
+      ({i, k} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2)
+    (P : Finset (Q 4)) (hP : P.card = 8) (colour : Q 4 → Bool)
+    (hpure : ∀ p ∈ P, if colour p then bank C g b p = ∅ else bank D g b p = ∅)
+    (hmixed : ∀ p ∉ P, (bank C g b p).Nonempty ∧ (bank D g b p).Nonempty)
+    (hsize : C.card + D.card = 258)
+    {p q : Q 4} (hp : p ∈ P) (hq : q ∈ P) (hpq : hammingDist p q = 1)
+    (hpqc : colour p ≠ colour q) :
+    (bank (C ∪ D) g b p).card + (bank (C ∪ D) g b q).card ≤ 13 :=
+  (geometric_edge_obstructions b g e hcover hsep hinside hc hd hrC hrD hj hk hjk hmissing
+    P hP colour hpure hmixed hsize).2.2.2.2 hp hq hpq hpqc
 
 #print axioms opposite_edge_chosen_le_fourteen
+#print axioms opposite_edge_chosen_le_thirteen
 
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9EightPureOppositeEdges

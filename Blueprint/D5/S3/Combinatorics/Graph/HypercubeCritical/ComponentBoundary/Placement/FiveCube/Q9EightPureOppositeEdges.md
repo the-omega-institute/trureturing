@@ -66,10 +66,27 @@ The edge must have joint weight at least forty-three. At fifteen chosen slots th
 
 The empty-bank case also fails. A fifteen-point chosen bank has no opposite points and must be interior to the pure set. Its four neighbours can supply at most seventeen plus three times nine transverse edges, while the chosen bank requires forty-five.
 
+**Theorem 1.5 (An opposite-colour pure edge uses at most thirteen chosen slots).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_thirteen`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_thirteen` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+With fourteen chosen slots, there are two missing positions in the inactive double-flip orbits. Even translations move a deficient slice to the origin. In each slice the inactive square caps the eligible opposite points. An exceptional configuration needs the cubic degree bounds at one or two chosen vertices. Their neighbourhoods are removed before applying the remaining slice capacities.
+
+If both chosen banks are nonempty, the larger uses at least twelve points and the joint weight of the pair is at most forty-four. The budget forces an outside interior of weight thirty adjacent to the smaller endpoint. Two such interiors would occupy at least nine pure transverse patterns through their closed stars. The unique interior needs twenty-seven transverse edges and can receive at most twenty-six.
+
+If one chosen bank is empty, the two holes bound the other endpoint to at most two opposite points. An interior then exceeds its neighbours' total receiving capacity. For an exposed endpoint, the empty bank forces two adjacent pure fibres. Their transverse squares exclude enough common free positions to leave capacity twenty-three against demand twenty-five.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_singleton_fourteen_opposite_edge`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_fifteen`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_fourteen`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_thirteen`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCubeGirth](../../../BalancedCubeGirth.md)

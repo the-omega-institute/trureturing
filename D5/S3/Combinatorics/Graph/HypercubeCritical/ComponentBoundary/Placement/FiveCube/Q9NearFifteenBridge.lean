@@ -39,7 +39,8 @@ open private sameFibre_flip_both from
 open private minimumDisplacements_swap_two from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9TightDistanceTwoCenter
 
-private structure Axes where
+/-- Coordinates shared by the one- and two-defect calculations. -/
+structure Axes where
   A : Finset (Fin 9)
   i : Fin 9
   j : Fin 9
