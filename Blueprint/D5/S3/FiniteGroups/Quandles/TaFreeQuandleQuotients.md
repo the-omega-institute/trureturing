@@ -70,7 +70,9 @@ Lean statement: `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.quandle1`
 
 *Formalization.* `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.quandle1` (`✓ std3`).
 
-*Citation.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
 
 *Commentary.*
 
@@ -82,7 +84,9 @@ Lean statement: `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.quandle3`
 
 *Formalization.* `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.quandle3` (`✓ std3`).
 
-*Citation.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
 
 *Commentary.*
 
@@ -94,7 +98,9 @@ Lean statement: `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.commRelation
 
 *Formalization.* `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.commRelation` (`✓ std3`).
 
-*Citation.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
 
 *Commentary.*
 
@@ -106,7 +112,9 @@ Lean statement: `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.Free`
 
 *Formalization.* `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.Free` (`✓ std3`).
 
-*Citation.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
 
 *Commentary.*
 
@@ -118,7 +126,9 @@ Lean statement: `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.generator`
 
 *Formalization.* `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.generator` (`✓ std3`).
 
-*Citation.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
 
 *Commentary.*
 
@@ -130,7 +140,9 @@ Lean statement: `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.IsFreeCommut
 
 *Formalization.* `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.IsFreeCommutative` (`✓ std3`).
 
-*Citation.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
 
 *Commentary.*
 
@@ -141,10 +153,6 @@ The operation on F is commutative. Every assignment of X to any commutative quan
 Lean statement: `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.result` (`✓ std3`). ∎
-
-*Resolves.* `Problems/ta-2026-remark-6-3-free-quandle-quotients` (proved) by `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ta-2026-remark-6-3-free-quandle-quotients","declaration_gid":"D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.result","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
