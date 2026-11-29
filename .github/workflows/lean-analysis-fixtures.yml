@@ -14,6 +14,13 @@ permissions:
   contents: read
 
 jobs:
+  scoped-report-benchmark:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/integration-ci-independent-lean-reports-tests'
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
+
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: github.ref == 'refs/heads/dev' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests'))
