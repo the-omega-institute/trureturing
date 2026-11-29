@@ -129,9 +129,8 @@ private abbrev signature := equalitySignature WedgeMapAt.{u}
 private def withoutCommutator : Realization signature.{u} :=
   realize _ (fun _ _ _ _ => True) (fun e => nomatch e)
 
-private abbrev signArena : Arena where
-  signature := signature.{u}
-  Law r := ∀ {P : Type u} {R : Type v}
+private def signLaw (r : Realization signature.{u}) : Prop :=
+  ∀ {P : Type u} {R : Type v}
     [group : AddCommGroup P] [scalars : Module ℂ P] [AddCommGroup R] [Module ℂ R]
     [FiniteDimensional ℂ P] {s : LinearMap.BilinForm ℂ P} {hn : s.Nondegenerate}
     {R₂ : Type w} [AddCommGroup R₂] [Module ℂ R₂]
@@ -146,6 +145,10 @@ private abbrev signArena : Arena where
       ((-W s).comp (mixedOperator hn t₁ B₁ D₁)))
     (_hJ : jacobiOperator hn t₁ B₁ D₁ = jacobiOperator hn t₂ B₂ D₂),
     B₂ = B₁ ∨ B₂ = -B₁
+
+private abbrev signArena : Arena where
+  signature := signature.{u}
+  Law := signLaw.{u,v,w}
 
 private theorem ward (c : Fin 2 → ℂ) (h : ∀ i, c i * c i = (104725 / 8 : ℂ)) :
     WardContractions (bracket c : (⋀[ℂ]^2 Space.{u}) →ₗ[ℂ] Space.{u})
@@ -215,8 +218,10 @@ private theorem commutator_readout_dependence :
   simp only [hu] at hcoord
   norm_num [unit, Pi.single_apply] at hcoord
 
-private def signFamily : Registration signArena.{u,v,w}
-    (type_of% @bracket_eq_or_eq_neg_of_jacobiOperator_eq.{u,v,w}) where
+private abbrev signStatement : Prop :=
+  type_of% @bracket_eq_or_eq_neg_of_jacobiOperator_eq.{u,v,w}
+
+private def signFamily : Registration signArena.{u,v,w} signStatement.{u,v,w} where
   actual := equalityReadout WedgeMapAt
   bridge := Iff.rfl
   variation := ⟨@bracket_eq_or_eq_neg_of_jacobiOperator_eq, withoutCommutator,
@@ -228,7 +233,7 @@ def signAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@bracket_eq_or_eq_neg_of_jacobiOperator_eq.{u,v,w}) (Realization signature.{u}) Unit Unit where
   unitName :=
     `Reg.D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum.signUnit
-  realizationName := `Reg.D5.S3.VertexAlgebra.StateField.C48MixedPrimarySpectrum.signFamily
+  realizationName := ``signFamily
   realizationSource := none
   generated := false
   arena := .source ⟨signArena⟩
