@@ -6279,7 +6279,7 @@ open C48VacuumWard (vacuumWord descendantLevel vacuumGram wardFactor)
 open StateFieldResidueReconstruction (epsilon integerBinomial)
 open private vacuum_mode_apply from D5.S3.VertexAlgebra.StateField.C48VacuumWordTrace
 
-private def crossingVacuumWords (j : Fin 11) : List (ℚ × List ℤ) :=
+private def crossingVacuumWords (j : Fin 12) : List (ℚ × List ℤ) :=
   match j.val with
   | 0 => [(-42987519, [])]
   | 1 => []
@@ -6297,34 +6297,37 @@ private def crossingVacuumWords (j : Fin 11) : List (ℚ × List ℤ) :=
   | 9 => [(-272721, [9]), (-170060 / 3, [7, 2]), (-113389 / 3, [6, 3]),
       (-61019 / 2, [5, 4]), (-41585 / 6, [5, 2, 2]), (-31199 / 3, [4, 3, 2]),
       (-78595 / 48, [3, 3, 3]), (-27737 / 36, [3, 2, 2, 2])]
-  | _ => [(-865093 / 4, [10]), (-2036441 / 48, [8, 2]), (-907043 / 32, [7, 3]),
+  | 10 => [(-865093 / 4, [10]), (-2036441 / 48, [8, 2]), (-907043 / 32, [7, 3]),
       (-159643 / 8, [6, 4]), (-36345 / 8, [6, 2, 2]), (-30511 / 3, [5, 5]),
       (-166369 / 24, [5, 3, 2]), (-88073 / 32, [4, 4, 2]), (-41609 / 16, [4, 3, 3]),
       (-19613 / 48, [4, 2, 2, 2]), (-6935 / 12, [3, 3, 2, 2]),
       (-12859 / 1440, [2, 2, 2, 2, 2])]
+  | _ => [(-34565143 / 192, [11]), (-1206907 / 36, [9, 2]), (-678817 / 32, [8, 3]),
+      (-478893 / 32, [7, 4]), (-327071 / 96, [7, 2, 2]), (-159661 / 12, [6, 5]),
+      (-27263 / 6, [6, 3, 2]), (-44033 / 12, [5, 4, 2]), (-41603 / 24, [5, 3, 3]),
+      (-19607 / 72, [5, 2, 2, 2]), (-88101 / 64, [4, 4, 3]), (-19617 / 32, [4, 3, 2, 2]),
+      (-13873 / 72, [3, 3, 3, 2]), (-12859 / 576, [3, 2, 2, 2, 2])]
 
-private def lowCrossingIndex (j : Fin 11) : Fin 12 := j.castLE (by decide)
-
-private theorem crossing_vacuum_rows (j : Fin 11) (q : Fin (lowerVacuumWords
-    (lowCrossingIndex j)).length) :
+private theorem crossing_vacuum_rows (j : Fin 12) (q : Fin (lowerVacuumWords
+    j).length) :
     ((crossingVacuumWords j).map (fun term =>
-      term.1 * (vacuumGram (lowerVacuumWord (lowCrossingIndex j) q) term.2 : ℚ))).sum =
+      term.1 * (vacuumGram (lowerVacuumWord j q) term.2 : ℚ))).sum =
         -42987519 * (wardFactor 3 (5 - (j.val : ℤ))
-          (lowerVacuumWord (lowCrossingIndex j) q) : ℚ) := by
+          (lowerVacuumWord j q) : ℚ) := by
   revert j q
   decide +kernel
 
-private theorem crossing_vacuum_word_spec (j : Fin 11) (term : ℚ × List ℤ)
+private theorem crossing_vacuum_word_spec (j : Fin 12) (term : ℚ × List ℤ)
     (hm : term ∈ crossingVacuumWords j) :
     term.2.sum = (j.val : ℤ) ∧ ∀ r ∈ term.2, 1 < r := by
-  have checked : ∀ j : Fin 11, ((crossingVacuumWords j).map Prod.snd).all
+  have checked : ∀ j : Fin 12, ((crossingVacuumWords j).map Prod.snd).all
       (fun rs => decide (rs.sum = (j.val : ℤ)) && rs.all (fun r => decide (1 < r))) =
         true := by decide +kernel
   have h := List.all_eq_true.mp (checked j) _ (List.mem_map_of_mem hm)
   exact ⟨of_decide_eq_true (Bool.and_eq_true_iff.mp h).1,
     fun r hr => of_decide_eq_true (List.all_eq_true.mp (Bool.and_eq_true_iff.mp h).2 r hr)⟩
 
-private def crossingVacuumProjection (F : StateFieldVertexAlgebra V) (ω : V) (j : Fin 11) : V :=
+private def crossingVacuumProjection (F : StateFieldVertexAlgebra V) (ω : V) (j : Fin 12) : V :=
   ((crossingVacuumWords j).map (fun term => (term.1 : ℂ) • vacuumWord F ω term.2)).sum
 
 variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
@@ -6380,7 +6383,7 @@ private theorem crossing_casimirs_vacuum
 set_option maxHeartbeats 800000 in
 -- Comparing a dependent row of the vacuum Gram certificate requires extra elaboration.
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
-private theorem crossing_casimir_projection (j : Fin 11)
+private theorem crossing_casimir_projection (j : Fin 12)
     (mem : casimir F j.val iP b hs ∈ descendantLevel F ω F.vacuum j.val) :
     casimir F j.val iP b hs = crossingVacuumProjection F ω j := by
   let W := descendantLevel F ω F.vacuum j.val
@@ -6394,7 +6397,7 @@ private theorem crossing_casimir_projection (j : Fin 11)
       ⟨term.2, fun r hr => lt_trans (by decide) (valid r hr), sum,
         C48VacuumWard.descendant_vacuum_eq_word ω term.2⟩)
   have hd : d ∈ W := Submodule.sub_mem _ mem pv
-  let r := lowCrossingIndex j
+  let r := j
   have orth : W ≤ LinearMap.ker (form.flip d) := by
     change descendantLevel F ω F.vacuum (r.val : ℤ) ≤ _
     rw [descendantLevel_lower_eq_word_span vir r]
@@ -6480,29 +6483,32 @@ def crossingVacuumScalar (p : ℂ) (j : Fin 9) : ℂ :=
     171 * p * (1838 * p ^ 2 + 53299 * p + 172125) / 8,
     -p * (55474 * p ^ 3 + 10815462 * p ^ 2 + 187847498 * p + 488105067) / 144] j
 
-private def crossingVacuumScalarThroughTen (p : ℂ) (j : Fin 11) : ℂ :=
+private def crossingVacuumScalarBelowTwelve (p : ℂ) (j : Fin 12) : ℂ :=
   if hj : j.val < 9 then crossingVacuumScalar p ⟨j.val, hj⟩
   else if j.val = 9 then
     p * (55474 * p ^ 3 + 4215204 * p ^ 2 + 51579821 * p + 113162601) / 36
-  else
+  else if j.val = 10 then
     -p * (12859 * p ^ 4 + 5351150 * p ^ 3 + 234062525 * p ^ 2 +
       2206850590 * p + 4222038426) / 1440
+  else
+    p * (12859 * p ^ 4 + 2022710 * p ^ 3 + 60353381 * p ^ 2 +
+      463752718 * p + 791602332) / 288
 
-private theorem crossing_vacuum_scalar (p : ℂ) (j : Fin 11) :
+private theorem crossing_vacuum_scalar (p : ℂ) (j : Fin 12) :
     ((crossingVacuumWords j).map (fun (a, rs) =>
-      (a : ℂ) * crossingWordScalar p rs)).sum = crossingVacuumScalarThroughTen p j := by
+      (a : ℂ) * crossingWordScalar p rs)).sum = crossingVacuumScalarBelowTwelve p j := by
   fin_cases j <;>
-    norm_num [crossingVacuumWords, crossingVacuumScalarThroughTen,
+    norm_num [crossingVacuumWords, crossingVacuumScalarBelowTwelve,
       crossingVacuumScalar, crossingWordScalar] <;> ring
 
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
-private theorem crossing_vacuum_casimir_pair_of_mem (j : Fin 11)
+private theorem crossing_vacuum_casimir_pair_of_mem (j : Fin 12)
     (mem : casimir F j.val iP b hs ∈ descendantLevel F ω F.vacuum j.val)
     (p : ℂ) {x y : V} (weight : μ 1 ω x = p • x)
     (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
     (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0) :
     form (μ ((j.val : ℤ) - 1) (casimir F j.val iP b hs) x) y =
-      crossingVacuumScalarThroughTen p j * form x y := by
+      crossingVacuumScalarBelowTwelve p j * form x y := by
   rw [crossing_casimir_projection vir grades gradeOne iP primaryRange b hs dim translate
     weightThree pairing virAdj adjP j mem, ← crossing_vacuum_scalar, crossingVacuumProjection]
   let eval := (form.flip y).comp ((μ ((j.val : ℤ) - 1)).flip x)
@@ -6531,7 +6537,7 @@ theorem crossing_vacuum_casimir_pair (j : Fin 9)
     weightThree 8 eight j.val (by have := j.isLt; omega)
   have read := crossing_vacuum_casimir_pair_of_mem vir grades gradeOne iP primaryRange b hs dim
     translate weightThree pairing virAdj adjP ⟨j.val, by have := j.isLt; omega⟩ mem p weight hx hy
-  simpa only [crossingVacuumScalarThroughTen, dite_eq_left j.isLt, Fin.eta] using read
+  simpa only [crossingVacuumScalarBelowTwelve, dite_eq_left j.isLt, Fin.eta] using read
 
 /-- The fourth symmetric crossing coefficient divided by the external pairing. -/
 def fourthCrossingScalar (p : ℂ) : ℂ :=
@@ -6924,9 +6930,9 @@ theorem all_weight_ordinary_gram_drop_two (p : ℕ) (hp : 5 ≤ p) {x y : V}
   rw [show p - 5 + 4 = p - 1 by omega] at raw
   have vacuum (j : Fin 11) :
       form (μ ((j.val : ℤ) - 1) (casimir F j.val iP b hs) x) y =
-        crossingVacuumScalarThroughTen (p : ℂ) j * form x y :=
+        crossingVacuumScalarBelowTwelve (p : ℂ) ⟨j.val, by have := j.isLt; omega⟩ * form x y :=
     crossing_vacuum_casimir_pair_of_mem vir grades gradeOne iP primaryRange b hs dim translate
-      weightThree pairing virAdj adjP j
+      weightThree pairing virAdj adjP ⟨j.val, by have := j.isLt; omega⟩
       (crossing_casimirs_vacuum vir grades gradeOne iP primaryRange b hs translate weightThree
         10 ten j.val (by have := j.isLt; omega))
       p weight hx hy
@@ -6942,7 +6948,7 @@ theorem all_weight_ordinary_gram_drop_two (p : ℕ) (hp : 5 ≤ p) {x y : V}
         fifthCrossingScalar (p : ℂ) * form x y := by
     norm_num [Finset.sum_range_succ, Nat.choose] at read5 read6 read7 read8 read9 read10 ⊢
     rw [read5, read6, read7, read8, read9, read10]
-    norm_num [crossingVacuumScalarThroughTen, crossingVacuumScalar, fifthCrossingScalar]
+    norm_num [crossingVacuumScalarBelowTwelve, crossingVacuumScalar, fifthCrossingScalar]
     ring
   change _ = -(∑ j ∈ Finset.range 6, (Nat.choose 5 j : ℂ) *
     form (μ (9 - (j : ℤ)) (casimir F (10 - (j : ℤ)) iP b hs) x) y) at raw
@@ -6958,6 +6964,103 @@ run_cmd do
     let axioms ← Lean.collectAxioms name
     unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
       throwError "Unexpected axiom closure for {name}: {axioms}"
+
+private def crossingVacuumScalarTwelve (p : ℂ) : ℂ :=
+  -(30992152306861063 / 11974566384) * p -
+    (600217217981281301 / 359236991520) * p ^ 2 -
+    (12302130710023307 / 47898265536) * p ^ 3 -
+    (43394520558067 / 3781442016) * p ^ 4 -
+    (2075453600999 / 15966088512) * p ^ 5 -
+    (30575327857 / 179618495760) * p ^ 6
+
+set_option maxHeartbeats 800000 in
+-- The comparison evaluates the zero-mode polynomial of each of the twenty-one words.
+private theorem crossing_vacuum_twelve_scalar (p : ℂ) :
+    (∑ i : Fin 21, (vacuumCoeffTwelve i : ℂ) * crossingWordScalar p (vacuumWordTwelve i)) =
+      crossingVacuumScalarTwelve p := by
+  norm_num [Fin.sum_univ_succ, vacuumCoeffTwelve, vacuumWordTwelve, crossingWordScalar,
+    crossingVacuumScalarTwelve]
+  ring
+
+include translate virAdj in
+private theorem crossing_vacuum_twelve_pair (p : ℂ) {x y : V}
+    (weight : μ 1 ω x = p • x)
+    (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
+    (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0) :
+    form (μ 11 (vacuumProjectionTwelve F ω) x) y =
+      crossingVacuumScalarTwelve p * form x y := by
+  rw [vacuumProjectionTwelve, ← crossing_vacuum_twelve_scalar]
+  let eval := (form.flip y).comp ((μ 11).flip x)
+  change eval _ = _
+  rw [map_sum, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro i _
+  change form (μ 11 ((vacuumCoeffTwelve i : ℂ) • vacuumWord F ω (vacuumWordTwelve i)) x) y = _
+  rw [map_smul, LinearMap.smul_apply, form.map_smul₂, smul_eq_mul,
+    show (11 : ℤ) = (vacuumWordTwelve i).sum - 1 by rw [word_twelve_weight]; decide,
+    crossing_vacuum_word_pair translate virAdj p weight hx hy _ (word_twelve_valid i), mul_assoc]
+
+/-- The vacuum contribution to the sixth symmetric crossing coordinate. -/
+def sixthCrossingVacuumScalar (p : ℂ) : ℂ :=
+  -p * (122301311428 * p ^ 5 - 2842681162455 * p ^ 4 + 26340003440830 * p ^ 3 -
+    121548394066785 * p ^ 2 + 279144420029782 * p - 255031389581160) / 718473983040
+
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The sixth ordinary moment isolates the zero mode of the weight-twelve
+Casimir residual and involves only drops of at least three. -/
+theorem all_weight_ordinary_gram_drop_three_residual (p : ℕ) (hp : 6 ≤ p) {x y : V}
+    (xGrade : x ∈ G.grade p) (weight : μ 1 ω x = (p : ℂ) • x)
+    (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
+    (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0)
+    (eleven : casimir F 11 iP b hs ∈ descendantLevel F ω F.vacuum 11) :
+    (∑ k ∈ Finset.Ico 3 (p - 2), crossingDropWeight 6 (p - k) *
+      ∑ a, form (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (s.dualBasis hs b a)) x)
+        (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (b a)) y)) =
+      -(sixthCrossingVacuumScalar (p : ℂ) * form x y +
+        form (μ 11 (casimirResidualTwelve F ω b hs iP) x) y) := by
+  have raw := ordinary_crossing_gram vir grades gradeOne iP primaryRange b hs translate
+    weightThree pairing adjP p 6 (by decide) hp xGrade hx (y := y)
+  rw [show p - 6 + 4 = p - 2 by omega] at raw
+  have vacuum (j : Fin 12) :
+      form (μ ((j.val : ℤ) - 1) (casimir F j.val iP b hs) x) y =
+        crossingVacuumScalarBelowTwelve (p : ℂ) j * form x y :=
+    crossing_vacuum_casimir_pair_of_mem vir grades gradeOne iP primaryRange b hs dim translate
+      weightThree pairing virAdj adjP j
+      (crossing_casimirs_vacuum vir grades gradeOne iP primaryRange b hs translate weightThree
+        11 eleven j.val (by have := j.isLt; omega))
+      p weight hx hy
+  have read6 := vacuum 6
+  have read7 := vacuum 7
+  have read8 := vacuum 8
+  have read9 := vacuum 9
+  have read10 := vacuum 10
+  have read11 := vacuum 11
+  have read12 : form (μ 11 (casimir F 12 iP b hs) x) y =
+      form (μ 11 (casimirResidualTwelve F ω b hs iP) x) y +
+        crossingVacuumScalarTwelve (p : ℂ) * form x y := by
+    rw [casimirResidualTwelve, map_sub, LinearMap.sub_apply, form.map_sub₂,
+      crossing_vacuum_twelve_pair translate virAdj p weight hx hy, sub_add_cancel]
+  have readout :
+      (∑ j ∈ Finset.range 7, (Nat.choose 6 j : ℂ) *
+        form (μ (11 - (j : ℤ)) (casimir F (12 - (j : ℤ)) iP b hs) x) y) =
+        sixthCrossingVacuumScalar (p : ℂ) * form x y +
+          form (μ 11 (casimirResidualTwelve F ω b hs iP) x) y := by
+    norm_num [Finset.sum_range_succ, Nat.choose] at read6 read7 read8 read9 read10 read11 ⊢
+    rw [read6, read7, read8, read9, read10, read11, read12]
+    norm_num [crossingVacuumScalarBelowTwelve, crossingVacuumScalar, crossingVacuumScalarTwelve,
+      sixthCrossingVacuumScalar]
+    ring
+  change _ = -(∑ j ∈ Finset.range 7, (Nat.choose 6 j : ℂ) *
+    form (μ (11 - (j : ℤ)) (casimir F (12 - (j : ℤ)) iP b hs) x) y) at raw
+  rwa [readout] at raw
+
+#print axioms all_weight_ordinary_gram_drop_three_residual
+
+run_cmd do
+  let name := ``all_weight_ordinary_gram_drop_three_residual
+  let axioms ← Lean.collectAxioms name
+  unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
+    throwError "Unexpected axiom closure for {name}: {axioms}"
 
 end AllWeightCrossing
 
