@@ -7,6 +7,7 @@ import io
 import json
 import random
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -78,6 +79,74 @@ class Actions:
 
 
 class ScheduleTests(unittest.TestCase):
+    def test_progress_counts_only_accepted_work_and_uses_the_pinned_scope(self):
+        plan, pending = example([[], [], []], [[0], [1]])
+        pending = dict(units=[key(0), key(1)], lanes=[1], lane_units={"1": [key(1)]})
+        schedule = controller.Schedule(plan, pending, {key(0): receipt(plan, key(0)), key(2): receipt(plan, key(2))})
+        progress = controller.CompilerProgress(schedule)
+        output = io.StringIO()
+        active = {7: (1, "units", [key(1)])}
+        with contextlib.redirect_stdout(output):
+            progress.report(active)
+        self.assertIn("pinned DAG units 3", output.getvalue())
+        self.assertIn("1/2 (50.0%) | recovered at start 1 | in flight 1 | waiting 0", output.getvalue())
+        self.assertIn("Physical lanes [##########----------] 1/2", output.getvalue())
+        with self.assertRaisesRegex(ValueError, "receipt"):
+            schedule.accept("units", [key(1)], {key(1): receipt(plan, key(2))})
+        self.assertEqual(progress.counts(), (1, 1))
+        schedule.accept("units", [key(1)], {key(1): receipt(plan, key(1))})
+        schedule.accept("shards", [1], {"lanes": [1]})
+        self.assertEqual(progress.counts(), (2, 2))
+
+    def test_progress_eta_samples_recent_completions_and_stops_extrapolating(self):
+        plan, pending = example([[] for _ in range(10)], [[i] for i in range(10)])
+        progress = controller.CompilerProgress(controller.Schedule(plan, pending, {}))
+        self.assertEqual(progress.eta(0, (0, 0)), "sampling")
+        self.assertEqual(progress.eta(30, (1, 1)), "sampling")
+        self.assertIn("~4m", progress.eta(60, (2, 2)))
+        self.assertEqual(progress.eta(400, (2, 2)), "sampling")
+        self.assertEqual(progress.eta(401, (1, 2)), "sampling")
+        self.assertEqual(progress.eta(402, (10, 10)), "0m")
+
+    def test_empty_and_hot_schedules_write_a_summary_without_contacting_github(self):
+        for keys, lanes in [([], []), ([[]], [[0]])]:
+            plan, _ = example(keys, lanes)
+            schedule = controller.Schedule(plan, dict(units=[], lanes=[], lane_units={}), {})
+            with tempfile.TemporaryDirectory() as directory:
+                summary = Path(directory) / "summary"
+                with patch.dict(controller.os.environ, GITHUB_STEP_SUMMARY=str(summary)), \
+                        patch.object(controller, "GitHub", side_effect=AssertionError), contextlib.redirect_stdout(io.StringIO()):
+                    controller.coordinate(None, schedule, None, 1, 1)
+                self.assertIn("scheduling complete", summary.read_text())
+                self.assertIn(f"{len(lanes)}/{len(lanes)} (100.0%)", summary.read_text())
+
+    def test_heartbeat_uses_local_snapshot_while_dispatch_is_blocked(self):
+        plan, pending = example([[]], [])
+        schedule = controller.Schedule(plan, pending, {})
+        with patch.object(controller.time, "monotonic", side_effect=[0, 0, 1, 60]), contextlib.redirect_stdout(io.StringIO()) as log:
+            progress = controller.CompilerProgress(schedule)
+            progress.report({})
+            progress.report({1: (1, "units", [key(0)])})
+            stop = Mock()
+            stop.wait.side_effect = [False, True]
+            progress.heartbeat(stop)
+        self.assertEqual(log.getvalue().count("Compiler scheduling progress"), 2)
+        self.assertIn("elapsed 0:01:00", log.getvalue())
+        self.assertIn("0/1 (0.0%) | recovered at start 0 | in flight 1 | waiting 0", log.getvalue())
+
+    def test_failed_dispatch_summary_leaves_unconfirmed_work_outstanding(self):
+        plan, pending = example([[]], [])
+        schedule = controller.Schedule(plan, pending, {})
+        github = Mock()
+        github.dispatch.side_effect = RuntimeError("dispatch failed")
+        with tempfile.TemporaryDirectory() as directory:
+            summary = Path(directory) / "summary"
+            with patch.dict(controller.os.environ, GITHUB_STEP_SUMMARY=str(summary)), contextlib.redirect_stdout(io.StringIO()), \
+                    self.assertRaisesRegex(RuntimeError, "dispatch failed"):
+                controller.coordinate(github, schedule, None, 1, 1)
+            self.assertIn("scheduling failed", summary.read_text())
+            self.assertIn("0/1 (0.0%) | recovered at start 0 | in flight 0 | waiting 1", summary.read_text())
+
     def test_dispatch_hands_off_only_verified_prerequisites(self):
         plan, pending = example([[], [], [0], [2]], [[0, 2, 3]])
         first = {key(0): receipt(plan, key(0)), key(1): receipt(plan, key(1))}
@@ -218,10 +287,11 @@ class ScheduleTests(unittest.TestCase):
         github = Actions(plan)
         github.runs = Mock(return_value=[dict(id=1001, display_title="1/shards", status="completed",
                                               conclusion="cancelled")])
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        with contextlib.redirect_stdout(io.StringIO()) as output, contextlib.redirect_stderr(io.StringIO()):
             controller.coordinate(github, controller.Schedule(plan, pending, {}), None, 1, 1,
                                   lambda phase: (None, {"lanes":[]}))
         self.assertEqual(github.submitted, [("shards", [0])])
+        self.assertIn("Physical lanes [####################] 1/1 (100.0%)", output.getvalue())
 
     def test_persistent_failure_lists_exact_runs_and_blocks_downstream(self):
         plan, pending = example([[], [0]], [[0, 1]])
