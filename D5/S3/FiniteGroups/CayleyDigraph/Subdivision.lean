@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Subdivision forces every Cayley digraph automorphism to be a left translation. -/
+   digest: With injective path codes, subdivision forces every Cayley digraph automorphism to be a left translation. -/
 
 import D5.S3.FiniteGroups.SuccessorQuotient
 import OmegaBuild.Commands
