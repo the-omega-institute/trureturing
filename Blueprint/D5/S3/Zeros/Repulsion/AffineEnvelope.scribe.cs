@@ -12,7 +12,7 @@ internal sealed class AffineEnvelopeDocument : IScribeDocumentDefinition
     private static Formula Half => Seq(Frac, Grp(D(1)), Grp(D(2)));
     private static Formula Affine(Formula y) => Seq(Id("u"), Plus, y, Id("b"));
     private static Formula Statement => Seq(
-        Forall, Sp, Id("E"), Comma, Sp,
+        Forall, Sp, Id("E"), Colon, Sp, Id("Type"), Comma, Sp,
         OpenBracket, Id("NormedAddCommGroup"), Sp, Id("E"), CloseBracket, Sp,
         OpenBracket, Id("InnerProductSpace"), Sp, Seq(Mathbb, Grp(Id("R"))), Sp, Id("E"), CloseBracket,
         Comma, Sp, Forall, Sp, Id("u"), Comma, Sp, Id("b"), InMacro, Sp, Id("E"), Comma, Sp,

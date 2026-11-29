@@ -28,10 +28,6 @@ private theorem weight_pos {d : ℝ} (hd : 0 < d) (y : ℝ) : 0 < weight d y := 
   unfold weight
   exact Real.sqrt_pos.2 (by positivity)
 
-private theorem weight_continuous (d : ℝ) : Continuous (weight d) := by
-  unfold weight
-  fun_prop
-
 private theorem weight_sq {d : ℝ} (hd : 0 < d) (y : ℝ) :
     weight d y ^ 2 = y ^ 2 + d + d ^ 2 := Real.sq_sqrt (by positivity)
 
@@ -92,11 +88,14 @@ private theorem weighted_bound {E : Type*} [NormedAddCommGroup E]
     (by norm_num) (continuous_const.mul hn).intervalIntegrable hf.intervalIntegrable
     (fun y _ => show 2 * ‖b‖ * ‖u + y • b‖ ≤
       ‖u + y • b‖ ^ 2 / weight d y + ‖b‖ ^ 2 * weight d y from by
-        apply (le_div_iff₀ (weight_pos hd y)).mp
-        convert (show (2 * ‖b‖ * ‖u + y • b‖) * weight d y ≤
-          ‖u + y • b‖ ^ 2 + ‖b‖ ^ 2 * weight d y ^ 2 by
-            nlinarith [sq_nonneg (‖u + y • b‖ - ‖b‖ * weight d y)]) using 1 <;>
-          field_simp)
+        calc
+          2 * ‖b‖ * ‖u + y • b‖ ≤
+              (‖u + y • b‖ ^ 2 + ‖b‖ ^ 2 * weight d y ^ 2) / weight d y :=
+            (le_div_iff₀ (weight_pos hd y)).2 (by
+              nlinarith [sq_nonneg (‖u + y • b‖ - ‖b‖ * weight d y)])
+          _ = ‖u + y • b‖ ^ 2 / weight d y + ‖b‖ ^ 2 * weight d y := by
+            field_simp [(weight_pos hd y).ne']
+            <;> ring)
   rw [integral_const_mul, hftc] at hmono
   have hw (y : ℝ) (hy : y ^ 2 = 1 / 4) : weight d y = 1 / 2 + d := by
     unfold weight
