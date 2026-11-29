@@ -220,5 +220,74 @@ class ConsumerTests(unittest.TestCase):
                     consumer.load_scope(path)
 
 
+class ParallelTests(unittest.TestCase):
+    def test_thresholds_and_dependency_affinity(self):
+        names = [f"D5.M{i:03}" for i in range(257)]
+        graph = {name: {f"Leaf{i // 8}"} for i, name in enumerate(names)}
+        for size, workers in [(0, 1), (64, 1), (65, 2), (128, 2), (129, 3), (257, 4)]:
+            groups = consumer.partition_consumers(names[:size], graph)
+            self.assertEqual(len(groups), workers)
+            self.assertEqual(sorted(sum(groups, [])), names[:size])
+            self.assertLessEqual(max(map(len, groups)) - min(map(len, groups)), 1)
+        # The allocation can distinguish two equal-sized families with shared imports.
+        graph = {n: {f"Shared{j}-{i % 2}" for j in range(10)} for i, n in enumerate(names[:66])}
+        groups = consumer.partition_consumers(names[:66], graph)
+        self.assertEqual({frozenset(g) for g in groups}, {frozenset(names[:66:2]), frozenset(names[1:66:2])})
+
+    def test_merge_reports_and_fail_closed_on_missing_or_disagreeing_workers(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            parts = root / "parts"
+            names = ["D5.A", "D5.B"]
+            graph = {name: {"D5.Common"} for name in names}
+            scope = {"consumers": names, "verify_release": True}
+            (root / "scope.json").write_text(json.dumps(scope))
+            with patch.object(consumer, "TARGETS_PER_WORKER", 1):
+                consumer.write_matrix(root / "matrix.json", scope, graph)
+            reports = []
+            common = {"name": "common", "module": "D5.Common", "axioms": []}
+            for i in range(2):
+                name, = consumer.load_scope(root / f"scope-{i}.json")["consumers"]
+                group = parts / str(i)
+                group.mkdir(parents=True)
+                (group / "unit").write_text("omega-consumer\n")
+                row = {"name": name, "module": name, "axioms": ["propext"]}
+                report = {"backend": "mathlib", "consumerModules": [name,"D5.Common"],
+                          "declarations": [row, common], "mathlibOnly": {name: [name]}}
+                (group / "report.json").write_text(json.dumps(report))
+                reports.append(report)
+            output = root / "result.json"
+            consumer.collect_reports(root, parts, output)
+            merged = json.loads(output.read_text())
+            self.assertEqual(merged["consumerModules"], sorted(names + ["D5.Common"]))
+            self.assertEqual(len(merged["declarations"]), 3)
+            self.assertEqual(set(merged["mathlibOnly"]), set(names))
+            second = reports[1]
+            second["declarations"][-1] = {**common, "axioms": ["Classical.choice"]}
+            (parts / "1/report.json").write_text(json.dumps(second))
+            with self.assertRaisesRegex(ValueError, "inconsistent official"):
+                consumer.collect_reports(root, parts, output)
+            second["consumerModules"] = []
+            (parts / "1/report.json").write_text(json.dumps(second))
+            with self.assertRaisesRegex(ValueError, "incomplete Omega report"):
+                consumer.collect_reports(root, parts, output)
+            (parts / "1/unit").write_text("current")
+            with self.assertRaisesRegex(ValueError, "did not execute"):
+                consumer.collect_reports(root, parts, output)
+
+    def test_empty_release_scope_keeps_worker_proof_and_produces_no_report(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            scope = {"consumers": [], "verify_release": True}
+            (root / "scope.json").write_text(json.dumps(scope))
+            consumer.write_matrix(root / "matrix.json", scope, {})
+            parts = root / "parts"
+            (parts / "0").mkdir(parents=True)
+            (parts / "0/unit").write_text("omega-consumer")
+            self.assertEqual(consumer.load_scope(root / "scope-0.json"), scope)
+            consumer.collect_reports(root, parts, root / "result.json")
+            self.assertFalse((root / "result.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

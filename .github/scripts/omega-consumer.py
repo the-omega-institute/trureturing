@@ -2,9 +2,11 @@
 
 import argparse
 from collections import defaultdict
+from graphlib import TopologicalSorter
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -202,6 +204,96 @@ def check(names, adapter, discovered=None):
         print("No affected downstream Omega consumers", flush=True)
 
 
+# One runner handles small deltas. Large selections share a finite number of Linux runners.
+TARGETS_PER_WORKER = 64
+MAX_WORKERS = 4
+
+
+def partition_consumers(names, graph):
+    count = min(MAX_WORKERS, (len(names) + TARGETS_PER_WORKER - 1) // TARGETS_PER_WORKER)
+    if count <= 1:
+        return [names]
+    dependencies = {}
+    for name in TopologicalSorter(graph).static_order():
+        dependencies[name] = {name}
+        for imported in graph.get(name, ()):
+            dependencies[name].update(dependencies[imported])
+    batches = [[] for _ in range(count)]
+    inputs = [set() for _ in batches]
+    capacity = (len(names) + count - 1) // count
+    for name in sorted(names, key=lambda n: (-len(dependencies[n]), n)):
+        required = dependencies[name]
+        available = (i for i, batch in enumerate(batches) if len(batch) < capacity)
+        # Charge a runner for its current load and for importing more cold dependencies.
+        worker = min(available, key=lambda i: (len(inputs[i]) + 2 * len(required - inputs[i]),
+                                                len(batches[i]), i))
+        batches[worker].append(name)
+        inputs[worker].update(required)
+    return [sorted(batch) for batch in batches]
+
+
+def write_matrix(path, scope, graph):
+    groups = partition_consumers(scope["consumers"], graph)
+    matrix = {"include": [{"shard": i} for i in range(len(groups))]}
+    for i, names in enumerate(groups):
+        group = {**scope, "consumers": names}
+        (path.parent / f"scope-{i}.json").write_text(json.dumps(group) + "\n")
+        (path.parent / f"targets-{i}.txt").write_text("".join(n + "\n" for n in names))
+    path.write_text(json.dumps(matrix) + "\n")
+    print(f"Omega parallel groups: {[len(group) for group in groups]}", flush=True)
+
+
+def collect_reports(plan, parts, output):
+    full = load_scope(plan / "scope.json")
+    matrix = json.loads((plan / "matrix.json").read_text())["include"]
+    if not 1 <= len(matrix) <= MAX_WORKERS or matrix != [{"shard": i} for i in range(len(matrix))]:
+        raise ValueError("invalid Omega worker matrix")
+    if {p.name for p in parts.iterdir()} != {str(i) for i in range(len(matrix))}:
+        raise ValueError("unexpected or missing Omega worker result")
+    assigned = set()
+    modes = {}
+    declarations = {}
+    for i in range(len(matrix)):
+        part = parts / str(i)
+        if (part / "unit").read_text().strip() != "omega-consumer":
+            raise ValueError(f"worker {i} did not execute omega-consumer")
+        group = load_scope(plan / f"scope-{i}.json")
+        targets = set(group["consumers"])
+        if assigned & targets or group["verify_release"] != full["verify_release"]:
+            raise ValueError(f"inconsistent Omega scope for worker {i}")
+        assigned.update(targets)
+        if not targets:
+            if len(matrix) != 1 or full["consumers"]:
+                raise ValueError(f"empty Omega worker {i}")
+            continue
+        report = json.loads((part / "report.json").read_text())
+        modules = set(report["consumerModules"])
+        excluded = report["mathlibOnly"]
+        if (report["backend"] != "mathlib" or not targets <= modules or not excluded.keys() <= modules
+                or len(modules) != len(report["consumerModules"])):
+            raise ValueError(f"incomplete Omega report from worker {i}")
+        for name in modules:
+            reason = excluded.get(name)
+            if modes.setdefault(name, reason) != reason:
+                raise ValueError(f"inconsistent backend selection for {name}")
+        for row in report["declarations"]:
+            name = row["name"]
+            if declarations.setdefault(name, row) != row:
+                raise ValueError(f"inconsistent official axiom measurement for {name}")
+    if assigned != set(full["consumers"]):
+        raise ValueError("Omega worker scopes do not cover the selected consumers")
+    if assigned:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        if len(matrix) == 1:
+            shutil.copyfile(parts / "0" / "report.json", output)
+        else:
+            merged = {"backend": "mathlib", "consumerModules": sorted(modes),
+                      "declarations": [declarations[n] for n in sorted(declarations)],
+                      "mathlibOnly": {n: modes[n] for n in sorted(modes) if modes[n] is not None}}
+            output.write_text(json.dumps(merged, separators=(",", ":")) + "\n")
+    print(f"Omega reports cover {len(assigned)} selected consumers in {len(matrix)} groups", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default=os.environ.get("CI_EXPECTED_BASE"))
@@ -209,12 +301,24 @@ def main():
     parser.add_argument("--scope", type=Path, default=os.environ.get("OMEGA_SCOPE_FILE"))
     parser.add_argument("--write-scope", type=Path)
     parser.add_argument("--cache-targets", type=Path)
+    parser.add_argument("--matrix-file", type=Path)
+    parser.add_argument("--collect", type=Path)
+    parser.add_argument("--reports", type=Path)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.collect:
+        if not args.reports or not args.output:
+            parser.error("--collect requires --reports and --output")
+        return collect_reports(args.collect, args.reports, args.output)
+    if args.matrix_file and not args.write_scope:
+        parser.error("--matrix-file requires --write-scope")
     if args.write_scope:
         if not args.changed or not args.cache_targets or args.scope:
             parser.error("--write-scope requires --changed and --cache-targets")
-        scope, _, _ = discover(args.changed, args.base)
+        scope, _, discovered = discover(args.changed, args.base)
         names = scope["consumers"]
+        if args.matrix_file:
+            write_matrix(args.matrix_file, scope, discovered[1] if discovered else {})
         args.write_scope.write_text(json.dumps(scope) + "\n")
         args.cache_targets.write_text("".join(name + "\n" for name in names))
         if names and (output := os.environ.get("GITHUB_OUTPUT")):
