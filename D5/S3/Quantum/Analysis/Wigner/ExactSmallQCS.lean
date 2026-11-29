@@ -7,13 +7,13 @@
    digest: The exact prescribed-mass infimum for the one-mode weak commutator ratio. -/
 
 import D5.S3.Quantum.Analysis.Wigner.MixedQCSRatio
-import D5.S3.Quantum.Analysis.Wigner.PositionNonattainment
+import D5.S3.Quantum.Analysis.Wigner.QuadratureDomains
 import OmegaBuild.Commands
 
 /-! # Exact prescribed Wigner mass and the weak quadrature ratio
 
-The weak position pairing uses the full first position domain. The weak
-momentum pairing uses Schwartz test vectors and the Schrödinger derivative.
+The weak pairings use the full first domains of position multiplication and
+of the Fourier multiplier for Schrödinger momentum.
 -/
 
 compile_only_with_mathlib
@@ -23,7 +23,7 @@ set_option autoImplicit false
 noncomputable section
 
 open MeasureTheory Set NullConeGravity HilbertSchmidt
-open scoped ComplexOrder InnerProductSpace SchwartzMap
+open scoped ComplexOrder FourierTransform InnerProductSpace SchwartzMap
 
 namespace D5.S3.Quantum.Analysis.Wigner
 
@@ -42,9 +42,9 @@ def squaredQuadratureValues (N : ℝ) : Set ℝ :=
       (∀ (f g : H₁) (hf : MemLp (fun x : ℝ => (x : ℂ) * f x) 2 μ)
         (hg : MemLp (fun x : ℝ => (x : ℂ) * g x) 2 μ),
         ⟪f, Q g⟫_ℂ = ⟪positionMul f hf, ρ g⟫_ℂ - ⟪f, ρ (positionMul g hg)⟫_ℂ) ∧
-      (∀ f g : 𝓢(ℝ, ℂ), ⟪f.toLp 2 μ, P (g.toLp 2 μ)⟫_ℂ =
-        ⟪(momentumTest f).toLp 2 μ, ρ (g.toLp 2 μ)⟫_ℂ -
-        ⟪f.toLp 2 μ, ρ ((momentumTest g).toLp 2 μ)⟫_ℂ) ∧
+      (∀ (f g : H₁) (hf : MemLp (fun ξ : ℝ => (ξ : ℂ) * (𝓕 f : H₁) ξ) 2 μ)
+        (hg : MemLp (fun ξ : ℝ => (ξ : ℂ) * (𝓕 g : H₁) ξ) 2 μ),
+        ⟪f, P g⟫_ℂ = ⟪momentumMul f hf, ρ g⟫_ℂ - ⟪f, ρ (momentumMul g hg)⟫_ℂ) ∧
       ∃ (hQ : IsHilbertSchmidt Q) (hP : IsHilbertSchmidt P) (hρ : IsTraceClass (ρ * ρ)),
         c = ((trace (star Q * Q) (isTraceClass_star_mul_self_of_isHilbertSchmidt hQ)).re +
           (trace (star P * P) (isTraceClass_star_mul_self_of_isHilbertSchmidt hP)).re) /
@@ -71,7 +71,7 @@ theorem squaredQuadratureValues_approach_zero {N E : ℝ} (hN : 1 ≤ N) (hE : 0
   have he : (trace _ tQ).re + (trace _ tP).re < 2 * E * (trace _ hρ).re := hbound
   refine ⟨((trace _ tQ).re + (trace _ tP).re) / (2 * (trace _ hρ).re),
     ⟨K, K.memLp 2 volume, W, _, _, hpos, ⟨ht, htr⟩, W.integrable, hW, hmass,
-      hQpair, hPpair, hQ, hP, hρ, rfl⟩, ?_⟩
+      hQpair, momentum_commutator_extend_from_schwartz hPpair, hQ, hP, hρ, rfl⟩, ?_⟩
   apply (div_lt_iff₀ (mul_pos two_pos hp)).2
   linarith [he]
 

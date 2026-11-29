@@ -21,7 +21,7 @@ set_option autoImplicit false
 noncomputable section
 
 open Filter MeasureTheory MeasureTheory.Measure NullConeGravity HilbertSchmidt
-open scoped ComplexConjugate ComplexOrder InnerProductSpace
+open scoped ComplexConjugate ComplexOrder ENNReal InnerProductSpace SchwartzMap
 
 namespace D5.S3.Quantum.Analysis.Wigner
 
@@ -124,6 +124,97 @@ private theorem resolvent_commutes_pairs {T : Op}
   rw [hF, hG, map_sub, map_smul, inner_sub_right, inner_add_left, inner_smul_left,
     inner_smul_right, Complex.conj_I] at he
   linear_combination he
+
+/-- Position multiplication of a Schwartz test vector. -/
+def positionTest (f : 𝓢(ℝ, ℂ)) : 𝓢(ℝ, ℂ) :=
+  SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => (x : ℂ)) f
+
+theorem positionTest_apply (f : 𝓢(ℝ, ℂ)) (x : ℝ) : positionTest f x = (x : ℂ) * f x := by
+  have h : (fun x : ℝ => (x : ℂ)).HasTemperateGrowth := Complex.ofRealCLM.hasTemperateGrowth
+  rw [positionTest, SchwartzMap.smulLeftCLM_apply_apply h, smul_eq_mul]
+
+/-- The graph of position multiplication on Schwartz vectors. -/
+def positionGraphCore : Set (H₁ × H₁) :=
+  Set.range fun f : 𝓢(ℝ, ℂ) => (f.toLp 2 μ, (positionTest f).toLp 2 μ)
+
+/-- Schwartz vectors are dense in the first position domain in the graph norm. -/
+theorem position_graph_mem_closure (f : H₁)
+    (hf : MemLp (fun x : ℝ => (x : ℂ) * f x) 2 μ) :
+    (f, positionMul f hf) ∈ closure positionGraphCore := by
+  let hm : MemLp resolvent ∞ μ := memLp_top_of_bound resolvent_continuous.aestronglyMeasurable 1
+    (.of_forall resolvent_norm)
+  let R := mulOp μ resolvent hm
+  let G (u : H₁) := (R u, u - Complex.I • R u)
+  have hscale : Continuous (fun u : H₁ => Complex.I • R u) := by
+    fun_prop
+  have hG : Continuous G := R.continuous.prodMk (continuous_id.sub hscale)
+  let S : Set H₁ := {u | ∃ g : ℝ → ℂ, (u : ℝ → ℂ) =ᵐ[μ] g ∧
+    HasCompactSupport g ∧ ContDiff ℝ (⊤ : ℕ∞) g}
+  have hS : Dense S := Lp.dense_hasCompactSupport_contDiff (by norm_num)
+  have hg : G '' S ⊆ positionGraphCore := by
+    rintro _ ⟨u, hu, rfl⟩
+    obtain ⟨g, hg, hgc, hgs⟩ := hu
+    have hr : ContDiff ℝ (⊤ : ℕ∞) resolvent :=
+      (Complex.ofRealCLM.contDiff.add contDiff_const).inv resolvent_denom_ne
+    let φ := (hgc.mul_left (f := resolvent)).toSchwartzMap (hr.mul hgs)
+    have hR : R u = φ.toLp 2 μ := by
+      apply Lp.ext
+      filter_upwards [mulOp_ae μ resolvent hm u, φ.coeFn_toLp 2 μ, hg] with x hx hy hz
+      change (R u : ℝ → ℂ) x = _ at hx
+      rw [hx, hy, hz]
+      rfl
+    have hpos : u - Complex.I • R u = (positionTest φ).toLp 2 μ := by
+      apply Lp.ext
+      filter_upwards [Lp.coeFn_sub u (Complex.I • R u), Lp.coeFn_smul Complex.I (R u),
+        mulOp_ae μ resolvent hm u, (positionTest φ).coeFn_toLp 2 μ, hg]
+        with x hx hy hz hw ha
+      change (R u : ℝ → ℂ) x = _ at hz
+      rw [hx, hw, positionTest_apply]
+      change u x - (Complex.I • R u) x = (x : ℂ) * (resolvent x * g x)
+      rw [hy]
+      change u x - Complex.I * (R u) x = _
+      rw [hz, ha, ← mul_assoc (x : ℂ), resolvent_mul]
+      ring
+    exact ⟨φ, Prod.ext hR.symm hpos.symm⟩
+  let u := positionMul f hf + Complex.I • f
+  have hR : R u = f := by
+    apply Lp.ext
+    filter_upwards [mulOp_ae μ resolvent hm u, Lp.coeFn_add (positionMul f hf) (Complex.I • f),
+      Lp.coeFn_smul Complex.I f, hf.coeFn_toLp] with x hx hu hi hxf
+    change (R u : ℝ → ℂ) x = _ at hx
+    change (u : ℝ → ℂ) x = _ at hu
+    change (positionMul f hf : ℝ → ℂ) x = _ at hxf
+    rw [hx, hu]
+    change resolvent x * (positionMul f hf x + (Complex.I • f) x) = f x
+    rw [hi, hxf]
+    change resolvent x * ((x : ℂ) * f x + Complex.I * f x) = f x
+    rw [← add_mul, ← mul_assoc, resolvent, inv_mul_cancel₀ (resolvent_denom_ne x), one_mul]
+  have hEq : G u = (f, positionMul f hf) := by
+    simp only [G, hR, u, add_sub_cancel_right]
+  rw [← hEq]
+  exact closure_mono hg (mem_closure_image hG.continuousAt (hS u))
+
+/-- Any bounded equality of position commutator pairings on Schwartz tests
+extends to all pairs in the first position domain. -/
+theorem position_commutator_extend_from_schwartz {T C : Op}
+    (h : ∀ f g : 𝓢(ℝ, ℂ), ⟪f.toLp 2 μ, C (g.toLp 2 μ)⟫_ℂ =
+      ⟪(positionTest f).toLp 2 μ, T (g.toLp 2 μ)⟫_ℂ -
+      ⟪f.toLp 2 μ, T ((positionTest g).toLp 2 μ)⟫_ℂ)
+    (f g : H₁) (hf : MemLp (fun x : ℝ => (x : ℂ) * f x) 2 μ)
+    (hg : MemLp (fun x : ℝ => (x : ℂ) * g x) 2 μ) :
+    ⟪f, C g⟫_ℂ = ⟪positionMul f hf, T g⟫_ℂ - ⟪f, T (positionMul g hg)⟫_ℂ := by
+  let L (a b : H₁ × H₁) := ⟪a.1, C b.1⟫_ℂ
+  let R (a b : H₁ × H₁) := ⟪a.2, T b.1⟫_ℂ - ⟪a.1, T b.2⟫_ℂ
+  have hL : Continuous (Function.uncurry L) :=
+    (continuous_fst.fst).inner (C.continuous.comp continuous_snd.fst)
+  have hR : Continuous (Function.uncurry R) :=
+    ((continuous_fst.snd).inner (T.continuous.comp continuous_snd.fst)).sub
+      ((continuous_fst.fst).inner (T.continuous.comp continuous_snd.snd))
+  have he : ∀ a ∈ positionGraphCore, ∀ b ∈ positionGraphCore, L a b = R a b := by
+    rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
+    exact h a b
+  exact eqOn_closure₂ he hL hR _ (position_graph_mem_closure f hf) _
+    (position_graph_mem_closure g hg)
 
 private theorem kernel_op_zero_ae {K : ℝ × ℝ → ℂ} (hK : MemLp K 2 μ₂)
     (h : integralKernelOp μ K hK = 0) : K =ᵐ[μ₂] 0 := by
@@ -267,7 +358,8 @@ private theorem trace_star_mul_re_pos {H : Type*} [NormedAddCommGroup H]
     apply hn
     ext1 x
     have hs := (b.hasSum_repr x).mapL C
-    simpa only [map_smul, hz, smul_zero, tsum_zero, ContinuousLinearMap.zero_apply] using hs.tsum_eq.symm
+    simpa only [map_smul, hz, smul_zero, tsum_zero, _root_.zero_apply]
+      using hs.tsum_eq.symm
   exact (sq_pos_of_pos (norm_pos_iff.mpr hi)).trans_le
     (hb.le_tsum i (fun _ _ => sq_nonneg _))
 
@@ -286,7 +378,7 @@ theorem trace_one_commutator_numerator_pos {ρ Q P : Op}
     apply trace_one_position_noncommuting hρ htrace
     intro f g hf hg
     have h := hpos f g hf hg
-    rw [he, ContinuousLinearMap.zero_apply, inner_zero_right] at h
+    rw [he, _root_.zero_apply, inner_zero_right] at h
     exact sub_eq_zero.mp h.symm
   have hQpos := trace_star_mul_re_pos hQ hn
   by_cases he : P = 0
