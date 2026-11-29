@@ -6,18 +6,14 @@
    utility: none
    digest: Jordan weights control finite complex multiples inversion with constant five halves. -/
 
-module
-
-public import D5.S3.Observer.Hilbert.MobiusMultiplesCoercivity
-public import D5.S3.Factorization.JordanCototientRecordLimitInfinity
-public import Mathlib.NumberTheory.EulerProduct.Basic
-public import Mathlib.NumberTheory.ZetaValues
-public import Mathlib.Topology.Algebra.InfiniteSum.Order
-public import Mathlib.Tactic.FieldSimp
+import D5.S3.Observer.Hilbert.MobiusMultiplesCoercivity
+import D5.S3.Factorization.JordanCototientRecordLimitInfinity
+import Mathlib.NumberTheory.EulerProduct.Basic
+import Mathlib.NumberTheory.ZetaValues
+import Mathlib.Topology.Algebra.InfiniteSum.Order
+import Mathlib.Tactic.FieldSimp
 
 /-! The exact Möbius squarefree weights are bounded by Jordan weights. -/
-
-public section
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -50,7 +46,7 @@ private theorem squarefree_divisor_product (n : ℕ) (hn : n ≠ 0) :
       simp only [Nat.factors_eq]
       apply sum_congr rfl
       intro s _
-      change (1 : ℝ) / ((∏ p ∈ s, p : ℕ) : ℝ) ^ 2 = _
+      rw [s.prod_val, Function.id_def]
       simp only [Nat.cast_prod, one_div, prod_pow, prod_inv_distrib]
     _ = _ := (prod_one_add _).symm
 
@@ -80,25 +76,28 @@ private def inversePower (k : ℕ) (hk : 0 < k) : ℕ →*₀ ℝ where
   map_one' := by simp
   map_mul' m n := by simp [Nat.cast_mul, mul_pow, one_div, mul_inv_rev, mul_comm]
 
+private theorem inversePower_apply (k : ℕ) (hk : 0 < k) (n : ℕ) :
+    inversePower k hk n = 1 / (n : ℝ) ^ k := rfl
+
 private theorem prime_ratio_product :
     HasProd (fun p : Nat.Primes =>
       (1 + 1 / (p : ℝ) ^ 2) / (1 - 1 / (p : ℝ) ^ 2)) (5 / 2 : ℝ) := by
   have hs2 : Summable (fun n : ℕ => ‖inversePower 2 (by norm_num) n‖) := by
-    change Summable (fun n : ℕ => ‖(1 : ℝ) / (n : ℝ) ^ 2‖)
-    simpa only [norm_div, norm_one, norm_pow, Real.norm_natCast] using
+    simpa only [inversePower_apply, norm_div, norm_one, norm_pow, Real.norm_natCast] using
       hasSum_zeta_two.summable
   have hs4 : Summable (fun n : ℕ => ‖inversePower 4 (by norm_num) n‖) := by
-    change Summable (fun n : ℕ => ‖(1 : ℝ) / (n : ℝ) ^ 4‖)
-    simpa only [norm_div, norm_one, norm_pow, Real.norm_natCast] using
+    simpa only [inversePower_apply, norm_div, norm_one, norm_pow, Real.norm_natCast] using
       hasSum_zeta_four.summable
-  have h2 := EulerProduct.eulerProduct_completely_multiplicative_hasProd hs2
-  have h4 := EulerProduct.eulerProduct_completely_multiplicative_hasProd hs4
-  change HasProd (fun p : Nat.Primes => (1 - 1 / (p : ℝ) ^ 2)⁻¹)
-    (∑' n : ℕ, (1 : ℝ) / (n : ℝ) ^ 2) at h2
-  change HasProd (fun p : Nat.Primes => (1 - 1 / (p : ℝ) ^ 4)⁻¹)
-    (∑' n : ℕ, (1 : ℝ) / (n : ℝ) ^ 4) at h4
-  rw [hasSum_zeta_two.tsum_eq] at h2
-  rw [hasSum_zeta_four.tsum_eq] at h4
+  have h2 : HasProd (fun p : Nat.Primes => (1 - 1 / (p : ℝ) ^ 2)⁻¹)
+      (Real.pi ^ 2 / 6) := by
+    simpa only [inversePower_apply, hasSum_zeta_two.tsum_eq] using
+      (EulerProduct.eulerProduct_completely_multiplicative_hasProd
+        (f := inversePower 2 (by norm_num)) hs2)
+  have h4 : HasProd (fun p : Nat.Primes => (1 - 1 / (p : ℝ) ^ 4)⁻¹)
+      (Real.pi ^ 4 / 90) := by
+    simpa only [inversePower_apply, hasSum_zeta_four.tsum_eq] using
+      (EulerProduct.eulerProduct_completely_multiplicative_hasProd
+        (f := inversePower 4 (by norm_num)) hs4)
   have h := (h2.mul h2).div₀ h4 (by positivity)
   convert h using 1
   · funext p
@@ -121,11 +120,14 @@ private theorem prime_ratio_le (n : ℕ) :
   rw [← prod_subtype_of_mem (fun p : ℕ =>
     (1 + 1 / (p : ℝ) ^ 2) / (1 - 1 / (p : ℝ) ^ 2))
     (fun p hp => Nat.prime_of_mem_primeFactors hp)]
-  apply prod_le_hasProd _ _ prime_ratio_product
+  have hpos (p : Nat.Primes) : 0 < 1 - 1 / (p : ℝ) ^ 2 := by
+    have hp : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast p.property.two_le
+    have hp2 : (1 : ℝ) < (p : ℝ) ^ 2 := by nlinarith
+    exact sub_pos.mpr ((div_lt_one (by positivity)).mpr hp2)
+  apply prod_le_hasProd_of_nonneg
+    (fun p _ => (div_pos (by positivity) (hpos p)).le) ?_ prime_ratio_product
   intro p _
-  have hp : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast p.property.two_le
-  have hp2 : (1 : ℝ) < (p : ℝ) ^ 2 := by nlinarith
-  apply (le_div_iff₀ (sub_pos.mpr ((div_lt_one (by positivity)).mpr hp2))).mpr
+  apply (le_div_iff₀ (hpos p)).mpr
   nlinarith [show 0 ≤ (1 : ℝ) / (p : ℝ) ^ 2 by positivity]
 
 private theorem jordan_two_product (n : ℕ) :
@@ -143,7 +145,7 @@ private theorem mobius_weight_le_jordan (n : ℕ) :
     have hs : (1 : ℝ) ≤ (p : ℝ) ^ 2 := by nlinarith
     exact sub_nonneg.mpr ((div_le_one (by positivity)).mpr hs)
   have h := mul_le_mul_of_nonneg_right (prime_ratio_le n) hnonneg
-  rw [← prod_div_distrib] at h
+  rw [prod_div_distrib] at h
   have hden : (∏ p ∈ n.primeFactors, (1 - 1 / (p : ℝ) ^ 2)) ≠ 0 := by
     apply prod_ne_zero_iff.mpr
     intro p hp
