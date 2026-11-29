@@ -491,8 +491,7 @@ private theorem scaled_mass_rewrite {x : ℝ}
     simp only [productRatio, fixedRatio, prod_mul_distrib, ← exp_sum, hprod, he, tiltedMass]
   rw [hR, gaussianWeight, neg_mul, mul_assoc _ (exp _) (exp _), ← exp_add, add_neg_cancel,
     exp_zero, mul_one, eq_div_iff hs]
-  rw [rpow_div_two_eq_sqrt (5 : ℝ) hnR.le, ← rpow_natCast (sqrt (n : ℝ)) 5]
-  norm_num
+  rw [rpow_div_two_eq_sqrt (5 : ℝ) hnR.le, rpow_ofNat]
   ring
 
 private theorem weighted_error {x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
@@ -692,7 +691,7 @@ private theorem mobius_strictMono :
         2079106717*t^3 + 6221256750*t^2 + 21903921075*t - 6650343100 -
         30223481805*(1/t) - 18219662802*(1/t^2) - 3818360547*(1/t^3) := by
     unfold mobiusPolynomial
-    field_simp [ht.ne'] <;> ring
+    field_simp [ht.ne']
   intro s hs t ht hst
   have hs' : 0 < s := hs
   have ht' : 0 < t := ht
