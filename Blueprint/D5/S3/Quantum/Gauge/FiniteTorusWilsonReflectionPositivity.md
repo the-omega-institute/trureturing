@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Conjugate symmetry, reflection positivity, and Cauchy–Schwarz for the finite Wilson pairing.
+Conjugate symmetry, constant-weight factorization, reflection positivity, and Cauchy–Schwarz for the finite Wilson pairing.
 
 For a real kernel K on two copies of a finite set X, the reflection pairing of f and g is Σₓ Σᵧ K(x,y) overline(f(y)) g(x). Reflection exchanges the copies and conjugates the value of the first observable.
 
@@ -70,9 +70,55 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.latti
 
 For every real β and arbitrary positive-half observables F and H, conjugating the normalized reflection pairing of H with F gives the pairing of F with H. The real fixed-cut kernel is symmetric in its two half configurations. Exchange them in the pairing of the two cut averages. Taking H = F gives zero imaginary part on the diagonal for every β.
 
-If the Wilson action is constant on the full configuration space, its value is the value at the identity link field. Every configuration then has the same strictly positive weight at any real β. Cancel that weight and the number of crossing fields from the full normalized pairing. The independent sums over the two half fields give overline(mean(F)) mean(H), where mean is the uniform mean over half configurations. This identity applies to arbitrary half observables.
+**Theorem 1.5 (When the Wilson weight is constant).**
 
-**Theorem 1.5 (Reflection positivity of the four-dimensional Wilson action).**
+Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.wilsonWeightConstant_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.wilsonWeightConstant_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The weights are constant on the full configuration space exactly when β = 0 or the Wilson action is constant. At β = 0 every weight is one for every finite gauge group and every unitary representation, including dimension zero. At nonzero β, equality with the weight of the identity field implies equality of the actions by injectivity of the real exponential and cancellation of β. A constant action gives a common positive weight at every real β.
+
+**Theorem 1.6 (The normalized pairing for constant weights).**
+
+Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.wilsonPairing_of_constant_weight`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.wilsonPairing_of_constant_weight` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let w be the common weight, C = |G|^(L³) the number of crossing fields, and M the number of half configurations. The partition function is C M² w. In the numerator the independent half sums give C w times the conjugated sum of F times the sum of H. Cancelling the positive common factors gives overline(mean(F)) mean(H), where mean divides the half-configuration sum by M. This applies to every pair of half observables, in particular at β = 0 for every Wilson action in the finite spatial torus model.
+
+**Theorem 1.7 (The diagonal for constant weights).**
+
+Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.wilsonPairing_diagonal_of_constant_weight`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.wilsonPairing_diagonal_of_constant_weight` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+With constant weights the complex diagonal is the real number |mean(F)|², by multiplying the uniform mean of F by its conjugate.
+
+**Theorem 1.8 (Cauchy–Schwarz equality for constant weights).**
+
+Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.wilsonPairing_cauchy_schwarz_eq_of_constant_weight`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.wilsonPairing_cauchy_schwarz_eq_of_constant_weight` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For constant weights and arbitrary F and H, the squared norm of the pairing equals the product of the real diagonal pairings. The factorization and multiplicativity of the complex norm give |mean(F)|² |mean(H)|².
+
+**Theorem 1.9 (Reflection positivity of the four-dimensional Wilson action).**
 
 Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_reflection_positivity`
 
@@ -84,9 +130,9 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.latti
 
 *Commentary.*
 
-For β ≥ 0 or constant Wilson action, the Wilson diagonal of every positive-half observable F is real and nonnegative. For β ≥ 0 use the fixed-cut kernel on the cut average of F, with unit coefficients for the crossing features and constant real product weights √(C/Z). For constant action the exact factorization gives the squared norm of the uniform mean of F. Conjugate symmetry supplies diagonal reality.
+For β ≥ 0 or constant Wilson action, the Wilson diagonal of every positive-half observable F is real and nonnegative. For β ≥ 0 use the fixed-cut kernel on the cut average of F, with unit coefficients for the crossing features and constant real product weights √(C/Z). For a constant action, the constant-weight diagonal equals the squared norm of the uniform mean of F. Conjugate symmetry supplies diagonal reality.
 
-**Theorem 1.6 (Cauchy–Schwarz for the normalized pairing).**
+**Theorem 1.10 (Cauchy–Schwarz for the normalized pairing).**
 
 Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_cauchy_schwarz`
 
@@ -96,7 +142,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.latti
 
 *Commentary.*
 
-For β ≥ 0 or constant Wilson action, and any positive-half observables F and H, the squared norm of their reflection pairing is bounded by the product of the real diagonal pairings of F and H. At nonnegative coupling, the real symmetric fixed-cut kernel has nonnegative diagonal pairings, so Cauchy–Schwarz applies to the two cut averages. At constant action, multiplicativity of the complex norm in the exact factorization gives equality.
+For β ≥ 0 or constant Wilson action, and any positive-half observables F and H, the squared norm of their reflection pairing is bounded by the product of the real diagonal pairings of F and H. At nonnegative coupling, the real symmetric fixed-cut kernel has nonnegative diagonal pairings, so Cauchy–Schwarz applies to the two cut averages. At constant action the constant-weight equality applies.
 
 A trivial representation in any dimension N sends every holonomy to the identity matrix, so each plaquette contributes the same trace N. At N = 0 every plaquette trace is an empty sum for every representation, and the Wilson weight is one. Both cases satisfy the constant-action hypothesis at every β.
 
@@ -112,4 +158,8 @@ Let F read the sign of one positive-half loop. This observable is gauge-invarian
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_conj_symm`
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_reflection_positivity`
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.temporal_gauge_fixing`
+- Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.wilsonPairing_cauchy_schwarz_eq_of_constant_weight`
+- Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.wilsonPairing_diagonal_of_constant_weight`
+- Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.wilsonPairing_of_constant_weight`
+- Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.wilsonWeightConstant_iff`
 - Dependency: [D5/S3/Weil/Probability/FiniteGaussianSchoenberg](../../Weil/Probability/FiniteGaussianSchoenberg.md)

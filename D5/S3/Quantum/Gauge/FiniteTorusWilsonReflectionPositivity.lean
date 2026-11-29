@@ -389,6 +389,24 @@ def HalfGaugeInvariant (f : HalfConfig T L G → ℂ) : Prop :=
 def wilsonWeight (β : ℝ) (U : GaugeConfig T L G) : ℝ :=
   Real.exp (β * wilsonAction ρ U)
 
+/-- The Wilson weight takes its identity-field value on every full configuration. -/
+def WilsonWeightConstant (β : ℝ) : Prop :=
+  ∀ U : GaugeConfig T L G, wilsonWeight ρ β U = wilsonWeight ρ β (1 : GaugeConfig T L G)
+
+omit [Fintype G] in
+/-- The weights are constant exactly at zero coupling or when the action is constant. -/
+theorem wilsonWeightConstant_iff (β : ℝ) :
+    WilsonWeightConstant (T := T) (L := L) ρ β ↔
+      β = 0 ∨ WilsonActionConstant (T := T) (L := L) ρ := by
+  constructor
+  · intro hw
+    by_cases hβ : β = 0
+    · exact Or.inl hβ
+    · exact Or.inr fun U => mul_left_cancel₀ hβ (Real.exp_injective (hw U))
+  · rintro (rfl | hS) U
+    · simp [wilsonWeight]
+    · simp only [wilsonWeight, hS U]
+
 def wilsonPartition (β : ℝ) : ℝ :=
   wilsonSum (wilsonWeight (T := T) (L := L) ρ β)
 
@@ -416,17 +434,16 @@ def wilsonPairing (β : ℝ) (f g : HalfConfig T L G → ℂ) : ℂ :=
     (wilsonWeight ρ β U : ℂ) * (star (f (reflectGaugeConfig U).1) * g U.1)) /
       (wilsonPartition (T := T) (L := L) ρ β : ℂ)
 
-private def uniformHalfMean (f : HalfConfig T L G → ℂ) : ℂ :=
+/-- The uniform counting mean over all configurations on one half. -/
+def uniformHalfMean (f : HalfConfig T L G → ℂ) : ℂ :=
   (∑ x, f x) / (Fintype.card (HalfConfig T L G) : ℂ)
 
-/-- Constant Wilson action gives the product of uniform means at every real coupling. -/
-private theorem wilsonPairing_of_constant_action (β : ℝ)
-    (hS : WilsonActionConstant (T := T) (L := L) ρ) (f g : HalfConfig T L G → ℂ) :
+/-- A common Wilson weight gives the product of uniform means after normalization. -/
+theorem wilsonPairing_of_constant_weight (β : ℝ)
+    (hw : WilsonWeightConstant (T := T) (L := L) ρ β) (f g : HalfConfig T L G → ℂ) :
     wilsonPairing ρ β f g = star (uniformHalfMean f) * uniformHalfMean g := by
   let w := wilsonWeight (T := T) (L := L) ρ β 1
-  have hw (U : GaugeConfig T L G) : wilsonWeight ρ β U = w := by
-    rw [wilsonWeight, hS U]
-    rfl
+  change ∀ U : GaugeConfig T L G, wilsonWeight ρ β U = w at hw
   have hw₀ : (w : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.exp_pos _).ne'
   have hC : (Fintype.card (CrossingConfig L G) : ℂ) ≠ 0 := by
     exact_mod_cast (Fintype.card_ne_zero : Fintype.card (CrossingConfig L G) ≠ 0)
@@ -441,9 +458,22 @@ private theorem wilsonPairing_of_constant_action (β : ℝ)
   simp only [Complex.star_def, map_div₀, map_natCast]
   field_simp [hC, hH, hw₀]
 
-private theorem conj_mul_self_re (z : ℂ) : (star z * z).re = ‖z‖ ^ 2 := by
-  rw [Complex.sq_norm]
-  simp [Complex.mul_re, Complex.normSq_apply]
+/-- With constant weights the diagonal is the squared norm of the uniform mean. -/
+theorem wilsonPairing_diagonal_of_constant_weight (β : ℝ)
+    (hw : WilsonWeightConstant (T := T) (L := L) ρ β) (f : HalfConfig T L G → ℂ) :
+    wilsonPairing ρ β f f = ((‖uniformHalfMean f‖ ^ 2 : ℝ) : ℂ) := by
+  rw [wilsonPairing_of_constant_weight ρ β hw]
+  simpa only [Complex.star_def, Complex.ofReal_pow] using Complex.conj_mul' (uniformHalfMean f)
+
+/-- With constant weights the Cauchy–Schwarz bound is attained for every pair. -/
+theorem wilsonPairing_cauchy_schwarz_eq_of_constant_weight (β : ℝ)
+    (hw : WilsonWeightConstant (T := T) (L := L) ρ β) (f g : HalfConfig T L G → ℂ) :
+    ‖wilsonPairing ρ β f g‖ ^ 2 =
+      (wilsonPairing ρ β f f).re * (wilsonPairing ρ β g g).re := by
+  rw [wilsonPairing_of_constant_weight ρ β hw f g,
+    wilsonPairing_diagonal_of_constant_weight ρ β hw f,
+    wilsonPairing_diagonal_of_constant_weight ρ β hw g]
+  simp only [Complex.ofReal_re, Complex.norm_mul, Complex.star_def, Complex.norm_conj, mul_pow]
 
 private def wilsonScale (β : ℝ) : ℝ :=
   (fixedWilsonPartition (T := T) (L := L) ρ β)⁻¹
@@ -573,7 +603,8 @@ theorem lattice_ym_4d_reflection_positivity (β : ℝ)
   · rcases h with hβ | hS
     · rw [wilsonPairing_eq_reflectionPairing]
       exact fixedWilsonKernel_diagonal_nonneg ρ β hβ (cutGaugeAverage f)
-    · rw [wilsonPairing_of_constant_action ρ β hS, conj_mul_self_re]
+    · have hw := (wilsonWeightConstant_iff (T := T) (L := L) ρ β).2 (Or.inr hS)
+      rw [wilsonPairing_diagonal_of_constant_weight ρ β hw, Complex.ofReal_re]
       exact sq_nonneg _
   · rw [← Complex.conj_eq_iff_im]
     exact lattice_ym_4d_conj_symm ρ β f f
@@ -588,8 +619,8 @@ theorem lattice_ym_4d_cauchy_schwarz (β : ℝ)
   · simp only [wilsonPairing_eq_reflectionPairing]
     exact reflectionPairing_cauchy_schwarz _ (fixedWilsonKernel_symm ρ β)
       (fixedWilsonKernel_diagonal_nonneg ρ β hβ) _ _
-  · simp only [wilsonPairing_of_constant_action ρ β hS, conj_mul_self_re]
-    simp only [Complex.norm_mul, Complex.star_def, Complex.norm_conj, mul_pow, le_refl]
+  · have hw := (wilsonWeightConstant_iff (T := T) (L := L) ρ β).2 (Or.inr hS)
+    exact (wilsonPairing_cauchy_schwarz_eq_of_constant_weight ρ β hw f g).le
 
 end WilsonGauge
 

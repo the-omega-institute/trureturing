@@ -8,7 +8,8 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
     private static LibraryNoteRef Reflection => LibraryNoteRef.Create("D5/L/LieTheory/jaffejanssens2017reflection");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Conjugate symmetry, reflection positivity, and Cauchy–Schwarz for the finite Wilson pairing.",
+        "Conjugate symmetry, constant-weight factorization, reflection positivity, "
+        + "and Cauchy–Schwarz for the finite Wilson pairing.",
         H("Wilson reflection positivity on a finite spatial torus"),
         Blocks(
             Paragraph(Text(
@@ -108,29 +109,47 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
                 + "The real fixed-cut kernel is symmetric in its two half configurations. "
                 + "Exchange them in the pairing of the two cut averages. Taking H = F "
                 + "gives zero imaginary part on the diagonal for every β."),
-            Paragraph(Text(
-                "If the Wilson action is constant on the full configuration space, its value is "
-                + "the value at the identity link field. Every configuration then has the same "
-                + "strictly positive weight at any real β. Cancel that weight and the number of "
-                + "crossing fields from the full normalized pairing. The independent sums over the "
-                + "two half fields give overline(mean(F)) mean(H), where mean is the uniform mean "
-                + "over half configurations. This identity applies to arbitrary half observables.")),
+            Node("wilson-constant-weight-class", "wilsonWeightConstant_iff",
+                "When the Wilson weight is constant",
+                "The weights are constant on the full configuration space exactly when β = 0 "
+                + "or the Wilson action is constant. At β = 0 every weight is one for every "
+                + "finite gauge group and every unitary representation, including dimension zero. "
+                + "At nonzero β, equality with the weight of the identity field implies equality "
+                + "of the actions by injectivity of the real exponential and cancellation of β. "
+                + "A constant action gives a common positive weight at every real β."),
+            Node("wilson-constant-weight-pairing", "wilsonPairing_of_constant_weight",
+                "The normalized pairing for constant weights",
+                "Let w be the common weight, C = |G|^(L³) the number of crossing fields, and M "
+                + "the number of half configurations. The partition function is C M² w. In the "
+                + "numerator the independent half sums give C w times the conjugated sum of F "
+                + "times the sum of H. Cancelling the positive common factors gives "
+                + "overline(mean(F)) mean(H), where mean divides the half-configuration sum by M. "
+                + "This applies to every pair of half observables, in particular at β = 0 for "
+                + "every Wilson action in the finite spatial torus model."),
+            Node("wilson-constant-weight-diagonal", "wilsonPairing_diagonal_of_constant_weight",
+                "The diagonal for constant weights",
+                "With constant weights the complex diagonal is the real number |mean(F)|², "
+                + "by multiplying the uniform mean of F by its conjugate."),
+            Node("wilson-constant-weight-cauchy-schwarz", "wilsonPairing_cauchy_schwarz_eq_of_constant_weight",
+                "Cauchy–Schwarz equality for constant weights",
+                "For constant weights and arbitrary F and H, the squared norm of the pairing "
+                + "equals the product of the real diagonal pairings. The factorization and "
+                + "multiplicativity of the complex norm give |mean(F)|² |mean(H)|²."),
             Node("wilson-reflection-positivity", "lattice_ym_4d_reflection_positivity",
                 "Reflection positivity of the four-dimensional Wilson action",
                 "For β ≥ 0 or constant Wilson action, the Wilson diagonal of every positive-half "
                 + "observable F is real and nonnegative. For β ≥ 0 use the fixed-cut kernel on the "
                 + "cut average of F, with unit coefficients for the crossing features and constant "
-                + "real product weights √(C/Z). For constant action the exact factorization gives "
-                + "the squared norm of the uniform mean of F. "
-                + "Conjugate symmetry supplies diagonal reality.", Reflection),
+                + "real product weights √(C/Z). For a constant action, the constant-weight "
+                + "diagonal equals the squared norm of the uniform mean of F. Conjugate symmetry "
+                + "supplies diagonal reality.", Reflection),
             Node("wilson-cauchy-schwarz", "lattice_ym_4d_cauchy_schwarz",
                 "Cauchy–Schwarz for the normalized pairing",
                 "For β ≥ 0 or constant Wilson action, and any positive-half observables F and H, "
                 + "the squared norm of their reflection pairing is bounded by the product of the "
                 + "real diagonal pairings of F and H. At nonnegative coupling, the real symmetric "
                 + "fixed-cut kernel has nonnegative diagonal pairings, so Cauchy–Schwarz applies to "
-                + "the two cut averages. At constant action, multiplicativity of the complex norm "
-                + "in the exact factorization gives equality."),
+                + "the two cut averages. At constant action the constant-weight equality applies."),
             Paragraph(Text(
                 "A trivial representation in any dimension N sends every holonomy to the identity "
                 + "matrix, so each plaquette contributes the same trace N. At N = 0 every plaquette "
