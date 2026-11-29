@@ -31,23 +31,6 @@ private def slope (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) : ℂ :=
 private def floorMoment (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (m : ℕ) : ℂ :=
   ∑ i : Fin N, c i * ((m / (i.val + 1) : ℕ) : ℂ)
 
-private theorem synthesis_representative (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
-    (synthesis N c : ℝ → ℂ) =ᵐ[positiveMeasure]
-      fun x => ∑ i : Fin N, c i *
-        ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ) := by
-  rw [synthesis_apply]
-  have hs : ∀ i : Fin N,
-      (c i • sourceVector (i.val + 1) (by omega) : Carrier) =ᵐ[positiveMeasure]
-        fun x => c i * ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ) := by
-    intro i
-    filter_upwards [Lp.coeFn_smul (c i) (sourceVector (i.val + 1) (by omega)),
-      sourceVector_coe_ae (i.val + 1) (by omega)] with x hsm hsrc
-    simpa only [Pi.smul_apply, smul_eq_mul, hsrc] using hsm
-  filter_upwards [Lp.coeFn_finsetSum Finset.univ
-    (fun i : Fin N => c i • sourceVector (i.val + 1) (by omega)),
-    Filter.eventually_all.mpr hs] with x hsum hx
-  simpa only [Finset.sum_apply, hx] using hsum
-
 private theorem cell_identity (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     (m : ℕ) {x : ℝ} (hm : (m : ℝ) ≤ 1 / x)
     (hm' : 1 / x < (m : ℝ) + 1) :
@@ -117,7 +100,23 @@ private theorem coefficients_zero (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     (hc : synthesis N c = 0) : c = 0 := by
   have hz : (fun x => ∑ i : Fin N, c i *
       ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ)) =ᵐ[positiveMeasure] 0 := by
-    have hr := synthesis_representative N c
+    have hr :
+      (synthesis N c : ℝ → ℂ) =ᵐ[positiveMeasure]
+        fun x => ∑ i : Fin N, c i *
+          ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ)
+ := by
+      rw [synthesis_apply]
+      have hs : ∀ i : Fin N,
+          (c i • sourceVector (i.val + 1) (by omega) : Carrier) =ᵐ[positiveMeasure]
+            fun x => c i * ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ) := by
+        intro i
+        filter_upwards [Lp.coeFn_smul (c i) (sourceVector (i.val + 1) (by omega)),
+          sourceVector_coe_ae (i.val + 1) (by omega)] with x hsm hsrc
+        simpa only [Pi.smul_apply, smul_eq_mul, hsrc] using hsm
+      filter_upwards [Lp.coeFn_finsetSum Finset.univ
+        (fun i : Fin N => c i • sourceVector (i.val + 1) (by omega)),
+        Filter.eventually_all.mpr hs] with x hsum hx
+      simpa only [Finset.sum_apply, hx] using hsum
     rw [hc] at hr
     exact hr.symm.trans (Lp.coeFn_zero ℂ 2 positiveMeasure)
   have hA : slope N c = 0 := by
