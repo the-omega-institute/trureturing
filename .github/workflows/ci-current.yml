@@ -116,11 +116,14 @@ jobs:
       - name: Verify the changed generation transport
         shell: bash
         run: |
-          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|progress|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-lean-generation-compile|ci-lean-report-source|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|report-cache)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_]backfill|deployment|progress|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-lean-generation-compile|ci-lean-report-source|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             node --test .github/actions/lean-cache-shards/test-generation.mjs
+            node --test .github/actions/lean-report-cache/test.mjs
             python3 -B .github/scripts/test-read-module-reports.py
             python3 -B .github/scripts/test-compiler-release-coordinator.py
             python3 -B .github/scripts/test-report-backlog.py
+            python3 -B .github/scripts/test-report-cache-backfill.py
+            python3 -B .github/scripts/test-report-deployment.py
             python3 -B .github/scripts/test-report-progress.py
             python3 -B .github/scripts/test-report-scheduling.py
             python3 -B .github/scripts/test-restore-report-progress.py
@@ -335,23 +338,24 @@ jobs:
           if [[ -s "$targets" ]]; then
             echo "targets-file=$targets" >> "$GITHUB_OUTPUT"
           fi
-      - name: Restore the published shards for the selected modules
-        if: steps.cache_scope.outputs.targets-file != ''
-        continue-on-error: true
-        uses: ./.github/actions/lean-cache-shards
-        env:
-          GH_TOKEN: ${{ github.token }}
-        with:
-          operation: restore-published
-          targets-file: ${{ steps.cache_scope.outputs.targets-file }}
-          lake-seed: ${{ github.event_name == 'pull_request' }}
       - name: Restore verified reports from the protected report publisher
         if: steps.cache_scope.outputs.targets-file != ''
         continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
         env:
           GH_TOKEN: ${{ github.token }}
-          TARGETS_FILE: ${{ steps.cache_scope.outputs.targets-file }}
-        run: python3 .github/scripts/restore_report_progress.py --targets-file "$TARGETS_FILE"
+        with:
+          operation: restore
+          targets-file: ${{ steps.cache_scope.outputs.targets-file }}
+      - name: Restore published compiler shards and eligible Lake seeds
+        if: steps.cache_scope.outputs.targets-file != ''
+        continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          operation: restore-compilers
+          targets-file: ${{ steps.cache_scope.outputs.targets-file }}
       - name: Theory-only file and capacity checks
         if: needs.detect.outputs.report == 'false' && needs.source.outputs.source_status != 'accepted'
         env:

@@ -2,13 +2,20 @@
 
 import argparse
 from collections import defaultdict
+from contextlib import contextmanager
+import gzip
+import hashlib
+import io
 from graphlib import TopologicalSorter
 from itertools import batched
 import json
 import os
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -16,20 +23,19 @@ import time
 ROOT = Path(os.environ.get("GITHUB_WORKSPACE") or Path(__file__).resolve().parents[2]).resolve()
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 
-from lean_artifact_inventory import PROJECT_BUILD, import_closure
+from lean_artifact_inventory import PROJECT_BUILD, import_closure, lean_artifact_paths
 from lean_cache import publication_mathlib
 import lean_cache_release as host
 from lean_compile_layers import checkout
 from lean_generation_checkpoints import publisher
-from lean_generation_facets import materialize
 from lean_generation_index import read
 from lean_generation_plan import digest, write
 from lean_module_cache import (
     REPORT_READ_ERRORS, SCHEMA, expanded, matching, restore_artifacts, shard_fingerprint,
-    checkout_targets,
+    checkout_targets, work as publication_work,
 )
-from lean_module_remote import CAPACITY, Remote, select_receipts
-from lean_module_shards import NAME, pack_shard
+from lean_module_remote import CAPACITY, TAG, Remote, select_receipts
+from lean_module_shards import MANIFEST, NAME, pack_shard
 from lean_release_index import valid_digest
 
 
@@ -146,14 +152,8 @@ def check_layout(layout, compiler_plan, targets):
     if (not isinstance(parent, dict) or parent.keys() != {"run", "attempt"}
             or any(type(value) is not int or value < 1 for value in parent.values())):
         raise ValueError("invalid recorded compiler run or attempt")
-    groups, lanes = layout.get("groups"), layout.get("lanes")
-    if (not isinstance(groups, dict) or not isinstance(lanes, list) or len(lanes) > 256
-            or any(not isinstance(lane, list) or not lane for lane in lanes)):
-        raise ValueError("invalid report progress groups or worker lanes")
-    assigned = [name for lane in lanes for name in lane]
-    if len(assigned) != len(groups) or set(assigned) != groups.keys():
-        raise ValueError("report lanes must assign every group exactly once")
-
+    groups = layout.get("groups")
+    check_lanes(groups, layout.get("lanes"))
     remaining = report_keys(targets)
     for group, row in groups.items():
         members = row.get("members") if isinstance(row, dict) else None
@@ -169,7 +169,27 @@ def check_layout(layout, compiler_plan, targets):
         raise ValueError("report groups omit pinned inputs: " + min(remaining))
 
 
-def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_attempt):
+def check_lanes(groups, lanes):
+    if (not isinstance(groups, dict) or not isinstance(lanes, list) or len(lanes) > 256
+            or any(not isinstance(lane, list) or not lane for lane in lanes)):
+        raise ValueError("invalid report progress groups or worker lanes")
+    assigned = [name for lane in lanes for name in lane]
+    if len(assigned) != len(groups) or set(assigned) != groups.keys():
+        raise ValueError("report lanes must assign every group exactly once")
+
+
+def assign_groups(groups, ready, workers):
+    """Give each lane ready work first, then balance the remaining reports."""
+    lanes = [[] for _ in range(min(workers, len(groups)))]
+    loads = [0] * len(lanes)
+    for group in sorted(groups, key=lambda g: (g not in ready, -len(groups[g]["members"]), g)):
+        lane = min(range(len(lanes)), key=loads.__getitem__)
+        lanes[lane].append(group)
+        loads[lane] += len(groups[group]["members"])
+    return lanes
+
+
+def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_attempt, *, compiler_remote=None):
     publisher("report")
     if any(type(value) is not int or value < 1 for value in (parent_run, parent_attempt)):
         raise ValueError("invalid compiler run or attempt")
@@ -199,6 +219,23 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
             raise ValueError("primary report progress layout readback differs")
     else:
         check_layout(layout, compiler_plan, targets)
+    if compiler_remote is not None:
+        available = warm_compilers(compiler_plan, compiler_remote)
+        available.update(current_compilers(dict(compiler_plan, source_only=True), compiler_remote))
+        graph = {n: t["deps"] for n, t in targets.items()}
+        usable = set()
+        for name in TopologicalSorter(graph).static_order():
+            if name in available and all(dep in usable for dep in graph[name]):
+                usable.add(name)
+        ready = {g for g, row in layout["groups"].items()
+                 if all(dep in usable for n in row["members"] for dep in targets[n]["report_inputs"])}
+        lanes = assign_groups(layout["groups"], ready, workers)
+        print(f'Assigned {len(layout["groups"])} report groups to {len(lanes)} lanes; '
+              f'{len(ready)} have all compiler inputs available.', flush=True)
+        # Only the attempt's digest-checked Actions artifact carries this plan.
+        # The Release layout and its independently recoverable groups stay immutable.
+        return dict(layout=layout, lanes=lanes, compiler_origins=compiler_remote.assembly_origins,
+                    parent={"run": parent_run, "attempt": parent_attempt})
     return layout
 
 
@@ -278,6 +315,14 @@ def install_compilers(root, modules, targets, remote, available, needed, install
                     and installed.get(n) != available[n]["sha256"]}
         if not selected:
             continue
+        # A later coherent selection can replace an earlier compiler archive.
+        # Only remove outputs previously installed for this module on this runner.
+        for name in selected.keys() & installed.keys():
+            for path in lean_artifact_paths(name, modules[name]):
+                live = destination / path
+                if host.has_unsafe_parent(destination, path) or live.is_symlink() or (live.exists() and not live.is_file()):
+                    raise ValueError("unsafe local compiler prerequisite: " + str(live))
+                live.unlink(missing_ok=True)
         owners = {n: row["version"] + "/" + row["asset"] for n, row in selected.items()}
         index = {"schema": SCHEMA, "kind": kind, "shards": {owners[n]: row for n, row in selected.items()},
                  "targets": {n: dict(targets[n], shard=owners[n]) for n in selected}}
@@ -285,6 +330,127 @@ def install_compilers(root, modules, targets, remote, available, needed, install
         if restored != selected.keys():
             raise ValueError("incomplete report compiler prerequisites")
         installed.update((n, selected[n]["sha256"]) for n in restored)
+
+
+class PrebuiltMiss(Exception):
+    """Lake named only unavailable module facets in its required failures."""
+
+
+def prebuilt_misses(output):
+    header, marker, summary = output.rpartition("Some required targets logged failures:\n")
+    if not marker or not summary.endswith("error: build failed\n"):
+        return ()
+    names = summary.removesuffix("error: build failed\n").splitlines()
+    if not names or any(not re.fullmatch(r"- [A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*", line) for line in names):
+        return ()
+    names = [line[2:] for line in names]
+    diagnostics = re.findall(r"^✖ \[\d+/\d+\] Building ([\w.]+)\nerror: target is out-of-date and needs to be rebuilt$",
+                             header, re.MULTILINE)
+    if (sorted(diagnostics) != sorted(names) or header.count("error:") != len(names)
+            or header.count("✖") != len(names)):
+        return ()
+    return names
+
+
+def materialize(root, names, inputs):
+    # Run the pinned materializer in a child so its Lake subprocess diagnostics
+    # can be observed without redirecting this worker's progress heartbeat.
+    command = [sys.executable, "-B", str(Path(__file__).resolve()), "extract"]
+    request = json.dumps(dict(reports=sorted(names), inputs=sorted(inputs)))
+    with tempfile.TemporaryFile(mode="w+", encoding="utf-8") as log:
+        result = subprocess.run(command, cwd=root, text=True, input=request, stdout=log, stderr=subprocess.STDOUT)
+        size = log.tell()
+        log.seek(0)
+        shutil.copyfileobj(log, sys.stdout)
+        if result.returncode and size <= 2 * 1024**2:
+            log.seek(0)
+            if missing := prebuilt_misses(log.read()):
+                raise PrebuiltMiss(", ".join(missing))
+        result.check_returncode()
+
+
+def singleton_reports(archive, descriptor, names, mathlib, targets, source, directory):
+    """Stream a verified report shard into input-addressed singleton shards."""
+    if (set(names) != set(descriptor["members"]) or descriptor.get("artifact_kind") != "report"
+            or any(not valid_digest(targets[n]["key"]) for n in names)):
+        raise ValueError("cache export requires a complete verified report shard")
+    if len(names) == 1:
+        name, = names
+        target = directory / targets[name]["key"]
+        # The verified source and cache staging directories may be on different devices.
+        shutil.copyfile(archive, target)
+        yield dict(id=target.name, path=str(target), source=source, bytes=descriptor["bytes"], sha256=descriptor["sha256"])
+        return
+    with tarfile.open(archive, "r|gz") as bundle:
+        entries = iter(bundle)
+        header = next(entries, None)
+        if header is None or header.name != MANIFEST:
+            raise ValueError("missing verified report manifest")
+        manifest = json.load(bundle.extractfile(header))
+        if set(manifest) != set(names):
+            raise ValueError("verified report manifest differs from its descriptor")
+        for name, row in manifest.items():
+            fingerprint = shard_fingerprint(mathlib, targets, [name], "report")
+            target = directory / targets[name]["key"]
+            with target.open("wb") as raw, gzip.GzipFile(
+                filename=fingerprint, fileobj=raw, mode="wb", compresslevel=1, mtime=0,
+            ) as zipped, tarfile.open(fileobj=zipped, mode="w") as single:
+                data = json.dumps({name: row}, separators=(",", ":")).encode()
+                member = tarfile.TarInfo(MANIFEST)
+                member.size = len(data)
+                single.addfile(member, io.BytesIO(data))
+                zipped.flush()
+                for path in row["paths"]:
+                    member = next(entries, None)
+                    if member is None or member.name != path or not member.isfile():
+                        raise ValueError("verified report archive differs from pack_shard member order")
+                    with bundle.extractfile(member) as payload:
+                        single.addfile(member, payload)
+                zipped.flush()
+            with target.open("rb") as raw:
+                sha = hashlib.file_digest(raw, "sha256").hexdigest()
+            yield dict(id=target.name, path=str(target), source=source, bytes=target.stat().st_size, sha256=sha)
+
+
+@contextmanager
+def report_cache_batch(plan, targets):
+    bridge = os.environ.get("LEAN_REPORT_CACHE_BRIDGE")
+    if not bridge:
+        yield None
+        return
+    source = TAG.fullmatch(plan["version"])[1]
+    with tempfile.TemporaryDirectory(prefix="report-cache-") as temp:
+        directory = Path(temp)
+        rows = []
+
+        def flush():
+            if not rows:
+                return
+            request = directory / "uploads.json"
+            try:
+                request.write_text(json.dumps(rows))
+                subprocess.run(["node", bridge, "put", str(request)], check=True, timeout=180)
+            except (OSError, subprocess.SubprocessError) as error:
+                print(f"Report Actions Cache upload unavailable: {error}", file=sys.stderr, flush=True)
+            finally:
+                for row in rows:
+                    Path(row["path"]).unlink(missing_ok=True)
+                rows.clear()
+
+        def verified(group, archive, descriptor, names):
+            try:
+                for row in singleton_reports(archive, descriptor, names, plan["mathlib"], targets, source, directory):
+                    rows.append(row)
+                    if len(rows) == REPORTS_PER_BUILD:
+                        flush()
+                flush()
+            except REPORT_READ_ERRORS as error:
+                print(f"Report Actions Cache export unavailable for {group}: {error}", file=sys.stderr, flush=True)
+
+        try:
+            yield verified
+        finally:
+            flush()
 
 
 def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, progress=None):
@@ -297,12 +463,14 @@ def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, p
         print(f"Previous reports unavailable: {error}", file=sys.stderr, flush=True)
     pending = reports - restored
     if pending:
-        materialize(root, sorted(pending), {n for report in pending for n in inputs[report]}, prebuilt=True)
-    with tempfile.TemporaryDirectory(prefix="report-progress-") as directory:
+        materialize(root, sorted(pending), {n for report in pending for n in inputs[report]})
+    with tempfile.TemporaryDirectory(prefix="report-progress-") as directory, report_cache_batch(plan, targets) as cache:
         for group in groups:
             shard = plan["shards"][group]
             path = Path(directory) / shard["asset"]
             archive = pack_shard(root, modules, shard["members"], path, shard["fingerprint"], kind="report")
+            if cache:
+                cache(group, path, archive, shard["members"])
             try:
                 saved = remote.save(plan, group, path, dict(shard, **archive, version=plan["version"]))
             except ValueError as error:
@@ -321,6 +489,65 @@ def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, p
             if progress:
                 progress.settled(conflict=False)
             path.unlink()
+
+
+def publish_ready(root, modules, targets, remote, plan, batch, inputs, base, progress):
+    try:
+        publish_groups(root, modules, targets, remote, plan, batch, inputs, base, progress)
+        return {}
+    except PrebuiltMiss:
+        pass
+    # Confirm each group's own no-build miss on a fresh Lake invocation. A
+    # sibling can then publish even when one compiler facet is unavailable.
+    misses = {}
+    for group in batch:
+        try:
+            publish_groups(root, modules, targets, remote, plan, [group], inputs, base, progress)
+        except PrebuiltMiss as error:
+            print(f"Early report {group} waiting for a changed compiler archive. "
+                  f"Lake requires a rebuilt compiler input: {error}", flush=True)
+            progress.deferred_input()
+            misses[group] = str(error)
+    return misses
+
+
+class CacheReportShards(Remote):
+    """Export source-verified reports as the source-pinned final worker packs them."""
+
+    def save(self, plan, group, path, row):
+        with report_cache_batch(plan, plan["targets"]) as cache:
+            if cache:
+                cache(group, path, row, row["members"])
+        return super().save(plan, group, path, row)
+
+
+def cache_final_lane(root, plan, lane):
+    from restore_report_progress import verified_reports
+    publisher("report")
+    source = checkout(root)
+    if (plan.get("kind") != "report" or plan["source"] != source
+            or plan["version"] != "lean-modules-" + source + "-report"
+            or publication_mathlib(root) != (plan["mathlib"], plan["mathlib_version"])
+            or not 0 <= lane < len(plan["lanes"])):
+        raise ValueError("final report cache lane differs from its pinned checkout")
+    remote = CacheReportShards(root, kind="report", lane=lane, lanes=len(plan["lanes"]))
+    groups = plan["lanes"][lane]
+    scoped = dict(plan, source_only=True, shards={g: plan["shards"][g] for g in groups})
+    members = {g: scoped["shards"][g]["members"] for g in groups}
+    wanted = {name for names in members.values() for name in names}
+    if wanted:
+        try:
+            modules, targets = checkout_targets(root, kind="report", requested=sorted(wanted))
+            if any(targets[n]["key"] != plan["targets"][n]["key"] for n in wanted):
+                raise ValueError("final report cache inputs differ from the pinned checkout")
+            with report_cache_batch(plan, targets) as cache:
+                if cache:
+                    verified_reports(root, remote, scoped, modules, members, verified_shard=cache)
+        except REPORT_READ_ERRORS as error:
+            print(f"Existing report cache entries unavailable: {error}", file=sys.stderr, flush=True)
+    result = publication_work(root, plan, lane, remote, Path(os.environ["RUNNER_TEMP"]) / "module-worker",
+                              compiler_remote=Remote(root))
+    print(json.dumps(result), flush=True)
 
 
 def build_batches(ready, members, *, first):
@@ -358,7 +585,7 @@ class ReportProgress:
     def __init__(self, lane, total):
         self.lane = lane
         self.total = total
-        self.published = self.recovered = self.conflicts = 0
+        self.published = self.recovered = self.conflicts = self.input_misses = 0
         self.ready = None
         self.last_log = float("-inf")
         self.lock = threading.Lock()
@@ -373,22 +600,23 @@ class ReportProgress:
             fraction = self.published * 1000 // self.total if self.total else 0
             filled = fraction * 20 // 1000
             bar = "#" * filled + "-" * (20 - filled)
-            waiting = self.total - self.published - self.conflicts
+            waiting = self.total - self.published - self.conflicts - self.input_misses
             readiness = (f"ready {self.ready} | waiting for inputs {waiting - self.ready}" if self.ready is not None
                          else f"readiness unchecked {waiting}")
             line = (f"Early report lane {self.lane} {phase} | verified published groups [{bar}] "
                     f"{self.published}/{self.total} ({fraction / 10:.1f}%) | recovered {self.recovered} | "
-                    f"{readiness} | deferred conflicts {self.conflicts}")
+                    f"{readiness} | deferred conflicts {self.conflicts} | deferred compiler inputs {self.input_misses}")
             print(line, flush=True)
             if final and (summary := os.environ.get("GITHUB_STEP_SUMMARY")):
                 with Path(summary).open("a") as out:
                     print(f"### Early report lane {self.lane}\n\n```text\n{line}\n```", file=out)
 
-    def inventory(self, *, recovered=None, ready=None):
+    def inventory(self, *, recovered=None, ready=None, input_misses=0):
         with self.lock:
             if recovered is not None:
                 self.recovered = self.published = recovered
             self.ready = ready
+            self.input_misses = input_misses
 
     def settled(self, *, conflict):
         with self.lock:
@@ -398,29 +626,36 @@ class ReportProgress:
             else:
                 self.published += 1
 
+    def deferred_input(self):
+        with self.lock:
+            self.ready -= 1
+            self.input_misses += 1
+
     def heartbeat(self):
         while not self.stop.wait(60):
             self.emit()
 
 
-def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote):
+def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, *, lanes=None):
     publisher("report")
-    if not 0 <= lane < len(layout["lanes"]):
+    lanes = layout["lanes"] if lanes is None else lanes
+    check_lanes(layout["groups"], lanes)
+    if not 0 <= lane < len(lanes):
         raise ValueError("worker lane is outside the report progress plan")
-    progress = ReportProgress(lane, len(layout["lanes"][lane]))
+    progress = ReportProgress(lane, len(lanes[lane]))
     progress.emit("starting")
     heartbeat = threading.Thread(target=progress.heartbeat, daemon=True)
     heartbeat.start()
     phase = "failed"
     try:
-        phase = run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, progress)
+        phase = run_lane(root, layout, compiler_plan, lanes[lane], parent_run, parent_attempt, remote, compiler_remote, progress)
     finally:
         progress.stop.set()
         heartbeat.join()
         progress.emit(phase, final=True)
 
 
-def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, progress):
+def run_lane(root, layout, compiler_plan, groups, parent_run, parent_attempt, remote, compiler_remote, progress):
     next_check = time.monotonic() + POLL_SECONDS
     terminal = compiler_status(compiler_remote, compiler_plan, parent_run, parent_attempt)
     if terminal in ("success", "published"):
@@ -430,10 +665,11 @@ def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remo
     version = remote.version(layout["source"])
     if remote.publication_layout(version, LAYOUT) != layout:
         raise ValueError("worker layout differs from the primary report Release")
-    plan = partial_plan(layout, version, layout["lanes"][lane])
+    plan = partial_plan(layout, version, groups)
     from restore_report_progress import verified_reports
     members = {group: set(shard["members"]) for group, shard in plan["shards"].items()}
-    verified = verified_reports(root, remote, plan, modules, members)
+    with report_cache_batch(plan, targets) as cache:
+        verified = verified_reports(root, remote, plan, modules, members, **({"verified_shard": cache} if cache else {}))
     pending = {group for group, names in members.items() if not names <= verified}
     progress.inventory(recovered=len(members) - len(pending))
     if not pending:
@@ -453,6 +689,7 @@ def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remo
     if base is not None and base["mathlib"] != plan["mathlib"]:
         base = None
     installed = {}
+    blocked = {}
     first = True
     while pending:
         if time.monotonic() >= next_check:
@@ -468,15 +705,20 @@ def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remo
             # A concurrent rerun must not supply inputs to this final pass.
             if parent_state(compiler_remote, parent_run, parent_attempt) != terminal:
                 raise ValueError("compiler attempt changed during the final report inventory")
-        ready = sorted(g for g in pending if scopes[g] <= available.keys())
-        progress.inventory(ready=len(ready))
+        for group, (snapshot, _) in list(blocked.items()):
+            if scopes[group] <= available.keys() and any(available[n]["sha256"] != sha for n, sha in snapshot.items()):
+                del blocked[group]
+        ready = sorted(g for g in pending - blocked.keys() if scopes[g] <= available.keys())
+        progress.inventory(ready=len(ready), input_misses=len(blocked))
         progress.emit()
         next_poll = time.monotonic() + POLL_SECONDS
         for batch in build_batches(ready, members, first=first):
             needed = set().union(*(scopes[g] for g in batch))
             install_compilers(root, modules, targets, compiler_remote, available, needed, installed)
-            publish_groups(root, modules, targets, remote, plan, batch, inputs, base, progress)
-            pending.difference_update(batch)
+            misses = publish_ready(root, modules, targets, remote, plan, batch, inputs, base, progress)
+            for group, reason in misses.items():
+                blocked[group] = ({n: available[n]["sha256"] for n in scopes[group]}, reason)
+            pending.difference_update(set(batch) - misses.keys())
             progress.emit("first batch" if first else "progress", force=first)
             first = False
             if terminal is None and time.monotonic() >= next_poll:
@@ -485,19 +727,25 @@ def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remo
             print(f"Compiler attempt {parent_run}/{parent_attempt} {terminal}. "
                   f"{len(pending)} pending groups in {version}/{LAYOUT}.", flush=True)
             for group in sorted(pending):
+                if group in blocked:
+                    print(f"{group}: compiler input still requires a rebuild: {blocked[group][1]}", flush=True)
+                    continue
                 missing = sorted(scopes[group] - available.keys())
                 print(f"{group}: {len(missing)} missing compiler prerequisites"
                       + (" including " + ", ".join(missing[:5]) if missing else " (ready to retry)"), flush=True)
             return f"compiler {terminal}"
         if ready:
             continue
-        time.sleep(min(POLL_SECONDS, host.remaining(compiler_remote.deadline)))
-    return "deferred to final publication" if progress.conflicts else "complete"
+        # Spread idle polls and cap their aggregate rate as the matrix widens.
+        delay = max(POLL_SECONDS, remote.lanes * 3) + (remote.lane or 0) % 17
+        time.sleep(min(delay, host.remaining(compiler_remote.deadline)))
+    return "deferred to final publication" if progress.conflicts or progress.input_misses else "complete"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("extract", help="invoke the source-pinned prebuilt report materializer")
     planning = commands.add_parser("prepare")
     planning.add_argument("--source", required=True)
     planning.add_argument("--workers", type=int, required=True)
@@ -507,13 +755,27 @@ def main():
     worker.add_argument("--lane", type=int, required=True)
     worker.add_argument("--parent-run", type=int, required=True)
     worker.add_argument("--parent-attempt", type=int, required=True)
+    final = commands.add_parser("cache-final-lane")
+    final.add_argument("--plan", type=Path, required=True)
+    final.add_argument("--lane", type=int, required=True)
     for command in (planning, worker):
         command.add_argument("--compiler-plan", type=Path, required=True)
     args = parser.parse_args()
+    if args.command == "cache-final-lane":
+        cache_final_lane(ROOT, read(args.plan), args.lane)
+        return
+    if args.command == "extract":
+        from lean_generation_facets import materialize as pinned_materialize
+        request = json.load(sys.stdin)
+        try:
+            pinned_materialize(Path.cwd(), request["reports"], set(request["inputs"]), prebuilt=True)
+        except subprocess.CalledProcessError as error:
+            raise SystemExit(error.returncode)
+        return
     compiler_plan = read(args.compiler_plan)
     if args.command == "prepare":
         layout = prepare(ROOT, args.source, compiler_plan, args.workers, Remote(ROOT, kind="report"),
-                         int(os.environ["PARENT_RUN"]), int(os.environ["PARENT_ATTEMPT"]))
+                         int(os.environ["PARENT_RUN"]), int(os.environ["PARENT_ATTEMPT"]), compiler_remote=Remote(ROOT))
         write(args.output, layout)
         if output := os.environ.get("GITHUB_OUTPUT"):
             matrix = {"include": [{"lane": lane} for lane in range(len(layout["lanes"]))]}
@@ -521,11 +783,18 @@ def main():
                 print("matrix=" + json.dumps(matrix, separators=(",", ":")), file=stream)
                 print("has_work=" + str(bool(matrix["include"])).lower(), file=stream)
     else:
-        layout = read(args.plan)
+        execution = read(args.plan)
         if args.parent_run < 1 or args.parent_attempt < 1:
             parser.error("parent run and attempt must be positive")
-        remote = Remote(ROOT, kind="report", lane=args.lane, lanes=len(layout["lanes"]))
-        work(ROOT, layout, compiler_plan, args.lane, args.parent_run, args.parent_attempt, remote, Remote(ROOT))
+        layout = execution.get("layout", execution)
+        lanes = execution["lanes"]
+        compiler_remote = Remote(ROOT)
+        if "layout" in execution:
+            if execution["parent"] != {"run": args.parent_run, "attempt": args.parent_attempt}:
+                raise ValueError("report worker assignment belongs to another compiler attempt")
+            compiler_remote.assembly_origins.update(execution["compiler_origins"])
+        remote = Remote(ROOT, kind="report", lane=args.lane, lanes=len(lanes))
+        work(ROOT, layout, compiler_plan, args.lane, args.parent_run, args.parent_attempt, remote, compiler_remote, lanes=lanes)
 
 
 if __name__ == "__main__":

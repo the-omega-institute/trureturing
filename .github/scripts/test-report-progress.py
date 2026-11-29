@@ -138,11 +138,27 @@ class ProgressTest(unittest.TestCase):
                 "--compiler-plan", str(compiler_path), "--output", str(plan_path)]
         with (patch.object(sys, "argv", args), patch.object(progress, "ROOT", self.root),
               patch.object(progress, "Remote", return_value=self.remote),
+              patch.object(progress, "current_compilers", return_value={}),
               patch.dict(progress.os.environ, {"GITHUB_OUTPUT": str(output), "PARENT_RUN": "123", "PARENT_ATTEMPT": "2"})):
             progress.main()
-        self.assertEqual(progress.read(plan_path), self.prepare(2))
+        execution = progress.read(plan_path)
+        self.assertEqual(execution["layout"], self.prepare(2))
+        self.assertEqual(execution["parent"], {"run": 123, "attempt": 2})
         self.assertEqual(output.read_text().splitlines(), ['matrix={"include":[{"lane":0},{"lane":1}]}',
                                                           "has_work=true"])
+
+    def test_64_lane_activation_resumes_old_eight_lane_layout_once_per_group(self):
+        groups = {str(n): {"members": {f"D5.M{n}": "key"}} for n in range(200)}
+        ready = set(list(groups)[:23])
+        durable_lanes = progress.assign_groups(groups, set(), 8)
+        lanes = progress.assign_groups(groups, ready, 64)
+        self.assertEqual(len(lanes), 64)
+        self.assertTrue(all(lanes))
+        self.assertEqual(sum(bool(set(lane) & ready) for lane in lanes), 23)
+        progress.check_lanes(groups, lanes)
+        progress.check_lanes(groups, durable_lanes)
+        self.assertLessEqual(max(map(len, lanes)) - min(map(len, lanes)), 1)
+        self.assertEqual(len(progress.assign_groups(dict(list(groups.items())[:3]), set(), 64)), 3)
 
     def test_stale_compiler_input_prevents_release_creation(self):
         self.compiler["targets"]["D5.B"]["key"] = "7" * 64
@@ -172,8 +188,7 @@ class ProgressTest(unittest.TestCase):
         )
         built = {}
 
-        def extract(root, names, inputs, *, prebuilt):
-            self.assertTrue(prebuilt)
+        def extract(root, names, inputs):
             built.update({name: set(inputs) for name in names})
             for name in names:
                 for path in report_paths(name):
@@ -322,6 +337,27 @@ class ProgressTest(unittest.TestCase):
               self.assertRaisesRegex(ValueError, "incomplete report compiler prerequisites")):
             progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, {})
 
+    def test_changed_compiler_digest_replaces_only_the_selected_local_outputs(self):
+        row = dict(self.compiler["shards"]["D5.A"], version=self.compiler["version"], sha256="e" * 64)
+        installed = {"D5.A": "0" * 64}
+        destination = self.root / progress.PROJECT_BUILD
+        previous = destination / "lib/lean/D5/A.olean"
+        sibling = destination / "lib/lean/D5/B.olean"
+        previous.parent.mkdir(parents=True)
+        previous.write_bytes(b"previous")
+        sibling.write_bytes(b"sibling")
+
+        def restore(*_):
+            self.assertFalse(previous.exists())
+            previous.write_bytes(b"replacement")
+            return {"D5.A"}
+
+        with patch.object(progress, "restore_artifacts", side_effect=restore):
+            progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, installed)
+        self.assertEqual(installed, {"D5.A": row["sha256"]})
+        self.assertEqual(previous.read_bytes(), b"replacement")
+        self.assertEqual(sibling.read_bytes(), b"sibling")
+
     def test_canonical_publication_takes_over_between_ready_batches(self):
         layout = self.prepare(1)
         for terminal, index in (("success", None), (None, self.compiler)):
@@ -386,6 +422,64 @@ class ProgressTest(unittest.TestCase):
         extract.assert_not_called()
         self.assertEqual(self.remote.partials(plan).keys(), {group})
 
+    def test_only_module_no_build_misses_can_be_deferred(self):
+        header = "✖ [2/298] Building OmegaBuild.Commands\nerror: target is out-of-date and needs to be rebuilt\n"
+        summary = "Some required targets logged failures:\n- OmegaBuild.Commands\nerror: build failed\n"
+
+        def run(command, *, cwd, **kwargs):
+            self.assertEqual(cwd, self.root)
+            self.assertEqual(command[-1], "extract")
+            self.assertEqual(json.loads(kwargs["input"]), dict(reports=["D5.A"], inputs=["Reg.Claim"]))
+            kwargs["stdout"].write(output)
+            return progress.subprocess.CompletedProcess(command, 1)
+
+        for output, error in [(header + summary, progress.PrebuiltMiss),
+                              (header + "error: invalid provenance\n" + summary, progress.subprocess.CalledProcessError),
+                              (header + summary.replace("OmegaBuild.Commands", "D5.A"), progress.subprocess.CalledProcessError),
+                              ("build error\n", progress.subprocess.CalledProcessError)]:
+            with (self.subTest(output=output), patch.object(progress.subprocess, "run", side_effect=run),
+                  redirect_stdout(io.StringIO()), self.assertRaises(error)):
+                progress.materialize(self.root, ["D5.A"], {"Reg.Claim"})
+
+    def test_isolated_repeated_no_build_miss_leaves_its_sibling_ready(self):
+        tracker = progress.ReportProgress(0, 2)
+        tracker.inventory(ready=2)
+        calls = []
+        def publish(*args):
+            groups = list(args[5])
+            calls.append(groups)
+            if "blocked" in groups:
+                raise progress.PrebuiltMiss("D5.Parent")
+            tracker.settled(conflict=False)
+
+        with patch.object(progress, "publish_groups", side_effect=publish):
+            progress.publish_ready(self.root, {}, {}, self.remote, {}, ["blocked", "ready"], {}, None, tracker)
+        self.assertEqual(calls, [["blocked", "ready"], ["blocked"], ["ready"]])
+        self.assertEqual((tracker.published, tracker.input_misses, tracker.ready), (1, 1, 0))
+
+    def test_wait_for_new_archive_before_retrying_prebuilt_input(self):
+        layout = self.prepare(1)
+        old = {n: {"sha256": "a" * 64} for n in self.targets}
+        new = dict(old, **{"D5.A": {"sha256": "b" * 64}})
+        compiler = Mock()
+        compiler.deadline = None
+        compiler.confirmed.return_value = {}
+        calls = []
+        def publish(*args):
+            group, = args[5]
+            calls.append(group)
+            if group == "D5.A-early-1" and len(calls) <= 2:
+                raise progress.PrebuiltMiss("D5.A")
+            args[-1].settled(conflict=False)
+        with (patch.object(progress, "compiler_status", return_value=None),
+              patch.object(progress, "current_compilers", side_effect=[old, old, new]) as inventory,
+              patch.object(progress, "install_compilers"), patch.object(progress, "publish_groups", side_effect=publish),
+              patch.object(progress.time, "sleep") as pause):
+            progress.work(self.root, layout, self.compiler, 0, 123, 2, self.remote, compiler)
+        self.assertEqual(calls, ["D5.A-early-1", "D5.A-early-1", "D5.B-early-1", "D5.A-early-1"])
+        self.assertEqual(inventory.call_count, 3)
+        pause.assert_called_once()
+
     def test_conflicting_early_asset_leaves_other_ready_groups_publishable(self):
         layout = self.prepare(1)
         version = self.remote.version(self.source)
@@ -446,6 +540,30 @@ class ProgressTest(unittest.TestCase):
         self.assertIn("[########------------] 4/10 (40.0%) | recovered 3 | ready 3 | "
                       "waiting for inputs 2 | deferred conflicts 1", lines[-1])
         self.assertIn(lines[-1], summary.read_text())
+
+
+    def test_cache_singletons_match_separately_packed_verified_report_shards(self):
+        names = ["D5.A", "D5.B"]
+        files = {name: set(report_paths(name)) for name in names}
+        for paths in files.values():
+            for path in paths:
+                file = self.root / progress.PROJECT_BUILD / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(str(path).encode())
+        group = self.root / "group.tar.gz"
+        with patch("lean_module_shards.checked_shard_files", return_value=(files, {})):
+            fingerprint = progress.shard_fingerprint(self.mathlib, self.targets, names, "report")
+            descriptor = progress.pack_shard(self.root, self.modules, names, group, fingerprint, kind="report")
+            rows = list(progress.singleton_reports(group, descriptor, names, self.mathlib, self.targets,
+                                                   self.source, self.root))
+            self.assertEqual(len(rows), 2)
+            for name, row in zip(names, rows, strict=True):
+                fingerprint = progress.shard_fingerprint(self.mathlib, self.targets, [name], "report")
+                reference = self.root / "reference.gz"
+                expected = progress.pack_shard(self.root, self.modules, [name], reference, fingerprint, kind="report")
+                self.assertEqual((row["id"], row["source"]), (self.targets[name]["key"], self.source))
+                self.assertEqual((row["bytes"], row["sha256"]), (expected["bytes"], expected["sha256"]))
+                self.assertEqual(Path(row["path"]).read_bytes(), reference.read_bytes())
 
 
 if __name__ == "__main__":
