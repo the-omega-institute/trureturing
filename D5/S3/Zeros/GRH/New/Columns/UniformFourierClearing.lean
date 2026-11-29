@@ -11,8 +11,9 @@
 -- Apache 2.0 notices: docs/reports/third-party/grh-lean/.
 import D5.S3.Zeros.GRH.New.Seesaw.LiftCharacters
 
+/-! A uniform scalar controls the diagonal N-adic weights and every Fourier iterate. -/
+
 set_option autoImplicit false
-set_option maxHeartbeats 4000000
 
 noncomputable section
 
@@ -21,6 +22,7 @@ open Finset Fintype Gf IsSplitLevel Matrix NeZero Valued WithZero Equiv
 variable {P} (D : Data P) [PadicPlace D.N]
   [l : IsSplitLevel D.nonInducedPlaces D.N]
 
+set_option maxHeartbeats 4000000 in
 /-- Each stage-zero diagonal weight is cleared by the same scalar N^(fa). -/
 lemma Data.weylGauge_pow_le_diagN (S : Finset (FinPlace D.E))
     (g : Gf D.E (D.X 0)) (ξ : WeylIndex (D.X 0) D.κ → ℂ) :
@@ -57,12 +59,13 @@ lemma Data.weylGauge_pow_le_diagN (S : Finset (FinPlace D.E))
         calc
           _ = ∏ τ : D.Φ, (D.N : ℂ_[D.N]) ^
               (if star (D.inducedPlace τ) ∈ S then tableauWeight i τ (.inr ()) else 0) := by
-            apply prod_congr rfl
+            apply Finset.prod_congr rfl
             intro τ _
             split_ifs <;> simp_all
-          _ = _ := by simp [e, prod_pow_eq_pow_sum]
+          _ = _ := Finset.prod_pow_eq_pow_sum _ _ _
       simpa [weylRep, Data.lastEntry, Data.adeleExtension_map_diagN,
-        schur_diagonal, Fintype.prod_sum_type] using congrArg Matrix.diagonal (funext hp)
+        schur_diagonal, Fintype.prod_sum_type, apply_ite]
+        using congrArg Matrix.diagonal (funext hp)
     let A : D.Φ → GL (D.X 0) ℂ_[D.N] := fun τ ↦
       .map (adeleExtension (weightEmbedding ιₚ τ)) (l.embedGL (diagN (D.InitIndex 0) S)).1
     let B : D.Φ → GL (D.X 0) ℂ_[D.N] := fun τ ↦
@@ -90,6 +93,7 @@ lemma Data.weylGauge_pow_le_diagN (S : Finset (FinPlace D.E))
       simp [mulVec_diagonal, norm_mul]
     _ ≤ _ := norm_le_pi_norm _ i
 
+set_option maxHeartbeats 4000000 in
 /-- Uniform clearing of every power of the actual unnormalized Fourier operator. -/
 lemma Data.pow_smul_fourierOp_pow_mem_integralFormsAt (j : ℕ) {φ : D.Stage 0}
     (hφ : φ ∈ integralFormsAt D.Column 1) :
@@ -117,10 +121,19 @@ lemma Data.pow_smul_fourierOp_pow_mem_integralFormsAt (j : ℕ) {φ : D.Stage 0}
     · intros
       erw [weylGauge_smul, P.norm_map_psi₀,
         ← weylGauge_mul _ (mem_integralAbove_of_inclGL_eq (l.atPlaces_embedGL _).symm)]
-      simpa [Data.conjEmbedGL, ← mul_assoc] using h.2 (g / D.diagPointN 0)
+      simpa [Data.conjEmbedGL, ← mul_assoc] using! h.2 (g / D.diagPointN 0)
   induction j with
   | zero =>
-      simpa [Data.diagPointN] using clear (S := D.piPlaces) (by simpa [Data.diagPointN] using hφ)
+      have h0 : (D.N : ℂ) ^ (D.f * D.a) • φ ∈
+          integralFormsAt D.Column (D.diagPointN 0) := by
+        apply clear (S := D.piPlaces) (ψ := φ)
+        simpa only [Data.diagPointN, mul_inv_cancel] using! hφ
+      simpa only [Nat.zero_add, one_mul, pow_zero, Module.End.one_apply] using! h0
   | succ j ih =>
-      convert step ih using 1 <;>
-        simp [pow_succ', Nat.add_mul, pow_add, mul_smul, map_smul, mul_comm, mul_left_comm]
+      have hexp : (j + 1 + 1) * (D.f * D.a) =
+          D.f * D.a + (j + 1) * (D.f * D.a) := by
+        simp only [Nat.add_mul, one_mul]
+        omega
+      rw [hexp, pow_add, mul_smul,
+        pow_succ' (fourierOp (D.nonInducedRep 0)) j, Module.End.mul_apply]
+      simpa only [map_smul] using! (step ih)
