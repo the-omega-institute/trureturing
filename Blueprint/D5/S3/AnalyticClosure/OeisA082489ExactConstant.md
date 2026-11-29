@@ -4,9 +4,9 @@
 
 The exact positive leading constant of the five-factor binomial sum OEIS A082489.
 
-**Definition 1.1 (Five binomial factors).**
+**Definition 1.1 (a).**
 
-$$\operatorname{a}\left(n\right)=\sum_{k=0}^{n}\prod_{j=0}^{4}\operatorname{choose}\left(n+jk, k\right)$$
+$$\forall n \in \mathbb{N},\; \operatorname{a}\left(n\right) = \sum_{k=0}^{n}\prod_{j=0}^{4}\operatorname{Nat.choose}\left(n + j \cdot k, k\right)$$
 
 *Formalization.* `D5/S3/AnalyticClosure/OeisA082489ExactConstant.a` (`✓ std3`).
 
@@ -16,9 +16,9 @@ $$\operatorname{a}\left(n\right)=\sum_{k=0}^{n}\prod_{j=0}^{4}\operatorname{choo
 
 The sum includes both endpoints for every natural n, including n = 0. The five upper arguments are n, n+k, n+2k, n+3k, and n+4k.
 
-**Definition 1.2 (Growth polynomial).**
+**Definition 1.2 (growthPolynomial).**
 
-Lean statement: `D5/S3/AnalyticClosure/OeisA082489ExactConstant.growthPolynomial`
+$$\forall d \in \mathbb{R},\; \operatorname{growthPolynomial}\left(d\right) = (d - 1)^{5} - 3125 \cdot d^{4}$$
 
 *Formalization.* `D5/S3/AnalyticClosure/OeisA082489ExactConstant.growthPolynomial` (`✓ std3`).
 
@@ -26,11 +26,11 @@ Lean statement: `D5/S3/AnalyticClosure/OeisA082489ExactConstant.growthPolynomial
 
 *Commentary.*
 
-P(d) = (d - 1)^5 - 3125 d^4.
+The OEIS entry writes the growth equation in expanded form.
 
-**Definition 1.3 (Polynomial under the square root).**
+**Definition 1.3 (constantPolynomial).**
 
-Lean statement: `D5/S3/AnalyticClosure/OeisA082489ExactConstant.constantPolynomial`
+$$\forall d \in \mathbb{R},\; \operatorname{constantPolynomial}\left(d\right) = -72 \cdot d^{4} + 225344 \cdot d^{3} + 49360 \cdot d^{2} + 561 \cdot d - 193$$
 
 *Formalization.* `D5/S3/AnalyticClosure/OeisA082489ExactConstant.constantPolynomial` (`✓ std3`).
 
@@ -38,11 +38,11 @@ Lean statement: `D5/S3/AnalyticClosure/OeisA082489ExactConstant.constantPolynomi
 
 *Commentary.*
 
-Q(d) = -72 d^4 + 225344 d^3 + 49360 d^2 + 561 d - 193.
+The coefficients come from Le Duy Phuc's exact-constant conjecture.
 
-**Definition 1.4 (Leading constant).**
+**Definition 1.4 (quotedConstant).**
 
-$$\operatorname{C}\left(d\right)=\frac{\sqrt{\frac{\operatorname{Q}\left(d\right)}{\pi^{4}}}}{100}$$
+$$\forall d \in \mathbb{R},\; \operatorname{quotedConstant}\left(d\right) = \frac{\sqrt{\frac{\operatorname{constantPolynomial}\left(d\right)}{\pi^{4}}}}{100}$$
 
 *Formalization.* `D5/S3/AnalyticClosure/OeisA082489ExactConstant.quotedConstant` (`✓ std3`).
 
@@ -52,9 +52,9 @@ $$\operatorname{C}\left(d\right)=\frac{\sqrt{\frac{\operatorname{Q}\left(d\right
 
 The square root is the nonnegative real square root.
 
-**Theorem 1.5 (Unique growth root and exact full limit).**
+**Theorem 1.5 (result).**
 
-$$(\exists! d\in\mathbb{R}, 1<d \land \operatorname{P}\left(d\right)=0) \land (\forall d\in\mathbb{R}, (1<d \land \operatorname{P}\left(d\right)=0) \implies (0<\operatorname{C}\left(d\right) \land \lim_{n\to\infty, n\in\mathbb{N}}\frac{n^{2}\operatorname{a}\left(n\right)}{d^{n}}=\operatorname{C}\left(d\right)))$$
+$$(\exists! d: \mathbb{R}, 1<d \land \operatorname{growthPolynomial}\left(d\right) = 0) \land (\forall d \in \mathbb{R},\; 1<d \implies \operatorname{growthPolynomial}\left(d\right) = 0 \implies (0<\operatorname{quotedConstant}\left(d\right) \land \lim_{n\in\mathbb{N}, n\to\infty}\frac{(n: \mathbb{R})^{2} \cdot (\operatorname{a}\left(n\right): \mathbb{R})}{d^{n}} = \operatorname{quotedConstant}\left(d\right)))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/AnalyticClosure/OeisA082489ExactConstant.result` (`✓ std3`). ∎
 
@@ -64,7 +64,7 @@ $$(\exists! d\in\mathbb{R}, 1<d \land \operatorname{P}\left(d\right)=0) \land (\
 
 *Commentary.*
 
-There is exactly one real d > 1 with P(d) = 0. For every such d, C(d) is strictly positive and the displayed limit holds through the natural numbers. The sum is natural-valued and cast to the reals before multiplication and division in the limit.
+There is exactly one real d > 1 with growthPolynomial(d) = 0. For every such d, quotedConstant(d) is strictly positive and the limit holds through the natural numbers.
 
 Set x = (d-1)/(d+4) and u_j = 1+jx. The binomial masses use sample sizes n+jk and probabilities x/u_j. The five probability weights telescope to d raised to -n. In the central window |k-nx| <= n^(7/12), each mass has a uniform relative Gaussian estimate and the variance and exponent corrections tend to zero. Outside that window the first mass bounds the product. The Gaussian lattice sum gives the leading constant, and the growth equation identifies its positive square root branch.
 

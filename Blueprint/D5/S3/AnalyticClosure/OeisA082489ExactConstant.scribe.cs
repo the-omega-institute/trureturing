@@ -17,7 +17,7 @@ internal sealed class OeisA082489ExactConstantDocument : IScribeDocumentDefiniti
             Describe.Lean(
                 DescribeId.Create("a082489-sequence"),
                 DeclarationHandle.Create(Prefix + "a"),
-                H("Five binomial factors"),
+                H("a"),
                 StatementSource.FromAuthor(Disp(SequenceFormula())),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text(
@@ -27,42 +27,37 @@ internal sealed class OeisA082489ExactConstantDocument : IScribeDocumentDefiniti
             Describe.Lean(
                 DescribeId.Create("a082489-growth-polynomial"),
                 DeclarationHandle.Create(Prefix + "growthPolynomial"),
-                H("Growth polynomial"),
-                StatementSource.WithoutFormula(),
+                H("growthPolynomial"),
+                StatementSource.FromAuthor(Disp(GrowthPolynomialFormula())),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("P(d) = (d - 1)^5 - 3125 d^4."))),
+                Blocks(Paragraph(Text("The OEIS entry writes the growth equation in expanded form."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("a082489-constant-polynomial"),
                 DeclarationHandle.Create(Prefix + "constantPolynomial"),
-                H("Polynomial under the square root"),
-                StatementSource.WithoutFormula(),
+                H("constantPolynomial"),
+                StatementSource.FromAuthor(Disp(ConstantPolynomialFormula())),
                 AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("Q(d) = -72 d^4 + 225344 d^3 + 49360 d^2 + 561 d - 193."))),
+                Blocks(Paragraph(Text("The coefficients come from Le Duy Phuc's exact-constant conjecture."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("a082489-quoted-constant"),
                 DeclarationHandle.Create(Prefix + "quotedConstant"),
-                H("Leading constant"),
-                StatementSource.FromAuthor(Disp(Seq(
-                    Call("C", F.Id("d")), Eq, new Formula.Fraction(Seq(Sqrt, Grp(
-                        new Formula.Fraction(Call("Q", F.Id("d")), new Formula.Power(Pi, D(4))))),
-                        D(1, 0, 0))))),
+                H("quotedConstant"),
+                StatementSource.FromAuthor(Disp(QuotedConstantFormula())),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("The square root is the nonnegative real square root."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("a082489-exact-limit"),
                 DeclarationHandle.Create(Prefix + "result"),
-                H("Unique growth root and exact full limit"),
+                H("result"),
                 StatementSource.FromAuthor(Disp(ResultFormula())),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
-                        "There is exactly one real d > 1 with P(d) = 0. For every such d, "
-                        + "C(d) is strictly positive and the displayed limit holds through the "
-                        + "natural numbers. The sum is natural-valued and cast to the reals "
-                        + "before multiplication and division in the limit.")),
+                        "There is exactly one real d > 1 with growthPolynomial(d) = 0. For every such d, "
+                        + "quotedConstant(d) is strictly positive and the limit holds through the natural numbers.")),
                     Paragraph(Text(
                         "Set x = (d-1)/(d+4) and u_j = 1+jx. The binomial masses use "
                         + "sample sizes n+jk and probabilities x/u_j. The five probability "
@@ -79,29 +74,69 @@ internal sealed class OeisA082489ExactConstantDocument : IScribeDocumentDefiniti
         Formula n = F.Id("n");
         Formula k = F.Id("k");
         Formula j = F.Id("j");
-        return Seq(Call("a", n), Eq,
+        Formula summand = Seq(
             Sum, Underscore, Grp(k, Eq, D(0)), Caret, Grp(n),
             Prod, Underscore, Grp(j, Eq, D(0)), Caret, Grp(D(4)),
-            Call("choose", Seq(n, Plus, j, k), k));
+            new Formula.Apply(Qualified("Nat", "choose"), [Add(n, Multiply(j, k)), k]));
+        return All("n", Naturals(), Equal(Call("a", n), summand));
+    }
+
+    private static Formula GrowthPolynomialFormula()
+    {
+        Formula d = F.Id("d");
+        Formula polynomial = Subtract(
+            new Formula.Power(Parenthesized(Subtract(d, D(1))), D(5)),
+            Multiply(D(3, 1, 2, 5), new Formula.Power(d, D(4))));
+        return All("d", Reals(), Equal(Call("growthPolynomial", d), polynomial));
+    }
+
+    private static Formula ConstantPolynomialFormula()
+    {
+        Formula d = F.Id("d");
+        Formula quartic = Multiply(Seq(Minus, D(7, 2)), new Formula.Power(d, D(4)));
+        Formula cubic = Multiply(D(2, 2, 5, 3, 4, 4), new Formula.Power(d, D(3)));
+        Formula quadratic = Multiply(D(4, 9, 3, 6, 0), new Formula.Power(d, D(2)));
+        Formula linear = Multiply(D(5, 6, 1), d);
+        Formula polynomial = Subtract(Add(Add(Add(quartic, cubic), quadratic), linear), D(1, 9, 3));
+        return All("d", Reals(), Equal(Call("constantPolynomial", d), polynomial));
+    }
+
+    private static Formula QuotedConstantFormula()
+    {
+        Formula d = F.Id("d");
+        Formula radicand = new Formula.Fraction(Call("constantPolynomial", d), new Formula.Power(Pi, D(4)));
+        Formula constant = new Formula.Fraction(Seq(Sqrt, Grp(radicand)), D(1, 0, 0));
+        return All("d", Reals(), Equal(Call("quotedConstant", d), constant));
     }
 
     private static Formula ResultFormula()
     {
         Formula d = F.Id("d");
         Formula n = F.Id("n");
-        Formula root = Seq(D(1), Lt, d, Sp, Land, Sp, Call("P", d), Eq, D(0));
-        Formula real = Seq(Mathbb, Grp(F.Id("R")));
-        Formula index = Seq(n, To, Infty, Comma, Sp, n, InMacro, Mathbb, Grp(F.Id("N")));
+        Formula aboveOne = Seq(D(1), Lt, d);
+        Formula root = Equal(Call("growthPolynomial", d), D(0));
+        Formula constant = Call("quotedConstant", d);
+        Formula index = Seq(n, InMacro, Naturals(), Comma, Sp, n, To, Infty);
         Formula normalized = new Formula.Fraction(
-            Seq(new Formula.Power(n, D(2)), Call("a", n)), new Formula.Power(d, n));
-        return Seq(
-            Open, Exists, Bang, Sp, d, InMacro, real, Comma, Sp, root, Close,
-            Sp, Land, Sp,
-            Open, Forall, Sp, d, InMacro, real, Comma, Sp, Open, root, Close, Sp, Implies, Sp,
-            Open, D(0), Lt, Call("C", d), Sp, Land, Sp,
-            Lim, Underscore, Grp(index), normalized, Eq, Call("C", d), Close, Close);
+            Multiply(new Formula.Power(Cast(n, Reals()), D(2)), Cast(Call("a", n), Reals())),
+            new Formula.Power(d, n));
+        Formula limit = Equal(Seq(Lim, Underscore, Grp(index), normalized), constant);
+        Formula uniqueRoot = Seq(Exists, Bang, Sp, d, Colon, Sp, Reals(), Comma, Sp,
+            aboveOne, Sp, Land, Sp, root);
+        Formula positiveLimit = Seq(D(0), Lt, constant, Sp, Land, Sp, limit);
+        Formula atEachRoot = All("d", Reals(), Seq(aboveOne, Sp, Implies, Sp, root, Sp, Implies, Sp,
+            Parenthesized(positiveLimit)));
+        return Seq(Parenthesized(uniqueRoot), Sp, Land, Sp, Parenthesized(atEachRoot));
     }
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
+    private static Formula Qualified(string owner, string name) =>
+        Seq(Operatorname, Grp(F.Id(owner), Dot, F.Id(name)));
+    private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);
+    private static Formula Cast(Formula value, Formula type) => Parenthesized(Seq(value, Colon, Sp, type));
+    private static Formula All(string name, Formula type, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
+    private static Formula Naturals() => Seq(Mathbb, Grp(F.Id("N")));
+    private static Formula Reals() => Seq(Mathbb, Grp(F.Id("R")));
 }
