@@ -4,15 +4,17 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A uniform bracket perturbation realizes positive spectral twins with exact resolvent matching sets. -/
+   digest: Bracket perturbations give positive spectral twins with exact resolvent matches. -/
 
 module
 
 public import D5.S3.Midline.Cayley.ResolventTraceZeroCount
 public import Mathlib.Algebra.Polynomial.Taylor
+public import Mathlib.Algebra.Polynomial.Eval.SMul
 public import Mathlib.RingTheory.Polynomial.DegreeLT
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Tactic.Positivity
 
@@ -58,7 +60,7 @@ private theorem stationary_card_le_on (H P : ℝ[X]) (b : ℝ) (s : Finset ℝ)
     (hz : ∀ x ∈ s, (H.derivative * P - H * P.derivative).eval x = 0) :
     s.card ≤ H.natDegree := by
   classical
-  let shift : ℝ ↪ ℝ := ⟨fun x => x - b, fun x y h => sub_right_injective h⟩
+  let shift : ℝ ↪ ℝ := ⟨fun x => x - b, fun _ _ h => sub_right_cancel h⟩
   have hpositive : ∀ k ≤ (taylor b H).natDegree + 1, ∀ x : ℝ, 0 < x →
       0 < ((Polynomial.derivative^[k]) (taylor b P)).eval x := by
     intro k hk x hx
@@ -184,7 +186,8 @@ theorem exists_unique_monic_stationary_interpolant (P : ℝ[X]) (b : ℝ) (s : F
     have hd : K.degree = H.degree := by
       rw [degree_eq_natDegree hK.1.ne_zero, degree_eq_natDegree hmonic.ne_zero,
         hK.2.1, hdegree]
-    have hlt := K.degree_sub_lt_left hd hK.1.ne_zero (hK.1.leadingCoeff.trans hmonic.leadingCoeff.symm)
+    have hlt := K.degree_sub_lt_left hd hK.1.ne_zero
+      (hK.1.leadingCoeff.trans hmonic.leadingCoeff.symm)
     simpa [degree_eq_natDegree hK.1.ne_zero, hK.2.1] using hlt
   have hz : ∀ x ∈ s, ((K - H).derivative * P - (K - H) * P.derivative).eval x = 0 := by
     intro x hx
@@ -271,10 +274,10 @@ theorem exists_positive_spectral_twin (P : ℝ[X]) (n : ℕ) (b : ℝ) (s : Fins
     linarith
   have hroot (j : Fin n) : ∃ r : ℝ, r ∈ Set.Ioo (u j) (v j) ∧ Q.eval r = 0 := by
     rcases mul_neg_iff.mp (hsign j) with hh | hh
-    · exact Set.mem_image.mp (intermediate_value_Ioo' (huv j).le Q.continuous.continuousOn
-        ⟨hneg _ (hBv j) hh.2, hpos _ (hBu j) hh.1⟩)
-    · exact Set.mem_image.mp (intermediate_value_Ioo (huv j).le Q.continuous.continuousOn
-        ⟨hneg _ (hBu j) hh.1, hpos _ (hBv j) hh.2⟩)
+    · exact intermediate_value_Ioo' (huv j).le Q.continuous.continuousOn
+        ⟨hneg _ (hBv j) hh.2, hpos _ (hBu j) hh.1⟩
+    · exact intermediate_value_Ioo (huv j).le Q.continuous.continuousOn
+        ⟨hneg _ (hBu j) hh.1, hpos _ (hBv j) hh.2⟩
   choose r hr hrzero using hroot
   have hrinj : Function.Injective r := by
     intro i j hij
@@ -292,14 +295,15 @@ theorem exists_positive_spectral_twin (P : ℝ[X]) (n : ℕ) (b : ℝ) (s : Fins
     have hh := prod_multiset_X_sub_C_of_monic_of_roots_card_eq hQmonic
       (by rw [hroots]; simp [hScard, hQdegree])
     rw [hroots] at hh
-    simpa [S, Finset.prod_image, hrinj.injOn] using hh
+    rw [Finset.prod_map_val] at hh
+    simpa only [S, Finset.prod_image hrinj.injOn] using hh
   let mu : Fin n → ℝ := fun j => -r j
   have hmu : ∀ j, 0 < mu j ∧ -v j < mu j ∧ mu j < -u j := by
     intro j
     have hh := hr j
     have hh' := hv j
     dsimp [mu]
-    exact ⟨by linarith, by linarith [hh.2], by linarith [hh.1]⟩
+    exact ⟨by linarith [hh.2], by linarith [hh.2], by linarith [hh.1]⟩
   have hmuinj : Function.Injective mu := by
     intro i j hij
     exact hrinj (neg_injective hij)
