@@ -24,6 +24,7 @@ import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Logic.Equiv.Sum
 import OmegaBuild.Commands
 
 compile_only_with_mathlib
@@ -324,7 +325,7 @@ private theorem connected_bound (G : SimpleGraph V) (hG : G.Connected) :
   by_cases hn : 2 < Fintype.card V
   · have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
     have hdegree (v : V) (hv : v ∈ L) : G.degree v = 1 := by
-      have hpos := (G.degree_pos_iff_exists_adj v).mpr (hG.preconnected.exists_adj_of_nontrivial v)
+      have hpos := hG.preconnected.degree_pos_of_nontrivial v
       have hlt : ¬ 2 ≤ G.degree v := by simpa [L, C] using hv
       omega
     let support (v : V) : V :=
@@ -470,14 +471,7 @@ theorem two_pow_card_le (G : SimpleGraph V) :
   let _ := Fintype.ofFinite G.ConnectedComponent
   let _ (c : G.ConnectedComponent) : Fintype c := Fintype.ofFinite c
   let e : V ≃ (Σ c : G.ConnectedComponent, c) :=
-    { toFun := fun v => ⟨G.connectedComponentMk v, ⟨v, rfl⟩⟩
-      invFun := fun v => v.2
-      left_inv := fun _ => rfl
-      right_inv := by
-        rintro ⟨c, v, hv⟩
-        change G.connectedComponentMk v = c at hv
-        subst c
-        rfl }
+    (Equiv.sigmaFiberEquiv G.connectedComponentMk).symm
   have hn : Fintype.card V = ∑ c : G.ConnectedComponent, Fintype.card c :=
     (Fintype.card_congr e).trans Fintype.card_sigma
   rw [hn, card_emptyOrForts_eq_prod, ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_pow]
