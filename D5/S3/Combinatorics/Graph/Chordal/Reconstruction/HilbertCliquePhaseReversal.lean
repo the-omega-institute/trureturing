@@ -7,13 +7,19 @@
    digest: Hilbert and L1 clique separation and Euclidean chordal reconstruction. -/
 
 import OmegaBuild.Commands
-import OmegaMath.Combinatorics.Graph.HilbertTetrahedronInsertion
-import OmegaMath.Combinatorics.Graph.HilbertTrianglePlacement
-import OmegaMath.Combinatorics.Graph.EuclideanChordalBounds
-import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.ChordalBanachExactStrata
+import D5.S3.Combinatorics.Graph.Chordal.HilbertTetrahedronInsertion
+import D5.S3.Combinatorics.Graph.Chordal.HilbertTrianglePlacement
+import D5.S3.Combinatorics.Graph.Chordal.EuclideanChordalBounds
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.GeneralBounds
+import D5.S3.Combinatorics.Graph.Chordal.ChordalAbelianReduction
+import D5.S3.Combinatorics.Graph.Chordal.L1Geometry.L1Counting
+import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.Chordal.ThreeTreeBanachSharpBounds
 
 compile_only_with_mathlib
+
+open private uniform_hilbert_lower_bound even_l1_pathPower_bound clique_five_group_gain_bound
+  l1_clique_four_bound l1_jung_gain_bound from D5.S3.Combinatorics.Graph.Chordal.Reconstruction.GeneralBounds
 
 /-! # Hilbert clique phase reversal and finite-dimensional Euclidean bounds
 
@@ -169,7 +175,7 @@ theorem hilbert_cliqueFour_phase_separation :
   apply le_csInf (show {c | HilbertCliqueUpper 4 c}.Nonempty from ⟨_, hS⟩)
   intro c hc
   rw [← hsqrt]
-  apply hilbert_powerPath_uniform_lower (k := 3) (by decide) hc.1
+  apply uniform_hilbert_lower_bound (k := 3) (by decide) hc.1
   intro n
   exact hc.2 n _ (powerPath_chordal n 3) (fun _ h => clique_card_le_width_add_one h) _
 
@@ -195,7 +201,7 @@ theorem hilbert_cliqueFive_phase_separation :
       apply hC.2 n _ (powerPath_chordal n _)
       intro s hs
       exact clique_card_le_width_add_one hs
-    have h := (l1_even_powerPath_exact 2 (by decide) C).mp ⟨hC.1, hfit⟩
+    have h := (even_l1_pathPower_bound 2 (by decide) C).mp ⟨hC.1, hfit⟩
     norm_num at h
     exact h
 
@@ -226,7 +232,7 @@ private theorem banachCliqueUpper_five_three : BanachCliqueUpper 5 3 := by
     intro a b c hab hbc hac
     change Dist.dist (g a b + g b c) (g a c) ≤ 1
     simpa only [dist_eq_norm, PairRetention.defect] using ht a b c hab hbc hac
-  obtain ⟨p, hp⟩ := hG.exists_clique_five_group_gain_potential hcl f zero_le_one hf hft
+  obtain ⟨p, hp⟩ := clique_five_group_gain_bound hG hcl f zero_le_one hf hft
   refine ⟨fun a => (p a).toAdd, fun a b hab => ?_⟩
   have h := hp a b hab
   change Dist.dist (g a b) (-(p a).toAdd + (p b).toAdd) ≤ 3 * 1 at h
@@ -268,14 +274,14 @@ private theorem one_le_of_realL1CliqueUpper_four {C : ℝ} (h : RealL1CliqueUppe
   let μ : Measure I := Measure.count
   let e := ChordalL1.countingCoordinates (I := I)
   let : Nontrivial (Lp ℝ 1 μ) := e.symm.injective.nontrivial
-  apply (l1_clique_four_exact μ C).mp
+  apply (l1_clique_four_bound μ C).mp
   intro n G hG hc
   exact h.2 (n + 1) G hG hc I μ
 
 private theorem realL1CliqueUpper_four_one : RealL1CliqueUpper 4 1 := by
   refine ⟨zero_le_one, ?_⟩
   intro n G hG hc Ω _ μ g hrev htri
-  obtain ⟨p, hp⟩ := hG.exists_l1_jung_gain_potential 1 (by decide) hc g 1 zero_le_one hrev htri
+  obtain ⟨p, hp⟩ := l1_jung_gain_bound hG 1 (by decide) hc g 1 zero_le_one hrev htri
   norm_num at hp
   exact ⟨p, hp⟩
 

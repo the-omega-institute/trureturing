@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import stat
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -53,7 +54,7 @@ class FakeGitHub:
         run = {"id": run_id, "repository": {"id": self.repo_id}, "head_repository": {"id": self.repo_id},
                "path": transport.WORKFLOW, "head_branch": branch, "head_sha": sha, "event": "push",
                "status": "completed", "conclusion": "success", "run_attempt": 2}
-        job = {"name": "omega", "run_id": run_id, "run_attempt": 2, "head_sha": sha, "status": "completed",
+        job = {"name": "omega-consumer", "run_id": run_id, "run_attempt": 2, "head_sha": sha, "status": "completed",
                "conclusion": "success", "steps": [{"name": transport.PUBLISH_STEP, "conclusion": "success"}]}
         self.responses[f"compare/{sha}...{'f' * 40}?per_page=1&page=2"] = {"status": "ahead"}
         self.responses[f"actions/runs/{run_id}"] = run
@@ -157,6 +158,24 @@ class TransportTests(unittest.TestCase):
                 self.api.add([(SECOND, b"good")])
                 self.assertEqual(self.restore(), {SECOND: b"good"})
 
+    def test_compiler_index_reuses_provenance_and_stays_outside_audit_results(self):
+        data = b'{"shards":[]}'
+        name = "compiler-" + hashlib.sha256(data).hexdigest() + ".json"
+        (self.directory / name).write_bytes(data)
+        published = transport.prepare(self.directory, self.env)
+        self.assertEqual((published / name).read_bytes(), data)
+        self.api.add([(name, data), (FIRST, b"audit")])
+        with tempfile.TemporaryDirectory() as target:
+            directory = Path(target)
+            transport.restore(self.api, "dev", directory)
+            self.assertEqual((directory / "overlay-indexes" / ("000000-" + name)).read_bytes(), data)
+            self.assertEqual({p.name for p in (directory / "restored").iterdir()}, {FIRST})
+
+    def test_wrong_compiler_catalog_bytes_do_not_hide_a_valid_publication(self):
+        self.api.add([("compiler-" + FIRST, b"wrong")])
+        self.api.add([(SECOND, b"good")])
+        self.assertEqual(self.restore(), {SECOND: b"good"})
+
     def test_bounded_inflated_members_and_count(self):
         self.api.add([(FIRST, b"a" * 500)])
         with patch.object(transport, "RECORD_BYTES", 499):
@@ -194,6 +213,64 @@ class TransportTests(unittest.TestCase):
                         {"GITHUB_REF_NAME": "feature"}, {"GITHUB_REF_TYPE": "tag"}):
             with self.subTest(changes=changes):
                 self.assertIsNone(transport.prepare(self.directory, self.env | changes))
+
+    def part(self, group, rows, env=None):
+        directory = self.directory / "parts" / group / "audit"
+        directory.mkdir(parents=True)
+        (directory / "producer.json").write_text(json.dumps(transport.producer(env or self.env)))
+        for name, data in rows:
+            (directory / name).write_bytes(data)
+        return directory
+
+    def test_collect_parallel_workers_as_one_existing_v1_publication(self):
+        overlay = b'{"shards":[]}'
+        compiler = "compiler-" + hashlib.sha256(overlay).hexdigest() + ".json"
+        self.env["GITHUB_SHA"] = f"{1:040x}"
+        audit = self.part("a", [(FIRST, b"one"), (compiler, overlay)])
+        self.part("b", [(FIRST, b"one"), (SECOND, b"two")])
+        (audit.parent / "official-axioms.json").write_text("separate report")
+        (audit.parent.parent / "c").mkdir()
+        output = self.directory / "github-output"
+        with (patch.object(transport, "MAX_RECORDS", 3),
+              patch.dict(transport.os.environ, self.env | {"GITHUB_OUTPUT": str(output)}, clear=True),
+              patch.object(sys, "argv", ["omega-audit-results.py", "collect", "--parts", str(self.directory / "parts")])):
+            transport.main()
+        stage = Path(output.read_text().strip().removeprefix("path="))
+        published = [(p.name, p.read_bytes()) for p in stage.iterdir()]
+        self.assertEqual(transport.unpack(archive(published), transport.producer(self.env), 1024, 3),
+                         {FIRST: b"one", SECOND: b"two", compiler: overlay})
+        self.api.add([(name, data) for name, data in published if name != "producer.json"],
+                     manifest=json.loads((stage / "producer.json").read_bytes()))
+        self.assertEqual(self.restore(), {FIRST: b"one", SECOND: b"two"})
+
+    def test_collect_ignores_previous_attempt_and_denies_other_producers(self):
+        parts = self.directory / "parts"
+        self.part("old", [(FIRST, b"unused")], self.env | {"GITHUB_RUN_ATTEMPT": "1"})
+        self.assertIsNone(transport.collect(parts, self.env))
+        self.part("foreign", [(SECOND, b"foreign")], self.env | {"GITHUB_RUN_ID": "9"})
+        with self.assertRaisesRegex(ValueError, "producer"):
+            transport.collect(parts, self.env)
+        self.assertIsNone(transport.collect(parts, self.env | {"GITHUB_EVENT_NAME": "pull_request"}))
+
+    def test_collect_omits_conflicting_audits_even_if_a_third_worker_repeats_one(self):
+        self.part("a", [(FIRST, b"one"), (SECOND, b"ok")])
+        self.part("b", [(FIRST, b"different")])
+        self.part("c", [(FIRST, b"one")])
+        stage = transport.collect(self.directory / "parts", self.env)
+        self.assertEqual({p.name for p in stage.iterdir()}, {"producer.json", SECOND})
+
+    def test_collect_rejects_invalid_or_oversized_worker_data(self):
+        audit = self.part("a", [(FIRST, b"one")])
+        parts = self.directory / "parts"
+        with patch.object(transport, "RESTORE_BYTES", 2), self.assertRaisesRegex(ValueError, "capacity"):
+            transport.collect(parts, self.env)
+        (audit / SECOND).symlink_to(audit / FIRST)
+        with self.assertRaisesRegex(ValueError, "invalid produced"):
+            transport.collect(parts, self.env)
+        (audit / SECOND).unlink()
+        (audit / ("compiler-" + FIRST)).write_bytes(b"corrupt catalog")
+        with self.assertRaisesRegex(ValueError, "published address"):
+            transport.collect(parts, self.env)
 
 
 if __name__ == "__main__":

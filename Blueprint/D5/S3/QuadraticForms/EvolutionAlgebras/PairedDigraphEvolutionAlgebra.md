@@ -120,7 +120,7 @@ $$\begin{aligned}e: \operatorname{RootsOfUnity}\left(m - 1, K\right) \times \ope
 
 Assume m ≥ 2 and Γ is nonempty, loopless and strongly connected. The isomorphism e takes a scalar root z with z^(m−1) = 1 and a directed graph permutation s. The paired permutation applies s to both tagged copies. The two action equations hold for every root, graph permutation, vector x and appropriate basis or coordinate index. A monomial automorphism preserves the support of the constant products. The added loops identify the first copy, and the matching forces the same permutation on the second copy. The loop equations give a^m = a at each first-copy scale. The matching and directed paths make all scales common. The displayed actions give all automorphisms and determine both factors uniquely.
 
-This answers the field-valued classification for the paired construction in Survey Question 43's second interrogative. The functor over arbitrary commutative K-algebras, including nonreduced algebras, and the corresponding universality question remain open here.
+This gives the field-valued classification for the paired construction in Survey Question 43. The ring classification specializes to this same multilinear product and action.
 
 ## References
 
