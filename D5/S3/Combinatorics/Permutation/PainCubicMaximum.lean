@@ -160,13 +160,13 @@ private theorem endpoints {n s t : ℕ} (p : Equiv.Perm (Fin n))
 
 private theorem right_length_arithmetic {n s t x : ℕ}
     (ht : s + t + 1 < n) (hx : s + t < x)
-    (h : x + (s + t) ≤ t + (n - s - 1)) : 3 * s + 3 * t + 2 ≤ n + t := by
+    (h : x + (s + t) ≤ t + (n - s - 1)) : 3 * s + t + 2 ≤ n := by
   omega
 
 private theorem right_bound {n s t : ℕ} (p : Equiv.Perm (Fin n))
     (hp : PairCondition p) (hr : RightPrefix p s) (hl : LeftPrefix p s t)
     (ht : s + t + 1 < n) (hmin : (p ⟨n - s - 1, by omega⟩).val = s + t) :
-    3 * s + 3 * t + 2 ≤ n + t := by
+    3 * s + t + 2 ≤ n := by
   let l : Fin n := ⟨t, by omega⟩
   let r : Fin n := ⟨n - s - 1, by omega⟩
   have hlv : l.val = t := rfl

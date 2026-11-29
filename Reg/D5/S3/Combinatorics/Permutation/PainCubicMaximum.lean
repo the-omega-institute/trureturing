@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import D5.S3.Combinatorics.Permutation.PainCubicMaximum
 
+/-! # Escape registration for the cubic displacement maximum -/
+
 namespace Reg.D5.S3.Combinatorics.Permutation.PainCubicMaximum
 
 open _root_.D5.S3.Combinatorics.Permutation.PainCubicMaximum
@@ -45,7 +47,7 @@ def family : Registration arena (type_of% @result) where
   bridge := Iff.rfl
   variation := ⟨result, rejected, rejected_law⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ rejected_law
-  dependence := fun _ => ⟨3, Equiv.refl (Fin 3), cycle, actual_changes⟩
+  dependence := fun _ => ⟨(3 : ℕ), Equiv.refl (Fin 3), cycle, actual_changes⟩
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
