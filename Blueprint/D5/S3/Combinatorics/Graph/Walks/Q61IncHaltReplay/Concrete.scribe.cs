@@ -1,11 +1,11 @@
 using StrataLint.Engine;
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Walks;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Walks.Q61IncHaltReplay;
 
 internal sealed class Q61IncHaltConcreteDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Combinatorics/Graph/Walks/Q61IncHaltConcrete";
+    private const string Module = "D5/S3/Combinatorics/Graph/Walks/Q61IncHaltReplay/Concrete";
     private const string Digest =
         "Discharge the finite upper check for the literal increment-halt compiler.";
 

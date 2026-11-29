@@ -5,8 +5,8 @@
    anchors: []
    utility: none
    digest: Unconditional literal increment-halt value with legal offline Bob endpoints. -/
-import D5.S3.Combinatorics.Graph.Walks.Q61IncHaltValueUpper
-import D5.S3.Combinatorics.Graph.Walks.Q61IncHaltConcrete
+import D5.S3.Combinatorics.Graph.Walks.Q61IncHaltValue.Upper
+import D5.S3.Combinatorics.Graph.Walks.Q61IncHaltReplay.Concrete
 
 namespace Q61IncHaltExactValue
 

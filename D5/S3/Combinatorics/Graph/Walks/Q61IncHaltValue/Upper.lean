@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/Walks/Q61IncHaltValueUpper
+/- GID: D5/S3/Combinatorics/Graph/Walks/Q61IncHaltValue/Upper
    generality: I
-   mirror-B: D5/B/S3/Combinatorics/Graph/Walks/Q61IncHaltValueUpper
+   mirror-B: D5/B/S3/Combinatorics/Graph/Walks/Q61IncHaltValue/Upper
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none

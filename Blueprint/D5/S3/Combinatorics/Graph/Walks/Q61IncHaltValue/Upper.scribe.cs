@@ -1,11 +1,11 @@
 using StrataLint.Engine;
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Walks;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Walks.Q61IncHaltValue;
 
 internal sealed class Q61IncHaltValueUpperDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Combinatorics/Graph/Walks/Q61IncHaltValueUpper";
+    private const string Module = "D5/S3/Combinatorics/Graph/Walks/Q61IncHaltValue/Upper";
     private const string Digest =
         "Finite-horizon upper bound for the increment-halt value and the first zero-loss return.";
 

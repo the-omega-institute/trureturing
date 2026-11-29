@@ -1,9 +1,9 @@
-/- GID: D5/S3/Combinatorics/Graph/Walks/Q61IncHaltConcrete
+/- GID: D5/S3/Combinatorics/Graph/Walks/Q61IncHaltReplay/Concrete
    generality: I
-   mirror-B: D5/B/S3/Combinatorics/Graph/Walks/Q61IncHaltConcrete
+   mirror-B: D5/B/S3/Combinatorics/Graph/Walks/Q61IncHaltReplay/Concrete
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/Walks/Q61IncHaltExactValue.exact_horizons; premises=D5/S3/Combinatorics/Graph/Walks/Q61IncHaltConcrete.finiteUpperCheck
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/Walks/Q61IncHaltExactValue.exact_horizons; premises=D5/S3/Combinatorics/Graph/Walks/Q61IncHaltReplay/Concrete.finiteUpperCheck
    digest: Discharge the finite upper check for the literal increment-halt compiler. -/
 import D5.S3.Combinatorics.Graph.Walks.Q61IncHaltReplay.Layer00
 import D5.S3.Combinatorics.Graph.Walks.Q61IncHaltReplay.Layer01
