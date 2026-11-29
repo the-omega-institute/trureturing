@@ -55,8 +55,9 @@ internal sealed class RolleCriticalDefectDocument : IScribeDocumentDefinition
                         + "Summing this pointwise balance over the union of the two "
                         + "finite real-root sets proves the natural-number identity.")),
                     Paragraph(Text(
-                        "The multiplicity-resolved critical-zero count is classical; "
-                        + "see Ki and Kim, On the number of nonreal zeros of real entire "
+                        "The proof uses classical Sturm-Cauchy index methods. Related "
+                        + "literature on nonreal-zero counts includes Ki and Kim, "
+                        + "On the number of nonreal zeros of real entire "
                         + "functions and the Fourier-Polya conjecture, Duke Mathematical "
                         + "Journal 104, pages 45-73, "
                         + "https://doi.org/10.1215/S0012-7094-00-10413-9. The theorem "
@@ -90,9 +91,9 @@ internal sealed class RolleCriticalDefectDocument : IScribeDocumentDefinition
                         + "point of P is zero, of multiplicity 2m-1. Its critical value "
                         + "is negative and its first nonzero derivative value is positive, "
                         + "so its exact Rolle defect is 2m-2. The root-count identity "
-                        + "above therefore gives two real roots. This is a failure of "
-                        + "first Laguerre inequalities along the derivative tower; it "
-                        + "makes no claim against the full generalized Laguerre or "
+                        + "above therefore gives two real roots. The first Laguerre inequalities "
+                        + "at every derivative order are therefore insufficient to force "
+                        + "real-rootedness. This makes no claim against the full generalized Laguerre or "
                         + "all-degree Jensen hyperbolicity criteria."))),
                 DescribeRole.Theorem))));
 
