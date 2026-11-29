@@ -121,9 +121,13 @@ jobs:
             python3 -B .github/scripts/test-read-module-reports.py
             python3 -B .github/scripts/test-compiler-release-coordinator.py
           fi
-          if grep -zEq '^(Meta/(tools-release|ci-units)\.json|\.github/(scripts/(test-)?omega-(audit-results|consumer)\.py|workflows/ci-current\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/(tools-release|ci-units)\.json|\.github/(scripts/(test-)?omega-(audit-results|consumer|ci-workers)\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
             python3 -B .github/scripts/test-omega-consumer.py
+            python3 -B .github/scripts/test-omega-ci-workers.py
+          fi
+          if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake)\.py|Meta/tools-release\.json|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+            python3 -B src/D5Checks/test_unit_worker.py
           fi
           if grep -zEq '^(src/D5Checks/(portable|overlay_cache|test_overlay_cache)\.py|Meta/tools-release\.json|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_overlay_cache.py
@@ -414,7 +418,12 @@ jobs:
     env:
       STRATALINT_ACCEPT_COLD_BUILD: '1'
     outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
+      wave0: ${{ steps.plan.outputs.wave0 }}
+      used0: ${{ steps.plan.outputs.used0 }}
+      wave1: ${{ steps.plan.outputs.wave1 }}
+      used1: ${{ steps.plan.outputs.used1 }}
+      wave2: ${{ steps.plan.outputs.wave2 }}
+      used2: ${{ steps.plan.outputs.used2 }}
       artifact: ${{ steps.plan.outputs.artifact }}
     steps:
       - &omega-checkout
@@ -434,25 +443,21 @@ jobs:
           CI_EXPECTED_BASE: ${{ needs.detect.outputs.base }}
           CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
         run: bash tools/scripts/workflow/ci-entry.sh
-      - &omega-keys
-        id: keys
+      - id: keys
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
-      - &omega-elan
-        id: elan
+      - id: elan
         if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
         continue-on-error: true
         uses: actions/cache/restore@v5
         with:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
-      - &omega-toolchain
-        id: toolchain
+      - id: toolchain
         if: ${{ !cancelled() && steps.keys.outcome == 'success' }}
         run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
-      - &omega-dependency
-        id: dependency
+      - id: dependency
         if: steps.toolchain.outcome == 'success' && steps.keys.outputs.dependency_key != ''
         continue-on-error: true
         uses: actions/cache/restore@v5
@@ -460,8 +465,7 @@ jobs:
           path: ${{ steps.keys.outputs.dependency_archive_path }}
           key: ${{ steps.keys.outputs.dependency_key }}
           restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
-      - &omega-lean-seeds
-        id: lean_seeds
+      - id: lean_seeds
         if: steps.toolchain.outcome == 'success'
         name: Install the restored Lean dependencies
         env:
@@ -469,16 +473,15 @@ jobs:
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - id: plan
-        name: Select affected consumers and divide their cache roots among workers
+        name: Select affected consumer units and plan ready work
         env:
           CI_EXPECTED_BASE: ${{ needs.detect.outputs.base }}
         run: |
           plan="$RUNNER_TEMP/omega-plan"
           mkdir -p "$plan"
           python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
-            --write-scope "$plan/scope.json" --cache-targets "$RUNNER_TEMP/omega-cache-targets" \
-            --matrix-file "$plan/matrix.json"
-          echo "matrix=$(jq -ce . "$plan/matrix.json")" >> "$GITHUB_OUTPUT"
+            --write-scope "$plan/scope.json" --cache-targets "$plan/targets.txt" --dag-plan "$plan/plan.json"
+          python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json"
           echo "artifact=omega-consumer-plan-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
@@ -486,113 +489,36 @@ jobs:
           path: ${{ runner.temp }}/omega-plan
           if-no-files-found: error
 
-  omega-worker:
-    needs: omega-plan
-    if: ${{ !cancelled() && needs.omega-plan.result == 'success' }}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.omega-plan.outputs.matrix) }}
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 360
-    env:
-      STRATALINT_ACCEPT_COLD_BUILD: '1'
-      SHARD: ${{ matrix.shard }}
-    steps:
-      - *omega-checkout
-      - *omega-tools
-      - &omega-download-plan
-        uses: actions/download-artifact@v8
-        with:
-          name: ${{ needs.omega-plan.outputs.artifact }}
-          path: ${{ runner.temp }}/omega-plan
-      - *omega-keys
-      - *omega-elan
-      - *omega-toolchain
-      - *omega-dependency
-      - *omega-lean-seeds
-      - id: roots
-        name: Read the assigned cache roots
-        run: |
-          targets="$RUNNER_TEMP/omega-plan/targets-$SHARD.txt"
-          test -f "$targets"
-          if [[ -s "$targets" ]]; then
-            echo "targets-file=$targets" >> "$GITHUB_OUTPUT"
-          fi
-      - if: steps.roots.outputs.targets-file != ''
-        uses: actions/setup-dotnet@v5
-        with:
-          global-json-file: global.json
-          cache: false
-      - name: Restore the published module shards for downstream consumers
-        if: steps.roots.outputs.targets-file != ''
-        continue-on-error: true
-        uses: ./.github/actions/lean-cache-shards
-        env:
-          GH_TOKEN: ${{ github.token }}
-        with:
-          operation: restore-published
-          targets-file: ${{ steps.roots.outputs.targets-file }}
-          lake-seed: ${{ github.event_name == 'pull_request' }}
-      - name: Restore trusted Omega audit results
-        if: steps.roots.outputs.targets-file != ''
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          OMEGA_AUDIT_CACHE="$(mktemp -d "$RUNNER_TEMP/omega-audit-XXXXXXXX")"
-          export OMEGA_AUDIT_CACHE
-          echo "OMEGA_AUDIT_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
-          echo "OMEGA_OVERLAY_CACHE=$OMEGA_AUDIT_CACHE" >> "$GITHUB_ENV"
-          python3 -B .github/scripts/omega-audit-results.py restore
-      - name: Divide the 120-minute compute allowance among the planned workers
-        env:
-          WORKERS: ${{ strategy.job-total }}
-        run: |
-          budget="$RUNNER_TEMP/unit-compute-seconds"
-          minutes="$(python3 -c 'import sys; print(120 / int(sys.argv[1]))' "$WORKERS")"
-          python3 tools/scripts/workflow/ci_compute.py init "$budget" "$minutes"
-          echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
-      - id: run
-        name: Verify the assigned downstream scope
-        env:
-          CI: 'true'
-          OMEGA_SCOPE_FILE: ${{ runner.temp }}/omega-plan/scope-${{ matrix.shard }}.json
-          LEAN_NUM_THREADS: '1'
-        uses: ./.github/actions/lean-cache-shards
-        with:
-          operation: omega-consumer
-      - name: Stage the completed unit and its official declarations
-        env:
-          UNIT: ${{ steps.run.outputs.unit }}
-          TARGETS: ${{ steps.roots.outputs.targets-file }}
-        run: |
-          test "$UNIT" = omega-consumer
-          part="$RUNNER_TEMP/omega-parts/$SHARD"
-          mkdir -p "$part"
-          echo "$UNIT" > "$part/unit"
-          if [[ -n "$TARGETS" ]]; then
-            cp .lake/build/omega-checks/selected-official-axioms.json "$part/report.json"
-          fi
-      - name: Stage fresh Omega audit records
-        id: audit
-        if: github.event_name == 'push' && github.ref_protected && env.OMEGA_AUDIT_CACHE != ''
-        continue-on-error: true
-        run: python3 -B .github/scripts/omega-audit-results.py prepare-upload
-      - if: steps.audit.outputs.path != ''
-        continue-on-error: true
-        env:
-          AUDIT_PART: ${{ steps.audit.outputs.path }}
-        run: mv "$AUDIT_PART" "$RUNNER_TEMP/omega-parts/$SHARD/audit"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ needs.omega-plan.outputs.artifact }}-part-${{ matrix.shard }}
-          path: ${{ runner.temp }}/omega-parts
-          if-no-files-found: error
-          overwrite: true
+  omega-wave0:
+    needs: [omega-plan]
+    if: ${{ !cancelled() && !failure() && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.used0 == 'true' }}
+    uses: ./.github/workflows/ci-omega-worker.yml
+    with:
+      plan: ${{ needs.omega-plan.outputs.artifact }}
+      batches: ${{ needs.omega-plan.outputs.wave0 }}
+      wave: 0
+
+  omega-wave1:
+    needs: [omega-plan, omega-wave0]
+    if: ${{ !cancelled() && !failure() && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.used1 == 'true' }}
+    uses: ./.github/workflows/ci-omega-worker.yml
+    with:
+      plan: ${{ needs.omega-plan.outputs.artifact }}
+      batches: ${{ needs.omega-plan.outputs.wave1 }}
+      wave: 1
+
+  omega-wave2:
+    needs: [omega-plan, omega-wave0, omega-wave1]
+    if: ${{ !cancelled() && !failure() && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.used2 == 'true' }}
+    uses: ./.github/workflows/ci-omega-worker.yml
+    with:
+      plan: ${{ needs.omega-plan.outputs.artifact }}
+      batches: ${{ needs.omega-plan.outputs.wave2 }}
+      wave: 2
 
   omega-consumer:
-    needs: [omega-plan, omega-worker]
-    if: ${{ !cancelled() && needs.omega-plan.result == 'success' && needs.omega-worker.result == 'success' }}
+    needs: [omega-plan, omega-wave0, omega-wave1, omega-wave2]
+    if: ${{ !cancelled() && !failure() && needs.omega-plan.result == 'success' && needs.omega-wave0.result == 'success' }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     outputs:
@@ -600,7 +526,10 @@ jobs:
     steps:
       - *omega-checkout
       - *omega-tools
-      - *omega-download-plan
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.omega-plan.outputs.artifact }}
+          path: ${{ runner.temp }}/omega-plan
       - name: Download the results from this plan's workers
         uses: actions/download-artifact@v8
         with:
@@ -611,7 +540,9 @@ jobs:
         id: collect
         run: |
           report="$RUNNER_TEMP/selected-official-axioms.json"
-          python3 -B .github/scripts/omega-consumer.py --collect "$RUNNER_TEMP/omega-plan" \
+          plan="$RUNNER_TEMP/omega-plan/plan.json"
+          python3 -B .github/scripts/omega-ci-workers.py collect "$plan" "$RUNNER_TEMP/omega-parts"
+          python3 -B .github/scripts/omega-consumer.py --collect-dag "$plan" \
             --reports "$RUNNER_TEMP/omega-parts" --output "$report"
           echo "unit=omega-consumer" >> "$GITHUB_OUTPUT"
           if [[ -f "$report" ]]; then

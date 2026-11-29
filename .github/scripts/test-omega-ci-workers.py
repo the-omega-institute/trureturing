@@ -1,0 +1,97 @@
+"""Check cross-runner cuts and scoped producer receipts without external commands."""
+from collections import Counter
+import importlib
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+workers = importlib.import_module("omega-ci-workers")
+
+
+def key(index):
+    return f"{index:064x}"
+
+
+def unit(index, parents):
+    unit_id = key(index)
+    mod = f"D5.Example{index}"
+    return unit_id, {"key": unit_id, "deps": list(map(key, parents)), "rank": 1,
+                     "asset": f"u-{unit_id}", "fingerprint": unit_id, "artifact_kind": "compiler",
+                     "module": mod, "members": [mod]}
+
+
+class WorkerTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.plan = self.dir / "plan.json"
+        self.parts = self.dir / "parts"
+        self.parts.mkdir()
+        self.enterContext(patch.dict(os.environ, {
+            "GITHUB_SHA": "a" * 40, "GITHUB_RUN_ID": "641", "GITHUB_RUN_ATTEMPT": "2",
+            "GITHUB_REPOSITORY": "owner/repo", "GITHUB_OUTPUT": str(self.dir / "output"),
+        }))
+
+    def write_plan(self, units):
+        self.units = dict(units)
+        workers.dump(self.plan, {"verify_release": True, "compiler_dag": {"units": self.units}})
+        workers.publish_plan(self.plan)
+        return workers.compiler.read(self.dir / "workers.json")
+
+    def test_empty_and_small_plans_use_one_runner(self):
+        for units in ([], [unit(1, []), unit(2, [1])]):
+            with self.subTest(units=units):
+                layout = self.write_plan(units)
+                self.assertEqual(list(layout), ["0-0"])
+                self.assertEqual(layout["0-0"]["seconds"], 7200)
+                self.assertEqual(layout["0-0"]["keys"], list(dict(units)))
+        self.assertIn('used1=false', (self.dir / "output").read_text())
+
+    def test_wide_graph_shares_prerequisites_across_real_runners(self):
+        leaves = range(1, 130)
+        units = [unit(0, []), *(unit(i, [0]) for i in leaves), unit(130, leaves)]
+        layout = self.write_plan(units)
+        self.assertEqual(sum(item["seconds"] for item in layout.values()), 7200)
+        owners = {k: batch for batch, item in layout.items() for k in item["keys"]}
+        self.assertEqual(Counter(k for item in layout.values() for k in item["keys"]), Counter(owners.keys()))
+        self.assertGreater(len({owners[key(i)] for i in leaves}), 4)
+        for i in leaves:
+            self.assertLess(layout[owners[key(0)]]["wave"], layout[owners[key(i)]]["wave"])
+            self.assertLess(layout[owners[key(i)]]["wave"], layout[owners[key(130)]]["wave"])
+
+    def test_assignment_only_receives_verified_ancestors_and_seals_exact_results(self):
+        self.write_plan([unit(0, []), unit(1, []), unit(2, [0]), unit(3, [2])])
+        layout = {"0-0": {"wave": 0, "keys": [key(0), key(1)], "seconds": 3600},
+                  "1-0": {"wave": 1, "keys": [key(2), key(3)], "seconds": 3600}}
+        workers.dump(self.dir / "workers.json", layout)
+        first = self.parts / "0-0"
+        first.mkdir()
+        rows = {k: dict(self.units[k], bytes=10, sha256="7"*64, version="1") for k in layout['0-0']['keys']}
+        workers.dump(first / "result.json", rows)
+        workers.seal(self.plan, "0-0", first / "result.json")
+        dest = self.dir / "assignment"
+        workers.prepare(self.plan, "1-0", self.parts, dest)
+        self.assertEqual(workers.compiler.read(dest / "assignment.json"), [key(2), key(3)])
+        self.assertEqual(workers.compiler.read(dest / "receipts.json"), {key(0): rows[key(0)]})
+        with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"), self.assertRaisesRegex(ValueError, "does not match"):
+            workers.complete(self.plan, layout, self.parts, ["0-0"])
+        rows[key(0)]["version"] = "different"
+        workers.dump(first / "result.json", rows)
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            workers.complete(self.plan, layout, self.parts, ["0-0"])
+        del rows[key(1)]
+        workers.dump(first / "result.json", rows)
+        with self.assertRaisesRegex(ValueError, "assigned results"):
+            workers.seal(self.plan, "0-0", first / "result.json")
+
+    def test_missing_dependencies_and_incomplete_earlier_waves_fail(self):
+        with self.assertRaisesRegex(ValueError, "omits a prerequisite"):
+            self.write_plan([unit(1, [0])])
+        layout = self.write_plan([unit(1, [])])
+        with self.assertRaisesRegex(ValueError, "result group mismatch"):
+            workers.complete(self.plan, layout, self.parts, layout)
+
+
+if __name__ == '__main__':
+    unittest.main()
