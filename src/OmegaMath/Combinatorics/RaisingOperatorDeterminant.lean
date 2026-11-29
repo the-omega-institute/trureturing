@@ -9,7 +9,7 @@ public import Mathlib.Tactic.FieldSimp
 /-!
 Omega original.
 
-Evaluation of the full raising-operator expansion for a constant row sequence.
+Jacobi–Trudi evaluation of the full triangular raising-operator expansion.
 -/
 
 compile_only_with_mathlib
@@ -72,9 +72,9 @@ variable {R : Type*} [CommRing R]
 private noncomputable def variableMonomial {t : ℕ} (i : Fin t) : Laurent R t :=
   AddMonoidAlgebra.single (Pi.single i 1) 1
 
-private noncomputable def monomialEval {t : ℕ} (f : ℤ → R) (w : ℕ) : Laurent R t →+ R :=
+private noncomputable def monomialEval {t : ℕ} (f : ℤ → R) (row : Fin t → ℤ) : Laurent R t →+ R :=
   AddMonoidAlgebra.liftNC (AddMonoidHom.id R)
-    (fun e => ∏ a : Fin t, f ((w : ℤ) + e.toAdd a - a.val))
+    (fun e => ∏ a : Fin t, f (row a + e.toAdd a - a.val))
 
 /-- The row pairs of the full triangular raising operator. -/
 def upperPairs (t : ℕ) : Finset (Fin t × Fin t) :=
@@ -102,11 +102,11 @@ private theorem upperPairs_second_card {t : ℕ} (a : Fin t) :
       exact ⟨h, rfl⟩
   rw [h, card_map, Fin.card_Iio]
 
-private theorem eval_vandermonde_product (f : ℤ → R) (t w : ℕ) :
-    monomialEval f w (∏ p ∈ upperPairs t, (variableMonomial p.2 - variableMonomial p.1)) =
+private theorem eval_vandermonde_product (f : ℤ → R) {t : ℕ} (row : Fin t → ℤ) :
+    monomialEval f row (∏ p ∈ upperPairs t, (variableMonomial p.2 - variableMonomial p.1)) =
       ∑ U ∈ (upperPairs t).powerset, (-1 : R) ^ U.card *
         ∏ a : Fin t, f
-          ((w : ℤ) + ((U.filter fun p => p.1 = a).card : ℤ) -
+          (row a + ((U.filter fun p => p.1 = a).card : ℤ) -
             ((U.filter fun p => p.2 = a).card : ℤ)) := by
   classical
   rw [Finset.prod_sub, map_sum]
@@ -135,17 +135,18 @@ private theorem eval_vandermonde_product (f : ℤ → R) (t w : ℕ) :
   congr 1
   refine Finset.prod_congr rfl fun a _ => ?_
   congr 1
-  change (w : ℤ) +
+  change row a +
     ((∑ p ∈ upperPairs t \ U, (Pi.single p.2 1 : Exponents t)) +
       (∑ p ∈ U, (Pi.single p.1 1 : Exponents t))) a - a.val = _
   simp only [Pi.add_apply, sum_coordinate, hd]
   ring
 
-private theorem eval_vandermonde_det (f : ℤ → R) (t w : ℕ) :
-    monomialEval f w (Matrix.vandermonde (variableMonomial (t := t))).det =
-      (Matrix.of fun a b : Fin t => f ((w : ℤ) + a.val - b.val)).det := by
+private theorem eval_vandermonde_det (f : ℤ → R) {t : ℕ} (row : Fin t → ℤ) :
+    monomialEval f row (Matrix.vandermonde (variableMonomial (t := t))).det =
+      (Matrix.of fun a b : Fin t => f (row a + b.val - a.val)).det := by
   classical
-  rw [← Matrix.det_transpose (Matrix.vandermonde _), Matrix.det_apply, Matrix.det_apply, map_sum]
+  rw [← Matrix.det_transpose (Matrix.vandermonde _), ← Matrix.det_transpose (Matrix.of _),
+    Matrix.det_apply, Matrix.det_apply, map_sum]
   refine Finset.sum_congr rfl fun σ _ => ?_
   simp only [Matrix.transpose_apply, Matrix.vandermonde_apply, Matrix.of_apply, variableMonomial,
     AddMonoidAlgebra.single_pow, one_pow, AddMonoidAlgebra.prod_single, Finset.prod_const_one,
@@ -154,16 +155,17 @@ private theorem eval_vandermonde_det (f : ℤ → R) (t w : ℕ) :
   congr 1
   refine Finset.prod_congr rfl fun a _ => ?_
   congr 1
-  change (w : ℤ) + (∑ i : Fin t, (σ i).val • (Pi.single i 1 : Exponents t)) a - a.val = _
+  change row a + (∑ i : Fin t, (σ i).val • (Pi.single i 1 : Exponents t)) a - a.val = _
   simp [Finset.sum_apply, Pi.single_apply, nsmul_eq_mul]
 
-/-- Choosing the negative term at a pair raises its first row and lowers its second. -/
-theorem allPairs_eq_det (f : ℤ → R) (t w : ℕ) :
+/-- The full triangular raising expansion evaluates to Jacobi–Trudi for arbitrary
+integer row indices. Choosing a pair raises its first row and lowers its second. -/
+theorem allPairs_rows_eq_det (f : ℤ → R) {t : ℕ} (row : Fin t → ℤ) :
     (∑ U ∈ (upperPairs t).powerset, (-1 : R) ^ U.card *
         ∏ a : Fin t, f
-          ((w : ℤ) + ((U.filter fun p => p.1 = a).card : ℤ) -
+          (row a + ((U.filter fun p => p.1 = a).card : ℤ) -
             ((U.filter fun p => p.2 = a).card : ℤ))) =
-      (Matrix.of fun a b : Fin t => f ((w : ℤ) + a.val - b.val)).det := by
+      (Matrix.of fun a b : Fin t => f (row a + b.val - a.val)).det := by
   classical
   rw [← eval_vandermonde_product, ← eval_vandermonde_det, Matrix.det_vandermonde]
   congr 1
@@ -173,5 +175,15 @@ theorem allPairs_eq_det (f : ℤ → R) (t w : ℕ) :
   congr 1
   ext j
   simp
+
+/-- The constant-row case, written as the transposed Jacobi–Trudi determinant. -/
+theorem allPairs_eq_det (f : ℤ → R) (t w : ℕ) :
+    (∑ U ∈ (upperPairs t).powerset, (-1 : R) ^ U.card *
+        ∏ a : Fin t, f
+          ((w : ℤ) + ((U.filter fun p => p.1 = a).card : ℤ) -
+            ((U.filter fun p => p.2 = a).card : ℤ))) =
+      (Matrix.of fun a b : Fin t => f ((w : ℤ) + a.val - b.val)).det := by
+  rw [allPairs_rows_eq_det f (fun _ => (w : ℤ))]
+  exact (Matrix.det_transpose _).symm
 
 end Omega.RaisingOperatorDeterminant
