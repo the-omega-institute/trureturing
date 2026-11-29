@@ -7,6 +7,7 @@
    digest: The weight-twelve Casimir residual obstructs a conformal 12-design. -/
 
 import D5.S3.VertexAlgebra.StateField.C48CasimirTrace
+import D5.S3.VertexAlgebra.StateField.C48Character
 
 /-! The grade-three trace obstruction and generation of its weight-twelve state. -/
 
@@ -22,7 +23,8 @@ open BorcherdsPermutations (modesOfStateField)
 open C48VacuumWard (descendant descendantLevel vacuumWord wardFactor)
 open C48CasimirTrace
 open LinearMap (BilinForm)
-open scoped BigOperators
+open UpperHalfPlane ModularForm
+open scoped BigOperators MatrixGroups
 
 noncomputable section
 
@@ -63,6 +65,31 @@ theorem casimirResidualTwelve_trace_of_trace_design
   rw [casimirResidualTwelve_square_eq_neg_trace vir grades gradeOne iP hi primaryRange b hs dim
     translate weightThree pairing virAdj adjP highest] at square
   linear_combination -square
+
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP finite
+  nondegenerate in
+/-- The ordinary one-point series of the weight-twelve Casimir residual, indexed by the
+actual grade. The modular form is the regularization by the square of the discriminant. -/
+theorem casimirResidualTwelve_ordinary_trace_series
+    (design : GradeThreeConformalTraceDesign G ω 11)
+    (f : ModularForm 𝒮ℒ 36)
+    (regularized : qExpansion 1 f = (qExpansion 1 ModularForm.discriminant).divXPowOrder ^ 2 *
+      PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) 12 K₁₂)) :
+    ∃ grade : K₁₂ ∈ G.grade 12,
+      PowerSeries.mk (fun n : ℕ =>
+        LinearMap.trace ℂ (G.grade (n : ℤ)) (G.modeBlock grade (n : ℤ) (n : ℤ))) =
+      (-46764556031250 / 230351 : ℂ) •
+        (PowerSeries.X ^ 2 * qExpansion 1 ModularForm.discriminant) := by
+  obtain ⟨grade, _, highest, _, _⟩ := casimirResidualTwelve_primary_of_trace_design vir grades
+    gradeOne iP hi primaryRange b hs dim translate weightThree pairing virAdj adjP finite
+    nondegenerate design
+  have lower := C48Character.primary_ordinary_trace_zero_below_three grade (by decide)
+    grades.vacuum_span gradeOne grades.conformal_span highest
+  refine ⟨grade, ?_⟩
+  simp only [← G.zeroModeTraceAt_eq _ grade]
+  rw [C48Character.ordinary_trace_series_twelve_of_modular f regularized lower,
+    casimirResidualTwelve_trace_of_trace_design vir grades gradeOne iP hi primaryRange b hs dim
+      translate weightThree pairing virAdj adjP finite nondegenerate design]
 
 include virAdj in
 private theorem vacuumLevel_pair_primary {h : ℤ} (hh : 0 < h) {v : V}
@@ -167,12 +194,14 @@ theorem casimirResidualTwelve_mem_modeClosed (U : Submodule ℂ V)
   exact U.sub_mem (casimirMem 12) (Submodule.sum_mem U fun i _ => U.smul_mem _ (wordMem _))
 
 #print axioms casimirResidualTwelve_trace_of_trace_design
+#print axioms casimirResidualTwelve_ordinary_trace_series
 #print axioms no_gradeThree_conformalTraceDesign_twelve
 #print axioms casimirTwo_eq_conformal
 #print axioms casimirResidualTwelve_mem_modeClosed
 
 run_cmd do
-  for name in [``casimirResidualTwelve_trace_of_trace_design, ``no_gradeThree_conformalTraceDesign_twelve,
+  for name in [``casimirResidualTwelve_trace_of_trace_design, ``casimirResidualTwelve_ordinary_trace_series,
+      ``no_gradeThree_conformalTraceDesign_twelve,
       ``casimirTwo_eq_conformal, ``casimirResidualTwelve_mem_modeClosed] do
     let axioms ← Lean.collectAxioms name
     unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
