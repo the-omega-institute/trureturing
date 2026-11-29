@@ -23,6 +23,22 @@ TETRAHEDRON = "D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron"
 
 
 class FrozenMeasurement(unittest.TestCase):
+    def test_comparison_groups_keep_raw_omega_separate_from_official_init(self):
+        graph = {"OmegaInit.Prelude": set(), "OmegaInit.Unused": {"OmegaInit.Prelude"},
+                 "D5.Shared": set(), "D5.Official": {"D5.Shared", "Mathlib.Foo"},
+                 "OmegaMath.SnocList": {"OmegaInit.Prelude"},
+                 "D5.Mixed": {"D5.Official", "OmegaMath.SnocList"}}
+        names = ["D5.Shared", "D5.Official", "OmegaMath.SnocList", "D5.Mixed"]
+        ports = ["OmegaInit.Prelude", "OmegaInit.Unused"]
+        raw, official, hosted = portable.comparison_groups(graph, names, ports, {"D5.Mixed"})
+        self.assertEqual((raw.clients, raw.ports, raw.hosted), (["D5.Shared", "OmegaMath.SnocList"], ports, False))
+        self.assertEqual((official.clients, official.ports, official.hosted), (["D5.Shared", "D5.Official"], [], False))
+        self.assertEqual((hosted.clients, hosted.ports, hosted.hosted), (names, ["OmegaInit.Prelude"], True))
+        self.assertEqual([g.owners for g in (raw, official, hosted)],
+                         [{"D5.Shared", "OmegaMath.SnocList"}, {"D5.Official"}, {"D5.Mixed"}])
+        standalone, = portable.comparison_groups(graph, [], ports, set())
+        self.assertEqual((standalone.clients, standalone.ports, standalone.hosted), ([], ports, False))
+
     def test_frozen_lake_queries_suppress_replayed_warnings(self):
         command = ["lake", "-d", "Reg"]
         libraries = {"": Path("lib/lean")}

@@ -1,5 +1,6 @@
 """Compile downstream mathematical sources against the strict and pinned standard libraries."""
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
 import os
@@ -62,6 +63,30 @@ def consumers(graph):
 
 def closure(graph, roots):
     return upstream_portable().closure(graph, roots)
+
+
+@dataclass
+class ComparisonGroup:
+    owners: set[str]
+    clients: list[str]
+    ports: list[str]
+    hosted: bool
+
+
+def comparison_groups(graph, names, ports, mixed):
+    # Raw OmegaInit and official Init define some of the same kernel names.
+    # Each comparison needs compatible imports and all of its project prerequisites.
+    official = upstream_portable().host_modules(graph, names) - mixed
+    names_set = set(names)
+    for owners, hosted, include_basis in (
+        (names_set - official - mixed, False, True),
+        (names_set & official, False, False),
+        (names_set & mixed, True, False),
+    ):
+        required = set(closure(graph, owners))
+        group_ports = [name for name in ports if include_basis or name in required]
+        if owners or group_ports:
+            yield ComparisonGroup(owners, [name for name in names if name in required], group_ports, hosted)
 
 
 def build_audit(environment=None):
@@ -409,15 +434,9 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
                     hosted_path = backend_artifacts(True, with_reg, witnesses, temp / "witnesses", packages,
                                                     lean, environment, hosted=(projection, key), **stage_options)
 
-        def comparison_groups(names, ports):
-            isolated = [name for name in names if name not in mixed]
-            if isolated or ports:
-                yield isolated, strict_path, None
-            hosted_names = mixed.intersection(names)
-            if hosted_names:
-                # These prerequisites are also compared against the actual hosted build.
-                prerequisites = set(closure(graph, hosted_names))
-                yield [name for name in names if name in prerequisites], hosted_path, (strict, projection)
+        def compare(group, reference, env, *, report=None):
+            compare_consumers(hosted_path if group.hosted else strict_path, reference, group.clients,
+                              group.ports, env, report=report, hosted=(strict, projection) if group.hosted else None)
 
         if backend == "both" and (downstream or basis or common_modules):
             reference_path = backend_artifacts(
@@ -448,17 +467,16 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
             build_audit(environment)
         upstream.verify_artifact_snapshots(snapshots)
         if common_modules:
-            for clients, search_path, hosted in comparison_groups(common_downstream, common_basis):
-                compare_consumers(search_path, common_path, clients, common_basis, environment, hosted=hosted)
+            for group in comparison_groups(graph, common_downstream, common_basis, mixed):
+                compare(group, common_path, environment)
             print(f"Common computational interface checked: {len(common_basis)} basis modules, "
                   f"{len(common_downstream)} downstream modules", flush=True)
         if backend == "both" and frozen is None:
             staged_report = temp / "official-axioms.json"
             measured = {}
-            for index, (clients, search_path, hosted) in enumerate(comparison_groups(downstream, basis)):
+            for index, group in enumerate(comparison_groups(graph, downstream, basis, mixed)):
                 group_report = temp / f"official-axioms-{index}.json"
-                compare_consumers(search_path, reference_path, clients, basis, environment,
-                                  report=group_report, hosted=hosted)
+                compare(group, reference_path, environment, report=group_report)
                 for row in json.loads(group_report.read_text())["declarations"]:
                     name = row["name"]
                     if measured.setdefault(name, row) != row:
@@ -491,15 +509,14 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
                 verify_reference_statements(paired_official, reference_rows)
                 build_audit(environment)
                 positions = {row["module"]: index for index, row in enumerate(canonical)}
-                for index, (clients, search_path, hosted) in enumerate(comparison_groups(downstream, basis)):
-                    # A prerequisite can be checked in both groups. Its frozen measurement
-                    # belongs to the same staged backend used for its own comparison.
-                    group_names = [name for name in eligible if name in clients and (name in mixed) == bool(hosted)]
+                for index, group in enumerate(comparison_groups(graph, downstream, basis, mixed)):
+                    group_names = [name for name in eligible if name in group.owners]
                     group_modules = set(group_names)
                     group_rows = []
                     if group_names:
                         request.write_text(json.dumps(group_names))
-                        group_rows = measure_staged(inspector, request, group_names, search_path,
+                        group_rows = measure_staged(inspector, request, group_names,
+                                                    hosted_path if group.hosted else strict_path,
                                                     temp / f"strict-dependencies-{index}.json", environment)
                     group_inventory = paired_inventory(
                         canonical, [row for row in paired_official if row["module"] in group_modules],
@@ -507,9 +524,8 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
                     inventory_path = temp / f"frozen-inventory-{index}.json"
                     certificate_path = temp / f"frozen-certificate-{index}.json"
                     inventory_path.write_text(json.dumps(group_inventory))
-                    compare_consumers(search_path, reference_path, clients, basis,
-                                      {**environment, "OMEGA_FROZEN_INVENTORY": str(inventory_path),
-                                       "OMEGA_FROZEN_CERTIFICATE": str(certificate_path)}, hosted=hosted)
+                    compare(group, reference_path, {**environment, "OMEGA_FROZEN_INVENTORY": str(inventory_path),
+                                                    "OMEGA_FROZEN_CERTIFICATE": str(certificate_path)})
                     group_certificate = json.loads(certificate_path.read_text())
                     verify_frozen_certificate(group_inventory, group_certificate)
                     inventory.extend(group_inventory)
