@@ -38,6 +38,8 @@ private theorem effect_relocate_success (w c exitPc : ℕ) (i : Instr) (s f : St
     (relocate c exitPc i).effect w (lift c s) = some (lift c f) := by
   cases i <;> cases hinp : s.inp <;>
     simp_all [relocate, Instr.effect, lift, apply_ite, Nat.add_assoc]
+  all_goals subst f
+  all_goals (try split_ifs) <;> simp_all
 
 private theorem step_relocate_success (w c exitPc : ℕ) (front p tail : Program)
     (hc : front.length = c) (s f : State) (h : step w p s = some f) :
@@ -51,6 +53,7 @@ private theorem step_relocate_success (w c exitPc : ℕ) (front p tail : Program
     have hlarge : (front ++ p.map (relocate c exitPc) ++ tail)[(lift c s).pc]? =
         some (relocate c exitPc i) := by
       change (front ++ p.map (relocate c exitPc) ++ tail)[c + s.pc]? = _
+      rw [List.append_assoc]
       rw [List.getElem?_append_right (show front.length ≤ c + s.pc by omega)]
       rw [hc, Nat.add_sub_cancel_left]
       rw [List.getElem?_append_left (show s.pc < (p.map (relocate c exitPc)).length by
@@ -75,6 +78,7 @@ private theorem run_relocate_success (w c exitPc t : ℕ) (front p tail : Progra
     exact ih g f hgf
 
 set_option maxHeartbeats 1000000 in
+-- Thirteen concrete transitions expand nested memory updates.
 private theorem input_run (w n e k b : ℕ)
     (hnfit : n < 2 ^ w) (he : e < 2 ^ w) (hk : k < 2 ^ w)
     (hbfit : b < 2 ^ w) (haddr : 15 ≤ 2 ^ w) :
@@ -82,7 +86,7 @@ private theorem input_run (w n e k b : ℕ)
       WordLoop.Initialized n e k b { g with pc := 44 } ∧ g.inp = [] ∧ g.out = [] := by
   have idx (i : ℕ) (hi : i < 15) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
   have hsubfit : n - 1 < 2 ^ w := by omega
-  simp [run, step, program, inputCode, List.getElem?_append, Instr.effect, setCell,
+  simp [run, step, program, inputCode, Instr.effect, setCell,
     initState, WordLoop.Initialized,
     idx 0, idx 1, idx 2, idx 3, idx 4, idx 6, idx 8, idx 9, idx 10,
     idx 11, idx 12, idx 13, idx 14,
