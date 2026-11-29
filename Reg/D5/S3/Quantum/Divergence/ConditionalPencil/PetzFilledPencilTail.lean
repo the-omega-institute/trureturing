@@ -641,22 +641,25 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 end IntegrableSquare
 
 
+private def reverseComplexOrder : PartialOrder ℂ :=
+  inferInstanceAs (PartialOrder ℂᵒᵈ)
+
 namespace PositiveProjection
 
 private abbrev signature : Signature :=
-  Reg.Support.UniverseSingleReadout.signature (Type u) (fun n => Matrix n n ℂ)
-    (fun n => Prop)
+  Reg.Support.UniverseSingleReadout.signature (Type u) (fun _ => PartialOrder ℂ)
+    (fun n => Matrix n n ℂ → Prop)
 
 private def actual : Realization signature.{u} :=
-  realize signature.{u} (fun _ n A => @Matrix.PosSemidef n ℂ _ _ _ A) (fun e => nomatch e)
+  realize signature.{u} (fun _ n order => @Matrix.PosSemidef n ℂ _ order _) (fun e => nomatch e)
 
 private def rejected : Realization signature.{u} :=
-  realize signature.{u} (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature.{u} (fun _ _ _ _ => False) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature.{u}
   Law L := ∀ {n : Type u} [Fintype n] [DecidableEq n] {X : Matrix n n ℂ} (hX : X.IsHermitian),
-    L.readout () n (kernelProjection hX)
+    L.readout () n inferInstance (kernelProjection hX)
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
@@ -671,12 +674,16 @@ def sourceRegistration : Registration arena.{u} (type_of% @kernelProjection_posS
   dependence := by
     intro i
     let n := ULift.{u} Unit
-    refine ⟨n, 1, (-1), ?_⟩
+    refine ⟨n, inferInstance, reverseComplexOrder, ?_⟩
     intro h
-    have hp : (1 : Matrix n n ℂ).PosSemidef := Matrix.PosSemidef.one
-    have hbad : ((-1) : Matrix n n ℂ).PosSemidef := Eq.mp h hp
-    have hd := (Complex.nonneg_iff.mp (hbad.diag_nonneg (i := ⟨()⟩))).1
-    exact (by norm_num : ¬ (1 : ℝ) ≤ 0) (by simpa using hd)
+    have hgood : (1 : Matrix n n ℂ).PosSemidef := Matrix.PosSemidef.one
+    have hbad : @Matrix.PosSemidef n ℂ _ reverseComplexOrder _ (1 : Matrix n n ℂ) :=
+      Eq.mp (congrFun h 1) hgood
+    let x : n →₀ ℂ := Finsupp.single ⟨()⟩ 1
+    have hn := hbad.2 x
+    change x.sum (fun i xi => x.sum fun j xj => star xi * (1 : Matrix n n ℂ) i j * xj) ≤ 0 at hn
+    have hle : (1 : ℂ) ≤ 0 := by simpa [x, Finsupp.sum_single_index] using hn
+    exact (not_le_of_gt (show (0 : ℂ) < 1 by positivity)) hle
 
 set_option linter.style.longLine false in
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
@@ -692,7 +699,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena.{u} ⟨sourceRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature.{u} (fun _ n A => @Matrix.PosSemidef n ℂ _ _ _ A) (fun e => nomatch e))
+  readout := some (realize signature.{u} (fun _ n order => @Matrix.PosSemidef n ℂ _ order _) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -702,10 +709,10 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body"]
+      path := #["body", "body", "body", "body", "body", "fn"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["arg"]
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -717,19 +724,19 @@ end PositiveProjection
 namespace PositiveFill
 
 private abbrev signature : Signature :=
-  Reg.Support.UniverseSingleReadout.signature (Type u) (fun n => Matrix n n ℂ)
-    (fun n => Prop)
+  Reg.Support.UniverseSingleReadout.signature (Type u) (fun _ => PartialOrder ℂ)
+    (fun n => Matrix n n ℂ → Prop)
 
 private def actual : Realization signature.{u} :=
-  realize signature.{u} (fun _ n A => @Matrix.PosDef n ℂ _ _ _ A) (fun e => nomatch e)
+  realize signature.{u} (fun _ n order => @Matrix.PosDef n ℂ _ order _) (fun e => nomatch e)
 
 private def rejected : Realization signature.{u} :=
-  realize signature.{u} (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature.{u} (fun _ _ _ _ => False) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature.{u}
   Law L := ∀ {n : Type u} [Fintype n] [DecidableEq n] {X : Matrix n n ℂ} (hX : X.PosSemidef),
-    L.readout () n (filledRight hX.isHermitian)
+    L.readout () n inferInstance (filledRight hX.isHermitian)
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
@@ -744,11 +751,19 @@ def sourceRegistration : Registration arena.{u} (type_of% @filledRight_posDef.{u
   dependence := by
     intro i
     let n := ULift.{u} Unit
-    refine ⟨n, 1, 0, ?_⟩
+    refine ⟨n, inferInstance, reverseComplexOrder, ?_⟩
     intro h
-    have hp : (1 : Matrix n n ℂ).PosDef := Matrix.PosDef.one
-    have hbad : (0 : Matrix n n ℂ).PosDef := Eq.mp h hp
-    simpa using hbad.diag_pos (i := ⟨()⟩)
+    have hgood : (1 : Matrix n n ℂ).PosDef := Matrix.PosDef.one
+    have hbad : @Matrix.PosDef n ℂ _ reverseComplexOrder _ (1 : Matrix n n ℂ) :=
+      Eq.mp (congrFun h 1) hgood
+    let x : n →₀ ℂ := Finsupp.single ⟨()⟩ 1
+    have hx : x ≠ 0 := by
+      intro hz
+      have hzero := congrArg (fun f : n →₀ ℂ => f ⟨()⟩) hz
+      simpa [x] using hzero
+    have hn := hbad.2 hx
+    change x.sum (fun i xi => x.sum fun j xj => star xi * (1 : Matrix n n ℂ) i j * xj) < 0 at hn
+    simpa [x, Finsupp.sum_single_index] using hn
 
 set_option linter.style.longLine false in
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
@@ -764,7 +779,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena.{u} ⟨sourceRegistration⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature.{u} (fun _ n A => @Matrix.PosDef n ℂ _ _ _ A) (fun e => nomatch e))
+  readout := some (realize signature.{u} (fun _ n order => @Matrix.PosDef n ℂ _ order _) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -774,10 +789,10 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body"]
+      path := #["body", "body", "body", "body", "body", "fn"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := some #["arg"]
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -853,7 +868,8 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "fn", "fn"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "body", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
