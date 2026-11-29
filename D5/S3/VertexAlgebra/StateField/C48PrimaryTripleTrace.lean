@@ -167,6 +167,90 @@ theorem weightFour_zhu_gradeThree {d : ℤ} {e b : V}
   simp_rw [outer_index, inner_index, right_index]
   exact raw
 
+/-- On grade four the Zhu product has six extra terms. In each ordered
+correction the intermediate grade is three, two, or zero. -/
+theorem weightFour_zhu_gradeFour {d : ℤ} {e b : V}
+    (he : e ∈ G.grade 4) (hb : b ∈ G.grade d) (gradeOne : G.grade 1 = ⊥) :
+    (∑ i ∈ Finset.range 5, ((4 : ℕ).choose i : ℂ) • G.iterateBlock he hb i 4) =
+      G.modeProduct he hb 4 4 +
+        (∑ l ∈ ({0, 2, 3} : Finset ℤ),
+          (G.modeProduct he hb 4 l + G.modeProduct hb he 4 l)) := by
+  classical
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
+  let A := F.stateField e
+  let B := F.stateField b
+  have raw := Lattice.NormFourZhuAlgebra.Core.natural_left_residue A B
+    (fun r => F.stateField (μ r e b)) (stateField_fullLaw e b) 4 (d - 1) (-1) (x : V)
+  have coeff (j : ℕ) : residueWeight (-1) j = 1 := by
+    have h := Ring.choose_neg (1 : ℂ) j
+    rw [show (1 : ℂ) + (j : ℂ) - 1 = (j : ℂ) by ring, Ring.choose_natCast,
+      Nat.choose_self, Nat.cast_one] at h
+    simp only [residueWeight, Int.cast_neg, Int.cast_one, h, Units.smul_def, zsmul_eq_mul,
+      Int.cast_negOnePow_natCast, mul_one, ← mul_pow, neg_mul_neg, one_pow]
+  have first (j : ℕ) :
+      firstTerm A B 4 (d - 1) (-1) (x : V) j = (G.modeProduct he hb 4 (4 - j) x : V) := by
+    change residueWeight (-1) j • μ (4 + (-1) - j) e (μ (d - 1 + j) b x) =
+      μ (4 + (4 - j) - 4 - 1) e (μ (d + 4 - (4 - j) - 1) b x)
+    rw [coeff, one_smul, show (4 : ℤ) + (-1) - j = 4 + (4 - j) - 4 - 1 by omega,
+      show d - 1 + j = d + 4 - (4 - j) - 1 by omega]
+  have second (j : ℕ) :
+      secondTerm A B 4 (d - 1) (-1) (x : V) j =
+        -(G.modeProduct hb he 4 (4 - (j + 1 : ℕ)) x : V) := by
+    change residueWeight (-1) j • ((-1 : ℂ) ^ (-1 : ℤ) •
+      μ (d - 1 + (-1) - j) b (μ (4 + j) e x)) =
+      -μ (d + (4 - (j + 1 : ℕ)) - 4 - 1) b (μ (4 + 4 - (4 - (j + 1 : ℕ)) - 1) e x)
+    rw [coeff, one_smul, show (-1 : ℂ) ^ (-1 : ℤ) = -1 by norm_num, neg_one_smul,
+      show d - 1 + (-1) - j = d + (4 - (j + 1 : ℕ)) - 4 - 1 by omega,
+      show (4 : ℤ) + j = 4 + 4 - (4 - (j + 1 : ℕ)) - 1 by omega]
+  have zero {a c : V} {h k l : ℤ} (ha : a ∈ G.grade h) (hc : c ∈ G.grade k)
+      (hl : l ≤ 1) (hne : l ≠ 0) : (G.modeProduct ha hc 4 l x : V) = 0 := by
+    have empty : G.grade l = ⊥ := by
+      by_cases hn : l < 0
+      · exact G.negative l hn
+      · rwa [show l = 1 by omega]
+    have z : (G.modeBlock hc 4 l x : V) = 0 := by
+      have mem : (G.modeBlock hc 4 l x : V) ∈ (⊥ : Submodule ℂ V) :=
+        (le_of_eq empty) (G.modeBlock hc 4 l x).property
+      simpa only [Submodule.mem_bot] using mem
+    change μ (h + l - 4 - 1) a (G.modeBlock hc 4 l x : V) = 0
+    rw [z, map_zero]
+  have first_sum : (∑ᶠ j : ℕ, firstTerm A B 4 (d - 1) (-1) (x : V) j) =
+      ∑ j ∈ ({0, 1, 2, 4} : Finset ℕ), (G.modeProduct he hb 4 (4 - j) x : V) := by
+    simp_rw [first]
+    apply finsum_eq_sum_of_support_subset
+    intro j hj
+    by_contra hout
+    change j ∉ ({0, 1, 2, 4} : Finset ℕ) at hout
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hout
+    exact hj (zero he hb (by omega) (by omega))
+  have second_sum : (∑ᶠ j : ℕ, secondTerm A B 4 (d - 1) (-1) (x : V) j) =
+      ∑ j ∈ ({0, 1, 3} : Finset ℕ), -(G.modeProduct hb he 4 (4 - (j + 1 : ℕ)) x : V) := by
+    simp_rw [second]
+    apply finsum_eq_sum_of_support_subset
+    intro j hj
+    by_contra hout
+    change j ∉ ({0, 1, 3} : Finset ℕ) at hout
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hout
+    apply hj
+    change -(G.modeProduct hb he 4 (4 - (j + 1 : ℕ)) x : V) = 0
+    rw [zero hb he (by omega) (by omega), neg_zero]
+  rw [show (↑(4 : ℕ) : ℤ) = 4 by decide, first_sum, second_sum] at raw
+  simp only [LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply, Submodule.coe_add,
+    Submodule.coe_sum, Submodule.coe_smul]
+  change (∑ i ∈ Finset.range 5, ((4 : ℕ).choose i : ℂ) •
+      μ (4 + d - (i : ℤ) + 4 - 4 - 1) (μ ((i : ℤ) - 1) e b) x) = _
+  have idx (i : ℕ) : (4 : ℤ) + d - (i : ℤ) + 4 - 4 - 1 = 4 + (d - 1) - i := by omega
+  have inner (i : ℕ) : (i : ℤ) - 1 = -1 + i := by omega
+  simp_rw [idx, inner]
+  change (∑ i ∈ Finset.range 5, ((4 : ℕ).choose i : ℂ) •
+      μ (4 + (d - 1) - (i : ℤ)) (μ (-1 + (i : ℤ)) e b) x) = _ at raw ⊢
+  rw [raw]
+  norm_num [Finset.sum_insert, Finset.sum_singleton] <;> abel
+
+#print axioms weightFour_zhu_gradeFour
+
 /-- The grade-three trace of the ordered product of three weight-four zero
 modes is the sum of the 25 right-nested ordinary one-point traces. The
 rightmost insertion only needs to be homogeneous of weight four. -/
