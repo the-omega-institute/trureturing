@@ -18,7 +18,8 @@ private theorem integrable_conjugate {X : Type*} [MeasurableSpace X] {μ : Measu
     {f : X → ℂ} (hf : Integrable f μ) : Integrable (fun x => star (f x)) μ :=
   Complex.conjCLE.toContinuousLinearEquiv.integrable_comp_iff.mpr hf
 
-private theorem expGram_diagonal {X I : Type*} [MeasurableSpace X] [Fintype I]
+/-- The exponential of a bounded real feature Gram kernel has a nonnegative diagonal. -/
+theorem expGram_diagonal {X I : Type*} [MeasurableSpace X] [Fintype I]
     (μ : Measure X) [IsFiniteMeasure μ] (c : I → X → ℝ) (hc : ∀ i, Measurable (c i))
     (B : ℝ) (hB : 0 ≤ B) (hb : ∀ i x, ‖c i x‖ ≤ B)
     (f : X → ℂ) (hf : Integrable f μ) (β : ℝ) (hβ : 0 ≤ β) :

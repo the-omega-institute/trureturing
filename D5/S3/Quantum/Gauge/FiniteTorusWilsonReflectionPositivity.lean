@@ -7,6 +7,8 @@
    digest: Finite Wilson reflection positivity on an open time interval and spatial torus. -/
 
 import OmegaBuild.Commands
+import OmegaMath.LatticeGauge.ReflectionPositivity
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.InnerProductSpace.Defs
@@ -16,7 +18,7 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 /-! # Finite Wilson reflection positivity
 
 A real Gram expansion gives reflection positivity of the finite Wilson pairing after the
-crossing links are fixed to one.
+crossing links are fixed to one and the observables are averaged over the cut gauges.
 -/
 
 compile_only_with_mathlib
@@ -52,7 +54,8 @@ private theorem product_reflection_positivity (w : X → ℝ) (f : X → ℂ) :
 def interaction (A : ι → X → ℂ) (c : ι → ℝ) (x y : X) : ℝ :=
   ∑ i, c i * (A i x * star (A i y)).re
 
-private def realFeature (A : ι → X → ℂ) (c : ι → ℝ) (i : ι × Bool) (x : X) : ℝ :=
+/-- The real and imaginary feature coordinates scaled by the square root of their weight. -/
+def realFeature (A : ι → X → ℂ) (c : ι → ℝ) (i : ι × Bool) (x : X) : ℝ :=
   Real.sqrt (c i.1) * if i.2 then (A i.1 x).re else (A i.1 x).im
 
 omit [Fintype X] in
@@ -67,6 +70,12 @@ private theorem interaction_gram (A : ι → X → ℂ) (c : ι → ℝ) (hc : �
     _ = _ := by
       conv_lhs => rw [← Real.sq_sqrt (hc i)]
       ring
+
+omit [Fintype X] in
+private theorem interaction_symm (A : ι → X → ℂ) (c : ι → ℝ) (hc : ∀ i, 0 ≤ c i)
+    (x y : X) : interaction A c x y = interaction A c y x := by
+  rw [interaction_gram A c hc x y, interaction_gram A c hc y x]
+  exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
 
 private theorem pairing_gram {J : Type*} [Fintype J] (B : J → X → ℝ)
     (w : X → ℝ) (f : X → ℂ) :
@@ -86,17 +95,17 @@ private theorem pairing_gram {J : Type*} [Fintype J] (B : J → X → ℝ)
       exact Finset.sum_comm
     _ = _ := by simp_rw [← product_reflection_positivity, reflectionPairing, term]
 
-/-- Every nonnegative integer power of the interaction preserves reflection positivity. -/
-theorem factorized_interaction_pow_rp (w : X → ℝ) (A : ι → X → ℂ) (c : ι → ℝ)
+/-- The weighted diagonal pairing of each power is a sum of squares of feature moments. -/
+theorem factorized_interaction_pow_eq_sum_sq (w : X → ℝ) (A : ι → X → ℂ) (c : ι → ℝ)
     (hc : ∀ i, 0 ≤ c i) (n : ℕ) (f : X → ℂ) :
-    0 ≤ (reflectionPairing (fun x y => w x * w y * interaction A c x y ^ n) f f).re ∧
-      (reflectionPairing (fun x y => w x * w y * interaction A c x y ^ n) f f).im = 0 := by
+    reflectionPairing (fun x y => w x * w y * interaction A c x y ^ n) f f =
+      ∑ p : Fin n → ι × Bool,
+        (↑(‖∑ x, ((w x * ∏ i, realFeature A c (p i) x : ℝ) : ℂ) * f x‖ ^ 2) : ℂ) := by
   have h x y : interaction A c x y ^ n =
       ∑ p : Fin n → ι × Bool, (∏ i, realFeature A c (p i) x) * (∏ i, realFeature A c (p i) y) := by
     rw [interaction_gram A c hc, Fintype.sum_pow]
     simp_rw [Finset.prod_mul_distrib]
-  simp_rw [h, pairing_gram, Complex.re_sum, Complex.im_sum, Complex.ofReal_re, Complex.ofReal_im]
-  exact ⟨Finset.sum_nonneg fun _ _ => sq_nonneg _, by simp⟩
+  simp_rw [h, pairing_gram]
 
 /-- The Wilson-type Boltzmann factor built from two copies of the half action. -/
 def boltzmann (S : X → ℝ) (A : ι → X → ℂ) (c : ι → ℝ) (β : ℝ) (x y : X) : ℝ :=
@@ -108,45 +117,34 @@ theorem exponential_boltzmann_reflection_positivity
     (hc : ∀ i, 0 ≤ c i) (hβ : 0 ≤ β) (f : X → ℂ) :
     0 ≤ (reflectionPairing (fun x y => w x * w y * boltzmann S A c β x y) f f).re ∧
       (reflectionPairing (fun x y => w x * w y * boltzmann S A c β x y) f f).im = 0 := by
-  let u x := w x * Real.exp (β * S x)
-  have hw x y : w x * w y * boltzmann S A c β x y =
-      u x * u y * Real.exp (β * interaction A c x y) := by
-    simp only [boltzmann, mul_add, Real.exp_add, u]
+  classical
+  let _ : MeasurableSpace X := ⊤
+  let _ : MeasurableSingletonClass X := ⟨fun _ => trivial⟩
+  let B := ∑ i : ι × Bool, ∑ x : X, ‖realFeature A c i x‖
+  have hB : 0 ≤ B := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
+  have hb (i : ι × Bool) (x : X) : ‖realFeature A c i x‖ ≤ B :=
+    (Finset.single_le_sum (fun y _ => norm_nonneg (realFeature A c i y)) (Finset.mem_univ x)).trans
+      (Finset.single_le_sum (fun j _ => Finset.sum_nonneg fun y _ => norm_nonneg
+        (realFeature A c j y)) (Finset.mem_univ i))
+  let u (x : X) := w x * Real.exp (β * S x)
+  let v (x : X) : ℂ := (u x : ℂ) * f x
+  obtain ⟨r, hr, heq⟩ := Omega.LatticeGauge.expGram_diagonal
+    (MeasureTheory.Measure.count : MeasureTheory.Measure X)
+    (realFeature A c) (fun _ _ _ => trivial) B hB hb v
+    (MeasureTheory.Integrable.of_finite) β hβ
+  rw [MeasureTheory.integral_prod _ MeasureTheory.Integrable.of_finite] at heq
+  simp only [MeasureTheory.integral_count] at heq
+  rw [Finset.sum_comm] at heq
+  have h : reflectionPairing (fun x y => w x * w y * boltzmann S A c β x y) f f =
+      (r : ℂ) := by
+    rw [← heq]
+    unfold reflectionPairing
+    refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+    simp only [boltzmann, ← interaction_gram A c hc y x, interaction_symm A c hc y x,
+      mul_add, Real.exp_add, Complex.ofReal_mul, v, u, star_mul, Complex.star_def, Complex.conj_ofReal]
     ring
-  simp_rw [hw]
-  let K (n : ℕ) x y := u x * u y * interaction A c x y ^ n
-  let a (n : ℕ) := β ^ n / (n.factorial : ℝ)
-  have h x y : HasSum (fun n => a n * K n x y)
-      (u x * u y * Real.exp (β * interaction A c x y)) := by
-    rw [Real.exp_eq_exp_ℝ]
-    convert (NormedSpace.expSeries_div_hasSum_exp (β * interaction A c x y)).mul_left (u x * u y) using 1
-    ext n
-    dsimp [a, K]
-    rw [mul_pow]
-    ring
-  have hs (part : ℂ → ℝ) (hp : ∀ r : ℝ, ∀ z : ℂ, part ((r : ℂ) * z) = r * part z) :
-      HasSum (fun n => ∑ x, ∑ y, a n * part ((K n x y : ℂ) * (star (f y) * f x)))
-        (∑ x, ∑ y, u x * u y * Real.exp (β * interaction A c x y) * part (star (f y) * f x)) := by
-    simp_rw [hp, ← mul_assoc]
-    exact hasSum_sum fun x _ => hasSum_sum fun y _ => (h x y).mul_right _
-  have hre : ∀ (r : ℝ) (z : ℂ), ((r : ℂ) * z).re = r * z.re := by
-    simp [Complex.mul_re]
-  have him : ∀ (r : ℝ) (z : ℂ), ((r : ℂ) * z).im = r * z.im := by
-    simp [Complex.mul_im]
-  have hr := hs Complex.re hre
-  have hi := hs Complex.im him
-  simp_rw [← Finset.mul_sum] at hr hi
-  simp only [reflectionPairing, Complex.re_sum, Complex.im_sum, hre, him]
-  constructor
-  · rw [← hr.tsum_eq]
-    exact tsum_nonneg fun n => mul_nonneg (div_nonneg (pow_nonneg hβ _) (by positivity))
-      (by simpa only [reflectionPairing, Complex.re_sum] using
-        (factorized_interaction_pow_rp u A c hc n f).1)
-  · rw [← hi.tsum_eq]
-    have hn n : (∑ x, ∑ y, ((K n x y : ℂ) * (star (f y) * f x)).im) = 0 := by
-      simpa only [reflectionPairing, Complex.im_sum] using
-        (factorized_interaction_pow_rp u A c hc n f).2
-    simp only [hn, mul_zero, tsum_zero]
+  rw [h, Complex.ofReal_re, Complex.ofReal_im]
+  exact ⟨hr, rfl⟩
 
 /-- On two configurations the sign observable has exactly the indicated negative pairing. -/
 private theorem negative_coupling_rp_counterexample (β : ℝ) (hβ : β < 0) :
@@ -346,14 +344,15 @@ def temporalGauge (c : CrossingConfig L G) : Site T L → G
   | (true, _, x) => c x
   | (false, _, _) => 1
 
+private def cutGaugeEquiv (c : CrossingConfig L G) : HalfConfig T L G ≃ HalfConfig T L G :=
+  Equiv.piCongrRight fun e =>
+    (Equiv.mulLeft (c (halfEndpoints e).1.2)).trans
+      (Equiv.mulRight (c (halfEndpoints e).2.2)⁻¹)
+
 /-- Gauge fixing acts by a permutation of half fields for each fixed crossing field. -/
 def temporalGaugeFiber (c : CrossingConfig L G) :
     (HalfConfig T L G × HalfConfig T L G) ≃ (HalfConfig T L G × HalfConfig T L G) :=
-  Equiv.prodCongr
-    (Equiv.piCongrRight fun e =>
-      (Equiv.mulLeft (c (halfEndpoints e).1.2)).trans
-        (Equiv.mulRight (c (halfEndpoints e).2.2)⁻¹))
-    (Equiv.refl _)
+  Equiv.prodCongr (cutGaugeEquiv c) (Equiv.refl _)
 
 /-- The explicit time-constant half gauge fixes all crossing links. -/
 private theorem temporalGauge_transform (c : CrossingConfig L G) (h : HalfConfig T L G × HalfConfig T L G) :
@@ -373,8 +372,9 @@ local instance : DecidableEq (HalfLink T L) := Classical.decEq _
 def wilsonSum {M : Type*} [AddCommMonoid M] (F : GaugeConfig T L G → M) : M :=
   ∑ c : CrossingConfig L G, ∑ h : HalfConfig T L G × HalfConfig T L G, F (h.1, h.2, c)
 
+/-- Counting in temporal gauge requires invariance under the fixing gauge of each field. -/
 theorem temporal_gauge_fixing {M : Type*} [AddCommMonoid M] (F : GaugeConfig T L G → M)
-    (hF : ∀ k U, F (gaugeTransform k U) = F U) :
+    (hF : ∀ U, F (gaugeTransform (temporalGauge U.2.2) U) = F U) :
     wilsonSum F = Fintype.card G ^ (L ^ 3) •
       ∑ h : HalfConfig T L G × HalfConfig T L G, F (h.1, h.2, 1) := by
   have hfiber (c : CrossingConfig L G) :
@@ -385,7 +385,8 @@ theorem temporal_gauge_fixing {M : Type*} [AddCommMonoid M] (F : GaugeConfig T L
           F ((temporalGaugeFiber c h).1, (temporalGaugeFiber c h).2, 1) := by
         apply Finset.sum_congr rfl
         intro h _
-        rw [← temporalGauge_transform, hF]
+        rw [← temporalGauge_transform]
+        exact (hF (h.1, h.2, c)).symm
       _ = _ := (temporalGaugeFiber c).sum_comp (fun h => F (h.1, h.2, 1))
   simp only [wilsonSum, hfiber, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
     ZMod.card, Fintype.card_fin]
@@ -434,20 +435,80 @@ private def wilsonScale (β : ℝ) : ℝ :=
 private theorem wilsonScale_nonneg (β : ℝ) : 0 ≤ wilsonScale (T := T) (L := L) ρ β :=
   div_nonneg (Nat.cast_nonneg _) (wilsonPartition_pos (T := T) (L := L) ρ β).le
 
-private theorem wilsonPairing_fixed (β : ℝ) {f g : HalfConfig T L G → ℂ}
-    (hf : HalfGaugeInvariant f) (hg : HalfGaugeInvariant g) :
+/-- Uniform average of a half observable over time-constant gauges at the cut. -/
+private def cutGaugeAverage (f : HalfConfig T L G → ℂ) (x : HalfConfig T L G) : ℂ :=
+  (Fintype.card (CrossingConfig L G) : ℂ)⁻¹ *
+    ∑ a : CrossingConfig L G, f ((cutGaugeEquiv a).symm x)
+
+omit [Fintype G] in
+private theorem wilsonWeight_cut (β : ℝ) (a b : CrossingConfig L G) (x y : HalfConfig T L G) :
+    wilsonWeight ρ β (cutGaugeEquiv a x, cutGaugeEquiv b y, 1) =
+      wilsonWeight ρ β (x, y, b⁻¹ * a) := by
+  let k : Site T L → G := fun s => if s.1 then a s.2.2 else b s.2.2
+  have hk : gaugeTransform k (x, y, b⁻¹ * a) = (cutGaugeEquiv a x, cutGaugeEquiv b y, 1) := by
+    refine Prod.ext (funext fun e => ?_) (Prod.ext (funext fun e => ?_) (funext fun e => ?_))
+    · simp [gaugeTransform, halfGauge, k, cutGaugeEquiv]
+    · simp [gaugeTransform, halfGauge, k, cutGaugeEquiv]
+    · simp [gaugeTransform, crossingEndpoints, k]
+  rw [← hk, wilsonWeight, wilson_action_gauge_invariant]
+  rfl
+
+/-- The normalized torus pairing is the fixed-cut pairing of the two uniformly averaged observables. -/
+private theorem wilsonPairing_fixed (β : ℝ) (f g : HalfConfig T L G → ℂ) :
     wilsonPairing ρ β f g = (wilsonScale (T := T) (L := L) ρ β : ℂ) *
       ∑ x : HalfConfig T L G, ∑ y : HalfConfig T L G,
-        (wilsonWeight ρ β (x, y, 1) : ℂ) * (star (f y) * g x) := by
-  unfold wilsonPairing wilsonScale
-  rw [temporal_gauge_fixing _ (fun k U => by
-    have hn : f (reflectGaugeConfig (gaugeTransform k U)).1 =
-        f (reflectGaugeConfig U).1 := hf (fun s => k (false, s)) U.2.1
-    have hp : g (gaugeTransform k U).1 = g U.1 := hg (fun s => k (true, s)) U.1
-    simp only [wilsonWeight, wilson_action_gauge_invariant, hn, hp])]
-  rw [Fintype.sum_prod_type, nsmul_eq_mul, Complex.ofReal_div, Complex.ofReal_natCast,
-    div_mul_eq_mul_div]
-  simp only [reflectGaugeConfig]
+        (wilsonWeight ρ β (x, y, 1) : ℂ) * (star (cutGaugeAverage f y) * cutGaugeAverage g x) := by
+  classical
+  let C : ℂ := Fintype.card (CrossingConfig L G)
+  have hC : C ≠ 0 := by
+    change (Fintype.card (CrossingConfig L G) : ℂ) ≠ 0
+    exact_mod_cast (Fintype.card_ne_zero : Fintype.card (CrossingConfig L G) ≠ 0)
+  let term (c : CrossingConfig L G) (x y : HalfConfig T L G) : ℂ :=
+    (wilsonWeight ρ β (x, y, c) : ℂ) * (star (f y) * g x)
+  let fixedTerm (x y : HalfConfig T L G) (b a : CrossingConfig L G) : ℂ :=
+    (wilsonWeight ρ β (x, y, 1) : ℂ) *
+      (star (f ((cutGaugeEquiv b).symm y)) * g ((cutGaugeEquiv a).symm x))
+  have hreindex (a b : CrossingConfig L G) :
+      (∑ x, ∑ y, fixedTerm x y b a) = ∑ x, ∑ y, term (b⁻¹ * a) x y := by
+    rw [← (cutGaugeEquiv a).sum_comp (fun x => ∑ y, fixedTerm x y b a)]
+    apply Finset.sum_congr rfl
+    intro x _
+    rw [← (cutGaugeEquiv b).sum_comp (fun y => fixedTerm (cutGaugeEquiv a x) y b a)]
+    exact Finset.sum_congr rfl fun y _ => by
+      simp only [fixedTerm, Equiv.symm_apply_apply, wilsonWeight_cut, term]
+  let numerator := wilsonSum fun U : GaugeConfig T L G => term U.2.2 U.1 U.2.1
+  have hrelative (b : CrossingConfig L G) :
+      (∑ a, ∑ x, ∑ y, term (b⁻¹ * a) x y) = numerator := by
+    simp only [numerator, wilsonSum, Fintype.sum_prod_type]
+    exact Equiv.sum_comp (Equiv.mulLeft b⁻¹) (fun c => ∑ x, ∑ y, term c x y)
+  have havg :
+      (∑ x : HalfConfig T L G, ∑ y : HalfConfig T L G,
+        (wilsonWeight ρ β (x, y, 1) : ℂ) *
+          (star (cutGaugeAverage f y) * cutGaugeAverage g x)) = C⁻¹ * numerator := by
+    calc
+      _ = C⁻¹ * C⁻¹ * ∑ x, ∑ y, ∑ a, ∑ b, fixedTerm x y b a := by
+        simp only [cutGaugeAverage, C, Complex.star_def, map_mul, map_inv₀, map_natCast, map_sum,
+          fixedTerm, Finset.sum_mul, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ =>
+          Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+      _ = C⁻¹ * C⁻¹ * ∑ a, ∑ b, ∑ x, ∑ y, fixedTerm x y b a := by
+        let F (xy : HalfConfig T L G × HalfConfig T L G)
+            (ab : CrossingConfig L G × CrossingConfig L G) := fixedTerm xy.1 xy.2 ab.2 ab.1
+        have h : (∑ xy, ∑ ab, F xy ab) = ∑ ab, ∑ xy, F xy ab := Finset.sum_comm
+        simpa only [Fintype.sum_prod_type, F] using congrArg (fun z => C⁻¹ * C⁻¹ * z) h
+      _ = C⁻¹ * C⁻¹ * (C * numerator) := by
+        rw [show (∑ a, ∑ b, ∑ x, ∑ y, fixedTerm x y b a) =
+          ∑ b, ∑ a, ∑ x, ∑ y, fixedTerm x y b a from Finset.sum_comm]
+        simp only [hreindex, hrelative, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, C]
+      _ = C⁻¹ * numerator := by rw [mul_assoc, ← mul_assoc C⁻¹ C, inv_mul_cancel₀ hC, one_mul]
+  have hcard : C = (Fintype.card G ^ (L ^ 3) : ℕ) := by
+    simp only [C, Fintype.card_fun, ZMod.card, Fintype.card_fin]
+  change numerator / (wilsonPartition ρ β : ℂ) = _
+  rw [havg, wilsonScale, Complex.ofReal_div, Complex.ofReal_natCast, ← hcard]
+  calc
+    _ = (C * C⁻¹) * (numerator / (wilsonPartition ρ β : ℂ)) := by
+      rw [mul_inv_cancel₀ hC, one_mul]
+    _ = _ := by simp only [div_eq_mul_inv]; ring
 
 omit [Fintype G] in
 private theorem wilsonWeight_fixed (β : ℝ) (x y : HalfConfig T L G) :
@@ -456,41 +517,35 @@ private theorem wilsonWeight_fixed (β : ℝ) (x y : HalfConfig T L G) :
   simp only [wilsonWeight, wilsonAction, boltzmann, interaction, Fintype.sum_prod_type,
     one_mul, crossing_plaquette_factorization]
 
-private theorem wilsonPairing_eq_reflectionPairing (β : ℝ) {f g : HalfConfig T L G → ℂ}
-    (hf : HalfGaugeInvariant f) (hg : HalfGaugeInvariant g) :
+private theorem wilsonPairing_eq_reflectionPairing (β : ℝ) (f g : HalfConfig T L G → ℂ) :
     wilsonPairing ρ β f g = reflectionPairing (fun x y =>
       Real.sqrt (wilsonScale (T := T) (L := L) ρ β) *
       Real.sqrt (wilsonScale (T := T) (L := L) ρ β) *
-      boltzmann (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β x y) f g := by
-  rw [wilsonPairing_fixed ρ β hf hg]
+      boltzmann (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β x y)
+        (cutGaugeAverage f) (cutGaugeAverage g) := by
+  rw [wilsonPairing_fixed]
   simp only [reflectionPairing, Real.mul_self_sqrt (wilsonScale_nonneg ρ β),
     Finset.mul_sum, wilsonWeight_fixed, Complex.ofReal_mul, mul_assoc]
 
-/-- Finite-volume link reflection positivity for the normalized Wilson pairing. -/
+/-- Finite-volume link reflection positivity for every half observable on the spatial torus. -/
 theorem lattice_ym_4d_reflection_positivity (β : ℝ) (hβ : 0 ≤ β)
-    (f : HalfConfig T L G → ℂ) (hf : HalfGaugeInvariant f) :
+    (f : HalfConfig T L G → ℂ) :
     0 ≤ (wilsonPairing ρ β f f).re ∧ (wilsonPairing ρ β f f).im = 0 := by
-  rw [wilsonPairing_eq_reflectionPairing ρ β hf hf]
+  rw [wilsonPairing_eq_reflectionPairing]
   exact exponential_boltzmann_reflection_positivity
     (fun _ => Real.sqrt (wilsonScale (T := T) (L := L) ρ β))
     (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β
-    (fun _ => zero_le_one) hβ f
+    (fun _ => zero_le_one) hβ (cutGaugeAverage f)
 
-/-- Cauchy–Schwarz for the normalized Wilson pairing on the two gauge-invariant observables. -/
+/-- Cauchy–Schwarz for the normalized Wilson pairing of arbitrary half observables. -/
 theorem lattice_ym_4d_cauchy_schwarz (β : ℝ) (hβ : 0 ≤ β)
-    (f g : HalfConfig T L G → ℂ) (hf : HalfGaugeInvariant f) (hg : HalfGaugeInvariant g) :
+    (f g : HalfConfig T L G → ℂ) :
     ‖wilsonPairing ρ β f g‖ ^ 2 ≤
       (wilsonPairing ρ β f f).re * (wilsonPairing ρ β g g).re := by
-  rw [wilsonPairing_eq_reflectionPairing ρ β hf hg,
-    wilsonPairing_eq_reflectionPairing ρ β hf hf,
-    wilsonPairing_eq_reflectionPairing ρ β hg hg]
+  simp only [wilsonPairing_eq_reflectionPairing]
   apply reflectionPairing_cauchy_schwarz
   · intro x y
-    have hv : interaction (boundaryEntry ρ) (fun _ => 1) x y =
-        interaction (boundaryEntry ρ) (fun _ => 1) y x := by
-      rw [interaction_gram _ _ (fun _ => zero_le_one) x y,
-        interaction_gram _ _ (fun _ => zero_le_one) y x]
-      exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+    have hv := interaction_symm (boundaryEntry ρ) (fun _ => 1) (fun _ => zero_le_one) y x
     simp only [boltzmann, hv, add_comm (halfWilsonAction ρ x) (halfWilsonAction ρ y)]
   · intro u
     exact (exponential_boltzmann_reflection_positivity

@@ -18,17 +18,21 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
             Paragraph(Text(
                 "For every real weight w on X, the pairing of f with itself for K(x,y) = w(x)w(y) equals "
                 + "the squared norm of Σₓ w(x) f(x), regarded as a complex number.")),
-            Node("power-reflection-positivity", "factorized_interaction_pow_rp", "Powers of the interaction",
+            Node("power-reflection-positivity", "factorized_interaction_pow_eq_sum_sq", "Powers of the interaction",
                 "For finitely many complex features Aᵢ and real coefficients cᵢ ≥ 0, put "
-                + "V(x,y) = Σᵢ cᵢ Re(Aᵢ(x) overline(Aᵢ(y))). For every natural n, the pairing of f "
-                + "with itself for w(x)w(y)V(x,y)ⁿ is real and nonnegative. Real and imaginary parts "
-                + "give real features and the product expansion gives the features for each power."),
+                + "V(x,y) = Σᵢ cᵢ Re(Aᵢ(x) overline(Aᵢ(y))). The real coordinates B of the feature "
+                + "vector are the real and imaginary parts of Aᵢ scaled by √cᵢ. For each natural n, "
+                + "the diagonal pairing for w(x)w(y)V(x,y)ⁿ equals the sum over all length-n words p "
+                + "in these coordinates of |Σₓ w(x) f(x) ∏ₖ Bₚ₍ₖ₎(x)|². This implies the real and "
+                + "nonnegative power pairing for every w and f. At n = 0 the empty word gives the "
+                + "unperturbed product pairing, including when the feature set is empty."),
             Node("exponential-reflection-positivity", "exponential_boltzmann_reflection_positivity",
                 "Exponential reflection positivity",
                 "For every real half action S and β ≥ 0, the diagonal pairing with weight "
-                + "w(x)w(y) exp(β(S(x) + S(y) + V(x,y))) is real and nonnegative. Multiplying the "
-                + "product weights by exp(β S) incorporates both half actions. The exponential "
-                + "series then gives a convergent sum of the nonnegative power pairings.", Reflection),
+                + "w(x)w(y) exp(β(S(x) + S(y) + V(x,y))) is real and nonnegative. Apply "
+                + "Omega.LatticeGauge.expGram_diagonal with counting measure on the finite discrete "
+                + "space X, real features B, and observable x ↦ w(x) exp(β S(x)) f(x). The product "
+                + "counting integral is exactly the double sum, with no volume factors.", Reflection),
             Node("sharp-coupling-range", "exponential_boltzmann_rp_iff", "The exact coupling range",
                 "At fixed β, the diagonal pairing is real and nonnegative for all finite half "
                 + "spaces, finite feature families with nonnegative coefficients, real weights "
@@ -51,9 +55,24 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
                 + "that is one on the negative half and U₀(x) above x on the positive half sends "
                 + "U₀(x) to one and applies a bijection to the half configurations.")),
             Node("temporal-gauge-fixing", "temporal_gauge_fixing", "Counting in temporal gauge",
-                "For any gauge-invariant summand with values in an additive commutative monoid, "
-                + "the full sum equals |G|^(L³) times the sum with unit crossing links. The "
-                + "bijection of half configurations applies separately for each crossing field."),
+                "For any summand into an additive commutative monoid, assume it is invariant "
+                + "at each configuration under the explicit temporal gauge determined by that "
+                + "configuration's crossing field. Then the full sum is |G|^(L³) copies of the "
+                + "sum with unit crossing links. Invariance under all site gauges implies this "
+                + "premise. An indicator in ℕ that a single crossing link is one gives a strict "
+                + "counterexample to the unrestricted counting formula for any nontrivial finite G. "
+                + "Every fixed-cut term is one, while a crossing field with a nonidentity value "
+                + "at the selected link contributes zero for every half configuration."),
+            Paragraph(Text(
+                "Let Aₐ be the permutation of half configurations induced by extending a cut field "
+                + "a constantly in time. Average a half observable f by summing f(Aₐ⁻¹ x) over "
+                + "all cut fields and dividing by C = |G|^(L³). Gauging the positive and negative "
+                + "halves by a and b sends the crossing field b⁻¹a to one. In the fixed-cut pairing "
+                + "of the two averaged observables, reindex the half fields by Aₐ and Aᵦ. For each "
+                + "b, the map a ↦ b⁻¹a is a bijection on cut fields. Thus the two sums with total "
+                + "prefactor 1/C² give the full counting numerator divided by C. Multiplying by "
+                + "C/Z gives the original normalized pairing for arbitrary observables and every "
+                + "real β. A gauge-invariant half observable equals its cut average.")),
             Paragraph(Text(
                 "When crossing links are one, the crossing plaquette holonomy is U₊ U₋⁻¹ for the "
                 + "paired spatial links at the cut. Its real trace is the sum over row and column "
@@ -61,15 +80,18 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
             Node("wilson-reflection-positivity", "lattice_ym_4d_reflection_positivity",
                 "Reflection positivity of the four-dimensional Wilson action",
                 "For a finite gauge group, a unitary representation on a finite complex coordinate "
-                + "space, β ≥ 0, and a gauge-invariant positive-half observable F, the normalized "
-                + "reflection pairing of F with itself is real and nonnegative. In the gauge with "
-                + "unit crossing links, the crossing plaquette contributions are precisely the "
-                + "interaction features of the exponential theorem.", Reflection),
+                + "space, β ≥ 0, and every positive-half observable F, the normalized reflection "
+                + "pairing of F with itself is real and nonnegative. Use the fixed-cut kernel on "
+                + "the cut average of F, with crossing plaquette contributions as its features "
+                + "and constant real product weights √(C/Z). The same statement applies to "
+                + "gauge-invariant observables.", Reflection),
             Node("wilson-cauchy-schwarz", "lattice_ym_4d_cauchy_schwarz",
-                "Cauchy–Schwarz for the physical pairing",
-                "For β ≥ 0 and two gauge-invariant positive-half observables F and H, the squared norm of "
+                "Cauchy–Schwarz for the normalized pairing",
+                "For β ≥ 0 and any positive-half observables F and H, the squared norm of "
                 + "their reflection pairing is bounded by the product of the real diagonal pairings "
-                + "of F and H."))));
+                + "of F and H. The fixed-cut kernel is real and symmetric. Its nonnegative "
+                + "diagonal yields Cauchy–Schwarz for the cut averages and hence for the original "
+                + "observables, including gauge-invariant ones."))));
 
     private static DocumentBlock Node(string id, string name, string title, string prose,
         params LibraryNoteRef[] sources) =>
