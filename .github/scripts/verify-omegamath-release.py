@@ -1,4 +1,5 @@
 """Install the digest-pinned OmegaMath archive and check the consumer's Lake build."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -27,13 +28,17 @@ def release_url(tag, name):
     return f'https://github.com/{REPOSITORY}/releases/download/{quote(tag, safe="")}/{quote(name)}'
 
 
+def validate_asset_pin(receipt):
+    tag = receipt['tag']
+    if not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[1-9][0-9]*)?', tag):
+        raise ValueError(f'Invalid OmegaMath release tag: {tag!r}')
+    if not re.fullmatch(r'sha256:[a-f0-9]{64}', receipt['assets'].get(LINUX_ARCHIVE, '')):
+        raise ValueError('OmegaMath release must pin the Linux ARM64 archive by SHA-256')
+
+
 def check_published_receipt(receipt):
     public = dict(receipt)
     tag = public.pop('tag')
-    if not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[1-9][0-9]*)?', tag):
-        raise ValueError(f'Invalid OmegaMath release tag: {tag!r}')
-    if not re.fullmatch(r'sha256:[a-f0-9]{64}', public['assets'].get(LINUX_ARCHIVE, '')):
-        raise ValueError('OmegaMath release must pin the Linux ARM64 archive by SHA-256')
     with urlopen(release_url(tag, 'omegamath-release.json'), timeout=120) as response:
         published = json.load(response)
     if public != published:
@@ -64,7 +69,7 @@ def install_archive(package_root, expected, tag, *, native):
     subprocess.run(command, check=True)
 
 
-def verify_release(root):
+def verify_release(root, *, install_only=False):
     manifest = json.loads((root / 'lake-manifest.json').read_text())
     reg_manifest = json.loads((root / 'Reg/lake-manifest.json').read_text())
     receipt = json.loads((root / 'Meta/omegamath-release.json').read_text())
@@ -97,10 +102,16 @@ def verify_release(root):
         input='import Lake\n#eval IO.println (Lake.defaultBuildArchive `omegamath)\n',
     ).strip()
     native = host_archive == LINUX_ARCHIVE
-    check_published_receipt(receipt)
+    validate_asset_pin(receipt)
+    if not install_only:
+        check_published_receipt(receipt)
     expected = receipt['assets'][LINUX_ARCHIVE]
     install_archive(package_root, expected, receipt['tag'], native=native)
     print(f'OMEGAMATH_RELEASE {head} {LINUX_ARCHIVE} {expected}', flush=True)
+    if install_only:
+        if not native:
+            subprocess.run(['lake', '--no-cache', 'build', '@omegamath/omegaBackendPlan'], cwd=root, check=True)
+        return
     targets = ['@omegamath/' + name for name in PUBLIC_LIBRARIES]
     planner = '@omegamath/omegaBackendPlan'
     if native:
@@ -111,7 +122,10 @@ def verify_release(root):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--install-only', action='store_true', help='Install the pinned assets for a worker')
+    args = parser.parse_args()
     try:
-        verify_release(ROOT)
+        verify_release(ROOT, install_only=args.install_only)
     except (OSError, KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f'OMEGAMATH_RELEASE_ERROR {error}')

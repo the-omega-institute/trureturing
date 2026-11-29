@@ -127,7 +127,7 @@ def identity(plan):
     }
 
 
-def layout(plan):
+def layout(plan, seconds=7200):
     data = compiler.read(plan)
     waves = batches(data["compiler_dag"]["units"])
     # Include setup once per worker and never assign a zero-second budget.
@@ -137,18 +137,31 @@ def layout(plan):
     assignments = {}
     consumed = 0
     weight = total_units + setup_weight * group_count
-    seconds = 120 * 60
+    if not 0 < seconds <= 7200:
+        raise ValueError("no valid Omega compute allowance remaining")
     for wave, groups in enumerate(waves):
         for slot, keys in enumerate(groups):
             next_count = consumed + len(keys) + setup_weight
             allowance = (next_count * seconds // weight) - (consumed * seconds // weight)
+            if allowance == 0:
+                raise ValueError("insufficient compute allowance for all planned workers")
             assignments[f"{wave}-{slot}"] = {"wave": wave, "keys": keys, "seconds": allowance}
             consumed = next_count
+    owners = {key: batch for batch, item in assignments.items() for key in item["keys"]}
+    units = data["compiler_dag"]["units"]
+    # Send receipts from the producing batches in the dependency closure. A
+    # worker never needs another consumer's axiom report to compile an import.
+    for batch, item in assignments.items():
+        parents = {owners[dep] for key in item["keys"] for dep in units[key]["deps"]} - {batch}
+        ancestors = set(parents)
+        for other in parents:
+            ancestors.update(assignments[other]["inputs"])
+        item["inputs"] = sorted(ancestors)
     return assignments
 
 
-def publish_plan(plan):
-    assignments = layout(plan)
+def publish_plan(plan, seconds=7200):
+    assignments = layout(plan, seconds)
     dump(plan.parent / "workers.json", assignments)
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
         for wave in range(3):
@@ -184,7 +197,7 @@ def prepare(plan, batch, parts, destination):
     units = data["compiler_dag"]["units"]
     assignments = compiler.read(plan.parent / "workers.json")
     item = assignments[batch]
-    previous = {key for key, other in assignments.items() if other["wave"] < item["wave"]}
+    previous = item["inputs"]
     receipts = complete(plan, assignments, parts, previous)
     schedule = compiler.ReadyUnits(units, item["keys"], receipts)
     needed = schedule.dependency_receipts(item["keys"])
@@ -206,7 +219,7 @@ def prepare(plan, batch, parts, destination):
     (destination / "targets.txt").write_text("".join(name + "\n" for name in roots))
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
         print(f"minutes={item['seconds'] / 60}", file=output)
-        print(f"verify-release={'true' if data['verify_release'] else 'false'}", file=output)
+        print(f"install-release={str(bool(ordered)).lower()}", file=output)
         if roots:
             print(f"targets-file={destination/'targets.txt'}", file=output)
 
@@ -224,10 +237,12 @@ def seal(plan, batch, result):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="operation", required=True)
-    for name in ("plan", "prepare", "seal", "collect"):
+    for name in ("plan", "inputs", "prepare", "seal", "collect"):
         sub = commands.add_parser(name)
         sub.add_argument("plan", type=Path)
-        if name in ("prepare", "seal"):
+        if name == "plan":
+            sub.add_argument("--remaining", type=float, required=True)
+        if name in ("inputs", "prepare", "seal"):
             sub.add_argument("batch")
         if name in ("prepare", "collect"):
             sub.add_argument("parts", type=Path)
@@ -235,7 +250,21 @@ def main():
             sub.add_argument("destination", type=Path)
     args = parser.parse_args()
     if args.operation == "plan":
-        publish_plan(args.plan)
+        publish_plan(args.plan, math.floor(args.remaining))
+    elif args.operation == "inputs":
+        assignments = compiler.read(args.plan.parent / "workers.json")
+        item = assignments[args.batch]
+        names = item["inputs"]
+        if len(names) > 1:
+            suffix = "{" + ",".join(names) + "}"
+        elif names:
+            suffix = names[0]
+        else:
+            suffix = ""
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
+            print(f"suffix={suffix}", file=stream)
+            needed = any(args.batch in other["inputs"] for other in assignments.values())
+            print(f"receipts-needed={str(needed).lower()}", file=stream)
     elif args.operation == "prepare":
         prepare(args.plan, args.batch, args.parts, args.destination)
     elif args.operation == "seal":

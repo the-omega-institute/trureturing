@@ -39,16 +39,12 @@ jobs:
         with:
           name: ${{ inputs.plan }}
           path: ${{ runner.temp }}/omega-plan
+      - id: inputs
+        run: python3 -B .github/scripts/omega-ci-workers.py inputs "$RUNNER_TEMP/omega-plan/plan.json" "$BATCH"
       - uses: actions/download-artifact@v8
-        if: inputs.wave >= 1
+        if: steps.inputs.outputs.suffix != ''
         with:
-          pattern: ${{ inputs.plan }}-part-0-*
-          path: ${{ runner.temp }}/omega-inputs
-          merge-multiple: true
-      - uses: actions/download-artifact@v8
-        if: inputs.wave >= 2
-        with:
-          pattern: ${{ inputs.plan }}-part-1-*
+          pattern: ${{ inputs.plan }}-receipts-${{ steps.inputs.outputs.suffix }}
           path: ${{ runner.temp }}/omega-inputs
           merge-multiple: true
       - id: assignment
@@ -123,9 +119,9 @@ jobs:
           budget="$RUNNER_TEMP/unit-compute-seconds"
           python3 tools/scripts/workflow/ci_compute.py init "$budget" "$MINUTES"
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
-      - name: Verify the installed OmegaMath release
-        if: steps.assignment.outputs.verify-release == 'true'
-        run: python3 tools/scripts/workflow/ci_compute.py run make verify-omegamath-release
+      - name: Install the digest-pinned OmegaMath product for this assignment
+        if: steps.assignment.outputs.install-release == 'true'
+        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
       - name: Compile and check the claimed units
         uses: ./.github/actions/lean-cache-shards
         env:
@@ -135,6 +131,19 @@ jobs:
           operation: omega-unit-worker
       - name: Bind the result to the current run and assignment
         run: python3 -B .github/scripts/omega-ci-workers.py seal "$OMEGA_UNIT_PLAN" "$BATCH" "$OMEGA_UNIT_RESULT"
+      - name: Stage the prerequisite receipts for dependent batches
+        if: steps.inputs.outputs.receipts-needed == 'true'
+        run: |
+          receipts="$RUNNER_TEMP/omega-receipts/$BATCH"
+          mkdir -p "$receipts"
+          cp "$OMEGA_UNIT_RESULT" "$RUNNER_TEMP/omega-parts/$BATCH/receipt.json" "$receipts/"
+      - uses: actions/upload-artifact@v4
+        if: steps.inputs.outputs.receipts-needed == 'true'
+        with:
+          name: ${{ inputs.plan }}-receipts-${{ matrix.batch }}
+          path: ${{ runner.temp }}/omega-receipts
+          if-no-files-found: error
+          retention-days: 1
       - name: Stage fresh Omega audit records
         id: audit
         if: github.event_name == 'push' && github.ref_protected && env.OMEGA_AUDIT_CACHE != ''

@@ -479,9 +479,16 @@ jobs:
         run: |
           plan="$RUNNER_TEMP/omega-plan"
           mkdir -p "$plan"
-          python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
+          export STRATALINT_CI_COMPUTE_BUDGET="$RUNNER_TEMP/omega-compute-seconds"
+          compute=tools/scripts/workflow/ci_compute.py
+          python3 "$compute" init "$STRATALINT_CI_COMPUTE_BUDGET" 120
+          python3 "$compute" run python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
             --write-scope "$plan/scope.json" --cache-targets "$plan/targets.txt" --dag-plan "$plan/plan.json"
-          python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json"
+          if jq -e '.verify_release' "$plan/plan.json" >/dev/null; then
+            python3 "$compute" run make verify-omegamath-release
+          fi
+          remaining=$(python3 "$compute" export-current "$STRATALINT_CI_COMPUTE_BUDGET")
+          python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "${remaining#compute_remaining=}"
           echo "artifact=omega-consumer-plan-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:

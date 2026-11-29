@@ -60,10 +60,28 @@ class WorkerTests(unittest.TestCase):
             self.assertLess(layout[owners[key(0)]]["wave"], layout[owners[key(i)]]["wave"])
             self.assertLess(layout[owners[key(i)]]["wave"], layout[owners[key(130)]]["wave"])
 
+    def test_unused_batches_do_not_publish_receipts(self):
+        # Two independent fanouts reach independent joins. Their inputs cannot mix.
+        groups = [(0, range(1, 130), 130), (131, range(132, 261), 261)]
+        units = []
+        for source, middle, join in groups:
+            units.extend([unit(source, []), *(unit(i, [source]) for i in middle), unit(join, middle)])
+        self.write_plan(units)
+        layout = workers.layout(self.plan, seconds=6839)
+        self.assertEqual(sum(item["seconds"] for item in layout.values()), 6839)
+        for batch, item in layout.items():
+            for predecessor in item["inputs"]:
+                self.assertLess(layout[predecessor]["wave"], item["wave"])
+        final = [batch for batch, item in layout.items() if item["wave"] == 2]
+        self.assertTrue(final)
+        self.assertFalse(any(batch in item["inputs"] for batch in final for item in layout.values()))
+        with self.assertRaisesRegex(ValueError, "allowance"):
+            workers.layout(self.plan, seconds=0)
+
     def test_assignment_only_receives_verified_ancestors_and_seals_exact_results(self):
         self.write_plan([unit(0, []), unit(1, []), unit(2, [0]), unit(3, [2])])
-        layout = {"0-0": {"wave": 0, "keys": [key(0), key(1)], "seconds": 3600},
-                  "1-0": {"wave": 1, "keys": [key(2), key(3)], "seconds": 3600}}
+        layout = {"0-0": {"wave": 0, "keys": [key(0), key(1)], "inputs": [], "seconds": 3600},
+                  "1-0": {"wave": 1, "keys": [key(2), key(3)], "inputs": ["0-0"], "seconds": 3600}}
         workers.dump(self.dir / "workers.json", layout)
         first = self.parts / "0-0"
         first.mkdir()

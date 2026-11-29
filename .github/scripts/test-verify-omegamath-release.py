@@ -68,6 +68,21 @@ class ReleaseTest(unittest.TestCase):
                   '@omegamath/omegaBackendPlan'], cwd=self.root, check=True),
         ])
 
+    def test_worker_install_uses_the_pinned_digest_without_full_release_acceptance(self):
+        verifier.verify_release(self.root, install_only=True)
+        self.download.assert_not_called()
+        self.assertEqual(self.commands.run.call_args_list, [
+            call(['lake', 'env', 'true'], cwd=self.root, check=True),
+            call(['tar', '-xzf', self.archive, '-C', self.package / '.lake/build'], check=True),
+        ])
+
+    def test_worker_fails_before_extracting_bad_bytes(self):
+        self.archive.write_bytes(b'corrupt')
+        self.archive_bytes = b'wrong release'
+        with self.assertRaisesRegex(ValueError, 'has digest'):
+            verifier.verify_release(self.root, install_only=True)
+        self.commands.run.assert_called_once_with(['lake', 'env', 'true'], cwd=self.root, check=True)
+
     def test_mac_reuses_linux_modules_and_builds_native_planner(self):
         self.commands.check_output.side_effect = ['d' * 40, 'omegamath-arm64-apple-darwin24.6.0.tar.gz']
         self.archive.unlink()
