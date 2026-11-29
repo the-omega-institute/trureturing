@@ -904,7 +904,8 @@ async function main() {
     // Keep the cache runtime within the registered consumer action's process tree.
     const command = operation === 'omega-consumer'
       ? ['tools/scripts/workflow/ci_checks.py', 'unit', 'omega-consumer']
-      : ['-B', 'src/D5Checks/unit_worker.py', ...['PLAN', 'ASSIGNMENT', 'RECEIPTS', 'RESULT'].map(name => {
+      : ['tools/scripts/workflow/ci_compute.py', 'run', 'python3', '-B', 'src/D5Checks/unit_worker.py',
+        ...['PLAN', 'ASSIGNMENT', 'RECEIPTS', 'RESULT'].map(name => {
         const value = process.env['OMEGA_UNIT_' + name];
         if (!value) throw new Error('missing Omega unit worker input ' + name);
         return value;

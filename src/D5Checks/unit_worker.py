@@ -1,4 +1,6 @@
 """Materialize one verified compiler unit for the downstream Omega DAG."""
+from itertools import groupby
+from functools import cache
 import hashlib
 import json
 import os
@@ -13,7 +15,7 @@ import portable
 
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 from lean_artifact_inventory import Module, PROJECT_BUILD, lean_artifact_paths
-from lean_module_shards import pack_shard, restore_shard
+from lean_module_shards import checked_shard_files, pack_shard, restore_shard
 from lean_module_dag import receipt_cache_id
 
 
@@ -40,11 +42,10 @@ class Store:
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True)
         self.remote = remote
+        self.loaded = {}
 
     def publish(self, file):
         digest = sha256(file)
-        if self.remote:
-            cache_transfer("put", digest, file)
         cached = self.directory / digest
         if not cached.exists():
             # Atomic rename also works if a worker's temp and spool use different volumes.
@@ -53,12 +54,51 @@ class Store:
             os.replace(out.name, cached)
         return digest, file.stat().st_size
 
+    def publish_batch(self, results):
+        if not self.remote:
+            return
+        # One SDK request per assignment. Every unit still carries its own immutable checksum.
+        with tempfile.TemporaryDirectory(dir=self.directory) as temp:
+            bundle = Path(temp) / "units"
+            offsets = {}
+            with bundle.open("wb") as output:
+                for row in results.values():
+                    digest = row["sha256"]
+                    if digest not in offsets:
+                        offsets[digest] = output.tell()
+                        with self.get(row).open("rb") as source:
+                            shutil.copyfileobj(source, output)
+            digest, size = sha256(bundle), bundle.stat().st_size
+            cache_transfer("put", digest, bundle)
+            for row in results.values():
+                row["bundle"] = {"sha256": digest, "bytes": size, "offset": offsets[row["sha256"]]}
+
     def get(self, receipt):
         digest, size = receipt["sha256"], receipt["bytes"]
         if (not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest)
                 or type(size) is not int or size <= 0):
             raise ValueError("invalid Omega compiler output address")
         file = self.directory / digest
+        if not file.exists() and "bundle" in receipt:
+            container = receipt["bundle"]
+            offset = container["offset"]
+            if type(offset) is not int or offset < 0 or offset + size > container["bytes"] or "bundle" in container:
+                raise ValueError("invalid Omega unit bundle extent")
+            bundle = self.get(container)
+            with tempfile.NamedTemporaryFile(dir=self.directory, delete=False) as output, bundle.open("rb") as source:
+                source.seek(offset)
+                remaining = size
+                while remaining:
+                    block = source.read(min(remaining, 1024 * 1024))
+                    if not block:
+                        raise ValueError("truncated Omega unit bundle")
+                    output.write(block)
+                    remaining -= len(block)
+            extracted = Path(output.name)
+            if sha256(extracted) != digest:
+                extracted.unlink()
+                raise ValueError("Omega unit bundle member differs from its receipt")
+            extracted.replace(file)
         if not file.exists() and self.remote:
             with tempfile.TemporaryDirectory(dir=self.directory) as temp:
                 candidate = Path(temp) / "download"
@@ -66,9 +106,19 @@ class Store:
                 if candidate.stat().st_size != size or sha256(candidate) != digest:
                     raise ValueError("Omega compiler download differs from its receipt")
                 candidate.replace(file)
-        if not file.is_file() or file.stat().st_size != size or sha256(file) != digest:
+        info = file.stat() if file.is_file() else None
+        stamp = (info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns) if info else None
+        if (not info or info.st_size != size or
+                (self.loaded.get(digest) != stamp and sha256(file) != digest)):
             raise ValueError("missing or damaged Omega compiler output: " + digest)
+        self.loaded[digest] = stamp
         return file
+
+
+@cache
+def unit_layout(backend, with_reg, hosted):
+    return lake_layout(backend in {"strict", "hosted"}, with_reg, reference=backend == "reference", hosted=hosted,
+                       hosted_build=ROOT / PROJECT_BUILD / "omega-hosted" if hosted else None)
 
 
 class Compiler:
@@ -78,9 +128,7 @@ class Compiler:
         self.name, self.backend = unit["module"], unit["backend"]
         namespace = self.name.split(".", 1)[0]
         with_reg = namespace in {"Reg", "LeanInformationAuditInterface"}
-        self.lake, self.libraries = lake_layout(self.backend in {"strict", "hosted"}, with_reg,
-                                                reference=self.backend == "reference", hosted=hosted,
-                                                hosted_build=ROOT / PROJECT_BUILD / "omega-hosted" if hosted else None)
+        self.lake, self.libraries = unit_layout(self.backend, with_reg, hosted)
         self.library = self.libraries.get(namespace, self.libraries[""])
         # Hosted Omega witnesses emit oleans into a copy of the projection and IR under the strict build.
         self.ir = (UPSTREAM / ".lake/build/omega-strict/ir"
@@ -97,24 +145,29 @@ class Compiler:
             else:
                 yield relative, self.ir.joinpath(*relative.parts[1:])
 
-    def build(self, fingerprint, archive, temp):
-        if self.facet != "olean":
-            subprocess.run([*self.lake, "build", "+" + self.name + ":" + self.facet], cwd=ROOT, check=True)
-        queried = subprocess.check_output([*self.lake, "query", "+" + self.name + ":lean", "+" + self.name + ":olean"],
-                                          cwd=ROOT, text=True, env=upstream_portable().clean_environment()).splitlines()
-        olean = self.library / Path(*self.name.split(".")).with_suffix(".olean")
-        if [(ROOT / p).resolve() for p in queried] != [self.source.resolve(), olean.resolve()]:
-            raise ValueError(f"Lake selected a different source or artifact for {self.backend}/{self.name}")
+    @staticmethod
+    def build(compilers, temp, environment):
+        lake = compilers[0].lake
+        targets = ["+" + c.name + ":" + c.facet for c in compilers if c.facet != "olean"]
+        if targets:
+            subprocess.run([*lake, "build", *targets], cwd=ROOT, env=environment, check=True)
+        targets = ["+" + c.name + ":" + facet for c in compilers for facet in ("lean", "olean")]
+        queried = subprocess.check_output([*lake, "query", *targets], cwd=ROOT, text=True, env=environment).splitlines()
+        expected = []
+        for compiler in compilers:
+            olean = compiler.library / Path(*compiler.name.split(".")).with_suffix(".olean")
+            expected.extend((compiler.source.resolve(), olean.resolve()))
+        if [(ROOT / p).resolve() for p in queried] != expected:
+            raise ValueError("Lake selected a different source or artifact for the requested Omega compiler units")
         build = temp / PROJECT_BUILD
-        for relative, path in self.facets():
-            if path.is_file():
-                target = build / relative
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(path, target)
-        # The codec invokes the Lean hash verifier from its package root.
+        for compiler in compilers:
+            for relative, path in compiler.facets():
+                if path.is_file():
+                    target = build / relative
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(path, target)
         shutil.copyfile(ROOT / "lean-toolchain", temp / "lean-toolchain")
-        return pack_shard(temp, self.modules, [self.name], archive, fingerprint,
-                          kind="compiler", verify_compilers=True)
+        checked_shard_files(temp, {c.name: c.module for c in compilers}, "compiler", verify_compilers=True)
 
     def stage_imports(self, build, tree):
         for relative, _ in self.facets():
@@ -240,11 +293,18 @@ class Worker:
             self.hosted = (live, basis)
         self.installed.add(key)
 
-    def selector(self, module):
-        # Use the original compiled selector and the exact product imports restored for this module.
-        if module not in self.selections:
-            self.selections[module] = portable.backend_plan(self.search("product"), [module], self.environment)
-        return self.selections[module]
+    def select_many(self, names):
+        missing = sorted(set(names) - self.selections.keys())
+        if missing:
+            plan = portable.backend_plan(self.search("product"), missing, self.environment)
+            for name in missing:
+                excluded = plan["mathlibOnly"]
+                self.selections[name] = {"mathlibOnly": {name: excluded[name]} if name in excluded else {},
+                                         "declarations": []}
+            for row in plan["declarations"]:
+                name = row["module"]
+                if name in self.selections and name in plan["mathlibOnly"]:
+                    self.selections[name]["declarations"].append(row)
 
     def overlay(self, operation, assignment):
         if not os.environ.get("OMEGA_OVERLAY_CACHE"):
@@ -266,9 +326,11 @@ class Worker:
 
     def audit(self, unit, file):
         name = unit["module"]
-        selection = self.selector(name)
+        basis_only = unit.get("basis_only", False)
+        clients = [] if basis_only else [name]
+        selection = {"mathlibOnly": {}} if basis_only else self.selections[name]
         excluded = selection["mathlibOnly"]
-        report = {"backend": "mathlib", "consumerModules": [name], "declarations": [],
+        report = {"backend": "mathlib", "consumerModules": clients, "declarations": [],
                   "mathlibOnly": excluded}
         if excluded:
             report["declarations"] = [r for r in selection["declarations"] if r["module"] == name]
@@ -276,83 +338,114 @@ class Worker:
             if not self.audit_ready:
                 portable.build_audit(self.environment)
                 self.audit_ready = True
-            direct = [self.units[d] for d in unit["deps"]]
-            hosted = any(x["backend"] == "hosted" and x["module"] == name for x in direct)
-            needed = set()
-            pending = list(unit["deps"])
-            while pending:
-                key = pending.pop()
-                if key not in needed and self.units[key]["kind"] != "projection":
-                    needed.add(key)
-                    pending.extend(self.units[key]["deps"])
-            basis = sorted({self.units[d]["module"] for d in needed
-                            if self.units[d]["backend"] == "reference"
-                            and portable.root(self.units[d]["module"]) in portable.BASIS})
-            portable.compare_consumers(self.search("hosted" if hosted else "strict"), self.search("reference"),
-                                       [name], basis, self.environment, report=file,
-                                       hosted=(self.views["strict"], self.projection) if hosted else None)
-            rows = json.loads(file.read_bytes())["declarations"]
-            report["declarations"] = [r for r in rows if r["module"] == name]
+            basis = [name] if basis_only else unit["basis"]
+            rows = {}
+            for backend in unit["comparisons"]:
+                portable.compare_consumers(self.search(backend), self.search("reference"), clients, basis,
+                                           self.environment, report=file,
+                                           hosted=(self.views["strict"], self.projection) if backend == "hosted" else None)
+                for declaration in json.loads(file.read_bytes())["declarations"]:
+                    if rows.setdefault(declaration["name"], declaration) != declaration:
+                        raise ValueError("inconsistent official axiom measurement: " + declaration["name"])
+            report["declarations"] = [rows[k] for k in sorted(rows)]
         put_json(file, report)
 
-    def execute(self, key):
-        if key in self.receipts:
-            self.install(key)
-            return self.receipts[key]
+    def complete(self, key, file, outcome):
         unit = self.units[key]
-        for dep in unit["deps"]:
-            self.install(dep)
-        cache_id = receipt_cache_id(key, unit, self.receipts)
-        kind, backend, name = unit["kind"], unit["backend"], unit["module"]
-        outcome = kind
+        digest, size = self.store.publish(file)
+        row = {field: unit[field] for field in ("key", "asset", "fingerprint", "members", "artifact_kind")}
+        row.update(cache_id=receipt_cache_id(key, unit, self.receipts), version="omega-consumer-unit-v1",
+                   sha256=digest, bytes=size, outcome=outcome)
+        self.receipts[key] = row
+        if outcome != "projection":
+            self.installed.add(key)
+        return row
+
+    def group(self, key):
+        unit = self.units[key]
+        return unit["kind"], unit["backend"], portable.root(unit["module"]) in {"Reg", "LeanInformationAuditInterface"}
+
+    def execute(self, keys):
+        units = [self.units[key] for key in keys]
+        assigned = set(keys)
+        for key, unit in zip(keys, units):
+            if key in self.receipts:
+                self.install(key)
+            for dep in unit["deps"]:
+                if dep not in assigned:
+                    self.install(dep)
+        keys = [key for key in keys if key not in self.receipts]
+        if not keys:
+            return
+        kind, backend, _ = self.group(keys[0])
+        if kind in {"compile", "audit"}:
+            selectable = set()
+            for key in keys:
+                unit = self.units[key]
+                name = unit["module"]
+                if (kind == "audit" and not unit.get("basis_only")
+                        or any(self.units[d]["backend"] == "product" and self.units[d]["module"] == name
+                               for d in unit["deps"])):
+                    selectable.add(name)
+            self.select_many(selectable)
         with tempfile.TemporaryDirectory(dir=self.directory) as temp:
             directory = Path(temp)
             file = directory / "output"
-            if kind == "projection":
-                write_projection(self.views["strict"], directory / "view", file)
-            elif kind == "audit":
-                self.audit(unit, file)
-            elif kind == "compile":
-                selectable = any(self.units[d]["backend"] == "product" and self.units[d]["module"] == name
-                                 for d in unit["deps"])
-                restrictions = self.selector(name) if selectable else {}
-                if name in restrictions.get("mathlibOnly", {}):
-                    put_json(file, restrictions)
+            compilers = {}
+            if kind == "compile":
+                for key in keys:
+                    unit = self.units[key]
+                    name = unit["module"]
+                    if name not in self.selections.get(name, {}).get("mathlibOnly", {}) or backend == "product":
+                        compilers[key] = Compiler(unit, self.hosted if backend == "hosted" else None)
+                if compilers:
+                    Compiler.build(list(compilers.values()), directory, self.environment)
+            for key in keys:
+                unit = self.units[key]
+                outcome = kind
+                if kind == "projection":
+                    write_projection(self.views["strict"], directory / "projection", file)
+                elif kind == "audit":
+                    self.audit(unit, file)
+                elif key in compilers:
+                    compiler = compilers[key]
+                    cache_id = receipt_cache_id(key, unit, self.receipts)
+                    # The immutable temporary files were verified against Lake traces as one batch.
+                    pack_shard(directory, compiler.modules, [compiler.name], file, cache_id, kind="compiler")
+                    compiler.stage_imports(directory / PROJECT_BUILD, self.views[backend])
+                elif kind == "compile":
+                    put_json(file, self.selections[unit["module"]])
                     outcome = "skipped"
                 else:
-                    compiler = Compiler(unit, self.hosted if backend == "hosted" else None)
-                    compiler.build(cache_id, file, directory)
-                    compiler.stage_imports(directory / PROJECT_BUILD, self.views[backend])
-            else:
-                raise ValueError("unknown Omega unit kind: " + kind)
-            digest, size = self.store.publish(file)
-        row = {field: unit[field] for field in ("key", "asset", "fingerprint", "members", "artifact_kind")}
-        row.update(cache_id=cache_id, version="omega-consumer-unit-v1", sha256=digest, bytes=size, outcome=outcome)
-        self.receipts[key] = row
-        if kind != "projection":
-            self.installed.add(key)
-        return row
+                    raise ValueError("unknown Omega unit kind: " + kind)
+                self.complete(key, file, outcome)
 
 
 def assigned(plan_file, assignment_file, receipts_file, result_file):
     plan, assignment, receipts = [json.loads(p.read_bytes()) for p in (plan_file, assignment_file, receipts_file)]
-    if (not isinstance(assignment, list) or not assignment or len(assignment) != len(set(assignment))
+    if (not isinstance(assignment, list) or len(assignment) != len(set(assignment))
             or not set(assignment) <= plan["compiler_dag"]["units"].keys()):
         raise ValueError("invalid Omega DAG assignment")
+    result_file.parent.mkdir(parents=True, exist_ok=True)
+    if not assignment:
+        put_json(result_file, {})
+        return
     base = Path(os.environ.get("RUNNER_TEMP", tempfile.gettempdir()))
     shared = os.environ.get("OMEGA_UNIT_STORE")
     store = Store(shared or base / "omega-unit-blobs", remote=not shared)
-    result_file.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="omega-unit-", dir=base) as stage:
         worker = Worker(plan, receipts, Path(stage), store)
         results = {}
         worker.overlay("restore", assignment)
+        for _, group in groupby(assignment, worker.group):
+            worker.execute(list(group))
         for key in assignment:
-            results[key] = worker.execute(key)
+            results[key] = worker.receipts[key]
             if worker.units[key]["kind"] == "audit":
                 audits = result_file.parent / "audits"
                 audits.mkdir(exist_ok=True)
                 shutil.copyfile(store.get(results[key]), audits / (key + ".json"))
+        store.publish_batch(results)
         worker.overlay("publish", assignment)
         put_json(result_file, results)
 

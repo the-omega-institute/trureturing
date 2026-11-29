@@ -32,9 +32,54 @@ class WorkerTests(unittest.TestCase):
             compiler = worker.Compiler(dict(module="A", backend="strict", source=str(source)))
             with patch.object(worker.subprocess, "check_output", return_value=str(source)+"\n"+str(lib / "B.olean")+"\n") as query:
                 with self.assertRaisesRegex(ValueError, "different source or artifact"):
-                    compiler.build("1"*64, self.directory / "blob", self.directory)
+                    worker.Compiler.build([compiler], self.directory, {})
             self.assertEqual(query.call_args.args[0], ["lake", "-f", "strict", "query", "+A:lean", "+A:olean"])
-            package.return_value.clean_environment.assert_called_once()
+
+    def test_one_sdk_transfer_per_batch_retains_individual_content_checks(self):
+        requests = []
+        wire = self.directory / "wire"
+        wire.mkdir()
+        def transport(operation, digest, path):
+            requests.append(operation)
+            if operation == "put":
+                (wire / digest).write_bytes(path.read_bytes())
+            else:
+                path.write_bytes((wire / digest).read_bytes())
+        producer = worker.Store(self.directory / "producer", True)
+        consumer = worker.Store(self.directory / "consumer", True)
+        rows = {}
+        with patch.object(worker, "cache_transfer", side_effect=transport):
+            path = self.directory / "payload"
+            for name in ("one", "two"):
+                path.write_text(name)
+                sha, size = producer.publish(path)
+                rows[name] = {"sha256": sha, "bytes": size}
+            producer.publish_batch(rows)
+            self.assertEqual([consumer.get(rows[n]).read_text() for n in rows], ["one", "two"])
+            self.assertEqual(requests, ["put", "get"])
+            bad = dict(rows["one"], sha256="1"*64)
+            with self.assertRaisesRegex(ValueError, "member differs"):
+                consumer.get(bad)
+
+    def test_audit_preserves_shared_foundation_and_checks_all_planned_views(self):
+        name = "D5.M"
+        row = {"module": "Init.Core", "name": "Nat", "values": []}
+        out = self.directory / "report.json"
+        with patch.object(worker, "upstream_portable"):
+            instance = worker.Worker({"compiler_dag":{"units":{}}}, {}, self.directory, self.store)
+        instance.selections[name] = {"mathlibOnly": {}}
+        instance.external = []
+        def compare(search, ref, clients, basis, env, *, report, hosted):
+            self.assertEqual(clients, [name])
+            self.assertEqual(basis, ["OmegaInit.Core"])
+            worker.put_json(report, {"declarations": [row]})
+        unit = {"module":name, "basis":["OmegaInit.Core"], "comparisons":["strict","hosted"]}
+        with patch.object(worker.portable, "build_audit"), patch.object(worker.portable, "compare_consumers",
+                                                                      side_effect=compare) as audit:
+            instance.audit(unit, out)
+        self.assertEqual(audit.call_count, 2)
+        self.assertEqual(worker.json.loads(out.read_text())["declarations"], [row])
+
 
     def test_projection_archive_allows_only_the_expected_foundation_files(self):
         raw = self.directory / "strict"; raw.mkdir()
