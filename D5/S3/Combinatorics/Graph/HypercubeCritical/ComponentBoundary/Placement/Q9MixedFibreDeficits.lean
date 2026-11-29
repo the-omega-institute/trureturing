@@ -67,7 +67,6 @@ open private five_axis_parity_fibre_card from
 open Q9FibreTransverseDegree (parityBank)
 open private mem_parityBank from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9FibreTransverseDegree
-
 set_option maxHeartbeats 4000000 in
 -- The proof elaborates both vertex and edge projections over the four-cube.
 open Classical in
@@ -108,6 +107,7 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
         (∀ p ∈ P, ¬ ∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P)) ∧
       P.card ≠ 6 ∧
       (P.card = 7 → M.card = 9 ∧ largeExposure.card ≤ 1 ∧
+        (∀ p ∈ P, (∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P) → occ p ≤ 13) ∧
         (∀ (p : Q 4) (i : Fin 4),
           p ∈ P → BalancedCriticalSpectrum.flip p i ∈ P →
           (bank C p).Nonempty → (bank D (BalancedCriticalSpectrum.flip p i)).Nonempty → False) ∧
@@ -917,13 +917,13 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       have hDmultiple : 6 ∣ D.card := ⟨directionEdges D 0, hDsize.symm⟩
       have hnoD := PureTransverseRow.card_directions_ne_one hrD hd
         (fun x hx => regular_directions D hrD hx)
-      obtain ⟨hlarge, hedge, hmonoBound, hminority⟩ :=
+      obtain ⟨hlarge, hedge, hmonoBound, hminority, hInterior⟩ :=
         Q9SevenPureSaturationConsumer.seven_pure_restrictions
         b e g hcover hj hk hjk hmissing lift hproj hsep hinside hc hd
         (fun x hx => regular_directions C hrC hx) (fun x hx => regular_directions D hrD hx)
         hsize hDpar hDmultiple hnoD hdis hp hm9 htotal hmoccOne hoccupancy hbudget hline hboundary hlargeSubset
         hstrong (fun p h => (hlargeBounds p h).1) hslots hCD hnCD hnDC hbankUnion hsumOcc hdir
-      refine ⟨hm9, hlarge, hedge, (fun hmono => ?_), hminority⟩
+      refine ⟨hm9, hlarge, fun p hp hi => (hInterior p hp hi).1, hedge, (fun hmono => ?_), hminority⟩
       obtain ⟨hupper, hinterior⟩ := hmonoBound hmono
       have hDnonempty : D.Nonempty := by
         obtain ⟨p, hpM⟩ := card_pos.mp (show 0 < M.card by omega)
