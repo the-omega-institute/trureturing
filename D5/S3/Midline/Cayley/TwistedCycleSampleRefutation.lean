@@ -8,7 +8,7 @@
 
 module
 
-public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Trace
@@ -30,6 +30,7 @@ factorization. No Riemann-hypothesis or arithmetic-realization assumption occurs
 @[expose] public section
 
 set_option autoImplicit false
+set_option linter.style.longLine false
 
 open scoped Matrix ComplexOrder
 
