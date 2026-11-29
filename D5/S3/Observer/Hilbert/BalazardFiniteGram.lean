@@ -53,7 +53,9 @@ private theorem kernel_continuous (m : ℝ) (hm : 1 ≤ m) :
     apply (continuousOn_const.mul (continuousOn_const.sub continuousOn_id) |>.mul
       continuousOn_const).div (continuousOn_const.sub (continuousOn_id.pow 2))
     intro t ht
-    have : 0 < m ^ 2 - t ^ 2 := by nlinarith [ht.1, ht.2]
+    have : 0 < m ^ 2 - t ^ 2 := by
+      nlinarith [mul_pos (show 0 < m - t by linarith [ht.2])
+        (show 0 < m + t by linarith [ht.1])]
     exact ne_of_gt this
 
 private theorem kernel_rational (m t : ℝ) (hm : 1 ≤ m) (ht : t ∈ Ioo 0 1) :
@@ -95,7 +97,10 @@ private theorem eta_integral (m : ℝ) (hm : 1 ≤ m) :
           simp only [kernel, if_neg h]
           have ha : m + t ≠ 0 := by linarith [ht.1]
           have hb : m - t ≠ 0 := by linarith [ht.2]
-          have hc : m ^ 2 - t ^ 2 ≠ 0 := by nlinarith [ht.1, ht.2]
+          have hc : m ^ 2 - t ^ 2 ≠ 0 := by
+            have hp := mul_pos (show 0 < m - t by linarith [ht.2])
+              (show 0 < m + t by linarith [ht.1])
+            nlinarith
           field_simp [ha, hb, hc]
           <;> ring
         _ = _ := by
@@ -122,7 +127,9 @@ private theorem eta_nonneg (m : ℝ) (hm : 1 ≤ m) : 0 ≤ eta m := by
   · simp only [kernel, if_pos h]
     positivity
   · simp only [kernel, if_neg h]
-    have : 0 ≤ m ^ 2 - t ^ 2 := by nlinarith [ht.1, ht.2]
+    have : 0 ≤ m ^ 2 - t ^ 2 := by
+      nlinarith [mul_nonneg (show 0 ≤ m - t by linarith [ht.2])
+        (show 0 ≤ m + t by linarith [ht.1])]
     exact div_nonneg (mul_nonneg (mul_nonneg (by norm_num)
       (by linarith [ht.2])) (by linarith)) this
 
@@ -133,8 +140,12 @@ private theorem eta_antitone_step (m : ℝ) (hm : 1 ≤ m) : eta (m + 1) ≤ eta
     ((kernel_continuous _ hm).intervalIntegrable_of_Icc (by norm_num))
   intro t ht
   rw [kernel_rational _ _ (by linarith) ht, kernel_rational _ _ hm ht]
-  have hd : 0 < m ^ 2 - t ^ 2 := by nlinarith [ht.1, ht.2]
-  have he : 0 < (m + 1) ^ 2 - t ^ 2 := by nlinarith [ht.1, ht.2]
+  have hd : 0 < m ^ 2 - t ^ 2 := by
+    nlinarith [mul_pos (show 0 < m - t by linarith [ht.2])
+      (show 0 < m + t by linarith [ht.1])]
+  have he : 0 < (m + 1) ^ 2 - t ^ 2 := by
+    nlinarith [mul_pos (show 0 < m + 1 - t by linarith [ht.2])
+      (show 0 < m + 1 + t by linarith [ht.1])]
   apply (div_le_div_iff₀ he hd).2
   have hp := mul_nonneg (show 0 ≤ 1 - t by linarith [ht.2])
     (show 0 ≤ m ^ 2 + m + t ^ 2 by positivity)
@@ -143,7 +154,7 @@ private theorem eta_antitone_step (m : ℝ) (hm : 1 ≤ m) : eta (m + 1) ≤ eta
 private theorem eta_upper (m : ℝ) (hm : 2 ≤ m) :
     eta m ≤ m / (m ^ 2 - 1) := by
   have hm0 : 0 < m := by linarith
-  have hu : 0 < m ^ 2 - 1 := by nlinarith
+  have hu : 0 < m ^ 2 - 1 := by nlinarith [sq_nonneg (m - 1)]
   have hc := kernel_continuous m (by linarith)
   let p : ℝ → ℝ := fun t => 2 * (1 - t) * (m / (m ^ 2 - 1))
   have hp : Continuous p := by unfold p; fun_prop
@@ -152,12 +163,15 @@ private theorem eta_upper (m : ℝ) (hm : 2 ≤ m) :
     apply intervalIntegral.integral_mono_on (by norm_num)
       (hc.intervalIntegrable_of_Icc (by norm_num)) hp.intervalIntegrable
     intro t ht
-    have hd : 0 < m ^ 2 - t ^ 2 := by nlinarith [ht.1, ht.2]
+    have hd : 0 < m ^ 2 - t ^ 2 := by
+      nlinarith [mul_pos (show 0 < m - t by linarith [ht.2])
+        (show 0 < m + t by linarith [ht.1])]
     have hm1 : m ≠ 1 := by linarith
     simp only [kernel, if_neg hm1]
     have hpoint : m / (m ^ 2 - t ^ 2) ≤ m / (m ^ 2 - 1) := by
       apply (div_le_div_iff₀ hd hu).2
-      have ht2 : t ^ 2 ≤ 1 := by nlinarith [ht.1, ht.2]
+      have ht2 : t ^ 2 ≤ 1 := by
+        nlinarith [mul_nonneg ht.1 (show 0 ≤ 1 - t by linarith [ht.2])]
       nlinarith [mul_nonneg hm0.le (sub_nonneg.mpr ht2)]
     have hpoint' := mul_le_mul_of_nonneg_left hpoint
       (show 0 ≤ 2 * (1 - t) by linarith [ht.2])
@@ -181,12 +195,12 @@ private theorem eta_sq_upper (m : ℝ) (hm : 2 ≤ m) :
   have he := eta_upper m hm
   have hn := eta_nonneg m (by linarith)
   have hm0 : 0 < m := by linarith
-  have hu : 0 < m ^ 2 - 1 := by nlinarith
+  have hu : 0 < m ^ 2 - 1 := by nlinarith [sq_nonneg (m - 1)]
   have hb : (m / (m ^ 2 - 1)) ^ 2 ≤ 1 / (m * (m - 1)) := by
     rw [div_pow]
     apply (div_le_div_iff₀ (sq_pos_of_pos hu) (mul_pos hm0 (by linarith))).2
     nlinarith [mul_nonneg (show 0 ≤ m - 1 by linarith)
-      (show 0 ≤ m ^ 2 - m - 1 by nlinarith)]
+      (show 0 ≤ m ^ 2 - m - 1 by nlinarith [sq_nonneg (m - 1)])]
   exact (sq_le_sq₀ hn (by positivity)).2 he |>.trans hb
 
 private theorem eta_head_bounds :
@@ -217,8 +231,14 @@ private theorem eta_square_sum (M : ℕ) :
   obtain ⟨ha, hb, hc⟩ := eta_head_bounds
   have ha0 := eta_nonneg 1 (by norm_num)
   have hb0 := eta_nonneg 2 (by norm_num)
-  have ha2 : eta 1 ^ 2 ≤ 49 / 25 := by nlinarith
-  have hb2 : eta 2 ^ 2 ≤ 9 / 25 := by nlinarith
+  have ha2 : eta 1 ^ 2 ≤ 49 / 25 := by
+    have hh := (sq_le_sq₀ ha0 (by norm_num : (0 : ℝ) ≤ 7 / 5)).2 ha
+    norm_num at hh
+    exact hh
+  have hb2 : eta 2 ^ 2 ≤ 9 / 25 := by
+    have hh := (sq_le_sq₀ hb0 (by norm_num : (0 : ℝ) ≤ 3 / 5)).2 hc
+    norm_num at hh
+    exact hh
   rcases M with _ | M
   · norm_num
   rcases M with _ | M
@@ -248,7 +268,11 @@ private theorem eta_difference_sum (M : ℕ) :
   have hfirst : (eta 1 - eta 2) ^ 2 ≤ 81 / 100 := by
     have hnonneg := eta_antitone_step 1 (by norm_num)
     norm_num at hnonneg
-    nlinarith
+    have hd0 : 0 ≤ eta 1 - eta 2 := sub_nonneg.mpr hnonneg
+    have hd1 : eta 1 - eta 2 ≤ 9 / 10 := by linarith
+    have hh := (sq_le_sq₀ hd0 (by norm_num : (0 : ℝ) ≤ 9 / 10)).2 hd1
+    norm_num at hh
+    exact hh
   let d : ℕ → ℝ := fun j => eta ((j : ℝ) + 2) - eta ((j : ℝ) + 3)
   have hd : ∀ j, 0 ≤ d j := by
     intro j
@@ -270,7 +294,9 @@ private theorem eta_difference_sum (M : ℕ) :
     linarith
   have htail : (∑ j ∈ range M, d j ^ 2) ≤ 9 / 25 := by
     have hsq := sum_sq_le_sq_sum_of_nonneg (s := range M) (fun j _ => hd j)
-    nlinarith
+    have hh := (sq_le_sq₀ hsum0 (by norm_num : (0 : ℝ) ≤ 3 / 5)).2 hsum
+    norm_num at hh
+    exact hsq.trans hh
   rw [sum_range_succ']
   norm_num only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_add, add_assoc]
   have hd' : (∑ j ∈ range M, (eta ((j : ℝ) + 2) - eta ((j : ℝ) + 3)) ^ 2) ≤ 9 / 25 := htail
