@@ -60,6 +60,8 @@ structure Admissible (K : Counts) (pure : Bool → Finset Mask) : Prop where
     3 * K.opposite c p
   edge_source : ∀ c p i, K.transverse c p i ≤ K.chosen c p
   edge_target : ∀ c p i, K.transverse c p i ≤ K.opposite c (maskFlip p i)
+  edge_overlap : ∀ c p i,
+    K.chosen c p + K.opposite c (maskFlip p i) ≤ 16 + K.transverse c p i
   pure_empty : ∀ c, ∀ p ∈ pure c, K.chosen (!c) p = 0
   pure_positive : ∀ c, ∀ p ∈ pure c, 0 < K.chosen c p
   mixed_positive : ∀ c, ∀ p ∈ mixed pure, 0 < K.chosen c p
@@ -68,6 +70,7 @@ structure Admissible (K : Counts) (pure : Bool → Finset Mask) : Prop where
     K.totalChosen p ≤ 6 ∧ K.chosen false p ≤ 5 ∧ K.chosen true p ≤ 5 ∧
     (1 < K.chosen false p → K.chosen true p ≤ 2) ∧
     (1 < K.chosen true p → K.chosen false p ≤ 2)
+  mixed_five_free : ∀ c, ∀ p ∈ mixed pure, K.chosen c p = 5 → K.free c p ≤ 12
   exposed_pure : ∀ c, ∀ p ∈ pure c, exposed pure p →
     K.joint p ≤ 29 ∧ K.chosen c p ≤ 14
   interior_pure : ∀ c, ∀ p ∈ pure c, ¬ exposed pure p → K.joint p ≤ 30

@@ -31,8 +31,12 @@ internal sealed class WeightedPairedConstantPointsDocument : IScribeDocumentDefi
                 "The correspondence is a bijection over every commutative algebra of points, including zero and nonreduced rings.", DescribeRole.Definition),
             Statement("convolution", "Convolution of partitions",
                 "For a group element k, sum p(g)q(h) over all pairs with gh = k.", DescribeRole.Definition),
+            Statement("partitionGroup", "Group of idempotent points",
+                "Multiplication is convolution. The identity is supported at the identity of H, and inversion reindexes by group inverse.", DescribeRole.Definition),
             Statement("assemble_mul", "Compatibility with composition",
                 "The action of a convolution is the composite of the two assembled actions in the same order."),
+            Statement("mapPartitionHom", "Base change of partitions",
+                "Applying a ring homomorphism coefficientwise to a partition defines a group homomorphism.", DescribeRole.Definition),
             Statement("assemble_map", "Compatibility with base change",
                 "Applying a ring homomorphism to the action is equivalent to mapping the partition, the group coefficients, and the inputs."))));
 }

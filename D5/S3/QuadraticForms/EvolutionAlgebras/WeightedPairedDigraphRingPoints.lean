@@ -280,7 +280,7 @@ theorem recover_corner (φ : K →+* S) (G : GroupAction H E w₀ m) (hm : 2 ≤
     intro v
     have he := congrArg (fun e : Equiv.Perm (V ⊕ V) => e.symm (.inl v)) (ht.symm.trans hg)
     exact Sum.inl.inj he
-  obtain ⟨z, hz, huniq⟩ := phase_fiber v₀ hc
+  obtain ⟨z, hz, huniq⟩ := phase_fiber v₀ (fun v => Relation.EqvGen.reflTransGen_le_eqvGen E v₀ v (hc v))
     (fun v u hEdge => (((hw v u).1 hEdge).map φ).map proj) t s hperm
   have htag (i : V ⊕ V) : tagPhase t i = z * tagPhase s i := by
     cases i <;> exact hz _

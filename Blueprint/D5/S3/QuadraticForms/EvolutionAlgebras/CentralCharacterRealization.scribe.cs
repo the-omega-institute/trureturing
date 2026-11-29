@@ -10,7 +10,7 @@ internal sealed class CentralCharacterRealizationDocument : IScribeDocumentDefin
 
     private static DocumentBlock Statement(string declaration, string title, string explanation,
         DescribeRole role = DescribeRole.Theorem) =>
-        Describe.Lean(DescribeId.Create(declaration.ToLowerInvariant()),
+        Describe.Lean(DescribeId.Create(declaration.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Module + declaration), H(title), StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(explanation))), role);
 
@@ -36,6 +36,16 @@ internal sealed class CentralCharacterRealizationDocument : IScribeDocumentDefin
                 + "Every pair outside the edge relation has weight zero. The two tagged copies "
                 + "of the vertices form a natural basis, and their constant products are "
                 + "the weighted paired product basis.", DescribeRole.Definition),
+            Statement("productOver", "The coordinate product over an extension field",
+                "For an extension field L of K, use the same tagged vertices and apply algebraMap K L "
+                + "to each weight. This gives the coefficientwise extension in the given basis, "
+                + "since the remaining structure coefficients are zero and one and the first-tag "
+                + "diagonal coefficient adds one to the mapped weight.", DescribeRole.Definition),
+            Statement("simple_over", "The realized coordinate product is simple over every extension field",
+                "For m ≥ 2 the product over L is simple. The field embedding preserves the nonzero "
+                + "weight support, which is the strongly connected subdivision. Apply the weighted "
+                + "simplicity criterion to the L-coordinate product. This statement uses the model "
+                + "with coefficients mapped in the given basis."),
             Statement("automorphismMulEquiv", "The full group of field automorphisms",
                 "An element g of H acts by left translation by its quotient image on the graph. "
                 + "The phase on a core x and on each internal vertex of a path starting at x is "
@@ -47,8 +57,5 @@ internal sealed class CentralCharacterRealizationDocument : IScribeDocumentDefin
                 + "permutation, the elements of C supply every scalar root through χ. "
                 + "The resulting multiplicative equivalence has codomain the group of all "
                 + "K-linear equivalences preserving the actual m-ary product.",
-                DescribeRole.Definition),
-            Paragraph(Text("The subdivision is loopless and strongly connected, and its edge "
-                + "weights have exact support. Applying the weighted paired simplicity theorem "
-                + "gives simplicity over K.")))));
+                DescribeRole.Definition))));
 }

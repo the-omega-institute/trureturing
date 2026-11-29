@@ -358,6 +358,91 @@ def convolution (q r : Partition H S) : Partition H S := by
   exact ⟨fun k => ∑ p : H × H, if p.1 * p.2 = k then q.val p.1 * r.val p.2 else 0,
     partition_pushforward (product_partition q r) (fun p => p.1 * p.2)⟩
 
+private theorem convolution_apply (q r : Partition H S) (k : H) :
+    (convolution q r).val k = ∑ g, q.val g * r.val (g⁻¹ * k) := by
+  classical
+  change (∑ p : H × H, if p.1 * p.2 = k then q.val p.1 * r.val p.2 else 0) = _
+  rw [Fintype.sum_prod_type]
+  apply Finset.sum_congr rfl
+  intro g _
+  rw [Finset.sum_eq_single (g⁻¹ * k)]
+  · simp
+  · intro h _ hh
+    exact ite_eq_right (fun hgh => hh (eq_inv_mul_iff_mul_eq.mpr hgh))
+  · simp
+
+private def identityPartition : Partition H S := by
+  classical
+  refine ⟨Pi.single 1 1, CompleteOrthogonalIdempotents.iff_ortho_complete.mpr ⟨?_, ?_⟩⟩
+  · intro g h hgh
+    by_cases hg : g = 1
+    · subst g
+      simp [Pi.single_eq_of_ne hgh.symm]
+    · simp [Pi.single_eq_of_ne hg]
+  · simp [Pi.single_apply]
+
+private def inversePartition (q : Partition H S) : Partition H S :=
+  ⟨fun g => q.val g⁻¹,
+    ⟨⟨fun g => q.property.idem g⁻¹,
+      fun _ _ h => q.property.ortho (fun he => h (inv_injective he))⟩,
+      (Equiv.sum_comp (Equiv.inv H) q.val).trans q.property.complete⟩⟩
+
+/-- Points of the finite constant group. Multiplication is convolution, the identity is
+supported at the group identity, and inversion reindexes coefficients by group inverse. -/
+instance partitionGroup : Group (Partition H S) where
+  mul := convolution
+  one := identityPartition
+  inv := inversePartition
+  mul_assoc q r s := by
+    apply Subtype.ext
+    funext k
+    change (convolution (convolution q r) s).val k = (convolution q (convolution r s)).val k
+    simp_rw [convolution_apply, Finset.sum_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro b _
+    rw [← Equiv.sum_comp (Equiv.mulLeft b)
+      (fun a => q.val b * r.val (b⁻¹ * a) * s.val (a⁻¹ * k))]
+    simp [mul_inv_rev, mul_assoc]
+  one_mul q := by
+    classical
+    apply Subtype.ext
+    funext k
+    change (convolution identityPartition q).val k = q.val k
+    rw [convolution_apply, Finset.sum_eq_single 1]
+    · simp [identityPartition]
+    · intro g _ hg
+      simp [identityPartition, Pi.single_eq_of_ne hg]
+    · simp
+  mul_one q := by
+    classical
+    apply Subtype.ext
+    funext k
+    change (convolution q identityPartition).val k = q.val k
+    rw [convolution_apply, Finset.sum_eq_single k]
+    · simp [identityPartition]
+    · intro g _ hg
+      have h : g⁻¹ * k ≠ 1 := by simpa [inv_mul_eq_one] using hg
+      simp [identityPartition, Pi.single_eq_of_ne h]
+    · simp
+  inv_mul_cancel q := by
+    classical
+    apply Subtype.ext
+    funext k
+    change (convolution (inversePartition q) q).val k = identityPartition.val k
+    rw [convolution_apply]
+    by_cases hk : k = 1
+    · subst k
+      simp only [inversePartition, mul_one, identityPartition, Pi.single_eq_same]
+      simp_rw [fun g => (q.property.idem (g⁻¹)).eq]
+      exact (Equiv.sum_comp (Equiv.inv H) q.val).trans q.property.complete
+    · rw [show identityPartition.val k = (0 : S) by simp [identityPartition, Pi.single_eq_of_ne hk]]
+      apply Finset.sum_eq_zero
+      intro g _
+      apply q.property.ortho
+      intro he
+      exact hk (mul_left_cancel (he.symm.trans (mul_one _).symm))
+
 /-- Composition of actual automorphisms is convolution of their partitions. -/
 theorem assemble_mul (φ : K →+* S) (G : GroupAction H E w m) (hm : 0 < m)
     (q r : Partition H S) :
@@ -394,6 +479,24 @@ theorem assemble_mul (φ : K →+* S) (G : GroupAction H E w m) (hm : 0 < m)
 /-- Apply a ring homomorphism to a complete orthogonal idempotent partition. -/
 def mapPartition {T : Type*} [CommRing T] (f : S →+* T) (q : Partition H S) : Partition H T :=
   ⟨f ∘ q.val, q.property.map f⟩
+
+/-- Base change of points of the finite constant group is a group homomorphism. -/
+def mapPartitionHom {T : Type*} [CommRing T] (f : S →+* T) : Partition H S →* Partition H T where
+  toFun := mapPartition f
+  map_one' := by
+    classical
+    apply Subtype.ext
+    funext g
+    change f (identityPartition.val g) = identityPartition.val g
+    by_cases hg : g = 1
+    · subst g
+      simp [identityPartition]
+    · simp [identityPartition, Pi.single_eq_of_ne hg]
+  map_mul' q r := by
+    apply Subtype.ext
+    funext g
+    change f ((convolution q r).val g) = (convolution (mapPartition f q) (mapPartition f r)).val g
+    simp [convolution_apply, mapPartition, map_sum]
 
 /-- The assembled action commutes with base change of the coefficients and input coordinates. -/
 theorem assemble_map {T : Type*} [CommRing T] (f : S →+* T) (φ : K →+* S)

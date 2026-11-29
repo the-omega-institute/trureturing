@@ -13,7 +13,8 @@ namespace Reg.D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedDigraphEvolut
 
 open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra
+open _root_.D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra (Coordinates)
+open _root_.D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints (naturalBasis)
 open _root_.D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedDigraphEvolutionAlgebra
 
 noncomputable section

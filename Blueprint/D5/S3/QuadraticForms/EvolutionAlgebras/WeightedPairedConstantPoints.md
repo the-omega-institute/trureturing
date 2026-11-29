@@ -90,7 +90,19 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPo
 
 For a group element k, sum p(g)q(h) over all pairs with gh = k.
 
-**Theorem 1.8 (Compatibility with composition).**
+**Definition 1.8 (Group of idempotent points).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.partitionGroup`
+
+*Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.partitionGroup` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Multiplication is convolution. The identity is supported at the identity of H, and inversion reindexes by group inverse.
+
+**Theorem 1.9 (Compatibility with composition).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.assemble_mul`
 
@@ -102,7 +114,19 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPo
 
 The action of a convolution is the composite of the two assembled actions in the same order.
 
-**Theorem 1.9 (Compatibility with base change).**
+**Definition 1.10 (Base change of partitions).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.mapPartitionHom`
+
+*Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.mapPartitionHom` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Applying a ring homomorphism coefficientwise to a partition defines a group homomorphism.
+
+**Theorem 1.11 (Compatibility with base change).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.assemble_map`
 
@@ -123,6 +147,8 @@ Applying a ring homomorphism to the action is equivalent to mapping the partitio
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.assemble_mul`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.convolution`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.exists_partition`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.mapPartitionHom`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.partitionGroup`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.partition_eq`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints.pointsEquiv`
 - Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphRingPoints](WeightedPairedDigraphRingPoints.md)

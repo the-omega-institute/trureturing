@@ -38,6 +38,8 @@ internal sealed class C48CasimirTraceDocument : IScribeDocumentDefinition
                 "For even h the pairing is minus the primary zero-mode trace."),
             DescribeDeclaration("casimirEight_pair_eq_neg_trace", "Weight-eight Casimir pairing",
                 "The weight-eight Casimir pairs with a weight-eight state as minus the trace of its primary zero-mode compression."),
+            DescribeDeclaration("trace_eq_primary_of_vacuum_orthogonal", "Trace on the vacuum orthogonal complement",
+                "Assume h≥4, a finite-dimensional primary summand, translation L₋₁ and the Virasoro adjoint. If a weight-h state is orthogonal to the full weight-h vacuum level, adjunction makes both relevant Ward pairings vanish. The vacuum diagonal of its grade-three zero mode is zero, so the full trace equals the primary compression trace."),
             DescribeDeclaration("casimirTwelve_pair_eq_neg_trace", "Weight-twelve primary one-point coefficient",
                 "If a weight-twelve state is killed by every strictly positive Virasoro mode, the two Ward pairings vanish and its zero mode has zero vacuum diagonal. The weight-twelve Casimir pairs with that state as minus the full grade-three zero-mode trace at q in the c=48 one-point series."),
             DescribeDeclaration("casimir_mem_grade", "Homogeneity of the ordinary Casimir",

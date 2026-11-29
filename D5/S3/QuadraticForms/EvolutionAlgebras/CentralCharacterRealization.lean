@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/QuadraticForms/EvolutionAlgebras/CentralCharacterRealization
    mirror-E: none(waiver:algebraically-proved)
    anchors: []
+   utility: none
    digest: A central character realizes a finite group as the full field automorphism group. -/
 
 import D5.S3.FiniteGroups.CayleyDigraph.Subdivision
@@ -293,6 +294,28 @@ def product (hC : C ≤ Subgroup.center H) (χ : C ≃* rootsOfUnity (m - 1) K) 
   letI : C.Normal := Subgroup.normal_of_le_center hC
   WeightedPairedDigraphEvolutionAlgebra.product (weights C χ) m
 
+/-- The coordinate model over an extension field, with the same tagged basis
+and all structure coefficients mapped from the base field. -/
+def productOver (L : Type*) [Field L] [Algebra K L]
+    (hC : C ≤ Subgroup.center H) (χ : C ≃* rootsOfUnity (m - 1) K) :
+    MultilinearMap L (fun _ : Fin m => Coordinates L (Vertices C)) (Coordinates L (Vertices C)) :=
+  letI : C.Normal := Subgroup.normal_of_le_center hC
+  WeightedPairedDigraphEvolutionAlgebra.product (fun v u => algebraMap K L (weights C χ v u)) m
+
+/-- The realized product is simple over each extension field in the coordinate
+model obtained by mapping the weights along the field embedding. -/
+theorem simple_over (L : Type*) [Field L] [Algebra K L]
+    (hC : C ≤ Subgroup.center H) (χ : C ≃* rootsOfUnity (m - 1) K) (hm : 2 ≤ m) :
+    WeightedPairedDigraphEvolutionAlgebra.IsSimple (productOver C L hC χ) := by
+  let : C.Normal := Subgroup.normal_of_le_center hC
+  let : Nonempty (Vertices C) := ⟨.core 1⟩
+  apply (WeightedPairedDigraphEvolutionAlgebra.simple_iff hm).2
+  intro v u
+  refine Relation.ReflTransGen.mono ?_ v u (Subdivision.stronglyConnected v u).to_reflTransGen
+  intro a b hab hzero
+  exact (weights_support C χ a b).mpr hab
+    ((algebraMap K L).injective (hzero.trans (map_zero (algebraMap K L)).symm))
+
 /-- The action exhausts the actual group of product-preserving linear equivalences. -/
 def automorphismMulEquiv (hC : C ≤ Subgroup.center H)
     (χ : C ≃* rootsOfUnity (m - 1) K) (hm : 2 ≤ m) :
@@ -300,7 +323,8 @@ def automorphismMulEquiv (hC : C ≤ Subgroup.center H)
   letI : C.Normal := Subgroup.normal_of_le_center hC
   refine (action C χ hC).automorphismMulEquiv hm Subdivision.adj_irrefl
     (weights_support C χ) (.core 1)
-    (fun v => (Subdivision.stronglyConnected (.core 1) v).to_reflTransGen)
+    (fun v => Relation.EqvGen.transGen_le_eqvGen Subdivision.adj (.core 1) v
+      (Subdivision.stronglyConnected (.core 1) v))
     (faithful C χ hC) (fun t => action_perm_surjective C χ hC t.perm)
     (action_scalar C χ hC)
 
