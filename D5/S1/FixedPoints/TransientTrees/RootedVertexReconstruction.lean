@@ -144,7 +144,7 @@ private def childOccurrences {Y : Type u} [Fintype Y] (f : Y → Y) (r : Y) :
   cases eqi
   rfl
 
-private theorem matching_children {Y : Type u} {Z : Type v} [Fintype Y] [Fintype Z]
+theorem matching_children {Y : Type u} {Z : Type v} [Fintype Y] [Fintype Z]
     {f : Y → Y} {g : Z → Z} {r : Y} {s : Z}
     (codes : branchCode f r = branchCode g s) :
     ∃ e : {c : Y // TransientChild f c r} ≃ {d : Z // TransientChild g d s},

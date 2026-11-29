@@ -7,6 +7,9 @@ doi: 10.48550/arXiv.2609.39615
 url: https://arxiv.org/abs/2609.39615v1
 claim: Question 6.3 asks whether the stable category of every finite T₀-space is at most twice its weak category.
 strata_touched:
+  - D5/S3/Topology/StableCategory/CentroidOmission
+  - D5/S3/Topology/StableCategory/RootConeColour
+  - D5/S3/Topology/StableCategory/CycleBasisVertexSplit
   - D5/S3/Topology/RelativeConeRigidity
   - D5/S3/Topology/MatchedFaceIncidenceForest
   - D5/S3/Topology/DescendingClosureContiguity
@@ -57,6 +60,9 @@ strata_touched:
   - D5/S3/Topology/StableCategory/ShellingColourCriterion
   - D5/S3/Topology/StableCategory/ShellingColourObstruction
   - D5/S3/Topology/StableCategory/CategoricalCoverFactorization
+  - D5/S3/Topology/SimplicialNullhomotopyApproximation
+  - D5/S3/Topology/StableCategory/OrderComplexNullhomotopy
+  - D5/S3/Geometry/Gluing/RelativeDeformationRetract
 license: citation-only
 triage: anchor
 ---
@@ -1364,19 +1370,18 @@ subdivision depth the closed stars are subordinate to those opens, giving
 complex. The arbitrary-dimension mesh estimate and this choice of
 subcomplexes are formalized in `LebesgueStarAssignment`.
 
-A nullhomotopic inclusion \(A\hookrightarrow K\) extends continuously over
-the cone on \(A\). Zeeman’s 1964 relative simplicial approximation theorem
-gives a triangulation retaining the given base and a simplicial map to \(K\)
-which extends the inclusion. The cone has contractible realization, so
-its face poset lies in the weak-category-one branch. At any common
-subdivision depth witnessing the \(b\)-bound for these factors, pull back
-their categorical pieces to the original regions and compose their
-contractions with the maps to \(K\). Both maps preserve the given
-inclusion on the base. The order-level assembly is formalized in
-`CategoricalCoverFactorization`, giving \(ab\) categorical lower sets.
-The relative approximation step uses the cited classical theorem.
-[Question 6.3](https://arxiv.org/html/2609.39615v1#S6) ·
-[Relative simplicial approximation](https://doi.org/10.1017/S0305004100037415)
+For each region, pass to its face poset and take the inclusion into the
+ambient face poset. `WeaklyContractibleFactor` factors this order map
+exactly through a finite poset with contractible order complex. It uses
+a finite fence after precomposition by a chain-maximum projection,
+then attaches a mapping cylinder to carry the original map into the
+factor. The equality of the composite with the original inclusion
+is preserved by ordinary subdivision. `WeakCategoryOneReduction`
+moves the finitely many factor covers to one common depth and
+assembles the product cover of size \(ab\). The reverse implication
+takes the whole of a contractible realization as one categorical
+open set. Lean checks this equivalence for each natural number \(b\).
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
 
 For the universal bound, shellable PL balls of unrestricted dimension
 suffice. Embed a finite complex with contractible realization as a
@@ -1391,10 +1396,9 @@ non-evasive complexes. For a complex with contractible realization,
 Adiprasito and Benedetti make its actual product with a cube collapsible,
 and its face poset retracts onto the original face poset. Further ordinary
 subdivisions give a non-evasive complex. These equivalences use the
-classical subdivision and collapse results below. Lean checks the
-open-cover-to-subcomplex step and the order-level assembly described
-above. The universal equivalences use the paper proofs with relative
-approximation and the cited results on subdivision and collapse.
+classical subdivision and collapse results below. The equivalences involving shellable balls and non-evasive
+complexes use paper proofs with relative approximation and the cited
+results on subdivision and collapse.
 Question 6.3, the case \(b=2\), remains open.
 [Adiprasito and Benedetti](https://arxiv.org/abs/1202.6606) ·
 [Barmak and Minian](https://arxiv.org/abs/0907.2954)
@@ -1442,3 +1446,1456 @@ vertex sufficiently little. The exact retraction transports a
 categorical cover at the same depth. This is a paper-level reduction.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6) ·
 [Relative simplicial approximation](https://doi.org/10.1017/S0305004100037415)
+
+## Fixed-target approximation in arbitrary dimension
+
+A nullhomotopy of the affine realization of a simplicial map gives a
+finite contiguity chain after sufficiently many ordinary subdivisions
+of its source. The same threshold works for every later depth and
+every vertex selector supported in the original carriers. The
+constant can be taken at the same vertex of the target for all these
+choices. In `SimplicialNullhomotopyApproximation`, iterated barycentric
+averaging gives zero coordinates outside the original carrier, and
+the uniform mesh estimate brings an entire source simplex within
+the cylinder's Lebesgue radius.
+
+## From realization nullhomotopies to finite order-map fences
+
+At each step on a nonempty chain, taking its maximum chooses a vertex
+in the original carrier. The same choice on a face sends the images
+of all its vertices to points below the image of its maximum. After
+fixed-target approximation and passage to face maps, taking the
+target maximum therefore gives the exact composite of the original
+order map with the repeated chain-maximum projection.
+`OrderComplexNullhomotopy` proves that this composite belongs to the
+fence class of a constant at every sufficiently large source depth.
+
+The mapping-cylinder proof also uses that a homotopy-equivalent
+inclusion of a finite realized subcomplex is a strong deformation
+retract. `RelativeDeformationRetract` formalizes this step using
+subcomplex homotopy extension twice. The first extension obtains a
+strict retraction. The second extends an out-and-back path contraction
+in the compact-open path space, so the deformation fixes the
+subcomplex pointwise. Identifying the realized maximum projection
+with the subdivision homeomorphism up to homotopy, and assembling
+the finite cylinders, remain separate parts of the factorization.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6) ·
+[Non-Hausdorff mapping cylinders](https://arxiv.org/abs/1005.0538)
+
+## Prescribed subdivision depths in coherent four-balls
+
+For each depth \(d\), there is a coherent triangulation \(T\) of a
+four-simplex with \(\operatorname{cat}(F(\operatorname{sd}^d T))\ge 3\).
+The construction surrounds a retained torus by a layered radial collar,
+refines the far collar with the torus fixed, and then embeds the cone on
+the torus as an exact simplicial retract of a coherent simplex
+triangulation. A contiguity contraction either stays in the collar or
+has a last row before first exit. In that row, the projected image of
+each torus component fits inside one open vertex star. A categorical
+two-cover would therefore give two topologically categorical pieces
+of the torus, whose coordinate classes have nonzero cup product.
+
+The same proof with a product of \(k\) circles gives a lower bound of
+\(k+1\) in dimension \(2k\) at each prescribed depth. One extra
+subdivision gives collapsible flag examples by Adiprasito and Benedetti.
+A partition of the vertices into \(k\) categorical induced subcomplexes
+yields an actual cover after one more subdivision, using the regions
+of faces that meet each colour. Thus neither such a partition nor a
+categorical cover has a uniform depth bound in this class. The example
+varies with the prescribed depth. The existence of a suitable depth
+for each individual input is the remaining question. These lower
+bounds are proved at the paper level.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6) ·
+[Collapsibility of barycentric subdivisions](https://arxiv.org/html/1709.07930#S4.SSx1.Thmtheorem3)
+
+## Face-rank parity can fail at every depth of a fixed triangulation
+
+There is a coherent triangulation \(T\) of a triangle such that at every
+positive ordinary subdivision depth the odd-cardinality face vertices
+induce a noncategorical subcomplex. Take the cone from an interior
+point to the three boundary edges and stellarly subdivide two of the
+triangles at interior points. Each of the six vertices belongs to at
+least three triangles, and each triangle has at most one boundary
+edge. To realize the two stellar subdivisions coherently, lift each
+new point below its triangle's affine lifting plane and above the
+other planes at that point.
+
+In the subdivision of this disk, keep the small triangles whose flags
+use interior edges. Each old boundary edge \(xy\) is replaced by the
+path \(x,b_F,y\), where \(b_F\) is the barycentre of its unique incident
+triangle \(F\). Each triangle still has at most one boundary edge.
+An old boundary vertex incident to \(t\) triangles now meets \(2t-2\);
+old interior vertices meet twice as many, and all retained new
+vertices meet four or six. Iterating provides a disk with these
+incidence properties inside every ordinary subdivision of \(T\).
+
+The order complex on the singleton and triangle faces of each retained
+disk lies in the odd colour at the next depth. Any map contiguous to
+its inclusion fixes every triangle, because it must remain comparable
+to the three singletons of that triangle. It fixes every singleton
+as well, because the intersection of its incident triangles is exactly
+that singleton. The inclusion therefore has no nonconstant contiguity
+step. The starting triangulation itself admits an unrestricted
+categorical two-cover by separating one stellarly subdivided triangle
+from the rest. Each side contracts by a cone or a dominated-vertex
+deletion followed by a cone.
+
+The same obstruction holds for a fixed coherent four-simplex
+triangulation. Affinely retract the four-simplex onto its triangular
+face by sending both extra vertices to one corner. The inverse images
+of the triangles of \(T\) form a coherent polytopal subdivision, from
+the coherent lifting function of \(T\) composed with the retraction.
+A generic small lifting perturbation triangulates these cells without
+adding vertices to the triangular face. Each cell vertex retracts to a
+vertex of \(T\), so the retraction is simplicial. Its ordinary
+subdivisions are still exact retractions. The embedded odd piece of
+the triangular face keeps its ranks at each depth, and any contraction
+of the larger odd piece would restrict and project to one of that
+triangular piece. These are paper-level obstructions to the parity
+rule. The existence of some categorical two-cover at an
+input-dependent depth remains open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Forest covering numbers in a collapsible two-dimensional family
+
+Let (G) be a finite nonempty simple graph of minimum degree at least
+two, with forest covering number (a(G)). For every edge (uv) insert
+a private vertex (x_{uv}) into the triangle (puv) of the cone on
+(G). This replaces it by (uvx_{uv},pux_{uv},pvx_{uv}) with the same
+apex (p) for every block. The base edge (uv) is free in (uvx_{uv}).
+Deleting all these pairs leaves the cone on the graph with each edge
+subdivided once. In particular the thickened complex is collapsible.
+
+A categorical subcomplex cannot contain a cycle of original edges.
+At any cycle vertex (u), the two incident edges force its first
+possible image to lie in the intersection of their unique triangular
+cofaces, which is the singleton (u). The same argument fixes the
+cycle at every contiguity step. Conversely a forest piece contains the
+three triangles of each of its edges and all the radial edges (pv).
+Deleting a leaf by domination by its edge midpoint, then deleting the
+midpoint by domination by (p), contracts the piece. Thus its ambient
+simplicial category, in the unreduced convention, is exactly (a(G)).
+
+The nonempty closed faces under intersection of all containing facets
+form a poset (P_G). Exactly the original edges are nonclosed, with
+each edge closing to its private triangle. The original singleton
+vertices and the private triangular maxima of any cycle are fixed
+throughout every order fence starting at the inclusion of a lower
+set containing the cycle. In an upward step the maxima are fixed and
+their intersections force the singletons. In a downward step minimality
+fixes the singletons and a closed face containing both endpoints must
+contain their whole triangular maximum. The lower sets formed from
+forest pieces are retracts of the face posets of those pieces by the
+face closure, so the ordinary category of (P_G) is (a(G)).
+
+Each triangular maximum in (P_G) has as its strict lower order
+complex the subdivision of the path (u,x_{uv},v). In the first
+ordinary subdivision the two pieces contain the common cone-face
+region and take one side of each of these paths respectively. Each
+new maximum folds to the chosen edge face in its piece. This gives
+intrinsically contractible categorical lower sets at common depth
+one. The weak category is one by the collapse and the extensive
+face closure. The frozen cycle excludes ordinary contractibility,
+which subdivision reflects, so the stable category is exactly two.
+The relative cover construction works in any finite poset when every
+maximal chain under an added maximum lies in one prescribed region
+and contains its chosen dominator. Lean also checks equality of the ordinary categorical cover number
+and arboricity for every graph with an edge, and the categorical
+two-cover at depth one for every finite simple graph.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+[Category of graphs](https://arxiv.org/abs/1605.01322)
+
+## Necessity of the maximal-chain condition for relative extension
+
+Suppose the two pieces in the first chain subdivision extend prescribed
+categorical lower regions, with exact old intersections. Require each
+order homotopy into its old region to fix that region throughout. For
+each chosen maximum with a strict predecessor, each side covering a
+maximal chain through that maximum must have a common strict predecessor
+in all the maximal lower chains it covers. A downward comparison
+cannot move the singleton of the maximum. In the first upward comparison
+that moves it, each assigned maximal chain through the maximum still
+contains its fixed old lower chain and the maximum. Maximality then
+keeps those chains unchanged and forces every new member of the image
+singleton to belong to all their strict lower parts. Together with the
+insertion and deletion construction this gives an exact criterion for
+relative extension at the first subdivision.
+
+For a \(d\)-simplex horn, the \(d\) facets supply a transversal of its
+maximal lower chains. For the opposite bound, index the vertices
+opposite the cone vertex cyclically. In the facet omitting vertex \(i\),
+start at vertex \(i+1\), add the remaining non-cone vertices in cyclic
+order, then add the cone vertex. This gives \(d\) disjoint maximal
+chains. When \(d\geq 3\), adjoining a maximum over the horn therefore
+requires at least three regions at the first subdivision if the
+homotopies fix the entire inherited parts. The restriction on the
+homotopies is essential to this lower bound.
+
+There is a paper construction at depth two when both inherited
+pieces equal the whole old region. One lower set consists of flags
+whose chains all meet the old poset. Intersect those chains with the
+old poset and lift the resulting comparison through subdivision.
+The other lower set consists of old flags and, separately for each
+new maximum, flags whose chains all contain it. Each new component
+contracts by inserting the singleton of that maximum. Its terminal
+value then follows the edge to the singleton of any strict
+predecessor. These comparisons fix the old flags throughout. Every
+flag missed by the first set contains a new singleton and hence
+belongs to the second. If the old inclusion is categorical, both
+pieces are categorical at the common depth. For the horn this
+attains two pieces exactly one subdivision after the first-depth
+obstruction.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Compatible homotopies across a lower cover
+
+For two lower regions covering a face poset, suppose the images of
+every shared input face have nonempty intersection. Keep the regional
+map on its exclusive inputs and take the intersection on the overlap.
+The resulting order map is the greatest ambient map bounded above by
+both regional maps on their respective domains. Compatibility survives
+enlarging either regional map, so consecutive pairs with independent
+comparison directions have a compatible common upper pair. Gluing
+through these pairs gives an ambient homotopy. A common constant
+endpoint contracts the ambient face poset. Connectedness also suffices
+when the terminal constants differ.
+
+Consequently any such schedule of two regional contractions in a
+noncontractible ambient face poset has a stage with disjoint images of
+a shared singleton. At a stage with disjoint images of a shared face,
+every vertex of that face is already a shared singleton with disjoint
+images, by monotonicity of both regional maps. The obstruction persists
+at every ordinary depth of a complex whose face poset remains
+noncontractible under subdivision. It constrains the overlap of the
+regional homotopies in Question 6.3.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+[Strong homotopy types, nerves and collapses](https://arxiv.org/abs/0907.2954)
+
+## Sharp relative covering numbers for a simplex expansion
+
+For a \(d\)-simplex with \(d\geq 2\), consider its horn obtained by
+removing the top simplex and the opposite facet. A relative piece
+contains the entire subdivided horn and contracts into it through
+order maps that fix it throughout. Lean proves that the order model
+adjoining a greatest element to the horn needs exactly \(d\) such
+pieces at the first chain subdivision. There is one piece per facet.
+Lean also constructs two relative pieces after the second subdivision
+for arbitrary simultaneous attachments of maximal elements with
+strict predecessors.
+
+For the literal simplex expansion, deleting the free facet is an
+order retraction which replaces it by the top simplex. It fixes the
+horn and compares with the identity. Subdivision lifts the comparison
+relative to the horn, so relative covers transfer both ways. A
+single piece is impossible at every depth. Partition the vertices of
+the missing facet into two nonempty faces. In the first subdivision
+their distance is two through the missing facet, and in the horn it
+exceeds two because there is no common comparable face. Ordinary
+subdivision doubles both distances. A relative retraction would fix
+the two faces and would have to increase their distance. The depth-zero
+cover is impossible for the same reason, because any lower set
+containing the greatest element is the whole poset. This paper
+argument yields an exact sequence of relative covering numbers:
+no finite cover at depth zero, \(d\) at depth one, and two at every
+later depth.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Extending two inherited traces across a cone
+
+Suppose the ambient poset is covered by two lower regions. The retained
+region retracts onto the old poset by an order-map fence fixing the old
+points. The other region is a cone face poset, and the retained
+retraction identifies the intersection with the cone base and the
+specified old interface. Each of the two prescribed old lower regions
+then determines a trace on this base. For an adjoined maximum, Lean
+constructs this decomposition at every positive ordinary depth. At
+the next depth, the chains of cone faces containing the apex form
+the next cone. The cone faces other than the apex singleton enlarge
+the retained region after subdivision. Erasing the apex identifies
+the two regions' intersection with the subdivided old interface.
+For an elementary simplex expansion after deletion of its free
+facet, this interface is the subdivided horn.
+
+If the first trace is full, an exterior face that meets its vertex set
+can first be trimmed to those vertices while retaining the apex. It
+then drops the apex to land in the first trace. The other exterior
+faces, including the apex singleton, can be handled by a vertex in the
+second trace that spans every nonempty base face supported entirely
+outside the first trace. These comparisons preserve every old point
+assigned to their respective piece.
+
+Lean converts the resulting point cover into a lower two-cover after
+two ordinary subdivisions. Each piece meets the twice-subdivided old
+region exactly in its twice-subdivided prescribed old region, and the
+relative fence fixes that trace throughout. If the old inclusions are
+categorical, their lifted contractions make the new pieces categorical
+at this same depth. The unconstrained connected mixed-interface
+extension remains open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Moving the anchor inside the cone base
+
+The exclusive faces can move before the apex is removed. On the
+second retained region, take an order fence from the identity through
+self-maps that send each wholly exclusive base face inside the
+actual cone base. Extend a row by coning each moved base face and
+fixing the apex. A retained point below a coned face is below its
+base, which makes this extension monotone. At the endpoint, insert
+an anchor spanning the moved faces in the second trace, then remove
+the apex. The resulting map lands in the second retained region.
+
+The two categorical point regions can have moving old points in
+their contractions. Two ordinary subdivisions still give exact old
+intersections. In the chain construction, require wholly old chains
+to lie in the prescribed old piece, and trim every chain to the
+points of its assigned region before applying the lifted categorical
+contraction.
+
+For a positively subdivided example, take the old path from vertex
+0 to vertex 6, the horn subpath from 0 to 4, and the two old regions
+from 4 to 6 and from 0 to 4. The exclusive subpath has disjoint
+edges `01` and `23`, so no vertex spans both. Folding 0 onto 1
+and then 1 onto 2 moves the exclusive subpath into the edge
+`23`, where vertex 3 serves as anchor. For general shellings the
+remaining problem is to find a compatible deformation in the
+retained piece for each new horn.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Alternating contacts obstruct relative point covers
+
+Colour the six edges of a path alternately, with both endpoints of
+each edge in its colour. In the cone on the path, any point region
+with a relative order retraction fixes its assigned old points.
+A region containing the apex can therefore meet coned faces over
+at most one of its old components. The colour receiving the apex
+has two interior edge components. All the coned faces over at least
+one of these edges must lie in the other region. They form a
+comparability path between the edge's endpoints, which lie in
+distinct components of the other old region.
+
+Lean proves the obstruction for any pair of exterior paths with
+these comparison and contact properties and verifies the six-edge
+cone. The proof permits arbitrary assignments and overlaps of the
+point regions. Subdividing the base intervals before forming its
+cone preserves the same component argument. The obstruction
+concerns retractions fixing the old points at the point-cover stage.
+The categorical extension problem with moving old points or further
+subdivision of the entire cone remains open in general.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Separating the flags at the cone apex
+
+Suppose the first old region together with the actual subdivided
+horn is categorical. In the inherited cone chart, assign all coned
+faces other than the apex singleton to the first point region.
+Erasing the apex retracts them into the base. The retained
+retraction then maps the first point region into the union of the
+first old region and the actual horn. The second point region is
+the retained preimage of the second old region.
+
+In the twice-subdivided poset, use the chain-trimming construction
+for both point regions, requiring wholly old chains to be supported
+in their assigned old region. A flag missed by both has least member
+the singleton chain of the apex. Every member of that flag contains
+the apex singleton as a point of the original poset. The full region
+of flags with this property is a lower summand that can be placed
+in the second colour. Its allowed chains are disjoint from the
+second retained region's allowed chains, so there are no comparisons
+between the two corresponding flag regions. Their
+categorical contractions can run independently, and ambient
+connectedness connects their terminal points.
+
+Lean verifies this exact categorical two-cover after two further
+ordinary subdivisions at every positive input depth. The criterion
+can hold even when the exclusive faces belong to different
+components of either prescribed colour, as on a standalone horn
+with alternating path intervals. The problem of arranging the
+hypothesis at successive embedded horns remains open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+A paper example shows that the union condition can fail for both
+colours at every depth. Take two stellarly subdivided triangular
+fans with rims `abs` and `bcs`, and glue them along `bs`.
+Attach triangle `abc` along the horn `ab` and `bc`.
+The two old pieces consist respectively of the fan cap over
+`ab` and the two other right caps, and the cap over `bc` and
+the two other left caps. Each cap and each two-cap strip folds
+to `b`, and the two parts of each old piece meet at `b`.
+Adding the horn to either old piece completes the rim of the
+opposite fan. The expanded disk retracts onto that fan by
+sending the other fan's vertices off the common edge to `b`.
+Each fan rim has persistent combinatorial rigidity under ordinary
+subdivision. Its two incident rim edges at a vertex have distinct
+triangular cofaces and share only that vertex among their common
+admissible images. Consequently neither enlarged piece has a
+categorical inclusion at any common ordinary depth.
+
+The prescribed cover nevertheless extends after one ordinary
+subdivision in this example. In the subdivided new triangle, cut
+along the path from `b` through the triangle centre to the midpoint
+of `ac`. Give the three small triangles on the `ab` side to the
+first region and the other three to the second. In each half the
+midpoint of `ac` is dominated by the endpoint of `ac` on that side.
+After deleting it, the triangle centre is dominated by the midpoint
+of the old edge on that side. These two deletions fix the old edge
+and extend by the identity on the corresponding retained region.
+Thus both categorical contractions preserve their prescribed old
+intersections.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Contracting a retained piece into the exclusive cone
+
+Suppose the first trace is full in the actual horn and the first
+old piece is ambient-categorical. The second retained piece contains
+the horn faces with no vertex in that trace. Assume it has an order
+fence into this exclusive base that fixes the base throughout. The
+exclusive cone meets the second retained piece exactly in that base,
+so the fence extends by the identity on the cone. At the endpoint,
+adjoining the apex to each image face puts all images above the apex
+singleton, giving an ambient contraction. On the first side, trim
+the coned faces that meet the first trace to their vertices in it.
+Lean checks that the resulting point regions give a categorical lower
+cover with both old intersections exact after two ordinary subdivisions.
+
+For a paper example, take the retained complex `[aw] * ∂[bcd]`
+and add the tetrahedron `abcd`. In the first subdivision, partition
+old vertices by whether their original faces meet `{a,w}` or
+`{b,c,d}`, allowing overlap. Every chain lies in at least one piece
+because its least face meets one of the two blocks. On the second
+piece, intersection with `{b,c,d}` gives a relative deformation to
+the subdivided boundary circle of `bcd`. This circle is a retract
+of the second piece, and its homology class dies upon adjoining its
+cone. A map back to the second piece whose restriction is homotopic
+to its identity there would make its inclusion split injective on
+homology. Thus contraction into the cone applies in this example,
+where the return to the retained piece is obstructed at every depth.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Low cycle rank in the facet dual graph
+
+Let a cluster of facets attach to the retained dual graph through a
+single separating facet. A path of facets containing an old vertex
+must cross the cut at that separating facet, so every shared vertex
+of the cluster lies in it. If the cluster facets have a common
+vertex, send each new vertex to that vertex and fix all retained
+vertices. Taking the union of a face and its image gives the middle
+map of a relative order fence. Iterating these folds reduces the
+complex to a chosen root. Two cones covering the root pull back to
+two categorical lower sets on the original face poset.
+
+One way to find the common vertex uses codimension-two link cycles.
+If two cycles share a dual edge, their codimension-two faces lie
+in the same ridge and differ in at most one vertex on either side.
+An ordered family of `r` cycles in dimension `d`, each after the
+first sharing a dual edge with an earlier cycle, has at least
+`d - r` common vertices among its codimension-two faces. If it
+covers the cluster and `r < d`, this supplies the common vertex.
+Lean checks the intersection argument, the separating-facet fold,
+its iteration, and the pullback of two root cones.
+
+For a triangulated PL ball, the interior dual cell complex is a
+deformation retract of the interior. In barycentric coordinates,
+discard the weights of the boundary faces and renormalize. The
+dual two-cells are disks around the interior codimension-two faces,
+and their boundaries generate the mod-two cycle space of the
+facet dual graph. Within each cyclic block, choose a basis among
+those link cycles. Their edge-overlap graph is connected. Otherwise
+the basis components use disjoint edge sets, and every simple cycle
+must lie in one such set, since a simple cycle has no proper
+nonempty even subgraph. In a cyclic block any two edges lie on a
+common simple cycle. Thus the basis admits the required order.
+
+It follows by a paper argument that if each block has cycle rank
+less than `d`, a triangulated PL `d`-ball with `d ≥ 2` strongly
+collapses to any chosen facet. Every vertex support is connected
+in the dual graph by ridge-connectedness of its link. Prune leaf
+blocks successively, keeping their separating facets. Bridges
+already have a common ridge. This includes cactus dual graphs
+without a shellability assumption and permits overlapping cycles.
+If just one block has cycle rank `d`, keep it as the root. Remove
+a leaf from a spanning tree of its basis overlap graph. The
+remaining `d - 1` cycles generate a cone, and the leaf cycle
+generates a second cone. This gives the factor-two bound for the
+face poset already on the given triangulation. The construction
+also handles several rank-`d` blocks if each has a basis leaf
+whose removal leaves all its separating facets in the main cone.
+This holds when each such block meets the block-cut tree at just
+one separating facet. All main cones then fold together along
+those facets. Omit the shared faces from the secondary cones, so
+their remaining point regions have no comparisons across blocks.
+The separate contractions and the double-subdivision transfer
+give a categorical lower two-cover. In general, separating
+facets can require incompatible choices of basis leaf.
+
+A five-vertex disk shows why relative folding alone cannot handle
+all rank-`d` blocks. Its triangles have shelling order `012`, `013`,
+`124`, `134`, `023`. The dual graph is a theta graph of cycle rank
+two. The outside vertices `0` and `3` each have themselves as the
+sole vertex common to all their incident triangles. To test a
+contraction fixing the vertices of `124`, attach a separate
+triangle boundary at each fixed vertex. A relative contiguity
+chain extends by the identity on these boundaries. In the enlarged
+complex every vertex satisfies the maximal-face rigidity criterion,
+which fixes the original vertices through every common ordinary
+subdivision depth. Thus no such chain can land in `124`. This
+paper example leaves two-cover constructions with moving traces open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+[Dual cells in Hatcher, §3.3](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf) ·
+[Strong collapses](https://arxiv.org/abs/0907.2954) ·
+[The tree-dual case](https://arxiv.org/abs/1102.0856)
+
+## Two cones at one prescribed separator
+
+For a rank-`d` dual block, choose a leaf in a spanning tree of the
+overlap graph of a link-cycle basis. Let `R` be the codimension-two
+face of that leaf cycle, and let `a` be a common vertex of the
+remaining cycles. If `a` lies outside `R`, the leaf cycle meets the
+other cycles across the ridge `R ∪ {a}`. It has two facets at this
+ridge. Every face has connected dual support, by ridge connectivity
+of its link. A path in this support from one side to the other must
+pass through a shared facet, since the two cycle families cover
+every edge of the block. The intersection of the two cones is
+therefore exactly the subcomplex generated by the two shared facets.
+
+If the leaf link has at least four edges, the leaf cone folds onto
+the intersection while fixing it. This gives a strong collapse to
+any prescribed facet carried by the remaining cycles. If the link
+is a triangle, the union strongly collapses to the leaf cone. The two local
+cones each meet any prescribed facet in a conical subcomplex. On
+adding that facet to either cone, fold its outside vertices to its
+apex and then move the apex into the conical intersection. Both
+folds fix the added facet. This allows arbitrarily many such leaf
+blocks around a strongly collapsible central subcomplex. In
+particular, a PL ball whose dual blocks have cycle rank at most
+`d` has a categorical lower two-cover on its original face poset
+if at most three of its blocks have rank `d`. The result also holds
+if the minimal subtree joining those blocks has at most one of
+them internally. These are paper deductions. The case of several
+internal blocks with triangular leaf links remains open here.
+
+Some trees with several internal blocks also admit the same folds.
+For a triangular leaf link write the three link vertices as `a,x,y`,
+so the other cone contains no edge `xy`. Add every separating facet
+of the block to both colours. If the parent facet lies in the leaf
+cone, both enlarged colours can fold to it. If all separators lie
+in the other cone and the parent facet misses `y`, it suffices that
+the separators containing `y` share a vertex of `R`. That vertex
+dominates `y` in the enlarged leaf colour. Deleting `y` leaves a
+cone at `a`, which folds to the parent facet. When each block admits
+one of these choices, the relative folds compose toward the root.
+
+The relative rigidity theorem checks the obstruction above directly
+in Lean. The incident-maximal-face test only needs to be imposed at
+the unpinned original vertices. Since each pinned vertex stays fixed
+in every row, the test propagates fixity of every original vertex
+through the chain. Lean verifies the five triangles, their shelling
+intersection data, and impossibility of a chain into `124` fixing
+its original vertices at any common ordinary depth.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+[Strong collapses and barycentric subdivision](https://arxiv.org/abs/0907.2954)
+
+## Deleting the cofaces of exceptional edges
+
+Let the complex be assembled by attaching pieces along full simplices
+with at least three vertices. In each piece, suppose a main cone contains
+every face that avoids the marked edges, and its apex is outside all
+marked edges of that cone. Suppose each face of the whole complex contains
+at most one marked edge. The retained part of each piece is a cone.
+Each retained interface is a simplex or a simplex with the cofaces of
+one edge removed. It has an apex because the interface has at least
+three vertices.
+
+For a new retained face, intersect it with the interface and use the
+two apexes in succession to get a fence relative to the old part.
+Peel the pieces in reverse order and contract the root cone. The region
+of faces containing an edge contracts by using the unique marked edge
+as a lower bound and joining the terminal constants in the ambient
+face poset. Lean proves the resulting categorical lower two-cover
+after two ordinary subdivisions.
+
+In the eight-facet block with facets
+`01234, 01235, 01356, 01247, 12356, 02347, 12346, 23467`, the exceptional
+edge `17` occurs only in `01247`, and after its cofaces are removed the
+block is a cone at `3`. In the chain construction, an inherited marked
+edge enters the next block as `26` and cannot propagate further. This
+gives arbitrarily long chains of stable category exactly two by the
+paper argument. The upper bound uses the cone criterion, and the
+lower bound comes from a retract onto an undominated core. The relative
+obstruction at `23467` persists at every ordinary depth in the
+internal blocks.
+
+## A vertex colouring for arbitrary blocks of cycle rank at most the dimension
+
+For a finite triangulated PL `d`-ball with `d ≥ 2`, assume every block of
+its facet dual graph has cycle rank at most `d`. Then the face poset of
+its first ordinary subdivision has a categorical lower two-cover. This
+paper proof allows arbitrarily many internal rank-`d` blocks.
+
+Root the block-cut tree and use the parent cut facet as the interface
+of each new block. Connected vertex supports confine every vertex
+shared with the old part to that facet. Blocks of rank less than `d`
+have a common cone vertex. In a rank-`d` block, choose a spanning tree
+of the overlap graph of a basis of link cycles. Among two leaves,
+one can be removed while leaving the interface carried by the other
+cycles. A facet exclusive to one leaf belongs to none of the other
+basis cycles. The retained cycles generate a main cone containing
+the interface.
+
+If the removed link is long, the leaf cone folds into that main cone
+relative to the interface. If the link is a triangle, all faces outside
+the main cone contain its exceptional edge. That edge has an endpoint
+outside the interface. Extend an existing vertex two-colouring across
+a relative fold by pulling it back along the retraction. In the
+triangular case, make the exceptional edge bichromatic. Both
+monochromatic subcomplexes of that block then lie in the main cone.
+
+Fix a colour. The monochromatic interface is a full simplex on its
+vertices of that colour, or empty. In the first case a fence through the
+main cone pushes each new monochromatic face into the monochromatic
+interface and fixes all old monochromatic faces. In the second case
+the new monochromatic faces are incomparable with the old ones and
+their contractions can be performed separately. For a relative fold,
+the endpoint preserves the colour by the choice of the colouring.
+Induction gives categorical inclusions of the two monochromatic
+subcomplexes in the ambient face poset.
+
+A face meeting one colour maps down to its intersection with that
+colour, so each of the two resulting upper sets is categorical. A
+chain lies entirely in at least one of the upper sets, by considering
+its minimum face. The chains contained in either upper set form a
+categorical lower set of the first subdivision. The same proof works
+for a connected compact triangulated PL manifold with vanishing first
+mod-two homology and the same cycle-rank bound. Question 6.3 remains
+open in general.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+[Strong collapses](https://arxiv.org/abs/0907.2954)
+
+## A finite relative core for a block of bounded cycle rank
+
+Let a biconnected dual block of a triangulated PL `d`-ball have cycle
+rank `r ≥ 2`. Fix any one of its facets. The block strongly collapses
+relative to that facet onto a pure induced subcomplex with at most
+`d + 4r − 3` vertices and `5r − 3` facets. A rank-five block in
+dimension four therefore reduces to at most 21 vertices and 22 facets.
+
+Retain the prescribed facet and the facets of dual degree at least
+three. The sum of the excess degrees over two is `2r − 2`, so at most
+`2r − 1` dual vertices are selected. Each dual path between selected
+facets whose interior has degree two is traversed by a link cycle.
+Its endpoints share the `d − 1` vertices of that cycle's centre.
+Ordering the selected facets along a spanning tree of these paths
+bounds their vertex union by `d + 1 + 2(2r − 2)`. Each vertex outside
+this union occurs only on one path, by connected supports. A vertex
+of the link centre dominates it and belongs to the retained union.
+Deleting the dominated vertices gives the induced subcomplex.
+
+On a path with at least three dual edges, the surviving vertices of
+its simplicial link segment belong to the two end facets. Every
+surviving link edge is in one of those facets. A path with two dual
+edges can contribute one internal facet. Suppression of degree-two
+vertices preserves cycle rank, so there are at most `3r − 2` such
+paths, including direct edges. This gives the facet bound. Lean
+checks the extension of the colouring and the resulting cover
+under the local fold and exceptional-edge hypotheses. The
+relative retraction transports the two-colour problem on a prescribed
+interface in both directions. The finite-core reduction is a paper
+argument and leaves the rank-five local colouring question open.
+
+## A one-subdivision two-cover up to dual-block rank five
+
+Let `K` be a finite triangulated PL four-ball. If every block of
+its facet dual graph has cycle rank at most five, the face poset of
+its first ordinary barycentric subdivision has a categorical lower
+two-cover. There may be arbitrarily many internal rank-five blocks.
+The rank-five proof gives the same local extension of arbitrary
+binary labels on an entering facet that is used in the block-cut
+tree construction above.
+
+For a rank-five block choose a link-cycle basis. If a vertex occurs
+in at least four centres, all the corresponding cycles generate a
+cone `M`. A remaining cycle generates a link cone `C`, with the
+two-facet intersection from the rank-four argument. When the
+entering facet is in `M`, the earlier relative fold or exceptional
+edge applies. When it is in `C`, first fold the private vertices
+of `M` to its apex, fixing `C`. The resulting part of `M` lies
+on the vertices of the two common facets. If its faces do not
+all lie in `C`, each extra face contains the edge joining the two
+link neighbours of the apex of `M`. That edge is absent from
+`C`, and making it bichromatic gives the local extension.
+Pull the colours back along the preliminary folds.
+
+If the overlap graph has a vertex of degree at least three, extend
+three edges at it to a spanning tree. The distances from that root
+to the other four cycles sum to at most five. A tree edge loses at
+most one vertex of a centre, so some vertex of the root's
+three-vertex centre is omitted at most once. This leaves a path
+or a pentagon as the overlap graph when no four centres have a
+common vertex.
+
+For a path, separate the cycles into two adjacent intervals of
+lengths two and three. Each interval generates a cone. Adding a
+cycle in path order contributes one to the cycle rank plus the
+number of extra shared dual vertices outside the unique shared
+edge. Equality of the total rank with five excludes those extra
+contacts. The two cones meet in the subcomplex generated by the
+two incident facets of the separating ridge. Write the ridge as
+`rho` and the extra vertices of its two facets as `x,y`.
+Choose the first cone to contain the entering facet `G`.
+Make `x,y` bichromatic if possible. If both are already pinned
+to the same colour on `G`, their edge belongs to the first cone
+and is absent from the second. Give a free vertex of `rho` that
+colour. Such a vertex exists because `G` has five vertices and
+`rho` has four. The two monochromatic traces are cones or empty,
+and each trace is full on its vertices in the second monochromatic
+region. The ambient cone fences send that second region into the
+trace while fixing the first. An empty trace gives two independent
+contractions.
+
+For a pentagon with no fourfold centre vertex, the five centres
+are the complements of the edges of a pentagon on a five-vertex
+set `S`. The five tetrahedra `S−v` are interior ridges with
+dual edges in the block. Their sum over the field of two elements
+bounds a 4-chain. The chain has one dual component, since any
+nonempty cycle on those five tetrahedra uses all five. Any component
+outside the block would attach to a single facet. Its boundary
+would be zero or the boundary of that facet, giving a nonzero
+4-cycle in the ball in either case. Thus the filling chain lies
+inside the block. If it has `v` facets, it has `(5v−5)/2`
+internal dual edges and cycle rank `(3v−3)/2 ≤ 5`. The integer
+`v` is one or three. Three facets cannot have five dual edges,
+so `S` itself is a facet.
+
+Write `F_v = (S−v) ∪ {w_v}` for the other facet across ridge
+`S−v`. Each link cycle gives an outer path between two such
+facets. Equality among the `w_v` can occur only on adjacent
+pentagon labels and forms a matching. In the relative core, a
+two-edge outer path omitting labels `u,v` contributes the facet
+`(S−{u,v}) ∪ {w_u,w_v}`. A longer path contributes no additional
+facet unless it contains the entering facet. In that case keep
+the entering facet and reduce the two portions of the path
+separately. Every additional retained facet on that path contains
+`S−{u,v}`.
+
+For a supporting vertex `p` in `S`, give `w_p` the opposite
+colour. A face of that colour in the spoke facet omitting `p`
+can then extend by `p` inside `S`. A face in a connector
+omitting `p,q` extends by `p` inside `F_q`. Choose the two
+supporting vertices with distinct spoke values, one of them free
+of the prescribed labels. When the entering facet is inside a
+long path, choose both supporting vertices in `S−{u,v}`.
+There are at least two distinct spoke values there, and the
+entering facet pins at most one. Otherwise there are at least
+three choices of spoke value, with at most two pinned. Give the
+free value the opposite colour of the other. This produces the
+two required ambient cone contractions, and the relative
+retraction from the original block pulls them back.
+
+Rooted gluing and the chain-minimum argument then give the claimed
+one-subdivision lower cover. The topological classification of
+rank-five blocks is a paper proof. The unrestricted Question 6.3
+remains open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+[Barmak and Minian](https://arxiv.org/abs/0907.2954)
+
+## Local constraints on overlapping dual link cycles
+
+Let a connected dual block have a binary cycle basis of simple link
+cycles. Assume the cycles cover its edges and their edge-overlap
+graph is connected. For every dual edge \(e\), choose a tree \(T_e\)
+on the basis cycles that use \(e\). Let \(H\) be the multigraph on
+the basis cycles whose edges are the union of these trees, labelled
+by their dual edges. For a dual vertex \(f\), use the subgraph
+\(H_f\) on cycles through \(f\) with the tree edges labelled by
+dual edges incident to \(f\).
+
+Each \(H_f\) is connected. The binary cycle spaces of the \(H_f\)
+map isomorphically by summation onto that of \(H\). To see
+injectivity, take local even edge sets summing to zero. For each
+dual edge \(e\), both endpoint sets select the same subset of
+\(T_e\). For each index \(i\), collect the dual edges whose
+selected subset has odd degree at \(i\). This is an even edge set
+supported on the \(i\)-th simple cycle, so it is empty or the
+whole cycle. Their sum vanishes by the parity of the number of
+odd-degree vertices in each tree subset. Independence of the
+basis forces all those even edge sets to be empty. The selected
+subsets of the trees are then even and must be empty as well.
+
+Let \(k_f\) and \(k_e\) count cycle occurrences at a dual vertex
+and edge. Counting vertices and edges in the separate cycles gives
+\(\sum_f k_f=\sum_e k_e\). If the basis has size \(r\), this gives
+\(r=1+\sum_f(k_f-1)-\sum_e(k_e-1)\). The graph \(H\) is
+connected and has \(\sum_e(k_e-1)\) edges, each counted in two
+local graphs. Writing \(c_f\) for the component count of \(H_f\)
+gives \(\sum_f\beta_1(H_f)=\beta_1(H)+\sum_f(c_f-1)\).
+Injectivity now forces connectivity of every local graph and
+surjectivity of the sum map.
+
+The connectivity part also follows by splitting \(f\) into these
+components. The split graph is connected, has the same edges, and
+each basis cycle lifts with its original edge support. Lean proves
+that any such edge-bijective connected splitting is trivial when
+the binary cycle basis lifts. The split graph construction from PL
+block data and the direct-sum calculation above are paper arguments.
+
+If the overlap graph in dimension four is unicyclic with circuit
+length at least four, three cycles cannot share a dual edge, so
+\(H\) is the overlap graph itself. Its sole circuit lies in one
+\(H_f\). Each pair of distinct interior triangle centres can share
+only one dual edge, and every circuit edge marks a distinct ridge
+of \(f\). There are at most five such ridges. This rules out a
+hexagonal circuit, including one with attached trees. For a
+pentagonal circuit it forces a common facet, with the centres
+obtained by deleting the two missing vertices of successive
+ridges.
+
+There is also a constraint on separating the basis into two groups
+with connected graph unions \(Q_A,Q_B\). Their cycle spaces
+span the cycle space of the union, since together they contain
+the full basis. Their cycle spaces intersect in the cycle space
+of the common graph \(J\). Thus
+\(\beta_1(Q)=\beta_1(Q_A)+\beta_1(Q_B)-\beta_1(J)\).
+Counting vertices and edges of the union gives this same
+expression plus the number of components of \(J\) minus one.
+Consequently \(J\) is connected. If \(J\) has just one or two
+edges, it is a path. Connected facet supports then identify
+the intersection of the simplicial subcomplexes with the
+subcomplex generated by the common facets. Indeed every dual
+edge belongs to a basis cycle, so an edge cannot join facets
+exclusive to opposite groups.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## A one-subdivision two-cover with tree overlap at rank six
+
+Let \(K\) be a finite triangulated PL four-ball whose facet-dual
+blocks have cycle rank at most six. Suppose each rank-six block
+admits a basis of interior triangle link cycles for which the graph
+\(H\) above is a tree. This includes every basis whose edge-overlap
+graph is a tree, as well as some with several cycles sharing one
+ridge. Then the face poset of the first ordinary
+barycentric subdivision has a categorical lower cover of size two.
+
+For a rank-six block, if a vertex lies in at least five centres,
+the established cone argument with one exceptional cycle applies.
+Otherwise choose a centroid of \(H\) and let \(R\) be
+its three-vertex centre. Every vertex of \(R\) is absent from at
+least two of the other centres. A three-cycle branch gives a cut
+into two connected triples. Each triple has a common centre
+vertex, as an overlap step can remove at most one vertex of a
+centre. The two groups therefore generate cones.
+
+In the remaining tree shapes all centroid branches have size one
+or two. A single branch omits one vertex of \(R\). A double
+branch omits its first missing vertex at the near centre and
+can have at most three omissions altogether. With three
+omissions, it loses that same vertex twice and one more vertex
+at the far centre. If all branches are single there are five
+omissions, fewer than the minimum of six. If just one branch is
+double there are at most six omissions, so its twice-omitted
+vertex is present everywhere else.
+
+With two double branches and one single branch, there are at
+most seven omissions. If either double branch has fewer than
+three omissions, all three vertices are omitted exactly twice
+and the other double branch supplies a vertex omitted only
+there. If both have three omissions, their twice-omitted
+vertices must differ, since otherwise there are too few omissions
+left for the other two vertices. The third vertex must take at
+least two of the remaining three omissions, leaving at least one
+of the two twice-omitted vertices present outside its own branch.
+Cut off the double branch that omits this vertex. Its two centres
+overlap, and the other four have the chosen common vertex, so
+both parts generate cones.
+
+Each cut crosses one edge of \(H\). A shared dual ridge has cycles
+in both groups, so its tree \(T_e\) crosses the cut. Only the label
+of the cut edge can occur this way. The common dual graph is
+connected and has just one edge. The simplicial intersection
+is therefore precisely the two incident facets and their faces.
+The relative two-cone extension handles any prescribed facet
+and its binary colouring. Rooted gluing then gives the stated
+cover. The rank-six tree analysis is a paper proof and the
+two-cone extension and subdivision transfer are checked in Lean.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+The same relative extension holds at rank six when the labelled
+overlap graph is unicyclic with a triangular circuit. The three
+circuit labels are distinct. Two identical labels would put all
+three centres on one ridge, precluding a second shared ridge
+for the remaining pair. The local cycle-space decomposition puts
+the circuit in a single facet. Its three centres are pairwise
+intersections of the three circuit ridges there, so they have
+two common vertices.
+
+If a pendant branch contains the other three centres, cut it
+off as a cone opposite the triangular core. If the branches
+have sizes two and one, cut off the size-two branch. The core
+and the remaining singleton still share one of the core's two
+common vertices. In both cases the interface is the two facets
+of the cut ridge. If there are three singleton branches, each
+omits at most one of the two common vertices. One vertex
+therefore belongs to at least five centres. The one-exceptional-
+cycle extension applies.
+
+## A one-subdivision two-cover with any one rank-six root block
+
+Let \(K\) be a finite triangulated PL four-ball whose facet-dual
+blocks have cycle rank at most six. Suppose each rank-six block
+except possibly one \(Q\) has a basis with tree overlap or with one
+triangular circuit in the labelled overlap graph, or contains
+the full dual star of an interior edge. The overlap graph of
+\(Q\) is arbitrary. Then
+\(\operatorname{cat}(F(\operatorname{sd} K))\le 2\).
+
+If five centres in a basis of \(Q\) share a vertex, the
+one-exceptional-cycle argument gives the required relative
+extension at \(Q\). Otherwise take any spanning tree of its
+edge-overlap graph. The centroid argument above uses only
+the chosen tree and the centre vertex occurrences to split
+the six cycles into two groups with a common vertex in each
+group. Their facet unions are two cones covering \(Q\).
+Every facet belongs to at least one cone.
+
+Root the block-cut tree at \(Q\). Each component attached to
+this root meets the root and the previously attached components
+in its entering facet \(G\). Connected facet supports give
+this intersection, since a shared face must pass through the
+entering facet. Seed all vertices of \(G\) with the colour
+of a root cone containing \(G\). Extend the colouring within
+that component using the relative extension at each block.
+Different components may use different labels for a shared
+root vertex.
+
+For the colour of \(G\), the monochromatic face poset of the
+component has an ambient fence into \(F(G)\) fixing it. Compose
+the local fences in reverse attachment order. A nonempty
+trace permits the fence to extend by the identity on the
+preceding region. An empty trace gives disjoint lower regions
+with no mixed comparisons. Contract the new region and move
+its constant to a point of the preceding region along an
+ambient comparability path. The other colour is categorical
+by the same argument, starting a new categorical region
+whenever the preceding one is empty.
+
+For each colour, first restrict a face meeting that colour
+to its monochromatic part. This is a row below the inclusion.
+For the chosen colour it fixes \(F(G)\). Lift the resulting
+fences to nonempty chains, preserving fixed chains of points
+fixed by the original fence. The two chain domains consist
+of chains all of whose faces meet their respective colours.
+They are lower sets and cover the component, by looking at
+the least face of each chain. The chosen colour has a relative
+fence into the full chain region of \(G\). The other colour
+has a categorical fence and avoids that region.
+
+In the root, use the chain regions of the two cones as the
+two categorical lower sets. For each attached component, glue
+the relative fence of its chosen colour by the identity on
+the existing set of that colour, which contains the full
+chain region of \(G\). Its other colour is disjoint from the
+existing set of that colour, so their categorical contractions
+combine in the connected ambient chain poset. The resulting
+two lower sets cover \(F(\operatorname{sd} K)\).
+
+The relative and disjoint lower-region pasting step is checked in
+Lean as `RootConeColour.categorical_colours_union_of_relative_branch`.
+
+### Monochromatic root colourings
+
+For triangle-free edge overlap or a full interior edge star,
+one can also give the root a binary vertex colouring with
+categorical monochromatic face posets. This stronger local
+property permits the original global colouring argument.
+
+One sufficient root condition is that \(Q=A\cup B\) is a union
+of two cones, and all their common vertices lie in the union
+of one face of \(A\) and one face of \(B\). Give the private
+vertices of each cone its own colour. Give each shared vertex
+a colour according to a chosen face that contains it. A face
+of the first colour in \(B\) then lies in the chosen face of
+\(A\), and symmetrically for the second colour. Lean checks
+this criterion in \(\texttt{RootConeColour}\).
+
+### Triangle-free edge overlap
+
+At a facet \(F\), form the graph on the incident dual ridges,
+joining the two used by each basis cycle through \(F\).
+This graph is connected by local overlap connectivity. It is
+simple since its edges correspond to distinct triangle centres,
+and has degree at most two because three cycles on one ridge
+would give a triangle in the overlap graph. Every cyclic local
+graph is therefore a square or a pentagon. If \(t\) facets
+have cyclic local graphs, the direct-sum formula above gives
+overlap rank \(t\). Indeed the local overlap graph at a facet
+is the line graph of the local path or cycle.
+
+Two different cyclic facets share at most two centres. Three
+shared centres would lie in their common ridge and give a
+triangle. Thus with six centres any two local circuits must
+be squares with exactly two common centres. These centres use
+the common ridge and supply one common overlap edge. The two
+pairs of omitted centres are disjoint. At most three local
+circuits can occur, and three would have nine distinct edges,
+whereas rank three on six vertices has eight. The overlap graph
+is therefore a tree, a single square or pentagon with trees
+attached, or two squares sharing one edge.
+
+The tree case was handled above. At a square, the four centres
+share one vertex of the central facet. If the two remaining
+cycles form a pendant path, cut it off along its attaching
+ridge to obtain two cones with a two-facet intersection. For
+two leaves, absorb those containing the central apex into the
+main cone. Every remaining leaf meets the rest in the two
+facets of its attaching ridge. Its long link circle folds
+onto these two facets by deleting private vertices. A triangular
+link contributes one exceptional edge, contained in every
+new face outside the main cone. At most two exceptional edges
+remain, so colour their endpoints differently in both cases.
+Both colour regions then lie in the main cone.
+
+At a pentagon, the remaining cycle attaches to an outer path
+of the pentagonal piece, since its attaching ridge cannot
+be a spoke shared by two other cycles. A long link of the
+attached cycle folds to its two common facets. For a triangular
+link let \(xy\) be its exceptional edge. Keep the entire
+attachment path when folding the other paths to the pentagonal
+core. Private vertices on those other paths cannot appear on
+the attached cycle, by connected facet supports and the exact
+two-facet interface. The three vertices of the retained path
+centre include two with distinct spoke labels, since repeated
+labels form a matching. Choose these as the two supporting
+vertices and give their spoke labels opposite colours. The
+edge \(xy\) can also be made bichromatic. If both endpoints
+already have prescribed colours, those colours differ.
+Every retained path facet contains both supports. On all
+other facets the pentagonal support proof still applies.
+The attached cycle adds no monochromatic face off the
+pentagonal piece.
+
+For two squares sharing an edge, label the common ridge
+\(abcd\), with incident facets \(abcdx,abcdy\). The common
+centres are \(bcd,acd\). In each of these two facets the square
+of deleted pairs uses \(a,b\), the respective off-ridge
+vertex, and one of \(c,d\). If both use the same one, the
+other belongs to all six centres. Otherwise the remaining
+centres are \(bdx,adx,bcy,acy\) after interchanging \(c,d\)
+if needed. Group by \(b\) and \(a\) to obtain two cones.
+Their shared dual graph is the path on the three common
+ridges \(abdx,abcd,abcy\). Hence their simplicial intersection
+is generated by four facets \(abdxz,abcdx,abcdy,abcyw\).
+The two terminal facets cover every shared vertex, so the
+root criterion applies, including when some off-ridge vertex
+labels coincide.
+
+### A full interior edge star
+
+If the link of the interior edge \(uv\) has \(m\) vertices,
+its dual graph has cycle rank \(m-1\). The triangle link
+cycles with centres \(uvx\), indexed by the link vertices,
+have only their total-sum relation. Every dual link edge
+occurs for the two ends of one link edge and the link
+one-skeleton is connected. Choose \(m-1\) cycles and extend
+to a basis of the block. For \(m\ge 6\) at least five
+centres have a common vertex. For \(m=5\), one further
+centre shares a ridge with one of the four chosen centres
+and must contain \(u\) or \(v\). Again five centres share
+a vertex, so the one-exceptional-cycle result applies.
+
+For \(m=4\), three selected cycles span the dual graph of
+the edge star \(X\). An extra cycle cannot have both \(u,v\)
+in its centre, since it would belong to that span. Unless
+the five-centre result already applies, at most one extra
+cycle contains \(u\) in its centre and at most one contains
+\(v\). Such a cycle shares at most one ridge with \(X\),
+corresponding to its link vertex at the other endpoint.
+A cycle with neither endpoint in its centre shares no
+edge with \(X\). Moreover, if two extra cycles of opposite
+endpoint types overlap, their common ridge contains both
+endpoints and is their common tie to \(X\).
+
+If only one of the three extra cycles shares an edge with
+\(X\), the three extra cycles are connected and generate
+a cone. Their interface with the conical \(X\) consists
+of the two facets of the single tie. Otherwise the extra
+cycles are \(U,V,O\), with the first two attaching to
+\(X\) at \(u,v\) respectively and the third containing
+neither endpoint. If \(O\) overlaps only one of \(U,V\),
+put it with that cycle and take \(X\) and the other cycle
+as the other cone. The interface again has one shared ridge.
+If \(O\) overlaps both, put all three extra cycles in one
+group \(Y\). Their two overlapping pairs of centres share
+a vertex of the centre of \(O\), so \(Y\) is a cone.
+The common dual edges of \(X,Y\) are precisely the two
+ties of \(U,V\) to \(X\). If those ties coincide, the
+established two-facet interface applies. If they differ,
+the common graph is a three-facet path entirely inside
+the tetrahedral edge star \(X\).
+
+In the latter case write its middle facet as \(S=uvabc\),
+with \(d\) the fourth tetrahedral link vertex. The two
+end facets are \((S\setminus\{p\})\cup\{d\}\) and
+\((S\setminus\{q\})\cup\{d\}\) with distinct \(p,q\) in
+\(\{a,b,c\}\). The interface has vertex set \(S\cup\{d\}\)
+and just one minimal missing face \(T=\{p,q,d\}\). This
+triple is a face of the fourth facet of \(X\) and is
+absent in \(Y\) by the exact interface.
+
+For a prescribed facet \(G\) in \(Y\), make \(T\)
+bichromatic by choosing the colour of a free vertex.
+Such a vertex exists because \(T\) is absent from \(Y\).
+Then every monochromatic face of \(X\) lies in the common
+interface, and both colour regions contract in the cone
+\(Y\) relative to their traces on \(G\).
+
+For a prescribed facet \(G\) in \(X\), extend its colours
+arbitrarily. Every face \(s\) of \(Y\) restricts on
+the common vertex set to a face of the interface or to
+the empty set, because \(T\) is absent from \(Y\). Let
+\(b\) be an apex of \(Y\), which is in every common
+facet. On new monochromatic faces use the ambient rows
+\(s\subseteq s\cup\{b\}\supseteq(s\cap(S\cup\{d\}))\cup\{b\}\).
+Keep old monochromatic faces of \(X\) fixed. Each old
+face below a new one lies in the shared vertex set and
+thus below all rows. The final row lands in the full
+face poset of \(X\). In that cone, contract to the
+prescribed colour trace of \(G\), fixing it, or contract
+categorically when the trace is empty. This yields the
+full relative extension for an interior-edge block in
+any position.
+
+These are paper reductions from the PL block geometry to
+the local Lean constructions. The arguments for the new
+cyclic cases use freedom to choose the root colours. Mac Lane's
+1937 planarity criterion explains why a binary cycle basis using
+each edge at most twice forces the underlying graph to be planar.
+The local ridge graphs here control the actual shared simplices.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## The sharp rank bound for two cones in one dual block
+
+Let \(K\) be a finite triangulated PL \(d\)-ball, where \(d\ge2\).
+Every facet-dual block of cycle rank at most \(2(d-1)\) is the
+union of two cone subcomplexes. This bound is sharp in every such
+dimension, even for a ball with one dual block and a path of
+link-cycle overlaps.
+
+To prove the bound, put \(k=d-1\) and choose a spanning tree of
+the edge-overlap graph of a basis of link cycles. The centre of
+each cycle has \(k\) vertices. Across a tree edge the centre
+changes by one vertex. Any connected group of at most \(k\)
+cycles has a common vertex, because at most \(k-1\) centre
+vertices can be lost in a root-first traversal.
+
+Let \(c\) be a centroid of the tree. Every branch at \(c\) has
+at most \(k\) nodes. If some branch has exactly \(k\), cutting
+it off gives two connected groups of size at most \(k\).
+Otherwise consider the vertices of the centre of \(c\) that
+are omitted in each branch. An omitted vertex has a first edge
+on a path from \(c\) at which it disappears. Each edge accounts
+for at most one distinct first omission. The number of distinct
+omissions in a branch is therefore at most its size. The sum
+of those numbers is at most \(r-1<2k\), where \(r\) is the
+basis size. A vertex of the centre of \(c\) is omitted in at
+most one branch. If there is such a branch, cut it off. It
+has a common centre vertex by its size, and the complementary
+group has the chosen vertex. If there are no omissions of the
+chosen vertex, the block is a cone. Lean checks the selection
+from the branch omission sets in \(\texttt{CentroidOmission}\).
+
+The absolute covering bound is also a consequence of the
+partiteness of tight uniform trees. Unfold repeated labels along
+the tree, giving each newly introduced local vertex a fresh copy.
+This makes a tight \(k\)-tree on \(k+r-1\) vertices. Its smallest
+part has size at most two and hits every centre after projecting
+the copies back. The centroid proof provides the connected cut
+used below.
+[Füredi, Jiang, Kostochka, Mubayi and Verstraëte](https://doi.org/10.1137/17m1160926)
+
+If the labelled overlap graph itself is a tree, use it for the
+cut. Every common dual ridge between the two sides labels a tree
+edge crossing the cut. There is just one such shared dual edge.
+The connected-interface lemma makes the common subcomplex exactly
+the union of its two incident facets. A prescribed facet has
+\(d+1\) vertices, fewer than the \(d+2\) vertices of the
+interface. The dimension-independent relative two-cone extension
+therefore applies. As a consequence, one arbitrary block of
+rank at most \(2(d-1)\) may serve as the root of a one-subdivision
+categorical two-cover when the other blocks satisfy the relative
+extension criterion. In particular they may have labelled overlap
+trees of rank up to the same bound.
+
+For sharpness, start with the join of a \(k\)-vertex simplex
+with a pentagon. This is a PL \(d\)-ball with a central
+codimension-two face. Order its \(k\) centre vertices and
+retain a spare link vertex \(q\). At each step replace the
+oldest centre vertex \(p\) with the spare vertex \(q\).
+Write \(P\) for the old centre and \(P'=(P\setminus\{p\})\cup\{q\}\).
+The spare occurs in exactly two old facets, \(P\cup\{q,x\}\)
+and \(P\cup\{q,y\}\). Attach the join of \(P'\) with the
+three-edge path \(x,z_1,z_2,y\), with \(z_1,z_2\) fresh.
+The intersection consists of the two boundary ridges
+\(P'\cup\{x\}\) and \(P'\cup\{y\}\), and their faces. They
+form a PL \((d-1)\)-ball, so the attachment preserves the
+PL ball property. The new centre has pentagonal link, and
+\(z_1\) serves as the next spare. Earlier centres are interior
+and cannot lie in the boundary disk of attachment. Their
+complete links persist.
+
+The dual graph gains three vertices and four edges on an
+ear between the two old facets, preserving biconnectivity
+and increasing rank by one. Each new link cycle shares just
+the old edge at the spare vertex. That edge belongs to the
+preceding cycle alone. The new cycles are independent by
+their new edges, so the overlap graph of the resulting basis
+is a path. After \(2k\) replacements the rank is \(2k+1\).
+The first, \((k+1)\)-st and final centres are pairwise disjoint
+because they are consecutive disjoint length-\(k\) windows
+in the ordered list of all introduced centre vertices.
+
+Any pair of vertices misses one of these centres. Within its
+star the pair would have to hit every pentagon edge in the
+link to hit every facet. A pentagon requires three vertices for
+an edge transversal. Hence no two apices can hit every facet,
+which rules out a cover by two cone subcomplexes. This is a
+bound on cone covers in the original triangulation. The proof
+of the PL realization and the conversion from ranks to the
+Lean omission hypotheses are paper arguments.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Choosing a receiving cone for each colour
+
+Let \(A\) and \(B\) be cones covering a facet-dual block. Assume their
+intersection is generated by full facets and write \(W\) for the shared
+vertex set. Both cone apices belong to every common facet. For a
+prescribed facet \(G\), write \(G_i\) for its trace of colour \(i\).
+A colour can be received by \(A\) if every monochromatic face of
+\(B\) whose vertices lie in \(W\) belongs to \(A\), and its nonempty
+\(G_i\) is a face of \(A\). The same rule with the cones exchanged
+allows the colours to choose different receiving cones.
+
+For a face \(s\) outside the receiving cone, with \(b\) the apex of
+\(B\), use the two order comparisons
+\[
+  s\ \subseteq\ s\cup\{b\}\ \supseteq\ (s\cap W)\cup\{b\}.
+\]
+Keep the faces of \(A\) fixed. Any fixed face below an altered one
+lies in the shared vertex set and thus below every row. The intersection
+is a cone at \(b\), so both rows are ambient faces and the endpoint is
+in \(A\). Contract in \(A\), fixing the nonempty trace on \(G\) if
+present. Conversely, a monochromatic \(B\)-face on \(W\) absent from
+\(A\) obstructs even a monotone endpoint into \(A\) that fixes the
+old monochromatic faces. Its singleton subfaces are fixed, so its
+image would have to contain the entire missing face. The two directions
+of this argument are checked in `ConeTraceColour` with the incidence
+of the traced faces supplied as a hypothesis.
+
+Suppose the intersection is generated by \(S\), \(S-p+x\), and
+\(S-q+y\), where \(p,q\) are distinct vertices of \(S\) and \(x,y\)
+are outside \(S\). When \(x=y\) the unique minimal missing face on
+\(W\) is \(\{p,q,x\}\). For any entering facet \(G\) in \(A\), if
+that triple occurs in \(B\) it is absent from \(A\), so one vertex
+is free on \(G\). Colour that vertex so the triple is bichromatic.
+Both colours can then be received by \(A\). This extends arbitrary
+prescribed colours at each such block in the rooted gluing theorem.
+
+For distinct \(x,y\), the missing edges on \(W\) are \(px,xy,yq\).
+Let \(E_A,E_B\) be the disjoint sets of those edges present in the
+respective cones. A colour can be received by \(A\) when it is absent
+as a monochromatic colour on \(E_B\). It can be received by \(B\)
+when it occurs on no edge of \(E_A\) monochromatically and its trace
+on \(G\) uses only vertices of \(W\). These conditions give an extension
+for every seed when \(G\subseteq W\), and for every monochromatic
+seed on any \(G\).
+
+Indeed, if the seed extends to a proper two-colouring of \(E_B\),
+both colours use \(A\). Every edge of \(E_B\) has a free endpoint.
+A parity conflict can only occur in a component of length two or
+three, with two vertices prescribed at incompatible colours. For a
+length-two component, putting the middle vertex in the colour of either
+prescribed endpoint chooses the colour of the unique monochromatic
+edge. If the third edge lies in \(A\), its forced monochromatic label,
+if any, excludes at most one of these choices. For the full path of
+length three there is no edge in \(E_A\). A distance-two conflict is
+handled as before, and in a distance-three conflict the endpoint
+colours agree. Put the monochromatic edge at an end for the endpoint
+colour or in the middle for the opposite colour. Thus when
+\(G\subseteq W\) a suitable second receiving cone always exists. The
+same choice works when the vertices of \(G\) outside \(W\) use at most
+one colour and \(G\cap W\) is empty or a face of the intersection.
+In that case the third edge cannot be forced monochromatic on the gate,
+and the chosen colour can avoid every private gate vertex. For a
+monochromatic seed the distance-two conflict cannot occur, and at
+distance three the opposite colour has empty gate trace.
+
+### Relative extension for a square with two leaf cycles
+
+In the triangle-free square case, let the four core cycles generate
+\(M\) and let the leaf cones be \(L_1,L_2\). The exact interface
+of each leaf with the rest consists of the two core facets of its
+attaching ridge. It follows that every face common to the leaves
+lies in \(M\). The block admits a relative extension of every
+binary seed on every entering facet. Therefore these blocks
+can occur repeatedly in the block-cut gluing theorem.
+
+For a gate in \(M\), fold the private vertices of the long leaf
+relative to the core and the other leaf. The remaining two cones
+have the established two-facet relative extension. For a gate
+in \(L_1\), a long link in \(L_2\) can be handled in the same way.
+Suppose instead that \(L_2\) has triangular link. Its new faces
+contain the exceptional edge \(uv\), which is absent from
+\(M\cup L_1\). Making \(uv\) bichromatic lets \(L_2\) retract into
+\(M\cup L_1\) on each colour: map its private vertices to its
+apex, giving them the apex's colour. The image of every new
+monochromatic face lies on the shared vertices and hence in \(M\).
+Each such face and its image lie in a common face by conicality.
+
+To receive both colours of \(M\) in \(L_1\), there is at most
+one further edge \(xy\) to make bichromatic. This is the only
+possible missing trace, between the two off-ridge vertices of
+the \(L_1\) interface. If it is active, it is present in \(M\)
+and absent from \(L_1\). It differs from \(uv\). If the two edges
+share a vertex and the other endpoint of \(uv\) belongs to
+\(L_1\), that endpoint belongs to the shared vertex set of \(M\)
+and \(L_1\). It must lie in the attaching ridge, because the
+only other possibilities are \(x,y\). The edge \(uv\) would then
+occur in a common facet, a contradiction. So one endpoint of
+the two-edge path is free on the gate. Neither edge has two
+prescribed endpoints. Proper binary colours on both edges
+therefore extend the gate labels. The relative fences through
+\(M\cup L_1\) now compose with the relative contraction into
+the prescribed traces on \(G\). This is a paper application of
+the receiving-cone fence and the earlier relative fold.
+
+It remains to consider a gate in \(M\) with both leaves triangular.
+A leaf whose centre contains the apex of \(M\) can be absorbed into
+\(M\), leaving a two-facet attachment. Otherwise each leaf adds one
+exceptional edge. Both can be made bichromatic unless they have
+one common endpoint \(t\) and their other endpoints \(x,y\) in the
+gate are prescribed different colours. Then \(t\) is free. The
+following argument permits one of the two exceptional edges to
+be monochromatic.
+
+Write the central facet as \(S=\{a,0,1,2,3\}\), with \(a\) the
+core apex and the other indices in cyclic order. Successive
+indices \(i,j\) have link centre \(T_{ij}=S\setminus\{i,j\}\).
+The facet across \(S-i\) is \(F_i=(S-i)\cup\{w_i\}\). Local
+overlap connectivity at each facet shows that different core
+cycles meet only at \(S\) and the corresponding \(F_i\). At a
+common facet away from these, a shared edge incident there would
+be needed to connect the participating cycles. The core dual
+graph is thus the four spokes and the four outer paths. The
+link sequence on the outer path \(P_{ij}\) from \(F_i\) to
+\(F_j\) has the form \(j,w_i,\ldots,w_j,i\).
+
+A vertex occurring strictly between the end spoke labels on a
+path is private to that path. Its connected facet support in the
+block cannot leave through either endpoint. Excursions through
+leaves can be replaced by the shared edge between their two
+interface facets, so support in the core remains connected. If
+\(w_i=w_j\) for distinct indices, the spoke facets share a ridge.
+This edge must be in the core graph, since a leaf shares only its
+attaching edge and its endpoints with the core. Thus the indices
+are consecutive, this label occurs at exactly two spokes, and
+\(P_{ij}\) is a direct edge. At an outer-path link vertex \(z\)
+with neighbours \(p,q\), the exceptional leaf has centre
+\((T_{ij}-a)\cup\{z\}\) and exceptional edge \(pq\). It cannot
+attach at a spoke ridge used by two core cycles.
+
+If \(t\) is private to one path, choose a vertex \(k\) of its
+centre other than \(a\). If \(t=w_i\) occurs at just one spoke,
+choose the square index \(k\) opposite \(i\). In both cases
+\(k\) lies in every core facet containing \(t\) and in the centre
+of either leaf with \(t\) in its exceptional edge. Give \(t\) the
+colour of \(x\). In the monochromatic region of that colour,
+replace \(t\) by \(k\). The original face, the union with its
+image and the image form an order fence. The image of a new leaf
+face loses the exceptional edge and lies in \(M\). The fence fixes
+the gate because \(t\) is free. The other colour already lies in
+\(M\), so the core cone contracts both resulting regions relative
+to their gate traces.
+
+If \(t=w_i=w_j\) is repeated, let \(h\) be the other neighbour
+of \(i\) and \(k\) the other neighbour of \(j\). The two exceptional
+edges must arise on \(P_{hi},P_{jk}\), since \(P_{ij}\) is a direct
+edge. Their initial link sequences from the repeated spoke are
+\(h,t,z_1,x\) and \(k,t,z_2,y\). Both \(z_1,z_2\) are private to
+their own paths. If \(z_1=w_h\), then \(x=i\) and the exceptional
+edge lies in \(F_j\). The argument for \(z_2\) exchanges the roles.
+The gate cannot contain both private vertices. Exchange the leaves
+if needed so that \(z_2\) is free. Give \(t\) the colour of \(x\)
+and \(z_2\) the colour of \(y\). The only core facet containing
+\(t\) and lacking \(k\) is the next rim facet from \(F_j\) on
+\(P_{jk}\). Deleting \(z_2\) from it leaves a face of \(F_j\).
+Hence every face in the colour of \(t\) containing \(t\) again
+extends by \(k\), also in the first leaf whose centre contains
+\(k\). The other leaf adds no monochromatic face outside \(M\).
+Use the same vertex replacement.
+
+Finally, if \(t\in S\), it is one of the square indices \(i\).
+The exceptions lie on the two paths \(P_{ij},P_{ih}\) incident
+to \(i\), with \(k\) opposite \(i\). Each of their other endpoints
+is private to its own path or equals \(w_i\). Two path-private
+vertices cannot lie together in the gate, and the edges are
+distinct. Thus, after exchanging the leaves, \(x\) is private to
+\(P_{ij}\) and \(y=w_i\). The label \(w_i\) occurs at a single
+spoke, since any other spoke carrying it would contain the missing
+edge \(iw_i\). Cofaciality of \(x,w_i\) gives the link sequence
+\(j,w_i,x,w_j,i\) and \(G=T_{ij}\cup\{w_i,x\}\). Give \(i\) the
+colour of \(w_i\), and give \(w_j\) and every private link vertex
+of \(P_{jk}\) the opposite colour, which is the colour of \(x\).
+These assignments preserve the gate. The edge \(ix\) is now
+bichromatic. The other leaf's centre contains \(j\). Every
+core face in the colour of \(w_i\) extends by \(j\). On \(F_j\)
+no outside label of this colour remains, so use \(S\). On inner
+facets of \(P_{ij},P_{jk}\) the only possible outside labels of
+this colour are \(w_i,w_k\) respectively, and extension takes
+place in \(F_i,F_k\) respectively or in \(S\). Thus \(j\) supplies
+an ambient cone contraction of the colour of \(w_i\) relative
+to its gate trace. The other colour uses the core apex \(a\).
+
+The square classification and these colour choices are paper
+applications of the ambient fence and the two-facet extension.
+
+### A rank-six obstruction for a prescribed two-cone cut
+
+Join the triangulated disk on \(cqx,cpq,cpy\) with the edge \(ab\).
+The resulting PL four-ball has facets \(abcpq,abcpy,abcqx\).
+Adjoin \(bcpqx,bcpxy,bpqxw,bpxyw\) in that order. The intersections
+with the preceding ball are generated by the boundary ridges
+\(bcpq,bcqx\), then \(bcpx,bcpy\), then \(bpqx\), then \(bpxw,bpxy\).
+The initial and added facets generate a cone at \(b\).
+
+Adjoin \(acpyu,acpqu,acqxu,apytu,apqtu\) in that order. Their
+intersections with the preceding ball are generated respectively
+by the boundary ridges \(acpy\), \(acpu\) and \(acpq\),
+\(acqu\) and \(acqx\), \(apyu\), and \(aput\) and \(apqu\).
+At each two-ridge attachment the two ridges meet in a triangle.
+Each attachment is a PL-ball gluing. These last five facets and
+the initial three generate a cone at \(a\). Its intersection
+with the cone at \(b\) is generated by the three initial facets.
+
+The dual graph has twelve vertices and seventeen edges. The six
+triangle link cycles centred at \(acp,acq,apu,bcp,bcq,bpx\) cover
+the dual edges. Each cycle has a private edge, and their graph of
+shared edges is connected. Thus they give a basis of a single
+biconnected block of rank six. The first three cycles generate
+the cone at \(a\) and the other three generate the cone at \(b\).
+The overlap graph is a square with two leaves, with no vertex
+shared by five centres. The missing shared-vertex edges \(px\)
+and \(xy\) are both present only in the cone at \(b\).
+
+In the common facet \(abcpy\), seed \(p\) and \(y\) with different
+colours. Every label of \(x\) makes one of the edges \(px,xy\)
+monochromatic. A fixed peel of both colours into the cone at \(a\)
+is impossible. Choosing the receiving cone separately for each
+colour handles this gate. On the facet \(apytu\), also seed \(p\)
+and \(y\) differently and give the two private vertices \(t,u\)
+different colours. The same missing-edge obstruction forces one
+of the colours to use the cone at \(b\), where its private gate
+vertex is absent. This rules out the per-colour receiving-cone
+criterion for this cut and seed. These are paper applications of
+the Lean fence and obstruction to a specific triangulation.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Triangle-free rank-six blocks
+
+The pentagon and two-square extensions complete the relative proof for every rank-six block admitting a triangle-free overlap basis. [Relative colourings of triangle-free dual blocks](trureturing2026trianglefreedualblocks.md)
