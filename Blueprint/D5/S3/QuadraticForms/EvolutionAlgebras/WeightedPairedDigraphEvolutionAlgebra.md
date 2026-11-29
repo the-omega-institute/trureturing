@@ -2,9 +2,9 @@
 
 ## Abstract
 
-Weighted paired digraphs have perfect products and explicit field automorphisms.
+Perfect products for m > 0. Automorphisms for m ≥ 2 and loopless weight support.
 
-Let K be a field and V a finite vertex set. The coordinate space has a pair of basis vectors eᵥ and fᵥ for each vertex v. A weight w(v,u) is a scalar in K. For the classification, the relation R has no loops and w(v,u) is nonzero exactly when R(v,u) holds.
+Let K be a field and V a finite vertex set. The coordinate space has a pair of basis vectors eᵥ and fᵥ for each vertex v. A weight w(v,u) is a scalar in K. The automorphism classification assumes m ≥ 2, a loopless relation R, and w(v,u) nonzero exactly when R(v,u) holds.
 
 **Definition 1.1 (The basis of constant products).**
 
