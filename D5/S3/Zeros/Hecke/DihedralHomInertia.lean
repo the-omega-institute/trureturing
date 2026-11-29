@@ -67,15 +67,37 @@ private def matrixEntries : Matrix (Fin 2) (Fin 2) k ≃ₗ[k] (V k × V k) wher
 private def homEntries : Module.End k (V k) ≃ₗ[k] (V k × V k) :=
   LinearMap.toMatrix'.trans matrixEntries
 
+private theorem matrix_entries_rotation
+    (χ ψ : Multiplicative (ZMod m) →* kˣ) (i : ZMod m)
+    (X : Matrix (Fin 2) (Fin 2) k) :
+    matrixEntries (actionMatrix χ (.r i) * X * actionMatrix ψ (DihedralGroup.r i)⁻¹) =
+      ((actionMatrix (χ / ψ) (.r i)).mulVec (matrixEntries X).1,
+        (actionMatrix (χ * ψ) (.r i)).mulVec (matrixEntries X).2) := by
+  apply Prod.ext <;> funext j <;> fin_cases j <;>
+    simp [matrixEntries, actionMatrix, Matrix.mul_apply, Matrix.mulVec, Matrix.vecMul,
+      dotProduct, Fin.sum_univ_two, ofAdd_neg, div_eq_mul_inv,
+      mul_comm, mul_left_comm, mul_assoc]
+
+private theorem matrix_entries_reflection
+    (χ ψ : Multiplicative (ZMod m) →* kˣ) (i : ZMod m)
+    (X : Matrix (Fin 2) (Fin 2) k) :
+    matrixEntries (actionMatrix χ (.sr i) * X * actionMatrix ψ (DihedralGroup.sr i)⁻¹) =
+      ((actionMatrix (χ / ψ) (.sr i)).mulVec (matrixEntries X).1,
+        (actionMatrix (χ * ψ) (.sr i)).mulVec (matrixEntries X).2) := by
+  apply Prod.ext <;> funext j <;> fin_cases j <;>
+    simp [matrixEntries, actionMatrix, Matrix.mul_apply, Matrix.mulVec, Matrix.vecMul,
+      dotProduct, Fin.sum_univ_two, ofAdd_neg, div_eq_mul_inv,
+      mul_comm, mul_left_comm, mul_assoc]
+
 private theorem matrix_entries_intertwine
     (χ ψ : Multiplicative (ZMod m) →* kˣ) (g : DihedralGroup m)
     (X : Matrix (Fin 2) (Fin 2) k) :
     matrixEntries (actionMatrix χ g * X * actionMatrix ψ g⁻¹) =
       ((actionMatrix (χ / ψ) g).mulVec (matrixEntries X).1,
         (actionMatrix (χ * ψ) g).mulVec (matrixEntries X).2) := by
-  cases g <;> apply Prod.ext <;> funext i <;> fin_cases i <;>
-    simp [matrixEntries, actionMatrix, Matrix.mul_apply, Matrix.mulVec, Matrix.vecMul, dotProduct,
-      Fin.sum_univ_two, ofAdd_neg, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
+  cases g with
+  | r i => exact matrix_entries_rotation χ ψ i X
+  | sr i => exact matrix_entries_reflection χ ψ i X
 
 private theorem entries_intertwine
     (χ ψ : Multiplicative (ZMod m) →* kˣ) (g : DihedralGroup m)
