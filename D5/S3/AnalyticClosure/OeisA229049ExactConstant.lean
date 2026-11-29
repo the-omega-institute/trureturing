@@ -17,6 +17,7 @@
 -/
 
 import D5.S3.AnalyticClosure.BinomialLocalGaussian
+import Mathlib.Probability.Distributions.Binomial
 import Mathlib.Tactic.Ring
 import OmegaBuild.Commands
 
@@ -198,22 +199,20 @@ private noncomputable def tail (x : ℝ) (n : ℕ) : Finset ℕ :=
 
 private theorem mass_nonneg {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1) (n k : ℕ) :
     0 ≤ binomialMass p n k :=
-  mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hp _))
-    (pow_nonneg (sub_nonneg.mpr hp1) _)
+  ProbabilityTheory.binomial_nonneg (n := n) (p := ⟨p, hp, hp1⟩) (k := k)
 
-private theorem mass_le_one {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1) {n k : ℕ} (hk : k ≤ n) :
+private theorem mass_le_one {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1) (n k : ℕ) :
     binomialMass p n k ≤ 1 := by
-  have hsum : ∑ k ∈ range (n+1), binomialMass p n k = 1 := by
-    simpa [binomialMass, mul_comm, mul_left_comm, mul_assoc] using (add_pow p (1-p) n).symm
-  rw [← hsum]
-  exact single_le_sum (fun i _ => mass_nonneg hp hp1 n i) (mem_range.mpr (Nat.lt_succ_of_le hk))
+  let q : Set.Icc (0 : ℝ) 1 := ⟨p, hp, hp1⟩
+  simpa only [ProbabilityTheory.binomial_real_singleton, binomialMass, q] using
+    (MeasureTheory.measureReal_le_one (μ := ProbabilityTheory.binomial n q) (s := {k}))
 
 private theorem tilted_nonneg {x : ℝ} (hx : 0 < x) (hx1 : x < 1) (n k : ℕ) :
     0 ≤ tiltedMass x n k :=
   prod_nonneg fun j _ =>
     mass_nonneg (parameter_bounds hx hx1 j).1.le (parameter_bounds hx hx1 j).2.le _ _
 
-private theorem tilted_le_first {x : ℝ} (hx : 0 < x) (hx1 : x < 1) {n k : ℕ} (hk : k ≤ n) :
+private theorem tilted_le_first {x : ℝ} (hx : 0 < x) (hx1 : x < 1) (n k : ℕ) :
     tiltedMass x n k ≤ binomialMass x n k := by
   have hp0 : parameter x 0 = x := by simp [parameter, level]
   unfold tiltedMass
@@ -223,8 +222,7 @@ private theorem tilted_le_first {x : ℝ} (hx : 0 < x) (hx1 : x < 1) {n k : ℕ}
     _ ≤ ∏ _j ∈ range 5, (1 : ℝ) := by
       refine Finset.prod_le_prod₀ (fun j _ => ?_) (fun j _ => ?_)
       · exact mass_nonneg (parameter_bounds hx hx1 _).1.le (parameter_bounds hx hx1 _).2.le _ _
-      · exact mass_le_one (parameter_bounds hx hx1 _).1.le (parameter_bounds hx hx1 _).2.le
-          (hk.trans (Nat.le_add_right _ _))
+      · exact mass_le_one (parameter_bounds hx hx1 _).1.le (parameter_bounds hx hx1 _).2.le _ _
     _ = 1 := prod_const_one
 
 private theorem scaled_tail {x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
@@ -235,8 +233,8 @@ private theorem scaled_tail {x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
     (fun k _ => tilted_nonneg hx hx1 n k))) _ hb
   intro n
   apply mul_le_mul_of_nonneg_left (sum_le_sum ?_) (rpow_nonneg (Nat.cast_nonneg _) _)
-  intro k hk
-  exact tilted_le_first hx hx1 (Nat.le_of_lt_succ (mem_range.mp (mem_filter.mp hk).1))
+  intro k _
+  exact tilted_le_first hx hx1 n k
 
 /-- Eventual bounds on the pairs in this filter are uniform over the finite window. -/
 private noncomputable def windowFilter (x : ℝ) : Filter (ℕ × ℕ) :=
