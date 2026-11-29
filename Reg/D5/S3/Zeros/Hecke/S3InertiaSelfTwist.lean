@@ -31,7 +31,7 @@ abbrev arena : Arena where
   signature := signature
   Law R := ∀ {G : Type u} [Group G]
     (π : G →* Equiv.Perm (Fin 3)) (I : Subgroup G)
-    (φ : G) (hφ : π φ ∈ (I.map π).normalizer),
+    (φ : G) (hφ : π φ ∈ Subgroup.normalizer (I.map π : Set (Equiv.Perm (Fin 3)))),
     R.readout () ()
       (inertiaFrobenius standardRepresentation π I φ hφ).charpoly
       (inertiaFrobenius signTwist π I φ hφ).charpoly

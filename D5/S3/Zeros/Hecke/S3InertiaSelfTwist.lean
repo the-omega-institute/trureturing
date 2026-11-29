@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The S3 sign self-twist preserves Frobenius characteristic polynomials on inertia invariants. -/
+   digest: S3 sign self-twists preserve inertia Frobenius characteristic polynomials. -/
 
 import D5.S3.Zeros.Hecke.S3MaskCriterion
 import Mathlib.RepresentationTheory.Invariants
@@ -38,6 +38,7 @@ private def signIntertwiner : V ≃ₗ[ℚ] V :=
     (by decide +kernel) (by decide +kernel)
 
 set_option maxHeartbeats 1000000 in
+-- Reduce all six permutation matrices and their rational coordinates in the kernel.
 private theorem matrix_intertwines :
     ∀ σ : S3, jMatrix * LinearMap.toMatrix' (standardRepresentation σ) =
       (((Equiv.Perm.sign σ : ℤˣ) : ℤ) : ℚ) •
@@ -60,8 +61,8 @@ private theorem intertwines (σ : S3) (v : V) :
 
 private def inertiaIntertwiner {G : Type*} [Group G]
     (π : G →* S3) (I : Subgroup G) :
-    ((standardRepresentation.comp π).comp I.subtype).invariants ≃ₗ[ℚ]
-      ((signTwist.comp π).comp I.subtype).invariants where
+    Representation.invariants ((standardRepresentation.comp π).comp I.subtype) ≃ₗ[ℚ]
+      Representation.invariants ((signTwist.comp π).comp I.subtype) where
   toFun v := ⟨signIntertwiner (v : V), fun i => by
     change signTwist (π i) (signIntertwiner (v : V)) = signIntertwiner (v : V)
     rw [← intertwines]
@@ -81,8 +82,8 @@ private def inertiaIntertwiner {G : Type*} [Group G]
 def inertiaFrobenius {G : Type*} [Group G]
     (ρ : Representation ℚ (Equiv.Perm (Fin 3)) (Fin 2 → ℚ))
     (π : G →* Equiv.Perm (Fin 3)) (I : Subgroup G)
-    (φ : G) (hφ : π φ ∈ (I.map π).normalizer) :
-    Module.End ℚ ((ρ.comp π).comp I.subtype).invariants :=
+    (φ : G) (hφ : π φ ∈ Subgroup.normalizer (I.map π : Set (Equiv.Perm (Fin 3)))) :
+    Module.End ℚ (Representation.invariants ((ρ.comp π).comp I.subtype)) :=
   (ρ (π φ)).restrict fun v hv i => by
     have hpi : π (i : G) ∈ I.map π := ⟨i, i.property, rfl⟩
     have hi : (π φ)⁻¹ * π (i : G) * π φ ∈ I.map π :=
@@ -102,7 +103,7 @@ def inertiaFrobenius {G : Type*} [Group G]
 including when inertia acts nontrivially. Neither group needs to be finite. -/
 theorem inertia_frobenius_charpoly_eq {G : Type*} [Group G]
     (π : G →* Equiv.Perm (Fin 3)) (I : Subgroup G)
-    (φ : G) (hφ : π φ ∈ (I.map π).normalizer) :
+    (φ : G) (hφ : π φ ∈ Subgroup.normalizer (I.map π : Set (Equiv.Perm (Fin 3)))) :
     (inertiaFrobenius standardRepresentation π I φ hφ).charpoly =
       (inertiaFrobenius signTwist π I φ hφ).charpoly := by
   let e := inertiaIntertwiner π I
