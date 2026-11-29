@@ -34,8 +34,8 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have ht := (h 1 (by decide)).2.2.2
-  change Tendsto (fun j : ℕ => 1/(((2:ℝ)^j)^3)) atTop atTop at ht
+  have ht : Tendsto (fun j : ℕ => 1/(((2:ℝ)^j)^3)) atTop atTop := by
+    simpa [rejected, realize] using (h 1 (by decide)).2.2.2
   have hp := tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1:ℝ)<2)
   have hd : Tendsto (fun j : ℕ => ((2:ℝ)^j)^3) atTop atTop :=
     (tendsto_pow_atTop (by decide : (3:ℕ) ≠ 0)).comp hp

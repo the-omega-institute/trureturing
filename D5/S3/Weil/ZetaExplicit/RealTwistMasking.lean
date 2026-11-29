@@ -12,7 +12,6 @@ public import OmegaBuild.Commands
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.GCongr
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
@@ -24,7 +23,7 @@ Dirichlet Euler product or a realization by von Mangoldt coefficients. -/
 
 compile_only_with_mathlib
 
-@[expose] public section
+public section
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -88,26 +87,36 @@ private lemma scalar_bound {τ t : ℝ} (hτ : 2 ≤ τ) (ht : 0 ≤ t) :
     rw [abs_mul, abs_of_nonneg hb]
     exact mul_le_of_le_one_right hb (Real.abs_sin_le_one _)
   have hp : |a τ * Real.cos (τ*t) + b τ * Real.sin (τ*t)| ≤ 1/2 :=
-    (abs_add _ _).trans (by linarith)
+    (abs_add_le _ _).trans (by linarith)
   have hm : |a τ * Real.cos (τ*t) - b τ * Real.sin (τ*t)| ≤ 1/2 :=
     (abs_sub _ _).trans (by linarith)
+  let X := Real.exp (-t/4)*(a τ*Real.cos (τ*t)-b τ*Real.sin (τ*t))
+  let Y := Real.exp (-3*t/4)*(a τ*Real.cos (τ*t)+b τ*Real.sin (τ*t))
+  let Z := a τ*Real.exp (-t)
+  have hx : |X| ≤ Real.exp (-t/4)*(1/2) := by
+    dsimp [X]
+    rw [abs_mul,abs_of_pos (Real.exp_pos _)]
+    exact mul_le_mul_of_nonneg_left hm (Real.exp_nonneg _)
+  have hy : |Y| ≤ Real.exp (-3*t/4)*(1/2) := by
+    dsimp [Y]
+    rw [abs_mul,abs_of_pos (Real.exp_pos _)]
+    exact mul_le_mul_of_nonneg_left hp (Real.exp_nonneg _)
+  have hz : |Z| = a τ*Real.exp (-t) := by
+    dsimp [Z]
+    rw [abs_mul,abs_of_pos ha,abs_of_pos (Real.exp_pos _)]
+  have hxyz : |X+Y-Z| ≤ Real.exp (-t/4)*(1/2)+Real.exp (-3*t/4)*(1/2)+a τ*Real.exp (-t) := by
+    calc
+      _ ≤ |X+Y|+|Z| := abs_sub _ _
+      _ ≤ (|X|+|Y|)+|Z| := add_le_add_right (abs_add_le _ _) _
+      _ ≤ _ := by rw [hz]; linarith
   have e1 : Real.exp (-t/4) ≤ Real.exp (-t/8) := Real.exp_le_exp.mpr (by linarith)
   have e3 : Real.exp (-3*t/4) ≤ Real.exp (-t/8) := Real.exp_le_exp.mpr (by linarith)
   have e4 : Real.exp (-t) ≤ Real.exp (-t/8) := Real.exp_le_exp.mpr (by linarith)
-  unfold scalarError
-  rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ)<2)]
-  calc
-    _ ≤ 2 * (Real.exp (-t/4) * (1/2) + Real.exp (-3*t/4) * (1/2) +
-        a τ * Real.exp (-t)) := by
-      gcongr
-      exact (abs_sub _ _).trans (add_le_add
-        ((abs_add _ _).trans (by simpa [abs_mul, Real.exp_nonneg] using
-          add_le_add (mul_le_mul_of_nonneg_left hm (Real.exp_nonneg _))
-            (mul_le_mul_of_nonneg_left hp (Real.exp_nonneg _))))
-        (by rw [abs_mul, abs_of_pos ha, abs_of_pos (Real.exp_pos _)]))
-    _ ≤ 2 * (Real.exp (-t/8) * (1/2) + Real.exp (-t/8) * (1/2) +
-        (1/4) * Real.exp (-t/8)) := by gcongr
-    _ ≤ _ := by nlinarith [Real.exp_pos (-t/8)]
+  have eZ : a τ*Real.exp (-t) ≤ (1/4)*Real.exp (-t/8) :=
+    mul_le_mul ha' e4 (Real.exp_nonneg _) (by norm_num)
+  change |2*(X+Y-Z)| ≤ _
+  rw [abs_mul,abs_of_pos (by norm_num : (0:ℝ)<2)]
+  nlinarith [mul_le_mul_of_nonneg_left hxyz (by norm_num : (0:ℝ) ≤ 2), Real.exp_pos (-t/8)]
 
 private lemma twisted_bounds {τ t : ℝ} (hτ : 2 ≤ τ) (ht : 0 ≤ t) :
     twistedError τ t ≤ -4 * Real.exp (-t/8) ∧
@@ -153,7 +162,9 @@ private lemma sample_scalar (k j : ℕ) :
       2*a ((k:ℝ)*Real.pi/Real.log 2) *
         (Real.exp (-(6*j*Real.log 2)/4) + Real.exp (-3*(6*j*Real.log 2)/4) -
           Real.exp (-(6*j*Real.log 2))) := by
-  simp only [scalarError, resonant_phase, Real.cos_nat_mul_two_pi, Real.sin_nat_mul_two_pi]
+  have hs : Real.sin (((3*k*j:ℕ):ℝ)*(2*Real.pi)) = 0 := by
+    simpa using Real.sin_nat_mul_two_pi_sub (0:ℝ) (3*k*j)
+  simp only [scalarError, resonant_phase, Real.cos_nat_mul_two_pi, hs]
   ring
 
 private lemma resonant_large {k : ℕ} (hk : 1 ≤ k) :
@@ -163,15 +174,12 @@ private lemma resonant_large {k : ℕ} (hk : 1 ≤ k) :
   have hk' : (1:ℝ) ≤ k := by exact_mod_cast hk
   have hkpi := mul_le_mul_of_nonneg_right hk' Real.pi_pos.le
   apply (le_div_iff₀ hl).2
-  nlinarith [Real.pi_gt_three]
+  nlinarith [Real.two_le_pi]
 
 private lemma sample_denominator (j : ℕ) :
     (((2:ℝ)^j)^3) = Real.exp ((6*j*Real.log 2)/2) := by
-  calc
-    _ = (Real.exp (Real.log 2)^j)^3 := by rw [Real.exp_log (by norm_num : (0:ℝ)<2)]
-    _ = (Real.exp ((j:ℝ)*Real.log 2))^3 := by rw [Real.exp_nat_mul]
-    _ = Real.exp (3*((j:ℝ)*Real.log 2)) := by rw [Real.exp_nat_mul]
-    _ = _ := by congr 1; ring
+  rw [show (6*(j:ℝ)*Real.log 2)/2 = 3*((j:ℝ)*Real.log 2) by ring,
+    Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_log (by norm_num : (0:ℝ)<2)]
 
 private lemma sample_diverges {k : ℕ} (hk : 1 ≤ k) :
     Tendsto (fun j : ℕ =>
@@ -220,23 +228,24 @@ private def mode (z : ℂ) (t : ℝ) : ℂ :=
 private lemma coefficient (τ : ℝ) :
     (1/(rho τ*(1-rho τ))).re = a τ ∧
       (1/(rho τ*(1-rho τ))).im = b τ := by
-  have hc : 0 < c τ := by dsimp [c]; positivity
-  have hq : q τ ≠ 0 := ne_of_gt (by dsimp [q]; positivity)
-  have he : rho τ*(1-rho τ) = (c τ:ℂ) - (τ/2)*Complex.I := by
-    apply Complex.ext <;> simp [rho, c, Complex.mul_re, Complex.mul_im] <;> ring
-  have hn : (c τ:ℂ) - (τ/2)*Complex.I ≠ 0 := by
-    intro hh
-    have hh' := congrArg Complex.re hh
-    simp at hh'
-    exact hc.ne' hh'
-  have hm : ((a τ:ℂ)+(b τ:ℂ)*Complex.I) *
-      ((c τ:ℂ)-(τ/2)*Complex.I) = 1 := by
-    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im, a, b]
-    all_goals field_simp [hq] <;> dsimp [q] <;> ring
-  have hA : 1/(rho τ*(1-rho τ)) = (a τ:ℂ)+(b τ:ℂ)*Complex.I := by
-    rw [he]
-    exact (div_eq_iff hn).2 hm.symm
-  simp [hA]
+  have he : rho τ*(1-rho τ) = (c τ:ℂ) - ((τ/2:ℝ):ℂ)*Complex.I := by
+    apply Complex.ext <;>
+      norm_num [rho, c, pow_two, Complex.mul_re, Complex.mul_im] <;> ring
+  have hre : ((c τ:ℂ) - ((τ/2:ℝ):ℂ)*Complex.I).re = c τ := by
+    simp only [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_zero]
+  have him : ((c τ:ℂ) - ((τ/2:ℝ):ℂ)*Complex.I).im = -(τ/2) := by
+    simp only [Complex.sub_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im, mul_one, mul_zero, add_zero, zero_sub]
+  have hn : Complex.normSq ((c τ:ℂ) - ((τ/2:ℝ):ℂ)*Complex.I) = q τ := by
+    rw [Complex.normSq_apply, hre, him]
+    dsimp [q]
+    ring
+  constructor
+  · rw [he, one_div, Complex.inv_re, hre, hn]
+    rfl
+  · rw [he, one_div, Complex.inv_im, him, hn]
+    simpa only [neg_neg, b] using (div_div τ 2 (q τ))
 
 private lemma mode_conj (z : ℂ) (t : ℝ) :
     mode (star z) t = star (mode z t) := by
@@ -278,11 +287,15 @@ private lemma modes_scalar (τ t : ℝ) :
   have hsplit : mode (rho τ) t + mode (star (rho τ)) t +
       mode (sigma τ) t + mode (star (sigma τ)) t =
       (mode (rho τ) t + mode (1-rho τ) t) + star (mode (rho τ) t + mode (1-rho τ) t) := by
-    rw [hreflect,hreflect',mode_conj,hconj]
+    rw [hreflect',hreflect,mode_conj,hconj]
     simp only [star_add]
     ring
   rw [hsplit]
-  apply Complex.ext <;> simp [hpair] <;> ring
+  change (scalarError τ t : ℂ) =
+    (mode (rho τ) t + mode (1-rho τ) t) +
+      Complex.conj (mode (rho τ) t + mode (1-rho τ) t)
+  rw [Complex.add_conj, hpair]
+  exact congrArg (fun x : ℝ => (x : ℂ)) (by ring)
 
 private lemma mode_laplace {z s : ℂ} (hz : z ≠ 0) (hz1 : z ≠ 1)
     (hs0 : s ≠ 0) (hs1 : s ≠ 1) (h : z.re < s.re) (hs : 0 < s.re) :
@@ -294,13 +307,13 @@ private lemma mode_laplace {z s : ℂ} (hz : z ≠ 0) (hz1 : z ≠ 1)
   have heq (t : ℝ) : mode z t * Complex.exp ((1-s)*t) =
       Complex.exp ((z-s)*t)/(z*(1-z)) - Complex.exp (-s*t)/z := by
     unfold mode
-    simp only [sub_mul, div_mul_eq_mul_div, ← Complex.exp_add]
+    simp only [sub_mul, div_mul_eq_mul_div₀, ← Complex.exp_add]
     push_cast
     congr 2 <;> ring
   simp_rw [heq]
   refine ⟨(hi.div_const _).sub (hj.div_const _), ?_⟩
-  rw [integral_sub (hi.div_const _) (hj.div_const _), integral_div_const,
-    integral_div_const, integral_exp_mul_complex_Ioi (by simp; linarith),
+  rw [integral_sub (hi.div_const _) (hj.div_const _), integral_div,
+    integral_div, integral_exp_mul_complex_Ioi (by simp; linarith),
     integral_exp_mul_complex_Ioi (by simp; linarith)]
   simp only [mul_zero, Complex.exp_zero, neg_div_neg_eq]
   have hsz : s-z ≠ 0 := by intro hh; have := congrArg Complex.re hh; simp at this; linarith
@@ -357,11 +370,15 @@ private lemma centered_laplace {τ : ℝ} {s : ℂ} (hs : 7/8 < s.re) (hs1 : s �
     rw [htop, modes_scalar, ← real_modes, he]
     ring
   simp_rw [heq]
-  rw [integral_add ((hrI.add hcI |>.add hlI |>.add hdI).sub (h7I.add h1I)) hi,
-    integral_sub (hrI.add hcI |>.add hlI |>.add hdI) (h7I.add h1I),
-    integral_add (hrI.add hcI |>.add hlI) hdI,
-    integral_add (hrI.add hcI) hlI, integral_add hrI hcI, integral_add h7I h1I,
-    hr, hc, hl, hd, h7, h1, integral_exp_mul_complex_Ioi (by simp; linarith)]
+  have hRC := integral_add hrI hcI
+  have hRCL := integral_add (hrI.add hcI) hlI
+  have hRCLD := integral_add (hrI.add hcI |>.add hlI) hdI
+  have hG := integral_add h7I h1I
+  have hF := integral_sub (hrI.add hcI |>.add hlI |>.add hdI) (h7I.add h1I)
+  have hAll := integral_add ((hrI.add hcI |>.add hlI |>.add hdI).sub (h7I.add h1I)) hi
+  simp only [Pi.add_apply,Pi.sub_apply] at hRC hRCL hRCLD hG hF hAll
+  rw [hAll,hF,hRCLD,hRCL,hRC,hG,hr,hc,hl,hd,h7,h1,
+    integral_exp_mul_complex_Ioi (by simp; linarith)]
   simp only [mul_zero, Complex.exp_zero, neg_div_neg_eq]
   unfold signedLogDerivative
   have he : (1:ℂ)/s = (-1/s+1)/(s-1) := by
