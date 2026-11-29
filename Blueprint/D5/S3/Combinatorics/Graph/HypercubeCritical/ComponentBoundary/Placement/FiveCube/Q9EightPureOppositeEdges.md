@@ -114,7 +114,7 @@ If all eight pure chosen banks are occupied, any opposite-colour pure edge must 
 
 Outside the edge there are therefore at most two units of deficit. If both colours occur there, two opposite-colour pure fibres have a mixed common neighbour. The neighbouring banks cannot receive a five-point bank of the other colour, by the two forbidden free-axis displacements. The mixed common neighbour and its two pure neighbours would together require three units of deficit.
 
-With a singleton pure colour, translation puts its endpoint at the origin of the transverse cube. At most one mixed fibre can avoid the other six pure fibres outside the edge. The majority colour then needs at least five five-point mixed banks after accounting for occupancy slack. Each such bank loses three free edges from the cubic bound, which forces the minority component below its minimum order.
+The singleton endpoint and any two mixed fibres avoiding the six exterior pure fibres would have closed stars disjoint from those six. Counting the union of the three stars puts their centres within distance two of each other. The antipode of their coordinatewise majority then has its entire closed star among the six exterior pure fibres, contradicting their exposure. The majority colour then needs at least five five-point mixed banks after accounting for occupancy slack. Each such bank loses three free edges from the cubic bound, which forces the minority component below its minimum order.
 
 ## References
 

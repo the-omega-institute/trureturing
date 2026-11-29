@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9BichromaticTransversePaths
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9EightPureFibreBudget
-import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9MonochromaticProfiles
 
 /-! Geometry of a unique opposite-colour pure edge in the transverse four-cube.
 This supplies the geometric steps of Sections 3.1, 3.3 and 3.4 of the assigned
@@ -24,18 +23,12 @@ open BalancedCriticalSpectrum (Q flip_adj)
 local notation "flip" => BalancedCriticalSpectrum.flip
 open BalancedCubeGirth (adjacent_exists_flip flip_comm)
 open BalancedCubeComponentBoundary (flip_injective)
-open Q9MonochromaticProfiles (Mask maskFlip normalizeAt cubeMask star)
-open private closedPattern from
+open private closedPattern closedPattern_card from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9InactiveContactFibre
 open private two_closed_patterns_card from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PureFibreEdgeCapacity
-open private cross_far_card_add_le_five two_common_neighbours from
+open private antipode far_iff_mem_antipode_star cross_far_card_add_le_five two_common_neighbours from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9BichromaticTransversePaths
-open private translate translate_flip from
-  D5.S3.Combinatorics.Graph.HypercubeCritical.Translation.HuangTranslationObstruction
-open private translation relabel relabel_flip relabel_zero encode_flip star_eq from
-  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9MonochromaticProfiles
-
 /-- The two orientations of `uv` are the only pure edges joining different colours. -/
 structure UniqueOppositeEdge (P : Finset (Q 4)) (colour : Q 4 → Bool) (u v : Q 4) : Prop where
   left_mem : u ∈ P
@@ -204,99 +197,131 @@ theorem exists_off_edge_opposite_two_step {P : Finset (Q 4)} {colour : Q 4 → B
   have hyc := colour_eq_of_off_edge h hyR hr ((hammingDist_comm y r).trans hry)
   exact hyC (hyc.trans (hxc.symm.trans hxC))
 
-private def maskClosed (x : Mask) : Finset Mask :=
-  insert x (univ.image (maskFlip x))
-
-private def availableMasks (x y : Mask) : Finset Mask :=
-  (univ \ star) \ (maskClosed x ∪ maskClosed y)
-
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 4096 in
--- A proposed pair of sparse vertices leaves at most six high masks.
--- Whenever it leaves six, those six contain a full closed star.
-private theorem availableMasks_bound :
-    ∀ x y : Mask, x ≠ 0 → y ≠ 0 → x ≠ y →
-      (availableMasks x y).card < 6 ∨
-        ((availableMasks x y).card = 6 ∧ ∃ z : Mask, maskClosed z ⊆ availableMasks x y) := by
-  intro x
-  fin_cases x <;> decide
-
-private theorem normalizeAt_flip (u : Q 4) (σ : Equiv.Perm (Fin 4)) (x : Q 4) (i : Fin 4) :
-    normalizeAt u σ (flip x i) = maskFlip (normalizeAt u σ x) (σ i) := by
-  change relabel σ (cubeMask.symm (translate u (flip x i))) =
-    maskFlip (relabel σ (cubeMask.symm (translate u x))) (σ i)
-  rw [translate_flip, encode_flip, relabel_flip]
-
-private theorem normalizeAt_self (u : Q 4) (σ : Equiv.Perm (Fin 4)) :
-    normalizeAt u σ u = 0 := by
-  have hzero : cubeMask.symm (translate u u) = 0 := by
-    apply cubeMask.injective
-    rw [Equiv.apply_symm_apply]
-    funext i
-    change Bool.xor (u i) (u i) = (0 : ℕ).testBit i.val
-    cases u i <;> simp
-  change relabel σ (cubeMask.symm (translate u u)) = 0
-  rw [hzero, relabel_zero]
-
-private theorem map_closedPattern (u : Q 4) (σ : Equiv.Perm (Fin 4)) (x : Q 4) :
-    (closedPattern x).map (normalizeAt u σ).toEmbedding = maskClosed (normalizeAt u σ x) := by
-  rw [closedPattern, maskClosed, map_insert]
-  apply congrArg (insert (normalizeAt u σ x))
-  ext q
-  simp only [mem_map, mem_image, mem_univ, true_and]
+private theorem mem_closed_iff {x y : Q 4} : y ∈ closedPattern x ↔ hammingDist x y ≤ 1 := by
   constructor
-  · rintro ⟨_, ⟨i, rfl⟩, hi⟩
-    exact ⟨σ i, (normalizeAt_flip u σ x i).symm.trans hi⟩
-  · rintro ⟨i, rfl⟩
-    refine ⟨flip x (σ.symm i), ⟨σ.symm i, rfl⟩, ?_⟩
-    change normalizeAt u σ (flip x (σ.symm i)) = _
-    rw [normalizeAt_flip, σ.apply_symm_apply]
+  · intro h
+    rcases mem_insert.mp h with rfl | h
+    · simp
+    · obtain ⟨i, _, rfl⟩ := mem_image.mp h
+      exact (show hammingDist x (flip x i) = 1 from flip_adj x i).le
+  · intro h
+    by_cases he : y = x
+    · exact mem_insert.mpr (Or.inl he)
+    · have hne := hammingDist_pos.mpr (Ne.symm he)
+      obtain ⟨i, rfl⟩ := adjacent_exists_flip (show hammingDist x y = 1 by omega)
+      exact mem_insert_of_mem (mem_image_of_mem _ (mem_univ i))
 
-/-- In the `1 + 7` layout with no off-edge pure interior, at most one mixed
-vertex has no neighbour in the six pure vertices off the edge. -/
+open Classical in
+/-- The coordinatewise majority lies in every closed star of three distinct
+centres at pairwise distance at most two. -/
+private theorem common_closed_neighbour {x y z : Q 4}
+    (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (hxy2 : hammingDist x y ≤ 2) (hxz2 : hammingDist x z ≤ 2)
+    (hyz2 : hammingDist y z ≤ 2) :
+    ∃ w ∈ closedPattern x ∩ closedPattern y, w ∈ closedPattern z := by
+  let w : Q 4 := fun i => if x i = y i then x i else z i
+  have hCount (p q : Q 4)
+      (he : ∀ i : Fin 4, p i ≠ q i ↔ p i ≠ w i ∨ q i ≠ w i)
+      (hd : ∀ i : Fin 4, p i ≠ w i → q i = w i) :
+      hammingDist p q = hammingDist p w + hammingDist q w := by
+    unfold hammingDist
+    rw [show univ.filter (fun i => p i ≠ q i) =
+      univ.filter (fun i => p i ≠ w i) ∪ univ.filter (fun i => q i ≠ w i) by
+        ext i
+        simpa only [mem_filter, mem_univ, true_and, mem_union] using he i]
+    rw [card_union_of_disjoint]
+    exact disjoint_left.mpr fun i hi hj => (mem_filter.mp hj).2 (hd i (mem_filter.mp hi).2)
+  have hxyEq : hammingDist x y = hammingDist x w + hammingDist y w := by
+    apply hCount <;> intro i <;> cases hx : x i <;> cases hy : y i <;> cases hz : z i <;> simp [w, hx, hy, hz]
+  have hxzEq : hammingDist x z = hammingDist x w + hammingDist z w := by
+    apply hCount <;> intro i <;> cases hx : x i <;> cases hy : y i <;> cases hz : z i <;> simp [w, hx, hy, hz]
+  have hyzEq : hammingDist y z = hammingDist y w + hammingDist z w := by
+    apply hCount <;> intro i <;> cases hx : x i <;> cases hy : y i <;> cases hz : z i <;> simp [w, hx, hy, hz]
+  have hxy1 := hammingDist_pos.mpr hxy
+  have hxz1 := hammingDist_pos.mpr hxz
+  have hyz1 := hammingDist_pos.mpr hyz
+  exact ⟨w, mem_inter.mpr ⟨mem_closed_iff.mpr (by omega), mem_closed_iff.mpr (by omega)⟩,
+    mem_closed_iff.mpr (by omega)⟩
+
+open Classical in
+/-- If three distinct closed stars leave six available vertices, their
+complement contains the closed star of the antipode of a common neighbour. -/
+private theorem available_closed_star (u x y : Q 4) (hux : u ≠ x) (huy : u ≠ y) (hxy : x ≠ y)
+    (R : Finset (Q 4)) (hR : R.card = 6)
+    (hsub : R ⊆ univ \ (closedPattern u ∪ closedPattern x ∪ closedPattern y)) :
+    ∃ z, closedPattern z ⊆ R := by
+  let U := closedPattern u
+  let X := closedPattern x
+  let Y := closedPattern y
+  have hU : U.card = 5 := closedPattern_card u
+  have hX : X.card = 5 := closedPattern_card x
+  have hY : Y.card = 5 := closedPattern_card y
+  have hComp := card_sdiff_add_card_eq_card (subset_univ (U ∪ X ∪ Y))
+  have hUpper := card_le_card hsub
+  change R.card ≤ (univ \ (U ∪ X ∪ Y)).card at hUpper
+  rw [hR] at hUpper
+  have h16 : (univ : Finset (Q 4)).card = 16 := by decide
+  rw [h16] at hComp
+  have hUnion : (U ∪ X ∪ Y).card ≤ 10 := by omega
+  have hPair {a b : Q 4} (hn : a ≠ b) :
+      (closedPattern a ∩ closedPattern b).card ≤ 2 := by
+    have hUnion := two_closed_patterns_card a b hn
+    have hCount := card_union_add_card_inter (closedPattern a) (closedPattern b)
+    rw [closedPattern_card, closedPattern_card] at hCount
+    omega
+  have hUX : (U ∩ X).card ≤ 2 := hPair hux
+  have hUY : (U ∩ Y).card ≤ 2 := hPair huy
+  have hXY : (X ∩ Y).card ≤ 2 := hPair hxy
+  have hCountUX := card_union_add_card_inter U X
+  have hCountAll := card_union_add_card_inter (U ∪ X) Y
+  have hCountInter := card_union_add_card_inter (U ∩ Y) (X ∩ Y)
+  rw [← union_inter_distrib_right] at hCountInter
+  have hDist {a b : Q 4} (h : 0 < (closedPattern a ∩ closedPattern b).card) :
+      hammingDist a b ≤ 2 := by
+    obtain ⟨w, hw⟩ := card_pos.mp h
+    have ha := mem_closed_iff.mp (mem_inter.mp hw).1
+    have hb := mem_closed_iff.mp (mem_inter.mp hw).2
+    rw [hammingDist_comm b w] at hb
+    have ht := hammingDist_triangle a w b
+    omega
+  obtain ⟨w, hw, hwY⟩ :=
+    common_closed_neighbour hux huy hxy (hDist (by omega : 0 < (U ∩ X).card))
+      (hDist (by omega : 0 < (U ∩ Y).card)) (hDist (by omega : 0 < (X ∩ Y).card))
+  have hTriple : 0 < ((U ∩ Y) ∩ (X ∩ Y)).card :=
+    card_pos.mpr ⟨w, mem_inter.mpr
+      ⟨mem_inter.mpr ⟨(mem_inter.mp hw).1,hwY⟩, mem_inter.mpr ⟨(mem_inter.mp hw).2,hwY⟩⟩⟩
+  have hEqual : R = univ \ (U ∪ X ∪ Y) := eq_of_subset_of_card_le hsub (by omega)
+  refine ⟨antipode w, ?_⟩
+  rw [hEqual]
+  intro q hq
+  have hAvoid {a : Q 4} (ha : w ∈ closedPattern a) : q ∉ closedPattern a := by
+    intro hqa
+    have hAw := mem_closed_iff.mp ha
+    have hwA : a ∈ closedPattern w := by
+      apply mem_closed_iff.mpr
+      rwa [hammingDist_comm]
+    have hAnti : antipode (antipode w) = w := by
+      funext i
+      exact Bool.not_not (w i)
+    have hFar : 3 ≤ hammingDist (antipode w) a :=
+      (far_iff_mem_antipode_star _ _).mpr (hAnti.symm ▸ hwA)
+    have hQ := mem_closed_iff.mp hq
+    have hA := mem_closed_iff.mp hqa
+    rw [hammingDist_comm a q] at hA
+    have hTri := hammingDist_triangle (antipode w) q a
+    omega
+  refine mem_sdiff.mpr ⟨mem_univ _, ?_⟩
+  simp only [mem_union, not_or]
+  exact ⟨⟨hAvoid (mem_inter.mp hw).1, hAvoid (mem_inter.mp hw).2⟩, hAvoid hwY⟩
+
+/-- In the singleton-colour layout without exterior interiors, at most one
+mixed vertex avoids every pure vertex outside the edge. -/
 theorem single_minority_sparse_mixed_neighbours {P : Finset (Q 4)} {colour : Q 4 → Bool}
     {u v : Q 4} (h : UniqueOppositeEdge P colour u v) (hP : P.card = 8)
     (hminority : ∀ p ∈ P, p ≠ u → colour p ≠ colour u)
     (hnoInterior : ∀ z ∈ P \ {u, v}, z ∉ interiors P) :
     ((univ \ P).filter fun x => ∀ i : Fin 4, flip x i ∉ P \ {u, v}).card ≤ 1 := by
   let R := P \ {u, v}
-  -- The mask bound is invariant under relabelling the axes.
-  let e := normalizeAt u (Equiv.refl (Fin 4))
-  let S := R.map e.toEmbedding
-  have hu : e u = 0 := normalizeAt_self u _
-  have hmap (x p : Q 4) : e p ∈ maskClosed (e x) ↔ p ∈ closedPattern x := by
-    have he : (closedPattern x).map e.toEmbedding = maskClosed (e x) :=
-      map_closedPattern u (Equiv.refl (Fin 4)) x
-    rw [← he, mem_map_equiv, e.symm_apply_apply]
-  have hS : S.card = 6 := (card_map e.toEmbedding).trans (off_edge_card h hP)
-  have hhigh : S ⊆ univ \ star := by
-    intro a ha
-    obtain ⟨p, hp, rfl⟩ := mem_map.mp ha
-    have hpU : p ≠ u := fun he => (mem_sdiff.mp hp).2 (by simp [he])
-    have hpC := hminority p (mem_sdiff.mp hp).1 hpU
-    refine mem_sdiff.mpr ⟨mem_univ _, ?_⟩
-    change e p ∉ star
-    rw [show star = maskClosed 0 from star_eq, ← hu, hmap]
-    intro hpstar
-    rcases mem_insert.mp hpstar with he | hpstep
-    · exact hpU he
-    · obtain ⟨i, _, hi⟩ := mem_image.mp hpstep
-      have hup : hammingDist u p = 1 := by
-        rw [← hi]
-        exact flip_adj u i
-      exact hpC (colour_eq_of_off_edge h hp h.left_mem ((hammingDist_comm p u).trans hup))
-  have hnonzero {x : Q 4} (hx : x ∉ P) : e x ≠ 0 := by
-    intro he
-    have hxu : x = u := e.injective (he.trans hu.symm)
-    exact hx (hxu.symm ▸ h.left_mem)
-  have hav (x : Q 4) (hx : x ∉ P) (hsteps : ∀ i : Fin 4, flip x i ∉ R)
-      (p : Q 4) (hp : p ∈ R) : e p ∉ maskClosed (e x) := by
-    rw [hmap]
-    intro hpstar
-    rcases mem_insert.mp hpstar with rfl | hpstep
-    · exact hx (mem_sdiff.mp hp).1
-    · obtain ⟨i, _, rfl⟩ := mem_image.mp hpstep
-      exact hsteps i hp
   apply card_le_one.mpr
   intro x hx y hy
   by_contra hxy
@@ -304,27 +329,30 @@ theorem single_minority_sparse_mixed_neighbours {P : Finset (Q 4)} {colour : Q 4
   obtain ⟨hyM, hystep⟩ := mem_filter.mp hy
   have hxP := (mem_sdiff.mp hxM).2
   have hyP := (mem_sdiff.mp hyM).2
-  have hsub : S ⊆ availableMasks (e x) (e y) := by
-    intro a ha
-    obtain ⟨p, hp, rfl⟩ := mem_map.mp ha
-    refine mem_sdiff.mpr ⟨hhigh ha, ?_⟩
-    intro hmem
-    exact (mem_union.mp hmem).elim (hav x hxP hxstep p hp) (hav y hyP hystep p hp)
-  have hcard := card_le_card hsub
-  rcases availableMasks_bound (e x) (e y) (hnonzero hxP) (hnonzero hyP) (e.injective.ne hxy) with
-    hsmall | ⟨hSix, z, hz⟩
-  · omega
-  · have heq : S = availableMasks (e x) (e y) :=
-      eq_of_subset_of_card_le hsub (by omega)
-    rw [← heq] at hz
-    have hstar : closedPattern (e.symm z) ⊆ R := by
-      intro p hp
-      have hmem : e p ∈ maskClosed z := by
-        simpa only [Equiv.apply_symm_apply] using (hmap (e.symm z) p).mpr hp
-      have hpS : e p ∈ S := hz hmem
-      change e p ∈ R.map e.toEmbedding at hpS
-      simpa only [mem_map_equiv, Equiv.symm_apply_apply] using hpS
-    exact hnoInterior _ (hstar (mem_insert_self _ _))
-      (closedPattern_subset_iff.mp (hstar.trans sdiff_subset))
+  have hAvoid (a : Q 4) (ha : a ∉ P) (hstep : ∀ i : Fin 4, flip a i ∉ R)
+      (p : Q 4) (hp : p ∈ R) : p ∉ closedPattern a := by
+    intro hpa
+    rcases mem_insert.mp hpa with rfl | hpa
+    · exact ha (mem_sdiff.mp hp).1
+    · obtain ⟨i, _, rfl⟩ := mem_image.mp hpa
+      exact hstep i hp
+  have hsub : R ⊆ univ \ (closedPattern u ∪ closedPattern x ∪ closedPattern y) := by
+    intro p hp
+    have hpu : p ≠ u := fun he => (mem_sdiff.mp hp).2 (by simp [he])
+    have hpU : p ∉ closedPattern u := by
+      intro hpstar
+      rcases mem_insert.mp hpstar with he | hpstep
+      · exact hpu he
+      · obtain ⟨i, _, hi⟩ := mem_image.mp hpstep
+        have hup : hammingDist u p = 1 := by rw [← hi]; exact flip_adj u i
+        exact hminority p (mem_sdiff.mp hp).1 hpu
+          (colour_eq_of_off_edge h hp h.left_mem ((hammingDist_comm p u).trans hup))
+    exact mem_sdiff.mpr ⟨mem_univ _, by
+      simp only [mem_union, not_or]
+      exact ⟨⟨hpU, hAvoid x hxP hxstep p hp⟩, hAvoid y hyP hystep p hp⟩⟩
+  obtain ⟨z, hz⟩ := available_closed_star u x y
+    (fun he => hxP (he ▸ h.left_mem)) (fun he => hyP (he ▸ h.left_mem)) hxy R
+    (off_edge_card h hP) hsub
+  exact hnoInterior z (hz (mem_insert_self _ _)) (closedPattern_subset_iff.mp (hz.trans sdiff_subset))
 
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9EightPureOppositeEdges
