@@ -2993,20 +2993,20 @@ theorem primaryProduct_decomposition (vir : VirasoroRelations F ω)
 #print axioms primaryProduct_decomposition
 
 private theorem primaryProduct_skew {a b : V} (ha : a ∈ G.grade 3) (hb : b ∈ G.grade 3)
-    (m : ℕ) (hm : m ≤ 5) :
-    μ m a b = ∑ j ∈ Finset.range (6 - m),
-      (((-1 : ℂ) ^ ((m : ℤ) + (j : ℤ) + 1)) / (j.factorial : ℂ)) •
-        (F.translation ^ j) (μ ((m : ℤ) + (j : ℤ)) b a) := by
-  let term (j : ℕ) := (((-1 : ℂ) ^ ((m : ℤ) + (j : ℤ) + 1)) / (j.factorial : ℂ)) •
-    (F.translation ^ j) (μ ((m : ℤ) + (j : ℤ)) b a)
+    (m : ℤ) (hm : m ≤ 5) :
+    μ m a b = ∑ j ∈ Finset.range (6 - m).toNat,
+      (((-1 : ℂ) ^ (m + (j : ℤ) + 1)) / (j.factorial : ℂ)) •
+        (F.translation ^ j) (μ (m + (j : ℤ)) b a) := by
+  let term (j : ℕ) := (((-1 : ℂ) ^ (m + (j : ℤ) + 1)) / (j.factorial : ℂ)) •
+    (F.translation ^ j) (μ (m + (j : ℤ)) b a)
   have skew := ((SkewSymmetry.skew_symmetry F a b).1 m).2
   change μ m a b = ∑ᶠ j, term j at skew
   rw [skew]
   apply finsum_eq_sum_of_support_subset
   intro j hj
   by_contra hs
-  have notInRange : ¬ j < 6 - m := fun h => hs (Finset.mem_range.mpr h)
-  have high : (5 : ℤ) < (m : ℤ) + (j : ℤ) := by omega
+  have notInRange : ¬ j < (6 - m).toNat := fun h => hs (Finset.mem_range.mpr h)
+  have high : (5 : ℤ) < m + (j : ℤ) := by omega
   exact hj (by simp [term, gradeThree_mode_zero hb ha high])
 
 private theorem primaryProduct_vacuum_translation (vir : VirasoroRelations F ω) :
@@ -5743,6 +5743,384 @@ run_cmd do
     let axioms ← Lean.collectAxioms name
     unless axioms.all allowed.contains do
       throwError "Unexpected axiom closure for {name}: {axioms}"
+
+section OddProductSeven
+
+open C48VacuumWard (descendant descendantLevel descendant_pair_eq_primaryGram
+  descendant_pair_zero_of_ne_head_weights primaryGram primaryWordAction primaryWordAction_sound)
+open C48MixedPrimaryOPE (wedge exteriorSquareLift exteriorSquareLift_wedge)
+open C48MixedPrimaryTrace (primary_commutator translation_mode_of_conformal)
+
+private def alternatingProduct (F : StateFieldVertexAlgebra V) (i : P →ₗ[ℂ] V) (j : ℤ) :
+    P →ₗ[ℂ] P →ₗ[ℂ] V :=
+  let f := ((modesOfStateField F.stateField j).compl₂ i).comp i
+  (1 / 2 : ℂ) • (f - f.flip)
+
+private theorem alternatingProduct_apply (i : P →ₗ[ℂ] V) (j : ℤ) (a b : P) :
+    alternatingProduct F i j a b = (1 / 2 : ℂ) • (μ j (i a) (i b) - μ j (i b) (i a)) := rfl
+
+private def oddSevenWords (h : ℤ) : List (ℚ × List ℤ) :=
+  if h = 3 then
+    [(6001/209450, [4]), (33481/1256700, [3, 1]), (1769/314175, [2, 2]),
+      (8063/628350, [2, 1, 1]), (29953/15080400, [1, 1, 1, 1])]
+  else [(43/439, [2]), (54/439, [1, 1])]
+
+private def oddSevenChannel (h : ℤ) : V →ₗ[ℂ] V :=
+  ((oddSevenWords h).map fun (c, w) => (c : ℂ) • descendantMap F ω w).sum
+
+private theorem oddSevenChannel_apply (h : ℤ) (u : V) :
+    oddSevenChannel (F := F) (ω := ω) h u =
+      ((oddSevenWords h).map fun (c, w) => (c : ℂ) • descendant F ω u w).sum := by
+  unfold oddSevenChannel
+  change LinearMap.applyₗ (R := ℂ) u _ = _
+  rw [map_list_sum, List.map_map]
+  congr 1
+  apply List.map_congr_left
+  rintro ⟨c, w⟩ -
+  exact congrArg ((c : ℂ) • ·) (descendantMap_apply w u)
+
+private def oddSevenResidual : P →ₗ[ℂ] P →ₗ[ℂ] V :=
+  alternatingProduct F ope.iP (-2) -
+    (alternatingProduct F ope.iP 2).compr₂ (oddSevenChannel (F := F) (ω := ω) 3) -
+    (alternatingProduct F ope.iP 0 -
+      (alternatingProduct F ope.iP 2).compr₂
+        ((8 / 75 : ℂ) • μ (-1) ω + (3 / 25 : ℂ) • (μ 0 ω).comp (μ 0 ω))).compr₂
+      (oddSevenChannel (F := F) (ω := ω) 5)
+
+/-- The alternating weight-seven product with its weight-three and weight-five
+Virasoro descendants removed, in the determinant exterior-square convention. -/
+def primaryProductSeven (ope : LocalOPE (Q := Q) F s B D) (ω : V) :
+    (⋀[ℂ]^2 P) →ₗ[ℂ] V :=
+  exteriorSquareLift (oddSevenResidual (ω := ω) ope) (by
+    intro a
+    simp [oddSevenResidual, alternatingProduct_apply, LinearMap.sub_apply,
+      LinearMap.compr₂_apply, sub_self])
+
+private theorem oddSevenChannel_level {h : ℤ} (hh : h = 3 ∨ h = 5) (u : V) :
+    oddSevenChannel (F := F) (ω := ω) h u ∈ descendantLevel F ω u (7 - h) := by
+  rw [oddSevenChannel_apply]
+  apply list_sum_mem
+  intro y hy
+  obtain ⟨⟨c, w⟩, hw, rfl⟩ := List.mem_map.mp hy
+  apply Submodule.smul_mem
+  apply Submodule.subset_span
+  refine ⟨w, ?_, ?_, rfl⟩
+  · rcases hh with rfl | rfl <;>
+      simp [oddSevenWords] at hw <;> aesop
+  · rcases hh with rfl | rfl <;>
+      simp [oddSevenWords] at hw <;> aesop
+
+private theorem oddSevenChannel_ward {h : ℤ} {u : V}
+    (vir : VirasoroRelations F ω) (hw : L 0 u = (h : ℂ) • u)
+    (hp : ∀ n > (0 : ℤ), L n u = 0) (hh : h = 3 ∨ h = 5)
+    (n : ℤ) (hn : n = 1 ∨ n = 2) :
+    L n (oddSevenChannel (F := F) (ω := ω) h u) =
+      if h = 3 then
+        if n = 1 then (8 / 25 : ℂ) • descendant F ω u [3] +
+          (8 / 25 : ℂ) • descendant F ω u [2, 1] +
+          (11 / 100 : ℂ) • descendant F ω u [1, 1, 1]
+        else (64 / 75 : ℂ) • descendant F ω u [2] +
+          (24 / 25 : ℂ) • descendant F ω u [1, 1]
+      else if n = 1 then (3 : ℂ) • descendant F ω u [1] else (8 : ℂ) • u := by
+  rw [oddSevenChannel_apply, map_list_sum, List.map_map]
+  have action : (L n) ∘ (fun p : ℚ × List ℤ => (p.1 : ℂ) • descendant F ω u p.2) =
+      (fun (c, w) => (c : ℂ) •
+        ((primaryWordAction h n w).map fun (d, z) => (d : ℂ) • descendant F ω u z).sum) := by
+    funext p
+    obtain ⟨c, w⟩ := p
+    change L n ((c : ℂ) • descendant F ω u w) = _
+    rw [map_smul, primaryWordAction_sound vir hw hp]
+  rw [action]
+  rcases hh with rfl | rfl <;> rcases hn with rfl | rfl <;>
+    norm_num [oddSevenWords, primaryWordAction, central, smul_add, smul_smul,
+      Rat.cast_div, descendant_one_two vir, descendant.eq_1, Function.comp_def] <;> module
+
+private theorem oddSevenChannel_pair {h j : ℤ} {u v : V}
+    (vir : VirasoroRelations F ω)
+    (adj : ∀ n x y, form (μ (1 - n) ω x) y = form x (L n y))
+    (hu : ∀ n > (0 : ℤ), L n u = 0) (hv : ∀ n > (0 : ℤ), L n v = 0)
+    (wu : L 0 u = (h : ℂ) • u) (wv : L 0 v = (j : ℂ) • v)
+    (hh : h = 3 ∨ h = 5) (hj : j = 3 ∨ j = 5) :
+    form (oddSevenChannel (F := F) (ω := ω) h u) (oddSevenChannel (F := F) (ω := ω) j v) =
+      (if h ≠ j then 0 else if h = 3 then 351903 / 104725 else 1964 / 439) * form u v := by
+  have eval (rs ts : List ℤ) (ht : ∀ t ∈ ts, 0 < t) :
+      form (descendant F ω u rs) (descendant F ω v ts) =
+        if h ≠ j then 0 else (primaryGram j rs ts : ℂ) * form u v := by
+    split
+    · exact descendant_pair_zero_of_ne_head_weights vir adj hu hv wu wv ‹h ≠ j› rs ts ht
+    · exact descendant_pair_eq_primaryGram vir adj hu hv wv rs ts ht
+  have e4 (rs : List ℤ) := eval rs [4] (by simp)
+  have e31 (rs : List ℤ) := eval rs [3, 1] (by simp)
+  have e22 (rs : List ℤ) := eval rs [2, 2] (by simp)
+  have e211 (rs : List ℤ) := eval rs [2, 1, 1] (by simp)
+  have e1111 (rs : List ℤ) := eval rs [1, 1, 1, 1] (by simp)
+  have e2 (rs : List ℤ) := eval rs [2] (by simp)
+  have e11 (rs : List ℤ) := eval rs [1, 1] (by simp)
+  rw [oddSevenChannel_apply, oddSevenChannel_apply]
+  rcases hh with rfl | rfl <;> rcases hj with rfl | rfl <;>
+    norm_num [oddSevenWords, Rat.cast_div, form.map_add₂, form.map_smul₂, smul_eq_mul,
+      e4, e31, e22, e211, e1111, e2, e11] <;>
+    norm_num [show primaryGram 3 [4] [4] = 264 by decide +kernel,
+      show primaryGram 3 [4] [3, 1] = 42 by decide +kernel,
+      show primaryGram 3 [4] [2, 2] = 216 by decide +kernel,
+      show primaryGram 3 [4] [2, 1, 1] = 108 by decide +kernel,
+      show primaryGram 3 [4] [1, 1, 1, 1] = 360 by decide +kernel,
+      show primaryGram 3 [3, 1] [4] = 42 by decide +kernel,
+      show primaryGram 3 [3, 1] [3, 1] = 720 by decide +kernel,
+      show primaryGram 3 [3, 1] [2, 2] = 90 by decide +kernel,
+      show primaryGram 3 [3, 1] [2, 1, 1] = 420 by decide +kernel,
+      show primaryGram 3 [3, 1] [1, 1, 1, 1] = 1872 by decide +kernel,
+      show primaryGram 3 [2, 2] [4] = 216 by decide +kernel,
+      show primaryGram 3 [2, 2] [3, 1] = 90 by decide +kernel,
+      show primaryGram 3 [2, 2] [2, 2] = 2880 by decide +kernel,
+      show primaryGram 3 [2, 2] [2, 1, 1] = 1440 by decide +kernel,
+      show primaryGram 3 [2, 2] [1, 1, 1, 1] = 2376 by decide +kernel,
+      show primaryGram 3 [2, 1, 1] [4] = 108 by decide +kernel,
+      show primaryGram 3 [2, 1, 1] [3, 1] = 420 by decide +kernel,
+      show primaryGram 3 [2, 1, 1] [2, 2] = 1440 by decide +kernel,
+      show primaryGram 3 [2, 1, 1] [2, 1, 1] = 4020 by decide +kernel,
+      show primaryGram 3 [2, 1, 1] [1, 1, 1, 1] = 11088 by decide +kernel,
+      show primaryGram 3 [1, 1, 1, 1] [4] = 360 by decide +kernel,
+      show primaryGram 3 [1, 1, 1, 1] [3, 1] = 1872 by decide +kernel,
+      show primaryGram 3 [1, 1, 1, 1] [2, 2] = 2376 by decide +kernel,
+      show primaryGram 3 [1, 1, 1, 1] [2, 1, 1] = 11088 by decide +kernel,
+      show primaryGram 3 [1, 1, 1, 1] [1, 1, 1, 1] = 72576 by decide +kernel,
+      show primaryGram 5 [2] [2] = 44 by decide +kernel,
+      show primaryGram 5 [2] [1, 1] = 30 by decide +kernel,
+      show primaryGram 5 [1, 1] [2] = 30 by decide +kernel,
+      show primaryGram 5 [1, 1] [1, 1] = 220 by decide +kernel] <;> ring
+
+set_option maxHeartbeats 1000000 in
+-- The primary test expands both finite positive-mode certificates.
+/-- The actual alternating product in weight seven decomposes into its primary
+and the level-four and level-two descendants of its odd singular products.
+The invariant Gram subtracts the two exact descendant contractions. -/
+theorem primary_product_seven_descendant_subtraction
+    (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (gradeP : ∀ a, ope.iP a ∈ G.grade 3)
+    (highestP : ∀ a n, 0 < n → L n (ope.iP a) = 0)
+    (highestR : ∀ r n, 0 < n → L n (ope.iR r) = 0)
+    (pairing : ∀ a b, form (ope.iP a) (ope.iP b) = s a b)
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ n x y, form (μ (1 - n) ω x) y = form x (L n y))
+    (adjP : ∀ (a : P) (j : ℤ) (v w : V),
+      form (μ j (ope.iP a) v) w = -form v (μ (4 - j) (ope.iP a) w))
+    (a b c d : P) :
+    let E := primaryProductSeven ope ω
+    E (wedge a b) ∈ G.grade 7 ∧ (∀ n > (0 : ℤ), L n (E (wedge a b)) = 0) ∧
+    form (E (wedge a b)) (E (wedge c d)) =
+      form ((1 / 2 : ℂ) • (μ (-2) (ope.iP a) (ope.iP b) - μ (-2) (ope.iP b) (ope.iP a)))
+        ((1 / 2 : ℂ) • (μ (-2) (ope.iP c) (ope.iP d) - μ (-2) (ope.iP d) (ope.iP c))) -
+      (351903 / 104725 : ℂ) * s (B (wedge a b)) (B (wedge c d)) -
+      (1964 / 439 : ℂ) * form (ope.iR (D (wedge a b))) (ope.iR (D (wedge c d))) := by
+  let A := alternatingProduct F ope.iP
+  let X (p q : P) := ope.iP (B (wedge p q))
+  let Y (p q : P) := ope.iR (D (wedge p q))
+  let E := primaryProductSeven ope ω
+  have symm : s.IsSymm :=
+    ⟨fun p q => (pairing p q).symm.trans ((grades.symmetric.eq _ _).trans (pairing q p))⟩
+  have weight (p : P) : L 0 (ope.iP p) = (3 : ℂ) • ope.iP p :=
+    conformal ▸ ope.conformal_weight p
+  have topAdj (p q : P) : form (μ 5 (ope.iP p) (ope.iP q)) F.vacuum =
+      -form (ope.iP q) (μ (-1) (ope.iP p) F.vacuum) := adjP p 5 _ _
+  have threeHead (p q : P) : primaryProductThree F ω form (ope.iP p) (ope.iP q) = X p q := by
+    rw [primaryProductThree_apply, ope.ope_two, conformal, pairing]
+    change _ - s p q • ((-(1 / 16) : ℂ) • μ (-2) ω F.vacuum) = X p q
+    dsimp only [X]
+    module
+  have fourHead (p q : P) :
+      primaryProductFour F ω form (ope.iP p) (ope.iP q) = ope.iQ (ope.C p q) := by
+    rw [primaryProductFour_apply, threeHead, ope.ope_one, conformal, translate, pairing]
+    change _ - s p q • ((-(69 / 2096) : ℂ) • μ (-3) ω F.vacuum -
+      (1 / 131 : ℂ) • μ (-1) ω (μ (-1) ω F.vacuum)) = _
+    dsimp only [X]
+    norm_num <;> module
+  have even (p q : P) : ope.iQ (ope.C p q) = ope.iQ (ope.C q p) := by
+    have swap := (primaryProduct_swap vir grades (gradeP p) (gradeP q) translate gradeOne
+      (weight q) (highestP p) (highestP q) (topAdj q p)).2.1
+    simpa only [fourHead] using swap
+  have altTwo (p q : P) : A 2 p q = X p q := by
+    simp only [A, alternatingProduct_apply, ope.ope_two, symm.eq q p,
+      LocalOPE.wedge_swap p q, map_neg, X]
+    module
+  have altOne (p q : P) : A 1 p q = (1 / 2 : ℂ) • descendant F ω (X p q) [1] := by
+    simp only [A, alternatingProduct_apply, ope.ope_one, symm.eq q p, ← even p q,
+      LocalOPE.wedge_swap p q, map_neg, X, translate]
+    norm_num [descendant] <;> module
+  have altZero (p q : P) : A 0 p q = Y p q +
+      (8 / 75 : ℂ) • descendant F ω (X p q) [2] +
+      (3 / 25 : ℂ) • descendant F ω (X p q) [1, 1] := by
+    simp only [A, alternatingProduct_apply, ope.ope_zero, conformal, symm.eq q p, ← even p q,
+      LocalOPE.wedge_swap p q, map_neg, X, Y, translate]
+    norm_num [descendant] <;> module
+  have altNegOne (p q : P) : A (-1) p q =
+      (1 / 2 : ℂ) • descendant F ω (Y p q) [1] +
+      (4 / 75 : ℂ) • descendant F ω (X p q) [3] +
+      (4 / 75 : ℂ) • descendant F ω (X p q) [2, 1] +
+      (11 / 600 : ℂ) • descendant F ω (X p q) [1, 1, 1] := by
+    have three (p q : P) : μ 3 (ope.iP p) (ope.iP q) =
+        s p q • ((-(1 / 8) : ℂ) • vacuumWord F ω [2]) := by
+      simpa only [pairing] using gradeThree_mode_three vir grades (gradeP p) (gradeP q)
+        translate (weight p) (highestP p) (highestP q) (topAdj p q)
+    have five (p q : P) : μ 5 (ope.iP p) (ope.iP q) = (-s p q) • F.vacuum := by
+      rw [gradeThree_mode_five grades (gradeP p) (gradeP q) (topAdj p q), pairing]
+    have pq := primaryProduct_skew (gradeP p) (gradeP q) (-1) (by decide)
+    have qp := primaryProduct_skew (gradeP q) (gradeP p) (-1) (by decide)
+    norm_num [Finset.sum_range_succ, pow_succ', Module.End.mul_apply, three, five,
+      gradeThree_mode_four gradeOne (gradeP p) (gradeP q),
+      gradeThree_mode_four gradeOne (gradeP q) (gradeP p), symm.eq q p, map_zero] at pq qp
+    have skew : A (-1) p q =
+        (1 / 2 : ℂ) • F.translation (A 0 p q) -
+        (1 / 4 : ℂ) • F.translation (F.translation (A 1 p q)) +
+        (1 / 12 : ℂ) • F.translation (F.translation (F.translation (A 2 p q))) := by
+      simp only [A, alternatingProduct_apply, map_smul, map_sub]
+      linear_combination (norm := module) (1 / 4 : ℂ) • pq - (1 / 4 : ℂ) • qp
+    rw [skew, altZero, altOne, altTwo, translate]
+    have commute := descendant_one_two vir (X p q)
+    simp only [descendant] at commute ⊢
+    change _ = (1 / 2 : ℂ) • μ 0 ω (Y p q) +
+      (4 / 75 : ℂ) • μ (-2) ω (X p q) +
+      (4 / 75 : ℂ) • μ (-1) ω (μ 0 ω (X p q)) +
+      (11 / 600 : ℂ) • μ 0 ω (μ 0 ω (μ 0 ω (X p q)))
+    change μ 0 ω (μ (-1) ω (X p q)) = _ at commute
+    norm_num at commute
+    norm_num [map_add, map_smul, commute] <;> module
+  have grade (j : ℤ) (p q : P) : A j p q ∈ G.grade (5 - j) := by
+    change alternatingProduct F ope.iP j p q ∈ _
+    rw [alternatingProduct_apply]
+    apply Submodule.smul_mem
+    exact (G.grade (5 - j)).sub_mem
+      (by simpa only [show 3 + 3 - j - 1 = 5 - j by omega] using G.mode_mem (gradeP p) (gradeP q) j)
+      (by simpa only [show 3 + 3 - j - 1 = 5 - j by omega] using G.mode_mem (gradeP q) (gradeP p) j)
+  have gradeX (p q : P) : X p q ∈ G.grade 3 := altTwo p q ▸ grade 2 p q
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have gradeY (p q : P) : Y p q ∈ G.grade 5 := by
+    have b2 := G.virasoroMode_mem homega (gradeX p q) (-2)
+    have b11 := G.virasoroMode_mem homega (G.virasoroMode_mem homega (gradeX p q) (-1)) (-1)
+    have eq : Y p q = A 0 p q - (8 / 75 : ℂ) • descendant F ω (X p q) [2] -
+        (3 / 25 : ℂ) • descendant F ω (X p q) [1, 1] := by rw [altZero]; module
+    rw [eq]
+    exact (G.grade 5).sub_mem ((G.grade 5).sub_mem (grade 0 p q) ((G.grade 5).smul_mem _ b2))
+      ((G.grade 5).smul_mem _ b11)
+  have altWeightZero (p q : P) : L 0 (A 0 p q) = (5 : ℂ) • A 0 p q := by
+    have read (x y : P) : L 0 (μ 0 (ope.iP x) (ope.iP y)) =
+        (5 : ℂ) • μ 0 (ope.iP x) (ope.iP y) := by
+      have step := primary_commutator (translation_mode_of_conformal translate)
+        (show μ 0 ω (ope.iP x) = F.translation (ope.iP x) by rw [translate])
+        (h := 3) (weight x) (highestP x) 0 0 (ope.iP y)
+      have wy : μ 1 ω (ope.iP y) = (3 : ℂ) • ope.iP y := weight y
+      norm_num [wy, map_smul] at step
+      rw [sub_eq_iff_eq_add] at step
+      change μ 1 ω (μ 0 (ope.iP x) (ope.iP y)) = _
+      rw [step]
+      module
+    simp only [A, alternatingProduct_apply, map_smul, map_sub, read]
+    module
+  have weightX (p q : P) : L 0 (X p q) = ((3 : ℤ) : ℂ) • X p q := by
+    simpa only [Int.cast_ofNat] using weight (B (wedge p q))
+  have weightY (p q : P) : L 0 (Y p q) = (5 : ℂ) • Y p q := by
+    have read (w : List ℤ) (hs : w.sum = 2) :
+        L 0 (descendant F ω (X p q) w) = (5 : ℂ) • descendant F ω (X p q) w := by
+      have h := descendant_weight vir (weightX p q) w
+      rw [hs] at h
+      simpa using h
+    have h := altWeightZero p q
+    rw [altZero] at h
+    simp only [map_add, map_smul, read [2] (by decide), read [1, 1] (by decide)] at h
+    linear_combination (norm := module) h
+  have residual (p q : P) : E (wedge p q) = A (-2) p q -
+      oddSevenChannel (F := F) (ω := ω) 3 (X p q) -
+      oddSevenChannel (F := F) (ω := ω) 5 (Y p q) := by
+    have head : A 0 p q -
+        ((8 / 75 : ℂ) • μ (-1) ω + (3 / 25 : ℂ) • (μ 0 ω).comp (μ 0 ω)) (X p q) =
+        Y p q := by
+      rw [altZero]
+      norm_num [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply, descendant] <;>
+        module
+    simp only [E, primaryProductSeven, exteriorSquareLift_wedge, oddSevenResidual,
+      LinearMap.sub_apply, LinearMap.compr₂_apply]
+    change A (-2) p q - oddSevenChannel (F := F) (ω := ω) 3 (A 2 p q) -
+      oddSevenChannel (F := F) (ω := ω) 5 (A 0 p q - _) = _
+    rw [altTwo, head]
+  have positive (p q : P) (j n : ℤ) (hn : 0 < n) :
+      L n (A j p q) = (((n + 1) * 2 - j : ℤ) : ℂ) • A (n + j) p q := by
+    simp only [A, alternatingProduct_apply, map_smul, map_sub,
+      primaryProduct_ward translate (weight p) (highestP p) (highestP q) j n hn,
+      primaryProduct_ward translate (weight q) (highestP q) (highestP p) j n hn]
+    module
+  have primary (p q : P) : ∀ n > (0 : ℤ), L n (E (wedge p q)) = 0 := by
+    have channelX (n : ℤ) (hn : n = 1 ∨ n = 2) :=
+      oddSevenChannel_ward (h := 3) vir (weightX p q) (highestP (B (wedge p q))) (Or.inl rfl) n hn
+    have channelY (n : ℤ) (hn : n = 1 ∨ n = 2) :=
+      oddSevenChannel_ward (h := 5) vir (by simpa using weightY p q)
+        (highestR (D (wedge p q))) (Or.inr rfl) n hn
+    apply highest_of_one_two vir
+    · rw [residual, map_sub, map_sub, positive p q (-2) 1 (by decide), channelX 1 (Or.inl rfl),
+        channelY 1 (Or.inl rfl)]
+      norm_num [altNegOne]
+      module
+    · rw [residual, map_sub, map_sub, positive p q (-2) 2 (by decide), channelX 2 (Or.inr rfl),
+        channelY 2 (Or.inr rfl)]
+      norm_num [altZero]
+      module
+  have orth {z u : V} {h : ℤ} (hz : ∀ n > (0 : ℤ), L n z = 0)
+      (hh : h = 3 ∨ h = 5) :
+      form (oddSevenChannel (F := F) (ω := ω) h u) z = 0 := by
+    have vanish : descendantLevel F ω u (7 - h) ≤ LinearMap.ker (form.flip z) := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨rs, valid, level, rfl⟩
+      cases rs with
+      | nil => simp at level; omega
+      | cons r rs =>
+        change form (μ (1 - r) ω (descendant F ω u rs)) z = 0
+        rw [virAdj, hz r (valid r (by simp)), map_zero]
+    exact vanish (oddSevenChannel_level hh u)
+  have reconstruct (p q : P) : A (-2) p q = E (wedge p q) +
+      oddSevenChannel (F := F) (ω := ω) 3 (X p q) +
+      oddSevenChannel (F := F) (ω := ω) 5 (Y p q) := by rw [residual]; module
+  change E (wedge a b) ∈ G.grade 7 ∧ _ ∧ _
+  refine ⟨?_, primary a b, ?_⟩
+  · rw [residual]
+    have rawGrade := grade (-2) a b
+    have xGrade := C48VacuumWard.descendantLevel_le_grade homega (gradeX a b) 4
+      (oddSevenChannel_level (h := 3) (Or.inl rfl) (X a b))
+    have yGrade := C48VacuumWard.descendantLevel_le_grade homega (gradeY a b) 2
+      (oddSevenChannel_level (h := 5) (Or.inr rfl) (Y a b))
+    norm_num at rawGrade xGrade yGrade
+    exact (G.grade 7).sub_mem ((G.grade 7).sub_mem rawGrade xGrade) yGrade
+  · have XX := oddSevenChannel_pair vir virAdj (highestP (B (wedge a b)))
+        (highestP (B (wedge c d))) (weight (B (wedge a b))) (weight (B (wedge c d)))
+        (Or.inl rfl) (Or.inl rfl)
+    have XY := oddSevenChannel_pair vir virAdj (highestP (B (wedge a b)))
+        (highestR (D (wedge c d))) (weight (B (wedge a b))) (weightY c d)
+        (Or.inl rfl) (Or.inr rfl)
+    have YX := oddSevenChannel_pair vir virAdj (highestR (D (wedge a b)))
+        (highestP (B (wedge c d))) (weightY a b) (weight (B (wedge c d)))
+        (Or.inr rfl) (Or.inl rfl)
+    have YY := oddSevenChannel_pair vir virAdj (highestR (D (wedge a b)))
+        (highestR (D (wedge c d))) (weightY a b) (weightY c d)
+        (Or.inr rfl) (Or.inr rfl)
+    norm_num at XX XY YX YY
+    change form (E (wedge a b)) (E (wedge c d)) = form (A (-2) a b) (A (-2) c d) - _ - _
+    have eX : form (E (wedge a b)) (oddSevenChannel (F := F) (ω := ω) 3 (X c d)) = 0 :=
+      (grades.symmetric.eq _ _).trans (orth (primary a b) (Or.inl rfl))
+    have eY : form (E (wedge a b)) (oddSevenChannel (F := F) (ω := ω) 5 (Y c d)) = 0 :=
+      (grades.symmetric.eq _ _).trans (orth (primary a b) (Or.inr rfl))
+    rw [reconstruct a b, reconstruct c d]
+    simp only [LinearMap.add_apply, map_add, eX, eY,
+      orth (primary c d) (Or.inl rfl), orth (primary c d) (Or.inr rfl),
+      XX, XY, YX, YY, X, Y, pairing]
+    ring
+
+#print axioms primary_product_seven_descendant_subtraction
+
+run_cmd do
+  let name := ``primary_product_seven_descendant_subtraction
+  let axioms ← Lean.collectAxioms name
+  unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
+    throwError "Unexpected axiom closure for {name}: {axioms}"
+
+end OddProductSeven
 
 end EvenCrossing
 
