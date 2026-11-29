@@ -19,8 +19,6 @@ Apply this to the universal root of unity and then specialize to points over the
 base field to recover a central subgroup of the acting group.
 -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 
 noncomputable section

@@ -16,8 +16,6 @@ polynomial splits into distinct roots over the base field, a point over a
 commutative algebra is an idempotent-weighted sum of the group actions.
 -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 
 noncomputable section
