@@ -425,8 +425,9 @@ private theorem weighted_square_error {n : ℕ}
           apply Finset.sum_le_card_nsmul
           intro j hj
           simp only [term, norm_mul]
-          exact (mul_le_of_le_one_left (norm_nonneg _)
-            (mul_le_one₀ (hw i) (norm_nonneg _) (hw j))).trans
+          have hproduct : ‖w i‖ * ‖w j‖ ≤ 1 :=
+            (mul_le_of_le_one_left (norm_nonneg _) (hw i)).trans (hw j)
+          exact (mul_le_of_le_one_left (norm_nonneg _) hproduct).trans
             (hc i j ((Finset.mem_erase.mp hj).1.symm))
         _ ≤ _ := mul_le_mul_of_nonneg_right hcard hδ
     _ = _ := by simp [pow_two, mul_assoc]
@@ -479,5 +480,152 @@ theorem exact_mass_with_uniform_quadratic_estimates {n : ℕ} {κ : Type*} [Fini
     simp_rw [hdiag] at h
     exact h.trans_lt herror
   exact ⟨d, hd, hexact, fun t ht => hquad f t ht hf, fun k t ht => hquad (g k) t ht (hg k)⟩
+
+/-- Thermal and packet profile identities suffice for the exact-mass and strict quadratic-ratio
+bounds. The derivative profiles are supplied explicitly, so this statement is an estimate for
+functions on phase space. -/
+theorem thermal_packet_profile_estimate {k : ℕ} (hk : 0 < k)
+    (thermal packet : 𝓢(ℝ × ℝ, ℝ))
+    (thermalDerivative packetDerivative : Fin 2 → 𝓢(ℝ × ℝ, ℝ))
+    (N E A s κ : ℝ) (hN : 1 ≤ N) (hE : 0 < E) (hA : 0 < A) (hs : 0 < s)
+    (hκ : 0 ≤ κ)
+    (hSmall : 1 / s + s * κ / (k : ℝ) ≤ E / 2)
+    (hThermalMass : (∫ x, ‖thermal x‖) = 1)
+    (hPacketMass : 2 * N - 1 < ∫ x, ‖packet x‖)
+    (hThermalSq : (∫ x, (thermal x)^2) = A / s)
+    (hPacketSq : (∫ x, (packet x)^2) = A)
+    (hThermalDerivSq : (∑ j, ∫ x, (thermalDerivative j x)^2) = 2 * A / s^2)
+    (hPacketDerivSq : (∑ j, ∫ x, (packetDerivative j x)^2) = 2 * A * κ) :
+    let b : Fin (k + 1) → ℝ := Fin.cons 1 (fun _ => 0)
+    let c : Fin (k + 1) → ℝ := Fin.cons (1 / 2) (fun _ => 1 / (2 * (k : ℝ)))
+    let mix (p q : 𝓢(ℝ × ℝ, ℝ)) (d t : ℝ) (x : ℝ × ℝ) :=
+      ∑ i, ((1 - t) * b i + t * c i) * Fin.cons (α := fun _ => 𝓢(ℝ × ℝ, ℝ)) p (fun _ => q) i (x - (d * (i.val : ℝ), 0))
+    ∃ d : ℝ, 0 < d ∧ ∃ t ∈ Icc (0 : ℝ) 1,
+      (∫ x, ‖mix thermal packet d t x‖) = N ∧
+      0 < (∫ x, (mix thermal packet d t x)^2) ∧
+      (∑ j, ∫ x, (mix (thermalDerivative j) (packetDerivative j) d t x)^2) <
+        2 * E * (∫ x, (mix thermal packet d t x)^2) := by
+  dsimp only
+  let b : Fin (k + 1) → ℝ := Fin.cons 1 (fun _ => 0)
+  let c : Fin (k + 1) → ℝ := Fin.cons (1 / 2) (fun _ => 1 / (2 * (k : ℝ)))
+  let f : Fin (k + 1) → 𝓢(ℝ × ℝ, ℝ) := Fin.cons thermal (fun _ => packet)
+  let g (j : Fin 2) : Fin (k + 1) → 𝓢(ℝ × ℝ, ℝ) :=
+    Fin.cons (thermalDerivative j) (fun _ => packetDerivative j)
+  have hkR : 0 < (k : ℝ) := Nat.cast_pos.mpr hk
+  have hb (i : Fin (k + 1)) : ‖b i‖ ≤ 1 := by
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simp [b]
+    · simp [b]
+  have hc (i : Fin (k + 1)) : ‖c i‖ ≤ 1 := by
+    refine Fin.cases ?_ (fun j => ?_) i
+    · norm_num [c, Real.norm_eq_abs]
+    · simp only [c, Fin.cons_succ, Real.norm_eq_abs, abs_div, abs_one, Nat.abs_cast,
+        abs_mul, abs_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num)]
+      apply (div_le_iff₀ (by positivity)).2
+      have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+      linarith
+  have hStart : (∑ i, ‖b i‖ * ∫ x, ‖f i x‖) ≤ N := by
+    simpa only [Fin.sum_univ_succ, b, f, Fin.cons_zero, Fin.cons_succ, norm_one, norm_zero,
+      one_mul, zero_mul, Finset.sum_const_zero, add_zero, hThermalMass] using hN
+  have hEnd : N < ∑ i, ‖c i‖ * ∫ x, ‖f i x‖ := by
+    rw [Fin.sum_univ_succ]
+    simp only [c, f, Fin.cons_zero, Fin.cons_succ, hThermalMass, mul_one]
+    rw [Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+    simp only [Real.norm_of_nonneg (show (0 : ℝ) ≤ 1 / (2 * (k : ℝ)) by positivity),
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    have hcancel : (k : ℝ) * (1 / (2 * (k : ℝ)) * (∫ x, ‖packet x‖)) =
+        (∫ x, ‖packet x‖) / 2 := by
+      field_simp
+    rw [hcancel]
+    linarith
+  let floor := A / (4 * s)
+  have hFloor : 0 < floor := by dsimp [floor]; positivity
+  let error := min (floor / 4) (E * floor / (4 * (1 + E)))
+  have hError : 0 < error := lt_min (by positivity) (by positivity)
+  have hErrorSmall : 2 * (1 + E) * error ≤ E * floor / 2 := by
+    calc
+      _ ≤ 2 * (1 + E) * (E * floor / (4 * (1 + E))) :=
+        mul_le_mul_of_nonneg_left (min_le_right _ _) (by positivity)
+      _ = _ := by field_simp <;> norm_num
+  obtain ⟨d, hd, ⟨t, ht, hMass⟩, hSq, hDerivSq⟩ :=
+    exact_mass_with_uniform_quadratic_estimates f g b c hb hc N error hError hStart hEnd
+  let θ := t / 2
+  let w (i : Fin (k + 1)) := (1 - t) * b i + t * c i
+  let mix (p q : 𝓢(ℝ × ℝ, ℝ)) (x : ℝ × ℝ) :=
+    ∑ i, w i * Fin.cons (α := fun _ => 𝓢(ℝ × ℝ, ℝ)) p (fun _ => q) i (x - (d * (i.val : ℝ), 0))
+  let D := (1 - θ)^2 * (A / s) + θ^2 * A / (k : ℝ)
+  let J := (1 - θ)^2 * (2 * A / s^2) + θ^2 * (2 * A * κ) / (k : ℝ)
+  have hdiag (p q : 𝓢(ℝ × ℝ, ℝ)) :
+      (∑ i, w i ^ 2 * ∫ x, (Fin.cons (α := fun _ => 𝓢(ℝ × ℝ, ℝ)) p (fun _ => q) i x)^2) =
+        (1 - θ)^2 * (∫ x, (p x)^2) + θ^2 * (∫ x, (q x)^2) / (k : ℝ) := by
+    rw [Fin.sum_univ_succ]
+    simp only [w, b, c, Fin.cons_zero, Fin.cons_succ, mul_one, mul_zero, zero_add,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    dsimp [θ]
+    field_simp
+    ring
+  have hdiagD : (∑ i, w i ^ 2 * ∫ x, (f i x)^2) = D := by
+    rw [show f = Fin.cons thermal (fun _ => packet) from rfl, hdiag, hThermalSq, hPacketSq]
+  have hdiagJ : (∑ j, ∑ i, w i ^ 2 * ∫ x, (g j i x)^2) = J := by
+    simp_rw [g, hdiag, Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.mul_sum,
+      hThermalDerivSq, hPacketDerivSq]
+    rfl
+  let B := ∫ x, (mix thermal packet x)^2
+  let C := ∑ j, ∫ x, (mix (thermalDerivative j) (packetDerivative j) x)^2
+  have hB : |B - D| < error := by
+    rw [← Real.norm_eq_abs, ← hdiagD]
+    exact hSq t ht
+  have hC : C < J + 2 * error := by
+    have hle (j : Fin 2) : (∫ x, (mix (thermalDerivative j) (packetDerivative j) x)^2) <
+        (∑ i, w i ^ 2 * ∫ x, (g j i x)^2) + error := by
+      have h := hDerivSq j t ht
+      rw [Real.norm_eq_abs, abs_lt] at h
+      exact sub_lt_iff_lt_add'.mp h.2
+    have h := Finset.sum_lt_sum_of_nonempty (Finset.univ_nonempty : (Finset.univ : Finset (Fin 2)).Nonempty)
+      (fun j _ => hle j)
+    simpa [C, Finset.sum_add_distrib, hdiagJ, two_mul] using h
+  have hθ : 0 ≤ θ ∧ θ ≤ 1 / 2 := ⟨by dsimp [θ]; linarith [ht.1],
+    by dsimp [θ]; linarith [ht.2]⟩
+  have hhalf : 1 / 4 ≤ (1 - θ)^2 := by nlinarith [sq_nonneg (θ - 1 / 2), hθ.2]
+  have hD : floor ≤ D := by
+    have h := mul_le_mul_of_nonneg_right hhalf (show 0 ≤ A / s by positivity)
+    have hpos : 0 ≤ θ^2 * A / (k : ℝ) := by positivity
+    dsimp [D, floor]
+    rw [show A / (4 * s) = 1 / 4 * (A / s) by ring]
+    linarith
+  have hJ : J ≤ E * D := by
+    have hbound : 2 * (1 / s + s * κ / (k : ℝ)) ≤ E := by linarith
+    have hmain := mul_le_mul_of_nonneg_right hbound
+      (show 0 ≤ (1 - θ)^2 * (A / s) by positivity)
+    have hθsq : θ^2 ≤ (1 - θ)^2 := by nlinarith [hθ.2]
+    have hpacket := mul_le_mul_of_nonneg_right hθsq
+      (show 0 ≤ (2 * A * κ) / (k : ℝ) by positivity)
+    have hRearrange :
+        2 * (1 / s + s * κ / (k : ℝ)) * ((1 - θ)^2 * (A / s)) =
+          (1 - θ)^2 * (2 * A / s^2) + (1 - θ)^2 * ((2 * A * κ) / (k : ℝ)) := by
+      field_simp
+      <;> ring
+    rw [hRearrange] at hmain
+    calc
+      J = (1 - θ)^2 * (2 * A / s^2) + θ^2 * (2 * A * κ / (k : ℝ)) := by
+        dsimp [J]
+        ring
+      _ ≤ (1 - θ)^2 * (2 * A / s^2) + (1 - θ)^2 * (2 * A * κ / (k : ℝ)) :=
+        add_le_add le_rfl hpacket
+      _ ≤ E * ((1 - θ)^2 * (A / s)) := hmain
+      _ ≤ E * D := by
+        dsimp [D]
+        rw [mul_add]
+        exact le_add_of_nonneg_right (by positivity)
+  have hBbelow : D - error < B := by linarith [(abs_lt.mp hB).1]
+  have hBpos : 0 < B := by
+    have hEr := min_le_left (floor / 4) (E * floor / (4 * (1 + E)))
+    linarith
+  have hResult : C < 2 * E * B := by
+    have h := mul_lt_mul_of_pos_left hBbelow (show 0 < 2 * E by positivity)
+    have hED := mul_le_mul_of_nonneg_left hD hE.le
+    have hEF : 0 < E * floor := mul_pos hE hFloor
+    nlinarith
+  exact ⟨d, hd, t, ht, hMass, hBpos, hResult⟩
 
 end D5.S3.Analytic.Measure.SeparatedTranslateNorms
