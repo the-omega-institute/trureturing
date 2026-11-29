@@ -39,12 +39,13 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             Meta/tools-release.json
+            Meta/FILEMAP.toml
             lean-report-inputs.json
           sparse-checkout-cone-mode: false
       - name: Retain the integration tools pin and producer manifest
         run: |
           mkdir "$RUNNER_TEMP/bench"
-          cp Meta/tools-release.json lean-report-inputs.json "$RUNNER_TEMP/bench/"
+          cp Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json "$RUNNER_TEMP/bench/"
       - uses: actions/checkout@v5
         with:
           ref: ${{ matrix.snapshot }}
@@ -53,6 +54,7 @@ jobs:
       - name: Install the integration preview into the historical checkout
         run: |
           cp "$RUNNER_TEMP/bench/tools-release.json" Meta/tools-release.json
+          cp "$RUNNER_TEMP/bench/FILEMAP.toml" Meta/FILEMAP.toml
           cp "$RUNNER_TEMP/bench/lean-report-inputs.json" lean-report-inputs.json
           make install-tools
           python3 .github/scripts/install-tools.py --cache-revision HEAD^1
