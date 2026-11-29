@@ -67,7 +67,7 @@ internal sealed class CountableCocycleRefutationDocument : IScribeDocumentDefini
             Imp(Member(c, C("Z1", action)), Some("u", cmaps, And(
                 All("g", ag, All("x", ps, Eqn(At(c, k, p),
                     MinusOf(At(u, Act(action, k, p)), At(u, p))))),
-                Seq(C("norm", u), Sp, Le, Sp, half, Cdot,
+                Seq(C("norm", u), Sp, Eq, Sp, half, Cdot,
                     C("norm", At(c, V("flipElement"))))))));
         var witnessStatement = And(
             C("Countable", ag), C("Infinite", ag), Not(C("GroupFG", ag)),
@@ -136,7 +136,8 @@ internal sealed class CountableCocycleRefutationDocument : IScribeDocumentDefini
                         Paragraph(Text("The element flipElement=(0,1) sends (y,b) to (y,b+1). "
                             + "Every actual orbit consists of those two points, because a value in F2 is either 0 or 1. "
                             + "The common-transfer theorem therefore applies to every continuous real cocycle on this same action. "
-                            + "It supplies u=-(1/2)c(flipElement), and the supremum norm satisfies norm(u) at most (1/2)norm(c(flipElement)). "
+                            + "It supplies u=-(1/2)c(flipElement), with exact supremum norm norm(u)=(1/2)norm(c(flipElement)). "
+                            + "Mathlib's norm_smul gives this equality because the absolute value of -1/2 is 1/2; it also implies the corresponding upper bound for this same transfer. "
                             + "There is no assertion that the image is finite: there are infinitely many independent shears acting on the two-point fibers.")),
                         Paragraph(Text("B(alpha) is the image of the actual operator delta from C(PhaseSpace,R) into ActingGroup to C(PhaseSpace,R). "
                             + "Z1(alpha) is the subset cut out by the right-ordered cocycle equation. Both use that same ambient product of the usual supremum-norm Banach spaces. "

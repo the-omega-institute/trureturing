@@ -253,7 +253,7 @@ theorem faithful_infinite_image_vanishing :
     (∀ x : PhaseSpace, action flipElement x ≠ x) ∧
     (∀ c ∈ Z1 action, ∃ u : C(PhaseSpace, ℝ),
       (∀ g x, c g x = u (action g x) - u x) ∧
-      ‖u‖ ≤ (1 / 2 : ℝ) * ‖c flipElement‖) ∧
+      ‖u‖ = (1 / 2 : ℝ) * ‖c flipElement‖) ∧
     B action = Z1 action ∧ C0Stable action := by
   letI : MetrizableSpace (ZMod 2) := inferInstance
   letI : UniformSpace (ZMod 2) := pseudoMetrizableSpaceUniformity (ZMod 2)

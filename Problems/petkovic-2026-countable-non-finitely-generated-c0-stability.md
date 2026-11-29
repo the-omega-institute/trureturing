@@ -127,9 +127,12 @@ fixes x. Combining its zero cocycle value with
 
     c(g)(x) = u(alpha(g)(x)) - u(x).
 
-The theorem also retains `norm(u) <= (1/2)*norm(c(h))`. The identical
-operator delta consequently has B(alpha)=Z1(alpha), so its image is the
-whole cocycle space and is closed in the required product topology.
+The same transfer satisfies the exact equality
+`norm(u) = (1/2)*norm(c(h))`: the pinned `norm_smul` gives
+`norm(u) = abs(-1/2)*norm(c(h))`, and `abs(-1/2)=1/2`.
+This equality implies the corresponding upper bound for that identical u.
+The identical operator delta consequently has B(alpha)=Z1(alpha), so its
+image is the whole cocycle space and is closed in the required product topology.
 `faithful_infinite_image_vanishing` contains all these stronger witness
 clauses; `result` applies them to negate the literal criterion.
 
@@ -171,8 +174,8 @@ theorem credit is claimed.
 
 - **Proved in the mathematical source:** the actual faithful infinite-image
   action has exponent two, two-point orbits, a nowhere-fixed common flip,
-  the unrestricted common-transfer formula and norm bound, and B=Z1 with
-  C0 stability. The literal universal countable non-finitely-generated
+  the unrestricted common-transfer formula and exact norm equality, and B=Z1
+  with C0 stability. The literal universal countable non-finitely-generated
   criterion is negated. Thus even a uniform bound of two on individual
   orbit sizes does not force finite global image in this class.
 - **Source-attested boundary:** Theorem A retains finite generation. The
