@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import report_progress as progress
+import report_compiler_units as checkpoints
 
 from lean_artifact_inventory import Module
 from lean_module_cache import expanded, finish, make_plan, shard_row, validate_report_pair
@@ -166,6 +167,64 @@ class ProgressTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "compiler target inputs differ"):
             self.prepare(1)
         self.assertEqual(self.service.releases, {})
+
+    def test_protected_unit_supplies_report_inputs_before_a_physical_release_owner(self):
+        name = "D5.A"
+        inputs = {name: self.compiler["targets"][name]["key"]}
+        context = "a" * 64
+        key = unit_key(self.mathlib, inputs, context)
+        unit = dict(unit_row(key, [name]), context=context, deps=[])
+        plan = dict(self.compiler, compiler_dag={"coherent": True, "units": {key: unit}, "seeds": {}})
+        cache_id = receipt_cache_id(key, unit, {})
+        entry = dict(sha256="9" * 64, bytes=13, version="actions-cache")
+        reader = checkpoints.ReportCompilerInputs(self.root, {"entries": {cache_id: entry}, "after": "now"})
+        owners = {}
+        with patch.object(reader, "physical_checkpoints", return_value=[]):
+            available = progress.current_compilers(plan, reader, physical_rows=owners)
+        self.assertEqual(set(available), {name})
+        self.assertEqual(available[name]["cache_id"], cache_id)
+        self.assertEqual(progress.paired_rows(plan, self.targets, owners, {name}, available), {})
+        self.assertEqual(reader.unit_count, 1)
+
+    def test_inventory_reads_a_shared_snapshot_then_only_new_protected_addresses(self):
+        reader = checkpoints.ReportCompilerInputs(self.root)
+        def item(date, key, **changes):
+            return dict({"created_at": date, "ref": "refs/heads/dev", "version": checkpoints.UNIT_VERSION,
+                         "key": f"{checkpoints.UNIT_PREFIX}{key}-{'c' * 64}-70", "size_in_bytes": 83}, **changes)
+        allow, late = "a" * 64, "d" * 64
+        with (patch.object(checkpoints, "publisher"),
+              patch.object(reader, "api", return_value={"actions_caches": [
+                  item("b", allow), item("b", "1" * 64, ref="refs/pull/2/merge"),
+                  item("a", "2" * 64, version="wrong")]})):
+            snap = reader.snapshot()
+        self.assertEqual(set(snap["entries"]), {allow})
+        lane = checkpoints.ReportCompilerInputs(self.root, snap)
+        with (patch.object(checkpoints.time, "monotonic", return_value=lane.next_poll + 1),
+              patch.object(lane, "api", return_value={"actions_caches": [
+                  item("c", late), item("b", allow), item("a", "e" * 64)]}) as api):
+            lane.poll()
+            lane.poll()
+        api.assert_called_once_with(checkpoints.ENDPOINT + "1")
+        self.assertEqual(set(lane.entries), {allow, late})
+        self.assertEqual(lane.after, "c")
+
+    def test_evicted_cache_input_does_not_hide_independent_ready_modules(self):
+        names = ["D5.A", "D5.B"]
+        available = {n: {"sha256": progress.digest(n), "cache_id": n} for n in names}
+        saved, previous = set(), {}
+        calls = []
+        def install(root, modules, targets, remote, available, needed, installed):
+            calls.append(set(needed))
+            if "D5.A" in needed:
+                raise progress.CompilerCacheMiss("D5.A")
+        with (patch.object(progress, "install_compilers", side_effect=install),
+              patch.object(progress, "materialize"),
+              patch.object(progress, "cache_local_reports", return_value={"D5.B"})):
+            progress.cache_ready_modules(self.root, self.modules, self.targets, Mock(), self.compiler, available, {},
+                                         {n: {n} for n in names}, previous, {}, Mock(), saved, {})
+        self.assertEqual(calls, [set(names), {"D5.B"}])
+        self.assertEqual(saved, {"D5.B"})
+        self.assertEqual(set(previous), {"D5.B"})
 
     def test_cache_receives_a_ready_member_before_its_sibling_then_only_new_inputs(self):
         available = {"D5.A": {"sha256": "a" * 64}}
@@ -388,10 +447,12 @@ class ProgressTest(unittest.TestCase):
             self.assertEqual(parent_remote.api.call_count, 1)
             progress.work(self.root, layout, self.compiler, 1, 123, 2, lane_b, parent_remote)
             self.assertEqual(built["D5.B"], {"D5.B", "Reg.Claim"})
-            self.assertEqual(install.call_args_list[2].args[4], {"D5.A", "D5.B", "Reg.Claim"})
+            compiler_calls = [call.args[4] for call in install.call_args_list if call.args[-1] == "compiler"]
+            self.assertEqual(set.union(*compiler_calls[1:]), {"D5.A", "D5.B", "Reg.Claim"})
+            installed_calls = install.call_count
             progress.work(self.root, layout, self.compiler, 0, 123, 2, lane_a, parent_remote)
             self.assertEqual(parent_remote.api.call_count, 4)
-            self.assertEqual(install.call_count, 4)
+            self.assertEqual(install.call_count, installed_calls)
 
         tag = self.remote.version(self.source)
         plan = progress.partial_plan(layout, tag, layout["groups"])

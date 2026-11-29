@@ -4,7 +4,10 @@ import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
-import {get, put} from './run.mjs';
+import {get, put, compilerUnit} from './run.mjs';
+import {execFileSync} from 'node:child_process';
+import {zstdCompressSync} from 'node:zlib';
+import {mkdir} from 'node:fs/promises';
 
 const repo = 'the-omega-institute/trureturing';
 const protectedRef = 'refs/heads/dev';
@@ -142,4 +145,30 @@ test('only the protected report workflow can reserve, upload and finalize single
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(put([row]), /protected report publisher/);
   assert.equal(uploads.length, 1);
+});
+
+test('read the compiler SDK envelope without a compiler write or filesystem extraction', async t => {
+  const root = await directory(t);
+  const member = 'build/lean-cache/shards/compiler-checkpoints/unit';
+  const id = hash('unit-id'), sha = hash(payload), size = String(payload.length);
+  const key = ['lean-compiler-unit-v1', id, sha, size].join('-');
+  const destination = join(root, 'verified');
+  await mkdir(join(root, 'build/lean-cache/shards/compiler-checkpoints'), {recursive: true});
+  await writeFile(join(root, member), payload);
+  let archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
+  environment(t, async (url, options) => {
+    if (url.host === 'blob.test') return new Response(archive);
+    const request = JSON.parse(options.body);
+    assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
+    assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key});
+    return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
+  });
+  assert.equal(await compilerUnit(id, sha, size, destination), true);
+  assert.deepEqual(await readFile(destination), payload);
+  await writeFile(join(root, member), Buffer.from('broken'));
+  archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
+  await assert.rejects(compilerUnit(id, sha, size, destination));
+  assert.deepEqual(await readFile(destination), payload);
+  process.env.GITHUB_REF = 'refs/pull/1/merge';
+  await assert.rejects(compilerUnit(id, sha, size, destination), /protected report publisher/);
 });

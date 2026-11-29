@@ -34,7 +34,9 @@ from lean_module_cache import (
     REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching, restore_artifacts, shard_fingerprint,
     checkout_targets, shard_row, validate_report_pair, work as publication_work,
 )
-from lean_module_remote import CAPACITY, TAG, Remote, select_receipts
+from lean_module_dag import checked_receipts
+from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, Remote, select_receipts
+from report_compiler_units import ReportCompilerInputs
 from lean_module_shards import MANIFEST, NAME, pack_shard
 from lean_release_index import valid_digest
 
@@ -247,6 +249,9 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
     _, targets = check_inputs(root, source, compiler_plan)
     layout = ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, parent_attempt)
     if compiler_remote is not None:
+        checkpoint = {}
+        if isinstance(compiler_remote, ReportCompilerInputs) and compiler_plan.get("compiler_dag", {}).get("coherent"):
+            checkpoint = compiler_remote.snapshot()
         available = warm_compilers(compiler_plan, compiler_remote)
         available.update(current_compilers(dict(compiler_plan, source_only=True), compiler_remote))
         graph = {n: t["deps"] for n, t in targets.items()}
@@ -261,7 +266,7 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
               f'{len(ready)} have all compiler inputs available.', flush=True)
         # Only the attempt's digest-checked Actions artifact carries this plan.
         # The Release layout and its independently recoverable groups stay immutable.
-        return dict(layout=layout, lanes=lanes, compiler_origins=compiler_remote.assembly_origins,
+        return dict(layout=layout, lanes=lanes, compiler_origins=compiler_remote.assembly_origins, unit_inventory=checkpoint,
                     parent={"run": parent_run, "attempt": parent_attempt})
     return layout
 
@@ -313,10 +318,13 @@ def current_compilers(plan, remote, *, physical_rows=None):
             physical_rows.update(matches)
         return {n: row for row in matches.values() for n in row["members"]}
     physical = remote.physical_checkpoints(plan)
-    # Report workers only read durable compiler shards. Derive the coherent
-    # receipt chain from their manifests without listing the compiler's private
-    # Actions checkpoints or depending on their eviction policy.
-    receipts = select_receipts(plan, {}, physical) if physical else {}
+    unit_reader = isinstance(remote, ReportCompilerInputs)
+    if unit_reader:
+        remote.poll()
+    entries = remote.entries if unit_reader else {}
+    receipts = select_receipts(plan, entries, physical)
+    if unit_reader:
+        checked_receipts(plan, receipts)
     expected = {}
     if physical_rows is not None and physical:
         # The compiler owns the persisted split decision. A manifest alone may
@@ -344,6 +352,14 @@ def current_compilers(plan, remote, *, physical_rows=None):
                     physical_rows.setdefault(row["group"], row)
             for name in row["members"]:
                 rows.setdefault(name, row)
+    if unit_reader:
+        # A cache unit can unblock extraction. Only matched physical rows establish Release owners.
+        previous = len(rows)
+        for row in receipts.values():
+            if not row.get("physical"):
+                for name in row["members"]:
+                    rows.setdefault(name, row)
+        remote.unit_count = len(rows) - previous
     return rows
 
 
@@ -370,21 +386,25 @@ def install_compilers(root, modules, targets, remote, available, needed, install
                     and installed.get(n) != available[n]["sha256"]}
         if not selected:
             continue
-        # A later coherent selection can replace an earlier compiler archive.
-        # Only remove outputs previously installed for this module on this runner.
-        for name in selected.keys() & installed.keys():
-            for path in lean_artifact_paths(name, modules[name]):
-                live = destination / path
-                if host.has_unsafe_parent(destination, path) or live.is_symlink() or (live.exists() and not live.is_file()):
-                    raise ValueError("unsafe local compiler prerequisite: " + str(live))
-                live.unlink(missing_ok=True)
-        owners = {n: row["version"] + "/" + row["asset"] for n, row in selected.items()}
-        index = {"schema": SCHEMA, "kind": kind, "shards": {owners[n]: row for n, row in selected.items()},
-                 "targets": {n: dict(targets[n], shard=owners[n]) for n in selected}}
-        restored = restore_artifacts(root, modules, targets, index, selected.keys(), remote, destination, "compiler")
-        if restored != selected.keys():
-            raise ValueError("incomplete report compiler prerequisites")
-        installed.update((n, selected[n]["sha256"]) for n in restored)
+        by_archive = defaultdict(set)
+        for name, row in selected.items():
+            by_archive[row["version"] + "/" + row["asset"]].add(name)
+        for archive, names in by_archive.items():
+            for name in names & installed.keys():
+                for path in lean_artifact_paths(name, modules[name]):
+                    live = destination / path
+                    if host.has_unsafe_parent(destination, path) or live.is_symlink() or (live.exists() and not live.is_file()):
+                        raise ValueError("unsafe local compiler prerequisite: " + str(live))
+                    live.unlink(missing_ok=True)
+                del installed[name]
+            row = selected[min(names)]
+            index = {"schema": SCHEMA, "kind": kind, "shards": {archive: row},
+                     "targets": {n: dict(targets[n], shard=archive) for n in names}}
+            restored = restore_artifacts(root, modules, targets, index, names, remote, destination, "compiler")
+            if restored != names:
+                raise ValueError("incomplete report compiler prerequisites")
+            installed.update(dict.fromkeys(restored, row["sha256"]))
+
 
 
 class PrebuiltMiss(Exception):
@@ -659,6 +679,7 @@ class ReportProgress:
         self.published = self.recovered = self.conflicts = self.input_misses = 0
         self.ready = None
         self.cached_modules = None
+        self.ready_modules = self.unit_inputs = None
         self.last_log = float("-inf")
         self.lock = threading.Lock()
         self.stop = threading.Event()
@@ -681,6 +702,8 @@ class ReportProgress:
                     f"{readiness} | deferred conflicts {self.conflicts} | deferred compiler inputs {self.input_misses}")
             if self.cached_modules is not None:
                 line += f" | confirmed Actions Cache modules {self.cached_modules}/{self.total}"
+            if self.ready_modules is not None:
+                line += f" | reports with complete inputs {self.ready_modules} | compiler modules from unit cache {self.unit_inputs}"
             print(line, flush=True)
             if final and (summary := os.environ.get("GITHUB_STEP_SUMMARY")):
                 with Path(summary).open("a") as out:
@@ -793,7 +816,20 @@ def cache_ready_modules(root, modules, targets, compiler_remote, plan, available
     """Check independently ready inputs before any complete physical report shard is required."""
     def extract(names):
         dependencies = set().union(*(scopes[n] for n in names))
-        install_compilers(root, modules, targets, compiler_remote, available, dependencies, installed)
+        try:
+            install_compilers(root, modules, targets, compiler_remote, available, dependencies, installed)
+        except CompilerCacheMiss as error:
+            missing_key = error.args[0]
+            siblings = [n for n in names if not any(available[d].get("cache_id") == missing_key for d in scopes[n])]
+            print(f"Compiler unit {missing_key} unavailable; deferred {len(names) - len(siblings)} reports.", flush=True)
+            if len(siblings) == len(names):
+                raise
+            for name in list(available):
+                if available[name].get("cache_id") == missing_key:
+                    del available[name]
+            if siblings:
+                extract(siblings)
+            return
         try:
             materialize(root, names, {d for n in names for d in targets[n]["report_inputs"]})
         except PrebuiltMiss:
@@ -887,6 +923,10 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
         if not remaining:
             progress.inventory(ready=0)
             return "complete"
+        if isinstance(compiler_remote, ReportCompilerInputs):
+            with progress.lock:
+                progress.unit_inputs = compiler_remote.unit_count
+                progress.ready_modules = sum(module_scopes[n] <= available.keys() for n in remaining - confirmed)
         cache_pending = False
         with report_cache_batch(plan, targets) as cache:
             if cache:
@@ -913,7 +953,15 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
         until = time.monotonic() + POLL_SECONDS
         for group in ready:
             names = candidates[group]
-            install_compilers(root, modules, targets, compiler_remote, available, scopes[group], installed)
+            if not scopes[group] <= available.keys():
+                continue
+            try:
+                install_compilers(root, modules, targets, compiler_remote, available, scopes[group], installed)
+            except CompilerCacheMiss as error:
+                for name in list(available):
+                    if available[name].get("cache_id") == error.args[0]:
+                        del available[name]
+                continue
             ready_reports = {n for n in names if n in cached and n in module_scopes
                              and cached[n] == tuple(available[d]["sha256"] for d in sorted(module_scopes[n]))}
             ready_reports.update(names & seeded)
@@ -1066,7 +1114,7 @@ def main():
     compiler_plan = read(args.compiler_plan)
     if args.command == "prepare":
         layout = prepare(ROOT, args.source, compiler_plan, args.workers, Remote(ROOT, kind="report"),
-                         int(os.environ["PARENT_RUN"]), int(os.environ["PARENT_ATTEMPT"]), compiler_remote=Remote(ROOT))
+                         int(os.environ["PARENT_RUN"]), int(os.environ["PARENT_ATTEMPT"]), compiler_remote=ReportCompilerInputs(ROOT))
         write(args.output, layout)
         if output := os.environ.get("GITHUB_OUTPUT"):
             matrix = {"include": [{"lane": lane} for lane in range(len(layout["lanes"]))]}
@@ -1079,7 +1127,8 @@ def main():
             parser.error("parent run and attempt must be positive")
         layout = execution.get("layout", execution)
         lanes = execution["lanes"]
-        compiler_remote = Remote(ROOT)
+        compiler_remote = (ReportCompilerInputs(ROOT, execution["unit_inventory"])
+                           if execution.get("unit_inventory") else Remote(ROOT))
         if "layout" in execution:
             if execution["parent"] != {"run": args.parent_run, "attempt": args.parent_attempt}:
                 raise ValueError("report worker assignment belongs to another compiler attempt")
