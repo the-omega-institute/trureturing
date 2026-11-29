@@ -171,7 +171,7 @@ private theorem interval_im_natAbs_le {n m : ℕ} (hm : m ≤ 2 * n) :
   rw [← hcast, ← Nat.cast_pow] at bound
   exact_mod_cast bound
 
-private theorem prefix_ne_zero (n : ℕ) : intervalProduct 0 n ≠ 0 := by
+theorem prefix_ne_zero (n : ℕ) : intervalProduct 0 n ≠ 0 := by
   apply Finset.prod_ne_zero_iff.mpr
   intro k _ hk
   have h := congrArg (fun x : GaussianInt => x.re) hk

@@ -57,12 +57,7 @@ private theorem valuation_gap {p n m : ℕ} (hp : p.Prime) (hn : 1 ≤ n)
       y * (intervalProduct n m).re = w at hcoord
     rw [hy, hw, zero_mul, add_zero] at hcoord
     have hx := (mul_eq_zero.mp hcoord).resolve_right (twoIndexBound p n m hp hn hnm hm).1
-    have hne : intervalProduct 0 n ≠ 0 := by
-      apply Finset.prod_ne_zero_iff.mpr
-      intro k _ hz
-      have h := congrArg (fun z : GaussianInt => z.re) hz
-      norm_num at h
-    exact hne (Zsqrtd.ext (by simpa using hx) (by simpa using hy))
+    exact prefix_ne_zero n (Zsqrtd.ext (by simpa using hx) (by simpa using hy))
   have he : e ≤ padicValNat p d :=
     (padicValNat_dvd_iff_le_of_ne_one hp.ne_one hd).mp (Nat.dvd_gcd he₁ he₂)
   have hnat := (Nat.pow_le_pow_right hp.pos he).trans hb
