@@ -410,7 +410,8 @@ async function moduleCacheEntry(key, digest, file) {
     if (put && await cache.restoreCache([path], key, [], { lookupOnly: true }) !== key) {
       if (await digestFile(file) !== digest) throw new Error('module cache upload checksum mismatch');
       await copyFile(file, path);
-      await cache.saveCache([path], key);
+      const saved = await cache.saveCache([path], key);
+      if (diagnostic && Number.isSafeInteger(saved) && saved > 0) return;
     }
     await rm(path, { force: true });
     if (await cache.restoreCache([path], key, []) !== key) {
