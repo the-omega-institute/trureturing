@@ -82,20 +82,16 @@ jobs:
       COMPILER_RECEIPTS: ${{ inputs.receipts }}
       COMPILER_RECEIPT_DIGEST: ${{ inputs.receipt_digest }}
     steps:
-      - name: Read the verifier from the protected workflow revision
-        if: inputs.kind != 'report'
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.workflow_sha }}
-          sparse-checkout-cone-mode: false
-          sparse-checkout: /.github/scripts/compiler-release-coordinator.py
-          persist-credentials: false
       - name: Verify the dispatching compiler publisher
         if: inputs.kind != 'report'
         env:
           GH_TOKEN: ${{ github.token }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
         run: |
-          cp .github/scripts/compiler-release-coordinator.py "$RUNNER_TEMP/compiler-publisher.py"
+          # Fetch the verifier at the protected workflow's immutable revision, outside the source checkout.
+          curl --fail --silent --show-error --retry 4 --retry-max-time 120 --max-time 30 \
+            "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$WORKFLOW_SHA/.github/scripts/compiler-release-coordinator.py" \
+            --output "$RUNNER_TEMP/compiler-publisher.py"
           python3 -I "$RUNNER_TEMP/compiler-publisher.py" --verify-parent
       - uses: actions/download-artifact@v8
         if: inputs.kind != 'report'
