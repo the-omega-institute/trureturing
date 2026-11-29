@@ -57,7 +57,7 @@ def report_keys(targets):
     return keys
 
 
-def check_inputs(root, source, compiler_plan):
+def check_inputs(root, source, compiler_plan, *, inventory=None):
     if not isinstance(source, str) or not re.fullmatch(r"[0-9a-f]{40}", source) or checkout(root) != source:
         raise ValueError("report checkout differs from its pinned source")
     mathlib, version = publication_mathlib(root)
@@ -65,7 +65,7 @@ def check_inputs(root, source, compiler_plan):
             or compiler_plan.get("source") != source or compiler_plan.get("version") != "lean-modules-" + source
             or compiler_plan.get("mathlib") != mathlib or compiler_plan.get("mathlib_version") != version):
         raise ValueError("compiler plan differs from the report checkout")
-    modules, targets = checkout_targets(root, kind="report")
+    modules, targets = inventory if inventory is not None else checkout_targets(root, kind="report")
     expected = {name: (row.get("compiler_input", row["key"]), row["deps"]) for name, row in targets.items()}
     actual = {name: (row["key"], row["deps"]) for name, row in compiler_plan["targets"].items()}
     if actual != expected:
@@ -208,14 +208,8 @@ def assign_groups(groups, ready, workers):
     return lanes
 
 
-def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_attempt, *, compiler_remote=None):
-    publisher("report")
-    if any(type(value) is not int or value < 1 for value in (parent_run, parent_attempt)):
-        raise ValueError("invalid compiler run or attempt")
-    if not 1 <= workers <= 256:
-        raise ValueError("worker count must be within the Actions matrix limit")
-    _, targets = check_inputs(root, source, compiler_plan)
-    version = remote.version(source)
+def ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, parent_attempt):
+    version = remote.version(compiler_plan["source"])
     filename = OWNER_LAYOUT
     layout = remote.publication_layout(version, filename)
     if layout is None:
@@ -241,6 +235,17 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
         check_layout(layout, compiler_plan, targets)
         if layout.get("layout_kind") != "compiler-owners" or layout["mathlib_version"] != compiler_plan["mathlib_version"]:
             raise ValueError("invalid report owner layout")
+    return layout
+
+
+def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_attempt, *, compiler_remote=None):
+    publisher("report")
+    if any(type(value) is not int or value < 1 for value in (parent_run, parent_attempt)):
+        raise ValueError("invalid compiler run or attempt")
+    if not 1 <= workers <= 256:
+        raise ValueError("worker count must be within the Actions matrix limit")
+    _, targets = check_inputs(root, source, compiler_plan)
+    layout = ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, parent_attempt)
     if compiler_remote is not None:
         available = warm_compilers(compiler_plan, compiler_remote)
         available.update(current_compilers(dict(compiler_plan, source_only=True), compiler_remote))
