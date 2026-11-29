@@ -73,8 +73,11 @@ theorem reciprocal_gram (L a b : ℝ)
   have ha0 : a ≠ 0 := by linarith
   have hb0 : b ≠ 0 := by linarith
   have hw : (Real.sqrt L / a) * (Real.sqrt L / b) * (a * b / L) = 1 := by
-    field_simp [ha0, hb0, hL.ne']
-    nlinarith [Real.sq_sqrt hL.le]
+    calc
+      _ = (Real.sqrt L * Real.sqrt L) / L := by
+        field_simp [ha0, hb0, hL.ne']
+        <;> ring
+      _ = 1 := by rw [Real.mul_self_sqrt hL.le, div_self hL.ne']
   simp only [reflectedVector, inner_smul_real_left, inner_smul_real_right,
     reciprocal_inner L a b hL ha hb haL hbL, smul_smul, ← mul_assoc, hw, one_smul]
 
