@@ -56,6 +56,15 @@ internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefiniti
                     Paragraph(Text("With fourteen chosen slots, there are two missing positions in the inactive double-flip orbits. Even translations move a deficient slice to the origin. In each slice the inactive square caps the eligible opposite points. An exceptional configuration needs the cubic degree bounds at one or two chosen vertices. Their neighbourhoods are removed before applying the remaining slice capacities.")),
                     Paragraph(Text("If both chosen banks are nonempty, the larger uses at least twelve points and the joint weight of the pair is at most forty-four. The budget forces an outside interior of weight thirty adjacent to the smaller endpoint. Two such interiors would occupy at least nine pure transverse patterns through their closed stars. The unique interior needs twenty-seven transverse edges and can receive at most twenty-six.")),
                     Paragraph(Text("If one chosen bank is empty, the two holes bound the other endpoint to at most two opposite points. An interior then exceeds its neighbours' total receiving capacity. For an exposed endpoint, the empty bank forces two adjacent pure fibres. Their transverse squares exclude enough common free positions to leave capacity twenty-three against demand twenty-five."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-eight-pure-no-three-opposite-neighbours"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_three_opposite_neighbours"),
+                H("Three opposite-colour pure edges cannot share an occupied centre"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("If three transverse flips lead to pure fibres of the other colour, every opposite-parity vertex of the centre's own colour has at least two free neighbours at the centre. Two distinct opposite vertices cannot share that pair, because the four vertices would form a square.")),
+                    Paragraph(Text("Two closed stars of outside pure interior fibres cannot fit alongside the centre and its three leaves in the eight pure fibres. The remaining capacity therefore requires the centre and the three leaves to carry joint weight at least 102. The bound of thirteen chosen slots on each edge and the distinct-pair bound at the centre give a strictly smaller total."))),
                 DescribeRole.Theorem)),
         []));
 }
