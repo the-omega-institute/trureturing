@@ -32,7 +32,12 @@ jobs:
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-24.04-arm
+    concurrency:
+      group: release-deployment-${{ github.run_id }}-${{ github.run_attempt }}
+      cancel-in-progress: false
+      queue: max
     permissions:
+      deployments: write
       actions: read
       contents: read
     outputs:
@@ -42,7 +47,9 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
-          sparse-checkout: /.github/actions/lean-cache-shards/pin-source.py
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/release-deployment.cjs
           persist-credentials: false
       - name: Pin the published report source
         id: pin
@@ -55,6 +62,13 @@ jobs:
           name: generation-pin-${{ github.run_id }}
           path: ${{ runner.temp }}/pin/source
           if-no-files-found: error
+      - name: Start the release deployment
+        if: steps.pin.outputs.source != '' && steps.pin.outputs.superseded != 'true' && github.repository == 'the-omega-institute/trureturing'
+        uses: actions/github-script@v8
+        env:
+          RELEASE_SOURCE: ${{ steps.pin.outputs.source }}
+        with:
+          script: await require('./.github/scripts/release-deployment.cjs')(github, context, process.env.RELEASE_SOURCE)
 
   build:
     needs: pin
@@ -154,7 +168,9 @@ jobs:
     needs: [pin, build]
     if: needs.build.outputs.existing == ''
     runs-on: ubuntu-24.04-arm
-    environment: truth-release
+    environment:
+      name: truth-release
+      deployment: false
     timeout-minutes: 60
     permissions:
       actions: read

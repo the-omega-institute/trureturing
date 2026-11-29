@@ -1,6 +1,8 @@
 name: Track report publisher deployment
 
 on:
+  schedule:
+    - cron: '2-59/5 * * * *'
   workflow_run:
     workflows: ['Report Release Publish']
     types: [in_progress, completed]
@@ -13,10 +15,12 @@ jobs:
     if: >-
       github.repository == 'the-omega-institute/trureturing' &&
       github.ref == 'refs/heads/dev' && github.ref_protected &&
-      github.event.workflow_run.path == '.github/workflows/report-release-publish.yml' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      (github.event_name == 'schedule' ||
+       (github.event.workflow_run.path == '.github/workflows/report-release-publish.yml' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     concurrency:
-      group: report-deployment-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+      group: report-deployment-observer
+      queue: max
       cancel-in-progress: false
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
@@ -31,9 +35,30 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: /.github/scripts/report-deployment.py
           persist-credentials: false
+      - name: Restore previously observed physical report members
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/report-observer
+          key: report-deployment-members-v1-${{ github.run_id }}
+          restore-keys: report-deployment-members-v1-
       - name: Record the current state of this publisher attempt
         env:
           GH_TOKEN: ${{ github.token }}
+          REPORT_OBSERVER_CACHE: ${{ runner.temp }}/report-observer
           REPORT_RUN: ${{ github.event.workflow_run.id }}
           REPORT_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
-        run: python3 -B .github/scripts/report-deployment.py --run "$REPORT_RUN" --attempt "$REPORT_ATTEMPT"
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            python3 -B .github/scripts/report-deployment.py --active
+          else
+            python3 -B .github/scripts/report-deployment.py --run "$REPORT_RUN" --attempt "$REPORT_ATTEMPT"
+          fi
+      - name: Save newly observed physical report members
+        if: github.event_name == 'schedule' && env.REPORT_OBSERVER_UPDATED == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: ${{ runner.temp }}/report-observer
+          key: report-deployment-members-v1-${{ github.run_id }}
