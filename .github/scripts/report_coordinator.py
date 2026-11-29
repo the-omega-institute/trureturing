@@ -181,7 +181,7 @@ def supervise(dispatch, source, maximum, discover, stage, published):
 def coordinate():
     from report_compiler_units import ReportCompilerInputs
     from report_progress import ROOT, Remote, check_inputs, prepare, publisher, write
-    from report_schedule import compiler_session, read_compiler_plan
+    from report_schedule import compiler_session, current_attempt, read_compiler_plan
     from report_backlog import publication_status
     publisher("report")
     maximum = min(64, common.positive(os.environ["LEAN_REPORT_WORKERS"]))
@@ -201,7 +201,8 @@ def coordinate():
     def discover(free, excluded):
         nonlocal preferred_run, session, plan, inventory, next_session_check
         if time.monotonic() >= next_session_check:
-            observed = compiler_session(source, preferred_run)
+            observed = (session if session and current_attempt(session["run"], session["attempt"])
+                        else compiler_session(source, preferred_run))
             if observed and observed != session:
                 replacement = read_compiler_plan(source, observed)
                 if replacement is not None:

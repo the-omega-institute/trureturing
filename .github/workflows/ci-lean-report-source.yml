@@ -151,6 +151,7 @@ jobs:
           PARENT_RUN: ${{ needs.pin.outputs.parent_run }}
           PARENT_ATTEMPT: ${{ needs.pin.outputs.parent_attempt }}
           LEAN_REPORT_WORKERS: ${{ vars.LEAN_REPORT_WORKERS || '64' }}
+          STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS: '21600'
           STRATALINT_CACHE_WRITES: 'true'
 
   compiler-ready:
