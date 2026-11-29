@@ -13,7 +13,7 @@ internal sealed class SteinbergHomInertiaDocument : IScribeDocumentDefinition
         H("Steinberg Hom kernels with common inertia"),
         Blocks(
             Paragraph(Text(
-                "Let k be a field, J a group, and rho and sigma representations of J on "
+                "Let k be a field, J a monoid, and rho and sigma representations of J on "
                 + "k-vector spaces U and V. Both doubled spaces carry diagonal inertia and "
                 + "lowering monodromy N(x,y)=(y,0). Inertia can be infinite or nonsemisimple. "
                 + "The calculation uses actual inertia intertwiners and requires no averaging.")),
@@ -30,7 +30,7 @@ internal sealed class SteinbergHomInertiaDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text(
                     "K is the submodule of inertia-equivariant maps T:U squared -> V squared "
                     + "satisfying N_V T=T N_U. This is the inertia-fixed kernel of Hom monodromy. "
-                    + "Taking Hom between the individual monodromy kernels gives a different space."))),
+                    + "Taking Hom between the individual monodromy kernels gives a different space in general."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("two-block-kernel-reconstruction"),
                 DeclarationHandle.Create(Prefix + "blockEquiv"),
@@ -49,7 +49,7 @@ internal sealed class SteinbergHomInertiaDocument : IScribeDocumentDefinition
             Paragraph(Text(
                 "Let theta be one automorphism of J, A an invertible linear operator on U, "
                 + "and B any linear endomorphism of V. Assume A rho(g)=rho(theta(g)) A and "
-                + "B sigma(g)=sigma(theta(g)) B for every g. The same theta is essential; "
+                + "B sigma(g)=sigma(theta(g)) B for every g. Both covariance assumptions use the same theta; "
                 + "commutation with individual inertia operators is not assumed. Let c be a unit of k.")),
             Describe.Lean(DescribeId.Create("inertia-frobenius-on-multiplicities"),
                 DeclarationHandle.Create(Prefix + "inertiaFrobenius"),
@@ -128,7 +128,7 @@ internal sealed class SteinbergHomInertiaDocument : IScribeDocumentDefinition
         Eq(C("compose", F.Id("B"), C("apply", F.Id("sigma"), F.Id("g"))),
             C("compose", C("apply", F.Id("sigma"), C("apply", F.Id("theta"), F.Id("g"))), F.Id("B")))));
     private static Formula.BoundVariable[] Base() => [
-        Bv("k", C("Field")), Bv("J", C("Group")),
+        Bv("k", C("Field")), Bv("J", C("Monoid")),
         Bv("U", C("VectorSpace", F.Id("k"))), Bv("V", C("VectorSpace", F.Id("k"))),
         Bv("rho", C("Representation", F.Id("k"), F.Id("J"), F.Id("U"))),
         Bv("sigma", C("Representation", F.Id("k"), F.Id("J"), F.Id("V"))) ];

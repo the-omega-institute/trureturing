@@ -31,7 +31,7 @@ def rejected : Realization signature.{u} :=
 abbrev arena : Arena where
   signature := signature.{u}
   Law R := ∀ {k : Type u} {J : Type v} {U : Type w} {V : Type z}
-    [field : Field k] [Group J] [AddCommGroup U] [Module k U]
+    [field : Field k] [Monoid J] [AddCommGroup U] [Module k U]
     [AddCommGroup V] [Module k V]
     (ρ : Representation k J U) (σ : Representation k J V)
     (θ : J ≃* J) (A : U ≃ₗ[k] U) (B : Module.End k V)

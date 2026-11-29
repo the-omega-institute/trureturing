@@ -21,7 +21,7 @@ noncomputable section
 
 open Representation
 
-variable {k J U V : Type*} [Field k] [Group J]
+variable {k J U V : Type*} [Field k] [Monoid J]
   [AddCommGroup U] [Module k U] [AddCommGroup V] [Module k V]
   (ρ : Representation k J U) (σ : Representation k J V)
 
