@@ -25,7 +25,7 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open D5.S3.QuadraticForms.EvolutionAlgebras.DerivationAnnihilatorObstruction.Annihilator
-  (square)
+  (product_mem_square square)
 open scoped BigOperators Cardinal
 
 namespace D5.S3.QuadraticForms.EvolutionAlgebras.UncountableRankOneEnvelope
@@ -111,7 +111,7 @@ private theorem left_multiplication_rank_le_one (x : A) :
   rw [← square_rank]
   apply Submodule.rank_mono
   rintro _ ⟨y, rfl⟩
-  exact Submodule.subset_span ⟨x, y, rfl⟩
+  exact product_mem_square multiplication x y
 
 private theorem sequences_uncountable : Uncountable Sequences := by
   apply not_countable_iff.mp
