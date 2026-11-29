@@ -57,7 +57,9 @@ internal sealed class CyclicPortTwoSampleRefutationDocument : IScribeDocumentDef
                 "Indeed, writing F for the resolvent trace and S for the known trace, the two equations have coefficients g(t)=t-1/F(t). For a less than b, their coefficient difference is (b-a) times the sum of u_i v_j over unequal i,j, divided by the product of the two reciprocal sums, where u_i=1/(a+x_i) and v_i=1/(b+x_i). Every term is positive. " +
                 "The counterexample concerns arbitrary probe weights, which are not the unit counting weights of this ordinary-trace argument.")),
             Paragraph(Text(
-                "For a definite unitary theta lift T, the Gram is T adjoint composed with T in the original Hermitian metrics. A normalized Rallis identity retains its full complex scalar and its twist factor. " +
+                "In Alpoge's definite unitary kernels, New.Kernel.raises bounds a p-adic gauge by max(c,0) times the source gauge; New.Rows.IsModKernelScale controls integrality and the magnitudes of complex conjugates of scaled kernels. " +
+                "For a theta lift T, the Hilbert Gram is T adjoint composed with T in the original Hermitian metrics. New.Data.coe_adjoint_singleLift identifies the adjoint with normalized theta descent, including reciprocal automorphism masses. " +
+                "New.Data.exists_adjoint_singleLift_comp_eq expresses this Gram as (c times twistFactor) times the Rallis operator, with c a nonzero complex number. A positive real normalization needs a separate sign statement. " +
                 "A selected source vector gives a weighted resolvent reading of the theta Gram, while the ordinary resolvent trace sums every orthonormal source direction. Cyclicity of one probe does not make these weights equal. " +
                 "The finite countermodel isolates this distinction; an independent arithmetic spectral construction and an identity controlling its limit remain additional obligations.")))));
 }
