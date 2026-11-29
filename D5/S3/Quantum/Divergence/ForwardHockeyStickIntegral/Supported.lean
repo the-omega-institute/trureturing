@@ -252,21 +252,6 @@ theorem relativeEntropyLoss_eq_integral_helstromGapDensity_of_support
   rw [hinput, houtput, htrace]
   ring
 
-private theorem finiteTraceLog_eq_matrix (ρ σ : DensityState n) :
-    finiteTraceLogRelativeEntropy ρ σ =
-      (CStarMatrix.ofMatrix.symm ρ.1 *
-        (CFC.log (CStarMatrix.ofMatrix.symm ρ.1) -
-          CFC.log (CStarMatrix.ofMatrix.symm σ.1))).trace.re := by
-  have mapLog (τ : DensityState n) :
-      CStarMatrix.ofMatrix (CFC.log (CStarMatrix.ofMatrix.symm τ.1)) = CFC.log τ.1 := by
-    have h := (density_posSemidef τ).isHermitian.isSelfAdjoint
-    exact StarAlgHomClass.map_cfc CStarMatrix.ofMatrixStarAlgEquiv Real.log _
-      ((CStarMatrix.ofMatrix.symm τ.1).finite_real_spectrum.continuousOn _)
-      CStarMatrix.ofMatrixL.continuous h h
-  unfold finiteTraceLogRelativeEntropy
-  rw [← mapLog ρ, ← mapLog σ]
-  rfl
-
 /-- For a quantum channel, input support inclusion suffices for the integral
 of the entropy loss on the finite branches of support-aware relative entropy. -/
 theorem integral_forwardProfile_loss_channel (Φ : QuantumChannel n k) (ρ σ : DensityState n)
@@ -301,7 +286,19 @@ theorem integral_forwardProfile_loss_channel (Φ : QuantumChannel n k) (ρ σ : 
       CStarMatrix.ofMatrix.symm ρ.1 *ᵥ v = 0 := fun _ hv => hs hv
   have hout' : ∀ v, T (CStarMatrix.ofMatrix.symm σ.1) *ᵥ v = 0 →
       T (CStarMatrix.ofMatrix.symm ρ.1) *ᵥ v = 0 := fun _ hv => hout hv
-  rw [finiteTraceLog_eq_matrix, finiteTraceLog_eq_matrix (Φ.mapState ρ)]
+  have hlog :
+      (∀ τ : DensityState n,
+        CStarMatrix.ofMatrix (CFC.log (CStarMatrix.ofMatrix.symm τ.1)) = CFC.log τ.1) ∧
+      (∀ τ : DensityState k,
+        CStarMatrix.ofMatrix (CFC.log (CStarMatrix.ofMatrix.symm τ.1)) = CFC.log τ.1) := by
+    constructor <;> intro τ
+    all_goals
+      have ht := (density_posSemidef τ).isHermitian.isSelfAdjoint
+      exact StarAlgHomClass.map_cfc CStarMatrix.ofMatrixStarAlgEquiv Real.log _
+        ((CStarMatrix.ofMatrix.symm τ.1).finite_real_spectrum.continuousOn _)
+        CStarMatrix.ofMatrixL.continuous ht ht
+  unfold finiteTraceLogRelativeEntropy
+  rw [← hlog.1 ρ, ← hlog.1 σ, ← hlog.2 (Φ.mapState ρ), ← hlog.2 (Φ.mapState σ)]
   let E := forwardProfile (density_posSemidef ρ).isHermitian (density_posSemidef σ).isHermitian
   let F := forwardProfile (density_posSemidef (Φ.mapState ρ)).isHermitian
     (density_posSemidef (Φ.mapState σ)).isHermitian

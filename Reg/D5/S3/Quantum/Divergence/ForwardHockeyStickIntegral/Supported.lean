@@ -89,8 +89,8 @@ private theorem lossDependence : ObservationalDependence lossSignature lossActua
 
 abbrev positiveArena : Arena where
   signature := lossSignature
-  Law L := ∀ {n : Type u} [Fintype n] [DecidableEq n]
-    {k : Type v} [Fintype k] [DecidableEq k]
+  Law L := ∀ {n : Type u} {k : Type v} [Fintype n] [DecidableEq n]
+    [Fintype k] [DecidableEq k]
     (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
     (_ : ∀ X, X.PosSemidef → (T X).PosSemidef)
     (_ : ∀ X, (T X).trace = X.trace) {A B : Matrix n n ℂ}
@@ -114,9 +114,9 @@ private theorem positiveRejected : ¬ positiveArena.{u,v}.Law oneLoss := by
   have htr (X : Matrix n n ℂ) : (T X).trace = X.trace :=
     _root_.D5.S3.Quantum.Divergence.ConditionalHockeyStickOrthogonalReduction.trace_reindex e.symm X
   have hz : (0 : Matrix n n ℂ).PosSemidef := Matrix.PosSemidef.zero
-  have he := (@h n _ _ k _ _ T hpos htr 0 0 hz hz (fun _ => id) (fun _ => id)).2
-  have hh :=
-    (relativeEntropyLoss_eq_integral_helstromGapDensity_of_support T hpos htr hz hz (fun _ => id) (fun _ => id)).2
+  have he := (@h n k _ _ _ _ T hpos htr 0 0 hz hz (fun _ => id) (fun _ => id)).2
+  have hh := (relativeEntropyLoss_eq_integral_helstromGapDensity_of_support
+    T hpos htr hz hz (fun _ => id) (fun _ => id)).2
   have hc := he.trans hh.symm
   change (1 : ℝ) = (0 * (CFC.log 0 - CFC.log 0) : Matrix n n ℂ).trace.re -
     (T 0 * (CFC.log (T 0) - CFC.log (T 0))).trace.re at hc
@@ -126,15 +126,16 @@ def positiveFamily : Registration positiveArena.{u,v}
     (type_of% @relativeEntropyLoss_eq_integral_helstromGapDensity_of_support.{u,v}) where
   actual := lossActual
   bridge := Iff.rfl
-  variation := ⟨@relativeEntropyLoss_eq_integral_helstromGapDensity_of_support, oneLoss, positiveRejected⟩
+  variation :=
+    ⟨@relativeEntropyLoss_eq_integral_helstromGapDensity_of_support, oneLoss, positiveRejected⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     positiveArena.Law lossActual oneLoss positiveRejected
   dependence := lossDependence
 
 abbrev channelArena : Arena where
   signature := lossSignature
-  Law L := ∀ {n : Type u} [Fintype n] [DecidableEq n]
-    {k : Type v} [Fintype k] [DecidableEq k]
+  Law L := ∀ {n : Type u} {k : Type v} [Fintype n] [DecidableEq n]
+    [Fintype k] [DecidableEq k]
     (Φ : QuantumChannel n k) (ρ σ : DensityState n) (_ : SupportContained ρ σ),
     let E := forwardProfile (density_posSemidef ρ).isHermitian (density_posSemidef σ).isHermitian
     let F := forwardProfile (density_posSemidef (Φ.mapState ρ)).isHermitian
@@ -151,13 +152,19 @@ private theorem channelRejected : ¬ channelArena.{u,v}.Law oneLoss := by
   let K : Unit → Matrix k n ℂ := fun _ => fun _ _ => 1
   obtain ⟨Φ, _⟩ :=
     _root_.D5.S3.Quantum.Foundation.FiniteKrausChannel.finite_kraus_quantum_channel K (by
+      rw [Finset.univ_unique, Finset.sum_singleton]
       ext i j
       have hij : i = j := Subsingleton.elim _ _
       subst j
-      simp [K, Matrix.mul_apply, n, k])
-  let ρ : DensityState n := ⟨1, zero_le_one, by simp [Matrix.trace_one, n]⟩
+      rw [Matrix.mul_apply, Finset.univ_unique, Finset.sum_singleton]
+      rw [Matrix.one_apply_eq]
+      change star (1 : ℂ) * 1 = 1
+      simp)
+  let ρ : DensityState n := ⟨1, zero_le_one, by
+    change Matrix.trace (1 : Matrix n n ℂ) = 1
+    simp [Matrix.trace_one, n]⟩
   have hs := supportContained_refl ρ
-  have he := (@h n _ _ k _ _ Φ ρ ρ hs).2
+  have he := (@h n k _ _ _ _ Φ ρ ρ hs).2
   have hh := (integral_forwardProfile_loss_channel Φ ρ ρ hs).2
   have hc := he.trans hh.symm
   change (1 : ℝ) = finiteTraceLogRelativeEntropy ρ ρ -
