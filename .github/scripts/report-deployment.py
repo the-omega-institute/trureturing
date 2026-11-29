@@ -85,7 +85,8 @@ def reconcile(run, attempt):
             return None
         deployment = api("deployments", body=dict(ref=sha, task=TASK, environment=ENVIRONMENT,
                                                    description=NAME, auto_merge=False, required_contexts=[],
-                                                   payload=payload, production_environment=False))
+                                                   payload=payload, production_environment=False,
+                                                   transient_environment=True))
     if (deployment["sha"] != sha or deployment["task"] != TASK or deployment["environment"] != ENVIRONMENT
             or deployment["payload"] != payload or type(deployment["id"]) is not int):
         raise ValueError("unexpected report deployment identity")
@@ -105,7 +106,10 @@ def reconcile(run, attempt):
         description = f"{NAME} finished ({conclusion})"
     else:
         state, description = "in_progress", f"{NAME} in progress"
-    if not latest or (latest[0]["state"] != state and latest[0]["state"] not in TERMINAL):
+    prior = latest[0]["state"] if latest else None
+    # A successful native deployment can mark an older activation inactive.
+    # The publisher attempt owns its final outcome.
+    if prior != state and (prior not in TERMINAL or (prior == "inactive" and row["status"] == "completed")):
         url = f"https://github.com/{REPOSITORY}/actions/runs/{run}/attempts/{attempt}"
         api(statuses, body=dict(state=state, description=description, log_url=url,
                                 environment_url=url, auto_inactive=False))

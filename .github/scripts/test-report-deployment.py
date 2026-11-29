@@ -38,6 +38,7 @@ class DeploymentTests(unittest.TestCase):
             identifier = len(self.deployments) + 1
             self.assertEqual(body["auto_merge"], False)
             self.assertEqual(body["required_contexts"], [])
+            self.assertTrue(body["transient_environment"])
             row = dict(body, id=identifier, sha=body["ref"])
             self.deployments.append(row)
             self.states[identifier] = []
@@ -77,6 +78,14 @@ class DeploymentTests(unittest.TestCase):
             key = self.reconcile()
             self.assertEqual([s["state"] for s in self.states[key]], [expected])
         self.assertEqual(len(self.deployments), 3)
+
+    def test_native_promotion_cannot_hide_the_outcome_of_an_older_activation(self):
+        key = self.reconcile()
+        self.states[key].insert(0, {"state": "inactive"})
+        self.row.update(status="completed", conclusion="success")
+        self.reconcile()
+        self.reconcile()
+        self.assertEqual([s["state"] for s in self.states[key]], ["success", "inactive", "in_progress"])
 
     def test_cancelled_pending_skips_and_unauthorized_manual_runs_create_no_record(self):
         self.row.update(status="completed", conclusion="cancelled")
