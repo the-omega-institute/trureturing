@@ -34,13 +34,16 @@ internal sealed class CompatibleCollectionsDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
             Node("question-one", "result", "Uniform polynomial growth", Result(),
                 "Every singleton fort collection is compatible. For any polynomial of degree at most d, choose a natural C above the sum of the absolute coefficients. Its values at natural orders n are at most C times (n + 1) to the power d, which is itself a polynomial. The seventh power of this bound after adding one is eventually smaller than two to the power n. For orders bounded by N, counting all nonempty subcollections supplies the uniform constant 2^(2^N − 1) − 1. The classification concerns arbitrary forts. The Hicks et al. question concerns minimal forts.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source))),
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("abiad-ghasemi-nezhad-2026-compatible-fort-collections"),
+                    ResolutionKind.Proved))),
         []));
 
     private static DocumentBlock Node(string id, string name, string title, Formula formula, string text,
-        DescribeRole role, AssessedProvenance provenance) =>
+        DescribeRole role, AssessedProvenance provenance, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + name), H(title),
-            StatementSource.FromAuthor(Disp(formula)), provenance, Blocks(Paragraph(Text(text))), role);
+            StatementSource.FromAuthor(Disp(formula)), provenance, Blocks(Paragraph(Text(text))), role, resolution);
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);

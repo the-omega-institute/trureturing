@@ -88,6 +88,10 @@ $$\forall I \in Type,\; \forall W \in (I \to Type),\; [\forall (i : I), \operato
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Forts/CompatibleCollections.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/abiad-ghasemi-nezhad-2026-compatible-fort-collections` (proved) by `D5/S3/Combinatorics/Graph/Forts/CompatibleCollections.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"abiad-ghasemi-nezhad-2026-compatible-fort-collections","declaration_gid":"D5/S3/Combinatorics/Graph/Forts/CompatibleCollections.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Aida Abiad and Sina Ghasemi Nezhad (2026). *Fort Abundance in Zero Forcing*. URL: <https://arxiv.org/abs/2609.11754v1>.
