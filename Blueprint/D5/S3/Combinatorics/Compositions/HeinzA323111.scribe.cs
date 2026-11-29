@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Compositions;
 
@@ -25,7 +26,7 @@ internal sealed class HeinzA323111Document : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("heinz-a323111-result"),
                 DeclarationHandle.Create(Owner + "result"),
                 H("The normalized count tends to one"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(LimitFormula()),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("The real ratio 8a(n)/(n·2ⁿ) tends to 1 as n tends to infinity.")),
@@ -45,4 +46,22 @@ internal sealed class HeinzA323111Document : IScribeDocumentDefinition
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("oeis-a323111-half-total-composition-range"), ResolutionKind.Proved)))));
+
+    private static Formula LimitFormula()
+    {
+        var n = F.Id("n");
+        var naturals = Seq(Mathbb, Grp(F.Id("N")));
+        var reals = Seq(Mathbb, Grp(F.Id("R")));
+        var numerator = Multiply(D(8), Cast(Call("count", n), reals));
+        var denominator = Multiply(Cast(n, reals), new Formula.Power(D(2), n));
+        var sequence = Seq(Open, F.Id("fun"), Sp, Cast(n, naturals), Sp, Mapsto, Sp,
+            new Formula.Fraction(numerator, denominator), Close);
+        return Disp(Call("Tendsto", sequence, F.Id("atTop"), Call("nhds", D(1))));
+    }
+
+    private static Formula Cast(Formula term, Formula type) => Seq(Open, term, Colon, Sp, type, Close);
+    private static Formula Multiply(Formula a, Formula b) =>
+        new Formula.Binary(a, FormulaBinaryOperator.Multiply, b);
+    private static Formula Call(string name, params Formula[] arguments) =>
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);
 }
