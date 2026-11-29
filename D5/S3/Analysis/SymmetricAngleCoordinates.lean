@@ -6,7 +6,6 @@
    utility: none
    digest: Symmetric angle coordinates and the difference of squares of their tangent derivatives. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -16,8 +15,6 @@ import Mathlib.Tactic.Ring
 
 Symmetric angle coordinates and the difference of squares of their tangent
 derivatives. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

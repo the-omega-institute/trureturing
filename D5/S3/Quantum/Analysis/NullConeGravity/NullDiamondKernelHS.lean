@@ -6,14 +6,11 @@
    utility: none
    digest: Square-integrable kernels induce Hilbert–Schmidt operators on complex L². -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Analysis.NullConeGravity.QuarterPowerSqrtHilbertSchmidt
 import D5.S3.Quantum.Analysis.TraceClass.HilbertSchmidt
 import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Prod
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

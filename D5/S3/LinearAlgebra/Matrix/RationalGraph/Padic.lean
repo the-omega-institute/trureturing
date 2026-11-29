@@ -6,7 +6,6 @@
    utility: none
    digest: Prime-power matrix congruences over the p-adic integers -/
 
-import OmegaBuild.Commands
 import Mathlib.NumberTheory.Padics.RingHoms
 import D5.S3.LinearAlgebra.Matrix.RationalGraph.CRT
 
@@ -19,8 +18,6 @@ index with the corresponding integer index. If the congruence modulo `p ^ l`
 comes from clearing a denominator `p ^ l * c` with `p ∤ c`, membership is
 equivalent to integrality of the original rational matrix product over `ℤ_[p]`.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

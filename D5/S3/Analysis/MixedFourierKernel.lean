@@ -6,7 +6,6 @@
    utility: none
    digest: A mixed-sign Fourier transform of an integrable two-variable kernel under Schwartz test pairings. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.MeasureTheory.Integral.Prod
 
@@ -16,8 +15,6 @@ Omega original.
 A mixed-sign Fourier transform of an integrable two-variable kernel under
 Schwartz test pairings.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -8,14 +8,11 @@
 
 module
 
-public import OmegaBuild.Commands
 
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.SetTheory.Cardinal.Finite
-
-compile_only_with_mathlib
 
 /-!
 # Exact neighborhoods in dependent directed compositions

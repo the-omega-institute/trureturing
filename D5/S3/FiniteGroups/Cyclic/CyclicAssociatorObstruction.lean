@@ -8,7 +8,6 @@
 
 import D5.S3.FiniteGroups.Cyclic.CyclicCarryThreeCocycle
 import Mathlib.GroupTheory.OrderOfElement
-import OmegaBuild.Commands
 
 /-!
 For trivial multiplicative coefficients, evaluation on the cyclic generator
@@ -29,8 +28,6 @@ Application requires the actual ambient associator's pullback to the
 generator to be cohomologous to that representative, with the comparison
 of the twisted spectrum and cyclic class supplied by the orbifold theory.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

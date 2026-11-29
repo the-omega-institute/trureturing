@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Order.Interval.Finset.Nat
@@ -26,8 +25,6 @@ endpoints. The reconstruction argument extends the extremal and residual method
 of Hegyvári, Pach and Tang, Proposition 4.1, to nonnegative weakly increasing real
 lists. No computational complexity statement is made.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

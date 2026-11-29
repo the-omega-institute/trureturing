@@ -6,15 +6,12 @@
    utility: none
    digest: Stationary laws and uniqueness for finite harmonic kernels with reversal. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Logic.Relation
 import Mathlib.Tactic.FieldSimp
 
 /-! Stationary laws and uniqueness for finite harmonic kernels with reversal. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

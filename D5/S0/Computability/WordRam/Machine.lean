@@ -5,10 +5,7 @@
    anchors: []
    utility: none
    digest: Intrinsic bounded-word RAM instructions, states and execution. -/
-import OmegaBuild.Commands
 import Mathlib.Data.List.Basic
-compile_only_with_mathlib
-
 /-!
 Source: lax-archive/lax-submissions, word-ram, commit
 92ae2d6275d09b856c02d6f851755590fdcb30ed, concepts/Lax13/Ram.lean.

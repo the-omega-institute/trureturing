@@ -20,6 +20,8 @@ internal sealed class C48VacuumWordTraceDocument : IScribeDocumentDefinition
             DescribeDeclaration("descendant", "Virasoro word on a state",
                 "Each integer entry r contributes the Virasoro mode L_{−r} in the ordered product applied to the given state x. The empty list gives x.",
                 DescribeRole.Definition),
+            DescribeDeclaration("vacuum_mode_apply", "Modes of the vacuum field",
+                "The jth mode of the vacuum field acts on every state as the identity if j=−1 and as zero otherwise."),
             DescribeDeclaration("descendant_vacuum_eq_word", "Vacuum specialization",
                 "Taking x to be the vacuum gives the vacuum word of C48VacuumWard by recursion on the list."),
             DescribeDeclaration("descendantLevel", "Descendant level",

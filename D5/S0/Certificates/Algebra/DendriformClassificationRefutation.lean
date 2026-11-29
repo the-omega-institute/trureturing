@@ -17,15 +17,12 @@ result
   Direct frozen dependencies: none.
 -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.CharP.Basic
 import Mathlib.Algebra.Module.Prod
 import Mathlib.LinearAlgebra.BilinearMap
 import Mathlib.Tactic.Ring
 
 /-! The two small-characteristic classification tables in Rakhimov and Bekbaev. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

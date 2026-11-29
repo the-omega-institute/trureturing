@@ -6,7 +6,6 @@
    utility: none
    digest: Open cubical boxes and the mod-two boundary of an axis-aligned rectangle. -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Data.ZMod.Basic
@@ -16,8 +15,6 @@ import Mathlib.Data.ZMod.Basic
 Open cubical boxes and the mod-two boundary of an axis-aligned rectangle.
 A ray of links tests the parity of a projected plaquette fiber.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

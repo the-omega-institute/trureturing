@@ -6,7 +6,6 @@
    utility: none
    digest: The radial logarithmic form decomposes into the distance, logarithmic tail and oriented sign pairings. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.FourierTestSeparation
 import D5.S3.Analysis.LogarithmicFourierTail
 import D5.S3.Analysis.SignedRadialPairing
@@ -23,8 +22,6 @@ The radial logarithmic form decomposes into the distance, logarithmic tail and
 oriented sign pairings. This calculation uses the Fourier convention with
 frequency parameter ξ and angular frequency 2πξ.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

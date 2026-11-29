@@ -9,7 +9,6 @@
 import D5.S3.Quantum.Semigroups.TwistedTwoModeOUComparison
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Fin.Rev
-import OmegaBuild.Commands
 
 /-!
 # Unequal-temperature rank-one coherence for two CAR modes
@@ -21,8 +20,6 @@ edge from both holes to the first hole. The rank-one state below exceeds
 both single-mode optima at these parameters, ruling out a best-single-mode
 extension of the equal-temperature formula.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

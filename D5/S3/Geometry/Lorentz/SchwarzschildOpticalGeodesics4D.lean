@@ -6,7 +6,6 @@
    utility: none
    digest: Exact Schwarzschild photon sphere, shadow, ISCO, redshift, and weak-field deflection. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -20,8 +19,6 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

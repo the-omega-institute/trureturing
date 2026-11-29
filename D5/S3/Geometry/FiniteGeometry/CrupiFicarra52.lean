@@ -10,9 +10,6 @@ import Mathlib.Combinatorics.Configuration
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
 import D5.S3.Geometry.FiniteGeometry.AffinePlaneLines
 
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /- proof_shape: result: content
    admission_basis: open-problem-resolution (#34623)

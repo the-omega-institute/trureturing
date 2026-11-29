@@ -6,7 +6,6 @@
    utility: none
    digest: Surjectivity of the exterior-square homomorphism follows by lifting pairs of reflections to products of unitary skew forms. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Orthogonality.SpinCovers.SU4SO6Cover
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
@@ -16,8 +15,6 @@ import Mathlib.Tactic.LinearCombination
 
 Surjectivity of the exterior-square homomorphism follows by lifting pairs of
 reflections to products of unitary skew forms. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

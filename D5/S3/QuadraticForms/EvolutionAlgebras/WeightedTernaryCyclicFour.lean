@@ -9,7 +9,6 @@
 import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
-import OmegaBuild.Commands
 
 /-!
 # A nonsplit cyclic-four ternary evolution algebra
@@ -18,8 +17,6 @@ The two directed edges on the core vertices have weights 1 and −1.
 The signed simultaneous swap generates all automorphisms over a field of
 characteristic different from two.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 
