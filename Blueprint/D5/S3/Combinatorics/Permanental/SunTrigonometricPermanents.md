@@ -56,7 +56,7 @@ $$\forall n \in \mathbb{N},\; 1 < n \Rightarrow \left(Odd\left(n\right) \Rightar
 
 *Commentary.*
 
-The signed-cycle expansion cancels noninjective row assignments in pairs. Character orthogonality computes the integral cycle sums and compares them with the constant rows of column augmentations. The first-column products give exactly the two normalization factors. The augmentations are the positive column indices, which gives the square of the factorial of their number. For odd composite n, the factorial square is divisible by n as shown in result. The congruence for T then gives Conjecture 4.7(i).
+PermanentCycles groups columns into all permutation cycles, including singletons. The signed sum cancels noninjective row assignments in pairs. OddCyclicPermanent pairs opposite coefficients and characters at order 2m + 1. For inversion-invariant integral columns, character orthogonality gives integral cycle sums, each congruent to m times the corresponding augmentation product modulo 2m + 1. OddCyclicTrigColumns proves inversion invariance and augmentation k for the sine and tangent columns at positive index k. Character evaluation times the first-column entry recovers the trigonometric matrix entry. OddCyclicTrigProducts uses primitive roots and the double-angle identity to compute the first-column products as √n/2^m and √n, respectively. The constant-row augmentation permanent is m! times the product of the positive indices, hence (m!)². For odd composite n, the factorial square is divisible by n as shown in result. The congruence for T then gives Conjecture 4.7(i).
 
 **Theorem 1.5 (result).**
 
