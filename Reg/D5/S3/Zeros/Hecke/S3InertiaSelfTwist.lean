@@ -19,7 +19,7 @@ universe u
 
 abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature Unit
-    (fun _ => ℚ[X]) (fun _ => ℚ[X] → Prop)
+    (fun _ => Polynomial ℚ) (fun _ => Polynomial ℚ → Prop)
 
 def actual : Realization signature :=
   realize signature (fun _ _ p q => p = q) (fun e => nomatch e)
@@ -43,9 +43,9 @@ private theorem rejected_law : ¬ arena.{u}.Law rejected := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
-  refine ⟨(), (0 : ℚ[X]), (1 : ℚ[X]), ?_⟩
+  refine ⟨(), (0 : Polynomial ℚ), (1 : Polynomial ℚ), ?_⟩
   intro he
-  have hf : (1 : ℚ[X]) = 0 := Eq.mp (congrFun he 0) rfl
+  have hf : (1 : Polynomial ℚ) = 0 := Eq.mp (congrFun he 0) rfl
   exact one_ne_zero hf
 
 def source_registration : Registration arena.{u}
