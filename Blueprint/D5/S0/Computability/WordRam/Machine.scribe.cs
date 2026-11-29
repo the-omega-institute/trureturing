@@ -22,7 +22,7 @@ internal sealed class WordRamMachineDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S0/Computability/WordRam/Machine.State"),
                 H("States"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text(
-                    "A state records a natural program counter, a memory function from naturals to naturals, the unread input tape and the written output tape. The initial memory is zero. Physical addresses are reduced when used."))), DescribeRole.Definition),
+                    "A state records a natural program counter, a memory function from naturals to naturals, the unread input tape and the written output tape. The initial memory is zero. Memory addresses are reduced when used."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("word-ram-setcell"),
                 DeclarationHandle.Create("D5/S0/Computability/WordRam/Machine.setCell"),
                 H("Word updates"), StatementSource.WithoutFormula(),
@@ -32,7 +32,7 @@ internal sealed class WordRamMachineDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S0/Computability/WordRam/Machine.effect"),
                 H("One instruction"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source), Blocks(Paragraph(Text(
-                    "The instruction effect produces an optional successor state. Produced values are reduced modulo two to the word length. Subtraction is truncated at zero and division by zero is zero. Halt and a read from an empty tape have no successor."))), DescribeRole.Definition),
+                    "The instruction effect produces an optional successor state. Produced memory and output values are reduced modulo two to the word length. Subtraction is truncated at zero and division by zero is zero. Halt and a read from an empty tape have no successor."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("word-ram-step"),
                 DeclarationHandle.Create("D5/S0/Computability/WordRam/Machine.step"),
                 H("Fetch and execute"), StatementSource.WithoutFormula(),

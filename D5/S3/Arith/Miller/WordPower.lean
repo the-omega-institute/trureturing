@@ -6,7 +6,6 @@
    utility: none
    digest: Exact framed execution of binary modular powering on the word RAM. -/
 import D5.S0.Computability.WordRam.Machine
-import Mathlib.Data.List.Basic
 import Mathlib.Data.List.Count
 import Mathlib.Data.Nat.Size
 import Mathlib.Data.Nat.Bitwise
@@ -24,8 +23,6 @@ Source and license mapping: Library/Computability/lax2026wordram.md.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-
-
 
 namespace D5.S3.Arith.Miller.WordPower
 
@@ -52,7 +49,7 @@ def Frame (s f : State) : Prop :=
 private theorem run_add (w : ℕ) (p : Program) (a b : ℕ) (s : State) :
     run w p (a + b) s = (run w p a s).bind (run w p b) := by
   induction a generalizing s with
-  | zero => rfl
+  | zero => simp [run]
   | succ a ih => simp only [Nat.succ_add, run, ih, Option.bind_assoc]
 
 private theorem round (prefix tail : Program) (hp : prefix.length = 7) (w n e y x : ℕ) (s : State) (b : Bool)
@@ -149,10 +146,9 @@ theorem block_runs (prefix tail : Program) (hp : prefix.length = 7) (w n e y x :
     have := Nat.lt_size.mpr (show 2 ^ 1 ≤ n by simpa using hn)
     omega
   have haddr : 8 ≤ 2 ^ w := by
-    have : 4 ≤ w := by omega
-    have := Nat.pow_le_pow_right (n := 2) (by omega : 1 ≤ 2) this
-    norm_num at this ⊢
-    omega
+    have hw4 : 4 ≤ w := by omega
+    have hpow : 2 ^ 4 ≤ 2 ^ w := Nat.pow_le_pow_right (by decide) hw4
+    exact (by decide : 8 ≤ 2 ^ 4).trans hpow
   have hwidth : n * n ≤ 2 ^ w := by
     calc
       n * n ≤ 2 ^ n.size * 2 ^ n.size := Nat.mul_le_mul

@@ -52,7 +52,7 @@ internal sealed class WordPowerDocument : IScribeDocumentDefinition
                         "below n squared, which fits in the chosen word. The quotient times " +
                         "the modulus is at most the original product, so the three-instruction " +
                         "remainder operation is exact. The final zero-exponent jump costs one " +
-                        "instruction. The continuation is not executed during this interval.")),
+                        "instruction. The final state is poised at the continuation address.")),
                     Paragraph(Text(
                         "This is an unconditional machine execution theorem for the modular-power " +
                         "block. It supplies neither the remaining Miller residue scan and base loop " +
