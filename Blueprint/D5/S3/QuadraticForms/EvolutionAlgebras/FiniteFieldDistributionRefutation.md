@@ -24,6 +24,10 @@ $$\neg \operatorname{claim}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldDistributionRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kmv-conjecture-2-finite-field-distribution` (refuted) by `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldDistributionRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kmv-conjecture-2-finite-field-distribution","declaration_gid":"D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldDistributionRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.
@@ -36,7 +40,7 @@ In characteristic two, coordinatewise squaring is additive. So the sum of two di
 
 At dimension three and count two, the uniform matrix mass is zero at every positive power of two. A five-cycle in the seven-letter permutation space has exactly two fixed letters, so the target mass is positive. Half that mass is a positive tolerance violated at an order exceeding each proposed threshold.
 
-The refutation concerns the first finite-field consequence on page 27. The generic rational Galois-group assertion and the separately printed zero-count formula have distinct proof obligations.
+The refutation concerns the fixed-dimension distribution over all sufficiently large prime powers. The generic rational Galois-group assertion, prime-only and odd-characteristic limits, and the separately printed zero-count formula have distinct proof obligations.
 
 ## References
 
