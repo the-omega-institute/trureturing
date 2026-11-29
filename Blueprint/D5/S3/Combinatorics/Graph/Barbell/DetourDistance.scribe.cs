@@ -43,7 +43,13 @@ internal sealed class DetourDistanceDocument : IScribeDocumentDefinition
                         + "the endpoint exclusions and midpoint closure. Every admissible extension "
                         + "lifts while keeping the selected representatives. This identifies the "
                         + "two sets of maximal orders. The whole bridge supplies a candidate and "
-                        + "the arithmetic minimum is attained."))),
+                        + "the arithmetic minimum is attained.")),
+                    Paragraph(DefinitionDsl.Text(
+                        "To classify bridge sets with at least two points, shift their indices by one "
+                        + "and apply the lollipop progression lemma with path length L+1 and auxiliary "
+                        + "clique parameter L+2. The shift preserves cardinality and midpoint closure. "
+                        + "Every shifted index is at most L+1, which rules out a mixed collision. "
+                        + "Subtract one from the resulting start to recover the bridge progression."))),
                 DescribeRole.Theorem))));
     }
 

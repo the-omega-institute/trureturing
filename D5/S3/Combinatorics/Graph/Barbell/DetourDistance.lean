@@ -10,12 +10,13 @@
    proof_shape: native path attainment, odd-gap classification, and maximality transport
    escape_witness: the two-label arithmetic family computes the exact least maximal order
    admission_basis: open-problem-resolution, Alsinai and Ahmed, arXiv:2611.26653v1, Problem 4.3
-   Direct frozen dependencies: none -/
+   Direct frozen dependency: Lollipop/DetourDistance.feasible_progression -/
 
 module
 
 public import D5.S3.Combinatorics.Graph.Barbell.Definitions
-import D5.S3.Combinatorics.Graph.Lollipop.DetourDistance
+import all D5.S3.Combinatorics.Graph.Lollipop.DetourDistance
+import Batteries.Tactic.OpenPrivate
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Finset.Sum
 import Mathlib.Order.Interval.Finset.Fin
@@ -436,6 +437,10 @@ private theorem detourDistance_eq_formula {d L : ℕ} (hL : 1 ≤ L) (x y : Vert
 private def MidpointClosed (T : Finset ℕ) : Prop :=
   ∀ a ∈ T, ∀ b ∈ T, ∀ k : ℕ, 2 * k = a + b → k ∈ T
 
+section
+
+open private Feasible feasible_progression from D5.S3.Combinatorics.Graph.Lollipop.DetourDistance
+
 private theorem mem_bridgePointSets_of_midpoint {L : ℕ} {T : Finset ℕ}
     (hbound : ∀ t ∈ T, t ≤ L) (hmid : MidpointClosed T) : T ∈ bridgePointSets L := by
   rcases T.eq_empty_or_nonempty with rfl | hT
@@ -453,7 +458,7 @@ private theorem mem_bridgePointSets_of_midpoint {L : ℕ} {T : Finset ℕ}
     simp only [Finset.mem_image, Nat.add_right_cancel_iff, exists_eq_right]
   have hsize : shifted.card = T.card :=
     Finset.card_image_of_injective T (fun _ _ h => Nat.add_right_cancel h)
-  have hshifted : Lollipop.Feasible (L + 2) (L + 1) shifted := by
+  have hshifted : Feasible (L + 2) (L + 1) shifted := by
     refine ⟨?_, ?_, ?_⟩
     · intro j hj
       obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hj
@@ -469,7 +474,7 @@ private theorem mem_bridgePointSets_of_midpoint {L : ℕ} {T : Finset ℕ}
       have := hbound j hj
       omega
   obtain ⟨start, q, hodd, hprogression⟩ :=
-    Lollipop.feasible_progression hshifted (by omega)
+    feasible_progression hshifted (by omega)
   have hstart : 1 ≤ start := by
     have hmemStart := (hprogression start).mpr ⟨0, by omega, by simp⟩
     exact (hshifted.1 start hmemStart).1
@@ -501,6 +506,8 @@ private theorem mem_bridgePointSets_of_midpoint {L : ℕ} {T : Finset ℕ}
   exact ⟨Finset.mk_mem_product (Finset.mem_range.mpr ha)
     (Finset.mk_mem_product (Finset.mem_range.mpr hq) (Finset.mem_range.mpr hh)),
     hodd, hhpos, haq⟩
+
+end
 
 private theorem mem_maximalCandidates {d L : ℕ} {S : Finset ℤ} :
     S ∈ maximalCandidates d L ↔
