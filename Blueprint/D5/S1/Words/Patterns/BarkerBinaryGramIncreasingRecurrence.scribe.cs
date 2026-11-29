@@ -36,7 +36,10 @@ internal sealed class BarkerBinaryGramIncreasingRecurrenceDocument : IScribeDocu
                     + "For n ≥ 2 the remaining terms yield 16a(n) = 3·4^n − 3·2^n − (−2)^n. "
                     + "Each power satisfies Barker's recurrence, and at n ≥ 5 all four "
                     + "indices are at least two. The negative summand is moved to the left.",
-                "result", DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
+                "result", DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("oeis-a181270-barker-binary-gram-increasing-recurrence"),
+                    ResolutionKind.Proved)),
             Node("width-four-residual", "The discrepancy at width four",
                 Disp(Equal(Add(Count(D(4)), Multiply(D(1, 6), Count(D(1)))),
                     Add(Add(Multiply(D(4), Count(D(3))), Multiply(D(4), Count(D(2)))), D(8)))),
@@ -46,10 +49,11 @@ internal sealed class BarkerBinaryGramIncreasingRecurrenceDocument : IScribeDocu
 
     private static DocumentBlock Node(
         string id, string title, Formula formula, string prose, string declaration,
-        DescribeRole role, AssessedProvenance provenance) => Describe.Lean(
+        DescribeRole role, AssessedProvenance provenance,
+        OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
             DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration),
             H(title), StatementSource.FromAuthor(formula), provenance,
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula CountFormula()
     {

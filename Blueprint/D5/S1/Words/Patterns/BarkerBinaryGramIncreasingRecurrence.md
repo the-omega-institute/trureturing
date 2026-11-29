@@ -22,6 +22,10 @@ $$\forall n \in Nat,\; 5 \le n \Rightarrow a181270\left(n\right) + 16 \cdot a181
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/Patterns/BarkerBinaryGramIncreasingRecurrence.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/oeis-a181270-barker-binary-gram-increasing-recurrence` (proved) by `D5/S1/Words/Patterns/BarkerBinaryGramIncreasingRecurrence.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"oeis-a181270-barker-binary-gram-increasing-recurrence","declaration_gid":"D5/S1/Words/Patterns/BarkerBinaryGramIncreasingRecurrence.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Colin Barker (2018). *OEIS A181270, binary matrices with increasing input rows and mod-2 Gram rows*. URL: <https://oeis.org/A181270>.
