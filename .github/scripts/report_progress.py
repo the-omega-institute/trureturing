@@ -32,7 +32,7 @@ from lean_generation_index import read
 from lean_generation_plan import digest, write
 from lean_module_cache import (
     REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching, restore_artifacts, shard_fingerprint,
-    checkout_targets, shard_row, work as publication_work,
+    checkout_targets, shard_row, validate_report_pair, work as publication_work,
 )
 from lean_module_remote import CAPACITY, TAG, Remote, select_receipts
 from lean_module_shards import MANIFEST, NAME, pack_shard
@@ -749,6 +749,45 @@ def cache_local_reports(root, modules, targets, names, plan, cache):
         return cache(names[0], path, descriptor, names)
 
 
+def seed_published_reports(root, mathlib, modules, targets, missing, reports, compiler, seeded):
+    """Recover current inputs from the promoted index while compiler owners are still pending."""
+    if not missing:
+        return
+    try:
+        index = reports.latest()
+        remote = reports
+        if index is None:
+            index = compiler.latest()
+            if index and index.get("combined_report_version"):
+                index = compiler.published(index["combined_report_version"])
+            if not index or index.get("kind") is not None:
+                return
+            remote = compiler
+        if index["mathlib"] != mathlib:
+            return
+        groups = defaultdict(set)
+        for name in missing & index["targets"].keys():
+            row = index["targets"][name]
+            if "report_inputs" in row and targets[name]["key"] == row["key"]:
+                groups[row["shard"]].add(name)
+        if groups and remote is reports:
+            parent = compiler.published(index["compiler_version"])
+            if not parent:
+                raise ValueError("published report lacks its paired compiler index")
+            validate_report_pair(index, parent)
+    except REPORT_READ_ERRORS as error:
+        print(f"Previous report index unavailable: {error}", file=sys.stderr, flush=True)
+        return
+    for group, names in groups.items():
+        try:
+            restore_artifacts(root, modules, targets, index, names, remote, root / PROJECT_BUILD, "report",
+                              restored=seeded)
+        except REPORT_READ_ERRORS as error:
+            print(f"Previous report shard {group} unavailable: {error}", file=sys.stderr, flush=True)
+    if groups and remote is reports:
+        return index
+
+
 def cache_ready_modules(root, modules, targets, compiler_remote, plan, available, installed,
                        scopes, previous, unavailable, cache, confirmed, retry_after):
     """Check independently ready inputs before any complete physical report shard is required."""
@@ -813,11 +852,7 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
         if old_rows:
             legacy_hits = verified_reports(root, remote, dict(plan, shards=old_rows), modules, selected, root / PROJECT_BUILD)
             seeded.update(legacy_hits)
-    try:
-        base = remote.latest()
-    except REPORT_READ_ERRORS as error:
-        print(f"Previous reports unavailable: {error}", file=sys.stderr, flush=True)
-        base = None
+    base = seed_published_reports(root, layout["mathlib"], modules, targets, owned - seeded, remote, compiler_remote, seeded)
     installed, checked, blocked = {}, set(), {}
     cached, cache_misses, retry_after = {}, {}, {}
     progress.cached(len(confirmed))
@@ -867,7 +902,8 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
                                                         confirmed, retry_after)
                     if not terminal or not cache_pending:
                         break
-        scopes = {g: set().union(*(module_scopes.get(n) or import_closure(graph, targets[n]["report_inputs"]) for n in names))
+        scopes = {g: set().union(*(module_scopes.get(n) or import_closure(graph, targets[n]["report_inputs"])
+                                   for n in names - seeded))
                   for g, names in candidates.items() if min(names) in owned and remaining.intersection(names)}
         ready = [g for g, scope in scopes.items() if scope <= available.keys()
                  and blocked.get(g) != tuple(available[n]["sha256"] for n in sorted(scope))]

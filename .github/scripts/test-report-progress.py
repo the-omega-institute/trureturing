@@ -217,6 +217,7 @@ class ProgressTest(unittest.TestCase):
     def test_restart_uses_protected_singletons_before_the_last_physical_compiler_arrives(self):
         layout = self.prepare(1)
         compiler = Mock()
+        compiler.latest.return_value = None
         compiler.confirmed.return_value = {}
         counter = progress.ReportProgress(0, 2, unit="modules")
         self.remote.latest = lambda *_: None
@@ -233,6 +234,41 @@ class ProgressTest(unittest.TestCase):
         extract.assert_not_called()
         self.assertEqual((counter.cached_modules, counter.published), (1, 0))
 
+    def test_backfills_previous_formal_report_before_compiler_is_ready(self):
+        from contextlib import nullcontext
+        layout = self.prepare(1)
+        compiler = self.make_remote(kind="compiler")
+        old = dict(self.compiler, targets={n: dict(r, shard=n) for n, r in self.targets.items()
+                                          if "report_inputs" in r}, kind="report", compiler_version=self.compiler["version"])
+        old["targets"]["D5.B"]["key"] = "9" * 64
+        old["shards"] = {n: shard_row(self.mathlib, self.mathlib_version, old["targets"], n, [n], kind="report",
+                                      compiler_key=self.compiler["shards"][n]["key"]) for n in old["targets"]}
+        cache = Mock()
+        counter = progress.ReportProgress(0, 2, unit="modules")
+        with (patch.object(self.remote, "latest", return_value=old),
+              patch.object(compiler, "published", return_value=self.compiler),
+              patch.object(progress, "compiler_status", return_value="cancelled"),
+              patch.object(progress, "parent_state", return_value="cancelled"),
+              patch.object(progress, "current_compilers", return_value={}),
+              patch.object(progress, "restore_artifacts",
+                           side_effect=lambda *args, restored: restored.update(args[4])) as restore,
+              patch.object(progress, "report_cache_batch", return_value=nullcontext(cache)),
+              patch.object(progress, "cache_local_reports", return_value={"D5.A"}) as export,
+              patch.object(progress, "materialize") as extract):
+            progress.run_owner_lane(self.root, layout, self.compiler, layout["lanes"][0], (123, 2), self.remote,
+                                    compiler, counter, self.modules, self.targets)
+        self.assertEqual(restore.call_args.args[4], {"D5.A"})
+        self.assertEqual(export.call_args.args[3], ("D5.A",))
+        self.assertEqual(counter.cached_modules, 1)
+        extract.assert_not_called()
+        wrong_parent = dict(self.compiler, source="1" * 40)
+        with (patch.object(self.remote, "latest", return_value=old),
+              patch.object(compiler, "published", return_value=wrong_parent),
+              patch.object(progress, "restore_artifacts") as restore):
+            progress.seed_published_reports(self.root, self.mathlib, self.modules, self.targets, {"D5.A"},
+                                            self.remote, compiler, set())
+        restore.assert_not_called()
+
     def test_retry_with_combined_owner_observes_other_lanes_completed_physical_shard(self):
         layout = self.prepare(2)
         combined = dict(members=["D5.A", "D5.B"], sha256="a" * 64, key="v1.2.3-D5.tar.gz")
@@ -240,6 +276,7 @@ class ProgressTest(unittest.TestCase):
             physical_rows["D5"] = combined
             return dict.fromkeys(combined["members"], combined)
         compiler = Mock()
+        compiler.latest.return_value = None
         compiler.confirmed.return_value = {}
         compiler.deadline = None
         counter = progress.ReportProgress(1, 1, unit="modules")
@@ -262,6 +299,7 @@ class ProgressTest(unittest.TestCase):
         rows = {g: dict(row, sha256=progress.digest(g), version=self.compiler["version"], bytes=32)
                 for g, row in self.compiler["shards"].items()}
         compiler = Mock()
+        compiler.latest.return_value = None
         compiler.confirmed.return_value = {}
         compiler.splits.return_value = {}
         compiler.partials.return_value = rows
