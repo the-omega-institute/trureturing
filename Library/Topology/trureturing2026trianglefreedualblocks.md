@@ -1132,3 +1132,46 @@ recovers the capped cycle. The resulting PL ball therefore
 has category two at every ordinary subdivision depth.
 The geometry and colour calculation are paper proofs.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+### Contracting the red region through minimal marks
+
+One can let the old red faces move. Take the union of the
+minimal old red faces contained in an input. The resulting
+row is decreasing. If each defective trace contains an
+old minimal red face and all such faces in that trace
+have a common old coface, the union is old red. Composing
+with the contraction of old red contracts the enlarged
+red region in the ambient face poset. Lean checks this
+statement using the cofacet nerve's union map. If the
+defects have a largest trace, they can first be sent to
+that trace, so the contact hypothesis is needed only there.
+
+For a case where this matters, glue two capped cycle
+balls along a boundary ridge in a cap of the first ball
+that contains its opposite-tip mark e. Identify e with
+\(\{p_0,p_1\}\) on the second ball and use its boundary
+ridge \(\{p_0,p_1,a_0,a_1\}\). Choose a bridge apex
+outside e and use \(p_2\) in the second cycle cone.
+The second core inherits red precisely on faces
+containing e. Process the second ball's caps in order,
+starting from this core. Two distinct caps intersect
+only in the core, so every face introduced by one cap
+is incomparable with every face introduced by another.
+At each step take the whole red region at the previous
+step as the old region, with its contraction supplied
+by induction. Each cap that omits \(p_2\) has
+two old red wings whose union is the cap, so the
+fixed-old relative criterion fails. Both wings contain
+the same minimal mark e. They shrink to e in the
+ambient contraction once all defects of that cap have
+been sent to its largest trace, the cap itself.
+The other caps have no old red
+contacts. At each of those caps the defective traces
+are order-disjoint from the old red region. First
+contract the old region while holding the defects fixed.
+Then send the defects to their largest trace and move
+that trace to the old region's endpoint along a path of
+comparable ambient faces. The glued ball is connected,
+so such a path exists. This completes the inductive
+contraction after all caps have been added. The gluing
+and colour calculation are paper proofs.

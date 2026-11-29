@@ -34,5 +34,14 @@ internal sealed class DynamicConeTraceDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(
                     LibraryNoteRef.Create("D5/L/Topology/trureturing2026trianglefreedualblocks")),
                 Blocks(Paragraph(Text("When every defective trace contains an old red contact, the union of its contacts is the canonical candidate for a decreasing row. The row exists precisely when each such union lies in an old face."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("the-old-marks-can-contract-both-gate-contacts"),
+                DeclarationHandle.Create("D5/S3/Topology/StableCategory/DynamicConeTrace.categorical_of_old_mark_contacts"),
+                H("The old marks can contract both gate contacts"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Topology/trureturing2026trianglefreedualblocks")),
+                Blocks(Paragraph(Text("Take the union of the old minimal red marks below an input face. The row is decreasing and lands in the old red region when the marks below each defective trace have a common old coface. This contracts the entire red region even in some cases where fixing every old red face prevents a fold."))),
                 DescribeRole.Theorem))));
 }

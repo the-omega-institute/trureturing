@@ -9,6 +9,7 @@
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Topology.StableCategory.FacetClusterFold
 import D5.S3.Topology.StableCategory.MovingAnchorMixedCone
+import D5.S3.Topology.StableCategory.MarkCofaceNerve
 
 /-! Relative folds for the two sides of a dynamically extended face partition. -/
 
@@ -376,5 +377,49 @@ theorem relative_fence_iff_old_cofaces_of_contacts [DecidableEq V] [Finite (Face
       exact upper hu (show u ≤ row d from le_trace hu hud) traceIn
 
 end ContactUnions
+
+section MinimalContacts
+
+open MarkCofaceNerve (aboveMarks unionMarks)
+open private marksBelow mem_marksBelow unionMarks_comp_marksBelow_le unionMarksToAbove
+  from D5.S3.Topology.StableCategory.MarkCofaceNerve
+
+variable {V : Type*} [DecidableEq V] {A R : PreAbstractSimplicialComplex V}
+
+/-- A defective trace can contain old red faces from several gates.
+It is enough that the old marks below the trace share one old coface.
+Taking just the union of these marks gives a decreasing row into the
+old red region, which is allowed to move during this contraction. -/
+theorem categorical_of_old_mark_contacts (E : Finset (Face A)) (H : Set (Face A))
+    (oldCat : Categorical {s : Face A | s.val ∈ R ∧ s ∈ aboveMarks E})
+    (contact : ∀ s ∈ H, s ∈ aboveMarks E)
+    (coface : ∀ s ∈ H, ∃ t : Face A, t.val ∈ R ∧ ∀ e ∈ E, e ≤ s → e ≤ t) :
+    Categorical ({s : Face A | s.val ∈ R ∧ s ∈ aboveMarks E} ∪ H) := by
+  let U : Set (Face A) := {s | s.val ∈ R ∧ s ∈ aboveMarks E}
+  let D := U ∪ H
+  have hasMark (s : D) : s.val ∈ aboveMarks E :=
+    s.property.elim (fun hs => hs.2) (contact s.val)
+  let into : D →o aboveMarks E := ⟨fun s => ⟨s.val, hasMark s⟩, fun _ _ h => h⟩
+  let label := (marksBelow A E).comp into
+  let row := (unionMarks A E).comp label
+  have leInc : row ≤ (OrderEmbedding.subtype D).toOrderHom := by
+    intro s
+    exact OrderHom.le_def.mp (unionMarks_comp_marksBelow_le A E) (into s)
+  have lands (s : D) : row s ∈ U := by
+    have hmarked : row s ∈ aboveMarks E := (unionMarksToAbove A E (label s)).property
+    refine ⟨?_, hmarked⟩
+    have hne : (row s).val.Nonempty := (A.isRelLowerSet_faces (row s).property).1
+    rcases s.property with old | defect
+    · exact (R.isRelLowerSet_faces old.1).2 (OrderHom.le_def.mp leInc s) hne
+    · obtain ⟨t, ht, htC⟩ := coface s.val defect
+      have rowLe : row s ≤ t := by
+        apply Finset.biUnion_subset.mpr
+        intro e he
+        have eBelow := (mem_marksBelow (into s) e).mp he
+        exact htC e eBelow.1 eBelow.2
+      exact (R.isRelLowerSet_faces ht).2 rowLe hne
+  exact categorical_of_endpoint (.symm _ _ (.rel _ _ leInc)) lands oldCat
+
+end MinimalContacts
 
 end D5.S3.Topology.StableCategory.DynamicConeTrace

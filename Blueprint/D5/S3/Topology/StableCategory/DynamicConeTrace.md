@@ -46,10 +46,26 @@ Lean statement: `D5/S3/Topology/StableCategory/DynamicConeTrace.relative_fence_i
 
 When every defective trace contains an old red contact, the union of its contacts is the canonical candidate for a decreasing row. The row exists precisely when each such union lies in an old face.
 
+**Theorem 1.4 (The old marks can contract both gate contacts).**
+
+Lean statement: `D5/S3/Topology/StableCategory/DynamicConeTrace.categorical_of_old_mark_contacts`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/StableCategory/DynamicConeTrace.categorical_of_old_mark_contacts` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Trureturing contributors (2026). *Relative colourings of triangle-free dual blocks*. URL: <https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026trianglefreedualblocks.md>.
+
+*Commentary.*
+
+Take the union of the old minimal red marks below an input face. The row is decreasing and lands in the old red region when the marks below each defective trace have a common old coface. This contracts the entire red region even in some cases where fixing every old red face prevents a fold.
+
 ## References
 
+- Truth anchor: `D5/S3/Topology/StableCategory/DynamicConeTrace.categorical_of_old_mark_contacts`
 - Truth anchor: `D5/S3/Topology/StableCategory/DynamicConeTrace.dynamic_extension`
 - Truth anchor: `D5/S3/Topology/StableCategory/DynamicConeTrace.relative_fence_iff_old_cofaces_of_contacts`
 - Truth anchor: `D5/S3/Topology/StableCategory/DynamicConeTrace.relative_red_iff`
 - Dependency: [D5/S3/Topology/StableCategory/FacetClusterFold](FacetClusterFold.md)
+- Dependency: [D5/S3/Topology/StableCategory/MarkCofaceNerve](MarkCofaceNerve.md)
 - Dependency: [D5/S3/Topology/StableCategory/MovingAnchorMixedCone](MovingAnchorMixedCone.md)
