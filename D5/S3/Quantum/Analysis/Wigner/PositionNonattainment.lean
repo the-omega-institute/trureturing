@@ -247,4 +247,69 @@ theorem trace_one_position_noncommuting {T : Op} (ht : IsTraceClass T) (htrace :
   rw [trace_eq_of_hilbertBasis_of_nonneg (le_refl 0) ht b] at htrace
   simp at htrace
 
+private theorem trace_star_mul_re_pos {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] {C : H →L[ℂ] H}
+    (hC : IsHilbertSchmidt C) (hn : C ≠ 0) :
+    0 < (trace (star C * C) (isTraceClass_star_mul_self_of_isHilbertSchmidt hC)).re := by
+  obtain ⟨w, b, hb⟩ := hC
+  let ht := isTraceClass_star_mul_self_of_isHilbertSchmidt (show IsHilbertSchmidt C from ⟨w, b, hb⟩)
+  have hdiag (i : w) : ⟪b i, (star C * C) (b i)⟫_ℂ = (‖C (b i)‖ ^ 2 : ℝ) := by
+    rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.mul_def,
+      ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right,
+      inner_self_eq_norm_sq_to_K]
+    norm_cast
+  change 0 < (trace (star C * C) ht).re
+  rw [trace_eq_of_hilbertBasis_of_nonneg (star_mul_self_nonneg C) ht b]
+  simp_rw [hdiag]
+  rw [← Complex.ofReal_tsum, Complex.ofReal_re]
+  obtain ⟨i, hi⟩ : ∃ i : w, C (b i) ≠ 0 := by
+    by_contra! hz
+    apply hn
+    ext1 x
+    have hs := (b.hasSum_repr x).mapL C
+    simpa only [map_smul, hz, smul_zero, tsum_zero, ContinuousLinearMap.zero_apply] using hs.tsum_eq.symm
+  exact (sq_pos_of_pos (norm_pos_iff.mpr hi)).trans_le
+    (hb.le_tsum i (fun _ _ => sq_nonneg _))
+
+/-- If a trace-one state has Hilbert–Schmidt weak commutator extensions, its
+commutator numerator is strictly positive. The position domain alone forces this. -/
+theorem trace_one_commutator_numerator_pos {ρ Q P : Op}
+    (hρ : IsTraceClass ρ) (htrace : trace ρ hρ = 1)
+    (hQ : IsHilbertSchmidt Q) (hP : IsHilbertSchmidt P)
+    (hpos : ∀ (f g : H₁) (hf : MemLp (fun x : ℝ => (x : ℂ) * f x) 2 μ)
+      (hg : MemLp (fun x : ℝ => (x : ℂ) * g x) 2 μ),
+      ⟪f, Q g⟫_ℂ = ⟪positionMul f hf, ρ g⟫_ℂ - ⟪f, ρ (positionMul g hg)⟫_ℂ) :
+    0 < (trace (star Q * Q) (isTraceClass_star_mul_self_of_isHilbertSchmidt hQ)).re +
+      (trace (star P * P) (isTraceClass_star_mul_self_of_isHilbertSchmidt hP)).re := by
+  have hn : Q ≠ 0 := by
+    intro he
+    apply trace_one_position_noncommuting hρ htrace
+    intro f g hf hg
+    have h := hpos f g hf hg
+    rw [he, ContinuousLinearMap.zero_apply, inner_zero_right] at h
+    exact sub_eq_zero.mp h.symm
+  have hQpos := trace_star_mul_re_pos hQ hn
+  by_cases he : P = 0
+  · subst P
+    obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ H₁
+    rw [trace_eq_of_hilbertBasis_of_nonneg (star_mul_self_nonneg (0 : Op)) _ b]
+    simpa using hQpos
+  · exact add_pos hQpos (trace_star_mul_re_pos hP he)
+
+/-- A positive trace-one state's purity is strictly positive. -/
+theorem positive_trace_one_purity {ρ : Op} (hp : 0 ≤ ρ)
+    (hρ : IsTraceClass ρ) (htrace : trace ρ hρ = 1) :
+    ∃ hz : IsTraceClass (ρ * ρ), 0 < (trace (ρ * ρ) hz).re := by
+  have hn : ρ ≠ 0 := by
+    intro he
+    subst ρ
+    obtain ⟨w, b, _⟩ := exists_hilbertBasis ℂ H₁
+    rw [trace_eq_of_hilbertBasis_of_nonneg (le_refl 0) hρ b] at htrace
+    simp at htrace
+  have hh := traceClass_hilbertSchmidt hρ
+  have h := trace_star_mul_re_pos hh hn
+  have hself : star ρ = ρ := (IsSelfAdjoint.of_nonneg hp).star_eq
+  have he : star ρ * ρ = ρ * ρ := congrArg (· * ρ) hself
+  exact he ▸ ⟨_, h⟩
+
 end D5.S3.Quantum.Analysis.Wigner

@@ -9,6 +9,7 @@
 import D5.S3.Quantum.Analysis.Wigner.MixedStatePurity
 import D5.S3.Quantum.Analysis.Wigner.MixedSchwartzKernel
 import D5.S3.Quantum.Analysis.Wigner.MomentumCommutator
+import D5.S3.Quantum.Analysis.Wigner.OscillatorEnergy
 import D5.S3.Quantum.Analysis.Wigner.PositionCommutator
 import OmegaBuild.Commands
 
@@ -169,6 +170,13 @@ theorem exact_wigner_mass_weak_commutator_bound {N E : ℝ} (hN : 1 ≤ N) (hE :
       let P := integralKernelOp μ (pKernel K) ((pKernel K).memLp 2 volume)
       (∀ z, (W z : ℂ) = wigner K z) ∧ (∫ z, ‖W z‖) = N ∧
       (0 ≤ ρ ∧ ∃ ht : IsTraceClass ρ, trace ρ ht = 1) ∧
+      FinitePhotonExpectation ρ ∧
+      (∀ (f g : H₁) (hf : MemLp (fun x : ℝ => (x : ℂ) * f x) 2 μ)
+        (hg : MemLp (fun x : ℝ => (x : ℂ) * g x) 2 μ),
+        ⟪f, Q g⟫_ℂ = ⟪positionMul f hf, ρ g⟫_ℂ - ⟪f, ρ (positionMul g hg)⟫_ℂ) ∧
+      (∀ f g : 𝓢(ℝ, ℂ), ⟪f.toLp 2 μ, P (g.toLp 2 μ)⟫_ℂ =
+        ⟪(momentumTest f).toLp 2 μ, ρ (g.toLp 2 μ)⟫_ℂ -
+        ⟪f.toLp 2 μ, ρ ((momentumTest g).toLp 2 μ)⟫_ℂ) ∧
       ∃ (hρ : IsTraceClass (ρ * ρ)) (hQ : IsTraceClass (star Q * Q))
         (hP : IsTraceClass (star P * P)),
         0 < (trace (ρ * ρ) hρ).re ∧
@@ -196,11 +204,22 @@ theorem exact_wigner_mass_weak_commutator_bound {N E : ℝ} (hN : 1 ≤ N) (hE :
     rw [hWF]
   obtain ⟨hρ', hρeq⟩ := hhρ
   obtain ⟨⟨hQ, hQeq⟩, ⟨hP, hPeq⟩⟩ := schwartz_commutator_traces K W hW'
-  refine ⟨K, W, hW', ?_, ?_, hρ', hQ, hP, ?_, ?_⟩
+  refine ⟨K, W, hW', ?_, ?_, schwartz_kernel_finite_photon_expectation K, ?_, ?_,
+    hρ', hQ, hP, ?_, ?_⟩
   · rw [hWF]
     exact hmass
   · rw [hEq]
     exact hstate
+  · intro f g hf hg
+    have he : (qKernel K : ℝ × ℝ → ℂ) = fun xy : ℝ × ℝ =>
+        ((xy.1 - xy.2 : ℝ) : ℂ) * K xy := funext (qKernel_apply K)
+    have hQmem : MemLp (fun xy : ℝ × ℝ => ((xy.1 - xy.2 : ℝ) : ℂ) * K xy) 2 μ₂ :=
+      he ▸ (qKernel K).memLp 2 volume
+    have hop := integralKernelOp_congr_ae μ ((qKernel K).memLp 2 volume) hQmem
+      (.of_forall (qKernel_apply K))
+    rw [hop]
+    exact position_commutator_kernel (K.memLp 2 volume) hQmem f g hf hg
+  · exact momentum_commutator_kernel K
   · rw [hρeq, Complex.ofReal_re, hWF]
     exact mul_pos (by positivity) hpos
   · rw [hQeq, hPeq, hρeq]
