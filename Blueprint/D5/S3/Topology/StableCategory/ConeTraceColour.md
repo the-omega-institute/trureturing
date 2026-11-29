@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Topology/StableCategory/ConeTraceColour.categorical_colou
 
 *Commentary.*
 
-Keep faces in the receiving cone fixed. Raise each remaining face to the departing cone's apex and then restrict it to the shared vertices together with that apex. The resulting order fence permits each colour to use its own receiving cone and fixes its prescribed simplex trace.
+Keep faces in the receiving cone fixed. Raise each remaining face to the departing cone's apex and then restrict it to the shared vertices together with that apex. The resulting order fence permits each colour to use its own receiving cone and fixes its prescribed simplex trace. In the Library application to two squares sharing a ridge, the cycle containing the entering facet determines which two-cycle pair to cut off. The resulting three-facet interface has few enough prescribed vertices for the two receiving cones to accommodate every seed.
 
 **Theorem 1.2 (A missing monochromatic trace obstructs a fixed peel).**
 
