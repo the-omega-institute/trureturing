@@ -20,6 +20,11 @@ INSPECTOR = ROOT / "tools/lean-inspector-interface"
 OMEGA_ROOTS = {"OmegaInit", "OmegaMathlib", "OmegaMath", "OmegaChecks", "OmegaBuild"}
 
 
+def unit_profile(unit):
+    """Units sharing one backend and Lake workspace can execute in a single batch."""
+    return unit["kind"], unit["backend"], unit["module"].split(".", 1)[0] in {"Reg", "LeanInformationAuditInterface"}
+
+
 def load_helper(name, filename):
     path = UPSTREAM_SRC / "OmegaChecks" / filename
     if not path.is_file():

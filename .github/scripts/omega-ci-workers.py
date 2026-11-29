@@ -1,14 +1,18 @@
 """Plan bounded Actions matrices and verify each frozen assignment's receipts."""
 import argparse
 from collections import defaultdict
-from graphlib import TopologicalSorter
+from graphlib import CycleError, TopologicalSorter
 import hashlib
 import heapq
 import importlib
 import json
 import math
 import os
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src/D5Checks"))
+from host_lake import unit_profile
 
 compiler = importlib.import_module("compiler-release-coordinator")
 # Actions accepts at most 256 matrix jobs in a single workflow job.
@@ -169,6 +173,12 @@ def layout(plan, seconds=7200):
         for other in parents:
             ancestors.update(assignments[other]["inputs"])
         item["inputs"] = sorted(ancestors)
+    required = {dep for key, unit in units.items() for dep in unit["deps"] if owners[key] != owners[dep]}
+    for key in reversed(list(TopologicalSorter({k: row["deps"] for k, row in units.items()}).static_order())):
+        if key in required:
+            required.update(units[key]["deps"])
+    for item in assignments.values():
+        item["exports"] = [key for key in item["keys"] if key in required]
     return assignments
 
 
@@ -209,6 +219,62 @@ def complete(plan, assignments, parts, expected):
     return receipts
 
 
+def profile_order(units, ordered):
+    positions = set(ordered)
+    profiles = defaultdict(list)
+    dependencies = defaultdict(set)
+    for key in ordered:
+        group = unit_profile(units[key])
+        profiles[group].append(key)
+        for parent in units[key]["deps"]:
+            if parent in positions:
+                other = unit_profile(units[parent])
+                if other != group:
+                    dependencies[group].add(other)
+        dependencies.setdefault(group, set())
+    try:
+        # The physical workspace groups can usually run once each.
+        group_order = list(TopologicalSorter(dependencies).static_order())
+        return [key for group in group_order for key in profiles[group]]
+    except CycleError:
+        # Distinct owners can alternate workspace imports without a unit cycle.
+        # Drain the ready units in the current workspace before switching.
+        pass
+    position = {key: index for index, key in enumerate(ordered)}
+    remaining = {}
+    successors = defaultdict(list)
+    ready = defaultdict(list)
+    for key in ordered:
+        parents = units[key]["deps"]
+        count = sum(parent in position for parent in parents)
+        remaining[key] = count
+        if not count:
+            heapq.heappush(ready[unit_profile(units[key])], (position[key], key))
+        for parent in parents:
+            if parent in position:
+                successors[parent].append(key)
+    result = []
+    while ready:
+        # Finish a prerequisite profile before a dependent profile when possible.
+        # Favor the profile with the greatest remaining critical-path rank.
+        def priority(profile):
+            return (-max(units[key]["rank"] for _, key in ready[profile]), ready[profile][0][0])
+
+        profile = min(ready, key=priority)
+        queue = ready[profile]
+        while queue:
+            _, key = heapq.heappop(queue)
+            result.append(key)
+            for child in successors[key]:
+                remaining[child] -= 1
+                if remaining[child] == 0:
+                    heapq.heappush(ready[unit_profile(units[child])], (position[child], child))
+        del ready[profile]
+    if len(result) != len(ordered):
+        raise ValueError("Omega assignment contains a dependency cycle")
+    return result
+
+
 def prepare(plan, batch, parts, destination):
     data = compiler.read(plan)
     units = data["compiler_dag"]["units"]
@@ -229,8 +295,9 @@ def prepare(plan, batch, parts, destination):
     if len(ordered) != len(item["keys"]) or set(ordered) != set(item["keys"]):
         raise ValueError("Omega assignment differs from its scheduled units")
     destination.mkdir(parents=True)
-    dump(destination / "assignment.json", ordered)
+    dump(destination / "assignment.json", profile_order(units, ordered))
     dump(destination / "receipts.json", needed)
+    dump(destination / "export-keys.json", item["exports"])
     roots = sorted({units[key]["module"] for key in ordered
                     if units[key]["module"].split(".")[0] in {"D5", "Reg", "Trureturing"}})
     (destination / "targets.txt").write_text("".join(name + "\n" for name in roots))

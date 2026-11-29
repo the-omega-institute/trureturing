@@ -17,7 +17,7 @@ def key(index):
 def unit(index, parents):
     unit_id = key(index)
     mod = f"D5.Example{index}"
-    return unit_id, {"key": unit_id, "deps": list(map(key, parents)), "rank": 1,
+    return unit_id, {"key": unit_id, "kind": "compile", "backend": "product", "deps": list(map(key, parents)), "rank": 1,
                      "asset": f"u-{unit_id}", "fingerprint": unit_id, "artifact_kind": "compiler",
                      "module": mod, "members": [mod]}
 
@@ -74,14 +74,26 @@ class WorkerTests(unittest.TestCase):
                 self.assertLess(layout[predecessor]["wave"], item["wave"])
         final = [batch for batch, item in layout.items() if item["wave"] == 2]
         self.assertTrue(final)
+        self.assertTrue(all(not layout[batch]["exports"] for batch in final))
+        # Every foreign direct dependency and all of its ancestors are exported.
+        owner = {key: batch for batch, item in layout.items() for key in item["keys"]}
+        needed = set()
+        for child, node in dict(units).items():
+            needed.update(dep for dep in node["deps"] if owner[child] != owner[dep])
+        frontier = list(needed)
+        while frontier:
+            deps = set(dict(units)[frontier.pop()]["deps"]) - needed
+            needed.update(deps)
+            frontier.extend(deps)
+        self.assertEqual({k for item in layout.values() for k in item["exports"]}, needed)
         self.assertFalse(any(batch in item["inputs"] for batch in final for item in layout.values()))
         with self.assertRaisesRegex(ValueError, "allowance"):
             workers.layout(self.plan, seconds=0)
 
     def test_assignment_only_receives_verified_ancestors_and_seals_exact_results(self):
         self.write_plan([unit(0, []), unit(1, []), unit(2, [0]), unit(3, [2])])
-        layout = {"0-0": {"wave": 0, "keys": [key(0), key(1)], "inputs": [], "seconds": 3600},
-                  "1-0": {"wave": 1, "keys": [key(2), key(3)], "inputs": ["0-0"], "seconds": 3600}}
+        layout = {"0-0": {"wave": 0, "keys": [key(0), key(1)], "inputs": [], "exports": [key(0)], "seconds": 3600},
+                  "1-0": {"wave": 1, "keys": [key(2), key(3)], "inputs": ["0-0"], "exports": [], "seconds": 3600}}
         workers.dump(self.dir / "workers.json", layout)
         first = self.parts / "0-0"
         first.mkdir()
@@ -120,6 +132,20 @@ class WorkerTests(unittest.TestCase):
         workers.dump(first / "result.json", rows)
         with self.assertRaisesRegex(ValueError, "assigned results"):
             workers.seal(self.plan, "0-0", first / "result.json")
+
+    def test_group_order_preserves_alternating_workspace_dependencies(self):
+        units = dict([unit(0, []), unit(1, [0]), unit(2, [1]), unit(3, []), unit(4, [3])])
+        for index in (1, 4):
+            units[key(index)]["backend"] = "reference"
+        keys = [key(i) for i in range(5)]
+        order = workers.profile_order(units, keys)
+        self.assertCountEqual(order, keys)
+        for child in order:
+            for parent in units[child]["deps"]:
+                self.assertLess(order.index(parent), order.index(child))
+        units[key(2)]["deps"] = []
+        order = workers.profile_order(units, keys)
+        self.assertEqual([units[k]["backend"] for k in order], ["product"] * 3 + ["reference"] * 2)
 
     def test_missing_dependencies_and_incomplete_earlier_waves_fail(self):
         with self.assertRaisesRegex(ValueError, "omits a prerequisite"):
