@@ -23,10 +23,11 @@ the theorem gives the natural-coefficient polynomial whose coefficient at
 each natural degree counts the vertex subsets of that size that induce a
 connected subgraph and color the whole graph by ordinary zero forcing.
 An already colored vertex can color its unique uncolored neighbor. The
-theorem accepts every closed walk that traverses the unique simple cycle.
-Uniqueness compares undirected edge sets, so a different start or direction
-represents the same cycle. All natural degrees are included, from zero to
-degrees beyond the number of vertices.
+supplied closed walk must be a simple cycle walk that traverses the unique
+undirected cycle exactly once, with any starting vertex on the cycle and
+either orientation. Uniqueness compares the undirected edge sets of simple
+cycles. All natural degrees are included, from zero to degrees beyond the
+number of vertices.
 
 ## Motivation
 
@@ -76,9 +77,10 @@ resulting cases.
 
 ## Falsifier
 
-A finite connected simple graph with one undirected cycle and a degree
-where direct ordinary forcing counts disagree with the formula would
-refute the result. A particular failure would be a connected forcing set
+A finite connected simple graph with one undirected simple cycle, a simple
+cycle walk around that cycle, and a degree where direct ordinary forcing
+counts disagree with the formula would refute the result.
+A particular failure would be a connected forcing set
 with a proper arc and two separated blocked positions, or a selection that
 passes the rooted and gap conditions but fails to force. The endpoint tests
 use the status of the selected set itself.
@@ -107,8 +109,8 @@ unicyclic graph. [Issue #33479](https://github.com/the-omega-institute/trureturi
 **Proved by `Polynomial.result`.** The distribution by size is determined by
 the two rooted states and their compatibility across a cycle gap. Each
 valid set occurs in exactly one case, which explains why the sum counts
-labelled subsets once. All representations of the unique cycle produce
-the same polynomial, since their coefficients equal the same graph
+labelled subsets once. All simple cycle walks around the unique cycle
+produce the same polynomial, since their coefficients equal the same graph
 counts.
 
 **Scope.** The coefficientwise extrema asked for in the second sentence of

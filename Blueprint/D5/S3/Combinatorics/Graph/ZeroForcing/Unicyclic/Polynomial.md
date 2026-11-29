@@ -40,7 +40,7 @@ $$\forall (V : Type u), \forall (G : \operatorname{SimpleGraph}\left(V\right)), 
 
 *Commentary.*
 
-For any finite vertex carrier with decidable equality, take a connected simple graph and any closed walk representing its unique undirected simple cycle. In every natural degree k, the coefficient of the formula counts the actual subsets of size k whose induced subgraph is connected and whose ordinary unique-white-neighbor forces eventually color the entire graph.
+For any finite vertex carrier with decidable equality, take a connected simple graph and a simple cycle walk that traverses its unique undirected cycle exactly once, with any starting vertex on the cycle and either orientation. Uniqueness compares the undirected edge sets of simple cycles. In every natural degree k, the coefficient of the formula counts the actual subsets of size k whose induced subgraph is connected and whose ordinary unique-white-neighbor forces eventually color the entire graph.
 
 A disjoint fort rules out two separated blocked positions. When all blocked positions lie in a single vertex or two consecutive vertices, sweeps from the two selected endpoints color every cycle vertex. The remaining forces follow the attached trees. Restriction to these trees and disjoint union are inverse and preserve total size. Each forcing set has exactly one case, determined by its full cycle or proper arc and the two endpoint flags.
 
