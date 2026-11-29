@@ -18,11 +18,11 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.D
 
 The unit s(1) is one. The unit-valued cocycle c is normalized and c(q,r)^n = s(qr)/(s(q)s(r)).
 
-**Theorem 1.2 (Parameters of a Kummer lift).**
+**Definition 1.2 (Parameters of a Kummer lift).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.liftParameters`
 
-*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.liftParameters` (`✓ std3`). ∎
+*Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.liftParameters` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -78,15 +78,108 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.s
 
 The constant products form a basis after applying any coefficient map to a field. Isolating one coordinate in a product shows that an absorbing submodule for the scaled product also absorbs the unscaled product. The strong connectivity of the subdivision then implies simplicity.
 
+**Definition 1.7 (Quotient partition and scalar).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.Points`
+
+*Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.Points` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A point consists of a complete orthogonal idempotent partition e indexed by Q and a scalar z with zⁿ = Σ(q) e(q)φ(s(q)).
+
+**Definition 1.8 (All automorphisms over a coefficient ring).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.pointsEquiv`
+
+*Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.pointsEquiv` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The partition and scalar uniquely determine an actual automorphism. Assembly acts on each corner by the corresponding Kummer lift. Conversely the canonical permutation idempotents and the unique local coordinates reconstruct the partition and scalar.
+
+**Theorem 1.9 (Change of coefficient ring on all points).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.assemble_natural`
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.assemble_natural` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Mapping both the idempotents and scalar commutes with assembly on coordinates.
+
+**Theorem 1.10 (Composition on partitions).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.assemble_mul`
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.assemble_mul` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Convolve the two quotient partitions. Multiply the two scalars by the sum of φ(c(q,r)) weighted by the common refinement idempotents e(q)f(r). The resulting point assembles to the composite automorphism.
+
+**Definition 1.11 (Affine representation).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.affineAut`
+
+*Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.affineAut` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Adjoin a root of Zⁿ − s to the algebra of functions Q → K, with s viewed as a function on Q. Its K-algebra maps to a coefficient algebra correspond to automorphisms of the scaled product.
+
+**Theorem 1.12 (Naturality of affine representation).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.affineAut_natural`
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.affineAut_natural` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Postcomposing a point of the coordinate algebra with a coefficient algebra map commutes with the automorphism on each input and output coordinate.
+
+**Theorem 1.13 (Affine convolution).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.affineAut_mul`
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.affineAut_mul` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Convolution of algebra maps, given on their partitions and scalars by the refinement formula, corresponds to composition of the associated automorphisms.
+
 For K = F₂(u), Q cyclic of order two with nonidentity element t, and arity three, take s(t) = u and c(t,t) = u⁻¹. The integer degree of a nonzero rational function doubles under squaring, so the t-fibre is empty over K. In the square-zero extension of K[v]/(v² − u) by ε, the two distinct coordinates v and v(1 + ε) belong to that fibre. Each squares to the identity under the cocycle law, and their product has scalar 1 + ε.
 
 ## References
 
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.Data`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.Points`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.affineAut`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.affineAut_mul`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.affineAut_natural`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.assemble_mul`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.assemble_natural`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.classify_fibre`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.liftParameters`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.lift_mul`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.lift_natural`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.pointsEquiv`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.simple_over`
+- Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphAutomorphismFunctor](PairedDigraphAutomorphismFunctor.md)
 - Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/ScaledWeightedPairedDigraph](ScaledWeightedPairedDigraph.md)
 - Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedCocycleRealization](WeightedPairedCocycleRealization.md)
+- Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedConstantPoints](WeightedPairedConstantPoints.md)
