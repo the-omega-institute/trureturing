@@ -20,7 +20,7 @@ W: proof_shape=bind-only; consumers=Forward.structural_certificate,HardinA229753
 classList: proof_shape=bind-only; consumers=TwoDefectStrips.Width6.Counts.Check0.counts
 properSuccessors: proof_shape=bind-only; consumers=T,classList,successors
 successors: proof_shape=bind-only; consumers=TwoDefectStrips.Width6.Chunks0.Source1.own_rows
-horizontal_eq_sum_adjacent: proof_shape=content; consumers=Width6.Certificate.canonical_successors,Width6.Pins.Initial0.horizontal_eq
+horizontal_eq_sum_adjacent: proof_shape=content; consumers=Width6.Certificate.canonical_successors,Width6.Pins.Initial0.horizontal_eq,Width6.Pins.Terminal.certificate
 budgetSuccessors: proof_shape=definition; consumers=budgetSuccessors_eq,Width6.Chunks0.Source0.successor_rows
 budgetSuccessors_eq: proof_shape=content; consumers=Width6.Chunks0.Source0.successor_rows and all subsequent source checks
 -/
