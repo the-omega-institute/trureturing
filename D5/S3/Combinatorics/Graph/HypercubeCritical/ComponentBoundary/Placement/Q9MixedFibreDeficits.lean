@@ -74,8 +74,8 @@ open Classical in
 open scoped BigOperators in
 /-- Five pure fibres are impossible in the 258-vertex triangle-complement
 geometry. Reversed incidences also exclude six pure fibres, and the seven-pure
-case has nine mixed fibres, at most one large exposure, no opposite pure
-edge, and cannot have every pure fibre omit the second colour. -/
+case has nine mixed fibres, at most one large exposure, and no opposite
+pure edge. Without a pure interior, one colour has at most one pure fibre. -/
 theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
     (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
     (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
@@ -111,7 +111,10 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
         (∀ (p : Q 4) (i : Fin 4),
           p ∈ P → BalancedCriticalSpectrum.flip p i ∈ P →
           (bank C p).Nonempty → (bank D (BalancedCriticalSpectrum.flip p i)).Nonempty → False) ∧
-        (¬ ∀ q ∈ P, bank D q = ∅)) := by
+        (¬ ∀ q ∈ P, bank D q = ∅) ∧
+        ((∀ p ∈ P, ∃ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ M) →
+          (P.filter (fun p => (bank C p).Nonempty)).card ≤ 1 ∨
+            (P.filter (fun p => (bank D p).Nonempty)).card ≤ 1)) := by
   intro bank M P largeExposure A occ edges deficit loss
   let project (x : Q 9) : Q 4 := fun i => x (g i)
   let lift (p : Q 4) (l : Fin 9) : Bool :=
@@ -914,12 +917,13 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       have hDmultiple : 6 ∣ D.card := ⟨directionEdges D 0, hDsize.symm⟩
       have hnoD := PureTransverseRow.card_directions_ne_one hrD hd
         (fun x hx => regular_directions D hrD hx)
-      obtain ⟨hlarge, hedge, hmonoBound⟩ := Q9SevenPureSaturationConsumer.seven_pure_restrictions
+      obtain ⟨hlarge, hedge, hmonoBound, hminority⟩ :=
+        Q9SevenPureSaturationConsumer.seven_pure_restrictions
         b e g hcover hj hk hjk hmissing lift hproj hsep hinside hc hd
         (fun x hx => regular_directions C hrC hx) (fun x hx => regular_directions D hrD hx)
         hsize hDpar hDmultiple hnoD hdis hp hm9 htotal hmoccOne hoccupancy hbudget hline hboundary hlargeSubset
         hstrong (fun p h => (hlargeBounds p h).1) hslots hCD hnCD hnDC hbankUnion hsumOcc hdir
-      refine ⟨hm9, hlarge, hedge, fun hmono => ?_⟩
+      refine ⟨hm9, hlarge, hedge, (fun hmono => ?_), hminority⟩
       obtain ⟨hupper, hinterior⟩ := hmonoBound hmono
       have hDnonempty : D.Nonempty := by
         obtain ⟨p, hpM⟩ := card_pos.mp (show 0 < M.card by omega)
@@ -991,8 +995,6 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       (fun p hp => hboundary p hp (hexposed p hp)) hstrong hmoccOne
       (fun z => Q9SmallMixedSupply.small_mixed_transverseDegree_le e g hcover z b hsep hinside
         (fun x hx => regular_directions C hrC hx) (fun x hx => regular_directions D hrD hx))
-
-#print axioms triangle_complement_mixed_fibre_deficits
 
 end Q9MixedFibreDeficits
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement

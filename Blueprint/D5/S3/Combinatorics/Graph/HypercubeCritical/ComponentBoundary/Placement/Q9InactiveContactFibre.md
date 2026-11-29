@@ -230,6 +230,8 @@ For the extra pair 12 and 134, the odd-neighbour equations reduce two opposite b
 
 For the disjoint pair 12 and 34, completing the top star on the opposite parity contradicts cubicity in the paired rows. For 123 and 1234, three equal full stars at the top force at least thirty-eight opposite points across seven rows, above the budget of thirty-three. For 12 and 1234, the cubic equations at two full stars saturate the opposite budget and force equality of two completed banks. Odd-neighbour completion is an involution on the free five-cube because each pair of distinct flips occurs twice in its square. The forced equality then contradicts the size of the completed four-leaf bank. Applying these obstructions after the transverse translation and coordinate permutation excludes monochromatic purity, with the colours interchangeable.
 
+If two opposite-colour pure fibres have a common transverse neighbour, transport their chosen banks there by their respective coordinate flips. The intersection is unavailable to either component at the opposite parity. Counting the two transported banks against sixteen slots shows that the two pure fibres and their mixed midpoint together lose at least three units of joint occupancy. With no pure interior, the entire configuration can lose at most five. If both colours have at least two pure fibres, the antipodal closed stars in the transverse four-cube force two vertex-disjoint paths of this form, a contradiction.
+
 **Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
