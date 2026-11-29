@@ -12,7 +12,7 @@ internal sealed class SeymourSharpnessHereditaryLocationDocument : IScribeDocume
         "A Seymour vertex within the outdegree radius of every root",
         H("Hereditary Seymour existence gives an outdegree radius"),
         Blocks(
-            Paragraph(Text("Sadhukhan and Sen's Theorem 1.3, arXiv:2606.30588v2, is a conditional theorem for arbitrary finite oriented graphs. Its proof is the shrinking-boundary construction in Section 4. The authors credit Felix's argument in a related context and a related shrinking-boundary construction in Proposition 4 of Espuny Díaz, Girão, Granet and Kronenberg. The general proof is Omega.Combinatorics.Graph.SeymourSharpness.hereditary_location; the theorem below directly cites that proof.")),
+            Paragraph(Text("Sadhukhan and Sen's Theorem 1.3, arXiv:2606.30588v2, is a conditional theorem for arbitrary finite oriented graphs. Its proof is the shrinking-boundary construction in Section 4. The authors credit Felix's argument in a related context and a related shrinking-boundary construction in Proposition 4 of Espuny Díaz, Girão, Granet and Kronenberg. The theorem below gives the finite construction directly, using the exact-neighborhood and directed-walk definitions.")),
             Describe.Lean(DescribeId.Create("hereditary-location"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/Graph/SeymourSharpness/HereditaryLocation.hereditary_location"),
                 H("Every root reaches a global Seymour vertex"),

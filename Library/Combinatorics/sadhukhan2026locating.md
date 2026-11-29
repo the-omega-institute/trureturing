@@ -114,9 +114,9 @@ e21251, DOI 10.1002/rsa.21251, for a related shrinking-boundary
 construction. These are the cited antecedents of the published proof.
 
 The reusable formal proof is
-`Omega.Combinatorics.Graph.SeymourSharpness.hereditary_location` in
-`src/OmegaMath/Combinatorics/Graph/SeymourSharpness/HereditaryLocation.lean`.
-The D5 publication entry directly cites it. This formalization neither
+`D5.S3.Combinatorics.Graph.SeymourSharpness.hereditary_location` in
+`D5/S3/Combinatorics/Graph/SeymourSharpness/HereditaryLocation.lean`.
+This formalization neither
 proves the hereditary existence premise nor imports a proof of ordinary
 Seymour existence. It makes no new mathematical novelty claim and does
 not resolve the sharper radius conjecture. The conditional theorem
