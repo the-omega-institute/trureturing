@@ -1,6 +1,6 @@
-/- GID: D5/S3/Analytic/Zeta/CriticalLineKernel
+/- GID: D5/X_Certificates/CriticalLineKernel
    generality: G
-   mirror-B: D5/B/S3/Analytic/Zeta/CriticalLineKernel
+   mirror-B: D5/B/X_Certificates/CriticalLineKernel
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    digest: RH gives a weighted Gram factorization for every finite centered zero kernel. -/
@@ -8,7 +8,7 @@
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 import Mathlib.Tactic.Ring
 
-namespace D5.S3.Analytic.Zeta.CriticalLineKernel
+namespace D5.X_Certificates.CriticalLineKernel
 
 open scoped BigOperators ComplexConjugate
 
@@ -81,4 +81,4 @@ theorem quadratic_nonneg (rh : RiemannHypothesis) {I J : Type*} [Fintype I] [Fin
   intro j _
   simpa using mul_nonneg (hw j) (Complex.normSq_nonneg (∑ i, c i * phase (t i) (z j)))
 
-end D5.S3.Analytic.Zeta.CriticalLineKernel
+end D5.X_Certificates.CriticalLineKernel

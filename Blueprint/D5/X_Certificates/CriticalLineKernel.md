@@ -10,3 +10,5 @@ $$
 $$
 
 The identity follows by substituting the time-difference formula and interchanging finite sums. It permits signed weights and repetitions among both the times and the zeros. For nonnegative weights its right side is real and nonnegative, yielding a positive semidefinite Gram matrix at every finite sampling of times. The construction uses the specified finite packet and makes the dependence on RH explicit.
+
+This conditional result belongs in the certificate plane under sections 1.3–1.4 of the repository specification. Its mathematical input is the imported proposition `RiemannHypothesis`, supplied as an ordinary theorem parameter. The kernel verifies the implication from that input, with only the standard Lean axioms.
