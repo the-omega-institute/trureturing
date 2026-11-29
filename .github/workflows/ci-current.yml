@@ -121,7 +121,7 @@ jobs:
             python3 -B .github/scripts/test-read-module-reports.py
             python3 -B .github/scripts/test-compiler-release-coordinator.py
           fi
-          if grep -zEq '^(Meta/(tools-release|ci-units)\.json|\.github/(scripts/(test-)?omega-(audit-results|consumer|ci-workers)\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/(tools-release|ci-units)\.json|\.github/(scripts/((test-)?omega-(audit-results|consumer|ci-workers)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
             python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py

@@ -142,6 +142,24 @@ class WorkerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "allowance"):
             workers.layout(self.plan, seconds=0)
 
+    def test_external_linked_tool_keeps_compiler_receipts_without_exporting_unused_blobs(self):
+        modules = dict([unit(0, []), unit(1, [0]), unit(2, [1]), unit(3, [2, 0])])
+        modules[key(2)]["kind"] = "tool"
+        modules[key(3)]["kind"] = "audit"
+        self.write_plan(modules.items())
+        # Compiler 0 is also imported independently by the audit.
+        waves = [[[key(0), key(1), key(2)]], [[key(3)]], []]
+        with patch.object(workers, "batches", return_value=waves):
+            result = workers.layout(self.plan)
+        self.assertEqual(result["1-0"]["inputs"], ["0-0"])
+        self.assertEqual(result["0-0"]["exports"], [key(0), key(2)])
+        # Linking on a different runner must still receive both compiler inputs.
+        waves = [[[key(0), key(1)]], [[key(2)]], [[key(3)]]]
+        with patch.object(workers, "batches", return_value=waves):
+            result = workers.layout(self.plan)
+        self.assertEqual(result["0-0"]["exports"], [key(0), key(1)])
+        self.assertEqual(result["1-0"]["exports"], [key(2)])
+
     def test_assignment_only_receives_verified_ancestors_and_seals_exact_results(self):
         self.write_plan([unit(0, []), unit(1, []), unit(2, [0]), unit(3, [2])])
         layout = {"0-0": {"wave": 0, "keys": [key(0), key(1)], "inputs": [], "exports": [key(0)], "seconds": 3600},

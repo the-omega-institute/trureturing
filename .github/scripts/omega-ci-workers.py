@@ -175,7 +175,9 @@ def layout(plan, seconds=7200):
         item["inputs"] = sorted(ancestors)
     required = {dep for key, unit in units.items() for dep in unit["deps"] if owners[key] != owners[dep]}
     for key in reversed(list(TopologicalSorter({k: row["deps"] for k, row in units.items()}).static_order())):
-        if key in required:
+        # Restoring a linked tool uses its executable and the compiler receipts.
+        # Its linker inputs only need blobs at the job which actually links it.
+        if key in required and units[key]["kind"] != "tool":
             required.update(units[key]["deps"])
     for item in assignments.values():
         item["exports"] = [key for key in item["keys"] if key in required]
