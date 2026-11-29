@@ -112,7 +112,7 @@ private theorem serreDerivative_monomial (a b c : ℕ) {weight : ℂ}
   ring
 
 /-- The level-one weight-24 form obtained by regularizing the character by `Δ²`. -/
-def numerator : ModularForm 𝒮ℒ 24 :=
+@[expose] def numerator : ModularForm 𝒮ℒ 24 :=
   let delta := (CuspForm.discriminant : ModularForm 𝒮ℒ 12)
   ModularForm.mcast (by decide) (E₄.pow 6) -
     (1488 : ℂ) • ModularForm.mcast (by decide) ((E₄.pow 3).mul delta) +
@@ -196,7 +196,7 @@ private theorem serreDerivative_third : serreDerivative 30 thirdDerivative = fou
 /-- Tuite–Van's c = 48 differential expression with initial Serre weight `k`.
 Their Eisenstein series of weights 2, 4, and 6 are Mathlib's
 normalized series multiplied by `-1/12`, `1/720`, and `-1/30240`, respectively. -/
-def mlde (k : ℂ) (F : ℍ → ℂ) (z : ℍ) : ℂ :=
+@[expose] def mlde (k : ℂ) (F : ℍ → ℂ) (z : ℍ) : ℂ :=
   let d₁ := serreDerivative k F
   let d₂ := serreDerivative (k + 2) d₁
   let d₃ := serreDerivative (k + 4) d₂
@@ -223,7 +223,7 @@ theorem numerator_solves_mlde : mlde 24 (numerator : ℍ → ℂ) = 0 := by
     zero_div, Pi.zero_apply]
 
 /-- The analytic central-charge-48 character candidate on the upper half-plane. -/
-def character : ℍ → ℂ := (numerator : ℍ → ℂ) / Δ ^ 2
+@[expose] def character : ℍ → ℂ := (numerator : ℍ → ℂ) / Δ ^ 2
 
 private theorem discriminant_sq_ne_zero (z : ℍ) : Δ z ^ 2 ≠ 0 :=
   pow_ne_zero 2 (discriminant_ne_zero z)
