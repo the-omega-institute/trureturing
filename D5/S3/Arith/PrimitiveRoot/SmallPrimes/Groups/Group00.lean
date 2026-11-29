@@ -97,17 +97,6 @@ namespace D5.S3.Arith.PrimitiveRoot.SmallPrimes
 
 attribute [local irreducible] checkBlock checkRows checkPrime
 
-private theorem block_at {base start off count : ℕ} {rows : List Row}
-    (h : checkBlock start count rows = true) (hst : start = base + 2 * off)
-    {k : ℕ} (hlo : off ≤ k) (hhi : k < off + count) (hp : (base + 2 * k).Prime) :
-    ∃ q, q.Prime ∧ q < base + 2 * k ∧
-      orderOf (q : ZMod (base + 2 * k)) = base + 2 * k - 1 := by
-  have hindex : k - off < count := by omega
-  have heq : start + 2 * (k - off) = base + 2 * k := by omega
-  have ht := checkBlock_sound h (k - off) hindex
-  rw [heq] at ht
-  exact ht hp
-
 /-- Complete prime-root coverage of this consecutive group of checked odd slots. -/
 theorem group00_sound :
     ∀ (k : ℕ), k < 327680 → (3 + 2 * k).Prime →

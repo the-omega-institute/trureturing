@@ -141,6 +141,66 @@ end Block
 
 
 
+namespace Offset
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {base start off count : ℕ} {rows : List Row},
+    checkBlock start count rows = true → start = base + 2 * off →
+      ∀ {k : ℕ}, off ≤ k → k < off + count → (base + 2 * k).Prime →
+        ∃ q : ℕ, q.Prime ∧ q < base + 2 * k ∧
+          orderOf (q : ZMod (base + 2 * k)) = R.readout () () (base + 2 * k)
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hh := h (base := 3) (start := 3) (off := 0) (count := 1) (rows := [.p two [two]])
+    (by decide) rfl (k := 0) (by decide) (by decide) (by decide)
+  obtain ⟨q, hq, hlt, ho⟩ := hh
+  have hq2 : q = 2 := by have := hq.two_le; omega
+  subst q
+  have he : orderOf (2 : ZMod 3) = 0 := ho
+  rw [order_two] at he
+  omega
+def family : Registration arena (type_of% @block_at) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@block_at, rejected, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity
+    arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@block_at) (Realization signature) Type Unit where
+  unitName := `D5.S3.Arith.PrimitiveRoot.SmallPrimes.block_at.__information_unit
+  realizationName := `Reg.D5.S3.Arith.PrimitiveRoot.SmallPrimes.Checker.Offset.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ p => p - 1) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Arith.PrimitiveRoot.SmallPrimes.Checker
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "arg", "body", "arg", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+end Offset
+
 #print axioms PrimeSlot.family
 #print axioms Block.family
 end Reg.D5.S3.Arith.PrimitiveRoot.SmallPrimes.Checker

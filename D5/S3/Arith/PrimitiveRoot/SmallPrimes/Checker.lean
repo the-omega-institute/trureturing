@@ -199,6 +199,18 @@ theorem checkBlock_sound {start count : ℕ} {rows : List Row}
   rw [← h.1]
   exact checkRows_sound h.2
 
+/-- Transport checked block coverage to a common base and an absolute slot index. -/
+theorem block_at {base start off count : ℕ} {rows : List Row}
+    (h : checkBlock start count rows = true) (hst : start = base + 2 * off)
+    {k : ℕ} (hlo : off ≤ k) (hhi : k < off + count) (hp : (base + 2 * k).Prime) :
+    ∃ q, q.Prime ∧ q < base + 2 * k ∧
+      orderOf (q : ZMod (base + 2 * k)) = base + 2 * k - 1 := by
+  have hindex : k - off < count := by omega
+  have heq : start + 2 * (k - off) = base + 2 * k := by omega
+  have ht := checkBlock_sound h (k - off) hindex
+  rw [heq] at ht
+  exact ht hp
+
 #print axioms checkBlock_append
 #print axioms checkPrime_sound
 #print axioms checkBlock_sound

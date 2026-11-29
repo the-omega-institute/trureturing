@@ -39,6 +39,14 @@ internal sealed class SmallPrimeCheckerDocument : IScribeDocumentDefinition
                     "offset are retained. Shared sub-block proofs therefore establish " +
                     "the full literal block without repeating their kernel computation."))),
                 DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("small-prime-block-offset"),
+                DeclarationHandle.Create(Prefix + "block_at"),
+                H("Checked coverage at an absolute slot"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "If start=base+2*off and off<=k<off+count, block soundness " +
+                    "at k-off gives a smaller prime primitive root of base+2*k. " +
+                    "All nine consecutive groups use this common index transport."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("small-prime-block-soundness"),
                 DeclarationHandle.Create(Prefix + "checkBlock_sound"),
                 H("Coverage of every checked odd slot"), StatementSource.WithoutFormula(),
