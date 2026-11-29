@@ -32,7 +32,9 @@ Fix any type universe. A group in that universe realizes a real pair (t,J) exact
 
 On the two cyclic dials the path reaches (k,−k) at time 2k and (k+1,−k) at time 2k+1. A displacement agrees with one from the origin up to interchange and simultaneous inversion. Each difference table is therefore a Gram table. Zero extension gives two positive semidefinite blocks and zero between them.
 
-Quantum Geometry §25.1.4 first applies the periodic transfer with rational entries and then identifies the unrestricted readings by the integer converse. [Bilingual manuscript passage](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7250611961)
+The relation gⁿ=1 makes the source power map factor through the cyclic dial. It matters even at n=1. The equality kernel on the symmetries of a triangle gives J=1 for a unit rotation and a reflection, since they do not commute. A period-one target has ZMod(2) as its rotation group, so F(2)=F(0)=1 forces J=0. The triangle rotation fails the prescribed period-one hypothesis.
+
+Quantum Geometry §25.1.4 states the periodic transfer and its rational-entry implication, then identifies the unrestricted readings by the integer converse. [Bilingual manuscript passage](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7250611961)
 
 ## References
 

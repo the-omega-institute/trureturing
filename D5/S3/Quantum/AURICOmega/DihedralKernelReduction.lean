@@ -6,7 +6,6 @@
    utility: none
    digest: Realize overlap and order discrepancy at fixed dihedral probes via a cyclic Gram pullback. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel
 import Mathlib.Algebra.Group.ULift
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
@@ -19,7 +18,6 @@ namespace D5.S3.Quantum.AURICOmega.DihedralKernelReduction
 
 open CoordinateInterchangeKernel
 open scoped BigOperators
-open private kernelOf_isKernel from D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel
 
 private def coord (n : ℕ) (i j : ℤ) : Cyclic n × Cyclic n :=
   (Multiplicative.ofAdd (i : ZMod n), Multiplicative.ofAdd (j : ZMod n))
@@ -148,14 +146,8 @@ private theorem compress_inv {n : ℕ} {H : Cyclic n × Cyclic n → ℝ}
 
 private theorem flip_conj (n : ℕ) (p : Cyclic n × Cyclic n) :
     (CoordinateInterchangeKernel.flip : Wn n)⁻¹ * SemidirectProduct.inl p * CoordinateInterchangeKernel.flip = SemidirectProduct.inl p.swap := by
-  have h := (SemidirectProduct.inl_aut (φ := swapAction (Cyclic n)) odd p).symm
-  have hOdd : odd ≠ (1 : C₂) := by decide
-  have hAction : swapAction (Cyclic n) odd p = p.swap := by
-    change (if odd = 1 then (1 : MulAut (Cyclic n × Cyclic n)) else MulEquiv.prodComm) p = p.swap
-    rw [ite_eq_right hOdd]
-    rfl
-  have hInv : odd⁻¹ = odd := by decide
-  simpa only [CoordinateInterchangeKernel.flip, ← map_inv, hInv, hAction] using h
+  simpa only [CoordinateInterchangeKernel.flip, ← map_inv, odd_inv, swapAction_odd] using
+    (SemidirectProduct.inl_aut (φ := swapAction (Cyclic n)) odd p).symm
 
 private def lattice {n : ℕ} (L : Wn n → Wn n → ℝ) (p : Cyclic n × Cyclic n) : ℝ :=
   L 1 (SemidirectProduct.inl p)
@@ -164,21 +156,17 @@ private theorem lattice_gram {n : ℕ} {L : Wn n → Wn n → ℝ} (hL : IsKerne
     (a b : Cyclic n × Cyclic n) :
     kernelOf (lattice L) a b = L (SemidirectProduct.inl a) (SemidirectProduct.inl b) := by
   simpa [kernelOf, lattice, map_mul, map_inv] using
-    hL.left (SemidirectProduct.inl a)⁻¹ (SemidirectProduct.inl a) (SemidirectProduct.inl b)
+    reconstruct hL (SemidirectProduct.inl a) (SemidirectProduct.inl b)
 
 private theorem lattice_swap {n : ℕ} {L : Wn n → Wn n → ℝ} (hL : IsKernel L)
     (p : Cyclic n × Cyclic n) : lattice L p.swap = lattice L p := by
   unfold lattice
   rw [← flip_conj n p]
-  simpa [mul_assoc] using
-    (hL.left (CoordinateInterchangeKernel.flip : Wn n)⁻¹ (1 * CoordinateInterchangeKernel.flip) (SemidirectProduct.inl p * CoordinateInterchangeKernel.flip)).trans
-      (hL.right CoordinateInterchangeKernel.flip 1 (SemidirectProduct.inl p))
+  exact reading_conj hL CoordinateInterchangeKernel.flip (SemidirectProduct.inl p)
 
 private theorem lattice_inv {n : ℕ} {L : Wn n → Wn n → ℝ} (hL : IsKernel L)
     (p : Cyclic n × Cyclic n) : lattice L p⁻¹ = lattice L p := by
-  simpa [lattice, map_inv] using
-    (hL.left (SemidirectProduct.inl p)⁻¹ (SemidirectProduct.inl p) 1).trans
-      (hL.symmetric 1 (SemidirectProduct.inl p))
+  simpa only [lattice, map_inv] using reading_inv hL (SemidirectProduct.inl p)
 
 private theorem lattice_psd {n : ℕ} {L : Wn n → Wn n → ℝ} (hL : IsKernel L) :
     FinitePSD (kernelOf (lattice L)) := by
@@ -200,8 +188,8 @@ private theorem lattice_readings {n : ℕ} {L : Wn n → Wn n → ℝ} (hL : IsK
     norm_num [e, path, coord, Prod.mul_def]
   constructor
   · norm_num [lattice, path, coord, overlap, first]
-  · have h := hL.left (x * y)⁻¹ (x * y) (y * x)
-    rw [inv_mul_cancel, hDiff] at h
+  · have h := reconstruct hL (x * y) (y * x)
+    rw [kernelOf, hDiff] at h
     change 1 - L 1 (SemidirectProduct.inl (path n 2)) = 1 - L (x * y) (y * x)
     rw [h]
 
@@ -358,13 +346,7 @@ theorem attainable_iff_profile (t J : ℝ) :
     let L := kernelOf (dihedralReading F)
     let K (x y : ULift.{u} (DihedralGroup 0)) := L x.down y.down
     have hL : IsKernel L := dihedral_isKernel hF
-    have hK : IsKernel K := {
-      normalized := fun x => hL.normalized x.down
-      nonneg := fun x y => hL.nonneg x.down y.down
-      symmetric := fun x y => hL.symmetric x.down y.down
-      left := fun z x y => hL.left z.down x.down y.down
-      right := fun z x y => hL.right z.down x.down y.down
-      psd := fun n x c => hL.psd n (fun i => (x i).down) c }
+    have hK : IsKernel K := isKernel_ulift hL
     obtain ⟨h₁, _, h₂⟩ := dihedral_readings F
     exact ⟨ULift.{u} (DihedralGroup 0), inferInstance, K, ⟨r 1⟩, ⟨sr 0⟩,
       hK, h₁.trans ht, h₂.trans hJ⟩
