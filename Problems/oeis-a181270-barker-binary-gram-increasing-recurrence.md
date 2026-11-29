@@ -1,6 +1,6 @@
 ---
 slug: oeis-a181270-barker-binary-gram-increasing-recurrence
-bibkey: barker2018a181270
+bibkey: hardin2010a181270
 doi: null
 url: https://oeis.org/A181270
 triage: theorem
@@ -12,13 +12,14 @@ motivation_gids:
 
 ## Problem
 
-OEIS A181270 counts binary $2\times n$ matrices whose input rows and whose
-Gram rows over $\mathbf F_2$ are both strictly increasing in lexicographic
-order. Barker's conjecture in the FORMULA block states
+R. H. Hardin's OEIS A181270 entry (Oct 10 2010) counts binary $2\times n$
+matrices whose input rows and whose Gram rows over $\mathbf F_2$ are both
+strictly increasing in lexicographic order. Colin Barker's conjecture in
+the FORMULA block (Mar 27 2018) states
 
 > a(n) = 4*a(n-1) + 4*a(n-2) - 16*a(n-3) for n>4.
 
-The sequence starts at width one. [OEIS locator](../Library/RecurrenceAlgebraic/barker2018a181270.md)
+The sequence starts at width one. [OEIS locator](../Library/RecurrenceAlgebraic/hardin2010a181270.md)
 [Preregistration #36132](https://github.com/the-omega-institute/trureturing/issues/36132)
 
 ## Motivation
@@ -30,8 +31,9 @@ width five.
 
 ## Gap
 
-The OEIS FORMULA presents the recurrence as a conjecture and labels the
-closed formula for widths at least two as empirical. The bounded prior-work
+The OEIS FORMULA presents Barker's recurrence as a conjecture and credits
+Václav Kotěšovec (Nov 27 2012) with the empirical closed form
+$3\cdot4^{n-2}-(3+(-1)^n)\cdot2^{n-4}$ for $n\ge2$. The bounded prior-work
 search documented in the preregistration found no earlier proof of the
 increasing-row recurrence. Global priority is unverified.
 
@@ -47,8 +49,9 @@ The increasing Gram condition accepts the three triples $001,010,011$ in
 $(p,q,r)$ order. Expand its indicator in the eight binary characters.
 Splitting at the first unequal column gives a geometric convolution for
 each character. Their sum yields
-$16a(n)=3\cdot4^n-3\cdot2^n-(-2)^n$ for $n\ge2$. The three bases are
-roots of the characteristic polynomial $(t-4)(t-2)(t+2)$.
+$16a(n)=3\cdot4^n-3\cdot2^n-(-2)^n$ for $n\ge2$, which is Kotěšovec's
+formula multiplied by 16. The three bases are roots of the characteristic
+polynomial $(t-4)(t-2)(t+2)$.
 
 ## Falsifier
 

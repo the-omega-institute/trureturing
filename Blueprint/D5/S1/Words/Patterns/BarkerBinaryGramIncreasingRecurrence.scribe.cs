@@ -8,14 +8,15 @@ internal sealed class BarkerBinaryGramIncreasingRecurrenceDocument : IScribeDocu
 {
     private const string Prefix = "D5/S1/Words/Patterns/BarkerBinaryGramIncreasingRecurrence.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/barker2018a181270");
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/hardin2010a181270");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Barker's recurrence for strictly increasing binary rows and Gram rows.",
         H("The OEIS A181270 increasing binary Gram-row recurrence"),
         Blocks(
             Node("a181270-count", "The literal matrix count", CountFormula(),
-                "A function from Fin n to Bool × Bool lists the n columns of one binary "
+                "R. H. Hardin's OEIS A181270 entry (Oct 10 2010) defines the count in its "
+                    + "NAME field. A function from Fin n to Bool × Bool lists the n columns of one binary "
                     + "2-by-n matrix, with false representing zero. List.Lex compares the input "
                     + "rows in column order. The dot product uses conjunction to multiply bits "
                     + "and XOR to add them. For rows x and y the Gram triple is "
@@ -25,7 +26,8 @@ internal sealed class BarkerBinaryGramIncreasingRecurrenceDocument : IScribeDocu
                 "a181270", DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
             Node("barker-recurrence", "The recurrence at every width at least five",
                 RecurrenceFormula(),
-                "The increasing Gram comparison accepts exactly 001, 010 and 011. The "
+                "Colin Barker's FORMULA conjecture (Mar 27 2018) states the recurrence for n > 4. "
+                    + "The increasing Gram comparison accepts exactly 001, 010 and 011. The "
                     + "eight-character expansion of its indicator has coefficients 3 when the "
                     + "last two mask bits vanish and −1 otherwise, before division by eight. "
                     + "For fixed mask (a,b,c), equal columns have total weight U = 1 + "
@@ -34,6 +36,8 @@ internal sealed class BarkerBinaryGramIncreasingRecurrenceDocument : IScribeDocu
                     + "The geometric convolution comes from choosing the first unequal column. "
                     + "The (2,0) and (0,2) convolutions cancel with opposite coefficients. "
                     + "For n ≥ 2 the remaining terms yield 16a(n) = 3·4^n − 3·2^n − (−2)^n. "
+                    + "This is 16 times Václav Kotěšovec's empirical FORMULA (Nov 27 2012), "
+                    + "3·4^(n−2) − (3 + (−1)^n)·2^(n−4), for the same widths. "
                     + "Each power satisfies Barker's recurrence, and at n ≥ 5 all four "
                     + "indices are at least two. The negative summand is moved to the left.",
                 "result", DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
