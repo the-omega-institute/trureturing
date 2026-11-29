@@ -91,6 +91,28 @@ private theorem primary_highest (p : P) (r : ℤ) (hr : 0 < r) :
   rw [← hval]
   exact (mem_primary_iff vir grades gradeOne x).mp hx r hr
 
+include vir grades gradeOne hi primaryRange in
+private theorem projectedZeroModeAt_pair {h : ℤ} {v : V}
+    (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
+    (virAdj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    (hv : v ∈ G.grade h) (p q : P) :
+    form (μ (h - 1) v (iP p)) (iP q) = s (projectedZeroModeAt e hv p) q := by
+  have coords := (splitOfRange vir grades iP hi primaryRange).property
+  let x := G.modeBlock hv 3 3 (e (p, 0))
+  let z := (e).symm x
+  have hx : (x : V) = μ (h - 1) v (iP p) := by
+    change μ (h + 3 - 3 - 1) v (e (p, 0)) = _
+    rw [add_sub_cancel_right, coords]
+    simp
+  have split : (x : V) = iP z.1 + z.2 • μ (-2) ω F.vacuum :=
+    (congrArg Subtype.val ((e).apply_symm_apply x)).symm.trans (coords z)
+  have vacuum_pair : form (μ (-2) ω F.vacuum) (iP q) = 0 := by
+    rw [show (-2 : ℤ) = 1 - 3 by decide, virAdj,
+      primary_highest vir grades gradeOne iP primaryRange q 3 (by decide), map_zero]
+  change form (μ (h - 1) v (iP p)) (iP q) = s z.1 q
+  rw [← hx, split, form.map_add₂, form.map_smul₂,
+    vacuum_pair, smul_zero, add_zero, pairing]
+
 include gradeOne in
 /-- The odd-primary adjoint gives the minus sign. In skew symmetry, all positive
 translation powers pair to zero with the dual primary, leaving the even-weight trace diagonal. -/
@@ -103,29 +125,12 @@ theorem casimir_pair_eq_neg_trace {h : ℤ} (even : Even h)
       form (μ j (iP p) x) y = -form x (μ (2 * 3 - 2 - j) (iP p) y))
     {v : V} (hv : v ∈ G.grade h) :
     form (casimir F h iP b hs) v = -LinearMap.trace ℂ P (projectedZeroModeAt e hv) := by
-  have coords := (splitOfRange vir grades iP hi primaryRange).property
   have descendant_pair (r : ℤ) (hr : 0 < r) (x : V) (p : P) :
       form (μ (1 - r) ω x) (iP p) = 0 := by
     rw [virAdj, primary_highest vir grades gradeOne iP primaryRange p r hr, map_zero]
   have symm : s.IsSymm := ⟨fun x y => by rw [← pairing, ← pairing, grades.symmetric.eq]⟩
   have coordinate (p : P) (i : ι) : s p (s.dualBasis hs b i) = b.repr p i := by
     rw [← BilinForm.dualBasis_repr_apply hs, BilinForm.dualBasis_dualBasis hs symm]
-  have project_pair (p q : P) :
-      form (μ (h - 1) v (iP p)) (iP q) = s (projectedZeroModeAt e hv p) q := by
-    let x := G.modeBlock hv 3 3 (e (p, 0))
-    let z := (e).symm x
-    have hx : (x : V) = μ (h - 1) v (iP p) := by
-      change μ (h + 3 - 3 - 1) v (e (p, 0)) = _
-      rw [add_sub_cancel_right, coords]
-      simp
-    have split : (x : V) = iP z.1 + z.2 • μ (-2) ω F.vacuum :=
-      (congrArg Subtype.val ((e).apply_symm_apply x)).symm.trans (coords z)
-    have vacuum_pair : form (μ (-2) ω F.vacuum) (iP q) = 0 := by
-      simpa only [show (1 - 3 : ℤ) = -2 by decide] using
-        descendant_pair 3 (by decide) F.vacuum q
-    change form (μ (h - 1) v (iP p)) (iP q) = s z.1 q
-    rw [← hx, split, form.map_add₂, form.map_smul₂,
-      vacuum_pair, smul_zero, add_zero, pairing]
   rw [casimir, BilinForm.sum_left, LinearMap.trace_eq_matrix_trace ℂ b, Matrix.trace,
     ← Finset.sum_neg_distrib]
   apply Finset.sum_congr rfl
@@ -134,7 +139,8 @@ theorem casimir_pair_eq_neg_trace {h : ℤ} (even : Even h)
     skew_pair_of_even even grades.symmetric (fun x => by
       rw [translate]
       exact descendant_pair 1 (by decide) x _),
-    project_pair, coordinate, Matrix.diag_apply, LinearMap.toMatrix_apply]
+    projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj hv,
+    coordinate, Matrix.diag_apply, LinearMap.toMatrix_apply]
 
 include gradeOne in
 /-- The weight-eight Casimir pairing used in the generation argument. -/
@@ -717,7 +723,7 @@ theorem casimirResidualTwelve_square_sub :
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
 /-- The genus-zero crossing value, supplied as an input, forces the exact
 nonzero square of the weight-twelve residual. -/
-theorem casimirResidualTwelve_square_of_crossing
+private theorem casimirResidualTwelve_square_of_square
     (crossing : form (casimir F 12 iP b hs) (casimir F 12 iP b hs) =
       21113878579659405 / 16) :
     form K₁₂ K₁₂ = 46764556031250 / 230351 ∧ K₁₂ ≠ 0 := by
@@ -760,7 +766,6 @@ theorem casimirResidualTwelve_square_of_genusOne
 
 #print axioms casimirResidualTwelve_primary
 #print axioms casimirResidualTwelve_weight
-#print axioms casimirResidualTwelve_square_of_crossing
 #print axioms casimirResidualTwelve_square_eq_neg_trace
 #print axioms casimirResidualTwelve_square_of_genusOne
 
@@ -821,7 +826,8 @@ private theorem crossing_rows (A : Fin 13 → ℂ) (symmetric : ∀ i, A i.rev =
   simp_rw [crossingCoefficient_paired A symmetric, fun i => (rows i).1,
     fun i => (rows i).2.1, fun i => (rows i).2.2.1, fun i => (rows i).2.2.2.1,
     fun i => (rows i).2.2.2.2, Fin.sum_univ_succ]
-  norm_num <;> repeat' apply And.intro <;> first | trivial | ring
+  norm_num
+  exact ⟨by ring, by ring, by ring, by ring, by ring⟩
 
 /-- The four low even iterate coefficients determine the remaining half of the
 symmetric numerator and its weight-twelve coefficient. The scale is the
@@ -854,6 +860,314 @@ theorem crossing_numerator_determination (A : Fin 13 → ℂ) (c : ℂ)
   ring
 
 #print axioms crossing_numerator_determination
+
+open C48VacuumWard (positiveWord vacuumGram wardFactor)
+open C48VacuumWard (primaryEigenvalue vacuumWord_zero_mode_on_primary)
+
+variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+  (dim : Fintype.card ι = 42987519)
+  (translate : F.translation = modesOfStateField F.stateField 0 ω)
+  (weightThree : ∀ p : P, modesOfStateField F.stateField 1 ω (iP p) = (3 : ℂ) • iP p)
+  (pairing : ∀ p q : P, form (iP p) (iP q) = s p q)
+  (virAdj : ∀ (r : ℤ) (x y : V), form (modesOfStateField F.stateField (1 - r) ω x) y =
+    form x (modesOfStateField F.stateField (r + 1) ω y))
+  (adjP : ∀ (p : P) (j : ℤ) (x y : V),
+    form (modesOfStateField F.stateField j (iP p) x) y =
+      -form x (modesOfStateField F.stateField (2 * 3 - 2 - j) (iP p) y))
+
+private def lowWords (k : Fin 4) : List (List ℤ) :=
+  ![[[]], [[2]], C48VacuumWard.words 0, C48VacuumWard.words 2] k
+
+private def lowWord (k : Fin 4) (j : Fin (lowWords k).length) : List ℤ :=
+  (lowWords k).get j
+
+private def lowDual (k : Fin 4) (j : Fin (lowWords k).length) : ℚ :=
+  let d : List ℚ := ![[1], [1 / 8], List.ofFn (C48VacuumWard.primaryDual 0),
+    List.ofFn (C48VacuumWard.primaryDual 2)] k
+  d[j.val]?.getD 0
+
+private def lowScalar (k : Fin 4) : ℚ :=
+  ![-42987519, -128962557 / 8, -282536289 / 16, -332177589 / 16] k
+
+private theorem low_word_weight (k : Fin 4) (j : Fin (lowWords k).length) :
+    (lowWord k j).sum = 2 * (k.val : ℤ) := by
+  revert k j
+  decide +kernel
+
+private theorem low_word_valid (k : Fin 4) (j : Fin (lowWords k).length) :
+    ∀ r ∈ lowWord k j, 1 < r := by
+  have valid : ∀ (k : Fin 4) (j : Fin (lowWords k).length),
+      (lowWord k j).all (fun r => decide (1 < r)) = true := by decide +kernel
+  simpa only [List.all_eq_true, decide_eq_true_eq] using valid k j
+
+private theorem low_dual_certificate (k : Fin 4) (j : Fin (lowWords k).length) :
+    (∑ i, lowDual k i * (vacuumGram (lowWord k i) (lowWord k j) : ℚ)) =
+      (primaryEigenvalue (lowWord k j) : ℚ) := by
+  revert k j
+  decide +kernel
+
+private theorem low_scalar_certificate (k : Fin 4) :
+    (∑ i, lowDual k i * (-42987519 * (wardFactor 3 (5 - 2 * (k.val : ℤ))
+      (lowWord k i) : ℚ))) = lowScalar k := by
+  revert k
+  decide +kernel
+
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
+private theorem casimir_low_zero_mode (k : Fin 4)
+    (mem : casimir F (2 * (k.val : ℤ)) iP b hs ∈
+      Submodule.span ℂ (Set.range fun j => vacuumWord F ω (lowWord k j))) (q : P) :
+    μ (2 * (k.val : ℤ) - 1) (casimir F (2 * (k.val : ℤ)) iP b hs) (iP q) =
+      (lowScalar k : ℂ) • iP q := by
+  let read : V →ₗ[ℂ] ℂ := ∑ j, (lowDual k j : ℂ) •
+    (form F.vacuum).comp (positiveWord F ω (lowWord k j))
+  have adj (r : ℤ) (x : V) :
+      form F.vacuum (μ (1 - r) ω x) = form (μ (r + 1) ω F.vacuum) x := by
+    rw [grades.symmetric.eq F.vacuum, virAdj, grades.symmetric.eq x]
+  have read_word (j : Fin (lowWords k).length) :
+      read (vacuumWord F ω (lowWord k j)) = (primaryEigenvalue (lowWord k j) : ℂ) := by
+    dsimp only [read]
+    simp only [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply, smul_eq_mul,
+      C48VacuumWard.vacuumGram_eq_pairing grades.vacuum_norm adj vir _ _ (low_word_valid k j)]
+    exact_mod_cast low_dual_certificate k j
+  have word_read (j : Fin (lowWords k).length) :
+      μ (2 * (k.val : ℤ) - 1) (vacuumWord F ω (lowWord k j)) (iP q) =
+        read (vacuumWord F ω (lowWord k j)) • iP q := by
+    rw [read_word, ← low_word_weight k j]
+    exact vacuumWord_zero_mode_on_primary vir translate
+      (primary_highest vir grades gradeOne iP primaryRange q) (weightThree q) _
+      (low_word_valid k j)
+  have agreement : Submodule.span ℂ (Set.range fun j => vacuumWord F ω (lowWord k j)) ≤
+      LinearMap.ker ((μ (2 * (k.val : ℤ) - 1)).flip (iP q) - read.smulRight (iP q)) := by
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨j, rfl⟩
+    apply LinearMap.mem_ker.mpr
+    exact sub_eq_zero.mpr (word_read j)
+  have ward (j : Fin (lowWords k).length) :
+      form F.vacuum (positiveWord F ω (lowWord k j)
+        (casimir F (2 * (k.val : ℤ)) iP b hs)) =
+        -42987519 * (wardFactor 3 (5 - 2 * (k.val : ℤ)) (lowWord k j) : ℂ) := by
+    rw [← vacuumWord_adjoint virAdj (lowWord k j) (casimir F (2 * (k.val : ℤ)) iP b hs)]
+    have h := vacuumWord_pair_casimir vir grades gradeOne iP primaryRange b hs translate
+      weightThree pairing virAdj adjP (lowWord k j) (fun r hr =>
+        lt_trans (by decide) (low_word_valid k j r hr))
+    simpa only [low_word_weight k j, dim, Nat.cast_ofNat] using h
+  have read_casimir : read (casimir F (2 * (k.val : ℤ)) iP b hs) = (lowScalar k : ℂ) := by
+    dsimp only [read]
+    simp only [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.comp_apply, smul_eq_mul, ward]
+    exact_mod_cast low_scalar_certificate k
+  have h := agreement mem
+  simpa only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.flip_apply,
+    LinearMap.smulRight_apply, sub_eq_zero, read_casimir] using h
+
+include grades primaryRange in
+private theorem casimir_low_vacuum_span
+    (span4 : casimir F 4 iP b hs ∈ Submodule.span ℂ
+      (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 0 j)))
+    (span6 : casimir F 6 iP b hs ∈ Submodule.span ℂ
+      (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 2 j))) (k : Fin 4) :
+    casimir F (2 * (k.val : ℤ)) iP b hs ∈
+      Submodule.span ℂ (Set.range fun j => vacuumWord F ω (lowWord k j)) := by
+  fin_cases k
+  · have h := casimir_mem_grade iP primaryRange b hs 0
+    rw [grades.vacuum_span] at h
+    refine (Submodule.span_le.mpr ?_) h
+    intro x hx
+    rw [Set.mem_singleton_iff] at hx
+    subst x
+    exact Submodule.subset_span ⟨⟨0, by decide⟩, rfl⟩
+  · have h := casimir_mem_grade iP primaryRange b hs 2
+    rw [grades.conformal_span] at h
+    refine (Submodule.span_le.mpr ?_) h
+    intro x hx
+    rw [Set.mem_singleton_iff] at hx
+    subst x
+    exact Submodule.subset_span ⟨⟨0, by decide⟩, F.creation ω⟩
+  · exact span4
+  · exact span6
+
+/-- The two coefficient readouts of one symmetric homogeneous numerator in
+Tuite–Van (41)–(43), specialized to lowest weight three. The first readout
+is truncated at degree two in `ξ = -y/(x-y)`. The second identifies the
+iterate coefficients in `ζ = (x-y)/y` with actual ordinary modes. -/
+structure GenusZeroCrossing (F : StateFieldVertexAlgebra V) (iP : P →ₗ[ℂ] V)
+    (form : BilinForm ℂ V) (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate) where
+  numerator : P → P → Fin 13 → ℂ
+  symmetric : ∀ p q i, numerator p q i.rev = numerator p q i
+  direct : ∀ p q (n : Fin 3),
+    let A := numerator p q
+    ![A 0, -6 * A 0 - A 1, 15 * A 0 + 5 * A 1 + A 2] n =
+      ∑ i, form (modesOfStateField F.stateField ((n.val : ℤ) - 1) (iP (b i))
+        (modesOfStateField F.stateField (5 - (n.val : ℤ)) (iP q) (iP (s.dualBasis hs b i)))) (iP p)
+  iterate : ∀ p q (n : ℕ), crossingCoefficient (numerator p q) n =
+    form (modesOfStateField F.stateField ((n : ℤ) - 1) (casimir F n iP b hs) (iP q)) (iP p)
+
+open C48MixedPrimaryTrace (primary_commutator translation_mode_of_conformal)
+
+private theorem creation_mode (v : V) : μ (-1) v F.vacuum = v :=
+  F.creation v
+
+include grades primaryRange pairing adjP in
+private theorem primary_top_product (q r : P) :
+    μ 5 (iP q) (iP r) = (-s r q) • F.vacuum := by
+  have h := G.mode_mem (primary_mem_grade_three iP primaryRange q)
+    (primary_mem_grade_three iP primaryRange r) 5
+  change μ 5 (iP q) (iP r) ∈ G.grade 0 at h
+  rw [grades.vacuum_span] at h
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h
+  have adj := adjP q 5 (iP r) F.vacuum
+  change form (μ 5 (iP q) (iP r)) F.vacuum = -form (iP r) (μ (-1) (iP q) F.vacuum) at adj
+  rw [← hc, creation_mode, pairing, form.map_smul₂, smul_eq_mul, grades.vacuum_norm, mul_one] at adj
+  rw [← hc, adj]
+
+include vir grades gradeOne primaryRange translate weightThree pairing virAdj adjP in
+private theorem primary_conformal_product (q r : P) :
+    μ 3 (iP q) (iP r) = (-s r q / 8) • ω := by
+  have h := G.mode_mem (primary_mem_grade_three iP primaryRange q)
+    (primary_mem_grade_three iP primaryRange r) 3
+  change μ 3 (iP q) (iP r) ∈ G.grade 2 at h
+  rw [grades.conformal_span] at h
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h
+  have ward := primary_commutator (translation_mode_of_conformal translate)
+    (show μ 0 ω (iP q) = F.translation (iP q) by rw [translate])
+    (h := 3) (weightThree q) (primary_highest vir grades gradeOne iP primaryRange q)
+    2 3 (iP r)
+  change μ 3 ω (μ 3 (iP q) (iP r)) - μ 3 (iP q) (μ 3 ω (iP r)) =
+    (3 : ℂ) • μ 5 (iP q) (iP r) at ward
+  have highest : μ 3 ω (iP r) = 0 :=
+    primary_highest vir grades gradeOne iP primaryRange r 2 (by decide)
+  rw [highest,
+    map_zero, sub_zero, primary_top_product grades iP primaryRange pairing adjP] at ward
+  have eq := congrArg (fun v : V => form v F.vacuum) ward
+  have read (v : V) : form (μ 3 ω v) F.vacuum = form v ω := by
+    have move := virAdj 2 F.vacuum v
+    change form (μ (-1) ω F.vacuum) v = form F.vacuum (μ 3 ω v) at move
+    rw [creation_mode] at move
+    rw [grades.symmetric.eq (μ 3 ω v), ← move, grades.symmetric.eq ω]
+  rw [read, ← hc, form.map_smul₂, smul_eq_mul, grades.conformal_norm, smul_smul,
+    form.map_smul₂, grades.vacuum_norm, smul_eq_mul, mul_one] at eq
+  rw [← hc, show c = -s r q / 8 by linear_combination eq / 24]
+
+include vir grades gradeOne primaryRange translate weightThree in
+private theorem primary_mode_on_conformal (q : P) :
+    μ 1 (iP q) ω = (3 : ℂ) • iP q := by
+  have ward := primary_commutator (translation_mode_of_conformal translate)
+    (show μ 0 ω (iP q) = F.translation (iP q) by rw [translate])
+    (h := 3) (weightThree q) (primary_highest vir grades gradeOne iP primaryRange q)
+    (-2) 1 F.vacuum
+  norm_num only [Int.reduceAdd, Int.reduceSub, Int.reduceMul, Int.cast_neg,
+    Int.cast_ofNat] at ward
+  have zero : μ 1 (iP q) F.vacuum = 0 := F.creativity _ _ (by decide)
+  rw [zero, map_zero, zero_sub, creation_mode ω, creation_mode (iP q), neg_smul] at ward
+  exact neg_injective ward
+
+include vir grades gradeOne primaryRange translate weightThree pairing virAdj adjP in
+private theorem crossing_direct_coefficients (crossing : GenusZeroCrossing F iP form b hs) (p q : P) :
+    crossing.numerator p q 0 = -s q p ∧ crossing.numerator p q 1 = 6 * s q p ∧
+      crossing.numerator p q 2 = -123 / 8 * s q p := by
+  have symm : s.IsSymm := ⟨fun x y => by rw [← pairing, ← pairing, grades.symmetric.eq]⟩
+  have coordinate (i : ι) : s (s.dualBasis hs b i) q = b.repr q i := by
+    rw [symm.eq, ← BilinForm.dualBasis_repr_apply hs, BilinForm.dualBasis_dualBasis hs symm]
+  have expansion : (∑ i, s (s.dualBasis hs b i) q • iP (b i)) = iP q := by
+    simp_rw [coordinate, ← map_smul]
+    rw [← map_sum, b.sum_repr]
+  have contract (z : ℂ) :
+      (∑ i, form ((z * s (s.dualBasis hs b i) q) • iP (b i)) (iP p)) = z * s q p := by
+    simp_rw [mul_smul]
+    rw [← BilinForm.sum_left, ← Finset.smul_sum, expansion, form.map_smul₂, smul_eq_mul, pairing]
+  have a0 := crossing.direct p q 0
+  change crossing.numerator p q 0 =
+    ∑ i, form (μ (-1) (iP (b i)) (μ 5 (iP q) (iP (s.dualBasis hs b i)))) (iP p) at a0
+  have top (i : ι) :
+      μ (-1) (iP (b i)) (μ 5 (iP q) (iP (s.dualBasis hs b i))) =
+        ((-1 : ℂ) * s (s.dualBasis hs b i) q) • iP (b i) := by
+    rw [primary_top_product grades iP primaryRange pairing adjP,
+      map_smul, creation_mode, neg_one_mul]
+  simp_rw [top] at a0
+  rw [contract, neg_one_mul] at a0
+  have a1 := crossing.direct p q 1
+  change -6 * crossing.numerator p q 0 - crossing.numerator p q 1 =
+    ∑ i, form (μ 0 (iP (b i)) (μ 4 (iP q) (iP (s.dualBasis hs b i)))) (iP p) at a1
+  have vanish (r : P) : μ 4 (iP q) (iP r) = 0 := by
+    have h := G.mode_mem (primary_mem_grade_three iP primaryRange q)
+      (primary_mem_grade_three iP primaryRange r) 4
+    change μ 4 (iP q) (iP r) ∈ G.grade 1 at h
+    rwa [gradeOne, Submodule.mem_bot] at h
+  simp only [vanish, map_zero, LinearMap.zero_apply, Finset.sum_const_zero] at a1
+  have a1' : crossing.numerator p q 1 = 6 * s q p := by linear_combination -a1 - 6 * a0
+  have a2 := crossing.direct p q 2
+  change 15 * crossing.numerator p q 0 + 5 * crossing.numerator p q 1 + crossing.numerator p q 2 =
+    ∑ i, form (μ 1 (iP (b i)) (μ 3 (iP q) (iP (s.dualBasis hs b i)))) (iP p) at a2
+  have coeff (z : ℂ) : -z / 8 * 3 = -3 / 8 * z := by ring
+  have conformal (i : ι) :
+      μ 1 (iP (b i)) (μ 3 (iP q) (iP (s.dualBasis hs b i))) =
+        ((-3 / 8 : ℂ) * s (s.dualBasis hs b i) q) • iP (b i) := by
+    rw [primary_conformal_product vir grades gradeOne iP primaryRange translate weightThree
+      pairing virAdj adjP, map_smul, primary_mode_on_conformal vir grades gradeOne iP primaryRange
+      translate weightThree, smul_smul, coeff]
+  simp_rw [conformal] at a2
+  rw [contract] at a2
+  exact ⟨a0, a1', by linear_combination a2 - 15 * a0 - 5 * a1'⟩
+
+variable (span4 : casimir F 4 iP b hs ∈ Submodule.span ℂ
+    (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 0 j)))
+  (span6 : casimir F 6 iP b hs ∈ Submodule.span ℂ
+    (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 2 j)))
+
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP
+  span4 span6 in
+/-- The shared genus-zero numerator and the low vacuum Ward data force the
+ordinary weight-twelve zero mode compressed to the grade-three primaries. -/
+theorem casimirTwelve_projectedZeroMode_of_crossing (crossing : GenusZeroCrossing F iP form b hs) :
+    projectedZeroModeAt e (casimir_mem_grade iP primaryRange b hs 12) =
+      (-491162995 / 16 : ℂ) • LinearMap.id := by
+  ext q
+  change projectedZeroModeAt e (casimir_mem_grade iP primaryRange b hs 12) q =
+    (-491162995 / 16 : ℂ) • q
+  apply sub_eq_zero.mp
+  apply hs.1
+  intro p
+  have ⟨a0, a1, a2⟩ := crossing_direct_coefficients vir grades gradeOne iP primaryRange b hs
+    translate weightThree pairing virAdj adjP crossing p q
+  have low (k : Fin 4) :
+      crossingCoefficient (crossing.numerator p q) (2 * k.val) = (lowScalar k : ℂ) * s q p := by
+    rw [crossing.iterate]
+    push_cast
+    rw [casimir_low_zero_mode vir grades gradeOne iP primaryRange b hs dim translate weightThree
+      pairing virAdj adjP k (casimir_low_vacuum_span grades iP primaryRange b hs span4 span6 k) q,
+      form.map_smul₂, smul_eq_mul, pairing]
+  have h := (crossing_numerator_determination (crossing.numerator p q) (s q p)
+    (crossing.symmetric p q) a0 a1 a2
+    (by simpa [lowScalar] using low 0) (by simpa [lowScalar] using low 1)
+    (by simpa [lowScalar] using low 2) (by simpa [lowScalar] using low 3)).2.2.2.2
+  rw [crossing.iterate] at h
+  change form (μ (12 - 1) (casimir F 12 iP b hs) (iP q)) (iP p) = _ at h
+  rw [projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj
+    (casimir_mem_grade iP primaryRange b hs 12)] at h
+  rw [BilinForm.sub_left, h, s.map_smul₂, smul_eq_mul, sub_self]
+
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP
+  span4 span6 in
+/-- The ordinary invariant square follows from the compressed zero mode and
+the signed trace, and subtraction of the vacuum projection gives the nonzero
+weight-twelve residual. -/
+theorem casimirResidualTwelve_square_of_crossing
+    (crossing : GenusZeroCrossing F iP form b hs) :
+    form (casimir F 12 iP b hs) (casimir F 12 iP b hs) = 21113878579659405 / 16 ∧
+    form (casimirResidualTwelve F ω b hs iP) (casimirResidualTwelve F ω b hs iP) =
+      46764556031250 / 230351 ∧ casimirResidualTwelve F ω b hs iP ≠ 0 := by
+  let _ := b.finiteDimensional_of_finite
+  have square : form (casimir F 12 iP b hs) (casimir F 12 iP b hs) = 21113878579659405 / 16 := by
+    rw [casimir_pair_eq_neg_trace vir grades gradeOne iP hi primaryRange ⟨6, by decide⟩
+      b hs pairing translate virAdj adjP (casimir_mem_grade iP primaryRange b hs 12),
+      casimirTwelve_projectedZeroMode_of_crossing vir grades gradeOne iP hi primaryRange
+        b hs dim translate weightThree pairing virAdj adjP span4 span6 crossing,
+      map_smul, LinearMap.trace_id, Module.finrank_eq_card_basis b, dim, smul_eq_mul]
+    norm_num
+  exact ⟨square, casimirResidualTwelve_square_of_square vir grades gradeOne iP primaryRange
+    b hs dim translate weightThree pairing virAdj adjP square⟩
+
+#print axioms casimirTwelve_projectedZeroMode_of_crossing
+#print axioms casimirResidualTwelve_square_of_crossing
 
 end Crossing
 

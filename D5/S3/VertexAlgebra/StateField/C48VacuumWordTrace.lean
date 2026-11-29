@@ -259,7 +259,7 @@ def word (block : Fin 7) (p : Fin (words block).length) : List ℤ :=
   (words block).get p
 
 /-- The dual coefficients for the zero mode on a weight-three primary. -/
-private def primaryDual (block : Fin 7) (p : Fin (words block).length) : ℚ :=
+def primaryDual (block : Fin 7) (p : Fin (words block).length) : ℚ :=
   let coefficients : List ℚ := match block.val with
     | 0 => [69 / 2096, 1 / 131]
     | 1 => [-23 / 1048, -1 / 131]
