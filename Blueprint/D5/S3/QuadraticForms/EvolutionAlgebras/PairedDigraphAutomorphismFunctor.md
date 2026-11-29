@@ -60,7 +60,7 @@ $$\forall R \in FiniteStronglyConnectedLooplessDigraph,\; \forall m \in ArityAtL
 
 *Commentary.*
 
-For every commutative base ring K and commutative K-algebra S, the representing algebra is K[z]/(z^(m−1)−1) tensored over K with the algebra of K-valued functions on the graph automorphism group. A point evaluates z to a scalar root and the characteristic functions of graph automorphisms to a complete orthogonal idempotent family. The inverse uses the resulting scalar and partition on the actual paired-product linear equivalence.
+For every commutative base ring K and commutative K-algebra S, the representing algebra is K[z]/(z^(m−1)−1) tensored over K with the algebra of K-valued functions on the graph automorphism group. A point evaluates z to a scalar root and the characteristic functions of graph automorphisms to a complete orthogonal idempotent family. The forward map uses the resulting scalar and partition to construct the paired-product automorphism. The inverse recovers the scalar and partition from an automorphism and lifts their evaluations to the tensor product.
 
 **Theorem 1.5 (Naturality of coordinate evaluation).**
 
