@@ -21,5 +21,6 @@ For the concrete positive mixture, the trace of the square is 2 pi times the squ
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/MixedStatePurity.thermal_packet_purity`
-- Dependency: [D5/S3/Quantum/Analysis/Wigner/KernelPlancherel](KernelPlancherel.md)
 - Dependency: [D5/S3/Quantum/Analysis/Wigner/MixedState](MixedState.md)
+- Dependency: [D5/S3/Quantum/Analysis/Wigner/MomentumTransform](MomentumTransform.md)
+- Dependency: [D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles](SmallQCSProfiles.md)

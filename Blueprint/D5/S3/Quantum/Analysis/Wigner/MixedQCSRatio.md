@@ -36,8 +36,8 @@ For every real N at least one and every real E greater than zero, there exist jo
 
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/MixedQCSRatio.exact_wigner_mass_weak_commutator_bound`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/MixedQCSRatio.schwartz_commutator_traces`
-- Dependency: [D5/S3/Quantum/Analysis/Wigner/MixedSchwartzKernel](MixedSchwartzKernel.md)
 - Dependency: [D5/S3/Quantum/Analysis/Wigner/MixedStatePurity](MixedStatePurity.md)
 - Dependency: [D5/S3/Quantum/Analysis/Wigner/MomentumCommutator](MomentumCommutator.md)
 - Dependency: [D5/S3/Quantum/Analysis/Wigner/OscillatorEnergy](OscillatorEnergy.md)
 - Dependency: [D5/S3/Quantum/Analysis/Wigner/PositionCommutator](PositionCommutator.md)
+- Dependency: [D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles](SmallQCSProfiles.md)

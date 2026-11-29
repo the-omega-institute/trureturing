@@ -60,7 +60,21 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.thermalPacketKer
 
 For real t, the centered thermal kernel has coefficient 1 − t/2. Each of the k pure kernels translated in position by i times the spacing, for i from 1 to k, has coefficient t/(2k).
 
-**Theorem 1.5 (Wigner thermal Packet Kernel).**
+**Theorem 1.5 (Joint Schwartz regularity of the thermal-packet kernel).**
+
+Lean statement: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.thermal_packet_kernel_schwartz`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.thermal_packet_kernel_schwartz` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Matthieu Arnhem; Valerio Crescimanna; Giuseppe Patera; Stephan De Bièvre (2026). *Tradeoff between Wigner negativity and decoherence time for cubic Gaussian states*. DOI: [10.48550/arXiv.2610.10073](https://doi.org/10.48550/arXiv.2610.10073). URL: <https://arxiv.org/abs/2610.10073v1>.
+
+*Commentary.*
+
+Let k and m be arbitrary natural numbers and let the packet wavefunction be a finite sum of m Gaussian packets with real centers, scaled by a real number r. For every thermal width s > 0 and all real spacing d and affine parameter t, the resulting thermal-packet kernel agrees pointwise with a complex-valued Schwartz function of the two position variables.
+
+**Theorem 1.6 (Wigner thermal Packet Kernel).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.wigner_thermalPacketKernel`
 
@@ -74,7 +88,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.wigner_thermalPa
 
 For s > 0 and a finite packet superposition, the Wigner transform of the mixed position kernel equals its real thermal-packet profile at every phase-space point, for any real spacing and t.
 
-**Theorem 1.6 (Thermal packet exact profile).**
+**Theorem 1.7 (Thermal packet exact profile).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.thermal_packet_exact_profile`
 
@@ -95,6 +109,7 @@ For all real N at least one and all positive real E there is a finite translated
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.thermalPacketProfile`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.thermalProfile_schwartz`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.thermal_packet_exact_profile`
+- Truth anchor: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.thermal_packet_kernel_schwartz`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.wigner_thermalPacketKernel`
 - Dependency: [D5/S3/Quantum/Analysis/Wigner/PacketPureState](PacketPureState.md)
 - Dependency: [D5/S3/Quantum/Analysis/Wigner/ThermalState](ThermalState.md)
