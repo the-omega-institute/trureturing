@@ -7,6 +7,8 @@ doi: null
 url: https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026trianglefreedualblocks.md
 claim: Every rank-six facet-dual block of a triangulated PL four-ball admits relative extension of any entering-facet colouring.
 strata_touched:
+  - D5/S3/Topology/StableCategory/LongLinkConeFold
+  - D5/S3/Topology/StableCategory/MarkCofaceNerve
   - D5/S3/Topology/StableCategory/SharedEdgeTripleCut
   - D5/S3/Topology/StableCategory/PentagonColourCover
   - D5/S3/Topology/StableCategory/ConeTraceColour
@@ -637,3 +639,143 @@ The abstract cut from two triples sharing edges, the receiving
 cone fences and the subdivision transfer are checked in Lean.
 The unrestricted Question 6.3 remains open.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Two-cover without a bound on dual-block rank
+
+Let K be a finite triangulated PL d-ball with d at least two. In
+each cyclic facet-dual block choose a basis of interior
+codimension-two link cycles whose ridge-labelled overlap graph
+is a tree. The labels arise by choosing a tree on the cycles
+using each ridge. In every block with more than one basis cycle,
+suppose every triangular link is a leaf and every block
+separator belongs to a long-link cycle. Here a long link has at
+least four vertices. Then the face poset of the second ordinary
+barycentric subdivision of K has a categorical lower two-cover.
+The hypotheses may be tested after pruning long leaves while
+retaining every block separator. There is no cycle-rank bound.
+
+Across an edge cut in the basis tree the two cycle unions share
+just the edge with that label. The connected-intersection
+argument gives exactly its two incident facets as the
+simplicial interface. This remains true after pruning if the
+retained sides still contain those facets. For a long leaf, the
+two neighbours of the cut index in its link are nonadjacent,
+so the interface is induced on the shared vertices. Every
+private vertex is dominated by each vertex of the centre.
+Deleting the private vertices folds the cone relative to the
+retained complex. The induced-trace calculation and the
+relative fence are checked in LongLinkConeFold.
+
+Two triangular cycles cannot be neighbours in the labelled
+tree. If their shared ridge is D+a, write the two incident
+facets as D+a+x and D+a+y. Their centres are D and (D-u)+a
+for some u in D. Their two exclusive facets D+x+y and
+(D-u)+a+x+y share a further ridge. They are exclusive to
+opposite sides of the tree cut, so no basis cycle can contain
+the extra dual edge between them. This contradicts edge
+coverage by the basis. The long core left by dropping
+triangular leaves is therefore nonempty in a nonsingleton
+block. Fold its long cones toward any chosen core facet.
+Single-cycle and bridge blocks are cones.
+
+A triangular leaf adds exactly the cofaces of the edge on its
+two tips in its exclusive facet. Mark this edge. The exact
+two-facet interface excludes it from all other facets of its
+block. Its exclusive facet is outside the long core and hence
+is no block separator. Connected face support shows that it
+has no other cofacet in K. Thus every facet contains at most
+one mark. The avoiding subcomplex is the union of the long
+cores and the one-cycle or bridge blocks. Peel along the
+block-cut tree, using the folds relative to the entering
+facets, to contract this subcomplex. The marked coface theorem
+in ExceptionalEdgeCover gives the lower two-cover. If there
+are no triangular links in nonsingleton blocks, the folds
+strongly collapse K to any prescribed facet.
+
+### Marked edges at block separators
+
+The separator hypothesis can be replaced by an uncovered
+centre condition. Root the block-cut tree. If a block is
+entered through an exclusive triangular leaf facet, keep
+that triangular cone as its root. Mark the other triangular
+leaves as above. Require each retained cone to have a centre
+vertex incident to no marked edge occurring in that cone.
+Its avoiding part is still a cone at that vertex, and the
+induced interface for every long leaf remains induced after
+trimming. The same fold inserts only an uncovered vertex, so
+it preserves avoidance. At a block entrance the shared
+vertices lie in the entering simplex. Fold the trimmed root
+cone relative to its avoiding trace there. These folds again
+contract the global avoiding complex.
+
+In this case a facet can contain several marks. Form the
+simplicial nerve in which a family of marked edges spans a
+face when they have a common ambient cofacet. For a mark f,
+the only cofacet at birth is its exclusive facet F in its
+own block. Since F is different from the entering facet,
+any later cofacet of f lies below F in the block-cut tree.
+If an earlier mark shares it, the earlier mark's connected
+support from its birth facet must cross F. Within f's own
+block F is already the only possible common cofacet. Thus
+the earlier neighbours of f all lie in F and give a simplex
+with f. In reverse birth order a mark with earlier neighbours
+is dominated by any one of them. A mark without earlier
+neighbours is isolated at its removal stage and is retained
+as its component's representative. This gives a fence on the
+face poset of the nerve to a map constant on comparable pairs.
+
+MarkCofaceNerve checks the common-cofacet characterization
+and the transfer of this fence. The ordered family of marks
+below an ambient face maps to its union, which lies below the
+initial face. After the fence the unions are constant on each
+component, and they can move independently to one point of
+the connected ambient face poset. The upper cofaces and lower
+avoiding region therefore give a lower two-cover after two
+ordinary subdivisions. The PL decomposition, birth-facet
+argument and elimination order are paper proofs.
+
+### Category exactly two at every depth
+
+For n divisible by three and at least six, start with the
+join of a triangle D={p0,p1,p2} and an n-cycle with vertices
+a_i. At each cyclic index i attach a simplex T_i with vertices
+D minus p_(i mod 3) together with a_(i-1), a_i and a_(i+1).
+Its two attachment ridges contain the retained centre vertices
+and either of the adjacent pairs at a_i.
+The two tips are a nonedge of the old cycle and occur together
+in no other cap. A cap at the neighbouring pivot omits a
+different centre vertex, so neither attachment ridge has a
+second cofacet at attachment time. These are elementary
+shelling extensions of a PL four-ball.
+
+The dual graph is the old cycle with one length-two ear on each
+edge. It is biconnected and has cycle rank n+1. The core and
+ear cycles form a link-cycle basis with star-shaped labelled
+overlap. The intersection of all facets through p_j is {p_j},
+since the other two centre vertices are omitted by caps that
+still contain p_j. The intersection of the two old facets
+through a_i is D plus a_i, and the three caps through a_i
+omit all three centre vertices. No vertex is dominated.
+Strong collapsibility is invariant under ordinary subdivision,
+so no iterated face poset is contractible. The closed stars of
+p0 and p1 cover all facets, giving category exactly two at
+every depth. At n=6 the graph of marked tip pairs is two
+triangles, so it admits no proper binary colouring.
+
+A long ear can also be attached in the same block between T_i
+and the core facet D+a_i+a_(i+1). Use as its centre the two
+vertices a_i,a_(i+1) and the sole centre vertex retained when
+p_(i mod 3) and p_((i+2) mod 3) are deleted from D. The two
+attachment ridges adjoin p_(i mod 3) and a_(i-1), respectively.
+The first is unused by the neighbouring caps, and the second
+contains the mark of T_i and has that facet as its only
+cofacet. Insert a three-edge path with two fresh link vertices
+between the two endpoints. This creates a pentagonal link
+and folds back to the original triangulation. The rolling
+pentagonal ear construction of the sharp rank bound gives
+three disjoint centres after six more ears. No pair of apices
+can hit every facet, since it misses one of these centres and
+two vertices cannot cover the edges of a pentagon. Pruning
+the long ears returns the original ball, so category at every
+depth remains two. These constructions are paper proofs.
+[Strong collapses](https://arxiv.org/abs/0907.2954) · [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
