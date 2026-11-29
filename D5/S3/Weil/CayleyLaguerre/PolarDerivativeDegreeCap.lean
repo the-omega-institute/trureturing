@@ -9,6 +9,8 @@
 import D5.S3.Weil.CayleyLaguerre.PolarDerivativeHalfPlane
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
+/-! Closed half-plane preservation for polar derivatives with real degree caps. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -95,7 +97,7 @@ theorem polar_derivative_upper (P : ℂ[X]) (a : ℂ) (D : ℝ)
     rw [mul_assoc, Complex.mul_conj'] at he
     simpa only [← Complex.ofReal_pow, Complex.mul_im, Complex.sub_im, Complex.ofReal_im,
       Complex.ofReal_re, Complex.conj_im, mul_zero, zero_mul, add_zero, zero_add,
-      mul_neg] using he
+      mul_neg, neg_mul] using he
   have hfirst : (z.im - a.im) * ‖S‖ ^ 2 ≤ D * z.im * Q := by
     rw [heqim]
     nlinarith only [mul_le_mul_of_nonneg_left him hD.le]
@@ -104,7 +106,7 @@ theorem polar_derivative_upper (P : ℂ[X]) (a : ℂ) (D : ℝ)
   have hbad := hfirst.trans hlast
   nlinarith only [hbad, mul_pos (neg_pos.mpr ha) hM]
 
-/-- For a cap above the degree, the normalized true derivative companion
+/-- For a cap at least the degree, the normalized true derivative companion
 characterizes real-rootedness, including zero caps and deficient degrees. -/
 theorem hyperbolic_iff_normalized_polar_upper (p : ℝ[X]) (D : ℝ)
     (hdegree : (p.natDegree : ℝ) ≤ D) :
@@ -127,6 +129,9 @@ theorem hyperbolic_iff_normalized_polar_upper (p : ℝ[X]) (D : ℝ)
     simp only [polarCompanion, Polynomial.map_mul, Polynomial.map_C,
       ← derivative_map, eval_sub, eval_mul, eval_add, eval_X, eval_C,
       map_inv₀] at hz
+    have hcast : algebraMap ℝ ℂ D = (D : ℂ) := by
+      rw [Algebra.algebraMap_eq_smul_one, Complex.real_smul, mul_one]
+    rw [hcast] at hz
     simp only [eval_sub, eval_mul, eval_X, eval_C, sub_neg_eq_add]
     have he : (D : ℂ) * (p.map (algebraMap ℝ ℂ)).eval z -
         (z + Complex.I) * (p.map (algebraMap ℝ ℂ)).derivative.eval z =
