@@ -93,7 +93,7 @@ theorem affine_inverse_square (A C : Matrix n n ℂ) (x g : n → ℂ) (t : ℝ)
   rw [hsplit, inverse_perspective_expand _ hAt, RHLinalg.hermForm_add, hbase, hsmul]
   ring
 
-private theorem kernelProjection_eq_of_same_kernel {X T : Matrix n n ℂ}
+theorem kernelProjection_eq_of_same_kernel {X T : Matrix n n ℂ}
     (hX : X.IsHermitian) (hT : T.IsHermitian)
     (hker : ∀ z : n → ℂ, X *ᵥ z = 0 ↔ T *ᵥ z = 0) :
     kernelProjection hT = kernelProjection hX := by
@@ -125,7 +125,7 @@ private theorem kernelProjection_eq_of_same_kernel {X T : Matrix n n ℂ}
   exact hEF.symm.trans hEF'
 
 omit [Fintype n] in
-private theorem pencil_affine (Y Z R G : Matrix n n ℂ) (t v : ℝ) :
+theorem pencil_affine (Y Z R G : Matrix n n ℂ) (t v : ℝ) :
     pencil (Y + (t : ℂ) • Z) (R + (t : ℂ) • G) v =
       pencil Y R v + (t : ℂ) • pencil Z G v := by
   simp only [pencil, Matrix.transpose_add, Matrix.transpose_smul, Matrix.kronecker_add,

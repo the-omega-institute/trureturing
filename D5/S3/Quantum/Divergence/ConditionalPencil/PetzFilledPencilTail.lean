@@ -412,12 +412,12 @@ private theorem kernel_mono_of_le {L U : Matrix n n ℂ} (hL : L.PosSemidef) (hL
   have h := (Matrix.le_iff.mp hLU).dotProduct_mulVec_nonneg w
   simpa only [Matrix.sub_mulVec, hw, zero_sub, dotProduct_neg, neg_nonneg] using h
 
-private theorem kernelProjection_posSemidef {X : Matrix n n ℂ} (hX : X.IsHermitian) :
+theorem kernelProjection_posSemidef {X : Matrix n n ℂ} (hX : X.IsHermitian) :
     (kernelProjection hX).PosSemidef := by
   simpa only [(kernelProjection_isHermitian hX).eq, kernelProjection_idempotent] using
     Matrix.posSemidef_conjTranspose_mul_self (kernelProjection hX)
 
-private theorem filledRight_posDef {X : Matrix n n ℂ} (hX : X.PosSemidef) :
+theorem filledRight_posDef {X : Matrix n n ℂ} (hX : X.PosSemidef) :
     (filledRight hX.isHermitian).PosDef := by
   let E := kernelProjection hX.isHermitian
   have hE : E.PosSemidef := kernelProjection_posSemidef hX.isHermitian
@@ -470,7 +470,7 @@ private theorem exists_pos_floor [Nonempty n] {M : Matrix n n ℂ} (hM : M.PosDe
       (fun x hx => hM.isStrictlyPositive.spectrum_pos hx)
 
 attribute [-instance] instTopologicalSpaceMatrix Matrix.instUniformSpace in
-private theorem exists_domination [Nonempty n] {X R : Matrix n n ℂ}
+theorem exists_domination [Nonempty n] {X R : Matrix n n ℂ}
     (hX : X.PosSemidef) (hR : R.PosSemidef)
     (hSupport : ∀ w : n → ℂ, X *ᵥ w = 0 → R *ᵥ w = 0) :
     ∃ B : ℝ, R ≤ B • X := by

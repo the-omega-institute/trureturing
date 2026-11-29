@@ -169,7 +169,7 @@ theorem kernelProjection_mulVec_eq_self_iff {X : Matrix n n ℂ} (hX : X.IsHermi
 def filledRight {X : Matrix n n ℂ} (hX : X.IsHermitian) : Matrix n n ℂ :=
   X + kernelProjection hX
 
-private theorem filledRight_eq_specMap {X : Matrix n n ℂ} (hX : X.IsHermitian) :
+theorem filledRight_eq_specMap {X : Matrix n n ℂ} (hX : X.IsHermitian) :
     filledRight hX = RHLinalg.specMap hX filledEigenvalue := by
   have h (x : ℝ) : x + kernelIndicator x = filledEigenvalue x := by
     by_cases hx : x = 0 <;> simp [kernelIndicator, filledEigenvalue, hx]

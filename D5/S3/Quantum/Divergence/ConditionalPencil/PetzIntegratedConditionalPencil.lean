@@ -6,6 +6,7 @@
    utility: none
    digest: The physical partial-trace entropy loss equals the integrated filled-pencil square times the squared path parameter. -/
 
+import D5.S3.Quantum.Decoherence.ExactQubitBathErasure
 import D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail
 import D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral.Supported
 import D5.S3.Quantum.Information.StrongSubadditivity.Physlib.ForMathlib.HermitianMat.LogExp
@@ -26,17 +27,11 @@ open Matrix MeasureTheory Set
 open scoped BigOperators ComplexOrder Kronecker MatrixOrder Matrix.Norms.L2Operator
 
 open PetzFilledConditionalResolvent PetzFilledPencilTail
+open PetzFilledPencilRemainder (kernelProjection_eq_of_same_kernel pencil_affine)
 open D5.S3.Quantum.Information.PartialTraceMutualInformation
 open D5.S3.Quantum.Divergence.ConditionalHockeyStickOrthogonalReduction (partialTraceRight_smul)
 open D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral.Supported
 open D5.S3.Quantum.Recovery.DefectMoments.PetzPhysicalHelstromDensity
-
-open private filledRight_posDef kernelProjection_posSemidef exists_domination
-  from D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail
-open private filledRight_eq_specMap
-  from D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledConditionalResolvent
-open private kernelProjection_eq_of_same_kernel pencil_affine
-  from D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilRemainder
 
 namespace PetzIntegratedConditionalPencil
 
@@ -74,19 +69,11 @@ private def conditionalTraceEntropy (X : Matrix (a × e) (a × e) ℂ) : ℝ :=
   (X * CFC.log X).trace.re -
     (partialTraceRight X * CFC.log (partialTraceRight X)).trace.re
 
--- The trace contraction from UmegakiReferenceTransport with independent
--- universe levels for the retained and environment index types.
 private theorem trace_mul_kronecker_one (X : Matrix (a × e) (a × e) ℂ)
     (P : Matrix a a ℂ) :
     (X * (P ⊗ₖ (1 : Matrix e e ℂ))).trace = (partialTraceRight X * P).trace := by
-  rw [← trace_partialTraceRight (X * (P ⊗ₖ (1 : Matrix e e ℂ)))]
-  congr 1
-  ext i j
-  simp only [partialTraceRight, Matrix.mul_apply, Matrix.kronecker_apply,
-    Fintype.sum_prod_type, Matrix.one_apply, mul_ite, mul_one, mul_zero]
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  rw [Finset.sum_comm]
-  simp only [Finset.sum_mul]
+  rw [← trace_partialTraceRight (X * (P ⊗ₖ (1 : Matrix e e ℂ))),
+    ExactQubitBathErasure.record_trace_mul_embed]
 
 private theorem integral_physical_shift {X : Matrix (a × e) (a × e) ℂ}
     (hX : X.PosSemidef) :
