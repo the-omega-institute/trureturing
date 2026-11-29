@@ -5,14 +5,11 @@
    anchors: []
    utility: none
    digest: A clique bound in a centered correlation band gives an explicit moment gap. -/
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.Spherical
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.Band
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.CliqueWeight
 
 /-! # A moment gap from a centered band clique bound -/
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 

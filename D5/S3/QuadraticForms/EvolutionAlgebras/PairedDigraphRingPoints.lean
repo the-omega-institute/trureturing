@@ -511,7 +511,7 @@ private theorem root_pow_arity (hm : 2 ≤ m) (ζ : rootsOfUnity (m - 1) K) :
       congrArg (fun n : ℕ => (ζ.val : K) ^ n) (by omega)
     _ = (ζ.val : K) := by rw [pow_succ, hz, one_mul]
 
-private theorem toLin_natural (A : GraphMatrix K V) (x : Coordinates K V) :
+theorem toLin_natural (A : GraphMatrix K V) (x : Coordinates K V) :
     Matrix.toLin (naturalBasis (K := K) (V := V)) (naturalBasis (K := K) (V := V)) A x =
       A *ᵥ x := by
   rw [naturalBasis, Matrix.toLin_eq_toLin', Matrix.toLin'_apply]

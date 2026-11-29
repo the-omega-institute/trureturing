@@ -5,13 +5,10 @@
    anchors: []
    utility: none
    digest: A weighted band objective admits a clique-supported improvement. -/
-import OmegaBuild.Commands
 import Mathlib.Analysis.Convex.StdSimplex
 import Mathlib.Tactic
 
 /-! # Clique support for a weighted band -/
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 
