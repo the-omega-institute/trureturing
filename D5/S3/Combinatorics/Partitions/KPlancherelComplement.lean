@@ -6193,6 +6193,140 @@ private theorem weightValue_straighten_adjacent {n : ℕ} (v : Fin n → ℤ)
       evalFiniteRoots reciprocalFactorial (weightRoots k (u - Pi.single b 1)) w
     rw [he]
 
+private def transferInterval {n : ℕ} (v : Fin n → ℤ) (c b t : ℕ) (i : Fin n) : ℤ :=
+  v i + (if c ≤ i.val ∧ i.val < c + t then 1 else 0) -
+    (if b ≤ i.val ∧ i.val < b + t then 1 else 0)
+
+private theorem transferInterval_zero {n : ℕ} (v : Fin n → ℤ) (c b : ℕ) :
+    transferInterval v c b 0 = v := by
+  funext i
+  have h (j : ℕ) : ¬ (j ≤ i.val ∧ i.val < j) := fun h => (Nat.not_lt_of_ge h.1) h.2
+  simp only [transferInterval, ite_eq_right (h c), ite_eq_right (h b),
+    add_zero, sub_zero]
+
+private theorem transferInterval_succ {n : ℕ} (v : Fin n → ℤ) (c b : Fin n) (t : ℕ)
+    (hc : c.val + t < n) (hb : b.val + t < n) :
+    transferInterval v c.val b.val (t + 1) = transferInterval v c.val b.val t +
+      (Pi.single (⟨c.val + t, hc⟩ : Fin n) 1 - Pi.single (⟨b.val + t, hb⟩ : Fin n) 1) := by
+  funext i
+  have interval (j : Fin n) (hj : j.val + t < n) :
+      (if j.val ≤ i.val ∧ i.val < j.val + (t + 1) then (1 : ℤ) else 0) =
+        (if j.val ≤ i.val ∧ i.val < j.val + t then 1 else 0) +
+          (Pi.single (⟨j.val + t, hj⟩ : Fin n) (1 : ℤ) : Fin n → ℤ) i := by
+    let q : Fin n := ⟨j.val + t, hj⟩
+    by_cases he : i = q
+    · subst i
+      have hin : j.val ≤ q.val ∧ q.val < j.val + (t + 1) := by dsimp [q]; omega
+      simp [hin, q]
+    · have hne : i.val ≠ j.val + t := fun h => he (Fin.ext h)
+      have hiff : (j.val ≤ i.val ∧ i.val < j.val + (t + 1)) ↔
+          (j.val ≤ i.val ∧ i.val < j.val + t) := by omega
+      change _ = _ + (Pi.single q (1 : ℤ) : Fin n → ℤ) i
+      simp only [hiff, Pi.single_eq_of_ne he, add_zero]
+  unfold transferInterval
+  simp only [Pi.add_apply, Pi.sub_apply, interval c hc, interval b hb]
+  abel
+
+/-- Apply adjacent straightening across two constant intervals. The strict inequalities
+on the original column thresholds isolate the raising root at each intermediate step. -/
+private theorem weightValue_straighten_interval {n : ℕ} (v : Fin n → ℤ) (c b a : Fin n)
+    (h : ℕ) (hab : b.val = a.val + 1) (hsep : c.val + h < b.val)
+    (hfit : b.val + h ≤ n)
+    (hdefect : v a + 1 = v b) (hbound : v b ≤ k)
+    (hleft : ∀ i : Fin n, c.val ≤ i.val → i.val < c.val + h → v i = v c)
+    (hright : ∀ i : Fin n, b.val ≤ i.val → i.val < b.val + h → v i = v b)
+    (hcut : (b.val : ℤ) + v c = c.val + (k : ℤ) + 1)
+    (hstrict : ∀ j : Fin n, c.val ≤ j.val → j.val < c.val + h →
+      ∀ i : Fin n, i.val < b.val + h →
+        (i < j → (i.val : ℤ) + (k : ℤ) + 1 - v i < j.val + k + 1 - v j) ∧
+        (j < i → (j.val : ℤ) + (k : ℤ) + 1 - v j < i.val + k + 1 - v i)) :
+    weightValue k v = weightValue k (transferInterval v c.val b.val h) := by
+  have steps (t : ℕ) (ht : t ≤ h) :
+      weightValue k v = weightValue k (transferInterval v c.val b.val t) := by
+    induction t with
+    | zero =>
+      rw [transferInterval_zero]
+    | succ t ih =>
+      have ht' : t < h := by omega
+      let q : Fin n := ⟨b.val + t, by omega⟩
+      let p : Fin n := ⟨a.val + t, by omega⟩
+      let r : Fin n := ⟨c.val + t, by omega⟩
+      let w := transferInterval v c.val b.val t
+      have hpq : q.val = p.val + 1 := by simp [p, q, hab, Nat.add_right_comm]
+      have hrv : w r = v c := by
+        rw [show v c = v r from (hleft r (by dsimp [r]; omega) (by dsimp [r]; omega)).symm]
+        unfold w transferInterval
+        rw [ite_eq_right (show ¬ (c.val ≤ r.val ∧ r.val < c.val + t) by dsimp [r]; omega),
+          ite_eq_right (show ¬ (b.val ≤ r.val ∧ r.val < b.val + t) by dsimp [r]; omega)]
+        simp
+      have hqv : w q = v b := by
+        rw [show v b = v q from (hright q (by dsimp [q]; omega) (by dsimp [q]; omega)).symm]
+        unfold w transferInterval
+        rw [ite_eq_right (show ¬ (c.val ≤ q.val ∧ q.val < c.val + t) by dsimp [q]; omega),
+          ite_eq_right (show ¬ (b.val ≤ q.val ∧ q.val < b.val + t) by dsimp [q]; omega)]
+        simp
+      have hpv : w p + 1 = w q := by
+        rw [hqv]
+        by_cases ht0 : t = 0
+        · subst t
+          simpa [w, transferInterval_zero, p] using hdefect
+        · have he := hright p (by dsimp [p]; omega) (by dsimp [p]; omega)
+          unfold w transferInterval
+          rw [ite_eq_right (show ¬ (c.val ≤ p.val ∧ p.val < c.val + t) by dsimp [p]; omega),
+            ite_eq_left (show b.val ≤ p.val ∧ p.val < b.val + t by dsimp [p]; omega), he]
+          omega
+      have hmem (i : Fin n) : (i, p) ∈ weightBoundary k w p q ↔
+          i < p ∧ (q.val : ℤ) + w i = i.val + (k : ℤ) + 1 := by
+        simp only [weightBoundary, weightRoots, Finset.mem_filter, Finset.mem_univ,
+          true_and, and_assoc, true_and]
+        have hq := hpq
+        constructor
+        · intro x
+          exact ⟨x.1, x.2.2⟩
+        · rintro ⟨hi, he⟩
+          exact ⟨hi, by omega, he⟩
+      have hcutr : (q.val : ℤ) + w r = r.val + (k : ℤ) + 1 := by
+        rw [hrv]
+        dsimp [q, r]
+        omega
+      have hboundary : weightBoundary k w p q = {(r, p)} := by
+        ext ⟨i, j⟩
+        by_cases hj : j = p
+        · subst j
+          simp only [hmem, Finset.mem_singleton, Prod.mk.injEq, eq_self, and_true]
+          constructor
+          · rintro ⟨hi, he⟩
+            by_contra hne
+            have hi' : i.val < b.val + h := by rw [Fin.lt_def] at hi; dsimp [p] at hi; omega
+            have hh := hstrict r (by dsimp [r]; omega) (by dsimp [r]; omega) i hi'
+            have hre : v r = v c := hleft r (by dsimp [r]; omega) (by dsimp [r]; omega)
+            rcases lt_or_gt_of_ne hne with hil | hri
+            · have hc' := hh.1 hil
+              have hnot : ¬ (b.val ≤ i.val ∧ i.val < b.val + t) := by
+                rw [Fin.lt_def] at hil
+                dsimp [r] at hil
+                omega
+              have hle : v i ≤ w i := by
+                simp only [w, transferInterval, ite_eq_right hnot, sub_zero]
+                split <;> omega
+              omega
+            · have hc' := hh.2 hri
+              have hnot : ¬ (c.val ≤ i.val ∧ i.val < c.val + t) := by
+                rw [Fin.lt_def] at hri
+                dsimp [r] at hri
+                omega
+              have hle : w i ≤ v i := by
+                simp only [w, transferInterval, ite_eq_right hnot, add_zero]
+                split <;> omega
+              omega
+          · rintro rfl
+            exact ⟨Fin.lt_def.mpr (by dsimp [r, p]; omega), hcutr⟩
+        · simp [weightBoundary, hj]
+      have he := weightValue_straighten_adjacent w hpq hpv (hqv ▸ hbound) hboundary
+      rw [transferInterval_succ v c b t r.isLt q.isLt]
+      exact (ih (by omega)).trans he
+  exact steps h le_rfl
+
 /-- Scalar lowering recurrence along the increasing boundary paths of the root ideal. -/
 private theorem evalFiniteRoots_lower_nonnegative {n : ℕ} (v : Fin n → ℤ)
     (hw : ∀ i, v i ≤ k) (hs : ∀ i, 0 ≤ weightValue k (v - Pi.single i 1)) (i : Fin n) :
