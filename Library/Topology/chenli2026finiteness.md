@@ -46,3 +46,12 @@ natural `N` by `F=K^N`, zero limiting subspace, zero source spaces, and
 identity datum and error maps. The solve witnesses are zero source vectors
 and error coefficients `-f`; exact solutions force the varying data to
 vanish. This includes zero dimensions and zero spaces.
+
+## Verified locator
+
+The paper DOI is [10.48550/arXiv.2611.33696](https://doi.org/10.48550/arXiv.2611.33696).
+The pinned source is [arXiv:2611.33696v1](https://arxiv.org/abs/2611.33696v1),
+Theorem 3.2, also stated as Theorem 1.4. These locators identify the
+finite-error criterion for a closed complex-linear operator between Hilbert
+spaces. The proper-field extension is repository-derived; the paper's
+separate closed-range conclusion is outside the formal statement.
