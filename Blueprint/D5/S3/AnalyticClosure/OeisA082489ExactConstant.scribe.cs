@@ -89,16 +89,16 @@ internal sealed class OeisA082489ExactConstantDocument : IScribeDocumentDefiniti
     {
         Formula d = F.Id("d");
         Formula n = F.Id("n");
-        Formula root = Seq(D(1), Lt, d, Land, Call("P", d), Eq, D(0));
+        Formula root = Seq(D(1), Lt, d, Sp, Land, Sp, Call("P", d), Eq, D(0));
         Formula real = Seq(Mathbb, Grp(F.Id("R")));
-        Formula index = Seq(n, To, Infty, Comma, n, InMacro, Mathbb, Grp(F.Id("N")));
+        Formula index = Seq(n, To, Infty, Comma, Sp, n, InMacro, Mathbb, Grp(F.Id("N")));
         Formula normalized = new Formula.Fraction(
             Seq(new Formula.Power(n, D(2)), Call("a", n)), new Formula.Power(d, n));
         return Seq(
-            Open, Exists, Bang, d, InMacro, real, Comma, root, Close,
-            Land,
-            Open, Forall, d, InMacro, real, Comma, Open, root, Close, Implies,
-            Open, D(0), Lt, Call("C", d), Land,
+            Open, Exists, Bang, Sp, d, InMacro, real, Comma, Sp, root, Close,
+            Sp, Land, Sp,
+            Open, Forall, Sp, d, InMacro, real, Comma, Sp, Open, root, Close, Sp, Implies, Sp,
+            Open, D(0), Lt, Call("C", d), Sp, Land, Sp,
             Lim, Underscore, Grp(index), normalized, Eq, Call("C", d), Close, Close);
     }
 
