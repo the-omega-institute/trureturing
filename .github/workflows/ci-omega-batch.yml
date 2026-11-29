@@ -153,6 +153,7 @@ jobs:
           LEAN_NUM_THREADS: '1'
           # The ARM64 runner has four vCPUs. Each product compiler uses its pinned -j1.
           OMEGA_PRODUCT_LAKE_THREADS: '4'
+          OMEGA_PARALLEL_AUDITS: '1'
         with:
           operation: omega-unit-worker
       - name: Bind the result to the current run and assignment

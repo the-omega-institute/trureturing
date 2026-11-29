@@ -1,5 +1,6 @@
 """Materialize one verified compiler unit for the downstream Omega DAG."""
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from itertools import groupby
 from functools import cache
 import hashlib
@@ -365,26 +366,30 @@ def write_audits(units, selections, paths, directory, executable, hosted, enviro
             basis = (name,) if basis_only else tuple(unit["basis"])
             for backend in unit["comparisons"]:
                 comparisons[backend, basis].append((key, unit))
-    for (backend, basis), group in comparisons.items():
-        clients = {n: key for key, _ in group for n in reports[key]["consumerModules"]}
+    def compare(item):
+        (backend, basis), group = item
         owners = {name for _, unit in group for name in unit["owners"]}
-        file = directory / "comparison.json"
-        portable.compare_consumers(paths[backend], paths["reference"], sorted(owners), list(basis),
-                                   environment, report=file, executable=executable,
-                                   hosted=hosted if backend == "hosted" else None)
-        # The original Lean report contains declarations of explicitly named clients
-        # and the shared strict foundation. All clients in this call have that same basis.
-        for row in json.loads(file.read_bytes())["declarations"]:
-            module = row["module"]
-            # Supporting project modules have their own audit receipts. Other rows
-            # come from the shared standard basis and belong in each client report.
-            if module in owners and module not in clients:
-                continue
-            keys = [clients[module]] if module in clients else [key for key, _ in group]
-            for key in keys:
-                rows = reports[key]["declarations"]
-                if rows.setdefault((row["name"], module), row) != row:
-                    raise ValueError("inconsistent official axiom measurement: " + row["name"])
+        with tempfile.TemporaryDirectory(dir=directory) as temp:
+            file = Path(temp) / "comparison.json"
+            portable.compare_consumers(paths[backend], paths["reference"], sorted(owners), list(basis),
+                                       environment, report=file, executable=executable,
+                                       hosted=hosted if backend == "hosted" else None)
+            return group, owners, json.loads(file.read_bytes())["declarations"]
+
+    slots = 2 if environment.get("OMEGA_PARALLEL_AUDITS") == "1" else 1
+    with ThreadPoolExecutor(max_workers=slots) as pool:
+        for group, owners, declarations in pool.map(compare, comparisons.items()):
+            clients = {n: key for key, _ in group for n in reports[key]["consumerModules"]}
+            # The same basis supplies the shared rows for each client in this comparison.
+            for row in declarations:
+                module = row["module"]
+                if module in owners and module not in clients:
+                    continue
+                keys = [clients[module]] if module in clients else [key for key, _ in group]
+                for key in keys:
+                    rows = reports[key]["declarations"]
+                    if rows.setdefault((row["name"], module), row) != row:
+                        raise ValueError("inconsistent official axiom measurement: " + row["name"])
     for key, report in reports.items():
         report["declarations"] = [report["declarations"][k] for k in sorted(report["declarations"])]
         put_json(directory / key, report)
