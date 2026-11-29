@@ -638,6 +638,74 @@ theorem primary_commutator {ω a : V} {h : ℤ}
   · intro i hi
     simp [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hi)]
 
+private theorem translation_mode_of_conformal {ω : V} (translate : F.translation = μ 0 ω)
+    (n : ℤ) (a x : V) : μ n (F.translation a) x = -(n : ℂ) • μ (n - 1) a x := by
+  have raw := (F.borcherds ω a x 0 n 0).2.2.2
+  change (∑ᶠ i : ℕ, integerBinomial 0 i • μ (0 + n - i) (μ (0 + i) ω a) x) =
+    ∑ᶠ i : ℕ, ((-1 : ℂ) ^ i * integerBinomial 0 i) •
+      (μ (0 + 0 - i) ω (μ (n + i) a x) -
+        epsilon 0 • μ (n + 0 - i) a (μ (0 + i) ω x)) at raw
+  rw [finsum_eq_single _ 0, finsum_eq_single _ 0] at raw
+  · have cov := congrArg (fun t : Module.End ℂ V => t x) (F.covariance a n)
+    change F.translation (μ n a x) - μ n a (F.translation x) =
+      -(n : ℂ) • μ (n - 1) a x at cov
+    simpa [integerBinomial, epsilon, ← translate, cov] using raw
+  · intro i hi
+    simp [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hi)]
+  · intro i hi
+    simp [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hi)]
+
+/-- Moving `L₁` past an ordinary zero mode on `L₋₁ x` gives the
+level-one Gram term, the double commutator, and a translation term. -/
+theorem levelOne_zeroMode_commute {ω a x : V} {h p : ℤ}
+    (vir : C48PrimaryGradeThree.VirasoroRelations F ω)
+    (translate : F.translation = μ 0 ω)
+    (weightA : μ 1 ω a = (h : ℂ) • a)
+    (highestA : ∀ r > (0 : ℤ), μ (r + 1) ω a = 0)
+    (weightX : μ 1 ω x = (p : ℂ) • x) (highestX : μ 2 ω x = 0) :
+    μ 2 ω (μ (h - 1) a (μ 0 ω x)) =
+      (2 * (p : ℂ) + (h : ℂ) * ((h : ℂ) - 1)) • μ (h - 1) a x +
+        ((h : ℂ) - 1) • μ 0 ω (μ h a x) := by
+  have gram : μ 2 ω (μ 0 ω x) = (2 * (p : ℂ)) • x := by
+    simpa [central, highestX, weightX, smul_smul] using vir 1 (-1) x
+  have comm := primary_commutator (translation_mode_of_conformal translate)
+    (by rw [translate]) weightA highestA
+  have up := comm 1 (h - 1) (μ 0 ω x)
+  rw [show (1 + 1 : ℤ) = 2 by decide, show 1 + (h - 1) = h by omega,
+    show (2 : ℤ) * (h - 1) - (h - 1) = h - 1 by omega] at up
+  have down := comm (-1) h x
+  rw [show (-1 + 1 : ℤ) = 0 by decide, show -1 + h = h - 1 by omega,
+    zero_mul, zero_sub, Int.cast_neg] at down
+  have moveDown : μ h a (μ 0 ω x) = μ 0 ω (μ h a x) + (h : ℂ) • μ (h - 1) a x := by
+    have reversed : μ h a (μ 0 ω x) - μ 0 ω (μ h a x) = -((-(h : ℂ)) • μ (h - 1) a x) :=
+      (neg_sub _ _).symm.trans (congrArg (fun y : V => -y) down)
+    rw [neg_smul (h : ℂ) (μ (h - 1) a x), neg_neg] at reversed
+    exact (sub_eq_iff_eq_add.mp reversed).trans (add_comm _ _)
+  rw [(sub_eq_iff_eq_add.mp up), gram, moveDown, map_smul, Int.cast_sub, Int.cast_one]
+  module
+
+/-- Dividing the level-one zero-mode pairing by the Gram scalar `2p`
+gives the compressed pairing on primaries of nonzero weight `p`. -/
+theorem levelOne_zeroMode_normalized_pair {ω a x y : V} {h p : ℤ} (hp : p ≠ 0)
+    (vir : C48PrimaryGradeThree.VirasoroRelations F ω) (translate : F.translation = μ 0 ω)
+    {form : BilinForm ℂ V} (symmetric : form.IsSymm)
+    (virAdj : ∀ v w, form (μ 0 ω v) w = form v (μ 2 ω w))
+    (weightA : μ 1 ω a = (h : ℂ) • a)
+    (highestA : ∀ r > (0 : ℤ), μ (r + 1) ω a = 0)
+    (weightX : μ 1 ω x = (p : ℂ) • x) (highestX : μ 2 ω x = 0) (highestY : μ 2 ω y = 0) :
+    form (μ (h - 1) a (μ 0 ω x)) (μ 0 ω y) / (2 * (p : ℂ)) =
+      (1 + (h : ℂ) * ((h : ℂ) - 1) / (2 * (p : ℂ))) * form (μ (h - 1) a x) y := by
+  have hp' : (p : ℂ) ≠ 0 := by exact_mod_cast hp
+  have leftAdj (v : V) : form v (μ 0 ω y) = form (μ 2 ω v) y :=
+    (symmetric.eq v _).trans ((virAdj y v).trans (symmetric.eq y _))
+  rw [leftAdj, levelOne_zeroMode_commute vir translate weightA highestA weightX highestX,
+    form.map_add₂, form.map_smul₂, form.map_smul₂, virAdj, highestY, map_zero, smul_zero,
+    add_zero, smul_eq_mul]
+  field_simp [hp']
+
+#print axioms levelOne_zeroMode_commute
+#print axioms levelOne_zeroMode_normalized_pair
+
 open C48MixedPrimaryOPE (LocalOPE ModePairings wedge)
 open C48MixedPrimaryOPE.LocalOPE (wedge_swap)
 
