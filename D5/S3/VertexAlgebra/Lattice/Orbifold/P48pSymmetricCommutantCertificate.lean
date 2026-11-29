@@ -12,7 +12,7 @@ P48pFrameLatticeAction proves Gram preservation for the integral catalogue maps.
 No group-classification or dense-rank argument is used here.
 -/
 
-import D5.S3.VertexAlgebra.Lattice.Orbifold.P48pFrameData
+import D5.S3.VertexAlgebra.Lattice.Orbifold.P48pFrameTransvections
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48pFramePositive
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Tactic
@@ -916,19 +916,6 @@ theorem orbit_average_B11 :
   apply Matrix.ext
   intro i j
   fin_cases i <;> fin_cases j <;> decide +kernel
-
-/- The frame-coordinate signed maps lift to integral maps in the catalogue
-   basis.  The divisor is part of the exact reconstruction formula. -/
-def catalogueFrameMap (O : Matrix (Fin 48) (Fin 48) ℤ) (n : ℤ) :
-    Matrix (Fin 48) (Fin 48) ℤ :=
-  fun i j =>
-    (p48pGram * p48pFrameRowsᵀ * O * p48pFrameRows) i j / (12 * n)
-
-def tCatalogueMap : Matrix (Fin 48) (Fin 48) ℤ :=
-  catalogueFrameMap tFrameMatrix 1
-
-def uCatalogueMap : Matrix (Fin 48) (Fin 48) ℤ :=
-  catalogueFrameMap uFrameMatrix 1
 
 def zCatalogueMap : Matrix (Fin 48) (Fin 48) ℤ :=
   catalogueFrameMap Z1 12
