@@ -89,7 +89,7 @@ def registration :
   sourceSelection := some {
     owner := `D5.S3.Zeros.GRH.New.Data.InertCyclotomicFrobenius
     definition := none
-    coordinates := #[3]
+    coordinates := #[5]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "body", "body", "body", "body", "body", "arg", "arg"]
