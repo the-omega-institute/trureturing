@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Partitions/KPlancherel/SquarefreeValues
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Partitions/KPlancherel/SquarefreeValues
+   mirror-E: none(waiver:external-open-problem-resolution)
+   anchors: []
+   utility: none
+   digest: Factorial-normalized squarefree coefficients of symmetric polynomials. -/
+
 module
 
 public import OmegaBuild.Commands
@@ -7,8 +15,6 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Algebra.BigOperators.Field
 
 /-!
-Omega original.
-
 Factorial-normalized squarefree coefficients of products of complete homogeneous polynomials.
 -/
 

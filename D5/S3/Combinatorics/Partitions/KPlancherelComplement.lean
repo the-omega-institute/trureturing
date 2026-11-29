@@ -7,8 +7,8 @@
    digest: Labelled cyclic reversal and the stationary product for harmonic kernels. -/
 
 import OmegaBuild.Commands
-import OmegaMath.Combinatorics.RaisingOperatorLaurent
-import OmegaMath.Combinatorics.SquarefreeValues
+import D5.S3.Combinatorics.Partitions.KPlancherel.RaisingOperatorLaurent
+import D5.S3.Combinatorics.Partitions.KPlancherel.SquarefreeValues
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Basic.Real.Basic

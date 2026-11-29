@@ -1,10 +1,16 @@
+/- GID: D5/S3/Combinatorics/Partitions/KPlancherel/RaisingOperatorLaurent
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Partitions/KPlancherel/RaisingOperatorLaurent
+   mirror-E: none(waiver:external-open-problem-resolution)
+   anchors: []
+   utility: none
+   digest: Evaluation of Laurent raising products at rectangular blocks. -/
+
 module
 
-public import OmegaMath.Combinatorics.RaisingOperatorDeterminant
+public import D5.S3.Combinatorics.Partitions.KPlancherel.RaisingOperatorDeterminant
 
 /-!
-Omega original.
-
 Additive evaluation of Laurent products of raising roots and of the determinant
 factorization for cross roots at a rectangular block.
 -/

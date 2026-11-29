@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Partitions/KPlancherel/RaisingOperatorDeterminant
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Partitions/KPlancherel/RaisingOperatorDeterminant
+   mirror-E: none(waiver:external-open-problem-resolution)
+   anchors: []
+   utility: none
+   digest: Jacobi–Trudi determinants and cross-root Newton factorization. -/
+
 module
 
 public import OmegaBuild.Commands
@@ -8,8 +16,6 @@ public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Tactic.FieldSimp
 
 /-!
-Omega original.
-
 Jacobi–Trudi evaluation of the full triangular raising-operator expansion and
 Newton factorization of cross roots at a rectangular block.
 -/
