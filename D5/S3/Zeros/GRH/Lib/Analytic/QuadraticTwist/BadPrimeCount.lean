@@ -18,9 +18,6 @@ open scoped Real
 
 namespace QuadraticTwist
 
-open private blockCharacter blockLevelNeZero mollifier from
-  D5.S3.Zeros.GRH.Lib.Analytic.QuadraticTwist.MollifiedMoment
-
 attribute [local instance] blockLevelNeZero
 
 private theorem card_le_of_sq_norm_sum_le_on_sphere {ι : Type*} (indices : Finset ι)

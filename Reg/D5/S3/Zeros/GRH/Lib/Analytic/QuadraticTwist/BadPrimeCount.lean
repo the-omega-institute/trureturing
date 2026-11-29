@@ -8,9 +8,7 @@ namespace Reg.D5.S3.Zeros.GRH.Lib.Analytic.QuadraticTwist.BadPrimeCount
 
 open Finset LeanInformationAudit Metric Set
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open private blockLevelNeZero from D5.S3.Zeros.GRH.Lib.Analytic.QuadraticTwist.MollifiedMoment
-
-attribute [local instance] blockLevelNeZero
+attribute [local instance] QuadraticTwist.blockLevelNeZero
 
 set_option autoImplicit false
 
