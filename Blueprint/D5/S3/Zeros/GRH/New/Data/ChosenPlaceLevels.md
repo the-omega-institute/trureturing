@@ -21,6 +21,6 @@ For an integer n with 0 < |n| ≤ 8m and a finite place w of E, the residue char
 ## References
 
 - Truth anchor: `D5/S3/Zeros/GRH/New/Data/ChosenPlaceLevels.omega_zpow_ne_one`
+- Dependency: [D5/S3/Zeros/GRH/Lib/General/LinearAlgebra/BlockMatrices](../../Lib/General/LinearAlgebra/BlockMatrices.md)
 - Dependency: [D5/S3/Zeros/GRH/Lib/Shimura/IntegralModel/NeatLevel](../../Lib/Shimura/IntegralModel/NeatLevel.md)
-- Dependency: [D5/S3/Zeros/GRH/Lib/SiegelWeil/Formula/SiegelWeilFormula](../../Lib/SiegelWeil/Formula/SiegelWeilFormula.md)
 - Dependency: [D5/S3/Zeros/GRH/New/Seesaw/IndexTypes](../Seesaw/IndexTypes.md)

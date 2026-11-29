@@ -23,5 +23,6 @@ The forward coordinates, included in ℂ, are the Weyl coordinates of the origin
 - Truth anchor: `D5/S3/Zeros/GRH/New/Columns/IntegralColumnCoordinates.integralColumnCoordinates`
 - Dependency: [D5/S3/Zeros/GRH/Lib/Adelic/CuspForms/ClassReps](../../Lib/Adelic/CuspForms/ClassReps.md)
 - Dependency: [D5/S3/Zeros/GRH/Lib/Adelic/CuspForms/DeltaForms](../../Lib/Adelic/CuspForms/DeltaForms.md)
+- Dependency: [D5/S3/Zeros/GRH/Lib/Adelic/Transference/MassBasic](../../Lib/Adelic/Transference/MassBasic.md)
 - Dependency: [D5/S3/Zeros/GRH/New/Curve/LiveSum](../Curve/LiveSum.md)
 - Dependency: [D5/S3/Zeros/GRH/New/Data/ChosenPlaceLevels](../Data/ChosenPlaceLevels.md)
