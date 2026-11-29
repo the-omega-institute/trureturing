@@ -1,0 +1,29 @@
+# Weighted Nyman Gram lower bound
+
+## Abstract
+
+Adjacent reciprocal-cell averages give a weighted lower bound for finite Nyman synthesis.
+
+Use complex L2 on the positive half-line with Lebesgue measure. The synthesis T_N(c) has representative given by the sum of c_k fract(1/(k x)) for k from 1 through N. The coefficient c_k has Lean coordinate k-1. The harmonic number H_N is the sum of 1/k over the same indices.
+
+**Theorem 1.1 (Lower bound for the synthesis energy).**
+
+$$\forall N\in\mathbb{N}, \forall c\in\mathbb{C}^{N}, N\ge1\implies \sum_{k=1}^{N}\lvert\frac{c_{k}}{k}\rvert^{2}\le25H_{N}^{2}\Vert T_{N}(c)\Vert^{2}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Hilbert/NymanGramLower.synthesis_weighted_gram_lower` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+In the reciprocal variable u, the representative on each cell (j,j+1) is affine with common slope A and intercept -B_j. Its unit-cell mean is M_j = A(j+1/2) - B_j. The divisor sum J_j equals B_j - B_(j-1), so J_j = A + M_(j-1) - M_j.
+
+The reciprocal change of variables gives energy density |T_N(c)(1/u)|^2/u^2. Jensen's inequality on each unit cell and the bounds u/j <= 1 on (j-1,j) and u/j <= 2 on (j,j+1) bound the norms of the two weighted mean vectors by one and two times the synthesis norm. On (0,1) the affine intercept vanishes, so that cell has energy |A|^2. Telescoping bounds the sum of 1/j^2 by two. The triangle inequality gives a bound of five times the synthesis norm for the vector J_j/j.
+
+Additive Mobius inversion expresses the weighted coefficient vector as a sum over d from 1 through N. The d-th summand inserts J_j/j at coordinate dj within the index range and multiplies it by mu(d)/d. Each insertion contracts the Euclidean norm. The triangle inequality contributes H_N, and squaring yields the stated constant.
+
+## References
+
+- Truth anchor: `D5/S3/Observer/Hilbert/NymanGramLower.synthesis_weighted_gram_lower`
+- Dependency: [D5/S3/Observer/Hilbert/NymanFiniteSynthesisInjective](NymanFiniteSynthesisInjective.md)
+- Dependency: [D5/S3/Observer/Hilbert/NymanTailCentering](NymanTailCentering.md)

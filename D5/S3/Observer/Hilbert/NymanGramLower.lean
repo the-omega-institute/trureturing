@@ -11,6 +11,8 @@ import D5.S3.Observer.Hilbert.NymanTailCentering
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+import Mathlib.NumberTheory.Harmonic.Defs
 
 /-! A quantitative lower bound for finite arithmetic Nyman synthesis. -/
 
@@ -314,5 +316,182 @@ private theorem weightedJumps_norm_le (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
   linarith [slopeVector_norm_le N c]
 
 #print axioms weightedJumps_norm_le
+
+private def coefficient {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) (k : ℕ) : ℂ :=
+  if hk : 0 < k ∧ k ≤ N then c ⟨k - 1, by omega⟩ else 0
+
+private theorem coefficient_at {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) (i : Fin N) :
+    coefficient c (i.val + 1) = c i := by
+  simp [coefficient, i.isLt]
+
+private def divisorSum {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) (j : ℕ) : ℂ :=
+  ∑ k ∈ j.divisors, coefficient c k
+
+private theorem sum_divisors_fin {N j : ℕ} (hj : 0 < j) (hjN : j ≤ N) (f : ℕ → ℂ) :
+    (∑ k ∈ j.divisors, f k) =
+      ∑ i : Fin N, if i.val + 1 ∣ j then f (i.val + 1) else 0 := by
+  classical
+  rw [← Finset.sum_filter]
+  refine Finset.sum_bij (fun k hk => (⟨k - 1, ?_⟩ : Fin N)) ?_ ?_ ?_ ?_
+  · have hk0 := Nat.pos_of_mem_divisors hk
+    have hkN := (Nat.le_of_dvd hj (Nat.dvd_of_mem_divisors hk)).trans hjN
+    omega
+  · intro k hk
+    have hk0 := Nat.pos_of_mem_divisors hk
+    simpa only [Finset.mem_filter, Finset.mem_univ, true_and, Nat.sub_add_cancel hk0]
+      using Nat.dvd_of_mem_divisors hk
+  · intro k hk l hl h
+    have hk0 := Nat.pos_of_mem_divisors hk
+    have hl0 := Nat.pos_of_mem_divisors hl
+    have he : k - 1 = l - 1 := congrArg Fin.val h
+    omega
+  · intro i hi
+    refine ⟨i.val + 1, Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hi).2, hj.ne'⟩, ?_⟩
+    exact Fin.ext (by simp)
+  · intro k hk
+    rw [Nat.sub_add_cancel (Nat.pos_of_mem_divisors hk)]
+
+private theorem floorMoment_jump {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) (i : Fin N) :
+    floorMoment N c (i.val + 1) - floorMoment N c i.val = divisorSum c (i.val + 1) := by
+  rw [divisorSum, sum_divisors_fin (N := N) (by omega) (by omega), floorMoment, floorMoment,
+    ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro k _
+  by_cases h : k.val + 1 ∣ i.val + 1
+  · rw [ite_eq_left h, coefficient_at, Nat.succ_div_of_dvd h, Nat.cast_add, Nat.cast_one]
+    ring
+  · rw [ite_eq_right h, Nat.succ_div_of_not_dvd h, sub_self]
+
+private def quotientIndex {N : ℕ} (d : ℕ) (i : Fin N) : Fin N :=
+  ⟨(i.val + 1) / d - 1, by
+    have h := Nat.div_le_self (i.val + 1) d
+    omega⟩
+
+private def insertMultiples {N : ℕ} (d : ℕ) (v : EuclideanSpace ℂ (Fin N)) :
+    EuclideanSpace ℂ (Fin N) :=
+  WithLp.toLp 2 fun i => if d ∣ i.val + 1 then v (quotientIndex d i) else 0
+
+private theorem insertMultiples_norm_le {N d : ℕ} (hd : 0 < d)
+    (v : EuclideanSpace ℂ (Fin N)) : ‖insertMultiples d v‖ ≤ ‖v‖ := by
+  classical
+  let support := (Finset.univ : Finset (Fin N)).filter (fun i => d ∣ i.val + 1)
+  have hinj : Set.InjOn (quotientIndex d : Fin N → Fin N) support := by
+    intro i hi j hj he
+    have hdi := (Finset.mem_filter.mp hi).2
+    have hdj := (Finset.mem_filter.mp hj).2
+    have hi0 := Nat.div_pos (Nat.le_of_dvd (by omega) hdi) hd
+    have hj0 := Nat.div_pos (Nat.le_of_dvd (by omega) hdj) hd
+    have hev : (i.val + 1) / d - 1 = (j.val + 1) / d - 1 := congrArg Fin.val he
+    have hq : (i.val + 1) / d = (j.val + 1) / d := by omega
+    have hab : i.val + 1 = j.val + 1 :=
+      (Nat.div_mul_cancel hdi).symm.trans
+        ((congrArg (· * d) hq).trans (Nat.div_mul_cancel hdj))
+    exact Fin.ext (by omega)
+  apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+  rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+  calc
+    (∑ i : Fin N, ‖insertMultiples d v i‖ ^ 2) =
+        ∑ i ∈ support, ‖v (quotientIndex d i)‖ ^ 2 := by
+      rw [Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro i _
+      change ‖if d ∣ i.val + 1 then v (quotientIndex d i) else 0‖ ^ 2 = _
+      split <;> simp_all
+    _ = ∑ i ∈ support.image (quotientIndex d), ‖v i‖ ^ 2 :=
+      (Finset.sum_image (f := fun i : Fin N => ‖v i‖ ^ 2) hinj).symm
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
+      (fun _ _ _ => sq_nonneg _)
+
+private def weightedCoefficients {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
+    EuclideanSpace ℂ (Fin N) :=
+  WithLp.toLp 2 fun i => c i / ((i.val + 1 : ℕ) : ℂ)
+
+private def moebiusWeight (d : ℕ) : ℂ :=
+  (ArithmeticFunction.moebius d : ℂ) / (d : ℂ)
+
+private theorem weighted_recovery {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
+    weightedCoefficients c = ∑ d : Fin N,
+      moebiusWeight (d.val + 1) • insertMultiples (d.val + 1) (weightedJumps c) := by
+  classical
+  ext i
+  have h := (ArithmeticFunction.sum_eq_iff_sum_smul_moebius_eq
+    (f := coefficient c) (g := divisorSum c)).mp (fun _ _ => rfl) (i.val + 1) (by omega)
+  rw [Nat.sum_divisorsAntidiagonal (fun d k => ArithmeticFunction.moebius d • divisorSum c k)] at h
+  change c i / ((i.val + 1 : ℕ) : ℂ) = (EuclideanSpace.projₗ i)
+    (∑ d : Fin N, moebiusWeight (d.val + 1) • insertMultiples (d.val + 1) (weightedJumps c))
+  rw [map_sum]
+  calc
+    _ = (∑ d ∈ (i.val + 1).divisors,
+        ArithmeticFunction.moebius d • divisorSum c ((i.val + 1) / d)) /
+        ((i.val + 1 : ℕ) : ℂ) := by rw [h, coefficient_at]
+    _ = ∑ d ∈ (i.val + 1).divisors,
+        (ArithmeticFunction.moebius d • divisorSum c ((i.val + 1) / d)) /
+          ((i.val + 1 : ℕ) : ℂ) := Finset.sum_div _ _ _
+    _ = _ := by
+      rw [sum_divisors_fin (N := N) (by omega) (by omega)]
+      apply Finset.sum_congr rfl
+      intro d _
+      change (if d.val + 1 ∣ i.val + 1 then
+        (ArithmeticFunction.moebius (d.val + 1) • divisorSum c ((i.val + 1) / (d.val + 1))) /
+          ((i.val + 1 : ℕ) : ℂ) else 0) =
+        moebiusWeight (d.val + 1) *
+          (if d.val + 1 ∣ i.val + 1 then weightedJumps c (quotientIndex (d.val + 1) i) else 0)
+      split
+      · rename_i hdiv
+        let q := quotientIndex (d.val + 1) i
+        have hq0 : 0 < (i.val + 1) / (d.val + 1) :=
+          Nat.div_pos (Nat.le_of_dvd (by omega) hdiv) (by omega)
+        have hq : q.val + 1 = (i.val + 1) / (d.val + 1) :=
+          Nat.sub_add_cancel hq0
+        have hiq : i.val + 1 = (d.val + 1) * (q.val + 1) := by
+          rw [hq, Nat.mul_comm, Nat.div_mul_cancel hdiv]
+        have hjump : weightedJumps c q = divisorSum c (q.val + 1) / ((q.val + 1 : ℕ) : ℂ) := by
+          change (floorMoment N c (q.val + 1) - floorMoment N c q.val) / _ = _
+          rw [floorMoment_jump]
+        rw [hjump, zsmul_eq_mul, ← hq, hiq, Nat.cast_mul, moebiusWeight]
+        simp only [div_eq_mul_inv, mul_inv_rev]
+        ring
+      · rw [mul_zero]
+
+private theorem weighted_recovery_norm_le {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
+    ‖weightedCoefficients c‖ ≤ (harmonic N : ℝ) * ‖weightedJumps c‖ := by
+  rw [weighted_recovery c]
+  refine (norm_sum_le _ _).trans ?_
+  have hnorm (d : Fin N) : ‖moebiusWeight (d.val + 1)‖ ≤ ((d.val + 1 : ℕ) : ℝ)⁻¹ := by
+    rw [moebiusWeight, norm_div, Complex.norm_intCast, Complex.norm_natCast, ← one_div]
+    exact div_le_div_of_nonneg_right
+      (by exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := d.val + 1)) (by positivity)
+  calc
+    _ ≤ ∑ d : Fin N, ((d.val + 1 : ℕ) : ℝ)⁻¹ * ‖weightedJumps c‖ := by
+      apply Finset.sum_le_sum
+      intro d _
+      rw [norm_smul]
+      exact mul_le_mul (hnorm d) (insertMultiples_norm_le (by omega) _)
+        (norm_nonneg _) (by positivity)
+    _ = _ := by
+      rw [← Finset.sum_mul]
+      congr 1
+      rw [harmonic, Rat.cast_sum, Fin.sum_univ_eq_sum_range (fun i => ((i + 1 : ℕ) : ℝ)⁻¹)]
+      simp only [Rat.cast_inv, Rat.cast_natCast]
+
+/-- The weighted coefficient energy is bounded by the actual half-line synthesis energy. -/
+theorem synthesis_weighted_gram_lower (N : ℕ) (hN : 1 ≤ N)
+    (c : EuclideanSpace ℂ (Fin N)) :
+    (∑ i : Fin N, ‖c i / ((i.val + 1 : ℕ) : ℂ)‖ ^ 2) ≤
+      25 * (harmonic N : ℝ) ^ 2 * ‖synthesis N c‖ ^ 2 := by
+  have hH : 0 ≤ (harmonic N : ℝ) := by
+    rw [harmonic, Rat.cast_sum]
+    refine (Finset.single_le_sum (f := fun i : ℕ => ((((i + 1 : ℕ) : ℚ)⁻¹ : ℚ) : ℝ))
+      (fun i _ => by positivity) (Finset.mem_range.mpr (show 0 < N by omega))).trans' ?_
+    norm_num
+  have h := (weighted_recovery_norm_le c).trans
+    (mul_le_mul_of_nonneg_left (weightedJumps_norm_le N c) hH)
+  calc
+    _ = ‖weightedCoefficients c‖ ^ 2 := (EuclideanSpace.norm_sq_eq _).symm
+    _ ≤ ((harmonic N : ℝ) * (5 * ‖synthesis N c‖)) ^ 2 :=
+      (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr h
+    _ = _ := by ring
+
+#print axioms synthesis_weighted_gram_lower
 
 end D5.S3.Observer.Hilbert.NymanGramLower
