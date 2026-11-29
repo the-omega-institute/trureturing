@@ -15,6 +15,9 @@ import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PureBankIncidences
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SixPureEndpointSupply
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SmallMixedSupply
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SevenPureEndpointSupply
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PurePairInvariance
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9SevenPureSaturationConsumer
 
 /-! Mixed and pure fibre deficits in the 258-point triangle-complement geometry. -/
 
@@ -65,7 +68,8 @@ set_option maxHeartbeats 4000000 in
 open Classical in
 open scoped BigOperators in
 /-- Five pure fibres are impossible in the 258-vertex triangle-complement
-geometry. The underfilled mixed-bank transverse supply bound also excludes six pure fibres. -/
+geometry. Reversed incidences also exclude six pure fibres, and the seven-pure
+case has nine mixed fibres, at most one large exposure, and no opposite pure edge. -/
 theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
     (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
     (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
@@ -96,7 +100,11 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       (P.card = 6 → M.card = 10 ∧ 5 * deficit + loss + 21 * largeExposure.card ≤ 34 ∧
         3 * (deficit - (M.filter (fun p => occ p < 6)).card) ≤ loss ∧
         (∀ p ∈ P, ¬ ∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P)) ∧
-      P.card ≠ 6 := by
+      P.card ≠ 6 ∧
+      (P.card = 7 → M.card = 9 ∧ largeExposure.card ≤ 1 ∧
+        ∀ (p : Q 4) (i : Fin 4),
+          p ∈ P → BalancedCriticalSpectrum.flip p i ∈ P →
+          (bank C p).Nonempty → (bank D (BalancedCriticalSpectrum.flip p i)).Nonempty → False) := by
   intro bank M P largeExposure A occ edges deficit loss
   let project (x : Q 9) : Q 4 := fun i => x (g i)
   let lift (p : Q 4) (l : Fin 9) : Bool :=
@@ -403,19 +411,22 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       (hmj : ({g i, j} : Finset (Fin 9)) ∉ minimumDisplacements S T b 2)
       (hmk : ({g i, k} : Finset (Fin 9)) ∉ minimumDisplacements S T b 2)
       (hS : (bank S (BalancedCriticalSpectrum.flip p i)).card = 5) (hT : (bank T (BalancedCriticalSpectrum.flip p i)).Nonempty) :
+      (bank T p).card ≤ 8 ∧
       (freeEdges T (bank T p) A).card + 27 ≤ 5 * (16 - (bank T p).card) := by
     rw [← hflip p i, hbank] at hS hT
-    have hh := adjacent_fibre_five_point_edge_deficit b (BalancedCriticalSpectrum.flip (lift p) (g i)) e
+    have hh := adjacent_fibre_five_point_capacity b (BalancedCriticalSpectrum.flip (lift p) (g i)) e
       (hout i) hj hk hjk hmj hmk hST hmask hbal hdg hT hS
     rw [BalancedCriticalSpectrum.flip_flip] at hh
-    change (freeEdges T ((restrictToFibre T A (lift p)).filter _) A).card + 27 ≤
+    change ((restrictToFibre T A (lift p)).filter _).card ≤ 8 ∧
+      (freeEdges T ((restrictToFibre T A (lift p)).filter _) A).card + 27 ≤
       5 * (16 - ((restrictToFibre T A (lift p)).filter _).card) at hh
     rwa [← hrepr T] at hh
   have hlargeSubset : largeExposure ⊆ P.filter (fun p => ∃ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ M) := by
     intro p hp
     obtain ⟨hpP, i, hi, _⟩ := mem_filter.mp hp
     exact mem_filter.mpr ⟨hpP, i, hi⟩
-  have hstrong (p : Q 4) (hp : p ∈ largeExposure) : edges p + 27 ≤ 5 * holes p := by
+  have hlargeBounds (p : Q 4) (hp : p ∈ largeExposure) :
+      occ p ≤ 8 ∧ edges p + 27 ≤ 5 * holes p := by
     obtain ⟨hpP, i, hi, hside⟩ := mem_filter.mp hp
     obtain ⟨hmC, hmD⟩ := (mem_filter.mp hi).2
     have hfs := hmissing _ (hout i)
@@ -433,6 +444,8 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
         hside.elim (fun h => (h.1.ne_empty hp'.1).elim) And.right
       simpa [edges, holes, occ, freeEdges, hp'.1] using
         hlargeBank C D p i hsep hinside hd hd3 hfs.1 hfs.2 hm hmD
+  have hstrong (p : Q 4) (hp : p ∈ largeExposure) : edges p + 27 ≤ 5 * holes p :=
+    (hlargeBounds p hp).2
   let U := C ∪ D
   have hCD : Disjoint C D := disjoint_left.mpr (fun x hx hy => by
     have h := hsep x hx x hy
@@ -873,7 +886,19 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
         obtain ⟨p, hp, hN⟩ := hstar (by omega)
         exact hno p hp hN
       exact ⟨hm10, hweighted, hfloor, hno⟩
-    refine ⟨hsix, ?_⟩
+    have hseven (hpure : P.card = 7) : M.card = 9 :=
+      Q9SevenPureEndpointSupply.nine_mixed_of_seven_pure b e g hcover lift
+        hproj hsep hinside hc hd (fun x hx => regular_directions C hrC hx)
+        (fun x hx => regular_directions D hrD hx)
+        hdis hpure htotal hmoccOne hoccupancy hbudget hline hboundary hstrong
+    refine ⟨hsix, ?_, fun hp => by
+      have hm9 := hseven hp
+      obtain ⟨hlarge, hedge⟩ := Q9SevenPureSaturationConsumer.seven_pure_restrictions
+        b e g hcover hj hk hmissing lift hproj hsep hinside hc hd
+        (fun x hx => regular_directions C hrC hx) (fun x hx => regular_directions D hrD hx)
+        hsize hdis hp hm9 htotal hmoccOne hoccupancy hbudget hline hboundary hlargeSubset
+        hstrong (fun p h => (hlargeBounds p h).1) hslots hCD hnCD hnDC hbankUnion hsumOcc hdir
+      exact ⟨hm9, hlarge, hedge⟩⟩
     intro hpure
     obtain ⟨hm10, hweighted, _, hno⟩ := hsix hpure
     have hdefSum : (∑ p ∈ M, (6 - occ p)) = deficit := by

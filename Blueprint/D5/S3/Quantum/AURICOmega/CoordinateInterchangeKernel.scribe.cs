@@ -109,14 +109,7 @@ internal sealed class CoordinateInterchangeKernelDocument : IScribeDocumentDefin
                 DescribeRole.Theorem),
             new DocumentBlock.Section(H("Book application for Chapter 25, §25.1.4"),
                 Blocks(
-                    Paragraph(Text("中文。以 t = K(1,g) 记录重叠，以 J = 1 − K(gh,hg) 记录换序差异。" +
-                        "设群核为实值、逐项非负、对称且左右平移不变，对角线为 1，任意有限点列的格拉姆矩阵均半正定。" +
-                        "若 gⁿ = 1，可在 W_n 中重现同一对读数。W_n 由两条模 n 的坐标轴与交换两轴的操作组成，" +
-                        "固定探针为第一轴走一步和交换两轴，探针对比度为零。构造读取 gⁱ(h⁻¹gh)ʲ，" +
-                        "平均交换坐标前后的读数，并把奇陪集的读数置零，因此有理核仍取有理值。" +
-                        "当 n > 0 时，反向用有限载体上的第一轴探针实现恰好 n 阶。当 n = 0 时，两轴取整数，" +
-                        "幂条件自动成立，第一轴探针为无限阶。")),
-                    Paragraph(Text("English. Record the overlap t = K(1,g) and the order discrepancy " +
+                    Paragraph(Text("Record the overlap t = K(1,g) and the order discrepancy " +
                         "J = 1 − K(gh,hg). Assume a real, entrywise nonnegative, symmetric, " +
                         "bi-invariant kernel with diagonal entries one and positive semidefinite " +
                         "Gram matrices on every finite list. If gⁿ = 1, the same pair occurs on W_n, " +
