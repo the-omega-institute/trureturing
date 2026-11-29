@@ -83,6 +83,19 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
   assert.deepEqual(paths, [path]);
   assert.deepEqual(prefixes, []);
   fs.appendFileSync("requests", "get " + key + "\\n");
+  if (throttleOnce(key, "get")) return undefined;
+  if (fs.existsSync(key + ".offline")) {
+    fs.unlinkSync(key + ".offline");
+    throw new Error("HTTP 503 Service Unavailable");
+  }
+  if (fs.existsSync(key + ".diagnostic")) {
+    require("@actions/core").warning(fs.readFileSync(key + ".diagnostic", "utf8"));
+    return undefined;
+  }
+  if (fs.existsSync(key + ".pending")) {
+    fs.renameSync(key + ".pending", key);
+    return undefined;
+  }
   if (!fs.existsSync(key)) return undefined;
   if (!options?.lookupOnly) { fs.mkdirSync(require("node:path").dirname(path), {recursive: true}); fs.copyFileSync(key, path); }
   return key;
@@ -102,6 +115,11 @@ exports.saveCache = async function(paths, key) {
   }
   assert.deepEqual(paths, [wire]);
   fs.appendFileSync("requests", "put " + key + "\\n");
+  if (throttleOnce(key, "put")) return -1;
+  if (fs.existsSync(key + ".reserved")) {
+    fs.renameSync(key + ".reserved", key + ".pending");
+    return -1;
+  }
   fs.copyFileSync(wire, key, fs.constants.COPYFILE_EXCL);
   return 1;
 };`);
@@ -241,6 +259,32 @@ test('publisher retries verify existing bytes and conflicting contents fail', as
   assert.equal((await requests()).split('\n').filter(line => line.startsWith('put ')).length, 1);
 });
 
+test('publisher verifies compiler receipts once and waits for cache throttling or a concurrent upload', async t => {
+  const { root, requests, run } = await fixture(t);
+  const key = 'lean-generation-v1-' + digest;
+  const publish = () => run('push', 'compiler-receipts-put', digest, 'input.json');
+  await writeFile(join(root, key + '.get-429'), '');
+  await writeFile(join(root, key + '.put-429'), '');
+  const stored = publish();
+  assert.equal(stored.status, 0, stored.stderr);
+  assert.equal(await readFile(join(root, key), 'utf8'), bytes);
+  assert.deepEqual((await requests()).trim().split('\n'), ['get ' + key, 'get ' + key, 'put ' + key, 'put ' + key]);
+  await writeFile(join(root, 'requests'), '');
+  const existing = publish();
+  assert.equal(existing.status, 0, existing.stderr);
+  assert.equal(await requests(), 'get ' + key + '\n');
+  await rm(join(root, key));
+  await writeFile(join(root, key + '.reserved'), bytes);
+  const race = publish();
+  assert.equal(race.status, 0, race.stderr);
+  assert.equal((await requests()).split('\n').filter(line => line.startsWith('put ')).length, 1);
+  await writeFile(join(root, key), 'different');
+  assert.match(publish().stderr, /corrupt Actions generation index/);
+  await writeFile(join(root, 'input.json'), 'changed');
+  assert.match(publish().stderr, /generation index digest mismatch/);
+  assert.equal(run('pull_request', 'compiler-receipts-put', digest, 'input.json').status, 1);
+});
+
 test('assigned compiler workers read parent receipts and legacy workers discover their own', async t => {
   const { root, env } = await fixture(t);
   const key = '1'.repeat(64);
@@ -253,7 +297,7 @@ case "$3" in
   compiler-units) cp "$9" received-receipts.json ;;
 esac
 `, { mode: 0o755 });
-  function assigned(receiptInput) {
+  function assigned(receiptInput, receiptDigest = '') {
     return spawnSync(process.execPath, [action, 'compiler-assigned'], {
       encoding: 'utf8', cwd: root, env: {
         ...env,
@@ -262,6 +306,7 @@ esac
         COMPILER_PHASE: 'units',
         COMPILER_ASSIGNMENT: JSON.stringify([key]),
         COMPILER_RECEIPTS: receiptInput,
+        COMPILER_RECEIPT_DIGEST: receiptDigest,
       },
     });
   }
@@ -273,6 +318,23 @@ esac
   assert.equal(legacy.status, 0, legacy.stderr);
   assert.equal(await readFile(join(root, 'received-receipts.json'), 'utf8'), '{}');
   assert.equal(await readFile(join(root, 'compiler-calls'), 'utf8'), 'compiler-units\ncompiler-receipts\ncompiler-units\n');
+  const receiptDigest = createHash('sha256').update(receipts).digest('hex');
+  const cacheKey = join(root, 'lean-generation-v1-' + receiptDigest);
+  await writeFile(cacheKey + '.pending', receipts);
+  await writeFile(cacheKey + '.get-429', '');
+  await writeFile(cacheKey + '.offline', '');
+  const fromCache = assigned('', receiptDigest);
+  assert.equal(fromCache.status, 0, fromCache.stderr);
+  assert.equal(await readFile(join(root, 'received-receipts.json'), 'utf8'), receipts);
+  await rm(join(root, 'received-receipts.json'));
+  await rm(cacheKey);
+  for (const warning of ['HTTP 403 Forbidden', "You've hit a rate limit, your rate limit will reset in 180 seconds"]) {
+    await writeFile(cacheKey + '.diagnostic', warning);
+    const failed = assigned('', receiptDigest);
+    assert.equal(failed.status, 1, failed.stderr);
+    assert.ok(failed.stderr.includes(warning));
+  }
+  await assert.rejects(readFile(join(root, 'received-receipts.json')), { code: 'ENOENT' });
 });
 
 test('compiler checkpoints cross runners, verify reserved entries and rebuild only on eviction', async t => {
@@ -315,7 +377,7 @@ esac
     assert.equal(invoke(publisher, put, { GITHUB_EVENT_NAME: 'pull_request' }).status, 1);
     if (kind === 'unit') await writeFile(join(storage, key + '.put-429'), '');
     const stored = invoke(publisher, put);
-    if (kind === 'unit') assert.match(stored.stdout, /throttled compiler checkpoint/);
+    if (kind === 'unit') assert.match(stored.stdout, /Retrying Actions Cache request/);
     assert.equal(stored.status, 0, stored.stderr);
     const row = { key, version: 'sdk-version', ref: 'refs/heads/dev' };
     const inventory = [row, { ...row, ref: 'refs/heads/pr' }, { ...row, version: 'different' },
@@ -329,7 +391,7 @@ esac
     assert.deepEqual(JSON.parse(await readFile(listFile)), [{ id, sha256: digest, bytes: size }]);
     if (kind === 'unit') await writeFile(join(storage, key + '.get-429'), '');
     const restored = invoke(worker, get);
-    if (kind === 'unit') assert.match(restored.stdout, /throttled compiler checkpoint/);
+    if (kind === 'unit') assert.match(restored.stdout, /Retrying Actions Cache request/);
     assert.equal(restored.status, 0, restored.stderr);
     assert.equal(await readFile(output, 'utf8'), bytes);
     await rm(output);
@@ -894,9 +956,13 @@ else:
   env.COMPILER_ASSIGNMENT = '[0]';
   assert.equal(run('workflow_dispatch', 'compiler-assigned').status, 0);
   await writeFile(published, 'corrupt');
-  assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /corrupt Actions generation index/);
+  const corrupt = run('workflow_dispatch', 'compiler-assigned');
+  assert.equal(corrupt.status, 5);
+  assert.match(corrupt.stderr, /corrupt Actions generation index/);
   await rm(published);
-  assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /missing Actions generation index/);
+  const missing = run('workflow_dispatch', 'compiler-assigned');
+  assert.equal(missing.status, 4);
+  assert.match(missing.stderr, /missing Actions generation index/);
   env.COMPILER_ASSIGNMENT = '[3,3]';
   assert.match(run('workflow_dispatch', 'compiler-assigned').stderr, /invalid compiler assignment/);
   assert.equal(run('workflow_dispatch', 'module-promote').status, 1);
