@@ -17,6 +17,7 @@ import sys
 import tempfile
 import threading
 import time
+from email.utils import parsedate_to_datetime
 from urllib.parse import urlencode
 import zipfile
 
@@ -182,54 +183,67 @@ class DispatchRejected(RuntimeError):
     """GitHub explicitly rejected this POST, so no child was created."""
 
 
-class GitHub:
-    def __init__(self, source):
-        self.repo = os.environ["GITHUB_REPOSITORY"]
-        self.parent = str(positive(os.environ["GITHUB_RUN_ID"]))
-        self.attempt = str(positive(os.environ["GITHUB_RUN_ATTEMPT"]))
-        self.source = source
-        self.path = f"actions/workflows/{WORKFLOW}"
-        self.workflow_id = self.json(self.path)["id"]
-        self.last_dispatch = 0.0
+class GitHubAPI:
+    def __init__(self, repo):
+        self.repo = repo
 
-    def api(self, endpoint, *, payload=None, pages=False):
+    def api(self, endpoint, *, payload=None, pages=False, deadline=None):
         command = ["gh", "api", "--allow-escape-sequences"]
         if pages:
             command.extend(["--paginate", "--slurp"])
         if payload is not None:
             command.extend(["--method", "POST", "--include", "--input", "-"])
+        elif deadline is not None:
+            command.append("--include")
         command.append(f"repos/{self.repo}/{endpoint}")
         data = json.dumps(payload).encode() if payload is not None else None
         for attempt in range(4):
+            timeout = 120 if deadline is None else min(120, deadline - time.monotonic())
+            if timeout <= 0:
+                raise TimeoutError(f"deadline for GitHub {endpoint}")
             try:
-                result = subprocess.run(command, input=data, capture_output=True, timeout=120)
+                result = subprocess.run(command, input=data, capture_output=True, timeout=timeout)
             except subprocess.TimeoutExpired:
-                if payload is not None or attempt == 3:
+                delay = 2 ** attempt
+                if payload is not None or attempt == 3 or (deadline is not None and time.monotonic() + delay >= deadline):
                     raise
-                time.sleep(2 ** attempt)
+                time.sleep(delay)
                 continue
             body = result.stdout
             headers = {}
-            if payload is not None and body.startswith(b"HTTP/"):
+            status = ""
+            if (payload is not None or deadline is not None) and body.startswith(b"HTTP/"):
                 header, body = re.split(rb"\r?\n\r?\n", body, maxsplit=1)
-                for line in header.decode(errors="replace").splitlines()[1:]:
+                lines = header.decode(errors="replace").splitlines()
+                status = lines[0].split()[1]
+                for line in lines[1:]:
                     name, _, value = line.partition(":")
                     headers[name.lower()] = value.strip()
             if not result.returncode:
                 return body
             message = result.stderr.decode(errors="replace").strip()
-            limited = "HTTP 429" in message or ("HTTP 403" in message and "rate limit" in message.lower())
+            forbidden = status == "403" or "HTTP 403" in message
+            limited = status == "429" or "HTTP 429" in message or (forbidden and (
+                headers.get("x-ratelimit-remaining") == "0" or "retry-after" in headers or "rate limit" in message.lower()))
             temporary = any(f"HTTP {code}" in message for code in (404, 500, 502, 503, 504)) or any(
                 reason in message.lower() for reason in ("timed out", "connection reset", "unexpected eof", "tls handshake"))
-            if attempt == 3 or not (limited or (temporary and payload is None)):
+            if attempt == 3 or not (limited or (temporary and not forbidden and payload is None)):
                 if payload is not None and re.search(r"HTTP 4\d\d", message):
                     raise DispatchRejected(f"GitHub {endpoint}: {message}")
                 raise RuntimeError(f"GitHub {endpoint}: {message}")
             delay = 60 * 2 ** attempt if limited else 2 ** attempt
-            if limited and headers.get("retry-after", "").isdigit():
-                delay = max(1, int(headers["retry-after"]))
+            if limited and (after := headers.get("retry-after")):
+                if after.isdecimal():
+                    delay = max(1, int(after))
+                else:
+                    try:
+                        delay = max(1, math.ceil(parsedate_to_datetime(after).timestamp() - time.time()))
+                    except (ValueError, TypeError, OverflowError):
+                        pass
             if limited and headers.get("x-ratelimit-remaining") == "0" and headers.get("x-ratelimit-reset", "").isdigit():
                 delay = max(delay, int(headers["x-ratelimit-reset"]) - int(time.time()) + 1)
+            if deadline is not None and time.monotonic() + delay >= deadline:
+                raise TimeoutError(f"GitHub {endpoint} requires a retry after the parent check deadline")
             if limited:
                 print(f"GitHub rate limit for {endpoint}; retry in {delay}s", file=sys.stderr, flush=True)
             time.sleep(delay)
@@ -238,6 +252,17 @@ class GitHub:
     def json(self, endpoint, **options):
         data = self.api(endpoint, **options)
         return json.loads(data) if data.strip() else None
+
+
+class GitHub(GitHubAPI):
+    def __init__(self, source):
+        super().__init__(os.environ["GITHUB_REPOSITORY"])
+        self.parent = str(positive(os.environ["GITHUB_RUN_ID"]))
+        self.attempt = str(positive(os.environ["GITHUB_RUN_ATTEMPT"]))
+        self.source = source
+        self.path = f"actions/workflows/{WORKFLOW}"
+        self.workflow_id = self.json(self.path)["id"]
+        self.last_dispatch = 0.0
 
     def runs(self, created, *, all_pages=True):
         filters = {"event": "workflow_dispatch", "branch": "dev", "per_page": 100}
@@ -515,9 +540,29 @@ def cache(operation, plan, output, *options):
                     "--output", str(output), *map(str, options)], check=True)
 
 
+def verify_parent():
+    repo = os.environ["GITHUB_REPOSITORY"]
+    run = os.environ["COMPILER_PARENT_RUN"]
+    attempt = os.environ["COMPILER_PARENT_ATTEMPT"]
+    batch = os.environ["COMPILER_BATCH"]
+    if not all(re.fullmatch(r"[1-9][0-9]*", value) for value in (run, attempt, batch)) or not SHA.fullmatch(
+            os.environ["COMPILER_SOURCE"]):
+        raise ValueError("invalid compiler dispatch inputs")
+    parent = GitHubAPI(repo).json(f"actions/runs/{run}", deadline=time.monotonic() + 65 * 60)
+    event = parent["event"]
+    if not (parent["path"] == ".github/workflows/cache-release-publish.yml" and parent["status"] == "in_progress"
+            and str(parent["run_attempt"]) == attempt and parent["head_branch"] == "dev"
+            and parent["repository"]["full_name"] == repo and (parent.get("head_repository") or {}).get("full_name") == repo
+            and (event in ("push", "schedule") or (event == "workflow_dispatch"
+                 and parent["actor"]["login"] == "loning" and parent["triggering_actor"]["login"] == "loning"))):
+        raise ValueError(f"run {run} is not the active protected compiler publisher attempt {attempt}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plan", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--plan", type=Path)
+    mode.add_argument("--verify-parent", action="store_true")
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--directory", type=Path)
     parser.add_argument("--pending", type=Path)
@@ -525,6 +570,9 @@ def main():
     parser.add_argument("--units-per-batch", type=positive, default=3)
     parser.add_argument("--shards-per-batch", type=positive, default=1)
     args = parser.parse_args()
+    if args.verify_parent:
+        verify_parent()
+        return
     if args.prepare_only:
         if not args.directory or args.pending:
             parser.error("--prepare-only requires --directory")
