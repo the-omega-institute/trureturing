@@ -25,5 +25,14 @@ internal sealed class MarkCofaceNerveDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(
                     LibraryNoteRef.Create("D5/L/Topology/trureturing2026trianglefreedualblocks")),
                 Blocks(Paragraph(Text("Send an ambient face containing a mark to the family of all marks it contains. Their union is below the original face. The nerve fence transports through these maps, and the representative unions can move independently through the ambient space. With the categorical avoiding region this gives a lower two-cover after two ordinary subdivisions."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("the-ambient-union-map-detects-categoricity"),
+                DeclarationHandle.Create("D5/S3/Topology/StableCategory/MarkCofaceNerve.categorical_aboveMarks_iff_unionMarks_nullhomotopic"),
+                H("The ambient union map detects categoricity"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Topology/trureturing2026trianglefreedualblocks")),
+                Blocks(Paragraph(Text("The union of a nerve face lies in the marked region. Conversely, the union of all marks below an ambient face is contained in that face. These two comparisons transfer contractions in both directions through the ambient face poset."))),
                 DescribeRole.Theorem))));
 }

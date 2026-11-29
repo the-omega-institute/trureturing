@@ -56,7 +56,7 @@ private theorem diagonal_comm {I : Type} [Fintype I] (v : I → A) (x y : I → 
 
 /-- Realize an off-diagonal expansion by adding one coordinate per form. Subtract the
 contributions of the forms from the original diagonal entries. -/
-private theorem coordinateEnvelope {I S : Type} [Fintype I] [Fintype S]
+theorem coordinateEnvelope {I S : Type} [Fintype I] [Fintype S]
     (b : Module.Basis I K A) (μ : A →ₗ[K] A →ₗ[K] A)
     (form : S → A →ₗ[K] K) (value : S → A)
     (offDiag : ∀ i j, i ≠ j → μ (b i) (b j) =
