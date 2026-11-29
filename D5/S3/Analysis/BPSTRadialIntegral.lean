@@ -6,7 +6,6 @@
    utility: none
    digest: The rational radial integral for the four-dimensional instanton profile. -/
 
-import OmegaBuild.Commands
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
@@ -17,8 +16,6 @@ Omega original.
 
 The rational radial integral for the four-dimensional instanton profile.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

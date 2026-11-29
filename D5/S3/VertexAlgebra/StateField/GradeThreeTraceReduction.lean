@@ -10,12 +10,9 @@ import D5.S3.VertexAlgebra.LatticeActualVertexAlgebra
 import D5.S3.VertexAlgebra.StateField.BorcherdsPermutations
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Trace
-import OmegaBuild.Commands
 
 /-! Ordinary Borcherds and rectangular trace cyclicity reduce two-zero-mode
 traces to one-point traces on finite grades. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

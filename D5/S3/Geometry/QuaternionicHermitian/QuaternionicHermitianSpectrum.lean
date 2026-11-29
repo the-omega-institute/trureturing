@@ -6,11 +6,8 @@
    utility: none
    digest: The first three moments of a real spectrum with unit trace and unit second moment bound the sum of its two largest entries. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 /-!
 Omega original.

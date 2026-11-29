@@ -6,7 +6,6 @@
    utility: none
    digest: Removing the first derivative from a weighted mode equation in inverse-time coordinates. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
@@ -14,8 +13,6 @@ Omega original.
 
 Removing the first derivative from a weighted mode equation in inverse-time coordinates.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

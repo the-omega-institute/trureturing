@@ -6,13 +6,10 @@
    utility: none
    digest: Scalar row estimates for a three-vertex face. -/
 
-import OmegaBuild.Commands
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

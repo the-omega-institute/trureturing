@@ -6,7 +6,6 @@
    utility: none
    digest: Mixed Fourier pairings over an additional pair of angular variables. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.MixedFourierKernel
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
@@ -15,8 +14,6 @@ Omega original.
 
 Mixed Fourier pairings over an additional pair of angular variables.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

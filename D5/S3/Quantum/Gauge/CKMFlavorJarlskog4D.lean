@@ -6,7 +6,6 @@
    utility: none
    digest: Cabibbo rephasing, flavor counts, and the Jarlskog invariant. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.Notation
@@ -21,8 +20,6 @@ import Mathlib.Tactic.Ring
 
 /-! Flavor mixing with independent row and column phases. The quartet convention uses
 the entries at the north-west and south-east corners without complex conjugation. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

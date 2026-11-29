@@ -6,7 +6,6 @@
    utility: none
    digest: Two integrations by parts for a smooth kernel against compact tests in an open interval, with transport to logistic coordinates. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.LogisticCoordinate
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Support
@@ -20,8 +19,6 @@ Omega original.
 Two integrations by parts for a smooth kernel against compact tests in an open
 interval, with transport to logistic coordinates.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

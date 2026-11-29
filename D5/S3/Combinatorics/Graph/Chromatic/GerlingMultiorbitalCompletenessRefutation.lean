@@ -6,7 +6,6 @@
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Combinatorics/Graph/Chromatic/GerlingMultiorbitalCompletenessRefutation.claim; result=D5/S3/Combinatorics/Graph/Chromatic/GerlingMultiorbitalCompletenessRefutation.result; claim=D5/S3/Combinatorics/Graph/Chromatic/GerlingMultiorbitalCompletenessRefutation.claim
    digest: Two connected finite graphs with faithful C2 actions share a multiorbital polynomial despite being nonisomorphic. -/
 
-import OmegaBuild.Commands
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.Algebra.Polynomial.Roots
@@ -19,8 +18,6 @@ import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 
 /-! Failure of multiorbital completeness on connected graphs with faithful actions of C2. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option Elab.async false

@@ -6,13 +6,10 @@
    utility: none
    digest: Inequalities for the coupled tetrahedron and triangle invariants -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

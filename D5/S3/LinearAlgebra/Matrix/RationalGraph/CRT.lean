@@ -6,7 +6,6 @@
    utility: none
    digest: Chinese remainder factorization of a matrix congruence index -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.ZMod.QuotientRing
 import Mathlib.GroupTheory.Index
 import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -18,8 +17,6 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 The additive subgroup of integer vectors sent to zero modulo a product of
 pairwise coprime moduli has index equal to the product of the individual indices.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

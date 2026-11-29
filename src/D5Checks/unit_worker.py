@@ -348,6 +348,9 @@ def write_audits(units, selections, paths, directory, executable, hosted, enviro
     comparisons = defaultdict(list)
     for key, unit in units:
         name = unit["module"]
+        if "import_probe" in unit:
+            from pure_mathlib import check_imports
+            check_imports(name, ROOT / unit["source"], unit["import_probe"])
         basis_only = unit.get("basis_only", False)
         clients = [] if basis_only else [name]
         selected = {} if basis_only else selections[name]

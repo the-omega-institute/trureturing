@@ -14,6 +14,8 @@ spec = importlib.util.spec_from_file_location("consumer", Path(__file__).with_na
 consumer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(consumer)
 
+sys.path.insert(0, str(consumer.ROOT / "src/D5Checks"))
+
 from ci_contract import load, selection
 import ci_required
 
@@ -26,6 +28,16 @@ class ConsumerTests(unittest.TestCase):
              "Reg.Observation": {"D5.Inherited"}, "Reg.Separate": {"D5.Independent"},
              "Trureturing": {"D5.Inherited", "D5.Independent"}}
     eligible = [name for name in graph if name not in {"OmegaInit.Core", "D5.Plain"}]
+
+    def test_discovery_rejects_command_only_imports_before_selecting_consumers(self):
+        graph = {**self.graph, "D5.Marked": {"OmegaBuild.Commands", "Mathlib"},
+                 "Reg.Inherited": {"D5.Marked"}}
+        adapter = Mock()
+        adapter.import_graph.return_value = ({}, graph)
+        with patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
+            with self.assertRaisesRegex(ValueError, r"(?s)D5.Marked.*Reg.Inherited"):
+                consumer.discover(None)
+        adapter.consumers.assert_not_called()
 
     def test_downstream_dependencies_and_reg_are_selected(self):
         for path in ("D5/Plain.lean", "D5/Direct.lean"):

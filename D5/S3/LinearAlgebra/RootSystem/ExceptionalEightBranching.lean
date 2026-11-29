@@ -6,7 +6,6 @@
    utility: none
    digest: Orthogonal subsystem and the two families of minuscule weight fibers in the doubled integral presentation of the eight-dimensional exceptional root system. -/
 
-import OmegaBuild.Commands
 import D5.S3.LinearAlgebra.RootSystem.ExceptionalEight
 import Mathlib.Analysis.InnerProductSpace.Orthogonal
 import Mathlib.Tactic.FinCases
@@ -17,8 +16,6 @@ import Mathlib.Tactic.Linarith
 
 Orthogonal subsystem and the two families of minuscule weight fibers in the
 doubled integral presentation of the eight-dimensional exceptional root system. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

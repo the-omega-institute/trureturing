@@ -12,7 +12,6 @@ import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.RingTheory.RootsOfUnity.Basic
 import Mathlib.Tactic.Ring
 import D5.S3.FiniteGroups.SuccessorQuotient
-import OmegaBuild.Commands
 
 /-!
 # The paired digraph m-ary evolution algebra
@@ -22,8 +21,6 @@ On the two copies of each vertex, the constant products are
 product-preserving linear equivalences over a field is given by simultaneous
 vertex permutations and common scalar roots of unity.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

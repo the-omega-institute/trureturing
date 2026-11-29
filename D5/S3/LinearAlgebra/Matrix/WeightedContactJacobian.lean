@@ -6,13 +6,10 @@
    utility: none
    digest: The homogeneous equations of weighted contact optimization. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Matrix.Mul
 
 /-! The homogeneous equations of weighted contact optimization. -/
-
-compile_only_with_mathlib
 
 namespace Omega.WeightedContactJacobian
 

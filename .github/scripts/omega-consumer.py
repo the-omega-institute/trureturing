@@ -42,7 +42,7 @@ def downstream_module(path):
 
 
 def shared_change(paths):
-    return bool(SHARED.intersection(paths)) or any(
+    return bool(SHARED.intersection(paths)) or "src/D5Checks/CompareLocalDecls.lean" in paths or any(
         path.startswith("src/D5Checks/") and path.endswith(".py") for path in paths)
 
 
@@ -158,6 +158,8 @@ def discover(changed, base=None):
         return scope, None, None
     adapter, lean = portable_adapter()
     sources, graph = adapter.import_graph(lean, with_reg=True)
+    from pure_mathlib import candidates
+    candidates(graph, graph.keys())
     selection_graph = graph
     if modules:
         # The strict graph, product facades and Mathlib reference facades can have different imports.

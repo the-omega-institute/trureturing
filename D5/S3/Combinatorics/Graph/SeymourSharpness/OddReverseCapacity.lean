@@ -31,8 +31,6 @@ Lemma 2.2. The ports retire when the repository's own pinned Mathlib supplies
 equivalent declarations with the same predicate correspondence.
 -/
 
-compile_only_with_mathlib
-
 @[expose] public section
 set_option autoImplicit false
 attribute [local instance] Classical.propDecidable

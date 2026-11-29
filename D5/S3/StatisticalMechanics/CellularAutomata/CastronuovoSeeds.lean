@@ -6,13 +6,10 @@
    utility: none
    digest: One four-input cellular rule separates complete simple rings and unrestricted line seeds from simple line seeds. -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Int.Interval
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
-
-compile_only_with_mathlib
 
 /-! Castronuovo–Dennunzio–Margara, arXiv:2610.34096v1, §§2.2–2.5 and p. 24. -/
 

@@ -6,7 +6,6 @@
    utility: none
    digest: The doubled integral coordinates of the exceptional root system, with a base whose first six vectors are the base of the embedded rank-six subsystem. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Data.Set.Finite.Range
 import D5.S3.LinearAlgebra.RootSystem.ExceptionalSix
@@ -15,8 +14,6 @@ import D5.S3.LinearAlgebra.RootSystem.ExceptionalSix
 
 The doubled integral coordinates of the exceptional root system, with a base
 whose first six vectors are the base of the embedded rank-six subsystem. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

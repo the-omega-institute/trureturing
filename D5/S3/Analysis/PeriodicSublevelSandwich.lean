@@ -10,7 +10,6 @@ import D5.S3.Analysis.PlanarSublevelSandwich
 import Mathlib.Algebra.Order.ToIntervalMod
 import Mathlib.Topology.Order.Compact
 
-import OmegaBuild.Commands
 
 /-!
 Omega original.
@@ -18,8 +17,6 @@ Omega original.
 Whole periodic sublevels of a planar map admit smooth bounds assembled from a finite family
 of regular zeros in the interior of a fundamental cell.
 -/
-
-compile_only_with_mathlib
 
 namespace Omega.Analysis.PeriodicSublevelSandwich
 

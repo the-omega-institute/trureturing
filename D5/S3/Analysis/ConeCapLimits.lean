@@ -6,7 +6,6 @@
    utility: none
    digest: The angular subtraction and radial logarithm in regulated cone cap pairings. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.RightHalfPlaneLogIntegral
 import Mathlib.MeasureTheory.Integral.Prod
 
@@ -15,8 +14,6 @@ Omega original.
 
 The angular subtraction and radial logarithm in regulated cone cap pairings.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

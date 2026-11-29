@@ -13,8 +13,6 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-! # Explicit stability of the hexagonal theta minimum -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
 

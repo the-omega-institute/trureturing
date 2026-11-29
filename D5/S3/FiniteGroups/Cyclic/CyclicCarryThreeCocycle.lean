@@ -9,11 +9,8 @@
 import D5.S1.Deficit.Cocycles.AdditiveCarryCocycle
 import Mathlib.Data.ZMod.Basic
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
-import OmegaBuild.Commands
 
 /-! The cyclic carry three-cocycle for trivial additive coefficients. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 
