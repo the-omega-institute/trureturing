@@ -6,12 +6,9 @@
    utility: none
    digest: Variance and centered residual arrays for three Hilbert candidates. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.HilbertTetrahedronGeometry
 import D5.S3.Combinatorics.Graph.Chordal.HilbertGeometry.HilbertTriangleInsertionAlgebra
 import D5.S3.Combinatorics.Graph.Chordal.HilbertGeometry.HilbertChildFace
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

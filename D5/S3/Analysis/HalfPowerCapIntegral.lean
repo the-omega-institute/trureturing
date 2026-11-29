@@ -6,7 +6,6 @@
    utility: none
    digest: The half-power cap integral and its finite remainder after subtracting the logarithmic singularity. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.RightHalfPlaneLogIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -22,8 +21,6 @@ Omega original.
 The half-power cap integral and its finite remainder after subtracting the
 logarithmic singularity.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

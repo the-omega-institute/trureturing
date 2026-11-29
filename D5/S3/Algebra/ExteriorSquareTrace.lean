@@ -6,15 +6,12 @@
    utility: none
    digest: Cubic sums of the diagonal weights on the second exterior power. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Ring
 
 /-! Omega original.
 Cubic sums of the diagonal weights on the second exterior power. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

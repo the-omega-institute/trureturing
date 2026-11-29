@@ -6,7 +6,6 @@
    utility: none
    digest: Pauli spinor conjugation, the proper Lorentz double cover and the celestial Möbius action. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.UnitQuaternions.SU2EulerCover
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Complex.Order
@@ -20,8 +19,6 @@ import Mathlib.Tactic.Ring
 
 /-! The Pauli coordinates use the time-positive signature and the spinor action
 by conjugation with the Hermitian adjoint. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

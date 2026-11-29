@@ -13,14 +13,11 @@ import Mathlib.LinearAlgebra.Basis.Bilinear
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Finsupp.SumProd
 import Mathlib.Order.CompactlyGenerated.Basic
-import OmegaBuild.Commands
 
 /-! For the algebraic natural-basis interpretation of Costoya, Fernández Ouaridi and
 Viruel, Question 2.3, finite rank is necessary in any dimension and sufficient with a
 countable Hamel basis. The construction refines common kernels and extends the pair
 construction of their Theorem 2.1 to finitely supported coordinates. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

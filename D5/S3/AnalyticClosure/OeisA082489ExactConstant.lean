@@ -8,9 +8,6 @@
 
 import D5.S3.AnalyticClosure.BinomialLocalGaussian
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 open Filter Finset
 open scoped Topology

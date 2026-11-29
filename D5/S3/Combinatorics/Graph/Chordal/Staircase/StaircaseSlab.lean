@@ -6,10 +6,7 @@
    utility: none
    digest: Oriented triangle coordinates in a staircase between consecutive five-vertex cliques. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Staircase.FiveLaneRouting
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

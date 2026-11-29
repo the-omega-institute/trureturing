@@ -6,7 +6,6 @@
    utility: none
    digest: Euclidean pinned templates and normalized gains. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.Elimination
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -18,8 +17,6 @@ import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

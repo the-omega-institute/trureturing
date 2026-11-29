@@ -6,7 +6,6 @@
    utility: none
    digest: Transfer of a scalar triangle profile along a predecessor suffix. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Group.Finset.Indicator
@@ -16,8 +15,6 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-! # Transfer of a scalar triangle profile along a predecessor suffix -/
-
-compile_only_with_mathlib
 
 open scoped BigOperators
 

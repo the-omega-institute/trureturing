@@ -6,15 +6,12 @@
    utility: none
    digest: A nearest point of a convex hull yields a spherical cap. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Analysis.Convex.Caratheodory
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 /-!
 Omega original.

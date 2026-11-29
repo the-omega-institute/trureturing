@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Analysis.Complex.Norm
@@ -19,8 +18,6 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 
 /-! A linear weighted estimate for the finite upper-divisibility transform. -/
-
-compile_only_with_mathlib
 
 public section
 
