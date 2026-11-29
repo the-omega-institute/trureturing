@@ -6,7 +6,7 @@
    utility: none
    digest: Positive-degree shifted Jensen tests need not detect nonreal heat-flow zeros. -/
 
-import OmegaMath.Analysis.ConjugatePowerZeros
+import D5.S3.Analysis.ConjugatePowerZeros
 import D5.S3.Zeros.Jensen.JensenPolynomialObstruction
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 

@@ -6,7 +6,7 @@
    utility: none
    digest: Shortest-walk fitting with zero potential on an old clique. -/
 import OmegaBuild.Commands
-import OmegaMath.Combinatorics.Graph.ChordalScalarFit
+import D5.S3.Combinatorics.Graph.Chordal.ChordalScalarFit
 import Mathlib.Tactic
 
 /-! # Pinned scalar potentials on finite chordal graphs -/

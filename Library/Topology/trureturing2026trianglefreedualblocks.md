@@ -1570,6 +1570,26 @@ gives original-vertex rigidity in the ambient complex and the
 all-depth lower bound. Gluing PL balls along boundary tetrahedra gives
 a PL ball, so the weak category equals one.
 
-The arbitrary-tree result is a paper proof. Question 6.3 for all
+`CappedConeAttachment` verifies the two colour contractions across
+one simplex gate. `CappedCycleTree.two_cover_of_capped_cycle_gluing`
+checks the cap incidence, passes the two contractions through the
+actual embedded blocks, and gives the depth-two cover.
+`CappedCycleTree.stable_category_two_of_capped_cycle_gluing`
+adds the all-depth lower bound.
+
+The formal construction also allows an interior tetrahedron as the
+gate. Its weak category equals one by a relative elementary collapse.
+To remove a nonentering cap, list its faces containing the tip edge
+and missing the pivot in decreasing cardinality. Pair each with its
+union with the pivot. At that step this union is the sole remaining
+strict coface. The unique cap incidence ensures this deletion fixes
+the old complex, the core, and the entering facet. After the caps
+have been removed, the new faces of the remaining cone can be paired
+in the same way using the common apex in the gate. Since the apex
+already lies in the gate, removing it from a new face leaves a
+nonempty new face. The collapse fixes the old complex. Iterating
+backwards gives a collapse onto the initial simplex.
+
+The weak-category argument uses this paper proof. Question 6.3 for all
 finite spaces remains open. [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
 [Strong collapses and ordinary subdivisions](https://arxiv.org/abs/0907.2954)

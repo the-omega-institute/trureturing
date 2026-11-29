@@ -21,7 +21,7 @@ open private rolling_chordal RollingHistory RollingVertex RollingG age age_le_st
   age_stable retainedVertices mem_retainedVertices retained_subset child_load_bound
   retentionError retentionError_load_bound ageCochain localized_band_with from
   D5.S3.Combinatorics.Graph.Chordal.ChordalBanachSharpFour
-open private bandForward band_reverse residue from OmegaMath.Combinatorics.Graph.PeriodicBandCochains
+open private bandForward band_reverse residue from D5.S3.Combinatorics.Graph.Chordal.PeriodicBandCochains
 open Omega.GraphChains Omega.RollingCliques Omega.PeriodicBandCochains
 open scoped BigOperators
 
