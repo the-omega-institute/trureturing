@@ -11,6 +11,9 @@ import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 import Mathlib.Analysis.Convex.Combination
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.LpHullGap.BasicRadius
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.LpHullGap.SuperquadraticRadius
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.LpHullGap.SubquadraticCloud
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.LpHullGap.ProjectionGap
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.LpHullGap.L1Projection
 
 /-! # Hull centers in breadth-first chordal reconstruction -/
 
@@ -288,5 +291,99 @@ theorem lp_chordal_reconstruction_le [Finite V] {G : SimpleGraph V}
         ring
   obtain ⟨u, hu⟩ := chordal_reconstruction_le_four_mul_hull_radius hG g hg ht r hr hcenter
   exact ⟨u, fun x y hxy => (hu x y hxy).trans_eq (by dsimp [r, a]; ring)⟩
+
+/-- When the augmented sign matrix cannot be orthogonal, the subquadratic
+diameter bound yields a strictly smaller chordal reconstruction cap. -/
+theorem lp_chordal_reconstruction_strict_lt_two [Finite V] {G : SimpleGraph V}
+    (hG : G.IsChordal) {d : ℕ} (hd : 6 ≤ d + 1) (hmod : ¬ 4 ∣ d + 1) {p : ℝ}
+    (hp : 1 < p) (hp₂ : p < 2) (g : V → V → CoordinateSpace p d)
+    (hg : ∀ x y, g y x = -g x y)
+    (ht : ∀ x y z, Triangle G x y z → ‖g x y + g y z - g x z‖ ≤ 1) :
+    let r := ((2 : ℝ) ^ (1 - p) * (1 - 1 / ((d : ℝ) + 1) -
+      (p - 1) * (2 - p) / (280 * ((d : ℝ) + 1) ^ 2))) ^ (1 / p)
+    ∃ u : V → CoordinateSpace p d,
+      (∀ x y, G.Adj x y → ‖g x y + u x - u y‖ ≤ 4 * r) ∧
+      4 * r < 2 * (2 * (d : ℝ) / (d + 1)) ^ (1 / p) := by
+  let : Fact (1 ≤ ENNReal.ofReal p) := ⟨by
+    simpa only [ENNReal.ofReal_one] using ENNReal.ofReal_le_ofReal hp.le⟩
+  let m : ℝ := (d : ℝ) + 1
+  let a := 1 - 1 / m
+  let b := a - (p - 1) * (2 - p) / (280 * m ^ 2)
+  let B := (2 : ℝ) ^ (1 - p) * b
+  let r := B ^ (1 / p)
+  have hm : 6 ≤ m := by
+    change (6 : ℝ) ≤ (d : ℝ) + 1
+    exact_mod_cast hd
+  have hm₀ : 0 < m := by linarith
+  have hp₀ : 0 < p := by linarith
+  have hab : b < a := by
+    dsimp [b]
+    have : 0 < (p - 1) * (2 - p) / (280 * m ^ 2) := by positivity
+    linarith
+  have hb : 1 / 2 ≤ b := by
+    have h₁ : 1 / m ≤ 1 / 6 := (div_le_iff₀ hm₀).2 (by linarith)
+    have h₂ : (p - 1) * (2 - p) / (280 * m ^ 2) ≤ 1 / 280 := by
+      apply (div_le_iff₀ (by positivity : 0 < 280 * m ^ 2)).2
+      nlinarith [sq_nonneg (p - 3 / 2), sq_nonneg (m - 1)]
+    dsimp [b, a]
+    linarith
+  have ha : 0 < a := by linarith
+  have hB : 0 < B := mul_pos (by positivity) (by linarith)
+  have hscale : (2 * r) ^ p = 2 * b := by
+    dsimp [r, B]
+    rw [Real.mul_rpow (by norm_num) (by positivity), ← Real.rpow_mul hB.le,
+      one_div_mul_cancel hp₀.ne', Real.rpow_one]
+    rw [← mul_assoc, ← Real.rpow_add (by norm_num : (0 : ℝ) < 2),
+      show p + (1 - p) = 1 by ring, Real.rpow_one]
+  have hr : 1 / 2 ≤ r := by
+    have hnorm : 1 ≤ 2 * r := by
+      apply (Real.rpow_le_rpow_iff zero_le_one (by positivity) hp₀).mp
+      rw [Real.one_rpow, hscale]
+      linarith
+    linarith
+  have hcenter : ∀ s : Finset (CoordinateSpace p d), s.Nonempty →
+      (∀ x ∈ s, ∀ y ∈ s, ‖x - y‖ ≤ 2) →
+      ∃ c ∈ convexHull ℝ (s : Set (CoordinateSpace p d)), ∀ y ∈ s, ‖y - c‖ ≤ 2 * r := by
+    intro s hs hdiam
+    obtain ⟨c, hc, hfit⟩ := LpHullGap.lp_hull_radius_saving_lt_two hd hmod hp hp₂ s hs hdiam
+    refine ⟨c, hc, fun y hy => ?_⟩
+    apply (Real.rpow_le_rpow_iff (norm_nonneg _) (by positivity) hp₀).mp
+    calc
+      ‖y - c‖ ^ p ≤ B * (2 : ℝ) ^ p := hfit y hy
+      _ = (2 * r) ^ p := by
+        rw [hscale]
+        dsimp [B]
+        rw [mul_right_comm, ← Real.rpow_add (by norm_num : (0 : ℝ) < 2),
+          show 1 - p + p = 1 by ring, Real.rpow_one]
+  obtain ⟨u, hu⟩ := chordal_reconstruction_le_four_mul_hull_radius hG g hg ht r hr hcenter
+  refine ⟨u, ?_, ?_⟩
+  · exact hu
+  change 4 * r < 2 * (2 * (d : ℝ) / m) ^ (1 / p)
+  have hda : 2 * (d : ℝ) / m = 2 * a := by
+    dsimp [m, a]
+    field_simp
+    ring
+  rw [hda]
+  have hcap : 2 * r < (2 * a) ^ (1 / p) := by
+    apply (Real.rpow_lt_rpow_iff (by positivity) (by positivity) hp₀).mp
+    rw [hscale, ← Real.rpow_mul (by positivity : 0 ≤ 2 * a),
+      one_div_mul_cancel hp₀.ne', Real.rpow_one]
+    linarith
+  linarith
+
+/-- In dimension at least 23, chordal reconstruction lies strictly below the
+absolute projection constant throughout the closed interval of exponents. -/
+theorem lp_chordal_strictly_below_absProjConst [Finite V] {G : SimpleGraph V}
+    (hG : G.IsChordal) {d : ℕ} (hd : 23 ≤ d) {p : ℝ} (hp : 1 ≤ p) (hp₂ : p ≤ 2)
+    (g : V → V → CoordinateSpace p d) (hg : ∀ x y, g y x = -g x y)
+    (ht : ∀ x y z, Triangle G x y z → ‖g x y + g y z - g x z‖ ≤ 1) :
+    letI : Fact (1 ≤ ENNReal.ofReal p) := ⟨by
+      simpa only [ENNReal.ofReal_one] using ENNReal.ofReal_le_ofReal hp⟩
+    let cap := 2 * (2 * (d : ℝ) / (d + 1)) ^ (1 / p)
+    ∃ u : V → CoordinateSpace p d,
+      (∀ x y, G.Adj x y → ‖g x y + u x - u y‖ ≤ cap) ∧
+      cap < LpHullGap.absProjConst (CoordinateSpace p d) := by
+  obtain ⟨u, hu⟩ := lp_chordal_reconstruction_le hG (by omega : 1 ≤ d) hp hp₂ g hg ht
+  exact ⟨u, hu, LpHullGap.chordal_cap_lt_absProjConst hd hp hp₂⟩
 
 end SimpleGraph
