@@ -14,6 +14,11 @@ triage: anchor
 
 # First-block reconstruction of quantum Sudoku
 
+## Verified locator
+
+- DOI: https://doi.org/10.48550/arxiv.2611.29420
+- URL: https://arxiv.org/abs/2611.29420v1
+
 Definition 2.1 on p. 4 uses an array of rank-one orthogonal projections
 on a complex Hilbert space of dimension $N^2$. Each row, column and block
 sums to the identity. Definition 2.2 uses a single common unitary acting
@@ -31,6 +36,8 @@ representatives in $[0,N-1]$. The measurement outcome $(s,t)$ is the
 projection at cell $((0,s),(0,t))$ and has one-based outcome index
 $Ns+t+1$. The Lean answer concerns the direct injectivity implication
 of Theorem 7.2(1) for every $N\ge3$.
+
+## Related literature
 
 Proposition 17 and Eq. (11) of Paczos et al. give the tensor construction
 with arbitrary families of unitaries. The chosen rank-one phase shift
