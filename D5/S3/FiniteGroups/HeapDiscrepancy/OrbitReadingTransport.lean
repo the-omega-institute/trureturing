@@ -52,11 +52,17 @@ theorem transfer_reads (f g : X → A) (hg : Reads G move g) (x : X) :
     g (transfer G move f g x) = f x :=
   (hg x _).trans (prependPos G laws (g x) (f x))
 
-/-- Any displacement with the required reading reaches precisely the transferred point. -/
-theorem transfer_unique (f g : X → A) (hg : Reads G move g) (x : X) (a : A)
-    (target : g (move x a) = f x) : move x a = transfer G move f g x :=
-  congrArg (move x) ((prependNeg G laws (g x) a).symm.trans
-    (congrArg (G.add (G.neg (g x))) ((hg x a).symm.trans target)))
+/-- An orbit point has the desired reading exactly at the explicit displacement. -/
+theorem transfer_unique (f g : X → A) (hg : Reads G move g) (x : X) (a : A) :
+    (g (move x a) = f x ↔ a = G.add (G.neg (g x)) (f x)) ∧
+      (move x a = transfer G move f g x ↔ a = G.add (G.neg (g x)) (f x)) := by
+  have recover (h : g (move x a) = f x) : a = G.add (G.neg (g x)) (f x) :=
+    (prependNeg G laws (g x) a).symm.trans
+      (congrArg (G.add (G.neg (g x))) ((hg x a).symm.trans h))
+  exact ⟨⟨recover, fun h => (congrArg (fun b => g (move x b)) h).trans
+      (transfer_reads G laws move f g hg x)⟩,
+    ⟨fun h => recover ((congrArg g h).trans (transfer_reads G laws move f g hg x)),
+      fun h => congrArg (move x) h⟩⟩
 
 variable (compose : ∀ x a b, move (move x a) b = move x (G.add a b))
 include compose
@@ -69,7 +75,8 @@ theorem transfer_comp (f g h : X → A) (hg : Reads G move g) (hh : Reads G move
   let b := G.add (G.neg (h y)) (g y)
   have join : transfer G move g h y = move x (G.add a b) := compose x a b
   have val := (transfer_reads G laws move g h hh y).trans (transfer_reads G laws move f g hg x)
-  exact join.trans (transfer_unique G laws move f h hh x _ ((congrArg h join.symm).trans val))
+  exact join.trans ((transfer_unique G laws move f h hh x _).2.mpr
+    ((transfer_unique G laws move f h hh x _).1.mp ((congrArg h join.symm).trans val)))
 
 /-- Transfer commutes with every right translation. -/
 theorem transfer_equivariant (f g : X → A) (hf : Reads G move f) (hg : Reads G move g)
@@ -82,13 +89,12 @@ theorem transfer_equivariant (f g : X → A) (hf : Reads G move f) (hg : Reads G
       (compose x b a).symm)
   have val := (hg (transfer G move f g x) a).trans
     ((congrArg (fun z => G.add z a) (transfer_reads G laws move f g hg x)).trans (hf x a).symm)
-  exact join.symm.trans (transfer_unique G laws move f g hg (move x a) c ((congrArg g join).trans val))
+  exact join.symm.trans ((transfer_unique G laws move f g hg (move x a) c).2.mpr
+    ((transfer_unique G laws move f g hg (move x a) c).1.mp ((congrArg g join).trans val)))
 
-/-- The reverse reading change recovers the original point, on every fiber. -/
-theorem transfer_reverse (identity : ∀ x, move x G.zero = x)
-    (f g : X → A) (hf : Reads G move f) (hg : Reads G move g) (x : X) :
-    transfer G move g f (transfer G move f g x) = x :=
-  (transfer_comp G laws move compose f g f hg hf x).trans
-    ((congrArg (move x) (laws.2.2 (f x))).trans (identity x))
+/-- The round trip acts by zero, even before imposing the identity axiom at the point. -/
+theorem transfer_reverse (f g : X → A) (hf : Reads G move f) (hg : Reads G move g) (x : X) :
+    transfer G move g f (transfer G move f g x) = move x G.zero :=
+  (transfer_comp G laws move compose f g f hg hf x).trans (congrArg (move x) (laws.2.2 (f x)))
 
 end D5.S3.FiniteGroups.HeapDiscrepancy.OrbitReadingTransport
