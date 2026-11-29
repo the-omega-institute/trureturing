@@ -293,4 +293,13 @@ theorem integralKernelOp_mulOp_both (K : X × X → ℂ) (hK : MemLp K 2 (μ.pro
   rw [hy]
   ring
 
+namespace KernelSections
+
+-- Expose the existing declarations for kernel proofs in other modules.
+export NullConeGravity
+  (kernelEval lp_norm_sq_integral kernel_sq_integrable kernel_section_memLp
+    kernel_mass_integrable section_inner section_norm memLp_conj_swap memLp_separated)
+
+end KernelSections
+
 end NullConeGravity
