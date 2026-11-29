@@ -105,9 +105,9 @@ def evidence : Registration arena.{uX,uA,uY}
     change (0 : Nat) ≠ 2
     decide
 
-def registration : LeanInformationAudit.Contract.Registration
+def registration : LeanInformationAudit.Contract.Registration.{uX+1, 0, 1, 0, 0, 0, uX+1, uX, 0, 0, 0, 0}
     (@visible_weighted_archive_radius_iff.{uX,uA,uY})
-    (type_of% (realize signature actual.readout actual.anchor)) Unit Unit := {
+    (type_of% (realize signature.{uX} actual.{uX}.readout actual.{uX}.anchor)) Unit Unit := {
   unitName := Lean.Name.str
     (Lean.Name.str
       `D5.S3.ObserverMemory.Algorithms.WeightedArchiveClock.visible_weighted_archive_radius_iff
