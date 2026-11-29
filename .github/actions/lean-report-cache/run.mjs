@@ -4,6 +4,7 @@ import {mkdir, mkdtemp, readFile, rename, rm, stat, writeFile} from 'node:fs/pro
 import {dirname, join, resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 import {Transform} from 'node:stream';
+import {createZstdDecompress} from 'node:zlib';
 import {pipeline} from 'node:stream/promises';
 import {fileURLToPath} from 'node:url';
 
@@ -44,8 +45,8 @@ async function rpc(method, args) {
   return response.json();
 }
 
-async function lookup(key, partial = false) {
-  const args = {key, version};
+async function lookup(key, partial = false, cacheVersion = version) {
+  const args = {key, version: cacheVersion};
   if (partial) args.restore_keys = [key];
   const reply = await rpc('GetCacheEntryDownloadURL', args);
   if (!reply.ok) return null;
@@ -92,6 +93,17 @@ function measure(expected) {
   });
 }
 
+function publisherCacheProgress(operation, totals) {
+  let last = performance.now();
+  return () => {
+    if (!['publish', 'finalize-lane'].includes(process.env.INPUT_OPERATION)) return;
+    const now = performance.now();
+    if (now - last < 30000) return;
+    last = now;
+    console.log('Report Actions Cache ' + operation + ' progress ' + JSON.stringify(totals()));
+  };
+}
+
 export async function get(ids, directory) {
   const wanted = new Set(ids);
   if (ids.some(id => typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id))) throw Error('Invalid report input key');
@@ -104,7 +116,8 @@ export async function get(ids, directory) {
     await writeFile(file, JSON.stringify(hits));
     await rename(file, join(directory, 'hits.json'));
   };
-  let unavailable = 0;
+  let unavailable = 0, downloaded = 0;
+  const progress = publisherCacheProgress('download', () => ({requested: wanted.size, downloaded, unavailable}));
   try {
     await checkpoint();
     const batchedInventory = wanted.size > 128;
@@ -142,9 +155,11 @@ export async function get(ids, directory) {
           await pipeline(response.body, measure(identity), createWriteStream(staged, {flags: 'wx'}));
           await rename(staged, join(directory, id + '.tar.gz'));
           hits[id] = identity;
+          downloaded++;
         } catch { unavailable++; }
       });
       await checkpoint();
+      progress();
     }
   } finally {
     await rm(temp, {recursive: true, force: true});
@@ -156,6 +171,7 @@ export async function put(rows, receipt) {
   requirePublisher(process.env);
   let saved = 0, existing = 0, unavailable = 0;
   const failures = {};
+  const progress = publisherCacheProgress('upload', () => ({requested: rows.length, saved, existing, unavailable}));
   const confirmed = new Set();
   await mapEntries(rows, async row => {
     const {id, sha256, bytes, source, path} = row;
@@ -188,7 +204,7 @@ export async function put(rows, receipt) {
       unavailable++;
       const status = /HTTP \d{3}/.exec(error.message)?.[0] ?? error.name;
       failures[status] = (failures[status] ?? 0) + 1;
-    }
+    } finally { progress(); }
   });
   if (receipt) {
     const temporary = receipt + '.pending';
@@ -196,6 +212,35 @@ export async function put(rows, receipt) {
     await rename(temporary, receipt);
   }
   console.log('Report Actions Cache ' + JSON.stringify({saved, existing, unavailable, failures}));
+}
+
+// The compiler SDK stores a single gzip payload in a zstd-compressed tar archive.
+export async function compilerUnit(id, sha256, size, destination) {
+  requirePublisher(process.env);
+  if (![id, sha256].every(value => /^[0-9a-f]{64}$/.test(value)) || !/^[1-9]\d*$/.test(size) ||
+      !Number.isSafeInteger(+size)) throw Error('Invalid compiler unit address');
+  const member = 'build/lean-cache/shards/compiler-checkpoints/unit';
+  const cacheVersion = createHash('sha256').update(member + '|zstd-without-long|1.0').digest('hex');
+  const key = 'lean-compiler-unit-v1-' + [id, sha256, size].join('-');
+  const exact = await lookup(key, false, cacheVersion);
+  if (!exact || exact.key !== key) return false;
+  const response = await checkedFetch(httpsUrl(exact.url), {});
+  const stage = await mkdtemp(join(dirname(destination), 'compiler-unit-'));
+  try {
+    // Stream exactly the named member to stdout; no archived paths are installed.
+    const tar = spawn('tar', ['-xOf', '-', '--', member], {stdio: ['pipe', 'pipe', 'ignore']});
+    const done = new Promise((ok, fail) => {
+      tar.once('error', fail);
+      tar.once('exit', code => code === 0 ? ok() : fail(Error('Invalid compiler SDK archive')));
+    });
+    const file = join(stage, 'unit');
+    try {
+      await Promise.all([done, pipeline(response.body, createZstdDecompress(), tar.stdin),
+        pipeline(tar.stdout, measure({bytes: +size, sha256}), createWriteStream(file, {flags: 'wx'}))]);
+    } finally { tar.kill(); }
+    await rename(file, destination);
+    return true;
+  } finally { await rm(stage, {recursive: true, force: true}); }
 }
 
 async function python(file, args, env) {
@@ -218,6 +263,9 @@ async function action() {
     return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: '1'});
   }
   requirePublisher(env);
+  if (op === 'coordinate') {
+    return python(join(helpers, 'report_coordinator.py'), ['coordinate'], env);
+  }
   if (op === 'backfill') {
     return python(join(helpers, 'report_cache_backfill.py'), ['--source', env.SOURCE], env);
   }
@@ -227,7 +275,11 @@ async function action() {
   }
   if (op !== 'publish') throw Error('Unknown report operation');
   const args = ['--parent-run', env.PARENT_RUN, '--parent-attempt', env.PARENT_ATTEMPT];
-  await python(join(helpers, 'report_schedule.py'), ['--verify-compiler-parent', ...args], env);
+  if (env.OWNER_RUN) {
+    await python(join(helpers, 'report_coordinator.py'), ['verify'], env);
+  } else {
+    await python(join(helpers, 'report_schedule.py'), ['--verify-compiler-parent', ...args], env);
+  }
   const dir = join(env.RUNNER_TEMP, 'report-progress');
   return python(join(helpers, 'report_progress.py'), ['work', '--plan', join(dir, 'report-plan.json'),
     '--compiler-plan', join(dir, 'module-plan.json'), '--lane', env.LANE, ...args], env);
@@ -236,6 +288,9 @@ async function action() {
 if (process.argv[1] && resolve(process.argv[1]) === script) try {
   const [op, request, directory] = process.argv.slice(2);
   if (!op) await action();
+  else if (op === 'compiler-unit') {
+    if (!(await compilerUnit(...process.argv.slice(3)))) process.exitCode = 4;
+  }
   else if (op === 'get') await get(JSON.parse(await readFile(request, 'utf8')), directory);
   else if (op === 'put') await put(JSON.parse(await readFile(request, 'utf8')), directory);
   else throw Error('Unknown report cache operation');

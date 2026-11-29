@@ -266,7 +266,7 @@ private theorem sum_delta (a : H → K) :
     simp [delta, Pi.single_eq_of_ne hij.symm]
   · simp
 
-private def constantPoints : ((H → K) →ₐ[K] S) ≃ Idempotents H S where
+def constantPoints : ((H → K) →ₐ[K] S) ≃ Idempotents H S where
   toFun f := ⟨fun i ↦ f (delta K i),
     (CompleteOrthogonalIdempotents.single (fun _ : H ↦ K)).map f.toRingHom⟩
   invFun := sumAlgHom
