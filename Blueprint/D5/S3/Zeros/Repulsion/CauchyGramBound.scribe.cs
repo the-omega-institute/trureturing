@@ -57,7 +57,7 @@ internal sealed class CauchyGramBoundDocument : IScribeDocumentDefinition
                         + "both diagonal corrections give A^2=RA-AR-T-2B. The matrix H=-i*A "
                         + "is Hermitian. Its commutator expectation vanishes on every eigenvector, "
                         + "and symmetry and nonnegativity of B give the eigenvalue estimate "
-                        + "theta^2 <= 3*max_r s_r. Consequently, the stated row hypothesis bounds "
+                        + "theta^2 <= K^2 under the stated row hypothesis. Consequently this bounds "
                         + "the Euclidean operator norm of A by K. The spectral argument also covers "
                         + "the empty index set without choosing a maximum.")),
                     Paragraph(Text(

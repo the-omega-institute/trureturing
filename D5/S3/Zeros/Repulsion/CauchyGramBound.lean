@@ -21,6 +21,7 @@ compile_only_with_mathlib
 noncomputable section
 
 open scoped BigOperators
+open Matrix
 
 namespace D5.S3.Zeros.Repulsion.CauchyGramBound
 
@@ -52,7 +53,7 @@ private theorem cauchy_swap (x : ι → K) (i j : ι) :
 /-- The two endpoint corrections are essential; the ordinary partial-fraction
 identity holds only for three distinct nodes. -/
 private theorem summand_identity (x : ι → K) (hx : Function.Injective x)
-    (i j : ι) (hij : i ≠ j) (k : ι) :
+    [DecidableEq ι] (i j : ι) (hij : i ≠ j) (k : ι) :
     cauchy x i k * cauchy x k j =
       cauchy x i j * (cauchy x i k - cauchy x j k) -
         (if k = i then cauchy x i j ^ 2 else 0) -
@@ -71,9 +72,9 @@ private theorem summand_identity (x : ι → K) (hx : Function.Injective x)
     · simp only [if_neg hki, if_neg hkj, sub_zero]
       unfold cauchy
       have h1 : x i - x j ≠ 0 := sub_ne_zero.mpr (hx.ne hij)
-      have h2 : x i - x k ≠ 0 := sub_ne_zero.mpr (hx.ne hki.symm)
+      have h2 : x i - x k ≠ 0 := sub_ne_zero.mpr (hx.ne (Ne.symm hki))
       have h3 : x k - x j ≠ 0 := sub_ne_zero.mpr (hx.ne hkj)
-      have h4 : x j - x k ≠ 0 := sub_ne_zero.mpr (hx.ne hkj.symm)
+      have h4 : x j - x k ≠ 0 := sub_ne_zero.mpr (hx.ne (Ne.symm hkj))
       field_simp [h1, h2, h3, h4]
       <;> ring
 
@@ -194,7 +195,7 @@ private theorem eigenvector_commutator_expectation (H R : Matrix ι ι ℂ)
     (hv : H *ᵥ v = (t : ℂ) • v) :
     star v ⬝ᵥ ((R * H - H * R) *ᵥ v) = 0 := by
   have hadjoint (w : ι → ℂ) :
-      star v ⬝ᵥ H *ᵥ w = star (H *ᵥ v) ⬝ᵥ w := by
+      star v ⬝ᵥ (H *ᵥ w) = star (H *ᵥ v) ⬝ᵥ w := by
     rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, hH.eq]
   simp only [Matrix.sub_mulVec, dotProduct_sub, ← Matrix.mulVec_mulVec]
   rw [hv, Matrix.mulVec_smul, dotProduct_smul, hadjoint, hv]
@@ -356,23 +357,23 @@ rather than supplied as a Hilbert-bound hypothesis. -/
 private theorem hermitianCauchy_square (x : ι → ℝ) (hx : Function.Injective x)
     [DecidableEq ι] :
     let H := hermitianCauchy x
-    let R := Matrix.diagonal (fun i => (rowSum x i : ℂ))
+    let R := Matrix.diagonal (fun i => ((rowSum x i : ℝ) : ℂ))
     H * H = (-Complex.I) • (R * H - H * R) +
-      Matrix.diagonal (fun i => (rowSquareSum x i : ℂ)) +
+      Matrix.diagonal (fun i => ((rowSquareSum x i : ℝ) : ℂ)) +
       (2 : ℂ) • complexCast (squareEntries x) := by
   have hc := cauchy_commutator (fun i => (x i : ℂ))
     (Complex.ofReal_injective.comp hx)
   have hA : realCauchy x * realCauchy x =
-      Matrix.diagonal (fun i => (rowSum x i : ℂ)) * realCauchy x -
-      realCauchy x * Matrix.diagonal (fun i => (rowSum x i : ℂ)) -
-      Matrix.diagonal (fun i => (rowSquareSum x i : ℂ)) -
+      Matrix.diagonal (fun i => ((rowSum x i : ℝ) : ℂ)) * realCauchy x -
+      realCauchy x * Matrix.diagonal (fun i => ((rowSum x i : ℝ) : ℂ)) -
+      Matrix.diagonal (fun i => ((rowSquareSum x i : ℝ) : ℂ)) -
       (2 : ℂ) • complexCast (squareEntries x) := by
     simpa [realCauchy, rowSum, rowSquareSum, squareEntries, cauchy,
       complexCast] using hc
   simpa only [hermitianCauchy] using
     hermitianized_square_identity (realCauchy x)
-      (Matrix.diagonal (fun i => (rowSum x i : ℂ)))
-      (Matrix.diagonal (fun i => (rowSquareSum x i : ℂ)))
+      (Matrix.diagonal (fun i => ((rowSum x i : ℝ) : ℂ)))
+      (Matrix.diagonal (fun i => ((rowSquareSum x i : ℝ) : ℂ)))
       (complexCast (squareEntries x)) hA
 
 /-- Inverse-square Cauchy rows bound every real Hermitian eigenvalue. -/
@@ -382,7 +383,7 @@ private theorem cauchy_eigenvalue_square_le (x : ι → ℝ) (hx : Function.Inje
     (hv : hermitianCauchy x *ᵥ v = (t : ℂ) • v) (hne : v ≠ 0) :
     t ^ 2 ≤ 3 * M := by
   apply eigenvalue_square_le_of_decomposition (hermitianCauchy x)
-    (Matrix.diagonal (fun i => (rowSum x i : ℂ))) (squareEntries x)
+    (Matrix.diagonal (fun i => ((rowSum x i : ℝ) : ℂ))) (squareEntries x)
     (hermitianCauchy_isHermitian x)
     (fun i j => ?_) (fun i j => ?_) ?_ M ?_ v t hv hne
   · change cauchy x i j ^ 2 = cauchy x j i ^ 2
@@ -419,7 +420,7 @@ private theorem cauchy_opNorm_le (x : ι → ℝ) (hx : Function.Injective x)
     rw [Complex.norm_real, Real.norm_eq_abs, abs_le]
     constructor <;> nlinarith
   have hn : ‖H‖ ≤ K := by
-    rw [hH.spectral_theorem, Unitary.conjStarAlgAut_apply,
+    rw [hH.spectral_theorem, Unitary.conjStarAlgAut_apply, ← Unitary.coe_star,
       CStarRing.norm_mul_coe_unitary, CStarRing.norm_coe_unitary_mul,
       Matrix.l2_opNorm_diagonal]
     exact (pi_norm_le_iff_of_nonneg hK).mpr he
@@ -430,7 +431,7 @@ private theorem cauchy_bilinear_le (x : ι → ℝ) (hx : Function.Injective x)
     (K : ℝ) (hK : 0 ≤ K) (hrow : ∀ i, 3 * rowSquareSum x i ≤ K ^ 2)
     (u v : EuclideanSpace ℂ ι) :
     ‖star (⇑u) ⬝ᵥ (realCauchy x *ᵥ ⇑v)‖ ≤ K * ‖u‖ * ‖v‖ := by
-  let T := Matrix.toEuclideanCLM (realCauchy x)
+  let T := Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ) (realCauchy x)
   have hn : ‖T‖ ≤ K := cauchy_opNorm_le x hx K hK hrow
   change ‖star (⇑u) ⬝ᵥ ⇑(T v)‖ ≤ _
   rw [dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct]
@@ -485,7 +486,7 @@ private theorem modulated_product (x : ι → ℝ) (c : ι → ℂ) (t : ℝ) (i
 private theorem integral_modulated_product (x : ι → ℝ) (hx : Function.Injective x)
     (c : ι → ℂ) (a b : ℝ) (i j : ι) :
     (∫ t in a..b, star (modulated x c t i) * modulated x c t j) =
-      (if i = j then ((b - a) * ‖c i‖ ^ 2 : ℝ) else 0) +
+      (if i = j then (((b - a) * ‖c i‖ ^ 2 : ℝ) : ℂ) else 0) +
       Complex.I *
         (star (modulated x c b i) * realCauchy x i j * modulated x c b j -
           star (modulated x c a i) * realCauchy x i j * modulated x c a j) := by
@@ -498,7 +499,7 @@ private theorem integral_modulated_product (x : ι → ℝ) (hx : Function.Injec
     simp_rw [hs]
     simp [realCauchy, cauchy, Complex.ofReal_mul, Complex.ofReal_sub,
       Complex.real_smul]
-  · have hgap : x j - x i ≠ 0 := sub_ne_zero.mpr (hx.ne hij.symm)
+  · have hgap : x j - x i ≠ 0 := sub_ne_zero.mpr (hx.ne (Ne.symm hij))
     have hgapC : ((x j - x i : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hgap
     have hexp : ((x j - x i : ℝ) : ℂ) * Complex.I ≠ 0 :=
       mul_ne_zero hgapC Complex.I_ne_zero
@@ -509,7 +510,7 @@ private theorem integral_modulated_product (x : ι → ℝ) (hx : Function.Injec
           (((x j - x i : ℝ) : ℂ) * Complex.I) := by
       have harg (t : ℝ) : (((x j - x i : ℝ) : ℂ) * t) * Complex.I =
           (((x j - x i : ℝ) : ℂ) * Complex.I) * t := by ring
-      simpa only [phase, harg] using intervalIntegral.integral_exp_mul_complex
+      simpa only [phase, harg] using integral_exp_mul_complex
           (a := a) (b := b) hexp
     rw [hp, if_neg hij]
     have hb : star (modulated x c b i) * realCauchy x i j * modulated x c b j =
@@ -524,13 +525,15 @@ private theorem integral_modulated_product (x : ι → ℝ) (hx : Function.Injec
     have hij' : (x i : ℂ) - x j ≠ 0 := sub_ne_zero.mpr
       (by exact_mod_cast hx.ne hij)
     field_simp [hji, hij', Complex.I_ne_zero]
-    simp [Complex.I_sq]
+    <;> ring_nf
+    <;> simp only [Complex.I_sq]
     <;> ring
 
 private theorem norm_sum_sq (v : ι → ℂ) :
     ((‖∑ i, v i‖ ^ 2 : ℝ) : ℂ) = ∑ i, ∑ j, star (v i) * v j := by
   rw [← Complex.normSq_eq_norm_sq, Complex.normSq_eq_conj_mul_self]
   simp only [map_sum, Finset.sum_mul, Finset.mul_sum, Complex.star_def]
+  exact Finset.sum_comm
 
 private theorem quadratic_eq_sum (v : ι → ℂ) (A : Matrix ι ι ℂ) :
     quadratic v A = ∑ i, ∑ j, star (v i) * A i j * v j := by
@@ -552,7 +555,8 @@ private theorem integral_gram_identity (x : ι → ℝ) (hx : Function.Injective
   have hsum (i : ι) : IntervalIntegrable
       (fun t => ∑ j, star (modulated x c t i) * modulated x c t j)
       MeasureTheory.volume a b := by
-    exact IntervalIntegrable.sum _ (fun j _ => hint i j)
+    simpa only [Finset.sum_apply] using
+      IntervalIntegrable.sum Finset.univ (fun j _ => hint i j)
   rw [Complex.ofReal_sub, ← intervalIntegral.integral_ofReal]
   simp_rw [norm_sum_sq]
   rw [intervalIntegral.integral_finsetSum (fun i _ => hsum i)]
