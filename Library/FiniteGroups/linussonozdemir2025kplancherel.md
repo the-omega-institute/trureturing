@@ -3,7 +3,7 @@ bibkey: linussonozdemir2025kplancherel
 authors: Svante Linusson, Alperen Özdemir
 year: 2025
 title: "The k-Plancherel Measure and a Finite Markov Chain"
-doi: null
+doi: 10.48550/arXiv.2512.24346
 url: https://arxiv.org/abs/2512.24346v1
 claim: "Conjecture 1 asserts that every irreducible k-bounded partition and its multiplicity complement have the same stationary probability."
 strata_touched:

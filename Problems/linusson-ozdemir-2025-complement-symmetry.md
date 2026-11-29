@@ -1,7 +1,7 @@
 ---
 slug: linusson-ozdemir-2025-complement-symmetry
 bibkey: linussonozdemir2025kplancherel
-doi: null
+doi: 10.48550/arXiv.2512.24346
 url: https://arxiv.org/abs/2512.24346v1
 triage: theorem
 motivation_gids:

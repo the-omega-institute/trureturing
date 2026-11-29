@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel
+/- GID: D5/S3/Combinatorics/Probability/FiniteKernel
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel
+   mirror-B: D5/B/S3/Combinatorics/Probability/FiniteKernel
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none

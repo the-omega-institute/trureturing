@@ -7,8 +7,6 @@
    digest: Multiplicity complementation, labelled cyclic moves and directed connectivity. -/
 
 import OmegaBuild.Commands
-import D5.S3.Combinatorics.Partitions.KPlancherel.RaisingOperatorLaurent
-import D5.S3.Combinatorics.Partitions.KPlancherel.SquarefreeValues
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Basic.Real.Basic

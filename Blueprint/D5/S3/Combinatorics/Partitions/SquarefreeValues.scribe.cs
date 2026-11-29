@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Partitions.KPlancherel;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Partitions;
 
 internal sealed class SquarefreeValuesDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/SquarefreeValues";
+    private const string Module = "D5/S3/Combinatorics/Partitions/SquarefreeValues";
     private static AssessedProvenance Provenance =>
         AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 

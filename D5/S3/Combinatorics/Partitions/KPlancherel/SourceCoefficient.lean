@@ -6,6 +6,7 @@
    utility: none
    digest: The reciprocal-factorial coefficient of a bounded shape and of each rectangle. -/
 
+import D5.S3.Combinatorics.Partitions.RaisingOperatorDeterminant
 import D5.S3.Combinatorics.Partitions.KPlancherel.ReducedCycle
 
 /-! The reciprocal-factorial coefficient of a bounded shape and of each rectangle. -/

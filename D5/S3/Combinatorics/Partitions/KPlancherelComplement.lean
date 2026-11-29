@@ -7,7 +7,7 @@
    digest: The exact stationary probability and its complement symmetry. -/
 
 import D5.S3.Combinatorics.Partitions.KPlancherel.CoefficientPositivity
-import D5.S3.Combinatorics.Partitions.KPlancherel.FiniteKernel
+import D5.S3.Combinatorics.Probability.FiniteKernel
 
 /-! The exact stationary probability and its complement symmetry. -/
 

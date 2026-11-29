@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Partitions.KPlancherel;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Partitions;
 
 internal sealed class RaisingOperatorDeterminantDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/RaisingOperatorDeterminant";
+    private const string Module = "D5/S3/Combinatorics/Partitions/RaisingOperatorDeterminant";
     private static AssessedProvenance Provenance =>
         AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 

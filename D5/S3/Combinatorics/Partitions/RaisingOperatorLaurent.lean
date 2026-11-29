@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Partitions/KPlancherel/RaisingOperatorLaurent
+/- GID: D5/S3/Combinatorics/Partitions/RaisingOperatorLaurent
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Partitions/KPlancherel/RaisingOperatorLaurent
+   mirror-B: D5/B/S3/Combinatorics/Partitions/RaisingOperatorLaurent
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
@@ -8,7 +8,7 @@
 
 module
 
-public import D5.S3.Combinatorics.Partitions.KPlancherel.RaisingOperatorDeterminant
+public import D5.S3.Combinatorics.Partitions.RaisingOperatorDeterminant
 
 /-!
 Additive evaluation of Laurent products of raising roots and of the determinant

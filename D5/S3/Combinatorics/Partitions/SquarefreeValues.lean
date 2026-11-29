@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Partitions/KPlancherel/SquarefreeValues
+/- GID: D5/S3/Combinatorics/Partitions/SquarefreeValues
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Partitions/KPlancherel/SquarefreeValues
+   mirror-B: D5/B/S3/Combinatorics/Partitions/SquarefreeValues
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none

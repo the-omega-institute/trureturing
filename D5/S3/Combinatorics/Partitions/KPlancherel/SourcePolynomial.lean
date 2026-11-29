@@ -6,6 +6,8 @@
    utility: none
    digest: Raising polynomials of bounded shapes and one-row extension. -/
 
+import D5.S3.Combinatorics.Partitions.RaisingOperatorLaurent
+import D5.S3.Combinatorics.Partitions.SquarefreeValues
 import D5.S3.Combinatorics.Partitions.KPlancherel.WeakCovers
 
 /-! Raising polynomials of bounded shapes and one-row extension. -/
