@@ -7,7 +7,7 @@
    digest: The least exterior clock gives the exact common noise threshold for splitting a pole. -/
 
 import OmegaBuild.Commands
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -36,7 +36,7 @@ private theorem gap {a m t x : ℝ} (ht : 0 < t) (hx : t < x) :
   have hx0 : 0 < x := ht.trans hx
   unfold split merged
   field_simp [hx0.ne', (sub_pos.mpr hx).ne', (add_pos hx0 ht).ne']
-  <;> ring
+  ring
 
 /-- A shared noisy reading exists precisely at and above half the response gap
 at the least sampled clock. The clock set may be finite or a full half-line. -/
@@ -71,10 +71,10 @@ theorem coalescing_pole_noise_iff (C : ℝ → Prop) {a m t x₀ ε : ℝ}
     have hdle : d x₀ ≤ d x := by
       dsimp only [d]
       exact mul_le_mul
-        (mul_le_mul hx (sub_le_sub_right hx t) (sub_nonneg.mpr htx.le)
-          (ht.trans hx₀).le)
-        (add_le_add_right hx t) (add_nonneg (ht.trans htx).le ht.le)
-        (mul_nonneg (ht.trans hx₀).le (sub_nonneg.mpr hx₀.le))
+        (mul_le_mul hx (sub_le_sub_right hx t) (sub_nonneg.mpr hx₀.le)
+          (ht.trans htx).le)
+        (add_le_add_right hx t) (add_nonneg (ht.trans hx₀).le ht.le)
+        (mul_nonneg (ht.trans htx).le (sub_nonneg.mpr htx.le))
     have hnum : 0 ≤ m * t ^ 2 := mul_nonneg hm.le (sq_nonneg t)
     have hgap : 0 ≤ split a m t x - merged a m x := by
       rw [gap ht htx]
