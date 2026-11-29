@@ -16,6 +16,13 @@ triage: anchor
 
 # Terminal contraction of accelerated subdivision carriers
 
+## Verified locator
+
+The normal form and its terminal contraction are proved in the
+Lean module linked below. The open question guiding the construction
+is Question 6.3 of the original paper.
+[Repository note](https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026stablecategorysubdivisioncarriers.md)
+
 Let \(A\) and \(K\) be finite complexes and let \(g:A\to K\) be
 simplicial with nullhomotopic realization. In each round subdivide the parameter four
 times and the comparison target three times. Construct the comparison

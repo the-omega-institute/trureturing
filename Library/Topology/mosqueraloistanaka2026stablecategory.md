@@ -779,8 +779,6 @@ statements.
 
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
 
-The terminal contraction for asymmetric subdivision depths is developed in [Terminal contraction of accelerated subdivision carriers](trureturing2026stablecategorysubdivisioncarriers.md).
-
 ## Stable two-covers from height-two order factors
 
 For a finite simplicial complex with contractible realization, partition
