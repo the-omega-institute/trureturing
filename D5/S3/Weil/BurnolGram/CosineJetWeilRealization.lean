@@ -158,13 +158,13 @@ private theorem raw_L1 (a k : ℝ) {f : ℝ → ℂ}
     (compact_shift hc a)
   have hp : Integrable (fun x : ℝ => f (x + a)) :=
     (hf.continuous.comp (continuous_id.add continuous_const)).integrable_of_hasCompactSupport
-    (by simpa using compact_shift hc (-a))
+    (by simpa [Function.comp_def] using compact_shift hc (-a))
   have hdm : Integrable (fun x : ℝ => deriv f (x - a)) :=
     (hd.continuous.comp (continuous_id.sub continuous_const)).integrable_of_hasCompactSupport
     (compact_shift hc.deriv a)
   have hdp : Integrable (fun x : ℝ => deriv f (x + a)) :=
     (hd.continuous.comp (continuous_id.add continuous_const)).integrable_of_hasCompactSupport
-    (by simpa using compact_shift hc.deriv (-a))
+    (by simpa [Function.comp_def] using compact_shift hc.deriv (-a))
   have hr : Integrable (rawPencil a k f) :=
     (smooth_raw a k hf).continuous.integrable_of_hasCompactSupport (compact_raw a k hc)
   calc
@@ -178,9 +178,13 @@ private theorem raw_L1 (a k : ℝ) {f : ℝ → ℂ}
       have hn := mul_le_mul_of_nonneg_left
         (norm_sub_le (deriv f (x + a)) (deriv f (x - a))) (abs_nonneg (k * a))
       exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _)
-        (by simpa only [norm_mul, Complex.norm_real, Real.norm_eq_abs] using hn))
+        (by simpa only [norm_mul, Complex.norm_real, Real.norm_eq_abs,
+          abs_mul, Pi.add_apply] using hn))
     _ = _ := by
-      rw [integral_add (hm.norm.add hp.norm) ((hdp.norm.add hdm.norm).const_mul _),
+      have hsplit := integral_add (hm.norm.add hp.norm)
+        ((hdp.norm.add hdm.norm).const_mul |k * a|)
+      simp only [Pi.add_apply] at hsplit
+      rw [hsplit,
         integral_add hm.norm hp.norm, integral_const_mul,
         integral_add hdp.norm hdm.norm,
         integral_sub_right_eq_self (μ := volume) (fun x => ‖f x‖) a,
@@ -306,17 +310,26 @@ private theorem fourierLaplace_pencil (a k : ℝ) (b : WeilTestFunction) (z : �
     fourierLaplace (pencil a k b) z = symbol a k z * fourierLaplace b z := by
   have integrable_twist (f : ℝ → ℂ) (hf : Continuous f) (hc : HasCompactSupport f) :
       Integrable (fun x => fourierKernel z x * f x) :=
-    ((by unfold fourierKernel; fun_prop : Continuous (fun x : ℝ => fourierKernel z x)).mul hf).integrable_of_hasCompactSupport hc.mul_left
+    ((by unfold fourierKernel; fun_prop : Continuous (fun x : ℝ => fourierKernel z x)).mul
+      hf).integrable_of_hasCompactSupport hc.mul_left
   have hd : ContDiff ℝ ∞ (deriv (b : ℝ → ℂ)) :=
     (contDiff_infty_iff_deriv.mp b.contDiff).2
   have hm : Integrable (fun x : ℝ => fourierKernel z x * b (x - a)) :=
-    integrable_twist (fun x : ℝ => b (x - a)) (b.continuous.comp (continuous_id.sub continuous_const)) (compact_shift b.hasCompactSupport a)
+    integrable_twist (fun x : ℝ => b (x - a))
+      (b.continuous.comp (continuous_id.sub continuous_const))
+      (compact_shift b.hasCompactSupport a)
   have hp : Integrable (fun x : ℝ => fourierKernel z x * b (x + a)) :=
-    integrable_twist (fun x : ℝ => b (x + a)) (b.continuous.comp (continuous_id.add continuous_const)) (by simpa using compact_shift b.hasCompactSupport (-a))
+    integrable_twist (fun x : ℝ => b (x + a))
+      (b.continuous.comp (continuous_id.add continuous_const))
+      (by simpa using compact_shift b.hasCompactSupport (-a))
   have hdm : Integrable (fun x : ℝ => fourierKernel z x * deriv (b : ℝ → ℂ) (x - a)) :=
-    integrable_twist (fun x : ℝ => deriv (b : ℝ → ℂ) (x - a)) (hd.continuous.comp (continuous_id.sub continuous_const)) (compact_shift b.hasCompactSupport.deriv a)
+    integrable_twist (fun x : ℝ => deriv (b : ℝ → ℂ) (x - a))
+      (hd.continuous.comp (continuous_id.sub continuous_const))
+      (compact_shift b.hasCompactSupport.deriv a)
   have hdp : Integrable (fun x : ℝ => fourierKernel z x * deriv (b : ℝ → ℂ) (x + a)) :=
-    integrable_twist (fun x : ℝ => deriv (b : ℝ → ℂ) (x + a)) (hd.continuous.comp (continuous_id.add continuous_const)) (by simpa using compact_shift b.hasCompactSupport.deriv (-a))
+    integrable_twist (fun x : ℝ => deriv (b : ℝ → ℂ) (x + a))
+      (hd.continuous.comp (continuous_id.add continuous_const))
+      (by simpa using compact_shift b.hasCompactSupport.deriv (-a))
   have hexpand : (fun x : ℝ => fourierKernel z x * pencil a k b x) =
       fun x => (fourierKernel z x * b (x - a) + fourierKernel z x * b (x + a)) +
         ((k * a : ℝ) : ℂ) *
