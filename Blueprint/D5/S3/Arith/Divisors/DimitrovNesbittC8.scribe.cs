@@ -31,7 +31,12 @@ internal sealed class DimitrovNesbittC8Document : IScribeDocumentDefinition
                 + "Namespace and private visibility are adapted; the source note supplies the immutable URL, hash, license and receiver-pin retirement condition. "
                 + "This application includes k=1 and every composite or prime n ≥ 2.",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
-                new OpenProblemResolutionClaim(ProblemSlugRef.Create("dimitrov-2606-12484-conjecture-8"), ResolutionKind.Proved))
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create("dimitrov-2606-12484-conjecture-8"), ResolutionKind.Proved)),
+            Node("normalized_nesbitt_ratio_inequality", "Normalized Nesbitt bound", NormalizedBound(),
+                "The normalized expression is bounded below by its value at x = y = r. "
+                + "The binary fractions admit a lower bound depending only on x + y, "
+                + "and the resulting one-variable function is increasing for x + y ≥ 2.",
+                DescribeRole.Theorem, AssessedProvenance.FromLiterature(Source))
         )));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
@@ -55,6 +60,20 @@ internal sealed class DimitrovNesbittC8Document : IScribeDocumentDefinition
         Formula numerator = Add(Add(cross, Pow(nm1, Mul(D(2), k))), Mul(D(4), squareD));
         Formula denominator = Add(Mul(D(2), squareD), Mul(D(2), cross));
         return All("n", Naturals(), Imp(Le(D(2), n), All("k", Naturals(), Imp(Le(D(1), k), Ge(lhs, Div(numerator, denominator))))));
+    }
+
+    private static Formula NormalizedBound()
+    {
+        Formula x = F.Id("x");
+        Formula y = F.Id("y");
+        Formula r = F.Id("r");
+        Formula square = Pow(r, D(2));
+        Formula bound = Div(Add(Add(Mul(D(4), square), r), D(1)),
+            Mul(D(2), Parenthesized(Add(square, r))));
+        Formula sum = Add(Add(Div(D(1), Add(x, y)), Div(x, Add(D(1), y))),
+            Div(y, Add(D(1), x)));
+        return All("x", Reals(), All("y", Reals(), All("r", Reals(),
+            Imp(Le(D(1), r), Imp(Le(r, x), Imp(Le(r, y), Le(bound, sum)))))));
     }
 
     private static Formula Phi(Formula n) => Cast(Call(Q("Nat", "totient"), n));
