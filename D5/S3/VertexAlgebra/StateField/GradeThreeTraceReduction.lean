@@ -99,7 +99,8 @@ private theorem modeBlock_negative {h d e : ℤ} {a : V} (ha : a ∈ G.grade h)
   simpa only [Submodule.mem_bot] using hx
 
 omit [Module ℂ V] in
-private theorem finsum_range {f : ℕ → V} {n : ℕ} (off : ∀ i ≥ n, f i = 0) :
+/-- If the tail vanishes, the finite-support sum truncates to the indicated range. -/
+theorem finsum_range {f : ℕ → V} {n : ℕ} (off : ∀ i ≥ n, f i = 0) :
     (∑ᶠ i, f i) = ∑ i ∈ Finset.range n, f i := by
   apply finsum_eq_sum_of_support_subset
   intro i hi
