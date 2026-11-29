@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.thermalPacketPro
 
 *Commentary.*
 
-The real profile of one centered thermal Gaussian of weight 1-t and k translated packet profiles of weight t/k each.
+For real t, the centered thermal profile has coefficient 1 − t/2. Each of the k packet profiles translated in position by i times the spacing, for i from 1 to k, has coefficient t/(2k).
 
 **Definition 1.3 (Position Translated Kernel).**
 
@@ -58,7 +58,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.thermalPacketKer
 
 *Commentary.*
 
-The affine sum of the centered thermal kernel and k displaced pure kernels with weights 1-t and t/k.
+For real t, the centered thermal kernel has coefficient 1 − t/2. Each of the k pure kernels translated in position by i times the spacing, for i from 1 to k, has coefficient t/(2k).
 
 **Theorem 1.5 (Wigner thermal Packet Kernel).**
 
@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.wigner_thermalPa
 
 *Commentary.*
 
-The real profile of the explicit affine translated mixture equals the Wigner integral of that mixed position kernel pointwise.
+For s > 0 and a finite packet superposition, the Wigner transform of the mixed position kernel equals its real thermal-packet profile at every phase-space point, for any real spacing and t.
 
 **Theorem 1.6 (Thermal packet exact profile).**
 
@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.thermal_packet_e
 
 *Commentary.*
 
-For all real N at least one and all positive real E there is a finite translated thermal-packet kernel with a unit packet vector, exact Wigner absolute mass N, strictly positive Wigner squared integral, and sum of derivative squared integrals less than 2 E times that integral.
+For all real N at least one and all positive real E there is a finite translated thermal-packet kernel with s > 1, positive packet count and spacing, t in [0,1], a unit packet vector, exact Wigner absolute mass N, strictly positive Wigner squared integral, and sum of derivative squared integrals less than 2 E times that integral.
 
 ## References
 
@@ -97,4 +97,4 @@ For all real N at least one and all positive real E there is a finite translated
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.thermal_packet_exact_profile`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.wigner_thermalPacketKernel`
 - Dependency: [D5/S3/Quantum/Analysis/Wigner/PacketPureState](PacketPureState.md)
-- Dependency: [D5/S3/Quantum/Analysis/Wigner/ThermalGaussian](ThermalGaussian.md)
+- Dependency: [D5/S3/Quantum/Analysis/Wigner/ThermalState](ThermalState.md)

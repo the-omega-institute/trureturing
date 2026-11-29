@@ -60,21 +60,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.position_gr
 
 For every complex L² vector whose product with x lies in L², its graph pair belongs to the closure of the graph on Schwartz vectors.
 
-**Theorem 1.5 (Position commutator extend from schwartz).**
-
-Lean statement: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.position_commutator_extend_from_schwartz`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.position_commutator_extend_from_schwartz` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Matthieu Arnhem; Valerio Crescimanna; Giuseppe Patera; Stephan De Bièvre (2026). *Tradeoff between Wigner negativity and decoherence time for cubic Gaussian states*. DOI: [10.48550/arXiv.2610.10073](https://doi.org/10.48550/arXiv.2610.10073). URL: <https://arxiv.org/abs/2610.10073v1>.
-
-*Commentary.*
-
-A bounded weak position-commutator pairing established on Schwartz functions extends to every pair in the full first position domain by graph density.
-
-**Theorem 1.6 (Position commuting kernel zero).**
+**Theorem 1.5 (Position commuting kernel zero).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.position_commuting_kernel_zero`
 
@@ -86,9 +72,9 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.position_co
 
 *Commentary.*
 
-A square-integrable position kernel whose integral operator weakly commutes with position on the full first domain vanishes almost everywhere. Resolvent multiplication determines the kernel away from a null diagonal.
+If the integral operator of a square-integrable position kernel weakly commutes with position for every pair of vectors in the full first position domain, it is the zero operator. The proof uses the resolvent to show that the kernel vanishes almost everywhere off the null diagonal.
 
-**Theorem 1.7 (Trace one position noncommuting).**
+**Theorem 1.6 (Trace one position noncommuting).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.trace_one_position_noncommuting`
 
@@ -102,7 +88,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.trace_one_p
 
 Every trace-class trace-one operator has a nonzero weak position commutator on the full first domain.
 
-**Theorem 1.8 (Trace one commutator numerator pos).**
+**Theorem 1.7 (Trace one commutator numerator pos).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.trace_one_commutator_numerator_pos`
 
@@ -116,7 +102,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.trace_one_c
 
 If a trace-one state has Hilbert–Schmidt weak quadrature-commutator extensions, the sum of their Hilbert–Schmidt squares is strictly positive, by the position noncommutation theorem.
 
-**Theorem 1.9 (Positive trace one purity).**
+**Theorem 1.8 (Positive trace one purity).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.positive_trace_one_purity`
 
@@ -135,7 +121,6 @@ For a positive trace-one trace-class operator, its square is trace class and its
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.positionGraphCore`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.positionTest`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.positionTest_apply`
-- Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.position_commutator_extend_from_schwartz`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.position_commuting_kernel_zero`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.position_graph_mem_closure`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PositionNonattainment.positive_trace_one_purity`

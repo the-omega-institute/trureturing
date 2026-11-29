@@ -46,21 +46,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packetSumVector_ae`
 
 The L² vector agrees almost everywhere with the pointwise packet sum.
 
-**Theorem 1.4 (Packet wigner integral).**
-
-Lean statement: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packet_wigner_integral`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Wigner/PacketMass.packet_wigner_integral` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Matthieu Arnhem; Valerio Crescimanna; Giuseppe Patera; Stephan De Bièvre (2026). *Tradeoff between Wigner negativity and decoherence time for cubic Gaussian states*. DOI: [10.48550/arXiv.2610.10073](https://doi.org/10.48550/arXiv.2610.10073). URL: <https://arxiv.org/abs/2610.10073v1>.
-
-*Commentary.*
-
-The signed real Wigner integral equals the squared L² norm of the packet vector.
-
-**Theorem 1.5 (Packet wigner square integral).**
+**Theorem 1.4 (Packet wigner square integral).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packet_wigner_square_integral`
 
@@ -74,7 +60,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packet_wigner_square_i
 
 The squared real Wigner integral equals the fourth power of the vector norm divided by 2 pi.
 
-**Theorem 1.6 (Packet wigner schwartz).**
+**Theorem 1.5 (Packet wigner schwartz).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packet_wigner_schwartz`
 
@@ -88,7 +74,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packet_wigner_schwartz
 
 The real Wigner transform of the finite packet sum is Schwartz.
 
-**Theorem 1.7 (Packet wigner mass unbounded).**
+**Theorem 1.6 (Packet wigner mass unbounded).**
 
 Lean statement: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packet_wigner_mass_unbounded`
 
@@ -107,7 +93,6 @@ For every real target, a finite normalized packet sum has absolute Wigner mass s
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packetSum`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packetSumVector`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packetSumVector_ae`
-- Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packet_wigner_integral`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packet_wigner_mass_unbounded`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packet_wigner_schwartz`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/PacketMass.packet_wigner_square_integral`

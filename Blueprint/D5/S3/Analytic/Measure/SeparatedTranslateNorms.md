@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Analytic/Measure/SeparatedTranslateNorms.weighted_norm_de
 
 *Commentary.*
 
-Integrating the disjoint-window reverse triangle inequality bounds the absolute-mass defect by twice the coefficient-weighted exterior tails.
+For finitely many integrable functions and pairwise disjoint measurable windows, the absolute-mass defect is at most twice the sum of the exterior absolute masses weighted by the absolute values of the coefficients.
 
 **Theorem 1.2 (Exact mass of separated translates).**
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Analytic/Measure/SeparatedTranslateNorms.exact_mass_of_se
 
 *Commentary.*
 
-For nonnegative weights along a segment, suitably separated position translates attain the prescribed absolute mass by continuity and the intermediate value theorem.
+For a finite family of real Schwartz profiles with measurable windows that are pairwise disjoint after translation, take real endpoint coefficients of absolute value at most one. If the initial translated mixture has absolute mass at most N and the final coefficient-weighted mass minus twice the total exterior mass is at least N, some parameter in [0,1] gives translated absolute mass exactly N. Twice the total exterior mass bounds the absolute-mass defect along the segment. Each off-diagonal product integral is bounded by the two exterior masses weighted by the opposite profile's supremum seminorm.
 
 **Theorem 1.3 (Exact mass with small cross terms).**
 
@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Analytic/Measure/SeparatedTranslateNorms.exact_mass_with_
 
 *Commentary.*
 
-One separation yields exact absolute mass and uniformly small quadratic cross terms for the finite auxiliary Schwartz families.
+For finite real Schwartz families and endpoint coefficients of absolute value at most one, assume the initial coefficient-weighted absolute mass is at most N and the final one is strictly above N. For any positive tolerance, one positive position spacing gives exact mass N at some parameter in [0,1], bounds the absolute-mass defect uniformly on the segment, and bounds the product integrals of distinct translates for the main and auxiliary families by the tolerance.
 
 **Theorem 1.4 (Exact mass with uniform quadratic estimates).**
 
@@ -58,7 +58,7 @@ Lean statement: `D5/S3/Analytic/Measure/SeparatedTranslateNorms.exact_mass_with_
 
 *Commentary.*
 
-The separation gives uniform estimates for the integrals of the squared weighted mixtures along the complete weight segment, in addition to attaining the prescribed mass.
+For finite real Schwartz families and endpoint coefficients of absolute value at most one, assume the initial coefficient-weighted absolute mass is at most N and the final one is strictly above N. For any positive tolerance, one positive position spacing gives exact mass N at some parameter in [0,1] and keeps the squared integrals of the main and auxiliary mixtures within that tolerance of their diagonal sums throughout the segment.
 
 **Theorem 1.5 (Thermal packet profile estimate).**
 
@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Analytic/Measure/SeparatedTranslateNorms.thermal_packet_p
 
 *Commentary.*
 
-Given the stated mass and square-integral identities of the two real Schwartz profiles, a finite translated mixture has exact mass, positive squared integral, and gradient square integral less than twice the positive squared threshold times its squared integral.
+For k positive, N ≥ 1, E > 0, A > 0, s > 0 and κ ≥ 0, assume 1/s + sκ/k ≤ E/2. The real Schwartz profiles have thermal absolute mass one and packet absolute mass above 2N − 1, squared integrals A/s and A, and summed directional-derivative squared integrals 2A/s² and 2Aκ. A finite translated mixture with weights 1 − t/2 and t/(2k) for some t in [0,1] has exact absolute mass N, positive squared integral, and summed directional-derivative squared integral less than 2 E times its squared integral.
 
 ## References
 

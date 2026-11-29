@@ -6,9 +6,9 @@ Exact Hilbert–Schmidt norms and Gram products of complex integral kernels.
 
 **Theorem 1.1 (Integral Kernel Op basis sq).**
 
-Lean statement: `D5/S3/Quantum/Analysis/IntegralKernelGram.integralKernelOp_basis_sq`
+Lean statement: `D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.integralKernelOp_basis_sq`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/IntegralKernelGram.integralKernelOp_basis_sq` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.integralKernelOp_basis_sq` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ Parseval for almost every kernel section followed by Tonelli identifies the sum 
 
 **Theorem 1.2 (Integral Kernel Op trace star mul).**
 
-Lean statement: `D5/S3/Quantum/Analysis/IntegralKernelGram.integralKernelOp_trace_star_mul`
+Lean statement: `D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.integralKernelOp_trace_star_mul`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/IntegralKernelGram.integralKernelOp_trace_star_mul` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.integralKernelOp_trace_star_mul` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -34,9 +34,9 @@ The trace of the adjoint times the integral operator equals the complex embeddin
 
 **Theorem 1.3 (Integral Kernel Op gram).**
 
-Lean statement: `D5/S3/Quantum/Analysis/IntegralKernelGram.integralKernelOp_gram`
+Lean statement: `D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.integralKernelOp_gram`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/IntegralKernelGram.integralKernelOp_gram` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.integralKernelOp_gram` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -48,7 +48,7 @@ Under the stated L² and column-Gram identity hypotheses, the integral operator 
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Analysis/IntegralKernelGram.integralKernelOp_basis_sq`
-- Truth anchor: `D5/S3/Quantum/Analysis/IntegralKernelGram.integralKernelOp_gram`
-- Truth anchor: `D5/S3/Quantum/Analysis/IntegralKernelGram.integralKernelOp_trace_star_mul`
-- Dependency: [D5/S3/Quantum/Analysis/NullConeGravity/NullDiamondKernelHS](NullConeGravity/NullDiamondKernelHS.md)
+- Truth anchor: `D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.integralKernelOp_basis_sq`
+- Truth anchor: `D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.integralKernelOp_gram`
+- Truth anchor: `D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.integralKernelOp_trace_star_mul`
+- Dependency: [D5/S3/Quantum/Analysis/NullConeGravity/NullDiamondKernelHS](../NullConeGravity/NullDiamondKernelHS.md)

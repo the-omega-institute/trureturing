@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/MixedState.thermal_packet_state`
 
 *Commentary.*
 
-With the stated positive width, nonempty finite packet count, normalized packet vector and convex weights, the affine mixture is a positive trace-class operator of trace one.
+For thermal width s ≥ 1, a positive packet count k, a unit position L² vector represented almost everywhere by the packet wavefunction, any real spacing, and t in [0,1], the mixture with weights 1 − t/2 and t/(2k) defines a positive trace-class operator of trace one.
 
 **Theorem 1.2 (Exact wigner mass state).**
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/MixedState.exact_wigner_mass_stat
 
 *Commentary.*
 
-For each prescribed mass and positive threshold, the exact translated profile is realized by a positive trace-one integral operator.
+For each real absolute mass N ≥ 1 and positive squared threshold E, a positive trace-one integral operator realizes the exact translated profile with positive squared integral and a summed derivative square integral less than 2 E times that integral.
 
 ## References
 

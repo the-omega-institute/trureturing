@@ -51,5 +51,5 @@ Under the stated square-integrable kernel, basis and relative-section hypotheses
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/KernelPlancherel.wigner_norm_sq`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/KernelPlancherel.wigner_section_transform`
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/KernelPlancherel.wigner_trace_star_mul`
-- Dependency: [D5/S3/Quantum/Analysis/IntegralKernelGram](../IntegralKernelGram.md)
+- Dependency: [D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram](IntegralKernelGram.md)
 - Dependency: [D5/S3/Quantum/Analysis/Wigner/PacketMass](PacketMass.md)
