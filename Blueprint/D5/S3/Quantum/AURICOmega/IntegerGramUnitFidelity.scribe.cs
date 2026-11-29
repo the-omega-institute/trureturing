@@ -14,7 +14,7 @@ internal sealed class IntegerGramUnitFidelityDocument : IScribeDocumentDefinitio
                 H("The complete region for two specified readings"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Fix a positive integer B and two rational readings a and b. "
+                    Paragraph(Text("Fix a positive integer B and two readings a and b in a linearly ordered commutative ring with strictly ordered multiplication. "
                         + "The symmetric three-point table has unit diagonal and first mutual "
                         + "reading one. Put x = max(a,b), y = min(a,b), and d = x − y. All integer "
                         + "weights with coordinate magnitudes at most B pass the Gram test exactly "
@@ -30,7 +30,7 @@ internal sealed class IntegerGramUnitFidelityDocument : IScribeDocumentDefinitio
                         + "maximum possible loss 2rBd in each case.")),
                     Paragraph(Text("The positive-cap hypothesis admits the three integer probes. "
                         + "For B = 0 every reading pair passes at the zero vector, including "
-                        + "a = b = 2, which violates the second facet. At B = 2 the pairs "
+                        + "a = b = 2, which violates the second facet. Over the rationals at B = 2 the pairs "
                         + "(3/8,0), (1,3/4), and (−3/4,−1) violate only the first, second, and "
                         + "third facet respectively. In Omega Math chapter 1 section 1.3 the "
                         + "third facet follows from nonnegative physical readings and the first facet. "
@@ -42,12 +42,12 @@ internal sealed class IntegerGramUnitFidelityDocument : IScribeDocumentDefinitio
                 H("Gaps admitted by nonnegative unit readings"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Let d be rational. At positive integer cap B there exists "
+                    Paragraph(Text("Let d belong to the same ordered ring. At positive integer cap B there exists "
                         + "a pair of nonnegative unit-interval readings with absolute gap d "
                         + "that passes every test exactly when 0 ≤ d and 2 B d ≤ 1. The first "
                         + "facet bounds the gap; choosing a = d and b = 0 realizes it. At B = 0 "
                         + "the inequality would admit d = 2, which unit-interval readings cannot "
-                        + "realize. Chapter 1 section 1.3 uses the attained endpoint to quantify "
+                        + "realize. For rational readings Chapter 1 section 1.3 uses the attained endpoint to quantify "
                         + "finite resolution and the fixed-pair result to distinguish two pairs "
                         + "with identical gaps. "
                         + "Both bounds can therefore be tested on finite measurement examples."))),

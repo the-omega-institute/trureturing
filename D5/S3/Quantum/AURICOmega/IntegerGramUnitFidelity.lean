@@ -4,25 +4,24 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: Classify rational reading pairs and attainable gaps for capped integer Gram weights. -/
+   digest: Classify ordered-ring readings and gaps for capped integer Gram weights. -/
 
 module
 
 import OmegaBuild.Commands
-public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Algebra.Order.Ring.Abs
 public import Mathlib.Algebra.Order.Ring.Cast
 meta import Mathlib.Tactic.Linarith
 meta import Mathlib.Tactic.Ring
 
 /-!
-Chapter 1 §1.3 of Omega Math uses two rational readouts to measure the resolution of integer Gram tests.
+Chapter 1 §1.3 of Omega Math measures the resolution of integer Gram tests on rational readings.
 
 For a unit-diagonal three-point Gram form with first mutual reading one, capped integer
 weights give three affine bounds on the remaining two readings. The absolute gap projection
 for nonnegative unit readings has a sharp endpoint.
 
-The sign estimates use only a strictly linearly ordered commutative ring. The
+Both criteria hold over any strictly linearly ordered commutative ring. The
 positive integer cap makes the three detecting weights admissible.
 -/
 
@@ -133,12 +132,12 @@ private theorem integer_gram_nonneg_iff_of_le (B : ℤ) (hB : 0 < B) {x y : R} (
 exactly when the absolute gap satisfies all three bounds. The readings are arbitrary.
 At cap zero the test is automatic even for equal readings above one, where the second
 bound fails. -/
-theorem integer_gram_nonneg_iff (B : ℤ) (hB : 0 < B) (a b : ℚ) :
+theorem integer_gram_nonneg_iff (B : ℤ) (hB : 0 < B) (a b : R) :
     (∀ p q r : ℤ, |p| ≤ B → |q| ≤ B → |r| ≤ B →
-      0 ≤ ((p : ℚ) + (q : ℚ)) ^ 2 + (r : ℚ) ^ 2 +
-        2 * (r : ℚ) * ((p : ℚ) * a + (q : ℚ) * b)) ↔
-    2 * (B : ℚ) * |a - b| ≤ 1 ∧ (B : ℚ) * |a - b| ≤ 1 - min a b ∧
-      (B : ℚ) * |a - b| ≤ 1 + max a b := by
+      0 ≤ ((p : R) + (q : R)) ^ 2 + (r : R) ^ 2 +
+        2 * (r : R) * ((p : R) * a + (q : R) * b)) ↔
+    2 * (B : R) * |a - b| ≤ 1 ∧ (B : R) * |a - b| ≤ 1 - min a b ∧
+      (B : R) * |a - b| ≤ 1 + max a b := by
   rcases le_total b a with hab | hab
   · simpa only [abs_of_nonneg (sub_nonneg.mpr hab), min_eq_right hab, max_eq_left hab] using
       integer_gram_nonneg_iff_of_le B hB hab
@@ -155,21 +154,21 @@ theorem integer_gram_nonneg_iff (B : ℤ) (hB : 0 < B) (a b : ℚ) :
 /-- For nonnegative unit readings, the attainable absolute gaps satisfy
 `0 ≤ d` and `2 * B * d ≤ 1`. Each such gap is realized by the readings `d` and `0`.
 At cap zero, the unit interval itself bounds the possible gaps. -/
-theorem exists_integer_gram_gap_iff (B : ℤ) (hB : 0 < B) (d : ℚ) :
-    (∃ a b : ℚ, 0 ≤ a ∧ a ≤ 1 ∧ 0 ≤ b ∧ b ≤ 1 ∧ |a - b| = d ∧
+theorem exists_integer_gram_gap_iff (B : ℤ) (hB : 0 < B) (d : R) :
+    (∃ a b : R, 0 ≤ a ∧ a ≤ 1 ∧ 0 ≤ b ∧ b ≤ 1 ∧ |a - b| = d ∧
       ∀ p q r : ℤ, |p| ≤ B → |q| ≤ B → |r| ≤ B →
-        0 ≤ ((p : ℚ) + (q : ℚ)) ^ 2 + (r : ℚ) ^ 2 +
-          2 * (r : ℚ) * ((p : ℚ) * a + (q : ℚ) * b)) ↔
-    0 ≤ d ∧ 2 * (B : ℚ) * d ≤ 1 := by
+        0 ≤ ((p : R) + (q : R)) ^ 2 + (r : R) ^ 2 +
+          2 * (r : R) * ((p : R) * a + (q : R) * b)) ↔
+    0 ≤ d ∧ 2 * (B : R) * d ≤ 1 := by
   constructor
   · rintro ⟨a, b, _, _, _, _, hgap, hprobe⟩
     rw [← hgap]
     exact ⟨abs_nonneg _, ((integer_gram_nonneg_iff B hB a b).mp hprobe).1⟩
   · rintro ⟨hd, hBd⟩
-    have hB1 : (1 : ℚ) ≤ (B : ℚ) := by exact_mod_cast (show (1 : ℤ) ≤ B by omega)
+    have hB1 : (1 : R) ≤ (B : R) := by exact_mod_cast (show (1 : ℤ) ≤ B by omega)
     have hdB := mul_le_mul_of_nonneg_right hB1 hd
     have hd1 : d ≤ 1 := by linarith only [hd, hdB, hBd]
-    have hBtop : (B : ℚ) * d ≤ 1 := by linarith only [hBd]
+    have hBtop : (B : R) * d ≤ 1 := by linarith only [hBd]
     refine ⟨d, 0, hd, hd1, le_rfl, zero_le_one, by simp [abs_of_nonneg hd], ?_⟩
     apply (integer_gram_nonneg_iff B hB d 0).mpr
     rw [sub_zero, abs_of_nonneg hd, min_eq_right hd, max_eq_left hd, sub_zero]
