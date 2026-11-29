@@ -17,7 +17,7 @@ open private CompactMiddleBox.clearedScores CompactMiddleBox.elementaryChecks
   CompactMiddleBox.headChecks CompactMiddleBox.neg from
   D5.S3.Quantum.Analysis.RefinedBMV.PositiveCenter.CompactMiddleBox
 
-scoped cbv_simproc cbv_eval stageMul (Model.mul _ _) := stageOnModels 2 stageModel
+scoped cbv_simproc cbv_eval stageMul (Model.mul _ _) := stageOnModels 2 stageModelMul
 scoped cbv_simproc cbv_eval stageAdd (Model.add _ _) := stageOnModels 2 stageModel
 scoped cbv_simproc cbv_eval stageSub (Model.sub _ _) := stageOnModels 2 stageModel
 scoped cbv_simproc cbv_eval stageOfRat (Model.ofRat _) := stageModel

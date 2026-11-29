@@ -9,6 +9,7 @@
 import D5.S3.Quantum.Analysis.RefinedBMV.PositiveCenter.CompactTaylorModel
 import Lean.Elab.Tactic.CbvSimproc
 import Lean.Meta.Eval
+import Lean.Meta.LitValues
 
 /-! Kernel replay of intermediate model equalities. -/
 
@@ -25,6 +26,37 @@ private meta def quoteModel (p : Model) : MetaM Expr := do
     return mkApp2 (mkConst ``DimThree.Certificate.Term.mk) ijk (toExpr a.coefficient)
   let terms ← mkListLit (mkConst ``DimThree.Certificate.Term) terms
   return mkApp2 (mkConst ``Model.mk) (mkApp (mkConst ``Sparse.mk) terms) (toExpr p.radius)
+
+-- The numeral readers ignore the instances, so require the standard encodings.
+private meta def readNatLiteral? (e : Expr) : MetaM (Option Nat) := do
+  let some n ← Lean.Meta.getNatValue? e | return none
+  if (getRawNatValue? e).isSome || e.consumeMData == toExpr n then
+    return some n
+  return none
+
+private meta def readTerm? (e : Expr) : MetaM (Option Term) := OptionT.run do
+  let_expr DimThree.Certificate.Term.mk exponents coefficient ← e | failure
+  let_expr Prod.mk _ _ i jk ← exponents | failure
+  let_expr Prod.mk _ _ j k ← jk | failure
+  let some i ← readNatLiteral? i | failure
+  let some j ← readNatLiteral? j | failure
+  let some k ← readNatLiteral? k | failure
+  let some c ← Lean.Meta.getIntValue? coefficient | failure
+  guard (coefficient.consumeMData == toExpr c)
+  return ⟨(i, j, k), c⟩
+
+private meta def readModel? (e : Expr) : MetaM (Option Model) := OptionT.run do
+  let_expr Model.mk polynomial radius ← e | failure
+  let_expr Sparse.mk terms ← polynomial | failure
+  let some terms ← getListLitOf? terms readTerm? | failure
+  let some radius ← readNatLiteral? radius | failure
+  return ⟨⟨terms.toList⟩, radius⟩
+
+private meta def proposeModelMul (e : Expr) : MetaM (Option Model) := OptionT.run do
+  let_expr Model.mul p q ← e | failure
+  let some p ← readModel? p | failure
+  let some q ← readModel? q | failure
+  return Model.mul p q
 
 /-- Remaining budget for an expression serialized as a tree. Repeated subexpressions
 count each time they occur in a statement. -/
@@ -67,11 +99,14 @@ where
 
 -- The compiled evaluator proposes data. The kernel checks the resulting equality.
 private meta def stageQuoted (α : Type) (type : Expr) (quoteValue : α → MetaM Expr)
-    (limitStatementSize : Bool) (shareLargeStatement : Bool := false) : Simproc := fun e => do
+    (limitStatementSize : Bool) (shareLargeStatement : Bool := false)
+    (propose : Expr → MetaM (Option α) := fun _ => pure none) : Simproc := fun e => do
   if e.hasFVar || e.hasMVar || e.hasLooseBVars then
     return .rfl
   let (output, equality) ← liftM (m := MetaM) <| do
-    let value ← unsafe evalExpr α type e
+    let value ← match ← propose e with
+      | some value => pure value
+      | none => unsafe evalExpr α type e
     let output ← quoteValue value
     let theoremType ← mkEq e output
     let proof ← mkEqRefl output
@@ -100,6 +135,9 @@ meta def stageSharedLiteral (α : Type) [ToExpr α] : Simproc :=
 
 meta def stageModel (limitStatementSize : Bool := false) : Simproc :=
   stageQuoted Model (mkConst ``Model) quoteModel limitStatementSize
+
+meta def stageModelMul : Simproc :=
+  stageQuoted Model (mkConst ``Model) quoteModel false (propose := proposeModelMul)
 
 meta def stageOnModels (count : Nat) (proc : Simproc) : Simproc := fun e => do
   unless (e.getAppArgs.extract 0 count).all (fun a => a.isAppOfArity ``Model.mk 2) do
