@@ -52,6 +52,10 @@ Lean statement: `D5/S3/Quantum/Analysis/Wigner/ExactSmallQCS.squaredQuadratureVa
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/Wigner/ExactSmallQCS.squaredQuadratureValues_infimum` (`✓ std3`). ∎
 
+*Resolves.* `Problems/arnhem-2026-wigner-negativity-qcs` (refuted) by `D5/S3/Quantum/Analysis/Wigner/ExactSmallQCS.squaredQuadratureValues_infimum`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"arnhem-2026-wigner-negativity-qcs","declaration_gid":"D5/S3/Quantum/Analysis/Wigner/ExactSmallQCS.squaredQuadratureValues_infimum","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Matthieu Arnhem; Valerio Crescimanna; Giuseppe Patera; Stephan De Bièvre (2026). *Tradeoff between Wigner negativity and decoherence time for cubic Gaussian states*. DOI: [10.48550/arXiv.2610.10073](https://doi.org/10.48550/arXiv.2610.10073). URL: <https://arxiv.org/abs/2610.10073v1>.

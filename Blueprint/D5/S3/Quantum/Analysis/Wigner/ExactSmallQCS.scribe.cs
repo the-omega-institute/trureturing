@@ -19,11 +19,13 @@ internal sealed class ExactSmallQCSDocument : IScribeDocumentDefinition
             Entry("squaredquadraturevalues-approach-zero", "squaredQuadratureValues_approach_zero", "Squared Quadrature Values approach zero",
                 "For every real N at least one and every positive real squared threshold E there exists a member of the squared quadrature ratio set strictly below E. The construction uses the finite-photon theorem and extends its momentum pairing to the full first domain.", DescribeRole.Theorem),
             Entry("squaredquadraturevalues-infimum", "squaredQuadratureValues_infimum", "Squared Quadrature Values infimum",
-                "For every real N at least one the infimum of the squared quadrature ratio set is zero and zero is absent from the set. Taking E equal to epsilon squared gives QCS strictly below every epsilon greater than zero, so the minimum in Arnhem et al. Eq. (130) is unattained at every finite level. The infimum interpretation gives zero identically and refutes the unrestricted divergence (131) and asymptotic (132).", DescribeRole.Theorem))));
+                "For every real N at least one the infimum of the squared quadrature ratio set is zero and zero is absent from the set. Taking E equal to epsilon squared gives QCS strictly below every epsilon greater than zero, so the minimum in Arnhem et al. Eq. (130) is unattained at every finite level. The infimum interpretation gives zero identically and refutes the unrestricted divergence (131) and asymptotic (132).", DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("arnhem-2026-wigner-negativity-qcs"), ResolutionKind.Refuted)))));
 
     private static DocumentBlock Entry(string id, string declaration, string title, string statement,
-        DescribeRole role) =>
+        DescribeRole role, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration),
             H(title), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(statement))), role);
+            Blocks(Paragraph(Text(statement))), role, openProblemResolutionClaim: resolution);
 }
