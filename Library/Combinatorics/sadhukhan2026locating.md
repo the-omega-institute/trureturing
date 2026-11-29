@@ -9,6 +9,7 @@ claim: "Theorem 1.2 constructs, for all positive integers q and r, an oriented g
 strata_touched:
   - D5/S3/Combinatorics/Graph/SeymourSharpness/Family
   - D5/S3/Combinatorics/Graph/SeymourSharpness/HereditaryLocation
+  - D5/S3/Combinatorics/Graph/SeymourSharpness/GapLocation
 license: citation-only
 triage: anchor
 ---
@@ -121,3 +122,25 @@ proves the hereditary existence premise nor imports a proof of ordinary
 Seymour existence. It makes no new mathematical novelty claim and does
 not resolve the sharper radius conjecture. The conditional theorem
 requires no minimum-root, composition, balance or connectivity assumption.
+
+## A uniform-deficit quantitative extension
+
+Let c be a natural number. If every globally bad vertex x satisfies
+secondDegree(x)+c<=outDegree(x), the same induced/full-neighborhood
+comparison gives |Q|+c<=|P| at each enlargement. The new outgoing
+boundary therefore has cardinality at most the old cardinality minus c.
+Global badness also gives strict boundary descent independently of c.
+The weighted invariant is c*i+b(T)<=outDegree(v), yielding an actual
+walk of exact length k to a globally good vertex with
+c*k<=outDegree(v). All degrees and walks here use the original relation.
+This includes c=0: strict boundary descent still terminates, while the
+weighted inequality then imposes no restriction on k.
+
+The common construction is in
+`D5/S3/Combinatorics/Graph/SeymourSharpness/GapLocation.lean`;
+`hereditary_location` is its c=1 consequence with its original statement.
+The quantitative extension is repository-derived, not attributed as a
+statement of the paper and not a literature novelty claim. It neither
+resolves Conjecture 1.4 or 1.6 nor proves ordinary Seymour existence.
+The sharpness family's bad vertices have deficit one, so that family
+does not justify a general c=3 application.
