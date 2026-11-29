@@ -1,5 +1,5 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Quantum.Recovery.PetzQubitFlagPoolingBasic
+import D5.S3.Quantum.Recovery.FlagPooling.PetzQubitFlagPoolingBasic
 import Reg.Support.SingleDependentReadout
 
 /-! Source-bound readout of the trace norm in traceless Bloch coordinates. -/
@@ -14,7 +14,7 @@ open _root_.D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm)
 open _root_.D5.S3.Quantum.Information.ActualPureQubitCostInfimum (blochMatrix)
 open _root_.D5.S3.Quantum.Recovery.PetzQubitFlagPooling (Vec traceless_traceNorm)
 
-namespace Reg.D5.S3.Quantum.Recovery.PetzQubitFlagPoolingBasic
+namespace Reg.D5.S3.Quantum.Recovery.FlagPooling.PetzQubitFlagPoolingBasic
 
 private abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => Vec) (fun _ => ℝ)
@@ -62,7 +62,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@traceless_traceNorm) (Realization signature) Unit Unit where
   unitName := `D5.S3.Quantum.Recovery.PetzQubitFlagPooling.traceless_traceNorm.__information_unit
   realizationName :=
-    `Reg.D5.S3.Quantum.Recovery.PetzQubitFlagPoolingBasic.sourceRegistration
+    `Reg.D5.S3.Quantum.Recovery.FlagPooling.PetzQubitFlagPoolingBasic.sourceRegistration
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -79,7 +79,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Recovery.PetzQubitFlagPoolingBasic
+    owner := `D5.S3.Quantum.Recovery.FlagPooling.PetzQubitFlagPoolingBasic
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -92,4 +92,4 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Quantum.Recovery.PetzQubitFlagPoolingBasic
+end Reg.D5.S3.Quantum.Recovery.FlagPooling.PetzQubitFlagPoolingBasic

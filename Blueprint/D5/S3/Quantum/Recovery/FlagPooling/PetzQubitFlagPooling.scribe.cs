@@ -1,11 +1,11 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Recovery;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Recovery.FlagPooling;
 
 internal sealed class PetzQubitFlagPoolingDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Quantum/Recovery/PetzQubitFlagPooling.";
-    private const string Basic = "D5/S3/Quantum/Recovery/PetzQubitFlagPoolingBasic.";
+    private const string Module = "D5/S3/Quantum/Recovery/FlagPooling/PetzQubitFlagPooling.";
+    private const string Basic = "D5/S3/Quantum/Recovery/FlagPooling/PetzQubitFlagPoolingBasic.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For a finite qubit flag group, exact pooling is equivalent to proportional blocks " +

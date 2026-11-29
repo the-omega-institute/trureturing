@@ -1,12 +1,12 @@
-/- GID: D5/S3/Quantum/Recovery/PetzQubitFlagPooling
+/- GID: D5/S3/Quantum/Recovery/FlagPooling/PetzQubitFlagPooling
    generality: G
-   mirror-B: D5/B/S3/Quantum/Recovery/PetzQubitFlagPooling
+   mirror-B: D5/B/S3/Quantum/Recovery/FlagPooling/PetzQubitFlagPooling
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Rigidity and quantitative norm bounds for actual positive-root qubit flag pooling. -/
 
-import D5.S3.Quantum.Recovery.PetzQubitFlagPoolingBasic
+import D5.S3.Quantum.Recovery.FlagPooling.PetzQubitFlagPoolingBasic
 import OmegaBuild.Commands
 
 /-! Rigidity and norm bounds for the actual qubit flag-pooling defect. -/

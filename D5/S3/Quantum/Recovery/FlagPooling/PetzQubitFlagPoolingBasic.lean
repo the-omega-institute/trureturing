@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Recovery/PetzQubitFlagPoolingBasic
+/- GID: D5/S3/Quantum/Recovery/FlagPooling/PetzQubitFlagPoolingBasic
    generality: G
-   mirror-B: D5/B/S3/Quantum/Recovery/PetzQubitFlagPoolingBasic
+   mirror-B: D5/B/S3/Quantum/Recovery/FlagPooling/PetzQubitFlagPoolingBasic
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
