@@ -86,8 +86,5 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-#print axioms source_registration
-#print axioms audit
-
 end
 end Reg.D5.S3.Arith.Divisors.DimitrovPairSumC2

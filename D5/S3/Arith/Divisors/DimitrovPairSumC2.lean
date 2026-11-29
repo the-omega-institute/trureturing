@@ -11,6 +11,7 @@ admission_basis: open-problem-resolution (#36149; candidate Proved)
 escape_witness: none
 proof_shape:
   claim: bind-only source definition; consumer: result.
+  paper_bound_eq_normalized: bind-only source port; consumer: result.
   result: bind-only; external endpoint: arXiv:2606.12484v1, Conjecture 2.
 Direct dependencies: DimitrovLowerBoundsC4C5.psi_ge,
 DimitrovLowerBoundsC4C5.sigma_ge_psi, DimitrovPsiSigmaSeparation.separation,
@@ -35,6 +36,30 @@ def claim : Prop := ∀ n : ℕ, 2 ≤ n → ∀ k : ℕ, 1 ≤ k →
     (5 * (n : ℝ) ^ k * ((n : ℝ) + 1) ^ k +
       2 * ((n : ℝ) + 1) ^ (2 * k) + 2 * (n : ℝ) ^ (2 * k)) /
     ((n : ℝ) ^ k * ((n : ℝ) + 1) ^ k)
+
+/-
+MODIFIED APACHE-2.0 SOURCE PORT of FrontierMathLean.paper_bound_eq_normalized
+from pro20541/dimitrov-conjectures-lean at 95809b59deefd8dfad81e398250aedd7e1aea3b3,
+FrontierMathLean/ThreeTermInequality.lean. Upstream development was directed by
+Michael Mazur, with substantive OpenAI Codex generation disclosed upstream.
+The port uses private visibility and the receiving module's namespace and imports.
+The complete license is docs/reports/licenses/dimitrov-LICENSE.txt.
+The pinned locator and retirement condition are in Library/ArithUnits/mazur2026reciprocal.md.
+-/
+/-- Algebraic conversion between the normalized bound used in the proof and
+the expanded rational expression used in Dimitrov's paper. -/
+private lemma paper_bound_eq_normalized
+    {u v : ℝ} (hu : 0 < u) (hv : 0 < v) (k : ℕ) :
+    (5 * (u * v) ^ k + 2 * v ^ (2 * k) + 2 * u ^ (2 * k)) /
+        (u * v) ^ k =
+      5 + 2 * ((v / u) ^ k + ((v / u) ^ k)⁻¹) := by
+  have hpowv : v ^ (2 * k) = (v ^ k) ^ 2 := by
+    rw [Nat.mul_comm 2 k, pow_mul]
+  have hpowu : u ^ (2 * k) = (u ^ k) ^ 2 := by
+    rw [Nat.mul_comm 2 k, pow_mul]
+  rw [hpowv, hpowu, mul_pow, div_pow]
+  field_simp [hu.ne', hv.ne']
+  ring
 
 /-- The full source reciprocal-product inequality for all n ≥ 2 and k ≥ 1. -/
 theorem result : claim := by
@@ -98,10 +123,7 @@ theorem result : claim := by
   calc
     _ ≥ 5 + 2 * (q ^ k + 1 / q ^ k) := hbound
     _ = _ := by
-      dsimp only [q]
-      simp only [div_pow, show 2 * k = k * 2 by omega, pow_mul]
-      have hnkp : 0 < (n : ℝ) ^ k := pow_pos hn0 k
-      have hnpkp : 0 < ((n : ℝ) + 1) ^ k := pow_pos (by positivity) k
-      field_simp [hnkp.ne', hnpkp.ne'] <;> ring
+      simpa only [q, mul_pow, one_div, mul_assoc] using
+        (paper_bound_eq_normalized hn0 (add_pos hn0 zero_lt_one) k).symm
 
 end D5.S3.Arith.Divisors.DimitrovPairSumC2

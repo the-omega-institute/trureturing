@@ -28,9 +28,10 @@ internal sealed class DimitrovPairSumC2Document : IScribeDocumentDefinition
                 + "0<X≤Y≤Z and q^k≤Z/Y, where X=x^k, Y=y^k and Z=z^k. "
                 + "Apply DimitrovLowerBoundsC4C5.ordered_reciprocal_bound to Z⁻¹, Y⁻¹, X⁻¹ "
                 + "with threshold q^k, since Y⁻¹/Z⁻¹=Z/Y. The reciprocal product is invariant under inversion "
-                + "and permutation. Exact field normalization of 5+2(q^k+1/q^k) gives the displayed bound. "
-                + "The ordered supplier specializes the earlier Apache-2.0 Lean source port by Michael Mazur, "
-                + "whose original declarations and attribution are documented in the Library note.",
+                + "and permutation. Apply the port of FrontierMathLean.paper_bound_eq_normalized at u=n, v=n+1 "
+                + "and the same k to obtain the displayed bound. Michael Mazur directed the upstream Lean development. "
+                + "This project adapted the upstream reciprocal-product inequality into the ordered supplier and "
+                + "ported the normalization lemma under Apache-2.0.",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Source, ReciprocalBoundSource))
         )));
 
