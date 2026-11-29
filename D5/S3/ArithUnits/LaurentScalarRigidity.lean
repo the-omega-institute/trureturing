@@ -1,6 +1,6 @@
-/- GID: D5/S3/Algebra/LaurentScalarRigidity
+/- GID: D5/S3/ArithUnits/LaurentScalarRigidity
    generality: G
-   mirror-B: D5/B/S3/Algebra/LaurentScalarRigidity
+   mirror-B: D5/B/S3/ArithUnits/LaurentScalarRigidity
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none

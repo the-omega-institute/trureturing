@@ -1,6 +1,6 @@
-/- GID: D5/S3/Algebra/LaurentBlockBasis
+/- GID: D5/S3/ArithUnits/LaurentBlockBasis
    generality: G
-   mirror-B: D5/B/S3/Algebra/LaurentBlockBasis
+   mirror-B: D5/B/S3/ArithUnits/LaurentBlockBasis
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none

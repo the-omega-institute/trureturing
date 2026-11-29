@@ -4,7 +4,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra;
 
 internal sealed class LaurentScalarRigidityDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Algebra/LaurentScalarRigidity.";
+    private const string Prefix = "D5/S3/ArithUnits/LaurentScalarRigidity.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Algebra/nhan2026infinitelowertriangular");
 

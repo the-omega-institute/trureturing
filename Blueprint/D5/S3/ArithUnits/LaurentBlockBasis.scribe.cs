@@ -4,7 +4,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra;
 
 internal sealed class LaurentBlockBasisDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Algebra/LaurentBlockBasis.";
+    private const string Prefix = "D5/S3/ArithUnits/LaurentBlockBasis.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Algebra/nhan2026infinitelowertriangular");
 

@@ -1,6 +1,6 @@
-/- GID: D5/S3/Algebra/SmallFieldTriangularReversibility
+/- GID: D5/S3/ArithUnits/SmallFieldTriangularReversibility
    generality: I
-   mirror-B: D5/B/S3/Algebra/SmallFieldTriangularReversibility
+   mirror-B: D5/B/S3/ArithUnits/SmallFieldTriangularReversibility
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Algebra.Polynomial.Laurent]
    utility: none
@@ -8,8 +8,8 @@
 
 module
 
-public import D5.S3.Algebra.LaurentScalarRigidity
-public import D5.S3.Algebra.LaurentBlockBasis
+public import D5.S3.ArithUnits.LaurentScalarRigidity
+public import D5.S3.ArithUnits.LaurentBlockBasis
 public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic

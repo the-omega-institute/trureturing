@@ -5,7 +5,7 @@ doi: 10.48550/arxiv.2611.31887
 url: https://arxiv.org/abs/2611.31887v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Algebra/SmallFieldTriangularReversibility.result
+  - D5/S3/ArithUnits/SmallFieldTriangularReversibility.result
 ---
 
 # Nhan’s two small-field triangular reversibility cases
@@ -34,13 +34,13 @@ A failure of lower triangularity, the unit diagonal of A, the simultaneous six-i
 
 ## Evidence
 
-The Lean conclusion asserts the two cases on finitely supported coordinate sequences, including both lower triangular conditions, unit diagonal, six-periodicity, conjugacy, and the exclusion of products of any two involutions in the full group. [Lean module](../D5/S3/Algebra/SmallFieldTriangularReversibility.lean) · [Blueprint](../Blueprint/D5/S3/Algebra/SmallFieldTriangularReversibility.md)
+The Lean conclusion asserts the two cases on finitely supported coordinate sequences, including both lower triangular conditions, unit diagonal, six-periodicity, conjugacy, and the exclusion of products of any two involutions in the full group. [Lean module](../D5/S3/ArithUnits/SmallFieldTriangularReversibility.lean) · [Blueprint](../Blueprint/D5/S3/ArithUnits/SmallFieldTriangularReversibility.md)
 
 ## Triage
 
 ### What the settlement shows
 
-- **Proved.** The two small-field existence cases admit period six. The full-group obstruction uses the quartic commutation relation together with the odd determinant exponent of multiplication by t. See `D5/S3/Algebra/SmallFieldTriangularReversibility.result`.
+- **Proved.** The two small-field existence cases admit period six. The full-group obstruction uses the quartic commutation relation together with the odd determinant exponent of multiplication by t. See `D5/S3/ArithUnits/SmallFieldTriangularReversibility.result`.
 - **Open.** The two four-periodic cases and optimal period remain open in this dossier.
 
 ## ASSUMED-UNVERIFIED
