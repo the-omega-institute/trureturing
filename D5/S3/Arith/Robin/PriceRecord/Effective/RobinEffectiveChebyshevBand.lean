@@ -271,7 +271,9 @@ theorem neededReserve_lt_normalizedPrimeBand_of_sqrt_ge {z : ℝ} (hz : 10000 �
     refine (show 0 ≤ (49/100 : ℝ) * (1 / (p : ℝ)^2) by positivity).trans
       (primeBandWeight_lower (p := p) ?_)
     linarith [(hdata hp).2.1]
-  have hD : 0 ≤ D z := by unfold D; exact mul_nonneg (Real.sqrt_nonneg _) (Real.log_nonneg (by linarith))
+  have hD : 0 ≤ D z := by
+    unfold D
+    exact mul_nonneg (Real.sqrt_nonneg _) (Real.log_nonneg (by linarith))
   unfold normalizedPrimeBand
   exact (reserve_lt_large hlarge).trans_le (hcert.trans
     (mul_le_mul (scale_lower hz0 ha) hsum hsum0 hD))

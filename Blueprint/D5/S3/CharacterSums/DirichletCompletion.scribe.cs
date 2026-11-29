@@ -8,7 +8,7 @@ internal sealed class DirichletCompletionDocument : IScribeDocumentDefinition
         "Orders of zeros of nonprincipal Dirichlet completions.",
         H("Analytic multiplicity"),
         Blocks(
-            Describe.Lean(DescribeId.Create("finite-zero-order"),
+            Describe.Lean(DescribeId.Create("positive-zero-multiplicity"),
                 DeclarationHandle.Create(
                     "D5/S3/CharacterSums/DirichletCompletion.completion_zero_order"),
                 H("Positive zero multiplicity"),

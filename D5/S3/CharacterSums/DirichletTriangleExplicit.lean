@@ -21,7 +21,6 @@ open MeasureTheory Set Filter Complex
 open scoped Topology BigOperators FourierTransform
 open D5.S3.CharacterSums.DirichletCompletion
 open D5.S3.CharacterSums.DirichletTrivialZeros
-open D5.S3.CharacterSums.DirichletZeroBounds
 open D5.S3.Analytic.Resolvent.EntireLogDerivDifference
 
 namespace D5.S3.CharacterSums.DirichletTriangleExplicit

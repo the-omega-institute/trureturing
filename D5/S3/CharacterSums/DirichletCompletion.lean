@@ -4,9 +4,9 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Modulus-normalized Dirichlet completions satisfy symmetry and global growth bounds. -/
+   digest: Zeros of nonprincipal Dirichlet completions have positive analytic multiplicity. -/
 
-import D5.S3.CharacterSums.DirichletZeroBounds
+import D5.S3.CharacterSums.DirichletTrivialZeros
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -6,7 +6,7 @@
    utility: none
    digest: Finite-height exclusion controls triangular Dirichlet character sums. -/
 
-import D5.S3.CharacterSums.DirichletCompletion
+import D5.S3.CharacterSums.DirichletZeroBounds
 import D5.S3.CharacterSums.DirichletTriangleExplicit
 import D5.S3.Analytic.Resolvent.PoissonKernelTail
 import D5.S3.Arith.Robin.PriceRecord.Effective.RobinEffectiveChebyshevBand

@@ -1,10 +1,10 @@
 /- GID: D5/S3/Weil/Mertens/IntegratedExplicit/TriangleRampZeta
    generality: I
    mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/TriangleRampZeta
-   mirror-E: none(waiver:conditional-rh-consumer)
+   mirror-E: none(waiver:principal-character-identity)
    anchors: []
    utility: none
-   digest: The actual von Mangoldt sum with triangular weight under RH. -/
+   digest: The principal character sum equals the strict triangular Mangoldt sum. -/
 
 import D5.S3.Arith.PrimitiveRoot.CharacterSieve
 

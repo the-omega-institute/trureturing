@@ -142,7 +142,8 @@ def family : Registration arena (type_of% @U_weighted_split) where
   dependence := dependence
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@U_weighted_split) (Realization signature) Unit Unit where
-  unitName := (`D5.S3.Weil.Mertens.IntegratedExplicit.U_weighted_split).str
+  unitName := ((`D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace).str
+    "U_weighted_split").str
     "__information_unit"
   realizationName :=
     `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace.WeightedSplit.family
