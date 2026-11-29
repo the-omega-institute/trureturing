@@ -26,6 +26,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/DecayRamsey/Superexponential.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/DecayRamsey/Superexponential.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/di-braccio-et-al-2026-decay-ramsey-superexponential` (proved) by `D5/S3/Combinatorics/Graph/DecayRamsey/Superexponential.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"di-braccio-et-al-2026-decay-ramsey-superexponential","declaration_gid":"D5/S3/Combinatorics/Graph/DecayRamsey/Superexponential.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Francesco Di Braccio; Simon Griffiths; Pedram Noohi; Leo Versteegen (2026). *Decay-Ramsey Sequences*. DOI: [10.48550/arXiv.2610.20577](https://doi.org/10.48550/arXiv.2610.20577). URL: <https://arxiv.org/abs/2610.20577v1>.
