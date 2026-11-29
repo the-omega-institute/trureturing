@@ -7,6 +7,8 @@ doi: null
 url: https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026trianglefreedualblocks.md
 claim: Every rank-six facet-dual block of a triangulated PL four-ball admits relative extension of any entering-facet colouring.
 strata_touched:
+  - D5/S3/Topology/StableCategory/ConeFacetGate
+  - D5/S3/Topology/StableCategory/AlternatingContactCocycle
   - D5/S3/Topology/StableCategory/LongLinkConeFold
   - D5/S3/Topology/StableCategory/MarkCofaceNerve
   - D5/S3/Topology/StableCategory/SharedEdgeTripleCut
@@ -779,3 +781,237 @@ two vertices cannot cover the edges of a pentagon. Pruning
 the long ears returns the original ball, so category at every
 depth remains two. These constructions are paper proofs.
 [Strong collapses](https://arxiv.org/abs/0907.2954) · [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Alternating contacts at every ordinary subdivision depth
+
+Let a triangulated disk have four consecutive boundary arcs
+coloured alternately red and blue. Suppose each piece of a
+two-subcomplex cover contains both prescribed arcs of its
+colour. If the opposite arcs lie in distinct components of
+their receiving region, the two pieces cannot both map into
+the respective receiving regions while fixing the corners.
+The argument uses the four prescribed walks in the source
+pieces and the terminal maps. The obstruction applies
+after every ordinary barycentric subdivision of the disk.
+
+Here is an explicit mod-two cochain. Label the components of
+the red and blue pieces by Boolean functions a and b, with
+opposite arcs receiving opposite labels in their own piece.
+The corners then have labels 00, 01, 11, 10 in cyclic order.
+Write psi for the indicator of label 00. Put the edge weight
+equal to zero on red edges and to the sum of the two psi
+values on blue edges. Both definitions agree on the overlap
+because both labels are constant along every common edge.
+Every triangle lies in one piece, so the weight is closed.
+A vertex potential would be constant along each red arc and
+its sum with psi would be constant along each blue arc. The
+four successive arc equalities would make its value at the
+first corner equal to itself plus one. Thus the cochain is
+not exact. A disk has vanishing first cohomology with mod-two
+coefficients. The same cochain argument applies to arbitrary paths in
+the two pieces with these alternating contact labels.
+
+Lean proves one-step transfer of cochain exactness under
+ordinary subdivision. Read an old edge weight by summing the
+weights from its two singleton vertices to its edge vertex.
+For a simplex containing that edge, the sum instead uses
+the simplex vertex. The triangle relations make the two
+expressions equal. The old weight is therefore closed. If
+g is its potential, the new potential at a face S is g(u)
+plus the weight from the singleton u to S, for any u in S.
+The formula is independent of u, and the relation on each
+nested flag gives the prescribed weight. On a cone, the
+weight from its apex is already a potential. Induction gives
+exactness at every ordinary depth. The Lean cover obstruction
+now applies to the subdivision of any simplicial cone.
+
+For an application inside a four-ball, let I and J be
+three-edge paths with vertices a0 through a3 and b0 through
+b3. Take the join of I and J with the singleton c. Its nine
+facets are c+a_i+a_(i+1)+b_j+b_(j+1) for i,j from zero to
+two. Stack a tenth simplex w+a0+a1+b0+b1 along the boundary
+ridge without w. The four interior triangle centres are
+c+a_s+b_t for s,t in {1,2}. All vertices and edges are on
+the boundary, so the ball is 2-stacked. Its labelled overlap
+graph is a square and all its edges are labelled by ridges
+of the middle facet c+a1+a2+b1+b2.
+
+In the order complex of interior faces, the closed star of
+the middle facet is the cone on an octagon alternating the
+four triangle centres and the four incident ridges. Its
+complement after removal of the open star is an annulus
+with a pendant path from the stacking. Cut the annulus into
+four sectors along the flags from each triangle centre to
+the corresponding corner facet of the three-by-three join.
+The sectors meet the octagon in the four two-edge arcs.
+Give opposite sectors to the same region and assign the
+pendant path to the sector containing its endpoint. Deleting
+the dominated vertex w strongly collapses the ambient ball
+to the cone at c, so both old regions are ambient-categorical
+at every ordinary depth. The alternating-contact obstruction
+rules out terminal maps from a two-cover of the local disk
+that extends both prescribed boundary traces back into
+those old regions while fixing its four corners, even
+when intermediate maps can move throughout the whole
+ambient space. The placement of the sectors and the passage
+from lower sets to the two subcomplexes are paper proofs.
+Lean checks the cochain witness, the subdivision transfer
+and the resulting obstruction for subcomplex covers.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+Corner fixation alone permits a facewise cover at the first
+subdivision. The four corner stars are vertex-disjoint since
+no original face contains two of the four corners. One piece
+is their union, and the other is the complement on noncorner
+vertices together with the isolated corner vertices. The
+corner stars map to their centres. The noncorner part maps
+to a single corner while the four isolated corners are fixed.
+These are terminal maps into the receiving regions.
+
+## Relative folds across several shared facets
+
+A separator can be the union of a finite family of common
+facets. Let W be their joint vertex set. A nonempty child face
+on W that lies in none of the common facets contains an
+inclusion-minimal face with that same defect. If there are m
+common facets, choose a missing vertex from each. These
+vertices give a defective subset of size at most m. A
+minimum-cardinality defective subset is therefore of size at
+most m, and its size is at least two because every vertex of
+W lies in a common facet. If a vertex belongs to every common
+facet, removing it cannot change a defective face into a face
+of the interface. Thus the minimal obstructions avoid every
+common vertex. Lean checks the size bound and minimality.
+
+Mark these minimal missing faces when they occur in the child.
+An avoiding face of the child supported on W now lies in
+one of the common facets. If the child cone apex b is in W
+and belongs to no mark occurring in the child, adjoining b
+preserves avoidance. The trace of an avoiding face s is
+obtained by intersecting it with W and adjoining b. It is
+an avoiding face of both the old and the new complex.
+ConeFacetGate constructs the relative order fence fixing
+the old avoiding faces. The marks may have more than two
+vertices. For instance the three common facets in the join
+of an edge with a stellar subdivision of a triangle have
+a missing triple. Adding the original triangle joined to
+the edge produces that triple and preserves every pair in
+the shared vertex set. The resulting four-ball is the join
+of an edge with the boundary of a tetrahedron. Each of the
+three gluing ridges was a boundary ridge before the addition.
+
+### Cone groups with cyclic overlap
+
+Partition the link cycles in a dual block into connected
+groups so that the group quotient is a tree and each group
+has a common centre vertex. Several labelled overlap edges
+may connect a pair of adjacent groups. On either side of a
+tree cut the cycle union is connected. The common dual
+graph is connected by the cycle-space argument above.
+Its edges are exactly the distinct ridge labels that occur
+across the cut. Every common facet is incident to one of
+these edges, and each of the edges belongs to the two groups
+at the ends of the cut. The exact simplicial interface is
+therefore generated by these common facets. If q distinct
+ridges cross the cut, there are at most q+1 common facets.
+For one shared ridge the only possible minimal mark is the
+edge on its two tips.
+
+Root the group trees and the block-cut tree. Choose all
+minimal missing faces at the entering interfaces as marks.
+For every cone used in the peeling, including the root
+and every bridge block, choose an apex outside every
+global mark realized in that cone. For a nonroot cone
+the apex lies in every facet of its entering interface.
+Between blocks the interface is a full separating simplex.
+With one gate there are no local missing faces, and the
+same apex condition handles marks introduced elsewhere.
+The relative fences reverse the root-first attachment
+order and peel the avoiding region to the avoiding part
+of the root cone. If the common-cofacet nerve of
+the global set of marks folds to discrete representatives,
+MarkCofaceNerve gives a categorical lower two-cover at
+depth two. The nerve condition follows, for example, if
+no ambient facet contains two distinct marks. If every
+entering interface is induced on the shared vertices, the
+untrimmed relative folds give a strong collapse to the
+root cone. These consequences use the PL dual graph and
+connected support arguments at the paper level.
+
+### Bridge blocks and inherited marks
+
+Terminal bridges can be pruned before choosing marks. A
+terminal facet meets the retained complex along its shared
+ridge. Indeed, a face appearing on both sides has connected
+facet support, so it lies in the ridge. The vertex outside
+the ridge is dominated by any ridge vertex. This strong
+collapse preserves the covering number at each ordinary
+subdivision depth.
+
+An unpruned bridge can have a full-simplex interface and
+still obstruct the marked fold. Let e be a tetrahedron,
+and start with the four-ball \(b*\partial(c*e)\). Its five
+facets are \(P=b*e\) and \(O_i=\{b,c\}*(e\setminus\{i\})\)
+for the four vertices \(i\) of e. In the complete dual graph
+take three triangles through \(O_1\) spanning the cycle
+space on the \(O_i\) as one group. Take the three triangles
+\(PO_iO_{i+1}\) for \(i=1,2,3\) as the other. The latter's
+edge restrictions at P are the three independent incidence
+vectors of a path on the four \(O_i\), so the six triangles
+form a link-cycle basis. The shared facets are the \(O_i\),
+and the sole minimal mark is e. Both groups have apex b.
+
+Now attach \(d*e\), with d fresh, along the boundary ridge
+e of P. The possible apices of the new bridge block are
+exactly the vertices of e. Removing all cofaces of e leaves
+\((\{b,c\}*\partial e)\cup(d*\partial e)\). The two pieces
+are contractible and meet in \(\partial e\cong S^2\). The
+Mayer–Vietoris sequence gives \(\widetilde H_3\cong\mathbb Z\),
+which precludes a relative fold onto the avoiding root.
+The bridge in this example can be pruned before marking.
+
+### A cyclic cone group inside one dual block
+
+The earlier four-ball of category two with no two-cone
+cover has a final pentagonal link cycle with centre
+\(\{a,b,s\}\). One of its fresh link vertices r occurs
+in just the two facets \(\{a,b,s,r,x\}\) and
+\(\{a,b,s,r,y\}\). The tetrahedra
+\(\{a,b,r,x\}\) and \(\{a,b,r,y\}\) are boundary
+ridges. Take a triangulated planar disk D with three
+consecutive boundary vertices x,r,y, with xy a nonedge and
+all other vertices new. Attach the join of \(\{a,b\}\)
+with D along those two ridges. The path x,r,y is a boundary
+arc of D. Its join with the edge is a PL three-ball, and
+the exact intersection with the old ball is that join.
+Thus the attachment preserves the PL four-ball property.
+
+For the link cycles of the extension, augment D by the
+two triangles srx and sry along the boundary path. The
+vertex r becomes interior, with s still on the boundary.
+The cycles centred at \(\{a,b,v\}\) for interior
+vertices v of the augmented disk are indexed by the
+interior-vertex graph. Choose D as a triangulated square
+grid disk with a fresh annulus around its boundary, with
+r a vertex of the outer rim and x,y its two neighbours.
+Each triangle then contains at least one interior vertex
+of the augmented disk, and the interior graph is connected
+and contains the entire triangulated grid. Its cycles have
+unbounded rank. The added cycles, together with the old
+basis, form a basis because the two augmented parts of the
+dual graph share exactly the one old dual edge, and the
+cycle unions are connected. The group for this grid shares
+the apex edge \(\{a,b\}\) and attaches to the old
+cycles by a single labelled ridge.
+
+The common facets are the two displayed old facets.
+Their restriction on shared vertices is induced in the
+grid cone because xy is absent. All new vertices can be
+folded to a, which is in both common facets. Therefore
+the new four-ball has category two at every ordinary
+depth and still has no original cover by two cone
+subcomplexes, since the old facets are all retained.
+This gives one dual block with genuinely cyclic overlap
+of unbounded rank. The disk construction and the transfer
+to the exact geometry are paper proofs.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
