@@ -3138,8 +3138,6 @@ private theorem rawColumnTarget_injective (m : Multiplicities k) :
       omega
     simp [rawColumnTarget, hne, hnot] at he
 
-/-- Every projected native cover supplies its labelled edge in the same column.
-Distinct columns keep their own labels even when their reduced targets coincide. -/
 private noncomputable def weakCoverTargets (m : Multiplicities k) : Finset (Multiplicities k) :=
   (weakCoverColumns m).map ⟨rawColumnTarget m, rawColumnTarget_injective m⟩
 
@@ -3208,6 +3206,8 @@ private theorem pieri_of_polynomial {k : ℕ} (_hk : 0 < k) (m : Multiplicities 
   exact mul_left_cancel₀ (by exact_mod_cast Nat.factorial_ne_zero n) left
 
 
+/-- Every projected native cover supplies its labelled edge in the same column.
+Distinct columns keep their own labels even when their reduced targets coincide. -/
 private theorem labelledMove_of_mem_projectedColumns (m μ : Reduced k) (i : Fin k)
     (h : i ∈ projectedColumns m μ) :
     LabelledMove (reducedCycle m) (reducedCycle μ)

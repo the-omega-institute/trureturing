@@ -425,5 +425,55 @@ theorem det_crossRaisingRows {ι : Type*} {n : ℕ} (s : Fin n → Finset ι)
   intro a _
   simp [incomingPolynomial, eval_prod]
 
-end Omega.RaisingOperatorDeterminant
+private theorem det_sum_rows {n : ℕ} {κ : Fin n → Type*} (choices : ∀ a, Finset (κ a))
+    (v : ∀ a, κ a → Fin n → R) :
+    (Matrix.of fun a b => ∑ c ∈ choices a, v a c b).det =
+      ∑ C ∈ Fintype.piFinset choices, (Matrix.of fun a b => v a (C a) b).det := by
+  classical
+  rw [← Matrix.det_transpose (Matrix.of _), Matrix.det_apply']
+  have hC (C : ∀ a, κ a) :
+      (Matrix.of fun a b => v a (C a) b).det =
+        ∑ σ : Equiv.Perm (Fin n), (Equiv.Perm.sign σ : R) * ∏ a, v a (C a) (σ a) := by
+    rw [← Matrix.det_transpose (Matrix.of _), Matrix.det_apply']
+    rfl
+  simp only [hC, Matrix.transpose_apply, Matrix.of_apply]
+  simp_rw [Finset.prod_univ_sum, Finset.mul_sum]
+  exact Finset.sum_comm
 
+/-- The sum over independent cross-root selections of the shifted Jacobi–Trudi
+determinants, with each selection weighted by its sign and exterior shifts. -/
+theorem sum_det_crossRaisingRows {ι : Type*} {n : ℕ} (s : Fin n → Finset ι)
+    (x : ι → R) (y : ℕ → R) (h : ∀ a, (s a).card < n - a.val)
+    (f : ℤ → R) (w : ℤ) :
+    (∑ C ∈ Fintype.piFinset (fun a : Fin n => (s a).powerset ×ˢ (range a.val).powerset),
+      (∏ a : Fin n, ((-1 : R) ^ ((C a).1.card + (C a).2.card) *
+        (∏ u ∈ (C a).1, x u) * (∏ j ∈ (C a).2, y j))) *
+      (Matrix.of fun a b : Fin n => f (w + b.val -
+        ((a.val : ℤ) + (C a).1.card - (C a).2.card))).det) =
+      (∏ a : Fin n, ∏ u ∈ s a, (1 - x u * y a.val)) *
+        (Matrix.of fun a b : Fin n => f (w + b.val - a.val)).det := by
+  let choices (a : Fin n) := (s a).powerset ×ˢ (range a.val).powerset
+  let weight (c : Finset ι × Finset ℕ) : R :=
+    ((-1 : R) ^ (c.1.card + c.2.card) * (∏ u ∈ c.1, x u) * (∏ j ∈ c.2, y j))
+  let v (a : Fin n) (c : Finset ι × Finset ℕ) (b : Fin n) : R :=
+    f (w + b.val - ((a.val : ℤ) + c.1.card - c.2.card))
+  let M : Matrix (Fin n) (Fin n) R :=
+    Matrix.of fun a b => ∑ c ∈ choices a, weight c * v a c b
+  have hm : M.det = _ :=
+    (det_sum_rows choices (fun a c b => weight c * v a c b)).trans <| by
+      apply Finset.sum_congr rfl
+      intro C _
+      exact Matrix.det_mul_column (fun a => weight (C a)) (Matrix.of fun a b => v a (C a) b)
+  rw [← hm]
+  have hm' : M = Matrix.of (fun a b : Fin n =>
+      ∑ I ∈ (s a).powerset, ∑ O ∈ (range a.val).powerset,
+        ((-1 : R) ^ (I.card + O.card) * (∏ u ∈ I, x u) * (∏ j ∈ O, y j)) *
+          f (w + b.val - ((a.val : ℤ) + I.card - O.card))) := by
+    ext a b
+    change (∑ c ∈ choices a, weight c * v a c b) =
+      ∑ I ∈ (s a).powerset, ∑ O ∈ (range a.val).powerset, weight (I, O) * v a (I, O) b
+    simp only [choices, Finset.sum_product]
+  rw [hm']
+  exact det_crossRaisingRows s x y h f w
+
+end Omega.RaisingOperatorDeterminant
