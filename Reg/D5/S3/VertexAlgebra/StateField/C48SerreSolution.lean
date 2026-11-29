@@ -25,24 +25,26 @@ private def actual : Realization signature :=
 private def rejected : Realization signature :=
   realize signature (fun _ _ _ _ => False) (fun e => nomatch e)
 
-private abbrev arena (k : ℂ) (F : ℍ → ℂ) : Arena where
+private abbrev numeratorArena : Arena where
   signature := signature
-  Law R := R.readout () () (mlde k F) 0
+  Law R := R.readout () () (mlde 24 (numerator : ℍ → ℂ)) 0
 
-private def solutionFamily (k : ℂ) (F : ℍ → ℂ) (h : mlde k F = 0) :
-    Registration (arena k F) (mlde k F = 0) where
+private abbrev characterArena : Arena where
+  signature := signature
+  Law R := R.readout () () (mlde 0 character) 0
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  refine ⟨(), 0, 1, ?_⟩
+  intro hEq
+  exact (one_ne_zero : (1 : ℍ → ℂ) ≠ 0) (Eq.mp (congrFun hEq 0) rfl)
+
+def numeratorFamily : Registration numeratorArena (type_of% numerator_solves_mlde) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨h, rejected, id⟩
+  variation := ⟨numerator_solves_mlde, rejected, id⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ actual rejected id
-  dependence := by
-    intro role
-    refine ⟨(), 0, 1, ?_⟩
-    intro hEq
-    exact (one_ne_zero : (1 : ℍ → ℂ) ≠ 0) (Eq.mp (congrFun hEq 0) rfl)
-
-def numeratorFamily : Registration (arena 24 (numerator : ℍ → ℂ)) (type_of% numerator_solves_mlde) :=
-  solutionFamily 24 (numerator : ℍ → ℂ) numerator_solves_mlde
+  dependence := dependence
 
 def numeratorAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     numerator_solves_mlde (Realization signature) Unit Unit where
@@ -51,11 +53,11 @@ def numeratorAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realizationName := `Reg.D5.S3.VertexAlgebra.StateField.C48SerreSolution.numeratorFamily
   realizationSource := none
   generated := false
-  arena := .source ⟨arena 24 (numerator : ℍ → ℂ)⟩
-  objectArena := .source ⟨arena 24 (numerator : ℍ → ℂ)⟩
+  arena := .source ⟨numeratorArena⟩
+  objectArena := .source ⟨numeratorArena⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source (arena 24 (numerator : ℍ → ℂ)) ⟨numeratorFamily⟩
+  realization := .source numeratorArena ⟨numeratorFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature (fun _ _ x y => x = y) (fun e => nomatch e))
@@ -77,8 +79,12 @@ def numeratorAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
-def characterFamily : Registration (arena 0 character) (type_of% character_solves_mlde) :=
-  solutionFamily 0 character character_solves_mlde
+def characterFamily : Registration characterArena (type_of% character_solves_mlde) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨character_solves_mlde, rejected, id⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ actual rejected id
+  dependence := dependence
 
 def characterAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     character_solves_mlde (Realization signature) Unit Unit where
@@ -86,11 +92,11 @@ def characterAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realizationName := `Reg.D5.S3.VertexAlgebra.StateField.C48SerreSolution.characterFamily
   realizationSource := none
   generated := false
-  arena := .source ⟨arena 0 character⟩
-  objectArena := .source ⟨arena 0 character⟩
+  arena := .source ⟨characterArena⟩
+  objectArena := .source ⟨characterArena⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source (arena 0 character) ⟨characterFamily⟩
+  realization := .source characterArena ⟨characterFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature (fun _ _ x y => x = y) (fun e => nomatch e))
