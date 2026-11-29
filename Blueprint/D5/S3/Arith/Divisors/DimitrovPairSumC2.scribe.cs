@@ -32,14 +32,15 @@ internal sealed class DimitrovPairSumC2Document : IScribeDocumentDefinition
                 + "and the same k to obtain the displayed bound. Michael Mazur directed the upstream Lean development. "
                 + "This project adapted the upstream reciprocal-product inequality into the ordered supplier and "
                 + "ported the normalization lemma under Apache-2.0.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source, ReciprocalBoundSource))
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source, ReciprocalBoundSource),
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create("dimitrov-2606-12484-conjecture-2"), ResolutionKind.Proved))
         )));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
-        DescribeRole role, AssessedProvenance provenance) =>
+        DescribeRole role, AssessedProvenance provenance, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("dimitrov-c2-" + name),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromAuthor(Disp(formula)),
-            provenance, Blocks(Paragraph(Text(prose))), role);
+            provenance, Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula ClaimBody()
     {
