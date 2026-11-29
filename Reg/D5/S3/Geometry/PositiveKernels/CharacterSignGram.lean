@@ -40,19 +40,14 @@ private theorem sign_sub.{g} (x y : TestGroup.{g}) : sign (x - y) = sign x * sig
     (if b = 0 then 1 else -1) * (if d = 0 then 1 else -1)
   fin_cases b <;> fin_cases d <;> decide +kernel
 
-private theorem sign_sq.{g} (x : TestGroup.{g}) : sign x ^ 2 = 1 := by
-  unfold sign
-  split <;> norm_num
-
-private theorem joint.{g} (x : TestGroup.{g}) (hp : phase x = 1) (hs : sign x = 1) :
-    x = 0 := by
+private theorem joint.{g} (x : TestGroup.{g}) (hp : (phase x).val.re = 1)
+    (hs : sign x = 1) : x = 0 := by
   rcases x with ⟨a, b⟩
-  change (if a = 0 then 1 else -1 : unitary (Plane 1)) = 1 at hp
-  change (if b = 0 then 1 else -1 : ℚ) = 1 at hs
+  change (if b = 0 then (1 : ℚ) else -1) = 1 at hs
   have ha : a = 0 := by
     by_contra h
-    rw [ite_eq_right h] at hp
-    exact (by decide +kernel : (-1 : unitary (Plane 1)) ≠ 1) hp
+    have hne : ((-1 : unitary (Plane 1)).val.re : ℚ) ≠ 1 := by decide +kernel
+    exact hne (by simpa only [phase, ite_eq_right h] using hp)
   have hb : b = 0 := by
     by_contra h
     rw [ite_eq_right h] at hs
@@ -64,7 +59,7 @@ private theorem joint.{g} (x : TestGroup.{g}) (hp : phase x = 1) (hs : sign x = 
 namespace ZeroLocus
 
 private abbrev Params.{g} :=
-  Σ G : Type g, Σ _ : AddGroup G, Σ q : ℚ, Σ _ : ℚ, Σ _ : (G → unitary (Plane q)),
+  Σ G : Type g, Σ _ : Sub G, Σ q : ℚ, Σ _ : ℚ, Σ _ : (G → unitary (Plane q)),
     Σ _ : (G → ℚ), G
 
 private abbrev signature.{g} : Signature :=
@@ -82,35 +77,30 @@ private def phaseOnly.{g} : Realization signature.{g} :=
 
 private abbrev arena.{g} : Arena where
   signature := signature.{g}
-  Law R := ∀ {G : Type g} [group : AddGroup G] {q w : ℚ}
+  Law R := ∀ {G : Type g} [sub : Sub G] {q w : ℚ}
       {χ : G → unitary (Plane q)} {σ : G → ℚ},
-    0 < q → 0 < w → w ≤ 1 → (∀ x, σ x ^ 2 = 1) → ∀ x y,
-      R.readout () ⟨G, group, q, w, χ, σ, x⟩ y = 0 ↔
-        χ (x - y) = -1 ∧ (w = 1 ∨ σ (x - y) = -1)
+    0 ≤ w → w ≤ 1 → ∀ x y,
+      (0 < w → -1 ≤ (χ (x - y)).val.re) → (w < 1 → -1 ≤ σ (x - y)) →
+      (R.readout () ⟨G, sub, q, w, χ, σ, x⟩ y = 0 ↔
+        (0 < w → (χ (x - y)).val.re = -1) ∧ (w < 1 → σ (x - y) = -1))
 
 private theorem phaseOnly_fails.{g} : ¬ arena.{g}.Law phaseOnly.{g} := by
   intro law
   let axis : TestGroup.{g} := ⟨(1, 0)⟩
-  have hz : kernel phase sign 1 axis 0 = 0 :=
-    (kernel_eq_zero_iff (by norm_num) (by norm_num) (by norm_num) sign_sq axis 0).2
-      ⟨by decide +kernel, Or.inl rfl⟩
-  have h := (law (χ := phase) (σ := sign) (w := 1 / 2) (by norm_num) (by norm_num)
-    (by norm_num) sign_sq axis 0).1 hz
+  have hz : kernel phase sign 1 axis 0 = 0 := by decide +kernel
+  have h := (law (χ := phase) (σ := sign) (w := 0) le_rfl zero_le_one axis 0
+    (fun hw => (lt_irrefl _ hw).elim) (fun _ => by decide +kernel)).1 hz
   have hs : sign (axis - 0) = 1 := by decide +kernel
-  rw [hs] at h
-  norm_num at h
+  have ha := h.2 zero_lt_one
+  rw [hs] at ha
+  norm_num at ha
 
 private theorem dependence.{g} : ObservationalDependence signature.{g} actual.{g} := by
   intro _
   let both : TestGroup.{g} := ⟨(1, 1)⟩
   refine ⟨⟨TestGroup.{g}, inferInstance, 1, 1 / 2, phase, sign, both⟩, 0, both, ?_⟩
   change kernel phase sign (1 / 2) both 0 ≠ kernel phase sign (1 / 2) both both
-  have hz : kernel phase sign (1 / 2) both 0 = 0 :=
-    (kernel_eq_zero_iff (by norm_num) (by norm_num) (by norm_num) sign_sq both 0).2
-      ⟨by decide +kernel, Or.inr (by decide +kernel)⟩
-  have hd : kernel phase sign (1 / 2) both both = 1 := by decide +kernel
-  rw [hz, hd]
-  norm_num
+  decide +kernel
 
 private def family.{g} : Registration arena.{g} (type_of% @kernel_eq_zero_iff.{g}) where
   actual := actual.{g}
@@ -141,11 +131,11 @@ def audit.{g} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.PositiveKernels.CharacterSignGram
     definition := none
-    coordinates := #[0, 2, 3, 4, 5, 10]
+    coordinates := #[0, 2, 3, 4, 5, 8]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "fn", "arg", "fn", "arg"]
-      stateBinder := 11
+      stateBinder := 9
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -172,21 +162,24 @@ private abbrev arena.{g} : Arena where
   signature := signature.{g}
   Law R := ∀ {G : Type g} [AddGroup G] {q w : ℚ}
       {χ : G → unitary (Plane q)} {σ : G → ℚ},
-    (∀ x y, χ (x - y) = χ x / χ y) →
-    (∀ x y, σ (x - y) = σ x * σ y) →
-    (∀ x, σ x ^ 2 = 1) → 0 < q → 0 < w → w ≤ 1 →
-    (IsGramKernel 4 (kernel χ σ w) ↔
-      ∀ x, χ x = 1 → (w = 1 ∨ R.readout () ⟨G, σ⟩ x = 1) → x = 0)
+    0 ≤ w → w ≤ 1 → (0 < w → 0 ≤ q) →
+    (0 < w → ∀ x y, χ (x - y) = χ x / χ y) →
+    (w < 1 → ∀ x y, σ (x - y) = σ x * σ y) →
+    (IsGramKernel 4 (kernel χ σ w) ↔ (w < 1 → σ 0 = 1) ∧
+      ∀ x, (0 < w → (χ x).val.re = 1) → (w < 1 → R.readout () ⟨G, σ⟩ x = 1) → x = 0)
 
 private theorem ignoreSign_fails.{g} : ¬ arena.{g}.Law ignoreSign.{g} := by
   intro law
+  have hw₀ : (0 : ℚ) ≤ 1 / 2 := by norm_num
+  have hw₁ : (1 / 2 : ℚ) ≤ 1 := by norm_num
+  have hq : (0 : ℚ) < 1 / 2 → (0 : ℚ) ≤ 1 := fun _ => zero_le_one
   have certificate : IsGramKernel 4 (kernel phase.{g} sign (1 / 2)) :=
-    (isGramKernel_iff phase_sub sign_sub sign_sq (by norm_num) (by norm_num) (by norm_num)).2
-      (fun x hp hs => joint x hp (hs.resolve_left (by norm_num)))
+    (isGramKernel_iff hw₀ hw₁ hq (fun _ => phase_sub) (fun _ => sign_sub)).2
+      ⟨fun _ => rfl, fun x hp hs => joint x (hp (by norm_num)) (hs (by norm_num))⟩
   let axis : TestGroup.{g} := ⟨(0, 1)⟩
-  have h := (law (χ := phase) (σ := sign) (w := 1 / 2) phase_sub sign_sub sign_sq
-    (by norm_num) (by norm_num) (by norm_num)).1 certificate axis (by decide +kernel) (Or.inr rfl)
-  exact (by decide +kernel : axis ≠ 0) h
+  have h := (law (χ := phase) (σ := sign) hw₀ hw₁ hq
+    (fun _ => phase_sub) (fun _ => sign_sub)).1 certificate
+  exact (by decide +kernel : axis ≠ 0) (h.2 axis (fun _ => rfl) (fun _ => rfl))
 
 private theorem dependence.{g} : ObservationalDependence signature.{g} actual.{g} := by
   intro _
@@ -226,8 +219,8 @@ def audit.{g} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0, 5]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "arg", "body", "body", "domain", "arg", "fn", "arg"]
-      stateBinder := 12
+        "body", "arg", "arg", "body", "body", "domain", "body", "fn", "arg"]
+      stateBinder := 11
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -256,42 +249,42 @@ noncomputable section
 
 -- The carrier and its finite index type have independent universes.
 set_option linter.checkUnivs false in
-private abbrev Params.{g,i} := Σ G : Type g, Σ _ : AddGroup G, Σ q : ℚ, Σ _ : ℚ,
-  Σ _ : (G → unitary (Plane q)), Σ _ : (G → ℚ), Σ ι : Type i, Fintype ι
+private abbrev Params.{g,i} := Σ G : Type g, Σ ι : Type i, Σ _ : Sub G, Σ _ : Fintype ι,
+  Σ q : ℚ, Σ _ : ℚ, Σ _ : (G → unitary (Plane q)), G → ℚ
 
 set_option linter.checkUnivs false in
 private abbrev signature.{g,i} : Signature :=
   Reg.Support.UniverseSingleReadout.signature Params.{g,i}
-    (fun p => p.2.2.2.2.2.2.1 → p.1) (fun _ => ℕ)
+    (fun p => p.2.1 → p.1) (fun _ => ℕ)
 
 private def actual.{g,i} : Realization signature.{g,i} :=
-  realize signature (fun _ ⟨_, group, _, w, χ, σ, _, finite⟩ v =>
+  realize signature (fun _ ⟨_, _, group, finite, _, w, χ, σ⟩ v =>
     letI := group
     letI := finite
     (Matrix.of fun j k => (kernel χ σ w (v j) (v k) : ℝ)).rank) (fun a => nomatch a)
 
 private def sampleCount.{g,i} : Realization signature.{g,i} :=
-  realize signature (fun _ ⟨_, _, _, _, _, _, ι, finite⟩ _ =>
+  realize signature (fun _ ⟨_, ι, _, finite, _, _, _, _⟩ _ =>
     @Fintype.card ι finite) (fun a => nomatch a)
 
 set_option linter.checkUnivs false in
 private abbrev arena.{g,i} : Arena where
   signature := signature.{g,i}
-  Law R := ∀ {G : Type g} [AddGroup G] {q w : ℚ}
-      {χ : G → unitary (Plane q)} {σ : G → ℚ}
-      (_hχ : ∀ x y, χ (x - y) = χ x / χ y)
-      (_hσ : ∀ x y, σ (x - y) = σ x * σ y)
-      (_hq : 0 ≤ q) (_hw : 0 ≤ w) (_hw₁ : w ≤ 1)
-      {ι : Type i} [f : Fintype ι] (v : ι → G),
+  Law R := ∀ {G : Type g} {ι : Type i} [sub : Sub G] [f : Fintype ι]
+      {q w : ℚ} {χ : G → unitary (Plane q)} {σ : G → ℚ} (v : ι → G),
+    (w ≠ 0 → ∀ i j, (χ (v i - v j)).val.re = (χ (v i) / χ (v j)).val.re) →
+    (w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j)) →
+    (∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) →
     let M := Matrix.of fun j k => (kernel χ σ w (v j) (v k) : ℝ)
-    M.PosSemidef ∧ R.readout () ⟨G, inferInstance, q, w, χ, σ, ι, f⟩ v ≤ 4
+    M.PosSemidef ∧ R.readout () ⟨G, ι, sub, f, q, w, χ, σ⟩ v ≤ 4
 
 private theorem sampleCount_fails.{g,i} : ¬ arena.{g,i}.Law sampleCount := by
   intro law
-  let χ : ULift.{g} ℤ → unitary (Plane 0) := fun _ => 1
+  let χ : ULift.{g} ℤ → unitary (Plane 0) := fun _ => -1
   let σ : ULift.{g} ℤ → ℚ := fun _ => 1
-  have h := law (χ := χ) (σ := σ) (w := 0) (by simp [χ]) (by simp [σ])
-    le_rfl le_rfl zero_le_one (fun _ : ULift.{i} (Fin 5) => 0)
+  let v : ULift.{i} (Fin 5) → ULift.{g} ℤ := fun _ => 0
+  have h := law (χ := χ) (σ := σ) (w := 0) v (fun hw => (hw rfl).elim)
+    (by simp [σ]) (fun k _ => by fin_cases k <;> norm_num [featureWeights, Matrix.cons_val])
   have hcount : Fintype.card (ULift.{i} (Fin 5)) ≤ 4 := h.2
   have impossible : 5 ≤ 4 := by simpa only [Fintype.card_ulift, Fintype.card_fin] using hcount
   exact (by decide : ¬ 5 ≤ 4) impossible
@@ -307,7 +300,7 @@ private theorem dependence.{g,i} : ObservationalDependence signature.{g,i} actua
   let distinctPoints : I → G := fun k => if k.down = 0 then 0 else 1
   let gram (v : I → G) : Matrix I I ℝ :=
     Matrix.of fun j k => (kernel χ σ 0 (v j) (v k) : ℝ)
-  refine ⟨⟨G, inferInstance, 0, 0, χ, σ, I, inferInstance⟩, repeatPoint, distinctPoints, ?_⟩
+  refine ⟨⟨G, I, inferInstance, inferInstance, 0, 0, χ, σ⟩, repeatPoint, distinctPoints, ?_⟩
   change (gram repeatPoint).rank ≠ (gram distinctPoints).rank
   have hrepeat : gram repeatPoint = Matrix.vecMulVec (fun _ => 1) (fun _ => 1) := by
     ext a b
@@ -350,11 +343,11 @@ def audit.{g,i} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.PositiveKernels.CharacterSignGram
     definition := none
-    coordinates := #[0, 2, 3, 4, 5, 11]
+    coordinates := #[0, 1, 4, 5, 6, 7]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "arg", "fn", "arg"]
-      stateBinder := 13
+        "body", "body", "body", "arg", "fn", "arg"]
+      stateBinder := 8
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -407,10 +400,11 @@ private def activeIndexCount.{g,i} : Realization signature.{g,i} :=
 set_option linter.checkUnivs false in
 private abbrev arena.{g,i} : Arena where
   signature := signature.{g,i}
-  Law R := ∀ {G : Type g} {ι : Type i} [AddGroup G] [Fintype ι]
-    {q w : ℚ} {χ : G → unitary (Plane q)} {σ : G → ℚ},
-    (∀ x y, χ (x - y) = χ x / χ y) → (∀ x y, σ (x - y) = σ x * σ y) →
-    0 ≤ q → 0 ≤ w → w ≤ 1 → ∀ v : ι → G,
+  Law R := ∀ {G : Type g} {ι : Type i} [Sub G] [Fintype ι]
+      {q w : ℚ} {χ : G → unitary (Plane q)} {σ : G → ℚ} (v : ι → G),
+    (w ≠ 0 → ∀ i j, (χ (v i - v j)).val.re = (χ (v i) / χ (v j)).val.re) →
+    (w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j)) →
+    (∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) →
     (Matrix.of fun j k => (kernel χ σ w (v j) (v k) : ℝ)).rank =
       R.readout () ⟨G, ι, q, w, χ, σ⟩ v
 
@@ -418,8 +412,8 @@ private abbrev phase.{g} : ULift.{g} (ZMod 2) → unitary (Plane 3) := fun _ => 
 
 private def parity.{g} (x : ULift.{g} (ZMod 2)) : ℚ := if x.down = 0 then 1 else -1
 
-private theorem phase_sub.{g} (x y : ULift.{g} (ZMod 2)) :
-    phase (x - y) = phase x / phase y := by simp [phase]
+private theorem weights_nonneg (k : Fin 4) : 0 ≤ featureWeights 3 0 k := by
+  fin_cases k <;> norm_num [featureWeights, Matrix.cons_val]
 
 private theorem parity_sub.{g} (x y : ULift.{g} (ZMod 2)) :
     parity (x - y) = parity x * parity y := by
@@ -482,8 +476,8 @@ private theorem repeat_active_count.{g,i} :
 
 private theorem count_fails.{g,i} : ¬ arena.{g,i}.Law activeIndexCount := by
   intro law
-  have bad := law phase_sub parity_sub (by norm_num : (0 : ℚ) ≤ 3) le_rfl zero_le_one
-    repeatPoint.{g,i}
+  have bad := law (χ := phase) (σ := parity) (w := 0) repeatPoint.{g,i}
+    (fun hw => (hw rfl).elim) (fun _ i j => parity_sub _ _) (fun k _ => weights_nonneg k)
   change (gram repeatPoint.{g,i}).rank =
     activeIndexCount.{g,i}.readout ()
       ⟨ULift.{g} (ZMod 2), ULift.{i} (Fin 2), 3, 0, phase, parity⟩ repeatPoint at bad
@@ -497,7 +491,8 @@ private theorem dependence.{g,i} : ObservationalDependence signature.{g,i} actua
   have exactRank (v : ULift.{i} (Fin 2) → ULift.{g} (ZMod 2)) :
       (gram v).rank = actual.{g,i}.readout ()
         ⟨ULift.{g} (ZMod 2), ULift.{i} (Fin 2), 3, 0, phase, parity⟩ v :=
-    rank_eq_finrank_activeFeatures phase_sub parity_sub (by norm_num) le_rfl zero_le_one v
+    rank_eq_finrank_activeFeatures v (fun hw => (hw rfl).elim)
+      (fun _ i j => parity_sub (v i) (v j)) (fun k _ => weights_nonneg k)
   rw [← exactRank repeatPoint, ← exactRank distinctPoints, repeat_rank, distinct_rank]
   exact (by decide : (1 : ℕ) ≠ 2)
 
@@ -509,7 +504,7 @@ private def family.{g,i} : Registration arena.{g,i}
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ count_fails
   dependence := dependence
 
-private def audit.{g,i} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+def audit.{g,i} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@rank_eq_finrank_activeFeatures.{g,i}) (Realization signature.{g,i}) Unit Unit where
   unitName :=
     `Reg.D5.S3.Geometry.PositiveKernels.CharacterSignGram.CharacterGramExactRegistration.unit
@@ -534,8 +529,8 @@ private def audit.{g,i} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
     coordinates := #[0, 1, 4, 5, 6, 7]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 13
+        "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 8
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
