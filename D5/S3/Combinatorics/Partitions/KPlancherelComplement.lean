@@ -931,9 +931,8 @@ private theorem sourceCoefficient_rectangle (i : Fin k) :
       (∏ a : Fin (k - i.val), ((i.val + 1 + a.val).factorial : ℚ)⁻¹) *
         (∏ a : Fin (k - i.val), ∏ b ∈ Finset.Ioi a, ((b.val : ℚ) - a.val)) := by
   have h := rectangle_raising_sum_eq_det i reciprocalFactorial
-  convert h.trans
+  exact h.trans
     (Omega.RaisingOperatorDeterminant.reciprocalFactorial_det (k - i.val) (i.val + 1))
-    using 1 <;> simp [Nat.cast_add]
 
 private theorem sourceCoefficient_rectangle_pos (i : Fin k) :
     0 < sourceCoefficient (rectangle i) := by
@@ -3636,7 +3635,8 @@ private theorem real_stationary_of_source_identities (hk : 0 < k)
         sourceCoefficient (liftReduced r) * sourceCoefficient (rectangle i) := by
     apply rectangleProduct_of_polynomial
     by_cases hi : i.val + 1 < k
-    · rw [sourcePolynomial_rectangle]
+    · dsimp only
+      rw [sourcePolynomial_rectangle]
       exact rectanglePolynomial r i hi
     · cases k with
       | zero => exact Fin.elim0 i
