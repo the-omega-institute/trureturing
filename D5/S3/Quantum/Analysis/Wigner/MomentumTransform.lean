@@ -26,6 +26,32 @@ namespace D5.S3.Quantum.Analysis.Wigner
 
 private def atCenter (q u : ℝ) : ℝ × ℝ := (q - u / 2, q + u / 2)
 
+/-- Restriction to a line of fixed center is Schwartz in the relative coordinate. -/
+theorem relative_section_schwartz (K : 𝓢(ℝ × ℝ, ℂ)) (q : ℝ) :
+    ∃ S : 𝓢(ℝ, ℂ), ∀ u, S u = K (q - u / 2, q + u / 2) := by
+  let L : ℝ →L[ℝ] ℝ × ℝ := ((-(1 / 2 : ℝ)) • ContinuousLinearMap.id ℝ ℝ).prod
+    ((1 / 2 : ℝ) • ContinuousLinearMap.id ℝ ℝ)
+  have hL (u : ℝ) : atCenter q u = L u + (q, q) := by
+    ext <;> simp [atCenter, L] <;> ring
+  have hg : (atCenter q).HasTemperateGrowth := by
+    have h := L.hasTemperateGrowth.add (Function.HasTemperateGrowth.const (q, q))
+    rw [funext hL]
+    exact h
+  have ha : AntilipschitzWith 2 (atCenter q) := by
+    apply AntilipschitzWith.of_le_mul_dist
+    intro u v
+    rw [Prod.dist_eq, Real.dist_eq]
+    have he : (atCenter q u).1 - (atCenter q v).1 = -(u - v) / 2 := by
+      unfold atCenter
+      dsimp only
+      ring
+    have hh : |u - v| ≤ 2 * |(atCenter q u).1 - (atCenter q v).1| := by
+      rw [he, abs_div, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+      linarith
+    simpa only [NNReal.coe_ofNat, Real.dist_eq] using
+      hh.trans (mul_le_mul_of_nonneg_left (le_max_left _ _) (by norm_num : (0 : ℝ) ≤ 2))
+  exact ⟨SchwartzMap.compCLMOfAntilipschitz ℂ hg ha K, fun _ => rfl⟩
+
 private theorem norm_relative_le (q u : ℝ) : ‖u‖ ≤ 2 * ‖atCenter q u‖ := by
   have ht : ‖u‖ = ‖(atCenter q u).2 - (atCenter q u).1‖ := by
     congr 1
@@ -83,7 +109,8 @@ theorem wigner_center_derivative (K : 𝓢(ℝ × ℝ, ℂ)) (q p : ℝ) :
     exact (by fun_prop : Continuous (fun u : ℝ => Complex.exp (Complex.I * (p : ℂ) * u))).mul
       (D.continuous.comp (by fun_prop))
   have hI : Integrable (F q) := (relativeBound_integrable K).mono' (hF q).aestronglyMeasurable
-    (.of_forall fun u => by simpa only [F, norm_mul, phase_norm, one_mul] using relativeBound_le K q u)
+    (.of_forall fun u => by
+      simpa only [F, norm_mul, phase_norm, one_mul] using relativeBound_le K q u)
   have hD : ∀ v u, HasDerivAt (fun v => F v u) (F' v u) v := by
     intro v u
     have hc : HasDerivAt (fun v => atCenter v u) ((1 : ℝ), (1 : ℝ)) v :=
