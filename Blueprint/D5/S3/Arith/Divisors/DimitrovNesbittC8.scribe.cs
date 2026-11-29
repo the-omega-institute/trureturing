@@ -35,7 +35,8 @@ internal sealed class DimitrovNesbittC8Document : IScribeDocumentDefinition
             Node("normalized_nesbitt_ratio_inequality", "Normalized Nesbitt bound", NormalizedBound(),
                 "The normalized expression is bounded below by its value at x = y = r. "
                 + "The binary fractions admit a lower bound depending only on x + y, "
-                + "and the resulting one-variable function is increasing for x + y ≥ 2.",
+                + "and the resulting one-variable function is increasing for x + y ≥ 2. "
+                + "The source note identifies Michael Mazur's Apache-2.0 Lean theorem as the source of this bound.",
                 DescribeRole.Theorem, AssessedProvenance.FromLiterature(Source),
                 id: "normalized-nesbitt-ratio-inequality")
         )));

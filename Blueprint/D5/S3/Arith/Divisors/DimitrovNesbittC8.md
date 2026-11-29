@@ -34,8 +34,21 @@ $$\forall n \in \mathbb{N},\; (2 \le n) \Rightarrow (\forall k \in \mathbb{N},\;
 
 The original arithmetic bounds and mixed_bound in DimitrovLowerBoundsC4C5 give 0 < A ≤ B ≤ C and 1 ≤ R ≤ B/A ≤ C/A, where R=n(n+1)^(k−1)/(n−1)^k. The ratio-constrained Nesbitt inequality at x=B/A, y=C/A and r=R yields (4R²+R+1)/(2(R²+R)). Exact field normalization gives the displayed source bound. The analytic step is a modified Apache-2.0 source port: balanced_pair_fraction_le and nesbitt_envelope_mono are consumed by normalized_nesbitt_ratio_inequality from pro20541/dimitrov-conjectures-lean at 95809b59deefd8dfad81e398250aedd7e1aea3b3, FrontierMathLean/NesbittRatioInequality.lean. Michael Mazur is the upstream author/maintainer, with substantive OpenAI Codex generation disclosed under his direction. Namespace and private visibility are adapted; the source note supplies the immutable URL, hash, license and receiver-pin retirement condition. This application includes k=1 and every composite or prime n ≥ 2.
 
+**Theorem 1.3 (Normalized Nesbitt bound).**
+
+$$\forall x \in \mathbb{R},\; \forall y \in \mathbb{R},\; \forall r \in \mathbb{R},\; (1 \le r) \Rightarrow ((r \le x) \Rightarrow ((r \le y) \Rightarrow (\frac{4 \cdot (r)^{2} + r + 1}{2 \cdot ((r)^{2} + r)} \le \frac{1}{x + y} + \frac{x}{1 + y} + \frac{y}{1 + x})))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/Divisors/DimitrovNesbittC8.normalized_nesbitt_ratio_inequality` (`✓ std3`). ∎
+
+*Citation.* S. I. Dimitrov (2026). *Lower bounds on expressions depending on the functions φ(n), ψ(n) and σ(n), III*. URL: <https://arxiv.org/abs/2606.12484v1>.
+
+*Commentary.*
+
+The normalized expression is bounded below by its value at x = y = r. The binary fractions admit a lower bound depending only on x + y, and the resulting one-variable function is increasing for x + y ≥ 2.
+
 ## References
 
 - Truth anchor: `D5/S3/Arith/Divisors/DimitrovNesbittC8.claim`
+- Truth anchor: `D5/S3/Arith/Divisors/DimitrovNesbittC8.normalized_nesbitt_ratio_inequality`
 - Truth anchor: `D5/S3/Arith/Divisors/DimitrovNesbittC8.result`
 - Dependency: [D5/S3/Arith/Divisors/DimitrovLowerBoundsC4C5](DimitrovLowerBoundsC4C5.md)
