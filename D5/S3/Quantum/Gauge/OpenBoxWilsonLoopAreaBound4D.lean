@@ -4,12 +4,12 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Rectangular filling area and the normalized Wilson bound in four dimensions. -/
+   digest: Sharp rectangular filling area and the normalized Wilson bound in finite open boxes. -/
 
 import D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw
 import D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity
 
-/-! # Wilson-loop bounds on four-dimensional open boxes
+/-! # Wilson-loop bounds on finite-dimensional open boxes
 
 A rectangle's projected filling forces a plaquette over every cell in its
 footprint. Splitting a filling into a minimal subfilling and a closed
@@ -156,13 +156,17 @@ private theorem projectedCoefficient_rectangle {d : ℕ} {w : Fin d → ℕ} (r 
     simp [ne_of_gt r.ordered, Prod.ext_iff, Fin.ext_iff]
   exact projection
 
-/-- Each square in the rectangle's footprint requires a distinct plaquette of any filling. -/
-theorem hypercubic_4d_minimal_surface_area_bound {w : Fin 4 → ℕ} (r : Rectangle w)
-    (S : Omega.CubicalBox.Plaquette w → ZMod 2) (h : (incidence w)ᵀ *ᵥ S = r.perimeter) :
-    r.width * r.height ≤ (Finset.univ.filter fun p => S p ≠ 0).card := by
+/-- The rectangle filling attains the lower area bound for its prescribed boundary. -/
+theorem rectangle_filling_minimum_area {d : ℕ} {w : Fin d → ℕ} (r : Rectangle w) :
+    (incidence w)ᵀ *ᵥ r.filling = r.perimeter ∧
+      (plaquetteSupport r.filling).card = r.width * r.height ∧
+      ∀ S : Plaquette w → ZMod 2, (incidence w)ᵀ *ᵥ S = r.perimeter →
+        r.width * r.height ≤ (Finset.univ.filter fun p => S p ≠ 0).card := by
   classical
+  refine ⟨r.loop_eq_perimeter, r.filling_support_card, ?_⟩
+  intro S h
   have exists_cell (q : Fin r.width × Fin r.height) :
-      ∃ p : Omega.CubicalBox.Plaquette w, (p.1.1 = (r.i, r.j) ∧
+      ∃ p : Plaquette w, (p.1.1 = (r.i, r.j) ∧
         (p.1.2 r.i).val = (r.corner r.i).val + q.1.val ∧
         (p.1.2 r.j).val = (r.corner r.j).val + q.2.val) ∧ S p ≠ 0 := by
     have sameBoundary := h.trans r.loop_eq_perimeter.symm
@@ -189,23 +193,25 @@ theorem hypercubic_4d_minimal_surface_area_bound {w : Fin 4 → ℕ} (r : Rectan
     (fun q _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, hn q⟩) inj.injOn
   simpa using bound
 
-/-- The closed surfaces cancel from the upper bound, and each minimal filling has at least the
-area of the rectangle. -/
-theorem strong_coupling_4d_minimal_surface_expansion_bound {w : Fin 4 → ℕ}
-    (r : Rectangle w) {β : ℝ} (hβ : 0 ≤ β) :
-    0 ≤ wilsonExpectation (incidence w) β r.perimeter ∧
-      wilsonExpectation (incidence w) β r.perimeter ≤
-        ∑ S ∈ minimalFillings (incidence w) r.perimeter, Real.tanh β ^ (plaquetteSupport S).card ∧
-      ∀ S ∈ minimalFillings (incidence w) r.perimeter,
-        r.width * r.height ≤ (plaquetteSupport S).card := by
+/-- Minimal fillings satisfy the geometric area bound. At nonnegative coupling the closed surfaces
+cancel from the upper bound on the Wilson expectation. -/
+theorem strong_coupling_minimal_surface_expansion_bound {d : ℕ} {w : Fin d → ℕ}
+    (r : Rectangle w) :
+    (∀ S ∈ minimalFillings (incidence w) r.perimeter,
+      r.width * r.height ≤ (plaquetteSupport S).card) ∧
+      (∀ {β : ℝ}, 0 ≤ β →
+        0 ≤ wilsonExpectation (incidence w) β r.perimeter ∧
+          wilsonExpectation (incidence w) β r.perimeter ≤
+            ∑ S ∈ minimalFillings (incidence w) r.perimeter, Real.tanh β ^ (plaquetteSupport S).card) := by
   classical
+  refine ⟨fun S hS => (rectangle_filling_minimum_area r).2.2 S (minimalFilling_boundary _ _ hS),
+    ?_⟩
+  intro β hβ
   have ht := Semigroups.WuQubitSharpTwoRigidity.tanh_nonneg hβ
   have hden : 0 < surfaceSum (incidence w) (Real.tanh β) 0 :=
     zero_lt_one.trans_le (one_le_closedSurfaceSum (incidence w) ht)
   rw [wilsonExpectation_eq_surfaceRatio]
-  refine ⟨div_nonneg (Finset.sum_nonneg fun _ _ => pow_nonneg ht _) hden.le,
-    (div_le_iff₀ hden).mpr (surfaceSum_le_minimal_mul_closed (incidence w) _ ht), ?_⟩
-  intro S hS
-  exact hypercubic_4d_minimal_surface_area_bound r S (minimalFilling_boundary _ _ hS)
+  exact ⟨div_nonneg (Finset.sum_nonneg fun _ _ => pow_nonneg ht _) hden.le,
+    (div_le_iff₀ hden).mpr (surfaceSum_le_minimal_mul_closed (incidence w) _ ht)⟩
 
 end D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D
