@@ -309,7 +309,8 @@ theorem position_basis :
   have : IsSeparable (volume : Measure ℝ) := isSeparable_of_sigmaFinite volume
   have : Fact ((2 : ℝ≥0∞) ≠ ∞) := ⟨by norm_num⟩
   refine ⟨w, b,
-    D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem.CountableBasisPort.countable_of_orthonormal ?_⟩
+    D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem.CountableBasisPort.countable_of_orthonormal
+      (𝕜 := ℂ) ?_⟩
   have hOrthonormal := b.orthonormal
   rwa [hb] at hOrthonormal
 
