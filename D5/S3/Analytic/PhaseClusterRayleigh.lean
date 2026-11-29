@@ -6,7 +6,8 @@
    digest: bound a normalized difference filter on clustered phases -/
 
 import Mathlib.Data.Nat.Choose.Vandermonde
-import Mathlib.NumberTheory.LSeries.RiemannZeta
+import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic.Positivity
 
 namespace D5.S3.Analytic.PhaseClusterRayleigh
