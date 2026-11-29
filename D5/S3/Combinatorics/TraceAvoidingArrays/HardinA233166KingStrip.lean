@@ -855,8 +855,27 @@ private def oneRowWeight (P : Fin 6 → Fin 4) : ℕ :=
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
--- The fixed one-row certificate enumerates pair words, retaining absent labels.
 private theorem one_row_certificate : (∑ P : Fin 6 → Fin 4, oneRowWeight P) = 236 := by
+  have neighbours : ∀ x y : Fin 6,
+      (x ≠ y ∧ x.val ≤ y.val + 1 ∧ y.val ≤ x.val + 1) ↔
+        ∃ j : Fin 5, (x = j.castSucc ∧ y = j.succ) ∨ (y = j.castSucc ∧ x = j.succ) := by
+    decide +kernel
+  have index (i : Fin 6) : finProdFinEquiv ((0 : Fin 1), i) = i := rfl
+  have adjacent (P : Fin 6 → Fin 4) :
+      Proper (fun p : Fin 1 × Fin 6 => P (finProdFinEquiv p)) ↔
+        ∀ j : Fin 5, P j.castSucc ≠ P j.succ := by
+    simp only [Proper, Prod.forall, Fin.forall_fin_one, index, Fin.val_zero,
+      Nat.zero_le, true_and, ← and_imp]
+    constructor
+    · intro h j equal
+      obtain ⟨hne, hx, hy⟩ := (neighbours j.castSucc j.succ).mpr ⟨j, Or.inl ⟨rfl, rfl⟩⟩
+      exact h _ _ ⟨fun e => hne (congrArg Prod.snd e), hx, hy, equal⟩
+    · rintro h x y ⟨hne, hx, hy, equal⟩
+      obtain ⟨j, (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)⟩ :=
+        (neighbours x y).mp ⟨fun e => hne (congrArg (Prod.mk (0 : Fin 1)) e), hx, hy⟩
+      · exact h j equal
+      · exact h j equal.symm
+  simp only [oneRowWeight, adjacent]
   decide +kernel
 
 open scoped Classical in

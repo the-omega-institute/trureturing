@@ -1,0 +1,39 @@
+name: Track report publisher deployment
+
+on:
+  workflow_run:
+    workflows: ['Report Release Publish']
+    types: [in_progress, completed]
+    branches: [dev]
+
+permissions: {}
+
+jobs:
+  observe:
+    if: >-
+      github.repository == 'the-omega-institute/trureturing' &&
+      github.ref == 'refs/heads/dev' && github.ref_protected &&
+      github.event.workflow_run.path == '.github/workflows/report-release-publish.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    concurrency:
+      group: report-deployment-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/scripts/report-deployment.py
+          persist-credentials: false
+      - name: Record the current state of this publisher attempt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_RUN: ${{ github.event.workflow_run.id }}
+          REPORT_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: python3 -B .github/scripts/report-deployment.py --run "$REPORT_RUN" --attempt "$REPORT_ATTEMPT"
