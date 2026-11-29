@@ -8,7 +8,7 @@ internal sealed class BarkerBinaryGramIncreasingRecurrenceDocument : IScribeDocu
 {
     private const string Prefix = "D5/S1/Words/Patterns/BarkerBinaryGramIncreasingRecurrence.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Words/barker2018a181270");
+        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/barker2018a181270");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Barker's recurrence for strictly increasing binary rows and Gram rows.",

@@ -18,7 +18,7 @@ order. Barker's conjecture in the FORMULA block states
 
 > a(n) = 4*a(n-1) + 4*a(n-2) - 16*a(n-3) for n>4.
 
-The sequence starts at width one. [OEIS locator](../Library/Words/barker2018a181270.md)
+The sequence starts at width one. [OEIS locator](../Library/RecurrenceAlgebraic/barker2018a181270.md)
 [Preregistration #36132](https://github.com/the-omega-institute/trureturing/issues/36132)
 
 ## Motivation
