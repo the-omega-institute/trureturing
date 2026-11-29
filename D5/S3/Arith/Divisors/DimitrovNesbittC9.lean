@@ -70,10 +70,7 @@ theorem result : claim := by
   have hb := hv.trans_le hvB
   have hc := hb.trans_le hbC
   have hq : 1 ≤ q := (one_le_div hu).mpr huV
-  have hqB : q ≤ b / a := by
-    apply (div_le_div_iff₀ hu ha).mpr
-    exact (mul_le_mul_of_nonneg_right hvB ha.le).trans
-      (mul_le_mul_of_nonneg_left haU hb.le)
+  have hqB : q ≤ b / a := div_le_div₀ hb.le hvB ha haU
   have hmix : A ≤ B ∧ B ≤ C ∧ r ≤ B / A := by
     simpa only [pow_one, Nat.sub_self, pow_zero, one_mul, r]
       using mixed_bound (m := 1) ha (haU.trans (huV.trans hvB)) hbC

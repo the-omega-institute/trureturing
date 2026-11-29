@@ -8,6 +8,7 @@ internal sealed class DimitrovNesbittC8Document : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Arith/Divisors/DimitrovNesbittC8.";
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/ArithUnits/dimitrov2026c8");
+    private static readonly LibraryNoteRef NormalizedBoundSource = LibraryNoteRef.Create("D5/L/ArithUnits/mazur2026nesbitt");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The mixed-power Nesbitt lower bound holds for every n ≥ 2 and k ≥ 1.",
@@ -35,9 +36,8 @@ internal sealed class DimitrovNesbittC8Document : IScribeDocumentDefinition
             Node("normalized_nesbitt_ratio_inequality", "Normalized Nesbitt bound", NormalizedBound(),
                 "The normalized expression is bounded below by its value at x = y = r. "
                 + "The binary fractions admit a lower bound depending only on x + y, "
-                + "and the resulting one-variable function is increasing for x + y ≥ 2. "
-                + "The source note identifies Michael Mazur's Apache-2.0 Lean theorem as the source of this bound.",
-                DescribeRole.Theorem, AssessedProvenance.FromLiterature(Source),
+                + "and the resulting one-variable function is increasing for x + y ≥ 2.",
+                DescribeRole.Theorem, AssessedProvenance.FromLiterature(NormalizedBoundSource),
                 id: "normalized-nesbitt-ratio-inequality")
         )));
 
