@@ -102,9 +102,10 @@ class GitHub:
     def api(self, path, *, pages=False):
         self.calls.append(path)
         if path.startswith("git/matching-refs/tags/"):
-            prefix = path.removeprefix("git/matching-refs/tags/")
-            return [{"ref": f"refs/tags/{version}", "object": obj}
+            prefix = path.removeprefix("git/matching-refs/tags/").partition("?")[0]
+            rows = [{"ref": f"refs/tags/{version}", "object": obj}
                     for version, obj in self.refs.items() if version.startswith(prefix)]
+            return [rows[:1], rows[1:]] if pages else rows
         if path.startswith("git/matching-refs/heads/"):
             name = path.rsplit("/", 1)[1]
             source = self.ref["report" if name.endswith("-report") else "compiler"]
@@ -144,6 +145,72 @@ class SelectorTests(unittest.TestCase):
         self.enterContext(patch.object(backlog, "first_parents", self.remote.history))
         self.enterContext(patch.object(backlog.pin, "api", self.remote.api))
         self.enterContext(patch.object(backlog.pin, "gh_read", self.remote.gh))
+
+    def test_compiler_finishes_oldest_existing_release_before_the_tip(self):
+        remote = self.remote
+        remote.report(BASE)
+        for source in (B, SIDE, A):
+            name = tag(source)
+            remote.release(name, source)
+            remote.asset(name, "publication-layout.json", {"kind": "compiler", "version": name})
+        remote.release(tag(BASE) + "-part-2", BASE)
+        self.assertEqual(backlog.compiler_source(C, BASE), A)
+        self.assertEqual(backlog.compiler_source(C, A), B)
+        self.assertNotIn("releases/tags/" + tag(SIDE), remote.calls)
+        self.assertNotIn("releases/tags/" + tag(BASE) + "-part-2", remote.calls)
+        del remote.releases[tag(A)]
+        self.assertEqual(backlog.compiler_source(C, BASE), B)
+        del remote.releases[tag(B)]
+        self.assertEqual(backlog.compiler_source(C, BASE), C)
+
+    def test_staged_index_needs_compiler_promotion_and_mismatched_tags_fail_closed(self):
+        self.remote.compiler(A)
+        self.assertEqual(backlog.compiler_source(C, BASE), A)
+        self.assertEqual(backlog.compiler_source(C, A), C)
+        self.remote.refs[tag(A)]["sha"] = SIDE
+        with self.assertRaisesRegex(ValueError, "differs from its protected source"):
+            backlog.compiler_source(C, BASE)
+        self.remote.refs[tag(A)]["sha"] = A
+        self.remote.compiler(A, legacy=True)
+        self.assertEqual(backlog.compiler_source(C, BASE), C)
+
+    def test_preference_only_resumes_an_extant_unfinished_first_parent_release(self):
+        self.remote.ref["compiler"] = BASE
+        for source in (A, B, SIDE):
+            self.remote.compiler(source)
+        with patch.dict(os.environ, COMPILER_RESUME_SOURCE=B):
+            self.assertEqual(backlog.compiler_source(C, BASE), B)
+            self.assertEqual(backlog.compiler_source(C, B), C)
+            self.remote.compiler(B, historical=True)
+            self.assertEqual(backlog.compiler_source(C, BASE), A)
+            del self.remote.releases[tag(B)]
+            self.assertEqual(backlog.compiler_source(C, BASE), A)
+        with patch.dict(os.environ, COMPILER_RESUME_SOURCE=SIDE):
+            self.assertEqual(backlog.compiler_source(C, BASE), A)
+        with patch.dict(os.environ, COMPILER_RESUME_SOURCE=B[:7]):
+            with self.assertRaisesRegex(ValueError, "full commit SHA"):
+                backlog.compiler_source(C, BASE)
+
+    def test_retry_does_not_resurrect_deleted_primary_or_replace_prior_source_pin(self):
+        self.remote.compiler(B)
+        self.remote.ref["compiler"] = BASE
+        self.remote.run(7, A)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory, "outputs")
+            env = dict(RUNNER_TEMP=directory, GITHUB_OUTPUT=str(output), GITHUB_RUN_ATTEMPT="2", GITHUB_RUN_ID="7")
+            def download(*args):
+                if args[:2] == ("run", "download"):
+                    Path(directory, "pin/source").write_text(A + "\n")
+                    return b"", {}
+                return self.remote.gh(*args)
+            def api(path, **kwargs):
+                if path.startswith("compare/"):
+                    return dict(status="ahead", merge_base_commit={"sha": path.split("/")[1].split("...")[0]})
+                return self.remote.api(path, **kwargs)
+            with patch.dict(os.environ, env), patch.object(backlog.pin, "gh_read", download), patch.object(backlog.pin, "api", api):
+                backlog.pin.pin(skip_published="compiler", select_compiler=backlog.compiler_source)
+            self.assertEqual(output.read_text(), "source=\nupload=false\nsuperseded=true\n")
+            self.assertEqual(Path(directory, "pin/source").read_text(), A + "\n")
 
     def test_event_b_finishes_interrupted_a_then_requeries_live_c(self):
         remote = self.remote
