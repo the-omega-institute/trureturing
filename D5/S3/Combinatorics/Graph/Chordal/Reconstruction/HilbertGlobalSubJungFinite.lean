@@ -7,10 +7,10 @@
    digest: Finite retained-curl quadratic certificates and weighted Hilbert reduction. -/
 
 import OmegaBuild.Commands
-import OmegaMath.Combinatorics.Graph.ChordalCliqueInvariant
-import OmegaMath.Combinatorics.Graph.HilbertRetainedRows
-import OmegaMath.Combinatorics.Graph.RetainedCliqueEnergy
-import OmegaMath.Combinatorics.Graph.HilbertWeightedEnergy
+import D5.S3.Combinatorics.Graph.Chordal.ChordalCliqueInvariant
+import D5.S3.Combinatorics.Graph.Chordal.HilbertRetainedRows
+import D5.S3.Combinatorics.Graph.Chordal.RetainedCliqueEnergy
+import D5.S3.Combinatorics.Graph.Chordal.HilbertWeightedEnergy
 
 /-! # Finite retained-curl certificates
 

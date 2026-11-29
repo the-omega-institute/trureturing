@@ -19,7 +19,7 @@ import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import OmegaBuild.Commands
-import OmegaMath.Algebra.RationalSpinFactor
+import D5.S3.Algebra.RationalSpinFactor
 
 compile_only_with_mathlib
 

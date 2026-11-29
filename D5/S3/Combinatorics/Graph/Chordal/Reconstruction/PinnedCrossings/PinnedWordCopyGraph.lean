@@ -7,8 +7,8 @@
    digest: Word-core copies, clique trees, and inherited gains. -/
 
 import OmegaBuild.Commands
-import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
-import OmegaMath.Combinatorics.Graph.CliqueTreeGroupSeparator
+import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
+import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeGroupSeparator
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.Elimination
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Tactic.Abel
