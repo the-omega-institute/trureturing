@@ -127,7 +127,7 @@ namespace Action
 
 open _root_.D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra (pairedPerm)
 
-abbrev Inputs.{r,v} := Σ R : Type r, Σ V : Type v, Σ _ : CommRing R,
+def Inputs.{r,v} := Σ R : Type r, Σ V : Type v, Σ _ : CommRing R,
   Σ E : V → V → Prop, Σ w : V → V → R, Σ d : V → Rˣ, Σ m : ℕ,
   Σ _ : Parameters E w d m, Coordinates R V
 
@@ -135,11 +135,14 @@ abbrev signature.{r,v} : Signature :=
   Reg.Support.UniverseSingleReadout.signature Inputs.{r,v} (fun p => p.2.1 ⊕ p.2.1)
     (fun p => p.1)
 
+private def observe.{r,v} (p : Inputs.{r,v}) : (p.2.1 ⊕ p.2.1) → p.1 :=
+  match p with
+  | ⟨_, _, ring, _, _, _, _, t, x⟩ => fun i =>
+    letI := ring
+    actionLinear t x (pairedPerm t.perm.val i)
+
 def actual.{r,v} : Realization signature.{r,v} :=
-  realize signature (fun _ p i =>
-    letI := p.2.2.1
-    let t := p.2.2.2.2.2.2.2.1
-    actionLinear t p.2.2.2.2.2.2.2.2 (pairedPerm t.perm.val i)) (fun a => nomatch a)
+  realize signature (fun _ => observe) (fun a => nomatch a)
 
 def rejected.{r,v} : Realization signature.{r,v} :=
   realize signature (fun _ p _ => letI := p.2.2.1; 0) (fun a => nomatch a)
