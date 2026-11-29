@@ -31,19 +31,14 @@ internal sealed class DimitrovPairSumC2Document : IScribeDocumentDefinition
                 + "and permutation. Exact field normalization of 5+2(q^k+1/q^k) gives the displayed bound. "
                 + "The ordered supplier specializes the earlier Apache-2.0 Lean source port by Michael Mazur, "
                 + "whose original declarations and attribution are documented in the Library note.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source, ReciprocalBoundSource),
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("dimitrov-2606-12484-conjecture-2"),
-                    ResolutionKind.Proved))
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source, ReciprocalBoundSource))
         )));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
-        DescribeRole role, AssessedProvenance provenance,
-        OpenProblemResolutionClaim? resolution = null) =>
+        DescribeRole role, AssessedProvenance provenance) =>
         Describe.Lean(DescribeId.Create("dimitrov-c2-" + name),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromAuthor(Disp(formula)),
-            provenance, Blocks(Paragraph(Text(prose))), role,
-            openProblemResolutionClaim: resolution);
+            provenance, Blocks(Paragraph(Text(prose))), role);
 
     private static Formula ClaimBody()
     {

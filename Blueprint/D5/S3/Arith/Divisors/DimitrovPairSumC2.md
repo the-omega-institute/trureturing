@@ -22,10 +22,6 @@ $$\forall n \in \mathbb{N},\; (2 \le n) \Rightarrow (\forall k \in \mathbb{N},\;
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Divisors/DimitrovPairSumC2.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/dimitrov-2606-12484-conjecture-2` (proved) by `D5/S3/Arith/Divisors/DimitrovPairSumC2.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"dimitrov-2606-12484-conjecture-2","declaration_gid":"D5/S3/Arith/Divisors/DimitrovPairSumC2.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* S. I. Dimitrov (2026). *Lower bounds on expressions depending on the functions φ(n), ψ(n) and σ(n), III*. URL: <https://arxiv.org/abs/2606.12484v1>.
