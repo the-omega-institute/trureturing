@@ -230,6 +230,10 @@ $$\neg (\mathrm{claim})$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/LatinSquares/SudoQFirstBlockRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/cunden-facchi-la-scala-ligabo-zyczkowski-2026-first-block-injectivity` (refuted) by `D5/S3/Quantum/LatinSquares/SudoQFirstBlockRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"cunden-facchi-la-scala-ligabo-zyczkowski-2026-first-block-injectivity","declaration_gid":"D5/S3/Quantum/LatinSquares/SudoQFirstBlockRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Fabio Deelan Cunden, Paolo Facchi, Roberto La Scala, Marilena Ligabò, Karol Życzkowski (2026). *Reconstruction and geometry of 4 × 4 quantum Sudoku*. DOI: [10.48550/arxiv.2611.29420](https://doi.org/10.48550/arxiv.2611.29420). URL: <https://arxiv.org/abs/2611.29420v1>.
