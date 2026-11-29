@@ -820,6 +820,141 @@ theorem casimirTwelve_mode_nine (b : Module.Basis ι ℂ P) (hs : s.Nondegenerat
 
 #print axioms casimirTwelve_mode_nine
 
+private theorem vacuum_target_mode_zero (grades : LowerGrades G ω form)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (r : ℤ) (a z : V), form (μ (1 - r) ω a) z = form a (μ (r + 1) ω z))
+    {a z : V} (adj : ∀ (j : ℤ) (v w : V), form (μ j a v) w = -form v (μ (4 - j) a w))
+    (highest : μ 2 ω z = 0) {j : ℤ} (hj : 5 < j) (mem : μ j a z ∈ G.grade 0) :
+    μ j a z = 0 := by
+  have cov := congrArg (fun t : Module.End ℂ V => t F.vacuum) (F.covariance a (5 - j))
+  change F.translation (μ (5 - j) a F.vacuum) - μ (5 - j) a (F.translation F.vacuum) =
+    (-((5 - j : ℤ) : ℂ)) • μ (5 - j - 1) a F.vacuum at cov
+  rw [F.translation_vacuum, map_zero, sub_zero, translate] at cov
+  have pair := congrArg (fun v => form v z) cov
+  change form (μ 0 ω (μ (5 - j) a F.vacuum)) z =
+    form ((-((5 - j : ℤ) : ℂ)) • μ (5 - j - 1) a F.vacuum) z at pair
+  rw [show (0 : ℤ) = 1 - 1 by decide, virAdj 1, show (1 + 1 : ℤ) = 2 by decide,
+    highest, map_zero, form.map_smul₂] at pair
+  have scalar : -((5 - j : ℤ) : ℂ) ≠ 0 := by
+    exact neg_ne_zero.mpr (by exact_mod_cast (show (5 - j : ℤ) ≠ 0 by omega))
+  have orthogonal := (smul_eq_zero.mp pair.symm).resolve_left scalar
+  have vacuumPair : form (μ j a z) F.vacuum = 0 := by
+    rw [adj, grades.symmetric.eq z, show 4 - j = 5 - j - 1 by omega, orthogonal, neg_zero]
+  rw [grades.vacuum_span] at mem
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp mem
+  rw [← hc, form.map_smul₂, smul_eq_mul, grades.vacuum_norm, mul_one] at vacuumPair
+  rw [← hc, vacuumPair, zero_smul]
+
+include vir in
+private theorem vacuum_projection_pair_zero
+    (virAdj : ∀ (r : ℤ) (a z : V), form (μ (1 - r) ω a) z = form a (μ (r + 1) ω z))
+    {x y : V} (xHighest : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
+    (xWeight : μ 1 ω x = (5 : ℂ) • x)
+    (yHighest : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0) :
+    form (μ 9 (vacuumProjectionTwelve F ω) x) y = 0 := by
+  let W := C48VacuumWard.descendantLevel F ω x
+  have seed : x ∈ W 0 := Submodule.subset_span ⟨[], by simp, rfl, rfl⟩
+  have mem : μ 9 (vacuumProjectionTwelve F ω) x ∈ W 2 := by
+    simp only [vacuumProjectionTwelve, map_sum, LinearMap.sum_apply, map_smul,
+      LinearMap.smul_apply]
+    refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_
+    have word := C48VacuumWard.vacuumWord_mode_mem_descendantLevel vir xHighest
+      (h := 5) xWeight (vacuumWordTwelve i) 0 9 seed
+    simpa only [word_twelve_weight, show (0 + 12 - 9 - 1 : ℤ) = 2 by decide] using word
+  refine (Submodule.span_le.mpr ?_ : W 2 ≤ LinearMap.ker (form.flip y)) mem
+  rintro _ ⟨rs, valid, weight, rfl⟩
+  cases rs with
+  | nil => simp at weight
+  | cons r rs =>
+    change form (μ (1 - r) ω (C48VacuumWard.descendant F ω x rs)) y = 0
+    rw [virAdj, yHighest r (valid r (by simp)), map_zero]
+
+include vir grades gradeOne primaryRange in
+/-- The grade-seven primary pairing of the Casimir residual on a grade-five
+primary is a sum of five ordinary mode pairings in grades seven down to three. -/
+theorem casimirResidualTwelve_mode_nine_pair
+    (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+    (translate : F.translation = μ 0 ω)
+    (weightThree : ∀ p : P, μ 1 ω (iP p) = (3 : ℂ) • iP p)
+    (virAdj : ∀ (r : ℤ) (a z : V), form (μ (1 - r) ω a) z = form a (μ (r + 1) ω z))
+    (adjP : ∀ (p : P) (j : ℤ) (a z : V), form (μ j (iP p) a) z = -form a (μ (4 - j) (iP p) z))
+    {x y : V} (hx : x ∈ G.grade 5) (hy : y ∈ G.grade 7)
+    (xWeight : μ 1 ω x = (5 : ℂ) • x)
+    (xHighest : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
+    (yHighest : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0) :
+    form y (μ 9 (casimirResidualTwelve F ω b hs iP) x) = -∑ i,
+      (form (μ 2 (iP (s.dualBasis hs b i)) y) (μ 0 (iP (b i)) x) +
+        7 * form (μ 3 (iP (s.dualBasis hs b i)) y) (μ 1 (iP (b i)) x) +
+        28 * form (μ 4 (iP (s.dualBasis hs b i)) y) (μ 2 (iP (b i)) x) +
+        84 * form (μ 5 (iP (s.dualBasis hs b i)) y) (μ 3 (iP (b i)) x) +
+        210 * form (μ 6 (iP (s.dualBasis hs b i)) y) (μ 4 (iP (b i)) x)) := by
+  have lowGrades (p : P) (j : ℤ) : μ j (iP p) x ∈ G.grade (7 - j) := by
+    simpa only [show (3 + 5 - j - 1 : ℤ) = 7 - j by omega] using
+      G.mode_mem (primary_mem_grade_three iP primaryRange p) hx j
+  have yOne : μ 2 ω y = 0 := yHighest 1 (by decide)
+  have xOne : μ 2 ω x = 0 := xHighest 1 (by decide)
+  have gradeTwo (p q : P) : form (μ 7 (iP q) y) (μ 5 (iP p) x) = 0 := by
+    have memZero : μ 9 (iP q) y ∈ G.grade 0 :=
+      G.mode_mem (primary_mem_grade_three iP primaryRange q) hy 9
+    have zeroNine := vacuum_target_mode_zero grades translate virAdj (adjP q) yOne
+      (by decide : (5 : ℤ) < 9) memZero
+    have comm := C48MixedPrimaryTrace.primary_commutator
+      (C48MixedPrimaryTrace.translation_mode_of_conformal translate)
+      (show μ 0 ω (iP q) = F.translation (iP q) by rw [translate])
+      (h := 3) (weightThree q) (primary_highest vir grades gradeOne iP primaryRange q) 2 7 y
+    rw [yHighest 2 (by decide), map_zero, sub_zero] at comm
+    have lowers : μ 3 ω (μ 7 (iP q) y) = 0 := by
+      simpa only [show (2 + 1 : ℤ) = 3 by decide, show (2 + 7 : ℤ) = 9 by decide,
+        zeroNine, smul_zero] using comm
+    have memTwo : μ 5 (iP p) x ∈ Submodule.span ℂ {ω} :=
+      grades.conformal_span ▸ lowGrades p 5
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp memTwo
+    have createOmega : μ (-1) ω F.vacuum = ω := F.creation ω
+    have adjOmega := virAdj 2 F.vacuum (μ 7 (iP q) y)
+    rw [show (1 - 2 : ℤ) = -1 by decide, createOmega, show (2 + 1 : ℤ) = 3 by decide,
+      lowers, map_zero] at adjOmega
+    rw [← hc, map_smul, grades.symmetric.eq (μ 7 (iP q) y) ω, adjOmega, smul_zero]
+  have gradeOneZero (p : P) : μ 6 (iP p) x = 0 := by
+    have mem : μ 6 (iP p) x ∈ G.grade 1 := lowGrades p 6
+    rwa [gradeOne, Submodule.mem_bot] at mem
+  have gradeZero (p : P) : μ 7 (iP p) x = 0 :=
+    vacuum_target_mode_zero grades translate virAdj (adjP p) xOne
+      (by decide : (5 : ℤ) < 7) (lowGrades p 7)
+  rw [casimirResidualTwelve, map_sub, LinearMap.sub_apply, map_sub,
+    grades.symmetric.eq y (μ 9 (vacuumProjectionTwelve F ω) x),
+    vacuum_projection_pair_zero vir virAdj xHighest xWeight yHighest, sub_zero,
+    casimirTwelve_mode_nine iP primaryRange b hs hx, map_sum, ← Finset.sum_neg_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  let p := b i
+  let q := s.dualBasis hs b i
+  let channel (j : ℕ) := (Nat.choose (j + 6) 6 : ℂ) *
+    form (μ ((j : ℤ) + 2) (iP q) y) (μ j (iP p) x)
+  have move (j : ℕ) :
+      form y ((Nat.choose (j + 6) 6 : ℂ) • μ (2 - (j : ℤ)) (iP q) (μ j (iP p) x)) =
+        -channel j := by
+    rw [map_smul, grades.symmetric.eq y, adjP,
+      show 4 - (2 - (j : ℤ)) = (j : ℤ) + 2 by omega, grades.symmetric.eq (μ j (iP p) x)]
+    simp [channel, smul_eq_mul]
+  rw [map_sum]
+  trans -(∑ j ∈ Finset.range 8, channel j)
+  · rw [← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl (fun j _ => move j)
+  rw [neg_inj]
+  have truncate : (∑ j ∈ Finset.range 5, channel j) = ∑ j ∈ Finset.range 8, channel j := by
+    apply Finset.sum_subset (Finset.range_subset_range.mpr (by decide))
+    intro j hj hsmall
+    have upper := Finset.mem_range.mp hj
+    have lower : 5 ≤ j := Nat.le_of_not_lt (fun h => hsmall (Finset.mem_range.mpr h))
+    interval_cases j
+    · simp [channel, gradeTwo]
+    · simp [channel, gradeOneZero]
+    · simp [channel, gradeZero]
+  rw [← truncate]
+  norm_num [channel, p, q, Finset.sum_range_succ, Nat.choose]
+
+#print axioms casimirResidualTwelve_mode_nine_pair
+
 end MixedMatrixElement
 
 end
