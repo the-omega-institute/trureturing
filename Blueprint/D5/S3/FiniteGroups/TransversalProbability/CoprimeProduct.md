@@ -34,6 +34,10 @@ $$\forall G \in Type,\; \forall K \in Type,\; [Group\left(G\right)] [Finite\left
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/TransversalProbability/CoprimeProduct.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/alm2024-coprime-transversal-probability` (proved) by `D5/S3/FiniteGroups/TransversalProbability/CoprimeProduct.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"alm2024-coprime-transversal-probability","declaration_gid":"D5/S3/FiniteGroups/TransversalProbability/CoprimeProduct.result","resolution_kind":"proved"} -->
+
 *Citation.* S. Aivazidis; M. Loukaki; T. W. Müller (2023). *On the common transversal probability in finite groups*. DOI: [10.48550/arXiv.2209.00986](https://doi.org/10.48550/arXiv.2209.00986). URL: <https://arxiv.org/abs/2209.00986v2>.
 
 *Commentary.*

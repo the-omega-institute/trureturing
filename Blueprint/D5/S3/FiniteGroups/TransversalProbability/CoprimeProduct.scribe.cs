@@ -82,7 +82,10 @@ internal sealed class CoprimeProductDocument : IScribeDocumentDefinition
                         + "attained minimum yields the displayed equality. The earlier ALM Problem 5.2 "
                         + "normal-extension inequality and Problem 5.6 factorial-product counterexample "
                         + "are available in TransversalProbabilityMonotone and FactorialProductNonunique."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("alm2024-coprime-transversal-probability"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Call(string name, params Formula[] xs) =>
         new Formula.Apply(F.Id(name), [.. xs]);
