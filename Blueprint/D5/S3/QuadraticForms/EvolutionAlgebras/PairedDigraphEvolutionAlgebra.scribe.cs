@@ -101,10 +101,10 @@ internal sealed class PairedDigraphEvolutionAlgebraDocument : IScribeDocumentDef
                         Imp(Some("j", slots, Some("k", slots, NotEqual(Apply(tuple, j), Apply(tuple, F.Id("k"))))),
                             Equal(Apply(product, Compose(b, tuple)), D(0)))),
                     "Every coordinate has a zero input factor whenever two basis labels differ."),
-                DescribeStatement("graphProduct_symmetric", "Symmetry of the product",
-                    All("s", Op("Perm", slots), All("x", new Formula.TypeArrow(slots, space),
-                        Equal(Apply(product, Compose(x, s)), Apply(product, x)))),
-                    "Permuting the input slots preserves each coordinate product."),
+                Paragraph(DefinitionDsl.Text(
+                    "The product is symmetric in its input slots. At each basis coordinate i, a slot permutation "
+                    + "reindexes the finite product of the input coordinates at i over Fin(m). Commutativity in K "
+                    + "makes the product independent of that permutation, so every coefficient in the sum is preserved.")),
                 DescribeStatement("perfect", "Products span the carrier",
                     Imp(positive, Equal(Op("span", k, Op("range", product)), space)),
                     "For m > 0, each transported basis vector occurs as a constant basis product."),

@@ -72,12 +72,16 @@ had no unique expression of that form.
 
 ## Evidence
 
-The Lean construction proves symmetry, the mixed and constant product laws,
-perfectness and simplicity. The returned multiplicative equivalence includes
-its action on arbitrary coordinates and on the natural basis in its type.
+The Lean construction proves the mixed and constant product laws, perfectness
+and simplicity. The returned multiplicative equivalence includes its action
+on arbitrary coordinates and on the natural basis in its type. The Blueprint
+derives symmetry by reindexing the finite product in each coordinate.
 [Lean source](../D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphEvolutionAlgebra.lean) ·
 [Statement and proof outline](../Blueprint/D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphEvolutionAlgebra.md) ·
 [Issue #35787](https://github.com/the-omega-institute/trureturing/issues/35787)
+
+Four-slot source registration remains incomplete.
+[Registration issue #35803](https://github.com/the-omega-institute/trureturing/issues/35803)
 
 ## Triage
 

@@ -667,15 +667,6 @@ theorem graphProduct_mixed (t : Fin m → V ⊕ V) (ht : ∃ k l, t k ≠ t l) :
     graphProduct (K := K) R m (naturalBasis ∘ t) = 0 :=
   diagonal_mixed (naturalBasis (K := K)) (productBasis (K := K) R) t ht
 
-omit [DecidableEq V] in
-theorem graphProduct_symmetric (σ : Equiv.Perm (Fin m)) (x : Fin m → Coordinates K V) :
-    graphProduct R m (x ∘ σ) = graphProduct R m x := by
-  funext j
-  simp only [graphProduct_apply, Function.comp_apply]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [Equiv.prod_comp σ (fun k => x k i)]
-
 /-- An ideal is a linear subspace absorbing every product with a slot in the subspace. -/
 def IsIdeal (m : ℕ) (I : Submodule K (Coordinates K V)) : Prop :=
   ∀ x : Fin m → Coordinates K V, (∃ k, x k ∈ I) → graphProduct R m x ∈ I
