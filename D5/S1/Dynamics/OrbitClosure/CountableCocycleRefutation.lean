@@ -14,11 +14,13 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.FiniteAbelian.Basic
 public import Mathlib.Topology.Instances.ZMod
 public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Topology.Algebra.Ring.Basic
 public import Mathlib.Topology.Metrizable.Basic
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
+public import OmegaBuild.Commands
 
 /-!
 # Two-point orbits and continuous real cocycles
@@ -29,9 +31,11 @@ The ambient topology is the product of the supremum-norm spaces C(X,R).
 
 @[expose] public section
 
+compile_only_with_mathlib
+
 namespace D5.S1.Dynamics.OrbitClosure.CountableCocycleRefutation
 
-open Set Function
+open Set Function TopologicalSpace
 open scoped BigOperators
 
 noncomputable section
@@ -46,7 +50,7 @@ def Z1 (α : G →* (X ≃ₜ X)) : Set (G → C(X, ℝ)) :=
 
 /-- The actual continuous coboundary operator. -/
 def delta (α : G →* (X ≃ₜ X)) (u : C(X, ℝ)) : G → C(X, ℝ) :=
-  fun g => u.comp (α g).toContinuousMap - u
+  fun g => u.comp (α g : C(X, X)) - u
 
 /-- The image of that same operator in the product of function spaces. -/
 def B (α : G →* (X ≃ₜ X)) : Set (G → C(X, ℝ)) := Set.range (delta α)
@@ -116,6 +120,9 @@ private theorem basisElement_injective : Injective basisElement := by
 
 instance : Infinite ActingGroup := Infinite.of_injective basisElement basisElement_injective
 
+instance : Countable ActingGroup :=
+  Countable.of_equiv ((ℕ →₀ ZMod 2) × ZMod 2) Multiplicative.ofAdd
+
 private theorem square_one (g : ActingGroup) : g * g = 1 := by
   change g.toAdd + g.toAdd = 0
   exact ZModModule.add_self _
@@ -128,7 +135,7 @@ private theorem not_fg : ¬ Group.FG ActingGroup := by
   letI : Finite ActingGroup := CommGroup.finite_of_fg_isMulTorsion ActingGroup ht
   exact not_finite ActingGroup
 
-private def pairing (v : ℕ →₀ ZMod 2) (y : ℕ → ZMod 2) : ZMod 2 :=
+def pairing (v : ℕ →₀ ZMod 2) (y : ℕ → ZMod 2) : ZMod 2 :=
   v.sum (fun n a => a * y n)
 
 private theorem pairing_add (v w : ℕ →₀ ZMod 2) (y : ℕ → ZMod 2) :
@@ -139,12 +146,13 @@ private theorem pairing_single (v : ℕ →₀ ZMod 2) (n : ℕ) :
     pairing v (Pi.single n 1) = v n := by
   classical
   simp [pairing, Finsupp.sum, Pi.single_apply, mul_ite]
+  exact Eq.symm
 
 private theorem continuous_pairing (v : ℕ →₀ ZMod 2) : Continuous (pairing v) := by
-  change Continuous (fun y => ∑ n ∈ v.support, v n * y n)
+  change Continuous (fun y : ℕ → ZMod 2 => ∑ n ∈ v.support, v n * y n)
   exact continuous_finset_sum _ fun n _ => continuous_const.mul (continuous_apply n)
 
-private def character (g : ActingGroup) (y : ℕ → ZMod 2) : ZMod 2 :=
+def character (g : ActingGroup) (y : ℕ → ZMod 2) : ZMod 2 :=
   g.toAdd.2 + pairing g.toAdd.1 y
 
 private theorem character_mul (g k : ActingGroup) (y : ℕ → ZMod 2) :
@@ -154,7 +162,7 @@ private theorem character_mul (g k : ActingGroup) (y : ℕ → ZMod 2) :
   dsimp [character]
   abel
 
-private def shear (g : ActingGroup) (x : PhaseSpace) : PhaseSpace :=
+def shear (g : ActingGroup) (x : PhaseSpace) : PhaseSpace :=
   (x.1, x.2 + character g x.1)
 
 private theorem shear_involutive (g : ActingGroup) : Involutive (shear g) := by
@@ -169,10 +177,10 @@ private theorem continuous_shear (g : ActingGroup) : Continuous (shear g) := by
 def shearHomeomorph (g : ActingGroup) : PhaseSpace ≃ₜ PhaseSpace where
   toFun := shear g
   invFun := shear g
-  left_inv := shear_involutive g
-  right_inv := shear_involutive g
-  continuous_toFun := continuous_shear g
-  continuous_invFun := continuous_shear g
+  left_inv := by exact shear_involutive g
+  right_inv := by exact shear_involutive g
+  continuous_toFun := by exact continuous_shear g
+  continuous_invFun := by exact continuous_shear g
 
 /-- The faithful shear action as a homomorphism into Homeo(X). -/
 def action : ActingGroup →* (PhaseSpace ≃ₜ PhaseSpace) where
@@ -209,7 +217,10 @@ private theorem orbit_cover (g : ActingGroup) (x : PhaseSpace) :
   have h : character g x.1 = 0 ∨ character g x.1 = 1 := by
     have hn := (character g x.1).val_lt
     have he := (character g x.1).natCast_zmod_val
-    omega
+    have hv : (character g x.1).val = 0 ∨ (character g x.1).val = 1 := by omega
+    rcases hv with hv | hv
+    · left; rw [← he, hv]; rfl
+    · right; rw [← he, hv]; rfl
   rcases h with h | h
   · left; simp [action, shearHomeomorph, shear, h]
   · right; rw [flip_apply]; simp [action, shearHomeomorph, shear, h]
@@ -263,6 +274,12 @@ theorem result : ¬ claim := by
   intro h
   obtain ⟨_, _, hfg, _, _, _, _, hi, _, _, hs⟩ := faithful_infinite_image_vanishing
   exact hi ((h ActingGroup hfg PhaseSpace action).mp hs)
+
+#check claim
+#check result
+#print axioms two_point_transfer
+#print axioms faithful_infinite_image_vanishing
+#print axioms result
 
 end
 
