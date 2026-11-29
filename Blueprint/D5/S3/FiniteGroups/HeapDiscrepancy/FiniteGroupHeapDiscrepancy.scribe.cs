@@ -1,6 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.FiniteGroups;
+namespace StrataLint.Scribe.Blueprint.D5.S3.FiniteGroups.HeapDiscrepancy;
 
 internal sealed class FiniteGroupHeapDiscrepancyDocument : IScribeDocumentDefinition
 {
@@ -9,11 +9,11 @@ internal sealed class FiniteGroupHeapDiscrepancyDocument : IScribeDocumentDefini
         H("Involution counts and finite group heap discrepancy"),
         Blocks(
             Describe.Lean(DescribeId.Create("unequal-involutions"),
-                DeclarationHandle.Create("D5/S3/FiniteGroups/FiniteGroupHeapDiscrepancy.heap_discrepancy_quarter"),
+                DeclarationHandle.Create("D5/S3/FiniteGroups/HeapDiscrepancy/FiniteGroupHeapDiscrepancy.heap_discrepancy_quarter"),
                 H("Unequal involution counts"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Let p be a bijection between finite groups G and H with "
-                    + "different numbers of nonidentity involutions. At least one quarter of the "
+                Blocks(Paragraph(Text("Let G be finite and let p be a bijection from G to H, so H is finite. For "
+                    + "groups with different numbers of nonidentity involutions, at least one quarter of the "
                     + "ordered triples (x,y,z) fail the equality p(xy⁻¹z) = p(x)p(y)⁻¹p(z). "
                     + "Reversing the bijection preserves the number of failures. A surplus in G "
                     + "forces a left-difference row with no strict majority. Two double counts "
@@ -28,7 +28,7 @@ internal sealed class FiniteGroupHeapDiscrepancyDocument : IScribeDocumentDefini
                     + "[Equality classification](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7249590871)"))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("involution-gap"),
-                DeclarationHandle.Create("D5/S3/FiniteGroups/FiniteGroupHeapDiscrepancy.heap_discrepancy_involution_gap"),
+                DeclarationHandle.Create("D5/S3/FiniteGroups/HeapDiscrepancy/FiniteGroupHeapDiscrepancy.heap_discrepancy_involution_gap"),
                 H("The size of the involution surplus"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Let n be the common order of the groups, let Δ be the absolute difference of their nonidentity involution counts, "

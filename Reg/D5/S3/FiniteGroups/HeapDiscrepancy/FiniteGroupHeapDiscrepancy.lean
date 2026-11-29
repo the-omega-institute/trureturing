@@ -1,6 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
-import D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy
+import D5.S3.FiniteGroups.HeapDiscrepancy.FiniteGroupHeapDiscrepancy
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.Algebra.Group.ULift
@@ -9,9 +9,9 @@ import Mathlib.Algebra.Group.ULift
 
 set_option autoImplicit false
 
-namespace Reg.D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy
+namespace Reg.D5.S3.FiniteGroups.HeapDiscrepancy.FiniteGroupHeapDiscrepancy
 
-open _root_.D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy
+open _root_.D5.S3.FiniteGroups.HeapDiscrepancy.FiniteGroupHeapDiscrepancy
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -98,13 +98,15 @@ private theorem readout_varies (coefficient : ℕ) (h : 0 < coefficient) :
 set_option linter.checkUnivs false in
 private abbrev unequalArena : Arena where
   signature := sig.{u,v}
-  Law R := ∀ {G : Type u} {H : Type v} [gg : Group G] [gh : Group H] [fg : Fintype G] [Fintype H]
-    (p : G ≃ H), nonidentityInvolutionCount G ≠ nonidentityInvolutionCount H →
+  Law R := ∀ {G : Type u} {H : Type v} [gg : Group G] [gh : Group H] [fg : Fintype G]
+    (p : G ≃ H), nonidentityInvolutionCount G ≠ @nonidentityInvolutionCount H _ (Fintype.ofEquiv G p) →
       Fintype.card G ^ 3 ≤ R.readout () ⟨G, H, gg, gh, fg⟩ (heapDiscrepancyCount p)
 
 private theorem unequalRejected : ¬ unequalArena.{u,v}.Law rejected := by
   intro h
-  have hbad := h tableEquiv.{u,v} (ne_of_gt count_gap.{u,v})
+  have hc : @nonidentityInvolutionCount (ULift.{v} Cyclic) _ (Fintype.ofEquiv _ tableEquiv.{u,v}) = nonidentityInvolutionCount (ULift.{v} Cyclic) :=
+    congrArg (fun f => @nonidentityInvolutionCount (ULift.{v} Cyclic) _ f) (Subsingleton.elim _ _)
+  have hbad := h tableEquiv.{u,v} (by rw [hc]; exact ne_of_gt count_gap.{u,v})
   change Fintype.card (ULift.{u} Klein) ^ 3 ≤ 0 at hbad
   exact (not_le_of_gt (pow_pos Fintype.card_pos 3)) hbad
 
@@ -125,8 +127,8 @@ def unequalFamily :
 
 def unequalAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@heap_discrepancy_quarter.{u,v}) (Realization sig.{u,v}) Unit Unit where
-  unitName := `Reg.D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy.unequalUnit
-  realizationName := `Reg.D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy.unequalFamily
+  unitName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.FiniteGroupHeapDiscrepancy.unequalUnit
+  realizationName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.FiniteGroupHeapDiscrepancy.unequalFamily
   realizationSource := none
   generated := false
   arena := .source ⟨unequalArena.{u,v}⟩
@@ -142,11 +144,11 @@ def unequalAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy
+    owner := `D5.S3.FiniteGroups.HeapDiscrepancy.FiniteGroupHeapDiscrepancy
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -158,13 +160,16 @@ def unequalAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 set_option linter.checkUnivs false in
 private abbrev gapArena : Arena where
   signature := sig.{u,v}
-  Law R := ∀ {G : Type u} {H : Type v} [gg : Group G] [gh : Group H] [fg : Fintype G] [Fintype H]
-    (p : G ≃ H), Nat.dist (nonidentityInvolutionCount G) (nonidentityInvolutionCount H) *
+  Law R := ∀ {G : Type u} {H : Type v} [gg : Group G] [gh : Group H] [fg : Fintype G]
+    (p : G ≃ H), Nat.dist (nonidentityInvolutionCount G) (@nonidentityInvolutionCount H _ (Fintype.ofEquiv G p)) *
       Fintype.card G ^ 2 ≤ R.readout () ⟨G, H, gg, gh, fg⟩ (heapDiscrepancyCount p)
 
 private theorem gapRejected : ¬ gapArena.{u,v}.Law rejected := by
   intro h
   have hbad := h tableEquiv.{u,v}
+  have hc : @nonidentityInvolutionCount (ULift.{v} Cyclic) _ (Fintype.ofEquiv _ tableEquiv.{u,v}) = nonidentityInvolutionCount (ULift.{v} Cyclic) :=
+    congrArg (fun f => @nonidentityInvolutionCount (ULift.{v} Cyclic) _ f) (Subsingleton.elim _ _)
+  rw [hc] at hbad
   change Nat.dist (nonidentityInvolutionCount (ULift.{u} Klein))
     (nonidentityInvolutionCount (ULift.{v} Cyclic)) *
       Fintype.card (ULift.{u} Klein) ^ 2 ≤ 0 at hbad
@@ -188,8 +193,8 @@ def gapFamily :
 
 def gapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@heap_discrepancy_involution_gap.{u,v}) (Realization sig.{u,v}) Unit Unit where
-  unitName := `Reg.D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy.gapUnit
-  realizationName := `Reg.D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy.gapFamily
+  unitName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.FiniteGroupHeapDiscrepancy.gapUnit
+  realizationName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.FiniteGroupHeapDiscrepancy.gapFamily
   realizationSource := none
   generated := false
   arena := .source ⟨gapArena.{u,v}⟩
@@ -205,11 +210,11 @@ def gapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy
+    owner := `D5.S3.FiniteGroups.HeapDiscrepancy.FiniteGroupHeapDiscrepancy
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -219,4 +224,4 @@ def gapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end
-end Reg.D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy
+end Reg.D5.S3.FiniteGroups.HeapDiscrepancy.FiniteGroupHeapDiscrepancy

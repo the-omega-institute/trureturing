@@ -1,4 +1,4 @@
-/- GID: D5/S3/FiniteGroups/FiniteGroupHeapDiscrepancy
+/- GID: D5/S3/FiniteGroups/HeapDiscrepancy/FiniteGroupHeapDiscrepancy
    generality: G
    mirror-B: D5/B/S3/FiniteGroups/FiniteGroupHeapDiscrepancy
    mirror-E: none(waiver:exact-symbolic-proof)
@@ -29,7 +29,7 @@ compile_only_with_mathlib
 
 public section
 
-namespace D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy
+namespace D5.S3.FiniteGroups.HeapDiscrepancy.FiniteGroupHeapDiscrepancy
 
 open Finset
 open scoped BigOperators
@@ -293,9 +293,10 @@ private theorem heapDiscrepancyCount_symm [Fintype G] [Fintype H] (p : G ≃ H) 
   exact not_congr eq_comm
 
 /-- A mismatch in the number of nonidentity involutions forces a quarter heap discrepancy. -/
-theorem heap_discrepancy_quarter [Fintype G] [Fintype H] (p : G ≃ H)
-    (hcard : nonidentityInvolutionCount G ≠ nonidentityInvolutionCount H) :
+theorem heap_discrepancy_quarter [Fintype G] (p : G ≃ H)
+    (hcard : nonidentityInvolutionCount G ≠ @nonidentityInvolutionCount H _ (Fintype.ofEquiv G p)) :
     Fintype.card G ^ 3 ≤ 4 * heapDiscrepancyCount p := by
+  let _ : Fintype H := Fintype.ofEquiv G p
   rcases lt_or_gt_of_ne hcard with hlt | hgt
   · rw [Fintype.card_congr p, heapDiscrepancyCount_symm p]
     exact heap_discrepancy_quarter_of_involution_count_lt p.symm hlt
@@ -320,13 +321,14 @@ private theorem heap_discrepancy_of_involution_excess [Fintype G] [Fintype H] (p
     _ = _ := by rw [heapDiscrepancyCount_eq_sum_leftRows, Finset.mul_sum]
 
 /-- Twice the heap discrepancy bounds the involution-count gap times the squared group order. -/
-theorem heap_discrepancy_involution_gap [Fintype G] [Fintype H] (p : G ≃ H) :
-    Nat.dist (nonidentityInvolutionCount G) (nonidentityInvolutionCount H) *
+theorem heap_discrepancy_involution_gap [Fintype G] (p : G ≃ H) :
+    Nat.dist (nonidentityInvolutionCount G) (@nonidentityInvolutionCount H _ (Fintype.ofEquiv G p)) *
       Fintype.card G ^ 2 ≤ 2 * heapDiscrepancyCount p := by
+  let _ : Fintype H := Fintype.ofEquiv G p
   rcases le_total (nonidentityInvolutionCount G) (nonidentityInvolutionCount H) with hle | hge
   · rw [Nat.dist_eq_sub_of_le hle, Fintype.card_congr p, heapDiscrepancyCount_symm p]
     exact heap_discrepancy_of_involution_excess p.symm
   · rw [Nat.dist_eq_sub_of_le_right hge]
     exact heap_discrepancy_of_involution_excess p
 
-end D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy
+end D5.S3.FiniteGroups.HeapDiscrepancy.FiniteGroupHeapDiscrepancy
