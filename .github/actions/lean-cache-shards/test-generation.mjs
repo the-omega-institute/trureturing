@@ -797,7 +797,11 @@ Path("arguments").write_text(json.dumps(sys.argv[1:]))
     ['pull_request', 'current', 'true', 'compiler', 'lean-modules-' + 'b'.repeat(40), 'false', false],
     ['pull_request', 'current', 'true', 'compiler', 'lean-modules-' + 'b'.repeat(40), 'true', false],
     ['pull_request', 'current', 'true', 'compiler', '', 'true', false],
+    ['pull_request', 'omega-worker', 'true', '', '', 'false', true],
+    ['pull_request', 'omega-worker', 'false', '', '', 'false', false],
+    ['pull_request', 'omega-worker', 'true', 'report', '', 'false', false],
     ['pull_request', 'omega-consumer', 'true', '', '', 'false', false],
+    ['push', 'omega-worker', 'true', '', '', 'false', false],
     ['push', 'current', 'true', '', '', 'false', false],
     ['workflow_run', 'current', 'true', '', '', 'false', false],
   ]) {
