@@ -465,4 +465,91 @@ def automorphismMulEquiv (A : GroupAction H R w m) (hm : 2 ≤ m)
 
 end GroupAction
 
+/-- The product span is nonzero, and every submodule absorbing products is trivial. -/
+def IsSimple (μ : MultilinearMap K (fun _ : Fin m => Coordinates K V) (Coordinates K V)) : Prop :=
+  Submodule.span K (Set.range μ) ≠ ⊥ ∧
+    ∀ I : Submodule K (Coordinates K V),
+      (∀ x, (∃ k, x k ∈ I) → μ x ∈ I) → I = ⊥ ∨ I = ⊤
+
+private theorem product_isolate (hm : 2 ≤ m) (x : Coordinates K V) (i : V ⊕ V) :
+    product w m (fun k => if k = ⟨0, by omega⟩ then x else naturalBasis i) =
+      x i • productBasis w i := by
+  classical
+  let k₀ : Fin m := ⟨0, by omega⟩
+  let k₁ : Fin m := ⟨1, by omega⟩
+  have h₁₀ : k₁ ≠ k₀ := by
+    intro h
+    cases congrArg Fin.val h
+  let t (k : Fin m) := if k = k₀ then x else naturalBasis (K := K) i
+  have h (j : V ⊕ V) : (∏ k : Fin m, t k j) = if j = i then x i else 0 := by
+    by_cases hij : j = i
+    · subst j
+      rw [ite_eq_left rfl, Finset.prod_eq_single k₀]
+      · simp [t]
+      · intro k _ hk
+        simp [t, hk, naturalBasis]
+      · simp
+    · rw [ite_eq_right hij, Finset.prod_eq_zero (Finset.mem_univ k₁)]
+      simp [t, h₁₀, naturalBasis, hij]
+  have hprod : product w m t = ∑ j, (if j = i then x i else 0) • productBasis w j := by
+    rw [product, diagonal, MultilinearMap.sum_apply]
+    apply Finset.sum_congr rfl
+    intro j _
+    rw [MultilinearMap.compLinearMap_apply, MultilinearMap.mkPiRing_apply]
+    simpa [naturalBasis, Module.Basis.coord_apply] using
+      congrArg (fun a : K => a • productBasis w j) (h j)
+  rw [show (fun k : Fin m => if k = ⟨0, by omega⟩ then x else naturalBasis i) = t from rfl,
+    hprod, Finset.sum_eq_single i]
+  · rw [ite_eq_left rfl]
+  · intro j _ hj
+    rw [ite_eq_right hj, zero_smul]
+  · simp
+
+/-- With exact nonzero edge support, strong connectivity forces simplicity. -/
+theorem simple [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
+    (hw : ∀ v u, w v u ≠ 0 ↔ R v u) (hc : ∀ v u, Relation.ReflTransGen R v u) :
+    IsSimple (product w m) := by
+  have hm₀ : 0 < m := by omega
+  have hspan : Submodule.span K (Set.range (product w m)) = ⊤ := by
+    rw [← (productBasis w).span_eq]
+    apply le_antisymm (by rw [(productBasis w).span_eq]; exact le_top)
+    apply Submodule.span_le.mpr
+    rintro _ ⟨j, rfl⟩
+    apply Submodule.subset_span
+    exact ⟨fun _ => naturalBasis j, diagonal_basis hm₀ _ _ _⟩
+  refine ⟨hspan ▸ top_ne_bot, ?_⟩
+  intro I hI
+  by_cases hbot : I = ⊥
+  · exact Or.inl hbot
+  right
+  obtain ⟨x, hx, hxn⟩ := I.ne_bot_iff.mp hbot
+  obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := by
+    by_contra! h
+    exact hxn (funext h)
+  have isolate {y : Coordinates K V} (hy : y ∈ I) {j : V ⊕ V} (hj : y j ≠ 0) :
+      productBasis w j ∈ I := by
+    classical
+    let k₀ : Fin m := ⟨0, by omega⟩
+    have hmem := hI (fun k => if k = k₀ then y else naturalBasis j) ⟨k₀, by simpa using hy⟩
+    rw [product_isolate hm] at hmem
+    exact (I.smul_mem_iff hj).mp hmem
+  have step {i j : V ⊕ V} (hij : Support R i j) (hi : productBasis w i ∈ I) :
+      productBasis w j ∈ I :=
+    isolate hi ((coeff_support hR hw i j).mpr hij)
+  obtain ⟨v, hv⟩ : ∃ v, productBasis w (.inl v) ∈ I := by
+    cases i with
+    | inl v => exact ⟨v, isolate hx hi⟩
+    | inr v => exact ⟨v, step (i := .inr v) (j := .inl v) rfl (isolate hx hi)⟩
+  have allFirst (u : V) : productBasis w (.inl u) ∈ I := by
+    induction hc v u with
+    | refl => exact hv
+    | @tail u z _ hed ih => exact step (i := .inl u) (j := .inl z) (Or.inr hed) ih
+  apply top_unique
+  rw [← (productBasis w).span_eq]
+  apply Submodule.span_le.mpr
+  rintro _ ⟨j, rfl⟩
+  cases j with
+  | inl u => exact allFirst u
+  | inr u => exact step (i := .inl u) rfl (allFirst u)
+
 end D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedDigraphEvolutionAlgebra

@@ -160,8 +160,37 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvo
 
 Let H act by graph permutations and admissible phases. The phase for gh at v is the phase for g at the image of v under h times the phase for h at v. Assume m ≥ 2, looplessness, exact weight support, and a vertex that reaches every vertex. If the parameters distinguish elements of H, the permutations cover every liftable permutation, and the kernel of the permutation action realizes every scalar root, the action induces a group isomorphism from H to the full field automorphism group.
 
+**Definition 1.12 (Simplicity of a multilinear product).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.IsSimple`
+
+*Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.IsSimple` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.
+
+*Commentary.*
+
+The span of the products is nonzero and every subspace that absorbs products whenever it contains any one input is either zero or the whole space.
+
+**Theorem 1.13 (Strong connectivity implies simplicity).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.simple`
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.simple` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.
+
+*Commentary.*
+
+Suppose m ≥ 2 and the loopless graph has at least one vertex. When the weights are nonzero exactly on its edges, a nonzero coordinate in an ideal element isolates the corresponding constant product. The matching coefficients and the nonzero edge coefficients propagate membership to all constant products. Strong connectivity and the product basis then give the whole coordinate space.
+
 ## References
 
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.IsSimple`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.Parameters`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.actionAut`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.actionAut_basis`
@@ -173,4 +202,5 @@ Let H act by graph permutations and admissible phases. The phase for gh at v is 
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.productBasis`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.product_e`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.product_f`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.simple`
 - Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphEvolutionAlgebra](PairedDigraphEvolutionAlgebra.md)

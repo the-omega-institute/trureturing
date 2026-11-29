@@ -71,5 +71,15 @@ internal sealed class WeightedPairedDigraphEvolutionAlgebraDocument : IScribeDoc
                 + "parameters distinguish elements of H, the permutations cover every liftable "
                 + "permutation, and the kernel of the permutation action realizes every scalar root, "
                 + "the action induces a group isomorphism from H to the full field automorphism group.",
-                DescribeRole.Definition))));
+                DescribeRole.Definition),
+            Statement("IsSimple", "Simplicity of a multilinear product",
+                "The span of the products is nonzero and every subspace that absorbs products "
+                + "whenever it contains any one input is either zero or the whole space.",
+                DescribeRole.Definition),
+            Statement("simple", "Strong connectivity implies simplicity",
+                "Suppose m ≥ 2 and the loopless graph has at least one vertex. When the weights "
+                + "are nonzero exactly on its edges, a nonzero coordinate in an ideal element "
+                + "isolates the corresponding constant product. The matching coefficients and "
+                + "the nonzero edge coefficients propagate membership to all constant products. "
+                + "Strong connectivity and the product basis then give the whole coordinate space."))));
 }
