@@ -1,4 +1,4 @@
-"""Select the oldest started report after the complete report marker."""
+"""Select started compiler and report publications on protected dev in source order."""
 
 import argparse
 import hashlib
@@ -277,6 +277,46 @@ def matching_parent(source, *saved_runs):
     return ended
 
 
+def compiler_source(tip, marker):
+    """Prefer a requested unfinished compiler Release, otherwise resume in source order."""
+    preferred = os.environ.get("COMPILER_RESUME_SOURCE")
+    if preferred and not SHA.fullmatch(preferred):
+        raise ValueError("COMPILER_RESUME_SOURCE must be a lowercase full commit SHA")
+    if tip == marker:
+        return tip
+    refs = {}
+    for page in pin.api("git/matching-refs/tags/" + PREFIX + "?per_page=100", pages=True):
+        for row in page:
+            match = re.fullmatch(r"refs/tags/lean-modules-([0-9a-f]{40})", row["ref"])
+            if match:
+                refs[match[1]] = row["object"]
+    if not refs:
+        return tip
+    candidates = [source for source in reversed(first_parents(tip, marker)) if source in refs]
+    if preferred in candidates:
+        candidates.remove(preferred)
+        candidates.insert(0, preferred)
+    for source in candidates:
+        tag = PREFIX + source
+        assets = exact_release(tag, source, refs[source])
+        if uploaded(assets, "published.json") and publication_status("compiler", source) == "published":
+            continue
+        for name in ("publication-layout.json", "compiler-plan-v2.json", "index.json"):
+            row = uploaded(assets, name)
+            if row is None:
+                continue
+            plan = read_asset(row)
+            if name == "index.json" and "kind" not in plan:
+                continue  # Historical combined-format index.
+            if plan.get("kind") != "compiler" or plan.get("version") != tag:
+                raise ValueError(f"compiler plan {tag}/{name} differs from its source")
+            if name != "publication-layout.json" and (
+                    plan.get("source") != source or plan.get("schema") != INDEX_SCHEMA):
+                raise ValueError(f"compiler plan {tag}/{name} differs from its source")
+            return source
+    return tip
+
+
 def select_backlog(*, parent_run=None):
     """Return Actions outputs for the oldest outstanding publication, if any."""
     outputs = dict(source="", pending_source="", pending_reason="", parent_run="", parent_attempt="", parent_active="")
@@ -325,8 +365,14 @@ def select_backlog(*, parent_run=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--parent-run", type=int, help="saved compiler run ID to check for a pending report")
-    result = select_backlog(parent_run=parser.parse_args().parent_run)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--parent-run", type=int, help="saved compiler run ID to check for a pending report")
+    mode.add_argument("--pin-compiler", action="store_true", help="pin the next compiler publication")
+    args = parser.parse_args()
+    if args.pin_compiler:
+        pin.pin(skip_published="compiler", select_compiler=compiler_source)
+        return
+    result = select_backlog(parent_run=args.parent_run)
     if os.environ.get("GITHUB_OUTPUT"):
         outputs(**result)
     else:
