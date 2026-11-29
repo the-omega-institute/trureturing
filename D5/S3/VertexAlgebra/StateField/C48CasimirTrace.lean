@@ -657,6 +657,92 @@ theorem descendantLevel_twelve_eq_word_span :
   simpa only [ho, decide_true, Bool.not_true, Bool.false_or, List.contains_iff_mem,
     List.mem_ofFn'] using covered
 
+private def lowerVacuumWords (n : Fin 12) : List (List ℤ) :=
+  (C48VacuumWard.vacuumCompositions 5 n.val).filter
+    (fun rs => decide (rs.Pairwise (· ≥ ·)))
+
+private def lowerVacuumWord (n : Fin 12) (i : Fin (lowerVacuumWords n).length) : List ℤ :=
+  (lowerVacuumWords n).get i
+
+private theorem lower_word_valid (n : Fin 12) (i : Fin (lowerVacuumWords n).length) :
+    ∀ r ∈ lowerVacuumWord n i, 1 < r := by
+  have check : ∀ (k : Fin 12) (j : Fin (lowerVacuumWords k).length),
+      (lowerVacuumWord k j).all (fun r => decide (1 < r)) = true := by
+    decide +kernel
+  simpa only [List.all_eq_true, decide_eq_true_eq] using check n i
+
+private theorem lower_word_weight : ∀ (n : Fin 12) (i : Fin (lowerVacuumWords n).length),
+    (lowerVacuumWord n i).sum = (n.val : ℤ) := by
+  decide +kernel
+
+include vir in
+private theorem descendantLevel_lower_eq_word_span (n : Fin 12) :
+    descendantLevel F ω F.vacuum (n.val : ℤ) = Submodule.span ℂ
+      (Set.range fun i => vacuumWord F ω (lowerVacuumWord n i)) := by
+  apply C48VacuumWard.descendantLevel_eq_span_word_family vir (lowerVacuumWord n)
+    (lower_word_valid n) (lower_word_weight n)
+  intro rs hp ho hs
+  have mem := C48VacuumWard.mem_vacuumCompositions_of_sum 5 rs hp (by have := n.isLt; omega)
+  rw [hs, Int.toNat_natCast] at mem
+  exact List.get_of_mem (List.mem_filter.mpr ⟨mem, decide_eq_true ho⟩)
+
+/-- Eliminate the first column below its pivot, then keep the trailing block. -/
+private def gramSchur {n : ℕ} (a : Vector (Vector ℚ (n + 1)) (n + 1)) :
+    Vector (Vector ℚ n) n :=
+  Vector.ofFn fun i => Vector.ofFn fun j =>
+    (a.get i.succ).get j.succ - (a.get i.succ).get 0 / (a.get 0).get 0 *
+      (a.get 0).get j.succ
+
+private theorem vector_get_ofFn {α : Type} {n : ℕ} (f : Fin n → α) (i : Fin n) :
+    (Vector.ofFn f).get i = f i := by
+  change (Vector.ofFn f)[i.val] = f i
+  exact Vector.getElem_ofFn i.isLt
+
+private def gramPivotsNonzero : {n : ℕ} → Vector (Vector ℚ n) n → Bool
+  | 0, _ => true
+  | _ + 1, a =>
+    decide ((a.get 0).get 0 ≠ 0) && gramPivotsNonzero (gramSchur a)
+
+/-- Nonzero rational pivots certify that the matrix has trivial kernel over ℂ. -/
+private theorem gramPivotsNonzero_sound {n : ℕ} (a : Vector (Vector ℚ n) n)
+    (pivots : gramPivotsNonzero a = true) (x : Fin n → ℂ)
+    (hx : ∀ i, (∑ j, ((a.get i).get j : ℂ) * x j) = 0) : x = 0 := by
+  induction n with
+  | zero => exact funext fun i => i.elim0
+  | succ n ih =>
+    have h := Bool.and_eq_true_iff.mp pivots
+    have hp : ((a.get 0).get 0 : ℂ) ≠ 0 := by
+      exact_mod_cast (of_decide_eq_true h.1 : (a.get 0).get 0 ≠ 0)
+    have head := hx 0
+    rw [Fin.sum_univ_succ] at head
+    have tail : (fun j : Fin n => x j.succ) = 0 := by
+      apply ih (gramSchur a) h.2
+      intro i
+      have row := hx i.succ
+      rw [Fin.sum_univ_succ] at row
+      simp only [gramSchur, vector_get_ofFn, Rat.cast_sub, Rat.cast_mul, Rat.cast_div,
+        sub_mul, mul_assoc, Finset.sum_sub_distrib, ← Finset.mul_sum]
+      let factor : ℂ := ((a.get i.succ).get 0 : ℂ) / ((a.get 0).get 0 : ℂ)
+      have cancel : factor * ((a.get 0).get 0 : ℂ) = ((a.get i.succ).get 0 : ℂ) :=
+        div_mul_cancel₀ _ hp
+      linear_combination row - factor * head + x 0 * cancel
+    have htail (j : Fin n) : x j.succ = 0 := congrFun tail j
+    simp only [htail, mul_zero, Finset.sum_const_zero, add_zero] at head
+    funext j
+    exact Fin.cases ((mul_eq_zero.mp head).resolve_left hp) htail j
+
+private def lowerVacuumGram (n : Fin 12) :
+    Vector (Vector ℚ (lowerVacuumWords n).length) (lowerVacuumWords n).length :=
+  Vector.ofFn fun i => Vector.ofFn fun j =>
+    (vacuumGram (lowerVacuumWord n i) (lowerVacuumWord n j) : ℚ)
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+-- Kernel reduction computes the Gram entries and the rational pivots of each block.
+private theorem lower_vacuum_gram_certificate :
+    ∀ n : Fin 12, gramPivotsNonzero (lowerVacuumGram n) = true := by
+  decide +kernel
+
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 4000000 in
 -- Kernel reduction evaluates all 441 entries of the Virasoro Gram matrix.
@@ -708,6 +794,36 @@ variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
   (adjP : ∀ (p : P) (j : ℤ) (x y : V),
     form (modesOfStateField F.stateField j (iP p) x) y =
       -form x (modesOfStateField F.stateField (2 * 3 - 2 - j) (iP p) y))
+
+include vir grades virAdj in
+/-- The invariant form is nondegenerate on every vacuum level below weight twelve. -/
+theorem vacuumLevel_nondegenerate_below_twelve (n : ℤ) (h0 : 0 ≤ n) (h12 : n < 12) :
+    (form.restrict (descendantLevel F ω F.vacuum n)).Nondegenerate := by
+  let k : Fin 12 := ⟨n.toNat, by omega⟩
+  have hk : (k.val : ℤ) = n := Int.toNat_of_nonneg h0
+  rw [← hk, descendantLevel_lower_eq_word_span vir k]
+  let v (i : Fin (lowerVacuumWords k).length) := vacuumWord F ω (lowerVacuumWord k i)
+  let S := Submodule.span ℂ (Set.range v)
+  have adj (r : ℤ) (x : V) :
+      form F.vacuum (μ (1 - r) ω x) = form (μ (r + 1) ω F.vacuum) x := by
+    rw [grades.symmetric.eq F.vacuum, virAdj, grades.symmetric.eq x]
+  have trivial (x : S) (orth : ∀ y : S, form (y : V) x = 0) : x = 0 := by
+    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp x.property
+    have row (i : Fin (lowerVacuumWords k).length) : (∑ j,
+        (((lowerVacuumGram k).get i).get j : ℂ) * c j) = 0 := by
+      have h := orth ⟨v i, Submodule.subset_span ⟨i, rfl⟩⟩
+      change form (v i) (x : V) = 0 at h
+      rw [← hc, map_sum] at h
+      simp only [map_smul, smul_eq_mul, v] at h
+      simp_rw [vacuumWord_adjoint virAdj, C48VacuumWard.vacuumGram_eq_pairing
+        grades.vacuum_norm adj vir _ _ (lower_word_valid k _)] at h
+      simpa only [lowerVacuumGram, vector_get_ofFn, Rat.cast_intCast, mul_comm] using h
+    have hz := gramPivotsNonzero_sound _ (lower_vacuum_gram_certificate k) c row
+    apply Subtype.ext
+    simpa [hz] using hc.symm
+  change (form.restrict S).Nondegenerate
+  exact ⟨fun x h => trivial x (fun y => (grades.symmetric.eq (y : V) x).trans (h y)),
+    trivial⟩
 
 include vir grades virAdj in
 private theorem vacuumWord_pair_projectionTwelve (i : Fin 21) :
@@ -1807,8 +1923,44 @@ theorem casimirResidualTwelve_square_of_trace_design
   exact casimirResidualTwelve_square vir grades gradeOne iP hi primaryRange b hs dim translate
     weightThree pairing virAdj adjP span4 span6
 
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP in
+/-- Under the grade-three conformal 11-design hypotheses, the weight-twelve
+Casimir residual is a nonzero Virasoro primary of the stated invariant square. -/
+theorem casimirResidualTwelve_primary_of_trace_design
+    (finite : ∀ n, 4 ≤ n → n < 12 → FiniteDimensional ℂ (G.grade n))
+    (nondegenerate : ∀ n, 4 ≤ n → n < 12 → (form.restrict (G.grade n)).Nondegenerate)
+    (design : GradeThreeConformalTraceDesign G ω 11) :
+    casimirResidualTwelve F ω b hs iP ∈ G.grade 12 ∧
+    μ 1 ω (casimirResidualTwelve F ω b hs iP) =
+      (12 : ℂ) • casimirResidualTwelve F ω b hs iP ∧
+    (∀ m > (0 : ℤ), μ (m + 1) ω (casimirResidualTwelve F ω b hs iP) = 0) ∧
+    form (casimirResidualTwelve F ω b hs iP) (casimirResidualTwelve F ω b hs iP) =
+      46764556031250 / 230351 ∧ casimirResidualTwelve F ω b hs iP ≠ 0 := by
+  have lower := casimir_mem_vacuum_below_twelve vir grades gradeOne iP hi primaryRange
+    b hs translate weightThree pairing virAdj adjP finite nondegenerate design
+  obtain ⟨grade, highest⟩ := casimirResidualTwelve_primary vir grades gradeOne iP primaryRange
+    b hs dim translate weightThree pairing virAdj adjP
+    (descendantLevel_twelve_eq_word_span vir).symm lower
+    (vacuumLevel_nondegenerate_below_twelve vir grades virAdj)
+  let _ := finite 4 (by decide) (by decide)
+  let _ := finite 6 (by decide) (by decide)
+  obtain ⟨_, square, nonzero⟩ := casimirResidualTwelve_square_of_trace_design vir grades
+    gradeOne iP hi primaryRange b hs dim translate weightThree pairing virAdj adjP
+    (nondegenerate 4 (by decide) (by decide)) (nondegenerate 6 (by decide) (by decide)) design
+  exact ⟨grade, casimirResidualTwelve_weight vir grades gradeOne iP primaryRange
+    b hs translate weightThree, highest, square, nonzero⟩
+
 #print axioms casimirResidualTwelve_square_of_trace_design
+#print axioms casimirResidualTwelve_primary_of_trace_design
 #print axioms descendantLevel_twelve_eq_word_span
+#print axioms vacuumLevel_nondegenerate_below_twelve
+
+run_cmd do
+  for name in [``descendantLevel_twelve_eq_word_span, ``lower_vacuum_gram_certificate,
+      ``vacuumLevel_nondegenerate_below_twelve, ``casimirResidualTwelve_primary_of_trace_design] do
+    let axioms ← Lean.collectAxioms name
+    unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
+      throwError "Unexpected axiom closure for {name}: {axioms}"
 
 #print axioms genusZeroCrossingOfGrading
 #print axioms casimirResidualTwelve_square
