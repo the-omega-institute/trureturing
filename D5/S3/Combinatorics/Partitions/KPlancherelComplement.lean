@@ -7516,9 +7516,9 @@ private theorem sourceCoefficient_pos
     exact ⟨Int.natCast_nonneg _, by exact_mod_cast
       (rows_mem_pos_le (List.get_mem (rows m) i)).2⟩
 
-private theorem real_stationary_of_source_identities (hk : 0 < k)
-    (positiveNonempty : ∀ m : Reduced k, rows (liftReduced m) ≠ [] →
-      0 < sourceCoefficient (liftReduced m)) :
+/-- The normalized product of complementary source coefficients is the unique
+stationary probability of the projected k-Plancherel chain and is complement invariant. -/
+theorem real_stationary_law (hk : 0 < k) :
     let P := fun m μ : Reduced k => (sourceTransition m μ : ℝ)
     let H := fun m : Reduced k => (sourceCoefficient (liftReduced m) : ℝ)
     let w := fun m => H m * H (complement m)
@@ -7535,13 +7535,8 @@ private theorem real_stationary_of_source_identities (hk : 0 < k)
     exact sourcePolynomial_add_rectangle _ (liftReduced r) i
   have pieri (r : Reduced k) :=
     pieri_of_polynomial hk (liftReduced r) (sourcePolynomial_oneBoxPieri hk r)
-  have positive (r : Reduced k) : 0 < sourceCoefficient (liftReduced r) := by
-    by_cases h : rows (liftReduced r) = []
-    · have hz : rows (fun _ : Fin k => 0) = [] := by
-        simp [rows, List.flatMap_eq_nil_iff]
-      rw [rows_injective (h.trans hz.symm), sourceCoefficient_empty]
-      exact zero_lt_one
-    · exact positiveNonempty r h
+  have positive (r : Reduced k) : 0 < sourceCoefficient (liftReduced r) :=
+    sourceCoefficient_pos (liftReduced r)
   let : Nonempty (Reduced k) := ⟨fun i => ⟨0, Nat.sub_pos_of_lt i.isLt⟩⟩
   let c : Reduced k ≃ Reduced k :=
     ⟨complement, complement, complement_involutive, complement_involutive⟩
