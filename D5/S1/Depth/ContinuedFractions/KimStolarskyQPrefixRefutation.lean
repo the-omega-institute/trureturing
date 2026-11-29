@@ -4,11 +4,13 @@
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Intervals]
    utility: kind=certified-instance; basis=refutes=gid:D5/S1/Depth/ContinuedFractions/KimStolarskyQPrefixRefutation.claim; result=D5/S1/Depth/ContinuedFractions/KimStolarskyQPrefixRefutation.result; claim=D5/S1/Depth/ContinuedFractions/KimStolarskyQPrefixRefutation.claim
-   digest: The printed fourth Q digit is incompatible with every root at indices congruent to two modulo three. -/
+   digest: At indices congruent to two modulo three no Q root has the printed prefix. -/
 
 import D5.S1.Depth.ContinuedFractions.KimStolarskyEventualPrefixRefutation
 import Mathlib.Algebra.BigOperators.Intervals
 import OmegaBuild.Commands
+
+/-! The standalone odd Q clause of the Kim–Stolarsky continued-fraction conjecture. -/
 
 compile_only_with_mathlib
 
@@ -68,8 +70,11 @@ private theorem progression (t : ℕ) :
   have he : 4 * (3 * t + 2) + 2 = 12 * t + 10 := by omega
   rw [he]
   constructor
-  · rw [pow_add, pow_mul]
-    norm_num [Nat.mul_mod, Nat.pow_mod]
+  · induction t with
+    | zero => decide
+    | succ t ih =>
+      rw [show 12 * (t + 1) + 10 = (12 * t + 10) + 12 by omega, pow_add, Nat.mul_mod, ih]
+      decide
   · exact Nat.pow_le_pow_right (by decide) (by omega)
 
 private theorem printed_ceiling (m : ℕ) (hmod : m % 35 = 25) :
@@ -102,7 +107,7 @@ private theorem denominator_pos {m w : ℝ} (hm : 0 < m) (hw : 0 < w) :
 private theorem endpoint_le {m u v : ℝ} (hm : 0 < m) (hu : 0 < u) (huv : u ≤ v) :
     endpoint m v ≤ endpoint m u := by
   unfold endpoint
-  apply add_le_add_left
+  apply add_le_add_right
   apply (div_le_div_iff₀ (denominator_pos hm (hu.trans_le huv)) (denominator_pos hm hu)).2
   unfold denominator
   nlinarith only [huv]
@@ -174,16 +179,15 @@ private theorem prefix_endpoint (n : ℕ) (y : ℝ) (hm : 0 < (parameter n : ℝ
   have hf2 : (⌊v⌋ : ℝ) = 3 := (hp 2 (by simp [qDigits])).1
   have hf3 : (⌊w⌋ : ℝ) = (⌈(6 * m + 100) / 35⌉ : ℝ) := (hp 3 (by simp [qDigits])).1
   have hfrac0 : 0 < Int.fract y :=
-    lt_of_le_of_ne (Int.fract_nonneg _) (((hp 0 (by simp [qDigits])).2 (by simp [qDigits])).symm)
+    lt_of_le_of_ne (Int.fract_nonneg _) ((hp 0 (by simp [qDigits])).2 (by simp [qDigits])).symm
   have hfrac2 : 0 < Int.fract v :=
-    lt_of_le_of_ne (Int.fract_nonneg _) (((hp 2 (by simp [qDigits])).2 (by simp [qDigits])).symm)
+    lt_of_le_of_ne (Int.fract_nonneg _) ((hp 2 (by simp [qDigits])).2 (by simp [qDigits])).symm
   have hw : 0 < w := inv_pos.mpr hfrac2
   have hy : y = 4 + u⁻¹ := by
     dsimp [u]
     rw [inv_inv, Int.fract, hf0]
     ring
   have hu : u = 3 * m / 4 + v⁻¹ := by
-    show u = _
     change u = 3 * m / 4 + ((Int.fract u)⁻¹)⁻¹
     rw [inv_inv, Int.fract, hf1, qDigits_second]
     ring
@@ -197,7 +201,8 @@ private theorem prefix_endpoint (n : ℕ) (y : ℝ) (hm : 0 < (parameter n : ℝ
     have hupos : 0 < 3 * m / 4 + (3 + w⁻¹)⁻¹ := by positivity
     unfold endpoint
     field_simp [ne_of_gt hw, ne_of_gt hvpos, ne_of_gt hupos, ne_of_gt (denominator_pos hm hw)]
-    <;> (unfold denominator; ring)
+    unfold denominator
+    ring
   have hy_gt : 4 < y := by
     rw [Int.fract, hf0] at hfrac0
     linarith
