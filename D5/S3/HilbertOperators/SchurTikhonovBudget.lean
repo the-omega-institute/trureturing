@@ -9,11 +9,8 @@
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.IntermediateValue
-import OmegaBuild.Commands
 
 /-! The regularized Gram equation and norm-constrained Schur minimization. -/
-
-compile_only_with_mathlib
 
 open RCLike Set Filter
 open scoped NNReal Topology

@@ -1,0 +1,367 @@
+"""Selection and dispatch tests with a mocked portable adapter."""
+
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+spec = importlib.util.spec_from_file_location("consumer", Path(__file__).with_name("omega-consumer.py"))
+consumer = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(consumer)
+
+sys.path.insert(0, str(consumer.ROOT / "src/D5Checks"))
+
+from ci_contract import load, selection
+import ci_required
+
+
+class ConsumerTests(unittest.TestCase):
+    graph = {"OmegaInit.Core": set(), "OmegaMath.Base": {"OmegaInit.Core"},
+             "OmegaChecks.Portable.Common": {"OmegaInit.Core"},
+             "D5.Plain": set(), "D5.Direct": {"OmegaMath.Base", "D5.Plain"},
+             "D5.Independent": {"OmegaMath.Base"}, "D5.Inherited": {"D5.Direct"},
+             "Reg.Observation": {"D5.Inherited"}, "Reg.Separate": {"D5.Independent"},
+             "Trureturing": {"D5.Inherited", "D5.Independent"}}
+    eligible = [name for name in graph if name not in {"OmegaInit.Core", "D5.Plain"}]
+
+    def setUp(self):
+        # Mocked adapters have no on-disk Lean sources. The pinned fixtures exercise elaboration.
+        self.patch_probe = self.enterContext(patch("pure_mathlib.check_private_imports"))
+
+    def test_discovery_rejects_command_only_imports_before_selecting_consumers(self):
+        graph = {**self.graph, "D5.Marked": {"OmegaBuild.Commands", "Mathlib"},
+                 "Reg.Inherited": {"D5.Marked"}}
+        adapter = Mock()
+        adapter.import_graph.return_value = ({}, graph)
+        with patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
+            with self.assertRaisesRegex(ValueError, r"(?s)D5.Marked.*Reg.Inherited"):
+                consumer.discover(None)
+        adapter.consumers.assert_not_called()
+        self.patch_probe.assert_not_called()
+
+    def test_downstream_dependencies_and_reg_are_selected(self):
+        for path in ("D5/Plain.lean", "D5/Direct.lean"):
+            with self.subTest(path=path):
+                self.assertEqual(consumer.select(self.graph, self.eligible, [path]),
+                                 ["D5.Direct", "D5.Inherited", "Reg.Observation", "Trureturing"])
+
+    def test_only_affected_reg_modules_on_reg_pin_change(self):
+        self.assertEqual(consumer.select(self.graph, self.eligible, ["Reg/lake-manifest.json"]),
+                         ["Reg.Observation", "Reg.Separate"])
+
+    def test_package_pin_and_adapter_changes_select_all_consumer_roots(self):
+        expected = ["D5.Direct", "D5.Independent", "D5.Inherited", "Reg.Observation", "Reg.Separate", "Trureturing"]
+        for paths in (None, ["lake-manifest.json"], ["src/D5Checks/portable.py"]):
+            self.assertEqual(consumer.select(self.graph, self.eligible, paths), expected)
+
+    def test_pinned_module_changes_follow_all_three_backend_graphs(self):
+        changed = Path("pin-paths")
+        adapter = Mock()
+        primary = {**self.graph, "OmegaMath.Base": set()}
+        adapter.import_graph.return_value = ({}, primary)
+        adapter.consumers.return_value = self.eligible
+        upstream = adapter.upstream_portable.return_value
+        upstream.import_graph.return_value = ({}, {"OmegaMath.Base": {"OmegaInit.Reference"}, "OmegaInit.Reference": set()})
+        upstream.source_graph.return_value = ({}, {"OmegaMath.Base": {"OmegaInit.Product"}, "OmegaInit.Product": set()})
+        with patch.object(consumer, "read_changed", return_value=list(consumer.PIN_FILES)), \
+             patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
+            for module in ("OmegaInit.Product", "OmegaInit.Reference", "OmegaMath.Unused"):
+                with self.subTest(module=module), patch.object(consumer, "pin_delta", return_value={module}):
+                    scope, _, _ = consumer.discover(changed, "a" * 40)
+                    self.assertTrue(scope["verify_release"])
+                    self.assertEqual("D5.Direct" in scope["consumers"], module != "OmegaMath.Unused")
+                    self.assertEqual("Reg.Observation" in scope["consumers"], module != "OmegaMath.Unused")
+
+    def test_pin_only_comparison_keeps_other_lake_inputs(self):
+        rev = "a" * 40
+        package = {"name": "omegamath", "url": consumer.OMEGA_URL, "rev": rev, "inputRev": rev}
+        lock = {"packages": [package, {"name": "mathlib", "rev": "b" * 40}]}
+        _, before = consumer.host_pin_file("lake-manifest.json", json.dumps(lock).encode())
+        package.update(rev="c" * 40, inputRev="c" * 40)
+        after, normalized = consumer.host_pin_file("lake-manifest.json", json.dumps(lock).encode())
+        self.assertEqual(after, "c" * 40)
+        self.assertEqual(normalized, before)
+        lock["packages"][1]["rev"] = "e" * 40
+        _, other = consumer.host_pin_file("lake-manifest.json", json.dumps(lock).encode())
+        self.assertNotEqual(other, before)
+
+    def test_upstream_build_code_and_release_metadata(self):
+        with patch.object(consumer.subprocess, "check_output") as git, patch.object(consumer, "git_blob") as blob:
+            for path in ("src/OmegaInit/Core.lean", "strict/OmegaInit/Core.lean",
+                         "checks/mathlib/src/OmegaMathlib/Data/A.lean"):
+                git.return_value = (path + "\0").encode()
+                name, = consumer.upstream_delta(Path("."), "old", "new")
+                self.assertIn(name, {"OmegaInit.Core", "OmegaMathlib.Data.A"})
+            git.return_value = b"lakefile.toml\0docs/release.md\0"
+            blob.side_effect = [b'version="1"', b'version="2"\npreferReleaseBuild=false']
+            self.assertEqual(consumer.upstream_delta(Path("."), "old", "new"), set())
+            blob.side_effect = [b'version="1"', b'version="2"\nmoreLeanArgs=["-DautoImplicit=false"]']
+            self.assertIsNone(consumer.upstream_delta(Path("."), "old", "new"))
+            git.return_value = b"src/OmegaChecks/strict_lake.py\0"
+            self.assertIsNone(consumer.upstream_delta(Path("."), "old", "new"))
+
+    def test_removed_leaf_is_empty_and_remaining_import_is_an_error(self):
+        self.assertEqual(consumer.select(self.graph, self.eligible, ["D5/Removed.lean"]), [])
+        graph = dict(self.graph, **{"D5.Direct": {"D5.Removed"}})
+        with self.assertRaisesRegex(ValueError, "still imported"):
+            consumer.select(graph, self.eligible, ["D5/Removed.lean"])
+
+    def test_discovery_requires_manifest_and_preserves_adapter_selection(self):
+        adapter = Mock()
+        adapter.import_graph.return_value = ({}, self.graph)
+        adapter.consumers.return_value = self.eligible
+        with tempfile.TemporaryDirectory() as temporary, patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
+            manifest = Path(temporary) / "changed"
+            with self.assertRaisesRegex(ValueError, "missing changed-path manifest"):
+                consumer.discover(manifest)
+            manifest.write_bytes(b"D5/Direct.lean\0")
+            scope, selected_adapter, discovered = consumer.discover(manifest)
+            names = scope["consumers"]
+            self.assertFalse(scope["verify_release"])
+            self.assertIs(selected_adapter, adapter)
+            self.assertEqual(names, ["D5.Direct", "D5.Inherited", "Reg.Observation", "Trureturing"])
+            adapter.import_graph.assert_called_once_with("lean", with_reg=True)
+            adapter.consumers.assert_called_once_with(self.graph)
+            consumer.check(names, adapter, discovered)
+            adapter.check.assert_called_once_with(names, "both", basis_roots=[], common_roots=(), discovered=discovered)
+
+    def test_hosted_plan_and_dispatch_share_selected_targets(self):
+        adapter = Mock()
+        adapter.import_graph.return_value = ({}, self.graph)
+        adapter.consumers.return_value = self.eligible
+        with tempfile.TemporaryDirectory() as temporary, patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
+            root = Path(temporary)
+            changed, scope, targets, output = (root / name for name in ("changed", "scope", "targets", "output"))
+            changed.write_bytes(b"Reg/Observation.lean\0")
+            with patch.dict(os.environ, {"CI_CHANGED_PATHS_FILE": str(changed), "GITHUB_OUTPUT": str(output)}, clear=True):
+                with patch.object(sys, "argv", ["omega-consumer.py", "--write-scope", str(scope), "--cache-targets", str(targets)]):
+                    consumer.main()
+                self.assertEqual(json.loads(scope.read_text()), {"consumers": ["Reg.Observation"], "verify_release": False})
+                self.assertEqual(targets.read_text(), "Reg.Observation\n")
+                self.assertEqual(output.read_text().splitlines(), [f"targets-file={targets}", f"report-file={consumer.REPORT}"])
+                with patch.dict(os.environ, {"OMEGA_SCOPE_FILE": str(scope)}), patch.object(sys, "argv", ["omega-consumer.py"]):
+                    consumer.main()
+                adapter.check.assert_called_once_with(["Reg.Observation"], "both", basis_roots=[], common_roots=(), discovered=None)
+
+    def test_release_gate_is_selected_by_pins_receipt_and_verifier(self):
+        adapter = Mock()
+        adapter.import_graph.return_value = ({}, self.graph)
+        adapter.consumers.return_value = self.eligible
+        with tempfile.TemporaryDirectory() as temporary, patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
+            path = Path(temporary) / "changed"
+            for changed in sorted(consumer.RELEASE_INPUTS):
+                with self.subTest(changed=changed):
+                    path.write_bytes(changed.encode() + b"\0")
+                    scope, _, _ = consumer.discover(path)
+                    self.assertTrue(scope["verify_release"])
+            scope, _, _ = consumer.discover(None)
+            self.assertTrue(scope["verify_release"])
+            path.write_bytes(b"")
+            scope, _, _ = consumer.discover(path)
+            self.assertFalse(scope["verify_release"])
+
+    def test_required_unit_accounts_for_release_and_dag_on_both_events(self):
+        contract, _ = load(consumer.ROOT)
+        for changed in sorted(consumer.RELEASE_INPUTS | consumer.SHARED):
+            for purpose in ("pull-request", "push"):
+                with self.subTest(path=changed, purpose=purpose):
+                    hits = selection(contract, [changed], purpose)["hits"]
+                    self.assertTrue(hits["omega-consumer"])
+                    self.assertNotIn("omega", hits)
+                    needs = {"detect": {"result": "success"},
+                             "source": {"result": "success", "outputs": {"source_status": "accepted", "continuation": "true"}}}
+                    needs.update({name: {"result": "success" if hit else "skipped", "outputs": {"unit": name} if hit else {}}
+                                  for name, hit in hits.items()})
+                    with patch.dict(os.environ, {"NEEDS": json.dumps(needs), "HITS": json.dumps(hits)}), patch("builtins.print"):
+                        self.assertEqual(ci_required.main(), 0)
+                    needs["omega-consumer"]["result"] = "skipped"
+                    with patch.dict(os.environ, {"NEEDS": json.dumps(needs), "HITS": json.dumps(hits)}), patch("builtins.print"):
+                        self.assertEqual(ci_required.main(), 1)
+
+    def test_receipt_only_scope_runs_just_the_release_verifier(self):
+        with tempfile.TemporaryDirectory() as temporary, \
+             patch.object(consumer, "portable_adapter") as load_adapter, \
+             patch.object(consumer.subprocess, "run") as run:
+            root = Path(temporary)
+            changed, scope, targets = (root / name for name in ("changed", "scope", "targets"))
+            changed.write_bytes(b"Meta/omegamath-release.json\0")
+            with patch.dict(os.environ, {"CI_CHANGED_PATHS_FILE": str(changed)}, clear=True):
+                with patch.object(sys, "argv", ["omega-consumer.py", "--write-scope", str(scope), "--cache-targets", str(targets)]):
+                    consumer.main()
+                self.assertEqual(json.loads(scope.read_text()), {"consumers": [], "verify_release": True})
+                self.assertEqual(targets.read_text(), "")
+                run.assert_not_called()
+                with patch.dict(os.environ, {"OMEGA_SCOPE_FILE": str(scope)}), patch.object(sys, "argv", ["omega-consumer.py"]):
+                    consumer.main()
+                run.assert_called_once_with(["make", "verify-omegamath-release"], cwd=consumer.ROOT, check=True)
+                load_adapter.assert_not_called()
+
+    def test_release_and_backend_checks_run_in_order_and_propagate_release_failure(self):
+        adapter = Mock()
+        with tempfile.TemporaryDirectory() as temporary, \
+             patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")) as load_adapter, \
+             patch.object(consumer.subprocess, "run") as run:
+            scope = Path(temporary) / "scope"
+            names = ["D5.Direct", "Reg.Observation"]
+            scope.write_text(json.dumps({"consumers": names, "verify_release": True}))
+            with patch.dict(os.environ, {"OMEGA_SCOPE_FILE": str(scope)}, clear=True), patch.object(sys, "argv", ["omega-consumer.py"]):
+                failure = subprocess.CalledProcessError(1, "make")
+                run.side_effect = failure
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    consumer.main()
+                self.assertIs(error.exception, failure)
+                load_adapter.assert_not_called()
+                adapter.check.assert_not_called()
+                run.assert_called_once_with(["make", "verify-omegamath-release"], cwd=consumer.ROOT, check=True)
+                run.reset_mock()
+                run.side_effect = None
+                adapter.check.side_effect = lambda *args, **kwargs: run.assert_called_once_with(
+                    ["make", "verify-omegamath-release"], cwd=consumer.ROOT, check=True)
+                consumer.main()
+                adapter.check.assert_called_once_with(names, "both", basis_roots=[], common_roots=(), discovered=None)
+
+    def test_empty_scope_does_not_call_adapter_and_invalid_scope_fails(self):
+        adapter = Mock()
+        consumer.check([], adapter)
+        adapter.check.assert_not_called()
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "scope"
+            for value in (["OmegaMath.Base"], ["D5.Direct", "D5.Direct"], ["Reg.Z", "D5.A"], "D5.A"):
+                path.write_text(json.dumps({"consumers": value, "verify_release": False}))
+                with self.assertRaisesRegex(ValueError, "invalid downstream consumer scope"):
+                    consumer.load_scope(path)
+
+
+class DagTests(unittest.TestCase):
+    def test_one_module_per_unit_and_actual_backend_dependencies(self):
+        import omega_consumer_dag as dag
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            graph = {"OmegaInit.A": set(), "D5.A": {"OmegaInit.A"}, "Reg.B": {"D5.A", "D5.Parent"},
+                     "D5.Leaf": {"Mathlib.Fake"}, "D5.Parent": {"D5.Leaf"},
+                     "OmegaChecks.InitPort.Hosted": set(), "OmegaChecks.Certificate": set(),
+                     "OmegaChecks.Plugin": {"OmegaChecks.Certificate"}, "OmegaChecks.Audit": {"OmegaChecks.Certificate"}}
+            graphs = {backend: dict(graph) for backend in ("product", "strict", "reference")}
+            graphs["reference"]["D5.A"] = {"OmegaInit.A", "OmegaChecks.Certificate"}
+            sources = {}
+            for backend in graphs:
+                sources[backend] = {}
+                for n in graph:
+                    path = root / f"{backend}.{n}.lean"
+                    path.write_text(n)
+                    sources[backend][n] = path
+            for backend in graphs:
+                for name in ("OmegaChecks.Certificate", "D5.Leaf", "D5.Parent", "D5.A"):
+                    sources[backend][name] = sources["product"][name]
+            result = dag.build({"consumers": ["Reg.B"], "verify_release": True}, sources, graphs,
+                               mixed={"Reg.B"}, certificates=["OmegaChecks.Certificate"],
+                               toolchain="lean", context={}, root=root,
+                               strict_needs=[("OmegaChecks.Plugin", "shared")])
+            units = result["compiler_dag"]["units"]
+            by = {(v["kind"], v["backend"], v["module"]): key for key,v in units.items()}
+            self.assertTrue(all(v["members"] == [v["module"]] for v in units.values()))
+            self.assertEqual(result["report_modules"], ["D5.A", "D5.Leaf", "D5.Parent", "Reg.B"])
+            for backend in ("strict", "reference"):
+                for name in ("D5.Leaf", "D5.Parent"):
+                    target = units[by["compile", backend, name]]
+                    self.assertEqual(target["seed_from"], by["compile", "product", name])
+                    self.assertTrue(target["select_backend"])
+                self.assertNotIn("seed_from", units[by["compile", backend, "D5.A"]])
+            audit = units[by["audit", "both", "Reg.B"]]
+            self.assertIn(by["tool", "product", "OmegaChecks.Audit"], audit["deps"])
+            self.assertEqual(audit["comparisons"], ["hosted"])
+            self.assertEqual(audit["owners"], ["D5.A", "D5.Leaf", "D5.Parent", "Reg.B"])
+            self.assertEqual(units[by["audit", "both", "D5.Leaf"]]["owners"], ["D5.Leaf"])
+            self.assertEqual(units[by["audit", "both", "OmegaInit.A"]]["owners"], [])
+            self.assertEqual(units[by["audit", "both", "D5.A"]]["comparisons"], ["strict", "hosted"])
+            self.assertTrue(units[by["audit", "both", "OmegaInit.A"]]["basis_only"])
+            self.assertIn(by["compile", "hosted", "Reg.B"], audit["deps"])
+            self.assertIn(by["compile", "reference", "OmegaChecks.Certificate"], audit["deps"])
+            self.assertNotIn(("compile", "strict", "Reg.B"), by)
+            projection = by["projection", "hosted", "OmegaChecks.InitPort.Hosted"]
+            self.assertIn(by["compile", "strict", "OmegaInit.A"], units[projection]["deps"])
+            self.assertIn(projection, units[by["compile", "hosted", "D5.A"]]["deps"])
+            plugin = by["compile", "strict", "OmegaChecks.Plugin"]
+            self.assertEqual(units[plugin]["facet"], "shared")
+            reference = units[by["compile", "reference", "OmegaChecks.Certificate"]]
+            strict = by["compile", "strict", "OmegaChecks.Certificate"]
+            self.assertEqual(reference["seed_from"], strict)
+            self.assertFalse(reference["select_backend"])
+            self.assertNotIn("seed_from", units[strict])
+            self.assertNotIn(by["compile", "product", "OmegaChecks.Certificate"], reference["deps"])
+            self.assertIn(plugin, units[by["compile", "strict", "OmegaInit.A"]]["deps"])
+
+    def test_collect_keeps_equation_names_emitted_by_different_modules(self):
+        import hashlib
+        import omega_consumer_dag as dag
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            names = ["D5.A", "D5.B"]
+            units, receipts = {}, {}
+            part = root / "parts/0"
+            (part / "audits").mkdir(parents=True)
+            expected = []
+            for name in names:
+                key = hashlib.sha256(name.encode()).hexdigest()
+                unit = {**dag.unit_row(key, [name]), "kind": "audit", "module": name}
+                units[key] = unit
+                row = {"module": name, "name": "Shared.f.eq_1", "axioms": ["propext"]}
+                expected.append(row)
+                report = {"backend": "mathlib", "consumerModules": [name], "declarations": [row],
+                          "mathlibOnly": {name: [name]}}
+                data = json.dumps(report).encode()
+                (part / "audits" / (key + ".json")).write_bytes(data)
+                receipts[key] = {**unit, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+                                 "cache_id": key, "outcome": "audit"}
+            plan = root / "plan.json"
+            plan.write_text(json.dumps({"selected": names, "report_modules": names,
+                                        "compiler_dag": {"units": units}}))
+            (part / "result.json").write_text(json.dumps(receipts))
+            out = root / "out.json"
+            dag.collect_reports(plan, root / "parts", out)
+            self.assertEqual(json.loads(out.read_bytes())["declarations"], expected)
+            report["declarations"].append({**row, "axioms": []})
+            data = json.dumps(report).encode()
+            (part / "audits" / (key + ".json")).write_bytes(data)
+            receipts[key].update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+            (part / "result.json").write_text(json.dumps(receipts))
+            with self.assertRaisesRegex(ValueError, "inconsistent official axiom measurement"):
+                dag.collect_reports(plan, root / "parts", out)
+
+    def test_collect_only_verified_complete_unit_reports(self):
+        import hashlib
+        import omega_consumer_dag as dag
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            key = "a" * 64
+            unit = {**dag.unit_row(key, ["D5.A"]), "kind": "audit", "module": "D5.A"}
+            plan = {"selected": ["D5.A"], "report_modules": ["D5.A"],
+                    "compiler_dag": {"units": {key: unit}}}
+            (root / "plan.json").write_text(json.dumps(plan))
+            part = root / "parts/0"
+            (part / "audits").mkdir(parents=True)
+            output = root / "out.json"
+            report = {"backend": "mathlib", "consumerModules": ["D5.A"], "declarations": [],
+                      "mathlibOnly": {"D5.A": ["D5.A"]}}
+            data = json.dumps(report).encode()
+            (part / "audits" / (key + ".json")).write_bytes(data)
+            receipt = {**unit, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+                       "cache_id": key, "outcome": "audit"}
+            (part / "result.json").write_text(json.dumps({key: receipt}))
+            dag.collect_reports(root / "plan.json", root / "parts", output)
+            self.assertEqual(json.loads(output.read_bytes()), report)
+            (part / "audits" / (key + ".json")).write_bytes(data + b" ")
+            with self.assertRaisesRegex(ValueError, "digest"):
+                dag.collect_reports(root / "plan.json", root / "parts", output)
+            (part / "result.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "missing"):
+                dag.collect_reports(root / "plan.json", root / "parts", output)
+
+
+if __name__ == "__main__":
+    unittest.main()

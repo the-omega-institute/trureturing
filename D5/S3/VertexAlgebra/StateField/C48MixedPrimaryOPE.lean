@@ -7,21 +7,18 @@
    digest: Mixed primary OPE and the rank of the weight-three Jacobi defect at central charge 48. -/
 
 import D5.S3.VertexAlgebra.StateField.BorcherdsPermutations
+import D5.S3.VertexAlgebra.StateField.C48MixedPrimaryExterior
 import D5.S3.VertexAlgebra.LatticeActualVertexAlgebra
-import Mathlib.LinearAlgebra.ExteriorPower.BilinForm
 import Mathlib.LinearAlgebra.BilinearForm.Properties
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.DefEqTransformations
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
-import OmegaBuild.Commands
 
 /-! The mixed weight-three and weight-five primary identity uses ordinary modes.
 Its conformal input consists of local OPE decompositions and projection laws.
 The commutator and normal product are specialized from the bundled Borcherds
 identity. The character multiplicities are inputs to the numerical corollary. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -38,84 +35,6 @@ noncomputable section
 variable {V P Q R : Type*}
   [AddCommGroup V] [Module ℂ V] [AddCommGroup P] [Module ℂ P]
   [AddCommGroup Q] [Module ℂ Q] [AddCommGroup R] [Module ℂ R]
-
-/-- The exterior product of two vectors. -/
-def wedge (a b : P) : (⋀[ℂ]^2 P) := exteriorPower.ιMulti ℂ 2 ![a, b]
-
-/-- Linear maps on the exterior square are determined by decomposable wedges. -/
-theorem wedge_ext {N : Type*} [AddCommGroup N] [Module ℂ N]
-    {f g : (⋀[ℂ]^2 P) →ₗ[ℂ] N} (h : ∀ a b, f (wedge a b) = g (wedge a b)) : f = g := by
-  apply exteriorPower.linearMap_ext
-  apply AlternatingMap.ext
-  intro v
-  have hv : ![v 0, v 1] = v := funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩)
-  simpa only [wedge, hv, LinearMap.compAlternatingMap_apply] using h (v 0) (v 1)
-
-private def exteriorSquareLift {N : Type*} [AddCommGroup N] [Module ℂ N]
-    (f : P →ₗ[ℂ] P →ₗ[ℂ] N) (h : ∀ a, f a a = 0) : (⋀[ℂ]^2 P) →ₗ[ℂ] N :=
-  exteriorPower.alternatingMapLinearEquiv
-    { toFun := fun v => f (v 0) (v 1)
-      map_update_add' := by
-        intro _ v i x y
-        fin_cases i <;> simp [LinearMap.add_apply]
-      map_update_smul' := by
-        intro _ v i c x
-        fin_cases i <;> simp [LinearMap.smul_apply]
-      map_eq_zero_of_eq' := by
-        intro v i j hij hne
-        fin_cases i <;> fin_cases j <;> simp_all }
-
-@[simp] private theorem exteriorSquareLift_wedge {N : Type*} [AddCommGroup N] [Module ℂ N]
-    (f : P →ₗ[ℂ] P →ₗ[ℂ] N) (h : ∀ a, f a a = 0) (a b : P) :
-    exteriorSquareLift f h (wedge a b) = f a b := by
-  rw [wedge, exteriorSquareLift, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
-  rfl
-
-private def endCommutator : Module.End ℂ P →ₗ[ℂ] Module.End ℂ P →ₗ[ℂ] Module.End ℂ P :=
-  LinearMap.mul ℂ _ - (LinearMap.mul ℂ _).flip
-
-/-- The commutator of the projected weight-three modes on the exterior square. -/
-def commutator (A : P →ₗ[ℂ] Module.End ℂ P) : (⋀[ℂ]^2 P) →ₗ[ℂ] Module.End ℂ P :=
-  exteriorSquareLift ((endCommutator.compl₂ A).comp A) (by
-    intro a
-    change A a * A a - A a * A a = 0
-    exact sub_self _)
-
-/-- Evaluate the exterior-square commutator on a decomposable wedge. -/
-@[simp] theorem commutator_wedge (A : P →ₗ[ℂ] Module.End ℂ P) (a b : P) :
-    commutator A (wedge a b) = A a * A b - A b * A a := by
-  rw [commutator, exteriorSquareLift_wedge]
-  rfl
-
-/-- The operator x ↦ s(b,x)a − s(a,x)b on a decomposable exterior product. -/
-def W (s : LinearMap.BilinForm ℂ P) : (⋀[ℂ]^2 P) →ₗ[ℂ] Module.End ℂ P :=
-  let f := (LinearMap.smulRightₗ (R := ℂ) (M := P) (M₂ := P)).comp s
-  exteriorSquareLift (f.flip - f) (by
-    intro a
-    change f a a - f a a = 0
-    exact sub_self _)
-
-@[simp] theorem W_wedge_apply (s : LinearMap.BilinForm ℂ P) (a b x : P) :
-    W s (wedge a b) x = s b x • a - s a x • b := by
-  rw [W, exteriorSquareLift_wedge]
-  rfl
-
-/-- Pairing the image of W with s recovers the negative determinant form. -/
-theorem W_pairing (s : LinearMap.BilinForm ℂ P) (u : ⋀[ℂ]^2 P) (x y : P) :
-    s (W s u x) y = -s.exteriorPower 2 u (wedge x y) := by
-  have pair (x y : P) :
-      ((s.flip y).comp ((LinearMap.applyₗ (R := ℂ)) x)).comp (W s) =
-        -((s.exteriorPower 2).flip (wedge x y)) := by
-    apply wedge_ext
-    intro a b
-    change s (W s (wedge a b) x) y = -s.exteriorPower 2 (wedge a b) (wedge x y)
-    rw [W_wedge_apply, wedge, wedge, LinearMap.BilinForm.exteriorPower,
-      LinearMap.comp_apply, exteriorPower.map_apply_ιMulti,
-      exteriorPower.pairingDual_ιMulti_ιMulti, Matrix.det_fin_two]
-    simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
-      Matrix.of_apply, Function.comp_apply, Matrix.cons_val_zero, Matrix.cons_val_one, smul_eq_mul]
-    ring
-  exact LinearMap.congr_fun (pair x y) u
 
 /-- A nondegenerate pairing makes the exterior-square map W injective. -/
 theorem W_injective [FiniteDimensional ℂ P] (s : LinearMap.BilinForm ℂ P)
@@ -291,15 +210,6 @@ private theorem project_normal_product (a x : P) :
     by_contra hout
     have htail : 2 ≤ j := Nat.le_of_not_gt (fun hlt => hout (Finset.mem_range.mpr hlt))
     exact hj (by simp [first, second, H.normal_left_zero, H.normal_right_tail a x j htail])
-
-/-- Interchanging the two entries of a wedge negates it. -/
-theorem wedge_swap (a b : P) : wedge b a = -wedge a b := by
-  change exteriorPower.ιMulti ℂ 2 ![b, a] = -exteriorPower.ιMulti ℂ 2 ![a, b]
-  have h := (exteriorPower.ιMulti ℂ 2 (M := P)).map_swap ![a, b]
-    (i := (0 : Fin 2)) (j := 1) (by decide)
-  rw [show ![a, b] ∘ Equiv.swap 0 1 = ![b, a] from
-    funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩)] at h
-  exact h
 
 /-- The mixed projected mode identity with both descendant corrections. -/
 theorem mixed_primary_ope (hs : s.IsSymm) (a b : P) :

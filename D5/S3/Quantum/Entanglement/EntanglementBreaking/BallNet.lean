@@ -6,12 +6,9 @@
    utility: none
    digest: Volumetric finite nets in finite-dimensional real normed spaces. -/
 
-import OmegaBuild.Commands
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Topology.MetricSpace.CoveringNumbers
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

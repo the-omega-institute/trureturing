@@ -7,9 +7,6 @@
    digest: Independent Bernoulli cycle patrols have finite means and an unattained sharp infimum. -/
 import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Probability.Independence.InfinitePi
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 namespace D5.S3.Combinatorics.Graph.Walks.IdnaniCyclePatrolInfimum
 

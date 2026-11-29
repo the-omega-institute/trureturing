@@ -6,17 +6,14 @@
    utility: none
    digest: Pati–Salam adjoint branching, chiral fermion weights, and compact group covers. -/
 
-import OmegaBuild.Commands
-import OmegaMath.Geometry.SU4SO6Cover
-import OmegaMath.Geometry.SU2xSU2SO4Cover
+import D5.S3.Geometry.Orthogonality.SpinCovers.SU4SO6Cover
+import D5.S3.Geometry.Orthogonality.SpinCovers.SU2xSU2SO4Cover
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.LinearAlgebra.Matrix.Reindex
 import D5.S3.Quantum.Gauge.SU5SO10GrandUnification4D
 
 /-! The fourth color is the lepton coordinate. The adjoint branching uses
 complexified generators, and the compact Lie algebra uses skew-Hermitian matrices. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

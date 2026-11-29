@@ -260,4 +260,11 @@ theorem result (n : ℕ) :
     refine ⟨n, by omega, le_rfl, fun i => ⟨fun _ => ?_, fun hi => by omega⟩⟩
     rw [(equal_iff n).mpr hn V W G H hG hH hV hW]
 
+namespace CoefficientTransport
+
+-- Expose the transport theorem under a public name while preserving its frozen kernel identity.
+export CrossingSmallestOrder (coefficient_iso)
+
+end CoefficientTransport
+
 end D5.S3.Combinatorics.Graph.ZeroForcing.CrossingSmallestOrder

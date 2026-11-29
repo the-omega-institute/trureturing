@@ -21,6 +21,18 @@
    "configFile": "lakefile.toml"
   },
   {
+   "url": "https://github.com/the-omega-institute/omegamath",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "7c27e57f7671c6739b42c5c0b6639f9dd3108f50",
+   "name": "omegamath",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "7c27e57f7671c6739b42c5c0b6639f9dd3108f50",
+   "inherited": true,
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/leanprover-community/mathlib4",
    "type": "git",
    "subDir": null,
