@@ -16,11 +16,71 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel`
 
 Let G carry a subtraction operation. The phase χ takes values in the unitary group of the rational quadratic algebra with J² = −q, and σ is rational-valued. The overlap K(x, y) is (1 + w Re χ(x − y) + (1 − w) σ(x − y))/2 for rational weight w.
 
-**Theorem 1.2 (Which displacements give zero?).**
+**Theorem 1.2 (Zero overlap without cancellation).**
 
 Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_eq_zero_iff`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_eq_zero_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Write A = w(1 + Re χ(x − y)) and B = (1 − w)(1 + σ(x − y)). When AB ≥ 0, the overlap is zero exactly when each reading with nonzero coefficient equals −1. If A + B = 0 then AB = −A², so the product condition forces A = B = 0, including at both endpoints.
+
+**Theorem 1.3 (Exact rank from a weighted subtraction identity).**
+
+Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.rank_eq_finrank_activeFeatures`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/PositiveKernels/CharacterSignGram.rank_eq_finrank_activeFeatures` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+It suffices to identify the weighted sum of the two difference readings on the sample with the diagonal feature pairing. The two readings need only satisfy this single equality together. The rank equals the dimension of the realized image less its restricted radical. If the weights of the nonzero feature columns are nonnegative, the rank is the dimension of their active span.
+
+**Theorem 1.4 (The weighted sample and its signed form).**
+
+Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_gram`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_gram` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Under the same weighted identity the finite Gram matrix has rank at most four. It is positive semidefinite exactly when the signed feature form is nonnegative on the realized sample image. Nonnegative weights on all nonzero feature columns suffice.
+
+**Theorem 1.5 (Normalization and separation under a weighted subtraction law).**
+
+Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.isGramKernel_iff`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/PositiveKernels/CharacterSignGram.isGramKernel_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For weights between zero and one, assume the quadratic parameter is nonnegative where the active imaginary coordinate is nonzero. Under the weighted identity on every pair, the sign at zero must be normalized when active, and only the identity displacement may have every active reading equal to one. These two conditions characterize a separating Gram kernel of rank at most four.
+
+**Theorem 1.6 (The whole-carrier criterion with signed weights).**
+
+Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.isGramKernel_iff_span`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/PositiveKernels/CharacterSignGram.isGramKernel_iff_span` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For arbitrary rational weights and the weighted identity on all pairs, test the diagonal form on the actual real span of the four feature coordinates. Nonnegativity on this span is equivalent to positivity on every finite sample. Together with normalization at zero, a lower overlap bound of −1, and trivial null distance from the identity displacement, it characterizes a separating Gram kernel of rank at most four.
+
+**Theorem 1.7 (Which displacements give zero?).**
+
+Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_eq_zero_iff_of_active_bounds`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_eq_zero_iff_of_active_bounds` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -32,11 +92,11 @@ The unitary equation a² + qb² = 1 gives the phase lower bound for q ≥ 0 and 
 
 On C₂ × C₂ let the phase read the first coordinate and the sign the second. At w = 1/2 the displacement (1, 0) has phase −1 and sign +1, so its overlap is 1/2. At (1, 1) both readings are −1 and the overlap is zero.
 
-**Theorem 1.3 (Exact rank on a finite sample).**
+**Theorem 1.8 (Exact rank on a finite sample).**
 
-Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.rank_eq_finrank_activeFeatures`
+Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.rank_eq_finrank_activeFeatures_of_subtraction`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/PositiveKernels/CharacterSignGram.rank_eq_finrank_activeFeatures` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/PositiveKernels/CharacterSignGram.rank_eq_finrank_activeFeatures_of_subtraction` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -50,11 +110,11 @@ If each nonzero sampled column has a nonnegative coefficient, the rank also equa
 
 At w = 0 on C₂ with parity sign, repeating one point gives rank one, while sampling distinct points gives rank two. At w = 1 the sign coefficient vanishes and at q = 0 the imaginary coefficient vanishes. At q = −1 and w = 1/2 a constant phase equal to 1 on the two cyclic inputs (0, 0) and (3, 0) has zero imaginary column with coefficient −1/4. The constant and parity columns give rank two.
 
-**Theorem 1.4 (Positivity and the rank-four bound).**
+**Theorem 1.9 (Positivity and the rank-four bound).**
 
-Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_gram`
+Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_gram_of_subtraction`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_gram` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_gram_of_subtraction` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -66,11 +126,11 @@ The matrix M is positive semidefinite exactly when yᵀDy ≥ 0 for every y in U
 
 With the order-six phase at q = 3, cyclic parity and the sample (0, 0), (1, 0), weight 4/3 gives an all-ones matrix of rank one. The active columns span dimension two and the restricted form has a one-dimensional radical. The matrix is positive semidefinite despite the negative parity coefficient. At weight two, the sample vector (1, −1) gives quadratic value −1.
 
-**Theorem 1.5 (When does the overlap give a separating Gram kernel?).**
+**Theorem 1.10 (When does the overlap give a separating Gram kernel?).**
 
-Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.isGramKernel_iff`
+Lean statement: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.isGramKernel_iff_of_subtraction`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/PositiveKernels/CharacterSignGram.isGramKernel_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/PositiveKernels/CharacterSignGram.isGramKernel_iff_of_subtraction` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -97,8 +157,13 @@ Conic realization and finite-sample attainment https://github.com/the-omega-inst
 ## References
 
 - Truth anchor: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.isGramKernel_iff`
+- Truth anchor: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.isGramKernel_iff_of_subtraction`
+- Truth anchor: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.isGramKernel_iff_span`
 - Truth anchor: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel`
 - Truth anchor: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_eq_zero_iff`
+- Truth anchor: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_eq_zero_iff_of_active_bounds`
 - Truth anchor: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_gram`
+- Truth anchor: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.kernel_gram_of_subtraction`
 - Truth anchor: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.rank_eq_finrank_activeFeatures`
+- Truth anchor: `D5/S3/Geometry/PositiveKernels/CharacterSignGram.rank_eq_finrank_activeFeatures_of_subtraction`
 - Dependency: [D5/S3/Geometry/FixedCarrierGramRank/Upper](../FixedCarrierGramRank/Upper.md)
