@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import stat
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -212,6 +213,64 @@ class TransportTests(unittest.TestCase):
                         {"GITHUB_REF_NAME": "feature"}, {"GITHUB_REF_TYPE": "tag"}):
             with self.subTest(changes=changes):
                 self.assertIsNone(transport.prepare(self.directory, self.env | changes))
+
+    def part(self, group, rows, env=None):
+        directory = self.directory / "parts" / group / "audit"
+        directory.mkdir(parents=True)
+        (directory / "producer.json").write_text(json.dumps(transport.producer(env or self.env)))
+        for name, data in rows:
+            (directory / name).write_bytes(data)
+        return directory
+
+    def test_collect_parallel_workers_as_one_existing_v1_publication(self):
+        overlay = b'{"shards":[]}'
+        compiler = "compiler-" + hashlib.sha256(overlay).hexdigest() + ".json"
+        self.env["GITHUB_SHA"] = f"{1:040x}"
+        audit = self.part("a", [(FIRST, b"one"), (compiler, overlay)])
+        self.part("b", [(FIRST, b"one"), (SECOND, b"two")])
+        (audit.parent / "official-axioms.json").write_text("separate report")
+        (audit.parent.parent / "c").mkdir()
+        output = self.directory / "github-output"
+        with (patch.object(transport, "MAX_RECORDS", 3),
+              patch.dict(transport.os.environ, self.env | {"GITHUB_OUTPUT": str(output)}, clear=True),
+              patch.object(sys, "argv", ["omega-audit-results.py", "collect", "--parts", str(self.directory / "parts")])):
+            transport.main()
+        stage = Path(output.read_text().strip().removeprefix("path="))
+        published = [(p.name, p.read_bytes()) for p in stage.iterdir()]
+        self.assertEqual(transport.unpack(archive(published), transport.producer(self.env), 1024, 3),
+                         {FIRST: b"one", SECOND: b"two", compiler: overlay})
+        self.api.add([(name, data) for name, data in published if name != "producer.json"],
+                     manifest=json.loads((stage / "producer.json").read_bytes()))
+        self.assertEqual(self.restore(), {FIRST: b"one", SECOND: b"two"})
+
+    def test_collect_ignores_previous_attempt_and_denies_other_producers(self):
+        parts = self.directory / "parts"
+        self.part("old", [(FIRST, b"unused")], self.env | {"GITHUB_RUN_ATTEMPT": "1"})
+        self.assertIsNone(transport.collect(parts, self.env))
+        self.part("foreign", [(SECOND, b"foreign")], self.env | {"GITHUB_RUN_ID": "9"})
+        with self.assertRaisesRegex(ValueError, "producer"):
+            transport.collect(parts, self.env)
+        self.assertIsNone(transport.collect(parts, self.env | {"GITHUB_EVENT_NAME": "pull_request"}))
+
+    def test_collect_omits_conflicting_audits_even_if_a_third_worker_repeats_one(self):
+        self.part("a", [(FIRST, b"one"), (SECOND, b"ok")])
+        self.part("b", [(FIRST, b"different")])
+        self.part("c", [(FIRST, b"one")])
+        stage = transport.collect(self.directory / "parts", self.env)
+        self.assertEqual({p.name for p in stage.iterdir()}, {"producer.json", SECOND})
+
+    def test_collect_rejects_invalid_or_oversized_worker_data(self):
+        audit = self.part("a", [(FIRST, b"one")])
+        parts = self.directory / "parts"
+        with patch.object(transport, "RESTORE_BYTES", 2), self.assertRaisesRegex(ValueError, "capacity"):
+            transport.collect(parts, self.env)
+        (audit / SECOND).symlink_to(audit / FIRST)
+        with self.assertRaisesRegex(ValueError, "invalid produced"):
+            transport.collect(parts, self.env)
+        (audit / SECOND).unlink()
+        (audit / ("compiler-" + FIRST)).write_bytes(b"corrupt catalog")
+        with self.assertRaisesRegex(ValueError, "published address"):
+            transport.collect(parts, self.env)
 
 
 if __name__ == "__main__":

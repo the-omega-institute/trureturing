@@ -1,6 +1,7 @@
 """Transfer fresh Omega audit records between verified GitHub Actions runs."""
 
 import argparse
+from filecmp import cmp
 from functools import cache
 import hashlib
 import http.client
@@ -38,31 +39,82 @@ def producer(env):
             "attempt": int(env["GITHUB_RUN_ATTEMPT"]), "sha": env["GITHUB_SHA"], "branch": env["GITHUB_REF_NAME"]}
 
 
-def prepare(directory, env):
-    """Only the protected push's freshly executed records are eligible for upload."""
+def may_publish(env):
     branch = env.get("GITHUB_REF_NAME", "")
-    if (env.get("GITHUB_EVENT_NAME") != "push" or env.get("GITHUB_REF_PROTECTED") != "true"
-            or env.get("GITHUB_REF_TYPE") != "branch" or not (branch == "dev" or branch.startswith("integration-"))):
-        return None
-    produced = directory / "produced"
-    sources = []
+    return (env.get("GITHUB_EVENT_NAME") == "push" and env.get("GITHUB_REF_PROTECTED") == "true"
+            and env.get("GITHUB_REF_TYPE") == "branch" and (branch == "dev" or branch.startswith("integration-")))
+
+
+def stage_records(directory, paths, details):
+    sources = {}
+    conflicts = set()
     total = 0
-    records = list(produced.iterdir()) if produced.is_dir() else []
-    for path in [*records, *directory.glob("compiler-*.json")]:
+    for path in paths:
+        name = path.name
         info = path.lstat()
-        if not (RECORD.fullmatch(path.name.removeprefix(OVERLAY_PREFIX)) and stat.S_ISREG(info.st_mode) and 0 < info.st_size <= RECORD_BYTES):
+        if not (RECORD.fullmatch(name.removeprefix(OVERLAY_PREFIX)) and stat.S_ISREG(info.st_mode)
+                and 0 < info.st_size <= RECORD_BYTES):
             raise ValueError("invalid produced Omega record")
+        if name.startswith(OVERLAY_PREFIX):
+            with path.open("rb") as source:
+                digest = hashlib.file_digest(source, "sha256").hexdigest()
+            if name != f"{OVERLAY_PREFIX}{digest}.json":
+                raise ValueError("overlay index differs from its published address")
+        if name in conflicts:
+            continue
+        if name in sources:
+            previous = sources[name]
+            if not cmp(previous, path, shallow=False):
+                conflicts.add(name)
+                total -= previous.stat().st_size
+                del sources[name]
+            continue
         total += info.st_size
-        sources.append(path)
-        if total > RESTORE_BYTES or len(sources) > MAX_RECORDS:
+        sources[name] = path
+        if total > RESTORE_BYTES or len(sources) + len(conflicts) > MAX_RECORDS:
             raise ValueError("produced Omega batch exceeds capacity")
     if not sources:
         return None
     stage = Path(tempfile.mkdtemp(prefix="upload-", dir=directory))
-    for path in sources:
-        os.link(path, stage / path.name)
-    (stage / "producer.json").write_text(json.dumps(producer(env)), encoding="utf-8")
+    for name, path in sources.items():
+        os.link(path, stage / name)
+    (stage / "producer.json").write_text(json.dumps(details), encoding="utf-8")
     return stage
+
+
+def prepare(directory, env):
+    """Only the protected push's freshly executed records are eligible for upload."""
+    if not may_publish(env):
+        return None
+    produced = directory / "produced"
+    records = list(produced.iterdir()) if produced.is_dir() else []
+    return stage_records(directory, [*records, *directory.glob("compiler-*.json")], producer(env))
+
+
+def collect(parts, env):
+    if not may_publish(env):
+        return None
+    expected = producer(env)
+
+    def current_records():
+        for audit in sorted(parts.glob("*/audit")):
+            if audit.is_symlink() or not audit.is_dir() or audit.parent.is_symlink():
+                raise ValueError("invalid audit part directory")
+            manifest = audit / "producer.json"
+            info = manifest.lstat()
+            if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= 1024:
+                raise ValueError("invalid audit part producer")
+            details = json.loads(manifest.read_bytes())
+            if details != expected:
+                attempt = details.get("attempt") if isinstance(details, dict) else None
+                if (type(attempt) is int and 0 < attempt < expected["attempt"]
+                        and details == expected | {"attempt": attempt}):
+                    # Successful workers can survive a rerun of failed jobs.
+                    continue
+                raise ValueError("audit part differs from its producer")
+            yield from (path for path in audit.iterdir() if path != manifest)
+
+    return stage_records(parts.parent, current_records(), expected)
 
 
 class GitHub:
@@ -216,13 +268,21 @@ def restore(api, base, directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("restore", "prepare-upload"))
+    parser.add_argument("operation", choices=("restore", "prepare-upload", "collect"))
+    parser.add_argument("--parts", type=Path)
     args = parser.parse_args()
-    directory = Path(os.environ["OMEGA_AUDIT_CACHE"])
-    if args.operation == "restore":
-        base = os.environ.get("GITHUB_BASE_REF") or os.environ["GITHUB_REF_NAME"]
-        restore(GitHub(os.environ), base, directory)
-    elif upload := prepare(directory, os.environ):
+    if (args.operation == "collect") != (args.parts is not None):
+        parser.error("--parts is required exclusively for collect")
+    if args.parts is not None:
+        upload = collect(args.parts, os.environ)
+    else:
+        directory = Path(os.environ["OMEGA_AUDIT_CACHE"])
+        if args.operation == "restore":
+            base = os.environ.get("GITHUB_BASE_REF") or os.environ["GITHUB_REF_NAME"]
+            restore(GitHub(os.environ), base, directory)
+            return
+        upload = prepare(directory, os.environ)
+    if upload:
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             print(f"path={upload}", file=output)
 
