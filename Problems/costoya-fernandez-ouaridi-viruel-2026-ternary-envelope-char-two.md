@@ -33,16 +33,26 @@ the symmetric multiplication decomposition correspondence.
 
 ## Gap
 
-The dimension-six result follows from the published formula. In any basis
-$B$ of a perfect alternating ternary algebra $A$, the three mixed products
-span $A$ by bilinearity, commutativity and vanishing basis squares. Every
-representation in Definition 3.3 expresses the mixed products in the span
-of its output vectors, so at least three output vectors are necessary.
+Dylan Z. Liu's Theorem 1.2 gives attainment in dimension three over every
+field of characteristic two. Liu exhibits a perfect alternating product over
+every such field. Theorem 1.3(d) characterizes these products as exactly the
+attainers in characteristic two when $|K|\ge4$. Over $\mathbb F_2$ the
+criterion in Theorem 1.3(c) is that a zero product forces the two factors to
+be linearly dependent. Liu derives these results from the quadratic-form
+criterion in Theorem 2.4.
+[Liu, Theorems 1.2–1.3 and §5.2](https://doi.org/10.5281/zenodo.23608107)
+
+The dimension-six result for perfect alternating products also follows from
+the CFV formula. In any basis $B$ of a perfect alternating ternary algebra
+$A$, the three mixed products span $A$ by bilinearity, commutativity and
+vanishing basis squares. Every representation in Definition 3.3 expresses
+the mixed products in the span of its output vectors, so at least three
+output vectors are necessary.
 The unordered-pair construction in Remark 3.4 gives the matching upper
 bound $\varepsilon_B(A)\leq 3$. Hence $\varepsilon(A)=3$, and Corollary 3.6
-gives $\operatorname{edim}(A)=3+3=6$. The formalization supplies an
-independent Frobenius proof that works over arbitrary characteristic-two
-fields, including imperfect fields.
+gives $\operatorname{edim}(A)=3+3=6$. The Lean derivation uses Frobenius
+and rank-nullity over arbitrary characteristic-two fields, including
+imperfect fields.
 [CFV Definition 3.3 and Remark 3.4](https://arxiv.org/html/2609.32784v1#S3.Thmtheorem3) ·
 [CFV Corollary 3.6](https://arxiv.org/html/2609.32784v1#S3.Thmtheorem6)
 
@@ -76,10 +86,9 @@ These three mixed products span $K^3$.
 
 ## Triage
 
-Formalized prior result for the dimension-three characteristic-two case of
-CFV Question 3.7 and Survey Question 42.
+Formalized attainment in the dimension-three characteristic-two case of
+CFV Question 3.7 and Survey Question 42, via the perfect alternating family.
 
 ## ASSUMED-UNVERIFIED
 
-Publication priority for the independent Frobenius proof remains unverified.
-Attainment in dimensions at least four lies outside this dossier's scope.
+Publication priority for the Frobenius derivation remains unverified.
