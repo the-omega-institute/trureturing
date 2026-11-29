@@ -677,4 +677,412 @@ private theorem answer_isLeast {d L : ℕ} (h : (candidates d L).Nonempty) :
   rw [arithmeticNumber, dite_eq_left hn]
   exact Finset.isLeast_min' _ _
 
+/-- Bridge coordinates and the two integer labels for nonattachment clique vertices. -/
+def label {d L : ℕ} : Vertex d L → ℤ
+  | .inl _ => -(d : ℤ)
+  | .inr (.inl i) => (i.val : ℤ)
+  | .inr (.inr _) => (L : ℤ) + d
+
+private theorem label_mem {d L : ℕ} (v : Vertex d L) : label v ∈ labels d L := by
+  rcases v with (a | i | a)
+  · simp [labels, label]
+  · change (i.val : ℤ) ∈ labels d L
+    exact Finset.mem_insert_of_mem <| Finset.mem_insert_of_mem <|
+      Finset.mem_Icc.mpr ⟨Int.natCast_nonneg _, by have := i.isLt; omega⟩
+  · simp [labels, label]
+
+private theorem left_view {d L : ℕ} (hL : 1 ≤ L) (a : Fin d) (v : Vertex d L)
+    (hne : left a ≠ v) :
+    (detourDistance (left a) v : ℤ) = (d : ℤ) + max 0 (label v) := by
+  rw [detourDistance_eq_formula hL]
+  rcases v with (b | i | b)
+  · simp [detourFormula, hne, position, onLeft, onRight, label]
+  · simp [detourFormula, position, onLeft, onRight, label, add_comm]
+  · simp [detourFormula, position, onLeft, onRight, label, add_comm]
+    omega
+
+private theorem right_view {d L : ℕ} (hL : 1 ≤ L) (a : Fin d) (v : Vertex d L)
+    (hne : right a ≠ v) :
+    (detourDistance (right a) v : ℤ) = (d : ℤ) + max 0 ((L : ℤ) - label v) := by
+  rw [detourDistance_eq_formula hL]
+  rcases v with (b | i | b)
+  · simp [detourFormula, position, onLeft, onRight, label]
+    omega
+  · have hi : i ≤ Fin.last L := Fin.le_last _
+    have hi' : i.val ≤ L := Nat.le_of_lt_succ i.isLt
+    simp [detourFormula, position, onLeft, onRight, label, min_eq_right hi, max_eq_left hi,
+      Int.ofNat_sub hi', max_eq_right (show 0 ≤ (L : ℤ) - i.val by omega), add_comm]
+  · simp [detourFormula, hne, position, onLeft, onRight, label]
+
+private theorem bridge_view {d L : ℕ} (hL : 1 ≤ L) (i : Fin (L + 1)) (v : Vertex d L) :
+    detourDistance (bridge i) v = ((i.val : ℤ) - label v).natAbs := by
+  rw [detourDistance_eq_formula hL]
+  have hi : i ≤ Fin.last L := Fin.le_last _
+  have hi' : i.val ≤ L := Nat.le_of_lt_succ i.isLt
+  rcases v with (a | j | a)
+  · apply Int.ofNat_inj.mp
+    rw [Int.natAbs_of_nonneg (by simp [label]; omega)]
+    simp [detourFormula, position, onLeft, onRight, label]
+  · by_cases h : i = j
+    · subst j
+      simp [detourFormula, label]
+    · rcases le_total i j with hij | hij
+      · have hij' : i.val ≤ j.val := hij
+        apply Int.ofNat_inj.mp
+        rw [Int.ofNat_natAbs_of_nonpos (by simp [label]; omega)]
+        simp [detourFormula, label, position, onLeft, onRight, h, min_eq_left hij,
+          max_eq_right hij, Int.ofNat_sub hij']
+      · have hij' : j.val ≤ i.val := hij
+        apply Int.ofNat_inj.mp
+        rw [Int.natAbs_of_nonneg (by simp [label]; omega)]
+        simp [detourFormula, label, position, onLeft, onRight, h, min_eq_right hij,
+          max_eq_left hij, Int.ofNat_sub hij']
+  · apply Int.ofNat_inj.mp
+    rw [Int.ofNat_natAbs_of_nonpos (by simp [label]; omega)]
+    simp [detourFormula, label, position, onLeft, onRight, min_eq_left hi, max_eq_right hi,
+      Int.ofNat_sub hi']
+    omega
+
+private theorem equal_bridge_distances {d L : ℕ} (hL : 1 ≤ L) (i : Fin (L + 1))
+    {x y : Vertex d L} (hne : label x ≠ label y) :
+    detourDistance (bridge i) x = detourDistance (bridge i) y ↔
+      2 * (i.val : ℤ) = label x + label y := by
+  rw [bridge_view hL, bridge_view hL, Int.natAbs_eq_natAbs_iff]
+  constructor
+  · rintro (h | h)
+    · exact (hne (by omega)).elim
+    · omega
+  · intro h
+    exact Or.inr (by omega)
+
+private theorem equal_labels_equal_distances {d L : ℕ} (hL : 1 ≤ L)
+    {w x y : Vertex d L} (hx : w ≠ x) (hy : w ≠ y) (he : label x = label y) :
+    detourDistance w x = detourDistance w y := by
+  rcases w with (a | i | a)
+  · exact Int.ofNat_inj.mp (by rw [left_view hL a x hx, left_view hL a y hy, he])
+  · rw [bridge_view hL, bridge_view hL, he]
+  · exact Int.ofNat_inj.mp (by rw [right_view hL a x hx, right_view hL a y hy, he])
+
+private theorem injective_on_ddd {d L : ℕ} (hL : 1 ≤ L) {S : Finset (Vertex d L)}
+    (hS : IsDDD S) : Set.InjOn label (↑S : Set (Vertex d L)) := by
+  intro x hx y hy he
+  by_contra hn
+  have hproper : ∃ w, w ∉ S := by
+    by_contra! h
+    exact hS.2.1 (Finset.eq_univ_of_forall h)
+  obtain ⟨w, hw⟩ := hproper
+  exact hS.2.2 w hw x hx y hy hn <| equal_labels_equal_distances hL
+    (fun h => hw (h.symm ▸ hx)) (fun h => hw (h.symm ▸ hy)) he
+
+private theorem left_collision {d L : ℕ} (hd : 2 ≤ d) {x y : ℤ}
+    (hx : x ∈ labels d L) (hy : y ∈ labels d L) (hne : x ≠ y)
+    (he : max 0 x = max 0 y) :
+    (x = -(d : ℤ) ∧ y = 0) ∨ (y = -(d : ℤ) ∧ x = 0) := by
+  simp only [labels, Finset.mem_insert, Finset.mem_Icc] at hx hy
+  rcases hx with rfl | rfl | hx <;> rcases hy with rfl | rfl | hy <;> omega
+
+private theorem right_collision {d L : ℕ} (hd : 2 ≤ d) {x y : ℤ}
+    (hx : x ∈ labels d L) (hy : y ∈ labels d L) (hne : x ≠ y)
+    (he : max 0 ((L : ℤ) - x) = max 0 ((L : ℤ) - y)) :
+    (x = (L : ℤ) + d ∧ y = L) ∨ (y = (L : ℤ) + d ∧ x = L) := by
+  simp only [labels, Finset.mem_insert, Finset.mem_Icc] at hx hy
+  rcases hx with rfl | rfl | hx <;> rcases hy with rfl | rfl | hy <;> omega
+
+private theorem exists_outside_left {d L : ℕ} (hd : 2 ≤ d) {S : Finset (Vertex d L)}
+    (hinj : Set.InjOn label (↑S : Set (Vertex d L))) : ∃ a : Fin d, left a ∉ S := by
+  by_contra! hall
+  have he := hinj (hall ⟨0, by omega⟩) (hall ⟨1, by omega⟩) rfl
+  cases he
+
+private theorem exists_outside_right {d L : ℕ} (hd : 2 ≤ d) {S : Finset (Vertex d L)}
+    (hinj : Set.InjOn label (↑S : Set (Vertex d L))) : ∃ a : Fin d, right a ∉ S := by
+  by_contra! hall
+  have he := hinj (hall ⟨0, by omega⟩) (hall ⟨1, by omega⟩) rfl
+  cases he
+
+private theorem bridge_mem_iff {d L : ℕ} (hd : 2 ≤ d) {S : Finset (Vertex d L)}
+    (i : Fin (L + 1)) : bridge i ∈ S ↔ (i.val : ℤ) ∈ S.image label := by
+  constructor
+  · intro hi
+    exact Finset.mem_image_of_mem label hi
+  · intro hi
+    obtain ⟨v, hv, he⟩ := Finset.mem_image.mp hi
+    rcases v with (a | j | a)
+    · simp only [label] at he
+      omega
+    · have he' : j = i := Fin.ext (by simpa [label] using he)
+      exact he' ▸ hv
+    · simp only [label] at he
+      have := i.isLt
+      omega
+
+private theorem ddd_to_admissible {d L : ℕ} (hd : 2 ≤ d) (hL : 1 ≤ L)
+    {S : Finset (Vertex d L)} (hS : IsDDD S) : admissible d L (S.image label) := by
+  have hi := injective_on_ddd hL hS
+  refine ⟨hS.1.image _, ?_, ?_, ?_⟩
+  · intro hx hy
+    obtain ⟨x, hxs, hxl⟩ := Finset.mem_image.mp hx
+    have hys := (bridge_mem_iff hd (S := S) 0).mpr (by simpa using hy)
+    obtain ⟨a, ha⟩ := exists_outside_left hd hi
+    apply hS.2.2 (left a) ha x hxs (bridge 0) hys
+    · intro he
+      have hh := congrArg label he
+      rw [hxl] at hh
+      simp only [label, Fin.val_zero, Fin.val_last] at hh
+      omega
+    · apply Int.ofNat_inj.mp
+      rw [left_view hL a x (fun he => ha (he.symm ▸ hxs)), left_view hL a _ (by simp), hxl]
+      simp [label]
+  · intro hx hy
+    obtain ⟨x, hxs, hxl⟩ := Finset.mem_image.mp hx
+    have hys := (bridge_mem_iff hd (S := S) (Fin.last L)).mpr (by simpa using hy)
+    obtain ⟨a, ha⟩ := exists_outside_right hd hi
+    apply hS.2.2 (right a) ha x hxs (bridge (Fin.last L)) hys
+    · intro he
+      have hh := congrArg label he
+      rw [hxl] at hh
+      simp only [label, Fin.val_zero, Fin.val_last] at hh
+      omega
+    · apply Int.ofNat_inj.mp
+      rw [right_view hL a x (fun he => ha (he.symm ▸ hxs)), right_view hL a _ (by simp), hxl]
+      simp [label]
+  · intro x _ y _ hx hy k hk hmid
+    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hy
+    by_cases hne : label v = label w
+    · have : k = label v := by omega
+      rw [this]
+      exact Finset.mem_image_of_mem label hv
+    obtain ⟨hk₀, hkL⟩ := Finset.mem_Icc.mp hk
+    let i : Fin (L + 1) := ⟨k.toNat, by omega⟩
+    have hik : (i.val : ℤ) = k := Int.toNat_of_nonneg hk₀
+    rw [← hik, ← bridge_mem_iff hd]
+    by_contra hb
+    exact hS.2.2 _ hb _ hv _ hw (fun h => hne (congrArg label h))
+      ((equal_bridge_distances hL i hne).mpr (hik.symm ▸ hmid))
+
+private theorem admissible_to_ddd {d L : ℕ} (hd : 2 ≤ d) (hL : 1 ≤ L)
+    {S : Finset (Vertex d L)} (hi : Set.InjOn label (↑S : Set (Vertex d L)))
+    (hS : admissible d L (S.image label)) : IsDDD S := by
+  refine ⟨Finset.image_nonempty.mp hS.1, ?_, ?_⟩
+  · obtain ⟨a, ha⟩ := exists_outside_left hd hi
+    intro he
+    exact ha (he.symm ▸ Finset.mem_univ _)
+  intro w hw x hx y hy hxy he
+  have hne : label x ≠ label y := fun eq => hxy (hi hx hy eq)
+  have hxl : label x ∈ S.image label := Finset.mem_image_of_mem _ hx
+  have hyl : label y ∈ S.image label := Finset.mem_image_of_mem _ hy
+  have hxw : w ≠ x := fun eq => hw (eq.symm ▸ hx)
+  have hyw : w ≠ y := fun eq => hw (eq.symm ▸ hy)
+  rcases w with (a | i | a)
+  · have he' := congrArg (fun n : ℕ => (n : ℤ)) he
+    rw [left_view hL a x hxw, left_view hL a y hyw] at he'
+    rcases left_collision hd (label_mem x) (label_mem y) hne (by omega) with
+      ⟨hx', hy'⟩ | ⟨hy', hx'⟩
+    · exact hS.2.1 (hx' ▸ hxl) (hy' ▸ hyl)
+    · exact hS.2.1 (hy' ▸ hyl) (hx' ▸ hxl)
+  · apply hw
+    apply (bridge_mem_iff hd i).mpr
+    exact hS.2.2.2 _ (label_mem x) _ (label_mem y) hxl hyl _
+      (Finset.mem_Icc.mpr ⟨Int.natCast_nonneg _, by have := i.isLt; omega⟩)
+      ((equal_bridge_distances hL i hne).mp he)
+  · have he' := congrArg (fun n : ℕ => (n : ℤ)) he
+    rw [right_view hL a x hxw, right_view hL a y hyw] at he'
+    rcases right_collision hd (label_mem x) (label_mem y) hne (by omega) with
+      ⟨hx', hy'⟩ | ⟨hy', hx'⟩
+    · exact hS.2.2.1 (hx' ▸ hxl) (hy' ▸ hyl)
+    · exact hS.2.2.1 (hy' ▸ hyl) (hx' ▸ hxl)
+
+private theorem bridgePointSets_bound {L : ℕ} {T : Finset ℕ} (hT : T ∈ bridgePointSets L)
+    {j : ℕ} (hj : j ∈ T) : j ≤ L := by
+  simp only [bridgePointSets, Finset.mem_insert, Finset.mem_union, Finset.mem_image,
+    Finset.mem_filter, Finset.mem_range] at hT
+  rcases hT with rfl | ⟨a, ha, rfl⟩ | ⟨⟨a, q, h⟩, ⟨_, _, _, hlast⟩, rfl⟩
+  · exact (Finset.notMem_empty j hj).elim
+  · have he := Finset.mem_singleton.mp hj
+    omega
+  · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hj
+    have hi' : i ≤ h := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+    exact (Nat.add_le_add_left (Nat.mul_le_mul_left q hi') a).trans hlast
+
+private theorem candidates_exact {d L : ℕ} {S : Finset ℤ} :
+    S ∈ candidates d L ↔ S ⊆ labels d L ∧ admissible d L S := by
+  rw [candidates, Finset.mem_filter]
+  constructor
+  · rintro ⟨h, ha⟩
+    refine ⟨?_, ha⟩
+    obtain ⟨T, hT, hside⟩ := Finset.mem_biUnion.mp h
+    have hwith (l r : Bool) : withSides d L T l r ⊆ labels d L := by
+      intro j hj
+      have hsingle_left : (if l then {-(d : ℤ)} else ∅) ⊆ labels d L := by
+        cases l <;> simp [labels]
+      have hsingle_right : (if r then {(L : ℤ) + d} else ∅) ⊆ labels d L := by
+        cases r <;> simp [labels]
+      simp only [withSides, Finset.mem_union, Finset.mem_image] at hj
+      rcases hj with (⟨i, hi, rfl⟩ | h) | h
+      · exact Finset.mem_insert_of_mem <| Finset.mem_insert_of_mem <|
+          Finset.mem_Icc.mpr ⟨Int.natCast_nonneg _, by exact_mod_cast bridgePointSets_bound hT hi⟩
+      · exact hsingle_left h
+      · exact hsingle_right h
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hside
+    rcases hside with rfl | rfl | rfl | rfl <;> exact hwith _ _
+  · rintro ⟨hsub, ha⟩
+    let T := (S.filter fun x => x ∈ Finset.Icc (0 : ℤ) L).image Int.toNat
+    have mem_T (i : ℕ) : i ∈ T ↔ i ≤ L ∧ (i : ℤ) ∈ S := by
+      dsimp [T]
+      rw [Finset.mem_image]
+      constructor
+      · rintro ⟨x, hx, rfl⟩
+        obtain ⟨hxS, hxI⟩ := Finset.mem_filter.mp hx
+        obtain ⟨hx0, hxL⟩ := Finset.mem_Icc.mp hxI
+        exact ⟨by omega, by rwa [Int.toNat_of_nonneg hx0]⟩
+      · rintro ⟨hi, his⟩
+        exact ⟨(i : ℤ), Finset.mem_filter.mpr
+          ⟨his, Finset.mem_Icc.mpr ⟨Int.natCast_nonneg _, by exact_mod_cast hi⟩⟩,
+          Int.toNat_natCast _⟩
+    have hT : T ∈ bridgePointSets L := by
+      apply mem_bridgePointSets_of_midpoint (fun i hi => ((mem_T i).mp hi).1)
+      intro a haa b hbb k hk
+      obtain ⟨haL, haS⟩ := (mem_T a).mp haa
+      obtain ⟨hbL, hbS⟩ := (mem_T b).mp hbb
+      have hkL : k ≤ L := by omega
+      exact (mem_T k).mpr ⟨hkL, ha.2.2.2 _ (hsub haS) _ (hsub hbS) haS hbS _
+        (Finset.mem_Icc.mpr ⟨Int.natCast_nonneg _, by exact_mod_cast hkL⟩) (by omega)⟩
+    let l := decide (-(d : ℤ) ∈ S)
+    let r := decide ((L : ℤ) + d ∈ S)
+    have hrepr : S = withSides d L T l r := by
+      ext j
+      simp only [withSides, Finset.mem_union, Finset.mem_image, mem_T]
+      constructor
+      · intro hj
+        have hjl := hsub hj
+        simp only [labels, Finset.mem_insert, Finset.mem_Icc] at hjl
+        rcases hjl with rfl | rfl | ⟨hj₀, hjL⟩
+        · exact Or.inl (Or.inr (by simp [l, hj]))
+        · exact Or.inr (by simp [r, hj])
+        · exact Or.inl (Or.inl ⟨j.toNat, ⟨by omega, by simpa [Int.toNat_of_nonneg hj₀]⟩,
+            Int.toNat_of_nonneg hj₀⟩)
+      · rintro ((⟨i, ⟨_, hi⟩, rfl⟩ | h) | h)
+        · exact hi
+        · by_cases hs : -(d : ℤ) ∈ S
+          · have : j = -(d : ℤ) := by simpa [l, hs] using h
+            exact this.symm ▸ hs
+          · simp [l, hs] at h
+        · by_cases hs : (L : ℤ) + d ∈ S
+          · have : j = (L : ℤ) + d := by simpa [r, hs] using h
+            exact this.symm ▸ hs
+          · simp [r, hs] at h
+    refine ⟨Finset.mem_biUnion.mpr ⟨T, hT, ?_⟩, ha⟩
+    rw [hrepr]
+    cases l <;> cases r <;> simp
+
+private theorem label_surjective {d L : ℕ} (hd : 2 ≤ d) {t : ℤ} (ht : t ∈ labels d L) :
+    ∃ v : Vertex d L, label v = t := by
+  simp only [labels, Finset.mem_insert, Finset.mem_Icc] at ht
+  rcases ht with rfl | rfl | ⟨ht₀, htL⟩
+  · exact ⟨left ⟨0, by omega⟩, rfl⟩
+  · exact ⟨right ⟨0, by omega⟩, rfl⟩
+  · exact ⟨bridge ⟨t.toNat, by omega⟩, Int.toNat_of_nonneg ht₀⟩
+
+private theorem lift_candidate {d L : ℕ} (hd : 2 ≤ d) (hL : 1 ≤ L)
+    {S : Finset (Vertex d L)} (hi : Set.InjOn label (↑S : Set (Vertex d L)))
+    {T : Finset ℤ} (hT : T ∈ candidates d L) (hST : S.image label ⊆ T) :
+    ∃ U : Finset (Vertex d L), IsDDD U ∧ S ⊆ U ∧ U.image label = T := by
+  classical
+  obtain ⟨hsub, ha⟩ := candidates_exact.mp hT
+  have exists_rep (t : {t // t ∈ T}) : ∃ v : Vertex d L,
+      label v = t.val ∧ (t.val ∈ S.image label → v ∈ S) := by
+    by_cases ht : t.val ∈ S.image label
+    · obtain ⟨v, hv, hv'⟩ := Finset.mem_image.mp ht
+      exact ⟨v, hv', fun _ => hv⟩
+    · obtain ⟨v, hv⟩ := label_surjective hd (hsub t.property)
+      exact ⟨v, hv, fun h => (ht h).elim⟩
+  choose rep hrep hkeep using exists_rep
+  let U := T.attach.image rep
+  have hU : U.image label = T := by
+    ext t
+    constructor
+    · rintro ht
+      obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp ht
+      obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hv
+      rw [hrep]
+      exact j.property
+    · intro ht
+      exact Finset.mem_image.mpr ⟨rep ⟨t, ht⟩,
+        Finset.mem_image_of_mem _ (Finset.mem_attach _ _), hrep _⟩
+  have hinj : Set.InjOn label (↑U : Set (Vertex d L)) := by
+    intro x hx y hy hxy
+    obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hx)
+    obtain ⟨b, _, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hy)
+    rw [hrep, hrep] at hxy
+    exact congrArg rep (Subtype.ext hxy)
+  refine ⟨U, admissible_to_ddd hd hL hinj (hU.symm ▸ ha), ?_, hU⟩
+  intro v hv
+  have ht : label v ∈ S.image label := Finset.mem_image_of_mem _ hv
+  let k : {t // t ∈ T} := ⟨label v, hST ht⟩
+  have he : rep k = v := hi (hkeep k ht) hv (hrep k)
+  exact Finset.mem_image.mpr ⟨k, Finset.mem_attach _ _, he⟩
+
+private theorem candidate_of_ddd {d L : ℕ} (hd : 2 ≤ d) (hL : 1 ≤ L)
+    {S : Finset (Vertex d L)} (hS : IsDDD S) : S.image label ∈ candidates d L :=
+  candidates_exact.mpr ⟨by
+    rintro t ht
+    obtain ⟨v, _, rfl⟩ := Finset.mem_image.mp ht
+    exact label_mem v, ddd_to_admissible hd hL hS⟩
+
+private theorem maximal_image {d L : ℕ} (hd : 2 ≤ d) (hL : 1 ≤ L)
+    {S : Finset (Vertex d L)} (hS : IsDDD S) :
+    Maximal IsDDD S ↔ S.image label ∈ maximalCandidates d L := by
+  rw [mem_maximalCandidates]
+  constructor
+  · intro hmax
+    refine ⟨candidate_of_ddd hd hL hS, ?_⟩
+    intro T hT hST
+    obtain ⟨U, hU, hSU, rfl⟩ := lift_candidate hd hL (injective_on_ddd hL hS) hT hST
+    rw [Finset.Subset.antisymm hSU (hmax.2 hU hSU)]
+  · rintro ⟨_, hmax⟩
+    refine ⟨hS, ?_⟩
+    intro U hU hSU
+    have he := hmax (candidate_of_ddd hd hL hU) (Finset.image_subset_image hSU)
+    have hcardS := Finset.card_image_of_injOn (injective_on_ddd hL hS)
+    have hcardU := Finset.card_image_of_injOn (injective_on_ddd hL hU)
+    rw [he, hcardU] at hcardS
+    exact (Finset.eq_of_subset_of_card_le hSU hcardS.le).ge
+
+private theorem orders_eq {d L : ℕ} (hd : 2 ≤ d) (hL : 1 ≤ L) :
+    maximalOrders d L = (↑(candidateOrders d L) : Set ℕ) := by
+  ext k
+  constructor
+  · rintro ⟨S, hS, rfl⟩
+    exact Finset.mem_image.mpr ⟨S.image label, (maximal_image hd hL hS.1).mp hS,
+      Finset.card_image_of_injOn (injective_on_ddd hL hS.1)⟩
+  · intro hk
+    obtain ⟨T, hT, rfl⟩ := Finset.mem_image.mp hk
+    have hTc := (mem_maximalCandidates.mp hT).1
+    obtain ⟨S, hS, _, he⟩ := lift_candidate hd hL
+      (S := ∅) (by simp) hTc (by simp)
+    refine ⟨S, (maximal_image hd hL hS).mpr (he.symm ▸ hT), ?_⟩
+    rw [← he, Finset.card_image_of_injOn (injective_on_ddd hL hS)]
+
+private theorem candidate_exists {d L : ℕ} (hd : 2 ≤ d) : (candidates d L).Nonempty := by
+  refine ⟨Finset.Icc 0 (L : ℤ), candidates_exact.mpr ⟨?_, ?_⟩⟩
+  · intro x hx
+    exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hx)
+  · refine ⟨⟨0, Finset.mem_Icc.mpr ⟨le_rfl, Int.natCast_nonneg _⟩⟩, ?_, ?_, ?_⟩
+    · intro h
+      have := (Finset.mem_Icc.mp h).1
+      omega
+    · intro h
+      have := (Finset.mem_Icc.mp h).2
+      omega
+    · intro _ _ _ _ _ _ k hk _
+      exact hk
+
+/-- The finite arithmetic minimum equals the least order of a native inclusion-maximal
+detour different-distance set for every barbell in Theorem 2.8. -/
+theorem lower_detour_different_distance (d L : ℕ) (hd : 2 ≤ d) (hL : 1 ≤ L) :
+    IsLeast (maximalOrders d L) (arithmeticNumber d L) := by
+  rw [orders_eq hd hL]
+  exact answer_isLeast (candidate_exists hd)
+
 end AlsinaiAhmed.Barbell
