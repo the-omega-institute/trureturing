@@ -6,10 +6,7 @@
    utility: none
    digest: The real hyperbolic tangent is nonnegative on nonnegative inputs. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-
-compile_only_with_mathlib
 
 namespace D5.S3.Analytic.Hyperbolic.RealTanhNonneg
 
