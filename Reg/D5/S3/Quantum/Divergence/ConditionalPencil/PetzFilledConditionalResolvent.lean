@@ -687,4 +687,75 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end PencilPositivity
 
+
+namespace FilledSpectrum
+
+private abbrev signature : Signature :=
+  Reg.Support.UniverseSingleReadout.signature (Type u) (fun n => Matrix n n ℂ)
+    (fun n => Matrix n n ℂ → Prop)
+
+private def actual : Realization signature.{u} :=
+  realize signature.{u} (fun _ n x y => x = y) (fun e => nomatch e)
+
+private def rejected : Realization signature.{u} :=
+  realize signature.{u} (fun _ _ _ _ => False) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature.{u}
+  Law L := ∀ {n : Type u} [Fintype n] [DecidableEq n] {X : Matrix n n ℂ} (hX : X.IsHermitian),
+    L.readout () n (filledRight hX) (RHLinalg.specMap hX filledEigenvalue)
+
+private theorem rejected_law : ¬ arena.{u}.Law rejected := by
+  intro h
+  let n := ULift.{u} Unit
+  exact h (X := (0 : Matrix n n ℂ)) Matrix.isHermitian_zero
+
+def sourceRegistration : Registration arena.{u} (type_of% @filledRight_eq_specMap.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@filledRight_eq_specMap.{u}, rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.{u}.Law actual rejected rejected_law
+  dependence := by
+    intro i
+    refine ⟨ULift.{u} Unit, 0, (fun _ _ => 1), ?_⟩
+    intro h
+    have he := Eq.mp (congrFun h 0) (Eq.refl 0)
+    have hc := congrFun (congrFun he ⟨()⟩) ⟨()⟩
+    exact one_ne_zero (show (1 : ℂ) = 0 from hc)
+
+set_option linter.style.longLine false in
+def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@filledRight_eq_specMap.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := `PetzFilledConditionalResolvent.filledRight_eq_specMap.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledConditionalResolvent.FilledSpectrum.sourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨sourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature.{u} (fun _ n x y => x = y) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledConditionalResolvent
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end FilledSpectrum
+
 end Reg.D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledConditionalResolvent

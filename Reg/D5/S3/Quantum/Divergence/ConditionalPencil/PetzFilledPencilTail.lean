@@ -640,4 +640,228 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end IntegrableSquare
 
+
+namespace PositiveProjection
+
+private abbrev signature : Signature :=
+  Reg.Support.UniverseSingleReadout.signature (Type u) (fun n => Matrix n n ℂ)
+    (fun n => Prop)
+
+private def actual : Realization signature.{u} :=
+  realize signature.{u} (fun _ n A => @Matrix.PosSemidef n ℂ _ _ _ A) (fun e => nomatch e)
+
+private def rejected : Realization signature.{u} :=
+  realize signature.{u} (fun _ _ _ => False) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature.{u}
+  Law L := ∀ {n : Type u} [Fintype n] [DecidableEq n] {X : Matrix n n ℂ} (hX : X.IsHermitian),
+    L.readout () n (kernelProjection hX)
+
+private theorem rejected_law : ¬ arena.{u}.Law rejected := by
+  intro h
+  let n := ULift.{u} Unit
+  exact h (X := (0 : Matrix n n ℂ)) Matrix.isHermitian_zero
+
+def sourceRegistration : Registration arena.{u} (type_of% @kernelProjection_posSemidef.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@kernelProjection_posSemidef.{u}, rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.{u}.Law actual rejected rejected_law
+  dependence := by
+    intro i
+    let n := ULift.{u} Unit
+    refine ⟨n, 1, (-1), ?_⟩
+    intro h
+    have hp : (1 : Matrix n n ℂ).PosSemidef := Matrix.PosSemidef.one
+    have hbad : ((-1) : Matrix n n ℂ).PosSemidef := Eq.mp h hp
+    have hd := (Complex.nonneg_iff.mp (hbad.diag_nonneg (i := ⟨()⟩))).1
+    simpa using hd
+
+set_option linter.style.longLine false in
+def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@kernelProjection_posSemidef.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := `PetzFilledPencilTail.kernelProjection_posSemidef.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail.PositiveProjection.sourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨sourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature.{u} (fun _ n A => @Matrix.PosSemidef n ℂ _ _ _ A) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end PositiveProjection
+
+
+namespace PositiveFill
+
+private abbrev signature : Signature :=
+  Reg.Support.UniverseSingleReadout.signature (Type u) (fun n => Matrix n n ℂ)
+    (fun n => Prop)
+
+private def actual : Realization signature.{u} :=
+  realize signature.{u} (fun _ n A => @Matrix.PosDef n ℂ _ _ _ A) (fun e => nomatch e)
+
+private def rejected : Realization signature.{u} :=
+  realize signature.{u} (fun _ _ _ => False) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature.{u}
+  Law L := ∀ {n : Type u} [Fintype n] [DecidableEq n] {X : Matrix n n ℂ} (hX : X.PosSemidef),
+    L.readout () n (filledRight hX.isHermitian)
+
+private theorem rejected_law : ¬ arena.{u}.Law rejected := by
+  intro h
+  let n := ULift.{u} Unit
+  exact h (X := (0 : Matrix n n ℂ)) Matrix.PosSemidef.zero
+
+def sourceRegistration : Registration arena.{u} (type_of% @filledRight_posDef.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@filledRight_posDef.{u}, rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.{u}.Law actual rejected rejected_law
+  dependence := by
+    intro i
+    let n := ULift.{u} Unit
+    refine ⟨n, 1, 0, ?_⟩
+    intro h
+    have hp : (1 : Matrix n n ℂ).PosDef := Matrix.PosDef.one
+    have hbad : (0 : Matrix n n ℂ).PosDef := Eq.mp h hp
+    simpa using hbad.diag_pos (i := ⟨()⟩)
+
+set_option linter.style.longLine false in
+def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@filledRight_posDef.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := `PetzFilledPencilTail.filledRight_posDef.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail.PositiveFill.sourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨sourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature.{u} (fun _ n A => @Matrix.PosDef n ℂ _ _ _ A) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end PositiveFill
+
+
+namespace SupportDomination
+
+private abbrev signature : Signature :=
+  Reg.Support.UniverseSingleReadout.signature (Type u) (fun n => Matrix n n ℂ)
+    (fun n => Matrix n n ℂ → Prop)
+
+private def actual : Realization signature.{u} :=
+  realize signature.{u} (fun _ n A B => A ≤ B) (fun e => nomatch e)
+
+private def rejected : Realization signature.{u} :=
+  realize signature.{u} (fun _ _ _ _ => False) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature.{u}
+  Law L := ∀ {n : Type u} [Fintype n] [DecidableEq n] [Nonempty n] {X R : Matrix n n ℂ}
+    (_ : X.PosSemidef) (_ : R.PosSemidef)
+    (_ : ∀ w : n → ℂ, X *ᵥ w = 0 → R *ᵥ w = 0),
+    ∃ B : ℝ, L.readout () n R (B • X)
+
+private theorem rejected_law : ¬ arena.{u}.Law rejected := by
+  intro h
+  let n := ULift.{u} Unit
+  obtain ⟨_, hbad⟩ := h (X := (0 : Matrix n n ℂ)) (R := 0)
+    Matrix.PosSemidef.zero Matrix.PosSemidef.zero (fun _ hz => hz)
+  exact hbad
+
+def sourceRegistration : Registration arena.{u} (type_of% @exists_domination.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@exists_domination.{u}, rejected, rejected_law⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.{u}.Law actual rejected rejected_law
+  dependence := by
+    intro i
+    let n := ULift.{u} Unit
+    refine ⟨n, 0, 1, ?_⟩
+    intro h
+    have h0 : (0 : Matrix n n ℂ) ≤ 0 := le_rfl
+    have h1 : (1 : Matrix n n ℂ) ≤ 0 := Eq.mp (congrFun h 0) h0
+    have hneg : (-(1 : Matrix n n ℂ)).PosSemidef := by
+      simpa using Matrix.le_iff.mp h1
+    have hd := (Complex.nonneg_iff.mp (hneg.diag_nonneg (i := ⟨()⟩))).1
+    simpa using hd
+
+set_option linter.style.longLine false in
+def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@exists_domination.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := `PetzFilledPencilTail.exists_domination.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail.SupportDomination.sourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨sourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature.{u} (fun _ n A B => A ≤ B) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end SupportDomination
+
 end Reg.D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail
