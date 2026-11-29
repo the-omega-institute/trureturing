@@ -9,7 +9,7 @@ import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.SevenFace
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.SevenOutgoing
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.WeightedCycles
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.Duality
-import OmegaMath.Combinatorics.Graph.ChordalScalarFit
+import D5.S3.Combinatorics.Graph.Chordal.ChordalScalarFit
 
 /-! Duality and the reduction from scalar track deficit to a frame fit. -/
 

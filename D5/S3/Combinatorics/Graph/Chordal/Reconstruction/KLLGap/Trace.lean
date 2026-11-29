@@ -7,7 +7,7 @@
    digest: Weighted chordal dual pairings reduce to spherical moment bounds via orthogonal projection. -/
 import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.GainPotential
-import OmegaMath.Combinatorics.Graph.ChordalScalarFit
+import D5.S3.Combinatorics.Graph.Chordal.ChordalScalarFit
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Normed.Module.FiniteDimension
