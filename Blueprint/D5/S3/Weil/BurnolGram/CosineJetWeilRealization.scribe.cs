@@ -68,7 +68,8 @@ internal sealed class CosineJetWeilRealizationDocument : IScribeDocumentDefiniti
                         "For any natural T at least five and finite E containing the symmetric spectral cutoff at T+1, the norm of the difference from the exact mixed head over E is at most C_r*C_s*rationalFourthMomentTail(T). "
                         + "The unconditional critical strip supplies the two conjugate closed-strip bounds. Their product is compared to the existing ordinate fourth moment, then summed over the entire complement. No unknown operator norm or assumed tail estimate remains.")),
                     Paragraph(Text(
-                        "For a real seed the conjugate-node weight is F_b(z_n)^2, which can be negative or complex away from the real spectral axis. Replacing it with an absolute square would change the form. "
+                        "On the arithmetic side, the full form includes both pole terms. "
+                        + "For a real seed the conjugate-node weight is F_b(z_n)^2, which can be negative or complex away from the real spectral axis. Replacing it with an absolute square would change the form. "
                         + "One may choose b to be any positive convolution power of a fixed seed; its transform then raises that seed's transform to the corresponding power. "
                         + "The full Gram is Hermitian by the general full-Weil theorem. An arbitrary finite E need not give a Hermitian head. Neither complete positivity nor a negative direction is asserted here."))), DescribeRole.Theorem)), []));
 }
