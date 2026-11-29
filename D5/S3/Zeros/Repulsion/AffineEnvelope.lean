@@ -1,0 +1,147 @@
+/- GID: D5/S3/Zeros/Repulsion/AffineEnvelope
+   generality: G
+   mirror-B: D5/B/S3/Zeros/Repulsion/AffineEnvelope
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: A positive smooth weight controls the joint affine envelope cost. -/
+
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+noncomputable section
+
+open scoped RealInnerProductSpace
+open intervalIntegral
+
+namespace D5.S3.Zeros.Repulsion.AffineEnvelope
+
+private def weight (d y : ℝ) : ℝ := Real.sqrt (y ^ 2 + d + d ^ 2)
+
+private theorem weight_pos {d : ℝ} (hd : 0 < d) (y : ℝ) : 0 < weight d y := by
+  unfold weight
+  exact Real.sqrt_pos.2 (by positivity)
+
+private theorem weight_continuous (d : ℝ) : Continuous (weight d) := by
+  unfold weight
+  fun_prop
+
+private theorem weight_sq {d : ℝ} (hd : 0 < d) (y : ℝ) :
+    weight d y ^ 2 = y ^ 2 + d + d ^ 2 := Real.sq_sqrt (by positivity)
+
+private theorem argument_pos {d : ℝ} (hd : 0 < d) (y : ℝ) : 0 < y + weight d y := by
+  have hs := weight_sq hd y
+  have hp := weight_pos hd y
+  nlinarith [sq_nonneg y]
+
+private theorem weight_deriv {d : ℝ} (hd : 0 < d) (y : ℝ) :
+    HasDerivAt (weight d) (y / weight d y) y := by
+  have h := (((hasDerivAt_id y).pow 2).add_const d |>.add_const (d ^ 2)).sqrt
+    (show y ^ 2 + d + d ^ 2 ≠ 0 by positivity)
+  convert h using 1 <;> dsimp [weight] <;> ring
+
+private theorem log_deriv {d : ℝ} (hd : 0 < d) (y : ℝ) :
+    HasDerivAt (fun t => Real.log (t + weight d t)) (1 / weight d y) y := by
+  have h := ((hasDerivAt_id y).add (weight_deriv hd y)).log
+    (argument_pos hd y).ne'
+  convert h using 1
+  dsimp
+  field_simp [(weight_pos hd y).ne', (argument_pos hd y).ne']
+
+private theorem affine_norm_sq {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (u b : E) (y : ℝ) :
+    ‖u + y • b‖ ^ 2 = ‖u‖ ^ 2 + 2 * inner ℝ u b * y + ‖b‖ ^ 2 * y ^ 2 := by
+  rw [norm_add_sq_real, real_inner_smul_right, norm_smul, mul_pow,
+    Real.norm_eq_abs, sq_abs]
+  ring
+
+private def primitive {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (u b : E) (d y : ℝ) : ℝ :=
+  ‖u‖ ^ 2 * Real.log (y + weight d y) +
+    (‖b‖ ^ 2 * y + 2 * inner ℝ u b) * weight d y
+
+private theorem primitive_deriv {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (u b : E) {d : ℝ} (hd : 0 < d) (y : ℝ) :
+    HasDerivAt (primitive u b d)
+      (‖u + y • b‖ ^ 2 / weight d y + ‖b‖ ^ 2 * weight d y) y := by
+  have h := ((log_deriv hd y).const_mul (‖u‖ ^ 2)).add
+    ((((hasDerivAt_id y).const_mul (‖b‖ ^ 2)).add_const (2 * inner ℝ u b)).mul
+      (weight_deriv hd y))
+  convert h using 1
+  dsimp
+  rw [affine_norm_sq]
+  ring
+
+private theorem weighted_bound {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (u b : E) {d : ℝ} (hd : 0 < d) :
+    2 * ‖b‖ * (∫ y in (-1 / 2 : ℝ)..(1 / 2 : ℝ), ‖u + y • b‖) ≤
+      Real.log ((1 + d) / d) * ‖u‖ ^ 2 + (1 / 2 + d) * ‖b‖ ^ 2 := by
+  have hn : Continuous (fun y : ℝ => ‖u + y • b‖) := by fun_prop
+  have hf : Continuous (fun y : ℝ =>
+      ‖u + y • b‖ ^ 2 / weight d y + ‖b‖ ^ 2 * weight d y) := by
+    fun_prop (disch := intro y; exact (weight_pos hd y).ne')
+  have hftc := integral_eq_sub_of_hasDerivAt (fun y _ => primitive_deriv u b hd y)
+    hf.intervalIntegrable
+  have hmono := integral_mono_on (a := (-1 / 2 : ℝ)) (b := (1 / 2 : ℝ))
+    (by norm_num) (continuous_const.mul hn).intervalIntegrable hf.intervalIntegrable
+    (fun y _ => show 2 * ‖b‖ * ‖u + y • b‖ ≤
+      ‖u + y • b‖ ^ 2 / weight d y + ‖b‖ ^ 2 * weight d y from by
+        apply (le_div_iff₀ (weight_pos hd y)).mp
+        convert (show (2 * ‖b‖ * ‖u + y • b‖) * weight d y ≤
+          ‖u + y • b‖ ^ 2 + ‖b‖ ^ 2 * weight d y ^ 2 by
+            nlinarith [sq_nonneg (‖u + y • b‖ - ‖b‖ * weight d y)]) using 1 <;>
+          field_simp)
+  rw [integral_const_mul, hftc] at hmono
+  have hw (y : ℝ) (hy : y ^ 2 = 1 / 4) : weight d y = 1 / 2 + d := by
+    unfold weight
+    apply (Real.sqrt_eq_iff_eq_sq (by positivity) (by positivity)).2
+    rw [hy]
+    ring
+  have hp := hw (1 / 2) (by norm_num)
+  have hm := hw (-1 / 2) (by norm_num)
+  dsimp [primitive] at hmono
+  rw [hp, hm] at hmono
+  have ha : (1 / 2 : ℝ) + (1 / 2 + d) = 1 + d := by ring
+  have hb : (-1 / 2 : ℝ) + (1 / 2 + d) = d := by ring
+  rw [ha, hb] at hmono
+  have he : Real.log ((1 + d) / d) = Real.log (1 + d) - Real.log d :=
+    Real.log_div (by positivity) hd.ne'
+  rw [he]
+  nlinarith [hmono]
+
+private theorem log_constant : Real.log 21601 < 10 := by
+  have hs := Real.sum_le_exp_of_nonneg (x := 2) (by norm_num) 8
+  have hnum : (155 / 21 : ℝ) ≤ Real.exp 2 := by
+    norm_num [Finset.sum_range_succ, Nat.factorial] at hs ⊢
+    exact hs
+  have hp := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 155 / 21) hnum 5
+  have he : Real.exp 10 = Real.exp 2 ^ 5 := by
+    simpa using Real.exp_nat_mul (2 : ℝ) 5
+  apply (Real.log_lt_iff_lt_exp (by norm_num : (0 : ℝ) < 21601)).2
+  rw [he]
+  norm_num at hp ⊢
+  linarith
+
+/-- The endpoint and derivative cost of an affine envelope is bounded by its
+centered diagonal energy, uniformly in Hilbert dimension and including zero vectors. -/
+theorem affine_envelope_le {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (u b : E) :
+    ‖u - (1 / 2 : ℝ) • b‖ ^ 2 + ‖u + (1 / 2 : ℝ) • b‖ ^ 2 +
+      2 * ‖b‖ * (∫ y in (-1 / 2 : ℝ)..(1 / 2 : ℝ), ‖u + y • b‖) ≤
+      (12 + 1 / 1800 : ℝ) * (‖u‖ ^ 2 + ‖b‖ ^ 2 / 12) := by
+  have h := weighted_bound u b (d := 1 / 21600) (by norm_num)
+  norm_num at h
+  have hl := mul_le_mul_of_nonneg_right (le_of_lt log_constant) (sq_nonneg ‖u‖)
+  have hn := affine_norm_sq u b (1 / 2)
+  have hm := affine_norm_sq u b (-1 / 2)
+  rw [neg_div, neg_smul, add_neg_eq_sub] at hm
+  nlinarith [sq_nonneg ‖u‖]
+
+#print axioms affine_envelope_le
+
+end D5.S3.Zeros.Repulsion.AffineEnvelope
