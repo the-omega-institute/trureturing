@@ -40,8 +40,6 @@ internal sealed class OctagonProfilesDocument : IScribeDocumentDefinition
                 "At height at least two, the parent spoke minus the rotated child spoke plus the outward link has norm at most one."),
             Result("link-contact", "link_contact", "Contact on carrying edges",
                 "The signed normal of the outgoing heading pairs with its link gain to give the projection coefficient. The tangent correction is orthogonal to this normal."),
-            Result("heading-conservation", "normal_split", "Heading conservation",
-                "The incoming normal is the sum of the quarter-turn normal and the minus-eighth-turn normal weighted by the square root of two."),
             Result("terminal", "spoke_one", "Terminal link",
                 "At height one the outward link is the negative of the corresponding old-to-fresh spoke."))));
 

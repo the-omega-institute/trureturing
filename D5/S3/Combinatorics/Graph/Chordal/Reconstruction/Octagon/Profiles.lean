@@ -536,12 +536,6 @@ theorem link_contact (d : ℕ) (a : Bool) :
   norm_num [evalQ_apply, exactLambda, lambda]
   ring
 
-/-- The quarter-turn branch and the weighted minus-eighth-turn branch conserve the heading. -/
-theorem normal_split : normal 0 = normal 2 + Real.sqrt 2 • normal 7 := by
-  apply OctagonPlane.ext <;> norm_num [normal, q] <;>
-    nlinarith only [sqrt_two_sq]
-
-
 private theorem exact_terminal_spoke (a : Bool) :
     spokeOne a = -(linkProfile .one a).at 1 := by
   cases a <;> decide +kernel
