@@ -140,7 +140,19 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.vacuu
 
 Pair the projection with itself by multiplying each rational coordinate by the corresponding Ward right-hand side and summing. This gives exactly 4863602296470227101155 / 3685616 for the vacuum projection vector.
 
-**Theorem 1.12 (Nondegeneracy below weight twelve).**
+**Theorem 1.12 (Weight-twelve zero-mode trace defect).**
+
+Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.weightTwelve_trace_sub_vacuum`
+
+*Proof.* Machine-checked in Lean as `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.weightTwelve_trace_sub_vacuum` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a primary basis of size 42,987,519 with injective embedding, let x have weight twelve and let v lie in the weight-twelve vacuum level with x−v orthogonal to that level. The actual grade-three zero-mode trace at x minus that at v equals minus the pairing of the weight-twelve Casimir residual with x. Orthogonality kills the vacuum diagonal on x−v, and the even Casimir sign gives the minus sign.
+
+**Theorem 1.13 (Nondegeneracy below weight twelve).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.vacuumLevel_nondegenerate_below_twelve`
 
@@ -152,7 +164,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.vacuu
 
 For every integer n from zero through eleven, the normalized symmetric form with the Virasoro adjoint is nondegenerate on the weight-n vacuum descendant level. The descending partitions of n into parts at least two span the level. The rational Gram blocks have nonzero pivots, and the same elimination proof gives a trivial kernel over ℂ.
 
-**Theorem 1.13 (Lower Casimir membership under an 11-design).**
+**Theorem 1.14 (Lower Casimir membership under an 11-design).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casimir_mem_vacuum_below_twelve`
 
@@ -164,7 +176,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casim
 
 Assume that the primary embedding is injective, grade three is an ordinary conformal 11-design, and the ambient grades four through eleven are finite dimensional with nondegenerate restricted forms. Every nonnegative Casimir of weight below twelve belongs to its vacuum level. The trace identity gives membership in weights four through eleven. The vacuum and conformal lines and the vanishing of grade one give weights zero through two, and L₁ applied to C₄ gives 3C₃.
 
-**Theorem 1.14 (Positive modes annihilate the residual).**
+**Theorem 1.15 (Positive modes annihilate the residual).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casimirResidualTwelve_primary`
 
@@ -176,7 +188,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casim
 
 For a primary basis of size 42,987,519, suppose that all nonnegative lower Casimirs belong to their vacuum levels and all those levels have nondegenerate restricted forms. The residual lies in grade twelve. For 1 ≤ m ≤ 12, its Lₘ image lies in the weight-(12−m) vacuum level by the Ward identity. Adjointness against that level tests the residual against weight-twelve vacuum descendants, so orthogonality and nondegeneracy kill the image. For m > 12, the negative grade vanishes.
 
-**Theorem 1.15 (The weight-twelve primary condition under an 11-design).**
+**Theorem 1.16 (The weight-twelve primary condition under an 11-design).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casimirResidualTwelve_primary_of_trace_design`
 
@@ -205,5 +217,6 @@ A primary basis of size 42,987,519, an injective primary embedding, the ordinary
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.vacuumWordTwelve`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.vacuumWord_pair_casimir`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.virasoro_casimir`
+- Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.weightTwelve_trace_sub_vacuum`
 - Dependency: [D5/S3/VertexAlgebra/StateField/C48CasimirTrace](C48CasimirTrace.md)
 - Dependency: [D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace](C48VacuumWordTrace.md)
