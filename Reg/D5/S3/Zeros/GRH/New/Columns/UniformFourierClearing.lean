@@ -95,10 +95,15 @@ private theorem dependence : ObservationalDependence signature actual := by
   letI := sampleSplit
   refine ⟨sampleParams, (0 : signature.State sampleParams),
     (1 : signature.State sampleParams), ?_⟩
+  change weylGauge sampleData.κ (sampleData.lastEntry 0)
+    (1 : Gf sampleData.E (sampleData.X 0))
+    ((sampleData.N : ℂ) ^ (sampleData.f * sampleData.a) • (fun _ => (0 : ℂ))) ≠
+      weylGauge sampleData.κ (sampleData.lastEntry 0)
+        (1 : Gf sampleData.E (sampleData.X 0))
+        ((sampleData.N : ℂ) ^ (sampleData.f * sampleData.a) • (fun _ => (1 : ℂ)))
   have hn : ‖(sampleData.N : ℂ_[sampleData.N])‖ ^ (sampleData.f * sampleData.a) ≠ 0 :=
     pow_ne_zero _ (norm_ne_zero_iff.mpr (Nat.cast_ne_zero.mpr (NeZero.ne sampleData.N)))
-  simpa [actual, realize, sampleParams, weylGauge, weylRep,
-    _root_.Data.lastEntry, Function.comp_def] using Ne.symm hn
+  simpa [weylGauge, weylRep, _root_.Data.lastEntry, Function.comp_def] using Ne.symm hn
 
 def gaugeFamily : Registration arena
     (type_of% @_root_.Data.weylGauge_pow_le_diagN) where
@@ -112,7 +117,8 @@ def gaugeFamily : Registration arena
 /-- The source selector uses lexical binder ordinals; dictionaries are captured. -/
 def gaugeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@_root_.Data.weylGauge_pow_le_diagN) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Zeros.GRH.New.Columns.UniformFourierClearing.weylGauge_pow_le_diagN.__information_unit
+  unitName :=
+    `D5.S3.Zeros.GRH.New.Columns.UniformFourierClearing.weylGauge_pow_le_diagN.__information_unit
   realizationName := `Reg.D5.S3.Zeros.GRH.New.Columns.UniformFourierClearing.gaugeFamily
   realizationSource := none
   generated := false
