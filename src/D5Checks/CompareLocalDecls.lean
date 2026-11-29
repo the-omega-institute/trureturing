@@ -13,7 +13,7 @@ private def publicInterface (data : ModuleData) : IO ByteArray := do
     IO.FS.readBinFile path
 
 /-- Read public registrations and the complete private kernel declarations of the candidate. -/
-private def localInterface (path : System.FilePath) : IO (Array ConstantInfo × ByteArray) := do
+private def localInterface (path : System.FilePath) : IO (Array ConstantInfo × Array ConstantInfo × ByteArray) := do
   let (exported, _) ← readModuleData path
   let constants ← if exported.isModule then do
     let parts ← readModuleDataParts #[path, path.addExtension "server", path.addExtension "private"]
@@ -21,7 +21,8 @@ private def localInterface (path : System.FilePath) : IO (Array ConstantInfo × 
     pure data.constants
   else
     pure exported.constants
-  return (constants.qsort fun a b => Name.quickLt a.name b.name, ← publicInterface exported)
+  let sorted (cs : Array ConstantInfo) := cs.qsort fun a b => Name.quickLt a.name b.name
+  return (sorted constants, sorted exported.constants, ← publicInterface exported)
 
 /-- Report kernel declarations separately from equality so the caller can include checked examples. -/
 def main (args : List String) : IO Unit := do

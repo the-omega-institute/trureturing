@@ -42,7 +42,7 @@ def reachable(graph, roots):
 
 
 def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, strict_needs=(),
-          audit_driver="OmegaChecks.Audit", root=ROOT, import_probes=None):
+          audit_driver="OmegaChecks.Audit", root=ROOT):
     selected = scope["consumers"]
     strict = graphs["strict"]
     members = reachable(strict, selected)
@@ -154,8 +154,7 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
             if family(n) != "OmegaMath":
                 deps.add(("compile", "hosted", n))
         add("audit", "both", n, sources["product"][n], deps, basis_only=basis_only,
-            basis=sorted(ports), owners=sorted(project & imports), comparisons=comparisons,
-            **({"import_probe": import_probes[n]} if import_probes and n in import_probes else {}))
+            basis=sorted(ports), owners=sorted(project & imports), comparisons=comparisons)
 
     for key, deps in parents.items():
         units[key]["deps"] = sorted(ids[d] for d in deps)
@@ -189,11 +188,7 @@ def discover_plan(scope, adapter, discovered, lean, *, root=ROOT):
     descriptor = tomllib.loads(foundation().isolated_config().read_text())
     init, = (lib for lib in descriptor["lean_lib"] if lib["name"] == "OmegaInit")
     strict_needs = [target.lstrip("+").rsplit(":", 1) for target in init.get("needs", ())]
-    from pure_mathlib import LIBRARIES, candidates, official_imports
-    imports = {name: {dep: sorted(official_imports(graphs["reference"], dep))
-                      for dep in strict[name] if adapter.root(dep) in LIBRARIES}
-               for name in candidates(strict, members)}
-    return build(scope, paths, graphs, import_probes=imports, mixed=mixed, certificates=certificates, strict_needs=strict_needs,
+    return build(scope, paths, graphs, mixed=mixed, certificates=certificates, strict_needs=strict_needs,
                  toolchain=(root/"lean-toolchain").read_text().strip(), context=context, root=root)
 
 
@@ -223,8 +218,7 @@ def compiler_context(root, package, sources, graph):
     strict = digest([overlays, files(checks / "InitPort" / name for name in
                                     ("byte_seed.c", "strict_byte_array.h", "strict_nat.h"))])
     hosted = digest([strict, files([checks / "hosted.py"]), implementation(["OmegaChecks.InitPort.Hosted"])])
-    audit = digest([overlays, implementation(["OmegaChecks.Audit"]),
-                    files(root / "src/D5Checks" / name for name in ("pure_mathlib.py", "CompareLocalDecls.lean"))])
+    audit = digest([overlays, implementation(["OmegaChecks.Audit"])])
     return {"product": shared, "strict": strict, "reference": overlays, "hosted": hosted, "both": audit}
 
 

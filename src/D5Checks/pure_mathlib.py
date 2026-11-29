@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 
-from portable import BASIS, ROOT, root
+from portable import BASIS, ROOT, import_graph, root
 from host_lake import lake_layout
 
 
@@ -79,6 +79,9 @@ def probe(name, path, original, setup, imports, environment, cwd, replacements):
     lean = environment["LEAN"]
     if setup["name"] != name or not original.is_file():
         raise ValueError(f"missing official artifact or incorrect module setup for {name}")
+    # A public import supplies names to downstream callers, even if local proofs omit them.
+    if any(imp["isExported"] and root(imp["module"]) in LIBRARIES for imp in imports):
+        return False
     with tempfile.TemporaryDirectory(prefix="omega-unused-import-") as directory:
         setup_file = Path(directory) / "probe.json"
         filtered = [i for i in imports if root(i["module"]) not in LIBRARIES]
@@ -136,14 +139,35 @@ def lake_environment(lake):
     return json.loads(subprocess.check_output([*lake, "env", sys.executable, "-c", script], cwd=ROOT))
 
 
-def check_imports(name, path, replacements):
-    lake, libraries = lake_layout(False, root(name) == "Reg")
-    environment = lake_environment(lake)
-    setup = json.loads(subprocess.check_output([*lake, "-q", "setup-file", path], cwd=ROOT))
-    row, = json.loads(subprocess.check_output(
-        [environment["LEAN"], "--deps-json", path], cwd=ROOT))["imports"]
-    if row["errors"]:
-        raise ValueError(f"{name}: {row['errors']}")
-    original = libraries.get(root(name), libraries[""]).joinpath(*name.split(".")).with_suffix(".olean")
-    if probe(name, path, original, setup, row["result"]["imports"], environment, ROOT, replacements):
-        raise ValueError(f"{name}: remove unnecessary Omega imports and use the native Mathlib dependencies")
+def check_private_imports(lean, sources, graph, names):
+    if not names:
+        return
+    rows = json.loads(subprocess.check_output(
+        [lean, "--deps-json", "--stdin"], cwd=ROOT, text=True,
+        input="".join(str(sources[n]) + "\n" for n in names)))["imports"]
+    private = {}
+    for name, row in zip(names, rows, strict=True):
+        if row["errors"]:
+            raise ValueError(f"{name}: {row['errors']}")
+        imports = row["result"]["imports"]
+        if not any(i["isExported"] and root(i["module"]) in LIBRARIES for i in imports):
+            private[name] = imports
+    if not private:
+        return
+    _, native = import_graph(lean, official_basis=True)
+    official = {**graph, **native}
+    for reg in (False, True):
+        group = [name for name in private if (root(name) == "Reg") == reg]
+        if not group:
+            continue
+        lake, _ = lake_layout(False, reg)
+        environment = lake_environment(lake)
+        artifacts = subprocess.check_output([*lake, "-q", "query", *["+" + n + ":ilean" for n in group]],
+                                            cwd=ROOT, text=True).splitlines()
+        for name, artifact in zip(group, artifacts, strict=True):
+            path = sources[name]
+            original = (ROOT / artifact).with_suffix(".olean")
+            setup = json.loads(subprocess.check_output([*lake, "-q", "setup-file", path], cwd=ROOT))
+            replacements = {dep: official_imports(official, dep) for dep in graph[name] if root(dep) in LIBRARIES}
+            if probe(name, path, original, setup, private[name], environment, ROOT, replacements):
+                raise ValueError(f"{name}: remove unnecessary Omega imports and use the native Mathlib dependencies")

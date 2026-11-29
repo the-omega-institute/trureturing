@@ -34,30 +34,31 @@ class PureMathlibTests(unittest.TestCase):
         subprocess.run(["lake", "build", "+OmegaBuild.Commands", "+OmegaMath.Data.Nat.Fib.Basic"],
                        cwd=ROOT, check=True)
         environment = lake_environment(["lake"])
-        declarations = "public def value (x : Nat) : Nat := x\n"
+        declarations = "private def value (x : Nat) : Nat := x\n"
         with tempfile.TemporaryDirectory(prefix="omega-probe-test-") as temp:
             path = Path(temp) / "Client.lean"
             original = path.with_suffix(".olean")
             fib = "OmegaMath.Data.Nat.Fib.Basic"
             commands = "import OmegaBuild.Commands\n"
-            fallback = "public def value : Bool := by first | exact Omega.Bool.true | exact false\n"
+            fallback = "private def value : Bool := by first | exact Omega.Bool.true | exact false\n"
             export_alias = "namespace Client\nexport Omega (Nat)\nend Client\n"
             for dependency, extra, body, unnecessary in [
                 (fib, "", declarations, True),
+                (fib, "public import " + fib + "\n", declarations, False),
                 (fib, commands, MARKER + "\n" + declarations, True),
-                (fib, "import Mathlib.Data.Nat.Fib.Basic\n", "public def value : Nat := Nat.fib 2\n", True),
-                (fib, "", "public def value (x : Omega.Nat) : Nat := x\n", False),
+                (fib, "import Mathlib.Data.Nat.Fib.Basic\n", "private def value : Nat := Nat.fib 2\n", True),
+                (fib, "", "private def value (x : Omega.Nat) : Nat := x\n", False),
                 (fib, "", fallback, False),
                 ("OmegaInit.Core", commands, MARKER + "\n" + declarations, True),
                 (fib, "", export_alias + declarations, False),
                 (fib, "", "/-! Documentation can mention `example`. -/\n", False),
-                (fib, "", "example : Nat := 2\n", True),
+                (fib, "", "example : Nat := 2\nexample : True := trivial\n", True),
                 (fib, commands, MARKER + "\nexample : True := trivial\n", True),
                 (fib, "", "example (n : Omega.Nat) : Nat := n\n", False),
                 (fib, "", "", False),
             ]:
                 with self.subTest(dependency=dependency, body=body, extra=extra):
-                    path.write_text(f"module\npublic import {dependency}\n" + extra + "\n" + body)
+                    path.write_text(f"module\nimport {dependency}\n" + extra + "\n" + body)
                     setup = {"name": "Client", "isModule": True, "importArts": {},
                              "options": {}, "plugins": [], "dynlibs": []}
                     setup_file = path.with_suffix(".json")
