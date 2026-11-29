@@ -79,9 +79,9 @@ class ReadyUnits:
         runners = math.ceil(len(self.waiting) / unit_size)
         if slots is not None:
             runners = min(runners, slots)
-        # Amortize setup over at least half a batch when enough work is ready.
+        # Fill triples when possible, and at least half of larger configured batches.
         # Continue an unbranched dependency path up to the full batch size.
-        target = min(unit_size, max((unit_size + 1) // 2, math.ceil(len(ready) / runners)))
+        target = min(unit_size, max(3, (unit_size + 1) // 2, math.ceil(len(ready) / runners)))
         selected = []
         available = set(self.receipts)
         for root in ready:
@@ -410,7 +410,7 @@ def main():
     parser.add_argument("--directory", type=Path)
     parser.add_argument("--pending", type=Path)
     parser.add_argument("--max-active", type=positive)
-    parser.add_argument("--units-per-batch", type=positive, default=8)
+    parser.add_argument("--units-per-batch", type=positive, default=3)
     parser.add_argument("--shards-per-batch", type=positive, default=1)
     args = parser.parse_args()
     if args.prepare_only:

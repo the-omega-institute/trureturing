@@ -152,6 +152,15 @@ class ScheduleTests(unittest.TestCase):
             self.assertEqual(schedule.take(8, 1, slots=500), ("units", [key(k) for k in range(first, first + 4)]))
         self.assertIsNone(schedule.take(8, 1))
 
+    def test_three_unit_batches_fill_before_dispatch_without_waiting_for_blocked_work(self):
+        roots = 8
+        deps = [[] for _ in range(roots)] + [[i % roots] for i in range(32)]
+        plan, pending = example(deps, [])
+        schedule = controller.Schedule(plan, pending, {})
+        for group in ([0, 1, 2], [3, 4, 5], [6, 7]):
+            self.assertEqual(schedule.take(3, 1), ("units", [key(k) for k in group]))
+        self.assertIsNone(schedule.take(3, 1))
+
     def test_more_than_64_concurrent_children_and_optional_active_bound(self):
         plan, pending = example([[] for _ in range(140)], [[n] for n in range(140)])
         for limit in (None, 7):
