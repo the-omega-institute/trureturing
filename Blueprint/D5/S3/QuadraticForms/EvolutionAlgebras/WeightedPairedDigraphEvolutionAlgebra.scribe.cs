@@ -48,7 +48,7 @@ internal sealed class WeightedPairedDigraphEvolutionAlgebraDocument : IScribeDoc
                 + "permutation on the second copy. The loop coefficients impose the root condition. "
                 + "The matching coefficients impose equality of the two phases at each vertex."),
             Statement("actionAut", "The automorphism defined by an admissible parameter",
-                "For m > 0, each admissible parameter defines a product-preserving linear equivalence. "
+                "Over a commutative ring, for m > 0 each admissible parameter defines a product-preserving linear equivalence. "
                 + "The weight equations preserve constant tuples and the permutation preserves "
                 + "mixed tuples.", DescribeRole.Definition),
             Statement("actionAut_basis", "Action on the two coordinate vectors",
@@ -59,7 +59,7 @@ internal sealed class WeightedPairedDigraphEvolutionAlgebraDocument : IScribeDoc
                 + "of a first-copy basis vector determines its target index and its nonzero phase.",
                 DescribeRole.Definition),
             Statement("phase_fiber", "A scalar relates any two lifts of a permutation",
-                "Suppose all directed edges have nonzero weights and a vertex v₀ reaches every vertex. "
+                "Over a commutative ring, suppose all edge weights are units and a vertex v₀ reaches every vertex. "
                 + "Given two admissible parameters over the same σ, there is a unique scalar ζ with "
                 + "ζ^(m−1) = 1 such that the first phase equals ζ times the second phase at every vertex. "
                 + "The two weight equations force their ratio to be constant across each edge. Along "

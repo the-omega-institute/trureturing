@@ -6,16 +6,17 @@
    utility: none
    digest: Weighted paired digraphs have perfect products and explicit field automorphisms. -/
 
-import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra
+import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
 import Mathlib.LinearAlgebra.Multilinear.Basis
 import OmegaBuild.Commands
 
 /-!
-# Weighted paired digraph evolution algebras over a field
+# Weighted paired digraph evolution algebras
 
-For an edge weight function with exact support the directed relation, the
-automorphisms are paired graph permutations with root-of-unity phases that
-intertwine the weights.
+The paired product and weighted monomial actions are defined over a commutative
+ring. Over a field, if the weights have exact support on the directed relation,
+every automorphism is a paired graph permutation with root-of-unity phases
+that intertwine the weights.
 -/
 
 compile_only_with_mathlib
@@ -26,11 +27,16 @@ noncomputable section
 
 namespace D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedDigraphEvolutionAlgebra
 
-open PairedDigraphEvolutionAlgebra
+open PairedDigraphEvolutionAlgebra (Coordinates GraphAut pairedPerm Support paired_of_support)
+open PairedDigraphRingPoints (naturalBasis diagonal diagonal_basis diagonal_mixed Aut)
 open Function
 open scoped BigOperators
 
-variable {K V : Type*} [Field K] [Fintype V] {m : ℕ}
+variable {V : Type*} [Fintype V] {m : ℕ}
+
+section Product
+
+variable {K : Type*} [CommRing K]
 
 /-- The incoming weighted adjacency operator on vertex coordinates. -/
 private def adjacency (w : V → V → K) : (V → K) →ₗ[K] (V → K) :=
@@ -57,31 +63,39 @@ section Coefficients
 variable (w : V → V → K)
 
 open Classical in
-@[simp] private theorem coeff_ee (v u : V) :
+@[simp] theorem coeff_ee (v u : V) :
     productBasis w (.inl v) (.inl u) = (if u = v then 1 else 0) + w v u := by
   classical
   simp [productBasis, block, adjacency, LinearMap.sum_apply, naturalBasis, Pi.basisFun_apply,
     Pi.single_apply, mul_ite]
 
 open Classical in
-@[simp] private theorem coeff_ef (v u : V) :
+@[simp] theorem coeff_ef (v u : V) :
     productBasis w (.inl v) (.inr u) = if u = v then 1 else 0 := by
   classical
   change naturalBasis (K := K) (.inl v) (.inl u) = _
   simp [naturalBasis, eq_comm]
 
 open Classical in
-@[simp] private theorem coeff_fe (v u : V) :
+@[simp] theorem coeff_fe (v u : V) :
     productBasis w (.inr v) (.inl u) = if u = v then 1 else 0 := by
   classical
   simp [productBasis, block, adjacency, LinearMap.sum_apply, naturalBasis, Pi.basisFun_apply,
     Pi.single_apply]
 
-@[simp] private theorem coeff_ff (v u : V) :
+@[simp] theorem coeff_ff (v u : V) :
     productBasis w (.inr v) (.inr u) = 0 := by
   classical
   change naturalBasis (K := K) (.inr v) (.inl u) = _
   simp [naturalBasis, eq_comm]
+
+end Coefficients
+
+end Product
+
+section FieldProducts
+
+variable {K : Type*} [Field K] (w : V → V → K)
 
 theorem product_e (hm : 0 < m) (v : V) :
     product w m (fun _ => naturalBasis (.inl v)) =
@@ -100,39 +114,12 @@ theorem product_f (hm : 0 < m) (v : V) :
   funext i
   cases i <;> simp [naturalBasis, eq_comm]
 
-end Coefficients
+end FieldProducts
 
+section WeightedData
+
+variable {K : Type*} [CommRing K]
 variable {R : V → V → Prop} {w : V → V → K}
-
-omit [Fintype V] in
-private theorem weight_loop (hR : ∀ v, ¬ R v v) (hw : ∀ v u, w v u ≠ 0 ↔ R v u)
-    (v : V) : w v v = 0 :=
-  not_ne_iff.mp (fun h => hR v ((hw v v).mp h))
-
-private theorem coeff_support (hR : ∀ v, ¬ R v v) (hw : ∀ v u, w v u ≠ 0 ↔ R v u)
-    (i j : V ⊕ V) : productBasis w i j ≠ 0 ↔ Support R i j := by
-  classical
-  cases i with
-  | inl v =>
-    cases j with
-    | inl u =>
-      by_cases h : u = v
-      · subst u
-        simp [Support, weight_loop hR hw]
-      · simp [Support, h, Ne.symm h, hw]
-    | inr u =>
-      by_cases h : u = v
-      · subst u
-        simp [Support]
-      · simp [Support, h, Ne.symm h]
-  | inr v =>
-    cases j with
-    | inl u =>
-      by_cases h : u = v
-      · subst u
-        simp [Support]
-      · simp [Support, h, Ne.symm h]
-    | inr u => simp [Support]
 
 /-- Admissible weighted monomial data on the two vertex copies. -/
 structure Parameters (R : V → V → Prop) (w : V → V → K) (m : ℕ) where
@@ -141,7 +128,7 @@ structure Parameters (R : V → V → Prop) (w : V → V → K) (m : ℕ) where
   weight_mul_phase : ∀ v u,
     w v u * (phase u |>.val : K) = (phase v |>.val : K) * w (perm.val v) (perm.val u)
 
-private def tagPhase (t : Parameters R w m) (i : V ⊕ V) : rootsOfUnity (m - 1) K :=
+def tagPhase (t : Parameters R w m) (i : V ⊕ V) : rootsOfUnity (m - 1) K :=
   Sum.elim t.phase t.phase i
 
 private theorem phase_pow (hm : 0 < m) (a : rootsOfUnity (m - 1) K) :
@@ -151,55 +138,12 @@ private theorem phase_pow (hm : 0 < m) (a : rootsOfUnity (m - 1) K) :
       congrArg (fun n : ℕ => (a.val : K) ^ n) (by omega)
     _ = a.val := by rw [pow_succ, (mem_rootsOfUnity' _ _).mp a.property, one_mul]
 
-/-- Every actual field automorphism has paired graph permutation and phase data. -/
-theorem classify (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v) (hw : ∀ v u, w v u ≠ 0 ↔ R v u)
-    (f : Aut (product w m)) :
-    ∃ t : Parameters R w m, ∀ v,
-      f.val (naturalBasis (.inl v)) =
-        (t.phase v |>.val : K) • naturalBasis (.inl (t.perm.val v)) ∧
-      f.val (naturalBasis (.inr v)) =
-        (t.phase v |>.val : K) • naturalBasis (.inr (t.perm.val v)) := by
-  classical
-  let b : Module.Basis (V ⊕ V) K (Coordinates K V) := naturalBasis
-  let c : Module.Basis (V ⊕ V) K (Coordinates K V) := productBasis w
-  change Aut (diagonal b c m) at f
-  obtain ⟨p, a, ha, h⟩ := monomial (m := m) hm b c c.linearIndependent f
-  have heq (i j : V ⊕ V) : a j * productBasis w i j =
-      a i ^ m * productBasis w (p i) (p j) := by
-    have hcoeff := monomial_structure_eq (by omega : 0 < m) b c f p a h i j
-    simpa only [b, c, naturalBasis, Pi.basisFun_equivFun, LinearEquiv.refl_apply] using hcoeff
-  have hSupport (i j : V ⊕ V) : Support R (p i) (p j) ↔ Support R i j := by
-    rw [← coeff_support hR hw, ← coeff_support hR hw,
-      ← mul_ne_zero_iff_left (pow_ne_zero m (ha i)), ← heq,
-      mul_ne_zero_iff_left (ha j)]
-  obtain ⟨σ, rfl⟩ := paired_of_support R p hSupport hR
-  have hself (v : V) : a (.inl v) = a (.inl v) ^ m := by
-    simpa [pairedPerm, weight_loop hR hw] using heq (.inl v) (.inl v)
-  have hpair (v : V) : a (.inr v) = a (.inl v) := by
-    simpa [pairedPerm, ← hself v] using heq (.inl v) (.inr v)
-  have hroot (v : V) : a (.inl v) ^ (m - 1) = 1 := by
-    apply mul_right_cancel₀ (ha (.inl v))
-    rw [← pow_succ, show m - 1 + 1 = m by omega, one_mul, ← hself]
-  let phase (v : V) : rootsOfUnity (m - 1) K :=
-    ⟨Units.mk0 _ (ha (.inl v)), (mem_rootsOfUnity' _ _).mpr (hroot v)⟩
-  have hweight (v u : V) :
-      w v u * a (.inl u) = a (.inl v) * w (σ.val v) (σ.val u) := by
-    by_cases huv : u = v
-    · subst u
-      simp [weight_loop hR hw]
-    · simpa [pairedPerm, huv, σ.val.injective.ne huv, ← hself v, mul_comm (w v u)] using
-        heq (.inl v) (.inl u)
-  refine ⟨⟨σ, phase, hweight⟩, fun v => ⟨h (.inl v), ?_⟩⟩
-  change f.val (b (.inr v)) = a (.inl v) • b (pairedPerm σ.val (.inr v))
-  rw [← hpair v]
-  exact h (.inr v)
-
-private def actionLinear (t : Parameters R w m) : Coordinates K V ≃ₗ[K] Coordinates K V :=
+def actionLinear (t : Parameters R w m) : Coordinates K V ≃ₗ[K] Coordinates K V :=
   (LinearEquiv.piCongrRight fun i => LinearEquiv.smulOfUnit (tagPhase t i).val).trans
     (LinearEquiv.funCongrLeft K K (pairedPerm t.perm.val).symm)
 
 omit [Fintype V] in
-private theorem actionLinear_apply (t : Parameters R w m) (x : Coordinates K V) (i : V ⊕ V) :
+theorem actionLinear_apply (t : Parameters R w m) (x : Coordinates K V) (i : V ⊕ V) :
     actionLinear t x (pairedPerm t.perm.val i) = (tagPhase t i |>.val : K) * x i := by
   change (LinearEquiv.smulOfUnit (tagPhase t ((pairedPerm t.perm.val).symm
     (pairedPerm t.perm.val i))).val) (x ((pairedPerm t.perm.val).symm
@@ -294,58 +238,22 @@ theorem actionAut_basis (hm : 0 < m) (t : Parameters R w m) (v : V) :
       (t.phase v |>.val : K) • naturalBasis (.inr (t.perm.val v)) :=
   ⟨actionLinear_basis t (.inl v), actionLinear_basis t (.inr v)⟩
 
-private theorem actionAut_injective (hm : 0 < m) :
-    Injective (actionAut (R := R) (w := w) hm) := by
-  classical
-  intro t s h
-  have he (v : V) :
-      (t.phase v |>.val : K) • naturalBasis (K := K) (.inl (t.perm.val v)) =
-        (s.phase v |>.val : K) • naturalBasis (.inl (s.perm.val v)) := by
-    rw [← (actionAut_basis hm t v).1, ← (actionAut_basis hm s v).1, h]
-  have hp (v : V) : t.perm.val v = s.perm.val v := by
-    by_contra hne
-    have hv := congr_fun (he v) (.inl (t.perm.val v))
-    simp [naturalBasis, Pi.basisFun_apply, Pi.single_apply, hne, Ne.symm hne] at hv
-  have hphase : t.phase = s.phase := by
-    funext v
-    apply Subtype.ext
-    apply Units.ext
-    have hv := congr_fun (he v) (.inl (t.perm.val v))
-    simpa [naturalBasis, hp] using hv
-  have hperm : t.perm = s.perm := Subtype.ext (Equiv.ext hp)
-  cases t
-  cases s
-  cases hperm
-  cases hphase
-  rfl
-
-/-- The weighted monomial data parametrize the full field automorphism group as a type. -/
-def parametersEquiv (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
-    (hw : ∀ v u, w v u ≠ 0 ↔ R v u) : Parameters R w m ≃ Aut (product w m) := by
-  have hm₀ : 0 < m := by omega
-  refine Equiv.ofBijective (actionAut hm₀) ⟨actionAut_injective hm₀, ?_⟩
-  intro f
-  obtain ⟨t, ht⟩ := classify hm hR hw f
-  refine ⟨t, Subtype.ext (LinearEquiv.toLinearMap_injective (naturalBasis.ext ?_))⟩
-  intro i
-  cases i with
-  | inl v => exact (actionAut_basis hm₀ t v).1.trans (ht v).1.symm
-  | inr v => exact (actionAut_basis hm₀ t v).2.trans (ht v).2.symm
-
 omit [Fintype V] in
 /-- On a nonempty strongly connected graph, phases over the same permutation
 differ by exactly one global scalar root of unity. -/
 theorem phase_fiber (v₀ : V) (hc : ∀ v, Relation.ReflTransGen R v₀ v)
-    (hw : ∀ v u, R v u → w v u ≠ 0)
+    (hw : ∀ v u, R v u → IsUnit (w v u))
     (t s : Parameters R w m) (hp : t.perm = s.perm) :
     ∃! ζ : rootsOfUnity (m - 1) K, ∀ v, t.phase v = ζ * s.phase v := by
   let ratio (v : V) := t.phase v / s.phase v
   have hstep {v u : V} (hu : R v u) : ratio u = ratio v := by
+    dsimp only [ratio]
+    apply (div_eq_div_iff_mul_eq_mul).2
     apply Subtype.ext
     apply Units.ext
-    simp only [ratio, Subgroup.coe_div, Units.val_div_eq_div_val]
-    apply (div_eq_div_iff (s.phase u).val.ne_zero (s.phase v).val.ne_zero).2
-    apply mul_left_cancel₀ (hw v u hu)
+    change (t.phase u |>.val : K) * (s.phase v |>.val : K) =
+      (t.phase v |>.val : K) * (s.phase u |>.val : K)
+    apply (hw v u hu).mul_left_cancel
     have hs := s.weight_mul_phase v u
     rw [← hp] at hs
     calc
@@ -429,6 +337,129 @@ def actionHom (A : GroupAction H R w m) (hm : 0 < m) : H →* Aut (product w m) 
     rw [hu]
     exact mul_assoc _ _ _
 
+end GroupAction
+
+end WeightedData
+
+section FieldClassification
+
+variable {K : Type*} [Field K] {R : V → V → Prop} {w : V → V → K}
+
+omit [Fintype V] in
+private theorem weight_loop (hR : ∀ v, ¬ R v v) (hw : ∀ v u, w v u ≠ 0 ↔ R v u)
+    (v : V) : w v v = 0 :=
+  not_ne_iff.mp (fun h => hR v ((hw v v).mp h))
+
+private theorem coeff_support (hR : ∀ v, ¬ R v v) (hw : ∀ v u, w v u ≠ 0 ↔ R v u)
+    (i j : V ⊕ V) : productBasis w i j ≠ 0 ↔ Support R i j := by
+  classical
+  cases i with
+  | inl v =>
+    cases j with
+    | inl u =>
+      by_cases h : u = v
+      · subst u
+        simp [Support, weight_loop hR hw]
+      · simp [Support, h, Ne.symm h, hw]
+    | inr u =>
+      by_cases h : u = v
+      · subst u
+        simp [Support]
+      · simp [Support, h, Ne.symm h]
+  | inr v =>
+    cases j with
+    | inl u =>
+      by_cases h : u = v
+      · subst u
+        simp [Support]
+      · simp [Support, h, Ne.symm h]
+    | inr u => simp [Support]
+
+/-- Every actual field automorphism has paired graph permutation and phase data. -/
+theorem classify (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v) (hw : ∀ v u, w v u ≠ 0 ↔ R v u)
+    (f : Aut (product w m)) :
+    ∃ t : Parameters R w m, ∀ v,
+      f.val (naturalBasis (.inl v)) =
+        (t.phase v |>.val : K) • naturalBasis (.inl (t.perm.val v)) ∧
+      f.val (naturalBasis (.inr v)) =
+        (t.phase v |>.val : K) • naturalBasis (.inr (t.perm.val v)) := by
+  classical
+  let b : Module.Basis (V ⊕ V) K (Coordinates K V) := naturalBasis
+  let c : Module.Basis (V ⊕ V) K (Coordinates K V) := productBasis w
+  change PairedDigraphEvolutionAlgebra.Aut (PairedDigraphEvolutionAlgebra.diagonal b c m) at f
+  obtain ⟨p, a, ha, h⟩ := PairedDigraphEvolutionAlgebra.monomial (m := m) hm b c c.linearIndependent f
+  have heq (i j : V ⊕ V) : a j * productBasis w i j =
+      a i ^ m * productBasis w (p i) (p j) := by
+    have hcoeff := PairedDigraphEvolutionAlgebra.monomial_structure_eq (by omega : 0 < m) b c f p a h i j
+    simpa only [b, c, naturalBasis, Pi.basisFun_equivFun, LinearEquiv.refl_apply] using hcoeff
+  have hSupport (i j : V ⊕ V) : Support R (p i) (p j) ↔ Support R i j := by
+    rw [← coeff_support hR hw, ← coeff_support hR hw,
+      ← mul_ne_zero_iff_left (pow_ne_zero m (ha i)), ← heq,
+      mul_ne_zero_iff_left (ha j)]
+  obtain ⟨σ, rfl⟩ := paired_of_support R p hSupport hR
+  have hself (v : V) : a (.inl v) = a (.inl v) ^ m := by
+    simpa [pairedPerm, weight_loop hR hw] using heq (.inl v) (.inl v)
+  have hpair (v : V) : a (.inr v) = a (.inl v) := by
+    simpa [pairedPerm, ← hself v] using heq (.inl v) (.inr v)
+  have hroot (v : V) : a (.inl v) ^ (m - 1) = 1 := by
+    apply mul_right_cancel₀ (ha (.inl v))
+    rw [← pow_succ, show m - 1 + 1 = m by omega, one_mul, ← hself]
+  let phase (v : V) : rootsOfUnity (m - 1) K :=
+    ⟨Units.mk0 _ (ha (.inl v)), (mem_rootsOfUnity' _ _).mpr (hroot v)⟩
+  have hweight (v u : V) :
+      w v u * a (.inl u) = a (.inl v) * w (σ.val v) (σ.val u) := by
+    by_cases huv : u = v
+    · subst u
+      simp [weight_loop hR hw]
+    · simpa [pairedPerm, huv, σ.val.injective.ne huv, ← hself v, mul_comm (w v u)] using
+        heq (.inl v) (.inl u)
+  refine ⟨⟨σ, phase, hweight⟩, fun v => ⟨h (.inl v), ?_⟩⟩
+  change f.val (b (.inr v)) = a (.inl v) • b (pairedPerm σ.val (.inr v))
+  rw [← hpair v]
+  exact h (.inr v)
+
+theorem actionAut_injective (hm : 0 < m) :
+    Injective (actionAut (R := R) (w := w) hm) := by
+  classical
+  intro t s h
+  have he (v : V) :
+      (t.phase v |>.val : K) • naturalBasis (K := K) (.inl (t.perm.val v)) =
+        (s.phase v |>.val : K) • naturalBasis (.inl (s.perm.val v)) := by
+    rw [← (actionAut_basis hm t v).1, ← (actionAut_basis hm s v).1, h]
+  have hp (v : V) : t.perm.val v = s.perm.val v := by
+    by_contra hne
+    have hv := congr_fun (he v) (.inl (t.perm.val v))
+    simp [naturalBasis, Pi.basisFun_apply, Pi.single_apply, hne, Ne.symm hne] at hv
+  have hphase : t.phase = s.phase := by
+    funext v
+    apply Subtype.ext
+    apply Units.ext
+    have hv := congr_fun (he v) (.inl (t.perm.val v))
+    simpa [naturalBasis, hp] using hv
+  have hperm : t.perm = s.perm := Subtype.ext (Equiv.ext hp)
+  cases t
+  cases s
+  cases hperm
+  cases hphase
+  rfl
+
+/-- The weighted monomial data parametrize the full field automorphism group as a type. -/
+def parametersEquiv (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
+    (hw : ∀ v u, w v u ≠ 0 ↔ R v u) : Parameters R w m ≃ Aut (product w m) := by
+  have hm₀ : 0 < m := by omega
+  refine Equiv.ofBijective (actionAut hm₀) ⟨actionAut_injective hm₀, ?_⟩
+  intro f
+  obtain ⟨t, ht⟩ := classify hm hR hw f
+  refine ⟨t, Subtype.ext (LinearEquiv.toLinearMap_injective (naturalBasis.ext ?_))⟩
+  intro i
+  cases i with
+  | inl v => exact (actionAut_basis hm₀ t v).1.trans (ht v).1.symm
+  | inr v => exact (actionAut_basis hm₀ t v).2.trans (ht v).2.symm
+
+namespace GroupAction
+
+variable {H : Type*} [Group H]
+
 /-- A faithful action gives the full automorphism group when it covers the
 liftable graph permutations and realizes every scalar root over the identity. -/
 def automorphismMulEquiv (A : GroupAction H R w m) (hm : 2 ≤ m)
@@ -445,7 +476,7 @@ def automorphismMulEquiv (A : GroupAction H R w m) (hm : 2 ≤ m)
   intro f
   obtain ⟨t, ht⟩ := (parametersEquiv hm hR hw).surjective f
   obtain ⟨g, hg⟩ := hperm t
-  obtain ⟨ζ, hζ, _⟩ := phase_fiber v₀ hc (fun v u => (hw v u).mpr) t
+  obtain ⟨ζ, hζ, _⟩ := phase_fiber v₀ hc (fun v u h => isUnit_iff_ne_zero.mpr ((hw v u).mpr h)) t
     (A.parameters g) hg.symm
   obtain ⟨d, hd, hphase⟩ := hscalar ζ
   have h : A.parameters (d * g) = t := by
@@ -551,5 +582,7 @@ theorem simple [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
   cases j with
   | inl u => exact allFirst u
   | inr u => exact step (i := .inl u) rfl (allFirst u)
+
+end FieldClassification
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedDigraphEvolutionAlgebra

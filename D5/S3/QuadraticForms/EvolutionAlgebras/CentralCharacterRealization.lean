@@ -186,11 +186,11 @@ private def edgeWeight (v u : Vertices C) : K :=
       ((weight (lift_quotient C) χ.toMonoidHom (Subdivision.labelValue label) x).val : K)
   | _, _ => 1
 
-private def weights (v u : Vertices C) : K := by
+def weights (v u : Vertices C) : K := by
   classical
   exact if Subdivision.adj v u then edgeWeight C χ v u else 0
 
-private theorem weights_support (v u : Vertices C) :
+theorem weights_support (v u : Vertices C) :
     weights C χ v u ≠ 0 ↔ Subdivision.adj v u := by
   classical
   have hnonzero : edgeWeight C χ v u ≠ 0 := by
@@ -241,7 +241,7 @@ private theorem weights_mul_phase (hC : C ≤ Subgroup.center H) (g : H) (v u : 
   · rw [weights, ite_eq_right h, weights, ite_eq_right (fun hu => h (hpres.mp hu)),
       zero_mul, mul_zero]
 
-private def action (hC : C ≤ Subgroup.center H) :
+def action (hC : C ≤ Subgroup.center H) :
     WeightedPairedDigraphEvolutionAlgebra.GroupAction H
       (Subdivision.adj (code := code C)) (weights C χ) m where
   perm := graphAction C
@@ -250,7 +250,7 @@ private def action (hC : C ≤ Subgroup.center H) :
   phase_mul g h v := by
     cases v <;> exact lambda_mul (lift_quotient C) χ.toMonoidHom g h _
 
-private theorem faithful (hC : C ≤ Subgroup.center H) :
+theorem faithful (hC : C ≤ Subgroup.center H) :
     Function.Injective (action C χ hC).parameters := by
   intro g h heq
   have hp := congrArg (fun t => t.perm.val (.core 1)) heq
@@ -264,6 +264,24 @@ private theorem faithful (hC : C ≤ Subgroup.center H) :
   have hh := section_mul_leftCorrection (lift_quotient C) h 1
   rw [hq, hc, hh] at hg
   exact (mul_right_cancel hg).symm
+
+/-- Every graph automorphism of the quotient subdivision lifts to the acting group. -/
+theorem action_perm_surjective (hC : C ≤ Subgroup.center H) :
+    Function.Surjective (action C χ hC).perm := by
+  intro σ
+  obtain ⟨q, hq⟩ := (Subdivision.autEquiv (code_injective C)).surjective σ
+  obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective C q
+  exact ⟨g, (congrArg (Subdivision.autEquiv (code_injective C)) hg).trans hq⟩
+
+/-- Central elements act by the scalar given by the central character. -/
+theorem action_scalar (hC : C ≤ Subgroup.center H) (ζ : rootsOfUnity (m - 1) K) :
+    ∃ g, (action C χ hC).perm g = 1 ∧ ∀ v, (action C χ hC).phase g v = ζ := by
+  obtain ⟨c, hc⟩ := χ.surjective ζ
+  have hq : π (c : H) = 1 := (QuotientGroup.eq_one_iff _).mpr c.property
+  refine ⟨c, ?_, fun v => ?_⟩
+  · change Subdivision.autEquiv (code_injective C) (π (c : H)) = 1
+    rw [hq, map_one]
+  · exact (lambda_central (lift_quotient C) χ.toMonoidHom hC c (source C v)).trans hc
 
 end Action
 
@@ -283,17 +301,7 @@ def automorphismMulEquiv (hC : C ≤ Subgroup.center H)
   refine (action C χ hC).automorphismMulEquiv hm Subdivision.adj_irrefl
     (weights_support C χ) (.core 1)
     (fun v => (Subdivision.stronglyConnected (.core 1) v).to_reflTransGen)
-    (faithful C χ hC) ?_ ?_
-  · intro t
-    obtain ⟨q, hq⟩ := (Subdivision.autEquiv (code_injective C)).surjective t.perm
-    obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective C q
-    exact ⟨g, (congrArg (Subdivision.autEquiv (code_injective C)) hg).trans hq⟩
-  · intro ζ
-    obtain ⟨c, hc⟩ := χ.surjective ζ
-    have hq : π (c : H) = 1 := (QuotientGroup.eq_one_iff _).mpr c.property
-    refine ⟨c, ?_, fun v => ?_⟩
-    · change Subdivision.autEquiv (code_injective C) (π (c : H)) = 1
-      rw [hq, map_one]
-    · exact (lambda_central (lift_quotient C) χ.toMonoidHom hC c (source C v)).trans hc
+    (faithful C χ hC) (fun t => action_perm_surjective C χ hC t.perm)
+    (action_scalar C χ hC)
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.CentralCharacterRealization
