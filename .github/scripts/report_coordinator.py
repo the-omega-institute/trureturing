@@ -179,10 +179,22 @@ def supervise(dispatch, source, maximum, discover, stage, published):
         time.sleep(POLL)
 
 
+def refresh_compiler_session(source, session, preferred_run):
+    from report_schedule import compiler_run, compiler_session, live
+    if session:
+        row = compiler_run(session["run"])
+        same_attempt = row["run_attempt"] == session["attempt"]
+        if same_attempt and live(row):
+            return session
+        replacement = compiler_session(source, preferred_run)
+        return replacement or (session if same_attempt else None)
+    return compiler_session(source, preferred_run)
+
+
 def coordinate():
     from report_compiler_units import ReportCompilerInputs
     from report_progress import ROOT, Remote, check_inputs, prepare, publisher, write
-    from report_schedule import compiler_session, current_attempt, read_compiler_plan
+    from report_schedule import read_compiler_plan
     from report_backlog import publication_status
     publisher("report")
     maximum = min(64, common.positive(os.environ["LEAN_REPORT_WORKERS"]))
@@ -202,10 +214,12 @@ def coordinate():
     def discover(free, excluded):
         nonlocal preferred_run, session, plan, inventory, next_session_check
         if time.monotonic() >= next_session_check:
-            observed = (session if session and current_attempt(session["run"], session["attempt"])
-                        else compiler_session(source, preferred_run))
+            observed = refresh_compiler_session(source, session, preferred_run)
+            if observed is None:
+                session = None
             if observed and observed != session:
                 replacement = read_compiler_plan(source, observed)
+                session = None
                 if replacement is not None:
                     inventory = check_inputs(ROOT, source, replacement, inventory=inventory)
                     plan, session, preferred_run = replacement, observed, observed["run"]

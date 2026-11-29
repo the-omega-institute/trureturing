@@ -8,6 +8,12 @@ import report_coordinator as coordinator
 
 
 class CoordinatorTests(unittest.TestCase):
+    def test_old_compiler_attempt_stays_idle_until_new_plan_is_verified(self):
+        session = dict(run=77, attempt=1)
+        with patch("report_schedule.compiler_run", return_value=dict(run_attempt=2)), patch(
+                "report_schedule.compiler_session", return_value=None):
+            self.assertIsNone(coordinator.refresh_compiler_session("a"*40, session, 77))
+
     def test_upload_uses_an_immutable_artifact_and_reads_the_action_output(self):
         def upload(args, *, env, check):
             self.assertEqual(env["INPUT_INCLUDE-HIDDEN-FILES"], "false")
