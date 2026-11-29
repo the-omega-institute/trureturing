@@ -8,7 +8,6 @@
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.DiagonalRingMonomial
 import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra
-
 import OmegaBuild.Commands
 
 /-!
@@ -21,7 +20,6 @@ decomposition specifies the input column as a function of the output row.
 compile_only_with_mathlib
 
 set_option autoImplicit false
-set_option maxHeartbeats 800000
 set_option linter.unusedSectionVars false
 
 noncomputable section
@@ -30,7 +28,8 @@ namespace D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
 
 open scoped BigOperators Matrix
 open Function D5.S3.QuadraticForms.EvolutionAlgebras.DiagonalRingMonomial
-open D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra (GraphAut Support pairedPerm pairedPerm_support)
+open D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra
+  (GraphAut Support pairedPerm pairedPerm_support paired_of_support)
 
 section Diagonal
 
@@ -39,17 +38,17 @@ variable {A : Type*} [AddCommGroup A] [Module K A]
 variable {m : ℕ}
 
 /-- The multilinear product specified by its constant basis products. -/
-def diagonal (b : Module.Basis ι K A) (c : ι → A) (m : ℕ) :
+private def diagonal (b : Module.Basis ι K A) (c : ι → A) (m : ℕ) :
     MultilinearMap K (fun _ : Fin m => A) A :=
   ∑ i, (MultilinearMap.mkPiRing K (Fin m) (c i)).compLinearMap
     (fun _ => b.coord i)
 
-theorem diagonal_apply (b : Module.Basis ι K A) (c : ι → A) (x : Fin m → A) :
+private theorem diagonal_apply (b : Module.Basis ι K A) (c : ι → A) (x : Fin m → A) :
     diagonal b c m x = ∑ i, (∏ k, b.equivFun (x k) i) • c i := by
   simp [diagonal, Module.Basis.equivFun_apply,
     Module.Basis.coord_apply]
 
-theorem diagonal_basis (hm : 0 < m) (b : Module.Basis ι K A) (c : ι → A)
+private theorem diagonal_basis (hm : 0 < m) (b : Module.Basis ι K A) (c : ι → A)
     (i : ι) :
     diagonal b c m (fun _ => b i) = c i := by
   classical
@@ -60,7 +59,7 @@ theorem diagonal_basis (hm : 0 < m) (b : Module.Basis ι K A) (c : ι → A)
     simp [b.equivFun_self, Ne.symm hj]
   · simp
 
-theorem diagonal_mixed (b : Module.Basis ι K A) (c : ι → A)
+private theorem diagonal_mixed (b : Module.Basis ι K A) (c : ι → A)
     (t : Fin m → ι) (ht : ∃ k l, t k ≠ t l) :
     diagonal b c m (b ∘ t) = 0 := by
   classical
@@ -77,7 +76,7 @@ theorem diagonal_mixed (b : Module.Basis ι K A) (c : ι → A)
   simp [b.equivFun_self, hj]
 
 /-- The full group of linear equivalences preserving the actual multilinear map. -/
-def Aut (μ : MultilinearMap K (fun _ : Fin m => A) A) :
+private def Aut (μ : MultilinearMap K (fun _ : Fin m => A) A) :
     Subgroup (A ≃ₗ[K] A) where
   carrier := { f | ∀ x, f (μ x) = μ (f ∘ x) }
   one_mem' := by intro x; rfl
@@ -94,6 +93,8 @@ def Aut (μ : MultilinearMap K (fun _ : Fin m => A) A) :
 
 end Diagonal
 
+section
+
 variable {K : Type*} [CommRing K] {V : Type*} [Fintype V] [DecidableEq V]
 variable {m : ℕ}
 variable (R : V → V → Prop) [DecidableRel R]
@@ -104,12 +105,12 @@ abbrev Coordinates (K V : Type*) := (V ⊕ V) → K
 abbrev naturalBasis : Module.Basis (V ⊕ V) K (Coordinates K V) := Pi.basisFun K _
 
 /-- The incoming-coordinate form of the adjacency operator. -/
-def adjacency (x : Coordinates K V) (w : V) : K :=
+private def adjacency (x : Coordinates K V) (w : V) : K :=
   ∑ v, if R v w then x (Sum.inl v) else 0
 
 /-- The block operator ((x,y)mapsto((I+N)x+y,x)), with inverse
 ((u,v)mapsto(v,u-(I+N)v)). -/
-def block : Coordinates K V ≃ₗ[K] Coordinates K V where
+private def block : Coordinates K V ≃ₗ[K] Coordinates K V where
   toFun x := Sum.elim (fun w => x (.inl w) + adjacency R x w + x (.inr w))
     (fun w => x (.inl w))
   invFun y := Sum.elim (fun w => y (.inr w))
@@ -162,18 +163,18 @@ def block : Coordinates K V ≃ₗ[K] Coordinates K V where
     | inr w => rfl
 
 /-- The constant products form a basis by transport along the explicit block inverse. -/
-def productBasis : Module.Basis (V ⊕ V) K (Coordinates K V) :=
+private def productBasis : Module.Basis (V ⊕ V) K (Coordinates K V) :=
   (naturalBasis (K := K) (V := V)).map (block R)
 
 def graphProduct (m : ℕ) :
     MultilinearMap K (fun _ : Fin m => Coordinates K V) (Coordinates K V) :=
   diagonal naturalBasis (productBasis R) m
 
-@[simp] theorem naturalBasis_apply (i j : V ⊕ V) :
+@[simp] private theorem naturalBasis_apply (i j : V ⊕ V) :
     (naturalBasis (K := K) i) j = if i = j then 1 else 0 := by
   simp [naturalBasis, Pi.basisFun_apply, Pi.single_apply, eq_comm]
 
-@[simp] theorem adjacency_inl (v w : V) :
+@[simp] private theorem adjacency_inl (v w : V) :
     adjacency R (naturalBasis (K := K) (.inl v)) w = if R v w then 1 else 0 := by
   rw [adjacency, Finset.sum_eq_single v]
   · simp
@@ -181,13 +182,13 @@ def graphProduct (m : ℕ) :
     by_cases hR : R u w <;> simp [hR, Ne.symm hu]
   · simp
 
-@[simp] theorem adjacency_inr (v w : V) :
+@[simp] private theorem adjacency_inr (v w : V) :
     adjacency R (naturalBasis (K := K) (.inr v)) w = 0 := by
   apply Finset.sum_eq_zero
   intro u _
   by_cases hR : R u w <;> simp [hR]
 
-@[simp] theorem productBasis_ee (v w : V) :
+@[simp] private theorem productBasis_ee (v w : V) :
     (productBasis (K := K) R (.inl v)) (.inl w) =
       (if v = w then 1 else 0) + (if R v w then 1 else 0) := by
   change naturalBasis (K := K) (.inl v) (.inl w) +
@@ -196,12 +197,12 @@ def graphProduct (m : ℕ) :
   simp only [naturalBasis_apply, adjacency_inl, Sum.inl.injEq, Sum.inl_ne_inr,
     ite_false, add_zero]
 
-@[simp] theorem productBasis_ef (v w : V) :
+@[simp] private theorem productBasis_ef (v w : V) :
     (productBasis (K := K) R (.inl v)) (.inr w) = if v = w then 1 else 0 := by
   change naturalBasis (K := K) (.inl v) (.inl w) = _
   simp only [naturalBasis_apply, Sum.inl.injEq]
 
-@[simp] theorem productBasis_fe (v w : V) :
+@[simp] private theorem productBasis_fe (v w : V) :
     (productBasis (K := K) R (.inr v)) (.inl w) = if v = w then 1 else 0 := by
   change naturalBasis (K := K) (.inr v) (.inl w) +
     adjacency R (naturalBasis (K := K) (.inr v)) w +
@@ -209,12 +210,12 @@ def graphProduct (m : ℕ) :
   simp only [naturalBasis_apply, adjacency_inr, Sum.inr_ne_inl, Sum.inr.injEq,
     ite_false, zero_add]
 
-@[simp] theorem productBasis_ff (v w : V) :
+@[simp] private theorem productBasis_ff (v w : V) :
     (productBasis (K := K) R (.inr v)) (.inr w) = 0 := by
   change naturalBasis (K := K) (.inr v) (.inl w) = _
   simp only [naturalBasis_apply, Sum.inr_ne_inl, ite_false]
 
-theorem productBasis_coeff (hR : ∀ v, ¬ R v v) (i j : V ⊕ V) :
+private theorem productBasis_coeff (hR : ∀ v, ¬ R v v) (i j : V ⊕ V) :
     productBasis (K := K) R i j = if Support R i j then 1 else 0 := by
   cases i with
   | inl v =>
@@ -230,54 +231,9 @@ theorem productBasis_coeff (hR : ∀ v, ¬ R v v) (i j : V ⊕ V) :
     | inl w => by_cases h : v = w <;> simp [Support, h]
     | inr w => simp [Support]
 
-omit [DecidableRel R] in
-private theorem paired_of_support (p : Equiv.Perm (V ⊕ V))
-    (hp : ∀ i j, Support R (p i) (p j) ↔ Support R i j)
-    (hR : ∀ v, ¬ R v v) :
-    ∃ σ : GraphAut R, p = pairedPerm σ.val := by
-  classical
-  have eImage (v : V) : ∃ w, p (.inl v) = .inl w := by
-    have h := (hp (.inl v) (.inl v)).2 (by simp [Support])
-    cases hval : p (.inl v) with
-    | inl w => exact ⟨w, rfl⟩
-    | inr w => simp [hval, Support] at h
-  have fImage (v : V) : ∃ w, p (.inr v) = .inr w := by
-    cases hval : p (.inr v) with
-    | inl w =>
-      have h := (hp (.inr v) (.inr v)).1 (by simp [hval, Support])
-      exact False.elim h
-    | inr w => exact ⟨w, rfl⟩
-  let g (v : V) := Classical.choose (eImage v)
-  have hg (v : V) : p (.inl v) = .inl (g v) := Classical.choose_spec (eImage v)
-  have gi : Injective g := by
-    intro v w h
-    apply Sum.inl_injective (β := V)
-    apply p.injective
-    rw [hg, hg, h]
-  let σ : Equiv.Perm V := Equiv.ofBijective g ⟨gi, Finite.injective_iff_surjective.mp gi⟩
-  have hσ (v : V) : σ v = g v := rfl
-  have hGraph (v w : V) : R (σ v) (σ w) ↔ R v w := by
-    by_cases h : v = w
-    · subst w
-      simp [hR]
-    · have h' : σ v ≠ σ w := fun hσvw => h (σ.injective hσvw)
-      have hh := hp (.inl v) (.inl w)
-      rw [hg, hg, ← hσ, ← hσ] at hh
-      simpa [Support, h, h'] using hh
-  refine ⟨⟨σ, hGraph⟩, Equiv.ext ?_⟩
-  intro i
-  cases i with
-  | inl v => exact hg v
-  | inr v =>
-    obtain ⟨w, hw⟩ := fImage v
-    have hh := (hp (.inl v) (.inr v)).2 (by simp [Support])
-    rw [hg, hw] at hh
-    change g v = w at hh
-    exact hw.trans (congrArg Sum.inr hh.symm)
-
 /-- The monomial coefficient equations determine the permutation and scalar
 in a nonzero corner. Units are required and may live in a ring with zero divisors. -/
-theorem classify_coefficients [Nontrivial K] [Nonempty V]
+private theorem classify_coefficients [Nontrivial K] [Nonempty V]
     (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
     (hc : ∀ v w, Relation.ReflTransGen R v w)
     (p : Equiv.Perm (V ⊕ V)) (a : V ⊕ V → K)
@@ -323,20 +279,20 @@ private theorem graph_mixed (t : Fin m → V ⊕ V) (ht : ∃ k l, t k ≠ t l) 
   diagonal_mixed (naturalBasis (K := K) (V := V)) (productBasis (K := K) R) t ht
 
 /-- Preservation in coordinates on an actual matrix of the graph product. -/
-def Preserves (A : GraphMatrix K V) : Prop :=
+private def Preserves (A : GraphMatrix K V) : Prop :=
   ∀ x, Matrix.toLin (naturalBasis (K := K) (V := V)) (naturalBasis (K := K) (V := V)) A (graphProduct R m x) =
     graphProduct R m (Matrix.toLin (naturalBasis (K := K) (V := V)) (naturalBasis (K := K) (V := V)) A ∘ x)
 
 variable {A B : GraphMatrix K V}
 
-theorem monomial (hm : 2 ≤ m) (hAB : A * B = 1)
+private theorem monomial (hm : 2 ≤ m) (hAB : A * B = 1)
     (hpres : Preserves (m := m) R A) : PermutationDecomposition A B :=
   product_preserving_monomial (naturalBasis (K := K) (V := V)) (productBasis (K := K) R) (graphProduct (K := K) R m)
     hm A B hAB (graph_constant (K := K) R (by omega)) (graph_mixed (K := K) R) hpres
 
 /-- Every nonzero component has a paired graph permutation and a single
 corner unit. The underlying corner is formed with identity the idempotent. -/
-theorem classify_corner [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
+private theorem classify_corner [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
     (hc : ∀ v w, Relation.ReflTransGen R v w)
     (hAB : A * B = 1) (hpres : Preserves (m := m) R A)
     (p : Equiv.Perm (V ⊕ V)) (v₀ : V) (hp : permutationIdempotent A B p ≠ 0) :
@@ -364,13 +320,9 @@ theorem classify_corner [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
       congrArg proj hcoeff
   exact classify_coefficients R hm hR hc p _ (h.corner_unit p) heq v₀
 
-end D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
+end
 
-namespace D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
-
-open scoped BigOperators Matrix
-open Function D5.S3.QuadraticForms.EvolutionAlgebras.DiagonalRingMonomial
-open D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra (GraphAut Support pairedPerm pairedPerm_support)
+section
 
 variable {K : Type*} [CommRing K] {V : Type*} [Fintype V] [DecidableEq V]
 variable {m : ℕ}
@@ -381,7 +333,7 @@ noncomputable instance graphAutFintype : Fintype (GraphAut R) := Fintype.ofFinit
 /-- The supported column in each row of the simultaneous permutation matrix. -/
 def rowPerm (σ : GraphAut R) : Equiv.Perm (V ⊕ V) := (pairedPerm σ.val).symm
 
-theorem rowPerm_injective : Injective (rowPerm R) := by
+private theorem rowPerm_injective : Injective (rowPerm R) := by
   intro σ τ h
   have h' := congrArg Equiv.symm h
   apply Subtype.ext
@@ -396,7 +348,7 @@ abbrev Parameters (K : Type*) [CommRing K] (m : ℕ) :=
 def actionMatrix (t : Parameters R K m) : GraphMatrix K V :=
   fun i j => (t.1.val : K) * ∑ σ : GraphAut R, if j = rowPerm R σ i then t.2.val σ else 0
 
-theorem sum_graph_pieces {M : Type*} [AddCommMonoid M] (f : Equiv.Perm (V ⊕ V) → M)
+private theorem sum_graph_pieces {M : Type*} [AddCommMonoid M] (f : Equiv.Perm (V ⊕ V) → M)
     (hf : ∀ p, (∀ σ, p ≠ rowPerm R σ) → f p = 0) :
     ∑ p, f p = ∑ σ, f (rowPerm R σ) := by
   classical
@@ -411,12 +363,12 @@ theorem sum_graph_pieces {M : Type*} [AddCommMonoid M] (f : Equiv.Perm (V ⊕ V)
 variable {A B : GraphMatrix K V}
 
 /-- The global scalar is the sum of the chosen entries of the corner matrices. -/
-def assembledScalar (A B : GraphMatrix K V) (v₀ : V) : K :=
+private def assembledScalar (A B : GraphMatrix K V) (v₀ : V) : K :=
   ∑ p : Equiv.Perm (V ⊕ V), permutationIdempotent A B p * A (.inl v₀) (p (.inl v₀))
 
 /-- A product-preserving invertible matrix has the specified global scalar
 and graph-idempotent family. The conclusion retains every zero component. -/
-theorem assemble [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
+private theorem assemble [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
     (hc : ∀ v w, Relation.ReflTransGen R v w)
     (hAB : A * B = 1) (hpres : Preserves (m := m) R A) (v₀ : V) :
     ∃ t : Parameters R K m, A = actionMatrix R t ∧
@@ -496,27 +448,23 @@ theorem assemble [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
           exact hv
   · exact hzunit.unit_spec.trans hzsum
 
-end D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
+end
 
-namespace D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
-
-open scoped BigOperators Matrix
-open Function D5.S3.QuadraticForms.EvolutionAlgebras.DiagonalRingMonomial
-open D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra (GraphAut Support pairedPerm pairedPerm_support)
+section
 
 variable {K : Type*} [CommRing K] {V : Type*} [Fintype V] [DecidableEq V]
 variable {m : ℕ}
 variable (R : V → V → Prop) [DecidableRel R]
 
-theorem rowPerm_support (σ : GraphAut R) (i j : V ⊕ V) :
+private theorem rowPerm_support (σ : GraphAut R) (i j : V ⊕ V) :
     Support R (rowPerm R σ i) (rowPerm R σ j) ↔ Support R i j :=
   pairedPerm_support R (σ⁻¹) i j
 
-theorem rowPerm_mul (σ τ : GraphAut R) (i : V ⊕ V) :
+private theorem rowPerm_mul (σ τ : GraphAut R) (i : V ⊕ V) :
     rowPerm R (σ * τ) i = rowPerm R τ (rowPerm R σ i) := by
   cases i <;> rfl
 
-theorem action_mulVec (t : Parameters R K m) (x : Coordinates K V) (i : V ⊕ V) :
+private theorem action_mulVec (t : Parameters R K m) (x : Coordinates K V) (i : V ⊕ V) :
     (actionMatrix R t *ᵥ x) i = (t.1.val : K) * ∑ σ, t.2.val σ * x (rowPerm R σ i) := by
   simp only [Matrix.mulVec, dotProduct, actionMatrix, mul_assoc, Finset.sum_mul, ← Finset.mul_sum]
   congr 1
@@ -530,7 +478,7 @@ theorem action_mulVec (t : Parameters R K m) (x : Coordinates K V) (i : V ⊕ V)
   · simp
 
 /-- Projecting the explicit action to one component selects its graph permutation. -/
-theorem project_action (t : Parameters R K m) (σ : GraphAut R)
+private theorem project_action (t : Parameters R K m) (σ : GraphAut R)
     (x : Coordinates K V) (i : V ⊕ V) :
     cornerProjection t.2.property σ ((actionMatrix R t *ᵥ x) i) =
       cornerProjection t.2.property σ (t.1.val : K) *
@@ -546,19 +494,19 @@ theorem project_action (t : Parameters R K m) (σ : GraphAut R)
     rw [← mul_assoc, t.2.property.ortho hτσ.symm, zero_mul]
   · simp
 
-theorem graphProduct_coord (hR : ∀ v, ¬ R v v) (x : Fin m → Coordinates K V)
+private theorem graphProduct_coord (hR : ∀ v, ¬ R v v) (x : Fin m → Coordinates K V)
     (j : V ⊕ V) :
     graphProduct R m x j =
       ∑ i, (∏ k, x k i) * (if Support R i j then 1 else 0) := by
   simp only [graphProduct, diagonal_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
     naturalBasis, Pi.basisFun_equivFun, LinearEquiv.refl_apply, productBasis_coeff R hR]
 
-theorem map_graphProduct {S : Type*} [CommRing S] (hR : ∀ v, ¬ R v v)
+private theorem map_graphProduct {S : Type*} [CommRing S] (hR : ∀ v, ¬ R v v)
     (g : K →+* S) (x : Fin m → Coordinates K V) (j : V ⊕ V) :
     g (graphProduct R m x j) = graphProduct R m (fun k i => g (x k i)) j := by
   simp only [graphProduct_coord R hR, map_sum, map_mul, map_prod, apply_ite g, map_one, map_zero]
 
-theorem root_pow_arity (hm : 2 ≤ m) (ζ : rootsOfUnity (m - 1) K) :
+private theorem root_pow_arity (hm : 2 ≤ m) (ζ : rootsOfUnity (m - 1) K) :
     (ζ.val : K) ^ m = (ζ.val : K) := by
   have hz := (mem_rootsOfUnity' _ _).1 ζ.property
   calc
@@ -566,13 +514,13 @@ theorem root_pow_arity (hm : 2 ≤ m) (ζ : rootsOfUnity (m - 1) K) :
       congrArg (fun n : ℕ => (ζ.val : K) ^ n) (by omega)
     _ = (ζ.val : K) := by rw [pow_succ, hz, one_mul]
 
-theorem toLin_natural (A : GraphMatrix K V) (x : Coordinates K V) :
+private theorem toLin_natural (A : GraphMatrix K V) (x : Coordinates K V) :
     Matrix.toLin (naturalBasis (K := K) (V := V)) (naturalBasis (K := K) (V := V)) A x =
       A *ᵥ x := by
   rw [naturalBasis, Matrix.toLin_eq_toLin', Matrix.toLin'_apply]
 
 /-- The parameter action preserves the full multilinear product over every ring. -/
-theorem action_preserves (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
+private theorem action_preserves (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
     (t : Parameters R K m) : Preserves (m := m) R (actionMatrix R t) := by
   intro x
   funext j
@@ -608,7 +556,7 @@ private theorem actionMatrix_oneVec (t : Parameters R K m) (i : V ⊕ V) :
   simp [t.2.property.complete]
 
 /-- The matrix of the action uniquely determines the scalar and the whole partition. -/
-theorem action_injective [Nonempty V] :
+private theorem action_injective [Nonempty V] :
     Injective (actionMatrix (K := K) (m := m) R) := by
   intro t u h
   let i₀ : V ⊕ V := .inl (Classical.choice inferInstance)
@@ -650,13 +598,9 @@ theorem action_injective [Nonempty V] :
       (fun τ _ hτσ => hcross τ σ hτσ) (by simp)).symm
     _ = u.2.val σ := by rw [← Finset.sum_mul, t.2.property.complete, one_mul]
 
-end D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
+end
 
-namespace D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
-
-open scoped BigOperators Matrix
-open Function D5.S3.QuadraticForms.EvolutionAlgebras.DiagonalRingMonomial
-open D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra (GraphAut Support pairedPerm pairedPerm_support)
+section
 
 variable {K : Type*} [CommRing K] {V : Type*} [Fintype V] [DecidableEq V]
 variable {m : ℕ}
@@ -665,18 +609,19 @@ variable (R : V → V → Prop) [DecidableRel R]
 abbrev Partition (K : Type*) [CommRing K] :=
   {q : GraphAut R → K // CompleteOrthogonalIdempotents q}
 
-def identityPartition : Partition R K := by
+/-- The partition supported by a single graph automorphism. -/
+def pointPartition (τ : GraphAut R) : Partition R K := by
   classical
-  refine ⟨fun σ => if σ = 1 then 1 else 0, ?_⟩
+  refine ⟨fun σ => if σ = τ then 1 else 0, ?_⟩
   apply CompleteOrthogonalIdempotents.iff_ortho_complete.mpr
   refine ⟨?_, by simp⟩
-  intro σ τ hστ
-  by_cases h : σ = 1
+  intro σ σ' hσσ'
+  by_cases h : σ = τ
   · subst σ
-    simp [hστ.symm]
+    simp [hσσ'.symm]
   · simp [h]
 
-def inversePartition (q : Partition R K) : Partition R K :=
+private def inversePartition (q : Partition R K) : Partition R K :=
   ⟨fun σ => q.val (σ⁻¹),
     ⟨⟨fun σ => q.property.idem (σ⁻¹), fun _ _ h => q.property.ortho (fun he => h (inv_injective he))⟩,
       (Equiv.sum_comp (Equiv.inv (GraphAut R)) q.val).trans q.property.complete⟩⟩
@@ -685,7 +630,7 @@ def inversePartition (q : Partition R K) : Partition R K :=
 def convolution (q r : GraphAut R → K) (υ : GraphAut R) : K :=
   ∑ σ, q σ * r (σ⁻¹ * υ)
 
-theorem project_convolution (q : Partition R K) (r : GraphAut R → K)
+private theorem project_convolution (q : Partition R K) (r : GraphAut R → K)
     (σ υ : GraphAut R) :
     cornerProjection q.property σ (convolution R q.val r υ) =
       cornerProjection q.property σ (r (σ⁻¹ * υ)) := by
@@ -698,7 +643,7 @@ theorem project_convolution (q : Partition R K) (r : GraphAut R → K)
   · simp
 
 /-- Convolution preserves completeness and orthogonality. -/
-def convolve (q r : Partition R K) : Partition R K := by
+private def convolve (q r : Partition R K) : Partition R K := by
   refine ⟨convolution R q.val r.val, CompleteOrthogonalIdempotents.iff_ortho_complete.mpr ⟨?_, ?_⟩⟩
   · intro υ ω h
     apply q.property.ringEquivOfComm.injective
@@ -719,16 +664,16 @@ def convolve (q r : Partition R K) : Partition R K := by
     change g (∑ υ, r.val ((Equiv.mulLeft (σ⁻¹)) υ)) = g 1
     rw [Equiv.sum_comp, r.property.complete]
 
-def identityParameters : Parameters R K m := (1, identityPartition R)
+private def identityParameters : Parameters R K m := (1, (pointPartition R 1))
 
-def inverseParameters (t : Parameters R K m) : Parameters R K m :=
+private def inverseParameters (t : Parameters R K m) : Parameters R K m :=
   (t.1⁻¹, inversePartition R t.2)
 
-def mulParameters (t u : Parameters R K m) : Parameters R K m :=
+private def mulParameters (t u : Parameters R K m) : Parameters R K m :=
   (t.1 * u.1, convolve R t.2 u.2)
 
-theorem convolve_inverse_left (q : Partition R K) :
-    convolve R (inversePartition R q) q = identityPartition R := by
+private theorem convolve_inverse_left (q : Partition R K) :
+    convolve R (inversePartition R q) q = (pointPartition R 1) := by
   classical
   apply Subtype.ext
   funext υ
@@ -745,8 +690,8 @@ theorem convolve_inverse_left (q : Partition R K) :
     intro he
     exact h (mul_left_cancel (he.symm.trans (mul_one _).symm))
 
-theorem convolve_inverse_right (q : Partition R K) :
-    convolve R q (inversePartition R q) = identityPartition R := by
+private theorem convolve_inverse_right (q : Partition R K) :
+    convolve R q (inversePartition R q) = (pointPartition R 1) := by
   have hs : inversePartition R (inversePartition R q) = q := by
     apply Subtype.ext
     funext σ
@@ -754,15 +699,15 @@ theorem convolve_inverse_right (q : Partition R K) :
     rw [inv_inv]
   simpa only [hs] using convolve_inverse_left R (inversePartition R q)
 
-theorem inverse_mulParameters (t : Parameters R K m) :
+private theorem inverse_mulParameters (t : Parameters R K m) :
     mulParameters R (inverseParameters R t) t = identityParameters R := by
   exact Prod.ext (inv_mul_cancel t.1) (convolve_inverse_left R t.2)
 
-theorem mul_inverseParameters (t : Parameters R K m) :
+private theorem mul_inverseParameters (t : Parameters R K m) :
     mulParameters R t (inverseParameters R t) = identityParameters R := by
   exact Prod.ext (mul_inv_cancel t.1) (convolve_inverse_right R t.2)
 
-theorem actionMatrix_identity :
+private theorem actionMatrix_identity :
     actionMatrix R (identityParameters (K := K) (m := m) R) = 1 := by
   apply Matrix.mulVec_injective
   funext x i
@@ -777,7 +722,7 @@ theorem actionMatrix_identity :
   · simp
 
 /-- Matrix composition is the product of scalars and convolution of idempotents. -/
-theorem actionMatrix_mul (t u : Parameters R K m) :
+private theorem actionMatrix_mul (t u : Parameters R K m) :
     actionMatrix R (mulParameters R t u) = actionMatrix R t * actionMatrix R u := by
   apply Matrix.mulVec_injective
   funext x i
@@ -800,13 +745,9 @@ theorem actionMatrix_mul (t u : Parameters R K m) :
   change t.2.val σ * u.2.val (σ⁻¹ * (σ * τ)) * x (rowPerm R (σ * τ) i) = _
   rw [inv_mul_cancel_left, rowPerm_mul, mul_assoc]
 
-end D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
+end
 
-namespace D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
-
-open scoped BigOperators Matrix
-open Function D5.S3.QuadraticForms.EvolutionAlgebras.DiagonalRingMonomial
-open D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra (GraphAut Support pairedPerm pairedPerm_support)
+section
 
 variable {K : Type*} [CommRing K] {V : Type*} [Fintype V] [DecidableEq V]
 variable {m : ℕ}
@@ -818,7 +759,7 @@ abbrev Automorphisms (K : Type*) [CommRing K] (m : ℕ) :=
 def automorphismMatrix (f : Automorphisms R K m) : GraphMatrix K V :=
   LinearMap.toMatrix' f.val.toLinearMap
 
-theorem automorphismMatrix_mulVec (f : Automorphisms R K m) (x : Coordinates K V) :
+private theorem automorphismMatrix_mulVec (f : Automorphisms R K m) (x : Coordinates K V) :
     automorphismMatrix R f *ᵥ x = f.val x :=
   LinearMap.toMatrix'_mulVec _ _
 
@@ -873,24 +814,6 @@ theorem actionAut_apply (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v) (t : Parameters R 
       (t.1.val : K) * ∑ σ, t.2.val σ * x (rowPerm R σ i) := by
   rw [← automorphismMatrix_mulVec R (actionAut R hm hR t), actionAut_matrix, action_mulVec]
 
-theorem actionAut_basis (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v) (t : Parameters R K m)
-    (j : V ⊕ V) :
-    (actionAut R hm hR t).val (naturalBasis (K := K) j) =
-      (t.1.val : K) • ∑ σ : GraphAut R, t.2.val σ • naturalBasis (K := K) (pairedPerm σ.val j) := by
-  funext i
-  rw [actionAut_apply]
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro σ _
-  rw [naturalBasis_apply, naturalBasis_apply]
-  have h : (j = rowPerm R σ i) ↔ pairedPerm σ.val j = i := by
-    rw [eq_comm (a := j)]
-    exact (Equiv.symm_apply_eq (pairedPerm σ.val)).trans eq_comm
-  by_cases hj : j = rowPerm R σ i
-  · simp only [ite_eq_left hj, ite_eq_left (h.mp hj)]
-  · simp only [ite_eq_right hj, ite_eq_right (fun he => hj (h.mpr he))]
-
 /-- Existence and uniqueness for actual linear automorphisms. -/
 def automorphismEquiv [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
     (hc : ∀ v w, Relation.ReflTransGen R v w) :
@@ -907,7 +830,7 @@ def automorphismEquiv [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
       refine ⟨t, automorphismMatrix_injective R ?_⟩
       rw [actionAut_matrix, ht])
 
-theorem actionAut_mul (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v) (t u : Parameters R K m) :
+private theorem actionAut_mul (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v) (t u : Parameters R K m) :
     actionAut R hm hR (mulParameters R t u) =
       actionAut R hm hR t * actionAut R hm hR u := by
   apply automorphismMatrix_injective R
@@ -943,236 +866,52 @@ theorem parameter_mul (t u : Parameters R K m) :
 
 end Group
 
-/-- The inverse equivalence recovers the sum of corner weights and the
-canonical permutation idempotents from the forward and inverse matrices. -/
-theorem automorphismEquiv_inverse [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
-    (hc : ∀ v w, Relation.ReflTransGen R v w) (f : Automorphisms R K m) (v₀ : V) :
-    let t := (automorphismEquiv R hm hR hc).symm f
-    (t.1.val : K) = assembledScalar (automorphismMatrix R f) (automorphismMatrix R f⁻¹) v₀ ∧
-    ∀ σ, t.2.val σ = permutationIdempotent (automorphismMatrix R f) (automorphismMatrix R f⁻¹)
-      (rowPerm R σ) := by
-  have hAB : automorphismMatrix R f * automorphismMatrix R f⁻¹ = 1 := by
-    rw [← automorphismMatrix_mul, mul_inv_cancel, automorphismMatrix_one]
-  obtain ⟨t, ht, hζ, hq⟩ :=
-    assemble R hm hR hc hAB (automorphismMatrix_preserves R f) v₀
-  have h : automorphismEquiv R hm hR hc t = f := by
-    apply automorphismMatrix_injective R
-    change automorphismMatrix R (actionAut R hm hR t) = _
-    rw [actionAut_matrix, ht]
-  rw [← (automorphismEquiv R hm hR hc).symm_apply_apply t] at hζ hq
-  rw [h] at hζ hq
-  exact ⟨hζ, hq⟩
+end
 
-end D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
+section FieldSpecialization
 
-namespace D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
+universe v
 
-open scoped BigOperators Matrix
-open Function D5.S3.QuadraticForms.EvolutionAlgebras.DiagonalRingMonomial
-open D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra (GraphAut Support pairedPerm pairedPerm_support)
-
-variable {K : Type*} [CommRing K] {S : Type*} [CommRing S] {T : Type*} [CommRing T]
-variable {V : Type*} [Fintype V] [DecidableEq V] {m : ℕ}
+variable {V : Type v} [Fintype V] [DecidableEq V] {m : ℕ}
 variable (R : V → V → Prop) [DecidableRel R]
-
-/-- A ring homomorphism sends the root and every idempotent to its image. -/
-def mapParameters (g : K →+* S) (t : Parameters R K m) : Parameters R S m :=
-  (⟨Units.map g.toMonoidHom t.1.val, (mem_rootsOfUnity' _ _).2
-      (by change (g (t.1.val : K)) ^ (m - 1) = 1
-          rw [← map_pow, (mem_rootsOfUnity' _ _).1 t.1.property, map_one])⟩,
-    ⟨g ∘ t.2.val, t.2.property.map g⟩)
-
-theorem map_actionMatrix (g : K →+* S) (t : Parameters R K m) :
-    (actionMatrix R t).map g = actionMatrix R (mapParameters R g t) := by
-  ext i j
-  change g ((t.1.val : K) * ∑ σ, if j = rowPerm R σ i then t.2.val σ else 0) =
-    g (t.1.val : K) * ∑ σ, if j = rowPerm R σ i then g (t.2.val σ) else 0
-  simp only [map_mul, map_sum, apply_ite g, map_zero]
-
-theorem mapParameters_id (t : Parameters R K m) :
-    mapParameters R (RingHom.id K) t = t := by
-  apply Prod.ext
-  · apply Subtype.ext
-    apply Units.ext
-    rfl
-  · apply Subtype.ext
-    rfl
-
-theorem mapParameters_comp (g : K →+* S) (j : S →+* T) (t : Parameters R K m) :
-    mapParameters R (j.comp g) t = mapParameters R j (mapParameters R g t) := by
-  apply Prod.ext
-  · apply Subtype.ext
-    apply Units.ext
-    rfl
-  · apply Subtype.ext
-    rfl
-
 variable [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
   (hc : ∀ v w, Relation.ReflTransGen R v w)
-
-/-- Base change on actual linear automorphisms, characterized by applying
-the ring map to each matrix coefficient. -/
-def baseChangeFun (g : K →+* S) (f : Automorphisms R K m) : Automorphisms R S m :=
-  actionAut R hm hR (mapParameters R g ((automorphismEquiv R hm hR hc).symm f))
-
-theorem baseChangeFun_matrix (g : K →+* S) (f : Automorphisms R K m) :
-    automorphismMatrix R (baseChangeFun R hm hR hc g f) = (automorphismMatrix R f).map g := by
-  unfold baseChangeFun
-  rw [actionAut_matrix, ← map_actionMatrix, ← actionAut_matrix R hm hR]
-  change (automorphismMatrix R ((automorphismEquiv R hm hR hc)
-    ((automorphismEquiv R hm hR hc).symm f))).map g = _
-  rw [Equiv.apply_symm_apply]
-
-def baseChange (g : K →+* S) : Automorphisms R K m →* Automorphisms R S m where
-  toFun := baseChangeFun R hm hR hc g
-  map_one' := by
-    apply automorphismMatrix_injective R
-    rw [baseChangeFun_matrix, automorphismMatrix_one, automorphismMatrix_one]
-    exact map_one (g.mapMatrix)
-  map_mul' f j := by
-    apply automorphismMatrix_injective R
-    rw [baseChangeFun_matrix, automorphismMatrix_mul, automorphismMatrix_mul,
-      baseChangeFun_matrix, baseChangeFun_matrix]
-    exact map_mul (g.mapMatrix) _ _
-
-theorem baseChange_matrix (g : K →+* S) (f : Automorphisms R K m) :
-    automorphismMatrix R (baseChange R hm hR hc g f) = (automorphismMatrix R f).map g :=
-  baseChangeFun_matrix R hm hR hc g f
-
-theorem baseChange_id :
-    baseChange R hm hR hc (RingHom.id K) = MonoidHom.id (Automorphisms R K m) := by
-  apply MonoidHom.ext
-  intro f
-  apply automorphismMatrix_injective R
-  rw [baseChange_matrix]
-  rfl
-
-theorem baseChange_comp (g : K →+* S) (j : S →+* T) :
-    baseChange R hm hR hc (j.comp g) =
-      (baseChange R hm hR hc j).comp (baseChange R hm hR hc g) := by
-  apply MonoidHom.ext
-  intro f
-  apply automorphismMatrix_injective R
-  rw [MonoidHom.comp_apply, baseChange_matrix, baseChange_matrix, baseChange_matrix]
-  rfl
-
-/-- Naturality of the classification, including the recovered scalar and partition. -/
-theorem classification_natural (g : K →+* S) (f : Automorphisms R K m) :
-    (automorphismEquiv R hm hR hc).symm (baseChange R hm hR hc g f) =
-      mapParameters R g ((automorphismEquiv R hm hR hc).symm f) :=
-  (automorphismEquiv R hm hR hc).symm_apply_apply _
-
-theorem action_natural (g : K →+* S) (t : Parameters R K m) :
-    baseChange R hm hR hc g (actionAut R hm hR t) =
-      actionAut R hm hR (mapParameters R g t) := by
-  apply automorphismMatrix_injective R
-  rw [baseChange_matrix, actionAut_matrix, actionAut_matrix, map_actionMatrix]
-
-end D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
-
-namespace D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
-
-open scoped BigOperators Matrix
-open Function D5.S3.QuadraticForms.EvolutionAlgebras.DiagonalRingMonomial
-open D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra (GraphAut Support pairedPerm pairedPerm_support)
-
-universe u v
-
-variable {K : Type*} [CommRing K] {V : Type v} [Fintype V] [DecidableEq V]
-variable {m : ℕ}
-variable (R : V → V → Prop) [DecidableRel R]
-
-/-- On a nonzero piece the common coefficient is a root of unity in the actual corner ring. -/
-theorem corner_root [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
-    (hc : ∀ v w, Relation.ReflTransGen R v w)
-    {A B : GraphMatrix K V} (hAB : A * B = 1) (hpres : Preserves (m := m) R A)
-    (p : Equiv.Perm (V ⊕ V)) (hp : permutationIdempotent A B p ≠ 0) :
-    let h := monomial R hm hAB hpres
-    ∃ (σ : GraphAut R) (ζ : rootsOfUnity (m - 1) ((h.partition.idem p).Corner)),
-      p = pairedPerm σ.val ∧
-      ∀ i, cornerProjection h.partition p (A i (p i)) = ζ.val := by
-  let h := monomial R hm hAB hpres
-  let v₀ : V := Classical.choice inferInstance
-  obtain ⟨⟨σ, hσ⟩, hweights, hpow⟩ := classify_corner R hm hR hc hAB hpres p v₀ hp
-  let hunit := h.corner_unit p (.inl v₀)
-  let ζ : rootsOfUnity (m - 1) ((h.partition.idem p).Corner) :=
-    ⟨hunit.unit, (mem_rootsOfUnity' _ _).2 (by rw [hunit.unit_spec]; exact hpow)⟩
-  exact ⟨σ, ζ, hσ, fun i => (hweights i).trans hunit.unit_spec.symm⟩
-
-open CategoryTheory
-
-variable [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
-  (hc : ∀ v w, Relation.ReflTransGen R v w)
-
-/-- The functor of actual linear graph-product automorphisms with entrywise base change. -/
-def automorphismFunctor : CommRingCat.{u} ⥤ GrpCat.{max u v} where
-  obj K := GrpCat.of (Automorphisms R K m)
-  map g := GrpCat.ofHom (baseChange R hm hR hc g.hom)
-  map_id K := GrpCat.hom_ext (baseChange_id (K := K) R hm hR hc)
-  map_comp g j := GrpCat.hom_ext (baseChange_comp R hm hR hc g.hom j.hom)
-
-/-- The coefficient description, as a group homomorphism on points. -/
-def mapParametersHom {K : Type*} [CommRing K] {S : Type*} [CommRing S] (g : K →+* S) :
-    letI := parameterGroup (K := K) R hm hR hc
-    letI := parameterGroup (K := S) R hm hR hc
-    Parameters R K m →* Parameters R S m := by
-  letI := parameterGroup (K := K) R hm hR hc
-  letI := parameterGroup (K := S) R hm hR hc
-  exact (automorphismMulEquiv (K := S) R hm hR hc).symm.toMonoidHom.comp
-    ((baseChange R hm hR hc g).comp (automorphismMulEquiv (K := K) R hm hR hc).toMonoidHom)
-
-theorem mapParametersHom_apply {K : Type*} [CommRing K] {S : Type*} [CommRing S]
-    (g : K →+* S) (t : Parameters R K m) :
-    mapParametersHom R hm hR hc g t = mapParameters R g t := by
-  change (automorphismEquiv R hm hR hc).symm (baseChange R hm hR hc g (actionAut R hm hR t)) = _
-  rw [action_natural]
-  exact (automorphismEquiv R hm hR hc).symm_apply_apply _
-
-/-- The functor of a root and a partition with graph-indexed convolution. -/
-def parameterFunctor : CommRingCat.{u} ⥤ GrpCat.{max u v} where
-  obj K := by
-    letI := parameterGroup (K := K) R hm hR hc
-    exact GrpCat.of (Parameters R K m)
-  map := by
-    intro K S g
-    letI := parameterGroup (K := K) R hm hR hc
-    letI := parameterGroup (K := S) R hm hR hc
-    exact GrpCat.ofHom (mapParametersHom R hm hR hc g.hom)
-  map_id K := by
-    let := parameterGroup (K := K) R hm hR hc
-    apply GrpCat.hom_ext
-    apply MonoidHom.ext
-    intro t
-    change mapParametersHom R hm hR hc (RingHom.id K) t = t
-    rw [mapParametersHom_apply, mapParameters_id]
-  map_comp := by
-    intro K S T g j
-    let := parameterGroup (K := K) R hm hR hc
-    let := parameterGroup (K := S) R hm hR hc
-    let := parameterGroup (K := T) R hm hR hc
-    apply GrpCat.hom_ext
-    apply MonoidHom.ext
-    intro t
-    change mapParametersHom R hm hR hc (j.hom.comp g.hom) t =
-      mapParametersHom R hm hR hc j.hom (mapParametersHom R hm hR hc g.hom t)
-    simp only [mapParametersHom_apply, mapParameters_comp]
-
-/-- The classification is a natural isomorphism of group-valued functors on commutative rings. -/
-def graphPointsIso :
-    parameterFunctor.{u} R hm hR hc ≅ automorphismFunctor.{u} R hm hR hc :=
-  NatIso.ofComponents (fun K => (automorphismMulEquiv (K := K) R hm hR hc).toGrpIso) (by
-    intro K S g
-    apply GrpCat.hom_ext
-    apply MonoidHom.ext
-    intro t
-    change Parameters R K m at t
-    change actionAut R hm hR (mapParametersHom R hm hR hc g.hom t) =
-      baseChange R hm hR hc g.hom (actionAut R hm hR t)
-    rw [mapParametersHom_apply, action_natural])
-
 
 /-- The construction specializes to the given field construction. -/
-theorem graphProduct_field {F : Type*} [Field F] :
-    graphProduct (K := F) R m = MaryGraphAutomorphismProbe.graphProduct (K := F) R m := rfl
+private theorem graphProduct_field {F : Type*} [Field F] :
+    graphProduct (K := F) R m =
+      PairedDigraphEvolutionAlgebra.graphProduct (K := F) R m := rfl
+
+/-- The exact field specialization, including the action of each scalar and graph permutation. -/
+def fieldSpecialization {F : Type*} [Field F] :
+    { e : Automorphisms R F m ≃* PairedDigraphEvolutionAlgebra.Aut
+        (PairedDigraphEvolutionAlgebra.graphProduct (K := F) R m) //
+      ∀ (ζ : rootsOfUnity (m - 1) F) (σ : GraphAut R),
+        e (actionAut R hm hR (ζ, pointPartition R σ)) =
+          (PairedDigraphEvolutionAlgebra.automorphismMulEquiv R hm hR hc).val (ζ, σ) } := by
+  let e : Automorphisms R F m ≃* PairedDigraphEvolutionAlgebra.Aut
+      (PairedDigraphEvolutionAlgebra.graphProduct (K := F) R m) := by
+    unfold Automorphisms
+    rw [graphProduct_field]
+    exact MulEquiv.refl _
+  refine ⟨e, ?_⟩
+  intro ζ σ
+  apply Subtype.ext
+  apply LinearEquiv.ext
+  intro x
+  funext i
+  change (actionAut R hm hR (ζ, pointPartition R σ)).val x i =
+    ((PairedDigraphEvolutionAlgebra.automorphismMulEquiv R hm hR hc).val (ζ, σ)).val x i
+  rw [actionAut_apply,
+    (PairedDigraphEvolutionAlgebra.automorphismMulEquiv R hm hR hc).property.1]
+  congr 1
+  rw [Finset.sum_eq_single σ]
+  · simp [pointPartition, rowPerm]
+  · intro τ _ ht
+    simp [pointPartition, ht]
+  · simp
+
+
+end FieldSpecialization
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints

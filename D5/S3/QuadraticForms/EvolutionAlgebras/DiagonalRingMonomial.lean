@@ -56,7 +56,7 @@ private theorem row_unimodular (hAB : A * B = 1) (i : ι) :
 
 /-- Mixed products of arity at least two force distinct entries of each row
 to annihilate one another over the original ring. -/
-theorem row_orthogonal_of_mixed {m : ℕ} (hm : 2 ≤ m) (hAB : A * B = 1)
+private theorem row_orthogonal_of_mixed {m : ℕ} (hm : 2 ≤ m) (hAB : A * B = 1)
     (hmix : ∀ (t : Fin m → ι), (∃ k l, t k ≠ t l) → ∀ i, ∏ k, A i (t k) = 0) :
     ∀ i j k, j ≠ k → A i j * A i k = 0 := by
   obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_le hm
@@ -75,11 +75,11 @@ theorem row_orthogonal_of_mixed {m : ℕ} (hm : 2 ≤ m) (hAB : A * B = 1)
   simpa [mul_comm, mul_left_comm, mul_assoc] using hz
 
 /-- The support idempotent of entry `(i,j)`, using an inverse matrix. -/
-def entryIdempotent (i j : ι) : R := A i j * B j i
+private def entryIdempotent (i j : ι) : R := A i j * B j i
 
 variable {A B}
 
-theorem entryIdempotent_partition (hAB : A * B = 1)
+private theorem entryIdempotent_partition (hAB : A * B = 1)
     (hrow : ∀ i j k, j ≠ k → A i j * A i k = 0) (i : ι) :
     CompleteOrthogonalIdempotents (entryIdempotent A B i) := by
   apply CompleteOrthogonalIdempotents.iff_ortho_complete.mpr
@@ -90,7 +90,7 @@ theorem entryIdempotent_partition (hAB : A * B = 1)
     (A i j * B j i) * (A i k * B k i) = (A i j * A i k) * (B j i * B k i) := by ac_rfl
     _ = 0 := by rw [hrow i j k hjk, zero_mul]
 
-theorem entryIdempotent_mul_entry (hAB : A * B = 1)
+private theorem entryIdempotent_mul_entry (hAB : A * B = 1)
     (hrow : ∀ i j k, j ≠ k → A i j * A i k = 0) (i j : ι) :
     entryIdempotent A B i j * A i j = A i j := by
   have hz (k : ι) (hk : k ≠ j) : entryIdempotent A B i k * A i j = 0 := by
@@ -105,14 +105,14 @@ theorem entryIdempotent_mul_entry (hAB : A * B = 1)
 variable (A B)
 
 /-- The joint support of the entries selected by a row-to-column function. -/
-def assignmentIdempotent (f : ι → ι) : R := ∏ i, entryIdempotent A B i (f i)
+private def assignmentIdempotent (f : ι → ι) : R := ∏ i, entryIdempotent A B i (f i)
 
 /-- The permutation component, with the permutation sending rows to columns. -/
 def permutationIdempotent (σ : Equiv.Perm ι) : R := assignmentIdempotent A B σ
 
 variable {A B}
 
-theorem assignmentIdempotent_mul_entryIdempotent (hAB : A * B = 1)
+private theorem assignmentIdempotent_mul_entryIdempotent (hAB : A * B = 1)
     (hrow : ∀ i j k, j ≠ k → A i j * A i k = 0) (f : ι → ι) (i j : ι) :
     assignmentIdempotent A B f * entryIdempotent A B i j =
       if j = f i then assignmentIdempotent A B f else 0 := by
@@ -141,7 +141,7 @@ private theorem assignment_mul_inverse (hAB : A * B = 1)
     ite_eq_left rfl]
 
 /-- A row selection assigning the same column to distinct rows has zero support. -/
-theorem assignmentIdempotent_eq_zero (hAB : A * B = 1)
+private theorem assignmentIdempotent_eq_zero (hAB : A * B = 1)
     (hrow : ∀ i j k, j ≠ k → A i j * A i k = 0) {f : ι → ι}
     (hf : ¬ Function.Injective f) : assignmentIdempotent A B f = 0 := by
   classical
@@ -170,7 +170,7 @@ theorem assignmentIdempotent_eq_zero (hAB : A * B = 1)
     _ = 0 := by rw [← hik, mul_right_comm, hb, zero_mul]
 
 /-- The canonical components are a complete orthogonal family of idempotents. -/
-theorem permutationIdempotent_partition (hAB : A * B = 1)
+private theorem permutationIdempotent_partition (hAB : A * B = 1)
     (hrow : ∀ i j k, j ≠ k → A i j * A i k = 0) :
     CompleteOrthogonalIdempotents (permutationIdempotent A B) := by
   classical
@@ -204,7 +204,7 @@ theorem permutationIdempotent_partition (hAB : A * B = 1)
     exact hs.trans hall
 
 /-- Projection of matrix entries onto a permutation component. -/
-theorem permutation_mul_entry (hAB : A * B = 1)
+private theorem permutation_mul_entry (hAB : A * B = 1)
     (hrow : ∀ i j k, j ≠ k → A i j * A i k = 0) (σ : Equiv.Perm ι) (i j : ι) :
     permutationIdempotent A B σ * A i j =
       if j = σ i then permutationIdempotent A B σ * A i (σ i) else 0 := by
@@ -214,7 +214,7 @@ theorem permutation_mul_entry (hAB : A * B = 1)
   · exact assignment_mul_entry_of_ne hAB hrow σ ‹j ≠ σ i›
 
 /-- Projection of matrix-vector multiplication onto a permutation component. -/
-theorem permutation_mul_mulVec (hAB : A * B = 1)
+private theorem permutation_mul_mulVec (hAB : A * B = 1)
     (hrow : ∀ i j k, j ≠ k → A i j * A i k = 0)
     (σ : Equiv.Perm ι) (x : ι → R) (i : ι) :
     permutationIdempotent A B σ * (A *ᵥ x) i =
@@ -226,7 +226,7 @@ theorem permutation_mul_mulVec (hAB : A * B = 1)
   · simp
 
 /-- Any decomposition with the prescribed support is the displayed one. -/
-theorem permutationIdempotent_unique (hAB : A * B = 1)
+private theorem permutationIdempotent_unique (hAB : A * B = 1)
     (hrow : ∀ i j k, j ≠ k → A i j * A i k = 0) (q : Equiv.Perm ι → R)
     (hsum : ∑ σ, q σ = 1)
     (hsupp : ∀ σ i j, j ≠ σ i → q σ * A i j = 0) :
@@ -264,7 +264,7 @@ theorem cornerProjection_val {I : Type*} [Fintype I] {e : I → R}
 
 /-- The projected inverse entry multiplies the selected entry to the
 identity of the corner, whose underlying element is the idempotent. -/
-theorem corner_entry_mul_inverse (hAB : A * B = 1)
+private theorem corner_entry_mul_inverse (hAB : A * B = 1)
     (hrow : ∀ i j k, j ≠ k → A i j * A i k = 0)
     (σ : Equiv.Perm ι) (i : ι) :
     let he := permutationIdempotent_partition hAB hrow
@@ -298,7 +298,7 @@ structure PermutationDecomposition (A B : Matrix ι ι R) : Prop where
   unique : ∀ (q : Equiv.Perm ι → R), (∑ σ, q σ = 1) →
     (∀ σ i j, j ≠ σ i → q σ * A i j = 0) → q = permutationIdempotent A B
 
-theorem permutationDecomposition_of_row_orthogonal (hAB : A * B = 1)
+private theorem permutationDecomposition_of_row_orthogonal (hAB : A * B = 1)
     (hrow : ∀ i j k, j ≠ k → A i j * A i k = 0) :
     PermutationDecomposition A B := by
   let he := permutationIdempotent_partition hAB hrow
@@ -315,49 +315,13 @@ theorem permutationDecomposition_of_row_orthogonal (hAB : A * B = 1)
   · intro σ i
     exact IsUnit.of_mul_eq_one _ (corner_entry_mul_inverse hAB hrow σ i)
 
-/-- The projected matrix acts by permuting coordinates and multiplying
-by the selected units inside the corner ring. -/
-theorem corner_mulVec (h : PermutationDecomposition A B) (σ : Equiv.Perm ι)
-    (x : ι → (h.partition.idem σ).Corner) (i : ι) :
-    (A.map (cornerProjection h.partition σ) *ᵥ x) i =
-      cornerProjection h.partition σ (A i (σ i)) * x (σ i) := by
-  rw [Matrix.mulVec, dotProduct, Finset.sum_eq_single (σ i)]
-  · rw [h.corner_entry, ite_eq_left rfl]
-  · intro j _ hj
-    rw [h.corner_entry, ite_eq_right hj, zero_mul]
-  · simp
-
-/-- The partition recovers the matrix by summing the projections. -/
-theorem matrix_eq_sum_projections (h : PermutationDecomposition A B) :
-    A = ∑ σ : Equiv.Perm ι, permutationIdempotent A B σ • A := by
-  ext i j
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-  rw [← Finset.sum_mul, h.partition.complete, one_mul]
-
-/-- A right inverse gives the same supports as any other right inverse. -/
-theorem permutationIdempotents_eq_of_rightInverse {B' : Matrix ι ι R}
-    (hAB : A * B = 1) (hAB' : A * B' = 1)
-    (hrow : ∀ i j k, j ≠ k → A i j * A i k = 0) :
-    permutationIdempotent A B' = permutationIdempotent A B := by
-  apply permutationIdempotent_unique hAB hrow _
-    (permutationIdempotent_partition hAB' hrow).complete
-  intro σ i j hj
-  rw [permutation_mul_entry hAB' hrow, ite_eq_right hj]
-
-omit [DecidableEq ι] in
-/-- The partition formula commutes with entrywise application of a ring homomorphism. -/
-theorem map_permutationIdempotent {S : Type*} [CommRing S] (g : R →+* S)
-    (σ : Equiv.Perm ι) :
-    g (permutationIdempotent A B σ) = permutationIdempotent (A.map g) (B.map g) σ := by
-  simp [permutationIdempotent, assignmentIdempotent, entryIdempotent, map_prod]
-
 section Multilinear
 
 variable {M : Type*} [AddCommGroup M] [Module R M]
 variable {m : ℕ}
 
 /-- The projected linear action on the coordinates of an arbitrary vector. -/
-theorem projected_coordinates (b : Module.Basis ι R M) (h : PermutationDecomposition A B)
+private theorem projected_coordinates (b : Module.Basis ι R M) (h : PermutationDecomposition A B)
     (σ : Equiv.Perm ι) (x : M) (i : ι) :
     permutationIdempotent A B σ * b.equivFun (Matrix.toLin b b A x) i =
       (permutationIdempotent A B σ * A i (σ i)) * b.equivFun x (σ i) := by
@@ -368,7 +332,7 @@ theorem projected_coordinates (b : Module.Basis ι R M) (h : PermutationDecompos
 
 /-- On the component for `σ`, the input basis vector indexed by `j`
 moves to the output index `σ.symm j`. -/
-theorem projected_basis_action (b : Module.Basis ι R M) (h : PermutationDecomposition A B)
+private theorem projected_basis_action (b : Module.Basis ι R M) (h : PermutationDecomposition A B)
     (σ : Equiv.Perm ι) (j : ι) :
     permutationIdempotent A B σ • Matrix.toLin b b A (b j) =
       (permutationIdempotent A B σ * A (σ.symm j) j) • b (σ.symm j) := by
@@ -384,7 +348,7 @@ theorem projected_basis_action (b : Module.Basis ι R M) (h : PermutationDecompo
 variable (b c : Module.Basis ι R M) (μ : MultilinearMap R (fun _ : Fin m => M) M)
 
 /-- Multilinear extension of the diagonal basis table. -/
-theorem diagonal_expansion (hm : 0 < m)
+private theorem diagonal_expansion (hm : 0 < m)
     (hconstant : ∀ j, μ (fun _ => b j) = c j)
     (hmixed : ∀ t : Fin m → ι, (∃ k l, t k ≠ t l) → μ (b ∘ t) = 0)
     (x : Fin m → M) :
@@ -420,7 +384,7 @@ theorem diagonal_expansion (hm : 0 < m)
 
 /-- The mixed equations of a product-preserving matrix hold coefficient by
 coefficient in the basis of constant products. -/
-theorem mixed_entry_products (hm : 0 < m)
+private theorem mixed_entry_products (hm : 0 < m)
     (hconstant : ∀ j, μ (fun _ => b j) = c j)
     (hmixed : ∀ t : Fin m → ι, (∃ k l, t k ≠ t l) → μ (b ∘ t) = 0)
     (hpres : ∀ x, Matrix.toLin b b A (μ x) = μ (Matrix.toLin b b A ∘ x)) :
