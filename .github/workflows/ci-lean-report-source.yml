@@ -78,6 +78,7 @@ jobs:
             /.github/scripts/report_backlog.py
             /.github/scripts/report_cache_backfill.py
             /.github/scripts/report_progress*.py
+            /.github/scripts/report_compiler_units.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - run: python3 .github/scripts/install-tools.py
@@ -123,6 +124,7 @@ jobs:
             /.github/scripts/report_backlog.py
             /.github/scripts/report_schedule.py
             /.github/scripts/report_progress*.py
+            /.github/scripts/report_compiler_units.py
           persist-credentials: false
       - id: compiler_plan
         name: Wait for this compiler attempt's plan
@@ -213,6 +215,7 @@ jobs:
             /.github/scripts/report_backlog.py
             /.github/scripts/report_schedule.py
             /.github/scripts/report_progress*.py
+            /.github/scripts/report_compiler_units.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - uses: actions/download-artifact@v8

@@ -4,6 +4,7 @@ import {mkdir, mkdtemp, readFile, rename, rm, stat, writeFile} from 'node:fs/pro
 import {dirname, join, resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 import {Transform} from 'node:stream';
+import {createZstdDecompress} from 'node:zlib';
 import {pipeline} from 'node:stream/promises';
 import {fileURLToPath} from 'node:url';
 
@@ -44,8 +45,8 @@ async function rpc(method, args) {
   return response.json();
 }
 
-async function lookup(key, partial = false) {
-  const args = {key, version};
+async function lookup(key, partial = false, cacheVersion = version) {
+  const args = {key, version: cacheVersion};
   if (partial) args.restore_keys = [key];
   const reply = await rpc('GetCacheEntryDownloadURL', args);
   if (!reply.ok) return null;
@@ -198,6 +199,35 @@ export async function put(rows, receipt) {
   console.log('Report Actions Cache ' + JSON.stringify({saved, existing, unavailable, failures}));
 }
 
+// The compiler SDK stores a single gzip payload in a zstd-compressed tar archive.
+export async function compilerUnit(id, sha256, size, destination) {
+  requirePublisher(process.env);
+  if (![id, sha256].every(value => /^[0-9a-f]{64}$/.test(value)) || !/^[1-9]\d*$/.test(size) ||
+      !Number.isSafeInteger(+size)) throw Error('Invalid compiler unit address');
+  const member = 'build/lean-cache/shards/compiler-checkpoints/unit';
+  const cacheVersion = createHash('sha256').update(member + '|zstd-without-long|1.0').digest('hex');
+  const key = 'lean-compiler-unit-v1-' + [id, sha256, size].join('-');
+  const exact = await lookup(key, false, cacheVersion);
+  if (!exact || exact.key !== key) return false;
+  const response = await checkedFetch(httpsUrl(exact.url), {});
+  const stage = await mkdtemp(join(dirname(destination), 'compiler-unit-'));
+  try {
+    // Stream exactly the named member to stdout; no archived paths are installed.
+    const tar = spawn('tar', ['-xOf', '-', '--', member], {stdio: ['pipe', 'pipe', 'ignore']});
+    const done = new Promise((ok, fail) => {
+      tar.once('error', fail);
+      tar.once('exit', code => code === 0 ? ok() : fail(Error('Invalid compiler SDK archive')));
+    });
+    const file = join(stage, 'unit');
+    try {
+      await Promise.all([done, pipeline(response.body, createZstdDecompress(), tar.stdin),
+        pipeline(tar.stdout, measure({bytes: +size, sha256}), createWriteStream(file, {flags: 'wx'}))]);
+    } finally { tar.kill(); }
+    await rename(file, destination);
+    return true;
+  } finally { await rm(stage, {recursive: true, force: true}); }
+}
+
 async function python(file, args, env) {
   const child = spawn('python3', ['-B', file, ...args], {env, stdio: 'inherit'});
   const code = await new Promise((ok, fail) => { child.once('error', fail); child.once('exit', ok); });
@@ -236,6 +266,9 @@ async function action() {
 if (process.argv[1] && resolve(process.argv[1]) === script) try {
   const [op, request, directory] = process.argv.slice(2);
   if (!op) await action();
+  else if (op === 'compiler-unit') {
+    if (!(await compilerUnit(...process.argv.slice(3)))) process.exitCode = 4;
+  }
   else if (op === 'get') await get(JSON.parse(await readFile(request, 'utf8')), directory);
   else if (op === 'put') await put(JSON.parse(await readFile(request, 'utf8')), directory);
   else throw Error('Unknown report cache operation');

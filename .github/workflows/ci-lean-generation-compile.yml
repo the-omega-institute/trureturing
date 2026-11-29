@@ -197,6 +197,7 @@ jobs:
             /.github/actions/lean-report-cache/
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/report_progress.py
+            /.github/scripts/report_compiler_units.py
             /.github/scripts/report_backlog.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
