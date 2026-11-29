@@ -23,7 +23,7 @@ noncomputable section
 namespace D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedNormalizedAutomorphismCocycle
 
 open PairedDigraphEvolutionAlgebra (GraphAut pairedPerm)
-open PairedDigraphRingPoints (Aut rowPerm)
+open PairedDigraphRingPoints (Aut rowPerm rowPerm_injective)
 open DiagonalRingMonomial (cornerProjection cornerProjection_val permutationIdempotent)
 open WeightedPairedDigraphEvolutionAlgebra
 open WeightedPairedDigraphRingPoints
@@ -119,13 +119,6 @@ def scalar : Phase K m →* Parameters E w m where
 private def parameterAction [Fintype V] : GroupAction (Parameters E w m) E w m :=
   ⟨permHom, Parameters.phase, Parameters.weight_mul_phase, fun _ _ _ => rfl⟩
 
-/-- Apply a coefficient homomorphism to a scalar root of unity. -/
-def mapRoot [CommRing S] (φ : K →+* S) : Phase K m →* Phase S m where
-  toFun z := ⟨Units.map φ.toMonoidHom z.val, map_rootsOfUnity
-    (Units.map φ.toMonoidHom) _ ⟨z.val, z.property, rfl⟩⟩
-  map_one' := Subtype.ext (map_one _)
-  map_mul' _ _ := Subtype.ext (map_mul _ _ _)
-
 end ParameterGroup
 
 variable [Field K] [CommRing S]
@@ -139,11 +132,7 @@ private theorem exists_normalized (q : liftable E w m) :
   have hs' : s.perm = q.val := hs
   obtain ⟨t, ⟨ht, hn, _⟩, _⟩ := normalized_lift_descends (RingHom.id K) v₀ hc hw s
   refine ⟨t, ⟨ht.trans hs', hn⟩, fun r hr => ?_⟩
-  obtain ⟨z, hz, _⟩ := phase_fiber v₀ hc
-    (fun v u h => isUnit_iff_ne_zero.mpr (hw v u h)) r t (hr.1.trans (ht.trans hs').symm)
-  have hz₁ : z = 1 := by simpa [hr.2, hn] using (hz v₀).symm
-  exact parameter_ext (hr.1.trans (ht.trans hs').symm) (funext fun v => by
-    simpa [hz₁] using hz v)
+  exact normalized_parameter_unique v₀ hc hw (hr.1.trans (ht.trans hs').symm) hr.2 hn
 
 /-- The unique lift with phase one at the chosen root. -/
 def normalizedSection (q : liftable E w m) : Parameters E w m :=
@@ -257,14 +246,6 @@ theorem central_extension :
 
 variable [Fintype V]
 
-/-- The parameter group is the full group of field-valued automorphisms. -/
-def fieldAutomorphismEquiv (hm : 2 ≤ m) (hE : ∀ v, ¬ E v v)
-    (hweights : ∀ v u, w v u ≠ 0 ↔ E v u) :
-    Parameters E w m ≃* Aut (product w m) := by
-  let f := (parameterAction (E := E) (w := w) (m := m)).actionHom (by omega : 0 < m)
-  let e := parametersEquiv hm hE hweights
-  exact { e with map_mul' := f.map_mul }
-
 /-- The scalar twist of the base-changed normalized section on a single piece. -/
 def ringLift (φ : K →+* S) (hm : 0 < m) (q : liftable E w m) (z : Phase S m) :
     Aut (product (fun v u => φ (w v u)) m) :=
@@ -273,7 +254,8 @@ def ringLift (φ : K →+* S) (hm : 0 < m) (q : liftable E w m) (z : Phase S m) 
 /-- The same scalar cocycle controls composition over every coefficient ring. -/
 theorem ring_lift_mul (φ : K →+* S) (hm : 0 < m) (q r : liftable E w m) (z y : Phase S m) :
     ringLift v₀ hc hw φ hm q z * ringLift v₀ hc hw φ hm r y =
-      ringLift v₀ hc hw φ hm (q * r) (z * y * mapRoot φ (multiplier v₀ hc hw q r)) := by
+      ringLift v₀ hc hw φ hm (q * r)
+        (z * y * restrictRootsOfUnity φ (m - 1) (multiplier v₀ hc hw q r)) := by
   let s := normalizedSection (m := m) v₀ hc hw
   unfold ringLift
   rw [← map_mul]
@@ -301,14 +283,6 @@ theorem ring_lift_mul (φ : K →+* S) (hm : 0 < m) (q r : liftable E w m) (z y 
 
 variable [DecidableEq V]
 
-omit [Fintype V] [DecidableEq V] in
-private theorem row_injective : Function.Injective (rowPerm E) := by
-  intro q r h
-  apply Subtype.ext
-  apply Equiv.ext
-  intro v
-  exact Sum.inl.inj (congrArg (fun p : Equiv.Perm (V ⊕ V) => p.symm (.inl v)) h)
-
 /-- Every nonzero permutation corner has a unique liftable label and scalar.
 The row permutation used for its idempotent is the inverse of the permutation
 used for the action. -/
@@ -331,14 +305,14 @@ theorem liftable_corner (φ : K →+* S) (hm : 2 ≤ m) (hE : ∀ v, ¬ E v v)
   · rw [← hs]
     exact ha x i
   · rintro ⟨r, y⟩ ⟨hr, hy⟩
-    have hrq : r = q := Subtype.ext (row_injective (hr.symm.trans hrow))
+    have hrq : r = q := Subtype.ext (rowPerm_injective E (hr.symm.trans hrow))
     subst r
     have h := hu (t, y) ⟨ht, hrow, by simpa only [← hs] using hy⟩
     exact Prod.ext rfl ((Prod.mk.inj h).2)
 
 /-- The row-permutation label of a liftable graph automorphism. -/
 def rowLabel : liftable E w m ↪ Equiv.Perm (V ⊕ V) :=
-  ⟨fun q => rowPerm E q.val, fun _ _ h => Subtype.ext (row_injective h)⟩
+  ⟨fun q => rowPerm E q.val, fun _ _ h => Subtype.ext (rowPerm_injective E h)⟩
 
 omit [Fintype V] in
 instance liftableFinite [Finite V] : Finite (liftable E w m) :=
@@ -403,7 +377,7 @@ private def assemblyData (d : RingPoints E w m S)
   let q := h.choose
   exact (⟨normalizedSection v₀ hc hw q, (section_spec v₀ hc hw q).2,
     h.choose_spec.symm.trans (congrArg (rowPerm E) (section_spec v₀ hc hw q).1.symm)⟩,
-    mapRoot (cornerProjection (extend_complete d) p) d.root)
+    restrictRootsOfUnity (cornerProjection (extend_complete d) p) (m - 1) d.root)
 
 private def assemble (φ : K →+* S) (hm : 2 ≤ m) (d : RingPoints E w m S) :
     Aut (product (fun v u => φ (w v u)) m) :=
@@ -428,7 +402,7 @@ private theorem assemble_spec (φ : K →+* S) (hm : 2 ≤ m) (d : RingPoints E 
     let proj := cornerProjection e p
     have hs : (assemblyData v₀ hc hw d p hq).1.val = normalizedSection v₀ hc hw q :=
       section_unique v₀ hc hw q
-        (row_injective (assemblyData v₀ hc hw d p hq).1.property.2.symm)
+        (rowPerm_injective E (assemblyData v₀ hc hw d p hq).1.property.2.symm)
         (assemblyData v₀ hc hw d p hq).1.property.1
     have h := a.property.2 p hq x i
     change proj (a.val.val x i) = proj d.root.val.val *
@@ -574,7 +548,7 @@ private theorem ring_points_apply (φ : K →+* S) (hm : 2 ≤ m) (hE : ∀ v, �
 coefficient homomorphism. -/
 def ringPointsMap {T : Type*} [CommRing T] (f : S →+* T) (d : RingPoints E w m S) :
     RingPoints E w m T :=
-  ⟨f ∘ d.idempotent, d.complete.map f, mapRoot f d.root⟩
+  ⟨f ∘ d.idempotent, d.complete.map f, restrictRootsOfUnity f (m - 1) d.root⟩
 
 /-- Reconstruction commutes with every coefficient homomorphism on coordinates.
 In particular it commutes with entrywise base change of the automorphism matrix. -/
@@ -599,7 +573,7 @@ theorem ring_points_mul (φ : K →+* S) (hm : 2 ≤ m) (hE : ∀ v, ¬ E v v)
     let e := ringPointsEquiv v₀ hc hw φ hm hE hweights
     (e d * e a).val x i = ∑ q, ∑ r, (d.idempotent q * a.idempotent r) *
       (ringLift v₀ hc hw φ (by omega) (q * r)
-        (d.root * a.root * mapRoot φ (multiplier v₀ hc hw q r))).val x i := by
+        (d.root * a.root * restrictRootsOfUnity φ (m - 1) (multiplier v₀ hc hw q r))).val x i := by
   let e := ringPointsEquiv v₀ hc hw φ hm hE hweights
   let L := ringLift v₀ hc hw φ (by omega : 0 < m)
   change (e d).val ((e a).val x) i = _
