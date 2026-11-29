@@ -6,7 +6,7 @@ A full-cycle term and a sum over proper arcs give every coefficient of the conne
 
 **Definition 1.1 (The full cycle and the proper arcs).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/Unicyclic/Polynomial.unicyclicPolynomial`
+$$\forall (V : Type u), \forall (G : \operatorname{SimpleGraph}\left(V\right)), \forall (a : V), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (h : \operatorname{Connected}\left(G\right)), \forall (c : \operatorname{Walk}\left(G, a, a\right)), \operatorname{unicyclicPolynomial}\left(c, h\right) = \prod_{i : \operatorname{Fin}\left(\operatorname{N}\left(c\right)\right)} \operatorname{computedRoot}\left(c, h, \operatorname{cycleVertex}\left(c, i\right)\right) + \sum_{p : \operatorname{ProperArc}\left(\operatorname{length}\left(c\right) - 3\right)} \sum_{f : Bool \times Bool, \operatorname{OmittedPaths}\left(c, h, \operatorname{vertices}\left(p\right)\right) \land \operatorname{GapTest}\left(c, h, p, f\right)} \prod_{i : \operatorname{Fin}\left(\operatorname{N}\left(c\right)\right)} \operatorname{arcFactor}\left(c, h, p, f, i\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/ZeroForcing/Unicyclic/Polynomial.unicyclicPolynomial` (`✓ std3`).
 
@@ -16,9 +16,13 @@ Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/Unicyclic/Polynomial.unic
 
 *Commentary.*
 
-Use the order of the vertices along the supplied simple cycle. The full-cycle term is the product of the total rooted polynomials over the cycle vertices. For each distinct proper cycle arc containing at least two vertices, sum over the two omission flags at each of its endpoints. A selected interior root contributes its total polynomial. A selected endpoint contributes the state specified by its flag.
+For the supplied closed walk c, let m = length(c) - 3 using natural subtraction, and let N(c) = m + 3. This is the indexing length even when c is not a simple cycle. The vertex at index i in Fin(N(c)) is cycleVertex(c,i) = c.getVert(i.val). All index addition and subtraction are in Fin(N(c)), with natural offsets cast to that type. The proper arcs ProperArc(m) are the pairs p = (s,l) in Fin(N(c)) × Fin(N(c)) satisfying 2 ≤ l.val. The finite set vertices(p) consists of the indices i with (i-s).val < l.val.
 
-Each omitted cycle vertex must have a rooted path and contributes a factor of one. In the linear gap, including both selected endpoints, an interior position is blocked when its omitted root has a child. An endpoint is blocked when its flag specifies an omitted child. A term is allowed when no two blocked positions have distance at least two in this linear order. A failing path or gap test contributes zero.
+For such p, write d = N(c)-l.val and b = s+(l.val-1). The two selected endpoints, in gap order, are b and b+(d+1). The flag pair f consists of Boolean values f.1 and f.2 for these endpoints, respectively. A natural gap position j is blocked if j=0 and f.1 is true, or if j=d+1 and f.2 is true, or if j differs from both of these positions and cycleVertex(c,b+j) has a child in the relation of RootedEnumeration. GapTest(c,h,p,f) requires, for every pair of natural positions i,j with j≤d+1 and i+2≤j, that a block at i implies no block at j.
+
+OmittedPaths(c,h,vertices(p)) requires that for every index outside vertices(p), every descendant of its cycle vertex has at most one child, with the same reflexive transitive descendant relation as in RootedEnumeration. The inner sum is filtered by both OmittedPaths and GapTest. A failed test gives the zero polynomial.
+
+The factor arcFactor(c,h,p,f,i) is in the semiring of natural-coefficient polynomials in X. At an index outside vertices(p) it is 1. At an index inside vertices(p) it is computedRootState(c,h,cycleVertex(c,i),f.1) if i=b, computedRootState(c,h,cycleVertex(c,i),f.2) if i=b+(d+1) and i differs from b, and computedRoot(c,h,cycleVertex(c,i)) at every other selected index. Thus the product over all indices reproduces the selected-root product, with the omitted vertices contributing one. When c is a unique cycle, the first product enumerates full-cycle selections and the filtered sum enumerates proper-arc selections.
 
 **Theorem 1.2 (Every coefficient counts labelled connected forcing sets).**
 
