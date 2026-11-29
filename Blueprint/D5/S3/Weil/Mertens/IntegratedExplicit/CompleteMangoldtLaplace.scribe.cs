@@ -7,6 +7,16 @@ internal sealed class CompleteMangoldtLaplaceDocument : IScribeDocumentDefinitio
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Inclusive Mangoldt ramps and complete Mertens transform", H("Inclusive Mangoldt ramps and complete Mertens transform"),
         Blocks(Paragraph(Text("The function U is the existing CompleteMertensPeak.U, with inclusive Chebyshev psi and the actual Euler constant. The locally finite positive-part ramp is zero when an integer term enters, so continuity includes every prime-power endpoint. Positive Tonelli and the complete Mangoldt LSeries at two pay the infinite arithmetic exchange before the complex integral is evaluated. The Fourier line is s=2+2*pi*i*t.")),
+            Describe.Lean(DescribeId.Create("u-weighted-split"),
+                DeclarationHandle.Create(
+                    "D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtLaplace."
+                    + "U_weighted_split"),
+                H("The complete weighted arithmetic decomposition"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "For every complex exponent s and real y, multiplying the complete " +
+                    "Mangoldt remainder by exp(-s*y) separates the arithmetic ramp sum, " +
+                    "the first exponential moment and the Euler-constant term."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("mangoldt-ramp-nonneg"),
                 DeclarationHandle.Create("D5/S3/Weil/Mertens/IntegratedExplicit/CompleteMangoldtLaplace.mangoldtRamp_nonneg"),
                 H("mangoldtRamp nonneg"), StatementSource.FromLean(),

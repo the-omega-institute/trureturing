@@ -2,7 +2,7 @@ import D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! Complete variation for the conditional arithmetic laws requires RH. -/
+/-! The real-part readout retains the exact principal-character identity. -/
 
 noncomputable section
 set_option autoImplicit false
@@ -10,7 +10,6 @@ set_option relaxedAutoImplicit false
 
 open Set MeasureTheory
 open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
-open _root_.D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -18,9 +17,15 @@ namespace Reg.D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
 
 namespace PrincipalEquality
 
-abbrev signature := Principal.signature
-abbrev actual := Principal.actual
-abbrev rejected := Principal.rejected
+abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℂ) (fun _ => ℝ)
+def actual : Realization signature :=
+  realize signature (fun _ _ z => z.re) (fun e => nomatch e)
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => -1) (fun e => nomatch e)
+private theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  exact ⟨(), 0, 1, by norm_num [actual, realize]⟩
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ {p : ℕ} (hp : p.Prime),
@@ -39,7 +44,7 @@ def family : Registration arena (type_of% @principal_smoothedCharacterSum_eq) wh
   variation := ⟨@principal_smoothedCharacterSum_eq, rejected, rejected_law⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     arena.Law actual rejected rejected_law
-  dependence := Principal.dependence
+  dependence := dependence
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@principal_smoothedCharacterSum_eq) (Realization signature) Unit Unit where

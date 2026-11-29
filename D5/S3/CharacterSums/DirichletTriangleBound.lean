@@ -9,6 +9,7 @@
 import D5.S3.CharacterSums.DirichletCompletion
 import D5.S3.CharacterSums.DirichletTriangleExplicit
 import D5.S3.Analytic.Resolvent.PoissonKernelTail
+import D5.S3.Arith.Robin.PriceRecord.Effective.RobinEffectiveChebyshevBand
 
 /-! The strict high tail is complementary to the closed low-height region. -/
 
@@ -17,6 +18,7 @@ set_option relaxedAutoImplicit false
 noncomputable section
 open Complex Set Filter MeasureTheory
 open scoped BigOperators ComplexConjugate
+open D5.S3.Arith.Robin.PriceRecord.Effective.RobinEffectiveChebyshevBand (log_10000_le)
 open D5.S3.Analytic.Resolvent.PoissonKernelTail
 open D5.S3.CharacterSums.DirichletCompletion
 open D5.S3.CharacterSums.DirichletTrivialZeros
@@ -33,14 +35,6 @@ private theorem windowMass_lower : (11 / 4 : ℝ) < 2 * Real.arctan 8 := by
   norm_num only [show (8 : ℝ)⁻¹ = 1 / 8 from by norm_num] at hi hb
   linarith [Real.pi_gt_three]
 
-private theorem log_lower {x : ℝ} (hx : 10000 ≤ x) : 9 ≤ Real.log x := by
-  have hh : Real.log (10000 : ℝ) = 4 * Real.log 10 := by
-    rw [show (10000 : ℝ) = 10 ^ (4 : ℕ) by norm_num, Real.log_pow]
-    norm_num
-  have hl := Real.log_le_log (by norm_num : (0 : ℝ) < 10000) hx
-  rw [hh, Real.log_ten_eq] at hl
-  linarith [Real.log_two_gt_d9, Real.log_five_gt_d9]
-
 private theorem root_lower {x : ℝ} (hx : 10000 ≤ x) : 100 ≤ Real.sqrt x := by
   exact (Real.le_sqrt (by norm_num) (by linarith)).mpr (by norm_num; exact hx)
 
@@ -50,7 +44,7 @@ private theorem tail_budget {x : ℝ} (hx : 10000 ≤ x) :
   have hx0 : 0 < x := by linarith
   have hr := root_lower hx
   have hr0 : 0 < Real.sqrt x := by positivity
-  have hL := log_lower hx
+  have hL := log_10000_le hx
   have hmass := windowMass_lower
   have hmass0 : 0 < 2 * Real.arctan 8 := by linarith
   have hT : 0 < 4 * Real.sqrt x - 32 := by linarith
@@ -90,7 +84,7 @@ private theorem numerical_budget {x : ℝ} (hx : 10000 ≤ x) :
   have hx0 : 0 < x := by linarith
   have hr := root_lower hx
   have hr0 : 0 < Real.sqrt x := by positivity
-  have hL := log_lower hx
+  have hL := log_10000_le hx
   have hL0 : 0 ≤ Real.log x := by linarith
   have hsq := Real.sq_sqrt hx0.le
   have hinv : 1 / x ≤ 1 / 10000 :=

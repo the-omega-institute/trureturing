@@ -436,7 +436,7 @@ theorem first_exp_moment (t : ℝ) :
     neg_neg, a, show 1 - transformLine t = -(transformLine t - 1) by ring,
     neg_sq] using h
 
-private theorem U_weighted_split (s : ℂ) (y : ℝ) :
+theorem U_weighted_split (s : ℂ) (y : ℝ) :
     Complex.exp (-s * y) * (U (Real.exp y) : ℂ) =
       Complex.exp (-s * y) * (mangoldtPart (Real.exp y) : ℂ) -
         (y : ℂ) * Complex.exp ((1 - s) * y) +

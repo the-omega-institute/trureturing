@@ -156,7 +156,7 @@ private theorem primeBandWeight_lower {p : ℕ} (hp : (51 : ℝ) ≤ p) :
     _ = (49/50) * ((p : ℝ) - 1) := by field_simp [hp0.ne'] <;> ring
     _ ≤ _ := by linarith
 
-private theorem log_10000_le {z : ℝ} (hz : 10000 ≤ z) : 9 ≤ Real.log z := by
+theorem log_10000_le {z : ℝ} (hz : 10000 ≤ z) : 9 ≤ Real.log z := by
   have h := Real.log_le_log (by norm_num : (0 : ℝ) < 10000) hz
   rw [show (10000 : ℝ) = (2 * 5)^4 by norm_num, Real.log_pow,
     Real.log_mul (by norm_num) (by norm_num)] at h

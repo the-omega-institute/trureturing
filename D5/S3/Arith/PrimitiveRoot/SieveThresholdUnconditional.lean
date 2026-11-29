@@ -117,12 +117,8 @@ private theorem exists_prime_primitiveRoot_of_covering (p : ℕ) [Fact p.Prime]
     exact (hcover q hq hd).imp (fun h => Nat.dvd_gcd h hd) id
   have hU : sievePrimes p f T = sievePrimes p e T := by
     ext t
-    simp only [sievePrimes, Finset.mem_filter]
-    constructor
-    · rintro ⟨ht, hprime, hd, hn⟩
-      exact ⟨ht, hprime, hd, fun h => hn (Nat.dvd_gcd h hd)⟩
-    · rintro ⟨ht, hprime, hd, hn⟩
-      exact ⟨ht, hprime, hd, fun h => hn (h.trans (Nat.gcd_dvd_left _ _))⟩
+    simp only [sievePrimes, Finset.mem_filter, f, Nat.dvd_gcd_iff]
+    tauto
   apply (exists_prime_primitiveRoot_of_smoothed_signed p f T
     M hf hcoverf ?_ ?_).2
   · intro χ hχ hord

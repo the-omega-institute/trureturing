@@ -185,26 +185,6 @@ theorem first_moment {s : ℂ} (hs : 1 < s.re) :
     neg_neg, a, show 1 - s = -(s - 1) by ring,
     neg_sq] using h
 
-private theorem U_weighted_split (s : ℂ) (y : ℝ) :
-    Complex.exp (-s * y) * (U (Real.exp y) : ℂ) =
-      Complex.exp (-s * y) * (mangoldtPart (Real.exp y) : ℂ) -
-        (y : ℂ) * Complex.exp ((1 - s) * y) +
-          ((1 + Real.eulerMascheroniConstant : ℝ) : ℂ) * Complex.exp ((1 - s) * y) := by
-  rw [U_eq_complete_ramps (Real.exp_nonneg y), Real.log_exp]
-  simp only [Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_mul,
-    Complex.ofReal_exp]
-  have he : Complex.exp (-s * y) * Complex.exp (y : ℂ) =
-      Complex.exp ((1 - s) * y) := by
-    rw [← Complex.exp_add]
-    congr 1
-    ring
-  calc
-    _ = Complex.exp (-s * y) * (mangoldtPart (Real.exp y) : ℂ) -
-        (y : ℂ) * (Complex.exp (-s * y) * Complex.exp (y : ℂ)) +
-          ((1 + Real.eulerMascheroniConstant : ℝ) : ℂ) *
-            (Complex.exp (-s * y) * Complex.exp (y : ℂ)) := by push_cast; ring
-    _ = _ := by rw [he]; push_cast; rfl
-
 private theorem complete_integrable {s : ℂ} (hs : 1 < s.re) :
     IntegrableOn (fun y : ℝ => Complex.exp (-s * y) *
       (U (Real.exp y) : ℂ)) (Ioi 0) := by
