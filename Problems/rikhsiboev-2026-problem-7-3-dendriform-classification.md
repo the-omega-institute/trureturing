@@ -17,7 +17,7 @@ In *Classification problems for diassociative and dendriform algebras: a survey*
 > Check the classifications of two-dimensional dendriform algebras over fields of characteristic 2 and 3 [72] in the light of Remark 5.2, for example by computer algebra.
 
 Reference [72] is I. S. Rakhimov and U. Bekbaev, *Two-dimensional Dendriform Algebra Structures over Any Base Field*, *Malaysian Journal of Mathematical Sciences* 19(3), 891–920 (2025), DOI 10.47836/mjms.19.3.07, Library key `rakhimovbekbaev2025dendriform`. Definition 2.1 is on pp. 893–894, Theorem 3.3 on pp. 916–917 and Theorem 3.4 on pp. 917–918.
-[Versioned question](https://arxiv.org/pdf/2611.19249v2#page=10) · [Survey source note](../Library/Dendriform/rikhsiboev2026dendriformsurvey.md) · [Journal PDF](https://mjms.upm.edu.my/fullpaper/2025-September-19-3/Rakhimov%2C%20I.%20S.-891-920.pdf) · [Journal source note](../Library/Dendriform/rakhimovbekbaev2025dendriform.md) · [Preregistration](https://github.com/the-omega-institute/trureturing/issues/35891)
+[Versioned question](https://arxiv.org/pdf/2611.19249v2#page=10) · [Survey source note](../Library/Certificates/rikhsiboev2026dendriformsurvey.md) · [Journal PDF](https://mjms.upm.edu.my/fullpaper/2025-September-19-3/Rakhimov%2C%20I.%20S.-891-920.pdf) · [Journal source note](../Library/Certificates/rakhimovbekbaev2025dendriform.md) · [Preregistration](https://github.com/the-omega-institute/trureturing/issues/35891)
 
 ## Motivation
 

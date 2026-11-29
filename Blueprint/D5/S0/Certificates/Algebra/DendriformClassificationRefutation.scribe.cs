@@ -9,9 +9,9 @@ internal sealed class DendriformClassificationRefutationDocument : IScribeDocume
 {
     private const string Prefix = "D5/S0/Certificates/Algebra/DendriformClassificationRefutation.";
     private static readonly LibraryNoteRef Journal =
-        LibraryNoteRef.Create("D5/L/Dendriform/rakhimovbekbaev2025dendriform");
+        LibraryNoteRef.Create("D5/L/Certificates/rakhimovbekbaev2025dendriform");
     private static readonly LibraryNoteRef Survey =
-        LibraryNoteRef.Create("D5/L/Dendriform/rikhsiboev2026dendriformsurvey");
+        LibraryNoteRef.Create("D5/L/Certificates/rikhsiboev2026dendriformsurvey");
 
     private static readonly Formula FieldCarrier = F.Id("F");
 
