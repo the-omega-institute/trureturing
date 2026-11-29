@@ -14,12 +14,13 @@ internal sealed class MollifiedMomentDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Fix a primitive character ψ of conductor f and a compact subset of "
-                        + "Re s ≥ 1/2 + a, with 0 < a ≤ 1/8. The primes d in (X, 2X] "
-                        + "that are 7 modulo 8 and coprime to f index twists χ_d of fixed parity. "
+                        "Fix a primitive character ψ of conductor f, a parity j ∈ {0, 1} with "
+                        + "ψ(−1) = −(−1)^j, and a compact subset K of Re s ≥ 1/2 + a, "
+                        + "with 0 < a ≤ 1/8. The primes d in (X, 2X] that are 7 modulo 8 "
+                        + "and coprime to f index the twists χ_d. "
                         + "The mollifier uses μ(m)χ_d(m)m^(−s) through U = ⌊X^(a/3)⌋. "
-                        + "The sum of |L(s, χ_d)M_d(s) − 1|² divided by X is at most "
-                        + "C X^(−a²/2) uniformly on the compact set.")),
+                        + "There is a single C > 0 such that for all integers X ≥ 2 and all s ∈ K, "
+                        + "the sum of |L(s, χ_d)M_d(s) − 1|² divided by X is at most C X^(−a²/2).")),
                     Paragraph(Text(
                         "Split the theta Mellin integral at 1/√(2fX), and truncate the retained "
                         + "Gaussian series through N = ⌊X^(1/2+a/16)⌋. Regroup its product "
@@ -31,6 +32,12 @@ internal sealed class MollifiedMomentDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The dual theta moment, retained Gaussian truncation, and cancelled head "
                         + "are bounded in the unnormalized Mellin numerator. The compact positive "
-                        + "lower bound for the Gaussian Mellin factor gives the final normalization."))),
+                        + "lower bound for the Gaussian Mellin factor gives the final normalization. "
+                        + "[Source derivation](https://github.com/the-omega-institute/"
+                        + "trureturing-requests/issues/764#issuecomment-7253618614)")),
+                    Paragraph(Text(
+                        "At a fixed point s in the compact set, each twist with L(s, χ_d) = 0 "
+                        + "contributes one to the unnormalized sum. Thus at most C X^(1−a²/2) "
+                        + "twists in the block vanish at that point."))),
                 DescribeRole.Theorem))));
 }
