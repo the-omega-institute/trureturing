@@ -12,11 +12,8 @@ import D5.S3.Analytic.Oscillation.MontgomeryAlignmentLower
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import D5.S3.Analytic.Oscillation.MontgomeryCountUpper
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import OmegaBuild.Commands
 
 /-! Phase cancellation and Lorentz pair energy at the same shifted frequency. -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Analytic.Oscillation.MontgomeryShiftedAlignment
 
