@@ -232,6 +232,8 @@ For the disjoint pair 12 and 34, completing the top star on the opposite parity 
 
 If two opposite-colour pure fibres have a common transverse neighbour, transport their chosen banks there by their respective coordinate flips. The intersection is unavailable to either component at the opposite parity. Counting the two transported banks against sixteen slots shows that the two pure fibres and their mixed midpoint together lose at least three units of joint occupancy. With no pure interior, the entire configuration can lose at most five. If both colours have at least two pure fibres, the antipodal closed stars in the transverse four-cube force two vertex-disjoint paths of this form, a contradiction.
 
+At a pure interior, the two pure patterns outside its closed star contribute at most fifty-eight to the joint count. The joint count of the four pure neighbours is therefore at least one hundred forty minus the interior's own contribution. Their total occupancy is at most sixty-eight, so their opposite parity can receive at most the interior contribution minus four transverse incidences. The free-edge bound then caps the chosen occupancy at thirteen and the joint occupancy at thirty. Reversing each transverse edge matches the outgoing incidence at the chosen bank to the incoming incidence at its opposite bank. Summing this profile over the transverse patterns recovers the original edge count in that direction.
+
 **Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
