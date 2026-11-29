@@ -476,6 +476,127 @@ theorem packet_wigner_integral {m : ℕ} (a : Fin m → ℝ) (r : ℝ) :
     interference_integral]
   rfl
 
+private theorem crossWigner_product_integral (a b c d : ℝ) :
+    Integrable (fun z => wigner (crossKernel a b) z * wigner (crossKernel c d) z) ∧
+    (∫ z, wigner (crossKernel a b) z * wigner (crossKernel c d) z) =
+      ((Real.exp (-(a - d) ^ 2 / 4) * Real.exp (-(b - c) ^ 2 / 4) /
+        (2 * Real.pi) : ℝ) : ℂ) := by
+  let center := (a + b + c + d) / 4
+  let freq := b - a + (d - c)
+  let h (q : ℝ) : ℂ := Real.exp (-2 * (q - center) ^ 2)
+  let j (p : ℝ) : ℂ := Complex.exp (Complex.I * (freq : ℂ) * p) *
+    (Real.exp (-2 * p ^ 2) : ℂ)
+  let C : ℂ := (Real.pi⁻¹ ^ 2 * Real.exp (-(a + b - c - d) ^ 2 / 8) : ℝ)
+  have hprod (z : ℝ × ℝ) :
+      wigner (crossKernel a b) z * wigner (crossKernel c d) z = C * h z.1 * j z.2 := by
+    rw [wigner_crossKernel, wigner_crossKernel]
+    have hq : -(z.1 - (a + b) / 2) ^ 2 - z.2 ^ 2 +
+        (-(z.1 - (c + d) / 2) ^ 2 - z.2 ^ 2) =
+        -(a + b - c - d) ^ 2 / 8 + (-2 * (z.1 - center) ^ 2 + -2 * z.2 ^ 2) := by
+      dsimp [center]
+      ring
+    have hp : -Complex.I * (z.2 : ℂ) * ((a - b : ℝ) : ℂ) +
+        -Complex.I * (z.2 : ℂ) * ((c - d : ℝ) : ℂ) =
+        Complex.I * (freq : ℂ) * z.2 := by
+      dsimp [freq]
+      push_cast
+      ring
+    simp only [C, h, j, Complex.ofReal_mul, Complex.ofReal_pow]
+    calc
+      _ = ((Real.pi⁻¹) ^ 2 * Real.exp (-(z.1 - (a + b) / 2) ^ 2 - z.2 ^ 2 +
+          (-(z.1 - (c + d) / 2) ^ 2 - z.2 ^ 2)) : ℝ) *
+          Complex.exp (-Complex.I * (z.2 : ℂ) * ((a - b : ℝ) : ℂ) +
+            -Complex.I * (z.2 : ℂ) * ((c - d : ℝ) : ℂ)) := by
+        simp only [Real.exp_add, Complex.exp_add, Complex.ofReal_mul, Complex.ofReal_pow]
+        ring
+      _ = _ := by
+        simp only [hq, hp, Real.exp_add, Complex.ofReal_mul, Complex.ofReal_pow]
+        ring
+  have HB : (0 : ℝ) < 2 := by norm_num
+  have hh : Integrable h := by
+    apply Integrable.ofReal
+    simp only [sub_eq_add_neg]
+    exact (integrable_exp_neg_mul_sq HB).comp_add_right (-center)
+  have hj : Integrable j := by
+    refine (integrable_exp_neg_mul_sq HB).mono' (by unfold j; fun_prop) ?_
+    filter_upwards with p
+    have he : Complex.I * (freq : ℂ) * (p : ℂ) = ((freq * p : ℝ) : ℂ) * Complex.I := by
+      push_cast
+      ring
+    unfold j
+    rw [he, norm_mul, Complex.norm_exp_ofReal_mul_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (Real.exp_pos _)]
+  simp_rw [hprod]
+  constructor
+  · rw [Measure.volume_eq_prod ℝ ℝ]
+    exact (hh.const_mul _).mul_prod hj
+  · rw [Measure.volume_eq_prod ℝ ℝ, integral_prod_mul (fun q => C * h q) j, integral_const_mul]
+    have hei := integral_add_right_eq_self (μ := volume)
+      (fun q : ℝ => (Real.exp (-2 * q ^ 2) : ℂ)) (-center)
+    change (∫ q, (Real.exp (-2 * (q + -center) ^ 2) : ℂ)) = _ at hei
+    simp only [← sub_eq_add_neg] at hei
+    rw [show (∫ q, h q) = _ from hei, integral_complex_ofReal, integral_gaussian]
+    rw [show (∫ p, j p) = _ from gaussian_fourier HB freq]
+    have hsq : Real.sqrt (Real.pi / 2) * Real.sqrt (Real.pi / 2) = Real.pi / 2 := by
+      rw [← sq, Real.sq_sqrt (by positivity)]
+    have hex : -(a + b - c - d) ^ 2 / 8 + -freq ^ 2 / (4 * 2) =
+        -(a - d) ^ 2 / 4 + -(b - c) ^ 2 / 4 := by
+      dsimp [freq]
+      ring
+    unfold C
+    norm_cast
+    calc
+      _ = Real.pi⁻¹ ^ 2 * (Real.sqrt (Real.pi / 2) * Real.sqrt (Real.pi / 2)) *
+          Real.exp (-(a + b - c - d) ^ 2 / 8 + -freq ^ 2 / (4 * 2)) := by
+        rw [Real.exp_add]
+        ring_nf
+      _ = _ := by
+        rw [hsq, hex, Real.exp_add]
+        field_simp
+
+/-- The packet Wigner square integral uses the purity constant of the source convention. -/
+theorem packet_wigner_square_integral {m : ℕ} (a : Fin m → ℝ) (r : ℝ) :
+    (∫ z, ((wigner (pureKernel (packetSum a r)) z).re) ^ 2) =
+      ‖packetSumVector a r‖ ^ 4 / (2 * Real.pi) := by
+  classical
+  let W (i j : Fin m) (z : ℝ × ℝ) := wigner (crossKernel (a i) (a j)) z
+  let G (i j : Fin m) : ℝ := Real.exp (-(a i - a j) ^ 2 / 4)
+  have hW (z : ℝ × ℝ) :
+      (((wigner (pureKernel (packetSum a r)) z).re ^ 2 : ℝ) : ℂ) =
+        (r : ℂ) ^ 4 * ∑ i, ∑ j, ∑ k, ∑ l, W i j z * W k l z := by
+    unfold packetSum
+    rw [Complex.ofReal_pow, wigner_packet_sum_real a r z, wigner_packet_sum]
+    rw [mul_pow, ← pow_mul, show (2 : ℕ) * 2 = 4 by decide]
+    congr 1
+    rw [pow_two (∑ i, ∑ j, W i j z)]
+    simp_rw [Finset.sum_mul]
+    simp_rw [Finset.mul_sum]
+  apply Complex.ofReal_injective
+  rw [← integral_complex_ofReal]
+  simp_rw [hW]
+  have hi (i j k l : Fin m) : Integrable (fun z => W i j z * W k l z) :=
+    (crossWigner_product_integral (a i) (a j) (a k) (a l)).1
+  rw [integral_const_mul, integral_finsetSum _ (fun i _ =>
+    integrable_finsetSum _ fun j _ => integrable_finsetSum _ fun k _ =>
+      integrable_finsetSum _ fun l _ => hi i j k l)]
+  simp_rw [integral_finsetSum Finset.univ (fun j _ =>
+    integrable_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ => hi _ j k l),
+    integral_finsetSum Finset.univ (fun k _ => integrable_finsetSum _ fun l _ => hi _ _ k l),
+    integral_finsetSum Finset.univ (fun l _ => hi _ _ _ l)]
+  have heft (i j k l : Fin m) :
+      (∫ z, W i j z * W k l z) = ((G i l * G j k / (2 * Real.pi) : ℝ) : ℂ) :=
+    (crossWigner_product_integral (a i) (a j) (a k) (a l)).2
+  simp_rw [heft, ← Complex.ofReal_sum, ← Complex.ofReal_pow, ← Complex.ofReal_mul]
+  apply congrArg Complex.ofReal
+  have hsum : (∑ i, ∑ j, ∑ k, ∑ l, G i l * G j k / (2 * Real.pi)) =
+      (∑ i, ∑ j, G i j) ^ 2 / (2 * Real.pi) := by
+    simp only [← Finset.sum_div, ← Finset.sum_mul, ← Finset.mul_sum, ← pow_two]
+  rw [hsum, show ‖packetSumVector a r‖ ^ 4 = (‖packetSumVector a r‖ ^ 2) ^ 2 by ring,
+    norm_sq_packetSumVector, mul_pow]
+  change r ^ 4 * (overlapSum a ^ 2 / (2 * Real.pi)) =
+    (r ^ 2) ^ 2 * overlapSum a ^ 2 / (2 * Real.pi)
+  ring
+
 private theorem interference_schwartz (c d : ℝ) :
     ∃ f : 𝓢(ℝ × ℝ, ℝ), ∀ z, f z = interference c d z := by
   let V := WithLp 2 (ℝ × ℝ)
