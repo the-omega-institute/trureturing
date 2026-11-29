@@ -136,9 +136,11 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
             add("compile", "hosted", n, sources["strict"][n], deps, select_backend=True)
 
     basis = {n for n in members if family(n) in bases}
-    for n in sorted(set(report_modules) | basis):
+    project = set(report_modules)
+    for n in sorted(project | basis):
         basis_only = n in basis
-        ports = {n} if basis_only else basis.intersection(reachable(strict, [n]))
+        imports = {n} if basis_only else reachable(strict, [n])
+        ports = basis & imports
         comparisons = ["strict"] if n not in mixed else []
         if n in hosted_closure and not basis_only:
             comparisons.append("hosted")
@@ -152,7 +154,7 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
             if family(n) != "OmegaMath":
                 deps.add(("compile", "hosted", n))
         add("audit", "both", n, sources["product"][n], deps, basis_only=basis_only,
-            basis=sorted(ports), comparisons=comparisons)
+            basis=sorted(ports), owners=sorted(project & imports), comparisons=comparisons)
 
     for key, deps in parents.items():
         units[key]["deps"] = sorted(ids[d] for d in deps)

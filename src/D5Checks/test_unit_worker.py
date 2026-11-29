@@ -183,10 +183,10 @@ class WorkerTests(unittest.TestCase):
 
         def compare(search, ref, clients, basis, env, *, report, hosted, executable):
             self.assertEqual(executable, instance.audit_executable)
-            self.assertEqual(clients, [name])
+            self.assertEqual(clients, ["D5.Dependency", name])
             self.assertEqual(basis, ["OmegaInit.Core"])
-            worker.put_json(report, {"declarations": [row]})
-        unit = {"module":name, "basis":["OmegaInit.Core"], "comparisons":["strict","hosted"]}
+            worker.put_json(report, {"declarations": [row, {"module": "D5.Dependency", "name": "helper"}]})
+        unit = {"module":name, "owners":["D5.Dependency", name], "basis":["OmegaInit.Core"], "comparisons":["strict","hosted"]}
         with patch.object(worker.portable, "build_audit", side_effect=AssertionError("unexpected relink")), \
              patch.object(worker.portable, "compare_consumers", side_effect=compare) as audit, \
              patch.object(worker.portable, "backend_plan", return_value={"mathlibOnly": {}, "declarations": []}), \

@@ -258,6 +258,9 @@ class DagTests(unittest.TestCase):
             audit = units[by["audit", "both", "Reg.B"]]
             self.assertIn(by["tool", "product", "OmegaChecks.Audit"], audit["deps"])
             self.assertEqual(audit["comparisons"], ["hosted"])
+            self.assertEqual(audit["owners"], ["D5.A", "D5.Leaf", "D5.Parent", "Reg.B"])
+            self.assertEqual(units[by["audit", "both", "D5.Leaf"]]["owners"], ["D5.Leaf"])
+            self.assertEqual(units[by["audit", "both", "OmegaInit.A"]]["owners"], [])
             self.assertEqual(units[by["audit", "both", "D5.A"]]["comparisons"], ["strict", "hosted"])
             self.assertTrue(units[by["audit", "both", "OmegaInit.A"]]["basis_only"])
             self.assertIn(by["compile", "hosted", "Reg.B"], audit["deps"])
