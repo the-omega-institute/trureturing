@@ -24,6 +24,7 @@ theorem certificate : ∀ p (d : Fin 3), Valid p d.val →
       Valid (![0, a, b, c, e, f] : Row) d.val →
       terminal (cl (![0, a, b, c, e, f] : Row) d.val) =
         (if d.val = 0 then 1 else 0) := by
+    simp only [Valid, horizontal_eq_sum_adjacent]
     intro a
     fin_cases a <;> decide +kernel
   intro p d hp

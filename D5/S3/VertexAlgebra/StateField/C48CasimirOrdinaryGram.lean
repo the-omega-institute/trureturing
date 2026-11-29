@@ -32,7 +32,7 @@ open C48CasimirVacuumProjection (primary_commutator translation_mode_of_conforma
   vacuumLevel_nondegenerate_below_twelve vacuum_mode_mem_descendantLevel
   vacuumProjectionTwelve vacuumCoeffTwelve vacuumWordTwelve word_twelve_valid word_twelve_weight)
 open C48VacuumWard (descendantLevel wardFactor vacuumGram vacuumWord
-  vacuum_mode_apply)
+  vacuum_mode_apply primaryEigenvalueAt vacuumWord_zero_mode_on_primary_at)
 open BorcherdsPermutations (modesOfStateField)
 open C48CrossingCoefficients (crossingDropWeight signed_choose_negative)
 open StateFieldResidueReconstruction (integerBinomial epsilon)
@@ -51,70 +51,6 @@ local notation "μ" => modesOfStateField F.stateField
 variable (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form)
   (gradeOne : G.grade 1 = ⊥) (iP : P →ₗ[ℂ] V)
   (primaryRange : LinearMap.range iP = (primary G ω form).map (G.grade 3).subtype)
-
-/-- Here `h - 1` is the mode on the seed, so `h` includes any shift
-between the weights of the two highest-weight vectors. -/
-private theorem descendant_zero_mode_pair {u x y : V} {p : ℂ} (h k : ℤ) (hk : 0 < k)
-    (translate : F.translation = μ 0 ω)
-    (virAdj : ∀ (j : ℤ) (v w : V), form (μ (1 - j) ω v) w = form v (μ (j + 1) ω w))
-    (weightX : μ 1 ω x = p • x)
-    (highestX : ∀ j > (0 : ℤ), μ (j + 1) ω x = 0)
-    (highestY : ∀ j > (0 : ℤ), μ (j + 1) ω y = 0) :
-    form (μ (h + k - 1) (μ (1 - k) ω u) x) y =
-      (-epsilon (1 - k) * ((h : ℂ) + p * ((k : ℂ) - 1))) *
-        form (μ (h - 1) u x) y := by
-  let t (i : ℕ) := ((-1 : ℂ) ^ i * integerBinomial (1 - k) i) •
-    (μ (1 - k - i) ω (μ (h + k - 1 + i) u x) -
-      epsilon (1 - k) • μ (h - i) u (μ i ω x))
-  have finite : Function.HasFiniteSupport t := by
-    have raw := F.borcherds ω u x 0 (h + k - 1) (1 - k)
-    have fin := raw.2.1.sub raw.2.2.1
-    change Function.HasFiniteSupport (fun i : ℕ =>
-      ((-1 : ℂ)^i * integerBinomial (1 - k) i) •
-        μ (0 + (1 - k) - i) ω (μ (h + k - 1 + i) u x) -
-      ((-1 : ℂ)^i * integerBinomial (1 - k) i) •
-        (epsilon (1 - k) • μ (h + k - 1 + (1 - k) - i) u (μ (0 + i) ω x))) at fin
-    simpa only [← smul_sub, zero_add, show h + k - 1 + (1 - k) = h by omega, t] using fin
-  have step := C48VacuumWard.borcherds_iterate_zero (F := F) ω u x (h + k - 1) (1 - k)
-  change μ (h + k - 1) (μ (1 - k) ω u) x = _ at step
-  rw [show h + k - 1 + (1 - k) = h by omega] at step
-  change μ (h + k - 1) (μ (1 - k) ω u) x = ∑ᶠ i, t i at step
-  have pair (i : ℕ) : form (t i) y =
-      ((-1 : ℂ)^i * integerBinomial (1 - k) i) *
-        (-epsilon (1 - k) * form (μ (h - i) u (μ i ω x)) y) := by
-    have killed : form (μ (1 - k - i) ω (μ (h + k - 1 + i) u x)) y = 0 := by
-      rw [show (1 - k - (i : ℤ)) = 1 - (k + i) by omega, virAdj,
-        highestY (k + i) (by omega), map_zero]
-    simp [t, killed, smul_eq_mul, mul_neg]
-  have move : form (μ h u (μ 0 ω x)) y = (h : ℂ) * form (μ (h - 1) u x) y := by
-    have cov := congrArg (fun A : Module.End ℂ V => A x) (F.covariance u h)
-    change F.translation (μ h u x) - μ h u (F.translation x) =
-      -(h : ℂ) • μ (h - 1) u x at cov
-    rw [translate] at cov
-    have hp := congrArg (fun v : V => form v y) cov
-    rw [form.map_sub₂, show (0 : ℤ) = 1 - 1 by decide, virAdj 1,
-      highestY 1 (by decide), map_zero, zero_sub, form.map_smul₂, smul_eq_mul] at hp
-    norm_num only [Int.reduceSub] at hp
-    linear_combination -hp
-  have readWeight : form (μ (h - 1) u (μ 1 ω x)) y =
-      p * form (μ (h - 1) u x) y := by
-    rw [weightX, map_smul, form.map_smul₂, smul_eq_mul]
-  rw [step]
-  change (form.flip y) (∑ᶠ i, t i) = _
-  rw [map_finsum _ finite]
-  change (∑ᶠ i, form (t i) y) = _
-  rw [finsum_eq_sum_of_support_subset (s := Finset.range 2)]
-  · simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add, pair,
-      Nat.cast_zero, Nat.cast_one, sub_zero, pow_zero, pow_one, integerBinomial,
-      Ring.choose_zero_right, Ring.choose_one_right, Int.cast_one, mul_one, one_mul,
-      move, readWeight]
-    push_cast
-    ring
-  · intro i hi
-    refine Finset.mem_range.mpr (Nat.lt_of_not_ge fun hs => hi ?_)
-    change form (t i) y = 0
-    rw [pair, show (i : ℤ) = ((i : ℤ) - 1) + 1 by omega,
-      highestX ((i : ℤ) - 1) (by omega), map_zero, form.map_zero₂, mul_zero, mul_zero]
 
 private def crossingVacuumWords (j : Fin 12) : List (ℚ × List ℤ) :=
   match j.val with
@@ -270,37 +206,15 @@ private theorem crossing_casimir_projection (j : Fin 12)
   have zero : (⟨d, hd⟩ : W) = 0 := ndeg.2 _ (fun y => LinearMap.mem_ker.mp (orth y.property))
   exact sub_eq_zero.mp (congrArg Subtype.val zero)
 
-private def crossingWordScalar (p : ℂ) : List ℤ → ℂ
-  | [] => 1
-  | r :: rs => (if r % 2 = 0 then 1 else -1) *
-      ((rs.sum : ℂ) + p * ((r : ℂ) - 1)) * crossingWordScalar p rs
-
-include translate virAdj in
+include vir translate in
 private theorem crossing_vacuum_word_pair (p : ℂ) {x y : V}
     (weight : μ 1 ω x = p • x)
     (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
-    (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0)
     (rs : List ℤ) (valid : ∀ r ∈ rs, 1 < r) :
     form (μ (rs.sum - 1) (vacuumWord F ω rs) x) y =
-      crossingWordScalar p rs * form x y := by
-  induction rs with
-  | nil =>
-    simp only [List.sum_nil, zero_sub, vacuumWord, crossingWordScalar, one_mul]
-    simp [vacuum_mode_apply]
-  | cons r rs ih =>
-    have sign : -epsilon (1 - r) = (if r % 2 = 0 then 1 else -1 : ℂ) := by
-      rw [epsilon, neg_one_zpow_eq_ite]
-      by_cases even : r % 2 = 0
-      · have odd : ¬ Even (1 - r) := by rw [Int.even_iff]; omega
-        simp [even, odd]
-      · have even' : Even (1 - r) := by rw [Int.even_iff]; omega
-        simp [even, even']
-    have rpos : 0 < r := lt_trans (by decide) (valid r (by simp))
-    rw [List.sum_cons, vacuumWord,
-      show r + rs.sum - 1 = rs.sum + r - 1 by omega,
-      descendant_zero_mode_pair rs.sum r rpos translate virAdj weight hx hy,
-      sign, ih (fun t ht => valid t (by simp [ht])), crossingWordScalar]
-    ring
+      primaryEigenvalueAt p rs * form x y := by
+  rw [vacuumWord_zero_mode_on_primary_at vir translate hx weight rs valid,
+    form.map_smul₂, smul_eq_mul]
 
 /-- Scalar by which the ordinary weight-`j` vacuum Casimir pairs on
 primaries of external weight `p`, for `0 ≤ j ≤ 8`. -/
@@ -328,17 +242,16 @@ private def crossingVacuumScalarBelowTwelve (p : ℂ) (j : Fin 12) : ℂ :=
 
 private theorem crossing_vacuum_scalar (p : ℂ) (j : Fin 12) :
     ((crossingVacuumWords j).map (fun (a, rs) =>
-      (a : ℂ) * crossingWordScalar p rs)).sum = crossingVacuumScalarBelowTwelve p j := by
+      (a : ℂ) * primaryEigenvalueAt p rs)).sum = crossingVacuumScalarBelowTwelve p j := by
   fin_cases j <;>
     norm_num [crossingVacuumWords, crossingVacuumScalarBelowTwelve, crossingVacuumScalarThroughTen,
-      crossingVacuumScalar, crossingWordScalar] <;> ring
+      crossingVacuumScalar, primaryEigenvalueAt] <;> ring
 
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
 private theorem crossing_vacuum_casimir_pair_of_mem (j : Fin 12)
     (mem : casimir F j.val iP b hs ∈ descendantLevel F ω F.vacuum j.val)
     (p : ℂ) {x y : V} (weight : μ 1 ω x = p • x)
-    (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
-    (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0) :
+    (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0) :
     form (μ ((j.val : ℤ) - 1) (casimir F j.val iP b hs) x) y =
       crossingVacuumScalarBelowTwelve p j * form x y := by
   rw [crossing_casimir_projection vir grades gradeOne iP primaryRange b hs dim translate
@@ -352,8 +265,23 @@ private theorem crossing_vacuum_casimir_pair_of_mem (j : Fin 12)
   obtain ⟨sum, valid⟩ := crossing_vacuum_word_spec j term hm
   change form (μ ((j.val : ℤ) - 1) ((term.1 : ℂ) • vacuumWord F ω term.2) x) y = _
   rw [map_smul, LinearMap.smul_apply, form.map_smul₂, ← sum,
-    crossing_vacuum_word_pair translate virAdj p weight hx hy _ valid]
+    crossing_vacuum_word_pair vir translate p weight hx _ valid]
   exact (mul_assoc _ _ _).symm
+
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
+private theorem crossing_vacuum_casimir_pair_of_eight (j : Fin 9)
+    (eight : casimir F 8 iP b hs ∈ descendantLevel F ω F.vacuum 8)
+    (p : ℂ) {x y : V} (weight : μ 1 ω x = p • x)
+    (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0) :
+    form (μ ((j.val : ℤ) - 1) (casimir F j.val iP b hs) x) y =
+      crossingVacuumScalar p j * form x y := by
+  have mem := crossing_casimirs_vacuum vir grades gradeOne iP primaryRange b hs translate
+    weightThree 8 eight j.val (by have := j.isLt; omega)
+  have read := crossing_vacuum_casimir_pair_of_mem vir grades gradeOne iP primaryRange b hs dim
+    translate weightThree pairing virAdj adjP ⟨j.val, by have := j.isLt; omega⟩ mem p
+    (y := y) weight hx
+  simpa only [crossingVacuumScalarBelowTwelve, dite_eq_left (show j.val < 11 by omega),
+    crossingVacuumScalarThroughTen, dite_eq_left j.isLt, Fin.eta] using read
 
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
 /-- The weight-eight vacuum membership determines all nine ordinary Casimir
@@ -364,13 +292,9 @@ theorem crossing_vacuum_casimir_pair (j : Fin 9)
     (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
     (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0) :
     form (μ ((j.val : ℤ) - 1) (casimir F j.val iP b hs) x) y =
-      crossingVacuumScalar p j * form x y := by
-  have mem := crossing_casimirs_vacuum vir grades gradeOne iP primaryRange b hs translate
-    weightThree 8 eight j.val (by have := j.isLt; omega)
-  have read := crossing_vacuum_casimir_pair_of_mem vir grades gradeOne iP primaryRange b hs dim
-    translate weightThree pairing virAdj adjP ⟨j.val, by have := j.isLt; omega⟩ mem p weight hx hy
-  simpa only [crossingVacuumScalarBelowTwelve, dite_eq_left (show j.val < 11 by omega),
-    crossingVacuumScalarThroughTen, dite_eq_left j.isLt, Fin.eta] using read
+      crossingVacuumScalar p j * form x y :=
+  crossing_vacuum_casimir_pair_of_eight vir grades gradeOne iP primaryRange b hs dim
+    translate weightThree pairing virAdj adjP j eight p weight hx
 
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
 /-- Weight-ten vacuum membership determines the ordinary Casimir pairings
@@ -385,21 +309,20 @@ theorem crossing_vacuum_casimir_pair_through_ten (j : Fin 11)
   have read := crossing_vacuum_casimir_pair_of_mem vir grades gradeOne iP primaryRange b hs dim
     translate weightThree pairing virAdj adjP ⟨j.val, by omega⟩
     (crossing_casimirs_vacuum vir grades gradeOne iP primaryRange b hs translate
-      weightThree 10 ten j.val (by have := j.isLt; omega)) p weight hx hy
+      weightThree 10 ten j.val (by have := j.isLt; omega)) p (y := y) weight hx
   simpa only [crossingVacuumScalarBelowTwelve, dite_eq_left j.isLt, Fin.eta] using read
 
 set_option maxHeartbeats 800000 in
-include translate virAdj in
+include vir translate in
 private theorem crossing_vacuum_projection_twelve_pair_three {x y : V}
     (weight : μ 1 ω x = (3 : ℂ) • x)
-    (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
-    (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0) :
+    (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0) :
     form (μ 11 (vacuumProjectionTwelve F ω) x) y =
       (-40843492945609445 / 1330507376 : ℂ) * form x y := by
   have coordinate :
-      (∑ i : Fin 21, (vacuumCoeffTwelve i : ℂ) * crossingWordScalar 3 (vacuumWordTwelve i)) =
+      (∑ i : Fin 21, (vacuumCoeffTwelve i : ℂ) * primaryEigenvalueAt 3 (vacuumWordTwelve i)) =
         (-40843492945609445 / 1330507376 : ℂ) := by
-    norm_num [Fin.sum_univ_succ, vacuumCoeffTwelve, vacuumWordTwelve, crossingWordScalar]
+    norm_num [Fin.sum_univ_succ, vacuumCoeffTwelve, vacuumWordTwelve, primaryEigenvalueAt]
   rw [vacuumProjectionTwelve, ← coordinate]
   let eval := (form.flip y).comp ((μ 11).flip x)
   change eval _ = _
@@ -409,7 +332,7 @@ private theorem crossing_vacuum_projection_twelve_pair_three {x y : V}
   change form (μ 11 ((vacuumCoeffTwelve i : ℂ) • vacuumWord F ω (vacuumWordTwelve i)) x) y = _
   rw [map_smul, LinearMap.smul_apply, form.map_smul₂, smul_eq_mul,
     show (11 : ℤ) = (vacuumWordTwelve i).sum - 1 by rw [word_twelve_weight]; decide,
-    crossing_vacuum_word_pair translate virAdj 3 weight hx hy _ (word_twelve_valid i), mul_assoc]
+    crossing_vacuum_word_pair vir translate 3 weight hx _ (word_twelve_valid i), mul_assoc]
 
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
 /-- At external weight three, the vacuum projection and the six lower
@@ -426,7 +349,7 @@ theorem sixth_vacuum_moment_pair_three
   have row (j : Fin 12) := crossing_vacuum_casimir_pair_of_mem vir grades gradeOne
     iP primaryRange b hs dim translate weightThree pairing virAdj adjP j
     (crossing_casimirs_vacuum vir grades gradeOne iP primaryRange b hs translate
-      weightThree 11 eleven j.val (by omega)) 3 weight hx hy
+      weightThree 11 eleven j.val (by omega)) 3 (y := y) weight hx
   have r6 := row 6
   have r7 := row 7
   have r8 := row 8
@@ -435,7 +358,7 @@ theorem sixth_vacuum_moment_pair_three
   have r11 := row 11
   norm_num [Finset.sum_range_succ, Nat.choose] at r6 r7 r8 r9 r10 r11 ⊢
   rw [r6, r7, r8, r9, r10, r11,
-    crossing_vacuum_projection_twelve_pair_three translate virAdj weight hx hy]
+    crossing_vacuum_projection_twelve_pair_three vir translate weight hx]
   norm_num [crossingVacuumScalarBelowTwelve, crossingVacuumScalarThroughTen, crossingVacuumScalar]
   ring
 
@@ -708,12 +631,11 @@ theorem ordinary_crossing_gram (p h : ℕ) (hh : 4 ≤ h) (hp : h ≤ p) {x y : 
     show (p : ℤ) + 2 - ((p : ℤ) + 3 - (h : ℤ) - (j : ℤ)) = (h : ℤ) - 1 + j by omega]
 
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
-/-- The all-weight ordinary Gram on external primaries, expressed by the
-invariant pairing of the two lowering modes into each intermediate grade. -/
-theorem all_weight_ordinary_gram (p : ℕ) (hp : 4 ≤ p) {x y : V}
+/-- The fourth ordinary Gram pairs a highest-weight input in grade `p`
+with an arbitrary test vector. -/
+theorem all_weight_ordinary_gram_pair (p : ℕ) (hp : 4 ≤ p) {x y : V}
     (xGrade : x ∈ G.grade p) (weight : μ 1 ω x = (p : ℂ) • x)
     (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
-    (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0)
     (eight : casimir F 8 iP b hs ∈ descendantLevel F ω F.vacuum 8) :
     (∑ k ∈ Finset.Ico 3 p, ((p : ℂ) - (k : ℂ)) ^ 2 *
       ∑ a, form (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (s.dualBasis hs b a)) x)
@@ -738,8 +660,8 @@ theorem all_weight_ordinary_gram (p : ℕ) (hp : 4 ≤ p) {x y : V}
   have vacuum (j : Fin 9) :
       form (μ ((j.val : ℤ) - 1) (casimir F j.val iP b hs) x) y =
         crossingVacuumScalar (p : ℂ) j * form x y :=
-    crossing_vacuum_casimir_pair vir grades gradeOne iP primaryRange b hs dim translate
-      weightThree pairing virAdj adjP j eight p weight hx hy
+    crossing_vacuum_casimir_pair_of_eight vir grades gradeOne iP primaryRange b hs dim translate
+      weightThree pairing virAdj adjP j eight p weight hx
   have read4 := vacuum 4
   have read5 := vacuum 5
   have read6 := vacuum 6
@@ -756,6 +678,21 @@ theorem all_weight_ordinary_gram (p : ℕ) (hp : 4 ≤ p) {x y : V}
   refine Eq.trans (Finset.sum_congr rfl ?_) raw
   intro k hk
   rw [dropWeight k hk]
+
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The all-weight ordinary Gram on external primaries, expressed by the
+invariant pairing of the two lowering modes into each intermediate grade. -/
+theorem all_weight_ordinary_gram (p : ℕ) (hp : 4 ≤ p) {x y : V}
+    (xGrade : x ∈ G.grade p) (weight : μ 1 ω x = (p : ℂ) • x)
+    (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
+    (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0)
+    (eight : casimir F 8 iP b hs ∈ descendantLevel F ω F.vacuum 8) :
+    (∑ k ∈ Finset.Ico 3 p, ((p : ℂ) - (k : ℂ)) ^ 2 *
+      ∑ a, form (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (s.dualBasis hs b a)) x)
+        (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (b a)) y)) =
+      -fourthCrossingScalar (p : ℂ) * form x y :=
+  all_weight_ordinary_gram_pair vir grades gradeOne iP primaryRange b hs dim translate
+    weightThree pairing virAdj adjP p hp xGrade weight hx eight
 
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
 /-- A primary of grade `p` orthogonal to all ordinary products of the
@@ -798,6 +735,131 @@ theorem all_weight_lower_product_orthogonal_eq_zero
   exact (mul_eq_zero.mp gram.symm).resolve_left
     (neg_ne_zero.mpr (fourthCrossingScalar_ne_zero p hp))
 
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
+/-- Every subspace containing grades zero through three and closed under
+all ordinary conformal and primary modes contains the entire space. -/
+theorem ordinary_generation_of_low_grades
+    [∀ p : ℕ, FiniteDimensional ℂ (G.grade (p : ℤ))]
+    (nondegenerate : ∀ p : ℕ, (form.restrict (G.grade (p : ℤ))).Nondegenerate)
+    (weight : ∀ p : ℕ, ∀ x : G.grade (p : ℤ), μ 1 ω (x : V) = (p : ℂ) • (x : V))
+    (exhaustive : (⨆ p : ℤ, G.grade p) = ⊤)
+    (eight : casimir F 8 iP b hs ∈ descendantLevel F ω F.vacuum 8)
+    (U : Submodule ℂ V)
+    (low : ∀ p : ℕ, p ≤ 3 → G.grade (p : ℤ) ≤ U)
+    (conformalModes : ∀ (j : ℤ) (x : V), x ∈ U → μ j ω x ∈ U)
+    (primaryModes : ∀ (a : P) (j : ℤ) (x : V), x ∈ U → μ j (iP a) x ∈ U) :
+    U = ⊤ := by
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have contained (p : ℕ) : G.grade (p : ℤ) ≤ U := by
+    induction p using Nat.strong_induction_on with
+    | h p ih =>
+      by_cases hp : p ≤ 3
+      · exact low p hp
+      have hp4 : 4 ≤ p := by omega
+      intro v hv
+      let W := U.comap (G.grade (p : ℤ)).subtype
+      let B := form.restrict (G.grade (p : ℤ))
+      have Bsymm : B.IsSymm := ⟨fun x y => grades.symmetric.eq x y⟩
+      change (⟨v, hv⟩ : G.grade (p : ℤ)) ∈ W
+      rw [← B.orthogonal_orthogonal (nondegenerate p) Bsymm.isRefl W]
+      intro u hu
+      change form (u : V) v = 0
+      have orthogonal (z : V) (hz : z ∈ G.grade (p : ℤ)) (hzU : z ∈ U) :
+          form z (u : V) = 0 :=
+        hu ⟨z, hz⟩ hzU
+      have highest (r : ℤ) (hr : 0 < r) : μ (r + 1) ω (u : V) = 0 := by
+        have hmem : μ (r + 1) ω (u : V) ∈ G.grade ((p : ℤ) - r) := by
+          simpa only [show 2 + (p : ℤ) - (r + 1) - 1 = (p : ℤ) - r by omega]
+            using G.mode_mem homega u.property (r + 1)
+        by_cases hneg : (p : ℤ) - r < 0
+        · simpa only [G.negative _ hneg, Submodule.mem_bot] using hmem
+        let k := ((p : ℤ) - r).toNat
+        have hk : (k : ℤ) = (p : ℤ) - r := Int.toNat_of_nonneg (by omega)
+        let z : G.grade (k : ℤ) := ⟨μ (r + 1) ω (u : V), by rwa [hk]⟩
+        have hz : z = 0 := by
+          apply (nondegenerate k).2
+          intro w
+          change form (w : V) (μ (r + 1) ω (u : V)) = 0
+          rw [← virAdj r]
+          exact orthogonal _ (by
+            simpa only [show 2 + (k : ℤ) - (1 - r) - 1 = p by omega]
+              using G.mode_mem homega w.property (1 - r))
+            (conformalModes _ _ (ih k (by omega) w.property))
+        exact congrArg Subtype.val hz
+      have lowers (k : ℕ) (hk : k ∈ Finset.Ico 3 p) (a : P) :
+          μ ((p : ℤ) + 2 - (k : ℤ)) (iP a) (u : V) = 0 := by
+        have hkp := (Finset.mem_Ico.mp hk).2
+        have ha := primary_mem_grade_three iP primaryRange a
+        let z : G.grade (k : ℤ) :=
+          ⟨_, by
+            simpa only [show 3 + (p : ℤ) - ((p : ℤ) + 2 - (k : ℤ)) - 1 = k by omega]
+              using G.mode_mem ha u.property ((p : ℤ) + 2 - (k : ℤ))⟩
+        have hz : z = 0 := by
+          apply (nondegenerate k).2
+          intro w
+          change form (w : V) (μ ((p : ℤ) + 2 - (k : ℤ)) (iP a) (u : V)) = 0
+          have raised := orthogonal (μ ((k : ℤ) + 2 - (p : ℤ)) (iP a) (w : V)) (by
+            simpa only [show 3 + (k : ℤ) - ((k : ℤ) + 2 - (p : ℤ)) - 1 = p by omega]
+              using G.mode_mem ha w.property ((k : ℤ) + 2 - (p : ℤ)))
+            (primaryModes a _ _ (ih k hkp w.property))
+          rwa [adjP, show 4 - ((k : ℤ) + 2 - (p : ℤ)) = (p : ℤ) + 2 - (k : ℤ) by omega,
+            neg_eq_zero] at raised
+        exact congrArg Subtype.val hz
+      have gram := all_weight_ordinary_gram_pair vir grades gradeOne iP primaryRange b hs dim
+        translate weightThree pairing virAdj adjP p hp4 u.property (weight p u) highest eight
+        (y := v)
+      have zero : (∑ k ∈ Finset.Ico 3 p, ((p : ℂ) - (k : ℂ)) ^ 2 *
+          ∑ a, form (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (s.dualBasis hs b a)) (u : V))
+            (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (b a)) v)) = 0 := by
+        apply Finset.sum_eq_zero
+        intro k hk
+        rw [Finset.sum_eq_zero (fun a _ => by rw [lowers k hk, form.map_zero₂]), mul_zero]
+      rw [zero] at gram
+      exact (mul_eq_zero.mp gram.symm).resolve_left
+        (neg_ne_zero.mpr (fourthCrossingScalar_ne_zero p hp4))
+  apply top_unique
+  rw [← exhaustive]
+  apply iSup_le
+  intro p
+  by_cases hp : p < 0
+  · rw [G.negative _ hp]
+    exact bot_le
+  · simpa only [Int.toNat_of_nonneg (le_of_not_gt hp)] using contained p.toNat
+
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The vacuum, conformal state and grade-three primaries generate under
+all ordinary conformal and primary modes. -/
+theorem ordinary_generation_of_vacuum_conformal_primaries
+    [∀ p : ℕ, FiniteDimensional ℂ (G.grade (p : ℤ))]
+    (nondegenerate : ∀ p : ℕ, (form.restrict (G.grade (p : ℤ))).Nondegenerate)
+    (weight : ∀ p : ℕ, ∀ x : G.grade (p : ℤ), μ 1 ω (x : V) = (p : ℂ) • (x : V))
+    (exhaustive : (⨆ p : ℤ, G.grade p) = ⊤)
+    (eight : casimir F 8 iP b hs ∈ descendantLevel F ω F.vacuum 8)
+    (U : Submodule ℂ V)
+    (vacuum_mem : F.vacuum ∈ U) (conformal_mem : ω ∈ U)
+    (primary_le : LinearMap.range iP ≤ U)
+    (conformalModes : ∀ (j : ℤ) (x : V), x ∈ U → μ j ω x ∈ U)
+    (primaryModes : ∀ (a : P) (j : ℤ) (x : V), x ∈ U → μ j (iP a) x ∈ U) :
+    U = ⊤ := by
+  refine ordinary_generation_of_low_grades vir grades gradeOne iP primaryRange b hs dim
+    translate weightThree pairing virAdj adjP nondegenerate weight exhaustive eight U
+    ?_ conformalModes primaryModes
+  intro p hp
+  interval_cases p
+  · exact grades.vacuum_span ▸ (Submodule.span_singleton_le_iff_mem F.vacuum U).mpr vacuum_mem
+  · exact (gradeOne ▸ bot_le)
+  · exact grades.conformal_span ▸ (Submodule.span_singleton_le_iff_mem ω U).mpr conformal_mem
+  · intro x hx
+    obtain ⟨⟨a, c⟩, h⟩ := (C48PrimaryGradeThree.split vir grades).surjective ⟨x, hx⟩
+    have read := congrArg Subtype.val h
+    change ((a : G.grade 3) : V) + c • μ (-2) ω F.vacuum = x at read
+    rw [← read]
+    apply U.add_mem
+    · apply primary_le
+      rw [primaryRange]
+      exact Submodule.mem_map.mpr ⟨a, a.property, rfl⟩
+    · exact U.smul_mem c (conformalModes (-2) _ vacuum_mem)
+
 #print axioms vacuum_mode_apply
 #print axioms mode_two_conformal
 #print axioms primary_mem_grade_three
@@ -809,15 +871,20 @@ theorem all_weight_lower_product_orthogonal_eq_zero
 #print axioms ordinary_crossing_gram
 #print axioms fourthCrossingScalar
 #print axioms fourthCrossingScalar_ne_zero
+#print axioms all_weight_ordinary_gram_pair
 #print axioms all_weight_ordinary_gram
 #print axioms all_weight_lower_product_orthogonal_eq_zero
+#print axioms ordinary_generation_of_low_grades
+#print axioms ordinary_generation_of_vacuum_conformal_primaries
 
 run_cmd do
   for name in [``vacuum_mode_apply, ``mode_two_conformal, ``primary_mem_grade_three,
       ``finsum_range, ``crossingVacuumScalar, ``crossing_vacuum_casimir_pair,
       ``crossingVacuumScalarThroughTen, ``crossing_vacuum_casimir_pair_through_ten, ``ordinary_crossing_gram,
-      ``fourthCrossingScalar, ``fourthCrossingScalar_ne_zero, ``all_weight_ordinary_gram,
-      ``all_weight_lower_product_orthogonal_eq_zero] do
+      ``fourthCrossingScalar, ``fourthCrossingScalar_ne_zero, ``all_weight_ordinary_gram_pair,
+      ``all_weight_ordinary_gram, ``all_weight_lower_product_orthogonal_eq_zero,
+      ``ordinary_generation_of_low_grades,
+      ``ordinary_generation_of_vacuum_conformal_primaries] do
     let axioms ← Lean.collectAxioms name
     unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
       throwError "Unexpected axiom closure for {name}: {axioms}"
