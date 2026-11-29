@@ -20,7 +20,7 @@ Lean statement: `D5/S3/Quantum/Gauge/OpenBoxWilsonLoopAreaBound4D.rectangle_fill
 
 Every filling with the prescribed boundary of an R by T axis-aligned rectangle has at least R T plaquettes. Pairing the boundary with an in-plane link ray forces odd parity in each projected footprint cell. The fibers are disjoint, so each contributes a distinct plaquette. The canonical filling has the prescribed boundary and exactly R T plaquettes.
 
-The boundary condition is necessary. For a unit rectangle the zero chain has zero boundary and empty support, so it would violate 1 ≤ 0 if it were counted as a filling. Lean checks this discrepancy on the open box with widths (1, 1, 0, 0). When either side length is zero, coincident sides cancel and the canonical filling is the zero chain.
+The boundary condition is necessary. For a unit rectangle the zero chain has zero boundary and empty support, so it would violate 1 ≤ 0 if it were counted as a filling. Directly counting the boundary links gives this example on the open box with widths (1, 1, 0, 0). When either side length is zero, coincident sides cancel and the canonical filling is the zero chain.
 
 **Theorem 1.2 (Strong-coupling bound on the Wilson expectation).**
 
@@ -38,9 +38,9 @@ The normalized Wilson expectation divides the parity-inserted Boltzmann sum by t
 
 For every real β ≥ 0 the expectation is nonnegative and at most the sum of tanh(β)^|M| over all inclusion-minimal fillings M in the box. Choose a minimal subfilling of each filling and subtract it to obtain a disjoint closed complement. Addition recovers the original filling, and the weights multiply. Summing over all such pairs bounds the numerator by the product of the minimal and closed sums. The closed sum includes the empty surface and is at least one for nonnegative coupling. Every exponent |M| is at least R T independently of β.
 
-The restriction β ≥ 0 is necessary for uniform nonnegativity. The open box with widths (1, 1, 0, 0) has four vertices, four links and one plaquette. For its unit rectangle the empty chain is the unique closed surface and the single plaquette is the unique perimeter filling. The surface ratio is therefore tanh(β)/1 for all real β, negative for every β < 0 and equal to the minimal-filling upper bound for every β ≥ 0. Lean checks the counts and the ratio on this box.
+The restriction β ≥ 0 is necessary for uniform nonnegativity. The open box with widths (1, 1, 0, 0) has four vertices, four links and one plaquette. For its unit rectangle the empty chain is the unique closed surface and the single plaquette is the unique perimeter filling. The surface ratio is therefore tanh(β)/1 for all real β, negative for every β < 0 and equal to the minimal-filling upper bound for every β ≥ 0. These counts follow by enumerating the cells and the two binary chains of this box.
 
-Lean checks both zero-coupling cases. At β = 0 and positive area the expectation and its upper bound are zero. At zero area the only inclusion-minimal filling is the empty chain, the expectation is one for every real β, and the upper bound at nonnegative coupling is one.
+At β = 0 every nonempty surface has zero weight. For positive area the expectation and its upper bound are zero. At zero area the only inclusion-minimal filling is the empty chain, the expectation is one for every real β, and the upper bound at nonnegative coupling is one.
 
 ## References
 

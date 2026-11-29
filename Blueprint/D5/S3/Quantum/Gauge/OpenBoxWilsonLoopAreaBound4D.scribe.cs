@@ -35,7 +35,7 @@ internal sealed class OpenBoxWilsonLoopAreaBound4DDocument : IScribeDocumentDefi
                     Paragraph(Text(
                         "The boundary condition is necessary. For a unit rectangle the zero chain "
                         + "has zero boundary and empty support, so it would violate 1 ≤ 0 if it "
-                        + "were counted as a filling. Lean checks this discrepancy on the open box "
+                        + "were counted as a filling. Directly counting the boundary links gives this example on the open box "
                         + "with widths (1, 1, 0, 0). When either side length is zero, coincident sides "
                         + "cancel and the canonical filling is the zero chain."))),
                 DescribeRole.Theorem),
@@ -65,10 +65,10 @@ internal sealed class OpenBoxWilsonLoopAreaBound4DDocument : IScribeDocumentDefi
                         + "For its unit rectangle the empty chain is the unique closed surface and "
                         + "the single plaquette is the unique perimeter filling. The surface ratio "
                         + "is therefore tanh(β)/1 for all real β, negative for every β < 0 and "
-                        + "equal to the minimal-filling upper bound for every β ≥ 0. Lean checks the "
-                        + "counts and the ratio on this box.")),
+                        + "equal to the minimal-filling upper bound for every β ≥ 0. These counts "
+                        + "follow by enumerating the cells and the two binary chains of this box.")),
                     Paragraph(Text(
-                        "Lean checks both zero-coupling cases. At β = 0 and positive area the "
+                        "At β = 0 every nonempty surface has zero weight. For positive area the "
                         + "expectation and its upper bound are zero. At zero area the only "
                         + "inclusion-minimal filling is the empty chain, the expectation is one "
                         + "for every real β, and the upper bound at nonnegative coupling is one."))),
