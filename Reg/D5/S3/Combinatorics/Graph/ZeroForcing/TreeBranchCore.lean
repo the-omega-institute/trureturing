@@ -1,3 +1,4 @@
+import D5.S3.Combinatorics.Graph.ZeroForcing.CrossingSmallestOrder
 import D5.S3.Combinatorics.Graph.ZeroForcing.SpiderAndDoubleCenter
 import D5.S3.Combinatorics.Graph.ZeroForcing.TreeBranchCore
 import LeanInformationAuditInterface.Contract.Registration
@@ -13,11 +14,9 @@ namespace Reg.D5.S3.Combinatorics.Graph.ZeroForcing.TreeBranchCore
 open _root_.D5.S3.Combinatorics.Graph.ZeroForcing.GreatestTreeObstruction
 open _root_.D5.S3.Combinatorics.Graph.ZeroForcing.ConnectedForcingCrossingRefutation
   (coefficient connectedForcing leafCount)
+open _root_.D5.S3.Combinatorics.Graph.ZeroForcing.CrossingSmallestOrder
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit SimpleGraph Finset
-
-open private coefficient_iso
-  from D5.S3.Combinatorics.Graph.ZeroForcing.CrossingSmallestOrder
 
 universe u
 noncomputable section
@@ -49,7 +48,7 @@ private theorem four_or_more_leaf_witness (p n : ℕ) (hp : 4 ≤ p) (hn : p + 2
   let g := T.comap e
   refine ⟨ULift.{u} V, inferInstance, g, (SimpleGraph.Iso.comap e T).isTree_iff.mpr ht,
     (Fintype.card_congr e).trans hv, (leafCount_comap T).trans hl, ?_⟩
-  rw [coefficient_iso _ _ (SimpleGraph.Iso.comap e T), hc]
+  rw [CoefficientTransport.coefficient_iso _ _ (SimpleGraph.Iso.comap e T), hc]
 
 abbrev leafSignature : Signature where
   Params := Σ V : Type u, V

@@ -26,8 +26,6 @@ namespace D5.S3.Combinatorics.Graph.ZeroForcing.GreatestTreeObstruction
 open SimpleGraph Finset Polynomial
 open ConnectedForcingCrossingRefutation
 open D5.S3.Combinatorics.GeneralizedPetersen.ZeroForcingThree
-open private CrossingSmallestOrder.coefficient_iso
-  from D5.S3.Combinatorics.Graph.ZeroForcing.CrossingSmallestOrder
 
 /-- Deleting a vertex of an acyclic graph separates its distinct neighbours. -/
 private theorem same_deleted_component_neighbors {V : Type*} {T : SimpleGraph V}
@@ -805,7 +803,7 @@ theorem tree_coefficient_or_prefix_bound {V : Type*} [Fintype V] {T : SimpleGrap
   by_cases hs : ∀ c : branchCore T, c = b₀
   · left
     obtain ⟨e⟩ := spider_iso_of_singleton_core L b₀ hs
-    rw [← CrossingSmallestOrder.coefficient_iso _ _ e,
+    rw [← CrossingSmallestOrder.CoefficientTransport.coefficient_iso _ _ e,
       spider_coefficient_at_leaves L.length hp L.positive]
   right
   obtain ⟨c₀, hc⟩ := not_forall.mp hs
