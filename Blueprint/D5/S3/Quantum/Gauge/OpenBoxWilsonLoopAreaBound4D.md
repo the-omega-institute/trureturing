@@ -50,11 +50,12 @@ The restriction β ≥ 0 is necessary for uniform nonnegativity. The open box wi
 
 At β = 0 every nonempty surface has zero weight. For positive area the expectation and both upper bounds are zero. At zero area the only inclusion-minimal filling is the empty chain, the expectation is one for every real β, and both upper bounds at nonnegative coupling are one. Lean checks these cases using the rectangular area theorem, positivity of the Boltzmann partition function, and the two upper bounds.
 
-The source audits for the area and finite-matrix support readouts and the reused ratio and sign lemmas have open binding obligations. [Open source-audit route](https://github.com/the-omega-institute/trureturing/issues/34627).
+For β ≥ 0 the proof uses RealTanhNonneg.tanh_nonneg, the shared real hyperbolic tangent lemma. The proof comes from the [Wu rigidity formalization](https://github.com/the-omega-institute/trureturing/blob/d2c9e1af6ac93271c318ad97699c360cbcbf1460/D5/S3/Quantum/Semigroups/WuQubitSharpTwoRigidity.lean#L222-L224).
+
+The source audits for the area and finite-matrix support readouts and the reused ratio have open binding obligations. [Original Wilson source-audit route](https://github.com/the-omega-institute/trureturing/issues/34627).
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Gauge/OpenBoxWilsonLoopAreaBound4D.rectangle_filling_minimum_area`
 - Truth anchor: `D5/S3/Quantum/Gauge/OpenBoxWilsonLoopAreaBound4D.strong_coupling_minimal_surface_expansion_bound`
 - Dependency: [D5/S3/Quantum/Gauge/PlanarWilsonLoopAreaLaw](PlanarWilsonLoopAreaLaw.md)
-- Dependency: [D5/S3/Quantum/Semigroups/WuQubitSharpTwoRigidity](../Semigroups/WuQubitSharpTwoRigidity.md)

@@ -6,8 +6,9 @@
    utility: none
    digest: Sharp rectangular filling area and normalized finite-matrix Wilson bounds. -/
 
+import D5.S3.Analytic.Hyperbolic.RealTanhNonneg
 import D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw
-import D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity
+import Mathlib.Algebra.Field.ZMod
 
 /-! # Rectangular filling area and finite-matrix Wilson bounds
 
@@ -178,7 +179,7 @@ theorem strong_coupling_minimal_surface_expansion_bound
         disjointFillingSum M (Real.tanh β) c / surfaceSum M (Real.tanh β) 0 ∧
       disjointFillingSum M (Real.tanh β) c / surfaceSum M (Real.tanh β) 0 ≤
         ∑ S ∈ minimalFillings M c, Real.tanh β ^ (plaquetteSupport S).card := by
-  have ht := Semigroups.WuQubitSharpTwoRigidity.tanh_nonneg hβ
+  have ht := Analytic.Hyperbolic.RealTanhNonneg.tanh_nonneg hβ
   have hden : 0 < surfaceSum M (Real.tanh β) 0 :=
     zero_lt_one.trans_le (one_le_closedSurfaceSum M ht)
   rw [wilsonExpectation_eq_surfaceRatio]

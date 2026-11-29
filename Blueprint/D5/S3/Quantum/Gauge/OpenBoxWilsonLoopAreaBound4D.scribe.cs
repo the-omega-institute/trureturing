@@ -107,9 +107,14 @@ internal sealed class OpenBoxWilsonLoopAreaBound4DDocument : IScribeDocumentDefi
                         + "Lean checks these cases using the rectangular area theorem, positivity of "
                         + "the Boltzmann partition function, and the two upper bounds.")),
                     Paragraph(Text(
-                        "The source audits for the area and finite-matrix support readouts and "
-                        + "the reused ratio and sign lemmas have open binding "
-                        + "obligations. [Open source-audit route]"
+                        "For β ≥ 0 the proof uses RealTanhNonneg.tanh_nonneg, the shared real "
+                        + "hyperbolic tangent lemma. The proof comes from the "
+                        + "[Wu rigidity formalization]"
+                        + "(https://github.com/the-omega-institute/trureturing/blob/d2c9e1af6ac93271c318ad97699c360cbcbf1460/D5/S3/Quantum/Semigroups/WuQubitSharpTwoRigidity.lean#L222-L224).")),
+                    Paragraph(Text(
+                        "The source audits for the area and finite-matrix support readouts "
+                        + "and the reused ratio have open binding obligations. "
+                        + "[Original Wilson source-audit route]"
                         + "(https://github.com/the-omega-institute/trureturing/issues/34627)."))),
                 DescribeRole.Theorem))));
 }
