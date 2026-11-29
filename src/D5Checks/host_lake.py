@@ -102,7 +102,7 @@ def package_overlay(build_dir, label, common_dir):
     return donor.isolated_config()
 
 
-def lake_layout(strict, with_reg, common_dir=None, *, reference=False, hosted=None):
+def lake_layout(strict, with_reg, common_dir=None, *, reference=False, hosted=None, hosted_build=None):
     if common_dir is not None:
         label, build_dir = "common", ".lake/build/omega-common"
     elif strict:
@@ -111,7 +111,7 @@ def lake_layout(strict, with_reg, common_dir=None, *, reference=False, hosted=No
         label, build_dir = "reference", ".lake/build/omega-reference"
     else:
         label, build_dir = None, ".lake/build"
-    root_build = ROOT / build_dir
+    root_build = hosted_build if hosted_build is not None else ROOT / build_dir
     package_lib = UPSTREAM / ".lake/build/lib/lean"
     configs = {}
     basis_key = None

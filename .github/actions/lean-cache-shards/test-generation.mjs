@@ -181,6 +181,27 @@ else process.exitCode = Number(env.TEST_CHILD_STATUS);
   assert.equal(await readFile(githubEnv, 'utf8'), '');
 });
 
+test('Omega workers exchange content addressed within their exact CI run and candidate', async t => {
+  const { root, env } = await fixture(t);
+  const candidate = 'a'.repeat(40);
+  const ref = 'refs/pull/12/merge';
+  const key = 'omega-run-32-' + candidate + '-' + digest;
+  const environment = { ...env, GITHUB_SHA: candidate, GITHUB_RUN_ID: '32', GITHUB_REF: ref,
+    GITHUB_EVENT_NAME: 'pull_request', GITHUB_REF_PROTECTED: 'false',
+    GITHUB_WORKFLOW_REF: env.GITHUB_REPOSITORY + '/.github/workflows/ci-current.yml@' + ref };
+  const call = (operation, address, overrides = {}) => spawnSync(process.execPath,
+    [action, operation, address, digest, join(root, operation === 'module-put' ? 'input.json' : 'output')],
+    { cwd: root, encoding: 'utf8', env: { ...environment, ...overrides } });
+  for (const altered of [{ GITHUB_RUN_ID: '31' }, { GITHUB_SHA: 'b'.repeat(40) }, { GITHUB_WORKFLOW_REF: 'other' }]) {
+    assert.equal(call('module-put', key, altered).status, 1);
+  }
+  assert.equal(call('module-put', 'omega-overlay-' + digest).status, 1);
+  const put = call('module-put', key);
+  assert.equal(put.status, 0, put.stderr);
+  assert.equal(call('module-get', key).status, 0);
+  assert.equal(await readFile(join(root, 'output'), 'utf8'), bytes);
+});
+
 for (const event of ['push', 'pull_request']) {
   test(event + ' hit and miss perform zero cache writes', async t => {
     const { root, requests, run } = await fixture(t);

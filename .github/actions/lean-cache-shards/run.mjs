@@ -397,7 +397,11 @@ async function moduleCacheEntry(key, digest, file) {
     env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF === 'refs/heads/dev' &&
     env.GITHUB_REF_PROTECTED === 'true' &&
     env.GITHUB_WORKFLOW_REF === env.GITHUB_REPOSITORY + '/.github/workflows/ci-current.yml@refs/heads/dev';
-  if (put && !hostOverlay) requirePublisher(key?.endsWith('-report') ? 'report' : 'compiler', true);
+  const runUnit = /^[1-9][0-9]*$/.test(env.GITHUB_RUN_ID) && /^[0-9a-f]{40}$/.test(env.GITHUB_SHA) &&
+    key === `omega-run-${env.GITHUB_RUN_ID}-${env.GITHUB_SHA}-${digest}` &&
+    ['push', 'pull_request'].includes(env.GITHUB_EVENT_NAME) &&
+    env.GITHUB_WORKFLOW_REF === env.GITHUB_REPOSITORY + '/.github/workflows/ci-current.yml@' + env.GITHUB_REF;
+  if (put && !hostOverlay && !runUnit) requirePublisher(key?.endsWith('-report') ? 'report' : 'compiler', true);
   if (!key || key.length > 512 || /[,\r\n]/.test(key) || !/^[0-9a-f]{64}$/.test(digest) || !file) {
     throw new Error('invalid module cache address');
   }
@@ -411,7 +415,7 @@ async function moduleCacheEntry(key, digest, file) {
       if (await digestFile(file) !== digest) throw new Error('module cache upload checksum mismatch');
       await copyFile(file, path);
       const saved = await cache.saveCache([path], key);
-      if (hostOverlay && Number.isSafeInteger(saved) && saved > 0) return;
+      if ((hostOverlay || runUnit) && Number.isSafeInteger(saved) && saved > 0) return;
     }
     await rm(path, { force: true });
     if (await cache.restoreCache([path], key, []) !== key) {
@@ -896,10 +900,17 @@ async function saveContinuation() {
 }
 
 async function main() {
-  if (operation === 'omega-consumer') {
+  if (operation === 'omega-consumer' || operation === 'omega-unit-worker') {
     // Keep the cache runtime within the registered consumer action's process tree.
-    const child = spawn('bash', ['.github/actions/lean-compile-layer/measure.sh', '--compile', 'python3',
-      'tools/scripts/workflow/ci_checks.py', 'unit', 'omega-consumer'], { cwd: workspace, stdio: 'inherit' });
+    const command = operation === 'omega-consumer'
+      ? ['tools/scripts/workflow/ci_checks.py', 'unit', 'omega-consumer']
+      : ['-B', 'src/D5Checks/unit_worker.py', ...['PLAN', 'ASSIGNMENT', 'RECEIPTS', 'RESULT'].map(name => {
+        const value = process.env['OMEGA_UNIT_' + name];
+        if (!value) throw new Error('missing Omega unit worker input ' + name);
+        return value;
+      })];
+    const child = spawn('bash', ['.github/actions/lean-compile-layer/measure.sh', '--compile', 'python3', ...command],
+      { cwd: workspace, stdio: 'inherit' });
     const [code, signal] = await once(child, 'exit');
     if (signal) process.kill(process.pid, signal);
     else process.exitCode = code;

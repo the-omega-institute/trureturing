@@ -1,0 +1,81 @@
+"""Exercise the single-module Omega compiler and audit receipt contract."""
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import unit_worker as worker
+
+
+class WorkerTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.store = worker.Store(self.directory / "store", False)
+
+    def test_transfer_checks_bytes_and_binds_all_payloads_to_the_selected_run(self):
+        blob = self.directory / "blob"
+        blob.write_bytes(b"compiler output")
+        sha, size = self.store.publish(blob)
+        receipt = dict(sha256=sha, bytes=size)
+        self.assertEqual(self.store.get(receipt).read_bytes(), b"compiler output")
+        (self.store.directory / sha).write_bytes(b"damaged")
+        with self.assertRaisesRegex(ValueError, "damaged"):
+            self.store.get(receipt)
+        with patch.dict(worker.os.environ, {"GITHUB_RUN_ID": "17", "GITHUB_SHA": "f"*40}), patch.object(worker.subprocess, "run") as run:
+            worker.cache_transfer("put", sha, blob)
+        self.assertEqual(run.call_args.args[0][-3:], ["omega-run-17-"+"f"*40+"-"+sha, sha, blob.resolve()])
+
+    def test_lake_uses_the_requested_profile_module_source_and_olean(self):
+        lib = self.directory / "lib/lean"
+        source = self.directory / "A.lean"
+        with patch.object(worker, "lake_layout", return_value=(["lake", "-f", "strict"], {"": lib})), patch.object(worker, "upstream_portable") as package:
+            compiler = worker.Compiler(dict(module="A", backend="strict", source=str(source)))
+            with patch.object(worker.subprocess, "check_output", return_value=str(source)+"\n"+str(lib / "B.olean")+"\n") as query:
+                with self.assertRaisesRegex(ValueError, "different source or artifact"):
+                    compiler.build("1"*64, self.directory / "blob", self.directory)
+            self.assertEqual(query.call_args.args[0], ["lake", "-f", "strict", "query", "+A:lean", "+A:olean"])
+            package.return_value.clean_environment.assert_called_once()
+
+    def test_projection_archive_allows_only_the_expected_foundation_files(self):
+        raw = self.directory / "strict"; raw.mkdir()
+        view = self.directory / "view"; view.mkdir()
+        (raw / "OmegaInit.olean").write_bytes(b"strict")
+        (view / "OmegaInit.olean").write_bytes(b"projected")
+        bundle = self.directory / "projection.tar"
+        with patch.object(worker, "upstream_portable") as package:
+            upstream = package.return_value
+            upstream.foundation_files.side_effect = lambda tree: sorted(tree.glob("*.olean"))
+            upstream.fingerprint.return_value = "selected-basis"
+            worker.write_projection(raw, view, bundle)
+            target = self.directory / "target"
+            self.assertEqual(worker.install_projection(raw, target, bundle), "selected-basis")
+            self.assertEqual((target / "OmegaInit.olean").read_bytes(), b"projected")
+            (raw / "OmegaMath.olean").write_bytes(b"missing")
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                worker.install_projection(raw, self.directory / "incomplete", bundle)
+
+    def test_selected_output_is_bound_to_direct_prerequisite_bytes(self):
+        plan = {"compiler_dag": {"units": {}}}
+        parent = "1"*64
+        key = "2"*64
+        def node(identity, deps):
+            return dict(key=identity, asset=identity, fingerprint=identity, members=["M"], artifact_kind="compiler",
+                        kind="compile", backend="strict", module="M", context={}, deps=deps)
+        plan["compiler_dag"]["units"] = {parent: node(parent, []), key: node(key, [parent])}
+        def receipt(identity, deps):
+            unit = node(identity, deps)
+            base = {field:unit[field] for field in ("key","asset","fingerprint","members","artifact_kind")}
+            return dict(base, sha256="a"*64, bytes=1, outcome="compile", version="omega-consumer-unit-v1")
+        rows = {parent: receipt(parent, []), key: receipt(key, [parent])}
+        for identity in (parent,key):
+            rows[identity]["cache_id"] = worker.receipt_cache_id(identity, plan["compiler_dag"]["units"][identity], rows)
+        with patch.object(worker, "upstream_portable"):
+            instance = worker.Worker(plan, rows, self.directory, self.store)
+        self.assertEqual(instance.validate(key), rows[key])
+        rows[parent]["sha256"] = "b"*64
+        with self.assertRaisesRegex(ValueError, "inputs"):
+            instance.validate(key)
+
+
+if __name__ == "__main__":
+    unittest.main()
