@@ -81,7 +81,7 @@ private theorem gram_positive (z : ℂ) (hz : star z * z = 1) : (gram z).PosDef 
       simp [gram, cycle, Matrix.mul_apply, Fin.sum_univ_succ,
         Matrix.conjTranspose_apply, Matrix.one_apply, Matrix.smul_apply,
         RCLike.real_smul_eq_coe_mul] <;>
-      dsimp only [starRingEnd_apply] at * <;> try ring
+      (try dsimp only [starRingEnd_apply] at *) <;> try ring
     linear_combination -(1/2 : ℂ) * hz
   rw [hf]
   exact Matrix.PosDef.one.add_posSemidef
