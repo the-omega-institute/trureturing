@@ -2066,9 +2066,12 @@ theorem projected_mixed_commutator
   simp only [s.map_add₂, s.map_smul₂, smul_eq_mul]
   rw [← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj ha,
     ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj hr,
-    ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj (G.mode_mem ha hr 2),
-    ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj (G.mode_mem ha hr 1),
-    ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj (G.mode_mem ha hr 0)]
+    ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj
+      (G.mode_mem ha hr 2),
+    ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj
+      (G.mode_mem ha hr 1),
+    ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj
+      (G.mode_mem ha hr 0)]
   change form (μ 2 a (iP (projectedZeroModeAt e hr p))) (iP q) -
     form (μ 4 r (iP (projectedZeroModeAt e ha p))) (iP q) =
     form (μ 4 (μ 2 a r) (iP p)) (iP q) +
@@ -2081,6 +2084,111 @@ theorem projected_mixed_commutator
 
 #print axioms nonnegative_mode_commutator
 #print axioms projected_mixed_commutator
+
+/-- A negative Virasoro mode on an insertion has an explicit zero-mode
+pairing on two grade-three highest-weight vectors. No highest-weight
+condition is imposed on the insertion itself. -/
+theorem descendant_zero_mode_pair {u x y : V} (h k : ℤ) (hk : 0 < k)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (j : ℤ) (v w : V), form (μ (1 - j) ω v) w = form v (μ (j + 1) ω w))
+    (weightX : μ 1 ω x = (3 : ℂ) • x)
+    (highestX : ∀ j > (0 : ℤ), μ (j + 1) ω x = 0)
+    (highestY : ∀ j > (0 : ℤ), μ (j + 1) ω y = 0) :
+    form (μ (h + k - 1) (μ (1 - k) ω u) x) y =
+      (-epsilon (1 - k) * ((h : ℂ) + 3 * ((k : ℂ) - 1))) *
+        form (μ (h - 1) u x) y := by
+  let t (i : ℕ) := ((-1 : ℂ) ^ i * integerBinomial (1 - k) i) •
+    (μ (1 - k - i) ω (μ (h + k - 1 + i) u x) -
+      epsilon (1 - k) • μ (h - i) u (μ i ω x))
+  have finite : Function.HasFiniteSupport t := by
+    have raw := F.borcherds ω u x 0 (h + k - 1) (1 - k)
+    have fin := raw.2.1.sub raw.2.2.1
+    change Function.HasFiniteSupport (fun i : ℕ =>
+      ((-1 : ℂ)^i * integerBinomial (1 - k) i) •
+        μ (0 + (1 - k) - i) ω (μ (h + k - 1 + i) u x) -
+      ((-1 : ℂ)^i * integerBinomial (1 - k) i) •
+        (epsilon (1 - k) • μ (h + k - 1 + (1 - k) - i) u (μ (0 + i) ω x))) at fin
+    simpa only [← smul_sub, zero_add, show h + k - 1 + (1 - k) = h by omega, t] using fin
+  have step := C48VacuumWard.borcherds_iterate_zero (F := F) ω u x (h + k - 1) (1 - k)
+  change μ (h + k - 1) (μ (1 - k) ω u) x = _ at step
+  rw [show h + k - 1 + (1 - k) = h by omega] at step
+  change μ (h + k - 1) (μ (1 - k) ω u) x = ∑ᶠ i, t i at step
+  have pair (i : ℕ) : form (t i) y =
+      ((-1 : ℂ)^i * integerBinomial (1 - k) i) *
+        (-epsilon (1 - k) * form (μ (h - i) u (μ i ω x)) y) := by
+    have killed : form (μ (1 - k - i) ω (μ (h + k - 1 + i) u x)) y = 0 := by
+      rw [show (1 - k - (i : ℤ)) = 1 - (k + i) by omega, virAdj,
+        highestY (k + i) (by omega), map_zero]
+    simp [t, killed, smul_eq_mul, mul_neg]
+  have move : form (μ h u (μ 0 ω x)) y = (h : ℂ) * form (μ (h - 1) u x) y := by
+    have cov := congrArg (fun A : Module.End ℂ V => A x) (F.covariance u h)
+    change F.translation (μ h u x) - μ h u (F.translation x) =
+      -(h : ℂ) • μ (h - 1) u x at cov
+    rw [translate] at cov
+    have hp := congrArg (fun v : V => form v y) cov
+    rw [form.map_sub₂, show (0 : ℤ) = 1 - 1 by decide, virAdj 1,
+      highestY 1 (by decide), map_zero, zero_sub, form.map_smul₂, smul_eq_mul] at hp
+    norm_num only [Int.reduceSub] at hp
+    linear_combination -hp
+  have readWeight : form (μ (h - 1) u (μ 1 ω x)) y =
+      3 * form (μ (h - 1) u x) y := by
+    rw [weightX, map_smul, form.map_smul₂, smul_eq_mul]
+  rw [step]
+  change (form.flip y) (∑ᶠ i, t i) = _
+  rw [map_finsum _ finite]
+  change (∑ᶠ i, form (t i) y) = _
+  rw [finsum_eq_sum_of_support_subset (s := Finset.range 2)]
+  · simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add, pair,
+      Nat.cast_zero, Nat.cast_one, sub_zero, pow_zero, pow_one, integerBinomial,
+      Ring.choose_zero_right, Ring.choose_one_right, Int.cast_one, mul_one, one_mul,
+      move, readWeight]
+    push_cast
+    ring
+  · intro i hi
+    refine Finset.mem_range.mpr (Nat.lt_of_not_ge fun hs => hi ?_)
+    change form (t i) y = 0
+    rw [pair, show (i : ℤ) = ((i : ℤ) - 1) + 1 by omega,
+      highestX ((i : ℤ) - 1) (by omega), map_zero, form.map_zero₂, mul_zero, mul_zero]
+
+include gradeOne in
+/-- The weight-three primary component of the ordinary mixed iterate `a₄r`
+is the negative of the weight-five zero mode on `a`, by skew symmetry. -/
+theorem mixed_mode_four_primary_coordinate (hn : s.Nondegenerate)
+    (pairing : ∀ p q : P, form (iP p) (iP q) = s p q)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (j : ℤ) (v w : V), form (μ (1 - j) ω v) w = form v (μ (j + 1) ω w))
+    (p : P) {r : V} (hr : r ∈ G.grade 5) :
+    ((e).symm (⟨μ 4 (iP p) r,
+      G.mode_mem (primary_mem_grade_three iP primaryRange p) hr 4⟩ : G.grade 3)).1 =
+      -projectedZeroModeAt e hr p := by
+  let x : G.grade 3 := ⟨μ 4 (iP p) r,
+    G.mode_mem (primary_mem_grade_three iP primaryRange p) hr 4⟩
+  let z := (e).symm x
+  have coords := (splitOfRange vir grades iP hi primaryRange).property
+  have split : μ 4 (iP p) r = iP z.1 + z.2 • μ (-2) ω F.vacuum :=
+    (congrArg Subtype.val ((e).apply_symm_apply x)).symm.trans (coords z)
+  change z.1 = -projectedZeroModeAt e hr p
+  apply sub_eq_zero.mp
+  apply hn.1
+  intro q
+  have vac_pair : form (μ (-2) ω F.vacuum) (iP q) = 0 := by
+    rw [show (-2 : ℤ) = 1 - 3 by decide, virAdj,
+      primary_highest vir grades gradeOne iP primaryRange q 3 (by decide), map_zero]
+  have coord_pair : form (μ 4 (iP p) r) (iP q) = s z.1 q := by
+    rw [split, form.map_add₂, form.map_smul₂, vac_pair, smul_zero, add_zero, pairing]
+  have translation_pair (v : V) : form (F.translation v) (iP q) = 0 := by
+    rw [translate, show (0 : ℤ) = 1 - 1 by decide, virAdj,
+      primary_highest vir grades gradeOne iP primaryRange q 1 (by decide), map_zero]
+  have skew := skew_pair 5 grades.symmetric (a := iP p) (v := r) (z := iP q) translation_pair
+  change form (iP q) (μ 4 (iP p) r) = (-1 : ℂ)^ (5 : ℤ) * form (μ 4 r (iP p)) (iP q) at skew
+  rw [grades.symmetric.eq (iP q), coord_pair] at skew
+  rw [show form (μ 4 r (iP p)) (iP q) = s (projectedZeroModeAt e hr p) q from
+    projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj hr p q] at skew
+  norm_num at skew
+  rw [s.map_sub₂, map_neg, LinearMap.neg_apply, skew, sub_self]
+
+#print axioms descendant_zero_mode_pair
+#print axioms mixed_mode_four_primary_coordinate
 
 private theorem iterate_coefficient (j : ℕ) :
     (-1 : ℂ) ^ j * integerBinomial (-7) j = (Nat.choose (j + 6) 6 : ℂ) := by
