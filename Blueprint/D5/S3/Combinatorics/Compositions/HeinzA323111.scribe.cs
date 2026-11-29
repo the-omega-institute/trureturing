@@ -8,7 +8,7 @@ internal sealed class HeinzA323111Document : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Compositions/HeinzA323111.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/heinz2019a323111");
+        LibraryNoteRef.Create("D5/L/Asymptotics/heinz2019a323111");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The half-total range asymptotic for ordered compositions.",
@@ -43,7 +43,9 @@ internal sealed class HeinzA323111Document : IScribeDocumentDefinition
                         + "recurrence by splitting at the first part. They are bounded by (7/4)ⁿ. Each "
                         + "correction count is between zero and n·(7/4)ⁿ. The normalized error is at most "
                         + "2/n + 8·(7/8)ⁿ for n at least 2."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("oeis-a323111-half-total-composition-range"), ResolutionKind.Proved)))));
 
     private static Formula LimitFormula()
     {
