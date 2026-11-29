@@ -108,7 +108,7 @@ internal sealed class CosineJensenSecantDocument : IScribeDocumentDefinition
                 Sp, Land, Sp, D(0), Sp, Lt, Sp, m,
                 Sp, Land, Sp, c, Sp, Pow(Call("cos", Divide(Pi, m)), m),
                 Sp, Leq, Sp, Call("exp", t), Close, Sp, Rightarrow, Sp,
-                Call("Hyperbolic", row)))));
+                Call("Hyperbolic", row))))));
     }
 
     private static Formula ClassificationFormula()

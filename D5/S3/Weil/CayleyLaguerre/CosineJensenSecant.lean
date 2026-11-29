@@ -251,9 +251,10 @@ private theorem binomial_enclosure_bounds (A c : ℝ) (hA : 0 < A)
     rw [hw]
     dsimp only [w]
     rw [mul_pow, hphase]
-    simp only [mul_neg_one, mul_neg]
     have hreal : -(A * r ^ m) + c = 0 := by rw [hpow]; field_simp [hA.ne']; ring
-    exact_mod_cast hreal
+    have hcomplex : -((A : ℂ) * (r : ℂ) ^ m) + (c : ℂ) = 0 := by
+      exact_mod_cast hreal
+    convert hcomplex using 1 <;> ring
   have hi := hE z hz
   have hrc : r * Real.cos a ≤ 1 := by
     dsimp only [z, w, v] at hi
