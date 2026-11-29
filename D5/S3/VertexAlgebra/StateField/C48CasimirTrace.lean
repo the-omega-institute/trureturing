@@ -399,6 +399,25 @@ theorem virasoro_casimir (n m : ℤ) (hm : 0 < m) :
     show m + (5 - n) = 5 - (n - m) by omega] at step
   exact step
 
+include vir grades gradeOne primaryRange translate weightThree in
+private theorem casimir_weight (n : ℤ) :
+    μ 1 ω (casimir F n iP b hs) = (n : ℂ) • casimir F n iP b hs := by
+  unfold casimir
+  rw [map_sum, Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  have step := primary_commutator (translation_mode_of_conformal translate)
+    (show μ 0 ω (iP (b i)) = F.translation (iP (b i)) by rw [translate])
+    (h := 3) (weightThree (b i))
+    (primary_highest vir grades gradeOne iP primaryRange (b i)) 0 (5 - n)
+    (iP (s.dualBasis hs b i))
+  rw [zero_add, zero_add, weightThree, map_smul] at step
+  rw [show 1 * (3 - 1) - (5 - n) = n - 3 by omega, Int.cast_sub] at step
+  rw [sub_eq_iff_eq_add] at step
+  rw [step]
+  push_cast
+  module
+
 variable (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
   (virAdj : ∀ (r : ℤ) (x y : V), form (modesOfStateField F.stateField (1 - r) ω x) y =
     form x (modesOfStateField F.stateField (r + 1) ω y))
@@ -607,6 +626,37 @@ private theorem casimirResidualTwelve_mem_grade : K₁₂ ∈ G.grade 12 :=
   Submodule.sub_mem _ (casimir_mem_grade iP primaryRange b hs 12)
     (vacuumProjectionTwelve_mem_grade grades)
 
+include vir in
+private theorem vacuumWord_weight (rs : List ℤ) :
+    μ 1 ω (vacuumWord F ω rs) = (rs.sum : ℂ) • vacuumWord F ω rs := by
+  induction rs with
+  | nil =>
+    rw [vacuumWord, List.sum_nil, Int.cast_zero, zero_smul]
+    exact F.creativity ω 1 (by decide)
+  | cons r rs ih =>
+    have h := vir 0 (-r) (vacuumWord F ω rs)
+    have hz : central 0 (-r) = 0 := by simp [central]
+    simp only [zero_add, zero_sub, neg_neg, hz, Int.cast_zero, zero_smul, add_zero,
+      show -r + 1 = 1 - r by omega] at h
+    rw [ih, map_smul, ← add_smul] at h
+    rw [vacuumWord, List.sum_cons, Int.cast_add, add_comm, h]
+
+include vir grades gradeOne primaryRange translate weightThree in
+/-- The residual has Virasoro eigenweight twelve in addition to its graded
+membership and positive-mode annihilation. -/
+theorem casimirResidualTwelve_weight :
+    μ 1 ω K₁₂ = (12 : ℂ) • K₁₂ := by
+  have vacuumWeight :
+      μ 1 ω (vacuumProjectionTwelve F ω) = (12 : ℂ) • vacuumProjectionTwelve F ω := by
+    rw [vacuumProjectionTwelve, map_sum, Finset.smul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [map_smul, vacuumWord_weight vir, word_twelve_weight i, smul_comm]
+    rfl
+  rw [casimirResidualTwelve, map_sub, casimir_weight vir grades gradeOne iP primaryRange
+    b hs translate weightThree, vacuumWeight, smul_sub]
+  rfl
+
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP spanning in
 /-- When the lower Casimirs lie in the nondegenerate vacuum levels, subtracting
 the Gram projection kills every positive Virasoro mode. -/
@@ -706,6 +756,7 @@ theorem casimirResidualTwelve_square_of_genusOne
   exact (by norm_num : (46764556031250 / 230351 : ℂ) ≠ 0) square.symm
 
 #print axioms casimirResidualTwelve_primary
+#print axioms casimirResidualTwelve_weight
 #print axioms casimirResidualTwelve_square_of_crossing
 #print axioms casimirResidualTwelve_square_eq_neg_trace
 #print axioms casimirResidualTwelve_square_of_genusOne
