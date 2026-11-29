@@ -28,8 +28,8 @@ equality-inclusive CA sample. The ordinary quantitative calculation is from
 Library/Analytic/mantovanelli2026primeworkload.md at immutable source
 cd554e98a13551899994b718e7cdbd35d81624ab (U-int, U-size, U-var, G-size, G-var, J). The harmonic
 shell variation is consumed in the importing finite coefficient-mass module.
-Supplying Corr and realizing the CA clock are separate steps in an independent
-Robin proof via these kernels. The covariance estimate makes no convexity claim about U.
+The Corr supplier, CA clock realization and full Robin result remain unpaid;
+no convexity of U is asserted.
 -/
 
 noncomputable section
