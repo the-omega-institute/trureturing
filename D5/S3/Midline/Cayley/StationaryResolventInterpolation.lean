@@ -245,7 +245,7 @@ private theorem positive_derivatives_of_brackets (P : ℝ[X]) (n : ℕ)
   refine ⟨S.max' hSne, hb, ?_⟩
   intro k hk x hx
   rw [hfactor, iterate_derivative_prod_X_sub_C (by simpa [hScard] using hk)]
-  simp only [eval_mul, eval_natCast, eval_sum, eval_prod]
+  simp only [eval_mul, eval_natCast, eval_finsetSum, eval_prod]
   apply mul_pos
   · exact_mod_cast Nat.factorial_pos k
   · apply Finset.sum_pos
