@@ -96,9 +96,44 @@ representation, product-span equality, ideal conclusion and natural basis in
 the countably infinite case. `finiteRank_of_natural_basis_embedding` gives
 necessity for an arbitrary Hamel natural basis without a dimension bound.
 
+### Uncountable source dimension
+
+Over $K=\mathbb F_2$ take
+$A=(K^{\mathbb N}\times K^{(\mathbb N)})\times K$ and write $w=(0,0,1)$.
+For $x,y$ arbitrary sequences and $a,b$ finitely supported sequences, set
+$\mu((x,a,s),(y,b,t))=(\sum_n a_ny_n+\sum_n b_nx_n)w$.
+This uses the scalar-form construction of Martín Barquero, Martín González
+and Sánchez-Ortega. The product is bilinear and commutative. Its image lies
+on $Kw$, which annihilates $A$, so the product is associative and $A^3=0$.
+The all-ones sequence paired with the zeroth tester gives $w$, hence
+$A^2=Kw$ and every left multiplication has rank at most one. The uncountable
+set of binary sequences injects into $A$. A countable Hamel basis over $K$
+would express $A$ as a countable space of finitely supported functions.
+[Commutative Algebras with One-Dimensional Square, Theorem 3.2](https://doi.org/10.1007/s00009-025-02812-7)
+
+Given a hypothesized injective multiplicative linear map $f$ into a Hamel
+natural-basis target, let $S$ be the union of the finite coordinate supports
+of $f(0,\delta_n,0)$ over $n\in\mathbb N$. For each binary sequence $x$,
+restrict the coordinates of $f(x,0,0)$ to $S$. Equal restrictions give equal
+products with each tester image, since every mixed product of distinct basis
+vectors is zero. Multiplicativity and injectivity recover $x_n$ for every
+$n$. This would inject all binary sequences into the countable set of
+finitely supported binary functions on $S$, contradicting Cantor's diagonal
+argument.
+
+The Lean theorem `UncountableRankOneEnvelope.registered_obstruction` gives
+these properties and rules out such embeddings with the target carrier and
+basis index in independently quantified universes. The counterexample
+rules out pointwise finite rank as a sufficient condition without a
+source dimension bound. The countable criterion above gives a positive
+extension in the sense of Question 2.3.
+[Counterexample statement](../D5/S3/QuadraticForms/EvolutionAlgebras/UncountableRankOneEnvelope.lean) ·
+[Scope of issue #35711](https://github.com/the-omega-institute/trureturing/issues/35711)
+
 ## ASSUMED-UNVERIFIED
 
-Publication priority of the countable-basis converse remains unverified.
-Sufficiency for uncountable source dimension and extensions to topological
-natural bases remain outside the established result. The attainment and
+Publication priority of the countable-basis converse and of the countable
+union of tester supports obstruction remains unverified. Other criteria
+for uncountable sources and extensions to topological natural bases
+remain outside the established results. The attainment and
 uniqueness parts of survey Question 42 are separate questions.
