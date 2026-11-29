@@ -57,7 +57,7 @@ internal sealed class DyadicOffAxisFloorDocument : IScribeDocumentDefinition
         Formula j = F.Id("J");
         Formula pole = Add(Pow(z, D(2)), Frac(D(1), D(4)));
         Formula deficit = Frac(Pow(Multiply(r, Call("re", z)), D(2)),
-            Multiply(D(18), Pow(D(4), j)));
+            Multiply(D(1, 8), Pow(D(4), j)));
         Formula ratio = Frac(Call("abs", Call("im", z)), Call("norm", z));
         Formula lhs = Multiply(Multiply(
             new Formula.Binary(D(1), FormulaBinaryOperator.Subtract, deficit),

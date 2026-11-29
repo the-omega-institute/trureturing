@@ -26,9 +26,14 @@ open D5.S3.Fourier.DyadicConvolutionDensity
 
 private theorem sine_norm_square (w : ℂ) :
     ‖Complex.sin w‖ ^ 2 = Real.sin w.re ^ 2 + Real.sinh w.im ^ 2 := by
-  rw [Complex.sq_norm, Complex.normSq_apply, Complex.sin_eq]
-  simp only [← Complex.ofReal_sin, ← Complex.ofReal_cos, ← Complex.ofReal_cosh,
-    ← Complex.ofReal_sinh, Complex.add_re, Complex.add_im, Complex.mul_re,
+  have he : Complex.sin w =
+      (Real.sin w.re * Real.cosh w.im : ℝ) +
+        (Real.cos w.re * Real.sinh w.im : ℝ) * Complex.I := by
+    rw [Complex.sin_eq]
+    simp only [← Complex.ofReal_sin, ← Complex.ofReal_cos, ← Complex.ofReal_cosh,
+      ← Complex.ofReal_sinh, Complex.ofReal_mul]
+  rw [he, Complex.sq_norm, Complex.normSq_apply]
+  simp only [Complex.add_re, Complex.add_im, Complex.mul_re,
     Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
     Complex.I_im, zero_mul, mul_zero, one_mul, mul_one, add_zero, zero_add,
     sub_zero, zero_sub]
