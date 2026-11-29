@@ -56,14 +56,19 @@ private theorem twoPointRejected : ¬ twoPointArena.Law infiniteIndex := by
 private theorem indexDepends : ObservationalDependence indexSignature actualIndex := by
   intro i
   cases i
-  let w := cauchyPower (dirac 1) 1
-  refine ⟨(), w, dirac 0, fun he => ?_⟩
-  change J w = J (dirac 0) at he
-  rw [dirac_zero_index.2] at he
-  have heq := (dirac_power_parameters 1 1 one_ne_zero zero_lt_one).1
-  change J w = (bound1 w : EReal) at heq
-  rw [heq] at he
-  exact (EReal.coe_lt_top _).ne he
+  let onePower := cauchyPower (dirac 1) 1
+  let twoPower := cauchyPower (dirac 1) 2
+  refine ⟨(), onePower, twoPower, fun he => ?_⟩
+  change J onePower = J twoPower at he
+  obtain ⟨oneIndex, oneExponent, _⟩ := dirac_power_parameters 1 1 one_ne_zero zero_lt_one
+  obtain ⟨twoIndex, twoExponent, _⟩ := dirac_power_parameters 1 2 one_ne_zero (by norm_num)
+  have sameBound : bound1 onePower = bound1 twoPower :=
+    EReal.coe_injective (oneIndex.symm.trans (he.trans twoIndex))
+  have sameExponent : (1 : ℝ) = 2 := calc
+    1 = (bound1 onePower)⁻¹ := oneExponent
+    _ = (bound1 twoPower)⁻¹ := congrArg Inv.inv sameBound
+    _ = 2 := twoExponent.symm
+  norm_num at sameExponent
 
 def diracFamily : Registration diracArena (type_of% @attains_bound1_iff) where
   actual := actualIndex

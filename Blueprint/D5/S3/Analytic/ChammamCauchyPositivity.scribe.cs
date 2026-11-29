@@ -87,12 +87,11 @@ internal sealed class ChammamCauchyPositivityDocument : IScribeDocumentDefinitio
                 "Each positive feasible exponent is at most B₂ by the quadratic square certificate. "
                 + "The uniform bound is max(0, B₂). For B₂ ≤ 0 only zero is feasible, "
                 + "and literal equality with B₂ holds exactly when B₂ = 0."),
-            Result("centered_nonpositive_second", "Zero index in the remaining branch",
-                "Theorem 3.1(c) gives only exponent zero when the first moment vanishes, "
-                + "the second is nonpositive, and the functional differs from evaluation at zero.", true),
-            Result("dirac_zero_index", "Infinite index of evaluation at zero",
-                "The origin Dirac is fixed by every real Cauchy power. Its feasible set "
-                + "is the entire nonnegative ray, as in the introduction.", true),
+            Paragraph(Text("Chammam's Theorem 3.1(c) gives only exponent zero when the first moment "
+                + "vanishes, the second is nonpositive, and the functional differs from evaluation "
+                + "at zero. The introduction gives the infinite index of evaluation at zero. "
+                + "That functional is fixed by every real Cauchy power, so every nonnegative "
+                + "exponent is feasible.")),
             Result("result", "Attainment in both branches with canonical parameters",
                 "In each branch, equality with the printed bound holds when the bound is zero "
                 + "or when it is positive and the functional is the indicated power. The positive "

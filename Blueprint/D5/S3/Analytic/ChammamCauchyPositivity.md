@@ -302,31 +302,9 @@ Lean statement: `D5/S3/Analytic/ChammamCauchyPositivity.bound2_boundary`
 
 Each positive feasible exponent is at most B₂ by the quadratic square certificate. The uniform bound is max(0, B₂). For B₂ ≤ 0 only zero is feasible, and literal equality with B₂ holds exactly when B₂ = 0.
 
-**Theorem 1.24 (Zero index in the remaining branch).**
+Chammam's Theorem 3.1(c) gives only exponent zero when the first moment vanishes, the second is nonpositive, and the functional differs from evaluation at zero. The introduction gives the infinite index of evaluation at zero. That functional is fixed by every real Cauchy power, so every nonnegative exponent is feasible.
 
-Lean statement: `D5/S3/Analytic/ChammamCauchyPositivity.centered_nonpositive_second`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ChammamCauchyPositivity.centered_nonpositive_second` (`✓ std3`). ∎
-
-*Citation.* Wathek Chammam (2026). *On the index of positivity of linear functionals: a complement to the Hermite case and new examples*. URL: <https://arxiv.org/pdf/2611.33244v1#page=9>.
-
-*Commentary.*
-
-Theorem 3.1(c) gives only exponent zero when the first moment vanishes, the second is nonpositive, and the functional differs from evaluation at zero.
-
-**Theorem 1.25 (Infinite index of evaluation at zero).**
-
-Lean statement: `D5/S3/Analytic/ChammamCauchyPositivity.dirac_zero_index`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ChammamCauchyPositivity.dirac_zero_index` (`✓ std3`). ∎
-
-*Citation.* Wathek Chammam (2026). *On the index of positivity of linear functionals: a complement to the Hermite case and new examples*. URL: <https://arxiv.org/pdf/2611.33244v1#page=9>.
-
-*Commentary.*
-
-The origin Dirac is fixed by every real Cauchy power. Its feasible set is the entire nonnegative ray, as in the introduction.
-
-**Theorem 1.26 (Attainment in both branches with canonical parameters).**
+**Theorem 1.24 (Attainment in both branches with canonical parameters).**
 
 Lean statement: `D5/S3/Analytic/ChammamCauchyPositivity.result`
 
@@ -358,11 +336,9 @@ In each branch, equality with the printed bound holds when the bound is zero or 
 - Truth anchor: `D5/S3/Analytic/ChammamCauchyPositivity.bound2_boundary`
 - Truth anchor: `D5/S3/Analytic/ChammamCauchyPositivity.cauchyPower`
 - Truth anchor: `D5/S3/Analytic/ChammamCauchyPositivity.cauchyPower_mul`
-- Truth anchor: `D5/S3/Analytic/ChammamCauchyPositivity.centered_nonpositive_second`
 - Truth anchor: `D5/S3/Analytic/ChammamCauchyPositivity.continuous_moment_power`
 - Truth anchor: `D5/S3/Analytic/ChammamCauchyPositivity.dirac`
 - Truth anchor: `D5/S3/Analytic/ChammamCauchyPositivity.dirac_power_parameters`
-- Truth anchor: `D5/S3/Analytic/ChammamCauchyPositivity.dirac_zero_index`
 - Truth anchor: `D5/S3/Analytic/ChammamCauchyPositivity.functionalCoeFun`
 - Truth anchor: `D5/S3/Analytic/ChammamCauchyPositivity.mem_Ip_of_isLUB`
 - Truth anchor: `D5/S3/Analytic/ChammamCauchyPositivity.moment`

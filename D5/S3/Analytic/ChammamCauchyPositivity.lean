@@ -734,44 +734,6 @@ theorem bound2_boundary (w : Functional) (h₁ : moment w 1 = 0) (h₂ : 0 < mom
   ⟨index_le_max_of_pos_bound (fun _ hs h => le_bound2 h₁ h₂ hs h),
     fun hB => nonpositive_boundary w _ hB (fun _ hs h => le_bound2 h₁ h₂ hs h)⟩
 
-/-- Theorem 3.1(c), the remaining finite-index branch. -/
-theorem centered_nonpositive_second (w : Functional) (h₁ : moment w 1 = 0)
-    (h₂ : moment w 2 ≤ 0) (hw : w ≠ dirac 0) : Ip w = {0} ∧ J w = 0 := by
-  have hz : Ip w = {0} := by
-    apply Ip_eq_zero
-    intro s hs hp
-    have hm : moment (cauchyPower w s) 2 = s * moment w 2 := by
-      rw [moment_power_two, h₁]
-      ring
-    have hsq : 0 ≤ moment (cauchyPower w s) 2 := hs.2 X
-    have hzero : cauchyPower w s (X ^ 2) = 0 := by
-      change moment (cauchyPower w s) 2 = 0
-      rw [hm]
-      exact le_antisymm (mul_nonpos_of_nonneg_of_nonpos hp.le h₂) (hm ▸ hsq)
-    have he : cauchyPower w s = dirac 0 := by
-      apply eq_dirac_of_recurrence
-      intro p
-      simpa using square_zero_mul _ hs.2 X hzero p
-    apply hw
-    rw [← inverse_power w hp.ne', he, ← cauchyPower_zero (dirac 0), cauchyPower_mul, zero_mul,
-      cauchyPower_zero]
-  exact ⟨hz, index_eq_zero hz⟩
-
-/-- The origin Dirac has every nonnegative exponent and an infinite index. -/
-theorem dirac_zero_index : Ip (dirac 0) = Set.Ici 0 ∧ J (dirac 0) = ⊤ := by
-  have h : Ip (dirac 0) = Set.Ici 0 := by
-    ext s
-    refine ⟨fun hs => hs.1, fun hs => ⟨hs, ?_⟩⟩
-    rw [← cauchyPower_zero (dirac 0), cauchyPower_mul, zero_mul, cauchyPower_zero]
-    exact dirac_positive 0
-  refine ⟨h, (EReal.eq_top_iff_forall_lt _).mpr fun y => ?_⟩
-  have hm : max 0 (y + 1) ∈ Ip (dirac 0) := by
-    rw [h]
-    exact le_max_left _ _
-  exact lt_of_lt_of_le (EReal.coe_lt_coe_iff.mpr (by
-    have := le_max_right (0 : ℝ) (y + 1)
-    linarith)) (le_index hm)
-
 /-- The two positive-bound classifications and their literal nonpositive-bound boundaries. -/
 theorem result (w : Functional) :
     (moment w 1 ≠ 0 →
