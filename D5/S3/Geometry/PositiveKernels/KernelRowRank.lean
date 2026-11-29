@@ -11,12 +11,11 @@ module
 import OmegaBuild.Commands
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import D5.S3.Quantum.TensorNetworks.BridgeGraph.QuantumMaxFlowBound
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.TensorProduct.Pi
-import Mathlib.RingTheory.Flat.Basic
 
 /-! Omega original.
 
@@ -31,14 +30,14 @@ each one-point extension certify the column condition. At full rank the column s
 is the whole coefficient space.
 The positivity field may have nontrivial star.
 The universal right-null-vector law holds exactly when the sampled matrix and its
-transpose have the same kernel.
+transpose have the same kernel and every outside column is in the sampled range.
 -/
 
 compile_only_with_mathlib
 
 public section
 
-open Matrix TensorProduct
+open Matrix
 open scoped BigOperators
 
 namespace OmegaMath.KernelRowRank
@@ -72,24 +71,23 @@ private theorem mem_range_mulVecLin_iff {ι : Type*} [Fintype ι] (G : Matrix ι
       exact hz
     exact (hrepr v).trans (h a ha)
 
-/-- Prescribed lower block rows admit a PSD completion exactly when the sample is PSD and
-each prescribed column lies in its column range. If `G * V = B`, the congruence by `[V | I]`
-gives a completion. -/
-theorem exists_posSemidef_completion_iff {E κ ι : Type*} [Field E] [PartialOrder E]
-    [StarRing E] [StarOrderedRing E] [Finite κ] [Fintype ι]
-    (G : Matrix ι ι E) (B : Matrix ι κ E) :
-    (∃ A : Matrix (κ ⊕ ι) (κ ⊕ ι) E, A.PosSemidef ∧ A.toBlocks₂₁ = B ∧ A.toBlocks₂₂ = G) ↔
-      G.PosSemidef ∧ ∀ j, B.col j ∈ LinearMap.range G.mulVecLin := by
+/-- One prescribed column `b` and the sample `G` admit a PSD completion exactly when
+`G` is PSD and `b` lies in its column range. If `G *ᵥ v = b`, congruence by `[v | I]`
+gives a completion with a free new diagonal. -/
+theorem exists_posSemidef_completion_iff {E ι : Type*} [Field E] [PartialOrder E]
+    [StarRing E] [StarOrderedRing E] [Fintype ι] (G : Matrix ι ι E) (b : ι → E) :
+    (∃ A : Matrix (Unit ⊕ ι) (Unit ⊕ ι) E,
+      A.PosSemidef ∧ A.toBlocks₂₁.col () = b ∧ A.toBlocks₂₂ = G) ↔
+      G.PosSemidef ∧ b ∈ LinearMap.range G.mulVecLin := by
   classical
-  let := Fintype.ofFinite κ
   constructor
-  · rintro ⟨A, hA, hB, hG⟩
-    refine ⟨hG ▸ hA.submatrix Sum.inr, fun j => (mem_range_mulVecLin_iff G _).mpr fun a ha => ?_⟩
-    let w : κ ⊕ ι → E := Sum.elim 0 a
-    have hleft : w ᵥ* A = Sum.elim (a ᵥ* B) 0 := by
+  · rintro ⟨A, hA, hb, hG⟩
+    refine ⟨hG ▸ hA.submatrix Sum.inr, (mem_range_mulVecLin_iff G b).mpr fun a ha => ?_⟩
+    let w : Unit ⊕ ι → E := Sum.elim 0 a
+    have hleft : w ᵥ* A = Sum.elim (a ᵥ* A.toBlocks₂₁) 0 := by
       conv_lhs => rw [← A.fromBlocks_toBlocks]
       simp [vecMul_fromBlocks, show w ∘ Sum.inl = 0 from rfl,
-        show w ∘ Sum.inr = a from rfl, hB, hG, ha]
+        show w ∘ Sum.inr = a from rfl, hG, ha]
     have hstar : A *ᵥ star w = star (w ᵥ* A) := by
       rw [star_vecMul, hA.isHermitian.eq]
     have hquad : star (star w) ⬝ᵥ (A *ᵥ star w) = 0 := by
@@ -99,15 +97,13 @@ theorem exists_posSemidef_completion_iff {E κ ι : Type*} [Field E] [PartialOrd
       have hz := hA.dotProduct_mulVec_zero_iff.mp hquad
       rw [hstar] at hz
       simpa using congrArg star hz
-    have hj := congrFun (hleft.symm.trans hzero) (Sum.inl j)
-    exact hj
-  · rintro ⟨hG, hB⟩
-    have hex (j : κ) : ∃ v, G *ᵥ v = B.col j := hB j
-    choose v hv using hex
-    let V : Matrix ι κ E := Matrix.of fun i j => v j i
-    have hV : G * V = B := by
+    rw [← hb]
+    exact congrFun (hleft.symm.trans hzero) (Sum.inl ())
+  · rintro ⟨hG, v, hv⟩
+    let V := replicateCol Unit v
+    have hV : G * V = replicateCol Unit b := by
       ext i j
-      exact congrFun (hv j) i
+      exact congrFun hv i
     have h := hG.conjTranspose_mul_mul_same (fromCols V (1 : Matrix ι ι E))
     rw [conjTranspose_fromCols_eq_fromRows_conjTranspose, conjTranspose_one, fromRows_mul,
       one_mul, fromRows_mul_fromCols, mul_one, hV] at h
@@ -156,16 +152,14 @@ private theorem outside_columns_of_psd_completion {K : X → X → F} (e : F →
   by_cases hrank : G.rank < n
   · obtain ⟨A, hA, hrows⟩ := hpsd x hx hrank
     let b : Fin n → F := fun i => K (p i) x
-    let B : Matrix (Fin n) Unit E := Matrix.of fun i _ => e (b i)
     let index : Unit ⊕ Fin n → Fin (n + 1) := Sum.elim (fun _ => 0) Fin.succ
-    have hB : (A.submatrix index index).toBlocks₂₁ = B := by
-      ext i j
-      exact hrows i 0
+    have hb : (A.submatrix index index).toBlocks₂₁.col () = e ∘ b :=
+      funext fun i => hrows i 0
     have hG : (A.submatrix index index).toBlocks₂₂ = G.map e := by
       ext i j
       exact hrows i j.succ
-    have he := ((exists_posSemidef_completion_iff (G.map e) B).mp
-      ⟨A.submatrix index index, hA.submatrix index, hB, hG⟩).2 ()
+    have he := ((exists_posSemidef_completion_iff (G.map e) (e ∘ b)).mp
+      ⟨A.submatrix index index, hA.submatrix index, hb, hG⟩).2
     obtain ⟨v, hv⟩ := he
     let := e.toAlgebra
     let embedding : F →ₗ[F] E := Algebra.linearMap F E
@@ -198,21 +192,39 @@ theorem vecMul_eq_zero_iff {K : X → X → F} (e : F →+* E)
   (outside_columns_mem_range_iff p).mp (outside_columns_of_psd_completion e p hpsd) a
 
 /-- Right null vectors are the global row relations for every coefficient vector exactly
-when the sampled Gram matrix and its transpose have the same kernel. -/
-theorem mulVec_zero_iff_row_relation_iff_ker_eq {K : X → X → F} (e : F →+* E)
-    {n : ℕ} (p : Fin n → X)
-    (hpsd : ∀ x ∉ Set.range p, (Matrix.of fun i j => K (p i) (p j)).rank < n →
-      let q : Fin (n + 1) → X := Fin.cons x p
-      ∃ A : Matrix (Fin (n + 1)) (Fin (n + 1)) E,
-        A.PosSemidef ∧ ∀ i : Fin n, ∀ j : Fin (n + 1),
-          A i.succ j = e (K (p i) (q j))) :
+when the sampled matrix and its transpose have the same kernel and every outside column
+belongs to the range of the sampled matrix. -/
+theorem mulVec_zero_iff_row_relation_iff_ker_eq {K : X → X → F} {n : ℕ} (p : Fin n → X) :
     (∀ a : Fin n → F, (Matrix.of fun i j => K (p i) (p j)).mulVecLin a = 0 ↔
       ∑ i, a i • K (p i) = 0) ↔
-    LinearMap.ker (Matrix.of fun i j => K (p i) (p j)).mulVecLin =
-      LinearMap.ker (Matrix.of fun i j => K (p i) (p j))ᵀ.mulVecLin := by
-  rw [Submodule.ext_iff]
-  simp only [LinearMap.mem_ker, Matrix.mulVecLin_apply, Matrix.mulVec_transpose]
-  exact forall_congr' fun a => iff_congr Iff.rfl (vecMul_eq_zero_iff e p hpsd a).symm
+    (LinearMap.ker (Matrix.of fun i j => K (p i) (p j)).mulVecLin =
+      LinearMap.ker (Matrix.of fun i j => K (p i) (p j))ᵀ.mulVecLin) ∧
+    (∀ x ∉ Set.range p, (fun i => K (p i) x) ∈
+      LinearMap.range (Matrix.of fun i j => K (p i) (p j)).mulVecLin) := by
+  let G : Matrix (Fin n) (Fin n) F := Matrix.of fun i j => K (p i) (p j)
+  have hmul (hker : LinearMap.ker G.mulVecLin = LinearMap.ker Gᵀ.mulVecLin)
+      (a : Fin n → F) : G.mulVecLin a = 0 ↔ a ᵥ* G = 0 := by
+    rw [← LinearMap.mem_ker, hker, LinearMap.mem_ker, Matrix.mulVecLin_apply,
+      Matrix.mulVec_transpose]
+  constructor
+  · intro hall
+    have hle : LinearMap.ker G.mulVecLin ≤ LinearMap.ker Gᵀ.mulVecLin := by
+      intro a ha
+      have hrow := (hall a).mp (LinearMap.mem_ker.mp ha)
+      apply LinearMap.mem_ker.mpr
+      rw [Matrix.mulVecLin_apply, Matrix.mulVec_transpose]
+      funext j
+      simpa [G, Matrix.vecMul, dotProduct, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+        using congrFun hrow (p j)
+    have hd := G.mulVecLin.finrank_range_add_finrank_ker.trans
+      Gᵀ.mulVecLin.finrank_range_add_finrank_ker.symm
+    change G.rank + _ = Gᵀ.rank + _ at hd
+    rw [Matrix.rank_transpose] at hd
+    have hker := Submodule.eq_of_le_of_finrank_eq hle (Nat.add_left_cancel hd)
+    exact ⟨hker, (outside_columns_mem_range_iff p).mpr fun a =>
+      (hmul hker a).symm.trans (hall a)⟩
+  · rintro ⟨hker, hcols⟩ a
+    exact (hmul hker a).trans ((outside_columns_mem_range_iff p).mp hcols a)
 
 -- Equality of ranks detects exactly the same condition, by restricting global relations.
 private theorem rank_eq_finrank_span_iff {K : X → X → F} {n : ℕ} (p : Fin n → X) :
@@ -264,26 +276,6 @@ theorem rank_eq_finrank_span {K : X → X → F} (e : F →+* E)
       Module.finrank F (Submodule.span F (Set.range fun i => K (p i))) :=
   (rank_eq_finrank_span_iff p).mp (outside_columns_of_psd_completion e p hpsd)
 
--- Scalar extension of a finite matrix preserves the dimension of its column space.
-omit [PartialOrder E] [StarRing E] [StarOrderedRing E] in
-private theorem rank_map {ι : Type*} [Fintype ι] (e : F →+* E)
-    (G : Matrix ι ι F) : (G.map e).rank = G.rank := by
-  classical
-  let : Algebra F E := e.toAlgebra
-  let W := Submodule.span F (Set.range G.col)
-  let l := TensorProduct.piScalarRight F E E ι
-  have heq : (W.baseChange E).map l.toLinearMap =
-      Submodule.span E (Set.range (G.map e).col) := by
-    dsimp only [W]
-    rw [Submodule.baseChange_span, Submodule.map_span, Set.image_image, ← Set.range_comp]
-    congr 2
-    funext i j
-    simp [l, TensorProduct.piScalarRightHom_tmul, Algebra.smul_def, Matrix.col]
-    rfl
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols, ← heq]
-  rw [LinearEquiv.finrank_map_eq, ← (Submodule.toBaseChange.toLinearEquiv E W).finrank_eq,
-    Module.finrank_baseChange]
-
 omit [PartialOrder E] [StarRing E] [StarOrderedRing E] in
 /-- The rank after a field embedding equals the dimension of the original full-row span
 exactly when every outside column lies in the column range of the sampled matrix. -/
@@ -293,8 +285,10 @@ theorem outside_columns_mem_range_iff_rank_map_eq_finrank_span {K : X → X → 
       LinearMap.range (Matrix.of fun i j => K (p i) (p j)).mulVecLin) ↔
     (Matrix.of fun i j => e (K (p i) (p j))).rank =
       Module.finrank F (Submodule.span F (Set.range fun i => K (p i))) := by
-  change _ ↔ ((Matrix.of fun i j => K (p i) (p j)).map e).rank = _
-  rw [rank_map, rank_eq_finrank_span_iff]
+  let : Algebra F E := e.toAlgebra
+  change _ ↔ ((Matrix.of fun i j => K (p i) (p j)).map (algebraMap F E)).rank = _
+  rw [D5.S3.Quantum.TensorNetworks.BridgeGraph.QuantumMaxFlowBound.rank_map_algebraMap,
+    rank_eq_finrank_span_iff]
 
 /-- The Gram rank computed after embedding the coefficients into the positivity field equals
 the dimension of the original global row span. This includes singular samples. -/

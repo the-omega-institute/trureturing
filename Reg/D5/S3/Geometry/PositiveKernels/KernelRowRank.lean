@@ -10,8 +10,9 @@ import Mathlib.Order.ULift
 The left-null intervention adds the all-ones vector to the sampled product. It fails on
 a singleton sample of the zero kernel. The right-null intervention replaces the right
 multiplication map in the universal law with the zero map. On the constant-one kernel
-sampled twice, the two original kernels coincide. Selecting just the first row gives
-a nonzero row combination. The rank interventions add one to the reported rank and fail on
+sampled twice, the two original kernels coincide and every outside column is in the
+sampled range. Selecting just the first row gives a nonzero row combination.
+The rank interventions add one to the reported rank and fail on
 the empty sample. Singleton matrices distinguish each actual readout within a fixed
 parameter fiber.
 -/
@@ -87,22 +88,23 @@ private def fullRange.{e,i} : Realization signature.{e,i} :=
   realize signature (fun _ p _ => let := p.2.2.1; ⊤) (fun a => nomatch a)
 
 set_option linter.checkUnivs false in
-private abbrev arena.{e,k,i} : Arena where
+private abbrev arena.{e,i} : Arena where
   signature := signature.{e,i}
-  Law r := ∀ {E : Type e} {κ : Type k} {ι : Type i} [f : Field E] [PartialOrder E]
-      [StarRing E] [StarOrderedRing E] [Finite κ] [fi : Fintype ι]
-      (G : Matrix ι ι E) (B : Matrix ι κ E),
-    (∃ A : Matrix (κ ⊕ ι) (κ ⊕ ι) E, A.PosSemidef ∧ A.toBlocks₂₁ = B ∧ A.toBlocks₂₂ = G) ↔
-      G.PosSemidef ∧ ∀ j, B.col j ∈ r.readout () ⟨E, ι, f, fi⟩ G
+  Law r := ∀ {E : Type e} {ι : Type i} [f : Field E] [PartialOrder E]
+      [StarRing E] [StarOrderedRing E] [fi : Fintype ι]
+      (G : Matrix ι ι E) (b : ι → E),
+    (∃ A : Matrix (Unit ⊕ ι) (Unit ⊕ ι) E,
+      A.PosSemidef ∧ A.toBlocks₂₁.col () = b ∧ A.toBlocks₂₂ = G) ↔
+      G.PosSemidef ∧ b ∈ r.readout () ⟨E, ι, f, fi⟩ G
 
-private theorem fullRange_fails.{e,k,i} : ¬ arena.{e,k,i}.Law fullRange := by
+private theorem fullRange_fails.{e,i} : ¬ arena.{e,i}.Law fullRange := by
   intro h
   let G : Matrix (ULift.{i} Unit) (ULift.{i} Unit) (ULift.{e} ℝ) := 0
-  let B : Matrix (ULift.{i} Unit) (ULift.{k} Unit) (ULift.{e} ℝ) := Matrix.of fun _ _ => 1
-  have hA := (h G B).mpr ⟨Matrix.PosSemidef.zero, fun _ => Submodule.mem_top⟩
-  obtain ⟨v, hv⟩ := ((exists_posSemidef_completion_iff G B).mp hA).2 (⟨()⟩ : ULift.{k} Unit)
+  let b : ULift.{i} Unit → ULift.{e} ℝ := 1
+  have hA := (h G b).mpr ⟨Matrix.PosSemidef.zero, Submodule.mem_top⟩
+  obtain ⟨v, hv⟩ := ((exists_posSemidef_completion_iff G b).mp hA).2
   have hz := congrFun hv (⟨()⟩ : ULift.{i} Unit)
-  simp [G, B, Matrix.col] at hz
+  simp [G, b] at hz
 
 private theorem dependence.{e,i} : ObservationalDependence signature.{e,i} actual := by
   classical
@@ -119,25 +121,25 @@ private theorem dependence.{e,i} : ObservationalDependence signature.{e,i} actua
   have hz := congrFun hv (⟨()⟩ : ULift.{i} Unit)
   simp at hz
 
-def family.{e,k,i} : Registration arena.{e,k,i}
-    (type_of% @exists_posSemidef_completion_iff.{e,k,i}) where
+def family.{e,i} : Registration arena.{e,i}
+    (type_of% @exists_posSemidef_completion_iff.{e,i}) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@exists_posSemidef_completion_iff.{e,k,i}, fullRange, fullRange_fails⟩
+  variation := ⟨@exists_posSemidef_completion_iff.{e,i}, fullRange, fullRange_fails⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ fullRange_fails
   dependence := dependence
 
-def audit.{e,k,i} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@exists_posSemidef_completion_iff.{e,k,i}) (Realization signature.{e,i}) Unit Unit where
+def audit.{e,i} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@exists_posSemidef_completion_iff.{e,i}) (Realization signature.{e,i}) Unit Unit where
   unitName := `Reg.D5.S3.Geometry.PositiveKernels.KernelRowRank.Completion.unit
   realizationName := `Reg.D5.S3.Geometry.PositiveKernels.KernelRowRank.Completion.family
   realizationSource := none
   generated := false
-  arena := .source ⟨arena.{e,k,i}⟩
-  objectArena := .source ⟨arena.{e,k,i}⟩
+  arena := .source ⟨arena.{e,i}⟩
+  objectArena := .source ⟨arena.{e,i}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source arena.{e,k,i} ⟨family.{e,k,i}⟩
+  realization := .source arena.{e,i} ⟨family.{e,i}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature.{e,i} actual.readout actual.anchor)
@@ -148,11 +150,11 @@ def audit.{e,k,i} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.PositiveKernels.KernelRowRank
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "arg", "arg", "body", "fn", "arg"]
-      stateBinder := 9, functionOperand := false, stateOperand := none, booleanPredicate := false }]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "arg", "fn", "arg"]
+      stateBinder := 7, functionOperand := false, stateOperand := none, booleanPredicate := false }]
   }
   continuation := .unknown
   familyRecord := none
@@ -344,32 +346,27 @@ private def actual.{u} : Realization signature.{u} :=
 private def erased.{u} : Realization signature.{u} :=
   realize signature (fun _ p _ => letI := p.2.1; 0) (fun a => nomatch a)
 
-private abbrev arena.{x,f,e} : Arena where
+private abbrev arena.{x,f} : Arena where
   signature := signature.{f}
-  Law r := ∀ {X : Type x} {F : Type f} {E : Type e} [fF : Field F] [Field E]
-      [PartialOrder E] [StarRing E] [StarOrderedRing E] {K : X → X → F}
-      (g : F →+* E) {n : ℕ} (p : Fin n → X)
-      (_hpsd : ∀ t ∉ Set.range p, (Matrix.of fun i j => K (p i) (p j)).rank < n →
-        let q : Fin (n + 1) → X := Fin.cons t p
-        ∃ A : Matrix (Fin (n + 1)) (Fin (n + 1)) E,
-          A.PosSemidef ∧ ∀ i : Fin n, ∀ j : Fin (n + 1),
-            A i.succ j = g (K (p i) (q j))),
+  Law r := ∀ {X : Type x} {F : Type f} [fF : Field F] {K : X → X → F}
+      {n : ℕ} (p : Fin n → X),
     (∀ a : Fin n → F, r.readout () ⟨F, fF, n⟩ (Matrix.of fun i j => K (p i) (p j)) a = 0 ↔
       ∑ i, a i • K (p i) = 0) ↔
-    LinearMap.ker (Matrix.of fun i j => K (p i) (p j)).mulVecLin =
-      LinearMap.ker (Matrix.of fun i j => K (p i) (p j))ᵀ.mulVecLin
+    (LinearMap.ker (Matrix.of fun i j => K (p i) (p j)).mulVecLin =
+      LinearMap.ker (Matrix.of fun i j => K (p i) (p j))ᵀ.mulVecLin) ∧
+    (∀ t ∉ Set.range p, (fun i => K (p i) t) ∈
+      LinearMap.range (Matrix.of fun i j => K (p i) (p j)).mulVecLin)
 
-private theorem erased_fails.{x,f,e} : ¬ arena.{x,f,e}.Law erased := by
+private theorem erased_fails.{x,f} : ¬ arena.{x,f}.Law erased := by
   intro h
   let p : Fin 2 → ULift.{x} Bool := fun _ => ⟨false⟩
   let K : ULift.{x} Bool → ULift.{x} Bool → ULift.{f} ℝ := fun _ _ => 1
-  have hpsd (t : ULift.{x} Bool) : let q : Fin 3 → ULift.{x} Bool := Fin.cons t p
-      (Matrix.of fun i j => embedding.{f,e} (K (q i) (q j))).PosSemidef := by
-    simp only [K, map_one]
-    simpa [Matrix.vecMulVec, star_trivial] using
-      (Matrix.posSemidef_vecMulVec_self_star (fun _ : Fin 3 => (1 : ULift.{e} ℝ)))
-  have hall := (h (K := K) embedding.{f,e} p
-    (fun t _ _ => ⟨_, hpsd t, fun _ _ => rfl⟩)).2 rfl
+  have hcols (t : ULift.{x} Bool) : (fun i => K (p i) t) ∈
+      LinearMap.range (Matrix.of fun i j => K (p i) (p j)).mulVecLin := by
+    refine ⟨Fin.cons 1 0, ?_⟩
+    funext i
+    simp [K, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
+  have hall := (h (K := K) p).2 ⟨rfl, fun t _ => hcols t⟩
   have obs := (hall (Fin.cons 1 0)).1 (by rfl)
   have hpoint := congrFun obs (⟨true⟩ : ULift.{x} Bool)
   simp [K, Fin.sum_univ_succ] at hpoint
@@ -383,25 +380,25 @@ private theorem dependence.{u} : ObservationalDependence signature.{u} actual :=
   have hone := DFunLike.congr_fun h 1
   simp at hone
 
-def family.{x,f,e} :
-    Registration arena.{x,f,e} (type_of% @mulVec_zero_iff_row_relation_iff_ker_eq.{x,f,e}) where
+def family.{x,f} :
+    Registration arena.{x,f} (type_of% @mulVec_zero_iff_row_relation_iff_ker_eq.{x,f}) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@mulVec_zero_iff_row_relation_iff_ker_eq.{x,f,e}, erased, erased_fails⟩
+  variation := ⟨@mulVec_zero_iff_row_relation_iff_ker_eq.{x,f}, erased, erased_fails⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ erased_fails
   dependence := dependence
 
-def audit.{x,f,e} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@mulVec_zero_iff_row_relation_iff_ker_eq.{x,f,e}) (Realization signature.{f}) Unit Unit where
+def audit.{x,f} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@mulVec_zero_iff_row_relation_iff_ker_eq.{x,f}) (Realization signature.{f}) Unit Unit where
   unitName := `Reg.D5.S3.Geometry.PositiveKernels.KernelRowRank.RightNullspace.unit
   realizationName := `Reg.D5.S3.Geometry.PositiveKernels.KernelRowRank.RightNullspace.family
   realizationSource := none
   generated := false
-  arena := .source ⟨arena.{x,f,e}⟩
-  objectArena := .source ⟨arena.{x,f,e}⟩
+  arena := .source ⟨arena.{x,f}⟩
+  objectArena := .source ⟨arena.{x,f}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source arena.{x,f,e} ⟨family.{x,f,e}⟩
+  realization := .source arena.{x,f} ⟨family.{x,f}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature.{f} actual.readout actual.anchor)
@@ -412,10 +409,10 @@ def audit.{x,f,e} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.PositiveKernels.KernelRowRank
     definition := none
-    coordinates := #[1, 10]
+    coordinates := #[1, 4]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "fn", "arg", "body", "fn", "arg", "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "body", "fn",
+        "arg", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
