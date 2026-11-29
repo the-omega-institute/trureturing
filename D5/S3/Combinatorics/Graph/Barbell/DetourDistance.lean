@@ -12,6 +12,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Order.Lattice.Nat
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Finset.Prod
+import Mathlib.Data.Finset.Sum
+import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Data.Int.Interval
 import Mathlib.Order.Interval.Finset.Nat
 import OmegaBuild.Commands
@@ -120,6 +122,377 @@ private theorem support_on_side {V : Type*} {G : SimpleGraph V} {x y s : V}
     hp.getVert_injOn (by change a ≤ p.length; omega) (by change b + 1 ≤ p.length; omega)
       (hca'.trans hcb'.symm)
   omega
+
+def position {d L : ℕ} : Vertex d L → Fin (L + 1)
+  | .inl _ => 0
+  | .inr (.inl i) => i
+  | .inr (.inr _) => Fin.last L
+
+def onLeft {d L : ℕ} : Vertex d L → Bool
+  | .inl _ => true
+  | .inr _ => false
+
+def onRight {d L : ℕ} : Vertex d L → Bool
+  | .inr (.inr _) => true
+  | _ => false
+
+private theorem forward_cut {d L k : ℕ} (hk : k < L) {a b : Vertex d L}
+    (h : (barbell d L).Adj a b) (ha : (position a).val ≤ k) (hb : k < (position b).val) :
+    a = bridge ⟨k, by omega⟩ ∧ b = bridge ⟨k + 1, by omega⟩ := by
+  rcases a with (a | a | a) <;> rcases b with (b | b | b) <;>
+    dsimp only [barbell, position] at h ha hb ⊢ <;>
+    (try simp only [Sum.inr.injEq, Sum.inl.injEq, Fin.ext_iff, Fin.val_last, Fin.val_zero] at *) <;>
+    omega
+
+private theorem left_cut {d L : ℕ} {a b : Vertex d L}
+    (h : (barbell d L).Adj a b) (ha : onLeft a = false) (hb : onLeft b ≠ false) :
+    a = bridge 0 := by
+  rcases a with (a | a | a) <;> rcases b with (b | b | b) <;>
+    dsimp only [onLeft, barbell] at * <;> simp_all
+
+private theorem right_cut {d L : ℕ} {a b : Vertex d L}
+    (h : (barbell d L).Adj a b) (ha : onRight a = false) (hb : onRight b ≠ false) :
+    a = bridge (Fin.last L) := by
+  rcases a with (a | a | a) <;> rcases b with (b | b | b) <;>
+    dsimp only [onRight, barbell] at * <;>
+    (first | contradiction | simp_all only [Sum.inr.injEq, Sum.inl.injEq])
+  exact Fin.ext h
+
+private theorem position_bounds {d L : ℕ} {x y : Vertex d L} {p : (barbell d L).Walk x y}
+    (hp : p.IsPath) {v : Vertex d L} (hv : v ∈ p.support) :
+    min (position x) (position y) ≤ position v ∧
+      position v ≤ max (position x) (position y) := by
+  constructor
+  · by_contra! h
+    let k := (position v).val
+    have hmin : k < (min (position x) (position y)).val := h
+    have hx : k < (position x).val := hmin.trans_le (min_le_left _ _)
+    have hy : k < (position y).val := hmin.trans_le (min_le_right _ _)
+    have hk : k < L := by have := (position x).isLt; omega
+    have hs : k < (position (bridge (d := d) (L := L) ⟨k + 1, by omega⟩)).val :=
+      Nat.lt_succ_self _
+    have := support_on_side (p := p) (P := fun z => k < (position z).val) hs
+      (fun {_ _} e ha hb => Or.inl (forward_cut hk e.symm (by omega) ha).2) hp hx hy v hv
+    exact (Nat.lt_irrefl k) this
+  · by_contra! h
+    let k := (max (position x) (position y)).val
+    have hmax : k < (position v).val := h
+    have hx : (position x).val ≤ k := le_max_left _ _
+    have hy : (position y).val ≤ k := le_max_right _ _
+    have hk : k < L := by have := (position v).isLt; omega
+    have hs : (position (bridge (d := d) (L := L) ⟨k, by omega⟩)).val ≤ k := le_rfl
+    have := support_on_side (p := p) (P := fun z => (position z).val ≤ k) hs
+      (fun {_ _} e ha hb => Or.inl (forward_cut hk e ha (by omega)).1) hp hx hy v hv
+    exact (Nat.not_le_of_lt hmax) this
+
+private theorem path_length_bound {d L : ℕ} {x y : Vertex d L} {p : (barbell d L).Walk x y}
+    (hp : p.IsPath) :
+    p.length ≤ (max (position x) (position y)).val - (min (position x) (position y)).val +
+      (if onLeft x || onLeft y then d else 0) + (if onRight x || onRight y then d else 0) := by
+  let sides (take : Bool) : Finset (Fin d) := if take then Finset.univ else ∅
+  let possible := (sides (onLeft x || onLeft y)).disjSum
+    ((Finset.Icc (min (position x) (position y)) (max (position x) (position y))).disjSum
+      (sides (onRight x || onRight y)))
+  have hsubset : p.support.toFinset ⊆ possible := by
+    intro v hv
+    have hv' := List.mem_toFinset.mp hv
+    rcases v with (a | i | a)
+    · have htake : (onLeft x || onLeft y) = true := by
+        by_contra! h
+        have h' : (onLeft x || onLeft y) = false := Bool.eq_false_of_not_eq_true h
+        obtain ⟨hx, hy⟩ := Bool.or_eq_false_iff.mp h'
+        have hbad := support_on_side (p := p) (s := bridge 0) (P := fun z => onLeft z = false)
+          rfl (fun {_ _} e ha hb => Or.inl (left_cut e ha hb)) hp hx hy _ hv'
+        contradiction
+      simp [possible, sides, htake]
+    · have hi := position_bounds hp hv'
+      simpa [possible, position, Finset.mem_Icc] using hi
+    · have htake : (onRight x || onRight y) = true := by
+        by_contra! h
+        have h' : (onRight x || onRight y) = false := Bool.eq_false_of_not_eq_true h
+        obtain ⟨hx, hy⟩ := Bool.or_eq_false_iff.mp h'
+        have hbad := support_on_side (p := p) (s := bridge (Fin.last L))
+          (P := fun z => onRight z = false)
+          rfl (fun {_ _} e ha hb => Or.inl (right_cut e ha hb)) hp hx hy _ hv'
+        contradiction
+      simp [possible, sides, htake]
+  have card_sides (take : Bool) : (sides take).card = if take then d else 0 := by
+    cases take <;> simp [sides]
+  have hcard := Finset.card_le_card hsubset
+  have horder : (min (position x) (position y)).val ≤
+      (max (position x) (position y)).val :=
+    (min_le_left _ _).trans (le_max_left _ _)
+  simp only [List.toFinset_card_of_nodup hp.support_nodup, Walk.length_support,
+    possible, Finset.card_disjSum, card_sides, Fin.card_Icc] at hcard
+  omega
+
+private theorem clique_walk {V A : Type*} [Fintype A] {G : SimpleGraph V}
+    (f : A → V) (hinj : Function.Injective f) (hclique : ∀ ⦃a b⦄, a ≠ b → G.Adj (f a) (f b))
+    {x y : A} (hxy : x ≠ y) :
+    ∃ p : G.Walk (f x) (f y), p.IsPath ∧ p.length = Fintype.card A - 1 ∧
+      ∀ z ∈ p.support, z ∈ Set.range f := by
+  classical
+  let middle : Finset A := (Finset.univ.erase x).erase y
+  let vertices := (x :: middle.toList) ++ [y]
+  have hx : x ∉ middle := by simp [middle]
+  have hy : y ∉ middle := by simp [middle]
+  have hn : vertices.Nodup := by
+    rw [List.nodup_append']
+    simp [hx, hy, Ne.symm hxy, Finset.nodup_toList]
+  let mapped := vertices.map f
+  have hchain : mapped.IsChain G.Adj := by
+    apply List.Pairwise.isChain
+    rw [List.pairwise_map]
+    exact List.Pairwise.imp (fun h => hclique h) hn
+  have hne : mapped ≠ [] := by simp [mapped, vertices]
+  have hhead : mapped.head hne = f x := rfl
+  have hlast : mapped.getLast hne = f y := by
+    simp [mapped, vertices]
+  let p := (Walk.ofSupport mapped hne hchain).copy hhead hlast
+  have hsupport : p.support = mapped := by simp [p]
+  have hymem : y ∈ Finset.univ.erase x := by simp [Ne.symm hxy]
+  have hcard : middle.card = Fintype.card A - 1 - 1 := by
+    simp [middle, Finset.card_erase_of_mem hymem, Finset.card_erase_of_mem]
+  have hpos : 1 < Fintype.card A := by
+    simpa using Finset.one_lt_card.mpr
+      ⟨x, Finset.mem_univ x, y, Finset.mem_univ y, hxy⟩
+  refine ⟨p, Walk.IsPath.mk' (hsupport.symm ▸ hn.map hinj), ?_, ?_⟩
+  · have hlen : p.support.length = p.length + 1 := p.length_support
+    rw [hsupport] at hlen
+    simp only [mapped, vertices, List.length_map, List.length_append, List.length_cons,
+      List.length_nil, Finset.length_toList, hcard] at hlen
+    have arith (n m : ℕ) (hn : 2 ≤ n) (hm : n - 1 - 1 + 1 + (0 + 1) = m + 1) :
+        m = n - 1 := by omega
+    exact arith _ _ (Nat.succ_le_of_lt hpos) hlen
+  · intro z hz
+    obtain ⟨a, _, rfl⟩ := List.mem_map.mp (hsupport ▸ hz)
+    exact Set.mem_range_self a
+
+private abbrev leftClique (d L : ℕ) : Option (Fin d) → Vertex d L
+  | none => bridge 0
+  | some a => left a
+
+private abbrev rightClique (d L : ℕ) : Option (Fin d) → Vertex d L
+  | none => bridge (Fin.last L)
+  | some a => right a
+
+private theorem left_clique_walk {d L : ℕ} {a b : Option (Fin d)} (h : a ≠ b) :
+    ∃ p : (barbell d L).Walk (leftClique d L a) (leftClique d L b),
+      p.IsPath ∧ p.length = d ∧ ∀ z ∈ p.support, z ∈ Set.range (leftClique d L) := by
+  have hinj : Function.Injective (leftClique d L) := by
+    intro u v he
+    cases u <;> cases v <;> simp_all [leftClique]
+  have hadj : ∀ ⦃u v⦄, u ≠ v → (barbell d L).Adj (leftClique d L u) (leftClique d L v) := by
+    intro u v huv
+    cases u <;> cases v <;> dsimp only [leftClique, barbell] <;> simp_all
+  simpa using clique_walk (leftClique d L) hinj hadj h
+
+private theorem right_clique_walk {d L : ℕ} {a b : Option (Fin d)} (h : a ≠ b) :
+    ∃ p : (barbell d L).Walk (rightClique d L a) (rightClique d L b),
+      p.IsPath ∧ p.length = d ∧ ∀ z ∈ p.support, z ∈ Set.range (rightClique d L) := by
+  have hinj : Function.Injective (rightClique d L) := by
+    intro u v he
+    cases u <;> cases v <;> simp_all [rightClique]
+  have hadj : ∀ ⦃u v⦄, u ≠ v → (barbell d L).Adj (rightClique d L u) (rightClique d L v) := by
+    intro u v huv
+    cases u <;> cases v <;> dsimp only [rightClique, barbell] <;> simp_all
+  simpa using clique_walk (rightClique d L) hinj hadj h
+
+private theorem ascending_bridge_walk {d L : ℕ} (i : Fin (L + 1)) (r : ℕ)
+    (hr : i.val + r ≤ L) :
+    ∃ p : (barbell d L).Walk (bridge i) (bridge ⟨i.val + r, by omega⟩),
+      p.IsPath ∧ p.length = r ∧
+        ∀ z ∈ p.support, ∃ k : Fin (L + 1), z = bridge k ∧ i.val ≤ k.val ∧ k.val ≤ i.val + r := by
+  induction r with
+  | zero =>
+    refine ⟨Walk.nil, Walk.IsPath.nil, rfl, ?_⟩
+    intro z hz
+    exact ⟨i, Walk.mem_support_nil_iff.mp hz, le_rfl, by omega⟩
+  | succ r ih =>
+    obtain ⟨p, hp, hl, hs⟩ := ih (by omega)
+    let next : Fin (L + 1) := ⟨i.val + (r + 1), by omega⟩
+    have he : (barbell d L).Adj (bridge ⟨i.val + r, by omega⟩) (bridge next) :=
+      Or.inl (by simp [next, Nat.add_assoc])
+    refine ⟨p.concat he, hp.concat ?_ he, by simp [hl], ?_⟩
+    · intro hmem
+      obtain ⟨k, heq, _, hk⟩ := hs _ hmem
+      have hval : next.val = k.val := congrArg Fin.val (by simpa using heq)
+      dsimp [next] at hval
+      omega
+    · intro z hz
+      rw [Walk.support_concat, List.mem_append, List.mem_singleton] at hz
+      rcases hz with hz | rfl
+      · obtain ⟨k, rfl, hk₁, hk₂⟩ := hs z hz
+        exact ⟨k, rfl, hk₁, by omega⟩
+      · exact ⟨next, rfl, by dsimp [next]; omega, le_rfl⟩
+
+private theorem bridge_walk {d L : ℕ} (i j : Fin (L + 1)) :
+    ∃ p : (barbell d L).Walk (bridge i) (bridge j), p.IsPath ∧
+      p.length = max i.val j.val - min i.val j.val ∧
+      ∀ z ∈ p.support, ∃ k : Fin (L + 1), z = bridge k := by
+  have step (a b : Fin (L + 1)) (hab : a ≤ b) :
+      ∃ p : (barbell d L).Walk (bridge a) (bridge b), p.IsPath ∧
+        p.length = b.val - a.val ∧ ∀ z ∈ p.support, ∃ k : Fin (L + 1), z = bridge k := by
+    have hval : a.val ≤ b.val := hab
+    have hb := b.isLt
+    obtain ⟨p, hp, hl, hs⟩ := ascending_bridge_walk (d := d) a (b.val - a.val) (by omega)
+    have he : (⟨a.val + (b.val - a.val), by omega⟩ : Fin (L + 1)) = b :=
+      Fin.ext (by change a.val + (b.val - a.val) = b.val; omega)
+    exact ⟨p.copy rfl (congrArg bridge he), by simpa only [Walk.isPath_copy] using hp,
+      by simpa using hl,
+      fun z hz => let ⟨k, hk, _, _⟩ := hs z (by simpa using hz); ⟨k, hk⟩⟩
+  rcases le_total i j with h | h
+  · simpa [min_eq_left (show i.val ≤ j.val from h), max_eq_right (show i.val ≤ j.val from h)]
+      using step i j h
+  · obtain ⟨p, hp, hl, hs⟩ := step j i h
+    refine ⟨p.reverse, hp.reverse, ?_, fun z hz => hs z (by simpa using hz)⟩
+    simpa [min_eq_right (show j.val ≤ i.val from h), max_eq_left (show j.val ≤ i.val from h)]
+      using hl
+
+private theorem append_path {V : Type*} {G : SimpleGraph V} {x a y : V}
+    {p : G.Walk x a} {q : G.Walk a y} (hp : p.IsPath) (hq : q.IsPath)
+    (h : ∀ z ∈ p.support, z ∈ q.support → z = a) : (p.append q).IsPath := by
+  refine (Walk.isPath_append p q).mpr ⟨hp, hq.tail, ?_⟩
+  intro z hz hz'
+  have hza := h z hz (List.mem_of_mem_tail hz')
+  have hn : a ∉ q.support.tail := by
+    have hnodup : (a :: q.support.tail).Nodup := by
+      rw [q.cons_tail_support]
+      exact hq.support_nodup
+    exact (List.nodup_cons.mp hnodup).1
+  exact hn (hza ▸ hz')
+
+private theorem left_bridge_intersection {d L : ℕ} {k : Fin (L + 1)}
+    (h : bridge (d := d) k ∈ Set.range (leftClique d L)) : k = 0 := by
+  obtain ⟨j, hj⟩ := h
+  cases j <;> simpa [leftClique] using hj.symm
+
+private theorem right_bridge_intersection {d L : ℕ} {k : Fin (L + 1)}
+    (h : bridge (d := d) k ∈ Set.range (rightClique d L)) : k = Fin.last L := by
+  obtain ⟨j, hj⟩ := h
+  cases j <;> simpa [rightClique] using hj.symm
+
+private theorem clique_intersection {d L : ℕ} (hL : 1 ≤ L) {z : Vertex d L}
+    (ha : z ∈ Set.range (leftClique d L)) (hb : z ∈ Set.range (rightClique d L)) : False := by
+  obtain ⟨a, rfl⟩ := ha
+  cases a with
+  | none =>
+    have he := right_bridge_intersection hb
+    have := congrArg Fin.val he
+    simp at this
+    omega
+  | some a =>
+    obtain ⟨b, hb⟩ := hb
+    cases b <;> cases hb
+
+/-- The five distance cases are given by the clamped bridge displacement and a contribution
+of `d` from each clique having a nonattachment endpoint. -/
+def detourFormula {d L : ℕ} (x y : Vertex d L) : ℕ :=
+  if x = y then 0 else
+    (max (position x) (position y)).val - (min (position x) (position y)).val +
+      (if onLeft x || onLeft y then d else 0) + (if onRight x || onRight y then d else 0)
+
+private theorem detourFormula_comm {d L : ℕ} (x y : Vertex d L) :
+    detourFormula x y = detourFormula y x := by
+  by_cases he : x = y
+  · subst y
+    rfl
+  · simp only [detourFormula, he, Ne.symm he, ite_false]
+    rw [min_comm, max_comm, Bool.or_comm (onLeft y), Bool.or_comm (onRight y)]
+
+private theorem attainable {d L : ℕ} (hL : 1 ≤ L) (x y : Vertex d L) :
+    detourFormula x y ∈ pathLengths x y := by
+  have left_arm (a : Fin d) (i : Fin (L + 1)) :
+      ∃ p : (barbell d L).Walk (left a) (bridge i),
+        p.IsPath ∧ p.length = d + i.val ∧
+        ∀ z ∈ p.support, z ∈ Set.range (leftClique d L) ∨
+          ∃ k : Fin (L + 1), z = bridge k := by
+    obtain ⟨p, hp, hl, hs⟩ :=
+      left_clique_walk (d := d) (L := L) (a := some a) (b := none) (by simp)
+    obtain ⟨q, hq, hql, hqs⟩ := bridge_walk (d := d) 0 i
+    have happ : (p.append q).IsPath := append_path hp hq (by
+      intro z hz hz'
+      obtain ⟨k, rfl⟩ := hqs z hz'
+      exact congrArg bridge (left_bridge_intersection (hs _ hz)))
+    refine ⟨p.append q, happ, by simp [hl, hql], ?_⟩
+    intro z hz
+    rcases (Walk.mem_support_append_iff p q).mp hz with h | h
+    · exact Or.inl (hs z h)
+    · exact Or.inr (hqs z h)
+  have right_arm (i : Fin (L + 1)) (a : Fin d) :
+      ∃ p : (barbell d L).Walk (bridge i) (right a),
+        p.IsPath ∧ p.length = L - i.val + d := by
+    obtain ⟨p, hp, hl, hs⟩ := bridge_walk (d := d) i (Fin.last L)
+    obtain ⟨q, hq, hql, hqs⟩ :=
+      right_clique_walk (d := d) (L := L) (a := none) (b := some a) (by simp)
+    have hi : i.val ≤ L := Nat.le_of_lt_succ i.isLt
+    have happ : (p.append q).IsPath := append_path hp hq (by
+      intro z hz hz'
+      obtain ⟨k, rfl⟩ := hs z hz
+      exact congrArg bridge (right_bridge_intersection (hqs _ hz')))
+    exact ⟨p.append q, happ, by simp [hl, hql, min_eq_left hi, max_eq_right hi]⟩
+  have left_right (a b : Fin d) : (d + L + d) ∈ pathLengths (L := L) (left a) (right b) := by
+    obtain ⟨p, hp, hl, hs⟩ := left_arm a (Fin.last L)
+    obtain ⟨q, hq, hql, hqs⟩ :=
+      right_clique_walk (d := d) (L := L) (a := none) (b := some b) (by simp)
+    have happ : (p.append q).IsPath := append_path hp hq (by
+      intro z hz hz'
+      rcases hs z hz with h | ⟨k, rfl⟩
+      · exact (clique_intersection hL h (hqs z hz')).elim
+      · exact congrArg bridge (right_bridge_intersection (hqs _ hz')))
+    exact ⟨p.append q, happ, by simp [hl, hql]⟩
+  have hcomm (a b : Vertex d L) (hab : detourFormula a b ∈ pathLengths a b) :
+      detourFormula b a ∈ pathLengths b a := by
+    obtain ⟨p, hp, hl⟩ := hab
+    exact ⟨p.reverse, hp.reverse, by simpa [detourFormula_comm b a] using hl⟩
+  by_cases he : x = y
+  · subst y
+    exact ⟨Walk.nil, Walk.IsPath.nil, by simp [detourFormula]⟩
+  have same_left (a b : Fin d) (hn : a ≠ b) :
+      detourFormula (L := L) (left a) (left b) ∈ pathLengths (L := L) (left a) (left b) := by
+    obtain ⟨p, hp, hl, _⟩ :=
+      left_clique_walk (d := d) (L := L) (a := some a) (b := some b) (by simpa)
+    exact ⟨p, hp, by simpa [detourFormula, hn, position, onLeft, onRight] using hl⟩
+  have same_right (a b : Fin d) (hn : a ≠ b) :
+      detourFormula (L := L) (right a) (right b) ∈ pathLengths (L := L) (right a) (right b) := by
+    obtain ⟨p, hp, hl, _⟩ :=
+      right_clique_walk (d := d) (L := L) (a := some a) (b := some b) (by simpa)
+    exact ⟨p, hp, by simpa [detourFormula, hn, position, onLeft, onRight] using hl⟩
+  have from_left (a : Fin d) (i : Fin (L + 1)) :
+      detourFormula (L := L) (left a) (bridge i) ∈ pathLengths (L := L) (left a) (bridge i) := by
+    obtain ⟨p, hp, hl, _⟩ := left_arm a i
+    exact ⟨p, hp, by simpa [detourFormula, position, onLeft, onRight, Nat.add_comm] using hl⟩
+  have to_right (i : Fin (L + 1)) (a : Fin d) :
+      detourFormula (L := L) (bridge i) (right a) ∈ pathLengths (L := L) (bridge i) (right a) := by
+    obtain ⟨p, hp, hl⟩ := right_arm i a
+    have hi : i ≤ Fin.last L := Fin.le_last _
+    exact ⟨p, hp, by
+      simpa [detourFormula, position, onLeft, onRight, min_eq_left hi, max_eq_right hi] using hl⟩
+  have across (a b : Fin d) :
+      detourFormula (L := L) (left a) (right b) ∈ pathLengths (L := L) (left a) (right b) := by
+    simpa [detourFormula, position, onLeft, onRight, Nat.add_comm d L] using left_right a b
+  rcases x with (a | i | a) <;> rcases y with (b | j | b)
+  · exact same_left a b (fun h => he (congrArg left h))
+  · exact from_left a j
+  · exact across a b
+  · exact hcomm _ _ (from_left b i)
+  · obtain ⟨p, hp, hl, _⟩ := bridge_walk (d := d) i j
+    exact ⟨p, hp, by simpa [detourFormula, he, position, onLeft, onRight] using hl⟩
+  · exact to_right i b
+  · exact hcomm _ _ (across b a)
+  · exact hcomm _ _ (to_right j a)
+  · exact same_right a b (fun h => he (congrArg right h))
+
+private theorem detourDistance_eq_formula {d L : ℕ} (hL : 1 ≤ L) (x y : Vertex d L) :
+    detourDistance x y = detourFormula x y := by
+  apply IsGreatest.csSup_eq
+  refine ⟨attainable hL x y, ?_⟩
+  rintro n ⟨p, hp, rfl⟩
+  by_cases he : x = y
+  · subst y
+    have hnil := Walk.isPath_iff_nil.mp hp
+    simp [detourFormula, hnil.eq_nil]
+  · simpa [detourFormula, he] using path_length_bound hp
 
 private def MidpointClosed (T : Finset ℕ) : Prop :=
   ∀ a ∈ T, ∀ b ∈ T, ∀ k : ℕ, 2 * k = a + b → k ∈ T
