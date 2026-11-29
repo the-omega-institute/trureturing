@@ -23,6 +23,7 @@ namespace D5.S3.Weil.CayleyLaguerre.CosineJensenSecant
 open Polynomial
 open D5.S3.Zeros.Jensen.JensenPolynomialObstruction
 open D5.S3.Weil.CayleyLaguerre.PolarDerivativeHalfPlane
+open D5.S3.Weil.CayleyLaguerre.PolarDerivativeDegreeCap
 open D5.S3.Weil.CayleyLaguerre.CosineJensenHeatObstruction
 private theorem negative_power_sector (m : ℕ) (hm : 0 < m)
     (r : ℝ) (hr : 0 < r) (w : ℂ) (hw : w ^ m = -(r : ℂ)) :
@@ -160,8 +161,8 @@ private theorem jensen_coeff (gamma : ℕ → ℝ) (d n k : ℕ) :
   classical
   simp only [jensenPolynomial, finsetSum_coeff, coeff_C_mul_X_pow]
   by_cases hk : k < d + 1
-  · simp [Finset.sum_ite_eq', hk]
-  · simp [Finset.sum_ite_eq', hk, Nat.choose_eq_zero_of_lt (by omega : d < k)]
+  · simp [hk]
+  · simp [hk, Nat.choose_eq_zero_of_lt (by omega : d < k)]
 
 private theorem jensen_degree (gamma : ℕ → ℝ) (d n : ℕ) :
     (jensenPolynomial gamma d n).natDegree ≤ d := by
@@ -250,6 +251,7 @@ private theorem binomial_enclosure_bounds (A c : ℝ) (hA : 0 < A)
     rw [hw]
     dsimp only [w]
     rw [mul_pow, hphase]
+    simp only [mul_neg_one, mul_neg]
     have hreal : -(A * r ^ m) + c = 0 := by rw [hpow]; field_simp [hA.ne']; ring
     exact_mod_cast hreal
   have hi := hE z hz
@@ -258,8 +260,8 @@ private theorem binomial_enclosure_bounds (A c : ℝ) (hA : 0 < A)
     simp only [Complex.neg_im, Complex.neg_re, Complex.I_re, Complex.I_im,
       Complex.mul_im, Complex.mul_re, Complex.sub_re, Complex.one_re,
       Complex.ofReal_re, Complex.ofReal_im, Complex.add_re, Complex.mul_re,
-      mul_zero, zero_mul, zero_add, add_zero, mul_one, one_mul, sub_zero,
-      neg_zero, neg_neg] at hi
+      mul_zero, zero_mul, zero_add, add_zero, mul_one, sub_zero,
+      neg_zero] at hi
     linarith
   have hbound : r ^ m * Real.cos a ^ m ≤ 1 := by
     rw [← mul_pow]
@@ -287,8 +289,7 @@ theorem cosine_jensen_secant_iff (c t : ℝ) (m : ℕ) (hm : 0 < m) :
       dsimp only [p, q]
       rw [jensen_derivative, ← mul_assoc, ← C_mul, inv_mul_cancel₀ (ne_of_gt hD), C_1,
         one_mul]
-    apply (D5.S3.Weil.CayleyLaguerre.PolarDerivativeDegreeCap.
-      hyperbolic_iff_normalized_polar_upper p (m + 1) hd).mp hp z
+    apply (hyperbolic_iff_normalized_polar_upper p (m + 1) hd).mp hp z
     rw [hq]
     exact (companion_eval c t m z).trans hz
   · rintro ⟨hc, hcut⟩
