@@ -24,7 +24,7 @@ internal sealed class SeparatedCauchyGramDocument : IScribeDocumentDefinition
         D(0), Lt, Sp, Id("delta"), Land, Sp,
         Open, All("r", Fin, All("s", Fin,
             Seq(Id("r"), Neq, Sp, Id("s"), Rightarrow, Sp, Id("delta"), Le, Sp,
-                Lvert, Index("x", "r"), Minus, Index("x", "s"), Rvert))), Close);
+                Lvert, Sp, Index("x", "r"), Minus, Index("x", "s"), Rvert))), Close);
     private static Formula Bound => Seq(
         Lvert, Sp, Int, Underscore, Grp(Id("a")), Caret, Grp(Id("b")), Sp,
         Vert, Sp, Call("S", Id("x"), Id("c"), Id("t")), Vert, Caret, Grp(D(2)), Sp, Id("dt"),
