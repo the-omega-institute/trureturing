@@ -283,7 +283,8 @@ theorem casimirTwelve_pair_eq_neg_trace (b : Module.Basis ι ℂ P) (hs : s.Nond
 #print axioms casimirTwelve_pair_eq_neg_trace
 
 include primaryRange in
-private theorem primary_mem_grade_three (p : P) : iP p ∈ G.grade 3 := by
+/-- The image of the primary embedding is homogeneous of grade three. -/
+theorem primary_mem_grade_three (p : P) : iP p ∈ G.grade 3 := by
   obtain ⟨x, _, hx⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
   rw [← hx]
   exact x.property
