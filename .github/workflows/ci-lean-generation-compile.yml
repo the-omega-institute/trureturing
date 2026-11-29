@@ -82,21 +82,21 @@ jobs:
       COMPILER_RECEIPTS: ${{ inputs.receipts }}
       COMPILER_RECEIPT_DIGEST: ${{ inputs.receipt_digest }}
     steps:
+      - name: Read the verifier from the protected workflow revision
+        if: inputs.kind != 'report'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/scripts/compiler-release-coordinator.py
+          persist-credentials: false
       - name: Verify the dispatching compiler publisher
         if: inputs.kind != 'report'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          [[ "$COMPILER_PARENT_RUN" =~ ^[1-9][0-9]*$ && "$COMPILER_PARENT_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
-          [[ "$COMPILER_SOURCE" =~ ^[a-f0-9]{40}$ && "$COMPILER_BATCH" =~ ^[1-9][0-9]*$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$COMPILER_PARENT_RUN" |
-            jq -e --arg repo "$GITHUB_REPOSITORY" --arg attempt "$COMPILER_PARENT_ATTEMPT" '
-              .path == ".github/workflows/cache-release-publish.yml" and .status == "in_progress" and
-              (.run_attempt | tostring) == $attempt and .head_branch == "dev" and
-              .repository.full_name == $repo and .head_repository.full_name == $repo and
-              (.event == "push" or .event == "schedule" or
-               (.event == "workflow_dispatch" and .actor.login == "loning" and .triggering_actor.login == "loning"))'
+          cp .github/scripts/compiler-release-coordinator.py "$RUNNER_TEMP/compiler-publisher.py"
+          python3 -I "$RUNNER_TEMP/compiler-publisher.py" --verify-parent
       - uses: actions/download-artifact@v8
         if: inputs.kind != 'report'
         with:
@@ -180,17 +180,7 @@ jobs:
         if: inputs.kind != 'report'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          [[ "$COMPILER_PARENT_RUN" =~ ^[1-9][0-9]*$ && "$COMPILER_PARENT_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
-          [[ "$COMPILER_SOURCE" =~ ^[a-f0-9]{40}$ && "$COMPILER_BATCH" =~ ^[1-9][0-9]*$ ]]
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$COMPILER_PARENT_RUN" |
-            jq -e --arg repo "$GITHUB_REPOSITORY" --arg attempt "$COMPILER_PARENT_ATTEMPT" '
-              .path == ".github/workflows/cache-release-publish.yml" and .status == "in_progress" and
-              (.run_attempt | tostring) == $attempt and .head_branch == "dev" and
-              .repository.full_name == $repo and .head_repository.full_name == $repo and
-              (.event == "push" or .event == "schedule" or
-               (.event == "workflow_dispatch" and .actor.login == "loning" and .triggering_actor.login == "loning"))'
+        run: python3 -I "$RUNNER_TEMP/compiler-publisher.py" --verify-parent
       - name: Complete the parent compiler assignment
         if: inputs.kind != 'report'
         uses: ./.github/actions/lean-cache-shards

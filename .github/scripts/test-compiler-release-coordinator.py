@@ -284,6 +284,88 @@ class ScheduleTests(unittest.TestCase):
                 github.json.assert_called_once_with("actions/runs/1001")
 
 
+class ParentVerificationTests(unittest.TestCase):
+    def setUp(self):
+        environment = dict(GITHUB_REPOSITORY="owner/repo", COMPILER_PARENT_RUN="700",
+                           COMPILER_PARENT_ATTEMPT="2", COMPILER_BATCH="1", COMPILER_SOURCE="a" * 40)
+        self.enterContext(patch.dict(controller.os.environ, environment))
+        self.sleep = self.enterContext(patch.object(controller.time, "sleep"))
+        self.enterContext(patch.object(controller.time, "time", return_value=100))
+        self.run = self.enterContext(patch.object(controller.subprocess, "run"))
+
+    def parent(self, **changes):
+        repo = {"full_name": "owner/repo"}
+        row = dict(path=".github/workflows/cache-release-publish.yml", status="in_progress", run_attempt=2,
+                   head_branch="dev", repository=repo, head_repository=repo, event="push",
+                   actor={"login": "loning"}, triggering_actor={"login": "loning"})
+        row.update(changes)
+        return subprocess.CompletedProcess([], 0, b"HTTP/2.0 200 OK\r\n\r\n" + json.dumps(row).encode(), b"")
+
+    def rejected(self, status, headers):
+        return subprocess.CompletedProcess([], 1, f"HTTP/2.0 {status}\r\n{headers}\r\n{{}}".encode(),
+                                           f"gh: request refused (HTTP {status})".encode())
+
+    def test_refetches_parent_after_rate_reset_and_rejects_finished_second_check(self):
+        self.run.side_effect = [
+            self.parent(),
+            self.rejected(403, "X-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 500\r\n"),
+            self.parent(status="completed"),
+        ]
+        controller.verify_parent()
+        with self.assertRaisesRegex(ValueError, "active protected compiler publisher"):
+            controller.verify_parent()
+        self.sleep.assert_called_once_with(401)
+        self.assertEqual(self.run.call_count, 3)
+        for call in self.run.call_args_list:
+            self.assertIn("--include", call.args[0])
+            self.assertEqual(call.args[0][-1], "repos/owner/repo/actions/runs/700")
+
+    def test_retry_after_and_bounds(self):
+        for status in (403, 429):
+            with self.subTest(status=status):
+                self.run.side_effect = [self.rejected(status, "Retry-After: 93\r\n"), self.parent()]
+                controller.verify_parent()
+                self.sleep.assert_called_once_with(93)
+                self.sleep.reset_mock()
+        self.run.side_effect = [self.rejected(429, "Retry-After: Thu, 01 Jan 1970 00:03:13 GMT\r\n"), self.parent()]
+        controller.verify_parent()
+        self.sleep.assert_called_once_with(93)
+        self.sleep.reset_mock()
+        self.run.side_effect = [self.rejected(429, "Retry-After: 9999\r\n")]
+        with self.assertRaises(TimeoutError):
+            controller.verify_parent()
+        self.sleep.assert_not_called()
+
+    def test_permission_denial_is_immediate(self):
+        self.run.side_effect = [self.rejected(403, "X-RateLimit-Remaining: 900\r\n")]
+        with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
+            controller.verify_parent()
+        self.sleep.assert_not_called()
+
+    def test_repeated_limits_and_malformed_dispatch_inputs_fail_closed(self):
+        self.run.return_value = self.rejected(429, "Retry-After: 1\r\n")
+        with self.assertRaisesRegex(RuntimeError, "HTTP 429"):
+            controller.verify_parent()
+        self.assertEqual(self.run.call_count, 4)
+        for name, bad in (("COMPILER_PARENT_RUN", "3/4"), ("COMPILER_PARENT_ATTEMPT", "00"),
+                          ("COMPILER_SOURCE", "dev"), ("COMPILER_BATCH", "0")):
+            with self.subTest(name=name), patch.dict(controller.os.environ, {name: bad}), self.assertRaises(ValueError):
+                controller.verify_parent()
+        self.assertEqual(self.run.call_count, 4)
+
+    def test_parent_identity_and_liveness(self):
+        for changes in ({"run_attempt": 3}, {"status": "queued"}, {"path": ".github/workflows/other.yml"},
+                        {"head_branch": "other"}, {"repository": {"full_name": "other/repo"}}, {"head_repository": None},
+                        {"event": "pull_request"}, {"event": "workflow_dispatch", "actor": {"login": "other"}},
+                        {"event": "workflow_dispatch", "triggering_actor": {"login": "other"}}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                self.run.return_value = self.parent(**changes)
+                controller.verify_parent()
+        for event in ("push", "schedule", "workflow_dispatch"):
+            self.run.return_value = self.parent(event=event)
+            controller.verify_parent()
+
+
 class ApiTests(unittest.TestCase):
     def setUp(self):
         self.github = object.__new__(controller.GitHub)
