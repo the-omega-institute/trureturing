@@ -29,10 +29,12 @@ internal sealed class Q43MuTorsorCoordinateDocument : IScribeDocumentDefinition
             Blocks(
                 Paragraph(Text(
                     "This result works with a field K, a nontrivial commutative K-algebra T, "
-                    + "and an internal ZMod n-grading. The degree-zero component is assumed to consist "
-                    + "of scalar elements. The canonical component at degree one multiplies the first "
-                    + "factor by the degree-one projection of the second factor. A tensor whose image "
-                    + "under this component is one is the algebraic sum-of-products witness.")),
+                    + "and an internal ZMod n-grading A for a positive natural number n. "
+                    + "The degree-zero component is assumed to consist of scalar elements. "
+                    + "The canonical-map hypothesis is that some z in T tensor_K T satisfies "
+                    + "canonicalMap A z = (1 : T) tensor_K AddMonoidAlgebra.single (1 : ZMod n) 1. "
+                    + "Taking the degree-one coefficient gives canonicalComponent A 1 z = 1 "
+                    + "in the codomain T. The same z is thus the algebraic sum-of-products witness.")),
                 Paragraph(Text(
                     "The construction is independent of fppf cohomology. It does not convert an arbitrary "
                     + "fppf torsor or central extension into the grading hypotheses. The Kummer sequence "
@@ -43,17 +45,20 @@ internal sealed class Q43MuTorsorCoordinateDocument : IScribeDocumentDefinition
                     "The coaction canonical map",
                     "The grading coaction sends a degree-i element to that element tensored with "
                     + "the i-th basis element of the cyclic group algebra. The canonical map multiplies "
-                    + "the first tensor factor with this coaction."),
+                    + "the first tensor factor with this coaction.",
+                    DescribeRole.Definition),
                 Statement(
                     "canonicalComponent",
                     "A degree component of the canonical map",
-                    "For i in ZMod n, canonicalComponent i maps T tensor_K T to T by multiplying "
-                    + "the first factor with the degree-i component of the second factor."),
+                    "For i in ZMod n, canonicalComponent A i maps T tensor_K T to T. On a pure "
+                    + "tensor, it multiplies the first factor by the degree-i projection of the second factor.",
+                    DescribeRole.Definition),
                 Statement(
                     "exists_kummer_coordinate",
                     "A cyclic graded algebra has Kummer coordinates",
-                    "Assume every degree-zero element is the image of a scalar and the degree-one "
-                    + "canonical map has a preimage of one tensored with the degree-one basis element. "
+                    "For a positive natural number n, assume every degree-zero element is the image "
+                    + "of a scalar and some z in T tensor_K T satisfies "
+                    + "canonicalMap A z = (1 : T) tensor_K AddMonoidAlgebra.single (1 : ZMod n) 1. "
                     + "Then there are a unit s in K, "
                     + "a homogeneous unit u in degree one, and a K-algebra equivalence from "
                     + "AdjoinRoot (X^n - C s) to T. The equivalence sends the adjoined root to u, "
