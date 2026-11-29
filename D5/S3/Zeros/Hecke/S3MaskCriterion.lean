@@ -6,7 +6,6 @@
    utility: none
    digest: Exact S3 character kernels for all-power progression twist masks. -/
 
-import OmegaBuild.Commands
 import Mathlib.GroupTheory.Perm.Sign
 import Mathlib.RepresentationTheory.Basic
 import Mathlib.LinearAlgebra.Trace
@@ -15,8 +14,6 @@ import Mathlib.Algebra.Group.Subgroup.Ker
 import Mathlib.Algebra.Order.Ring.Basic
 
 /-! The standard and permutation S3 characters distinguish exact all-power twist kernels. -/
-
-compile_only_with_mathlib
 
 set_option maxRecDepth 10000
 

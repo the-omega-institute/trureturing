@@ -6,7 +6,6 @@
    utility: none
    digest: The graph index of the reciprocal lower-triangular Toeplitz matrix -/
 
-import OmegaBuild.Commands
 import D5.S3.LinearAlgebra.Matrix.RationalGraph.Rational
 import Mathlib.NumberTheory.PrimeCounting
 
@@ -20,8 +19,6 @@ The local quotient therefore has `n - p + 1` independent residue coordinates.
 A valuation bound controls the other local factors, and the rational matrix
 graph index is the product of all local factors over the primes through `n`.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

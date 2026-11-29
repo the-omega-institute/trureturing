@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Nat.Choose.Basic
@@ -26,7 +25,6 @@ The ordered addition relation and the marginal constraints are those of
 Elder, Marçais and Kingsford, System 11, DOI 10.4230/LIPIcs.WABI.2026.20.
 Indices in `Fin n` represent the publication's indices by adding one.
 -/
-compile_only_with_mathlib
 @[expose] public section
 namespace Omega.Turnpike
 open scoped BigOperators

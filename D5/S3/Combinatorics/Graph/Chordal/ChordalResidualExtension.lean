@@ -6,13 +6,10 @@
    utility: none
    digest: Residual invariants under reverse simplicial elimination -/
 
-import OmegaBuild.Commands
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

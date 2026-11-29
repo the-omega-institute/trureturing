@@ -6,11 +6,8 @@
    utility: none
    digest: The binary staircase graph, its orientation, and the relation between its weighted lane circulations and the leaf coordinates in the filling theorem. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Staircase.BinaryStaircaseFilling
 import Mathlib.Combinatorics.SimpleGraph.Clique
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

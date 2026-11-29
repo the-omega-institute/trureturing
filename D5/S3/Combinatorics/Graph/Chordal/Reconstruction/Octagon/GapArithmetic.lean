@@ -6,13 +6,10 @@
    utility: none
    digest: Integer incidence bounds and irrationality give a quantitative two-square deficit. -/
 
-import OmegaBuild.Commands
 import D5.S3.Arith.AbsoluteValues.Heights.Hadamard
 import Mathlib.Analysis.Convex.KreinMilman
 import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 /-! # Quantitative two-square deficit -/
 

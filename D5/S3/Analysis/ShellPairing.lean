@@ -6,7 +6,6 @@
    utility: none
    digest: The squared norm of an integrated plane wave expands as a double pairing with a conjugated wave and the same spectral weight. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.MeasureTheory.Integral.Prod
@@ -17,8 +16,6 @@ Omega original.
 The squared norm of an integrated plane wave expands as a double pairing
 with a conjugated wave and the same spectral weight.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

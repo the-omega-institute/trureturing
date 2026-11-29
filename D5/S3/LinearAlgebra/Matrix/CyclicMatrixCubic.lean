@@ -6,7 +6,6 @@
    utility: none
    digest: Determinant and trace on three cyclically composable square matrices. -/
 
-import OmegaBuild.Commands
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -18,8 +17,6 @@ import Mathlib.Tactic.Ring
 /-! Omega original.
 
 Determinant and trace on three cyclically composable square matrices. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

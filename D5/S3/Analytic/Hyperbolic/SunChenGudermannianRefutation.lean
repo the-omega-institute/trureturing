@@ -16,7 +16,6 @@ result
     uses reverse_of_eight_le at eight.
 -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
@@ -28,8 +27,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 noncomputable section
 

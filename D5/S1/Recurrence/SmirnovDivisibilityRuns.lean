@@ -15,7 +15,6 @@
    statement_id sha256:443552ae626371eb0174e37c9ae9b651e91151d517e83b4fa2caa4f3ab3d4e36
    on the live path through witness_failure. -/
 
-import OmegaBuild.Commands
 import D5.S1.Recurrence.LangFibDyadicIndexDivisibility
 import Mathlib.Algebra.LinearRecurrence
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
@@ -24,8 +23,6 @@ import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Int.Interval
 import Mathlib.Data.Nat.Prime.Basic
-
-compile_only_with_mathlib
 
 namespace D5.S1.Recurrence.SmirnovDivisibilityRuns
 

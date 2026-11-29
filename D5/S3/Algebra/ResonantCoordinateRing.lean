@@ -6,7 +6,6 @@
    utility: none
    digest: Quadratic normal form and universal evaluation for a four-generator resonant coordinate ring. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.MvPolynomial.CommRing
@@ -20,8 +19,6 @@ Omega original.
 
 Quadratic normal form and universal evaluation for a four-generator resonant coordinate ring.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -6,7 +6,6 @@
    utility: none
    digest: Balanced powers of the two affine factors centered at the imaginary unit have only real zeros. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.Tactic
 
@@ -17,8 +16,6 @@ Equal-amplitude powers of the two affine factors centered at the imaginary
 unit have only real zeros. The argument compares their norms, without
 enumerating their roots.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

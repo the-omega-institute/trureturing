@@ -8,12 +8,9 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.RingTheory.Nilpotent.Defs
-
-compile_only_with_mathlib
 
 /-! # Nil semigroups on finite-dimensional left vector spaces -/
 

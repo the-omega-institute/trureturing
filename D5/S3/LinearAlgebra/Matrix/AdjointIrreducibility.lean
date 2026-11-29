@@ -6,7 +6,6 @@
    utility: none
    digest: Invariant subspaces of traceless square and rectangular matrices under the matrix actions of the corresponding traceless algebras. -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.Matrix.Basis
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Algebra.Module.Submodule.Lattice
@@ -17,8 +16,6 @@ import Mathlib.Tactic.NoncommRing
 
 Invariant subspaces of traceless square and rectangular matrices under
 the matrix actions of the corresponding traceless algebras. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

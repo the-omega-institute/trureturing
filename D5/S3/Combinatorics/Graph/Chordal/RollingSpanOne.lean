@@ -6,7 +6,6 @@
    utility: none
    digest: Potentials on span-one rolling clique graphs, obtained by averaging the full retained separator at each parent transition. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.RollingCliqueHistories
 import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Tactic.Abel
@@ -15,8 +14,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

@@ -24,7 +24,6 @@ import Mathlib.Data.List.Basic
 import Mathlib.Data.Nat.Find
 import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Logic.Equiv.Fin.Basic
-import OmegaBuild.Commands
 
 /-!
 # Burning under Bose tripling
@@ -35,8 +34,6 @@ system with burning number 5. Its Bose tripling has burning number 6.
 Source question: Burgess, Danziger, Jones, Marbach and Pike,
 arXiv:2608.25627v1, §5. Registered scope: trureturing issue #34982.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

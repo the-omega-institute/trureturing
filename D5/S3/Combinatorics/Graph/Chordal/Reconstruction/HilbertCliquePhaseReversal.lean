@@ -6,7 +6,6 @@
    utility: none
    digest: Hilbert and L1 clique separation and Euclidean chordal reconstruction. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.HilbertTetrahedronInsertion
 import D5.S3.Combinatorics.Graph.Chordal.HilbertTrianglePlacement
 import D5.S3.Combinatorics.Graph.Chordal.EuclideanChordalBounds
@@ -15,8 +14,6 @@ import D5.S3.Combinatorics.Graph.Chordal.ChordalAbelianReduction
 import D5.S3.Combinatorics.Graph.Chordal.L1Geometry.L1Counting
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.Chordal.ThreeTreeBanachSharpBounds
-
-compile_only_with_mathlib
 
 open private uniform_hilbert_lower_bound even_l1_pathPower_bound clique_five_group_gain_bound
   l1_clique_four_bound l1_jung_gain_bound from D5.S3.Combinatorics.Graph.Chordal.Reconstruction.GeneralBounds

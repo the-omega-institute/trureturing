@@ -6,14 +6,11 @@
    utility: none
    digest: Spectral coordinates for a bounded invertible operator and its inverse adjoint on a complex Hilbert space. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import D5.S3.Analysis.PositiveSkew
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 /-!
 Omega original.

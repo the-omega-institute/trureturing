@@ -13,8 +13,6 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 The three quaternion generators have a fixed-point-free determinant of
 absolute value `2 ^ 64` at rank 128. -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 
 namespace D5.S3.VertexAlgebra.TwistedGround.BarnesWall.PauliRows

@@ -6,13 +6,10 @@
    utility: none
    digest: Consecutive-edge integration gives the group reconstruction bounds for path powers of width one and two. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ChordalPath49Metric
 import D5.S3.Combinatorics.Graph.Chordal.ChordalBanachLimitTwo
 import Mathlib.Topology.MetricSpace.IsometricSMul
 import Mathlib.Tactic.Group
-
-compile_only_with_mathlib
 
 /-!
 Omega original.

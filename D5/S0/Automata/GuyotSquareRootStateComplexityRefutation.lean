@@ -7,9 +7,6 @@
    digest: A length-twelve word refutes Guyot's complete DFA state bound. -/
 
 import Mathlib.Computability.MyhillNerode
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 # Guyot's square-root state bound

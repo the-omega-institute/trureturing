@@ -6,12 +6,9 @@
    utility: none
    digest: Banach reconstruction and offline triangle tests bound each other on replicated three-trees. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ThreeTrees.PureThreeTreeClosure
 import D5.S3.Combinatorics.Graph.Chordal.SimplicialAndIntervalPotential
 import Mathlib.Analysis.Normed.Module.HahnBanach
-
-compile_only_with_mathlib
 
 /-! Omega original.
 
