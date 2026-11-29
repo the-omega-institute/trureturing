@@ -50,6 +50,17 @@ example : secondDegree R 0 = 4 ∧ secondDegree R 3 = 2 := by
 example : R 0 3 ∧ 3 < secondDegree R 0 := by
   simp only [secondDegree, Nat.card_eq_fintype_card, Fintype.card_subtype]
   decide
+example : ∀ s, R s 3 → secondDegree R s = 4 := by
+  simp only [secondDegree, Nat.card_eq_fintype_card, Fintype.card_subtype]
+  decide
+example : ∃ s, R s 3 ∧ 3 < secondDegree R s := by
+  apply odd_reverse_capacity R (by decide) 1 (by decide) ?_ ?_ 3 ?_
+  · simp only [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype]
+    decide
+  · simp only [outDegree, Nat.card_eq_fintype_card, Fintype.card_subtype]
+    decide
+  · simp only [secondDegree, Nat.card_eq_fintype_card, Fintype.card_subtype]
+    decide
 end OddReverseCapacityControls
 
 #print axioms D5.S3.Combinatorics.Graph.SeymourSharpness.odd_reverse_capacity
