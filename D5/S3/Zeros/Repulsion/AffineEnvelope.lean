@@ -15,6 +15,8 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
+/-! A positive common weight bounds affine endpoint and derivative energy. -/
+
 noncomputable section
 
 open scoped RealInnerProductSpace
@@ -40,15 +42,18 @@ private theorem weight_deriv {d : ℝ} (hd : 0 < d) (y : ℝ) :
     HasDerivAt (weight d) (y / weight d y) y := by
   have h := (((hasDerivAt_id y).pow 2).add_const d |>.add_const (d ^ 2)).sqrt
     (show y ^ 2 + d + d ^ 2 ≠ 0 by positivity)
-  convert h using 1 <;> dsimp [weight] <;> ring
+  convert h using 1 <;> try rfl
+  dsimp [weight]
+  ring
 
 private theorem log_deriv {d : ℝ} (hd : 0 < d) (y : ℝ) :
     HasDerivAt (fun t => Real.log (t + weight d t)) (1 / weight d y) y := by
   have h := ((hasDerivAt_id y).add (weight_deriv hd y)).log
     (argument_pos hd y).ne'
+  simp only [Pi.add_apply, id_eq] at h
   convert h using 1
-  dsimp
   field_simp [(weight_pos hd y).ne', (argument_pos hd y).ne']
+  ring
 
 private theorem affine_norm_sq {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (u b : E) (y : ℝ) :
@@ -69,7 +74,7 @@ private theorem primitive_deriv {E : Type*} [NormedAddCommGroup E]
   have h := ((log_deriv hd y).const_mul (‖u‖ ^ 2)).add
     ((((hasDerivAt_id y).const_mul (‖b‖ ^ 2)).add_const (2 * inner ℝ u b)).mul
       (weight_deriv hd y))
-  convert h using 1
+  convert h using 1 <;> try rfl
   dsimp
   rw [affine_norm_sq]
   ring
@@ -79,13 +84,18 @@ private theorem weighted_bound {E : Type*} [NormedAddCommGroup E]
     2 * ‖b‖ * (∫ y in (-1 / 2 : ℝ)..(1 / 2 : ℝ), ‖u + y • b‖) ≤
       Real.log ((1 + d) / d) * ‖u‖ ^ 2 + (1 / 2 + d) * ‖b‖ ^ 2 := by
   have hn : Continuous (fun y : ℝ => ‖u + y • b‖) := by fun_prop
+  have hw : Continuous (weight d) := by unfold weight; fun_prop
   have hf : Continuous (fun y : ℝ =>
       ‖u + y • b‖ ^ 2 / weight d y + ‖b‖ ^ 2 * weight d y) := by
-    fun_prop (disch := intro y; exact (weight_pos hd y).ne')
-  have hftc := integral_eq_sub_of_hasDerivAt (fun y _ => primitive_deriv u b hd y)
-    hf.intervalIntegrable
-  have hmono := integral_mono_on (a := (-1 / 2 : ℝ)) (b := (1 / 2 : ℝ))
-    (by norm_num) (continuous_const.mul hn).intervalIntegrable hf.intervalIntegrable
+    exact ((hn.pow 2).div hw (fun y => (weight_pos hd y).ne')).add
+      (continuous_const.mul hw)
+  have hftc := integral_eq_sub_of_hasDerivAt
+    (a := (-1 / 2 : ℝ)) (b := (1 / 2 : ℝ))
+    (fun y _ => primitive_deriv u b hd y) (hf.intervalIntegrable _ _)
+  have hmono := integral_mono_on (μ := MeasureTheory.volume)
+    (a := (-1 / 2 : ℝ)) (b := (1 / 2 : ℝ))
+    (by norm_num) ((continuous_const.mul hn).intervalIntegrable _ _)
+    (hf.intervalIntegrable _ _)
     (fun y _ => show 2 * ‖b‖ * ‖u + y • b‖ ≤
       ‖u + y • b‖ ^ 2 / weight d y + ‖b‖ ^ 2 * weight d y from by
         calc
@@ -96,6 +106,7 @@ private theorem weighted_bound {E : Type*} [NormedAddCommGroup E]
           _ = ‖u + y • b‖ ^ 2 / weight d y + ‖b‖ ^ 2 * weight d y := by
             field_simp [(weight_pos hd y).ne']
             <;> ring)
+  simp only [Pi.mul_apply] at hmono
   rw [integral_const_mul, hftc] at hmono
   have hw (y : ℝ) (hy : y ^ 2 = 1 / 4) : weight d y = 1 / 2 + d := by
     unfold weight
@@ -121,7 +132,8 @@ private theorem log_constant : Real.log 21601 < 10 := by
     exact hs
   have hp := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 155 / 21) hnum 5
   have he : Real.exp 10 = Real.exp 2 ^ 5 := by
-    simpa using Real.exp_nat_mul (2 : ℝ) 5
+    convert Real.exp_nat_mul (2 : ℝ) 5 using 1
+    norm_num
   apply (Real.log_lt_iff_lt_exp (by norm_num : (0 : ℝ) < 21601)).2
   rw [he]
   norm_num at hp ⊢
@@ -139,7 +151,7 @@ theorem affine_envelope_le {E : Type*} [NormedAddCommGroup E]
   have hl := mul_le_mul_of_nonneg_right (le_of_lt log_constant) (sq_nonneg ‖u‖)
   have hn := affine_norm_sq u b (1 / 2)
   have hm := affine_norm_sq u b (-1 / 2)
-  rw [neg_div, neg_smul, add_neg_eq_sub] at hm
+  rw [neg_div, neg_smul, ← sub_eq_add_neg] at hm
   nlinarith [sq_nonneg ‖u‖]
 
 #print axioms affine_envelope_le
