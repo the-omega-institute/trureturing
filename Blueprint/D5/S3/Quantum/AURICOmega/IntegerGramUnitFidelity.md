@@ -4,7 +4,7 @@
 
 How much can two unit-reading rows differ under integer Gram tests?
 
-**Theorem 1.1 (The feasible region for two observed readings).**
+**Theorem 1.1 (The complete region for two specified readings).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/IntegerGramUnitFidelity.integer_gram_nonneg_iff`
 
@@ -14,13 +14,13 @@ Lean statement: `D5/S3/Quantum/AURICOmega/IntegerGramUnitFidelity.integer_gram_n
 
 *Commentary.*
 
-Fix a positive integer B. Let a and b be the two readings from a third point to a unit-reading pair in a symmetric three-point kernel with unit diagonal. Both readings lie in the rational unit interval. Put d = |a − b| and y = min(a, b). The Gram form is nonnegative for all integer vectors whose coordinates have absolute value at most B exactly when 2 B d ≤ 1 and B d ≤ 1 − y.
+Fix a positive integer B and two rational readings a and b. The symmetric three-point table has unit diagonal and first mutual reading one. Put x = max(a,b), y = min(a,b), and d = x − y. All integer weights with coordinate magnitudes at most B pass the Gram test exactly when 2 B d ≤ 1, B d ≤ 1 − y and B d ≤ 1 + x. These three inequalities themselves force both readings to lie between −1 and 1.
 
-Order the readings so that the first is larger. The vectors (−B, B, 1) and (−B, B − 1, 1) give the two necessary bounds. For the converse write m = p + q and take the last weight r nonnegative by simultaneous negation. The mixed term in the gap is at least −2 r B d. When m is nonnegative the other terms dominate r squared, which is at least r. When m = −n is negative they equal the square of n − r plus 2 r n (1 − y), with n at least one.
+In decreasing reading order, the vectors (−B,B,1), (−B,B−1,1) and (1−B,B,1) expose the three boundaries. Conversely take r nonnegative by simultaneous negation, and let m = p + q. At r = 0 the form is a square. If m = 0 and r ≥ 1, the first bound suffices. At m = −n < 0, write the mixed reading as m y + p d. The remaining terms are (n−r)² + 2rn(1−y). At m > 0 use m x − q d, with (m−r)² + 2rm(1+x) remaining. The corresponding facet covers the maximum possible loss 2rBd in each case.
 
-At B = 2 both (1, 3/4) and (1/4, 0) have gap 1/4. The vector (−2, 1, 1) gives −1/2 for the first pair. The second pair satisfies both bounds.
+The positive-cap hypothesis admits the three integer probes. For B = 0 every reading pair passes at the zero vector, including a = b = 2, which violates the second facet. At B = 2 the pairs (3/8,0), (1,3/4), and (−3/4,−1) violate only the first, second, and third facet respectively. In Omega Math chapter 1 section 1.3 the third facet follows from nonnegative physical readings and the first facet. The estimates use only ordered-ring inequalities and the discreteness of the integer weights.
 
-**Theorem 1.2 (The closed interval of compatible reading gaps).**
+**Theorem 1.2 (Gaps admitted by nonnegative unit readings).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/IntegerGramUnitFidelity.exists_integer_gram_gap_iff`
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/IntegerGramUnitFidelity.exists_integer
 
 *Commentary.*
 
-Fix a positive integer B and a rational d. A pair of readings passes every bounded integer Gram test and has absolute gap d exactly when 0 ≤ d and 2 B d ≤ 1. Necessity follows from the first bound of the feasible region. Taking the readings to be d and zero meets the second bound and realizes every gap in the interval.
+Let d be rational. At positive integer cap B there exists a pair of nonnegative unit-interval readings with absolute gap d that passes every test exactly when 0 ≤ d and 2 B d ≤ 1. The first facet bounds the gap; choosing a = d and b = 0 realizes it. At B = 0 the inequality would admit d = 2, which unit-interval readings cannot realize. Chapter 1 section 1.3 uses the attained endpoint to quantify finite resolution and the fixed-pair result to distinguish two pairs with identical gaps. Both bounds can therefore be tested on finite measurement examples.
 
 ## References
 
