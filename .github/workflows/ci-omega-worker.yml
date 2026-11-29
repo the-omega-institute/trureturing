@@ -8,9 +8,6 @@ on:
       batches:
         required: true
         type: string
-      wave:
-        required: true
-        type: number
 
 permissions:
   contents: read
@@ -22,13 +19,13 @@ jobs:
     timeout-minutes: 360
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(inputs.batches) }}
-    env:
+      matrix: ${{ fromJSON(inputs.batches).peers }}
+    env: &worker-env
       STRATALINT_ACCEPT_COLD_BUILD: '1'
       STRATALINT_CACHE_WRITES: 'false'
       BATCH: ${{ matrix.batch }}
       OMEGA_PLAN_ARTIFACT: ${{ inputs.plan }}
-    steps:
+    steps: &worker-steps
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
@@ -48,11 +45,11 @@ jobs:
           pattern: ${{ inputs.plan }}-receipts-${{ steps.inputs.outputs.suffix }}
           path: ${{ runner.temp }}/omega-inputs
           merge-multiple: true
-      - name: Download the actual charges from all successful earlier waves
-        if: inputs.wave > 0
+      - name: Download the charges of completed worker groups
+        if: steps.inputs.outputs.usage-suffix != ''
         uses: actions/download-artifact@v8
         with:
-          pattern: ${{ inputs.plan }}-usage-${{ inputs.wave == 1 && '0' || '[01]' }}-*
+          pattern: ${{ inputs.plan }}-usage-${{ steps.inputs.outputs.usage-suffix }}
           path: ${{ runner.temp }}/omega-usage
           merge-multiple: true
       - id: assignment
@@ -146,8 +143,8 @@ jobs:
           python3 -B .github/scripts/omega-ci-workers.py charge "$OMEGA_UNIT_PLAN" "$BATCH" "$usage/usage.json" \
             --budget "$STRATALINT_CI_COMPUTE_BUDGET" --allocation "$RUNNER_TEMP/omega-assignment/allowance"
           cp "$usage/usage.json" "$RUNNER_TEMP/omega-parts/$BATCH/"
-      - name: Share the charge with subsequent waves
-        if: inputs.wave < 2
+      - name: Share the charge with later workers
+        if: steps.inputs.outputs.usage-needed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.plan }}-usage-${{ matrix.batch }}
@@ -183,3 +180,15 @@ jobs:
           path: ${{ runner.temp }}/omega-parts
           if-no-files-found: error
           overwrite: true
+
+  omega-deferred-worker:
+    needs: omega-worker
+    if: ${{ success() && fromJSON(inputs.batches).tail != '' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    strategy:
+      matrix:
+        batch:
+          - ${{ fromJSON(inputs.batches).tail }}
+    env: *worker-env
+    steps: *worker-steps

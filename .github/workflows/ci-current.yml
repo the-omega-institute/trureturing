@@ -503,7 +503,6 @@ jobs:
     with:
       plan: ${{ needs.omega-plan.outputs.artifact }}
       batches: ${{ needs.omega-plan.outputs.wave0 }}
-      wave: 0
 
   omega-wave1:
     needs: [omega-plan, omega-wave0]
@@ -512,7 +511,6 @@ jobs:
     with:
       plan: ${{ needs.omega-plan.outputs.artifact }}
       batches: ${{ needs.omega-plan.outputs.wave1 }}
-      wave: 1
 
   omega-wave2:
     needs: [omega-plan, omega-wave0, omega-wave1]
@@ -521,7 +519,6 @@ jobs:
     with:
       plan: ${{ needs.omega-plan.outputs.artifact }}
       batches: ${{ needs.omega-plan.outputs.wave2 }}
-      wave: 2
 
   omega-consumer:
     needs: [omega-plan, omega-wave0, omega-wave1, omega-wave2]

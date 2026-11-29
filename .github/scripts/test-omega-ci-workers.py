@@ -1,6 +1,7 @@
 """Check cross-runner cuts and scoped producer receipts without external commands."""
 from collections import Counter
 import importlib
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -74,6 +75,48 @@ class WorkerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "remaining"):
             self.write_charge("1-0", balance, balance + 1)
 
+    def test_largest_worker_uses_same_wave_peer_charges_and_next_wave_carries_actual_cost(self):
+        rows = [unit(i, []) for i in range(40)]
+        self.write_plan(rows)
+        # Two equally large components exercise the deterministic tie break.
+        groups = [[[key(i) for i in range(12)], [key(i) for i in range(12, 24)], [key(24)]],
+                  [[key(25)], [key(26)]], [[key(i) for i in range(27, 39)], [key(39)]]]
+        with patch.object(workers, "batches", return_value=groups):
+            workers.publish_plan(self.plan, 7017)
+        assignments = workers.compiler.read(self.dir / "workers.json")
+        fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
+        self.assertEqual(json.loads(fields["wave0"]),
+                         {"peers": {"include": [{"batch": "0-1"}, {"batch": "0-2"}]}, "tail": "0-0"})
+        self.assertEqual(json.loads(fields["wave1"])["tail"], "")
+        # The two peers' verified limits are exactly what the original simultaneous wave supplied.
+        original = {key: {k: v for k, v in item.items() if k != "deferred"} for key, item in assignments.items()}
+        former = workers.wave_allowances(original, 0, 7017)
+        peers = workers.wave_allowances(assignments, 0, 7017)
+        self.assertEqual(peers, {name: former[name] for name in ("0-1", "0-2")})
+        self.write_charge("0-1", peers["0-1"], peers["0-1"] - 268)
+        with self.assertRaisesRegex(ValueError, "missing"):
+            workers.available(self.plan, self.dir / "usage", 0, deferred=True)
+        self.write_charge("0-2", peers["0-2"], peers["0-2"] - 206)
+        # A retry accepts exactly the completed siblings from the same run and plan.
+        with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
+            workers.prepare(self.plan, "0-0", self.parts, self.dir / "tail", usage=self.dir / "usage")
+        tail_limit = int((self.dir / "tail/allowance").read_text())
+        self.assertEqual(tail_limit, 7017 - 474)
+        self.assertGreater(tail_limit, former["0-0"])
+        self.assertCountEqual(workers.compiler.read(self.dir / "tail/assignment.json"), assignments["0-0"]["keys"])
+        self.write_charge("0-0", tail_limit, tail_limit - 3000)
+        next_balance = workers.available(self.plan, self.dir / "usage", 1)
+        self.assertEqual(next_balance, 7017 - 474 - 3000)
+        self.assertEqual(sum(workers.wave_allowances(assignments, 1, next_balance).values()), next_balance)
+        for batch, suffix, needed in [("0-0", "{0-1,0-2}", "true"), ("0-1", "", "true"),
+                                      ("1-0", "{0-0,0-1,0-2}", "true"), ("2-1", "{0-0,0-1,0-2,1-0,1-1}", "true"),
+                                      ("2-0", "{0-0,0-1,0-2,1-0,1-1,2-1}", "false")]:
+            with patch.object(workers.sys, "argv", ["workers", "inputs", str(self.plan), batch]):
+                workers.main()
+            lines = (self.dir / "output").read_text().splitlines()
+            self.assertIn("usage-suffix=" + suffix, lines[-4:])
+            self.assertIn("usage-needed=" + needed, lines[-4:])
+
     def test_unverified_prior_charge_cannot_grant_time(self):
         self.write_plan([unit(0, [])])
         layout = {"0-0": {"wave": 0, "seconds": 50}, "1-0": {"wave": 1, "seconds": 50}}
@@ -98,6 +141,9 @@ class WorkerTests(unittest.TestCase):
                 self.assertEqual(list(layout), ["0-0"])
                 self.assertEqual(layout["0-0"]["seconds"], 7200)
                 self.assertEqual(layout["0-0"]["keys"], list(dict(units)))
+                fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
+                self.assertEqual(json.loads(fields["wave0"]), {"peers": {"include": [{"batch": "0-0"}]}, "tail": ""})
+                self.assertEqual(json.loads(fields["wave1"]), {"peers": {"include": []}, "tail": ""})
         self.assertIn('used1=false', (self.dir / "output").read_text())
 
     def test_reference_worker_with_only_upstream_modules_uses_the_cache(self):
