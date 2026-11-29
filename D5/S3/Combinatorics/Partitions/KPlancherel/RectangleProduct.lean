@@ -95,6 +95,19 @@ private theorem rectangleShift_single (A B : List ℕ) (t w : ℕ)
 private noncomputable def outsideEval (A B : List ℕ) (δ : ExteriorRows A B → ℤ) : MvPolynomial σ ℚ :=
   ∏ a : ExteriorRows A B, completeAt σ ((appendedWidth A B a : ℤ) + δ a)
 
+private theorem rectangleRowsEquiv_top (A B : List ℕ) (t w : ℕ) (u : Fin A.length) :
+    rectangleRowsEquiv A B t w (.inl (.inl u)) =
+      leftRow (A ++ List.replicate t w) B (leftRow A (List.replicate t w) u) := rfl
+
+private theorem rectangleRowsEquiv_middle (A B : List ℕ) (t w : ℕ) (u : Fin t) :
+    rectangleRowsEquiv A B t w (.inl (.inr u)) =
+      leftRow (A ++ List.replicate t w) B (rightRow A (List.replicate t w)
+        ((finCongr (List.length_replicate).symm) u)) := rfl
+
+private theorem rectangleRowsEquiv_bottom (A B : List ℕ) (t w : ℕ) (u : Fin B.length) :
+    rectangleRowsEquiv A B t w (.inr u) =
+      rightRow (A ++ List.replicate t w) B u := rfl
+
 private theorem rectangleEval_eq (A B : List ℕ) (w t : ℕ)
     (δ : Fin (A ++ List.replicate t w ++ B).length → ℤ) :
     jointEval (outsideEval σ A B) (completeAt σ) w (rectangleShift A B t w δ) =
@@ -102,10 +115,9 @@ private theorem rectangleEval_eq (A B : List ℕ) (w t : ℕ)
         completeAt σ (((A ++ List.replicate t w ++ B).get a : ℤ) + δ a) := by
   rw [← (rectangleRowsEquiv A B t w).prod_comp]
   simp only [jointEval, outsideEval, Fintype.prod_sum_type, rectangleShift,
-    AddMonoidHom.coe_mk, ZeroHom.coe_mk, rectangleRowsEquiv, Equiv.trans_apply,
-    Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, Equiv.refl_apply, outsideRect, insideRect, Function.comp_apply,
-    appendedWidth, Sum.elim_inl, Sum.elim_inr, appendRowEquiv_inl, appendRowEquiv_inr,
-    get_leftRow, get_rightRow, get_rectRow]
+    AddMonoidHom.coe_mk, ZeroHom.coe_mk, outsideRect, insideRect, Function.comp_apply,
+    appendedWidth, Sum.elim_inl, Sum.elim_inr, rectangleRowsEquiv_top,
+    rectangleRowsEquiv_middle, rectangleRowsEquiv_bottom, get_leftRow, get_rightRow, get_rectRow]
   ac_rfl
 
 
@@ -127,19 +139,6 @@ private theorem prod_two_ranges_swap {M : Type*} [CommMonoid M]
   ext i
   simp [and_comm]
 
-private theorem rectangleRowsEquiv_top (A B : List ℕ) (t w : ℕ) (u : Fin A.length) :
-    rectangleRowsEquiv A B t w (.inl (.inl u)) =
-      leftRow (A ++ List.replicate t w) B (leftRow A (List.replicate t w) u) := rfl
-
-private theorem rectangleRowsEquiv_middle (A B : List ℕ) (t w : ℕ) (u : Fin t) :
-    rectangleRowsEquiv A B t w (.inl (.inr u)) =
-      leftRow (A ++ List.replicate t w) B (rightRow A (List.replicate t w)
-        ((finCongr (List.length_replicate).symm) u)) := rfl
-
-private theorem rectangleRowsEquiv_bottom (A B : List ℕ) (t w : ℕ) (u : Fin B.length) :
-    rectangleRowsEquiv A B t w (.inr u) =
-      rightRow (A ++ List.replicate t w) B u := rfl
-
 omit [Fintype σ] [DecidableEq σ] in
 private theorem oldRectangleProducts (k w t : ℕ) (A B : List ℕ)
     (hA : ∀ p ∈ A, w ≤ p) (ht : w + t = k + 1) :
@@ -151,21 +150,29 @@ private theorem oldRectangleProducts (k w t : ℕ) (A B : List ℕ)
           (1 - exponentMonomial (TopVertex A B u) * optionalMonomial (bottomShift A B a.val)) := by
   classical
   have hc (u : Fin A.length) (b : Fin B.length) :
-      rowEdge k (A ++ B) (leftRow A B u) (rightRow A B b) ↔
+      rowEdge k (A ++ B) (appendRowEquiv A B (.inl u)) (appendRowEquiv A B (.inr b)) ↔
         (b.val : ℤ) < crossThreshold k A u := by
+    change
+      rowEdge k (A ++ B) (leftRow A B u) (rightRow A B b) ↔
+        (b.val : ℤ) < crossThreshold k A u
     simpa only [rowEdge, raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and]
       using raisingPairs_append_cross k A B u b
   have ha (u v : Fin A.length) :
-      rowEdge k (A ++ B) (leftRow A B u) (leftRow A B v) ↔ rowEdge k A u v := by
+      rowEdge k (A ++ B) (appendRowEquiv A B (.inl u)) (appendRowEquiv A B (.inl v)) ↔
+        rowEdge k A u v := by
+    change rowEdge k (A ++ B) (leftRow A B u) (leftRow A B v) ↔ rowEdge k A u v
     simp only [rowEdge, get_leftRow]
     simp only [Fin.lt_def, leftRow]
   have hb (u v : Fin B.length) :
-      rowEdge k (A ++ B) (rightRow A B u) (rightRow A B v) ↔ rowEdge k B u v := by
+      rowEdge k (A ++ B) (appendRowEquiv A B (.inr u)) (appendRowEquiv A B (.inr v)) ↔
+        rowEdge k B u v := by
+    change rowEdge k (A ++ B) (rightRow A B u) (rightRow A B v) ↔ rowEdge k B u v
     simp only [rowEdge, get_rightRow]
     simp only [Fin.lt_def, rightRow]
     omega
   have hn (u : Fin B.length) (v : Fin A.length) :
-      ¬rowEdge k (A ++ B) (rightRow A B u) (leftRow A B v) := by
+      ¬rowEdge k (A ++ B) (appendRowEquiv A B (.inr u)) (appendRowEquiv A B (.inl v)) := by
+    change ¬rowEdge k (A ++ B) (rightRow A B u) (leftRow A B v)
     have hv := v.isLt
     simp only [rowEdge, Fin.lt_def, rightRow, leftRow]
     omega
@@ -200,7 +207,7 @@ private theorem oldRectangleProducts (k w t : ℕ) (A B : List ℕ)
     by_cases h₁ : a < B.length
     · simp [F, h₁]
     · simp [F, h₁, bottomShift, optionalMonomial]
-  simp only [rootFactors, Fintype.prod_sum_type, appendRowEquiv_inl, appendRowEquiv_inr,
+  simp only [rootFactors, Fintype.prod_sum_type,
     ha, hb, hc, hn, ite_false, Finset.prod_const_one, Finset.prod_mul_distrib]
   change _ = outsideInternalProduct σ k A B * _
   rw [← hx]
@@ -381,9 +388,15 @@ private theorem raisingPolynomialRows_insert_rectangle (k w t : ℕ) (A B : List
     rw [← (appendRowEquiv A B).prod_comp]
     apply Finset.prod_congr rfl
     intro a _
-    cases a <;> simp only [appendedWidth, F, Sum.elim_inl, Sum.elim_inr,
-      AddMonoidHom.coe_mk, ZeroHom.coe_mk, appendRowEquiv_inl, appendRowEquiv_inr,
-      get_leftRow, get_rightRow]
+    cases a with
+    | inl a =>
+      change completeAt σ ((A.get a : ℤ) + δ (leftRow A B a)) =
+        completeAt σ (((A ++ B).get (leftRow A B a) : ℤ) + δ (leftRow A B a))
+      rw [get_leftRow]
+    | inr b =>
+      change completeAt σ ((B.get b : ℤ) + δ (rightRow A B b)) =
+        completeAt σ (((A ++ B).get (rightRow A B b) : ℤ) + δ (rightRow A B b))
+      rw [get_rightRow]
   have hOld := raisingPolynomialRows_eq_exteriorEval σ k (A ++ B) (appendRowEquiv A B)
     F (fun a => Pi.single a 1) (outsideEval σ A B) hBasis hOldEval
   have hNew := raisingPolynomialRows_eq_exteriorEval σ k (A ++ List.replicate t w ++ B)

@@ -384,35 +384,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.app
 
 def appendRowEquiv (A B : List ℕ) : Fin A.length ⊕ Fin B.length ≃ Fin (A ++ B).length
 
-**Theorem 1.28 (appendRowEquiv_inl).**
-
-Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.appendRowEquiv_inl`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.appendRowEquiv_inl` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
-
-*Commentary.*
-
-@[simp] theorem appendRowEquiv_inl (A B : List ℕ) (u : Fin A.length) : appendRowEquiv A B (.inl u) = leftRow A B u
-
-**Theorem 1.29 (appendRowEquiv_inr).**
-
-Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.appendRowEquiv_inr`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.appendRowEquiv_inr` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
-
-*Commentary.*
-
-@[simp] theorem appendRowEquiv_inr (A B : List ℕ) (b : Fin B.length) : appendRowEquiv A B (.inr b) = rightRow A B b
-
-**Definition 1.30 (ExteriorRows).**
+**Definition 1.28 (ExteriorRows).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.ExteriorRows`
 
@@ -426,7 +398,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.Ext
 
 abbrev ExteriorRows (A B : List ℕ)
 
-**Definition 1.31 (appendedWidth).**
+**Definition 1.29 (appendedWidth).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.appendedWidth`
 
@@ -440,7 +412,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.app
 
 def appendedWidth (A B : List ℕ) : ExteriorRows A B → ℕ
 
-**Definition 1.32 (rowShiftEval).**
+**Definition 1.30 (rowShiftEval).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.rowShiftEval`
 
@@ -454,7 +426,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.row
 
 noncomputable def rowShiftEval (A : List ℕ) (e : Fin A.length → ℤ) : MvPolynomial σ ℚ
 
-**Definition 1.33 (rowRaisingProduct).**
+**Definition 1.31 (rowRaisingProduct).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.rowRaisingProduct`
 
@@ -468,7 +440,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.row
 
 noncomputable def rowRaisingProduct (k : ℕ) (A : List ℕ) : AddMonoidAlgebra (MvPolynomial σ ℚ) (Fin A.length → ℤ)
 
-**Definition 1.34 (raisingPolynomialRowsShifted).**
+**Definition 1.32 (raisingPolynomialRowsShifted).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.raisingPolynomialRowsShifted`
 
@@ -482,7 +454,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.rai
 
 noncomputable def raisingPolynomialRowsShifted (k : ℕ) (A : List ℕ) (e : Fin A.length → ℤ) : MvPolynomial σ ℚ
 
-**Theorem 1.35 (raisingPolynomialRows_append_one).**
+**Theorem 1.33 (raisingPolynomialRows_append_one).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.raisingPolynomialRows_append_one`
 
@@ -500,8 +472,6 @@ theorem raisingPolynomialRows_append_one (k : ℕ) (A : List ℕ) : MvPolynomial
 
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.ExteriorRows`
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.appendRowEquiv`
-- Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.appendRowEquiv_inl`
-- Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.appendRowEquiv_inr`
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.appendedWidth`
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.card_incomingRows_lt`
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial.completeAt`

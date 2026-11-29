@@ -315,12 +315,6 @@ def appendRowEquiv (A B : List ℕ) :
     Fin A.length ⊕ Fin B.length ≃ Fin (A ++ B).length :=
   finSumFinEquiv.trans (finCongr (List.length_append (as := A) (bs := B)).symm)
 
-@[simp] theorem appendRowEquiv_inl (A B : List ℕ) (u : Fin A.length) :
-    appendRowEquiv A B (.inl u) = leftRow A B u := rfl
-
-@[simp] theorem appendRowEquiv_inr (A B : List ℕ) (b : Fin B.length) :
-    appendRowEquiv A B (.inr b) = rightRow A B b := rfl
-
 abbrev ExteriorRows (A B : List ℕ) := Fin A.length ⊕ Fin B.length
 
 def appendedWidth (A B : List ℕ) : ExteriorRows A B → ℕ :=
@@ -433,8 +427,8 @@ theorem raisingPolynomialRows_append_one (k : ℕ) (A : List ℕ) :
   let g := rowShiftEval σ A
   let f := completeAt σ
   have hleft (a b : Fin A.length) : leftRow A B a = leftRow A B b ↔ a = b := by
-    simpa only [d, appendRowEquiv_inl, Sum.inl.injEq] using
-      (d.injective.eq_iff (a := Sum.inl a) (b := Sum.inl b))
+    change d (.inl a) = d (.inl b) ↔ a = b
+    rw [d.injective.eq_iff, Sum.inl.injEq]
   have hmix (a : Fin A.length) (b : Fin B.length) : leftRow A B a ≠ rightRow A B b := by
     intro h
     have h' : d (.inl a) = d (.inr b) := h
@@ -444,36 +438,43 @@ theorem raisingPolynomialRows_append_one (k : ℕ) (A : List ℕ) :
     | inl a =>
       apply Prod.ext
       · funext b
-        simp only [F, d, v, AddMonoidHom.coe_mk, ZeroHom.coe_mk, appendRowEquiv_inl,
-          Sum.elim_inl, Pi.single_apply, hleft]
-      · simp [F, d, v, Pi.single_apply, (hmix a last).symm]
+        change (Pi.single (leftRow A B a) 1 : Fin (A ++ B).length → ℤ) (leftRow A B b) =
+          (Pi.single a 1 : G) b
+        simp only [Pi.single_apply, hleft]
+      · change (Pi.single (leftRow A B a) 1 : Fin (A ++ B).length → ℤ) (rightRow A B last) = 0
+        simp [Pi.single_apply, (hmix a last).symm]
     | inr b =>
       have hb : b = last := Subsingleton.elim _ _
       subst b
       apply Prod.ext
       · funext a
-        simp [F, d, v, Pi.single_apply, hmix a last]
-        rfl
-      · simp [F, d, v]
+        change (Pi.single (rightRow A B last) 1 : Fin (A ++ B).length → ℤ) (leftRow A B a) = 0
+        simp [Pi.single_apply, hmix a last]
+      · exact Pi.single_eq_same _ _
   have heval (e : Fin (A ++ B).length → ℤ) :
       g (F e).1 * f (1 + (F e).2) =
         ∏ a : Fin (A ++ B).length, completeAt σ (((A ++ B).get a : ℤ) + e a) := by
     rw [← d.prod_comp, Fintype.prod_sum_type]
     have hlast (b : Fin B.length) : b = last := Subsingleton.elim _ _
-    simp only [g, f, rowShiftEval, d, F, AddMonoidHom.coe_mk, ZeroHom.coe_mk,
-      appendRowEquiv_inl, appendRowEquiv_inr, get_leftRow, get_rightRow]
+    change g (F e).1 * f (1 + (F e).2) =
+      (∏ a : Fin A.length, f (((A ++ B).get (leftRow A B a) : ℤ) + e (leftRow A B a))) *
+        ∏ b : Fin B.length, f (((A ++ B).get (rightRow A B b) : ℤ) + e (rightRow A B b))
+    simp only [g, f, rowShiftEval, F, AddMonoidHom.coe_mk, ZeroHom.coe_mk,
+      get_leftRow, get_rightRow]
     congr 1
     rw [Fintype.prod_unique]
     simp [hlast, B, last]
   have hOld (a b : Fin A.length) :
       rowEdge k (A ++ B) (d (.inl a)) (d (.inl b)) ↔ rowEdge k A a b := by
-    simp only [d, appendRowEquiv_inl, rowEdge, get_leftRow, Fin.lt_def]
+    change rowEdge k (A ++ B) (leftRow A B a) (leftRow A B b) ↔ rowEdge k A a b
+    simp only [rowEdge, get_leftRow, Fin.lt_def]
     rfl
   have hCross (a : Fin A.length) (b : Fin B.length) :
       rowEdge k (A ++ B) (d (.inl a)) (d (.inr b)) ↔ a ∈ incomingRows k A 0 := by
     have hb : b.val = 0 := by have := b.isLt; change b.val < 1 at this; omega
     have ht := raisingPairs_append_cross k A B a b
-    simpa [d, rowEdge, raisingPairs, incomingRows, hb] using ht
+    change rowEdge k (A ++ B) (leftRow A B a) (rightRow A B b) ↔ a ∈ incomingRows k A 0
+    simpa [rowEdge, raisingPairs, incomingRows, hb] using ht
   have hBack (a : Fin B.length) (b : ExteriorRows A B) :
       ¬ rowEdge k (A ++ B) (d (.inr a)) (d b) := by
     intro h
@@ -481,7 +482,7 @@ theorem raisingPolynomialRows_append_one (k : ℕ) (A : List ℕ) :
     cases b with
     | inl b =>
       have hb := b.isLt
-      simp only [d, appendRowEquiv_inl, appendRowEquiv_inr, leftRow, rightRow] at hlt
+      change A.length + a.val < b.val at hlt
       omega
     | inr b =>
       have hab : a = b := Subsingleton.elim _ _

@@ -9,8 +9,8 @@ internal sealed class FiniteKernelDocument : IScribeDocumentDefinition
         AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A strictly positive harmonic function gives a probability transition by diagonal scaling. Reversal through an involution supplies the stationary product. A maximizer of the ratio of any stationary vector to that product forces the same ratio along every positive edge.", H("FiniteKernel"), Blocks(
-            Paragraph(Text("A strictly positive harmonic function gives a probability transition by diagonal scaling. Reversal through an involution supplies the stationary product. A maximizer of the ratio of any stationary vector to that product forces the same ratio along every positive edge.")),
+        "On a nonempty finite state space, a nonnegative kernel Q with a positive harmonic function h gives the transition P(x,y)=Q(x,y)h(y)/h(x). If an involution c satisfies the weighted reversal Q(x,y)=Q(c(y),c(x)) and the positive edges of P connect every ordered pair by directed paths, the normalized weights h(x)h(c(x)) give the unique stationary probability for P and are invariant under c.", H("FiniteKernel"), Blocks(
+            Paragraph(Text("A maximizer of the ratio of a stationary weight to the product forces the same ratio at each predecessor along a positive edge. Directed paths then give the same ratio at every state.")),
             Describe.Lean(DescribeId.Create("finitekernel-stationary"),
                 DeclarationHandle.Create(Module + ".Stationary"), H("Stationary"),
                 StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("def Stationary (P : S → S → F) (u : S → F) : Prop"))), DescribeRole.Definition),
