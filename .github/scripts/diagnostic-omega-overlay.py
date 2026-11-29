@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "src/D5Checks"))
 from host_lake import lake_layout
 from lean_artifact_inventory import Module, PROJECT_BUILD, compiler_path
 from lean_module_shards import pack_shard, restore_shard
+from overlay_cache import inventory
 
 GUARD = "D5.S0.Computability.GuardedWall"
 CORE = "OmegaInit.Core"
@@ -47,11 +48,12 @@ def transfer(action, sha, path, expectation=True):
 
 def profile(label):
     lake,libs=lake_layout(label=="strict",False,reference=label=="reference")
-    return lake, {
-        "guard": (ROOT,GUARD,Module("trureturing", Path("D5/S0/Computability/GuardedWall.lean"),libs[""].relative_to(ROOT/PROJECT_BUILD).parent.parent)),
-        "core": (PACKAGE,CORE,Module("trureturing", Path("strict" if label=="strict" else "src")/"OmegaInit/Core.lean",
-                                     libs["OmegaInit"].relative_to(PACKAGE/PROJECT_BUILD).parent.parent))
-    }
+    selected=inventory(label,libs,{
+        GUARD: ROOT/"D5/S0/Computability/GuardedWall.lean",
+        CORE: PACKAGE / ("strict" if label=="strict" else "src") / "OmegaInit/Core.lean"})
+    return lake,{("guard" if name==GUARD else "core"):(owner,name,module)
+                 for owner,modules in selected.items() for name,module in modules.items()}
+
 
 
 def build(lake, no_build=False):
