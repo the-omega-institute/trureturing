@@ -104,7 +104,19 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimirEight_pai
 
 The weight-eight Casimir pairs with a weight-eight state as minus the trace of its primary zero-mode compression.
 
-**Theorem 1.9 (Weight-twelve primary one-point coefficient).**
+**Theorem 1.9 (Trace on the vacuum orthogonal complement).**
+
+Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.trace_eq_primary_of_vacuum_orthogonal`
+
+*Proof.* Machine-checked in Lean as `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.trace_eq_primary_of_vacuum_orthogonal` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Assume h≥4, a finite-dimensional primary summand, translation L₋₁ and the Virasoro adjoint. If a weight-h state is orthogonal to the full weight-h vacuum level, adjunction makes both relevant Ward pairings vanish. The vacuum diagonal of its grade-three zero mode is zero, so the full trace equals the primary compression trace.
+
+**Theorem 1.10 (Weight-twelve primary one-point coefficient).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimirTwelve_pair_eq_neg_trace`
 
@@ -116,7 +128,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimirTwelve_pa
 
 If a weight-twelve state is killed by every strictly positive Virasoro mode, the two Ward pairings vanish and its zero mode has zero vacuum diagonal. The weight-twelve Casimir pairs with that state as minus the full grade-three zero-mode trace at q in the c=48 one-point series.
 
-**Theorem 1.10 (Homogeneity of the ordinary Casimir).**
+**Theorem 1.11 (Homogeneity of the ordinary Casimir).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_mem_grade`
 
@@ -128,7 +140,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_mem_grad
 
 If the image of i is the embedded grade-three primary submodule, then every summand in the ordinary Casimir lies in grade h by the homogeneous mode law, for every integer h.
 
-**Definition 1.11 (Grade-three conformal trace design).**
+**Definition 1.12 (Grade-three conformal trace design).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.GradeThreeConformalTraceDesign`
 
@@ -140,7 +152,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.GradeThreeConfor
 
 A linear projection preserves each grade, takes it into the corresponding Virasoro vacuum descendant level, fixes the vacuum, is idempotent and commutes with strictly positive Virasoro modes. The trace identity matches the full grade-three zero-mode traces of a homogeneous state and its projection for weights from zero through the design strength t.
 
-**Theorem 1.12 (Vacuum membership from vanishing traces).**
+**Theorem 1.13 (Vacuum membership from vanishing traces).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_mem_vacuum_of_trace_vanishing`
 
@@ -152,7 +164,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_mem_vacu
 
 Assume h≥4 and a finite-dimensional grade h with nondegenerate restricted form. If the full grade-three trace vanishes on every grade-h state orthogonal to all weight-h vacuum descendants, the ordinary Casimir belongs to their span. The two Ward pairings kill the vacuum diagonal on this orthogonal complement. The signed pairing then gives zero there, and the double orthogonal identifies the vacuum span.
 
-**Theorem 1.13 (Vacuum membership under a trace design).**
+**Theorem 1.14 (Vacuum membership under a trace design).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_mem_vacuum_of_trace_design`
 
@@ -164,7 +176,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_mem_vacu
 
 Assume 4≤h≤t and a finite-dimensional grade h with nondegenerate restricted form. A grade-three trace design of strength t puts the weight-h ordinary Casimir in the Virasoro vacuum descendant span. Commutation with positive modes shows by induction that the projection's kernel is orthogonal to the vacuum descendants. Nondegeneracy makes the projection zero on their orthogonal complement, so the design identity supplies the needed trace vanishing.
 
-**Theorem 1.14 (Weight-eight vacuum membership).**
+**Theorem 1.15 (Weight-eight vacuum membership).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimirEight_mem_vacuum`
 
@@ -192,6 +204,7 @@ Assume finite-dimensional grade eight with nondegenerate restricted form. If the
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.primary_highest`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.projectedZeroMode`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.projectedZeroModeAt`
+- Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.trace_eq_primary_of_vacuum_orthogonal`
 - Dependency: [D5/S3/VertexAlgebra/StateField/C48PrimaryGradeThree](C48PrimaryGradeThree.md)
 - Dependency: [D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace](C48VacuumWordTrace.md)
 - Dependency: [D5/S3/VertexAlgebra/StateField/SkewSymmetry](SkewSymmetry.md)
