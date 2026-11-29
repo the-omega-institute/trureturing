@@ -174,11 +174,6 @@ private theorem mem_cycleWord (k : ℕ) (m : Reduced k) (i : Fin (k + 1)) :
 def reducedCycle {k : ℕ} (m : Reduced k) : Equiv.Perm (Fin (k + 1)) :=
   (cycleWord k m).formPerm
 
-theorem reducedCycle_isCycleOn {k : ℕ} (m : Reduced k) :
-    (reducedCycle m).IsCycleOn Set.univ := by
-  simpa only [reducedCycle, Set.ofPred_true, mem_cycleWord] using
-    (cycleWord_nodup k m).isCycleOn_formPerm
-
 private theorem reverse_rotate_sub {A : Type*} (l : List A) (d : ℕ) (hd : d < l.length) :
     (l.rotate (l.length - d)).reverse = l.reverse.rotate d := by
   rw [List.reverse_rotate]

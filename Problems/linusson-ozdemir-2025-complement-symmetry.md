@@ -42,7 +42,7 @@ A mismatch of the raw weak-cover fibres, a changed factorial ratio, an omitted p
 
 The Lean declaration KPlancherelComplement.real_stationary_law constructs the normalized law, proves it is the unique stationary probability, and proves complement invariance. Its projection uses sourceTransition with every raw cover in the target fibre. Its weight uses sourceCoefficient through liftReduced.
 
-The stationary theorem has a validated source-equivalence binding. The four-slot escape audit for 156 supporting theorems remains unfinished under the repository’s §3.9 exception. [Audit inventory](https://github.com/the-omega-institute/trureturing/issues/35523#issuecomment-7251539773)
+The stationary theorem has a validated source-equivalence binding. The four-slot escape audit for 155 supporting theorems remains unfinished under the repository’s §3.9 exception. [Audit inventory](https://github.com/the-omega-institute/trureturing/issues/35523#issuecomment-7251539773)
 
 ## Triage
 
