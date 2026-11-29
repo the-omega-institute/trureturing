@@ -97,6 +97,27 @@ private theorem test_pair (f g : 𝓢(ℝ, ℂ)) (K : 𝓢(ℝ × ℝ, ℂ)) :
   change (g.toLp 2 μ) xy.2 = g xy.2 at hy
   rw [hx, hy]
 
+private theorem left_derivative_integral (K : 𝓢(ℝ × ℝ, ℂ)) (f g : 𝓢(ℝ, ℂ)) :
+    (∫ xy : ℝ × ℝ, conj ((∂_{(1 : ℝ)} f : 𝓢(ℝ, ℂ)) xy.1) * K xy * g xy.2 ∂μ₂) =
+      -(∫ xy : ℝ × ℝ, conj (f xy.1) *
+        (∂_{((1 : ℝ), (0 : ℝ))} K : 𝓢(ℝ × ℝ, ℂ)) xy * g xy.2 ∂μ₂) := by
+  let A : 𝓢(ℝ × ℝ, ℂ) := ∂_{((1 : ℝ), (0 : ℝ))} K
+  rw [integral_prod_symm _ (test_pair_integrable (∂_{(1 : ℝ)} f) g K),
+    integral_prod_symm _ (test_pair_integrable f g A), ← integral_neg]
+  apply integral_congr_ae
+  exact Eventually.of_forall fun y => by
+    dsimp only
+    rw [integral_mul_const, integral_mul_const, ← neg_mul]
+    have h := SchwartzMap.integral_bilinear_deriv_right_eq_neg_left f (fixedColumn K y)
+      ((ContinuousLinearMap.mul ℝ ℂ).comp Complex.conjCLE.toContinuousLinearMap)
+    simp only [ContinuousLinearMap.comp_apply, col_derivative] at h
+    have h' : (∫ x : ℝ, conj (deriv f x) * K (x, y)) =
+        -(∫ x : ℝ, conj (f x) * A (x, y)) := by
+      change (∫ x : ℝ, conj (f x) * A (x, y)) =
+        -(∫ x : ℝ, conj (deriv f x) * K (x, y)) at h
+      simpa only [neg_neg] using (congrArg Neg.neg h).symm
+    simp_rw [SchwartzMap.lineDerivOp_apply_eq_fderiv, fderiv_apply_one_eq_deriv, h']
+
 /-- Momentum's commutator with a Schwartz kernel is the integral operator for
 minus i times the derivative in direction (1, 1), in the weak pairing on the Schwartz core. -/
 theorem momentum_commutator_kernel (K : 𝓢(ℝ × ℝ, ℂ)) (f g : 𝓢(ℝ, ℂ)) :
@@ -112,30 +133,12 @@ theorem momentum_commutator_kernel (K : 𝓢(ℝ × ℝ, ℂ)) (f g : 𝓢(ℝ, 
   let B : 𝓢(ℝ × ℝ, ℂ) := ∂_{((0 : ℝ), (1 : ℝ))} K
   have hA : (∫ xy : ℝ × ℝ, conj (momentumTest f xy.1) * K xy * g xy.2 ∂μ₂) =
       -Complex.I * ∫ xy : ℝ × ℝ, conj (f xy.1) * A xy * g xy.2 ∂μ₂ := by
-    rw [integral_prod_symm _ (test_pair_integrable (momentumTest f) g K),
-      integral_prod_symm _ (test_pair_integrable f g A), ← integral_const_mul]
-    apply integral_congr_ae
-    exact Eventually.of_forall fun y => by
-      dsimp only
-      rw [integral_mul_const, integral_mul_const]
-      have h := SchwartzMap.integral_bilinear_deriv_right_eq_neg_left f (fixedColumn K y)
-        ((ContinuousLinearMap.mul ℝ ℂ).comp Complex.conjCLE.toContinuousLinearMap)
-      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.mul_apply,
-        Complex.conjCLE_apply, col_derivative] at h
-      have h' : (∫ x : ℝ, conj (deriv f x) * K (x, y)) =
-        -(∫ x : ℝ, conj (f x) * A (x, y)) := by
-        change (∫ x : ℝ, conj (f x) * A (x, y)) =
-          -(∫ x : ℝ, conj (deriv f x) * K (x, y)) at h
-        simpa only [neg_neg] using (congrArg Neg.neg h).symm
-      have he (x : ℝ) : conj (momentumTest f x) * K (x, y) =
-        Complex.I * (conj (deriv f x) * K (x, y)) := by
-        simp only [momentumTest, _root_.smul_apply, smul_eq_mul,
-          SchwartzMap.lineDerivOp_apply_eq_fderiv, fderiv_apply_one_eq_deriv, map_mul,
-          map_neg, Complex.conj_I, neg_neg]
-        ring
-      simp_rw [he]
-      rw [integral_const_mul, h']
-      ring
+    have h := left_derivative_integral K f g
+    simp only [momentumTest, _root_.smul_apply, smul_eq_mul,
+      map_mul, map_neg, Complex.conj_I, neg_neg]
+    simp_rw [mul_assoc (Complex.I : ℂ)]
+    rw [integral_const_mul, h]
+    ring
   have hB : (∫ xy : ℝ × ℝ, conj (f xy.1) * K xy * momentumTest g xy.2 ∂μ₂) =
       Complex.I * ∫ xy : ℝ × ℝ, conj (f xy.1) * B xy * g xy.2 ∂μ₂ := by
     rw [integral_prod _ (test_pair_integrable f (momentumTest g) K),
@@ -158,7 +161,8 @@ theorem momentum_commutator_kernel (K : 𝓢(ℝ × ℝ, ℂ)) (f g : 𝓢(ℝ, 
       rw [integral_const_mul, h]
       ring
   rw [hA, hB, ← integral_const_mul, ← integral_const_mul,
-    ← integral_sub ((test_pair_integrable f g A).const_mul _) ((test_pair_integrable f g B).const_mul _)]
+    ← integral_sub ((test_pair_integrable f g A).const_mul _)
+      ((test_pair_integrable f g B).const_mul _)]
   apply integral_congr_ae
   exact Eventually.of_forall fun xy => by
     simp only [A, B, _root_.smul_apply, smul_eq_mul, SchwartzMap.lineDerivOp_apply_eq_fderiv]
@@ -166,5 +170,67 @@ theorem momentum_commutator_kernel (K : 𝓢(ℝ × ℝ, ℂ)) (f g : 𝓢(ℝ, 
       ext <;> norm_num
     rw [hv, map_add]
     ring
+
+/-- The one-mode oscillator Hamiltonian acting on a Schwartz vector. -/
+def oscillatorTest (f : 𝓢(ℝ, ℂ)) : 𝓢(ℝ, ℂ) :=
+  (1 / 2 : ℝ) • (SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => x ^ 2) f -
+     ∂_{(1 : ℝ)} (∂_{(1 : ℝ)} f))
+
+/-- The oscillator Hamiltonian applied to the output variable of a Schwartz kernel. -/
+def oscillatorKernel (K : 𝓢(ℝ × ℝ, ℂ)) : 𝓢(ℝ × ℝ, ℂ) :=
+  (1 / 2 : ℝ) • (SchwartzMap.smulLeftCLM ℂ (fun xy : ℝ × ℝ => xy.1 ^ 2) K -
+    ∂_{((1 : ℝ), (0 : ℝ))} (∂_{((1 : ℝ), (0 : ℝ))} K))
+
+/-- The oscillator differential expression in the output variable is transferred to
+the left Schwartz test by integration by parts. -/
+theorem oscillator_kernel_pair (K : 𝓢(ℝ × ℝ, ℂ)) (f g : 𝓢(ℝ, ℂ)) :
+    let T := integralKernelOp μ K (kernel_memLp K)
+    let A := integralKernelOp μ (oscillatorKernel K) (kernel_memLp (oscillatorKernel K))
+    ⟪f.toLp 2 μ, A (g.toLp 2 μ)⟫_ℂ = ⟪(oscillatorTest f).toLp 2 μ, T (g.toLp 2 μ)⟫_ℂ := by
+  dsimp only
+  rw [test_pair, test_pair]
+  let XK := SchwartzMap.smulLeftCLM ℂ (fun xy : ℝ × ℝ => xy.1 ^ 2) K
+  let DK : 𝓢(ℝ × ℝ, ℂ) := ∂_{((1 : ℝ), (0 : ℝ))} (∂_{((1 : ℝ), (0 : ℝ))} K)
+  let Xf := SchwartzMap.smulLeftCLM ℂ (fun x : ℝ => x ^ 2) f
+  let Df : 𝓢(ℝ, ℂ) := ∂_{(1 : ℝ)} (∂_{(1 : ℝ)} f)
+  have hX : (∫ xy : ℝ × ℝ, conj (f xy.1) * XK xy * g xy.2 ∂μ₂) =
+      ∫ xy : ℝ × ℝ, conj (Xf xy.1) * K xy * g xy.2 ∂μ₂ := by
+    apply integral_congr_ae
+    exact Eventually.of_forall fun xy => by
+      have hf : (fun x : ℝ => x ^ 2).HasTemperateGrowth :=
+        (ContinuousLinearMap.id ℝ ℝ).hasTemperateGrowth.pow 2
+      have hK : (fun xy : ℝ × ℝ => xy.1 ^ 2).HasTemperateGrowth :=
+        (ContinuousLinearMap.fst ℝ ℝ ℝ).hasTemperateGrowth.pow 2
+      simp only [XK, Xf, SchwartzMap.smulLeftCLM_apply_apply hf,
+        SchwartzMap.smulLeftCLM_apply_apply hK, Complex.real_smul, map_mul, Complex.conj_ofReal]
+      ring
+  have hD : (∫ xy : ℝ × ℝ, conj (f xy.1) * DK xy * g xy.2 ∂μ₂) =
+      ∫ xy : ℝ × ℝ, conj (Df xy.1) * K xy * g xy.2 ∂μ₂ := by
+    have h₁ := left_derivative_integral K (∂_{(1 : ℝ)} f) g
+    have h₂ := left_derivative_integral (∂_{((1 : ℝ), (0 : ℝ))} K) f g
+    rw [h₂, neg_neg] at h₁
+    exact h₁.symm
+  have hL : (∫ xy : ℝ × ℝ, conj (f xy.1) * oscillatorKernel K xy * g xy.2 ∂μ₂) =
+      (1 / 2 : ℂ) * ((∫ xy : ℝ × ℝ, conj (f xy.1) * XK xy * g xy.2 ∂μ₂) -
+        ∫ xy : ℝ × ℝ, conj (f xy.1) * DK xy * g xy.2 ∂μ₂) := by
+    rw [← integral_sub (test_pair_integrable f g XK) (test_pair_integrable f g DK),
+      ← integral_const_mul]
+    apply integral_congr_ae
+    exact Eventually.of_forall fun xy => by
+      simp only [oscillatorKernel, _root_.smul_apply, _root_.sub_apply, Complex.real_smul,
+        Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat, XK, DK]
+      ring
+  have hR : (∫ xy : ℝ × ℝ, conj (oscillatorTest f xy.1) * K xy * g xy.2 ∂μ₂) =
+      (1 / 2 : ℂ) * ((∫ xy : ℝ × ℝ, conj (Xf xy.1) * K xy * g xy.2 ∂μ₂) -
+        ∫ xy : ℝ × ℝ, conj (Df xy.1) * K xy * g xy.2 ∂μ₂) := by
+    rw [← integral_sub (test_pair_integrable Xf g K) (test_pair_integrable Df g K),
+      ← integral_const_mul]
+    apply integral_congr_ae
+    exact Eventually.of_forall fun xy => by
+      simp only [oscillatorTest, _root_.smul_apply, _root_.sub_apply, Complex.real_smul,
+        map_mul, map_sub, Complex.conj_ofReal, Complex.ofReal_div, Complex.ofReal_one,
+        Complex.ofReal_ofNat, map_div₀, map_ofNat, map_one, Xf, Df]
+      ring
+  rw [hL, hR, hX, hD]
 
 end D5.S3.Quantum.Analysis.Wigner
