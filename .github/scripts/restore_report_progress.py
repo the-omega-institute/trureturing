@@ -16,10 +16,12 @@ sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 
 from lean_artifact_inventory import PROJECT_BUILD, import_closure
 from lean_cache import publication_mathlib
+from lean_cache_release import remaining
 from lean_module_cache import REPORT_READ_ERRORS, SCHEMA, checkout_targets, shard_fingerprint
 from lean_module_remote import TAG, Remote
 from lean_module_shards import NAME, has_unsafe_parent, report_paths, restore_shard
 from lean_release_index import valid_digest
+from report_backlog import first_parents
 
 
 PROGRESS_SCHEMA = "report-progress-v1"
@@ -92,19 +94,45 @@ def matching_groups(layout, source, mathlib, wanted, targets):
     return shards, selections
 
 
-def verified_reports(root, remote, plan, modules, members_by_group, destination=None):
-    """Verify each physical tag and its archive. A publisher retry can discard the installed copies."""
+def report_candidates(remote, plan):
+    """Select addresses from one catalog per Release, without opening any asset."""
     version = plan["version"]
     source = TAG.fullmatch(version)[1]
     check_tag(remote, version, source)
-    checked_tags = {version}
-    restored = set()
-    for group, row in remote.partials(plan).items():
-        tag = row["version"]
-        try:
-            if tag not in checked_tags:
+    wanted = {row["asset"]: group for group, row in plan["shards"].items()}
+    rows, conflicts = {}, set()
+    for tag, assets in remote.candidates(plan):
+        names = wanted.keys() & assets.keys()
+        if names and tag != version:
+            try:
                 check_tag(remote, tag, source)
-                checked_tags.add(tag)
+            except READ_ERRORS as error:
+                warn(tag, error)
+                continue
+        for name in names:
+            asset = assets[name]
+            group = wanted[name]
+            digest = asset.get("digest")
+            size = asset.get("size")
+            if (asset.get("state") != "uploaded" or type(size) is not int or size < 75
+                    or not isinstance(digest, str) or not digest.startswith("sha256:")
+                    or not valid_digest(digest[7:])):
+                continue
+            row = dict(plan["shards"][group], version=tag, bytes=size, sha256=digest[7:])
+            previous = rows.setdefault(group, row)
+            if (previous["sha256"], previous["bytes"]) != (row["sha256"], size):
+                conflicts.add(group)
+    for group in conflicts:
+        del rows[group]
+        warn(group, ValueError("conflicting early report addresses"))
+    return rows
+
+
+def verified_reports(root, remote, plan, modules, members_by_group, destination=None):
+    """Verify each physical tag and its archive. A publisher retry can discard the installed copies."""
+    restored = set()
+    for group, row in report_candidates(remote, plan).items():
+        try:
             with tempfile.TemporaryDirectory() as directory:
                 archive = Path(directory) / "report.tar.gz"
                 remote.download(row, archive)
@@ -122,7 +150,7 @@ def verified_reports(root, remote, plan, modules, members_by_group, destination=
     return restored
 
 
-def restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored):
+def restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored, *, lineage=None):
     layout = remote.publication_layout(version, LAYOUT)
     if layout is None:
         return False
@@ -130,10 +158,12 @@ def restore_version(root, remote, version, tip, mathlib, modules, targets, wante
     shards, selections = matching_groups(layout, source, mathlib, wanted, targets)
     if not shards:
         return False
-    if source != tip:
-        comparison = remote.api(f"compare/{source}...{tip}?per_page=1")
-        if comparison["status"] != "ahead" or comparison["merge_base_commit"]["sha"] != source:
-            raise ValueError("early report source is outside protected dev")
+    if source != tip and (lineage is None or source not in lineage):
+        deadline = time.monotonic() + remaining(remote.deadline)
+        ancestors = first_parents(tip, source, api=remote.api, deadline=deadline)
+        if lineage is not None:
+            lineage.update(ancestors)
+            lineage.add(source)
     plan = dict(kind="report", version=version, mathlib=mathlib, shards=shards, source_only=True)
     hits = verified_reports(root, remote, plan, modules, selections, root / PROJECT_BUILD)
     restored.update(hits)
@@ -165,9 +195,11 @@ def restore(root, requested):
             mathlib, _ = publication_mathlib(root)
             remote = Remote(root, time.monotonic() + READ_SECONDS, kind="report")
             tip = protected_tip(remote)
+            lineage = {tip}
             for version in islice(versions(remote, tip), MAX_VERSIONS):
                 try:
-                    if restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored):
+                    if restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored,
+                                       lineage=lineage):
                         result["versions"].append(version)
                 except READ_ERRORS as error:
                     warn(version, error)

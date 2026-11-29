@@ -60,6 +60,7 @@ class ReportProgressTests(unittest.TestCase):
                 source.write_text("def exampleValue := 0\n")
         self.enterContext(patch.object(reader, "checkout_targets", side_effect=self.checkout))
         self.enterContext(patch.object(reader, "publication_mathlib", return_value=(self.mathlib, "fixture")))
+        self.enterContext(patch.object(reader, "first_parents", side_effect=self.first_parents))
         self.enterContext(patch.object(host, "gh", side_effect=self.gh))
         self.enterContext(patch.object(GitHubHTTP, "api", side_effect=self.api))
         self.enterContext(patch.object(GitHubHTTP, "asset", side_effect=self.asset))
@@ -88,6 +89,13 @@ class ReportProgressTests(unittest.TestCase):
         if self.base is None:
             raise host.GitHubCommandError(1, args, output='{"status":"404"}', stderr="HTTP 404: Not Found")
         return json.dumps({"ref": "refs/heads/lean-modules-published-report", "object": {"sha": self.base}})
+
+    def first_parents(self, tip, source, *, api, deadline):
+        self.assertEqual((tip, source), (self.dev, self.source))
+        self.assertGreater(deadline, 0)
+        if not self.ancestry:
+            raise ValueError("source is outside the first-parent history")
+        return [tip]
 
     def api(self, path, *, method="GET", **_):
         self.assertEqual(method, "GET")
@@ -185,8 +193,30 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(self.scoped_roots, [{"Demo.Root", "Demo.Local", "Demo.Utility"}])
         self.assert_present({"Demo.Dependency", "Demo.Utility", "Demo.Local"})
         self.assertCountEqual(self.downloads, [(self.version, reader.LAYOUT, None),
-                                              (mixed[0], mixed[1], 75), (mixed[0], mixed[1], None),
-                                              (utilities[0], utilities[1], 75), (utilities[0], utilities[1], None)])
+                                              (*mixed, None), (*utilities, None)])
+
+    def test_one_bad_download_leaves_an_overflow_sibling_available_without_range_reads(self):
+        failed = self.stage_group("failed", ["Demo.Root"])
+        valid = self.stage_group("valid", ["Demo.Dependency"], overflow=True)
+        for index in range(15000):
+            self.stage_group(f"pending-{index}", [f"Other.Module{index}"], changed=[f"Other.Module{index}"],
+                             uploaded=False)
+        def read(asset, tag, offset=0, length=None):
+            if length is not None or (tag, asset["name"]) == failed:
+                raise reader.HTTPException("unavailable")
+            yield from self.asset(asset, tag, offset, length)
+        with patch.object(GitHubHTTP, "asset", side_effect=read):
+            self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Dependency"])
+        self.assertIn((*valid, None), self.downloads)
+        self.assertEqual(self.requests.count("git/matching-refs/tags/" + self.version + "-part-"), 1)
+        self.assertEqual(self.requests.count("releases/tags/" + valid[0]), 1)
+
+    def test_conflicting_copies_of_one_group_do_not_hide_a_valid_sibling(self):
+        tag, name = self.stage_group("conflict", ["Demo.Root"])
+        self.upload_fixture(tag + "-part-2", name, self.payloads[tag, name] + b"bad")
+        self.stage_group("valid", ["Demo.Dependency"])
+        self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Dependency"])
+        self.assertFalse(any(asset == name for _, asset, _ in self.downloads))
 
     def test_wrong_source_binding_and_unprotected_sources_fail_closed(self):
         self.stage_group("matching", ["Demo.Root"])
@@ -202,6 +232,28 @@ class ReportProgressTests(unittest.TestCase):
                 self.assertEqual(self.restore("Demo.Root")["restored"], 0)
                 self.assertFalse(any(name != reader.LAYOUT for _, name, _ in self.downloads))
                 self.assert_present(set())
+
+    def test_merged_side_parent_is_rejected_before_shard_lookup(self):
+        from report_backlog import first_parents
+
+        # Both parents share the merge tip, and GitHub's compare returns
+        # "ahead" for either. Only the merge's first parent may seed a report.
+        self.stage_group("matching", ["Demo.Root"])
+        with patch.object(reader, "first_parents", wraps=first_parents) as history, \
+                patch.dict(os.environ, {"GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "owner/repo"}), \
+                patch("subprocess.run") as git, patch("subprocess.check_output", return_value=self.dev + "\n" + self.base + "\n"):
+            self.upload_fixture(self.version, reader.LAYOUT, json.dumps(self.layout).encode())
+            remote = reader.Remote(self.root, kind="report")
+            original_api = remote.api
+            remote.api = lambda path: (dict(ahead_by=2, merge_base_commit={"sha": self.source})
+                                       if path.startswith("compare/") else original_api(path))
+            with self.assertRaisesRegex(ValueError, "first-parent history"):
+                reader.restore_version(self.root, remote, self.version, self.dev, self.mathlib,
+                                       self.modules, self.targets, {"Demo.Root"}, set())
+            history.assert_called_once()
+            self.assertIn("--depth=3", git.call_args.args[0])
+        self.assert_present(set())
+        self.assertEqual(self.downloads, [(self.version, reader.LAYOUT, None)])
 
     def test_fingerprint_covers_even_the_unrequested_member(self):
         self.stage_group("matching", ["Demo.Root", "Demo.Unrelated"])

@@ -90,6 +90,28 @@ class ReportScheduleTest(unittest.TestCase):
             schedule.require_compiler_release(self.old, None)
         self.outputs.assert_not_called()
 
+    def test_exact_publication_from_later_attempt_satisfies_carried_report_pin(self):
+        self.backlog.publication_status.return_value = "published"
+        with patch.object(schedule, "parent_finished") as parent:
+            schedule.require_compiler_release(self.old, (42, 1))
+        parent.assert_not_called()
+        self.backlog.publication_status.assert_called_once_with("compiler", self.old)
+        self.outputs.assert_called_once_with(ready="true")
+
+    def test_changed_attempt_requires_verified_same_source_publication_after_race(self):
+        for final in ("published", "staged"):
+            with self.subTest(final=final), patch.object(schedule, "parent_finished",
+                                                         side_effect=ValueError("changed attempt")):
+                self.backlog.publication_status.side_effect = ["missing", final]
+                self.outputs.reset_mock()
+                if final == "published":
+                    schedule.require_compiler_release(self.old, (42, 1))
+                    self.outputs.assert_called_once_with(ready="true")
+                else:
+                    with self.assertRaisesRegex(ValueError, "changed attempt"):
+                        schedule.require_compiler_release(self.old, (42, 1))
+                    self.outputs.assert_not_called()
+
     def test_accepted_compiler_parent_has_the_exact_repository_workflow_attempt_and_dispatch_owner(self):
         row = self.run_row(2, status="in_progress", conclusion=None)
         manual = dict(row, event="workflow_dispatch", actor=dict(login="loning"), triggering_actor=dict(login="loning"))

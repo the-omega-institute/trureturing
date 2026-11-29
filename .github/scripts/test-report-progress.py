@@ -85,6 +85,41 @@ class ProgressTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pinned inputs"):
             self.prepare(2)
 
+    def test_new_compiler_attempt_with_changed_units_and_seeds_reuses_the_durable_groups(self):
+        original = self.prepare(2)
+        # An attempt at the same source can recover all compiler inputs and
+        # have a new physical layout. A new report planner would make one group.
+        self.compiler["shards"] = {"combined": {"members": list(self.targets)}}
+        for row in self.compiler["targets"].values():
+            row["shard"] = "combined"
+        self.compiler["compiler_dag"] = dict(coherent=True, units={}, seeds={
+            "owners": {n: "recovered" for n in self.targets}, "rows": {"recovered": {"asset": "completed.tar.gz"}}})
+        self.assertEqual(len(progress.make_layout(self.compiler, self.targets, 2)["groups"]), 1)
+        resumed = progress.prepare(self.root, self.source, self.compiler, 2, self.remote, 123, 3)
+        self.assertEqual(resumed, original)
+        self.assertEqual(self.service.uploads, 1)
+        self.compiler["targets"]["Reg.Claim"]["key"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "compiler target inputs"):
+            self.prepare(2)
+
+    def test_saved_layout_must_cover_all_exact_report_inputs_once(self):
+        layout = self.prepare(2)
+        first, second = layout["groups"]
+        cases = [
+            (dict(lanes=[[first, first]]), "every group exactly once"),
+            (dict(lanes=[[first]]), "every group exactly once"),
+            (dict(groups={first: layout["groups"][first]}, lanes=[[first]]), "omit pinned inputs"),
+            (dict(groups={first: layout["groups"][first], second: layout["groups"][first]}), "pinned inputs"),
+            (dict(groups={**layout["groups"], first: dict(layout["groups"][first], asset="other")}), "fingerprint"),
+            (dict(groups={**layout["groups"], first: dict(layout["groups"][first], fingerprint="f" * 64)}),
+             "fingerprint"),
+            (dict(source="f" * 40), "source"),
+            (dict(mathlib="f" * 40), "mathlib"),
+        ]
+        for changes, diagnostic in cases:
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, diagnostic):
+                progress.check_layout(dict(layout, **changes), self.compiler, self.targets)
+
     def test_preparation_recovers_interrupted_layout_reservation(self):
         tag = self.remote.version(self.source)
         _, assets = self.remote.catalog(tag, create=True)
@@ -177,23 +212,23 @@ class ProgressTest(unittest.TestCase):
         self.assertNotIn((tag, "index.json"), self.service.files)
         self.assertNotIn((tag, "published.json"), self.service.files)
 
-    def test_failed_parent_does_not_publish_blocked_group(self):
-        layout = self.prepare(2)
+    def test_failed_parent_drains_ready_groups_and_logs_remaining_prerequisites(self):
+        layout = self.prepare(1)
         compiler = Mock()
         compiler.confirmed.return_value = {}
         compiler.splits.return_value = {}
-        compiler.partials.return_value = {}
-        compiler.published.return_value = None
+        compiler.partials.return_value = {"D5.A": self.compiler["shards"]["D5.A"]}
         output = io.StringIO()
         with (redirect_stdout(output), patch.object(progress, "parent_state", return_value="failure"),
-              patch.object(progress, "materialize") as extract,
+              patch.object(progress, "install_compilers") as install, patch.object(progress, "publish_groups") as publish,
               patch.object(progress.time, "sleep") as pause):
-            progress.work(self.root, layout, self.compiler, 1, 123, 2,
-                          self.make_remote(kind="report", lane=1, lanes=2), compiler)
-        extract.assert_not_called()
+            progress.work(self.root, layout, self.compiler, 0, 123, 2, self.make_remote(kind="report", lane=0), compiler)
+        self.assertEqual(install.call_args.args[5], {"D5.A"})
+        self.assertEqual([tuple(c.args[5]) for c in publish.call_args_list], [("D5.A-early-1",)])
         pause.assert_not_called()
-        self.assertEqual(self.service.uploads, 1)
-        self.assertIn("D5.B-early-1: 3 missing compiler prerequisites including D5.A, D5.B, Reg.Claim",
+        compiler.partials.assert_called_once()
+        compiler.published.assert_not_called()
+        self.assertIn("D5.B-early-1: 2 missing compiler prerequisites including D5.B, Reg.Claim",
                       output.getvalue())
 
     def test_same_shard_diamond_splits_independent_units_and_registry_dependencies(self):
@@ -365,10 +400,13 @@ class ProgressTest(unittest.TestCase):
                 path = self.root / progress.PROJECT_BUILD / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(target.encode())
+        tracker = progress.ReportProgress(0, len(groups))
+        tracker.inventory(ready=len(groups))
         with (patch.object(progress, "restore_artifacts"), patch.object(progress, "materialize"),
               patch("lean_module_shards.verify_backend_hashes")):
             progress.publish_groups(self.root, self.modules, self.targets, self.remote, plan, groups,
-                                    {n: [n] for n in ("D5.A", "D5.B")}, None)
+                                    {n: [n] for n in ("D5.A", "D5.B")}, None, tracker)
+        self.assertEqual((tracker.published, tracker.conflicts, tracker.ready), (1, 1, 0))
         self.assertEqual(self.service.files[version, rejected], bad.read_bytes())
         self.assertEqual(self.remote.partials(plan).keys(), set(groups[1:]))
 
@@ -377,11 +415,37 @@ class ProgressTest(unittest.TestCase):
         plan = progress.partial_plan(layout, self.remote.version(self.source), layout["lanes"][0])
         fake = Mock()
         fake.save.return_value = {"sha256": "e" * 64, "bytes": 3}
+        tracker = progress.ReportProgress(0, 2)
+        tracker.inventory(ready=1)
         with (patch.object(progress, "restore_artifacts"), patch.object(progress, "materialize"),
               patch.object(progress, "pack_shard", return_value={"sha256": "f" * 64, "bytes": 3}),
               self.assertRaisesRegex(ValueError, "saved early report payload differs")):
             progress.publish_groups(self.root, self.modules, self.targets, fake, plan, ["D5.A-early-1"],
-                                    {"D5.A": ["D5.A"]}, None)
+                                    {"D5.A": ["D5.A"]}, None, tracker)
+        self.assertEqual((tracker.published, tracker.conflicts, tracker.ready), (0, 0, 1))
+
+    def test_progress_logs_verified_counts_rate_limited_and_writes_final_summary(self):
+        summary = self.root / "summary"
+        output = io.StringIO()
+        tracker = progress.ReportProgress(3, 10)
+        with (patch.dict(progress.os.environ, GITHUB_STEP_SUMMARY=str(summary)), redirect_stdout(output),
+              patch.object(progress.time, "monotonic", side_effect=[0, 15, 20, 80, 81])):
+            tracker.emit("starting")
+            tracker.inventory(recovered=3)
+            tracker.inventory(ready=5)
+            tracker.emit()
+            tracker.settled(conflict=False)
+            tracker.emit("first batch", force=True)
+            tracker.settled(conflict=True)
+            tracker.emit()
+            tracker.emit("handoff to final publication", final=True)
+        lines = output.getvalue().splitlines()
+        self.assertEqual(len(lines), 4)
+        self.assertIn("readiness unchecked 10", lines[0])
+        self.assertIn("first batch", lines[1])
+        self.assertIn("[########------------] 4/10 (40.0%) | recovered 3 | ready 3 | "
+                      "waiting for inputs 2 | deferred conflicts 1", lines[-1])
+        self.assertIn(lines[-1], summary.read_text())
 
 
 if __name__ == "__main__":

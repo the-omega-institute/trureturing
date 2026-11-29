@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 import zipfile
 
 
@@ -68,15 +69,23 @@ def named_artifact(artifacts, name):
     return matching[0] if matching else None
 
 
-def first_parents(tip, marker):
+def first_parents(tip, marker, *, api=None, deadline=None):
     """Walk protected dev in newest-first order, stopping at the report marker."""
     if not SHA.fullmatch(tip):
         raise ValueError("invalid protected dev tip")
     if tip == marker:
         return []
+    def timeout(cap):
+        if deadline is None:
+            return cap
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("first-parent lookup timed out")
+        return min(cap, left)
+
     depth = []
     if marker:
-        comparison = pin.api(f"compare/{marker}...{tip}?per_page=1")
+        comparison = (api or pin.api)(f"compare/{marker}...{tip}?per_page=1")
         ahead = comparison["ahead_by"]
         if comparison["merge_base_commit"]["sha"] != marker or type(ahead) is not int or ahead < 1:
             raise ValueError("report marker must be on the first-parent history of protected dev")
@@ -84,13 +93,13 @@ def first_parents(tip, marker):
         depth = [f"--depth={ahead + 1}"]
     url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}.git"
     with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as history:
-        subprocess.run(["git", "init", "--bare", "--quiet", history], check=True)
+        subprocess.run(["git", "init", "--bare", "--quiet", history], check=True, timeout=timeout(30))
         subprocess.run(
             ["git", "-C", history, "fetch", "--quiet", "--no-tags", "--filter=tree:0", *depth, url, tip],
-            check=True, timeout=300,
+            check=True, timeout=timeout(300),
         )
         commits = subprocess.check_output(["git", "-C", history, "rev-list", "--first-parent", tip],
-                                          text=True, timeout=60).splitlines()
+                                          text=True, timeout=timeout(60)).splitlines()
     if marker:
         if marker not in commits:
             raise ValueError("report marker must be on the first-parent history of protected dev")

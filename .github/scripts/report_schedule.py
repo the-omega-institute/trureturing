@@ -79,10 +79,22 @@ def require_publication(kind, source):
 
 
 def require_compiler_release(source, parent):
-    if parent:
-        while not parent_finished(*parent):
-            time.sleep(20)
-    require_publication("compiler", source)
+    require_first_parent(source)
+    status = backlog.publication_status("compiler", source)
+    if status != "published":
+        if not parent:
+            raise ValueError(f"exact compiler publication {source} is {status}")
+        try:
+            while not parent_finished(*parent):
+                time.sleep(20)
+        except ValueError:
+            # A later attempt may have promoted the same immutable compiler
+            # between the first index read and the saved attempt status read.
+            if backlog.publication_status("compiler", source) != "published":
+                raise
+        else:
+            if (status := backlog.publication_status("compiler", source)) != "published":
+                raise ValueError(f"exact compiler publication {source} is {status}")
     outputs(ready="true")
 
 

@@ -171,12 +171,13 @@ jobs:
         run: |
           directory=.github/scripts
           if [[ "$COMPILER_SOURCE" != "$WORKFLOW_SHA" ]]; then
-            directory="$RUNNER_TEMP/report-worker-helpers"
-            mkdir -p "$directory"
-            for script in seed-final-reports.py restore_report_progress.py; do
+            helpers="$RUNNER_TEMP/report-worker-helpers/.github"
+            directory="$helpers/scripts"
+            mkdir -p "$directory" "$helpers/actions/lean-cache-shards"
+            for script in scripts/{seed-final-reports,restore_report_progress,report_backlog}.py actions/lean-cache-shards/pin-source.py; do
               curl --fail --silent --show-error --retry 4 --retry-max-time 120 --max-time 30 \
-                "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$WORKFLOW_SHA/.github/scripts/$script" \
-                --output "$directory/$script"
+                "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$WORKFLOW_SHA/.github/$script" \
+                --output "$helpers/$script"
             done
           fi
           python3 -B "$directory/seed-final-reports.py" --plan "$RUNNER_TEMP/module-plan.json" --lane "$MODULE_LANE"

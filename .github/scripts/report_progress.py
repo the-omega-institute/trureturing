@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+import threading
 import time
 
 ROOT = Path(os.environ.get("GITHUB_WORKSPACE") or Path(__file__).resolve().parents[2]).resolve()
@@ -28,7 +29,7 @@ from lean_module_cache import (
     checkout_targets,
 )
 from lean_module_remote import CAPACITY, Remote, select_receipts
-from lean_module_shards import pack_shard
+from lean_module_shards import NAME, pack_shard
 from lean_release_index import valid_digest
 
 
@@ -134,13 +135,38 @@ def make_layout(compiler_plan, targets, workers):
 
 
 def check_layout(layout, compiler_plan, targets):
-    expected = make_layout(compiler_plan, targets, len(layout["lanes"]) or 1)
+    # The saved digest identifies the attempt that first planned the reports.
+    # Each attempt checks its own compiler targets and recomputes physical
+    # readiness; the durable groups identify reports by their checkout keys.
+    if (not isinstance(layout, dict) or layout.get("schema") != SCHEMA_PROGRESS
+            or layout.get("source") != compiler_plan["source"] or layout.get("mathlib") != compiler_plan["mathlib"]
+            or not valid_digest(layout.get("compiler_plan_digest"))):
+        raise ValueError("invalid report progress source, mathlib or original compiler plan digest")
     parent = layout.get("compiler_parent")
     if (not isinstance(parent, dict) or parent.keys() != {"run", "attempt"}
             or any(type(value) is not int or value < 1 for value in parent.values())):
         raise ValueError("invalid recorded compiler run or attempt")
-    if layout != dict(expected, compiler_parent=parent):
-        raise ValueError("report progress layout differs from the pinned inputs or partition")
+    groups, lanes = layout.get("groups"), layout.get("lanes")
+    if (not isinstance(groups, dict) or not isinstance(lanes, list) or len(lanes) > 256
+            or any(not isinstance(lane, list) or not lane for lane in lanes)):
+        raise ValueError("invalid report progress groups or worker lanes")
+    assigned = [name for lane in lanes for name in lane]
+    if len(assigned) != len(groups) or set(assigned) != groups.keys():
+        raise ValueError("report lanes must assign every group exactly once")
+
+    remaining = report_keys(targets)
+    for group, row in groups.items():
+        members = row.get("members") if isinstance(row, dict) else None
+        if not NAME.fullmatch(group) or not isinstance(members, dict) or not members:
+            raise ValueError("invalid report progress group or membership")
+        for name, key in members.items():
+            if name not in remaining or remaining.pop(name) != key:
+                raise ValueError("report group differs from the pinned inputs: " + name)
+        fingerprint = shard_fingerprint(layout["mathlib"], targets, members, "report")
+        if row.get("fingerprint") != fingerprint or row.get("asset") != f"early-report-{fingerprint}.tar.gz":
+            raise ValueError("report group differs from its fingerprint or asset: " + group)
+    if remaining:
+        raise ValueError("report groups omit pinned inputs: " + min(remaining))
 
 
 def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_attempt):
@@ -261,7 +287,7 @@ def install_compilers(root, modules, targets, remote, available, needed, install
         installed.update((n, selected[n]["sha256"]) for n in restored)
 
 
-def publish_groups(root, modules, targets, remote, plan, groups, inputs, base):
+def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, progress=None):
     reports = {n for group in groups for n in plan["shards"][group]["members"]}
     restored = set()
     try:
@@ -284,10 +310,16 @@ def publish_groups(root, modules, targets, remote, plan, groups, inputs, base):
                     raise
                 print(f"Early report {group} has conflicting immutable bytes; "
                       "the final report publisher will rebuild this group.", file=sys.stderr, flush=True)
+                if progress:
+                    progress.settled(conflict=True)
                 continue
             if saved["sha256"] != archive["sha256"] or saved["bytes"] != archive["bytes"]:
                 raise ValueError("saved early report payload differs: " + group)
-            print(f'Early report {group}: {len(shard["members"])} modules, sha256 {saved["sha256"]}', flush=True)
+            if progress is None or progress.published == progress.recovered:
+                print(f'Early report {group}: {len(shard["members"])} modules, '
+                      f'{saved["version"]}/{shard["asset"]}, sha256 {saved["sha256"]}', flush=True)
+            if progress:
+                progress.settled(conflict=False)
             path.unlink()
 
 
@@ -322,16 +354,79 @@ def compiler_status(remote, plan, run, attempt):
     return status
 
 
+class ReportProgress:
+    def __init__(self, lane, total):
+        self.lane = lane
+        self.total = total
+        self.published = self.recovered = self.conflicts = 0
+        self.ready = None
+        self.last_log = float("-inf")
+        self.lock = threading.Lock()
+        self.stop = threading.Event()
+
+    def emit(self, phase="progress", *, final=False, force=False):
+        with self.lock:
+            now = time.monotonic()
+            if not (force or final) and now - self.last_log < 60:
+                return
+            self.last_log = now
+            fraction = self.published * 1000 // self.total if self.total else 0
+            filled = fraction * 20 // 1000
+            bar = "#" * filled + "-" * (20 - filled)
+            waiting = self.total - self.published - self.conflicts
+            readiness = (f"ready {self.ready} | waiting for inputs {waiting - self.ready}" if self.ready is not None
+                         else f"readiness unchecked {waiting}")
+            line = (f"Early report lane {self.lane} {phase} | verified published groups [{bar}] "
+                    f"{self.published}/{self.total} ({fraction / 10:.1f}%) | recovered {self.recovered} | "
+                    f"{readiness} | deferred conflicts {self.conflicts}")
+            print(line, flush=True)
+            if final and (summary := os.environ.get("GITHUB_STEP_SUMMARY")):
+                with Path(summary).open("a") as out:
+                    print(f"### Early report lane {self.lane}\n\n```text\n{line}\n```", file=out)
+
+    def inventory(self, *, recovered=None, ready=None):
+        with self.lock:
+            if recovered is not None:
+                self.recovered = self.published = recovered
+            self.ready = ready
+
+    def settled(self, *, conflict):
+        with self.lock:
+            self.ready -= 1
+            if conflict:
+                self.conflicts += 1
+            else:
+                self.published += 1
+
+    def heartbeat(self):
+        while not self.stop.wait(60):
+            self.emit()
+
+
 def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote):
     publisher("report")
+    if not 0 <= lane < len(layout["lanes"]):
+        raise ValueError("worker lane is outside the report progress plan")
+    progress = ReportProgress(lane, len(layout["lanes"][lane]))
+    progress.emit("starting")
+    heartbeat = threading.Thread(target=progress.heartbeat, daemon=True)
+    heartbeat.start()
+    phase = "failed"
+    try:
+        phase = run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, progress)
+    finally:
+        progress.stop.set()
+        heartbeat.join()
+        progress.emit(phase, final=True)
+
+
+def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, progress):
     next_check = time.monotonic() + POLL_SECONDS
     terminal = compiler_status(compiler_remote, compiler_plan, parent_run, parent_attempt)
     if terminal in ("success", "published"):
-        return
+        return "handoff to final publication"
     modules, targets = check_inputs(root, layout["source"], compiler_plan)
     check_layout(layout, compiler_plan, targets)
-    if not 0 <= lane < len(layout["lanes"]):
-        raise ValueError("worker lane is outside the report progress plan")
     version = remote.version(layout["source"])
     if remote.publication_layout(version, LAYOUT) != layout:
         raise ValueError("worker layout differs from the primary report Release")
@@ -340,8 +435,10 @@ def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, 
     members = {group: set(shard["members"]) for group, shard in plan["shards"].items()}
     verified = verified_reports(root, remote, plan, modules, members)
     pending = {group for group, names in members.items() if not names <= verified}
+    progress.inventory(recovered=len(members) - len(pending))
     if not pending:
-        return
+        progress.inventory(ready=0)
+        return "complete"
 
     graph = {name: row["deps"] for name, row in targets.items()}
     inputs = {n: targets[n]["report_inputs"] for g in pending for n in plan["shards"][g]["members"]}
@@ -361,11 +458,29 @@ def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, 
         if time.monotonic() >= next_check:
             terminal = compiler_status(compiler_remote, compiler_plan, parent_run, parent_attempt)
             if terminal in ("success", "published"):
-                return
+                return "handoff to final publication"
         # The initial check covers a short setup; each later poll needs a new observation.
         next_check = 0
         current = current_compilers(dict(compiler_plan, source_only=True), compiler_remote)
         available = {**warm, **current}
+        if terminal is not None:
+            # Bracket the last physical inventory with the run/attempt check.
+            # A concurrent rerun must not supply inputs to this final pass.
+            if parent_state(compiler_remote, parent_run, parent_attempt) != terminal:
+                raise ValueError("compiler attempt changed during the final report inventory")
+        ready = sorted(g for g in pending if scopes[g] <= available.keys())
+        progress.inventory(ready=len(ready))
+        progress.emit()
+        next_poll = time.monotonic() + POLL_SECONDS
+        for batch in build_batches(ready, members, first=first):
+            needed = set().union(*(scopes[g] for g in batch))
+            install_compilers(root, modules, targets, compiler_remote, available, needed, installed)
+            publish_groups(root, modules, targets, remote, plan, batch, inputs, base, progress)
+            pending.difference_update(batch)
+            progress.emit("first batch" if first else "progress", force=first)
+            first = False
+            if terminal is None and time.monotonic() >= next_poll:
+                break
         if terminal is not None:
             print(f"Compiler attempt {parent_run}/{parent_attempt} {terminal}. "
                   f"{len(pending)} pending groups in {version}/{LAYOUT}.", flush=True)
@@ -373,22 +488,11 @@ def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, 
                 missing = sorted(scopes[group] - available.keys())
                 print(f"{group}: {len(missing)} missing compiler prerequisites"
                       + (" including " + ", ".join(missing[:5]) if missing else " (ready to retry)"), flush=True)
-            return
-        ready = sorted(g for g in pending if scopes[g] <= available.keys())
+            return f"compiler {terminal}"
         if ready:
-            next_poll = time.monotonic() + POLL_SECONDS
-            for batch in build_batches(ready, members, first=first):
-                needed = set().union(*(scopes[g] for g in batch))
-                install_compilers(root, modules, targets, compiler_remote, available, needed, installed)
-                publish_groups(root, modules, targets, remote, plan, batch, inputs, base)
-                pending.difference_update(batch)
-                first = False
-                if time.monotonic() >= next_poll:
-                    break
             continue
-        print(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} "
-              f"Lane {lane}: {len(pending)} early report groups waiting for compiler shards", flush=True)
         time.sleep(min(POLL_SECONDS, host.remaining(compiler_remote.deadline)))
+    return "deferred to final publication" if progress.conflicts else "complete"
 
 
 def main():
