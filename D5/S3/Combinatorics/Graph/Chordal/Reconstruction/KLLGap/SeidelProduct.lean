@@ -5,11 +5,8 @@
    anchors: []
    utility: none
    digest: A small quadratic loss on enough eigenvalues contradicts the integral spectral product bound. -/
-import OmegaBuild.Commands
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 

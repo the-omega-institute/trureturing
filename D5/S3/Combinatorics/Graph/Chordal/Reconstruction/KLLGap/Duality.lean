@@ -5,14 +5,11 @@
    anchors: []
    utility: none
    digest: Hahn–Banach witnesses for finite-coordinate best approximation and their exact dual mass. -/
-import OmegaBuild.Commands
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Analysis.Normed.Group.Quotient
 import Mathlib.Analysis.Normed.Operator.NNNorm
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 
