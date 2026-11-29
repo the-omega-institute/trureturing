@@ -301,10 +301,6 @@ def evalResidual (H : Submodule (ZMod 2) (Dual (ZMod 2) G)) :
   H.subtype.dualMap.comp (Module.evalEquiv (ZMod 2) G).toLinearMap
 
 omit [Fintype G] [DecidableEq G] in
-private theorem evalResidual_def (H : Submodule (ZMod 2) (Dual (ZMod 2) G)) (x : G) (v : H) :
-    evalResidual H x v = v.val x := rfl
-
-omit [Fintype G] [DecidableEq G] in
 set_option maxHeartbeats 1200000 in
 private theorem evalResidual_onto (H : Submodule (ZMod 2) (Dual (ZMod 2) G)) :
     Function.Surjective (evalResidual H) := by
