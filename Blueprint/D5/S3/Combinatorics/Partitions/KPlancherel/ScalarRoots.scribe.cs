@@ -49,5 +49,8 @@ internal sealed class ScalarRootsDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), Provenance, Blocks(), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("scalarroots-evalfiniteroots-lower-sum"),
                 DeclarationHandle.Create(Module + ".evalFiniteRoots_lower_sum"), H("evalFiniteRoots_lower_sum"),
+                StatementSource.WithoutFormula(), Provenance, Blocks(), DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("scalarroots-twin-eval-zero"),
+                DeclarationHandle.Create(Module + ".eval_zero"), H("RootTwin.eval_zero"),
                 StatementSource.WithoutFormula(), Provenance, Blocks(), DescribeRole.Theorem)), []));
 }

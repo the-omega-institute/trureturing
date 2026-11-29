@@ -76,7 +76,7 @@ private theorem rootTwin_of_incidence {n : ℕ} {E : Finset (Fin n × Fin n)} {a
       incoming i hia hib
   simp [s, Equiv.swap_apply_of_ne_of_ne hia hib, Equiv.swap_apply_of_ne_of_ne hja hjb]
 
-private theorem RootTwin.eval_zero {R : Type*} [CommRing R] {n : ℕ} {E : Finset (Fin n × Fin n)}
+theorem RootTwin.eval_zero {R : Type*} [CommRing R] {n : ℕ} {E : Finset (Fin n × Fin n)}
     {p : Fin n × Fin n} (h : RootTwin E p) (f : ℤ → R) (v : Fin n → ℤ)
     (hv : v p.1 + 1 = v p.2) : evalFiniteRoots f E v = 0 := by
   exact evalFiniteRoots_twin_zero f E p.1 p.2 (ne_of_lt h.1) h.2.1 h.2.2 v hv
