@@ -333,9 +333,9 @@ def parametersEquiv (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
   | inr v => exact (actionAut_basis hm₀ t v).2.trans (ht v).2.symm
 
 omit [Fintype V] in
-/-- On a nonempty strongly connected graph, phases over the same permutation
+/-- On a nonempty weakly connected graph, phases over the same permutation
 differ by exactly one global scalar root of unity. -/
-theorem phase_fiber (v₀ : V) (hc : ∀ v, Relation.ReflTransGen R v₀ v)
+theorem phase_fiber (v₀ : V) (hc : ∀ v, Relation.EqvGen R v₀ v)
     (hw : ∀ v u, R v u → w v u ≠ 0)
     (t s : Parameters R w m) (hp : t.perm = s.perm) :
     ∃! ζ : rootsOfUnity (m - 1) K, ∀ v, t.phase v = ζ * s.phase v := by
@@ -355,12 +355,14 @@ theorem phase_fiber (v₀ : V) (hc : ∀ v, Relation.ReflTransGen R v₀ v)
         rw [t.weight_mul_phase]
       _ = (t.phase v).val * ((s.phase v).val * w (t.perm.val v) (t.perm.val u)) := by ring
       _ = w v u * ((t.phase v).val * (s.phase u).val) := by rw [← hs]; ring
-  have hcommon (v : V) : ratio v = ratio v₀ := by
-    induction hc v with
+  have along {a b : V} (h : Relation.EqvGen R a b) : ratio b = ratio a := by
+    induction h with
+    | rel _ _ hu => exact hstep hu
     | refl => rfl
-    | tail _ hu ih => exact (hstep hu).trans ih
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ ih₁ ih₂ => exact ih₂.trans ih₁
   refine ⟨ratio v₀, fun v => ?_, fun ζ hζ => ?_⟩
-  · exact div_eq_iff_eq_mul.mp (hcommon v)
+  · exact div_eq_iff_eq_mul.mp (along (hc v))
   · exact (div_eq_iff_eq_mul.mpr (hζ v₀)).symm
 
 /-- A group action by graph permutations and a compatible phase cocycle. -/
@@ -433,7 +435,7 @@ def actionHom (A : GroupAction H R w m) (hm : 0 < m) : H →* Aut (product w m) 
 liftable graph permutations and realizes every scalar root over the identity. -/
 def automorphismMulEquiv (A : GroupAction H R w m) (hm : 2 ≤ m)
     (hR : ∀ v, ¬ R v v) (hw : ∀ v u, w v u ≠ 0 ↔ R v u)
-    (v₀ : V) (hc : ∀ v, Relation.ReflTransGen R v₀ v)
+    (v₀ : V) (hc : ∀ v, Relation.EqvGen R v₀ v)
     (hfaithful : Injective A.parameters)
     (hperm : ∀ t : Parameters R w m, ∃ g, A.perm g = t.perm)
     (hscalar : ∀ ζ : rootsOfUnity (m - 1) K,
@@ -505,9 +507,65 @@ private theorem product_isolate (hm : 2 ≤ m) (x : Coordinates K V) (i : V ⊕ 
     rw [ite_eq_right hj, zero_smul]
   · simp
 
-/-- With exact nonzero edge support, strong connectivity forces simplicity. -/
-theorem simple [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
-    (hw : ∀ v u, w v u ≠ 0 ↔ R v u) (hc : ∀ v u, Relation.ReflTransGen R v u) :
+private theorem stronglyConnected_of_simple (hs : IsSimple (product w m)) :
+    ∀ v u, Relation.ReflTransGen (fun a b => w a b ≠ 0) v u := by
+  classical
+  intro v u
+  let reachable := Relation.ReflTransGen (fun a b => w a b ≠ 0) v
+  let vertex : V ⊕ V → V := Sum.elim id id
+  let I : Submodule K (Coordinates K V) :=
+    { carrier := {x | ∀ i, ¬ reachable (vertex i) → x i = 0}
+      zero_mem' := fun _ _ => rfl
+      add_mem' := fun hx hy i hi => by simp [hx i hi, hy i hi]
+      smul_mem' := fun c _ hx i hi => by simp [hx i hi] }
+  have hsupp (i j : V ⊕ V) (hi : reachable (vertex i)) (hj : ¬ reachable (vertex j)) :
+      productBasis w i j = 0 := by
+    cases i with
+    | inl a =>
+      cases j with
+      | inl b =>
+        have hne : b ≠ a := fun h => hj (h ▸ hi)
+        have hz : w a b = 0 := not_ne_iff.mp (fun h => hj (hi.tail h))
+        simp [coeff_ee, hne, hz]
+      | inr b =>
+        have hne : b ≠ a := fun h => hj (h ▸ hi)
+        simp [coeff_ef, hne]
+    | inr a =>
+      cases j with
+      | inl b =>
+        have hne : b ≠ a := fun h => hj (h ▸ hi)
+        simp [coeff_fe, hne]
+      | inr b => exact coeff_ff w a b
+  have habsorb : ∀ x, (∃ k, x k ∈ I) → product w m x ∈ I := by
+    rintro x ⟨k, hk⟩ j hj
+    change ∀ i, ¬ reachable (vertex i) → x k i = 0 at hk
+    rw [product, diagonal, sum_apply, Finset.sum_apply]
+    apply Finset.sum_eq_zero
+    intro i _
+    rw [MultilinearMap.compLinearMap_apply, MultilinearMap.mkPiRing_apply]
+    by_cases hi : reachable (vertex i)
+    · simp [hsupp i j hi hj]
+    · rw [Finset.prod_eq_zero (Finset.mem_univ k) (show naturalBasis.coord i (x k) = 0 from
+        by simpa [naturalBasis, Module.Basis.coord_apply] using hk i hi), zero_smul]
+      rfl
+  have hmem (a : V) (ha : reachable a) : naturalBasis (K := K) (.inl a) ∈ I := by
+    intro i hi
+    have hne : i ≠ .inl a := fun h => hi (h ▸ ha)
+    simp [naturalBasis, Ne.symm hne]
+  have hbot : I ≠ ⊥ := by
+    intro h
+    have hz := hmem v Relation.ReflTransGen.refl
+    rw [h, Submodule.mem_bot] at hz
+    exact naturalBasis.ne_zero (.inl v) hz
+  have htop := (hs.2 I habsorb).resolve_left hbot
+  by_contra hu
+  have hu' : naturalBasis (K := K) (.inl u) ∈ I := htop ▸ Submodule.mem_top
+  change ∀ i, ¬ reachable (vertex i) → naturalBasis (K := K) (.inl u) i = 0 at hu'
+  have hz := hu' (.inl u) hu
+  simp [naturalBasis] at hz
+
+private theorem simple_of_stronglyConnected [Nonempty V] (hm : 2 ≤ m)
+    (hc : ∀ v u, Relation.ReflTransGen (fun a b => w a b ≠ 0) v u) :
     IsSimple (product w m) := by
   have hm₀ : 0 < m := by omega
   have hspan : Submodule.span K (Set.range (product w m)) = ⊤ := by
@@ -533,23 +591,36 @@ theorem simple [Nonempty V] (hm : 2 ≤ m) (hR : ∀ v, ¬ R v v)
     have hmem := hI (fun k => if k = k₀ then y else naturalBasis j) ⟨k₀, by simpa using hy⟩
     rw [product_isolate hm] at hmem
     exact (I.smul_mem_iff hj).mp hmem
-  have step {i j : V ⊕ V} (hij : Support R i j) (hi : productBasis w i ∈ I) :
-      productBasis w j ∈ I :=
-    isolate hi ((coeff_support hR hw i j).mpr hij)
+  have first_of_second (v : V) (hv : productBasis w (.inr v) ∈ I) :
+      productBasis w (.inl v) ∈ I :=
+    isolate hv (by simp)
+  have second_of_first (v : V) (hv : productBasis w (.inl v) ∈ I) :
+      productBasis w (.inr v) ∈ I :=
+    isolate hv (by simp)
   obtain ⟨v, hv⟩ : ∃ v, productBasis w (.inl v) ∈ I := by
     cases i with
     | inl v => exact ⟨v, isolate hx hi⟩
-    | inr v => exact ⟨v, step (i := .inr v) (j := .inl v) rfl (isolate hx hi)⟩
+    | inr v => exact ⟨v, first_of_second v (isolate hx hi)⟩
   have allFirst (u : V) : productBasis w (.inl u) ∈ I := by
     induction hc v u with
     | refl => exact hv
-    | @tail u z _ hed ih => exact step (i := .inl u) (j := .inl z) (Or.inr hed) ih
+    | @tail u z _ hed ih =>
+      classical
+      by_cases h : z = u
+      · exact h.symm ▸ ih
+      · exact isolate ih (by simpa [coeff_ee, h] using hed)
   apply top_unique
   rw [← (productBasis w).span_eq]
   apply Submodule.span_le.mpr
   rintro _ ⟨j, rfl⟩
   cases j with
   | inl u => exact allFirst u
-  | inr u => exact step (i := .inl u) rfl (allFirst u)
+  | inr u => exact second_of_first u (allFirst u)
+
+/-- For arbitrary weights, simplicity is equivalent to directed strong connectivity
+of the nonzero weight support. -/
+theorem simple_iff [Nonempty V] (hm : 2 ≤ m) :
+    IsSimple (product w m) ↔ ∀ v u, Relation.ReflTransGen (fun a b => w a b ≠ 0) v u :=
+  ⟨stronglyConnected_of_simple, simple_of_stronglyConnected hm⟩
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedDigraphEvolutionAlgebra
