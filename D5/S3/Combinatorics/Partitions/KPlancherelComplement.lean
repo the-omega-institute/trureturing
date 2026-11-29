@@ -7,6 +7,7 @@
    digest: Labelled cyclic reversal and the stationary product for harmonic kernels. -/
 
 import OmegaBuild.Commands
+import OmegaMath.Combinatorics.RaisingOperatorDeterminant
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Basic.Real.Basic
@@ -855,8 +856,7 @@ private def raisingPairs (k : ℕ) (parts : List ℕ) :
     Finset (Fin parts.length × Fin parts.length) :=
   Finset.univ.filter fun (a, b) => a < b ∧ b.val + parts.get a ≤ a.val + k
 
-private def reciprocalFactorial (z : ℤ) : ℚ :=
-  if z < 0 then 0 else (z.toNat.factorial : ℚ)⁻¹
+private abbrev reciprocalFactorial := Omega.RaisingOperatorDeterminant.reciprocalFactorial
 
 /-- The squarefree coefficient divided by degree factorial, expanded by the raising
 operators of Linusson and Özdemir, Eq. (3). All shifts precede the factorial evaluation. -/
@@ -866,6 +866,72 @@ def sourceCoefficient (m : Multiplicities k) : ℚ :=
     ∏ a : Fin parts.length, reciprocalFactorial
       ((parts.get a : ℤ) + ((U.filter fun p => p.1 = a).card : ℤ) -
         ((U.filter fun p => p.2 = a).card : ℤ))
+
+private theorem rows_rectangle {k : ℕ} (i : Fin k) :
+    rows (rectangle i) = List.replicate (k - i.val) (i.val + 1) := by
+  have hd (l : List (Fin k)) (hn : l.Nodup) :
+      (l.flatMap fun j => List.replicate (rectangle i j) (j.val + 1)) =
+        if i ∈ l then List.replicate (k - i.val) (i.val + 1) else [] := by
+    induction l with
+    | nil => simp
+    | cons j l ih =>
+      rcases List.nodup_cons.mp hn with ⟨hj, hl⟩
+      rw [List.flatMap_cons, ih hl]
+      by_cases h : j = i
+      · subst j
+        simp [rectangle, hj]
+      · simp [rectangle, h, Ne.symm h]
+  unfold rows
+  rw [hd _ (List.nodup_reverse.mpr (List.nodup_finRange k))]
+  simp
+
+private theorem sourceCoefficient_rectangle (i : Fin k) :
+    sourceCoefficient (rectangle i) =
+      (∏ a : Fin (k - i.val), ((i.val + 1 + a.val).factorial : ℚ)⁻¹) *
+        (∏ a : Fin (k - i.val), ∏ b ∈ Finset.Ioi a, ((b.val : ℚ) - a.val)) := by
+  classical
+  unfold sourceCoefficient
+  rw [rows_rectangle]
+  let w := i.val + 1
+  let formula (n : ℕ) : ℚ :=
+    (∏ a : Fin n, ((w + a.val).factorial : ℚ)⁻¹) *
+      (∏ a : Fin n, ∏ b ∈ Finset.Ioi a, ((b.val : ℚ) - a.val))
+  have h (l : List ℕ) (hl : l.length + w ≤ k + 1) (hget : ∀ a, l.get a = w) :
+      (∑ U ∈ (raisingPairs k l).powerset, (-1 : ℚ) ^ U.card *
+        ∏ a : Fin l.length, reciprocalFactorial
+          ((l.get a : ℤ) + ((U.filter fun p => p.1 = a).card : ℤ) -
+            ((U.filter fun p => p.2 = a).card : ℤ))) =
+        formula l.length := by
+    have hp : raisingPairs k l = Omega.RaisingOperatorDeterminant.upperPairs l.length := by
+      ext ⟨a, b⟩
+      simp only [raisingPairs, Omega.RaisingOperatorDeterminant.upperPairs, Finset.mem_filter,
+        Finset.mem_univ, true_and]
+      constructor
+      · exact And.left
+      · intro hab
+        have hb := b.isLt
+        refine ⟨hab, ?_⟩
+        rw [hget a]
+        omega
+    rw [hp]
+    simp_rw [hget]
+    rw [Omega.RaisingOperatorDeterminant.allPairs_eq_det,
+      Omega.RaisingOperatorDeterminant.reciprocalFactorial_det]
+  have ht : (List.replicate (k - i.val) w).length + w ≤ k + 1 := by
+    simp only [List.length_replicate, w]
+    have hi := i.isLt
+    omega
+  refine (h _ ht (fun a => by simp)).trans ?_
+  change formula (List.replicate (k - i.val) w).length = formula (k - i.val)
+  rw [List.length_replicate]
+
+private theorem sourceCoefficient_rectangle_pos (i : Fin k) :
+    0 < sourceCoefficient (rectangle i) := by
+  rw [sourceCoefficient_rectangle]
+  refine mul_pos (Finset.prod_pos fun a _ => inv_pos.mpr (Rat.natCast_pos.mpr (Nat.factorial_pos _)))
+    (Finset.prod_pos fun a _ => Finset.prod_pos fun b hb => ?_)
+  have hab : a < b := Finset.mem_Ioi.mp hb
+  exact sub_pos.mpr (by exact_mod_cast (show a.val < b.val from hab))
 
 private def hookLength (κ : YoungDiagram) (c : ℕ × ℕ) : ℕ :=
   (κ.rowLen c.1 - (c.2 + 1)) + (κ.colLen c.2 - (c.1 + 1)) + 1
@@ -3236,8 +3302,7 @@ private theorem real_stationary_of_source_identities
         sourceCoefficient n * sourceCoefficient (rectangle i))
     (pieri : ∀ m : Reduced k, ∑ i ∈ weakCoverColumns (liftReduced m),
       sourceCoefficient (rawColumnTarget (liftReduced m) i) = sourceCoefficient (liftReduced m))
-    (positive : ∀ m : Reduced k, 0 < sourceCoefficient (liftReduced m))
-    (rectanglePositive : ∀ i : Fin k, 0 < sourceCoefficient (rectangle i)) :
+    (positive : ∀ m : Reduced k, 0 < sourceCoefficient (liftReduced m)) :
     let P := fun m μ : Reduced k => (sourceTransition m μ : ℝ)
     let H := fun m : Reduced k => (sourceCoefficient (liftReduced m) : ℝ)
     let w := fun m => H m * H (complement m)
@@ -3260,7 +3325,7 @@ private theorem real_stationary_of_source_identities
     intro i _
     unfold columnWeight
     split
-    · exact (rectanglePositive i).le
+    · exact (sourceCoefficient_rectangle_pos i).le
     · exact zero_le_one
   have hH (m : Reduced k) : 0 < H m := Rat.cast_pos.mpr (positive m)
   have harmonic (m : Reduced k) : ∑ μ, Q m μ * H μ = H m := by
@@ -3273,7 +3338,7 @@ private theorem real_stationary_of_source_identities
       reducedCycle_complement, ← labelledKernel_reverse]
   have paths (m μ : Reduced k) : Relation.ReflTransGen (fun a b => 0 < doob Q H a b) m μ := by
     rw [← P_eq]
-    induction sourceTransition_connected rectangleProduct positive rectanglePositive m μ with
+    induction sourceTransition_connected rectangleProduct positive sourceCoefficient_rectangle_pos m μ with
     | refl => exact .refl
     | tail _ h ih => exact ih.tail (Rat.cast_pos.mpr h)
   dsimp only
