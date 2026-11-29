@@ -19,7 +19,7 @@ open LeanInformationAudit
 
 namespace Reg.D5.S3.Observer.Hilbert.NymanGramTailPhase
 
-abbrev signature := Reg.Support.SingleDependentReadout.signature (ℕ × ℕ)
+abbrev signature := Reg.Support.SingleDependentReadout.signature (Σ _ : ℕ, ℕ)
   (fun _ => ℕ) (fun _ => ℝ)
 
 def actual : Realization signature :=
@@ -32,7 +32,7 @@ def rejected : Realization signature :=
 def arena : Arena where
   signature := signature
   Law R := ∀ (M k l : ℕ), 0 < M → 0 < k → 0 < l →
-    |R.readout () (M, k) l - (phaseEstimate M k l).1| ≤ (phaseEstimate M k l).2
+    |R.readout () ⟨M, k⟩ l - (phaseEstimate M k l).1| ≤ (phaseEstimate M k l).2
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -43,7 +43,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 private theorem observed_difference : ObservationalDependence signature actual := by
   intro _
-  refine ⟨(1, 2), 1, 2, ?_⟩
+  refine ⟨⟨1, 2⟩, 1, 2, ?_⟩
   change omittedGram 1 2 1 ≠ omittedGram 1 2 2
   have h₁ := actual_gram_tail_bound 1 2 1 (by decide) (by decide) (by decide)
   have h₂ := actual_gram_tail_bound 1 2 2 (by decide) (by decide) (by decide)
