@@ -395,6 +395,34 @@ private theorem trace_zero_of_orthogonal {t h : ℤ}
   rw [hvzero, map_zero]
 
 include vir grades gradeOne hi primaryRange in
+private theorem trace_eq_primary_of_vacuum_orthogonal [FiniteDimensional ℂ P]
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    {h : ℤ} {v : V} (hv : v ∈ G.grade h) (hh : 4 ≤ h)
+    (orthogonal : ∀ w ∈ descendantLevel F ω F.vacuum h, form w v = 0) :
+    LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) =
+      LinearMap.trace ℂ P (projectedZeroModeAt e hv) := by
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have ward (r t : ℤ) (hr : 0 < r) (ht : 0 < t) (hweight : r + t = h) :
+      form F.vacuum (μ (t + 1) ω (μ (r + 1) ω v)) = 0 := by
+    have wordMem : descendant F ω F.vacuum [r, t] ∈ descendantLevel F ω F.vacuum h :=
+      Submodule.subset_span ⟨[r, t], by simp [hr, ht], by simpa using hweight, rfl⟩
+    have vanish := orthogonal _ wordMem
+    rwa [descendant, descendant, descendant, virAdj r, virAdj t] at vanish
+  have vacuumZero := zero_mode_vacuum_coordinate iP e (splitOfRange vir grades iP hi primaryRange).property
+    (fun p => primary_highest vir grades gradeOne iP primaryRange p 3 (by decide))
+    homega hv hh gradeOne grades.vacuum_span translate vir
+    (form F.vacuum) grades.vacuum_norm
+  have rowOne : form F.vacuum (μ 4 ω (μ (h - 2) ω v)) = 0 := by
+    simpa only [show h - 3 + 1 = h - 2 by omega, show (3 : ℤ) + 1 = 4 by decide] using
+      ward (h - 3) 3 (by omega) (by decide) (by omega)
+  have rowTwo : form F.vacuum (μ 3 ω (μ (h - 1) ω v)) = 0 := by
+    simpa only [show h - 2 + 1 = h - 1 by omega, show (2 : ℤ) + 1 = 3 by decide] using
+      ward (h - 2) 2 (by omega) (by decide) (by omega)
+  simp only [rowOne, rowTwo, mul_zero, zero_div, add_zero] at vacuumZero
+  exact trace_eq_primary_of_vacuum_diagonal_zero e hv vacuumZero
+
+include vir grades gradeOne hi primaryRange in
 /-- Höhn's trace-design vanishing on the orthogonal complement of the vacuum
 descendants places the Casimir in their span. -/
 theorem casimir_mem_vacuum_of_trace_vanishing {h : ℤ} [FiniteDimensional ℂ (G.grade h)]
@@ -435,25 +463,9 @@ theorem casimir_mem_vacuum_of_trace_vanishing {h : ℤ} [FiniteDimensional ℂ (
     or_iff_right (neg_ne_zero.mpr (zpow_ne_zero _ (by norm_num)))]
   have orthogonal (w : V) (hw : w ∈ vacuum) : form w v = 0 :=
     hv ⟨w, vacuumGrade hw⟩ hw
-  have ward (r t : ℤ) (hr : 0 < r) (ht : 0 < t) (hweight : r + t = h) :
-      form F.vacuum (μ (t + 1) ω (μ (r + 1) ω v)) = 0 := by
-    have wordMem : descendant F ω F.vacuum [r, t] ∈ vacuum :=
-      Submodule.subset_span ⟨[r, t], by simp [hr, ht], by simpa using hweight, rfl⟩
-    have vanish := orthogonal _ wordMem
-    rwa [descendant, descendant, descendant, virAdj r, virAdj t] at vanish
-  have vacuumZero := zero_mode_vacuum_coordinate iP e coords
-    (fun p => primary_highest vir grades gradeOne iP primaryRange p 3 (by decide))
-    homega v.property hh gradeOne grades.vacuum_span translate vir
-    (form F.vacuum) grades.vacuum_norm
-  have rowOne : form F.vacuum (μ 4 ω (μ (h - 2) ω v)) = 0 := by
-    simpa only [show h - 3 + 1 = h - 2 by omega, show (3 : ℤ) + 1 = 4 by decide] using
-      ward (h - 3) 3 (by omega) (by decide) (by omega)
-  have rowTwo : form F.vacuum (μ 3 ω (μ (h - 1) ω v)) = 0 := by
-    simpa only [show h - 2 + 1 = h - 1 by omega, show (2 : ℤ) + 1 = 3 by decide] using
-      ward (h - 2) 2 (by omega) (by decide) (by omega)
-  simp only [rowOne, rowTwo, mul_zero, zero_div, add_zero] at vacuumZero
   change LinearMap.trace ℂ P (projectedZeroModeAt e v.property) = 0
-  rw [← trace_eq_primary_of_vacuum_diagonal_zero e v.property vacuumZero]
+  rw [← trace_eq_primary_of_vacuum_orthogonal vir grades gradeOne iP hi primaryRange
+    translate virAdj v.property hh orthogonal]
   exact traceDesign v.property orthogonal
 
 include vir grades gradeOne hi primaryRange in
@@ -1009,6 +1021,38 @@ theorem vacuumProjectionTwelve_square :
 
 local notation "W" => descendantLevel F ω F.vacuum
 local notation "K₁₂" => casimirResidualTwelve F ω b hs iP
+
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The weight-twelve trace defect is the negative residual Casimir pairing,
+using the actual orthogonal difference from any vacuum representative. -/
+theorem weightTwelve_trace_sub_vacuum {x v : V} (hx : x ∈ G.grade 12)
+    (hv : v ∈ W 12) (orthogonal : ∀ w ∈ W 12, form w (x - v) = 0) :
+    G.zeroModeTrace 12 x - G.zeroModeTrace 12 v = -form K₁₂ x := by
+  let _ := b.finiteDimensional_of_finite
+  let _ : FiniteDimensional ℂ (G.grade 3) :=
+    FiniteDimensional.of_surjective (e).toLinearMap (e).surjective
+  have proj := casimirTwelve_vacuumProjection vir grades gradeOne iP primaryRange
+    b hs dim translate weightThree pairing virAdj adjP
+  rw [← descendantLevel_twelve_eq_word_span vir] at proj
+  have vp : form K₁₂ v = 0 := (grades.symmetric.eq _ _).trans (proj.2 v hv)
+  have hp : form (vacuumProjectionTwelve F ω) (x - v) = 0 := orthogonal _ proj.1
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have hvac : F.vacuum ∈ G.grade 0 :=
+    grades.vacuum_span ▸ Submodule.mem_span_singleton_self F.vacuum
+  have hvg : v ∈ G.grade 12 := by
+    simpa only [zero_add] using C48VacuumWard.descendantLevel_le_grade homega hvac 12 hv
+  have hsub := (G.grade 12).sub_mem hx hvg
+  have pair : form (casimir F 12 iP b hs) (x - v) = form K₁₂ x := by
+    rw [← sub_zero (form (casimir F 12 iP b hs) (x - v)), ← hp, ← form.map_sub₂]
+    change form K₁₂ (x - v) = _
+    rw [map_sub, vp, sub_zero]
+  rw [← map_sub, G.zeroModeTrace_eq hsub,
+    trace_eq_primary_of_vacuum_orthogonal vir grades gradeOne iP hi primaryRange
+      translate virAdj hsub (by decide) orthogonal]
+  rw [← pair, casimir_pair_eq_neg_trace vir grades gradeOne iP hi primaryRange
+    (show Even (12 : ℤ) by decide) b hs pairing translate virAdj adjP hsub, neg_neg]
+
+#print axioms weightTwelve_trace_sub_vacuum
 
 variable (spanning : Submodule.span ℂ
     (Set.range fun i => vacuumWord F ω (vacuumWordTwelve i)) = descendantLevel F ω F.vacuum 12)
