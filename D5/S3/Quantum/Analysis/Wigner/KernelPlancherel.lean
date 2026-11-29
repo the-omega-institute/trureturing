@@ -52,7 +52,8 @@ private theorem kernelCoordinates_preserves : MeasurePreserving kernelCoordinate
   congr 1
   ring
 
-private theorem wigner_section_transform (K : ℝ × ℝ → ℂ) (q p : ℝ) (S : 𝓢(ℝ, ℂ))
+/-- The canonical inverse Fourier transform of a relative-coordinate kernel section. -/
+theorem wigner_section_transform (K : ℝ × ℝ → ℂ) (q p : ℝ) (S : 𝓢(ℝ, ℂ))
     (hS : ∀ u, S u = K (q - u / 2, q + u / 2)) :
     wigner K (q, p) = (2 * (Real.pi : ℂ))⁻¹ * (𝓕⁻ S) (p / (2 * Real.pi)) := by
   rw [wigner, SchwartzMap.fourierInv_coe, Real.fourierInv_eq']
