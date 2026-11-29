@@ -396,14 +396,6 @@ private theorem sum_fiberCount_block {m : ℕ} {q : BitVec m → BitVec m}
     have hn : ¬ agrees Q (extendTriple t w) := fun hw => ht ((agree_cons h hQ t w).1 hw)
     simp [hn]
 
-private theorem injective_of_compatible_lift {m : ℕ} {q : BitVec m → BitVec m}
-    {Q : BitVec (m + 1) → BitVec (m + 1)} (h : Compatible q Q)
-    (hQ : Function.Injective Q) : Function.Injective q := by
-  apply Finite.injective_iff_surjective.mpr
-  intro y
-  obtain ⟨x, hx⟩ := Finite.surjective_of_injective hQ (cons false y)
-  exact ⟨x.setWidth m, by simpa [hx] using (h x).symm⟩
-
 private theorem unary_table (f : Bool → Bool) :
     f = fun a => if a then f true else f false := by funext a; cases a <;> rfl
 
@@ -552,24 +544,51 @@ private theorem agreementCount_one (Q : BitVec 1 → BitVec 1) (hQ : Function.In
   have hcard : Fintype.card (Triples (BitVec 0)) = 1 := by decide
   simp [hf, hcard]
 
-/-- The sharp heap-agreement bound for a finite compatible tower up through width `m + 1`. -/
+private theorem agreementCount_two_le {q : BitVec 1 → BitVec 1} {R : BitVec 2 → BitVec 2}
+    (h : Compatible q R) (hR : SeparatesFibers R) : agreementCount R ≤ 48 := by
+  rw [agreementCount_sum R]
+  change (∑ t : Triples (BitVec 1), fiberCount R t) ≤ 48
+  rw [sum_extend (fiberCount R)]
+  have once (t : Triples (BitVec 0)) :
+      (∑ w : Triples Bool, fiberCount R (extendTriple t w)) ≤ 48 := by
+    calc
+      _ ≤ ∑ w : Triples Bool, if highAgrees R (extendTriple t w) then 8 else 0 := by
+        apply Finset.sum_le_sum
+        intro w _
+        rw [fiberCount_eq h hR]
+        split
+        · rename_i hit
+          rw [ite_eq_left hit.2]
+        · exact Nat.zero_le _
+      _ = 48 := by
+        rcases t with ⟨x,y,z⟩
+        rw [sum_eight_ite, forced_heads R x y z (Or.inl (Subsingleton.elim _ _))]
+  calc
+    _ ≤ ∑ _ : Triples (BitVec 0), (48 : ℕ) := Finset.sum_le_sum (fun t _ => once t)
+    _ = 48 := by decide
+
+/-- The finite-prefix bound requires fiber separation only on lifts from positive widths. -/
 theorem agreementCount_prefix_le (m : ℕ) (q : (j : ℕ) → j ≤ m + 1 → BitVec j → BitVec j)
-    (hinj : Function.Injective (q (m + 1) le_rfl))
-    (hcompat : ∀ j (hj : j + 1 ≤ m + 1), Compatible (q j (by omega)) (q (j + 1) hj)) :
+    (hs : ∀ j (hj : j + 1 ≤ m + 1), 1 ≤ j → SeparatesFibers (q (j + 1) hj))
+    (hc : ∀ j (hj : j + 1 ≤ m + 1), 1 ≤ j → Compatible (q j (by omega)) (q (j + 1) hj)) :
     agreementCount (q (m + 1) le_rfl) ≤ 8 * 6 ^ m := by
   induction m with
-  | zero => simpa using (agreementCount_one (q 1 le_rfl) hinj).le
+  | zero =>
+    trans (univ : Finset (Triples (BitVec 1))).card
+    · exact Finset.card_filter_le _ _
+    · decide
   | succ m ih =>
-      let p (j : ℕ) (hj : j ≤ m + 1) := q j (by omega)
-      have h := ih p (injective_of_compatible_lift (hcompat (m + 1) le_rfl) hinj)
-        (fun j hj => hcompat j (by omega))
+    cases m with
+    | zero => exact agreementCount_two_le (hc 1 le_rfl (by decide)) (hs 1 le_rfl (by decide))
+    | succ n =>
+      let p (j : ℕ) (hj : j ≤ n + 2) := q j (by omega)
+      have H := ih p (fun j hj => hs j (by omega)) (fun j hj => hc j (by omega))
       calc
-        agreementCount (q (m + 2) le_rfl) ≤ 6 * agreementCount (q (m + 1) (by omega)) :=
-          (agreementCount_succ_bounds (hcompat m (by omega)) (hcompat (m + 1) le_rfl)
-            (separatesFibers_of_injective (injective_of_compatible_lift (hcompat (m + 1) le_rfl) hinj))
-            (separatesFibers_of_injective hinj)).2
-        _ ≤ 6 * (8 * 6 ^ m) := Nat.mul_le_mul_left _ h
-        _ = 8 * 6 ^ (m + 1) := by rw [pow_succ]; ac_rfl
+        _ ≤ 6 * agreementCount (q (n + 2) (by omega)) :=
+          (agreementCount_succ_bounds (hc (n + 1) (by omega) (by omega)) (hc (n + 2) le_rfl (by omega))
+            (hs (n + 1) (by omega) (by omega)) (hs (n + 2) le_rfl (by omega))).2
+        _ ≤ 6 * (8 * 6 ^ (n + 1)) := Nat.mul_le_mul_left _ H
+        _ = _ := by rw [pow_succ 6 (n + 1)]; ac_rfl
 
 private theorem id_compatible (m : ℕ) : Compatible (id : BitVec m → BitVec m)
     (id : BitVec (m + 1) → BitVec (m + 1)) := fun _ => rfl

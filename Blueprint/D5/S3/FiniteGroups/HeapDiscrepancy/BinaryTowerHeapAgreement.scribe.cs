@@ -35,11 +35,15 @@ internal sealed class BinaryTowerHeapAgreementDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create(Module + ".agreementCount_prefix_le"),
                 H("A bound at the end of a finite tower"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Choose labelings at each width from zero through " +
-                    "m+1, compatible on every adjacent pair and injective at the terminal width. At width m+1 at most 8 times 6 to the " +
-                    "power m ordered triples agree. Each permutation at width one preserves all " +
-                    "eight triples. A preimage of a lifted word projects to a preimage at the preceding width. " +
-                    "Thus terminal injectivity descends the finite prefix and supplies the separation on every lift."))),
+                Blocks(Paragraph(Text("Choose labelings on the binary words through width m+1. " +
+                    "For each lift from positive width j to j+1 the labelings commute with deletion of the " +
+                    "top bit, and the two words over every shorter word have distinct images. At width m+1 " +
+                    "at most 8 times 6 to the power m ordered triples agree. The labeling at width one can " +
+                    "be constant. At width one there are eight triples in all. At width two the carry test " +
+                    "on the single width-zero block gives at most 48. Each subsequent step multiplies the " +
+                    "upper estimate by six. Clearing the lowest bit gives a noninjective example at every " +
+                    "positive width. A terminal injection on a compatible prefix implies the separation " +
+                    "hypothesis by finite surjective descent."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("binary-heap-digits"),
                 DeclarationHandle.Create(Module + ".agreementCount_digits"),
@@ -63,6 +67,8 @@ internal sealed class BinaryTowerHeapAgreementDocument : IScribeDocumentDefiniti
                 "inequality, the finite-prefix bound and the sharp digit count. " +
                 "[Repeated-pair block count](https://github.com/the-omega-institute/trureturing/issues/35760#issuecomment-7253468876) " +
                 "[Two-sided adjacent estimate](https://github.com/the-omega-institute/trureturing/issues/35760#issuecomment-7253028061) " +
+                "[A noninjective finite prefix](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7253795555) " +
+                "[Positive-width fiber separation](https://github.com/the-omega-institute/trureturing/issues/35760#issuecomment-7253781263) " +
                 "[Bilingual repeated-pair examples](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7253606658) " +
                 "[Carry calculation and manuscript application](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7251694396)"))),
         []));

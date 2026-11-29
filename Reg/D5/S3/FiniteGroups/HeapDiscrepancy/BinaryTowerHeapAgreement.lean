@@ -109,13 +109,13 @@ private def rejected : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law L := ∀ (m : ℕ) (q : (j : ℕ) → j ≤ m + 1 → BitVec j → BitVec j)
-    (_ : Function.Injective (q (m + 1) le_rfl))
-    (_ : ∀ j (hj : j + 1 ≤ m + 1), Compatible (q j (by omega)) (q (j + 1) hj)),
+    (_ : ∀ j (hj : j + 1 ≤ m + 1), 1 ≤ j → SeparatesFibers (q (j + 1) hj))
+    (_ : ∀ j (hj : j + 1 ≤ m + 1), 1 ≤ j → Compatible (q j (by omega)) (q (j + 1) hj)),
     L.readout () m q ≤ 8 * 6 ^ m
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have z := h 0 (fun _ _ => id) Function.injective_id (fun _ _ _ => rfl)
+  have z := h 0 (fun _ _ => id) (by intro j hj hpos; omega) (fun _ _ _ _ => rfl)
   change 8 * 6 ^ 0 + 1 ≤ 8 * 6 ^ 0 at z
   norm_num at z
 
