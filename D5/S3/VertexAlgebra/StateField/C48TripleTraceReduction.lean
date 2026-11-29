@@ -958,6 +958,102 @@ theorem odd_outer_triple_trace_primary [FiniteDimensional ℂ P]
   change LinearMap.trace ℂ P compressed = _
   linear_combination trace
 
+include vir grades gradeOne hi primaryRange virAdj in
+private theorem projected_mode_pair {h : ℤ} {v : V} (hv : v ∈ G.grade h) (p q : P) :
+    form (iP (projectedZeroModeAt split₃ hv p)) (iP q) = form (μ (h - 1) v (iP p)) (iP q) := by
+  have coords := (splitOfRange vir grades iP hi primaryRange).property
+  have ortho : form d₃ (iP q) = 0 := by
+    rw [grades.symmetric.eq d₃]
+    simpa only [coords, zero_smul, add_zero, zero_mul] using
+      gradeThree_vacuum_coordinate vir grades gradeOne iP hi primaryRange virAdj (q, 0)
+  let x := G.modeBlock hv 3 3 (split₃ (p, 0))
+  let z := (split₃).symm x
+  have split := congrArg Subtype.val ((split₃).apply_symm_apply x)
+  change (split₃ z : V) = μ (h + 3 - 3 - 1) v (split₃ (p, 0) : V) at split
+  rw [coords z, coords (p, 0), zero_smul, add_zero, add_sub_cancel_right] at split
+  change form (iP z.1) (iP q) = _
+  rw [← split, form.map_add₂, form.map_smul₂, ortho, smul_zero, add_zero]
+
+include vir grades gradeOne hi primaryRange translate virAdj design weightThree in
+/-- Each compressed weight-four primary zero mode lies in the `5707/24`
+eigenspace of the odd-mode sandwich operator in bilinear orthonormal coordinates.
+The alternating metric contraction exchanges the sandwich entry with the
+negative ordered cubic trace. -/
+theorem weightFour_projectedZeroMode_sandwich [FiniteDimensional ℂ P]
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)]
+    (dim : Module.finrank ℂ P = 42987519)
+    (basis : Module.Basis ι ℂ P)
+    (orth : ∀ i j, form (iP (basis i)) (iP (basis j)) = (1 : Matrix ι ι ℂ) i j)
+    (gradeP : ∀ p : P, iP p ∈ G.grade 3)
+    (adjP : ∀ (p : P) (j : ℤ) (x y : V),
+      form (μ j (iP p) x) y = -form x (μ (4 - j) (iP p) y))
+    (alternating : ∀ p q r : P, form (μ 2 (iP p) (iP q)) (iP r) =
+      -form (μ 2 (iP q) (iP p)) (iP r))
+    {e : V} (he : e ∈ G.grade 4)
+    (weightE : μ 1 ω e = (4 : ℂ) • e) (highestE : ∀ r > (0 : ℤ), μ (r + 1) ω e = 0)
+    (adjE : ∀ (j : ℤ) (x y : V), form (μ j e x) y = form x (μ (6 - j) e y)) :
+    let B (i : ι) := LinearMap.toMatrix basis basis (projectedZeroModeAt split₃ (gradeP (basis i)))
+    let Z := LinearMap.toMatrix basis basis (projectedZeroModeAt split₃ he)
+    (∑ r, B r * Z * (B r).transpose) = (5707 / 24 : ℂ) • Z := by
+  let B (i : ι) := LinearMap.toMatrix basis basis (projectedZeroModeAt split₃ (gradeP (basis i)))
+  let Z := LinearMap.toMatrix basis basis (projectedZeroModeAt split₃ he)
+  have highestP (p : P) (r : ℤ) (hr : 0 < r) : μ (r + 1) ω (iP p) = 0 := by
+    obtain ⟨y, hy, hval⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
+    rw [← hval]
+    exact (mem_primary_iff vir grades gradeOne y).mp hy r hr
+  have coord (p : P) (i : ι) : basis.repr p i = form (iP p) (iP (basis i)) := by
+    calc
+      basis.repr p i = ∑ j, basis.repr p j * (1 : Matrix ι ι ℂ) j i := by
+        simp [Matrix.one_apply, mul_ite]
+      _ = form (iP (∑ j, basis.repr p j • basis j)) (iP (basis i)) := by
+        rw [map_sum, form.map_sum₂]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [map_smul, form.map_smul₂, smul_eq_mul, orth]
+      _ = _ := by rw [basis.sum_repr]
+  have entry {h : ℤ} {v : V} (hv : v ∈ G.grade h) (i j : ι) :
+      LinearMap.toMatrix basis basis (projectedZeroModeAt split₃ hv) i j =
+        form (μ (h - 1) v (iP (basis j))) (iP (basis i)) := by
+    rw [LinearMap.toMatrix_apply, coord, projected_mode_pair vir grades gradeOne iP hi
+      primaryRange virAdj]
+  have swapInput (a i j : ι) : B a i j = -B j i a := by
+    change LinearMap.toMatrix basis basis (projectedZeroModeAt split₃ (gradeP (basis a))) i j = _
+    rw [entry, show B j i a = _ from entry (gradeP (basis j)) i a]
+    exact alternating (basis a) (basis j) (basis i)
+  have swapPair (a i j : ι) : B a i j = -B a j i := by
+    change LinearMap.toMatrix basis basis (projectedZeroModeAt split₃ (gradeP (basis a))) i j = _
+    rw [entry, show B a j i = _ from entry (gradeP (basis a)) j i]
+    change form (μ 2 (iP (basis a)) (iP (basis j))) (iP (basis i)) =
+      -form (μ 2 (iP (basis a)) (iP (basis i))) (iP (basis j))
+    rw [adjP (basis a) 2, show (4 : ℤ) - 2 = 2 by decide, grades.symmetric.eq (iP (basis j))]
+  have swapMode (r i k : ι) : B r i k = -B i r k := by
+    rw [swapInput r i k, swapPair k i r, swapInput k r i, neg_neg]
+  have contract (i j : ι) :
+      (∑ r, B r * Z * (B r).transpose) i j = -Matrix.trace (B i * Z * B j) := by
+    simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.trace, Matrix.diag_apply, Finset.sum_mul]
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun r _ => ?_
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [swapMode r i k, swapMode r j l, swapPair j r l, neg_neg]
+    ring
+  change (∑ r, B r * Z * (B r).transpose) = (5707 / 24 : ℂ) • Z
+  ext i j
+  rw [contract, Matrix.smul_apply, smul_eq_mul]
+  have trace := odd_outer_triple_trace_primary vir grades gradeOne iP hi primaryRange translate
+    virAdj design weightThree dim (gradeP (basis i)) he (gradeP (basis j))
+    (weightThree (basis i)) (highestP (basis i)) (adjP (basis i))
+    weightE highestE adjE (weightThree (basis j)) (highestP (basis j))
+  rw [LinearMap.trace_eq_matrix_trace ℂ basis, LinearMap.toMatrix_comp basis basis basis,
+    LinearMap.toMatrix_comp basis basis basis] at trace
+  change Matrix.trace (B i * (Z * B j)) = _ at trace
+  rw [Matrix.mul_assoc, trace, show Z i j = _ from entry he i j,
+    show (4 : ℤ) - 1 = 3 by decide, grades.symmetric.eq (iP (basis i)), neg_mul, neg_neg]
+
+#print axioms weightFour_projectedZeroMode_sandwich
+
 #print axioms odd_outer_triple_trace_primary
 
 #print axioms odd_outer_triple_trace_gradeThree
