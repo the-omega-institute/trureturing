@@ -16,7 +16,7 @@ $$H(u)=\frac{\Vert \rho-u\sigma\Vert_{1}-\Vert Q-uP\Vert_{1}}{2}$$
 
 *Commentary.*
 
-The norm is the full trace norm. For binary testing with prior p on the source, the threshold is (1 − p)/p and the increase in optimal error probability is p times this gap.
+The norm is the full trace norm. For trace-one positive semidefinite states and a positive trace-preserving map, take a prior 0 < p < 1 on the source. The threshold is (1 − p)/p, and the increase in optimal binary error probability is p times this gap.
 
 **Definition 1.2 (Density in the threshold variable).**
 
@@ -42,17 +42,17 @@ $$\begin{aligned}&\operatorname{TP}(T)\land \operatorname{Herm}(\rho)\land \oper
 
 For any real threshold the two Hermitian pencils have the same trace. Half the trace norm plus half the trace is the positive-part trace, so the trace terms cancel.
 
-**Theorem 1.4 (The pointwise unit bound).**
+**Theorem 1.4 (Pointwise trace-mass bounds).**
 
-$$\begin{aligned}&\operatorname{Pos}(T)\land \operatorname{TP}(T)\land \rho\ge 0\land \sigma\ge 0\land \operatorname{Tr}(\rho)=1\land \operatorname{Tr}(\sigma)=1\land 0<u\Rightarrow \\&0\le g(u)\land g(u)\le 1\end{aligned}$$
+$$\begin{aligned}&\operatorname{Pos}(T)\land \operatorname{TP}(T)\land \rho\ge 0\land \sigma\ge 0\land 0<u\Rightarrow \\&0\le g(u)\land g(u)\le \min (\frac{\operatorname{Tr}(\rho)}{u},\operatorname{Tr}(\sigma))\end{aligned}$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/DefectMoments/PetzPhysicalHelstromDensity.helstromGapDensity_nonneg_le_one` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/DefectMoments/PetzPhysicalHelstromDensity.helstromGapDensity_bounds` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-Positive trace-preserving maps contract the trace norm on Hermitian matrices. The triangle inequality bounds the input pencil norm by 1 + u. Its output pencil norm is at least its trace 1 − u, giving the upper bound after division by 2u.
+Positive trace-preserving maps contract the trace norm on Hermitian matrices. The triangle inequality bounds the input norm by the sum of the source mass and the threshold times the reference mass. Both signs of the output trace lower-bound its norm. Dividing gives the minimum of the two bounds. For trace-one states the density is at most one.
 
 **Theorem 1.5 (Entropy loss is the total mass).**
 
@@ -68,7 +68,7 @@ D denotes the real trace of A(log A − log B), with the zero eigenvalues of A c
 
 **Theorem 1.6 (Dimension-free lower-tail mass).**
 
-$$\begin{aligned}&\operatorname{Pos}(T)\land \operatorname{TP}(T)\land \rho\ge 0\land \sigma>0\land P>0\land \operatorname{Tr}(\rho)=1\land \operatorname{Tr}(\sigma)=1\land 0\le \delta\Rightarrow \\&\int_{(0,\delta]} g(u)\,\mathrm{d}u\le \delta\end{aligned}$$
+$$\begin{aligned}&\operatorname{Pos}(T)\land \operatorname{TP}(T)\land \rho\ge 0\land \sigma\ge 0\land 0\le \delta\Rightarrow \\&g\in L^{1}((0,\delta])\land \\&\int_{(0,\delta]} g(u)\,\mathrm{d}u\le \delta\operatorname{Tr}(\sigma)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Recovery/DefectMoments/PetzPhysicalHelstromDensity.integral_helstromGapDensity_Ioc_le` (`✓ std3`). ∎
 
@@ -76,7 +76,7 @@ $$\begin{aligned}&\operatorname{Pos}(T)\land \operatorname{TP}(T)\land \rho\ge 0
 
 *Commentary.*
 
-Integrating the pointwise bound over the lower interval gives its length. Thus the entropy-loss mass from small positive thresholds is controlled by the cutoff alone.
+The two trace norms are continuous along the pencils. The density is measurable and bounded by the reference mass on the cutoff interval, which gives integrability and the bound. For a trace-one reference the bound is δ, including for singular references.
 
 **Theorem 1.7 (A two-state family approaches the coefficient one).**
 
@@ -97,7 +97,7 @@ For partial trace, this density supplies the physical side of the cutoff compari
 - Truth anchor: `D5/S3/Quantum/Recovery/DefectMoments/PetzDefectMomentCertificate.cutoff_tail_le_of_forward_skew`
 - Truth anchor: `D5/S3/Quantum/Recovery/DefectMoments/PetzPhysicalHelstromDensity.helstromGap`
 - Truth anchor: `D5/S3/Quantum/Recovery/DefectMoments/PetzPhysicalHelstromDensity.helstromGapDensity`
-- Truth anchor: `D5/S3/Quantum/Recovery/DefectMoments/PetzPhysicalHelstromDensity.helstromGapDensity_nonneg_le_one`
+- Truth anchor: `D5/S3/Quantum/Recovery/DefectMoments/PetzPhysicalHelstromDensity.helstromGapDensity_bounds`
 - Truth anchor: `D5/S3/Quantum/Recovery/DefectMoments/PetzPhysicalHelstromDensity.helstromGap_eq_forwardProfile_sub`
 - Truth anchor: `D5/S3/Quantum/Recovery/DefectMoments/PetzPhysicalHelstromDensity.helstromGap_sharp_example`
 - Truth anchor: `D5/S3/Quantum/Recovery/DefectMoments/PetzPhysicalHelstromDensity.integral_helstromGapDensity_Ioc_le`
