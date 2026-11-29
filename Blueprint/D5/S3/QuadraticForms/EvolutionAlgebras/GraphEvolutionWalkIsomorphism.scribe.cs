@@ -28,17 +28,21 @@ internal sealed class GraphEvolutionWalkIsomorphismDocument : IScribeDocumentDef
                 H("The random-walk evolution product"), StatementSource.FromAuthor(WalkFormula()),
                 AssessedProvenance.FromLiterature(Original),
                 Blocks(Paragraph(Text("The random-walk product has the same zero mixed products, "
-                    + "and divides the ith adjacency row by the positive degree of vertex i."))),
+                    + "and divides the ith adjacency row by the real cast of the degree of vertex i. "
+                    + "In the connected nontrivial case this degree is positive."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("result"), DeclarationHandle.Create(Prefix + "result"),
                 H("Question 26"), StatementSource.FromAuthor(ResultFormula()),
                 AssessedProvenance.FromRepo(Survey, Original),
                 Blocks(
                     Paragraph(Text("An arbitrary real multiplication-preserving linear equivalence "
-                        + "forces each nonzero coordinate column into one identical-neighborhood block. "
-                        + "The inverse multiplication identity transports those blocks, preserves "
-                        + "adjacency and degrees, and yields c at the head equal to c at the tail "
-                        + "squared divided by the tail degree on every edge.")),
+                        + "has orthogonal columns. Pulling a target basis vector back through its inverse "
+                        + "shows that each column is supported on a single class of vertices with equal "
+                        + "neighborhoods. A nonzero determinant term matches the vertices within those "
+                        + "classes. Restricting the square identity to a class transports adjacency "
+                        + "and hence degrees. Comparing squared lengths of class indicators gives "
+                        + "the length at the head of each edge as the squared length at its tail "
+                        + "divided by the tail degree.")),
                     Paragraph(Text("Connectivity makes the positive scale constant everywhere or "
                         + "alternating between two nonempty degree-constant sides. Conversely, "
                         + "constant degree scaling in the regular case and positive real cube-root "
