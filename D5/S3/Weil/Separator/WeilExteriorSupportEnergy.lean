@@ -117,9 +117,11 @@ private theorem radial_energy_eq_twice_jump (f : WeilTestFunction) :
         intro t
         by_cases ht : t < 0
         · have hnt : 0 < -t := by linarith
-          rw [indicator_of_mem ht, indicator_of_mem hnt, hEven]
+          rw [indicator_of_mem (s := Iio (0 : ℝ)) (a := t) ht,
+            indicator_of_mem (s := Ioi (0 : ℝ)) (a := -t) hnt, hEven]
         · have hnt : ¬ 0 < -t := by linarith
-          rw [indicator_of_notMem ht, indicator_of_notMem hnt]
+          rw [indicator_of_notMem (s := Iio (0 : ℝ)) (a := t) ht,
+            indicator_of_notMem (s := Ioi (0 : ℝ)) (a := -t) hnt]
       _ = _ := lintegral_neg_eq_self ((Ioi (0 : ℝ)).indicator H)
   have hHalf : (∫⁻ t : ℝ in Ioi 0, H t) =
       ENNReal.ofReal (archimedeanJumpEnergy f) := by
