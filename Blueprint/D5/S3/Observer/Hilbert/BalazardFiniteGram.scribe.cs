@@ -47,15 +47,16 @@ internal sealed class BalazardFiniteGramDocument : IScribeDocumentDefinition
                     "A two-block decomposition of twice the logarithmic linear form uses "
                     + "the coefficients eta_j-eta_(j+1) and eta_j, paired respectively "
                     + "with z_j and z_j+z_(j-1). The latter block runs through j=M+1. "
-                    + "Positivity, monotonicity and eta_m <= m/(m*m-1) give a telescoping "
+                    + "Positivity, monotonicity and eta_m <= m/(m*m-1) for m >= 2 give a telescoping "
                     + "tail. Together with eta_1 <= 7/5 and 1/2 <= eta_2 <= 3/5, "
                     + "the squared coefficient budgets are at most 141/50 and 117/100. "
                     + "Their sum is 399/100 < 4. Finite Cauchy-Schwarz and the "
                     + "parallelogram identity finish the estimate."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
-                "This is a finite quadratic-form estimate. Applying it to the half-line "
-                + "Nyman synthesis also requires the inner-product and jump-readout "
-                + "identities for the dual vectors. Complete-jump arithmetic and a limiting "
-                + "argument are further steps toward quantitative synthesis coercivity.")))));
+                "This is a finite quadratic-form estimate. Applying it to the actual half-line "
+                + "L2 Nyman synthesis also requires the inner-product and jump-readout "
+                + "identities for the dual vectors. The full synthesis coercivity bound "
+                + "with coefficient (75/pi^2)*N additionally requires Jordan complete-jump "
+                + "arithmetic and a limiting argument.")))));
 }

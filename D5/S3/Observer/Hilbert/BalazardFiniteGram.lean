@@ -10,6 +10,7 @@ import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Complex.Norm
+import Mathlib.Basic.Complex.BigOperators
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FieldSimp
@@ -116,6 +117,7 @@ private theorem eta_nonneg (m : ℝ) (hm : 1 ≤ m) : 0 ≤ eta m := by
   rw [eta_integral m hm]
   apply intervalIntegral.integral_nonneg (by norm_num)
   intro t ht
+  have ht0 : 0 ≤ t := ht.1
   by_cases h : m = 1
   · simp only [kernel, if_pos h]
     positivity
@@ -226,7 +228,10 @@ private theorem eta_square_sum (M : ℕ) :
       _ ≤ ∑ j ∈ range M, 1 / (((j : ℝ) + 3) * ((j : ℝ) + 2)) := by
         apply sum_le_sum
         intro j _
-        simpa using eta_sq_upper ((j : ℝ) + 3) (by have := Nat.cast_nonneg (R := ℝ) j; linarith)
+        have he := eta_sq_upper ((j : ℝ) + 3)
+          (by have := Nat.cast_nonneg (R := ℝ) j; linarith)
+        have harg : (j : ℝ) + 3 - 1 = (j : ℝ) + 2 := by ring
+        simpa only [harg] using he
       _ ≤ 1 / 2 := by
         rw [reciprocal_tail]
         exact sub_le_self _ (by positivity)
@@ -351,7 +356,7 @@ theorem balazard_gram_le_five (M : ℕ) (z : ℕ → ℂ) (hzero : z 0 = 0)
   have him := real_gram_bound M (fun j => (z j).im)
     (by simp [hzero]) (by simp [hend])
   simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
-    map_sum, Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.re_sum, Complex.im_sum, Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
     zero_mul, sub_zero, add_zero, ← sq, sum_add_distrib]
   linarith
 
