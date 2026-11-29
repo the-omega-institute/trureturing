@@ -92,7 +92,7 @@ abbrev positiveArena : Arena where
   Law L := ∀ {n : Type u} [Fintype n] [DecidableEq n]
     {k : Type v} [Fintype k] [DecidableEq k]
     (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
-    (hpos : ∀ X, X.PosSemidef → (T X).PosSemidef)
+    (_ : ∀ X, X.PosSemidef → (T X).PosSemidef)
     (_ : ∀ X, (T X).trace = X.trace) {A B : Matrix n n ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef)
     (_ : ∀ x, B *ᵥ x = 0 → A *ᵥ x = 0)
@@ -111,10 +111,8 @@ private theorem positiveRejected : ¬ positiveArena.{u,v}.Law oneLoss := by
     (Matrix.reindexAlgEquiv ℂ ℂ e.symm).toLinearMap
   have hpos (X : Matrix n n ℂ) (hX : X.PosSemidef) : (T X).PosSemidef :=
     hX.submatrix e
-  have htr (X : Matrix n n ℂ) : (T X).trace = X.trace := by
-    simp only [T, LinearMap.coe_coe, Matrix.reindexAlgEquiv_apply, Matrix.trace,
-      Matrix.reindex_apply, Matrix.diag, Matrix.submatrix_apply]
-    exact Equiv.sum_comp e (fun i => X i i)
+  have htr (X : Matrix n n ℂ) : (T X).trace = X.trace :=
+    _root_.D5.S3.Quantum.Divergence.ConditionalHockeyStickOrthogonalReduction.trace_reindex e.symm X
   have hz : (0 : Matrix n n ℂ).PosSemidef := Matrix.PosSemidef.zero
   have he := (@h n _ _ k _ _ T hpos htr 0 0 hz hz (fun _ => id) (fun _ => id)).2
   have hh :=
