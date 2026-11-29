@@ -7,7 +7,7 @@ doi: 10.5281/zenodo.24472869
 url: https://math.colgate.edu/~integers/aa125/aa125.pdf
 claim: "The cubic signed displacement attains its maximum within the shift and reverse family."
 strata_touched:
-  - D5/S3/Combinatorics/PermutationOptimization/PainCubicMaximum
+  - D5/S3/Combinatorics/Permutation/PainCubicMaximum
 license: CC BY 4.0
 triage: anchor
 ---

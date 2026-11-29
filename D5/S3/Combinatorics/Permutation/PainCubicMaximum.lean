@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/PermutationOptimization/PainCubicMaximum
+/- GID: D5/S3/Combinatorics/Permutation/PainCubicMaximum
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/PermutationOptimization/PainCubicMaximum
+   mirror-B: D5/B/S3/Combinatorics/Permutation/PainCubicMaximum
    mirror-E: none(waiver:cubic-permutation-exchange)
    anchors: [mathlib/module/Mathlib.Data.Fintype.Perm]
    utility: none
@@ -8,17 +8,19 @@
 
 import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.Ring.Int
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Nat.Find
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+
+/-! # The signed cubic displacement maximum of a permutation -/
 
 compile_only_with_mathlib
 
 set_option autoImplicit false
 
-namespace D5.S3.Combinatorics.PermutationOptimization.PainCubicMaximum
+namespace D5.S3.Combinatorics.Permutation.PainCubicMaximum
 
 open scoped BigOperators
 
@@ -93,13 +95,14 @@ private theorem remaining_lower {n s t : ℕ} (p : Equiv.Perm (Fin n))
     (hit : t ≤ i.val) (his : i.val < n - s) : s + t ≤ (p i).val := by
   by_contra! h
   have hs : s ≤ n := by omega
+  have hpi := (p i).isLt
   by_cases hv : (p i).val < s
   · let j : Fin n := ⟨n - 1 - (p i).val, by omega⟩
     have hj : n - s ≤ j.val := by dsimp [j]; omega
     have hjv := hr j hj
     have he : p j = p i := by
       apply Fin.ext
-      dsimp [j] at hjv
+      change (p j).val = n - 1 - (n - 1 - (p i).val) at hjv
       omega
     have heq := congrArg Fin.val (p.injective he)
     omega
@@ -108,7 +111,7 @@ private theorem remaining_lower {n s t : ℕ} (p : Equiv.Perm (Fin n))
     have hjv := hl j hj
     have he : p j = p i := by
       apply Fin.ext
-      dsimp [j] at hjv
+      change (p j).val = (p i).val - s + s at hjv
       omega
     have heq := congrArg Fin.val (p.injective he)
     omega
@@ -121,6 +124,8 @@ private theorem endpoints {n s t : ℕ} (p : Equiv.Perm (Fin n))
   let i := p.symm a
   let l : Fin n := ⟨t, by omega⟩
   let r : Fin n := ⟨n - s - 1, by omega⟩
+  have hlv : l.val = t := rfl
+  have hrv : r.val = n - s - 1 := rfl
   have hi : (p i).val = s + t := congrArg Fin.val (p.apply_symm_apply a)
   have hil : l.val ≤ i.val := by
     by_contra! h
@@ -128,7 +133,8 @@ private theorem endpoints {n s t : ℕ} (p : Equiv.Perm (Fin n))
     omega
   have hir : i.val ≤ r.val := by
     by_contra! h
-    have he := hr i (by dsimp [r] at h; omega)
+    have he := hr i (by omega)
+    have hit := i.isLt
     omega
   change (p l).val = s + t ∨ (p r).val = s + t
   rcases eq_or_lt_of_le hil with e | hli
@@ -150,7 +156,11 @@ private theorem endpoints {n s t : ℕ} (p : Equiv.Perm (Fin n))
       exact (Nat.ne_of_lt hir') (congrArg Fin.val (p.injective (Fin.ext e)))
     omega)
   have htop := (p r).isLt
-  dsimp [l, r] at hleft hright
+  omega
+
+private theorem right_length_arithmetic {n s t x : ℕ}
+    (ht : s + t + 1 < n) (hx : s + t < x)
+    (h : x + (s + t) ≤ t + (n - s - 1)) : 3 * s + 3 * t + 2 ≤ n + t := by
   omega
 
 private theorem right_bound {n s t : ℕ} (p : Equiv.Perm (Fin n))
@@ -159,15 +169,17 @@ private theorem right_bound {n s t : ℕ} (p : Equiv.Perm (Fin n))
     3 * s + 3 * t + 2 ≤ n + t := by
   let l : Fin n := ⟨t, by omega⟩
   let r : Fin n := ⟨n - s - 1, by omega⟩
-  have hlt : l.val < r.val := by dsimp [l, r]; omega
+  have hlv : l.val = t := rfl
+  have hrv : r.val = n - s - 1 := rfl
+  have hlt : l.val < r.val := by omega
   have hlow := remaining_lower p hr hl l (by dsimp [l]; omega) (by dsimp [l]; omega)
-  change (p r).val = s + t at hmin
+  have hmin' : (p r).val = s + t := hmin
   have hne : (p r).val ≠ (p l).val := by
     intro e
     exact (Nat.ne_of_lt hlt) (congrArg Fin.val (p.injective (Fin.ext e.symm)))
+  have hstrict : s + t < (p l).val := by omega
   have he := (hp l r hlt).2 (by omega)
-  dsimp [l, r] at he
-  omega
+  exact right_length_arithmetic ht hstrict (by simpa only [hlv, hrv, hmin'] using he)
 
 private theorem right_mono {n : ℕ} {p : Equiv.Perm (Fin n)} {s u : ℕ}
     (h : s ≤ u) (hu : RightPrefix p u) : RightPrefix p s :=
@@ -188,26 +200,31 @@ private theorem full_left {n : ℕ} (p : Equiv.Perm (Fin n))
     have hmin : (p l).val = s + t := by
       rcases endpoints p hp hr hl hst with h | h
       · exact h
-      change (p r).val = s + t at h
+      have hrmin : (p r).val = s + t := h
       by_cases hsingle : l = r
-      · rwa [hsingle]
+      · exact hsingle ▸ hrmin
+      have hlv : l.val = t := rfl
+      have hrv : r.val = n - s - 1 := rfl
       have hlen : s + t + 1 < n := by
         have hne := fun e : l.val = r.val => hsingle (Fin.ext e)
-        dsimp [l, r] at hne
         omega
       have hb := right_bound p hp hr hl hlen h
       let prev : Fin n := ⟨t - 1, by omega⟩
       have hprev := hl prev (by dsimp [prev]; omega)
-      have hpv : (p prev).val < (p r).val := by dsimp [prev] at hprev; omega
+      have hpv' : (p prev).val = (t - 1) + s := hprev
+      have hpv : (p prev).val < (p r).val := by omega
       have hord : prev.val < r.val := by dsimp [prev, r]; omega
       have hupper := (hp prev r hord).1 hpv
-      dsimp [prev, r] at hupper hprev
+      have hpval : prev.val = t - 1 := rfl
       omega
     intro i hi
     by_cases hit : i.val < t
     · exact hl i hit
     have e : l = i := Fin.ext (by dsimp [l]; omega)
-    rwa [e] at hmin
+    have he := congrArg Fin.val e
+    have hlv : l.val = t := rfl
+    rw [e] at hmin
+    omega
 
 private theorem shape_of_pairCondition {n : ℕ} (p : Equiv.Perm (Fin n))
     (hn : 0 < n) (hp : PairCondition p) :
@@ -229,12 +246,12 @@ private theorem shape_of_pairCondition {n : ℕ} (p : Equiv.Perm (Fin n))
     · have he : (⟨0, hn⟩ : Fin n) = i := Fin.ext hv.symm
       simpa [he, hv] using h
     let r : Fin n := ⟨n - s - 1, by omega⟩
-    change (p r).val = s + 0 at h
+    have hmin : (p r).val = s := by simpa only [Nat.add_zero] using h
+    have hrv : r.val = n - s - 1 := rfl
     by_cases hsingle : r = i
-    · simpa [hsingle, hv] using h
+    · simpa [hsingle, hv] using hmin
     have hpos : s + 1 ≤ n - 1 := by
       have hne := fun e : r.val = i.val => hsingle (Fin.ext e)
-      dsimp [r] at hne
       omega
     exfalso
     apply hnextr hpos
@@ -243,7 +260,7 @@ private theorem shape_of_pairCondition {n : ℕ} (p : Equiv.Perm (Fin n))
     · exact hr j hjs
     have he : r = j := Fin.ext (by dsimp [r]; omega)
     have heq := congrArg Fin.val (congrArg p he)
-    dsimp [r] at heq
+    rw [hmin] at heq
     omega
   have hl := full_left p hp hr hfirst (n - s) le_rfl
   refine ⟨s, ?_, ?_⟩
@@ -255,7 +272,8 @@ private theorem shape_of_pairCondition {n : ℕ} (p : Equiv.Perm (Fin n))
     have hlen : u + 0 + 1 < n := by dsimp [u]; omega
     let r : Fin n := ⟨n - u - 1, by omega⟩
     have hm := hr r (by dsimp [r, u]; omega)
-    have hmin : (p r).val = u + 0 := by dsimp [r] at hm; omega
+    have hrv : r.val = n - u - 1 := rfl
+    have hmin : (p r).val = u + 0 := by omega
     have hb := right_bound p hp hru hlu hlen hmin
     dsimp [u] at hb
     omega
@@ -291,10 +309,11 @@ private theorem score_shift_one {n : ℕ} (hn : 2 ≤ n) (p : Equiv.Perm (Fin n)
     score p = ((n : ℤ) - 1) ^ 3 - ((n : ℤ) - 1) := by
   let last : Fin n := ⟨n - 1, by omega⟩
   let term (i : Fin n) : ℤ := ((i.val : ℤ) - (p i).val) ^ 3
+  have hval : last.val = n - 1 := rfl
   have hlast : term last = ((n : ℤ) - 1) ^ 3 := by
     have hpl := hp last
-    rw [if_neg (by dsimp [last]; omega)] at hpl
-    have hz : (p last).val = 0 := by dsimp [last] at hpl; omega
+    rw [ite_eq_right (by omega)] at hpl
+    have hz : (p last).val = 0 := by omega
     have he : (last.val : ℤ) = (n : ℤ) - 1 := by dsimp [last]; omega
     simp [term, hz, he]
   have hrest : ∑ i ∈ (Finset.univ.erase last), term i =
@@ -302,11 +321,12 @@ private theorem score_shift_one {n : ℕ} (hn : 2 ≤ n) (p : Equiv.Perm (Fin n)
     apply Finset.sum_congr rfl
     intro i hi
     have hv : i.val < n - 1 := by
-      have hne := fun e : i.val = last.val => (Finset.mem_erase.mp hi).1 (Fin.ext e)
-      dsimp [last] at hne
+      have hne : i.val ≠ n - 1 := fun e =>
+        (Finset.mem_erase.mp hi).1 (Fin.ext (e.trans hval.symm))
+      have hiLt := i.isLt
       omega
     have hpi := hp i
-    rw [if_pos hv] at hpi
+    rw [ite_eq_left hv] at hpi
     have he : (i.val : ℤ) - (p i).val = -1 := by omega
     norm_num [term, he]
   change (∑ i, term i) = _
@@ -326,7 +346,6 @@ private theorem optimal_shape {n : ℕ} (hn : 3 ≤ n) (p : Equiv.Perm (Fin n))
   have hz : s = 0 := by omega
   have hid : p = Equiv.refl _ := by
     ext i
-    apply Fin.ext
     simpa [hz, i.isLt] using hf i
   have hzero : score p = 0 := by simp [hid, score]
   obtain ⟨q, hq⟩ := exists_shiftReverse n 1 (by omega)
@@ -388,4 +407,4 @@ theorem result (n : ℕ) :
     obtain ⟨s, hs, hb, hf⟩ := optimal_shape (by omega) p hmax
     exact ⟨s, hs, by omega, p, hf, hmax⟩
 
-end D5.S3.Combinatorics.PermutationOptimization.PainCubicMaximum
+end D5.S3.Combinatorics.Permutation.PainCubicMaximum

@@ -1,10 +1,10 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
-import D5.S3.Combinatorics.PermutationOptimization.PainCubicMaximum
+import D5.S3.Combinatorics.Permutation.PainCubicMaximum
 
-namespace Reg.D5.S3.Combinatorics.PermutationOptimization.PainCubicMaximum
+namespace Reg.D5.S3.Combinatorics.Permutation.PainCubicMaximum
 
-open _root_.D5.S3.Combinatorics.PermutationOptimization.PainCubicMaximum
+open _root_.D5.S3.Combinatorics.Permutation.PainCubicMaximum
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 set_option autoImplicit false
@@ -50,8 +50,8 @@ def family : Registration arena (type_of% @result) where
 def registration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
       (@result) (Realization signature) Type Unit where
-  unitName := `D5.S3.Combinatorics.PermutationOptimization.PainCubicMaximum.result.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.PermutationOptimization.PainCubicMaximum.family
+  unitName := `D5.S3.Combinatorics.Permutation.PainCubicMaximum.result.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.Permutation.PainCubicMaximum.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -67,7 +67,7 @@ def registration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Combinatorics.PermutationOptimization.PainCubicMaximum
+    owner := `D5.S3.Combinatorics.Permutation.PainCubicMaximum
     definition := none
     coordinates := #[0]
     readouts := #[
@@ -92,4 +92,4 @@ def registration :
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Combinatorics.PermutationOptimization.PainCubicMaximum
+end Reg.D5.S3.Combinatorics.Permutation.PainCubicMaximum
