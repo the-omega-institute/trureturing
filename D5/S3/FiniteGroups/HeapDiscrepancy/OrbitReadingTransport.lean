@@ -24,7 +24,6 @@ between readings has an explicit inverse, including when the acting group is non
 
 namespace D5.S3.FiniteGroups.HeapDiscrepancy.OrbitReadingTransport
 
-open Omega
 
 variable {A : Type u} {X : Type v}
 
@@ -39,12 +38,12 @@ def transfer (G : Omega.AddGroup A) (move : X → A → X) (f g : X → A) (x : 
 private theorem prependNeg (G : Omega.AddGroup A) (laws : G.Laws) (a b : A) :
     Eq (G.add (G.neg a) (G.add a b)) b :=
   (laws.1 (G.neg a) a b).symm.trans
-    ((congrArg (fun z => G.add z b) (laws.2.2 a)).trans (laws.2.1 b))
+    ((Omega.congrArg (fun z => G.add z b) (laws.2.2 a)).trans (laws.2.1 b))
 
 private theorem prependPos (G : Omega.AddGroup A) (laws : G.Laws) (a b : A) :
     Eq (G.add a (G.add (G.neg a) b)) b :=
   (laws.1 a (G.neg a) b).symm.trans
-    ((congrArg (fun z => G.add z b) (Omega.AddGroup.addNegCancel laws a)).trans (laws.2.1 b))
+    ((Omega.congrArg (fun z => G.add z b) (Omega.AddGroup.addNegCancel laws a)).trans (laws.2.1 b))
 
 variable (G : Omega.AddGroup A) (laws : G.Laws) (move : X → A → X)
 include laws
@@ -56,15 +55,15 @@ theorem transfer_reads (f g : X → A) (hg : Reads G move g) (x : X) :
 
 /-- An orbit point has the desired reading exactly at the explicit displacement. -/
 theorem transfer_unique (f g : X → A) (hg : Reads G move g) (x : X) (a : A) :
-    And (Iff (Eq (g (move x a)) (f x)) (Eq a (G.add (G.neg (g x)) (f x))))
-      (Iff (Eq (move x a) (transfer G move f g x)) (Eq a (G.add (G.neg (g x)) (f x)))) :=
+    Omega.And (Omega.Iff (Eq (g (move x a)) (f x)) (Eq a (G.add (G.neg (g x)) (f x))))
+      (Omega.Iff (Eq (move x a) (transfer G move f g x)) (Eq a (G.add (G.neg (g x)) (f x)))) :=
   have recover (h : Eq (g (move x a)) (f x)) : Eq a (G.add (G.neg (g x)) (f x)) :=
     (prependNeg G laws (g x) a).symm.trans
-      (congrArg (G.add (G.neg (g x))) ((hg x a).symm.trans h))
-  ⟨⟨recover, fun h => (congrArg (fun b => g (move x b)) h).trans
+      (Omega.congrArg (G.add (G.neg (g x))) ((hg x a).symm.trans h))
+  ⟨⟨recover, fun h => (Omega.congrArg (fun b => g (move x b)) h).trans
       (transfer_reads G laws move f g hg x)⟩,
-    ⟨fun h => recover ((congrArg g h).trans (transfer_reads G laws move f g hg x)),
-      fun h => congrArg (move x) h⟩⟩
+    ⟨fun h => recover ((Omega.congrArg g h).trans (transfer_reads G laws move f g hg x)),
+      fun h => Omega.congrArg (move x) h⟩⟩
 
 variable (compose : ∀ x a b, Eq (move (move x a) b) (move x (G.add a b)))
 include compose
@@ -78,7 +77,7 @@ theorem transfer_comp (f g h : X → A) (hg : Reads G move g) (hh : Reads G move
   have join : Eq (transfer G move g h y) (move x (G.add a b)) := compose x a b
   have val := (transfer_reads G laws move g h hh y).trans (transfer_reads G laws move f g hg x)
   join.trans ((transfer_unique G laws move f h hh x _).2.mpr
-    ((transfer_unique G laws move f h hh x _).1.mp ((congrArg h join.symm).trans val)))
+    ((transfer_unique G laws move f h hh x _).1.mp ((Omega.congrArg h join.symm).trans val)))
 
 /-- Transfer commutes with every right translation. -/
 theorem transfer_equivariant (f g : X → A) (hf : Reads G move f) (hg : Reads G move g)
@@ -87,16 +86,16 @@ theorem transfer_equivariant (f g : X → A) (hf : Reads G move f) (hg : Reads G
   let b := G.add (G.neg (g x)) (f x)
   let c := G.add (G.neg a) (G.add b a)
   have join : Eq (move (move x a) c) (move (transfer G move f g x) a) :=
-    (compose x a c).trans ((congrArg (move x) (prependPos G laws a (G.add b a))).trans
+    (compose x a c).trans ((Omega.congrArg (move x) (prependPos G laws a (G.add b a))).trans
       (compose x b a).symm)
   have val := (hg (transfer G move f g x) a).trans
-    ((congrArg (fun z => G.add z a) (transfer_reads G laws move f g hg x)).trans (hf x a).symm)
+    ((Omega.congrArg (fun z => G.add z a) (transfer_reads G laws move f g hg x)).trans (hf x a).symm)
   join.symm.trans ((transfer_unique G laws move f g hg (move x a) c).2.mpr
-    ((transfer_unique G laws move f g hg (move x a) c).1.mp ((congrArg g join).trans val)))
+    ((transfer_unique G laws move f g hg (move x a) c).1.mp ((Omega.congrArg g join).trans val)))
 
 /-- The round trip acts by zero, even before imposing the identity axiom at the point. -/
 theorem transfer_reverse (f g : X → A) (hf : Reads G move f) (hg : Reads G move g) (x : X) :
     Eq (transfer G move g f (transfer G move f g x)) (move x G.zero) :=
-  (transfer_comp G laws move compose f g f hg hf x).trans (congrArg (move x) (laws.2.2 (f x)))
+  (transfer_comp G laws move compose f g f hg hf x).trans (Omega.congrArg (move x) (laws.2.2 (f x)))
 
 end D5.S3.FiniteGroups.HeapDiscrepancy.OrbitReadingTransport
