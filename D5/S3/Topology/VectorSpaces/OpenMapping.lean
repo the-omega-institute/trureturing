@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Topology.Algebra.IsUniformGroup.Basic]
    utility: none
-   digest: Complete first-countable groups lift closure neighborhoods; nonmeagre linear ranges are open. -/
+   digest: Complete first-countable open mapping with nonmeagre linear range. -/
 
 module
 
@@ -14,6 +14,7 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
 public import Mathlib.Topology.GDelta.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Topology.Algebra.Group.Pointwise
+
 
 /-!
 Adapted from mccorvie/riemann-masullo, revision ef8ada3cd3b5ce8002f5f2d8bcbc20cec85752d7,
@@ -96,7 +97,8 @@ theorem is_open_map_of_not_is_meagre_range
     (f : G →L[𝕜] H) (h : ¬ IsMeagre (range f)) : IsOpenMap f := by
   apply is_open_map_of_closure_image_mem_nhds_zero f.toLinearMap.toAddMonoidHom f.continuous
   intro U hU
-  have hs := (continuous_sub : Continuous (fun p : G × G ↦ p.1 - p.2)).tendsto' (0, 0) 0 (sub_self 0)
+  have hs := (continuous_sub : Continuous (fun p : G × G ↦ p.1 - p.2)).tendsto'
+    (0, 0) 0 (sub_self 0)
   obtain ⟨P, hP, Q, hQ, hPQ⟩ := mem_nhds_prod_iff.mp (hs hU)
   let V := P ∩ Q
   have hV : V ∈ 𝓝 (0 : G) := inter_mem hP hQ
@@ -117,7 +119,8 @@ theorem is_open_map_of_not_is_meagre_range
       change (t ^ n)⁻¹ • f (c ^ n • x) = f x
       rw [map_smul]
       exact inv_smul_smul (t ^ n) (f x)
-    have hm := isMeagre_iUnion fun n ↦ ((e n).isEmbedding.isInducing.isNowhereDense_image hnd).isMeagre
+    have hm := isMeagre_iUnion fun n ↦
+      ((e n).isEmbedding.isInducing.isNowhereDense_image hnd).isMeagre
     exact h (hm.mono hcover)
   obtain ⟨z, hz⟩ := hnon
   have hz' : {a : H | a + z ∈ closure (f '' V)} ∈ 𝓝 0 :=
