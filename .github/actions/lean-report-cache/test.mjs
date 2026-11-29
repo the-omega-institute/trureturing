@@ -112,12 +112,17 @@ test('only the protected report workflow can reserve, upload and finalize single
   const existing = hash('existing');
   const finalized = [];
   const uploads = [];
+  let throttledUpload = false;
   environment(t, async (url, options) => {
     if (url.host === 'blob.test') {
       assert.equal(options.method, 'PUT');
       assert.equal(options.headers['x-ms-blob-type'], 'BlockBlob');
       assert.equal(options.headers['Content-Length'], String(payload.length));
       assert.equal(options.headers.Authorization, undefined);
+      if (!throttledUpload) {
+        throttledUpload = true;
+        return new Response(null, {status: 429, headers: {'retry-after': '0'}});
+      }
       uploads.push(Buffer.from(await new Response(options.body).arrayBuffer()));
       return new Response(null, {status: 201});
     }
@@ -144,6 +149,7 @@ test('only the protected report workflow can reserve, upload and finalize single
   const row = {id, sha256: hash(payload), source, bytes: payload.length, path};
   const receipt = join(output, 'confirmed.json');
   await put([{...row, id: hash('bad'), path: join(output, 'absent')}, {...row, id: existing}, row], receipt);
+  assert.equal(throttledUpload, true);
   assert.deepEqual(JSON.parse(await readFile(receipt)), [existing, id].sort());
   assert.deepEqual(uploads, [payload]);
   const lines = logged.mock.calls.map(call => call.arguments[0]);

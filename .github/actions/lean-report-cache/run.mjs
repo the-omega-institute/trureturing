@@ -23,10 +23,42 @@ function requirePublisher(env) {
   }
 }
 
-async function checkedFetch(url, options) {
-  const response = await fetch(url, {...options, signal: AbortSignal.timeout(45000)});
-  if (!response.ok) throw Error('cache request returned HTTP ' + response.status);
-  return response;
+const transientStatuses = new Set([429, 500, 502, 503, 504]);
+
+function retryAfter(response, attempt) {
+  const value = response.headers.get('retry-after');
+  const seconds = value === null ? NaN : Number(value);
+  if (Number.isFinite(seconds)) return Math.min(60_000, Math.max(0, seconds * 1000) + Math.floor(Math.random() * 250));
+  const date = value === null ? NaN : Date.parse(value);
+  if (Number.isFinite(date)) return Math.min(60_000, Math.max(0, date - Date.now()) + Math.floor(Math.random() * 250));
+  return Math.min(60_000, 1_000 * 2 ** attempt) + Math.floor(Math.random() * 250);
+}
+
+function sleep(milliseconds) {
+  return new Promise(resolve => setTimeout(resolve, milliseconds));
+}
+
+async function checkedFetch(url, options = {}) {
+  // A streamed upload body cannot be replayed. Its caller retries the complete
+  // row and creates a fresh stream for every attempt.
+  const replayable = options.body === undefined || typeof options.body === 'string';
+  const attempts = options.retry === false || !replayable ? 1 : 5;
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, {...options, signal: AbortSignal.timeout(45000)});
+    if (response.ok) return response;
+    const status = response.status;
+    const retry = attempt + 1 < attempts && transientStatuses.has(status);
+    if (!retry) {
+      await response.body?.cancel().catch(() => {});
+      const error = Error('cache request returned HTTP ' + status);
+      error.status = status;
+      error.retryAfter = retryAfter(response, attempt);
+      throw error;
+    }
+    const delay = retryAfter(response, attempt);
+    await response.body?.cancel().catch(() => {});
+    await sleep(delay);
+  }
 }
 
 function httpsUrl(value) {
@@ -53,11 +85,22 @@ async function lookup(key, partial = false, cacheVersion = version) {
   return {key: reply.matched_key ?? reply.matchedKey, url: reply.signed_download_url ?? reply.signedDownloadUrl};
 }
 
-async function mapEntries(items, fn) {
+async function mapEntries(items, fn, limit = 4) {
   const queue = items.values();
-  await Promise.all(Array.from({length: Math.min(4, items.length)}, async () => {
+  await Promise.all(Array.from({length: Math.min(limit, items.length)}, async () => {
     for (const item of queue) await fn(item);
   }));
+}
+
+async function retryTransient(operation) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (attempt >= 4 || !transientStatuses.has(error.status)) throw error;
+      await sleep(error.retryAfter ?? Math.min(60_000, 1_000 * 2 ** attempt) + Math.floor(Math.random() * 250));
+    }
+  }
 }
 
 async function inventory(requestPrefix, visit) {
@@ -173,6 +216,8 @@ export async function put(rows, receipt) {
   const failures = {};
   const progress = publisherCacheProgress('upload', () => ({requested: rows.length, saved, existing, unavailable}));
   const confirmed = new Set();
+  // Keep each worker's upload stream serial. The coordinator may have up to
+  // 64 workers, so four uploads per worker overwhelms the Actions Cache API.
   await mapEntries(rows, async row => {
     const {id, sha256, bytes, source, path} = row;
     const key = prefix + [id, sha256, bytes, source].join('-');
@@ -180,32 +225,33 @@ export async function put(rows, receipt) {
       if (!address.test(key) || !Number.isSafeInteger(bytes) || (await stat(path)).size !== bytes) {
         throw Error('Invalid report upload address');
       }
-      if ((await lookup(key))?.key === key) {
-        existing++;
-        confirmed.add(id);
-        return;
-      }
-      const entry = await rpc('CreateCacheEntry', {key, version});
-      if (!entry.ok) throw Error('reservation declined');
-      // The v2 cache upload URL is a signed Azure block-blob URL. Each singleton fits a single PUT.
-      const body = measure(row);
-      await Promise.all([
-        pipeline(createReadStream(path), body),
-        checkedFetch(httpsUrl(entry.signed_upload_url ?? entry.signedUploadUrl), {method: 'PUT', redirect: 'error',
-          headers: {'x-ms-blob-type': 'BlockBlob', 'x-ms-version': '2023-11-03', 'x-ms-date': new Date().toUTCString(),
-            'Content-Type': 'application/octet-stream', 'Content-Length': String(bytes)}, body, duplex: 'half'})
-          .finally(() => body.destroy())
-      ]);
-      const final = await rpc('FinalizeCacheEntryUpload', {key, version, size_bytes: String(bytes)});
-      if (!final.ok) throw Error('Report cache finalization failed');
-      saved++;
+      const result = await retryTransient(async () => {
+        if ((await lookup(key))?.key === key) return 'existing';
+        const entry = await rpc('CreateCacheEntry', {key, version});
+        if (!entry.ok) throw Error('reservation declined');
+        // The v2 cache upload URL is a signed Azure block-blob URL. Each singleton fits a single PUT.
+        const body = measure(row);
+        await Promise.all([
+          pipeline(createReadStream(path), body),
+          checkedFetch(httpsUrl(entry.signed_upload_url ?? entry.signedUploadUrl), {method: 'PUT', redirect: 'error',
+            retry: false,
+            headers: {'x-ms-blob-type': 'BlockBlob', 'x-ms-version': '2023-11-03', 'x-ms-date': new Date().toUTCString(),
+              'Content-Type': 'application/octet-stream', 'Content-Length': String(bytes)}, body, duplex: 'half'})
+            .finally(() => body.destroy())
+        ]);
+        const final = await rpc('FinalizeCacheEntryUpload', {key, version, size_bytes: String(bytes)});
+        if (!final.ok) throw Error('Report cache finalization failed');
+        return 'saved';
+      });
+      if (result === 'existing') existing++;
+      else saved++;
       confirmed.add(id);
     } catch (error) {
       unavailable++;
       const status = /HTTP \d{3}/.exec(error.message)?.[0] ?? error.name;
       failures[status] = (failures[status] ?? 0) + 1;
     } finally { progress(); }
-  });
+  }, 1);
   if (receipt) {
     const temporary = receipt + '.pending';
     await writeFile(temporary, JSON.stringify([...confirmed].sort()));
