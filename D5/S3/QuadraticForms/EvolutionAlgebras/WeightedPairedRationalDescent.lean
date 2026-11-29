@@ -43,7 +43,7 @@ private theorem range_of_weighted_eq (φ : K →+* S) {k l : K} (hk : k ≠ 0) {
     _ = φ a * φ l := by rw [div_mul_cancel₀ _ hk, map_mul]
     _ = φ k * y := h.symm
 
-private theorem normalized_parameter_unique (v₀ : V) (hc : ∀ v, Relation.EqvGen E v₀ v)
+theorem normalized_parameter_unique (v₀ : V) (hc : ∀ v, Relation.EqvGen E v₀ v)
     (hw : ∀ v u, E v u → w v u ≠ 0) {s t : Parameters E w m}
     (hp : s.perm = t.perm) (hs : s.phase v₀ = 1) (ht : t.phase v₀ = 1) : s = t := by
   obtain ⟨z, hz, _⟩ := phase_fiber v₀ hc
