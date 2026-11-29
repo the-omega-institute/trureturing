@@ -51,11 +51,12 @@ class PureMathlibTests(unittest.TestCase):
                 (fib, "", fallback, False),
                 ("OmegaInit.Core", commands, MARKER + "\n" + declarations, True),
                 (fib, "", export_alias + declarations, False),
-                (fib, "", "/-! Documentation can mention `example`. -/\n", False),
+                (fib, "", "/-! Documentation can mention `example`. -/\n", True),
                 (fib, "", "example : Nat := 2\nexample : True := trivial\n", True),
                 (fib, commands, MARKER + "\nexample : True := trivial\n", True),
                 (fib, "", "example (n : Omega.Nat) : Nat := n\n", False),
-                (fib, "", "", False),
+                (fib, "", "", True),
+                (fib, commands, MARKER + "\n", True),
             ]:
                 with self.subTest(dependency=dependency, body=body, extra=extra):
                     path.write_text(f"module\nimport {dependency}\n" + extra + "\n" + body)

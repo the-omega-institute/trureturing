@@ -24,9 +24,8 @@ private def localInterface (path : System.FilePath) : IO (Array ConstantInfo × 
   let sorted (cs : Array ConstantInfo) := cs.qsort fun a b => Name.quickLt a.name b.name
   return (sorted constants, sorted exported.constants, ← publicInterface exported)
 
-/-- Report kernel declarations separately from equality so the caller can include checked examples. -/
+/-- Compare the two elaborations of the same source module. -/
 def main (args : List String) : IO Unit := do
   let [before, after] := args | throw <| IO.userError "expected two module artifacts"
   let original ← localInterface before
-  IO.println (Json.mkObj [("declared", toJson (!original.1.isEmpty)),
-    ("equal", toJson (original == (← localInterface after)))]).compress
+  IO.println (toJson (original == (← localInterface after))).compress

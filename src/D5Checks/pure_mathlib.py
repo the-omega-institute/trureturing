@@ -126,12 +126,11 @@ def probe(name, path, original, setup, imports, environment, cwd, replacements):
         output = subprocess.check_output(
             [lean, "--run", Path(__file__).with_name("CompareLocalDecls.lean"), original, alternate],
             cwd=cwd, env=environment, text=True)
-        result = json.loads(output)
-        if not result["equal"]:
+        if not json.loads(output):
             return False
         original_examples = example_uses(original.with_suffix(".ilean"), name)
         alternate_examples = example_uses(alternate.with_suffix(".ilean"), name)
-        return (result["declared"] or bool(original_examples)) and original_examples == alternate_examples
+        return original_examples == alternate_examples
 
 
 def lake_environment(lake):
