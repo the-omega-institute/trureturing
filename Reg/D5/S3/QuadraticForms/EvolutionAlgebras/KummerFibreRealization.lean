@@ -152,7 +152,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.QuadraticForms.EvolutionAlgebras.KummerFibreRealization
     definition := none
-    coordinates := #[0, 1, 2, 3, 8, 9, 10, 11, 13, 14, 15, 16, 17]
+    coordinates := #[0, 1, 2, 3, 8, 9, 10, 11, 14, 15, 16, 17]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
