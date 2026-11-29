@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Exact stationary-jet fibers modulo root-power ideals include regular and singular nodes. -/
+   digest: Exact stationary fibers at regular and singular polynomial nodes. -/
 
 import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.Tactic.LinearCombination
@@ -35,7 +35,10 @@ private theorem X_mul_derivative_pow (d : ℕ) :
     (X : K[X]) * (X ^ d).derivative = C (d : K) * X ^ d := by
   cases d with
   | zero => simp
-  | succ d => rw [derivative_X_pow_succ, pow_succ]; ring
+  | succ d =>
+    rw [derivative_X_pow_succ, pow_succ]
+    simp only [Nat.cast_add, Nat.cast_one]
+    ring
 
 private theorem factored_wronskian (A B : K[X]) (d m : ℕ) :
     X * ((X ^ d * A).derivative * (X ^ m * B) -
@@ -86,6 +89,7 @@ private theorem wronskian_order (P H : K[X]) (hP : P ≠ 0) (hH : H ≠ 0)
   change _ = d + m - 1
   omega
 
+omit [CharZero K] in
 private theorem power_dvd_wronskian (P H : K[X]) (m s ell : ℕ)
     (hP : X ^ m ∣ P) (hH : X ^ s ∣ H) (hbudget : ell + 1 ≤ s + m) :
     X ^ ell ∣ H.derivative * P - H * P.derivative := by
@@ -133,7 +137,7 @@ theorem stationary_ideal_iff (P H : K[X]) (hP : P ≠ 0) (ell : ℕ) :
       exact dvd_zero _
     have hDm : D.coeff m = 0 := by
       simp only [D, coeff_sub, coeff_C_mul, c]
-      exact sub_eq_zero.mpr (div_mul_cancel₀ _ hcoeff)
+      exact sub_eq_zero.mpr (div_mul_cancel₀ _ hcoeff).symm
     have hdm : D.rootMultiplicity 0 ≠ P.rootMultiplicity 0 := by
       intro heq
       have hn := coeff_natTrailingDegree_ne_zero.mpr hD
