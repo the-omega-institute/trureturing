@@ -1,6 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Arith.Divisors.DimitrovLowerBoundsC4C5
-import Reg.Support.DependentFamily
+import Reg.Support.SingleDependentReadout
 
 /-! Source bindings for the original arithmetic and mixed-power bounds. -/
 
@@ -213,6 +213,73 @@ def mixedAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[4]
     readouts := #[{ path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "value", "fn", "arg"], stateBinder := 0, functionOperand := false, stateOperand := some #["fn", "arg"], booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
+/-- The linear occurrence of the lower ratio threshold in the analytic bound. -/
+abbrev reciprocalSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
+
+def reciprocalActual : Realization reciprocalSignature :=
+  realize reciprocalSignature (fun _ _ r => r) (fun e => nomatch e)
+
+def reciprocalRejected : Realization reciprocalSignature :=
+  realize reciprocalSignature (fun _ _ _ => 100) (fun e => nomatch e)
+
+def reciprocalArena : Arena where
+  signature := reciprocalSignature
+  Law O := ∀ {X Y Z R : ℝ}, 0 < X → X ≤ Y → Y ≤ Z → 1 ≤ R → R ≤ Y / X →
+    (X + Y + Z) * (1 / X + 1 / Y + 1 / Z) ≥ 5 + 2 * (O.readout () () R + 1 / R)
+
+private theorem reciprocal_rejected_law : ¬ reciprocalArena.Law reciprocalRejected := by
+  intro h
+  have hh := h (X := 1) (Y := 1) (Z := 1) (R := 1)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  norm_num [reciprocalRejected, realize] at hh
+
+def reciprocalRegistration : Registration reciprocalArena (type_of% @ordered_reciprocal_bound) where
+  actual := reciprocalActual
+  bridge := Iff.rfl
+  variation := ⟨@ordered_reciprocal_bound, reciprocalRejected, reciprocal_rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    reciprocalArena.Law reciprocalActual reciprocalRejected reciprocal_rejected_law
+  dependence := by
+    intro i
+    refine ⟨(), (1 : ℝ), (2 : ℝ), ?_⟩
+    change (1 : ℝ) ≠ 2
+    norm_num
+
+def reciprocalAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@ordered_reciprocal_bound) (Realization reciprocalSignature) Unit Unit where
+  unitName := `D5.S3.Arith.Divisors.DimitrovLowerBoundsC4C5.ordered_reciprocal_bound.audit
+  realizationName := `Reg.D5.S3.Arith.Divisors.DimitrovLowerBoundsC4C5.reciprocalRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨reciprocalArena⟩
+  objectArena := .source ⟨reciprocalArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source reciprocalArena ⟨reciprocalRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize reciprocalSignature (fun _ _ r => r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Arith.Divisors.DimitrovLowerBoundsC4C5
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
