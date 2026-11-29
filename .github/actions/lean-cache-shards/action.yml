@@ -34,7 +34,7 @@ inputs:
     description: Verify the specified immutable candidate before advancing its publication marker
     default: 'false'
   lake-seed:
-    description: Permit Lake-revalidated compiler seeds in the current pull request job
+    description: Permit Lake-revalidated compiler seeds in the current and Omega worker pull request jobs
     default: 'false'
   targets-file:
     description: File of whitespace-delimited Lean modules for a scoped restore

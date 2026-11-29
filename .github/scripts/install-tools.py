@@ -211,9 +211,12 @@ def verify_tools_ci(preview, source, pull):
     # that the matching source actually passed the test and package jobs.
     branch = pull["head"]["ref"]
     jobs_required = {
-        "verify": "Run python3 .github/scripts/test-suites.py standalone",
         "package": "Run python3 package_release.py",
         **{f"Consumer fixture {i}": "Exercise candidate tools against the consumer fixture" for i in range(4)},
+    }
+    standalone_steps = {
+        ("verify", "Run standalone suites"),
+        ("verify", "Run python3 .github/scripts/test-suites.py standalone"),
     }
     endpoint = f"actions/workflows/ci.yml/runs?head_sha={source}&status=success&per_page=100"
     for page in api(TOOLS, endpoint, paginate=True):
@@ -235,7 +238,7 @@ def verify_tools_ci(preview, source, pull):
                 for job in jobs if job["conclusion"] == "success"
                 for step in job["steps"] if step["conclusion"] == "success"
             }
-            if jobs_required.items() <= completed_steps:
+            if jobs_required.items() <= completed_steps and not standalone_steps.isdisjoint(completed_steps):
                 return
     raise ValueError(f"tools PR #{preview[1]} has no successful tools ci.yml test and package run at {source}")
 

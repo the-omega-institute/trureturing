@@ -736,11 +736,17 @@ private theorem band_transfer {R L : ℝ} (r : Fin w) {b c : RollingHistory hw h
   rw [herr]
   linarith
 
-private theorem localized_band {R L : ℝ}
-    (P : Localized (concreteRetention w n M hw hM) k R L) :
+private theorem localized_band_with {R L : ℝ} {Extra : Fin w → ℕ → ℕ → ℝ → ℝ → Prop}
+    (P : Localized (concreteRetention w n M hw hM) k R L)
+    (extra : ∀ (r : Fin w) {b c : RollingHistory hw hM n k} (x y : RollingVertex hw hM n k),
+      x.1 = b → y.1 = c → b.IsPrefix c → b.stage < c.stage →
+      c.stage.val ≤ b.stage.val + w → x ∈ retainedVertices c b →
+      Extra r b.stage.val c.stage.val
+        (pairing (ageCochain r b) (P.chain x)) (pairing (ageCochain r c) (P.chain y))) :
     ∃ H : Fin w → ℕ → ℝ, (∀ t, ∑ r, H r t = 0) ∧
       ∀ r u v, u < v → v ≤ u + w → v ≤ n →
-        2 + band r u v + H r u - H r v ≤ R + 24 * L / M + 3 / (M ^ (w+2) : ℝ) := by
+        (2 + band r u v + H r u - H r v ≤ R + 24 * L / M + 3 / (M ^ (w+2) : ℝ)) ∧
+        Extra r u v (H r u) (H r v) := by
   classical
   let top := fullSpine w n M k hw hM
   let a (t : ℕ) (ht : t ≤ n) : RollingHistory hw hM n k :=
@@ -778,8 +784,21 @@ private theorem localized_band {R L : ℝ}
     have hb := band_transfer r P x y rfl rfl hbc hd hs (mem_retainedVertices.mpr ⟨rfl,hs'⟩)
     change 2 + band r u v + pairing (ageCochain r b) (P.chain (b,s)) -
       pairing (ageCochain r c) (P.chain (c,zeroLabel)) ≤ _ at hb
-    rw [age_pairing_independent r b P s zeroLabel] at hb
-    simpa [H, hnu, hnv, b, c, a] using hb
+    have hext := extra r x y rfl rfl hbc hd hs (mem_retainedVertices.mpr ⟨rfl,hs'⟩)
+    change Extra r u v (pairing (ageCochain r b) (P.chain (b,s)))
+      (pairing (ageCochain r c) (P.chain (c,zeroLabel))) at hext
+    rw [age_pairing_independent r b P s zeroLabel] at hb hext
+    simpa [H, hnu, hnv, b, c, a] using And.intro hb hext
+
+
+private theorem localized_band {R L : ℝ}
+    (P : Localized (concreteRetention w n M hw hM) k R L) :
+    ∃ H : Fin w → ℕ → ℝ, (∀ t, ∑ r, H r t = 0) ∧
+      ∀ r u v, u < v → v ≤ u + w → v ≤ n →
+        2 + band r u v + H r u - H r v ≤ R + 24 * L / M + 3 / (M ^ (w+2) : ℝ) := by
+  obtain ⟨H, hH, hband⟩ := localized_band_with (Extra := fun _ _ _ _ _ => True) P
+    (by intros; trivial)
+  exact ⟨H, hH, fun r u v huv hwv hnv => (hband r u v huv hwv hnv).1⟩
 
 
 end Ages
