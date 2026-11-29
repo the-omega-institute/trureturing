@@ -17,12 +17,12 @@ arXiv:2610.20577v1, §1, p. 3, after Proposition 1.5, ask:
 
 > Does there exist a sequence $\mathbf a$ with $a_i=i^{-\Omega(i)}$ with $\mathbf a\not\to K_3$?
 
-The target is one positive, non-increasing sequence with finite sum greater
-than one. Some $\delta>0$ and $I\ge2$ must satisfy $a_i\le i^{-\delta i}$
-for every $i\ge I$. For every $N_0$ there must exist $n\ge\max(N_0,2)$ and
-a colouring of $E(K_n)$ with positive integer labels and no monochromatic
-triangle. For every $i\ge1$ the colour class must have at most
-$a_i\binom n2$ edges.
+The target is one positive, non-increasing sequence with sum greater than
+one. Some $\delta>0$ and $I\ge2$ must satisfy $a_i\le i^{-\delta i}$
+for every $i\ge I$, which also implies that the sum is finite. For every
+$N_0$ there must exist $n\ge\max(N_0,2)$ and a colouring of $E(K_n)$ with
+positive integer labels and no monochromatic triangle. For every $i\ge1$
+the colour class must have at most $a_i\binom n2$ edges.
 
 ## Motivation
 
@@ -31,15 +31,18 @@ triangle when the total mass available to early colours exceeds one.
 
 ## Gap
 
-Proposition 1.5 establishes a forcing result for a class of sequences with
-superexponential decay. The existence question asks whether a different
-superexponential sequence can admit arbitrarily large counterexamples.
+For each exponential decay rate $0<\beta<1$, Proposition 1.5 gives a
+constant $C>0$ such that the profile $a_i=C\beta^i$ admits bounded colourings
+with no monochromatic triangle at arbitrarily large orders. The following
+question asks whether such colourings exist for a single profile with
+superexponential decay $a_i=i^{-\Omega(i)}$.
 
 ## Route
 
 Apply the eventual lower logarithmic bound for multicolour triangle Ramsey
 numbers with $\varepsilon=1/24$. For dyadically growing $r_j$ above its
-threshold, take a triangle-free $r_j$-colouring on $m_j=r_j^{r_j/4}$ vertices.
+threshold, take an $r_j$-colouring of $K_{m_j}$ with no monochromatic triangle,
+where $m_j=r_j^{r_j/4}$.
 Assign a finite-product edge the colour of the first coordinate in which
 its endpoints differ, with disjoint palettes for the coordinates.
 
