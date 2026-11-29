@@ -380,6 +380,52 @@ def paired_rows(compiler_plan, targets, physical, owned, available):
     return rows
 
 
+def compiler_paths(name, module):
+    paths = lean_artifact_paths(name, module)
+    return paths | {overlay / path.relative_to(module.build) for overlay in module.shared_builds for path in paths}
+
+
+def replace_compiler_inputs(root, modules, targets, remote, index, names, destination, installed):
+    """Adopt authenticated outputs on the report runner after a local compiler selection conflict."""
+    row, = index["shards"].values()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as directory:
+        clean = Path(directory) / "incoming"
+        backup = Path(directory) / "displaced"
+        checked = {n: modules[n] for n in names}
+        restored = restore_artifacts(root, checked, targets, index, names, remote, clean, "compiler")
+        if restored != names:
+            missing = ", ".join(sorted(names - restored))
+            raise ValueError(f"incomplete report compiler prerequisites in clean restore of {row['asset']}: {missing}")
+        for name in sorted(names):
+            paths = compiler_paths(name, checked[name]) | compiler_paths(name, modules[name])
+            displaced, adopted = [], []
+            try:
+                for path in sorted(paths):
+                    live, incoming = destination / path, clean / path
+                    if host.has_unsafe_parent(destination, path) or live.is_symlink() or (live.exists() and not live.is_file()):
+                        raise ValueError(f"unsafe local compiler prerequisite {name}: {path}")
+                    if live.exists():
+                        old = backup / path
+                        old.parent.mkdir(parents=True, exist_ok=True)
+                        live.replace(old)
+                        displaced.append(path)
+                    if incoming.is_file():
+                        live.parent.mkdir(parents=True, exist_ok=True)
+                        incoming.replace(live)
+                        adopted.append(path)
+            except BaseException:
+                for path in reversed(adopted):
+                    (destination / path).unlink()
+                for path in reversed(displaced):
+                    (backup / path).replace(destination / path)
+                raise
+            installed[name] = row["sha256"]
+            detail = f", including {displaced[0]}" if displaced else ""
+            print(f"Installed verified compiler {name} from {row['asset']} ({row['sha256']}) "
+                  f"after replacing {len(displaced)} local paths{detail}.", flush=True)
+
+
 def install_compilers(root, modules, targets, remote, available, needed, installed):
     destination = root / PROJECT_BUILD
     if any(available[n].get("artifact_kind") not in (None, "compiler") for n in needed):
@@ -397,24 +443,26 @@ def install_compilers(root, modules, targets, remote, available, needed, install
         for name, row in selected.items():
             by_archive[row["version"] + "/" + row["asset"]].add(name)
         for archive, names in by_archive.items():
-            for name in names & installed.keys():
-                for path in lean_artifact_paths(name, modules[name]):
-                    live = destination / path
-                    if host.has_unsafe_parent(destination, path) or live.is_symlink() or (live.exists() and not live.is_file()):
-                        raise ValueError("unsafe local compiler prerequisite: " + str(live))
-                    live.unlink(missing_ok=True)
-                del installed[name]
             row = selected[min(names)]
             if tracker:
                 tracker.activity("install compiler inputs",
                                  f"installed {done}/{len(needed)} required modules, reading {row['asset']} for {min(names)}")
             index = {"schema": SCHEMA, "kind": kind, "shards": {archive: row},
                      "targets": {n: dict(targets[n], shard=archive) for n in names}}
-            restored = restore_artifacts(root, modules, targets, index, names, remote, destination, "compiler")
-            if restored != names:
-                raise ValueError("incomplete report compiler prerequisites")
-            installed.update(dict.fromkeys(restored, row["sha256"]))
-            done += len(restored)
+            fresh = names - installed.keys()
+            if fresh:
+                checked = {n: modules[n] for n in fresh}
+                restored = restore_artifacts(root, checked, targets, index, fresh, remote, destination, "compiler")
+                installed.update(dict.fromkeys(restored, row["sha256"]))
+            else:
+                restored = set()
+            if retry := names - restored:
+                conflicts = sorted(retry & fresh)
+                if conflicts:
+                    print(f"Existing runner outputs conflict with {row['asset']} for {', '.join(conflicts)}; "
+                          "checking these compiler inputs in an empty directory.", flush=True)
+                replace_compiler_inputs(root, modules, targets, remote, index, retry, destination, installed)
+            done += len(names)
             if tracker:
                 tracker.activity("install compiler inputs", f"installed {done}/{len(needed)} required modules")
 

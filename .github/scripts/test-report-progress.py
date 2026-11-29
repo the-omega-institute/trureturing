@@ -615,6 +615,47 @@ class ProgressTest(unittest.TestCase):
               self.assertRaisesRegex(ValueError, "incomplete report compiler prerequisites")):
             progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, {})
 
+    def test_local_conflict_recovers_only_rejected_members_from_checked_archive(self):
+        from lean_module_shards import pack_shard
+        import shutil
+        names = {"D5.A", "D5.B"}
+        compiler = self.root / "producer"
+        destination = self.root / progress.PROJECT_BUILD
+        path = Path("lib/lean/D5/A.olean")
+        for name in names:
+            file = compiler / progress.PROJECT_BUILD / ("lib/lean/D5/" + name[-1] + ".olean")
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(name.encode())
+        archive = self.root / "compiler.tar.gz"
+        remote = Mock()
+        remote.download.side_effect = lambda _, path: shutil.copyfile(archive, path)
+        # This fixture has one compiler facet per member. Production readback still uses
+        # both the pinned hash verifier and the complete compiler inventory.
+        with (patch("lean_module_shards.check_outputs"), patch("lean_module_shards.verify_backend_hashes", return_value=set())):
+            fingerprint = progress.digest("both")
+            packed = pack_shard(compiler, self.modules, names, archive, fingerprint, kind="compiler")
+            row = dict(packed, key="pair", asset="pair", version=self.compiler["version"], fingerprint=fingerprint)
+            live = destination / path
+            live.parent.mkdir(parents=True)
+            live.write_bytes(b"generated earlier on runner")
+            stale_bc = destination / "ir/D5/A.bc"
+            stale_bc.parent.mkdir(parents=True)
+            stale_bc.write_bytes(b"obsolete optional compiler output")
+            with patch.object(progress, "restore_artifacts", wraps=progress.restore_artifacts) as restore:
+                installed = {}
+                progress.install_compilers(self.root, self.modules, self.targets, remote, dict.fromkeys(names, row), names, installed)
+            self.assertEqual([set(c.args[4]) for c in restore.call_args_list], [names, {"D5.A"}])
+            self.assertEqual(live.read_bytes(), b"D5.A")
+            self.assertFalse(stale_bc.exists())
+            self.assertEqual((destination / "lib/lean/D5/B.olean").read_bytes(), b"D5.B")
+            self.assertEqual(installed, dict.fromkeys(names, row["sha256"]))
+            # A damaged replacement is rejected before the current runner's files change.
+            damaged = dict(row, sha256="0" * 64)
+            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                progress.install_compilers(self.root, self.modules, self.targets, remote, {"D5.A": damaged}, {"D5.A"}, installed)
+            self.assertEqual(live.read_bytes(), b"D5.A")
+            self.assertEqual(installed, dict.fromkeys(names, row["sha256"]))
+
     def test_changed_compiler_digest_replaces_only_the_selected_local_outputs(self):
         row = dict(self.compiler["shards"]["D5.A"], version=self.compiler["version"], sha256="e" * 64)
         installed = {"D5.A": "0" * 64}
@@ -625,9 +666,11 @@ class ProgressTest(unittest.TestCase):
         previous.write_bytes(b"previous")
         sibling.write_bytes(b"sibling")
 
-        def restore(*_):
-            self.assertFalse(previous.exists())
-            previous.write_bytes(b"replacement")
+        def restore(root, modules, targets, index, names, remote, clean, kind):
+            self.assertEqual(previous.read_bytes(), b"previous")
+            file = clean / previous.relative_to(destination)
+            file.parent.mkdir(parents=True)
+            file.write_bytes(b"replacement")
             return {"D5.A"}
 
         with patch.object(progress, "restore_artifacts", side_effect=restore):
