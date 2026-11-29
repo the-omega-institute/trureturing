@@ -5,7 +5,7 @@
 [Vision](docs/VISION.md) · [Film](#film) · [Start](#start-your-journey) · [Method](#from-questions-to-knowledge) ·
 [Examples](#three-places-to-look) · [Truth and computation](#truth-and-computation) ·
 [Spacetime](#toward-holographic-spacetime) · [Information escape](#information-escape) ·
-[Evidence](#what-is-proved-and-what-is-open) · [First run](#first-run) ·
+[Release history](https://github.com/the-omega-institute/trureturing/blob/publication-history/README.md) · [Evidence](#what-is-proved-and-what-is-open) · [First run](#first-run) ·
 [Lean source](D5/) · [Theory and literature reader](https://the-omega-institute.github.io/trureturing-source-theories/) · [Book](https://the-omega-institute.github.io/trureturing-mdbook/) ·
 [Contribute](#take-part) · [Licensing](#license-and-foundations)
 
