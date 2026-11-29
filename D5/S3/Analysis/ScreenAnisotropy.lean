@@ -6,7 +6,6 @@
    utility: none
    digest: The determinant-normalized angular factor of a positive diagonal screen form is a Poisson kernel at twice the angle. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Complex.Harmonic.Poisson
 import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
 import Mathlib.Tactic.LinearCombination
@@ -19,8 +18,6 @@ The determinant-normalized angular factor of a positive diagonal screen form is 
 Poisson kernel at twice the angle. Its first and second moments follow from the
 Poisson integral formula on the unit disk.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -10,7 +10,6 @@ import D5.S3.FiniteGroups.Cyclic.CyclicAssociatorObstruction
 import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-!
 For `x, y` in the centralizer of `g`, use the slant multiplier
@@ -26,8 +25,6 @@ requires identifying `T` on the actual degree-`g` twisted module, proving its
 slant law for the ambient associator, and matching `T g` on the nonzero
 conformal eigenvector with the stated phase normalization.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

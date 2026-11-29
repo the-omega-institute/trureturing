@@ -1,10 +1,13 @@
 name: Report Release Publish
+run-name: >-
+  ${{ inputs.owner_run && format('Report worker {0}/{1} {2}/{3}/{4}',
+      inputs.owner_run, inputs.owner_attempt, inputs.phase, inputs.batch, inputs.lane) || 'Report Release Publish' }}
 
 on:
   workflow_run:
     workflows: ['Cache Release Publish']
     branches: [dev]
-    types: [completed]
+    types: [in_progress, completed]
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
@@ -14,62 +17,219 @@ on:
         required: false
         type: number
         default: 256
+      owner_run:
+        description: Dispatching report publisher run
+        type: string
+        required: false
+      owner_attempt:
+        description: Active report publisher attempt
+        type: string
+        required: false
+      phase:
+        description: Parent publication phase
+        type: string
+        required: false
+      batch:
+        description: Ready batch number
+        type: string
+        required: false
+      lane:
+        description: Worker number within this batch
+        type: string
+        required: false
+      artifact:
+        description: Verified assignment artifact ID
+        type: string
+        required: false
+      source:
+        description: Pinned protected dev commit
+        type: string
+        required: false
+      compiler_run:
+        description: Pinned compiler publisher run
+        type: string
+        required: false
+      compiler_attempt:
+        description: Pinned compiler publisher attempt
+        type: string
+        required: false
 
 permissions: {}
 concurrency:
   group: >-
     ${{ github.ref == 'refs/heads/dev' && github.ref_protected &&
-    ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+    !inputs.owner_run && ((github.event_name == 'workflow_run' &&
       github.event.workflow_run.head_repository.full_name == github.repository) ||
      github.event_name == 'schedule' ||
      (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning')) &&
-    'lean-report-generation-publisher-v1' || format('lean-report-skipped-{0}', github.run_id) }}
+    'lean-report-generation-publisher-v1' ||
+    (github.event_name == 'workflow_dispatch' && inputs.owner_run && github.ref == 'refs/heads/dev' &&
+     github.ref_protected && github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]' &&
+     format('lean-report-worker-{0}-{1}-{2}-{3}-{4}', inputs.owner_run, inputs.owner_attempt, inputs.phase, inputs.batch, inputs.lane)) ||
+    format('lean-report-skipped-{0}', github.run_id) }}
   cancel-in-progress: false
   # A retry keeps its original source and must leave the newest pending event in the queue.
   queue: ${{ github.run_attempt > 1 && 'max' || 'single' }}
 
 jobs:
-  pin:
+  backlog:
     if: >-
       github.ref == 'refs/heads/dev' && github.ref_protected &&
-      ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      !inputs.owner_run && ((github.event_name == 'workflow_run' &&
         github.event.workflow_run.head_repository.full_name == github.repository) ||
        github.event_name == 'schedule' ||
        (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning'))
-    runs-on: ubuntu-24.04-arm
+    uses: ./.github/workflows/ci-lean-report-source.yml
     permissions:
-      contents: read
+      contents: write
+      actions: write
+    with:
+      phase: backlog
+      shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
+
+  current:
+    needs: backlog
+    uses: ./.github/workflows/ci-lean-report-source.yml
+    permissions:
+      contents: write
+      actions: write
+    with:
+      phase: current
+      shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
+
+  worker:
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.owner_run != '' && github.run_attempt == 1 &&
+      github.repository == 'the-omega-institute/trureturing' && github.ref == 'refs/heads/dev' && github.ref_protected &&
+      github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    permissions:
       actions: read
-    outputs:
-      source: ${{ steps.pin.outputs.source }}
-      already_published: ${{ steps.pin.outputs.already_published }}
-      superseded: ${{ steps.pin.outputs.superseded }}
+      contents: write
+    env:
+      WORKFLOW_SHA: ${{ github.workflow_sha }}
+      FULL_BUILD: '1'
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_BUILD_TIMEOUT_SECONDS: '21600'
+      STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS: '21600'
+      LEAN_NUM_THREADS: '1'
+      SHARD_MIB: ${{ inputs.shard_mib }}
+      OWNER_RUN: ${{ inputs.owner_run }}
+      OWNER_ATTEMPT: ${{ inputs.owner_attempt }}
+      PHASE: ${{ inputs.phase }}
+      BATCH: ${{ inputs.batch }}
+      LANE: ${{ inputs.lane }}
+      ARTIFACT: ${{ inputs.artifact }}
+      SOURCE: ${{ inputs.source }}
+      COMPILER_RUN: ${{ inputs.compiler_run }}
+      COMPILER_ATTEMPT: ${{ inputs.compiler_attempt }}
     steps:
-      - uses: actions/checkout@v5
+      - name: Check out the protected dispatch verifier
+        uses: actions/checkout@v5
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
-          sparse-checkout: /.github/actions/lean-cache-shards/pin-source.py
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/compiler-release-coordinator.py
+            /.github/scripts/report_backlog.py
+            /.github/scripts/report_coordinator.py
+            /.github/scripts/report_schedule.py
           persist-credentials: false
-      - id: pin
+      - name: Verify the dispatching report publisher and assignment artifact
+        id: owner
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/actions/lean-cache-shards/pin-source.py --published compiler --skip-published report
-      - if: steps.pin.outputs.upload == 'true'
-        uses: actions/upload-artifact@v6
+        run: python3 .github/scripts/report_coordinator.py verify
+      - name: Check out the verified report source
+        uses: actions/checkout@v5
         with:
-          name: generation-pin-${{ github.run_id }}
-          path: ${{ runner.temp }}/pin/source
-
-  publish:
-    needs: pin
-    if: needs.pin.outputs.source != '' && needs.pin.outputs.superseded != 'true'
-    permissions:
-      contents: write
-      actions: read
-    uses: ./.github/workflows/ci-lean-module-publication.yml
-    with:
-      already_published: ${{ needs.pin.outputs.already_published == 'true' }}
-      kind: report
-      source: ${{ needs.pin.outputs.source }}
-      shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - name: Check out the owner's report helpers
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.owner.outputs.workflow_sha }}
+          path: report-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/actions/lean-report-cache/
+            /.github/scripts/compiler-release-coordinator.py
+            /.github/scripts/report_backlog.py
+            /.github/scripts/report_coordinator.py
+            /.github/scripts/report_schedule.py
+            /.github/scripts/report_progress*.py
+            /.github/scripts/report_compiler_units.py
+            /.github/scripts/restore_report_progress.py
+          persist-credentials: false
+      - name: Download the owner's immutable assignment
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.owner_run }}
+          artifact-ids: ${{ inputs.artifact }}
+          path: ${{ runner.temp }}/report-progress
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Check assignment source, compiler attempt and lane
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE"
+          directory="$RUNNER_TEMP/report-progress"
+          jq -e --arg source "$SOURCE" '
+            .kind == "compiler" and .source == $source and (.compiler_dag | type == "object")
+          ' "$directory/module-plan.json" >/dev/null
+          jq -e --arg source "$SOURCE" --argjson run "$COMPILER_RUN" --argjson attempt "$COMPILER_ATTEMPT" \
+            --argjson lane "$LANE" '
+            .layout.source == $source and .parent == {run: $run, attempt: $attempt} and
+            (.lanes | type == "array") and $lane >= 0 and $lane < (.lanes | length) and
+            (.lanes[$lane] | (.modules | type == "array") and (.owners | type == "array") and
+             ((.modules | length) + (.owners | length) > 0))
+          ' "$directory/report-plan.json" >/dev/null
+      - run: python3 .github/scripts/install-tools.py
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+      - id: keys
+        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+      - uses: actions/cache/restore@v5
+        if: steps.keys.outputs.elan_key != ''
+        continue-on-error: true
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        uses: actions/cache/restore@v5
+        if: steps.keys.outputs.dependency_key != ''
+        continue-on-error: true
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Prepare the pinned mathlib dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+        run: |
+          python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          bash .github/actions/lean-compile-layer/prepare-dependencies.sh
+      - name: Prepare pinned Omega package facets for the report workspace
+        if: hashFiles('Meta/omegamath-release.json') != ''
+        run: |
+          python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
+          lake -d tools/lean-inspector-reg --no-cache build @omegamath/{OmegaBuild,OmegaInit,OmegaMathlib,OmegaMath}
+      - name: Reverify the report owner and generate its assigned reports
+        uses: ./report-workflow/.github/actions/lean-report-cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STRATALINT_CACHE_WRITES: 'true'
+          PARENT_RUN: ${{ inputs.compiler_run }}
+          PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
+        with:
+          operation: publish

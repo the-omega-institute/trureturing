@@ -6,7 +6,6 @@
    utility: none
    digest: The magnetic proper-time coefficient and estimates for the electric exponential series. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -16,8 +15,6 @@ import Mathlib.Tactic
 /-! Omega original.
 
 The magnetic proper-time coefficient and estimates for the electric exponential series. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

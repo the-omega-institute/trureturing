@@ -6,12 +6,9 @@
    utility: none
    digest: Reciprocal integer cells recover every coefficient of finite Nyman synthesis. -/
 
-import OmegaBuild.Commands
-import D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance
+import D5.S3.Observer.Hilbert.NymanTailCentering
 
 /-! Finite fractional-reciprocal synthesis is injective by recovery on reciprocal integer cells. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -23,34 +20,39 @@ namespace D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective
 open Set MeasureTheory
 open scoped ENNReal InnerProductSpace BigOperators
 open D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance
+open D5.S3.Observer.Hilbert.NymanTailCentering (tailMoment synthesis_representative)
 open D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct
 
-private def slope (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) : ℂ :=
-  ∑ i : Fin N, c i / ((i.val + 1 : ℕ) : ℂ)
-
-private def floorMoment (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (m : ℕ) : ℂ :=
+def floorMoment (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (m : ℕ) : ℂ :=
   ∑ i : Fin N, c i * ((m / (i.val + 1) : ℕ) : ℂ)
 
-private theorem cell_identity (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
+/-- On an integer reciprocal cell, the fractional reciprocal has a constant
+integer quotient. Division at a zero denominator is taken to be zero. -/
+theorem fractional_on_integer_cell (n m : ℕ) {x : ℝ}
+    (hm : (m : ℝ) ≤ 1 / x) (hm' : 1 / x < (m : ℝ) + 1) :
+    Int.fract (1 / ((n : ℝ) * x)) =
+      1 / ((n : ℝ) * x) - ((m / n : ℕ) : ℝ) := by
+  have hfloor : ⌊1 / x⌋ = (m : ℤ) := Int.floor_eq_iff.mpr (by
+    simpa only [Int.cast_natCast] using And.intro hm hm')
+  rw [Int.fract]
+  congr 1
+  have he : 1 / ((n : ℝ) * x) = (1 / x) / (n : ℝ) := by
+    simp only [div_div, mul_comm]
+  rw [he, Int.floor_div_natCast, hfloor]
+  simpa only [Int.cast_natCast] using
+    congrArg (fun z : ℤ => (z : ℝ)) (Int.natCast_ediv m n).symm
+
+theorem cell_identity (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     (m : ℕ) {x : ℝ} (hm : (m : ℝ) ≤ 1 / x)
     (hm' : 1 / x < (m : ℝ) + 1) :
     (∑ i : Fin N, c i *
       ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ)) =
-      slope N c / (x : ℂ) - floorMoment N c m := by
-  have hfloor : ⌊1 / x⌋ = (m : ℤ) := Int.floor_eq_iff.mpr (by
-    simpa only [Int.cast_natCast] using And.intro hm hm')
+      tailMoment N c / (x : ℂ) - floorMoment N c m := by
   have hf (i : Fin N) :
       Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) =
-        1 / (((i.val + 1 : ℕ) : ℝ) * x) - ((m / (i.val + 1) : ℕ) : ℝ) := by
-    rw [Int.fract]
-    congr 1
-    have he : 1 / (((i.val + 1 : ℕ) : ℝ) * x) =
-        (1 / x) / ((i.val + 1 : ℕ) : ℝ) := by
-      simp only [div_div, mul_comm]
-    rw [he, Int.floor_div_natCast, hfloor]
-    simpa only [Int.cast_natCast] using
-      congrArg (fun z : ℤ => (z : ℝ)) (Int.natCast_ediv m (i.val + 1)).symm
-  unfold slope floorMoment
+        1 / (((i.val + 1 : ℕ) : ℝ) * x) - ((m / (i.val + 1) : ℕ) : ℝ) :=
+    fractional_on_integer_cell (i.val + 1) m hm hm'
+  unfold tailMoment floorMoment
   rw [Finset.sum_div, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro i _
@@ -62,7 +64,7 @@ private theorem cell_identity (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
 private theorem zero_cell_relation (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     (hz : (fun x => ∑ i : Fin N, c i *
       ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ)) =ᵐ[positiveMeasure] 0)
-    (m : ℕ) : ∃ x : ℝ, 0 < x ∧ slope N c / (x : ℂ) = floorMoment N c m := by
+    (m : ℕ) : ∃ x : ℝ, 0 < x ∧ tailMoment N c / (x : ℂ) = floorMoment N c m := by
   let a : ℝ := 1 / ((m : ℝ) + 1)
   let b : ℝ := 1 / ((m : ℝ) + 1 / 2)
   have ha : 0 < a := by dsimp [a]; positivity
@@ -100,27 +102,12 @@ private theorem coefficients_zero (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     (hc : synthesis N c = 0) : c = 0 := by
   have hz : (fun x => ∑ i : Fin N, c i *
       ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ)) =ᵐ[positiveMeasure] 0 := by
-    have hr :
-      (synthesis N c : ℝ → ℂ) =ᵐ[positiveMeasure]
-        fun x => ∑ i : Fin N, c i *
-          ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ) := by
-      rw [synthesis_apply]
-      have hs : ∀ i : Fin N,
-          (c i • sourceVector (i.val + 1) (by omega) : Carrier) =ᵐ[positiveMeasure]
-            fun x => c i * ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ) := by
-        intro i
-        filter_upwards [Lp.coeFn_smul (c i) (sourceVector (i.val + 1) (by omega)),
-          sourceVector_coe_ae (i.val + 1) (by omega)] with x hsm hsrc
-        simpa only [Pi.smul_apply, smul_eq_mul, hsrc] using hsm
-      filter_upwards [Lp.coeFn_finsetSum Finset.univ
-        (fun i : Fin N => c i • sourceVector (i.val + 1) (by omega)),
-        Filter.eventually_all.mpr hs] with x hsum hx
-      simpa only [Finset.sum_apply, hx] using hsum
+    have hr := synthesis_representative N c
     rw [hc] at hr
     exact hr.symm.trans (Lp.coeFn_zero ℂ 2 positiveMeasure)
-  have hA : slope N c = 0 := by
+  have hA : tailMoment N c = 0 := by
     obtain ⟨x, hx, he⟩ := zero_cell_relation N c hz 0
-    have he' : slope N c / (x : ℂ) = 0 := by simpa [floorMoment] using he
+    have he' : tailMoment N c / (x : ℂ) = 0 := by simpa [floorMoment] using he
     exact ((div_eq_zero_iff).mp he').resolve_right (by exact_mod_cast hx.ne')
   have hB (m : ℕ) : floorMoment N c m = 0 := by
     obtain ⟨x, hx, he⟩ := zero_cell_relation N c hz m

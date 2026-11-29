@@ -6,12 +6,9 @@
    utility: none
    digest: Centred regular simplices realize the sharp finite Hilbert enclosing radius. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

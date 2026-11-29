@@ -25,15 +25,12 @@ import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Haar.Unique
-import OmegaBuild.Commands
 
 /-!
 Omega original.
 
 Open four-dimensional boxes, their gauge action, and the Wilson measure.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

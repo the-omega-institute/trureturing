@@ -14,14 +14,11 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.DefEqTransformations
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
-import OmegaBuild.Commands
 
 /-! The mixed weight-three and weight-five primary identity uses ordinary modes.
 Its conformal input consists of local OPE decompositions and projection laws.
 The commutator and normal product are specialized from the bundled Borcherds
 identity. The character multiplicities are inputs to the numerical corollary. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

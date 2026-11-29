@@ -14,15 +14,12 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import OmegaBuild.Commands
 
 /-! # Normalized Laplacian of a closed-neighborhood corona
 
 The inverse square root of the degree is zero at isolated vertices, as in
 the survey's normalized Laplacian convention.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

@@ -11,8 +11,6 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import D5.S3.Geometry.UnitQuaternions.SphericalCaps.SU2ChordalIntervals
 
-compile_only_with_mathlib
-
 /-! Omega original.
 
 Convexity and secant estimates for the four-contact spherical radius.

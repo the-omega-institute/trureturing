@@ -12,11 +12,8 @@ import Mathlib.Data.Nat.Find
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
-import OmegaBuild.Commands
 
 /-! Exact parameter inequalities for blocks of arbitrary positive length. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

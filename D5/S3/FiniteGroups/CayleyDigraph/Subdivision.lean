@@ -7,7 +7,6 @@
    digest: With injective path codes, subdivision forces every Cayley digraph automorphism to be a left translation. -/
 
 import D5.S3.FiniteGroups.SuccessorQuotient
-import OmegaBuild.Commands
 
 /-! The core of the digraph is a copy of the group. There is a directed path
 from each core vertex for each right-multiplication label, including two labels
@@ -15,8 +14,6 @@ for the identity. Subdivision assigns lengths to these paths and gives them
 explicit internal vertices that can carry weights. Distinct lengths allow
 automorphisms to recover the labels. Frucht's graph realization theorem
 supplies the classical existence context. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

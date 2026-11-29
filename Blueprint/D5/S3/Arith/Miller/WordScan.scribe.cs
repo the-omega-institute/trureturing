@@ -5,8 +5,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Miller;
 internal sealed class WordScanDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Powering followed by a first-hit residue scan",
-        H("Powering followed by a first-hit residue scan"), Blocks(
+        "Powering and single-base Miller residue testing",
+        H("Powering and single-base Miller residue testing"), Blocks(
             Describe.Lean(DescribeId.Create("miller-word-scan-code"),
                 DeclarationHandle.Create("D5/S3/Arith/Miller/WordScan.code"),
                 H("A short-circuit square scan"), StatementSource.WithoutFormula(),
@@ -72,7 +72,45 @@ internal sealed class WordScanDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "For a Miller round, the target is n - 1 and the exponent is the odd part " +
                         "of n - 1. This block handles the successive minus-one comparisons. " +
-                        "A full test also needs the initial-one acceptance branch, exponent " +
-                        "decomposition, base enumeration and a primality correctness theorem."))),
+                        "The initial-one branch is supplied by the single-base test below. " +
+                        "Primality correctness still needs exponent decomposition, base enumeration " +
+                        "and a sufficient bound on the bases."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("miller-word-single-base-code"),
+                DeclarationHandle.Create("D5/S3/Arith/Miller/WordScan.testCode"),
+                H("A complete single-base residue test"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "The thirty-two instructions start at address seven and exit at address thirty-nine. " +
+                    "After modular powering, division of one by the residue detects precisely residue one, " +
+                    "including the natural-division convention one divided by zero equals zero. " +
+                    "That branch sets the output bit and skips the square scan. Otherwise the scan " +
+                    "begins at address twenty-four; all its internal labels are shifted by four."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("miller-word-single-base-runs"),
+                DeclarationHandle.Create("D5/S3/Arith/Miller/WordScan.power_test_runs"),
+                H("Single-base correctness and exact execution time"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text(
+                        "For any seven-instruction prefix and continuation, assume n is at least two, " +
+                        "x is below n, e is below two to the word length w, and w is at least twice " +
+                        "the binary size of n. The initial state satisfies the power-block conditions " +
+                        "with accumulator one; register eight is n - 1 and register nine is k, " +
+                        "where k is at most two to the w. Put v = x^e % n, h = firstHit(n,n-1,k,v), " +
+                        "and P = 9 size(e) + 4 countTrue(bits(e)) + 1. The machine exits at " +
+                        "address thirty-nine after T = P + 4 when v equals one, and " +
+                        "T = P + 2 + scanCost(k,h) otherwise.")),
+                    Paragraph(Text(
+                        "Register two is zero. Register ten is exactly one on the initial-one branch, " +
+                        "and exactly the indicator that h is present otherwise. Thus the output is " +
+                        "one precisely when v equals one or some j below k has v^(2^j) % n = n - 1. " +
+                        "Both tapes and the caller frame are preserved. In all cases T is at most " +
+                        "9 size(e) + 4 countTrue(bits(e)) + max(5,11k).")),
+                    Paragraph(Text(
+                        "The scan induction allows its entry address to vary and supplies the " +
+                        "address-twenty-four scan directly. The earliest-hit characterization gives " +
+                        "scanCost(k,h) + 3 at most max(5,11k). Zero scans are allowed, as is " +
+                        "the raw-memory counter k equal to two to the w. Reloading the same natural counter through a bounded-word instruction " +
+                        "stores k modulo two to the w; preserving its literal value therefore " +
+                        "requires k strictly below that bound. The theorem does not assert that passing a single base implies primality."))),
                 DescribeRole.Theorem))));
 }

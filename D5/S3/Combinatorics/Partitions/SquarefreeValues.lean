@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Tactic.FieldSimp
@@ -17,8 +16,6 @@ public import Mathlib.Algebra.BigOperators.Field
 /-!
 Factorial-normalized squarefree coefficients of products of complete homogeneous polynomials.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

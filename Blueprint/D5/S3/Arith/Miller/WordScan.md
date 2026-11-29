@@ -1,8 +1,8 @@
-# Powering followed by a first-hit residue scan
+# Powering and single-base Miller residue testing
 
 ## Abstract
 
-Powering followed by a first-hit residue scan
+Powering and single-base Miller residue testing
 
 **Definition 1.1 (A short-circuit square scan).**
 
@@ -68,7 +68,35 @@ The final exponent register is zero; register ten is the hit bit and is one exac
 
 The positive-count loop uses the invariant with exact time 6 + 11d. The product of a residue with itself fits because it is below n squared. The sum of the two truncated differences fits because at most one is nonzero. The boundary k = two to the w is meaningful for arbitrary natural-number memory contents, although it is not a fitting input word.
 
-For a Miller round, the target is n - 1 and the exponent is the odd part of n - 1. This block handles the successive minus-one comparisons. A full test also needs the initial-one acceptance branch, exponent decomposition, base enumeration and a primality correctness theorem.
+For a Miller round, the target is n - 1 and the exponent is the odd part of n - 1. This block handles the successive minus-one comparisons. The initial-one branch is supplied by the single-base test below. Primality correctness still needs exponent decomposition, base enumeration and a sufficient bound on the bases.
+
+**Definition 1.6 (A complete single-base residue test).**
+
+Lean statement: `D5/S3/Arith/Miller/WordScan.testCode`
+
+*Formalization.* `D5/S3/Arith/Miller/WordScan.testCode` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The thirty-two instructions start at address seven and exit at address thirty-nine. After modular powering, division of one by the residue detects precisely residue one, including the natural-division convention one divided by zero equals zero. That branch sets the output bit and skips the square scan. Otherwise the scan begins at address twenty-four; all its internal labels are shifted by four.
+
+**Theorem 1.7 (Single-base correctness and exact execution time).**
+
+Lean statement: `D5/S3/Arith/Miller/WordScan.power_test_runs`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/Miller/WordScan.power_test_runs` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any seven-instruction prefix and continuation, assume n is at least two, x is below n, e is below two to the word length w, and w is at least twice the binary size of n. The initial state satisfies the power-block conditions with accumulator one; register eight is n - 1 and register nine is k, where k is at most two to the w. Put v = x^e % n, h = firstHit(n,n-1,k,v), and P = 9 size(e) + 4 countTrue(bits(e)) + 1. The machine exits at address thirty-nine after T = P + 4 when v equals one, and T = P + 2 + scanCost(k,h) otherwise.
+
+Register two is zero. Register ten is exactly one on the initial-one branch, and exactly the indicator that h is present otherwise. Thus the output is one precisely when v equals one or some j below k has v^(2^j) % n = n - 1. Both tapes and the caller frame are preserved. In all cases T is at most 9 size(e) + 4 countTrue(bits(e)) + max(5,11k).
+
+The scan induction allows its entry address to vary and supplies the address-twenty-four scan directly. The earliest-hit characterization gives scanCost(k,h) + 3 at most max(5,11k). Zero scans are allowed, as is the raw-memory counter k equal to two to the w. Reloading the same natural counter through a bounded-word instruction stores k modulo two to the w; preserving its literal value therefore requires k strictly below that bound. The theorem does not assert that passing a single base implies primality.
 
 ## References
 
@@ -76,5 +104,7 @@ For a Miller round, the target is n - 1 and the exponent is the odd part of n - 
 - Truth anchor: `D5/S3/Arith/Miller/WordScan.code`
 - Truth anchor: `D5/S3/Arith/Miller/WordScan.firstHit`
 - Truth anchor: `D5/S3/Arith/Miller/WordScan.power_scan_runs`
+- Truth anchor: `D5/S3/Arith/Miller/WordScan.power_test_runs`
 - Truth anchor: `D5/S3/Arith/Miller/WordScan.scanCost`
+- Truth anchor: `D5/S3/Arith/Miller/WordScan.testCode`
 - Dependency: [D5/S3/Arith/Miller/WordPower](WordPower.md)

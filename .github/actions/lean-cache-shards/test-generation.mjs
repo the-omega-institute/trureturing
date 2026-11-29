@@ -504,11 +504,17 @@ test('publisher pins dev directly and recovers the original source on retry', as
   const earlier = 'a'.repeat(40);
   await writeFile(join(root, 'bin/gh'), `#!/bin/sh
 case "$*" in
-  *actions/runs/7/artifacts*) if test -f pin-exists; then echo '[{"artifacts":[{"name":"generation-pin-7","expired":false}]}]'; else echo '[{"artifacts":[]}]'; fi ;;
-  *actions/runs/7/jobs*) if test -f pin-was-successful; then echo '[{"jobs":[{"name":"pin","conclusion":"success"}]}]'; else echo '[{"jobs":[{"name":"pin","conclusion":"failure"}]}]'; fi ;;
+  *actions/runs/7/artifacts*) if test "$GITHUB_RUN_ATTEMPT" = 1; then echo "unexpected artifact read on first attempt" >&2; exit 2; fi ;;
+esac
+case "$*" in
+  *actions/runs/7/artifacts*page=2) echo '{"artifacts":[{"name":"generation-pin-7","expired":false}]}' ;;
+  *actions/runs/7/artifacts*)
+    if test -f pin-exists; then printf 'HTTP/2.0 200 OK\\r\\nLink: <next>; rel="next"\\r\\n\\r\\n'; fi
+    echo '{"artifacts":[]}' ;;
+  *actions/runs/7/jobs*) if test -f pin-was-successful; then echo '{"jobs":[{"name":"pin","conclusion":"success"}]}'; else echo '{"jobs":[{"name":"pin","conclusion":"failure"}]}'; fi ;;
   *branches/dev*) echo '{"protected":true,"commit":{"sha":"${tip}"}}' ;;
   'run download 7 '*) echo '${earlier}' > pin/source ;;
-  *compare/*) echo '${earlier}' ;;
+  *compare/*) echo '{"merge_base_commit":{"sha":"${earlier}"}}' ;;
   *) echo "Unexpected request $*" >&2; exit 2 ;;
 esac
 `, { mode: 0o755 });
@@ -534,6 +540,66 @@ esac
   assert.match(await readFile(join(root, 'outputs'), 'utf8'), new RegExp('source=' + earlier + '\\nupload=false\\n$'));
 });
 
+test('protected publication retries rate-limited pin reads within its budget', async t => {
+  const { root, env } = await fixture(t);
+  const command = fileURLToPath(new URL('pin-source.py', import.meta.url));
+  const harness = join(root, 'pin-clock.py');
+  await writeFile(harness, `
+import runpy
+import sys
+import time
+from types import SimpleNamespace
+def sleep(seconds):
+    with open("sleeps", "a") as log:
+        print(seconds, file=log)
+pin = runpy.run_path(sys.argv[1])["pin"]
+pin.__globals__["time"] = SimpleNamespace(time=lambda: 1000, monotonic=time.monotonic, sleep=sleep)
+pin()
+`);
+  await writeFile(join(root, 'bin/gh'), `#!/bin/sh
+set -eu
+if test -f next && test "$1" = "$TEST_OPERATION"; then
+  cat next
+  if test "$TEST_PERSISTENT" = false; then rm next; fi
+  echo "gh: $TEST_ERROR" >&2
+  exit 1
+fi
+case "$*" in
+  *branches/dev) printf 'HTTP/2.0 200 OK\\r\\n\\r\\n{"protected":true,"commit":{"sha":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}}' ;;
+  *actions/runs/7/artifacts*) echo '{"artifacts":[{"name":"generation-pin-7","expired":false}]}' ;;
+  'run download '*) echo 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' > pin/source ;;
+  'api rate_limit '*) echo 1400 ;;
+  *) exit 2 ;;
+esac
+`, { mode: 0o755 });
+  const invoke = async (headers, error, operation = 'api', persistent = false) => {
+    await rm(join(root, 'sleeps'), { force: true });
+    await writeFile(join(root, 'next'), headers + '\r\n\r\n{}');
+    return spawnSync('python3', ['-B', harness, command], { cwd: root, encoding: 'utf8', env: { ...env,
+      GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: operation === 'api' ? '1' : '2',
+      TEST_ERROR: error, TEST_OPERATION: operation, TEST_PERSISTENT: String(persistent) } });
+  };
+  const primary = await invoke('HTTP/2.0 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 1400',
+    'API rate limit exceeded for installation (HTTP 403)');
+  assert.equal(primary.status, 0, primary.stderr);
+  assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '401\n');
+  const secondary = await invoke('HTTP/2.0 429 Too Many Requests\r\nRetry-After: 7', 'HTTP 429');
+  assert.equal(secondary.status, 0, secondary.stderr);
+  assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '7\n');
+  const denied = await invoke('HTTP/2.0 403 Forbidden', 'Resource not accessible by integration (HTTP 403)');
+  assert.notEqual(denied.status, 0);
+  await assert.rejects(readFile(join(root, 'sleeps')), { code: 'ENOENT' });
+  const expired = await invoke('HTTP/2.0 403 Forbidden\r\nRetry-After: 3950', 'HTTP 403');
+  assert.notEqual(expired.status, 0);
+  await assert.rejects(readFile(join(root, 'sleeps')), { code: 'ENOENT' });
+  const repeated = await invoke('HTTP/2.0 429 Too Many Requests', 'HTTP 429', 'api', true);
+  assert.notEqual(repeated.status, 0);
+  assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '60\n120\n240\n');
+  const download = await invoke('', 'API rate limit exceeded for installation (HTTP 403)', 'run');
+  assert.equal(download.status, 0, download.stderr);
+  assert.equal(await readFile(join(root, 'sleeps'), 'utf8'), '401\n');
+});
+
 test('truth publication follows the completed release on protected dev and keeps its first pin', async t => {
   const { root, env } = await fixture(t);
   const pinned = 'b'.repeat(40);
@@ -554,7 +620,7 @@ esac
     cwd: root, encoding: 'utf8', env: { ...env, GITHUB_EVENT_NAME: name,
       GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: attempt, GITHUB_OUTPUT: outputs },
   });
-  await writeFile(join(root, 'artifacts.json'), '[{"artifacts":[]}]');
+  await writeFile(join(root, 'artifacts.json'), '{"artifacts":[]}');
   await writeFile(marker, JSON.stringify([{ ref: ref + '-old', object: { sha: pinned } }]));
   const absent = invoke('schedule');
   assert.equal(absent.status, 0, absent.stderr);
@@ -570,7 +636,7 @@ esac
   await writeFile(marker, JSON.stringify([{ ref, object: { sha: 'bad-source' } }]));
   assert.match(invoke('schedule').stderr, /lowercase 40-hex string/);
   await rm(marker);
-  await writeFile(join(root, 'artifacts.json'), '[{"artifacts":[{"name":"generation-pin-7","expired":false}]}]');
+  await writeFile(join(root, 'artifacts.json'), '{"artifacts":[{"name":"generation-pin-7","expired":false}]}');
   const resume = invoke('schedule', '2');
   assert.equal(resume.status, 0, resume.stderr);
   assert.equal(await readFile(outputs, 'utf8'), `source=${pinned}\nupload=false\n`);
@@ -590,8 +656,7 @@ case "$*" in
   *git/matching-refs/heads/lean-modules-published) cat refs.json ;;
   *git/matching-refs/heads/lean-modules-published-report) cat report-refs.json ;;
   *branches/dev*) cat dev.json ;;
-  *compare/${first}...${latest}*--jq*) echo '${first}' ;;
-  *compare/${first}...${latest}*) echo '{"status":"ahead"}' ;;
+  *compare/${first}...${latest}*) echo '{"status":"ahead","merge_base_commit":{"sha":"${first}"}}' ;;
   *compare/${latest}...${first}*) cat retry-comparison.json ;;
   'release download '*) test "$3" = "lean-modules-$(cat release-source)" && cp index.json "$9/index.json" ;;
   'run download '*) cp pinned-source pin/source ;;
@@ -615,7 +680,7 @@ esac
     await writeFile(join(root, 'release-source'), source);
     await json('index.json', index(source, { kind: 'compiler' }));
   };
-  await json('artifacts.json', [{ artifacts: [] }]);
+  await json('artifacts.json', { artifacts: [] });
   // GitHub's matching-refs endpoint can return only the sibling report marker.
   await json('refs.json', [{ ref: ref + '-report', object: { sha: first } }]);
   let result = await invoke();
@@ -656,7 +721,7 @@ esac
   result = await invoke('8');
   assert.equal(result.status, 0, result.stderr);
   assert.equal(await readFile(outputs, 'utf8'), 'source=' + latest + '\nupload=true\n');
-  await json('artifacts.json', [{ artifacts: [{ name: 'generation-pin-7', expired: false }] }]);
+  await json('artifacts.json', { artifacts: [{ name: 'generation-pin-7', expired: false }] });
   result = await invoke('8', '1', skipReport);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(await readFile(outputs, 'utf8'), 'source=' + latest + '\nupload=true\n');
@@ -968,4 +1033,88 @@ else:
   assert.equal(run('workflow_dispatch', 'module-promote').status, 1);
   assert.equal(await readFile(join(root, 'commands'), 'utf8'),
     'compiler-receipts\ncompiler-units\ncompiler-receipts\nworker\nworker\ncompiler-units\nworker\n');
+});
+
+test('release deployments follow the pinned source through cancellation, retry and completion', async t => {
+  const { default: track } = await import('../../scripts/release-deployment.cjs');
+  const owner = 'the-omega-institute', repo = 'trureturing', fullName = owner + '/' + repo;
+  const workflows = [
+    ['Cache Release Publish', 'cache-release-publish', 'cache-release', 'push'],
+    ['DAG and truth release', 'truth-release-publish', 'truth-release', 'workflow_run'],
+  ];
+  const envKeys = ['GITHUB_RUN_ATTEMPT', 'GITHUB_REF_PROTECTED', 'GITHUB_WORKFLOW_REF'];
+  const saved = Object.fromEntries(envKeys.map(k => [k, process.env[k]]));
+  t.after(() => { for (const [k, v] of Object.entries(saved)) {
+    if (v === undefined) delete process.env[k]; else process.env[k] = v;
+  } });
+  // Report Release has its own observer for activation, live progress and completion.
+  await track({}, { repo: { owner, repo }, payload: { workflow_run: { name: 'Report Release Publish' } } });
+  for (const [name, file, environment, event] of workflows) {
+    const source = 'a'.repeat(40), id = 42, created_at = '2026-01-01T00:00:00Z';
+    const path = '.github/workflows/' + file + '.yml';
+    const context = { repo: { owner, repo }, ref: 'refs/heads/dev', workflow: name, eventName: event, runId: id };
+    const run = { id, run_attempt: 1, name, path, event, head_branch: 'dev',
+      head_repository: { full_name: fullName }, created_at };
+    const rows = [], statuses = [];
+    let loseResponse = environment === 'cache-release';
+    const api = {
+      async getWorkflowRun() { return { data: { created_at } }; },
+      async getWorkflowRunAttempt() { return { data: run }; },
+      async createDeployment(input) {
+        assert.equal(input.environment, environment);
+        assert.equal(input.ref, source);
+        assert.equal(input.auto_merge, false);
+        assert.deepEqual(input.required_contexts, []);
+        const row = { ...input, id: rows.length + 1, sha: input.ref, created_at };
+        rows.unshift(row);
+        if (loseResponse) {
+          loseResponse = false;
+          throw Object.assign(new Error('connection lost after create'), { status: 502 });
+        }
+        return { data: row };
+      },
+      async listDeploymentStatuses({ deployment_id }) {
+        return { data: statuses.filter(s => s.deployment_id === deployment_id).reverse() };
+      },
+      async createDeploymentStatus(input) { statuses.push(input); },
+    };
+    const github = { rest: { repos: api, actions: api },
+      paginate: { async *iterator() { for (const row of rows) yield { data: [row] }; } } };
+    Object.assign(process.env, { GITHUB_RUN_ATTEMPT: '1', GITHUB_REF_PROTECTED: 'true',
+      GITHUB_WORKFLOW_REF: fullName + '/' + path + '@refs/heads/dev' });
+    const observe = action => track(github, { ...context, payload: { action, workflow_run: run } });
+    Object.assign(run, { status: 'completed', conclusion: 'success' });
+    await observe('completed');
+    assert.equal(rows.length, 0);
+    await track(github, context, source);
+    await track(github, context, source);
+    assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 1 });
+    assert.deepEqual(statuses.map(s => s.state), ['in_progress']);
+    run.conclusion = 'cancelled';
+    await observe('completed');
+    await observe('completed');
+    assert.equal(statuses.at(-1).state, 'error');
+    assert.match(statuses.at(-1).description, /cancelled/);
+    assert.match(statuses.at(-1).log_url, /runs\/42\/attempts\/1$/);
+    Object.assign(run, { run_attempt: 2, status: 'in_progress', conclusion: null });
+    await observe('in_progress');
+    assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 2 });
+    Object.assign(run, { status: 'completed', conclusion: 'success' });
+    await observe('completed');
+    await observe('in_progress');
+    assert.deepEqual(statuses.map(s => s.state), ['in_progress', 'error', 'in_progress', 'success']);
+    assert.equal(rows.length, 2);
+    Object.assign(run, { run_attempt: 3, status: 'completed', conclusion: 'timed_out' });
+    await observe('completed');
+    assert.equal(rows.length, 2);
+    await observe('in_progress');
+    assert.equal(statuses.at(-1).state, 'error');
+    assert.match(statuses.at(-1).description, /timed_out/);
+    run.conclusion = 'failure';
+    await observe('completed');
+    assert.equal(statuses.at(-1).state, 'failure');
+    Object.assign(run, { run_attempt: 4, head_repository: { full_name: 'stranger/trureturing' } });
+    await observe('in_progress');
+    assert.equal(rows.length, 3);
+  }
 });

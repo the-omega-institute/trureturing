@@ -6,7 +6,6 @@
    utility: none
    digest: Change of variables and the logarithmic separation formula for the logistic coordinate on the open unit interval. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Function.JacobianOneDim
@@ -17,8 +16,6 @@ Omega original.
 Change of variables and the logarithmic separation formula for the logistic
 coordinate on the open unit interval.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

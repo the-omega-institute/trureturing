@@ -12,7 +12,6 @@ public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
@@ -22,8 +21,6 @@ import Mathlib.Tactic.Ring
 The common row-sum eigenspace contains the normalized constant vector on both sides.
 A reflection within that eigenspace aligns the two vectors after spectral conjugation.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

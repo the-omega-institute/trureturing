@@ -6,7 +6,6 @@
    utility: none
    digest: Rational quaternion kernels realize prescribed overlaps and signed contrasts. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Quaternion
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -20,8 +19,6 @@ On the rational norm-one group, the kernel is half of one plus the weighted inne
 Positive weights on the three imaginary coordinates give a rational norm-one group.
 A residual coordinate realizes the slack between a prescribed contrast and its upper bound.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

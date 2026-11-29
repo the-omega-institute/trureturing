@@ -6,7 +6,6 @@
    utility: none
    digest: Exponential radial coordinates and exact one-dimensional comparison estimates. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -27,8 +26,6 @@ Omega original.
 
 Exponential radial coordinates and exact one-dimensional comparison estimates.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

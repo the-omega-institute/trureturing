@@ -6,11 +6,8 @@
    utility: none
    digest: Retraction of rolling-clique graphs to ancestral spines and localization of real chain potentials. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.RollingCliqueHistories
 import D5.S3.Topology.GraphChains.GraphChainAveraging
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

@@ -6,14 +6,11 @@
    utility: none
    digest: Graph distance certificates and distance in a finite path. -/
 
-import OmegaBuild.Commands
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Data.Nat.Dist
 
 /-! Omega original. Graph distance certificates and distance in a finite path. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

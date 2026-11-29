@@ -13,11 +13,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.PSeries
 import Mathlib.Data.Nat.Squarefree
-import OmegaBuild.Commands
 
 /-! # Weighted square resonance tails -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

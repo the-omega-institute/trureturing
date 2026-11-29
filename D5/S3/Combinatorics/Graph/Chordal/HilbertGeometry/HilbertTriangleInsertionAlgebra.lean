@@ -6,15 +6,12 @@
    utility: none
    digest: Exact scalar certificates for three-neighbor Hilbert insertion. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

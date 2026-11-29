@@ -9,11 +9,8 @@
 import D5.S3.Combinatorics.Graph.ZeroForcing.ConnectedForcingCrossingRefutation
 import D5.S3.Combinatorics.Graph.ZeroForcing.SpiderAndDoubleCenter
 import Mathlib.Data.Nat.Choose.Basic
-import OmegaBuild.Commands
 
 /-! Coefficientwise domination for the connected zero forcing polynomial of a tree. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

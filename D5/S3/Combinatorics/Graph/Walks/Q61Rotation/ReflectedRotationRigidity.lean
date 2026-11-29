@@ -5,7 +5,6 @@
    anchors: [mathlib/module/Mathlib.Dynamics.Ergodic.AddCircleAdd]
    utility: none
    digest: A half-Lipschitz Bellman potential has a common slope in irrational rotation charts. -/
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
 import Mathlib.Dynamics.Ergodic.AddCircleAdd
@@ -14,8 +13,6 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! The derivative argument in section 2 of the reflected-rotation proof for
 Meyerovitch–Young Q6.1. The Bellman input is the centered equality on regular
