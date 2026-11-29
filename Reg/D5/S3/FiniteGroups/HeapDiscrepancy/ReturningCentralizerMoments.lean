@@ -60,17 +60,13 @@ private abbrev Cyclic := ULift.{u} (Multiplicative (ZMod 2))
 private theorem star_diff : starCount Cyclic.{u} 1 0 ≠ starCount Cyclic.{u} 1 1 := by
   simp [star_at_one, Cyclic, Fintype.card_ulift, Fintype.card_multiplicative, ZMod.card]
 
-structure StarParameters where
-  G : Type u
-  groupG : Group G
-  finiteG : Fintype G
-  n : ℕ
+private abbrev StarParameters := Σ G : Type u, Σ _ : Group G, Σ _ : Fintype G, ℕ
 
 private abbrev starSig : Signature := Reg.Support.UniverseSingleReadout.signature
   StarParameters.{u} (fun _ => ℕ) (fun _ => ℕ)
 
 private def stars : Realization starSig.{u} := realize starSig
-  (fun _ p s => @starCount p.G p.groupG p.finiteG p.n s) (fun e => nomatch e)
+  (fun _ p s => @starCount p.1 p.2.1 p.2.2.1 p.2.2.2 s) (fun e => nomatch e)
 
 private def noStars : Realization starSig.{u} := realize starSig
   (fun _ _ _ => 0) (fun e => nomatch e)
@@ -79,22 +75,21 @@ private theorem stars_depend : ObservationalDependence starSig.{u} stars := by
   intro _
   exact ⟨⟨Cyclic.{u}, inferInstance, inferInstance, 1⟩, 0, 1, star_diff⟩
 
-structure BinParameters extends StarParameters.{u} where
-  k : ℕ
-  size : Fin k → ℕ
+private abbrev BinParameters :=
+  Σ G : Type u, Σ _ : Group G, Σ _ : Fintype G, Σ _ : ℕ, Σ k : ℕ, Fin k → ℕ
 
 private abbrev binSig : Signature := Reg.Support.UniverseSingleReadout.signature
-  BinParameters.{u} (fun p => Fin p.k) (fun _ => ℕ)
+  BinParameters.{u} (fun p => Fin p.2.2.2.2.1) (fun _ => ℕ)
 
 private def bins : Realization binSig.{u} := realize binSig
-  (fun _ p i => @histogram p.G p.groupG p.finiteG p.n (p.size i)) (fun e => nomatch e)
+  (fun _ p i => @histogram p.1 p.2.1 p.2.2.1 p.2.2.2.1 (p.2.2.2.2.2 i)) (fun e => nomatch e)
 
 private def noBins : Realization binSig.{u} := realize binSig
   (fun _ _ _ => 0) (fun e => nomatch e)
 
 private theorem bins_depend : ObservationalDependence binSig.{u} bins := by
   intro _
-  refine ⟨⟨⟨Trivial.{u}, inferInstance, inferInstance, 1⟩, 2, Fin.val⟩, 0, 1, ?_⟩
+  refine ⟨⟨Trivial.{u}, inferInstance, inferInstance, 1, 2, Fin.val⟩, 0, 1, ?_⟩
   change histogram Trivial 1 0 ≠ histogram Trivial 1 1
   rw [one_bin]
   simp [histogram, only_size]
@@ -154,7 +149,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.FiniteGroups.HeapDiscrepancy.ReturningCentralizerMoments
     definition := none
-    coordinates := #[0, 1, 2, 3]
+    coordinates := #[0, 3]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "fn", "arg"]
@@ -177,7 +172,7 @@ private abbrev arena : Arena where
     (_ : ∀ g : Returning G n, ∃ i, size i = centralizerSize G g.val)
     (_ : ∀ h : Returning H n, ∃ i, size i = centralizerSize H h.val)
     (_ : ∀ j : Fin k, starCount G n (t+j.val) = starCount H n (t+j.val)) (i : Fin k),
-    R.readout () ⟨⟨G, gg, fg, n⟩, k, size⟩ i = histogram H n (size i)
+    R.readout () ⟨G, gg, fg, n, k, size⟩ i = histogram H n (size i)
 
 private theorem fails : ¬ arena.{u,v}.Law noBins := by
   intro h
@@ -216,7 +211,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.FiniteGroups.HeapDiscrepancy.ReturningCentralizerMoments
     definition := none
-    coordinates := #[0, 1, 2, 6, 7, 9]
+    coordinates := #[0, 6, 7, 9]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
@@ -278,7 +273,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.FiniteGroups.HeapDiscrepancy.ReturningCentralizerMoments
     definition := none
-    coordinates := #[0, 1, 2, 6]
+    coordinates := #[0, 6]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
