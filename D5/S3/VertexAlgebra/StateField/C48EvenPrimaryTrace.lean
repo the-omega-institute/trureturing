@@ -49,7 +49,9 @@ private theorem coefficient_table :
     -wardCoefficient 1 4 2 = -28220820 := by
   decide +kernel
 
-private theorem kills_vacuum_descendant {ω a : V}
+/-- The primary commutator and creativity kill a vacuum descendant when both
+primary mode indices on the vacuum are nonnegative. -/
+theorem kills_vacuum_descendant {ω a : V}
     (comm : ∀ m j : ℤ,
       μ (m + 1) ω (μ j a F.vacuum) - μ j a (μ (m + 1) ω F.vacuum) =
         (((m + 1) * (4 - 1) - j : ℤ) : ℂ) • μ (m + j) a F.vacuum)
