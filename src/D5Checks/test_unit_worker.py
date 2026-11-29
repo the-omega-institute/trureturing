@@ -297,19 +297,64 @@ class WorkerTests(unittest.TestCase):
         compiler = Mock(library=self.directory / "reference-lib")
         row = {"outcome": "compile"}
         with patch.object(instance, "validate", return_value=row), patch.object(self.store, "get") as get:
-            self.assertTrue(instance.seed_reference(ref, compiler))
+            self.assertTrue(instance.seed_compiler(ref, compiler))
             get.assert_called_once_with(row)
             args = compiler.install.call_args.args
             self.assertEqual(args[:3], (row, get.return_value, None))
             target = compiler.library / "OmegaChecks/Helper.olean"
             target.parent.mkdir(parents=True)
             target.write_bytes(b"existing")
-            self.assertFalse(instance.seed_reference(ref, compiler))
-            self.assertFalse(instance.seed_reference(strict, compiler))
+            self.assertFalse(instance.seed_compiler(ref, compiler))
+            self.assertFalse(instance.seed_compiler(strict, compiler))
             self.assertEqual(get.call_count, 1)
             for changes in ({"deps": []}, {"source": "other"}, {"module": "OmegaChecks.Other"}, {"facet": "shared"}):
                 with self.assertRaisesRegex(ValueError, "seed dependency"):
-                    instance.seed_reference(ref | changes, compiler)
+                    instance.seed_compiler(ref | changes, compiler)
+
+    def test_product_donor_is_restored_for_a_cold_worker_selector_and_backend(self):
+        module = "D5.Example"
+        donor, target = "1" * 64, "2" * 64
+        common = dict(kind="compile", module=module, source="D5/Example.lean", members=[module],
+                      artifact_kind="compiler", context={})
+        for backend in ("strict", "reference"):
+            with self.subTest(backend=backend):
+                units = {donor: dict(common, key=donor, asset=donor, fingerprint=donor, backend="product", deps=[]),
+                         target: dict(common, key=target, asset=target, fingerprint=target, backend=backend,
+                                      deps=[donor], seed_from=donor, select_backend=True)}
+                plan = {"compiler_dag": {"units": units}}
+                base = self.directory / backend
+                producer_dir = base / "producer"
+                consumer_dir = base / "consumer"
+                producer_dir.mkdir(parents=True)
+                consumer_dir.mkdir()
+                source = producer_dir / "blob"
+                source.write_bytes(b"verified product")
+                with patch.object(worker, "upstream_portable"):
+                    producer = worker.Worker(plan, {}, producer_dir, self.store)
+                    receipt = producer.complete(donor, source, "compile")
+                    consumer = worker.Worker(plan, {donor: receipt}, consumer_dir, self.store)
+                def compiler(unit, hosted):
+                    comp = Mock(name=unit["backend"], library=base / unit["backend"])
+                    def install(row, archive, tree, temp):
+                        self.assertEqual(row, receipt)
+                        self.assertEqual(archive.read_bytes(), b"verified product")
+                        if tree is None:
+                            self.assertEqual(unit["backend"], backend)
+                        else:
+                            self.assertEqual(tree, consumer.views["product"])
+                            (tree / "selector-import").write_bytes(archive.read_bytes())
+                    comp.install.side_effect = install
+                    comp.pack.side_effect = lambda directory, file, cache_id: file.write_bytes(b"verified backend")
+                    return comp
+                def select(names):
+                    self.assertEqual(names, {module})
+                    self.assertEqual((consumer.views["product"] / "selector-import").read_bytes(), b"verified product")
+                with patch.object(worker, "Compiler", side_effect=compiler) as compiled, \
+                     patch.object(consumer, "select_many", side_effect=select):
+                    consumer.execute([target])
+                    compiled.build.assert_called_once()
+                self.assertEqual(consumer.receipts[target]["outcome"], "compile")
+                self.assertIn(donor, consumer.installed)
 
 
 if __name__ == "__main__":
