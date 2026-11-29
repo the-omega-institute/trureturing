@@ -3,8 +3,11 @@ import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Reg.Support.DependentFamily
 import D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5
 
+/-! Observations of the real embedding, Hurwitz conjugation, and generation. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
+set_option maxRecDepth 4096
 
 namespace Reg.D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5
 
@@ -66,8 +69,10 @@ def quaternionSource : Registration quaternionArena (type_of% @golden_quaternion
 def quaternionRegistration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@golden_quaternion_embedding) (Realization quaternionSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5.golden_quaternion_embedding.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5.quaternionSource
+  unitName :=
+    `D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5.golden_quaternion_embedding.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5.quaternionSource
   realizationSource := none
   generated := false
   arena := .source ⟨quaternionArena⟩
@@ -123,9 +128,13 @@ private abbrev conjugationArena : Arena where
 
 private theorem conjugationErased_fails : ¬ conjugationArena.Law conjugationErased := by
   intro h
-  have ha : (∅ : Finset BinaryIcosahedral) = hurwitzConjugate ((π 1).val 0) := h.2.2.1 1 0
-  have hb : (∅ : Finset BinaryIcosahedral) = hurwitzConjugate ((π 1).val 1) := h.2.2.1 1 1
-  exact (by decide : (0 : Fin 5) ≠ 1) ((π 1).val.injective (h.2.1 (ha.symm.trans hb)))
+  have bad_at (g : BinaryIcosahedral) : False := by
+    have ha : (∅ : Finset BinaryIcosahedral) = hurwitzConjugate ((π g).val 0) :=
+      h.2.2.1 g 0
+    have hb : (∅ : Finset BinaryIcosahedral) = hurwitzConjugate ((π g).val 1) :=
+      h.2.2.1 g 1
+    exact (by decide : (0 : Fin 5) ≠ 1) ((π g).val.injective (h.2.1 (ha.symm.trans hb)))
+  exact bad_at 1
 
 def conjugationSource : Registration conjugationArena (type_of% @icosahedral_double_cover) where
   actual := conjugationActual
@@ -135,18 +144,22 @@ def conjugationSource : Registration conjugationArena (type_of% @icosahedral_dou
     inferInstance inferInstance conjugationErased_fails
   dependence := by
     intro _
-    refine ⟨1, 0, 1, ?_⟩
-    change conjugateSet 1 (hurwitzConjugate 0) ≠ conjugateSet 1 (hurwitzConjugate 1)
-    rw [icosahedral_double_cover.2.2.1, icosahedral_double_cover.2.2.1]
-    intro h
-    exact (by decide : (0 : Fin 5) ≠ 1)
-      ((π 1).val.injective (icosahedral_double_cover.2.1 h))
+    have distinct (g : BinaryIcosahedral) :
+        conjugateSet g (hurwitzConjugate 0) ≠ conjugateSet g (hurwitzConjugate 1) := by
+      intro h
+      have h₀ := icosahedral_double_cover.2.2.1 g 0
+      have h₁ := icosahedral_double_cover.2.2.1 g 1
+      exact (by decide : (0 : Fin 5) ≠ 1)
+        ((π g).val.injective (icosahedral_double_cover.2.1 (h₀.symm.trans (h.trans h₁))))
+    exact ⟨1, 0, 1, distinct 1⟩
 
 def conjugationRegistration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@icosahedral_double_cover) (Realization conjugationSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5.icosahedral_double_cover.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5.conjugationSource
+  unitName :=
+    `D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5.icosahedral_double_cover.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5.conjugationSource
   realizationSource := none
   generated := false
   arena := .source ⟨conjugationArena⟩
@@ -205,7 +218,7 @@ private theorem generationErased_fails : ¬ generationArena.Law generationErased
   intro h
   have hgen : Subgroup.closure ({π d, π d} : Set (alternatingGroup (Fin 5))) = ⊤ :=
     h.2.2.2.1
-  letI : IsCyclic (alternatingGroup (Fin 5)) := by
+  have : IsCyclic (alternatingGroup (Fin 5)) := by
     apply isCyclic_iff_exists_zpowers_eq_top.2
     refine ⟨π d, ?_⟩
     simpa [Subgroup.zpowers_eq_closure] using hgen
@@ -220,16 +233,23 @@ def generationSource : Registration generationArena
     inferInstance inferInstance generationErased_fails
   dependence := by
     intro _
-    refine ⟨(), s, 1, ?_⟩
-    change π s ≠ π 1
-    rw [map_one]
-    decide
+    have hA : Nontrivial (alternatingGroup (Fin 5)) := by
+      classical
+      apply Fintype.one_lt_card_iff_nontrivial.1
+      rw [card_alternatingGroup]
+      decide
+    obtain ⟨a, b, hab⟩ := hA.exists_pair_ne
+    obtain ⟨g, hg⟩ := icosahedral_double_cover.2.2.2.1 a
+    obtain ⟨h, hh⟩ := icosahedral_double_cover.2.2.2.1 b
+    exact ⟨(), g, h, fun he => hab (hg.symm.trans (he.trans hh))⟩
 
 def generationRegistration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@commutator_generation_and_perfection) (Realization generationSignature) Unit Unit where
-  unitName := `D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5.commutator_generation_and_perfection.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5.generationSource
+  unitName :=
+    `D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5.commutator_generation_and_perfection.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5.generationSource
   realizationSource := none
   generated := false
   arena := .source ⟨generationArena⟩
