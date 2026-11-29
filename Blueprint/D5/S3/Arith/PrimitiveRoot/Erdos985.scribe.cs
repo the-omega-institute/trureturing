@@ -41,8 +41,16 @@ internal sealed class PrimitiveRootErdos985Document : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("erdos985"),
                 DeclarationHandle.Create(Prefix + "erdos985"),
                 H("Every odd prime has a smaller prime primitive root"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(
+                    LibraryNoteRef.Create("D5/L/ArithUnits/mcgown2016grosswald")),
                 Blocks(Paragraph(Text(
+                    "McGown, Treviño and Trudgian, Theorem 1, prove on GRH that every " +
+                    "prime p>2791 has a prime primitive root below sqrt(p)−2; with a " +
+                    "check of the smaller odd primes this gives the same conclusion. " +
+                    "The proof here uses the weaker explicit threshold p≥5000000 and " +
+                    "kernel-checked certificates below it.")),
+                Paragraph(Text(
                     "For every natural prime p other than 2, there is a natural prime q<p " +
                     "with orderOf(q : ZMod p)=p−1. The exclusion p≠2 is necessary: " +
                     "there is no prime below 2. The endpoint p=3 is attained by q=2, " +

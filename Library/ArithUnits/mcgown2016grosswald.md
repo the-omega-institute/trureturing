@@ -5,9 +5,10 @@ year: 2016
 title: "Resolving Grosswald's conjecture on GRH"
 doi: 10.7169/facm/2016.55.2.5
 url: https://doi.org/10.7169/facm/2016.55.2.5
-claim: "Section 3.2, in the proof of Theorem 3, gives the primitive-root sieve inequality."
+claim: "Theorem 1 gives, on GRH, a prime primitive root below sqrt(p)-2 for every prime p>2791; Section 3.2, in the proof of Theorem 3, gives the primitive-root sieve inequality."
 strata_touched:
   - D5/S3/Arith/PrimitiveRoot/CharacterSieve
+  - D5/S3/Arith/PrimitiveRoot/Erdos985
 license: citation-only
 triage: anchor
 ---
@@ -37,8 +38,15 @@ K_abs for all δ. The smoothed quantitative theorem retains the nonnegative
 defect and both error sides after f=gcd(e,p−1). The existence theorem
 requires θ(f)(δS−K_abs(f,U)M)+D_sm>0 and imposes no δ sign condition.
 
+## Theorem 1
+
+Theorem 1 states: assume GRH; then ĝ(p) < √p − 2 for all primes p > 2791, where ĝ(p)
+is the least prime primitive root modulo p, and g(p) < √p − 2 for all primes p > 409.
+Together with a check of the odd primes p ≤ 2791 it gives a prime primitive root q < p
+for every odd prime p, the conclusion of Erdős Problem #985.
+
 ## Verified locator
 
 DOI: 10.7169/facm/2016.55.2.5.
 URL: https://doi.org/10.7169/facm/2016.55.2.5.
-Locator: Section 3.2, proof of Theorem 3.
+Locator: Section 1, Theorem 1; Section 3.2, proof of Theorem 3.
