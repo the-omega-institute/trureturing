@@ -56,7 +56,7 @@ jobs:
   cache-published-reports:
     needs: pin
     if: >-
-      !cancelled() && needs.pin.result == 'failure' && needs.pin.outputs.cache_source != ''
+      !cancelled() && needs.pin.outputs.cache_source != ''
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     permissions:
