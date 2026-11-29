@@ -26,8 +26,7 @@ namespace FiniteBesselTwoAverage
 
 variable {G A : Type} [Group G] [Fintype G] [Group A] [Fintype A]
 
-private theorem character_value_ne_zero (χ : A →* ℂ) (a : A) : χ a ≠ 0 :=
-by
+private theorem character_value_ne_zero (χ : A →* ℂ) (a : A) : χ a ≠ 0 := by
   intro h
   have hm := map_mul χ a a⁻¹
   simp only [mul_inv_cancel, map_one, h, zero_mul] at hm
@@ -146,11 +145,9 @@ theorem two_average_identity_of_flat (φ : A →* G) (χ : A →* ℂ) (hχ : χ
 
 private theorem idempotent_coeff_one {y : MonoidAlgebra ℂ G} (hy : IsIdempotentElem y) :
     (y.coeff 1).im = 0 ∧ 0 ≤ (y.coeff 1).re := by
-  let L := LinearMap.mulLeft ℂ y
-  have hL : IsIdempotentElem L := by
-    ext z
-    change y * (y * z) = y * z
-    rw [← mul_assoc, hy.eq]
+  let L : Module.End ℂ (MonoidAlgebra ℂ G) :=
+    Algebra.lmul ℂ (MonoidAlgebra ℂ G) y
+  have hL : IsIdempotentElem L := hy.map (Algebra.lmul ℂ (MonoidAlgebra ℂ G))
   have htrace := LinearMap.IsProj.trace
     ((LinearMap.isProj_range_iff_isIdempotentElem L).2 hL)
   have hregular : LinearMap.trace ℂ (MonoidAlgebra ℂ G) L =
