@@ -227,7 +227,7 @@ class DagTests(unittest.TestCase):
             root = Path(workspace)
             graph = {"OmegaInit.A": set(), "D5.A": {"OmegaInit.A"}, "Reg.B": {"D5.A"},
                      "OmegaChecks.InitPort.Hosted": set(), "OmegaChecks.Certificate": set(),
-                     "OmegaChecks.Plugin": set(), "OmegaChecks.Audit": {"OmegaChecks.Certificate"}}
+                     "OmegaChecks.Plugin": {"OmegaChecks.Certificate"}, "OmegaChecks.Audit": {"OmegaChecks.Certificate"}}
             graphs = {backend: dict(graph) for backend in ("product", "strict", "reference")}
             graphs["reference"]["D5.A"] = {"OmegaInit.A", "OmegaChecks.Certificate"}
             sources = {}
@@ -237,6 +237,8 @@ class DagTests(unittest.TestCase):
                     path = root / f"{backend}.{n}.lean"
                     path.write_text(n)
                     sources[backend][n] = path
+            for backend in graphs:
+                sources[backend]["OmegaChecks.Certificate"] = sources["product"]["OmegaChecks.Certificate"]
             result = dag.build({"consumers": ["Reg.B"], "verify_release": True}, sources, graphs,
                                mixed={"Reg.B"}, certificates=["OmegaChecks.Certificate"],
                                toolchain="lean", context={}, root=root,
@@ -258,6 +260,12 @@ class DagTests(unittest.TestCase):
             self.assertIn(projection, units[by["compile", "hosted", "D5.A"]]["deps"])
             plugin = by["compile", "strict", "OmegaChecks.Plugin"]
             self.assertEqual(units[plugin]["facet"], "shared")
+            reference = units[by["compile", "reference", "OmegaChecks.Certificate"]]
+            strict = by["compile", "strict", "OmegaChecks.Certificate"]
+            self.assertEqual(reference["seed_from"], strict)
+            self.assertFalse(reference["select_backend"])
+            self.assertNotIn("seed_from", units[strict])
+            self.assertNotIn(by["compile", "product", "OmegaChecks.Certificate"], reference["deps"])
             self.assertIn(plugin, units[by["compile", "strict", "OmegaInit.A"]]["deps"])
 
     def test_collect_only_verified_complete_unit_reports(self):

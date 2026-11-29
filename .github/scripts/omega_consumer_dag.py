@@ -78,20 +78,15 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
     facets = dict(strict_needs)
     # Both overlays compile the release's audit helpers. Seed the reference
     # compiler only when the module and every tracked import use the same source.
-    def matching_tools(first, second):
-        shared = set()
-        graph = graphs[first]
-        for n in TopologicalSorter({n: graph[n] & active[first] for n in active[first]}).static_order():
-            if (family(n) == "OmegaChecks" and n in active[second] and facets.get(n, "olean") == "olean"
-                    and sources[first][n] == sources[second][n] and graph[n] == graphs[second][n]
-                    and (graph[n] & (active[first] | active[second])) <= shared):
-                shared.add(n)
-        return shared
+    # Product modules carry different Lake options under the pinned descriptors.
+    shared_helpers = set()
+    strict_graph = {n: strict[n] & active["strict"] for n in active["strict"]}
+    for n in TopologicalSorter(strict_graph).static_order():
+        if (family(n) == "OmegaChecks" and n in active["reference"] and facets.get(n, "olean") == "olean"
+                and sources["strict"][n] == sources["reference"][n] and strict[n] == graphs["reference"][n]
+                and (strict[n] & (active["strict"] | active["reference"])) <= shared_helpers):
+            shared_helpers.add(n)
 
-    seeds = {backend: {n: "product" for n in matching_tools("product", backend)}
-             for backend in ("strict", "reference")}
-    for n in matching_tools("strict", "reference"):
-        seeds["reference"].setdefault(n, "strict")
     for backend in ("product", "strict", "reference"):
         for n in sorted(active[backend]):
             if backend == "strict" and n in mixed:
@@ -106,8 +101,8 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
             options = {"facet": facets[n]} if backend == "strict" and n in facets else {}
             if backend != "product":
                 options["select_backend"] = n in members
-                if n in seeds[backend]:
-                    seed = ("compile", seeds[backend][n], n)
+                if backend == "reference" and n in shared_helpers:
+                    seed = ("compile", "strict", n)
                     deps.add(seed)
                     options["seed_from"] = ids[seed]
             add("compile", backend, n, sources[backend][n], deps, **options)
