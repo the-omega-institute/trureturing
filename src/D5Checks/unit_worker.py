@@ -5,18 +5,21 @@ from functools import cache
 import hashlib
 import json
 import os
+import re
+import tarfile
+import tomllib
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 
-from host_lake import ROOT, UPSTREAM, lake_layout, upstream_portable
+from host_lake import ROOT, UPSTREAM, lake_layout, unit_profile, upstream_portable
 import portable
 
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 from lean_artifact_inventory import Module, PROJECT_BUILD, lean_artifact_paths
-from lean_module_shards import checked_shard_files, pack_shard, restore_shard
+from lean_module_shards import ARTIFACT_HASH_READER, checked_shard_files, pack_shard, restore_shard
 from lean_module_dag import receipt_cache_id, unit_key
 
 
@@ -149,9 +152,13 @@ class Compiler:
     @staticmethod
     def build(compilers, temp, environment):
         lake = compilers[0].lake
-        targets = ["+" + c.name + ":" + c.facet for c in compilers if c.facet != "olean"]
-        if targets:
-            subprocess.run([*lake, "build", *targets], cwd=ROOT, env=environment, check=True)
+        for compiler in compilers:
+            if compiler.facet == "shared":
+                value = subprocess.check_output([*lake, "query", compiler.name + ":shared"], cwd=ROOT, env=environment,
+                                                text=True).strip()
+                compiler.native = (ROOT / value).resolve()
+            elif compiler.facet != "olean":
+                raise ValueError("unknown compiled Omega unit facet: " + compiler.facet)
         targets = ["+" + c.name + ":" + facet for c in compilers for facet in ("lean", "olean")]
         queried = subprocess.check_output([*lake, "query", *targets], cwd=ROOT, text=True, env=environment).splitlines()
         expected = []
@@ -179,9 +186,105 @@ class Compiler:
                 staged.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(build / relative, staged)
 
+    def native_paths(self, build, library):
+        # The native library's own Lake trace is the authority on which object files were linked.
+        trace = json.loads((build / (library + ".trace")).read_bytes())
+        objects = dict(trace["inputs"])["linkObjs"]
+        if not isinstance(objects, list) or not objects:
+            raise ValueError("missing recorded native link inputs")
+        files = [library]
+        for raw, _ in objects:
+            parts = Path(raw).parts
+            if "ir" not in parts:
+                raise ValueError("native link input outside the compiled IR tree")
+            index = len(parts) - 1 - parts[::-1].index("ir")
+            path = Path(*parts[index:]).as_posix()
+            if not re.fullmatch(r"ir/(?:[\w']+/)*[\w']+\.c\.o(?:\.export)?", path):
+                raise ValueError("invalid native compiler input: " + path)
+            files.append(path)
+        if len(files) != len(set(files)):
+            raise ValueError("duplicate native compiler input")
+        return files
+
+    def verify_native(self, build, files):
+        traces, paths, expected = [], [], []
+        for name in files:
+            file = build / name
+            trace = Path(str(file) + ".trace")
+            descriptor = json.loads(trace.read_bytes())["outputs"]
+            sidecar = Path(str(file) + ".hash").read_text()
+            suffix = "o" if name.endswith((".o.export", ".o")) else file.suffix[1:]
+            if not re.fullmatch(r"[0-9a-f]{16}", sidecar) or descriptor != sidecar + "." + suffix:
+                raise ValueError("native Omega output differs from Lake trace: " + name)
+            paths.append(str(file))
+            traces.append(str(trace))
+            expected.append(sidecar)
+        request = {"files": paths, "traces": traces, "localTraces": []}
+        actual = subprocess.check_output(["lean", "--run", ARTIFACT_HASH_READER], cwd=ROOT, text=True,
+                                         input=json.dumps(request)).splitlines()
+        if actual != expected:
+            raise ValueError("native compiler bytes differ from Lake traces")
+
+    def pack(self, directory, file, cache_id):
+        shard = directory / "compiler.tar.gz" if self.facet == "shared" else file
+        pack_shard(directory, self.modules, [self.name], shard, cache_id, kind="compiler")
+        if self.facet != "shared":
+            return
+        build = self.ir.parent
+        library = self.native.relative_to(build).as_posix()
+        files = self.native_paths(build, library)
+        self.verify_native(build, files)
+        with tarfile.open(file, "w") as bundle:
+            sources = {"compiler.tar.gz": shard}
+            for path in files:
+                for suffix in ("", ".hash", ".trace"):
+                    sources[path + suffix] = build / (path + suffix)
+            for name, path in sources.items():
+                member = tarfile.TarInfo(name)
+                member.size = path.stat().st_size
+                with path.open("rb") as contents:
+                    bundle.addfile(member, contents)
+
+    def unpack_native(self, archive, temp):
+        stage = temp / "native"
+        stage.mkdir()
+        with tarfile.open(archive, "r|") as bundle:
+            names = set()
+            for part in bundle:
+                name = part.name
+                if (name in names or not part.isfile() or
+                        not re.fullmatch(r"compiler\.tar\.gz|(?:lib/[\w.-]+\.(?:dylib|dll|so)|"
+                                         r"ir/(?:[\w']+/)*[\w']+\.c\.o(?:\.export)?)(?:\.hash|\.trace)?", name)):
+                    raise ValueError("unexpected native Omega compiler archive member: " + name)
+                names.add(name)
+                target = stage / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with bundle.extractfile(part) as stream, target.open("xb") as out:
+                    shutil.copyfileobj(stream, out)
+        libraries = [name for name in names if name.startswith("lib/") and name.endswith((".dylib",".dll",".so"))]
+        package = tomllib.loads((UPSTREAM / "lakefile.toml").read_text())["name"]
+        stem = package + "_" + self.name.replace(".", "_")
+        library = ("lib/" + stem + ".dll" if sys.platform == "win32" else
+                   "lib/lib" + stem + (".dylib" if sys.platform == "darwin" else ".so"))
+        if libraries != [library]:
+            raise ValueError("expected the unique Omega shared library")
+        files = self.native_paths(stage, libraries[0])
+        expected = {name + suffix for name in files for suffix in ("", ".hash", ".trace")}
+        if names != expected | {"compiler.tar.gz"}:
+            raise ValueError("native Omega archive differs from recorded link inputs")
+        self.verify_native(stage, files)
+        for name in sorted(expected):
+            live = self.ir.parent / name
+            live.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(stage / name, live)
+        return stage / "compiler.tar.gz"
+
     def install(self, receipt, archive, tree, temp):
         # Restore into an empty codec directory so warm local output never overrides a received receipt.
         build = temp / PROJECT_BUILD
+        if self.facet == "shared":
+            archive = self.unpack_native(archive, temp)
+            receipt = {**receipt, "sha256": sha256(archive), "bytes": archive.stat().st_size}
         with archive.open("rb") as stream:
             header = stream.read(75)
         if header[:4] != b"\x1f\x8b\x08\x08" or header[10:] != receipt["cache_id"].encode() + b"\0":
@@ -378,8 +481,7 @@ class Worker:
         return row
 
     def group(self, key):
-        unit = self.units[key]
-        return unit["kind"], unit["backend"], portable.root(unit["module"]) in {"Reg", "LeanInformationAuditInterface"}
+        return unit_profile(self.units[key])
 
     def execute(self, keys):
         units = [self.units[key] for key in keys]
@@ -429,7 +531,7 @@ class Worker:
                     compiler = compilers[key]
                     cache_id = receipt_cache_id(key, unit, self.receipts)
                     # The immutable temporary files were verified against Lake traces as one batch.
-                    pack_shard(directory, compiler.modules, [compiler.name], file, cache_id, kind="compiler")
+                    compiler.pack(directory, file, cache_id)
                     compiler.stage_imports(directory / PROJECT_BUILD, self.views[backend])
                 elif kind == "compile":
                     put_json(file, self.selections[unit["module"]])
