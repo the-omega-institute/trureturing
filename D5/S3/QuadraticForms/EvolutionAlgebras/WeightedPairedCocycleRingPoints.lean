@@ -36,7 +36,7 @@ open PairedDigraphRingPoints (Aut rowPerm)
 open D5.S3.FiniteGroups.CayleyDigraph.Subdivision
 
 variable {K S Q : Type*} [Field K] [CommRing S] [Group Q]
-variable {m : ℕ} {code : Option Q → ℕ} 
+variable {m : ℕ} {code : Option Q → ℕ}
 
 private abbrev Tagged (code : Option Q → ℕ) := Vertex code ⊕ Vertex code
 
