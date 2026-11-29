@@ -74,7 +74,7 @@ private theorem matrix_entries_intertwine
       ((actionMatrix (χ / ψ) g).mulVec (matrixEntries X).1,
         (actionMatrix (χ * ψ) g).mulVec (matrixEntries X).2) := by
   cases g <;> apply Prod.ext <;> funext i <;> fin_cases i <;>
-    simp [matrixEntries, actionMatrix, Matrix.mul_apply, Matrix.mulVec, dotProduct,
+    simp [matrixEntries, actionMatrix, Matrix.mul_apply, Matrix.mulVec, Matrix.vecMul, dotProduct,
       Fin.sum_univ_two, ofAdd_neg, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
 
 private theorem entries_intertwine
