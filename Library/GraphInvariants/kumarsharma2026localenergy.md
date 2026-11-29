@@ -20,3 +20,5 @@ The range is $0<\alpha<1$. Equations (1)–(4) define the matrix and energy.
 Theorem 15, equation (12), gives the total bound, which reduces to
 $\ell_\alpha^C(G)\le 2E_\alpha(G)$ in the regular case.
 Theorem 19 gives strict inequality in (12) for connected nonregular graphs in the same range.
+
+[Version record](https://arxiv.org/abs/2610.24517v1) · [DOI 10.48550/arXiv.2610.24517](https://doi.org/10.48550/arXiv.2610.24517)

@@ -49,7 +49,20 @@ A finite connected regular graph of order at least three attaining equality in t
 
 ## Evidence
 
-The result is in `D5/S3/Combinatorics/SpectralGraph/KumarSharmaCentredEnergy.lean`. The bounded literature search and source reading are recorded in [#36166](https://github.com/the-omega-institute/trureturing/issues/36166).
+The kernel-checked `D5/S3/Combinatorics/SpectralGraph/KumarSharmaCentredEnergy.result` has
+statement ID `sha256:d6dec326bd40e8eb2b1e0ad004ae3b22e567a3fdce037162523433c2e894f3dd`.
+Its axiom closure is `Classical.choice`, `Quot.sound`, and `propext`.
+The source-bound Reg registration is `declared_validated` in the report scoped to the
+mathematical module, its Reg mirror, and their imports. Its observed quantity is the
+source graph’s centred energy as a function of the real parameter. Varying this one
+observation leaves the source hypotheses and the total deletion sum fixed.
+
+The admission basis is external open-problem resolution. The proof derives
+`Z * (A + a • 1) = A + a • 1` from all deletion commutators and their row sums.
+This intermediate identity supplies the spectral conclusion used in both cases.
+The direct frozen dependency `CyclicExtensionRefutation.averageDegree` has declaration
+statement ID `sha256:9fbbbe8438abb272efbe2dc83c765fa8f00edfabbb5074403bdf58a01d9b6b77`.
+The literature search scope is recorded in [#36166](https://github.com/the-omega-institute/trureturing/issues/36166).
 
 ## Triage
 

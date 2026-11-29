@@ -13,8 +13,8 @@ open _root_.D5.S3.Combinatorics.Graph.SubgroupGenerating.CyclicExtensionRefutati
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
-abbrev Parameters := (V : Type) ×' (_ : Fintype V) ×' (_ : DecidableEq V) ×'
-  (G : SimpleGraph V) ×' DecidableRel G.Adj
+abbrev Parameters := Σ V : Type, Σ _ : Fintype V, Σ _ : DecidableEq V,
+  Σ G : SimpleGraph V, DecidableRel G.Adj
 
 abbrev signature : Signature where
   Params := Parameters
