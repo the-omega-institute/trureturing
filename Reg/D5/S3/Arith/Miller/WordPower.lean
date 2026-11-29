@@ -22,10 +22,10 @@ def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ (prefix tail : Program) (_hp : prefix.length = 7)
+  Law R := ∀ (front tail : Program) (_hp : front.length = 7)
     (w n e y x : ℕ) (s : State),
     2 ≤ n → e < 2 ^ w → y < n → x < n → 2 * n.size ≤ w → Ready n e y x s →
-      ∃ f, run w (prefix ++ code ++ tail) (9 * e.size + 4 * e.bits.count true + 1) s = some f ∧
+      ∃ f, run w (front ++ code ++ tail) (9 * e.size + 4 * e.bits.count true + 1) s = some f ∧
         f.pc = 20 ∧ f.mem 2 = 0 ∧ f.mem 3 = y * (R.readout () () x) ^ e % n ∧ Frame s f
 
 private def seed : State where
@@ -37,12 +37,12 @@ private def seed : State where
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  let prefix : Program := List.replicate 7 .halt
-  have hp : prefix.length = 7 := by simp [prefix]
+  let front : Program := List.replicate 7 .halt
+  have hp : front.length = 7 := by simp [front]
   have hs : Ready 3 1 1 2 seed := by decide
-  obtain ⟨f, hf, _, _, hval, _⟩ := h prefix [] hp 4 3 1 1 2 seed
+  obtain ⟨f, hf, _, _, hval, _⟩ := h front [] hp 4 3 1 1 2 seed
     (by decide) (by decide) (by decide) (by decide) (by decide) hs
-  obtain ⟨g, hg, _, _, hgood, _⟩ := block_runs prefix [] hp 4 3 1 1 2 seed
+  obtain ⟨g, hg, _, _, hgood, _⟩ := block_runs front [] hp 4 3 1 1 2 seed
     (by decide) (by decide) (by decide) (by decide) (by decide) hs
   have hfg : f = g := Option.some.inj (hf.symm.trans hg)
   subst g

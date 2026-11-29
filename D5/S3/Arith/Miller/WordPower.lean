@@ -11,7 +11,7 @@ import Mathlib.Data.Nat.Size
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Omega
+import Lean.Elab.Tactic.Omega
 compile_only_with_mathlib
 
 /-!
@@ -52,11 +52,11 @@ private theorem run_add (w : ℕ) (p : Program) (a b : ℕ) (s : State) :
   | zero => simp [run]
   | succ a ih => simp only [Nat.succ_add, run, ih, Option.bind_assoc]
 
-private theorem round (prefix tail : Program) (hp : prefix.length = 7) (w n e y x : ℕ) (s : State) (b : Bool)
+private theorem round (front tail : Program) (hp : front.length = 7) (w n e y x : ℕ) (s : State) (b : Bool)
     (hn : 2 ≤ n) (hwidth : n * n ≤ 2 ^ w) (haddr : 8 ≤ 2 ^ w)
     (he : e < 2 ^ w) (hy : y < n) (hx : x < n)
     (hz : e ≠ 0) (hbit : e % 2 = b.toNat) (hs : Ready n e y x s) :
-    ∃ s', run w (prefix ++ code ++ tail) (if b then 13 else 9) s = some s' ∧
+    ∃ s', run w (front ++ code ++ tail) (if b then 13 else 9) s = some s' ∧
       Ready n (e / 2) (if b then y * x % n else y) (x * x % n) s' ∧
       Frame s s' := by
   rcases hs with ⟨hpc, hzero, hone, htwo, hthree, hfour, hsix⟩
@@ -91,14 +91,14 @@ private theorem round (prefix tail : Program) (hp : prefix.length = 7) (w n e y 
       Nat.mod_eq_of_lt, Nat.and_one_is_mod, hrem]
 
 private theorem loop (e : ℕ) :
-    ∀ (prefix tail : Program), prefix.length = 7 → ∀ (w n y x : ℕ) (s : State),
+    ∀ (front tail : Program), front.length = 7 → ∀ (w n y x : ℕ) (s : State),
       2 ≤ n → n * n ≤ 2 ^ w → 8 ≤ 2 ^ w → e < 2 ^ w →
       y < n → x < n → Ready n e y x s →
-      ∃ f, run w (prefix ++ code ++ tail) (cost e + 1) s = some f ∧
+      ∃ f, run w (front ++ code ++ tail) (cost e + 1) s = some f ∧
         f.pc = 20 ∧ f.mem 2 = 0 ∧ f.mem 3 = y * x ^ e % n ∧ Frame s f := by
   induction e using Nat.binaryRec' with
   | zero =>
-    intro prefix tail hp w n y x s hn hwidth haddr he hy hx hs
+    intro front tail hp w n y x s hn hwidth haddr he hy hx hs
     rcases hs with ⟨hpc, hzero, hone, htwo, hthree, hfour, hsix⟩
     have hyfit : y < 2 ^ w := by nlinarith
     have idx (i : ℕ) (hi : i < 8) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
@@ -106,9 +106,9 @@ private theorem loop (e : ℕ) :
       hthree, idx 2 (by omega), idx 3 (by omega), Nat.mod_eq_of_lt hyfit,
       Nat.mod_eq_of_lt hy]
   | bit b e hb ih =>
-    intro prefix tail hp w n y x s hn hwidth haddr he hy hx hs
+    intro front tail hp w n y x s hn hwidth haddr he hy hx hs
     have hz : Nat.bit b e ≠ 0 := Nat.bit_ne_zero_iff.mpr hb
-    obtain ⟨s', hround, hready, hframe⟩ := round prefix tail hp w n (Nat.bit b e) y x s b hn
+    obtain ⟨s', hround, hready, hframe⟩ := round front tail hp w n (Nat.bit b e) y x s b hn
       hwidth haddr he hy hx hz (Nat.bit_mod_two b e) hs
     have hhalf : Nat.bit b e / 2 = e := Nat.bit_div_two b e
     rw [hhalf] at hready
@@ -121,7 +121,7 @@ private theorem loop (e : ℕ) :
       | true => exact Nat.mod_lt _ (by omega)
     have hx' : x * x % n < n := Nat.mod_lt _ (by omega)
     obtain ⟨f, hf, hpc, hezero, hfval, hfFrame⟩ :=
-      ih prefix tail hp w n _ _ s' hn hwidth haddr hefit hy' hx' hready
+      ih front tail hp w n _ _ s' hn hwidth haddr hefit hy' hx' hready
     have hcost : cost (Nat.bit b e) = (if b then 13 else 9) + cost e := by
       cases b <;> simp [cost, Nat.size_bit hz, Nat.bits_append_bit e _ hb] <;> omega
     refine ⟨f, ?_, hpc, hezero, ?_, ?_⟩
@@ -137,10 +137,10 @@ private theorem loop (e : ℕ) :
         fun i h2 h3 h4 h5 h7 => (hmem' i h2 h3 h4 h5 h7).trans (hmem i h2 h3 h4 h5 h7)⟩
 
 /-- The power block reaches any continuation with its exact cost and preserved caller frame. -/
-theorem block_runs (prefix tail : Program) (hp : prefix.length = 7) (w n e y x : ℕ) (s : State)
+theorem block_runs (front tail : Program) (hp : front.length = 7) (w n e y x : ℕ) (s : State)
     (hn : 2 ≤ n) (he : e < 2 ^ w) (hy : y < n) (hx : x < n)
     (hw : 2 * n.size ≤ w) (hs : Ready n e y x s) :
-    ∃ f, run w (prefix ++ code ++ tail) (9 * e.size + 4 * e.bits.count true + 1) s = some f ∧
+    ∃ f, run w (front ++ code ++ tail) (9 * e.size + 4 * e.bits.count true + 1) s = some f ∧
       f.pc = 20 ∧ f.mem 2 = 0 ∧ f.mem 3 = y * x ^ e % n ∧ Frame s f := by
   have hsize : 2 ≤ n.size := by
     have := Nat.lt_size.mpr (show 2 ^ 1 ≤ n by simpa using hn)
@@ -155,6 +155,6 @@ theorem block_runs (prefix tail : Program) (hp : prefix.length = 7) (w n e y x :
         (Nat.le_of_lt (Nat.lt_size_self n)) (Nat.le_of_lt (Nat.lt_size_self n))
       _ = 2 ^ (2 * n.size) := by rw [two_mul, pow_add]
       _ ≤ 2 ^ w := Nat.pow_le_pow_right (by omega) hw
-  exact loop e prefix tail hp w n y x s hn hwidth haddr he hy hx hs
+  exact loop e front tail hp w n y x s hn hwidth haddr he hy hx hs
 
 end D5.S3.Arith.Miller.WordPower
