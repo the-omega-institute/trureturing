@@ -60,7 +60,8 @@ abbrev VirasoroRelations (F : StateFieldVertexAlgebra V) (ω : V) : Prop :=
     mode (n + 1) ω (mode (m + 1) ω x) +
       ((m - n : ℤ) : ℂ) • mode (m + n + 1) ω x + (central m n : ℂ) • x
 
-private theorem mode_three_descendant (vir : VirasoroRelations F ω) :
+/-- At central charge 48, `L₃` takes `L₋₃𝟙` to 96 times the vacuum. -/
+theorem mode_three_descendant (vir : VirasoroRelations F ω) :
     μ 4 ω d = (96 : ℂ) • F.vacuum := by
   have h₄ : μ 4 ω F.vacuum = 0 := F.creativity ω 4 (by decide)
   have h₁ : μ 1 ω F.vacuum = 0 := F.creativity ω 1 (by decide)

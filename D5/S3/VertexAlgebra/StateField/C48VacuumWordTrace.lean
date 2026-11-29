@@ -6,7 +6,7 @@
    utility: none
    digest: Ordered Virasoro vacuum words, their zero modes and grade-three traces at c=48. -/
 
-import D5.S3.VertexAlgebra.StateField.C48VacuumWard
+import D5.S3.VertexAlgebra.StateField.C48PrimaryGradeThree
 import D5.S3.VertexAlgebra.StateField.SkewSymmetry
 import Mathlib.Data.List.Sort
 import Mathlib.Data.Set.Finite.List
@@ -34,7 +34,7 @@ section Descendants
 
 open StateFieldResidueReconstruction (integerBinomial epsilon)
 
-/-- Negative Virasoro modes applied in operator order to a highest-weight vector. -/
+/-- Each integer entry `r` applies `L₋ᵣ` in operator order to the given state. -/
 noncomputable def descendant (F : StateFieldVertexAlgebra V) (ω x : V) : List ℤ → V
   | [] => x
   | r :: rs => modesOfStateField F.stateField (1 - r) ω (descendant F ω x rs)
@@ -655,14 +655,9 @@ theorem zero_mode_vacuum_coordinate {G : Grading F} {ω u : V} {w : ℤ}
     change μ (w + 3 - 3 - 1) u (e (0, 1)) = _
     rw [add_sub_cancel_right, coords]
     simp
-  have t0 : μ 4 ω (μ (-2) ω F.vacuum) = (96 : ℂ) • F.vacuum := by
-    have step := vir 3 (-3) F.vacuum
-    norm_num [central] at step
-    have a : μ 4 ω F.vacuum = 0 := F.creativity ω 4 (by decide)
-    have b : μ 1 ω F.vacuum = 0 := F.creativity ω 1 (by decide)
-    simpa [a, b] using step
   have read (z : P × ℂ) : γ (μ 4 ω (e z)) / 96 = z.2 := by
-    rw [coords, map_add, highest, zero_add, map_smul, t0, map_smul, map_smul, norm]
+    rw [coords, map_add, highest, zero_add, map_smul,
+      C48PrimaryGradeThree.mode_three_descendant vir, map_smul, map_smul, norm]
     simp only [smul_eq_mul, mul_one]
     ring
   have equality := read (e.symm v)

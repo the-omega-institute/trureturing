@@ -16,7 +16,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.descendant`
 
 *Commentary.*
 
-A list of integers applies the negative-index Virasoro modes in operator order to the given state x. The empty list gives x.
+Each integer entry r contributes the Virasoro mode L_{−r} in the ordered product applied to the given state x. The empty list gives x.
 
 **Theorem 1.2 (Vacuum specialization).**
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.descendantLev
 
 *Commentary.*
 
-The level d submodule is the complex span of all descendants of x whose list entries are positive and sum to d.
+The level d submodule is the complex span of the words on x with every entry r strictly positive and the entries summing to d.
 
 **Theorem 1.4 (Ordered vacuum word span).**
 
@@ -136,7 +136,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.vacuumWord_ze
 
 *Commentary.*
 
-Assume the Virasoro commutator, translation L₋₁, that strictly positive Virasoro modes kill x, and L₀x=3x. For a vacuum word of index sum w with all entries greater than one, mode w−1 acts on x by the integer primary scalar. The descendant action makes all above-zero modes on x vanish, leaving two terms in the iterate recurrence.
+Assume the Virasoro commutator, translation L₋₁, that strictly positive Virasoro modes kill x, and L₀x=3x. For a vacuum word of index sum w with all entries greater than one, mode w−1 acts on x by the integer primary scalar. The descendant action shows that every mode j ≥ w of the word kills x. This vanishing and the highest-weight conditions leave two terms in the iterate recurrence.
 
 **Theorem 1.12 (Grade-three zero-mode trace).**
 
@@ -190,5 +190,5 @@ Assume a grade-three equivalence with coordinates i(p)+aL₋₃1, L₃i(p)=0, th
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.virasoro_mode_mem_descendantLevel`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.zero_mode_on_vacuum_descendant`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.zero_mode_vacuum_coordinate`
-- Dependency: [D5/S3/VertexAlgebra/StateField/C48VacuumWard](C48VacuumWard.md)
+- Dependency: [D5/S3/VertexAlgebra/StateField/C48PrimaryGradeThree](C48PrimaryGradeThree.md)
 - Dependency: [D5/S3/VertexAlgebra/StateField/SkewSymmetry](SkewSymmetry.md)
