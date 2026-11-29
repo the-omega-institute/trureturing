@@ -7,11 +7,8 @@
    digest: Exact Hilbert–Schmidt norms and Gram products of complex integral kernels. -/
 
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondKernelHS
-import OmegaBuild.Commands
 
 /-! # Exact Hilbert–Schmidt norms and Gram kernels -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

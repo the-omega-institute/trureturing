@@ -7,11 +7,8 @@
    digest: The weak one-mode momentum commutator for Schwartz position kernels. -/
 
 import D5.S3.Quantum.Analysis.Wigner.MomentumTransform
-import OmegaBuild.Commands
 
 /-! # The momentum commutator on the Schwartz core -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

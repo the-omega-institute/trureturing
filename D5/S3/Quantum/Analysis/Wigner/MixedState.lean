@@ -10,11 +10,8 @@ import D5.S3.Quantum.Analysis.Wigner.PacketPureState
 import D5.S3.Quantum.Analysis.Wigner.SmallQCSProfiles
 import D5.S3.Quantum.Analysis.Wigner.ThermalState
 import D5.S3.Quantum.Analysis.TraceClass.TraceAlgebra
-import OmegaBuild.Commands
 
 /-! # Operator realization of the exact thermal-packet profiles -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

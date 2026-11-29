@@ -9,11 +9,8 @@
 import D5.S3.Quantum.Analysis.Wigner.PacketMass
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondKernelHS
 import D5.S3.Quantum.Analysis.TraceClass.Basic
-import OmegaBuild.Commands
 
 /-! # Pure-state realization of the Gaussian packet seed -/
-
-compile_only_with_mathlib
 
 noncomputable section
 

@@ -7,11 +7,8 @@
    digest: Weak position commutators and the momentum derivative of the Wigner transform. -/
 
 import D5.S3.Quantum.Analysis.Wigner.KernelPlancherel
-import OmegaBuild.Commands
 
 /-! # The position commutator in the real Wigner quadratures -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

@@ -10,11 +10,8 @@ import D5.S3.Quantum.Analysis.Wigner.PositionCommutator
 import D5.S3.Quantum.Analysis.Wigner.ThermalState
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondShearObstruction4D
 import D5.S3.Quantum.Analysis.TraceClass.GeneralProduct
-import OmegaBuild.Commands
 
 /-! # Nonattainment from the bounded position resolvent -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

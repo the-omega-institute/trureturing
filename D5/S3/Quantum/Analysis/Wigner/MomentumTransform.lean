@@ -9,11 +9,8 @@
 import D5.S3.Quantum.Analysis.Wigner.KernelPlancherel
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import OmegaBuild.Commands
 
 /-! # Center-coordinate differentiation of Schwartz kernels -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

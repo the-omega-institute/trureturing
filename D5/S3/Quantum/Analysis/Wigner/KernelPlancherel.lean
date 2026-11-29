@@ -10,11 +10,8 @@ import D5.S3.Quantum.Analysis.Wigner.IntegralKernelGram
 import D5.S3.Quantum.Analysis.Wigner.PacketMass
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.MeasureTheory.Group.Prod
-import OmegaBuild.Commands
 
 /-! # Partial Plancherel in the real Wigner quadratures -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

@@ -11,11 +11,8 @@ import D5.S3.Quantum.Analysis.Wigner.MomentumCommutator
 import D5.S3.Quantum.Analysis.Wigner.OscillatorEnergy
 import D5.S3.Quantum.Analysis.Wigner.PositionCommutator
 import D5.S3.Quantum.Analysis.Wigner.SmallQCSProfiles
-import OmegaBuild.Commands
 
 /-! # Hilbert–Schmidt commutator traces for the exact mixed states -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

@@ -14,12 +14,9 @@ import Mathlib.Data.Sym.Card
 import Mathlib.Data.Sym.Sym2.Card
 import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import Mathlib.MeasureTheory.Group.Prod
-import OmegaBuild.Commands
 import Mathlib.Tactic
 
 /-! # Absolute Wigner mass of a Gaussian packet sum -/
-
-compile_only_with_mathlib
 
 noncomputable section
 

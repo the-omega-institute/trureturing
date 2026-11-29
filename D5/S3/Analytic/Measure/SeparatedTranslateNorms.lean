@@ -13,11 +13,8 @@ public import Mathlib.MeasureTheory.Group.Integral
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.Order.IntermediateValue
-import OmegaBuild.Commands
 
 /-! # Norm estimates for separated translates -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

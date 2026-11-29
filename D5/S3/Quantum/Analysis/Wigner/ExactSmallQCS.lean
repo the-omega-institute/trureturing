@@ -8,15 +8,12 @@
 
 import D5.S3.Quantum.Analysis.Wigner.MixedQCSRatio
 import D5.S3.Quantum.Analysis.Wigner.QuadratureDomains
-import OmegaBuild.Commands
 
 /-! # Exact prescribed Wigner mass and the weak quadrature ratio
 
 The weak pairings use the full first domains of position multiplication and
 of the Fourier multiplier for Schrödinger momentum.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

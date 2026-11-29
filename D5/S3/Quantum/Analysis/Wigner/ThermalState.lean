@@ -11,11 +11,8 @@ import D5.S3.Quantum.Analysis.Wigner.GaussianPackets
 import D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
-import OmegaBuild.Commands
 
 /-! # Centered thermal Wigner profiles and positive trace-one realization -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

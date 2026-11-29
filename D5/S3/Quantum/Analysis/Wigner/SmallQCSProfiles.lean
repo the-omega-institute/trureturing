@@ -8,11 +8,8 @@
 
 import D5.S3.Quantum.Analysis.Wigner.PacketPureState
 import D5.S3.Quantum.Analysis.Wigner.ThermalState
-import OmegaBuild.Commands
 
 /-! # Exact mass in the Gaussian and packet mixture -/
-
-compile_only_with_mathlib
 
 noncomputable section
 

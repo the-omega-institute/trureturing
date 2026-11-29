@@ -9,11 +9,8 @@
 import D5.S3.Quantum.Analysis.Wigner.MixedState
 import D5.S3.Quantum.Analysis.Wigner.MomentumTransform
 import D5.S3.Quantum.Analysis.Wigner.SmallQCSProfiles
-import OmegaBuild.Commands
 
 /-! # Purity of the thermal-packet mixtures -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

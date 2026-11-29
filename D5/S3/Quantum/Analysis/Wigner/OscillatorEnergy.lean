@@ -10,11 +10,8 @@ import D5.S3.Quantum.Analysis.Wigner.MomentumCommutator
 import D5.S3.Quantum.Analysis.PhysicalHermiteTests
 import D5.S3.Quantum.Analysis.Hermite.PhysicalProductOrthonormality
 import Mathlib.Analysis.PSeries
-import OmegaBuild.Commands
 
 /-! # One-mode photon expectation for Schwartz position kernels -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

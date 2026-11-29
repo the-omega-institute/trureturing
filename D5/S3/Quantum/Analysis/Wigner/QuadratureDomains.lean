@@ -9,11 +9,8 @@
 import D5.S3.Quantum.Analysis.Wigner.PositionNonattainment
 import D5.S3.Quantum.Analysis.Wigner.MomentumCommutator
 import Mathlib.Analysis.Fourier.LpSpace
-import OmegaBuild.Commands
 
 /-! # The first momentum domain in the one-mode position representation -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

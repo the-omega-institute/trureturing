@@ -12,7 +12,6 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Group.Integral
-import OmegaBuild.Commands
 import Mathlib.Tactic
 
 /-! # Position-space Gaussian packets
@@ -23,8 +22,6 @@ is half of the Wigner function in Arnhem et al., arXiv:2610.10073v1, Eq. (6),
 and uses Lebesgue area measure in the real quadratures. The undisplaced packet
 is the vacuum wavefunction from Eq. (121) at squeezing parameter zero.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 
