@@ -14,7 +14,6 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.FiniteAbelian.Basic
 public import Mathlib.Topology.Instances.ZMod
 public import Mathlib.Topology.Algebra.Group.Basic
-public import Mathlib.Topology.Algebra.Ring.Basic
 public import Mathlib.Topology.Metrizable.Basic
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Topology.Homeomorph.Lemmas
@@ -151,10 +150,11 @@ private theorem pairing_single (v : ℕ →₀ ZMod 2) (n : ℕ) :
   exact Eq.symm
 
 private theorem continuous_pairing (v : ℕ →₀ ZMod 2) : Continuous (pairing v) := by
-  letI : ContinuousMul (ZMod 2) := ⟨continuous_of_discreteTopology⟩
   letI : ContinuousAdd (ZMod 2) := ⟨continuous_of_discreteTopology⟩
   change Continuous (fun y : ℕ → ZMod 2 => ∑ n ∈ v.support, v n * y n)
-  exact continuous_finsetSum _ fun n _ => continuous_const.mul (continuous_apply n)
+  exact continuous_finsetSum _ fun n _ =>
+    (continuous_of_discreteTopology : Continuous (fun a : ZMod 2 => v n * a)).comp
+      (continuous_apply n)
 
 def character (g : ActingGroup) (y : ℕ → ZMod 2) : ZMod 2 :=
   g.toAdd.2 + pairing g.toAdd.1 y
@@ -174,9 +174,13 @@ private theorem shear_involutive (g : ActingGroup) : Involutive (shear g) := by
   simp [shear, add_assoc, ZModModule.add_self]
 
 private theorem continuous_shear (g : ActingGroup) : Continuous (shear g) := by
-  letI : ContinuousAdd (ZMod 2) := ⟨continuous_of_discreteTopology⟩
-  exact continuous_fst.prodMk (continuous_snd.add
-    ((continuous_const.add (continuous_pairing g.toAdd.1)).comp continuous_fst))
+  have hc : Continuous (character g) :=
+    (continuous_of_discreteTopology : Continuous
+      (fun a : ZMod 2 => g.toAdd.2 + a)).comp (continuous_pairing g.toAdd.1)
+  exact continuous_fst.prodMk
+    ((continuous_of_discreteTopology : Continuous
+      (fun p : ZMod 2 × ZMod 2 => p.1 + p.2)).comp
+        (continuous_snd.prodMk (hc.comp continuous_fst)))
 
 /-- Every shear is an actual homeomorphism of the same compact space. -/
 def shearHomeomorph (g : ActingGroup) : PhaseSpace ≃ₜ PhaseSpace where
@@ -278,8 +282,7 @@ theorem faithful_infinite_image_vanishing :
   · intro x he
     have hb := congrArg Prod.snd he
     rw [flip_apply] at hb
-    have hbad : (1 : ZMod 2) = 0 := add_left_cancel (by simpa using hb)
-    exact one_ne_zero hbad
+    simpa using hb
   · intro c hc
     refine ⟨(-(1 / 2 : ℝ)) • c flipElement, ?_, ?_⟩
     · exact two_point_transfer action square_one flipElement orbit_cover c hc
