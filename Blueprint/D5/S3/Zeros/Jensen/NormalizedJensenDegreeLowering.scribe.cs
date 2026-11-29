@@ -453,9 +453,8 @@ internal sealed class NormalizedJensenDegreeLoweringDocument : IScribeDocumentDe
                     + "This is local existence with the derivative bound at the chosen center. A "
                     + "uniform neighborhood radius and global compatible analytic labels remain open.")),
                     Paragraph(Text(
-                    "These applications use standard pinned complex analytic, implicit-function, zero-count, "
-                    + "mean-value and set-cardinality results. They are bind-only with admission_basis none and "
-                    + "are recorded here as source-derived applications rather than new retained D5 declarations. "
+                    "These applications use results on complex analyticity, implicit functions, "
+                    + "zero counts, mean values and set cardinalities. "
                     + "The original core signed cofactor transport and original-node response sign "
                     + "remain open. The exterior auxiliary kernel conclusions above do not "
                     + "give original-node reality, all-height exclusion, RH or strict Robin beyond 5040."))),
