@@ -727,6 +727,7 @@ test('Lake seeds require opt-in by the current PR and exclude pinned and report 
 import json, sys
 from pathlib import Path
 Path("arguments").write_text(json.dumps(sys.argv[1:]))
+print(json.dumps({"requested": 0, "restored": 0}))
 `);
   env.GITHUB_WORKFLOW_REF = 'owner/repo/.github/workflows/ci-current.yml@refs/heads/dev';
   env.GITHUB_JOB = 'current';

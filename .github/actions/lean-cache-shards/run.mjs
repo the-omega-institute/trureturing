@@ -378,6 +378,7 @@ async function runCompilerDispatch() {
 }
 
 async function restorePublished(tool, env, kind) {
+  if (targetsFile && !(await readFile(targetsFile, 'utf8')).trim()) return;
   const args = ['-B', tool, 'restore'];
   if (kind) args.push('--kind', kind);
   if (process.env.INPUT_STAGED === 'true') args.push('--staged');
