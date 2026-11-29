@@ -80,8 +80,10 @@ private theorem stationary_card_le_on (H P : ℝ[X]) (b : ℝ) (s : Finset ℝ)
         taylor b H * (taylor b P).derivative).eval x = 0 := by
     intro x hx
     obtain ⟨y, hy, rfl⟩ := Finset.mem_map.mp hx
+    change ((taylor b H).derivative * taylor b P -
+      taylor b H * (taylor b P).derivative).eval (y - b) = 0
     simpa only [derivative_taylor, ← taylor_mul, ← map_sub, taylor_eval,
-      shift, Function.Embedding.coeFn_mk, sub_add_cancel] using hz y hy
+      sub_add_cancel] using hz y hy
   simpa using stationary_card_le (taylor b H) (taylor b P) (s.map shift)
     (by simpa using hH) hpositive hs' hz'
 
