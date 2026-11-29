@@ -10,10 +10,6 @@ $$\forall p,x\in\mathbb{R},\quad1<p,\quad0<x<1\quad\Rightarrow\quad\operatorname
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Hyperbolic/BariczBhayoVuorinenArcsinhTuran.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/baricz-bhayo-vuorinen-2015-arcsinh-turan` (proved) by `D5/S3/Analytic/Hyperbolic/BariczBhayoVuorinenArcsinhTuran.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"baricz-bhayo-vuorinen-2015-arcsinh-turan","declaration_gid":"D5/S3/Analytic/Hyperbolic/BariczBhayoVuorinenArcsinhTuran.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Á. Baricz, B. A. Bhayo and M. Vuorinen (2015). *Turán Type Inequalities for Generalized Inverse Trigonometric Functions*. DOI: [10.2298/FIL1502303B](https://doi.org/10.2298/FIL1502303B). URL: <https://real.mtak.hu/27183/1/Generalized%20inverse%20trigonometric%20functions.pdf>.

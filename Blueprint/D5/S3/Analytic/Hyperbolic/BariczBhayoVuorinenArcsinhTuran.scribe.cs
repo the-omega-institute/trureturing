@@ -21,10 +21,7 @@ internal sealed class BariczBhayoVuorinenArcsinhTuranDocument : IScribeDocumentD
                     Paragraph(Text("The result is the Turán inequality in Filomat Conjecture 2.4. For p>0, arcsinhₚ(x) is the integral of (1+tᵖ)^(−1/p) from 0 to x.")),
                     Paragraph(Text("The change of variables t=exp(s) gives a kernel on s≤log(x). Weighted arithmetic–geometric mean bounds the kernel's logarithm by an affine function of s minus binary entropy divided by p. Choosing the equality weight at the interpolated point yields a positive correction from strict convexity of the reciprocal parameter.")),
                     Paragraph(Text("Prékopa–Leindler bounds the geometric mean of the endpoint integrals by the integral of the penalized kernel. The penalty is strict on the half-line of integration, which has positive measure. At the midpoint of p−1 and p+1, squaring the resulting strict inequality gives the claimed formula."))),
-                DescribeRole.Theorem,
-                openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("baricz-bhayo-vuorinen-2015-arcsinh-turan"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 
     private static Formula Arcsinh(Formula p, Formula x) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id("arcsinh"))), [p, x]);
