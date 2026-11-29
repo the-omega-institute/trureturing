@@ -41,9 +41,9 @@ proof_shape: chart_injective: bind-only; escape_witness: none; consumers: Hermit
 proof_shape: hermitian_trace_one_chart_equiv: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.scal3_eq_spectral_ratio; frozen_dependencies: none
 proof_shape: hermitian_posdef_open: bind-only; escape_witness: none; consumers: HermitianDensityCoordinates.positive_chart_open, HermitianCubeDerivative.positive_open; frozen_dependencies: none
 proof_shape: positive_chart_open: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.immersion_normal_tangent, QuantumCubeRootScalarCurvatureMonotone.DN_orthogonal, QuantumCubeRootScalarCurvatureMonotone.DN_frame, QuantumCubeRootScalarCurvatureMonotone.christoffel_smooth, QuantumCubeRootScalarCurvatureMonotone.coordinate_ricci, QuantumCubeRootScalarCurvatureMonotone.chart_scalar_spectral; frozen_dependencies: none
-proof_shape: christoffel: bind-only; escape_witness: none; consumers: EuclideanHypersurfaceGauss.ricci, EuclideanHypersurfaceGauss.ricci_of_structure, QuantumCubeRootScalarCurvatureMonotone.Transport.christoffel_scale, QuantumCubeRootScalarCurvatureMonotone.Transport.christoffel_scale_eventually, QuantumCubeRootScalarCurvatureMonotone.Transport.ricci_scale, QuantumCubeRootScalarCurvatureMonotone.Transport.christoffel_congr_nhds, QuantumCubeRootScalarCurvatureMonotone.Transport.christoffel_eventually_congr, QuantumCubeRootScalarCurvatureMonotone.Transport.ricci_congr_nhds, QuantumCubeRootScalarCurvatureMonotone.christoffel_frame, QuantumCubeRootScalarCurvatureMonotone.christoffel_smooth, QuantumCubeRootScalarCurvatureMonotone.frame_structure, QuantumCubeRootScalarCurvatureMonotone.coordinate_ricci; frozen_dependencies: none
-proof_shape: ricci: bind-only; escape_witness: none; consumers: EuclideanHypersurfaceGauss.scalarCurvature, EuclideanHypersurfaceGauss.scalar_as_matrix_trace, EuclideanHypersurfaceGauss.coordinate_gauss_scalar_of_ricci, EuclideanHypersurfaceGauss.ricci_of_structure, QuantumCubeRootScalarCurvatureMonotone.Transport.ricci_scale, QuantumCubeRootScalarCurvatureMonotone.Transport.scalar_curvature_dilation, QuantumCubeRootScalarCurvatureMonotone.Transport.ricci_congr_nhds, QuantumCubeRootScalarCurvatureMonotone.Transport.scalarCurvature_congr_nhds, QuantumCubeRootScalarCurvatureMonotone.coordinate_ricci, QuantumCubeRootScalarCurvatureMonotone.ricci_matrix_gauss; frozen_dependencies: none
-proof_shape: scalarCurvature: bind-only; escape_witness: none; consumers: EuclideanHypersurfaceGauss.scalar_as_matrix_trace, EuclideanHypersurfaceGauss.coordinate_gauss_scalar_of_ricci, QuantumCubeRootScalarCurvatureMonotone.scal3, QuantumCubeRootScalarCurvatureMonotone.Transport.scalar_curvature_dilation, QuantumCubeRootScalarCurvatureMonotone.Transport.scalar_curvature_embedding_dilation_three, QuantumCubeRootScalarCurvatureMonotone.Transport.scalarCurvature_congr_nhds, QuantumCubeRootScalarCurvatureMonotone.coordinate_gauss_scalar, QuantumCubeRootScalarCurvatureMonotone.coordinate_shape_gauss, QuantumCubeRootScalarCurvatureMonotone.chart_scalar_spectral, QuantumCubeRootScalarCurvatureMonotone.scal3_eq_spectral_ratio; frozen_dependencies: none
+proof_shape: christoffel: bind-only; escape_witness: none; consumers: EuclideanHypersurfaceGauss.ricci, EuclideanHypersurfaceGauss.ricci_of_structure, QuantumCubeRootScalarCurvatureMonotone.Transport.christoffel_scale, QuantumCubeRootScalarCurvatureMonotone.Transport.christoffel_scale_eventually, QuantumCubeRootScalarCurvatureMonotone.Transport.ricci_scale, EuclideanHypersurfaceGauss.christoffel_congr_nhds, EuclideanHypersurfaceGauss.christoffel_eventually_congr, EuclideanHypersurfaceGauss.ricci_congr_nhds, QuantumCubeRootScalarCurvatureMonotone.christoffel_frame, QuantumCubeRootScalarCurvatureMonotone.christoffel_smooth, QuantumCubeRootScalarCurvatureMonotone.frame_structure, QuantumCubeRootScalarCurvatureMonotone.coordinate_ricci; frozen_dependencies: none
+proof_shape: ricci: bind-only; escape_witness: none; consumers: EuclideanHypersurfaceGauss.scalarCurvature, EuclideanHypersurfaceGauss.scalar_as_matrix_trace, EuclideanHypersurfaceGauss.coordinate_gauss_scalar_of_ricci, EuclideanHypersurfaceGauss.ricci_of_structure, QuantumCubeRootScalarCurvatureMonotone.Transport.ricci_scale, QuantumCubeRootScalarCurvatureMonotone.Transport.scalar_curvature_dilation, EuclideanHypersurfaceGauss.ricci_congr_nhds, EuclideanHypersurfaceGauss.scalarCurvature_congr_nhds, QuantumCubeRootScalarCurvatureMonotone.coordinate_ricci, QuantumCubeRootScalarCurvatureMonotone.ricci_matrix_gauss; frozen_dependencies: none
+proof_shape: scalarCurvature: bind-only; escape_witness: none; consumers: EuclideanHypersurfaceGauss.scalar_as_matrix_trace, EuclideanHypersurfaceGauss.coordinate_gauss_scalar_of_ricci, QuantumCubeRootScalarCurvatureMonotone.scal3, QuantumCubeRootScalarCurvatureMonotone.Transport.scalar_curvature_dilation, QuantumCubeRootScalarCurvatureMonotone.Transport.scalar_curvature_embedding_dilation_three, EuclideanHypersurfaceGauss.scalarCurvature_congr_nhds, QuantumCubeRootScalarCurvatureMonotone.coordinate_gauss_scalar, QuantumCubeRootScalarCurvatureMonotone.coordinate_shape_gauss, QuantumCubeRootScalarCurvatureMonotone.chart_scalar_spectral, QuantumCubeRootScalarCurvatureMonotone.scal3_eq_spectral_ratio; frozen_dependencies: none
 proof_shape: scalar_as_matrix_trace: bind-only; escape_witness: none; consumers: EuclideanHypersurfaceGauss.coordinate_gauss_scalar_of_ricci; frozen_dependencies: none
 proof_shape: coordinate_gauss_scalar_of_ricci: bind-only; escape_witness: none; consumers: QuantumCubeRootScalarCurvatureMonotone.coordinate_gauss_scalar; frozen_dependencies: none
 proof_shape: structureRHS: bind-only; escape_witness: none; consumers: EuclideanHypersurfaceGauss.structure_partial, EuclideanHypersurfaceGauss.dual_first_partial, EuclideanHypersurfaceGauss.dual_second_partial, EuclideanHypersurfaceGauss.ricci_of_structure, QuantumCubeRootScalarCurvatureMonotone.frame_structure, QuantumCubeRootScalarCurvatureMonotone.coordinate_ricci; frozen_dependencies: none
@@ -437,6 +437,33 @@ section
 set_option backward.isDefEq.respectTransparency false
 open Matrix
 
+private lemma christoffel_congr_nhds {m : ℕ} (g h : (Fin m → ℝ) → (Matrix (Fin m) (Fin m) ℝ)) (x : (Fin m → ℝ)) (heq : g =ᶠ[𝓝 x] h)
+    (k i j : Fin m) : christoffel g x k i j = christoffel h x k i j := by
+  have hd (a b : Fin m) : fderiv ℝ (fun t => g t a b) x = fderiv ℝ (fun t => h t a b) x := by
+    have hh : (fun t => g t a b) =ᶠ[𝓝 x] (fun t => h t a b) := heq.mono (fun _ hz => congrArg (fun A : (Matrix (Fin m) (Fin m) ℝ) => A a b) hz)
+    exact hh.fderiv_eq
+  unfold christoffel
+  rw [heq.eq_of_nhds]
+  simp_rw [hd]
+private lemma christoffel_eventually_congr {m : ℕ} (g h : (Fin m → ℝ) → (Matrix (Fin m) (Fin m) ℝ)) (x : (Fin m → ℝ)) (heq : g =ᶠ[𝓝 x] h)
+    (k i j : Fin m) :
+    (fun t => christoffel g t k i j) =ᶠ[𝓝 x] (fun t => christoffel h t k i j) := by
+  filter_upwards [heq.eventuallyEq_nhds] with t ht
+  exact christoffel_congr_nhds g h t ht k i j
+private lemma ricci_congr_nhds {m : ℕ} (g h : (Fin m → ℝ) → (Matrix (Fin m) (Fin m) ℝ)) (x : (Fin m → ℝ)) (heq : g =ᶠ[𝓝 x] h)
+    (i j : Fin m) : ricci g x i j = ricci h x i j := by
+  have hd (a b c : Fin m) :
+      fderiv ℝ (fun t => christoffel g t a b c) x = fderiv ℝ (fun t => christoffel h t a b c) x :=
+    (christoffel_eventually_congr g h x heq a b c).fderiv_eq
+  unfold ricci
+  simp_rw [hd,christoffel_congr_nhds g h x heq]
+/-- Coordinate scalar curvature at a point depends only on the metric near that point. -/
+theorem scalarCurvature_congr_nhds {m : ℕ} (g h : (Fin m → ℝ) → (Matrix (Fin m) (Fin m) ℝ)) (x : (Fin m → ℝ)) (heq : g =ᶠ[𝓝 x] h) :
+    scalarCurvature g x = scalarCurvature h x := by
+  unfold scalarCurvature
+  rw [heq.eq_of_nhds]
+  simp_rw [ricci_congr_nhds g h x heq]
+
 private lemma scalar_as_matrix_trace {m : ℕ} (g : (Fin m → ℝ) → Matrix (Fin m) (Fin m) ℝ)
     (x : Fin m → ℝ) : scalarCurvature g x = ((g x)⁻¹ᵀ * (Matrix.of (fun i j => ricci g x i j))).trace := by
   change (∑ i, ∑ j, (g x)⁻¹ i j * ricci g x i j) =
@@ -641,7 +668,8 @@ noncomputable def cubeDerivative {n : ℕ} (Y : (selfAdjoint.submodule ℝ (Matr
       (LinearMap.mul ℝ (A := (Matrix (Fin n) (Fin n) ℂ))).flip (Y.val^2))).comp
     (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ)).subtype
 
-private lemma cubeDerivative_val {n : ℕ} (Y V : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) :
+/-- Matrix entries of the real Hermitian differential of cubing. -/
+lemma cubeDerivative_val {n : ℕ} (Y V : (selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℂ))) :
     (cubeDerivative Y V).val = Y.val^2*V.val + Y.val*V.val*Y.val + V.val*Y.val^2 := by
   change ((selfAdjointPartL ℝ (Matrix (Fin n) (Fin n) ℂ))
     (Y.val^2*V.val + Y.val*(V.val*Y.val) + V.val*Y.val^2)).val = _
