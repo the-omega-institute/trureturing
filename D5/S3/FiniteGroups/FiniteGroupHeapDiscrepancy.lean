@@ -1,16 +1,17 @@
-/- GID: D5/S3/Quantum/AURICOmega/FiniteGroupHeapDiscrepancy
+/- GID: D5/S3/FiniteGroups/FiniteGroupHeapDiscrepancy
    generality: G
-   mirror-B: D5/B/S3/Quantum/AURICOmega/FiniteGroupHeapDiscrepancy
+   mirror-B: D5/B/S3/FiniteGroups/FiniteGroupHeapDiscrepancy
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: Bound the heap discrepancy of finite groups with different involution counts. -/
+   digest: Bound finite group heap discrepancy by the involution-count gap and the quarter bound. -/
 
 module
 
 import OmegaBuild.Commands
 public import Mathlib.Algebra.Group.Basic
 public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Nat.Dist
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Units.Equiv
@@ -20,13 +21,15 @@ import Mathlib.Data.Fintype.BigOperators
 /-!
 A bijection between finite groups with different numbers of nonidentity involutions
 disagrees with the heap operation on at least one quarter of all ordered triples.
+For any bijection the number of disagreements is at least half the involution-count
+gap times the square of the common group order.
 -/
 
 compile_only_with_mathlib
 
 public section
 
-namespace D5.S3.Quantum.AURICOmega.FiniteGroupHeapDiscrepancy
+namespace D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy
 
 open Finset
 open scoped BigOperators
@@ -114,27 +117,44 @@ private theorem leftRow_majority_involution [Fintype G] (p : G ≃ H) {h : G} {d
   apply leftRow_injective p y
   simpa only [leftRow, one_mul, mul_inv_cancel] using hy.trans hd1
 
-private theorem exists_leftRow_without_majority [Fintype G] [Fintype H] (p : G ≃ H)
-    (hcard : nonidentityInvolutionCount H < nonidentityInvolutionCount G) :
-    ∃ h : {h : G // h ≠ 1 ∧ h * h = 1},
-      ∀ d : H, 2 * count (fun y => leftRow p h.val y = d) ≤ Fintype.card G := by
+private def leftRowWithoutMajority [Fintype G] (p : G ≃ H) (h : G) : Prop :=
+  ∀ d : H, 2 * count (fun y => leftRow p h y = d) ≤ Fintype.card G
+
+private noncomputable def involutionsWithoutMajority [Fintype G] (p : G ≃ H) : Finset G := by
   classical
-  by_contra! hmajority
+  exact (satisfying fun h : G => h ≠ 1 ∧ h * h = 1).filter (leftRowWithoutMajority p)
+
+private theorem involution_excess_le_card_without_majority [Fintype G] [Fintype H]
+    (p : G ≃ H) :
+    nonidentityInvolutionCount G - nonidentityInvolutionCount H ≤
+      (involutionsWithoutMajority p).card := by
+  classical
+  let source := satisfying fun h : G => h ≠ 1 ∧ h * h = 1
+  let target := satisfying fun d : H => d ≠ 1 ∧ d * d = 1
+  let withMajority := source.filter (fun h => ¬ leftRowWithoutMajority p h)
+  have hmajority (h : ↥withMajority) :
+      ∃ d : H, Fintype.card G < 2 * count (fun y => leftRow p h.val y = d) := by
+    have hn : ¬ leftRowWithoutMajority p h.val := (mem_filter.mp h.property).2
+    simpa only [leftRowWithoutMajority, not_forall, not_le] using hn
   choose d hd using hmajority
   -- Two rows with the same majority value would share that value at some input.
-  let f (h : {h : G // h ≠ 1 ∧ h * h = 1}) : {d : H // d ≠ 1 ∧ d * d = 1} :=
-    ⟨d h, leftRow_majority_involution p h.property.1 h.property.2 (hd h)⟩
+  let f (h : ↥withMajority) : ↥target := ⟨d h, by
+    have hh : h.val ≠ 1 ∧ h.val * h.val = 1 := by
+      simpa only [source, satisfying, mem_filter, mem_univ, true_and] using
+        (mem_filter.mp h.property).1
+    simpa only [target, satisfying, mem_filter, mem_univ, true_and] using
+      leftRow_majority_involution p hh.1 hh.2 (hd h)⟩
   have hf : Function.Injective f := by
     intro h k heq
     have hdk : d h = d k := congrArg Subtype.val heq
     obtain ⟨y, hy, hk⟩ := exists_common_of_majority (hd h) (hd k)
     exact Subtype.ext (leftRow_injective p y (hy.trans (hdk.trans hk.symm)))
-  have hle := Fintype.card_le_of_injective f hf
-  rw [Fintype.card_of_subtype (satisfying fun h : G => h ≠ 1 ∧ h * h = 1)
-      (by simp [satisfying]),
-    Fintype.card_of_subtype (satisfying fun d : H => d ≠ 1 ∧ d * d = 1)
-      (by simp [satisfying])] at hle
-  exact (Nat.not_lt_of_ge hle) hcard
+  have hle : withMajority.card ≤ nonidentityInvolutionCount H :=
+    Finset.card_le_card_of_injective hf
+  have hpartition : (involutionsWithoutMajority p).card + withMajority.card =
+      nonidentityInvolutionCount G :=
+    card_filter_add_card_filter_not (s := source) (leftRowWithoutMajority p)
+  omega
 
 private theorem leftRow_eq_iff_rightRow_eq (p : G ≃ H) (h y g : G) :
     leftRow p h y = leftRow p h (y * g) ↔ rightRow p g y = rightRow p g (h * y) := by
@@ -142,47 +162,67 @@ private theorem leftRow_eq_iff_rightRow_eq (p : G ≃ H) (h y g : G) :
   rw [eq_mul_inv_iff_mul_eq, mul_assoc]
   exact eq_comm.trans ((inv_mul_eq_iff_eq_mul (a := p (h * y))).symm.trans eq_comm)
 
-private def heapCoordinates : (G × G × G) ≃ (G × G × G) where
+private def heapRightCoordinates : (G × G × G) ≃ (G × G × G) where
   toFun t := (t.2.1, t.2.2, t.2.2 * t.1)
   invFun t := (t.2.1⁻¹ * t.2.2, t.1, t.2.1)
   left_inv t := by simp
   right_inv t := by simp
 
-private theorem heapDiscrepancyCount_eq_sum [Fintype G] (p : G ≃ H) :
+private theorem heapDiscrepancyCount_eq_sum_rightRows [Fintype G] (p : G ≃ H) :
     heapDiscrepancyCount p =
       ∑ g : G, count (fun t : G × G => rightRow p g t.1 ≠ rightRow p g t.2) := by
   -- Write the original third coordinate as y * g.
   rw [← count_prod (fun g (t : G × G) => rightRow p g t.1 ≠ rightRow p g t.2)]
-  refine (count_congr heapCoordinates (P := fun t : G × G × G =>
+  refine (count_congr heapRightCoordinates (P := fun t : G × G × G =>
     rightRow p t.1 t.2.1 ≠ rightRow p t.1 t.2.2) ?_).symm
   rintro ⟨g, x, y⟩
   change rightRow p g x ≠ rightRow p g y ↔
     p (x * y⁻¹ * (y * g)) ≠ p x * (p y)⁻¹ * p (y * g)
   simp only [rightRow, ne_eq, mul_assoc, inv_mul_cancel_left, inv_mul_eq_iff_eq_mul]
 
-private theorem le_twice_row_disagreements [Fintype G] (p : G ≃ H) (h : G)
-    (hmajority : ∀ d : H, 2 * count (fun y => leftRow p h y = d) ≤ Fintype.card G) :
-    Fintype.card G * Fintype.card G ≤
-      2 * ∑ g : G, count (fun y => rightRow p g y ≠ rightRow p g (h * y)) := by
-  -- Reindex (g, y) by (y, y * g) and count disagreements with the left row at y.
-  have hreindex :
-      (∑ g : G, count (fun y => rightRow p g y ≠ rightRow p g (h * y))) =
-        ∑ y : G, count (fun z => leftRow p h z ≠ leftRow p h y) := by
-    rw [← count_prod (fun g y => rightRow p g y ≠ rightRow p g (h * y))]
-    trans count (fun t : G × G => leftRow p h t.2 ≠ leftRow p h t.1)
-    · refine count_congr ((Equiv.prodComm G G).trans
-        (Equiv.prodCongrRight fun y => Equiv.mulLeft y)) ?_
-      rintro ⟨g, y⟩
-      exact (leftRow_eq_iff_rightRow_eq p h y g).not.symm.trans ne_comm
-    · exact count_prod (fun y z => leftRow p h z ≠ leftRow p h y)
-  rw [hreindex, Finset.mul_sum]
+private noncomputable def leftRowDisagreementCount [Fintype G] (p : G ≃ H) (h : G) : ℕ :=
+  count (fun t : G × G => leftRow p h t.2 ≠ leftRow p h t.1)
+
+private def heapLeftCoordinates : (G × G × G) ≃ (G × G × G) where
+  toFun t := (t.1 * t.2.1, t.2.1, t.2.2)
+  invFun t := (t.1 * t.2.1⁻¹, t.2.1, t.2.2)
+  left_inv t := by simp
+  right_inv t := by simp
+
+private theorem heapDiscrepancyCount_eq_sum_leftRows [Fintype G] (p : G ≃ H) :
+    heapDiscrepancyCount p = ∑ h : G, leftRowDisagreementCount p h := by
+  -- The coordinate h indexes the disjoint slices (h * y, y, z).
+  simp only [leftRowDisagreementCount]
+  rw [← count_prod (fun h (t : G × G) => leftRow p h t.2 ≠ leftRow p h t.1)]
+  refine (count_congr heapLeftCoordinates (P := fun t : G × G × G =>
+    leftRow p t.1 t.2.2 ≠ leftRow p t.1 t.2.1) ?_).symm
+  rintro ⟨h, y, z⟩
+  change leftRow p h z ≠ leftRow p h y ↔
+    p (h * y * y⁻¹ * z) ≠ p (h * y) * (p y)⁻¹ * p z
+  simp only [leftRow, mul_inv_cancel_right, ne_eq, mul_inv_eq_iff_eq_mul]
+
+private theorem leftRowDisagreementCount_eq_sum_rightRows [Fintype G] (p : G ≃ H) (h : G) :
+    leftRowDisagreementCount p h =
+      ∑ g : G, count (fun y => rightRow p g y ≠ rightRow p g (h * y)) := by
+  -- Reindex (g, y) by (y, y * g).
+  rw [← count_prod (fun g y => rightRow p g y ≠ rightRow p g (h * y))]
+  refine (count_congr ((Equiv.prodComm G G).trans (Equiv.prodCongrRight fun y => Equiv.mulLeft y))
+    (P := fun t => rightRow p t.1 t.2 ≠ rightRow p t.1 (h * t.2)) ?_).symm
+  rintro ⟨g, y⟩
+  exact (leftRow_eq_iff_rightRow_eq p h y g).not.symm.trans ne_comm
+
+private theorem le_twice_leftRowDisagreementCount [Fintype G] (p : G ≃ H) (h : G)
+    (hnoMajority : leftRowWithoutMajority p h) :
+    Fintype.card G * Fintype.card G ≤ 2 * leftRowDisagreementCount p h := by
+  rw [leftRowDisagreementCount, count_prod (fun y z => leftRow p h z ≠ leftRow p h y),
+    Finset.mul_sum]
   calc
     Fintype.card G * Fintype.card G = ∑ _ : G, Fintype.card G := by simp
     _ ≤ ∑ y : G, 2 * count (fun z => leftRow p h z ≠ leftRow p h y) := by
       apply Finset.sum_le_sum
       intro y _
       have hsum := count_not (fun z => leftRow p h z = leftRow p h y)
-      have hbound := hmajority (leftRow p h y)
+      have hbound := hnoMajority (leftRow p h y)
       simp only [ne_eq]
       omega
 
@@ -215,14 +255,20 @@ private theorem mul_row_disagreements_le [Fintype G] (p : G ≃ H) (h g : G) :
 private theorem heap_discrepancy_quarter_of_involution_count_lt [Fintype G] [Fintype H] (p : G ≃ H)
     (hcard : nonidentityInvolutionCount H < nonidentityInvolutionCount G) :
     Fintype.card G ^ 3 ≤ 4 * heapDiscrepancyCount p := by
-  obtain ⟨h, hmajority⟩ := exists_leftRow_without_majority p hcard
+  classical
+  have hexcess := involution_excess_le_card_without_majority p
+  obtain ⟨h, hh⟩ : (involutionsWithoutMajority p).Nonempty := card_pos.mp (by omega)
+  have hnoMajority : leftRowWithoutMajority p h := (mem_filter.mp hh).2
   let n := Fintype.card G
-  let s := ∑ g : G, count (fun y => rightRow p g y ≠ rightRow p g (h.val * y))
-  have hlower : n * n ≤ 2 * s := le_twice_row_disagreements p h.val hmajority
+  let s := ∑ g : G, count (fun y => rightRow p g y ≠ rightRow p g (h * y))
+  have hlower : n * n ≤ 2 * s := by
+    dsimp only [s]
+    rw [← leftRowDisagreementCount_eq_sum_rightRows]
+    exact le_twice_leftRowDisagreementCount p h hnoMajority
   have hupper : n * s ≤ 2 * heapDiscrepancyCount p := by
     dsimp only [s, n]
-    rw [heapDiscrepancyCount_eq_sum, Finset.mul_sum, Finset.mul_sum]
-    exact Finset.sum_le_sum fun g _ => mul_row_disagreements_le p h.val g
+    rw [heapDiscrepancyCount_eq_sum_rightRows, Finset.mul_sum, Finset.mul_sum]
+    exact Finset.sum_le_sum fun g _ => mul_row_disagreements_le p h g
   change n ^ 3 ≤ 4 * heapDiscrepancyCount p
   calc
     n ^ 3 = n * (n * n) := by rw [pow_succ', pow_succ', pow_one]
@@ -255,4 +301,32 @@ theorem heap_discrepancy_quarter [Fintype G] [Fintype H] (p : G ≃ H)
     exact heap_discrepancy_quarter_of_involution_count_lt p.symm hlt
   · exact heap_discrepancy_quarter_of_involution_count_lt p hgt
 
-end D5.S3.Quantum.AURICOmega.FiniteGroupHeapDiscrepancy
+private theorem heap_discrepancy_of_involution_excess [Fintype G] [Fintype H] (p : G ≃ H) :
+    (nonidentityInvolutionCount G - nonidentityInvolutionCount H) * Fintype.card G ^ 2 ≤
+      2 * heapDiscrepancyCount p := by
+  classical
+  let rows := involutionsWithoutMajority p
+  calc
+    _ ≤ rows.card * Fintype.card G ^ 2 :=
+      Nat.mul_le_mul_right _ (involution_excess_le_card_without_majority p)
+    _ = ∑ _h ∈ rows, Fintype.card G ^ 2 := by simp
+    _ ≤ ∑ h ∈ rows, 2 * leftRowDisagreementCount p h := by
+      apply Finset.sum_le_sum
+      intro h hh
+      have hnoMajority : leftRowWithoutMajority p h := (mem_filter.mp hh).2
+      simpa only [pow_two] using le_twice_leftRowDisagreementCount p h hnoMajority
+    _ ≤ ∑ h : G, 2 * leftRowDisagreementCount p h :=
+      Finset.sum_le_sum_of_subset (subset_univ _)
+    _ = _ := by rw [heapDiscrepancyCount_eq_sum_leftRows, Finset.mul_sum]
+
+/-- Twice the heap discrepancy bounds the involution-count gap times the squared group order. -/
+theorem heap_discrepancy_involution_gap [Fintype G] [Fintype H] (p : G ≃ H) :
+    Nat.dist (nonidentityInvolutionCount G) (nonidentityInvolutionCount H) *
+      Fintype.card G ^ 2 ≤ 2 * heapDiscrepancyCount p := by
+  rcases le_total (nonidentityInvolutionCount G) (nonidentityInvolutionCount H) with hle | hge
+  · rw [Nat.dist_eq_sub_of_le hle, Fintype.card_congr p, heapDiscrepancyCount_symm p]
+    exact heap_discrepancy_of_involution_excess p.symm
+  · rw [Nat.dist_eq_sub_of_le_right hge]
+    exact heap_discrepancy_of_involution_excess p
+
+end D5.S3.FiniteGroups.FiniteGroupHeapDiscrepancy
