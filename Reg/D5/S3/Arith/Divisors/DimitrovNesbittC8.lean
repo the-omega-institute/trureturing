@@ -1,8 +1,8 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Arith.Divisors.DimitrovNesbittC8
-import Reg.Support.DependentFamily
+import Reg.Support.SingleDependentReadout
 
-/-! Source binding for the original C8 numerator coefficient. -/
+/-! Source bindings for C8 and the normalized Nesbitt inequality. -/
 
 namespace Reg.D5.S3.Arith.Divisors.DimitrovNesbittC8
 
@@ -88,6 +88,73 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
       path := #[] }
     coordinates := #[]
     readouts := #[{ path := #["body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "arg", "fn", "arg", "arg", "fn", "arg"], stateBinder := 0, functionOperand := false, stateOperand := none, booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
+/-- The linear occurrence of the lower ratio threshold in the numerator. -/
+abbrev ratioSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
+
+def ratioActual : Realization ratioSignature :=
+  realize ratioSignature (fun _ _ r => r) (fun e => nomatch e)
+
+def ratioRejected : Realization ratioSignature :=
+  realize ratioSignature (fun _ _ _ => 100) (fun e => nomatch e)
+
+def ratioArena : Arena where
+  signature := ratioSignature
+  Law R := ∀ {x y r : ℝ}, 1 ≤ r → r ≤ x → r ≤ y →
+    (4 * r ^ 2 + R.readout () () r + 1) / (2 * (r ^ 2 + r)) ≤
+      1 / (x + y) + x / (1 + y) + y / (1 + x)
+
+private theorem ratio_rejected_law : ¬ ratioArena.Law ratioRejected := by
+  intro h
+  have hbad := h (x := 1) (y := 1) (r := 1) (by norm_num) (by norm_num) (by norm_num)
+  norm_num [ratioRejected, realize] at hbad
+
+def ratioRegistration : Registration ratioArena (type_of% @normalized_nesbitt_ratio_inequality) where
+  actual := ratioActual
+  bridge := Iff.rfl
+  variation := ⟨@normalized_nesbitt_ratio_inequality, ratioRejected, ratio_rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    ratioArena.Law ratioActual ratioRejected ratio_rejected_law
+  dependence := by
+    intro i
+    refine ⟨(), (1 : ℝ), (2 : ℝ), ?_⟩
+    change (1 : ℝ) ≠ 2
+    norm_num
+
+def ratioAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@normalized_nesbitt_ratio_inequality) (Realization ratioSignature) Unit Unit where
+  unitName := `D5.S3.Arith.Divisors.DimitrovNesbittC8.normalized_nesbitt_ratio_inequality.audit
+  realizationName := `Reg.D5.S3.Arith.Divisors.DimitrovNesbittC8.ratioRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨ratioArena⟩
+  objectArena := .source ⟨ratioArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source ratioArena ⟨ratioRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize ratioSignature (fun _ _ r => r) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Arith.Divisors.DimitrovNesbittC8
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body",
+        "fn", "arg", "fn", "arg", "fn", "arg", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

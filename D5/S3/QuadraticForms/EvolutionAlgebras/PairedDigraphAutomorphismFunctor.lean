@@ -266,7 +266,7 @@ private theorem sum_delta (a : H → K) :
     simp [delta, Pi.single_eq_of_ne hij.symm]
   · simp
 
-private def constantPoints : ((H → K) →ₐ[K] S) ≃ Idempotents H S where
+def constantPoints : ((H → K) →ₐ[K] S) ≃ Idempotents H S where
   toFun f := ⟨fun i ↦ f (delta K i),
     (CompleteOrthogonalIdempotents.single (fun _ : H ↦ K)).map f.toRingHom⟩
   invFun := sumAlgHom
@@ -398,7 +398,7 @@ section ProductPoints
 variable {K H S : Type*} [CommRing K] [Fintype H] [DecidableEq H]
   [CommRing S] [Algebra K S] {n : ℕ} [NeZero n]
 
-private def factorPoints :
+def factorPoints :
     ((AdjoinRoot (powPoly K n) ⊗[K] (H → K)) →ₐ[K] S) ≃
       rootsOfUnity n S × Idempotents H S where
   toFun f := (rootPoints (f.comp Algebra.TensorProduct.includeLeft),
