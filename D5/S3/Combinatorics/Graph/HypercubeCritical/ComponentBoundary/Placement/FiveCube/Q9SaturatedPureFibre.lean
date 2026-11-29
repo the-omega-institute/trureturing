@@ -176,4 +176,43 @@ theorem chosen_card_le_of_total_seventeen (S : Finset (Q 9)) (b : Bool)
   rw [hsumE] at hparts
   omega
 
+open Classical in
+/-- A five-axis parity bank with fourteen points leaves two holes. Every point
+of the opposite bank therefore contributes at least three free edges. -/
+theorem three_mul_opposite_card_le_of_chosen_fourteen
+    (S : Finset (Q 9)) (b : Bool) (z : Q 9) (e : Fin 5 ↪ Fin 9) :
+    let A := univ.map e
+    let L := parityBank S A z b
+    let R := parityBank S A z (!b)
+    L.card = 14 → 3 * R.card ≤ (freeEdges S L A).card := by
+  intro A L R h14
+  let F := parityBank univ A z b
+  have hLF : L ⊆ F := by
+    intro x hx
+    obtain ⟨_, hf, hb⟩ := mem_parityBank.mp hx
+    exact mem_parityBank.mpr ⟨mem_univ _, hf, hb⟩
+  have hholes : (F \ L).card = 2 := by
+    rw [card_sdiff_of_subset hLF, show F.card = 16 from five_axis_parity_fibre_card e z b, h14]
+  have hlower (x : Q 9) (hx : x ∈ R) :
+      3 ≤ (A.filter (fun i => flip x i ∈ S)).card := by
+    obtain ⟨_, hxF, hxb⟩ := mem_parityBank.mp hx
+    have hmiss : (A.filter (fun i => flip x i ∉ S)).card ≤ (F \ L).card := by
+      apply card_le_card_of_injOn (flip x)
+      · intro i hi
+        obtain ⟨hiA, hiS⟩ := mem_filter.mp hi
+        exact mem_sdiff.mpr ⟨mem_parityBank.mpr ⟨mem_univ _,
+          fun l hl => (flip_same_fibre hiA l hl).trans (hxF l hl),
+          by rw [parity_flip, hxb, Bool.not_not]⟩, fun h => hiS (mem_parityBank.mp h).1⟩
+      · exact (flip_injective x).injOn
+    have h := card_filter_add_card_filter_not (s := A) (fun i => flip x i ∈ S)
+    rw [hholes] at hmiss
+    rw [show A.card = 5 by simp [A]] at h
+    omega
+  rw [freeEdges_card_flip S S A z b]
+  calc
+    3 * R.card = ∑ _x ∈ R, (3 : ℕ) := by simp [Nat.mul_comm]
+    _ ≤ ∑ x ∈ R, (A.filter (fun i => flip x i ∈ S)).card := sum_le_sum hlower
+    _ = (freeEdges S R A).card := by
+      simp only [freeEdges, card_eq_sum_ones, sum_filter, product_eq_sprod, sum_product]
+
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SaturatedPureFibre

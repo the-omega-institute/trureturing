@@ -69,7 +69,7 @@ open Classical in
 open scoped BigOperators in
 /-- Five pure fibres are impossible in the 258-vertex triangle-complement
 geometry. Reversed incidences also exclude six pure fibres, and the seven-pure
-case has nine mixed fibres, at most one large exposure, and no disjoint pair of opposite pure edges. -/
+case has nine mixed fibres, at most one large exposure, and no opposite pure edge. -/
 theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
     (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
     (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
@@ -102,13 +102,9 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
         (∀ p ∈ P, ¬ ∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P)) ∧
       P.card ≠ 6 ∧
       (P.card = 7 → M.card = 9 ∧ largeExposure.card ≤ 1 ∧
-        ∀ (p r : Q 4) (i l : Fin 4),
+        ∀ (p : Q 4) (i : Fin 4),
           p ∈ P → BalancedCriticalSpectrum.flip p i ∈ P →
-          r ∈ P → BalancedCriticalSpectrum.flip r l ∈ P →
-          (bank C p).Nonempty → (bank D (BalancedCriticalSpectrum.flip p i)).Nonempty →
-          (bank C r).Nonempty → (bank D (BalancedCriticalSpectrum.flip r l)).Nonempty →
-          Disjoint ({p, BalancedCriticalSpectrum.flip p i} : Finset (Q 4))
-            {r, BalancedCriticalSpectrum.flip r l} → False) := by
+          (bank C p).Nonempty → (bank D (BalancedCriticalSpectrum.flip p i)).Nonempty → False) := by
   intro bank M P largeExposure A occ edges deficit loss
   let project (x : Q 9) : Q 4 := fun i => x (g i)
   let lift (p : Q 4) (l : Fin 9) : Bool :=
@@ -895,42 +891,14 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
         hproj hsep hinside hc hd (fun x hx => regular_directions C hrC hx)
         (fun x hx => regular_directions D hrD hx)
         hdis hpure htotal hmoccOne hoccupancy hbudget hline hboundary hstrong
-    have horbits (hpure : P.card = 7) (hm9 : M.card = 9) :
-        ∀ (p r : Q 4) (i l : Fin 4),
-          p ∈ P → BalancedCriticalSpectrum.flip p i ∈ P →
-          r ∈ P → BalancedCriticalSpectrum.flip r l ∈ P →
-          (bank C p).Nonempty → (bank D (BalancedCriticalSpectrum.flip p i)).Nonempty →
-          (bank C r).Nonempty → (bank D (BalancedCriticalSpectrum.flip r l)).Nonempty →
-          Disjoint ({p, BalancedCriticalSpectrum.flip p i} : Finset (Q 4))
-            {r, BalancedCriticalSpectrum.flip r l} → False := by
-      have hdefSum : (∑ p ∈ M, (6 - occ p)) = deficit := by
-        rw [Finset.sum_tsub_distrib _ hmoccOne]
-        simp [deficit, Nat.mul_comm]
-      obtain ⟨_, _, _, _, _, htotalCapacity⟩ :=
-        Q9SixPureEndpointSupply.incoming_bounds b e g hcover lift hproj hsep hinside hc hd
-          (fun x hx => regular_directions C hrC hx) (fun x hx => regular_directions D hrD hx)
-          deficit hdis hdefSum hmoccOne
-          (fun z => Q9SmallMixedSupply.small_mixed_transverseDegree_le e g hcover z b
-            hsep hinside (fun x hx => regular_directions C hrC hx)
-            (fun x hx => regular_directions D hrD hx))
-      have hcapacity := htotalCapacity (hspace (by omega))
-      rw [hsize, hpure, hm9] at hcapacity
-      have hd2 : 2 ≤ deficit := by omega
-      have hmixedOcc := Nat.sub_add_cancel hmocc
-      change deficit + (∑ p ∈ M, occ p) = 6 * M.card at hmixedOcc
-      have hpureOcc : 75 + deficit ≤ ∑ p ∈ P, occ p := by omega
-      exact Q9PurePairInvariance.seven_pure_no_disjoint_opposite_edges b e g lift hout
-        hj hk hjk hmissing hCD deficit hd2 hpure hm9 hdis hpureOcc
-        (fun S p => by rw [← hbank, hproj])
-        (fun S p i => by rw [← hbank, hflip])
     refine ⟨hsix, ?_, fun hp => by
       have hm9 := hseven hp
-      have hlarge := Q9SevenPureSaturationConsumer.seven_pure_large_exposure_card_le_one
-        b e g hcover lift hproj hsep hinside hc hd
+      obtain ⟨hlarge, hedge⟩ := Q9SevenPureSaturationConsumer.seven_pure_restrictions
+        b e g hcover hj hk hmissing lift hproj hsep hinside hc hd
         (fun x hx => regular_directions C hrC hx) (fun x hx => regular_directions D hrD hx)
         hsize hdis hp hm9 htotal hmoccOne hoccupancy hbudget hline hboundary hlargeSubset
         hstrong (fun p h => (hlargeBounds p h).1) hslots hCD hnCD hnDC hbankUnion hsumOcc hdir
-      exact ⟨hm9, hlarge, horbits hp hm9⟩⟩
+      exact ⟨hm9, hlarge, hedge⟩⟩
     intro hpure
     obtain ⟨hm10, hweighted, _, hno⟩ := hsix hpure
     have hdefSum : (∑ p ∈ M, (6 - occ p)) = deficit := by
