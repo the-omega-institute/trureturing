@@ -1,14 +1,10 @@
-module
-
-public import LeanInformationAuditInterface.Contract.Registration
-public import D5.S3.Zeros.Hecke.MonodromyHomKernel
-public import Reg.Support.UniverseSingleReadout
-public import Mathlib.Algebra.Field.ULift
-public import Mathlib.Algebra.Module.PUnit
+import LeanInformationAuditInterface.Contract.Registration
+import D5.S3.Zeros.Hecke.MonodromyHomKernel
+import Reg.Support.UniverseSingleReadout
+import Mathlib.Algebra.Field.ULift
+import Mathlib.Algebra.Module.PUnit
 
 /-! Full-telescope source binding for cyclic monodromy Frobenius transport. -/
-
-public section
 
 namespace Reg.D5.S3.Zeros.Hecke.MonodromyHomKernel
 
