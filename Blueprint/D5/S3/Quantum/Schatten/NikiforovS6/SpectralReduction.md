@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Quantum/Schatten/NikiforovS6/SpectralReduction.eigenvalue
 
 *Commentary.*
 
-A real symmetric matrix whose Gram singular values are zero or s has each eigenvalue in the three-point set consisting of zero, s and −s.
+A real symmetric matrix whose Gram singular values are zero or s has each eigenvalue equal to zero, s or −s.
 
 ## References
 

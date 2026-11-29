@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Quantum/Schatten/NikiforovS6/FiniteChecker.maximal_extens
 
 *Commentary.*
 
-A passing extension list contains the mandatory types, has no duplicates, is pairwise compatible and admits no larger compatible list.
+A passing extension list contains the mandatory types, has no duplicates, is pairwise compatible and is maximal by inclusion of types. Any compatible list containing all its types contributes no new type.
 
 **Theorem 1.3 (inverse_check_sound).**
 

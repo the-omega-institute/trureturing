@@ -21,5 +21,5 @@ internal sealed class SpectralReductionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("spectralreduction-eigenvalues-of-flat-singular-values"),
                 DeclarationHandle.Create(Module + ".eigenvalues_of_flat_singular_values"), H("eigenvalues_of_flat_singular_values"),
                 StatementSource.WithoutFormula(), Provenance,
-                Blocks(Paragraph(Text("A real symmetric matrix whose Gram singular values are zero or s has each eigenvalue in the three-point set consisting of zero, s and −s."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("A real symmetric matrix whose Gram singular values are zero or s has each eigenvalue equal to zero, s or −s."))), DescribeRole.Theorem))));
 }

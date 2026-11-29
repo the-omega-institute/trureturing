@@ -17,7 +17,7 @@ internal sealed class FiniteCheckerDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("finitechecker-maximal-extension-sound"),
                 DeclarationHandle.Create(Module + ".maximal_extension_sound"), H("maximal_extension_sound"),
                 StatementSource.WithoutFormula(), Provenance,
-                Blocks(Paragraph(Text("A passing extension list contains the mandatory types, has no duplicates, is pairwise compatible and admits no larger compatible list."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("A passing extension list contains the mandatory types, has no duplicates, is pairwise compatible and is maximal by inclusion of types. Any compatible list containing all its types contributes no new type."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("finitechecker-inverse-check-sound"),
                 DeclarationHandle.Create(Module + ".inverse_check_sound"), H("inverse_check_sound"),
                 StatementSource.WithoutFormula(), Provenance,
