@@ -216,6 +216,161 @@ theorem weightFour_triple_trace [FiniteDimensional ℂ (G.grade 3)] {e f g : V}
   rw [block]
 
 #print axioms weightFour_zhu_gradeThree
+open C48VacuumWard (positiveWord)
+
+private def tripleWardTop (q : ℤ) : ℤ :=
+  ((6 - q).toNat.choose 3 : ℤ)
+
+/-- The two branches commute a positive mode through the outer and inner
+primary field, respectively. Here `p` is the outer mode and `q` the inner mode. -/
+def tripleWardFactor (p q : ℤ) : List ℤ → ℤ
+  | [] => tripleWardTop q
+  | r :: rs =>
+      (3 * (r + 1) - p) * tripleWardFactor (p + r) q rs +
+      (3 * (r + 1) - q) * tripleWardFactor p (q + r) rs
+
+variable
+    (translate : F.translation = modesOfStateField F.stateField 0 ω)
+    (virAdj : ∀ (r : ℤ) (x y : V), form (modesOfStateField F.stateField (1 - r) ω x) y =
+      form x (modesOfStateField F.stateField (r + 1) ω y))
+    {e f g : V}
+    (weightE : modesOfStateField F.stateField 1 ω e = (4 : ℂ) • e)
+    (highestE : ∀ r > (0 : ℤ), modesOfStateField F.stateField (r + 1) ω e = 0)
+    (weightF : modesOfStateField F.stateField 1 ω f = (4 : ℂ) • f)
+    (highestF : ∀ r > (0 : ℤ), modesOfStateField F.stateField (r + 1) ω f = 0)
+    (highestG : ∀ r > (0 : ℤ), modesOfStateField F.stateField (r + 1) ω g = 0)
+    (adjE : ∀ (j : ℤ) (x y : V), form (modesOfStateField F.stateField j e x) y =
+      form x (modesOfStateField F.stateField (6 - j) e y))
+    (adjF : ∀ (j : ℤ) (x y : V), form (modesOfStateField F.stateField j f x) y =
+      form x (modesOfStateField F.stateField (6 - j) f y))
+
+include translate virAdj highestG adjF in
+private theorem triple_cubic_pair (symm : form.IsSymm) :
+    form (μ 3 f g) e = form (μ 3 e f) g := by
+  rw [adjF, show (6 : ℤ) - 3 = 3 by decide, symm.eq g]
+  let term (j : ℕ) : V := (((-1 : ℂ) ^ (3 + (j : ℤ) + 1)) / (j.factorial : ℂ)) •
+    (F.translation ^ j) (μ (3 + j) e f)
+  obtain ⟨finite, skew⟩ := (SkewSymmetry.skew_symmetry F f e).1 3
+  change Function.HasFiniteSupport term at finite
+  change μ 3 f e = ∑ᶠ j, term j at skew
+  change form.flip g (μ 3 f e) = _
+  rw [skew, map_finsum _ finite, finsum_eq_single _ 0]
+  · change form (term 0) g = _
+    norm_num [term, Module.End.one_apply]
+  · intro j hj
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
+    change form (term (k + 1)) g = 0
+    dsimp only [term]
+    rw [form.map_smul₂, pow_succ', Module.End.mul_apply, translate,
+      show (0 : ℤ) = 1 - 1 by decide, virAdj 1, highestG 1 (by decide), map_zero, smul_zero]
+
+set_option maxHeartbeats 600000 in
+include translate virAdj weightE highestE weightF highestF highestG adjE adjF in
+private theorem triple_ward_top (symm : form.IsSymm) (q : ℤ) (hq : -1 ≤ q) :
+    form F.vacuum (μ (10 - q) e (μ q f g)) =
+      (tripleWardTop q : ℂ) * form (μ 3 e f) g := by
+  let read (t : ℤ) := form (μ t f g) (μ (t - 4) e F.vacuum)
+  have base : read 3 = form (μ 3 e f) g := by
+    change form (μ 3 f g) (μ (3 - 4) e F.vacuum) = _
+    rw [show (3 : ℤ) - 4 = -1 by decide, show μ (-1) e F.vacuum = e from F.creation e]
+    exact triple_cubic_pair translate virAdj highestG adjF symm
+  have step (t : ℤ) :
+      ((3 - t : ℤ) : ℂ) * read t = ((6 - t : ℤ) : ℂ) * read (t + 1) := by
+    have ce := primary_commutator (translation_mode_of_conformal translate)
+      (show μ 0 ω e = F.translation e by rw [translate])
+      (h := 4) (by simpa using weightE) highestE (-1) (t - 3) F.vacuum
+    have cf := primary_commutator (translation_mode_of_conformal translate)
+      (show μ 0 ω f = F.translation f by rw [translate])
+      (h := 4) (by simpa using weightF) highestF 1 t g
+    have vacZero : μ 0 ω F.vacuum = 0 := F.creativity ω 0 (by decide)
+    rw [show (-1 : ℤ) + 1 = 0 by decide, vacZero, map_zero, sub_zero,
+      show (-1 : ℤ) + (t - 3) = t - 4 by omega,
+      show 0 * (4 - 1) - (t - 3) = 3 - t by ring] at ce
+    rw [highestG 1 (by decide), map_zero, sub_zero,
+      show (1 : ℤ) + t = t + 1 by omega,
+      show (1 + 1) * (4 - 1) - t = 6 - t by ring] at cf
+    dsimp only [read]
+    rw [← smul_eq_mul, ← (form (μ t f g)).map_smul, ← ce, symm.eq (μ t f g),
+      show (0 : ℤ) = 1 - 1 by decide, virAdj 1, cf, map_smul, smul_eq_mul,
+      symm.eq (μ (t - 3) e F.vacuum),
+      show t + 1 - 4 = t - 3 by omega]
+  have reduce (t : ℤ) (ht₁ : -1 ≤ t) (ht₃ : t < 3)
+      (next : read (t + 1) = (tripleWardTop (t + 1) : ℂ) * form (μ 3 e f) g) :
+      read t = (tripleWardTop t : ℂ) * form (μ 3 e f) g := by
+    have hn : ((3 - t : ℤ) : ℂ) ≠ 0 := by exact_mod_cast (show 3 - t ≠ 0 by omega)
+    apply mul_left_cancel₀ hn
+    rw [step, next, ← mul_assoc, ← mul_assoc]
+    congr 1
+    have row : (6 - t) * tripleWardTop (t + 1) = (3 - t) * tripleWardTop t := by
+      interval_cases t <;> decide
+    exact_mod_cast row
+  rw [symm.eq F.vacuum, adjE, show 6 - (10 - q) = q - 4 by omega]
+  change read q = _
+  by_cases hq₄ : 3 < q
+  · have hz : tripleWardTop q = 0 :=
+      congrArg Int.ofNat (Nat.choose_eq_zero_of_lt (show (6 - q).toNat < 3 by omega))
+    have vacZero : μ (q - 4) e F.vacuum = 0 := F.creativity e (q - 4) (by omega)
+    simp only [read, vacZero, map_zero, hz, Int.cast_zero, zero_mul]
+  · have hbase : read 3 = (tripleWardTop 3 : ℂ) * form (μ 3 e f) g := by
+      rw [base, show tripleWardTop 3 = 1 by decide, Int.cast_one, one_mul]
+    have atTwo : read (2) = (tripleWardTop (2) : ℂ) * form (μ 3 e f) g := by
+      apply reduce (2) (by decide) (by decide)
+      rw [show (2 : ℤ) + 1 = 3 by decide]
+      exact hbase
+    have atOne : read (1) = (tripleWardTop (1) : ℂ) * form (μ 3 e f) g := by
+      apply reduce (1) (by decide) (by decide)
+      rw [show (1 : ℤ) + 1 = 2 by decide]
+      exact atTwo
+    have atZero : read (0) = (tripleWardTop (0) : ℂ) * form (μ 3 e f) g := by
+      apply reduce (0) (by decide) (by decide)
+      rw [show (0 : ℤ) + 1 = 1 by decide]
+      exact atOne
+    have atNegOne : read (-1) = (tripleWardTop (-1) : ℂ) * form (μ 3 e f) g := by
+      apply reduce (-1) (by decide) (by decide)
+      rw [show (-1 : ℤ) + 1 = 0 by decide]
+      exact atZero
+    interval_cases q
+    · exact atNegOne
+    · exact atZero
+    · exact atOne
+    · exact atTwo
+    · exact hbase
+
+include translate virAdj weightE highestE weightF highestF highestG adjE adjF in
+/-- Every positive vacuum word of the complementary weight contracts the
+right-nested triple insertion to the weight-four cubic pairing. -/
+theorem rightNested_vacuum_ward (symm : form.IsSymm) (rs : List ℤ)
+    (positive : ∀ r ∈ rs, 0 < r) (p q : ℤ) (hq : -1 ≤ q)
+    (total : rs.sum + p + q = 10) :
+    form F.vacuum (positiveWord F ω rs (μ p e (μ q f g))) =
+      (tripleWardFactor p q rs : ℂ) * form (μ 3 e f) g := by
+  induction rs generalizing p q with
+  | nil =>
+    simp only [positiveWord, LinearMap.id_apply, tripleWardFactor, List.sum_nil, zero_add]
+      at total ⊢
+    rw [show p = 10 - q by omega]
+    exact triple_ward_top translate virAdj weightE highestE weightF highestF highestG adjE adjF
+      symm q hq
+  | cons r rs ih =>
+    have ce := primary_commutator (translation_mode_of_conformal translate)
+      (show μ 0 ω e = F.translation e by rw [translate])
+      (h := 4) (by simpa using weightE) highestE r p (μ q f g)
+    have cf := primary_commutator (translation_mode_of_conformal translate)
+      (show μ 0 ω f = F.translation f by rw [translate])
+      (h := 4) (by simpa using weightF) highestF r q g
+    rw [highestG r (positive r (by simp)), map_zero, sub_zero] at cf
+    have tail (t : ℤ) (ht : t ∈ rs) : 0 < t := positive t (by simp [ht])
+    rw [List.sum_cons] at total
+    rw [positiveWord, LinearMap.comp_apply, sub_eq_iff_eq_add.mp ce, cf]
+    simp only [map_add, map_smul, smul_eq_mul, tripleWardFactor, Int.cast_add, Int.cast_mul,
+      show (4 : ℤ) - 1 = 3 by decide, mul_comm (r + 1) (3 : ℤ),
+      add_comm r p, add_comm r q]
+    rw [ih tail p (q + r) (by have := positive r (by simp); omega) (by omega),
+      ih tail (p + r) q hq (by omega)]
+    ring
+
+#print axioms rightNested_vacuum_ward
+
 #print axioms weightFour_triple_trace
 
 end
