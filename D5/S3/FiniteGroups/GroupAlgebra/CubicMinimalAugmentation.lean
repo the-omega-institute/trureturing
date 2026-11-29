@@ -31,8 +31,6 @@ augmentation then has the same range, forcing every ordered cubic word to vanish
 
 set_option autoImplicit false
 
-set_option backward.isDefEq.respectTransparency false
-
 noncomputable section
 
 namespace D5.S3.FiniteGroups.GroupAlgebra.CubicMinimalAugmentation
