@@ -18,6 +18,7 @@ import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SevenPureEndpointSupply
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PurePairInvariance
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9SevenPureSaturationConsumer
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9MonochromaticActualExclusion
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9Gray54ExtensionBound
 import D5.S3.Combinatorics.Graph.HypercubeCritical.SixtyPointSupport.Q9SixtyExclusionProbe
 
@@ -110,7 +111,14 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
           p ∈ P → BalancedCriticalSpectrum.flip p i ∈ P →
           (bank C p).Nonempty → (bank D (BalancedCriticalSpectrum.flip p i)).Nonempty → False) ∧
         ((∀ q ∈ P, bank D q = ∅) → D.card = 66 ∧
-          ∃ p ∈ P, ∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P)) := by
+          ∃ p ∈ P, (∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P) ∧
+            ∃ (σ : Equiv.Perm (Fin 4)) (a c : Fin 16),
+              let chart := Q9MonochromaticProfiles.normalizeAt p σ
+              (a,c) ∈ Q9MonochromaticProfiles.representatives ∧
+                P.map chart.toEmbedding = Q9MonochromaticProfiles.pure a c ∧
+                (Q9MonochromaticProfiles.mixedList a c).map
+                  (fun m => (bank D (chart.symm m)).card) ∈
+                    Q9MonochromaticProfiles.profileTable a c ∧ (a,c) ≠ (3,13))) := by
   intro bank M P largeExposure A occ edges deficit loss
   let project (x : Q 9) : Q 4 := fun i => x (g i)
   let lift (p : Q 4) (l : Fin 9) : Bool :=
@@ -903,10 +911,12 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       rw [hparCard] at hDpar
       have hDsize := direction_edge_count (d := 3) D hrD hd (0 : Fin 9)
       have hDmultiple : 6 ∣ D.card := ⟨directionEdges D 0, hDsize.symm⟩
+      have hnoD := PureTransverseRow.card_directions_ne_one hrD hd
+        (fun x hx => regular_directions D hrD hx)
       obtain ⟨hlarge, hedge, hmonoBound⟩ := Q9SevenPureSaturationConsumer.seven_pure_restrictions
         b e g hcover hj hk hjk hmissing lift hproj hsep hinside hc hd
         (fun x hx => regular_directions C hrC hx) (fun x hx => regular_directions D hrD hx)
-        hsize hDpar hDmultiple hdis hp hm9 htotal hmoccOne hoccupancy hbudget hline hboundary hlargeSubset
+        hsize hDpar hDmultiple hnoD hdis hp hm9 htotal hmoccOne hoccupancy hbudget hline hboundary hlargeSubset
         hstrong (fun p h => (hlargeBounds p h).1) hslots hCD hnCD hnDC hbankUnion hsumOcc hdir
       refine ⟨hm9, hlarge, hedge, fun hmono => ?_⟩
       obtain ⟨hupper, hinterior⟩ := hmonoBound hmono
@@ -945,7 +955,17 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
       have hnot60 : D.card ≠ 60 :=
         fun h60 => Q9SixtyExclusionProbe.result ⟨D, h60, hrD, hd⟩
       have h66 : D.card = 66 := by omega
-      exact ⟨h66, hinterior (by omega)⟩⟩
+      obtain ⟨p, hpP, hpStar, hprof⟩ := hinterior h66
+      obtain ⟨σ, a, c, hRep, hPmap, hProfile⟩ := hprof
+      refine ⟨h66, p, hpP, hpStar, σ, a, c, hRep, hPmap, hProfile, ?_⟩
+      intro hpair
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj hpair
+      refine no_last_shape_of_classified_pure_set b hrD hd
+        (fun x hx => regular_directions D hrD hx) g e hcover hsep hinside p σ P hPmap
+        hmono ?_ hProfile
+      intro q hnP
+      have hPm : P ∪ M = univ := hspace (by omega : P.card + M.card = 16)
+      exact ((mem_filter.mp ((mem_union.mp (hPm ▸ mem_univ q)).resolve_left hnP)).2).1⟩
     intro hpure
     obtain ⟨hm10, hweighted, _, hno⟩ := hsix hpure
     have hdefSum : (∑ p ∈ M, (6 - occ p)) = deficit := by
