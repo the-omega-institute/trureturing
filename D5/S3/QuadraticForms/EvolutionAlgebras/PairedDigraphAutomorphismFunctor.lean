@@ -4,14 +4,14 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Entrywise base change and an integral coordinate ring for paired digraph automorphisms. -/
+   digest: Base change and the product coordinate algebra for paired digraph automorphisms. -/
 
 import Mathlib.Algebra.Category.Grp.Basic
 import Mathlib.Algebra.Category.Ring.Basic
-import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.CategoryTheory.NatIso
 import Mathlib.CategoryTheory.Yoneda
-import Mathlib.RingTheory.Ideal.Quotient.Defs
+import Mathlib.RingTheory.AdjoinRoot
+import Mathlib.RingTheory.TensorProduct.Pi
 import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
 import OmegaBuild.Commands
 
@@ -19,8 +19,9 @@ import OmegaBuild.Commands
 # Base change and representation of the paired digraph automorphism functor
 
 Ring homomorphisms act entrywise on actual automorphism matrices.
-The natural group-valued classification gives a polynomial presentation
-of the functor's underlying points.
+The natural group-valued classification identifies the automorphisms with
+the convolution points of the product of a roots-of-unity scheme and a
+finite constant group scheme.
 -/
 
 compile_only_with_mathlib
@@ -212,149 +213,320 @@ def graphPointsIso :
 
 end
 
+open scoped Polynomial TensorProduct
+
+section Constant
+variable {K H S : Type*} [CommRing K] [Fintype H] [DecidableEq H]
+  [CommRing S] [Algebra K S]
+
+private abbrev Idempotents (H S : Type*) [Fintype H] [CommRing S] :=
+  {e : H → S // CompleteOrthogonalIdempotents e}
+
+private def delta (K : Type*) [CommRing K] (h : H) : H → K :=
+  Pi.single (M := fun _ : H ↦ K) h 1
+
+omit [DecidableEq H] in
+private theorem weighted_sum (e : Idempotents H S) (a b : H → S) :
+    (∑ i, a i * e.val i) * (∑ j, b j * e.val j) =
+      ∑ i, (a i * b i) * e.val i := by
+  rw [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Finset.mul_sum, Finset.sum_eq_single i]
+  · rw [mul_mul_mul_comm, e.prop.idem i |>.eq]
+  · intro j _ hji
+    rw [mul_mul_mul_comm, e.prop.ortho hji.symm, mul_zero]
+  · simp
+
+private def sumAlgHom (e : Idempotents H S) : (H → K) →ₐ[K] S where
+  toFun a := ∑ i, algebraMap K S (a i) * e.val i
+  map_zero' := by simp
+  map_one' := by simpa using e.prop.complete
+  map_add' a b := by simp [add_mul, Finset.sum_add_distrib]
+  map_mul' a b := by
+    simpa only [Pi.mul_apply, map_mul] using
+      (weighted_sum e (fun i ↦ algebraMap K S (a i)) (fun i ↦ algebraMap K S (b i))).symm
+  commutes' k := by
+    change (∑ i, algebraMap K S k * e.val i) = algebraMap K S k
+    rw [← Finset.mul_sum, e.prop.complete, mul_one]
+
+private theorem sumAlgHom_delta (e : Idempotents H S) (i : H) :
+    sumAlgHom (K := K) e (delta K i) = e.val i := by
+  change (∑ j, algebraMap K S (Pi.single (M := fun _ : H ↦ K) i 1 j) * e.val j) = _
+  rw [Finset.sum_eq_single i]
+  · simp
+  · intro j _ hj
+    simp [Pi.single_eq_of_ne hj]
+  · simp
+
+private theorem sum_delta (a : H → K) :
+    (∑ i, algebraMap K (H → K) (a i) * delta K i) = a := by
+  funext j
+  rw [Finset.sum_apply, Finset.sum_eq_single j]
+  · simp [delta]
+  · intro i _ hij
+    simp [delta, Pi.single_eq_of_ne hij.symm]
+  · simp
+
+private def constantPoints : ((H → K) →ₐ[K] S) ≃ Idempotents H S where
+  toFun f := ⟨fun i ↦ f (delta K i),
+    (CompleteOrthogonalIdempotents.single (fun _ : H ↦ K)).map f.toRingHom⟩
+  invFun := sumAlgHom
+  left_inv f := by
+    apply AlgHom.ext
+    intro a
+    change (∑ i, algebraMap K S (a i) * f (delta K i)) = f a
+    conv_rhs => rw [← sum_delta a, map_sum]
+    simp only [map_mul, AlgHom.commutes]
+  right_inv e := Subtype.ext (funext (sumAlgHom_delta e))
+
+end Constant
+
+section Roots
+variable {K S : Type*} [CommRing K] [CommRing S] [Algebra K S]
+  {n : ℕ} [NeZero n]
+
+private abbrev powPoly (K : Type*) [CommRing K] (n : ℕ) : K[X] :=
+  Polynomial.X ^ n - 1
+
+private def rootPoints :
+    (AdjoinRoot (powPoly K n) →ₐ[K] S) ≃ rootsOfUnity n S where
+  toFun f := rootsOfUnity.mkOfPowEq (f (AdjoinRoot.root _)) (by
+    simpa [powPoly, sub_eq_zero] using AdjoinRoot.aeval_algHom_eq_zero _ f)
+  invFun ζ := AdjoinRoot.liftAlgHom _ (Algebra.ofId K S) ((ζ : Sˣ) : S) (by
+    simpa [powPoly, sub_eq_zero] using (mem_rootsOfUnity' n (ζ : Sˣ)).mp ζ.prop)
+  left_inv f := AdjoinRoot.algHom_ext (by simp)
+  right_inv ζ := rootsOfUnity.coe_injective (by simp)
+
+end Roots
+
+section ConstantMultiplication
+variable {K H S : Type*} [CommRing K] [Fintype H] [DecidableEq H] [Mul H]
+  [CommRing S] [Algebra K S]
+
+private def pullMultiplication : (H → K) →ₐ[K] H → H → K :=
+  AlgHom.pi fun j ↦ AlgHom.pi fun i ↦ Pi.evalAlgHom K (fun _ : H ↦ K) (i * j)
+
+private def constantComul : (H → K) →ₐ[K] ((H → K) ⊗[K] (H → K)) :=
+  (Algebra.TensorProduct.piScalarRight K K (H → K) H).symm.toAlgHom.comp pullMultiplication
+
+private theorem constantComul_delta (h : H) :
+    (constantComul (K := K) (H := H)) (delta K h) =
+      ∑ p : H × H, if p.1 * p.2 = h then delta K p.1 ⊗ₜ[K] delta K p.2 else 0 := by
+  let equiv := Algebra.TensorProduct.piScalarRight K K (H → K) H
+  apply equiv.injective
+  have hleft : equiv ((constantComul (K := K) (H := H)) (delta K h)) =
+      pullMultiplication (delta K h) :=
+    equiv.apply_symm_apply _
+  rw [hleft, map_sum]
+  funext j i
+  simp only [pullMultiplication, AlgHom.pi_apply, Pi.evalAlgHom_apply, Finset.sum_apply]
+  rw [Fintype.sum_prod_type, Finset.sum_eq_single i]
+  · rw [Finset.sum_eq_single j]
+    · by_cases hij : i * j = h
+      · subst h
+        simp [delta, equiv]
+      · simp [hij, delta]
+    · intro b _ hb
+      by_cases hib : i * b = h <;>
+        simp [hib, equiv, delta, Pi.single_eq_of_ne hb.symm]
+    · simp
+  · intro a _ ha
+    apply Finset.sum_eq_zero
+    intro b _
+    by_cases hab : a * b = h <;>
+      simp [hab, equiv, delta, Pi.single_eq_of_ne ha.symm]
+  · simp
+
+private def constantConvolution
+    (f g : (H → K) →ₐ[K] S) : (H → K) →ₐ[K] S :=
+  (Algebra.TensorProduct.lift f g (fun _ _ ↦ Commute.all _ _)).comp constantComul
+
+end ConstantMultiplication
+
+section ConstantGroup
+variable {K H S : Type*} [CommRing K] [Fintype H] [DecidableEq H] [Group H]
+  [CommRing S] [Algebra K S]
+
+private theorem constantPoints_convolution (f g : (H → K) →ₐ[K] S) (h : H) :
+    (constantPoints (constantConvolution f g)).val h =
+      ∑ i : H, (constantPoints f).val i * (constantPoints g).val (i⁻¹ * h) := by
+  change Algebra.TensorProduct.lift f g (fun _ _ ↦ Commute.all _ _)
+    ((constantComul (K := K) (H := H)) (delta K h)) = _
+  rw [constantComul_delta, map_sum, Fintype.sum_prod_type]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Finset.sum_eq_single (i⁻¹ * h)]
+  · simp [mul_inv_cancel_left, constantPoints]
+  · intro j _ hj
+    have hij : i * j ≠ h := fun he ↦ hj (eq_inv_mul_iff_mul_eq.mpr he)
+    simp [hij]
+  · simp
+
+end ConstantGroup
+
+section RootsMultiplication
+variable {K S : Type*} [CommRing K] [CommRing S] [Algebra K S] {n : ℕ} [NeZero n]
+
+omit [NeZero n] in
+private theorem root_pow :
+    (AdjoinRoot.root (powPoly K n)) ^ n = 1 := by
+  simpa [powPoly, sub_eq_zero] using
+    (AdjoinRoot.aeval_eq (f := powPoly K n) (powPoly K n)).trans AdjoinRoot.mk_self
+
+private def rootComul :
+    AdjoinRoot (powPoly K n) →ₐ[K] (AdjoinRoot (powPoly K n) ⊗[K] AdjoinRoot (powPoly K n)) :=
+  AdjoinRoot.liftAlgHom _ (Algebra.ofId K _)
+    (AdjoinRoot.root (powPoly K n) ⊗ₜ[K] AdjoinRoot.root (powPoly K n)) (by
+      change Polynomial.aeval
+        (AdjoinRoot.root (powPoly K n) ⊗ₜ[K] AdjoinRoot.root (powPoly K n)) (powPoly K n) = 0
+      simp [powPoly, Algebra.TensorProduct.tmul_pow, root_pow, Algebra.TensorProduct.one_def])
+
+private def rootConvolution (f g : AdjoinRoot (powPoly K n) →ₐ[K] S) :
+    AdjoinRoot (powPoly K n) →ₐ[K] S :=
+  (Algebra.TensorProduct.lift f g (fun _ _ ↦ Commute.all _ _)).comp rootComul
+
+private theorem rootPoints_convolution (f g : AdjoinRoot (powPoly K n) →ₐ[K] S) :
+    rootPoints (rootConvolution f g) = rootPoints f * rootPoints g := by
+  apply rootsOfUnity.coe_injective
+  change Algebra.TensorProduct.lift f g (fun _ _ ↦ Commute.all _ _)
+    (rootComul (AdjoinRoot.root (powPoly K n))) = _
+  simp [rootComul, rootPoints]
+
+end RootsMultiplication
+
+section ProductPoints
+variable {K H S : Type*} [CommRing K] [Fintype H] [DecidableEq H]
+  [CommRing S] [Algebra K S] {n : ℕ} [NeZero n]
+
+private def factorPoints :
+    ((AdjoinRoot (powPoly K n) ⊗[K] (H → K)) →ₐ[K] S) ≃
+      rootsOfUnity n S × Idempotents H S where
+  toFun f := (rootPoints (f.comp Algebra.TensorProduct.includeLeft),
+    constantPoints (f.comp Algebra.TensorProduct.includeRight))
+  invFun p := Algebra.TensorProduct.lift (rootPoints.symm p.1)
+    (constantPoints.symm p.2) (fun _ _ ↦ Commute.all _ _)
+  left_inv f := by
+    apply Algebra.TensorProduct.ext
+    · simp
+    · simp only [Equiv.symm_apply_apply, Algebra.TensorProduct.lift_comp_includeRight]
+      apply AlgHom.ext
+      intro x
+      rfl
+  right_inv p := by
+    apply Prod.ext
+    · simp
+    · simp
+
+end ProductPoints
+
 section Representation
 
-open CategoryTheory MvPolynomial
+open CategoryTheory
 
-universe u v
+universe v
 
 variable {V : Type v} [Fintype V] [DecidableEq V]
 variable (R : V → V → Prop) [DecidableRel R]
-variable (m : ℕ)
+variable (K : Type*) [CommRing K] {S T : Type*} [CommRing S] [Algebra K S]
+  [CommRing T] [Algebra K T] {m : ℕ}
 
-private abbrev PointPolynomial := MvPolynomial (Option (GraphAut R)) ℤ
+/-- The tensor product of the scalar-root and finite constant group coordinate algebras. -/
+abbrev CoordinateRing (m : ℕ) :=
+  AdjoinRoot (Polynomial.X ^ (m - 1) - 1 : K[X]) ⊗[K] (GraphAut R → K)
 
-private inductive PointRelation
-  | root
-  | total
-  | orthogonal (σ τ : GraphAut R) (h : σ ≠ τ)
+/-- Convolve the two restrictions separately, then lift them through the tensor product.
+On the root generator the comultiplication is `z ↦ z ⊗ z`. On a characteristic function
+of a graph automorphism it is the sum over ordered factorizations of that automorphism. -/
+def coordinateConvolution (f g : CoordinateRing R K m →ₐ[K] S) :
+    CoordinateRing R K m →ₐ[K] S := by
+  classical
+  exact Algebra.TensorProduct.lift
+    (rootConvolution (f.comp Algebra.TensorProduct.includeLeft)
+      (g.comp Algebra.TensorProduct.includeLeft))
+    (constantConvolution (f.comp Algebra.TensorProduct.includeRight)
+      (g.comp Algebra.TensorProduct.includeRight))
+    (fun _ _ ↦ Commute.all _ _)
 
-private def pointRelation : PointRelation R → PointPolynomial R
-  | .root => X none ^ (m - 1) - 1
-  | .total => (∑ σ : GraphAut R, X (some σ)) - 1
-  | .orthogonal σ τ _ => X (some σ) * X (some τ)
+variable {K}
+variable (hm : 2 ≤ m)
 
-private def pointIdeal : Ideal (PointPolynomial R) :=
-  Ideal.span (Set.range (pointRelation R m))
+private def coordinateParameters : (CoordinateRing R K m →ₐ[K] S) ≃ Parameters R S m := by
+  classical
+  letI : NeZero (m - 1) := ⟨by omega⟩
+  exact factorPoints
 
-/-- The integral coordinate ring with a root variable and a partition variable for each graph automorphism. -/
-abbrev CoordinateRing := PointPolynomial R ⧸ pointIdeal R m
-
-private abbrev coordVariable (i : Option (GraphAut R)) : CoordinateRing R m :=
-  Ideal.Quotient.mk (pointIdeal R m) (X i)
-
-private theorem relation_zero (r : PointRelation R) :
-    Ideal.Quotient.mk (pointIdeal R m) (pointRelation R m r) = 0 :=
-  Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span ⟨r, rfl⟩)
-
-variable {m} (hm : 2 ≤ m)
-
-private def universalParameters : Parameters R (CoordinateRing R m) m := by
-  let z := coordVariable R m none
-  have hz : z ^ (m - 1) = 1 := by
-    have h := relation_zero R m .root
-    simp only [pointRelation, map_sub, map_pow, map_one, sub_eq_zero] at h
-    exact h
-  have hunit : IsUnit z := IsUnit.of_pow_eq_one hz (by omega)
-  let root : rootsOfUnity (m - 1) (CoordinateRing R m) :=
-    ⟨hunit.unit, (mem_rootsOfUnity' _ _).mpr (by rw [hunit.unit_spec, hz])⟩
-  refine ⟨root, ⟨fun σ => coordVariable R m (some σ), ?_⟩⟩
-  apply CompleteOrthogonalIdempotents.iff_ortho_complete.mpr
-  constructor
-  · intro σ τ h
-    simpa only [pointRelation, map_mul] using relation_zero R m (.orthogonal σ τ h)
-  · simpa only [pointRelation, map_sub, map_sum, map_one, sub_eq_zero] using
-      relation_zero R m .total
-
-private theorem universal_root :
-    ((universalParameters R hm).1.val : CoordinateRing R m) = coordVariable R m none := by
-  unfold universalParameters
-  exact IsUnit.unit_spec _
-
-variable {K : Type*} [CommRing K]
-
-private def evaluateParameters (t : Parameters R K m) : CoordinateRing R m →+* K :=
-  let values := Option.elim' (t.1.val : K) t.2.val
-  let ev := eval₂Hom (Int.castRingHom K) values
-  Ideal.Quotient.lift (pointIdeal R m) ev (by
-    have h : pointIdeal R m ≤ RingHom.ker ev := Ideal.span_le.mpr (by
-      rintro _ ⟨r, rfl⟩
-      change ev (pointRelation R m r) = 0
-      cases r with
-      | root =>
-        simp only [pointRelation, map_sub, map_pow, map_one, ev, eval₂Hom_X', values,
-          Option.elim'_none, sub_eq_zero]
-        exact (mem_rootsOfUnity' _ _).mp t.1.property
-      | total =>
-        simp only [pointRelation, map_sub, map_sum, map_one, ev, eval₂Hom_X', values,
-          Option.elim'_some, sub_eq_zero]
-        exact t.2.property.complete
-      | orthogonal σ τ h =>
-        simp only [pointRelation, map_mul, ev, eval₂Hom_X', values, Option.elim'_some]
-        exact t.2.property.ortho h)
-    exact fun _ hp => h hp)
-
-private theorem evaluate_variable (t : Parameters R K m) (i : Option (GraphAut R)) :
-    evaluateParameters R t (coordVariable R m i) = Option.elim' (t.1.val : K) t.2.val i := by
-  change eval₂Hom (Int.castRingHom K) (Option.elim' (t.1.val : K) t.2.val) (X i) = _
-  exact eval₂Hom_X' _ _ _
-
-private theorem pointHom_ext {f g : CoordinateRing R m →+* K}
-    (h : ∀ i, f (coordVariable R m i) = g (coordVariable R m i)) : f = g := by
-  apply RingHom.ext
-  intro x
-  obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x
-  change (f.comp (Ideal.Quotient.mk (pointIdeal R m))) p =
-    (g.comp (Ideal.Quotient.mk (pointIdeal R m))) p
-  congr 1
-  apply MvPolynomial.ringHom_ext
-  · intro z
-    simp
-  · exact h
-
-private def coordinatePointEquiv :
-    (CoordinateRing R m →+* K) ≃ Parameters R K m where
-  toFun f := mapParameters R f (universalParameters R hm)
-  invFun := evaluateParameters R
-  left_inv f := by
-    apply pointHom_ext R
-    intro i
-    rw [evaluate_variable]
-    cases i with
-    | none =>
-      change f ((universalParameters R hm).1.val : CoordinateRing R m) = _
-      rw [universal_root]
-    | some σ => rfl
-  right_inv t := by
-    apply Prod.ext
-    · apply Subtype.ext
-      apply Units.ext
-      change evaluateParameters R t ((universalParameters R hm).1.val : CoordinateRing R m) = _
-      rw [universal_root, evaluate_variable]
-      rfl
-    · apply Subtype.ext
-      funext σ
-      exact evaluate_variable R t (some σ)
+private theorem coordinateParameters_natural (g : S →ₐ[K] T)
+    (f : CoordinateRing R K m →ₐ[K] S) :
+    coordinateParameters R hm (g.comp f) =
+      mapParameters R g.toRingHom (coordinateParameters R hm f) := by
+  apply Prod.ext
+  · apply rootsOfUnity.coe_injective
+    rfl
+  · apply Subtype.ext
+    rfl
 
 variable [Nonempty V] (hR : ∀ v, ¬ R v v)
   (hc : ∀ v w, Relation.ReflTransGen R v w)
 
-/-- The underlying automorphism functor is represented by the displayed coordinate ring. -/
+/-- Evaluation of the two factors followed by the actual paired-product action. -/
+def coordinatePointEquiv : (CoordinateRing R K m →ₐ[K] S) ≃ Automorphisms R S m :=
+  (coordinateParameters R hm).trans (automorphismEquiv R hm hR hc)
+
+theorem coordinatePointEquiv_natural (g : S →ₐ[K] T) (f : CoordinateRing R K m →ₐ[K] S) :
+    coordinatePointEquiv R hm hR hc (g.comp f) =
+      baseChange R hm hR hc g.toRingHom (coordinatePointEquiv R hm hR hc f) := by
+  change actionAut R hm hR (coordinateParameters R hm (g.comp f)) =
+    baseChange R hm hR hc g.toRingHom (actionAut R hm hR (coordinateParameters R hm f))
+  rw [coordinateParameters_natural, action_natural]
+
+private theorem coordinateParameters_convolution (f g : CoordinateRing R K m →ₐ[K] S) :
+    letI := parameterGroup (K := S) R hm hR hc
+    coordinateParameters R hm (coordinateConvolution R K f g) =
+      coordinateParameters R hm f * coordinateParameters R hm g := by
+  classical
+  letI : NeZero (m - 1) := ⟨by omega⟩
+  letI := parameterGroup (K := S) R hm hR hc
+  rw [parameter_mul R hm hR hc]
+  apply Prod.ext
+  · change rootPoints ((coordinateConvolution R K f g).comp
+      Algebra.TensorProduct.includeLeft) = rootPoints _ * rootPoints _
+    unfold coordinateConvolution
+    rw [Algebra.TensorProduct.lift_comp_includeLeft]
+    exact rootPoints_convolution _ _
+  · apply Subtype.ext
+    funext σ
+    change (constantPoints ((coordinateConvolution R K f g).comp
+      Algebra.TensorProduct.includeRight)).val σ = convolution R _ _ σ
+    unfold coordinateConvolution
+    rw [Algebra.TensorProduct.lift_comp_includeRight']
+    exact constantPoints_convolution
+      (f.comp Algebra.TensorProduct.includeRight) (g.comp Algebra.TensorProduct.includeRight) σ
+
+theorem coordinatePointEquiv_mul (f g : CoordinateRing R K m →ₐ[K] S) :
+    coordinatePointEquiv R hm hR hc (coordinateConvolution R K f g) =
+      coordinatePointEquiv R hm hR hc f * coordinatePointEquiv R hm hR hc g := by
+  letI := parameterGroup (K := S) R hm hR hc
+  change automorphismMulEquiv R hm hR hc
+      (coordinateParameters R hm (coordinateConvolution R K f g)) =
+    automorphismMulEquiv R hm hR hc (coordinateParameters R hm f) *
+      automorphismMulEquiv R hm hR hc (coordinateParameters R hm g)
+  rw [coordinateParameters_convolution R hm hR hc, map_mul]
+
+/-- The same product over the integers represents the underlying functor on commutative rings. -/
 def coordinatePointsIso :
-    coyoneda.obj (Opposite.op (CommRingCat.of (CoordinateRing R m))) ≅
+    coyoneda.obj (Opposite.op (CommRingCat.of (CoordinateRing R ℤ m))) ≅
       automorphismFunctor.{v} R hm hR hc ⋙ forget GrpCat :=
-  NatIso.ofComponents (fun K => Equiv.toIso
+  NatIso.ofComponents (fun S => Equiv.toIso
     (({ toFun := fun f => f.hom
         invFun := CommRingCat.ofHom
         left_inv := fun _ => rfl
-        right_inv := fun _ => rfl } : (_ ⟶ K) ≃ (_ →+* K)).trans
-      ((coordinatePointEquiv R hm).trans (automorphismEquiv R hm hR hc)))) (by
-    intro K S g
+        right_inv := fun _ => rfl } : (_ ⟶ S) ≃ (_ →+* S)).trans
+      ((RingHom.equivIntAlgHom _ _).trans (coordinatePointEquiv R hm hR hc)))) (by
+    intro S T g
     apply ConcreteCategory.hom_ext
     intro f
-    change actionAut R hm hR (mapParameters R (g.hom.comp f.hom) (universalParameters R hm)) =
-      baseChange R hm hR hc g.hom (actionAut R hm hR (mapParameters R f.hom (universalParameters R hm)))
-    rw [action_natural, mapParameters_comp])
+    exact coordinatePointEquiv_natural R hm hR hc g.hom.toIntAlgHom f.hom.toIntAlgHom)
 
 end Representation
 

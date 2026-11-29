@@ -91,14 +91,19 @@ change does not transport the parameters as specified.
 ## Evidence
 
 The field module proves perfectness and simplicity. The ring modules prove
-the natural multiplicative classification and checks equality with the
-original field product and action. They also prove that the underlying
-functor is represented by the integral polynomial ring in $z$ and the
-$q_\sigma$, modulo $z^{m-1}-1$, $\sum_\sigma q_\sigma-1$, and
-$q_\sigma q_\tau$ for $\sigma\ne\tau$. The latter two relations imply
-$q_\sigma^2=q_\sigma$. The functor over any base field is obtained by
-restricting to its commutative algebras. The group structure on the points
-is the one in the natural multiplicative classification.
+the natural multiplicative classification and give the exact comparison with
+the original field product and action. For every commutative base ring $K$,
+the representing coordinate algebra is
+$K[z]/(z^{m-1}-1)\otimes_K K^{\operatorname{Aut}(\Gamma)}$.
+Its two comultiplications send $z$ to $z\otimes z$ and the characteristic
+function at $\upsilon$ to $\sum_{\sigma\tau=\upsilon}\delta_\sigma\otimes\delta_\tau$.
+Lean verifies that evaluation is natural in the commutative $K$-algebra and
+that these convolutions give composition on the actual automorphisms.
+The specialization over $\mathbb Z$ represents the underlying functor on
+commutative rings. In generators this presentation has one variable $z$
+and one $q_\sigma$ per graph automorphism, with $z^{m-1}=1$,
+$\sum_\sigma q_\sigma=1$ and $q_\sigma q_\tau=0$ for $\sigma\ne\tau$.
+Multiplying the sum relation by $q_\sigma$ gives idempotence.
 [Field proof](../D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphEvolutionAlgebra.lean) ·
 [Ring proof](../D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphRingPoints.lean) ·
 [Naturality and representation](../D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphAutomorphismFunctor.lean) ·
@@ -129,19 +134,35 @@ sum.
 
 Consequently every $H$ occurs over each field $K$ in every arity $m\ge2$ in
 the form $\mu_{m-1,K}\times\underline H_K$, where $\underline H_K$ is the
-constant group scheme and $\mu_{m-1,K}$ is the group scheme of
-$(m-1)$st roots of unity. For $m=2$ this realizes $\underline H_K$
-itself. For general $m$ the same construction gives the group
-$\mu_{m-1}(K)\times H$ on field points, which equals $H$ up to isomorphism
-when $K$ has only the trivial $(m-1)$st root of unity. The scheme can retain
-a nontrivial scalar factor even when the field-point factor is trivial.
-The universal quantifier over finite groups in this consequence uses
-Frucht’s published graph theorem. Lean verifies the classification and
-representation for each graph satisfying the stated hypotheses. Realizing
-arbitrary finite group schemes, or arbitrary finite constant group schemes
-for a prescribed $m>2$ without the scalar factor, remains outside this
-result.
-[Frucht, §§2–3](https://www.numdam.org/item/CM_1939__6__239_0/)
+constant group scheme. Over a field $K$, $\mu_{n,K}$ is constant exactly when
+$K$ contains a primitive $n$th root of unity. Indeed, splitting the scheme
+requires $X^n-1$ to have $n$ distinct roots in $K$, and those roots form a
+cyclic group of order $n$. Conversely, a primitive root gives all $n$ distinct
+roots. If the product scheme is constant then the identity point of the
+constant graph factor specifies an open-and-closed copy of $\mu_{n,K}$ inside
+that constant scheme, so the scalar scheme itself must be constant. Thus the
+constant full group schemes in this family are precisely $\underline G_K$
+with $G\cong C_{m-1}\times H$ for some finite $H$, provided the primitive root
+exists. For $m=2$ this gives every finite constant group scheme. The exact
+range on $K$-points is $C_d\times H$ with $d=|\mu_{m-1}(K)|$ and $H$ arbitrary
+finite. The scalar factor on field points can be trivial while the scalar
+scheme has rank greater than one.
+
+In characteristic $p$ dividing $m-1$, every nonzero finite-dimensional
+$m$-ary algebra has a nonidentity scalar automorphism $(1+\varepsilon)I$
+over the dual numbers $K[\varepsilon]/(\varepsilon^2)$. The root equation
+follows from $(1+\varepsilon)^{m-1}=1+(m-1)\varepsilon=1$. This automorphism
+reduces to the identity, whereas a finite constant group scheme has identical
+point groups over the dual numbers and over $K$. The obstruction therefore
+applies to every such algebra. Full realizability by other constructions
+in split characteristic remains open here.
+
+The universal quantifier over finite groups uses Frucht’s published graph
+theorem. Lean verifies the classification and representation for each graph
+satisfying the stated hypotheses. Survey Theorem 10 supplies the paired
+construction, absolute simplicity and finite-group realization in binary
+arity. [Frucht, §§2–3](https://www.numdam.org/item/CM_1939__6__239_0/) ·
+[Survey Theorem 10](https://arxiv.org/html/2610.22248v1#Thmtheorem10)
 
 ## ASSUMED-UNVERIFIED
 
