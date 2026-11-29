@@ -7,6 +7,7 @@ doi: null
 url: https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026trianglefreedualblocks.md
 claim: Every rank-six facet-dual block of a PL four-ball with a triangle-free overlap basis admits relative extension of any entering-facet colouring.
 strata_touched:
+  - D5/S3/Topology/StableCategory/SharedEdgeTripleCut
   - D5/S3/Topology/StableCategory/PentagonColourCover
   - D5/S3/Topology/StableCategory/ConeTraceColour
   - D5/S3/Topology/StableCategory/RootedColourCover
@@ -237,4 +238,395 @@ two-cover. The geometric classification and the case-specific
 colour choices are paper deductions using the Lean fence and
 one-subdivision transfer constructions. General Question 6.3
 remains open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## A single-ridge cut from two triples of centres sharing edges
+
+Let six interior-triangle link cycles form a basis of a dual
+block. Suppose there are two distinct triples of centres, each
+with a common two-vertex edge. The block admits arbitrary
+entering-facet binary colours and their relative fences. Its
+cycle union is either a cone or a union of two cones meeting
+in the two facets across a single ridge.
+
+Write \(I,J\) for the two triples and \(e,f\) for their common
+edges. If the triples share one centre, then \(e,f\) are
+subsets of that triangle and have a common vertex. The five
+centres in the union share it. If the triples share two centres,
+then those two distinct triangles contain both edges, so
+\(e=f\). Four centres contain that edge. Some other centre
+shares a ridge with one of the four by connected edge overlap,
+so it contains at least one endpoint of the edge. Five centres
+again have a common vertex. Whenever this occurs, the remaining
+centre either shares that vertex or attaches to the conical
+group along just the ridge given by inserting that vertex into
+its own centre. The exact two-facet extension applies.
+
+If \(I,J\) are disjoint they partition the six centres. If
+\(e,f\) meet then all centres share a vertex. Otherwise every
+crossing ridge has to contain \(e\cup f\), which has four
+vertices, so there is only one crossing ridge. Both cycle
+unions are connected. If either side had distinct components,
+each would have to meet the other side along that same ridge,
+which also joins those components within their side. The exact
+connected-partition intersection theorem now gives precisely
+the two facets across that ridge. Both sides are cones and
+the existing relative extension applies from either side.
+
+In particular two distinct triangular circuits of local ridge
+graphs suffice. A triangular circuit at a facet \(S\) uses
+three ridge deletions \(p,q,r\). The associated centres omit
+\(pq,qr,rp\), so they share the edge \(S\setminus\{p,q,r\}\).
+Their union identifies the facet uniquely. Three distinct centres
+using one ridge may instead have just a common vertex, so a
+triangle in the unlabelled edge-overlap graph does not alone
+give this criterion. The distinction is the two clique types
+for triples in the Johnson graph. [Shuldiner and Oldford](https://arxiv.org/abs/2208.12710) · [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Centres of a block without a full interior-edge star
+
+In a triangulated PL ball the internal dual CW complex is a
+deformation retract of the interior. Over the field of two
+elements its cellular chain groups in degrees one, two and
+three are indexed by the interior ridges, triangles and edges.
+The boundary of an interior triangle is its link cycle in the
+facet-dual graph. Each triangle link cycle lies in one dual
+block. Every interior edge has a spherical link, whose dual
+graph is biconnected because deleting one triangle leaves a
+triangulated closed disk with connected facet dual graph.
+Thus the boundary of an interior edge's dual 3-cell is supported
+in the block containing that complete dual star.
+
+If no complete interior-edge star lies in a block \(Q\), the
+restriction of the cellular boundary from its dual 2-cells
+is injective. A kernel element is a 3-cell boundary by vanishing
+second homology, and its projection onto those 2-cells is zero,
+since each 3-cell boundary is supported in a different block.
+It is surjective onto the cycles in \(Q\) by vanishing first
+homology and the direct sum of the cycle spaces of the blocks.
+Consequently a rank-six block of this kind has exactly six
+interior triangle centres and those link cycles form its basis.
+All edges of those triangles are boundary edges, because an
+interior edge would put the triangle's link in its own dual
+star. [Benedetti, Section 2.3](https://arxiv.org/abs/1007.3175v2)
+
+## Relative extensions for central fans
+
+Let six interior-triangle link cycles be a basis of a rank-six
+dual block, with all six centres contained in one facet S. If
+some index in S is unused among the omitted pairs it belongs
+to every centre, so the block is a cone. Otherwise all five
+spoke facets F_i=(S-i)+w_i occur. The subcomplex generated by
+the cycles is a central fan of outer paths and the spokes.
+Indeed, two distinct centres in S can share only their unique
+union ridge, which then lies in S. Thus the graph formed by
+identifying the prescribed spokes has no extra edge
+identifications. It has rank six since the star of spokes is a
+tree and each outer path adds one to the rank. An extra vertex
+identification would raise the rank of the actual block.
+
+The facet support of each vertex is connected in this fan,
+using the connected support in the PL ball and the block-cut
+tree. Each outside vertex on an internal path either occurs at
+its endpoint spokes or is private to that path. If three spokes
+have the same outside vertex w, write their indices i,j,k.
+The remaining edge e=S-{i,j,k} belongs to S,F_i,F_j,F_k.
+Their link triangles over e form the tetrahedral sphere with
+vertices i,j,k,w. Every edge of this sphere occurs in two of
+those link triangles, so no adjacent triangle can be added.
+The link is a connected PL surface with connected facet dual,
+so it is the entire sphere, and e is interior. The full
+interior-edge-star theorem handles the block. Otherwise the
+spoke values have multiplicity at most two.
+
+Fix any facet G. Keep the central facet, spokes and vertices
+of G, and strongly fold all path-private vertices not in G
+to a vertex of their path centre. When G is a central facet,
+spoke, or short connector, all indices of S are eligible to
+support colours in the reduced core. Their wing values have
+at least three distinct members and at most two are prescribed.
+For a gate internal to a long path use its three centre
+vertices as eligible indices. They have at least two wing
+values, and at most one occurs in G, because no internal facet
+of a long path uses both of its endpoint wing values. All
+additional retained facets contain these three eligible
+indices. Thus choose two eligible indices with differently
+coloured wing values, preserving the gate. A face in the
+colour opposite to w_i extends by i, using the central facet
+for a spoke omitting i and the other spoke for a short
+connector omitting i. Apply the existing relative support
+fences to G and pull back along the strong folds. This gives
+arbitrary entering-facet extension for any such central fan.
+
+The same argument and the relative pentagon-with-one-leaf
+proof apply to five centres in a single facet S when the
+remaining centre has just one shared ridge with the fan.
+Neither argument about choosing supports uses the cycle shape
+of the omitted pairs. The internal fan graph has rank five
+by the equality of cycle spaces and the one shared ridge.
+Because the extra centre is outside S, its shared ridge cannot
+be a spoke, even when a spoke is used by just one core cycle.
+Any repeated wing class has at most two indices unless three
+spoke facets expose the full edge star as above. The exact
+two-facet interface and connected support in the retained
+fan follow after deleting the one leaf, so all of the
+previous leaf-gate and core-gate arguments carry over.
+
+### One cyclic local facet
+
+Form the local
+ridge graph at each facet, joining the pair of ridges used by
+any cycle through it. Its rank agrees with that of the local
+labelled overlap graph by counting vertices and edges. The
+local direct-sum result shows that if all local ranks are zero,
+the labelled overlap graph is a tree. If exactly one facet S
+has a nonzero rank, every global labelled circuit is in its
+connected local graph. All other labelled edges are bridges.
+
+Let k be the number of centres in S. For k=3 the ridge graph
+is a triangle. For k=4 it is a triangle with a pendant edge
+or is a square, since it is simple and connected and has four
+edges and four active ridges. In the triangle cases choose the
+ridge trees to retain the three core crossings and connect any
+remaining cycle at a ridge by a tree. The labelled overlap is
+unicyclic with a triangular circuit, already covered. In the
+square case use the relative square proof for its two extra
+cycles. Centres outside S cannot attach to a core spoke,
+since the shared ridge would put them inside S. If the two
+extra centres both use the same shared ridge, connect them
+at that ridge and view them as a pendant pair attached to the
+core by one ridge. Otherwise the labelled tree attachments
+give the same exact interfaces as in the square proof.
+
+For k=5 the unique outside cycle attaches by a single
+labelled bridge. Any other shared ridge would introduce a
+circuit outside the local overlap at S. The five-centre fan
+and relative leaf argument applies. Finally k=6 uses the
+central fan with all centres in S. Thus these blocks can
+appear arbitrarily often in the rooted one-subdivision
+result.
+
+### No triangular local circuit
+
+The same relative
+extension holds if none of the local ridge graphs contains a
+triangle, allowing three or more cycles to use one ridge. If
+some local cyclic facet has six centres, it is the full central
+fan. If some cyclic facet has five centres, its triangle-free
+ridge graph is a pentagon or a square with one pendant edge.
+Any other cyclic facet would have at least four centres, hence
+share at least three with the first. Distinct facets sharing
+that many centres share a ridge, and its degree in each local
+ridge graph equals the number of shared centres. A second
+facet with four centres has degree at most two. A second
+facet with five shares at least four centres, and the first
+has degree at most three. Both are impossible. Thus there is
+just one cyclic facet, already covered.
+
+Otherwise every cyclic local graph is a square using four
+centres. Distinct square facets share at most two centres
+(the degree of their common ridge cannot exceed two), hence
+exactly two since there are six centres. These give the single
+edge common to the two local squares of the labelled overlap
+graph. The complementary pairs of centres are pairwise
+disjoint, so there are at most three local squares. If there
+were three, their pairwise shared edges would be distinct,
+and their union would have 9 edges. The direct-sum cycle
+formula for the connected labelled overlap graph gives rank
+3 and hence 8 edges, a contradiction. If there are two,
+their union has six vertices and seven edges. The rank formula
+shows that this union is the entire labelled overlap graph.
+Its edge labels are all distinct, since within a square the
+labels are its four ridges and the distinct facets share only
+the ridge of their common edge. Therefore no ridge is used
+by three basis cycles, which would supply at least two edges
+with the same label in the labelled graph. The result is the
+already solved triangle-free two-square case. Zero or one
+cyclic facet uses the preceding relative results.
+
+Combined with the theorem for two distinct triples of centres
+sharing an edge, this leaves exactly one geometric triangular
+circuit as the cyclic case to examine. It can still occur
+with additional local squares or pentagons. The conclusion
+concerns cycles in local ridge graphs, which differ from
+triangles formed by three cycles all using one ridge.
+
+## The case of one triangular local circuit
+
+The preceding extensions leave a rank-six block with exactly
+one triangular local ridge circuit, at least two cyclic local
+facets, and no vertex in five of its six centres. The central
+fan result handles a facet containing all six centres.
+
+Let S be the facet with the unique triangular circuit. If it
+has five centres, each other cyclic facet has four or five
+centres and shares at least three or four, respectively. They
+must lie on the common ridge and correspond to the degree of
+that ridge in the other local graph. A four-centre cyclic
+triangle-free graph is a square of maximum degree two, and a
+five-centre cyclic triangle-free graph is a pentagon or square
+with one pendant, of maximum degree three. Both bounds rule out
+a second cyclic facet. Thus S has three or four centres.
+
+If a triangle-free cyclic facet has five centres then all other
+triangle-free cyclic facets are excluded by the same two bounds.
+If it has four centres then its local graph is a square. Among
+square facets, pairs share exactly two centres and the pair of
+omitted centres sets are disjoint. Thus there are at most three
+square facets. If there are three, their pairwise ridge labels
+are distinct. The three facets are pairwise adjacent and cannot
+share a single ridge (each interior ridge has two facets). They
+must be of the form R+i+j, R+i+x, R+j+x with |R|=3. This follows
+by comparing the two exchanges from the first facet. Distinct
+ridges omit distinct vertices and adjacency of the other two
+facets forces the same added vertex. No centre is in all three
+square facets, since their omitted pairs partition the six.
+Consequently the two ridge indices at each square facet for its
+two neighbours are opposite in its local ridge square. The two
+remaining active indices lie in R. On their common ridge R+i,
+for example, the two centres have the form (R-u)+i and (R-v)+i.
+Equality of this pair between the two local graphs forces the
+same pair of active indices u,v∈R at both. All three squares
+therefore omit the same remaining vertex of R from their active
+indices. That vertex is in all six centres, a cone.
+
+If there are exactly two square facets, their local cycles in
+H share one edge and use seven edges on all six centres. The
+unique local triangle adds only one edge, since the global
+rank is the number of local square/triangle circuits and is
+three. Hence it shares one edge with each local square.
+Each shared edge uses a different pair of centres. When S
+has four centres, its intersection with each square has size
+two. The four edges of its local graph can therefore share at
+most two edges with the union of the two squares. This would
+force at least nine edges overall, exceeding the rank bound.
+When S has three centres, the triangle must use one
+shared centre of the two squares and one of the two adjacent
+exclusive centres from each square. The two-square normal
+form bcd,acd,bdx,adx,bcy,acy gives triples bcd,bdx,bcy or
+acd,adx,acy, up to reversing the two squares. Their common
+vertex sets have size one, contradicting the common edge
+of the three centres of a local triangle. If both squares
+instead omit the same vertex of the common ridge in the normal
+form, that vertex belongs to all centres and the block is conical.
+
+It remains to consider one cyclic facet with a
+local triangle on three or four centres and one other cyclic
+facet with a square or pentagon (or square with pendant) on
+four or five centres. At least one common centre, and at most
+the degree bound at their common ridge, couples the two.
+
+### The cuts at the two cyclic facets
+
+Let (s,f,m) count the centres in S, in F, and in both. The
+possible triples are (3,4,1), (3,4,2), (3,5,2), (4,4,2), and
+(4,5,3). The counts follow from s∈{3,4}, f∈{4,5}, s+f-m≤6,
+and the degrees at the common ridge for m≥2. At S the local graph
+is a triangle or a triangle with pendant edge. At F it is a
+square, pentagon or square with pendant edge. Choose the trees
+on shared ridges at both local facets to exhibit these circuits.
+Except in (3,4,2), where the following five-centre argument
+suffices without this count, the two labelled local graphs use
+all six centres and together use seven edges, counting the
+\(m-1\) tree edges of a shared ridge once.
+The local direct-sum gives rank two, so this union is the entire
+labelled graph H. Thus all crossing ridge labels in the cuts
+below are accounted for. A ridge is used across the cut exactly
+when its chosen tree crosses. In any stated two-ridge cut the
+common dual graph is connected and the ridges meet in the stated
+middle facet. The exact interface is its three incident facets.
+
+Gate rule for the three-facet cut. If the opposite vertices
+coincide there is one missing triple. Otherwise write W for the
+common vertex set and p-z-w-q for the path of missing edges.
+Name the side containing the gate A. With no private gate
+vertices the per-colour receiving extension applies. With one
+private vertex it applies whenever at most two path vertices
+are prescribed. With two or more private vertices it applies
+whenever at most one path vertex is prescribed. This follows
+from the three-facet receiving-cone argument. It applies if
+the carrying centre is contained in the middle facet and
+contains at most one of the omitted indices p,q. It also
+applies if that centre contains neither omitted index and
+its third vertex is outside the middle facet (it is then either
+one additional shared path vertex or a private vertex).
+
+(3,4,1). Name the local ridge indices at F in square order
+p,q,r,s, leaving the core apex c. The centre common to S and F
+omits p,q, so is {c,r,s}. The three triangle centres share a
+2-set inside this centre. If it contains c, the whole block
+is a cone. Otherwise this set is {r,s}. First split the two
+other centres at S from the four F centres, two cones. The cut
+at S uses the two ridge indices omitted by their common centre.
+Every S-centre contains at most one of those indices, so this
+works for gates carried at S. Next split off the three exclusive
+F-centres opposite the S-triangle cone. The cut at F uses p,q,
+and the F-centres adjacent to the common centre each contain
+at most one of p,q. The centre opposite it in the square is
+F-{r,s}. For its gates, cut off the cycles with centres F-{q,r}
+and F-{r,s}. They share c, and the other four centres share r.
+The crossing ridges at F are q and s. The opposite centre omits
+s, so the gate rule applies.
+
+(3,4,2). The common centres each belong to the triangle at S,
+so their intersection is exactly its common edge e. The apex of
+the square at F is in that intersection, hence is also in the
+third triangle centre. Five centres share a vertex.
+
+(3,5,2), F pentagon. Use cyclic ridge indices h,i,j,k,l at F,
+with h corresponding to the common ridge. The common centres
+are U=F-{h,i}, V=F-{h,l}. Write Z={j,k,x} for the third
+triangle centre, where x is the vertex of S outside F. The
+remaining F-centres are A=F-{i,j}, B=F-{j,k}, C=F-{k,l}.
+Split {U,V,Z} from {A,B,C} with apices j and h. The cut uses
+i,l at F. This handles gates at U,V,Z,A,C by the gate
+rule. In particular neither i nor l occurs in Z. For a gate
+at B use {U,V,Z,A} versus {B,C}, cones at k and h. The cut
+uses j,l at F, and B omits j.
+
+(3,5,2), F square with pendant. The common ridge has
+degree two in the local ridge graph of F, because the two
+centres on it are exactly the shared ones. The pendant edge
+has endpoints of degrees one and three, so both common centres
+are square centres. The square apex is in their common edge
+and in the third S-centre, giving five centres.
+
+(4,4,2). The common ridge index in the local ridge graph at S
+has degree two, because the common centres are exactly two.
+In a triangle with a pendant edge, an index of degree two is
+incident to two triangle edges. The corresponding two centres
+share the triangle's common edge, which contains the F-square
+apex. Its four centres and the third triangle centre share
+that apex, giving five.
+
+(4,5,3). The common ridge R={i,j,k,r} has degree three at both
+facets. Its three shared centres are C_i=R-i, C_j=R-j and
+C_k=R-k. In F the local ridge graph is the square h',i,r,j
+with pendant h',k, h' being its vertex outside R. Indeed its
+fourth square index is the only index different from the common
+ridge and its three neighbours. The two F-only centres are
+A={j,k,h'}, B={i,k,h'}. At S, with h outside R, the local graph
+is a triangle plus pendant at h and unoccupied index r. Its
+exclusive centre is Z={u,r,h}, where u is the pendant endpoint
+among i,j,k. If u=k then five centres other than C_k share k,
+so the earlier result applies. Otherwise split {A,B} from the
+four S-centres, cones at k and r, crossing at i,j in F. This
+works for gates at A,B,C_i,C_j. If u=i, the cut {C_k,Z} versus
+the remaining four consists of cones at i and k and crosses
+at h,j in S. Gates at C_k,Z satisfy the centre rule. The u=j
+case exchanges i and j.
+
+## The one-subdivision two-cover through rank six
+
+Every facet-dual block of rank six admits the relative extension.
+Together with the lower ranks, this proves that for every finite
+triangulated PL four-ball whose dual blocks each have cycle rank
+at most six, the face poset of its first ordinary barycentric
+subdivision has a categorical lower cover by two sets. Propagate
+colours down the block-cut tree and use the relative fences and
+chain-minimum transfer at the same subdivision depth. The
+geometric classification and cut choices are paper proofs.
+The abstract cut from two triples sharing edges, the receiving
+cone fences and the subdivision transfer are checked in Lean.
+The unrestricted Question 6.3 remains open.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
