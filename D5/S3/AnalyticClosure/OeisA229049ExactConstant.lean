@@ -17,6 +17,7 @@
 -/
 
 import D5.S3.AnalyticClosure.BinomialLocalGaussian
+import D5.S3.AnalyticClosure.OeisA082489ExactConstant
 import Mathlib.Probability.Distributions.Binomial
 import Mathlib.Tactic.Ring
 import OmegaBuild.Commands
@@ -27,6 +28,11 @@ open Filter Finset
 open scoped Topology
 
 namespace D5.S3.AnalyticClosure.OeisA229049ExactConstant
+
+open D5.S3.AnalyticClosure.OeisA082489ExactConstant.TiltedBinomial
+  (level parameter deviation window tail variance curvature fixedRatio
+    level_zero level_pos level_succ parameter_bounds telescope_weights window_eventually
+    variance_pos fixed_ratio_tends_to_one variance_product)
 
 def a (n : ℕ) : ℕ :=
   ∑ k ∈ range (n + 1), ∏ j ∈ range 6, (n + j * k).choose k
@@ -92,34 +98,7 @@ private theorem unique_growth_root : ∃! d : ℝ, 1 < d ∧ growthPolynomial d 
 
 private noncomputable def tilt (d : ℝ) : ℝ := (d - 1) / (d + 5)
 
-/-- The shifted index `j` represents the level `1 + (j - 1)x`. -/
-private def level (x : ℝ) (j : ℕ) : ℝ := 1 - x + j*x
-
-private theorem level_zero (x : ℝ) : level x 0 = 1-x := by simp [level]
-
 private theorem level_six (x : ℝ) : level x 6 = 1+5*x := by simp [level]; ring
-
-private noncomputable def parameter (x : ℝ) (j : ℕ) : ℝ := x / level x (j+1)
-
-private theorem level_pos {x : ℝ} (hx : 0 < x) (hx1 : x < 1) (j : ℕ) :
-    0 < level x j :=
-  add_pos_of_pos_of_nonneg (sub_pos.mpr hx1) (mul_nonneg (Nat.cast_nonneg _) hx.le)
-
-private theorem level_succ (x : ℝ) (j : ℕ) : level x (j+1) = level x j + x := by
-  simp only [level, Nat.cast_add, Nat.cast_one]
-  ring
-
-private theorem parameter_complement {x : ℝ} (hx : 0 < x) (hx1 : x < 1) (j : ℕ) :
-    1 - parameter x j = level x j / level x (j+1) := by
-  unfold parameter
-  rw [sub_div' (level_pos hx hx1 (j+1)).ne', level_succ]
-  ring
-
-private theorem parameter_bounds {x : ℝ} (hx : 0 < x) (hx1 : x < 1) (j : ℕ) :
-    0 < parameter x j ∧ parameter x j < 1 := by
-  refine ⟨div_pos hx (level_pos hx hx1 _), sub_pos.mp ?_⟩
-  rw [parameter_complement hx hx1]
-  exact div_pos (level_pos hx hx1 _) (level_pos hx hx1 _)
 
 private theorem tilt_saddle {d : ℝ} (hd : 1 < d) (hp : growthPolynomial d = 0) :
     0 < tilt d ∧ tilt d < 1 ∧
@@ -140,22 +119,6 @@ private theorem tilt_saddle {d : ℝ} (hd : 1 < d) (hp : growthPolynomial d = 0)
 
 private noncomputable def tiltedMass (x : ℝ) (n k : ℕ) : ℝ :=
   ∏ j ∈ range 6, binomialMass (parameter x j) (n+j*k) k
-
-private theorem telescope_weights {x : ℝ} (hx : 0 < x) (hx1 : x < 1)
-    {n k : ℕ} (hk : k ≤ n) (l : ℕ) :
-    (∏ j ∈ range l, parameter x j ^ k * (1 - parameter x j) ^ (n+j*k-k)) =
-      x^(l*k) * level x 0^(n-k) / level x l^(n-k+l*k) := by
-  induction l with
-  | zero => simp [div_self (pow_ne_zero _ (level_pos hx hx1 0).ne')]
-  | succ l ih =>
-    have hsub : n+l*k-k = n-k+l*k := by omega
-    have hsample : n-k+(l+1)*k = (n-k+l*k)+k := by rw [Nat.add_mul]; omega
-    rw [prod_range_succ, ih, parameter_complement hx hx1, parameter, hsub,
-      hsample, Nat.add_mul, Nat.one_mul, pow_add x, pow_add (level x (l+1)), div_pow, div_pow]
-    have hl := (level_pos hx hx1 l).ne'
-    have hs := (level_pos hx hx1 (l+1)).ne'
-    have hx0 := hx.ne'
-    field_simp
 
 private theorem finite_tilt_identity {d : ℝ} (hd : 1 < d) (hp : growthPolynomial d = 0) (n : ℕ) :
     (a n : ℝ) / d^n = ∑ k ∈ range (n+1), tiltedMass (tilt d) n k := by
@@ -188,14 +151,6 @@ private theorem finite_tilt_identity {d : ℝ} (hd : 1 < d) (hp : growthPolynomi
   rw [← prod_mul_distrib (f := fun j : ℕ => parameter x j ^ k), hweight k hk', one_div]
 
 open Real
-
-private def deviation (x : ℝ) (n k : ℕ) : ℝ := (k : ℝ) - n*x
-
-private noncomputable def window (x : ℝ) (n : ℕ) : Finset ℕ :=
-  (range (n+1)).filter (fun k => |deviation x n k| ≤ (n : ℝ)^(7/12 : ℝ))
-
-private noncomputable def tail (x : ℝ) (n : ℕ) : Finset ℕ :=
-  (range (n+1)).filter (fun k => (n : ℝ)^(7/12 : ℝ) < |deviation x n k|)
 
 private theorem mass_nonneg {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1) (n k : ℕ) :
     0 ≤ binomialMass p n k :=
@@ -235,194 +190,6 @@ private theorem scaled_tail {x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
   apply mul_le_mul_of_nonneg_left (sum_le_sum ?_) (rpow_nonneg (Nat.cast_nonneg _) _)
   intro k _
   exact tilted_le_first hx hx1 n k
-
-/-- Eventual bounds on the pairs in this filter are uniform over the finite window. -/
-private noncomputable def windowFilter (x : ℝ) : Filter (ℕ × ℕ) :=
-  comap Prod.fst atTop ⊓ 𝓟 {a | a.2 ∈ window x a.1}
-
-private theorem window_eventually {x : ℝ} {P : ℕ × ℕ → Prop} :
-    (∀ᶠ a in windowFilter x, P a) ↔
-      ∃ N : ℕ, ∀ n ≥ N, ∀ k ∈ window x n, P (n,k) := by
-  constructor
-  · intro h
-    obtain ⟨u, hu, v, hv, he⟩ := mem_inf_iff.mp h
-    obtain ⟨s, hs, hsu⟩ := mem_comap.mp hu
-    obtain ⟨N, hN⟩ := eventually_atTop.mp hs
-    refine ⟨N, fun n hn k hk => ?_⟩
-    have huv : (n,k) ∈ u ∩ v := ⟨hsu (hN n hn), mem_principal.mp hv hk⟩
-    rwa [← he] at huv
-  · rintro ⟨N, hN⟩
-    apply Filter.mem_of_superset (inter_mem
-      ((show windowFilter x ≤ comap Prod.fst atTop from inf_le_left)
-        (mem_comap.mpr ⟨Set.Ici N, Ici_mem_atTop N, Set.Subset.rfl⟩))
-      ((show windowFilter x ≤ 𝓟 {a | a.2 ∈ window x a.1} from inf_le_right)
-        (mem_principal.mpr Set.Subset.rfl)))
-    rintro ⟨n,k⟩ ⟨hn,hk⟩
-    exact hN n hn k hk
-
-private theorem window_n (x : ℝ) : Tendsto Prod.fst (windowFilter x) atTop :=
-  tendsto_comap.mono_left inf_le_left
-
-private theorem window_deviation (x : ℝ) :
-    ∀ᶠ a in windowFilter x, |deviation x a.1 a.2| ≤ (a.1 : ℝ)^(7/12 : ℝ) :=
-  window_eventually.mpr ⟨0, fun _ _ _ hk => (mem_filter.mp hk).2⟩
-
-private theorem moment_tends_to_zero (x : ℝ) (l q : ℕ) (he : (7/12 : ℝ)*l < q) :
-    Tendsto (fun a : ℕ × ℕ => deviation x a.1 a.2 ^ l / (a.1 : ℝ)^q)
-      (windowFilter x) (𝓝 0) := by
-  have hn : Tendsto (fun a : ℕ × ℕ => (a.1 : ℝ)) (windowFilter x) atTop :=
-    tendsto_natCast_atTop_atTop.comp (window_n x)
-  have hlim := (tendsto_rpow_neg_atTop (show 0 < (q : ℝ)-(7/12 : ℝ)*l by linarith)).comp hn
-  apply Metric.tendsto_nhds.mpr
-  intro ε hε
-  filter_upwards [hn.eventually (eventually_gt_atTop 0), window_deviation x,
-    hlim.eventually (gt_mem_nhds hε)] with a ha hw hb
-  rw [Real.dist_eq, sub_zero, abs_div, abs_pow, abs_of_pos (pow_pos ha q)]
-  refine lt_of_le_of_lt ?_ hb
-  calc
-    _ ≤ ((a.1 : ℝ)^(7/12 : ℝ))^l / (a.1 : ℝ)^q :=
-      div_le_div_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg _) hw l) (pow_nonneg ha.le q)
-    _ = (a.1 : ℝ)^(-((q : ℝ)-(7/12 : ℝ)*l)) := by
-      rw [← rpow_mul_natCast ha.le, ← Real.rpow_natCast (a.1 : ℝ) q, ← rpow_sub ha]
-      congr 1
-      ring
-
-private noncomputable def variance (x : ℝ) (j : ℕ) : ℝ := x * level x j / level x (j+1)
-
-private noncomputable def curvature (x : ℝ) (j : ℕ) : ℝ := 1 / (x * level x j * level x (j+1))
-
-private noncomputable def perturbation (x : ℝ) (n k j : ℕ) : ℝ :=
-  (j : ℝ) / level x (j+1) * (deviation x n k / n)
-
-/-- The difference between the fixed and moving Gaussian exponents before negation. -/
-private noncomputable def correction (x : ℝ) (n k j : ℕ) : ℝ :=
-  (curvature x j * j / (2 * level x (j+1))) *
-    (deviation x n k ^ 3 / (n : ℝ)^2) / (1 + perturbation x n k j)
-
-private theorem variance_pos {x : ℝ} (hx : 0 < x) (hx1 : x < 1) (j : ℕ) :
-    0 < variance x j :=
-  div_pos (mul_pos hx (level_pos hx hx1 _)) (level_pos hx hx1 _)
-
-private theorem deviation_rewrite {x : ℝ} (hx : 0 < x) (hx1 : x < 1) (n k j : ℕ) :
-    (k : ℝ) - (↑(n+j*k) : ℝ) * parameter x j = deviation x n k / level x (j+1) := by
-  have hu := (level_pos hx hx1 (j+1)).ne'
-  unfold parameter deviation
-  push_cast
-  field_simp
-  unfold level
-  push_cast
-  ring
-
-private theorem variance_rewrite {x : ℝ} (hx : 0 < x) (hx1 : x < 1)
-    {n : ℕ} (hn : 0 < n) (k j : ℕ) :
-    (↑(n+j*k) : ℝ) * parameter x j * (1 - parameter x j) =
-      n * variance x j * (1 + perturbation x n k j) := by
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have hu := (level_pos hx hx1 (j+1)).ne'
-  rw [parameter_complement hx hx1]
-  unfold parameter variance perturbation deviation
-  push_cast
-  field_simp
-  unfold level
-  push_cast
-  ring
-
-private theorem perturbation_tends_to_zero (x : ℝ) (j : ℕ) :
-    Tendsto (fun a : ℕ × ℕ => perturbation x a.1 a.2 j) (windowFilter x) (𝓝 0) := by
-  simpa [perturbation] using
-    (moment_tends_to_zero x 1 1 (by norm_num)).const_mul ((j : ℝ) / level x (j+1))
-
-private theorem correction_tends_to_zero (x : ℝ) (j : ℕ) :
-    Tendsto (fun a : ℕ × ℕ => correction x a.1 a.2 j) (windowFilter x) (𝓝 0) := by
-  have h := (moment_tends_to_zero x 3 2 (by norm_num)).const_mul
-    (curvature x j * j / (2 * level x (j+1)))
-  have hden := (perturbation_tends_to_zero x j).const_add 1
-  have h' := h.div hden (by norm_num)
-  simp only [mul_zero, add_zero, zero_div] at h'
-  apply h'.congr'
-  filter_upwards with a
-  rfl
-
-private noncomputable def movingRatio (x : ℝ) (n k j : ℕ) : ℝ :=
-  let m := n+j*k
-  let p := parameter x j
-  binomialMass p m k * sqrt (2*π*m*p*(1-p)) *
-    exp (((k : ℝ)-m*p)^2 / (2*m*p*(1-p)))
-
-private theorem moving_ratio_tends_to_one {x : ℝ} (hx : 0 < x) (hx1 : x < 1) (j : ℕ) :
-    Tendsto (fun a : ℕ × ℕ => movingRatio x a.1 a.2 j) (windowFilter x) (𝓝 1) := by
-  obtain ⟨hp, hp1⟩ := parameter_bounds hx hx1 j
-  apply Metric.tendsto_nhds.mpr
-  intro ε hε
-  obtain ⟨N, hN⟩ := local_gaussian_window _ hp hp1 ε hε
-  apply window_eventually.mpr
-  refine ⟨N, fun n hn k hk => ?_⟩
-  rw [Real.dist_eq]
-  apply hN _ (hn.trans (Nat.le_add_right _ _)) _
-  rw [deviation_rewrite hx hx1, abs_div, abs_of_pos (level_pos hx hx1 (j+1))]
-  have hu : 1 ≤ level x (j+1) := by
-    unfold level
-    push_cast
-    nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) j) hx.le]
-  exact ((div_le_self (abs_nonneg _) hu).trans (mem_filter.mp hk).2).trans
-    (rpow_le_rpow (Nat.cast_nonneg _) (by exact_mod_cast Nat.le_add_right n (j*k)) (by norm_num))
-
-private noncomputable def fixedRatio (x : ℝ) (n k j : ℕ) : ℝ :=
-  binomialMass (parameter x j) (n+j*k) k * sqrt (2*π*n*variance x j) *
-    exp (curvature x j * deviation x n k ^ 2 / (2*n))
-
-private theorem fixed_ratio_rewrite {x : ℝ} (hx : 0 < x) (hx1 : x < 1)
-    {n : ℕ} (hn : 0 < n) (k j : ℕ) :
-    fixedRatio x n k j =
-      movingRatio x n k j * exp (correction x n k j) / sqrt (1 + perturbation x n k j) := by
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-  have hm : (0 : ℝ) < (↑(n+j*k) : ℝ) := by
-    exact_mod_cast hn.trans_le (Nat.le_add_right n (j*k))
-  have hu := (level_pos hx hx1 (j+1)).ne'
-  have hul := (level_pos hx hx1 j).ne'
-  have hv := variance_pos hx hx1 j
-  have hvEq := variance_rewrite hx hx1 hn k j
-  obtain ⟨hp, hp1⟩ := parameter_bounds hx hx1 j
-  have hη : 0 < 1 + perturbation x n k j := by
-    apply pos_of_mul_pos_left _ (mul_nonneg hnR.le hv.le)
-    rw [mul_comm, ← hvEq]
-    exact mul_pos (mul_pos hm hp) (sub_pos.mpr hp1)
-  have hExp :
-      (((k : ℝ) - (↑(n+j*k) : ℝ) * parameter x j)^2 /
-        (2 * (↑(n+j*k) : ℝ) * parameter x j * (1-parameter x j))) + correction x n k j =
-        curvature x j * deviation x n k ^ 2 / (2*n) := by
-    rw [deviation_rewrite hx hx1,
-      show 2 * (↑(n+j*k) : ℝ) * parameter x j * (1-parameter x j) =
-        2 * ((↑(n+j*k) : ℝ) * parameter x j * (1-parameter x j)) by ring, hvEq]
-    have hηne := hη.ne'
-    unfold variance correction curvature
-    field_simp [hx.ne']
-    unfold perturbation
-    field_simp
-  have hsqrt :
-      sqrt (2*π*(↑(n+j*k) : ℝ)*parameter x j*(1-parameter x j)) =
-      sqrt (2*π*n*variance x j) * sqrt (1+perturbation x n k j) := by
-    rw [show 2*π*(↑(n+j*k) : ℝ)*parameter x j*(1-parameter x j) =
-      2*π*((↑(n+j*k) : ℝ)*parameter x j*(1-parameter x j)) by ring, hvEq]
-    rw [show 2*π*((n : ℝ)*variance x j*(1+perturbation x n k j)) =
-      (2*π*n*variance x j)*(1+perturbation x n k j) by ring]
-    exact sqrt_mul (by positivity) _
-  unfold fixedRatio movingRatio
-  dsimp only
-  rw [hsqrt, mul_assoc _ (exp _) (exp _),
-    ← exp_add, hExp]
-  rw [eq_div_iff (sqrt_pos.mpr hη).ne']
-  ring
-
-private theorem fixed_ratio_tends_to_one {x : ℝ} (hx : 0 < x) (hx1 : x < 1) (j : ℕ) :
-    Tendsto (fun a : ℕ × ℕ => fixedRatio x a.1 a.2 j) (windowFilter x) (𝓝 1) := by
-  have hden := ((perturbation_tends_to_zero x j).const_add 1).sqrt
-  have h := ((moving_ratio_tends_to_one hx hx1 j).mul
-    (correction_tends_to_zero x j).rexp).div hden (by simp)
-  simp only [exp_zero, mul_one, add_zero, sqrt_one, div_one] at h
-  apply h.congr'
-  filter_upwards [(window_n x).eventually (eventually_gt_atTop 0)] with a ha
-  exact (fixed_ratio_rewrite hx hx1 ha a.2 j).symm
 
 private noncomputable def productRatio (x : ℝ) (n k : ℕ) : ℝ :=
   ∏ j ∈ range 6, fixedRatio x n k j
@@ -578,16 +345,6 @@ private theorem gaussianRate_exact {x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
   field_simp [hx.ne', h1.ne', h5.ne']
   ring
 
-private theorem variance_product {x : ℝ} (hx : 0 < x) (hx1 : x < 1) (l : ℕ) :
-    (∏ j ∈ range l, variance x j) = x^l * level x 0 / level x l := by
-  induction l with
-  | zero => simp [(level_pos hx hx1 0).ne']
-  | succ j ih =>
-    have hj := (level_pos hx hx1 j).ne'
-    have hj1 := (level_pos hx hx1 (j+1)).ne'
-    rw [prod_range_succ, ih, variance, pow_succ]
-    field_simp
-
 private theorem prefactor_sq {x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
     prefactor x ^ 2 = (2*π)^6 * (x^6 * (1-x) / (1+5*x)) := by
   rw [prefactor, ← Finset.prod_pow]
@@ -599,7 +356,6 @@ private theorem prefactor_sq {x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
     _ = _ := by
       rw [prod_mul_distrib, prod_const, card_range, variance_product hx hx1,
         level_zero, level_six]
-
 
 private noncomputable def normalizedRoot (x : ℝ) : ℝ :=
   π ^ (5 / 2 : ℝ) * (sqrt (π / gaussianRate x) / prefactor x)
