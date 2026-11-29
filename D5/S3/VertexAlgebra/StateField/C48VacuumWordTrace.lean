@@ -792,7 +792,7 @@ private theorem mem_vacuumCompositions (k : ℕ) (rs : List ℤ) (hlen : rs.leng
       have hcast : ((j + 2 : ℕ) : ℤ) = r := by dsimp [j]; omega
       have hsub : (r + rs.sum).toNat - (j + 2) = rs.sum.toNat := by dsimp [j]; omega
       have hlt : j < (r + rs.sum).toNat - 1 := by dsimp [j]; omega
-      rw [List.sum_cons, vacuumCompositions, if_neg (by omega)]
+      rw [List.sum_cons, vacuumCompositions, ite_eq_right (by omega)]
       exact List.mem_flatMap.mpr ⟨j, List.mem_range.mpr hlt,
         List.mem_map.mpr ⟨rs, hsub ▸ ih rs hk htail, by rw [hcast]⟩⟩
 

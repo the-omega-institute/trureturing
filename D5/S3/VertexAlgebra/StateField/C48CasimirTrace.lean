@@ -56,9 +56,9 @@ def projectedZeroMode (e : (P × ℂ) ≃ₗ[ℂ] G.grade 3) {v : V} (hv : v ∈
     Module.End ℂ P :=
   projectedZeroModeAt e hv
 
-private theorem skew_pair_of_even {h : ℤ} (even : Even h) (symm : form.IsSymm) {a v z : V}
+private theorem skew_pair (h : ℤ) (symm : form.IsSymm) {a v z : V}
     (translation_pair : ∀ x, form (F.translation x) z = 0) :
-    form z (μ (h - 1) a v) = form (μ (h - 1) v a) z := by
+    form z (μ (h - 1) a v) = (-1 : ℂ) ^ h * form (μ (h - 1) v a) z := by
   let term (j : ℕ) : V :=
     (((-1 : ℂ) ^ (h - 1 + (j : ℤ) + 1)) / (j.factorial : ℂ)) •
       (F.translation ^ j) (μ (h - 1 + j) v a)
@@ -68,9 +68,10 @@ private theorem skew_pair_of_even {h : ℤ} (even : Even h) (symm : form.IsSymm)
   rw [skew]
   change (form z).toAddMonoidHom (∑ᶠ j, term j) = _
   rw [(form z).toAddMonoidHom.map_finsum finite, finsum_eq_single _ 0]
-  · simp only [term, Nat.cast_zero, add_zero, sub_add_cancel, even.neg_one_zpow,
-      Nat.factorial_zero, Nat.cast_one, div_one, pow_zero, Module.End.one_apply, one_smul]
-    exact symm.eq z (μ (h - 1) v a)
+  · simp only [term, Nat.cast_zero, add_zero, sub_add_cancel, Nat.factorial_zero,
+      Nat.cast_one, div_one, pow_zero, Module.End.one_apply]
+    change form z ((-1 : ℂ) ^ h • μ (h - 1) v a) = _
+    rw [map_smul, smul_eq_mul, symm.eq z]
   · intro j hj
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
     change form z (term k.succ) = 0
@@ -115,7 +116,37 @@ private theorem projectedZeroModeAt_pair {h : ℤ} {v : V}
 
 include gradeOne in
 /-- The odd-primary adjoint gives the minus sign. In skew symmetry, all positive
-translation powers pair to zero with the dual primary, leaving the even-weight trace diagonal. -/
+translation powers pair to zero with the dual primary. The trace diagonal
+carries the parity sign. -/
+theorem casimir_pair_eq_signed_trace {h : ℤ}
+    (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+    (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    (adjP : ∀ (p : P) (j : ℤ) (x y : V),
+      form (μ j (iP p) x) y = -form x (μ (2 * 3 - 2 - j) (iP p) y))
+    {v : V} (hv : v ∈ G.grade h) :
+    form (casimir F h iP b hs) v =
+      -((-1 : ℂ) ^ h) * LinearMap.trace ℂ P (projectedZeroModeAt e hv) := by
+  have descendant_pair (r : ℤ) (hr : 0 < r) (x : V) (p : P) :
+      form (μ (1 - r) ω x) (iP p) = 0 := by
+    rw [virAdj, primary_highest vir grades gradeOne iP primaryRange p r hr, map_zero]
+  have symm : s.IsSymm := ⟨fun x y => by rw [← pairing, ← pairing, grades.symmetric.eq]⟩
+  have coordinate (p : P) (i : ι) : s p (s.dualBasis hs b i) = b.repr p i := by
+    rw [← BilinForm.dualBasis_repr_apply hs, BilinForm.dualBasis_dualBasis hs symm]
+  rw [casimir, BilinForm.sum_left, LinearMap.trace_eq_matrix_trace ℂ b, Matrix.trace,
+    Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [adjP, show (2 * 3 - 2 - (5 - h) : ℤ) = h - 1 by omega,
+    skew_pair h grades.symmetric (fun x => by
+      rw [translate]
+      exact descendant_pair 1 (by decide) x _),
+    projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj hv,
+    coordinate, Matrix.diag_apply, LinearMap.toMatrix_apply, neg_mul]
+
+include gradeOne in
+/-- For an even-weight state, the signed pairing is minus the primary trace. -/
 theorem casimir_pair_eq_neg_trace {h : ℤ} (even : Even h)
     (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
     (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
@@ -125,22 +156,9 @@ theorem casimir_pair_eq_neg_trace {h : ℤ} (even : Even h)
       form (μ j (iP p) x) y = -form x (μ (2 * 3 - 2 - j) (iP p) y))
     {v : V} (hv : v ∈ G.grade h) :
     form (casimir F h iP b hs) v = -LinearMap.trace ℂ P (projectedZeroModeAt e hv) := by
-  have descendant_pair (r : ℤ) (hr : 0 < r) (x : V) (p : P) :
-      form (μ (1 - r) ω x) (iP p) = 0 := by
-    rw [virAdj, primary_highest vir grades gradeOne iP primaryRange p r hr, map_zero]
-  have symm : s.IsSymm := ⟨fun x y => by rw [← pairing, ← pairing, grades.symmetric.eq]⟩
-  have coordinate (p : P) (i : ι) : s p (s.dualBasis hs b i) = b.repr p i := by
-    rw [← BilinForm.dualBasis_repr_apply hs, BilinForm.dualBasis_dualBasis hs symm]
-  rw [casimir, BilinForm.sum_left, LinearMap.trace_eq_matrix_trace ℂ b, Matrix.trace,
-    ← Finset.sum_neg_distrib]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [adjP, show (2 * 3 - 2 - (5 - h) : ℤ) = h - 1 by omega,
-    skew_pair_of_even even grades.symmetric (fun x => by
-      rw [translate]
-      exact descendant_pair 1 (by decide) x _),
-    projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj hv,
-    coordinate, Matrix.diag_apply, LinearMap.toMatrix_apply]
+  simpa only [even.neg_one_zpow, neg_one_mul] using
+    casimir_pair_eq_signed_trace vir grades gradeOne iP hi primaryRange
+      b hs pairing translate virAdj adjP hv
 
 include gradeOne in
 /-- The weight-eight Casimir pairing used in the generation argument. -/
@@ -155,6 +173,7 @@ theorem casimirEight_pair_eq_neg_trace (b : Module.Basis ι ℂ P) (hs : s.Nonde
   casimir_pair_eq_neg_trace vir grades gradeOne iP hi primaryRange ⟨4, by decide⟩
     b hs pairing translate virAdj adjP hv
 
+#print axioms casimir_pair_eq_signed_trace
 #print axioms casimir_pair_eq_neg_trace
 #print axioms casimirEight_pair_eq_neg_trace
 
@@ -377,9 +396,9 @@ private theorem trace_zero_of_orthogonal {t h : ℤ}
 
 include vir grades gradeOne hi primaryRange in
 /-- Höhn's trace-design vanishing on the orthogonal complement of the vacuum
-descendants places an even-weight Casimir in their span. -/
+descendants places the Casimir in their span. -/
 theorem casimir_mem_vacuum_of_trace_vanishing {h : ℤ} [FiniteDimensional ℂ (G.grade h)]
-    (even : Even h) (hh : 4 ≤ h)
+    (hh : 4 ≤ h)
     (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
     (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
     (translate : F.translation = μ 0 ω)
@@ -411,8 +430,9 @@ theorem casimir_mem_vacuum_of_trace_vanishing {h : ℤ} [FiniteDimensional ℂ (
   intro v hv
   change form (v : V) (casimir F h iP b hs) = 0
   rw [grades.symmetric.eq (v : V),
-    casimir_pair_eq_neg_trace vir grades gradeOne iP hi primaryRange even b hs pairing
-      translate virAdj adjP v.property, neg_eq_zero]
+    casimir_pair_eq_signed_trace vir grades gradeOne iP hi primaryRange b hs pairing
+      translate virAdj adjP v.property, mul_eq_zero,
+    or_iff_right (neg_ne_zero.mpr (zpow_ne_zero _ (by norm_num)))]
   have orthogonal (w : V) (hw : w ∈ vacuum) : form w v = 0 :=
     hv ⟨w, vacuumGrade hw⟩ hw
   have ward (r t : ℤ) (hr : 0 < r) (ht : 0 < t) (hweight : r + t = h) :
@@ -437,6 +457,24 @@ theorem casimir_mem_vacuum_of_trace_vanishing {h : ℤ} [FiniteDimensional ℂ (
   exact traceDesign v.property orthogonal
 
 include vir grades gradeOne hi primaryRange in
+/-- Conformal trace design puts each tested Casimir of weight at least four
+in the Virasoro vacuum module. -/
+theorem casimir_mem_vacuum_of_trace_design {h t : ℤ} [FiniteDimensional ℂ (G.grade h)]
+    (hh : 4 ≤ h) (ht : h ≤ t)
+    (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+    (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    (adjP : ∀ (p : P) (j : ℤ) (x y : V),
+      form (μ j (iP p) x) y = -form x (μ (2 * 3 - 2 - j) (iP p) y))
+    (nondegenerate : (form.restrict (G.grade h)).Nondegenerate)
+    (design : GradeThreeConformalTraceDesign G ω t) :
+    casimir F h iP b hs ∈ descendantLevel F ω F.vacuum h :=
+  casimir_mem_vacuum_of_trace_vanishing vir grades gradeOne iP hi primaryRange hh b hs
+    pairing translate virAdj adjP nondegenerate
+    (fun hv => trace_zero_of_orthogonal grades design virAdj nondegenerate hv (by omega) ht)
+
+include vir grades gradeOne hi primaryRange in
 /-- The trace-design vacuum-span argument at weight eight. -/
 theorem casimirEight_mem_vacuum [FiniteDimensional ℂ (G.grade 8)]
     (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
@@ -451,9 +489,10 @@ theorem casimirEight_mem_vacuum [FiniteDimensional ℂ (G.grade 8)]
       LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) = 0) :
     casimirEight F iP b hs ∈ descendantLevel F ω F.vacuum 8 :=
   casimir_mem_vacuum_of_trace_vanishing vir grades gradeOne iP hi primaryRange
-    ⟨4, by decide⟩ (by decide) b hs pairing translate virAdj adjP gradeNondegenerate traceDesign
+    (by decide) b hs pairing translate virAdj adjP gradeNondegenerate traceDesign
 
 #print axioms casimir_mem_vacuum_of_trace_vanishing
+#print axioms casimir_mem_vacuum_of_trace_design
 #print axioms casimirEight_mem_vacuum
 
 section Ward
@@ -743,6 +782,50 @@ theorem casimirResidualTwelve_weight :
     b hs translate weightThree, vacuumWeight, smul_sub]
   rfl
 
+include vir grades gradeOne hi primaryRange translate weightThree pairing virAdj adjP in
+/-- On a conformal 11-design, all lower Casimirs belong to the corresponding
+Virasoro vacuum levels. Weight three follows by applying `L₁` at weight four. -/
+theorem casimir_mem_vacuum_below_twelve
+    (finite : ∀ n, 4 ≤ n → n < 12 → FiniteDimensional ℂ (G.grade n))
+    (nondegenerate : ∀ n, 4 ≤ n → n < 12 → (form.restrict (G.grade n)).Nondegenerate)
+    (design : GradeThreeConformalTraceDesign G ω 11)
+    (n : ℤ) (h0 : 0 ≤ n) (h12 : n < 12) :
+    casimir F n iP b hs ∈ W n := by
+  have high (j : ℤ) (h4 : 4 ≤ j) (hj : j < 12) : casimir F j iP b hs ∈ W j := by
+    let _ := finite j h4 hj
+    exact casimir_mem_vacuum_of_trace_design vir grades gradeOne iP hi primaryRange
+      h4 (by omega) b hs pairing translate virAdj adjP (nondegenerate j h4 hj) design
+  by_cases h4 : 4 ≤ n
+  · exact high n h4 h12
+  have small : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 := by omega
+  rcases small with rfl | rfl | rfl | rfl
+  · have hg := casimir_mem_grade iP primaryRange b hs 0
+    rw [grades.vacuum_span, Submodule.mem_span_singleton] at hg
+    obtain ⟨c, hc⟩ := hg
+    rw [← hc]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨[], by simp, rfl, rfl⟩)
+  · have hg := casimir_mem_grade iP primaryRange b hs 1
+    rw [gradeOne, Submodule.mem_bot] at hg
+    rw [hg]
+    exact Submodule.zero_mem _
+  · have hg := casimir_mem_grade iP primaryRange b hs 2
+    rw [grades.conformal_span, Submodule.mem_span_singleton] at hg
+    obtain ⟨c, hc⟩ := hg
+    rw [← hc]
+    exact Submodule.smul_mem _ _
+      (Submodule.subset_span ⟨[2], by simp, by decide, F.creation ω⟩)
+  · have desc := C48VacuumWard.virasoro_mode_mem_descendantLevel vir (h := 0)
+      (fun r hr => F.creativity ω (r + 1) (by omega))
+      (show μ 1 ω F.vacuum = ((0 : ℤ) : ℂ) • F.vacuum by
+        rw [Int.cast_zero, zero_smul]
+        exact F.creativity ω 1 (by decide))
+      1 4 (high 4 (by decide) (by decide))
+    rw [virasoro_casimir vir grades gradeOne iP primaryRange b hs translate weightThree
+      4 1 (by decide)] at desc
+    have scaled := Submodule.smul_mem (W 3) (3 : ℂ)⁻¹
+      (show (3 : ℂ) • casimir F 3 iP b hs ∈ W 3 by norm_num at desc ⊢; exact desc)
+    simpa only [smul_smul, inv_mul_cancel₀ (by norm_num : (3 : ℂ) ≠ 0), one_smul] using scaled
+
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP spanning in
 /-- When the lower Casimirs lie in the nondegenerate vacuum levels, subtracting
 the Gram projection kills every positive Virasoro mode. -/
@@ -841,6 +924,7 @@ theorem casimirResidualTwelve_square_of_genusOne
   rw [h, map_zero] at square
   exact (by norm_num : (46764556031250 / 230351 : ℂ) ≠ 0) square.symm
 
+#print axioms casimir_mem_vacuum_below_twelve
 #print axioms casimirResidualTwelve_primary
 #print axioms casimirResidualTwelve_weight
 #print axioms casimirResidualTwelve_square_eq_neg_trace
@@ -1694,18 +1778,14 @@ theorem casimirResidualTwelve_square_of_trace_design
       (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 0 j)) := by
     rw [← C48VacuumWard.descendantLevel_eq_word_span vir 0]
     change casimir F 4 iP b hs ∈ descendantLevel F ω F.vacuum 4
-    exact casimir_mem_vacuum_of_trace_vanishing vir grades gradeOne iP hi primaryRange
-      ⟨2, by decide⟩ (by decide) b hs pairing translate virAdj adjP nondegenerate4
-      (fun hv => trace_zero_of_orthogonal grades design virAdj nondegenerate4 hv
-        (by decide) (by decide))
+    exact casimir_mem_vacuum_of_trace_design vir grades gradeOne iP hi primaryRange
+      (by decide) (by decide) b hs pairing translate virAdj adjP nondegenerate4 design
   have span6 : casimir F 6 iP b hs ∈ Submodule.span ℂ
       (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 2 j)) := by
     rw [← C48VacuumWard.descendantLevel_eq_word_span vir 2]
     change casimir F 6 iP b hs ∈ descendantLevel F ω F.vacuum 6
-    exact casimir_mem_vacuum_of_trace_vanishing vir grades gradeOne iP hi primaryRange
-      ⟨3, by decide⟩ (by decide) b hs pairing translate virAdj adjP nondegenerate6
-      (fun hv => trace_zero_of_orthogonal grades design virAdj nondegenerate6 hv
-        (by decide) (by decide))
+    exact casimir_mem_vacuum_of_trace_design vir grades gradeOne iP hi primaryRange
+      (by decide) (by decide) b hs pairing translate virAdj adjP nondegenerate6 design
   exact casimirResidualTwelve_square vir grades gradeOne iP hi primaryRange b hs dim translate
     weightThree pairing virAdj adjP span4 span6
 
