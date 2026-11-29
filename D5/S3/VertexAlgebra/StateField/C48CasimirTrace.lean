@@ -853,22 +853,23 @@ private theorem sum_dual_swap (L : P →ₗ[ℂ] P →ₗ[ℂ] ℂ)
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by rw [coeff j i]
 
+variable (hP : ∀ p : P, iP p ∈ G.grade 3)
 variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
 
 private def crossingProduct (p q : P) (k : ℤ) : ℂ :=
   ∑ i, form (orderedProduct (F := F) (iP (b i)) (iP (s.dualBasis hs b i)) (iP q) k) (iP p)
 
-include primaryRange in
+include hP in
 private theorem crossingProduct_negative (p q : P) {k : ℤ} (hk : k < 0) :
     crossingProduct (F := F) (form := form) iP b hs p q k = 0 := by
   unfold crossingProduct orderedProduct
   apply Finset.sum_eq_zero
   intro i _
-  rw [gradeThree_mode_zero (primary_mem_grade_three iP primaryRange (s.dualBasis hs b i))
-    (primary_mem_grade_three iP primaryRange q) (show 5 < 5 - k by omega)]
+  rw [gradeThree_mode_zero (hP (s.dualBasis hs b i))
+    (hP q) (show 5 < 5 - k by omega)]
   simp
 
-include primaryRange in
+include hP in
 private theorem crossingNumerator_symmetric (symm : s.IsSymm) (p q : P) (k : ℤ) :
     clearProduct (crossingProduct (F := F) (form := form) iP b hs p q) k =
       clearProduct (crossingProduct (F := F) (form := form) iP b hs p q) (12 - k) := by
@@ -896,20 +897,231 @@ private theorem crossingNumerator_symmetric (symm : s.IsSymm) (p q : P) (k : ℤ
   simp only [read]
   apply Finset.sum_congr rfl
   intro i _
-  rw [clearProduct_reverse (primary_mem_grade_three iP primaryRange (b i))
-    (primary_mem_grade_three iP primaryRange (s.dualBasis hs b i)) k]
+  rw [clearProduct_reverse (hP (b i))
+    (hP (s.dualBasis hs b i)) k]
 
 private def crossingNumerator (p q : P) (i : Fin 13) : ℂ :=
   clearProduct (crossingProduct (F := F) (form := form) iP b hs p q) i.val
 
-include primaryRange in
+include hP in
 private theorem crossingNumerator_rev (symm : s.IsSymm) (p q : P) (i : Fin 13) :
     crossingNumerator (F := F) (form := form) iP b hs p q i.rev =
       crossingNumerator (F := F) (form := form) iP b hs p q i := by
   have index : ∀ i : Fin 13, (i.rev.val : ℤ) = 12 - (i.val : ℤ) := by decide +kernel
   unfold crossingNumerator
   rw [index i]
-  exact (crossingNumerator_symmetric iP primaryRange b hs symm p q (i.val : ℤ)).symm
+  exact (crossingNumerator_symmetric iP hP b hs symm p q (i.val : ℤ)).symm
+
+private theorem crossing_finsum_range {E : Type*} [AddCommMonoid E]
+    (f : ℕ → E) (N : ℕ) (tail : ∀ j ≥ N, f j = 0) :
+    (∑ᶠ j, f j) = ∑ j ∈ Finset.range N, f j := by
+  apply finsum_eq_sum_of_support_subset
+  intro j hj
+  by_contra outside
+  exact hj (tail j (by simpa using outside))
+
+private theorem gradeThree_iterate_convolution {u v x : V}
+    (hu : u ∈ G.grade 3) (hv : v ∈ G.grade 3) (hx : x ∈ G.grade 3) (n : ℕ) :
+    (∑ j ∈ Finset.range (n + 1), (Nat.choose 6 j : ℂ) •
+      μ ((n : ℤ) - j - 1) (μ (5 - ((n : ℤ) - j)) u v) x) =
+    ∑ j ∈ Finset.range 13, ((-1 : ℂ) ^ j * integerBinomial (5 - n) j) •
+      orderedProduct (F := F) u v x (12 - n - j) := by
+  have raw := (F.borcherds u v x 6 ((n : ℤ) - 7) (5 - n)).2.2.2
+  change (∑ᶠ j : ℕ, integerBinomial 6 j •
+      μ (6 + ((n : ℤ) - 7) - j) (μ (5 - n + j) u v) x) =
+    ∑ᶠ j : ℕ, ((-1 : ℂ) ^ j * integerBinomial (5 - n) j) •
+      (μ (6 + (5 - n) - j) u (μ ((n : ℤ) - 7 + j) v x) -
+        epsilon (5 - n) • μ ((n : ℤ) - 7 + (5 - n) - j) v (μ (6 + j) u x)) at raw
+  have reverseZero (j : ℕ) : μ (6 + j) u x = 0 := gradeThree_mode_zero hu hx (by omega)
+  have outerLeft (j : ℕ) : 6 + ((n : ℤ) - 7) - j = (n : ℤ) - j - 1 := by omega
+  have innerLeft (j : ℕ) : 5 - (n : ℤ) + j = 5 - ((n : ℤ) - j) := by omega
+  have outerRight (j : ℕ) : 6 + (5 - (n : ℤ)) - j = 12 - n - j - 1 := by omega
+  have innerRight (j : ℕ) : (n : ℤ) - 7 + j = 5 - (12 - n - j) := by omega
+  simp only [reverseZero, map_zero, smul_zero, sub_zero, crossingBinomial_six,
+    outerLeft, innerLeft, outerRight, innerRight] at raw
+  change _ = ∑ᶠ j : ℕ, ((-1 : ℂ) ^ j * integerBinomial (5 - n) j) •
+    orderedProduct (F := F) u v x (12 - n - j) at raw
+  have leftTail (j : ℕ) (hj : n + 1 ≤ j) :
+      (Nat.choose 6 j : ℂ) • μ ((n : ℤ) - j - 1) (μ (5 - ((n : ℤ) - j)) u v) x = 0 := by
+    simp [gradeThree_mode_zero hu hv (show 5 < 5 - ((n : ℤ) - j) by omega)]
+  have rightTail (j : ℕ) (hj : 13 ≤ j) :
+      ((-1 : ℂ) ^ j * integerBinomial (5 - n) j) •
+        orderedProduct (F := F) u v x (12 - n - j) = 0 := by
+    simp [orderedProduct, gradeThree_mode_zero hv hx
+      (show 5 < 5 - (12 - (n : ℤ) - j) by omega)]
+  simpa only [crossing_finsum_range _ _ leftTail, crossing_finsum_range _ _ rightTail] using raw
+
+private def crossingIterate (p q : P) (n : ℕ) : ℂ :=
+  form (μ ((n : ℤ) - 1) (casimir F n iP b hs) (iP q)) (iP p)
+
+include hP in
+private theorem crossingIterate_convolution (p q : P) (n : ℕ) :
+    (∑ j ∈ Finset.range (n + 1), (Nat.choose 6 j : ℂ) *
+      crossingIterate (F := F) (form := form) iP b hs p q (n - j)) =
+    ∑ j ∈ Finset.range 13, ((-1 : ℂ) ^ j * integerBinomial (5 - n) j) *
+      crossingProduct (F := F) (form := form) iP b hs p q (12 - n - j) := by
+  unfold crossingIterate crossingProduct casimir
+  simp only [map_sum, LinearMap.sum_apply, Finset.mul_sum]
+  rw [Finset.sum_comm (t := Finset.univ), Finset.sum_comm (t := Finset.univ)]
+  apply Finset.sum_congr rfl
+  intro i _
+  have raw := congrArg (fun w : V => form w (iP p))
+    (gradeThree_iterate_convolution (hP (b i))
+      (hP (s.dualBasis hs b i))
+      (hP q) n)
+  simp only [map_sum, LinearMap.sum_apply, form.map_smul₂, smul_eq_mul] at raw
+  rw [← raw]
+  apply Finset.sum_congr rfl
+  intro j hj
+  have cast : ((n - j : ℕ) : ℤ) = (n : ℤ) - j := Int.ofNat_sub (by
+    have := Finset.mem_range.mp hj
+    omega)
+  rw [cast]
+
+private def crossingMoment (A : Fin 13 → ℂ) (n : ℕ) : ℂ :=
+  ∑ i : Fin 13, A i * (Nat.choose (12 - i.val) n : ℂ)
+
+private def productWindow (P₀ : Fin 13 → ℂ) (k : ℤ) : ℂ :=
+  ∑ s : Fin 13, if (s.val : ℤ) = k then P₀ s else 0
+
+private theorem productWindow_eq (p : ℤ → ℂ) (neg : ∀ k < 0, p k = 0)
+    (k : ℤ) (hk : k ≤ 12) : productWindow (fun i => p i.val) k = p k := by
+  by_cases h : k < 0
+  · rw [neg k h]
+    exact Finset.sum_eq_zero fun s _ => ite_eq_right (by have := s.isLt; omega)
+  · have cast : (k.toNat : ℤ) = k := Int.toNat_of_nonneg (by omega)
+    unfold productWindow
+    rw [Finset.sum_eq_single (⟨k.toNat, by omega⟩ : Fin 13)]
+    · simp [cast]
+    · intro s _ hs
+      refine ite_eq_right fun he => hs (Fin.ext ?_)
+      change s.val = k.toNat
+      omega
+    · simp
+
+-- The kernel checks all 169 coefficients, each with a finite double sum.
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+private theorem crossingMoment_integer (n s : Fin 13) :
+    (∑ i : Fin 13, ∑ j ∈ Finset.range 7,
+      if (s.val : ℤ) = (i.val : ℤ) - j then
+        (-1 : ℤ) ^ j * (Nat.choose 6 j : ℤ) * (Nat.choose (12 - i.val) n.val : ℤ)
+      else 0) =
+    ∑ j ∈ Finset.range 13, if (s.val : ℤ) = 12 - (n.val : ℤ) - j then
+      (-1 : ℤ) ^ j * Ring.choose (5 - (n.val : ℤ)) j else 0 := by
+  revert n s
+  decide +kernel
+
+private theorem crossingMoment_fromProduct (p : ℤ → ℂ) (neg : ∀ k < 0, p k = 0) (n : ℕ) :
+    crossingMoment (fun i => clearProduct p i.val) n =
+      ∑ j ∈ Finset.range 13, ((-1 : ℂ) ^ j * integerBinomial (5 - n) j) *
+        p (12 - n - j) := by
+  by_cases hn : n < 13
+  · let N : Fin 13 := ⟨n, hn⟩
+    let P₀ : Fin 13 → ℂ := fun s => p s.val
+    have w (k : ℤ) (h : k ≤ 12) : productWindow P₀ k = p k := productWindow_eq p neg k h
+    have coefficient (s : Fin 13) :
+        (∑ i : Fin 13, ∑ j ∈ Finset.range 7,
+          if (s.val : ℤ) = (i.val : ℤ) - j then
+            (-1 : ℂ) ^ j * (Nat.choose 6 j : ℂ) * (Nat.choose (12 - i.val) n : ℂ)
+          else 0) =
+        ∑ j ∈ Finset.range 13, if (s.val : ℤ) = 12 - (n : ℤ) - j then
+          (-1 : ℂ) ^ j * integerBinomial (5 - n) j else 0 := by
+      have h := congrArg (fun z : ℤ => (z : ℂ)) (crossingMoment_integer N s)
+      simp only [Int.cast_sum, apply_ite (fun z : ℤ => (z : ℂ)), Int.cast_mul, Int.cast_pow,
+        Int.cast_neg, Int.cast_one, Int.cast_zero, Int.cast_natCast, N] at h
+      simpa only [integerBinomial] using h
+    have weighted (a : ℂ) (k : ℤ) (hk : k ≤ 12) :
+        a * p k = ∑ s : Fin 13, (if (s.val : ℤ) = k then a else 0) * P₀ s := by
+      rw [← w k hk, productWindow, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro s _
+      split <;> simp
+    have left (i : Fin 13) (j : ℕ) :
+        (((-1 : ℂ) ^ j * (Nat.choose 6 j : ℂ)) * p ((i.val : ℤ) - j)) *
+          (Nat.choose (12 - i.val) n : ℂ) =
+        ∑ s : Fin 13, (if (s.val : ℤ) = (i.val : ℤ) - j then
+          (-1 : ℂ) ^ j * (Nat.choose 6 j : ℂ) * (Nat.choose (12 - i.val) n : ℂ)
+          else 0) * P₀ s := by
+      rw [mul_right_comm]
+      exact weighted _ _ (by have := i.isLt; omega)
+    unfold crossingMoment clearProduct
+    simp only [smul_eq_mul, Finset.sum_mul]
+    have right (j : ℕ) := weighted ((-1 : ℂ) ^ j * integerBinomial (5 - n) j)
+      (12 - n - j) (by omega)
+    simp_rw [left, right]
+    simp_rw [Finset.sum_comm (s := Finset.range 7) (t := Finset.univ)]
+    rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ),
+      Finset.sum_comm (s := Finset.range 13) (t := Finset.univ)]
+    apply Finset.sum_congr rfl
+    intro s _
+    simp_rw [← Finset.sum_mul, coefficient]
+  · unfold crossingMoment
+    rw [Finset.sum_eq_zero, Finset.sum_eq_zero]
+    · intro j _
+      rw [neg _ (by omega), mul_zero]
+    · intro i _
+      rw [Nat.choose_eq_zero_of_lt (show 12 - i.val < n by omega), Nat.cast_zero, mul_zero]
+
+private theorem crossingConvolution_integer (i : Fin 13) (n : ℕ) :
+    (∑ j ∈ Finset.range (n + 1), (Nat.choose 6 j : ℤ) *
+      Ring.choose (6 - (i.val : ℤ)) (n - j)) = (Nat.choose (12 - i.val) n : ℤ) := by
+  by_cases hn : n < 13
+  · have finite : ∀ i n : Fin 13,
+        (∑ j ∈ Finset.range (n.val + 1), (Nat.choose 6 j : ℤ) *
+          Ring.choose (6 - (i.val : ℤ)) (n.val - j)) =
+        (Nat.choose (12 - i.val) n.val : ℤ) := by decide +kernel
+    exact finite i ⟨n, hn⟩
+  · have h := Ring.add_choose_eq (r := (6 : ℤ)) (s := 6 - (i.val : ℤ)) n (Commute.all _ _)
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+      (fun j k => Ring.choose (6 : ℤ) j * Ring.choose (6 - (i.val : ℤ)) k)] at h
+    have bound := i.isLt
+    have index : (6 : ℤ) + (6 - (i.val : ℤ)) = ((12 - i.val : ℕ) : ℤ) := by omega
+    have six (j : ℕ) : Ring.choose (6 : ℤ) j = (Nat.choose 6 j : ℤ) :=
+      Ring.choose_natCast 6 j
+    simpa only [index, Ring.choose_natCast, six] using h.symm
+
+private theorem crossingCoefficient_convolution (A : Fin 13 → ℂ) (n : ℕ) :
+    (∑ j ∈ Finset.range (n + 1), (Nat.choose 6 j : ℂ) * crossingCoefficient A (n - j)) =
+      crossingMoment A n := by
+  simp only [crossingCoefficient, crossingMoment, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i _
+  have h := congrArg (fun z : ℤ => (z : ℂ)) (crossingConvolution_integer i n)
+  simp only [Int.cast_sum, Int.cast_mul, Int.cast_natCast] at h
+  rw [← h, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [integerBinomial, mul_left_comm]
+
+include hP in
+private theorem crossingIterate_eq (p q : P) (n : ℕ) :
+    crossingCoefficient (fun i => clearProduct
+      (crossingProduct (F := F) (form := form) iP b hs p q) i.val) n =
+      crossingIterate (F := F) (form := form) iP b hs p q n := by
+  let product := crossingProduct (F := F) (form := form) iP b hs p q
+  let A : Fin 13 → ℂ := fun i => clearProduct product i.val
+  let B := crossingIterate (F := F) (form := form) iP b hs p q
+  change crossingCoefficient A n = B n
+  have system (m : ℕ) :
+      (∑ j ∈ Finset.range (m + 1), (Nat.choose 6 j : ℂ) * crossingCoefficient A (m - j)) =
+      ∑ j ∈ Finset.range (m + 1), (Nat.choose 6 j : ℂ) * B (m - j) := by
+    rw [crossingCoefficient_convolution, crossingIterate_convolution iP hP b hs]
+    exact crossingMoment_fromProduct product
+      (fun k hk => crossingProduct_negative iP hP b hs p q hk) m
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    have h := system n
+    rw [Finset.sum_range_succ', Finset.sum_range_succ'] at h
+    simp only [Nat.sub_zero, Nat.choose_zero_right, Nat.cast_one, one_mul] at h
+    have tail : (∑ j ∈ Finset.range n,
+        (Nat.choose 6 (j + 1) : ℂ) * crossingCoefficient A (n - (j + 1))) =
+        ∑ j ∈ Finset.range n, (Nat.choose 6 (j + 1) : ℂ) * B (n - (j + 1)) := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      rw [ih _ (by have := Finset.mem_range.mp hj; omega)]
+    exact add_left_cancel (tail ▸ h)
 
 private def crossingBinomial (i : Fin 7) (n : ℕ) : ℤ :=
   Ring.choose (6 - (i.val : ℤ)) n +
@@ -1132,6 +1344,86 @@ structure GenusZeroCrossing (F : StateFieldVertexAlgebra V) (iP : P →ₗ[ℂ] 
   iterate : ∀ p q (n : ℕ), crossingCoefficient (numerator p q) n =
     form (modesOfStateField F.stateField ((n : ℤ) - 1) (casimir F n iP b hs) (iP q)) (iP p)
 
+private theorem gradeThree_mode_four (h₁ : G.grade 1 = ⊥) {u v : V}
+    (hu : u ∈ G.grade 3) (hv : v ∈ G.grade 3) : μ 4 u v = 0 := by
+  have mem := G.mode_mem hu hv 4
+  change μ 4 u v ∈ G.grade 1 at mem
+  rwa [h₁, Submodule.mem_bot] at mem
+
+private theorem gradeThree_mode_skew (h₀ : G.grade 0 = Submodule.span ℂ {F.vacuum})
+    (h₁ : G.grade 1 = ⊥) {u v : V} (hu : u ∈ G.grade 3) (hv : v ∈ G.grade 3)
+    (m : ℤ) (hm : m = 3 ∨ m = 5) : μ m u v = μ m v u := by
+  have skew := ((SkewSymmetry.skew_symmetry F u v).1 m).2
+  change μ m u v = ∑ᶠ j : ℕ,
+    (((-1 : ℂ) ^ (m + (j : ℤ) + 1)) / (j.factorial : ℂ)) •
+      (F.translation ^ j) (μ (m + j) v u) at skew
+  rw [skew, finsum_eq_single _ 0]
+  · rcases hm with rfl | rfl <;> norm_num
+  · intro j hj
+    have hT : F.translation (μ (m + j) v u) = 0 := by
+      by_cases high : 5 < m + (j : ℤ)
+      · simp [gradeThree_mode_zero hv hu high]
+      · by_cases four : m + (j : ℤ) = 4
+        · simp [four, gradeThree_mode_four h₁ hv hu]
+        · have five : m + (j : ℤ) = 5 := by omega
+          have mem := G.mode_mem hv hu 5
+          change μ 5 v u ∈ G.grade 0 at mem
+          rw [h₀] at mem
+          obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp mem
+          rw [five, ← hc, map_smul, F.translation_vacuum, smul_zero]
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
+    simp only [pow_succ, Module.End.mul_apply, hT, map_zero, smul_zero]
+
+include hP in
+private theorem crossingDirect_ofGrading (h₀ : G.grade 0 = Submodule.span ℂ {F.vacuum})
+    (h₁ : G.grade 1 = ⊥) (p q : P) (n : Fin 3) :
+    let A : Fin 13 → ℂ := fun i =>
+      clearProduct (crossingProduct (F := F) (form := form) iP b hs p q) i.val
+    ![A 0, -6 * A 0 - A 1, 15 * A 0 + 5 * A 1 + A 2] n =
+      ∑ i, form (μ ((n.val : ℤ) - 1) (iP (b i))
+        (μ (5 - (n.val : ℤ)) (iP q) (iP (s.dualBasis hs b i)))) (iP p) := by
+  let product := crossingProduct (F := F) (form := form) iP b hs p q
+  let A : Fin 13 → ℂ := fun i => clearProduct product i.val
+  change ![A 0, -6 * A 0 - A 1, 15 * A 0 + 5 * A 1 + A 2] n = _
+  have swap (i : ι) :
+      μ (5 - (n.val : ℤ)) (iP q) (iP (s.dualBasis hs b i)) =
+      μ (5 - (n.val : ℤ)) (iP (s.dualBasis hs b i)) (iP q) := by
+    fin_cases n
+    · exact gradeThree_mode_skew h₀ h₁ (hP _) (hP _) 5 (Or.inr rfl)
+    · change μ 4 (iP q) (iP (s.dualBasis hs b i)) =
+        μ 4 (iP (s.dualBasis hs b i)) (iP q)
+      rw [gradeThree_mode_four h₁ (hP _) (hP _), gradeThree_mode_four h₁ (hP _) (hP _)]
+    · exact gradeThree_mode_skew h₀ h₁ (hP _) (hP _) 3 (Or.inl rfl)
+  simp_rw [swap]
+  change ![A 0, -6 * A 0 - A 1, 15 * A 0 + 5 * A 1 + A 2] n = product n.val
+  have one : product 1 = 0 := by
+    apply Finset.sum_eq_zero
+    intro i _
+    change form (μ 0 (iP (b i)) (μ 4 (iP (s.dualBasis hs b i)) (iP q))) (iP p) = 0
+    rw [gradeThree_mode_four h₁ (hP _) (hP _)]
+    simp
+  have neg (k : ℤ) (hk : k < 0) : product k = 0 :=
+    crossingProduct_negative iP hP b hs p q hk
+  have a₀ : A 0 = product 0 := by
+    norm_num [A, clearProduct, Finset.sum_range_succ, smul_eq_mul, neg]
+  have a₁ : A 1 = -6 * product 0 := by
+    norm_num [A, clearProduct, Finset.sum_range_succ, smul_eq_mul, neg, one]
+  have a₂ : A 2 = 15 * product 0 + product 2 := by
+    norm_num [A, clearProduct, Finset.sum_range_succ, smul_eq_mul, neg, one,
+      show Nat.choose 6 2 = 15 by decide]
+    ring
+  fin_cases n <;> simp [a₀, a₁, a₂, one] <;> ring
+
+include hP in
+/-- Ordinary Borcherds gives the common genus-zero numerator and its two mode readouts. -/
+def genusZeroCrossingOfGrading (symm : s.IsSymm)
+    (h₀ : G.grade 0 = Submodule.span ℂ {F.vacuum}) (h₁ : G.grade 1 = ⊥) :
+    GenusZeroCrossing F iP form b hs where
+  numerator := crossingNumerator (F := F) (form := form) iP b hs
+  symmetric := crossingNumerator_rev iP hP b hs symm
+  direct := crossingDirect_ofGrading iP hP b hs h₀ h₁
+  iterate := crossingIterate_eq iP hP b hs
+
 open C48MixedPrimaryTrace (primary_commutator translation_mode_of_conformal)
 
 private theorem creation_mode (v : V) : μ (-1) v F.vacuum = v :=
@@ -1296,6 +1588,22 @@ theorem casimirResidualTwelve_square_of_crossing
     norm_num
   exact ⟨square, casimirResidualTwelve_square_of_square vir grades gradeOne iP primaryRange
     b hs dim translate weightThree pairing virAdj adjP square⟩
+
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP
+  span4 span6 in
+/-- Ordinary modes and the low vacuum Ward data force the nonzero weight-twelve residual. -/
+theorem casimirResidualTwelve_square :
+    form (casimir F 12 iP b hs) (casimir F 12 iP b hs) = 21113878579659405 / 16 ∧
+    form (casimirResidualTwelve F ω b hs iP) (casimirResidualTwelve F ω b hs iP) =
+      46764556031250 / 230351 ∧ casimirResidualTwelve F ω b hs iP ≠ 0 := by
+  have symm : s.IsSymm := ⟨fun x y => by rw [← pairing, ← pairing, grades.symmetric.eq]⟩
+  exact casimirResidualTwelve_square_of_crossing vir grades gradeOne iP hi primaryRange b hs
+    dim translate weightThree pairing virAdj adjP span4 span6
+    (genusZeroCrossingOfGrading iP (primary_mem_grade_three iP primaryRange) b hs symm
+      grades.vacuum_span gradeOne)
+
+#print axioms genusZeroCrossingOfGrading
+#print axioms casimirResidualTwelve_square
 
 #print axioms casimirTwelve_projectedZeroMode_of_crossing
 #print axioms casimirResidualTwelve_square_of_crossing
