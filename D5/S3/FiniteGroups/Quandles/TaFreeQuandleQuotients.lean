@@ -74,9 +74,39 @@ private theorem selfDistrib1 (x y z : C1) :
 private def rho : ZMod 9 →+* ZMod 3 := ZMod.castHom (by decide) (ZMod 3)
 private def inj (x : ZMod 3) : ZMod 9 := 3 * (x.val : ZMod 9)
 
-private theorem rhoInj : ∀ x : ZMod 3, rho (inj x) = 0 := by decide
-private theorem injAdd : ∀ x y : ZMod 3, inj (x+y) = inj x + inj y := by decide
-private theorem injScale : ∀ x : ZMod 3, 5 * inj x = inj (-x) := by decide
+private theorem rho_lift (x : ZMod 3) : rho (x.val : ZMod 9) = x := by
+  rw [map_natCast, ZMod.natCast_zmod_val]
+
+private theorem inj_rho (z : ZMod 9) : inj (rho z) = 3 * z := by
+  have hrho : rho z = (z.val : ZMod 3) := by
+    calc
+      rho z = rho (z.val : ZMod 9) := congrArg rho (ZMod.natCast_zmod_val z).symm
+      _ = _ := map_natCast rho z.val
+  rw [hrho, inj, ZMod.val_natCast]
+  have h := congrArg (fun n : ℕ => (n : ZMod 9)) (Nat.mod_add_div z.val 3)
+  push_cast at h
+  have h9 : (9 : ZMod 9) = 0 := by decide
+  calc
+    _ = 3 * ((↑(z.val % 3) : ZMod 9) + 3 * ↑(z.val / 3)) := by
+      rw [mul_add, ← mul_assoc, show (3 : ZMod 9) * 3 = 9 by ring, h9, zero_mul, add_zero]
+    _ = 3 * (z.val : ZMod 9) := by rw [h]
+    _ = 3 * z := by rw [ZMod.natCast_zmod_val]
+
+private theorem rhoInj (x : ZMod 3) : rho (inj x) = 0 := by
+  unfold inj
+  rw [map_mul, map_ofNat, show (3 : ZMod 3) = 0 by decide, zero_mul]
+
+private theorem injAdd (x y : ZMod 3) : inj (x + y) = inj x + inj y := by
+  have h : rho ((x.val : ZMod 9) + (y.val : ZMod 9)) = x + y := by
+    rw [map_add, rho_lift, rho_lift]
+  rw [← h, inj_rho, mul_add, inj, inj]
+
+private theorem injScale (x : ZMod 3) : 5 * inj x = inj (-x) := by
+  have h : rho ((5 : ZMod 9) * (x.val : ZMod 9)) = -x := by
+    rw [map_mul, rho_lift, map_ofNat, show (5 : ZMod 3) = -1 by decide, neg_one_mul]
+  rw [← h, inj_rho, inj]
+  ring
+
 private theorem rhoFive : rho 5 = -1 := by decide
 
 private abbrev V3 := ZMod 3 × ZMod 3 × ZMod 3
@@ -89,10 +119,28 @@ private def cocycle (x y : V3) : ZMod 3 :=
 private def model3 (x y : C3) : C3 :=
   (-(x.1+y.1), -(x.2.1+y.2.1), 5*(x.2.2+y.2.2)+inj (cocycle (proj x) (proj y)))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
--- Evaluate the explicit operation on pairs of the 81-element carrier.
-private theorem model3_matches : ∀ x y, model3 x y = op3 x y := by decide
+private theorem rho_scale3 (z : ZMod 9) : rho (5 * z) = -rho z := by
+  rw [map_mul, rhoFive, neg_one_mul]
+
+private theorem model3_matches (x y : C3) : model3 x y = op3 x y := by
+  have hfive : (5 : ZMod 3) = -1 := by decide
+  have reduction :
+      rho (((↑(5 * x.1).val : ZMod 9) * ↑(5 * y.2.1).val -
+          (↑(5 * x.2.1).val : ZMod 9) * ↑(5 * y.1).val) * (5 * x.2.2 - 5 * y.2.2)) =
+        cocycle (proj x) (proj y) := by
+    rw [map_mul, map_sub, map_mul, map_mul, map_sub, rho_lift, rho_lift, rho_lift, rho_lift,
+      rho_scale3, rho_scale3, hfive]
+    simp only [cocycle, proj]
+    ring
+  apply Prod.ext
+  · simp only [model3, op3, loop3, scale3, hfive]
+    ring
+  apply Prod.ext
+  · simp only [model3, op3, loop3, scale3, hfive]
+    ring
+  simp only [model3, op3, loop3, scale3]
+  rw [← reduction, inj_rho]
+  ring
 
 private theorem proj_model3 (x y : C3) : proj (model3 x y) = pairOp (proj x) (proj y) := by
   simp [proj, model3, pairOp, map_add, map_mul, rhoInj, rhoFive]
@@ -144,12 +192,6 @@ private def inv1 (x z : C1) : C1 :=
   let d := -x.2.2.2-z.2.2.2
   (-x.1-z.1-(x.2.1*c-x.2.2.1*b)*(x.2.2.2-d), b, c, d)
 
-private def inv3 (x z : C3) : C3 :=
-  let a := -x.1-z.1
-  let b := -x.2.1-z.2.1
-  let correction := inj (cocycle (proj x) (a,b,-rho x.2.2-rho z.2.2))
-  (a, b, 2*(z.2.2-correction)-x.2.2)
-
 private theorem inv1_left (x y : C1) : inv1 x (op1 x y) = y := by
   rcases x with ⟨a, b, c, d⟩
   rcases y with ⟨e, f, g, h⟩
@@ -162,15 +204,69 @@ private theorem inv1_right (x y : C1) : op1 x (inv1 x y) = y := by
   simp only [inv1, op1, loop1, scale1, Prod.mk.injEq]
   exact ⟨by ring, by ring, by ring, by ring⟩
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 6000000 in
--- Evaluate the explicit operation on pairs of the 81-element carrier.
-private theorem inv3_left : ∀ x y, inv3 x (op3 x y) = y := by decide
+private theorem pairOp_cancel (x y : V3) : pairOp x (pairOp x y) = y := by
+  rcases x with ⟨a, b, c⟩
+  rcases y with ⟨d, e, f⟩
+  simp only [pairOp, Prod.mk.injEq]
+  exact ⟨by ring, by ring, by ring⟩
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 6000000 in
--- Evaluate the explicit operation on pairs of the 81-element carrier.
-private theorem inv3_right : ∀ x y, op3 x (inv3 x y) = y := by decide
+private def inv3 (x z : C3) : C3 :=
+  let v := pairOp (proj x) (proj z)
+  let correction := inj (cocycle (proj x) v)
+  (v.1, v.2.1, 2 * (z.2.2 - correction) - x.2.2)
+
+private theorem proj_inv3 (x z : C3) : proj (inv3 x z) = pairOp (proj x) (proj z) := by
+  apply Prod.ext
+  · rfl
+  apply Prod.ext
+  · rfl
+  change rho (2 * (z.2.2 - inj (cocycle (proj x) (pairOp (proj x) (proj z)))) - x.2.2) =
+    -(rho x.2.2 + rho z.2.2)
+  rw [map_sub, map_mul, map_sub, rhoInj, map_ofNat, sub_zero, show (2 : ZMod 3) = -1 by decide]
+  ring
+
+private theorem inv3_left (x y : C3) : inv3 x (op3 x y) = y := by
+  rw [← model3_matches]
+  have hp := (congrArg (pairOp (proj x)) (proj_model3 x y)).trans (pairOp_cancel (proj x) (proj y))
+  apply Prod.ext
+  · have hfirst := congrArg (fun v : V3 => v.1) hp
+    exact hfirst
+  apply Prod.ext
+  · have hsecond := congrArg (fun v : V3 => v.2.1) hp
+    exact hsecond
+  change 2 * ((model3 x y).2.2 - inj (cocycle (proj x) (pairOp (proj x) (proj (model3 x y))))) -
+    x.2.2 = y.2.2
+  rw [hp]
+  simp only [model3, add_sub_cancel_right]
+  rw [← mul_assoc, show (2 : ZMod 9) * 5 = 1 by decide, one_mul, add_sub_cancel_left]
+
+private theorem inv3_right (x z : C3) : op3 x (inv3 x z) = z := by
+  rw [← model3_matches]
+  have hp := (congrArg (pairOp (proj x)) (proj_inv3 x z)).trans (pairOp_cancel (proj x) (proj z))
+  apply Prod.ext
+  · have hfirst := congrArg (fun v : V3 => v.1) hp
+    exact hfirst
+  apply Prod.ext
+  · have hsecond := congrArg (fun v : V3 => v.2.1) hp
+    exact hsecond
+  change 5 * (x.2.2 + (2 * (z.2.2 - inj (cocycle (proj x) (pairOp (proj x) (proj z)))) - x.2.2)) +
+    inj (cocycle (proj x) (proj (inv3 x z))) = z.2.2
+  rw [proj_inv3]
+  rw [add_comm x.2.2, sub_add_cancel, ← mul_assoc, show (5 : ZMod 9) * 2 = 1 by decide, one_mul,
+    sub_add_cancel]
+
+private theorem fix3 (x : C3) : op3 x x = x := by
+  rw [← model3_matches]
+  rcases x with ⟨a, b, c⟩
+  simp only [model3, cocycle, proj, sub_self, mul_zero, inj, ZMod.val_zero, Nat.cast_zero,
+    add_zero, Prod.mk.injEq]
+  refine ⟨?_, ?_, ?_⟩
+  · ring_nf
+    rw [← mul_neg, show (-2 : ZMod 3) = 1 by decide, mul_one]
+  · ring_nf
+    rw [← mul_neg, show (-2 : ZMod 3) = 1 by decide, mul_one]
+  · ring_nf
+    rw [show (10 : ZMod 9) = 1 by decide, mul_one]
 
 instance quandle1 : Quandle C1 where
   act := op1
@@ -192,10 +288,7 @@ instance quandle3 : Quandle C3 where
   self_distrib := selfDistrib3 _ _ _
   left_inv := inv3_left
   right_inv := inv3_right
-  fix := by
-    intro x
-    have h : ∀ x : C3, op3 x x = x := by decide
-    exact h x
+  fix := fix3 _
 
 private theorem comm1 (x y : C1) : op1 x y = op1 y x := by
   rcases x with ⟨a,b,c,d⟩
@@ -304,95 +397,54 @@ private theorem algebraic_generation1 (x : C1) : ∃ t : Term4, t.eval op1 gens1
   rcases x with ⟨a, b, c, d⟩
   let v := (powers1 central1 a.val).loopWord1 (powers1 (.leaf 1) b.val)
   refine ⟨(v.loopWord1 (powers1 (.leaf 2) c.val)).loopWord1 (powers1 (.leaf 3) d.val), ?_⟩
-  simp [v, eval_loopWord1, eval_powers1, ZMod.natCast_zmod_val, eval_central1, Term4.eval,
+  simp [v, eval_loopWord1, eval_powers1, eval_central1, Term4.eval,
     gens1, loop1, scale1]
 
-private def index3 (x : C3) : Nat := 27*x.1.val + 9*x.2.1.val + x.2.2.val
+private theorem eval_twist3 (t : Term4) :
+    t.twist.eval op3 gens3 = scale3 (t.eval op3 gens3) := by
+  simp [Term4.twist, Term4.eval, gens3, op3, loop3, scale3]
 
-private def words3 : Array Term4 := #[
-  .leaf 0,
-  .leaf 3,
-  .node (.leaf 3) (.node (.leaf 3) (.node (.leaf 0) (.leaf 3))),
-  .node (.leaf 3) (.node (.leaf 0) (.leaf 3)),
-  .node (.leaf 3) (.node (.leaf 0) (.node (.leaf 0) (.leaf 3))),
-  .node (.leaf 0) (.leaf 3),
-  .node (.leaf 0) (.node (.leaf 3) (.node (.leaf 0) (.leaf 3))),
-  .node (.leaf 0) (.node (.leaf 0) (.leaf 3)),
-  .node (.leaf 0) (.node (.leaf 0) (.node (.leaf 0) (.leaf 3))),
-  .leaf 2,
-  .node (.node (.leaf 1) (.leaf 3)) (.node (.leaf 2) (.node (.leaf 0) (.leaf 1))),
-  .node (.node (.leaf 1) (.leaf 2)) (.node (.leaf 0) (.node (.leaf 1) (.leaf 3))),
-  .node (.leaf 3) (.node (.leaf 2) (.leaf 3)),
-  .node (.leaf 3) (.node (.leaf 2) (.node (.leaf 0) (.leaf 3))),
-  .node (.leaf 3) (.node (.leaf 0) (.leaf 2)),
-  .node (.leaf 2) (.node (.leaf 3) (.node (.leaf 2) (.leaf 3))),
-  .node (.leaf 0) (.node (.leaf 2) (.leaf 3)),
-  .node (.leaf 0) (.node (.leaf 2) (.node (.leaf 0) (.leaf 3))),
-  .node (.leaf 0) (.leaf 2),
-  .node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 3) (.node (.leaf 1) (.leaf 2))),
-  .node (.leaf 3) (.node (.leaf 3) (.node (.leaf 2) (.leaf 3))),
-  .node (.leaf 3) (.node (.leaf 3) (.node (.leaf 0) (.leaf 2))),
-  .node (.leaf 3) (.node (.leaf 0) (.node (.leaf 2) (.leaf 3))),
-  .node (.leaf 2) (.leaf 3),
-  .node (.leaf 0) (.node (.leaf 3) (.node (.leaf 2) (.leaf 3))),
-  .node (.leaf 2) (.node (.leaf 0) (.leaf 3)),
-  .node (.leaf 0) (.node (.leaf 0) (.node (.leaf 2) (.leaf 3))),
-  .leaf 1,
-  .node (.node (.leaf 1) (.leaf 2)) (.node (.leaf 3) (.node (.leaf 0) (.leaf 2))),
-  .node (.node (.leaf 0) (.leaf 2)) (.node (.leaf 1) (.node (.leaf 2) (.leaf 3))),
-  .node (.leaf 3) (.node (.leaf 1) (.leaf 3)),
-  .node (.leaf 3) (.node (.leaf 1) (.node (.leaf 0) (.leaf 3))),
-  .node (.leaf 3) (.node (.leaf 0) (.leaf 1)),
-  .node (.leaf 1) (.node (.leaf 3) (.node (.leaf 1) (.leaf 3))),
-  .node (.leaf 0) (.node (.leaf 1) (.leaf 3)),
-  .node (.leaf 0) (.node (.leaf 1) (.node (.leaf 0) (.leaf 3))),
-  .node (.leaf 0) (.node (.leaf 1) (.leaf 2)),
-  .node (.node (.leaf 0) (.leaf 2)) (.node (.leaf 1) (.leaf 3)),
-  .node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 2) (.node (.leaf 0) (.leaf 3))),
-  .node (.node (.leaf 1) (.leaf 3)) (.node (.leaf 2) (.node (.leaf 0) (.leaf 3))),
-  .node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 2) (.leaf 3)),
-  .node (.leaf 3) (.node (.leaf 1) (.leaf 2)),
-  .node (.node (.leaf 1) (.leaf 2)) (.node (.leaf 3) (.node (.leaf 0) (.leaf 3))),
-  .node (.node (.leaf 0) (.leaf 3)) (.node (.leaf 1) (.leaf 2)),
-  .node (.leaf 1) (.node (.leaf 2) (.node (.leaf 1) (.leaf 3))),
-  .node (.leaf 2) (.node (.leaf 0) (.leaf 1)),
-  .node (.leaf 3) (.node (.leaf 1) (.node (.leaf 2) (.leaf 3))),
-  .node (.leaf 2) (.node (.leaf 1) (.node (.leaf 0) (.leaf 3))),
-  .node (.node (.leaf 0) (.leaf 3)) (.node (.leaf 1) (.node (.leaf 2) (.leaf 3))),
-  .node (.leaf 2) (.node (.leaf 1) (.leaf 3)),
-  .node (.leaf 0) (.node (.leaf 1) (.node (.leaf 2) (.leaf 3))),
-  .node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 3) (.node (.leaf 2) (.leaf 3))),
-  .node (.node (.leaf 0) (.leaf 3)) (.node (.leaf 1) (.node (.leaf 0) (.leaf 2))),
-  .node (.leaf 1) (.node (.node (.leaf 0) (.leaf 2)) (.node (.leaf 1) (.leaf 3))),
-  .node (.leaf 0) (.leaf 1),
-  .node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 0) (.node (.leaf 1) (.leaf 2))),
-  .node (.leaf 3) (.node (.leaf 3) (.node (.leaf 1) (.leaf 3))),
-  .node (.leaf 3) (.node (.leaf 3) (.node (.leaf 0) (.leaf 1))),
-  .node (.leaf 3) (.node (.leaf 0) (.node (.leaf 1) (.leaf 3))),
-  .node (.leaf 1) (.leaf 3),
-  .node (.leaf 0) (.node (.leaf 3) (.node (.leaf 1) (.leaf 3))),
-  .node (.leaf 1) (.node (.leaf 0) (.leaf 3)),
-  .node (.leaf 0) (.node (.leaf 0) (.node (.leaf 1) (.leaf 3))),
-  .node (.leaf 1) (.node (.leaf 0) (.leaf 2)),
-  .node (.leaf 1) (.node (.leaf 2) (.leaf 3)),
-  .node (.leaf 0) (.node (.leaf 2) (.node (.leaf 1) (.leaf 3))),
-  .node (.node (.leaf 2) (.leaf 3)) (.node (.leaf 0) (.node (.leaf 1) (.leaf 3))),
-  .node (.node (.leaf 0) (.leaf 2)) (.node (.leaf 3) (.node (.leaf 0) (.leaf 1))),
-  .node (.leaf 1) (.node (.leaf 2) (.node (.leaf 0) (.leaf 3))),
-  .node (.node (.leaf 0) (.leaf 2)) (.node (.leaf 3) (.node (.leaf 1) (.leaf 3))),
-  .node (.leaf 3) (.node (.leaf 2) (.node (.leaf 1) (.leaf 3))),
-  .node (.leaf 2) (.node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 2) (.leaf 3))),
-  .node (.leaf 1) (.leaf 2),
-  .node (.leaf 2) (.node (.leaf 3) (.node (.leaf 0) (.leaf 1))),
-  .node (.leaf 1) (.node (.leaf 0) (.node (.leaf 2) (.leaf 3))),
-  .node (.leaf 3) (.node (.leaf 3) (.node (.leaf 1) (.leaf 2))),
-  .node (.leaf 1) (.node (.leaf 3) (.node (.leaf 0) (.leaf 2))),
-  .node (.leaf 2) (.node (.leaf 0) (.node (.leaf 1) (.leaf 3))),
-  .node (.leaf 1) (.node (.leaf 3) (.node (.leaf 2) (.leaf 3))),
-  .node (.leaf 0) (.node (.leaf 3) (.node (.leaf 1) (.leaf 2))),
-  .node (.leaf 0) (.node (.node (.leaf 0) (.leaf 3)) (.node (.leaf 1) (.leaf 2)))]
+private def Term4.untwist3 (t : Term4) : Term4 := t.twist.twist.twist.twist.twist
 
-private theorem generated3 : ∀ x : C3, (words3[index3 x]!).eval op3 gens3 = x := by decide
+private def Term4.loopWord3 (s t : Term4) : Term4 := .node s.untwist3 t.untwist3
+
+private theorem scale3_untwist (t : Term4) :
+    scale3 (t.untwist3.eval op3 gens3) = t.eval op3 gens3 := by
+  simp only [Term4.untwist3, eval_twist3]
+  generalize t.eval op3 gens3 = x
+  rcases x with ⟨a, b, c⟩
+  simp only [scale3, Prod.mk.injEq]
+  refine ⟨?_, ?_, ?_⟩ <;> ring_nf
+  · rw [show (15625 : ZMod 3) = 1 by decide, mul_one]
+  · rw [show (15625 : ZMod 3) = 1 by decide, mul_one]
+  · rw [show (15625 : ZMod 9) = 1 by decide, mul_one]
+
+private theorem eval_loopWord3 (s t : Term4) :
+    (s.loopWord3 t).eval op3 gens3 = loop3 (s.eval op3 gens3) (t.eval op3 gens3) := by
+  change loop3 (scale3 (s.untwist3.eval op3 gens3)) (scale3 (t.untwist3.eval op3 gens3)) = _
+  rw [scale3_untwist, scale3_untwist]
+
+private def powers3 (basis : Term4) : ℕ → Term4
+  | 0 => .leaf 0
+  | n + 1 => (powers3 basis n).loopWord3 basis
+
+private theorem eval_axes3 (n : ℕ) :
+    (powers3 (.leaf 1) n).eval op3 gens3 = ((n : ZMod 3), 0, 0) ∧
+    (powers3 (.leaf 2) n).eval op3 gens3 = (0, (n : ZMod 3), 0) ∧
+    (powers3 (.leaf 3) n).eval op3 gens3 = (0, 0, (n : ZMod 9)) := by
+  induction n with
+  | zero => simp [powers3, Term4.eval, gens3]
+  | succ n ih =>
+    simp [powers3, eval_loopWord3, ih.1, ih.2.1, ih.2.2, Term4.eval, gens3, loop3,
+      Nat.cast_succ]
+
+private theorem algebraic_generation3 (x : C3) : ∃ t : Term4, t.eval op3 gens3 = x := by
+  rcases x with ⟨a, b, c⟩
+  let ab := (powers3 (.leaf 1) a.val).loopWord3 (powers3 (.leaf 2) b.val)
+  refine ⟨ab.loopWord3 (powers3 (.leaf 3) c.val), ?_⟩
+  simp [ab, eval_loopWord3, (eval_axes3 a.val).1, (eval_axes3 b.val).2.1,
+    (eval_axes3 c.val).2.2, loop3]
+
 private noncomputable def picked {X : Type} [Fintype X] (h : 4 ≤ Fintype.card X) : Fin 4 ↪ X where
   toFun i := (Fintype.equivFin X).symm (Fin.castLE h i)
   inj' := by
@@ -439,6 +491,6 @@ theorem result (X : Type) [Fintype X] (h : 4 ≤ Fintype.card X) :
     (∃ f : Free X →◃ C3, Function.Surjective f) :=
   ⟨free_isFree X, nonmedial1, nonmedial3,
    freeLift_surj_of_terms h comm1 gens1 algebraic_generation1,
-   freeLift_surj_of_terms h comm3 gens3 (fun x => ⟨_, generated3 x⟩)⟩
+   freeLift_surj_of_terms h comm3 gens3 algebraic_generation3⟩
 
 end D5.S3.FiniteGroups.Quandles.TaFreeQuandleQuotients

@@ -24,11 +24,11 @@ Corollary 6.2 establishes the medial description for ranks one through three. Th
 
 ## Route
 
-Use the two coordinate models from Stanovský’s Examples 2.3 and 3.4. The D(1) generators are zero and basis vectors two, three and four. The D(3) generators are zero and its three coordinate basis vectors. The formal proof supplies executable words in the four generators and checks every evaluation. It equips the existing presented-quandle carrier with the commutativity relations and uses the established evaluation map and uniqueness theorem. Each assignment of four distinct generators to the specified coordinate values extends to a surjective homomorphism. [Coordinate models](https://arxiv.org/pdf/1505.06609v2)
+Use the two coordinate models from Stanovský’s Examples 2.3 and 3.4. The D(1) generators are zero and basis vectors two, three and four. The D(3) generators are zero and its three coordinate basis vectors. The action at zero recovers the loop operation. Powers of the axis generators give the individual coordinates, and an associator of the three noncentral generators supplies the remaining central coordinate in D(1). It equips the existing presented-quandle carrier with the commutativity relations and uses the established evaluation map and uniqueness theorem. Each assignment of four distinct generators to the specified coordinate values extends to a surjective homomorphism. [Coordinate models](https://arxiv.org/pdf/1505.06609v2)
 
 ## Falsifier
 
-A wrong coordinate operation, an omitted target, a missing element in either generation certificate, or an extra hypothesis restricting the generator types would invalidate this settlement. Both quandle operations, both nonmedial witnesses and both arbitrary finite-rank surjections appear in the formal result.
+A wrong coordinate operation, an omitted target, a missing coordinate in either generation argument, or an extra hypothesis restricting the generator types would invalidate this settlement. Both quandle operations, both nonmedial witnesses and both arbitrary finite-rank surjections appear in the formal result.
 
 ## Evidence
 
