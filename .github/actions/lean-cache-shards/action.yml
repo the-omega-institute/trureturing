@@ -39,6 +39,8 @@ inputs:
   targets-file:
     description: File of whitespace-delimited Lean modules for a scoped restore
 outputs:
+  unit:
+    description: Registered CI unit reported by the measured Omega consumer command
   matrix:
     description: Matrix of compiler lanes containing changed module shards
   has_work:
