@@ -27,3 +27,4 @@ Initialize T={v}, whose boundary is contained in the first neighborhood of v, so
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/SeymourSharpness/HereditaryLocation.hereditary_location`
+- Dependency: [D5/S3/Combinatorics/Graph/SeymourSharpness/GapLocation](GapLocation.md)
