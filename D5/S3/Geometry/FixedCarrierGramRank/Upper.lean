@@ -13,6 +13,8 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import D5.S3.Geometry.FixedCarrierGramRank.Rotation
+import Mathlib.GroupTheory.Coset.Basic
+import Mathlib.Data.Set.Pairwise.Basic
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Algebra.Order.Star.Real
@@ -288,34 +290,55 @@ private theorem phase_infinite_order {a b : ℚ} (h : a ^ 2 + 3 * b ^ 2 = 1)
     have ht := ((isIntegral_iff_trace_norm (A := ℤ) _).mp hi).1
     simpa only [QuadraticAlgebra.trace_def, zero_mul, add_zero, phase, rotation] using ht)
 
+open Function in
+open scoped Pointwise in
 /-- The integer-power translates are injective exactly when the lag has infinite order
 and distinct basepoints lie in distinct left cosets of its cyclic subgroup. -/
 theorem injective_mul_zpow_iff {G : Type*} [Group G] {ι : Type*} [Nonempty ι]
     (f : ι → G) (u : G) :
     Function.Injective (fun p : ι × ℤ => f p.1 * u ^ p.2) ↔
       ¬ IsOfFinOrder u ∧ ∀ ⦃i j : ι⦄, i ≠ j → (f i)⁻¹ * f j ∉ Subgroup.zpowers u := by
-  constructor
-  · intro hinj
-    refine ⟨injective_zpow_iff_not_isOfFinOrder.mp ?_, ?_⟩
-    · obtain ⟨i⟩ := ‹Nonempty ι›
-      intro n m h
-      exact congrArg Prod.snd (hinj (a₁ := (i, n)) (a₂ := (i, m)) (congrArg (f i * ·) h))
-    · intro i j hij hmem
-      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hmem
-      have h : f i * u ^ n = f j * u ^ (0 : ℤ) := by simp [hn]
-      exact hij (congrArg Prod.fst (hinj (a₁ := (i, n)) (a₂ := (j, 0)) h))
-  · rintro ⟨hu, hcoset⟩ ⟨i, n⟩ ⟨j, m⟩ h
-    change f i * u ^ n = f j * u ^ m at h
-    have hij : i = j := by
+  let H := Subgroup.zpowers u
+  let q : G → G ⧸ H := QuotientGroup.mk
+  have fiber (i : ι) :
+      (fun n : ℤ => f i * u ^ n) '' Set.univ = q ⁻¹' {q (f i)} := by
+    have hr : q ⁻¹' {q (f i)} = {x : G | (x : G ⧸ H) = f i} := by
+      ext x
+      simp [q]
+    rw [hr]
+    rw [QuotientGroup.eq_class_eq_leftCoset, Set.image_univ, Subgroup.coe_zpowers]
+    change _ = (f i • ·) '' Set.range (u ^ · : ℤ → G)
+    exact (Set.range_comp (f i * ·) (u ^ · : ℤ → G))
+  have underInf (hu : ¬ IsOfFinOrder u) :
+      Injective (fun p : ι × ℤ => f p.1 * u ^ p.2) ↔ Injective (q ∘ f) := by
+    have rows (i : ι) : Injective (fun n : ℤ => f i * u ^ n) :=
+      (mul_right_injective (f i)).comp (injective_zpow_iff_not_isOfFinOrder.mpr hu)
+    have disjoint := Set.pairwiseDisjoint_image_right_iff
+      (s := (Set.univ : Set ι)) (t := (Set.univ : Set ℤ))
+      (f := fun i n => f i * u ^ n) (fun i _ => rows i)
+    simp_rw [fiber, Set.univ_prod_univ, Set.injOn_univ] at disjoint
+    rw [← disjoint]
+    constructor
+    · intro h i j hij
       by_contra hne
-      apply hcoset hne
-      refine Subgroup.mem_zpowers_iff.mpr ⟨n - m, ?_⟩
-      calc
-        u ^ (n - m) = (f i)⁻¹ * ((f i * u ^ n) * (u ^ m)⁻¹) := by
-          simp [zpow_sub, ← mul_assoc]
-        _ = (f i)⁻¹ * f j := by rw [h, mul_inv_cancel_right]
-    subst j
-    exact Prod.ext rfl (injective_zpow_iff_not_isOfFinOrder.mpr hu (mul_left_cancel h))
+      have hd := h (Set.mem_univ i) (Set.mem_univ j) hne
+      have hleft : f i ∈ q ⁻¹' {q (f i)} := by simp
+      have hright : f i ∈ q ⁻¹' {q (f j)} := by simpa using hij
+      exact Set.disjoint_left.mp hd hleft hright
+    · intro h i _ j _ hij
+      exact pairwise_disjoint_fiber q (h.ne hij)
+  have infOfInjective (h : Injective (fun p : ι × ℤ => f p.1 * u ^ p.2)) :
+      ¬ IsOfFinOrder u := by
+    obtain ⟨i⟩ := ‹Nonempty ι›
+    exact injective_zpow_iff_not_isOfFinOrder.mp
+      (fun n m hm => congrArg Prod.snd (h (a₁ := (i,n)) (a₂ := (i,m))
+        (congrArg (f i * ·) hm)))
+  have cosets :
+      Injective (q ∘ f) ↔ ∀ ⦃i j : ι⦄, i ≠ j → (f i)⁻¹ * f j ∉ H := by
+    rw [injective_iff_pairwise_ne]
+    simp only [Pairwise, Function.onFun, Function.comp_apply, ne_eq, q, QuotientGroup.eq]
+  exact ⟨fun h => ⟨infOfInjective h, cosets.mp ((underInf (infOfInjective h)).mp h)⟩,
+    fun ⟨hu, h⟩ => (underInf hu).mpr (cosets.mpr h)⟩
 
 private theorem injective_mul_zpow_iff_of_torsion_differences
     {G : Type*} [Group G] {ι : Type*} [Nonempty ι] {f : ι → G}
