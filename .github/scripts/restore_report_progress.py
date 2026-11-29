@@ -1,0 +1,169 @@
+"""Restore exact report inputs from the protected publisher's in-progress Releases."""
+
+import argparse
+from http.client import HTTPException
+from itertools import islice
+import json
+from pathlib import Path
+import sys
+import time
+import zlib
+
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
+
+from lean_artifact_inventory import PROJECT_BUILD, import_closure
+from lean_cache import publication_mathlib
+from lean_module_cache import REPORT_READ_ERRORS, SCHEMA, checkout_targets, restore_artifacts, shard_fingerprint
+from lean_module_remote import TAG, Remote
+from lean_module_shards import NAME, has_unsafe_parent, report_paths
+from lean_release_index import valid_digest
+
+
+PROGRESS_SCHEMA = "report-progress-v1"
+LAYOUT = PROGRESS_SCHEMA + ".json"
+MAX_VERSIONS = 5
+READ_SECONDS = 120
+READ_ERRORS = REPORT_READ_ERRORS + (AttributeError, HTTPException, IndexError, RuntimeError, zlib.error)
+
+
+def warn(context, error):
+    print(f"Early report {context}: {type(error).__name__}: {str(error)[:300]!r}", file=sys.stderr)
+
+
+def protected_tip(remote):
+    branch = remote.api("branches/dev")
+    tip = branch["commit"]["sha"]
+    if (branch["name"] != "dev" or branch["protected"] is not True or not isinstance(tip, str)
+            or not TAG.fullmatch(remote.version(tip))):
+        raise ValueError("invalid protected dev branch")
+    return tip
+
+
+def versions(remote, tip):
+    active = remote.version(tip)
+    last = remote.current()
+    base = remote.version(last) if last else None
+    if active != base:
+        yield active
+    for version in remote.tags(active, base):
+        tag = TAG.fullmatch(version)
+        if tag and tag[2] == "-report" and not tag[3] and version not in (active, base):
+            yield version
+
+
+def check_source(remote, version, source, tip):
+    ref = remote.api("git/ref/tags/" + version)
+    if (ref["ref"] != "refs/tags/" + version or ref["object"]["type"] != "commit"
+            or ref["object"]["sha"] != source):
+        raise ValueError("early report tag differs from its source")
+    if source != tip:
+        comparison = remote.api(f"compare/{source}...{tip}?per_page=1")
+        if comparison["status"] != "ahead" or comparison["merge_base_commit"]["sha"] != source:
+            raise ValueError("early report source is outside protected dev")
+
+
+def matching_groups(layout, source, mathlib, wanted, targets):
+    if (not isinstance(layout, dict) or layout.get("schema") != PROGRESS_SCHEMA
+            or layout.get("source") != source or not isinstance(layout.get("groups"), dict)):
+        raise ValueError("invalid early report layout")
+    if layout.get("mathlib") != mathlib:
+        return {}, {}
+
+    shards, selected = {}, {}
+    for group, row in layout["groups"].items():
+        members = row["members"]
+        if not isinstance(members, dict) or not members:
+            raise ValueError("invalid early report members")
+        matches = {name for name in wanted & members.keys() if targets[name]["key"] == members[name]}
+        if not matches:
+            continue
+        if not all(NAME.fullmatch(name) and valid_digest(key) for name, key in members.items()):
+            raise ValueError("invalid early report input map")
+        member_targets = {name: {"key": key} for name, key in members.items()}
+        fingerprint = shard_fingerprint(mathlib, member_targets, members, kind="report")
+        asset = f"early-report-{fingerprint}.tar.gz"
+        if row["fingerprint"] != fingerprint or row["asset"] != asset:
+            raise ValueError("early report fingerprint or asset differs from its input map")
+        if matches & selected.keys():
+            raise ValueError("a requested report belongs to multiple early shards")
+        shards[group] = dict(asset=asset, key=asset, artifact_kind="report",
+                             fingerprint=fingerprint, members=sorted(members))
+        selected.update({name: dict(key=members[name], shard=group) for name in matches})
+    return shards, selected
+
+
+def restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored):
+    layout = remote.publication_layout(version, LAYOUT)
+    if layout is None:
+        return False
+    source = TAG.fullmatch(version)[1]
+    shards, selected = matching_groups(layout, source, mathlib, wanted, targets)
+    if not shards:
+        return False
+    check_source(remote, version, source, tip)
+    partials = remote.partials(dict(kind="report", version=version, mathlib=mathlib, shards=shards, source_only=True))
+    for group, shard in partials.items():
+        names = {name for name in shard["members"] if name in selected and selected[name]["shard"] == group}
+        index = dict(schema=SCHEMA, kind="report", targets=selected, shards={group: shard})
+        try:
+            restore_artifacts(root, modules, targets, index, names, remote, root / PROJECT_BUILD,
+                              "report", restored=restored)
+        except READ_ERRORS as error:
+            warn(f"shard {shard['asset']}", error)
+    return bool(restored & selected.keys())
+
+
+def local_report_present(destination, name):
+    paths = report_paths(name)
+    return (not has_unsafe_parent(destination, paths[0])
+            and all((destination / path).is_file() and not (destination / path).is_symlink() for path in paths))
+
+
+def restore(root, requested):
+    result = dict(requested=0, already_present=0, restored=0, missed=0, versions=[])
+    if not requested:
+        return result
+    restored = set()
+    try:
+        roots = set(requested)
+        modules, targets = checkout_targets(root, kind="report", requested=requested, restore_only=True,
+                                            scope_roots=roots)
+        graph = {name: row["deps"] for name, row in targets.items()}
+        scope = import_closure(graph, roots & targets.keys())
+        reports = {name for name in scope if modules[name].report}
+        present = {name for name in reports if local_report_present(root / PROJECT_BUILD, name)}
+        result.update(requested=len(reports), already_present=len(present))
+        wanted = {name for name in reports - present if targets[name]["key"]}
+        if wanted:
+            mathlib, _ = publication_mathlib(root)
+            remote = Remote(root, time.monotonic() + READ_SECONDS, kind="report")
+            tip = protected_tip(remote)
+            for version in islice(versions(remote, tip), MAX_VERSIONS):
+                try:
+                    if restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored):
+                        result["versions"].append(version)
+                except READ_ERRORS as error:
+                    warn(version, error)
+                wanted.difference_update(restored)
+                if not wanted:
+                    break
+    except READ_ERRORS as error:
+        warn("lookup unavailable", error)
+    result["restored"] = len(restored)
+    result["missed"] = result["requested"] - result["already_present"] - result["restored"]
+    if restored:
+        result["restored_module_names"] = sorted(restored)
+    return result
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--targets-file", required=True, type=Path)
+    args = parser.parse_args(argv)
+    print(json.dumps(restore(ROOT, args.targets_file.read_text().split()), separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,258 @@
+"""Exercise early selection and the pinned Release and report shard readers."""
+
+from contextlib import redirect_stderr, redirect_stdout
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+import restore_report_progress as reader
+from lean_artifact_inventory import Module, PROJECT_BUILD
+import lean_cache_release as host
+from lean_generation_objects import GitHubHTTP
+from lean_module_shards import inspector_publication, pack_shard, report_paths
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class ReportProgressTests(unittest.TestCase):
+    def setUp(self):
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        self.root = Path(directory)
+        self.producer = self.root / "producer"
+        self.destination = self.root / PROJECT_BUILD
+        self.dev, self.source, self.base = ("d" * 40, "c" * 40, "b" * 40)
+        self.version = f"lean-modules-{self.source}-report"
+        self.active = f"lean-modules-{self.dev}-report"
+        self.base_version = f"lean-modules-{self.base}-report"
+        self.mathlib = "a" * 40
+        self.tag_source = self.source
+        self.protected = True
+        self.ancestry = True
+        self.tags = [self.version, self.base_version]
+        self.downloads, self.requests, self.tag_searches = [], [], []
+        self.assets, self.payloads = {}, {}
+        self.layout = dict(schema=reader.PROGRESS_SCHEMA, source=self.source, mathlib=self.mathlib, groups={})
+        self.scoped_roots = []
+        self.targets = {
+            "Demo.Root": dict(deps=["Demo.Dependency", "Demo.Changed"], key=digest(b"root")),
+            "Demo.Dependency": dict(deps=[], key=digest(b"dependency")),
+            "Demo.Changed": dict(deps=[], key=digest(b"current-transitive-key")),
+            "Demo.Utility": dict(deps=[], key=digest(b"utility")),
+            "Demo.Local": dict(deps=[], key=digest(b"local")),
+            "Demo.Unrelated": dict(deps=[], key=digest(b"unrelated")),
+        }
+        self.modules = {name: Module("trureturing", Path(name.replace(".", "/") + ".lean"), Path("."), report=True)
+                        for name in self.targets}
+        for module in self.modules.values():
+            for root in (self.root, self.producer):
+                source = root / module.source
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text("def exampleValue := 0\n")
+        self.enterContext(patch.object(reader, "checkout_targets", side_effect=self.checkout))
+        self.enterContext(patch.object(reader, "publication_mathlib", return_value=(self.mathlib, "fixture")))
+        self.enterContext(patch.object(host, "gh", side_effect=self.gh))
+        self.enterContext(patch.object(GitHubHTTP, "api", side_effect=self.api))
+        self.enterContext(patch.object(GitHubHTTP, "asset", side_effect=self.asset))
+        self.enterContext(patch("lean_module_shards.subprocess.run", side_effect=self.read_lake_hashes))
+        self.enterContext(patch.dict(os.environ, {"LEAN_MODULE_ACTIONS_CACHE": "0"}))
+
+    def checkout(self, root, *, kind, requested, restore_only, scope_roots):
+        self.assertEqual(root, self.root)
+        self.assertEqual(kind, "report")
+        self.assertTrue(restore_only)
+        self.assertEqual(scope_roots, set(requested))
+        if "Demo.Root" in scope_roots:
+            scope_roots.add("Demo.Utility")
+        self.scoped_roots.append(scope_roots)
+        return self.modules, self.targets
+
+    def gh(self, deadline, *args):
+        self.assertGreater(deadline, 0)
+        if args[1] == "graphql":
+            self.tag_searches.append(args)
+            return json.dumps({"data": {"repository": {"refs": {
+                "nodes": [{"name": tag} for tag in self.tags],
+                "pageInfo": {"hasNextPage": False},
+            }}}})
+        self.assertTrue(args[1].endswith("/git/ref/heads/lean-modules-published-report"), args)
+        if self.base is None:
+            raise host.GitHubCommandError(1, args, output='{"status":"404"}', stderr="HTTP 404: Not Found")
+        return json.dumps({"ref": "refs/heads/lean-modules-published-report", "object": {"sha": self.base}})
+
+    def api(self, path, *, method="GET", **_):
+        self.assertEqual(method, "GET")
+        self.requests.append(path)
+        if path == "branches/dev":
+            return dict(name="dev", protected=self.protected, commit={"sha": self.dev})
+        if path == "git/ref/tags/" + self.version:
+            return dict(ref="refs/tags/" + self.version, object=dict(type="commit", sha=self.tag_source))
+        if path == f"compare/{self.source}...{self.dev}?per_page=1":
+            return dict(status="ahead" if self.ancestry else "diverged", merge_base_commit={"sha": self.source})
+        if path == "git/matching-refs/tags/" + self.version + "-part-":
+            return [{"ref": "refs/tags/" + self.version + "-part-2"}]
+        if path.startswith("releases/tags/"):
+            tag = path.removeprefix("releases/tags/")
+            if tag in self.assets:
+                return dict(tag_name=tag, draft=False, id=42, assets=list(self.assets[tag].values()))
+            raise host.GitHubCommandError(1, [path], output='{"status":"404"}', stderr="HTTP 404: Not Found")
+        self.fail(f"unexpected GitHub request {path}")
+
+    def asset(self, asset, tag, offset=0, length=None):
+        self.downloads.append((tag, asset["name"], length))
+        data = self.payloads[tag, asset["name"]]
+        yield data[offset:] if length is None else data[offset:offset + length]
+
+    def upload_fixture(self, tag, name, payload):
+        self.assets.setdefault(tag, {})[name] = dict(name=name, state="uploaded",
+                                                      size=len(payload), digest="sha256:" + digest(payload))
+        self.payloads[tag, name] = payload
+
+    def read_lake_hashes(self, command, *, cwd, input, **_):
+        self.assertEqual(command[:2], ["lean", "--run"])
+        request = json.loads(input)
+        hashes = [digest(Path(path).read_bytes())[:16] for path in request["files"]]
+        return subprocess.CompletedProcess(command, 0, "\n".join(hashes + ["valid"] * len(request["localTraces"])))
+
+    def write_report(self, root, name):
+        public = inspector_publication()
+        archive, sidecar, trace = [root / PROJECT_BUILD / path for path in report_paths(name)]
+        archive.parent.mkdir(parents=True, exist_ok=True)
+        source = self.modules[name].source
+        row = dict(module=name, source_path=source.as_posix(),
+                   source_sha256="sha256:" + digest((root / source).read_bytes()), imports=[], declarations=[])
+        with tempfile.TemporaryDirectory(dir=self.root) as temporary:
+            report = Path(temporary) / public.RAW
+            report.write_bytes(public.materials.canonical_json(dict(modules=[row], schema=public.materials.REPORT_SCHEMA)))
+            with zipfile.ZipFile(public.member(report, ".materials.zip"), "w"):
+                pass
+            public.write_origin(report, name, dict(inspector_executable_sha256="a" * 64,
+                                                   producer_sources_sha256="b" * 64),
+                                dict(schema="stratalint-judge-input-projection-v1", module=name, inputs=[]))
+            public.zip_files(archive, [(public.RAW + suffix, public.member(report, suffix))
+                                       for suffix in ("", ".materials.zip", ".provenance.json")])
+        hash_value = digest(archive.read_bytes())[:16]
+        sidecar.write_text(hash_value)
+        trace.write_text(json.dumps(dict(outputs=hash_value + ".zip", depHash="0" * 16)))
+
+    def stage_group(self, group, names, *, changed=(), overflow=False, uploaded=True):
+        members = {name: digest(name.encode()) if name in changed else self.targets[name]["key"] for name in names}
+        inputs = {name: {"key": key} for name, key in members.items()}
+        fingerprint = reader.shard_fingerprint(self.mathlib, inputs, members, kind="report")
+        asset = f"early-report-{fingerprint}.tar.gz"
+        self.layout["groups"][group] = dict(members=members, fingerprint=fingerprint, asset=asset)
+        tag = self.version + "-part-2" if overflow else self.version
+        if uploaded:
+            for name in names:
+                self.write_report(self.producer, name)
+            path = self.root / asset
+            pack_shard(self.producer, self.modules, names, path, fingerprint, kind="report")
+            self.upload_fixture(tag, asset, path.read_bytes())
+        return tag, asset
+
+    def restore(self, *requested):
+        self.upload_fixture(self.version, reader.LAYOUT, json.dumps(self.layout).encode())
+        with redirect_stderr(io.StringIO()):
+            return reader.restore(self.root, list(requested))
+
+    def assert_present(self, names):
+        for name in self.targets:
+            for path in report_paths(name):
+                self.assertEqual((self.destination / path).is_file(), name in names, path)
+
+    def test_mixed_scoped_hits_with_no_complete_report_release(self):
+        self.base = None
+        mixed = self.stage_group("mixed", ["Demo.Dependency", "Demo.Changed", "Demo.Unrelated"],
+                                 changed=["Demo.Changed"], overflow=True)
+        utilities = self.stage_group("utility", ["Demo.Utility"])
+        self.stage_group("pending", ["Demo.Root"], uploaded=False)
+        self.stage_group("local", ["Demo.Local"])
+        self.write_report(self.root, "Demo.Local")
+        self.assertEqual(self.restore("Demo.Root", "Demo.Local"),
+                         dict(requested=5, already_present=1, restored=2, missed=2, versions=[self.version],
+                              restored_module_names=["Demo.Dependency", "Demo.Utility"]))
+        self.assertEqual(self.scoped_roots, [{"Demo.Root", "Demo.Local", "Demo.Utility"}])
+        self.assert_present({"Demo.Dependency", "Demo.Utility", "Demo.Local"})
+        self.assertCountEqual(self.downloads, [(self.version, reader.LAYOUT, None),
+                                              (mixed[0], mixed[1], 75), (mixed[0], mixed[1], None),
+                                              (utilities[0], utilities[1], 75), (utilities[0], utilities[1], None)])
+
+    def test_wrong_source_binding_and_unprotected_sources_fail_closed(self):
+        self.stage_group("matching", ["Demo.Root"])
+        for layout_source, tag_source, ancestry, protected in (
+                (self.base, self.source, True, True),
+                (self.source, self.base, True, True),
+                (self.source, self.source, False, True),
+                (self.source, self.source, True, False)):
+            with self.subTest(layout_source=layout_source, tag_source=tag_source, ancestry=ancestry, protected=protected):
+                self.layout["source"], self.tag_source, self.ancestry, self.protected = (
+                    layout_source, tag_source, ancestry, protected)
+                self.downloads.clear()
+                self.assertEqual(self.restore("Demo.Root")["restored"], 0)
+                self.assertFalse(any(name != reader.LAYOUT for _, name, _ in self.downloads))
+                self.assert_present(set())
+
+    def test_fingerprint_covers_even_the_unrequested_member(self):
+        self.stage_group("matching", ["Demo.Root", "Demo.Unrelated"])
+        self.layout["groups"]["matching"]["members"]["Demo.Unrelated"] = digest(b"changed sibling")
+        self.assertEqual(self.restore("Demo.Root")["restored"], 0)
+        self.assertEqual(self.downloads, [(self.version, reader.LAYOUT, None)])
+        self.assert_present(set())
+
+    def test_corrupt_archive_leaves_other_shards_available(self):
+        corrupt = self.stage_group("corrupt", ["Demo.Root"])
+        original = self.payloads[corrupt]
+        self.payloads[corrupt] = original[:-1] + bytes([original[-1] ^ 1])
+        self.stage_group("valid", ["Demo.Dependency"])
+        self.assertEqual(self.restore("Demo.Root"),
+                         dict(requested=4, already_present=0, restored=1, missed=3, versions=[self.version]))
+        self.assert_present({"Demo.Dependency"})
+
+    def test_report_for_changed_source_fails_pinned_verification(self):
+        self.stage_group("stale", ["Demo.Root"])
+        (self.root / self.modules["Demo.Root"].source).write_text("def exampleValue := 1\n")
+        self.assertEqual(self.restore("Demo.Root")["missed"], 4)
+        self.assert_present(set())
+
+    def test_wrong_mathlib_and_ineligible_keys_do_not_download(self):
+        self.stage_group("matching", ["Demo.Root"])
+        self.layout["mathlib"] = "f" * 40
+        self.assertEqual(self.restore("Demo.Root")["restored"], 0)
+        self.assertEqual(self.downloads, [(self.version, reader.LAYOUT, None)])
+        self.targets["Demo.Unrelated"]["key"] = None
+        self.requests.clear()
+        self.assertEqual(self.restore("Demo.Unrelated")["missed"], 1)
+        self.assertEqual(self.requests, [])
+
+    def test_release_lookup_respects_the_published_marker_and_candidate_limit(self):
+        self.tags = [self.base_version, self.version]
+        self.stage_group("matching", ["Demo.Root"])
+        self.assertEqual(self.restore("Demo.Root")["restored"], 0)
+        self.assertNotIn("releases/tags/" + self.version, self.requests)
+        self.tags = [f"lean-modules-{n:040x}-report" for n in range(1, 9)] + [self.base_version]
+        self.requests.clear()
+        self.assertEqual(self.restore("Demo.Root")["restored"], 0)
+        self.assertEqual(self.requests, ["branches/dev", "releases/tags/" + self.active,
+                                         *["releases/tags/" + tag for tag in self.tags[:reader.MAX_VERSIONS - 1]]])
+        self.assertEqual(len(self.tag_searches), 2)
+
+    def test_cli_reports_empty_scope_without_network(self):
+        targets = self.root / "targets"
+        targets.write_text("\n")
+        with redirect_stdout(io.StringIO()) as output:
+            reader.main(["--targets-file", str(targets)])
+        self.assertEqual(json.loads(output.getvalue()),
+                         dict(requested=0, already_present=0, restored=0, missed=0, versions=[]))
+        self.assertEqual(self.requests, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,297 @@
+"""Exercise early report scheduling and the pinned Release transport."""
+
+from collections import Counter
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+import report_progress as progress
+
+from lean_artifact_inventory import Module
+from lean_module_cache import expanded, shard_row
+from lean_module_dag import receipt_cache_id, unit_key, unit_row
+from lean_module_remote import assembly_manifest, assembly_row, compiler_assembly
+from lean_module_shards import report_paths
+from test_lean_module_remote import Service
+
+
+class ProgressTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.service = Service()
+        self.source = "a" * 40
+        self.mathlib = "b" * 40
+        self.mathlib_version = "v1.2.3"
+        self.targets = {
+            "D5.A": dict(key="1" * 64, compiler_input="4" * 64, deps=[], report_inputs=["D5.A"]),
+            "D5.B": dict(key="2" * 64, compiler_input="5" * 64, deps=["D5.A"], report_inputs=["D5.B", "Reg.Claim"]),
+            "Reg.Claim": dict(key="6" * 64, deps=[]),
+        }
+        self.modules = {
+            n: Module("trureturing", Path(n + ".lean"), Path("."), report="report_inputs" in row)
+            for n, row in self.targets.items()
+        }
+        compiler = {n: dict(key=row.get("compiler_input", row["key"]), deps=row["deps"], shard=n)
+                    for n, row in self.targets.items()}
+        self.compiler = dict(schema=progress.SCHEMA, source=self.source, kind="compiler", inherited={},
+                             version="lean-modules-" + self.source, mathlib=self.mathlib, source_only=True,
+                             mathlib_version=self.mathlib_version, targets=compiler,
+                             shards={n: shard_row(self.mathlib, self.mathlib_version, compiler, n, [n],
+                                                  kind="compiler") for n in compiler})
+        self.enterContext(patch.object(progress, "checkout", return_value=self.source))
+        self.enterContext(patch.object(progress, "publication_mathlib",
+                                      return_value=(self.mathlib, self.mathlib_version)))
+        self.enterContext(patch.object(progress, "checkout_targets", return_value=(self.modules, self.targets)))
+        self.enterContext(patch.object(progress, "publisher"))
+        self.enterContext(patch("lean_module_remote.publisher"))
+        self.remote = self.make_remote(kind="report")
+
+    def make_remote(self, *, kind, lane=None, lanes=1):
+        remote = progress.Remote(self.root, kind=kind, lane=lane, lanes=lanes)
+        remote.http = self.service
+        remote.current = lambda: None
+        return remote
+
+    def prepare(self, workers):
+        return progress.prepare(self.root, self.source, self.compiler, workers, self.remote, 123, 2)
+
+    def test_primary_plan_and_partition_survive_retry(self):
+        layout = self.prepare(2)
+        self.assertEqual(layout["compiler_parent"], {"run": 123, "attempt": 2})
+        self.assertEqual(layout["lanes"], [["D5.A-early-1"], ["D5.B-early-1"]])
+        self.assertEqual(layout["groups"]["D5.B-early-1"]["members"], {"D5.B": "2" * 64})
+        tag = self.remote.version(self.source)
+        self.assertEqual(json.loads(self.service.files[tag, progress.LAYOUT]), layout)
+        self.assertEqual(self.prepare(1), layout)
+        self.assertEqual(self.service.uploads, 1)
+        self.targets["D5.B"]["key"] = "3" * 64
+        with self.assertRaisesRegex(ValueError, "pinned inputs"):
+            self.prepare(2)
+
+    def test_preparation_recovers_interrupted_layout_reservation(self):
+        tag = self.remote.version(self.source)
+        _, assets = self.remote.catalog(tag, create=True)
+        starter = dict(name=progress.LAYOUT, size=0, state="starter", id=991)
+        self.service.releases[tag]["assets"].append(starter)
+        assets[progress.LAYOUT] = starter
+        self.assertEqual(self.prepare(1)["schema"], "report-progress-v1")
+        self.assertEqual([a["state"] for a in self.service.releases[tag]["assets"]], ["uploaded"])
+
+    def test_prepare_cli_writes_the_report_plan_and_include_matrix(self):
+        compiler_path = self.root / "compiler-plan-v2.json"
+        plan_path = self.root / "report-plan.json"
+        output = self.root / "github-output"
+        progress.write(compiler_path, self.compiler)
+        args = ["report_progress.py", "prepare", "--source", self.source, "--workers", "2",
+                "--compiler-plan", str(compiler_path), "--output", str(plan_path)]
+        with (patch.object(sys, "argv", args), patch.object(progress, "ROOT", self.root),
+              patch.object(progress, "Remote", return_value=self.remote),
+              patch.dict(progress.os.environ, {"GITHUB_OUTPUT": str(output), "PARENT_RUN": "123", "PARENT_ATTEMPT": "2"})):
+            progress.main()
+        self.assertEqual(progress.read(plan_path), self.prepare(2))
+        self.assertEqual(output.read_text().splitlines(), ['matrix={"include":[{"lane":0},{"lane":1}]}',
+                                                          "has_work=true"])
+
+    def test_stale_compiler_input_prevents_release_creation(self):
+        self.compiler["targets"]["D5.B"]["key"] = "7" * 64
+        with self.assertRaisesRegex(ValueError, "compiler target inputs differ"):
+            self.prepare(1)
+        self.assertEqual(self.service.releases, {})
+
+    def test_scope_drains_newly_ready_groups_and_reuses_uploaded_assets(self):
+        layout = self.prepare(2)
+        phases = iter(["in_progress", "in_progress", "in_progress"])
+        parent_remote = Mock()
+        parent_remote.deadline = None
+        parent_remote.published.return_value = None
+        parent_remote.confirmed.side_effect = dict
+        parent_remote.splits.return_value = {}
+        def parent_lookup(endpoint):
+            self.assertEqual(endpoint, "actions/runs/123")
+            state = next(phases)
+            return dict(id=123, run_attempt=2, head_branch="dev", path=progress.PARENT, status=state,
+                        event="push", conclusion="failure" if state == "completed" else None,
+                        repository={"full_name": progress.host.REPO}, head_repository={"full_name": progress.host.REPO})
+        parent_remote.api.side_effect = parent_lookup
+        rows = {g: dict(row, sha256=progress.digest(g), bytes=1, version=self.compiler["version"])
+                for g, row in self.compiler["shards"].items()}
+        parent_remote.partials.side_effect = (
+            {"D5.A": rows["D5.A"]}, {n: rows[n] for n in ("D5.A", "D5.B")}, rows,
+        )
+        built = {}
+
+        def extract(root, names, inputs, *, prebuilt):
+            self.assertTrue(prebuilt)
+            built.update({name: set(inputs) for name in names})
+            for name in names:
+                for path in report_paths(name):
+                    file = root / progress.PROJECT_BUILD / path
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_bytes(name.encode())
+
+        def restore(root, modules, targets, index, names, remote, destination, kind, **_):
+            return set(names) if kind == "compiler" else set()
+
+        lane_a = self.make_remote(kind="report", lane=0, lanes=2)
+        lane_b = self.make_remote(kind="report", lane=1, lanes=2)
+        with (patch.object(progress, "materialize", side_effect=extract),
+              patch.object(progress, "restore_artifacts", side_effect=restore) as install,
+              patch("lean_module_shards.verify_backend_hashes"),
+              patch.object(progress.time, "sleep")):
+            progress.work(self.root, layout, self.compiler, 0, 123, 2, lane_a, parent_remote)
+            self.assertEqual(built, {"D5.A": {"D5.A"}})
+            self.assertEqual(parent_remote.api.call_count, 1)
+            progress.work(self.root, layout, self.compiler, 1, 123, 2, lane_b, parent_remote)
+            self.assertEqual(built["D5.B"], {"D5.B", "Reg.Claim"})
+            self.assertEqual(install.call_args_list[2].args[4], {"D5.A", "D5.B", "Reg.Claim"})
+            progress.work(self.root, layout, self.compiler, 0, 123, 2, lane_a, parent_remote)
+            self.assertEqual(parent_remote.api.call_count, 3)
+            self.assertEqual(install.call_count, 4)
+
+        tag = self.remote.version(self.source)
+        plan = progress.partial_plan(layout, tag, layout["groups"])
+        hits = self.remote.partials(plan)
+        self.assertEqual(hits.keys(), layout["groups"].keys())
+        self.assertEqual(self.service.uploads, 3)
+        for row in hits.values():
+            fixture = self.root / "verified.tar.gz"
+            self.remote.download(row, fixture)
+            self.assertEqual(progress.host.archive_sha(fixture, None), row["sha256"])
+        self.assertNotIn((tag, "index.json"), self.service.files)
+        self.assertNotIn((tag, "published.json"), self.service.files)
+
+    def test_failed_parent_does_not_publish_blocked_group(self):
+        layout = self.prepare(2)
+        compiler = Mock()
+        compiler.confirmed.return_value = {}
+        compiler.splits.return_value = {}
+        compiler.partials.return_value = {}
+        compiler.published.return_value = None
+        with (patch.object(progress, "parent_state", return_value="failure"),
+              patch.object(progress, "materialize") as extract,
+              patch.object(progress.time, "sleep") as pause):
+            progress.work(self.root, layout, self.compiler, 1, 123, 2,
+                          self.make_remote(kind="report", lane=1, lanes=2), compiler)
+        extract.assert_not_called()
+        pause.assert_not_called()
+        self.assertEqual(self.service.uploads, 1)
+
+    def test_compiler_physical_splits_require_a_coherent_dependency_chain(self):
+        remote = self.make_remote(kind="compiler")
+        plan = self.compiler
+        members = [("D5.A", "Reg.Claim"), ("D5.B",)]
+        plan["targets"]["Reg.Claim"]["shard"] = "D5.A"
+        del plan["shards"]["Reg.Claim"]
+        plan["shards"]["D5.A"] = shard_row(self.mathlib, self.mathlib_version, plan["targets"],
+                                          "D5.A", members[0], kind="compiler")
+        plan["compiler_dag"] = dict(coherent=True, seeds={"rows": {}, "owners": {}}, units={})
+        receipts = {}
+        deps = []
+        for names in members:
+            inputs = {n: plan["targets"][n]["key"] for n in names}
+            key = unit_key(self.mathlib, inputs, "fixture")
+            unit = dict(unit_row(key, names), deps=deps, context="fixture", rank=2 - len(deps))
+            plan["compiler_dag"]["units"][key] = unit
+            receipts[key] = dict(cache_id=receipt_cache_id(key, unit, receipts),
+                                 sha256=progress.digest(names), bytes=10)
+            deps = [key]
+        split = expanded(plan, {"D5.A": {"D5.A.part1": ["D5.A"], "D5.A.part2": ["Reg.Claim"]}})
+
+        def upload(group):
+            shard = split["shards"][group]
+            names = shard["members"]
+            key = next(k for k, u in plan["compiler_dag"]["units"].items() if names[0] in u["members"])
+            sha = receipts[key]["sha256"]
+            row = assembly_row(shard, compiler_assembly(shard, [(n, sha) for n in names]))
+            path = self.root / row["asset"]
+            assembly = assembly_manifest(plan, group, names, receipts)
+            fixture = self.root / progress.PROJECT_BUILD / "out"
+            fixture.parent.mkdir(parents=True, exist_ok=True)
+            fixture.write_bytes(b"compiler output")
+            with patch("lean_module_shards.checked_shard_files", return_value=({names[0]: {Path("out")}}, {})):
+                archive = progress.pack_shard(self.root, self.modules, names, path, row["fingerprint"],
+                                              kind="compiler", assembly=assembly)
+            remote.save(dict(split, shards={**split["shards"], group: row}), group, path,
+                        dict(row, **archive, version=plan["version"]))
+
+        upload("D5.B")
+        upload("D5.A.part1")
+        self.assertEqual(progress.current_compilers(plan, remote), {})
+        upload("D5.A.part2")
+        self.assertEqual(progress.current_compilers(plan, remote).keys(), self.targets.keys())
+        headers = Counter(name for name, _, _ in self.service.reads)
+        self.assertEqual(list(headers.values()), [1, 1, 1])
+
+    def test_install_rejects_incomplete_compiler_restore(self):
+        row = dict(self.compiler["shards"]["D5.A"], version=self.compiler["version"], sha256="e" * 64)
+        with (patch.object(progress, "restore_artifacts", return_value=set()),
+              self.assertRaisesRegex(ValueError, "incomplete report compiler prerequisites")):
+            progress.install_compilers(self.root, self.modules, self.targets, Mock(), {"D5.A": row}, {"D5.A"}, {})
+
+    def test_exact_index_uses_its_own_split_layout_and_rejects_stale_inputs(self):
+        final = expanded(self.compiler, {"D5.A": {"D5.A.part1": ["D5.A"]}})
+        remote = Mock()
+        remote.published.return_value = final
+        remote.confirmed.side_effect = dict
+        rows = progress.exact_compilers(self.compiler, remote)
+        self.assertEqual(rows["D5.A"], final["shards"]["D5.A.part1"])
+        final["targets"]["D5.A"]["key"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "published compiler index differs"):
+            progress.exact_compilers(self.compiler, remote)
+
+    def test_only_confirmed_warm_seeds_are_eligible(self):
+        warm = dict(self.compiler["shards"]["D5.A"], version=self.compiler["version"], sha256="a" * 64)
+        cold = dict(self.compiler["shards"]["D5.B"], version=self.compiler["version"], sha256="b" * 64)
+        self.compiler["compiler_dag"] = dict(
+            coherent=True, units={"cold": {"members": ["D5.B"]}},
+            seeds={"owners": {"D5.A": "warm", "D5.B": "cold"}, "rows": {"warm": warm, "cold": cold}},
+        )
+        remote = Mock()
+        remote.confirmed.side_effect = dict
+        self.assertEqual(progress.warm_compilers(self.compiler, remote), {"D5.A": warm})
+        self.assertEqual(remote.confirmed.call_args.args, ({"warm": warm},))
+
+    def test_repacking_exact_previous_reports_skips_extraction(self):
+        layout = self.prepare(1)
+        tag = self.remote.version(self.source)
+        plan = progress.partial_plan(layout, tag, layout["groups"])
+        group = "D5.A-early-1"
+        base = object()
+        for path in report_paths("D5.A"):
+            file = self.root / progress.PROJECT_BUILD / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(b"previous report")
+
+        def restore(root, modules, targets, index, names, remote, destination, kind, *, restored):
+            self.assertIs(index, base)
+            self.assertEqual(kind, "report")
+            restored.update(names)
+            return restored
+
+        with (patch.object(progress, "restore_artifacts", side_effect=restore),
+              patch("lean_module_shards.verify_backend_hashes"),
+              patch.object(progress, "materialize") as extract):
+            progress.publish_groups(self.root, self.modules, self.targets, self.remote, plan, [group],
+                                    {"D5.A": ["D5.A"]}, base)
+        extract.assert_not_called()
+        self.assertEqual(self.remote.partials(plan).keys(), {group})
+
+    def test_corrupt_upload_receipt_cannot_complete_group(self):
+        layout = self.prepare(1)
+        plan = progress.partial_plan(layout, self.remote.version(self.source), layout["lanes"][0])
+        fake = Mock()
+        fake.save.return_value = {"sha256": "e" * 64, "bytes": 3}
+        with (patch.object(progress, "restore_artifacts"), patch.object(progress, "materialize"),
+              patch.object(progress, "pack_shard", return_value={"sha256": "f" * 64, "bytes": 3}),
+              self.assertRaisesRegex(ValueError, "saved early report payload differs")):
+            progress.publish_groups(self.root, self.modules, self.targets, fake, plan, ["D5.A-early-1"],
+                                    {"D5.A": ["D5.A"]}, None)
+
+
+if __name__ == "__main__":
+    unittest.main()
