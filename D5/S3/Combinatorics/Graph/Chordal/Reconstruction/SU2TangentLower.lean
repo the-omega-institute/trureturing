@@ -6,10 +6,13 @@
    utility: none
    digest: Euclidean-three transfer and width-four round SU2 family lower bound. -/
 
-import OmegaMath.Combinatorics.Graph.SU2TangentTransfer
-import OmegaMath.Geometry.SU2EuclideanCoordinates
-import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.ChordalBanachExactStrata
+import D5.S3.Combinatorics.Graph.Chordal.QuaternionFitting.SU2TangentTransfer
+import D5.S3.Geometry.UnitQuaternions.SU2EuclideanCoordinates
+import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.GeneralBounds
+import Batteries.Tactic.OpenPrivate
 import Mathlib.Combinatorics.SimpleGraph.Hasse
+
+open private uniform_doubled_radius_bound from D5.S3.Combinatorics.Graph.Chordal.Reconstruction.GeneralBounds
 
 /-! Euclidean-three transfer and width-four round SU2 family lower bound. -/
 
@@ -115,7 +118,7 @@ such lower bound for every individual finite graph. -/
 theorem round_width_four_family_lower {C : ℝ} (hC : 0 ≤ C)
     (hfit : ∀ n, RoundUpper (BanachPathPower.pathPower n 4) C) :
     Real.sqrt (3 / 2 : ℝ) ≤ C := by
-  apply BanachPathPower.powerPath_uniform_ge_doubled_radius (by decide : 0 < 4) hC
+  apply uniform_doubled_radius_bound (by decide : 0 < 4) hC
     (x := tetrahedron) (hd := tetrahedron_diameter) (hr := tetrahedron_radius)
   intro n
   by_cases hn : 0 < n

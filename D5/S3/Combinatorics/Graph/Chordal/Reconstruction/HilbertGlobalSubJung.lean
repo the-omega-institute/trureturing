@@ -11,12 +11,12 @@ import D5.S3.Combinatorics.Graph.Chordal.EliminationForest
 import D5.S3.Combinatorics.Graph.Chordal.GainPotential
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.HilbertGlobalSubJungCertificate
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.HilbertGlobalSubJungFinite
-import OmegaMath.Combinatorics.Graph.ChordalOrderedResidualExtension
-import OmegaMath.Combinatorics.Graph.ChordalAbelianReduction
-import OmegaMath.Combinatorics.Graph.HilbertWeightedEnergy
-import OmegaMath.Combinatorics.Graph.HilbertWeightedTransfer
-import OmegaMath.Combinatorics.Graph.HilbertPairCharges
-import OmegaMath.Combinatorics.Graph.HilbertPrefixDeficit
+import D5.S3.Combinatorics.Graph.Chordal.ChordalOrderedResidualExtension
+import D5.S3.Combinatorics.Graph.Chordal.ChordalAbelianReduction
+import D5.S3.Combinatorics.Graph.Chordal.HilbertWeightedEnergy
+import D5.S3.Combinatorics.Graph.Chordal.HilbertWeightedTransfer
+import D5.S3.Combinatorics.Graph.Chordal.HilbertPairCharges
+import D5.S3.Combinatorics.Graph.Chordal.HilbertPrefixDeficit
 import Mathlib.Algebra.Order.Chebyshev
 
 /-! # Hilbert gain reconstruction below the Jung threshold -/

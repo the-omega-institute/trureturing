@@ -1,5 +1,14 @@
 name: Build a Lean layer with resumable compiler outputs
 description: Persist completed module and native compiler outputs between bounded build intervals
+inputs:
+  operation:
+    description: Build a compiler layer or upload current compiler seeds for Omega assignments
+    default: build
+outputs:
+  batches:
+    description: Omega assignments with an uploaded current compiler seed
+  prefix:
+    description: Name prefix for the uploaded compiler seeds
 runs:
   using: node24
   main: bootstrap.mjs
