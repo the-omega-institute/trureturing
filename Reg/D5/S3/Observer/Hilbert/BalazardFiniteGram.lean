@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import D5.S3.Observer.Hilbert.BalazardFiniteGram
 
+/-! Dependent-readout registration for the finite Balazard quadratic form. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 noncomputable section
@@ -77,8 +79,11 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     owner := `D5.S3.Observer.Hilbert.BalazardFiniteGram
     definition := none
     coordinates := #[0]
-    readouts := #[{ path := #["body", "body", "body", "body", "fn", "arg"],
-      stateBinder := 1, functionOperand := false, stateOperand := none,
+    readouts := #[{
+      path := #["body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
