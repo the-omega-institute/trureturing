@@ -67,6 +67,16 @@ internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefiniti
                     Paragraph(Text("Two closed stars of outside pure interior fibres cannot fit alongside the centre and its three leaves in the eight pure fibres. The remaining capacity therefore requires the centre and the three leaves to carry joint weight at least 102. The bound of thirteen chosen slots on each edge and the distinct-pair bound at the centre give a strictly smaller total.")),
                     Paragraph(Text("If exactly two flips lead to pure fibres of the other colour, the budget forces at most four chosen vertices and at least thirteen opposite vertices at the centre. Separation excludes foreign opposite vertices from the free stars of the chosen vertices. One, two, and three distinct stars cover at least five, eight, and nine slots respectively.")),
                     Paragraph(Text("Every foreign opposite vertex needs three transverse incidences, with at most two going to the pure leaves. The other colour must use the remaining directions. When there are mixed neighbours, the resulting demand exceeds their combined capacity of six chosen vertices each. Without a mixed neighbour the foreign opposite bank is empty, and twelve free incidences cannot serve thirteen vertices."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-eight-pure-no-opposite-edge"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9UniqueEdgeOfGeometry.no_opposite_pure_edges"),
+                H("Adjacent occupied pure fibres have the same colour"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("If all eight pure chosen banks are occupied, any opposite-colour pure edge must be unique. The thirteen-slot bound leaves at most three units of joint weight deficit outside that edge. A pure interior outside the edge would have a closed star outside both endpoints. The four coordinate matchings and cubic degree balance force that star to use at least four units.")),
+                    Paragraph(Text("Outside the edge there are therefore at most two units of deficit. If both colours occur there, two opposite-colour pure fibres have a mixed common neighbour. The neighbouring banks cannot receive a five-point bank of the other colour, by the two forbidden free-axis displacements. The mixed common neighbour and its two pure neighbours would together require three units of deficit.")),
+                    Paragraph(Text("With a singleton pure colour, translation puts its endpoint at the origin of the transverse cube. At most one mixed fibre can avoid the other six pure fibres outside the edge. The majority colour then needs at least five five-point mixed banks after accounting for occupancy slack. Each such bank loses three free edges from the cubic bound, which forces the minority component below its minimum order."))),
                 DescribeRole.Theorem)),
         []));
 }
