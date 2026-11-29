@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/FiniteGroups/HeapDiscrepancy/SinglePartnerMultiplicity
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
+   utility: none
    digest: At base three an adjacent one-partner carry ratio admits arbitrarily many distinct positive distances from the exponent. -/
 
 import Mathlib.Tactic
