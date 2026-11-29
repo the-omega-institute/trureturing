@@ -1,4 +1,5 @@
 """Materialize one verified compiler unit for the downstream Omega DAG."""
+from collections import defaultdict
 from itertools import groupby
 from functools import cache
 import hashlib
@@ -324,31 +325,46 @@ class Worker:
             _, libraries = lake_layout(backend == "strict", with_reg, reference=backend == "reference")
             use_cache(operation, backend, libraries, sources)
 
-    def audit(self, unit, file):
-        name = unit["module"]
-        basis_only = unit.get("basis_only", False)
-        clients = [] if basis_only else [name]
-        selection = {"mathlibOnly": {}} if basis_only else self.selections[name]
-        excluded = selection["mathlibOnly"]
-        report = {"backend": "mathlib", "consumerModules": clients, "declarations": [],
-                  "mathlibOnly": excluded}
-        if excluded:
-            report["declarations"] = [r for r in selection["declarations"] if r["module"] == name]
-        else:
-            if not self.audit_ready:
-                portable.build_audit(self.environment)
-                self.audit_ready = True
-            basis = [name] if basis_only else unit["basis"]
-            rows = {}
-            for backend in unit["comparisons"]:
-                portable.compare_consumers(self.search(backend), self.search("reference"), clients, basis,
-                                           self.environment, report=file,
-                                           hosted=(self.views["strict"], self.projection) if backend == "hosted" else None)
-                for declaration in json.loads(file.read_bytes())["declarations"]:
-                    if rows.setdefault(declaration["name"], declaration) != declaration:
-                        raise ValueError("inconsistent official axiom measurement: " + declaration["name"])
-            report["declarations"] = [rows[k] for k in sorted(rows)]
-        put_json(file, report)
+    def audits(self, keys, directory):
+        reports = {}
+        comparisons = defaultdict(list)
+        for key in keys:
+            unit = self.units[key]
+            name = unit["module"]
+            basis_only = unit.get("basis_only", False)
+            clients = [] if basis_only else [name]
+            selected = {} if basis_only else self.selections[name]
+            excluded = selected.get("mathlibOnly", {})
+            reports[key] = {"backend": "mathlib", "consumerModules": clients,
+                            "mathlibOnly": excluded, "declarations": {}}
+            if excluded:
+                for row in selected["declarations"]:
+                    if row["module"] == name:
+                        reports[key]["declarations"][row["name"]] = row
+            else:
+                basis = (name,) if basis_only else tuple(unit["basis"])
+                for backend in unit["comparisons"]:
+                    comparisons[backend, basis].append(key)
+        if comparisons and not self.audit_ready:
+            portable.build_audit(self.environment)
+            self.audit_ready = True
+        for (backend, basis), group in comparisons.items():
+            clients = {n: key for key in group for n in reports[key]["consumerModules"]}
+            file = directory / "comparison.json"
+            portable.compare_consumers(self.search(backend), self.search("reference"), list(clients), list(basis),
+                                       self.environment, report=file,
+                                       hosted=(self.views["strict"], self.projection) if backend == "hosted" else None)
+            # The original Lean report contains declarations of explicitly named clients
+            # and the shared strict foundation. All clients in this call have that same basis.
+            for row in json.loads(file.read_bytes())["declarations"]:
+                owner = clients.get(row["module"])
+                for key in [owner] if owner is not None else group:
+                    rows = reports[key]["declarations"]
+                    if rows.setdefault(row["name"], row) != row:
+                        raise ValueError("inconsistent official axiom measurement: " + row["name"])
+        for key, report in reports.items():
+            report["declarations"] = [report["declarations"][k] for k in sorted(report["declarations"])]
+            put_json(directory / key, report)
 
     def complete(self, key, file, outcome):
         unit = self.units[key]
@@ -392,6 +408,8 @@ class Worker:
             directory = Path(temp)
             file = directory / "output"
             compilers = {}
+            if kind == "audit":
+                self.audits(keys, directory)
             if kind == "compile":
                 for key in keys:
                     unit = self.units[key]
@@ -406,7 +424,7 @@ class Worker:
                 if kind == "projection":
                     write_projection(self.views["strict"], directory / "projection", file)
                 elif kind == "audit":
-                    self.audit(unit, file)
+                    file = directory / key
                 elif key in compilers:
                     compiler = compilers[key]
                     cache_id = receipt_cache_id(key, unit, self.receipts)

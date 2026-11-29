@@ -76,7 +76,8 @@ class WorkerTests(unittest.TestCase):
         unit = {"module":name, "basis":["OmegaInit.Core"], "comparisons":["strict","hosted"]}
         with patch.object(worker.portable, "build_audit"), patch.object(worker.portable, "compare_consumers",
                                                                       side_effect=compare) as audit:
-            instance.audit(unit, out)
+            instance.units["report.json"] = unit
+            instance.audits(["report.json"], self.directory)
         self.assertEqual(audit.call_count, 2)
         self.assertEqual(worker.json.loads(out.read_text())["declarations"], [row])
 
