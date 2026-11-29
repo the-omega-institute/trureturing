@@ -34,12 +34,12 @@ def homKernel : Submodule k (IntertwiningMap (ρ.prod ρ) (σ.prod σ)) where
   zero_mem' := by simp
   add_mem' := by
     intro X Y hX hY
-    simp only [Set.mem_setOf_eq, IntertwiningMap.add_toLinearMap,
+    simp only [Set.mem_ofPred_eq, IntertwiningMap.add_toLinearMap,
       LinearMap.comp_add, LinearMap.add_comp]
     rw [hX, hY]
   smul_mem' := by
     intro a X hX
-    simp only [Set.mem_setOf_eq, IntertwiningMap.toLinearMap_smul,
+    simp only [Set.mem_ofPred_eq, IntertwiningMap.toLinearMap_smul,
       LinearMap.comp_smul, LinearMap.smul_comp]
     rw [hX]
 
@@ -60,11 +60,12 @@ private theorem reconstruction (T : homKernel ρ σ) (x y : U) :
   have h0 := congrArg (fun f : (U × U) →ₗ[k] V × V => (f (x,0)).1) T.property
   have h1 := congrArg (fun f : (U × U) →ₗ[k] V × V => (f (0,y)).1) T.property
   have hz : ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)) (x,0)).2 = 0 := by
-    simpa [lowering] using h0
+    simpa [lowering, ← IntertwiningMap.toLinearMap_apply] using h0
   have he : ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)) (0,y)).2 =
       ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)) (y,0)).1 := h1
   have ha := (T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)).map_add (x,0) (0,y)
   simp only [Prod.mk_add_mk, add_zero, zero_add] at ha
+  change (T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)).toLinearMap (x,y) = _
   rw [ha]
   apply Prod.ext
   · rfl
@@ -91,6 +92,7 @@ variable (θ : J ≃* J) (A : U ≃ₗ[k] U) (B : Module.End k V)
   (hA : ∀ g x, A (ρ g x) = ρ (θ g) (A x))
   (hB : ∀ g y, B (σ g y) = σ (θ g) (B y))
 
+include hA in
 private theorem inverse_covariance (g : J) (x : U) :
     A.symm (ρ g x) = ρ (θ.symm g) (A.symm x) := by
   apply A.injective
@@ -122,10 +124,12 @@ private def sourceDouble (c : kˣ) : (U × U) ≃ₗ[k] (U × U) :=
 private def targetDouble (c : kˣ) : Module.End k (V × V) :=
   B.prodMap ((c : k) • B)
 
+include hA in
 private theorem source_normalizes (c : kˣ) (g : J) (p : U × U) :
     sourceDouble A c ((ρ.prod ρ) g p) = (ρ.prod ρ) (θ g) (sourceDouble A c p) := by
   apply Prod.ext <;> simp [sourceDouble, hA]
 
+include hB in
 private theorem target_normalizes (c : kˣ) (g : J) (p : V × V) :
     targetDouble B c ((σ.prod σ) g p) = (σ.prod σ) (θ g) (targetDouble B c p) := by
   apply Prod.ext <;> simp [targetDouble, hB]
