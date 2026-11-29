@@ -766,6 +766,97 @@ theorem casimirResidualTwelve_square_of_genusOne
 
 end Projection
 
+section Crossing
+
+open StateFieldResidueReconstruction (integerBinomial)
+
+/-- The coefficient of `ζ^n` in the iterate expansion of the shared numerator
+of Tuite–Van (41), with `x/y = 1 + ζ` and lowest weight three. -/
+def crossingCoefficient (A : Fin 13 → ℂ) (n : ℕ) : ℂ :=
+  ∑ i : Fin 13, A i * integerBinomial (6 - (i.val : ℤ)) n
+
+private def crossingBinomial (i : Fin 7) (n : ℕ) : ℤ :=
+  Ring.choose (6 - (i.val : ℤ)) n +
+    if i.val = 6 then 0 else Ring.choose ((i.val : ℤ) - 6) n
+
+private theorem crossingCoefficient_paired (A : Fin 13 → ℂ)
+    (symmetric : ∀ i, A i.rev = A i) (n : ℕ) :
+    crossingCoefficient A n =
+      ∑ i : Fin 7, A (Fin.castLE (by decide : 7 ≤ 13) i) * (crossingBinomial i n : ℂ) := by
+  have a0 : A 12 = A 0 := symmetric 0
+  have a1 : A 11 = A 1 := symmetric 1
+  have a2 : A 10 = A 2 := symmetric 2
+  have a3 : A 9 = A 3 := symmetric 3
+  have a4 : A 8 = A 4 := symmetric 4
+  have a5 : A 7 = A 5 := symmetric 5
+  simp only [crossingCoefficient, crossingBinomial, Fin.sum_univ_succ, Finset.univ_eq_empty,
+    Finset.sum_empty]
+  change
+    A 0 * integerBinomial 6 n + (A 1 * integerBinomial 5 n +
+    (A 2 * integerBinomial 4 n + (A 3 * integerBinomial 3 n +
+    (A 4 * integerBinomial 2 n + (A 5 * integerBinomial 1 n +
+    (A 6 * integerBinomial 0 n + (A 7 * integerBinomial (-1) n +
+    (A 8 * integerBinomial (-2) n + (A 9 * integerBinomial (-3) n +
+    (A 10 * integerBinomial (-4) n + (A 11 * integerBinomial (-5) n +
+    (A 12 * integerBinomial (-6) n + 0)))))))))))) = _
+  rw [a0, a1, a2, a3, a4, a5]
+  simp only [integerBinomial, Fin.val_zero, Fin.val_succ, Int.cast_add]
+  norm_num
+  ring
+
+private theorem crossing_rows (A : Fin 13 → ℂ) (symmetric : ∀ i, A i.rev = A i) :
+    crossingCoefficient A 0 = 2 * A 0 + 2 * A 1 + 2 * A 2 + 2 * A 3 + 2 * A 4 +
+      2 * A 5 + A 6 ∧
+    crossingCoefficient A 2 = 36 * A 0 + 25 * A 1 + 16 * A 2 + 9 * A 3 + 4 * A 4 + A 5 ∧
+    crossingCoefficient A 4 = 141 * A 0 + 75 * A 1 + 36 * A 2 + 15 * A 3 + 5 * A 4 + A 5 ∧
+    crossingCoefficient A 6 = 463 * A 0 + 210 * A 1 + 84 * A 2 + 28 * A 3 + 7 * A 4 + A 5 ∧
+    crossingCoefficient A 12 = 6188 * A 0 + 1820 * A 1 + 455 * A 2 + 91 * A 3 + 13 * A 4 +
+      A 5 := by
+  have rows : ∀ i : Fin 7, crossingBinomial i 0 = ![2, 2, 2, 2, 2, 2, 1] i ∧
+      crossingBinomial i 2 = ![36, 25, 16, 9, 4, 1, 0] i ∧
+      crossingBinomial i 4 = ![141, 75, 36, 15, 5, 1, 0] i ∧
+      crossingBinomial i 6 = ![463, 210, 84, 28, 7, 1, 0] i ∧
+      crossingBinomial i 12 = ![6188, 1820, 455, 91, 13, 1, 0] i := by
+    decide +kernel
+  simp_rw [crossingCoefficient_paired A symmetric, fun i => (rows i).1,
+    fun i => (rows i).2.1, fun i => (rows i).2.2.1, fun i => (rows i).2.2.2.1,
+    fun i => (rows i).2.2.2.2, Fin.sum_univ_succ]
+  norm_num <;> repeat' apply And.intro <;> first | trivial | ring
+
+/-- The four low even iterate coefficients determine the remaining half of the
+symmetric numerator and its weight-twelve coefficient. The scale is the
+pairing of the two external primaries, which may be zero. -/
+theorem crossing_numerator_determination (A : Fin 13 → ℂ) (c : ℂ)
+    (symmetric : ∀ i, A i.rev = A i)
+    (a0 : A 0 = -c) (a1 : A 1 = 6 * c) (a2 : A 2 = -123 / 8 * c)
+    (b0 : crossingCoefficient A 0 = -42987519 * c)
+    (b2 : crossingCoefficient A 2 = -128962557 / 8 * c)
+    (b4 : crossingCoefficient A 4 = -282536289 / 16 * c)
+    (b6 : crossingCoefficient A 6 = -332177589 / 16 * c) :
+    A 3 = -209275 / 8 * c ∧ A 4 = -22098075 / 16 * c ∧
+    A 5 = -20720469 / 2 * c ∧ A 6 = -155619609 / 8 * c ∧
+    crossingCoefficient A 12 = -491162995 / 16 * c := by
+  obtain ⟨r0, r2, r4, r6, r12⟩ := crossing_rows A symmetric
+  rw [r0, a0, a1, a2] at b0
+  rw [r2, a0, a1, a2] at b2
+  rw [r4, a0, a1, a2] at b4
+  rw [r6, a0, a1, a2] at b6
+  have h3 : A 3 = -209275 / 8 * c := by
+    linear_combination b6 - 3 * b4 + 2 * b2
+  have h4 : A 4 = -22098075 / 16 * c := by
+    linear_combination b4 - b2 - 6 * h3
+  have h5 : A 5 = -20720469 / 2 * c := by
+    linear_combination b2 - 9 * h3 - 4 * h4
+  have h6 : A 6 = -155619609 / 8 * c := by
+    linear_combination b0 - 2 * h3 - 2 * h4 - 2 * h5
+  refine ⟨h3, h4, h5, h6, ?_⟩
+  rw [r12, a0, a1, a2, h3, h4, h5]
+  ring
+
+#print axioms crossing_numerator_determination
+
+end Crossing
+
 section MixedMatrixElement
 
 open StateFieldResidueReconstruction (integerBinomial epsilon)
