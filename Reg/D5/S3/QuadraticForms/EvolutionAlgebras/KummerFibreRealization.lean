@@ -154,7 +154,9 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0, 1, 2, 3, 8, 9, 10, 11, 13, 14, 15, 16, 17]
     readouts := #[{
-      path := Array.replicate 19 "body" ++ #["fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg"]
       stateBinder := 18
       functionOperand := false
       stateOperand := none
