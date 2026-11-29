@@ -54,7 +54,7 @@ class ReportScheduleTest(unittest.TestCase):
         self.backlog.publication_status.return_value = "missing"
         with self.assertRaisesRegex(ValueError, "compiler publication missing, compiler run unavailable"):
             schedule.pin_report_phase("backlog")
-        self.outputs.assert_not_called()
+        self.outputs.assert_called_once_with(cache_source=self.old)
 
     def test_failed_compiler_leaves_source_pending_until_a_later_report_wake(self):
         self.backlog.select_backlog.return_value = dict(source="", pending_source=self.old, parent_run=42)
@@ -62,7 +62,7 @@ class ReportScheduleTest(unittest.TestCase):
         self.backlog.publication_status.return_value = "staged"
         with self.assertRaisesRegex(ValueError, self.old + " pending: compiler publication staged, compiler run 42/2 failure"):
             schedule.pin_report_phase("backlog")
-        self.outputs.assert_not_called()
+        self.outputs.assert_called_once_with(cache_source=self.old)
         self.backlog.active_compiler_runs.assert_not_called()
         self.backlog.publication_status.return_value = "published"
         schedule.pin_report_phase("backlog")

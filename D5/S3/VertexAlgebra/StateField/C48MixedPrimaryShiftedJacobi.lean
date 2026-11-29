@@ -8,6 +8,7 @@
 
 import D5.S3.VertexAlgebra.StateField.C48MixedPrimaryOPE
 import D5.S3.VertexAlgebra.StateField.C48CasimirVacuumProjection
+import D5.S3.VertexAlgebra.StateField.SkewSymmetry
 import Mathlib.LinearAlgebra.Multilinear.Curry
 
 /-! The ordinary Borcherds coefficient (2,1,0), antisymmetrized on the
@@ -57,6 +58,26 @@ private theorem mode_two_one_commutator (a b x : V) :
     have hz : Ring.choose (2 : ℤ) j = 0 := by
       rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by rfl, Ring.choose_natCast,
         Nat.choose_eq_zero_of_lt (show 2 < j by omega), Nat.cast_zero]
+    simp [integerBinomial, hz]
+
+private theorem mode_one_two_commutator (a b x : V) :
+    μ 1 a (μ 2 b x) - μ 2 b (μ 1 a x) =
+      μ 3 (μ 0 a b) x + μ 2 (μ 1 a b) x := by
+  have raw := (F.borcherds a b x 1 2 0).2.2.2
+  change (∑ᶠ j : ℕ, integerBinomial 1 j • μ (1 + 2 - j) (μ (0 + j) a b) x) =
+    ∑ᶠ j : ℕ, ((-1 : ℂ)^j * integerBinomial 0 j) •
+      (μ (1 + 0 - j) a (μ (2 + j) b x) -
+        epsilon 0 • μ (2 + 0 - j) b (μ (1 + j) a x)) at raw
+  rw [finsum_eq_sum_of_support_subset (s := Finset.range 2), finsum_eq_single _ 0] at raw
+  · norm_num [integerBinomial, epsilon, Finset.sum_range_succ] at raw
+    exact raw.symm
+  · intro j hj
+    simp [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hj)]
+  · intro j hj
+    refine Finset.mem_range.mpr (Nat.lt_of_not_ge fun h => hj ?_)
+    have hz : Ring.choose (1 : ℤ) j = 0 := by
+      rw [show (1 : ℤ) = ((1 : ℕ) : ℤ) by rfl, Ring.choose_natCast,
+        Nat.choose_eq_zero_of_lt (show 1 < j by omega), Nat.cast_zero]
     simp [integerBinomial, hz]
 
 /-- The grade-four projection of the weight-three mode on a weight-four primary. -/
@@ -185,6 +206,62 @@ private theorem project_product_one_two (a b c : P) :
   have vac₃ := (H.primary_vacuum_modes translate highest a).2.2
   have ht : π₄ (∂ (H.iP a)) = 0 := by rw [translate, project_negative 0 le_rfl]
   simp [H.ope_two, vac₃, ht, project_mode_one H π₄ project_primary project_negative]
+
+include translate project_negative in
+private theorem project_mode_skew (n : ℤ) (a b : V) :
+    π₄ (μ n a b) = (-1 : ℂ) ^ (n + 1) • π₄ (μ n b a) := by
+  let term (j : ℕ) : V :=
+    (((-1 : ℂ) ^ (n + (j : ℤ) + 1)) / (j.factorial : ℂ)) •
+      (∂ ^ j) (μ (n + j) b a)
+  obtain ⟨finite, skew⟩ := (SkewSymmetry.skew_symmetry F a b).1 n
+  change Function.HasFiniteSupport term at finite
+  change μ n a b = ∑ᶠ j, term j at skew
+  rw [skew, map_finsum π₄ finite, finsum_eq_single _ 0]
+  · simp [term, Module.End.one_apply]
+  · intro j hj
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj
+    have killsTranslation (x : V) : π₄ (∂ x) = 0 := by
+      rw [translate, project_negative 0 le_rfl]
+    simp only [term, pow_succ', Module.End.mul_apply, map_smul, killsTranslation, smul_zero]
+
+include translate highest project_primary project_negative in
+/-- The projected weight-three action vanishes on the diagonal of the weight-four product. -/
+theorem shifted_action_diagonal (a : P) :
+    H.shiftedAction π₄ a (H.C a a) = 0 := by
+  have self_wedge : wedge a a = 0 :=
+    (exteriorPower.ιMulti ℂ 2 (M := P)).map_eq_zero_of_eq ![a, a]
+      (i := 0) (j := 1) rfl (by decide)
+  have forward := H.project_product_two_one π₄ translate highest project_primary project_negative a a a
+  have reverse := H.project_product_one_two π₄ translate highest project_primary project_negative a a a
+  simp only [self_wedge, map_zero, add_zero] at forward reverse
+  have p₁ : π₄ (μ 2 (μ 1 (H.iP a) (H.iP a)) (H.iP a)) =
+      -H.shiftedAction π₄ a (H.C a a) := by
+    rw [H.project_mode_skew π₄ translate project_negative, forward]
+    norm_num
+  have p₂ : π₄ (μ 1 (μ 2 (H.iP a) (H.iP a)) (H.iP a)) = 0 := by
+    rw [H.project_mode_skew π₄ translate project_negative, reverse, smul_zero]
+  have comm₂₁ := congrArg π₄ (mode_two_one_commutator (F := F) (H.iP a) (H.iP a) (H.iP a))
+  have comm₁₂ := congrArg π₄ (mode_one_two_commutator (F := F) (H.iP a) (H.iP a) (H.iP a))
+  simp only [map_sub, map_add, map_smul, forward, reverse, p₁, p₂, sub_zero, zero_sub,
+    add_zero] at comm₂₁ comm₁₂
+  linear_combination (norm := module) (1 / 3 : ℂ) • (comm₂₁ - comm₁₂)
+
+include translate highest project_primary project_negative in
+/-- The fully symmetric part of the projected action on the weight-four product vanishes. -/
+theorem shifted_action_symmetric (hC : ∀ a b, H.C a b = H.C b a) (a b c : P) :
+    H.shiftedAction π₄ a (H.C b c) + H.shiftedAction π₄ b (H.C c a) +
+      H.shiftedAction π₄ c (H.C a b) = 0 := by
+  let diagonal := H.shifted_action_diagonal π₄ translate highest project_primary project_negative
+  have habc := diagonal (a + b + c)
+  have hab := diagonal (a + b)
+  have hac := diagonal (a + c)
+  have hbc := diagonal (b + c)
+  simp only [map_add, LinearMap.add_apply, hC b a, hC c a, hC c b] at habc hab hac hbc ⊢
+  linear_combination (norm := module) (1 / 2 : ℂ) •
+    (habc - hab - hac - hbc + diagonal a + diagonal b + diagonal c)
+
+#print axioms shifted_action_diagonal
+#print axioms shifted_action_symmetric
 
 include translate highest project_primary project_negative in
 /-- The antisymmetrized shifted Jacobi coefficient identifies the actual
