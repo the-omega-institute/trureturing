@@ -297,6 +297,7 @@ theorem liftable_corner (φ : K →+* S) (hm : 2 ≤ m) (hE : ∀ v, ¬ E v v)
       p = rowPerm E data.1.val ∧
       ∀ x i, proj (a.val x i) = (data.2.val : C) *
         proj (actionLinear (mapParameters φ (normalizedSection v₀ hc hw data.1)) x i) := by
+  classical
   dsimp only
   obtain ⟨⟨t, z⟩, ⟨ht, hrow, ha⟩, hu⟩ := normalized_corner φ hm hE hweights v₀ hc a p hp
   let q := liftableQuotient t
@@ -312,7 +313,11 @@ theorem liftable_corner (φ : K →+* S) (hm : 2 ≤ m) (hE : ∀ v, ¬ E v v)
 
 /-- The row-permutation label of a liftable graph automorphism. -/
 def rowLabel : liftable E w m ↪ Equiv.Perm (V ⊕ V) :=
-  ⟨fun q => rowPerm E q.val, fun _ _ h => Subtype.ext (rowPerm_injective E h)⟩
+  ⟨fun q => rowPerm E q.val, fun q r h => by
+    have hperm : pairedPerm q.val.val = pairedPerm r.val.val := congrArg Equiv.symm h
+    have hpair : (q.val.val, q.val.val) = (r.val.val, r.val.val) :=
+      Equiv.Perm.sumCongrHom_injective hperm
+    exact Subtype.ext (Subtype.ext (congrArg Prod.fst hpair))⟩
 
 omit [Fintype V] in
 instance liftableFinite [Finite V] : Finite (liftable E w m) :=
@@ -390,6 +395,7 @@ private theorem assemble_spec (φ : K →+* S) (hm : 2 ≤ m) (d : RingPoints E 
     ∀ q x i, d.idempotent q * a.val x i =
       d.idempotent q * (d.root.val.val *
         actionLinear (mapParameters φ (normalizedSection v₀ hc hw q)) x i) := by
+  classical
   let e := extend_complete d
   let a := (assembleNormalizedPartition φ hm v₀ e (assemblyData v₀ hc hw d)).default
   change permutationIdempotent (automorphismMatrix a.val) (automorphismMatrix a.val⁻¹) =
@@ -505,8 +511,10 @@ private theorem assemble_surjective (φ : K →+* S) (hm : 2 ≤ m)
     have h := (hpiece p hp).2 x i
     change proj p (a.val x i) = (piece p hp).2.val.val *
       proj p (actionLinear (mapParameters φ (normalizedSection v₀ hc hw (piece p hp).1)) x i) at h
-    rw [hq, ← show proj p z₀ = (piece p hp).2.val.val from by rw [hproj]; simp only [z, dite_eq_left hp],
-      ← map_mul] at h
+    have hz_piece : proj p z₀ = (piece p hp).2.val.val := by
+      rw [hproj]
+      simp only [z, dite_eq_left hp]
+    rw [hq, ← hz_piece, ← map_mul] at h
     have he := congrArg Subtype.val h
     simp only [proj, cornerProjection_val] at he
     exact he.symm
@@ -520,6 +528,7 @@ def ringPointsEquiv (φ : K →+* S) (hm : 2 ≤ m) (hE : ∀ v, ¬ E v v)
   Equiv.ofBijective (assemble v₀ hc hw φ hm)
     ⟨assemble_injective v₀ hc hw φ hm, assemble_surjective v₀ hc hw φ hm hE hweights⟩
 
+omit [DecidableEq V] in
 private theorem ring_lift_apply (φ : K →+* S) (hm : 0 < m) (q : liftable E w m) (z : Phase S m)
     (x : (V ⊕ V) → S) (i : V ⊕ V) :
     (ringLift v₀ hc hw φ hm q z).val x i =

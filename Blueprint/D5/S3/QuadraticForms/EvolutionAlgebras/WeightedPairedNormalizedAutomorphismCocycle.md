@@ -4,7 +4,7 @@
 
 The normalized section and scalar cocycle of weighted paired automorphisms.
 
-Question 43 in the survey by Kaygorodov, Martín González and Viruel asks which automorphism group scheme results extend to higher arity. Consider a finite loopless directed graph over a field K, with a root v₀ joined to every vertex by a weak path. The weights are nonzero exactly on the edges. The mixed basis products vanish. The two constant basis products at v are eᵥ + fᵥ + ∑ᵤ w(v,u)eᵤ and eᵥ. Write n = m − 1 for arity m ≥ 2. The binary background is Elduque and Labra, Evolution algebras, automorphisms, and graphs, Theorem 3.2 and Example 3.5, arXiv:1902.02191.
+Question 43 in the survey by Kaygorodov, Martín González and Viruel asks which automorphism group scheme results extend to higher arity. Consider a finite loopless directed graph over a field K, with a root v₀ joined to every vertex by a weak path. Each edge weight is a unit in K, and w(v,u) is zero off the graph. After any unital coefficient map φ from K into a commutative ring S, the edge weights remain units and the off-graph weights remain zero. The mixed basis products vanish. The two constant basis products at v are eᵥ + fᵥ + ∑ᵤ w(v,u)eᵤ and eᵥ. Write n = m − 1 for arity m ≥ 2. The binary background is Elduque and Labra, Evolution algebras, automorphisms, and graphs, Theorem 3.2 and Example 3.5, arXiv:1902.02191.
 
 **Definition 1.1 (Composition of weighted lifts).**
 
@@ -116,37 +116,11 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalized
 
 *Commentary.*
 
-The scalar embedding is injective and central, and its image is the kernel of the permutation projection. The root-normalized section is a right inverse. Every lift is its normalized section value times its original root phase. In the resulting coordinates, multiplying (q,z) and (r,y) gives (qr,zy c(q,r)).
+The scalar embedding is injective and central, and its image is the kernel of the permutation projection, a surjective group homomorphism onto Q₀. The section is a set-theoretic right inverse to this group projection, takes the identity to the identity, and has phase one at v₀ for every label. Every lift is its normalized section value times its original root phase. The section satisfies s(q)s(r) = scalar(c(q,r))s(qr), so in the resulting coordinates (q,z)(r,y) = (qr,zy c(q,r)).
 
-**Definition 1.9 (All field automorphisms).**
+For m ≥ 2 with loopless support and weights nonzero exactly on the edges, `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.parametersEquiv` gives a bijective action of the weighted parameters onto the field automorphisms. The same action preserves multiplication by GroupAction.actionHom for the parameter group, so it identifies the two groups.
 
-Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.fieldAutomorphismEquiv`
-
-*Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.fieldAutomorphismEquiv` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.
-
-*Commentary.*
-
-For loopless support, with weights nonzero exactly on the edges and arity at least two, acting by a weighted parameter is a group isomorphism onto the full automorphism group.
-
-**Definition 1.10 (Transport of roots of unity).**
-
-Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.mapRoot`
-
-*Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.mapRoot` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.
-
-*Commentary.*
-
-A unital ring homomorphism sends each scalar root to its image in the target ring.
-
-**Definition 1.11 (The scalar twist of a lift).**
+**Definition 1.9 (The scalar twist of a lift).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.ringLift`
 
@@ -160,7 +134,7 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalized
 
 Over a coefficient algebra, a labelled lift acts by the base-changed normalized parameter multiplied by the supplied scalar root.
 
-**Theorem 1.12 (The law on a single ring factor).**
+**Theorem 1.10 (The law on a single ring factor).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.ring_lift_mul`
 
@@ -174,7 +148,7 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalized
 
 Over every coefficient algebra and in positive arity, the product of scalar-twisted lifts has label qr and scalar zy times the image of c(q,r).
 
-**Definition 1.13 (Row permutation).**
+**Definition 1.11 (Row permutation).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.rowLabel`
 
@@ -188,7 +162,7 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalized
 
 The matrix row convention uses the inverse of the permutation acting on the two tagged copies.
 
-**Theorem 1.14 (A unique label and scalar on a nonzero corner).**
+**Theorem 1.12 (A unique label and scalar on a nonzero corner).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.liftable_corner`
 
@@ -200,9 +174,9 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalized
 
 *Commentary.*
 
-For the finite loopless family in arity at least two, each nonzero canonical permutation idempotent has a unique label in Q₀ and a unique scalar root in its corner ring. The corner action is the normalized lift of that label times the corner scalar.
+For the finite loopless family in arity at least two, each nonzero canonical permutation idempotent has a unique label in Q₀ and a unique scalar root in its corner ring. The corner action is the base-changed normalized lift of that label times the corner scalar. On both tagged copies its coefficients are units along the labelled permutation and vanish off its graph.
 
-**Definition 1.15 (Idempotents and a scalar over a ring).**
+**Definition 1.13 (Idempotents and a scalar over a ring).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.RingPoints`
 
@@ -216,7 +190,7 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalized
 
 A point consists of a complete orthogonal family of idempotents indexed by Q₀ and one scalar root in the coefficient ring. Its corner projections give one scalar on each piece, including the unique scalar in any zero factor.
 
-**Definition 1.16 (The full ring-valued classification).**
+**Definition 1.14 (The full ring-valued classification).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.ringPointsEquiv`
 
@@ -228,9 +202,9 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalized
 
 *Commentary.*
 
-The labelled pieces assemble to a unique automorphism. Conversely its canonical permutation idempotents and corner scalars recover a unique point. This applies to every commutative coefficient algebra, including nonreduced algebras and the zero ring.
+The labelled pieces assemble to a unique automorphism by summing each scalar-twisted action weighted by its idempotent. Conversely its canonical permutation idempotents vanish outside the liftable row labels, and the corner scalars glue to the unique global root. This applies to every commutative coefficient algebra, including nonreduced algebras and the zero ring.
 
-**Definition 1.17 (Change of coefficient algebra).**
+**Definition 1.15 (Change of coefficient algebra).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.ringPointsMap`
 
@@ -244,7 +218,7 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalized
 
 Apply the ring map to each label idempotent and to the scalar root.
 
-**Theorem 1.18 (Naturality on coordinates).**
+**Theorem 1.16 (Naturality on coordinates).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.ring_points_basechange`
 
@@ -258,7 +232,7 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalized
 
 For every coefficient homomorphism, reconstruction on a transported vector equals transport of the original action. This gives entrywise base change on the natural basis.
 
-**Theorem 1.19 (Multiplication on the common refinement).**
+**Theorem 1.17 (Multiplication on the common refinement).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.ring_points_mul`
 
@@ -270,17 +244,16 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalized
 
 *Commentary.*
 
-Refine two partitions by multiplying their idempotents. The piece with labels q and r contributes the action with label qr and scalar zy times the image of c(q,r), where z and y are the two input roots. Sum these weighted actions over all pairs of labels.
+For points (e,z) and (f,y), act by (f,y) first. At every vector and coordinate the composite is the sum over all ordered label pairs (q,r) of the action with label qr and scalar zy φ(c(q,r)), evaluated at that vector and coordinate and multiplied by e(q)f(r). The coefficient φ(c(q,r)) is the image of the field root under Mathlib's restrictRootsOfUnity.
 
 ## References
 
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.parametersEquiv`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.RingPoints`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.central_extension`
-- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.fieldAutomorphismEquiv`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.liftable`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.liftableQuotient`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.liftable_corner`
-- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.mapRoot`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.multiplier`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.normalizedSection`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedNormalizedAutomorphismCocycle.normalized_cocycle`
