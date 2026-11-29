@@ -7,7 +7,7 @@
    digest: Absolutely convergent four-resolvent expansion and weighted real-shift bounds in physical occupation coordinates. -/
 
 import D5.S3.Quantum.Semigroups.WuRealResolventDifferentiation
-import D5.S3.Quantum.Divergence.ConditionalHockeyStickOrthogonalReduction
+import D5.S3.Quantum.Information.StrongSubadditivity.Physlib.ForMathlib.Matrix.Positivity
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 
 /-! The real resolvent series in physical occupation coordinates. -/
@@ -404,8 +404,6 @@ private theorem degree_pos {r : Placement} (hr : r ≠ zeroPlacement) : 0 < degr
   rcases hz with ⟨rfl, rfl, rfl, rfl⟩
   exact hr rfl
 
-open D5.S3.Quantum.Divergence.ConditionalHockeyStickOrthogonalReduction (trace_reindex)
-
 set_option maxHeartbeats 1000000 in
 /-- The trace of the ordered word in the coordinates used for differentiation. -/
 theorem trace_reindex_perturbedWord (e : Occupation ≃ Fin 4) (t s : ℝ)
@@ -426,7 +424,7 @@ theorem trace_reindex_perturbedWord (e : Occupation ≃ Fin 4) (t s : ℝ)
   dsimp only [R]
   rw [hR]
   simp only [← map_mul]
-  exact trace_reindex e (perturbedWord t s H X)
+  exact Matrix.trace_submatrix (perturbedWord t s H X) e.symm
 
 /-- The differentiation theorem counts each of these three words twice. -/
 theorem orderedThird_eq_sum_perturbedWord (t s : ℝ) (H K Y : Mat) :

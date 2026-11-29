@@ -39,7 +39,6 @@ open WuRealWeightedResolvent
 open WuRealResolventExpansion
   (directions perturbedWord norm_trace_perturbedWord_bounds trace_reindex_perturbedWord)
 open WuRealResolventDifferentiation (orderedThird thirdMatrix)
-open D5.S3.Quantum.Divergence.ConditionalHockeyStickOrthogonalReduction (trace_reindex)
 open private realResolventScalar coldScalar_realResolventScalar from
   D5.S3.Quantum.Semigroups.WuRealWeightedResolvent
 open private alpha_nonneg_le_quarter from D5.S3.Quantum.Semigroups.WuClosedResolventCycles
@@ -241,7 +240,7 @@ private theorem trace_reindex_thirdMatrix (t s : ℝ) (H K Y : Mat) :
       (E (M t (directions k K Y 0)) * E (M t (directions k K Y 1)) *
         E (M t (directions k K Y 2))).trace = C k := by
     rw [← map_mul, ← map_mul]
-    exact trace_reindex occupationBasis _
+    exact Matrix.trace_submatrix _ occupationBasis.symm
   have hr (k : Fin 3) := trace_reindex_perturbedWord occupationBasis t s H (directions k K Y)
   have hC : (cubicSecond Z V).trace = C 0 + C 1 + C 2 := by
     rw [← hc 0, ← hc 1, ← hc 2]
@@ -555,7 +554,7 @@ private theorem trace_cubic_log_reindex (A : Mat) (hA : A.IsHermitian) :
       F.toLinearMap.continuous_of_finiteDimensional hA.isSelfAdjoint (hA.isSelfAdjoint.map F)
   change ((3 : ℝ) • ((F A) ^ 3 * CFC.log (F A))).trace.re = _
   rw [← hMap, ← map_pow, ← map_mul, ← map_smul]
-  exact congrArg Complex.re (trace_reindex occupationBasis _)
+  exact congrArg Complex.re (Matrix.trace_submatrix _ occupationBasis.symm)
 
 private theorem hasDerivAt_coldLogHessian {t : ℝ} (ht : 0 < t) (ht32 : t ≤ 1 / 32)
     {H K Y : Mat} (hH : H.IsHermitian) (hK : K.IsHermitian) (hY : Y.IsHermitian)
