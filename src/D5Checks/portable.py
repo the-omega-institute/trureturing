@@ -335,7 +335,7 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
     reference_sources = {}
     mixed_candidates = set()
     if backend == "both":
-        mixed_candidates = upstream.host_modules(graph, compiled)
+        mixed_candidates = upstream.host_modules(graph, compiled, require_omega=True)
         certificate_roots = [upstream.CERTIFICATE]
         if mixed_candidates:
             certificate_roots.append(upstream.HOSTED_CERTIFICATE)

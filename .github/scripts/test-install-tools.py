@@ -100,6 +100,15 @@ class Admission(unittest.TestCase):
         installer.verify_adopted_source(self.b_new, A_PIN, self.a, "pull_request")
         installer.verify_adopted_source(self.b_new, A_PIN, self.a, "pull_request")
 
+    def test_verify_accepts_the_named_standalone_suite_and_checks_its_result(self):
+        jobs = self.objects[installer.TOOLS, "actions/runs/11/attempts/1/jobs?per_page=100"]["jobs"]
+        standalone = next(job for job in jobs if job["name"] == "verify")["steps"][0]
+        standalone["name"] = "Run standalone suites"
+        installer.verify_adopted_source(self.b_new, A_PIN, self.a, "pull_request")
+        standalone["conclusion"] = "skipped"
+        with self.assertRaisesRegex(ValueError, "no successful tools ci.yml"):
+            installer.verify_adopted_source(self.b_new, A_PIN, self.a, "pull_request")
+
     def test_reject_wrong_ancestry_target_and_drift_independently(self):
         pull = self.objects[installer.TOOLS, "pulls/11"]
         self.add_ancestry(A, B_NEW, OLD)

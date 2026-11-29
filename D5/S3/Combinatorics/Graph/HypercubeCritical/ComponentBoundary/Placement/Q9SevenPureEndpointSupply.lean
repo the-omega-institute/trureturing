@@ -82,7 +82,7 @@ theorem nine_mixed_of_seven_pure {C D : Finset (Q 9)} (b : Bool)
     exact mem_filter.mpr ⟨hpP, i, hi⟩
   have hweighted := Q9SevenPureFibreCapacity.seven_pure_fibre_capacity P M largeExposure
     holes edges hP hdis deficit loss hoccupancy hbudget hline hboundary hA hstrong
-  obtain ⟨hdemand, hpure, hmixed, hempty, _⟩ :=
+  obtain ⟨hdemand, hpure, hmixed, hempty, _, _⟩ :=
     Q9SixPureEndpointSupply.incoming_bounds b e g hcover lift hproj hsep hinside hc hd
       hregC hregD deficit hdis hdeficit hoccCap
       (fun z => Q9SmallMixedSupply.small_mixed_transverseDegree_le e g hcover z b

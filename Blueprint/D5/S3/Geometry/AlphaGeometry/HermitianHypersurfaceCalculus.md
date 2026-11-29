@@ -220,7 +220,19 @@ $$\forall \{ n : \mathbb{N} \} (Y : \operatorname{selfAdjoint} . \operatorname{s
 
 The defining expression of cubeDerivative.
 
-**Theorem 1.19 (positive_hermitian_cube_derivative_equiv).**
+**Theorem 1.19 (Matrix value of the cube differential).**
+
+Lean statement: `D5/S3/Geometry/AlphaGeometry/HermitianHypersurfaceCalculus.cubeDerivative_val`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/AlphaGeometry/HermitianHypersurfaceCalculus.cubeDerivative_val` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+On the real Hermitian submodule the cubic differential at Y sends H to Y²H + YHY + HY².
+
+**Theorem 1.20 (positive_hermitian_cube_derivative_equiv).**
 
 $$\forall \{ n : \mathbb{N} \} (Y : \operatorname{selfAdjoint} . \operatorname{submodule} \mathbb{R} (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C})) , (Y . \operatorname{val} . \operatorname{PosDef}) \to \operatorname{Function} . \operatorname{Bijective} (\operatorname{cubeDerivative} Y)$$
 
@@ -232,7 +244,7 @@ $$\forall \{ n : \mathbb{N} \} (Y : \operatorname{selfAdjoint} . \operatorname{s
 
 The stated identity or implication holds for every displayed parameter.
 
-**Definition 1.20 (cubeDerivativeEquiv).**
+**Definition 1.21 (cubeDerivativeEquiv).**
 
 $$\forall \{ n : \mathbb{N} \} (Y : \operatorname{selfAdjoint} . \operatorname{submodule} \mathbb{R} (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C})) (\operatorname{hY} : Y . \operatorname{val} . \operatorname{PosDef}) (\operatorname{hB} : \operatorname{Function} . \operatorname{Bijective} (\operatorname{cubeDerivative} Y)) , \operatorname{cubeDerivativeEquiv} Y \operatorname{hY} = (\operatorname{LinearEquiv} . \operatorname{ofInjectiveEndo} (\operatorname{cubeDerivative} Y) \operatorname{hB} . 1) . \operatorname{toContinuousLinearEquiv}$$
 
@@ -244,7 +256,7 @@ $$\forall \{ n : \mathbb{N} \} (Y : \operatorname{selfAdjoint} . \operatorname{s
 
 The full equivalence construction from the cubic derivative. The injectivity proof is displayed as a bound proof argument; proof irrelevance identifies it with the established positive-derivative proof.
 
-**Definition 1.21 (cube).**
+**Definition 1.22 (cube).**
 
 $$\forall \{ n : \mathbb{N} \} (Y : \operatorname{selfAdjoint} . \operatorname{submodule} \mathbb{R} (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C})) , \operatorname{cube} Y = \operatorname{selfAdjointPartL} \mathbb{R} (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C}) (Y . \operatorname{val} ^{3})$$
 
@@ -256,7 +268,7 @@ $$\forall \{ n : \mathbb{N} \} (Y : \operatorname{selfAdjoint} . \operatorname{s
 
 The defining expression of cube.
 
-**Theorem 1.22 (cube_val).**
+**Theorem 1.23 (cube_val).**
 
 $$\forall \{ n : \mathbb{N} \} (Y : (\operatorname{selfAdjoint} . \operatorname{submodule} \mathbb{R} (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C}))) , (\operatorname{cube} Y) . \operatorname{val} = Y . \operatorname{val} ^{3}$$
 
@@ -268,7 +280,7 @@ $$\forall \{ n : \mathbb{N} \} (Y : (\operatorname{selfAdjoint} . \operatorname{
 
 The stated identity or implication holds for every displayed parameter.
 
-**Theorem 1.23 (cube_contDiff).**
+**Theorem 1.24 (cube_contDiff).**
 
 $$\forall (n : \mathbb{N}) , \operatorname{ContDiff} \mathbb{R} (\operatorname{top} : \mathbb{N}_{\infty}) ((\operatorname{fun} (Y : \operatorname{selfAdjoint} . \operatorname{submodule} \mathbb{R} (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C})) \mapsto \operatorname{cube} Y))$$
 
@@ -280,7 +292,7 @@ $$\forall (n : \mathbb{N}) , \operatorname{ContDiff} \mathbb{R} (\operatorname{t
 
 The stated identity or implication holds for every displayed parameter.
 
-**Theorem 1.24 (cube_hasFDerivAt).**
+**Theorem 1.25 (cube_hasFDerivAt).**
 
 $$\forall \{ n : \mathbb{N} \} (Y : (\operatorname{selfAdjoint} . \operatorname{submodule} \mathbb{R} (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C}))) , \operatorname{HasFDerivAt} \operatorname{cube} (\operatorname{cubeDerivative} Y) . \operatorname{toContinuousLinearMap} Y$$
 
@@ -292,7 +304,7 @@ $$\forall \{ n : \mathbb{N} \} (Y : (\operatorname{selfAdjoint} . \operatorname{
 
 The stated identity or implication holds for every displayed parameter.
 
-**Definition 1.25 (F).**
+**Definition 1.26 (F).**
 
 $$\forall \{ n : \mathbb{N} \} (Y : (\operatorname{selfAdjoint} . \operatorname{submodule} \mathbb{R} (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C}))) , F Y = (Y . \operatorname{val} ^{3}) . \operatorname{trace} . \operatorname{re}$$
 
@@ -304,7 +316,7 @@ $$\forall \{ n : \mathbb{N} \} (Y : (\operatorname{selfAdjoint} . \operatorname{
 
 The defining expression of F.
 
-**Definition 1.26 (DF).**
+**Definition 1.27 (DF).**
 
 $$\forall \{ n : \mathbb{N} \} (Y : (\operatorname{selfAdjoint} . \operatorname{submodule} \mathbb{R} (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C}))) , \operatorname{DF} Y = (3 : \mathbb{R}) \cdot (((\operatorname{Complex} . \operatorname{reCLM} . \operatorname{comp} (\operatorname{Matrix} . \operatorname{traceLinearMap} (\operatorname{Fin} n) \mathbb{R} \mathbb{C} : (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C}) \to_{l} [ \mathbb{R} ] \mathbb{C}) . \operatorname{toContinuousLinearMap})) . \operatorname{comp} (((\operatorname{LinearMap} . \operatorname{mul} \mathbb{R} (A := \operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C})) . \operatorname{toContinuousBilinearMap} (Y . \operatorname{val} ^{2})) . \operatorname{comp} ((\operatorname{selfAdjoint} . \operatorname{submodule} \mathbb{R} (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C}))) . \operatorname{subtypeL}))$$
 
@@ -316,7 +328,7 @@ $$\forall \{ n : \mathbb{N} \} (Y : (\operatorname{selfAdjoint} . \operatorname{
 
 The defining expression of DF.
 
-**Theorem 1.27 (F_hasFDerivAt).**
+**Theorem 1.28 (F_hasFDerivAt).**
 
 $$\forall \{ n : \mathbb{N} \} (Y : (\operatorname{selfAdjoint} . \operatorname{submodule} \mathbb{R} (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C}))) , \operatorname{HasFDerivAt} F (\operatorname{DF} Y) Y$$
 
@@ -328,7 +340,7 @@ $$\forall \{ n : \mathbb{N} \} (Y : (\operatorname{selfAdjoint} . \operatorname{
 
 The stated identity or implication holds for every displayed parameter.
 
-**Theorem 1.28 (F_fderiv).**
+**Theorem 1.29 (F_fderiv).**
 
 $$\forall \{ n : \mathbb{N} \} (Y V : (\operatorname{selfAdjoint} . \operatorname{submodule} \mathbb{R} (\operatorname{Matrix} (\operatorname{Fin} n) (\operatorname{Fin} n) \mathbb{C}))) , \operatorname{fderiv} \mathbb{R} F Y V = 3 * \operatorname{RCLike} . \operatorname{re} (\operatorname{Matrix} . \operatorname{trace} (((Y . \operatorname{val} ^{2})) * (V . \operatorname{val})))$$
 
@@ -354,6 +366,7 @@ The stated identity or implication holds for every displayed parameter.
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianHypersurfaceCalculus.cube`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianHypersurfaceCalculus.cubeDerivative`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianHypersurfaceCalculus.cubeDerivativeEquiv`
+- Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianHypersurfaceCalculus.cubeDerivative_val`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianHypersurfaceCalculus.cube_contDiff`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianHypersurfaceCalculus.cube_hasFDerivAt`
 - Truth anchor: `D5/S3/Geometry/AlphaGeometry/HermitianHypersurfaceCalculus.cube_val`
