@@ -18,7 +18,7 @@ The product is the bilinear map on real coordinate vectors whose distinct coordi
 
 **Definition 1.2 (The random-walk evolution product).**
 
-$$\forall V \in Type,\; [\operatorname{Fintype}\left(V\right)] [\operatorname{DecidableEq}\left(V\right)] \forall G \in \operatorname{SimpleGraph}\left(V\right),\; [\operatorname{DecidableRel}\left(\operatorname{Adj}\left(G\right)\right)] \forall x \in (V \to \mathbb{R}),\; \forall y \in (V \to \mathbb{R}),\; \forall j \in V,\; \operatorname{randomWalkProduct}\left(G\right)\left(x, y, j\right) = \sum_{i \in V} \frac{\operatorname{adjMatrix}\left(\mathbb{R}, G, i, j\right)}{\operatorname{RealCast}\left(\operatorname{degree}\left(G, i\right)\right)} \cdot (\operatorname{x}\left(i\right) \cdot \operatorname{y}\left(i\right))$$
+$$\forall V \in Type,\; [\operatorname{Fintype}\left(V\right)] [\operatorname{DecidableEq}\left(V\right)] \forall G \in \operatorname{SimpleGraph}\left(V\right),\; [\operatorname{DecidableRel}\left(\operatorname{Adj}\left(G\right)\right)] \forall x \in (V \to \mathbb{R}),\; \forall y \in (V \to \mathbb{R}),\; \forall j \in V,\; \operatorname{randomWalkProduct}\left(G\right)\left(x, y, j\right) = \sum_{i \in V} \frac{\operatorname{adjMatrix}\left(\mathbb{R}, G, i, j\right)}{(\operatorname{Nat.cast}\left(\operatorname{degree}\left(G, i\right)\right): \mathbb{R})} \cdot (\operatorname{x}\left(i\right) \cdot \operatorname{y}\left(i\right))$$
 
 *Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/GraphEvolutionWalkIsomorphism.randomWalkProduct` (`✓ std3`).
 

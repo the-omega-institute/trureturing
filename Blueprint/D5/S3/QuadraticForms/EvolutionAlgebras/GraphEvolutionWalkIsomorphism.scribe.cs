@@ -92,8 +92,10 @@ internal sealed class GraphEvolutionWalkIsomorphismDocument : IScribeDocumentDef
         var i = V("i");
         var j = V("j");
         var adjacency = C("adjMatrix", Real(), V("G"), i, j);
+        var degreeCast = new Formula.Apply(Seq(Operatorname, Grp(V("Nat"), Dot, V("cast"))),
+            [C("degree", V("G"), i)]);
         var coefficient = normalized
-            ? Seq(Frac, Grp(adjacency), Grp(C("RealCast", C("degree", V("G"), i))))
+            ? Seq(Frac, Grp(adjacency), Grp(Parenthesized(Seq(degreeCast, Colon, Sp, Real()))))
             : adjacency;
         var term = new Formula.Binary(coefficient, FormulaBinaryOperator.Multiply,
             Parenthesized(new Formula.Binary(C("x", i), FormulaBinaryOperator.Multiply, C("y", i))));
