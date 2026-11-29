@@ -30,7 +30,7 @@ augmentation then has the same range, forcing every ordered cubic word to vanish
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency.instanceSearchTypes false
+
 set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
