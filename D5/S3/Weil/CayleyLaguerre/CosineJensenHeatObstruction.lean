@@ -51,7 +51,8 @@ private theorem cosine_derivative_zero (k : ℕ) :
     rw [hk, Real.iteratedDeriv_odd_cos]
     simp [phase_odd]
 
-private theorem positive_jet (c t : ℝ) (k : ℕ) (hk : 0 < k) :
+/-- Every positive derivative removes the constant mode. -/
+theorem positive_jet (c t : ℝ) (k : ℕ) (hk : 0 < k) :
     cosineHeatJet c t k = Real.exp t * (Complex.I ^ k).re := by
   unfold cosineHeatJet
   have hf : (fun x : ℝ => Real.exp t * Real.cos x + c) =
@@ -59,14 +60,16 @@ private theorem positive_jet (c t : ℝ) (k : ℕ) (hk : 0 < k) :
   rw [hf, iteratedDeriv_const_add hk c, iteratedDeriv_const_mul_field,
     cosine_derivative_zero]
 
-private theorem binomial_power (w : ℂ) (d : ℕ) :
+/-- The binomial expansion with complex coefficients. -/
+theorem binomial_power (w : ℂ) (d : ℕ) :
     (1 + w) ^ d = ∑ k ∈ Finset.range (d + 1), (d.choose k : ℂ) * w ^ k := by
   rw [add_comm, add_pow]
   apply Finset.sum_congr rfl
   intro k _
   simp [mul_comm]
 
-private theorem jensen_cosine_eval (c t : ℝ) (d n : ℕ) (hn : 0 < n) (z : ℂ) :
+/-- Positive-shift Jensen rows are sums of two conjugate-frequency powers. -/
+theorem jensen_cosine_eval (c t : ℝ) (d n : ℕ) (hn : 0 < n) (z : ℂ) :
     2 * ((jensenPolynomial (cosineHeatJet c t) d n).map (algebraMap ℝ ℂ)).eval z =
       (Real.exp t : ℂ) *
         (Complex.I ^ n * (1 + Complex.I * z) ^ d +

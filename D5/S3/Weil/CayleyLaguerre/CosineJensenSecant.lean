@@ -10,6 +10,8 @@ import D5.S3.Weil.CayleyLaguerre.PolarDerivativeHalfPlane
 import D5.S3.Weil.CayleyLaguerre.CosineJensenHeatObstruction
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
+/-! A closed half-plane argument for signed cosine Jensen rows. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -21,9 +23,6 @@ open Polynomial
 open D5.S3.Zeros.Jensen.JensenPolynomialObstruction
 open D5.S3.Weil.CayleyLaguerre.PolarDerivativeHalfPlane
 open D5.S3.Weil.CayleyLaguerre.CosineJensenHeatObstruction
-open private positive_jet binomial_power jensen_cosine_eval
-  from D5.S3.Weil.CayleyLaguerre.CosineJensenHeatObstruction
-
 private theorem negative_power_sector (m : ℕ) (hm : 0 < m)
     (r : ℝ) (hr : 0 < r) (w : ℂ) (hw : w ^ m = -(r : ℂ)) :
     w.re ≤ ‖w‖ * Real.cos (Real.pi / m) := by
@@ -61,6 +60,7 @@ private theorem binomial_upper (A c : ℝ) (hA : 0 < A) (hc : -A ≤ c)
   have hA0 : (A : ℂ) ≠ 0 := by exact_mod_cast hA.ne'
   have hw : (1 + Complex.I * z) ^ m = -((c / A : ℝ) : ℂ) := by
     push_cast
+    rw [← neg_div]
     apply (eq_div_iff hA0).mpr
     linear_combination hz
   have hre : (1 + Complex.I * z).re ≤ 1 := by
