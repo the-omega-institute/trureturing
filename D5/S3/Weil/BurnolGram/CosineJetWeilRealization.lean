@@ -126,21 +126,25 @@ private theorem deriv_raw (a k : ℝ) (b : WeilTestFunction) (s : ℕ) :
       rawPencil a k (iteratedDeriv s (b : ℝ → ℂ)) := by
   have hb : ContDiff ℝ ∞ (b : ℝ → ℂ) := b.contDiff
   have hd : ContDiff ℝ ∞ (deriv (b : ℝ → ℂ)) := (contDiff_infty_iff_deriv.mp hb).2
+  have hm : ContDiff ℝ ∞ (fun x : ℝ => b (x - a)) :=
+    hb.comp (contDiff_id.sub contDiff_const)
+  have hp : ContDiff ℝ ∞ (fun x : ℝ => b (x + a)) :=
+    hb.comp (contDiff_id.add contDiff_const)
+  have hdm : ContDiff ℝ ∞ (fun x : ℝ => deriv (b : ℝ → ℂ) (x - a)) :=
+    hd.comp (contDiff_id.sub contDiff_const)
+  have hdp : ContDiff ℝ ∞ (fun x : ℝ => deriv (b : ℝ → ℂ) (x + a)) :=
+    hd.comp (contDiff_id.add contDiff_const)
+  have hpart : ContDiff ℝ ∞ (fun x : ℝ => ((k * a : ℝ) : ℂ) *
+      (deriv (b : ℝ → ℂ) (x + a) - deriv (b : ℝ → ℂ) (x - a))) :=
+    contDiff_const.mul (hdp.sub hdm)
   funext x
   change iteratedDeriv s (rawPencil a k b) x = _
   unfold rawPencil
-  rw [iteratedDeriv_fun_add
-    (((hb.comp (contDiff_id.sub contDiff_const)).add
-      (hb.comp (contDiff_id.add contDiff_const))).of_le (by simp)).contDiffAt
-    ((contDiff_const.mul ((hd.comp (contDiff_id.add contDiff_const)).sub
-      (hd.comp (contDiff_id.sub contDiff_const)))).of_le (by simp)).contDiffAt]
-  rw [iteratedDeriv_fun_add
-    ((hb.comp (contDiff_id.sub contDiff_const)).of_le (by simp)).contDiffAt
-    ((hb.comp (contDiff_id.add contDiff_const)).of_le (by simp)).contDiffAt]
-  rw [iteratedDeriv_const_mul_field,
-    iteratedDeriv_fun_sub
-      ((hd.comp (contDiff_id.add contDiff_const)).of_le (by simp)).contDiffAt
-      ((hd.comp (contDiff_id.sub contDiff_const)).of_le (by simp)).contDiffAt]
+  rw [iteratedDeriv_fun_add ((hm.add hp).of_le (by simp)).contDiffAt
+    (hpart.of_le (by simp)).contDiffAt,
+    iteratedDeriv_fun_add (hm.of_le (by simp)).contDiffAt (hp.of_le (by simp)).contDiffAt,
+    iteratedDeriv_const_mul_field,
+    iteratedDeriv_fun_sub (hdp.of_le (by simp)).contDiffAt (hdm.of_le (by simp)).contDiffAt]
   simp only [iteratedDeriv_comp_sub_const, iteratedDeriv_comp_add_const,
     ← iteratedDeriv_succ', iteratedDeriv_succ]
 
@@ -166,10 +170,10 @@ private theorem raw_L1 (a k : ℝ) {f : ℝ → ℂ}
       intro x
       change ‖f (x - a) + f (x + a) + ((k * a : ℝ) : ℂ) *
         (deriv f (x + a) - deriv f (x - a))‖ ≤ _
+      have hn := mul_le_mul_of_nonneg_left
+        (norm_sub_le (deriv f (x + a)) (deriv f (x - a))) (abs_nonneg (k * a))
       exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _)
-        (by simpa only [norm_mul, Complex.norm_real, Real.norm_eq_abs] using
-          mul_le_mul_of_nonneg_left (norm_sub_le (deriv f (x + a)) (deriv f (x - a)))
-            (abs_nonneg (k * a))))
+        (by simpa only [norm_mul, Complex.norm_real, Real.norm_eq_abs] using hn))
     _ = _ := by
       rw [integral_add (hm.norm.add hp.norm) ((hdp.norm.add hdm.norm).const_mul _),
         integral_add hm.norm hp.norm, integral_const_mul,
@@ -186,7 +190,7 @@ private theorem budget_succ (a k : ℝ) (b : WeilTestFunction) (r s : ℕ) :
         |k * a| * binomialJetBudget a k b r (s + 1)) := by
   unfold binomialJetBudget
   rw [show r + 1 + 1 = r + 2 by omega,
-    Nat.sum_choose_succ_mul (fun j _ => |k * a| ^ j * jetL1 b (s + j)) r]
+    Finset.sum_choose_succ_mul (fun j _ => |k * a| ^ j * jetL1 b (s + j)) r]
   have heq : (∑ j ∈ Finset.range (r + 1), (r.choose j : ℝ) *
       (|k * a| ^ (j + 1) * jetL1 b (s + (j + 1)))) =
       |k * a| * ∑ j ∈ Finset.range (r + 1),
@@ -218,7 +222,9 @@ private theorem support_raw (a k R : ℝ) (b : WeilTestFunction)
   have h0p := image_eq_zero_of_notMem_tsupport (fun hh => hp (hb hh))
   have h1m := image_eq_zero_of_notMem_tsupport (fun hh => hm (hdm hh))
   have h1p := image_eq_zero_of_notMem_tsupport (fun hh => hp (hdm hh))
-  exact hx (by simp [pencil, rawPencil, h0m, h0p, h1m, h1p])
+  apply hx
+  change rawPencil a k b x = 0
+  simp [rawPencil, h0m, h0p, h1m, h1p]
 
 /-- Every iterate has a closed binomial derivative budget and additive support
 growth. No nonzero-scale, real-seed or sign assumption is required. -/
@@ -281,7 +287,8 @@ private theorem rawFT_shift (f : ℝ → ℂ) (t : ℝ) (z : ℂ) :
       congr 2
       push_cast
       ring
-    _ = _ := integral_sub_right_eq_self (μ := volume) _ t
+    _ = _ := integral_sub_right_eq_self (μ := volume)
+      (fun y : ℝ => fourierKernel z t * (fourierKernel z y * f y)) t
 
 private theorem rawFT_deriv (b : WeilTestFunction) (z : ℂ) :
     rawFT (deriv (b : ℝ → ℂ)) z = Complex.I * z * fourierLaplace b z := by
@@ -294,17 +301,17 @@ private theorem fourierLaplace_pencil (a k : ℝ) (b : WeilTestFunction) (z : �
     fourierLaplace (pencil a k b) z = symbol a k z * fourierLaplace b z := by
   have integrable_twist (f : ℝ → ℂ) (hf : Continuous f) (hc : HasCompactSupport f) :
       Integrable (fun x => fourierKernel z x * f x) :=
-    ((by fun_prop : Continuous (fun x : ℝ => fourierKernel z x)).mul hf).integrable_of_hasCompactSupport hc.mul_left
+    ((by unfold fourierKernel; fun_prop : Continuous (fun x : ℝ => fourierKernel z x)).mul hf).integrable_of_hasCompactSupport hc.mul_left
   have hd : ContDiff ℝ ∞ (deriv (b : ℝ → ℂ)) :=
     (contDiff_infty_iff_deriv.mp b.contDiff).2
-  have hm := integrable_twist _ (b.continuous.comp (continuous_id.sub continuous_const))
-    (compact_shift b.hasCompactSupport a)
-  have hp := integrable_twist _ (b.continuous.comp (continuous_id.add continuous_const))
-    (by simpa using compact_shift b.hasCompactSupport (-a))
-  have hdm := integrable_twist _ (hd.continuous.comp (continuous_id.sub continuous_const))
-    (compact_shift b.hasCompactSupport.deriv a)
-  have hdp := integrable_twist _ (hd.continuous.comp (continuous_id.add continuous_const))
-    (by simpa using compact_shift b.hasCompactSupport.deriv (-a))
+  have hm : Integrable (fun x : ℝ => fourierKernel z x * b (x - a)) :=
+    integrable_twist (fun x : ℝ => b (x - a)) (b.continuous.comp (continuous_id.sub continuous_const)) (compact_shift b.hasCompactSupport a)
+  have hp : Integrable (fun x : ℝ => fourierKernel z x * b (x + a)) :=
+    integrable_twist (fun x : ℝ => b (x + a)) (b.continuous.comp (continuous_id.add continuous_const)) (by simpa using compact_shift b.hasCompactSupport (-a))
+  have hdm : Integrable (fun x : ℝ => fourierKernel z x * deriv (b : ℝ → ℂ) (x - a)) :=
+    integrable_twist (fun x : ℝ => deriv (b : ℝ → ℂ) (x - a)) (hd.continuous.comp (continuous_id.sub continuous_const)) (compact_shift b.hasCompactSupport.deriv a)
+  have hdp : Integrable (fun x : ℝ => fourierKernel z x * deriv (b : ℝ → ℂ) (x + a)) :=
+    integrable_twist (fun x : ℝ => deriv (b : ℝ → ℂ) (x + a)) (hd.continuous.comp (continuous_id.add continuous_const)) (by simpa using compact_shift b.hasCompactSupport.deriv (-a))
   have hexpand : (fun x : ℝ => fourierKernel z x * pencil a k b x) =
       fun x => (fourierKernel z x * b (x - a) + fourierKernel z x * b (x + a)) +
         ((k * a : ℝ) : ℂ) *
@@ -349,7 +356,10 @@ private theorem transform_krylov (a k : ℝ) (b : WeilTestFunction) (r : ℕ) (z
 
 private theorem symbol_conj (a k : ℝ) (z : ℂ) :
     conj (symbol a k (conj z)) = symbol a k z := by
-  simp [symbol, map_mul, map_sub, Complex.cos_conj, Complex.sin_conj]
+  have hz : (a : ℂ) * conj z = conj ((a : ℂ) * z) := by simp
+  unfold symbol
+  rw [hz, Complex.cos_conj, Complex.sin_conj]
+  simp only [map_sub, map_mul, map_ofNat, Complex.conj_ofReal, Complex.conj_conj]
 
 private theorem krylov_summand (Z : ZeroData) (a k : ℝ) (b : WeilTestFunction)
     (r s n : ℕ) :
