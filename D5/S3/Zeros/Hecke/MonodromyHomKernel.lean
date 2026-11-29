@@ -8,14 +8,11 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 public import Mathlib.LinearAlgebra.Pi
 public import Lean.Elab.Tactic.Omega
 
 /-! Terminal-column reconstruction of actual cyclic monodromy Hom kernels. -/
-
-compile_only_with_mathlib
 
 public section
 
@@ -171,7 +168,12 @@ private theorem frobenius_preserves (N B : Module.End k V) (α c : kˣ)
     change ((((α * c ^ (i.val + 1))⁻¹ * c : kˣ) : k)) =
       (((α * c ^ i.val)⁻¹ : kˣ) : k)
     apply congrArg (fun z : kˣ => (z : k))
-    simp [pow_succ, mul_inv_rev, mul_assoc, mul_left_comm, mul_comm]
+    calc
+      (α * c ^ (i.val + 1))⁻¹ * c =
+          (c * c⁻¹) * (α⁻¹ * (c ^ i.val)⁻¹) := by
+        simp only [pow_succ, mul_inv_rev]
+        ac_rfl
+      _ = (α * c ^ i.val)⁻¹ := by simp [mul_inv_rev, mul_comm]
 
 /-- Actual Frobenius on the monodromy Hom kernel is target action and inverse source action. -/
 def homFrobenius (N B : Module.End k V) (α c : kˣ)
