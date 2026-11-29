@@ -11,7 +11,6 @@ module
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.RingTheory.TotallySplit
-import OmegaBuild.Commands
 
 /-!
 An orbit indicator on the complex points of a finite étale algebra lifts to an
@@ -19,8 +18,6 @@ invariant element. If every invariant is scalar, the orbit is all of the points.
 Taking the stabilizer gives the equivariant coset algebra used in the argument of
 Davydov–Simmons (arXiv:1603.04650), Lemma 2.10 and Corollary 2.13.
 -/
-
-compile_only_with_mathlib
 
 public section
 

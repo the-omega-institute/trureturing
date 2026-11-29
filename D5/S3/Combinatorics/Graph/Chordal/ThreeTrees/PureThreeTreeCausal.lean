@@ -6,11 +6,8 @@
    utility: none
    digest: Localizing an offline chain rule to ancestral spines has a quantitative error bound depending only on the number of copies at each insertion. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ThreeTrees.PureThreeTreeConcentration
 import Mathlib.Order.Interval.Finset.Fin
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

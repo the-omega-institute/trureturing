@@ -6,7 +6,6 @@
    utility: none
    digest: De Sitter characteristic flux, conformal kernel, Frobenius coefficients and antipodal obstruction. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondDimensionThreshold
 import Mathlib.Analysis.Analytic.Binomial
 import D5.S3.Analysis.EndpointDerivative
@@ -20,8 +19,6 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.RingTheory.PowerSeries.Derivative
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

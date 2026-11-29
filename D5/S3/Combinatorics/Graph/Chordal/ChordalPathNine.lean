@@ -6,14 +6,11 @@
    utility: none
    digest: A modulus-nine gain family gives optimal error two on finite path powers of width at least three. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ChordalAbelianReduction
 import D5.S3.Combinatorics.Graph.CayleyGraphs.GroupWordMetric
 import D5.S3.Combinatorics.Graph.Chordal.ChordalBanachLimitTwo
 import D5.S3.Combinatorics.Graph.Chordal.SimplicialAndIntervalPotential
 import Mathlib.Algebra.BigOperators.Fin
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

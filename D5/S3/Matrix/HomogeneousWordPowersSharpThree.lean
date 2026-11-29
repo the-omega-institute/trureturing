@@ -15,8 +15,6 @@ import Mathlib.Algebra.Group.Pointwise.Set.ListOfFn
 The sharp exact word length in size three. The lower witness is the size-three
 case of Yi Yu's Theorem 1.2 (https://zenodo.org/records/24562446). -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 
 open scoped Pointwise

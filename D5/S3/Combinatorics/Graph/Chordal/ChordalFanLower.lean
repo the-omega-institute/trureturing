@@ -6,13 +6,10 @@
    utility: none
    digest: Chordal fans of clique number three give normed gain obstructions below unit error. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.SimplicialAndIntervalPotential
 import D5.S3.Combinatorics.Graph.Chordal.ScalarCycleReconstruction
 import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Analysis.Normed.Module.RCLike.Real
-
-compile_only_with_mathlib
 
 /-!
 Omega original.

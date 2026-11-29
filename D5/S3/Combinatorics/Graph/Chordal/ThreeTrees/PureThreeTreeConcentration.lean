@@ -6,10 +6,7 @@
    utility: none
    digest: Cochain tests supported by prescribed copy choices attenuate under the stabilizer of a path residual. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ThreeTrees.PureThreeTreeSpines
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

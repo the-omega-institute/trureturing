@@ -6,14 +6,11 @@
    utility: none
    digest: Two-flavor strong CP vacua, chiral susceptibility and axion couplings. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.AffineLattice
 import D5.S3.Analysis.SquareRootCosine
 import Mathlib.Analysis.Calculus.TangentCone.Real
 import D5.S3.Quantum.Gauge.ChiralSymmetrySkyrme4D
 import D5.S3.Quantum.Gauge.YangMillsBPSSelfDual4D
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

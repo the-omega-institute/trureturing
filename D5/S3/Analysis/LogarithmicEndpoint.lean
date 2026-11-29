@@ -6,7 +6,6 @@
    utility: none
    digest: Logarithmic asymptotics from endpoint derivative limits. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.LHopital
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
@@ -16,8 +15,6 @@ Omega original.
 
 Logarithmic asymptotics from endpoint derivative limits.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Analysis.Real.Sqrt
@@ -26,8 +25,6 @@ The probe has nonzero coordinates at every eigenvalue. The resolvents below
 are actual nonsingular matrix inverses, not formal coordinate reciprocals.
 No Riemann-hypothesis assumption or arithmetic spectral identification is used.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

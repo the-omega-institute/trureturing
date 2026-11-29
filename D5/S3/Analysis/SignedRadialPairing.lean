@@ -6,7 +6,6 @@
    utility: none
    digest: The distance and sign kernels paired with derivatives of compact radial tests. -/
 
-import OmegaBuild.Commands
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.Calculus.Deriv.Support
@@ -16,8 +15,6 @@ Omega original.
 
 The distance and sign kernels paired with derivatives of compact radial tests.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

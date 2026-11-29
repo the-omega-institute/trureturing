@@ -14,12 +14,9 @@ public import Mathlib.LinearAlgebra.ExteriorPower.BilinForm
 import all Mathlib.LinearAlgebra.ExteriorPower.BilinForm
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-! The mixed primary OPE and its Jacobi reconstruction share the wedge,
 commutator, and bilinear-form action on the exterior square. -/
-
-compile_only_with_mathlib
 
 public section
 

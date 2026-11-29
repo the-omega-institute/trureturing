@@ -6,7 +6,6 @@
    utility: none
    digest: Finite complex matrix amplification by tensoring with the identity. -/
 
-import OmegaBuild.Commands
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.Reindex
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -15,8 +14,6 @@ import Mathlib.Data.Complex.Basic
 
 /-! Omega original.
 Finite complex matrix amplification by tensoring with the identity. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
