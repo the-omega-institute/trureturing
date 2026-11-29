@@ -6,6 +6,6 @@
   "ci_run": 46257442276,
   "repository": "the-omega-institute/omegamath",
   "source": "c64650600c048fead65474535c97ea3586d63c28",
-  "tag": "v0.2.2-rc.1",
+  "tag": "v0.2.2",
   "toolchain": "leanprover/lean4:v4.35.0"
 }
