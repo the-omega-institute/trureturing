@@ -42,25 +42,9 @@ private theorem bond_relabel (E : Finset (Fin 6 × Fin 6))
 
 private theorem canonical_successors (p : Row) (d : Fin 3) (hp : Valid p d.val)
     (hc : Canonical p) : successors p d.val = classList (cl p d.val) := by
-  have horizontal_defects (r : Row) :
-      bondDefects horizontal r r =
-        (if r 0 = r 1 then 1 else 0) + (if r 1 = r 2 then 1 else 0) +
-        (if r 2 = r 3 then 1 else 0) + (if r 3 = r 4 then 1 else 0) +
-        (if r 4 = r 5 then 1 else 0) := by
-    unfold bondDefects
-    rw [Finset.card_eq_sum_ones, Finset.sum_filter]
-    unfold horizontal D5.S3.StatisticalMechanics.Potts.StripDefects.HardinA229584StripData.horizontal
-    rw [Finset.sum_image]
-    · simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, Nat.add_zero]
-      change (if r 0 = r 1 then 1 else 0) +
-        ((if r 1 = r 2 then 1 else 0) + ((if r 2 = r 3 then 1 else 0) +
-          ((if r 3 = r 4 then 1 else 0) + (if r 4 = r 5 then 1 else 0)))) = _
-      ac_rfl
-    · intro a _ b _ he
-      exact Fin.castSucc_injective _ (congrArg Prod.fst he)
   have h : ∀ (i : Fin 187) (d : Fin 3), Valid (Rows.rows i) d.val →
       Sources.sources (Sources.sourceIndex i d) = (Rows.rows i, d) := by
-    simp only [Valid, horizontal_defects]
+    simp only [Valid, horizontal_eq_sum_adjacent]
     decide +kernel
   have hr := Rows.reconstruction p hc
   have hv : Valid (Rows.rows (Rows.rowIndex p)) d.val := by rw [hr]; exact hp

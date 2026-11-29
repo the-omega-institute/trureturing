@@ -258,5 +258,85 @@ theorem mixed_five_axis_fibre_occupancy {C D : Finset (Q 9)}
       change (B D (!b)).card + (B C (!b)).card ≤ 11 at h
       omega
 
+open private five_axis_parity_fibre_card from
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ExposedFibreEdgeCapacity
+open private flip_same_fibre from
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9InactiveContactFibre
+
+open Classical in
+/-- A mixed bank excludes five slots around a chosen vertex of the other
+colour. A chosen vertex of its own colour forces two further holes, since
+the two chosen vertices have no common neighbour. -/
+theorem mixed_opposite_card_le_nine {C D : Finset (Q 9)} (b : Bool) (z : Q 9)
+    (e : Fin 5 ↪ Fin 9)
+    (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
+    (hinside : ∀ T ∈ minimumDisplacements C D b 2, ¬ T ⊆ univ.map e)
+    (hdeg : ∀ y ∈ D, (directions D y).card ≤ 3)
+    (hC : (parityBank C (univ.map e) z b).Nonempty)
+    (hD : (parityBank D (univ.map e) z b).Nonempty) :
+    (parityBank D (univ.map e) z (!b)).card ≤ 9 := by
+  obtain ⟨x, hx⟩ := hC
+  obtain ⟨y, hy⟩ := hD
+  obtain ⟨hxC, hxf, hxb⟩ := mem_parityBank.mp hx
+  obtain ⟨hyD, hyf, hyb⟩ := mem_parityBank.mp hy
+  let A := univ.map e
+  let holes := (parityBank univ A z (!b)).filter fun v => v ∉ D
+  let missing := A.filter fun i => flip y i ∉ D
+  have hfar : hammingDist x y = 4 :=
+    five_axis_cross_distance b z A (by simp [A]) hsep hinside hxC hyD hxb hyb hxf hyf
+  have hmissing : 2 ≤ missing.card := by
+    have hsub : A.filter (fun i => flip y i ∈ D) ⊆ directions D y :=
+      fun i hi => (mem_directions D y i).mpr (mem_filter.mp hi).2
+    have hcard := (card_le_card hsub).trans (hdeg y hyD)
+    have hpart : (A.filter (fun i => flip y i ∈ D)).card + missing.card = 5 := by
+      simpa only [missing, A, card_map, card_univ, Fintype.card_fin] using
+        (card_filter_add_card_filter_not (s := A) (fun i => flip y i ∈ D))
+    omega
+  have hhole {u : Q 9} (hf : sameFibre A z u) (hb : parity u = b)
+      {i : Fin 9} (hi : i ∈ A) (hn : flip u i ∉ D) : flip u i ∈ holes := by
+    refine mem_filter.mpr ⟨mem_parityBank.mpr ⟨mem_univ _, ?_, ?_⟩, hn⟩
+    · intro j hj
+      exact (flip_same_fibre hi j hj).trans (hf j hj)
+    · rw [parity_flip, hb]
+  have hxsub : A.image (flip x) ⊆ holes := by
+    intro v hv
+    obtain ⟨i, hi, rfl⟩ := mem_image.mp hv
+    refine hhole hxf hxb hi (fun hd => ?_)
+    have h := hsep x hxC _ hd
+    have hdist : hammingDist x (flip x i) = 1 := BalancedCriticalSpectrum.flip_adj x i
+    omega
+  have hysub : missing.image (flip y) ⊆ holes := by
+    intro v hv
+    obtain ⟨i, hi, rfl⟩ := mem_image.mp hv
+    exact hhole hyf hyb (mem_filter.mp hi).1 (mem_filter.mp hi).2
+  have hdis : Disjoint (A.image (flip x)) (missing.image (flip y)) := by
+    refine disjoint_left.mpr ?_
+    intro v hv hw
+    obtain ⟨i, _, rfl⟩ := mem_image.mp hv
+    obtain ⟨j, _, he⟩ := mem_image.mp hw
+    have h := hammingDist_triangle x (flip x i) y
+    have hi : hammingDist x (flip x i) = 1 := BalancedCriticalSpectrum.flip_adj x i
+    have hj : hammingDist y (flip y j) = 1 := BalancedCriticalSpectrum.flip_adj y j
+    rw [hi, ← he, hammingDist_comm (flip y j) y, hj, hfar] at h
+    omega
+  have hpacking := card_le_card (union_subset hxsub hysub)
+  rw [card_union_of_disjoint hdis,
+    card_image_of_injective _ (BalancedCubeComponentBoundary.flip_injective x),
+    card_image_of_injective _ (BalancedCubeComponentBoundary.flip_injective y)] at hpacking
+  have hA : A.card = 5 := by simp [A]
+  have hslots : (parityBank univ A z (!b)).card = 16 :=
+    five_axis_parity_fibre_card e z (!b)
+  have hselected : (parityBank univ A z (!b)).filter (fun v => v ∈ D) =
+      parityBank D A z (!b) := by
+    ext v
+    simp only [mem_filter, mem_parityBank, mem_univ, true_and]
+    tauto
+  have hparts := card_filter_add_card_filter_not (s := parityBank univ A z (!b))
+    (fun v => v ∈ D)
+  rw [hselected, hslots] at hparts
+  change _ + holes.card = 16 at hparts
+  change (parityBank D A z (!b)).card ≤ 9
+  omega
+
 end Q9MixedFibreOccupancy
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement
