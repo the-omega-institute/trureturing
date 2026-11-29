@@ -71,3 +71,10 @@ lets Lean state it in natural arithmetic.
 
 `theorem`. The recurrence and the width-four residual follow from the
 same character sums.
+
+## ASSUMED-UNVERIFIED
+
+The preregistration records a bounded literature search by title, sequence
+identifier, and formula. Exhaustive coverage and publication priority remain
+unverified. Extensions to matrices with more than two rows or to Gram
+products over fields other than $\mathbf F_2$ are outside the verified scope.
