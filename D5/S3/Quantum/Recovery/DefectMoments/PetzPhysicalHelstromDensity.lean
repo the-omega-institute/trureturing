@@ -34,7 +34,7 @@ open D5.S3.Quantum.Divergence.FaithfulConditionalGap (positive_trace_contraction
 open D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral
   (forwardProfile integral_forwardProfile_eq_umegaki)
 open D5.S3.Quantum.Foundation.FiniteTraceDistance
-  (traceNorm traceNorm_add_le traceNorm_neg traceNorm_of_posSemidef trace_norm_jordan_mass
+  (traceNorm traceNorm_add_le traceNorm_neg traceNorm_of_posSemidef
     traceNorm_sub_orthogonal)
 
 namespace D5.S3.Quantum.Recovery.DefectMoments.PetzPhysicalHelstromDensity
@@ -79,23 +79,16 @@ private theorem map_trace_pencil (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
   exact congrArg Complex.re (htrace (A - u • B))
 
 private theorem jordan_trace_masses (X : Matrix a a ℂ) (hX : X.IsHermitian) :
-    2 * rtrace X⁺ = traceNorm X + rtrace X ∧
-      2 * rtrace X⁻ = traceNorm X - rtrace X := by
-  have hdiff := congrArg (fun Y : Matrix a a ℂ => rtrace Y)
-    (CFC.posPart_sub_negPart X hX)
+    2 * rtrace (hermPosPart hX) = traceNorm X + rtrace X ∧
+      2 * rtrace (hermNegPart hX) = traceNorm X - rtrace X := by
+  have hsplit := hermPosPart_sub_hermNegPart hX
+  have hdiff := congrArg (fun Y : Matrix a a ℂ => rtrace Y) hsplit
   rw [rtrace_sub] at hdiff
-  have hsum := trace_norm_jordan_mass X hX
-  change traceNorm X = rtrace X⁺ + rtrace X⁻ at hsum
+  have hsum := traceNorm_sub_orthogonal _ _ (hermPosPart_posSemidef hX)
+    (hermNegPart_posSemidef hX) (hermPosPart_mul_hermNegPart hX)
+  rw [hsplit] at hsum
+  change traceNorm X = rtrace (hermPosPart hX) + rtrace (hermNegPart hX) at hsum
   constructor <;> linarith
-
-private theorem forwardProfile_eq_posPart_trace {A B : Matrix a a ℂ}
-    (hA : A.IsHermitian) (hB : B.IsHermitian) (u : ℝ) :
-    forwardProfile hA hB u = rtrace (A - u • B)⁺ := by
-  have hX := hA.sub (hB.smul (IsSelfAdjoint.all u))
-  have hpart : hermPosPart hX = (A - u • B)⁺ := by
-    rw [CFC.posPart_def, cfcₙ_eq_cfc (hf0 := by simp), hX.cfc_eq]
-    rfl
-  exact congrArg (fun X : Matrix a a ℂ => rtrace X) hpart
 
 /-- Trace preservation cancels the trace correction in the positive-part profile. -/
 theorem helstromGap_eq_forwardProfile_sub (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
@@ -103,7 +96,7 @@ theorem helstromGap_eq_forwardProfile_sub (T : Matrix a a ℂ →ₗ[ℂ] Matrix
     (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian)
     (hTρ : (T ρ).IsHermitian) (hTσ : (T σ).IsHermitian) (u : ℝ) :
     helstromGap T ρ σ u = forwardProfile hρ hσ u - forwardProfile hTρ hTσ u := by
-  rw [forwardProfile_eq_posPart_trace hρ hσ, forwardProfile_eq_posPart_trace hTρ hTσ]
+  unfold forwardProfile
   have hin := (jordan_trace_masses _ (hρ.sub (hσ.smul (IsSelfAdjoint.all u)))).1
   have hout := (jordan_trace_masses _ (hTρ.sub (hTσ.smul (IsSelfAdjoint.all u)))).1
   rw [map_trace_pencil T htrace ρ σ u] at hout
@@ -148,9 +141,8 @@ private theorem helstromGap_le (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
       ((hpos σ hσ.nonneg).posSemidef.isHermitian.smul (IsSelfAdjoint.all u))
   have hj := (jordan_trace_masses _ hTout).2
   rw [map_trace_pencil T htrace ρ σ u, trace_pencil, hρmass, hσmass, mul_one] at hj
-  have hnegative : 0 ≤ rtrace (T ρ - u • T σ)⁻ :=
-    (Complex.nonneg_iff.mp
-      (CFC.negPart_nonneg (T ρ - u • T σ)).posSemidef.trace_nonneg).1
+  have hnegative : 0 ≤ rtrace (hermNegPart hTout) :=
+    (Complex.nonneg_iff.mp (hermNegPart_posSemidef hTout).trace_nonneg).1
   unfold helstromGap
   linarith
 
