@@ -254,9 +254,10 @@ Both Golden Observer obligations remain open.
 
 D5 includes Levent Alpöge’s Lean proof of the classical Riemann hypothesis and
 the generalized Riemann hypothesis for Dirichlet L-functions. The public entry
-exports five frozen theorems, including Mathlib’s `RiemannHypothesis`, right-half-plane
-nonvanishing and localization of zeros in the open critical strip for every
-Dirichlet character. Their axiom dependencies are `propext`,
+exports five frozen theorems, including Mathlib’s `RiemannHypothesis`. For every
+Dirichlet character, the L-function is nonzero for Re(s) > 1/2, with the principal
+character at s = 1 excluded. Every zero in the open critical strip has real
+part 1/2. Their axiom dependencies are `propext`,
 `Classical.choice` and `Quot.sound`. [D5 source](D5/S3/Zeros/GRH.lean) · [Frozen declarations](Golden/Frozen/state/D5/S3/Zeros/GRH.lean.json)
 
 ```lean
