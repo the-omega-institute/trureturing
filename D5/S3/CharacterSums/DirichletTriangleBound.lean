@@ -19,6 +19,8 @@ open Complex Set Filter MeasureTheory
 open scoped BigOperators ComplexConjugate
 open D5.S3.Analytic.Resolvent.PoissonKernelTail
 open D5.S3.CharacterSums.DirichletCompletion
+open D5.S3.CharacterSums.DirichletTrivialZeros
+open D5.S3.CharacterSums.DirichletZeroBounds
 open D5.S3.CharacterSums.DirichletTrianglePerron
 open D5.S3.CharacterSums.DirichletTriangleExplicit
 open D5.S3.Weil.Mertens.IntegratedExplicit
@@ -136,8 +138,8 @@ private theorem completion_standard_envelope {q : ℕ} [NeZero q]
   have hp : Real.log 3 < Real.log Real.pi :=
     Real.log_lt_log (by norm_num) Real.pi_gt_three
   have hs : (∑' n : ℕ, Real.log n / (n : ℝ) ^ 2) < 1 :=
-    DirichletCompletionGamma.logarithmic_series_bound.2.1.trans_lt
-      DirichletCompletionGamma.logarithmic_series_bound.2.2
+    logarithmic_series_bound.2.1.trans_lt
+      logarithmic_series_bound.2.2
   have hi : 0 ≤ (1 / ((2 + (t : ℂ) * I) + (if χ.Even then 0 else 1))).re := by
     split_ifs <;> rw [one_div, Complex.inv_re] <;>
       exact div_nonneg (by norm_num) (Complex.normSq_nonneg _)
@@ -192,7 +194,8 @@ private theorem actual_reciprocal_tail {q : ℕ} [NeZero q]
   have hfinite (t : ℝ) (J : Finset Z) :
       (∑ ρ ∈ J, w ρ * kernel (u ρ) (g ρ) t) ≤
         (Real.log ((q : ℝ) * (|t| + 3)) + 1) / 2 := by
-    have hs := completion_vertical_resolvent hχ hne 2 t (by norm_num)
+    have hs := completion_vertical_resolvent hχ hne 2 t
+      (completion_ne_zero_of_one_le_re χ (.inl hne) (by norm_num))
     have he : HasSum (fun ρ : Z => w ρ * kernel (u ρ) (g ρ) t)
         (logDeriv (completion χ) (2 + t * I)).re := by
       simpa [w, u, g, kernel, cauchyKernel, mul_div_assoc] using hs
@@ -336,7 +339,8 @@ private theorem zero_sum_bound {q : ℕ} [NeZero q]
   let B := x + 2 + 3 / x
   have hx0 : 0 < x := zero_lt_one.trans_le hx
   have hP : HasSum P (logDeriv (completion χ) 2).re := by
-    simpa [P, w] using completion_vertical_resolvent hχ hne 2 0 (by norm_num)
+    simpa [P, w] using completion_vertical_resolvent hχ hne 2 0
+      (completion_ne_zero_of_one_le_re χ (.inl hne) (by norm_num))
   have hH := actual_reciprocal_tail hχ hne hT
   have hsum : HasSum (fun ρ : Z => A * P ρ + B * H ρ)
       (A * (logDeriv (completion χ) 2).re + B * ∑' ρ : Z, H ρ) :=
@@ -458,8 +462,8 @@ theorem characterTriangle_prime_bound (q : ℕ) [NeZero q]
     simpa [mul_comm] using completion_standard_envelope χ 0
   have hL : ‖logDeriv χ.LFunction 2‖ ≤ 1 := by
     have hh := (norm_logDeriv_LFunction_two χ 0).trans
-      (DirichletCompletionGamma.logarithmic_series_bound.2.1.trans
-        DirichletCompletionGamma.logarithmic_series_bound.2.2.le)
+      (logarithmic_series_bound.2.1.trans
+        logarithmic_series_bound.2.2.le)
     simpa using hh
   have hinv : 0 ≤ 1 - 1 / (q : ℝ) := by
     apply sub_nonneg.mpr

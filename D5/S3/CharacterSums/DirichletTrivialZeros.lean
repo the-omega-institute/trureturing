@@ -218,7 +218,7 @@ private theorem norm_GammaReal_le {s : ℂ} (hs : 0 < s.re) :
     (Real.rpow_nonneg Real.pi_pos.le _)
 def completion {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ) : ℂ :=
   Complex.exp (((Real.log (q : ℝ) / 2 : ℝ) : ℂ) * s) * χ.completedLFunction s
-private theorem differentiable_completion {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+theorem differentiable_completion {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     (hne : χ ≠ 1) : Differentiable ℂ (completion χ) := by
   exact ((differentiable_const _).mul differentiable_id).cexp.mul
     (DirichletCharacter.differentiable_completedLFunction hne)
@@ -241,7 +241,7 @@ private theorem completion_one_sub {q : ℕ} [NeZero q] {χ : DirichletCharacter
     _ = (Complex.exp (((Real.log (q : ℝ) / 2 : ℝ) : ℂ) * (1 - s)) *
         (q : ℂ) ^ (s - 1 / 2)) * χ.rootNumber * χ⁻¹.completedLFunction s := by ring
     _ = _ := by rw [hc]; ring
-private theorem completion_ne_zero_of_one_le_re {q : ℕ} [NeZero q]
+theorem completion_ne_zero_of_one_le_re {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) {s : ℂ} (hχs : χ ≠ 1 ∨ s ≠ 1 ∨ q = 1) (hs : 1 ≤ s.re) :
     completion χ s ≠ 0 := by
   have hs0 : s ≠ 0 := by intro h; simp [h] at hs; linarith
@@ -265,7 +265,7 @@ private theorem rootNumber_ne_zero {q : ℕ} [NeZero q] {χ : DirichletCharacter
   have hn := completion_ne_zero_of_one_le_re χ (s := 2) (.inr (.inl (by norm_num)))
     (by norm_num)
   exact hn (by convert he using 1 <;> norm_num)
-private theorem completion_ne_zero_of_re_le_zero {q : ℕ} [NeZero q]
+theorem completion_ne_zero_of_re_le_zero {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive)
     {s : ℂ} (hs : s.re ≤ 0) : completion χ s ≠ 0 := by
   have hni : χ⁻¹ ≠ 1 ∨ 1 - s ≠ 1 ∨ q = 1 := by
@@ -570,7 +570,7 @@ theorem completion_zero_strip {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ 
           DirichletCharacter.conductor_one] using hχ.symm
       · exact .inl hc
     exact completion_ne_zero_of_one_le_re χ hn h hρ
-private theorem completion_reflect {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+theorem completion_reflect {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hχ : χ.IsPrimitive) (s : ℂ) :
     completion χ (1 - conj s) = χ.rootNumber * conj (completion χ s) := by
   rw [completion_one_sub hχ, completion_inv_conj]

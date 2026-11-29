@@ -9,6 +9,59 @@ internal sealed class DirichletTrivialZerosDocument : IScribeDocumentDefinition
         "The complete Dirichlet zero divisor",
         H("Simple parity zeros and the completed divisor"),
         Blocks(
+            Describe.Lean(DescribeId.Create("entire-completion"),
+                DeclarationHandle.Create(
+                    "D5/S3/CharacterSums/DirichletTrivialZeros.differentiable_completion"),
+                H("Entire nonprincipal completions"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                      "For every positive modulus q and nonprincipal complex Dirichlet character "
+                    + "chi, Fchi(s) = exp((log(q)/2)s) completedLFunction(chi,s) is complex "
+                    + "differentiable on the whole plane. Primitivity is unnecessary. The "
+                    + "exponential factor is entire and never vanishes; Mathlib supplies the "
+                    + "entire completed L-function."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("right-nonvanishing"),
+                DeclarationHandle.Create(
+                    "D5/S3/CharacterSums/DirichletTrivialZeros.completion_ne_zero_of_one_le_re"),
+                H("The closed right half-plane"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                      "For every positive modulus q, every complex character chi and every s with "
+                    + "Re(s) at least one, Fchi(s) is nonzero if chi is nonprincipal, s is not "
+                    + "one, or q is one. Primitivity is unnecessary. The completion-to-L-function "
+                    + "quotient and the classical nonvanishing theorem give this implication. For "
+                    + "q = 1 at s = 1 the assertion uses the totalized value in Mathlib, and does "
+                    + "not mean that the pole has a finite analytic value."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("left-nonvanishing"),
+                DeclarationHandle.Create(
+                    "D5/S3/CharacterSums/DirichletTrivialZeros.completion_ne_zero_of_re_le_zero"),
+                H("The closed left half-plane"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                      "For every primitive complex character of positive modulus, Fchi(s) is "
+                    + "nonzero whenever Re(s) is at most zero. No nonprincipality hypothesis is "
+                    + "needed: reflection reaches the closed right half-plane, and a primitive "
+                    + "principal character has modulus one. At modulus one and s = 0 this is an "
+                    + "assertion about the totalized value of the completed zeta function, not a "
+                    + "finite analytic value at its pole."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("critical-reflection"),
+                DeclarationHandle.Create(
+                    "D5/S3/CharacterSums/DirichletTrivialZeros.completion_reflect"),
+                H("Conjugate covariance across the critical line"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                      "For every primitive complex character of positive modulus and every s, "
+                    + "Fchi(1-conjugate(s)) = rootNumber(chi) conjugate(Fchi(s)). Nonprincipality "
+                    + "is unnecessary. This is the functional equation combined with the "
+                    + "conjugation identity for the inverse character."))),
+                DescribeRole.Theorem),
             Paragraph(Text("Let χ be a complex Dirichlet character of positive "
                 + "modulus q. Its parity a is zero when χ is even, and one otherwise. "
                 + "The ordinary and completed L-functions use the Mathlib continuations, "

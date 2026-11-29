@@ -9,6 +9,55 @@ internal sealed class DirichletZeroBoundsDocument : IScribeDocumentDefinition
         "An inverse-square budget for every Dirichlet zero",
         H("Ordinary zeros with their full multiplicities"),
         Blocks(
+            Describe.Lean(DescribeId.Create("dirichlet-log-bound"),
+                DeclarationHandle.Create(
+                    "D5/S3/CharacterSums/DirichletZeroBounds.norm_logDeriv_LFunction_two"),
+                H("A uniform bound for the Dirichlet logarithmic derivative"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                      "For every positive modulus, every complex character and every real t, the "
+                    + "norm of the logarithmic derivative of Lchi at 2+it is at most S, the sum of "
+                    + "log(n)/n squared. S is at most A = log(2)/4+4 log(3)/9+1/3 < 1. No "
+                    + "primitivity or "
+                    + "nonprincipality hypothesis is imposed. The von Mangoldt Dirichlet series "
+                    + "and character norm bound reduce the estimate to the logarithmic series at "
+                    + "exponent two. Its first terms and an integral tail give A."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("explicit-vertical-bound"),
+                DeclarationHandle.Create(
+                    "D5/S3/CharacterSums/DirichletZeroBounds.completion_vertical_bound"),
+                H("An explicit bound for every vertical height"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                      "For every positive modulus q, complex character chi and real t, "
+                    + "Re(Hchi(2+it)) is at most "
+                    + "(log(q)-log(pi)+log(abs(t)+3)-log(2)+1/2-Re(1/(2+it+a)))/2+S. "
+                    + "Here a is zero for even chi and one otherwise, and S is the sum of "
+                    + "log(n)/n squared, at most A = log(2)/4+4 log(3)/9+1/3 < 1. "
+                    + "The bound retains the Binet correction and the tighter arithmetic sum. "
+                    + "The same real part is nonnegative for primitive nonprincipal chi by "
+                    + "the multiplicity-weighted vertical resolvent. The proof of the upper "
+                    + "estimate applies uniformly, including height zero."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("logarithmic-series-bound"),
+                DeclarationHandle.Create(
+                    "D5/S3/CharacterSums/DirichletZeroBounds.logarithmic_series_bound"),
+                H("A strict bound at exponent two"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                      "The real series with terms log(n)/n squared is summable and its sum "
+                    + "is at most log(2)/4 + 4 log(3)/9 + 1/3, which is strictly less than "
+                    + "one. Separate the terms n=2 and n=3. On the interval from three to "
+                    + "infinity, log(x)/x squared is nonnegative and decreasing, and its "
+                    + "integral is (log(3)+1)/3. The classical integral test bounds the "
+                    + "remaining tail. The inequalities log(2)<7/10 and log(3)<11/10 prove "
+                    + "strictness. The von Mangoldt coefficients are bounded by log(n), "
+                    + "so this estimate controls Dirichlet logarithmic derivatives on the "
+                    + "vertical line of real part two."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("completion-budget"),
                 DeclarationHandle.Create(
                     "D5/S3/CharacterSums/DirichletZeroBounds.completionBudget"),

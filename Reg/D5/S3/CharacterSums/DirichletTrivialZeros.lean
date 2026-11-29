@@ -1,3 +1,4 @@
+import Reg.D5.S3.CharacterSums.DirichletTrivialZeros.Completion
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.CharacterSums.DirichletTrivialZeros
 import Mathlib.NumberTheory.LegendreSymbol.ZModChar
