@@ -41,7 +41,7 @@ theorem indexDvd_matrix_range_iff {O : Type*} [CommRing O] [IsDomain O]
       obtain ⟨v, hv⟩ := hmem i
       refine ⟨v, ?_⟩
       ext j
-      simpa [Finset.sum_apply, Pi.smul_apply, Matrix.one_apply,
+      simpa [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Matrix.one_apply,
         Matrix.mulVecLin_apply] using congrFun hv j
     choose v hv using images
     have hu_eq : uᵀ = A * vᵀ := by
@@ -76,11 +76,11 @@ private theorem indexDvd_coordinate_lattice_iff {O : Type*} [CommRing O] [IsDoma
 
 local instance : Fact (Nat.Prime 2) := ⟨by decide⟩
 
-/-- Separate index-divisibility certificates over the 2-adic integers always
-admit their intersection with the same divisor. -/
+/-- Separate index-divisibility certificates with divisor 2 over the 2-adic
+integers always admit their intersection with divisor 2. -/
 def claim : Prop :=
-  ∀ (M N : Submodule ℤ_[2] (Fin 2 → ℤ_[2])) (z : ℤ_[2]),
-    IndexDvd ⊤ M z → IndexDvd ⊤ N z → IndexDvd ⊤ (M ⊓ N) z
+  ∀ (M N : Submodule ℤ_[2] (Fin 2 → ℤ_[2])),
+    IndexDvd ⊤ M 2 → IndexDvd ⊤ N 2 → IndexDvd ⊤ (M ⊓ N) 2
 
 /-- Each coordinate condition has index dividing 2, whereas their common
 full-rank coordinate lattice requires a divisor divisible by 4. -/
@@ -97,7 +97,7 @@ theorem result : ¬ claim := by
     simp [M, N, coordinateLattice, Submodule.mem_pi, Ideal.mem_span_singleton,
       Fin.forall_fin_two]
   have bad := (indexDvd_coordinate_lattice_iff (![2, 2] : Fin 2 → ℤ_[2]) 2).1
-    (hMN ▸ h M N 2 hM hN)
+    (hMN ▸ h M N hM hN)
   have : (2 : ℤ_[2]) ^ 2 ∣ (2 : ℤ_[2]) := by simpa using bad
   have : (2 ^ 2 : ℤ) ∣ (2 : ℤ) := (PadicInt.pow_p_dvd_int_iff 2 2).1 this
   norm_num at this

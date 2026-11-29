@@ -24,7 +24,7 @@ internal sealed class IndexIntersectionDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "claim"),
                 H("The unchanged-divisor intersection assertion"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The assertion quantifies over all pairs M and N of submodules of the square of the 2-adic integers and all divisors z. It asserts that IndexDvd from the full module to M and to N with the same divisor z always implies IndexDvd to their intersection with divisor z."))), DescribeRole.Definition),
+                Blocks(Paragraph(Text("The assertion quantifies over all pairs M and N of submodules of the square of the 2-adic integers. It asserts that IndexDvd from the full module to M and to N with divisor 2 always implies IndexDvd to their intersection with divisor 2."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("intersection-refutation"),
                 DeclarationHandle.Create(Prefix + "result"),
                 H("Separate clearing matrices need a larger common divisor"), StatementSource.WithoutFormula(),
