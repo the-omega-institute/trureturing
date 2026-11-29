@@ -134,9 +134,6 @@ private theorem phase_unitary (N : ℕ) [NeZero N] (c : ZMod N) :
       _ = 1 := by rw [hcoeff, zero_smul, add_zero]
   · simp [basisMatrix, hc]
 
-private theorem proj_apply {ι : Type} (v : ι → ℂ) (i j : ι) :
-    projector v i j = v i * star (v j) := rfl
-
 private theorem trace_projector {ι : Type} [Fintype ι] (v : ι → ℂ) :
     Matrix.trace (projector v) = star v ⬝ᵥ v := by
   rw [projector, Matrix.trace_vecMulVec, dotProduct_comm]
@@ -155,7 +152,7 @@ private theorem unit_sum {N : ℕ} [NeZero N] (c : ZMod N → ZMod N) :
   by_cases h : x.1 = y.1
   · have hU := congrArg (fun M : Matrix (ZMod N) (ZMod N) ℂ => M x.2 y.2)
         (Matrix.mem_unitaryGroup_iff.mp (phase_unitary N (c x.1)))
-    simpa [proj_apply, wave, h, Matrix.one_apply, Prod.ext_iff, Matrix.mul_apply,
+    simpa [projector, Matrix.vecMulVec, wave, h, Matrix.one_apply, Prod.ext_iff, Matrix.mul_apply,
       Matrix.star_apply, apply_ite (star : ℂ → ℂ), ite_mul, mul_ite] using hU
   · rw [Matrix.one_apply_ne (fun hxy => h (congrArg Prod.fst hxy))]
     apply Finset.sum_eq_zero
@@ -164,8 +161,8 @@ private theorem unit_sum {N : ℕ} [NeZero N] (c : ZMod N → ZMod N) :
     intro t _
     by_cases hx : x.1 = s
     · have hy : y.1 ≠ s := fun hy => h (hx.trans hy.symm)
-      simp [proj_apply, wave, hy]
-    · simp [proj_apply, wave, hx]
+      simp [projector, Matrix.vecMulVec, wave, hy]
+    · simp [projector, Matrix.vecMulVec, wave, hx]
 
 private theorem phase_sudoku {N : ℕ} [NeZero N] : IsSudoku (phaseGrid : Grid N) := by
   refine ⟨fun u => ⟨wave u.2.1 (u.1.2 + u.2.1) (u.1.1 + u.2.2),
@@ -190,7 +187,7 @@ private theorem phase_sudoku {N : ℕ} [NeZero N] : IsSudoku (phaseGrid : Grid N
 private theorem conj_projector {ι : Type} (v : ι → ℂ) :
     (projector v).map (starRingEnd ℂ) = projector (star v) := by
   ext i j
-  simp [proj_apply, Matrix.map_apply]
+  simp [projector, Matrix.vecMulVec, Matrix.map_apply]
 
 private theorem conjugate_sudoku {N : ℕ} [NeZero N] :
     IsSudoku (conjugateGrid : Grid N) := by
@@ -240,7 +237,7 @@ private theorem projector_properties {ι : Type} [Fintype ι]
     rw [projector_mul, overlap, hv, one_smul]
     rfl
   · ext i j
-    simp [Matrix.star_apply, proj_apply, mul_comm]
+    simp [Matrix.star_apply, projector, Matrix.vecMulVec, mul_comm]
   · have hle := Matrix.rank_vecMulVec_le v (star v)
     have hne : (projector v).rank ≠ 0 := by
       intro h
