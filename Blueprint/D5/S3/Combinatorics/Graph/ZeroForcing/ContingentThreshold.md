@@ -78,7 +78,19 @@ Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.criti
 
 For nonempty W the critical edges belong to the original graph, their number is the boundary cardinality, and deleting exactly them makes W an ordinary fort. An outside vertex with originally zero neighbours retains zero; one with one loses its unique crossing edge; one with at least two loses no crossing edge, because it is not a boundary vertex. Every fault set that makes W a fort must contain these critical edges, yielding the required cardinal lower bound. This containment statement does not assert that arbitrary larger deletion sets preserve a fort.
 
-**Definition 1.7 (Fixed faults and fault-dependent runs).**
+**Theorem 1.7 (The complement of a nonforcing closure is a fort).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.closure_complement_fort`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.closure_complement_fort` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any finite simple graph and nonforcing placement S, the vertices outside the forcing closure form a nonempty fort disjoint from S. An outside vertex is already black, so it could force its unique neighbour in the complement if it had exactly one.
+
+**Definition 1.8 (Fixed faults and fault-dependent runs).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.Contingent`
 
@@ -90,7 +102,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.Conti
 
 For every finite set F of original edges with cardinality at most k, there exists a legal chronological run in G.deleteEdges F starting from exactly S and ending at all vertices. S is chosen before F. The list may depend on F, and the deleted graph stays fixed throughout the list. There is no bound k≤number of vertices or edges, no shared list across faults, and no connectedness requirement on the deleted graph.
 
-**Definition 1.8 (The obstruction minimum in extended natural numbers).**
+**Definition 1.9 (The obstruction minimum in extended natural numbers).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.lambda`
 
@@ -102,7 +114,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.lambd
 
 Take the infimum of boundary cardinalities over all nonempty finite W disjoint from S. The value is in ENat, so an empty obstruction family has value infinity. In particular S equal to all vertices has lambda equal to infinity and succeeds with the empty list for every finite budget, including zero. The empty vertex type is included with the same convention.
 
-**Theorem 1.9 (The fixed-fault threshold, equation (2.2)).**
+**Theorem 1.10 (The fixed-fault threshold, equation (2.2)).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.contingent_iff_lambda_gt`
 
@@ -121,6 +133,7 @@ If a disjoint nonempty W has boundary size at most k, delete its exact critical 
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.LegalRun`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.boundary`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.chronological_iff_zero_forcing`
+- Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.closure_complement_fort`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.contingent_iff_lambda_gt`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.criticalEdges`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold.critical_edges_fort_minimality`
