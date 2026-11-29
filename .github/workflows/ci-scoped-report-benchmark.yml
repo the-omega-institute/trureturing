@@ -11,7 +11,7 @@ jobs:
   measure:
     name: ${{ matrix.scope }} modules, round ${{ matrix.repeat }}
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 240
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
@@ -96,9 +96,9 @@ jobs:
         run: |
           python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           python3 tools/scripts/worktree/lean_module_cache.py --repository "$PWD" restore --lake-seed --targets-file "$RUNNER_TEMP/bench/targets"
-      - name: Prepare the historical compiler inputs
+      - name: Prepare shared compiler inputs and time the candidate report additions
         run: |
-          make lean-report-prepare LEAN_TARGETS="$(cat "$RUNNER_TEMP/bench/targets")"
+          bash tools/scripts/worktree/lean-cache-run.sh python3 -B tools/benchmarks/scoped_report.py prepare --area "$RUNNER_TEMP/bench"
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
       - name: Produce and validate immutable reference shards
         run: python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
@@ -124,6 +124,48 @@ jobs:
           BENCH_PARTIAL_ID: ${{ steps.partial.outputs.artifact-id }}
         run: |
           python3 -B tools/benchmarks/scoped_report.py round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results"
+      - name: Install the original published tools on the same runner
+        run: |
+          cp tools/benchmarks/scoped_report.py "$RUNNER_TEMP/scoped_report.py"
+          git restore --source=HEAD -- Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json
+          python3 -c 'import json; assert json.load(open("Meta/tools-release.json"))["source_sha"] == "a2d75f29ea362eb61e56ac2d3fc2c39ba13e1953"'
+          make install-tools
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Scribe/StrataLint.Scribe.csproj
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          mkdir "$RUNNER_TEMP/historical"
+          python3 -B "$RUNNER_TEMP/scoped_report.py" plan --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
+          for manifest in changed roots documents targets; do
+            cmp "$RUNNER_TEMP/bench/$manifest" "$RUNNER_TEMP/historical/$manifest"
+          done
+      - name: Prepare and authenticate original Lake report shards
+        run: |
+          python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/historical/build-start"
+          make lean-report-prepare LEAN_TARGETS="$(cat "$RUNNER_TEMP/historical/targets")"
+          python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/historical/build-finish"
+          python3 -B "$RUNNER_TEMP/scoped_report.py" seed --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
+      - uses: actions/upload-artifact@v6
+        id: old-full
+        with:
+          path: ${{ runner.temp }}/historical/remote/
+          name: original-full-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@v6
+        id: old-partial
+        with:
+          path: ${{ runner.temp }}/historical/partial/
+          name: original-partial-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+      - name: Measure original Lake requests and run their pinned consumers
+        env:
+          BENCH_REMOTE_ID: ${{ steps.old-full.outputs.artifact-id }}
+          BENCH_PARTIAL_ID: ${{ steps.old-partial.outputs.artifact-id }}
+        run: |
+          python3 -B "$RUNNER_TEMP/scoped_report.py" round --area "$RUNNER_TEMP/historical" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
