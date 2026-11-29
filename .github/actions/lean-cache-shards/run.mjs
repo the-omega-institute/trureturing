@@ -383,7 +383,7 @@ async function generationIndex(digest, file) {
     if (await digestFile(path) !== digest) throw new Error('generation index digest mismatch');
     // The SDK returns a positive entry ID after the service finalizes the upload.
     const finalized = id => Number.isSafeInteger(id) && id > 0;
-    const saved = await checkpointRequest(core, () => cache.saveCache([path], key), finalized, true);
+    const saved = await checkpointRequest(core, () => cache.saveCache([path], key), finalized, { verifyReservation: true });
     if (receipt && finalized(saved)) return;
     await rm(path, { force: true });
     restored = await restoreCheckpoint(cache, core, path, key, receipt);
@@ -419,30 +419,25 @@ async function moduleCacheEntry(key, digest, file) {
   const path = join('build/lean-cache/modules', digest, 'payload');
   const { cache, packageFile } = await loadCacheClient();
   const core = runUnit ? createRequire(packageFile)('@actions/core') : undefined;
-  const matchesKey = result => result === key;
+  const request = (call, succeeded) => runUnit
+    ? checkpointRequest(core, call, succeeded, { transientOnly: true })
+    : call();
+  const hasCacheKey = result => result !== undefined;
   const finalized = id => Number.isSafeInteger(id) && id > 0;
-  const clearCandidate = () => rm(path, { force: true });
-  let waitForPublication = false;
   await mkdir(dirname(path), { recursive: true });
   try {
-    if (put) {
-      const lookup = () => cache.restoreCache([path], key, [], { lookupOnly: true });
-      const existing = runUnit ? await checkpointRequest(core, lookup, matchesKey) : await lookup();
-      if (existing !== key) {
-        if (await digestFile(file) !== digest) throw new Error('module cache upload checksum mismatch');
-        await copyFile(file, path);
-        const save = () => cache.saveCache([path], key);
-        const saved = runUnit ? await checkpointRequest(core, save, finalized, true) : await save();
-        if ((hostOverlay || runUnit) && finalized(saved)) return;
-        // A competing reservation can succeed before its payload is readable.
-        waitForPublication = true;
-      }
+    if (put && await request(() => cache.restoreCache([path], key, [], { lookupOnly: true }), hasCacheKey) !== key) {
+      if (await digestFile(file) !== digest) throw new Error('module cache upload checksum mismatch');
+      await copyFile(file, path);
+      const saved = await request(() => cache.saveCache([path], key), finalized);
+      if ((hostOverlay || runUnit) && finalized(saved)) return;
     }
-    if (!runUnit) await clearCandidate();
-    const restored = runUnit
-      ? await restoreCheckpoint(cache, core, path, key, waitForPublication, clearCandidate)
-      : await cache.restoreCache([path], key, []) === key;
-    if (!restored) {
+    // A failed download can leave bytes at the staging path before a retry.
+    const matched = await request(async () => {
+      await rm(path, { force: true });
+      return cache.restoreCache([path], key, []);
+    }, hasCacheKey);
+    if (matched !== key) {
       process.exitCode = 4;
       throw new Error('module cache entry unavailable');
     }
@@ -452,24 +447,32 @@ async function moduleCacheEntry(key, digest, file) {
     }
     if (!put) await copyFile(path, file);
   } finally {
-    await clearCandidate();
+    await rm(path, { force: true });
   }
 }
 
 // The SDK logs throttling and returns the same sentinel as a cache miss or
 // a lost reservation. Respect the reported reset before retrying the operation.
-async function checkpointRequest(core, request, succeeded, verifyReservation = false) {
-  const { warning, error } = core;
+async function checkpointRequest(core, request, succeeded, { verifyReservation = false, transientOnly = false } = {}) {
+  const { warning, error, debug } = core;
   const deadline = performance.now() + 75000;
   let attempts = 0;
   for (;;) {
     let retrySeconds;
     let failure;
     const diagnose = detail => {
+      let status;
+      if (transientOnly) {
+        status = /(?:^|\bHTTP |Failed request: \()(\d{3})(?=\s|\)|$)/i.exec(detail.trimStart())?.[1];
+        if (cacheWriteDenied.test(detail) || (status && !['429', '502', '503', '504'].includes(status))) return;
+      }
       const reset = /rate limit will reset in (\d+) seconds?/i.exec(detail);
       if (reset) retrySeconds = Number(reset[1]);
-      else if (/rate limited|too many requests|\b429\b/i.test(detail)) retrySeconds ??= 2;
-      else if (/\b(?:502|503|504|ECONNRESET|ETIMEDOUT|EAI_AGAIN)\b/i.test(detail)) retrySeconds ??= 1;
+      else if (status === '429' || /rate limited|too many requests/i.test(detail)
+          || (!transientOnly && /\b429\b/.test(detail))) retrySeconds ??= 2;
+      else if (status || /\b(?:ECONNRESET|ETIMEDOUT|EAI_AGAIN)\b/i.test(detail)
+          || (!transientOnly && /\b(?:502|503|504)\b/.test(detail))) retrySeconds ??= 1;
+      else if (transientOnly) return;
       failure = detail;
     };
     const capture = log => (message, ...args) => {
@@ -478,19 +481,34 @@ async function checkpointRequest(core, request, succeeded, verifyReservation = f
     };
     core.warning = capture(warning);
     core.error = capture(error);
+    if (transientOnly && debug) {
+      // Cache 5.3.0 reports an unannounced reservation throttle only through debug.
+      core.debug = (message, ...args) => {
+        if (String(message).startsWith('Failed to reserve cache: Error: Failed to CreateCacheEntry: Rate limited:')) {
+          diagnose(String(message));
+        }
+        debug(message, ...args);
+      };
+    }
     let result;
     try {
       result = await request();
     } catch (error) {
+      if (transientOnly) {
+        if (error?.name === 'ValidationError') throw error;
+        retrySeconds = undefined;
+      }
       diagnose([error?.statusCode, error?.code, error?.message ?? error].join(' '));
       if (retrySeconds === undefined) throw error;
     } finally {
       core.warning = warning;
       core.error = error;
+      if (transientOnly && debug) core.debug = debug;
     }
     if (succeeded(result)) return result;
     if (retrySeconds === undefined) {
-      if (failure && !(verifyReservation && /already exists|another job may be (?:creating|finalizing)|already reserv/i.test(failure))) {
+      if (!transientOnly && failure
+          && !(verifyReservation && /already exists|another job may be (?:creating|finalizing)|already reserv/i.test(failure))) {
         throw new Error(failure);
       }
       return result;
@@ -503,14 +521,11 @@ async function checkpointRequest(core, request, succeeded, verifyReservation = f
   }
 }
 
-async function restoreCheckpoint(cache, core, path, key, waitForPublication = false, prepareRestore) {
+async function restoreCheckpoint(cache, core, path, key, waitForPublication = false) {
   // A successful upload or competing reservation can take time to become readable.
   for (const ms of waitForPublication ? [0, 1000, 2000, 4000, 8000, 16000] : [0]) {
     if (ms) await delay(ms);
-    const matched = await checkpointRequest(core, async () => {
-      if (prepareRestore) await prepareRestore();
-      return cache.restoreCache([path], key, []);
-    }, result => result === key);
+    const matched = await checkpointRequest(core, () => cache.restoreCache([path], key, []), result => result === key);
     if (matched === key) return true;
     if (matched !== undefined) throw new Error('unexpected Actions cache key ' + matched);
   }
@@ -601,7 +616,7 @@ async function compilerCheckpoint(kind, ...args) {
     if (operation === 'compiler-cache-put') {
       await copyFile(file, path);
       await verify(path);
-      if (await checkpointRequest(core, () => cache.saveCache([path], key), id => id > 0, true) > 0) return;
+      if (await checkpointRequest(core, () => cache.saveCache([path], key), id => id > 0, { verifyReservation: true }) > 0) return;
       await rm(path, { force: true });
       if (await restoreCheckpoint(cache, core, path, key, true)) {
         await verify(path);

@@ -23,7 +23,7 @@ async function fixture(t) {
 set -eu
 echo install >> "$(dirname "$0")/installs"
 mkdir -p node_modules/@actions/cache node_modules/@actions/core
-echo "exports.warning = console.warn; exports.error = console.error; exports.info = console.log;" > node_modules/@actions/core/index.js
+echo "exports.warning = console.warn; exports.error = console.error; exports.info = console.log; exports.debug = () => {};" > node_modules/@actions/core/index.js
 cp -R "$(dirname "$0")/sdk" node_modules/@actions/cache/lib
 `, { mode: 0o755 });
   await writeFile(join(sdk, 'internal/cacheUtils.js'),
@@ -79,14 +79,19 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
       if (!options?.lookupOnly) fs.writeFileSync(paths[0], "partial");
       return undefined;
     }
-    if (fs.existsSync(storage + ".pending")) {
-      fs.renameSync(storage + ".pending", storage);
+    const core = require("@actions/core");
+    if (options?.lookupOnly ? process.env.MODULE_LOOKUP_403 : process.env.MODULE_GET_403) {
+      core.warning("Failed to restore: Failed to GetCacheEntryDownloadURL: Failed request: (403) Forbidden");
       return undefined;
+    }
+    if (process.env.MODULE_GET_THROWS) {
+      core.warning("You've hit a rate limit, your rate limit will reset in 1 seconds");
+      throw Object.assign(new Error("restore refused"), { statusCode: 403 });
     }
     if (process.env.CACHE_UPLOAD_VISIBILITY_DELAY && !options?.lookupOnly) return undefined;
     if (!fs.existsSync(storage)) return undefined;
     if (!options?.lookupOnly) fs.copyFileSync(storage, paths[0]);
-    return key;
+    return !options?.lookupOnly && process.env.MODULE_WRONG_KEY ? key + "-different" : key;
   }
   const path = key.startsWith("lean-shard-index-")
     ? (key.includes("-snapshot-") ? "build/lean-cache/shards/index.json"
@@ -126,8 +131,14 @@ exports.saveCache = async function(paths, key) {
       require("@actions/core").info("Failed to save: another job may be creating this cache.");
       return -1;
     }
+    if (process.env.MODULE_CREATE_403) {
+      const core = require("@actions/core");
+      core.debug("Failed to reserve cache: Error: Failed to CreateCacheEntry: Failed request: (403) Forbidden");
+      core.info("Failed to save: another job may be creating this cache.");
+      return -1;
+    }
     if (fs.existsSync(storage + ".reserved")) {
-      fs.renameSync(storage + ".reserved", storage + ".pending");
+      fs.renameSync(storage + ".reserved", storage);
       require("@actions/core").info("Failed to save: another job may be creating this cache.");
       return -1;
     }
@@ -221,7 +232,7 @@ else process.exitCode = Number(env.TEST_CHILD_STATUS);
   assert.equal(await readFile(githubEnv, 'utf8'), '');
 });
 
-test('Omega workers exchange content addressed within their exact CI run and candidate', async t => {
+async function runModuleFixture(t) {
   const { root, env, requests } = await fixture(t);
   const candidate = 'a'.repeat(40);
   const ref = 'refs/pull/12/merge';
@@ -229,17 +240,25 @@ test('Omega workers exchange content addressed within their exact CI run and can
   const environment = { ...env, GITHUB_SHA: candidate, GITHUB_RUN_ID: '32', GITHUB_REF: ref,
     GITHUB_EVENT_NAME: 'pull_request', GITHUB_REF_PROTECTED: 'false',
     GITHUB_WORKFLOW_REF: env.GITHUB_REPOSITORY + '/.github/workflows/ci-current.yml@' + ref };
-  const call = (operation, address, overrides = {}) => spawnSync(process.execPath,
+  const call = (operation, address = key, overrides = {}) => spawnSync(process.execPath,
     [action, operation, address, digest, join(root, operation === 'module-put' ? 'input.json' : 'output')],
-    { cwd: root, encoding: 'utf8', env: { ...environment, ...overrides } });
+    { cwd: root, encoding: 'utf8', timeout: 10000, env: { ...environment, ...overrides } });
+  return {
+    root, requests, key, call,
+    storage: join(root, key + '.' + digest),
+    staged: join(root, 'build/lean-cache/modules', digest, 'payload'),
+    output: join(root, 'output'),
+  };
+}
+
+test('Omega workers retry run-local lookup, save and get throttles and verify the bytes', async t => {
+  const { root, requests, key, call, storage, staged, output } = await runModuleFixture(t);
   for (const altered of [{ GITHUB_RUN_ID: '31' }, { GITHUB_SHA: 'b'.repeat(40) }, { GITHUB_WORKFLOW_REF: 'other' }]) {
     assert.equal(call('module-put', key, altered).status, 1);
   }
   assert.equal(call('module-put', 'omega-overlay-' + digest).status, 1);
+  assert.equal(await requests(), '');
 
-  const storage = join(root, key + '.' + digest);
-  const staged = join(root, 'build/lean-cache/modules', digest, 'payload');
-  const output = join(root, 'output');
   await writeFile(storage + '.lookup-429', '');
   await writeFile(storage + '.put-429', '');
   const put = call('module-put', key);
@@ -264,7 +283,7 @@ test('Omega workers exchange content addressed within their exact CI run and can
   assert.match(miss.stderr, /module cache entry unavailable/);
   assert.doesNotMatch(miss.stdout, /Retrying Actions Cache request/);
 
-  // A competing upload may become readable after the failed reservation.
+  // On a failed reservation, verify a competing upload that is already readable.
   await writeFile(storage + '.reserved', bytes);
   const collision = call('module-put', key);
   assert.equal(collision.status, 0, collision.stderr);
@@ -280,6 +299,60 @@ test('Omega workers exchange content addressed within their exact CI run and can
   assert.match(corrupt.stderr, /module cache entry checksum mismatch/);
   assert.doesNotMatch(corrupt.stdout, /Retrying Actions Cache request/);
   await assert.rejects(readFile(output), { code: 'ENOENT' });
+  await assert.rejects(readFile(staged), { code: 'ENOENT' });
+
+  await rm(storage);
+  await writeFile(join(root, 'input.json'), 'wrong upload bytes');
+  await writeFile(join(root, 'requests'), '');
+  assert.match(call('module-put').stderr, /module cache upload checksum mismatch/);
+  assert.equal(await requests(), 'get ' + key + '\n');
+});
+
+test('Omega workers preserve a warned SDK miss and propagate a thrown permanent error', async t => {
+  const { root, requests, key, call, staged, output } = await runModuleFixture(t);
+  const put = call('module-put', key, { MODULE_LOOKUP_403: '1' });
+  assert.equal(put.status, 0, put.stderr);
+  assert.match(put.stderr, /403/);
+  const get = call('module-get', key, { MODULE_GET_403: '1' });
+  assert.equal(get.status, 4, get.stderr);
+  assert.match(get.stderr, /module cache entry unavailable/);
+  const thrown = call('module-get', key, { MODULE_GET_THROWS: '1' });
+  assert.equal(thrown.status, 1, thrown.stderr);
+  assert.match(thrown.stderr, /restore refused/);
+  for (const result of [put, get, thrown]) {
+    assert.doesNotMatch(result.stdout, /Retrying Actions Cache request/);
+  }
+  assert.deepEqual((await requests()).trim().split('\n'), ['get', 'put', 'get', 'get'].map(op => op + ' ' + key));
+  await assert.rejects(readFile(output), { code: 'ENOENT' });
+  await assert.rejects(readFile(staged), { code: 'ENOENT' });
+});
+
+test('Omega workers reject a different matched key on get and post-save readback', async t => {
+  const { root, requests, key, call, storage, staged, output } = await runModuleFixture(t);
+  await writeFile(output, 'previous output');
+  await writeFile(storage, bytes);
+  const get = call('module-get', key, { MODULE_WRONG_KEY: '1' });
+  await rm(storage);
+  await writeFile(storage + '.reserved', bytes);
+  const put = call('module-put', key, { MODULE_WRONG_KEY: '1' });
+  for (const result of [get, put]) {
+    assert.equal(result.status, 4, result.stderr);
+    assert.match(result.stderr, /module cache entry unavailable/);
+  }
+  assert.deepEqual((await requests()).trim().split('\n'), ['get', 'get', 'put', 'get'].map(op => op + ' ' + key));
+  assert.equal(await readFile(output, 'utf8'), 'previous output');
+  assert.equal(await readFile(join(root, 'input.json'), 'utf8'), bytes);
+  await assert.rejects(readFile(staged), { code: 'ENOENT' });
+});
+
+test('Omega workers read back once immediately after a permanent reservation failure', async t => {
+  const { requests, key, call, storage, staged } = await runModuleFixture(t);
+  const put = call('module-put', key, { MODULE_CREATE_403: '1' });
+  assert.equal(put.status, 4, put.stderr);
+  assert.match(put.stderr, /module cache entry unavailable/);
+  assert.doesNotMatch(put.stdout, /Retrying Actions Cache request/);
+  assert.deepEqual((await requests()).trim().split('\n'), ['get', 'put', 'get'].map(op => op + ' ' + key));
+  await assert.rejects(readFile(storage), { code: 'ENOENT' });
   await assert.rejects(readFile(staged), { code: 'ENOENT' });
 });
 
