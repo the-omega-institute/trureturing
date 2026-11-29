@@ -6,7 +6,6 @@
    utility: none
    digest: Essentially bounded almost-everywhere classes form a ring. -/
 
-import OmegaBuild.Commands
 import Mathlib.MeasureTheory.Function.AEEqFun
 import Mathlib.Analysis.Normed.Ring.Basic
 import Mathlib.Analysis.Complex.Basic
@@ -18,8 +17,6 @@ Omega original.
 Essentially bounded almost-everywhere classes form a ring. An idempotent in that
 ring determines a corner with the idempotent as its multiplicative identity.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

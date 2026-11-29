@@ -243,6 +243,34 @@ theorem trace_eq_primary_of_vacuum_orthogonal [FiniteDimensional ℂ P]
   simp only [rowOne, rowTwo, mul_zero, zero_div, add_zero] at vacuumZero
   exact trace_eq_primary_of_vacuum_diagonal_zero e hv vacuumZero
 
+include vir grades gradeOne hi primaryRange in
+/-- If the grade-three primary compression pairs as a scalar and the vacuum
+diagonal vanishes by vacuum orthogonality, the trace is that scalar times
+the primary dimension. -/
+theorem zeroModeTrace_eq_card_mul_of_primary_scalar
+    (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+    (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    {h : ℤ} {v : V} (hv : v ∈ G.grade h) (hh : 4 ≤ h)
+    (orthogonal : ∀ w ∈ descendantLevel F ω F.vacuum h, form w v = 0)
+    (c : ℂ) (scalar : ∀ x y : P, form (μ (h - 1) v (iP x)) (iP y) = c * form (iP x) (iP y)) :
+    G.zeroModeTrace h v = c * (Fintype.card ι : ℂ) := by
+  let _ := b.finiteDimensional_of_finite
+  have compression : projectedZeroModeAt e hv = c • LinearMap.id := by
+    apply LinearMap.ext
+    intro x
+    apply sub_eq_zero.mp
+    apply hs.1
+    intro y
+    rw [s.map_sub₂, ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange
+      pairing virAdj hv, scalar, LinearMap.smul_apply, LinearMap.id_apply,
+      s.map_smul₂, smul_eq_mul, pairing, sub_self]
+  rw [G.zeroModeTrace_eq hv,
+    trace_eq_primary_of_vacuum_orthogonal vir grades gradeOne iP hi primaryRange
+      translate virAdj hv hh orthogonal, compression, map_smul, LinearMap.trace_id,
+      Module.finrank_eq_card_basis b, smul_eq_mul]
+
 #print axioms trace_eq_primary_of_vacuum_orthogonal
 
 include vir grades gradeOne hi primaryRange in
@@ -283,7 +311,8 @@ theorem casimirTwelve_pair_eq_neg_trace (b : Module.Basis ι ℂ P) (hs : s.Nond
 #print axioms casimirTwelve_pair_eq_neg_trace
 
 include primaryRange in
-private theorem primary_mem_grade_three (p : P) : iP p ∈ G.grade 3 := by
+/-- The image of the primary embedding is homogeneous of grade three. -/
+theorem primary_mem_grade_three (p : P) : iP p ∈ G.grade 3 := by
   obtain ⟨x, _, hx⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
   rw [← hx]
   exact x.property

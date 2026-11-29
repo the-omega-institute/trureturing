@@ -31,9 +31,6 @@ import D5.S3.AnalyticClosure.BinomialLocalGaussian
 import D5.S3.AnalyticClosure.OeisA082489ExactConstant
 import Mathlib.Probability.Distributions.Binomial
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 open Filter Finset
 open scoped Topology

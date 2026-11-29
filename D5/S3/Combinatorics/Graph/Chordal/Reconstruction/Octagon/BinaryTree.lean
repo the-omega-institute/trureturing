@@ -6,13 +6,10 @@
    utility: none
    digest: Chordal graphs of binary prefixes with their leaves pinned. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.Elimination
 import Mathlib.Data.Vector.Basic
 
 /-! # The chordal binary prefix graph -/
-
-compile_only_with_mathlib
 
 namespace OctagonReconstruction.BinaryTree
 

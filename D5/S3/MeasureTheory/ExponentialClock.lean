@@ -6,7 +6,6 @@
    utility: none
    digest: A diagonal finite Gibbs weight factors after translation by each energy. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 
@@ -16,8 +15,6 @@ Omega original.
 A diagonal finite Gibbs weight factors after translation by each energy.
 This gives exponential normalization and change of variables on a half-line.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

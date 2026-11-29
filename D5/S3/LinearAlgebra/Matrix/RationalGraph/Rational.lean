@@ -6,7 +6,6 @@
    utility: none
    digest: The integral graph domain of a rational matrix -/
 
-import OmegaBuild.Commands
 import D5.S3.LinearAlgebra.Matrix.RationalGraph.Padic
 
 /-! Omega original.
@@ -17,8 +16,6 @@ The graph domain consists of the integer vectors whose rational matrix product
 is integral. Its index is the product of the indices of the analogous graph
 domains in the p-adic integer vectors at the primes dividing a common denominator.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

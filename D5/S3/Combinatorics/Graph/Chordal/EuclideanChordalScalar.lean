@@ -6,14 +6,11 @@
    utility: none
    digest: Continuous scalar reconstruction by simple-path minima on finite chordal graphs. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ScalarCycleReconstruction
 import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
 import Mathlib.Topology.Order.Lattice
 import Mathlib.Analysis.InnerProductSpace.Continuous
 import Mathlib.Tactic.Positivity
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

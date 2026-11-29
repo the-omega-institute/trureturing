@@ -7,11 +7,8 @@
    digest: Rigidity and quantitative norm bounds for actual positive-root qubit flag pooling. -/
 
 import D5.S3.Quantum.Recovery.FlagPooling.PetzQubitFlagPoolingBasic
-import OmegaBuild.Commands
 
 /-! Rigidity and norm bounds for the actual qubit flag-pooling defect. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

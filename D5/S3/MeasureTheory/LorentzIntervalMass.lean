@@ -8,15 +8,12 @@
 
 import Mathlib.Probability.Distributions.Cauchy
 import Mathlib.MeasureTheory.Integral.Layercake
-import OmegaBuild.Commands
 
 /-!
 Omega original.
 
 Centered interval mass bounds for the scale-two Lorentz kernel.
 -/
-
-compile_only_with_mathlib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal

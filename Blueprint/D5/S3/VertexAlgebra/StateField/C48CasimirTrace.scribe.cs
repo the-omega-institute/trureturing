@@ -42,6 +42,8 @@ internal sealed class C48CasimirTraceDocument : IScribeDocumentDefinition
                 "Assume h≥4, a finite-dimensional primary summand, translation L₋₁ and the Virasoro adjoint. If a weight-h state is orthogonal to the full weight-h vacuum level, adjunction makes both relevant Ward pairings vanish. The vacuum diagonal of its grade-three zero mode is zero, so the full trace equals the primary compression trace."),
             DescribeDeclaration("casimirTwelve_pair_eq_neg_trace", "Weight-twelve primary one-point coefficient",
                 "If a weight-twelve state is killed by every strictly positive Virasoro mode, the two Ward pairings vanish and its zero mode has zero vacuum diagonal. The weight-twelve Casimir pairs with that state as minus the full grade-three zero-mode trace at q in the c=48 one-point series."),
+            DescribeDeclaration("primary_mem_grade_three", "The embedded primary has grade three",
+                "If the image of the embedding is the primary summand mapped from grade three to the ambient algebra, every embedded primary lies in grade three."),
             DescribeDeclaration("casimir_mem_grade", "Homogeneity of the ordinary Casimir",
                 "If the image of i is the embedded grade-three primary submodule, then every summand in the ordinary Casimir lies in grade h by the homogeneous mode law, for every integer h."),
             DescribeDeclaration("GradeThreeConformalTraceDesign", "Grade-three conformal trace design",

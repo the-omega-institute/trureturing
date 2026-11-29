@@ -6,7 +6,6 @@
    utility: none
    digest: Independent Gaussian focusing transitions, strong multiplier limits, and Wick positivity. -/
 
-import OmegaBuild.Commands
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.Independence.InfinitePi
@@ -14,8 +13,6 @@ import Mathlib.Analysis.Normed.Operator.Mul
 import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

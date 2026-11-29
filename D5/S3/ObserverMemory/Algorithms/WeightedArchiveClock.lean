@@ -8,9 +8,6 @@
 
 import D5.S3.ObserverMemory.Algorithms.ArchiveClockRecovery
 import Mathlib.Data.Finset.Prod
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-! The visible archive criterion for a uniform clock estimate. -/
 

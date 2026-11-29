@@ -6,7 +6,6 @@
    utility: none
    digest: Cubic paired modular energy controls the Hellinger distance between endpoint laws. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Semigroups.WuModularEdgeSpectral
 
 /-!
@@ -14,8 +13,6 @@ A quantitative comparison with the matched-occupation product energy at exponent
 for Wu, arXiv:2610.33686v1, Remark 3.15. The two normalized endpoint laws use the
 same physical jump entries in the density eigenframe.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

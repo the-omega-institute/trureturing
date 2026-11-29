@@ -18,7 +18,6 @@ License and applicable notices: docs/reports/licenses/TauCeti-LICENSE.txt and do
 -/
 module
 
-public import OmegaBuild.Commands
 
 public import D5.S3.Geometry.Convex.Cone.Alternative
 public import D5.S3.LinearAlgebra.LinearMap.PseudoInverse
@@ -57,8 +56,6 @@ satisfy the cone-by-cone support condition proper.
 * A. W. Tucker, *Dual systems of homogeneous linear relations*, in *Linear Inequalities and
   Related Systems*, Annals of Mathematics Studies 38, 1956.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

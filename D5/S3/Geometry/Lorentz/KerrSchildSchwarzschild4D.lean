@@ -6,15 +6,12 @@
    utility: none
    digest: The Schwarzschild and Coulomb Weyl double copy in the orthonormal radial frame. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Lorentz.KerrSchildDoubleCopy4D
 import D5.S3.Geometry.Lorentz.KerrSchildWeylDoubleCopy4D
 import Mathlib.Tactic.FieldSimp
 
 /-! At unit radius both the Coulomb field strength and the orthonormal Schwarzschild
 curvature can be computed directly from the same Kerr–Schild jet. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

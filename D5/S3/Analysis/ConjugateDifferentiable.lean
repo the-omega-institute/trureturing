@@ -6,15 +6,12 @@
    utility: none
    digest: Constancy from simultaneous complex differentiability of a function and its conjugate. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic
 
 /-! Omega original.
 Constancy from simultaneous complex differentiability of a function and its conjugate. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

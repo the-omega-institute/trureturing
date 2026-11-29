@@ -6,15 +6,12 @@
    utility: none
    digest: Exponential bounds for products along consecutive cohort layers. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-! # Finite-height Banach reconstruction -/
-
-compile_only_with_mathlib
 
 namespace SimpleGraph
 
