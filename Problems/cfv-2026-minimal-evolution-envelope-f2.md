@@ -103,7 +103,10 @@ two fails. The remaining field and dimension classification is open.
 
 ## ASSUMED-UNVERIFIED
 
-Publication priority is unverified. The inspected article, survey,
-attainment literature and public repository searches yielded no exact
-two-dimensional $\mathbb F_2$ uniqueness result. The other clauses of survey
-Question 42 have separate scopes.
+Publication priority is unverified. The inspected CFV article and survey,
+Dylan Z. Liu's *Commutative Algebras of Maximal Evolution Dimension* and
+public repository searches yielded no exact two-dimensional $\mathbb F_2$
+uniqueness result. Liu's Theorem 1.3(a) characterizes when the minimum
+dimension in dimension two is three by absence of independent vectors with
+zero mixed product. The other clauses of survey Question 42 have separate
+scopes. [Liu, Theorem 1.3(a)](https://doi.org/10.5281/zenodo.23608107)
