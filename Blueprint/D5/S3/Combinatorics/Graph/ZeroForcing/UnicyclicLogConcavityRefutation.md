@@ -30,7 +30,7 @@ $$\neg claim$$
 
 Use the cycle 0, 1, 2, 3, 4, 5, 0 and leaves 6 and 7 at vertex 0 and leaf 8 at vertex 3. Every vertex connects to the cycle. Every simple cycle has the same six undirected edges because a leaf cannot lie on a cycle and the remaining graph is exactly the six-cycle.
 
-The seven minimal forts are {6,7}, {1,2,4,5}, {1,2,6,8}, {1,2,7,8}, {1,3,5,8}, {4,5,6,8}, and {4,5,7,8}. A fort is a nonempty set in which each outside vertex has zero or at least two neighbors. No legal force can enter a disjoint fort. Conversely, when the forcing closure is proper, its complement is a disjoint fort. Checking the seven forts and the induced connectivity of the starting subsets gives coefficients 4, 7, and 18 at degrees 4, 5, and 6. At degree 5 the required inequality fails because 49 is less than 72.
+The seven minimal forts are {6,7}, {1,2,4,5}, {1,2,6,8}, {1,2,7,8}, {1,3,5,8}, {4,5,6,8}, and {4,5,7,8}. A fort is a nonempty set in which each outside vertex has zero or at least two neighbors. No legal force can enter a disjoint fort. When the forcing closure is proper, its complement is a disjoint fort by ContingentThreshold.closure_complement_fort. Checking the seven forts and the induced connectivity of the starting subsets gives coefficients 4, 7, and 18 at degrees 4, 5, and 6. At degree 5 the required inequality fails because 49 is less than 72.
 
 This resolves the second sentence of Problem 6.2. The general coefficient formula and the fixed-order, fixed-leaf-count extrema are separate questions.
 
@@ -39,3 +39,4 @@ This resolves the second sentence of Problem 6.2. The general coefficient formul
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/UnicyclicLogConcavityRefutation.claim`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/UnicyclicLogConcavityRefutation.result`
 - Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/ConnectedForcingCrossingRefutation](ConnectedForcingCrossingRefutation.md)
+- Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/ContingentThreshold](ContingentThreshold.md)
