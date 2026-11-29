@@ -32,10 +32,6 @@ open Filter MeasureTheory
 open scoped Topology Interval
 open D5.S3.QuantumChannels.ContractionSpectrumOrder (hasDerivAt_artanh)
 
-private theorem tanh_nonneg {h : ℝ} (hh : 0 ≤ h) : 0 ≤ Real.tanh h := by
-  rw [Real.tanh_eq_sinh_div_cosh]
-  exact div_nonneg (Real.sinh_nonneg_iff.mpr hh) (Real.cosh_pos h).le
-
 private theorem tanh_pos {h : ℝ} (hh : 0 < h) : 0 < Real.tanh h := by
   rw [Real.tanh_eq_sinh_div_cosh]
   exact div_pos (Real.sinh_pos_iff.mpr hh) (Real.cosh_pos h)

@@ -219,7 +219,7 @@ private theorem sinh_ratio_strictMonoOn :
     rw [hd.deriv]
     exact div_pos (haux u hu0) (pow_pos hu0 2)
 
-private theorem tanh_nonneg {h : ℝ} (hh : 0 ≤ h) : 0 ≤ Real.tanh h := by
+theorem tanh_nonneg {h : ℝ} (hh : 0 ≤ h) : 0 ≤ Real.tanh h := by
   rw [Real.tanh_eq_sinh_div_cosh]
   exact div_nonneg (Real.sinh_nonneg_iff.mpr hh) (Real.cosh_pos h).le
 

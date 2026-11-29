@@ -7,6 +7,7 @@
    digest: Rectangular filling area and the normalized Wilson bound in four dimensions. -/
 
 import D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw
+import D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity
 
 /-! # Wilson-loop bounds on four-dimensional open boxes
 
@@ -26,6 +27,9 @@ namespace D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D
 open Matrix Omega.CubicalBox
 open D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw
 
+-- Use the ring instance for ZMod coefficients in the surface statements.
+attribute [-instance] ZMod.instField
+
 section FiniteSurfaces
 
 variable {P E : Type*} [Fintype P] [Fintype E] [DecidableEq P] [DecidableEq E]
@@ -43,11 +47,6 @@ private theorem one_le_closedSurfaceSum (M : Matrix P E (ZMod 2)) {t : ℝ} (ht 
   simpa [surfaceSum, plaquetteSupport] using
     (Finset.single_le_sum (f := fun S : P → ZMod 2 => t ^ (plaquetteSupport S).card)
       (fun _ _ => pow_nonneg ht _) hzero)
-
-private theorem tanh_nonneg_of_nonneg {β : ℝ} (hβ : 0 ≤ β) : 0 ≤ Real.tanh β := by
-  rw [Real.tanh_eq]
-  exact div_nonneg (sub_nonneg.mpr (Real.exp_le_exp.mpr (neg_nonpos_of_nonneg hβ |>.trans hβ)))
-    (add_pos (Real.exp_pos _) (Real.exp_pos _)).le
 
 private theorem plaquetteSupport_sub {S T : P → ZMod 2}
     (hTS : plaquetteSupport T ⊆ plaquetteSupport S) :
@@ -200,7 +199,7 @@ theorem strong_coupling_4d_minimal_surface_expansion_bound {w : Fin 4 → ℕ}
       ∀ S ∈ minimalFillings (incidence w) r.perimeter,
         r.width * r.height ≤ (plaquetteSupport S).card := by
   classical
-  have ht := tanh_nonneg_of_nonneg hβ
+  have ht := Semigroups.WuQubitSharpTwoRigidity.tanh_nonneg hβ
   have hden : 0 < surfaceSum (incidence w) (Real.tanh β) 0 :=
     zero_lt_one.trans_le (one_le_closedSurfaceSum (incidence w) ht)
   rw [wilsonExpectation_eq_surfaceRatio]

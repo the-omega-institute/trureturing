@@ -57,6 +57,8 @@ private theorem rectangle_minimal {w : Fin 4 → ℕ} (r : Rectangle w) :
     exact hypercubic_4d_minimal_surface_area_bound r T hboundary
   exact (Finset.eq_of_subset_of_card_le hsub hcard).ge
 
+-- Use the same ZMod ring instance as the area statement.
+attribute [-instance] ZMod.instField in
 private def areaReadout : Realization signature :=
   realize signature (fun _ _ S => (Finset.univ.filter fun p => S p ≠ 0).card)
     (fun e => nomatch e)
@@ -87,6 +89,7 @@ def areaSource : Registration areaArena
       areaRejected
   dependence := areaDependence
 
+attribute [-instance] ZMod.instField in
 def areaRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@hypercubic_4d_minimal_surface_area_bound) (Realization signature) Unit Unit := {
