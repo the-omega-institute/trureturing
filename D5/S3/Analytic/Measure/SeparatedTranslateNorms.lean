@@ -66,7 +66,7 @@ private theorem norm_defect_le (u : ι → ℝ) (A : ι → Prop) [DecidablePred
     have hn : 0 ≤ ∑ i, ‖u i‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
     linarith [norm_nonneg (∑ i, u i)]
 
-private theorem weighted_norm_defect (f : ι → X → ℝ) (hf : ∀ i, Integrable (f i) μ)
+theorem weighted_norm_defect (f : ι → X → ℝ) (hf : ∀ i, Integrable (f i) μ)
     (S : ι → Set X) (hS : ∀ i, MeasurableSet (S i)) (hd : Pairwise (Disjoint on S))
     (a : ι → ℝ) :
     (∑ i, ‖a i‖ * ∫ x, ‖f i x‖ ∂μ) -
