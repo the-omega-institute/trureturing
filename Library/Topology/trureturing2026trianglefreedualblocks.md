@@ -7,6 +7,7 @@ doi: null
 url: https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026trianglefreedualblocks.md
 claim: Every rank-six facet-dual block of a triangulated PL four-ball admits relative extension of any entering-facet colouring.
 strata_touched:
+  - D5/S3/Topology/StableCategory/AlternatingContactCocycle
   - D5/S3/Topology/StableCategory/LongLinkConeFold
   - D5/S3/Topology/StableCategory/MarkCofaceNerve
   - D5/S3/Topology/StableCategory/SharedEdgeTripleCut
@@ -779,3 +780,89 @@ two vertices cannot cover the edges of a pentagon. Pruning
 the long ears returns the original ball, so category at every
 depth remains two. These constructions are paper proofs.
 [Strong collapses](https://arxiv.org/abs/0907.2954) · [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Alternating contacts at every ordinary subdivision depth
+
+Let a triangulated disk have four consecutive boundary arcs
+coloured alternately red and blue. Suppose each piece of a
+two-subcomplex cover contains both prescribed arcs of its
+colour. If the opposite arcs lie in distinct components of
+their receiving region, the two pieces cannot both map into
+the respective receiving regions while fixing the corners.
+The argument uses the four prescribed walks in the source
+pieces and the terminal maps. The obstruction applies
+after every ordinary barycentric subdivision of the disk.
+
+Here is an explicit mod-two cochain. Label the components of
+the red and blue pieces by Boolean functions a and b, with
+opposite arcs receiving opposite labels in their own piece.
+The corners then have labels 00, 01, 11, 10 in cyclic order.
+Write psi for the indicator of label 00. Put the edge weight
+equal to zero on red edges and to the sum of the two psi
+values on blue edges. Both definitions agree on the overlap
+because both labels are constant along every common edge.
+Every triangle lies in one piece, so the weight is closed.
+A vertex potential would be constant along each red arc and
+its sum with psi would be constant along each blue arc. The
+four successive arc equalities would make its value at the
+first corner equal to itself plus one. Thus the cochain is
+not exact. A disk has vanishing first cohomology with mod-two
+coefficients. The same cochain argument applies to arbitrary paths in
+the two pieces with these alternating contact labels.
+
+Lean proves one-step transfer of cochain exactness under
+ordinary subdivision. Read an old edge weight by summing the
+weights from its two singleton vertices to its edge vertex.
+For a simplex containing that edge, the sum instead uses
+the simplex vertex. The triangle relations make the two
+expressions equal. The old weight is therefore closed. If
+g is its potential, the new potential at a face S is g(u)
+plus the weight from the singleton u to S, for any u in S.
+The formula is independent of u, and the relation on each
+nested flag gives the prescribed weight. On a cone, the
+weight from its apex is already a potential. Induction gives
+exactness at every ordinary depth. The Lean cover obstruction
+now applies to the subdivision of any simplicial cone.
+
+For an application inside a four-ball, let I and J be
+three-edge paths with vertices a0 through a3 and b0 through
+b3. Take the join of I and J with the singleton c. Its nine
+facets are c+a_i+a_(i+1)+b_j+b_(j+1) for i,j from zero to
+two. Stack a tenth simplex w+a0+a1+b0+b1 along the boundary
+ridge without w. The four interior triangle centres are
+c+a_s+b_t for s,t in {1,2}. All vertices and edges are on
+the boundary, so the ball is 2-stacked. Its labelled overlap
+graph is a square and all its edges are labelled by ridges
+of the middle facet c+a1+a2+b1+b2.
+
+In the order complex of interior faces, the closed star of
+the middle facet is the cone on an octagon alternating the
+four triangle centres and the four incident ridges. Its
+complement after removal of the open star is an annulus
+with a pendant path from the stacking. Cut the annulus into
+four sectors along the flags from each triangle centre to
+the corresponding corner facet of the three-by-three join.
+The sectors meet the octagon in the four two-edge arcs.
+Give opposite sectors to the same region and assign the
+pendant path to the sector containing its endpoint. Deleting
+the dominated vertex w strongly collapses the ambient ball
+to the cone at c, so both old regions are ambient-categorical
+at every ordinary depth. The alternating-contact obstruction
+rules out terminal maps from a two-cover of the local disk
+that extends both prescribed boundary traces back into
+those old regions while fixing its four corners, even
+when intermediate maps can move throughout the whole
+ambient space. The placement of the sectors and the passage
+from lower sets to the two subcomplexes are paper proofs.
+Lean checks the cochain witness, the subdivision transfer
+and the resulting obstruction for subcomplex covers.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+Corner fixation alone permits a facewise cover at the first
+subdivision. The four corner stars are vertex-disjoint since
+no original face contains two of the four corners. One piece
+is their union, and the other is the complement on noncorner
+vertices together with the isolated corner vertices. The
+corner stars map to their centres. The noncorner part maps
+to a single corner while the four isolated corners are fixed.
+These are terminal maps into the receiving regions.
