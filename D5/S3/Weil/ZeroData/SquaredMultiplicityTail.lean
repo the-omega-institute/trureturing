@@ -7,7 +7,7 @@
    digest: An explicit unconditional tail bound for squared analytic zero multiplicities. -/
 
 import D5.S3.Weil.ZeroData.ExplicitLargeHeightZeroCount
-import D5.S3.Weil.ZeroData.ZeroDataPresentationEquiv
+import D5.S3.Weil.ZetaBridge.ZeroDataNonemptyIffInfinite
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import OmegaBuild.Commands
@@ -37,9 +37,8 @@ namespace D5.S3.Weil.ZeroData.SquaredMultiplicityTail
 
 open scoped BigOperators ComplexConjugate
 open D5.S3.Weil.ZeroSum
-open D5.S3.Weil.ZeroData.ZeroDataPresentationEquiv
+open D5.S3.Weil.ZetaBridge.ZeroDataNonemptyIffInfinite
 open D5.S3.Weil.ZeroData.ExplicitLargeHeightZeroCount
-open D5.S3.Weil.ZetaBridge.ClassicExplicitFormula
 open Zeta23 Zeta23.RvM
 
 /-- Reciprocal norm-square weighted by squared analytic multiplicity. -/
@@ -131,7 +130,10 @@ private theorem right_half_mass (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
   have hsub : s.image Z.zero ⊆ hW.toFinset := by
     intro ρ hρ
     obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hρ
-    have hz : Zeta23.IsNontrivialZero (Z.zero k) := (zeroEquiv Z k).property
+    have hz : Zeta23.IsNontrivialZero (Z.zero k) := by
+      simpa [D5.S3.Weil.ZeroSum.IsNontrivialZero,
+        D5.S3.Weil.Convention.classicalZeta, Zeta23.IsNontrivialZero] using
+        Z.zero_isNontrivial k
     exact hW.mem_toFinset.mpr ⟨⟨hz, (hs k hk).1, (hs k hk).2.1⟩, (hs k hk).2.2⟩
   calc
     (∑ k ∈ s, (Z.multiplicity k : ℝ)) =
@@ -139,7 +141,9 @@ private theorem right_half_mass (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
       rw [Finset.sum_image (fun a _ b _ h => Z.zero_injective h)]
       apply Finset.sum_congr rfl
       intro k _
-      rw [multiplicity_eq_zeroMult]
+      have ho := (hasZetaZeroMultiplicity_iff_analyticOrderAt_eq
+        (Z.zero_isNontrivial k)).mp (Z.multiplicity_spec k)
+      simp [zeroMult, ho]
     _ ≤ ∑ ρ ∈ hW.toFinset, (zeroMult ρ : ℝ) :=
       Finset.sum_le_sum_of_subset_of_nonneg hsub (by intros; positivity)
     _ = NhalfR u := by
@@ -169,16 +173,18 @@ private theorem positive_cell_square (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
     intro k hk
     have hk' := Finset.mem_filter.mp hk
     exact ⟨(hs k hk'.1).1, (hs k hk'.1).2, hk'.2⟩)
-  have hb := right_half_square Z (B.image (mirrorIndex Z)) u hu (by
+  have hb := right_half_square Z (B.image (Z.reflection.trans Z.conjugation)) u hu (by
     intro k hk
     obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hk
     have hj' := Finset.mem_filter.mp hj
-    rw [mirrorIndex_zero]
-    simp only [Complex.sub_re, Complex.one_re, Complex.conj_re,
-      Complex.sub_im, Complex.one_im, Complex.conj_im, zero_sub, neg_neg]
+    simp only [Equiv.trans_apply]
+    rw [Z.zero_conjugation, Z.zero_reflection]
+    simp only [Complex.conj_re, Complex.sub_re, Complex.one_re,
+      Complex.conj_im, Complex.sub_im, Complex.one_im, zero_sub, neg_neg]
     exact ⟨(hs j hj'.1).1, (hs j hj'.1).2, by linarith [hj'.2]⟩)
-  rw [Finset.sum_image (fun a _ b _ h => (mirrorIndex Z).injective h)] at hb
-  simp only [mirrorIndex_multiplicity] at hb
+  rw [Finset.sum_image (fun a _ b _ h => (Z.reflection.trans Z.conjugation).injective h)] at hb
+  simp only [Equiv.trans_apply, Z.multiplicity_conjugation,
+    Z.multiplicity_reflection] at hb
   have he := Finset.sum_filter_add_sum_filter_not s
     (fun k => 1/2 ≤ (Z.zero k).re) (fun k => (Z.multiplicity k : ℝ)^2)
   change (∑ k ∈ A, _) + (∑ k ∈ B, _) = _ at he

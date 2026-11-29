@@ -67,6 +67,6 @@ internal sealed class SquaredMultiplicityTailDocument : IScribeDocumentDefinitio
                         + "mass; it does not prove a small global Burnol-Li defect, simplicity "
                         + "or vertical repulsion. The constant is conservative. The local Jensen "
                         + "input and exact analytic multiplicities are those of the cited "
-                        + "ExplicitLargeHeightZeroCount and ClassicExplicitFormula sources."))),
+                        + "ExplicitLargeHeightZeroCount and ZeroDataNonemptyIffInfinite sources."))),
                 DescribeRole.Theorem))));
 }
