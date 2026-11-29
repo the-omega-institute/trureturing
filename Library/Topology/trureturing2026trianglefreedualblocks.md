@@ -1595,3 +1595,91 @@ categorical cover size over all ordinary subdivision depths. This family
 advances Question 6.3 independently of the general finite-space claim,
 which remains open. [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
 [Strong collapses and ordinary subdivisions](https://arxiv.org/abs/0907.2954)
+
+## Conical overlaps with shared caps
+
+Let `R` be the old complex and `B` an embedded capped-cycle block of
+length at least six and divisible by three. Let `S` be a support in the
+incoming block containing all its vertices that occur in `R`. Enlarge the
+cycle core by the full simplex on every cap whose tip edge lies in `S`.
+Choose a centre `b` in `S` that lies in each of those caps, and require that
+`R` contain every face of the enlarged core supported on `S`. The enlarged
+core is a cone at `b`. A nonempty cut `s ∩ S` of an incoming face lies in
+the original core or contains a supported tip edge and lies in that cap.
+Thus the augmented trace `(s ∩ S) ∪ {b}` lies in the old complex, including
+when the cut is empty. Each remaining tip edge is private to the incoming
+block, and its incoming cofaces lie in its unique cap.
+
+In a comparison-connected ambient face poset, start with a categorical
+lower blue class containing all old singletons and a categorical old red
+complement. `CappedConicalTrace.extends_categorical_partition` keeps both
+old classes exactly and extends blue by the new core faces with blue
+augmented traces. Blue stays lower and contains all singletons. In red,
+first raise each marked face to its cap. A cap with a blue augmented trace
+has red subfaces only above its mark, so those red faces form a separate
+comparison component. On the other new red inputs, cut the raised face to
+its nonempty raw trace, then augment at `b` to reach old red. These
+comparisons give two categorical classes in the union.
+
+`CappedCycleSharedMarks.extend_over_capped_cycle` checks this construction
+with all compatible shared caps.
+`CappedCycleSharedMarks.extend_over_tetrahedral_gate` checks every full
+tetrahedral gate, including an interior one, with fresh vertices off the
+gate. The gate has a centre because each facet has at most three link
+vertices. A tip edge contained in the gate forces the entire gate into
+its cap, so each included cap contains the chosen centre. The old
+tetrahedron supplies every face of the seam. The resulting partition gives
+the two-piece bound at the second ordinary subdivision by the existing
+lower-cover theorem.
+
+`CappedConicalCollapse.exists_sequence` checks the relative collapse in
+two steps. Toggle a pivot in each private cap while retaining its tip
+edge, then toggle the common apex on the exterior faces of the enlarged
+core. The augmented trace condition keeps the second step relative to
+the old complex.
+
+`CappedCycleSeamGluing.weak_category_one_and_stable_category_two` checks
+the exact result for every positive finite succession of compatible
+conical seams starting from a singleton, including seams with shared
+marks. The realized face order complex is contractible, giving weak
+category one. Two categorical sets cover the second ordinary subdivision,
+and every categorical cover at every ordinary subdivision depth has at
+least two sets.
+
+Glue two length-six blocks by identifying one centre and tips `0` and `3`
+with the same labels in both blocks, leaving all other vertices distinct.
+The shared subcomplex is the two-edge path through the centre. The facet
+dual graph is disconnected since the two blocks have no common
+tetrahedron. Successive tetrahedral
+attachments give a connected facet dual graph because each block is
+ridge-connected and each gate has a maximal four-simplex on each side.
+Thus this nonsimplex gluing lies outside the tetrahedral gluing class.
+It has stable category two and contractible realization by the preceding
+arguments.
+
+An overlap can also carry old red faces. In two length-nine blocks,
+identify their centre `0`, incoming link vertices `0` and `1` with old
+link vertices `0` and `2`, respectively, and link vertex `5` with link
+vertex `5`. On both sides the shared subcomplex is a triangle with one
+extra edge at the centre. The old red faces of the overlap are the marked
+edge `{0, 2}` of old cap `1` and the triangle obtained by adjoining the
+centre. The incoming cap at link `0` contains `{0, 1}` and omits centre
+`0`. Its raw trace is the old marked edge, and its augmented trace is
+the old red triangle. The incoming block collapses to the old one by the
+same two relative collapse steps.
+
+Identifying centre `0` and tips `0, 1, 2, 5` with the same indices in two
+length-nine blocks gives an overlap with a shared mark. The seam is a
+tetrahedron with one extra edge at the centre. Cap `1` contains that centre
+and is the only cap added to the core. The one-skeleton of the resulting
+19-vertex complex stays connected after deleting any four vertices. In
+each block a surviving centre joins all remaining vertices, or the link
+cycle has lost at most one vertex. At least one shared vertex survives.
+The last gate in a tetrahedral gluing of two or more blocks separates
+the one-skeleton upon deletion of its four vertices. A single capped
+block has a multiple of three vertices. This example therefore lies
+outside the tetrahedral gluing class even though its facet dual graph
+is connected.
+
+The three nonsimplex examples above are paper arguments. The general
+finite-space Question 6.3 remains open.
