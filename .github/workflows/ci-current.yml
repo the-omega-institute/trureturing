@@ -359,7 +359,7 @@ jobs:
         id: omega_product_plan
         if: >-
           ${{ !cancelled() && steps.lean_plan.outputs.builds_lean == 'true' && needs.omega-plan.result == 'success'
-          && contains(fromJSON('["success","failure"]'), steps.pr_lean.outcome) }}
+          && (steps.pr_lean.outcome == 'success' || steps.pr_lean.outcome == 'failure') }}
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
@@ -459,14 +459,12 @@ jobs:
       used2: ${{ steps.plan.outputs.used2 }}
       artifact: ${{ steps.plan.outputs.artifact }}
     steps:
-      - &omega-checkout
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
           fetch-depth: 2
           persist-credentials: false
-      - &omega-tools
-        name: Install the pinned tools release
+      - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
       - name: Verify the candidate and list the changed paths
         env:
@@ -610,8 +608,13 @@ jobs:
     outputs:
       unit: ${{ steps.collect.outputs.unit }}
     steps:
-      - *omega-checkout
-      - *omega-tools
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install the pinned tools release
+        run: python3 .github/scripts/install-tools.py
       - uses: actions/download-artifact@v8
         with:
           name: ${{ needs.omega-plan.outputs.artifact }}
