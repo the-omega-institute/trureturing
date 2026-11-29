@@ -59,7 +59,10 @@ internal sealed class SmallFieldTriangularReversibilityDocument : IScribeDocumen
                         + "six positions. The field-specific first blocks give lower triangularity "
                         + "and unit diagonal for A. The reverser is multiplication by t⁷ over F₂ "
                         + "and by t¹³ over F₃. Four-periodicity in these two fields remains open."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("nhan-2026-small-field-triangular-reversibility"),
+                    ResolutionKind.Proved)))));
 
     private static Formula PropAt(byte p) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id("SixPeriodicReversal"))),
