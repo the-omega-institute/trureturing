@@ -1065,3 +1065,175 @@ face-poset transfer, PL-ball property and shelling use
 the paper arguments above.
 [Strong collapses](https://arxiv.org/abs/0907.2954) ·
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Extending the two colours by the child trace
+
+Partition the old faces into a lower blue set and its upper
+red complement. For a child cone with apex b on the shared
+vertex set W, keep the old colours. A new face s is blue
+exactly when \((s\cap W)\cup\{b\}\) is an old blue face.
+The new blue set is lower. The rows that adjoin b and then
+restrict to W fix the old faces. They fold blue back into
+the old blue set and red into the old red set together with
+the traces outside the old complex. This construction allows
+the apex to belong to an old red face. A full-simplex
+interface has no defective traces, so both colours extend
+across a bridge.
+
+For a largest defective trace d, suppose there is an old red
+face below d. The red relative fold exists exactly when the
+old red faces below d have a common upper bound in the old
+complex. To construct it, intersect that bound with d, send
+all defects up to d, and then send them down to the
+intersection. Necessity follows by applying the last row to
+d. If d has no old red contacts, the defective traces are
+separate from old red in the order and contract to d within
+the connected ambient complex. Across two facets, the
+common-bound condition says that the old red contacts below
+d collectively omit at least one of the two opposite tips.
+
+There is also an exact criterion when each defective trace
+has an old red contact. For each such trace, all its old red
+contacts must fit in one old face. Equivalently, for an exact
+multifacet interface, some interface facet must contain all
+of those contacts. When this holds, taking the union of the
+contacts defines a monotone decreasing row that fixes the
+old red faces. This case permits several maximal traces.
+Lean checks the two-colour extension and both relative
+criteria. Combining them along a filtration gives the
+two-cover whenever the applicable contact conditions hold
+at each step.
+
+The bridge in the earlier tetrahedron example can be made
+internal. Relabel its shared ridge as
+\(e=\{p_0,p_1,a_0,a_1\}\) and its new facet as
+\(Q=e\cup\{p_2\}\). Make Q the first facet of the capped
+cycle ball with centre \(\{p_0,p_1,p_2\}\), using a cycle
+size divisible by three and at least six. The ridge e is a
+boundary face in both balls. The only caps using the cycle
+edge \(a_0a_1\) omit \(p_0\) and \(p_1\), respectively.
+The balls meet exactly in e and form a PL four-ball, with
+two cyclic dual blocks separated by the bridge.
+
+Initially e and its old cofacet are red. Choose \(a_0\)
+as the bridge apex. Inside Q the red faces are e,
+\(Q\setminus\{a_0\}\), and Q. Extend over the cycle cone
+using apex \(p_2\). A cap contact cannot project onto e
+because it would require the cycle edge \(a_0a_1\) and both
+\(p_0,p_1\). A cap contact can project onto
+\(Q\setminus\{a_0\}\) only if the cap omits \(p_2\)
+and its contact uses \(a_1\) and a fresh cycle vertex.
+This happens only on one wing of the cap at \(a_2\).
+Intersections with earlier caps already lie in the core.
+The red fold therefore works through this internal bridge,
+where every bridge apex belongs to the original mark.
+Deleting the old vertex c and then b by domination
+recovers the capped cycle. The resulting PL ball therefore
+has category two at every ordinary subdivision depth.
+The geometry and colour calculation are paper proofs.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+### Contracting the red region through minimal marks
+
+One can let the old red faces move. Take the union of the
+minimal old red faces contained in an input. The resulting
+row is decreasing. If each defective trace contains an
+old minimal red face and all such faces in that trace
+have a common old coface, the union is old red. Composing
+with the contraction of old red contracts the enlarged
+red region in the ambient face poset. Lean checks this
+statement using the cofacet nerve's union map. If the
+defects have a largest trace, they can first be sent to
+that trace, so the contact hypothesis is needed only there.
+
+For a case where this matters, glue two capped cycle
+balls along a boundary ridge in a cap of the first ball
+that contains its opposite-tip mark e. Identify e with
+\(\{p_0,p_1\}\) on the second ball and use its boundary
+ridge \(\{p_0,p_1,a_0,a_1\}\). Choose a bridge apex
+outside e and use \(p_2\) in the second cycle cone.
+The second core inherits red precisely on faces
+containing e. Process the second ball's caps in order,
+starting from this core. Two distinct caps intersect
+only in the core, so every face introduced by one cap
+is incomparable with every face introduced by another.
+At each step take the whole red region at the previous
+step as the old region, with its contraction supplied
+by induction. Each cap that omits \(p_2\) has
+two old red wings whose union is the cap, so the
+fixed-old relative criterion fails. Both wings contain
+the same minimal mark e. They shrink to e in the
+ambient contraction once all defects of that cap have
+been sent to its largest trace, the cap itself.
+The other caps have no old red
+contacts. At each of those caps the defective traces
+are order-disjoint from the old red region. First
+contract the old region while holding the defects fixed.
+Then send the defects to their largest trace and move
+that trace to the old region's endpoint along a path of
+comparable ambient faces. The glued ball is connected,
+so such a path exists. This completes the inductive
+contraction after all caps have been added. The gluing
+and colour calculation are paper proofs.
+
+## A cyclic nerve whose ambient union map contracts
+
+An ambient face that meets every union in a comparability
+component suffices for the ambient contraction. Intersect
+each union with that face. These intersections are
+nonempty and monotone, and each lies below the original
+union and the selected face. If a fence has already
+reduced the nerve, apply the same construction to its
+image. Different components can move to a common point
+independently. Lean checks this construction and the
+operation that deletes a dominated mark from the current
+image of a nerve fence.
+
+Here is a PL four-ball where the reduced nerve still
+contains a cycle. Give the first capped six-cycle ball
+centre \((P_0,P_1,P_2)\) and cyclic link \((u_0,\ldots,u_5)\).
+Attach the second capped six-cycle ball along the
+boundary ridge \(\{P_0,P_2,u_0,u_2\}\) of the cap
+at \(u_1\). Give it centre \((u_0,P_0,p_2)\) and
+cyclic link \((u_2,P_2,a_2,a_3,a_4,a_5)\). Its first
+facet enters across that ridge. The bridge apex is
+\(P_2\), and the core apex is \(p_2\). Attach the third
+ball along the boundary ridge \(\{u_0,u_2,a_2,P_2\}\)
+in the cap at \(P_2\). Give this ball centre
+\((P_2,u_0,q_2)\) and link \((a_2,u_2,c_2,c_3,c_4,c_5)\).
+The bridge apex is \(u_2\) and the core apex is \(u_0\).
+In each cap, omit the centre vertex indexed by the pivot
+modulo three. Both attachment ridges are boundary in
+their respective balls, and all unspecified vertices
+are fresh. The boundary gluings give a PL four-ball.
+
+Use dynamic colours beginning with the first cycle cone
+and then its caps. In each later block process the bridge,
+the cycle core, and then the caps. The pivot is the apex for
+each cap. The minimal red faces are the 25 edges listed
+in the finite certificate. To obtain the vertex labels of
+that certificate, number
+\(P_0,P_1,P_2,u_0,\ldots,u_5,p_2,a_2,\ldots,a_5,q_2,c_2,\ldots,c_5\)
+in order starting at zero. Applying the face-trace rule at
+each attachment gives the stated marks.
+
+The certificate checks twelve successive dominated-mark
+deletions, leaving ten isolated marks and a triangle
+boundary. Its three marks are \(\{a_2,u_2\}\),
+\(\{c_2,q_2\}\), and \(\{u_0,u_2\}\). Their common
+intersection is empty. The first facet of the third block
+is \(\{P_2,a_2,q_2,u_0,u_2\}\), which meets each mark.
+Intersecting with this facet contracts the ambient union
+map on the triangle. The nerve itself retains a circle.
+Combining the ambient red contraction with the dynamic
+blue fences gives a lower two-cover after two subdivisions.
+Every vertex is undominated in at least one of its capped
+blocks. Its incident facets there already intersect in that
+vertex alone, and those facets are retained. Strong collapse
+invariance under subdivision therefore gives category
+exactly two at the claimed depth.
+Lean checks the general constructions and the finite
+nerve incidence certificate. The colour calculation,
+its identification with the certificate, and the PL gluing
+are paper proofs.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
