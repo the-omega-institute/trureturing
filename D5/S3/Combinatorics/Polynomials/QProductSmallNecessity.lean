@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Polynomials/QProductSmallNecessity
    mirror-E: none(waiver:kernel-checked-proof)
-   anchors: [lit/connelly2026qfibonomial]
+   anchors: [mathlib/module/Mathlib.Algebra.Polynomial.BigOperators]
    utility: none
    digest: At most three factors force the divisibility-or-floor bound. -/
 
