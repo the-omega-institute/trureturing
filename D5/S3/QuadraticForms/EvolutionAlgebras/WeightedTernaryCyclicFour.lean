@@ -9,7 +9,6 @@
 import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.FinCases
-import Batteries.Tactic.OpenPrivate
 import OmegaBuild.Commands
 
 /-!
@@ -29,11 +28,8 @@ noncomputable section
 namespace D5.S3.QuadraticForms.EvolutionAlgebras.WeightedTernaryCyclicFour
 
 open scoped BigOperators Matrix
-open PairedDigraphEvolutionAlgebra (Support pairedPerm paired_of_support)
-open private diagonal diagonal_apply diagonal_basis diagonal_mixed Aut from
-  D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
-open private monomial_structure_eq from
-  D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra
+open PairedDigraphEvolutionAlgebra (Support pairedPerm paired_of_support monomial_structure_eq)
+open PairedDigraphRingPoints (diagonal diagonal_apply diagonal_basis diagonal_mixed Aut)
 
 abbrev Index := Bool ⊕ Bool
 abbrev Coordinates (R : Type*) := Index → R
@@ -367,19 +363,18 @@ private theorem matrix_preserves (f : Automorphisms R) :
 
 private theorem constant_product (i : Index) :
     product (fun _ => basis (R := R) i) = products i := by
-  unfold product
-  exact diagonal_basis (m := 3) (by decide) (basis (R := R)) (products (R := R)) i
-
-private theorem mixed_product (t : Fin 3 → Index) (ht : ∃ k l, t k ≠ t l) :
-    product (basis (R := R) ∘ t) = 0 := by
-  unfold product
-  exact diagonal_mixed (m := 3) (basis (R := R)) (products (R := R)) t ht
+  obtain ⟨he₀, he₁, hf₀, hf₁, _⟩ := multiplication_table (R := R)
+  dsimp only at he₀ he₁ hf₀ hf₁
+  rcases i with (i | i) <;> cases i <;> simp only [he₀, he₁, hf₀, hf₁] <;>
+    funext j <;> rcases j with (j | j) <;> cases j <;>
+    simp [products_apply, coeff, sign, Pi.basisFun_apply]
 
 open Classical in
 private theorem ringMonomial (f : Automorphisms R) :
     PermutationDecomposition (matrix f.val) (matrix f.val.symm) :=
   product_preserving_monomial (basis (R := R)) products product (by decide : 2 ≤ 3)
-    _ _ (matrix_inverse f.val) constant_product mixed_product (matrix_preserves f)
+    _ _ (matrix_inverse f.val) constant_product (multiplication_table (R := R)).2.2.2.2
+    (matrix_preserves f)
 
 private def firstAxis : Index := .inl false
 private def secondAxis : Index := .inl true
@@ -423,7 +418,8 @@ private theorem ring_shape (f : Automorphisms R) :
     have hcoeff (i j : Index) :
         a j * coeff i j = a i ^ 3 * coeff (σ.symm i) (σ.symm j) := by
       have hc := projected_structure_coefficients (basis (R := R)) products product
-        (by decide : 2 ≤ 3) A B (matrix_inverse f.val) constant_product mixed_product
+        (by decide : 2 ≤ 3) A B (matrix_inverse f.val) constant_product
+        (multiplication_table (R := R)).2.2.2.2
         (matrix_preserves f) σ (σ.symm j) i
       simp only [basis, Pi.basisFun_equivFun, LinearEquiv.refl_apply,
         σ.apply_symm_apply, products_apply] at hc
