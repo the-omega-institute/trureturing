@@ -55,9 +55,14 @@ class ReportCompilerInputs(Remote):
         self.next_poll = time.monotonic() + 180
         self.unit_count = 0
         self.recheck = {}
+        self.started = bool(snapshot)
 
     def snapshot(self):
         publisher("report")
+        if self.started:
+            self.poll()
+            return {"entries": self.entries, "after": self.after, "gaps": self.gaps, "head": self.head}
+        self.started = True
         started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000000Z")
         page = 1
         while True:

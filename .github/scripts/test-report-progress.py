@@ -141,26 +141,55 @@ class ProgressTest(unittest.TestCase):
         with (patch.object(sys, "argv", args), patch.object(progress, "ROOT", self.root),
               patch.object(progress, "Remote", return_value=self.remote),
               patch.object(progress, "current_compilers", return_value={}),
+              patch.object(progress, "wave_evidence", return_value=(set(), set())),
               patch.dict(progress.os.environ, {"GITHUB_OUTPUT": str(output), "PARENT_RUN": "123", "PARENT_ATTEMPT": "2"})):
             progress.main()
         execution = progress.read(plan_path)
         self.assertEqual(execution["layout"], self.prepare(2))
         self.assertEqual(execution["parent"], {"run": 123, "attempt": 2})
-        self.assertEqual(output.read_text().splitlines(), ['matrix={"include":[{"lane":0},{"lane":1}]}',
-                                                          "has_work=true"])
+        self.assertEqual(execution["lanes"], [])
+        self.assertEqual(output.read_text().splitlines(), ['matrix={"include":[]}', "has_work=false"])
 
-    def test_64_lane_activation_resumes_old_eight_lane_layout_once_per_group(self):
-        groups = {str(n): {"members": {f"D5.M{n}": "key"}} for n in range(200)}
-        ready = set(list(groups)[:23])
-        durable_lanes = progress.assign_groups(groups, set(), 8)
-        lanes = progress.assign_groups(groups, ready, 64)
+    def test_ready_microbatches_leave_incomplete_siblings_and_busy_modules_unassigned(self):
+        names = [f"D5.M{i}" for i in range(1100)]
+        layout = {"groups": {"D5": {"members": dict.fromkeys(names, "key")}}}
+        targets = {n: {"report_inputs": [n]} for n in names}
+        ready = set(names[:3])
+        def assign(available, reusable=(), busy=(), slots=64):
+            return progress.assign_ready_wave(layout, targets, available, set(reusable), {}, set(), slots, set(busy))
+        self.assertEqual(assign(set()), [])
+        self.assertEqual(assign(ready, names[:1], names[1:2]), [{"modules": [names[2]], "owners": []}])
+        lanes = assign(set(names))
         self.assertEqual(len(lanes), 64)
-        self.assertTrue(all(lanes))
-        self.assertEqual(sum(bool(set(lane) & ready) for lane in lanes), 23)
-        progress.check_lanes(groups, lanes)
-        progress.check_lanes(groups, durable_lanes)
-        self.assertLessEqual(max(map(len, lanes)) - min(map(len, lanes)), 1)
-        self.assertEqual(len(progress.assign_groups(dict(list(groups.items())[:3]), set(), 64)), 3)
+        selected = [n for lane in lanes for n in lane["modules"]]
+        self.assertEqual(len(selected), len(set(selected)))
+        self.assertEqual(len(selected), 64 * progress.REPORTS_PER_GROUP)
+        final = assign(set(names), selected)
+        self.assertEqual(set(n for lane in final for n in lane["modules"]), set(names) - set(selected))
+        self.assertEqual(len(assign(set(names), slots=2)), 2)
+
+    def test_physical_migration_combines_exact_report_sources_and_only_complete_groups(self):
+        targets = {n: {"report_inputs": [n]} for n in ("D5.A", "D5.B", "D5.C")}
+        layout = {"groups": {"a": {"members": dict.fromkeys(targets, "key")}}}
+        physical = {"full": {"members": ["D5.A", "D5.B"]}, "blocked": {"members": ["D5.C"]}}
+        def assign(done=(), busy=()):
+            return progress.assign_ready_wave(layout, targets, {"D5.A"}, {"D5.B"}, physical,
+                                              set(done), 64, set(busy))
+        self.assertEqual(assign(), [{"modules": ["D5.A", "D5.B"], "owners": ["full"]}])
+        self.assertEqual(assign(busy=["D5.A"]), [])
+        self.assertEqual(progress.assign_ready_wave(layout, targets, {"D5.A"}, {"D5.A", "D5.B"},
+                                                    physical, {"full"}, 64, set()), [])
+
+    def test_cache_evidence_requires_exact_input_address_version_size_and_protected_ref(self):
+        keys = {f"D5.M{i}": str(i)*64 for i in range(1, 5)}
+        version = hashlib.sha256(b"lean-report-facet-v1/raw-singleton-tar.gz").hexdigest()
+        def row(n, **changes):
+            return dict(dict(key=f"lean-report-facet-v1-{keys[n]}-{'a'*64}-123-{'b'*40}",
+                             version=version, ref="refs/heads/dev", size_in_bytes=123, created_at="2026-01-01T00:00:00Z"), **changes)
+        remote = Mock(spec=progress.Remote)
+        remote.api.return_value = {"actions_caches": [row("D5.M1"), row("D5.M2", size_in_bytes=122),
+                                   row("D5.M3", ref="refs/pull/4/merge"), row("D5.M4", version="old")]}
+        self.assertEqual(progress.cached_report_names(remote, keys), {"D5.M1"})
 
     def test_stale_compiler_input_prevents_release_creation(self):
         self.compiler["targets"]["D5.B"]["key"] = "7" * 64
@@ -197,6 +226,8 @@ class ProgressTest(unittest.TestCase):
                   item("b", allow), item("b", "1" * 64, ref="refs/pull/2/merge"),
                   item("a", "2" * 64, version="wrong")]})):
             snap = reader.snapshot()
+            with patch.object(reader, "api", side_effect=AssertionError("full inventory was repeated")):
+                self.assertEqual(reader.snapshot(), snap)
         self.assertEqual(set(snap["entries"]), {allow})
         lane = checkpoints.ReportCompilerInputs(self.root, snap)
         with (patch.object(checkpoints.time, "monotonic", return_value=lane.next_poll + 1),
@@ -321,6 +352,48 @@ class ProgressTest(unittest.TestCase):
         extract.assert_not_called()
         self.assertEqual((counter.cached_modules, counter.published), (1, 0))
 
+    def test_bounded_worker_handles_terminal_compiler_and_reports_its_own_missing_inputs(self):
+        layout = self.prepare(1)
+        compiler = Mock()
+        compiler.confirmed.return_value = {}
+        compiler.latest.return_value = None
+        self.remote.latest = lambda *_: None
+        owned = {"modules": ["D5.A", "D5.B"], "owners": []}
+        captured = io.StringIO()
+        with (redirect_stdout(captured), patch.dict(progress.os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+              patch("restore_report_progress.restore_actions", return_value={"D5.A"}),
+              patch.object(progress, "compiler_status", return_value="cancelled"),
+              patch.object(progress, "parent_state", return_value="cancelled"),
+              patch.object(progress, "current_compilers", return_value={}) as inventory,
+              patch.object(progress.time, "sleep") as sleep,
+              self.assertRaisesRegex(RuntimeError, "unconfirmed assignments")):
+            progress.work(self.root, layout, self.compiler, 0, 123, 2, self.remote, compiler, lanes=[owned])
+        self.assertIn("independently ready modules (2 reports including D5.A, D5.B)", captured.getvalue())
+        self.assertIn("incomplete wave", captured.getvalue())
+        self.assertIn("D5.B needs 3 missing inputs including D5.A, D5.B, Reg.Claim", captured.getvalue())
+        self.assertIn("confirmed Actions Cache modules 1/2", captured.getvalue())
+        inventory.assert_called_once()
+        sleep.assert_not_called()
+
+    def test_legacy_report_recovery_preserves_the_requested_physical_owner(self):
+        layout = self.prepare(1)
+        compiler = Mock()
+        compiler.confirmed.return_value = {}
+        compiler.latest.return_value = None
+        self.remote.latest = lambda *_: None
+        self.remote.publication_layout = lambda version, name: {"old": True}
+        scope = {"modules": ["D5.A"], "owners": ["D5"]}
+        with (patch.dict(progress.os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+              patch("restore_report_progress.restore_actions", return_value={"D5.A"}),
+              patch("restore_report_progress.matching_groups", return_value=({}, {})),
+              patch.object(progress, "compiler_status", return_value=None),
+              patch.object(progress, "current_compilers", return_value={})):
+            counter = progress.ReportProgress(0, 1, unit="modules")
+            status = progress.run_owner_lane(self.root, layout, self.compiler, scope, (123, 2), self.remote,
+                                             compiler, counter, self.modules, self.targets)
+        self.assertEqual(status, "incomplete wave")
+        self.assertEqual(counter.stage, "wait for physical compiler owner")
+
     def test_backfills_previous_formal_report_before_compiler_is_ready(self):
         from contextlib import nullcontext
         layout = self.prepare(1)
@@ -356,7 +429,7 @@ class ProgressTest(unittest.TestCase):
                                             self.remote, compiler, set())
         restore.assert_not_called()
 
-    def test_retry_with_combined_owner_observes_other_lanes_completed_physical_shard(self):
+    def test_singleton_worker_never_waits_for_overlapping_unassigned_physical_group(self):
         layout = self.prepare(2)
         combined = dict(members=["D5.A", "D5.B"], sha256="a" * 64, key="v1.2.3-D5.tar.gz")
         def observe(plan, remote, *, physical_rows):
@@ -371,13 +444,14 @@ class ProgressTest(unittest.TestCase):
         with (patch.object(progress, "compiler_status", return_value=None),
               patch.object(progress, "current_compilers", side_effect=observe),
               patch("restore_report_progress.verified_reports", side_effect=[set(), {"D5.A", "D5.B"}]) as verify,
-              patch.object(progress, "publish_groups") as publish, patch.object(progress.time, "sleep"),
+              patch.object(progress, "publish_groups") as publish, patch.object(progress.time, "sleep") as sleep,
               patch.object(progress.host, "remaining", return_value=60)):
             result = progress.run_owner_lane(self.root, layout, self.compiler, ["D5.B"], (123, 2), self.remote,
                                              compiler, counter, self.modules, self.targets)
         self.assertEqual(result, "complete")
-        self.assertEqual(verify.call_count, 2)
-        self.assertEqual(counter.recovered, 1)
+        verify.assert_not_called()
+        sleep.assert_not_called()
+        self.assertEqual(counter.recovered, 0)
         publish.assert_not_called()
 
     def test_verified_physical_report_is_adopted_unchanged_by_the_pinned_finalizer(self):

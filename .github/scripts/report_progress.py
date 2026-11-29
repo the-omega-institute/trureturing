@@ -243,35 +243,136 @@ def ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, par
     return layout
 
 
-def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_attempt, *, compiler_remote=None):
+def cached_report_names(remote, keys):
+    # The coordinator keeps its own read-only inventory between waves. New
+    # addresses are newest first; periodically reconcile removals as well.
+    stamp, since, present = getattr(remote, "_report_cache_listing", (0, "", set()))
+    now = time.monotonic()
+    if now - stamp >= 300:
+        since, present = "", set()
+    prefix = "lean-report-facet-v1-"
+    version = hashlib.sha256(b"lean-report-facet-v1/raw-singleton-tar.gz").hexdigest()
+    address = re.compile(prefix + r"([0-9a-f]{64})-[0-9a-f]{64}-([1-9][0-9]*)-[0-9a-f]{40}")
+    page, newest = 1, since
+    while True:
+        path = f"actions/caches?ref=refs%2Fheads%2Fdev&key={prefix}&sort=created_at&direction=desc&per_page=100&page={page}"
+        rows = remote.api(path)["actions_caches"]
+        if page == 1 and rows:
+            newest = rows[0]["created_at"]
+        for row in rows:
+            match = address.fullmatch(row["key"])
+            if (match and row["ref"] == "refs/heads/dev" and row["version"] == version
+                    and row["size_in_bytes"] == int(match[2])):
+                present.add(match[1])
+        if len(rows) < 100 or (since and rows[-1]["created_at"] < since):
+            remote._report_cache_listing = (stamp if since else now, newest, present)
+            return {n for n, key in keys.items() if key in present}
+        page += 1
+
+
+def assign_ready_wave(layout, targets, usable, reusable, physical, published, workers, exclude):
+    """Reserve a complete physical shard once, or pack only ready individual reports."""
+    ready = {n for n, row in targets.items() if "report_inputs" in row and all(d in usable for d in row["report_inputs"])}
+    can_pack = ready | reusable
+    candidates = ready - reusable - exclude
+    lanes = []
+    # A complete physical pack is indivisible even when it exceeds a singleton batch.
+    for group in sorted(physical.keys() - published):
+        names = set(physical[group]["members"])
+        if names.isdisjoint(exclude) and names <= can_pack:
+            lanes.append({"modules": sorted(names), "owners": [group]})
+            candidates.difference_update(names)
+            if len(lanes) == workers:
+                return lanes
+    # Adjacent members of the same compiler owner can share prerequisite restoration.
+    ordered = (n for group in sorted(layout["groups"])
+               for n in sorted(layout["groups"][group]["members"].keys() & candidates))
+    for batch in batched(ordered, REPORTS_PER_GROUP):
+        lanes.append({"modules": list(batch), "owners": []})
+        if len(lanes) == workers:
+            break
+    return lanes
+
+
+def wave_evidence(layout, targets, physical, remote, compiler_remote):
+    from restore_report_progress import matching_groups, report_candidates
+    keys = report_keys(targets)
+    reusable = cached_report_names(remote, keys)
+    source = layout["source"]
+    marker = remote.current() or compiler_remote.current()
+    identity = (source, layout["mathlib"], marker)
+    if getattr(remote, "_report_base_identity", None) != identity:
+        index, index_remote = published_report_index(layout["mathlib"], remote, compiler_remote)
+        base_names = set()
+        if index:
+            matches = {n: index["targets"][n]["shard"] for n in keys.keys() & index["targets"].keys()
+                       if "report_inputs" in index["targets"][n] and keys[n] == index["targets"][n]["key"]}
+            confirmed = index_remote.confirmed({g: index["shards"][g] for g in set(matches.values())})
+            base_names.update(n for n, g in matches.items() if g in confirmed)
+        remote._report_base_names = base_names
+        remote._report_base_identity = identity
+    reusable.update(remote._report_base_names)
+    version = remote.version(source)
+    legacy = remote.publication_layout(version, LAYOUT)
+    old, _ = matching_groups(legacy, source, layout["mathlib"], set(keys), targets) if legacy else ({}, {})
+    # Legacy names commit to their input fingerprints. A physical filename can be
+    # reused after a compiler retry, so check its embedded fingerprint as well.
+    rows = {**old, **physical}
+    plan = dict(kind="report", version=version, source_only=True, shards=rows)
+    hits = report_candidates(remote, plan) if rows else {}
+    published = set()
+    headers = getattr(remote, "_report_headers", set())
+    for group, row in hits.items():
+        identity = (row["version"], row["asset"], row["sha256"], row["bytes"], row["fingerprint"])
+        if identity not in headers:
+            # Immutable bytes can be reused after one header check at this source.
+            _, catalog = remote.catalog(row["version"])
+            asset = dict(catalog[row["asset"]], label=None)
+            try:
+                if not remote.matches_checkpoint(row["version"], asset, row["fingerprint"]):
+                    continue
+            except REPORT_READ_ERRORS as error:
+                print(f"Report header for {group} unavailable: {error}", flush=True)
+                continue
+            headers.add(identity)
+        if group in physical:
+            published.add(group)
+        reusable.update(row["members"])
+    remote._report_headers = headers
+    return reusable, published
+
+
+def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_attempt, *, compiler_remote=None,
+            exclude=(), inventory=None):
     publisher("report")
     if any(type(value) is not int or value < 1 for value in (parent_run, parent_attempt)):
         raise ValueError("invalid compiler run or attempt")
     if not 1 <= workers <= 256:
         raise ValueError("worker count must be within the Actions matrix limit")
-    _, targets = check_inputs(root, source, compiler_plan)
+    workers = min(workers, 64)
+    _, targets = check_inputs(root, source, compiler_plan, inventory=inventory)
     layout = ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, parent_attempt)
-    if compiler_remote is not None:
-        checkpoint = {}
-        if isinstance(compiler_remote, ReportCompilerInputs) and compiler_plan.get("compiler_dag", {}).get("coherent"):
-            checkpoint = compiler_remote.snapshot()
-        available = warm_compilers(compiler_plan, compiler_remote)
-        available.update(current_compilers(dict(compiler_plan, source_only=True), compiler_remote))
-        graph = {n: t["deps"] for n, t in targets.items()}
-        usable = set()
-        for name in TopologicalSorter(graph).static_order():
-            if name in available and all(dep in usable for dep in graph[name]):
-                usable.add(name)
-        ready = {g for g, row in layout["groups"].items()
-                 if all(dep in usable for n in row["members"] for dep in targets[n]["report_inputs"])}
-        lanes = assign_groups(layout["groups"], ready, workers)
-        print(f'Assigned {len(layout["groups"])} report groups to {len(lanes)} lanes; '
-              f'{len(ready)} have all compiler inputs available.', flush=True)
-        # Only the attempt's digest-checked Actions artifact carries this plan.
-        # The Release layout and its independently recoverable groups stay immutable.
-        return dict(layout=layout, lanes=lanes, compiler_origins=compiler_remote.assembly_origins, unit_inventory=checkpoint,
-                    parent={"run": parent_run, "attempt": parent_attempt})
-    return layout
+    if compiler_remote is None:
+        return layout
+    checkpoint = {}
+    if isinstance(compiler_remote, ReportCompilerInputs) and compiler_plan.get("compiler_dag", {}).get("coherent"):
+        checkpoint = compiler_remote.snapshot()
+    physical = compiler_remote.confirmed(matching(compiler_plan, compiler_plan["inherited"]))
+    available = warm_compilers(compiler_plan, compiler_remote)
+    available.update(current_compilers(dict(compiler_plan, source_only=True), compiler_remote, physical_rows=physical))
+    graph = {n: row["deps"] for n, row in targets.items()}
+    usable = set()
+    for name in TopologicalSorter(graph).static_order():
+        if name in available and all(dep in usable for dep in graph[name]):
+            usable.add(name)
+    paired = paired_rows(compiler_plan, targets, physical, report_keys(targets).keys(), available)
+    reusable, published = wave_evidence(layout, targets, paired, remote, compiler_remote)
+    lanes = assign_ready_wave(layout, targets, usable, reusable, paired, published, workers, set(exclude))
+    print(f'Assigned {sum(len(lane["modules"]) for lane in lanes)} ready report modules to {len(lanes)} workers; '
+          f'{len(reusable)} current reports reusable, {len(published)} physical shards already uploaded.', flush=True)
+    return dict(wave=1, layout=layout, lanes=lanes, compiler_origins=compiler_remote.assembly_origins, unit_inventory=checkpoint,
+                parent={"run": parent_run, "attempt": parent_attempt})
+
 
 
 def partial_plan(layout, version, group_names):
@@ -910,16 +1011,35 @@ class ReportProgress:
 def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, *, lanes=None):
     publisher("report")
     lanes = layout["lanes"] if lanes is None else lanes
-    check_lanes(layout["groups"], lanes)
     if not 0 <= lane < len(lanes):
         raise ValueError("worker lane is outside the report progress plan")
     canonical = layout.get("layout_kind") == "compiler-owners"
-    total = sum(len(layout["groups"][g]["members"]) for g in lanes[lane]) if canonical else len(lanes[lane])
-    owned = {n for group in lanes[lane] for n in layout["groups"][group]["members"]}
+    if isinstance(lanes[lane], dict):
+        if not canonical or len(lanes) > 64:
+            raise ValueError("invalid report wave layout")
+        known = {n for group in layout["groups"].values() for n in group["members"]}
+        assigned, owners = set(), set()
+        for scope in lanes:
+            names, packs = scope["modules"], scope["owners"]
+            if (not names or not set(names) <= known or assigned.intersection(names) or owners.intersection(packs)
+                    or len(set(names)) != len(names) or len(set(packs)) != len(packs)):
+                raise ValueError("invalid or overlapping report wave assignment")
+            assigned.update(names)
+            owners.update(packs)
+        owned = set(lanes[lane]["modules"])
+        total = len(owned)
+        packs = lanes[lane]["owners"]
+        batch_label = f"physical owner {packs[0]}" if packs else "independently ready modules"
+        sample = owned
+    else:
+        check_lanes(layout["groups"], lanes)
+        owned = {n for g in lanes[lane] for n in layout["groups"][g]["members"]}
+        total = len(owned) if canonical else len(lanes[lane])
+        first_group = next(iter(lanes[lane]), None)
+        batch_label = f"assigned lane {lane}, first group {first_group or 'empty'}"
+        sample = layout["groups"][first_group]["members"] if first_group else ()
     progress = ReportProgress(lane, total, unit="modules" if canonical else "groups", owned=owned)
-    first_group = next(iter(lanes[lane]), None)
-    progress.assign(f"assigned lane {lane}, first group {first_group or 'empty'}",
-                    layout["groups"][first_group]["members"] if first_group else ())
+    progress.assign(batch_label, sample)
     progress.activity("validate pinned checkout and report plan")
     token = ACTIVE_PROGRESS.set(progress)
     heartbeat = threading.Thread(target=progress.heartbeat, daemon=True)
@@ -932,6 +1052,8 @@ def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, 
         heartbeat.join()
         ACTIVE_PROGRESS.reset(token)
         progress.emit(phase, final=True)
+    if phase == "incomplete wave":
+        raise RuntimeError("report wave still has unconfirmed assignments")
 
 
 def cache_local_reports(root, modules, targets, names, plan, cache):
@@ -944,32 +1066,39 @@ def cache_local_reports(root, modules, targets, names, plan, cache):
         return cache(names[0], path, descriptor, names)
 
 
+def published_report_index(mathlib, reports, compiler):
+    index = reports.latest()
+    remote = reports
+    if index is None:
+        index = compiler.latest()
+        if index and index.get("combined_report_version"):
+            index = compiler.published(index["combined_report_version"])
+        if not index or index.get("kind") is not None:
+            return None, compiler
+        remote = compiler
+    if index["mathlib"] != mathlib:
+        return None, remote
+    if remote is reports:
+        parent = compiler.published(index["compiler_version"])
+        if not parent:
+            raise ValueError("published report lacks its paired compiler index")
+        validate_report_pair(index, parent)
+    return index, remote
+
+
 def seed_published_reports(root, mathlib, modules, targets, missing, reports, compiler, seeded):
     """Recover current inputs from the promoted index while compiler owners are still pending."""
     if not missing:
         return
     try:
-        index = reports.latest()
-        remote = reports
+        index, remote = published_report_index(mathlib, reports, compiler)
         if index is None:
-            index = compiler.latest()
-            if index and index.get("combined_report_version"):
-                index = compiler.published(index["combined_report_version"])
-            if not index or index.get("kind") is not None:
-                return
-            remote = compiler
-        if index["mathlib"] != mathlib:
             return
         groups = defaultdict(set)
         for name in missing & index["targets"].keys():
             row = index["targets"][name]
             if "report_inputs" in row and targets[name]["key"] == row["key"]:
                 groups[row["shard"]].add(name)
-        if groups and remote is reports:
-            parent = compiler.published(index["compiler_version"])
-            if not parent:
-                raise ValueError("published report lacks its paired compiler index")
-            validate_report_pair(index, parent)
     except REPORT_READ_ERRORS as error:
         print(f"Previous report index unavailable: {error}", file=sys.stderr, flush=True)
         return
@@ -1044,14 +1173,25 @@ def cache_ready_modules(root, modules, targets, compiler_remote, plan, available
 def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler_remote, progress, modules, targets):
     from restore_report_progress import matching_groups, restore_actions, verified_reports
 
-    owned = {n for group in groups for n in layout["groups"][group]["members"]}
-    remaining = set(owned)
+    explicit = isinstance(groups, dict)
+    owned = set(groups["modules"]) if explicit else {n for g in groups for n in layout["groups"][g]["members"]}
+    terminal = compiler_status(compiler_remote, compiler_plan, *parent)
+    if terminal in ("success", "published"):
+        return "handoff to final publication"
     graph = {n: row["deps"] for n, row in targets.items()}
-    progress.activity("read compiler inventory", "checking warm and inherited compiler inputs")
-    warm = warm_compilers(compiler_plan, compiler_remote)
-    inherited = compiler_remote.confirmed(matching(compiler_plan, compiler_plan["inherited"]))
+    progress.activity("read compiler inventory", "checking warm, physical and unit receipts")
+    physical = compiler_remote.confirmed(matching(compiler_plan, compiler_plan["inherited"]))
+    available = warm_compilers(compiler_plan, compiler_remote)
+    available.update(current_compilers(dict(compiler_plan, source_only=True), compiler_remote, physical_rows=physical))
+    if terminal and parent_state(compiler_remote, *parent) != terminal:
+        raise ValueError("compiler attempt changed during the final report inventory")
+    rows = paired_rows(compiler_plan, targets, physical, owned, available)
+    selected = set(groups["owners"]) if explicit else {g for g, r in rows.items() if min(r["members"]) in owned}
+    # A later compiler receipt can change the partition. Only the coordinator
+    # can assign the replacement pack and its complete current membership.
+    rows = {g: r for g, r in rows.items() if g in selected and set(r["members"]) <= owned}
     version = remote.version(layout["source"])
-    plan = dict(kind="report", version=version, source=layout["source"], mathlib=layout["mathlib"], source_only=True)
+    plan = dict(kind="report", version=version, mathlib=layout["mathlib"], source_only=True, shards=rows)
     legacy = remote.publication_layout(version, LAYOUT)
     seeded, confirmed = set(), set()
     if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
@@ -1064,122 +1204,80 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
             print(f"Existing module Actions Cache unavailable: {error}", file=sys.stderr, flush=True)
     progress.activity("recover published reports", "checking existing Release reports")
     if legacy:
-        old_rows, selected = matching_groups(legacy, layout["source"], layout["mathlib"], owned - seeded, targets)
+        old_rows, legacy_members = matching_groups(legacy, layout["source"], layout["mathlib"], owned - seeded, targets)
         if old_rows:
-            legacy_hits = verified_reports(root, remote, dict(plan, shards=old_rows), modules, selected, root / PROJECT_BUILD)
+            legacy_hits = verified_reports(root, remote, dict(plan, shards=old_rows), modules, legacy_members, root / PROJECT_BUILD)
             seeded.update(legacy_hits)
     base = seed_published_reports(root, layout["mathlib"], modules, targets, owned - seeded, remote, compiler_remote, seeded)
     progress.observe("release", seeded - confirmed)
-    installed, checked, blocked = {}, set(), {}
-    cached, cache_misses, retry_after = {}, {}, {}
+    members = {g: set(row["members"]) for g, row in rows.items()}
+    if members:
+        progress.activity("verify physical report shards", f"{len(members)} owners including {min(members)}")
+    with report_cache_batch(plan, targets) as cache:
+        def cache_verified(group, archive, row, names):
+            confirmed.update(cache(group, archive, row, names))
+        recovered = (verified_reports(root, remote, plan, modules, members,
+                                      verified_shard=cache_verified if cache else None) if members else set())
+        progress.observe("release", recovered)
+        progress.recover(len(recovered))
+        installed, previous, unavailable, retry = {}, {}, {}, {}
+        scopes = {n: import_closure(graph, targets[n]["report_inputs"]) for n in owned}
+        if cache:
+            for batch in batched(sorted(seeded - confirmed - recovered), REPORTS_PER_BUILD):
+                progress.assign("recovered reports", batch)
+                confirmed.update(cache_local_reports(root, modules, targets, batch, plan, cache))
+            # Physical groups may be larger than an extraction batch. Iterate
+            # over the finite assignment just once, including any surviving siblings.
+            for batch in batched(sorted(owned - seeded - recovered), REPORTS_PER_BUILD):
+                cache_ready_modules(root, modules, targets, compiler_remote, plan, available, installed,
+                                    {n: scopes[n] for n in batch}, previous, unavailable, cache, confirmed, retry)
+    produced = seeded | previous.keys()
     progress.cached(len(confirmed))
-    module_scopes = {n: import_closure(graph, targets[n]["report_inputs"]) for n in owned}
-    first = True
-    while remaining:
-        terminal = compiler_status(compiler_remote, compiler_plan, *parent)
-        if terminal in ("success", "published"):
-            return "handoff to final publication"
-        progress.activity("read compiler inventory", "checking pinned physical and unit receipts")
-        physical = dict(inherited)
-        current = current_compilers(dict(compiler_plan, source_only=True), compiler_remote, physical_rows=physical)
-        available = {**warm, **current}
-        if terminal and parent_state(compiler_remote, *parent) != terminal:
-            raise ValueError("compiler attempt changed during the final report inventory")
-        rows = paired_rows(compiler_plan, targets, physical, owned, available)
-        plan["shards"] = rows
-        candidates = {g: set(row["members"]) for g, row in rows.items() if remaining.intersection(row["members"])}
-        unchecked = {g: names for g, names in candidates.items() if (g, rows[g]["fingerprint"]) not in checked}
-        if unchecked:
-            progress.activity("verify physical report shards", f"{len(unchecked)} owners including {min(unchecked)}")
-            scoped = dict(plan, shards={g: rows[g] for g in unchecked})
-            with report_cache_batch(plan, targets) as cache:
-                def cache_verified(group, archive, row, names):
-                    confirmed.update(cache(group, archive, row, names))
-                hits = verified_reports(root, remote, scoped, modules, unchecked,
-                                        verified_shard=cache_verified if cache else None)
-            progress.cached(len(confirmed & owned))
-            progress.observe("release", hits)
-            progress.recover(len(remaining & hits))
-            remaining.difference_update(hits)
-            # Other lanes may commit a shared physical owner after this inventory.
-            # Only the lane assigned the first member owns the write.
-            checked.update((g, rows[g]["fingerprint"]) for g, names in unchecked.items() if min(names) in owned)
-        if not remaining:
-            progress.inventory(ready=0)
-            return "complete"
-        if isinstance(compiler_remote, ReportCompilerInputs):
-            with progress.lock:
-                progress.unit_inputs = compiler_remote.unit_count
-                progress.ready_modules = sum(module_scopes[n] <= available.keys() for n in remaining - confirmed)
-        cache_pending = False
-        with report_cache_batch(plan, targets) as cache:
-            if cache:
-                for batch in batched(sorted(n for n in seeded - confirmed if time.monotonic() >= retry_after.get(n, 0)),
-                                     REPORTS_PER_BUILD):
-                    progress.assign("recovered reports", batch)
-                    saved = cache_local_reports(root, modules, targets, batch, plan, cache)
-                    confirmed.update(saved)
-                    retry_after.update(dict.fromkeys(set(batch) - saved, time.monotonic() + POLL_SECONDS))
-                active_scopes = {n: module_scopes[n] for n in remaining - seeded}
-                while True:
-                    cache_pending = cache_ready_modules(root, modules, targets, compiler_remote, plan, available,
-                                                        installed, active_scopes, cached, cache_misses, cache,
-                                                        confirmed, retry_after)
-                    if not terminal or not cache_pending:
-                        break
-        scopes = {g: set().union(*(module_scopes.get(n) or import_closure(graph, targets[n]["report_inputs"])
-                                   for n in names - seeded))
-                  for g, names in candidates.items() if min(names) in owned and remaining.intersection(names)}
-        ready = [g for g, scope in scopes.items() if scope <= available.keys()
-                 and blocked.get(g) != tuple(available[n]["sha256"] for n in sorted(scope))]
-        progress.cached(len(confirmed & owned))
-        progress.inventory(ready=sum(len(candidates[g] & remaining) for g in ready))
+    ready_members = {n for names in members.values() if (names - produced).isdisjoint(unavailable)
+                     and all(scopes[m] <= available.keys() for m in names - produced) for n in names}
+    progress.inventory(ready=len(ready_members - recovered))
+    if isinstance(compiler_remote, ReportCompilerInputs):
+        with progress.lock:
+            progress.ready_modules = sum(scopes[n] <= available.keys() for n in owned - confirmed - recovered)
+            progress.unit_inputs = compiler_remote.unit_count
+    progress.emit()
+    for group, names in members.items():
+        if names <= recovered:
+            continue
+        progress.assign(f"physical owner {group}", names)
+        missing = names - produced
+        needed = set().union(*(scopes[n] for n in missing))
+        if not needed <= available.keys() or missing.intersection(unavailable):
+            continue
+        try:
+            install_compilers(root, modules, targets, compiler_remote, available, needed, installed)
+            publish_groups(root, modules, targets, remote, plan, [group],
+                           {n: targets[n]["report_inputs"] for n in names}, base,
+                           ready_reports=names & produced, cache_confirmed=confirmed)
+        except (CompilerCacheMiss, PrebuiltMiss) as error:
+            print(f"Report pack {group} deferred until a new inventory: {error}", flush=True)
+            continue
+        progress.activity("verify physical report readback", group)
+        hits = verified_reports(root, remote, dict(plan, shards={group: rows[group]}), modules, {group: names})
+        if hits != names:
+            raise ValueError("canonical report readback differs from the verified physical group: " + group)
+        progress.settled(conflict=False, count=len(names - recovered))
+        recovered.update(hits)
+        progress.cached(len(confirmed))
         progress.emit()
-        until = time.monotonic() + POLL_SECONDS
-        for group in ready:
-            names = candidates[group]
-            progress.assign(f"physical owner {group}", names)
-            if not scopes[group] <= available.keys():
-                continue
-            try:
-                install_compilers(root, modules, targets, compiler_remote, available, scopes[group], installed)
-            except CompilerCacheMiss as error:
-                for name in list(available):
-                    if available[name].get("cache_id") == error.args[0]:
-                        del available[name]
-                continue
-            ready_reports = {n for n in names if n in cached and n in module_scopes
-                             and cached[n] == tuple(available[d]["sha256"] for d in sorted(module_scopes[n]))}
-            ready_reports.update(names & seeded)
-            try:
-                publish_groups(root, modules, targets, remote, plan, [group],
-                               {n: targets[n]["report_inputs"] for n in names}, base, ready_reports=ready_reports,
-                               cache_confirmed=confirmed)
-            except PrebuiltMiss:
-                blocked[group] = tuple(available[n]["sha256"] for n in sorted(scopes[group]))
-                continue
-            progress.activity("verify physical report readback", group)
-            hits = verified_reports(root, remote, dict(plan, shards={group: rows[group]}), modules, {group: names})
-            if hits != names:
-                raise ValueError("canonical report readback differs from the verified physical group: " + group)
-            progress.cached(len(confirmed & owned))
-            progress.settled(conflict=False, count=len(remaining & names))
-            remaining.difference_update(names)
-            progress.emit("first batch" if first else "progress", force=first)
-            first = False
-            if not terminal and time.monotonic() >= until:
-                break
-        if remaining and not ready and not cache_pending:
-            due = (remaining & retry_after.keys()) - confirmed
-            if due:
-                progress.activity("wait for module cache retry", f"{len(due)} reports including {min(due)}")
-            else:
-                progress.waiting(remaining, module_scopes, available, cache_misses, seeded | cached.keys())
-        if terminal:
-            return f"compiler {terminal}"
-        if remaining and not ready and not cache_pending:
-            delay = max(POLL_SECONDS, remote.lanes * 3) + (remote.lane or 0) % 17
-            time.sleep(min(delay, host.remaining(compiler_remote.deadline)))
+    outstanding = owned - recovered - confirmed
+    missing_groups = {g for g in selected if g not in members or not members[g] <= recovered}
+    if outstanding:
+        if pending_upload := outstanding.intersection(retry):
+            progress.activity("wait for module cache retry", f"{len(pending_upload)} reports including {min(pending_upload)}")
+        else:
+            progress.waiting(outstanding, scopes, available, unavailable, seeded | previous.keys())
+    elif missing_groups:
+        progress.activity("wait for physical compiler owner", min(missing_groups))
+    if explicit and (outstanding or missing_groups):
+        return "incomplete wave"
+    if terminal:
+        return f"compiler {terminal}"
     return "complete"
 
 
@@ -1285,6 +1383,7 @@ def main():
     planning.add_argument("--source", required=True)
     planning.add_argument("--workers", type=int, required=True)
     planning.add_argument("--output", type=Path, required=True)
+    planning.add_argument("--exclude-modules", type=Path, help="JSON list of module names currently in flight")
     worker = commands.add_parser("work")
     worker.add_argument("--plan", type=Path, required=True)
     worker.add_argument("--lane", type=int, required=True)
@@ -1310,7 +1409,8 @@ def main():
     compiler_plan = read(args.compiler_plan)
     if args.command == "prepare":
         layout = prepare(ROOT, args.source, compiler_plan, args.workers, Remote(ROOT, kind="report"),
-                         int(os.environ["PARENT_RUN"]), int(os.environ["PARENT_ATTEMPT"]), compiler_remote=ReportCompilerInputs(ROOT))
+                         int(os.environ["PARENT_RUN"]), int(os.environ["PARENT_ATTEMPT"]), compiler_remote=ReportCompilerInputs(ROOT),
+                         exclude=read(args.exclude_modules) if args.exclude_modules else ())
         write(args.output, layout)
         if output := os.environ.get("GITHUB_OUTPUT"):
             matrix = {"include": [{"lane": lane} for lane in range(len(layout["lanes"]))]}
