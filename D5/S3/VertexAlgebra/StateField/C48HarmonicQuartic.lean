@@ -7,6 +7,7 @@
    digest: The even Gram projector gives the covariance of the cubic quartic flattening. -/
 
 import D5.S3.VertexAlgebra.StateField.C48CasimirTrace
+import D5.S3.VertexAlgebra.StateField.C48EvenPrimaryTrace
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-! Partial traces of the weight-four Gram projector over the complex symmetric
@@ -416,12 +417,13 @@ section VOA
 open LatticeActualVertexAlgebra (StateFieldVertexAlgebra)
 open GradeThreeTraceReduction (Grading)
 open C48LowerPairTrace (LowerGrades)
-open C48PrimaryGradeThree (VirasoroRelations primary)
+open C48PrimaryGradeThree (VirasoroRelations primary mem_primary_iff splitOfRange)
 open C48MixedPrimaryOPE (LocalOPE ModePairings WardContractions wedge wedge_ext W W_wedge_apply
   W_injective exteriorAdjoint mixedOperator weightFiveGram mode_factorizations
   operator_factorizations commutator_wedge)
 open C48CasimirTrace (casimir evenGramResidual evenGramResidual_symmetric
-  evenGramResidual_pair_trace)
+  evenGramResidual_pair_trace even_primary_mode_pair)
+open C48EvenPrimaryTrace (compressedMode trace_compressed_weightFour_pair)
 open BorcherdsPermutations (modesOfStateField)
 open LinearMap (BilinForm)
 
@@ -541,6 +543,65 @@ def evenGramMatrix (form : BilinForm ℂ V) (ope : LocalOPE (Q := Q) F s B D)
     (b : Module.Basis ι ℂ P) : TensorMat :=
   quarticMatrix fun i j k l =>
     form (ope.iQ (ope.C (b i) (b j))) (ope.iQ (ope.C (b k) (b l)))
+
+set_option maxHeartbeats 800000 in
+-- Comparing the two matrix contractions unfolds the graded mode block and its coordinates.
+/-- The compressed weight-four trace pairing makes the actual even Gram
+a scaled projector on the ordered tensor basis. -/
+theorem evenGramMatrix_sq_of_mode_trace [FiniteDimensional ℂ P]
+    (ope : LocalOPE (Q := Q) F s B D) (b : Module.Basis ι ℂ P)
+    (orth : ∀ i j, s (b i) (b j) = (1 : Mat) i j)
+    (grades : LowerGrades G ω form)
+    (e : (P × ℂ) ≃ₗ[ℂ] G.grade 3)
+    (coords : ∀ z : P × ℂ, (e z : V) = ope.iP z.1 + z.2 • μ (-2) ω F.vacuum)
+    (projection : ∀ v a, s (ope.π v) a = form v (ope.iP a))
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (m : ℤ) (v w : V), form (μ (1 - m) ω v) w = form v (μ (m + 1) ω w))
+    (highestP : ∀ a m, 0 < m → μ (m + 1) ω (ope.iP a) = 0)
+    (highestQ : ∀ c m, 0 < m → μ (m + 1) ω (ope.iQ c) = 0)
+    (adjP : ∀ (a : P) (m : ℤ) (v w : V),
+      form (μ m (ope.iP a) v) w = -form v (μ (4 - m) (ope.iP a) w))
+    (evenSymm : ∀ a b, ope.C a b = ope.C b a)
+    (gradeFour : ∀ c, ope.iQ c ∈ G.grade 4)
+    (tracePair : ∀ c d,
+      LinearMap.trace ℂ P ((compressedMode G e (gradeFour c)).comp
+        (compressedMode G e (gradeFour d))) = 1593 * form (ope.iQ c) (ope.iQ d)) :
+    evenGramMatrix form ope b * evenGramMatrix form ope b = (1593 : ℂ) • evenGramMatrix form ope b := by
+  let Z (c : Q) := compressedMode G e (gradeFour c)
+  let M (c : Q) := LinearMap.toMatrix b b (Z c)
+  have projected (z : P × ℂ) : ope.π (e z : V) = z.1 := by
+    rw [coords, map_add, map_smul, ope.project_primary, ← conformal,
+      ope.project_vacuum, smul_zero, add_zero]
+  have mode (c : Q) (p : P) : Z c p = ope.π (μ 3 (ope.iQ c) (ope.iP p)) := by
+    let x := G.modeBlock (gradeFour c) 3 3 (e (p, 0))
+    change (e.symm x).1 = _
+    rw [← projected (e.symm x), e.apply_symm_apply]
+    change ope.π (μ 3 (ope.iQ c) (e (p, 0) : V)) = _
+    rw [coords (p, 0), zero_smul, add_zero]
+  have coord (x : P) (i : ι) : b.repr x i = s x (b i) := by
+    calc
+      b.repr x i = ∑ j, b.repr x j * (1 : Mat) j i := by
+        simp [Matrix.one_apply, mul_ite]
+      _ = s (∑ j, b.repr x j • b j) (b i) := by
+        simp only [BilinForm.sum_left, s.map_smul₂, smul_eq_mul, orth]
+      _ = s x (b i) := by rw [b.sum_repr]
+  have entry (c : Q) (u v : ι) :
+      M c u v = -form (ope.iQ c) (ope.iQ (ope.C (b v) (b u))) := by
+    dsimp only [M]
+    rw [LinearMap.toMatrix_apply, coord, mode, projection]
+    exact even_primary_mode_pair ope conformal translate virAdj highestQ adjP grades highestP c _ _
+  ext p q
+  let c := ope.C (b p.1) (b p.2)
+  let d := ope.C (b q.1) (b q.2)
+  rw [Matrix.mul_apply]
+  change (∑ uv : ι × ι, form (ope.iQ c) (ope.iQ (ope.C (b uv.1) (b uv.2))) *
+    form (ope.iQ (ope.C (b uv.1) (b uv.2))) (ope.iQ d)) = 1593 * form (ope.iQ c) (ope.iQ d)
+  rw [← tracePair c d, LinearMap.trace_eq_matrix_trace ℂ b, LinearMap.toMatrix_comp b b b]
+  change _ = Matrix.trace (M c * M d)
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
+  rw [entry c, entry d, evenSymm (b v) (b u), neg_mul_neg,
+    grades.symmetric.eq (ope.iQ (ope.C (b u) (b v))) (ope.iQ d)]
 
 /-- Remove the metric-generated trace part of the actual c=48 even residual. -/
 def harmonicQuartic (form : BilinForm ℂ V) (ope : LocalOPE (Q := Q) F s B D)
@@ -693,13 +754,90 @@ theorem harmonicQuartic_covariance [FiniteDimensional ℂ P]
   change φ i a c d * φ j a c d = φ i a c d * φ c d j a
   rw [pair j a c d]
 
+open UpperHalfPlane
+open C48VacuumWard (weight words word vacuumWord)
+open scoped MatrixGroups
+
+set_option maxHeartbeats 800000 in
+-- Applying the Ward trace theorem elaborates the dependent grade restrictions.
+/-- The harmonic covariance follows from the ordinary Ward trace design at
+weights five through eight, together with the mixed-channel Ward identities. -/
+theorem harmonicQuartic_covariance_of_ward [FiniteDimensional ℂ P]
+    (ope : LocalOPE (Q := Q) F s B D)
+    (b : Module.Basis ι ℂ P) (hn : s.Nondegenerate) (symm : s.IsSymm)
+    (orth : ∀ i j, s (b i) (b j) = (1 : Mat) i j) (dim : Fintype.card ι = 42987519)
+    (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (primaryRange : LinearMap.range ope.iP = (primary G ω form).map (G.grade 3).subtype)
+    (pairing : ∀ a b, form (ope.iP a) (ope.iP b) = s a b)
+    (projection : ∀ v a, s (ope.π v) a = form v (ope.iP a))
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (m : ℤ) (v w : V), form (μ (1 - m) ω v) w = form v (μ (m + 1) ω w))
+    (highestQ : ∀ c m, 0 < m → μ (m + 1) ω (ope.iQ c) = 0)
+    (adjP : ∀ (a : P) (m : ℤ) (v w : V),
+      form (μ m (ope.iP a) v) w = -form v (μ (4 - m) (ope.iP a) w))
+    (evenSymm : ∀ a b, ope.C a b = ope.C b a)
+    (vacuumCasimir : casimir F 4 ope.iP b hn ∈
+      C48VacuumWard.descendantLevel F ω F.vacuum 4)
+    (tracePair : ∀ x y : P,
+      LinearMap.trace ℂ P ((ope.primaryAction x).comp (ope.primaryAction y)) =
+        (-104725 / 4 : ℂ) * s y x)
+    {t : BilinForm ℂ R} (modePairings : ModePairings ope t) (ward : WardContractions B D hn t)
+    (gradeFour : ∀ c, ope.iQ c ∈ G.grade 4)
+    (weightFour : ∀ c, μ 1 ω (ope.iQ c) = (4 : ℂ) • ope.iQ c)
+    (evenAdj : ∀ (c : Q) (m : ℤ) (v w : V),
+      form (μ m (ope.iQ c) v) w = form v (μ (2 * 4 - 2 - m) (ope.iQ c) w))
+    (f : ModularForm 𝒮ℒ 24)
+    (character : qExpansion 1 f =
+      (qExpansion 1 ModularForm.discriminant).divXPowOrder ^ 2 * C48Character.gradeSeries G)
+    (π : V →ₗ[ℂ] V) (fix : π F.vacuum = F.vacuum)
+    (map_grade : ∀ {d : ℤ} {v : V}, v ∈ G.grade d → π v ∈ G.grade d)
+    (intertwine : ∀ m > (0 : ℤ), ∀ v, μ (m + 1) ω (π v) = π (μ (m + 1) ω v))
+    (traceDesign : ∀ (block : Fin 7), 1 ≤ block.val ∧ block.val ≤ 4 →
+      ∀ {v : V} (hv : v ∈ G.grade (weight block)),
+        LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) =
+          LinearMap.trace ℂ (G.grade 3) (G.modeBlock (map_grade hv) 3 3))
+    (project : ∀ (block : Fin 7), 1 ≤ block.val ∧ block.val ≤ 4 →
+      ∀ {v : V}, v ∈ G.grade (weight block) →
+        ∃ α : Fin (words block).length → ℂ,
+          π v = ∑ q, α q • vacuumWord F ω (word block q))
+    (i j : ι) :
+    (∑ a, ∑ c, ∑ d, harmonicQuartic form ope b i a c d *
+      harmonicQuartic form ope b j a c d) =
+      (174636999688671875 / 85975042 : ℂ) * (1 : Mat) i j := by
+  have injective : Function.Injective ope.iP :=
+    (show Function.LeftInverse ope.π ope.iP from ope.project_primary).injective
+  obtain ⟨e, coords⟩ := splitOfRange vir grades ope.iP injective primaryRange
+  have highestP (a : P) (m : ℤ) (hm : 0 < m) : μ (m + 1) ω (ope.iP a) = 0 := by
+    obtain ⟨x, hx, hval⟩ := Submodule.mem_map.mp
+      (primaryRange ▸ LinearMap.mem_range_self ope.iP a)
+    rw [← hval]
+    exact (mem_primary_iff vir grades gradeOne x).mp hx m hm
+  have weightThree (a : P) : μ 1 ω (ope.iP a) = (3 : ℂ) • ope.iP a :=
+    conformal ▸ ope.conformal_weight a
+  have traceEven (c d : Q) :
+      LinearMap.trace ℂ P ((compressedMode G e (gradeFour c)).comp
+        (compressedMode G e (gradeFour d))) = 1593 * form (ope.iQ c) (ope.iQ d) :=
+    trace_compressed_weightFour_pair G (gradeFour c) (gradeFour d) gradeOne grades
+      ope.iP e coords f character vir translate ope.translation_mode highestP weightThree virAdj
+      (weightFour c) (weightFour d) (highestQ c) (highestQ d) (evenAdj c) (evenAdj d 3)
+      π fix map_grade intertwine traceDesign project
+  have projector := evenGramMatrix_sq_of_mode_trace ope b orth grades e coords projection
+    conformal translate virAdj highestP highestQ adjP evenSymm gradeFour traceEven
+  exact harmonicQuartic_covariance ope b hn symm orth dim vir grades gradeOne primaryRange
+    pairing projection conformal translate virAdj highestQ adjP evenSymm vacuumCasimir
+    tracePair modePairings ward projector i j
+
+#print axioms evenGramMatrix_sq_of_mode_trace
 #print axioms harmonicQuartic_covariance
+#print axioms harmonicQuartic_covariance_of_ward
 
 run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
-  let axioms ← Lean.collectAxioms ``harmonicQuartic_covariance
-  unless axioms.all allowed.contains do
-    throwError "Unexpected axiom closure for harmonicQuartic_covariance: {axioms}"
+  for name in [``evenGramMatrix_sq_of_mode_trace, ``harmonicQuartic_covariance,
+      ``harmonicQuartic_covariance_of_ward] do
+    let axioms ← Lean.collectAxioms name
+    unless axioms.all allowed.contains do
+      throwError "Unexpected axiom closure for {name}: {axioms}"
 
 end VOA
 

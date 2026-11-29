@@ -4923,7 +4923,7 @@ set_option maxHeartbeats 800000 in
 -- Transporting the mode pairing through the invariant form elaborates several linear maps.
 /-- The even primary zero mode pairs with the negative even product of its
 two external weight-three primaries. -/
-private theorem even_primary_mode_pair
+theorem even_primary_mode_pair
     (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
     (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
     (highestQ : ∀ c n, 0 < n → L n (ope.iQ c) = 0)
