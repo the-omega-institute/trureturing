@@ -27,15 +27,6 @@ internal sealed class CrossingSmallestOrderDocument : IScribeDocumentDefinition
                         + "finite trees (arXiv:2611.10985), restricted to one order; the full assertion is "
                         + "its conjunction over all orders."))),
                 DescribeRole.Definition),
-            Describe.Lean(DescribeId.Create("crossing-coefficient-isomorphism"),
-                DeclarationHandle.Create(Prefix + "coefficient_iso"),
-                H("Coefficient invariance"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "Isomorphic finite graphs have equal connected zero forcing coefficients at "
-                    + "every cardinality. Relabelling gives a bijection between the corresponding "
-                    + "initial vertex subsets and transports both connectivity and forcing."))),
-                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("crossing-smallest-order"),
                 DeclarationHandle.Create(Prefix + "result"),
                 H("Exactly the orders up to three"),

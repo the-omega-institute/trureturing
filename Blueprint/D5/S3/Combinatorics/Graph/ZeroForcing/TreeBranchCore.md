@@ -45,6 +45,8 @@ For a finite tree of order n with p at least three leaves, either its degree-p c
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/TreeBranchCore.branch_mem_connected_forcing`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/TreeBranchCore.leaf_iff_unique_neighbor`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/TreeBranchCore.tree_coefficient_or_prefix_bound`
+- Dependency: [D5/S3/Combinatorics/GeneralizedPetersen/ZeroForcingThree](../../GeneralizedPetersen/ZeroForcingThree.md)
 - Dependency: [D5/S3/Combinatorics/Graph/LinearForests/TreePathCuts](../LinearForests/TreePathCuts.md)
+- Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/ConnectedForcingCrossingRefutation](ConnectedForcingCrossingRefutation.md)
 - Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/CrossingSmallestOrder](CrossingSmallestOrder.md)
 - Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/SpiderConnectedForcing](SpiderConnectedForcing.md)

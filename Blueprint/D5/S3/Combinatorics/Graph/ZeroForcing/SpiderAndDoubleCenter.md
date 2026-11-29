@@ -45,4 +45,7 @@ For p at least four and n at least p plus two, there is a tree on n vertices wit
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SpiderAndDoubleCenter.exists_double_center`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SpiderAndDoubleCenter.spider_isTree`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/SpiderAndDoubleCenter.spider_leafCount`
+- Dependency: [D5/S3/Combinatorics/GeneralizedPetersen/ZeroForcingThree](../../GeneralizedPetersen/ZeroForcingThree.md)
+- Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/ConnectedForcingCrossingRefutation](ConnectedForcingCrossingRefutation.md)
+- Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/SpiderConnectedForcing](SpiderConnectedForcing.md)
 - Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/TreeBranchCore](TreeBranchCore.md)

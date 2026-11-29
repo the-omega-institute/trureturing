@@ -6,7 +6,10 @@
    utility: none
    digest: Coefficientwise domination among trees with a fixed order and leaf count. -/
 
+import D5.S3.Combinatorics.Graph.ZeroForcing.ConnectedForcingCrossingRefutation
 import D5.S3.Combinatorics.Graph.ZeroForcing.SpiderAndDoubleCenter
+import D5.S3.Combinatorics.Graph.ZeroForcing.SpiderConnectedForcing
+import D5.S3.Combinatorics.Graph.ZeroForcing.TreeBranchCore
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Data.Nat.Choose.Basic
 import OmegaBuild.Commands
@@ -22,7 +25,6 @@ namespace D5.S3.Combinatorics.Graph.ZeroForcing.GreatestTreeObstruction
 
 open SimpleGraph Finset Polynomial
 open ConnectedForcingCrossingRefutation
-open D5.S3.Combinatorics.GeneralizedPetersen.ZeroForcingThree
 
 /-- At the stated threshold, every tree admits a competitor with a larger coefficient. -/
 def claim : Prop :=

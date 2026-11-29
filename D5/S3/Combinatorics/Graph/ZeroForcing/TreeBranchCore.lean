@@ -6,7 +6,9 @@
    utility: none
    digest: Pendant paths and branch cores of finite trees. -/
 
+import D5.S3.Combinatorics.GeneralizedPetersen.ZeroForcingThree
 import D5.S3.Combinatorics.Graph.LinearForests.TreePathCuts
+import D5.S3.Combinatorics.Graph.ZeroForcing.ConnectedForcingCrossingRefutation
 import D5.S3.Combinatorics.Graph.ZeroForcing.CrossingSmallestOrder
 import D5.S3.Combinatorics.Graph.ZeroForcing.SpiderConnectedForcing
 import Mathlib.Algebra.Polynomial.BigOperators
@@ -24,6 +26,8 @@ namespace D5.S3.Combinatorics.Graph.ZeroForcing.GreatestTreeObstruction
 open SimpleGraph Finset Polynomial
 open ConnectedForcingCrossingRefutation
 open D5.S3.Combinatorics.GeneralizedPetersen.ZeroForcingThree
+open private CrossingSmallestOrder.coefficient_iso
+  from D5.S3.Combinatorics.Graph.ZeroForcing.CrossingSmallestOrder
 
 /-- Deleting a vertex of an acyclic graph separates its distinct neighbours. -/
 private theorem same_deleted_component_neighbors {V : Type*} {T : SimpleGraph V}

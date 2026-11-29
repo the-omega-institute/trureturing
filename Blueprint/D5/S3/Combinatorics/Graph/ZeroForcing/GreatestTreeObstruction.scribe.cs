@@ -20,6 +20,9 @@ internal sealed class GreatestTreeObstructionDocument : IScribeDocumentDefinitio
                 H("The coefficient comparison"),
                 StatementSource.FromAuthor(ClaimFormula()), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
+                    "Mukherjee and Ray ask this question in the first sentence of Conjecture 6.1 "
+                    + "on printed page 24 of arXiv:2611.10985v2.")),
+                Paragraph(Text(
                     "For each natural number p at least five and order n at least p times "
                     + "choose(p, 2) plus one, every finite simple tree T on n vertices with p "
                     + "degree-one vertices has a finite simple tree U on n vertices with p degree-one "
@@ -68,7 +71,7 @@ internal sealed class GreatestTreeObstructionDocument : IScribeDocumentDefinitio
         Formula family = Call("Trees", n, p);
         Formula product = new Formula.Binary(p, FormulaBinaryOperator.Multiply, Call("choose", p, D(2)));
         Formula threshold = new Formula.Binary(product, FormulaBinaryOperator.Add, D(1));
-        Formula hypotheses = Seq(D(5), Sp, Le, Sp, p, Comma, Sp, threshold, Sp, Le, Sp, n);
+        Formula hypotheses = Seq(D(5), Sp, Le, Sp, p, Sp, Land, Sp, threshold, Sp, Le, Sp, n);
         Formula strict = new Formula.Relation(Call("z", t, i), FormulaRelationOperator.LessThan, Call("z", u, i));
         return Disp(Seq(Forall, Sp, p, Comma, Sp, n, Sp, InMacro, Sp, naturals, Comma, Sp,
             hypotheses, Sp, Rightarrow, Sp,

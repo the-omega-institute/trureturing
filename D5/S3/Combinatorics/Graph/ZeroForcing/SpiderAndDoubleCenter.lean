@@ -6,6 +6,9 @@
    utility: none
    digest: Native comparison trees and their leaf counts. -/
 
+import D5.S3.Combinatorics.GeneralizedPetersen.ZeroForcingThree
+import D5.S3.Combinatorics.Graph.ZeroForcing.ConnectedForcingCrossingRefutation
+import D5.S3.Combinatorics.Graph.ZeroForcing.SpiderConnectedForcing
 import D5.S3.Combinatorics.Graph.ZeroForcing.TreeBranchCore
 
 /-! Native comparison trees and their leaf counts. -/

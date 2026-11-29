@@ -6,7 +6,7 @@ Above an explicit order threshold, every tree with a fixed number of leaves admi
 
 **Definition 1.1 (The coefficient comparison).**
 
-$$\forall p, n \in \mathbb{N}, 5 \le p, p \cdot \operatorname{choose}\left(p, 2\right) + 1 \le n \Rightarrow \forall T \in \operatorname{Trees}\left(n, p\right), \exists U \in \operatorname{Trees}\left(n, p\right), \exists i \in \mathbb{N}, \operatorname{z}\left(T, i\right) < \operatorname{z}\left(U, i\right)$$
+$$\forall p, n \in \mathbb{N}, 5 \le p \land p \cdot \operatorname{choose}\left(p, 2\right) + 1 \le n \Rightarrow \forall T \in \operatorname{Trees}\left(n, p\right), \exists U \in \operatorname{Trees}\left(n, p\right), \exists i \in \mathbb{N}, \operatorname{z}\left(T, i\right) < \operatorname{z}\left(U, i\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/ZeroForcing/GreatestTreeObstruction.claim` (`✓ std3`).
 
@@ -16,11 +16,13 @@ $$\forall p, n \in \mathbb{N}, 5 \le p, p \cdot \operatorname{choose}\left(p, 2\
 
 *Commentary.*
 
+Mukherjee and Ray ask this question in the first sentence of Conjecture 6.1 on printed page 24 of arXiv:2611.10985v2.
+
 For each natural number p at least five and order n at least p times choose(p, 2) plus one, every finite simple tree T on n vertices with p degree-one vertices has a finite simple tree U on n vertices with p degree-one vertices and a natural number i such that U has strictly more connected zero forcing sets of size i than T. Trees(n, p) represents this class of finite graphs. The function z gives the connected zero forcing coefficient.
 
 **Theorem 1.2 (Two witnesses exclude a greatest tree).**
 
-$$\forall p, n \in \mathbb{N}, 5 \le p, p \cdot \operatorname{choose}\left(p, 2\right) + 1 \le n \Rightarrow \forall T \in \operatorname{Trees}\left(n, p\right), \exists U \in \operatorname{Trees}\left(n, p\right), \exists i \in \mathbb{N}, \operatorname{z}\left(T, i\right) < \operatorname{z}\left(U, i\right)$$
+$$\forall p, n \in \mathbb{N}, 5 \le p \land p \cdot \operatorname{choose}\left(p, 2\right) + 1 \le n \Rightarrow \forall T \in \operatorname{Trees}\left(n, p\right), \exists U \in \operatorname{Trees}\left(n, p\right), \exists i \in \mathbb{N}, \operatorname{z}\left(T, i\right) < \operatorname{z}\left(U, i\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroForcing/GreatestTreeObstruction.result` (`✓ std3`). ∎
 
@@ -40,4 +42,7 @@ A tree with exactly one branching vertex is a spider. By Brimkov's spider formul
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/GreatestTreeObstruction.claim`
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/GreatestTreeObstruction.result`
+- Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/ConnectedForcingCrossingRefutation](ConnectedForcingCrossingRefutation.md)
 - Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/SpiderAndDoubleCenter](SpiderAndDoubleCenter.md)
+- Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/SpiderConnectedForcing](SpiderConnectedForcing.md)
+- Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/TreeBranchCore](TreeBranchCore.md)
