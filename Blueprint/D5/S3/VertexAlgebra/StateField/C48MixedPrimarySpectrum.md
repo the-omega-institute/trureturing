@@ -21,4 +21,3 @@ For the normalized four-form operator F, the Ward contractions recover the brack
 ## References
 
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48MixedPrimarySpectrum.bracket_eq_or_eq_neg_of_jacobiOperator_eq`
-- Dependency: [D5/S3/VertexAlgebra/StateField/C48MixedPrimaryOPE](C48MixedPrimaryOPE.md)
