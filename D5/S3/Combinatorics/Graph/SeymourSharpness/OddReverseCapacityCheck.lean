@@ -6,15 +6,19 @@ open D5.S3.Combinatorics.Graph.SeymourSharpness
 
 example (N h : ℕ) (hh : 1 ≤ h) (R : Fin N → Fin N → Prop)
     (ha : ∀ ⦃x y⦄, R x y → ¬ R y x)
-    (hout : ∀ x, outDegree R x = 2 * h + 1)
-    (hin : ∀ x, outDegree (Function.swap R) x = 2 * h + 1)
-    (v : Fin N) (hv : secondDegree (Function.swap R) v = h + 1) :
-    ∃ s, R s v ∧ 2 * h + 1 < secondDegree R s :=
+    (hout : ∀ x, Nat.card {z // R x z} = 2 * h + 1)
+    (hin : ∀ x, Nat.card {z // R z x} = 2 * h + 1)
+    (v : Fin N)
+    (hv : Nat.card {z // z ≠ v ∧ ¬ R z v ∧ ∃ y, R y v ∧ R z y} = h + 1) :
+    ∃ s, R s v ∧ 2 * h + 1 <
+      Nat.card {z // z ≠ s ∧ ¬ R s z ∧ ∃ y, R s y ∧ R y z} :=
   odd_reverse_capacity R ha h hh hout hin v hv
 
 example : ∀ v : Fin 0, ∃ s : Fin 0, False := fun v => Fin.elim0 v
 
 namespace OddReverseCapacityControls
+
+example : Nonempty (Fin 10) := ⟨0⟩
 
 def block (x : Fin 10) : ℕ :=
   if x.val < 3 then 0 else if x.val < 5 then 1 else if x.val < 8 then 2 else 3
