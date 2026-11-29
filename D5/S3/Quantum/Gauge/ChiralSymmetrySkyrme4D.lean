@@ -6,7 +6,6 @@
    utility: none
    digest: Two-flavor chiral fields, pion mass and anomaly formulas, and Skyrme energy bounds. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
@@ -27,8 +26,6 @@ import Mathlib.Tactic.Ring
 /-! The two-flavor effective field uses the Pauli basis and the unnormalized sinc.
 The mass and width formulas use their leading-order effective theory normalizations.
 The Skyrme inequality is pointwise and the Derrick energy describes spatial rescaling. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

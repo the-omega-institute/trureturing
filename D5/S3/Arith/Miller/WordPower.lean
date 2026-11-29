@@ -15,12 +15,10 @@ import Lean.Elab.Tactic.Omega
 
 /-!
 Binary modular powering on the word RAM, with an exact instruction count and caller frame.
-The private run-composition helper adapts Lax13Proofs/Machine.lean:236-244 from
+The run-composition helper adapts Lax13Proofs/Machine.lean:236-244 from
 lax-archive/lax-submissions at 92ae2d6275d09b856c02d6f851755590fdcb30ed by unfolding run.
 Source and license mapping: Library/Computability/lax2026wordram.md.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -47,7 +45,7 @@ def Frame (s f : State) : Prop :=
   f.inp = s.inp ∧ f.out = s.out ∧
     ∀ i, i ≠ 2 → i ≠ 3 → i ≠ 4 → i ≠ 5 → i ≠ 7 → f.mem i = s.mem i
 
-private theorem run_add (w : ℕ) (p : Program) (a b : ℕ) (s : State) :
+theorem run_add (w : ℕ) (p : Program) (a b : ℕ) (s : State) :
     run w p (a + b) s = (run w p a s).bind (run w p b) := by
   induction a generalizing s with
   | zero => simp [run]

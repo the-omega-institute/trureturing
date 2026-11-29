@@ -1065,3 +1065,621 @@ face-poset transfer, PL-ball property and shelling use
 the paper arguments above.
 [Strong collapses](https://arxiv.org/abs/0907.2954) ·
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Extending the two colours by the child trace
+
+Partition the old faces into a lower blue set and its upper
+red complement. For a child cone with apex b on the shared
+vertex set W, keep the old colours. A new face s is blue
+exactly when \((s\cap W)\cup\{b\}\) is an old blue face.
+The new blue set is lower. The rows that adjoin b and then
+restrict to W fix the old faces. They fold blue back into
+the old blue set and red into the old red set together with
+the traces outside the old complex. This construction allows
+the apex to belong to an old red face. A full-simplex
+interface has no defective traces, so both colours extend
+across a bridge.
+
+For a largest defective trace d, suppose there is an old red
+face below d. The red relative fold exists exactly when the
+old red faces below d have a common upper bound in the old
+complex. To construct it, intersect that bound with d, send
+all defects up to d, and then send them down to the
+intersection. Necessity follows by applying the last row to
+d. If d has no old red contacts, the defective traces are
+separate from old red in the order and contract to d within
+the connected ambient complex. Across two facets, the
+common-bound condition says that the old red contacts below
+d collectively omit at least one of the two opposite tips.
+
+There is also an exact criterion when each defective trace
+has an old red contact. For each such trace, all its old red
+contacts must fit in one old face. Equivalently, for an exact
+multifacet interface, some interface facet must contain all
+of those contacts. When this holds, taking the union of the
+contacts defines a monotone decreasing row that fixes the
+old red faces. This case permits several maximal traces.
+Lean checks the two-colour extension and both relative
+criteria. Combining them along a filtration gives the
+two-cover whenever the applicable contact conditions hold
+at each step.
+
+The bridge in the earlier tetrahedron example can be made
+internal. Relabel its shared ridge as
+\(e=\{p_0,p_1,a_0,a_1\}\) and its new facet as
+\(Q=e\cup\{p_2\}\). Make Q the first facet of the capped
+cycle ball with centre \(\{p_0,p_1,p_2\}\), using a cycle
+size divisible by three and at least six. The ridge e is a
+boundary face in both balls. The only caps using the cycle
+edge \(a_0a_1\) omit \(p_0\) and \(p_1\), respectively.
+The balls meet exactly in e and form a PL four-ball, with
+two cyclic dual blocks separated by the bridge.
+
+Initially e and its old cofacet are red. Choose \(a_0\)
+as the bridge apex. Inside Q the red faces are e,
+\(Q\setminus\{a_0\}\), and Q. Extend over the cycle cone
+using apex \(p_2\). A cap contact cannot project onto e
+because it would require the cycle edge \(a_0a_1\) and both
+\(p_0,p_1\). A cap contact can project onto
+\(Q\setminus\{a_0\}\) only if the cap omits \(p_2\)
+and its contact uses \(a_1\) and a fresh cycle vertex.
+This happens only on one wing of the cap at \(a_2\).
+Intersections with earlier caps already lie in the core.
+The red fold therefore works through this internal bridge,
+where every bridge apex belongs to the original mark.
+Deleting the old vertex c and then b by domination
+recovers the capped cycle. The resulting PL ball therefore
+has category two at every ordinary subdivision depth.
+The geometry and colour calculation are paper proofs.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+### Contracting the red region through minimal marks
+
+One can let the old red faces move. Take the union of the
+minimal old red faces contained in an input. The resulting
+row is decreasing. If each defective trace contains an
+old minimal red face and all such faces in that trace
+have a common old coface, the union is old red. Composing
+with the contraction of old red contracts the enlarged
+red region in the ambient face poset. Lean checks this
+statement using the cofacet nerve's union map. If the
+defects have a largest trace, they can first be sent to
+that trace, so the contact hypothesis is needed only there.
+
+For a case where this matters, glue two capped cycle
+balls along a boundary ridge in a cap of the first ball
+that contains its opposite-tip mark e. Identify e with
+\(\{p_0,p_1\}\) on the second ball and use its boundary
+ridge \(\{p_0,p_1,a_0,a_1\}\). Choose a bridge apex
+outside e and use \(p_2\) in the second cycle cone.
+The second core inherits red precisely on faces
+containing e. Process the second ball's caps in order,
+starting from this core. Two distinct caps intersect
+only in the core, so every face introduced by one cap
+is incomparable with every face introduced by another.
+At each step take the whole red region at the previous
+step as the old region, with its contraction supplied
+by induction. Each cap that omits \(p_2\) has
+two old red wings whose union is the cap, so the
+fixed-old relative criterion fails. Both wings contain
+the same minimal mark e. They shrink to e in the
+ambient contraction once all defects of that cap have
+been sent to its largest trace, the cap itself.
+The other caps have no old red
+contacts. At each of those caps the defective traces
+are order-disjoint from the old red region. First
+contract the old region while holding the defects fixed.
+Then send the defects to their largest trace and move
+that trace to the old region's endpoint along a path of
+comparable ambient faces. The glued ball is connected,
+so such a path exists. This completes the inductive
+contraction after all caps have been added. The gluing
+and colour calculation are paper proofs.
+
+## A cyclic nerve whose ambient union map contracts
+
+An ambient face that meets every union in a comparability
+component suffices for the ambient contraction. Intersect
+each union with that face. These intersections are
+nonempty and monotone, and each lies below the original
+union and the selected face. If a fence has already
+reduced the nerve, apply the same construction to its
+image. Different components can move to a common point
+independently. Lean checks this construction and the
+operation that deletes a dominated mark from the current
+image of a nerve fence.
+
+Here is a PL four-ball where the reduced nerve still
+contains a cycle. Give the first capped six-cycle ball
+centre \((P_0,P_1,P_2)\) and cyclic link \((u_0,\ldots,u_5)\).
+Attach the second capped six-cycle ball along the
+boundary ridge \(\{P_0,P_2,u_0,u_2\}\) of the cap
+at \(u_1\). Give it centre \((u_0,P_0,p_2)\) and
+cyclic link \((u_2,P_2,a_2,a_3,a_4,a_5)\). Its first
+facet enters across that ridge. The bridge apex is
+\(P_2\), and the core apex is \(p_2\). Attach the third
+ball along the boundary ridge \(\{u_0,u_2,a_2,P_2\}\)
+in the cap at \(P_2\). Give this ball centre
+\((P_2,u_0,q_2)\) and link \((a_2,u_2,c_2,c_3,c_4,c_5)\).
+The bridge apex is \(u_2\) and the core apex is \(u_0\).
+In each cap, omit the centre vertex indexed by the pivot
+modulo three. Both attachment ridges are boundary in
+their respective balls, and all unspecified vertices
+are fresh. The boundary gluings give a PL four-ball.
+
+Use dynamic colours beginning with the first cycle cone
+and then its caps. In each later block process the bridge,
+the cycle core, and then the caps. The pivot is the apex for
+each cap. The minimal red faces are the 25 edges listed
+in the finite certificate. To obtain the vertex labels of
+that certificate, number
+\(P_0,P_1,P_2,u_0,\ldots,u_5,p_2,a_2,\ldots,a_5,q_2,c_2,\ldots,c_5\)
+in order starting at zero. Applying the face-trace rule at
+each attachment gives the stated marks.
+
+The certificate checks twelve successive dominated-mark
+deletions, leaving ten isolated marks and a triangle
+boundary. Its three marks are \(\{a_2,u_2\}\),
+\(\{c_2,q_2\}\), and \(\{u_0,u_2\}\). Their common
+intersection is empty. The first facet of the third block
+is \(\{P_2,a_2,q_2,u_0,u_2\}\), which meets each mark.
+Intersecting with this facet contracts the ambient union
+map on the triangle. The nerve itself retains a circle.
+Combining the ambient red contraction with the dynamic
+blue fences gives a lower two-cover after two subdivisions.
+Every vertex is undominated in at least one of its capped
+blocks. Its incident facets there already intersect in that
+vertex alone, and those facets are retained. Strong collapse
+invariance under subdivision therefore gives category
+exactly two at the claimed depth.
+Lean checks the general constructions and the finite
+nerve incidence certificate. The colour calculation,
+its identification with the certificate, and the PL gluing
+are paper proofs.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Two-cover for chains of capped-cycle balls
+
+Take a finite nonempty chain of the capped-cycle PL
+four-balls above, with each cycle length divisible by
+three and at least six. Glue along available boundary
+tetrahedra, using fresh vertices away from each gluing
+ridge. Require the incoming ridge of each noninitial
+block to lie in a cycle-core facet. The outgoing ridge
+may be any available boundary tetrahedron. Then the
+face poset after two ordinary barycentric subdivisions
+has category exactly two. The same proof applies to a
+tree of blocks rooted at a leaf, provided that in every
+noninitial block the union of its incident gluing ridges
+omits a link vertex.
+
+A single block has a two-cone cover. For two or more
+blocks, let W be the union of the gluing ridge vertex
+sets. The intersection of W with a block is the union
+of the vertices of its incident gluing ridges. Indeed,
+a vertex shared between two blocks persists through
+every ridge on the path between them. In a noninitial
+block the incoming core ridge protects two adjacent
+link vertices \(a_s,a_{s+1}\) and two centre vertices.
+The omitted centre is \(p_{s+2\bmod 3}\), since the caps
+at s and s+1 use the two ridges omitting the other
+centres. In a chain the selected link set has size at
+most five, with at most two at the entrance and three
+at the exit.
+
+The induced complex on the selected vertices of a
+noninitial block collapses strongly to its incoming
+ridge. Keep the two protected link and two protected
+centre vertices. While any extra link vertex remains,
+choose a maximal cyclic gap of absent link vertices.
+At least one endpoint is unprotected. A gap with the
+two adjacent protected vertices as endpoints would
+exhaust the link outside that pair. At a gap endpoint x
+a cap can add a coface outside the core only if both
+of its tips are still present. The only possible cap
+pivots at x are its predecessor, x, and its successor.
+For a gap of length at least two, at most one of
+these pivots can add such a coface. A protected centre
+retained in that cap then dominates x. For a unit gap
+the possible pivots are the predecessor and successor,
+and both retain the centre of residue x modulo three.
+The two gap endpoints have distinct residues. If one
+endpoint is protected, the other's index is s−2 or
+s+3, so its residue is still protected. Hence an
+unprotected endpoint is dominated in this case too.
+Deleting it enlarges the gap. When only the protected
+link edge remains, the selected complex is a simplex,
+and any extra centre vertex can be deleted. This
+proves the local relative collapse.
+
+Prune the blocks farthest from the root. A vertex of a
+leaf block outside its incoming ridge occurs in no other
+retained block. The local dominations are therefore
+global, and the induced ambient complex on W strongly
+collapses to the initial block's outgoing simplex.
+
+For the colour construction begin with the first core
+all blue. Process its caps with the pivot as apex.
+When extending across a glue, first adjoin the bridge
+with any apex in the common ridge, then extend over the
+new core with the omitted centre as apex, then adjoin
+its caps. Every singleton stays blue. A new red bridge
+face meets the gluing ridge. A new core face disjoint
+from W has trace equal to the omitted centre singleton
+and is blue. In a cap the new faces are exactly the
+faces containing its opposite-tip edge, which is red
+and is itself new. The old labels persist. Consequently
+any minimal red face disjoint from W is such a tip edge.
+It has only one cofacet in its block and no cofacet
+elsewhere, since its vertices are outside the gluing
+ridges.
+
+Delete any such mark that has a neighbour in its
+cofacet nerve. Every remaining nonisolated mark meets W,
+so intersecting its nerve component's ambient unions
+with W maps into the categorical induced complex just
+constructed. The isolated marks can move to a common
+ambient endpoint through face comparisons. Combining
+the red contraction with the dynamic blue fences gives
+the two-cover. Each vertex is undominated in one of its
+own blocks, whose facets are retained, so strong collapse
+invariance under subdivision supplies the lower bound
+at every depth. The stable category is two, and the
+weak category is one because the realization is a ball.
+
+AmbientMarkSupport checks the contraction through induced
+categorical supports. The geometric identification of
+the supports, gap argument and chain or tree application
+are paper proofs.
+[Strong collapses](https://arxiv.org/abs/0907.2954) ·
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Arbitrary tetrahedral gluings in chains of capped cycles
+
+The single-block upper bound follows at depth zero from the
+two closed centre stars and the simplicial-to-face-poset category
+comparison. Every facet contains at least two of the three
+centres. The argument below concerns chains with arbitrary
+boundary identifications.
+[Closed stars and strong collapse](https://arxiv.org/abs/1605.01322v2) ·
+[Face-poset comparison, Proposition 6.4](https://arxiv.org/abs/1501.07540v2)
+
+For cycle lengths divisible by three
+and at least six, every finite nonempty linear chain of the capped-cycle
+PL four-balls, glued on available boundary tetrahedra with fresh vertices
+off the glues, has stable category two and weak category one. The bound
+is attained after two ordinary barycentric subdivisions. The proof coordinates omitted vertices when the two gluing ridges
+of a six-cycle contain every link vertex.
+
+Write I and J for the incoming and outgoing ridges in a block, using
+the empty set at the endpoints. A vertex occurs in an interval of
+blocks, by the fresh-vertex hypothesis. The only six-cycle blocks in
+which I ∪ J contains every link vertex have complementary cap triples.
+Call these blocks saturated. Also distinguish six-cycle blocks where I
+is a core ridge and J is a cap triple disjoint from the two I-links.
+In such a block denote the unique missing link by a_h and its neighbour
+outside the incoming links by a_x. Its centre p_(x mod 3) is forbidden
+as an omission. The sole missed link is adjacent to one of the
+incoming links. In both of these configurations the two ridges
+share at most one vertex, since their link sets are disjoint and only
+centres can coincide.
+
+Scan the saturated blocks from left to right. At the first one not
+already reached by an omitted vertex, choose one of its outgoing links,
+which are three distinct candidates beginning their occurrence
+intervals here. Inspect the next block of either distinguished kind,
+if present. If it is saturated, exclude as a candidate its single
+incoming centre. Any remaining candidate reaching that block is an
+incoming link there, so it ends there, since the outgoing triple is
+disjoint and a link cannot be an outgoing centre in that same block.
+If the next distinguished block is the core-incoming kind, exclude its
+forbidden centre and its possible common I ∩ J vertex. Any remaining
+candidate reaching it is allowed there and ends there. A candidate
+that disappears before the next distinguished block is allowed.
+At most two candidates are excluded. Thus the resulting omitted
+vertices have disjoint occurrence intervals and every saturated
+block has an omitted link. Write O for the set of these vertices.
+Let W be the union of all centres, all gluing vertices, and all
+vertices of every block in which a member of O is a link, minus O.
+Any vertex contributed by a different block belongs here only via
+an incident ridge. So a block without an omission retains all
+centres and its incident ridge links. A block with an omitted centre
+retains two centres and its incident ridge links. A block with an
+omitted link retains all other vertices.
+
+Every noninitial block now has a proper link support. To fold it
+relative to I ∩ W, protect the incoming links that remain. If these
+are both tips of the entering cap and its pivot remains, protect
+that pivot temporarily as well. The protected links then form a
+consecutive path of length at most three vertices, or a pair of
+tips with missing pivot c. In the latter case p_c is retained
+because an omitted centre would have come through the entering cap.
+For a protected triple with only two retained centres, its middle
+residue centre is retained for the same reason.
+
+A cap can contribute a face outside the core only when both its tips
+remain. At a link endpoint x of a gap of at least two, at most one
+incident cap can have both tips. Some retained centre therefore
+dominates x. At an endpoint x of a singleton gap its own residue
+centre dominates it if retained. Two steps from a missing link c,
+the vertex c+2 can fold to p_(c+1), and c−2 to p_(c−1), when the
+chosen vertices and centres remain. Indeed at c+2 the cap with
+pivot c+1 has missing tip c, and the other two cap pivots have
+different residues. The other direction is the same argument.
+
+If the protected links form one consecutive path and an extra link
+remains, every gap has an unprotected endpoint. With all three
+centres retained this gives a deletion. With two centres, the only
+way all endpoint tests can fail is for every gap to be a singleton
+adjacent to the protected path. A gap with two free endpoints gives
+two distinct centre residues, one retained. For a protected triple
+starting at s the possible free endpoints of adjacent singleton
+gaps are s−2 and s+4, both of residue s+1, which is retained. For
+a protected pair starting at s the possible free endpoints are
+s−2 and s+3, of distinct residues. Hence failure in this case
+requires exactly one gap and the omitted centre equal to the
+free endpoint's residue. A consecutive protected pair with two
+retained centres occurs only at a core entrance. Initially at
+most five links were selected. A single missing link forces
+n=6, disjoint incoming pair and outgoing triple, and no prior
+deletions. The omission rule excludes the residue required for
+this failure. A singleton protected path can only arise from a
+link omission, when all three centres remain.
+
+If instead the protected links are the two tips of a missing
+pivot c, look at a gap other than {c}. It must have a free
+endpoint while extras remain. If the ordinary endpoint rule
+fails, it is a singleton with a protected endpoint, at c−2
+or c+2. Its free endpoint has residue c, a retained centre.
+If {c} is the only gap, c±2 are both available unprotected
+links and their two proposed dominating centres p_(c±1) are
+distinct, so at least one is retained. Again a deletion exists.
+
+Delete extra links by these rules. Any selected cap that still
+has both tips is now the entering cap, if one exists. A centre
+retained in that cap lies in every maximal selected face, and
+the support folds to the incoming restricted ridge. If that
+centre is outside the ridge, fold to the simplex on the ridge
+plus this centre first, then delete it into any vertex of the
+ridge. In the purely core case the residual support is already
+a simplex. Prune from right to left. A vertex in a pruned block
+outside I belongs to no earlier retained block, and vertices of
+I retained in W are fixed, so the folds work globally. The
+initial block has all centres and at most its outgoing ridge
+links. At most one cap retains both tips there, giving a
+common centre for the remaining maximal faces.
+
+Colour the root core blue, and use each cap pivot to add its cap.
+In a later block enter the first facet Q across I with a bridge
+apex b chosen as one of its centres in I. If this block has an
+omitted centre, use that centre for b, which belongs to I by
+persistence. Then add Q together with the full core as a cone
+with that same apex, with overlap Q. If Q = I ∪ {v}, the new
+edge {b,v} is blue because its bridge trace is {b}. All
+singletons stay blue. In a block with an omitted link, every
+red mark meets W because its size is at least two and the
+block has only one omitted vertex. Otherwise I minus possibly
+b is contained in W. A bridge face disjoint from W traces to
+{b}, and a core-cone face disjoint from W traces into {b,v}.
+These faces are blue. The remaining caps contribute only their
+opposite-tip edges as new minimal red marks. If one is disjoint
+from W, it has an endpoint outside both gluing ridges, since
+each block has at most one omission there. This endpoint is
+private to the block, so the edge has a unique global cofacet.
+
+The dominating-mark deletions and the contraction of the red
+union map through K[W] now apply as above. Isolated marks move
+to the same ambient endpoint along face comparisons. Dynamic
+blue fences and the reduction to a categorical lower cover
+give the second subdivision upper bound. The irreducibility of the individual blocks gives the matching
+lower bound. Gluing PL balls along boundary tetrahedra gives a
+PL ball, hence weak category one.
+
+`CappedCycleSupport` checks the local missing-tip dominations, the
+folds preserving a consecutive link interval with all centres
+retained, and the induced support's categorical inclusion.
+`ChainOmissions` proves the interval selection under the
+three-candidate and two-exclusion conditions. It gives a unique
+admissible omission for each saturated block and avoids forbidden
+vertices at sensitive blocks. `CappedCycleTwoCentres` checks the
+folds at a long gap and two steps from a sole missing pivot.
+`TwoCentreProtectedInterval` and `TwoCentreIntervalFolds`
+verify the repeated folds for protected consecutive links and
+for both tips of a missing pivot. `SupportedVertexFold` turns
+dominated deletions into a fence fixing the final support.
+`CappedCycleAssembly` extends the local deletions to a prescribed
+retained face, prunes supports across successive gluings, and contracts
+the region above a set of marks using a categorical support and
+unique cofacets of unhit marks.
+The combination with the block geometry and the full
+arbitrary-gluing chain theorem above are paper proofs. The general
+finite-space Question 6.3 remains open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+[Strong collapses](https://arxiv.org/abs/0907.2954)
+
+## Arbitrary trees with tetrahedral gluings
+
+Start with one capped-cycle block. Successively attach capped-cycle
+blocks along available boundary tetrahedra, using fresh vertices off
+each attaching tetrahedron. Each link cycle has length at least six and
+divisible by three. Any bijection of the four attaching vertices is
+allowed. The nonempty face poset of the resulting PL four-ball has a
+categorical lower blue region and a categorical upper red complement.
+Its category equals two after two ordinary barycentric subdivisions,
+its stable category equals two, and its weak category equals one.
+
+Let `R` be the retained complex, `B` the incoming block, and `I` their
+shared tetrahedron. Write `Q = I ∪ {v}` for the incoming facet. Every
+facet has at least two centres, so choose a centre `b` of `Q` in `I`.
+First extend over `Q` as a cone at `b`. Then extend over the union of
+the core of `B` and `Q`, again as a cone at `b`. The shared vertex
+sets at these two steps are `I` and `Q`. The cone trace fixes the old
+labels, and the blue region contracts into the old blue region at
+each step. A new face disjoint from `I` traces to `{b}` in the first
+step and to a face of `{b,v}` in the second. All singletons are blue,
+and `{b,v}` is blue by its first trace `{b}`. Thus every red face
+introduced in these two steps meets `I`.
+
+Next attach the remaining caps at their pivots. A cap face missing
+one tip belongs to the core, and its two-tip edge occurs only in
+that cap. This edge lies outside `Q`. It also lies outside `R`,
+because otherwise it would lie in `I`. Each cap therefore introduces
+exactly the faces containing its two-tip edge. The pivot trace still
+contains the edge and stays outside the preceding complex. These
+faces are red, and every coface of the edge in the enlarged complex
+is contained in the cap.
+
+If `I` is blue, all new bridge and core faces are blue. Each new
+red face lies above one of the new tip edges. Red faces above the
+same edge form an interval with the cap as maximum. Comparisons with
+other red faces are impossible. A red subface of the cap outside
+the interval would be an old red face in `I`, a red bridge or core
+face, or a face containing a different new tip edge. Each interval
+contracts to its maximum and then follows ambient comparisons to
+the endpoint of the old red contraction.
+
+If `I` is red, first handle the caps disjoint from `I` in the same
+way. They contain no old face or red bridge or core face, so their
+red intervals are separate comparison components. On the rest of
+red define three order maps on the same domain. The first raises a
+face containing a new tip edge to its unique cap and fixes the other
+faces. It is increasing since every coface of a raised face goes to
+the same cap. Every new image face now meets `I`. The second map
+intersects each new image with `I`, keeping old faces fixed. The
+third map sends each new input to `I`, keeping old faces fixed again.
+For a comparison from old to new, the old face is in `I` by
+freshness and is contained in the intersection. Comparisons between
+new inputs are preserved by intersection or by the common value
+`I`. The first map is above the inclusion and the second map is
+below both the first and the third. The third lands in the old red
+region, which is categorical. This gives the red contraction for
+the enlarged complex.
+
+In the initial block the core is blue. The red intervals above
+distinct tip edges have no comparisons between them. The ambient face
+poset is connected by comparisons because the core is a cone, each
+cap meets it, and each attachment meets the preceding complex in
+`I`. This permits all component endpoints to move to one point.
+The categorical partition gives the claimed upper bound by the
+double subdivision theorem. Each generating facet has five vertices
+and remains maximal under the gluings. A centre can avoid any other
+centre in a cap and any given link vertex in a core facet. The two
+incident core facets separate a link from other link vertices, and
+the three caps containing it omit all three centres in turn. This
+gives original-vertex rigidity in the ambient complex and the
+all-depth lower bound. Gluing PL balls along boundary tetrahedra gives
+a PL ball, so the weak category equals one.
+
+`CappedConeAttachment` verifies the two colour contractions across
+one simplex gate. `CappedCycleTree.two_cover_of_capped_cycle_gluing`
+checks the cap incidence, passes the two contractions through the
+actual embedded blocks, and gives the depth-two cover.
+`CappedCycleTree.stable_category_two_of_capped_cycle_gluing`
+adds the all-depth lower bound.
+
+The formal construction also allows an interior tetrahedron as the
+gate. `RelativeExteriorCollapse.exists_sequence` checks the relative
+collapse by pairing each maximal exterior face missing its apex with
+its sole strict coface. On the nonentering caps the unique tip edge
+determines the pivot and keeps both faces outside the old complex, the
+core, and the entering facet. The remaining exterior faces use the
+common centre in the gate. Appending the attachment collapses in
+reverse order gives the collapse onto the initial tetrahedron.
+
+`CappedCycleTreeCollapse.contractible_face_order_complex_of_capped_cycle_gluing`
+checks contractibility of the realized face order complex, giving weak
+category one. With an embedded capped-cycle block,
+`CappedCycleTreeCollapse.contractible_order_complex_and_stable_category_two_of_capped_cycle_gluing`
+checks that the order complex is contractible and two is the least
+categorical cover size over all ordinary subdivision depths. This family
+advances Question 6.3 independently of the general finite-space claim,
+which remains open. [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+[Strong collapses and ordinary subdivisions](https://arxiv.org/abs/0907.2954)
+
+## Conical overlaps with shared caps
+
+Let `R` be the old complex and `B` an embedded capped-cycle block of
+length at least six and divisible by three. Let `S` be a support in the
+incoming block containing all its vertices that occur in `R`. Enlarge the
+cycle core by the full simplex on every cap whose tip edge lies in `S`.
+Choose a centre `b` in `S` that lies in each of those caps, and require that
+`R` contain every face of the enlarged core supported on `S`. The enlarged
+core is a cone at `b`. A nonempty cut `s ∩ S` of an incoming face lies in
+the original core or contains a supported tip edge and lies in that cap.
+Thus the augmented trace `(s ∩ S) ∪ {b}` lies in the old complex, including
+when the cut is empty. Each remaining tip edge is private to the incoming
+block, and its incoming cofaces lie in its unique cap.
+
+In a comparison-connected ambient face poset, start with a categorical
+lower blue class containing all old singletons and a categorical old red
+complement. `CappedConicalTrace.extends_categorical_partition` keeps both
+old classes exactly and extends blue by the new core faces with blue
+augmented traces. Blue stays lower and contains all singletons. In red,
+first raise each marked face to its cap. A cap with a blue augmented trace
+has red subfaces only above its mark, so those red faces form a separate
+comparison component. On the other new red inputs, cut the raised face to
+its nonempty raw trace, then augment at `b` to reach old red. These
+comparisons give two categorical classes in the union.
+
+`CappedCycleSharedMarks.extend_over_capped_cycle` checks this construction
+with all compatible shared caps.
+`CappedCycleSharedMarks.extend_over_tetrahedral_gate` checks every full
+tetrahedral gate, including an interior one, with fresh vertices off the
+gate. The gate has a centre because each facet has at most three link
+vertices. A tip edge contained in the gate forces the entire gate into
+its cap, so each included cap contains the chosen centre. The old
+tetrahedron supplies every face of the seam. The resulting partition gives
+the two-piece bound at the second ordinary subdivision by the existing
+lower-cover theorem.
+
+`CappedConicalCollapse.exists_sequence` checks the relative collapse in
+two steps. Toggle a pivot in each private cap while retaining its tip
+edge, then toggle the common apex on the exterior faces of the enlarged
+core. The augmented trace condition keeps the second step relative to
+the old complex.
+
+`CappedCycleSeamGluing.weak_category_one_and_stable_category_two` checks
+the exact result for every positive finite succession of compatible
+conical seams starting from a singleton, including seams with shared
+marks. The realized face order complex is contractible, giving weak
+category one. Two categorical sets cover the second ordinary subdivision,
+and every categorical cover at every ordinary subdivision depth has at
+least two sets.
+
+Glue two length-six blocks by identifying one centre and tips `0` and `3`
+with the same labels in both blocks, leaving all other vertices distinct.
+The shared subcomplex is the two-edge path through the centre. The facet
+dual graph is disconnected since the two blocks have no common
+tetrahedron. Successive tetrahedral
+attachments give a connected facet dual graph because each block is
+ridge-connected and each gate has a maximal four-simplex on each side.
+Thus this nonsimplex gluing lies outside the tetrahedral gluing class.
+It has stable category two and contractible realization by the preceding
+arguments.
+
+An overlap can also carry old red faces. In two length-nine blocks,
+identify their centre `0`, incoming link vertices `0` and `1` with old
+link vertices `0` and `2`, respectively, and link vertex `5` with link
+vertex `5`. On both sides the shared subcomplex is a triangle with one
+extra edge at the centre. The old red faces of the overlap are the marked
+edge `{0, 2}` of old cap `1` and the triangle obtained by adjoining the
+centre. The incoming cap at link `0` contains `{0, 1}` and omits centre
+`0`. Its raw trace is the old marked edge, and its augmented trace is
+the old red triangle. The incoming block collapses to the old one by the
+same two relative collapse steps.
+
+Identifying centre `0` and tips `0, 1, 2, 5` with the same indices in two
+length-nine blocks gives an overlap with a shared mark. The seam is a
+tetrahedron with one extra edge at the centre. Cap `1` contains that centre
+and is the only cap added to the core. The one-skeleton of the resulting
+19-vertex complex stays connected after deleting any four vertices. In
+each block a surviving centre joins all remaining vertices, or the link
+cycle has lost at most one vertex. At least one shared vertex survives.
+The last gate in a tetrahedral gluing of two or more blocks separates
+the one-skeleton upon deletion of its four vertices. A single capped
+block has a multiple of three vertices. This example therefore lies
+outside the tetrahedral gluing class even though its facet dual graph
+is connected.
+
+The three nonsimplex examples above are paper arguments. The general
+finite-space Question 6.3 remains open.

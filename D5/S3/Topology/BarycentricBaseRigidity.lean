@@ -9,11 +9,8 @@
 module
 
 public import D5.S3.Topology.BarycentricNeighborhoodIteration
-import OmegaBuild.Commands
 
 /-! # Ambient contiguity rigidity under barycentric subdivision -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

@@ -6,17 +6,14 @@
    utility: none
    digest: Conformal boundaries, Kruskal extension and sharp interior proper time. -/
 
-import OmegaBuild.Commands
-import OmegaMath.Analysis.ExponentialRadialCoordinates
-import OmegaMath.Analysis.SymmetricAngleCoordinates
+import D5.S3.Analysis.ExponentialRadialCoordinates
+import D5.S3.Analysis.SymmetricAngleCoordinates
 import D5.S3.Geometry.Lorentz.FLRWCosmologyFriedmann4D
 import D5.S3.Geometry.Lorentz.BlackHoleThermodynamics4D
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.Calculus.MeanValue
 
 /-! Exact spherical coordinate charts and causal metric identities. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

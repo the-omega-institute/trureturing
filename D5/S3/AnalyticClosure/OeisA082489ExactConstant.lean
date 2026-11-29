@@ -8,9 +8,6 @@
 
 import D5.S3.AnalyticClosure.BinomialLocalGaussian
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 open Filter Finset
 open scoped Topology
@@ -678,5 +675,15 @@ theorem result :
   apply h.congr'
   filter_upwards with n
   rw [← finite_tilt_identity hd hp n, mul_div_assoc]
+
+namespace TiltedBinomial
+
+-- Export names for the existing declarations without changing their kernel identities.
+export OeisA082489ExactConstant
+  (level parameter deviation window tail variance curvature fixedRatio
+    level_zero level_pos level_succ parameter_bounds telescope_weights window_eventually
+    variance_pos fixed_ratio_tends_to_one variance_product)
+
+end TiltedBinomial
 
 end D5.S3.AnalyticClosure.OeisA082489ExactConstant

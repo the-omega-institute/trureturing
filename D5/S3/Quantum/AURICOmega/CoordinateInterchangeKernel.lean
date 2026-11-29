@@ -16,9 +16,6 @@ import Mathlib.Tactic.Group
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.TFAE
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 # Fixed coordinate-interchange kernels
@@ -66,19 +63,19 @@ section Reading
 
 variable {G : Type*} [Group G] {K : G → G → ℝ}
 
-private theorem reconstruct (hk : IsKernel K) (x y : G) : kernelOf (K 1) x y = K x y := by
+theorem reconstruct (hk : IsKernel K) (x y : G) : kernelOf (K 1) x y = K x y := by
   simpa [kernelOf] using hk.left x⁻¹ x y
 
-private theorem reading_inv (hk : IsKernel K) (x : G) : K 1 x⁻¹ = K 1 x := by
+theorem reading_inv (hk : IsKernel K) (x : G) : K 1 x⁻¹ = K 1 x := by
   simpa [kernelOf] using (reconstruct hk x 1).trans (hk.symmetric 1 x)
 
-private theorem reading_conj (hk : IsKernel K) (a x : G) : K 1 (a⁻¹ * x * a) = K 1 x := by
+theorem reading_conj (hk : IsKernel K) (a x : G) : K 1 (a⁻¹ * x * a) = K 1 x := by
   simpa [mul_assoc] using (hk.left a⁻¹ (1 * a) (x * a)).trans (hk.right a 1 x)
 
 private theorem reading_cycle (hk : IsKernel K) (a b : G) : K 1 (a * b) = K 1 (b * a) := by
   simpa [mul_assoc] using (reading_conj hk a (a * b)).symm
 
-private theorem kernelOf_isKernel {f : G → ℝ} (hOne : f 1 = 1) (hNonneg : ∀ a, 0 ≤ f a)
+theorem kernelOf_isKernel {f : G → ℝ} (hOne : f 1 = 1) (hNonneg : ∀ a, 0 ≤ f a)
     (hInv : ∀ a, f a⁻¹ = f a) (hConj : ∀ a x, f (a⁻¹ * x * a) = f x)
     (hPSD : FinitePSD (kernelOf f)) : IsKernel (kernelOf f) where
   normalized := by simp [kernelOf, hOne]
@@ -243,7 +240,7 @@ private theorem odd_ne_one : odd ≠ 1 := by decide
 
 private theorem odd_mul_odd : odd * odd = 1 := by decide
 
-private theorem odd_inv : odd⁻¹ = odd := by decide
+theorem odd_inv : odd⁻¹ = odd := by decide
 
 private theorem parity_cases (b : C₂) : b = 1 ∨ b = odd := by
   have h (a : Fin 2) : a = 0 ∨ a = 1 := by fin_cases a <;> decide
@@ -262,7 +259,7 @@ def swapAction : C₂ →* MulAut (A × A) where
       simp only [ite_true, odd_ne_one, ite_false]
       ext p <;> rfl
 
-@[simp] private theorem swapAction_odd (p : A × A) : swapAction A odd p = p.swap := by
+@[simp] theorem swapAction_odd (p : A × A) : swapAction A odd p = p.swap := by
   change (if odd = 1 then (1 : MulAut (A × A)) else MulEquiv.prodComm) p = p.swap
   rw [ite_eq_right odd_ne_one]
   rfl
@@ -431,7 +428,7 @@ theorem attainable_iff_fixed (t J : ℝ) :
 
 universe u v
 
-private theorem isKernel_ulift {G : Type v} [Group G] {K : G → G → ℝ} (hk : IsKernel K) :
+theorem isKernel_ulift {G : Type v} [Group G] {K : G → G → ℝ} (hk : IsKernel K) :
     IsKernel (fun x y : ULift.{u} G ↦ K x.down y.down) where
   normalized := fun x ↦ hk.normalized x.down
   nonneg := fun x y ↦ hk.nonneg x.down y.down

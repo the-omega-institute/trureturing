@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Fintype.Perm
 import Mathlib.LinearAlgebra.Dimension.Finite
@@ -18,8 +17,6 @@ public import Mathlib.RingTheory.HopfAlgebra.Convolution
 ZMod 2 in dimension five separates tight universal p-algebras from Hopf algebras
 representing the full automorphism functor. The obstruction uses the tight
 property of Definition 3.2 and the four-coefficient product of Section 4. -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.QuadraticForms.EvolutionAlgebras.TightPAlgebraHopfRefutation
 

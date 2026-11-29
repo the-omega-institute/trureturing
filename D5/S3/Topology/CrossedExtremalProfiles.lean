@@ -12,7 +12,6 @@ public import D5.S3.Topology.FiniteCategoricalCoverCertificate
 public import D5.S3.Topology.SubdivisionCategoricalCover
 public import Mathlib.Data.Fin.VecNotation
 
-import OmegaBuild.Commands
 
 /-!
 Omega original.
@@ -20,8 +19,6 @@ Omega original.
 The twelve-point core in which the minima give a doubled matching
 of intermediate points and the maxima give the complementary four-cycle.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 
