@@ -56,7 +56,7 @@ internal sealed class SharpSteinIncrementDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("desalvo-sharp-bessel-increment"),
-                    ResolutionKind.Proved))));
+                    ResolutionKind.Proved)))));
     private static DocumentBlock SourceQuote()
     {
         var j = F.Id("j");
