@@ -6,21 +6,25 @@
    utility: none
    digest: The concrete logarithmic Balazard dual Gram is uniformly bounded by five. -/
 
-import OmegaBuild.Commands
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.Complex.Norm
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FunProp
+module
+
+public import OmegaBuild.Commands
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.FunProp
 
 compile_only_with_mathlib
+
+public section
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -33,7 +37,7 @@ open Set MeasureTheory Finset intervalIntegral
 open scoped BigOperators
 
 /-- The common-slope correction; its value at one is `2 * log 2`. -/
-def eta (m : ℝ) : ℝ :=
+@[expose] def eta (m : ℝ) : ℝ :=
   (m + 1) * Real.log (m + 1) - 2 * m * Real.log m +
     (m - 1) * Real.log (m - 1)
 
@@ -43,28 +47,37 @@ private def kernel (m t : ℝ) : ℝ :=
 private theorem eta_one : eta 1 = 2 * Real.log 2 := by norm_num [eta]
 
 private theorem kernel_continuous (m : ℝ) (hm : 1 ≤ m) :
-    ContinuousOn (kernel m) (Icc 0 1) := by
+    ContinuousOn (kernel m) (Set.Icc 0 1) := by
   by_cases h : m = 1
-  · simp only [kernel, if_pos h]
-    exact continuousOn_const.div (continuousOn_const.add continuousOn_id)
-      (fun t ht => by linarith [ht.1])
+  · rw [show kernel m = (fun t : ℝ => 2 / (1 + t)) by
+      funext t
+      simp [kernel, h]]
+    apply continuousOn_const.div (continuousOn_const.add continuousOn_id)
+    intro t ht
+    change 1 + t ≠ 0
+    linarith [ht.1]
   · have hm' : 1 < m := lt_of_le_of_ne hm (Ne.symm h)
-    simp only [kernel, if_neg h]
+    rw [show kernel m =
+      (fun t : ℝ => 2 * (1 - t) * m / (m ^ 2 - t ^ 2)) by
+      funext t
+      simp [kernel, h]]
     apply (continuousOn_const.mul (continuousOn_const.sub continuousOn_id) |>.mul
       continuousOn_const).div (continuousOn_const.sub (continuousOn_id.pow 2))
     intro t ht
+    change m ^ 2 - t ^ 2 ≠ 0
     have : 0 < m ^ 2 - t ^ 2 := by
       nlinarith [mul_pos (show 0 < m - t by linarith [ht.2])
         (show 0 < m + t by linarith [ht.1])]
     exact ne_of_gt this
 
-private theorem kernel_rational (m t : ℝ) (ht : t ∈ Ioo 0 1) :
+private theorem kernel_rational (m t : ℝ) (ht : t ∈ Set.Ioo 0 1) :
     kernel m t = 2 * (1 - t) * m / (m ^ 2 - t ^ 2) := by
   by_cases h : m = 1
   · subst m
-    simp only [kernel, if_pos rfl]
+    rw [show kernel 1 t = 2 / (1 + t) by simp [kernel]]
     have hd : (1 : ℝ) - t ^ 2 ≠ 0 := by nlinarith [ht.1, ht.2]
     have ht' : (1 : ℝ) + t ≠ 0 := by linarith [ht.1]
+    norm_num only [one_mul, one_pow]
     field_simp [hd, ht']
     <;> ring
   · simp [kernel, h]
@@ -74,17 +87,50 @@ private theorem eta_integral (m : ℝ) (hm : 1 ≤ m) :
   by_cases h : m = 1
   · subst m
     rw [eta_one]
-    simp only [kernel, if_pos rfl]
-    rw [show (fun t : ℝ => 2 / (1 + t)) =
-      (fun t => 2 * (1 + t)⁻¹) by funext t; ring,
-      intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_comp_add_left]
-    norm_num [integral_inv_of_pos]
+    have hi : (∫ t in (0 : ℝ)..1, (1 + t)⁻¹) = Real.log 2 := by
+      calc
+        _ = ∫ t in (1 : ℝ)..2, t⁻¹ := by
+          simpa only [add_zero, one_add_one_eq_two] using
+            (intervalIntegral.integral_comp_add_left
+              (fun t : ℝ => t⁻¹) (a := 0) (b := 1) 1)
+        _ = Real.log 2 := by
+          rw [integral_inv_of_pos (by norm_num) (by norm_num)]
+          norm_num
+    calc
+      _ = 2 * (∫ t in (0 : ℝ)..1, (1 + t)⁻¹) := by rw [hi]
+      _ = ∫ t in (0 : ℝ)..1, 2 * (1 + t)⁻¹ :=
+        (intervalIntegral.integral_const_mul _ _).symm
+      _ = _ := by
+        apply intervalIntegral.integral_congr
+        intro t _
+        simp [kernel, div_eq_mul_inv]
   · have hm' : 1 < m := lt_of_le_of_ne hm (Ne.symm h)
-    have hp : ContinuousOn (fun t : ℝ => (m + t)⁻¹) (Icc 0 1) :=
-      (continuousOn_const.add continuousOn_id).inv₀ (fun t ht => by linarith [ht.1])
-    have hq : ContinuousOn (fun t : ℝ => (m - t)⁻¹) (Icc 0 1) :=
-      (continuousOn_const.sub continuousOn_id).inv₀ (fun t ht => by linarith [ht.2])
+    have hp : ContinuousOn (fun t : ℝ => (m + t)⁻¹) (Set.Icc 0 1) := by
+      apply (continuousOn_const.add continuousOn_id).inv₀
+      intro t ht
+      change m + t ≠ 0
+      linarith [ht.1]
+    have hq : ContinuousOn (fun t : ℝ => (m - t)⁻¹) (Set.Icc 0 1) := by
+      apply (continuousOn_const.sub continuousOn_id).inv₀
+      intro t ht
+      change m - t ≠ 0
+      linarith [ht.2]
+    have hpi : (∫ t in (0 : ℝ)..1, (m + t)⁻¹) =
+        Real.log ((m + 1) / m) := by
+      calc
+        _ = ∫ t in m..m + 1, t⁻¹ := by
+          simpa only [add_zero] using
+            (intervalIntegral.integral_comp_add_left
+              (fun t : ℝ => t⁻¹) (a := 0) (b := 1) m)
+        _ = _ := integral_inv_of_pos (by linarith) (by linarith)
+    have hqi : (∫ t in (0 : ℝ)..1, (m - t)⁻¹) =
+        Real.log (m / (m - 1)) := by
+      calc
+        _ = ∫ t in m - 1..m, t⁻¹ := by
+          simpa only [sub_zero] using
+            (intervalIntegral.integral_comp_sub_left
+              (fun t : ℝ => t⁻¹) (a := 0) (b := 1) m)
+        _ = _ := integral_inv_of_pos (by linarith) (by linarith)
     have he : (∫ t in (0 : ℝ)..1, kernel m t) =
         (m + 1) * Real.log ((m + 1) / m) -
           (m - 1) * Real.log (m / (m - 1)) := by
@@ -93,8 +139,10 @@ private theorem eta_integral (m : ℝ) (hm : 1 ≤ m) :
             (m - 1) * (m - t)⁻¹) := by
           apply intervalIntegral.integral_congr
           intro t ht
-          rw [uIcc_of_le (by norm_num)] at ht
-          simp only [kernel, if_neg h]
+          rw [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at ht
+          change kernel m t = (m + 1) * (m + t)⁻¹ - (m - 1) * (m - t)⁻¹
+          rw [show kernel m t = 2 * (1 - t) * m / (m ^ 2 - t ^ 2) by
+            simp [kernel, h]]
           have ha : m + t ≠ 0 := by linarith [ht.1]
           have hb : m - t ≠ 0 := by linarith [ht.2]
           have hc : m ^ 2 - t ^ 2 ≠ 0 := by
@@ -103,16 +151,14 @@ private theorem eta_integral (m : ℝ) (hm : 1 ≤ m) :
             nlinarith
           field_simp [ha, hb, hc]
           <;> ring
-        _ = _ := by
-          rw [intervalIntegral.integral_sub
+        _ = (∫ t in (0 : ℝ)..1, (m + 1) * (m + t)⁻¹) -
+            ∫ t in (0 : ℝ)..1, (m - 1) * (m - t)⁻¹ :=
+          intervalIntegral.integral_sub
             ((hp.const_mul _).intervalIntegrable_of_Icc (by norm_num))
-            ((hq.const_mul _).intervalIntegrable_of_Icc (by norm_num)),
-            intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-            intervalIntegral.integral_comp_add_left,
-            intervalIntegral.integral_comp_sub_left]
-          simp only [add_zero, sub_zero]
-          rw [integral_inv_of_pos (by linarith) (by linarith),
-            integral_inv_of_pos (by linarith) (by linarith)]
+            ((hq.const_mul _).intervalIntegrable_of_Icc (by norm_num))
+        _ = _ := by
+          rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+            hpi, hqi]
     rw [he, Real.log_div (by linarith) (by linarith),
       Real.log_div (by linarith) (by linarith)]
     unfold eta
@@ -124,9 +170,10 @@ private theorem eta_nonneg (m : ℝ) (hm : 1 ≤ m) : 0 ≤ eta m := by
   intro t ht
   have ht0 : 0 ≤ t := ht.1
   by_cases h : m = 1
-  · simp only [kernel, if_pos h]
+  · rw [show kernel m t = 2 / (1 + t) by simp [kernel, h]]
     positivity
-  · simp only [kernel, if_neg h]
+  · rw [show kernel m t = 2 * (1 - t) * m / (m ^ 2 - t ^ 2) by
+      simp [kernel, h]]
     have : 0 ≤ m ^ 2 - t ^ 2 := by
       nlinarith [mul_nonneg (show 0 ≤ m - t by linarith [ht.2])
         (show 0 ≤ m + t by linarith [ht.1])]
@@ -167,7 +214,8 @@ private theorem eta_upper (m : ℝ) (hm : 2 ≤ m) :
       nlinarith [mul_pos (show 0 < m - t by linarith [ht.2])
         (show 0 < m + t by linarith [ht.1])]
     have hm1 : m ≠ 1 := by linarith
-    simp only [kernel, if_neg hm1]
+    rw [show kernel m t = 2 * (1 - t) * m / (m ^ 2 - t ^ 2) by
+      simp [kernel, hm1]]
     have hpoint : m / (m ^ 2 - t ^ 2) ≤ m / (m ^ 2 - 1) := by
       apply (div_le_div_iff₀ hd hu).2
       have ht2 : t ^ 2 ≤ 1 := by
@@ -178,16 +226,21 @@ private theorem eta_upper (m : ℝ) (hm : 2 ≤ m) :
     dsimp [p]
     convert hpoint' using 1 <;> ring
   have hpint : (∫ t in (0 : ℝ)..1, p t) = m / (m ^ 2 - 1) := by
-    have hp' : p = fun t => 2 * (m / (m ^ 2 - 1)) -
-        (2 * (m / (m ^ 2 - 1))) * t := by
-      funext t
-      dsimp [p]
-      ring
-    rw [hp', intervalIntegral.integral_sub intervalIntegrable_const
-      ((continuous_const.mul continuous_id).intervalIntegrable 0 1),
-      intervalIntegral.integral_const_mul, intervalIntegral.integral_const, integral_id]
-    norm_num
-    <;> ring
+    calc
+      _ = ∫ t in (0 : ℝ)..1, 2 * (m / (m ^ 2 - 1)) -
+          (2 * (m / (m ^ 2 - 1))) * t := by
+        apply intervalIntegral.integral_congr
+        intro t _
+        dsimp [p]
+        ring
+      _ = (∫ _ in (0 : ℝ)..1, 2 * (m / (m ^ 2 - 1))) -
+          ∫ t in (0 : ℝ)..1, (2 * (m / (m ^ 2 - 1))) * t :=
+        intervalIntegral.integral_sub intervalIntegrable_const
+          ((continuous_const.mul continuous_id).intervalIntegrable 0 1)
+      _ = _ := by
+        rw [intervalIntegral.integral_const_mul]
+        norm_num [intervalIntegral.integral_const, integral_id]
+        <;> ring
   exact hle.trans_eq hpint
 
 private theorem eta_sq_upper (m : ℝ) (hm : 2 ≤ m) :
@@ -249,7 +302,9 @@ private theorem eta_square_sum (M : ℕ) :
         apply sum_le_sum
         intro j _
         have he := eta_sq_upper ((j : ℝ) + 3)
-          (by have := Nat.cast_nonneg (R := ℝ) j; linarith)
+          (by
+            have hj : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
+            linarith)
         have harg : (j : ℝ) + 3 - 1 = (j : ℝ) + 2 := by ring
         simpa only [harg] using he
       _ ≤ 1 / 2 := by
@@ -277,7 +332,9 @@ private theorem eta_difference_sum (M : ℕ) :
   have hd : ∀ j, 0 ≤ d j := by
     intro j
     dsimp [d]
-    have h := eta_antitone_step ((j : ℝ) + 2) (by have := Nat.cast_nonneg (R := ℝ) j; linarith)
+    have h := eta_antitone_step ((j : ℝ) + 2) (by
+      have hj : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
+      linarith)
     convert sub_nonneg.mpr h using 1 <;> congr 1 <;> ring
   have htel : (∑ j ∈ range M, d j) = eta 2 - eta ((M : ℝ) + 2) := by
     induction M with
@@ -290,7 +347,9 @@ private theorem eta_difference_sum (M : ℕ) :
   have hsum0 : 0 ≤ ∑ j ∈ range M, d j := sum_nonneg (fun j _ => hd j)
   have hsum : (∑ j ∈ range M, d j) ≤ 3 / 5 := by
     rw [htel]
-    have := eta_nonneg ((M : ℝ) + 2) (by have := Nat.cast_nonneg (R := ℝ) M; linarith)
+    have := eta_nonneg ((M : ℝ) + 2) (by
+      have hM : (0 : ℝ) ≤ (M : ℝ) := Nat.cast_nonneg M
+      linarith)
     linarith
   have htail : (∑ j ∈ range M, d j ^ 2) ≤ 9 / 25 := by
     have hsq := sum_sq_le_sq_sum_of_nonneg (s := range M) (fun j _ => hd j)
@@ -327,14 +386,13 @@ private theorem real_eta_bound (M : ℕ) (z : ℕ → ℝ) (hzero : z 0 = 0)
     (∑ j ∈ range M, eta ((j : ℝ) + 1) * z (j + 1)) ^ 2 ≤
       (∑ j ∈ range M, z (j + 1) ^ 2) +
         ∑ j ∈ range (M + 1), (z (j + 1) + z j) ^ 2 := by
-  let a : Fin M ⊕ Fin (M + 1) → ℝ := Sum.elim
-    (fun j => eta ((j.val : ℝ) + 1) - eta ((j.val : ℝ) + 2))
-    (fun j => eta ((j.val : ℝ) + 1))
-  let b : Fin M ⊕ Fin (M + 1) → ℝ := Sum.elim
-    (fun j => z (j.val + 1)) (fun j => z (j.val + 1) + z j.val)
-  have hcs := sum_mul_sq_le_sq_mul_sq univ a b
-  simp only [Fintype.sum_sum_type, a, b, Sum.elim_inl, Sum.elim_inr,
-    Fin.sum_univ_eq_sum_range] at hcs
+  let a : ℕ ⊕ ℕ → ℝ := Sum.elim
+    (fun j => eta ((j : ℝ) + 1) - eta ((j : ℝ) + 2))
+    (fun j => eta ((j : ℝ) + 1))
+  let b : ℕ ⊕ ℕ → ℝ := Sum.elim
+    (fun j => z (j + 1)) (fun j => z (j + 1) + z j)
+  have hcs := sum_mul_sq_le_sq_mul_sq ((range M).disjSum (range (M + 1))) a b
+  simp only [sum_disjSum, a, b, Sum.elim_inl, Sum.elim_inr] at hcs
   have hi := two_block_identity M z hzero hend
   have hcoeff : (∑ j ∈ range M,
       (eta ((j : ℝ) + 1) - eta ((j : ℝ) + 2)) ^ 2) +
@@ -382,7 +440,8 @@ theorem balazard_gram_le_five (M : ℕ) (z : ℕ → ℂ) (hzero : z 0 = 0)
   have him := real_gram_bound M (fun j => (z j).im)
     (by simp [hzero]) (by simp [hend])
   simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
-    Complex.re_sum, Complex.im_sum, Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
+    Complex.re_sum, Complex.im_sum, Complex.mul_re, Complex.mul_im,
+    Complex.ofReal_re, Complex.ofReal_im,
     zero_mul, sub_zero, add_zero, ← sq, sum_add_distrib]
   linarith
 
