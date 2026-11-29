@@ -60,7 +60,6 @@ internal sealed class CoordinateInterchangeKernelDocument : IScribeDocumentDefin
                         "a kernel L satisfying all the same hypotheses. With probes the first " +
                         "coordinate generator and the interchange, L has overlap t, contrast zero, " +
                         "and discrepancy J. If all entries of K are rational, so are those of L. " +
-                        "The order of the first coordinate generator is n for positive n. " +
                         "Taking n = 0 uses ZMod 0, the integers, and imposes no restriction on g.")),
                     Paragraph(Text("For example, in the symmetric group on four points let g be the " +
                         "cycle (0 1 2), h the transposition (2 3), and let K(x,y) be the fraction " +
@@ -69,6 +68,31 @@ internal sealed class CoordinateInterchangeKernelDocument : IScribeDocumentDefin
                         "while P(1,1) is zero. The transported kernel on W_3 has t = 1/4 " +
                         "and J = 3/4, with both odd probe readings zero. This realizes the " +
                         "same nonzero order discrepancy at zero contrast."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("cyclic-attainable-projections"),
+                DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_cyclic_tfae"),
+                H("Exact cyclic projections at zero contrast"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Fix a modulus n and a source universe. Under the same kernel " +
+                        "hypotheses, three conditions on a real pair (t,J) are equivalent. It is " +
+                        "realized by a source with gⁿ = 1, it is realized by a source with " +
+                        "orderOf g = n, and it is realized on W_n at zero contrast with the " +
+                        "first-coordinate unit step and the interchange as probes. Exact order " +
+                        "implies the power condition. The cyclic transfer gives the forward " +
+                        "direction with rational target entries whenever the source entries are " +
+                        "rational.")),
+                    Paragraph(Text("For the reverse direction use the given kernel on W_n with " +
+                        "its prescribed probes. The unit step of ZMod n has additive order n. " +
+                        "The first-coordinate inclusion and the base inclusion into the " +
+                        "semidirect product are injective homomorphisms, so the first probe has " +
+                        "the same order. To obtain a source in any universe, lift W_n and pull " +
+                        "the kernel back along the projection. This projection is a group " +
+                        "isomorphism and preserves the probe orders and readings. At positive n " +
+                        "the fixed carrier and its lift are finite, including n = 1 where the " +
+                        "first probe is the identity. At n = 0 the power condition is automatic, " +
+                        "the base is the integer lattice, and orderOf = 0 denotes infinite " +
+                        "order."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("attainable-projection"),
                 DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_iff_fixed"),

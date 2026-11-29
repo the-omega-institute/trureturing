@@ -32,11 +32,25 @@ Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.fixed_cycl
 
 *Commentary.*
 
-Assume the same kernel hypotheses and suppose g raised to n equals the identity. The power homomorphism from the additive group ZMod n sends the unit step to g. Apply the simultaneous reduction to this homomorphism and evaluate at the unit step. On the semidirect product W_n of two copies of the additive group ZMod n by the cyclic group of order two acting by coordinate interchange, there is a kernel L satisfying all the same hypotheses. With probes the first coordinate generator and the interchange, L has overlap t, contrast zero, and discrepancy J. If all entries of K are rational, so are those of L. The order of the first coordinate generator is n for positive n. Taking n = 0 uses ZMod 0, the integers, and imposes no restriction on g.
+Assume the same kernel hypotheses and suppose g raised to n equals the identity. The power homomorphism from the additive group ZMod n sends the unit step to g. Apply the simultaneous reduction to this homomorphism and evaluate at the unit step. On the semidirect product W_n of two copies of the additive group ZMod n by the cyclic group of order two acting by coordinate interchange, there is a kernel L satisfying all the same hypotheses. With probes the first coordinate generator and the interchange, L has overlap t, contrast zero, and discrepancy J. If all entries of K are rational, so are those of L. Taking n = 0 uses ZMod 0, the integers, and imposes no restriction on g.
 
 For example, in the symmetric group on four points let g be the cycle (0 1 2), h the transposition (2 3), and let K(x,y) be the fraction of points on which x and y agree. The input readings are t = 1/4, d = 1/2, and J = 3/4. The signed lattice moment P(−1,1) is 1/4 while P(1,1) is zero. The transported kernel on W_3 has t = 1/4 and J = 3/4, with both odd probe readings zero. This realizes the same nonzero order discrepancy at zero contrast.
 
-**Theorem 1.3 (Exact attainable projection at zero contrast).**
+**Theorem 1.3 (Exact cyclic projections at zero contrast).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_cyclic_tfae`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_cyclic_tfae` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Fix a modulus n and a source universe. Under the same kernel hypotheses, three conditions on a real pair (t,J) are equivalent. It is realized by a source with gⁿ = 1, it is realized by a source with orderOf g = n, and it is realized on W_n at zero contrast with the first-coordinate unit step and the interchange as probes. Exact order implies the power condition. The cyclic transfer gives the forward direction with rational target entries whenever the source entries are rational.
+
+For the reverse direction use the given kernel on W_n with its prescribed probes. The unit step of ZMod n has additive order n. The first-coordinate inclusion and the base inclusion into the semidirect product are injective homomorphisms, so the first probe has the same order. To obtain a source in any universe, lift W_n and pull the kernel back along the projection. This projection is a group isomorphism and preserves the probe orders and readings. At positive n the fixed carrier and its lift are finite, including n = 1 where the first probe is the identity. At n = 0 the power condition is automatic, the base is the integer lattice, and orderOf = 0 denotes infinite order.
+
+**Theorem 1.4 (Exact attainable projection at zero contrast).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_iff_fixed`
 
@@ -52,6 +66,7 @@ Strict separation imposes an additional property. If t = 1, the first coordinate
 
 ## References
 
+- Truth anchor: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_cyclic_tfae`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.attainable_iff_fixed`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.fixed_cyclic_reduction`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel.simultaneous_reduction`

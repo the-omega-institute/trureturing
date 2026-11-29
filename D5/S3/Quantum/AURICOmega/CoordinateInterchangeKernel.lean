@@ -10,11 +10,13 @@ import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.Algebra.Group.ULift
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.TFAE
 import OmegaBuild.Commands
 
 compile_only_with_mathlib
@@ -23,14 +25,15 @@ compile_only_with_mathlib
 # Fixed coordinate-interchange kernels
 
 For normalized nonnegative symmetric bi-invariant Gram kernels, the order discrepancy
-between gh and hg is preserved by a passage to two conjugate commuting families.
-Cyclicity of the central reading
-provides the finite Gram identity. Averaging the two directions and extending by zero
+between gh and hg is preserved by a passage to two conjugate families, each internally
+commutative. Cyclicity of the central reading provides the finite Gram identity.
+Averaging the two directions and extending by zero
 across the interchange coset preserves finite Gram positivity and gives zero contrast
 simultaneously for every first-coordinate probe.
 
-The integer carrier works for any source group, and the modular carrier applies whenever
-g raised to n equals the identity. Strict separation is a separate condition.
+The integer carrier works for any source group. At each modulus n, the fixed probes
+give exactly the pairs attainable with g raised to n equal to the identity, and exactly
+the pairs attainable with orderOf g = n. Strict separation is a separate condition.
 -/
 
 namespace D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel
@@ -434,6 +437,15 @@ def Attainable (t J : ℝ) : Prop :=
   ∃ (G : Type u) (_ : Group G) (K : G → G → ℝ) (g h : G),
     IsKernel K ∧ overlap K g = t ∧ discrepancy K g h = J
 
+private theorem isKernel_ulift {G : Type v} [Group G] {K : G → G → ℝ} (hk : IsKernel K) :
+    IsKernel (fun x y : ULift.{u} G ↦ K x.down y.down) where
+  normalized := fun x ↦ hk.normalized x.down
+  nonneg := fun x y ↦ hk.nonneg x.down y.down
+  symmetric := fun x y ↦ hk.symmetric x.down y.down
+  left := fun z x y ↦ hk.left z.down x.down y.down
+  right := fun z x y ↦ hk.right z.down x.down y.down
+  psd := fun n x c ↦ hk.psd n (fun i ↦ (x i).down) c
+
 /-- In every universe the entire real overlap and discrepancy projection is the
 zero-contrast slice of the fixed integer coordinate-interchange group. -/
 theorem attainable_iff_fixed (t J : ℝ) :
@@ -446,15 +458,55 @@ theorem attainable_iff_fixed (t J : ℝ) :
     obtain ⟨L, hL, _, hLt, hLd, hLJ⟩ := fixed_group_reduction hk g h
     exact ⟨L, hL, hLt.trans ht, hLd, hLJ.trans hJ⟩
   · rintro ⟨L, hL, hLt, _, hLJ⟩
-    let lifted : ULift.{u} W → ULift.{u} W → ℝ := fun x y ↦ L x.down y.down
-    have hLifted : IsKernel lifted := {
-      normalized := fun x ↦ hL.normalized x.down
-      nonneg := fun x y ↦ hL.nonneg x.down y.down
-      symmetric := fun x y ↦ hL.symmetric x.down y.down
-      left := fun z x y ↦ hL.left z.down x.down y.down
-      right := fun z x y ↦ hL.right z.down x.down y.down
-      psd := fun n x c ↦ hL.psd n (fun i ↦ (x i).down) c }
-    exact ⟨ULift.{u} W, inferInstance, lifted, ULift.up (first (Multiplicative.ofAdd (1 : ZMod 0))),
-      ULift.up flip, hLifted, hLt, hLJ⟩
+    exact ⟨ULift.{u} W, inferInstance, fun x y ↦ L x.down y.down,
+      ULift.up (first (Multiplicative.ofAdd (1 : ZMod 0))), ULift.up flip,
+      isKernel_ulift hL, hLt, hLJ⟩
+
+/-- At positive moduli the fixed interchange carrier is finite. -/
+instance (n : ℕ) [NeZero n] : Finite (Wn n) :=
+  Finite.of_injective (fun x : Wn n ↦ (x.left, x.right))
+    (fun _ _ h ↦ SemidirectProduct.ext (congrArg Prod.fst h) (congrArg Prod.snd h))
+
+private theorem first_unit_order (n : ℕ) :
+    orderOf (first (Multiplicative.ofAdd (1 : ZMod n))) = n := by
+  let e := Multiplicative.ofAdd (1 : ZMod n)
+  let coordinate := MonoidHom.inl (Cyclic n) (Cyclic n)
+  have hinj : Function.Injective coordinate := fun _ _ h ↦ congrArg Prod.fst h
+  change orderOf (SemidirectProduct.inl (φ := swapAction (Cyclic n)) (coordinate e)) = n
+  rw [orderOf_injective _ SemidirectProduct.inl_injective, orderOf_injective _ hinj]
+  exact ZMod.addOrderOf_one n
+
+private theorem lifted_first_unit_order (n : ℕ) :
+    orderOf (ULift.up (first (Multiplicative.ofAdd (1 : ZMod n))) : ULift.{u} (Wn n)) = n := by
+  let e : Wn n ≃* ULift.{u} (Wn n) := MulEquiv.ulift.symm
+  change orderOf (e (first (Multiplicative.ofAdd (1 : ZMod n)))) = n
+  rw [e.orderOf_eq, first_unit_order]
+
+/-- In every source universe, the power-constrained and exact-order projections
+both coincide with the zero-contrast slice on the fixed modular carrier. The reverse
+witness uses its first-coordinate unit step, whose Mathlib order is n even at n = 0. -/
+theorem attainable_cyclic_tfae (n : ℕ) (t J : ℝ) :
+    List.TFAE [
+      ∃ (G : Type u) (_ : Group G) (K : G → G → ℝ) (g h : G),
+        IsKernel K ∧ g ^ n = 1 ∧ overlap K g = t ∧ discrepancy K g h = J,
+      ∃ (G : Type u) (_ : Group G) (K : G → G → ℝ) (g h : G),
+        IsKernel K ∧ orderOf g = n ∧ overlap K g = t ∧ discrepancy K g h = J,
+      ∃ L : Wn n → Wn n → ℝ, IsKernel L ∧
+        overlap L (first (Multiplicative.ofAdd (1 : ZMod n))) = t ∧
+        contrast L (first (Multiplicative.ofAdd (1 : ZMod n))) flip = 0 ∧
+        discrepancy L (first (Multiplicative.ofAdd (1 : ZMod n))) flip = J] := by
+  tfae_have 1 → 3 := by
+    rintro ⟨G, inst, K, g, h, hk, hn, ht, hJ⟩
+    obtain ⟨L, hL, _, hLt, hLd, hLJ⟩ := fixed_cyclic_reduction hk g h n hn
+    exact ⟨L, hL, hLt.trans ht, hLd, hLJ.trans hJ⟩
+  tfae_have 3 → 2 := by
+    rintro ⟨L, hL, ht, _, hJ⟩
+    exact ⟨ULift.{u} (Wn n), inferInstance, fun x y ↦ L x.down y.down,
+      ULift.up (first (Multiplicative.ofAdd (1 : ZMod n))), ULift.up flip,
+      isKernel_ulift hL, lifted_first_unit_order n, ht, hJ⟩
+  tfae_have 2 → 1 := by
+    rintro ⟨G, inst, K, g, h, hk, hn, ht, hJ⟩
+    exact ⟨G, inst, K, g, h, hk, hn ▸ pow_orderOf_eq_one g, ht, hJ⟩
+  tfae_finish
 
 end D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel

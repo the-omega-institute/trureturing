@@ -271,6 +271,71 @@ def cyclicRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
   familyRecord := none
   options := #[]
 
+private abbrev cyclicProjectionArena : Arena where
+  signature := cyclicSignature
+  Law R := ∀ (n : ℕ) (t J : ℝ),
+    List.TFAE [
+      ∃ (G : Type u) (_ : Group G) (K : G → G → ℝ) (g h : G),
+        IsKernel K ∧ g ^ n = 1 ∧ overlap K g = t ∧ discrepancy K g h = J,
+      ∃ (G : Type u) (_ : Group G) (K : G → G → ℝ) (g h : G),
+        IsKernel K ∧ orderOf g = n ∧ overlap K g = t ∧ discrepancy K g h = J,
+      ∃ L : Wn n → Wn n → ℝ, IsKernel L ∧ overlap L (probe n) = t ∧
+        contrast L (probe n) flip = 0 ∧ R.readout () n L = J]
+
+private theorem cyclicProjection_rejected : ¬ cyclicProjectionArena.{u}.Law cyclicRejected := by
+  intro h
+  have hSource : ∃ (G : Type u) (_ : Group G) (K : G → G → ℝ) (g h : G),
+      IsKernel K ∧ g ^ (0 : ℕ) = 1 ∧ overlap K g = 1 ∧ discrepancy K g h = 0 := by
+    refine ⟨ULift.{u} W, inferInstance, constantKernel _, 1, 1, constant_isKernel _,
+      pow_zero _, rfl, ?_⟩
+    norm_num [discrepancy, constantKernel]
+  obtain ⟨L, _, _, _, hJ⟩ := ((h 0 1 0).out 1 3).mp hSource
+  change (2 : ℝ) = 0 at hJ
+  norm_num at hJ
+
+def cyclicProjectionFamily :
+    Registration cyclicProjectionArena.{u} (type_of% @attainable_cyclic_tfae.{u}) where
+  actual := cyclicActual
+  bridge := Iff.rfl
+  variation := ⟨@attainable_cyclic_tfae.{u}, cyclicRejected, cyclicProjection_rejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity cyclicProjectionArena.Law
+    cyclicActual cyclicRejected cyclicProjection_rejected
+  dependence := fun _ => ⟨0, constantKernel W, deltaKernel, moment_dependence.2.2⟩
+
+def cyclicProjectionRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@attainable_cyclic_tfae.{u}) (Realization cyclicSignature) Unit Unit where
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel.cyclicProjectionUnit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel.cyclicProjectionFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨cyclicProjectionArena⟩
+  objectArena := .source ⟨cyclicProjectionArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source cyclicProjectionArena ⟨cyclicProjectionFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize cyclicSignature (fun _ n L => discrepancy L
+    (first (Multiplicative.ofAdd (1 : ZMod n))) flip) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "arg", "arg", "arg", "fn", "arg",
+        "arg", "body", "arg", "arg", "arg", "fn", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 private abbrev fixedSignature : Signature :=
   Reg.Support.SingleDependentReadout.signature Unit (fun _ => W → W → ℝ) (fun _ => ℝ)
 
