@@ -69,6 +69,7 @@ private theorem progression (t : ℕ) :
   unfold parameter
   have he : 4 * (3 * t + 2) + 2 = 12 * t + 10 := by omega
   rw [he]
+  clear he
   constructor
   · induction t with
     | zero => decide
