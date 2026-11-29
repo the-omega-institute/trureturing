@@ -34,7 +34,7 @@ internal sealed class IntegerGramUnitFidelityDocument : IScribeDocumentDefinitio
                         + "(3/8,0), (1,3/4), and (−3/4,−1) violate only the first, second, and "
                         + "third facet respectively. In Omega Math chapter 1 section 1.3 the "
                         + "third facet follows from nonnegative physical readings and the first facet. "
-                        + "The general proof is Omega.Geometry.IntegerGramUnitFidelity.integer_gram_nonneg_iff."))),
+                        + "The estimates use only ordered-ring inequalities and the discreteness of the integer weights."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("attainable-integer-gram-gap"),
                 DeclarationHandle.Create(
@@ -49,8 +49,8 @@ internal sealed class IntegerGramUnitFidelityDocument : IScribeDocumentDefinitio
                         + "the inequality would admit d = 2, which unit-interval readings cannot "
                         + "realize. Chapter 1 section 1.3 uses the attained endpoint to quantify "
                         + "finite resolution and the fixed-pair result to distinguish two pairs "
-                        + "with identical gaps. The projection proof is "
-                        + "Omega.Geometry.IntegerGramUnitFidelity.exists_integer_gram_gap_iff."))),
+                        + "with identical gaps. "
+                        + "Both bounds can therefore be tested on finite measurement examples."))),
                 DescribeRole.Theorem)),
         []));
 }
