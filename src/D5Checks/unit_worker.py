@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 
-from host_lake import ROOT, UPSTREAM, lake_layout, unit_profile, upstream_portable
+from host_lake import ROOT, UPSTREAM, lake_layout, stage_foundations, unit_profile, upstream_portable
 import portable
 
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
@@ -376,6 +376,11 @@ class Worker:
             raise ValueError("unexpected Omega unit outcome")
         return row
 
+    def projection_inputs(self, unit, directory):
+        modules = [self.units[d]["module"] for d in unit["deps"] if self.receipts[d]["outcome"] == "compile"]
+        stage_foundations(self.views["strict"], directory, modules)
+        return directory
+
     def install(self, key):
         if key in self.installed:
             return
@@ -390,7 +395,8 @@ class Worker:
             with tempfile.TemporaryDirectory(dir=self.directory) as temp:
                 compiler.install(row, file, self.views[backend], Path(temp))
         elif row["outcome"] == "projection":
-            basis = install_projection(self.views["strict"], self.projection, file)
+            with tempfile.TemporaryDirectory(dir=self.directory) as temp:
+                basis = install_projection(self.projection_inputs(unit, Path(temp)), self.projection, file)
             # Lake can write sibling witnesses here, while the audit compares the immutable projection.
             live = self.directory / "hosted-lake"
             shutil.copytree(self.projection, live)
@@ -524,7 +530,8 @@ class Worker:
                 unit = self.units[key]
                 outcome = kind
                 if kind == "projection":
-                    write_projection(self.views["strict"], directory / "projection", file)
+                    raw = self.projection_inputs(unit, directory / "raw")
+                    write_projection(raw, directory / "projection", file)
                 elif kind == "audit":
                     file = directory / key
                 elif key in compilers:

@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -258,12 +259,35 @@ def build_profiles(graph, selections, options, original=None):
         result = subprocess.call([*lake, "build", *options, *isolated], cwd=ROOT)
         if result:
             return result
-    witness_lake = ordinary_import_layout(libraries)
+    witness_lake = ordinary_import_layout(libraries, foundations)
     return subprocess.call([*witness_lake, "build", *options, *ordinary], cwd=ROOT)
 
 
-def ordinary_import_layout(libraries):
-    view = hosted_foundation().cached_view(libraries["OmegaInit"])
+def stage_foundations(source, destination, modules):
+    # The shared Lake build can contain compiled foundations from other targets.
+    # Give the projector exactly the strict module closure selected for this witness.
+    parts = hosted_foundation().PARTS
+    for name in modules:
+        stem = Path(*name.split("."))
+        if not (source / stem.with_suffix(".olean")).is_file():
+            raise FileNotFoundError(f"missing strict artifact for hosted projection: {name}")
+        (destination / stem).parent.mkdir(parents=True, exist_ok=True)
+        for suffix in parts:
+            part = stem.with_suffix(suffix)
+            if (source / part).is_file():
+                shutil.copyfile(source / part, destination / part)
+
+
+def ordinary_import_layout(libraries, foundations=None):
+    source = libraries["OmegaInit"]
+    helper = hosted_foundation()
+    if foundations is None:
+        view = helper.cached_view(source)
+    else:
+        with tempfile.TemporaryDirectory() as staged:
+            stage_foundations(source, Path(staged), foundations)
+            view = helper.cached_view(Path(staged))
+        helper.link_other_roots(source, view)
     command, _ = lake_layout(True, False, hosted=(view, view.name))
     return command
 

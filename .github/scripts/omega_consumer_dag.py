@@ -91,7 +91,7 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
     projection = ("projection", "hosted", "OmegaChecks.InitPort.Hosted")
     hosted_closure = reachable(strict, mixed)
     if mixed:
-        foundation = {n for n in members - mixed if family(n) in bases | {"OmegaMath"}}
+        foundation = {n for n in hosted_closure if family(n) in bases | {"OmegaMath"}}
         add(*projection, sources["strict"][projection[2]], {("compile", "strict", n) for n in foundation})
         # Mixed host code sees the official Init environment with certified
         # foundation artifacts first. Shared prerequisites can need both views.
