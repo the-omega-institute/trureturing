@@ -44,7 +44,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     (by norm_num [P])
     (by norm_num [P, Function.iterate_succ_apply, derivative_add, derivative_mul,
       derivative_pow])
-    (by intro k hk; change k < 0 at hk; omega)
+    (by intro k hk; change k < 0 at hk; exact (Nat.not_lt_zero k hk).elim)
   have hc := congrArg (fun S : ℝ[X] => S.coeff 0) he
   norm_num [P, Q] at hc
 
