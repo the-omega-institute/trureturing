@@ -6,11 +6,8 @@
    utility: none
    digest: Finite trees of nested clique retention histories and their label and copy symmetries. -/
 
-import OmegaBuild.Commands
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

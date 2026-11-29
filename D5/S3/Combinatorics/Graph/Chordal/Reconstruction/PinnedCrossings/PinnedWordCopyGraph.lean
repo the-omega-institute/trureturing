@@ -6,14 +6,11 @@
    utility: none
    digest: Word-core copies, clique trees, and inherited gains. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeGroupSeparator
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedCertificates.Elimination
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Tactic.Abel
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

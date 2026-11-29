@@ -8,12 +8,9 @@
 
 import D5.S3.Quantum.Semigroups.WuCubicAngularCertificate
 import Batteries.Tactic.OpenPrivate
-import OmegaBuild.Commands
 
 /-! Wu v1 (3.54) at equal caps and exponent three. The endpoint odd masses
 give a squared Hellinger bound for the long crossing. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

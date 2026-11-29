@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.LinearAlgebra.Vandermonde
 public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.Algebra.MonoidAlgebra.Lift
@@ -19,8 +18,6 @@ public import Mathlib.Tactic.FieldSimp
 Jacobi–Trudi evaluation of the full triangular raising-operator expansion and
 Newton factorization of cross roots at a rectangular block.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

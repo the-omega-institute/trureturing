@@ -5,12 +5,9 @@
    anchors: []
    utility: none
    digest: The regular octagon norm, its facet functionals and the signed rotation frame. -/
-import OmegaBuild.Commands
 import Mathlib.Analysis.Normed.Operator.NormedSpace
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 /-! # The regular octagon plane -/
 

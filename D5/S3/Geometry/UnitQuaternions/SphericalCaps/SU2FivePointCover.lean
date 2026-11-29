@@ -6,11 +6,8 @@
    utility: none
    digest: Five points of the round three-sphere fit in a cap of cosine `-1/4`. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Metric.SphericalJung
 import D5.S3.Geometry.UnitQuaternions.UnitQuaternionMetric
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

@@ -10,11 +10,8 @@ module
 
 public import D5.S3.Topology.ThirteenPointStructuralCategoricalCovers
 public import Mathlib.Data.Fin.VecNotation
-import OmegaBuild.Commands
 
 /-! Explicit partitions for the exceptional acyclic thirteen- and fourteen-point orders. -/
-
-compile_only_with_mathlib
 
 public section
 

@@ -18,7 +18,6 @@ License and applicable notices: docs/reports/licenses/TauCeti-LICENSE.txt and do
 -/
 module
 
-public import OmegaBuild.Commands
 
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -28,8 +27,6 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Push
 
 /-! Tucker's key lemma and field-level theorem for finite families. -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

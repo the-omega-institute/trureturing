@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Algebra.Group.Basic
 public import Mathlib.Algebra.Group.Idempotent
 public import Mathlib.Algebra.Group.TypeTags.Basic
@@ -21,8 +20,6 @@ The algebraic preorder is kept as an existence relation: no cancellation or
 ambient order is assumed.  In particular, the idempotent identity obtained
 for a component is an element of the original additive monoid.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

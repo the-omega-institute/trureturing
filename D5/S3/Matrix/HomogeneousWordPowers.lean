@@ -6,7 +6,6 @@
    utility: none
    digest: Persistence and dimension growth for exact powers of algebra subspaces. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Algebra.Operations
 import Mathlib.Algebra.Module.Submodule.Union
 import Mathlib.Algebra.Polynomial.Roots
@@ -19,8 +18,6 @@ import Mathlib.Tactic.NoncommRing
 /-! Omega original.
 
 Persistence and dimension growth for exact powers of algebra subspaces. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

@@ -12,11 +12,8 @@ import D5.S3.Combinatorics.Graph.ZeroForcing.ConnectedForcingCrossingRefutation
 import D5.S3.Combinatorics.Graph.ZeroForcing.CrossingSmallestOrder
 import D5.S3.Combinatorics.Graph.ZeroForcing.SpiderConnectedForcing
 import Mathlib.Algebra.Polynomial.BigOperators
-import OmegaBuild.Commands
 
 /-! Pendant paths and branch cores of finite trees. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

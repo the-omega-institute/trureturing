@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.GroupTheory.Perm.ClosureSwap
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Basic
@@ -21,8 +20,6 @@ The definitions of hop and leap group follow Schachner and Udell,
 The cross-edge and parity-stabilizer proofs use Mathlib's permutation and
 stabilizer APIs and apply to arbitrary simple graphs under their stated hypotheses.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

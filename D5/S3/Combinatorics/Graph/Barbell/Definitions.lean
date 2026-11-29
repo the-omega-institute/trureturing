@@ -12,11 +12,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Order.Lattice.Nat
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Finset.Prod
-import OmegaBuild.Commands
 
 /-! Native barbells and the finite family of arithmetic label sets. -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

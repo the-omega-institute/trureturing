@@ -23,8 +23,6 @@ Full permitted support for finite transportation over the original nonnegative
 cone of a linearly ordered additive commutative group.
 -/
 
-compile_only_with_mathlib
-
 @[expose] public section
 namespace Omega.Refinement
 open scoped BigOperators

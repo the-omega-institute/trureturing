@@ -6,7 +6,6 @@
    utility: none
    digest: A reciprocal-square lower bound on a derivative rules out a finite endpoint limit. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Topology.Algebra.Order.Field
@@ -16,8 +15,6 @@ Omega original.
 
 A reciprocal-square lower bound on a derivative rules out a finite endpoint limit.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

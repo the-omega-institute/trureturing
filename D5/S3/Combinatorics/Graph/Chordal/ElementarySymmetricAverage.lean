@@ -6,7 +6,6 @@
    utility: none
    digest: Elementary symmetric sums and pair averaging. -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Topology.Order.Compact
@@ -20,8 +19,6 @@ The scalar estimates used to average a finite clique invariant. All symmetric
 sums are unscaled; the variance correction has coefficient one half of the
 uniform upper bound for a pair complement.
 -/
-
-compile_only_with_mathlib
 
 open scoped BigOperators
 

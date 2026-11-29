@@ -10,11 +10,8 @@ import D5.S3.Quantum.Measurement.Bloch.QubitBloch
 import D5.S3.Quantum.Information.ActualPureQubitGeometry
 import D5.S3.Quantum.CommutingMidpoint.Fidelity
 import D5.S3.Quantum.Foundation.FiniteTraceDistance
-import OmegaBuild.Commands
 
 /-! The positive-root formula and covariance identity for a finite group of qubit flags. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

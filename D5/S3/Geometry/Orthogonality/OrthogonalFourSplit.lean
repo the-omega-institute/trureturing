@@ -6,7 +6,6 @@
    utility: none
    digest: The two cross-product factors of the definite four-dimensional orthogonal Lie algebra. -/
 
-import OmegaBuild.Commands
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Lie.Classical
 import Mathlib.Algebra.Lie.Prod
@@ -18,8 +17,6 @@ import Mathlib.Tactic.Ring
 /-! Omega original.
 
 The two cross-product factors of the definite four-dimensional orthogonal Lie algebra. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 
