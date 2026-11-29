@@ -3885,6 +3885,213 @@ theorem second_borcherds_compression
 
 #print axioms second_borcherds_compression
 
+private theorem trace_of_pair_adjoint (hn : s.Nondegenerate) {X Y : Module.End ℂ P}
+    (adj : ∀ a b, s (Y a) b = s a (X b)) :
+    LinearMap.trace ℂ P Y = LinearMap.trace ℂ P X := by
+  have h : (s.toDual hn).conj Y = X.dualMap := by
+    apply LinearMap.ext
+    intro q
+    obtain ⟨a, rfl⟩ := (s.toDual hn).surjective q
+    apply LinearMap.ext
+    intro b
+    change s (Y ((s.toDual hn).symm ((s.toDual hn) a))) b = s a (X b)
+    rw [LinearEquiv.symm_apply_apply]
+    exact adj a b
+  rw [← LinearMap.trace_conj' Y (s.toDual hn), h]
+  exact LinearMap.trace_transpose' X
+
+include vir grades gradeOne hi primaryRange in
+/-- Contract the second Borcherds identity against the weight-three zero mode
+of `d`. The `325/8` coefficient comes from the action of the exterior-square
+commutator on the weight-five channel. -/
+theorem second_borcherds_trace
+    (conformal : ope.conformal = ω) (sameInclusion : ope.iP = iP)
+    (hn : s.Nondegenerate) (ht : t.Nondegenerate)
+    (formP : s.IsSymm) (modePairings : ModePairings ope t)
+    (ward : WardContractions B D hn t)
+    (pairing : ∀ a b, form (iP a) (iP b) = s a b)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (x y : V), form (μ (1 - n) ω x) y = form x (L n y))
+    (adjP : ∀ (p : P) (j : ℤ) (x y : V), form (μ j (ope.iP p) x) y =
+      -form x (μ (4 - j) (ope.iP p) y))
+    (adjR : ∀ (r : R) (x y : V), form (μ 6 (ope.iR r) x) y =
+      -form x (μ 2 (ope.iR r) y))
+    (gradeR : ∀ r, ope.iR r ∈ G.grade 5) (weightP : ∀ a, L 0 (iP a) = (3 : ℂ) • iP a)
+    (weightR : ∀ r, L 0 (ope.iR r) = (5 : ℂ) • ope.iR r)
+    (highestR : ∀ r n, 0 < n → L n (ope.iR r) = 0) (c d : P) (r : R) :
+    let T := (LinearMap.applyₗ (R := ℂ) (ope.iR r)).comp (mixedFourAction (F := F) ω ope.iP)
+    let E := ope.iQ.comp (ope.C c)
+    LinearMap.trace ℂ P (((primaryPairAdjoint (form := form) hn T).comp E) * ope.primaryAction d) =
+      (51875 / 24 : ℂ) * t r (D (wedge c d)) := by
+  let T := (LinearMap.applyₗ (R := ℂ) (ope.iR r)).comp (mixedFourAction (F := F) ω ope.iP)
+  let E := ope.iQ.comp (ope.C c)
+  let X := (primaryPairAdjoint (form := form) hn T).comp E
+  let Y := (primaryPairAdjoint (form := form) hn E).comp T
+  let Z := ope.weightFiveAction
+  let B₃ := ope.primaryAction
+  let tr := LinearMap.trace ℂ P
+  let M := C48MixedPrimaryOPE.mixedOperator hn t B D
+  obtain ⟨hB, hZ⟩ := mode_factorizations ope hn t modePairings
+  have traceW (u v : ⋀[ℂ]^2 P) :
+      tr ((-W s) u * (-W s) v) = -2 * s.exteriorPower 2 v u := by
+    rw [LinearMap.neg_apply, LinearMap.neg_apply, neg_mul_neg]
+    change LinearMap.trace ℂ P ((W s u).comp (W s v)) = _
+    exact C48MixedPrimaryTrace.trace_W_comp_W formP u v
+  have traceBZ (a : P) (j : R) : tr (Z j * B₃ a) = 0 := by
+    change tr (ope.weightFiveAction j * ope.primaryAction a) = 0
+    rw [LinearMap.trace_mul_comm ℂ (ope.weightFiveAction j) (ope.primaryAction a), hB, hZ]
+    simp only [LinearMap.comp_apply]
+    rw [traceW, C48MixedPrimaryOPE.exteriorAdjoint_pairing]
+    rw [show D (exteriorAdjoint hn s B a) = 0 from LinearMap.congr_fun ward.mixed a,
+      map_zero, mul_zero]
+  have traceBB (a : P) : tr (B₃ a * B₃ d) = (-104725 / 4 : ℂ) * s a d := by
+    change tr (ope.primaryAction a * ope.primaryAction d) = _
+    rw [hB]
+    simp only [LinearMap.comp_apply, traceW, C48MixedPrimaryOPE.exteriorAdjoint_pairing]
+    rw [show B (exteriorAdjoint hn s B a) = (104725 / 8 : ℂ) • a from
+      LinearMap.congr_fun ward.bracket a, map_smul, smul_eq_mul, formP.eq d a]
+    ring
+  have hDM (u : ⋀[ℂ]^2 P) : D (M u) = (325 / 8 : ℂ) • D u := by
+    have cross : D (exteriorAdjoint hn s B (B u)) = 0 := LinearMap.congr_fun ward.mixed (B u)
+    have five : D (exteriorAdjoint hn t D (D u)) = (41 : ℂ) • D u :=
+      LinearMap.congr_fun ward.weightFive (D u)
+    simp only [M, C48MixedPrimaryOPE.mixedOperator, C48MixedPrimaryOPE.bracketGram,
+      C48MixedPrimaryOPE.weightFiveGram, LinearMap.add_apply, LinearMap.smul_apply,
+      LinearMap.comp_apply, LinearMap.id_apply, map_add, map_smul, cross, five, smul_zero, zero_add]
+    module
+  have traceComm : tr ((Z r * B₃ c - B₃ c * Z r) * B₃ d) =
+      (-325 / 4 : ℂ) * t r (D (wedge c d)) := by
+    have cycle (X Y K : Module.End ℂ P) : tr ((X * Y) * K) = tr ((Y * K) * X) := by
+      rw [mul_assoc, LinearMap.trace_mul_comm ℂ X (Y * K)]
+    have hcycle : tr ((Z r * B₃ c - B₃ c * Z r) * B₃ d) =
+        tr ((B₃ c * B₃ d - B₃ d * B₃ c) * Z r) := by
+      simp only [sub_mul, map_sub]
+      rw [cycle (Z r) (B₃ c) (B₃ d), cycle (B₃ c) (Z r) (B₃ d),
+        cycle (Z r) (B₃ d) (B₃ c)]
+    have h := LinearMap.congr_fun
+      (C48MixedPrimaryOPE.operator_factorizations ope hn t formP modePairings).1 (wedge c d)
+    rw [C48MixedPrimaryOPE.commutator_wedge] at h
+    change B₃ c * B₃ d - B₃ d * B₃ c = (-W s) (M (wedge c d)) at h
+    rw [hcycle, h]
+    change tr ((-W s) (M (wedge c d)) * ope.weightFiveAction r) = _
+    rw [hZ]
+    simp only [LinearMap.comp_apply, traceW, C48MixedPrimaryOPE.exteriorAdjoint_pairing,
+      hDM, map_smul, smul_eq_mul]
+    ring
+  have skewB (a b : P) : s (B₃ d a) b = -s a (B₃ d b) := by
+    rw [formP.eq a, modePairings.bracket, modePairings.bracket,
+      LocalOPE.wedge_swap a b, map_neg, map_neg, neg_neg]
+  have traceY : tr (Y * B₃ d) = -tr (X * B₃ d) := by
+    have h := trace_of_pair_adjoint hn (X := X * B₃ d) (Y := -(B₃ d * Y)) (by
+      intro a b
+      simp only [LinearMap.neg_apply, Module.End.mul_apply, map_neg]
+      rw [skewB, neg_neg, formP.eq a]
+      simp only [X, Y, LinearMap.comp_apply, primaryPairAdjoint_pair, grades.symmetric.eq (T a)])
+    change tr (-(B₃ d * Y)) = tr (X * B₃ d) at h
+    rw [map_neg, LinearMap.trace_mul_comm ℂ (B₃ d) Y] at h
+    linear_combination -h
+  have h := second_borcherds_compression vir grades gradeOne iP hi primaryRange ope
+    conformal sameInclusion hn ht formP modePairings pairing translate virAdj adjP adjR
+    gradeR weightP weightR highestR c r
+  change Z (mixedFiveCompression (form := form) ope ht c r) =
+    X - Y - (1 / 2 : ℂ) • (Z r * B₃ c - B₃ c * Z r) + (1 / 6 : ℂ) • B₃ (Z r c) at h
+  have contracted := congrArg (fun U : Module.End ℂ P => tr (U * B₃ d)) h
+  change tr (Z _ * B₃ d) =
+    tr ((X - Y - (1 / 2 : ℂ) • (Z r * B₃ c - B₃ c * Z r) +
+      (1 / 6 : ℂ) • B₃ (Z r c)) * B₃ d) at contracted
+  rw [traceBZ, add_mul, sub_mul, sub_mul, smul_mul_assoc, smul_mul_assoc,
+    map_add, map_sub, map_sub, map_smul, map_smul, smul_eq_mul, smul_eq_mul,
+    traceY, traceComm, traceBB, modePairings.weightFive] at contracted
+  change tr (X * B₃ d) = _
+  linear_combination -contracted / 2
+
+#print axioms second_borcherds_trace
+
+/-- The alternating lower tensor with value `E_c B_d - E_d B_c`. -/
+def lowerTensorAlternating :
+    (⋀[ℂ]^2 P) →ₗ[ℂ] (P →ₗ[ℂ] Q) :=
+  let f := (LinearMap.llcomp ℂ P P Q).compl₁₂ ope.C ope.primaryAction
+  exteriorSquareLift (f - f.flip) (fun a => sub_self (f a a))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem lowerTensorAlternating_wedge (c d : P) :
+    lowerTensorAlternating ope (wedge c d) =
+      (ope.C c).comp (ope.primaryAction d) - (ope.C d).comp (ope.primaryAction c) := by
+  rw [lowerTensorAlternating, exteriorSquareLift_wedge]
+  rfl
+
+include vir grades gradeOne hi primaryRange in
+/-- The trace pairing with the mixed four channel is nondegenerate on the
+image of the weight-five exterior adjoint. In particular the rank of
+`lowerTensorAlternating ∘ D*` is the dimension of the weight-five primaries. -/
+theorem second_borcherds_lower_tensor_rank
+    (conformal : ope.conformal = ω) (sameInclusion : ope.iP = iP)
+    (hn : s.Nondegenerate) (ht : t.Nondegenerate)
+    (formP : s.IsSymm) (modePairings : ModePairings ope t)
+    (ward : WardContractions B D hn t)
+    (pairing : ∀ a b, form (iP a) (iP b) = s a b)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (x y : V), form (μ (1 - n) ω x) y = form x (L n y))
+    (adjP : ∀ (p : P) (j : ℤ) (x y : V), form (μ j (ope.iP p) x) y =
+      -form x (μ (4 - j) (ope.iP p) y))
+    (adjR : ∀ (r : R) (x y : V), form (μ 6 (ope.iR r) x) y =
+      -form x (μ 2 (ope.iR r) y))
+    (gradeR : ∀ r, ope.iR r ∈ G.grade 5) (weightP : ∀ a, L 0 (iP a) = (3 : ℂ) • iP a)
+    (weightR : ∀ r, L 0 (ope.iR r) = (5 : ℂ) • ope.iR r)
+    (highestR : ∀ r n, 0 < n → L n (ope.iR r) = 0) :
+    let T (r : R) :=
+      (LinearMap.applyₗ (R := ℂ) (ope.iR r)).comp (mixedFourAction (F := F) ω ope.iP)
+    let GD := (lowerTensorAlternating ope).comp (exteriorAdjoint hn t D)
+    (∀ r v : R, LinearMap.trace ℂ P ((primaryPairAdjoint (form := form) hn (T r)).comp
+        (ope.iQ.comp (GD v))) = (2126875 / 12 : ℂ) * t r v) ∧
+      Function.Injective GD ∧
+      Module.finrank ℂ (LinearMap.range GD) = Module.finrank ℂ R := by
+  let T (r : R) :=
+    (LinearMap.applyₗ (R := ℂ) (ope.iR r)).comp (mixedFourAction (F := F) ω ope.iP)
+  let GD := (lowerTensorAlternating ope).comp (exteriorAdjoint hn t D)
+  let tr := LinearMap.trace ℂ P
+  let read (r : R) : (P →ₗ[ℂ] Q) →ₗ[ℂ] ℂ :=
+    tr.comp ((LinearMap.llcomp ℂ P V P (primaryPairAdjoint (form := form) hn (T r))).comp
+      (LinearMap.llcomp ℂ P Q V ope.iQ))
+  have traceG (r : R) :
+      (read r).comp (lowerTensorAlternating ope) = (51875 / 12 : ℂ) • (t r).comp D := by
+    apply wedge_ext
+    intro c d
+    have h₁ := second_borcherds_trace vir grades gradeOne iP hi primaryRange ope conformal
+      sameInclusion hn ht formP modePairings ward pairing translate virAdj adjP adjR
+      gradeR weightP weightR highestR c d r
+    have h₂ := second_borcherds_trace vir grades gradeOne iP hi primaryRange ope conformal
+      sameInclusion hn ht formP modePairings ward pairing translate virAdj adjP adjR
+      gradeR weightP weightR highestR d c r
+    change tr ((primaryPairAdjoint (form := form) hn (T r)).comp
+      (ope.iQ.comp ((ope.C c).comp (ope.primaryAction d)))) = _ at h₁
+    change tr ((primaryPairAdjoint (form := form) hn (T r)).comp
+      (ope.iQ.comp ((ope.C d).comp (ope.primaryAction c)))) = _ at h₂
+    rw [LocalOPE.wedge_swap, map_neg, map_neg] at h₂
+    change tr ((primaryPairAdjoint (form := form) hn (T r)).comp
+      (ope.iQ.comp (lowerTensorAlternating ope (wedge c d)))) = (51875 / 12 : ℂ) * _
+    rw [lowerTensorAlternating_wedge, LinearMap.comp_sub, LinearMap.comp_sub, map_sub]
+    linear_combination h₁ - h₂
+  have paired (r v : R) : read r (GD v) = (2126875 / 12 : ℂ) * t r v := by
+    have h := LinearMap.congr_fun (traceG r) (exteriorAdjoint hn t D v)
+    change read r (GD v) = (51875 / 12 : ℂ) * t r (D (exteriorAdjoint hn t D v)) at h
+    rw [show D (exteriorAdjoint hn t D v) = (41 : ℂ) • v from
+      LinearMap.congr_fun ward.weightFive v, map_smul, smul_eq_mul] at h
+    linear_combination h
+  have inj : Function.Injective GD := by
+    intro u v huv
+    apply sub_eq_zero.mp
+    apply ht.flip.1
+    intro r
+    have h := congrArg (read r) huv
+    rw [paired, paired] at h
+    change t r (u - v) = 0
+    rw [map_sub]
+    linear_combination (12 / 2126875 : ℂ) * h
+  exact ⟨paired, inj, LinearMap.finrank_range_of_inj inj⟩
+
+#print axioms second_borcherds_lower_tensor_rank
+
 end SecondCompression
 
 private theorem wedge_trace_skew [FiniteDimensional ℂ P] (formP : s.IsSymm)

@@ -240,7 +240,7 @@ theorem projected_mixed_trace (a : P) (b : R)
   rw [trace_prod_diagonal, pp, vv, map_zero, add_zero]
 
 /-- The trace form of W is minus twice the determinant pairing. -/
-private theorem trace_W_comp_W (hs : s.IsSymm) (u v : ⋀[ℂ]^2 P) :
+theorem trace_W_comp_W (hs : s.IsSymm) (u v : ⋀[ℂ]^2 P) :
     LinearMap.trace ℂ P ((W s u).comp (W s v)) = -2 * s.exteriorPower 2 v u := by
   have trace_wedge :
       (LinearMap.trace ℂ P).comp
