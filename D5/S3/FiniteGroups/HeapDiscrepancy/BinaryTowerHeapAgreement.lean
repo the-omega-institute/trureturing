@@ -404,26 +404,123 @@ private theorem injective_of_compatible_lift {m : ℕ} {q : BitVec m → BitVec 
   obtain ⟨x, hx⟩ := Finite.surjective_of_injective hQ (cons false y)
   exact ⟨x.setWidth m, by simpa [hx] using (h x).symm⟩
 
-/-- On two adjacent compatible, fiber-separating lifts, each middle agreement
-contributes between two and six top agreements on average. -/
+private theorem unary_table (f : Bool → Bool) :
+    f = fun a => if a then f true else f false := by funext a; cases a <;> rfl
+
+private theorem left_pair_count (f g : Bool → Bool) :
+    count (fun w : Triples Bool => carryBit 0 w =
+      (f w.1 ^^ f w.2.1 ^^ g w.2.2 ^^ g (w.1 ^^ w.2.1 ^^ w.2.2))) = 6 := by
+  rw [count_eq_filter]
+  conv_lhs => rw [unary_table f, unary_table g]
+  generalize f true = a
+  generalize f false = b
+  generalize g true = c
+  generalize g false = d
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+private theorem right_pair_count (f g : Bool → Bool) :
+    count (fun w : Triples Bool => carryBit 0 w =
+      (f w.1 ^^ g w.2.1 ^^ g w.2.2 ^^ f (w.1 ^^ w.2.1 ^^ w.2.2))) = 6 := by
+  rw [count_eq_filter]
+  conv_lhs => rw [unary_table f, unary_table g]
+  generalize f true = a
+  generalize f false = b
+  generalize g true = c
+  generalize g false = d
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+private theorem forced_heads {m : ℕ} (R : BitVec (m+2) → BitVec (m+2))
+    (x y z : BitVec m) (forced : x = y ∨ y = z) :
+    count (fun w => highAgrees R (extendTriple (x,y,z) w)) = 6 := by
+  let f (r : BitVec m) (a : Bool) := fiberSwitch R (cons a r)
+  have hk : signedCarry x y z = 0 := by
+    have hx : (x.toNat : ℤ) < 2 ^ m := by exact_mod_cast x.isLt
+    have hz : (z.toNat : ℤ) < 2 ^ m := by exact_mod_cast z.isLt
+    rcases forced with rfl | rfl <;> simp [signedCarry, rawHeap, Int.ediv_eq_zero_of_lt, *]
+  have congruence := count_congr (Equiv.refl (Triples Bool))
+    (P := fun w => highAgrees R (extendTriple (x,y,z) w))
+    (Q := fun w => carryBit 0 w = (f x w.1 ^^ f y w.2.1 ^^ f z w.2.2 ^^
+      f (x-y+z) (w.1 ^^ w.2.1 ^^ w.2.2))) (by
+      rintro ⟨a,b,c⟩
+      simp only [Equiv.refl_apply, highAgrees, extendTriple, signedCarry_cons, switchXor,
+        heap_cons, hk, parity_step, carryBit, f, show parity 0 = false by decide, Bool.xor_false])
+  rw [congruence]
+  rcases forced with rfl | rfl
+  · simpa using left_pair_count (f x) (f z)
+  · simpa [BitVec.sub_add_cancel] using right_pair_count (f x) (f y)
+
+private theorem forced_low {m : ℕ} (q : BitVec m → BitVec m)
+    (Q : BitVec (m+1) → BitVec (m+1)) (x y z : BitVec m) (forced : x = y ∨ y = z) :
+    agrees q (x,y,z) ∧ highAgrees Q (x,y,z) := by
+  have hx : (x.toNat : ℤ) < 2 ^ m := by exact_mod_cast x.isLt
+  have hz : (z.toNat : ℤ) < 2 ^ m := by exact_mod_cast z.isLt
+  rcases forced with rfl | rfl <;>
+    simp [agrees, highAgrees, signedCarry, rawHeap, switchXor, BitVec.sub_add_cancel,
+      Int.ediv_eq_zero_of_lt, *, parity, BitVec.xor_assoc]
+
+private theorem forced_total (m : ℕ) :
+    (∑ t : Triples (BitVec m), if t.1=t.2.1 ∨ t.2.1=t.2.2 then 32 else 0) =
+      32 * (2 * (2 ^ m) ^ 2 - 2 ^ m) := by
+  let N := 2 ^ m
+  have hcard : Fintype.card (BitVec m) = N := (FinEnum.card_eq_fintypeCard).symm
+  have hN : 0 < N := Nat.pow_pos (by decide)
+  have hz (x y : BitVec m) :
+      (∑ z : BitVec m, if x=y ∨ y=z then 32 else 0) = if x=y then 32*N else 32 := by
+    by_cases h : x=y
+    · simp [h, hcard, mul_comm]
+    · simp [h]
+  have hy (x : BitVec m) :
+      (∑ y : BitVec m, if x=y then 32*N else 32) = (N-1)*32 + 32*N := by
+    rw [← Finset.sum_erase_add _ _ (Finset.mem_univ x)]
+    simp only [ite_true]
+    have he : (∑ y ∈ (Finset.univ.erase x), if x=y then 32*N else 32) =
+        ∑ _y ∈ (Finset.univ.erase x), 32 := by
+      apply Finset.sum_congr rfl
+      intro y h
+      exact ite_eq_right (Ne.symm (Finset.ne_of_mem_erase h))
+    simp [he,hcard]
+  simp only [Fintype.sum_prod_type, hz, hy, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+    hcard]
+  change N*((N-1)*32+32*N) = 32*(2*N^2-N)
+  obtain ⟨a, ha⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hN)
+  rw [ha]
+  simp only [Nat.succ_sub_one, Nat.succ_eq_add_one]
+  rw [Nat.mul_sub]
+  apply Nat.eq_sub_of_add_eq
+  ring
+
+
+/-- Two compatible fiber-separating lifts gain at least two agreements per middle
+    agreement and another 32 for every low triple with a repeated adjacent pair. -/
 theorem agreementCount_succ_bounds {m : ℕ} {q : BitVec m → BitVec m}
     {Q : BitVec (m + 1) → BitVec (m + 1)} {R : BitVec (m + 2) → BitVec (m + 2)}
     (h : Compatible q Q) (h' : Compatible Q R) (hQ : SeparatesFibers Q)
     (hR : SeparatesFibers R) :
-    agreementCount R ∈ Set.Icc (2 * agreementCount Q) (6 * agreementCount Q) := by
+    agreementCount R ∈ Set.Icc
+      (2 * agreementCount Q + 32 * (2 * (2 ^ m) ^ 2 - 2 ^ m)) (6 * agreementCount Q) := by
   have block (t : Triples (BitVec m)) :
       (∑ w : Triples Bool, fiberCount R (extendTriple t w)) ∈
-        Set.Icc (2 * fiberCount Q t) (6 * fiberCount Q t) := by
+        Set.Icc (2 * fiberCount Q t + if t.1=t.2.1 ∨ t.2.1=t.2.2 then 32 else 0)
+          (6 * fiberCount Q t) := by
+    rcases t with ⟨x,y,z⟩
     rw [sum_fiberCount_block h hQ h' hR, fiberCount_eq h hQ]
-    by_cases ht : agrees q t ∧ highAgrees Q t
-    · simp only [ite_eq_left ht, Set.mem_Icc]
-      have hb := highAgreement_block_counts R t
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hb
-      omega
-    · simp [ht]
+    change _ ∈ Set.Icc (_ + if x=y ∨ y=z then 32 else 0) _
+    by_cases forced : x=y ∨ y=z
+    · rw [ite_eq_left forced, ite_eq_left (forced_low q Q x y z forced), forced_heads R x y z forced]
+      rw [ite_eq_left (forced_low q Q x y z forced)]
+      decide
+    · rw [ite_eq_right forced, Nat.add_zero]
+      by_cases ht : agrees q (x,y,z) ∧ highAgrees Q (x,y,z)
+      · simp only [ite_eq_left ht, Set.mem_Icc]
+        have hb := highAgreement_block_counts R (x,y,z)
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hb
+        omega
+      · simp [ht]
   rw [agreementCount_sum R, agreementCount_sum Q]
-  change (∑ t, fiberCount R t) ∈ Set.Icc (2 * ∑ t, fiberCount Q t) (6 * ∑ t, fiberCount Q t)
-  rw [sum_extend (fiberCount R), Finset.mul_sum, Finset.mul_sum]
+  change (∑ t, fiberCount R t) ∈ Set.Icc
+    (2 * ∑ t, fiberCount Q t + 32 * (2 * (2 ^ m) ^ 2 - 2 ^ m)) (6 * ∑ t, fiberCount Q t)
+  rw [sum_extend (fiberCount R), Finset.mul_sum, Finset.mul_sum, ← forced_total m,
+    ← Finset.sum_add_distrib]
   exact ⟨Finset.sum_le_sum fun t _ => (block t).1, Finset.sum_le_sum fun t _ => (block t).2⟩
 
 private theorem signedCarry_zero_width (t : Triples (BitVec 0)) :

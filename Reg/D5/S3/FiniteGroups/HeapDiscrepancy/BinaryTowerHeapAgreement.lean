@@ -25,22 +25,23 @@ private def actual : Realization signature :=
     (fun _ _ R => agreementCount R) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => 49) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 47) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
   Law L := ∀ {m : ℕ} {q : BitVec m → BitVec m}
     {Q : BitVec (m + 1) → BitVec (m + 1)} {R : BitVec (m + 2) → BitVec (m + 2)}
     (_ : Compatible q Q) (_ : Compatible Q R) (_ : SeparatesFibers Q) (_ : SeparatesFibers R),
-    L.readout () m R ∈ Set.Icc (2 * agreementCount Q) (6 * agreementCount Q)
+    L.readout () m R ∈ Set.Icc
+      (2 * agreementCount Q + 32 * (2 * (2 ^ m) ^ 2 - 2 ^ m)) (6 * agreementCount Q)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have sep (m : ℕ) : SeparatesFibers (id : BitVec (m + 1) → BitVec (m + 1)) := by
     intro x e
     simpa using congrArg BitVec.msb e
-  have z := (@h 0 id id id (fun _ => rfl) (fun _ => rfl) (sep 0) (sep 1)).2
-  change 49 ≤ 6 * agreementCount (id : BitVec 1 → BitVec 1) at z
+  have z := (@h 0 id id id (fun _ => rfl) (fun _ => rfl) (sep 0) (sep 1)).1
+  change 2 * agreementCount (id : BitVec 1 → BitVec 1) + 32 * (2 * (2 ^ 0) ^ 2 - 2 ^ 0) ≤ 47 at z
   rw [agreementCount_digits 0] at z
   norm_num at z
 

@@ -20,10 +20,14 @@ internal sealed class BinaryTowerHeapAgreementDocument : IScribeDocumentDefiniti
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("At widths m, m+1 and m+2 assume both adjacent compatibilities. " +
                     "Each of the two lifts sends the two words over any fixed lower word to distinct images. " +
-                    "The count at width m+2 lies between two and six times the middle count. " +
+                    "Write N = 2^m for the number of low words and A for the ordered agreement count. " +
+                    "Then 2A(Q) + 32(2N²−N) ≤ A(R) ≤ 6A(Q) for the middle and top maps Q and R. " +
                     "In a block that agrees at width m+1, the next lift compares the parity of the outgoing signed carry " +
                     "with an affine Boolean function. Exactly two, four or six of the eight middle-bit triples pass. " +
-                    "Each gives eight free choices for the newest input bits. Clearing the lowest bit at widths one, " +
+                    "Each gives eight free choices for the newest input bits. When the first two or last two low words " +
+                    "coincide, all eight middle choices agree and precisely six survive the outgoing carry. " +
+                    "Each of these 2N²−N blocks supplies 48 top agreements, an excess of 32 over twice eight. " +
+                    "At m = 0 both endpoints equal 48 for every admissible pair of lifts. Clearing the lowest bit at widths one, " +
                     "two and three gives compatible maps that separate the two words on each of the two lifts " +
                     "although none of the three maps is injective. Constant-zero maps give the successive ratio eight."))),
                 DescribeRole.Theorem),
@@ -57,8 +61,9 @@ internal sealed class BinaryTowerHeapAgreementDocument : IScribeDocumentDefiniti
                 "and above undetermined. [Order-sixteen calculation and scope](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7251271592) " +
                 "It derives the two-bit count before stating the adjacent " +
                 "inequality, the finite-prefix bound and the sharp digit count. " +
+                "[Repeated-pair block count](https://github.com/the-omega-institute/trureturing/issues/35760#issuecomment-7253468876) " +
                 "[Two-sided adjacent estimate](https://github.com/the-omega-institute/trureturing/issues/35760#issuecomment-7253028061) " +
-                "[Bilingual two-sided application](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7253043960) " +
+                "[Bilingual repeated-pair examples](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7253606658) " +
                 "[Carry calculation and manuscript application](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7251694396)"))),
         []));
 }
