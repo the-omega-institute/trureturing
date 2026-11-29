@@ -6,7 +6,7 @@
    utility: none
    digest: Vacuum-word zero-mode actions and the grade-three trace certificate at c=48. -/
 
-import D5.S3.VertexAlgebra.StateField.C48VacuumWard
+import D5.S3.VertexAlgebra.StateField.C48PrimaryGradeThree
 import D5.S3.VertexAlgebra.StateField.SkewSymmetry
 import Mathlib.Data.List.Sort
 import Mathlib.Data.Set.Finite.List
@@ -22,6 +22,7 @@ namespace D5.S3.VertexAlgebra.StateField.C48VacuumWard
 open LatticeActualVertexAlgebra (StateFieldVertexAlgebra)
 open GradeThreeTraceReduction (Grading)
 open C48LowerPairTrace (LowerGrades OddPrimaryModes)
+open C48PrimaryGradeThree (VirasoroRelations)
 open BorcherdsPermutations (modesOfStateField)
 open LinearMap (BilinForm)
 open scoped BigOperators
@@ -46,6 +47,151 @@ theorem descendant_vacuum_eq_word (ω : V) (rs : List ℤ) :
   induction rs with
   | nil => rfl
   | cons r rs ih => rw [descendant, vacuumWord, ih]
+
+/-- Commute a mode through a negative-mode word on a primary of weight `h`.
+The three terms are the passed mode, the bracket, and the central term. -/
+def primaryWordAction (h m : ℤ) (ks : List ℤ) : List (ℤ × List ℤ) :=
+  if m < 0 then [(1, -m :: ks)] else
+    match ks with
+    | [] => if m = 0 then [(h, [])] else []
+    | k :: tail =>
+      (primaryWordAction h m tail).map (fun (c, w) => (c, k :: w)) ++
+      (primaryWordAction h (m - k) tail).map (fun (c, w) => ((m + k) * c, w)) ++
+      [(central m (-k), tail)]
+
+/-- The integer recurrence evaluates the actual mode action on a primary word. -/
+theorem primaryWordAction_sound {ω u : V} {h : ℤ} (vir : VirasoroRelations F ω)
+    (weight : μ 1 ω u = (h : ℂ) • u) (highest : ∀ n > (0 : ℤ), μ (n + 1) ω u = 0)
+    (m : ℤ) (ks : List ℤ) :
+    μ (m + 1) ω (descendant F ω u ks) =
+      ((primaryWordAction h m ks).map fun (c, w) => (c : ℂ) • descendant F ω u w).sum := by
+  induction ks generalizing m with
+  | nil =>
+    rw [primaryWordAction]
+    split
+    · simp [descendant, show 1 - -m = m + 1 by omega]
+    · split
+      · rename_i _ hm
+        subst m
+        simpa [descendant] using weight
+      · rename_i hn hz
+        simpa [descendant] using highest m (by omega)
+  | cons k ks ih =>
+    rw [primaryWordAction]
+    split
+    · simp [descendant, show 1 - -m = m + 1 by omega]
+    · have step := vir m (-k) (descendant F ω u ks)
+      simp only [show -k + 1 = 1 - k by omega, ← descendant.eq_2,
+        show m + -k + 1 = m - k + 1 by omega, sub_neg_eq_add] at step
+      rw [step, ih m, ih (m - k)]
+      simp only [List.map_append, List.map_map, List.sum_append, map_list_sum, List.map_cons,
+        List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+      congr 2
+      · congr 1
+        apply List.map_congr_left
+        rintro ⟨c, w⟩ -
+        change μ (1 - k) ω ((c : ℂ) • descendant F ω u w) =
+          (c : ℂ) • μ (1 - k) ω (descendant F ω u w)
+        exact map_smul _ _ _
+      · rw [List.smul_sum]
+        congr 1
+        simp only [List.map_map]
+        apply List.map_congr_left
+        rintro ⟨c, w⟩ -
+        change ((m + k : ℤ) : ℂ) • ((c : ℂ) • descendant F ω u w) =
+          (((m + k) * c : ℤ) : ℂ) • descendant F ω u w
+        rw [smul_smul, Int.cast_mul, Int.cast_add]
+
+private theorem primaryWordAction_positive {h m : ℤ} {rs : List ℤ}
+    (valid : ∀ r ∈ rs, 0 < r) {term : ℤ × List ℤ}
+    (member : term ∈ primaryWordAction h m rs) : ∀ r ∈ term.2, 0 < r := by
+  induction rs generalizing m term with
+  | nil =>
+    rw [primaryWordAction] at member
+    split at member
+    · obtain rfl := List.mem_singleton.mp member
+      simpa using (show 0 < -m by omega)
+    · split at member
+      · obtain rfl := List.mem_singleton.mp member
+        simp
+      · simp at member
+  | cons r rs ih =>
+    rw [primaryWordAction] at member
+    split at member
+    · obtain rfl := List.mem_singleton.mp member
+      intro s hs
+      rcases List.mem_cons.mp hs with rfl | hs
+      · omega
+      · exact valid s hs
+    · simp only [List.mem_append, List.mem_map, List.mem_singleton] at member
+      have tail (s : ℤ) (hs : s ∈ rs) := valid s (List.mem_cons_of_mem _ hs)
+      rcases member with (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | rfl
+      · intro s hs
+        rcases List.mem_cons.mp hs with rfl | hs
+        · exact valid _ (by simp)
+        · exact ih tail ht s hs
+      · exact fun s hs => ih tail ht s hs
+      · exact tail
+
+/-- The coefficient of the primary after commuting the adjoint word through
+the negative modes. The head has `L₀` eigenvalue `h`. -/
+def primaryGram (h : ℤ) (positive negative : List ℤ) : ℤ :=
+  match positive with
+  | [] => if negative.isEmpty then 1 else 0
+  | r :: rs =>
+    ((primaryWordAction h r negative).map (fun (c, word) => c * primaryGram h rs word)).sum
+
+/-- Both descendant words pair by an integer Gram coefficient times the pairing
+of their highest-weight heads. The recurrence uses the right head's eigenvalue. -/
+theorem descendant_pair_eq_primaryGram {ω a b : V} {h : ℤ} {form : BilinForm ℂ V}
+    (vir : VirasoroRelations F ω)
+    (adj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    (ha : ∀ m > (0 : ℤ), μ (m + 1) ω a = 0)
+    (hb : ∀ m > (0 : ℤ), μ (m + 1) ω b = 0)
+    (weight : μ 1 ω b = (h : ℂ) • b)
+    (rs ts : List ℤ) (valid : ∀ t ∈ ts, 0 < t) :
+    form (descendant F ω a rs) (descendant F ω b ts) =
+      (primaryGram h rs ts : ℂ) * form a b := by
+  induction rs generalizing ts with
+  | nil =>
+    cases ts with
+    | nil => simp [descendant, primaryGram]
+    | cons t ts =>
+      have step := adj (-t) a (descendant F ω b ts)
+      rw [show 1 - -t = t + 1 by omega, ha t (valid t (by simp)), map_zero,
+        LinearMap.zero_apply, show -t + 1 = 1 - t by omega] at step
+      simpa [descendant, primaryGram] using step.symm
+  | cons r rs ih =>
+    rw [descendant, adj, primaryWordAction_sound vir weight hb, map_list_sum, primaryGram,
+      Int.cast_list_sum]
+    simp only [List.map_map]
+    rw [← List.sum_map_mul_right]
+    congr 1
+    apply List.map_congr_left
+    rintro ⟨c, word⟩ ht
+    change form (descendant F ω a rs) ((c : ℂ) • descendant F ω b word) =
+      ((c * primaryGram h rs word : ℤ) : ℂ) * form a b
+    rw [map_smul, smul_eq_mul, ih _ (primaryWordAction_positive valid ht), Int.cast_mul, mul_assoc]
+
+/-- Descendant words from distinct highest weights are orthogonal, including
+when both descendants lie in the same grade. -/
+theorem descendant_pair_zero_of_ne_head_weights {ω a b : V} {g h : ℤ} {form : BilinForm ℂ V}
+    (vir : VirasoroRelations F ω)
+    (adj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    (ha : ∀ m > (0 : ℤ), μ (m + 1) ω a = 0)
+    (hb : ∀ m > (0 : ℤ), μ (m + 1) ω b = 0)
+    (wa : μ 1 ω a = (g : ℂ) • a) (wb : μ 1 ω b = (h : ℂ) • b) (hne : g ≠ h)
+    (rs ts : List ℤ) (valid : ∀ t ∈ ts, 0 < t) :
+    form (descendant F ω a rs) (descendant F ω b ts) = 0 := by
+  have step := adj 0 a b
+  simp only [sub_zero, zero_add, wa, wb, map_smul, LinearMap.smul_apply, smul_eq_mul] at step
+  have scalar : (g : ℂ) - (h : ℂ) ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hne)
+  have pair : form a b = 0 := (mul_eq_zero.mp (show
+      ((g : ℂ) - (h : ℂ)) * form a b = 0 by rw [sub_mul, step, sub_self])).resolve_left scalar
+  rw [descendant_pair_eq_primaryGram vir adj ha hb wb rs ts valid, pair, mul_zero]
+
+#print axioms descendant_pair_eq_primaryGram
+#print axioms descendant_pair_zero_of_ne_head_weights
 
 /-- The level-`d` span uses all negative-mode words of total degree `d`. -/
 noncomputable def descendantLevel (F : StateFieldVertexAlgebra V) (ω x : V)

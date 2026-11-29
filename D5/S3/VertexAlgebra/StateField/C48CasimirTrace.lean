@@ -2278,58 +2278,7 @@ private theorem highest_of_one_two {u : V} (vir : VirasoroRelations F ω)
   · have hn' : (((n - 2).toNat : ℕ) : ℤ) + 2 = n := by omega
     simpa only [hn'] using step (n - 2).toNat
 
-/-- Commute a mode through a negative-mode word on a primary of weight `h`.
-The three terms are the passed mode, the bracket, and the central term. -/
-private def primaryWordAction (h m : ℤ) (ks : List ℤ) : List (ℤ × List ℤ) :=
-  if m < 0 then [(1, -m :: ks)] else
-    match ks with
-    | [] => if m = 0 then [(h, [])] else []
-    | k :: tail =>
-      (primaryWordAction h m tail).map (fun (c, w) => (c, k :: w)) ++
-      (primaryWordAction h (m - k) tail).map (fun (c, w) => ((m + k) * c, w)) ++
-      [(central m (-k), tail)]
-
-private theorem primaryWordAction_sound {u : V} {h : ℤ} (vir : VirasoroRelations F ω)
-    (weight : L 0 u = (h : ℂ) • u) (highest : ∀ n > (0 : ℤ), L n u = 0)
-    (m : ℤ) (ks : List ℤ) :
-    L m (descendant F ω u ks) =
-      ((primaryWordAction h m ks).map fun (c, w) => (c : ℂ) • descendant F ω u w).sum := by
-  induction ks generalizing m with
-  | nil =>
-    rw [primaryWordAction]
-    split
-    · simp [descendant, show 1 - -m = m + 1 by omega]
-    · split
-      · rename_i _ hm
-        subst m
-        simpa [descendant] using weight
-      · rename_i hn hz
-        simpa [descendant] using highest m (by omega)
-  | cons k ks ih =>
-    rw [primaryWordAction]
-    split
-    · simp [descendant, show 1 - -m = m + 1 by omega]
-    · have step := vir m (-k) (descendant F ω u ks)
-      simp only [show -k + 1 = 1 - k by omega, ← descendant.eq_2,
-        show m + -k + 1 = m - k + 1 by omega, sub_neg_eq_add] at step
-      rw [step, ih m, ih (m - k)]
-      simp only [List.map_append, List.map_map, List.sum_append, map_list_sum, List.map_cons,
-        List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-      congr 2
-      · congr 1
-        apply List.map_congr_left
-        rintro ⟨c, w⟩ -
-        change μ (1 - k) ω ((c : ℂ) • descendant F ω u w) =
-          (c : ℂ) • μ (1 - k) ω (descendant F ω u w)
-        exact map_smul _ _ _
-      · rw [List.smul_sum]
-        congr 1
-        simp only [List.map_map]
-        apply List.map_congr_left
-        rintro ⟨c, w⟩ -
-        change ((m + k : ℤ) : ℂ) • ((c : ℂ) • descendant F ω u w) =
-          (((m + k) * c : ℤ) : ℂ) • descendant F ω u w
-        rw [smul_smul, Int.cast_mul, Int.cast_add]
+open C48VacuumWard (primaryWordAction primaryWordAction_sound)
 
 /-- Each row lists ordered Virasoro words and exact rational coefficients.
 The first index is the seed weight and the second is the output weight. -/
