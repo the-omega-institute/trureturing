@@ -398,7 +398,7 @@ section ProductPoints
 variable {K H S : Type*} [CommRing K] [Fintype H] [DecidableEq H]
   [CommRing S] [Algebra K S] {n : ℕ} [NeZero n]
 
-private def factorPoints :
+def factorPoints :
     ((AdjoinRoot (powPoly K n) ⊗[K] (H → K)) →ₐ[K] S) ≃
       rootsOfUnity n S × Idempotents H S where
   toFun f := (rootPoints (f.comp Algebra.TensorProduct.includeLeft),
