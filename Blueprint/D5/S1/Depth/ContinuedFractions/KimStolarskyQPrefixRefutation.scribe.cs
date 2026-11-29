@@ -8,7 +8,8 @@ internal sealed class KimStolarskyQPrefixRefutationDocument : IScribeDocumentDef
         LibraryNoteRef.Create("D5/L/Certificates/kimstolarsky2026nicomachus");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The fourth digit printed for the odd Q expression fails on an unbounded progression.",
+        "For every index n=3t+2 with t a nonnegative integer, no real root of the odd Q "
+        + "expression has a negative with the printed four-digit continued-fraction prefix.",
         H("The standalone Kim–Stolarsky Q prefix"),
         Blocks(
             Describe.Lean(
@@ -33,7 +34,7 @@ internal sealed class KimStolarskyQPrefixRefutationDocument : IScribeDocumentDef
                 DescribeId.Create("standalone-q-prefix-refuted"),
                 DeclarationHandle.Create(
                     "D5/S1/Depth/ContinuedFractions/KimStolarskyQPrefixRefutation.result"),
-                H("No eventual threshold for Q"),
+                H("No eventual threshold for the printed Q prefix"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
@@ -50,11 +51,12 @@ internal sealed class KimStolarskyQPrefixRefutationDocument : IScribeDocumentDef
                         + "equation. The quadratic increases on the ray starting at four. Its value at "
                         + "the rational endpoint obtained by setting w=k+1 is strictly negative. "
                         + "The fourth-floor bound puts the quadratic at y at or below that negative "
-                        + "value, which excludes the root.")),
+                        + "value, which rules out the printed four-digit prefix for every real Q root "
+                        + "at these indices.")),
                     Paragraph(Text(
-                        "For each proposed threshold N, the index 3N+2 excludes every real root "
-                        + "with the printed Q prefix. The preceding three-prefix refutation uses the "
-                        + "R expression. The present result excludes the Q clause on its own."))),
+                        "For each proposed threshold N, the index 3N+2 defeats the requirement that "
+                        + "the negatives of Q roots have the printed prefix at every index from N onward. "
+                        + "The earlier refutation of the conjunction uses the R expression."))),
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("kim-stolarsky-eventual-q-prefix-conjecture"),
