@@ -17,8 +17,6 @@ decomposition indexes each corner by a permutation from rows to columns.
 The graph automorphism acts in the forward direction, from input to output.
 -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 
 noncomputable section

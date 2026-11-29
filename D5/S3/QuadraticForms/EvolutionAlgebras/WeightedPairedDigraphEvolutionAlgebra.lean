@@ -8,7 +8,6 @@
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
 import Mathlib.LinearAlgebra.Multilinear.Basis
-import OmegaBuild.Commands
 
 /-!
 # Weighted paired digraph evolution algebras over a field
@@ -17,8 +16,6 @@ For arity `m ≥ 2` and weights supported exactly on a loopless directed relatio
 the automorphisms are paired graph permutations with root-of-unity phases that
 intertwine the weights.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 
