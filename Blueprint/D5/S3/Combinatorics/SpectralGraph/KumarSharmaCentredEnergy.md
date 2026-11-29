@@ -70,10 +70,6 @@ $$\forall (V:Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{Decid
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/KumarSharmaCentredEnergy.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/kumar-sharma-2026-total-centred-regular-equality` (proved) by `D5/S3/Combinatorics/SpectralGraph/KumarSharmaCentredEnergy.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kumar-sharma-2026-total-centred-regular-equality","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/KumarSharmaCentredEnergy.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ravinder Kumar; Piyush Sharma (2026). *Local energy and vertex deletion for A_alpha-matrices*. DOI: [10.48550/arXiv.2610.24517](https://doi.org/10.48550/arXiv.2610.24517). URL: <https://arxiv.org/abs/2610.24517v1>.
