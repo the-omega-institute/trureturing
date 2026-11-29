@@ -47,24 +47,43 @@ private theorem choose_two (n : ℕ) :
   exact_mod_cast (show 2 * (n + 2).choose 2 = (n + 2) * (n + 1) from
     (Nat.mul_comm _ _).trans h.symm)
 
+private theorem cube_kernel_coeff (d : ℕ) :
+    coeff d (oneSubPow (-3)) = ((d + 2).choose 2 : ℂ) := by
+  rw [show (-3 : ℤ) = -(3 : ℕ) by decide, oneSubPow,
+    ← rescale_neg_one_invOneSubPow, coeff_rescale, coeff_rescale]
+  simp only [invOneSubPow_val_succ_eq_mk_add_choose, coeff_mk, ← mul_assoc, ← mul_pow,
+    neg_mul_neg, one_mul, one_pow, add_comm 2 d]
+
+/-- The signed binomial coefficient in either product term of the ordinary
+Borcherds relation with iterate index `-3`. -/
+theorem signed_choose_neg_three (d : ℕ) :
+    (-1 : ℂ) ^ d * ((Ring.choose (-3 : ℤ) d : ℤ) : ℂ) =
+      ((d + 2).choose 2 : ℂ) := by
+  simpa only [oneSubPow, coeff_rescale, binomialSeries_coeff, zsmul_eq_mul, mul_one] using
+    cube_kernel_coeff d
+
 private theorem square_kernel_coeff (n : ℕ) :
     coeff n ((1 + X) * oneSubPow (-3)) = ((n : ℂ) + 1) ^ 2 := by
-  have binomial (d : ℕ) :
-      coeff d (oneSubPow (-3)) = ((d + 2).choose 2 : ℂ) := by
-    rw [show (-3 : ℤ) = -(3 : ℕ) by decide, oneSubPow,
-      ← rescale_neg_one_invOneSubPow, coeff_rescale, coeff_rescale]
-    simp only [invOneSubPow_val_succ_eq_mk_add_choose, coeff_mk, ← mul_assoc, ← mul_pow,
-      neg_mul_neg, one_mul, one_pow, add_comm 2 d]
   cases n with
   | zero =>
-    rw [add_mul, one_mul, map_add, coeff_zero_X_mul, add_zero, binomial]
+    rw [add_mul, one_mul, map_add, coeff_zero_X_mul, add_zero, cube_kernel_coeff]
     norm_num
   | succ n =>
-    rw [add_mul, one_mul, map_add, coeff_succ_X_mul, binomial, binomial]
+    rw [add_mul, one_mul, map_add, coeff_succ_X_mul, cube_kernel_coeff, cube_kernel_coeff]
     push_cast
     have next := choose_two (n + 1)
     push_cast at next
     linear_combination (next + choose_two n) / 2
+
+/-- Adding the forward and shifted reverse binomial weights gives the square
+weight in the product-channel extraction. -/
+theorem choose_successive_sum_sq (d : ℕ) :
+    ((d + 2).choose 2 : ℂ) + ((d + 1).choose 2 : ℂ) = ((d : ℂ) + 1) ^ 2 := by
+  cases d with
+  | zero => norm_num
+  | succ d =>
+    simpa only [add_mul, one_mul, map_add, coeff_succ_X_mul, cube_kernel_coeff] using
+      square_kernel_coeff (d + 1)
 
 private theorem centered_coeff (r : ℕ) (hr : 0 < r) :
     coeff r ((1 + X) * oneSubPow (2 * (r : ℤ) - 1)) = 0 := by
