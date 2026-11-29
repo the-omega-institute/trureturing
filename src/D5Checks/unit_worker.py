@@ -306,7 +306,8 @@ class Compiler:
             elif live.exists():
                 # Replace the complete owned facet if a prior warm build used a different output layout.
                 live.unlink()
-        self.stage_imports(build, tree)
+        if tree is not None:
+            self.stage_imports(build, tree)
 
 def projection_files(tree):
     return upstream_portable().foundation_files(tree)
@@ -388,7 +389,8 @@ class Worker:
             return
         unit = self.units[key]
         for dep in unit["deps"]:
-            self.install(dep)
+            if dep != unit.get("seed_from"):
+                self.install(dep)
         row = self.validate(key)
         file = self.store.get(row)
         if row["outcome"] == "compile":
@@ -491,6 +493,27 @@ class Worker:
     def group(self, key):
         return unit_profile(self.units[key])
 
+    def seed_reference(self, unit, compiler):
+        donor = unit.get("seed_from")
+        if donor is None:
+            return False
+        strict = self.units.get(donor)
+        if (donor not in unit["deps"] or not strict or unit["kind"] != "compile" or unit["backend"] != "reference"
+                or strict["kind"] != "compile" or strict["backend"] != "strict"
+                or not unit["module"].startswith("OmegaChecks.") or strict["source"] != unit["source"]
+                or strict["module"] != unit["module"] or strict.get("facet", "olean") != "olean"
+                or unit.get("facet", "olean") != "olean"):
+            raise ValueError("invalid Omega reference seed dependency")
+        target = compiler.library / Path(*unit["module"].split(".")).with_suffix(".olean")
+        if target.is_file():
+            return False
+        row = self.validate(donor)
+        if row["outcome"] != "compile":
+            return False
+        with tempfile.TemporaryDirectory(dir=self.directory) as temp:
+            compiler.install(row, self.store.get(row), None, Path(temp))
+        return True
+
     def execute(self, keys):
         units = [self.units[key] for key in keys]
         assigned = set(keys)
@@ -498,7 +521,7 @@ class Worker:
             if key in self.receipts:
                 self.install(key)
             for dep in unit["deps"]:
-                if dep not in assigned:
+                if dep not in assigned and dep != unit.get("seed_from"):
                     self.install(dep)
         keys = [key for key in keys if key not in self.receipts]
         if not keys:
@@ -526,6 +549,10 @@ class Worker:
                     name = unit["module"]
                     if name not in self.selections.get(name, {}).get("mathlibOnly", {}) or backend == "product":
                         compilers[key] = Compiler(unit, self.hosted if backend == "hosted" else None)
+                seeded = sum(self.seed_reference(self.units[key], compiler) for key, compiler in compilers.items())
+                if seeded:
+                    print(f"Seeded {seeded} cold reference modules from verified strict receipts for Lake to check",
+                          flush=True)
                 if compilers:
                     Compiler.build(list(compilers.values()), directory, self.environment)
             for key in keys:

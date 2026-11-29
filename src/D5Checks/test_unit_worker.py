@@ -2,7 +2,7 @@
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import unit_worker as worker
 
@@ -165,6 +165,29 @@ class WorkerTests(unittest.TestCase):
         rows[parent]["sha256"] = "b"*64
         with self.assertRaisesRegex(ValueError, "inputs"):
             instance.validate(key)
+
+    def test_only_explicit_matching_strict_receipts_seed_a_cold_reference_query(self):
+        name = "OmegaChecks.Helper"
+        strict = dict(kind="compile", backend="strict", module=name, source="src/OmegaChecks/Helper.lean")
+        ref = dict(strict, backend="reference", deps=["donor"], seed_from="donor")
+        with patch.object(worker, "upstream_portable"):
+            instance = worker.Worker({"compiler_dag": {"units": {"donor": strict}}}, {}, self.directory, self.store)
+        compiler = Mock(library=self.directory / "reference-lib")
+        row = {"outcome": "compile"}
+        with patch.object(instance, "validate", return_value=row), patch.object(self.store, "get") as get:
+            self.assertTrue(instance.seed_reference(ref, compiler))
+            get.assert_called_once_with(row)
+            args = compiler.install.call_args.args
+            self.assertEqual(args[:3], (row, get.return_value, None))
+            target = compiler.library / "OmegaChecks/Helper.olean"
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b"existing")
+            self.assertFalse(instance.seed_reference(ref, compiler))
+            self.assertFalse(instance.seed_reference(strict, compiler))
+            self.assertEqual(get.call_count, 1)
+            for changes in ({"deps": []}, {"source": "other"}, {"module": "OmegaChecks.Other"}, {"facet": "shared"}):
+                with self.assertRaisesRegex(ValueError, "seed dependency"):
+                    instance.seed_reference(ref | changes, compiler)
 
 
 if __name__ == "__main__":
