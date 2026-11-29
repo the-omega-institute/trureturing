@@ -92,7 +92,8 @@ theorem octagon_chordal_reconstruction_sup_eq_lambda :
     · exact obstruction_le_lambda h
   have bdd : BddAbove T := ⟨lambda, upper⟩
   change sSup T = lambda
-  apply le_antisymm (csSup_le ⟨0, Or.inl rfl⟩ upper)
+  have hnon : T.Nonempty := ⟨0, Or.inl rfl⟩
+  apply le_antisymm (csSup_le hnon upper)
   by_contra! h
   let ε := (lambda - sSup T) / 2
   have hε : 0 < ε := by dsimp [ε]; linarith

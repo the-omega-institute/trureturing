@@ -9,7 +9,7 @@ namespace Reg.D5.S3.Combinatorics.Graph.Chordal.Reconstruction.Octagon.BinaryFlo
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 open OctagonReconstruction
-open SimpleGraph.ChordalResidualExtension (Skew holonomy residual)
+open SimpleGraph.ChordalResidualExtension (Skew holonomy)
 open Reg.Support.SingleDependentReadout (signature sensitivity)
 
 noncomputable section
@@ -28,7 +28,7 @@ private abbrev law (F : Realization sig) : Prop :=
     ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V) (g : V → V → OctagonPlane),
       G.IsChordal ∧ Skew g ∧
       (∀ x y z, G.Adj x y → G.Adj y z → G.Adj x z → ‖holonomy g x y z‖ ≤ 1) ∧
-      ∀ u : V → OctagonPlane, ∃ x y, G.Adj x y ∧ R < ‖residual g u x y‖
+      ∀ u : V → OctagonPlane, ∃ x y, G.Adj x y ∧ R < ‖SimpleGraph.ChordalResidualExtension.residual g u x y‖
 
 private abbrev arena : Arena := ⟨sig, law⟩
 
@@ -39,20 +39,24 @@ private theorem positiveLambda : 0 < lambda := by
 private theorem rejected_law : ¬ law rejected := by
   intro h
   obtain ⟨V, finite, G, g, hG, hg, ht, hbad⟩ := h (R := lambda) positiveLambda.le rfl
-  letI := finite
+  let _ : Fintype V := finite
   obtain ⟨u, hu⟩ := octagon_chordal_reconstruction_le_lambda hG g hg ht
   obtain ⟨x, y, hxy, hlt⟩ := hbad u
+  have he : SimpleGraph.ChordalResidualExtension.residual g u x y = g x y + u x - u y := by
+    unfold SimpleGraph.ChordalResidualExtension.residual
+    abel
+  rw [he] at hlt
   exact (not_lt_of_ge (hu x y hxy)) hlt
 
 private theorem scope_dependence : ObservationalDependence sig actual := by
   intro _
   refine ⟨(), 0, lambda, ?_⟩
-  simp [actual, realize, positiveLambda, lt_irrefl]
+  simp [actual, realize, positiveLambda]
 
 def thresholdFamily : Registration arena (type_of% (@BinaryTree.exists_chordal_above)) where
   actual := actual
   bridge := by
-    simp only [arena, law, actual, realize, decide_eq_true_eq]
+    simp only [law, actual, realize, decide_eq_true_eq]
   variation := ⟨by
     simpa only [arena, law, actual, realize, decide_eq_true_eq] using
       (@BinaryTree.exists_chordal_above), rejected, rejected_law⟩

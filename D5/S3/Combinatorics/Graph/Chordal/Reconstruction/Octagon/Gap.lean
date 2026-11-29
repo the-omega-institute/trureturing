@@ -119,7 +119,7 @@ private theorem incidence_bound (d : SignedDart G) :
         (if v.val = d.1.snd then ∑ k : Fin 2, (integerRay d.2 k : ℝ)^2 else 0) := by
     by_cases hu : v.val = d.1.fst
     · have hv : v.val ≠ d.1.snd := hu.trans_ne d.1.fst_ne_snd
-      simp [incidence, hu, hv]
+      simp [incidence, hu]
     · by_cases hv : v.val = d.1.snd <;> simp [incidence, hu, hv]
   have hsum (v : V) (c : ℝ) (hc : 0 ≤ c) :
       (∑ u : {u // u ∉ S}, if u.val = v then c else 0) ≤ c := by
@@ -287,7 +287,7 @@ theorem pinned_flow_pairing_le {V : Type*} [Fintype V]
       (Finset.univ \ S) (by simp [T]))
   have heach (d : G.Dart) :
       ∃ c : Fin 8 → ℝ, (∀ j, 0 ≤ c j) ∧ (∑ j, c j • signedFacet j) = φ d.fst d.snd ∧
-        (∑ j, c j) = ‖φ d.fst d.snd‖ := fun _ => exists_signedFacet_decomposition _
+        (∑ j, c j) = ‖φ d.fst d.snd‖ := exists_signedFacet_decomposition _
   choose c hc hφ hmass using heach
   let w (d : SignedDart G) := c d.1 d.2 / rayScale d.2
   have hprod (d : G.Dart) (j : Fin 8) : w (d, j) * rayScale j = c d j :=
@@ -295,15 +295,18 @@ theorem pinned_flow_pairing_le {V : Type*} [Fintype V]
   have hpoint (d : G.Dart) (v : OctagonPlane) :
       (∑ j, w (d, j) * rayEval j v) = φ d.fst d.snd v := by
     have he := congrArg (fun ψ : Dual OctagonPlane => ψ v) (hφ d)
-    simpa only [rayEval_eq, ← mul_assoc, hprod, ContinuousLinearMap.sum_apply,
-      ContinuousLinearMap.smul_apply, smul_eq_mul, signedFacet_apply] using he
+    simpa only [rayEval_eq, ← mul_assoc, hprod, _root_.sum_apply,
+      _root_.smul_apply, smul_eq_mul, signedFacet_apply] using he
   have hw (d : SignedDart G) : 0 ≤ w d :=
     div_nonneg (hc _ _) (rayScale_pos d.2).le
   have hk (r : R) : (∑ d : SignedDart G, (incidence T r d : ℝ) * w d) = 0 := by
     let v := r.1.val
     let b : OctagonPlane := if r.2 = 0 then mk 1 0 else mk 0 1
     have hcoord (j : Fin 8) : rayEval j b = (integerRay j r.2 : ℝ) := by
-      fin_cases r.2 <;> norm_num [rayEval, b, coord, Fin.sum_univ_two]
+      have h (k : Fin 2) : rayEval j (if k = 0 then mk 1 0 else mk 0 1) =
+          (integerRay j k : ℝ) := by
+        fin_cases k <;> norm_num [rayEval, coord, Fin.sum_univ_two]
+      exact h r.2
     have hloc (d : G.Dart) :
         (∑ j, (incidence T r (d, j) : ℝ) * w (d, j)) =
           (if v = d.fst then φ d.fst d.snd b else 0) -
@@ -318,13 +321,13 @@ theorem pinned_flow_pairing_le {V : Type*} [Fintype V]
       rw [sum_dart_eq (G := G) (fun i j => if v = i then φ i j b else 0)
         (fun i j hij => by simp [hφsupp i j hij])]
       have he := congrArg (fun f : Dual OctagonPlane => f b) (hφbal v r.1.property)
-      simpa [Finset.sum_ite_irrel, divergence, ContinuousLinearMap.sum_apply] using he
+      simpa [Finset.sum_ite_irrel, divergence, _root_.sum_apply] using he
     have hsum₂ : (∑ d : G.Dart, if v = d.snd then φ d.fst d.snd b else 0) = 0 := by
       let e : G.Dart ≃ G.Dart := Function.Involutive.toPerm SimpleGraph.Dart.symm SimpleGraph.Dart.symm_involutive
       rw [Fintype.sum_equiv e _ (fun d => if v = d.fst then -φ d.fst d.snd b else 0) (by
         intro d
         simp [e, hφrev d.fst d.snd])]
-        have he : (∑ d : G.Dart, if v = d.fst then -φ d.fst d.snd b else 0) =
+      have he : (∑ d : G.Dart, if v = d.fst then -φ d.fst d.snd b else 0) =
           -(∑ d : G.Dart, if v = d.fst then φ d.fst d.snd b else 0) := by
         rw [← Finset.sum_neg_distrib]
         exact Finset.sum_congr rfl fun d _ => by split <;> simp_all
@@ -332,13 +335,14 @@ theorem pinned_flow_pairing_le {V : Type*} [Fintype V]
     rw [Fintype.sum_prod_type]
     simp only [hloc, Finset.sum_sub_distrib, hsum₁, hsum₂, sub_zero]
   have hb := pinned_ray_deficit (S := T) hG hS g hrev htri hold w hw hk
-  simp only [Fintype.sum_prod_type, hpoint, hprod, hmass, hcard] at hb
+  simp only [Fintype.sum_prod_type, hpoint, hprod, hmass] at hb
+  rw [show Fintype.card (FreshCoord T) = _ from hcard] at hb
   rw [sum_dart_eq (G := G) (fun i j => φ i j (g i j))
     (fun i j hij => by simp [hφsupp i j hij])] at hb
   rw [sum_dart_eq (G := G) (fun i j => ‖φ i j‖)
     (fun i j hij => by simp [hφsupp i j hij])] at hb
-  unfold pairing mass
-  linarith
+  simpa only [pairing, mass, mul_div_assoc'] using
+    div_le_div_of_nonneg_right hb (by norm_num : 0 ≤ (2 : ℝ))
 
 /-- Every finite chordal graph has an explicit uniform residual cap strictly below the
 octagonal constant. -/
