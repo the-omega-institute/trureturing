@@ -7,6 +7,7 @@ doi: 10.48550/arXiv.2609.39615
 url: https://arxiv.org/abs/2609.39615v1
 claim: Question 6.3 asks whether the stable category of every finite T₀-space is at most twice its weak category.
 strata_touched:
+  - D5/S3/Topology/StableCategory/CentroidOmission
   - D5/S3/Topology/StableCategory/RootConeColour
   - D5/S3/Topology/StableCategory/CycleBasisVertexSplit
   - D5/S3/Topology/RelativeConeRigidity
@@ -2567,4 +2568,330 @@ cyclic cases use freedom to choose the root colours. Mac Lane's
 1937 planarity criterion explains why a binary cycle basis using
 each edge at most twice forces the underlying graph to be planar.
 The local ridge graphs here control the actual shared simplices.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## The sharp rank bound for two cones in one dual block
+
+Let \(K\) be a finite triangulated PL \(d\)-ball, where \(d\ge2\).
+Every facet-dual block of cycle rank at most \(2(d-1)\) is the
+union of two cone subcomplexes. This bound is sharp in every such
+dimension, even for a ball with one dual block and a path of
+link-cycle overlaps.
+
+To prove the bound, put \(k=d-1\) and choose a spanning tree of
+the edge-overlap graph of a basis of link cycles. The centre of
+each cycle has \(k\) vertices. Across a tree edge the centre
+changes by one vertex. Any connected group of at most \(k\)
+cycles has a common vertex, because at most \(k-1\) centre
+vertices can be lost in a root-first traversal.
+
+Let \(c\) be a centroid of the tree. Every branch at \(c\) has
+at most \(k\) nodes. If some branch has exactly \(k\), cutting
+it off gives two connected groups of size at most \(k\).
+Otherwise consider the vertices of the centre of \(c\) that
+are omitted in each branch. An omitted vertex has a first edge
+on a path from \(c\) at which it disappears. Each edge accounts
+for at most one distinct first omission. The number of distinct
+omissions in a branch is therefore at most its size. The sum
+of those numbers is at most \(r-1<2k\), where \(r\) is the
+basis size. A vertex of the centre of \(c\) is omitted in at
+most one branch. If there is such a branch, cut it off. It
+has a common centre vertex by its size, and the complementary
+group has the chosen vertex. If there are no omissions of the
+chosen vertex, the block is a cone. Lean checks the selection
+from the branch omission sets in \(\texttt{CentroidOmission}\).
+
+The absolute covering bound is also a consequence of the
+partiteness of tight uniform trees. Unfold repeated labels along
+the tree, giving each newly introduced local vertex a fresh copy.
+This makes a tight \(k\)-tree on \(k+r-1\) vertices. Its smallest
+part has size at most two and hits every centre after projecting
+the copies back. The centroid proof provides the connected cut
+used below.
+[Füredi, Jiang, Kostochka, Mubayi and Verstraëte](https://doi.org/10.1137/17m1160926)
+
+If the labelled overlap graph itself is a tree, use it for the
+cut. Every common dual ridge between the two sides labels a tree
+edge crossing the cut. There is just one such shared dual edge.
+The connected-interface lemma makes the common subcomplex exactly
+the union of its two incident facets. A prescribed facet has
+\(d+1\) vertices, fewer than the \(d+2\) vertices of the
+interface. The dimension-independent relative two-cone extension
+therefore applies. As a consequence, one arbitrary block of
+rank at most \(2(d-1)\) may serve as the root of a one-subdivision
+categorical two-cover when the other blocks satisfy the relative
+extension criterion. In particular they may have labelled overlap
+trees of rank up to the same bound.
+
+For sharpness, start with the join of a \(k\)-vertex simplex
+with a pentagon. This is a PL \(d\)-ball with a central
+codimension-two face. Order its \(k\) centre vertices and
+retain a spare link vertex \(q\). At each step replace the
+oldest centre vertex \(p\) with the spare vertex \(q\).
+Write \(P\) for the old centre and \(P'=(P\setminus\{p\})\cup\{q\}\).
+The spare occurs in exactly two old facets, \(P\cup\{q,x\}\)
+and \(P\cup\{q,y\}\). Attach the join of \(P'\) with the
+three-edge path \(x,z_1,z_2,y\), with \(z_1,z_2\) fresh.
+The intersection consists of the two boundary ridges
+\(P'\cup\{x\}\) and \(P'\cup\{y\}\), and their faces. They
+form a PL \((d-1)\)-ball, so the attachment preserves the
+PL ball property. The new centre has pentagonal link, and
+\(z_1\) serves as the next spare. Earlier centres are interior
+and cannot lie in the boundary disk of attachment. Their
+complete links persist.
+
+The dual graph gains three vertices and four edges on an
+ear between the two old facets, preserving biconnectivity
+and increasing rank by one. Each new link cycle shares just
+the old edge at the spare vertex. That edge belongs to the
+preceding cycle alone. The new cycles are independent by
+their new edges, so the overlap graph of the resulting basis
+is a path. After \(2k\) replacements the rank is \(2k+1\).
+The first, \((k+1)\)-st and final centres are pairwise disjoint
+because they are consecutive disjoint length-\(k\) windows
+in the ordered list of all introduced centre vertices.
+
+Any pair of vertices misses one of these centres. Within its
+star the pair would have to hit every pentagon edge in the
+link to hit every facet. A pentagon requires three vertices for
+an edge transversal. Hence no two apices can hit every facet,
+which rules out a cover by two cone subcomplexes. This is a
+bound on cone covers in the original triangulation. The proof
+of the PL realization and the conversion from ranks to the
+Lean omission hypotheses are paper arguments.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Choosing a receiving cone for each colour
+
+Let \(A\) and \(B\) be cones covering a facet-dual block. Assume their
+intersection is generated by full facets and write \(W\) for the shared
+vertex set. Both cone apices belong to every common facet. For a
+prescribed facet \(G\), write \(G_i\) for its trace of colour \(i\).
+A colour can be received by \(A\) if every monochromatic face of
+\(B\) whose vertices lie in \(W\) belongs to \(A\), and its nonempty
+\(G_i\) is a face of \(A\). The same rule with the cones exchanged
+allows the colours to choose different receiving cones.
+
+For a face \(s\) outside the receiving cone, with \(b\) the apex of
+\(B\), use the two order comparisons
+\[
+  s\ \subseteq\ s\cup\{b\}\ \supseteq\ (s\cap W)\cup\{b\}.
+\]
+Keep the faces of \(A\) fixed. Any fixed face below an altered one
+lies in the shared vertex set and thus below every row. The intersection
+is a cone at \(b\), so both rows are ambient faces and the endpoint is
+in \(A\). Contract in \(A\), fixing the nonempty trace on \(G\) if
+present. Conversely, a monochromatic \(B\)-face on \(W\) absent from
+\(A\) obstructs even a monotone endpoint into \(A\) that fixes the
+old monochromatic faces. Its singleton subfaces are fixed, so its
+image would have to contain the entire missing face. The two directions
+of this argument are checked in `ConeTraceColour` with the incidence
+of the traced faces supplied as a hypothesis.
+
+Suppose the intersection is generated by \(S\), \(S-p+x\), and
+\(S-q+y\), where \(p,q\) are distinct vertices of \(S\) and \(x,y\)
+are outside \(S\). When \(x=y\) the unique minimal missing face on
+\(W\) is \(\{p,q,x\}\). For any entering facet \(G\) in \(A\), if
+that triple occurs in \(B\) it is absent from \(A\), so one vertex
+is free on \(G\). Colour that vertex so the triple is bichromatic.
+Both colours can then be received by \(A\). This extends arbitrary
+prescribed colours at each such block in the rooted gluing theorem.
+
+For distinct \(x,y\), the missing edges on \(W\) are \(px,xy,yq\).
+Let \(E_A,E_B\) be the disjoint sets of those edges present in the
+respective cones. A colour can be received by \(A\) when it is absent
+as a monochromatic colour on \(E_B\). It can be received by \(B\)
+when it occurs on no edge of \(E_A\) monochromatically and its trace
+on \(G\) uses only vertices of \(W\). These conditions give an extension
+for every seed when \(G\subseteq W\), and for every monochromatic
+seed on any \(G\).
+
+Indeed, if the seed extends to a proper two-colouring of \(E_B\),
+both colours use \(A\). Every edge of \(E_B\) has a free endpoint.
+A parity conflict can only occur in a component of length two or
+three, with two vertices prescribed at incompatible colours. For a
+length-two component, putting the middle vertex in the colour of either
+prescribed endpoint chooses the colour of the unique monochromatic
+edge. If the third edge lies in \(A\), its forced monochromatic label,
+if any, excludes at most one of these choices. For the full path of
+length three there is no edge in \(E_A\). A distance-two conflict is
+handled as before, and in a distance-three conflict the endpoint
+colours agree. Put the monochromatic edge at an end for the endpoint
+colour or in the middle for the opposite colour. Thus when
+\(G\subseteq W\) a suitable second receiving cone always exists. The
+same choice works when the vertices of \(G\) outside \(W\) use at most
+one colour and \(G\cap W\) is empty or a face of the intersection.
+In that case the third edge cannot be forced monochromatic on the gate,
+and the chosen colour can avoid every private gate vertex. For a
+monochromatic seed the distance-two conflict cannot occur, and at
+distance three the opposite colour has empty gate trace.
+
+### Relative extension for a square with two leaf cycles
+
+In the triangle-free square case, let the four core cycles generate
+\(M\) and let the leaf cones be \(L_1,L_2\). The exact interface
+of each leaf with the rest consists of the two core facets of its
+attaching ridge. It follows that every face common to the leaves
+lies in \(M\). The block admits a relative extension of every
+binary seed on every entering facet. Therefore these blocks
+can occur repeatedly in the block-cut gluing theorem.
+
+For a gate in \(M\), fold the private vertices of the long leaf
+relative to the core and the other leaf. The remaining two cones
+have the established two-facet relative extension. For a gate
+in \(L_1\), a long link in \(L_2\) can be handled in the same way.
+Suppose instead that \(L_2\) has triangular link. Its new faces
+contain the exceptional edge \(uv\), which is absent from
+\(M\cup L_1\). Making \(uv\) bichromatic lets \(L_2\) retract into
+\(M\cup L_1\) on each colour: map its private vertices to its
+apex, giving them the apex's colour. The image of every new
+monochromatic face lies on the shared vertices and hence in \(M\).
+Each such face and its image lie in a common face by conicality.
+
+To receive both colours of \(M\) in \(L_1\), there is at most
+one further edge \(xy\) to make bichromatic. This is the only
+possible missing trace, between the two off-ridge vertices of
+the \(L_1\) interface. If it is active, it is present in \(M\)
+and absent from \(L_1\). It differs from \(uv\). If the two edges
+share a vertex and the other endpoint of \(uv\) belongs to
+\(L_1\), that endpoint belongs to the shared vertex set of \(M\)
+and \(L_1\). It must lie in the attaching ridge, because the
+only other possibilities are \(x,y\). The edge \(uv\) would then
+occur in a common facet, a contradiction. So one endpoint of
+the two-edge path is free on the gate. Neither edge has two
+prescribed endpoints. Proper binary colours on both edges
+therefore extend the gate labels. The relative fences through
+\(M\cup L_1\) now compose with the relative contraction into
+the prescribed traces on \(G\). This is a paper application of
+the receiving-cone fence and the earlier relative fold.
+
+It remains to consider a gate in \(M\) with both leaves triangular.
+A leaf whose centre contains the apex of \(M\) can be absorbed into
+\(M\), leaving a two-facet attachment. Otherwise each leaf adds one
+exceptional edge. Both can be made bichromatic unless they have
+one common endpoint \(t\) and their other endpoints \(x,y\) in the
+gate are prescribed different colours. Then \(t\) is free. The
+following argument permits one of the two exceptional edges to
+be monochromatic.
+
+Write the central facet as \(S=\{a,0,1,2,3\}\), with \(a\) the
+core apex and the other indices in cyclic order. Successive
+indices \(i,j\) have link centre \(T_{ij}=S\setminus\{i,j\}\).
+The facet across \(S-i\) is \(F_i=(S-i)\cup\{w_i\}\). Local
+overlap connectivity at each facet shows that different core
+cycles meet only at \(S\) and the corresponding \(F_i\). At a
+common facet away from these, a shared edge incident there would
+be needed to connect the participating cycles. The core dual
+graph is thus the four spokes and the four outer paths. The
+link sequence on the outer path \(P_{ij}\) from \(F_i\) to
+\(F_j\) has the form \(j,w_i,\ldots,w_j,i\).
+
+A vertex occurring strictly between the end spoke labels on a
+path is private to that path. Its connected facet support in the
+block cannot leave through either endpoint. Excursions through
+leaves can be replaced by the shared edge between their two
+interface facets, so support in the core remains connected. If
+\(w_i=w_j\) for distinct indices, the spoke facets share a ridge.
+This edge must be in the core graph, since a leaf shares only its
+attaching edge and its endpoints with the core. Thus the indices
+are consecutive, this label occurs at exactly two spokes, and
+\(P_{ij}\) is a direct edge. At an outer-path link vertex \(z\)
+with neighbours \(p,q\), the exceptional leaf has centre
+\((T_{ij}-a)\cup\{z\}\) and exceptional edge \(pq\). It cannot
+attach at a spoke ridge used by two core cycles.
+
+If \(t\) is private to one path, choose a vertex \(k\) of its
+centre other than \(a\). If \(t=w_i\) occurs at just one spoke,
+choose the square index \(k\) opposite \(i\). In both cases
+\(k\) lies in every core facet containing \(t\) and in the centre
+of either leaf with \(t\) in its exceptional edge. Give \(t\) the
+colour of \(x\). In the monochromatic region of that colour,
+replace \(t\) by \(k\). The original face, the union with its
+image and the image form an order fence. The image of a new leaf
+face loses the exceptional edge and lies in \(M\). The fence fixes
+the gate because \(t\) is free. The other colour already lies in
+\(M\), so the core cone contracts both resulting regions relative
+to their gate traces.
+
+If \(t=w_i=w_j\) is repeated, let \(h\) be the other neighbour
+of \(i\) and \(k\) the other neighbour of \(j\). The two exceptional
+edges must arise on \(P_{hi},P_{jk}\), since \(P_{ij}\) is a direct
+edge. Their initial link sequences from the repeated spoke are
+\(h,t,z_1,x\) and \(k,t,z_2,y\). Both \(z_1,z_2\) are private to
+their own paths. If \(z_1=w_h\), then \(x=i\) and the exceptional
+edge lies in \(F_j\). The argument for \(z_2\) exchanges the roles.
+The gate cannot contain both private vertices. Exchange the leaves
+if needed so that \(z_2\) is free. Give \(t\) the colour of \(x\)
+and \(z_2\) the colour of \(y\). The only core facet containing
+\(t\) and lacking \(k\) is the next rim facet from \(F_j\) on
+\(P_{jk}\). Deleting \(z_2\) from it leaves a face of \(F_j\).
+Hence every face in the colour of \(t\) containing \(t\) again
+extends by \(k\), also in the first leaf whose centre contains
+\(k\). The other leaf adds no monochromatic face outside \(M\).
+Use the same vertex replacement.
+
+Finally, if \(t\in S\), it is one of the square indices \(i\).
+The exceptions lie on the two paths \(P_{ij},P_{ih}\) incident
+to \(i\), with \(k\) opposite \(i\). Each of their other endpoints
+is private to its own path or equals \(w_i\). Two path-private
+vertices cannot lie together in the gate, and the edges are
+distinct. Thus, after exchanging the leaves, \(x\) is private to
+\(P_{ij}\) and \(y=w_i\). The label \(w_i\) occurs at a single
+spoke, since any other spoke carrying it would contain the missing
+edge \(iw_i\). Cofaciality of \(x,w_i\) gives the link sequence
+\(j,w_i,x,w_j,i\) and \(G=T_{ij}\cup\{w_i,x\}\). Give \(i\) the
+colour of \(w_i\), and give \(w_j\) and every private link vertex
+of \(P_{jk}\) the opposite colour, which is the colour of \(x\).
+These assignments preserve the gate. The edge \(ix\) is now
+bichromatic. The other leaf's centre contains \(j\). Every
+core face in the colour of \(w_i\) extends by \(j\). On \(F_j\)
+no outside label of this colour remains, so use \(S\). On inner
+facets of \(P_{ij},P_{jk}\) the only possible outside labels of
+this colour are \(w_i,w_k\) respectively, and extension takes
+place in \(F_i,F_k\) respectively or in \(S\). Thus \(j\) supplies
+an ambient cone contraction of the colour of \(w_i\) relative
+to its gate trace. The other colour uses the core apex \(a\).
+
+The square classification and these colour choices are paper
+applications of the ambient fence and the two-facet extension.
+
+### A rank-six obstruction for a prescribed two-cone cut
+
+Join the triangulated disk on \(cqx,cpq,cpy\) with the edge \(ab\).
+The resulting PL four-ball has facets \(abcpq,abcpy,abcqx\).
+Adjoin \(bcpqx,bcpxy,bpqxw,bpxyw\) in that order. The intersections
+with the preceding ball are generated by the boundary ridges
+\(bcpq,bcqx\), then \(bcpx,bcpy\), then \(bpqx\), then \(bpxw,bpxy\).
+The initial and added facets generate a cone at \(b\).
+
+Adjoin \(acpyu,acpqu,acqxu,apytu,apqtu\) in that order. Their
+intersections with the preceding ball are generated respectively
+by the boundary ridges \(acpy\), \(acpu\) and \(acpq\),
+\(acqu\) and \(acqx\), \(apyu\), and \(aput\) and \(apqu\).
+At each two-ridge attachment the two ridges meet in a triangle.
+Each attachment is a PL-ball gluing. These last five facets and
+the initial three generate a cone at \(a\). Its intersection
+with the cone at \(b\) is generated by the three initial facets.
+
+The dual graph has twelve vertices and seventeen edges. The six
+triangle link cycles centred at \(acp,acq,apu,bcp,bcq,bpx\) cover
+the dual edges. Each cycle has a private edge, and their graph of
+shared edges is connected. Thus they give a basis of a single
+biconnected block of rank six. The first three cycles generate
+the cone at \(a\) and the other three generate the cone at \(b\).
+The overlap graph is a square with two leaves, with no vertex
+shared by five centres. The missing shared-vertex edges \(px\)
+and \(xy\) are both present only in the cone at \(b\).
+
+In the common facet \(abcpy\), seed \(p\) and \(y\) with different
+colours. Every label of \(x\) makes one of the edges \(px,xy\)
+monochromatic. A fixed peel of both colours into the cone at \(a\)
+is impossible. Choosing the receiving cone separately for each
+colour handles this gate. On the facet \(apytu\), also seed \(p\)
+and \(y\) differently and give the two private vertices \(t,u\)
+different colours. The same missing-edge obstruction forces one
+of the colours to use the cone at \(b\), where its private gate
+vertex is absent. This rules out the per-colour receiving-cone
+criterion for this cut and seed. These are paper applications of
+the Lean fence and obstruction to a specific triangulation.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
