@@ -164,6 +164,8 @@ private theorem raw_L1 (a k : ℝ) {f : ℝ → ℂ}
       apply integral_mono hr.norm ((hm.norm.add hp.norm).add
         ((hdp.norm.add hdm.norm).const_mul _))
       intro x
+      change ‖f (x - a) + f (x + a) + ((k * a : ℝ) : ℂ) *
+        (deriv f (x + a) - deriv f (x - a))‖ ≤ _
       exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _)
         (by simpa only [norm_mul, Complex.norm_real, Real.norm_eq_abs] using
           mul_le_mul_of_nonneg_left (norm_sub_le (deriv f (x + a)) (deriv f (x - a)))
