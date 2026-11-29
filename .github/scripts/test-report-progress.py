@@ -208,6 +208,34 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(set(lane.entries), {allow, late})
         self.assertEqual(lane.after, "c")
 
+    def test_snapshot_retries_one_page_and_preserves_reads_through_persistent_gaps(self):
+        def page(key, stamp, length):
+            return {"actions_caches": [{"key": f"{checkpoints.UNIT_PREFIX}{key}-{'c' * 64}-70",
+                                        "ref": "refs/heads/dev", "version": checkpoints.UNIT_VERSION,
+                                        "created_at": stamp}] * length}
+        first, second = "a" * 64, "b" * 64
+        for failures in (1, 4):
+            reader = checkpoints.ReportCompilerInputs(self.root)
+            responses = [page(first, "b", 100), *([OSError("interrupted")] * failures)]
+            responses.append(page(second, "a", 1) if failures == 1 else {"actions_caches": []})
+            with (patch.object(checkpoints, "publisher"), patch.object(checkpoints.time, "sleep"),
+                  patch.object(reader, "api", side_effect=responses) as api):
+                snap = reader.snapshot()
+            self.assertEqual([call.args[0].rsplit("=", 1)[1] for call in api.call_args_list],
+                             ["1", *(["2"] * (failures + (failures == 1))), *([] if failures == 1 else ["3"])])
+            self.assertIn(first, snap["entries"])
+            if failures == 1:
+                self.assertIn(second, snap["entries"])
+                self.assertEqual((snap["after"], snap["gaps"]), ("b", []))
+                continue
+            self.assertEqual((snap["after"], snap["gaps"]), (None, [2]))
+            lane = checkpoints.ReportCompilerInputs(self.root, snap)
+            with (patch.object(checkpoints.time, "monotonic", return_value=lane.next_poll + 1),
+                  patch.object(lane, "api", return_value=page(second, "a", 1)) as repaired):
+                lane.poll()
+            repaired.assert_called_once_with(checkpoints.ENDPOINT + "2")
+            self.assertEqual((set(lane.entries), lane.after), ({first, second}, "b"))
+
     def test_evicted_cache_input_does_not_hide_independent_ready_modules(self):
         names = ["D5.A", "D5.B"]
         available = {n: {"sha256": progress.digest(n), "cache_id": n} for n in names}

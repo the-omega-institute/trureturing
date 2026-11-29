@@ -21,37 +21,35 @@ ENDPOINT = ("actions/caches?ref=refs%2Fheads%2Fdev&key=" + UNIT_PREFIX
             + "&sort=created_at&direction=desc&per_page=100&page=")
 
 
-def inventory(remote, *, after=None, page=1, limit=None):
-    """Return only new entries. A busy runner can continue bounded pages on its next poll."""
-    entries = []
-    newest = None
-    last_page = page + limit if limit else None
-    while last_page is None or page < last_page:
-        rows = remote.api(ENDPOINT + str(page))["actions_caches"]
-        for row in rows:
-            stamp = row["created_at"]
-            if newest is None:
-                newest = stamp
-            if after is not None and stamp < after:
-                return entries, newest, None
-            if row["ref"] != "refs/heads/dev" or row["version"] != UNIT_VERSION:
-                continue
-            match = ADDRESS.fullmatch(row["key"])
-            if match:
-                key, sha, size = match.groups()
-                entries.append((key, dict(sha256=sha, bytes=int(size), version=ACTIONS_CACHE)))
-        if len(rows) < 100:
-            return entries, newest, None
-        page += 1
-    return entries, newest, page
+def inventory_page(remote, page, *, retries=0):
+    for attempt in range(retries + 1):
+        try:
+            return remote.api(ENDPOINT + str(page))["actions_caches"]
+        except REPORT_READ_ERRORS:
+            if attempt == retries:
+                raise
+            time.sleep(2 ** attempt)
+
+
+def addresses(rows):
+    for row in rows:
+        if row["ref"] != "refs/heads/dev" or row["version"] != UNIT_VERSION:
+            continue
+        match = ADDRESS.fullmatch(row["key"])
+        if match:
+            key, sha, size = match.groups()
+            yield key, dict(sha256=sha, bytes=int(size), version=ACTIONS_CACHE)
 
 
 class ReportCompilerInputs(Remote):
     """Keep compiler writes under their original workflow's authority."""
     def __init__(self, root, snapshot=None):
         super().__init__(root)
-        self.entries = dict((snapshot or {}).get("entries", {}))
-        self.after = (snapshot or {}).get("after")
+        snapshot = snapshot or {}
+        self.entries = dict(snapshot.get("entries", {}))
+        self.after = snapshot.get("after")
+        self.head = snapshot.get("head")
+        self.gaps = list(snapshot.get("gaps", []))
         self.page = 1
         self.newest = None
         self.next_poll = time.monotonic() + 180
@@ -61,17 +59,30 @@ class ReportCompilerInputs(Remote):
     def snapshot(self):
         publisher("report")
         started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000000Z")
-        self.after = started
-        try:
-            entries, newest, _ = inventory(self)
-            self.after = newest or started
-            self.entries.update(entries)  # The pinned coordinator selects the oldest surviving build.
-        except REPORT_READ_ERRORS as error:
-            print(f"Compiler unit inventory unavailable: {error}", flush=True)
-        return {"entries": self.entries, "after": self.after}
+        page = 1
+        while True:
+            try:
+                rows = inventory_page(self, page, retries=3)
+            except REPORT_READ_ERRORS as error:
+                self.gaps.append(page)
+                print(f"Compiler unit inventory page {page} unavailable after retries: {error}", flush=True)
+                if page == 1 or len(self.gaps) >= 3:
+                    # A persistent outage gets another full scan on the next protected activation.
+                    # Workers keep verified results and at most the explicitly identified gaps.
+                    return {"entries": self.entries, "after": None, "gaps": self.gaps, "head": None}
+                page += 1
+                continue
+            if page == 1:
+                self.head = rows[0]["created_at"] if rows else started
+            self.entries.update(addresses(rows))  # The pinned coordinator selects the oldest surviving build.
+            if len(rows) < 100:
+                break
+            page += 1
+        self.after = None if self.gaps else self.head
+        return {"entries": self.entries, "after": self.after, "gaps": self.gaps, "head": self.head}
 
     def poll(self):
-        if not self.after or time.monotonic() < self.next_poll:
+        if time.monotonic() < self.next_poll:
             return
         self.next_poll = time.monotonic() + 180
         for key, (row, retry_time) in list(self.recheck.items()):
@@ -79,19 +90,31 @@ class ReportCompilerInputs(Remote):
                 self.entries[key] = row
                 del self.recheck[key]
         try:
-            entries, newest, page = inventory(self, after=self.after, page=self.page, limit=3)
+            if self.gaps:
+                # A worker can repair a known failed page, never enumerate the initial inventory.
+                page = self.gaps[0]
+                rows = inventory_page(self, page)
+                self.entries.update(addresses(rows))
+                self.gaps.pop(0)
+                if not self.gaps:
+                    self.after = self.head
+                return
+            if not self.after:
+                return
+            for _ in range(3):
+                rows = inventory_page(self, self.page)
+                if self.page == 1:
+                    self.newest = rows[0]["created_at"] if rows else self.after
+                changed = [row for row in rows if row["created_at"] >= self.after]
+                for key, row in reversed(list(addresses(changed))):
+                    self.entries.setdefault(key, row)
+                if len(changed) != len(rows) or len(rows) < 100:
+                    self.page = 1
+                    self.after = self.newest
+                    break
+                self.page += 1
         except REPORT_READ_ERRORS as error:
             print(f"Compiler unit update unavailable: {error}", flush=True)
-            return
-        if self.page == 1:
-            self.newest = newest
-        for key, row in reversed(entries):
-            self.entries.setdefault(key, row)
-        if page:
-            self.page = page
-        else:
-            self.page = 1
-            self.after = self.newest or self.after
 
     def compiler_cache(self, operation, kind, key, sha, size, path):
         if (operation, kind) != ("get", "unit"):
