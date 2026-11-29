@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/FiniteGroups/HeapDiscrepancy/ReturningCentralizerMoments
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
+   utility: none
    digest: A consecutive window of counts of commuting stars at returning points determines the centralizer-size histogram and every star count. -/
 
 import Mathlib.LinearAlgebra.Vandermonde
