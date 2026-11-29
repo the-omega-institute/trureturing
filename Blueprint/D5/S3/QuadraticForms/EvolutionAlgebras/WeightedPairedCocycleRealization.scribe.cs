@@ -20,9 +20,7 @@ internal sealed class WeightedPairedCocycleRealizationDocument : IScribeDocument
                 + "Write n for m−1. Q may be nonabelian. The graph is the subdivided right Cayley digraph "
                 + "with different path lengths for different labels, including the extra identity label. "
                 + "Every support automorphism is a left translation.")),
-            Paragraph(Text("This construction addresses the normalized weighted realization direction "
-                + "of the rational-lift criterion in trureturing issue 35787, "
-                + "https://github.com/the-omega-institute/trureturing/issues/35787#issuecomment-7257901856. "
+            Paragraph(Text("This construction realizes normalized cocycles arising from rational sections. "
                 + "The broader questions on higher-arity evolution algebras appear in Question 43 of "
                 + "the survey https://arxiv.org/html/2610.22248v1#Thmquestion43. "
                 + "Elduque and Labra give the binary graph group-scheme sequence in Theorem 3.2 of "
