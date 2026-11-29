@@ -9,7 +9,7 @@
 admission_basis: open-problem-resolution (#30655; Proved)
 escape_witness: none (literal classList multiplicities and T coefficients normalize; no new row-successor proposition)
 own_counts: proof_shape=bind-only; consumers=counts; reason=The expanded nonnegative T rows match classList for classes 84 through 95.
-counts: proof_shape=bind-only; consumers=Width6.Certificate.transition_counts; reason=After inlining own_counts, combines the preceding range with literal normalization for classes 84 through 95.
+counts: proof_shape=bind-only; consumers=Width6.Certificate.transition_counts; reason=Combines the preceding range with the checked row expansion for classes 84 through 95.
 -/
 import D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Data
 import D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Counts.Check6
@@ -22,15 +22,11 @@ private theorem own_counts : ∀ c : Fin 12, ∀ s : Fin 96,
       T (⟨84+c.val, by omega⟩ : Fin 96) s := by
   let index (c : Fin 12) : Fin 96 := ⟨84+c.val, by omega⟩
   have rows : ∀ c : Fin 12,
-      classList (index c) =
-        (List.finRange 96).flatMap (fun s => List.replicate (T (index c) s).toNat s) := by
-    intro c
-    fin_cases c <;> decide +kernel
-  have nonnegative : ∀ (c : Fin 12) (s : Fin 96), 0 ≤ T (index c) s := by
+      Check0.expandCounts (T (index c)) (List.finRange 96) = some (classList (index c)) := by
     intro c
     fin_cases c <;> decide +kernel
   intro c s
-  exact Check0.count_eq_of_expansion (rows c) s (nonnegative c s)
+  exact Check0.count_eq_of_expansion (rows c) s
 set_option maxRecDepth 100000 in
 theorem counts : ∀ c : Fin 96, ∀ s : Fin 96,
     ((classList (⟨c.val, by omega⟩ : Fin 96)).count s : ℤ) =
