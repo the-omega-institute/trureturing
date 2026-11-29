@@ -90,14 +90,20 @@ private theorem prime_ratio_product :
       hasSum_zeta_four.summable
   have h2 : HasProd (fun p : Nat.Primes => (1 - 1 / (p : ℝ) ^ 2)⁻¹)
       (Real.pi ^ 2 / 6) := by
-    simpa only [inversePower_apply, hasSum_zeta_two.tsum_eq] using
-      (EulerProduct.eulerProduct_completely_multiplicative_hasProd
-        (f := inversePower 2 (by norm_num)) hs2)
+    have h := EulerProduct.eulerProduct_completely_multiplicative_hasProd
+      (f := inversePower 2 (by norm_num)) hs2
+    change HasProd (fun p : Nat.Primes => (1 - 1 / (p : ℝ) ^ 2)⁻¹)
+      (∑' n : ℕ, 1 / (n : ℝ) ^ 2) at h
+    rw [hasSum_zeta_two.tsum_eq] at h
+    exact h
   have h4 : HasProd (fun p : Nat.Primes => (1 - 1 / (p : ℝ) ^ 4)⁻¹)
       (Real.pi ^ 4 / 90) := by
-    simpa only [inversePower_apply, hasSum_zeta_four.tsum_eq] using
-      (EulerProduct.eulerProduct_completely_multiplicative_hasProd
-        (f := inversePower 4 (by norm_num)) hs4)
+    have h := EulerProduct.eulerProduct_completely_multiplicative_hasProd
+      (f := inversePower 4 (by norm_num)) hs4
+    change HasProd (fun p : Nat.Primes => (1 - 1 / (p : ℝ) ^ 4)⁻¹)
+      (∑' n : ℕ, 1 / (n : ℝ) ^ 4) at h
+    rw [hasSum_zeta_four.tsum_eq] at h
+    exact h
   have h := (h2.mul h2).div₀ h4 (by positivity)
   convert h using 1
   · funext p
