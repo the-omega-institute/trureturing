@@ -6,15 +6,19 @@
    utility: none
    digest: Dihedral Hom decompositions preserve inertia Frobenius polynomials. -/
 
-import OmegaBuild.Commands
-import Mathlib.GroupTheory.SpecificGroups.Dihedral
-import Mathlib.RepresentationTheory.Invariants
-import Mathlib.LinearAlgebra.Charpoly.ToMatrix
-import Mathlib.Tactic.FinCases
+module
+
+public import OmegaBuild.Commands
+public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
+public import Mathlib.Tactic.FinCases
+
+/-! The entry decomposition of a dihedral Hom representation on actual inertia invariants. -/
 
 compile_only_with_mathlib
 
-/-! The entry decomposition of a dihedral Hom representation on actual inertia invariants. -/
+public section
 
 namespace D5.S3.Zeros.Hecke.DihedralHomInertia
 
@@ -35,8 +39,8 @@ private theorem actionMatrix_mul (χ : Multiplicative (ZMod m) →* kˣ)
     (g h : DihedralGroup m) : actionMatrix χ (g * h) = actionMatrix χ g * actionMatrix χ h := by
   cases g <;> cases h <;>
     ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [actionMatrix, Matrix.mul_fin_two, Multiplicative.ofAdd_add,
-      Multiplicative.ofAdd_sub, Multiplicative.ofAdd_neg, sub_eq_add_neg,
+    simp [actionMatrix, Matrix.mul_apply, Fin.sum_univ_two, ofAdd_add,
+      ofAdd_sub, ofAdd_neg, sub_eq_add_neg,
       mul_comm, mul_left_comm, mul_assoc]
 
 /-- The two-dimensional dihedral action induced by a cyclic unit character. -/
@@ -44,9 +48,10 @@ def dihedralRepresentation (χ : Multiplicative (ZMod m) →* kˣ) :
     Representation k (DihedralGroup m) (Fin 2 → k) where
   toFun g := (actionMatrix χ g).toLin'
   map_one' := by
-    apply LinearMap.toMatrix'.injective
-    ext i j <;> fin_cases i <;> fin_cases j <;>
-      simp [DihedralGroup.one_def, actionMatrix, Multiplicative.ofAdd_zero]
+    change (actionMatrix χ (DihedralGroup.r 0)).toLin' = LinearMap.id
+    have h : actionMatrix χ (DihedralGroup.r 0) = 1 := by
+      ext i j <;> fin_cases i <;> fin_cases j <;> simp [actionMatrix]
+    rw [h, Matrix.toLin'_one]
   map_mul' g h := by
     rw [actionMatrix_mul, Matrix.toLin'_mul]
     rfl
@@ -69,12 +74,13 @@ private theorem entries_intertwine
       (dihedralRepresentation χ)) g X) =
       ((dihedralRepresentation (χ / ψ)).prod (dihedralRepresentation (χ * ψ))) g
         (homEntries X) := by
+  have hX (i j : Fin 2) : LinearMap.toMatrix' X i j = X (Pi.single j 1) i := rfl
   cases g <;>
     ext i <;> fin_cases i <;>
     simp [homEntries, matrixEntries, Representation.linHom_apply,
       dihedralRepresentation, LinearMap.toMatrix'_comp, actionMatrix,
-      Matrix.mul_fin_two, Matrix.toLin'_apply, Matrix.mulVec,
-      Fin.sum_univ_two, Multiplicative.ofAdd_neg,
+      Matrix.mul_apply, Matrix.toLin'_apply, Matrix.mulVec, Matrix.vecMul, dotProduct,
+      Fin.sum_univ_two, ofAdd_neg, div_eq_mul_inv, hX,
       mul_comm, mul_left_comm, mul_assoc]
 
 /-- Frobenius acts on actual inertia invariants when it normalizes the inertia image. -/
@@ -112,14 +118,24 @@ private def inertiaEntries {G : Type*} [Group G]
   toFun X :=
     (⟨(homEntries (X : Module.End k (V k))).1, fun i => by
         have h := congrArg homEntries (X.property i)
+        change homEntries ((Representation.linHom (dihedralRepresentation ψ)
+          (dihedralRepresentation χ)) (π (i : G)) (X : Module.End k (V k))) =
+          homEntries (X : Module.End k (V k)) at h
         rw [entries_intertwine] at h
         exact congrArg Prod.fst h⟩,
       ⟨(homEntries (X : Module.End k (V k))).2, fun i => by
         have h := congrArg homEntries (X.property i)
+        change homEntries ((Representation.linHom (dihedralRepresentation ψ)
+          (dihedralRepresentation χ)) (π (i : G)) (X : Module.End k (V k))) =
+          homEntries (X : Module.End k (V k)) at h
         rw [entries_intertwine] at h
         exact congrArg Prod.snd h⟩)
   invFun x := ⟨homEntries.symm ((x.1 : V k), (x.2 : V k)), fun i => by
     apply homEntries.injective
+    change homEntries ((Representation.linHom (dihedralRepresentation ψ)
+      (dihedralRepresentation χ)) (π (i : G))
+      (homEntries.symm ((x.1 : V k), (x.2 : V k)))) =
+      homEntries (homEntries.symm ((x.1 : V k), (x.2 : V k)))
     rw [entries_intertwine, homEntries.apply_symm_apply]
     exact Prod.ext (x.1.property i) (x.2.property i)⟩
   left_inv X := Subtype.ext (homEntries.symm_apply_apply (X : Module.End k (V k)))
@@ -152,7 +168,8 @@ theorem inertia_hom_charpoly {G : Type*} [Group G]
       π I φ hφ) =
       (inertiaFrobenius (dihedralRepresentation (χ / ψ)) π I φ hφ).prodMap
         (inertiaFrobenius (dihedralRepresentation (χ * ψ)) π I φ hφ) := by
-    ext x : 1
+    apply LinearMap.ext
+    intro x
     apply Prod.ext <;> apply Subtype.ext
     · change (homEntries
           ((Representation.linHom (dihedralRepresentation ψ) (dihedralRepresentation χ))
