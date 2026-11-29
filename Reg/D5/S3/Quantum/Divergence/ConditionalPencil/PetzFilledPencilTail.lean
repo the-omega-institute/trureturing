@@ -760,10 +760,11 @@ def sourceRegistration : Registration arena.{u} (type_of% @filledRight_posDef.{u
     have hx : x ≠ 0 := by
       intro hz
       have hzero := congrArg (fun f : n →₀ ℂ => f ⟨()⟩) hz
-      simpa [x] using hzero
+      simp [x] at hzero
     have hn := hbad.2 hx
     change x.sum (fun i xi => x.sum fun j xj => star xi * (1 : Matrix n n ℂ) i j * xj) < 0 at hn
-    simpa [x, Finsupp.sum_single_index] using hn
+    have hlt : (1 : ℂ) < 0 := by simpa [x, Finsupp.sum_single_index] using hn
+    exact (not_lt_of_ge (show (0 : ℂ) ≤ 1 by positivity)) hlt
 
 set_option linter.style.longLine false in
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
