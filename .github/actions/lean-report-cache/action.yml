@@ -3,7 +3,7 @@ description: Restore verified module reports or publish them from a protected re
 inputs:
   operation:
     required: true
-    description: restore, restore-compilers, publish, backfill, or finalize-lane
+    description: restore, restore-compilers, coordinate, publish, backfill, or finalize-lane
   targets-file:
     required: false
     description: Scoped module list for restore
