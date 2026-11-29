@@ -1065,3 +1065,70 @@ face-poset transfer, PL-ball property and shelling use
 the paper arguments above.
 [Strong collapses](https://arxiv.org/abs/0907.2954) ·
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Extending the two colours by the child trace
+
+Partition the old faces into a lower blue set and its upper
+red complement. For a child cone with apex b on the shared
+vertex set W, keep the old colours. A new face s is blue
+exactly when \((s\cap W)\cup\{b\}\) is an old blue face.
+The new blue set is lower. The rows that adjoin b and then
+restrict to W fix the old faces. They fold blue back into
+the old blue set and red into the old red set together with
+the traces outside the old complex. This construction allows
+the apex to belong to an old red face. A full-simplex
+interface has no defective traces, so both colours extend
+across a bridge.
+
+For a largest defective trace d, suppose there is an old red
+face below d. The red relative fold exists exactly when the
+old red faces below d have a common upper bound in the old
+complex. To construct it, intersect that bound with d, send
+all defects up to d, and then send them down to the
+intersection. Necessity follows by applying the last row to
+d. If d has no old red contacts, the defective traces are
+separate from old red in the order and contract to d within
+the connected ambient complex. Across two facets, the
+common-bound condition says that the old red contacts below
+d collectively omit at least one of the two opposite tips.
+
+There is also an exact criterion when each defective trace
+has an old red contact. For each such trace, all its old red
+contacts must fit in one old face. Equivalently, for an exact
+multifacet interface, some interface facet must contain all
+of those contacts. When this holds, taking the union of the
+contacts defines a monotone decreasing row that fixes the
+old red faces. This case permits several maximal traces.
+Lean checks the two-colour extension and both relative
+criteria. Combining them along a filtration gives the
+two-cover whenever the applicable contact conditions hold
+at each step.
+
+The bridge in the earlier tetrahedron example can be made
+internal. Relabel its shared ridge as
+\(e=\{p_0,p_1,a_0,a_1\}\) and its new facet as
+\(Q=e\cup\{p_2\}\). Make Q the first facet of the capped
+cycle ball with centre \(\{p_0,p_1,p_2\}\), using a cycle
+size divisible by three and at least six. The ridge e is a
+boundary face in both balls. The only caps using the cycle
+edge \(a_0a_1\) omit \(p_0\) and \(p_1\), respectively.
+The balls meet exactly in e and form a PL four-ball, with
+two cyclic dual blocks separated by the bridge.
+
+Initially e and its old cofacet are red. Choose \(a_0\)
+as the bridge apex. Inside Q the red faces are e,
+\(Q\setminus\{a_0\}\), and Q. Extend over the cycle cone
+using apex \(p_2\). A cap contact cannot project onto e
+because it would require the cycle edge \(a_0a_1\) and both
+\(p_0,p_1\). A cap contact can project onto
+\(Q\setminus\{a_0\}\) only if the cap omits \(p_2\)
+and its contact uses \(a_1\) and a fresh cycle vertex.
+This happens only on one wing of the cap at \(a_2\).
+Intersections with earlier caps already lie in the core.
+The red fold therefore works through this internal bridge,
+where every bridge apex belongs to the original mark.
+Deleting the old vertex c and then b by domination
+recovers the capped cycle. The resulting PL ball therefore
+has category two at every ordinary subdivision depth.
+The geometry and colour calculation are paper proofs.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
