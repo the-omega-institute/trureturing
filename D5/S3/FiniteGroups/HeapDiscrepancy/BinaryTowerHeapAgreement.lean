@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.FinEnum
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
@@ -26,8 +25,6 @@ import Mathlib.Tactic.Positivity
 On `BitVec m`, subtraction and addition compute the cyclic heap modulo `2^m`,
 while bitwise XOR computes the heap of the elementary abelian group.
 -/
-
-compile_only_with_mathlib
 
 public section
 

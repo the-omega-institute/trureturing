@@ -230,10 +230,12 @@ def vacuumCoeffTwelve (i : Fin 21) : ℚ :=
 private def wardTwelve (i : Fin 21) : ℤ :=
   -42987519 * wardFactor 3 (-7) (vacuumWordTwelve i)
 
-private theorem word_twelve_weight : ∀ i : Fin 21, (vacuumWordTwelve i).sum = 12 := by
+/-- Every word in the weight-twelve certificate has total weight twelve. -/
+theorem word_twelve_weight : ∀ i : Fin 21, (vacuumWordTwelve i).sum = 12 := by
   decide +kernel
 
-private theorem word_twelve_valid (i : Fin 21) : ∀ r ∈ vacuumWordTwelve i, 1 < r := by
+/-- The weight-twelve certificate uses only modes with parts at least two. -/
+theorem word_twelve_valid (i : Fin 21) : ∀ r ∈ vacuumWordTwelve i, 1 < r := by
   have check : ∀ j : Fin 21, (vacuumWordTwelve j).all (fun r => decide (1 < r)) = true := by
     decide +kernel
   simpa only [List.all_eq_true, decide_eq_true_eq] using check i
