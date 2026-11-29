@@ -50,11 +50,14 @@ internal sealed class SudoQFirstBlockRefutationDocument : IScribeDocumentDefinit
                 "At every natural side N at least three, the returned pair is exactly (phaseGrid, conjugateGrid) and satisfies Collision. The normalized outer products have trace one. Each identity sum follows by reindexing the two free coordinates and using unitarity of the chosen basis matrices. The pair traces are the squares of the moduli of their vector overlaps. The four cyclic overlaps are alpha, conjugate beta, alpha, conjugate beta, with alpha=(N−1+i)/N and beta=(−1+i)/N. Their product has imaginary part 2(N−2)/N cubed, which is positive for N at least three. Cyclicity of trace and U adjoint times U equal to identity make this incompatible with common-unitary equivalence."),
             Node("result", "First-block injectivity fails at every higher side",
                 "At any proposed side N at least three, the certified pair agrees on every ordered first-block probability and fails common-unitary equivalence. This settles the direct injectivity implication of Theorem 7.2(1) singled out from Section 9 Question (1).",
-                role: DescribeRole.Theorem)
+                role: DescribeRole.Theorem,
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("cunden-facchi-la-scala-ligabo-zyczkowski-2026-first-block-injectivity"),
+                    ResolutionKind.Refuted))
         ), []));
 
     private static DocumentBlock Node(string name, string title, string prose, bool literature = false,
-        DescribeRole role = DescribeRole.Definition) =>
+        DescribeRole role = DescribeRole.Definition, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(
             DescribeId.Create("sudoq-first-block-" + name.ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + name),
@@ -68,7 +71,8 @@ internal sealed class SudoQFirstBlockRefutationDocument : IScribeDocumentDefinit
             },
             literature ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
             Blocks(Paragraph(Text(prose))),
-            role);
+            role,
+            resolution);
 
     private static Formula ClaimFormula()
     {
