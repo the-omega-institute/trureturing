@@ -4,6 +4,8 @@
 
 The König–Lewis–Lin bound holds for every finite chordal graph with gains in a real normed space of dimension at least two. The planar bound is sharp. In every higher dimension one positive margin works for all norms and all finite chordal graphs.
 
+Fix a real normed space of dimension d and a finite chordal graph G. An admissible gain satisfies g(y,x) = −g(x,y) on edges and the norm of g(x,y) + g(y,z) + g(z,x) is at most one on every triangle. The residual for a potential p on an edge xy is the norm of g(x,y) + p(x) − p(y). The upper bounds choose a potential for each graph and gain and control every edge. In the strict bound, the margin is fixed by d before choosing the space, graph, or gain.
+
 **Theorem 1.1 (From spherical moments to a chordal fit).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.reconstruction_le_of_spherical_bound`
@@ -58,6 +60,12 @@ Lean statement: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChord
 
 *Commentary.*
 
+For d ≥ 4, the scope is nonsquare d + 2 or d + 2 equal to the square of an even integer. Put D = d + 2, q = √D, L = ceil(log₂ d) + 2, and n = 2d + 1 for d < 64 and Ld + 1 otherwise. Let c = 1/(2s(1+s)²) with s = 1/q.
+
+For d < 64 the width w is 1/(100 n D (n² + D)) and the margin is c w² ((d − 3)/(2D) − 2dsw). For d ≥ 64 the width is 1/(100 D ceil(√n)) in the nonsquare case and 1/(100 q ceil(√n)) in the even-square case. The margin is then c w²/(5L).
+
+The large-dimension margins are bounded below by 1/(3200000 q⁵ L²) for nonsquares and 1/(3200000 q³ L²) for even squares. In either case the residual is at most K_d minus the given positive margin.
+
 Use a graph on the spherical directions whose edges record absolute correlations in a band about s. The signed matrix of a clique has zero diagonal and entries ±1 elsewhere. A Gram matrix of rank at most d approximates its scalar shift.
 
 Squared overlaps of orthonormal bases give a fractional selection of small shifted eigenvalues from the nullspace of the Gram matrix. A subset of the same cardinality has no larger squared cost.
@@ -66,7 +74,19 @@ For nonsquare d + 2, the conjugate eigenvalues ±√(d + 2) have equal multiplic
 
 At the specified widths, the near factors and the row-sum bounds would force the nonzero product below one. Excluding the clique bounds its total pair weight by Motzkin–Straus. The quartic slack outside the band then yields the positive margin seidelGap.
 
-**Theorem 1.5 (The gap in dimension seven).**
+**Theorem 1.5 (A uniform rate in dimensions at least four other than seven).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_gap_of_four_le_ne_seven`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_gap_of_four_le_ne_seven` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For d ≥ 4 with d ≠ 7, spectral integrality or the square-parameter estimate gives residual at most K_d − 1/(2¹⁰⁰ (√(d + 2))⁷).
+
+**Theorem 1.6 (The gap in dimension seven).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_gap_dim_seven`
 
@@ -84,7 +104,7 @@ The localized fourth moment bounds the mass of every near-parallel cluster. Pair
 
 In the exact frame norm, weighted scalar cycle decomposition bounds the reconstruction residual by (5/2)(1 − 1/300). The transfer uses the common spherical budget for the radial and angular losses to preserve the stated margin.
 
-**Theorem 1.6 (The gap in dimension three).**
+**Theorem 1.7 (The gap in dimension three).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_gap_dim_three`
 
@@ -100,7 +120,7 @@ Two anchored correlations determine the six possible lines in the exact icosahed
 
 The scalar residuals along a frame constrain how often the label can change around chordal cycles. The frame estimate and directional approximation give the uniform margin.
 
-**Theorem 1.7 (A uniform lower bound for the gap).**
+**Theorem 1.8 (A uniform lower bound for the gap).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_gap_omega_d_neg_seven_halves`
 
@@ -114,7 +134,7 @@ The gap is bounded below by 10⁻⁷⁵ times (d + 2) to the power −7/2 for ev
 
 Use the arithmetic widths when d + 2 is nonsquare or an even square. For odd q ≥ 5, the dimension d = q² − 2 is at least twenty-three, so the dimension-independent reconstruction bound of four first gives a gap of at least one tenth. This implies the odd-square margin 1/(2⁴²q⁷). Combining these cases with the two exceptional margins gives the uniform coefficient.
 
-**Theorem 1.8 (Strict improvement in every dimension above two).**
+**Theorem 1.9 (Strict improvement in every dimension above two).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_strict_gap_all_dim_ge_three`
 
@@ -132,8 +152,10 @@ For each integer d ≥ 3, the uniform rate gives a positive margin depending onl
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_gap_dim_seven`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_gap_dim_three`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_gap_nonsquare_or_even_square`
+- Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_gap_of_four_le_ne_seven`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_gap_omega_d_neg_seven_halves`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_reconstruction_le`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.kll_chordal_strict_gap_all_dim_ge_three`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Chordal/Reconstruction/AllDimKLLChordalGap.reconstruction_le_of_spherical_bound`
 - Dependency: [D5/S3/Combinatorics/Graph/Chordal/Reconstruction/KLLGap/Hexagon](KLLGap/Hexagon.md)
+- Dependency: [D5/S3/Combinatorics/Graph/Chordal/Reconstruction/KLLGap/HighDimension](KLLGap/HighDimension.md)

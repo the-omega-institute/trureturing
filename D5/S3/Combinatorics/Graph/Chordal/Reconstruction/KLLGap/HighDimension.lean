@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/Graph/Chordal/Reconstruction/KLLGap/HighDimension
    generality: G
-   mirror-B: none(waiver:internal-proof-component)
+   mirror-B: D5/B/S3/Combinatorics/Graph/Chordal/Reconstruction/KLLGap/HighDimension
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
