@@ -45,7 +45,7 @@ internal sealed class SmirnovDivisibilityRunsDocument : IScribeDocumentDefinitio
                 DeclarationHandle.Create(Prefix + "result"),
                 H("The eventual bound for every length"),
                 StatementSource.FromAuthor(ResultFormula()),
-                AssessedProvenance.FromLiterature(Source),
+                AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("Section 7 asks whether E(B) tends to infinity. For a target r, "
                         + "let Mᵣ be the product F(1)⋯F(r) of the positive-index Fibonacci numbers, "
