@@ -141,28 +141,25 @@ noncomputable def newtonPoly : ℕ → ℕ → MvPolynomial ℕ k := Nat.rec 1 f
   X m * b 1 - j • b (m + 1)
 
 -- The community proof at 824318cb separates the power-sum calculation from Newton's identity.
-private lemma newtonPoly_succ (j m : ℕ) :
+lemma eval_newtonPoly (s : Multiset k) : ∀ j, eval (fun m ↦ (s.map (· ^ m)).sum) (newtonPoly j 1) =
+  j.factorial * s.esymm j := by
+  have newtonPoly_succ (j m : ℕ) :
     newtonPoly (j + 1) m = (X m * newtonPoly j 1 - j • newtonPoly j (m + 1) : MvPolynomial ℕ k) :=
-  rfl
-
-private lemma eval_add_pow_newtonPoly_succ (a : k) (p : ℕ → k) (j m : ℕ) :
+    rfl
+  have eval_add_pow_newtonPoly_succ (a : k) (p : ℕ → k) (j m : ℕ) :
     eval (fun m ↦ a ^ m + p m) (newtonPoly (j + 1) m) =
       eval p (newtonPoly (j + 1) m) + j * a * eval p (newtonPoly j m) +
         a ^ m * eval p (newtonPoly j 1) := by
-  induction j generalizing m with
-  | zero => simp [newtonPoly, add_comm]
-  | succ j ih =>
-    simp only [newtonPoly_succ (j + 1), map_sub, map_mul, map_nsmul, eval_X, ih]
-    simp only [newtonPoly_succ j, map_sub, map_mul, eval_X, nsmul_eq_mul, map_natCast]
-    push_cast
-    ring
-
-private lemma newtonPoly_succ_constantCoeff (j m : ℕ) :
+    induction j generalizing m with
+    | zero => simp [newtonPoly, add_comm]
+    | succ j ih =>
+      simp only [newtonPoly_succ (j + 1), map_sub, map_mul, map_nsmul, eval_X, ih]
+      simp only [newtonPoly_succ j, map_sub, map_mul, eval_X, nsmul_eq_mul, map_natCast]
+      push_cast
+      ring
+  have newtonPoly_succ_constantCoeff (j m : ℕ) :
     (newtonPoly (j + 1) m).constantCoeff = (0 : k) := by
-  induction j generalizing m <;> simp_all [newtonPoly_succ]
-
-lemma eval_newtonPoly (s : Multiset k) : ∀ j, eval (fun m ↦ (s.map (· ^ m)).sum) (newtonPoly j 1) =
-  j.factorial * s.esymm j := by
+    induction j generalizing m <;> simp_all [newtonPoly_succ]
   intro j
   induction s using Multiset.induction generalizing j with
   | empty =>
