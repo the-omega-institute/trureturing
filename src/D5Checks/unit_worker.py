@@ -193,7 +193,7 @@ class Compiler:
         if not isinstance(objects, list) or not objects:
             raise ValueError("missing recorded native link inputs")
         files = [library]
-        for raw, _ in objects:
+        for raw, recorded in objects:
             parts = Path(raw).parts
             if "ir" not in parts:
                 raise ValueError("native link input outside the compiled IR tree")
@@ -201,6 +201,8 @@ class Compiler:
             path = Path(*parts[index:]).as_posix()
             if not re.fullmatch(r"ir/(?:[\w']+/)*[\w']+\.c\.o(?:\.export)?", path):
                 raise ValueError("invalid native compiler input: " + path)
+            if (build / (path + ".hash")).read_text() != recorded:
+                raise ValueError("linked native object differs from its shared-library input: " + path)
             files.append(path)
         if len(files) != len(set(files)):
             raise ValueError("duplicate native compiler input")

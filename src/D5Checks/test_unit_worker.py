@@ -116,6 +116,21 @@ class WorkerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "incomplete"):
                 worker.install_projection(raw, self.directory / "incomplete", bundle)
 
+    def test_native_facet_uses_package_library_and_binds_linked_object_to_its_trace(self):
+        native = self.directory / "lib/libomegamath_OmegaChecks_InitCompiler.so"
+        native.parent.mkdir()
+        obj = self.directory / "ir/OmegaChecks/InitCompiler/Proofs.c.o.export"
+        obj.parent.mkdir(parents=True)
+        trace = {"inputs": [["linkObjs", [[str(obj), "a"*16]]]]}
+        Path(str(native) + ".trace").write_text(worker.json.dumps(trace))
+        Path(str(obj) + ".hash").write_text("a"*16)
+        compiler = object.__new__(worker.Compiler)
+        lib = str(native.relative_to(self.directory))
+        self.assertEqual(compiler.native_paths(self.directory, lib), [lib, str(obj.relative_to(self.directory))])
+        Path(str(obj) + ".hash").write_text("b"*16)
+        with self.assertRaisesRegex(ValueError, "shared-library input"):
+            compiler.native_paths(self.directory, lib)
+
     def test_selected_output_is_bound_to_direct_prerequisite_bytes(self):
         plan = {"compiler_dag": {"units": {}}}
         parent = "1"*64
