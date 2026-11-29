@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Midline/Cayley/CyclicPortTwoSampleRefutation.claim; result=D5/S3/Midline/Cayley/CyclicPortTwoSampleRefutation.result; claim=D5/S3/Midline/Cayley/CyclicPortTwoSampleRefutation.claim
-   digest: Two cyclic port samples, ordinary trace, probe mass and first moment do not determine the inverse port reading. -/
+   digest: Trace, probe mass, first moment and two cyclic port samples do not fix the inverse reading. -/
 
 import OmegaBuild.Commands
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
