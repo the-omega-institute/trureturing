@@ -22,6 +22,10 @@ Lean statement: `D5/S1/Depth/ContinuedFractions/KimStolarskyQPrefixRefutation.re
 
 *Proof.* Machine-checked in Lean as `D5/S1/Depth/ContinuedFractions/KimStolarskyQPrefixRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kim-stolarsky-eventual-q-prefix-conjecture` (refuted) by `D5/S1/Depth/ContinuedFractions/KimStolarskyQPrefixRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kim-stolarsky-eventual-q-prefix-conjecture","declaration_gid":"D5/S1/Depth/ContinuedFractions/KimStolarskyQPrefixRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Seon-Hong Kim and Kenneth B. Stolarsky (2026). *A Balanced Three or More-term Generalization of Nicomachus' Identity*. DOI: [10.5281/zenodo.21678529](https://doi.org/10.5281/zenodo.21678529). URL: <https://math.colgate.edu/~integers/aa98/aa98.pdf>.

@@ -55,6 +55,9 @@ internal sealed class KimStolarskyQPrefixRefutationDocument : IScribeDocumentDef
                         "For each proposed threshold N, the index 3N+2 excludes every real root "
                         + "with the printed Q prefix. The preceding three-prefix refutation uses the "
                         + "R expression. The present result excludes the Q clause on its own."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kim-stolarsky-eventual-q-prefix-conjecture"),
+                    ResolutionKind.Refuted))),
         []));
 }
