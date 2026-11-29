@@ -14,10 +14,13 @@ triage: anchor
 
 # Two-dimensional Dendriform Algebra Structures over Any Base Field
 
-## Verified locators
+## Verified locator
+
+- DOI: https://doi.org/10.47836/mjms.19.3.07
+- URL: https://mjms.upm.edu.my/fullpaper/2025-September-19-3/Rakhimov%2C%20I.%20S.-891-920.pdf
 
 I. S. Rakhimov and U. Bekbaev, *Malaysian Journal of Mathematical Sciences* 19(3), 891–920. Definition 2.1 is on pp. 893–894. Theorem 3.3 is on pp. 916–917 and Theorem 3.4 on pp. 917–918. The publisher PDF has SHA-256 `557be58daff799048f31d5e629c9a6c30fe3a59b5c0138be6b4c0a915fc08c3e`.
-[DOI](https://doi.org/10.47836/mjms.19.3.07) · [Definition 2.1](https://mjms.upm.edu.my/fullpaper/2025-September-19-3/Rakhimov%2C%20I.%20S.-891-920.pdf#page=3) · [Theorem 3.3](https://mjms.upm.edu.my/fullpaper/2025-September-19-3/Rakhimov%2C%20I.%20S.-891-920.pdf#page=26) · [Theorem 3.4](https://mjms.upm.edu.my/fullpaper/2025-September-19-3/Rakhimov%2C%20I.%20S.-891-920.pdf#page=27)
+[Definition 2.1](https://mjms.upm.edu.my/fullpaper/2025-September-19-3/Rakhimov%2C%20I.%20S.-891-920.pdf#page=3) · [Theorem 3.3](https://mjms.upm.edu.my/fullpaper/2025-September-19-3/Rakhimov%2C%20I.%20S.-891-920.pdf#page=26) · [Theorem 3.4](https://mjms.upm.edu.my/fullpaper/2025-September-19-3/Rakhimov%2C%20I.%20S.-891-920.pdf#page=27)
 
 ## Source claims
 

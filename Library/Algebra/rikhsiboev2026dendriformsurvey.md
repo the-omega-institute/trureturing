@@ -16,6 +16,9 @@ triage: anchor
 
 ## Verified locator
 
+- DOI: https://doi.org/10.48550/arxiv.2611.19249
+- URL: https://arxiv.org/abs/2611.19249v2
+
 Ikrom M. Rikhsiboev, arXiv:2611.19249v2, §7, Problem 7.3, printed p. 10. The versioned PDF has SHA-256 `d2898d656f3eb8f8346fd2b0cf81a2171b6c6a41a3889a6ed38a798b3c80aaae`.
 [Versioned PDF](https://arxiv.org/pdf/2611.19249v2#page=10) · [DataCite record](https://api.datacite.org/dois/10.48550/arxiv.2611.19249)
 
