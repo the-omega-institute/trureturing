@@ -12,8 +12,8 @@ import D5.S3.VertexAlgebra.StateField.C48MixedPrimaryTrace
 import D5.S3.VertexAlgebra.StateField.SkewSymmetry
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 
-/-! The even-weight Casimir pairing on grade three, including the weight-eight
-generation argument and the weight-twelve primary one-point coefficient. -/
+/-! The even-weight Casimir pairing on grade three, the trace-design vacuum
+span, and the weight-twelve primary one-point coefficient. -/
 
 set_option autoImplicit false
 
@@ -159,7 +159,7 @@ theorem casimirEight_pair_eq_neg_trace (b : Module.Basis ι ℂ P) (hs : s.Nonde
 #print axioms casimirEight_pair_eq_neg_trace
 
 open C48VacuumWard (descendant descendantLevel vacuumWord vacuumWord_mem_grade
-  zero_mode_vacuum_coordinate central)
+  zero_mode_vacuum_coordinate descendant_vacuum_eq_word central)
 
 private theorem trace_eq_primary_of_vacuum_diagonal_zero [FiniteDimensional ℂ P]
     (split : (P × ℂ) ≃ₗ[ℂ] G.grade 3) {h : ℤ} {v : V} (hv : v ∈ G.grade h)
@@ -295,9 +295,93 @@ theorem projectedLevelOneZeroMode_trace_twelve [FiniteDimensional ℂ P]
 #print axioms projectedLevelOneZeroMode_eq
 #print axioms projectedLevelOneZeroMode_trace_twelve
 
+include primaryRange in
+private theorem primary_mem_grade_three (p : P) : iP p ∈ G.grade 3 := by
+  obtain ⟨x, _, hx⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
+  rw [← hx]
+  exact x.property
+
+include primaryRange in
+/-- The ordinary Casimir is homogeneous, including at the top vacuum mode. -/
+theorem casimir_mem_grade (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate) (n : ℤ) :
+    casimir F n iP b hs ∈ G.grade n := by
+  unfold casimir
+  refine Submodule.sum_mem _ fun i _ => ?_
+  simpa only [show 3 + 3 - (5 - n) - 1 = n by omega] using
+    G.mode_mem (primary_mem_grade_three iP primaryRange (b i))
+      (primary_mem_grade_three iP primaryRange (s.dualBasis hs b i)) (5 - n)
+
+/-- The conformal trace-design condition on grade three, in the vanishing
+form for the orthogonal complement of the Virasoro vacuum module. -/
+def GradeThreeConformalTraceDesign (G : Grading F) (ω : V) (form : BilinForm ℂ V)
+    (t : ℤ) : Prop :=
+  ∀ {h : ℤ} {v : V} (hv : v ∈ G.grade h), 0 ≤ h → h ≤ t →
+    (∀ w ∈ descendantLevel F ω F.vacuum h, form w v = 0) →
+    LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) = 0
+
 include vir grades gradeOne hi primaryRange in
 /-- Höhn's trace-design vanishing on the orthogonal complement of the vacuum
-descendants places the Casimir in their span when the grade-eight form is nondegenerate. -/
+descendants places an even-weight Casimir in their span. -/
+theorem casimir_mem_vacuum_of_trace_vanishing {h : ℤ} [FiniteDimensional ℂ (G.grade h)]
+    (even : Even h) (hh : 4 ≤ h)
+    (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+    (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    (adjP : ∀ (p : P) (j : ℤ) (x y : V),
+      form (μ j (iP p) x) y = -form x (μ (2 * 3 - 2 - j) (iP p) y))
+    (gradeNondegenerate : (form.restrict (G.grade h)).Nondegenerate)
+    (traceDesign : ∀ {v : V} (hv : v ∈ G.grade h),
+      (∀ w ∈ descendantLevel F ω F.vacuum h, form w v = 0) →
+      LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) = 0) :
+    casimir F h iP b hs ∈ descendantLevel F ω F.vacuum h := by
+  let _ := b.finiteDimensional_of_finite
+  let vacuum := descendantLevel F ω F.vacuum h
+  let W := vacuum.comap (G.grade h).subtype
+  let B := form.restrict (G.grade h)
+  have Bsymm : B.IsSymm := ⟨fun x y => grades.symmetric.eq x y⟩
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have hvac : F.vacuum ∈ G.grade 0 :=
+    grades.vacuum_span ▸ Submodule.mem_span_singleton_self F.vacuum
+  have vacuumGrade : vacuum ≤ G.grade h := by
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨rs, _, hsum, rfl⟩
+    rw [descendant_vacuum_eq_word, ← hsum]
+    exact vacuumWord_mem_grade G homega hvac rs
+  have coords := (splitOfRange vir grades iP hi primaryRange).property
+  let k : G.grade h := ⟨casimir F h iP b hs, casimir_mem_grade iP primaryRange b hs h⟩
+  change k ∈ W
+  rw [← B.orthogonal_orthogonal gradeNondegenerate Bsymm.isRefl W]
+  intro v hv
+  change form (v : V) (casimir F h iP b hs) = 0
+  rw [grades.symmetric.eq (v : V),
+    casimir_pair_eq_neg_trace vir grades gradeOne iP hi primaryRange even b hs pairing
+      translate virAdj adjP v.property, neg_eq_zero]
+  have orthogonal (w : V) (hw : w ∈ vacuum) : form w v = 0 :=
+    hv ⟨w, vacuumGrade hw⟩ hw
+  have ward (r t : ℤ) (hr : 0 < r) (ht : 0 < t) (hweight : r + t = h) :
+      form F.vacuum (μ (t + 1) ω (μ (r + 1) ω v)) = 0 := by
+    have wordMem : descendant F ω F.vacuum [r, t] ∈ vacuum :=
+      Submodule.subset_span ⟨[r, t], by simp [hr, ht], by simpa using hweight, rfl⟩
+    have vanish := orthogonal _ wordMem
+    rwa [descendant, descendant, descendant, virAdj r, virAdj t] at vanish
+  have vacuumZero := zero_mode_vacuum_coordinate iP e coords
+    (fun p => primary_highest vir grades gradeOne iP primaryRange p 3 (by decide))
+    homega v.property hh gradeOne grades.vacuum_span translate vir
+    (form F.vacuum) grades.vacuum_norm
+  have rowOne : form F.vacuum (μ 4 ω (μ (h - 2) ω v)) = 0 := by
+    simpa only [show h - 3 + 1 = h - 2 by omega, show (3 : ℤ) + 1 = 4 by decide] using
+      ward (h - 3) 3 (by omega) (by decide) (by omega)
+  have rowTwo : form F.vacuum (μ 3 ω (μ (h - 1) ω v)) = 0 := by
+    simpa only [show h - 2 + 1 = h - 1 by omega, show (2 : ℤ) + 1 = 3 by decide] using
+      ward (h - 2) 2 (by omega) (by decide) (by omega)
+  simp only [rowOne, rowTwo, mul_zero, zero_div, add_zero] at vacuumZero
+  change LinearMap.trace ℂ P (projectedZeroModeAt e v.property) = 0
+  rw [← trace_eq_primary_of_vacuum_diagonal_zero e v.property vacuumZero]
+  exact traceDesign v.property orthogonal
+
+include vir grades gradeOne hi primaryRange in
+/-- The trace-design vacuum-span argument at weight eight. -/
 theorem casimirEight_mem_vacuum [FiniteDimensional ℂ (G.grade 8)]
     (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
     (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
@@ -309,59 +393,11 @@ theorem casimirEight_mem_vacuum [FiniteDimensional ℂ (G.grade 8)]
     (traceDesign : ∀ {v : V} (hv : v ∈ G.grade 8),
       (∀ w ∈ descendantLevel F ω F.vacuum 8, form w v = 0) →
       LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) = 0) :
-    casimirEight F iP b hs ∈ descendantLevel F ω F.vacuum 8 := by
-  let _ := b.finiteDimensional_of_finite
-  let vacuum := descendantLevel F ω F.vacuum 8
-  let W := vacuum.comap (G.grade 8).subtype
-  let B := form.restrict (G.grade 8)
-  have Bsymm : B.IsSymm := ⟨fun x y => grades.symmetric.eq x y⟩
-  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
-  have hvac : F.vacuum ∈ G.grade 0 :=
-    grades.vacuum_span ▸ Submodule.mem_span_singleton_self F.vacuum
-  have word_eq (rs : List ℤ) : descendant F ω F.vacuum rs = vacuumWord F ω rs := by
-    induction rs with
-    | nil => rfl
-    | cons r rs ih => rw [descendant, vacuumWord, ih]
-  have vacuumGrade : vacuum ≤ G.grade 8 := by
-    refine Submodule.span_le.mpr ?_
-    rintro _ ⟨rs, _, hsum, rfl⟩
-    rw [word_eq, ← hsum]
-    exact vacuumWord_mem_grade G homega hvac rs
-  have coords := (splitOfRange vir grades iP hi primaryRange).property
-  have hP (p : P) : iP p ∈ G.grade 3 := by
-    have h := (e (p, 0)).property
-    simpa only [coords, zero_smul, add_zero] using h
-  have hCasimir : casimirEight F iP b hs ∈ G.grade 8 := by
-    unfold casimirEight casimir
-    refine Submodule.sum_mem _ fun i _ => ?_
-    exact G.mode_mem (hP (b i)) (hP (s.dualBasis hs b i)) (-3)
-  let casimir : G.grade 8 := ⟨casimirEight F iP b hs, hCasimir⟩
-  change casimir ∈ W
-  rw [← B.orthogonal_orthogonal gradeNondegenerate Bsymm.isRefl W]
-  intro v hv
-  change form (v : V) (casimirEight F iP b hs) = 0
-  rw [grades.symmetric.eq (v : V), casimirEight_pair_eq_neg_trace vir grades gradeOne iP hi
-    primaryRange b hs pairing translate virAdj adjP v.property, neg_eq_zero]
-  have orthogonal (w : V) (hw : w ∈ vacuum) : form w v = 0 :=
-    hv ⟨w, vacuumGrade hw⟩ hw
-  have ward (r t : ℤ) (hr : 0 < r) (ht : 0 < t) (hweight : r + t = 8) :
-      form F.vacuum (μ (t + 1) ω (μ (r + 1) ω v)) = 0 := by
-    have wordMem : descendant F ω F.vacuum [r, t] ∈ vacuum :=
-      Submodule.subset_span ⟨[r, t], by simp [hr, ht], by simpa using hweight, rfl⟩
-    have vanish := orthogonal _ wordMem
-    rwa [descendant, descendant, descendant, virAdj r, virAdj t] at vanish
-  have vacuumZero := zero_mode_vacuum_coordinate iP e coords
-    (fun p => primary_highest vir grades gradeOne iP primaryRange p 3 (by decide))
-    homega v.property (by decide) gradeOne grades.vacuum_span translate vir
-    (form F.vacuum) grades.vacuum_norm
-  have rowOne := ward 5 3 (by decide) (by decide) (by decide)
-  have rowTwo := ward 6 2 (by decide) (by decide) (by decide)
-  norm_num only at rowOne rowTwo
-  norm_num [rowOne, rowTwo] at vacuumZero
-  change LinearMap.trace ℂ P (projectedZeroModeAt e v.property) = 0
-  rw [← trace_eq_primary_of_vacuum_diagonal_zero e v.property vacuumZero]
-  exact traceDesign v.property orthogonal
+    casimirEight F iP b hs ∈ descendantLevel F ω F.vacuum 8 :=
+  casimir_mem_vacuum_of_trace_vanishing vir grades gradeOne iP hi primaryRange
+    ⟨4, by decide⟩ (by decide) b hs pairing translate virAdj adjP gradeNondegenerate traceDesign
 
+#print axioms casimir_mem_vacuum_of_trace_vanishing
 #print axioms casimirEight_mem_vacuum
 
 section Ward
@@ -370,21 +406,6 @@ open C48VacuumWard (positiveWord wardFactor vacuumGram)
 open C48MixedPrimaryTrace (primary_commutator translation_mode_of_conformal)
 
 variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
-
-include primaryRange in
-private theorem primary_mem_grade_three (p : P) : iP p ∈ G.grade 3 := by
-  obtain ⟨x, _, hx⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
-  rw [← hx]
-  exact x.property
-
-include primaryRange in
-/-- The ordinary Casimir is homogeneous, including at the top vacuum mode. -/
-theorem casimir_mem_grade (n : ℤ) : casimir F n iP b hs ∈ G.grade n := by
-  unfold casimir
-  refine Submodule.sum_mem _ fun i _ => ?_
-  simpa only [show 3 + 3 - (5 - n) - 1 = n by omega] using
-    G.mode_mem (primary_mem_grade_three iP primaryRange (b i))
-      (primary_mem_grade_three iP primaryRange (s.dualBasis hs b i)) (5 - n)
 
 variable (translate : F.translation = modesOfStateField F.stateField 0 ω)
   (weightThree : ∀ p : P, modesOfStateField F.stateField 1 ω (iP p) = (3 : ℂ) • iP p)
@@ -1601,6 +1622,36 @@ theorem casimirResidualTwelve_square :
     dim translate weightThree pairing virAdj adjP span4 span6
     (genusZeroCrossingOfGrading iP (primary_mem_grade_three iP primaryRange) b hs symm
       grades.vacuum_span gradeOne)
+
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The conformal 11-design of grade three supplies both lower vacuum spans
+needed for the nonzero weight-twelve residual square. -/
+theorem casimirResidualTwelve_square_of_trace_design
+    [FiniteDimensional ℂ (G.grade 4)] [FiniteDimensional ℂ (G.grade 6)]
+    (nondegenerate4 : (form.restrict (G.grade 4)).Nondegenerate)
+    (nondegenerate6 : (form.restrict (G.grade 6)).Nondegenerate)
+    (design : GradeThreeConformalTraceDesign G ω form 11) :
+    form (casimir F 12 iP b hs) (casimir F 12 iP b hs) = 21113878579659405 / 16 ∧
+    form (casimirResidualTwelve F ω b hs iP) (casimirResidualTwelve F ω b hs iP) =
+      46764556031250 / 230351 ∧ casimirResidualTwelve F ω b hs iP ≠ 0 := by
+  have span4 : casimir F 4 iP b hs ∈ Submodule.span ℂ
+      (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 0 j)) := by
+    rw [← C48VacuumWard.descendantLevel_eq_word_span vir 0]
+    change casimir F 4 iP b hs ∈ descendantLevel F ω F.vacuum 4
+    exact casimir_mem_vacuum_of_trace_vanishing vir grades gradeOne iP hi primaryRange
+      ⟨2, by decide⟩ (by decide) b hs pairing translate virAdj adjP nondegenerate4
+      (fun hv => design hv (by decide) (by decide))
+  have span6 : casimir F 6 iP b hs ∈ Submodule.span ℂ
+      (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 2 j)) := by
+    rw [← C48VacuumWard.descendantLevel_eq_word_span vir 2]
+    change casimir F 6 iP b hs ∈ descendantLevel F ω F.vacuum 6
+    exact casimir_mem_vacuum_of_trace_vanishing vir grades gradeOne iP hi primaryRange
+      ⟨3, by decide⟩ (by decide) b hs pairing translate virAdj adjP nondegenerate6
+      (fun hv => design hv (by decide) (by decide))
+  exact casimirResidualTwelve_square vir grades gradeOne iP hi primaryRange b hs dim translate
+    weightThree pairing virAdj adjP span4 span6
+
+#print axioms casimirResidualTwelve_square_of_trace_design
 
 #print axioms genusZeroCrossingOfGrading
 #print axioms casimirResidualTwelve_square

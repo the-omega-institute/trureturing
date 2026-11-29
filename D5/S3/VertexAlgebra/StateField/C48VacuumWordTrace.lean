@@ -8,6 +8,7 @@
 
 import D5.S3.VertexAlgebra.StateField.C48VacuumWard
 import D5.S3.VertexAlgebra.StateField.SkewSymmetry
+import Mathlib.Data.List.Sort
 import Mathlib.Data.Set.Finite.List
 import Mathlib.Tactic.FinCases
 
@@ -39,11 +40,134 @@ noncomputable def descendant (F : StateFieldVertexAlgebra V) (ω x : V) : List �
   | [] => x
   | r :: rs => modesOfStateField F.stateField (1 - r) ω (descendant F ω x rs)
 
+/-- The vacuum word is the corresponding descendant of the vacuum. -/
+theorem descendant_vacuum_eq_word (ω : V) (rs : List ℤ) :
+    descendant F ω F.vacuum rs = vacuumWord F ω rs := by
+  induction rs with
+  | nil => rfl
+  | cons r rs ih => rw [descendant, vacuumWord, ih]
+
 /-- The level-`d` span uses all negative-mode words of total degree `d`. -/
 noncomputable def descendantLevel (F : StateFieldVertexAlgebra V) (ω x : V)
     (d : ℤ) : Submodule ℂ V :=
   Submodule.span ℂ {y | ∃ rs : List ℤ, (∀ r ∈ rs, 0 < r) ∧
     rs.sum = d ∧ descendant F ω x rs = y}
+
+private theorem vacuumWord_append_one {ω : V} (rs : List ℤ) :
+    vacuumWord F ω (rs ++ [1]) = 0 := by
+  induction rs with
+  | nil =>
+    rw [List.nil_append, vacuumWord, vacuumWord, show (1 : ℤ) - 1 = 0 by decide]
+    exact F.creativity ω 0 (by decide)
+  | cons r rs ih => simp only [List.cons_append, vacuumWord, ih, map_zero]
+
+private theorem vacuumWord_swap {ω : V}
+    (vir : ∀ (m n : ℤ) (x : V),
+      μ (m + 1) ω (μ (n + 1) ω x) =
+        μ (n + 1) ω (μ (m + 1) ω x) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω x + (central m n : ℂ) • x)
+    (pre : List ℤ) (r t : ℤ) (rs : List ℤ) (hr : 0 < r) (ht : 0 < t) :
+    vacuumWord F ω (pre ++ r :: t :: rs) =
+      vacuumWord F ω (pre ++ t :: r :: rs) +
+        ((t - r : ℤ) : ℂ) • vacuumWord F ω (pre ++ (r + t) :: rs) := by
+  induction pre with
+  | nil =>
+    have h := vir (-r) (-t) (vacuumWord F ω rs)
+    have hc : central (-r) (-t) = 0 := by
+      simp only [central, show -r + -t ≠ 0 by omega, ↓reduceIte]
+    simpa only [List.nil_append, vacuumWord, hc, Int.cast_zero, zero_smul, add_zero,
+      show -r + 1 = 1 - r by omega, show -t + 1 = 1 - t by omega,
+      show -r - -t = t - r by omega, show -r + -t + 1 = 1 - (r + t) by omega] using h
+  | cons a pre ih => simp only [List.cons_append, vacuumWord, ih, map_add, map_smul]
+
+private theorem vacuumWord_sub_mem_of_perm {ω : V}
+    (vir : ∀ (m n : ℤ) (x : V),
+      μ (m + 1) ω (μ (n + 1) ω x) =
+        μ (n + 1) ω (μ (m + 1) ω x) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω x + (central m n : ℂ) • x)
+    (S : Submodule ℂ V) {rs ts : List ℤ} (perm : rs.Perm ts)
+    (pre : List ℤ) (positive : ∀ r ∈ pre ++ rs, 0 < r)
+    (shorter : ∀ us : List ℤ, (∀ r ∈ us, 0 < r) → us.sum = (pre ++ rs).sum →
+      us.length < (pre ++ rs).length → vacuumWord F ω us ∈ S) :
+    vacuumWord F ω (pre ++ rs) - vacuumWord F ω (pre ++ ts) ∈ S := by
+  induction perm generalizing pre with
+  | nil => rw [sub_self]; exact S.zero_mem
+  | cons a perm ih =>
+    simpa only [List.append_assoc, List.singleton_append] using
+      ih (pre ++ [a])
+        (by simpa only [List.append_assoc, List.singleton_append] using positive)
+        (by simpa only [List.append_assoc, List.singleton_append] using shorter)
+  | swap t r tail =>
+    have hr := positive r (by simp)
+    have ht := positive t (by simp)
+    rw [vacuumWord_swap vir pre r t tail hr ht, add_sub_cancel_left]
+    apply S.smul_mem
+    apply shorter
+    · intro q hq
+      rcases List.mem_append.mp hq with hq | hq
+      · exact positive q (List.mem_append_left _ hq)
+      · rcases List.mem_cons.mp hq with rfl | hq
+        · omega
+        · exact positive q (List.mem_append_right _ (by simp [hq]))
+    · simp only [List.sum_append, List.sum_cons]
+      omega
+    · simp
+  | trans p q ihp ihq =>
+    have sameSum := (p.append_left pre).sum_eq
+    have sameLength := (p.append_left pre).length_eq
+    have hy := ihq pre
+      (fun r hr => positive r ((p.append_left pre).mem_iff.mpr hr))
+      (fun us hu hsum hlen => shorter us hu (hsum.trans sameSum.symm) (sameLength ▸ hlen))
+    simpa only [sub_add_sub_cancel] using S.add_mem (ihp pre positive shorter) hy
+
+/-- Virasoro commutation orders the vacuum descendants at each weight. A
+commutator shortens the word, and any ordered word ending in `L₋₁` vanishes. -/
+theorem descendantLevel_eq_span_ordered {ω : V}
+    (vir : ∀ (m n : ℤ) (x : V),
+      μ (m + 1) ω (μ (n + 1) ω x) =
+        μ (n + 1) ω (μ (m + 1) ω x) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω x + (central m n : ℂ) • x)
+    (d : ℤ) :
+    descendantLevel F ω F.vacuum d = Submodule.span ℂ
+      {v | ∃ rs : List ℤ, (∀ r ∈ rs, 1 < r) ∧ rs.Pairwise (· ≥ ·) ∧
+        rs.sum = d ∧ vacuumWord F ω rs = v} := by
+  let S := Submodule.span ℂ
+    {v | ∃ rs : List ℤ, (∀ r ∈ rs, 1 < r) ∧ rs.Pairwise (· ≥ ·) ∧
+      rs.sum = d ∧ vacuumWord F ω rs = v}
+  have ordered (rs : List ℤ) (hp : ∀ r ∈ rs, 0 < r) (hs : rs.sum = d)
+      (ho : rs.Pairwise (· ≥ ·)) : vacuumWord F ω rs ∈ S := by
+    rcases rs.eq_nil_or_concat' with rfl | ⟨pre, r, rfl⟩
+    · exact Submodule.subset_span ⟨[], by simp, by simp, hs, rfl⟩
+    have hr := hp r (by simp)
+    by_cases h : r = 1
+    · rw [h, vacuumWord_append_one]
+      exact S.zero_mem
+    · refine Submodule.subset_span ⟨pre ++ [r], ?_, ho, hs, rfl⟩
+      intro t ht
+      rcases List.mem_append.mp ht with ht | ht
+      · have htr := (List.pairwise_append.mp ho).2.2 t ht r (by simp)
+        omega
+      · have : t = r := List.mem_singleton.mp ht
+        omega
+  apply le_antisymm
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨rs, hp, hs, rfl⟩
+    rw [descendant_vacuum_eq_word]
+    change vacuumWord F ω rs ∈ S
+    induction hlen : rs.length using Nat.strong_induction_on generalizing rs with
+    | h k ih =>
+      let ts := rs.mergeSort (· ≥ ·)
+      have perm : rs.Perm ts := (List.mergeSort_perm _ _).symm
+      have hts := ordered ts (fun r hr => hp r (perm.mem_iff.mpr hr))
+        (perm.sum_eq.symm.trans hs) (List.sortedGE_mergeSort.pairwise)
+      have diff := vacuumWord_sub_mem_of_perm vir S perm [] (by simpa using hp)
+        (fun us hu hsum hlt => ih us.length (by simpa [hlen] using hlt) us hu
+          (by simpa [hs] using hsum) rfl)
+      simpa only [List.nil_append, sub_add_cancel] using S.add_mem diff hts
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨rs, hp, _, hs, rfl⟩
+    exact Submodule.subset_span ⟨rs, fun r hr => lt_trans (by decide) (hp r hr), hs,
+      descendant_vacuum_eq_word ω rs⟩
 
 /-- Each descendant level is finite dimensional. Positive word entries at
 level `d` bound both the word length and every entry by `d`. -/
@@ -644,6 +768,78 @@ theorem word_weight (block : Fin 7) (q : Fin (words block).length) :
   revert block q
   decide +kernel
 
+private def vacuumCompositions : ℕ → ℕ → List (List ℤ)
+  | 0, d => if d = 0 then [[]] else []
+  | k + 1, d => if d = 0 then [[]] else
+      (List.range (d - 1)).flatMap fun j =>
+        (vacuumCompositions k (d - (j + 2))).map fun rs => ((j + 2 : ℕ) : ℤ) :: rs
+
+private theorem mem_vacuumCompositions (k : ℕ) (rs : List ℤ) (hlen : rs.length ≤ k)
+    (hp : ∀ r ∈ rs, 1 < r) : rs ∈ vacuumCompositions k rs.sum.toNat := by
+  induction k generalizing rs with
+  | zero =>
+    have hnil := List.length_eq_zero_iff.mp (Nat.eq_zero_of_le_zero hlen)
+    simp [hnil, vacuumCompositions]
+  | succ k ih =>
+    cases rs with
+    | nil => simp [vacuumCompositions]
+    | cons r rs =>
+      have hr := hp r (by simp)
+      have htail (t : ℤ) (ht : t ∈ rs) := hp t (List.mem_cons_of_mem _ ht)
+      have hsum : 0 ≤ rs.sum := List.sum_nonneg fun t ht => le_trans (by decide) (htail t ht).le
+      have hk : rs.length ≤ k := Nat.le_of_succ_le_succ hlen
+      let j := r.toNat - 2
+      have hcast : ((j + 2 : ℕ) : ℤ) = r := by dsimp [j]; omega
+      have hsub : (r + rs.sum).toNat - (j + 2) = rs.sum.toNat := by dsimp [j]; omega
+      have hlt : j < (r + rs.sum).toNat - 1 := by dsimp [j]; omega
+      rw [List.sum_cons, vacuumCompositions, if_neg (by omega)]
+      exact List.mem_flatMap.mpr ⟨j, List.mem_range.mpr hlt,
+        List.mem_map.mpr ⟨rs, hsub ▸ ih rs hk htail, by rw [hcast]⟩⟩
+
+private theorem ordered_word_mem (block : Fin 7) (rs : List ℤ) (hp : ∀ r ∈ rs, 1 < r)
+    (ho : rs.Pairwise (· ≥ ·)) (hs : rs.sum = weight block) : rs ∈ words block := by
+  have hlen : (2 : ℤ) * rs.length ≤ rs.sum := by
+    clear ho hs
+    induction rs with
+    | nil => simp
+    | cons r rs ih =>
+      have hr := hp r (by simp)
+      have ht := ih (fun t ht => hp t (List.mem_cons_of_mem _ ht))
+      simp only [List.sum_cons, List.length_cons, Nat.cast_add, Nat.cast_one]
+      omega
+  have bound : weight block ≤ 10 := by
+    have := block.isLt
+    unfold weight
+    omega
+  have mem := mem_vacuumCompositions 5 rs (by omega) hp
+  rw [hs] at mem
+  have cert : ∀ j : Fin 7, (vacuumCompositions 5 (weight j).toNat).all
+      (fun ts => !decide (ts.Pairwise (· ≥ ·)) || (words j).contains ts) = true := by
+    decide +kernel
+  have covered := List.all_eq_true.mp (cert block) rs mem
+  simpa only [ho, decide_true, Bool.not_true, Bool.false_or, List.contains_iff_mem] using covered
+
+/-- The displayed rows are the full Virasoro vacuum spans at their weights. -/
+theorem descendantLevel_eq_word_span {ω : V}
+    (vir : ∀ (m n : ℤ) (x : V),
+      μ (m + 1) ω (μ (n + 1) ω x) =
+        μ (n + 1) ω (μ (m + 1) ω x) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω x + (central m n : ℂ) • x)
+    (block : Fin 7) :
+    descendantLevel F ω F.vacuum (weight block) = Submodule.span ℂ
+      (Set.range fun j => vacuumWord F ω (word block j)) := by
+  apply le_antisymm
+  · rw [descendantLevel_eq_span_ordered vir]
+    apply Submodule.span_le.mpr
+    rintro _ ⟨rs, hp, ho, hs, rfl⟩
+    obtain ⟨j, hj⟩ := List.get_of_mem (ordered_word_mem block rs hp ho hs)
+    exact Submodule.subset_span ⟨j, congrArg (vacuumWord F ω) hj⟩
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨j, rfl⟩
+    have hp := List.all_eq_true.mp (word_valid block j)
+    exact Submodule.subset_span ⟨word block j, fun r hr => lt_trans (by decide)
+      (of_decide_eq_true (hp r hr)), word_weight block j, descendant_vacuum_eq_word ω _⟩
+
 /-- The ordinary grade-three zero-mode trace of each certificate word,
 with the vacuum diagonal from skew symmetry and the primary diagonal from
 Borcherds. -/
@@ -809,6 +1005,8 @@ theorem projected_iterate_trace {G : Grading F} {ω a b : V} {form : BilinForm �
 
 end Certificate
 
+#print axioms descendantLevel_eq_span_ordered
+#print axioms descendantLevel_eq_word_span
 #print axioms virasoro_mode_mem_descendantLevel
 #print axioms vacuumWord_mode_mem_descendantLevel
 #print axioms vacuumWord_zero_mode_on_primary
