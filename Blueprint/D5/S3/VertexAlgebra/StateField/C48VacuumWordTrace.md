@@ -138,7 +138,31 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.primaryEigenv
 
 The empty vacuum word has scalar one. Prepending index r to a word of sum w multiplies its scalar by (−1)^r(w+3(r−1)).
 
-**Theorem 1.12 (Zero mode on a weight-three primary).**
+**Definition 1.12 (Primary zero-mode scalar at weight p).**
+
+Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.primaryEigenvalueAt`
+
+*Formalization.* `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.primaryEigenvalueAt` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The empty vacuum word has scalar one. At complex weight p, prepending an index r to a word of sum w multiplies its scalar by (−1)^r(w+p(r−1)).
+
+**Theorem 1.13 (Vacuum-word zero-mode action on a highest-weight vector).**
+
+Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.vacuumWord_zero_mode_on_primary_at`
+
+*Proof.* Machine-checked in Lean as `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.vacuumWord_zero_mode_on_primary_at` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Assume the Virasoro commutator, translation L₋₁, that positive Virasoro modes kill x, and L₀x=px. A vacuum word of index sum w with all entries greater than one has mode w−1 acting on x by the scalar primaryEigenvalueAt p. Modes with index at least w land in negative descendant levels and vanish. The iterate then reduces to the translation and L₀ terms.
+
+**Theorem 1.14 (Zero mode on a weight-three primary).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.vacuumWord_zero_mode_on_primary`
 
@@ -150,7 +174,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.vacuumWord_ze
 
 Assume the Virasoro commutator, translation L₋₁, that strictly positive Virasoro modes kill x, and L₀x=3x. For a vacuum word of index sum w with all entries greater than one, mode w−1 acts on x by the integer primary scalar. The descendant action shows that every mode j ≥ w of the word kills x. This vanishing and the highest-weight conditions leave two terms in the iterate recurrence.
 
-**Theorem 1.13 (Grade-three zero-mode trace).**
+**Theorem 1.15 (Grade-three zero-mode trace).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.vacuumWord_trace_grade_three`
 
@@ -162,7 +186,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.vacuumWord_tr
 
 Assume the Virasoro commutator, translation L₋₁ and a complex linear equivalence from P × ℂ onto grade three, with P finite dimensional and coordinates i(p)+aL₋₃1 for a linear map i into weight-three highest-weight states. For a homogeneous vacuum word of weight w with entries greater than one, the trace of its zero mode on grade three is the vacuum diagonal entry in these coordinates plus dim(P) times the primary scalar. Conjugating by the equivalence gives a scalar primary block and the vacuum column. The off-diagonal term has trace zero.
 
-**Theorem 1.14 (Zero mode on the vacuum descendant).**
+**Theorem 1.16 (Zero mode on the vacuum descendant).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.zero_mode_on_vacuum_descendant`
 
@@ -174,7 +198,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.zero_mode_on_
 
 Let the conformal state have grade two and u have weight w≥4, with grade one zero and grade zero the vacuum line. Skew symmetry gives u_(w−1)L₋₃1 as (−1)^w times [−(w−1)L_(w−3)u + w T L_(w−2)u], where T is translation. Every further term vanishes by the grading and translation of the vacuum.
 
-**Theorem 1.15 (Vacuum diagonal entry by Ward pairings).**
+**Theorem 1.17 (Vacuum diagonal entry by Ward pairings).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.zero_mode_vacuum_coordinate`
 
@@ -196,9 +220,11 @@ Assume a grade-three equivalence with coordinates i(p)+aL₋₃1, L₃i(p)=0, th
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.descendant_vacuum_eq_word`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.finiteDimensional_descendantLevel`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.primaryEigenvalue`
+- Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.primaryEigenvalueAt`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.vacuumWord_mode_mem_descendantLevel`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.vacuumWord_trace_grade_three`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.vacuumWord_zero_mode_on_primary`
+- Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.vacuumWord_zero_mode_on_primary_at`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.vacuum_mode_apply`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.virasoro_mode_mem_descendantLevel`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace.zero_mode_on_vacuum_descendant`
