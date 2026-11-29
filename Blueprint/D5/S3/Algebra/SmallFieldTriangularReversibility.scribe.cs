@@ -19,7 +19,7 @@ internal sealed class SmallFieldTriangularReversibilityDocument : IScribeDocumen
                 DeclarationHandle.Create(Prefix + "SixPeriodicReversal"),
                 H("Six-periodic triangular reversal in the column-finite group"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Source),
+                AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
                     "Let V be the finitely supported sequences over F indexed by the natural numbers. "
                     + "A and P are F-linear automorphisms of V. For either automorphism M, the entry "

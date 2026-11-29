@@ -10,7 +10,9 @@ Lean statement: `D5/S3/Algebra/SmallFieldTriangularReversibility.SixPeriodicReve
 
 *Formalization.* `D5/S3/Algebra/SmallFieldTriangularReversibility.SixPeriodicReversal` (`✓ std3`).
 
-*Citation.* Pham The Nhan (2026). *Infinite lower triangular matrices that are similar to their inverses but are not products of two involutions*. DOI: [10.48550/arxiv.2611.31887](https://doi.org/10.48550/arxiv.2611.31887). URL: <https://arxiv.org/abs/2611.31887v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Pham The Nhan (2026). *Infinite lower triangular matrices that are similar to their inverses but are not products of two involutions*. DOI: [10.48550/arxiv.2611.31887](https://doi.org/10.48550/arxiv.2611.31887). URL: <https://arxiv.org/abs/2611.31887v1>.
 
 *Commentary.*
 

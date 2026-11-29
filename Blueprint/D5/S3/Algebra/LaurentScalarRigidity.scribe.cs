@@ -22,7 +22,7 @@ internal sealed class LaurentScalarRigidityDocument : IScribeDocumentDefinition
                 + "endomorphism of any coordinate product of copies of L. Let a, b, c lie in F "
                 + "with X³ + cX² + bX + a irreducible. If S commutes with multiplication "
                 + "by x⁴ + cx³ + bx² + ax, then it commutes with multiplication by x. "
-                + "For each input and output coordinate, the images of all integral powers of x "
+                + "For each input vector and output coordinate, the images of all integral powers of x "
                 + "satisfy a bilateral quartic recurrence. Four consecutive values determine a "
                 + "sequence in both directions, so the inverse shift is integral on the module "
                 + "of these sequences. Reversing its monic annihilator gives an annihilator of "
