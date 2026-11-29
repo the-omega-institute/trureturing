@@ -348,6 +348,71 @@ theorem vacuum_complement_ordinary_trace_zero_of_nondegenerate_grades
 
 #print axioms vacuum_complement_ordinary_trace_zero_of_nondegenerate_grades
 
+include grades gradeOne in
+private theorem casimirResidualTwelve_series_of_primary
+    (grade : K₁₂ ∈ G.grade 12)
+    (highest : ∀ m > (0 : ℤ), μ (m + 1) ω K₁₂ = 0)
+    (coefficient : G.zeroModeTrace 12 K₁₂ = -46764556031250 / 230351)
+    (f : ModularForm 𝒮ℒ 36)
+    (regularized : qExpansion 1 f = (qExpansion 1 ModularForm.discriminant).divXPowOrder ^ 2 *
+      PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) 12 K₁₂)) :
+    PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) 12 K₁₂) =
+      (-46764556031250 / 230351 : ℂ) •
+        (PowerSeries.X ^ 2 * qExpansion 1 ModularForm.discriminant) := by
+  have lower := C48Character.primary_ordinary_trace_zero_below_three grade (by decide)
+    grades.vacuum_span gradeOne grades.conformal_span highest
+  rw [C48Character.ordinary_trace_series_twelve_of_modular f regularized lower, coefficient]
+
+include vir grades gradeOne hi primaryRange dim translate pairing virAdj adjP in
+/-- Level-one modularity of the regularized true primary traces through weight
+eleven makes the actual weight-twelve Casimir residual a nonzero Virasoro
+primary. The full ordinary trace series follows if the residual's own
+regularized trace is modular of weight thirty-six. -/
+theorem casimirResidualTwelve_primary_of_modularity
+    (energy : ∀ (n : ℕ) {x : V}, x ∈ G.grade n → μ 1 ω x = (n : ℂ) • x)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)]
+    (gradeND : ∀ n : ℕ, n ≤ 11 → (form.restrict (G.grade n)).Nondegenerate)
+    (modular : ∀ (k : ℕ), 3 ≤ k → k ≤ 11 → ∀ {v : V}, v ∈ G.grade k →
+      (∀ m > (0 : ℤ), μ (m + 1) ω v = 0) →
+      ∃ f : ModularForm 𝒮ℒ ((k : ℤ) + 24),
+        qExpansion 1 f = (qExpansion 1 ModularForm.discriminant).divXPowOrder ^ 2 *
+          PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) (k : ℤ) v)) :
+    K₁₂ ∈ G.grade 12 ∧
+    μ 1 ω K₁₂ = (12 : ℂ) • K₁₂ ∧
+    (∀ m > (0 : ℤ), μ (m + 1) ω K₁₂ = 0) ∧
+    form K₁₂ K₁₂ = 46764556031250 / 230351 ∧
+    K₁₂ ≠ 0 ∧
+    G.zeroModeTrace 12 K₁₂ = -46764556031250 / 230351 ∧
+    (∀ f : ModularForm 𝒮ℒ 36,
+      qExpansion 1 f = (qExpansion 1 ModularForm.discriminant).divXPowOrder ^ 2 *
+        PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) 12 K₁₂) →
+      PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) 12 K₁₂) =
+        (-46764556031250 / 230351 : ℂ) •
+          (PowerSeries.X ^ 2 * qExpansion 1 ModularForm.discriminant)) := by
+  have high (h : ℤ) (h4 : 4 ≤ h) (h12 : h < 12) :
+      casimir F h iP b hs ∈ descendantLevel F ω F.vacuum h := by
+    let k := h.toNat
+    have hk : (k : ℤ) = h := Int.toNat_of_nonneg (by omega)
+    have hk11 : k ≤ 11 := by omega
+    rw [← hk]
+    refine casimir_mem_vacuum_of_trace_vanishing vir grades gradeOne iP hi primaryRange
+      (by omega) b hs pairing translate virAdj adjP (gradeND k hk11) ?_
+    intro v hv orthogonal
+    exact vacuum_complement_ordinary_trace_zero_of_nondegenerate_grades vir grades gradeOne
+      translate virAdj energy gradeND modular hk11 hv orthogonal 3
+  have weightP (p : P) : μ 1 ω (iP p) = (3 : ℂ) • iP p := by
+    obtain ⟨x, _, hx⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
+    exact energy 3 (hx ▸ x.property)
+  obtain ⟨grade, weight, highest, square, nonzero⟩ :=
+    casimirResidualTwelve_primary_of_vacuum_casimirs vir grades gradeOne iP hi primaryRange b hs
+      dim translate weightP pairing virAdj adjP high
+  have coefficient : G.zeroModeTrace 12 K₁₂ = -46764556031250 / 230351 := by
+    rw [casimirResidualTwelve_square_eq_neg_trace vir grades gradeOne iP hi primaryRange b hs
+      dim translate weightP pairing virAdj adjP highest] at square
+    linear_combination -square
+  exact ⟨grade, weight, highest, square, nonzero, coefficient,
+    casimirResidualTwelve_series_of_primary grades gradeOne iP b hs grade highest coefficient⟩
+
 include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP finite
   nondegenerate in
 /-- The explicit primary residual has the stated full grade-three zero-mode trace. -/
@@ -378,13 +443,12 @@ theorem casimirResidualTwelve_ordinary_trace_series
   obtain ⟨grade, _, highest, _, _⟩ := casimirResidualTwelve_primary_of_trace_design vir grades
     gradeOne iP hi primaryRange b hs dim translate weightThree pairing virAdj adjP finite
     nondegenerate design
-  have lower := C48Character.primary_ordinary_trace_zero_below_three grade (by decide)
-    grades.vacuum_span gradeOne grades.conformal_span highest
+  have coefficient := casimirResidualTwelve_trace_of_trace_design vir grades gradeOne iP hi
+    primaryRange b hs dim translate weightThree pairing virAdj adjP finite nondegenerate design
   refine ⟨grade, ?_⟩
-  simp only [← G.zeroModeTraceAt_eq _ grade]
-  rw [C48Character.ordinary_trace_series_twelve_of_modular f regularized lower,
-    casimirResidualTwelve_trace_of_trace_design vir grades gradeOne iP hi primaryRange b hs dim
-      translate weightThree pairing virAdj adjP finite nondegenerate design]
+  simpa only [G.zeroModeTraceAt_eq _ grade] using
+    casimirResidualTwelve_series_of_primary grades gradeOne iP b hs grade highest
+      coefficient f regularized
 
 include virAdj in
 private theorem vacuumLevel_pair_primary {h : ℤ} (hh : 0 < h) {v : V}
@@ -488,6 +552,7 @@ theorem casimirResidualTwelve_mem_modeClosed (U : Submodule ℂ V)
   unfold casimirResidualTwelve vacuumProjectionTwelve
   exact U.sub_mem (casimirMem 12) (Submodule.sum_mem U fun i _ => U.smul_mem _ (wordMem _))
 
+#print axioms casimirResidualTwelve_primary_of_modularity
 #print axioms casimirResidualTwelve_trace_of_trace_design
 #print axioms casimirResidualTwelve_ordinary_trace_series
 #print axioms no_gradeThree_conformalTraceDesign_twelve
@@ -495,7 +560,8 @@ theorem casimirResidualTwelve_mem_modeClosed (U : Submodule ℂ V)
 #print axioms casimirResidualTwelve_mem_modeClosed
 
 run_cmd do
-  for name in [``casimirResidualTwelve_trace_of_trace_design, ``casimirResidualTwelve_ordinary_trace_series,
+  for name in [``casimirResidualTwelve_primary_of_modularity,
+      ``casimirResidualTwelve_trace_of_trace_design, ``casimirResidualTwelve_ordinary_trace_series,
       ``no_gradeThree_conformalTraceDesign_twelve,
       ``casimirTwo_eq_conformal, ``casimirResidualTwelve_mem_modeClosed] do
     let axioms ← Lean.collectAxioms name

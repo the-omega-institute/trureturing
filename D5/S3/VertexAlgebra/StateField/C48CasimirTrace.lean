@@ -1093,19 +1093,13 @@ theorem casimirResidualTwelve_weight :
     b hs translate weightThree, vacuumWeight, smul_sub]
   rfl
 
-include vir grades gradeOne hi primaryRange translate weightThree pairing virAdj adjP in
-/-- On a conformal 11-design, all lower Casimirs belong to the corresponding
-Virasoro vacuum levels. Weight three follows by applying `L₁` at weight four. -/
-theorem casimir_mem_vacuum_below_twelve
-    (finite : ∀ n, 4 ≤ n → n < 12 → FiniteDimensional ℂ (G.grade n))
-    (nondegenerate : ∀ n, 4 ≤ n → n < 12 → (form.restrict (G.grade n)).Nondegenerate)
-    (design : GradeThreeConformalTraceDesign G ω 11)
+include vir grades gradeOne primaryRange translate weightThree in
+/-- The vacuum memberships from weights four through eleven extend down to
+weight zero. Weight three follows by applying `L₁` at weight four. -/
+private theorem casimir_mem_vacuum_below_twelve_of_high
+    (high : ∀ n, 4 ≤ n → n < 12 → casimir F n iP b hs ∈ W n)
     (n : ℤ) (h0 : 0 ≤ n) (h12 : n < 12) :
     casimir F n iP b hs ∈ W n := by
-  have high (j : ℤ) (h4 : 4 ≤ j) (hj : j < 12) : casimir F j iP b hs ∈ W j := by
-    let _ := finite j h4 hj
-    exact casimir_mem_vacuum_of_trace_design vir grades gradeOne iP hi primaryRange
-      h4 (by omega) b hs pairing translate virAdj adjP (nondegenerate j h4 hj) design
   by_cases h4 : 4 ≤ n
   · exact high n h4 h12
   have small : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 := by omega
@@ -1136,6 +1130,22 @@ theorem casimir_mem_vacuum_below_twelve
     have scaled := Submodule.smul_mem (W 3) (3 : ℂ)⁻¹
       (show (3 : ℂ) • casimir F 3 iP b hs ∈ W 3 by norm_num at desc ⊢; exact desc)
     simpa only [smul_smul, inv_mul_cancel₀ (by norm_num : (3 : ℂ) ≠ 0), one_smul] using scaled
+
+include vir grades gradeOne hi primaryRange translate weightThree pairing virAdj adjP in
+/-- On a conformal 11-design, all lower Casimirs belong to the corresponding
+Virasoro vacuum levels. -/
+theorem casimir_mem_vacuum_below_twelve
+    (finite : ∀ n, 4 ≤ n → n < 12 → FiniteDimensional ℂ (G.grade n))
+    (nondegenerate : ∀ n, 4 ≤ n → n < 12 → (form.restrict (G.grade n)).Nondegenerate)
+    (design : GradeThreeConformalTraceDesign G ω 11)
+    (n : ℤ) (h0 : 0 ≤ n) (h12 : n < 12) :
+    casimir F n iP b hs ∈ W n := by
+  refine casimir_mem_vacuum_below_twelve_of_high vir grades gradeOne iP primaryRange
+    b hs translate weightThree ?_ n h0 h12
+  intro j h4 hj
+  let _ := finite j h4 hj
+  exact casimir_mem_vacuum_of_trace_design vir grades gradeOne iP hi primaryRange
+    h4 (by omega) b hs pairing translate virAdj adjP (nondegenerate j h4 hj) design
 
 include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP spanning in
 /-- When the lower Casimirs lie in the nondegenerate vacuum levels, subtracting
@@ -2075,6 +2085,24 @@ theorem casimirResidualTwelve_square :
       grades.vacuum_span gradeOne)
 
 include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP in
+private theorem casimirResidualTwelve_square_of_vacuum_casimirs
+    (vacuum4 : casimir F 4 iP b hs ∈ descendantLevel F ω F.vacuum 4)
+    (vacuum6 : casimir F 6 iP b hs ∈ descendantLevel F ω F.vacuum 6) :
+    form (casimir F 12 iP b hs) (casimir F 12 iP b hs) = 21113878579659405 / 16 ∧
+    form (casimirResidualTwelve F ω b hs iP) (casimirResidualTwelve F ω b hs iP) =
+      46764556031250 / 230351 ∧ casimirResidualTwelve F ω b hs iP ≠ 0 := by
+  have span4 : casimir F 4 iP b hs ∈ Submodule.span ℂ
+      (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 0 j)) := by
+    rw [← C48VacuumWard.descendantLevel_eq_word_span vir 0]
+    exact vacuum4
+  have span6 : casimir F 6 iP b hs ∈ Submodule.span ℂ
+      (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 2 j)) := by
+    rw [← C48VacuumWard.descendantLevel_eq_word_span vir 2]
+    exact vacuum6
+  exact casimirResidualTwelve_square vir grades gradeOne iP hi primaryRange b hs dim translate
+    weightThree pairing virAdj adjP span4 span6
+
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP in
 /-- The conformal 11-design of grade three supplies both lower vacuum spans
 needed for the nonzero weight-twelve residual square. -/
 theorem casimirResidualTwelve_square_of_trace_design
@@ -2085,20 +2113,35 @@ theorem casimirResidualTwelve_square_of_trace_design
     form (casimir F 12 iP b hs) (casimir F 12 iP b hs) = 21113878579659405 / 16 ∧
     form (casimirResidualTwelve F ω b hs iP) (casimirResidualTwelve F ω b hs iP) =
       46764556031250 / 230351 ∧ casimirResidualTwelve F ω b hs iP ≠ 0 := by
-  have span4 : casimir F 4 iP b hs ∈ Submodule.span ℂ
-      (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 0 j)) := by
-    rw [← C48VacuumWard.descendantLevel_eq_word_span vir 0]
-    change casimir F 4 iP b hs ∈ descendantLevel F ω F.vacuum 4
-    exact casimir_mem_vacuum_of_trace_design vir grades gradeOne iP hi primaryRange
+  apply casimirResidualTwelve_square_of_vacuum_casimirs vir grades gradeOne iP hi
+    primaryRange b hs dim translate weightThree pairing virAdj adjP
+  · exact casimir_mem_vacuum_of_trace_design vir grades gradeOne iP hi primaryRange
       (by decide) (by decide) b hs pairing translate virAdj adjP nondegenerate4 design
-  have span6 : casimir F 6 iP b hs ∈ Submodule.span ℂ
-      (Set.range fun j => vacuumWord F ω (C48VacuumWard.word 2 j)) := by
-    rw [← C48VacuumWard.descendantLevel_eq_word_span vir 2]
-    change casimir F 6 iP b hs ∈ descendantLevel F ω F.vacuum 6
-    exact casimir_mem_vacuum_of_trace_design vir grades gradeOne iP hi primaryRange
+  · exact casimir_mem_vacuum_of_trace_design vir grades gradeOne iP hi primaryRange
       (by decide) (by decide) b hs pairing translate virAdj adjP nondegenerate6 design
-  exact casimirResidualTwelve_square vir grades gradeOne iP hi primaryRange b hs dim translate
-    weightThree pairing virAdj adjP span4 span6
+
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP in
+/-- Vacuum membership of the lower Casimirs gives primarity by the Gram
+projection and the nonzero square by genus-zero crossing. -/
+theorem casimirResidualTwelve_primary_of_vacuum_casimirs
+    (high : ∀ n, 4 ≤ n → n < 12 → casimir F n iP b hs ∈ descendantLevel F ω F.vacuum n) :
+    casimirResidualTwelve F ω b hs iP ∈ G.grade 12 ∧
+    μ 1 ω (casimirResidualTwelve F ω b hs iP) =
+      (12 : ℂ) • casimirResidualTwelve F ω b hs iP ∧
+    (∀ m > (0 : ℤ), μ (m + 1) ω (casimirResidualTwelve F ω b hs iP) = 0) ∧
+    form (casimirResidualTwelve F ω b hs iP) (casimirResidualTwelve F ω b hs iP) =
+      46764556031250 / 230351 ∧ casimirResidualTwelve F ω b hs iP ≠ 0 := by
+  have lower := casimir_mem_vacuum_below_twelve_of_high vir grades gradeOne iP primaryRange
+    b hs translate weightThree high
+  obtain ⟨grade, highest⟩ := casimirResidualTwelve_primary vir grades gradeOne iP primaryRange
+    b hs dim translate weightThree pairing virAdj adjP
+    (descendantLevel_twelve_eq_word_span vir).symm lower
+    (vacuumLevel_nondegenerate_below_twelve vir grades virAdj)
+  obtain ⟨_, square, nonzero⟩ := casimirResidualTwelve_square_of_vacuum_casimirs vir grades
+    gradeOne iP hi primaryRange b hs dim translate weightThree pairing virAdj adjP
+    (high 4 (by decide) (by decide)) (high 6 (by decide) (by decide))
+  exact ⟨grade, casimirResidualTwelve_weight vir grades gradeOne iP primaryRange
+    b hs translate weightThree, highest, square, nonzero⟩
 
 include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP in
 /-- Under the grade-three conformal 11-design hypotheses, the weight-twelve
@@ -2112,20 +2155,11 @@ theorem casimirResidualTwelve_primary_of_trace_design
       (12 : ℂ) • casimirResidualTwelve F ω b hs iP ∧
     (∀ m > (0 : ℤ), μ (m + 1) ω (casimirResidualTwelve F ω b hs iP) = 0) ∧
     form (casimirResidualTwelve F ω b hs iP) (casimirResidualTwelve F ω b hs iP) =
-      46764556031250 / 230351 ∧ casimirResidualTwelve F ω b hs iP ≠ 0 := by
-  have lower := casimir_mem_vacuum_below_twelve vir grades gradeOne iP hi primaryRange
-    b hs translate weightThree pairing virAdj adjP finite nondegenerate design
-  obtain ⟨grade, highest⟩ := casimirResidualTwelve_primary vir grades gradeOne iP primaryRange
-    b hs dim translate weightThree pairing virAdj adjP
-    (descendantLevel_twelve_eq_word_span vir).symm lower
-    (vacuumLevel_nondegenerate_below_twelve vir grades virAdj)
-  let _ := finite 4 (by decide) (by decide)
-  let _ := finite 6 (by decide) (by decide)
-  obtain ⟨_, square, nonzero⟩ := casimirResidualTwelve_square_of_trace_design vir grades
-    gradeOne iP hi primaryRange b hs dim translate weightThree pairing virAdj adjP
-    (nondegenerate 4 (by decide) (by decide)) (nondegenerate 6 (by decide) (by decide)) design
-  exact ⟨grade, casimirResidualTwelve_weight vir grades gradeOne iP primaryRange
-    b hs translate weightThree, highest, square, nonzero⟩
+      46764556031250 / 230351 ∧ casimirResidualTwelve F ω b hs iP ≠ 0 :=
+  casimirResidualTwelve_primary_of_vacuum_casimirs vir grades gradeOne iP hi primaryRange b hs
+    dim translate weightThree pairing virAdj adjP
+    (fun n h4 h12 => casimir_mem_vacuum_below_twelve vir grades gradeOne iP hi primaryRange
+      b hs translate weightThree pairing virAdj adjP finite nondegenerate design n (by omega) h12)
 
 #print axioms casimirResidualTwelve_square_of_trace_design
 #print axioms casimirResidualTwelve_primary_of_trace_design
