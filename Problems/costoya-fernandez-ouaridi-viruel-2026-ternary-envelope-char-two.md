@@ -23,7 +23,7 @@ characteristic-two scope of the question. [Definition 3.1 and Question 3.7](http
 ## Motivation
 
 The diagonal and unordered-pair construction gives the general upper bound
-$n(n+1)/2$. Over $mathbb F_2$, the field algebra $mathbb F_8$ already
+$n(n+1)/2$. Over $\mathbb F_2$, the field algebra $\mathbb F_8$ already
 attains six via the published finite-field symmetric bilinear rank bounds and
 the symmetric multiplication decomposition correspondence.
 [CFV Theorem 3.5](https://arxiv.org/html/2609.32784v1#S3.Thmtheorem5) ·
