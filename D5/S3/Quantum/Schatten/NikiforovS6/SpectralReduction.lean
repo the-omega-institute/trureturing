@@ -209,4 +209,54 @@ theorem rank_six_spectral_reduction {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
   refine ⟨hs', htr, ?_⟩
   rw [cube_of_signed_spectrum hA he, show s^2 = (n : ℝ)^2 / 6 by linarith]
 
+/-- A spectral projection is bounded by the identity. The same three-point
+spectrum gives the two quadratic inequalities for the compressed Gram matrix. -/
+theorem flat_spectrum_psd {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
+    (hA : A.IsHermitian) {s : ℝ} (hs : 0 < s)
+    (hf : ∀ i, gramSingularValue A i = 0 ∨ gramSingularValue A i = s) :
+    (1 - (s^2)⁻¹ • (A * A)).PosSemidef ∧
+      ∀ (c r : ℝ), |r| ≤ c * s → (c • (A * A) + r • A).PosSemidef := by
+  let U := hA.eigenvectorUnitary
+  let T := conjStarAlgAut ℝ _ U
+  let E := hA.eigenvalues
+  have hspectral : A = T (diagonal E) := diag_spectral hA
+  have hpos {d : Fin n → ℝ} (hd : ∀ i, 0 ≤ d i) : (T (diagonal d)).PosSemidef := by
+    change (conjStarAlgAut ℝ _ U (diagonal d)).PosSemidef
+    rw [conjStarAlgAut_apply]
+    exact (Matrix.PosSemidef.diagonal hd).mul_mul_conjTranspose_same (U : Matrix (Fin n) (Fin n) ℝ)
+  have he := eigenvalues_of_flat_singular_values hA hf
+  constructor
+  · have hmat : 1 - (s^2)⁻¹ • (A * A) =
+        T (diagonal (fun i => 1 - (s^2)⁻¹ * (E i * E i))) := by
+      rw [← diagonal_sub (fun _ => (1 : ℝ)) (fun i => (s^2)⁻¹ * (E i * E i)),
+        diagonal_one]
+      change _ = T (1 - diagonal ((s^2)⁻¹ • (fun i => E i * E i)))
+      rw [diagonal_smul, ← diagonal_mul_diagonal, map_sub, map_one, map_smul,
+        map_mul, ← hspectral]
+    rw [hmat]
+    apply hpos
+    intro i
+    have hi := he i
+    change E i = 0 ∨ E i = s ∨ E i = -s at hi
+    rcases hi with hi | hi | hi <;> rw [hi] <;>
+      simp [← sq, hs.ne']
+  · intro c r h
+    have hmat : c • (A * A) + r • A =
+        T (diagonal (fun i => c * (E i * E i) + r * E i)) := by
+      rw [← diagonal_add (fun i => c * (E i * E i)) (fun i => r * E i)]
+      change _ = T (diagonal (c • (fun i => E i * E i)) + diagonal (r • E))
+      rw [diagonal_smul, diagonal_smul, ← diagonal_mul_diagonal, map_add, map_smul,
+        map_smul, map_mul, ← hspectral]
+    rw [hmat]
+    apply hpos
+    intro i
+    have hi := he i
+    change E i = 0 ∨ E i = s ∨ E i = -s at hi
+    have h' := abs_le.mp h
+    rcases hi with hi | hi | hi <;> rw [hi]
+    · ring_nf
+      exact le_rfl
+    · nlinarith [mul_nonneg hs.le (show 0 ≤ c*s+r by linarith)]
+    · nlinarith [mul_nonneg hs.le (show 0 ≤ c*s-r by linarith)]
+
 end D5.S3.Quantum.Schatten.NikiforovS6
