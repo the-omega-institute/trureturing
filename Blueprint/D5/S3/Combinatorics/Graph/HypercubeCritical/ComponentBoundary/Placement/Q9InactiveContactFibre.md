@@ -174,7 +174,7 @@ The centre and its four neighbours leave one other pure fibre. The total pure ho
 
 The incidence inequality and exposed edge caps bound the integer search. Five unordered hole profiles satisfy the two aggregate tests. For each profile the pointwise transverse-degree bound forces a centre edge count above the available upper bound.
 
-**Theorem 1.13 (Five and six pure fibres are impossible, and seven restrict the opposite edges).**
+**Theorem 1.13 (Seven pure fibres have no opposite-colour pure edge).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits`
 
@@ -209,6 +209,12 @@ A mixed fibre with five chosen vertices has at most sixteen occupied vertices in
 A seventeen-point pure fibre with thirteen chosen vertices has three chosen holes and four opposite vertices. Two distinct opposite vertices have at most two common neighbours, so at most one can meet all three holes. The four opposite vertices therefore use at least eleven free edges. An exposed pure bank with three holes has at most nine. Together with the eight-point chosen cap of a large exposure, these counts force the only remaining equality case to have a sixteen-point pure interior.
 
 That interior needs at least forty-seven transverse incidences. Each coordinate flip injects its incidences into one neighbouring opposite bank. Each of the four pure neighbours has at least eight chosen vertices among at most seventeen total, so the four banks supply at most thirty-six. This leaves at most one large exposure in the seven-pure case.
+
+Add the chosen occupancy to the total occupancy of each fibre. The nine mixed fibres contribute at most twenty-one each, leaving at least one hundred ninety-eight for the seven pure fibres. Each exposed pure fibre contributes at most twenty-nine. Indeed, a fourteen-point chosen bank leaves two holes, so each opposite point has at least three free neighbours. The exposed edge bound allows only four free edges, hence at most one opposite point.
+
+A pure interior with sixteen chosen points would have total occupancy at most sixteen. The six other pure fibres would then contribute at least one hundred sixty-six to the joint count, and their total occupancy is at most one hundred two. They would therefore have at most thirty-eight opposite points among them. Injections along the four transverse coordinates put a bound of thirty-eight on transverse incidences, below the required forty-seven. Thus the interior contributes at most thirty-one to the joint count.
+
+For an opposite-colour pure edge, the transported double-flip closures pack into sixteen chosen slots. Its two endpoints therefore contribute at most fifty to the joint count. The other five pure fibres contribute at most one hundred forty-seven, giving at most one hundred ninety-seven in all. This rules out every opposite-colour pure edge in the seven-pure branch.
 
 **Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
 
