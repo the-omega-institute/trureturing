@@ -194,7 +194,7 @@ def pairAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source pairArena ⟨pairFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some logActual
+  readout := some (realize logSignature (fun _ _ => Real.log) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -229,7 +229,7 @@ def positiveAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source positiveArena ⟨positiveFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some lossActual
+  readout := some (realize lossSignature (fun _ _ x y => x - y) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -264,7 +264,7 @@ def channelAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source channelArena ⟨channelFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some lossActual
+  readout := some (realize lossSignature (fun _ _ x y => x - y) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

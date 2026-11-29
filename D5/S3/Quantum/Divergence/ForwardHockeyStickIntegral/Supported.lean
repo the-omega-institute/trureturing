@@ -13,8 +13,9 @@ import D5.S3.Quantum.Recovery.DefectMoments.PetzPhysicalHelstromDensity
 /-!
 # Forward hockey-stick integrals for supported references
 
-Filling the reference kernel preserves the forward profile and the trace-log pairing.
-The changes in the lower integral and the trace correction cancel.
+Filling the reference kernel preserves the forward profile on nonnegative thresholds
+and preserves the trace-log pairing. The changes in the lower integral and trace
+correction cancel.
 -/
 
 set_option autoImplicit false
