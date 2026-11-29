@@ -9,10 +9,14 @@
 import D5.S3.Arith.ModularForms.IntegralDiscriminant
 import D5.S3.VertexAlgebra.StateField.C48LowerPairTrace
 import D5.S3.VertexAlgebra.StateField.C48SerreSolution
+import D5.S3.VertexAlgebra.StateField.SkewSymmetry
 
 /-! For a c=48 character Z, the weight-24 form is Δ²Z. Its first three
 coefficients determine it by the level-one Sturm bound. The next three give
-the dimensions of grades three through five by coefficient comparison. -/
+the dimensions of grades three through five by coefficient comparison.
+The same regularization recognizes ordinary one-point traces through insertion
+weight twelve, given modularity and the identification of the q-expansion
+with the ordinary grade traces. -/
 
 set_option autoImplicit false
 
@@ -20,6 +24,7 @@ namespace D5.S3.VertexAlgebra.StateField.C48Character
 
 open LatticeActualVertexAlgebra (StateFieldVertexAlgebra)
 open GradeThreeTraceReduction (Grading)
+open BorcherdsPermutations (modesOfStateField)
 open C48LowerPairTrace (LowerGrades)
 open C48SerreSolution (numerator)
 open D5.S3.Arith.ModularForms
@@ -201,8 +206,159 @@ theorem primary_three_finrank_of_character {G : Grading F} {ω : V}
     (grade_finranks_of_character grades grade_one f character).1] at h
   omega
 
+local notation "Δq" => qExpansion 1 ModularForm.discriminant
+local notation "normalizedDelta" => PowerSeries.divXPowOrder Δq
+
+private theorem normalizedDelta_constant : constantCoeff normalizedDelta = 1 := by
+  rw [PowerSeries.constantCoeff_divXPowOrder, ModularForm.discriminant_qExpansion_order]
+  exact ModularForm.discriminant_qExpansion_coeff_one
+
+private theorem normalizedDelta_ne_zero : normalizedDelta ≠ 0 := by
+  intro hzero
+  simpa [hzero] using normalizedDelta_constant
+
+private theorem regularized_coeff_of_prefix_zero {Z : PowerSeries ℂ}
+    (prefixZero : ∀ n < 3, Z.coeff n = 0) {n : ℕ} (hn : n ≤ 3) :
+    (normalizedDelta ^ 2 * Z).coeff n = Z.coeff n := by
+  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  rw [Finset.sum_eq_single 0]
+  · simp [PowerSeries.coeff_zero_eq_constantCoeff, normalizedDelta_constant]
+  · intro i _ hi
+    rw [prefixZero (n - i) (by omega), mul_zero]
+  · simp
+
+/-- A regularized level-one form of insertion weight at most eleven has zero
+ordinary trace in every nonnegative grade if its first three traces vanish.
+On a homogeneous state, `zeroModeTraceAt` is the trace of the restricted
+ordinary zero mode by `Grading.zeroModeTraceAt_eq`. -/
+theorem ordinary_trace_zero_of_modular {G : Grading F} {v : V} {h : ℕ} (hh : h ≤ 11)
+    (f : ModularForm 𝒮ℒ ((h : ℤ) + 24))
+    (regularized : qExpansion 1 f = normalizedDelta ^ 2 *
+      PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) (h : ℤ) v))
+    (lower : ∀ n : ℕ, n < 3 → G.zeroModeTraceAt (n : ℤ) (h : ℤ) v = 0) :
+    ∀ n : ℕ, G.zeroModeTraceAt (n : ℤ) (h : ℤ) v = 0 := by
+  let Z := PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) (h : ℤ) v)
+  have prefixZero (n : ℕ) (hn : n < 3) : Z.coeff n = 0 := by
+    simpa [Z] using lower n hn
+  have order : (↑(3 : ℕ) : ℕ∞) ≤ (qExpansion 1 f).order := by
+    apply PowerSeries.nat_le_order_iff.mpr
+    intro n hn
+    rw [regularized, regularized_coeff_of_prefix_zero prefixZero hn.le, prefixZero n hn]
+  have cutoff : (((h : ℤ) + 24).toNat / 12) < 3 := by omega
+  have hf : f = 0 :=
+    ModularForm.sturm_bound_levelOne (lt_of_lt_of_le (by exact_mod_cast cutoff) order)
+  have hZ : Z = 0 := by
+    have product : normalizedDelta ^ 2 * Z = 0 := by
+      rw [← regularized, hf]
+      exact qExpansion_zero 1
+    exact (mul_eq_zero.mp product).resolve_left (pow_ne_zero _ normalizedDelta_ne_zero)
+  intro n
+  simpa [Z] using congrArg (PowerSeries.coeff (R := ℂ) n) hZ
+
+/-- At insertion weight twelve, the first three zero traces and the grade-three
+trace determine the entire ordinary trace series. The unshifted series on
+nonnegative grades is the grade-three trace times `X² * qExpansion 1 Δ`. -/
+theorem ordinary_trace_series_twelve_of_modular {G : Grading F} {v : V}
+    (f : ModularForm 𝒮ℒ 36)
+    (regularized : qExpansion 1 f = normalizedDelta ^ 2 *
+      PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) 12 v))
+    (lower : ∀ n : ℕ, n < 3 → G.zeroModeTraceAt (n : ℤ) 12 v = 0) :
+    PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) 12 v) =
+      G.zeroModeTrace 12 v • (PowerSeries.X ^ 2 * Δq) := by
+  let Z := PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) 12 v)
+  let c := G.zeroModeTrace 12 v
+  let deltaCube : ModularForm 𝒮ℒ 36 :=
+    ModularForm.mcast (by decide) ((CuspForm.discriminant : ModularForm 𝒮ℒ 12).pow 3)
+  have cubeExpansion : qExpansion 1 deltaCube = Δq ^ 3 := by
+    simp only [deltaCube, ModularForm.qExpansion_mcast,
+      ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
+    rfl
+  have scaledCubeExpansion : qExpansion 1 (c • deltaCube : ModularForm 𝒮ℒ 36) = c • Δq ^ 3 :=
+    (ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL c deltaCube).trans
+      (congrArg (c • ·) cubeExpansion)
+  have deltaFactor : (PowerSeries.X : PowerSeries ℂ) * normalizedDelta = Δq := by
+    simpa [ModularForm.discriminant_qExpansion_order] using
+      (PowerSeries.X_pow_order_mul_divXPowOrder (f := Δq))
+  have cubeFactor : Δq ^ 3 = PowerSeries.X ^ 3 * normalizedDelta ^ 3 := calc
+    Δq ^ 3 = (PowerSeries.X * normalizedDelta) ^ 3 := congrArg (· ^ (3 : ℕ)) deltaFactor.symm
+    _ = _ := mul_pow _ _ _
+  have prefixZero (n : ℕ) (hn : n < 3) : Z.coeff n = 0 := by
+    simpa [Z] using lower n hn
+  have identify : f = c • deltaCube := by
+    apply sub_eq_zero.mp
+    apply ModularForm.sturm_bound_levelOne
+    have order : (↑(4 : ℕ) : ℕ∞) ≤ (qExpansion 1 (f - c • deltaCube)).order := by
+      apply PowerSeries.nat_le_order_iff.mpr
+      intro n hn
+      let expansion := ModularForm.qExpansionAddHom one_pos one_mem_strictPeriods_SL 36
+      change (expansion (f - c • deltaCube)).coeff n = 0
+      rw [map_sub, map_sub, ModularForm.qExpansionAddHom_apply, regularized,
+        regularized_coeff_of_prefix_zero prefixZero (by omega),
+        ModularForm.qExpansionAddHom_apply, scaledCubeExpansion, cubeFactor,
+        PowerSeries.coeff_smul, PowerSeries.coeff_X_pow_mul']
+      rcases lt_or_eq_of_le (show n ≤ 3 by omega) with hlt | rfl
+      · simp [prefixZero n hlt, not_le.mpr hlt]
+      · simp [PowerSeries.coeff_zero_eq_constantCoeff, normalizedDelta_constant, Z, c,
+          Grading.zeroModeTrace]
+    exact lt_of_lt_of_le (by decide) order
+  have product : normalizedDelta ^ 2 * Z = c • Δq ^ 3 := by
+    rw [← regularized, identify, scaledCubeExpansion]
+  apply mul_left_cancel₀ (pow_ne_zero 2 normalizedDelta_ne_zero)
+  calc
+    normalizedDelta ^ 2 * Z = c • Δq ^ 3 := product
+    _ = c • (PowerSeries.X ^ 3 * normalizedDelta ^ 3) := congrArg (c • ·) cubeFactor
+    _ = normalizedDelta ^ 2 * (c • (PowerSeries.X ^ 2 * (PowerSeries.X * normalizedDelta))) := by
+      simp only [PowerSeries.smul_eq_C_mul]
+      ring
+    _ = _ := by rw [deltaFactor]
+
+/-- A primary of weight at least three has zero ordinary traces on grades zero,
+one and two when those grades are the vacuum line, zero and the conformal line.
+Skew symmetry on the conformal vector leaves only positive Virasoro modes. -/
+theorem primary_ordinary_trace_zero_below_three {G : Grading F} {ω v : V} {h : ℤ}
+    (hv : v ∈ G.grade h) (hh : 3 ≤ h)
+    (vacuumSpan : G.grade 0 = Submodule.span ℂ {F.vacuum}) (gradeOne : G.grade 1 = ⊥)
+    (conformalSpan : G.grade 2 = Submodule.span ℂ {ω})
+    (highest : ∀ m : ℤ, 0 < m → modesOfStateField F.stateField (m + 1) ω v = 0) :
+    ∀ n : ℕ, n < 3 → G.zeroModeTraceAt (n : ℤ) h v = 0 := by
+  let μ := modesOfStateField F.stateField
+  have killsConformal : μ (h - 1) v ω = 0 := by
+    have skew := ((SkewSymmetry.skew_symmetry F v ω).1 (h - 1)).2
+    change μ (h - 1) v ω =
+      ∑ᶠ i : ℕ, (((-1 : ℂ) ^ (h - 1 + (i : ℤ) + 1)) / (i.factorial : ℂ)) •
+        (F.translation ^ i) (μ (h - 1 + (i : ℤ)) ω v) at skew
+    have modeZero (i : ℕ) : μ (h - 1 + (i : ℤ)) ω v = 0 := by
+      have index : h - 2 + (i : ℤ) + 1 = h - 1 + (i : ℤ) := by omega
+      rw [← index]
+      exact highest _ (by omega)
+    rw [skew]
+    simp [modeZero]
+  intro n hn
+  have kills (x : V) (hx : x ∈ G.grade (n : ℤ)) : μ (h - 1) v x = 0 := by
+    interval_cases n
+    · rw [Nat.cast_zero, vacuumSpan, Submodule.mem_span_singleton] at hx
+      obtain ⟨c, rfl⟩ := hx
+      rw [map_smul, show μ (h - 1) v F.vacuum = 0 from F.creativity v _ (by omega),
+        smul_zero]
+    · rw [Nat.cast_one, gradeOne, Submodule.mem_bot] at hx
+      rw [hx, map_zero]
+    · change x ∈ G.grade 2 at hx
+      rw [conformalSpan, Submodule.mem_span_singleton] at hx
+      obtain ⟨c, rfl⟩ := hx
+      rw [map_smul, killsConformal, smul_zero]
+  have zeroBlock : G.modeBlock hv (n : ℤ) (n : ℤ) = 0 := by
+    apply LinearMap.ext
+    intro x
+    apply Subtype.ext
+    change μ (h + (n : ℤ) - (n : ℤ) - 1) v (x : V) = 0
+    rw [add_sub_cancel_right]
+    exact kills x x.property
+  rw [G.zeroModeTraceAt_eq _ hv, zeroBlock, map_zero]
+
 run_cmd do
-  for name in [``grade_finranks_of_character, ``primary_three_finrank_of_character] do
+  for name in [``grade_finranks_of_character, ``primary_three_finrank_of_character,
+      ``ordinary_trace_zero_of_modular, ``ordinary_trace_series_twelve_of_modular,
+      ``primary_ordinary_trace_zero_below_three] do
     let axioms ← Lean.collectAxioms name
     unless axioms.all (fun axiomName => [``propext, ``Classical.choice, ``Quot.sound].contains axiomName) do
       throwError "Unexpected axiom closure for {name}: {axioms}"
