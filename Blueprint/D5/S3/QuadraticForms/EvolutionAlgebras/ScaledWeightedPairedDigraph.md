@@ -4,7 +4,7 @@
 
 Row-scaled weighted paired digraph products and their permutation corners.
 
-Over a commutative ring, each vertex is represented by two tagged basis vectors e(v) and f(v). The constant products in positive arity are d(v) times e(v) + f(v) + Σ(w) b(v,w)e(w) and d(v)e(v), respectively. Mixed basis tuples vanish. These products form a basis because the weighted paired product basis is scaled by units.
+Over a commutative ring, each vertex is represented by two tagged basis vectors e(v) and f(v). The left and right constant products in positive arity are d(v)·(e(v) + f(v) + Σ(w) b(v,w)e(w)) and d(v)·e(v), respectively. Mixed basis tuples vanish. These products form a basis because the weighted paired product basis is scaled by units.
 
 **Definition 1.1 (Scaled product basis).**
 

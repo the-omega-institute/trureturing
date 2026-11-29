@@ -67,9 +67,9 @@ open WeightedPairedDigraphEvolutionAlgebra (coeff_ee coeff_ef coeff_fe coeff_ff)
 private theorem coeff_map {T : Type*} [CommRing T] (φ : R →+* T) (i j : V ⊕ V) :
     φ (productBasis w d i j) =
       productBasis (fun v u => φ (w v u)) (fun v => Units.map φ (d v)) i j := by
-  have htag : φ (tagged d i) = (tagged (fun v => Units.map φ (d v)) i : T) := by
+  have htag : φ (tagged d i).val = (tagged (fun v => Units.map φ (d v)) i : Tˣ).val := by
     cases i <;> rfl
-  rw [coeff, coeff, map_mul, htag, WeightedPairedDigraphRingPoints.coeff_map]
+  simp only [coeff, map_mul, htag, WeightedPairedDigraphRingPoints.coeff_map]
 
 /-- Entrywise ring maps transport the actual scaled product. -/
 theorem product_map {T : Type*} [CommRing T] (φ : R →+* T)
@@ -307,8 +307,8 @@ theorem classify_corner (hm : 2 ≤ m) (hE : ∀ v, ¬ E v v) (hw : UnitWeights 
     have htuple : (fun (_ : Fin m) k => proj (naturalBasis i k)) =
         fun _ => naturalBasis (K := C) i := by
       funext _ k
-      classical
-      by_cases hk : k = i <;> simp [naturalBasis, Pi.single_apply, hk]
+      simp only [naturalBasis, Pi.basisFun_apply, Pi.single_apply]
+      split <;> simp
     have hmap := product_map (w := w) (d := d) proj
       (fun _ : Fin m => naturalBasis i) j
     rw [htuple, product_constant hmpos, product_constant hmpos] at hmap
