@@ -8,9 +8,9 @@ In Hong, Wu and Xia's Problem 2, consider the 258-vertex candidate in the five-a
 
 **Theorem 1.1 (Opposite-colour edges in eight pure fibres must meet).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry`
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -22,5 +22,5 @@ The two inactive coordinates act by a double flip. The chosen banks across an op
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry`
-- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCubeGirth](../../BalancedCubeGirth.md)
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry`
+- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCubeGirth](../../../BalancedCubeGirth.md)

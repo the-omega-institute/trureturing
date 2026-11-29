@@ -1,6 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube;
 
 internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefinition
 {
@@ -11,7 +11,7 @@ internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefiniti
             Paragraph(Text("In Hong, Wu and Xia's Problem 2, consider the 258-vertex candidate in the five-axis contact geometry. Cubic regularity puts 129 vertices in each parity. Weighting the chosen parity twice and the other parity once gives a total of 387. https://arxiv.org/html/2610.09483v1#Thmproblem2")),
             Describe.Lean(
                 DescribeId.Create("q9-eight-pure-opposite-edges"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry"),
                 H("Opposite-colour edges in eight pure fibres must meet"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
