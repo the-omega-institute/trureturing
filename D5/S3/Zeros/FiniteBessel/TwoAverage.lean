@@ -7,7 +7,8 @@
    digest: A scalar identity for trivial and nontrivial finite character averages. -/
 import OmegaBuild.Commands
 import D5.S3.FiniteGroups.RegularRepresentation.RegularTrace
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
+import Mathlib.LinearAlgebra.Projection
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -26,7 +27,11 @@ namespace FiniteBesselTwoAverage
 variable {G A : Type} [Group G] [Fintype G] [Group A] [Fintype A]
 
 private theorem character_value_ne_zero (χ : A →* ℂ) (a : A) : χ a ≠ 0 :=
-  (IsUnit.map χ (isUnit a)).ne_zero
+by
+  intro h
+  have hm := map_mul χ a a⁻¹
+  simp only [mul_inv_cancel, map_one, h, zero_mul] at hm
+  exact one_ne_zero hm
 
 /-- The group homomorphism need not be injective. -/
 def average (φ : A →* G) (χ : A →* ℂ) : MonoidAlgebra ℂ G :=
@@ -44,7 +49,8 @@ private theorem average_eigen (φ : A →* G) (χ : A →* ℂ) (s : A) :
   have hsum : MonoidAlgebra.single (φ s) 1 * ∑ a, f a = χ s • ∑ a, f a := by
     rw [Finset.mul_sum]
     simp_rw [hterm]
-    rw [← Finset.smul_sum, (Equiv.mulLeft s).sum_comp]
+    rw [← Finset.smul_sum]
+    exact congrArg (χ s • ·) (Equiv.sum_comp (Equiv.mulLeft s) f)
   change MonoidAlgebra.single (φ s) 1 *
       ((Fintype.card A : ℂ)⁻¹ • ∑ a, f a) =
     χ s • ((Fintype.card A : ℂ)⁻¹ • ∑ a, f a)
@@ -91,12 +97,12 @@ private theorem character_inverse_sum (χ : A →* ℂ) (hχ : χ ≠ 1) :
     exact not_not.mp (fun hs ↦ h ⟨s, hs⟩)
   have hsum : (∑ a : A, χ a) = χ s * ∑ a : A, χ a := by
     calc
-      _ = ∑ a : A, χ (s * a) := ((Equiv.mulLeft s).sum_comp χ).symm
+      _ = ∑ a : A, χ (s * a) := (Equiv.sum_comp (Equiv.mulLeft s) (fun a : A ↦ χ a)).symm
       _ = _ := by simp only [map_mul, Finset.mul_sum]
   have hz : (χ s - 1) * ∑ a : A, χ a = 0 := by
     rw [sub_mul, one_mul, ← hsum, sub_self]
   have hzero := (mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hs)
-  simpa using ((Equiv.inv A).sum_comp (fun a ↦ χ a)).trans hzero
+  simpa using (Equiv.sum_comp (Equiv.inv A) (fun a : A ↦ χ a)).trans hzero
 
 private theorem coeff_mul_average (φ : A →* G) (χ : A →* ℂ)
     (y : MonoidAlgebra ℂ G) :
@@ -118,7 +124,8 @@ theorem two_average_identity_of_flat (φ : A →* G) (χ : A →* ℂ) (hχ : χ
     by_cases ha : a = 1
     · subst a
       simp [f]
-    · simp [f, ha, hflat a ha]
+    · rw [if_neg ha, add_zero]
+      exact hflat a ha
   have htriv : (∑ a : A, f a) =
       (Fintype.card A : ℂ) * t + (y.coeff 1 - t) := by
     simp only [hf, Finset.sum_add_distrib]
@@ -141,9 +148,11 @@ private theorem idempotent_coeff_one {y : MonoidAlgebra ℂ G} (hy : IsIdempoten
     (y.coeff 1).im = 0 ∧ 0 ≤ (y.coeff 1).re := by
   let L := LinearMap.mulLeft ℂ y
   have hL : IsIdempotentElem L := by
-    change LinearMap.mulLeft ℂ y * LinearMap.mulLeft ℂ y = LinearMap.mulLeft ℂ y
-    rw [← LinearMap.mulLeft_mul, hy.eq]
-  have htrace := hL.isProj_range.trace
+    ext z
+    change y * (y * z) = y * z
+    rw [← mul_assoc, hy.eq]
+  have htrace := LinearMap.IsProj.trace
+    ((LinearMap.isProj_range_iff_isIdempotentElem L).2 hL)
   have hregular : LinearMap.trace ℂ (MonoidAlgebra ℂ G) L =
       (Fintype.card G : ℂ) * y.coeff 1 := by
     simpa [L] using
@@ -181,7 +190,7 @@ theorem two_average_bound_of_flat (φ : A →* G) (χ : A →* ℂ) (hχ : χ �
   have h0 := (idempotent_coeff_one h0idem).2
   have heq := congrArg Complex.re (two_average_identity_of_flat φ χ hχ y t hflat)
   simp only [Complex.add_re, Complex.mul_re, Complex.sub_re, Complex.natCast_re,
-    Complex.natCast_im, Complex.one_re, Complex.one_im, sub_self, zero_mul, sub_zero] at heq
+    Complex.one_re, him, mul_zero, sub_zero] at heq
   exact ⟨him, hnonneg, by linarith⟩
 
 end FiniteBesselTwoAverage
