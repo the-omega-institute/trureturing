@@ -1,8 +1,8 @@
-# The rank-five reading region on C₆ × ℤ
+# The rank-five construction on C₆ × ℤ
 
 ## Abstract
 
-Which rational readings admit a Gram kernel of rank at most five on C₆ × ℤ?
+Can every admissible rational pair be realized by a Gram kernel of rank at most five on C₆ × ℤ?
 
 **Definition 1.1 (Cyclic and integer coordinates).**
 
@@ -110,19 +110,7 @@ A single basepoint detects every period of u. A collision between f(i)uⁿ and f
 
 In the additive group ℤ, take lag 1 and the two basepoints 0 and 1. The lag has infinite order and both (0, 1) and (1, 0) map to 1. A finite index type alone permits overlapping translates.
 
-**Theorem 1.9 (Exactly when the character separates points).**
-
-Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Upper.character_faithful`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/FixedCarrierGramRank/Upper.character_faithful` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For any unitary u, χᵤ is injective if and only if u has infinite order. The six cyclic values are distinct and each relative difference has sixth power one. For an infinite-order u, its cyclic subgroup contains no nonidentity element of finite order. The product criterion therefore gives faithfulness. In the weighted kernel, a reading of one forces the character of the displacement to be one, and faithfulness identifies the two points.
-
-**Theorem 1.10 (Exact realization of the three readings).**
+**Theorem 1.9 (Construction for every admissible pair).**
 
 Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Upper.uniform_rank_five`
 
@@ -132,22 +120,21 @@ Lean statement: `D5/S3/Geometry/FixedCarrierGramRank/Upper.uniform_rank_five`
 
 *Commentary.*
 
-For rational t and d, seek a rational kernel K on G and points g, h in G with K(0, g) = t, K(0, h) = (1 + d)/2, K(g, h) = (1 − d)/2, and K(0, h) − K(g, h) = d. The kernel is symmetric, invariant under simultaneous translation, takes values in [0, 1], and equals one exactly on the diagonal. It has K(0, (3, 0)) = 0, and every finite real Gram matrix is positive semidefinite of rank at most five. Such K, g, and h exist exactly when 0 ≤ t and d² ≤ 1 − t.
+For rational t and d with 0 ≤ t and d² ≤ 1 − t, construct a rational kernel K on G and points g, h in G with K(0, g) = t, K(0, h) = (1 + d)/2, K(g, h) = (1 − d)/2, and K(0, h) − K(g, h) = d. The kernel is symmetric and invariant under simultaneous translation. Its values lie in [0, 1] and equal one exactly on the diagonal. It has K(0, (3, 0)) = 0, and every finite real Gram matrix is positive semidefinite with rank at most five.
 
-The kernel's range gives 0 ≤ t ≤ 1 and s ≥ 0 for s = K(0, g − 2h). Its four-point Gram form satisfies the reflected contrast theorem, so d² ≤ (1 − t)(1 − s) ≤ 1 − t. The reflected reading s belongs to the chosen kernel and points.
+For 0 < t and t + d² < 1, put g = (3, 2) and h = (0, 1). Choose a rational point (a, b) of a² + 3b² = 1 with a in the open interval from t/(1 − d) − 1 to 1 − t/(1 + d). The rational conic parametrization supplies such a point avoiding the five exceptional real coordinates −1, −1/2, 0, 1/2, 1. Thus u = a + bJ has nonintegral trace and infinite order. Put w = t/(1 − a²) and give Re χᵤ and the sign characters (−1)ᵏ and (−1)ᵏ⁺ⁿ the respective weights w, (1 − w + d − wa)/2, and (1 − w − d + wa)/2. The interval for a makes all three weights positive and their sum is one. Add one to the mixture at x − y and divide by two to obtain K(x, y). The constant, the two real coordinates of χᵤ, and the two signs give five real Gram coordinates. All three summands take value −1 at (3, 0), giving the common zero.
 
-For 0 < t and t + d² < 1, put g = (3, 2) and h = (0, 1). Choose a rational point (a, b) of a² + 3b² = 1 with a in the open interval from t/(1 − d) − 1 to 1 − t/(1 + d). The rational conic parametrization supplies such a point avoiding the five exceptional real coordinates −1, −1/2, 0, 1/2, 1. Thus u = a + bJ has nonintegral trace and infinite order. Put w = t/(1 − a²) and give Re χᵤ and the sign characters (−1)ᵏ and (−1)ᵏ⁺ⁿ the respective weights w, (1 − w + d − wa)/2, and (1 − w − d + wa)/2. The interval for a makes all three weights positive and their sum is one. Add one to the mixture at x − y and divide by two to obtain K(x, y). The constant, the two real coordinates of χᵤ, and the two signs give five real Gram coordinates. The positive weight on the faithful character makes the kernel separating. All three summands take value −1 at (3, 0), giving the common zero.
+When the weighted kernel equals one, the positive weight on Re χᵤ forces χᵤ(x − y) = 1. The six cyclic rotations are distinct and each quotient of two rotations has sixth power one. The cyclic subgroup of an infinite-order lag contains only the identity among elements of finite order. The rotations therefore represent distinct left cosets. The integer-power criterion makes χᵤ injective, so χᵤ(x − y) = 1 gives x = y.
 
 On t + d² = 1 with admissible d, use the same g, h and the kernel (1 + C(k) R_d(n))/2 at displacement (k, n), where C(k) is the real coordinate of ζᵏ and R_d(n) is the real coordinate of the nth power of d + J′ in the algebra with J′² = −(1 − d²). The product of the two planar Gram factors has four coordinates. Adding the constant gives at most five. At t = 1 the readings force d = 0 and g = 0. Use the infinite-order lag u = (1 + 4J)/7 with weight 7/8 and the sign (−1)ᵏ⁺ⁿ with weight 1/8, sampling h = (0, 1). At t = 0 with −1 < d < 1, use g = (3, 0) and h = (0, 1). Choose a rational conic point with (d − 1)/2 < a < d avoiding the same five coordinates, give Re χᵤ weight (1 − d)/(1 − a), and give the sign (−1)ᵏ the remaining weight.
 
-The horizontal special cases use the finite values ζᵏ at lag zero inside the faithful character with lag generator (1 + 4J)/7. Use K(x, y) = (1 + Re χᵤ(x − y))/2. At t = 0 take g = (3, 0), with h = 0 for d = 1 and h = g for d = −1. At t = 3/4 the saturated contrasts d = 1/2 and d = −1/2 use (g, h) = ((5, 0), (1, 0)) and ((1, 0), (2, 0)), respectively.
+The horizontal special cases use the finite values ζᵏ at lag zero with the infinite-order lag generator (1 + 4J)/7. Use K(x, y) = (1 + Re χᵤ(x − y))/2. At t = 0 take g = (3, 0), with h = 0 for d = 1 and h = g for d = −1. At t = 3/4 the saturated contrasts d = 1/2 and d = −1/2 use (g, h) = ((5, 0), (1, 0)) and ((1, 0), (2, 0)), respectively.
 
 ## References
 
 - Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.Carrier`
 - Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.IsGramKernel`
 - Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.IsGramKernelWithZero`
-- Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.character_faithful`
 - Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.character_sub`
 - Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.gramQuadratic`
 - Truth anchor: `D5/S3/Geometry/FixedCarrierGramRank/Upper.injective_mul_zpow_iff`
