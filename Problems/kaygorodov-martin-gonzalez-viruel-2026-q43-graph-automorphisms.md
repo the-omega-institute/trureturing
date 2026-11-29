@@ -81,6 +81,13 @@ at $\upsilon$. A ring homomorphism acts on the scalar and each $q_\sigma$,
 and on the actual linear map it acts entrywise in the paired basis.
 This includes the zero ring, disconnected rings and nonreduced rings.
 
+## Falsifier
+
+A counterexample would be an actual product-preserving linear equivalence
+with no unique root and idempotent partition, a failure of the stated action
+to preserve the product, or a ring homomorphism for which entrywise base
+change does not transport the parameters as specified.
+
 ## Evidence
 
 The field module proves perfectness and simplicity. The ring modules prove
@@ -106,7 +113,7 @@ and its source occurrence. The remaining readouts for the matrix and
 coefficient laws also need four-slot binding evidence.
 [Preregistration #35787](https://github.com/the-omega-institute/trureturing/issues/35787)
 
-## Universality
+## Triage
 
 For each finite group $H$, Frucht’s construction in §§2–3 gives a finite
 connected simple graph with automorphism group $H$. The paths replacing

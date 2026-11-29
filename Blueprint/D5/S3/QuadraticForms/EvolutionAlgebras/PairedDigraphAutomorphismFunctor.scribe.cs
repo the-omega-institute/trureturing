@@ -16,7 +16,6 @@ internal sealed class PairedDigraphAutomorphismFunctorDocument : IScribeDocument
         new Formula.Apply(function, [.. args]);
     private static Formula Op(string name, params Formula[] args) =>
         Apply(Seq(Operatorname, Grp(F.Id(name))), args);
-    private static Formula Sub(Formula value, Formula index) => new Formula.Subscript(value, index);
     private static Formula Presentation(string declaration)
     {
         var b = F.Id("B");
