@@ -153,15 +153,20 @@ private theorem raw_L1 (a k : ℝ) {f : ℝ → ℂ}
     (∫ x : ℝ, ‖rawPencil a k f x‖) ≤
       2 * ((∫ x : ℝ, ‖f x‖) + |k * a| * ∫ x : ℝ, ‖deriv f x‖) := by
   have hd : ContDiff ℝ ∞ (deriv f) := (contDiff_infty_iff_deriv.mp hf).2
-  have hm := (hf.continuous.comp (continuous_id.sub continuous_const)).integrable_of_hasCompactSupport
+  have hm : Integrable (fun x : ℝ => f (x - a)) :=
+    (hf.continuous.comp (continuous_id.sub continuous_const)).integrable_of_hasCompactSupport
     (compact_shift hc a)
-  have hp := (hf.continuous.comp (continuous_id.add continuous_const)).integrable_of_hasCompactSupport
+  have hp : Integrable (fun x : ℝ => f (x + a)) :=
+    (hf.continuous.comp (continuous_id.add continuous_const)).integrable_of_hasCompactSupport
     (by simpa using compact_shift hc (-a))
-  have hdm := (hd.continuous.comp (continuous_id.sub continuous_const)).integrable_of_hasCompactSupport
+  have hdm : Integrable (fun x : ℝ => deriv f (x - a)) :=
+    (hd.continuous.comp (continuous_id.sub continuous_const)).integrable_of_hasCompactSupport
     (compact_shift hc.deriv a)
-  have hdp := (hd.continuous.comp (continuous_id.add continuous_const)).integrable_of_hasCompactSupport
+  have hdp : Integrable (fun x : ℝ => deriv f (x + a)) :=
+    (hd.continuous.comp (continuous_id.add continuous_const)).integrable_of_hasCompactSupport
     (by simpa using compact_shift hc.deriv (-a))
-  have hr := (smooth_raw a k hf).continuous.integrable_of_hasCompactSupport (compact_raw a k hc)
+  have hr : Integrable (rawPencil a k f) :=
+    (smooth_raw a k hf).continuous.integrable_of_hasCompactSupport (compact_raw a k hc)
   calc
     _ ≤ ∫ x : ℝ, (‖f (x - a)‖ + ‖f (x + a)‖) +
         |k * a| * (‖deriv f (x + a)‖ + ‖deriv f (x - a)‖) := by
@@ -322,7 +327,10 @@ private theorem fourierLaplace_pencil (a k : ℝ) (b : WeilTestFunction) (z : �
     unfold rawPencil
     ring
   change (∫ x : ℝ, fourierKernel z x * pencil a k b x) = _
-  rw [hexpand, integral_add (hm.add hp) ((hdp.sub hdm).const_mul _),
+  have hsplit := integral_add (hm.add hp)
+    ((hdp.sub hdm).const_mul ((k * a : ℝ) : ℂ))
+  simp only [Pi.add_apply, Pi.sub_apply] at hsplit
+  rw [hexpand, hsplit,
     integral_add hm hp, Zeta23.integral_const_mul_C, integral_sub hdp hdm]
   change rawFT (fun x => b (x - a)) z + rawFT (fun x => b (x + a)) z +
     ((k * a : ℝ) : ℂ) * (rawFT (fun x => deriv (b : ℝ → ℂ) (x + a)) z -
