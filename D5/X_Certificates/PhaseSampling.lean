@@ -1,6 +1,6 @@
-/- GID: D5/S3/Analytic/Zeta/PhaseSampling
+/- GID: D5/X_Certificates/PhaseSampling
    generality: G
-   mirror-B: D5/B/S3/Analytic/Zeta/PhaseSampling
+   mirror-B: D5/B/X_Certificates/PhaseSampling
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    digest: Active phase count characterizes strict positivity at equally spaced sampling times. -/
@@ -8,7 +8,7 @@
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 
-namespace D5.S3.Analytic.Zeta.PhaseSampling
+namespace D5.X_Certificates.PhaseSampling
 
 open Polynomial
 open scoped BigOperators
@@ -84,4 +84,16 @@ theorem zeta_node_norm (rh : RiemannHypothesis) {z : ℂ} (hz : riemannZeta z = 
   rw [Complex.norm_exp]
   simp [Complex.mul_re, rh z hz htriv hone]
 
-end D5.S3.Analytic.Zeta.PhaseSampling
+/-- Under classical RH, the sampled zeta nodes are unit phases, and the finite response is
+strictly positive in dimension n exactly at the active-node threshold. -/
+theorem zeta_sampling_certificate (rh : RiemannHypothesis) {J : Type*} [Fintype J]
+    (z : J → ℂ) (hzero : ∀ j, riemannZeta (z j) = 0)
+    (htriv : ∀ j, ¬ ∃ k : ℕ, z j = -2 * (k + 1)) (hone : ∀ j, z j ≠ 1)
+    (step : ℝ) (w : J → ℝ) (hw : ∀ j, 0 ≤ w j) (n : ℕ) :
+    let q := fun j => Complex.exp ((step : ℂ) * (z j - 1 / 2))
+    (∀ j, ‖q j‖ = 1) ∧
+      ((∀ p : ℂ[X], p ≠ 0 → p.natDegree < n → 0 < energy w q p) ↔
+        n ≤ (activeNodes w q).card) :=
+  ⟨fun j => zeta_node_norm rh (hzero j) (htriv j) (hone j) step, strict_iff_card w hw _ n⟩
+
+end D5.X_Certificates.PhaseSampling
