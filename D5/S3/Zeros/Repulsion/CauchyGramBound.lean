@@ -439,7 +439,10 @@ private theorem cauchy_opNorm_le (x : ι → ℝ) (hx : Function.Injective x)
     have hh := cauchy_eigenvalue_square_le x hx (K ^ 2 / 3)
       (fun i => by linarith [hrow i])
       (hH.eigenvectorBasis j).ofLp (hH.eigenvalues j)
-      (by simpa only [H, RCLike.real_smul_eq_coe_smul (K := ℂ)] using hH.mulVec_eigenvectorBasis j) hne
+      (by
+        ext i
+        simpa only [H, Pi.smul_apply, RCLike.real_smul_eq_coe_smul (K := ℂ),
+          smul_eq_mul] using! congrFun (hH.mulVec_eigenvectorBasis j) i) hne
     rw [Complex.norm_real, Real.norm_eq_abs, abs_le]
     constructor <;> nlinarith
   have hn : ‖H‖ ≤ K := by
