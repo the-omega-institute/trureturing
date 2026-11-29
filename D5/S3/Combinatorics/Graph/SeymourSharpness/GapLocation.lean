@@ -9,7 +9,7 @@
 
 module
 
-public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Neighborhoods
+public import D5.S3.Combinatorics.Graph.SeymourSharpness.Construction.Neighborhoods
 
 /-!
 # A deficit-sensitive hereditary Seymour location bound

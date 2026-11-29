@@ -7,7 +7,7 @@
    digest: Low frequency bounds give a weighted small-sublevel count at regular periodic zeros. -/
 
 import D5.S3.Fourier.Asymptotics.PlanarWindowSampling
-import OmegaMath.Analysis.PeriodicSublevelSampling
+import D5.S3.Analysis.PeriodicSublevelSampling
 
 /-! The small-sublevel limit for the periodic planar sampling problem. -/
 
