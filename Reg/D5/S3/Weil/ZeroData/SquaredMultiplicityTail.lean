@@ -3,6 +3,13 @@ import D5.S3.Weil.ZeroData.UnconditionalCanonicalZeroData
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
+/-!
+# A cutoff-dependent squared-multiplicity bound
+
+The explicit tail bound gives a nonconstant upper readout. A zero upper
+readout fails because the actual zeta-zero tail has positive mass.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -44,9 +51,11 @@ private theorem positive_tail (Z : ZeroData) : 0 < squareTail Z 4 := by
     rw [Z.mem_symmetricIndices]
     unfold ZeroData.gamma spectralParameter
     rw [norm_mul, norm_neg, Complex.norm_I, one_mul]
-    have hn := Complex.norm_le_abs_re_add_abs_im (Z.zero k - ((1/2 : ℝ) : ℂ))
-    simp only [Complex.sub_re, Complex.sub_im] at hn
-    norm_num at hn
+    have hn : ‖Z.zero k - ((1/2 : ℝ) : ℂ)‖ ≤
+        |(Z.zero k).re - 1/2| + |(Z.zero k).im| := by
+      simpa only [Complex.sub_re, Complex.ofReal_re, Complex.sub_im,
+        Complex.ofReal_im, sub_zero] using
+        Complex.norm_le_abs_re_add_abs_im (Z.zero k - ((1/2 : ℝ) : ℂ))
     change ‖Z.zero k - ((1/2 : ℝ) : ℂ)‖ ≤ 6
     linarith
   have hz : Z.zero k ≠ 0 := by
@@ -59,7 +68,7 @@ private theorem positive_tail (Z : ZeroData) : 0 < squareTail Z 4 := by
   have hs : ENNReal.ofReal (squareTerm Z k) ≤ squareTail Z 4 := by
     have h := ENNReal.le_tsum (f := fun j =>
       ENNReal.ofReal (if (4:ℝ) < |(Z.zero j).im| then squareTerm Z j else 0)) k
-    simpa only [if_pos hi] using h
+    simpa only [squareTail, if_pos hi] using h
   exact (ENNReal.ofReal_pos.mpr hp).trans_le hs
 
 private theorem rejected_law : ¬ arena.Law rejected := by
@@ -87,8 +96,11 @@ private theorem dependence : ObservationalDependence signature actual := by
     norm_num [tailBound]
     nlinarith [sq_nonneg (Real.log (7:ℝ)-1)]
   have hhi : tailBound 64 ≤ 16836 := by
-    have hs : (Real.log (67:ℝ))^2 ≤ 49 :=
-      (sq_le_sq₀ hM0 (by norm_num : (0:ℝ) ≤ 7)).mpr hM
+    have hs : (Real.log (67:ℝ))^2 ≤ 49 := by
+      calc
+        (Real.log (67:ℝ))^2 ≤ (7:ℝ)^2 :=
+          (sq_le_sq₀ hM0 (by norm_num : (0:ℝ) ≤ 7)).mpr hM
+        _ = 49 := by norm_num
     norm_num [tailBound]
     nlinarith
   have hn : 0 ≤ tailBound 64 := by
@@ -111,8 +123,10 @@ def family : Registration arena (type_of% @actual_squared_multiplicity_tail) whe
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@actual_squared_multiplicity_tail) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Weil.ZeroData.SquaredMultiplicityTail.actual_squared_multiplicity_tail.__information_unit
-  realizationName := `Reg.D5.S3.Weil.ZeroData.SquaredMultiplicityTail.family
+  unitName :=
+    `D5.S3.Weil.ZeroData.SquaredMultiplicityTail.actual_squared_multiplicity_tail.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Weil.ZeroData.SquaredMultiplicityTail.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
