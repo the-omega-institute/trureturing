@@ -6,9 +6,19 @@
    utility: none
    digest: Separated real frequencies have uniform exponential Gram distortion. -/
 
-import D5.S3.Zeros.Repulsion.CauchyGramBound
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.NumberTheory.ZetaValues
+module
+
+public import D5.S3.Zeros.Repulsion.CauchyGramBound
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.NumberTheory.ZetaValues
+
+/-!
+# Separated frequencies and exponential Gram bounds
+
+Injective distance bins bound each reciprocal-square row by the Basel sum.
+-/
+
+public section
 
 noncomputable section
 
@@ -17,10 +27,11 @@ open Finset
 
 namespace D5.S3.Zeros.Repulsion.SeparatedCauchyGram
 
-private theorem positive_unit_packing {ι : Type*} [DecidableEq ι]
+private theorem positive_unit_packing {ι : Type*}
     (s : Finset ι) (d : ι → ℝ) (hd : ∀ j ∈ s, 1 ≤ d j)
     (hsep : ∀ j ∈ s, ∀ k ∈ s, j ≠ k → 1 ≤ |d j - d k|) :
     ∑ j ∈ s, 1 / (d j) ^ 2 ≤ Real.pi ^ 2 / 6 := by
+  classical
   let bin : ι → ℕ := fun j => ⌊d j⌋₊
   have hlow (j) (hj : j ∈ s) : (bin j : ℝ) ≤ d j :=
     Nat.floor_le (by linarith [hd j hj])
@@ -41,7 +52,8 @@ private theorem positive_unit_packing {ι : Type*} [DecidableEq ι]
         exact_mod_cast (Nat.floor_pos.mpr (hd j hj))
       exact one_div_le_one_div_of_le (sq_pos_of_pos hp)
         ((sq_le_sq₀ hp.le (by linarith [hd j hj])).mpr (hlow j hj))
-    _ = ∑ k ∈ s.image bin, 1 / (k : ℝ) ^ 2 := (Finset.sum_image hbin).symm
+    _ = ∑ k ∈ s.image bin, 1 / (k : ℝ) ^ 2 :=
+      (Finset.sum_image (f := fun k : ℕ => 1 / (k : ℝ) ^ 2) hbin).symm
     _ ≤ Real.pi ^ 2 / 6 :=
       sum_le_hasSum (s.image bin) (fun k _ => by positivity) hasSum_zeta_two
 
@@ -117,7 +129,7 @@ theorem exponential_gram_distortion_of_separated (n : ℕ) (x : Fin n → ℝ)
     linarith
   have h := CauchyGramBound.exponential_gram_distortion_le n x hx (Real.pi / δ)
     (div_nonneg Real.pi_pos.le hδ.le) (separated_row_bound n x δ hδ hsep) c a b
-  convert h using 1 <;> ring
+  convert h using 1; ring
 
 #print axioms exponential_gram_distortion_of_separated
 

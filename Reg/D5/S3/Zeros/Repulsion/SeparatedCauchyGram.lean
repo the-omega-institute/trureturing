@@ -1,7 +1,11 @@
-import D5.S3.Zeros.Repulsion.SeparatedCauchyGram
-import LeanInformationAuditInterface.Contract.Registration
-import Reg.Support.SingleDependentReadout
-import Mathlib.Tactic.FinCases
+module
+
+public import D5.S3.Zeros.Repulsion.SeparatedCauchyGram
+public import LeanInformationAuditInterface.Contract.Registration
+public import Reg.Support.SingleDependentReadout
+public import Mathlib.Tactic.FinCases
+
+public section
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
