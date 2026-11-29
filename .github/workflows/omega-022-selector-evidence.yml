@@ -1,0 +1,67 @@
+name: Published OmegaMath selector replay
+on:
+  push:
+    branches: [diag/omega-022-linux-selector]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  measured:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - run: python3 .github/scripts/install-tools.py
+      - id: keys
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+      - id: elan
+        if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - id: toolchain
+        if: ${{ !cancelled() && steps.keys.outcome == 'success' }}
+        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.toolchain.outcome == 'success' && steps.keys.outputs.dependency_key != ''
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - id: lean_seeds
+        if: steps.toolchain.outcome == 'success'
+        name: Install the restored Lean dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+        run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Verify the public RC in the host
+        run: make verify-omegamath-release
+      - name: Read the three original producer artifacts
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46242385217
+          artifact-ids: 15307086101,15306658577,15306703416
+          path: ${{ runner.temp }}/products
+      - name: Select the original roots with the verified Linux executable
+        env:
+          LEAN_NUM_THREADS: '1'
+        run: python3 -B .github/scripts/omega-022-selector-replay.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: published-rc1-selector-evidence
+          path: ${{ runner.temp }}/selector-evidence/
+          if-no-files-found: ignore
+          retention-days: 3
