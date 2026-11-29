@@ -198,7 +198,8 @@ theorem incoming_bounds {C D : Finset (Q 9)} (b : Bool)
       (∀ p ∈ P, p ∉ I → edges p + 6 ≤ 5 * holes p) →
       (∀ p ∈ largeExposure, edges p + 27 ≤ 5 * holes p) →
       3 * (∑ p ∈ P, occ p) + 6 * (P.card - I.card) ≤
-        6 * (∑ p ∈ P, holes p) + 6 * M.card + 12 * deficit + (∑ p ∈ Z, supply p)) := by
+        6 * (∑ p ∈ P, holes p) + 6 * M.card + 12 * deficit + (∑ p ∈ Z, supply p)) ∧
+    (P ∪ M = univ → C.card + D.card ≤ 17 * P.card + 15 * M.card + 2 * deficit) := by
   intro project bank M P largeExposure A occ edges holes U Z interior L supply
   intro hdis hdeficit hoccCap hsmall
   let R (S : Finset (Q 9)) (p : Q 4) := parityBank S A (lift p) (!b)
@@ -301,14 +302,14 @@ theorem incoming_bounds {C D : Finset (Q 9)} (b : Bool)
     exact disjoint_left.mpr fun v hvC hvD => disjoint_left.mp hCD
       (hsubBank C p (mem_product.mp (mem_filter.mp hvC).1).1)
       (hsubBank D p (mem_product.mp (mem_filter.mp hvD).1).1)
+  have hRUnion (p : Q 4) : R U p = R C p ∪ R D p := by
+    ext y
+    simp only [hmemR, U, mem_union]
+    tauto
+  have hRDisjoint (p : Q 4) : Disjoint (R C p) (R D p) :=
+    disjoint_left.mpr fun y hy hz => disjoint_left.mp hCD (hmemR.mp hy).1 (hmemR.mp hz).1
   have hcountUnion (p : Q 4) : count U p = count C p + count D p := by
-    have h' : R U p = R C p ∪ R D p := by
-      ext y
-      simp only [hmemR, U, mem_union]
-      tauto
-    have hd' : Disjoint (R C p) (R D p) := disjoint_left.mpr fun y hy hz =>
-      disjoint_left.mp hCD (hmemR.mp hy).1 (hmemR.mp hz).1
-    simp only [count, h', sum_union hd']
+    simp only [count, hRUnion, sum_union (hRDisjoint p)]
 
   -- Both components contribute to the same opposite bank of a pure fibre.
   have hpureParity (p : Q 4) : 5 * (R U p).card ≤ edges p + 5 * holes p := by
@@ -383,7 +384,7 @@ theorem incoming_bounds {C D : Finset (Q 9)} (b : Bool)
       (hregT : ∀ x ∈ T, (directions T x).card = 3)
       (hstay : ∀ y ∈ S, ∀ a : Fin 9, BalancedCriticalSpectrum.flip y a ∈ U → BalancedCriticalSpectrum.flip y a ∈ S)
       (hf : (bank S p).card = 5) (hT : (bank T p).Nonempty) :
-      count S p ≤ 6 ∧ (R T p).card ≤ 3 := by
+      count S p ≤ 6 ∧ ((R T p).card ≤ 3 ∧ (R S p).card ≤ 6) := by
     obtain ⟨x, hx⟩ := hT
     have hx' : x ∈ parityBank T A (lift p) b := by rwa [hrepr]
     have hf' : (parityBank S A (lift p) b).card = 5 := by rwa [hrepr]
@@ -405,7 +406,8 @@ theorem incoming_bounds {C D : Finset (Q 9)} (b : Bool)
       transverseDegree_add_freeEdges S hregS e g hcover (lift p) (!b)
     rw [← freeEdges_card_flip S S A (lift p) b, he] at hd'
     have hcount := htransBound S p hp hstay
-    exact ⟨by omega, full_minority_card_le_three b (lift p) e hx' hf' hcross hsep' hregT⟩
+    exact ⟨by omega, full_minority_card_le_three b (lift p) e hx' hf' hcross hsep' hregT,
+      by omega⟩
   have hshape (p : Q 4) (hp : p ∈ M) (hf : occ p = 6) :
       (bank C p).card = 5 ∨ (bank D p).card = 5 := by
     obtain ⟨hpC, hpD⟩ := (mem_filter.mp hp).2
@@ -433,7 +435,8 @@ theorem incoming_bounds {C D : Finset (Q 9)} (b : Bool)
     hinside V (by simpa only [minimumDisplacements_swap_two D C b] using hV)
   have hfull (p : Q 4) (hp : p ∈ M) (hf : occ p = 6) :
       mixedBase p ≤ 6 ∧
-      (if (bank C p).card = 5 then (R D p).card else (R C p).card) ≤ 3 := by
+      (if (bank C p).card = 5 then (R D p).card else (R C p).card) ≤ 3 ∧
+      (if (bank C p).card = 5 then (R C p).card else (R D p).card) ≤ 6 := by
     obtain ⟨hpC, hpD⟩ := (mem_filter.mp hp).2
     by_cases hCfive : (bank C p).card = 5
     · simpa only [mixedBase, if_pos hf, if_pos hCfive] using
@@ -466,7 +469,7 @@ theorem incoming_bounds {C D : Finset (Q 9)} (b : Bool)
       he ▸ hx.2.2, (card_le_card (filter_subset _ _)).trans hminor⟩
   have hcharge (p : Q 4) (hp : p ∈ M) (hf : occ p = 6) (i : Fin 4)
       (hpos : 0 < minority p i) : BalancedCriticalSpectrum.flip p i ∈ largeExposure ∧ minority p i ≤ 3 := by
-    have hminor := (hfull p hp hf).2
+    have hminor := (hfull p hp hf).2.1
     by_cases hCfive : (bank C p).card = 5
     · simp only [minority, if_pos hCfive] at hpos ⊢
       rw [if_pos hCfive] at hminor
@@ -519,16 +522,18 @@ theorem incoming_bounds {C D : Finset (Q 9)} (b : Bool)
   have hdemand : 3 * (∑ p ∈ P, occ p) = ∑ p : Q 4, supply p := by
     rw [← hLcard]
     exact hcount
-  have hpure (p : Q 4) (_hp : p ∈ P) :
-      supply p ≤ 3 * (holes p + 1) := by
+  have hcapacity (p : Q 4) : occ p + (R U p).card ≤ 17 := by
     have hbal : BalancedCriticalSpectrum.IsBalanced U := by
       refine balanced_union hCD (fun x hx y hy hadj => ?_) hc hd
       change hammingDist x y = 1 at hadj
       have h := hsep x hx y hy
       omega
-    have hocc := _root_.FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen U A hA (lift p) b hbal (fun y hy => (hdir y hy).le)
+    have hocc := _root_.FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen
+      U A hA (lift p) b hbal (fun y hy => (hdir y hy).le)
     rw [hrepr, hsumOcc] at hocc
-    change occ p + (R U p).card ≤ 17 at hocc
+    exact hocc
+  have hpure (p : Q 4) (_hp : p ∈ P) : supply p ≤ 3 * (holes p + 1) := by
+    have hocc := hcapacity p
     have hslots : (R U p).card ≤ holes p + 1 := by
       dsimp only [holes]
       omega
@@ -576,7 +581,59 @@ theorem incoming_bounds {C D : Finset (Q 9)} (b : Bool)
       change (directions L y).card ≤ 2
       exact (card_le_card hsub).trans (by rwa [card_map])
     exact (hcountBySlots p 2 hpoint).trans (Nat.mul_le_mul_left 2 hslots)
-  refine ⟨hdemand, hpure, hmixed, hempty, ?_⟩
+  have hfullCapacity (p : Q 4) (hp : p ∈ M) (hf : occ p = 6) :
+      occ p + (R U p).card ≤ 15 := by
+    rw [hRUnion, card_union_of_disjoint (hRDisjoint p)]
+    have h := (hfull p hp hf).2
+    by_cases hC : (bank C p).card = 5
+    · simp only [if_pos hC] at h
+      omega
+    · simp only [if_neg hC] at h
+      omega
+  have htotalCapacity (hspace : P ∪ M = univ) :
+      C.card + D.card ≤ 17 * P.card + 15 * M.card + 2 * deficit := by
+    have htotal : U.card = ∑ p : Q 4, (occ p + (R U p).card) := by
+      rw [card_eq_sum_card_fiberwise (f := project) (fun _ _ => mem_univ _)]
+      apply sum_congr rfl
+      intro p _
+      have hchosen : ((U.filter (fun x => project x = p)).filter
+          (fun x => parity x = b)).card = occ p := by
+        rw [← hsumOcc p]
+        congr 1
+        ext x
+        simp only [bank, mem_filter]
+        tauto
+      have hopposite : ((U.filter (fun x => project x = p)).filter
+          (fun x => ¬ parity x = b)) = R U p := by
+        ext x
+        simp only [mem_filter, hmemR]
+        have he : (¬ parity x = b) ↔ parity x = !b := by
+          cases b <;> cases parity x <;> decide
+        rw [he]
+        tauto
+      rw [← hchosen, ← hopposite]
+      exact (card_filter_add_card_filter_not (fun x => parity x = b)).symm
+    have hpureCap : (∑ p ∈ P, (occ p + (R U p).card)) ≤ 17 * P.card := by
+      calc
+        _ ≤ ∑ _p ∈ P, (17 : ℕ) := sum_le_sum (fun p _ => hcapacity p)
+        _ = _ := by simp [Nat.mul_comm]
+    have hmixedCap : (∑ p ∈ M, (occ p + (R U p).card)) ≤ 15 * M.card + 2 * deficit := by
+      calc
+        _ ≤ ∑ p ∈ M, (15 + 2 * (6 - occ p)) := by
+          apply sum_le_sum
+          intro p hp
+          by_cases hf : occ p = 6
+          · simpa [hf] using hfullCapacity p hp hf
+          · have ha := hoccCap p hp
+            have hb := hcapacity p
+            omega
+        _ = _ := by
+          simp only [sum_add_distrib, sum_const, Nat.nsmul_eq_mul, ← mul_sum, hdeficit]
+          rw [Nat.mul_comm M.card 15]
+    rw [← hspace, sum_union hdis] at htotal
+    have hcard : U.card = C.card + D.card := card_union_of_disjoint hCD
+    omega
+  refine ⟨hdemand, hpure, hmixed, hempty, ?_, htotalCapacity⟩
   intro I hInterior hline hexposed hexceptional
   have hI : I ⊆ P := hInterior.trans (filter_subset _ _)
   have hAexposed : largeExposure ⊆ P \ I := by
@@ -642,7 +699,7 @@ theorem no_six_pure {C D : Finset (Q 9)} (b : Bool)
     False := by
   intro project bank M P largeExposure A occ edges holes U
   intro hdis hspace hP hM hholes hoccPure hdeficit hweighted hexposed hexceptional hoccCap hsmall
-  obtain ⟨_, _, _, _, hcap⟩ :=
+  obtain ⟨_, _, _, _, hcap, _⟩ :=
     incoming_bounds b e g hcover lift hproj hsep hinside hc hd hregC hregD deficit
       hdis hdeficit hoccCap hsmall
   have h := hcap ∅ (empty_subset _)
