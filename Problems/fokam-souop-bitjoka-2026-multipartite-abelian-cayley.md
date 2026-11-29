@@ -16,7 +16,7 @@ Remark 12 asks for the order of a smallest finite abelian Cayley host of an unba
 
 > Determining η for unbalanced complete multipartite graphs is open; the representation-number analogue was settled in [3].
 
-Definition 1 requires an injection preserving and reflecting adjacency. The host has a symmetric connection set omitting zero. [Remark 12](https://arxiv.org/pdf/2609.01486v2#page=6) · [Definition 1](https://arxiv.org/pdf/2609.01486v2#page=1) · [Library note](../Library/FiniteGroups/fokamsouopbitjoka2026inducedcayley.md)
+Definition 1 requires an injection preserving and reflecting adjacency. The host has a symmetric connection set omitting zero. [Remark 12](https://arxiv.org/pdf/2609.01486v2#page=6) · [Definition 1](https://arxiv.org/pdf/2609.01486v2#page=2) · [Library note](../Library/FiniteGroups/fokamsouopbitjoka2026inducedcayley.md)
 
 ## Motivation
 

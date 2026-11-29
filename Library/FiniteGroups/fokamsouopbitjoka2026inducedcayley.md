@@ -14,7 +14,7 @@ triage: anchor
 
 # Induced Embeddings of Graphs into Abelian Cayley Graphs
 
-Definition 1 on printed page 1 defines the induced embedding and the minimum host order $\eta$. Theorem 6 on printed page 5 gives a neighborhood-local lower bound. Remark 12 on printed page 6 gives a cyclic construction of order $k\max_i a_i$ and asks for the exact order in the unbalanced case. [Definition 1](https://arxiv.org/pdf/2609.01486v2#page=1) · [Theorem 6](https://arxiv.org/pdf/2609.01486v2#page=5) · [Remark 12](https://arxiv.org/pdf/2609.01486v2#page=6)
+Definition 1 on printed page 2 defines the induced embedding and the minimum host order $\eta$. Theorem 6 on printed page 5 gives a neighborhood-local lower bound. Remark 12 on printed page 6 gives a cyclic construction of order $k\max_i a_i$ and asks for the exact order in the unbalanced case. [Definition 1](https://arxiv.org/pdf/2609.01486v2#page=2) · [Theorem 6](https://arxiv.org/pdf/2609.01486v2#page=5) · [Remark 12](https://arxiv.org/pdf/2609.01486v2#page=6)
 
 > Determining η for unbalanced complete multipartite graphs is open; the representation-number analogue was settled in [3].
 
