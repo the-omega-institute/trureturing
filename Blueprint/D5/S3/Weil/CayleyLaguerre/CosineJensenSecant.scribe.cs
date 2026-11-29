@@ -14,18 +14,14 @@ internal sealed class CosineJensenSecantDocument : IScribeDocumentDefinition
             DeclarationHandle.Create(
                 "D5/S3/Weil/CayleyLaguerre/CosineJensenSecant.cosine_jensen_secant_hyperbolic"),
             H("The closed threshold is sufficient in every degree"),
-            StatementSource.FromAuthor(Disp(Seq(
-                Minus, Call("exp", F.Id("t")), Sp, Leq, Sp, F.Id("c"), Comma, Sp,
-                F.Id("m"), Sp, Gt, Sp, D(0), Comma, Sp,
-                F.Id("c"), Sp, Pow(Call("cos", Divide(Pi, F.Id("m"))), F.Id("m")),
-                Sp, Leq, Sp, Call("exp", F.Id("t")), Sp, Rightarrow, Sp,
-                Call("Hyperbolic", Call("J", Seq(F.Id("m"), Plus, D(1)), D(0)))))),
+            StatementSource.FromAuthor(SufficiencyFormula()),
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "Here c and t are real, m is a natural number, and J(d,n) is the native "
-                    + "binomial Jensen polynomial of the full Taylor derivatives at zero of "
-                    + "exp(t) cos(z)+c. Hyperbolicity means that every zero of its complexification "
+                    "Here c and t are real, m is a natural number, and jet(c,t) denotes the full "
+                    + "Taylor derivatives at zero of exp(t) cos(z)+c. The notation "
+                    + "J(jet(c,t),d,n) is its native binomial Jensen polynomial. Hyperbolicity "
+                    + "means that every zero of its complexification "
                     + "is real. For m>=3, a sufficient parameter range is c>=-exp(t) and "
                     + "c/exp(t) at most sec(pi/m) to the power m. Equality is included, so repeated real roots "
                     + "and the degree drop in odd rows require no perturbation argument.")),
@@ -44,7 +40,7 @@ internal sealed class CosineJensenSecantDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "This is an unconditional finite-degree criterion for the cosine heat model. "
                     + "It proves sufficiency of the secant bound, without enumerating the roots "
-                    + "of a power equation. The classification below establishes necessity. The actual theta source, "
+                    + "of a power equation. The classification below establishes necessity. The actual theta source "
                     + "and real-zero preservation for that source are separate questions. "
                     + "The model exp(t) cos(z)+c is discussed by Newman and Wu in section 3.2.1 "
                     + "of Constants of de Bruijn-Newman type in analytic number theory and "
@@ -100,6 +96,20 @@ internal sealed class CosineJensenSecantDocument : IScribeDocumentDefinition
 
     private static Formula All(string name, Formula domain, Formula body) =>
         Seq(Forall, Sp, F.Id(name), InMacro, Sp, domain, Comma, Sp, body);
+
+    private static Formula SufficiencyFormula()
+    {
+        var c = F.Id("c"); var t = F.Id("t"); var m = F.Id("m");
+        var real = Seq(Mathbb, Grp(F.Id("R")));
+        var natural = Seq(Mathbb, Grp(F.Id("N")));
+        var row = Call("J", Call("jet", c, t), Seq(m, Plus, D(1)), D(0));
+        return Disp(All("c", real, All("t", real, All("m", natural,
+            Seq(Open, Minus, Call("exp", t), Sp, Leq, Sp, c,
+                Sp, Land, Sp, D(0), Sp, Lt, Sp, m,
+                Sp, Land, Sp, c, Sp, Pow(Call("cos", Divide(Pi, m)), m),
+                Sp, Leq, Sp, Call("exp", t), Close, Sp, Rightarrow, Sp,
+                Call("Hyperbolic", row)))));
+    }
 
     private static Formula ClassificationFormula()
     {

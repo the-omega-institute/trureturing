@@ -286,7 +286,7 @@ theorem cosine_jensen_secant_iff (c t : ℝ) (m : ℕ) (hm : 0 < m) :
       rw [jensen_derivative, ← mul_assoc, ← C_mul, inv_mul_cancel₀ (ne_of_gt hD), C_1,
         one_mul]
     apply (D5.S3.Weil.CayleyLaguerre.PolarDerivativeDegreeCap.
-      hyperbolic_iff_normalized_polar_upper p (m + 1) hD hd).mp hp z
+      hyperbolic_iff_normalized_polar_upper p (m + 1) hd).mp hp z
     rw [hq]
     exact (companion_eval c t m z).trans hz
   · rintro ⟨hc, hcut⟩
