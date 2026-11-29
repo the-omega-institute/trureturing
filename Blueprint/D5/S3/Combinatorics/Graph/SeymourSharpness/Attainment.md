@@ -24,10 +24,11 @@ ExactSecond(R,x,z) means z differs from x, R(x,z) fails, and some y satisfies R(
 
 For i from 0 through n, level i has c*(n+1-i) vertices. Put every possible edge from level i to level i+1 and no other edges. Each level is nonempty because c is positive. The first neighborhood of a level-i vertex is exactly level i+1, and its exact second neighborhood is exactly level i+2, interpreting levels beyond n as empty. Consequently its degrees are c*(n-i) and c*(n-(i+1)), with natural subtraction. At every i<n their difference is c; level n consists of sinks and precisely the good vertices.
 
-Any nonempty induced subset has a member of greatest level. That member has no outgoing edge inside the subset and is therefore internally good, regardless of its global goodness. Every edge raises the level by one, so induction on an arbitrary walk gives endpoint level equal to starting level plus length. Nonemptiness of the intervening levels constructs a length-n walk from a level-zero root. Conversely every walk from that root to any good vertex has length n. A finite equivalence transports the entire relation and its neighborhoods to Fin N; it preserves actual walks and their exact lengths.
+Any nonempty induced subset has a member of greatest level. That member has no outgoing edge inside the subset and is therefore internally good, regardless of its global goodness. Every edge raises the level by one, so induction on an arbitrary walk gives endpoint level equal to starting level plus length. The uniform-deficit hereditary location theorem supplies an actual walk from a level-zero root to a globally good vertex. The rank identity forces its length to be n; it also gives that length for every walk from this root to any good vertex. A finite equivalence transports the entire relation and its neighborhoods to Fin N; it preserves actual walks and their exact lengths.
 
 Taking c=1 and n=3 gives a root of outdegree three for which no good endpoint is reachable in zero or one step. Thus the hereditary premise alone does not permit replacing the arbitrary-root outdegree radius by one third of that root's outdegree. The sharper conjecture from minimum-outdegree roots remains a different question.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/SeymourSharpness/Attainment.exists_attainment`
+- Dependency: [D5/S3/Combinatorics/Graph/SeymourSharpness/GapLocation](GapLocation.md)
