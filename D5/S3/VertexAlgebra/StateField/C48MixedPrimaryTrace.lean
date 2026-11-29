@@ -111,7 +111,8 @@ variable (ope : LocalOPE (Q := U) F s B D)
 
 local notation "vacuumLine" => μ (-2) ope.conformal F.vacuum
 
-private theorem trace_prod_diagonal (T : Module.End ℂ (P × ℂ)) :
+/-- The two diagonal blocks determine the trace on the primary and vacuum coordinates. -/
+theorem trace_prod_diagonal (T : Module.End ℂ (P × ℂ)) :
     LinearMap.trace ℂ (P × ℂ) T =
       LinearMap.trace ℂ P ((LinearMap.fst ℂ P ℂ).comp (T.comp (LinearMap.inl ℂ P ℂ))) +
       LinearMap.trace ℂ ℂ ((LinearMap.snd ℂ P ℂ).comp (T.comp (LinearMap.inr ℂ P ℂ))) := by

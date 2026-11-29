@@ -256,6 +256,48 @@ private theorem finite_borcherds_commutator {h k : ℕ} {a b : V}
     show epsilon 0 = 1 by simp [epsilon]] at raw
   exact raw.symm
 
+/-- The trace of the actual commutator of modes with shifts `-s` and `s`. -/
+def shiftedCommutatorTrace {h k : ℤ} {a b : V}
+    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k) (n s : ℤ) : ℂ :=
+  LinearMap.trace ℂ (G.grade n)
+    (G.modeProduct ha hb n (n + s) - G.modeProduct hb ha n (n - s))
+
+/-- For a nonnegative first mode index `p`, the trace of the commutator
+is the finite binomial sum of ordinary zero-mode traces. -/
+theorem shiftedCommutatorTrace_eq_sum {h k p : ℕ} {a b : V}
+    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k) (n s : ℤ)
+    (hp : (h : ℤ) - 1 + s = p) (hlen : p < h + k) :
+    G.shiftedCommutatorTrace ha hb n s =
+      ∑ j ∈ Finset.range (p + 1),
+        (p.choose j : ℂ) * LinearMap.trace ℂ (G.grade n) (G.iterateBlock ha hb (j + 1) n) := by
+  rw [shiftedCommutatorTrace, G.finite_borcherds_commutator ha hb, hp, map_sum]
+  simp only [map_smul, smul_eq_mul, integerBinomial, Ring.choose_natCast, Int.cast_natCast]
+  symm
+  apply Finset.sum_subset (Finset.range_mono (by omega))
+  intro j _ hj
+  rw [Nat.choose_eq_zero_of_lt (by simpa using hj : p < j), Nat.cast_zero, zero_mul]
+
+/-- In shift one, cycling the reversed order down to grade two produces a
+second commutator. Its reversed product factors through the zero grade one. -/
+theorem trace_shift_one_grade_three {h k : ℤ} {a b : V}
+    (ha : a ∈ G.grade h) (hb : b ∈ G.grade k) (h₁ : G.grade 1 = ⊥)
+    [FiniteDimensional ℂ (G.grade 2)] [FiniteDimensional ℂ (G.grade 3)] :
+    LinearMap.trace ℂ (G.grade 3) (G.modeProduct ha hb 3 4) =
+      G.shiftedCommutatorTrace ha hb 3 1 + G.shiftedCommutatorTrace ha hb 2 1 := by
+  have zero : G.modeBlock ha 2 1 = 0 := by
+    ext x
+    have hx : (G.modeBlock ha 2 1 x : V) ∈ (⊥ : Submodule ℂ V) :=
+      (le_of_eq h₁) (G.modeBlock ha 2 1 x).property
+    simpa only [LinearMap.zero_apply, Submodule.coe_zero, Submodule.mem_bot] using hx
+  have cyclic : LinearMap.trace ℂ (G.grade 3) (G.modeProduct hb ha 3 2) =
+      LinearMap.trace ℂ (G.grade 2) (G.modeProduct ha hb 2 3) :=
+    LinearMap.trace_comp_comm' _ _
+  unfold shiftedCommutatorTrace
+  change _ = LinearMap.trace ℂ (G.grade 3) (G.modeProduct ha hb 3 4 - G.modeProduct hb ha 3 2) +
+    LinearMap.trace ℂ (G.grade 2) (G.modeProduct ha hb 2 3 - G.modeProduct hb ha 2 1)
+  rw [map_sub, map_sub, cyclic, show G.modeProduct hb ha 2 1 = 0 by simp [modeProduct, zero],
+    map_zero, sub_zero, sub_add_cancel]
+
 private def loweringTrace {h k : ℕ} {a b : V}
     (ha : a ∈ G.grade h) (hb : b ∈ G.grade k) (m n : ℕ) : ℂ :=
   LinearMap.trace ℂ (G.grade n)

@@ -57,7 +57,7 @@ structure OddPrimaryModes (ω : V)
       (((m + 1) * (h - 1) - j : ℤ) : ℂ) • μ (m + j) a F.vacuum
   adjoint : ∀ (j : ℤ) (x y : V), form (μ j a x) y = -form x (μ (2 * h - 2 - j) a y)
 
-private theorem trace_of_span_singleton {S : Submodule ℂ V} {u : V}
+theorem trace_of_span_singleton {S : Submodule ℂ V} {u : V}
     (hS : S = Submodule.span ℂ {u}) (form : BilinForm ℂ V) (hn : form u u ≠ 0)
     (T : Module.End ℂ S) :
     LinearMap.trace ℂ S T =
