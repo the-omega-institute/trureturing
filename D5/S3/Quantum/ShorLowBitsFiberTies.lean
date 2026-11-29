@@ -867,19 +867,22 @@ private theorem runQPE_orbit_weight (c : Parameters) (n Q m : ℕ)
   simp [div_eq_mul_inv, mul_comm]
 
 /-- Probability of a low-bit outcome conditional on a specified target orbit point. -/
-noncomputable def pooledOrbitProbability (c : Parameters) (b t residue : ℕ)
-    (bound : residue < 2^b) (a : Fin c.period) : ℝ :=
+noncomputable def pooledOrbitProbability (c : Parameters) (b t : ℕ)
+    (outcome : Fin (2^b) × Fin c.period) : ℝ :=
+  let residue := outcome.1
+  let a := outcome.2
   (∑ i : Fin (2^t), Complex.normSq (runQPE c.modularOperator (b+t) c.input
-    (Fin.cast (pow_add 2 b t).symm (residueIndex (2^b) (2^t) residue bound i)) (c.orbit a))) /
+    (Fin.cast (pow_add 2 b t).symm (residueIndex (2^b) (2^t) residue.val residue.isLt i)) (c.orbit a))) /
   ∑ y : Fin (2^(b+t)), Complex.normSq (runQPE c.modularOperator (b+t) c.input y (c.orbit a))
 
 private theorem pooledOrbitProbability_eq_progression (c : Parameters) (b t residue m : ℕ)
     (bound : residue < 2^b) (a : Fin c.period) (mPos : 0 < m)
     (nextOut : 2^b*2^t ≤ a.val + m*c.period)
     (fits : ∀ i < m, a.val+i*c.period < 2^b*2^t) :
-    pooledOrbitProbability c b t residue bound a =
+    pooledOrbitProbability c b t (⟨residue, bound⟩, a) =
       pooledProgressionProbability (2^b) (2^t) residue c.period m a.val bound fits := by
   unfold pooledOrbitProbability pooledProgressionProbability
+  dsimp only
   rw [runQPE_orbit_weight c (b+t) (2^b*2^t) m (pow_add 2 b t).symm a nextOut fits,
     div_eq_inv_mul, Finset.mul_sum]
   apply Finset.sum_congr rfl
@@ -899,7 +902,7 @@ theorem shor_lowBits_adjacentFiber_absoluteTie
     let d := (2^t)/((2^t).gcd c.period)
     let D := (2^b)/((2^b).gcd (c.period/((2^t).gcd c.period)))
     let gap (s : ℕ) (sBound : s < 2^b) :=
-      pooledOrbitProbability c b t s sBound a - pooledOrbitProbability c b t s sBound z
+      pooledOrbitProbability c b t (⟨s, sBound⟩, a) - pooledOrbitProbability c b t (⟨s, sBound⟩, z)
     |gap residue bound| ≤ gap 0 (Nat.zero_lt_of_lt bound) ∧
       (|gap residue bound| = gap 0 (Nat.zero_lt_of_lt bound) ↔
         m/d = 0 ∨ residue % D = 0 ∨ m/d = 1 ∧ residue % D = D/2) := by
