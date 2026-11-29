@@ -8,7 +8,7 @@
 
 module
 
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 public import Mathlib.MeasureTheory.Group.Integral
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -481,12 +481,11 @@ theorem exact_mass_with_uniform_quadratic_estimates {n : ℕ} {κ : Type*} [Fini
     exact h.trans_lt herror
   exact ⟨d, hd, hexact, fun t ht => hquad f t ht hf, fun k t ht => hquad (g k) t ht (hg k)⟩
 
-/-- Thermal and packet profile identities suffice for the exact-mass and strict quadratic-ratio
-bounds. The derivative profiles are supplied explicitly, so this statement is an estimate for
-functions on phase space. -/
+/-- Thermal and packet profile identities suffice for the exact-mass and strict derivative
+ratio bounds on phase space. Taking the two coordinate directions gives the gradient energy. -/
 theorem thermal_packet_profile_estimate {k : ℕ} (hk : 0 < k)
     (thermal packet : 𝓢(ℝ × ℝ, ℝ))
-    (thermalDerivative packetDerivative : Fin 2 → 𝓢(ℝ × ℝ, ℝ))
+    (direction : Fin 2 → ℝ × ℝ)
     (N E A s κ : ℝ) (hN : 1 ≤ N) (hE : 0 < E) (hA : 0 < A) (hs : 0 < s)
     (hκ : 0 ≤ κ)
     (hSmall : 1 / s + s * κ / (k : ℝ) ≤ E / 2)
@@ -494,8 +493,8 @@ theorem thermal_packet_profile_estimate {k : ℕ} (hk : 0 < k)
     (hPacketMass : 2 * N - 1 < ∫ x, ‖packet x‖)
     (hThermalSq : (∫ x, (thermal x)^2) = A / s)
     (hPacketSq : (∫ x, (packet x)^2) = A)
-    (hThermalDerivSq : (∑ j, ∫ x, (thermalDerivative j x)^2) = 2 * A / s^2)
-    (hPacketDerivSq : (∑ j, ∫ x, (packetDerivative j x)^2) = 2 * A * κ) :
+    (hThermalDerivSq : (∑ j, ∫ x, (fderiv ℝ thermal x (direction j))^2) = 2 * A / s^2)
+    (hPacketDerivSq : (∑ j, ∫ x, (fderiv ℝ packet x (direction j))^2) = 2 * A * κ) :
     let b : Fin (k + 1) → ℝ := Fin.cons 1 (fun _ => 0)
     let c : Fin (k + 1) → ℝ := Fin.cons (1 / 2) (fun _ => 1 / (2 * (k : ℝ)))
     let mix (p q : 𝓢(ℝ × ℝ, ℝ)) (d t : ℝ) (x : ℝ × ℝ) :=
@@ -503,9 +502,17 @@ theorem thermal_packet_profile_estimate {k : ℕ} (hk : 0 < k)
     ∃ d : ℝ, 0 < d ∧ ∃ t ∈ Icc (0 : ℝ) 1,
       (∫ x, ‖mix thermal packet d t x‖) = N ∧
       0 < (∫ x, (mix thermal packet d t x)^2) ∧
-      (∑ j, ∫ x, (mix (thermalDerivative j) (packetDerivative j) d t x)^2) <
+      (∑ j, ∫ x, (fderiv ℝ (mix thermal packet d t) x (direction j))^2) <
         2 * E * (∫ x, (mix thermal packet d t x)^2) := by
   dsimp only
+  let thermalDerivative (j : Fin 2) : 𝓢(ℝ × ℝ, ℝ) := LineDeriv.lineDerivOp (direction j) thermal
+  let packetDerivative (j : Fin 2) : 𝓢(ℝ × ℝ, ℝ) := LineDeriv.lineDerivOp (direction j) packet
+  have hThermalDerivative (j : Fin 2) (x : ℝ × ℝ) :
+      thermalDerivative j x = fderiv ℝ thermal x (direction j) :=
+    SchwartzMap.lineDerivOp_apply_eq_fderiv (direction j) thermal x
+  have hPacketDerivative (j : Fin 2) (x : ℝ × ℝ) :
+      packetDerivative j x = fderiv ℝ packet x (direction j) :=
+    SchwartzMap.lineDerivOp_apply_eq_fderiv (direction j) packet x
   let b : Fin (k + 1) → ℝ := Fin.cons 1 (fun _ => 0)
   let c : Fin (k + 1) → ℝ := Fin.cons (1 / 2) (fun _ => 1 / (2 * (k : ℝ)))
   let f : Fin (k + 1) → 𝓢(ℝ × ℝ, ℝ) := Fin.cons thermal (fun _ => packet)
@@ -568,7 +575,7 @@ theorem thermal_packet_profile_estimate {k : ℕ} (hk : 0 < k)
     rw [show f = Fin.cons thermal (fun _ => packet) from rfl, hdiag, hThermalSq, hPacketSq]
   have hdiagJ : (∑ j, ∑ i, w i ^ 2 * ∫ x, (g j i x)^2) = J := by
     simp_rw [g, hdiag, Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.mul_sum,
-      hThermalDerivSq, hPacketDerivSq]
+      hThermalDerivative, hPacketDerivative, hThermalDerivSq, hPacketDerivSq]
     rfl
   let B := ∫ x, (mix thermal packet x)^2
   let C := ∑ j, ∫ x, (mix (thermalDerivative j) (packetDerivative j) x)^2
@@ -626,6 +633,28 @@ theorem thermal_packet_profile_estimate {k : ℕ} (hk : 0 < k)
     have hED := mul_le_mul_of_nonneg_left hD hE.le
     have hEF : 0 < E * floor := mul_pos hE hFloor
     nlinarith
-  exact ⟨d, hd, t, ht, hMass, hBpos, hResult⟩
+  have hDerivative (j : Fin 2) (x : ℝ × ℝ) :
+      fderiv ℝ (mix thermal packet) x (direction j) =
+        mix (thermalDerivative j) (packetDerivative j) x := by
+    let a (i : Fin (k + 1)) : ℝ × ℝ := (d * (i.val : ℝ), 0)
+    have hi (i : Fin (k + 1)) :
+        HasFDerivAt (fun y => w i * f i (y - a i))
+          (w i • fderiv ℝ (f i) (x - a i)) x := by
+      have h := ((f i).hasFDerivAt (x - a i)).comp x (hasFDerivAt_sub_const (𝕜 := ℝ) (a i))
+      simpa only [Function.comp_def, ContinuousLinearMap.comp_id] using h.const_mul (w i)
+    have hsum := (HasFDerivAt.fun_sum (u := Finset.univ) fun i _ => hi i).fderiv
+    change fderiv ℝ (fun y => ∑ i, w i * f i (y - a i)) x (direction j) =
+      ∑ i, w i * g j i (x - a i)
+    rw [hsum, sum_apply]
+    simp only [smul_apply, smul_eq_mul]
+    apply Finset.sum_congr rfl
+    intro i _
+    refine Fin.cases ?_ (fun i => ?_) i
+    · simp only [f, g, Fin.cons_zero, hThermalDerivative]
+    · simp only [f, g, Fin.cons_succ, hPacketDerivative]
+  refine ⟨d, hd, t, ht, hMass, hBpos, ?_⟩
+  change (∑ j, ∫ x, (fderiv ℝ (mix thermal packet) x (direction j))^2) < 2 * E * B
+  simp_rw [hDerivative]
+  exact hResult
 
 end D5.S3.Analytic.Measure.SeparatedTranslateNorms
