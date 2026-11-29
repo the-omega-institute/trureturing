@@ -18,6 +18,8 @@ namespace D5.S3.Combinatorics.Partitions.KPlancherelComplement
 
 variable {k : ℕ}
 
+/-- Moving a bead into its preceding vacancy identifies an actual addable
+Young diagram corner of the same integer content. -/
 private theorem corner_of_bead_and_hole (κ : YoungDiagram) {x : ℤ}
     (hb : Occupied κ x) (hh : ¬ Occupied κ (x - 1)) :
     ∃ i j : ℕ, i = κ.colLen j ∧ j = κ.rowLen i ∧ content (i, j) = x := by

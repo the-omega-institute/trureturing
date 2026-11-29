@@ -490,7 +490,4 @@ theorem sameResidue_boundedRow_update (κ τ : YoungDiagram) (hk : 0 < k)
     · let l : Fin (k + 1) := ⟨shortHookCount τ k j, Nat.lt_succ_of_le (lens τ j)⟩
       exact (lt_irrefl _) ((compareLen j l).mpr (Or.inl h))
 
-/-- Moving a bead into its preceding vacancy identifies an actual addable
-Young diagram corner of the same integer content. -/
-
 end D5.S3.Combinatorics.Partitions.KPlancherelComplement
