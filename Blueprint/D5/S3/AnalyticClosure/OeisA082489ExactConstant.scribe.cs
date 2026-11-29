@@ -67,7 +67,9 @@ internal sealed class OeisA082489ExactConstantDocument : IScribeDocumentDefiniti
                         + "Outside that window the first mass bounds the product. The "
                         + "Gaussian lattice sum gives the leading constant, and the "
                         + "growth equation identifies its positive square root branch."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("oeis-a082489-exact-constant"), ResolutionKind.Proved)))));
 
     private static Formula SequenceFormula()
     {
