@@ -18,6 +18,9 @@ from omega_consumer_dag import OMEGA_URL, host_pin_file
 CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}
 SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "Makefile", ".github/scripts/omega_consumer_dag.py",
           "Meta/ci-units.json", "Meta/tools-release.json", ".github/workflows/ci-current.yml",
+          ".github/workflows/ci-omega-worker.yml", ".github/scripts/omega-ci-workers.py",
+          ".github/scripts/test-omega-ci-workers.py", ".github/scripts/compiler-release-coordinator.py",
+          ".github/actions/lean-cache-shards/action.yml", ".github/actions/lean-cache-shards/run.mjs",
           ".github/scripts/omega-consumer.py", ".github/scripts/test-omega-consumer.py",
           ".github/scripts/omega-audit-results.py", ".github/scripts/test-omega-audit-results.py"}
 REG_INPUTS = {"Reg/lakefile.toml", "Reg/lake-manifest.json"}

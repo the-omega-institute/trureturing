@@ -148,9 +148,9 @@ class ConsumerTests(unittest.TestCase):
             scope, _, _ = consumer.discover(path)
             self.assertFalse(scope["verify_release"])
 
-    def test_required_unit_accounts_for_release_gate_on_both_events(self):
+    def test_required_unit_accounts_for_release_and_dag_on_both_events(self):
         contract, _ = load(consumer.ROOT)
-        for changed in sorted(consumer.RELEASE_INPUTS):
+        for changed in sorted(consumer.RELEASE_INPUTS | consumer.SHARED):
             for purpose in ("pull-request", "push"):
                 with self.subTest(path=changed, purpose=purpose):
                     hits = selection(contract, [changed], purpose)["hits"]
