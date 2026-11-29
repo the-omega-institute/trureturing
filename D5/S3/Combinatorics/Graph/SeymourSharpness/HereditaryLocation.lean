@@ -22,11 +22,10 @@ open Omega.Combinatorics.Graph.SeymourSharpness
 
 /-- Every root has an actual bounded walk to a Seymour vertex of the full graph. -/
 theorem hereditary_location {V : Type*} [Finite V] (R : V → V → Prop)
-    (hR : ∀ ⦃x y⦄, R x y → ¬ R y x)
     (hereditary : ∀ S : Set V, S.Nonempty →
       ∃ x : S, Good (fun a b : S => R a.1 b.1) x)
     (v : V) :
     ∃ w : V, ∃ k : ℕ, k ≤ outDegree R v ∧ Walk R k v w ∧ Good R w :=
-  Omega.Combinatorics.Graph.SeymourSharpness.hereditary_location R hR hereditary v
+  Omega.Combinatorics.Graph.SeymourSharpness.hereditary_location R hereditary v
 
 end D5.S3.Combinatorics.Graph.SeymourSharpness

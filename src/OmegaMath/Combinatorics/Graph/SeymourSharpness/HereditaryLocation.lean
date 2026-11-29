@@ -11,7 +11,8 @@ argument in a related context and the related construction in Proposition 4 of
 Espuny Díaz, Girão, Granet and Kronenberg. This is published mathematics.
 
 Assume every nonempty induced subgraph has a Seymour vertex, with both
-neighborhoods computed inside that subgraph. From every root there is an actual
+neighborhoods computed inside that subgraph. No separate orientation hypothesis
+is needed. From every root there is an actual
 walk to a Seymour vertex of the full graph, of length at most the root's original
 outdegree. The finite carrier is arbitrary, including the empty type.
 
@@ -137,7 +138,6 @@ private theorem boundary_decreases [Fintype V] [DecidableEq V] (R : V → V → 
 /-- Sadhukhan–Sen, Theorem 1.3: hereditary induced Seymour existence gives the
 original outdegree radius from every root, in the same actual directed graph. -/
 theorem hereditary_location [Finite V] (R : V → V → Prop)
-    (hR : ∀ ⦃x y⦄, R x y → ¬ R y x)
     (hereditary : ∀ S : Set V, S.Nonempty →
       ∃ x : S, Good (fun a b : S => R a.1 b.1) x)
     (v : V) :
@@ -172,22 +172,19 @@ theorem hereditary_location [Finite V] (R : V → V → Prop)
             exact ⟨k + 1, by omega, walk_snoc hw hxz⟩
         exact ih (outgoingBoundary R (T ∪ P)).card hdec (T ∪ P) (i + 1) rfl
           (hT.mono Finset.subset_union_left) hreach' (by omega)
-  have hinit : outgoingBoundary R {v} = Finset.univ.filter (R v) := by
-    ext z
-    simp only [outgoingBoundary, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.mem_singleton, exists_eq_left]
-    constructor
-    · exact And.right
-    · intro hvz
-      exact ⟨fun he => hR (he ▸ hvz) (he ▸ hvz), hvz⟩
+  have hinit : outgoingBoundary R {v} ⊆ Finset.univ.filter (R v) := by
+    intro z hz
+    obtain ⟨_, y, hy, hyz⟩ := (mem_outgoingBoundary R {v} z).mp hz
+    have hyv : y = v := Finset.mem_singleton.mp hy
+    subst y
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ z, hyz⟩
   apply search (outgoingBoundary R {v}).card {v} 0 rfl (Finset.singleton_nonempty v)
   · intro x hx
     have h := Finset.mem_singleton.mp hx
     subst x
     exact ⟨0, le_rfl, Walk.nil v⟩
-  · rw [hinit]
-    have hc : outDegree R v = (Finset.univ.filter (R v)).card :=
+  · have hc : outDegree R v = (Finset.univ.filter (R v)).card :=
       Nat.subtype_card _ (by simp)
-    omega
+    simpa only [Nat.zero_add, hc] using Finset.card_le_card hinit
 
 end Omega.Combinatorics.Graph.SeymourSharpness
