@@ -9,7 +9,7 @@ internal sealed class PacketPureStateDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/QuantumStates/arnhem2026wignerqcs");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Unbounded absolute Wigner mass for positive trace-one one-mode pure states.",
+        "Rank-one realization and trace of a pure position kernel.",
         H("PacketPureState"),
         Blocks(
             Entry("rankone-trace", "rankOne_trace", "Rank One trace",
@@ -17,9 +17,7 @@ internal sealed class PacketPureStateDocument : IScribeDocumentDefinition
             Entry("memlp-purekernel", "memLp_pureKernel", "Mem Lp pure Kernel",
                 "An L² wavefunction defines a square-integrable pure position kernel.", DescribeRole.Theorem),
             Entry("rankone-positionkernel", "rankOne_positionKernel", "Rank One position Kernel",
-                "The integral operator with the pure position kernel of an L² vector agrees with its rank-one operator.", DescribeRole.Theorem),
-            Entry("pure-state-wigner-mass-unbounded", "pure_state_wigner_mass_unbounded", "Pure state wigner mass unbounded",
-                "For every real target, a positive trace-one rank-one projection has a real Schwartz Wigner function of absolute mass greater than the target, with signed integral one and squared integral 1/(2 pi).", DescribeRole.Theorem))));
+                "The integral operator with the pure position kernel of an L² vector agrees with its rank-one operator.", DescribeRole.Theorem))));
 
     private static DocumentBlock Entry(string id, string declaration, string title, string statement,
         DescribeRole role) =>

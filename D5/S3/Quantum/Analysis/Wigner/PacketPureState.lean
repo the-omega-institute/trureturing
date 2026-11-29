@@ -73,37 +73,4 @@ theorem rankOne_positionKernel {ψ : ℝ → ℂ} {v : Lp ℂ 2 (volume : Measur
   simp only [RCLike.inner_apply]
   ring
 
-/-- Actual positive trace-one rank-one projections on complex position L² have unbounded
-absolute Wigner mass. The displayed square-integrable kernel represents the projection. -/
-theorem pure_state_wigner_mass_unbounded (M : ℝ) :
-    ∃ (m : ℕ) (a : Fin m → ℝ) (r : ℝ)
-      (hK : MemLp (pureKernel (packetSum a r)) 2 volume),
-      let ρ := NullConeGravity.integralKernelOp volume (pureKernel (packetSum a r)) hK
-      0 ≤ ρ ∧ IsStarProjection ρ ∧ (∃ ht : IsTraceClass ρ, trace ρ ht = 1) ∧
-        ∃ W : 𝓢(ℝ × ℝ, ℝ),
-          (∀ z, (W z : ℂ) = wigner (pureKernel (packetSum a r)) z) ∧
-          (∫ z, W z) = 1 ∧ (∫ z, (W z) ^ 2) = 1 / (2 * Real.pi) ∧
-          M < ∫ z, ‖W z‖ := by
-  obtain ⟨m, a, r, hnorm, _, hm⟩ := packet_wigner_mass_unbounded M
-  let v := packetSumVector a r
-  have hv := packetSumVector_ae a r
-  have hψ : MemLp (packetSum a r) 2 volume := (Lp.memLp v).ae_eq hv
-  have hK := memLp_pureKernel hψ
-  refine ⟨m, a, r, hK, ?_⟩
-  dsimp only
-  rw [rankOne_positionKernel hv hK]
-  refine ⟨ContinuousLinearMap.nonneg_iff_isPositive.mpr (isPositive_rankOne_self v),
-    isStarProjection_rankOne_self hnorm, ?_, ?_⟩
-  · obtain ⟨ht, htr⟩ := rankOne_trace v
-    refine ⟨ht, ?_⟩
-    change ‖v‖ = 1 at hnorm
-    simpa [hnorm] using htr
-  · obtain ⟨W, hW⟩ := packet_wigner_schwartz a r
-    refine ⟨W, fun z => ?_, ?_, ?_, ?_⟩
-    · rw [hW]
-      exact wigner_packet_sum_real a r z
-    · simpa only [hW, packet_wigner_integral, hnorm, one_pow]
-    · simpa only [hW, packet_wigner_square_integral, hnorm, one_pow]
-    · simpa only [hW, Real.norm_eq_abs] using hm
-
 end D5.S3.Quantum.Analysis.Wigner

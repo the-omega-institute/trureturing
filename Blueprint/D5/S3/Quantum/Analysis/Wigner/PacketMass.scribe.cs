@@ -18,8 +18,6 @@ internal sealed class PacketMassDocument : IScribeDocumentDefinition
                 "The finite scaled packet sum interpreted as an L² vector.", DescribeRole.Definition),
             Entry("packetsumvector-ae", "packetSumVector_ae", "Packet Sum Vector ae",
                 "The L² vector agrees almost everywhere with the pointwise packet sum.", DescribeRole.Theorem),
-            Entry("packet-wigner-integral", "packet_wigner_integral", "Packet wigner integral",
-                "The signed real Wigner integral equals the squared L² norm of the packet vector.", DescribeRole.Theorem),
             Entry("packet-wigner-square-integral", "packet_wigner_square_integral", "Packet wigner square integral",
                 "The squared real Wigner integral equals the fourth power of the vector norm divided by 2 pi.", DescribeRole.Theorem),
             Entry("packet-wigner-schwartz", "packet_wigner_schwartz", "Packet wigner schwartz",

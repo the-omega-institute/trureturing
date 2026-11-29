@@ -123,37 +123,4 @@ theorem wigner_position_derivative (K : ℝ × ℝ → ℂ) (q p : ℝ) (S : �
       rw [Complex.I_mul_I, mul_neg_one, mul_neg]
     _ = _ := by field_simp
 
-/-- The squared Hilbert–Schmidt norm of the position commutator equals 2π times
-the squared integral of the momentum derivative of the Wigner transform. -/
-theorem position_commutator_trace_sq {w : Set Position} [Countable w]
-    (b : HilbertBasis w ℂ Position) {K : ℝ × ℝ → ℂ}
-    (hQ : MemLp (fun xy : ℝ × ℝ => ((xy.1 - xy.2 : ℝ) : ℂ) * K xy) 2 μ₂)
-    (hsec : ∀ q : ℝ, ∃ S : 𝓢(ℝ, ℂ), ∀ u, S u = K (q - u / 2, q + u / 2))
-    (hW : Integrable (fun z : ℝ × ℝ =>
-      ‖deriv (fun p : ℝ => wigner K (z.1, p)) z.2‖ ^ 2) μ₂) :
-    let Q := fun xy : ℝ × ℝ => ((xy.1 - xy.2 : ℝ) : ℂ) * K xy
-    let C := integralKernelOp μ Q hQ
-    trace (star C * C)
-        (isTraceClass_star_mul_self_of_isHilbertSchmidt (integralKernelOp_hilbertSchmidt μ Q hQ)) =
-      ((2 * Real.pi * ∫ z : ℝ × ℝ, ‖deriv (fun p : ℝ => wigner K (z.1, p)) z.2‖ ^ 2 ∂μ₂ : ℝ) :
-        ℂ) := by
-  let Q (xy : ℝ × ℝ) := ((xy.1 - xy.2 : ℝ) : ℂ) * K xy
-  have hQsec (q : ℝ) : ∃ S : 𝓢(ℝ, ℂ), ∀ u, S u = Q (q - u / 2, q + u / 2) := by
-    obtain ⟨S, hS⟩ := hsec q
-    exact ⟨-relativeCoordinate S, relativeCoordinate_section K q S hS⟩
-  have hnorm (z : ℝ × ℝ) :
-      ‖wigner Q z‖ ^ 2 = ‖deriv (fun p : ℝ => wigner K (z.1, p)) z.2‖ ^ 2 := by
-    obtain ⟨S, hS⟩ := hsec z.1
-    have h := wigner_position_derivative K z.1 z.2 S hS
-    change wigner Q z = _ at h
-    rw [h, norm_mul, Complex.norm_I, one_mul]
-  have hQW : Integrable (fun z => ‖wigner Q z‖ ^ 2) μ₂ := by
-    simpa only [hnorm] using hW
-  have h := wigner_trace_star_mul b hQ hQsec hQW
-  dsimp only at h ⊢
-  have hnorm' (z : ℝ × ℝ) : ‖wigner (fun xy : ℝ × ℝ =>
-      ((xy.1 - xy.2 : ℝ) : ℂ) * K xy) z‖ ^ 2 =
-      ‖deriv (fun p : ℝ => wigner K (z.1, p)) z.2‖ ^ 2 := hnorm z
-  simpa only [hnorm'] using h
-
 end D5.S3.Quantum.Analysis.Wigner

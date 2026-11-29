@@ -454,28 +454,6 @@ private theorem packet_profile_formula {m : ℕ} (a : Fin m → ℝ) (r : ℝ) (
   simp only [Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, Complex.re_sum,
     re_wigner_cross]
 
-private theorem interference_integral (c d : ℝ) :
-    (∫ z, interference c d z) = Real.exp (-d ^ 2 / 4) := by
-  unfold interference
-  rw [Measure.volume_eq_prod ℝ ℝ, integral_prod_mul (fun x => Real.pi⁻¹ * gauss (x - c))
-    (fun p => gauss p * Real.cos (d * p)), integral_const_mul, integral_gauss_cos]
-  have h := integral_add_right_eq_self (μ := volume) gauss (-c)
-  simp only [← sub_eq_add_neg] at h
-  rw [h, gauss_integral]
-  have hg : Real.sqrt Real.pi * Real.sqrt Real.pi = Real.pi := by
-    rw [← sq, Real.sq_sqrt Real.pi_pos.le]
-  rw [mul_assoc, ← mul_assoc (Real.sqrt Real.pi), hg, inv_mul_cancel_left₀ Real.pi_ne_zero]
-
-/-- The signed Wigner mass equals the square of the actual position-space vector norm. -/
-theorem packet_wigner_integral {m : ℕ} (a : Fin m → ℝ) (r : ℝ) :
-    (∫ z, (wigner (pureKernel (packetSum a r)) z).re) = ‖packetSumVector a r‖ ^ 2 := by
-  simp_rw [packet_profile_formula]
-  rw [integral_const_mul, integral_finsetSum _ (fun i _ =>
-    integrable_finsetSum _ fun j _ => interference_integrable _ _), norm_sq_packetSumVector]
-  simp_rw [integral_finsetSum Finset.univ fun j _ => interference_integrable _ _,
-    interference_integral]
-  rfl
-
 private theorem crossWigner_product_integral (a b c d : ℝ) :
     Integrable (fun z => wigner (crossKernel a b) z * wigner (crossKernel c d) z) ∧
     (∫ z, wigner (crossKernel a b) z * wigner (crossKernel c d) z) =

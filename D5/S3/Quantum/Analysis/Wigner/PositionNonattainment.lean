@@ -194,28 +194,6 @@ theorem position_graph_mem_closure (f : H₁)
   rw [← hEq]
   exact closure_mono hg (mem_closure_image hG.continuousAt (hS u))
 
-/-- Any bounded equality of position commutator pairings on Schwartz tests
-extends to all pairs in the first position domain. -/
-theorem position_commutator_extend_from_schwartz {T C : Op}
-    (h : ∀ f g : 𝓢(ℝ, ℂ), ⟪f.toLp 2 μ, C (g.toLp 2 μ)⟫_ℂ =
-      ⟪(positionTest f).toLp 2 μ, T (g.toLp 2 μ)⟫_ℂ -
-      ⟪f.toLp 2 μ, T ((positionTest g).toLp 2 μ)⟫_ℂ)
-    (f g : H₁) (hf : MemLp (fun x : ℝ => (x : ℂ) * f x) 2 μ)
-    (hg : MemLp (fun x : ℝ => (x : ℂ) * g x) 2 μ) :
-    ⟪f, C g⟫_ℂ = ⟪positionMul f hf, T g⟫_ℂ - ⟪f, T (positionMul g hg)⟫_ℂ := by
-  let L (a b : H₁ × H₁) := ⟪a.1, C b.1⟫_ℂ
-  let R (a b : H₁ × H₁) := ⟪a.2, T b.1⟫_ℂ - ⟪a.1, T b.2⟫_ℂ
-  have hL : Continuous (Function.uncurry L) :=
-    (continuous_fst.fst).inner (C.continuous.comp continuous_snd.fst)
-  have hR : Continuous (Function.uncurry R) :=
-    ((continuous_fst.snd).inner (T.continuous.comp continuous_snd.fst)).sub
-      ((continuous_fst.fst).inner (T.continuous.comp continuous_snd.snd))
-  have he : ∀ a ∈ positionGraphCore, ∀ b ∈ positionGraphCore, L a b = R a b := by
-    rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
-    exact h a b
-  exact eqOn_closure₂ he hL hR _ (position_graph_mem_closure f hf) _
-    (position_graph_mem_closure g hg)
-
 private theorem kernel_op_zero_ae {K : ℝ × ℝ → ℂ} (hK : MemLp K 2 μ₂)
     (h : integralKernelOp μ K hK = 0) : K =ᵐ[μ₂] 0 := by
   obtain ⟨w, b, hw⟩ := position_basis

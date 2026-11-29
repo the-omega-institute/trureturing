@@ -9,9 +9,21 @@ internal sealed class ThermalStateDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/QuantumStates/arnhem2026wignerqcs");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Positive trace-one realization of the centered thermal Wigner kernel.",
+        "Centered thermal Wigner profiles and positive trace-one kernel realization.",
         H("ThermalState"),
         Blocks(
+            Entry("thermalkernel", "thermalKernel", "Thermal Kernel",
+                "The centered thermal kernel at (x,y) is exp(-((x+y)/2)²/s-s(x-y)²/4)/sqrt(pi s).", DescribeRole.Definition),
+            Entry("thermalprofile", "thermalProfile", "Thermal Profile",
+                "The real centered Gaussian at (q,p) is exp(-(q²+p²)/s)/(pi s).", DescribeRole.Definition),
+            Entry("thermalkernel-wigner", "thermalKernel_wigner", "Thermal Kernel wigner",
+                "For positive s the Wigner transform of the thermal kernel is its centered Gaussian profile.", DescribeRole.Theorem),
+            Entry("thermalprofile-integrals", "thermalProfile_integrals", "Thermal Profile integrals",
+                "For positive s the profile has signed and absolute mass one and squared integral 1/(2 pi s).", DescribeRole.Theorem),
+            Entry("quadraturedirections", "quadratureDirections", "Quadrature Directions",
+                "The two unit coordinate vectors (1,0) and (0,1) in the real phase plane.", DescribeRole.Definition),
+            Entry("thermalprofile-gradient-integral", "thermalProfile_gradient_integral", "Thermal Profile gradient integral",
+                "For positive s the sum of squared directional-derivative integrals is 1/(pi s²).", DescribeRole.Theorem),
             Entry("thermalfeature", "thermalFeature", "Thermal Feature",
                 "The auxiliary Gaussian feature column at x is the normalized envelope at x multiplied by a packet at center sqrt(s-1/s) x.", DescribeRole.Definition),
             Entry("memlp-thermalfeature", "memLp_thermalFeature", "Mem Lp thermal Feature",

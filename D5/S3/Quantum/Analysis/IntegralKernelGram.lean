@@ -40,16 +40,16 @@ theorem integralKernelOp_basis_sq {w : Set (Lp ℂ 2 μ)} [Countable w]
     summable_norm_sq_apply_of_hilbertBasis w b (integralKernelOp_hilbertSchmidt μ K hK)
   have he : ∀ᵐ x ∂μ,
       (∑' i, ENNReal.ofReal (g i x)) = ENNReal.ofReal (∫ y, ‖K (x, y)‖ ^ 2 ∂μ) := by
-    have hv : ∀ᵐ x ∂μ, ∀ i, v i x = kernelEval μ K (b i) x :=
+    have hv : ∀ᵐ x ∂μ, ∀ i, v i x = KernelSections.kernelEval μ K (b i) x :=
       ae_all_iff.2 fun i => integralKernelOp_ae μ K hK (b i)
-    filter_upwards [hv, kernel_section_memLp μ hK] with x hx hsec
+    filter_upwards [hv, KernelSections.kernel_section_memLp μ hK] with x hx hsec
     let u := hsec.star.toLp (star (fun y => K (x, y)))
     have heq (i : w) : g i x = ‖⟪b i, u⟫_ℂ‖ ^ 2 := by
       change ‖v i x‖ ^ 2 = _
-      rw [hx, kernelEval, ← section_inner μ hsec, norm_inner_symm]
+      rw [hx, KernelSections.kernelEval, ← KernelSections.section_inner μ hsec, norm_inner_symm]
     have hp : HasSum (fun i => g i x) (∫ y, ‖K (x, y)‖ ^ 2 ∂μ) := by
       simp_rw [heq]
-      rw [← section_norm μ hsec]
+      rw [← KernelSections.section_norm μ hsec]
       exact hasSum_norm_sq_inner_basis b u
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ => sq_nonneg _) hp.summable, hp.tsum_eq]
   have hleft : 0 ≤ ∑' i, ‖v i‖ ^ 2 := tsum_nonneg fun _ => sq_nonneg _
@@ -60,15 +60,15 @@ theorem integralKernelOp_basis_sq {w : Set (Lp ℂ 2 μ)} [Countable w]
       rw [ENNReal.ofReal_tsum_of_nonneg (fun _ => sq_nonneg _) hsum]
       congr 1
       funext i
-      rw [lp_norm_sq_integral μ (v i), ofReal_integral_eq_lintegral_ofReal (hg i)
+      rw [KernelSections.lp_norm_sq_integral μ (v i), ofReal_integral_eq_lintegral_ofReal (hg i)
         (Eventually.of_forall fun _ => sq_nonneg _)]
     _ = ∫⁻ x, ∑' i, ENNReal.ofReal (g i x) ∂μ :=
       (lintegral_tsum fun i => (hg i).aemeasurable.ennreal_ofReal).symm
     _ = ∫⁻ x, ENNReal.ofReal (∫ y, ‖K (x, y)‖ ^ 2 ∂μ) ∂μ := lintegral_congr_ae he
     _ = _ := by
-      rw [← ofReal_integral_eq_lintegral_ofReal (kernel_mass_integrable μ hK)
+      rw [← ofReal_integral_eq_lintegral_ofReal (KernelSections.kernel_mass_integrable μ hK)
         (Eventually.of_forall fun _ => integral_nonneg fun _ => sq_nonneg _),
-        ← integral_prod _ (kernel_sq_integrable μ hK)]
+        ← integral_prod _ (KernelSections.kernel_sq_integrable μ hK)]
 
 /-- The trace of the positive square is the full squared kernel integral. -/
 theorem integralKernelOp_trace_star_mul {w : Set (Lp ℂ 2 μ)} [Countable w]
@@ -100,12 +100,12 @@ theorem integralKernelOp_gram (K : X × X → ℂ) (hK : MemLp K 2 (μ.prod μ))
   ext1 f
   apply Lp.ext
   filter_upwards [integralKernelOp_ae μ _ hG f,
-    integralKernelOp_ae μ _ (memLp_conj_swap μ hK) (integralKernelOp μ K hK f),
-    kernel_section_memLp μ (memLp_conj_swap μ hK)] with x hx hy hsec
+    integralKernelOp_ae μ _ (KernelSections.memLp_conj_swap μ hK) (integralKernelOp μ K hK f),
+    KernelSections.kernel_section_memLp μ (KernelSections.memLp_conj_swap μ hK)] with x hx hy hsec
   rw [hx, ContinuousLinearMap.comp_apply, hy]
   have ha : Integrable (Function.uncurry fun a y =>
       conj (K (a, x)) * (K (a, y) * f y)) (μ.prod μ) := by
-    have hsep := memLp_separated μ (hsec.star.toLp _) f
+    have hsep := KernelSections.memLp_separated μ (hsec.star.toLp _) f
     apply (hK.integrable_mul hsep).congr
     have hh : ∀ᵐ p : X × X ∂μ.prod μ, (hsec.star.toLp _) p.1 = K (p.1, x) :=
       (quasiMeasurePreserving_fst (ν := μ)).ae (by

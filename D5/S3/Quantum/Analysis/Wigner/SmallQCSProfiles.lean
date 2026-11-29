@@ -7,7 +7,7 @@
    digest: Exact phase-space mass and vanishing gradient ratio for Gaussian and packet mixtures. -/
 
 import D5.S3.Quantum.Analysis.Wigner.PacketPureState
-import D5.S3.Quantum.Analysis.Wigner.ThermalGaussian
+import D5.S3.Quantum.Analysis.Wigner.ThermalState
 import OmegaBuild.Commands
 
 /-! # Exact mass in the Gaussian and packet mixture -/
