@@ -21,5 +21,6 @@ Let X and R be positive semidefinite complex matrices on any finite bipartite in
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Divergence/ConditionalPencil/PetzIntegratedConditionalPencil.partialTraceRight_loss_div_sq_eq_integral`
+- Dependency: [D5/S3/Quantum/Decoherence/ExactQubitBathErasure](../../Decoherence/ExactQubitBathErasure.md)
 - Dependency: [D5/S3/Quantum/Divergence/ConditionalPencil/PetzFilledPencilTail](PetzFilledPencilTail.md)
 - Dependency: [D5/S3/Quantum/Divergence/ForwardHockeyStickIntegral/Supported](../ForwardHockeyStickIntegral/Supported.md)
