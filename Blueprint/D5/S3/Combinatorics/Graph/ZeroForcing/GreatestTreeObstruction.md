@@ -44,5 +44,3 @@ A tree with exactly one branching vertex is a spider. By Brimkov's spider formul
 - Truth anchor: `D5/S3/Combinatorics/Graph/ZeroForcing/GreatestTreeObstruction.result`
 - Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/ConnectedForcingCrossingRefutation](ConnectedForcingCrossingRefutation.md)
 - Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/SpiderAndDoubleCenter](SpiderAndDoubleCenter.md)
-- Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/SpiderConnectedForcing](SpiderConnectedForcing.md)
-- Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/TreeBranchCore](TreeBranchCore.md)
