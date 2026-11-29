@@ -309,12 +309,6 @@ theorem result : ¬ claim := by
     faithful_infinite_image_vanishing
   exact hi ((h ActingGroup hfg PhaseSpace action).mp hs)
 
-#check claim
-#check result
-#print axioms two_point_transfer
-#print axioms faithful_infinite_image_vanishing
-#print axioms result
-
 end
 
 end D5.S1.Dynamics.OrbitClosure.CountableCocycleRefutation
