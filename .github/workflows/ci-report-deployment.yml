@@ -17,6 +17,7 @@ jobs:
       github.ref == 'refs/heads/dev' && github.ref_protected &&
       (github.event_name == 'schedule' ||
        (github.event.workflow_run.path == '.github/workflows/report-release-publish.yml' &&
+        !startsWith(github.event.workflow_run.display_title, 'Report worker ') &&
         github.event.workflow_run.head_repository.full_name == github.repository))
     concurrency:
       group: report-deployment-observer

@@ -173,6 +173,29 @@ class DeploymentTests(unittest.TestCase):
                 self.assertTrue(observer.count_members(source, mathlib, dict(keys, **{name: "3"*64}), seen, [row]))
                 self.assertEqual(seen, set())
 
+    def test_cache_sample_deduplicates_current_inputs_and_resumes_older_pages(self):
+        keys = {"D5.A": "1"*64, "D5.B": "2"*64}
+        def entry(key, time):
+            return dict(ref="refs/heads/dev", version=observer.CACHE_VERSION, created_at=time,
+                        key=observer.CACHE_PREFIX + key + "-" + "a"*64 + "-40-" + "b"*40)
+        a = entry(keys["D5.A"], "2026-11-29T20:00:00Z")
+        b = entry(keys["D5.B"], "2026-11-29T19:00:00Z")
+        pages = []
+        def get(path):
+            p = int(path.rsplit("=", 1)[1])
+            pages.append(p)
+            # An entry from a different scope or version cannot advance the array.
+            rows = [a, dict(b, ref="refs/pull/1/merge"), dict(b, version="old"),
+                    entry("3"*64, "2026-11-29T21:00:00Z")] * 25
+            return {"actions_caches": rows if p < 7 else [b]}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, REPORT_OBSERVER_CACHE=tmp), \
+                patch.object(observer, "api", side_effect=get):
+            self.assertEqual(observer.observed_module_cache("a"*40, keys), (1, [a["created_at"], "D5.A"]))
+            self.assertEqual(pages, [1, 2, 3, 4, 5, 6])
+            pages.clear()
+            self.assertEqual(observer.observed_module_cache("a"*40, keys), (2, [a["created_at"], "D5.A"]))
+            self.assertEqual(pages, [1, 7])
+
     def test_changed_progress_is_persisted_once_and_completion_wins_over_an_inflight_sample(self):
         snapshot = ("current/progress abcdef0 | 2/3 groups", "https://github.com/example/releases/tag/v1")
         with patch.object(observer, "progress_snapshot", return_value=snapshot):
