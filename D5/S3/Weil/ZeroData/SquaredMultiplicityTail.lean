@@ -12,8 +12,6 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import OmegaBuild.Commands
 
-compile_only_with_mathlib
-
 /-!
 # Squared analytic multiplicities
 
@@ -29,13 +27,15 @@ potential argument is supplied here. No optimality or literature priority
 is claimed for the resulting constant.
 -/
 
+compile_only_with_mathlib
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 noncomputable section
 namespace D5.S3.Weil.ZeroData.SquaredMultiplicityTail
 
-open scoped BigOperators ComplexConjugate
+open scoped BigOperators ComplexConjugate ENNReal
 open D5.S3.Weil.ZeroSum
 open D5.S3.Weil.ZetaBridge.ZeroDataNonemptyIffInfinite
 open D5.S3.Weil.ZeroData.ExplicitLargeHeightZeroCount
@@ -62,7 +62,7 @@ private theorem potential_step (x : ℝ) (hx : 0 < x) :
     kernel (x+1) + potential (x+1) ≤ potential x := by
   let L := Real.log (x+3)
   let M := L + 1/(x+3)
-  have hL : 0 ≤ L := Real.log_nonneg (by dsimp; linarith)
+  have hL : 0 ≤ L := Real.log_nonneg (by linarith)
   have hM : 0 ≤ M := by dsimp [M]; positivity
   have hlog : Real.log (x+4) ≤ M := by
     have h := Real.log_le_sub_one_of_pos
@@ -99,6 +99,7 @@ private theorem potential_step (x : ℝ) (hx : 0 < x) :
 
 private theorem kernel_sum_bound (K : ℝ) (hK : 0 < K) (N : ℕ) :
     ∑ j ∈ Finset.range N, kernel (K+j) ≤ kernel K + potential K := by
+  have hlogK : 0 ≤ Real.log (K+3) := Real.log_nonneg (by linarith)
   have ht (n : ℕ) :
       (∑ j ∈ Finset.range n, kernel (K+(j:ℝ)+1)) + potential (K+n) ≤ potential K := by
     induction n with
@@ -115,14 +116,16 @@ private theorem kernel_sum_bound (K : ℝ) (hK : 0 < K) (N : ℕ) :
   | succ n =>
     rw [Finset.sum_range_succ']
     have hs := ht n
+    have hlog : 0 ≤ Real.log (K+n+3) :=
+      Real.log_nonneg (by have := Nat.cast_nonneg (α := ℝ) n; linarith)
     have hp : 0 ≤ potential (K+n) := by unfold potential; positivity
     simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_zero, ← add_assoc]
     linarith
 
 private theorem right_half_mass (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
     (hu : 4 ≤ u)
-    (hs : ∀ k ∈ s, u < (Z.zero k).im ∧ (Z.zero k).im ≤ u+1 ∧
-      1/2 ≤ (Z.zero k).re) :
+    (hs : ∀ k ∈ s, u < (Z.zero k).im ∧ (Z.zero k).im ≤ u + 1 ∧
+      1 / 2 ≤ (Z.zero k).re) :
     ∑ k ∈ s, (Z.multiplicity k : ℝ) ≤ 64*Real.log (u+3) := by
   classical
   let W := zetaZeroConfig.window u (u+1) ∩ {ρ : ℂ | 1/2 ≤ ρ.re}
@@ -155,8 +158,8 @@ private theorem right_half_mass (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
 
 private theorem right_half_square (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
     (hu : 4 ≤ u)
-    (hs : ∀ k ∈ s, u < (Z.zero k).im ∧ (Z.zero k).im ≤ u+1 ∧
-      1/2 ≤ (Z.zero k).re) :
+    (hs : ∀ k ∈ s, u < (Z.zero k).im ∧ (Z.zero k).im ≤ u + 1 ∧
+      1 / 2 ≤ (Z.zero k).re) :
     ∑ k ∈ s, (Z.multiplicity k : ℝ)^2 ≤ (64*Real.log (u+3))^2 := by
   have h := right_half_mass Z s u hu hs
   exact (Finset.sum_sq_le_sq_sum_of_nonneg (fun k _ => Nat.cast_nonneg _)).trans
@@ -164,7 +167,7 @@ private theorem right_half_square (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
       (by apply mul_nonneg (by norm_num); apply Real.log_nonneg; linarith)).mpr h)
 
 private theorem positive_cell_square (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
-    (hu : 4 ≤ u) (hs : ∀ k ∈ s, u < (Z.zero k).im ∧ (Z.zero k).im ≤ u+1) :
+    (hu : 4 ≤ u) (hs : ∀ k ∈ s, u < (Z.zero k).im ∧ (Z.zero k).im ≤ u + 1) :
     ∑ k ∈ s, (Z.multiplicity k : ℝ)^2 ≤ 2*(64*Real.log (u+3))^2 := by
   classical
   let A := s.filter (fun k => 1/2 ≤ (Z.zero k).re)
@@ -191,7 +194,7 @@ private theorem positive_cell_square (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
   linarith
 
 private theorem absolute_cell_square (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
-    (hu : 4 ≤ u) (hs : ∀ k ∈ s, u < |(Z.zero k).im| ∧ |(Z.zero k).im| ≤ u+1) :
+    (hu : 4 ≤ u) (hs : ∀ k ∈ s, u < |(Z.zero k).im| ∧ |(Z.zero k).im| ≤ u + 1) :
     ∑ k ∈ s, (Z.multiplicity k : ℝ)^2 ≤ 4*(64*Real.log (u+3))^2 := by
   classical
   let A := s.filter (fun k => 0 ≤ (Z.zero k).im)
@@ -214,7 +217,7 @@ private theorem absolute_cell_square (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
   linarith
 
 private theorem absolute_cell_bound (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
-    (hu : 4 ≤ u) (hs : ∀ k ∈ s, u < |(Z.zero k).im| ∧ |(Z.zero k).im| ≤ u+1) :
+    (hu : 4 ≤ u) (hs : ∀ k ∈ s, u < |(Z.zero k).im| ∧ |(Z.zero k).im| ≤ u + 1) :
     ∑ k ∈ s, squareTerm Z k ≤ 16384*kernel u := by
   have hu0 : 0 < u := by linarith
   have hd (k : ℕ) (hk : k ∈ s) : u^2 ≤ Complex.normSq (Z.zero k) := by
@@ -254,7 +257,7 @@ private theorem bounded_tail_sum (Z : ZeroData) (K : ℝ) (hK : 4 ≤ K) (N : �
       intro k hk
       have hk' := Finset.mem_filter.mp hk
       exact ⟨(hs k hk'.1).1, hk'.2⟩)
-    have hb := absolute_cell_bound Z B (K+n) (by nlinarith [Nat.cast_nonneg (R := ℝ) n]) (by
+    have hb := absolute_cell_bound Z B (K+n) (by nlinarith [Nat.cast_nonneg (α := ℝ) n]) (by
       intro k hk
       have hk' := Finset.mem_filter.mp hk
       refine ⟨lt_of_not_ge hk'.2, ?_⟩
@@ -284,7 +287,12 @@ theorem actual_squared_multiplicity_tail (Z : ZeroData) (K : ℝ) (hK : 4 ≤ K)
     squareTail Z K ≤ ENNReal.ofReal (tailBound K) := by
   classical
   let f : ℕ → ℝ := fun k => if K < |(Z.zero k).im| then squareTerm Z k else 0
-  have hn : 0 ≤ f := by intro k; dsimp [f, squareTerm]; split_ifs <;> positivity
+  have hn : 0 ≤ f := by
+    intro k
+    dsimp [f]
+    split_ifs
+    · exact div_nonneg (sq_nonneg _) (Complex.normSq_nonneg _)
+    · exact le_rfl
   have hb (s : Finset ℕ) : ∑ k ∈ s, f k ≤ tailBound K := by
     rw [show (∑ k ∈ s, f k) =
       ∑ k ∈ s.filter (fun k => K < |(Z.zero k).im|), squareTerm Z k by

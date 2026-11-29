@@ -9,6 +9,8 @@ set_option relaxedAutoImplicit false
 noncomputable section
 namespace Reg.D5.S3.Weil.ZeroData.SquaredMultiplicityTail
 
+open scoped ENNReal
+
 open _root_.D5.S3.Weil.ZeroSum
 open _root_.D5.S3.Weil.ZeroData.SquaredMultiplicityTail
 open _root_.D5.S3.Weil.ZeroData.UnconditionalCanonicalZeroData
