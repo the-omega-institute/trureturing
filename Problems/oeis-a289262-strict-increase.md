@@ -2,7 +2,7 @@
 slug: oeis-a289262-strict-increase
 bibkey: kimberling2017a289262
 doi: null
-url: https://oeis.org/A289262
+url: https://github.com/oeis/oeisdata/blob/1adc65f9f1fda16f4c380b63a2d49e283518ee11/seq/A289/A289262.seq
 triage: theorem
 motivation_gids:
   - D5/S1/Recurrence/Algebraic/FloorSeries/KimberlingA289262StrictIncrease.result
