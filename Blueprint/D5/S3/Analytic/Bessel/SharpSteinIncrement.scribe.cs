@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Bessel;
 internal sealed class SharpSteinIncrementDocument : IScribeDocumentDefinition
 {
     private static LibraryNoteRef Source =>
-        LibraryNoteRef.Create("D5/L/Analytic/desalvo2026besselapproximation");
+        LibraryNoteRef.Create("D5/L/Asymptotics/desalvo2026besselapproximation");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The sharp Bessel increment factor is attained at the first positive index.",
