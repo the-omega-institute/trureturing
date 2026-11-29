@@ -19,6 +19,7 @@ strata_touched:
   - D5/S3/QuadraticForms/EvolutionAlgebras/TensorProductHeredityRefutation
   - D5/S3/QuadraticForms/EvolutionAlgebras/DerivationRadicalQuotient
   - D5/S3/QuadraticForms/EvolutionAlgebras/CharTwoOddExtension
+  - D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldDistributionRefutation
   - D5/S3/QuadraticForms/EvolutionAlgebras/MaximalIdealReductionRefutation
 license: citation-only
 triage: anchor
@@ -44,6 +45,9 @@ sharp maximum, attainment or an exclusive extremizer classification.
   Question 33 for the point-group sequence onto the permutation image and
   Question 42 for evolution-envelope existence, attainment, uniqueness and
   infinite-dimensional extension.
+- Conjecture 2, §2.3, printed p. 27, finite-field distribution clause before
+  the semicolon. Remark 23, printed p. 19, specifies uniform sampling of
+  invertible structure matrices.
 
 The group-scheme sequence in equation (2) has no terminal surjectivity claim
 onto the full graph automorphism group. The formal model uses the actual image

@@ -79,8 +79,11 @@ internal sealed class FiniteFieldDistributionRefutationDocument : IScribeDocumen
                     Paragraph(Text("At dimension three and count two, the uniform matrix mass is zero at every positive power of two. "
                         + "A five-cycle in the seven-letter permutation space has exactly two fixed letters, so the target mass is positive. "
                         + "Half that mass is a positive tolerance violated at an order exceeding each proposed threshold.")),
-                    Paragraph(Text("The refutation concerns the first finite-field consequence on page 27. The generic rational Galois-group "
-                        + "assertion and the separately printed zero-count formula have distinct proof obligations."))),
-                DescribeRole.Theorem)
+                    Paragraph(Text("The refutation concerns the fixed-dimension distribution over all sufficiently large prime powers. "
+                        + "The generic rational Galois-group assertion, prime-only and odd-characteristic limits, "
+                        + "and the separately printed zero-count formula have distinct proof obligations."))),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kmv-conjecture-2-finite-field-distribution"), ResolutionKind.Refuted))
         )));
 }
