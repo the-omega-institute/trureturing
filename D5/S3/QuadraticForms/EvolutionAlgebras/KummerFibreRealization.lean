@@ -49,38 +49,42 @@ variable (D : Data K Q m) (φ : K →+* S)
 
 /-- At exponent zero every unit is permitted, so the existing weighted
 subdivision applies to the unit cocycle without any power constraint. -/
-private def unitCocycle : WeightedPairedCocycleRealization.Cocycle K Q 1 where
-  value q r := ⟨D.c q r, by simp [mem_rootsOfUnity]⟩
+private def Data.unitCocycle : WeightedPairedCocycleRealization.Cocycle K Q 1 where
+  value q r := ⟨D.c q r, by simp⟩
   one_left q := Subtype.ext (D.one_left q)
   one_right q := Subtype.ext (D.one_right q)
   law q r x := Subtype.ext (D.law q r x)
 
 /-- Zero outside the subdivision, one on ordinary arrows and the cocycle
 value on each terminal arrow. -/
-abbrev weight (v u : Vertex code) : K :=
+abbrev Data.weight (v u : Vertex code) : K :=
   WeightedPairedCocycleRealization.weight D.unitCocycle v u
 
 /-- Both tagged products at a vertex use the inverse of the unit of its origin. -/
-def rowUnit (v : Vertex code) : Kˣ := (D.s (source v))⁻¹
+def Data.rowUnit (v : Vertex code) : Kˣ := (D.s (source v))⁻¹
 
 local notation "V" => Vertex code
 local notation "E" => adj (code := code)
 
 /-- The Kummer fibre in units. In positive exponent a ring element satisfying
 the same equation is automatically a unit. -/
-abbrev Fibre (q : Q) := {z : Sˣ // z ^ (m - 1) = Units.map φ (D.s q)}
+abbrev Data.Fibre (q : Q) := {z : Sˣ // z ^ (m - 1) = Units.map φ (D.s q)}
 
 private theorem source_translate (q : Q) (v : V) :
     source (translateVertex q v) = q * source v := by
   cases v <;> rfl
 
 private theorem cocycle_weight (q : Q) (v u : V) :
-    φ (D.weight v u) * (Units.map φ (D.c q (source u)) : S) =
-      (Units.map φ (D.c q (source v)) : S) *
+    φ (D.weight v u) * (Units.map φ (D.c q (source u))).val =
+      (Units.map φ (D.c q (source v))).val *
         φ (D.weight (translateVertex q v) (translateVertex q u)) := by
-  simpa only [map_mul] using congrArg φ
-    (WeightedPairedCocycleRealization.normalizedParameters D.unitCocycle q
+  have h := (WeightedPairedCocycleRealization.normalizedParameters D.unitCocycle q
       |>.weight_mul_phase v u)
+  change D.weight v u * (D.c q (source u)).val =
+    (D.c q (source v)).val * D.weight (translateVertex q v) (translateVertex q u) at h
+  change φ (D.weight v u) * φ (D.c q (source u)).val =
+    φ (D.c q (source v)).val * φ (D.weight (translateVertex q v) (translateVertex q u))
+  simpa only [map_mul] using congrArg φ h
 
 /-- The explicit phases satisfy the row power and all weighted edge equations. -/
 def liftParameters (q : Q) (z : D.Fibre φ q) :
@@ -91,10 +95,10 @@ def liftParameters (q : Q) (z : D.Fibre φ q) :
   phase_pow v := by
     change (z.val * Units.map φ (D.c q (source v))) ^ (m - 1) =
       Units.map φ (D.rowUnit v) / Units.map φ (D.rowUnit (translateVertex q v))
-    rw [mul_pow, z.property, ← map_pow, D.power, rowUnit, rowUnit, source_translate,
-      ← map_div, ← map_mul, ← map_div]
+    rw [mul_pow, z.property, ← map_pow, D.power, Data.rowUnit, Data.rowUnit, source_translate,
+      ← map_div, ← map_mul]
     congr 1
-    group
+    simp [div_eq_mul_inv, mul_comm, mul_assoc]
   weight_mul_phase v u := by
     change φ (D.weight v u) * (z.val.val * (Units.map φ (D.c q (source u))).val) =
       (z.val.val * (Units.map φ (D.c q (source v))).val) *
@@ -105,6 +109,7 @@ def liftParameters (q : Q) (z : D.Fibre φ q) :
 variable [Finite Q]
 
 local instance : Fintype V := Fintype.ofFinite V
+local instance : DecidableEq V := Classical.decEq V
 
 /-- The scaled product over a coefficient ring, with all constants transported
 from the base ring. -/
@@ -121,14 +126,19 @@ def lift (hm : 2 ≤ m) (q : Q) (z : D.Fibre φ q) :
 def mulFibre {q r : Q} (z : D.Fibre φ q) (y : D.Fibre φ r) : D.Fibre φ (q * r) :=
   ⟨z.val * y.val * Units.map φ (D.c q r), by
     rw [mul_pow, mul_pow, z.property, y.property, ← map_pow, D.power, ← map_mul,
-      ← map_mul, mul_div_cancel_left]⟩
+      ← map_mul]
+    congr 1
+    simp [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]⟩
 
+omit [Finite Q] in
 private theorem paired_translate_mul (q r : Q) (i : V ⊕ V) :
     pairedPerm (leftTranslation (q * r)).val i =
       pairedPerm (leftTranslation q).val (pairedPerm (leftTranslation r).val i) := by
+  have h (v : V) : translateVertex (q * r) v = translateVertex q (translateVertex r v) := by
+    cases v <;> simp [translateVertex, mul_assoc]
   cases i with
-  | inl v => cases v <;> simp [pairedPerm, leftTranslation, translateVertex, mul_assoc]
-  | inr v => cases v <;> simp [pairedPerm, leftTranslation, translateVertex, mul_assoc]
+  | inl v => exact congrArg Sum.inl (h v)
+  | inr v => exact congrArg Sum.inr (h v)
 
 /-- Composition of the actual lifts is the central Kummer multiplication. -/
 theorem lift_mul (hm : 2 ≤ m) {q r : Q} (z : D.Fibre φ q) (y : D.Fibre φ r) :
@@ -156,8 +166,12 @@ theorem lift_mul (hm : 2 ≤ m) {q r : Q} (z : D.Fibre φ q) (y : D.Fibre φ r) 
     rw [source_translate, mul_assoc (z.val * y.val), ← map_mul, D.law, map_mul]
     ac_rfl
   cases i with
-  | inl v => exact (mul_assoc _ _ _).symm.trans (congrArg (fun a : Sˣ => a.val * x (.inl v)) (hphase v))
-  | inr v => exact (mul_assoc _ _ _).symm.trans (congrArg (fun a : Sˣ => a.val * x (.inr v)) (hphase v))
+  | inl v =>
+    exact (mul_assoc _ _ _).symm.trans
+      (congrArg (fun a : Sˣ => a.val * x (.inl v)) (hphase v))
+  | inr v =>
+    exact (mul_assoc _ _ _).symm.trans
+      (congrArg (fun a : Sˣ => a.val * x (.inr v)) (hphase v))
 
 /-- Transport a Kummer coordinate by a ring map, including maps into the zero ring. -/
 def mapFibre (f : S →+* T) {q : Q} (z : D.Fibre φ q) : D.Fibre (f.comp φ) q :=
@@ -169,15 +183,24 @@ theorem lift_natural (hm : 2 ≤ m) (f : S →+* T) {q : Q} (z : D.Fibre φ q)
     f ((lift D φ hm q z).val x j) =
       (lift D (f.comp φ) hm q (mapFibre D φ f z)).val (f ∘ x) j := by
   obtain ⟨i, rfl⟩ := (pairedPerm (leftTranslation q).val).surjective j
-  change f (actionLinear (liftParameters D φ q z) x (pairedPerm (leftTranslation q).val i)) =
-    actionLinear (liftParameters D (f.comp φ) q (mapFibre D φ f z)) (f ∘ x)
-      (pairedPerm (leftTranslation q).val i)
+  let t := liftParameters (code := code) D φ q z
+  let t' := liftParameters (code := code) D (f.comp φ) q (mapFibre D φ f z)
+  change f (actionLinear t x (pairedPerm t.perm.val i)) =
+    actionLinear t' (f ∘ x) (pairedPerm t'.perm.val i)
   rw [actionLinear_apply, actionLinear_apply]
-  cases i <;> simp only [liftParameters, mapFibre, Sum.elim_inl, Sum.elim_inr,
-    Units.val_mul, map_mul, Units.coe_map, RingHom.comp_apply, comp_apply]
+  cases i with
+  | inl v =>
+    change f ((z.val.val * φ (D.c q (source v)).val) * x (.inl v)) = _
+    simp only [t', liftParameters, mapFibre, map_mul, RingHom.comp_apply, comp_apply]
+    rfl
+  | inr v =>
+    change f ((z.val.val * φ (D.c q (source v)).val) * x (.inr v)) = _
+    simp only [t', liftParameters, mapFibre, map_mul, RingHom.comp_apply, comp_apply]
+    rfl
 
 private def taggedRoot : V ⊕ V := .inl (.core 1)
 
+omit [Finite Q] in
 private theorem row_injective (hcode : Injective code) :
     Injective (fun q : Q => rowPerm E (leftTranslation q)) := by
   intro q r h
@@ -190,12 +213,23 @@ private theorem row_injective (hcode : Injective code) :
 private theorem lift_root (hm : 2 ≤ m) {q : Q} (z : D.Fibre φ q) :
     (lift D φ hm q z).val (fun _ => 1) (pairedPerm (leftTranslation (code := code) q).val
       taggedRoot) = z.val.val := by
-  change actionLinear (liftParameters D φ q z) (fun _ => 1)
-    (pairedPerm (leftTranslation q).val taggedRoot) = _
+  let t := liftParameters (code := code) D φ q z
+  change actionLinear t (fun _ => 1) (pairedPerm t.perm.val taggedRoot) = _
   rw [actionLinear_apply]
   change (z.val * Units.map φ (D.c q 1)).val * 1 = _
   rw [D.one_right, map_one, mul_one, mul_one]
 
+omit [Finite Q] in
+private theorem parameters_ext {w : V → V → S} {d : V → Sˣ}
+    {t u : Parameters E w d m} (hp : t.perm = u.perm) (ha : t.phase = u.phase) : t = u := by
+  cases t
+  cases u
+  cases hp
+  cases ha
+  rfl
+
+set_option maxHeartbeats 600000 in
+-- The uniqueness proof elaborates over the dependent corner ring.
 /-- Every nonzero permutation corner has a unique quotient label and a unique
 Kummer coordinate. The recovered phase at each vertex is that coordinate times
 the cocycle at its origin, on both tags. -/
@@ -228,7 +262,7 @@ theorem classify_fibre (hm : 2 ≤ m) (hcode : Injective code)
   let liftPar := liftParameters (code := code) D ψ q z
   -- Use exponent zero for the comparison: every unit is then a phase.
   let asUnitPhase (u : Cˣ) : rootsOfUnity (1 - 1) C :=
-    ⟨u, by simp [mem_rootsOfUnity]⟩
+    ⟨u, by simp⟩
   let forgetPow (u : Parameters E (fun v w => ψ (D.weight v w))
       (fun v => Units.map ψ (D.rowUnit v)) m) :
       WeightedPairedDigraphEvolutionAlgebra.Parameters E (fun v w => ψ (D.weight v w)) 1 :=
@@ -247,25 +281,25 @@ theorem classify_fibre (hm : 2 ≤ m) (hcode : Injective code)
     exact mul_right_cancel (one_mul z.val |>.trans he) |>.symm
   have heq : t = liftPar := by
     have hph : t.phase = liftPar.phase := funext fun v => by rw [hphase, hzeta, one_mul]
-    have hp' : t.perm = liftPar.perm := hq.symm
-    cases t
-    cases liftPar
-    simp_all
+    exact parameters_ext hq.symm hph
   have haction (x : Coordinates S V) (i : V ⊕ V) :
       π (a.val x i) = (lift D ψ hm q z).val (π ∘ x) i := by
     obtain ⟨j, rfl⟩ := (pairedPerm t.perm.val).surjective i
     exact (ha x j).trans (congrArg (fun s => actionLinear s (π ∘ x)
       (pairedPerm t.perm.val j)) heq)
   refine ⟨⟨q, z⟩, ⟨hrow, haction⟩, ?_⟩
+  change ∀ b : Σ r, D.Fibre ψ r, _ → b = ⟨q, z⟩
   rintro ⟨r, y⟩ ⟨hr, hy⟩
   have hqr := row_injective hcode (hr.symm.trans hrow)
   dsimp at hqr
   subst r
-  have hyz := (lift_root D ψ hm (code := code) (z := y)).symm.trans
-    ((hy (fun _ => 1) _).symm.trans (haction (fun _ => 1) _))
+  let j := pairedPerm (leftTranslation (code := code) q).val taggedRoot
+  have hyz : (lift D ψ hm q y).val (π ∘ (fun _ => 1)) j =
+      (lift D ψ hm q z).val (π ∘ (fun _ => 1)) j :=
+    (hy (fun _ => 1) j).symm.trans (haction (fun _ => 1) j)
   have hone : π ∘ (fun _ : V ⊕ V => (1 : S)) = fun _ => (1 : C) :=
     funext fun _ => map_one π
-  rw [hone, lift_root] at hyz
+  rw [hone, show j = _ from rfl, lift_root D ψ hm y, lift_root D ψ hm z] at hyz
   have : y = z := Subtype.ext (Units.ext hyz)
   subst y
   rfl
