@@ -72,23 +72,23 @@ theorem rejected_law : ¬ arena.Law rejected := by
 
 abbrev edgeGraph : Inputs := ⟨2, fun x y => x = 0 ∧ y = 1⟩
 
-private theorem sink_good : Good edgeGraph.R 1 := by
-  haveI : IsEmpty {y : Fin 2 // edgeGraph.R 1 y} :=
+private theorem sink_good : Good edgeGraph.2 1 := by
+  haveI : IsEmpty {y : Fin 2 // edgeGraph.2 1 y} :=
     ⟨fun y => by have := y.2.1; simp at this⟩
-  change Nat.card {y : Fin 2 // edgeGraph.R 1 y} ≤ _
+  change Nat.card {y : Fin 2 // edgeGraph.2 1 y} ≤ _
   rw [Nat.card_of_isEmpty]
   exact Nat.zero_le _
 
-private theorem source_bad : ¬ Good edgeGraph.R 0 := by
-  haveI : IsEmpty {z : Fin 2 // ExactSecond edgeGraph.R 0 z} := by
+private theorem source_bad : ¬ Good edgeGraph.2 0 := by
+  haveI : IsEmpty {z : Fin 2 // ExactSecond edgeGraph.2 0 z} := by
     refine ⟨fun z => ?_⟩
     obtain ⟨_, _, y, hxy, hyz⟩ := z.2
     have he := hxy.2.symm.trans hyz.1
     simp at he
-  have hs : secondDegree edgeGraph.R 0 = 0 := Nat.card_of_isEmpty
-  have hp : 1 ≤ outDegree edgeGraph.R 0 := by
+  have hs : secondDegree edgeGraph.2 0 = 0 := Nat.card_of_isEmpty
+  have hp : 1 ≤ outDegree edgeGraph.2 0 := by
     have h := Nat.card_le_card_of_injective
-      (fun _ : Unit => (⟨1, rfl, rfl⟩ : {y : Fin 2 // edgeGraph.R 0 y}))
+      (fun _ : Unit => (⟨1, rfl, rfl⟩ : {y : Fin 2 // edgeGraph.2 0 y}))
       (by intro a b _; exact Subsingleton.elim a b)
     simpa only [Nat.card_unique, outDegree] using h
   unfold Good
@@ -113,10 +113,10 @@ noncomputable def familyRegistration : DependentFamily.Registration arena source
     cases i
     refine ⟨edgeGraph, 1, 0, ?_⟩
     have hg : actual.readout () edgeGraph 1 = true := by
-      change decide (Good edgeGraph.R 1) = true
+      change decide (Good edgeGraph.2 1) = true
       exact decide_eq_true sink_good
     have hb : actual.readout () edgeGraph 0 = false := by
-      change decide (Good edgeGraph.R 0) = false
+      change decide (Good edgeGraph.2 0) = false
       exact decide_eq_false source_bad
     rw [hg, hb]
     exact Bool.noConfusion
