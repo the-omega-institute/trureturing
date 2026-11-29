@@ -1,10 +1,14 @@
-import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Zeros.Hecke.MonodromyHomKernel
-import Reg.Support.UniverseSingleReadout
-import Mathlib.Algebra.Field.ULift
-import Mathlib.Algebra.Module.PUnit
+module
+
+public import LeanInformationAuditInterface.Contract.Registration
+public import D5.S3.Zeros.Hecke.MonodromyHomKernel
+public import Reg.Support.UniverseSingleReadout
+public import Mathlib.Algebra.Field.ULift
+public import Mathlib.Algebra.Module.PUnit
 
 /-! Full-telescope source binding for cyclic monodromy Frobenius transport. -/
+
+public section
 
 namespace Reg.D5.S3.Zeros.Hecke.MonodromyHomKernel
 
@@ -42,7 +46,7 @@ abbrev arena : Arena where
 private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
   intro h
   have hr := (h (k := ULift.{u} ℚ) (V := PUnit.{v+1}) 0 0 1 1 (by simp) 0).2
-  exact @hr inferInstance
+  exact hr
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by
   intro role
@@ -81,7 +85,17 @@ def registration :
   sensitivity := .absent
   partialSensitivity := none
   escapeFrom := none
-  sourceSelection := none
+  sourceSelection := some {
+    owner := `D5.S3.Zeros.Hecke.MonodromyHomKernel
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "arg", "body", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
