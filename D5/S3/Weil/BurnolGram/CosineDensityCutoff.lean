@@ -4,14 +4,10 @@
    mirror-E: none(waiver:analytic-density-cutoff)
    anchors: []
    utility: none
-   digest: Exponential density cutoffs control complete multiplicity-weighted cosine squares and transfer nonnegativity to their limits. -/
+   digest: Exponential cutoffs control complete cosine squares and their limits. -/
 
 import OmegaBuild.Commands
 import D5.S3.Weil.BurnolGram.FiniteMixedWeilMajorant
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Analysis.SpecialFunctions.Exp
-
-compile_only_with_mathlib
 
 /-!
 # Exponential cutoffs of complete cosine squares
@@ -26,6 +22,8 @@ It does not construct a positive Gram representation or identify a spectral
 multiplier with an averaged compact smooth test.
 -/
 
+compile_only_with_mathlib
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -36,6 +34,7 @@ namespace D5.S3.Weil.BurnolGram.CosineDensityCutoff
 open MeasureTheory Filter Set
 open D5.S3.Weil.ZeroSum D5.S3.Weil.TestFunctions
 open D5.S3.Weil.BurnolGram.FiniteMixedWeilMajorant
+open scoped Topology
 
 /-- The exponential absolute moment of a complex density. -/
 def exponentialMass (μ : ℝ → ℂ) (a : ℝ) : ℝ :=
@@ -90,7 +89,8 @@ private theorem mixture_strip_bounds (c : ℂ) (μ : ℝ → ℂ) (a b L : ℝ)
   let f : ℝ → ℂ := fun t => μ t * Complex.cos ((t : ℂ) * z)
   have ha := lower_mass_integrable μ a b hμ hb hab
   have hfbound (t : ℝ) : ‖f t‖ ≤ ‖μ t‖ * Real.exp (a * |t|) := by
-    rw [f, norm_mul]
+    change ‖μ t * Complex.cos ((t : ℂ) * z)‖ ≤ _
+    rw [norm_mul]
     exact mul_le_mul_of_nonneg_left (norm_cos_strip a t z hz) (norm_nonneg _)
   have hf : Integrable f := by
     refine ha.mono' (hμ.mul (by fun_prop)) ?_
@@ -103,8 +103,8 @@ private theorem mixture_strip_bounds (c : ℂ) (μ : ℝ → ℂ) (a b L : ℝ)
     refine (norm_integral_le_of_norm_le ha.integrableOn
       (Filter.Eventually.of_forall hfbound)).trans ?_
     exact setIntegral_le_integral ha (Filter.Eventually.of_forall hmass)
-  refine ⟨(norm_add_le _ _).trans (add_le_add_left hfull _),
-    (norm_add_le _ _).trans (add_le_add_left hcut _), ?_⟩
+  refine ⟨(norm_add_le _ _).trans (add_le_add le_rfl hfull),
+    (norm_add_le _ _).trans (add_le_add le_rfl hcut), ?_⟩
   change ‖(c + ∫ t, f t) - (c + ∫ t in Icc (-L) L, f t)‖ ≤ _
   rw [add_sub_add_left_eq_sub, ← setIntegral_compl measurableSet_Icc hf]
   have htail : ∀ᵐ t ∂volume.restrict (Icc (-L) L)ᶜ,
@@ -186,7 +186,9 @@ theorem full_cosine_square_cutoff (Z : ZeroData) (seed : WeilTestFunction)
     apply mul_le_mul (hbounds n).2.2 _ (norm_nonneg _) hB
     exact (norm_add_le _ _).trans (by linarith [(hbounds n).1, (hbounds n).2.1])
   have htotal := tsum_of_norm_bounded (hw.hasSum.mul_right (B * (2 * A))) hpoint
-  convert htotal using 1 <;> dsimp [A, B] <;> ring
+  convert htotal using 1
+  dsimp [A, B]
+  ring
 
 /-- Nonnegative complete cosine squares at arbitrarily large integer density cutoffs
 remain nonnegative after the density cutoff is removed. -/
