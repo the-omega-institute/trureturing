@@ -95,29 +95,24 @@ private theorem rectangleShift_single (A B : List ℕ) (t w : ℕ)
 private noncomputable def outsideEval (A B : List ℕ) (δ : ExteriorRows A B → ℤ) : MvPolynomial σ ℚ :=
   ∏ a : ExteriorRows A B, completeAt σ ((appendedWidth A B a : ℤ) + δ a)
 
-private theorem rectangleRowsEquiv_top (A B : List ℕ) (t w : ℕ) (u : Fin A.length) :
-    rectangleRowsEquiv A B t w (.inl (.inl u)) =
-      leftRow (A ++ List.replicate t w) B (leftRow A (List.replicate t w) u) := rfl
-
-private theorem rectangleRowsEquiv_middle (A B : List ℕ) (t w : ℕ) (u : Fin t) :
-    rectangleRowsEquiv A B t w (.inl (.inr u)) =
-      leftRow (A ++ List.replicate t w) B (rightRow A (List.replicate t w)
-        ((finCongr (List.length_replicate).symm) u)) := rfl
-
-private theorem rectangleRowsEquiv_bottom (A B : List ℕ) (t w : ℕ) (u : Fin B.length) :
-    rectangleRowsEquiv A B t w (.inr u) =
-      rightRow (A ++ List.replicate t w) B u := rfl
-
 private theorem rectangleEval_eq (A B : List ℕ) (w t : ℕ)
     (δ : Fin (A ++ List.replicate t w ++ B).length → ℤ) :
     jointEval (outsideEval σ A B) (completeAt σ) w (rectangleShift A B t w δ) =
       ∏ a : Fin (A ++ List.replicate t w ++ B).length,
         completeAt σ (((A ++ List.replicate t w ++ B).get a : ℤ) + δ a) := by
   rw [← (rectangleRowsEquiv A B t w).prod_comp]
+  let C := List.replicate t w
+  have top (u : Fin A.length) :
+      rectangleRowsEquiv A B t w (.inl (.inl u)) = leftRow (A ++ C) B (leftRow A C u) := rfl
+  have middle (a : Fin t) :
+      rectangleRowsEquiv A B t w (.inl (.inr a)) =
+        leftRow (A ++ C) B (rightRow A C ((finCongr List.length_replicate.symm) a)) := rfl
+  have bottom (b : Fin B.length) :
+      rectangleRowsEquiv A B t w (.inr b) = rightRow (A ++ C) B b := rfl
   simp only [jointEval, outsideEval, Fintype.prod_sum_type, rectangleShift,
     AddMonoidHom.coe_mk, ZeroHom.coe_mk, outsideRect, insideRect, Function.comp_apply,
-    appendedWidth, Sum.elim_inl, Sum.elim_inr, rectangleRowsEquiv_top,
-    rectangleRowsEquiv_middle, rectangleRowsEquiv_bottom, get_leftRow, get_rightRow, get_rectRow]
+    appendedWidth, Sum.elim_inl, Sum.elim_inr, top, middle, bottom, C,
+    get_leftRow, get_rightRow, get_rectRow]
   ac_rfl
 
 
@@ -215,9 +210,6 @@ private theorem oldRectangleProducts (k w t : ℕ) (A B : List ℕ)
   ac_rfl
 
 
-private theorem finCongr_value {m n : ℕ} (h : m = n) (a : Fin m) :
-    (finCongr h a).val = a.val := rfl
-
 omit [Fintype σ] [DecidableEq σ] in
 private theorem newRectangleProducts (k w t : ℕ) (A B : List ℕ)
     (hA : ∀ p ∈ A, w ≤ p) (ht : w + t = k + 1) :
@@ -234,58 +226,70 @@ private theorem newRectangleProducts (k w t : ℕ) (A B : List ℕ)
   let L := A ++ C ++ B
   let d := rectangleRowsEquiv A B t w
   let v := rectangleVertex A B t
+  let top (u : Fin A.length) : Fin L.length := leftRow (A ++ C) B (leftRow A C u)
+  let middle (a : Fin t) : Fin L.length :=
+    leftRow (A ++ C) B (rightRow A C ((finCongr List.length_replicate.symm) a))
+  let bottom (b : Fin B.length) : Fin L.length := rightRow (A ++ C) B b
   change rootFactors (fun a b => rowEdge k L (d a) (d b)) v = _
   have hAA (u u' : Fin A.length) :
       rowEdge k L (d (.inl (.inl u))) (d (.inl (.inl u'))) ↔ rowEdge k A u u' := by
-    simp only [L, C, d, rectangleRowsEquiv_top, rowEdge, get_leftRow]
+    change rowEdge k L (top u) (top u') ↔ rowEdge k A u u'
+    simp only [L, top, rowEdge, get_leftRow]
     simp only [Fin.lt_def, leftRow]
   have hBB (b b' : Fin B.length) :
       rowEdge k L (d (.inr b)) (d (.inr b')) ↔ rowEdge k B b b' := by
-    simp only [L, C, d, rectangleRowsEquiv_bottom, rowEdge, get_rightRow]
+    change rowEdge k L (bottom b) (bottom b') ↔ rowEdge k B b b'
+    simp only [L, bottom, rowEdge, get_rightRow]
     simp only [Fin.lt_def, rightRow]
     omega
   have hAM (u : Fin A.length) (a : Fin t) :
       rowEdge k L (d (.inl (.inl u))) (d (.inl (.inr a))) ↔
         (a.val : ℤ) < crossThreshold k A u := by
-    simpa only [L, C, d, rectangleRowsEquiv_top, rectangleRowsEquiv_middle,
-      rowEdge, raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and, finCongr_value]
+    change rowEdge k L (top u) (middle a) ↔ (a.val : ℤ) < crossThreshold k A u
+    simpa only [L, C, top, middle, rowEdge, raisingPairs, Finset.mem_filter,
+      Finset.mem_univ, true_and, finCongr_apply_coe]
       using (raisingPairs_rectangle_edges k w t A B ht hA).1 u
         ((finCongr (List.length_replicate).symm) a)
   have hMB (a : Fin t) (b : Fin B.length) :
       rowEdge k L (d (.inl (.inr a))) (d (.inr b)) ↔ b.val < a.val := by
-    simpa only [L, C, d, rectangleRowsEquiv_middle, rectangleRowsEquiv_bottom,
-      rowEdge, raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and, finCongr_value]
+    change rowEdge k L (middle a) (bottom b) ↔ b.val < a.val
+    simpa only [L, C, middle, bottom, rowEdge, raisingPairs, Finset.mem_filter,
+      Finset.mem_univ, true_and, finCongr_apply_coe]
       using (raisingPairs_rectangle_edges k w t A B ht hA).2.1
         ((finCongr (List.length_replicate).symm) a) b
   have hMM (a a' : Fin t) :
       rowEdge k L (d (.inl (.inr a))) (d (.inl (.inr a'))) ↔ a < a' := by
-    simpa only [L, C, d, rectangleRowsEquiv_middle, rowEdge, raisingPairs,
-      Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def, finCongr_value]
+    change rowEdge k L (middle a) (middle a') ↔ a < a'
+    simpa only [L, C, middle, rowEdge, raisingPairs, Finset.mem_filter,
+      Finset.mem_univ, true_and, Fin.lt_def, finCongr_apply_coe]
       using (raisingPairs_rectangle_edges k w t A B ht hA).2.2.2
         ((finCongr (List.length_replicate).symm) a)
         ((finCongr (List.length_replicate).symm) a')
   have hAB (u : Fin A.length) (b : Fin B.length) :
       ¬rowEdge k L (d (.inl (.inl u))) (d (.inr b)) := by
-    simpa only [L, C, d, rectangleRowsEquiv_top, rectangleRowsEquiv_bottom,
-      rowEdge, raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and]
+    change ¬rowEdge k L (top u) (bottom b)
+    simpa only [L, C, top, bottom, rowEdge, raisingPairs, Finset.mem_filter,
+      Finset.mem_univ, true_and]
       using (raisingPairs_rectangle_edges k w t A B ht hA).2.2.1 u b
   have hMA (a : Fin t) (u : Fin A.length) :
       ¬rowEdge k L (d (.inl (.inr a))) (d (.inl (.inl u))) := by
     have hu := u.isLt
-    simp only [L, C, d, rectangleRowsEquiv_middle, rectangleRowsEquiv_top, rowEdge,
-      Fin.lt_def, leftRow, rightRow, finCongr_value]
+    change ¬rowEdge k L (middle a) (top u)
+    simp only [L, middle, top, rowEdge, Fin.lt_def, leftRow, rightRow, finCongr_apply_coe]
     omega
   have hBA (b : Fin B.length) (u : Fin A.length) :
       ¬rowEdge k L (d (.inr b)) (d (.inl (.inl u))) := by
     have hu := u.isLt
-    simp only [L, C, d, rectangleRowsEquiv_bottom, rectangleRowsEquiv_top, rowEdge,
-      Fin.lt_def, leftRow, rightRow, List.length_append, List.length_replicate]
+    change ¬rowEdge k L (bottom b) (top u)
+    simp only [L, C, bottom, top, rowEdge, Fin.lt_def, leftRow, rightRow,
+      List.length_append, List.length_replicate]
     omega
   have hBM (b : Fin B.length) (a : Fin t) :
       ¬rowEdge k L (d (.inr b)) (d (.inl (.inr a))) := by
     have ha := a.isLt
-    simp only [L, C, d, rectangleRowsEquiv_bottom, rectangleRowsEquiv_middle, rowEdge,
-      Fin.lt_def, leftRow, rightRow, finCongr_value, List.length_append, List.length_replicate]
+    change ¬rowEdge k L (bottom b) (middle a)
+    simp only [L, C, bottom, middle, rowEdge, Fin.lt_def, leftRow, rightRow,
+      finCongr_apply_coe, List.length_append, List.length_replicate]
     omega
   have hExt (e : ExteriorRows A B → ℤ) :
       AddMonoidAlgebra.mapDomainRingHom (MvPolynomial σ ℚ)

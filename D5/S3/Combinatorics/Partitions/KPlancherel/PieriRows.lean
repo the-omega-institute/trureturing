@@ -220,20 +220,6 @@ theorem sum_incrementedRows_eq_sum_weakRows {R : Type*} [CommRing R]
 noncomputable def weakCoverTargets (m : Multiplicities k) : Finset (Multiplicities k) :=
   (weakCoverColumns m).map ⟨rawColumnTarget m, rawColumnTarget_injective m⟩
 
-private theorem mem_weakCoverTargets (hk : 0 < k) (m n : Multiplicities k) :
-    n ∈ weakCoverTargets m ↔ WeakCover m n := by
-  classical
-  constructor
-  · intro hn
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hn
-    exact (Finset.mem_filter.mp hi).2.2
-  · intro h
-    obtain ⟨κ, τ, hκ, hτ, hm, hn, hlt, r, hr⟩ := h
-    obtain ⟨i, hi, hirows, _⟩ := sameResidue_rawColumnTarget κ τ hk hκ hτ hlt r hr hm
-    have heq := rows_injective (hirows.symm.trans hn)
-    exact Finset.mem_map.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi,
-      heq.symm ▸ (show WeakCover m n from ⟨κ, τ, hκ, hτ, hm, hn, hlt, r, hr⟩)⟩, heq⟩
-
 /-- The one-box identity reduces to straightening the appended row and
 the terms with one selected incoming edge, at fixed row indices. -/
 theorem sourcePolynomial_oneBoxPieri_iff_signedSum
@@ -423,28 +409,6 @@ theorem raisingPolynomialRows_set_increase
   · rw [ite_eq_left h, ite_eq_left ((hmem.mp h) : _)]
     rfl
   · rw [ite_eq_right h, ite_eq_right ((hmem.not.mp h) : _)]
-
-private theorem sourceCoefficient_empty :
-    sourceCoefficient (fun _ : Fin k => 0) = 1 := by
-  have hrows : rows (fun _ : Fin k => 0) = [] := by
-    simp [rows, List.flatMap_eq_nil_iff]
-  unfold sourceCoefficient
-  rw [hrows]
-  dsimp only
-  have h : raisingPairs k [] = ∅ := by
-    ext ⟨a, _⟩
-    exact Fin.elim0 a
-  rw [h]
-  simp
-
-private theorem pieri_fails_zero (m : Multiplicities 0) :
-    (∑ i ∈ weakCoverColumns m, sourceCoefficient (rawColumnTarget m i)) ≠ sourceCoefficient m := by
-  have hm : m = fun _ => 0 := by
-    funext i
-    exact Fin.elim0 i
-  rw [hm, sourceCoefficient_empty]
-  rw [Finset.eq_empty_of_isEmpty (weakCoverColumns _)]
-  simp
 
 open Omega.SquarefreeValues in
 theorem pieri_of_polynomial {k : ℕ} (m : Multiplicities k)

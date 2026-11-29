@@ -18,26 +18,6 @@ namespace D5.S3.Combinatorics.Partitions.KPlancherelComplement
 
 variable {k : ℕ}
 
-private theorem rawProbability_eq_paperRatio (m : Multiplicities k) (i : Fin k)
-    (hi : i ∈ weakCoverColumns m) :
-    let n := rawColumnTarget m i
-    sourceCoefficient n / sourceCoefficient m =
-      (sourceCoefficient n * ((degree n).factorial : ℚ)) /
-        (((degree m + 1 : ℕ) : ℚ) * (sourceCoefficient m * ((degree m).factorial : ℚ))) := by
-  classical
-  dsimp only
-  have ha := (Finset.mem_filter.mp hi).2.1
-  rw [degree_rawColumnTarget m i ha, Nat.factorial_succ, Nat.cast_mul]
-  have hf : ((degree m).factorial : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (degree m)
-  have hd : ((degree m + 1 : ℕ) : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.succ_ne_zero (degree m)
-  have heq :
-      ((degree m + 1 : ℕ) : ℚ) * (sourceCoefficient m * ((degree m).factorial : ℚ)) =
-        sourceCoefficient m * (((degree m + 1 : ℕ) : ℚ) * ((degree m).factorial : ℚ)) := by
-    ac_rfl
-  rw [heq, mul_div_mul_right _ _ (mul_ne_zero hd hf)]
-
 noncomputable def projectedColumns (m μ : Reduced k) : Finset (Fin k) := by
   classical
   exact (weakCoverColumns (liftReduced m)).filter fun i =>

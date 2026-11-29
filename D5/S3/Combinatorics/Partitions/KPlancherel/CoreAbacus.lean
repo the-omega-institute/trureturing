@@ -101,13 +101,6 @@ theorem abacusHole_of_ge_height (κ : YoungDiagram) {i : ℕ}
     omega
   simp [abacusHole, hz]
 
-private theorem abacus_charge_sign (κ : YoungDiagram) (d : ℕ) :
-    abacusBead κ d < 0 ↔ 0 ≤ abacusHole κ d := by
-  have h : d < κ.colLen d ↔ d < κ.rowLen d :=
-    YoungDiagram.mem_iff_lt_colLen.symm.trans YoungDiagram.mem_iff_lt_rowLen
-  unfold abacusBead abacusHole
-  omega
-
 private theorem abacus_occupied_or_hole (κ : YoungDiagram) (x : ℤ) :
     Occupied κ x ∨ ∃ i : ℕ, abacusHole κ i = x := by
   classical
