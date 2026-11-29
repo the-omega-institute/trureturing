@@ -17,7 +17,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Weil.TestFunctions.DyadicCellKernel
 
 abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature (ℝ × ℕ) (fun _ => ℕ → ℝ) (fun _ => ℕ → ℝ)
+  Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, ℕ) (fun _ => ℕ → ℝ) (fun _ => ℕ → ℝ)
 
 def actual : Realization signature :=
   realize signature (fun _ p x => dyadicToeplitz p.1 p.2 x) (fun e => nomatch e)
@@ -28,7 +28,7 @@ def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ (q : ℝ) (_hq : q ^ 2 = 1 / 2) (N : ℕ) (x : ℕ → ℝ),
-    (∀ i, i < N → R.readout () (q, N) x i = x i) ↔
+    (∀ i, i < N → R.readout () ⟨q, N⟩ x i = x i) ↔
       ∃ a : ℝ, (a = 0 ∨ N % 4 = 1) ∧ ∀ i, i < N → x i = a * mode q i
 
 private theorem rejected_law : ¬ arena.Law rejected := by
@@ -46,7 +46,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨(Real.sqrt (1 / 2 : ℝ), 1), (fun _ => 0), (fun _ => 1), ?_⟩
+  refine ⟨⟨Real.sqrt (1 / 2 : ℝ), 1⟩, (fun _ => 0), (fun _ => 1), ?_⟩
   intro he
   have hzero := congrFun he 0
   norm_num [actual, realize, dyadicToeplitz] at hzero

@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.TestFunctions;
 
@@ -13,51 +15,51 @@ internal sealed class DyadicCellKernelDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("geometric-dyadic-cell-action"),
                 DeclarationHandle.Create(Prefix + "dyadicToeplitz"),
-                H("The geometric cell action"), StatementSource.FromLean(),
+                H("The geometric cell action"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "The action sums q to the distance between the row and column, multiplied "
-                    + "by the column coefficient, over the first N coordinates. It includes the unit "
-                    + "diagonal. Fixed vectors are the null vectors of this matrix minus the identity. "
-                    + "For q equal to the reciprocal of square root two, these are the dyadic "
-                    + "correlation weights between equally spaced logarithmic source cells."))),
+                    "For real q, a natural cell count N and a real sequence x, dyadicToeplitz "
+                    + "at natural row i sums q to the power |i − j| times x(j) over the columns "
+                    + "0 ≤ j < N. The sum is zero for N = 0. On the first N rows the matrix has "
+                    + "unit diagonal, and its fixed vectors are the null vectors of the matrix "
+                    + "minus the identity. For q equal to the reciprocal of square root two, the "
+                    + "entries are dyadic correlation weights between equally spaced logarithmic "
+                    + "source cells."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("normalized-dyadic-cell-mode"),
                 DeclarationHandle.Create(Prefix + "mode"),
-                H("The normalized mode"), StatementSource.FromLean(),
+                H("The normalized mode"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "The eight consecutive values are 1, q, 0, minus q, minus 1, minus q, 0 and q. "
-                    + "The values then repeat. When q squared is one half, this sequence solves "
-                    + "the second-order recurrence with first values 1 and q."))),
+                    "For real q and a natural index i, mode takes the entry indexed by the "
+                    + "remainder of i modulo eight in the list 1, q, 0, −q, −1, −q, 0, q, "
+                    + "starting at index zero. When q squared is one half, this sequence solves "
+                    + "the recurrence x(i+2) = 2q x(i+1) − x(i)."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("all-size-dyadic-cell-kernel"),
                 DeclarationHandle.Create(Prefix + "dyadic_cell_kernel_iff"),
-                H("Complete classification in every cell count"), StatementSource.FromLean(),
+                H("Complete classification in every cell count"),
+                StatementSource.FromAuthor(TheoremStatement()),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "The parameter q is real and only its square is prescribed; no positivity "
-                        + "assumption is needed. All natural cell counts are included. Coordinates "
-                        + "past N are arbitrary, so the conclusion classifies the finite coordinate "
-                        + "window and places no condition on an unused tail.")),
+                        "Both signs of q are allowed. All natural cell counts are included, and "
+                        + "the coordinates with indices at least N are arbitrary.")),
                     Paragraph(Text(
-                        "Subtracting q times the adjacent row leaves a single endpoint coefficient. "
-                        + "The interior combination has coefficients minus q, 1 plus q squared, "
-                        + "and minus q. Its strict diagonal dominance proves that the two endpoint "
-                        + "equations and the interior recurrence imply the original matrix equations. "
-                        + "An induction then fixes every coordinate from the first one. The last "
-                        + "boundary equation permits a nonzero first coordinate exactly when N is "
-                        + "one modulo four.")),
+                        "For N at least two, subtracting q times the adjacent row leaves a single "
+                        + "endpoint coefficient. The interior combination has coefficients −q, "
+                        + "1 + q² and −q. The resulting tridiagonal matrix is strictly diagonally "
+                        + "dominant. Applied to the residual of the original matrix equations, "
+                        + "this gives the converse from the two endpoint equations and the "
+                        + "interior recurrence. Induction fixes the whole prefix from the first "
+                        + "coordinate. The last endpoint equation permits a nonzero first "
+                        + "coordinate exactly when N is one modulo four.")),
                     Paragraph(Text(
-                        "On a nonempty finite coordinate window the permitted mode is nonzero, "
-                        + "because its first coordinate is one. In five cells its entries are "
-                        + "1, q, 0, minus q and minus 1. This is a cell-operator prerequisite for "
-                        + "a dyadic prime spectral analysis. Passing from source support to the "
-                        + "complete prime functional requires its separate localization argument; "
-                        + "a prime ceiling or Weil positivity is not part of this statement.")),
+                        "The empty prefix has only the zero vector, and the one-cell matrix is "
+                        + "the identity. In five cells the null direction has entries "
+                        + "1, q, 0, −q and −1.")),
                     Paragraph(Text(
                         "The geometric matrix belongs to classical Kac–Murdock–Szego theory. "
                         + "The matrix inverse and related spectral background are described in "
@@ -65,4 +67,38 @@ internal sealed class DyadicCellKernelDocument : IScribeDocumentDefinition
                         + "https://nhigham.com/2021/07/06/what-is-the-kac-murdock-szego-matrix/."))),
                 DescribeRole.Theorem)),
         []));
+
+    private static Formula TheoremStatement()
+    {
+        Formula real = Seq(Mathbb, Grp(F.Id("R")));
+        Formula natural = Seq(Mathbb, Grp(F.Id("N")));
+        Formula q = F.Id("q"), n = F.Id("N"), x = F.Id("x"), i = F.Id("i"), a = F.Id("a");
+        Formula qSquared = Equal(new Formula.Power(q, D(2)), new Formula.Fraction(D(1), D(2)));
+        Formula inPrefix = new Formula.Relation(i, FormulaRelationOperator.LessThan, n);
+        Formula coordinate = new Formula.Apply(x, [i]);
+        Formula fixedPrefix = ForAll([Bound("i", natural)],
+            Implies(inPrefix, Equal(Call("dyadicToeplitz", q, n, x, i), coordinate)));
+        Formula amplitude = new Formula.Logic(Equal(a, D(0)), FormulaLogicOperator.Or,
+            Equal(new Formula.Modulo(n, D(4)), D(1)));
+        Formula modePrefix = ForAll([Bound("i", natural)],
+            Implies(inPrefix, Equal(coordinate,
+                new Formula.Binary(a, FormulaBinaryOperator.Multiply, Call("mode", q, i)))));
+        Formula hasMode = new Formula.BindMany(FormulaQuantifier.Exists, [Bound("a", real)],
+            new Formula.Logic(amplitude, FormulaLogicOperator.And, modePrefix));
+        Formula classification = new Formula.Logic(fixedPrefix, FormulaLogicOperator.Iff, hasMode);
+        return Disp(ForAll([Bound("q", real)], Implies(qSquared,
+            ForAll([Bound("N", natural), Bound("x", new Formula.TypeArrow(natural, real))],
+                classification))));
+    }
+
+    private static Formula.BoundVariable Bound(string name, Formula type) =>
+        new(FormulaIdentifier.Create(name), type);
+    private static Formula ForAll(Formula.BoundVariable[] variables, Formula body) =>
+        new Formula.BindMany(FormulaQuantifier.ForAll, [.. variables], body);
+    private static Formula Call(string name, params Formula[] arguments) =>
+        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);
+    private static Formula Equal(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.Equal, right);
+    private static Formula Implies(Formula left, Formula right) =>
+        new Formula.Logic(left, FormulaLogicOperator.Implies, right);
 }
