@@ -15,6 +15,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
@@ -544,33 +545,111 @@ private theorem agreementCount_one (Q : BitVec 1 → BitVec 1) (hQ : Function.In
   have hcard : Fintype.card (Triples (BitVec 0)) = 1 := by decide
   simp [hf, hcard]
 
-private theorem agreementCount_two_le {q : BitVec 1 → BitVec 1} {R : BitVec 2 → BitVec 2}
-    (h : Compatible q R) (hR : SeparatesFibers R) : agreementCount R ≤ 48 := by
-  rw [agreementCount_sum R]
-  change (∑ t : Triples (BitVec 1), fiberCount R t) ≤ 48
-  rw [sum_extend (fiberCount R)]
-  have once (t : Triples (BitVec 0)) :
-      (∑ w : Triples Bool, fiberCount R (extendTriple t w)) ≤ 48 := by
-    calc
-      _ ≤ ∑ w : Triples Bool, if highAgrees R (extendTriple t w) then 8 else 0 := by
-        apply Finset.sum_le_sum
-        intro w _
-        rw [fiberCount_eq h hR]
-        split
-        · rename_i hit
-          rw [ite_eq_left hit.2]
-        · exact Nat.zero_le _
-      _ = 48 := by
-        rcases t with ⟨x,y,z⟩
-        rw [sum_eight_ite, forced_heads R x y z (Or.inl (Subsingleton.elim _ _))]
-  calc
-    _ ≤ ∑ _ : Triples (BitVec 0), (48 : ℕ) := Finset.sum_le_sum (fun t _ => once t)
-    _ = 48 := by decide
+-- Mark each of the four labels appearing an odd number of times in the comparison.
+private def lowClass (x y z : BitVec 2) : BitVec 4 :=
+  let bit (a : BitVec 2) : BitVec 4 := 1 <<< a.toNat
+  bit x ^^^ bit y ^^^ bit z ^^^ bit (x - y + z)
 
-/-- The finite-prefix bound requires fiber separation only on lifts from positive widths. -/
+private def hitsLow (e₀ e₁ s : Bool) (k : BitVec 4) : Bool :=
+  if k = 5 then e₀ else if k = 10 then e₁ else if k = 15 then s else true
+
+private def hitsHigh (c₀ c₁ c : Bool) (k : BitVec 4) : Bool :=
+  if k = 5 then c₀ else if k = 10 then c₁ else if k = 15 then c else false
+
+private def fourTable {α : Type} (a b c d : α) (x : BitVec 2) : α :=
+  if x = 0 then a else if x = 1 then b else if x = 2 then c else d
+
+private theorem fourTable_eta {α : Type} (f : BitVec 2 → α) :
+    f = fourTable (f 0) (f 1) (f 2) (f 3) := by
+  funext x
+  fin_cases x <;> rfl
+
+private theorem low_code (q : BitVec 2 → BitVec 2) (t : Triples (BitVec 2)) :
+    agrees q t ↔ hitsLow (q 0 == q 2) (q 1 == q 3)
+      (q 3 == (q 0 ^^^ q 1 ^^^ q 2)) (lowClass t.1 t.2.1 t.2.2) := by
+  conv_lhs => rw [fourTable_eta q]
+  generalize q 0 = a
+  generalize q 1 = b
+  generalize q 2 = c
+  generalize q 3 = d
+  revert t a b c d
+  set_option maxRecDepth 100000 in
+  set_option maxHeartbeats 1000000 in
+  decide
+
+private theorem high_code (f : BitVec 2 → Bool) (t : Triples (BitVec 2)) :
+    switchXor f t = hitsHigh (f 0 ^^ f 2) (f 1 ^^ f 3)
+      (f 0 ^^ f 1 ^^ f 2 ^^ f 3) (lowClass t.1 t.2.1 t.2.2) := by
+  conv_lhs => rw [fourTable_eta f]
+  generalize f 0 = a
+  generalize f 1 = b
+  generalize f 2 = c
+  generalize f 3 = d
+  revert t a b c d
+  set_option maxRecDepth 100000 in
+  set_option maxHeartbeats 1000000 in
+  decide
+
+private def fourScore (e₀ e₁ s : Bool) : ℕ :=
+  32 + 8 * e₀.toNat + 8 * e₁.toNat + 16 * s.toNat
+
+private theorem four_count_table (e₀ e₁ s : Bool) :
+    (univ.filter fun t : Triples (BitVec 2) =>
+      hitsLow e₀ e₁ s (lowClass t.1 t.2.1 t.2.2)).card = fourScore e₀ e₁ s := by
+  cases e₀ <;> cases e₁ <;> cases s <;> decide
+
+private theorem eight_count_table (e₀ e₁ s c₀ c₁ c : Bool) :
+    (∑ t : Triples (BitVec 2), if hitsLow e₀ e₁ s (lowClass t.1 t.2.1 t.2.2) ∧
+      parity (signedCarry t.1 t.2.1 t.2.2) = hitsHigh c₀ c₁ c (lowClass t.1 t.2.1 t.2.2)
+      then 8 else 0) = 4 * fourScore e₀ e₁ s + 96 := by
+  revert e₀ e₁ s c₀ c₁ c
+  set_option maxRecDepth 100000 in
+  set_option maxHeartbeats 1000000 in
+  decide
+
+private theorem agreementCount_four (q : BitVec 2 → BitVec 2) :
+    agreementCount q = fourScore (q 0 == q 2) (q 1 == q 3) (q 3 == (q 0 ^^^ q 1 ^^^ q 2)) := by
+  change (univ.filter (agrees q)).card = _
+  rw [← four_count_table]
+  congr 1
+  ext t
+  simp only [mem_filter, mem_univ, true_and]
+  exact low_code q t
+
+private theorem agreementCount_eight {Q : BitVec 2 → BitVec 2} {R : BitVec 3 → BitVec 3}
+    (h : Compatible Q R) (hR : SeparatesFibers R) :
+    agreementCount R = 4 * agreementCount Q + 96 := by
+  rw [agreementCount_sum R, agreementCount_four]
+  change (∑ t : Triples (BitVec 2), fiberCount R t) = _
+  rw [← eight_count_table (Q 0 == Q 2) (Q 1 == Q 3) (Q 3 == (Q 0 ^^^ Q 1 ^^^ Q 2))
+    (fiberSwitch R 0 ^^ fiberSwitch R 2) (fiberSwitch R 1 ^^ fiberSwitch R 3)
+    (fiberSwitch R 0 ^^ fiberSwitch R 1 ^^ fiberSwitch R 2 ^^ fiberSwitch R 3)]
+  apply Finset.sum_congr rfl
+  intro t _
+  simp only [fiberCount_eq h hR, low_code, highAgrees, high_code]
+
+private theorem agreementCount_four_le (q : BitVec 2 → BitVec 2)
+    (h : q 0 ≠ q 2 ∨ q 1 ≠ q 3) : agreementCount q ≤ 48 := by
+  rw [agreementCount_four]
+  let a := q 0
+  let b := q 1
+  let c := q 2
+  let d := q 3
+  change fourScore (a == c) (b == d) (d == (a ^^^ b ^^^ c)) ≤ 48
+  change a ≠ c ∨ b ≠ d at h
+  revert h
+  generalize a = a'
+  generalize b = b'
+  generalize c = c'
+  generalize d = d'
+  revert a' b' c' d'
+  decide
+
+/-- A compatible higher tower needs just one separated antipodal pair on four words. -/
 theorem agreementCount_prefix_le (m : ℕ) (q : (j : ℕ) → j ≤ m + 1 → BitVec j → BitVec j)
-    (hs : ∀ j (hj : j + 1 ≤ m + 1), 1 ≤ j → SeparatesFibers (q (j + 1) hj))
-    (hc : ∀ j (hj : j + 1 ≤ m + 1), 1 ≤ j → Compatible (q j (by omega)) (q (j + 1) hj)) :
+    (hbase : ∀ h : 2 ≤ m + 1, q 2 h 0 ≠ q 2 h 2 ∨ q 2 h 1 ≠ q 2 h 3)
+    (hlifts : ∀ j (hj : j + 1 ≤ m + 1), 2 ≤ j →
+      Compatible (q j (by omega)) (q (j + 1) hj) ∧ SeparatesFibers (q (j + 1) hj)) :
     agreementCount (q (m + 1) le_rfl) ≤ 8 * 6 ^ m := by
   induction m with
   | zero =>
@@ -579,16 +658,24 @@ theorem agreementCount_prefix_le (m : ℕ) (q : (j : ℕ) → j ≤ m + 1 → Bi
     · decide
   | succ m ih =>
     cases m with
-    | zero => exact agreementCount_two_le (hc 1 le_rfl (by decide)) (hs 1 le_rfl (by decide))
+    | zero => exact agreementCount_four_le _ (hbase le_rfl)
     | succ n =>
-      let p (j : ℕ) (hj : j ≤ n + 2) := q j (by omega)
-      have H := ih p (fun j hj => hs j (by omega)) (fun j hj => hc j (by omega))
-      calc
-        _ ≤ 6 * agreementCount (q (n + 2) (by omega)) :=
-          (agreementCount_succ_bounds (hc (n + 1) (by omega) (by omega)) (hc (n + 2) le_rfl (by omega))
-            (hs (n + 1) (by omega) (by omega)) (hs (n + 2) le_rfl (by omega))).2
-        _ ≤ 6 * (8 * 6 ^ (n + 1)) := Nat.mul_le_mul_left _ H
-        _ = _ := by rw [pow_succ 6 (n + 1)]; ac_rfl
+      cases n with
+      | zero =>
+        have h := hlifts 2 le_rfl le_rfl
+        rw [agreementCount_eight h.1 h.2]
+        have := agreementCount_four_le _ (hbase (by decide))
+        omega
+      | succ k =>
+        let p (j : ℕ) (hj : j ≤ k + 3) := q j (by omega)
+        have H := ih p (fun _ => hbase (by omega)) (fun j hj => hlifts j (by omega))
+        have u := hlifts (k + 2) (by omega) (by omega)
+        have v := hlifts (k + 3) le_rfl (by omega)
+        calc
+          _ ≤ 6 * agreementCount (q (k + 3) (by omega)) :=
+            (agreementCount_succ_bounds u.1 v.1 u.2 v.2).2
+          _ ≤ 6 * (8 * 6 ^ (k + 2)) := Nat.mul_le_mul_left _ H
+          _ = _ := by rw [pow_succ 6 (k + 2)]; ac_rfl
 
 private theorem id_compatible (m : ℕ) : Compatible (id : BitVec m → BitVec m)
     (id : BitVec (m + 1) → BitVec (m + 1)) := fun _ => rfl
