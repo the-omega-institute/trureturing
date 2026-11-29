@@ -4,10 +4,15 @@ import argparse
 import hashlib
 import io
 import json
+from http.client import HTTPException
 import os
+from pathlib import Path
 import re
 import subprocess
+import tarfile
 import time
+from urllib.request import Request, urlopen
+import zlib
 import zipfile
 
 
@@ -107,35 +112,126 @@ def progress_snapshot(run, attempt):
     if tag not in tags:
         return f"{activity} {source[:7]}", attempt_url
     primary = release_assets(tag)
-    metadata = next((a for a in primary if a["name"] == "report-progress-v1.json" and a["state"] == "uploaded"), None)
-    if not metadata:
+    legacy = read_layout(primary, "report-progress-v1.json", source)
+    owners = read_layout(primary, "report-compiler-owners-v1.json", source)
+    if not legacy and not owners:
         return f"{activity} {source[:7]}", release_url
+    assets = list(primary)
+    for physical in sorted(tags - {tag}):
+        assets.extend(release_assets(physical))
+    rows = {a["name"]: a for a in sorted(assets, key=lambda a: a.get("created_at", ""))
+            if a["state"] == "uploaded" and a.get("size", 0) > 0
+            and re.fullmatch(r"sha256:[0-9a-f]{64}", a.get("digest") or "")}
+    old = {g["asset"]: g["members"] for g in (legacy or {}).get("groups", {}).values()}
+    uploaded = old.keys() & rows.keys()
+    seen = {n for a in uploaded for n in old[a]}
+    last = max((rows[n]["created_at"] for n in uploaded), default="")
+    text = f"{activity} {source[:7]} | "
+    if owners:
+        if owners.get("layout_kind") != "compiler-owners":
+            raise ValueError("unexpected physical report layout")
+        groups = owners["groups"]
+        keys = {n: key for g in groups.values() for n, key in g["members"].items()}
+        seen = {n for a in uploaded for n, key in old[a].items() if keys.get(n) == key}
+        namespaces = set(groups)
+        for name in keys:
+            while name:
+                namespaces.add(name)
+                name = name.rpartition(".")[0]
+        prefix = owners["mathlib_version"] + "-"
+        physical = [r for n, r in rows.items() if n.startswith(prefix) and n.endswith(".tar.gz-report")
+                    and n[len(prefix):-len(".tar.gz-report")] in namespaces]
+        pending = count_members(source, owners["mathlib"], keys, seen, physical)
+        full = sum(g["members"].keys() <= seen for g in groups.values())
+        last = max((last, *(r["created_at"] for r in physical)))
+        bound = "≥" if pending else ""
+        text += (f"{bound}{full}/{len(groups)} owners | {bound}{len(seen)}/{len(keys)} modules | "
+                 f"{len(physical)} shards | last {last or 'none'}")
+    else:
+        total = sum(len(v) for v in old.values())
+        text += f"{len(uploaded)}/{len(old)} early groups | {len(seen)}/{total} modules | last upload {last or 'none'}"
+    return text, release_url
+
+
+def read_layout(assets, filename, source):
+    metadata = next((a for a in assets if a["name"] == filename and a["state"] == "uploaded"), None)
+    if not metadata:
+        return None
     raw = download(f"releases/assets/{metadata['id']}", release_asset=True)
     if metadata["digest"] != "sha256:" + hashlib.sha256(raw).hexdigest():
         raise ValueError("report layout digest mismatch")
     layout = json.loads(raw)
     if layout["source"] != source or layout["schema"] != "report-progress-v1":
         raise ValueError("report layout identity mismatch")
-    counts = {group["asset"]: len(group["members"]) for group in layout["groups"].values()}
-    uploaded = set()
-    last = ""
+    return layout
 
-    def count(assets):
-        nonlocal last
-        for asset in assets:
-            name = asset["name"]
-            if (name in counts and asset["state"] == "uploaded" and asset["size"] > 0
-                    and re.fullmatch(r"sha256:[0-9a-f]{64}", asset.get("digest") or "")):
-                uploaded.add(name)
-                last = max(last, asset["created_at"])
 
-    count(primary)
-    for physical in sorted(tags - {tag}):
-        count(release_assets(physical))
-    modules = sum(counts[n] for n in uploaded)
-    text = (f"{activity} {source[:7]} | {len(uploaded)}/{len(counts)} early groups | "
-            f"{modules}/{sum(counts.values())} modules | last upload {last or 'none'}")
-    return text, release_url
+def report_members(asset, mathlib, keys):
+    # Release bundles place the membership manifest first. Stream only that
+    # member, without transferring the report bodies that follow it.
+    request = Request(asset["browser_download_url"], headers={"Range": "bytes=0-8388607"})
+    with urlopen(request, timeout=20) as response:
+        header = response.read(75)
+        if len(header) != 75 or header[:4] != b"\x1f\x8b\x08\x08" or header[-1:] != b"\0":
+            raise ValueError("missing embedded report fingerprint")
+        # The gzip header was consumed. Decompress from the first deflate byte.
+        decoder = zlib.decompressobj(-zlib.MAX_WBITS)
+        body = bytearray()
+        expected = 512
+        remaining = 8 * 1024**2 - len(header)
+        while len(body) < expected and remaining:
+            chunk = response.read(min(32 * 1024, remaining))
+            if not chunk:
+                break
+            remaining -= len(chunk)
+            body.extend(decoder.decompress(chunk, 16 * 1024**2 + 512 - len(body)))
+            if expected == 512 and len(body) >= 512:
+                entry = tarfile.TarInfo.frombuf(bytes(body[:512]), "utf-8", "strict")
+                if entry.name != "shard-members.json" or not entry.isfile() or not 0 < entry.size <= 16 * 1024**2:
+                    raise ValueError("invalid report membership manifest")
+                expected += entry.size
+        if expected == 512 or len(body) < expected:
+            raise ValueError("incomplete report membership manifest")
+    manifest = json.loads(body[512:expected])
+    if not isinstance(manifest, dict):
+        raise ValueError("invalid report membership manifest")
+    names = sorted(manifest)
+    fingerprint = json.dumps([["lean-module-shards-v1", "report"], mathlib, [(n, keys[n]) for n in names]],
+                             separators=(",", ":")).encode()
+    if not names or hashlib.sha256(fingerprint).hexdigest().encode() != header[10:74]:
+        raise ValueError("report members differ from the source input keys")
+    return names
+
+
+def count_members(source, mathlib, keys, seen, assets):
+    cache = Path(os.environ["REPORT_OBSERVER_CACHE"]) / source if os.environ.get("REPORT_OBSERVER_CACHE") else None
+    if cache:
+        cache.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + 75
+    pending = updated = False
+    for row in sorted(assets, key=lambda a: a["created_at"]):
+        entry = cache / row["digest"][7:] if cache else None
+        try:
+            if entry and entry.is_file():
+                names = json.loads(entry.read_bytes())
+            elif time.monotonic() < deadline:
+                names = report_members(row, mathlib, keys)
+                if entry:
+                    entry.write_text(json.dumps(names))
+                    updated = True
+            else:
+                pending = True
+                continue
+            if not set(names) <= keys.keys():
+                raise ValueError("unknown module in report observation")
+            seen.update(names)
+        except (ValueError, OSError, HTTPException, KeyError, tarfile.TarError, zlib.error) as error:
+            print(f"Report membership unavailable for {row['name']}: {error}", flush=True)
+            pending = True
+    if updated and (export := os.environ.get("GITHUB_ENV")):
+        with open(export, "a") as stream:
+            print("REPORT_OBSERVER_UPDATED=true", file=stream)
+    return pending
 
 
 def release_assets(tag):
