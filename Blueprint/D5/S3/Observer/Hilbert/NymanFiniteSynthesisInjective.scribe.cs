@@ -44,7 +44,6 @@ internal sealed class NymanFiniteSynthesisInjectiveDocument : IScribeDocumentDef
                 DescribeRole.Theorem),
             Paragraph(Text(
                 "The statement includes N=0 and assumes no Riemann hypothesis. "
-                + "Its Gram kernel is consequently zero, so finite-dimensional Gram inversion "
-                + "applies. Quantitative lower spectral bounds and limiting density "
+                + "Quantitative lower spectral bounds and limiting density "
                 + "require further estimates and are not asserted here.")))));
 }
