@@ -18,6 +18,8 @@ $$Injective(q) \land (\forall (g: 2I), NormSq(b(g)) = 4 \land NormSq(q(g)) = 1 \
 
 The scalar embedding sends a plus b times the golden generator to a plus b times the real golden ratio. The irrationality of the golden ratio makes it injective. The sum of the squared doubled coordinates is four in each family. For the last family, the squares of the two golden entries sum to three. Multiplication by either generator satisfies the doubled Hamilton product on each of the 120 coordinates. Each element has a word in the two generators, so the same product identity holds for arbitrary elements. Inversion changes the signs of the three imaginary coordinates.
 
+Write $\pi: 2I \to A_{5}$ for the homomorphism induced by conjugation on the five Hurwitz configurations.
+
 **Theorem 1.2 (Conjugation on the five Hurwitz configurations).**
 
 $$Card(2I) = 120 \land Injective(H) \land (\forall (g: 2I), \forall (k: Fin 5), C(g, H(k)) = H(\pi(g)(k))) \land Surjective(\pi) \land \ker(\pi) = \{1, -1\} \land Card(\ker(\pi)) = 2$$
@@ -28,7 +30,7 @@ $$Card(2I) = 120 \land Injective(H) \land (\forall (g: 2I), \forall (k: Fin 5), 
 
 *Commentary.*
 
-Let H(k) be the conjugate of the twenty-four Hurwitz units by the kth power of s, for the five indices from zero through four. Write C(g, H(k)) for pointwise quaternion conjugation. The action of s is the five-cycle in index order, and the action of t is the three-cycle sending 1 to 4, 4 to 2, and 2 to 1. Conjugation respects products, and the five sets are distinct. Thus the permutation of the five sets defines a homomorphism into the alternating group on the five indices. Its kernel contains just the two scalar elements, and its image has order sixty, the order of the alternating group.
+Let H(k) be the conjugate of the twenty-four Hurwitz units by the kth power of s, for the five indices from zero through four. Write C(g, H(k)) for pointwise quaternion conjugation. The action of s is the five-cycle in index order, and the action of t is the three-cycle sending 1 to 4, 4 to 2, and 2 to 1. Conjugation respects products, and the five sets are distinct. Thus the permutation of the five sets defines π. Its kernel contains just the two scalar elements, and its image has order sixty, the order of the alternating group.
 
 **Theorem 1.3 (A commutator and one conjugate generate both groups).**
 
@@ -40,7 +42,7 @@ $$s = c \cdot d \land t = c \cdot d \cdot d \land Closure(\{c, d\}) = Top_{2I} \
 
 *Commentary.*
 
-The doubled coordinates of s are (phi, phi minus 1, 1, 0). Those of t are (1, 1, 1, 1). Put c equal to the commutator of s and t in the order s times t times inverse s times inverse t. Put d equal to its conjugate by the positive j unit. The two displayed products give back s and t. Their images therefore generate the alternating group. In each group the commutator subgroup contains the first generator of the pair and, by normality, its conjugate. It therefore equals the full group. The derived series of each group stays at the full group.
+The doubled coordinates of s are (phi, phi minus 1, 1, 0). Those of t are (1, 1, 1, 1). Put c equal to the commutator of s and t in the order s times t times inverse s times inverse t. Put d equal to its conjugate by the positive j unit. The two displayed products give back s and t, so c and d generate 2I and π c and π d generate A₅. The commutator subgroup of 2I contains c and, by normality, d, so it equals 2I. Mathlib's commutator_alternatingGroup_eq_top gives commutator A₅ = ⊤. The derived series of each group stays at the full group.
 
 **Theorem 1.4 (Homomorphisms into abelian groups).**
 
@@ -54,9 +56,9 @@ $$\forall (A: Type), [CommGroup(A)], \forall (f: MonoidHom(2I, A)), \forall (g: 
 
 A homomorphism to an abelian group kills the designated commutator c and hence also its conjugate d. Those two elements generate the group.
 
-**Theorem 1.5 (Every map from the binary icosahedral group to a solvable group has nontrivial kernel).**
+**Theorem 1.5 (No faithful homomorphism from 2I or A₅ into a solvable group).**
 
-$$\forall (S: Type), [Group(S)], [IsSolvable(S)], \forall (f: MonoidHom(2I, S)), \neg Injective(f) \land \ker(f) \neq \perp$$
+$$(\forall (S: Type*), [Group(S)], [IsSolvable(S)], \forall (f: MonoidHom(2I, S)), \neg Injective(f) \land \ker(f) \neq \perp) \land (\forall (S: Type*), [Group(S)], [IsSolvable(S)], \forall (g: MonoidHom(A_{5}, S)), \neg Injective(g) \land \ker(g) \neq \perp)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Algebra/IcosahedralRotors/BinaryIcosahedralD5.binary_icosahedral_hom_to_solvable` (`✓ std3`). ∎
 
@@ -64,7 +66,7 @@ $$\forall (S: Type), [Group(S)], [IsSolvable(S)], \forall (f: MonoidHom(2I, S)),
 
 *Commentary.*
 
-An injective homomorphism into a solvable group would make the binary icosahedral group solvable. Triviality of the kernel is equivalent to injectivity.
+An injective homomorphism into a solvable group would make its domain solvable. Both domains are nontrivial perfect groups, so neither is solvable. Triviality of the kernel is equivalent to injectivity.
 
 ## References
 

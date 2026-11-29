@@ -10,7 +10,7 @@ import D5.S0.Carrier.Ring
 import Mathlib.Algebra.Quaternion
 import Mathlib.GroupTheory.Index
 import Mathlib.GroupTheory.IsPerfect
-import Mathlib.GroupTheory.SpecificGroups.Alternating
+import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -693,18 +693,8 @@ theorem commutator_generation_and_perfection :
     apply Fintype.one_lt_card_iff_nontrivial.1
     rw [card_alternatingGroup]
     decide
-  have hA5 : commutator (alternatingGroup (Fin 5)) = ⊤ := by
-    apply top_unique
-    rw [← pair_top_A5, Subgroup.closure_le]
-    have hc : π c ∈ commutator (alternatingGroup (Fin 5)) := by
-      rw [c, map_commutatorElement]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top (π s)) (Subgroup.mem_top (π t))
-    intro g hg
-    change g = π c ∨ g = π d at hg
-    rcases hg with rfl | rfl
-    · exact hc
-    · rw [d, map_mul, map_mul, map_inv]
-      exact (inferInstance : (commutator (alternatingGroup (Fin 5))).Normal).conj_mem _ hc (π jUnit)
+  have hA5 := commutator_alternatingGroup_eq_top (α := Fin 5)
+    (by simp [Nat.card_eq_fintype_card])
   letI : Group.IsPerfect BinaryIcosahedral := ⟨perfect_binary⟩
   letI : Group.IsPerfect (alternatingGroup (Fin 5)) := ⟨hA5⟩
   exact ⟨commutator_words.1, commutator_words.2, pair_top, pair_top_A5,
@@ -728,22 +718,33 @@ theorem abelian_hom_trivial {A : Type*} [CommGroup A] (f : BinaryIcosahedral →
   rw [pair_top] at hle
   exact hle (Subgroup.mem_top g)
 
-/-- Every homomorphism from the binary icosahedral group to a solvable group has nontrivial kernel. -/
-theorem binary_icosahedral_hom_to_solvable {S : Type*} [Group S] [Group.IsSolvable S]
-    (f : BinaryIcosahedral →* S) : ¬ Function.Injective f ∧ f.ker ≠ ⊥ := by
-  letI : Nontrivial BinaryIcosahedral := ⟨⟨1, minusOne, by decide⟩⟩
-  letI : Group.IsPerfect BinaryIcosahedral := ⟨perfect_binary⟩
-  have h : ¬ Function.Injective f := fun hf =>
-    Group.IsPerfect.not_isSolvable BinaryIcosahedral
-      (Group.isSolvable_of_isSolvable_injective (f := f) hf)
-  exact ⟨h, fun hk => h ((MonoidHom.ker_eq_bot_iff f).1 hk)⟩
+/-- Homomorphisms from either group to a solvable group have nontrivial kernel. -/
+theorem binary_icosahedral_hom_to_solvable :
+    (∀ (S : Type*) [Group S] [Group.IsSolvable S] (f : BinaryIcosahedral →* S),
+      ¬ Function.Injective f ∧ f.ker ≠ ⊥) ∧
+    (∀ (S : Type*) [Group S] [Group.IsSolvable S] (g : alternatingGroup (Fin 5) →* S),
+      ¬ Function.Injective g ∧ g.ker ≠ ⊥) := by
+  obtain ⟨_, _, _, _, _, _, binaryNotSolvable, alternatingNotSolvable⟩ :=
+    commutator_generation_and_perfection
+  constructor
+  · intro S _ _ f
+    have h : ¬ Function.Injective f := fun hf =>
+      binaryNotSolvable (Group.isSolvable_of_isSolvable_injective (f := f) hf)
+    exact ⟨h, fun hk => h ((MonoidHom.ker_eq_bot_iff f).1 hk)⟩
+  · intro S _ _ g
+    have h : ¬ Function.Injective g := fun hg =>
+      alternatingNotSolvable (Group.isSolvable_of_isSolvable_injective (f := g) hg)
+    exact ⟨h, fun hk => h ((MonoidHom.ker_eq_bot_iff g).1 hk)⟩
 
 example : doubled s = ⟨⟨0, 1⟩, ⟨-1, 1⟩, 1, 0⟩ := by decide
 example : (1 : BinaryIcosahedral) ≠ minusOne := by decide
 example : toQuaternion minusOne = -1 := quaternion_neg_one
 example : π s ≠ 1 := by decide
-example (f : BinaryIcosahedral →* Multiplicative ℤ) : f s = 1 := abelian_hom_trivial f s
-example (f : BinaryIcosahedral →* Multiplicative ℤ) : ¬ Function.Injective f :=
-  (binary_icosahedral_hom_to_solvable f).1
+example : (1 : BinaryIcosahedral →* Multiplicative ℤ) s = 1 := abelian_hom_trivial 1 s
+example :
+    (¬ Function.Injective (1 : BinaryIcosahedral →* Multiplicative ℤ)) ∧
+    (¬ Function.Injective (1 : alternatingGroup (Fin 5) →* Multiplicative ℤ)) := by
+  obtain ⟨binaryCase, alternatingCase⟩ := binary_icosahedral_hom_to_solvable.{0, 0}
+  exact ⟨(binaryCase (Multiplicative ℤ) 1).1, (alternatingCase (Multiplicative ℤ) 1).1⟩
 
 end D5.S3.Quantum.Algebra.IcosahedralRotors.BinaryIcosahedralD5

@@ -40,33 +40,35 @@ internal sealed class BinaryIcosahedralD5Document : IScribeDocumentDefinition
                 + "of the 120 coordinates. Each element has a word in the two generators, so the "
                 + "same product identity holds for arbitrary elements. Inversion changes the signs "
                 + "of the three imaginary coordinates."),
+            Paragraph(Text("Write "), Math(Seq(Pi, Colon, Sp, G, Sp, To, Sp, A5)),
+                Text(" for the homomorphism induced by conjugation on the five Hurwitz configurations.")),
             Result("icosahedral_double_cover", "Conjugation on the five Hurwitz configurations", Cover(),
                 "Let H(k) be the conjugate of the twenty-four Hurwitz units by the kth power of s, "
                 + "for the five indices from zero through four. Write C(g, H(k)) for pointwise "
                 + "quaternion conjugation. The action of s is the five-cycle in index order, and "
                 + "the action of t is the three-cycle sending 1 to 4, 4 to 2, and 2 to 1. "
                 + "Conjugation respects products, and the five sets are distinct. Thus the permutation "
-                + "of the five sets defines a homomorphism into the alternating group on the five "
-                + "indices. Its kernel contains just the two scalar elements, and its image has "
-                + "order sixty, the order of the alternating group."),
+                + "of the five sets defines π. Its kernel contains just the two scalar elements, "
+                + "and its image has order sixty, the order of the alternating group."),
             Result("commutator_generation_and_perfection", "A commutator and one conjugate generate both groups",
                 Perfection(),
                 "The doubled coordinates of s are (phi, phi minus 1, 1, 0). Those of t are "
                 + "(1, 1, 1, 1). Put c equal to the commutator of s and t in the order "
                 + "s times t times inverse s times inverse t. Put d equal to its conjugate by "
-                + "the positive j unit. The two displayed products give back s and t. Their images "
-                + "therefore generate the alternating group. In each group the commutator "
-                + "subgroup contains the first generator of the pair and, by normality, its "
-                + "conjugate. It therefore equals the full group. "
+                + "the positive j unit. The two displayed products give back s and t, so c and d "
+                + "generate 2I and π c and π d generate A₅. The commutator subgroup of 2I contains c "
+                + "and, by normality, d, so it equals 2I. Mathlib's commutator_alternatingGroup_eq_top "
+                + "gives commutator A₅ = ⊤. "
                 + "The derived series of each group stays at the full group."),
             Result("abelian_hom_trivial", "Homomorphisms into abelian groups", Abelian(),
                 "A homomorphism to an abelian group kills the designated commutator c and hence "
                 + "also its conjugate d. Those two elements generate the group."),
             Result("binary_icosahedral_hom_to_solvable",
-                "Every map from the binary icosahedral group to a solvable group has nontrivial kernel",
-                SolvableCodomain(G),
-                "An injective homomorphism into a solvable group would make the binary icosahedral "
-                + "group solvable. Triviality of the kernel is equivalent to injectivity."))));
+                "No faithful homomorphism from 2I or A₅ into a solvable group",
+                And(Parens(SolvableCodomain(G, "f")), Parens(SolvableCodomain(A5, "g"))),
+                "An injective homomorphism into a solvable group would make its domain solvable. "
+                + "Both domains are nontrivial perfect groups, so neither is solvable. "
+                + "Triviality of the kernel is equivalent to injectivity."))));
 
     private static DocumentBlock.Describe Result(string name, string heading, Formula statement, string proof) =>
         Describe.Lean(DescribeId.Create(name.Replace('_', '-')),
@@ -151,10 +153,10 @@ internal sealed class BinaryIcosahedralD5Document : IScribeDocumentDefinition
             AllOf("f", Call("MonoidHom", G, Id("A")),
                 AllOf("g", G, Equal(Call("f", GElement), D(1))))));
 
-    private static Formula SolvableCodomain(Formula domain) =>
-        AllOf("S", Id("Type"), Seq(Instance(Call("Group", Id("S"))),
+    private static Formula SolvableCodomain(Formula domain, string map) =>
+        AllOf("S", Seq(Id("Type"), Star), Seq(Instance(Call("Group", Id("S"))),
             Instance(Call("IsSolvable", Id("S"))),
-            AllOf("f", Call("MonoidHom", domain, Id("S")),
-                And(Seq(Neg, Sp, Call("Injective", Id("f"))),
-                    Binary(Apply(Ker, Id("f")), Neq, Perp)))));
+            AllOf(map, Call("MonoidHom", domain, Id("S")),
+                And(Seq(Neg, Sp, Call("Injective", Id(map))),
+                    Binary(Apply(Ker, Id(map)), Neq, Perp)))));
 }
