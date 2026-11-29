@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Permanental/SunTrigonometric/OddCyclicTrigProducts
+   generality: G
+   mirror-B: none(waiver:covered-by-sun-trigonometric-permanents-blueprint)
+   mirror-E: none(waiver:direct-lean-proof-component)
+   anchors: []
+   utility: none
+   digest: Primitive-root products give the two positive first-column normalizations. -/
+
 module
 
 import OmegaBuild.Commands
@@ -14,8 +22,6 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-Omega original.
-
 Positive half-products of sine and tangent at odd order, obtained from the
 primitive-root product and the sine double-angle formula.
 -/

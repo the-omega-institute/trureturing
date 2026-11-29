@@ -1,6 +1,14 @@
+/- GID: D5/S3/Combinatorics/Permanental/SunTrigonometric/OddCyclicPermanent
+   generality: G
+   mirror-B: none(waiver:covered-by-sun-trigonometric-permanents-blueprint)
+   mirror-E: none(waiver:direct-lean-proof-component)
+   anchors: []
+   utility: none
+   digest: Character orthogonality compares an odd cyclic permanent with its augmentation. -/
+
 module
 
-public import OmegaMath.Matrix.PermanentCycles
+public import D5.S3.Combinatorics.Permanental.SunTrigonometric.PermanentCycles
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 public import Mathlib.Algebra.MonoidAlgebra.Basic
 import Mathlib.Algebra.BigOperators.Fin
@@ -8,8 +16,6 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Push
 
 /-!
-Omega original.
-
 Inversion-invariant integer coefficients on an odd cyclic group give integral
 half-character sums. The cycle expansion transfers the comparison with the
 augmentation to permanents.

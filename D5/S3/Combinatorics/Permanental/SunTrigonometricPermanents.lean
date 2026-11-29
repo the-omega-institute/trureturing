@@ -8,7 +8,7 @@
 
 module
 
-public import OmegaMath.Harmonic.OddCyclicTrigColumns
+public import D5.S3.Combinatorics.Permanental.SunTrigonometric.OddCyclicTrigColumns
 import Mathlib.Data.Nat.Factorial.BigOperators
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases

@@ -1,7 +1,15 @@
+/- GID: D5/S3/Combinatorics/Permanental/SunTrigonometric/OddCyclicTrigColumns
+   generality: G
+   mirror-B: none(waiver:covered-by-sun-trigonometric-permanents-blueprint)
+   mirror-E: none(waiver:direct-lean-proof-component)
+   anchors: []
+   utility: none
+   digest: Integral group algebra columns encode the sine and tangent ratios. -/
+
 module
 
-public import OmegaMath.Harmonic.OddCyclicPermanent
-public import OmegaMath.Harmonic.OddCyclicTrigProducts
+public import D5.S3.Combinatorics.Permanental.SunTrigonometric.OddCyclicPermanent
+public import D5.S3.Combinatorics.Permanental.SunTrigonometric.OddCyclicTrigProducts
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Convert
@@ -9,8 +17,6 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-Omega original.
-
 Sine and tangent ratios at odd-order characters have integer coefficients in
 the cyclic group algebra. The alternating geometric sum constructs the
 tangent coefficients without dividing in the group algebra.

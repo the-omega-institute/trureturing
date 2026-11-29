@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Permanental/SunTrigonometric/PermanentCycles
+   generality: G
+   mirror-B: none(waiver:covered-by-sun-trigonometric-permanents-blueprint)
+   mirror-E: none(waiver:direct-lean-proof-component)
+   anchors: []
+   utility: none
+   digest: Signed products of cycle sums expand the permanent, including singleton cycles. -/
+
 module
 
 public import OmegaBuild.Commands
@@ -8,8 +16,6 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.SplitIfs
 
 /-!
-Omega original.
-
 The permanent is an alternating sum of products of cycle sums. Singleton cycles
 are included, so that the column fibres partition the entire index type.
 -/

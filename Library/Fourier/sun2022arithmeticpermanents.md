@@ -5,7 +5,7 @@ year: 2022
 title: "Arithmetic properties of some permanents"
 doi: 10.48550/arXiv.2108.07723
 url: https://arxiv.org/abs/2108.07723v7
-claim: "Conjecture 4.2(i), equations (4.3) and (4.4): the two absolute-difference permanent congruences for every odd prime."
+claim: "Conjecture 4.2(i), equations (4.3) and (4.4): two absolute-difference permanent congruences for every odd prime. Conjectures 4.6(i) and 4.7(i), equations (1.19) and (1.22): s_n and t_n are both divisible by n at every odd composite order n > 1."
 strata_touched:
   - D5/S3/Combinatorics/Permanental/SunAbsoluteDifferenceCongruences
   - D5/S3/Combinatorics/Permanental/SunTrigonometricPermanents
