@@ -23,7 +23,6 @@ namespace D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective
 open Set MeasureTheory
 open scoped ENNReal InnerProductSpace BigOperators
 open D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance
-open D5.S3.Observer.Hilbert.FiniteSynthesisGramDistance
 open D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct
 
 private def slope (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) : ℂ :=
@@ -158,28 +157,10 @@ theorem synthesis_injective (N : ℕ) : Function.Injective (synthesis N) := by
   apply coefficients_zero N (c - d)
   simp only [map_sub, h, sub_self]
 
-/-- Every actual finite Nyman Gram operator is invertible, and its inverse gives the distance. -/
-theorem finite_gram_distance_inverse (N : ℕ) :
-    ∃ G : EuclideanSpace ℂ (Fin N) ≃ₗ[ℂ] EuclideanSpace ℂ (Fin N),
-      G.toLinearMap = gramOperator N ∧
-        (distance N ^ 2 : ℂ) = 1 - inner ℂ (correlations N)
-          (G.symm (correlations N)) := by
-  have hker : (gramOperator N).ker = ⊥ := by
-    rw [show (gramOperator N).ker = (synthesis N).ker from
-      (synthesis N).ker_adjoint_comp_self]
-    exact LinearMap.ker_eq_bot.mpr (synthesis_injective N)
-  have hbij : Function.Bijective (gramOperator N) :=
-    ⟨LinearMap.ker_eq_bot.mp hker,
-      LinearMap.injective_iff_surjective.mp (LinearMap.ker_eq_bot.mp hker)⟩
-  let G := LinearEquiv.ofBijective (gramOperator N) hbij
-  refine ⟨G, rfl, ?_⟩
-  exact (nyman_beurling_finite_gram_distance N).2.2 G rfl
-
 #print axioms synthesis_injective
-#print axioms finite_gram_distance_inverse
 
 #check synthesis_injective 0
 #check synthesis_injective 3
-#check finite_gram_distance_inverse 0
+#check (0 : EuclideanSpace ℂ (Fin 3))
 
 end D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective

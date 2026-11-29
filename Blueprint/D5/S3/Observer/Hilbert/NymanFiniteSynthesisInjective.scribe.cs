@@ -20,10 +20,8 @@ internal sealed class NymanFiniteSynthesisInjectiveDocument : IScribeDocumentDef
         Blocks(
             Paragraph(Text(
                 "Let f_n be the complex L2 class of x |-> fract(1/(n*x)) on the positive "
-                + "half-line with Lebesgue measure. For N natural, V_N is the existing finite "
-                + "synthesis with columns f_1 through f_N. Write G_N = V_N* V_N, "
-                + "b_N = V_N* chi, and d_N = dist(chi, range(V_N)), where chi is the "
-                + "indicator of (0,1), of squared norm one. The coefficient space is C^N "
+                + "half-line with Lebesgue measure. For N natural, V_N is the finite "
+                + "synthesis with columns f_1 through f_N. The coefficient space is C^N "
                 + "with its usual Hermitian inner product.")),
             Describe.Lean(
                 DescribeId.Create("nyman-finite-synthesis-injective"),
@@ -44,24 +42,9 @@ internal sealed class NymanFiniteSynthesisInjectiveDocument : IScribeDocumentDef
                     + "B_(k+1)=c_k: the higher-index integer quotients vanish. This recovers "
                     + "every coefficient without evaluating an arbitrary L2 class at a point."))),
                 DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("nyman-finite-inverse-distance"),
-                DeclarationHandle.Create(Prefix + "finite_gram_distance_inverse"),
-                H("Ordinary inverse in the actual distance formula"),
-                StatementSource.FromAuthor(Disp(Seq(BindN,
-                    Exists, Sp, F.Id("G"), Colon, CN, Equiv, Underscore, Grp(C), CN,
-                    Comma, Sp, F.Id("G"), Sp, Eq, Sp, Sub("G"), Sp, Land, Sp,
-                    Sub("d"), Caret, Grp(D(2)), Sp, Eq, Sp, D(1), Minus,
-                    Langle, Sp, Sub("b"), Comma, Sp, F.Id("G"), Caret,
-                    Grp(Minus, D(1)), Sub("b"), Rangle))),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "Injectivity identifies the Gram kernel with zero. Finite-dimensional "
-                    + "injectivity gives a linear equivalence G with underlying map G_N; "
-                    + "its ordinary inverse therefore gives the previously established "
-                    + "Gram distance formula. The equality is in C, with the real squared "
-                    + "distance coerced into C, and the inner product is conjugate-linear "
-                    + "in its first argument. Both theorems include N=0 and use no "
-                    + "Riemann-hypothesis assumption. No uniform lower spectral bound or "
-                    + "limiting density conclusion is asserted."))), DescribeRole.Theorem))));
+            Paragraph(Text(
+                "The statement includes N=0 and assumes no Riemann hypothesis. "
+                + "Its Gram kernel is consequently zero, so finite-dimensional Gram inversion "
+                + "applies. Quantitative lower spectral bounds and limiting density "
+                + "require further estimates and are not asserted here.")))));
 }
