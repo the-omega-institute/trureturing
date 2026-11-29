@@ -66,7 +66,7 @@ private theorem hit_spec (n t k v j : ℕ) (hv : v < n) :
   | zero => simp [firstHit]
   | succ k ih =>
     by_cases hvt : v = t
-    · subst t
+    · cases hvt
       simp only [firstHit, ↓reduceIte, Option.some.injEq]
       constructor
       · intro h
@@ -102,6 +102,7 @@ private theorem hit_spec (n t k v j : ℕ) (hv : v < n) :
             exact hprev (i + 1) (by omega)
 
 set_option maxHeartbeats 1000000 in
+-- Concrete transitions expand nested bounded-memory updates.
 private theorem miss_round (front tail : Program) (hp : front.length = 20)
     (w n t k v : ℕ) (s : State)
     (hn : 2 ≤ n) (hwidth : n * n ≤ 2 ^ w) (haddr : 11 ≤ 2 ^ w)
@@ -116,6 +117,7 @@ private theorem miss_round (front tail : Program) (hp : front.length = 20)
   have hdiff2 : t - v < 2 ^ w := by omega
   have hdiff : v - t + (t - v) < 2 ^ w := by omega
   have hne : v - t + (t - v) ≠ 0 := by omega
+  have htest : ¬ (v - t = 0 ∧ t - v = 0) := by omega
   have hsquare : v * v < 2 ^ w := by
     have := Nat.mul_le_mul (Nat.succ_le_of_lt hv) (Nat.succ_le_of_lt hv)
     nlinarith
@@ -123,13 +125,14 @@ private theorem miss_round (front tail : Program) (hp : front.length = 20)
   have hprod : v * v / n * n < 2 ^ w :=
     lt_of_le_of_lt (Nat.div_mul_le_self _ _) hsquare
   have hrem : v * v - v * v / n * n = v * v % n := by
-    have := Nat.mod_add_div (v * v) n
+    have : v * v % n + v * v / n * n = v * v := by
+      simpa [Nat.mul_comm] using Nat.mod_add_div (v * v) n
     omega
   have hres : v * v % n < 2 ^ w := lt_trans (Nat.mod_lt _ (by omega)) hnfit
   have hcount : k + 1 < 2 ^ w := by omega
   have idx (i : ℕ) (hi : i < 11) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
   simp [run, step, code, List.getElem?_append, hp, Instr.effect, setCell,
-    Ready, ScanFrame, hpc, h0, h1, h3, h8, h9, h10, hne,
+    Ready, ScanFrame, hpc, h0, h1, h3, h8, h9, h10, hne, htest,
     idx 0, idx 1, idx 3, idx 5, idx 7, idx 8, idx 9, idx 10,
     Nat.mod_eq_of_lt hdiff1, Nat.mod_eq_of_lt hdiff2, Nat.mod_eq_of_lt hdiff,
     Nat.mod_eq_of_lt hcount, Nat.mod_eq_of_lt hsquare, Nat.mod_eq_of_lt hquot,
@@ -138,6 +141,7 @@ private theorem miss_round (front tail : Program) (hp : front.length = 20)
   simp [h3, h5, h7, h9, h10]
 
 set_option maxHeartbeats 1000000 in
+-- Concrete transitions expand nested bounded-memory updates.
 private theorem loop (r : ℕ) (front tail : Program) (hp : front.length = 20)
     (w n t v : ℕ) (s : State)
     (hn : 2 ≤ n) (hwidth : n * n ≤ 2 ^ w) (haddr : 11 ≤ 2 ^ w)
@@ -158,7 +162,7 @@ private theorem loop (r : ℕ) (front tail : Program) (hp : front.length = 20)
     have hd : v - t + (t - v) < 2 ^ w := by omega
     have idx (i : ℕ) (hi : i < 11) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
     by_cases hvt : v = t
-    · subst t
+    · cases hvt
       simp [firstHit, run, step, code, List.getElem?_append, hp, Instr.effect,
         setCell, ScanFrame, residue, hpc, h0, h3, h8, h9, h10,
         idx 0, idx 3, idx 5, idx 7, idx 8, idx 9, idx 10,
@@ -166,8 +170,9 @@ private theorem loop (r : ℕ) (front tail : Program) (hp : front.length = 20)
       intro i h3 h5 h7 h9 h10
       simp [h3, h5, h7, h9, h10]
     · have hne : v - t + (t - v) ≠ 0 := by omega
+      have htest : ¬ (v - t = 0 ∧ t - v = 0) := by omega
       simp [firstHit, hvt, run, step, code, List.getElem?_append, hp, Instr.effect,
-        setCell, ScanFrame, residue, hpc, h0, h3, h8, h9, h10, hne,
+        setCell, ScanFrame, residue, hpc, h0, h3, h8, h9, h10, hne, htest,
         idx 0, idx 3, idx 5, idx 7, idx 8, idx 9, idx 10,
         Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt hd1, Nat.mod_eq_of_lt hd2,
         Nat.mod_eq_of_lt hd]
@@ -176,7 +181,7 @@ private theorem loop (r : ℕ) (front tail : Program) (hp : front.length = 20)
   | succ r ih =>
     by_cases hvt : v = t
     · rcases hs with ⟨hpc, h0, h1, h3, h8, h9, h10⟩
-      subst t
+      cases hvt
       have idx (i : ℕ) (hi : i < 11) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
       simp [firstHit, run, step, code, List.getElem?_append, hp, Instr.effect,
         setCell, ScanFrame, residue, hpc, h0, h3, h8, h9, h10,
@@ -209,6 +214,7 @@ private theorem loop (r : ℕ) (front tail : Program) (hp : front.length = 20)
           fun i h3 h5 h7 h9 h10 => (hm' i h3 h5 h7 h9 h10).trans (hm i h3 h5 h7 h9 h10)⟩
 
 set_option maxHeartbeats 1000000 in
+-- Concrete transitions expand nested bounded-memory updates.
 private theorem scan (front tail : Program) (hp : front.length = 20)
     (w n t k v : ℕ) (s : State)
     (hn : 2 ≤ n) (hwidth : n * n ≤ 2 ^ w) (haddr : 11 ≤ 2 ^ w)
@@ -297,15 +303,15 @@ theorem power_scan_runs (front tail : Program) (hp : front.length = 7)
       hn hwidth haddr ht hk hv hpc hready0 hready1 hval hready8 hready9
   refine ⟨f, ?_, hfpc, ?_, hf10, ?_, hf3, hf9, ?_, ?_⟩
   · rw [WordPower.run_add]
-    simp only [List.append_assoc] at hscan ⊢
+    simp only [List.append_assoc] at hscan hpower ⊢
     rw [hpower]
     exact hscan
   · exact (hfmem 2 (by decide) (by decide) (by decide) (by decide) (by decide)).trans hezero
   · rw [hf10]
     constructor
     · intro hh
-      cases hhval : h with
-      | none => simp only [hhval, Option.isSome_none, Bool.toNat_false] at hh; omega
+      cases hhval : firstHit n t k v with
+      | none => simp [hhval] at hh
       | some j =>
         have hspec := (hit_spec n t k v j hv).mp hhval
         exact ⟨j, hspec.1, hspec.2.1⟩
@@ -316,7 +322,7 @@ theorem power_scan_runs (front tail : Program) (hp : front.length = 7)
       have hprev : ∀ i < j, residue n v i ≠ t := by
         intro i hi heq
         exact Nat.find_min hex' hi ⟨by omega, heq⟩
-      have hhval : h = some j := (hit_spec n t k v j hv).mpr ⟨hj.1, hj.2, hprev⟩
+      have hhval : firstHit n t k v = some j := (hit_spec n t k v j hv).mpr ⟨hj.1, hj.2, hprev⟩
       simp [hhval]
   · exact ⟨hfin.trans hin, hfout.trans hout, fun i h2 h3 h4 h5 h7 h9 h10 =>
       (hfmem i h3 h5 h7 h9 h10).trans (hmem i h2 h3 h4 h5 h7)⟩
