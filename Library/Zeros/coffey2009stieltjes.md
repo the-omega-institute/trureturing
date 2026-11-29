@@ -843,7 +843,7 @@ $m=a<b<c$ is indefinite. Thus no termwise positivity transport is
 supplied. The same-source weighted sum retains the original unresolved
 sign problem; positivity of the whole transferred matrix is not
 asserted. The CS29 targets and endpoint half-variance remain unproved. The source identities and estimates are directly reused.
-the growing-parameter transfer is a paper application without Lean
+The growing-parameter transfer is a paper application without Lean
 certification, numerical execution or a literature-priority claim.
 
 ## CS13. An explicit whole-matrix transfer and its finite signed consumer

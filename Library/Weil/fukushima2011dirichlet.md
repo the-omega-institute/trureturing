@@ -198,7 +198,7 @@ Lean certification or an originality claim. The source supplies no
 one-half Poincare constant or spectral description. The same-test target
 $D(h)\ge\operatorname{Var}_\nu(h)/2$ remains
 unproved. The minimal realization suffices for the compact-test target.
-no stronger maximal-domain core equality is a prerequisite.
+No stronger maximal-domain core equality is a prerequisite.
 
 ## Weighted Fourier cutoff and a complete finite cosine family
 

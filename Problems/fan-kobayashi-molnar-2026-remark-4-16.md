@@ -162,6 +162,8 @@ reconstructed. The theorem instead applies to every pair satisfying their
 F equation. The two-variable monotonicity proposed in Remark 4.16 is not
 needed and is not asserted.
 
+<a id="undecided" name="undecided"></a>
+
 ### Consequences at and below κ = 3/2
 
 At $\kappa=3/2$, the frozen theorem
