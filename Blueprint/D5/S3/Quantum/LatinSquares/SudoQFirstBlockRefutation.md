@@ -60,6 +60,8 @@ Lean statement: `D5/S3/Quantum/LatinSquares/SudoQFirstBlockRefutation.projector`
 
 The outer product of a vector with its adjoint is the matrix with entries v_i times the conjugate of v_j.
 
+IsSudoku, CommonUnitary, firstBlockProbabilities, cycleTrace and Collision require [NeZero N]. For N = 0, ZMod 0 is the infinite type of integers. The hypothesis N ≥ 3 in the claim supplies [NeZero N].
+
 **Definition 1.5 (Rank-one projections and the three identity sums).**
 
 Lean statement: `D5/S3/Quantum/LatinSquares/SudoQFirstBlockRefutation.IsSudoku`

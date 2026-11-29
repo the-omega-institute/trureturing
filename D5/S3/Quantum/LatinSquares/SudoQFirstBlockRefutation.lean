@@ -8,16 +8,9 @@
 
 module
 
-public import Mathlib.Algebra.Star.StarProjection
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import OmegaBuild.Commands
 

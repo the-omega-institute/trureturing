@@ -20,6 +20,7 @@ internal sealed class SudoQFirstBlockRefutationDocument : IScribeDocumentDefinit
                 "Every cell is a complex matrix on the paired coordinate basis of dimension N squared."),
             Node("projector", "Outer product",
                 "The outer product of a vector with its adjoint is the matrix with entries v_i times the conjugate of v_j."),
+            Paragraph(Text("IsSudoku, CommonUnitary, firstBlockProbabilities, cycleTrace and Collision require [NeZero N]. For N = 0, ZMod 0 is the infinite type of integers. The hypothesis N ≥ 3 in the claim supplies [NeZero N].")),
             Node("IsSudoku", "Rank-one projections and the three identity sums",
                 "Every cell is an outer product of a vector with conjugate dot square one. This is the normalized rank-one orthogonal projection of Definition 2.1. The row sum varies the column pair, the column sum varies the row pair, and the block sum varies the two offsets at fixed block coordinates.",
                 literature: true),
