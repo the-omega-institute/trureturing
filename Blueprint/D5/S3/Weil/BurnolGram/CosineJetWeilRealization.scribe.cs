@@ -62,7 +62,8 @@ internal sealed class CosineJetWeilRealizationDocument : IScribeDocumentDefiniti
                     Paragraph(Text(
                         "Write F_b for the Fourier-Laplace transform of b, z_n=-i*(rho_n-1/2) for the actual spectral parameter of a nontrivial zero, and m_n for its analytic multiplicity. "
                         + "For indices r,s from zero through K, the actual full Weil Gram entry is the complete sum of m_n*F_b(z_n)*conj(F_b(conj(z_n)))*Q(z_n)^(r+s). "
-                        + "Every analytic multiplicity and conjugate spectral reading is retained. The existing absolute mixed summability theorem applies to these actual compact smooth tests.")),
+                        + "Every analytic multiplicity and conjugate spectral reading is retained. The zero divisor satisfies sum_n m_n/(1+Re(z_n)^2)^2 < infinity unconditionally, by the existing finite-head and fourth-moment tail theorem. "
+                        + "The existing absolute mixed summability theorem applies to these actual compact smooth tests.")),
                     Paragraph(Text(
                         "For any natural T at least five and finite E containing the symmetric spectral cutoff at T+1, the norm of the difference from the exact mixed head over E is at most C_r*C_s*rationalFourthMomentTail(T). "
                         + "The unconditional critical strip supplies the two conjugate closed-strip bounds. Their product is compared to the existing ordinate fourth moment, then summed over the entire complement. No unknown operator norm or assumed tail estimate remains.")),
