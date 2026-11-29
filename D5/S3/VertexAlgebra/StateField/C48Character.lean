@@ -221,6 +221,57 @@ private theorem normalizedDelta_ne_zero : normalizedDelta ≠ 0 := by
   intro hzero
   simpa [hzero] using normalizedDelta_constant
 
+/-- The level-one weight-32 numerator for the quadratic contact, scaled by
+240 before multiplication by the cubic pairing. -/
+def quadraticContactNumerator : ModularForm 𝒮ℒ 32 :=
+  let delta := (CuspForm.discriminant : ModularForm 𝒮ℒ 12)
+  ModularForm.mcast (by decide) (E₄.pow 8) -
+    (1968 : ℂ) • ModularForm.mcast (by decide) ((E₄.pow 5).mul delta) +
+    (685354 : ℂ) • ModularForm.mcast (by decide) ((E₄.pow 2).mul (delta.pow 2))
+
+private def quadraticContactNumeratorCoeff (n : ℕ) : ℤ :=
+  convolutionPow eisensteinCoeff 8 n -
+    1968 * integerConvolution (convolutionPow eisensteinCoeff 5) discriminantCoefficient n +
+    685354 * integerConvolution (convolutionPow eisensteinCoeff 2)
+      (convolutionPow discriminantCoefficient 2) n
+
+private theorem coeff_quadraticContactNumerator (n : ℕ) :
+    (qExpansion 1 quadraticContactNumerator).coeff n = (quadraticContactNumeratorCoeff n : ℂ) := by
+  have coeff_delta (i : ℕ) :
+      (qExpansion 1 (CuspForm.discriminant : ModularForm 𝒮ℒ 12)).coeff i =
+        (discriminantCoefficient i : ℂ) := discriminantCoefficient_correct i
+  let expansion := ModularForm.qExpansionAddHom one_pos one_mem_strictPeriods_SL 32
+  change (expansion quadraticContactNumerator).coeff n = _
+  rw [quadraticContactNumerator, map_add, map_sub]
+  simp only [expansion, ModularForm.qExpansionAddHom_apply, FunLike.coe_smul]
+  rw [ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL,
+    ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL]
+  simp only [ModularForm.qExpansion_mcast,
+    ModularForm.qExpansion_mul one_pos one_mem_strictPeriods_SL,
+    ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL,
+    PowerSeries.smul_eq_C_mul, map_add, map_sub, PowerSeries.coeff_C_mul,
+    coeff_convolutionPow coeff_eisenstein,
+    coeff_convolution (coeff_convolutionPow coeff_eisenstein 5) coeff_delta,
+    coeff_convolution (coeff_convolutionPow coeff_eisenstein 2)
+      (coeff_convolutionPow coeff_delta 2),
+    quadraticContactNumeratorCoeff, Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_ofNat]
+
+/-- The three coefficients that determine the weight-32 numerator by Sturm. -/
+theorem quadraticContactNumerator_prefix (n : ℕ) (hn : n < 3) :
+    (qExpansion 1 quadraticContactNumerator).coeff n =
+      (([1, -48, 1066] : List ℤ)[n]?.getD 0 : ℂ) := by
+  have certified : ∀ i : Fin 3,
+      quadraticContactNumeratorCoeff i = ([1, -48, 1066] : List ℤ)[i.val]?.getD 0 := by
+    decide +kernel
+  rw [coeff_quadraticContactNumerator, certified ⟨n, hn⟩]
+
+/-- The first coefficients of the square of the discriminant divided by its
+leading power of the cusp parameter. -/
+theorem normalizedDelta_sq_prefix (n : ℕ) (hn : n < 3) :
+    (normalizedDelta ^ 2).coeff n = (([1, -48, 1080] : List ℤ)[n]?.getD 0 : ℂ) := by
+  rw [coeff_convolutionPow coeff_shifted_discriminant, (coefficient_certificate ⟨n, by omega⟩).2]
+  interval_cases n <;> rfl
+
 private theorem regularized_coeff_of_prefix_zero {Z : PowerSeries ℂ}
     (prefixZero : ∀ n < 3, Z.coeff n = 0) {n : ℕ} (hn : n ≤ 3) :
     (normalizedDelta ^ 2 * Z).coeff n = Z.coeff n := by
@@ -438,6 +489,7 @@ theorem vacuum_complement_ordinary_trace_zero {G : Grading F} {ω : V}
 
 run_cmd do
   for name in [``grade_finranks_of_character, ``primary_three_finrank_of_character,
+      ``quadraticContactNumerator_prefix, ``normalizedDelta_sq_prefix,
       ``ordinary_trace_zero_of_modular, ``ordinary_trace_series_twelve_of_modular,
       ``primary_ordinary_trace_zero_below_three, ``vacuum_complement_ordinary_trace_zero] do
     let axioms ← Lean.collectAxioms name

@@ -6,6 +6,7 @@
    utility: none
    digest: The first three ordinary trace coefficients of the diagonal quadratic contact. -/
 
+import D5.S3.VertexAlgebra.StateField.C48Character
 import D5.S3.VertexAlgebra.StateField.C48PrimaryTripleTrace
 import D5.S3.VertexAlgebra.StateField.C48MixedPrimaryCovariance
 import Mathlib.RingTheory.PowerSeries.Log
@@ -241,7 +242,7 @@ theorem quadraticContact_initial_coefficients :
       have eq := ward a [insertionWeight a - 2, 2]
         (by
           intro r hr
-          simp at hr
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
           rcases hr with rfl | rfl <;> omega)
         (by simp)
       simp only [positiveWord, LinearMap.comp_apply, LinearMap.id_apply,
@@ -277,8 +278,49 @@ theorem quadraticContact_initial_coefficients :
     dsimp [C]
     ring
 
+open C48Character (quadraticContactNumerator quadraticContactNumerator_prefix
+  normalizedDelta_sq_prefix)
+open UpperHalfPlane ModularForm
+open scoped MatrixGroups
+
+include grades gradeOne vir translate virAdj hx weightX highestX adjX in
+/-- Given the period-one expansion of the regularized quadratic contact, Sturm
+identifies its weight-32 form with the explicit Eisenstein-discriminant numerator. -/
+theorem quadraticContact_modular_identification (f : ModularForm 𝒮ℒ 32)
+    (regularized : qExpansion 1 f =
+      (qExpansion 1 ModularForm.discriminant).divXPowOrder ^ 2 * quadraticContactSeries G x) :
+    f = (form (μ 3 x x) x / 240) • quadraticContactNumerator := by
+  let C := form (μ 3 x x) x
+  change f = (C / 240) • quadraticContactNumerator
+  obtain ⟨h0, h1, h2⟩ :=
+    quadraticContact_initial_coefficients grades gradeOne vir translate virAdj hx weightX highestX adjX
+  have scaledExpansion :
+      qExpansion 1 ((C / 240) • quadraticContactNumerator : ModularForm 𝒮ℒ 32) =
+        (C / 240) • qExpansion 1 quadraticContactNumerator :=
+    ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL (C / 240)
+      quadraticContactNumerator
+  apply sub_eq_zero.mp
+  apply ModularForm.sturm_bound_levelOne
+  have order : (↑(3 : ℕ) : ℕ∞) ≤
+      (qExpansion 1 (f - (C / 240) • quadraticContactNumerator)).order := by
+    apply PowerSeries.nat_le_order_iff.mpr
+    intro n hn
+    let expansion := ModularForm.qExpansionAddHom one_pos one_mem_strictPeriods_SL 32
+    change (expansion (f - (C / 240) • quadraticContactNumerator)).coeff n = 0
+    rw [map_sub, map_sub, ModularForm.qExpansionAddHom_apply, regularized,
+      ModularForm.qExpansionAddHom_apply, scaledExpansion, PowerSeries.coeff_smul,
+      quadraticContactNumerator_prefix n hn, PowerSeries.coeff_mul,
+      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    have deltaCoeff (i : ℕ) (hi : i ∈ Finset.range (n + 1)) :=
+      normalizedDelta_sq_prefix i (by have := Finset.mem_range.mp hi; omega)
+    rw [Finset.sum_congr rfl fun i hi => by rw [deltaCoeff i hi]]
+    interval_cases n <;>
+      norm_num [Finset.sum_range_succ, h0, h1, h2, C, smul_eq_mul] <;> ring
+  exact lt_of_lt_of_le (by decide) order
+
 run_cmd do
-  for name in [``bracketOneCoeff_eq, ``quadraticContact_initial_coefficients] do
+  for name in [``bracketOneCoeff_eq, ``quadraticContact_initial_coefficients,
+      ``quadraticContact_modular_identification] do
     let axioms ← Lean.collectAxioms name
     unless axioms.all (fun axiomName =>
         [``propext, ``Classical.choice, ``Quot.sound].contains axiomName) do
