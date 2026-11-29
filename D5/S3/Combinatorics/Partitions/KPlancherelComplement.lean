@@ -8,6 +8,7 @@
 
 import OmegaBuild.Commands
 import OmegaMath.Combinatorics.RaisingOperatorDeterminant
+import OmegaMath.Combinatorics.SquarefreeValues
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Basic.Real.Basic
@@ -2786,6 +2787,143 @@ private theorem degree_rawColumnTarget (m : Multiplicities k) (i : Fin k)
   change degree (rawColumnTarget m i) + i.val = degree m + (i.val + 1) at weighted
   omega
 
+section SquarefreeCoefficients
+
+open Omega.SquarefreeValues
+
+private def shiftedRow {l : List ℕ} (U : Finset (Fin l.length × Fin l.length))
+    (a : Fin l.length) : ℤ :=
+  (l.get a : ℤ) + ((U.filter fun p => p.1 = a).card : ℤ) -
+    ((U.filter fun p => p.2 = a).card : ℤ)
+
+private theorem sum_shiftedRow {l : List ℕ} (U : Finset (Fin l.length × Fin l.length)) :
+    (∑ a, shiftedRow U a) = (l.sum : ℤ) := by
+  classical
+  have hcard (f : Fin l.length × Fin l.length → Fin l.length) :
+      ∑ a, ((U.filter fun p => f p = a).card : ℤ) = (U.card : ℤ) := by
+    rw [← Nat.cast_sum, ← Finset.card_eq_sum_card_fiberwise (fun p _ => Finset.mem_univ (f p))]
+  have hs : ∑ a : Fin l.length, l.get a = l.sum := by
+    rw [← List.sum_ofFn, List.ofFn_get]
+  simp only [shiftedRow, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Nat.cast_sum]
+  rw [hs]
+  push_cast
+  rw [hcard Prod.fst, hcard Prod.snd, add_sub_cancel_right]
+
+private theorem rows_sum (m : Multiplicities k) : (rows m).sum = degree m := by
+  have h (l : List (Fin k)) :
+      (l.flatMap fun i => List.replicate (m i) (i.val + 1)).sum =
+        (l.map fun i => (i.val + 1) * m i).sum := by
+    induction l with
+    | nil => rfl
+    | cons a l ih =>
+      simp [List.sum_append, ih, Nat.mul_comm]
+  rw [rows, h, List.map_reverse, List.sum_reverse, degree]
+  simp only [List.finRange, List.map_ofFn, List.sum_ofFn, Function.comp_apply]
+
+variable (σ : Type*) [Fintype σ] [DecidableEq σ]
+
+private noncomputable def completeAt (z : ℤ) : MvPolynomial σ ℚ :=
+  if z < 0 then 0 else MvPolynomial.hsymm σ ℚ z.toNat
+
+private theorem completeAt_hasValue (z : ℤ) :
+    HasValue (completeAt σ z) z.toNat (reciprocalFactorial z) := by
+  by_cases hz : z < 0
+  · simp [completeAt, Omega.RaisingOperatorDeterminant.reciprocalFactorial, hz, HasValue]
+  · simpa only [completeAt, Omega.RaisingOperatorDeterminant.reciprocalFactorial,
+      ite_eq_right hz] using hasValue_hsymm (σ := σ) z.toNat
+
+/-- Eq. (3) in the finite alphabet, with h₀ = 1 and hᵣ = 0 for r < 0. -/
+private noncomputable def sourcePolynomial (m : Multiplicities k) : MvPolynomial σ ℚ :=
+  let parts := rows m
+  ∑ U ∈ (raisingPairs k parts).powerset, MvPolynomial.C ((-1 : ℚ) ^ U.card) *
+    ∏ a : Fin parts.length, completeAt σ (shiftedRow U a)
+
+private theorem sourcePolynomial_hasValue (m : Multiplicities k) :
+    HasValue (sourcePolynomial σ m) (degree m) (sourceCoefficient m) := by
+  classical
+  intro S
+  unfold sourcePolynomial sourceCoefficient
+  simp only [MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul]
+  rw [Finset.mul_sum]
+  have hsum : (if S.card = degree m then
+      ∑ U ∈ (raisingPairs k (rows m)).powerset, (degree m).factorial *
+        ((-1 : ℚ) ^ U.card * ∏ a, reciprocalFactorial (shiftedRow U a)) else 0) =
+      ∑ U ∈ (raisingPairs k (rows m)).powerset, if S.card = degree m then
+        (degree m).factorial * ((-1 : ℚ) ^ U.card * ∏ a, reciprocalFactorial (shiftedRow U a))
+        else 0 := by split <;> simp_all
+  simp only [shiftedRow] at hsum
+  rw [hsum]
+  refine Finset.sum_congr rfl fun U _ => ?_
+  let z := shiftedRow (l := rows m) U
+  have hprod := HasValue.prod Finset.univ (fun a => completeAt σ (z a)) (fun a => (z a).toNat)
+    (fun a => reciprocalFactorial (z a)) (fun a => completeAt_hasValue σ (z a))
+  change ((-1 : ℚ) ^ U.card) * (∏ a, completeAt σ (z a)).coeff (squarefree S) =
+    if S.card = degree m then (degree m).factorial * ((-1 : ℚ) ^ U.card * ∏ a, reciprocalFactorial (z a))
+      else 0
+  rw [hprod S]
+  by_cases h : ∀ a, 0 ≤ z a
+  · have hdegree : (∑ a, (z a).toNat) = degree m := by
+      apply Int.ofNat_inj.mp
+      rw [Nat.cast_sum]
+      simp only [Int.toNat_of_nonneg (h _)]
+      rw [sum_shiftedRow, rows_sum]
+    simp only [hdegree]
+    split <;> simp [mul_left_comm]
+  · push Not at h
+    obtain ⟨a, ha⟩ := h
+    have he : (∏ a, reciprocalFactorial (z a)) = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ a)
+        (by simp [Omega.RaisingOperatorDeterminant.reciprocalFactorial, ha])
+    simp [he]
+
+private theorem degree_add_rectangle (m : Multiplicities k) (i : Fin k) :
+    degree (fun j => m j + rectangle i j) = degree m + degree (rectangle i) := by
+  simp only [degree, Nat.mul_add, Finset.sum_add_distrib]
+
+private theorem rectangleProduct_of_polynomial (m : Multiplicities k) (i : Fin k)
+    (h : let σ := Fin (degree m + degree (rectangle i))
+         sourcePolynomial σ (fun j => m j + rectangle i j) =
+           sourcePolynomial σ m * sourcePolynomial σ (rectangle i)) :
+    sourceCoefficient (fun j => m j + rectangle i j) =
+      sourceCoefficient m * sourceCoefficient (rectangle i) := by
+  let n := degree m + degree (rectangle i)
+  let S : Finset (Fin n) := Finset.univ
+  have hS : S.card = n := by simp [S]
+  have left := sourcePolynomial_hasValue (Fin n) (fun j => m j + rectangle i j) S
+  have right := ((sourcePolynomial_hasValue (Fin n) m).mul
+    (sourcePolynomial_hasValue (Fin n) (rectangle i))) S
+  change sourcePolynomial (Fin n) _ = _ at h
+  rw [h, right, degree_add_rectangle, hS, ite_eq_left rfl, ite_eq_left rfl] at left
+  have hn : ((n.factorial : ℕ) : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
+  exact mul_left_cancel₀ hn left.symm
+
+private theorem pieri_of_polynomial {k : ℕ} (_hk : 0 < k) (m : Multiplicities k)
+    (h : let σ := Fin (degree m + 1)
+         MvPolynomial.hsymm σ ℚ 1 * sourcePolynomial σ m =
+           ∑ i ∈ weakCoverColumns m, sourcePolynomial σ (rawColumnTarget m i)) :
+    ∑ i ∈ weakCoverColumns m, sourceCoefficient (rawColumnTarget m i) =
+      sourceCoefficient m := by
+  classical
+  let n := degree m + 1
+  let S : Finset (Fin n) := Finset.univ
+  have hS : S.card = 1 + degree m := by simp [S, n, Nat.add_comm]
+  have left := ((hasValue_hsymm (σ := Fin n) 1).mul (sourcePolynomial_hasValue (Fin n) m)) S
+  change MvPolynomial.hsymm (Fin n) ℚ 1 * sourcePolynomial (Fin n) m = _ at h
+  rw [h, MvPolynomial.coeff_sum, ite_eq_left hS] at left
+  have hcoef (i : Fin k) (hi : i ∈ weakCoverColumns m) :
+      (sourcePolynomial (Fin n) (rawColumnTarget m i)).coeff (squarefree S) =
+        (n.factorial : ℚ) * sourceCoefficient (rawColumnTarget m i) := by
+    have ha := (Finset.mem_filter.mp hi).2.1
+    have hv := sourcePolynomial_hasValue (Fin n) (rawColumnTarget m i) S
+    rw [degree_rawColumnTarget m i ha, show S.card = n from by simp [S], ite_eq_left rfl] at hv
+    exact hv
+  rw [Finset.sum_congr rfl hcoef, ← Finset.mul_sum] at left
+  rw [Nat.add_comm 1 (degree m)] at left
+  norm_num at left
+  exact mul_left_cancel₀ (by exact_mod_cast Nat.factorial_ne_zero n) left
+
+end SquarefreeCoefficients
+
 private theorem rawProbability_eq_paperRatio (m : Multiplicities k) (i : Fin k)
     (hi : i ∈ weakCoverColumns m) :
     let n := rawColumnTarget m i
@@ -3178,9 +3316,9 @@ private noncomputable def columnKernel (m μ : Reduced k) : ℚ :=
   ∑ i ∈ projectedColumns m μ, columnWeight m i
 
 private theorem rawCoefficient_eq
-    (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
-      sourceCoefficient (fun j => n j + rectangle i j) =
-        sourceCoefficient n * sourceCoefficient (rectangle i))
+    (rectangleProduct : ∀ (n : Reduced k) (i : Fin k),
+      sourceCoefficient (fun j => liftReduced n j + rectangle i j) =
+        sourceCoefficient (liftReduced n) * sourceCoefficient (rectangle i))
     (m μ : Reduced k) (i : Fin k)
     (hμ : reduce (rawColumnTarget (liftReduced m) i) = μ) :
     sourceCoefficient (rawColumnTarget (liftReduced m) i) =
@@ -3194,9 +3332,9 @@ private theorem rawCoefficient_eq
   · simp [columnWeight, hwrap]
 
 private theorem sourceTransition_eq_doob (m μ : Reduced k)
-    (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
-      sourceCoefficient (fun j => n j + rectangle i j) =
-        sourceCoefficient n * sourceCoefficient (rectangle i)) :
+    (rectangleProduct : ∀ (n : Reduced k) (i : Fin k),
+      sourceCoefficient (fun j => liftReduced n j + rectangle i j) =
+        sourceCoefficient (liftReduced n) * sourceCoefficient (rectangle i)) :
     sourceTransition m μ = doob columnKernel (sourceCoefficient ∘ liftReduced) m μ := by
   classical
   simp only [sourceTransition, doob, columnKernel, Function.comp_apply,
@@ -3206,9 +3344,9 @@ private theorem sourceTransition_eq_doob (m μ : Reduced k)
   rw [rawCoefficient_eq rectangleProduct m μ i (Finset.mem_filter.mp hi).2]
 
 private theorem columnKernel_harmonic (m : Reduced k)
-    (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
-      sourceCoefficient (fun j => n j + rectangle i j) =
-        sourceCoefficient n * sourceCoefficient (rectangle i))
+    (rectangleProduct : ∀ (n : Reduced k) (i : Fin k),
+      sourceCoefficient (fun j => liftReduced n j + rectangle i j) =
+        sourceCoefficient (liftReduced n) * sourceCoefficient (rectangle i))
     (pieri : ∑ i ∈ weakCoverColumns (liftReduced m),
       sourceCoefficient (rawColumnTarget (liftReduced m) i) = sourceCoefficient (liftReduced m)) :
     (∑ μ, columnKernel m μ * sourceCoefficient (liftReduced μ)) =
@@ -3265,9 +3403,9 @@ private theorem columnKernel_eq_labelledKernel (m μ : Reduced k) :
       wrap, Fin.eta]
 
 private theorem sourceTransition_connected
-    (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
-      sourceCoefficient (fun j => n j + rectangle i j) =
-        sourceCoefficient n * sourceCoefficient (rectangle i))
+    (rectangleProduct : ∀ (n : Reduced k) (i : Fin k),
+      sourceCoefficient (fun j => liftReduced n j + rectangle i j) =
+        sourceCoefficient (liftReduced n) * sourceCoefficient (rectangle i))
     (positive : ∀ m : Reduced k, 0 < sourceCoefficient (liftReduced m))
     (rectanglePositive : ∀ i : Fin k, 0 < sourceCoefficient (rectangle i))
     (m μ : Reduced k) :
@@ -3296,12 +3434,16 @@ private theorem sourceTransition_connected
   rw [ite_eq_left edge] at hle
   exact (weightPositive i j).trans_le hle
 
-private theorem real_stationary_of_source_identities
-    (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
-      sourceCoefficient (fun j => n j + rectangle i j) =
-        sourceCoefficient n * sourceCoefficient (rectangle i))
-    (pieri : ∀ m : Reduced k, ∑ i ∈ weakCoverColumns (liftReduced m),
-      sourceCoefficient (rawColumnTarget (liftReduced m) i) = sourceCoefficient (liftReduced m))
+private theorem real_stationary_of_source_identities (hk : 0 < k)
+    (rectanglePolynomial : ∀ (r : Reduced k) (i : Fin k),
+      let σ := Fin (degree (liftReduced r) + degree (rectangle i))
+      sourcePolynomial σ (fun j => liftReduced r j + rectangle i j) =
+        sourcePolynomial σ (liftReduced r) * sourcePolynomial σ (rectangle i))
+    (pieriPolynomial : ∀ r : Reduced k,
+      let m := liftReduced r
+      let σ := Fin (degree m + 1)
+      MvPolynomial.hsymm σ ℚ 1 * sourcePolynomial σ m =
+        ∑ i ∈ weakCoverColumns m, sourcePolynomial σ (rawColumnTarget m i))
     (positive : ∀ m : Reduced k, 0 < sourceCoefficient (liftReduced m)) :
     let P := fun m μ : Reduced k => (sourceTransition m μ : ℝ)
     let H := fun m : Reduced k => (sourceCoefficient (liftReduced m) : ℝ)
@@ -3310,6 +3452,10 @@ private theorem real_stationary_of_source_identities
     StationaryProbability P π ∧ (∀ ν, StationaryProbability P ν → ν = π) ∧
       (∀ m, π (complement m) = π m) := by
   classical
+  have rectangleProduct (r : Reduced k) (i : Fin k) :=
+    rectangleProduct_of_polynomial (liftReduced r) i (rectanglePolynomial r i)
+  have pieri (r : Reduced k) :=
+    pieri_of_polynomial hk (liftReduced r) (pieriPolynomial r)
   let : Nonempty (Reduced k) := ⟨fun i => ⟨0, Nat.sub_pos_of_lt i.isLt⟩⟩
   let c : Reduced k ≃ Reduced k :=
     ⟨complement, complement, complement_involutive, complement_involutive⟩
