@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/DecayRamsey/Supplier/SaturatedMatrice
 
 *Commentary.*
 
-For H and a at least two with log H at most a, put k equal to H times a times the saturated-matrix row count. The k-color triangle Ramsey number is at least the k-th power of H divided by exp 4.
+For H and a at least two with log H at most a, put k equal to H times a times the saturated-matrix row count. The k-color triangle Ramsey number is at least the k-th power of (H / exp 4).
 
 ## References
 
