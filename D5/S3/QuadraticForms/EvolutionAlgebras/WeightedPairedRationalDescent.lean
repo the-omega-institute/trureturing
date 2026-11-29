@@ -26,7 +26,7 @@ namespace D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedRationalDescent
 
 open PairedDigraphEvolutionAlgebra (pairedPerm)
 open PairedDigraphRingPoints (Aut Coordinates rowPerm)
-open DiagonalRingMonomial (cornerProjection permutationIdempotent)
+open DiagonalRingMonomial (cornerProjection cornerProjection_val permutationIdempotent)
 open WeightedPairedDigraphEvolutionAlgebra
 open WeightedPairedDigraphRingPoints
 
@@ -177,5 +177,128 @@ theorem normalized_corner (φ : K →+* S) (hm : 2 ≤ m)
     rw [hs]
     exact map_one _
   simpa only [hunitPhase, mul_one] using he
+
+private def corner_aut_assembly (wS : V → V → S) {q : Equiv.Perm (V ⊕ V) → S}
+    (hq : CompleteOrthogonalIdempotents q)
+    (f : ∀ p, Aut (product (fun v u => cornerProjection hq p (wS v u)) m)) :
+    {a : Aut (product wS m) // ∀ p x i,
+      cornerProjection hq p (a.val x i) = (f p).val (cornerProjection hq p ∘ x) i} := by
+  let e := hq.ringEquivOfComm
+  let restrict (x : Coordinates S V) p := cornerProjection hq p ∘ x
+  let assemble (x : ∀ p, Coordinates ((hq.idem p).Corner) V) : Coordinates S V :=
+    fun i => e.symm (fun p => x p i)
+  have restrict_assemble (x : ∀ p, Coordinates ((hq.idem p).Corner) V) (p) :
+      restrict (assemble x) p = x p := by
+    funext i
+    exact congrFun (e.apply_symm_apply (fun p => x p i)) p
+  have ext_corners {x y : Coordinates S V} (h : ∀ p, restrict x p = restrict y p) : x = y := by
+    funext i
+    apply e.injective
+    exact funext fun p => congrFun (h p) i
+  let F (x : Coordinates S V) := assemble (fun p => (f p).val (restrict x p))
+  let B (x : Coordinates S V) := assemble (fun p => (f p).val.symm (restrict x p))
+  have hF (x : Coordinates S V) p : restrict (F x) p = (f p).val (restrict x p) :=
+    restrict_assemble _ p
+  have hB (x : Coordinates S V) p : restrict (B x) p = (f p).val.symm (restrict x p) :=
+    restrict_assemble _ p
+  let L : Coordinates S V ≃ₗ[S] Coordinates S V :=
+    { toFun := F
+      invFun := B
+      left_inv := fun x => ext_corners fun p => by
+        rw [hB, hF, LinearEquiv.symm_apply_apply]
+      right_inv := fun x => ext_corners fun p => by
+        rw [hF, hB, LinearEquiv.apply_symm_apply]
+      map_add' := fun x y => ext_corners fun p => by
+        change restrict (F (x + y)) p = restrict (F x + F y) p
+        have hadd (u v : Coordinates S V) : restrict (u + v) p = restrict u p + restrict v p :=
+          funext fun i => map_add (cornerProjection hq p) (u i) (v i)
+        rw [hadd, hF, hF, hF, hadd, map_add]
+      map_smul' := fun c x => ext_corners fun p => by
+        change restrict (F (c • x)) p = restrict (c • F x) p
+        have hsmul (u : Coordinates S V) :
+            restrict (c • u) p = cornerProjection hq p c • restrict u p :=
+          funext fun i => map_mul (cornerProjection hq p) c (u i)
+        rw [hsmul, hF, hF, hsmul, map_smul] }
+  refine ⟨⟨L, fun x => ext_corners fun p => ?_⟩, fun p x i => congrFun (hF x p) i⟩
+  let μ := product (fun v u => cornerProjection hq p (wS v u)) m
+  have hprod (y : Fin m → Coordinates S V) :
+      restrict (product wS m y) p = μ (fun j => restrict (y j) p) :=
+    funext fun i => product_map (cornerProjection hq p) y i
+  change restrict (F (product wS m x)) p = restrict (product wS m (F ∘ x)) p
+  rw [hF, hprod, hprod, (f p).property]
+  exact congrArg μ (funext fun j => (hF (x j) p).symm)
+
+set_option warn.classDefReducibility false in
+/-- A complete permutation partition with a normalized field lift and a corner
+root of unity on every nonzero piece reconstructs a unique actual automorphism. -/
+def assembleNormalizedPartition (φ : K →+* S) (hm : 2 ≤ m) (v₀ : V)
+    {q : Equiv.Perm (V ⊕ V) → S} (hq : CompleteOrthogonalIdempotents q)
+    (d : ∀ p, q p ≠ 0 →
+      {t : Parameters E w m // t.phase v₀ = 1 ∧ p = rowPerm E t.perm} ×
+        rootsOfUnity (m - 1) (hq.idem p).Corner) :
+    Unique {a : Aut (product (fun v u => φ (w v u)) m) //
+      permutationIdempotent (automorphismMatrix a) (automorphismMatrix a⁻¹) = q ∧
+      ∀ p (hp : q p ≠ 0) x i, cornerProjection hq p (a.val x i) =
+        ((d p hp).2.val : (hq.idem p).Corner) *
+          cornerProjection hq p (actionLinear (mapParameters φ (d p hp).1.val) x i)} := by
+  classical
+  let proj := cornerProjection hq
+  let twist p (hp : q p ≠ 0) : Parameters E (fun v u => proj p (φ (w v u))) m :=
+    let base := mapParameters ((proj p).comp φ) (d p hp).1.val
+    let z := (d p hp).2
+    ⟨base.perm, fun v => z * base.phase v, fun v u => by
+      change proj p (φ (w v u)) * (z.val.val * (base.phase u).val.val) =
+        (z.val.val * (base.phase v).val.val) *
+          proj p (φ (w (base.perm.val v) (base.perm.val u)))
+      rw [mul_left_comm, mul_assoc (z.val.val)]
+      exact congrArg (fun r => z.val.val * r) (base.weight_mul_phase v u)⟩
+  let f p : Aut (product (fun v u => proj p (φ (w v u))) m) :=
+    if hp : q p ≠ 0 then actionAut (by omega) (twist p hp) else 1
+  have hfactor p (hp : q p ≠ 0) x j :
+      (f p).val (proj p ∘ x) j =
+        ((d p hp).2.val : (hq.idem p).Corner) *
+          proj p (actionLinear (mapParameters φ (d p hp).1.val) x j) := by
+    let t := (d p hp).1.val
+    obtain ⟨i, rfl⟩ := (pairedPerm t.perm.val).surjective j
+    have hf : f p = actionAut (by omega) (twist p hp) := dite_eq_left hp
+    rw [hf]
+    change actionLinear (twist p hp) (proj p ∘ x) (pairedPerm (twist p hp).perm.val i) =
+      _ * proj p (actionLinear (mapParameters φ t) x (pairedPerm (mapParameters φ t).perm.val i))
+    rw [actionLinear_apply, actionLinear_apply, map_mul, mapParameters_tagPhase]
+    cases i <;> exact mul_assoc _ _ _
+  obtain ⟨a, ha⟩ := corner_aut_assembly (fun v u => φ (w v u)) hq f
+  have haction p (hp : q p ≠ 0) x i := (ha p x i).trans (hfactor p hp x i)
+  have hpartition : permutationIdempotent (automorphismMatrix a) (automorphismMatrix a⁻¹) = q := by
+    symm
+    apply (monomial hm a).unique q hq.complete
+    intro p i j hij
+    by_cases hp : q p = 0
+    · simp [hp]
+    let t := (d p hp).1.val
+    have he := haction p hp (Pi.single j 1) i
+    change proj p (automorphismMatrix a i j) = _ at he
+    have hrow : p = rowPerm E t.perm := (d p hp).1.property.2
+    change p = (pairedPerm t.perm.val).symm at hrow
+    have hmon : actionLinear (mapParameters φ t) (Pi.single j 1) i = 0 := by
+      rw [show i = pairedPerm t.perm.val (p i) by rw [hrow, Equiv.apply_symm_apply]]
+      change actionLinear (mapParameters φ t) (Pi.single j 1)
+        (pairedPerm (mapParameters φ t).perm.val (p i)) = 0
+      rw [actionLinear_apply, Pi.single_eq_of_ne (Ne.symm hij), mul_zero]
+    rw [hmon, map_zero, mul_zero] at he
+    rw [← cornerProjection_val hq]
+    exact congrArg Subtype.val he
+  refine ⟨⟨a, hpartition, haction⟩, fun b => ?_⟩
+  apply Subtype.ext
+  apply Subtype.ext
+  apply LinearEquiv.ext
+  intro x
+  funext i
+  apply hq.ringEquivOfComm.injective
+  funext p
+  change proj p (b.val.val x i) = proj p (a.val x i)
+  by_cases hp : q p ≠ 0
+  · exact (b.property.2 p hp x i).trans (haction p hp x i).symm
+  · apply Subtype.ext
+    rw [cornerProjection_val, cornerProjection_val, not_ne_iff.mp hp, zero_mul, zero_mul]
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedRationalDescent
