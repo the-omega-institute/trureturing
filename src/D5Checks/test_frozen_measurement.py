@@ -20,6 +20,7 @@ MATHLIB_ONLY = "D5.S0.Automata.FernauRystsovIntermediateReset"
 OFFICIAL = "D5.S0.Computability.KernelComponentPayload"
 PRIVATE_INDUCTIVE = "D5.S0.Computability.ConditionalComplexityFloor"
 TETRAHEDRON = "D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron"
+COMPILED_MODULES = (OFFICIAL, GUARDED_WALL, TETRAHEDRON, PRIVATE_INDUCTIVE, MATHLIB_ONLY)
 
 
 class FrozenMeasurement(unittest.TestCase):
@@ -55,13 +56,12 @@ class FrozenMeasurement(unittest.TestCase):
     def test_compiled_pair(self):
         inspector = portable.ROOT / ".lake/build/lean-inspector/producer/bin/reportInspector"
         self.assertTrue(inspector.is_file(), "prepare reportInspector before running this test")
-        names = [OFFICIAL, GUARDED_WALL, TETRAHEDRON, PRIVATE_INDUCTIVE, MATHLIB_ONLY]
-        subprocess.run(["lake", "build", *("+" + name for name in names)],
+        subprocess.run(["lake", "build", *("+" + name for name in COMPILED_MODULES)],
                        cwd=portable.ROOT, check=True)
         with tempfile.TemporaryDirectory(prefix="omega-frozen-test-") as temporary:
             tmp = Path(temporary)
             request, official, result = (tmp / name for name in ("request", "official", "result"))
-            request.write_text(json.dumps(names))
+            request.write_text(json.dumps(COMPILED_MODULES))
             subprocess.run(["lake", "env", inspector, "--frozen-dependencies-v1", request, official],
                            cwd=portable.ROOT, check=True)
             portable.frozen_measurement(request, official, inspector, result)
