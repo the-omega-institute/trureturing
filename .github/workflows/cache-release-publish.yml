@@ -43,12 +43,15 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           sparse-checkout-cone-mode: false
-          sparse-checkout: /.github/actions/lean-cache-shards/pin-source.py
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/scripts/report_backlog.py
           persist-credentials: false
       - id: pin
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/actions/lean-cache-shards/pin-source.py --skip-published compiler
+          COMPILER_RESUME_SOURCE: ${{ vars.COMPILER_RESUME_SOURCE }}
+        run: python3 .github/scripts/report_backlog.py --pin-compiler
       - if: steps.pin.outputs.upload == 'true'
         uses: actions/upload-artifact@v6
         with:
