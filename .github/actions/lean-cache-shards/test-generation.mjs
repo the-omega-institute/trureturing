@@ -159,7 +159,7 @@ test('Omega unit worker runs the budgeted assignment with action runtime and pro
   await writeFile(join(root, 'bin', 'bash'), `#!/usr/bin/env node
 const assert = require('node:assert/strict');
 assert.deepEqual(process.argv.slice(2), ['.github/actions/lean-compile-layer/measure.sh', '--compile',
-  'python3', 'tools/scripts/workflow/ci_compute.py', 'run', 'python3', '-B', 'src/D5Checks/unit_worker.py',
+  'python3', '-B', 'src/D5Checks/unit_worker.py', '--ci',
   'plan.json', 'assignment.json', 'receipts.json', 'result.json']);
 const env = process.env;
 assert.equal(env.CI, 'true');

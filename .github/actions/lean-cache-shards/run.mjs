@@ -907,8 +907,7 @@ async function main() {
       if (!value) throw new Error('missing Omega unit worker input ' + name);
       return value;
     });
-    const command = ['tools/scripts/workflow/ci_compute.py', 'run', 'python3', '-B',
-      'src/D5Checks/unit_worker.py', ...inputs];
+    const command = ['-B', 'src/D5Checks/unit_worker.py', '--ci', ...inputs];
     const child = spawn('bash', ['.github/actions/lean-compile-layer/measure.sh', '--compile', 'python3', ...command],
       { cwd: workspace, stdio: 'inherit' });
     const [code, signal] = await once(child, 'exit');

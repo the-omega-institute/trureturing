@@ -150,8 +150,8 @@ class Compiler:
                 yield relative, self.ir.joinpath(*relative.parts[1:])
 
     @staticmethod
-    def build(compilers, temp, environment):
-        lake = compilers[0].lake
+    def build(compilers, temp, environment, budget=()):
+        lake = [*budget, *compilers[0].lake]
         for compiler in compilers:
             if compiler.facet == "shared":
                 value = subprocess.check_output([*lake, "query", compiler.name + ":shared"], cwd=ROOT, env=environment,
@@ -313,10 +313,7 @@ def projection_files(tree):
     return upstream_portable().foundation_files(tree)
 
 
-def write_projection(tree, view, archive):
-    import tarfile
-    files = projection_files(tree)
-    upstream_portable().make_view(tree, view, files, snapshot=True)
+def pack_projection(view, archive):
     with tarfile.open(archive, "w") as bundle:
         for path in projection_files(view):
             part = tarfile.TarInfo(path.relative_to(view).as_posix())
@@ -343,8 +340,71 @@ def install_projection(tree, view, archive):
     return upstream_portable().fingerprint(tree, files)
 
 
+def write_audits(units, selections, paths, directory, executable, hosted, environment):
+    reports = {}
+    comparisons = defaultdict(list)
+    for key, unit in units:
+        name = unit["module"]
+        basis_only = unit.get("basis_only", False)
+        clients = [] if basis_only else [name]
+        selected = {} if basis_only else selections[name]
+        excluded = selected.get("mathlibOnly", {})
+        reports[key] = {"backend": "mathlib", "consumerModules": clients,
+                        "mathlibOnly": excluded, "declarations": {}}
+        if excluded:
+            for row in selected["declarations"]:
+                if row["module"] == name:
+                    reports[key]["declarations"][row["name"]] = row
+        else:
+            basis = (name,) if basis_only else tuple(unit["basis"])
+            for backend in unit["comparisons"]:
+                comparisons[backend, basis].append(key)
+    for (backend, basis), group in comparisons.items():
+        clients = {n: key for key in group for n in reports[key]["consumerModules"]}
+        file = directory / "comparison.json"
+        portable.compare_consumers(paths[backend], paths["reference"], list(clients), list(basis),
+                                   environment, report=file, executable=executable,
+                                   hosted=hosted if backend == "hosted" else None)
+        # The original Lean report contains declarations of explicitly named clients
+        # and the shared strict foundation. All clients in this call have that same basis.
+        for row in json.loads(file.read_bytes())["declarations"]:
+            owner = clients.get(row["module"])
+            for key in [owner] if owner is not None else group:
+                rows = reports[key]["declarations"]
+                if rows.setdefault(row["name"], row) != row:
+                    raise ValueError("inconsistent official axiom measurement: " + row["name"])
+    for key, report in reports.items():
+        report["declarations"] = [report["declarations"][k] for k in sorted(report["declarations"])]
+        put_json(directory / key, report)
+
+
+def produce(operation, directory, inputs, environment):
+    if operation == "audit":
+        write_audits(inputs["units"], inputs["selections"], inputs["paths"], directory,
+                     Path(inputs["executable"]), tuple(map(Path, inputs["hosted"])), environment)
+    elif operation == "select":
+        names = inputs["names"]
+        plan = portable.backend_plan(inputs["search"], names, environment)
+        excluded = plan["mathlibOnly"]
+        selections = {name: {"mathlibOnly": {name: excluded[name]} if name in excluded else {},
+                             "declarations": []} for name in names}
+        for row in plan["declarations"]:
+            name = row["module"]
+            if name in selections and name in excluded:
+                selections[name]["declarations"].append(row)
+        put_json(directory / "selection.json", selections)
+    elif operation == "projection":
+        tree = Path(inputs["source"])
+        upstream_portable().make_view(tree, directory / "projection", projection_files(tree), snapshot=True)
+    elif operation == "tool":
+        portable.build_audit(environment)
+    else:
+        raise ValueError("unknown Omega computation: " + operation)
+
+
 class Worker:
-    def __init__(self, plan, receipts, directory, store):
+    def __init__(self, plan, receipts, directory, store, *, budgeted=False):
+        self.budget = [sys.executable, ROOT / "tools/scripts/workflow/ci_compute.py", "run"] if budgeted else []
         self.plan, self.receipts = plan, dict(receipts)
         self.units = plan["compiler_dag"]["units"]
         self.directory, self.store = directory, store
@@ -415,15 +475,10 @@ class Worker:
     def select_many(self, names):
         missing = sorted(set(names) - self.selections.keys())
         if missing:
-            plan = portable.backend_plan(self.search("product"), missing, self.environment)
-            for name in missing:
-                excluded = plan["mathlibOnly"]
-                self.selections[name] = {"mathlibOnly": {name: excluded[name]} if name in excluded else {},
-                                         "declarations": []}
-            for row in plan["declarations"]:
-                name = row["module"]
-                if name in self.selections and name in plan["mathlibOnly"]:
-                    self.selections[name]["declarations"].append(row)
+            with tempfile.TemporaryDirectory(dir=self.directory) as temp:
+                directory = Path(temp)
+                self.compute("select", directory, names=missing, search=self.search("product"))
+                self.selections.update(json.loads((directory / "selection.json").read_bytes()))
 
     def overlay(self, operation, assignment):
         if not os.environ.get("OMEGA_OVERLAY_CACHE"):
@@ -443,43 +498,24 @@ class Worker:
             _, libraries = lake_layout(backend == "strict", with_reg, reference=backend == "reference")
             use_cache(operation, backend, libraries, sources)
 
+    def compute(self, operation, directory, **inputs):
+        # The allowance owns the producer process and its children. Cache I/O stays with this worker.
+        if not self.budget:
+            return produce(operation, directory, inputs, self.environment)
+        request = directory / "compute-input.json"
+        put_json(request, inputs)
+        subprocess.run([*self.budget, sys.executable, "-B", __file__, "--produce", operation, request],
+                       cwd=ROOT, env=self.environment, check=True)
+
     def audits(self, keys, directory):
-        reports = {}
-        comparisons = defaultdict(list)
-        for key in keys:
-            unit = self.units[key]
-            name = unit["module"]
-            basis_only = unit.get("basis_only", False)
-            clients = [] if basis_only else [name]
-            selected = {} if basis_only else self.selections[name]
-            excluded = selected.get("mathlibOnly", {})
-            reports[key] = {"backend": "mathlib", "consumerModules": clients,
-                            "mathlibOnly": excluded, "declarations": {}}
-            if excluded:
-                for row in selected["declarations"]:
-                    if row["module"] == name:
-                        reports[key]["declarations"][row["name"]] = row
-            else:
-                basis = (name,) if basis_only else tuple(unit["basis"])
-                for backend in unit["comparisons"]:
-                    comparisons[backend, basis].append(key)
-        for (backend, basis), group in comparisons.items():
-            clients = {n: key for key in group for n in reports[key]["consumerModules"]}
-            file = directory / "comparison.json"
-            portable.compare_consumers(self.search(backend), self.search("reference"), list(clients), list(basis),
-                                       self.environment, report=file, executable=self.audit_executable,
-                                       hosted=(self.views["strict"], self.projection) if backend == "hosted" else None)
-            # The original Lean report contains declarations of explicitly named clients
-            # and the shared strict foundation. All clients in this call have that same basis.
-            for row in json.loads(file.read_bytes())["declarations"]:
-                owner = clients.get(row["module"])
-                for key in [owner] if owner is not None else group:
-                    rows = reports[key]["declarations"]
-                    if rows.setdefault(row["name"], row) != row:
-                        raise ValueError("inconsistent official axiom measurement: " + row["name"])
-        for key, report in reports.items():
-            report["declarations"] = [report["declarations"][k] for k in sorted(report["declarations"])]
-            put_json(directory / key, report)
+        units = [(key, self.units[key]) for key in keys]
+        names = {unit["module"] for _, unit in units}
+        selections = {name: self.selections[name] for name in names if name in self.selections}
+        backends = {backend for _, unit in units for backend in unit["comparisons"]
+                    if not selections.get(unit["module"], {}).get("mathlibOnly") or unit.get("basis_only")}
+        paths = {name: self.search(name) for name in backends | {"reference"}} if backends else {}
+        self.compute("audit", directory, units=units, selections=selections, paths=paths,
+                     executable=str(self.audit_executable), hosted=[str(self.views["strict"]), str(self.projection)])
 
     def complete(self, key, file, outcome):
         unit = self.units[key]
@@ -558,16 +594,17 @@ class Worker:
                     print(f"Seeded {seeded} cold reference modules from verified strict receipts for Lake to check",
                           flush=True)
                 if compilers:
-                    Compiler.build(list(compilers.values()), directory, self.environment)
+                    Compiler.build(list(compilers.values()), directory, self.environment, self.budget)
             for key in keys:
                 unit = self.units[key]
                 outcome = kind
                 if kind == "tool":
-                    portable.build_audit(self.environment)
+                    self.compute("tool", directory)
                     file = portable.AUDIT
                 elif kind == "projection":
                     raw = self.projection_inputs(unit, directory / "raw")
-                    write_projection(raw, directory / "projection", file)
+                    self.compute("projection", directory, source=str(raw))
+                    pack_projection(directory / "projection", file)
                 elif kind == "audit":
                     file = directory / key
                 elif key in compilers:
@@ -584,7 +621,7 @@ class Worker:
                 self.complete(key, file, outcome)
 
 
-def assigned(plan_file, assignment_file, receipts_file, result_file):
+def assigned(plan_file, assignment_file, receipts_file, result_file, *, budgeted=False):
     plan, assignment, receipts = [json.loads(p.read_bytes()) for p in (plan_file, assignment_file, receipts_file)]
     if (not isinstance(assignment, list) or len(assignment) != len(set(assignment))
             or not set(assignment) <= plan["compiler_dag"]["units"].keys()):
@@ -607,7 +644,7 @@ def assigned(plan_file, assignment_file, receipts_file, result_file):
     store = Store(shared or base / "omega-unit-blobs", remote=not shared)
     # omegaAudit resolves the pinned checkout by walking up from its executable.
     with tempfile.TemporaryDirectory(prefix="omega-unit-", dir=UPSTREAM / ".lake") as stage:
-        worker = Worker(plan, receipts, Path(stage), store)
+        worker = Worker(plan, receipts, Path(stage), store, budgeted=budgeted)
         results = {}
         worker.overlay("restore", assignment)
         for _, group in groupby(assignment, worker.group):
@@ -627,7 +664,21 @@ def assigned(plan_file, assignment_file, receipts_file, result_file):
         put_json(result_file, results)
 
 
+def main(args):
+    if len(args) == 3 and args[0] == "--produce":
+        request = Path(args[2])
+        produce(args[1], request.parent, json.loads(request.read_bytes()), upstream_portable().clean_environment())
+        return
+    budgeted = args[:1] == ["--ci"]
+    paths = args[1:] if budgeted else args
+    if len(paths) != 4:
+        sys.exit("usage: unit_worker.py [--ci] PLAN ASSIGNMENT RECEIPTS RESULT")
+    assigned(*map(Path, paths), budgeted=budgeted)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 5:
-        sys.exit("usage: unit_worker.py PLAN ASSIGNMENT RECEIPTS RESULT")
-    assigned(*map(Path, sys.argv[1:]))
+    try:
+        main(sys.argv[1:])
+    except subprocess.CalledProcessError as error:
+        print(error, file=sys.stderr)
+        sys.exit(error.returncode if error.returncode >= 0 else 128 - error.returncode)
