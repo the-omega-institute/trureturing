@@ -358,6 +358,360 @@ theorem casimirEight_mem_vacuum [FiniteDimensional ℂ (G.grade 8)]
 
 #print axioms casimirEight_mem_vacuum
 
+section Ward
+
+open C48VacuumWard (positiveWord wardFactor vacuumGram)
+open C48MixedPrimaryTrace (primary_commutator translation_mode_of_conformal)
+
+variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+
+include primaryRange in
+/-- The ordinary Casimir is homogeneous, including at the top vacuum mode. -/
+theorem casimir_mem_grade (n : ℤ) : casimir F n iP b hs ∈ G.grade n := by
+  have memThree (p : P) : iP p ∈ G.grade 3 := by
+    obtain ⟨x, _, hx⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
+    rw [← hx]
+    exact x.property
+  unfold casimir
+  refine Submodule.sum_mem _ fun i _ => ?_
+  simpa only [show 3 + 3 - (5 - n) - 1 = n by omega] using
+    G.mode_mem (memThree (b i)) (memThree (s.dualBasis hs b i)) (5 - n)
+
+variable (translate : F.translation = modesOfStateField F.stateField 0 ω)
+  (weightThree : ∀ p : P, modesOfStateField F.stateField 1 ω (iP p) = (3 : ℂ) • iP p)
+
+include vir grades gradeOne primaryRange translate weightThree in
+/-- A positive Virasoro mode lowers the ordinary Casimir with its Ward coefficient. -/
+theorem virasoro_casimir (n m : ℤ) (hm : 0 < m) :
+    μ (m + 1) ω (casimir F n iP b hs) =
+      ((n + 2 * m - 3 : ℤ) : ℂ) • casimir F (n - m) iP b hs := by
+  unfold casimir
+  rw [map_sum, Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  have step := primary_commutator (translation_mode_of_conformal translate)
+    (show μ 0 ω (iP (b i)) = F.translation (iP (b i)) by rw [translate])
+    (h := 3) (weightThree (b i))
+    (primary_highest vir grades gradeOne iP primaryRange (b i)) m (5 - n)
+    (iP (s.dualBasis hs b i))
+  rw [primary_highest vir grades gradeOne iP primaryRange _ m hm, map_zero, sub_zero,
+    show (m + 1) * (3 - 1) - (5 - n) = n + 2 * m - 3 by omega,
+    show m + (5 - n) = 5 - (n - m) by omega] at step
+  exact step
+
+variable (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
+  (virAdj : ∀ (r : ℤ) (x y : V), form (modesOfStateField F.stateField (1 - r) ω x) y =
+    form x (modesOfStateField F.stateField (r + 1) ω y))
+  (adjP : ∀ (p : P) (j : ℤ) (x y : V),
+    form (modesOfStateField F.stateField j (iP p) x) y =
+      -form x (modesOfStateField F.stateField (2 * 3 - 2 - j) (iP p) y))
+
+include grades primaryRange pairing adjP in
+/-- The odd primary adjoint and creation fix the sign of the vacuum Casimir. -/
+theorem casimir_zero :
+    casimir F 0 iP b hs = -(Fintype.card ι : ℂ) • F.vacuum := by
+  have h := casimir_mem_grade iP primaryRange b hs 0
+  rw [grades.vacuum_span] at h
+  obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp h
+  have creation (p : P) : μ (-1) (iP p) F.vacuum = iP p := F.creation _
+  have top : form (casimir F 0 iP b hs) F.vacuum = -(Fintype.card ι : ℂ) := by
+    rw [casimir, BilinForm.sum_left]
+    simp only [adjP, show (2 * 3 - 2 - (5 - 0) : ℤ) = -1 by decide, creation, pairing,
+      BilinForm.apply_dualBasis_left, ite_true, Finset.sum_neg_distrib, Finset.sum_const,
+      Finset.card_univ, nsmul_eq_mul, mul_one]
+  rw [← ha, form.map_smul₂, smul_eq_mul, grades.vacuum_norm, mul_one] at top
+  rw [← ha, top]
+
+include virAdj in
+private theorem vacuumWord_adjoint (rs : List ℤ) (v : V) :
+    form (vacuumWord F ω rs) v = form F.vacuum (positiveWord F ω rs v) := by
+  induction rs generalizing v with
+  | nil => rfl
+  | cons r rs ih => rw [vacuumWord, virAdj, ih, positiveWord, LinearMap.comp_apply]
+
+include vir grades gradeOne primaryRange translate weightThree in
+private theorem positiveWord_casimir (rs : List ℤ) (valid : ∀ r ∈ rs, 0 < r) (n : ℤ) :
+    positiveWord F ω rs (casimir F n iP b hs) =
+      (wardFactor 3 (5 - n) rs : ℂ) • casimir F (n - rs.sum) iP b hs := by
+  induction rs generalizing n with
+  | nil => simp [positiveWord, wardFactor]
+  | cons r rs ih =>
+    rw [positiveWord, LinearMap.comp_apply,
+      virasoro_casimir vir grades gradeOne iP primaryRange b hs translate weightThree
+        n r (valid r (by simp)),
+      map_smul, ih (fun t ht => valid t (by simp [ht])), wardFactor, List.sum_cons,
+      Int.cast_mul, smul_smul]
+    rw [show 5 - (n - r) = r + (5 - n) by omega,
+      show n - r - rs.sum = n - (r + rs.sum) by omega,
+      show (r + 1) * (3 - 1) - (5 - n) = n + 2 * r - 3 by omega]
+
+include vir grades gradeOne primaryRange translate weightThree pairing virAdj adjP in
+/-- The Gram right-hand side is the actual pairing with an adjoint vacuum word. -/
+theorem vacuumWord_pair_casimir (rs : List ℤ) (valid : ∀ r ∈ rs, 0 < r) :
+    form (vacuumWord F ω rs) (casimir F rs.sum iP b hs) =
+      -(Fintype.card ι : ℂ) * (wardFactor 3 (5 - rs.sum) rs : ℂ) := by
+  rw [vacuumWord_adjoint virAdj,
+    positiveWord_casimir vir grades gradeOne iP primaryRange b hs translate weightThree rs valid,
+    sub_self, casimir_zero grades iP primaryRange b hs pairing adjP, map_smul, map_smul,
+    smul_eq_mul, smul_eq_mul, grades.vacuum_norm, mul_one, mul_comm]
+
+#print axioms virasoro_casimir
+#print axioms casimir_zero
+#print axioms vacuumWord_pair_casimir
+
+end Ward
+
+section Projection
+
+open C48VacuumWard (vacuumGram wardFactor)
+
+/-- The ordered weight-twelve vacuum words, indexed by descending partitions
+with parts at least two. -/
+def vacuumWordTwelve (i : Fin 21) : List ℤ :=
+  ![[12], [10, 2], [9, 3], [8, 4], [8, 2, 2], [7, 5], [7, 3, 2],
+    [6, 6], [6, 4, 2], [6, 3, 3], [6, 2, 2, 2], [5, 5, 2], [5, 4, 3],
+    [5, 3, 2, 2], [4, 4, 4], [4, 4, 2, 2], [4, 3, 3, 2], [4, 2, 2, 2, 2],
+    [3, 3, 3, 3], [3, 3, 2, 2, 2], [2, 2, 2, 2, 2, 2]] i
+
+/-- Rational coordinates of the vacuum component of the ordinary Casimir. -/
+def vacuumCoeffTwelve (i : Fin 21) : ℚ :=
+  ![-3379349881324 / 22679103, -53104744751083 / 1995761064,
+    -401430148423331 / 23949132768, -29799374953967 / 2661014752,
+    -5092659362315 / 1995761064, -75433169521 / 7559701, -13600617500425 / 3991522128,
+    -2170806179479 / 498940266, -199979602430 / 83156711, -4535279999113 / 3991522128,
+    -267609986495 / 1496820798, -813679879731 / 665253688, -305236407493 / 166313422,
+    -101925877684 / 249470133, -1292483490081 / 5322029504, -432573460675 / 2661014752,
+    -815894967213 / 2661014752, -51635152757 / 4354387776, -577003615237 / 23949132768,
+    -534724767395 / 23949132768, -30575327857 / 179618495760] i
+
+private def wardTwelve (i : Fin 21) : ℤ :=
+  -42987519 * wardFactor 3 (-7) (vacuumWordTwelve i)
+
+private theorem word_twelve_weight : ∀ i : Fin 21, (vacuumWordTwelve i).sum = 12 := by
+  decide +kernel
+
+private theorem word_twelve_valid (i : Fin 21) : ∀ r ∈ vacuumWordTwelve i, 1 < r := by
+  have check : ∀ j : Fin 21, (vacuumWordTwelve j).all (fun r => decide (1 < r)) = true := by
+    decide +kernel
+  simpa only [List.all_eq_true, decide_eq_true_eq] using check i
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+-- Kernel reduction evaluates all 441 entries of the Virasoro Gram matrix.
+private theorem gram_twelve_certificate :
+    ∀ i : Fin 21, (∑ j : Fin 21,
+      (vacuumGram (vacuumWordTwelve i) (vacuumWordTwelve j) : ℚ) * vacuumCoeffTwelve j) =
+      (wardTwelve i : ℚ) := by
+  decide +kernel
+
+private theorem square_twelve_certificate :
+    (∑ i : Fin 21, vacuumCoeffTwelve i * (wardTwelve i : ℚ)) =
+      4863602296470227101155 / 3685616 := by
+  decide +kernel
+
+variable (F ω) in
+/-- The actual vacuum component represented by the checked Gram coordinates. -/
+def vacuumProjectionTwelve : V :=
+  ∑ i : Fin 21, (vacuumCoeffTwelve i : ℂ) • vacuumWord F ω (vacuumWordTwelve i)
+
+variable (F ω) in
+/-- The component of the weight-twelve Casimir orthogonal to the vacuum words. -/
+def casimirResidualTwelve (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+    (iP : P →ₗ[ℂ] V) : V :=
+  casimir F 12 iP b hs - vacuumProjectionTwelve F ω
+
+private theorem vacuumProjectionTwelve_mem_span :
+    vacuumProjectionTwelve F ω ∈
+      Submodule.span ℂ (Set.range fun i => vacuumWord F ω (vacuumWordTwelve i)) := by
+  exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+
+include grades in
+private theorem vacuumProjectionTwelve_mem_grade : vacuumProjectionTwelve F ω ∈ G.grade 12 := by
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have hvac : F.vacuum ∈ G.grade 0 :=
+    grades.vacuum_span ▸ Submodule.mem_span_singleton_self F.vacuum
+  apply Submodule.sum_mem
+  intro i _
+  apply Submodule.smul_mem
+  rw [← word_twelve_weight i]
+  exact vacuumWord_mem_grade G homega hvac _
+
+variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+  (dim : Fintype.card ι = 42987519)
+  (translate : F.translation = modesOfStateField F.stateField 0 ω)
+  (weightThree : ∀ p : P, modesOfStateField F.stateField 1 ω (iP p) = (3 : ℂ) • iP p)
+  (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
+  (virAdj : ∀ (r : ℤ) (x y : V), form (modesOfStateField F.stateField (1 - r) ω x) y =
+    form x (modesOfStateField F.stateField (r + 1) ω y))
+  (adjP : ∀ (p : P) (j : ℤ) (x y : V),
+    form (modesOfStateField F.stateField j (iP p) x) y =
+      -form x (modesOfStateField F.stateField (2 * 3 - 2 - j) (iP p) y))
+
+include vir grades virAdj in
+private theorem vacuumWord_pair_projectionTwelve (i : Fin 21) :
+    form (vacuumWord F ω (vacuumWordTwelve i)) (vacuumProjectionTwelve F ω) =
+      (wardTwelve i : ℂ) := by
+  have adj (r : ℤ) (x : V) :
+      form F.vacuum (μ (1 - r) ω x) = form (μ (r + 1) ω F.vacuum) x := by
+    rw [grades.symmetric.eq F.vacuum, virAdj, grades.symmetric.eq x]
+  rw [vacuumProjectionTwelve, map_sum]
+  simp_rw [map_smul, smul_eq_mul, vacuumWord_adjoint virAdj,
+    C48VacuumWard.vacuumGram_eq_pairing grades.vacuum_norm adj vir _
+      (vacuumWordTwelve _) (word_twelve_valid _), mul_comm (vacuumCoeffTwelve _ : ℂ)]
+  exact_mod_cast gram_twelve_certificate i
+
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The checked coordinates give a vacuum vector whose difference from the
+actual Casimir is orthogonal to the entire span of the listed words. -/
+theorem casimirTwelve_vacuumProjection :
+    vacuumProjectionTwelve F ω ∈
+      Submodule.span ℂ (Set.range fun i => vacuumWord F ω (vacuumWordTwelve i)) ∧
+    ∀ w ∈ Submodule.span ℂ (Set.range fun i => vacuumWord F ω (vacuumWordTwelve i)),
+      form w (casimirResidualTwelve F ω b hs iP) = 0 := by
+  refine ⟨vacuumProjectionTwelve_mem_span, ?_⟩
+  change _ ≤ LinearMap.ker (form.flip (casimirResidualTwelve F ω b hs iP))
+  apply Submodule.span_le.mpr
+  rintro _ ⟨i, rfl⟩
+  change form (vacuumWord F ω (vacuumWordTwelve i)) (casimirResidualTwelve F ω b hs iP) = 0
+  have hc := vacuumWord_pair_casimir vir grades gradeOne iP primaryRange b hs translate
+    weightThree pairing virAdj adjP (vacuumWordTwelve i) (fun r hr => by
+      have := word_twelve_valid i r hr
+      omega)
+  rw [word_twelve_weight i, dim] at hc
+  rw [casimirResidualTwelve, map_sub, hc, vacuumWord_pair_projectionTwelve vir grades virAdj]
+  norm_num [wardTwelve, Int.cast_mul]
+
+include vir grades virAdj in
+/-- The invariant bilinear square of the actual vacuum component of the Casimir. -/
+theorem vacuumProjectionTwelve_square :
+    form (vacuumProjectionTwelve F ω) (vacuumProjectionTwelve F ω) =
+      4863602296470227101155 / 3685616 := by
+  conv_lhs => arg 1; rw [vacuumProjectionTwelve]
+  rw [BilinForm.sum_left]
+  simp_rw [form.map_smul₂, smul_eq_mul, vacuumWord_pair_projectionTwelve vir grades virAdj]
+  have cast := congrArg (fun x : ℚ => (x : ℂ)) square_twelve_certificate
+  push_cast at cast
+  exact cast
+
+#print axioms casimirTwelve_vacuumProjection
+#print axioms vacuumProjectionTwelve_square
+
+local notation "W" => descendantLevel F ω F.vacuum
+local notation "K₁₂" => casimirResidualTwelve F ω b hs iP
+
+variable (spanning : Submodule.span ℂ
+    (Set.range fun i => vacuumWord F ω (vacuumWordTwelve i)) = descendantLevel F ω F.vacuum 12)
+
+include grades primaryRange in
+private theorem casimirResidualTwelve_mem_grade : K₁₂ ∈ G.grade 12 :=
+  Submodule.sub_mem _ (casimir_mem_grade iP primaryRange b hs 12)
+    (vacuumProjectionTwelve_mem_grade grades)
+
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP spanning in
+/-- When the lower Casimirs lie in the nondegenerate vacuum levels, subtracting
+the Gram projection kills every positive Virasoro mode. -/
+theorem casimirResidualTwelve_primary
+    (lower : ∀ n, 0 ≤ n → n < 12 → casimir F n iP b hs ∈ W n)
+    (nondegenerate : ∀ n, 0 ≤ n → n < 12 → (form.restrict (W n)).Nondegenerate) :
+    K₁₂ ∈ G.grade 12 ∧ ∀ m > (0 : ℤ), μ (m + 1) ω K₁₂ = 0 := by
+  have hgrade := casimirResidualTwelve_mem_grade grades iP primaryRange b hs
+  refine ⟨hgrade, fun m hm => ?_⟩
+  by_cases hm12 : m ≤ 12
+  · have projection := casimirTwelve_vacuumProjection vir grades gradeOne iP primaryRange
+      b hs dim translate weightThree pairing virAdj adjP
+    rw [spanning] at projection
+    have step := C48VacuumWard.virasoro_mode_mem_descendantLevel vir (h := 0)
+      (fun r hr => F.creativity ω (r + 1) (by omega))
+      (show μ 1 ω F.vacuum = ((0 : ℤ) : ℂ) • F.vacuum by
+        rw [Int.cast_zero, zero_smul]
+        exact F.creativity ω 1 (by decide))
+    have mem : μ (m + 1) ω K₁₂ ∈ W (12 - m) := by
+      rw [casimirResidualTwelve, map_sub, virasoro_casimir vir grades gradeOne iP primaryRange
+        b hs translate weightThree 12 m hm]
+      exact Submodule.sub_mem _ (Submodule.smul_mem _ _ (lower _ (by omega) (by omega)))
+        (step m 12 projection.1)
+    let x : W (12 - m) := ⟨μ (m + 1) ω K₁₂, mem⟩
+    have zero : x = 0 := by
+      apply (nondegenerate (12 - m) (by omega) (by omega)).1
+      intro w
+      change form (x : V) (w : V) = 0
+      rw [grades.symmetric.eq, show (x : V) = μ (m + 1) ω K₁₂ from rfl, ← virAdj m]
+      refine projection.2 _ ?_
+      simpa only [show -m + 1 = 1 - m by omega, show 12 - m - -m = 12 by omega] using
+        step (-m) (12 - m) w.property
+    exact congrArg Subtype.val zero
+  · have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+    have h := G.mode_mem homega hgrade (m + 1)
+    rw [G.negative _ (by omega), Submodule.mem_bot] at h
+    exact h
+
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
+/-- Orthogonality gives the Pythagorean identity for the invariant bilinear square. -/
+theorem casimirResidualTwelve_square_sub :
+    form K₁₂ K₁₂ = form (casimir F 12 iP b hs) (casimir F 12 iP b hs) -
+      4863602296470227101155 / 3685616 := by
+  have projection := casimirTwelve_vacuumProjection vir grades gradeOne iP primaryRange
+    b hs dim translate weightThree pairing virAdj adjP
+  have orth := projection.2 _ projection.1
+  have cross : form K₁₂ (vacuumProjectionTwelve F ω) = 0 := by
+    rw [grades.symmetric.eq, orth]
+  have decompose : casimir F 12 iP b hs = K₁₂ + vacuumProjectionTwelve F ω := by
+    rw [casimirResidualTwelve, sub_add_cancel]
+  conv_rhs => rw [decompose]
+  rw [map_add, form.map_add₂, form.map_add₂, cross, orth, add_zero, zero_add,
+    vacuumProjectionTwelve_square vir grades virAdj, add_sub_cancel_right]
+
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The genus-zero crossing value, supplied as an input, forces the exact
+nonzero square of the weight-twelve residual. -/
+theorem casimirResidualTwelve_square_of_crossing
+    (crossing : form (casimir F 12 iP b hs) (casimir F 12 iP b hs) =
+      21113878579659405 / 16) :
+    form K₁₂ K₁₂ = 46764556031250 / 230351 ∧ K₁₂ ≠ 0 := by
+  have square : form K₁₂ K₁₂ = (46764556031250 / 230351 : ℂ) := by
+    rw [casimirResidualTwelve_square_sub vir grades gradeOne iP primaryRange
+      b hs dim translate weightThree pairing virAdj adjP, crossing]
+    norm_num
+  refine ⟨square, fun h => ?_⟩
+  rw [h, map_zero] at square
+  exact (by norm_num : (46764556031250 / 230351 : ℂ) ≠ 0) square.symm
+
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP in
+/-- For a primary residual, the ordinary grade-three trace is minus its
+invariant square. This trace is the first possible cusp coefficient at c=48. -/
+theorem casimirResidualTwelve_square_eq_neg_trace
+    (highest : ∀ m > (0 : ℤ), μ (m + 1) ω K₁₂ = 0) :
+    form K₁₂ K₁₂ = -G.zeroModeTrace 12 K₁₂ := by
+  have projection := casimirTwelve_vacuumProjection vir grades gradeOne iP primaryRange
+    b hs dim translate weightThree pairing virAdj adjP
+  have hgrade := casimirResidualTwelve_mem_grade grades iP primaryRange b hs
+  rw [G.zeroModeTrace_eq hgrade, ← casimirTwelve_pair_eq_neg_trace vir grades gradeOne iP hi
+    primaryRange b hs pairing translate virAdj adjP hgrade highest]
+  conv_lhs => arg 1; rw [casimirResidualTwelve]
+  rw [map_sub, LinearMap.sub_apply, projection.2 _ projection.1, sub_zero]
+
+include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The genus-one input is the coefficient at `q` of the residual's one-point
+function, expressed as its ordinary grade-three zero-mode trace. -/
+theorem casimirResidualTwelve_square_of_genusOne
+    (highest : ∀ m > (0 : ℤ), μ (m + 1) ω K₁₂ = 0)
+    (coefficient : G.zeroModeTrace 12 K₁₂ = -46764556031250 / 230351) :
+    form K₁₂ K₁₂ = 46764556031250 / 230351 ∧ K₁₂ ≠ 0 := by
+  have square : form K₁₂ K₁₂ = (46764556031250 / 230351 : ℂ) := by
+    rw [casimirResidualTwelve_square_eq_neg_trace vir grades gradeOne iP hi primaryRange
+      b hs dim translate weightThree pairing virAdj adjP highest, coefficient]
+    ring
+  refine ⟨square, fun h => ?_⟩
+  rw [h, map_zero] at square
+  exact (by norm_num : (46764556031250 / 230351 : ℂ) ≠ 0) square.symm
+
+#print axioms casimirResidualTwelve_primary
+#print axioms casimirResidualTwelve_square_of_crossing
+#print axioms casimirResidualTwelve_square_eq_neg_trace
+#print axioms casimirResidualTwelve_square_of_genusOne
+
+end Projection
+
 end
 
 end D5.S3.VertexAlgebra.StateField.C48CasimirTrace

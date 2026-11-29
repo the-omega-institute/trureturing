@@ -638,7 +638,8 @@ theorem primary_commutator {ω a : V} {h : ℤ}
   · intro i hi
     simp [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hi)]
 
-private theorem translation_mode_of_conformal {ω : V} (translate : F.translation = μ 0 ω)
+/-- Borcherds and translation covariance identify the modes of a translated state. -/
+theorem translation_mode_of_conformal {ω : V} (translate : F.translation = μ 0 ω)
     (n : ℤ) (a x : V) : μ n (F.translation a) x = -(n : ℂ) • μ (n - 1) a x := by
   have raw := (F.borcherds ω a x 0 n 0).2.2.2
   change (∑ᶠ i : ℕ, integerBinomial 0 i • μ (0 + n - i) (μ (0 + i) ω a) x) =
