@@ -26,18 +26,18 @@ def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ (N : ℕ), 1 ≤ N → ∀ c : EuclideanSpace ℂ (Fin N),
+  Law R := ∀ (N : ℕ) (c : EuclideanSpace ℂ (Fin N)),
     (∑ i : Fin N, ‖c i / ((i.val + 1 : ℕ) : ℂ)‖ ^ 2) ≤
-      25 * (harmonic N : ℝ) ^ 2 * ‖R.readout () N c‖ ^ 2
+      (3 + Real.sqrt 2) ^ 2 * (harmonic N : ℝ) ^ 2 * ‖R.readout () N c‖ ^ 2
 
 private def oneCoefficient : EuclideanSpace ℂ (Fin 1) :=
   WithLp.toLp 2 fun _ => 1
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have h1 := h 1 le_rfl oneCoefficient
+  have h1 := h 1 oneCoefficient
   change (∑ i : Fin 1, ‖oneCoefficient i / ((i.val + 1 : ℕ) : ℂ)‖ ^ 2) ≤
-    25 * (harmonic 1 : ℝ) ^ 2 * ‖(0 : Carrier)‖ ^ 2 at h1
+    (3 + Real.sqrt 2) ^ 2 * (harmonic 1 : ℝ) ^ 2 * ‖(0 : Carrier)‖ ^ 2 at h1
   norm_num [Fin.sum_univ_one, oneCoefficient] at h1
 
 private theorem dependence : ObservationalDependence signature actual := by
@@ -80,8 +80,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "arg", "arg", "fn", "arg", "arg"]
-      stateBinder := 2
+      path := #["body", "body", "arg", "arg", "fn", "arg", "arg"]
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

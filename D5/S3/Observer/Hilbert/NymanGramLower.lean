@@ -10,6 +10,7 @@ import D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective
 import D5.S3.Observer.Hilbert.NymanTailCentering
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.Analysis.Normed.Module.Convex
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 import Mathlib.NumberTheory.Harmonic.Defs
@@ -26,8 +27,8 @@ namespace D5.S3.Observer.Hilbert.NymanGramLower
 open Set MeasureTheory
 open scoped ENNReal BigOperators
 open D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance
-open D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective (slope floorMoment cell_identity)
-open D5.S3.Observer.Hilbert.NymanTailCentering (squared_norm_integral synthesis_representative)
+open D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective (floorMoment cell_identity)
+open D5.S3.Observer.Hilbert.NymanTailCentering (tailMoment squared_norm_integral synthesis_representative)
 open D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct (positiveMeasure)
 
 private def reciprocalSynthesis (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (u : ℝ) : ℂ :=
@@ -44,7 +45,7 @@ private def cellMean (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (m : ℕ) : ℂ 
 
 private theorem cell_affine (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     (m : ℕ) {u : ℝ} (hu : u ∈ cell m) :
-    reciprocalSynthesis N c u = slope N c * (u : ℂ) - floorMoment N c m := by
+    reciprocalSynthesis N c u = tailMoment N c * (u : ℂ) - floorMoment N c m := by
   have hm : (m : ℝ) ≤ 1 / u⁻¹ := by simpa [one_div] using hu.1.le
   have hm' : 1 / u⁻¹ < (m : ℝ) + 1 := by simpa [one_div] using hu.2
   simpa [reciprocalSynthesis, div_eq_mul_inv] using cell_identity N c m hm hm'
@@ -92,10 +93,10 @@ private theorem reciprocal_energy (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
   exact integral_congr_ae ha.symm
 
 private theorem cellMean_eq (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (m : ℕ) :
-    cellMean N c m = slope N c * ((m : ℂ) + 1 / 2) - floorMoment N c m := by
-  let affine : ℝ → ℂ := fun u => slope N c * (u : ℂ) - floorMoment N c m
+    cellMean N c m = tailMoment N c * ((m : ℂ) + 1 / 2) - floorMoment N c m := by
+  let affine : ℝ → ℂ := fun u => tailMoment N c * (u : ℂ) - floorMoment N c m
   have hle : (m : ℝ) ≤ (m : ℝ) + 1 := by linarith
-  have hc : Continuous (fun u : ℝ => slope N c * (u : ℂ)) :=
+  have hc : Continuous (fun u : ℝ => tailMoment N c * (u : ℂ)) :=
     continuous_const.mul Complex.continuous_ofReal
   calc
     cellMean N c m = ∫ u in cell m, affine u :=
@@ -120,7 +121,7 @@ private theorem cellMean_eq (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (m : ℕ)
 
 private theorem cellMean_sq_le (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (m : ℕ) :
     ‖cellMean N c m‖ ^ 2 ≤ ∫ u in cell m, ‖reciprocalSynthesis N c u‖ ^ 2 := by
-  let affine : ℝ → ℂ := fun u => slope N c * (u : ℂ) - floorMoment N c m
+  let affine : ℝ → ℂ := fun u => tailMoment N c * (u : ℂ) - floorMoment N c m
   have hc : Continuous affine :=
     (continuous_const.mul Complex.continuous_ofReal).sub continuous_const
   have ha : (reciprocalSynthesis N c) =ᵐ[volume.restrict (cell m)] affine :=
@@ -160,10 +161,10 @@ private theorem cellMean_weighted_sq_le (N : ℕ) (c : EuclideanSpace ℂ (Fin N
     ‖cellMean N c m / (d : ℂ)‖ ^ 2 ≤ b ^ 2 * ∫ u in cell m, energy N c u := by
   have hInt := (reciprocal_energy N c).1.mono_set (cell_subset_pos m)
   have ha : EqOn (reciprocalSynthesis N c)
-      (fun u => slope N c * (u : ℂ) - floorMoment N c m) (cell m) :=
+      (fun u => tailMoment N c * (u : ℂ) - floorMoment N c m) (cell m) :=
     fun _ hu => cell_affine N c m hu
   have hIntSq : IntegrableOn (fun u => ‖reciprocalSynthesis N c u‖ ^ 2) (cell m) := by
-    have hc : Continuous (fun u : ℝ => ‖slope N c * (u : ℂ) - floorMoment N c m‖ ^ 2) :=
+    have hc : Continuous (fun u : ℝ => ‖tailMoment N c * (u : ℂ) - floorMoment N c m‖ ^ 2) :=
       ((continuous_const.mul Complex.continuous_ofReal).sub continuous_const).norm.pow 2
     apply (hc.integrableOn_Icc.mono_set Ioo_subset_Icc_self).congr
     filter_upwards [ha.eventuallyEq_of_mem (ae_restrict_mem measurableSet_Ioo)] with u hu
@@ -211,13 +212,13 @@ private theorem sum_cell_energy_le (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (s
   · exact fun i _ => h.1.mono_set (cell_subset_pos (i.val + s))
 
 private theorem slope_norm_le (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
-    ‖slope N c‖ ≤ ‖synthesis N c‖ := by
+    ‖tailMoment N c‖ ≤ ‖synthesis N c‖ := by
   apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
   have he := reciprocal_energy N c
   calc
-    ‖slope N c‖ ^ 2 = ∫ u in cell 0, energy N c u := by
+    ‖tailMoment N c‖ ^ 2 = ∫ u in cell 0, energy N c u := by
       rw [← setIntegral_congr_fun (s := cell 0) measurableSet_Ioo
-        (show EqOn (fun _ => ‖slope N c‖ ^ 2) (energy N c) (cell 0) from by
+        (show EqOn (fun _ => ‖tailMoment N c‖ ^ 2) (energy N c) (cell 0) from by
           intro u hu
           have hne : (u : ℂ) ≠ 0 := by exact_mod_cast (cell_subset_pos 0 hu).ne'
           rw [energy, cell_affine N c 0 hu]
@@ -270,24 +271,24 @@ private theorem sum_inv_sq_le (N : ℕ) :
 
 private def slopeVector {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
     EuclideanSpace ℂ (Fin N) :=
-  WithLp.toLp 2 fun i => slope N c / ((i.val + 1 : ℕ) : ℂ)
+  WithLp.toLp 2 fun i => tailMoment N c / ((i.val + 1 : ℕ) : ℂ)
 
 private theorem slopeVector_norm_le (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
-    ‖slopeVector c‖ ≤ 2 * ‖synthesis N c‖ := by
+    ‖slopeVector c‖ ≤ Real.sqrt 2 * ‖synthesis N c‖ := by
   apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
-  rw [EuclideanSpace.norm_sq_eq]
-  change (∑ i : Fin N, ‖slope N c / ((i.val + 1 : ℕ) : ℂ)‖ ^ 2) ≤ _
+  rw [EuclideanSpace.norm_sq_eq, mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  change (∑ i : Fin N, ‖tailMoment N c / ((i.val + 1 : ℕ) : ℂ)‖ ^ 2) ≤ _
   have hfactor (i : Fin N) :
-      ‖slope N c / ((i.val + 1 : ℕ) : ℂ)‖ ^ 2 =
-        ‖slope N c‖ ^ 2 * (((i.val : ℝ) + 1)⁻¹) ^ 2 := by
+      ‖tailMoment N c / ((i.val + 1 : ℕ) : ℂ)‖ ^ 2 =
+        ‖tailMoment N c‖ ^ 2 * (((i.val : ℝ) + 1)⁻¹) ^ 2 := by
     rw [norm_div, Complex.norm_natCast, Nat.cast_add, Nat.cast_one, div_eq_mul_inv, mul_pow]
   simp_rw [hfactor, ← Finset.mul_sum]
-  have hsum : (∑ i : Fin N, ((i.val : ℝ) + 1)⁻¹ ^ 2) ≤ 4 :=
+  have hsum : (∑ i : Fin N, ((i.val : ℝ) + 1)⁻¹ ^ 2) ≤ 2 :=
     (sum_inv_sq_le N).trans (by linarith [show 0 ≤ 2 / ((N : ℝ) + 1) by positivity])
   have hs := (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr (slope_norm_le N c)
   calc
-    _ ≤ ‖slope N c‖ ^ 2 * 4 := mul_le_mul_of_nonneg_left hsum (sq_nonneg _)
-    _ ≤ ‖synthesis N c‖ ^ 2 * 4 := mul_le_mul_of_nonneg_right hs (by norm_num)
+    _ ≤ ‖tailMoment N c‖ ^ 2 * 2 := mul_le_mul_of_nonneg_left hsum (sq_nonneg _)
+    _ ≤ ‖synthesis N c‖ ^ 2 * 2 := mul_le_mul_of_nonneg_right hs (by norm_num)
     _ = _ := by ring
 
 private def weightedJumps {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
@@ -296,11 +297,11 @@ private def weightedJumps {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
     (floorMoment N c (i.val + 1) - floorMoment N c i.val) / ((i.val + 1 : ℕ) : ℂ)
 
 private theorem weightedJumps_norm_le (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
-    ‖weightedJumps c‖ ≤ 5 * ‖synthesis N c‖ := by
+    ‖weightedJumps c‖ ≤ (3 + Real.sqrt 2) * ‖synthesis N c‖ := by
   have h : weightedJumps c = slopeVector c + averageVector c 0 - averageVector c 1 := by
     ext i
     change (floorMoment N c (i.val + 1) - floorMoment N c i.val) / ((i.val + 1 : ℕ) : ℂ) =
-      slope N c / ((i.val + 1 : ℕ) : ℂ) +
+      tailMoment N c / ((i.val + 1 : ℕ) : ℂ) +
         cellMean N c (i.val + 0) / ((i.val + 1 : ℕ) : ℂ) -
         cellMean N c (i.val + 1) / ((i.val + 1 : ℕ) : ℂ)
     rw [Nat.add_zero, cellMean_eq, cellMean_eq]
@@ -475,20 +476,18 @@ private theorem weighted_recovery_norm_le {N : ℕ} (c : EuclideanSpace ℂ (Fin
       simp only [Rat.cast_inv, Rat.cast_natCast]
 
 /-- The weighted coefficient energy is bounded by the actual half-line synthesis energy. -/
-theorem synthesis_weighted_gram_lower (N : ℕ) (hN : 1 ≤ N)
+theorem synthesis_weighted_gram_lower (N : ℕ)
     (c : EuclideanSpace ℂ (Fin N)) :
     (∑ i : Fin N, ‖c i / ((i.val + 1 : ℕ) : ℂ)‖ ^ 2) ≤
-      25 * (harmonic N : ℝ) ^ 2 * ‖synthesis N c‖ ^ 2 := by
+      (3 + Real.sqrt 2) ^ 2 * (harmonic N : ℝ) ^ 2 * ‖synthesis N c‖ ^ 2 := by
   have hH : 0 ≤ (harmonic N : ℝ) := by
     rw [harmonic, Rat.cast_sum]
-    refine (Finset.single_le_sum (f := fun i : ℕ => ((((i + 1 : ℕ) : ℚ)⁻¹ : ℚ) : ℝ))
-      (fun i _ => by positivity) (Finset.mem_range.mpr (show 0 < N by omega))).trans' ?_
-    norm_num
+    exact Finset.sum_nonneg fun i _ => by positivity
   have h := (weighted_recovery_norm_le c).trans
     (mul_le_mul_of_nonneg_left (weightedJumps_norm_le N c) hH)
   calc
     _ = ‖weightedCoefficients c‖ ^ 2 := (EuclideanSpace.norm_sq_eq _).symm
-    _ ≤ ((harmonic N : ℝ) * (5 * ‖synthesis N c‖)) ^ 2 :=
+    _ ≤ ((harmonic N : ℝ) * ((3 + Real.sqrt 2) * ‖synthesis N c‖)) ^ 2 :=
       (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr h
     _ = _ := by ring
 

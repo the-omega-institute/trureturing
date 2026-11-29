@@ -8,6 +8,7 @@ noncomputable section
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective
+open _root_.D5.S3.Observer.Hilbert.NymanTailCentering (tailMoment)
 open _root_.D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance
 open LeanInformationAudit
 
@@ -94,7 +95,7 @@ abbrev signature := Reg.Support.SingleDependentReadout.signature ℕ
   (fun N => EuclideanSpace ℂ (Fin N)) (fun _ => ℂ)
 
 def actual : Realization signature :=
-  realize signature (fun _ N c => slope N c) (fun e => nomatch e)
+  realize signature (fun _ N c => tailMoment N c) (fun e => nomatch e)
 
 def rejected : Realization signature :=
   realize signature (fun _ _ _ => 1) (fun e => nomatch e)
@@ -118,10 +119,10 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
   refine ⟨1, 0, WithLp.toLp 2 (fun _ => 1), ?_⟩
-  change _root_.D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective.slope 1 0 ≠
-    _root_.D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective.slope 1
+  change tailMoment 1 0 ≠
+    tailMoment 1
       (WithLp.toLp 2 (fun _ => 1))
-  norm_num [_root_.D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective.slope, Fin.sum_univ_one]
+  norm_num [tailMoment, Fin.sum_univ_one]
 
 def family : Registration arena (type_of% @cell_identity) where
   actual := actual
@@ -144,7 +145,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ N c => slope N c) (fun e => nomatch e))
+  readout := some (realize signature (fun _ N c => tailMoment N c) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
