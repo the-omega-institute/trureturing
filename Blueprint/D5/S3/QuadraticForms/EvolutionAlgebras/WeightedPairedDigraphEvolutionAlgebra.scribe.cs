@@ -7,7 +7,7 @@ internal sealed class WeightedPairedDigraphEvolutionAlgebraDocument : IScribeDoc
     private const string Module =
         "D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.";
     private const string Digest =
-        "Weighted paired digraphs have perfect products and explicit field automorphisms.";
+        "Perfect products for m > 0. Automorphisms for m ≥ 2 and loopless weight support.";
     private static readonly LibraryNoteRef Survey =
         LibraryNoteRef.Create("D5/L/QuadraticForms/kaygorodov2026evolution");
 
@@ -21,8 +21,8 @@ internal sealed class WeightedPairedDigraphEvolutionAlgebraDocument : IScribeDoc
         Digest, H("Weighted paired digraph evolution algebras over a field"),
         Blocks(
             Paragraph(Text("Let K be a field and V a finite vertex set. The coordinate space has a pair of basis "
-                + "vectors eᵥ and fᵥ for each vertex v. A weight w(v,u) is a scalar in K. For the classification, "
-                + "the relation R has no loops and w(v,u) is nonzero exactly when R(v,u) holds.")),
+                + "vectors eᵥ and fᵥ for each vertex v. A weight w(v,u) is a scalar in K. The automorphism "
+                + "classification assumes m ≥ 2, a loopless relation R, and w(v,u) nonzero exactly when R(v,u) holds.")),
             Statement("productBasis", "The basis of constant products",
                 "Let W send a coordinate vector a to the vector with u-coordinate ∑ᵥ w(v,u)a(v). "
                 + "Transport the coordinate basis along (a,b) ↦ ((I + W)a + b,a). The inverse sends "
@@ -89,7 +89,5 @@ internal sealed class WeightedPairedDigraphEvolutionAlgebraDocument : IScribeDoc
                 + "An edge between distinct vertices has coefficient w(v,u) and propagates membership "
                 + "to the first-tag constant product of its target. A selfloop keeps the current "
                 + "vertex. Strong connectivity gives every constant product, which together span "
-                + "the whole coordinate space."),
-            Statement("simple", "Simplicity under directed strong connectivity",
-                "A strongly connected loopless graph with exact nonzero weight support gives a simple product."))));
+                + "the whole coordinate space."))));
 }

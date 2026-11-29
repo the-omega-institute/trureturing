@@ -4,19 +4,18 @@
    mirror-E: none(waiver:algebraically-proved)
    anchors: [mathlib/module/Mathlib.LinearAlgebra.Multilinear.Basis]
    utility: none
-   digest: Weighted paired digraphs have perfect products and explicit field automorphisms. -/
+   digest: Perfect products for m > 0. Automorphisms for m ≥ 2 and loopless weight support. -/
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
 import Mathlib.LinearAlgebra.Multilinear.Basis
 import OmegaBuild.Commands
 
 /-!
-# Weighted paired digraph evolution algebras
+# Weighted paired digraph evolution algebras over a field
 
-The paired product and weighted monomial actions are defined over a commutative
-ring. Over a field, if the weights have exact support on the directed relation,
-every automorphism is a paired graph permutation with root-of-unity phases
-that intertwine the weights.
+For arity `m ≥ 2` and weights supported exactly on a loopless directed relation,
+the automorphisms are paired graph permutations with root-of-unity phases that
+intertwine the weights.
 -/
 
 compile_only_with_mathlib
@@ -599,13 +598,16 @@ private theorem simple_of_stronglyConnected [Nonempty V] (hm : 2 ≤ m)
     (hc : ∀ v u, Relation.ReflTransGen (fun a b => w a b ≠ 0) v u) :
     IsSimple (product w m) := by
   have hm₀ : 0 < m := by omega
+  have constant_product (j : V ⊕ V) :
+      product w m (fun _ => naturalBasis j) = productBasis w j := by
+    rw [product, diagonal_basis hm₀]
   have hspan : Submodule.span K (Set.range (product w m)) = ⊤ := by
     rw [← (productBasis w).span_eq]
     apply le_antisymm (by rw [(productBasis w).span_eq]; exact le_top)
     apply Submodule.span_le.mpr
     rintro _ ⟨j, rfl⟩
     apply Submodule.subset_span
-    exact ⟨fun _ => naturalBasis j, diagonal_basis hm₀ _ _ _⟩
+    exact ⟨fun _ => naturalBasis j, constant_product j⟩
   refine ⟨hspan ▸ top_ne_bot, ?_⟩
   intro I hI
   by_cases hbot : I = ⊥
@@ -623,8 +625,12 @@ private theorem simple_of_stronglyConnected [Nonempty V] (hm : 2 ≤ m)
     rw [product_isolate hm] at hmem
     exact (I.smul_mem_iff hj).mp hmem
   have first_of_second (v : V) (hv : productBasis w (.inr v) ∈ I) :
-      productBasis w (.inl v) ∈ I :=
-    isolate hv (by simp)
+      productBasis w (.inl v) ∈ I := by
+    classical
+    have matching : productBasis w (.inr v) = naturalBasis (.inl v) :=
+      (constant_product (.inr v)).symm.trans (product_f w hm₀ v)
+    have hv' : naturalBasis (K := K) (.inl v) ∈ I := matching ▸ hv
+    exact isolate (j := .inl v) hv' (by simp [naturalBasis, Pi.basisFun_apply, Pi.single_apply])
   have second_of_first (v : V) (hv : productBasis w (.inl v) ∈ I) :
       productBasis w (.inr v) ∈ I :=
     isolate hv (by simp)
@@ -639,7 +645,14 @@ private theorem simple_of_stronglyConnected [Nonempty V] (hm : 2 ≤ m)
       classical
       by_cases h : z = u
       · exact h.symm ▸ ih
-      · exact isolate ih (by simpa [coeff_ee, h] using hed)
+      · have row : productBasis w (.inl u) =
+            naturalBasis (.inl u) + naturalBasis (.inr u) +
+              ∑ a, w u a • naturalBasis (.inl a) :=
+          (constant_product (.inl u)).symm.trans (product_e w hm₀ u)
+        have coord : productBasis w (.inl u) (.inl z) = w u z :=
+          (congrArg (fun x : Coordinates K V => x (.inl z)) row).trans (by
+            simp [naturalBasis, Pi.basisFun_apply, Pi.single_apply, Finset.sum_apply, mul_ite, h])
+        exact isolate ih (coord.symm ▸ hed)
   apply top_unique
   rw [← (productBasis w).span_eq]
   apply Submodule.span_le.mpr
@@ -653,14 +666,6 @@ of the nonzero weight support. -/
 theorem simple_iff [Nonempty V] (hm : 2 ≤ m) :
     IsSimple (product w m) ↔ ∀ v u, Relation.ReflTransGen (fun a b => w a b ≠ 0) v u :=
   ⟨stronglyConnected_of_simple, simple_of_stronglyConnected hm⟩
-
-/-- A strongly connected graph of nonzero weights gives a simple product. -/
-theorem simple [Nonempty V] (hm : 2 ≤ m) (_hR : ∀ v, ¬ R v v)
-    (hw : ∀ v u, w v u ≠ 0 ↔ R v u)
-    (hc : ∀ v u, Relation.ReflTransGen R v u) :
-    IsSimple (product w m) :=
-  (simple_iff hm).2 fun v u => Relation.ReflTransGen.mono
-    (fun a b h => (hw a b).mpr h) v u (hc v u)
 
 end FieldClassification
 

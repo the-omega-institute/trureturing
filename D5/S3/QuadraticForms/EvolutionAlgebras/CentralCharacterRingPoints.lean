@@ -29,7 +29,8 @@ namespace D5.S3.QuadraticForms.EvolutionAlgebras.CentralCharacterRingPoints
 
 open scoped BigOperators
 open Polynomial CentralCharacterRealization
-open WeightedPairedConstantPoints (Partition assemble_mul assemble_map mapPartitionHom)
+open WeightedPairedConstantPoints (Partition assemble assemble_apply assemble_matrix
+  assemble_mul assemble_map mapPartition mapPartitionHom)
 open D5.S3.FiniteGroups.CayleyDigraph
 open PairedDigraphEvolutionAlgebra (Coordinates)
 open PairedDigraphRingPoints (Aut)
@@ -122,7 +123,7 @@ section Universality
 
 open ConstantSchemeNecessity (HasConstantPoints extendProduct constant_points_necessary)
 open WeightedPairedDigraphEvolutionAlgebra (actionLinear actionAut_injective)
-open WeightedPairedDigraphRingPoints (product_map actionLinear_map)
+open WeightedPairedDigraphRingPoints (product_map automorphismMatrix mapParameters actionLinear_map)
 
 private theorem map_basisVector {R : Type*} [CommRing R] (φ : K →+* R)
     {ι : Type*} [DecidableEq ι] (j : ι) :
@@ -202,10 +203,32 @@ theorem constant_points_iff {K : Type u} [Field K] {H : Type v} [Group H] [Finty
       extendProduct_eq_pointProduct C hC χ
     rw [hμ]
     refine ⟨e.toEquiv, fun q i j => ?_⟩
-    change (WeightedPairedConstantPoints.assemble φ G hm₀ q.val q.property).val
-      (Pi.single j 1) i = ∑ g, q.val g * φ (actionLinear (G.parameters g) (Pi.single j 1) i)
-    rw [WeightedPairedConstantPoints.assemble_apply]
-    simp only [actionLinear_map, map_basisVector]
+    change automorphismMatrix (assemble φ G hm₀ q.val q.property) i j = _
+    rw [assemble_matrix, Matrix.sum_apply]
+    apply Finset.sum_congr rfl
+    intro g _
+    apply congrArg (q.val g * ·)
+    let s : Partition H K :=
+      ⟨fun k => (Pi.single k 1 : H → K) g,
+        (CompleteOrthogonalIdempotents.single (fun _ : H => K)).map
+          (Pi.evalRingHom (fun _ : H => K) g)⟩
+    have h := pointsMulEquiv_natural C hC χ φ (RingHom.id K) hm hζ s
+      (Pi.single j 1) i
+    change φ ((assemble (RingHom.id K) G hm₀ s.val s.property).val (Pi.single j 1) i) =
+      (assemble (φ.comp (RingHom.id K)) G hm₀
+        (mapPartition φ s).val (mapPartition φ s).property).val (φ ∘ Pi.single j 1) i at h
+    rw [map_basisVector, assemble_apply, assemble_apply] at h
+    have hid := actionLinear_map (RingHom.id K) (G.parameters g) (Pi.single j 1) i
+    rw [map_basisVector] at hid
+    change actionLinear (G.parameters g) (Pi.single j 1) i =
+      actionLinear (mapParameters (RingHom.id K) (G.parameters g)) (Pi.single j 1) i at hid
+    change actionLinear (mapParameters φ (G.parameters g)) (Pi.single j 1) i =
+      φ (actionLinear (G.parameters g) (Pi.single j 1) i)
+    have hcomp := congrArg (fun ψ : K →+* R =>
+      actionLinear (mapParameters ψ (G.parameters g)) (Pi.single j 1) i) (RingHom.comp_id φ)
+    refine hcomp.symm.trans ?_
+    rw [hid]
+    simpa [s, mapPartition, Function.comp_apply, Pi.single_apply, apply_ite φ, ite_mul] using h.symm
 
 end Universality
 

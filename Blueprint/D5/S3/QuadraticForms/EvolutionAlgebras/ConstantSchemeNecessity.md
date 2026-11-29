@@ -73,4 +73,4 @@ Apply the point description to the universal scalar over K[X]/(X^n−1). One dia
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/ConstantSchemeNecessity.extendProduct`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/ConstantSchemeNecessity.scalarAut`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/ConstantSchemeNecessity.scalarAut_closedCentral`
-- Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphRingPoints](PairedDigraphRingPoints.md)
+- Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphAutomorphismFunctor](PairedDigraphAutomorphismFunctor.md)

@@ -238,7 +238,8 @@ private theorem weighted_sum (e : Idempotents H S) (a b : H → S) :
     rw [mul_mul_mul_comm, e.prop.ortho hji.symm, mul_zero]
   · simp
 
-private def sumAlgHom (e : Idempotents H S) : (H → K) →ₐ[K] S where
+/-- Evaluate a function on the finite index set using an idempotent partition. -/
+def sumAlgHom (e : Idempotents H S) : (H → K) →ₐ[K] S where
   toFun a := ∑ i, algebraMap K S (a i) * e.val i
   map_zero' := by simp
   map_one' := by simpa using e.prop.complete
@@ -289,7 +290,8 @@ variable {K S : Type*} [CommRing K] [CommRing S] [Algebra K S]
 private abbrev powPoly (K : Type*) [CommRing K] (n : ℕ) : K[X] :=
   Polynomial.X ^ n - 1
 
-private def rootPoints :
+/-- Points of the quotient by the scalar polynomial are roots of unity. -/
+def rootPoints :
     (AdjoinRoot (powPoly K n) →ₐ[K] S) ≃ rootsOfUnity n S where
   toFun f := rootsOfUnity.mkOfPowEq (f (AdjoinRoot.root _)) (by
     simpa [powPoly, sub_eq_zero] using AdjoinRoot.aeval_algHom_eq_zero _ f)

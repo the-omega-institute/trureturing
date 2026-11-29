@@ -2,9 +2,9 @@
 
 ## Abstract
 
-Weighted paired digraphs have perfect products and explicit field automorphisms.
+Perfect products for m > 0. Automorphisms for m ≥ 2 and loopless weight support.
 
-Let K be a field and V a finite vertex set. The coordinate space has a pair of basis vectors eᵥ and fᵥ for each vertex v. A weight w(v,u) is a scalar in K. For the classification, the relation R has no loops and w(v,u) is nonzero exactly when R(v,u) holds.
+Let K be a field and V a finite vertex set. The coordinate space has a pair of basis vectors eᵥ and fᵥ for each vertex v. A weight w(v,u) is a scalar in K. The automorphism classification assumes m ≥ 2, a loopless relation R, and w(v,u) nonzero exactly when R(v,u) holds.
 
 **Definition 1.1 (The basis of constant products).**
 
@@ -188,20 +188,6 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvo
 
 For m ≥ 2 and a nonempty finite vertex set, the product is simple exactly when every vertex can reach every other along directed edges v → u with w(v,u) nonzero. This includes arbitrary diagonal weights. If a root cannot reach some vertex, the coordinate subspace on both tags of the reachable vertices is a nonzero proper absorbing subspace. Conversely, a nonzero coordinate of an ideal element isolates the corresponding constant product. The matched coordinates connect the two tags. An edge between distinct vertices has coefficient w(v,u) and propagates membership to the first-tag constant product of its target. A selfloop keeps the current vertex. Strong connectivity gives every constant product, which together span the whole coordinate space.
 
-**Theorem 1.14 (Simplicity under directed strong connectivity).**
-
-Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.simple`
-
-*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.simple` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.
-
-*Commentary.*
-
-A strongly connected loopless graph with exact nonzero weight support gives a simple product.
-
 ## References
 
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.IsSimple`
@@ -216,6 +202,5 @@ A strongly connected loopless graph with exact nonzero weight support gives a si
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.productBasis`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.product_e`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.product_f`
-- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.simple`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.simple_iff`
 - Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphRingPoints](PairedDigraphRingPoints.md)

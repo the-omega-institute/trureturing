@@ -6,7 +6,7 @@
    utility: none
    digest: Constant points force split separable scalars and a central cyclic subgroup. -/
 
-import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
+import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphAutomorphismFunctor
 import Mathlib.FieldTheory.Separable
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
@@ -173,48 +173,29 @@ end Coefficients
 
 section UniversalRoot
 
+open PairedDigraphAutomorphismFunctor (sumAlgHom rootPoints)
+
 variable {K : Type u} [Field K] {H : Type w} [Fintype H] {n : ℕ}
 
 private abbrev RootRing (K : Type*) [Field K] (n : ℕ) :=
   AdjoinRoot (X ^ n - 1 : K[X])
-
-private def partitionHom {R : Type*} [CommRing R] [Algebra K R]
-    (q : H → R) (hq : CompleteOrthogonalIdempotents q) : (H → K) →ₐ[K] R where
-  toFun a := ∑ g, q g * algebraMap K R (a g)
-  map_zero' := by simp
-  map_one' := by simpa using hq.complete
-  map_add' a b := by simp [mul_add, Finset.sum_add_distrib]
-  map_mul' a b := by
-    classical
-    rw [Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro g _
-    rw [Finset.mul_sum, Finset.sum_eq_single g]
-    · simp [mul_mul_mul_comm, (hq.idem g).eq]
-    · intro h _ hh
-      rw [mul_mul_mul_comm, hq.ortho hh.symm, zero_mul]
-    · simp
-  commutes' k := by
-    change (∑ g, q g * algebraMap K R k) = algebraMap K R k
-    rw [← Finset.sum_mul, hq.complete, one_mul]
 
 private theorem quotient_of_constant_points {ι : Type v} [Fintype ι] [DecidableEq ι]
     [Nonempty ι] [Group H] {μ : Product K ι n} {ρ : H →* Aut μ}
     (hn : n ≠ 0) (hconst : HasConstantPoints μ ρ) :
     ∃ F : (H → K) →ₐ[K] RootRing K n, Surjective F := by
   classical
+  let : NeZero n := ⟨hn⟩
   let z := AdjoinRoot.root (X ^ n - 1 : K[X])
-  have hz : z ^ n = 1 := by
-    have he : aeval z (X ^ n - 1 : K[X]) = 0 :=
-      (AdjoinRoot.aeval_eq _).trans AdjoinRoot.mk_self
-    exact sub_eq_zero.mp (by simpa only [map_sub, map_pow, aeval_X, map_one] using he)
-  let a : rootsOfUnity n (RootRing K n) :=
-    ⟨Units.ofPowEqOne z n hz hn, (mem_rootsOfUnity' _ _).mpr hz⟩
+  let a := rootPoints (n := n) (AlgHom.id K (RootRing K n))
+  have ha : a.val.val = z := rfl
   obtain ⟨q, hq, hcoeff⟩ := scalar_described hconst a
   let i : ι := Classical.choice ‹Nonempty ι›
-  let F : (H → K) →ₐ[K] RootRing K n := partitionHom q hq
+  let F : (H → K) →ₐ[K] RootRing K n := sumAlgHom ⟨q, hq⟩
   let c : H → K := fun g => (ρ g).val (Pi.single i 1) i
-  have hFc : F c = z := by simpa [a, F, c, partitionHom] using (hcoeff i i).symm
+  have hFc : F c = z := by
+    change (∑ g, algebraMap K (RootRing K n) (c g) * q g) = z
+    simpa [ha, c, mul_comm] using (hcoeff i i).symm
   refine ⟨F, fun y => ?_⟩
   obtain ⟨p, rfl⟩ := AdjoinRoot.mk_surjective (g := (X ^ n - 1 : K[X])) y
   exact ⟨aeval c p, by rw [← AlgHom.comp_apply, ← aeval_algHom, hFc, AdjoinRoot.aeval_eq]⟩
