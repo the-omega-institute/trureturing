@@ -34,11 +34,40 @@ Extend the alternating lower-weight expression linearly to the full exterior squ
 
 A necessary condition for this factorization is that the explicit lower-weight tensor vanishes on the kernel of D. This applies to arbitrary linear combinations of wedges.
 
+**Theorem 1.3 (Diagonal vanishing of the projected action).**
+
+Lean statement: `D5/S3/VertexAlgebra/StateField/C48MixedPrimaryShiftedJacobi.shifted_action_diagonal`
+
+*Proof.* Machine-checked in Lean as `D5/S3/VertexAlgebra/StateField/C48MixedPrimaryShiftedJacobi.shifted_action_diagonal` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Assume the local OPE, translation and highest-weight laws above, and let π₄ fix Q and kill the images of all ordinary conformal modes of index at most zero. For every a in P, A_a(C(a,a)) = 0.
+
+Write U = A_a(C(a,a)) and p_j = π₄((a_j a)_(3−j) a). Projected skew symmetry leaves only its untranslated term, giving p₁ = −U and p₂ = 0 by the two projected product formulas on the diagonal. The (2,1,0) and (1,2,0) Borcherds coefficients give U = p₀ + 2p₁ and −U = p₀ + p₁. Their difference gives 3U = 0.
+
+**Theorem 1.4 (Vanishing of the symmetric part).**
+
+Lean statement: `D5/S3/VertexAlgebra/StateField/C48MixedPrimaryShiftedJacobi.shifted_action_symmetric`
+
+*Proof.* Machine-checked in Lean as `D5/S3/VertexAlgebra/StateField/C48MixedPrimaryShiftedJacobi.shifted_action_symmetric` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Under the diagonal theorem's hypotheses, assume also that C is symmetric. For every a, b and c in P, A_a(C(b,c)) + A_b(C(c,a)) + A_c(C(a,b)) = 0. Evaluating the diagonal identity on the triple sum, subtracting the evaluations on pairwise sums, and adding the three single evaluations leaves twice this cyclic sum.
+
 Tuite and Van give the ordinary-mode conventions and commutator identities in On Exceptional Vertex Operator (Super) Algebras (arXiv:1401.5229, §2). The shifted coefficient and its primary projection were derived by GPT Pro via the broker and independently checked by Codex.
 
 ## References
 
+- Truth anchor: `D5/S3/VertexAlgebra/StateField/C48MixedPrimaryShiftedJacobi.shifted_action_diagonal`
+- Truth anchor: `D5/S3/VertexAlgebra/StateField/C48MixedPrimaryShiftedJacobi.shifted_action_symmetric`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48MixedPrimaryShiftedJacobi.shifted_jacobi`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48MixedPrimaryShiftedJacobi.shifted_jacobi_factorization`
 - Dependency: [D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection](C48CasimirVacuumProjection.md)
 - Dependency: [D5/S3/VertexAlgebra/StateField/C48MixedPrimaryOPE](C48MixedPrimaryOPE.md)
+- Dependency: [D5/S3/VertexAlgebra/StateField/SkewSymmetry](SkewSymmetry.md)

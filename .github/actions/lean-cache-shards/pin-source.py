@@ -131,7 +131,7 @@ def published_source(kind):
     return source
 
 
-def pin(*, published=None, skip_published=None):
+def pin(*, published=None, skip_published=None, select_compiler=None):
     run = os.environ["GITHUB_RUN_ID"]
     name = "generation-pin-" + run
     directory = Path(os.environ["RUNNER_TEMP"]) / "pin"
@@ -146,6 +146,8 @@ def pin(*, published=None, skip_published=None):
     if len(prior) > 1 or any(artifact["expired"] for artifact in prior):
         raise ValueError("expected a single unexpired source pin")
     tip = None if published else protected_tip("dev")
+    marker = marker_source(skip_published) if skip_published else None
+    selected = select_compiler(tip, marker) if select_compiler else tip
     if prior:
         gh_read("run", "download", run, "-R", os.environ["GITHUB_REPOSITORY"], "-n", name, "--dir", str(directory))
         source = file.read_text().strip()
@@ -155,7 +157,7 @@ def pin(*, published=None, skip_published=None):
                                 for page in api(f"actions/runs/{run}/jobs?filter=all&per_page=100", pages=True)
                                 for job in page["jobs"]):
                 raise ValueError("successful earlier work has lost its source pin")
-        source = published_source(published) if published else tip
+        source = published_source(published) if published else selected
         if source is None:
             with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
                 print("source=\nupload=false", file=output)
@@ -166,12 +168,17 @@ def pin(*, published=None, skip_published=None):
         ancestor = api(f"compare/{source}...{tip}?per_page=1")["merge_base_commit"]["sha"]
         if ancestor != source:
             raise ValueError("pinned source is outside protected dev history")
-    marker = marker_source(skip_published) if skip_published else None
     status = None
     if marker and marker != source:
         status = api(f"compare/{marker}...{source}?per_page=1")["status"]
         if status not in ("ahead", "behind"):
             raise ValueError(f"{skip_published} marker and pinned source have incompatible histories: {status}")
+    if prior and select_compiler and source != selected and source != marker:
+        # This run's earlier jobs and workers already consume its immutable pin.
+        print(f"Skipping prior compiler pin {source}; next publication source is {selected}", flush=True)
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
+            print("source=\nupload=false\nsuperseded=true", file=output)
+        return
     file.write_text(source + "\n")
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
         print(f"source={source}", file=output)
