@@ -33,17 +33,20 @@ private theorem sine_norm_square (w : ℂ) :
     Complex.I_im, zero_mul, mul_zero, one_mul, mul_one, add_zero, zero_add,
     sub_zero, zero_sub]
   calc
+    _ = Real.sin w.re ^ 2 * Real.cosh w.im ^ 2 +
+        Real.cos w.re ^ 2 * Real.sinh w.im ^ 2 := by ring
     _ = Real.sin w.re ^ 2 +
         (Real.sin w.re ^ 2 + Real.cos w.re ^ 2) * Real.sinh w.im ^ 2 := by
-      nlinarith [Real.cosh_sq_sub_sinh_sq w.im,
-        mul_nonneg (sq_nonneg (Real.sin w.re)) (sq_nonneg (Real.sinh w.im))]
+      rw [Real.cosh_sq']
+      ring
     _ = _ := by rw [Real.sin_sq_add_cos_sq]; ring
 
 private theorem im_square_le_sinh_square (y : ℝ) : y ^ 2 ≤ Real.sinh y ^ 2 := by
   have h : |y| ≤ |Real.sinh y| := by
     simpa only [Real.abs_sinh] using
       (Real.self_le_sinh_iff.mpr (abs_nonneg y))
-  nlinarith [sq_abs y, sq_abs (Real.sinh y)]
+  simpa only [sq_abs] using
+    (sq_le_sq₀ (abs_nonneg y) (abs_nonneg (Real.sinh y))).mpr h
 
 private theorem sinc_real_comparison (w : ℂ) :
     |Real.sinc w.re| ≤ ‖complexSinc w‖ := by
@@ -57,7 +60,9 @@ private theorem sinc_real_comparison (w : ℂ) :
       field_simp
   have hsq : (|Real.sinc w.re| * ‖w‖) ^ 2 ≤ ‖Complex.sin w‖ ^ 2 := by
     rw [mul_pow, sq_abs, Complex.sq_norm, Complex.normSq_apply, sine_norm_square]
-    have hs2 : Real.sinc w.re ^ 2 ≤ 1 := by nlinarith [sq_abs (Real.sinc w.re)]
+    have hs2 : Real.sinc w.re ^ 2 ≤ 1 := by
+      simpa only [sq_abs, one_pow] using
+        (sq_le_sq₀ (abs_nonneg (Real.sinc w.re)) zero_le_one).mpr hs
     have hm2 := congrArg (fun t : ℝ => t ^ 2) hm
     have hy := im_square_le_sinh_square w.im
     nlinarith [mul_nonneg (sub_nonneg.mpr hs2) (sq_nonneg w.im)]
