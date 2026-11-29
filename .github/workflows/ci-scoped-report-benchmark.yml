@@ -51,6 +51,7 @@ jobs:
         with:
           ref: ${{ inputs.candidate_sha || github.sha }}
           persist-credentials: false
+          path: benchmark-candidate
           sparse-checkout: |
             Meta/tools-release.json
             Meta/FILEMAP.toml
@@ -58,6 +59,8 @@ jobs:
           sparse-checkout-cone-mode: false
       - name: Retain the candidate tools pin and input manifests
         run: |
+          mv benchmark-candidate "$RUNNER_TEMP/benchmark-candidate"
+          cd "$RUNNER_TEMP/benchmark-candidate"
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           mkdir "$RUNNER_TEMP/bench"
           sha256sum Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json > "$RUNNER_TEMP/bench/overlay.sha256"
