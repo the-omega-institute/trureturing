@@ -234,6 +234,10 @@ If two opposite-colour pure fibres have a common transverse neighbour, transport
 
 At a pure interior, the two pure patterns outside its closed star contribute at most fifty-eight to the joint count. The joint count of the four pure neighbours is therefore at least one hundred forty minus the interior's own contribution. Their total occupancy is at most sixty-eight, so their opposite parity can receive at most the interior contribution minus four transverse incidences. The free-edge bound then caps the chosen occupancy at thirteen and the joint occupancy at thirty. Reversing each transverse edge matches the outgoing incidence at the chosen bank to the incoming incidence at its opposite bank. Summing this profile over the transverse patterns recovers the original edge count in that direction.
 
+A pure interior fixes the colour of its entire closed star. Translation and coordinate permutations reduce the remaining two pure patterns to five bichromatic shapes. Four shapes admit three opposite-colour paths that avoid the centre and use each leaf at most once. In the fifth shape, one path entirely outside the closed star already spends at least three of the six available deficit units. Both counts bound three times the centre deficit plus twice the sum at the leaves by nine.
+
+For a leaf of joint occupancy twenty-nine and total occupancy at most seventeen, at most two edges enter its opposite-parity bank from the neighbouring chosen-parity bank along a fixed transverse direction. In the four-hole case, three opposite vertices meeting triples of holes force a fourth triple centre. Every pair of holes then already has two common neighbours, so a fifth opposite vertex meeting two holes is impossible. The cubic incidence demand at the centre forces the same weighted deficit to be at least ten. Thus every pure fibre in the bichromatic seven-pure case has a mixed neighbour.
+
 **Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`

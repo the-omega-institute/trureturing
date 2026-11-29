@@ -1483,6 +1483,10 @@ three-candidate and two-exclusion conditions. It gives a unique
 admissible omission for each saturated block and avoids forbidden
 vertices at sensitive blocks. `CappedCycleTwoCentres` checks the
 folds at a long gap and two steps from a sole missing pivot.
+`TwoCentreProtectedInterval` and `TwoCentreIntervalFolds`
+verify the repeated folds for protected consecutive links and
+for both tips of a missing pivot. `SupportedVertexFold` turns
+dominated deletions into a fence fixing the final support.
 The combination with the block geometry and the full
 arbitrary-gluing chain theorem above are paper proofs. The general
 finite-space Question 6.3 remains open.
