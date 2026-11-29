@@ -232,7 +232,29 @@ For the disjoint pair 12 and 34, completing the top star on the opposite parity 
 
 If two opposite-colour pure fibres have a common transverse neighbour, transport their chosen banks there by their respective coordinate flips. The intersection is unavailable to either component at the opposite parity. Counting the two transported banks against sixteen slots shows that the two pure fibres and their mixed midpoint together lose at least three units of joint occupancy. With no pure interior, the entire configuration can lose at most five. If both colours have at least two pure fibres, the antipodal closed stars in the transverse four-cube force two vertex-disjoint paths of this form, a contradiction.
 
-**Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
+At a pure interior, the two pure patterns outside its closed star contribute at most fifty-eight to the joint count. The joint count of the four pure neighbours is therefore at least one hundred forty minus the interior's own contribution. Their total occupancy is at most sixty-eight, so their opposite parity can receive at most the interior contribution minus four transverse incidences. The free-edge bound then caps the chosen occupancy at thirteen and the joint occupancy at thirty. Reversing each transverse edge matches the outgoing incidence at the chosen bank to the incoming incidence at its opposite bank. Summing this profile over the transverse patterns recovers the original edge count in that direction.
+
+A pure interior fixes the colour of its entire closed star. Translation and coordinate permutations reduce the remaining two pure patterns to five bichromatic shapes. Four shapes admit three opposite-colour paths that avoid the centre and use each leaf at most once. In the fifth shape, one path entirely outside the closed star already spends at least three of the six available deficit units. Both counts bound three times the centre deficit plus twice the sum at the leaves by nine.
+
+For a leaf of joint occupancy twenty-nine and total occupancy at most seventeen, at most two edges enter its opposite-parity bank from the neighbouring chosen-parity bank along a fixed transverse direction. In the four-hole case, three opposite vertices meeting triples of holes force a fourth triple centre. Every pair of holes then already has two common neighbours, so a fifth opposite vertex meeting two holes is impossible. The cubic incidence demand at the centre forces the same weighted deficit to be at least ten. Thus every pure fibre in the bichromatic seven-pure case has a mixed neighbour.
+
+**Theorem 1.14 (A transverse cut excludes the two flip-invariant majority layouts).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9PureInvariantCut.no_invariant_majority`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9PureInvariantCut.no_invariant_majority` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+When all seven pure fibres have a mixed neighbour, one pure colour has a single fibre and the other has six. Translate the singleton to zero and permute the four transverse axes. These symmetries preserve the count and edge constraints while relabeling the axes.
+
+Sum the cubic equations over the six majority fibres. If a coordinate flip preserves these fibres, the incoming and outgoing counts in that direction cancel. Each of the other three directions contributes at most its global edge count. Consequently the difference between chosen and opposite majority occupancy is at most the edge count per direction, which is at most 32.
+
+At a pure fibre the difference is at least seven minus twice the local joint deficit, by the total occupancy bound of seventeen. Summing over the six majority fibres spends all five deficit units there. Two length-two paths through a mixed midpoint then require three units each at distinct majority endpoints. This rules out both flip-invariant layouts with majority masks 3, 5, 6, 11, 13, 14 and with majority masks 3, 5, 7, 11, 13, 15.
+
+**Theorem 1.15 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
 
@@ -246,7 +268,7 @@ The retained and missing rows of the free-axis signed incidence matrix have Gram
 
 Switching produces the ordinary incidence block. Entrywise absolute values preserve the sharp Gram eigenvector equation, and a zero entry would propagate through its connected component. Thus each contributing component adds at most one dimension. A bipartite graph of maximum degree three without four- or six-cycles needs at least ten vertices to contribute. The resulting dimension bound gives the stated occupancy.
 
-**Theorem 1.15 (The linear edge bounds restrict the six-pure case).**
+**Theorem 1.16 (The linear edge bounds restrict the six-pure case).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.six_pure_fibre_capacity`
 
@@ -263,6 +285,7 @@ Nine or more mixed patterns leave room for at most one pure pattern whose entire
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9PureInvariantCut.no_invariant_majority`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FibreStarIncidence.fibre_star_outside_incidence`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FiveAxisExcessCycles.no_mapped_excess`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.adjacent_fibre_capacity`
