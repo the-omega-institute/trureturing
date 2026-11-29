@@ -33,6 +33,12 @@ theorem born_eq (x : QubitVector) (w : ℝ) (ψ : QubitVector) :
   rw [Matrix.mul_smul, trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
   ring
 
+private theorem born_nonneg (x : QubitVector) {w : ℝ} (hw : 0 ≤ w) (ψ : QubitVector) :
+    0 ≤ born x w ψ := by
+  unfold born
+  rw [trace_mul_comm, density, mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
+  exact (effect_posSemidef hw ψ).re_dotProduct_nonneg x
+
 theorem born_sum {ι : Type*} [Fintype ι] {t : ℕ} (ht : 1 ≤ t)
     {w : ι → ℝ} {ψ : ι → QubitVector} (design : ExactQubitDesign t w ψ)
     (x : QubitVector) (hx : star x ⬝ᵥ x = 1) :
@@ -93,10 +99,10 @@ theorem overlap_moments {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
   change _ = contract X X Y 1 at m3
   change _ = contract X X Y Y at m22
   change _ = contract X X X X at m4
-  rw [contract₂ X hX, htx] at m2
-  rw [contract₃ X Y hX hY] at m3
-  rw [contract₂₂ X Y hX hY, htx, hty, htxy] at m22
-  rw [contract₄ X hX, htx] at m4
+  rw [contract_second X hX, htx] at m2
+  rw [contract_third X Y hX hY] at m3
+  rw [contract_mixed_fourth X Y hX hY, htx, hty, htxy] at m22
+  rw [contract_fourth X hX, htx] at m4
   simp only [hB, hv, h1, mul_one] at m2 m3 m22 m4
   refine ⟨?_, ?_, ?_, ?_⟩
   · apply Complex.ofReal_injective
@@ -119,12 +125,26 @@ theorem overlap_moments {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
     · exact Finset.sum_congr rfl fun i _ => by ring
     · ring
 
+theorem equal_state_case {ι : Type*} [Fintype ι] (w : ι → ℝ) (ψ : ι → QubitVector)
+    (x y : QubitVector) (hx : star x ⬝ᵥ x = 1) (h : density x = density y) :
+    infidelity x y = 0 ∧
+      hellingerSq (fun i => born x (w i) (ψ i)) (fun i => born y (w i) (ψ i)) = 0 := by
+  refine ⟨equal_density_endpoint x y hx h, ?_⟩
+  unfold born
+  rw [h]
+  exact equal_mass _
+
 theorem qubit_design_hellinger {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
     {w : ι → ℝ} {ψ : ι → QubitVector} (design : ExactQubitDesign t w ψ)
     (x y : QubitVector) (hx : star x ⬝ᵥ x = 1) (hy : star y ⬝ᵥ y = 1) :
     let ε := infidelity x y
     let H := hellingerSq (fun i => born x (w i) (ψ i)) (fun i => born y (w i) (ψ i))
     163 / 480 * ε ≤ H ∧ ε * (176 - 13 * ε) / 480 ≤ H := by
+  by_cases heq : density x = density y
+  · obtain ⟨hε, hH⟩ := equal_state_case w ψ x y hx heq
+    dsimp only
+    rw [hε, hH]
+    norm_num
   let X := density x - density y
   let Y := density x + density y - 1
   let B := fun i => (trace (X * density (ψ i))).re
@@ -137,11 +157,13 @@ theorem qubit_design_hellinger {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t
   have hp i := (trace_density_range x (ψ i) hx (design.unit i))
   have hq i := (trace_density_range y (ψ i) hy (design.unit i))
   have hp' (i : ι) : 0 ≤ 1 + v i + B i := by
-    rw [(coordinates i).1]
-    linarith only [(hp i).1]
+    have h := born_nonneg x (design.positive i).le (ψ i)
+    rw [born_eq, ← (coordinates i).1] at h
+    exact nonneg_of_mul_nonneg_right h (design.positive i)
   have hq' (i : ι) : 0 ≤ 1 + v i - B i := by
-    rw [(coordinates i).2]
-    linarith only [(hq i).1]
+    have h := born_nonneg y (design.positive i).le (ψ i)
+    rw [born_eq, ← (coordinates i).2] at h
+    exact nonneg_of_mul_nonneg_right h (design.positive i)
   have ha (i : ι) : 1 + v i ≤ 2 := by
     linarith only [(coordinates i).1, (coordinates i).2, (hp i).2, (hq i).2]
   have heps := trace_density_range x y hx hy
@@ -164,15 +186,6 @@ theorem qubit_design_hellinger {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t
     (fun i => (design.positive i).le) hp' hq' ha h₂ h₃ h₂₂ h₄
   rw [eqp, eqq] at hl hu
   exact ⟨hu, hl⟩
-
-theorem equal_state_case {ι : Type*} [Fintype ι] (w : ι → ℝ) (ψ : ι → QubitVector)
-    (x y : QubitVector) (hx : star x ⬝ᵥ x = 1) (h : density x = density y) :
-    infidelity x y = 0 ∧
-      hellingerSq (fun i => born x (w i) (ψ i)) (fun i => born y (w i) (ψ i)) = 0 := by
-  refine ⟨equal_density_endpoint x y hx h, ?_⟩
-  unfold born
-  rw [h]
-  exact equal_mass _
 
 theorem orthogonal_state_case {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
     {w : ι → ℝ} {ψ : ι → QubitVector} (design : ExactQubitDesign t w ψ)
@@ -197,11 +210,14 @@ theorem higher_order_guarantee {ι : Type*} [Fintype ι] {k t : ℕ}
     {w : ι → ℝ} {ψ : ι → QubitVector} (design : ExactQubitDesign t w ψ)
     (x y : QubitVector) (hx : star x ⬝ᵥ x = 1) (hy : star y ⬝ᵥ y = 1) :
     (1 / 3 + 1 / 160 : ℝ) * infidelity x y ≤
-      hellingerSq (fun i => born x (w i) (ψ i)) (fun i => born y (w i) (ψ i)) := by
+      hellingerSq (fun i => born x (w i) (ψ i)) (fun i => born y (w i) (ψ i)) ∧
+    (∑ i, born x (w i) (ψ i)) = 1 ∧ (∑ i, born y (w i) (ψ i)) = 1 := by
   have hfour : 4 ≤ t := calc
     4 ≤ 2 * k - 1 := by omega
     _ ≤ t := ht
   rw [← coefficient_gap]
-  exact (qubit_design_hellinger hfour design x y hx hy).1
+  have hone : 1 ≤ t := le_trans (by decide : 1 ≤ 4) hfour
+  exact ⟨(qubit_design_hellinger hfour design x y hx hy).1,
+    born_sum hone design x hx, born_sum hone design y hy⟩
 
 end D5.S3.QuantumBounds.Designs.YangQubitHellinger

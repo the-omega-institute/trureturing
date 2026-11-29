@@ -26,7 +26,45 @@ internal sealed class DesignDocument : IScribeDocumentDefinition
                 + "n plus one at order n in dimension two. The first moment normalizes the "
                 + "single-copy effects. The fourth moment, when available, is transported to "
                 + "the basis of four qubit factors."))),
-            DescribeRole.Definition))));
+            DescribeRole.Definition),
+            Result("fourth-moment", "design_four", "The fourth moment in the tuple basis",
+                SpecializedMoment(true),
+                "Select the order-four equation and evaluate each matrix entry at the corresponding four-letter words. The tensor products agree entrywise, and the permutation averages agree under the same index change."),
+            Result("effects-sum", "design_effects_sum", "The single-copy effects sum to the identity",
+                SpecializedMoment(false),
+                "At order one, every permutation fixes each word. The right side of the moment equation is therefore half the identity. Multiplying by two gives the sum of the single-copy effects."))));
+
+    private static DocumentBlock Result(string id, string name, string title, Formula formula, string proof) =>
+        Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + name), H(title),
+            StatementSource.FromAuthor(Disp(formula)), AssessedProvenance.FromRepo(Source),
+            Blocks(Paragraph(Text(proof))), DescribeRole.Theorem);
+
+    private static Formula SpecializedMoment(bool fourth)
+    {
+        var i = F.Id("i");
+        var t = F.Id("t");
+        var nat = Seq(Mathbb, Grp(F.Id("N")));
+        var real = Seq(Mathbb, Grp(F.Id("R")));
+        var complex = Seq(Mathbb, Grp(F.Id("C")));
+        var vector = new Formula.TypeArrow(Call("Fin", D(2)), complex);
+        var wi = Call("w", i);
+        var state = Call("psi", i);
+        var rho = Call("density", state);
+        var term = fourth
+            ? Call("smul", Call("ofReal", wi), Call("fourTensor", rho, rho, rho, rho))
+            : Call("effect", wi, state);
+        var rhs = fourth
+            ? Call("smul", new Formula.Fraction(D(1), D(5)), Call("symmetricProjector4"))
+            : D(1);
+        return FiniteOutcomes(All("t", nat, All("w", new Formula.TypeArrow(Iota, real),
+            All("psi", new Formula.TypeArrow(Iota, vector), ImpliesFormula(AtMost(fourth ? D(4) : D(1), t),
+                ImpliesFormula(Call("ExactQubitDesign", t, F.Id("w"), F.Id("psi")),
+                    Equal(SumOutcomes(term), rhs)))))));
+    }
+
+    private static Formula FiniteOutcomes(Formula body) =>
+        Seq(Forall, Sp, Open, Iota, Colon, Sp, F.Id("Type"), Close, Sp,
+            OpenBracket, Call("Fintype", Iota), CloseBracket, Comma, Sp, body);
 
     private static Formula All(string name, Formula type, Formula body) =>
         Seq(Forall, Sp, Open, F.Id(name), Colon, Sp, type, Close, Comma, Sp, body);
@@ -67,9 +105,7 @@ internal sealed class DesignDocument : IScribeDocumentDefinition
             ImpliesFormula(AtMost(n, t), equation)));
         var body = new Formula.Logic(Call("ExactQubitDesign", t, w, psi), FormulaLogicOperator.Iff,
             Both(positive, Both(total, Both(unit, moment))));
-        return Seq(Forall, Sp, Open, Iota, Colon, Sp, F.Id("Type"), Close, Sp,
-            OpenBracket, Call("Fintype", Iota), CloseBracket, Comma, Sp,
-            All("t", nat, All("w", new Formula.TypeArrow(Iota, real),
+        return FiniteOutcomes(All("t", nat, All("w", new Formula.TypeArrow(Iota, real),
                 All("psi", new Formula.TypeArrow(Iota, vector), body))));
     }
 }

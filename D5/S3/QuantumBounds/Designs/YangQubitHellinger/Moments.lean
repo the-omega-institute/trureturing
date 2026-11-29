@@ -18,7 +18,7 @@ noncomputable def contract (A B C D : QubitMatrix) : ℂ :=
   trace (fourTensor A B C D * ((5 : ℂ)⁻¹ • symmetricProjector4))
 
 set_option maxHeartbeats 600000 in
-theorem contract₂ (X : QubitMatrix) (hX : trace X = 0) :
+theorem contract_second (X : QubitMatrix) (hX : trace X = 0) :
     contract X X 1 1 = trace (X * X) / 6 := by
   have h11 := traceless_matrix X hX
   rw [contract, trace_four_entries]
@@ -28,7 +28,7 @@ theorem contract₂ (X : QubitMatrix) (hX : trace X = 0) :
   ring
 
 set_option maxHeartbeats 600000 in
-theorem contract₃ (X Y : QubitMatrix) (hX : trace X = 0) (hY : trace Y = 0) :
+theorem contract_third (X Y : QubitMatrix) (hX : trace X = 0) (hY : trace Y = 0) :
     contract X X Y 1 = 0 := by
   have hX11 := traceless_matrix X hX
   have hY11 := traceless_matrix Y hY
@@ -39,7 +39,7 @@ theorem contract₃ (X Y : QubitMatrix) (hX : trace X = 0) (hY : trace Y = 0) :
   ring
 
 set_option maxHeartbeats 600000 in
-theorem contract₂₂ (X Y : QubitMatrix) (hX : trace X = 0) (hY : trace Y = 0) :
+theorem contract_mixed_fourth (X Y : QubitMatrix) (hX : trace X = 0) (hY : trace Y = 0) :
     contract X X Y Y =
       (trace (X * X) * trace (Y * Y) + 2 * (trace (X * Y)) ^ 2) / 60 := by
   have hX11 := traceless_matrix X hX
@@ -50,9 +50,9 @@ theorem contract₂₂ (X Y : QubitMatrix) (hX : trace X = 0) (hY : trace Y = 0)
   simp [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two, hX11, hY11]
   ring
 
-theorem contract₄ (X : QubitMatrix) (hX : trace X = 0) :
+theorem contract_fourth (X : QubitMatrix) (hX : trace X = 0) :
     contract X X X X = (trace (X * X)) ^ 2 / 20 := by
-  rw [contract₂₂ X X hX hX]
+  rw [contract_mixed_fourth X X hX hX]
   ring
 
 end D5.S3.QuantumBounds.Designs.YangQubitHellinger

@@ -72,7 +72,13 @@ theorem projector_idempotent : symmetricProjector4 * symmetricProjector4 = symme
   apply Matrix.mulVec_injective
   funext z
   rw [← Matrix.mulVec_mulVec]
-  exact projector_fixes_symmetric _ (projector_image_symmetric z)
+  exact (projector_fixed_iff _).mpr (projector_image_symmetric z)
 
+/-- The permutation average is the orthogonal projection of trace five. -/
+theorem projector_orthogonal_trace :
+    symmetricProjector4.IsHermitian ∧
+      symmetricProjector4 * symmetricProjector4 = symmetricProjector4 ∧
+      trace symmetricProjector4 = 5 :=
+  ⟨projector_hermitian, projector_idempotent, projector_trace⟩
 
 end D5.S3.QuantumBounds.Designs.YangQubitHellinger
