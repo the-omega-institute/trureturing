@@ -40,7 +40,19 @@ Lean statement: `D5/S3/Arith/Miller/WordPower.Frame`
 
 Frame(s,f) says that f has the same input tape, output tape and memory as s outside registers two, three, four, five and seven. These five registers are the exponent, accumulator, current base and two temporaries.
 
-**Theorem 1.4 (Exact execution and preservation).**
+**Theorem 1.4 (Composition of successful execution segments).**
+
+Lean statement: `D5/S3/Arith/Miller/WordPower.run_add`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/Miller/WordPower.run_add` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Running a plus b transitions is running a transitions and then, if that segment succeeds, running b more transitions from the resulting state. This identity also retains early termination as none.
+
+**Theorem 1.5 (Exact execution and preservation).**
 
 Lean statement: `D5/S3/Arith/Miller/WordPower.block_runs`
 
@@ -62,4 +74,5 @@ This is an unconditional machine execution theorem for the modular-power block. 
 - Truth anchor: `D5/S3/Arith/Miller/WordPower.Ready`
 - Truth anchor: `D5/S3/Arith/Miller/WordPower.block_runs`
 - Truth anchor: `D5/S3/Arith/Miller/WordPower.code`
+- Truth anchor: `D5/S3/Arith/Miller/WordPower.run_add`
 - Dependency: [D5/S0/Computability/WordRam/Machine](../../../S0/Computability/WordRam/Machine.md)
