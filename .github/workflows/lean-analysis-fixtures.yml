@@ -135,6 +135,7 @@ jobs:
       - name: Verify downstream backend selection and frozen measurements
         run: |
           python3 -B src/D5Checks/test_backend_plan.py
+          python3 -B src/D5Checks/test_pure_mathlib.py
           python3 -B src/D5Checks/test_backend_scheduling.py
           make lean-report-prepare LEAN_TARGETS=D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron
           python3 -B src/D5Checks/test_frozen_measurement.py

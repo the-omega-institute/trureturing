@@ -6,7 +6,6 @@
    utility: none
    digest: Constrain the rational coefficient of a relation between finite-order endomorphisms. -/
 
-import OmegaBuild.Commands
 import Mathlib.NumberTheory.NumberField.House
 import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 import Mathlib.Tactic
@@ -15,8 +14,6 @@ import Mathlib.Tactic
 A rational relation between two finite-order complex endomorphisms forces
 the absolute value of the coefficient to be one half, one or two.
 -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Quantum.AURICOmega.FiniteOrderContrast
 

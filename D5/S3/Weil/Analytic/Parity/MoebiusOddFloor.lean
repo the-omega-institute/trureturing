@@ -15,11 +15,8 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 import D5.S3.Arith.MoebiusLogarithmic.ReciprocalBound
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.Tactic
-import OmegaBuild.Commands
 
 /-! The finite arithmetic cancellation underlying the causal parity kernel. -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Weil.Analytic.Parity
 

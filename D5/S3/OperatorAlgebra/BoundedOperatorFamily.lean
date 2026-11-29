@@ -6,14 +6,11 @@
    utility: none
    digest: The common norm-closed star algebra of uniformly bounded operator families. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.CStarAlgebra.ContinuousMap
 import Mathlib.Topology.Algebra.StarSubalgebra
 
 /-! Omega original.
 The common norm-closed star algebra of uniformly bounded operator families. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

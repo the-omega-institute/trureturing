@@ -6,7 +6,6 @@
    utility: none
    digest: Finite complex projection spectra and their coordinate cutoff classification. -/
 
-import OmegaBuild.Commands
 import D5.S3.LinearAlgebra.Matrix.TensorIdentity
 import Mathlib.Analysis.CStarAlgebra.Projection
 import Mathlib.Analysis.Matrix.Spectrum
@@ -15,8 +14,6 @@ import Mathlib.Tactic
 
 /-! Omega original.
 Finite complex projection spectra and their coordinate cutoff classification. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

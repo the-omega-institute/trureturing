@@ -11,12 +11,9 @@ module
 public import D5.S3.Topology.BarycentricBaseRigidity
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic
-import OmegaBuild.Commands
 
 /-! A graph retraction for comparable coface labels, as in the selective-boundary
 argument for Mosquera-Lois–Tanaka Question 6.3. -/
-
-compile_only_with_mathlib
 
 public section
 

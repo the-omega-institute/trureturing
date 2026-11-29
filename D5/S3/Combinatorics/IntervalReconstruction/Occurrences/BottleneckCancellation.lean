@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import Mathlib.Logic.Equiv.Fintype
 public import Mathlib.Data.Fintype.BigOperators
@@ -22,8 +21,6 @@ Omega original.
 Quantitative cancellation of finitely many prescribed occurrence pairs in a
 pseudometric matching. Occurrences, rather than their labels, are removed.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

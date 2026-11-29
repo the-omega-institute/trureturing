@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -22,8 +21,6 @@ The parameters `S` and `V` represent the sum and product of two centered
 quadratic energies.  The correction removes terms whose calibrated average
 vanishes.  A global ratio bound controls small and zero denominators.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

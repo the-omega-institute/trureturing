@@ -6,7 +6,6 @@
    utility: none
    digest: Euler factorizations in two complex and three real dimensions. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import Mathlib.Tactic.FinCases
@@ -17,8 +16,6 @@ import Mathlib.Tactic.Ring
 /-! Omega original.
 Euler factorizations in two complex and three real dimensions. The complex argument
 chooses phases also when a coordinate vanishes. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

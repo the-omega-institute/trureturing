@@ -8,11 +8,8 @@
 
 import D5.S3.Zeros.GRH.New.Core.CappedMinorWitness
 import Mathlib.LinearAlgebra.Matrix.Nondegenerate
-import OmegaBuild.Commands
 
 /-! A full minor and a block shear compute the pullback of an integral column lattice. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

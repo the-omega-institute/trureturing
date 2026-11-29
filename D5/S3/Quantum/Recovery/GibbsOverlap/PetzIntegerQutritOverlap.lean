@@ -10,7 +10,6 @@ import D5.S3.Quantum.Foundation.FiniteTraceDistance
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Complex.ExponentialBounds
-import OmegaBuild.Commands
 
 /- Direct frozen dependency: `D5.S3.Quantum.Foundation.FiniteTraceDistance`.
    The matrix-exponential and arithmetic components use pinned Mathlib APIs. -/
@@ -22,8 +21,6 @@ checks the floor table for the product of the two degree-100 Taylor polynomials.
 `D5.S3.Quantum.Recovery.GibbsOverlap.PetzIntegerQutritOverlap.rational_certificate`
 uses that table to bound each entry of the Taylor product in a rational interval.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

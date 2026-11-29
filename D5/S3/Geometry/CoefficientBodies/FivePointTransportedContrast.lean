@@ -6,7 +6,6 @@
    utility: none
    digest: Sharp bounds for transported readings in a five-point Gram form. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -21,8 +20,6 @@ A positive semidefinite normalized Gram form on five points imposes three sharp
 bounds on the difference between two readings, depending on their mutual overlap.
 The bounds and their realizations hold over a linearly ordered field.
 -/
-
-compile_only_with_mathlib
 
 namespace Omega.Geometry.FivePointTransportedContrast
 

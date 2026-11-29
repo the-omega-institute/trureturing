@@ -6,14 +6,11 @@
    utility: none
    digest: A perturbation that improves the vertical reconstruction estimate. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.WeightedTwoStepBFS
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Tactic.Module
 
 /-! # The finite-height perturbation -/
-
-compile_only_with_mathlib
 
 namespace SimpleGraph.FiniteHeightBanach
 

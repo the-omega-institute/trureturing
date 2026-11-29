@@ -6,7 +6,6 @@
    utility: none
    digest: The logarithmic normalization of the first Schwinger moment follows from Euler's integral for the Euler–Mascheroni constant. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.SchwingerIntegral
 import Mathlib.NumberTheory.Harmonic.GammaDeriv
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
@@ -21,8 +20,6 @@ The logarithmic normalization of the first Schwinger moment follows from
 Euler's integral for the Euler–Mascheroni constant. Exponential coordinates
 turn the Schwinger integrals into hyperbolic cosine integrals.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -6,7 +6,6 @@
    utility: none
    digest: Finite pinned-template copying, Jung crossings, and Hilbert clique-star potentials. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.HilbertStarPotentials
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedWordTransfer
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedPlanarCertificate
@@ -19,8 +18,6 @@ import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedWa
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedSimplexFlow
 import D5.S3.Combinatorics.Graph.Chordal.EliminationForest
 import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeBanachPotential
-
-compile_only_with_mathlib
 
 /-! # Pinned gain reconstruction and Hilbert clique stars -/
 

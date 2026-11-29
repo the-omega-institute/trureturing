@@ -8,7 +8,6 @@
 import D5.S3.Combinatorics.PerfectMatchings.DeformedJucysMurphyC2
 import Mathlib.RingTheory.PowerSeries.Exp
 import Mathlib.RingTheory.PowerSeries.Substitution
-import OmegaBuild.Commands
 
 /-!
 Sushkov, arXiv:2611.02795v1, §6 item 1 (issue #35289).
@@ -16,8 +15,6 @@ At H = N = 1 all YJM factors of (6.1) are units, so its unscaled class-sum
 coordinates are exactly the input family, including in degree zero.
 Equation (2.15) sends the class sum indexed by ρ to p_ρ / z_ρ.
 -/
-
-compile_only_with_mathlib
 
 noncomputable section
 

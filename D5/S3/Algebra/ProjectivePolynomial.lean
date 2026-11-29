@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Algebra.Polynomial.RingDivision
 public import Mathlib.RingTheory.Coprime.Lemmas
 
@@ -18,8 +17,6 @@ Omega original.
 Binary forms in an affine chart are polynomials with an assigned homogeneous degree.
 Infinity contributes the difference between that assigned degree and the affine degree.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

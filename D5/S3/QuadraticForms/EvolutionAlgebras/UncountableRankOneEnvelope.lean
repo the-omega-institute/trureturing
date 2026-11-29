@@ -12,14 +12,11 @@ import Mathlib.Data.Set.Countable
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.LinearAlgebra.Basis.Bilinear
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import OmegaBuild.Commands
 
 /-! The countable union of the supports of the coordinate testers obstructs an
 algebraic evolution envelope for this rank-one-square algebra. The algebra uses
 the scalar-form construction of Martín Barquero, Martín González and Sánchez-Ortega,
 Theorem 3.2 (doi:10.1007/s00009-025-02812-7). -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

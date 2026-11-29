@@ -15,9 +15,6 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

@@ -6,7 +6,6 @@
    utility: none
    digest: The exact attained overlap interval for zero probe contrast and unit order discrepancy. -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.Matrix.Block
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.NumberTheory.Real.GoldenRatio
@@ -25,8 +24,6 @@ overlap range for equal probe readings and zero reversed-order overlap.
 -/
 
 public section
-
-compile_only_with_mathlib
 
 namespace D5.S3.FiniteGroups.GroupAlgebra.DihedralPlateau
 

@@ -17,7 +17,6 @@ Escape audit issue: https://github.com/the-omega-institute/trureturing/issues/34
 
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Hasse
-import OmegaBuild.Commands
 
 /-!
 # Cuts carried by one path in a tree
@@ -27,8 +26,6 @@ the components left by a cut on a simple path yields a path of components.
 The original cut edges give its adjacency.
 The degree lemmas are used to identify the individual components as paths.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

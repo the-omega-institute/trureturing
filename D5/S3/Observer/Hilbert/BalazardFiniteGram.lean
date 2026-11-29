@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.Complex.Norm
@@ -23,8 +22,6 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.FunProp
 
 /-! A uniform estimate for the finite logarithmic Balazard dual Gram form. -/
-
-compile_only_with_mathlib
 
 public section
 

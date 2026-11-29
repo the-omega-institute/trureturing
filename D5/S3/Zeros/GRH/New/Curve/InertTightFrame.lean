@@ -8,11 +8,8 @@
 
 import D5.S3.Zeros.GRH.New.Data.InertCyclotomicFrobenius
 import D5.S3.Zeros.GRH.Lib.General.Algebra.JetChainRule
-import OmegaBuild.Commands
 
 /-! Tight-frame rows in the standard adelic lattice and their pairing after inert Frobenius. -/
-
-compile_only_with_mathlib
 
 open ComplexConjugate Finset NumberField Polynomial IsCyclotomicExtension cyclotomic
   RingOfIntegers

@@ -6,7 +6,6 @@
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/Chordal/ChordalEightVertexMetric.exists_metric_residual_ge_two; premises=D5/S3/Combinatorics/Graph/Chordal/ChordalEightVertex.pair_cover,D5/S3/Combinatorics/Graph/Chordal/ChordalEightVertex.triple_cover,D5/S3/Combinatorics/Graph/Chordal/ChordalEightVertex.no_root_extension
    digest: A finite word-budget certificate excludes unit residual fits on an eight-vertex split graph. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Dirac
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 import Mathlib.Algebra.Group.Subgroup.Lattice
@@ -19,8 +18,6 @@ import Mathlib.Data.List.FinRange
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

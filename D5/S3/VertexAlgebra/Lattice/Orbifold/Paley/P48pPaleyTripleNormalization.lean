@@ -8,7 +8,6 @@
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.VertexAlgebra.Lattice.Orbifold.Paley.P48pPaleyAction
-import OmegaBuild.Commands
 
 /-!
 # The P48p Paley seed triple
@@ -17,8 +16,6 @@ Scale the first two projective rows so that their sum is the third. The inverse
 of this row basis sends the three directions to zero, infinity and one. A target
 transposition corrects the determinant square class before scalar rescaling.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

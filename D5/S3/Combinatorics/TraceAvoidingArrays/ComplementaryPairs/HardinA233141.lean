@@ -9,9 +9,6 @@
 import D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233251TriangleStrip
 import D5.S3.Combinatorics.TraceAvoidingArrays.TransferMatrix
 import Mathlib.RingTheory.PowerSeries.Inverse
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 open scoped BigOperators
 namespace D5.S3.Combinatorics.TraceAvoidingArrays.ComplementaryPairs.HardinA233141
