@@ -46,8 +46,8 @@ theorem indexDvd_matrix_range_iff {O : Type*} [CommRing O] [IsDomain O]
     choose v hv using images
     have hu_eq : uᵀ = A * vᵀ := by
       ext i j
-      simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply] using
-        (congrFun (hv j) i).symm
+      change u j i = ∑ k, A i k * v j k
+      exact (congrFun (hv j) i).symm
     have hdet : A.det ∣ u.det := by
       rw [← Matrix.det_transpose u, hu_eq, Matrix.det_mul]
       exact dvd_mul_right _ _
