@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
-from pure_mathlib import MARKER, ROOT, candidates, lake_environment, official_imports, probe
+from pure_mathlib import MARKER, ROOT, candidates, check_private_imports, lake_environment, official_imports, probe
 
 
 class PureMathlibTests(unittest.TestCase):
@@ -28,6 +28,18 @@ class PureMathlibTests(unittest.TestCase):
                  "OmegaMathlib.Fib": {"OmegaInit.Core", "Mathlib.Fib"},
                  "OmegaInit.Core": {"Init.Core"}}
         self.assertEqual(official_imports(graph, "OmegaMath.Fib"), {"Init.Core", "Mathlib.Fib"})
+
+    def test_reg_private_import_uses_its_lake_module_setup(self):
+        with tempfile.TemporaryDirectory(prefix="Probe", dir=ROOT / "Reg") as directory:
+            path = Path(directory) / "Mixed.lean"
+            name = ".".join(path.relative_to(ROOT).with_suffix("").parts)
+            library = "OmegaMath.Data.Nat"
+            header = f"module\nimport {library}\nimport OmegaBuild.Commands\n{MARKER}\n"
+            path.write_text(header + "private def ident (n : Omega.Nat) := n\n")
+            check_private_imports("lean", {name: path}, {name: {library}, library: set()}, [name])
+            path.write_text(header)
+            with self.assertRaisesRegex(ValueError, "remove unnecessary Omega imports"):
+                check_private_imports("lean", {name: path}, {name: {library}, library: set()}, [name])
 
     def test_real_lean_artifacts(self):
         # Build the same imports the fixtures use, including the production marker elaborator.

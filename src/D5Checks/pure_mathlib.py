@@ -166,7 +166,7 @@ def check_private_imports(lean, sources, graph, names):
         for name, artifact in zip(group, artifacts, strict=True):
             path = sources[name]
             original = (ROOT / artifact).with_suffix(".olean")
-            setup = json.loads(subprocess.check_output([*lake, "-q", "setup-file", path], cwd=ROOT))
+            setup = json.loads(subprocess.check_output([*lake, "-q", "--json", "query", "+" + name + ":setup"], cwd=ROOT))
             replacements = {dep: official_imports(official, dep) for dep in graph[name] if root(dep) in LIBRARIES}
             if probe(name, path, original, setup, private[name], environment, ROOT, replacements):
                 raise ValueError(f"{name}: remove unnecessary Omega imports and use the native Mathlib dependencies")
