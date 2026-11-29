@@ -37,11 +37,9 @@ product span lies in $f(A)$, so $(E,f)$ is an evolution envelope and $f(A)$ is
 an ideal. Hence $\operatorname{edim}(A)<n(n+1)/2$ for every $A$ in this range.
 Proposition 3.2 identifies the minimum over evolution-algebra embeddings
 with the minimum over evolution envelopes.
-This settles the attainment question for $n\ge4$ over every field, including
+This gives nonattainment for $n\ge4$ over every field, including
 characteristic two. In dimension four every commutative bilinear product over
-any field admits an envelope of dimension at most nine. Attainment in dimensions
-below four, uniqueness of minimal envelopes and the infinite-dimensional
-question are outside this result.
+any field admits an envelope of dimension at most nine.
 
 ## Motivation
 
@@ -54,26 +52,34 @@ constructs the envelope directly. [Theorem 3.5 and Corollary 3.6](https://arxiv.
 
 ## Gap
 
-The source paper gives the triangular upper bound and asks about its
-attainment. The survey also lists attainment as a question. The bounded
-screen of the two source texts, related arXiv literature, D5 and Problems,
-and GitHub issue and pull-request records found no published exact answer
-for all fields and all $n\ge5$. The dimension-four literature screen found
-finite-field results for field multiplication but no exact bound for all
-commutative bilinear products over arbitrary fields. The binary dimension-four
-case is included in the universal four-dimensional bound.
-[#35587](https://github.com/the-omega-institute/trureturing/issues/35587) ·
-[#35599](https://github.com/the-omega-institute/trureturing/issues/35599) ·
-[#35594](https://github.com/the-omega-institute/trureturing/issues/35594) ·
-[Finite-field ranks](https://arxiv.org/pdf/1912.06627v3#page=23)
+Dylan Z. Liu's *Commutative Algebras of Maximal Evolution Dimension*,
+deposited on 2026-10-24, answers the attainment question for every field $K$
+and every $n\ge1$. An $n$-dimensional commutative $K$-algebra attaining
+$n(n+1)/2$ exists exactly when $n\le2$, or when $n=3$ and either $K$ has
+characteristic two or $K\cong\mathbb F_3$. At $n=0$ the zero algebra is its
+own zero-dimensional evolution envelope, with the empty natural basis.
+[Liu, Theorem 1.2](https://doi.org/10.5281/zenodo.23608107)
+
+Liu detects strict savings using quadratic forms in the multiplication
+kernel that are determined up to scalar by their rational zeros. For
+$n\ge4$ his proof uses pencils of quadratic forms over fields with at least
+four elements, and finite computations and counting over $\mathbb F_2$ and
+$\mathbb F_3$. The Lean derivation below uses a basis adapted to an
+independent zero product or disjoint opposite products, then constructs the
+envelope with one fewer off-diagonal coordinate over every field.
+[Liu, Theorem 2.4 and §§5.3–5.4](https://doi.org/10.5281/zenodo.23608107)
 
 Azoff's rank-one generation and reflexivity result, restated in de Seguins
 Pazzis, *Range-compatible homomorphisms over fields with two elements*,
 Proposition 7.4, identifies rank-one generation of a matrix space with
 reflexivity of its trace-orthogonal complement over a general field.
-The envelope bound here follows from a basis adapted to an independent zero
-product or opposite products and from the off-diagonal envelope construction.
 [Proposition 7.4](https://arxiv.org/html/1407.4077v1#S7.Thmtheo4)
+
+For the separate infinite-dimensional question, Costoya, Fernández Ouaridi
+and Viruel give $K[t]$ as an obstruction for a Hamel natural basis. The image
+of the unit has finite support in any such basis, so multiplication by it has
+finite rank, yet acts as the identity on the embedded copy of $K[t]$.
+[CFV Remark 2.2](https://arxiv.org/html/2609.32784v1#S2.Thmtheorem2)
 
 ## Route
 
@@ -168,7 +174,7 @@ The source theorem covers the field and input-space universes independently.
 | --- | --- | --- |
 | Every commutative bilinear product in dimension $n\ge4$ over any field admits the displayed envelope. | Proved | Lean theorem `EvolutionEnvelopeBound.result` |
 | The triangular bound is unattainable in this range. | Proved | The constructed envelope bounds the minimum from above. |
-| Attainment in smaller dimensions, uniqueness and the infinite-dimensional extension. | Outside this result | These require separate arguments. |
+| Attainment below dimension four. | Literature and the zero case | Liu's Theorem 1.2 for $1\le n\le3$ and the empty basis for $n=0$. |
 
 ### What the settlement shows
 
@@ -177,10 +183,11 @@ zero product or disjoint opposite products. The rank and mixed-product
 arguments supply this alternative in dimension four, and the cross-product
 kernel supplies it in higher dimensions. A zero pair removes one term. Two
 disjoint opposite pairs take one shared term after correction. The proof uses no division
-by two in the field. The published formula remains applicable and now yields
-a strict bound on its minimum in the stated range.
+by two in the field.
 
 ## ASSUMED-UNVERIFIED
 
-Literature completeness and priority beyond the searched scope are
-unverified.
+Priority for the adapted-basis derivation remains unverified. The uniqueness
+of minimal envelopes and a general criterion for infinite-dimensional
+embeddability are separate from finite-dimensional attainment.
+[Survey Question 42](https://arxiv.org/html/2610.22248v1#Thmquestion42)
