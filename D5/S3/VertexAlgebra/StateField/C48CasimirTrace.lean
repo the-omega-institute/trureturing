@@ -741,6 +741,7 @@ def primaryGramBlock (h d : ℕ) :
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 8000000 in
+-- Evaluate the integer word recurrences and all rational Schur pivots in the kernel.
 private theorem primary_gram_certificate :
     ∀ h d : Fin 9, h.val + d.val ≤ 8 →
       gramPivotsNonzero (primaryGramBlock (3 + h.val) d.val) = true := by
@@ -857,6 +858,105 @@ theorem vacuumLevel_nondegenerate_below_twelve (n : ℤ) (h0 : 0 ≤ n) (h12 : n
   change (form.restrict S).Nondegenerate
   exact ⟨fun x h => trivial x (fun y => (grades.symmetric.eq (y : V) x).trans (h y)),
     trivial⟩
+
+/-- The level-`d` descendants of the states in a submodule of heads. -/
+noncomputable def primaryDescendantBlock (F : StateFieldVertexAlgebra V) (ω : V)
+    (U : Submodule ℂ V) (d : ℕ) : Submodule ℂ V :=
+  ⨆ b : U, descendantLevel F ω (b : V) d
+
+private noncomputable def descendantMap (F : StateFieldVertexAlgebra V) (ω : V) :
+    List ℤ → V →ₗ[ℂ] V
+  | [] => LinearMap.id
+  | r :: rs => (modesOfStateField F.stateField (1 - r) ω).comp (descendantMap F ω rs)
+
+@[simp] private theorem descendantMap_apply (rs : List ℤ) (x : V) :
+    descendantMap F ω rs x = descendant F ω x rs := by
+  induction rs with
+  | nil => rfl
+  | cons r rs ih => simp [descendantMap, descendant, ih]
+
+include vir in
+/-- Nondegeneracy of the form on a subspace of weight-`h` primaries propagates
+to its entire level-`d` descendant block through grade eleven. -/
+theorem primaryDescendantBlock_nondegenerate {U : Submodule ℂ V}
+    (h d : ℕ) (hh : 3 ≤ h) (hd : h + d ≤ 11)
+    (symm : form.IsSymm) (heads : (form.restrict U).Nondegenerate)
+    (highest : ∀ x ∈ U, ∀ m > (0 : ℤ), μ (m + 1) ω x = 0)
+    (energy : ∀ x ∈ U, μ 1 ω x = (h : ℂ) • x)
+    (adj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    : (form.restrict (primaryDescendantBlock F ω U d)).Nondegenerate := by
+  classical
+  let ι := Fin (primaryWords d).length
+  let w (j : ι) : List ℤ := (primaryWords d).get j
+  let Φ : (ι → U) →ₗ[ℂ] V :=
+    ∑ j : ι, (descendantMap F ω (w j)).comp (U.subtype.comp (LinearMap.proj j))
+  have Φ_apply (a : ι → U) : Φ a = ∑ j : ι, descendant F ω (a j : V) (w j) := by
+    simp [Φ, LinearMap.sum_apply]
+  have span_le : primaryDescendantBlock F ω U d ≤ LinearMap.range Φ := by
+    refine iSup_le fun b => ?_
+    rw [C48VacuumWard.descendantLevel_eq_primaryWords_span vir]
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨j, rfl⟩
+    refine ⟨Pi.single j b, ?_⟩
+    change Φ (Pi.single j b) = descendant F ω (b : V) (w j)
+    rw [Φ_apply, Finset.sum_eq_single j]
+    · simp
+    · intro i _ hne
+      rw [Pi.single_eq_of_ne hne]
+      simpa only [Submodule.coe_zero, descendantMap_apply] using map_zero (descendantMap F ω (w i))
+    · simp
+  let S := primaryDescendantBlock F ω U d
+  have trivial (v : S) (orth : ∀ y : S, form (y : V) v = 0) : v = 0 := by
+    obtain ⟨a, ha⟩ := span_le v.property
+    rw [Φ_apply] at ha
+    have vanishes (b : U) (i : ι) : (∑ j : ι, (primaryGram (h : ℤ) (w i) (w j) : ℂ) *
+        form (b : V) (a j : V)) = 0 := by
+      have mem : descendant F ω (b : V) (w i) ∈ S :=
+        Submodule.mem_iSup_of_mem b (by
+          rw [C48VacuumWard.descendantLevel_eq_primaryWords_span vir]
+          exact Submodule.subset_span ⟨i, rfl⟩)
+      have pair := orth ⟨_, mem⟩
+      change form (descendant F ω (b : V) (w i)) (v : V) = 0 at pair
+      rw [← ha, map_sum] at pair
+      convert pair using 1
+      apply Finset.sum_congr rfl
+      intro j _
+      have valid : ∀ t ∈ w j, 0 < t :=
+        ((C48VacuumWard.mem_primaryWords_iff d (w j)).mp (List.get_mem ..)).1
+      have weight : μ 1 ω (a j : V) = ((h : ℤ) : ℂ) • (a j : V) := by
+        simpa using energy (a j) (a j).property
+      exact (C48VacuumWard.descendant_pair_eq_primaryGram vir adj
+        (highest b b.property) (highest (a j) (a j).property) weight _ _ valid).symm
+    have coeff (j : ι) (b : U) : form (b : V) (a j : V) = 0 :=
+      congrFun (primaryGramBlock_trivial_kernel h d hh hd _ (vanishes b)) j
+    have zero (j : ι) : a j = 0 := heads.2 _ fun b => coeff j b
+    apply Subtype.ext
+    simpa only [zero, Submodule.coe_zero, ← descendantMap_apply, map_zero,
+      Finset.sum_const_zero] using ha.symm
+  change (form.restrict S).Nondegenerate
+  exact ⟨fun v orth => trivial v fun y => (symm.eq (y : V) v).trans (orth y), trivial⟩
+
+#print axioms primaryDescendantBlock_nondegenerate
+
+include vir in
+/-- Descendant spans of highest-weight heads of distinct weights are orthogonal. -/
+theorem descendantLevels_orthogonal {a b : V} {g h : ℤ}
+    (adj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    (ha : ∀ m > (0 : ℤ), μ (m + 1) ω a = 0)
+    (hb : ∀ m > (0 : ℤ), μ (m + 1) ω b = 0)
+    (wa : μ 1 ω a = (g : ℂ) • a) (wb : μ 1 ω b = (h : ℂ) • b) (hne : g ≠ h)
+    (leftLevel rightLevel : ℤ) :
+    descendantLevel F ω b rightLevel ≤ form.orthogonal (descendantLevel F ω a leftLevel) := by
+  apply Submodule.span_le.mpr
+  rintro _ ⟨ts, valid, _, rfl⟩
+  apply LinearMap.BilinForm.mem_orthogonal_iff.mpr
+  intro x hx
+  suffices x ∈ (form.flip (descendant F ω b ts)).ker from this
+  exact (Submodule.span_le.mpr (by
+    rintro _ ⟨rs, _, _, rfl⟩
+    exact LinearMap.mem_ker.mpr
+      (C48VacuumWard.descendant_pair_zero_of_ne_head_weights vir adj
+        ha hb wa wb hne rs ts valid))) hx
 
 include vir grades virAdj in
 private theorem vacuumWord_pair_projectionTwelve (i : Fin 21) :

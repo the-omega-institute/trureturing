@@ -471,7 +471,8 @@ private theorem descendantLevel_nonpositive {ω x y : V} {d : ℤ} (hd : d ≤ 0
     simp only [List.sum_cons] at hsum
     omega
 
-private theorem negative_mode_mem_descendantLevel {ω x y : V} {d m : ℤ} (hm : m < 0)
+/-- A negative Virasoro mode raises a descendant level by the opposite of its index. -/
+theorem negative_mode_mem_descendantLevel {ω x y : V} {d m : ℤ} (hm : m < 0)
     (hy : y ∈ descendantLevel F ω x d) :
     μ (m + 1) ω y ∈ descendantLevel F ω x (d - m) := by
   change y ∈ (descendantLevel F ω x (d - m)).comap (μ (m + 1) ω)
@@ -530,7 +531,8 @@ theorem virasoro_mode_mem_descendantLevel {ω x : V} {h : ℤ}
         exact Submodule.smul_mem _ _ (descendantLevel_word rs tail)
       · simp [central, hm]
 
-private theorem descendantLevel_le_grade {G : Grading F} {ω b : V} {k : ℤ}
+/-- Descendants of a homogeneous head lie in the grade given by the head and level. -/
+theorem descendantLevel_le_grade {G : Grading F} {ω b : V} {k : ℤ}
     (hω : ω ∈ G.grade 2) (hb : b ∈ G.grade k) (d : ℤ) :
     descendantLevel F ω b d ≤ G.grade (k + d) := by
   have word (rs : List ℤ) : descendant F ω b rs ∈ G.grade (k + rs.sum) := by
