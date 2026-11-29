@@ -25,6 +25,37 @@ class OverlayCacheTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     cache.inventory("reference", libraries, sources)
 
+    def test_reference_shards_restore_into_the_pinned_comparison_workspace(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            host = Path(temporary)
+            package = host / ".lake/packages/omegamath"
+            reference = package / "checks/mathlib"
+            libraries = {"": host / ".lake/build/omega-reference/lib/lean",
+                         "OmegaInit": reference / ".lake/build/lib/lean",
+                         "OmegaMathlib": reference / ".lake/build/lib/lean"}
+            sources = {"OmegaInit.Core": package / "src/OmegaInit/Core.lean",
+                       "OmegaMathlib.N": reference / "src/OmegaMathlib/N.lean"}
+            with patch.multiple(cache, ROOT=host, UPSTREAM=package):
+                owners = cache.inventory("reference", libraries, sources)
+                self.assertEqual(set(owners), {reference})
+                for name, mod in owners[reference].items():
+                    self.assertEqual(mod.build, Path("."))
+                    self.assertEqual((reference / mod.source).resolve(), sources[name].resolve())
+                indexes = host / "overlay-indexes"
+                indexes.mkdir()
+                with patch.object(cache, "compiler_environment", return_value=[]), \
+                     patch.object(cache, "partition_path", return_value="standalone"):
+                    storage = cache.OverlayCache(host)
+                descriptor = {"sha256": "a" * 64, "members": list(sources)}
+                (indexes / "001-compiler-index.json").write_text(json.dumps({
+                    "environment": storage.environment, "shards": [
+                        {"backend": "reference", "owner": "omegamath", "descriptor": descriptor}]}))
+                with patch.object(cache, "transfer", return_value=True), \
+                     patch.object(cache, "restore_shard", return_value=set(sources)) as restore:
+                    storage.restore("reference", owners)
+                self.assertEqual(restore.call_args.args[4], reference / ".lake/build")
+                self.assertEqual(restore.call_args.kwargs["lake_seeds"], set(sources))
+
     def test_restore_only_downloads_requested_current_modules_on_matching_backend(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)

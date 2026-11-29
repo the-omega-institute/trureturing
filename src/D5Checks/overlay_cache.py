@@ -26,6 +26,10 @@ def encoded(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
 
 
+def package_workspace(label):
+    return UPSTREAM / "checks/mathlib" if label == "reference" else UPSTREAM
+
+
 def inventory(label, libraries, sources):
     # Bind the same current source owners and destinations as the actual Lake query.
     owners = defaultdict(dict)
@@ -34,17 +38,23 @@ def inventory(label, libraries, sources):
         if name == "OmegaChecks.InitCompiler":
             continue
         lib = libraries.get(name.partition(".")[0], libraries[""])
-        owner = UPSTREAM if source.is_relative_to(UPSTREAM) else ROOT
-        if owner == UPSTREAM and label in {"hosted", "reference"}:
-            # Hosted foundations are certified temporary copies. The reference package
-            # owns a nested Mathlib workspace outside the host compiler-shard layout.
-            continue
+        owner = ROOT
+        if source.is_relative_to(UPSTREAM):
+            if label == "hosted":
+                # Hosted foundations are certified temporary copies.
+                continue
+            owner = package_workspace(label)
         build = lib.relative_to(owner / PROJECT_BUILD).parent.parent
-        overlay = "omega-strict" if label == "hosted" else "omega-" + label
-        if not build.parts or build.parts[0] != overlay:
-            raise ValueError(f"unexpected {label} compiler destination for {name}: {lib}")
-        # Each owner is the root package of its isolated native overlay inventory.
-        owners[owner][name] = Module("trureturing", source.relative_to(owner), build)
+        if owner != ROOT and label == "reference":
+            if lib != owner / PROJECT_BUILD / "lib/lean":
+                raise ValueError(f"unexpected reference compiler destination for {name}: {lib}")
+        else:
+            overlay = "omega-strict" if label == "hosted" else "omega-" + label
+            if not build.parts or build.parts[0] != overlay:
+                raise ValueError(f"unexpected {label} compiler destination for {name}: {lib}")
+        # Shared Lean sources may be outside the nested reference Lake workspace.
+        relative = source.relative_to(owner, walk_up=True)
+        owners[owner][name] = Module("trureturing", relative, build)
     return owners
 
 
@@ -71,7 +81,7 @@ class OverlayCache:
             for record in document["shards"]:
                 if record["backend"] != label:
                     continue
-                owner = {"host": ROOT, "omegamath": UPSTREAM}[record["owner"]]
+                owner = {"host": ROOT, "omegamath": package_workspace(label)}[record["owner"]]
                 descriptor = record["descriptor"]
                 selected = needed.get(owner, set()).intersection(descriptor["members"])
                 if not selected:

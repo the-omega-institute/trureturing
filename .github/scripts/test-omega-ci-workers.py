@@ -100,6 +100,15 @@ class WorkerTests(unittest.TestCase):
                 self.assertEqual(layout["0-0"]["keys"], list(dict(units)))
         self.assertIn('used1=false', (self.dir / "output").read_text())
 
+    def test_reference_worker_with_only_upstream_modules_uses_the_cache(self):
+        key_id, row = unit(0, [])
+        row.update(backend="reference", module="OmegaInit.Core", members=["OmegaInit.Core"])
+        self.write_plan([(key_id, row)])
+        workers.prepare(self.plan, "0-0", self.parts, self.dir / "assigned", usage=self.dir / "usage")
+        outputs = (self.dir / "output").read_text().splitlines()
+        self.assertIn("use-omega-cache=true", outputs)
+        self.assertFalse(any(line.startswith("targets-file=") for line in outputs))
+
     def test_wide_graph_shares_prerequisites_across_real_runners(self):
         leaves = range(1, 130)
         units = [unit(0, []), *(unit(i, [0]) for i in leaves), unit(130, leaves)]

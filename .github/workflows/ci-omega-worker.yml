@@ -109,8 +109,8 @@ jobs:
           operation: restore-published
           targets-file: ${{ steps.assignment.outputs.targets-file }}
           lake-seed: ${{ github.event_name == 'pull_request' }}
-      - name: Restore trusted Omega audit results
-        if: steps.assignment.outputs.targets-file != ''
+      - name: Restore trusted Omega audit and compiler results
+        if: steps.assignment.outputs.use-omega-cache == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}

@@ -359,6 +359,9 @@ def prepare(plan, batch, parts, destination, *, usage):
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
         print(f"seconds={limit}", file=output)
         print(f"install-release={str(bool(ordered)).lower()}", file=output)
+        cached = any(units[key]["kind"] == "audit" or units[key]["backend"] in {"strict", "reference"}
+                     for key in ordered)
+        print(f"use-omega-cache={str(cached).lower()}", file=output)
         if roots:
             print(f"targets-file={destination/'targets.txt'}", file=output)
 
