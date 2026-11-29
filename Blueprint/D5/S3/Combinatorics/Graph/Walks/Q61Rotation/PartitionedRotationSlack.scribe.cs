@@ -8,9 +8,8 @@ internal sealed class Q61PartitionedRotationSlackDocument : IScribeDocumentDefin
     private const string Module = "D5/S3/Combinatorics/Graph/Walks/Q61Rotation/PartitionedRotationSlack";
     private const string Digest = "Integrated Bellman slack and endpoint mismatch bounds for partitioned rotations.";
 
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
-        GeneralHeader(Module, Digest, "evidence-not-specified-by-formal-manifest",
-            Anchor.ParseCanonical("mathlib/module/Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic")),
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        Digest,
         H("Integrated slack for a partitioned rotation"),
         Blocks(
             Paragraph(Text("A positive duration and center gain are constant within each cell. Two blocks of cells cover the lifted rotation interval. https://github.com/the-omega-institute/trureturing-source-theories/pull/65")),
@@ -63,5 +62,6 @@ internal sealed class Q61PartitionedRotationSlackDocument : IScribeDocumentDefin
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("A half-Lipschitz potential makes each slack function one-Lipschitz. The cell with larger endpoint slack pays an area lower bound controlled by the gap and that cell's width."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem)),
+        anchors: [Anchor.ParseCanonical("mathlib/module/Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic")]));
 }
