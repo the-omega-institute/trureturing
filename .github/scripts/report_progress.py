@@ -8,6 +8,8 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -16,12 +18,11 @@ import time
 ROOT = Path(os.environ.get("GITHUB_WORKSPACE") or Path(__file__).resolve().parents[2]).resolve()
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 
-from lean_artifact_inventory import PROJECT_BUILD, import_closure
+from lean_artifact_inventory import PROJECT_BUILD, import_closure, lean_artifact_paths
 from lean_cache import publication_mathlib
 import lean_cache_release as host
 from lean_compile_layers import checkout
 from lean_generation_checkpoints import publisher
-from lean_generation_facets import materialize
 from lean_generation_index import read
 from lean_generation_plan import digest, write
 from lean_module_cache import (
@@ -278,6 +279,14 @@ def install_compilers(root, modules, targets, remote, available, needed, install
                     and installed.get(n) != available[n]["sha256"]}
         if not selected:
             continue
+        # A later coherent selection can replace an earlier compiler archive.
+        # Only remove outputs previously installed for this module on this runner.
+        for name in selected.keys() & installed.keys():
+            for path in lean_artifact_paths(name, modules[name]):
+                live = destination / path
+                if host.has_unsafe_parent(destination, path) or live.is_symlink() or (live.exists() and not live.is_file()):
+                    raise ValueError("unsafe local compiler prerequisite: " + str(live))
+                live.unlink(missing_ok=True)
         owners = {n: row["version"] + "/" + row["asset"] for n, row in selected.items()}
         index = {"schema": SCHEMA, "kind": kind, "shards": {owners[n]: row for n, row in selected.items()},
                  "targets": {n: dict(targets[n], shard=owners[n]) for n in selected}}
@@ -285,6 +294,43 @@ def install_compilers(root, modules, targets, remote, available, needed, install
         if restored != selected.keys():
             raise ValueError("incomplete report compiler prerequisites")
         installed.update((n, selected[n]["sha256"]) for n in restored)
+
+
+class PrebuiltMiss(Exception):
+    """Lake named only unavailable module facets in its required failures."""
+
+
+def prebuilt_misses(output):
+    header, marker, summary = output.rpartition("Some required targets logged failures:\n")
+    if not marker or not summary.endswith("error: build failed\n"):
+        return ()
+    names = summary.removesuffix("error: build failed\n").splitlines()
+    if not names or any(not re.fullmatch(r"- [A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*", line) for line in names):
+        return ()
+    names = [line[2:] for line in names]
+    diagnostics = re.findall(r"^✖ \[\d+/\d+\] Building ([\w.]+)\nerror: target is out-of-date and needs to be rebuilt$",
+                             header, re.MULTILINE)
+    if (sorted(diagnostics) != sorted(names) or header.count("error:") != len(names)
+            or header.count("✖") != len(names)):
+        return ()
+    return names
+
+
+def materialize(root, names, inputs):
+    # Run the pinned materializer in a child so its Lake subprocess diagnostics
+    # can be observed without redirecting this worker's progress heartbeat.
+    command = [sys.executable, "-B", str(Path(__file__).resolve()), "extract"]
+    request = json.dumps(dict(reports=sorted(names), inputs=sorted(inputs)))
+    with tempfile.TemporaryFile(mode="w+", encoding="utf-8") as log:
+        result = subprocess.run(command, cwd=root, text=True, input=request, stdout=log, stderr=subprocess.STDOUT)
+        size = log.tell()
+        log.seek(0)
+        shutil.copyfileobj(log, sys.stdout)
+        if result.returncode and size <= 2 * 1024**2:
+            log.seek(0)
+            if missing := prebuilt_misses(log.read()):
+                raise PrebuiltMiss(", ".join(missing))
+        result.check_returncode()
 
 
 def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, progress=None):
@@ -297,7 +343,7 @@ def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, p
         print(f"Previous reports unavailable: {error}", file=sys.stderr, flush=True)
     pending = reports - restored
     if pending:
-        materialize(root, sorted(pending), {n for report in pending for n in inputs[report]}, prebuilt=True)
+        materialize(root, sorted(pending), {n for report in pending for n in inputs[report]})
     with tempfile.TemporaryDirectory(prefix="report-progress-") as directory:
         for group in groups:
             shard = plan["shards"][group]
@@ -321,6 +367,26 @@ def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, p
             if progress:
                 progress.settled(conflict=False)
             path.unlink()
+
+
+def publish_ready(root, modules, targets, remote, plan, batch, inputs, base, progress):
+    try:
+        publish_groups(root, modules, targets, remote, plan, batch, inputs, base, progress)
+        return {}
+    except PrebuiltMiss:
+        pass
+    # Confirm each group's own no-build miss on a fresh Lake invocation. A
+    # sibling can then publish even when one compiler facet is unavailable.
+    misses = {}
+    for group in batch:
+        try:
+            publish_groups(root, modules, targets, remote, plan, [group], inputs, base, progress)
+        except PrebuiltMiss as error:
+            print(f"Early report {group} waiting for a changed compiler archive. "
+                  f"Lake requires a rebuilt compiler input: {error}", flush=True)
+            progress.deferred_input()
+            misses[group] = str(error)
+    return misses
 
 
 def build_batches(ready, members, *, first):
@@ -358,7 +424,7 @@ class ReportProgress:
     def __init__(self, lane, total):
         self.lane = lane
         self.total = total
-        self.published = self.recovered = self.conflicts = 0
+        self.published = self.recovered = self.conflicts = self.input_misses = 0
         self.ready = None
         self.last_log = float("-inf")
         self.lock = threading.Lock()
@@ -373,22 +439,23 @@ class ReportProgress:
             fraction = self.published * 1000 // self.total if self.total else 0
             filled = fraction * 20 // 1000
             bar = "#" * filled + "-" * (20 - filled)
-            waiting = self.total - self.published - self.conflicts
+            waiting = self.total - self.published - self.conflicts - self.input_misses
             readiness = (f"ready {self.ready} | waiting for inputs {waiting - self.ready}" if self.ready is not None
                          else f"readiness unchecked {waiting}")
             line = (f"Early report lane {self.lane} {phase} | verified published groups [{bar}] "
                     f"{self.published}/{self.total} ({fraction / 10:.1f}%) | recovered {self.recovered} | "
-                    f"{readiness} | deferred conflicts {self.conflicts}")
+                    f"{readiness} | deferred conflicts {self.conflicts} | deferred compiler inputs {self.input_misses}")
             print(line, flush=True)
             if final and (summary := os.environ.get("GITHUB_STEP_SUMMARY")):
                 with Path(summary).open("a") as out:
                     print(f"### Early report lane {self.lane}\n\n```text\n{line}\n```", file=out)
 
-    def inventory(self, *, recovered=None, ready=None):
+    def inventory(self, *, recovered=None, ready=None, input_misses=0):
         with self.lock:
             if recovered is not None:
                 self.recovered = self.published = recovered
             self.ready = ready
+            self.input_misses = input_misses
 
     def settled(self, *, conflict):
         with self.lock:
@@ -397,6 +464,11 @@ class ReportProgress:
                 self.conflicts += 1
             else:
                 self.published += 1
+
+    def deferred_input(self):
+        with self.lock:
+            self.ready -= 1
+            self.input_misses += 1
 
     def heartbeat(self):
         while not self.stop.wait(60):
@@ -453,6 +525,7 @@ def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remo
     if base is not None and base["mathlib"] != plan["mathlib"]:
         base = None
     installed = {}
+    blocked = {}
     first = True
     while pending:
         if time.monotonic() >= next_check:
@@ -468,15 +541,20 @@ def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remo
             # A concurrent rerun must not supply inputs to this final pass.
             if parent_state(compiler_remote, parent_run, parent_attempt) != terminal:
                 raise ValueError("compiler attempt changed during the final report inventory")
-        ready = sorted(g for g in pending if scopes[g] <= available.keys())
-        progress.inventory(ready=len(ready))
+        for group, (snapshot, _) in list(blocked.items()):
+            if scopes[group] <= available.keys() and any(available[n]["sha256"] != sha for n, sha in snapshot.items()):
+                del blocked[group]
+        ready = sorted(g for g in pending - blocked.keys() if scopes[g] <= available.keys())
+        progress.inventory(ready=len(ready), input_misses=len(blocked))
         progress.emit()
         next_poll = time.monotonic() + POLL_SECONDS
         for batch in build_batches(ready, members, first=first):
             needed = set().union(*(scopes[g] for g in batch))
             install_compilers(root, modules, targets, compiler_remote, available, needed, installed)
-            publish_groups(root, modules, targets, remote, plan, batch, inputs, base, progress)
-            pending.difference_update(batch)
+            misses = publish_ready(root, modules, targets, remote, plan, batch, inputs, base, progress)
+            for group, reason in misses.items():
+                blocked[group] = ({n: available[n]["sha256"] for n in scopes[group]}, reason)
+            pending.difference_update(set(batch) - misses.keys())
             progress.emit("first batch" if first else "progress", force=first)
             first = False
             if terminal is None and time.monotonic() >= next_poll:
@@ -485,6 +563,9 @@ def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remo
             print(f"Compiler attempt {parent_run}/{parent_attempt} {terminal}. "
                   f"{len(pending)} pending groups in {version}/{LAYOUT}.", flush=True)
             for group in sorted(pending):
+                if group in blocked:
+                    print(f"{group}: compiler input still requires a rebuild: {blocked[group][1]}", flush=True)
+                    continue
                 missing = sorted(scopes[group] - available.keys())
                 print(f"{group}: {len(missing)} missing compiler prerequisites"
                       + (" including " + ", ".join(missing[:5]) if missing else " (ready to retry)"), flush=True)
@@ -492,12 +573,13 @@ def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remo
         if ready:
             continue
         time.sleep(min(POLL_SECONDS, host.remaining(compiler_remote.deadline)))
-    return "deferred to final publication" if progress.conflicts else "complete"
+    return "deferred to final publication" if progress.conflicts or progress.input_misses else "complete"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("extract", help="invoke the source-pinned prebuilt report materializer")
     planning = commands.add_parser("prepare")
     planning.add_argument("--source", required=True)
     planning.add_argument("--workers", type=int, required=True)
@@ -510,6 +592,14 @@ def main():
     for command in (planning, worker):
         command.add_argument("--compiler-plan", type=Path, required=True)
     args = parser.parse_args()
+    if args.command == "extract":
+        from lean_generation_facets import materialize as pinned_materialize
+        request = json.load(sys.stdin)
+        try:
+            pinned_materialize(Path.cwd(), request["reports"], set(request["inputs"]), prebuilt=True)
+        except subprocess.CalledProcessError as error:
+            raise SystemExit(error.returncode)
+        return
     compiler_plan = read(args.compiler_plan)
     if args.command == "prepare":
         layout = prepare(ROOT, args.source, compiler_plan, args.workers, Remote(ROOT, kind="report"),
