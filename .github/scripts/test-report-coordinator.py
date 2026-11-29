@@ -2,12 +2,26 @@
 
 import unittest
 from pathlib import Path
+import os
+import subprocess
+import sys
+import tempfile
 from unittest.mock import Mock, patch
 
 import report_coordinator as coordinator
 
 
 class CoordinatorTests(unittest.TestCase):
+    def test_protected_entry_loads_the_source_tools_in_a_fresh_interpreter(self):
+        script = Path(coordinator.__file__).resolve()
+        env = dict(os.environ, GITHUB_WORKSPACE=str(script.parents[2]), GITHUB_REPOSITORY="test/local")
+        env.pop("PYTHONPATH", None)
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run([sys.executable, "-B", str(script), "coordinate"], cwd=directory,
+                                    env=env, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("only the protected generation publisher", result.stderr)
+
     def test_old_compiler_attempt_stays_idle_until_new_plan_is_verified(self):
         session = dict(run=77, attempt=1)
         with patch("report_schedule.compiler_run", return_value=dict(run_attempt=2)), patch(

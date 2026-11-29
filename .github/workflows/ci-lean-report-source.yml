@@ -157,7 +157,7 @@ jobs:
   compiler-ready:
     needs: [pin, coordinate]
     if: >-
-      !cancelled() && needs.pin.result == 'success' && needs.pin.outputs.source != '' &&
+      !cancelled() && needs.coordinate.result == 'success' && needs.pin.result == 'success' && needs.pin.outputs.source != '' &&
       needs.pin.outputs.already_published != 'true'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360

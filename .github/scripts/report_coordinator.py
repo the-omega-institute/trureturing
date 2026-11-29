@@ -194,8 +194,7 @@ def refresh_compiler_session(source, session, preferred_run):
 
 
 def coordinate():
-    from report_compiler_units import ReportCompilerInputs
-    from report_progress import ROOT, Remote, check_inputs, prepare, publisher, write
+    from report_progress import ROOT, Remote, ReportCompilerInputs, check_inputs, prepare, publisher, write
     from report_schedule import read_compiler_plan
     from report_backlog import publication_status
     publisher("report")
