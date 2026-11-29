@@ -298,6 +298,10 @@ def wilsonAction [NeZero L] (U : GaugeConfig T L G) : ℝ :=
   halfWilsonAction ρ U.1 + halfWilsonAction ρ U.2.1 +
     ∑ p : CrossingPlaquette L, (holonomyTrace ρ (crossingPlaquetteHolonomy U p)).re
 
+/-- The Wilson action takes its identity-field value on every full configuration. -/
+def WilsonActionConstant [NeZero L] : Prop :=
+  ∀ U : GaugeConfig T L G, wilsonAction (T := T) (L := L) ρ U = wilsonAction (T := T) (L := L) ρ 1
+
 private theorem wilson_action_gauge_invariant [NeZero L] (k : Site T L → G) (U : GaugeConfig T L G) :
     wilsonAction ρ (gaugeTransform k U) = wilsonAction ρ U := by
   have hc (p : CrossingPlaquette L) :
@@ -412,6 +416,35 @@ def wilsonPairing (β : ℝ) (f g : HalfConfig T L G → ℂ) : ℂ :=
     (wilsonWeight ρ β U : ℂ) * (star (f (reflectGaugeConfig U).1) * g U.1)) /
       (wilsonPartition (T := T) (L := L) ρ β : ℂ)
 
+private def uniformHalfMean (f : HalfConfig T L G → ℂ) : ℂ :=
+  (∑ x, f x) / (Fintype.card (HalfConfig T L G) : ℂ)
+
+/-- Constant Wilson action gives the product of uniform means at every real coupling. -/
+private theorem wilsonPairing_of_constant_action (β : ℝ)
+    (hS : WilsonActionConstant (T := T) (L := L) ρ) (f g : HalfConfig T L G → ℂ) :
+    wilsonPairing ρ β f g = star (uniformHalfMean f) * uniformHalfMean g := by
+  let w := wilsonWeight (T := T) (L := L) ρ β 1
+  have hw (U : GaugeConfig T L G) : wilsonWeight ρ β U = w := by
+    rw [wilsonWeight, hS U]
+    rfl
+  have hw₀ : (w : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.exp_pos _).ne'
+  have hC : (Fintype.card (CrossingConfig L G) : ℂ) ≠ 0 := by
+    exact_mod_cast (Fintype.card_ne_zero : Fintype.card (CrossingConfig L G) ≠ 0)
+  have hH : (Fintype.card (HalfConfig T L G) : ℂ) ≠ 0 := by
+    exact_mod_cast (Fintype.card_ne_zero : Fintype.card (HalfConfig T L G) ≠ 0)
+  have hsum : (∑ x : HalfConfig T L G, ∑ y : HalfConfig T L G,
+      (w : ℂ) * (star (f y) * g x)) = (w : ℂ) * (star (∑ y, f y) * ∑ x, g x) := by
+    simp only [star_sum, Finset.sum_mul, Finset.mul_sum]
+  simp only [wilsonPairing, wilsonPartition, wilsonSum, hw, reflectGaugeConfig,
+    Fintype.sum_prod_type, hsum, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+    Fintype.card_prod, Complex.ofReal_mul, Complex.ofReal_natCast, Nat.cast_mul, uniformHalfMean]
+  simp only [Complex.star_def, map_div₀, map_natCast]
+  field_simp [hC, hH, hw₀]
+
+private theorem conj_mul_self_re (z : ℂ) : (star z * z).re = ‖z‖ ^ 2 := by
+  rw [Complex.sq_norm]
+  simp [Complex.mul_re, Complex.normSq_apply]
+
 private def wilsonScale (β : ℝ) : ℝ :=
   (fixedWilsonPartition (T := T) (L := L) ρ β)⁻¹
 
@@ -525,34 +558,38 @@ theorem lattice_ym_4d_conj_symm (β : ℝ) (f g : HalfConfig T L G → ℂ) :
   simp only [wilsonPairing_eq_reflectionPairing]
   exact reflectionPairing_conj_symm _ (fixedWilsonKernel_symm ρ β) _ _
 
-private theorem fixedWilsonKernel_diagonal_nonneg (β : ℝ) (hβ : 0 ≤ β ∨ N = 0)
+private theorem fixedWilsonKernel_diagonal_nonneg (β : ℝ) (hβ : 0 ≤ β)
     (f : HalfConfig T L G → ℂ) : 0 ≤ (reflectionPairing (fixedWilsonKernel ρ β) f f).re := by
-  have hc (i : CrossingPlaquette L × Fin N × Fin N) : 0 ≤ β * (1 : ℝ) := by
-    rcases hβ with hβ | rfl
-    · simpa only [mul_one] using hβ
-    · exact Fin.elim0 i.2.1
   exact (exponential_boltzmann_reflection_positivity
     (fun _ => Real.sqrt (wilsonScale (T := T) (L := L) ρ β))
-    (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β hc f).1
+    (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β (fun _ => mul_nonneg hβ zero_le_one) f).1
 
-/-- Link reflection positivity at nonnegative coupling or in dimension zero. -/
-theorem lattice_ym_4d_reflection_positivity (β : ℝ) (hβ : 0 ≤ β ∨ N = 0)
+/-- Link reflection positivity at nonnegative coupling or for constant Wilson action. -/
+theorem lattice_ym_4d_reflection_positivity (β : ℝ)
+    (h : 0 ≤ β ∨ WilsonActionConstant (T := T) (L := L) ρ)
     (f : HalfConfig T L G → ℂ) :
     0 ≤ (wilsonPairing ρ β f f).re ∧ (wilsonPairing ρ β f f).im = 0 := by
   constructor
-  · rw [wilsonPairing_eq_reflectionPairing]
-    exact fixedWilsonKernel_diagonal_nonneg ρ β hβ (cutGaugeAverage f)
+  · rcases h with hβ | hS
+    · rw [wilsonPairing_eq_reflectionPairing]
+      exact fixedWilsonKernel_diagonal_nonneg ρ β hβ (cutGaugeAverage f)
+    · rw [wilsonPairing_of_constant_action ρ β hS, conj_mul_self_re]
+      exact sq_nonneg _
   · rw [← Complex.conj_eq_iff_im]
     exact lattice_ym_4d_conj_symm ρ β f f
 
-/-- Cauchy–Schwarz for the Wilson pairing at nonnegative coupling or in dimension zero. -/
-theorem lattice_ym_4d_cauchy_schwarz (β : ℝ) (hβ : 0 ≤ β ∨ N = 0)
+/-- Cauchy–Schwarz at nonnegative coupling or for constant Wilson action. -/
+theorem lattice_ym_4d_cauchy_schwarz (β : ℝ)
+    (h : 0 ≤ β ∨ WilsonActionConstant (T := T) (L := L) ρ)
     (f g : HalfConfig T L G → ℂ) :
     ‖wilsonPairing ρ β f g‖ ^ 2 ≤
       (wilsonPairing ρ β f f).re * (wilsonPairing ρ β g g).re := by
-  simp only [wilsonPairing_eq_reflectionPairing]
-  exact reflectionPairing_cauchy_schwarz _ (fixedWilsonKernel_symm ρ β)
-    (fixedWilsonKernel_diagonal_nonneg ρ β hβ) _ _
+  rcases h with hβ | hS
+  · simp only [wilsonPairing_eq_reflectionPairing]
+    exact reflectionPairing_cauchy_schwarz _ (fixedWilsonKernel_symm ρ β)
+      (fixedWilsonKernel_diagonal_nonneg ρ β hβ) _ _
+  · simp only [wilsonPairing_of_constant_action ρ β hS, conj_mul_self_re]
+    simp only [Complex.norm_mul, Complex.star_def, Complex.norm_conj, mul_pow, le_refl]
 
 end WilsonGauge
 

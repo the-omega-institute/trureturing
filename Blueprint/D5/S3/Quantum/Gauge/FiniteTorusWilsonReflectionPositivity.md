@@ -70,6 +70,8 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.latti
 
 For every real β and arbitrary positive-half observables F and H, conjugating the normalized reflection pairing of H with F gives the pairing of F with H. The real fixed-cut kernel is symmetric in its two half configurations. Exchange them in the pairing of the two cut averages. Taking H = F gives zero imaginary part on the diagonal for every β.
 
+If the Wilson action is constant on the full configuration space, its value is the value at the identity link field. Every configuration then has the same strictly positive weight at any real β. Cancel that weight and the number of crossing fields from the full normalized pairing. The independent sums over the two half fields give overline(mean(F)) mean(H), where mean is the uniform mean over half configurations. This identity applies to arbitrary half observables.
+
 **Theorem 1.5 (Reflection positivity of the four-dimensional Wilson action).**
 
 Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_reflection_positivity`
@@ -82,7 +84,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.latti
 
 *Commentary.*
 
-For β ≥ 0 or representation dimension N = 0, the Wilson diagonal of every positive-half observable F is real and nonnegative. Use the fixed-cut kernel on the cut average of F, with unit coefficients for the crossing features and constant real product weights √(C/Z). When N = 0 the feature index is empty, so the sign condition on the effective coefficients holds for every β. Conjugate symmetry supplies diagonal reality.
+For β ≥ 0 or constant Wilson action, the Wilson diagonal of every positive-half observable F is real and nonnegative. For β ≥ 0 use the fixed-cut kernel on the cut average of F, with unit coefficients for the crossing features and constant real product weights √(C/Z). For constant action the exact factorization gives the squared norm of the uniform mean of F. Conjugate symmetry supplies diagonal reality.
 
 **Theorem 1.6 (Cauchy–Schwarz for the normalized pairing).**
 
@@ -94,13 +96,13 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.latti
 
 *Commentary.*
 
-For β ≥ 0 or N = 0, and any positive-half observables F and H, the squared norm of their reflection pairing is bounded by the product of the real diagonal pairings of F and H. The fixed-cut kernel is real and symmetric. Its nonnegative diagonal yields Cauchy–Schwarz for the cut averages and hence for the original observables, including gauge-invariant ones.
+For β ≥ 0 or constant Wilson action, and any positive-half observables F and H, the squared norm of their reflection pairing is bounded by the product of the real diagonal pairings of F and H. At nonnegative coupling, the real symmetric fixed-cut kernel has nonnegative diagonal pairings, so Cauchy–Schwarz applies to the two cut averages. At constant action, multiplicativity of the complex norm in the exact factorization gives equality.
 
-At N = 0 every plaquette trace is an empty sum, so the Wilson weight is one for all configurations at every β. The normalized pairing is the conjugate of the uniform mean of F times the uniform mean of H, and Cauchy–Schwarz holds with equality. A trivial representation in positive dimension also gives constant plaquette traces and the same normalized pairing.
+A trivial representation in any dimension N sends every holonomy to the identity matrix, so each plaquette contributes the same trace N. At N = 0 every plaquette trace is an empty sum for every representation, and the Wilson weight is one. Both cases satisfy the constant-action hypothesis at every β.
 
 For uniform sharpness in positive dimension, take T = L = 1 and G = {−1, 1} in its one-dimensional unitary sign representation. Each half has three spatial loops and zero internal time links. All six spatial plaquettes have identity holonomy since the three loops commute. There is one crossing link, whose sign cancels in each of the three crossing plaquettes. For spatial link signs xⱼ and yⱼ on the two halves, their contributions are xⱼyⱼ. The unnormalized weight is exp(6β) ∏ⱼ exp(βxⱼyⱼ), with β multiplying the sum of the real traces in the exponent. For each direction the four pairs contribute 2(exp β + exp(−β)). The full partition function is 2 exp(6β)[2(exp β + exp(−β))]³, where the leading two counts the crossing link values.
 
-Let F read the sign of one positive-half loop. This observable is gauge-invariant, since the gauge acts by conjugation on the loop. With reflection exchanging the halves and complex conjugation fixing the signs, its diagonal inserts xⱼyⱼ into the corresponding directional sum, giving 2(exp β − exp(−β)). Normalization cancels the other factors and gives tanh β. The unit diagonal equals one and the mixed pairing vanishes by simultaneously reversing the two selected signs. For β < 0, the sign diagonal is negative and the pair F, 1 also violates the Cauchy–Schwarz inequality. Thus a uniform extension to negative β across positive-dimensional models fails. This Wilson example uses direct counting. The Lean coupling biconditional above concerns the abstract finite feature kernels.
+Let F read the sign of one positive-half loop. This observable is gauge-invariant, since the gauge acts by conjugation on the loop. With reflection exchanging the halves and complex conjugation fixing the signs, its diagonal inserts xⱼyⱼ into the corresponding directional sum, giving 2(exp β − exp(−β)). Normalization cancels the other factors and gives tanh β. The unit diagonal equals one and the mixed pairing vanishes by simultaneously reversing the two selected signs. For β < 0, the sign diagonal is negative and the pair F, 1 also violates the Cauchy–Schwarz inequality. For any N ≥ 1, adding N − 1 trivial summands to the sign representation adds N − 1 to each plaquette trace. The common multiplier of all weights cancels in the normalized pairing, giving the same obstruction in every positive dimension. This Wilson example uses direct counting. The Lean coupling biconditional above concerns the abstract finite feature kernels.
 
 ## References
 
