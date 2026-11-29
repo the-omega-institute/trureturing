@@ -6,6 +6,8 @@
    utility: none
    digest: Conserved octagonal binary flow and its sharp limiting lower bound. -/
 
+import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeBanachPotential
+import D5.S3.Combinatorics.Graph.Chordal.GainPotential
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.Octagon.BinaryGain
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.PinnedCrossings.PinnedWordTransfer
 import Mathlib.Data.List.Induction
