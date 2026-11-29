@@ -10,7 +10,7 @@ import Mathlib.Tactic.Order
 
 namespace D5.S3.Analytic.RHForwardGridPacking
 
-/-- Put each item in the earliest unused slot at or above its prescribed lower bound. -/
+/-- Choose the least natural slot meeting the lower bound and strictly exceeding the previous slot. -/
 def forwardGridPacking (b : ℕ → ℕ) : ℕ → ℕ
   | 0 => b 0
   | i + 1 => max (b (i + 1)) (forwardGridPacking b i + 1)
