@@ -86,8 +86,8 @@ jobs:
           import sys
           import tempfile
 
-          def git(*args, env=None):
-              return subprocess.check_output(["git", *args], env=env)
+          def git(*args, env=None, input=None):
+              return subprocess.check_output(["git", *args], env=env, input=input)
 
           area = Path(sys.argv[1])
           plan = json.loads((area / "plan.json").read_bytes())
@@ -96,16 +96,18 @@ jobs:
           if head != os.environ["HISTORICAL_HEAD"] or base != plan["base"]:
               raise ValueError("scope was planned against a different historical comparison")
           overlay = ["Meta/tools-release.json", "Meta/FILEMAP.toml", "lean-report-inputs.json"]
-          if git("diff", "--name-only", base, head, "--", *overlay):
-              raise ValueError("historical content delta overlaps a benchmark overlay")
+          content_roots = (b"Blueprint/", b"D5/", b"Golden/Frozen/state/", b"Library/", b"Problems/", b"Reg/")
+          paths = git("diff", "--name-only", "--no-renames", "-z", base, head).split(b"\0")
+          if any(path and not path.startswith(content_roots) for path in paths):
+              raise ValueError("historical delta extends beyond the benchmark content roots")
+          patch = git("diff", "--binary", "--full-index", "--no-renames", "--no-ext-diff", "--no-textconv", base, head)
           with tempfile.TemporaryDirectory() as temporary:
               env = dict(os.environ, GIT_INDEX_FILE=str(Path(temporary) / "index"))
-              def overlay_tree(revision):
-                  git("read-tree", revision, env=env)
-                  git("add", "--", *overlay, env=env)
-                  return git("write-tree", env=env).decode().strip()
-              base_tree = overlay_tree(base)
-              candidate_tree = overlay_tree(head)
+              git("read-tree", "HEAD", env=env)
+              git("add", "--", *overlay, env=env)
+              candidate_tree = git("write-tree", env=env).decode().strip()
+              git("apply", "--cached", "--reverse", "--whitespace=nowarn", env=env, input=patch)
+              base_tree = git("write-tree", env=env).decode().strip()
           git("diff", "--exit-code", "--quiet", candidate_tree, "--")
           if git("ls-files", "--others", "--exclude-standard", "-z"):
               raise ValueError("untracked candidate contents in the historical checkout")
