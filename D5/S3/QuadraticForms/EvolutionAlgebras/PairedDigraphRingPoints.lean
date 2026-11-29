@@ -330,7 +330,7 @@ noncomputable instance graphAutFintype : Fintype (GraphAut R) := Fintype.ofFinit
 /-- The supported column in each row of the simultaneous permutation matrix. -/
 def rowPerm (σ : GraphAut R) : Equiv.Perm (V ⊕ V) := (pairedPerm σ.val).symm
 
-private theorem rowPerm_injective : Injective (rowPerm R) := by
+theorem rowPerm_injective : Injective (rowPerm R) := by
   intro σ τ h
   have h' := congrArg Equiv.symm h
   apply Subtype.ext

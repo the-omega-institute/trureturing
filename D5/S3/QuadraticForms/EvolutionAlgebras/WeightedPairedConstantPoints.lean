@@ -334,7 +334,7 @@ def pointsEquiv (φ : K →+* S) (G : GroupAction H E w m)
     exact (assemble_apply φ G hm₀ q hq x i).trans (ha x i).symm
 
 omit [Group H] in
-private theorem product_partition (q r : Partition H S) :
+theorem product_partition (q r : Partition H S) :
     CompleteOrthogonalIdempotents (fun p : H × H => q.val p.1 * r.val p.2) := by
   apply CompleteOrthogonalIdempotents.iff_ortho_complete.mpr
   constructor
