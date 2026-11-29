@@ -42,7 +42,10 @@ internal sealed class BalazardFiniteGramDocument : IScribeDocumentDefinition
                     + "L_M with diagonal 2 and adjacent entries -1. The second term is "
                     + "the concrete rank-one form eta eta*. The bound therefore states "
                     + "L_M + eta eta* <= 5 I. For M=1 the difference energy contains "
-                    + "two copies of |z_1| squared; for M=0 it vanishes.")),
+                    + "two copies of |z_1| squared; for M=0 it vanishes. Both endpoint "
+                    + "conditions are necessary: at M=0, setting either z_0 or z_1 "
+                    + "equal to one and the other equal to zero gives positive "
+                    + "difference energy and zero coefficient energy.")),
                     Paragraph(Text(
                     "A two-block decomposition of twice the logarithmic linear form uses "
                     + "the coefficients eta_j-eta_(j+1) and eta_j, paired respectively "

@@ -22,6 +22,8 @@ public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.FunProp
 
+/-! A uniform estimate for the finite logarithmic Balazard dual Gram form. -/
+
 compile_only_with_mathlib
 
 public section
@@ -79,7 +81,7 @@ private theorem kernel_rational (m t : ℝ) (ht : t ∈ Set.Ioo 0 1) :
     have ht' : (1 : ℝ) + t ≠ 0 := by linarith [ht.1]
     norm_num only [one_mul, one_pow]
     field_simp [hd, ht']
-    <;> ring
+    ring
   · simp [kernel, h]
 
 private theorem eta_integral (m : ℝ) (hm : 1 ≤ m) :
@@ -150,7 +152,7 @@ private theorem eta_integral (m : ℝ) (hm : 1 ≤ m) :
               (show 0 < m + t by linarith [ht.1])
             nlinarith
           field_simp [ha, hb, hc]
-          <;> ring
+          ring
         _ = (∫ t in (0 : ℝ)..1, (m + 1) * (m + t)⁻¹) -
             ∫ t in (0 : ℝ)..1, (m - 1) * (m - t)⁻¹ :=
           intervalIntegral.integral_sub
@@ -238,9 +240,10 @@ private theorem eta_upper (m : ℝ) (hm : 2 ≤ m) :
         intervalIntegral.integral_sub intervalIntegrable_const
           ((continuous_const.mul continuous_id).intervalIntegrable 0 1)
       _ = _ := by
-        rw [intervalIntegral.integral_const_mul]
+        rw [intervalIntegral.integral_const_mul (2 * (m / (m ^ 2 - 1)))
+          (fun t : ℝ => t)]
         norm_num [intervalIntegral.integral_const, integral_id]
-        <;> ring
+        ring
   exact hle.trans_eq hpint
 
 private theorem eta_sq_upper (m : ℝ) (hm : 2 ≤ m) :
@@ -277,7 +280,7 @@ private theorem reciprocal_tail (M : ℕ) :
     have h2 : (M : ℝ) + 2 ≠ 0 := by positivity
     have h3 : (M : ℝ) + 3 ≠ 0 := by positivity
     field_simp [h2, h3]
-    <;> ring
+    ring
 
 private theorem eta_square_sum (M : ℕ) :
     (∑ j ∈ range M, eta ((j : ℝ) + 1) ^ 2) ≤ 141 / 50 := by
@@ -335,7 +338,8 @@ private theorem eta_difference_sum (M : ℕ) :
     have h := eta_antitone_step ((j : ℝ) + 2) (by
       have hj : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
       linarith)
-    convert sub_nonneg.mpr h using 1 <;> congr 1 <;> ring
+    have harg : (j : ℝ) + 2 + 1 = (j : ℝ) + 3 := by ring
+    simpa only [harg] using sub_nonneg.mpr h
   have htel : (∑ j ∈ range M, d j) = eta 2 - eta ((M : ℝ) + 2) := by
     induction M with
     | zero => simp
