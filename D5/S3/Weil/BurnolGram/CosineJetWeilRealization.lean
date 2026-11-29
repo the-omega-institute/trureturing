@@ -6,7 +6,6 @@
    utility: none
    digest: Realize cosine-jet tests and bound their complete Weil Gram by seed jets. -/
 
-import OmegaBuild.Commands
 import D5.S3.Weil.ZetaCore.PaperFT
 import D5.S3.Weil.BurnolGram.ExplicitWeilFourthMomentTail
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -22,8 +21,6 @@ conjugate spectral readings and analytic multiplicities; no positivity is
 assumed. For a finite head containing the stated symmetric cutoff, the error
 is bounded by a rational fourth moment tail and the derived binomial jet constants.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
