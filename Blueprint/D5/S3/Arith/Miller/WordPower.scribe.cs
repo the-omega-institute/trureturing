@@ -33,6 +33,16 @@ internal sealed class WordPowerDocument : IScribeDocumentDefinition
                     "as s outside registers two, three, four, five and seven. These five " +
                     "registers are the exponent, accumulator, current base and two temporaries."))),
                 DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("miller-word-power-run-add"),
+                DeclarationHandle.Create("D5/S3/Arith/Miller/WordPower.run_add"),
+                H("Composition of successful execution segments"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(
+                    LibraryNoteRef.Create("D5/L/Computability/lax2026wordram")), Blocks(Paragraph(Text(
+                    "Running a plus b transitions is running a transitions and then, if that " +
+                    "segment succeeds, running b more transitions from the resulting state. " +
+                    "This identity also retains early termination as none. It adapts the " +
+                    "run_add theorem in Lax13Proofs/Machine.lean."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("miller-word-power-block-runs"),
                 DeclarationHandle.Create("D5/S3/Arith/Miller/WordPower.block_runs"),
                 H("Exact execution and preservation"), StatementSource.WithoutFormula(),
