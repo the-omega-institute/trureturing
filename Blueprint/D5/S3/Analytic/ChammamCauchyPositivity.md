@@ -332,6 +332,10 @@ Lean statement: `D5/S3/Analytic/ChammamCauchyPositivity.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/ChammamCauchyPositivity.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/chammam-2026-cauchy-positivity-attainment` (proved) by `D5/S3/Analytic/ChammamCauchyPositivity.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chammam-2026-cauchy-positivity-attainment","declaration_gid":"D5/S3/Analytic/ChammamCauchyPositivity.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Wathek Chammam (2026). *On the index of positivity of linear functionals: a complement to the Hermite case and new examples*. URL: <https://arxiv.org/pdf/2611.33244v1#page=9>.

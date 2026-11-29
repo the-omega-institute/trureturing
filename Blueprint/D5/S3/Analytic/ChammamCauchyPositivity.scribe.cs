@@ -96,18 +96,22 @@ internal sealed class ChammamCauchyPositivityDocument : IScribeDocumentDefinitio
             Result("result", "Attainment in both branches with canonical parameters",
                 "In each branch, equality with the printed bound holds when the bound is zero "
                 + "or when it is positive and the functional is the indicated power. The positive "
-                + "case uses the parameters recovered directly from the original raw moments."))));
+                + "case uses the parameters recovered directly from the original raw moments.",
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("chammam-2026-cauchy-positivity-attainment"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock Definition(string name, string title, string text,
         bool known = true) => Entry(name, title, text, DescribeRole.Definition, known);
 
-    private static DocumentBlock Result(string name, string title, string text, bool known = false) =>
-        Entry(name, title, text, DescribeRole.Theorem, known);
+    private static DocumentBlock Result(string name, string title, string text, bool known = false,
+        OpenProblemResolutionClaim? resolution = null) =>
+        Entry(name, title, text, DescribeRole.Theorem, known, resolution);
 
     private static DocumentBlock Entry(string name, string title, string text, DescribeRole role,
-        bool known) => Describe.Lean(
+        bool known, OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
             DescribeId.Create("chammam-cauchy-positivity-" + name.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Owner + name), H(title), StatementSource.WithoutFormula(),
             known ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(text))), role);
+            Blocks(Paragraph(Text(text))), role, openProblemResolutionClaim: resolution);
 }
