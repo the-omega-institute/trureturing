@@ -9,8 +9,6 @@
 module
 
 import OmegaBuild.Commands
-public import Mathlib.Algebra.Order.Field.Rat
-
 public import Mathlib.Algebra.Order.Ring.Abs
 public import Mathlib.Algebra.Order.Ring.Cast
 meta import Mathlib.Tactic.Linarith
@@ -143,13 +141,13 @@ private theorem nonneg_of_nonneg_r {P Q : ℤ} {x y : R}
 /-- For ordered readings, the three unequal-cap inequalities characterize nonnegativity of
 the Gram form on all integer triples with the first two coordinates bounded. -/
 theorem integer_gram_unequal_cap_nonneg_iff (P Q : ℤ) (hP : 0 ≤ P) (hQ : 0 ≤ Q)
-    (hPQ : 1 ≤ P + Q) {x y : ℚ} (hyx : y ≤ x) :
+    (hPQ : 1 ≤ P + Q) {x y : R} (hyx : y ≤ x) :
     (∀ p q r : ℤ, |p| ≤ P → |q| ≤ Q →
-      0 ≤ ((p : ℚ) + (q : ℚ)) ^ 2 + (r : ℚ) ^ 2 +
-        2 * (r : ℚ) * ((p : ℚ) * x + (q : ℚ) * y)) ↔
-    2 * (↑(min P Q) : ℚ) * (x - y) ≤ 1 ∧
-      (↑(min P (Q + 1)) : ℚ) * (x - y) ≤ 1 - y ∧
-      (↑(min Q (P + 1)) : ℚ) * (x - y) ≤ 1 + x := by
+      0 ≤ ((p : R) + (q : R)) ^ 2 + (r : R) ^ 2 +
+        2 * (r : R) * ((p : R) * x + (q : R) * y)) ↔
+    2 * (↑(min P Q) : R) * (x - y) ≤ 1 ∧
+      (↑(min P (Q + 1)) : R) * (x - y) ≤ 1 - y ∧
+      (↑(min Q (P + 1)) : R) * (x - y) ≤ 1 + x := by
   constructor
   · intro h
     apply inequalities_of_tests_at_one hP hQ hPQ

@@ -15,7 +15,7 @@ internal sealed class IntegerGramUnequalCapDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("Consider a unit-diagonal three-point table with first mutual "
-                        + "reading one. Order the rational readings x ≥ y, keeping each channel "
+                        + "reading one. Order the readings x ≥ y in a linearly ordered commutative ring, keeping each channel "
                         + "with its own nonnegative integer cap P or Q. At least one cap is positive. "
                         + "Let d = x − y, t = min(P,Q), u = min(P,Q+1), and v = min(Q,P+1). "
                         + "All integer triples with |p| ≤ P and |q| ≤ Q pass, for every third "

@@ -1,5 +1,8 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Algebra.Ring.ULift
+import Mathlib.Algebra.Order.Ring.InjSurj
 import Mathlib.Tactic.NormNum
 import D5.S3.Quantum.AURICOmega.IntegerGramUnequalCap
 
@@ -20,6 +23,8 @@ set_option autoImplicit false
 
 noncomputable section
 
+universe u
+
 private abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature ℤ (fun _ => ℤ) (fun _ => ℤ)
 
@@ -28,54 +33,61 @@ private def capReadout (k : ℤ) : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (P Q : ℤ) (_hP : 0 ≤ P) (_hQ : 0 ≤ Q) (_hPQ : 1 ≤ P + Q)
-      {x y : ℚ} (_hyx : y ≤ x),
+  Law ρ := ∀ {R : Type u} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
+      (P Q : ℤ) (_hP : 0 ≤ P) (_hQ : 0 ≤ Q) (_hPQ : 1 ≤ P + Q)
+      {x y : R} (_hyx : y ≤ x),
     (∀ p q r : ℤ, |p| ≤ P → |q| ≤ Q →
-      0 ≤ ((p : ℚ) + (q : ℚ)) ^ 2 + (r : ℚ) ^ 2 +
-        2 * (r : ℚ) * ((p : ℚ) * x + (q : ℚ) * y)) ↔
-    2 * (↑(min P Q) : ℚ) * (x - y) ≤ 1 ∧
-      (↑(R.readout () P Q) : ℚ) * (x - y) ≤ 1 - y ∧
-      (↑(min Q (P + 1)) : ℚ) * (x - y) ≤ 1 + x
+      0 ≤ ((p : R) + (q : R)) ^ 2 + (r : R) ^ 2 +
+        2 * (r : R) * ((p : R) * x + (q : R) * y)) ↔
+    2 * (↑(min P Q) : R) * (x - y) ≤ 1 ∧
+      (↑(ρ.readout () P Q) : R) * (x - y) ≤ 1 - y ∧
+      (↑(min Q (P + 1)) : R) * (x - y) ≤ 1 + x
 
-private theorem no_op_accepted : arena.Law (capReadout (1 + 0)) := by
+private theorem no_op_accepted : arena.{u}.Law (capReadout (1 + 0)) := by
   rw [add_zero]
-  exact @integer_gram_unequal_cap_nonneg_iff
+  exact @integer_gram_unequal_cap_nonneg_iff.{u}
 
-private theorem zero_offset_rejected : ¬ arena.Law (capReadout 0) := by
+private theorem zero_offset_rejected : ¬ arena.{u}.Law (capReadout 0) := by
   intro law
-  have h := law 2 1 (by norm_num) (by norm_num) (by norm_num)
-    (x := 3 / 4) (y := 1 / 4) (by norm_num)
-  have hbounds := h.mpr (by norm_num [capReadout, realize, min_def])
-  have hvalue :
-      ((-2 : ℚ) + 1) ^ 2 + 1 ^ 2 + 2 * 1 * ((-2 : ℚ) * (3 / 4) + 1 * (1 / 4)) =
-        -1 / 2 := by norm_num
+  let : LinearOrder (ULift.{u} ℚ) := LinearOrder.lift' ULift.down ULift.down_injective
+  let : IsStrictOrderedRing (ULift.{u} ℚ) :=
+    Function.Injective.isStrictOrderedRing ULift.down rfl rfl
+      (fun _ _ => rfl) (fun _ _ => rfl) Iff.rfl Iff.rfl
+  have h := law (R := ULift.{u} ℚ) 2 1 (by norm_num) (by norm_num) (by norm_num)
+    (x := ULift.up (3 / 4)) (y := ULift.up (1 / 4))
+    (by change (1 / 4 : ℚ) ≤ 3 / 4; norm_num)
+  have hbounds := h.mpr (by
+    change 2 * (↑(min (2 : ℤ) 1) : ℚ) * (3 / 4 - 1 / 4) ≤ 1 ∧
+      (↑(min (2 : ℤ) (1 + 0)) : ℚ) * (3 / 4 - 1 / 4) ≤ 1 - 1 / 4 ∧
+      (↑(min (1 : ℤ) (2 + 1)) : ℚ) * (3 / 4 - 1 / 4) ≤ 1 + 3 / 4
+    norm_num [min_def])
   have hnonneg := hbounds (-2) 1 1 (by norm_num) (by norm_num)
-  have hnegative : ¬ (0 : ℚ) ≤ -1 / 2 := by norm_num
-  exact hnegative (by
-    simpa only [Int.cast_neg, Int.cast_ofNat, Int.cast_one, hvalue] using hnonneg)
+  change (0 : ℚ) ≤ ((-2 : ℚ) + 1) ^ 2 + 1 ^ 2 +
+    2 * 1 * ((-2 : ℚ) * (3 / 4) + 1 * (1 / 4)) at hnonneg
+  norm_num at hnonneg
 
-def family : Registration arena (type_of% @integer_gram_unequal_cap_nonneg_iff) where
+def family : Registration arena.{u} (type_of% @integer_gram_unequal_cap_nonneg_iff.{u}) where
   actual := capReadout 1
   bridge := Iff.rfl
-  variation := ⟨by simpa only [add_zero] using no_op_accepted,
-    ⟨capReadout 0, zero_offset_rejected⟩⟩
+  variation := ⟨no_op_accepted.{u},
+    ⟨capReadout 0, zero_offset_rejected.{u}⟩⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity
-    arena.Law (capReadout 1) (capReadout 0) zero_offset_rejected
+    arena.{u}.Law (capReadout 1) (capReadout 0) zero_offset_rejected.{u}
   dependence := fun _ => ⟨2, 0, 1, by
     change min (2 : ℤ) (0 + 1) ≠ min 2 (1 + 1)
     norm_num [min_def]⟩
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@integer_gram_unequal_cap_nonneg_iff) (Realization signature) Unit Unit where
+    (@integer_gram_unequal_cap_nonneg_iff.{u}) (Realization signature) Unit Unit where
   unitName := `Reg.D5.S3.Quantum.AURICOmega.IntegerGramUnequalCap.unit
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.IntegerGramUnequalCap.family
   realizationSource := none
   generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source arena ⟨family⟩
+  realization := .source arena.{u} ⟨family.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature (fun _ P Q => min P (Q + 1)) (fun e => nomatch e))
@@ -86,12 +98,13 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.IntegerGramUnequalCap
     definition := none
-    coordinates := #[0]
+    coordinates := #[4]
     readouts := #[{
       -- Inside the integer cast in the left operand of the middle inequality's product.
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body",
         "arg", "arg", "fn", "arg", "fn", "arg", "fn", "arg", "arg"]
-      stateBinder := 1
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
