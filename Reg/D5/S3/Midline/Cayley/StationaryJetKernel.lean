@@ -3,6 +3,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import Mathlib.Tactic.NormNum
 import Mathlib.Algebra.Field.ULift
+import Mathlib.Algebra.Ring.CharZero
 
 set_option autoImplicit false
 noncomputable section
@@ -29,6 +30,8 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
+  letI : CharZero (ULift.{u} ℚ) :=
+    (ULift.ringEquiv : ULift.{u} ℚ ≃+* ℚ).toRingHom.charZero
   have hbad := (@h (ULift.{u} ℚ) inferInstance inferInstance 1 X one_ne_zero 1).mpr
     (show ∃ c : ULift.{u} ℚ, (X : (ULift.{u} ℚ)[X]) ^ (0 - (1 : (ULift.{u} ℚ)[X]).rootMultiplicity 0) ∣
       X - C c * 1 from ⟨0, by simp⟩)

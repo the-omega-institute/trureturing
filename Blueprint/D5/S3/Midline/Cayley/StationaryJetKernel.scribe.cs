@@ -7,8 +7,8 @@ internal sealed class StationaryJetKernelDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Midline/Cayley/StationaryJetKernel.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The stationary numerator determines an exact local polynomial ideal without a regular-node assumption.",
-        H("The exact stationary-jet ideal"),
+        "The stationary numerator determines an exact local fiber modulo a root-power ideal without a regular-node assumption.",
+        H("The exact stationary-jet fiber"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("exact-stationary-jet-ideal"),
@@ -28,5 +28,5 @@ internal sealed class StationaryJetKernelDocument : IScribeDocumentDefinition
             Paragraph(Text(
                 "At a regular node, m=0 and the criterion reads H=cP modulo X to the power ell+1. For two nonvanishing denominator polynomials P and Q, put H=Q-P. The difference of their logarithmic derivatives is (H'P-HP')/(PQ); the denominator is a local unit. Thus the criterion describes the complete ambiguity in consecutive ordinary resolvent-trace jets. At a singular node it is an algebraic statement about the stationary numerator; the ordinary resolvent is undefined there. Translation replaces zero by an arbitrary node and X by the corresponding linear factor.")),
             Paragraph(Text(
-                "The criterion is compatible with the metric conversion in the finite theta Gram dictionary. If the target metric changes by a positive factor and the determinant polynomials transform as Pnew(u)=rho to the power minus n times Pold(rho u), use the same transformation for H. Every coefficient at degree j gains the factor rho to the power j-n. Root orders and root-power divisibility are preserved, so the exact stationary ideal is unchanged at corresponding nodes. Actual ordinary resolvent jets retain their numerical scale factors. The result supplies a finite polynomial reconstruction relation; it identifies no arithmetic zeta divisor, no limiting spectral operator, and no independent proof of RH.")))));
+                "The criterion is compatible with the metric conversion in the finite theta Gram dictionary. If the target metric changes by a positive factor and the determinant polynomials transform as Pnew(u)=rho to the power minus n times Pold(rho u), use the same transformation for H. Every coefficient at degree j gains the factor rho to the power j-n. Root orders and root-power divisibility are preserved, so the exact stationary fiber is transported at corresponding nodes. Actual ordinary resolvent jets retain their numerical scale factors. The result supplies a finite polynomial reconstruction relation; it identifies no arithmetic zeta divisor, no limiting spectral operator, and no independent proof of RH.")))));
 }

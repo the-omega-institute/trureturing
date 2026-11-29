@@ -4,15 +4,15 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The exact stationary-jet ideal includes regular and singular polynomial nodes. -/
+   digest: Exact stationary-jet fibers modulo root-power ideals include regular and singular nodes. -/
 
 import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Omega
+import Lean.Elab.Tactic.Omega
 
 /-!
-# The stationary-jet ideal
+# Stationary fibers modulo root-power ideals
 
 For a nonzero polynomial `P` of order `m` at zero, vanishing of the first
 `ell` coefficients of `H'P-HP'` is equivalent to agreement of `H` with a
@@ -107,8 +107,8 @@ private theorem power_dvd_wronskian (P H : K[X]) (m s ell : ℕ)
           mul_dvd_mul hH (pow_sub_one_dvd_derivative_of_pow_dvd hP))
   exact dvd_sub hleft hright
 
-/-- The entire local stationary fiber is a constant multiple of the denominator
-modulo the precise root-power ideal, including at singular nodes. -/
+/-- The entire local stationary fiber consists of constant multiples of the
+denominator modulo the displayed root-power ideal, including at singular nodes. -/
 theorem stationary_ideal_iff (P H : K[X]) (hP : P ≠ 0) (ell : ℕ) :
     X ^ ell ∣ H.derivative * P - H * P.derivative ↔
       ∃ c : K, X ^ ((ell + 1) - P.rootMultiplicity 0) ∣ H - C c * P := by
@@ -143,10 +143,12 @@ theorem stationary_ideal_iff (P H : K[X]) (hP : P ≠ 0) (ell : ℕ) :
     have hw : X ^ ell ∣ D.derivative * P - D * P.derivative := by
       simpa only [D, hcancel] using hW
     have hord : ell ≤ D.rootMultiplicity 0 + m - 1 := by
-      have := (le_rootMultiplicity_iff hWne).mpr (by simpa using hw)
+      have := (le_rootMultiplicity_iff (a := (0 : K)) hWne).mpr
+        (by simpa only [map_zero, sub_zero] using hw)
       simpa [horder, m] using this
-    apply (le_rootMultiplicity_iff hD).mp
-    change (ell + 1) - m ≤ D.rootMultiplicity 0
+    suffices hs : (ell + 1) - m ≤ D.rootMultiplicity 0 by
+      simpa only [map_zero, sub_zero] using
+        (le_rootMultiplicity_iff (a := (0 : K)) hD).mp hs
     have hsum : 1 ≤ D.rootMultiplicity 0 + m := by
       change D.rootMultiplicity 0 ≠ m at hdm
       omega
