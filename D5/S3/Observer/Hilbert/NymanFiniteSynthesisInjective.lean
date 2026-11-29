@@ -31,25 +31,32 @@ private def slope (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) : ℂ :=
 private def floorMoment (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (m : ℕ) : ℂ :=
   ∑ i : Fin N, c i * ((m / (i.val + 1) : ℕ) : ℂ)
 
+/-- On an integer reciprocal cell, the fractional reciprocal has a constant
+integer quotient. Division at a zero denominator is taken to be zero. -/
+theorem fractional_on_integer_cell (n m : ℕ) {x : ℝ}
+    (hm : (m : ℝ) ≤ 1 / x) (hm' : 1 / x < (m : ℝ) + 1) :
+    Int.fract (1 / ((n : ℝ) * x)) =
+      1 / ((n : ℝ) * x) - ((m / n : ℕ) : ℝ) := by
+  have hfloor : ⌊1 / x⌋ = (m : ℤ) := Int.floor_eq_iff.mpr (by
+    simpa only [Int.cast_natCast] using And.intro hm hm')
+  rw [Int.fract]
+  congr 1
+  have he : 1 / ((n : ℝ) * x) = (1 / x) / (n : ℝ) := by
+    simp only [div_div, mul_comm]
+  rw [he, Int.floor_div_natCast, hfloor]
+  simpa only [Int.cast_natCast] using
+    congrArg (fun z : ℤ => (z : ℝ)) (Int.natCast_ediv m n).symm
+
 private theorem cell_identity (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     (m : ℕ) {x : ℝ} (hm : (m : ℝ) ≤ 1 / x)
     (hm' : 1 / x < (m : ℝ) + 1) :
     (∑ i : Fin N, c i *
       ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ)) =
       slope N c / (x : ℂ) - floorMoment N c m := by
-  have hfloor : ⌊1 / x⌋ = (m : ℤ) := Int.floor_eq_iff.mpr (by
-    simpa only [Int.cast_natCast] using And.intro hm hm')
   have hf (i : Fin N) :
       Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) =
-        1 / (((i.val + 1 : ℕ) : ℝ) * x) - ((m / (i.val + 1) : ℕ) : ℝ) := by
-    rw [Int.fract]
-    congr 1
-    have he : 1 / (((i.val + 1 : ℕ) : ℝ) * x) =
-        (1 / x) / ((i.val + 1 : ℕ) : ℝ) := by
-      simp only [div_div, mul_comm]
-    rw [he, Int.floor_div_natCast, hfloor]
-    simpa only [Int.cast_natCast] using
-      congrArg (fun z : ℤ => (z : ℝ)) (Int.natCast_ediv m (i.val + 1)).symm
+        1 / (((i.val + 1 : ℕ) : ℝ) * x) - ((m / (i.val + 1) : ℕ) : ℝ) :=
+    fractional_on_integer_cell (i.val + 1) m hm hm'
   unfold slope floorMoment
   rw [Finset.sum_div, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
