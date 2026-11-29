@@ -3,6 +3,7 @@ from collections import Counter
 import importlib
 import json
 import os
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -134,17 +135,21 @@ class WorkerTests(unittest.TestCase):
         with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
             self.assertEqual(workers.available(self.plan, self.dir / "usage", 1), 61)
 
-    def test_empty_and_small_plans_use_one_runner(self):
-        for units in ([], [unit(1, []), unit(2, [1])]):
-            with self.subTest(units=units):
-                layout = self.write_plan(units)
-                self.assertEqual(list(layout), ["0-0"])
-                self.assertEqual(layout["0-0"]["seconds"], 7200)
-                self.assertEqual(layout["0-0"]["keys"], list(dict(units)))
-                fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
-                self.assertEqual(json.loads(fields["wave0"]), {"peers": {"include": [{"batch": "0-0"}]}, "tail": ""})
-                self.assertEqual(json.loads(fields["wave1"]), {"peers": {"include": []}, "tail": ""})
-        self.assertIn('used1=false', (self.dir / "output").read_text())
+    def test_empty_plan_schedules_no_worker(self):
+        self.assertEqual(self.write_plan([]), {})
+        fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
+        for wave in range(3):
+            self.assertEqual(fields[f"used{wave}"], "false")
+            self.assertEqual(json.loads(fields[f"wave{wave}"]), {"peers": {"include": []}, "tail": ""})
+        with patch.object(sys, "argv", ["workers", "collect", str(self.plan), str(self.parts)]):
+            workers.main()
+
+    def test_small_plan_uses_one_runner(self):
+        units = [unit(1, []), unit(2, [1])]
+        layout = self.write_plan(units)
+        self.assertEqual(list(layout), ["0-0"])
+        self.assertEqual(layout["0-0"]["seconds"], 7200)
+        self.assertEqual(layout["0-0"]["keys"], list(dict(units)))
 
     def test_reference_worker_with_only_upstream_modules_uses_the_cache(self):
         key_id, row = unit(0, [])

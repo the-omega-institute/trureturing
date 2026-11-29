@@ -92,6 +92,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     outputs:
+      hits: ${{ steps.omega_impact.outputs.hits }}
       source_status: ${{ steps.prefix.outputs.source_status }}
       continuation: ${{ steps.prefix.outputs.continuation }}
       judge_key: ${{ steps.judge_key.outputs.key }}
@@ -207,6 +208,35 @@ jobs:
           JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
           CI_BASE: ${{ steps.entry.outputs.base }}
         run: python3 tools/scripts/workflow/ci_checks.py current prerequisite
+      - id: omega_headers
+        name: Identify host source changes needing Omega import selection
+        if: steps.prefix.outputs.continuation == 'true' && fromJSON(needs.detect.outputs.hits)['omega-consumer']
+        run: |
+          headers=$(python3 -B .github/scripts/omega-consumer.py --needs-host-headers --changed "$RUNNER_TEMP/changed-paths")
+          echo "needed=$headers" >> "$GITHUB_OUTPUT"
+          if [[ "$headers" == true ]]; then
+            key=$(PYTHONPATH=tools/scripts/worktree python3 -c 'from pathlib import Path; from lean_actions import elan_key; print(elan_key(Path.cwd()))')
+            echo "elan_key=$key" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore the pinned Lean header parser
+        if: steps.omega_headers.outputs.needed == 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.omega_headers.outputs.elan_key }}
+      - name: Select the pinned Lean toolchain
+        if: steps.omega_headers.outputs.needed == 'true'
+        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - id: omega_impact
+        name: Check whether the changed modules affect an Omega consumer
+        if: steps.omega_headers.outputs.needed == 'true'
+        env:
+          PATH_HITS: ${{ needs.detect.outputs.hits }}
+        run: |
+          impact=$(python3 tools/scripts/workflow/ci_compute.py run python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
+          hits=$(jq -ce --argjson impact "$impact" '.["omega-consumer"] = $impact' <<< "$PATH_HITS")
+          echo "hits=$hits" >> "$GITHUB_OUTPUT"
       - id: remainder
         name: Carry the remaining current compute allowance
         if: ${{ !cancelled() && steps.compute_budget.outcome == 'success' }}
@@ -371,7 +401,7 @@ jobs:
       - name: Download the Omega assignment plan for product reuse
         id: omega_product_plan
         if: >-
-          ${{ !cancelled() && steps.lean_plan.outputs.builds_lean == 'true' && needs.omega-plan.result == 'success'
+          ${{ !cancelled() && steps.lean_plan.outputs.builds_lean == 'true' && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.has-workers == 'true'
           && (steps.pr_lean.outcome == 'success' || steps.pr_lean.outcome == 'failure') }}
         continue-on-error: true
         uses: actions/download-artifact@v8
@@ -457,12 +487,13 @@ jobs:
 
   omega-plan:
     needs: [detect, source]
-    if: ${{ !cancelled() && needs.detect.result == 'success' && (!fromJSON(needs.detect.outputs.hits || '{}').current || needs.source.outputs.continuation == 'true') && fromJSON(needs.detect.outputs.hits || '{}')['omega-consumer'] }}
+    if: ${{ !cancelled() && needs.detect.result == 'success' && (!fromJSON(needs.detect.outputs.hits || '{}').current || needs.source.outputs.continuation == 'true') && fromJSON(needs.source.outputs.hits || needs.detect.outputs.hits || '{}')['omega-consumer'] }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     env:
       STRATALINT_ACCEPT_COLD_BUILD: '1'
     outputs:
+      has-workers: ${{ steps.plan.outputs.used0 }}
       wave0-independent: ${{ steps.product_split.outputs.wave0-independent }}
       wave0-products: ${{ steps.product_split.outputs.wave0-products }}
       wave0-tail: ${{ steps.product_split.outputs.wave0-tail }}
@@ -633,6 +664,7 @@ jobs:
           name: ${{ needs.omega-plan.outputs.artifact }}
           path: ${{ runner.temp }}/omega-plan
       - name: Download the results from this plan's workers
+        if: needs.omega-plan.outputs.has-workers == 'true'
         uses: actions/download-artifact@v8
         with:
           pattern: ${{ needs.omega-plan.outputs.artifact }}-part-*
@@ -660,7 +692,7 @@ jobs:
           overwrite: true
       - name: Collect fresh Omega audit records
         id: audit_results
-        if: github.event_name == 'push' && github.ref_protected
+        if: needs.omega-plan.outputs.has-workers == 'true' && github.event_name == 'push' && github.ref_protected
         continue-on-error: true
         run: python3 -B .github/scripts/omega-audit-results.py collect --parts "$RUNNER_TEMP/omega-parts"
       - name: Upload fresh Omega audit records
@@ -701,5 +733,5 @@ jobs:
         run: python3 .github/scripts/install-tools.py
       - env:
           NEEDS: ${{ toJSON(needs) }}
-          HITS: ${{ needs.detect.outputs.hits }}
+          HITS: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
         run: python3 tools/scripts/workflow/ci_required.py
