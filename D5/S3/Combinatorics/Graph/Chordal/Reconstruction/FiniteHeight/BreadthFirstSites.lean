@@ -8,7 +8,7 @@
 
 import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.FiniteHeight.Perturbation
-import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
+import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 import Mathlib.Algebra.Module.BigOperators
 
 /-! # Weighted breadth-first sites in a real normed space -/

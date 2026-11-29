@@ -97,7 +97,8 @@ private def splitOfRange :
 local notation "e" => Subtype.val (splitOfRange vir grades iP hi primaryRange)
 
 include vir grades gradeOne primaryRange in
-private theorem primary_highest (p : P) (r : ℤ) (hr : 0 < r) :
+/-- Every positive Virasoro mode annihilates each vector in the embedded grade-three primary space. -/
+theorem primary_highest (p : P) (r : ℤ) (hr : 0 < r) :
     μ (r + 1) ω (iP p) = 0 := by
   obtain ⟨x, hx, hval⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
   rw [← hval]
