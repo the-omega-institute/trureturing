@@ -33,9 +33,10 @@ internal sealed class CountableCocycleRefutationDocument : IScribeDocumentDefini
     private static Formula MinusOf(Formula a, Formula b) => Seq(a, Minus, b);
     private static Formula Classes(Formula body, params Formula[] classes)
     {
-        var parts = classes.Select(t => Seq(OpenBracket, t, CloseBracket, Sp)).ToList();
-        parts.Add(body);
-        return Seq([.. parts]);
+        Formula[] parts = [];
+        for (var i = 0; i < classes.Length; i++)
+            parts = [.. parts, Seq(OpenBracket, classes[i], CloseBracket, Sp)];
+        return Seq([.. parts, body]);
     }
 
     public DocumentDefinition Create()
@@ -108,6 +109,7 @@ internal sealed class CountableCocycleRefutationDocument : IScribeDocumentDefini
                             + "Otherwise alpha(g)(x)=alpha(h)(x), and hg fixes x. Since hg also has square one, its cocycle value vanishes. "
                             + "Combining this equation with c(h)(alpha(h)(x))=-c(h)(x) gives c(g)(x)=c(h)(x), as required.")),
                         Paragraph(Text("Compactness, metrizability, faithfulness and finite generation are not assumptions of this transfer theorem. "
+                            + "The generic theorem also permits empty X, where its pointwise conclusion is vacuous. "
                             + "The transfer is specified by a formula, with no uniqueness assertion for all transfers. Invariant continuous functions may be added."))),
                     DescribeRole.Theorem),
                 Describe.Lean(
@@ -121,6 +123,12 @@ internal sealed class CountableCocycleRefutationDocument : IScribeDocumentDefini
                             + "For g=(v,e), the actual action is alpha(g)(y,b)=(y,b+e+sum_n v(n)y(n)); the sum is over the finite support of v. "
                             + "The displayed action homomorphism lands in Homeomorph(PhaseSpace,PhaseSpace). "
                             + "Each shear is its own inverse, and each coordinate evaluation and finite sum is continuous.")),
+                        Paragraph(Text("In the source definitions, pairing(v,y) is the finite sum sum_n v(n)y(n). "
+                            + "For each fixed y, character(g,y)=e+pairing(v,y) is additive in the group element g=(v,e). "
+                            + "The map shear(g) keeps y fixed and adds this character to b. "
+                            + "Its continuity and involutivity define shearHomeomorph(g), with shear(g) as both forward and inverse map. "
+                            + "The character multiplication identity then gives action:G to Homeomorph(X,X) as an actual homomorphism. "
+                            + "Thus the pairing, character and shear describe the same homeomorphism action used by Z1, delta and B.")),
                         Paragraph(Text("The elements supported at one coordinate give an injection of N into ActingGroup. Countability follows from countability of finitely supported functions. "
                             + "This abelian exponent-two group is not finitely generated: Mathlib's CommGroup.finite_of_fg_isMulTorsion would otherwise make it finite. "
                             + "Evaluating a shear at y=0 recovers e. Evaluating it at each coordinate unit vector then recovers every v(n). "
@@ -145,11 +153,21 @@ internal sealed class CountableCocycleRefutationDocument : IScribeDocumentDefini
                         Paragraph(Text("The definition claim has type Prop and is exactly the displayed universal criterion before negation: "
                             + "for every countable non-finitely-generated group and every nonempty compact metrizable space, "
                             + "closedness of continuous coboundaries in continuous cocycles is equivalent to finite image of the actual homeomorphism action. "
+                            + "Here the quantified G and X have Lean type Type 0. The generic two_point_transfer theorem instead has independent universe parameters. "
                             + "The theorem result has type Not claim. The preceding faithful action has closed coboundary space and infinite image, contradicting the necessary direction.")),
+                        Paragraph(Text("The source Introduction fixes a compact metric space and the uniform norm on real continuous functions. "
+                            + "Definition 2.1 specifies the right-ordered cocycle identity and this same coboundary operator; Definition 2.3 defines stability as closedness in the cocycle space. "
+                            + "Section 7, item (1), of Petkovic's arXiv:2607.11171v1 asks about countable non-finitely-generated groups and explicitly uses uniform convergence on each group element. "
+                            + "This is the product over g of the uniform-norm function spaces, rather than pointwise convergence in x. "
+                            + "The compiled claim explicitly requires nonempty X. For empty X, Homeomorph(X,X) has one element and both cocycle and coboundary spaces have one element, "
+                            + "so that convention supplies no counterexample. The nonempty witness refutes the source criterion and also its unrestricted all-countable-group extension.")),
                         Paragraph(Text("The question is Section 7, item (1), of Petkovic's arXiv:2607.11171v1. "
                             + "Its finitely-generated Theorem A and smooth circle conjecture have separate hypotheses and are unaffected. "
                             + "This construction says nothing specific about the group Q. The mathematical construction and derivation here are attributed to this repository; "
                             + "the source supplies the question and definitions. A finite literature search does not establish originality or publication priority."))),
-                    DescribeRole.Theorem))));
+                    DescribeRole.Theorem,
+                    new OpenProblemResolutionClaim(
+                        ProblemSlugRef.Create("petkovic-2026-countable-non-finitely-generated-c0-stability"),
+                        ResolutionKind.Refuted)))));
     }
 }
