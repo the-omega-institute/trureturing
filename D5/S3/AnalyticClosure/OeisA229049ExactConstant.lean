@@ -11,9 +11,20 @@
    escape_witness: the six tilted masses and their weighted Gaussian comparison
      yield the square u^3(u+5)^2/192 after scaling the limit by π^(5/2).
    admission_basis: open-problem-resolution, issue #35817
-   Direct frozen dependencies: BinomialLocalGaussian.binomialMass,
-     local_gaussian_window, binomial_power_tail, gaussian_window_sum_limit
-     (sha256:f7735b4e8158b43097ae5d814c94fffd99d85375cfdcfea3a86ee1317349ccb4).
+   Direct frozen dependencies of the local proof:
+   - D5/S3/AnalyticClosure/OeisA082489ExactConstant
+     (sha256:f8f50235531ba16b210b5d89a25cfc79f28f0307139df18e6422308cdb5b13cd):
+     theorem calls level_zero, level_pos, level_succ, parameter_bounds,
+     telescope_weights, window_eventually, variance_pos, fixed_ratio_tends_to_one,
+     variance_product. Shared definitions level, parameter, deviation, window,
+     tail, variance, curvature, fixedRatio, and the inferred windowFilter.
+     The compiled rewrite in scaled_mass_rewrite also references the generated
+     proof correction._proof_1 within this provider.
+   - D5/S3/AnalyticClosure/BinomialLocalGaussian
+     (sha256:f7735b4e8158b43097ae5d814c94fffd99d85375cfdcfea3a86ee1317349ccb4):
+     binomialMass, binomial_power_tail, gaussian_window_sum_limit.
+   The local_gaussian_window dependency is transitive through A082489's
+   fixed_ratio_tends_to_one and moving_ratio_tends_to_one.
 -/
 
 import D5.S3.AnalyticClosure.BinomialLocalGaussian
