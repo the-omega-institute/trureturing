@@ -71,6 +71,8 @@ private theorem rankDependence.{u} : ObservationalDependence rankSignature.{u} r
 
 namespace Completion
 
+-- The coefficient and index types vary independently in this family.
+set_option linter.checkUnivs false in
 private abbrev signature.{e,i} : Signature :=
   Reg.Support.UniverseSingleReadout.signature
     (Σ E : Type e, Σ ι : Type i, Σ _ : Field E, Fintype ι)
@@ -600,7 +602,8 @@ def audit.{x,f,e} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@outside_columns_mem_range_iff_rank_map_eq_finrank_span.{x,f,e})
     (Realization rankSignature.{e}) Unit Unit where
   unitName := `Reg.D5.S3.Geometry.PositiveKernels.KernelRowRank.OutsideColumnsMappedRank.unit
-  realizationName := `Reg.D5.S3.Geometry.PositiveKernels.KernelRowRank.OutsideColumnsMappedRank.family
+  realizationName :=
+    `Reg.D5.S3.Geometry.PositiveKernels.KernelRowRank.OutsideColumnsMappedRank.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{x,f,e}⟩
