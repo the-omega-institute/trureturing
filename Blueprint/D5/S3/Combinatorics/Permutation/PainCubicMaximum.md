@@ -34,6 +34,10 @@ $$\forall n \in \mathbb{N},\; (n = 1 \Rightarrow \left(\forall p \in \operatorna
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/PainCubicMaximum.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/pain-2026-cubic-permutation-maximum` (proved) by `D5/S3/Combinatorics/Permutation/PainCubicMaximum.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"pain-2026-cubic-permutation-maximum","declaration_gid":"D5/S3/Combinatorics/Permutation/PainCubicMaximum.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Jean-Christophe Pain (2026). *Maxima of Partial Sums over the Symmetric Group*. DOI: [10.5281/zenodo.24472869](https://doi.org/10.5281/zenodo.24472869). URL: <https://math.colgate.edu/~integers/aa125/aa125.pdf>.
