@@ -60,6 +60,8 @@ When reporting an OmegaMath result, keep the same mathematical object and equali
 
 ## Compilation scope
 
+For a temporary `example` or a retained module whose dependencies are all native Lean, Mathlib, or project modules built on them, import just what the derivation uses. Omit Omega imports and `compile_only_with_mathlib`. If the derivation uses Omega mathematics, check the backend choice inherited through its imports. [Backend selection](../../src/README.md#选择编译后端)
+
 For this skill, a successful build of the Lean modules generated, modified, or reused for the answer and their import dependencies is sufficient; do not run a full-project build unless whole-repository verification is explicitly needed. Cover every new `G`, exact `S`, and required specialization or countermodel, including transient exact checks under the admission and retention rule. Let Lake reuse valid cached dependencies and rebuild missing or changed ones.
 
 Use the repository's cache-guarded build entry with explicit module targets. Populate `answer_modules` with the actual dotted module names obtained from the selected `.lean` paths (remove `.lean` and replace `/` with `.`). Populate `reg_modules` only from this delivery's actual retained Reg sources, including mirrors and support/enrollment sources. When no valid Reg source can be delivered, omit that target and use the linked-issue exception; do not invent a mirror or placeholder target. Helpers create no recursive audit target, and the plain root `lake build Reg...` form is wrong. Run:
