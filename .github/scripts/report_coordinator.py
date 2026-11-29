@@ -110,7 +110,8 @@ def upload(directory, name):
         output.touch()
         env = dict(os.environ, GITHUB_OUTPUT=str(output))
         env.update({"INPUT_NAME": name, "INPUT_PATH": str(directory), "INPUT_IF-NO-FILES-FOUND": "error",
-                    "INPUT_RETENTION-DAYS": "1", "INPUT_COMPRESSION-LEVEL": "3"})
+                    "INPUT_RETENTION-DAYS": "1", "INPUT_COMPRESSION-LEVEL": "3",
+                    "INPUT_OVERWRITE": "false", "INPUT_INCLUDE-HIDDEN-FILES": "false"})
         subprocess.run(["node", str(action)], env=env, check=True)
         # @actions/core writes multiline output records with a random delimiter.
         data = output.read_text()

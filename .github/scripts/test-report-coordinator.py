@@ -1,12 +1,23 @@
 """Check report dispatch identities and the number of occupied worker slots."""
 
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import report_coordinator as coordinator
 
 
 class CoordinatorTests(unittest.TestCase):
+    def test_upload_uses_an_immutable_artifact_and_reads_the_action_output(self):
+        def upload(args, *, env, check):
+            self.assertEqual(env["INPUT_INCLUDE-HIDDEN-FILES"], "false")
+            self.assertEqual(env["INPUT_OVERWRITE"], "false")
+            self.assertEqual(env["INPUT_NAME"], "report-work-current-1-1")
+            Path(env["GITHUB_OUTPUT"]).write_text("artifact-id<<ghadelimiter_xyz\n123\nghadelimiter_xyz\n")
+        with patch.dict(coordinator.os.environ, GITHUB_WORKSPACE="/workspace"), patch.object(
+                coordinator.subprocess, "run", side_effect=upload):
+            self.assertEqual(coordinator.upload(Path("/batch"), "report-work-current-1-1"), 123)
+
     def test_idle_ticks_open_nothing_then_refill_a_finished_slot(self):
         host = Mock(phase="backlog", attempt="1")
         host.children.side_effect = lambda **args: []
