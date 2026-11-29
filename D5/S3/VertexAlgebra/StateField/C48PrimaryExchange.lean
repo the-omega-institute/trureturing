@@ -4,7 +4,7 @@
    mirror-E: none(waiver:registration-audit-pending)
    anchors: []
    utility: none
-   digest: The ordinary trace contraction through weight-twelve Virasoro primaries at c=48. -/
+   digest: Weight-twelve primary exchange and weight-fourteen trace vanishing at c=48. -/
 
 import D5.S3.VertexAlgebra.StateField.C48CasimirSixthGram
 import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
@@ -12,7 +12,8 @@ import Mathlib.RingTheory.PowerSeries.Trunc
 
 /-! The two one-point traces are contracted using the invariant form on the
 actual weight-twelve primary subspace. The modular input concerns the
-regularized genus-one traces of those primaries. -/
+regularized genus-one traces of those primaries. For weight-fourteen primaries
+the regularized modularity hypothesis instead forces the entire trace series to vanish. -/
 
 set_option autoImplicit false
 
@@ -22,7 +23,8 @@ open LatticeActualVertexAlgebra (StateFieldVertexAlgebra)
 open GradeThreeTraceReduction (Grading)
 open C48LowerPairTrace (LowerGrades)
 open C48PrimaryGradeThree (VirasoroRelations primary)
-open C48CasimirTrace (GradeThreeConformalTraceDesign)
+open C48CasimirTrace (GradeThreeConformalTraceDesign projectedZeroModeAt splitOfRange
+  trace_eq_primary_of_highest)
 open C48CasimirVacuumProjection (casimirResidualTwelve casimirResidualTwelve_primary_of_trace_design
   weightTwelve_trace_sub_vacuum)
 open C48CasimirSixthGram (casimirResidualTwelve_square_of_trace_design)
@@ -131,7 +133,7 @@ section Modularity
 open UpperHalfPlane ModularForm PowerSeries
 open scoped MatrixGroups
 
-/- Discriminant division and the ordinary-series shift follow
+/- Discriminant division, the ordinary-series shift and weight-fourteen vanishing follow
 `C48PrimaryTraceModularity.lean` at research commit
 `9be1f20a2191e6dec80c018c81077d625a4941fa` (lexa-ms). -/
 
@@ -151,23 +153,40 @@ private theorem divide_discriminant {k : ℤ} (f : ModularForm 𝒮ℒ k) (n : �
   rw [hfactor, PowerSeries.order_mul, ModularForm.discriminant_qExpansion_order] at horder
   simpa only [Nat.cast_add, Nat.cast_one, add_comm] using horder
 
+/-- At weight `12n + 2`, vanishing to order at least `n` forces the
+whole expansion to vanish. Dividing by `Δ^n` leaves a weight-two form. -/
+private theorem qExpansion_eq_zero_of_order_of_weight_twelve_mul_add_two (n : ℕ)
+    (f : ModularForm 𝒮ℒ (12 * (n : ℤ) + 2)) (horder : (n : ℕ∞) ≤ (qExpansion 1 f).order) :
+    qExpansion 1 f = 0 := by
+  induction n with
+  | zero =>
+    have hf : f = 0 :=
+      (rank_zero_iff_forall_zero.mp ModularForm.levelOne_weight_two_rank_zero) f
+    rw [hf]
+    exact qExpansion_zero 1
+  | succ n ih =>
+    obtain ⟨g, hg, horder'⟩ := divide_discriminant f n horder
+    have hweight : 12 * ((n + 1 : ℕ) : ℤ) + 2 - 12 = 12 * (n : ℤ) + 2 := by omega
+    rw [hg, ← ModularForm.qExpansion_mcast hweight rfl g,
+      ih (ModularForm.mcast hweight g) horder',
+      mul_zero]
+
 private theorem shifted_trace_after_two_divisions {k : ℤ} {S : PowerSeries ℂ}
     (f : ModularForm 𝒮ℒ k) (regularized : qExpansion 1 f = Δq ^ 2 * S)
     (h₀ : S.coeff 0 = 0) :
     ∃ g : ModularForm 𝒮ℒ (k - 12 - 12), S = qExpansion 1 g ∧
       (1 : ℕ∞) ≤ (qExpansion 1 g).order := by
-  have hS : (↑(1 : ℕ) : ℕ∞) ≤ S.order := by
-    apply PowerSeries.nat_le_order_iff.mpr
-    intro n hn
-    have hn₀ : n = 0 := by omega
-    simpa only [hn₀] using h₀
+  have hS : (1 : ℕ∞) ≤ S.order := PowerSeries.one_le_order_iff_constCoeff_eq_zero.mpr (by
+    simpa only [PowerSeries.coeff_zero_eq_constantCoeff_apply] using h₀)
   have hf : (↑(2 + 1 : ℕ) : ℕ∞) ≤ (qExpansion 1 f).order := by
     rw [regularized, pow_two, PowerSeries.order_mul, PowerSeries.order_mul,
       ModularForm.discriminant_qExpansion_order]
     calc
       (↑(2 + 1 : ℕ) : ℕ∞) = (1 + 1) + (↑(1 : ℕ) : ℕ∞) := by
         exact_mod_cast (show 2 + 1 = (1 + 1) + (1 : ℕ) from rfl)
-      _ ≤ (1 + 1) + S.order := by gcongr
+      _ ≤ (1 + 1) + S.order := by
+        gcongr
+        simpa only [Nat.cast_one] using hS
   obtain ⟨g₁, hg₁, h₁⟩ := divide_discriminant f 2 hf
   obtain ⟨g, hg, horder⟩ := divide_discriminant g₁ 1 h₁
   have hnz : Δq ≠ 0 := by
@@ -237,16 +256,16 @@ private theorem ordinary_trace_series_twelve {T : PowerSeries ℂ} (f : ModularF
       rw [hS, mul_smul_comm]
       simp only [S, PowerSeries.coeff_mk]
 
-
-include grades gradeOne in
 -- The skew/creativity prefix calculation follows C48Character.lean at
--- ca0f3ae35325c884f10e242a415b3764325fd881 (lexa-ms), with the trace taken directly on the homogeneous block.
-private theorem ordinaryTrace_zero_below_three (v : primaryTwelve G ω) :
-    ∀ n : ℕ, n < 3 → ordinaryTrace n v = 0 := by
+-- ca0f3ae35325c884f10e242a415b3764325fd881 (lexa-ms), using the homogeneous block.
+private theorem primary_ordinary_trace_zero_below_three {h : ℤ} {v : V}
+    (hv : v ∈ G.grade h) (hh : 3 ≤ h)
+    (vacuumSpan : G.grade 0 = Submodule.span ℂ {F.vacuum}) (gradeOne : G.grade 1 = ⊥)
+    (conformalSpan : G.grade 2 = Submodule.span ℂ {ω})
+    (highest : ∀ r > (0 : ℤ), modesOfStateField F.stateField (r + 1) ω v = 0) :
+    ∀ n : ℕ, n < 3 →
+      LinearMap.trace ℂ (G.grade (n : ℤ)) (G.modeBlock hv (n : ℤ) (n : ℤ)) = 0 := by
   let μ := modesOfStateField F.stateField
-  let h : ℤ := 12
-  have hv : (v : V) ∈ G.grade h := v.property.1
-  have hh : 3 ≤ h := by decide
   have killsConformal : μ (h - 1) v ω = 0 := by
     have skew := ((SkewSymmetry.skew_symmetry F v ω).1 (h - 1)).2
     change μ (h - 1) v ω =
@@ -255,20 +274,20 @@ private theorem ordinaryTrace_zero_below_three (v : primaryTwelve G ω) :
     have modeZero (i : ℕ) : μ (h - 1 + (i : ℤ)) ω v = 0 := by
       have index : h - 2 + (i : ℤ) + 1 = h - 1 + (i : ℤ) := by omega
       rw [← index]
-      exact v.property.2 _ (by omega)
+      exact highest _ (by omega)
     rw [skew]
     simp [modeZero]
   intro n hn
   have kills (x : V) (hx : x ∈ G.grade (n : ℤ)) : μ (h - 1) v x = 0 := by
     interval_cases n
-    · rw [Nat.cast_zero, grades.vacuum_span, Submodule.mem_span_singleton] at hx
+    · rw [Nat.cast_zero, vacuumSpan, Submodule.mem_span_singleton] at hx
       obtain ⟨c, rfl⟩ := hx
       rw [map_smul, show μ (h - 1) v F.vacuum = 0 from F.creativity v _ (by omega),
         smul_zero]
     · rw [Nat.cast_one, gradeOne, Submodule.mem_bot] at hx
       rw [hx, map_zero]
     · change x ∈ G.grade 2 at hx
-      rw [grades.conformal_span, Submodule.mem_span_singleton] at hx
+      rw [conformalSpan, Submodule.mem_span_singleton] at hx
       obtain ⟨c, rfl⟩ := hx
       rw [map_smul, killsConformal, smul_zero]
   have zeroBlock : G.modeBlock hv (n : ℤ) (n : ℤ) = 0 := by
@@ -278,7 +297,78 @@ private theorem ordinaryTrace_zero_below_three (v : primaryTwelve G ω) :
     change μ (h + (n : ℤ) - (n : ℤ) - 1) v (x : V) = 0
     rw [add_sub_cancel_right]
     exact kills x x.property
-  rw [ordinaryTrace, zeroBlock, map_zero]
+  rw [zeroBlock, map_zero]
+
+/-- The actual ordinary trace series of a weight-fourteen primary vanishes
+when its `(Δ/q)^2` regularization is a weight-38 level-one form. -/
+theorem primary_ordinary_trace_series_fourteen_zero {v : V} (hv : v ∈ G.grade 14)
+    (vacuumSpan : G.grade 0 = Submodule.span ℂ {F.vacuum}) (gradeOne : G.grade 1 = ⊥)
+    (conformalSpan : G.grade 2 = Submodule.span ℂ {ω})
+    (highest : ∀ r > (0 : ℤ), modesOfStateField F.stateField (r + 1) ω v = 0)
+    (f : ModularForm 𝒮ℒ 38)
+    (regularized : qExpansion 1 f = Δ₀ ^ 2 *
+      PowerSeries.mk (fun n : ℕ =>
+        LinearMap.trace ℂ (G.grade (n : ℤ)) (G.modeBlock hv (n : ℤ) (n : ℤ)))) :
+    PowerSeries.mk (fun n : ℕ =>
+      LinearMap.trace ℂ (G.grade (n : ℤ)) (G.modeBlock hv (n : ℤ) (n : ℤ))) = 0 := by
+  let T := PowerSeries.mk (fun n : ℕ =>
+    LinearMap.trace ℂ (G.grade (n : ℤ)) (G.modeBlock hv (n : ℤ) (n : ℤ)))
+  let S := PowerSeries.mk (fun i => T.coeff (i + 2))
+  have lower (n : ℕ) (hn : n < 3) : T.coeff n = 0 := by
+    simpa only [T, PowerSeries.coeff_mk] using
+      primary_ordinary_trace_zero_below_three hv (by decide) vacuumSpan gradeOne
+        conformalSpan highest n hn
+  have hT : T = PowerSeries.X ^ 2 * S :=
+    ordinary_trace_eq_X_sq_mul_shifted (fun n hn => lower n (by omega))
+  obtain ⟨g, hS, horder⟩ := shifted_trace_after_two_divisions f
+    (regularized.trans (shifted_trace_regularization hT)) (by simpa [S] using lower 2 (by decide))
+  change T = 0
+  rw [hT, hS, qExpansion_eq_zero_of_order_of_weight_twelve_mul_add_two 1 g horder, mul_zero]
+
+/-- The ordinary trace series also vanishes when the shifted trace is
+directly given as the expansion of a holomorphic weight-fourteen level-one form. -/
+theorem primary_ordinary_trace_series_fourteen_zero_of_shifted {v : V} (hv : v ∈ G.grade 14)
+    (vacuumSpan : G.grade 0 = Submodule.span ℂ {F.vacuum}) (gradeOne : G.grade 1 = ⊥)
+    (conformalSpan : G.grade 2 = Submodule.span ℂ {ω})
+    (highest : ∀ r > (0 : ℤ), modesOfStateField F.stateField (r + 1) ω v = 0)
+    (g : ModularForm 𝒮ℒ 14)
+    (expansion : qExpansion 1 g = PowerSeries.mk (fun n : ℕ =>
+      LinearMap.trace ℂ (G.grade ((n + 2 : ℕ) : ℤ))
+        (G.modeBlock hv ((n + 2 : ℕ) : ℤ) ((n + 2 : ℕ) : ℤ)))) :
+    PowerSeries.mk (fun n : ℕ =>
+      LinearMap.trace ℂ (G.grade (n : ℤ)) (G.modeBlock hv (n : ℤ) (n : ℤ))) = 0 := by
+  have lower := primary_ordinary_trace_zero_below_three hv (by decide) vacuumSpan gradeOne
+    conformalSpan highest
+  have horder : (1 : ℕ∞) ≤ (qExpansion 1 g).order := by
+    rw [PowerSeries.one_le_order_iff_constCoeff_eq_zero, expansion, PowerSeries.constantCoeff_mk]
+    exact lower 2 (by decide)
+  refine (ordinary_trace_eq_X_sq_mul_shifted (fun n hn => by
+    rw [PowerSeries.coeff_mk]
+    exact lower n (by omega))).trans ?_
+  simp_rw [PowerSeries.coeff_mk]
+  rw [← expansion, qExpansion_eq_zero_of_order_of_weight_twelve_mul_add_two 1 g horder, mul_zero]
+
+/-- Under regularized level-one modularity, the weight-fourteen primary
+zero-mode trace compressed to the grade-three primary space vanishes. -/
+theorem projected_zeroModeTrace_fourteen_zero [FiniteDimensional ℂ P]
+    (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (iP : P →ₗ[ℂ] V) (hi : Function.Injective iP)
+    (primaryRange : iP.range = (primary G ω form).map (G.grade 3).subtype)
+    (translate : F.translation = modesOfStateField F.stateField 0 ω)
+    {v : V} (hv : v ∈ G.grade 14)
+    (highest : ∀ r > (0 : ℤ), modesOfStateField F.stateField (r + 1) ω v = 0)
+    (f : ModularForm 𝒮ℒ 38)
+    (regularized : qExpansion 1 f = Δ₀ ^ 2 *
+      PowerSeries.mk (fun n : ℕ =>
+        LinearMap.trace ℂ (G.grade (n : ℤ)) (G.modeBlock hv (n : ℤ) (n : ℤ)))) :
+    LinearMap.trace ℂ P (projectedZeroModeAt (splitOfRange vir grades iP hi primaryRange).val hv) =
+      0 := by
+  rw [← trace_eq_primary_of_highest vir grades gradeOne iP hi primaryRange translate hv
+    (by decide) highest]
+  have hT := primary_ordinary_trace_series_fourteen_zero hv grades.vacuum_span gradeOne
+    grades.conformal_span highest f regularized
+  simpa only [PowerSeries.coeff_mk, map_zero, Nat.cast_ofNat] using
+    congrArg (PowerSeries.coeff (R := ℂ) 3) hT
 
 include vir grades gradeOne primaryRange dim hi translate weightThree pairing virAdj adjP
   b hs finite nondegenerate design in
@@ -296,8 +386,10 @@ theorem primary_exchange
       ordinaryTrace j v = ordinaryTrace 3 v * (PowerSeries.X ^ 2 * Δq).coeff j := by
     obtain ⟨f, hf⟩ := modular v
     have series := ordinary_trace_series_twelve f hf
-      (fun k hk => by simpa only [PowerSeries.coeff_mk] using
-        ordinaryTrace_zero_below_three grades gradeOne v k hk)
+      (fun k hk => by
+        simpa only [PowerSeries.coeff_mk, ordinaryTrace] using
+          (primary_ordinary_trace_zero_below_three v.property.1 (by decide) grades.vacuum_span
+            gradeOne grades.conformal_span v.property.2 k hk))
     simpa only [PowerSeries.coeff_mk, PowerSeries.coeff_smul, smul_eq_mul] using
       congrArg (PowerSeries.coeff (R := ℂ) j) series
   let dual := BilinForm.dualBasis B hform u
@@ -317,9 +409,15 @@ end Modularity
 
 #print axioms gradeThree_primary_exchange
 #print axioms primary_exchange
+#print axioms primary_ordinary_trace_series_fourteen_zero
+#print axioms primary_ordinary_trace_series_fourteen_zero_of_shifted
+#print axioms projected_zeroModeTrace_fourteen_zero
 
 run_cmd do
-  for name in [``gradeThree_primary_exchange, ``primary_exchange] do
+  for name in [``gradeThree_primary_exchange, ``primary_exchange,
+      ``primary_ordinary_trace_series_fourteen_zero,
+      ``primary_ordinary_trace_series_fourteen_zero_of_shifted,
+      ``projected_zeroModeTrace_fourteen_zero] do
     let axioms ← Lean.collectAxioms name
     unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
       throwError "Unexpected axiom closure for {name}: {axioms}"
