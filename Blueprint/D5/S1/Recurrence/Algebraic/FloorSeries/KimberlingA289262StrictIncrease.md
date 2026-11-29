@@ -36,6 +36,10 @@ $$\left(\exists A \in \mathbb{Z}[[X]],\; A \cdot \mathrm{floorSeries} = 1 \land 
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/Algebraic/FloorSeries/KimberlingA289262StrictIncrease.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/oeis-a289262-strict-increase` (proved) by `D5/S1/Recurrence/Algebraic/FloorSeries/KimberlingA289262StrictIncrease.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"oeis-a289262-strict-increase","declaration_gid":"D5/S1/Recurrence/Algebraic/FloorSeries/KimberlingA289262StrictIncrease.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Clark Kimberling, Colin Barker, and the OEIS contributors (2017). *OEIS A289262, coefficients of a reciprocal floor series*. URL: <https://github.com/oeis/oeisdata/blob/1adc65f9f1fda16f4c380b63a2d49e283518ee11/seq/A289/A289262.seq>.

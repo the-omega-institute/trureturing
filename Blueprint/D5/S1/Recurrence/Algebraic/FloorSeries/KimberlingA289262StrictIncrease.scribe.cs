@@ -86,5 +86,8 @@ internal sealed class KimberlingA289262StrictIncreaseDocument : IScribeDocumentD
                     + "aₙ − aₙ₋₁ = (aₙ₋₁ − aₙ₋₂) + aₙ₋₃ + (aₙ₋₃ − aₙ₋₄) "
                     + "+ 2(aₙ₋₅ − aₙ₋₆). Strong induction gives positive coefficients and "
                     + "strictly positive adjacent differences."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("oeis-a289262-strict-increase"),
+                    ResolutionKind.Proved)))));
 }
