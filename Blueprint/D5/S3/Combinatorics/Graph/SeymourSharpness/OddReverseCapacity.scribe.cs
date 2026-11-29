@@ -5,9 +5,6 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.SeymourSharpness
 
 internal sealed class OddReverseCapacityDocument : IScribeDocumentDefinition
 {
-    private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/guokangzwaneveld2026seymourtight");
-
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A reverse exact second-neighborhood capacity endpoint in odd regular degree forces strict forward excess at an actual predecessor.",
         H("Odd reverse capacity endpoints"),
@@ -15,7 +12,7 @@ internal sealed class OddReverseCapacityDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("odd-reverse-capacity"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/Graph/SeymourSharpness/OddReverseCapacity.odd_reverse_capacity"),
                 H("Strict excess at a predecessor"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("Let V be any finite type, R an asymmetric relation on V, and h a natural number at least one. Set k=2h+1. Suppose every vertex has first outdegree k and first indegree k. If a vertex v has reverse exact second degree h+1, then there exists s with R(s,v) and forward exact second degree strictly greater than k. ExactSecond(R,x,z) means z!=x, not R(x,z), and the existence of y with R(x,y) and R(y,z). All degrees, paths and the predecessor in the conclusion use this same R; the reverse relation is exactly its argument swap.")),
                     Paragraph(Text("The carrier can be empty, in which case there is no selected root. There is no graph-order cutoff, connectivity, transitivity, composition or forward second-degree premise. The conclusion gives a predecessor of the specified root, rather than an unconstrained vertex. It asserts a strict inequality, rather than only the Seymour inequality. This is the odd reverse capacity endpoint obstruction; it is not the full converse-invariance conjecture in Section 8 of Guo, Kang and Zwaneveld, and it makes no assertion about degree four.")),

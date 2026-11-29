@@ -12,8 +12,6 @@ Lean statement: `D5/S3/Combinatorics/Graph/SeymourSharpness/OddReverseCapacity.o
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Krystal Guo; Ross J. Kang; Gabrielle Zwaneveld (2026). *Seymour-tight orientations*. URL: <https://arxiv.org/abs/2603.29626v1>.
-
 *Commentary.*
 
 Let V be any finite type, R an asymmetric relation on V, and h a natural number at least one. Set k=2h+1. Suppose every vertex has first outdegree k and first indegree k. If a vertex v has reverse exact second degree h+1, then there exists s with R(s,v) and forward exact second degree strictly greater than k. ExactSecond(R,x,z) means z!=x, not R(x,z), and the existence of y with R(x,y) and R(y,z). All degrees, paths and the predecessor in the conclusion use this same R; the reverse relation is exactly its argument swap.
