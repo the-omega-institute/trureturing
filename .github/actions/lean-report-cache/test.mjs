@@ -133,6 +133,10 @@ test('only the protected report workflow can reserve, upload and finalize single
       default: throw Error('unexpected RPC');
     }
   });
+  process.env.INPUT_OPERATION = 'publish';
+  let tick = 0;
+  t.mock.method(performance, 'now', () => (tick += 31000));
+  const logged = t.mock.method(console, 'log', () => {});
   const output = await directory(t);
   const path = join(output, 'test.tar.gz');
   await writeFile(path, payload);
@@ -141,6 +145,11 @@ test('only the protected report workflow can reserve, upload and finalize single
   await put([{...row, id: hash('bad'), path: join(output, 'absent')}, {...row, id: existing}, row], receipt);
   assert.deepEqual(JSON.parse(await readFile(receipt)), [existing, id].sort());
   assert.deepEqual(uploads, [payload]);
+  const lines = logged.mock.calls.map(call => call.arguments[0]);
+  const updates = lines.filter(line => line.startsWith('Report Actions Cache upload progress '));
+  assert.equal(updates.length, 3);
+  const totals = JSON.parse(updates.at(-1).slice(updates.at(-1).indexOf('{')));
+  assert.deepEqual(totals, {requested: 3, saved: 1, existing: 1, unavailable: 1});
   assert.deepEqual(finalized, [{key: key(id), version, size_bytes: String(payload.length)}]);
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(put([row]), /protected report publisher/);

@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import ANY, Mock, patch
 
 import report_progress as progress
 import report_compiler_units as checkpoints
@@ -317,7 +317,7 @@ class ProgressTest(unittest.TestCase):
             self.assertEqual(progress.run_owner_lane(self.root, layout, self.compiler, layout["lanes"][0], (123, 2),
                                                      self.remote, compiler, counter, self.modules, self.targets),
                              "compiler failure")
-        restore.assert_called_once_with(self.root, self.mathlib, self.modules, self.targets, {"D5.A", "D5.B"}, "bridge")
+        restore.assert_called_once_with(self.root, self.mathlib, self.modules, self.targets, {"D5.A", "D5.B"}, "bridge", on_verified=ANY)
         extract.assert_not_called()
         self.assertEqual((counter.cached_modules, counter.published), (1, 0))
 
@@ -704,20 +704,89 @@ class ProgressTest(unittest.TestCase):
         header = "✖ [2/298] Building OmegaBuild.Commands\nerror: target is out-of-date and needs to be rebuilt\n"
         summary = "Some required targets logged failures:\n- OmegaBuild.Commands\nerror: build failed\n"
 
-        def run(command, *, cwd, **kwargs):
+        popen = progress.subprocess.Popen
+
+        def fixture(command, *, cwd, stdin, **kwargs):
             self.assertEqual(cwd, self.root)
             self.assertEqual(command[-1], "extract")
-            self.assertEqual(json.loads(kwargs["input"]), dict(reports=["D5.A"], inputs=["Reg.Claim"]))
-            kwargs["stdout"].write(output)
-            return progress.subprocess.CompletedProcess(command, 1)
+            self.assertEqual(json.load(stdin), dict(reports=["D5.A"], inputs=["Reg.Claim"]))
+            return popen([sys.executable, "-c", "import sys; print(sys.argv[1], end=''); sys.exit(1)", output],
+                         cwd=cwd, **kwargs)
 
         for output, error in [(header + summary, progress.PrebuiltMiss),
                               (header + "error: invalid provenance\n" + summary, progress.subprocess.CalledProcessError),
                               (header + summary.replace("OmegaBuild.Commands", "D5.A"), progress.subprocess.CalledProcessError),
                               ("build error\n", progress.subprocess.CalledProcessError)]:
-            with (self.subTest(output=output), patch.object(progress.subprocess, "run", side_effect=run),
-                  redirect_stdout(io.StringIO()), self.assertRaises(error)):
+            captured = io.StringIO()
+            with (self.subTest(output=output), patch.object(progress.subprocess, "Popen", side_effect=fixture),
+                  redirect_stdout(captured), self.assertRaises(error)):
                 progress.materialize(self.root, ["D5.A"], {"Reg.Claim"})
+            self.assertEqual(captured.getvalue(), output)
+
+    def test_inspector_stream_is_visible_before_exit_and_preserves_large_diagnostics(self):
+        marker = self.root / "observed"
+        class Captured(io.StringIO):
+            def write(self, text):
+                if "Inspector started" in text:
+                    marker.touch()
+                return super().write(text)
+
+        # The child can only finish successfully if the parent shows its first log while it still runs.
+        child = """import pathlib, time, sys
+print('Inspector started', flush=True)
+for _ in range(100):
+    if pathlib.Path('observed').is_file(): break
+    time.sleep(0.02)
+else: sys.exit(33)
+sys.stdout.write('x' * (2 * 1024**2 + 1))
+print('complete incident diagnostics')
+sys.exit(12)
+"""
+        captured = Captured()
+        with redirect_stdout(captured), self.assertRaises(progress.subprocess.CalledProcessError) as error:
+            progress.run_inspector(self.root, [sys.executable, "-c", child], "{}")
+        self.assertEqual(error.exception.returncode, 12)
+        self.assertEqual(captured.getvalue(), "Inspector started\n" + "x" * (2 * 1024**2 + 1)
+                         + "complete incident diagnostics\n")
+
+    def test_worker_observes_only_changed_zips_verified_cache_and_installed_modules(self):
+        names = ["D5.A", "D5.B"]
+        tracker = progress.ReportProgress(2, 2, unit="modules", owned=set(names))
+        tracker.assign("ready batch", names)
+        old, new = [self.root / progress.PROJECT_BUILD / report_paths(n)[0] for n in names]
+        old.parent.mkdir(parents=True)
+        old.touch()
+        active = progress.ACTIVE_PROGRESS.set(tracker)
+        self.addCleanup(progress.ACTIVE_PROGRESS.reset, active)
+        row = dict(version="test", asset="fixture.tgz", sha256="f" * 64)
+        installed = {names[0]: row["sha256"]}
+        def restore(*args):
+            tracker.emit("sampling a running download", force=True)
+            return {names[1]}
+        def inspect(*args):
+            new.write_bytes(b"new report")
+            tracker.emit("heartbeat", force=True)
+
+        log = io.StringIO()
+        with (redirect_stdout(log), patch.object(progress, "restore_artifacts", side_effect=restore),
+              patch.object(progress, "run_inspector", side_effect=inspect)):
+            tracker.observe("restored", {names[0]})
+            progress.install_compilers(self.root, self.modules, self.targets, None, dict.fromkeys(names, row),
+                                       set(names), installed)
+            tracker.emit("after verification", force=True)
+            progress.materialize(self.root, names, set(names))
+            tracker.observe("cache", {names[1], "D5.OtherLane"})
+            tracker.observe("cache", {names[1]})
+            tracker.waiting(set(names), {n: {"Reg.Claim"} for n in names}, {}, {}, set())
+            tracker.emit("final", final=True)
+        output = log.getvalue()
+        self.assertIn("batch ready batch (2 reports including D5.A, D5.B)", output)
+        self.assertIn("installed 1/2 required modules, reading fixture.tgz for D5.B", output)
+        self.assertIn("installed 2/2 required modules", output)
+        self.assertIn("D5.A needs 1 missing inputs including Reg.Claim", output)
+        self.assertIn("ZIPs written in active batch 1/2 (awaiting Inspector exit)", output)
+        self.assertIn("restored module cache hits 1 | Inspector-generated ZIPs 1 | upload-confirmed modules 1", output)
+        self.assertEqual(tracker.observed["generated"], {names[1]})
 
     def test_isolated_repeated_no_build_miss_leaves_its_sibling_ready(self):
         tracker = progress.ReportProgress(0, 2)

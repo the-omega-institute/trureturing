@@ -276,7 +276,7 @@ def local_report_present(destination, name):
             and all((destination / path).is_file() and not (destination / path).is_symlink() for path in paths))
 
 
-def restore_actions(root, mathlib, modules, targets, wanted, bridge):
+def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verified=None):
     hits = set()
     with tempfile.TemporaryDirectory() as temporary:
         directory = Path(temporary)
@@ -298,8 +298,11 @@ def restore_actions(root, mathlib, modules, targets, wanted, bridge):
                 name = keys[key]
                 fingerprint = shard_fingerprint(mathlib, targets, [name], kind="report")
                 row = dict(members=[name], artifact_kind="report", sha256=entry["sha256"], bytes=entry["bytes"])
-                hits.update(install_report_archive(root, directory / (key + ".tar.gz"), row, [name], modules,
-                                                   root / PROJECT_BUILD, fingerprint))
+                installed = install_report_archive(root, directory / (key + ".tar.gz"), row, [name], modules,
+                                                   root / PROJECT_BUILD, fingerprint)
+                hits.update(installed)
+                if on_verified:
+                    on_verified(installed)
             except READ_ERRORS as error:
                 warn(f"Actions Cache input {key}", error)
     return hits

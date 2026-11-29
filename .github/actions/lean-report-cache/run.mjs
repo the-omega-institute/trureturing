@@ -93,6 +93,17 @@ function measure(expected) {
   });
 }
 
+function publisherCacheProgress(operation, totals) {
+  let last = performance.now();
+  return () => {
+    if (!['publish', 'finalize-lane'].includes(process.env.INPUT_OPERATION)) return;
+    const now = performance.now();
+    if (now - last < 30000) return;
+    last = now;
+    console.log('Report Actions Cache ' + operation + ' progress ' + JSON.stringify(totals()));
+  };
+}
+
 export async function get(ids, directory) {
   const wanted = new Set(ids);
   if (ids.some(id => typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id))) throw Error('Invalid report input key');
@@ -105,7 +116,8 @@ export async function get(ids, directory) {
     await writeFile(file, JSON.stringify(hits));
     await rename(file, join(directory, 'hits.json'));
   };
-  let unavailable = 0;
+  let unavailable = 0, downloaded = 0;
+  const progress = publisherCacheProgress('download', () => ({requested: wanted.size, downloaded, unavailable}));
   try {
     await checkpoint();
     const batchedInventory = wanted.size > 128;
@@ -143,9 +155,11 @@ export async function get(ids, directory) {
           await pipeline(response.body, measure(identity), createWriteStream(staged, {flags: 'wx'}));
           await rename(staged, join(directory, id + '.tar.gz'));
           hits[id] = identity;
+          downloaded++;
         } catch { unavailable++; }
       });
       await checkpoint();
+      progress();
     }
   } finally {
     await rm(temp, {recursive: true, force: true});
@@ -157,6 +171,7 @@ export async function put(rows, receipt) {
   requirePublisher(process.env);
   let saved = 0, existing = 0, unavailable = 0;
   const failures = {};
+  const progress = publisherCacheProgress('upload', () => ({requested: rows.length, saved, existing, unavailable}));
   const confirmed = new Set();
   await mapEntries(rows, async row => {
     const {id, sha256, bytes, source, path} = row;
@@ -189,7 +204,7 @@ export async function put(rows, receipt) {
       unavailable++;
       const status = /HTTP \d{3}/.exec(error.message)?.[0] ?? error.name;
       failures[status] = (failures[status] ?? 0) + 1;
-    }
+    } finally { progress(); }
   });
   if (receipt) {
     const temporary = receipt + '.pending';
