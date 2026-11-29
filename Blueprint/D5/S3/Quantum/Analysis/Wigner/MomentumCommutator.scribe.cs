@@ -6,7 +6,7 @@ internal sealed class MomentumCommutatorDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Quantum/Analysis/Wigner/MomentumCommutator.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/QuantumStates/arnhem2026wignerqcs");
+        LibraryNoteRef.Create("D5/L/ContinuousObservables/arnhem2026wignerqcs");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The weak one-mode momentum commutator for Schwartz position kernels.",

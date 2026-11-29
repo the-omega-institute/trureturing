@@ -6,7 +6,7 @@ internal sealed class OscillatorEnergyDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Quantum/Analysis/Wigner/OscillatorEnergy.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/QuantumStates/arnhem2026wignerqcs");
+        LibraryNoteRef.Create("D5/L/ContinuousObservables/arnhem2026wignerqcs");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Finite photon expectation for one-mode Schwartz position kernels.",

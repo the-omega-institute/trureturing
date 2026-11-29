@@ -6,7 +6,7 @@ internal sealed class PacketMassDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Quantum/Analysis/Wigner/PacketMass.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/QuantumStates/arnhem2026wignerqcs");
+        LibraryNoteRef.Create("D5/L/ContinuousObservables/arnhem2026wignerqcs");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Interference between ternary-separated Gaussian packets gives unbounded Wigner mass.",

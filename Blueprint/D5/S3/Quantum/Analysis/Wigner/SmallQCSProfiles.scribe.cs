@@ -6,7 +6,7 @@ internal sealed class SmallQCSProfilesDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Quantum/Analysis/Wigner/SmallQCSProfiles.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/QuantumStates/arnhem2026wignerqcs");
+        LibraryNoteRef.Create("D5/L/ContinuousObservables/arnhem2026wignerqcs");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact phase-space mass and vanishing gradient ratio for Gaussian and packet mixtures.",

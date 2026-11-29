@@ -6,7 +6,7 @@ internal sealed class MixedQCSRatioDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Quantum/Analysis/Wigner/MixedQCSRatio.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/QuantumStates/arnhem2026wignerqcs");
+        LibraryNoteRef.Create("D5/L/ContinuousObservables/arnhem2026wignerqcs");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact commutator and purity normalization for the mixed Wigner profiles.",

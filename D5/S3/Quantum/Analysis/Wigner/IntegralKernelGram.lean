@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Analysis/IntegralKernelGram
+/- GID: D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram
    generality: G
-   mirror-B: D5/B/S3/Quantum/Analysis/IntegralKernelGram
+   mirror-B: D5/B/S3/Quantum/Analysis/Wigner/IntegralKernelGram
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none

@@ -6,7 +6,7 @@
    utility: none
    digest: Centered thermal Wigner profiles and positive trace-one kernel realization. -/
 
-import D5.S3.Quantum.Analysis.IntegralKernelGram
+import D5.S3.Quantum.Analysis.Wigner.IntegralKernelGram
 import D5.S3.Quantum.Analysis.Wigner.GaussianPackets
 import D5.S3.Observer.HilbertGeometry.HilbertPathFundamentalTheorem
 import Mathlib.MeasureTheory.Integral.Gamma

@@ -1,12 +1,12 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Analysis;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Analysis.Wigner;
 
 internal sealed class IntegralKernelGramDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Quantum/Analysis/IntegralKernelGram.";
+    private const string Prefix = "D5/S3/Quantum/Analysis/Wigner/IntegralKernelGram.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/QuantumStates/arnhem2026wignerqcs");
+        LibraryNoteRef.Create("D5/L/ContinuousObservables/arnhem2026wignerqcs");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact Hilbert–Schmidt norms and Gram products of complex integral kernels.",

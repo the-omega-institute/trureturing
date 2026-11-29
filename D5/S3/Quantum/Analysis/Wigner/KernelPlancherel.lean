@@ -6,7 +6,7 @@
    utility: none
    digest: Partial Plancherel for Wigner transforms in the mass-one quadratures. -/
 
-import D5.S3.Quantum.Analysis.IntegralKernelGram
+import D5.S3.Quantum.Analysis.Wigner.IntegralKernelGram
 import D5.S3.Quantum.Analysis.Wigner.PacketMass
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.MeasureTheory.Group.Prod
