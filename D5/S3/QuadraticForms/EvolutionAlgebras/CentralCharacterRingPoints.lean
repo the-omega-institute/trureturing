@@ -7,7 +7,9 @@
    digest: The central-character construction realizes the finite group over point rings. -/
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.CentralCharacterRealization
+import D5.S3.QuadraticForms.EvolutionAlgebras.ConstantSchemeNecessity
 import D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedConstantPoints
+import Mathlib.LinearAlgebra.Multilinear.Basis
 import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 /-!
@@ -115,5 +117,96 @@ theorem pointsMulEquiv_natural {T : Type*} [CommRing T] (f : S →+* T) (φ : K 
   let : C.Normal := Subgroup.normal_of_le_center hC
   let : Fintype (Vertices C) := Fintype.ofFinite _
   exact assemble_map f φ (action C χ hC) (show 0 < m by omega) q x i
+
+section Universality
+
+open ConstantSchemeNecessity (HasConstantPoints extendProduct constant_points_necessary)
+open WeightedPairedDigraphEvolutionAlgebra (actionLinear actionAut_injective)
+open WeightedPairedDigraphRingPoints (product_map actionLinear_map)
+
+private theorem map_basisVector {R : Type*} [CommRing R] (φ : K →+* R)
+    {ι : Type*} [DecidableEq ι] (j : ι) :
+    (φ ∘ (Pi.single j 1 : ι → K)) = (Pi.single j 1 : ι → R) := by
+  funext i
+  by_cases h : i = j <;> simp [Function.comp_apply, h]
+
+variable {n : ℕ}
+
+private theorem extendProduct_eq_pointProduct
+    (χ : C ≃* rootsOfUnity (n + 1 - 1) K)
+    {R : Type*} [CommRing R] [Algebra K R]
+    [Fintype (Vertices C ⊕ Vertices C)] [DecidableEq (Vertices C ⊕ Vertices C)] :
+    extendProduct (CentralCharacterRealization.product C hC χ) R =
+      pointProduct C hC χ (algebraMap K R) := by
+  let : C.Normal := Subgroup.normal_of_le_center hC
+  let : Fintype (Vertices C) := Fintype.ofFinite _
+  apply Module.Basis.ext_multilinear (fun _ => Pi.basisFun R (Vertices C ⊕ Vertices C))
+  intro t
+  simp only [Pi.basisFun_apply]
+  have hcoeff : extendProduct (CentralCharacterRealization.product C hC χ) R
+      (fun k => Pi.single (t k) 1) =
+      fun i => algebraMap K R (CentralCharacterRealization.product C hC χ
+        (fun k => Pi.single (t k) 1) i) := by
+    simp only [extendProduct, sum_apply, MultilinearMap.compLinearMap_apply,
+      LinearMap.proj_apply, MultilinearMap.mkPiRing_apply]
+    rw [Finset.sum_eq_single t]
+    · simp
+    · intro s _ hst
+      obtain ⟨k, hk⟩ := Function.ne_iff.mp hst
+      rw [Finset.prod_eq_zero (Finset.mem_univ k) (Pi.single_eq_of_ne hk 1), zero_smul]
+    · simp
+  rw [hcoeff]
+  funext i
+  have ht : (fun k i => algebraMap K R ((Pi.single (t k) 1 : _ → K) i)) =
+      (fun k => (Pi.single (t k) 1 : _ → R)) :=
+    funext fun k => map_basisVector (algebraMap K R) (t k)
+  simpa only [CentralCharacterRealization.product, pointProduct, ht] using
+    product_map (w := weights C χ) (algebraMap K R) (fun k => Pi.single (t k) 1) i
+
+universe u v
+
+/-- In arity `n + 1`, a nonzero finite coordinate product realizes the finite
+constant group exactly when the field has a primitive `n`th root and the
+group has a central cyclic subgroup of order `n`. -/
+theorem constant_points_iff {K : Type u} [Field K] {H : Type v} [Group H] [Fintype H]
+    {n : ℕ} (hn : n ≠ 0) :
+    (∃ (ι : Type v) (_ : Fintype ι) (_ : DecidableEq ι) (_ : Nonempty ι)
+      (μ : MultilinearMap K (fun _ : Fin (n + 1) => ι → K) (ι → K))
+      (ρ : H →* Aut μ), Function.Injective ρ ∧ HasConstantPoints μ ρ) ↔
+    (∃ ζ : K, IsPrimitiveRoot ζ n ∧
+      ∃ C : Subgroup H, C ≤ Subgroup.center H ∧ IsCyclic C ∧ Nat.card C = n) := by
+  classical
+  constructor
+  · rintro ⟨ι, instFinite, instDecidable, instNonempty, μ, ρ, hfaithful, hconst⟩
+    exact (constant_points_necessary hn ρ hfaithful hconst).2.2
+  · rintro ⟨ζ, hζ, C, hC, hcyclic, hcard⟩
+    let : NeZero n := ⟨hn⟩
+    let : IsCyclic C := hcyclic
+    let : C.Normal := Subgroup.normal_of_le_center hC
+    let : Fintype (Vertices C) := Fintype.ofFinite _
+    let χ₀ : C ≃* rootsOfUnity n K :=
+      mulEquivOfCyclicCardEq (hcard.trans hζ.card_rootsOfUnity.symm)
+    let χ : C ≃* rootsOfUnity (n + 1 - 1) K :=
+      χ₀
+    have hm : 2 ≤ n + 1 := by omega
+    have hm₀ : 0 < n + 1 := Nat.succ_pos n
+    let G := action C χ hC
+    let μ := CentralCharacterRealization.product C hC χ
+    let ρ : H →* Aut μ := G.actionHom hm₀
+    refine ⟨Vertices C ⊕ Vertices C, inferInstance, inferInstance,
+      ⟨.inl (.core 1)⟩, μ, ρ, (actionAut_injective hm₀).comp (faithful C χ hC), ?_⟩
+    intro R _ _
+    let φ := algebraMap K R
+    let e := pointsMulEquiv C hC χ φ hm hζ
+    have hμ : extendProduct μ R = pointProduct C hC χ φ :=
+      extendProduct_eq_pointProduct C hC χ
+    rw [hμ]
+    refine ⟨e.toEquiv, fun q i j => ?_⟩
+    change (WeightedPairedConstantPoints.assemble φ G hm₀ q.val q.property).val
+      (Pi.single j 1) i = ∑ g, q.val g * φ (actionLinear (G.parameters g) (Pi.single j 1) i)
+    rw [WeightedPairedConstantPoints.assemble_apply]
+    simp only [actionLinear_map, map_basisVector]
+
+end Universality
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.CentralCharacterRingPoints
