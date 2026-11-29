@@ -9,6 +9,8 @@
 import OmegaBuild.Commands
 import D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance
 
+/-! Finite fractional-reciprocal synthesis is injective by recovery on reciprocal integer cells. -/
+
 compile_only_with_mathlib
 
 set_option autoImplicit false
@@ -63,8 +65,9 @@ private theorem cell_identity (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     have he : 1 / (((i.val + 1 : ℕ) : ℝ) * x) =
         (1 / x) / ((i.val + 1 : ℕ) : ℝ) := by
       simp only [div_div, mul_comm]
-    rw [he, Int.floor_div_natCast, hfloor, ← Int.natCast_ediv]
-    simp
+    rw [he, Int.floor_div_natCast, hfloor]
+    simpa only [Int.cast_natCast] using
+      congrArg (fun z : ℤ => (z : ℝ)) (Int.natCast_ediv m (i.val + 1)).symm
   unfold slope floorMoment
   rw [Finset.sum_div, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
@@ -105,7 +108,10 @@ private theorem zero_cell_relation (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     nlinarith
   refine ⟨x, hx0, ?_⟩
   have hc := cell_identity N c m hmx hmx'
-  rw [hz] at hc
+  have hzero : (∑ i : Fin N, c i *
+      ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * x)) : ℝ) : ℂ)) = 0 := by
+    simpa using hz
+  rw [hzero] at hc
   exact sub_eq_zero.mp hc.symm
 
 private theorem coefficients_zero (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
