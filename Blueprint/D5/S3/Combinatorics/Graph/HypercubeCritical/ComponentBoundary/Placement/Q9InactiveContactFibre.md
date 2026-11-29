@@ -226,6 +226,8 @@ At a pure pattern the absent chosen colour can enter an opposite-parity vertex o
 
 Translate the pure interior to zero and permute the four transverse coordinates. The two extra pure patterns have seven orbit representatives outside the closed star of zero. Combining the coupled bank counts with the two exposure thresholds and thirty-three chosen points leaves four shapes and ten labelled count profiles. These profiles describe the surviving cardinality constraints before the free-coordinate cubic equations are imposed.
 
+For the extra pair 12 and 134, the odd-neighbour equations reduce two opposite banks to a full star centre toggled by a transverse correction. A selected centre would have five free neighbours. Once it is removed, any other corrected point in the repeated neighbouring bank would have two free neighbours and three transverse neighbours. The two resulting intersection bounds contradict each of the four count profiles for this pair.
+
 **Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
