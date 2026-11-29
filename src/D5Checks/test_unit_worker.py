@@ -77,6 +77,27 @@ class WorkerTests(unittest.TestCase):
             [*budget, "lake", "-f", "strict", "query", "Native:shared"],
             [*budget, "lake", "-f", "strict", "query", "+Native:lean", "+Native:olean"]])
 
+    def test_only_opted_in_product_batches_get_two_lake_threads(self):
+        for backend, count, opt_in, expected in [
+            ("product", 2, True, "2"), ("product", 1, True, "1"), ("product", 2, False, "1"),
+            ("strict", 2, True, "1"), ("reference", 2, True, "1"), ("hosted", 2, True, "1"),
+        ]:
+            with self.subTest(backend=backend, count=count, opt_in=opt_in), \
+                 patch.object(worker, "unit_layout", return_value=(["lake"], {"": self.directory})), \
+                 patch.object(worker.subprocess, "check_output", side_effect=["native.so", "wrong"]) as query:
+                environment = {"LEAN_NUM_THREADS": "1"}
+                if opt_in:
+                    environment["OMEGA_PRODUCT_LAKE_THREADS"] = "2"
+                compilers = [worker.Compiler(dict(module=name, backend=backend, source=name + ".lean",
+                                                  facet="shared" if name == "A" else "olean"))
+                             for name in ("A", "B")[:count]]
+                with self.assertRaisesRegex(ValueError, "different source or artifact"):
+                    worker.Compiler.build(compilers, self.directory, environment)
+                native, modules = query.call_args_list
+                self.assertEqual(native.kwargs["env"]["LEAN_NUM_THREADS"], "1")
+                self.assertEqual(modules.kwargs["env"]["LEAN_NUM_THREADS"], expected)
+                self.assertEqual(environment["LEAN_NUM_THREADS"], "1")
+
     def test_ci_worker_charges_producers_and_leaves_transport_outside_the_allowance(self):
         root = self.directory
         (root / ".lake").mkdir()

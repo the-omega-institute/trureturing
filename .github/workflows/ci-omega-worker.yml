@@ -132,6 +132,8 @@ jobs:
         env:
           CI: 'true'
           LEAN_NUM_THREADS: '1'
+          # Run two independent product compilers; each Lean process uses its pinned -j1.
+          OMEGA_PRODUCT_LAKE_THREADS: '2'
         with:
           operation: omega-unit-worker
       - name: Bind the result to the current run and assignment
