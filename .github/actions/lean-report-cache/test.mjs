@@ -105,6 +105,7 @@ test('large selection shares paginated protected inventory and requests only act
 
 test('only the protected report workflow can reserve, upload and finalize singleton bytes', async t => {
   const id = hash('id');
+  const existing = hash('existing');
   const finalized = [];
   const uploads = [];
   environment(t, async (url, options) => {
@@ -120,7 +121,8 @@ test('only the protected report workflow can reserve, upload and finalize single
     assert.equal(request.version, version);
     assert.equal(options.headers.Authorization, 'Bearer test-runtime');
     switch (rpcMethod(url)) {
-      case 'GetCacheEntryDownloadURL': return json({ok: false});
+      case 'GetCacheEntryDownloadURL':
+        return request.key === key(existing) ? json({ok: true, matched_key: key(existing)}) : json({ok: false});
       case 'CreateCacheEntry': return json({ok: true, signed_upload_url: 'https://blob.test/upload'});
       case 'FinalizeCacheEntryUpload':
         finalized.push(request);
@@ -132,7 +134,9 @@ test('only the protected report workflow can reserve, upload and finalize single
   const path = join(output, 'test.tar.gz');
   await writeFile(path, payload);
   const row = {id, sha256: hash(payload), source, bytes: payload.length, path};
-  await put([{...row, id: hash('bad'), path: join(output, 'absent')}, row]);
+  const receipt = join(output, 'confirmed.json');
+  await put([{...row, id: hash('bad'), path: join(output, 'absent')}, {...row, id: existing}, row], receipt);
+  assert.deepEqual(JSON.parse(await readFile(receipt)), [existing, id].sort());
   assert.deepEqual(uploads, [payload]);
   assert.deepEqual(finalized, [{key: key(id), version, size_bytes: String(payload.length)}]);
   process.env.GITHUB_REF = 'refs/pull/1/merge';

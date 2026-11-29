@@ -2,9 +2,11 @@
 
 import argparse
 import os
+from pathlib import Path
+import tempfile
 
 import report_progress as progress
-from restore_report_progress import matching_groups, verified_reports
+from restore_report_progress import matching_groups, restore_owner_reports, verified_reports
 
 
 def backfill(root, source):
@@ -16,15 +18,22 @@ def backfill(root, source):
     if not os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
         raise ValueError("report cache backfill requires the Actions Cache transport")
     layout = remote.publication_layout(version, progress.LAYOUT)
-    if layout is None:
+    owners = remote.publication_layout(version, progress.OWNER_LAYOUT)
+    if layout is None and owners is None:
         return 0
     mathlib, _ = progress.publication_mathlib(root)
     modules, targets = progress.checkout_targets(root, kind="report")
     wanted = {name for name, row in targets.items() if "report_inputs" in row}
-    shards, selections = matching_groups(layout, source, mathlib, wanted, targets)
+    shards, selections = matching_groups(layout, source, mathlib, wanted, targets) if layout else ({}, {})
     plan = dict(kind="report", version=version, mathlib=mathlib, shards=shards, source_only=True)
     with progress.report_cache_batch(plan, targets) as cache:
-        verified = verified_reports(root, remote, plan, modules, selections, verified_shard=cache)
+        verified = set()
+        if owners:
+            with tempfile.TemporaryDirectory() as directory:
+                restore_owner_reports(root, remote, version, owners, source, mathlib, modules, targets, wanted,
+                                      verified, destination=Path(directory), verified_shard=cache)
+        if selections:
+            verified.update(verified_reports(root, remote, plan, modules, selections, verified_shard=cache))
     return len(verified)
 
 
