@@ -46,11 +46,11 @@ Lean statement: `D5/S3/Arith/Miller/WordPower.run_add`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Miller/WordPower.run_add` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Jan Dreier and Claude Fable 5 (2026). *The Word RAM*. URL: <https://github.com/lax-archive/lax-submissions/tree/92ae2d6275d09b856c02d6f851755590fdcb30ed/word-ram>.
 
 *Commentary.*
 
-Running a plus b transitions is running a transitions and then, if that segment succeeds, running b more transitions from the resulting state. This identity also retains early termination as none.
+Running a plus b transitions is running a transitions and then, if that segment succeeds, running b more transitions from the resulting state. This identity also retains early termination as none. It adapts the run_add theorem in Lax13Proofs/Machine.lean.
 
 **Theorem 1.5 (Exact execution and preservation).**
 
