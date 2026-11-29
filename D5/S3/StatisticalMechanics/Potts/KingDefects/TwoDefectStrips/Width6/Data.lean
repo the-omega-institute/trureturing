@@ -20,6 +20,7 @@ W: proof_shape=bind-only; consumers=Forward.structural_certificate,HardinA229753
 classList: proof_shape=bind-only; consumers=TwoDefectStrips.Width6.Counts.Check0.counts
 properSuccessors: proof_shape=bind-only; consumers=T,classList,successors
 successors: proof_shape=bind-only; consumers=TwoDefectStrips.Width6.Chunks0.Source1.own_rows
+horizontal_eq_sum_adjacent: proof_shape=content; consumers=Width6.Certificate.canonical_successors,Width6.Pins.Initial0.horizontal_eq,Width6.Pins.Terminal.certificate
 budgetSuccessors: proof_shape=definition; consumers=budgetSuccessors_eq,Width6.Chunks0.Source0.successor_rows
 budgetSuccessors_eq: proof_shape=content; consumers=Width6.Chunks0.Source0.successor_rows and all subsequent source checks
 -/
@@ -275,6 +276,20 @@ private theorem horizontal_sum (r : Row) :
   intro i _ j _ h
   exact Fin.castSucc_injective _ (congrArg Prod.fst h)
 
+
+/-- Horizontal defects are the sum of the five adjacent-color equality indicators. -/
+theorem horizontal_eq_sum_adjacent (r : Row) :
+    bondDefects horizontal r r =
+      (if r 0 = r 1 then 1 else 0) + (if r 1 = r 2 then 1 else 0) +
+      (if r 2 = r 3 then 1 else 0) + (if r 3 = r 4 then 1 else 0) +
+      (if r 4 = r 5 then 1 else 0) := by
+  rw [horizontal_sum, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ,
+    Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_zero]
+  change (if r 0 = r 1 then 1 else 0) +
+    ((if r 1 = r 2 then 1 else 0) + ((if r 2 = r 3 then 1 else 0) +
+      ((if r 3 = r 4 then 1 else 0) + ((if r 4 = r 5 then 1 else 0) + 0)))) = _
+  simp only [Nat.add_zero]
+  ac_rfl
 
 private def columnWeight (p : Row) (j : Fin 6) (c : Fin 4) : ℕ :=
   (between.filter fun e => e.2 = j ∧ p e.1 = c).card
