@@ -2190,6 +2190,485 @@ theorem mixed_mode_four_primary_coordinate (hn : s.Nondegenerate)
 #print axioms descendant_zero_mode_pair
 #print axioms mixed_mode_four_primary_coordinate
 
+section MixedChannels
+
+open C48VacuumWard (descendant)
+
+local notation "L" => fun (n : ℤ) => μ (n + 1) ω
+
+/-- The zero-mode pairing of a negative-mode word, normalized by the pairing
+of its seed. The weight increases by the sum of the remaining indices. -/
+def descendantPairFactor (h : ℤ) : List ℤ → ℂ
+  | [] => 1
+  | k :: ks => (-epsilon (1 - k) * ((h + ks.sum : ℤ) + 3 * ((k : ℂ) - 1))) *
+      descendantPairFactor h ks
+
+theorem descendant_word_zero_mode_pair {u x y : V} (h : ℤ) (ks : List ℤ)
+    (valid : ∀ k ∈ ks, 0 < k)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (j : ℤ) (v w : V), form (μ (1 - j) ω v) w = form v (L j w))
+    (weightX : L 0 x = (3 : ℂ) • x)
+    (highestX : ∀ j > (0 : ℤ), L j x = 0)
+    (highestY : ∀ j > (0 : ℤ), L j y = 0) :
+    form (μ (h + ks.sum - 1) (descendant F ω u ks) x) y =
+      descendantPairFactor h ks * form (μ (h - 1) u x) y := by
+  induction ks with
+  | nil => simp [descendant, descendantPairFactor]
+  | cons k ks ih =>
+    rw [List.sum_cons, descendant, show h + (k + ks.sum) - 1 = h + ks.sum + k - 1 by omega,
+      descendant_zero_mode_pair _ _ (valid k (by simp)) translate virAdj weightX highestX highestY,
+      ih (fun j hj => valid j (List.mem_cons_of_mem _ hj)), descendantPairFactor]
+    ring
+
+/-- The mixed iterate has its Ward coefficient at every positive mode, with
+`j` indexing the weight of the iterate. -/
+theorem mixed_iterate_ward {a r : V} (j n : ℤ) (hn : 0 < n)
+    (translate : F.translation = μ 0 ω) (weightA : L 0 a = (3 : ℂ) • a)
+    (highestA : ∀ m > (0 : ℤ), L m a = 0) (highestR : ∀ m > (0 : ℤ), L m r = 0) :
+    L n (μ (7 - j) a r) = ((2 * n + j - 5 : ℤ) : ℂ) • μ (7 - (j - n)) a r := by
+  have step := primary_commutator (translation_mode_of_conformal translate)
+    (show μ 0 ω a = F.translation a by rw [translate]) (h := 3) weightA highestA n (7 - j) r
+  rw [highestR n hn, map_zero, sub_zero,
+    show (n + 1) * (3 - 1) - (7 - j) = 2 * n + j - 5 by omega,
+    show n + (7 - j) = 7 - (j - n) by omega] at step
+  exact step
+
+private theorem mixed_iterate_weight {a r : V} (j : ℤ)
+    (translate : F.translation = μ 0 ω) (weightA : L 0 a = (3 : ℂ) • a)
+    (highestA : ∀ m > (0 : ℤ), L m a = 0) (weightR : L 0 r = (5 : ℂ) • r) :
+    L 0 (μ (7 - j) a r) = (j : ℂ) • μ (7 - j) a r := by
+  have step := primary_commutator (translation_mode_of_conformal translate)
+    (show μ 0 ω a = F.translation a by rw [translate]) (h := 3) weightA highestA 0 (7 - j) r
+  change μ 1 ω r = _ at weightR
+  simp only [zero_add, weightR, map_smul, sub_eq_iff_eq_add,
+    show (1 : ℤ) * (3 - 1) - (7 - j) = j - 5 by omega] at step
+  change μ 1 ω (μ (7 - j) a r) = _
+  rw [step]
+  push_cast
+  module
+
+private theorem highest_of_one_two {u : V} (vir : VirasoroRelations F ω)
+    (one : L 1 u = 0) (two : L 2 u = 0) : ∀ n > (0 : ℤ), L n u = 0 := by
+  have step (n : ℕ) : L ((n : ℤ) + 2) u = 0 := by
+    induction n with
+    | zero => simpa using two
+    | succ n ih =>
+      have h := vir 1 ((n : ℤ) + 2) u
+      rw [one, ih, map_zero, map_zero, zero_add, central, ite_eq_right (by omega),
+        Int.cast_zero, zero_smul, add_zero] at h
+      have scalar : ((1 - ((n : ℤ) + 2) : ℤ) : ℂ) ≠ 0 := by
+        exact_mod_cast (show (1 - ((n : ℤ) + 2) : ℤ) ≠ 0 by omega)
+      have hz := (smul_eq_zero.mp h.symm).resolve_left scalar
+      rwa [show (1 + ((n : ℤ) + 2) + 1 : ℤ) = (n.succ : ℤ) + 2 + 1 by omega] at hz
+  intro n hn
+  by_cases h : n = 1
+  · simpa [h] using one
+  · have hn' : (((n - 2).toNat : ℕ) : ℤ) + 2 = n := by omega
+    simpa only [hn'] using step (n - 2).toNat
+
+/-- Commute a mode through a negative-mode word on a primary of weight `h`.
+The three terms are the passed mode, the bracket, and the central term. -/
+private def primaryWordAction (h m : ℤ) (ks : List ℤ) : List (ℤ × List ℤ) :=
+  if m < 0 then [(1, -m :: ks)] else
+    match ks with
+    | [] => if m = 0 then [(h, [])] else []
+    | k :: tail =>
+      (primaryWordAction h m tail).map (fun (c, w) => (c, k :: w)) ++
+      (primaryWordAction h (m - k) tail).map (fun (c, w) => ((m + k) * c, w)) ++
+      [(central m (-k), tail)]
+
+private theorem primaryWordAction_sound {u : V} {h : ℤ} (vir : VirasoroRelations F ω)
+    (weight : L 0 u = (h : ℂ) • u) (highest : ∀ n > (0 : ℤ), L n u = 0)
+    (m : ℤ) (ks : List ℤ) :
+    L m (descendant F ω u ks) =
+      ((primaryWordAction h m ks).map fun (c, w) => (c : ℂ) • descendant F ω u w).sum := by
+  induction ks generalizing m with
+  | nil =>
+    rw [primaryWordAction]
+    split
+    · simp [descendant, show 1 - -m = m + 1 by omega]
+    · split
+      · rename_i _ hm
+        subst m
+        simpa [descendant] using weight
+      · rename_i hn hz
+        simpa [descendant] using highest m (by omega)
+  | cons k ks ih =>
+    rw [primaryWordAction]
+    split
+    · simp [descendant, show 1 - -m = m + 1 by omega]
+    · have step := vir m (-k) (descendant F ω u ks)
+      simp only [show -k + 1 = 1 - k by omega, ← descendant.eq_2,
+        show m + -k + 1 = m - k + 1 by omega, sub_neg_eq_add] at step
+      rw [step, ih m, ih (m - k)]
+      simp only [List.map_append, List.map_map, List.sum_append, map_list_sum, List.map_cons,
+        List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+      congr 2
+      · congr 1
+        apply List.map_congr_left
+        rintro ⟨c, w⟩ -
+        change μ (1 - k) ω ((c : ℂ) • descendant F ω u w) =
+          (c : ℂ) • μ (1 - k) ω (descendant F ω u w)
+        exact map_smul _ _ _
+      · rw [List.smul_sum]
+        congr 1
+        simp only [List.map_map]
+        apply List.map_congr_left
+        rintro ⟨c, w⟩ -
+        change ((m + k : ℤ) : ℂ) • ((c : ℂ) • descendant F ω u w) =
+          (((m + k) * c : ℤ) : ℂ) • descendant F ω u w
+        rw [smul_smul, Int.cast_mul, Int.cast_add]
+
+/-- Each row lists ordered Virasoro words and exact rational coefficients.
+The first index is the seed weight and the second is the output weight. -/
+private def mixedChannelWords (h j : ℤ) : List (ℚ × List ℤ) :=
+  if h = j then [(1, [])] else
+    match h, j with
+    | 3, 4 => [(1/6, [1])]
+    | 3, 5 => [(1/9, [2])]
+    | 3, 6 => [(7/120, [3]), (1/60, [2, 1]), (-1/480, [1, 1, 1])]
+    | 3, 7 => [(8021/251340, [4]), (13981/1508040, [3, 1]), (76/12567, [2, 2]),
+        (-361/754020, [2, 1, 1]), (-3467/18096480, [1, 1, 1, 1])]
+    | 4, 5 => [(1/4, [1])]
+    | 4, 6 => [(1/9, [2]), (5/216, [1, 1])]
+    | 4, 7 => [(203/3537, [3]), (95/3537, [2, 1]), (17/42444, [1, 1, 1])]
+    | 5, 6 => [(3/10, [1])]
+    | 5, 7 => [(48/439, [2]), (87/2195, [1, 1])]
+    | 6, 7 => [(1/3, [1])]
+    | _, _ => []
+
+/-- The weight-`j` descendant in the mixed channel seeded at weight `h`. -/
+def mixedChannel (F : StateFieldVertexAlgebra V) (ω : V) (h j : ℤ) (u : V) : V :=
+  ((mixedChannelWords h j).map fun (c, w) => (c : ℂ) • descendant F ω u w).sum
+
+private theorem mixedChannel_self (h : ℤ) (u : V) : mixedChannel F ω h h u = u := by
+  simp [mixedChannel, mixedChannelWords, descendant]
+
+private theorem descendant_one_two (vir : VirasoroRelations F ω) (u : V) :
+    descendant F ω u [1, 2] = descendant F ω u [2, 1] + descendant F ω u [3] := by
+  simpa [descendant, central] using vir (-1) (-2) u
+
+set_option maxHeartbeats 1600000 in
+-- The finite check expands every word in the ten nontrivial channel rows.
+private theorem mixedChannel_ward {u : V} {h j : ℤ} (vir : VirasoroRelations F ω)
+    (weight : L 0 u = (h : ℂ) • u) (highest : ∀ n > (0 : ℤ), L n u = 0)
+    (hh : 3 ≤ h) (hj : h < j) (upper : j ≤ 7) (n : ℤ) (hn : n = 1 ∨ n = 2) :
+    L n (mixedChannel F ω h j u) =
+      ((2 * n + j - 5 : ℤ) : ℂ) • mixedChannel F ω h (j - n) u := by
+  simp only [mixedChannel, map_list_sum, List.map_map]
+  have action : ((L n) ∘ (fun p : ℚ × List ℤ => (p.1 : ℂ) • descendant F ω u p.2)) =
+      (fun (c, w) => (c : ℂ) •
+        ((primaryWordAction h n w).map fun (d, z) => (d : ℂ) • descendant F ω u z).sum) := by
+    funext p
+    obtain ⟨c, w⟩ := p
+    change L n ((c : ℂ) • descendant F ω u w) = _
+    rw [map_smul, primaryWordAction_sound vir weight highest]
+  rw [action]
+  have hh7 : h ≤ 7 := by omega
+  have hj3 : 3 ≤ j := by omega
+  rcases hn with rfl | rfl <;> interval_cases h <;> interval_cases j <;>
+    norm_num [mixedChannelWords, primaryWordAction, central, smul_add, smul_smul,
+      Rat.cast_div, descendant_one_two vir, Function.comp_def] <;> module
+
+private theorem mixedChannel_below {h j : ℤ} (hj : j < h) (u : V) :
+    mixedChannel F ω h j u = 0 := by
+  unfold mixedChannel mixedChannelWords
+  rw [ite_eq_right (ne_of_gt hj)]
+  split <;> first | omega | simp
+
+private theorem mixedChannel_word_spec {h j : ℤ} (hh : 3 ≤ h) (hj : h ≤ j) (hu : j ≤ 7)
+    {t : ℚ × List ℤ} (ht : t ∈ mixedChannelWords h j) :
+    (∀ k ∈ t.2, 0 < k) ∧ h + t.2.sum = j := by
+  have hh7 : h ≤ 7 := by omega
+  have hj3 : 3 ≤ j := by omega
+  have cert : (mixedChannelWords h j).all (fun s =>
+      s.2.all (fun k => decide (0 < k)) && decide (h + s.2.sum = j)) = true := by
+    interval_cases h <;> interval_cases j <;> decide +kernel
+  have spec := List.all_eq_true.mp cert t ht
+  simpa only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] using spec
+
+private theorem descendant_weight {h : ℤ} {u : V} (vir : VirasoroRelations F ω)
+    (weight : L 0 u = (h : ℂ) • u) (ks : List ℤ) :
+    L 0 (descendant F ω u ks) = ((h + ks.sum : ℤ) : ℂ) • descendant F ω u ks := by
+  induction ks with
+  | nil => simpa [descendant] using weight
+  | cons k ks ih =>
+    change μ 1 ω (descendant F ω u (k :: ks)) = _
+    change μ 1 ω (descendant F ω u ks) = _ at ih
+    have step := vir 0 (-k) (descendant F ω u ks)
+    have hc : central 0 (-k) = 0 := by simp [central]
+    simp only [show -k + 1 = 1 - k by omega, ← descendant.eq_2, zero_add,
+      zero_sub, neg_neg, hc, Int.cast_zero, zero_smul, add_zero] at step
+    rw [List.sum_cons, step, ih, map_smul, ← descendant.eq_2,
+      ← add_smul]
+    push_cast
+    ring_nf
+
+private theorem mixedChannel_weight {h j : ℤ} {u : V} (vir : VirasoroRelations F ω)
+    (weight : L 0 u = (h : ℂ) • u) (hh : 3 ≤ h) (hj : h ≤ j) (hu : j ≤ 7) :
+    L 0 (mixedChannel F ω h j u) = (j : ℂ) • mixedChannel F ω h j u := by
+  simp only [mixedChannel, map_list_sum, List.smul_sum, List.map_map]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  rintro ⟨c, w⟩ hw
+  have ws := (mixedChannel_word_spec hh hj hu hw).2
+  change L 0 ((c : ℂ) • descendant F ω u w) = (j : ℂ) • ((c : ℂ) • descendant F ω u w)
+  rw [map_smul, descendant_weight vir weight, ws, smul_comm]
+
+private theorem mixedChannel_mem_grade {h j : ℤ} {u : V} (homega : ω ∈ G.grade 2)
+    (grade : u ∈ G.grade h) (hh : 3 ≤ h) (hj : h ≤ j) (hu : j ≤ 7) :
+    mixedChannel F ω h j u ∈ G.grade j := by
+  have word_grade (w : List ℤ) : descendant F ω u w ∈ G.grade (h + w.sum) := by
+    induction w with
+    | nil => simpa [descendant] using grade
+    | cons k w ih =>
+      simpa only [descendant, List.sum_cons,
+        show 2 + (h + w.sum) - (1 - k) - 1 = h + (k + w.sum) by omega] using
+        G.mode_mem homega ih (1 - k)
+  unfold mixedChannel
+  apply list_sum_mem
+  intro x hx
+  obtain ⟨⟨c, w⟩, hw, rfl⟩ := List.mem_map.mp hx
+  exact (G.grade j).smul_mem _ ((mixedChannel_word_spec hh hj hu hw).2 ▸ word_grade w)
+
+private theorem mixed_iterate_below_three (vir : VirasoroRelations F ω)
+    (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    {a r : V} (ha : a ∈ G.grade 3) (hr : r ∈ G.grade 5)
+    (translate : F.translation = μ 0 ω) (weightA : L 0 a = (3 : ℂ) • a)
+    (highestA : ∀ m > (0 : ℤ), L m a = 0) (highestR : ∀ m > (0 : ℤ), L m r = 0)
+    (j : ℤ) (hj : j < 3) : μ (7 - j) a r = 0 := by
+  let v (k : ℤ) := μ (7 - k) a r
+  have grade (k : ℤ) : v k ∈ G.grade k := by
+    simpa only [v, show 3 + 5 - (7 - k) - 1 = k by omega] using G.mode_mem ha hr (7 - k)
+  have one : v 1 = 0 := by simpa [gradeOne] using grade 1
+  have zero : v 0 = 0 := by
+    have ward := mixed_iterate_ward 1 1 (by decide) translate weightA highestA highestR
+    norm_num at ward
+    change L 1 (v 1) = -((2 : ℂ) • v 0) at ward
+    rw [one, map_zero] at ward
+    exact (smul_eq_zero.mp (neg_eq_zero.mp ward.symm)).resolve_left (by norm_num)
+  have two : v 2 = 0 := by
+    have ward := mixed_iterate_ward 2 2 (by decide) translate weightA highestA highestR
+    norm_num at ward
+    change L 2 (v 2) = v 0 at ward
+    rw [zero] at ward
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (grades.conformal_span ▸ grade 2)
+    have conformal : L 2 ω = (24 : ℂ) • F.vacuum :=
+      C48PrimaryGradeThree.mode_two_conformal vir
+    rw [← hc, map_smul, conformal, smul_smul] at ward
+    have vac : F.vacuum ≠ 0 := by
+      intro hz
+      have norm := grades.vacuum_norm
+      rw [hz, map_zero] at norm
+      norm_num at norm
+    have cz : c = 0 := (mul_eq_zero.mp ((smul_eq_zero.mp ward).resolve_right vac)).resolve_right
+      (by norm_num)
+    rw [← hc, cz, zero_smul]
+  change v j = 0
+  by_cases neg : j < 0
+  · simpa [G.negative j neg] using grade j
+  · interval_cases j <;> assumption
+
+private def mixedPrimarySeed (F : StateFieldVertexAlgebra V) (ω : V) (v : ℤ → V) (j : ℤ) : V :=
+  v j - ∑ h ∈ Finset.Ico 3 j, mixedChannel F ω h j
+    (if 3 ≤ h ∧ h < j then mixedPrimarySeed F ω v h else 0)
+termination_by (j - 3).toNat
+decreasing_by omega
+
+private theorem mixedPrimarySeed_eq (v : ℤ → V) (j : ℤ) :
+    mixedPrimarySeed F ω v j = v j - ∑ h ∈ Finset.Ico 3 j, mixedChannel F ω h j
+      (mixedPrimarySeed F ω v h) := by
+  rw [mixedPrimarySeed]
+  congr 1
+  exact Finset.sum_congr rfl fun h hh => by rw [ite_eq_left (Finset.mem_Ico.mp hh)]
+
+private theorem mixedPrimarySeed_decomp (v : ℤ → V) {j : ℤ} (hj : 3 ≤ j) :
+    v j = ∑ h ∈ Finset.Icc 3 j, mixedChannel F ω h j (mixedPrimarySeed F ω v h) := by
+  rw [← Finset.Ico_insert_right hj, Finset.sum_insert Finset.right_notMem_Ico,
+    mixedChannel_self, mixedPrimarySeed_eq, sub_add_cancel]
+
+/-- For the actual mixed iterate `Vⱼ = a₍₇₋ⱼ₎r`, each residual after
+subtracting the lower channels is a homogeneous Virasoro primary. -/
+theorem mixed_iterate_primary_decomposition (vir : VirasoroRelations F ω)
+    (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    {a r : V} (ha : a ∈ G.grade 3) (hr : r ∈ G.grade 5)
+    (translate : F.translation = μ 0 ω) (weightA : L 0 a = (3 : ℂ) • a)
+    (weightR : L 0 r = (5 : ℂ) • r) (highestA : ∀ m > (0 : ℤ), L m a = 0)
+    (highestR : ∀ m > (0 : ℤ), L m r = 0) :
+    ∃ H : ℤ → V, ∀ j, 3 ≤ j → j ≤ 7 →
+      H j ∈ G.grade j ∧ L 0 (H j) = (j : ℂ) • H j ∧
+      (∀ n > (0 : ℤ), L n (H j) = 0) ∧
+      μ (7 - j) a r = ∑ h ∈ Finset.Icc 3 j, mixedChannel F ω h j (H h) := by
+  let v (j : ℤ) := μ (7 - j) a r
+  let H := mixedPrimarySeed F ω v
+  have decomp (j : ℤ) : v j = ∑ h ∈ Finset.Icc 3 j, mixedChannel F ω h j (H h) := by
+    by_cases hj : 3 ≤ j
+    · exact mixedPrimarySeed_decomp v hj
+    · rw [Finset.Icc_eq_empty_of_lt (by omega : j < 3), Finset.sum_empty]
+      exact mixed_iterate_below_three vir grades gradeOne ha hr translate weightA highestA
+        highestR j (by omega)
+  have hg (j : ℤ) : v j ∈ G.grade j := by
+    simpa only [v, show 3 + 5 - (7 - j) - 1 = j by omega] using G.mode_mem ha hr (7 - j)
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have seeds (j : ℤ) : 3 ≤ j → j ≤ 7 →
+      H j ∈ G.grade j ∧ L 0 (H j) = (j : ℂ) • H j ∧ (∀ n > (0 : ℤ), L n (H j) = 0) := by
+    induction hjn : (j - 3).toNat using Nat.strong_induction_on generalizing j with
+    | h d ih =>
+      intro hj hu
+      have earlier (h : ℤ) (hh : h ∈ Finset.Ico 3 j) := by
+        have bounds := Finset.mem_Ico.mp hh
+        exact ih (h - 3).toNat (by omega) h rfl bounds.1 (by omega)
+      have residual : H j = v j - ∑ h ∈ Finset.Ico 3 j, mixedChannel F ω h j (H h) :=
+        mixedPrimarySeed_eq v j
+      constructor
+      · rw [residual]
+        exact (G.grade j).sub_mem (hg j) (Submodule.sum_mem _ fun h hh =>
+          mixedChannel_mem_grade homega (earlier h hh).1 (Finset.mem_Ico.mp hh).1
+            (Finset.mem_Ico.mp hh).2.le hu)
+      constructor
+      · rw [residual, map_sub, map_sum]
+        rw [show L 0 (v j) = (j : ℂ) • v j from
+          mixed_iterate_weight j translate weightA highestA weightR, smul_sub, Finset.smul_sum]
+        congr 1
+        exact Finset.sum_congr rfl fun h hh => mixedChannel_weight vir (earlier h hh).2.1
+          (Finset.mem_Ico.mp hh).1 (Finset.mem_Ico.mp hh).2.le hu
+      have killed (n : ℤ) (hn : n = 1 ∨ n = 2) : L n (H j) = 0 := by
+        have hpos : 0 < n := by omega
+        have ward : L n (v j) = ((2 * n + j - 5 : ℤ) : ℂ) • v (j - n) :=
+          mixed_iterate_ward j n hpos translate weightA highestA highestR
+        rw [residual, map_sub, map_sum, ward]
+        apply sub_eq_zero.mpr
+        have terms : (∑ h ∈ Finset.Ico 3 j, L n (mixedChannel F ω h j (H h))) =
+            ∑ h ∈ Finset.Ico 3 j, ((2 * n + j - 5 : ℤ) : ℂ) •
+              mixedChannel F ω h (j - n) (H h) :=
+          Finset.sum_congr rfl fun h hh => mixedChannel_ward vir (earlier h hh).2.1
+            (earlier h hh).2.2 (Finset.mem_Ico.mp hh).1 (Finset.mem_Ico.mp hh).2 hu n hn
+        rw [terms, ← Finset.smul_sum]
+        congr 1
+        rw [decomp (j - n)]
+        apply Finset.sum_subset (Finset.Icc_subset_Ico_right (by omega))
+        intro h hh hex
+        apply mixedChannel_below
+        have low := (Finset.mem_Ico.mp hh).1
+        exact lt_of_not_ge fun le => hex (Finset.mem_Icc.mpr ⟨low, le⟩)
+      exact highest_of_one_two vir (killed 1 (Or.inl rfl)) (killed 2 (Or.inr rfl))
+  exact ⟨H, fun j hj hu => ⟨(seeds j hj hu).1, (seeds j hj hu).2.1,
+    (seeds j hj hu).2.2, decomp j⟩⟩
+
+private def mixedChannelFactor (h j : ℤ) : ℂ :=
+  ((mixedChannelWords h j).map fun (c, w) => (c : ℂ) * descendantPairFactor h w).sum
+
+private theorem mixedChannel_pair {u x y : V} {h j : ℤ}
+    (hh : 3 ≤ h) (hj : h ≤ j) (hu : j ≤ 7)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (weightX : L 0 x = (3 : ℂ) • x)
+    (highestX : ∀ n > (0 : ℤ), L n x = 0) (highestY : ∀ n > (0 : ℤ), L n y = 0) :
+    form (μ (j - 1) (mixedChannel F ω h j u) x) y =
+      mixedChannelFactor h j * form (μ (h - 1) u x) y := by
+  let z : V →ₗ[ℂ] ℂ := (form.flip y).comp ((μ (j - 1)).flip x)
+  change z (mixedChannel F ω h j u) = _
+  rw [mixedChannel, map_list_sum, mixedChannelFactor, ← List.sum_map_mul_right]
+  simp only [List.map_map]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  rintro ⟨c, w⟩ hw
+  obtain ⟨valid, ws⟩ := mixedChannel_word_spec hh hj hu hw
+  change z ((c : ℂ) • descendant F ω u w) = _
+  rw [map_smul]
+  change (c : ℂ) * form (μ (j - 1) (descendant F ω u w) x) y =
+    ((c : ℂ) * descendantPairFactor h w) * form (μ (h - 1) u x) y
+  rw [← ws, descendant_word_zero_mode_pair h w valid translate virAdj weightX highestX highestY,
+    mul_assoc]
+
+private theorem mixed_channel_combined_pair {a r x y : V} (H : ℤ → V)
+    (decomp : ∀ j, 3 ≤ j → j ≤ 7 →
+      μ (7 - j) a r = ∑ h ∈ Finset.Icc 3 j, mixedChannel F ω h j (H h))
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (weightX : L 0 x = (3 : ℂ) • x)
+    (highestX : ∀ n > (0 : ℤ), L n x = 0) (highestY : ∀ n > (0 : ℤ), L n y = 0) :
+    form (μ 4 (μ 2 a r) x) y + 2 * form (μ 5 (μ 1 a r) x) y + form (μ 6 (μ 0 a r) x) y =
+      (13/4189 : ℂ) * form (μ 2 (H 3) x) y +
+        (28/439 : ℂ) * form (μ 4 (H 5) x) y + form (μ 6 (H 7) x) y := by
+  let z (h : ℤ) := form (μ (h - 1) (H h) x) y
+  have read (j : ℤ) (hj : 3 ≤ j) (hu : j ≤ 7) :
+      form (μ (j - 1) (μ (7 - j) a r) x) y =
+        ∑ h ∈ Finset.Icc 3 j, mixedChannelFactor h j * z h := by
+    let f : V →ₗ[ℂ] ℂ := (form.flip y).comp ((μ (j - 1)).flip x)
+    change f (μ (7 - j) a r) = _
+    rw [decomp j hj hu, map_sum]
+    exact Finset.sum_congr rfl fun h hh => mixedChannel_pair (Finset.mem_Icc.mp hh).1
+      (Finset.mem_Icc.mp hh).2 hu translate virAdj weightX highestX highestY
+  change form (μ (5 - 1) (μ (7 - 5) a r) x) y +
+    2 * form (μ (6 - 1) (μ (7 - 6) a r) x) y +
+    form (μ (7 - 1) (μ (7 - 7) a r) x) y =
+      (13/4189 : ℂ) * z 3 + (28/439 : ℂ) * z 5 + z 7
+  rw [read 5 (by decide) (by decide), read 6 (by decide) (by decide),
+    read 7 (by decide) (by decide)]
+  have e5 : Finset.Icc (3 : ℤ) 5 = {3, 4, 5} := by decide +kernel
+  have e6 : Finset.Icc (3 : ℤ) 6 = {3, 4, 5, 6} := by decide +kernel
+  have e7 : Finset.Icc (3 : ℤ) 7 = {3, 4, 5, 6, 7} := by decide +kernel
+  rw [e5, e6, e7]
+  norm_num [Finset.sum_insert, mixedChannelFactor, mixedChannelWords, descendantPairFactor,
+    epsilon, Rat.cast_div]
+  ring
+
+include gradeOne in
+/-- The actual projected mixed commutator has precisely the weight-three,
+weight-five, and weight-seven primary zero modes with their Ward coefficients. -/
+theorem projected_mixed_commutator_channels
+    (hn : s.Nondegenerate)
+    (pairing : ∀ p q : P, form (iP p) (iP q) = s p q)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (x y : V), form (μ (1 - n) ω x) y = form x (L n y))
+    (weightThree : ∀ p : P, L 0 (iP p) = (3 : ℂ) • iP p)
+    (a : P) {r : V} (hr : r ∈ G.grade 5)
+    (weightR : L 0 r = (5 : ℂ) • r) (highestR : ∀ n > (0 : ℤ), L n r = 0)
+    (adjR : ∀ x y : V, form (μ 4 r x) y = -form x (μ 4 r y)) :
+    ∃ (H : ℤ → V) (hH : ∀ j, 3 ≤ j → j ≤ 7 → H j ∈ G.grade j),
+      (∀ j, 3 ≤ j → j ≤ 7 → L 0 (H j) = (j : ℂ) • H j ∧ (∀ n > (0 : ℤ), L n (H j) = 0) ∧
+        μ (7 - j) (iP a) r = ∑ h ∈ Finset.Icc 3 j, mixedChannel F ω h j (H h)) ∧
+      projectedZeroModeAt e (primary_mem_grade_three iP primaryRange a) *
+        projectedZeroModeAt e hr -
+        projectedZeroModeAt e hr *
+          projectedZeroModeAt e (primary_mem_grade_three iP primaryRange a) =
+      (13/4189 : ℂ) • projectedZeroModeAt e (hH 3 (by decide) (by decide)) +
+        (28/439 : ℂ) • projectedZeroModeAt e (hH 5 (by decide) (by decide)) +
+        projectedZeroModeAt e (hH 7 (by decide) (by decide)) := by
+  have ha := primary_mem_grade_three iP primaryRange a
+  have highest := primary_highest vir grades gradeOne iP primaryRange
+  obtain ⟨H, hH⟩ := mixed_iterate_primary_decomposition vir grades gradeOne ha hr translate
+    (weightThree a) weightR (highest a) highestR
+  let hg (j : ℤ) (hj : 3 ≤ j) (hu : j ≤ 7) := (hH j hj hu).1
+  refine ⟨H, hg, fun j hj hu => (hH j hj hu).2, ?_⟩
+  rw [projected_mixed_commutator vir grades gradeOne iP hi primaryRange hn pairing translate
+    virAdj ha hr weightR highestR adjR]
+  apply LinearMap.ext
+  intro p
+  apply sub_eq_zero.mp
+  apply hn.1
+  intro q
+  simp only [s.map_sub₂, sub_eq_zero, LinearMap.add_apply,
+    LinearMap.smul_apply, s.map_add₂, s.map_smul₂, smul_eq_mul]
+  simp only [← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj]
+  exact mixed_channel_combined_pair H (fun j hj hu => (hH j hj hu).2.2.2) translate virAdj
+    (weightThree p) (highest p) (highest q)
+
+#print axioms descendant_word_zero_mode_pair
+#print axioms mixed_iterate_primary_decomposition
+#print axioms projected_mixed_commutator_channels
+
+run_cmd do
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for name in [``descendant_word_zero_mode_pair, ``mixed_iterate_ward,
+      ``mixed_iterate_primary_decomposition, ``projected_mixed_commutator_channels] do
+    let axioms ← Lean.collectAxioms name
+    unless axioms.all allowed.contains do
+      throwError "Unexpected axiom closure for {name}: {axioms}"
+
+end MixedChannels
+
 private theorem iterate_coefficient (j : ℕ) :
     (-1 : ℂ) ^ j * integerBinomial (-7) j = (Nat.choose (j + 6) 6 : ℂ) := by
   have reflection := Ring.choose_neg (7 : ℂ) j
