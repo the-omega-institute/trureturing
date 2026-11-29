@@ -14,11 +14,9 @@ public import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-! Actual normalized circle functions, translations, and joint Fourier rows. -/
 
-compile_only_with_mathlib
 
 @[expose] public section
 
