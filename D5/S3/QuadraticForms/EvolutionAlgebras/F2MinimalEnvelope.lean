@@ -7,6 +7,7 @@
    digest: Minimum evolution envelopes of binary commutative products over the two-element field are unique over the source. -/
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.DerivationAnnihilatorObstruction
+import D5.S3.QuadraticForms.EvolutionAlgebras.EvolutionEnvelopeBound
 import Mathlib.Algebra.Algebra.Bilinear
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Module.ULift
@@ -15,13 +16,15 @@ import Mathlib.LinearAlgebra.Basis.Bilinear
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.StdBasis
+import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.FinCases
 import OmegaBuild.Commands
 
 /-! The two-dimensional case over the two-element field of Costoya, Fernández
 Ouaridi and Viruel, Question 5.8 (arXiv:2609.32784v1). Their Theorems 2.1 and
-3.5 supply the general existence and dimension bound. Over the two-element
-field, the three nonzero coordinate restrictions force all diagonal weights. -/
+3.5 supply the general existence and dimension bound. Existence here uses
+`EvolutionEnvelopeBound.coordinateEnvelope` with one added coordinate. Over the
+two-element field, the three nonzero coordinate restrictions force all diagonal weights. -/
 
 compile_only_with_mathlib
 
@@ -373,8 +376,8 @@ private theorem identity_envelope {μ : Product A} (h : IsEvolutionAlgebra μ) :
     IsEnvelope μ μ LinearMap.id :=
   ⟨h, fun _ _ eq => eq, fun _ _ => rfl, by simp⟩
 
-/-- The binary instance of the CFV pair construction. Its image coordinates are
-the two source coordinates and their sum. -/
+/-- Apply the coordinate envelope construction with one added form, the sum of
+the two source coordinates, whose value is the mixed source product. -/
 private theorem exists_finrank_three {μ : Product A} (hA : Module.finrank F A = 2)
     (comm : ∀ x y, μ x y = μ y x) :
     ∃ (ν : Product (Fin 3 → F)) (f : A →ₗ[F] (Fin 3 → F)), IsEnvelope μ ν f := by
@@ -382,76 +385,23 @@ private theorem exists_finrank_three {μ : Product A} (hA : Module.finrank F A =
     rw [hA]
     decide)
   let b := Module.finBasisOfFinrankEq F A hA
-  let coordinate (i : Fin 2) : (Fin 2 → F) →ₗ[F] F := LinearMap.proj i
-  let f : A →ₗ[F] (Fin 3 → F) :=
-    (LinearMap.pi ![coordinate 0, coordinate 1, coordinate 0 + coordinate 1]).comp
-      b.equivFun.toLinearMap
-  have f_apply (x : A) : f x = ![b.equivFun x 0, b.equivFun x 1,
-      b.equivFun x 0 + b.equivFun x 1] := by
-    funext i
-    fin_cases i <;> rfl
-  have hf : Function.Injective f := by
-    intro x y h
-    apply b.equivFun.injective
-    funext i
-    rw [f_apply, f_apply] at h
-    fin_cases i
-    · exact congrFun h 0
-    · exact congrFun h 1
-  let mixed := μ (b 0) (b 1)
-  let c := Pi.basisFun F (Fin 3)
-  let decode := c.constr F ![μ (b 0) (b 0) - mixed, μ (b 1) (b 1) - mixed, mixed]
-  let ν : Product (Fin 3 → F) := (LinearMap.mul F (Fin 3 → F)).compr₂ (f.comp decode)
-  have ν_apply (x y : Fin 3 → F) : ν x y = f (decode (x * y)) := rfl
-  have decode_apply (z : Fin 3 → F) :
-      decode z = z 0 • (μ (b 0) (b 0) - mixed) +
-        z 1 • (μ (b 1) (b 1) - mixed) + z 2 • mixed := by
-    simp [decode, Module.Basis.constr_apply_fintype, c, Fin.sum_univ_three]
-  have hc (i : Fin 3) : c i = Pi.single i 1 := Pi.basisFun_apply _ _ _
-  have off (i j : Fin 3) (hij : i ≠ j) : ν (c i) (c j) = 0 := by
-    have zero_product : c i * c j = 0 := by
-      funext k
-      rw [Pi.mul_apply, hc, hc, Pi.single_apply, Pi.single_apply]
-      by_cases hki : k = i
-      · subst k
-        simp [hij]
-      · simp [hki]
-    rw [ν_apply, zero_product, map_zero, map_zero]
-  have f_zero : f (b 0) = ![1, 0, 1] := by
-    rw [f_apply]
-    simp [Module.Basis.equivFun_self]
-  have f_one : f (b 1) = ![0, 1, 1] := by
-    rw [f_apply]
-    simp [Module.Basis.equivFun_self]
-  have square_zero : f (b 0) * f (b 0) = ![1, 0, 1] := by
-    rw [f_zero]
-    decide
-  have square_one : f (b 1) * f (b 1) = ![0, 1, 1] := by
-    rw [f_one]
-    decide
-  have mixed_product : f (b 0) * f (b 1) = ![0, 0, 1] := by
-    rw [f_zero, f_one]
-    decide
-  have mul_basis (i j : Fin 2) : f (μ (b i) (b j)) = ν (f (b i)) (f (b j)) := by
-    fin_cases i <;> fin_cases j <;> change _ = f (decode (_ * _))
-    · change f (μ (b 0) (b 0)) = f (decode (f (b 0) * f (b 0)))
-      rw [square_zero, decode_apply]
-      simp
-    · change f (μ (b 0) (b 1)) = f (decode (f (b 0) * f (b 1)))
-      rw [mixed_product, decode_apply]
-      simp [mixed]
-    · change f (μ (b 1) (b 0)) = f (decode (f (b 1) * f (b 0)))
-      rw [mul_comm (f (b 1)) (f (b 0)), mixed_product, decode_apply, comm (b 1) (b 0)]
-      simp [mixed]
-    · change f (μ (b 1) (b 1)) = f (decode (f (b 1) * f (b 1)))
-      rw [square_one, decode_apply]
-      simp
-  have mul_maps : μ.compr₂ f = ν.compl₁₂ f f := LinearMap.ext_basis b b mul_basis
-  refine ⟨ν, f, ⟨fun x y => by rw [ν_apply, ν_apply, mul_comm x y], Fin 3, c, off⟩,
-    hf, fun x y => LinearMap.congr_fun (LinearMap.congr_fun mul_maps x) y, ?_⟩
-  rw [Annihilator.square, Submodule.span_le]
-  rintro _ ⟨x, y, rfl⟩
-  exact ⟨decode (x * y), (ν_apply x y).symm⟩
+  let form : Unit → A →ₗ[F] F := fun _ => b.coord 0 + b.coord 1
+  let value : Unit → A := fun _ => μ (b 0) (b 1)
+  have offDiag (i j : Fin 2) (hij : i ≠ j) :
+      μ (b i) (b j) = ∑ s : Unit, (form s (b i) * form s (b j)) • value s := by
+    fin_cases i <;> fin_cases j
+    · exact (hij rfl).elim
+    · simp [form, value, Module.Basis.coord_apply, Finsupp.single_apply]
+    · change μ (b 1) (b 0) = _
+      rw [comm (b 1) (b 0)]
+      simp [form, value, Module.Basis.coord_apply, Finsupp.single_apply]
+    · exact (hij rfl).elim
+  obtain ⟨ν, f, he, hf, hm, hs⟩ :=
+    EvolutionEnvelopeBound.coordinateEnvelope (I := Fin 2) (S := Unit) b μ form value offDiag
+  let index : Fin 2 ⊕ Unit ≃ Fin 3 :=
+    (Equiv.sumCongr (Equiv.refl (Fin 2)) (Equiv.ofUnique Unit (Fin 1))).trans finSumFinEquiv
+  let e := LinearEquiv.piCongrLeft' F (fun _ : Fin 2 ⊕ Unit => F) index
+  exact ⟨transportProduct e ν, e.toLinearMap.comp f, transport_envelope e ⟨he, hf, hm, hs⟩⟩
 
 /-- A minimum-dimensional full evolution envelope exists on a finite coordinate space. -/
 private theorem exists_minimal_envelope {μ : Product A} (hA : Module.finrank F A = 2)
