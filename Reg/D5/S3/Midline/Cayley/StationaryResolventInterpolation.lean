@@ -46,7 +46,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     interval_cases k <;>
       norm_num [P, Function.iterate_succ_apply, derivative_pow, derivative_add] <;>
       nlinarith [sq_nonneg (x + 1)]
-  obtain ⟨H, hH, _⟩ := h P (-1 / 2) {1} hp (by simp)
+  obtain ⟨H, hH, _⟩ := h P (-1 / 2) {1} hp (by norm_num)
   have hd : H.natDegree = 0 := hH.2.1
   have hconst : H = 1 := by
     rw [eq_C_of_natDegree_eq_zero hd]
@@ -71,7 +71,10 @@ def family : Registration arena (type_of% (@exists_unique_monic_stationary_inter
 
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@exists_unique_monic_stationary_interpolant) (Realization signature) Unit Unit := {
-  unitName := `D5.S3.Midline.Cayley.StationaryResolventInterpolation.exists_unique_monic_stationary_interpolant.__information_unit
+  unitName := .str
+    (.str `D5.S3.Midline.Cayley.StationaryResolventInterpolation
+      "exists_unique_monic_stationary_interpolant")
+    "__information_unit"
   realizationName := `Reg.D5.S3.Midline.Cayley.StationaryResolventInterpolation.family
   realizationSource := none
   generated := false
@@ -130,7 +133,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hpmonic : P.Monic := by
     dsimp [P]
     exact (monic_X_add_C (1 : ℝ)).mul (monic_X_add_C (2 : ℝ))
-  have hpdeg : P.natDegree = 2 := by dsimp [P]; compute_degree
+  have hpdeg : P.natDegree = 2 := by dsimp [P]; compute_degree <;> norm_num
   have hp : ∀ k ≤ ({1} : Finset ℝ).card + 1, ∀ x : ℝ, (-1/2 : ℝ) < x →
       0 < ((Polynomial.derivative^[k]) P).eval x := by
     intro k hk x hx
@@ -194,7 +197,10 @@ def family : Registration arena (type_of% (@exists_positive_spectral_twin)) wher
 
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@exists_positive_spectral_twin) (Realization signature) Unit Unit := {
-  unitName := `D5.S3.Midline.Cayley.StationaryResolventInterpolation.exists_positive_spectral_twin.__information_unit
+  unitName := .str
+    (.str `D5.S3.Midline.Cayley.StationaryResolventInterpolation
+      "exists_positive_spectral_twin")
+    "__information_unit"
   realizationName := `Reg.D5.S3.Midline.Cayley.StationaryResolventInterpolation.Spectral.family
   realizationSource := none
   generated := false
@@ -215,7 +221,8 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "domain", "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "domain", "fn", "arg", "fn", "arg"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none
