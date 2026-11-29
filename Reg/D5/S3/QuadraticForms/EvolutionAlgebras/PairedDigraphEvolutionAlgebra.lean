@@ -6,6 +6,8 @@ import Mathlib.Algebra.Field.ULift
 /-! Source-bound audit of the product range spanning the paired coordinate space. -/
 
 set_option autoImplicit false
+-- The packed parameter type combines the two independently quantified source universes.
+set_option linter.checkUnivs false
 
 open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
@@ -13,15 +15,13 @@ open _root_.D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra
 
 namespace Reg.D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra
 
-universe u v
-
 /-- The parameters of the product observation, in the original binder order. -/
 abbrev Inputs.{u,v} :=
-  Σ m : ℕ, Σ K : Type u, Σ field : Field K, Σ V : Type v, Σ _ : Fintype V,
+  Σ _ : ℕ, Σ K : Type u, Σ _ : Field K, Σ V : Type v, Σ _ : Fintype V,
     Σ R : V → V → Prop, DecidableRel R
 
-abbrev states (p : Inputs.{u,v}) := Fin p.1 → Coordinates p.2.1 p.2.2.2.1
-abbrev outputs (p : Inputs.{u,v}) := Coordinates p.2.1 p.2.2.2.1
+abbrev states.{u,v} (p : Inputs.{u,v}) := Fin p.1 → Coordinates p.2.1 p.2.2.2.1
+abbrev outputs.{u,v} (p : Inputs.{u,v}) := Coordinates p.2.1 p.2.2.2.1
 
 abbrev signature.{u,v} : Signature :=
   Reg.Support.UniverseSingleReadout.signature Inputs.{u,v} states outputs
@@ -33,7 +33,9 @@ noncomputable def actual.{u,v} : Realization signature.{u,v} :=
 
 def rejected.{u,v} : Realization signature.{u,v} :=
   realize signature.{u,v}
-    (fun _ ⟨_, _, _, _, _, _, _⟩ _ => 0)
+    (fun _ ⟨_, _, field, _, _, _, _⟩ _ =>
+      letI := field
+      0)
     (fun e => nomatch e)
 
 abbrev arena.{u,v} : Arena where
@@ -106,10 +108,14 @@ noncomputable def registration.{u,v} : Contract.Registration.{_,_,_,0,0,0,_,_,_,
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra
+    definition := none
     coordinates := #[0, 1, 3, 5]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
-      functionOperand := true }] }
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

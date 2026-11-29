@@ -50,7 +50,7 @@ For m > 0, the constant tuple of fᵥ multiplies to its partner eᵥ.
 
 **Theorem 1.4 (Mixed basis products vanish).**
 
-$$\forall t \in \operatorname{Fin}\left(m\right) \to \operatorname{Tag}\left(V\right),\; \left(\exists j \in \operatorname{Fin}\left(m\right),\; \exists k \in \operatorname{Fin}\left(m\right),\; t\left(j\right) \ne t\left(K\right)\right) \Rightarrow \left(\mu_{m}\right)\left(b \circ t\right) = 0$$
+$$\forall t \in \operatorname{Fin}\left(m\right) \to \operatorname{Tag}\left(V\right),\; \left(\exists j \in \operatorname{Fin}\left(m\right),\; \exists k \in \operatorname{Fin}\left(m\right),\; t\left(j\right) \ne t\left(k\right)\right) \Rightarrow \left(\mu_{m}\right)\left(b \circ t\right) = 0$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphEvolutionAlgebra.graphProduct_mixed` (`✓ std3`). ∎
 
@@ -130,7 +130,7 @@ $$\begin{aligned}e: \operatorname{RootsOfUnity}\left(m - 1, K\right) \times \ope
 
 *Commentary.*
 
-Assume m ≥ 2 and Γ is nonempty, loopless and strongly connected. The isomorphism e takes a scalar root z with z^(m−1) = 1 and a directed graph permutation s. Pair(s) applies s to both tagged copies. The two action equations hold for every root, graph permutation, vector x and appropriate basis or coordinate index. A monomial automorphism preserves the support of the constant products. The added loops identify the first copy, and the matching forces the same permutation on the second copy. The loop equations give a^m = a at each first-copy scale. The matching and directed paths make all scales common. The displayed actions give all automorphisms and determine both factors uniquely.
+Assume m ≥ 2 and Γ is nonempty, loopless and strongly connected. The isomorphism e takes a scalar root z with z^(m−1) = 1 and a directed graph permutation s. The paired permutation applies s to both tagged copies. The two action equations hold for every root, graph permutation, vector x and appropriate basis or coordinate index. A monomial automorphism preserves the support of the constant products. The added loops identify the first copy, and the matching forces the same permutation on the second copy. The loop equations give a^m = a at each first-copy scale. The matching and directed paths make all scales common. The displayed actions give all automorphisms and determine both factors uniquely.
 
 This answers the field-valued classification for the paired construction in Survey Question 43's second interrogative. The functor over arbitrary commutative K-algebras, including nonreduced algebras, and the corresponding universality question remain open here.
 
