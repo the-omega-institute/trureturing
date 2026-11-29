@@ -10,12 +10,12 @@ import D5.S3.Zeros.GRH.New.Core.ModuleIndex
 import Mathlib.NumberTheory.Padics.PadicIntegers
 import OmegaBuild.Commands
 
+/-! Exact coordinate index divisibility and the obstruction to exchanging a
+family of clearing matrices for one common matrix at the same divisor. -/
+
 compile_only_with_mathlib
 
 set_option autoImplicit false
-
-/-! Exact coordinate index divisibility and the obstruction to exchanging a
-family of clearing matrices for one common matrix at the same divisor. -/
 
 namespace GRHIndexIntersection
 
@@ -46,7 +46,8 @@ theorem indexDvd_matrix_range_iff {O : Type*} [CommRing O] [IsDomain O]
     choose v hv using images
     have hu_eq : uᵀ = A * vᵀ := by
       ext i j
-      simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using (congrFun (hv j) i).symm
+      simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply] using
+        (congrFun (hv j) i).symm
     have hdet : A.det ∣ u.det := by
       rw [← Matrix.det_transpose u, hu_eq, Matrix.det_mul]
       exact dvd_mul_right _ _
@@ -63,8 +64,7 @@ private theorem indexDvd_coordinate_lattice_iff {O : Type*} [CommRing O] [IsDoma
     ext v
     constructor
     · rintro ⟨w, rfl⟩
-      simp [coordinateLattice, Submodule.mem_pi, Ideal.mem_span_singleton,
-        Matrix.mulVecLin_apply]
+      simp [coordinateLattice, Submodule.mem_pi, Ideal.mem_span_singleton]
     · intro hv
       have hd : ∀ j, d j ∣ v j := fun j ↦
         Ideal.mem_span_singleton.mp ((Submodule.mem_pi.mp hv) j (Set.mem_univ j))
