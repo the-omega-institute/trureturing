@@ -48,11 +48,13 @@ internal sealed class NymanGramLowerDocument : IScribeDocumentDefinition
                         + "equals B_j - B_(j-1), so J_j = A + M_(j-1) - M_j.")),
                     Paragraph(Text(
                         "The reciprocal change of variables gives energy density "
-                        + "|T_N(c)(1/u)|^2/u^2. Jensen's inequality on each unit cell and "
+                        + "|T_N(c)(1/u)|^2/u^2. Jensen's inequality for the squared norm "
+                        + "on each unit cell and "
                         + "the bounds u/j <= 1 on (j-1,j) and u/j <= 2 on (j,j+1) "
                         + "bound the norms of the two weighted mean vectors by one and "
                         + "two times the synthesis norm. On (0,1) the affine intercept "
-                        + "vanishes, so that cell has energy |A|^2. Telescoping bounds "
+                        + "vanishes, so that cell has energy |A|^2. Mathlib's "
+                        + "sum_Ioo_inv_sq_le on the natural interval (0,N+1) bounds "
                         + "the sum of 1/j^2 by two, so the vector A/j has norm at most "
                         + "sqrt(2) times the synthesis norm. The triangle inequality bounds "
                         + "the norm of J_j/j by (3 + sqrt(2)) times the synthesis norm.")),

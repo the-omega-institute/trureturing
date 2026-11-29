@@ -9,7 +9,9 @@
 import D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective
 import D5.S3.Observer.Hilbert.NymanTailCentering
 import Mathlib.Analysis.Convex.Integral
+import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.Normed.Module.Convex
+import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
@@ -138,19 +140,8 @@ private theorem cellMean_sq_le (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (m : �
   have hvol : volume (cell m) = 1 := by
     unfold cell
     rw [Real.volume_Ioo, add_sub_cancel_left, ENNReal.ofReal_one]
-  have convexSq : ConvexOn ℝ univ (fun z : ℂ => ‖z‖ ^ 2) := by
-    refine ⟨convex_univ, ?_⟩
-    intro x hx y hy a b ha hb hab
-    have hn := (convexOn_univ_norm (E := ℂ)).2 hx hy ha hb hab
-    change ‖a • x + b • y‖ ≤ a * ‖x‖ + b * ‖y‖ at hn
-    change ‖a • x + b • y‖ ^ 2 ≤ a * ‖x‖ ^ 2 + b * ‖y‖ ^ 2
-    refine (pow_le_pow_left₀ (norm_nonneg _) hn 2).trans ?_
-    have hid : a * ‖x‖ ^ 2 + b * ‖y‖ ^ 2 - (a * ‖x‖ + b * ‖y‖) ^ 2 =
-        a * b * (‖x‖ - ‖y‖) ^ 2 := by
-      have hb' : b = 1 - a := by linarith
-      rw [hb']
-      ring
-    linarith [mul_nonneg (mul_nonneg ha hb) (sq_nonneg (‖x‖ - ‖y‖))]
+  have convexSq : ConvexOn ℝ univ (fun z : ℂ => ‖z‖ ^ 2) :=
+    (convexOn_univ_norm (E := ℂ)).pow (fun z _ => norm_nonneg z) 2
   have h := convexSq.map_set_average_le (continuous_norm.pow 2).continuousOn
     isClosed_univ (by simp [hvol]) (by simp [hvol])
     (Filter.Eventually.of_forall fun _ => mem_univ _) hInt hIntSq
@@ -254,21 +245,6 @@ private theorem averageVector_norm_le (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
       rw [← Finset.mul_sum]
       exact mul_le_mul_of_nonneg_left (sum_cell_energy_le N c s) (sq_nonneg _)
 
-private theorem sum_inv_sq_le (N : ℕ) :
-    (∑ i : Fin N, ((i.val : ℝ) + 1)⁻¹ ^ 2) ≤ 2 - 2 / ((N : ℝ) + 1) := by
-  induction N with
-  | zero => norm_num
-  | succ N ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last, Nat.cast_succ]
-    have hterm : ((N : ℝ) + 1)⁻¹ ^ 2 ≤
-        2 / ((N : ℝ) + 1) - 2 / ((N : ℝ) + 1 + 1) := by
-      have h1 : 0 < (N : ℝ) + 1 := by positivity
-      have h2 : 0 < (N : ℝ) + 1 + 1 := by positivity
-      field_simp
-      nlinarith [Nat.cast_nonneg N (α := ℝ)]
-    linarith
-
 private def slopeVector {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
     EuclideanSpace ℂ (Fin N) :=
   WithLp.toLp 2 fun i => tailMoment N c / ((i.val + 1 : ℕ) : ℂ)
@@ -283,8 +259,17 @@ private theorem slopeVector_norm_le (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
         ‖tailMoment N c‖ ^ 2 * (((i.val : ℝ) + 1)⁻¹) ^ 2 := by
     rw [norm_div, Complex.norm_natCast, Nat.cast_add, Nat.cast_one, div_eq_mul_inv, mul_pow]
   simp_rw [hfactor, ← Finset.mul_sum]
-  have hsum : (∑ i : Fin N, ((i.val : ℝ) + 1)⁻¹ ^ 2) ≤ 2 :=
-    (sum_inv_sq_le N).trans (by linarith [show 0 ≤ 2 / ((N : ℝ) + 1) by positivity])
+  have hsum : (∑ i : Fin N, ((i.val : ℝ) + 1)⁻¹ ^ 2) ≤ 2 := by
+    rw [Fin.sum_univ_eq_sum_range (fun i : ℕ => ((i : ℝ) + 1)⁻¹ ^ 2)]
+    calc
+      _ = ∑ j ∈ Finset.Ico 1 (N + 1), ((j : ℝ) ^ 2)⁻¹ := by
+        simpa only [zero_add, Nat.Ico_zero_eq_range, Nat.cast_add, Nat.cast_one, inv_pow]
+          using Finset.sum_Ico_add' (fun j : ℕ => ((j : ℝ) ^ 2)⁻¹) 0 N 1
+      _ ≤ 2 := by
+        rw [show Finset.Ico 1 (N + 1) = Finset.Ioo 0 (N + 1) from
+          Finset.Ico_succ_left_eq_Ioo 0 (N + 1)]
+        simpa only [Nat.cast_zero, zero_add, div_one] using
+          sum_Ioo_inv_sq_le (α := ℝ) 0 (N + 1)
   have hs := (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr (slope_norm_le N c)
   calc
     _ ≤ ‖tailMoment N c‖ ^ 2 * 2 := mul_le_mul_of_nonneg_left hsum (sq_nonneg _)
