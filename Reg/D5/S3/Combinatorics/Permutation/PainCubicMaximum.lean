@@ -36,12 +36,12 @@ private def intervention (k : Fin 5) : Realization signature :=
 def arena : Arena where
   signature := signature
   Law R := ∀ n : ℕ,
-    (n = 1 → ∀ p : Equiv.Perm (Fin n), R.readout 0 n p = 0) ∧
+    (n = 1 → ∀ p : Equiv.Perm (Fin n), R.readout ⟨0, by decide⟩ n p = 0) ∧
     (2 ≤ n → ∃ s : ℕ, 1 ≤ s ∧ s ≤ n / 2 ∧
       ∃ p : Equiv.Perm (Fin n), IsShiftReverse s p ∧
-        ∀ q : Equiv.Perm (Fin n), R.readout 1 n q ≤ R.readout 2 n p) ∧
+        ∀ q : Equiv.Perm (Fin n), R.readout ⟨1, by decide⟩ n q ≤ R.readout ⟨2, by decide⟩ n p) ∧
     (3 ≤ n → ∀ p : Equiv.Perm (Fin n),
-      (∀ q : Equiv.Perm (Fin n), R.readout 3 n q ≤ R.readout 4 n p) →
+      (∀ q : Equiv.Perm (Fin n), R.readout ⟨3, by decide⟩ n q ≤ R.readout ⟨4, by decide⟩ n p) →
         ∃ s : ℕ, 1 ≤ s ∧ 3 * s ≤ n + 1 ∧ IsShiftReverse s p)
 
 private theorem small_score {n : ℕ} (hn : n ≤ 3) (p : Equiv.Perm (Fin n)) :
