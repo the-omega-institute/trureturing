@@ -23,4 +23,4 @@ The statement includes N=0 and assumes no Riemann hypothesis. Quantitative lower
 ## References
 
 - Truth anchor: `D5/S3/Observer/Hilbert/NymanFiniteSynthesisInjective.synthesis_injective`
-- Dependency: [D5/S3/Observer/Hilbert/NymanBeurlingFiniteGramDistance](NymanBeurlingFiniteGramDistance.md)
+- Dependency: [D5/S3/Observer/Hilbert/NymanTailCentering](NymanTailCentering.md)
