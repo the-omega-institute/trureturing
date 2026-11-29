@@ -18,6 +18,7 @@ import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.F
 
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9SingletonFourteenEdge
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9NearFifteenBridge
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9TwoOppositeNeighbours
 
 /-! The eight-pure, eight-mixed branch of the inactive-contact geometry. -/
 
@@ -27,7 +28,8 @@ namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placemen
 
 open Finset
 open scoped BigOperators
-open BalancedCriticalSpectrum (Q flip)
+open BalancedCriticalSpectrum (Q)
+local notation "flip" => BalancedCriticalSpectrum.flip
 
 open private sum_le_cap no_full_chosen_interior no_two_disjoint_opposite_edges
   pure_pair_joint_lower_bound outside_pair_opposite_bound from
@@ -42,7 +44,6 @@ open private five_axis_parity_fibre_card from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ExposedFibreEdgeCapacity
 open private mem_parityBank freeEdges_card_flip from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9FibreTransverseDegree
-
 
 open Classical in
 /-- In the eight-pure branch the joint cap is thirty at each pure interior. -/
@@ -344,7 +345,9 @@ private theorem geometric_edge_obstructions {C D : Finset (Q 9)} (b : Bool)
       (∀ {p q : Q 4}, p ∈ P → q ∈ P → hammingDist p q = 1 → colour p ≠ colour q →
         (bank (C ∪ D) g b p).card + (bank (C ∪ D) g b q).card ≤ 14) ∧
       (∀ {p q : Q 4}, p ∈ P → q ∈ P → hammingDist p q = 1 → colour p ≠ colour q →
-        (bank (C ∪ D) g b p).card + (bank (C ∪ D) g b q).card ≤ 13) := by
+        (bank (C ∪ D) g b p).card + (bank (C ∪ D) g b q).card ≤ 13) ∧
+      (∀ {p : Q 4}, p ∈ P → (bank (C ∪ D) g b p).Nonempty →
+        (univ.filter (fun i : Fin 4 => flip p i ∈ P ∧ colour p ≠ colour (flip p i))).card ≤ 1) := by
   have hC := fun x hx => regular_directions C hrC (x := x) hx
   have hD := fun x hx => regular_directions D hrD (x := x) hx
   let U := C ∪ D
@@ -786,15 +789,59 @@ private theorem geometric_edge_obstructions {C D : Finset (Q 9)} (b : Bool)
     · exact hNoSingleton hq hp ((hammingDist_comm q p).trans hadj) (Ne.symm hpqc) h.2 h.1
 
 
-  refine ⟨hDisjoint, hFifteen, hNoSingleton, hFourteen, ?_⟩
-  intro p q hp hq hadj hpqc
-  change n p + n q ≤ 13
-  have h14 : n p + n q ≤ 14 := hFourteen hp hq hadj hpqc
-  by_contra hlarge
-  have hExactly : n p + n q = 14 := by omega
-  exact Q9FourteenAmbient.no_fourteen b g e hcover hsep hinside hbU hC hD hdU hj hk hjk hmissing
-    P hP colour hpure hmixed hTotal hMixedJ hExposed hInterior h17 hp hq hadj hpqc hExactly
-
+  have hThirteen : ∀ {p q : Q 4}, p ∈ P → q ∈ P → hammingDist p q = 1 →
+      colour p ≠ colour q → n p + n q ≤ 13 := by
+    intro p q hp hq hadj hpqc
+    have h14 : n p + n q ≤ 14 := hFourteen hp hq hadj hpqc
+    by_contra hlarge
+    have hExactly : n p + n q = 14 := by omega
+    exact Q9FourteenAmbient.no_fourteen b g e hcover hsep hinside hbU hC hD hdU hj hk hjk hmissing
+      P hP colour hpure hmixed hTotal hMixedJ hExposed hInterior h17 hp hq hadj hpqc hExactly
+  refine ⟨hDisjoint, hFifteen, hNoSingleton, hFourteen, hThirteen, ?_⟩
+  intro p hp hpNonempty
+  let I := univ.filter (fun i : Fin 4 => flip p i ∈ P ∧ colour p ≠ colour (flip p i))
+  have hLeafPure (i) (hi : i ∈ I) := (mem_filter.mp hi).2.1
+  have hLeafColour (i) (hi : i ∈ I) := (mem_filter.mp hi).2.2
+  have hLeafBound (i) (hi : i ∈ I) :=
+    hThirteen hp (hLeafPure i hi) (BalancedCriticalSpectrum.flip_adj p i) (hLeafColour i hi)
+  have hOtherColour (i) (hi : i ∉ I) (hpi : flip p i ∈ P) : colour (flip p i) = colour p :=
+    (not_ne_iff.mp fun hn => hi (mem_filter.mpr ⟨mem_univ _, hpi, hn⟩)).symm
+  have hMixedChosen (q : Q 4) (hq : q ∉ P) :
+      (bank C g b q).card + (bank D g b q).card ≤ 6 := by
+    obtain ⟨z, hz⟩ := g.injective.surjective_comp_right' (fun _ : Fin 9 => false) q
+    obtain ⟨hqC, hqD⟩ := hmixed q hq
+    rw [bank_eq_parityBank C g e hcover b q hz] at hqC ⊢
+    rw [bank_eq_parityBank D g e hcover b q hz] at hqD ⊢
+    exact mixed_five_axis_fibre_capacity b z e hsep hinside hqC hqD
+  change I.card ≤ 1
+  cases hpColour : colour p with
+  | false =>
+    have hpC' : (bank C g b p).Nonempty := hpC p hp hpColour ▸ hpNonempty
+    have hpD' : bank D g b p = ∅ := by simpa [hpColour] using hpure p hp
+    have hLeavesC (i) (hi : i ∈ I) : bank C g b (flip p i) = ∅ := by
+      have hiColour : colour (flip p i) = true := by simpa [hpColour] using hLeafColour i hi
+      simpa [hiColour] using hpure _ (hLeafPure i hi)
+    have hOther (i) (hi : i ∉ I) (hpi : flip p i ∈ P) : bank D g b (flip p i) = ∅ := by
+      simpa [hOtherColour i hi hpi, hpColour] using hpure _ hpi
+    exact Q9TwoOppositeNeighbours.opposite_neighbour_card_le_one b g e hcover hsep hc hC hD P hP p hp
+      I hLeafPure hpC' hpD' hOther hLeavesC hTotal hMixedJ hExposed hInterior h17 hMixedChosen hLeafBound
+  | true =>
+    have hpD' : (bank D g b p).Nonempty := hpD p hp hpColour ▸ hpNonempty
+    have hpC' : bank C g b p = ∅ := by simpa [hpColour] using hpure p hp
+    have hLeavesD (i) (hi : i ∈ I) : bank D g b (flip p i) = ∅ := by
+      have hiColour : colour (flip p i) = false := by simpa [hpColour] using hLeafColour i hi
+      simpa [hiColour] using hpure _ (hLeafPure i hi)
+    have hOther (i) (hi : i ∉ I) (hpi : flip p i ∈ P) : bank C g b (flip p i) = ∅ := by
+      simpa [hOtherColour i hi hpi, hpColour] using hpure _ hpi
+    exact Q9TwoOppositeNeighbours.opposite_neighbour_card_le_one b g e hcover hsep' hd hD hC P hP p hp
+      I hLeafPure hpD' hpC' hOther hLeavesD
+      (by simpa only [union_comm D C] using hTotal)
+      (by simpa only [union_comm D C] using hMixedJ)
+      (by simpa only [union_comm D C] using hExposed)
+      (by simpa only [union_comm D C] using hInterior)
+      (by simpa only [union_comm D C] using h17)
+      (fun r hr => by rw [Nat.add_comm]; exact hMixedChosen r hr)
+      (by simpa only [union_comm D C] using hLeafBound)
 
 open Classical in
 /-- In the eight-pure, eight-mixed geometry, opposite pure edges cannot be disjoint. -/
@@ -916,9 +963,33 @@ theorem opposite_edge_chosen_le_thirteen {C D : Finset (Q 9)} (b : Bool)
     (hpqc : colour p ≠ colour q) :
     (bank (C ∪ D) g b p).card + (bank (C ∪ D) g b q).card ≤ 13 :=
   (geometric_edge_obstructions b g e hcover hsep hinside hc hd hrC hrD hj hk hjk hmissing
-    P hP colour hpure hmixed hsize).2.2.2.2 hp hq hpq hpqc
+    P hP colour hpure hmixed hsize).2.2.2.2.1 hp hq hpq hpqc
+
+open Classical in
+/-- An occupied pure centre has at most one pure neighbour of the opposite colour. -/
+theorem opposite_neighbour_card_le_one {C D : Finset (Q 9)} (b : Bool)
+    (g : Fin 4 ↪ Fin 9) (e : Fin 5 ↪ Fin 9)
+    (hcover : ∀ j, j ∉ univ.map e ↔ ∃ i, g i = j)
+    (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
+    (hinside : ∀ T ∈ minimumDisplacements C D b 2, ¬ T ⊆ univ.map e)
+    (hc : IsBalanced C) (hd : IsBalanced D)
+    (hrC : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
+    (hrD : ((hypercube 9).induce (D : Set (Q 9))).IsRegularOfDegree 3)
+    {j k : Fin 9} (hj : j ∈ univ.map e) (hk : k ∈ univ.map e) (hjk : j ≠ k)
+    (hmissing : ∀ i ∉ univ.map e,
+      ({i, j} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2 ∧
+      ({i, k} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2)
+    (P : Finset (Q 4)) (hP : P.card = 8) (colour : Q 4 → Bool)
+    (hpure : ∀ p ∈ P, if colour p then bank C g b p = ∅ else bank D g b p = ∅)
+    (hmixed : ∀ p ∉ P, (bank C g b p).Nonempty ∧ (bank D g b p).Nonempty)
+    (hsize : C.card + D.card = 258)
+    {p : Q 4} (hp : p ∈ P) (hpNonempty : (bank (C ∪ D) g b p).Nonempty) :
+    (univ.filter (fun i : Fin 4 => flip p i ∈ P ∧ colour p ≠ colour (flip p i))).card ≤ 1 :=
+  (geometric_edge_obstructions b g e hcover hsep hinside hc hd hrC hrD hj hk hjk hmissing
+    P hP colour hpure hmixed hsize).2.2.2.2.2 hp hpNonempty
 
 #print axioms opposite_edge_chosen_le_fourteen
 #print axioms opposite_edge_chosen_le_thirteen
+#print axioms opposite_neighbour_card_le_one
 
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9EightPureOppositeEdges

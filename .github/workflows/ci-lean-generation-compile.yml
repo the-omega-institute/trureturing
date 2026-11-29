@@ -128,7 +128,7 @@ jobs:
       - uses: actions/download-artifact@v8
         if: inputs.kind == 'report'
         with:
-          name: module-plan-${{ github.run_id }}
+          name: module-plan-${{ inputs.source }}
           path: ${{ runner.temp }}
           digest-mismatch: error
       - uses: actions/setup-dotnet@v5
@@ -161,6 +161,26 @@ jobs:
         run: |
           python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           bash .github/actions/lean-compile-layer/prepare-dependencies.sh
+      - name: Seed this report lane from verified batches at the pinned source
+        if: inputs.kind == 'report'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          MODULE_LANE: ${{ matrix.lane }}
+        run: |
+          directory=.github/scripts
+          if [[ "$COMPILER_SOURCE" != "$WORKFLOW_SHA" ]]; then
+            helpers="$RUNNER_TEMP/report-worker-helpers/.github"
+            directory="$helpers/scripts"
+            mkdir -p "$directory" "$helpers/actions/lean-cache-shards"
+            for script in scripts/{seed-final-reports,restore_report_progress,report_backlog}.py actions/lean-cache-shards/pin-source.py; do
+              curl --fail --silent --show-error --retry 4 --retry-max-time 120 --max-time 30 \
+                "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$WORKFLOW_SHA/.github/$script" \
+                --output "$helpers/$script"
+            done
+          fi
+          python3 -B "$directory/seed-final-reports.py" --plan "$RUNNER_TEMP/module-plan.json" --lane "$MODULE_LANE"
       - name: Build and checkpoint the assigned publication targets
         if: inputs.kind == 'report'
         env:
