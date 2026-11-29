@@ -73,7 +73,11 @@ class FrozenMeasurement(unittest.TestCase):
             self.assertEqual(row["strict_omega"]["libraries"], ["OmegaInit", "OmegaMath"])
             self.assertNotEqual(row["strict_omega"]["statement_type_address"], row["statementTypeAddress"])
             generated = [row for row in private_inductive["declarations"] if row.get("officialDerivedOnly")]
-            self.assertTrue(any("noConfusion" in row["nameKey"] for row in generated))
+            self.assertTrue(any(row["nameKey"].endswith(",11:sizeOf_spec)") for row in generated))
+            no_confusion, = (row for row in private_inductive["declarations"]
+                             if row["nameKey"].endswith(",11:noConfusion)"))
+            self.assertIn("strict_omega", no_confusion)
+            self.assertNotIn("officialDerivedOnly", no_confusion)
             self.assertTrue(all(row["includeInStatement"] and "strict_omega" not in row for row in generated))
             self.assertTrue(all("strict_omega" in row for row in private_inductive["declarations"]
                                 if row["includeInStatement"] and row not in generated))
