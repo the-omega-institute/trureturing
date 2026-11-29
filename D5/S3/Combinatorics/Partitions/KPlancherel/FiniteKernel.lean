@@ -36,12 +36,6 @@ def doob (Q : S → S → F) (h : S → F) (x y : S) : F :=
   Q x y * h y / h x
 
 omit [IsStrictOrderedRing F] in
-theorem doob_row_sum (Q : S → S → F) (h : S → F)
-    (positive : ∀ x, 0 < h x) (harmonic : ∀ x, (∑ y, Q x y * h y) = h x)
-    (x : S) : (∑ y, doob Q h x y) = 1 := by
-  simp only [doob, ← Finset.sum_div, harmonic, div_self (positive x).ne']
-
-omit [IsStrictOrderedRing F] in
 theorem stationary_product (Q : S → S → F) (h : S → F) (c : S ≃ S)
     (positive : ∀ x, 0 < h x) (harmonic : ∀ x, (∑ y, Q x y * h y) = h x)
     (reverse : ∀ x y, Q x y = Q (c y) (c x)) :

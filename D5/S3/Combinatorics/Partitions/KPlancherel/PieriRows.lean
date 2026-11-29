@@ -447,7 +447,7 @@ private theorem pieri_fails_zero (m : Multiplicities 0) :
   simp
 
 open Omega.SquarefreeValues in
-theorem pieri_of_polynomial {k : ℕ} (_hk : 0 < k) (m : Multiplicities k)
+theorem pieri_of_polynomial {k : ℕ} (m : Multiplicities k)
     (h : let σ := Fin (degree m + 1)
          MvPolynomial.hsymm σ ℚ 1 * sourcePolynomial σ m =
            ∑ n ∈ weakCoverTargets m, sourcePolynomial σ n) :

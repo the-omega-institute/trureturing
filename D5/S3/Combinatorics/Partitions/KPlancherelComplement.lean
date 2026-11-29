@@ -37,7 +37,7 @@ theorem real_stationary_law (hk : 0 < k) :
     rw [sourcePolynomial_rectangle]
     exact sourcePolynomial_add_rectangle _ (liftReduced r) i
   have pieri (r : Reduced k) :=
-    pieri_of_polynomial hk (liftReduced r) (sourcePolynomial_oneBoxPieri hk r)
+    pieri_of_polynomial (liftReduced r) (sourcePolynomial_oneBoxPieri hk r)
   have positive (r : Reduced k) : 0 < sourceCoefficient (liftReduced r) :=
     sourceCoefficient_pos (liftReduced r)
   let : Nonempty (Reduced k) := ⟨fun i => ⟨0, Nat.sub_pos_of_lt i.isLt⟩⟩
