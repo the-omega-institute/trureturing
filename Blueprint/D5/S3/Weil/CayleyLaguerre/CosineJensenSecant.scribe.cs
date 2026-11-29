@@ -19,7 +19,7 @@ internal sealed class CosineJensenSecantDocument : IScribeDocumentDefinition
                 F.Id("m"), Sp, Gt, Sp, D(0), Comma, Sp,
                 F.Id("c"), Sp, Pow(Call("cos", Divide(Pi, F.Id("m"))), F.Id("m")),
                 Sp, Leq, Sp, Call("exp", F.Id("t")), Sp, Rightarrow, Sp,
-                Call("Hyperbolic", Call("J", Seq(F.Id("m"), Plus, D(1)), D(0))))),
+                Call("Hyperbolic", Call("J", Seq(F.Id("m"), Plus, D(1)), D(0)))))),
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
