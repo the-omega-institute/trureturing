@@ -27,23 +27,25 @@ internal sealed class SupportedDocument : IScribeDocumentDefinition
                         + "give the real trace of A(log A−log B).")),
                     Paragraph(Text(
                         "Add the orthogonal kernel projection K to B. This replaces the zero "
-                        + "eigenvalues by one and preserves the finite logarithm. For s≥0, "
+                        + "eigenvalues by one. The finite logarithm is preserved since the real "
+                        + "logarithm evaluates to zero at both zero and one in this calculus. For s≥0, "
                         + "sK is orthogonal to the positive part of A−sB, so it changes only "
                         + "the negative part. The left integrand gains the constant Tr K. "
                         + "Its integral cancels the change in the trace correction."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("integral-forward-profile-loss-of-positive"),
-                DeclarationHandle.Create(Module + ".integral_forwardProfile_loss_of_positive"),
+                DescribeId.Create("relative-entropy-loss-eq-integral-helstrom-gap-density-of-support"),
+                DeclarationHandle.Create(Module + ".relativeEntropyLoss_eq_integral_helstromGapDensity_of_support"),
                 H("Entropy loss under a positive trace-preserving map"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Let T be a positive trace-preserving complex-linear map between finite "
                     + "matrix spaces, and let A,B be positive semidefinite. Assume ker B lies "
-                    + "in ker A and ker T(B) lies in ker T(A). Subtract the output forward "
-                    + "profile from the input forward profile and divide by the positive "
-                    + "parameter s. The resulting function is integrable on (0,∞). Its integral "
+                    + "in ker A and ker T(B) lies in ker T(A). The Helstrom gap density is "
+                    + "the difference of the pencil trace norms divided by 2s. Trace preservation "
+                    + "identifies it with the forward-profile difference divided by s. This "
+                    + "density is integrable on (0,∞), and its integral "
                     + "equals the input trace-log pairing minus the output trace-log pairing. "
                     + "Trace preservation cancels both trace corrections."))),
                 DescribeRole.Theorem),

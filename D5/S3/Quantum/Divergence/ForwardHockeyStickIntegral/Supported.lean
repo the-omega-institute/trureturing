@@ -8,6 +8,7 @@
 
 import D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral
 import D5.S3.Quantum.Divergence.CanonicalRelativeModularModel
+import D5.S3.Quantum.Recovery.DefectMoments.PetzPhysicalHelstromDensity
 
 /-!
 # Forward hockey-stick integrals for supported references
@@ -27,6 +28,8 @@ open scoped CStarAlgebra ComplexOrder Matrix MatrixOrder Matrix.Norms.L2Operator
 open D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral
 open D5.S3.Quantum.Divergence.SupportAwareRelativeEntropy
 open D5.S3.Quantum.Foundation.FiniteStateChannel
+open D5.S3.Quantum.Recovery.DefectMoments.PetzPhysicalHelstromDensity
+  (helstromGapDensity helstromGap helstromGap_eq_forwardProfile_sub)
 open D5.S3.Quantum.Information.PartialTraceMutualInformation (density_posSemidef)
 
 namespace D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral.Supported
@@ -88,12 +91,10 @@ theorem integral_forwardProfile_eq_umegaki_of_support {A B : Matrix n n ℂ}
     change B * cfc kernelIndicator B = 0
     rw [← hmul, hzero, cfc_const_zero]
   have hAK : A * K = 0 := by
-    apply Matrix.ext
-    intro i j
-    have hz := hAB (K *ᵥ Pi.single j (1 : ℂ)) (by
-      rw [Matrix.mulVec_mulVec, hBK, Matrix.zero_mulVec])
-    rw [Matrix.mulVec_mulVec, Matrix.mulVec_single_one] at hz
-    simpa only [Matrix.col_apply, Matrix.zero_apply, Pi.zero_apply] using congrFun hz i
+    apply Matrix.ext_iff_mulVec.mpr
+    intro v
+    rw [Matrix.zero_mulVec, ← Matrix.mulVec_mulVec]
+    exact hAB (K *ᵥ v) (by rw [Matrix.mulVec_mulVec, hBK, Matrix.zero_mulVec])
   have hfill : cfc fill B = B + K := by
     change cfc (fun t => (fun x : ℝ => x) t + kernelIndicator t) B =
       B + cfc kernelIndicator B
@@ -109,13 +110,13 @@ theorem integral_forwardProfile_eq_umegaki_of_support {A B : Matrix n n ℂ}
       exact hB.eigenvalues_nonneg i
     by_cases hz : t = 0
     · simp [fill, kernelIndicator, hz]
-    · simpa [fill, kernelIndicator, hz] using lt_of_le_of_ne ht0 hz.symm
+    · simpa [fill, kernelIndicator, hz] using lt_of_le_of_ne ht0 (Ne.symm hz)
   have hlog : cfc Real.log (B + K) = cfc Real.log B := by
     rw [← hfill, ← cfc_comp Real.log fill B hB.isHermitian.isSelfAdjoint
       ((B.finite_real_spectrum.image fill).continuousOn _) (hcont _)]
     apply cfc_congr
     intro t _
-    by_cases ht : t = 0 <;> simp [Function.comp_def, fill, kernelIndicator, ht]
+    by_cases ht : t = 0 <;> simp [fill, kernelIndicator, ht]
 
   let E := forwardProfile hA.isHermitian hB.isHermitian
   let F := forwardProfile hA.isHermitian hBfill.isHermitian
@@ -182,23 +183,25 @@ theorem integral_forwardProfile_eq_umegaki_of_support {A B : Matrix n n ℂ}
 /-- A positive trace-preserving map has entropy loss equal to the integral of
 the forward-profile difference divided by the parameter. Each reference kernel
 must lie in the kernel of its numerator. -/
-theorem integral_forwardProfile_loss_of_positive
+theorem relativeEntropyLoss_eq_integral_helstromGapDensity_of_support
     (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
     (hpos : ∀ X, X.PosSemidef → (T X).PosSemidef)
     (htr : ∀ X, (T X).trace = X.trace) {A B : Matrix n n ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef)
     (hin : ∀ v, B *ᵥ v = 0 → A *ᵥ v = 0)
     (hout : ∀ v, T B *ᵥ v = 0 → T A *ᵥ v = 0) :
-    let E := forwardProfile hA.isHermitian hB.isHermitian
-    let F := forwardProfile (hpos A hA).isHermitian (hpos B hB).isHermitian
-    IntegrableOn (fun s => (E s - F s) / s) (Ioi 0) ∧
+    IntegrableOn (helstromGapDensity T A B) (Ioi 0) ∧
     (A * (CFC.log A - CFC.log B)).trace.re -
       (T A * (CFC.log (T A) - CFC.log (T B))).trace.re =
-      ∫ s in Ioi (0 : ℝ), (E s - F s) / s := by
-  dsimp only
+      ∫ s in Ioi (0 : ℝ), helstromGapDensity T A B s := by
   let E := forwardProfile hA.isHermitian hB.isHermitian
   let F := forwardProfile (hpos A hA).isHermitian (hpos B hB).isHermitian
-  let g (s : ℝ) := (E s - F s) / s
+  let g := helstromGapDensity T A B
+  have hdensity (s : ℝ) : g s = (E s - F s) / s := by
+    unfold g helstromGapDensity
+    rw [← div_div, ← helstromGap,
+      helstromGap_eq_forwardProfile_sub T htr hA.isHermitian hB.isHermitian
+        (hpos A hA).isHermitian (hpos B hB).isHermitian]
   let li (s : ℝ) := (E s - rtrace (A - s • B)) / s
   let lo (s : ℝ) := (F s - rtrace (T A - s • T B)) / s
   let ri (s : ℝ) := E s / s
@@ -207,16 +210,19 @@ theorem integral_forwardProfile_loss_of_positive
   obtain ⟨hLo, hRo, houtput⟩ :=
     integral_forwardProfile_eq_umegaki_of_support (hpos A hA) (hpos B hB) hout
   have hpencil (s : ℝ) : T A - s • T B = T (A - s • B) := by
-    rw [map_sub, (T.restrictScalars ℝ).map_smul s B]
+    have hs : T (s • B) = s • T B := (T.restrictScalars ℝ).map_smul s B
+    rw [map_sub, hs]
   have hleft : (fun s => li s - lo s) = g := by
     funext s
-    simp only [li, lo, g, hpencil, rtrace, htr, ← sub_div]
+    simp only [li, lo, hdensity, hpencil, rtrace, htr, ← sub_div]
     congr 1
     ring
-  have hright : (fun s => ri s - ro s) = g := funext fun s => (sub_div _ _ _).symm
+  have hright : (fun s => ri s - ro s) = g :=
+    funext fun s => (sub_div _ _ _).symm.trans (hdensity s).symm
   have hL : IntegrableOn g (Ioo 0 1) := hleft ▸ hLi.sub hLo
   have hR : IntegrableOn g (Ioi 1) := hright ▸ hRi.sub hRo
-  have hL' : IntegrableOn g (Ioc 0 1) := integrableOn_Ioc_iff_integrableOn_Ioo.mpr hL
+  have hL' : IntegrableOn g (Ioc 0 1) := by
+    rwa [integrableOn_Ioc_iff_integrableOn_Ioo]
   have hunion := Ioc_union_Ioi_eq_Ioi (show (0 : ℝ) ≤ 1 by norm_num)
   refine ⟨hunion ▸ hL'.union hR, ?_⟩
   change _ = ∫ s in Ioi (0 : ℝ), g s
@@ -227,7 +233,7 @@ theorem integral_forwardProfile_loss_of_positive
   change (A * (CFC.log A - cfc Real.log B)).trace.re -
     (T A * (CFC.log (T A) - cfc Real.log (T B))).trace.re = _
   have htrace : rtrace (T A - T B) = rtrace (A - B) := by
-    rw [← map_sub, rtrace, htr]
+    simp only [← map_sub, rtrace, htr]
   rw [hinput, houtput, htrace]
   ring
 
@@ -258,15 +264,16 @@ theorem integral_forwardProfile_loss_channel (Φ : QuantumChannel n k) (ρ σ : 
       finiteTraceLogRelativeEntropy (Φ.mapState ρ) (Φ.mapState σ) =
       ∫ s in Ioi (0 : ℝ), (E s - F s) / s := by
   dsimp only
-  letI : Nonempty n :=
-    D5.S3.Quantum.Divergence.ConditionalHockeyStickOrthogonalReduction.state_nonempty
-      ⟨density_posSemidef ρ, ρ.trace_eq_one⟩
-  letI : Nonempty k :=
-    D5.S3.Quantum.Divergence.ConditionalHockeyStickOrthogonalReduction.state_nonempty
-      ⟨density_posSemidef (Φ.mapState ρ), (Φ.mapState ρ).trace_eq_one⟩
-  have hout :=
-    (D5.S3.Quantum.Divergence.CanonicalChannelDPI.supported_relative_modular_model Φ ρ σ hs)
-      .outputSupport
+  have nonempty {ι : Type*} [Fintype ι] [DecidableEq ι] (τ : DensityState ι) : Nonempty ι := by
+    classical
+    by_contra h
+    haveI : IsEmpty ι := not_nonempty_iff.mp h
+    exact one_ne_zero (τ.trace_eq_one.symm.trans (Matrix.trace_eq_zero_of_isEmpty τ.1))
+  let : Nonempty n := nonempty ρ
+  let : Nonempty k := nonempty (Φ.mapState ρ)
+  let model :=
+    D5.S3.Quantum.Divergence.CanonicalChannelDPI.supported_relative_modular_model Φ ρ σ hs
+  have hout := model.outputSupport
   let T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ := CStarMatrix.ofMatrixₗ.symm.toLinearMap.comp
     (Φ.toCompletelyPositiveMap.toLinearMap.comp CStarMatrix.ofMatrixₗ.toLinearMap)
   have hpos (X : Matrix n n ℂ) (hX : X.PosSemidef) : (T X).PosSemidef :=
@@ -277,15 +284,25 @@ theorem integral_forwardProfile_loss_channel (Φ : QuantumChannel n k) (ρ σ : 
   have htr (X : Matrix n n ℂ) : (T X).trace = X.trace :=
     Φ.trace_preserving (CStarMatrix.ofMatrix X)
   have hin' : ∀ v, CStarMatrix.ofMatrix.symm σ.1 *ᵥ v = 0 →
-      CStarMatrix.ofMatrix.symm ρ.1 *ᵥ v = 0 := fun v hv => hs (a := v) hv
+      CStarMatrix.ofMatrix.symm ρ.1 *ᵥ v = 0 := fun _ hv => hs hv
   have hout' : ∀ v, T (CStarMatrix.ofMatrix.symm σ.1) *ᵥ v = 0 →
-      T (CStarMatrix.ofMatrix.symm ρ.1) *ᵥ v = 0 := fun v hv => hout (a := v) hv
+      T (CStarMatrix.ofMatrix.symm ρ.1) *ᵥ v = 0 := fun _ hv => hout hv
   rw [finiteTraceLog_eq_matrix, finiteTraceLog_eq_matrix (Φ.mapState ρ)]
-  exact integral_forwardProfile_loss_of_positive T hpos htr
+  have hdensity : helstromGapDensity T (CStarMatrix.ofMatrix.symm ρ.1)
+      (CStarMatrix.ofMatrix.symm σ.1) = _ := by
+    funext s
+    unfold helstromGapDensity
+    rw [← div_div, ← helstromGap,
+      helstromGap_eq_forwardProfile_sub T htr (density_posSemidef ρ).isHermitian
+        (density_posSemidef σ).isHermitian
+        (density_posSemidef (Φ.mapState ρ)).isHermitian
+        (density_posSemidef (Φ.mapState σ)).isHermitian]
+  have h := relativeEntropyLoss_eq_integral_helstromGapDensity_of_support T hpos htr
     (density_posSemidef ρ) (density_posSemidef σ) hin' hout'
+  rwa [hdensity] at h
 
 #print axioms integral_forwardProfile_eq_umegaki_of_support
-#print axioms integral_forwardProfile_loss_of_positive
+#print axioms relativeEntropyLoss_eq_integral_helstromGapDensity_of_support
 #print axioms integral_forwardProfile_loss_channel
 
 end D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral.Supported
