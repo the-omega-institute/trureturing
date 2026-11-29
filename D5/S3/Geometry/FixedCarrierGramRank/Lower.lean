@@ -33,9 +33,9 @@ meta import Mathlib.Tactic.Ring
 /-!
 Omega original.
 
-The reflected four-point Gram identity gives a contrast bound. At saturation it
-yields an identity of full kernel rows. The readings `(t, d) = (8/9, 1/3)`
-force rank at least five on the fixed carrier.
+The reflected four-point Gram identity bounds the signed contrast at arbitrary
+diagonal value. At unit-diagonal saturation it yields an identity of full kernel
+rows. The readings `(t, d) = (8/9, 1/3)` force rank at least five on the fixed carrier.
 -/
 
 set_option autoImplicit false
@@ -75,25 +75,26 @@ theorem reflected_gram_quadratic {G : Type*} [AddCommGroup G] {R : Type*} [CommR
     Matrix.cons_val_succ, add_zero, diag, h₁, h₂, h₃, h₄, h₅, h₆]
   ring
 
-/-- A normalized symmetric kernel satisfies the reflected contrast bound whenever its reflected
-Gram form is nonnegative for every scalar coefficient on this four-point sample. -/
+/-- A symmetric, translation-invariant kernel satisfies the reflected contrast bound with
+diagonal `K 0 0` if the reflected Gram form is nonnegative for every scalar coefficient. -/
 theorem reflected_contrast_bound {G : Type*} [AddCommGroup G]
     {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] {K : G → G → R}
     (g h : G) (hsymm : ∀ x y, K x y = K y x)
-    (htrans : ∀ x y z, K (x + z) (y + z) = K x y) (hnorm : K 0 0 = 1)
+    (htrans : ∀ x y z, K (x + z) (y + z) = K x y)
     (hpos : ∀ c : R, 0 ≤ gramQuadratic K ![0, g, h, g - h] ![1, -1, -c, c]) :
-    (K 0 h - K g h) ^ 2 ≤ (1 - K 0 g) * (1 - K 0 (g - h - h)) := by
+    (K 0 h - K g h) ^ 2 ≤ (K 0 0 - K 0 g) * (K 0 0 - K 0 (g - h - h)) := by
+  let e := K 0 0
   let t := K 0 g
   let d := K 0 h - K g h
   let s := K 0 (g - h - h)
-  have hpoly (c : R) : 0 ≤ (1 - s) * (c * c) + (-2 * d) * c + (1 - t) := by
+  have hpoly (c : R) : 0 ≤ (e - s) * (c * c) + (-2 * d) * c + (e - t) := by
     have hc := hpos c
-    rw [reflected_gram_quadratic htrans, hnorm, hsymm g 0, hsymm h 0, hsymm h g,
+    rw [reflected_gram_quadratic htrans, hsymm g 0, hsymm h 0, hsymm h g,
       hsymm (g - h - h) 0] at hc
-    change 0 ≤ 2 * 1 - (t + t) - 2 * c * (d + d) + c ^ 2 * (2 * 1 - (s + s)) at hc
+    change 0 ≤ 2 * e - (t + t) - 2 * c * (d + d) + c ^ 2 * (2 * e - (s + s)) at hc
     linarith only [hc]
   have hdisc := discrim_le_zero hpoly
-  change d ^ 2 ≤ (1 - t) * (1 - s)
+  change d ^ 2 ≤ (e - t) * (e - s)
   unfold discrim at hdisc
   linarith only [hdisc]
 
@@ -104,18 +105,18 @@ private abbrev Row := Carrier → ℚ
 private def gramReal {n : ℕ} (K : Carrier → Carrier → ℚ) (p : Fin n → Carrier) :
     Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j => K (p i) (p j)
 
-private theorem quadratic_nonneg {n bound : ℕ} {K : Carrier → Carrier → ℚ}
-    (hk : IsGramKernel bound K) (p : Fin n → Carrier) (a : Fin n → ℚ) :
+private theorem quadratic_nonneg {n : ℕ} {K : Carrier → Carrier → ℚ} {p : Fin n → Carrier}
+    (hpsd : (gramReal K p).PosSemidef) (a : Fin n → ℚ) :
     0 ≤ gramQuadratic K p a := by
-  have h := Matrix.PosSemidef.dotProduct_mulVec_nonneg (hk.psd n p) (fun i => (a i : ℝ))
+  have h := hpsd.dotProduct_mulVec_nonneg (fun i => (a i : ℝ))
   have hcast : (gramQuadratic (R := ℚ) K p a : ℝ) =
       star (fun i => (a i : ℝ)) ⬝ᵥ (gramReal K p *ᵥ fun i => (a i : ℝ)) := by
     simp [gramQuadratic, gramReal, Matrix.mulVec, dotProduct, star_trivial]
   exact_mod_cast (show (0 : ℝ) ≤ (gramQuadratic (R := ℚ) K p a : ℝ) from hcast.symm ▸ h)
 
-private theorem quadratic_zero_rows {n bound : ℕ} {K : Carrier → Carrier → ℚ}
-    (hk : IsGramKernel bound K) {p : Fin n → Carrier} {a : Fin n → ℚ}
-    (ha : gramQuadratic K p a = 0) (x : Carrier) :
+private theorem quadratic_zero_rows {n : ℕ} {K : Carrier → Carrier → ℚ}
+    {p : Fin n → Carrier} {a : Fin n → ℚ} (ha : gramQuadratic K p a = 0) (x : Carrier)
+    (hpsd : (gramReal K (Fin.cons x p)).PosSemidef) :
     (∑ j, K x (p j) * a j) = 0 := by
   let p' : Fin (n + 1) → Carrier := Fin.cons x p
   let a' : Fin (n + 1) → ℚ := Fin.cons 0 a
@@ -125,7 +126,7 @@ private theorem quadratic_zero_rows {n bound : ℕ} {K : Carrier → Carrier →
   have hzero : star b ⬝ᵥ (gramReal K p' *ᵥ b) = 0 := by
     have hc : (gramQuadratic (R := ℚ) K p' a' : ℝ) = 0 := by exact_mod_cast hq
     simpa [gramQuadratic, b, gramReal, Matrix.mulVec, dotProduct, star_trivial] using hc
-  have hv := (Matrix.PosSemidef.dotProduct_mulVec_zero_iff (hk.psd (n + 1) p') (x := b)).mp hzero
+  have hv := (hpsd.dotProduct_mulVec_zero_iff (x := b)).mp hzero
   have h := congrFun hv 0
   have h' : (∑ j, (K x (p j) : ℝ) * (a j : ℝ)) = 0 := by
     simpa [gramReal, b, p', a', Matrix.mulVec, dotProduct, Fin.sum_univ_succ] using h
@@ -148,9 +149,9 @@ private theorem saturation_rows {bound : ℕ} {K : Carrier → Carrier → ℚ}
     K 0 (g - h - h) = 0 ∧ ∀ x, K 0 x - K g x = d * (K h x - K (g - h) x) := by
   let p : Fin 4 → Carrier := ![0, g, h, g - h]
   let a : Fin 4 → ℚ := ![1, -1, -d, d]
-  have hb := reflected_contrast_bound g h hk.symmetric hk.translate (hk.normalized 0)
-    (fun c => quadratic_nonneg hk p ![1, -1, -c, c])
-  rw [ht, hc, sub_sub_cancel] at hb
+  have hb := reflected_contrast_bound g h hk.symmetric hk.translate
+    (fun c => quadratic_nonneg (hk.psd 4 p) ![1, -1, -c, c])
+  rw [hk.normalized 0, ht, hc, sub_sub_cancel] at hb
   have hz : K 0 (g - h - h) = 0 := by
     have hmul : d ^ 2 * 1 ≤ d ^ 2 * (1 - K 0 (g - h - h)) := by simpa only [mul_one] using hb
     have hs := (mul_le_mul_iff_right₀ (sq_pos_of_ne_zero hd)).mp hmul
@@ -161,7 +162,7 @@ private theorem saturation_rows {bound : ℕ} {K : Carrier → Carrier → ℚ}
       hk.symmetric h 0, hk.symmetric h g, hk.symmetric (g - h - h) 0, ht, hc, hz]
     ring
   refine ⟨hz, fun x => ?_⟩
-  have hrow := quadratic_zero_rows hk hqz x
+  have hrow := quadratic_zero_rows hqz x (hk.psd 5 (Fin.cons x p))
   simp only [p, a, Fin.sum_univ_succ, Fin.sum_univ_zero, Matrix.cons_val_zero,
     Matrix.cons_val_succ, add_zero, hk.symmetric x] at hrow
   linear_combination hrow

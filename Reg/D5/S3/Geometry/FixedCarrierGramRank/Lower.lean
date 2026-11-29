@@ -365,35 +365,37 @@ universe g r
 
 private abbrev signature : Signature :=
   Reg.Support.UniverseSingleReadout.signature
-    (Σ G : Type g, Σ _ : AddCommGroup G, Σ R : Type r, G → G → R)
+    (Σ G : Type g, Σ _ : AddCommGroup G, Σ R : Type r, Σ _ : G → G → R, G)
     (fun p => p.1) (fun p => p.2.2.1)
 
 private def actual : Realization signature.{g,r} :=
-  realize signature (fun _ ⟨_, group, _, K⟩ x =>
+  realize signature (fun _ ⟨_, group, _, K, _⟩ x =>
     letI := group
     K 0 x) (fun e => nomatch e)
 
-private def diagonal : Realization signature.{g,r} :=
-  realize signature (fun _ ⟨_, group, _, K⟩ _ =>
+/- At the diagonal, substitute the overlap with the fixed theorem point. -/
+private def overlapAtDiagonal : Realization signature.{g,r} :=
+  realize signature (fun _ ⟨_, group, _, K, g⟩ x =>
     letI := group
-    K 0 0) (fun e => nomatch e)
+    open Classical in
+    if x = 0 then K 0 g else K 0 x) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature.{g,r}
   Law A := ∀ {G : Type g} [group : AddCommGroup G] {R : Type r} [Field R]
       [LinearOrder R] [IsStrictOrderedRing R] {K : G → G → R}
       (g h : G), (∀ x y, K x y = K y x) →
-      (∀ x y z, K (x + z) (y + z) = K x y) → K 0 0 = 1 →
+      (∀ x y z, K (x + z) (y + z) = K x y) →
       (∀ c : R, 0 ≤ gramQuadratic K ![0, g, h, g - h] ![1, -1, -c, c]) →
-      (K 0 h - K g h) ^ 2 ≤ (1 - K 0 g) *
-        (1 - A.readout () ⟨G, group, R, K⟩ (g - h - h))
+      (K 0 h - K g h) ^ 2 ≤ (A.readout () ⟨G, group, R, K, g⟩ 0 - K 0 g) *
+        (A.readout () ⟨G, group, R, K, g⟩ 0 - K 0 (g - h - h))
 
 private local instance liftedRatOrder : IsStrictOrderedRing (ULift.{r} ℚ) :=
   Function.Injective.isStrictOrderedRing ULift.down rfl rfl (fun _ _ => rfl)
     (fun _ _ => rfl) Iff.rfl Iff.rfl
 
 private def calibration (x y : ULift.{g} ℤ) : ULift.{r} ℚ :=
-  if x = y then 1 else 0
+  if x = y then 2 else 1
 
 private theorem calibration_symm (x y : ULift.{g} ℤ) :
     calibration.{g,r} x y = calibration y x := by
@@ -403,27 +405,30 @@ private theorem calibration_translate (x y z : ULift.{g} ℤ) :
     calibration.{g,r} (x + z) (y + z) = calibration x y := by
   simp [calibration]
 
-private theorem diagonal_fails : ¬ arena.{g,r}.Law diagonal := by
+private theorem overlapAtDiagonal_fails : ¬ arena.{g,r}.Law overlapAtDiagonal := by
   intro law
-  have hzero : calibration.{g,r} 0 1 = 0 := by simp [calibration]
-  have hone : calibration.{g,r} 0 0 = 1 := by simp [calibration]
+  have hone : calibration.{g,r} 0 1 = 1 := by simp [calibration]
+  have htwo : calibration.{g,r} 0 0 = 2 := by simp [calibration]
   have hpos (c : ULift.{r} ℚ) :
       0 ≤ gramQuadratic calibration.{g,r} ![0, 1, 0, 1 - 0] ![1, -1, -c, c] := by
     rw [reflected_gram_quadratic calibration_translate]
-    simp only [sub_zero, hone, calibration_symm 1 0, hzero]
+    simp only [sub_zero, htwo, calibration_symm 1 0, hone]
     calc
       _ = 2 * (c - 1) ^ 2 := by ring
       _ ≥ 0 := mul_nonneg (by norm_num) (sq_nonneg _)
-  have bad := law (K := calibration.{g,r}) 1 0 calibration_symm calibration_translate hone hpos
-  change (calibration.{g,r} 0 0 - calibration 1 0) ^ 2 ≤
-    (1 - calibration 0 1) * (1 - calibration 0 0) at bad
-  simp only [sub_zero, hone, calibration_symm 1 0, hzero, sub_self, mul_zero] at bad
-  change (1 : ℚ) ^ 2 ≤ 0 at bad
+  have bad := law (K := calibration.{g,r}) 1 0 calibration_symm calibration_translate hpos
+  have hread :
+      overlapAtDiagonal.readout () ⟨ULift.{g} ℤ, inferInstance, ULift.{r} ℚ,
+        calibration.{g,r}, 1⟩ 0 = 1 := by
+    simp [overlapAtDiagonal, realize, hone]
+  rw [hread] at bad
+  simp only [sub_zero, htwo, calibration_symm 1 0, hone] at bad
+  change (2 - 1 : ℚ) ^ 2 ≤ (1 - 1) * (1 - 1) at bad
   norm_num at bad
 
 private theorem dependence : ObservationalDependence signature.{g,r} actual := by
   intro i
-  refine ⟨⟨ULift.{g} ℤ, inferInstance, ULift.{r} ℚ, calibration.{g,r}⟩, 0, 1, ?_⟩
+  refine ⟨⟨ULift.{g} ℤ, inferInstance, ULift.{r} ℚ, calibration.{g,r}, 1⟩, 0, 1, ?_⟩
   change calibration.{g,r} 0 0 ≠ calibration.{g,r} 0 1
   simp [calibration]
 
@@ -432,8 +437,9 @@ def family : Registration arena.{g,r}
   actual := actual
   bridge := Iff.rfl
   variation :=
-    ⟨@Omega.Geometry.FixedCarrierGramRank.reflected_contrast_bound.{g,r}, diagonal, diagonal_fails⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ diagonal_fails
+    ⟨@Omega.Geometry.FixedCarrierGramRank.reflected_contrast_bound.{g,r},
+      overlapAtDiagonal, overlapAtDiagonal_fails⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ overlapAtDiagonal_fails
   dependence := dependence
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -458,10 +464,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.FixedCarrierGramRank.Lower
     definition := none
-    coordinates := #[0, 2, 6]
+    coordinates := #[0, 2, 6, 7]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "arg", "arg", "arg"]
+        "body", "body", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

@@ -25,14 +25,22 @@ internal sealed class FixedCarrierContrastRankDocument : IScribeDocumentDefiniti
                     + "and two sample points exist for every admissible pair exactly when r ≥ 5.")),
                 Paragraph(Text("The saturated pair t = 8/9 and d = 1/3 has d² = 1 − t = 1/9. "
                     + "Its mixed readings are K(0, h) = 2/3 and K(g, h) = 1/3. The lower bound "
-                    + "applies the rank-four obstruction from the saturation argument. That argument "
-                    + "uses the reflected Gram form to force a zero at the reflected pair and an "
-                    + "identity of full kernel rows. In rank at most four the row identity and "
+                    + "applies the rank-four obstruction from the saturation argument. It uses "
+                    + "the diagonal-one specialization of the reflected Gram bound, along with "
+                    + "nonnegativity and saturation, to force K(0, g − h − h) = 0 and then "
+                    + "derive an identity of full kernel rows. In rank at most four the row identity and "
                     + "reflected zero force a rational phase coordinate b satisfying d² + 3b² = 1 "
                     + "for nonzero saturated d. At d = 1/3 this requires b² = 8/27. Its reduced "
-                    + "numerator 8 lies strictly between the squares 4 and 9.")),
+                    + "numerator 8 lies strictly between the squares 4 and 9. The overlap and "
+                    + "signed contrast alone give the obstruction under the kernel hypotheses.")),
                 Paragraph(Text("The upper bound builds whole-group kernels from functions of the "
                     + "cyclic and integer coordinates, with at most five real Gram coordinates. "
+                    + "At the cyclic half-turn (3, 0), the cyclic phase has real part −1 and "
+                    + "the integer phase is one. In the weighted construction, both sign "
+                    + "characters also give −1 there, and the weights sum to one, so this "
+                    + "contribution cancels the constant term. In the tensor construction, "
+                    + "the phase product at that displacement is −1 and cancels the constant "
+                    + "term directly. Thus the same displacement gives zero for every target. "
                     + "The construction can change the phase, weights, and sample points with "
                     + "the target readings. All these choices are made using the same "
                     + "group (ℤ/6ℤ) × ℤ."))),
