@@ -320,7 +320,7 @@ private theorem product_coloring (q L : ℕ)
   · intro i
     rw [labelGraph_pullback_embedding D e.toEmbedding i]
     have hcard :
-        ((D.labelGraph i).comap e).edgeSet.ncard = (D.labelGraph i).edgeSet.ncard := by
+        ((D.labelGraph i).comap e.toEmbedding).edgeSet.ncard = (D.labelGraph i).edgeSet.ncard := by
       simp only [← Set.fintypeCard_eq_ncard, card_edgeSet]
       exact (SimpleGraph.Iso.comap e (D.labelGraph i)).card_edgeFinset_eq
     rw [hcard]
