@@ -6,15 +6,12 @@
    utility: none
    digest: Covariance square-root converse and divergent harmonic cutoffs. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Analysis.NullConeGravity.QuarterPowerSqrtHilbertSchmidt
 import D5.S3.Quantum.Analysis.NullConeGravity.NullDiamondDimensionThreshold
 import D5.S3.Quantum.Analysis.TraceClass.HilbertSchmidt
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 import Mathlib.Topology.Algebra.InfiniteSum.Real
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

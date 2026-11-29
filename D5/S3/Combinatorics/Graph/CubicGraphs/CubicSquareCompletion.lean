@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 
 /-!
@@ -16,8 +15,6 @@ Omega original.
 
 Square completion at cubic neighbors of a vertex forces complete bipartite structure.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

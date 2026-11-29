@@ -13,8 +13,6 @@ import Mathlib.Tactic.NoncommRing
 
 /-! The energy along scalar translations of a complex Hermitian Wu direction. -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

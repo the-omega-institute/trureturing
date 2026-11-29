@@ -6,14 +6,11 @@
    utility: none
    digest: Schur's intertwiner conclusion for families of unitary Hilbert-space operators. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Tactic
 
 /-! Omega original.
 Schur's intertwiner conclusion for families of unitary Hilbert-space operators. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

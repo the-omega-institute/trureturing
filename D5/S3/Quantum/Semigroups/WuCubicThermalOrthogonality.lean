@@ -10,8 +10,6 @@ import D5.S3.Quantum.Semigroups.WuCubicThermalBasis
 
 /-! The Gibbs-symmetric Gram matrix of the physical two-mode Wu basis. -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

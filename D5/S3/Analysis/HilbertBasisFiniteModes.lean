@@ -6,14 +6,11 @@
    utility: none
    digest: Hilbert-basis synthesis from a finite tuple and its exact coordinate and inner-product formulas. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Tactic
 
 /-! Omega original.
 Hilbert-basis synthesis from a finite tuple and its exact coordinate and inner-product formulas. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

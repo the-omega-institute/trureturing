@@ -6,7 +6,6 @@
    utility: none
    digest: A bounded increasing net of positive operators in a concrete von Neumann algebra converges strongly to its least upper bound. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.InnerProductSpace.StarOrder
@@ -19,8 +18,6 @@ Omega original.
 A bounded increasing net of positive operators in a concrete von Neumann algebra
 converges strongly to its least upper bound. Vector expectations preserve this bound.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

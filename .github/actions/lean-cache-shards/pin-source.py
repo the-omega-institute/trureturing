@@ -6,15 +6,70 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
+import time
+
+
+def gh_read(*args):
+    """Retry idempotent reads within one hourly reset window."""
+    deadline = time.monotonic() + 65 * 60
+    for attempt in range(4):
+        result = subprocess.run(["gh", *args], capture_output=True, timeout=120)
+        body = result.stdout
+        headers = {}
+        status = None
+        if body.startswith(b"HTTP/"):
+            raw, body = re.split(rb"\r?\n\r?\n", body, maxsplit=1)
+            lines = raw.decode("latin-1").splitlines()
+            status = lines[0].split()[1]
+            for line in lines[1:]:
+                name, _, value = line.partition(":")
+                headers[name.lower()] = value.strip()
+        if not result.returncode:
+            return body, headers
+        message = result.stderr.decode(errors="replace").strip()
+        if status is None:
+            match = re.search(r"HTTP (\d{3})", message)
+            status = match[1] if match else None
+        limited = status == "429" or (status == "403" and (
+            "rate limit" in message.lower() or "retry-after" in headers or headers.get("x-ratelimit-remaining") == "0"))
+        if not limited or attempt == 3:
+            raise RuntimeError(message)
+        # gh's download commands omit response headers. The rate-limit endpoint
+        # exposes the same core quota and is exempt from the primary limit.
+        if args[0] != "api" and "api rate limit exceeded" in message.lower():
+            quota = subprocess.run(["gh", "api", "rate_limit", "--jq",
+                                    ".resources.core | select(.remaining == 0) | .reset"],
+                                   capture_output=True, timeout=30)
+            reset = quota.stdout.decode(errors="replace").strip()
+            if quota.returncode == 0 and reset.isdigit():
+                headers.update({"x-ratelimit-remaining": "0", "x-ratelimit-reset": reset})
+        delay = 60 * 2 ** attempt
+        if headers.get("retry-after", "").isdigit():
+            delay = max(1, int(headers["retry-after"]))
+        if headers.get("x-ratelimit-remaining") == "0" and headers.get("x-ratelimit-reset", "").isdigit():
+            delay = max(delay, int(headers["x-ratelimit-reset"]) - int(time.time()) + 1)
+        if time.monotonic() + delay > deadline:
+            raise RuntimeError(f"GitHub rate limit exceeds the pin retry budget: {message}")
+        print(f"GitHub rate limit on {args[0]} read, retry in {delay}s", file=sys.stderr, flush=True)
+        time.sleep(delay)
 
 
 def api(endpoint, *, pages=False):
-    args = ["gh", "api"]
-    if pages:
-        args.extend(["--paginate", "--slurp"])
-    args.append("repos/" + os.environ["GITHUB_REPOSITORY"] + "/" + endpoint)
-    return json.loads(subprocess.check_output(args))
+    path = "repos/" + os.environ["GITHUB_REPOSITORY"] + "/" + endpoint
+    results = []
+    page = 1
+    while True:
+        target = path if page == 1 else f"{path}&page={page}"
+        body, headers = gh_read("api", "--include", target)
+        value = json.loads(body)
+        if not pages:
+            return value
+        results.append(value)
+        if 'rel="next"' not in headers.get("link", ""):
+            return results
+        page += 1
 
 
 def protected_tip(name):
@@ -63,9 +118,8 @@ def published_source(kind):
     if kind == "compiler":
         # The existing compiler marker can still address a combined-format release at rollout.
         with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as directory:
-            subprocess.run(["gh", "release", "download", "lean-modules-" + source, "--repo",
-                            os.environ["GITHUB_REPOSITORY"], "--pattern", "index.json",
-                            "--dir", directory], check=True)
+            gh_read("release", "download", "lean-modules-" + source, "--repo",
+                    os.environ["GITHUB_REPOSITORY"], "--pattern", "index.json", "--dir", directory, "--clobber")
             index = json.loads((Path(directory) / "index.json").read_bytes())
         if (index.get("schema") != "lean-module-shards-v1" or index.get("source") != source
                 or index.get("version") != "lean-modules-" + source):
@@ -83,21 +137,23 @@ def pin(*, published=None, skip_published=None):
     directory = Path(os.environ["RUNNER_TEMP"]) / "pin"
     directory.mkdir(exist_ok=True)
     file = directory / "source"
-    artifacts = [item for page in api(f"actions/runs/{run}/artifacts?per_page=100", pages=True)
-                 for item in page["artifacts"]]
+    retry = os.environ["GITHUB_RUN_ATTEMPT"] != "1"
+    artifacts = []
+    if retry:
+        artifacts = [item for page in api(f"actions/runs/{run}/artifacts?per_page=100", pages=True)
+                     for item in page["artifacts"]]
     prior = [artifact for artifact in artifacts if artifact["name"] == name]
     if len(prior) > 1 or any(artifact["expired"] for artifact in prior):
         raise ValueError("expected a single unexpired source pin")
     tip = None if published else protected_tip("dev")
     if prior:
-        subprocess.run(["gh", "run", "download", run, "-R", os.environ["GITHUB_REPOSITORY"],
-                        "-n", name, "--dir", str(directory)], check=True)
+        gh_read("run", "download", run, "-R", os.environ["GITHUB_REPOSITORY"], "-n", name, "--dir", str(directory))
         source = file.read_text().strip()
     else:
-        if os.environ["GITHUB_RUN_ATTEMPT"] != "1":
-            jobs = api(f"actions/runs/{run}/jobs?filter=all&per_page=100", pages=True)
+        if retry:
             if artifacts or any(job["name"] == "pin" and job["conclusion"] == "success"
-                                for page in jobs for job in page["jobs"]):
+                                for page in api(f"actions/runs/{run}/jobs?filter=all&per_page=100", pages=True)
+                                for job in page["jobs"]):
                 raise ValueError("successful earlier work has lost its source pin")
         source = published_source(published) if published else tip
         if source is None:
@@ -107,9 +163,7 @@ def pin(*, published=None, skip_published=None):
     if len(source) != 40 or any(ch not in "0123456789abcdef" for ch in source):
         raise ValueError("invalid pinned commit")
     if tip is not None and source != tip:
-        ancestor = subprocess.check_output(["gh", "api",
-            f"repos/{os.environ['GITHUB_REPOSITORY']}/compare/{source}...{tip}?per_page=1",
-            "--jq", ".merge_base_commit.sha"], text=True).strip()
+        ancestor = api(f"compare/{source}...{tip}?per_page=1")["merge_base_commit"]["sha"]
         if ancestor != source:
             raise ValueError("pinned source is outside protected dev history")
     marker = marker_source(skip_published) if skip_published else None

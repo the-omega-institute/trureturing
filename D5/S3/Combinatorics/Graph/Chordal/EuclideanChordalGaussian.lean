@@ -6,7 +6,6 @@
    utility: none
    digest: A homogeneous Gaussian averaging kernel -/
 
-import OmegaBuild.Commands
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
@@ -14,8 +13,6 @@ import Mathlib.LinearAlgebra.Center
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

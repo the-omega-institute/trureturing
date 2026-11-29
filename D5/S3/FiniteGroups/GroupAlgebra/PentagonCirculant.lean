@@ -6,7 +6,6 @@
    utility: none
    digest: An exact polynomial criterion for positive semidefiniteness of a five-cycle circulant. -/
 
-import OmegaBuild.Commands
 import Mathlib.LinearAlgebra.Matrix.Circulant
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Tactic.FinCases
@@ -20,8 +19,6 @@ The pentagon circulant admits a polynomial positive semidefiniteness criterion
 over a linearly ordered commutative ring with trivial star. The certificate
 uses a sum of squares on vectors with coordinate sum zero.
 -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.FiniteGroups.GroupAlgebra.PentagonCirculant
 

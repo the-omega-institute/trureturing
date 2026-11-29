@@ -6,7 +6,6 @@
    utility: none
    digest: Separated complex kernels define isometric copies of the one-variable Hilbert space when the second factor has unit norm. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Prod
@@ -18,8 +17,6 @@ Separated complex kernels define isometric copies of the one-variable Hilbert sp
 when the second factor has unit norm. These copies are orthogonal for orthogonal
 second factors, yielding an L² product kernel from square-summable Hilbert basis data.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

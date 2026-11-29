@@ -19,11 +19,8 @@ public import Mathlib.Order.Lattice.Nat
 import Mathlib.Data.Finset.Sort
 import Mathlib.NumberTheory.Bertrand
 import Mathlib.Order.Interval.Finset.Nat
-import OmegaBuild.Commands
 
 /-! Longest simple walks and inclusion-maximal detour different-distance sets of lollipops. -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

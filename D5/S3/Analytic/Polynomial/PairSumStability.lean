@@ -10,7 +10,6 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.RingTheory.Polynomial.Resultant.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-!
 # An integer resultant criterion for closed stability
@@ -19,8 +18,6 @@ The resultant in the root variable of `p(Y)` and `p(T - Y)` has roots given by
 pairwise sums of roots of `p`. Real coefficients ensure every root can be paired
 with its conjugate, so instability produces a positive real root of the resultant.
 -/
-
-compile_only_with_mathlib
 
 open Polynomial
 

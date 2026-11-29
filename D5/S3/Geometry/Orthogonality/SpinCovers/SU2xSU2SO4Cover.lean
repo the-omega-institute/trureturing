@@ -6,7 +6,6 @@
    utility: none
    digest: The left and right actions of determinant-one unitary matrices on the real quaternion coordinates give an oriented orthogonal action in dimension four. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.UnitQuaternions.SU2EulerCover
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Adjugate
@@ -20,8 +19,6 @@ import Mathlib.Tactic.Ring
 
 The left and right actions of determinant-one unitary matrices on the real
 quaternion coordinates give an oriented orthogonal action in dimension four. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

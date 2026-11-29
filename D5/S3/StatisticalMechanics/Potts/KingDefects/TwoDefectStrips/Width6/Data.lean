@@ -20,6 +20,8 @@ W: proof_shape=bind-only; consumers=Forward.structural_certificate,HardinA229753
 classList: proof_shape=bind-only; consumers=TwoDefectStrips.Width6.Counts.Check0.counts
 properSuccessors: proof_shape=bind-only; consumers=T,classList,successors
 successors: proof_shape=bind-only; consumers=TwoDefectStrips.Width6.Chunks0.Source1.own_rows
+budgetSuccessors: proof_shape=definition; consumers=budgetSuccessors_eq,Width6.Chunks0.Source0.successor_rows
+budgetSuccessors_eq: proof_shape=content; consumers=Width6.Chunks0.Source0.successor_rows and all subsequent source checks
 -/
 
 import D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233166KingStrip
@@ -149,4 +151,187 @@ def successors (p : Row) (d : ℕ) : List (Fin 96) :=
   ((List.ofFn (fun i : Fin (4^6) => finFunctionFinEquiv.symm i)).filterMap
     (fun r => let a := bondDefects between p r + bondDefects horizontal r r
       if a ≤ d then some (cl r (d-a)) else none)).insertionSort (· ≤ ·)
+
+open scoped BigOperators
+
+private def transitionCost {q : ℕ} (prev : Option (Fin q)) (w : Fin q → ℕ) (c : Fin q) : ℕ :=
+  w c + if prev = some c then 1 else 0
+
+private def rowCost {q : ℕ} :
+    (n : ℕ) → Option (Fin q) → (Fin n → Fin q → ℕ) → (Fin n → Fin q) → ℕ
+  | 0, _, _, _ => 0
+  | n + 1, prev, w, r =>
+    transitionCost prev (w 0) (r 0) + rowCost n (some (r 0)) (Fin.tail w) (Fin.tail r)
+
+private def affordableRows {q : ℕ} :
+    (n : ℕ) → Option (Fin q) → (Fin n → Fin q → ℕ) → ℕ → List ((Fin n → Fin q) × ℕ)
+  | 0, _, _, d => [(Fin.elim0, d)]
+  | n + 1, prev, w, d => (List.finRange q).flatMap fun c =>
+    let cost := transitionCost prev (w 0) c
+    if cost ≤ d then
+      (affordableRows n (some c) (Fin.tail w) (d - cost)).map (fun p => (Fin.cons c p.1, p.2))
+    else []
+
+private theorem mem_affordableRows {q : ℕ} (n : ℕ) (prev : Option (Fin q))
+    (w : Fin n → Fin q → ℕ) (d : ℕ) (r : Fin n → Fin q) (remaining : ℕ) :
+    (r, remaining) ∈ affordableRows n prev w d ↔
+      rowCost n prev w r ≤ d ∧ remaining = d - rowCost n prev w r := by
+  induction n generalizing prev d remaining with
+  | zero =>
+    have hr : r = Fin.elim0 := funext fun i => Fin.elim0 i
+    simp [affordableRows, rowCost, hr]
+  | succ n ih =>
+    simp only [affordableRows, List.mem_flatMap, List.mem_finRange, true_and, rowCost]
+    let cost := transitionCost prev (w 0) (r 0)
+    constructor
+    · rintro ⟨c, h⟩
+      split at h
+      · obtain ⟨⟨tail, budget⟩, ht, he⟩ := List.mem_map.mp h
+        have hr := congrArg Prod.fst he
+        have hb := congrArg Prod.snd he
+        dsimp at hr hb
+        subst r remaining
+        simp only [Fin.cons_zero, Fin.tail_cons]
+        have bounds := (ih _ _ _ _ _).mp ht
+        omega
+      · simp at h
+    · rintro ⟨h, hr⟩
+      refine ⟨r 0, ?_⟩
+      rw [ite_eq_left (show cost ≤ d by omega)]
+      refine List.mem_map.mpr ⟨(Fin.tail r, remaining), (ih _ _ _ _ _).mpr ⟨?_, ?_⟩, ?_⟩
+      · omega
+      · omega
+      · exact Prod.ext (Fin.cons_self_tail r) rfl
+
+private theorem affordableRows_nodup {q : ℕ} (n : ℕ) (prev : Option (Fin q))
+    (w : Fin n → Fin q → ℕ) (d : ℕ) :
+    (affordableRows n prev w d).Nodup := by
+  induction n generalizing prev d with
+  | zero => simp [affordableRows]
+  | succ n ih =>
+    rw [affordableRows, List.nodup_flatMap]
+    refine ⟨fun c _ => ?_, (List.nodup_finRange q).imp ?_⟩
+    · dsimp only
+      split
+      · apply (ih _ _ _).map
+        intro r t h
+        apply Prod.ext
+        · simpa only [Fin.tail_cons] using
+            congrArg (fun p => Fin.tail (α := fun _ => Fin q) p.1) h
+        · exact congrArg (fun p : (Fin (n + 1) → Fin q) × ℕ => p.2) h
+      · simp
+    · intro a b hab x ha hb
+      dsimp only [Function.onFun] at ha hb
+      split at ha
+      · split at hb
+        · obtain ⟨t, _, ht⟩ := List.mem_map.mp ha
+          obtain ⟨u, _, hu⟩ := List.mem_map.mp hb
+          exact hab (by simpa only [Fin.cons_zero] using congrFun (congrArg Prod.fst (ht.trans hu.symm)) 0)
+        · simp at hb
+      · simp at ha
+
+private theorem rowCost_eq_sums {q : ℕ} (n : ℕ) (prev : Option (Fin q))
+    (w : Fin (n + 1) → Fin q → ℕ) (r : Fin (n + 1) → Fin q) :
+    rowCost (n + 1) prev w r =
+      (∑ j : Fin (n + 1), w j (r j)) +
+      (∑ j : Fin n, if r j.castSucc = r j.succ then 1 else 0) +
+      (if prev = some (r 0) then 1 else 0) := by
+  induction n generalizing prev with
+  | zero =>
+    simp [rowCost, transitionCost]
+  | succ n ih =>
+    rw [rowCost, ih (some (r 0)) (Fin.tail w) (Fin.tail r)]
+    rw [Fin.sum_univ_succ (f := fun j : Fin (n + 2) => w j (r j)),
+        Fin.sum_univ_succ (f := fun j : Fin (n + 1) =>
+          if r j.castSucc = r j.succ then 1 else 0)]
+    simp only [transitionCost, Fin.tail, Fin.castSucc_zero, Fin.castSucc_succ, Option.some.injEq]
+    ac_rfl
+
+private theorem bondDefects_eq_sum_columns {q k : ℕ}
+    (edges : Finset (Fin k × Fin k))
+    (source target : _root_.D5.S3.StatisticalMechanics.Potts.StripDefects.DefectTransfer.Row q k) :
+    bondDefects edges source target =
+      ∑ column : Fin k,
+        (edges.filter fun e => e.2 = column ∧ source e.1 = target column).card := by
+  classical
+  unfold bondDefects
+  rw [Finset.card_eq_sum_card_fiberwise
+    (f := Prod.snd) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]
+  apply Finset.sum_congr rfl
+  intro column _
+  congr 1
+  rw [Finset.filter_filter]
+  apply Finset.filter_congr
+  intro e _
+  by_cases h : e.2 = column <;> simp [h, and_comm]
+
+private theorem horizontal_sum (r : Row) :
+    bondDefects horizontal r r = ∑ j : Fin 5, if r j.castSucc = r j.succ then 1 else 0 := by
+  unfold bondDefects
+  rw [Finset.card_eq_sum_ones, Finset.sum_filter]
+  unfold horizontal
+    _root_.D5.S3.StatisticalMechanics.Potts.StripDefects.HardinA229584StripData.horizontal
+  rw [Finset.sum_image]
+  intro i _ j _ h
+  exact Fin.castSucc_injective _ (congrArg Prod.fst h)
+
+
+private def columnWeight (p : Row) (j : Fin 6) (c : Fin 4) : ℕ :=
+  (between.filter fun e => e.2 = j ∧ p e.1 = c).card
+
+private theorem rowCost_eq_bonds (p r : Row) :
+    rowCost 6 none (columnWeight p) r = bondDefects between p r + bondDefects horizontal r r := by
+  rw [rowCost_eq_sums 5, bondDefects_eq_sum_columns, horizontal_sum]
+  simp [columnWeight]
+
+/-- Enumerate affordable row prefixes and carry the remaining budget into classification. -/
+def budgetSuccessors (p : Row) (d : ℕ) : List (Fin 96) :=
+  if d = 0 ∧ bondDefects horizontal p p = 0 then properSuccessors p else
+    ((affordableRows 6 none (columnWeight p) d).map
+      (fun r => cl r.1 r.2)).insertionSort (· ≤ ·)
+
+private theorem filterMap_guard {α β : Type*} (f : α → β)
+    (p : α → Prop) [DecidablePred p] (xs : List α) :
+    xs.filterMap (fun x => if p x then some (f x) else none) =
+      (xs.filter fun x => decide (p x)).map f := by
+  induction xs with
+  | nil => rfl
+  | cons a as ih => by_cases h : p a <;> simp [h, ih]
+
+/-- The budgeted search preserves the sorted successor list and class multiplicities. -/
+theorem budgetSuccessors_eq (p : Row) (d : ℕ) :
+    budgetSuccessors p d = successors p d := by
+  unfold budgetSuccessors successors
+  split
+  · rfl
+  · simp_rw [← rowCost_eq_bonds]
+    rw [filterMap_guard]
+    let all : List Row := List.ofFn (fun i : Fin (4 ^ 6) => finFunctionFinEquiv.symm i)
+    let allowed := all.filter fun r => decide (rowCost 6 none (columnWeight p) r ≤ d)
+    let withBudget := fun r : Row => (r, d - rowCost 6 none (columnWeight p) r)
+    have hperm : List.Perm (affordableRows 6 none (columnWeight p) d)
+        (allowed.map withBudget) := by
+      refine (List.perm_ext_iff_of_nodup (affordableRows_nodup _ _ _ _) ?_).mpr ?_
+      · apply List.Nodup.map (f := withBudget)
+        · intro r s h
+          exact congrArg Prod.fst h
+        · apply List.Nodup.filter
+          exact List.nodup_ofFn_ofInjective finFunctionFinEquiv.symm.injective
+      · rintro ⟨r, remaining⟩
+        rw [mem_affordableRows, List.mem_map]
+        have hall : r ∈ all := List.mem_ofFn.mpr (finFunctionFinEquiv.symm.surjective r)
+        constructor
+        · rintro ⟨h, hr⟩
+          exact ⟨r, List.mem_filter.mpr ⟨hall, decide_eq_true h⟩, Prod.ext rfl hr.symm⟩
+        · rintro ⟨s, hs, he⟩
+          have hsr := congrArg Prod.fst he
+          change s = r at hsr
+          subst s
+          exact ⟨of_decide_eq_true (List.mem_filter.mp hs).2, (congrArg Prod.snd he).symm⟩
+    have mapped := hperm.map (fun r => cl r.1 r.2)
+    rw [List.map_map] at mapped
+    exact (((List.perm_insertionSort (· ≤ ·) _).trans mapped).trans
+      (List.perm_insertionSort (· ≤ ·) _).symm).eq_of_pairwise'
+        (List.pairwise_insertionSort (· ≤ ·) _) (List.pairwise_insertionSort (· ≤ ·) _)
+
 end D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Data
