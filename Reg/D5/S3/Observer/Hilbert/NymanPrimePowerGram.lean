@@ -32,13 +32,13 @@ def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ (N p : ℕ), p.Prime → ∀ c : EuclideanSpace ℂ (Fin N),
+  Law R := ∀ {N p : ℕ}, p.Prime → ∀ c : EuclideanSpace ℂ (Fin N),
     (∀ i, c i ≠ 0 → ∃ a : ℕ, i.val + 1 = p ^ a) →
     R.readout () N c ≤ (5 * (1 + 1 / (p : ℝ)) ^ 2) * ‖synthesis N c‖ ^ 2
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hz := h 1 2 (by decide) 0 (fun i hi => by simp at hi)
+  have hz := h (N := 1) (p := 2) (by decide) 0 (fun i hi => by simp at hi)
   change (1 : ℝ) ≤ (5 * (1 + 1 / (2 : ℝ)) ^ 2) *
     ‖synthesis 1 (0 : EuclideanSpace ℂ (Fin 1))‖ ^ 2 at hz
   norm_num at hz
@@ -53,8 +53,7 @@ private theorem observed_difference : ObservationalDependence signature actual :
 def family : Registration arena (type_of% @prime_power_weighted_gram_lower) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨fun N p hp c hs => prime_power_weighted_gram_lower (N := N) (p := p) hp c hs,
-    rejected, rejected_law⟩
+  variation := ⟨@prime_power_weighted_gram_lower, rejected, rejected_law⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity
     arena.Law actual rejected rejected_law
   dependence := observed_difference
