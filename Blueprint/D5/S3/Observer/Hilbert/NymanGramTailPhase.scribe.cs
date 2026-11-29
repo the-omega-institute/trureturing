@@ -35,8 +35,8 @@ internal sealed class NymanGramTailPhaseDocument : IScribeDocumentDefinition
                         "E is the maximum absolute second centered prefix at lengths 0 through p. "
                         + "Both centered prefixes repeat with period p. The first Abel summation "
                         + "replaces the centered residue product by its prefix against the first differences "
-                        + "of the reciprocal cell masses. The second uses the centered first prefix "
-                        + "against the second differences. The first differences are positive, decreasing, "
+                        + "of the reciprocal cell masses. The second weights the cumulative sums of the "
+                        + "centered first prefix by the second differences. The first differences are positive, decreasing, "
                         + "and have initial value 2/(M(M+1)(M+2)). Both boundary terms vanish.")),
                     Paragraph(Text(
                         "This bound concerns a Gram product of two centered fractional-part terms. "
