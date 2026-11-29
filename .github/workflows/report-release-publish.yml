@@ -85,7 +85,7 @@ jobs:
       actions: write
     with:
       phase: backlog
-      shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
+      shard_mib: ${{ fromJSON(github.event.inputs.shard_mib || vars.LEAN_MODULE_SHARD_MIB || '256') }}
 
   current:
     needs: backlog
@@ -95,7 +95,7 @@ jobs:
       actions: write
     with:
       phase: current
-      shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
+      shard_mib: ${{ fromJSON(github.event.inputs.shard_mib || vars.LEAN_MODULE_SHARD_MIB || '256') }}
 
   worker:
     if: >-
