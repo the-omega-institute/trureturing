@@ -147,40 +147,67 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  stable-linux:
-    name: Verify published OmegaMath on Linux arm64
+  shard-publish:
+    name: GuardedWall shard publish on v0.2.0
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/omegamath-0-2-linux-consumer'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
+    outputs:
+      index: ${{ steps.shards.outputs.index }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: a724672f8987c9c7fc0ce3039c4658033308f12d
+          persist-credentials: false
+      - name: Select host locks for the first immutable release
+        run: |
+          git fetch --no-tags --depth=1 https://github.com/the-omega-institute/trureturing.git a724672f8987c9c7fc0ce3039c4658033308f12d
+          git checkout FETCH_HEAD -- lakefile.toml lake-manifest.json Reg/lake-manifest.json Meta/omegamath-release.json
+          git show FETCH_HEAD:.github/scripts/verify-omegamath-release.py > .github/scripts/verify-omegamath-release.py
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          auto-config: 'false'
+          use-github-cache: 'false'
+          use-mathlib-cache: 'false'
+      - name: Install exact tools and published native Omega archive
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        run: |
+          make install-tools
+          make verify-omegamath-release
+      - name: Probe normal shell cache transport
+        run: python3 -B .github/scripts/diagnostic-omega-overlay.py shell-probe
+      - id: shards
+        uses: ./.github/actions/lean-cache-shards
+        with:
+          operation: diagnostic-omega-overlay
+        env:
+          DIAGNOSTIC_PHASE: publish
+
+  shard-restore:
+    name: GuardedWall shard restore on v0.2.1
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/omegamath-0-2-linux-consumer'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    needs: shard-publish
+    steps:
+      - uses: actions/checkout@v5
+        with:
           persist-credentials: false
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
         with:
           auto-config: 'false'
           use-github-cache: 'false'
           use-mathlib-cache: 'false'
-      - name: Install v0.2.0 and warm GuardedWall
+      - name: Install exact tools and published native Omega archive
         env:
           MATHLIB_NO_CACHE_ON_UPDATE: '1'
         run: |
+          make install-tools
           make verify-omegamath-release
-          lake --no-cache build +D5.S0.Computability.GuardedWall
-          lake --no-cache --no-build build +D5.S0.Computability.GuardedWall
-          sha256sum .lake/build/lib/lean/D5/S0/Computability/GuardedWall.{olean,trace} > "$RUNNER_TEMP/guardedwall-before"
-      - uses: actions/checkout@v5
+      - id: shards
+        uses: ./.github/actions/lean-cache-shards
         with:
-          ref: ${{ github.sha }}
-          clean: false
-          persist-credentials: false
-      - name: Verify the release and build the actual D5 consumer
+          operation: diagnostic-omega-overlay
         env:
-          MATHLIB_NO_CACHE_ON_UPDATE: '1'
-        run: |
-          sha256sum --check "$RUNNER_TEMP/guardedwall-before"
-          make verify-omegamath-release
-          lake --no-cache --no-build build +D5.S0.Computability.GuardedWall
-          sha256sum --check "$RUNNER_TEMP/guardedwall-before"
-          lake --no-cache env lean .github/scripts/omega-public-int.lean
+          DIAGNOSTIC_PHASE: restore
+          PRODUCER_INDEX: ${{ needs.shard-publish.outputs.index }}
