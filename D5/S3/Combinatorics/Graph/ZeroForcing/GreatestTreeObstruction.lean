@@ -8,9 +8,6 @@
 
 import D5.S3.Combinatorics.Graph.ZeroForcing.ConnectedForcingCrossingRefutation
 import D5.S3.Combinatorics.Graph.ZeroForcing.SpiderAndDoubleCenter
-import D5.S3.Combinatorics.Graph.ZeroForcing.SpiderConnectedForcing
-import D5.S3.Combinatorics.Graph.ZeroForcing.TreeBranchCore
-import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Data.Nat.Choose.Basic
 import OmegaBuild.Commands
 
