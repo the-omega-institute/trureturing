@@ -8,9 +8,9 @@ Let G be a finite group, H any group, K a subgroup of G and p a map from G to H.
 
 **Theorem 1.1 (A finite-size two-thirds majority threshold).**
 
-Lean statement: `D5/S3/FiniteGroups/SubgroupTranslationMajority.existsUnique_strictMajority_of_disagreement`
+Lean statement: `D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority.existsUnique_strictMajority_of_disagreement`
 
-*Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/SubgroupTranslationMajority.existsUnique_strictMajority_of_disagreement` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority.existsUnique_strictMajority_of_disagreement` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ For n at least two and m the floor of 2n/3, the cutoff is 2m(n−m). For n equal
 
 **Theorem 1.2 (Every subgroup row is bounded by twice the mean).**
 
-Lean statement: `D5/S3/FiniteGroups/SubgroupTranslationMajority.card_mul_rowDisagreements_le`
+Lean statement: `D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority.card_mul_rowDisagreements_le`
 
-*Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/SubgroupTranslationMajority.card_mul_rowDisagreements_le` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority.card_mul_rowDisagreements_le` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -32,9 +32,9 @@ Translating both inputs by k preserves the number of ordered pairs. After transl
 
 **Theorem 1.3 (The row modes compose).**
 
-Lean statement: `D5/S3/FiniteGroups/SubgroupTranslationMajority.existsUnique_majorityHom`
+Lean statement: `D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority.existsUnique_majorityHom`
 
-*Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/SubgroupTranslationMajority.existsUnique_majorityHom` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority.existsUnique_majorityHom` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -44,9 +44,9 @@ When each row has a value on strictly more than two thirds of the inputs, the ag
 
 **Theorem 1.4 (Correction from the subgroup average).**
 
-Lean statement: `D5/S3/FiniteGroups/SubgroupTranslationMajority.majority_correction`
+Lean statement: `D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority.majority_correction`
 
-*Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/SubgroupTranslationMajority.majority_correction` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority.majority_correction` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -58,7 +58,7 @@ In the quaternion cover calculation, this supplies the left-translation correcti
 
 ## References
 
-- Truth anchor: `D5/S3/FiniteGroups/SubgroupTranslationMajority.card_mul_rowDisagreements_le`
-- Truth anchor: `D5/S3/FiniteGroups/SubgroupTranslationMajority.existsUnique_majorityHom`
-- Truth anchor: `D5/S3/FiniteGroups/SubgroupTranslationMajority.existsUnique_strictMajority_of_disagreement`
-- Truth anchor: `D5/S3/FiniteGroups/SubgroupTranslationMajority.majority_correction`
+- Truth anchor: `D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority.card_mul_rowDisagreements_le`
+- Truth anchor: `D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority.existsUnique_majorityHom`
+- Truth anchor: `D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority.existsUnique_strictMajority_of_disagreement`
+- Truth anchor: `D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority.majority_correction`

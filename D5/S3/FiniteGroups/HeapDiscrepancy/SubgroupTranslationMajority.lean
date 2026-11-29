@@ -1,6 +1,6 @@
-/- GID: D5/S3/FiniteGroups/SubgroupTranslationMajority
+/- GID: D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority
    generality: G
-   mirror-B: D5/B/S3/FiniteGroups/SubgroupTranslationMajority
+   mirror-B: D5/B/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
@@ -31,7 +31,7 @@ compile_only_with_mathlib
 
 @[expose] public section
 
-namespace D5.S3.FiniteGroups.SubgroupTranslationMajority
+namespace D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority
 
 open Finset
 
@@ -336,4 +336,4 @@ theorem majority_correction (K : Subgroup G) [Fintype K] (p : G → H)
 
 end Groups
 
-end D5.S3.FiniteGroups.SubgroupTranslationMajority
+end D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority

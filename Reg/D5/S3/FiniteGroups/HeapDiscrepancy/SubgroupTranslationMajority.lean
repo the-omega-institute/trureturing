@@ -1,14 +1,14 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
-import D5.S3.FiniteGroups.SubgroupTranslationMajority
+import D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.ULift
 
 /-! Intervene on the actual disagreement counts and derivative rows used by majority correction. -/
 
-namespace Reg.D5.S3.FiniteGroups.SubgroupTranslationMajority
+namespace Reg.D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority
 
-open _root_.D5.S3.FiniteGroups.SubgroupTranslationMajority
+open _root_.D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Finset
 
@@ -83,8 +83,8 @@ def family : Registration arena.{u, v}
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@existsUnique_strictMajority_of_disagreement.{u, v}) (Realization signature.{u, v}) Unit Unit where
-  unitName := `Reg.D5.S3.FiniteGroups.SubgroupTranslationMajority.FiniteSample.unit
-  realizationName := `Reg.D5.S3.FiniteGroups.SubgroupTranslationMajority.FiniteSample.family
+  unitName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority.FiniteSample.unit
+  realizationName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority.FiniteSample.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -101,7 +101,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.FiniteGroups.SubgroupTranslationMajority
+    owner := `D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority
     definition := none
     coordinates := #[0, 1, 3]
     readouts := #[{
@@ -180,8 +180,8 @@ def family : Registration arena.{u, v} (type_of% @card_mul_rowDisagreements_le.{
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@card_mul_rowDisagreements_le.{u, v}) (Realization signature.{u, v}) Unit Unit where
-  unitName := `Reg.D5.S3.FiniteGroups.SubgroupTranslationMajority.RowBound.unit
-  realizationName := `Reg.D5.S3.FiniteGroups.SubgroupTranslationMajority.RowBound.family
+  unitName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority.RowBound.unit
+  realizationName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority.RowBound.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -198,7 +198,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.FiniteGroups.SubgroupTranslationMajority
+    owner := `D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority
     definition := none
     coordinates := #[0, 1, 9]
     readouts := #[{
@@ -275,8 +275,8 @@ def family : Registration arena.{u, v} (type_of% @existsUnique_majorityHom.{u, v
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@existsUnique_majorityHom.{u, v}) (Realization signature.{u, v}) Unit Unit where
-  unitName := `Reg.D5.S3.FiniteGroups.SubgroupTranslationMajority.Coherence.unit
-  realizationName := `Reg.D5.S3.FiniteGroups.SubgroupTranslationMajority.Coherence.family
+  unitName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority.Coherence.unit
+  realizationName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority.Coherence.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -293,7 +293,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.FiniteGroups.SubgroupTranslationMajority
+    owner := `D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority
     definition := none
     coordinates := #[0, 1, 6, 7]
     readouts := #[{
@@ -368,8 +368,8 @@ def family : Registration arena.{u, v} (type_of% @majority_correction.{u, v}) wh
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@majority_correction.{u, v}) (Realization signature.{u, v}) Unit Unit where
-  unitName := `Reg.D5.S3.FiniteGroups.SubgroupTranslationMajority.Correction.unit
-  realizationName := `Reg.D5.S3.FiniteGroups.SubgroupTranslationMajority.Correction.family
+  unitName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority.Correction.unit
+  realizationName := `Reg.D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority.Correction.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -386,7 +386,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.FiniteGroups.SubgroupTranslationMajority
+    owner := `D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority
     definition := none
     coordinates := #[0, 1, 6, 8]
     readouts := #[{
@@ -403,4 +403,4 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 end Correction
 
 end
-end Reg.D5.S3.FiniteGroups.SubgroupTranslationMajority
+end Reg.D5.S3.FiniteGroups.HeapDiscrepancy.SubgroupTranslationMajority

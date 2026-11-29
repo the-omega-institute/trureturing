@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.FiniteGroups;
+namespace StrataLint.Scribe.Blueprint.D5.S3.FiniteGroups.HeapDiscrepancy;
 
 internal sealed class SubgroupTranslationMajorityDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/FiniteGroups/SubgroupTranslationMajority";
+    private const string Module = "D5/S3/FiniteGroups/HeapDiscrepancy/SubgroupTranslationMajority";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "When do frequently agreeing translation rows determine a subgroup homomorphism?",
