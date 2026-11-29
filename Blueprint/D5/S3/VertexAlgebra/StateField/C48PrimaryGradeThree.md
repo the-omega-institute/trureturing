@@ -1,8 +1,8 @@
-# Grade-three primaries at central charge 48
+# Virasoro modes on grade three at central charge 48
 
 ## Abstract
 
-Grade-three primaries at central charge 48
+Virasoro modes on grade three at central charge 48
 
 Let F be a complex state-field vertex algebra with a grading G. Negative grades vanish, and the jth mode of a state of grade h takes grade d into grade h+d−j−1. The lower-grade data give the vacuum line in grade zero, the conformal line in grade two, and a symmetric complex bilinear form B whose values on the two generators paired with themselves are 1 and 24, respectively.
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48PrimaryGradeThree.primary`
 
 The submodule P₃ of grade three is the kernel of the linear functional x ↦ B(1,L₃x)/96.
 
-**Theorem 1.3 (Characterization by positive modes).**
+**Theorem 1.3 (Joint kernel of positive Virasoro modes).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48PrimaryGradeThree.mem_primary_iff`
 
@@ -40,9 +40,9 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48PrimaryGradeThree.mem_primary
 
 *Commentary.*
 
-Assume the Virasoro commutator, the lower-grade data, and that grade one vanishes. A state in grade three belongs to P₃ exactly when L_m kills it for every positive integer m. The vacuum pairing detects L₃ because its image is in grade zero. The grading forces L₂ and all modes above L₃ to vanish. The commutator of L₂ and L₁ then forces L₁ to vanish because L₁ lands in the conformal line and L₂ sends its generator to 24 times the vacuum.
+Assume the Virasoro commutator, the lower-grade data, and that grade one vanishes. A state in grade three belongs to P₃ exactly when L_m kills it for every positive integer m. The vacuum pairing detects L₃ because its image is in the vacuum line. On grade three, L₂ and all L_m with m > 3 vanish by the grading. For x in P₃, the commutator then gives L₂L₁x = L₃x = 0. Since L₁x lies in the conformal line and L₂ sends its generator to 24 times the vacuum, L₁x = 0.
 
-**Definition 1.4 (Primary and vacuum descendant coordinates).**
+**Definition 1.4 (Kernel and vacuum descendant coordinates).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48PrimaryGradeThree.split`
 
@@ -52,7 +52,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48PrimaryGradeThree.split`
 
 *Commentary.*
 
-Under the Virasoro commutator and the lower-grade data, the complex linear equivalence from P₃ × ℂ onto grade three sends (p,a) to p+aL₋₃1. The vacuum coordinate takes value 1 on L₋₃1 since L₃L₋₃1=96·1. The inverse reads the vacuum coordinate and subtracts that multiple of L₋₃1. When grade one vanishes, the characterization identifies P₃ with the highest-weight primaries.
+Under the Virasoro commutator and the lower-grade data, the complex linear equivalence from P₃ × ℂ onto grade three sends (p,a) to p+aL₋₃1. The vacuum coordinate takes value 1 on L₋₃1 since L₃L₋₃1=96·1. The inverse reads the vacuum coordinate and subtracts that multiple of L₋₃1. When grade one vanishes, P₃ is the joint kernel of the positive Virasoro modes on grade three.
 
 **Theorem 1.5 (Dimension from the character).**
 
