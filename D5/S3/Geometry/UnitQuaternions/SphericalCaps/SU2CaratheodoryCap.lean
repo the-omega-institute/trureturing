@@ -6,11 +6,8 @@
    utility: none
    digest: Finite spherical caps obtained by Caratheodory reduction. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.UnitQuaternions.Holonomy.SU2HolonomyHemisphere
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

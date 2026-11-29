@@ -13,9 +13,6 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.Bound
 import Mathlib.Tactic.GRewrite
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

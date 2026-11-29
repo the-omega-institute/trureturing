@@ -10,15 +10,12 @@ import D5.S3.VertexAlgebra.TwistedGround.BarnesWall.Q8TraceSign
 import Mathlib.Combinatorics.Colex
 import Mathlib.LinearAlgebra.Matrix.Block
 import Batteries.Tactic.OpenPrivate
-import OmegaBuild.Commands
 
 /-! The rank-128 Barnes–Wall tensor basis of Keller, Roberts and Roberts
 (arXiv:2411.13646v2, Appendix A.1) in the word order of `Q8TraceSign`.
 The normalized tensor rows use the two factors `(1, 0)` and `(1, 1)`.
 Their integral Gram and its lower-triangular cocycle give the input to
 the reflection-quotient ground representation. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

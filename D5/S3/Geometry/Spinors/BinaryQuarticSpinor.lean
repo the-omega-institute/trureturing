@@ -6,7 +6,6 @@
    utility: none
    digest: Symmetric complex four-spinors and their binary quartic invariants. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
@@ -22,8 +21,6 @@ import Mathlib.Tactic.Ring
 
 /-! Omega original.
 Symmetric complex four-spinors and their binary quartic invariants. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

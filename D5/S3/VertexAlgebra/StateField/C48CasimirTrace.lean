@@ -83,7 +83,8 @@ variable (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form)
     (gradeOne : G.grade 1 = ⊥) (iP : P →ₗ[ℂ] V) (hi : Function.Injective iP)
     (primaryRange : LinearMap.range iP = (primary G ω form).map (G.grade 3).subtype)
 
-private def splitOfRange :
+/-- Identify grade three with the embedded primary space and the vacuum line. -/
+def splitOfRange :
     {e : (P × ℂ) ≃ₗ[ℂ] G.grade 3 //
       ∀ x : P × ℂ, (e x : V) = iP x.1 + x.2 • μ (-2) ω F.vacuum} := by
   let j := (primary G ω form).equivMapOfInjective (G.grade 3).subtype Subtype.val_injective
@@ -215,7 +216,68 @@ private theorem trace_eq_primary_of_vacuum_diagonal_zero [FiniteDimensional ℂ 
   exact (LinearMap.trace_conj' (G.modeBlock hv 3 3) split.symm).symm.trans traceSplit
 
 include vir grades gradeOne hi primaryRange in
-private theorem trace_eq_primary_of_highest [FiniteDimensional ℂ P]
+/-- Vacuum orthogonality kills the vacuum diagonal of the grade-three zero mode. -/
+theorem trace_eq_primary_of_vacuum_orthogonal [FiniteDimensional ℂ P]
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    {h : ℤ} {v : V} (hv : v ∈ G.grade h) (hh : 4 ≤ h)
+    (orthogonal : ∀ w ∈ descendantLevel F ω F.vacuum h, form w v = 0) :
+    LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) =
+      LinearMap.trace ℂ P (projectedZeroModeAt e hv) := by
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have ward (r t : ℤ) (hr : 0 < r) (ht : 0 < t) (hweight : r + t = h) :
+      form F.vacuum (μ (t + 1) ω (μ (r + 1) ω v)) = 0 := by
+    have wordMem : descendant F ω F.vacuum [r, t] ∈ descendantLevel F ω F.vacuum h :=
+      Submodule.subset_span ⟨[r, t], by simp [hr, ht], by simpa using hweight, rfl⟩
+    have vanish := orthogonal _ wordMem
+    rwa [descendant, descendant, descendant, virAdj r, virAdj t] at vanish
+  have vacuumZero := zero_mode_vacuum_coordinate iP e (splitOfRange vir grades iP hi primaryRange).property
+    (fun p => primary_highest vir grades gradeOne iP primaryRange p 3 (by decide))
+    homega hv hh gradeOne grades.vacuum_span translate vir
+    (form F.vacuum) grades.vacuum_norm
+  have rowOne : form F.vacuum (μ 4 ω (μ (h - 2) ω v)) = 0 := by
+    simpa only [show h - 3 + 1 = h - 2 by omega, show (3 : ℤ) + 1 = 4 by decide] using
+      ward (h - 3) 3 (by omega) (by decide) (by omega)
+  have rowTwo : form F.vacuum (μ 3 ω (μ (h - 1) ω v)) = 0 := by
+    simpa only [show h - 2 + 1 = h - 1 by omega, show (2 : ℤ) + 1 = 3 by decide] using
+      ward (h - 2) 2 (by omega) (by decide) (by omega)
+  simp only [rowOne, rowTwo, mul_zero, zero_div, add_zero] at vacuumZero
+  exact trace_eq_primary_of_vacuum_diagonal_zero e hv vacuumZero
+
+include vir grades gradeOne hi primaryRange in
+/-- If the grade-three primary compression pairs as a scalar and the vacuum
+diagonal vanishes by vacuum orthogonality, the trace is that scalar times
+the primary dimension. -/
+theorem zeroModeTrace_eq_card_mul_of_primary_scalar
+    (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+    (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (r : ℤ) (x y : V), form (μ (1 - r) ω x) y = form x (μ (r + 1) ω y))
+    {h : ℤ} {v : V} (hv : v ∈ G.grade h) (hh : 4 ≤ h)
+    (orthogonal : ∀ w ∈ descendantLevel F ω F.vacuum h, form w v = 0)
+    (c : ℂ) (scalar : ∀ x y : P, form (μ (h - 1) v (iP x)) (iP y) = c * form (iP x) (iP y)) :
+    G.zeroModeTrace h v = c * (Fintype.card ι : ℂ) := by
+  let _ := b.finiteDimensional_of_finite
+  have compression : projectedZeroModeAt e hv = c • LinearMap.id := by
+    apply LinearMap.ext
+    intro x
+    apply sub_eq_zero.mp
+    apply hs.1
+    intro y
+    rw [s.map_sub₂, ← projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange
+      pairing virAdj hv, scalar, LinearMap.smul_apply, LinearMap.id_apply,
+      s.map_smul₂, smul_eq_mul, pairing, sub_self]
+  rw [G.zeroModeTrace_eq hv,
+    trace_eq_primary_of_vacuum_orthogonal vir grades gradeOne iP hi primaryRange
+      translate virAdj hv hh orthogonal, compression, map_smul, LinearMap.trace_id,
+      Module.finrank_eq_card_basis b, smul_eq_mul]
+
+#print axioms trace_eq_primary_of_vacuum_orthogonal
+
+include vir grades gradeOne hi primaryRange in
+/-- For a highest-weight insertion of weight at least four, the grade-three
+zero-mode trace equals its compression to the primary summand. -/
+theorem trace_eq_primary_of_highest [FiniteDimensional ℂ P]
     (translate : F.translation = μ 0 ω) {h : ℤ} {v : V} (hv : v ∈ G.grade h) (hh : 4 ≤ h)
     (highest : ∀ r > (0 : ℤ), μ (r + 1) ω v = 0) :
     LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) =
@@ -252,7 +314,8 @@ theorem casimirTwelve_pair_eq_neg_trace (b : Module.Basis ι ℂ P) (hs : s.Nond
 #print axioms casimirTwelve_pair_eq_neg_trace
 
 include primaryRange in
-private theorem primary_mem_grade_three (p : P) : iP p ∈ G.grade 3 := by
+/-- The image of the primary embedding is homogeneous of grade three. -/
+theorem primary_mem_grade_three (p : P) : iP p ∈ G.grade 3 := by
   obtain ⟨x, _, hx⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
   rw [← hx]
   exact x.property
@@ -364,7 +427,6 @@ theorem casimir_mem_vacuum_of_trace_vanishing {h : ℤ} [FiniteDimensional ℂ (
     rintro _ ⟨rs, _, hsum, rfl⟩
     rw [descendant_vacuum_eq_word, ← hsum]
     exact vacuumWord_mem_grade G homega hvac rs
-  have coords := (splitOfRange vir grades iP hi primaryRange).property
   let k : G.grade h := ⟨casimir F h iP b hs, casimir_mem_grade iP primaryRange b hs h⟩
   change k ∈ W
   rw [← B.orthogonal_orthogonal gradeNondegenerate Bsymm.isRefl W]
@@ -376,25 +438,9 @@ theorem casimir_mem_vacuum_of_trace_vanishing {h : ℤ} [FiniteDimensional ℂ (
     or_iff_right (neg_ne_zero.mpr (zpow_ne_zero _ (by norm_num)))]
   have orthogonal (w : V) (hw : w ∈ vacuum) : form w v = 0 :=
     hv ⟨w, vacuumGrade hw⟩ hw
-  have ward (r t : ℤ) (hr : 0 < r) (ht : 0 < t) (hweight : r + t = h) :
-      form F.vacuum (μ (t + 1) ω (μ (r + 1) ω v)) = 0 := by
-    have wordMem : descendant F ω F.vacuum [r, t] ∈ vacuum :=
-      Submodule.subset_span ⟨[r, t], by simp [hr, ht], by simpa using hweight, rfl⟩
-    have vanish := orthogonal _ wordMem
-    rwa [descendant, descendant, descendant, virAdj r, virAdj t] at vanish
-  have vacuumZero := zero_mode_vacuum_coordinate iP e coords
-    (fun p => primary_highest vir grades gradeOne iP primaryRange p 3 (by decide))
-    homega v.property hh gradeOne grades.vacuum_span translate vir
-    (form F.vacuum) grades.vacuum_norm
-  have rowOne : form F.vacuum (μ 4 ω (μ (h - 2) ω v)) = 0 := by
-    simpa only [show h - 3 + 1 = h - 2 by omega, show (3 : ℤ) + 1 = 4 by decide] using
-      ward (h - 3) 3 (by omega) (by decide) (by omega)
-  have rowTwo : form F.vacuum (μ 3 ω (μ (h - 1) ω v)) = 0 := by
-    simpa only [show h - 2 + 1 = h - 1 by omega, show (2 : ℤ) + 1 = 3 by decide] using
-      ward (h - 2) 2 (by omega) (by decide) (by omega)
-  simp only [rowOne, rowTwo, mul_zero, zero_div, add_zero] at vacuumZero
   change LinearMap.trace ℂ P (projectedZeroModeAt e v.property) = 0
-  rw [← trace_eq_primary_of_vacuum_diagonal_zero e v.property vacuumZero]
+  rw [← trace_eq_primary_of_vacuum_orthogonal vir grades gradeOne iP hi primaryRange
+    translate virAdj v.property hh orthogonal]
   exact traceDesign v.property orthogonal
 
 include vir grades gradeOne hi primaryRange in

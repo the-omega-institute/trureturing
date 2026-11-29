@@ -6,7 +6,6 @@
    utility: none
    digest: Mixed derivative pairing against product tests with vanishing endpoint values. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
@@ -17,8 +16,6 @@ Omega original.
 
 Mixed derivative pairing against product tests with vanishing endpoint values.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

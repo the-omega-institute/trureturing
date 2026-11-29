@@ -13,7 +13,6 @@ import Mathlib.CategoryTheory.Yoneda
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.RingTheory.TensorProduct.Pi
 import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
-import OmegaBuild.Commands
 
 /-!
 # Base change and representation of the paired digraph automorphism functor
@@ -23,8 +22,6 @@ The natural group-valued classification identifies the automorphisms with
 the convolution points of the product of a roots-of-unity scheme and a
 finite constant group scheme.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false
@@ -238,7 +235,8 @@ private theorem weighted_sum (e : Idempotents H S) (a b : H → S) :
     rw [mul_mul_mul_comm, e.prop.ortho hji.symm, mul_zero]
   · simp
 
-private def sumAlgHom (e : Idempotents H S) : (H → K) →ₐ[K] S where
+/-- Evaluate a function on the finite index set using an idempotent partition. -/
+def sumAlgHom (e : Idempotents H S) : (H → K) →ₐ[K] S where
   toFun a := ∑ i, algebraMap K S (a i) * e.val i
   map_zero' := by simp
   map_one' := by simpa using e.prop.complete
@@ -289,7 +287,8 @@ variable {K S : Type*} [CommRing K] [CommRing S] [Algebra K S]
 private abbrev powPoly (K : Type*) [CommRing K] (n : ℕ) : K[X] :=
   Polynomial.X ^ n - 1
 
-private def rootPoints :
+/-- Points of the quotient by the scalar polynomial are roots of unity. -/
+def rootPoints :
     (AdjoinRoot (powPoly K n) →ₐ[K] S) ≃ rootsOfUnity n S where
   toFun f := rootsOfUnity.mkOfPowEq (f (AdjoinRoot.root _)) (by
     simpa [powPoly, sub_eq_zero] using AdjoinRoot.aeval_algHom_eq_zero _ f)
@@ -399,7 +398,7 @@ section ProductPoints
 variable {K H S : Type*} [CommRing K] [Fintype H] [DecidableEq H]
   [CommRing S] [Algebra K S] {n : ℕ} [NeZero n]
 
-private def factorPoints :
+def factorPoints :
     ((AdjoinRoot (powPoly K n) ⊗[K] (H → K)) →ₐ[K] S) ≃
       rootsOfUnity n S × Idempotents H S where
   toFun f := (rootPoints (f.comp Algebra.TensorProduct.includeLeft),

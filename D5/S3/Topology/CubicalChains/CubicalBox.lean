@@ -6,7 +6,6 @@
    utility: none
    digest: Open cubical boxes and the mod-two boundary of an axis-aligned rectangle. -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Data.ZMod.Basic
@@ -16,8 +15,6 @@ import Mathlib.Data.ZMod.Basic
 Open cubical boxes and the mod-two boundary of an axis-aligned rectangle.
 A ray of links tests the parity of a projected plaquette fiber.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 
@@ -215,6 +212,30 @@ private theorem sum_filling (f : Plaquette w → ZMod 2) :
     simp only [cell, mul_one]
   · intro p _ hp
     simp [filling, hp]
+
+/- Authors of projected_filling: quality-review. -/
+/-- Every occupied square has coefficient one in the projected rectangle. -/
+theorem projected_filling (q : Fin r.width × Fin r.height) :
+    projectedCoefficient r.i r.j ((r.corner r.i).val + q.1.val)
+      ((r.corner r.j).val + q.2.val) r.filling = 1 := by
+  unfold projectedCoefficient
+  have bit_mul (P : Prop) [Decidable P] (x : ZMod 2) :
+      (if P then (1 : ZMod 2) else 0) * x = if P then x else 0 := by
+    split <;> simp
+  conv_lhs =>
+    arg 2
+    intro p
+    rw [← bit_mul]
+  rw [r.sum_filling]
+  have unique (s : Fin r.width × Fin r.height) :
+      ((r.cells s).1.1 = (r.i, r.j) ∧
+        ((r.cells s).1.2 r.i).val = (r.corner r.i).val + q.1.val ∧
+        ((r.cells s).1.2 r.j).val = (r.corner r.j).val + q.2.val) ↔ s = q := by
+    change ((r.i, r.j) = (r.i, r.j) ∧
+      (r.point s.1.castSucc s.2.castSucc r.i).val = (r.corner r.i).val + q.1.val ∧
+      (r.point s.1.castSucc s.2.castSucc r.j).val = (r.corner r.j).val + q.2.val) ↔ s = q
+    simp [point, ne_of_gt r.ordered, Prod.ext_iff, Fin.ext_iff]
+  simp [unique]
 
 /-- The four sides of the rectangle, added as edge chains. Coincident sides cancel. -/
 def perimeter (e : Link w) : ZMod 2 :=

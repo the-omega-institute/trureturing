@@ -68,7 +68,8 @@ theorem mode_three_descendant (vir : VirasoroRelations F ω) :
   have h := vir 3 (-3) F.vacuum
   simpa [central, h₄, h₁] using h
 
-private theorem mode_two_conformal (vir : VirasoroRelations F ω) :
+/-- The second Virasoro mode takes the conformal vector to 24 times the vacuum. -/
+theorem mode_two_conformal (vir : VirasoroRelations F ω) :
     μ 3 ω ω = (24 : ℂ) • F.vacuum := by
   have create : μ (-1) ω F.vacuum = ω := F.creation ω
   have h₃ : μ 3 ω F.vacuum = 0 := F.creativity ω 3 (by decide)

@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 public import Mathlib.Algebra.Order.Group.Unbundled.Abs
 public import Mathlib.Algebra.Order.Ring.Basic
 meta import Mathlib.Tactic.Linarith.Frontend
@@ -18,8 +17,6 @@ Omega original.
 
 Attainable differences between two nonnegative readings of a normalized three-point Gram form.
 -/
-
-compile_only_with_mathlib
 
 public section
 

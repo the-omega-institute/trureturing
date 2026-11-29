@@ -44,6 +44,7 @@ private theorem canonical_successors (p : Row) (d : Fin 3) (hp : Valid p d.val)
     (hc : Canonical p) : successors p d.val = classList (cl p d.val) := by
   have h : ∀ (i : Fin 187) (d : Fin 3), Valid (Rows.rows i) d.val →
       Sources.sources (Sources.sourceIndex i d) = (Rows.rows i, d) := by
+    simp only [Valid, horizontal_eq_sum_adjacent]
     decide +kernel
   have hr := Rows.reconstruction p hc
   have hv : Valid (Rows.rows (Rows.rowIndex p)) d.val := by rw [hr]; exact hp

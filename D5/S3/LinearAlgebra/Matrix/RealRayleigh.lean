@@ -6,13 +6,10 @@
    utility: none
    digest: Coordinate Rayleigh maxima for finite real matrices. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Tactic
 
 /-! Omega original. Coordinate Rayleigh maxima for finite real matrices. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

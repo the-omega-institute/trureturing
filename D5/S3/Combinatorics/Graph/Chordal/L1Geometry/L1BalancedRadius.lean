@@ -6,14 +6,11 @@
    utility: none
    digest: Balanced cuts give sharp finite-dimensional real L1 radius configurations. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Normed.Lp.PiLp
 import Mathlib.Data.Fintype.Fin
 import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

@@ -6,7 +6,6 @@
    utility: none
    digest: Polynomial prefix weights and the flat triangle deficit. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -23,8 +22,6 @@ external analytic input to the final estimate is the stated bound for the
 sorted triple square sum on every prefix. Zero weights and empty prefixes are
 included throughout.
 -/
-
-compile_only_with_mathlib
 
 open scoped BigOperators
 open Finset intervalIntegral

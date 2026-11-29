@@ -6,10 +6,7 @@
    utility: none
    digest: Total, edge and face contact estimates for four Hilbert candidates. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.HilbertTetrahedronGeometry
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

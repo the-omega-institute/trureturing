@@ -56,7 +56,19 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.projectedZeroMod
 
 At weight eight the primary compression uses ordinary mode 7.
 
-**Theorem 1.5 (Positive modes on embedded primaries).**
+**Definition 1.5 (Grade-three splitting for the primary embedding).**
+
+Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.splitOfRange`
+
+*Formalization.* `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.splitOfRange` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The grade-three linear equivalence sends (p, a) to the sum of the embedded primary i(p) and a times the vacuum descendant L₋₃ of the vacuum.
+
+**Theorem 1.6 (Positive modes on embedded primaries).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.primary_highest`
 
@@ -68,7 +80,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.primary_highest`
 
 If the image of i is the embedded grade-three primary submodule, then Lᵣ annihilates i(p) for every p in P and every positive integer r.
 
-**Theorem 1.6 (Signed Casimir pairing).**
+**Theorem 1.7 (Signed Casimir pairing).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_pair_eq_signed_trace`
 
@@ -80,7 +92,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_pair_eq_
 
 Pairing the ordinary Casimir of weight h with a homogeneous state v of weight h gives −(−1)^h times the trace of the primary compression of v's zero mode. The primary adjoint contributes the initial minus sign. Pairing skew symmetry against a dual primary kills the positive translation powers and gives the parity factor. Pairing the remaining mode against that dual primary extracts a diagonal entry.
 
-**Theorem 1.7 (Even-weight Casimir pairing).**
+**Theorem 1.8 (Even-weight Casimir pairing).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_pair_eq_neg_trace`
 
@@ -92,7 +104,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_pair_eq_
 
 For even h the pairing is minus the primary zero-mode trace.
 
-**Theorem 1.8 (Weight-eight Casimir pairing).**
+**Theorem 1.9 (Weight-eight Casimir pairing).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimirEight_pair_eq_neg_trace`
 
@@ -104,7 +116,31 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimirEight_pai
 
 The weight-eight Casimir pairs with a weight-eight state as minus the trace of its primary zero-mode compression.
 
-**Theorem 1.9 (Weight-twelve primary one-point coefficient).**
+**Theorem 1.10 (Trace on the vacuum orthogonal complement).**
+
+Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.trace_eq_primary_of_vacuum_orthogonal`
+
+*Proof.* Machine-checked in Lean as `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.trace_eq_primary_of_vacuum_orthogonal` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Assume h≥4, a finite-dimensional primary summand, translation L₋₁ and the Virasoro adjoint. If a weight-h state is orthogonal to the full weight-h vacuum level, adjunction makes both relevant Ward pairings vanish. The vacuum diagonal of its grade-three zero mode is zero, so the full trace equals the primary compression trace.
+
+**Theorem 1.11 (Grade-three trace of a highest-weight insertion).**
+
+Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.trace_eq_primary_of_highest`
+
+*Proof.* Machine-checked in Lean as `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.trace_eq_primary_of_highest` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Assume h≥4, a finite-dimensional primary summand and translation L₋₁. If every strictly positive Virasoro mode kills the weight-h insertion, the two Ward terms vanish, so the full grade-three trace equals the primary compression trace.
+
+**Theorem 1.12 (Weight-twelve primary one-point coefficient).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimirTwelve_pair_eq_neg_trace`
 
@@ -116,7 +152,19 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimirTwelve_pa
 
 If a weight-twelve state is killed by every strictly positive Virasoro mode, the two Ward pairings vanish and its zero mode has zero vacuum diagonal. The weight-twelve Casimir pairs with that state as minus the full grade-three zero-mode trace at q in the c=48 one-point series.
 
-**Theorem 1.10 (Homogeneity of the ordinary Casimir).**
+**Theorem 1.13 (The embedded primary has grade three).**
+
+Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.primary_mem_grade_three`
+
+*Proof.* Machine-checked in Lean as `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.primary_mem_grade_three` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+If the image of the embedding is the primary summand mapped from grade three to the ambient algebra, every embedded primary lies in grade three.
+
+**Theorem 1.14 (Homogeneity of the ordinary Casimir).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_mem_grade`
 
@@ -128,7 +176,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_mem_grad
 
 If the image of i is the embedded grade-three primary submodule, then every summand in the ordinary Casimir lies in grade h by the homogeneous mode law, for every integer h.
 
-**Definition 1.11 (Grade-three conformal trace design).**
+**Definition 1.15 (Grade-three conformal trace design).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.GradeThreeConformalTraceDesign`
 
@@ -140,7 +188,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.GradeThreeConfor
 
 A linear projection preserves each grade, takes it into the corresponding Virasoro vacuum descendant level, fixes the vacuum, is idempotent and commutes with strictly positive Virasoro modes. The trace identity matches the full grade-three zero-mode traces of a homogeneous state and its projection for weights from zero through the design strength t.
 
-**Theorem 1.12 (Vacuum membership from vanishing traces).**
+**Theorem 1.16 (Vacuum membership from vanishing traces).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_mem_vacuum_of_trace_vanishing`
 
@@ -152,7 +200,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_mem_vacu
 
 Assume h≥4 and a finite-dimensional grade h with nondegenerate restricted form. If the full grade-three trace vanishes on every grade-h state orthogonal to all weight-h vacuum descendants, the ordinary Casimir belongs to their span. The two Ward pairings kill the vacuum diagonal on this orthogonal complement. The signed pairing then gives zero there, and the double orthogonal identifies the vacuum span.
 
-**Theorem 1.13 (Vacuum membership under a trace design).**
+**Theorem 1.17 (Vacuum membership under a trace design).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_mem_vacuum_of_trace_design`
 
@@ -164,7 +212,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_mem_vacu
 
 Assume 4≤h≤t and a finite-dimensional grade h with nondegenerate restricted form. A grade-three trace design of strength t puts the weight-h ordinary Casimir in the Virasoro vacuum descendant span. Commutation with positive modes shows by induction that the projection's kernel is orthogonal to the vacuum descendants. Nondegeneracy makes the projection zero on their orthogonal complement, so the design identity supplies the needed trace vanishing.
 
-**Theorem 1.14 (Weight-eight vacuum membership).**
+**Theorem 1.18 (Weight-eight vacuum membership).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimirEight_mem_vacuum`
 
@@ -190,8 +238,12 @@ Assume finite-dimensional grade eight with nondegenerate restricted form. If the
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_pair_eq_neg_trace`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.casimir_pair_eq_signed_trace`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.primary_highest`
+- Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.primary_mem_grade_three`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.projectedZeroMode`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.projectedZeroModeAt`
+- Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.splitOfRange`
+- Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.trace_eq_primary_of_highest`
+- Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirTrace.trace_eq_primary_of_vacuum_orthogonal`
 - Dependency: [D5/S3/VertexAlgebra/StateField/C48PrimaryGradeThree](C48PrimaryGradeThree.md)
 - Dependency: [D5/S3/VertexAlgebra/StateField/C48VacuumWordTrace](C48VacuumWordTrace.md)
 - Dependency: [D5/S3/VertexAlgebra/StateField/SkewSymmetry](SkewSymmetry.md)

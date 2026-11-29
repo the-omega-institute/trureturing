@@ -6,14 +6,11 @@
    utility: none
    digest: Coordinate projections on complex square-summable families indexed by any type. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Tactic
 
 /-! Omega original.
 Coordinate projections on complex square-summable families indexed by any type. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

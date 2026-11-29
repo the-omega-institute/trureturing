@@ -7,7 +7,6 @@
    digest: Weak cap pairing for a semicircle angular projection. -/
 
 import Batteries.Tactic.OpenPrivate
-import OmegaBuild.Commands
 import D5.S3.Analysis.ConeCapLimits
 import D5.S3.Analysis.HalfPowerCapIntegral
 
@@ -16,8 +15,6 @@ Omega original.
 
 Weak cap pairing for a semicircle angular projection.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

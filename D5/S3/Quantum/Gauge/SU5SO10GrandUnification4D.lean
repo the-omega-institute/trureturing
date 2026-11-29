@@ -6,7 +6,6 @@
    utility: none
    digest: Unified gauge generators, adjoint and fermion weights, and chiral spinor charges. -/
 
-import OmegaBuild.Commands
 import D5.S3.Algebra.ExteriorSquareTrace
 import D5.S3.LinearAlgebra.Matrix.AdjointIrreducibility
 import D5.S3.LinearAlgebra.Matrix.ComplexRealification
@@ -23,8 +22,6 @@ import Mathlib.Tactic.Module
 
 /-! The fundamental coordinates list the three color entries before the weak pair.
 Compact generators are written in the Hermitian convention. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

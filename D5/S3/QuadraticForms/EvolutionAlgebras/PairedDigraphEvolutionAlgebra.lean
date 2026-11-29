@@ -12,7 +12,6 @@ import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.RingTheory.RootsOfUnity.Basic
 import Mathlib.Tactic.Ring
 import D5.S3.FiniteGroups.SuccessorQuotient
-import OmegaBuild.Commands
 
 /-!
 # The paired digraph m-ary evolution algebra
@@ -22,8 +21,6 @@ On the two copies of each vertex, the constant products are
 product-preserving linear equivalences over a field is given by simultaneous
 vertex permutations and common scalar roots of unity.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
@@ -193,7 +190,7 @@ private theorem monomial_coord (b : Module.Basis ι K A) (f : A ≃ₗ[K] A)
     simp [hij]
   · simp
 
-private theorem monomial_structure_eq (hm : 0 < m) (b : Module.Basis ι K A) (c : ι → A)
+theorem monomial_structure_eq (hm : 0 < m) (b : Module.Basis ι K A) (c : ι → A)
     (f : Aut (diagonal b c m)) (p : Equiv.Perm ι) (a : ι → K)
     (h : ∀ i, f.val (b i) = a i • b (p i)) (i j : ι) :
     a j * b.equivFun (c i) j = a i ^ m * b.equivFun (c (p i)) (p j) := by

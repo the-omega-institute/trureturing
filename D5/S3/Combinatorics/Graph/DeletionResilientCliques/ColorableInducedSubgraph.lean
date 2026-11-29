@@ -12,9 +12,6 @@ import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Finset.Sort
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.Positivity
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-! # An induced colorable subgraph from reciprocal degrees -/
 

@@ -6,7 +6,6 @@
    utility: none
    digest: Dyadic matrix traces, projection equivalence, and minus-sided affine covariance on Lebesgue L². -/
 
-import OmegaBuild.Commands
 import D5.S3.MeasureTheory.AffineTranslationSpectrum
 import D5.S3.MeasureTheory.AffineStrongContinuity
 import Mathlib.Algebra.Colimit.DirectLimit
@@ -18,8 +17,6 @@ import D5.S3.OperatorAlgebra.TracialRegularRepresentation
 import D5.S3.OperatorAlgebra.NormalVectorFunctional
 
 /-! Normalized traces on finite matrix algebras and their dyadic direct limit. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

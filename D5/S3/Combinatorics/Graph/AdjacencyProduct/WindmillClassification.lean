@@ -9,13 +9,10 @@
 import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.ZMod.Basic
-import OmegaBuild.Commands
 
 /-! Windmill adjacency-matrix factorization (arXiv:2512.24864v1, Section 5, item 1).
 The complete-graph criterion is due to Maghsoudi, Miraftab and Suda
 (arXiv:2312.08615v1, Theorem 1.2). -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Combinatorics.Graph.AdjacencyProduct.WindmillClassification
 
