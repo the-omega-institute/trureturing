@@ -10,7 +10,6 @@ import D5.S3.Weil.ZeroData.ExplicitLargeHeightZeroCount
 import D5.S3.Weil.ZetaBridge.ZeroDataNonemptyIffInfinite
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 import Mathlib.Topology.Algebra.InfiniteSum.Real
-import OmegaBuild.Commands
 
 /-!
 # Squared analytic multiplicities
@@ -27,7 +26,6 @@ potential argument is supplied here. No optimality or literature priority
 is claimed for the resulting constant.
 -/
 
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
