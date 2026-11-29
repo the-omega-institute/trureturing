@@ -357,7 +357,7 @@ class Worker:
         self.environment = upstream_portable().clean_environment()
         self.external = None
         self.selections = {}
-        self.audit_ready = False
+        self.audit_executable = directory / "omegaAudit"
 
     def search(self, backend):
         if self.external is None:
@@ -388,9 +388,11 @@ class Worker:
         if key in self.installed:
             return
         unit = self.units[key]
-        for dep in unit["deps"]:
-            if dep != unit.get("seed_from"):
-                self.install(dep)
+        # A linked executable already contains its compiled Lean dependencies.
+        if unit["kind"] != "tool":
+            for dep in unit["deps"]:
+                if dep != unit.get("seed_from"):
+                    self.install(dep)
         row = self.validate(key)
         file = self.store.get(row)
         if row["outcome"] == "compile":
@@ -398,6 +400,9 @@ class Worker:
             compiler = Compiler(unit, self.hosted if backend == "hosted" else None)
             with tempfile.TemporaryDirectory(dir=self.directory) as temp:
                 compiler.install(row, file, self.views[backend], Path(temp))
+        elif row["outcome"] == "tool":
+            shutil.copyfile(file, self.audit_executable)
+            self.audit_executable.chmod(0o500)
         elif row["outcome"] == "projection":
             with tempfile.TemporaryDirectory(dir=self.directory) as temp:
                 basis = install_projection(self.projection_inputs(unit, Path(temp)), self.projection, file)
@@ -458,14 +463,11 @@ class Worker:
                 basis = (name,) if basis_only else tuple(unit["basis"])
                 for backend in unit["comparisons"]:
                     comparisons[backend, basis].append(key)
-        if comparisons and not self.audit_ready:
-            portable.build_audit(self.environment)
-            self.audit_ready = True
         for (backend, basis), group in comparisons.items():
             clients = {n: key for key in group for n in reports[key]["consumerModules"]}
             file = directory / "comparison.json"
             portable.compare_consumers(self.search(backend), self.search("reference"), list(clients), list(basis),
-                                       self.environment, report=file,
+                                       self.environment, report=file, executable=self.audit_executable,
                                        hosted=(self.views["strict"], self.projection) if backend == "hosted" else None)
             # The original Lean report contains declarations of explicitly named clients
             # and the shared strict foundation. All clients in this call have that same basis.
@@ -486,7 +488,7 @@ class Worker:
         row.update(cache_id=receipt_cache_id(key, unit, self.receipts), version="omega-consumer-unit-v1",
                    sha256=digest, bytes=size, outcome=outcome)
         self.receipts[key] = row
-        if outcome != "projection":
+        if outcome not in {"projection", "tool"}:
             self.installed.add(key)
         return row
 
@@ -558,7 +560,10 @@ class Worker:
             for key in keys:
                 unit = self.units[key]
                 outcome = kind
-                if kind == "projection":
+                if kind == "tool":
+                    portable.build_audit(self.environment)
+                    file = portable.AUDIT
+                elif kind == "projection":
                     raw = self.projection_inputs(unit, directory / "raw")
                     write_projection(raw, directory / "projection", file)
                 elif kind == "audit":
@@ -598,7 +603,8 @@ def assigned(plan_file, assignment_file, receipts_file, result_file):
     base = Path(os.environ.get("RUNNER_TEMP", tempfile.gettempdir()))
     shared = os.environ.get("OMEGA_UNIT_STORE")
     store = Store(shared or base / "omega-unit-blobs", remote=not shared)
-    with tempfile.TemporaryDirectory(prefix="omega-unit-", dir=base) as stage:
+    # omegaAudit resolves the pinned checkout by walking up from its executable.
+    with tempfile.TemporaryDirectory(prefix="omega-unit-", dir=UPSTREAM / ".lake") as stage:
         worker = Worker(plan, receipts, Path(stage), store)
         results = {}
         worker.overlay("restore", assignment)

@@ -98,18 +98,49 @@ class WorkerTests(unittest.TestCase):
             instance = worker.Worker({"compiler_dag":{"units":{}}}, {}, self.directory, self.store)
         instance.selections[name] = {"mathlibOnly": {}}
         instance.external = []
-        def compare(search, ref, clients, basis, env, *, report, hosted):
+        def compare(search, ref, clients, basis, env, *, report, hosted, executable):
+            self.assertEqual(executable, instance.audit_executable)
             self.assertEqual(clients, [name])
             self.assertEqual(basis, ["OmegaInit.Core"])
             worker.put_json(report, {"declarations": [row]})
         unit = {"module":name, "basis":["OmegaInit.Core"], "comparisons":["strict","hosted"]}
-        with patch.object(worker.portable, "build_audit"), patch.object(worker.portable, "compare_consumers",
-                                                                      side_effect=compare) as audit:
+        with patch.object(worker.portable, "build_audit", side_effect=AssertionError("unexpected relink")), \
+             patch.object(worker.portable, "compare_consumers", side_effect=compare) as audit:
             instance.units["report.json"] = unit
             instance.audits(["report.json"], self.directory)
         self.assertEqual(audit.call_count, 2)
         self.assertEqual(worker.json.loads(out.read_text())["declarations"], [row])
 
+
+    def test_linked_audit_tool_is_verified_and_materialized_without_rebuilding_its_imports(self):
+        parent, tool = "1" * 64, "2" * 64
+        module = "OmegaChecks.Audit"
+        units = {key: dict(key=key, asset=key, fingerprint=key, members=[module],
+                           artifact_kind="compiler", kind=kind, backend="product", module=module, deps=deps)
+                 for key, kind, deps in ((parent, "compile", []), (tool, "tool", [parent]))}
+        plan = {"compiler_dag": {"units": units}}
+        source = self.directory / "linked"
+        source.write_bytes(b"linked Omega audit")
+        for who in ("producer", "consumer"):
+            (self.directory / who).mkdir()
+        with patch.object(worker, "upstream_portable"):
+            producer = worker.Worker(plan, {}, self.directory / "producer", self.store)
+            # The native Lake link consumes the already installed compiler output.
+            producer.receipts[parent] = {"cache_id": "3" * 64, "sha256": "4" * 64}
+            producer.installed.add(parent)
+            with patch.object(worker.portable, "AUDIT", source), patch.object(worker.portable, "build_audit") as link:
+                producer.execute([tool])
+                link.assert_called_once_with(producer.environment)
+            consumer = worker.Worker(plan, producer.receipts, self.directory / "consumer", self.store)
+            consumer.install(tool)
+            self.assertEqual(consumer.audit_executable.read_bytes(), source.read_bytes())
+            self.assertTrue(consumer.audit_executable.stat().st_mode & 0o100)
+            self.assertEqual(consumer.installed, {tool})
+            consumer.installed.clear()
+            blob = self.store.get(consumer.receipts[tool])
+            blob.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "damaged"):
+                consumer.install(tool)
 
     def test_projection_archive_allows_only_the_expected_foundation_files(self):
         raw = self.directory / "strict"; raw.mkdir()

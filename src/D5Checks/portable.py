@@ -118,11 +118,12 @@ def backend_artifacts(strict, with_reg, sources, stage, packages, lean, environm
     return os.pathsep.join((str(view), staged)) if hosted is not None else staged
 
 
-def compare_consumers(strict_path, reference_path, modules, basis, environment, *, report=None, hosted=None):
+def compare_consumers(strict_path, reference_path, modules, basis, environment, *, report=None, hosted=None,
+                      executable=AUDIT):
     env = {**environment, "OMEGA_CACHE_CONSUMER_MODE": "common-interface"}
     if report is not None:
         env.update(OMEGA_CACHE_CONSUMER_MODE="official-interface", OMEGA_OFFICIAL_AXIOM_REPORT=str(report))
-    command = [AUDIT, "--consumer"] if hosted is None else [AUDIT, "--hosted-consumer", *hosted]
+    command = [executable, "--consumer"] if hosted is None else [executable, "--hosted-consumer", *hosted]
     subprocess.run([*command, strict_path, reference_path, *modules, "--basis", *basis],
                    cwd=ROOT, env=env, check=True)
     if report is not None and not report.is_file():
