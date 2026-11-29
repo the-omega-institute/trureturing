@@ -3058,6 +3058,7 @@ private theorem pieri_of_polynomial {k : ℕ} (_hk : 0 < k) (m : Multiplicities 
   have left := ((hasValue_hsymm (σ := Fin n) 1).mul (sourcePolynomial_hasValue (Fin n) m)) S
   change MvPolynomial.hsymm (Fin n) ℚ 1 * sourcePolynomial (Fin n) m = _ at h
   rw [weakCoverTargets, Finset.sum_map] at h
+  change _ = ∑ i ∈ weakCoverColumns m, sourcePolynomial (Fin n) (rawColumnTarget m i) at h
   rw [h, MvPolynomial.coeff_sum, ite_eq_left hS] at left
   have hcoef (i : Fin k) (hi : i ∈ weakCoverColumns m) :
       (sourcePolynomial (Fin n) (rawColumnTarget m i)).coeff (squarefree S) =
