@@ -124,6 +124,7 @@ jobs:
             python3 -B .github/scripts/test-report-backlog.py
             python3 -B .github/scripts/test-report-cache-backfill.py
             python3 -B .github/scripts/test-report-deployment.py
+            python3 -B .github/scripts/test-report-coordinator.py
             python3 -B .github/scripts/test-report-progress.py
             python3 -B .github/scripts/test-report-scheduling.py
             python3 -B .github/scripts/test-restore-report-progress.py

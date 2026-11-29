@@ -87,7 +87,8 @@ def progress_snapshot(run, attempt):
     if not phase:
         return None
     stages = {n.split(" / ")[1].split()[0] for n in active if n.startswith(phase + " / ")}
-    stage = next((s for s in ("confirm", "publish", "compiler-ready", "progress", "prepare", "pin") if s in stages), phase)
+    stage = next((s for s in ("confirm", "publish", "compiler-ready", "coordinate", "progress", "prepare", "pin")
+                  if s in stages), phase)
     activity = f"{phase}/{stage}"
     attempt_url = f"https://github.com/{REPOSITORY}/actions/runs/{run}/attempts/{attempt}"
     name = f"report-pin-{phase}-{run}"
@@ -146,11 +147,21 @@ def progress_snapshot(run, attempt):
                     and n[len(prefix):-len(".tar.gz-report")] in namespaces]
         pending = count_members(source, owners["mathlib"], keys, seen, physical)
         workers = [j for j in jobs if j["name"].startswith(phase + " / progress (")]
+        if stage == "coordinate":
+            coordinator = next(j for j in jobs if j["name"] == phase + " / coordinate")
+            since = coordinator.get("started_at")
+            if since:
+                prefix = f"Report worker {run}/{attempt} {phase}/"
+                children = api("actions/workflows/report-release-publish.yml/runs?event=workflow_dispatch&branch=dev"
+                               f"&created=%3E%3D{since}&per_page=100", pages=True)
+                workers = [dict(r, name=r["display_title"]) for page in children for r in page["workflow_runs"]
+                           if r["display_title"].startswith(prefix) and r["actor"]["login"] == "github-actions[bot]"]
         running = sum(j["status"] == "in_progress" for j in workers)
         failed = sum(j.get("conclusion") in ("failure", "timed_out") for j in workers)
         cached, newest = observed_module_cache(source, keys)
         release_count = f"{'≥' if pending else ''}{len(seen)}"
-        matrix = f"matrix {running}/{len(workers)}" if workers else ""
+        matrix = (f"worker 运行 {running} 排队 {sum(j['status'] not in ('completed', 'in_progress') for j in workers)}"
+                  if stage == "coordinate" else f"matrix {running}/{len(workers)}" if workers else "")
         if failed:
             matrix += f" 失败 {failed}"
         if matrix:
@@ -170,11 +181,11 @@ def progress_snapshot(run, attempt):
                 print(f"最近上传的报告分片：{last or '尚无'}。Release 已覆盖 {full}/{len(groups)} 个完整组。\n", file=out)
                 print("CI 缓存按本轮输入键累计去重，Release 按已观察到的分片成员去重。\n", file=out)
                 if workers:
-                    print("| Matrix | Actions 当前步骤 |\n|---|---|", file=out)
-                    for job in sorted(workers, key=lambda j: int(j["name"].rsplit("(", 1)[1][:-1])):
+                    print("| Worker | Actions 当前步骤 |\n|---|---|", file=out)
+                    for job in sorted(workers, key=lambda j: (j["status"] == "completed", -j["id"]))[:72]:
                         step = next((s["name"] for s in job.get("steps", []) if s["status"] == "in_progress"),
                                     job.get("conclusion") or job["status"])
-                        print(f"| [{job['name']}](https://github.com/{REPOSITORY}/actions/runs/{run}/job/{job['id']}) | {step} |", file=out)
+                        print(f"| [{job['name']}]({job['html_url']}) | {step} |", file=out)
             if observer_run := os.environ.get("GITHUB_RUN_ID"):
                 return text, f"https://github.com/{REPOSITORY}/actions/runs/{observer_run}#summary"
     else:

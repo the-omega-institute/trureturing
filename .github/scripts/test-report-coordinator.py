@@ -1,0 +1,65 @@
+"""Check report dispatch identities and the number of occupied worker slots."""
+
+import unittest
+from unittest.mock import Mock, patch
+
+import report_coordinator as coordinator
+
+
+class CoordinatorTests(unittest.TestCase):
+    def test_idle_ticks_open_nothing_then_refill_a_finished_slot(self):
+        host = Mock(phase="backlog", attempt="1")
+        host.children.side_effect = lambda **args: []
+        host.dispatch.side_effect = [51, 52, 53]
+        host.json.side_effect = lambda path: {"status": "completed", "conclusion": "success"} if (
+            (path.endswith("/51") or stage[0] >= 3)) else {"status": "in_progress"}
+        stage = [0]
+        def discover(slots, occupied):
+            stage[0] += 1
+            schedules = {1: [], 2: [["A"], ["B"]], 3: [["C"]], 4: []}
+            if stage[0] == 3:
+                self.assertEqual(slots, 1)
+                self.assertIn("A", occupied)
+                self.assertIn("B", occupied)
+            return dict(parent=dict(run=42, attempt=1), lanes=[dict(modules=m, owners=[]) for m in schedules[stage[0]]])
+        stage_artifact = Mock(return_value=25)
+        with patch.object(coordinator.time, "sleep"):
+            coordinator.supervise(host, "a"*40, 2, discover, stage_artifact, lambda: stage[0] >= 4)
+        self.assertEqual(host.dispatch.call_count, 3)
+        self.assertEqual(stage_artifact.call_count, 2)
+
+    def test_overlapping_or_empty_assignment_is_rejected_before_dispatch(self):
+        host = Mock()
+        host.children.return_value = []
+        for names in [["A"], []]:
+            lanes = [{"modules": ["A"]}, {"modules": names}]
+            with self.assertRaisesRegex(ValueError, "empty or overlapping"):
+                coordinator.supervise(host, "a"*40, 2, lambda *_: dict(lanes=lanes), Mock(), lambda: False)
+        host.dispatch.assert_not_called()
+
+    def test_parent_and_artifact_belong_to_this_protected_run_attempt(self):
+        sha = "f"*40
+        repo = coordinator.REPOSITORY
+        env = dict(GITHUB_REPOSITORY=repo, GITHUB_REF="refs/heads/dev", GITHUB_REF_PROTECTED="true",
+                   GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_ACTOR="github-actions[bot]",
+                   GITHUB_TRIGGERING_ACTOR="github-actions[bot]",
+                   GITHUB_WORKFLOW_REF=f"{repo}/.github/workflows/report-release-publish.yml@refs/heads/dev",
+                   OWNER_RUN="700", OWNER_ATTEMPT="2", PHASE="backlog", BATCH="3", LANE="1", ARTIFACT="9")
+        parent = dict(path=".github/workflows/report-release-publish.yml", status="in_progress", id=700,
+                      run_attempt=2, repository={"full_name": repo}, head_repository={"full_name": repo},
+                      head_branch="dev", head_sha=sha, event="workflow_run")
+        artifact = dict(name="report-work-backlog-2-3", expired=False, digest="sha256:"+"a"*64,
+                        workflow_run=dict(id=700, head_sha=sha))
+        api = Mock()
+        api.json.side_effect = lambda path: parent if path.startswith("actions/runs/") else artifact
+        self.assertEqual(coordinator.verify_worker(api, env), sha)
+        with patch.dict(artifact, name="report-work-backlog-1-3"), self.assertRaises(ValueError):
+            coordinator.verify_worker(api, env)
+        with patch.dict(parent, status="completed"), self.assertRaises(ValueError):
+            coordinator.verify_worker(api, env)
+        with patch.dict(env, GITHUB_ACTOR="someone-else"), self.assertRaises(ValueError):
+            coordinator.verify_worker(api, env)
+
+
+if __name__ == "__main__":
+    unittest.main()
