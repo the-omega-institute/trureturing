@@ -87,7 +87,7 @@ theorem mem_cofacetNerve_iff_common_cofacet [Finite (Face K)] {E s : Finset (Fac
     exact ⟨hs, hE, c, hc⟩
 
 /-- The ambient faces containing at least one mark. -/
-private def aboveMarks (E : Finset (Face K)) : Set (Face K) := {x | ∃ e ∈ E, e ≤ x}
+def aboveMarks (E : Finset (Face K)) : Set (Face K) := {x | ∃ e ∈ E, e ≤ x}
 
 /-- Send a marked coface to the family of all marks that it contains. -/
 private def marksBelow (K : PreAbstractSimplicialComplex V) (E : Finset (Face K)) :
@@ -111,7 +111,7 @@ private theorem mem_marksBelow {E : Finset (Face K)} (x : aboveMarks E) (e : Fac
   Finset.mem_filter
 
 /-- Send a nerve face to the ambient union of its marks. -/
-private def unionMarks (K : PreAbstractSimplicialComplex V) (E : Finset (Face K)) :
+def unionMarks (K : PreAbstractSimplicialComplex V) (E : Finset (Face K)) :
     NerveFace K E →o Face K where
   toFun s := ⟨markUnion s.val, by
     have hs : s.val.Nonempty ∧ s.val ⊆ E ∧ markUnion s.val ∈ K := s.property
@@ -180,5 +180,35 @@ theorem hasCategoricalCover_double_subdivision_of_nerve [Finite (Face K)]
     (categorical_aboveMarks_of_nerve q hq hsame (fun s => connected (unionMarks K E (q s)) p)) ?_
   intro x
   exact (Classical.em (x ∈ aboveMarks E)).elim Or.inr Or.inl
+
+/-- The ambient union of a nerve face still contains a mark. -/
+private def unionMarksToAbove (K : PreAbstractSimplicialComplex V) (E : Finset (Face K)) :
+    NerveFace K E →o aboveMarks E where
+  toFun s := ⟨unionMarks K E s, by
+    have hs : s.val.Nonempty ∧ s.val ⊆ E ∧ markUnion s.val ∈ K := s.property
+    obtain ⟨e, he⟩ := hs.1
+    exact ⟨e, hs.2.1 he, Finset.subset_biUnion_of_mem Subtype.val he⟩⟩
+  monotone' := fun _ _ h => (unionMarks K E).monotone h
+
+/-- The upper marked region is categorical exactly when the nerve union map
+is joined to a constant ambient map by a finite fence of order maps. -/
+theorem categorical_aboveMarks_iff_unionMarks_nullhomotopic (E : Finset (Face K)) :
+    Categorical (aboveMarks E) ↔
+      ∃ p : Face K, EqvGen (· ≤ ·) (unionMarks K E) (OrderHom.const (NerveFace K E) p) := by
+  constructor
+  · rintro ⟨p, hp⟩
+    let precompose (f : aboveMarks E →o Face K) := f.comp (unionMarksToAbove K E)
+    refine ⟨p, ?_⟩
+    change EqvGen (· ≤ ·) (precompose (OrderEmbedding.subtype (aboveMarks E)).toOrderHom)
+      (precompose (OrderHom.const (aboveMarks E) p))
+    exact map_fence precompose (fun _ _ h => .rel _ _ (fun s =>
+      OrderHom.le_def.mp h (unionMarksToAbove K E s))) hp
+  · rintro ⟨p, hp⟩
+    let precompose (f : NerveFace K E →o Face K) := f.comp (marksBelow K E)
+    refine ⟨p, .trans _ _ _ (.symm _ _ (.rel _ _ (unionMarks_comp_marksBelow_le K E))) ?_⟩
+    change EqvGen (· ≤ ·) (precompose (unionMarks K E))
+      (precompose (OrderHom.const (NerveFace K E) p))
+    exact map_fence precompose (fun _ _ h => .rel _ _ (fun x =>
+      OrderHom.le_def.mp h (marksBelow K E x))) hp
 
 end D5.S3.Topology.StableCategory.MarkCofaceNerve

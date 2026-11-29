@@ -1015,3 +1015,53 @@ This gives one dual block with genuinely cyclic overlap
 of unbounded rank. The disk construction and the transfer
 to the exact geometry are paper proofs.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## The ambient union map and the obstruction to moving marks
+
+Let U be the ambient faces containing a mark. A face of the
+common-cofacet nerve maps into U by taking the union of its
+marks. In the other direction, take all the marks contained
+in an ambient face of U. The composite on U is pointwise
+below the identity. It follows that the inclusion of U is
+categorical exactly when the union map from the nerve
+contracts in the ambient face poset. If the avoiding region
+is also categorical, the two-subdivision construction gives
+a categorical lower two-cover. In the cone
+\(\Delta^2*C_m\) for \(m\ge 4\), mark the edges from a fixed
+vertex p of the triangle to the cycle vertices. Their nerve
+is a cycle, but the union map contracts to \(\{p\}\) by a
+single comparison.
+
+There is an obstruction to replacing each minimal mark by
+its single barycentric vertex. Suppose each mark is a proper
+face of a unique ambient facet. In any flag containing a
+mark, every face is contained in that mark's unique facet.
+All marked members of the flag therefore have the same
+unique facet. Simultaneously send each marked vertex to
+its facet barycentre and fix the other vertices. The union
+of each flag with its image is a flag, and the image lies
+in the induced deletion. This gives a simplicial retraction
+directly contiguous to the identity. The subdivided
+inclusion of the deletion can be categorical only if the
+identity of the subdivided ambient complex is categorical.
+The same obstruction applies to face-poset categoricity.
+Given an order-map fence on faces, pick a vertex from the
+image of each singleton. For consecutive comparable rows,
+both vertex images of any simplex lie in the larger row's
+image of that simplex. The induced vertex maps are
+contiguous, with the inclusion and a constant at the ends.
+
+Apply this to the six-cycle capped four-ball above and its
+six opposite-tip edges. The marked cofaces in the original
+ball are exactly the faces removed when passing to the
+uncapped cone. Each mark has a unique cap facet, and the
+intersection of incident facets at each vertex is that
+vertex alone. After moving the marks the nerve is discrete
+because distinct edge labels are incomparable. The induced
+deletion is nevertheless noncategorical at every further
+ordinary subdivision of this pair. The finite incidence
+data give the explicit Lean contiguity obstruction. The
+face-poset transfer, PL-ball property and shelling use
+the paper arguments above.
+[Strong collapses](https://arxiv.org/abs/0907.2954) ·
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
