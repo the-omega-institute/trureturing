@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Permutation;
 
@@ -51,38 +52,40 @@ internal sealed class PainCubicMaximumDocument : IScribeDocumentDefinition
 
     private static Formula ScoreFormula()
     {
-        Formula n = Id("n");
-        Formula p = Id("p");
-        Formula i = Id("i");
+        Formula n = F.Id("n");
+        Formula p = F.Id("p");
+        Formula i = F.Id("i");
+        Formula difference = Subtract(Call("IntCast", Call("val", i)),
+            Call("IntCast", Call("val", Call("p", i))));
         Formula sum = Seq(Sum, Sp, Underscore, Grp(i, Sp, InMacro, Sp, Call("Fin", n)), Sp,
-            new Formula.Power(Parenthesized(Subtract(Call("IntCast", Call("val", i)),
-                Call("IntCast", Call("val", Call("p", i)))), D(3)));
+            new Formula.Power(Parenthesized(difference), D(3)));
         return All("n", Natural(), All("p", Perm(n), Eq(Call("score", p), sum)));
     }
 
     private static Formula ShiftReverseFormula()
     {
-        Formula n = Id("n");
-        Formula s = Id("s");
-        Formula p = Id("p");
-        Formula i = Id("i");
+        Formula n = F.Id("n");
+        Formula s = F.Id("s");
+        Formula p = F.Id("p");
+        Formula i = F.Id("i");
         Formula v = Call("val", i);
         Formula cutoff = Subtract(n, s);
-        Formula piecewise = Seq(Begin, Grp(Id("cases")),
+        Formula piecewise = Seq(Begin, Grp(F.Id("cases")),
             Add(v, s), Sp, Amp, Sp, Seq(v, Sp, Lt, Sp, cutoff), RowBreak,
             Subtract(Subtract(n, D(1)), v), Sp, Amp, Sp, Le(cutoff, v),
-            End, Grp(Id("cases")));
-        return All("n", Natural(), All("s", Natural(), All("p", Perm(n),
-            new Formula.Logic(Call("IsShiftReverse", s, p), FormulaLogicOperator.Iff,
-                Parenthesized(All("i", Call("Fin", n), Eq(Call("val", Call("p", i)), piecewise))))));
+            End, Grp(F.Id("cases")));
+        Formula rows = All("i", Call("Fin", n), Eq(Call("val", Call("p", i)), piecewise));
+        Formula definition = new Formula.Logic(Call("IsShiftReverse", s, p),
+            FormulaLogicOperator.Iff, Parenthesized(rows));
+        return All("n", Natural(), All("s", Natural(), All("p", Perm(n), definition)));
     }
 
     private static Formula ResultFormula()
     {
-        Formula n = Id("n");
-        Formula s = Id("s");
-        Formula p = Id("p");
-        Formula q = Id("q");
+        Formula n = F.Id("n");
+        Formula s = F.Id("s");
+        Formula p = F.Id("p");
+        Formula q = F.Id("q");
         Formula family = Call("IsShiftReverse", s, p);
         Formula max = All("q", Perm(n), Le(Call("score", q), Call("score", p)));
         Formula singleton = Imp(Eq(n, D(1)), All("p", Perm(n), Eq(Call("score", p), D(0))));
@@ -96,7 +99,7 @@ internal sealed class PainCubicMaximumDocument : IScribeDocumentDefinition
             And(Parenthesized(existence), Parenthesized(structure))));
     }
 
-    private static Formula Natural() => Seq(Mathbb, Grp(Id("N")));
+    private static Formula Natural() => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula Perm(Formula n) => Call("Perm", Call("Fin", n));
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
