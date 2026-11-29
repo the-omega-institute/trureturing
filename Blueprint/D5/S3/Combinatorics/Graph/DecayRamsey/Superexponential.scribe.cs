@@ -33,9 +33,6 @@ internal sealed class SuperexponentialDocument : IScribeDocumentDefinition
                     Paragraph(Text("Choose dyadically growing palette sizes above the threshold for the logarithmic Ramsey lower bound with ε equal to 1/24. A palette of size r supports a triangle-free coloring on r to the power r/4 vertices.")),
                     Paragraph(Text("An edge uses the color of its first differing coordinate. A monochromatic triangle would project to a monochromatic triangle in that factor. If a palette has P prefixes, its edges lie in P complete fibres of equal size N/P, where N is the product order. Their combined fraction of the edges is (N − P) divided by P(N − 1), at most 1/P.")),
                     Paragraph(Text("The sequence assigns 1/P throughout that palette. This value depends only on the palette in the infinite sequence. Edges in every finite product use only its own palettes. The first palette has mass at least four, and the decay bound with δ equal to 1/32 gives a summable tail."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("di-braccio-et-al-2026-decay-ramsey-superexponential"),
-                    ResolutionKind.Proved))),
+                DescribeRole.Theorem)),
         []));
 }

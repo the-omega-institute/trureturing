@@ -289,17 +289,6 @@ private theorem labelGraph_compRight_of_notMem_range {V K K' : Type*}
   rintro ⟨h, hcol⟩
   exact hk ⟨C.get x y h, hcol⟩
 
-private theorem reindex_labelGraph {V W K : Type*}
-    (C : TopEdgeLabeling V K) (e : W ≃ V) (k : K) :
-    (C.pullback e.toEmbedding).labelGraph k = (C.labelGraph k).comap e := by
-  ext x y
-  simp only [TopEdgeLabeling.labelGraph_adj, comap_adj]
-  constructor
-  · rintro ⟨h, hc⟩
-    exact ⟨e.injective.ne h, hc⟩
-  · rintro ⟨h, hc⟩
-    exact ⟨fun hxy => h (congrArg e hxy), hc⟩
-
 private theorem product_coloring (q L : ℕ)
     (base : ∀ j : ℕ, TopEdgeLabeling (Fin (factorSize q j)) (Fin (paletteSize q j)))
     (hbase : ∀ j k, ((base j).labelGraph k).CliqueFree 3) :
@@ -326,10 +315,10 @@ private theorem product_coloring (q L : ℕ)
       exact cliqueFree_bot (by decide)
   refine ⟨TopEdgeLabeling.pullback D e.toEmbedding, ?_, ?_⟩
   · intro i
-    rw [reindex_labelGraph]
+    rw [labelGraph_pullback_embedding D e.toEmbedding i]
     exact CliqueFree.comap (SimpleGraph.Iso.comap e (D.labelGraph i)).isContained (htriangle i)
   · intro i
-    rw [reindex_labelGraph]
+    rw [labelGraph_pullback_embedding D e.toEmbedding i]
     have hcard :
         ((D.labelGraph i).comap e).edgeSet.ncard = (D.labelGraph i).edgeSet.ncard := by
       simp only [← Set.fintypeCard_eq_ncard, card_edgeSet]

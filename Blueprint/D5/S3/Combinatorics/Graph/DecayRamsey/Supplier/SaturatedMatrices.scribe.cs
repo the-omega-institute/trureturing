@@ -22,7 +22,7 @@ internal sealed class SaturatedMatricesDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "recursivePaletteRamsey_exponential_bound"),
                 H("The exponential bound at a recursive stage"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("For H and a at least two with log H at most a, put k equal to H times a times the saturated-matrix row count. The k-color triangle Ramsey number is at least the k-th power of H divided by exp 4."))),
+                Blocks(Paragraph(Text("For H and a at least two with log H at most a, put k equal to H times a times the saturated-matrix row count. The k-color triangle Ramsey number is at least the k-th power of (H / exp 4)."))),
                 DescribeRole.Theorem)),
         []));
 }
