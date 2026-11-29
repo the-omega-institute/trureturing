@@ -22,6 +22,9 @@ NAME = "Report Release Publish"
 ENVIRONMENT = "report-release"
 TASK = "lean-report-publish"
 TERMINAL = {"success", "failure", "error", "inactive"}
+CACHE_PREFIX = "lean-report-facet-v1-"
+CACHE_VERSION = hashlib.sha256(b"lean-report-facet-v1/raw-singleton-tar.gz").hexdigest()
+CACHE_ADDRESS = re.compile(CACHE_PREFIX + r"([0-9a-f]{64})-[0-9a-f]{64}-[1-9][0-9]*-[0-9a-f]{40}")
 
 
 def api(path, *, body=None, pages=False):
@@ -78,8 +81,8 @@ def download(path, *, release_asset=False):
 
 def progress_snapshot(run, attempt):
     jobs = api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100", pages=True)
-    active = [job["name"] for page in jobs for job in page["jobs"]
-              if job["run_id"] == run and job["run_attempt"] == attempt and job["status"] in ("queued", "in_progress")]
+    jobs = [job for page in jobs for job in page["jobs"] if job["run_id"] == run and job["run_attempt"] == attempt]
+    active = [job["name"] for job in jobs if job["status"] in ("queued", "in_progress")]
     phase = next((p for p in ("current", "backlog") if any(n.startswith(p + " / ") for n in active)), None)
     if not phase:
         return None
@@ -142,15 +145,81 @@ def progress_snapshot(run, attempt):
         physical = [r for n, r in rows.items() if n.startswith(prefix) and n.endswith(".tar.gz-report")
                     and n[len(prefix):-len(".tar.gz-report")] in namespaces]
         pending = count_members(source, owners["mathlib"], keys, seen, physical)
-        full = sum(g["members"].keys() <= seen for g in groups.values())
+        workers = [j for j in jobs if j["name"].startswith(phase + " / progress (")]
+        running = sum(j["status"] == "in_progress" for j in workers)
+        failed = sum(j.get("conclusion") in ("failure", "timed_out") for j in workers)
+        cached, newest = observed_module_cache(source, keys)
+        release_count = f"{'≥' if pending else ''}{len(seen)}"
+        matrix = f"matrix {running}/{len(workers)}" if workers else ""
+        if failed:
+            matrix += f" 失败 {failed}"
+        if matrix:
+            matrix += " | "
+        text += (f"{matrix}CI 缓存已见 {cached}/{len(keys)} | Release 已见 {release_count}/{len(keys)} | "
+                 f"{len(physical)} 分片")
         last = max((last, *(r["created_at"] for r in physical)))
-        bound = "≥" if pending else ""
-        text += (f"{bound}{full}/{len(groups)} owners | {bound}{len(seen)}/{len(keys)} modules | "
-                 f"{len(physical)} shards | last {last or 'none'}")
+        if newest:
+            text += f" | cache {newest[0][11:19]}Z"
+        if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+            with Path(summary).open("a") as out:
+                print(f"## Lean Report Release · `{source[:9]}`\n\n{text}\n", file=out)
+                print(f"[报告任务]({attempt_url}) · [报告分片]({release_url})\n", file=out)
+                if newest:
+                    print(f"最近观察到的模块缓存：`{newest[1]}`（{newest[0]}）。\n", file=out)
+                full = sum(g["members"].keys() <= seen for g in groups.values())
+                print(f"最近上传的报告分片：{last or '尚无'}。Release 已覆盖 {full}/{len(groups)} 个完整组。\n", file=out)
+                print("CI 缓存按本轮输入键累计去重，Release 按已观察到的分片成员去重。\n", file=out)
+                if workers:
+                    print("| Matrix | Actions 当前步骤 |\n|---|---|", file=out)
+                    for job in sorted(workers, key=lambda j: int(j["name"].rsplit("(", 1)[1][:-1])):
+                        step = next((s["name"] for s in job.get("steps", []) if s["status"] == "in_progress"),
+                                    job.get("conclusion") or job["status"])
+                        print(f"| [{job['name']}](https://github.com/{REPOSITORY}/actions/runs/{run}/job/{job['id']}) | {step} |", file=out)
+            if observer_run := os.environ.get("GITHUB_RUN_ID"):
+                return text, f"https://github.com/{REPOSITORY}/actions/runs/{observer_run}#summary"
     else:
         total = sum(len(v) for v in old.values())
         text += f"{len(uploaded)}/{len(old)} early groups | {len(seen)}/{total} modules | last upload {last or 'none'}"
     return text, release_url
+
+
+def observed_module_cache(source, keys):
+    """Sample protected cache addresses, recording distinct report inputs seen for this source."""
+    expected = {key: name for name, key in keys.items()}
+    directory = os.environ.get("REPORT_OBSERVER_CACHE")
+    state = Path(directory) / source / "report-cache.json" if directory else None
+    prior = json.loads(state.read_bytes()) if state and state.is_file() else {}
+    seen = set(prior.get("seen", ())) & expected.keys()
+    newest = prior.get("newest")
+    cursor = max(2, prior.get("cursor", 2))
+    try:
+        # Always read the latest uploads. Rotate through older pages with a bounded API budget.
+        for page in (1, *range(cursor, cursor + 5)):
+            rows = api(f"actions/caches?ref=refs%2Fheads%2Fdev&key={CACHE_PREFIX}"
+                       f"&sort=created_at&direction=desc&per_page=100&page={page}")["actions_caches"]
+            for row in rows:
+                match = CACHE_ADDRESS.fullmatch(row["key"])
+                if (row["ref"] != "refs/heads/dev" or row["version"] != CACHE_VERSION or not match
+                        or match[1] not in expected):
+                    continue
+                seen.add(match[1])
+                latest = [row["created_at"], expected[match[1]]]
+                newest = max(newest, latest) if newest else latest
+            if len(rows) < 100:
+                cursor = 2
+                break
+            if page > 1:
+                cursor = page + 1
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError) as error:
+        print(f"Report cache sample incomplete: {error}", flush=True)
+    sample = dict(seen=sorted(seen), newest=newest, cursor=cursor)
+    if state and sample != prior:
+        state.parent.mkdir(parents=True, exist_ok=True)
+        state.write_text(json.dumps(sample))
+        if export := os.environ.get("GITHUB_ENV"):
+            with open(export, "a") as stream:
+                print("REPORT_OBSERVER_UPDATED=true", file=stream)
+    return len(seen), newest
 
 
 def read_layout(assets, filename, source):
