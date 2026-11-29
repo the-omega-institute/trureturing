@@ -14,9 +14,6 @@ import D5.S3.Observer.Hilbert.NymanHalflineMellinKernel
 
 /-! The actual half-line Nyman norm controls the complete divisor-jump energy. -/
 
-compile_only_with_mathlib
-
-
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
