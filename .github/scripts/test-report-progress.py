@@ -193,17 +193,18 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(assign(set(names)), [])
 
     def test_source_layout_payloads_are_read_once_per_digest_even_after_catalog_expiry(self):
+        start = progress.time.monotonic()
         version = self.remote.version(self.source)
         legacy = progress.make_layout(self.compiler, self.targets, 2)
-        with patch.object(progress.time, "monotonic", return_value=4500):
+        with patch.object(progress.time, "monotonic", return_value=start):
             self.prepare(2)
         self.remote.save_publication_layout(version, legacy, progress.LAYOUT)
         self.service.reads.clear()
-        with patch.object(progress.time, "monotonic", return_value=5000):
+        with patch.object(progress.time, "monotonic", return_value=start + 500):
             for _ in range(2):
                 self.prepare(1)
                 self.assertEqual(progress.read_progress_layout(self.remote, version, progress.LAYOUT), legacy)
-        with patch.object(progress.time, "monotonic", return_value=5500):
+        with patch.object(progress.time, "monotonic", return_value=start + 1000):
             self.prepare(1)
             self.assertEqual(progress.read_progress_layout(self.remote, version, progress.LAYOUT), legacy)
         self.assertEqual(self.service.reads, [(progress.LAYOUT, 0, None)])
@@ -212,7 +213,7 @@ class ProgressTest(unittest.TestCase):
         asset = next(a for a in self.service.releases[version]["assets"] if a["name"] == progress.LAYOUT)
         asset["digest"] = "sha256:" + hashlib.sha256(path).hexdigest()
         self.service.files[version, progress.LAYOUT] = path
-        with patch.object(progress.time, "monotonic", return_value=5900):
+        with patch.object(progress.time, "monotonic", return_value=start + 1400):
             self.assertEqual(progress.read_progress_layout(self.remote, version, progress.LAYOUT)["source"], "f" * 40)
         self.assertEqual(len(self.service.reads), 2)
 
