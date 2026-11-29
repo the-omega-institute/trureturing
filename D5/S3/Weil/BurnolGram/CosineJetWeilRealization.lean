@@ -19,8 +19,8 @@ The real differential-translation pencil has multiplier
 `2 cos(a z) - 2 kappa a z sin(a z)`. Repeated application pays explicitly
 for higher derivatives of the same seed. The resulting complete Gram uses
 conjugate spectral readings and analytic multiplicities; no positivity is
-assumed. The error after any finite head is bounded by a rational fourth
-moment tail and the derived binomial jet constants.
+assumed. For a finite head containing the stated symmetric cutoff, the error
+is bounded by a rational fourth moment tail and the derived binomial jet constants.
 -/
 
 compile_only_with_mathlib
