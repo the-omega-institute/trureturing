@@ -65,3 +65,4 @@ Writing u = 1/x, the square of the normalized root is u cubed times (u+5) square
 - Truth anchor: `D5/S3/AnalyticClosure/OeisA229049ExactConstant.growthPolynomial`
 - Truth anchor: `D5/S3/AnalyticClosure/OeisA229049ExactConstant.result`
 - Dependency: [D5/S3/AnalyticClosure/BinomialLocalGaussian](BinomialLocalGaussian.md)
+- Dependency: [D5/S3/AnalyticClosure/OeisA082489ExactConstant](OeisA082489ExactConstant.md)
