@@ -121,10 +121,11 @@ jobs:
             python3 -B .github/scripts/test-read-module-reports.py
             python3 -B .github/scripts/test-compiler-release-coordinator.py
           fi
-          if grep -zEq '^(Meta/(tools-release|ci-units)\.json|\.github/(scripts/((test-)?omega-(audit-results|consumer|ci-workers)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
             python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py
+            python3 -B .github/scripts/test-omega-current-products.py
           fi
           if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake)\.py|Meta/tools-release\.json|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_unit_worker.py
@@ -207,13 +208,15 @@ jobs:
 
   # Both events use the same scoped Lean and Scribe checks.
   current:
-    needs: [detect, source]
+    needs: [detect, source, omega-plan]
     if: ${{ !cancelled() && needs.detect.result == 'success' && fromJSON(needs.detect.outputs.hits || '{}').current && needs.source.outputs.continuation == 'true' }}
     runs-on: ubuntu-24.04-arm
     # Platform wall-clock cap, separate from the shared 120-minute compute allowance.
     timeout-minutes: 360
     outputs:
       unit: ${{ steps.checked.outputs.unit }}
+      product-batches: ${{ steps.product_upload.outputs.batches }}
+      product-prefix: ${{ steps.product_upload.outputs.prefix }}
     env:
       STRATALINT_ACCEPT_COLD_BUILD: '1'
     steps:
@@ -352,6 +355,35 @@ jobs:
       - id: checked
         name: Confirm selected current checks succeeded
         run: echo 'unit=current' >> "$GITHUB_OUTPUT"
+      - name: Download the Omega assignment plan for product reuse
+        id: omega_product_plan
+        if: >-
+          ${{ !cancelled() && steps.lean_plan.outputs.builds_lean == 'true' && needs.omega-plan.result == 'success'
+          && contains(fromJSON('["success","failure"]'), steps.pr_lean.outcome) }}
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.omega-plan.outputs.artifact }}
+          path: ${{ runner.temp }}/current-omega-plan
+      - name: Pack compiled product modules for their Omega assignments
+        id: product_pack
+        if: ${{ !cancelled() && steps.omega_product_plan.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          OMEGA_PLAN_ARTIFACT: ${{ needs.omega-plan.outputs.artifact }}
+        run: |
+          mkdir "$RUNNER_TEMP/current-omega-products"
+          python3 -B .github/scripts/omega-current-products.py pack \
+            "$RUNNER_TEMP/current-omega-plan/plan.json" "$RUNNER_TEMP/current-omega-products"
+      - name: Upload the assignment compiler seeds
+        id: product_upload
+        if: ${{ !cancelled() && steps.product_pack.outcome == 'success' }}
+        continue-on-error: true
+        uses: ./.github/actions/lean-compile-checkpoint
+        env:
+          CURRENT_PRODUCT_DIR: ${{ runner.temp }}/current-omega-products
+        with:
+          operation: upload-current-products
 
   filemap:
     needs: [detect, source]
@@ -418,8 +450,9 @@ jobs:
     env:
       STRATALINT_ACCEPT_COLD_BUILD: '1'
     outputs:
-      wave0: ${{ steps.plan.outputs.wave0 }}
-      used0: ${{ steps.plan.outputs.used0 }}
+      wave0-independent: ${{ steps.product_split.outputs.wave0-independent }}
+      wave0-products: ${{ steps.product_split.outputs.wave0-products }}
+      wave0-tail: ${{ steps.product_split.outputs.wave0-tail }}
       wave1: ${{ steps.plan.outputs.wave1 }}
       used1: ${{ steps.plan.outputs.used1 }}
       wave2: ${{ steps.plan.outputs.wave2 }}
@@ -490,39 +523,86 @@ jobs:
           remaining=$(python3 "$compute" export-current "$STRATALINT_CI_COMPUTE_BUDGET")
           python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "${remaining#compute_remaining=}"
           echo "artifact=omega-consumer-plan-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - id: product_split
+        name: Identify the wave zero peers that can run before current
+        env:
+          OMEGA_PLAN_ARTIFACT: ${{ steps.plan.outputs.artifact }}
+        run: python3 -B .github/scripts/omega-current-products.py split "$RUNNER_TEMP/omega-plan/plan.json"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.plan.outputs.artifact }}
           path: ${{ runner.temp }}/omega-plan
           if-no-files-found: error
 
-  omega-wave0:
+  omega-wave0-independent:
     needs: [omega-plan]
-    if: ${{ !cancelled() && !failure() && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.used0 == 'true' }}
+    if: ${{ !cancelled() && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.wave0-independent != '' }}
     uses: ./.github/workflows/ci-omega-worker.yml
     with:
       plan: ${{ needs.omega-plan.outputs.artifact }}
-      batches: ${{ needs.omega-plan.outputs.wave0 }}
+      batches: ${{ needs.omega-plan.outputs.wave0-independent }}
+
+  omega-wave0:
+    needs: [omega-plan, current]
+    if: ${{ !cancelled() && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.wave0-products != '' }}
+    uses: ./.github/workflows/ci-omega-worker.yml
+    with:
+      plan: ${{ needs.omega-plan.outputs.artifact }}
+      batches: ${{ needs.omega-plan.outputs.wave0-products }}
+      product-prefix: ${{ needs.current.outputs.product-prefix }}
+      product-batches: ${{ needs.current.outputs.product-batches || '[]' }}
+
+  omega-wave0-tail:
+    needs: [omega-plan, current, omega-wave0, omega-wave0-independent]
+    if: >-
+      ${{ !cancelled() && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.wave0-tail != ''
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave0.result)
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave0-independent.result) }}
+    uses: ./.github/workflows/ci-omega-worker.yml
+    with:
+      plan: ${{ needs.omega-plan.outputs.artifact }}
+      batches: ${{ needs.omega-plan.outputs.wave0-tail }}
+      product-prefix: ${{ needs.current.outputs.product-prefix }}
+      product-batches: ${{ needs.current.outputs.product-batches || '[]' }}
 
   omega-wave1:
-    needs: [omega-plan, omega-wave0]
-    if: ${{ !cancelled() && !failure() && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.used1 == 'true' }}
+    needs: [omega-plan, current, omega-wave0, omega-wave0-independent, omega-wave0-tail]
+    if: >-
+      ${{ !cancelled() && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.used1 == 'true'
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave0.result)
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave0-independent.result)
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave0-tail.result) }}
     uses: ./.github/workflows/ci-omega-worker.yml
     with:
       plan: ${{ needs.omega-plan.outputs.artifact }}
       batches: ${{ needs.omega-plan.outputs.wave1 }}
+      product-prefix: ${{ needs.current.outputs.product-prefix }}
+      product-batches: ${{ needs.current.outputs.product-batches || '[]' }}
 
   omega-wave2:
-    needs: [omega-plan, omega-wave0, omega-wave1]
-    if: ${{ !cancelled() && !failure() && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.used2 == 'true' }}
+    needs: [omega-plan, current, omega-wave0, omega-wave0-independent, omega-wave0-tail, omega-wave1]
+    if: >-
+      ${{ !cancelled() && needs.omega-plan.result == 'success' && needs.omega-plan.outputs.used2 == 'true'
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave0.result)
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave0-independent.result)
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave0-tail.result)
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave1.result) }}
     uses: ./.github/workflows/ci-omega-worker.yml
     with:
       plan: ${{ needs.omega-plan.outputs.artifact }}
       batches: ${{ needs.omega-plan.outputs.wave2 }}
+      product-prefix: ${{ needs.current.outputs.product-prefix }}
+      product-batches: ${{ needs.current.outputs.product-batches || '[]' }}
 
   omega-consumer:
-    needs: [omega-plan, omega-wave0, omega-wave1, omega-wave2]
-    if: ${{ !cancelled() && !failure() && needs.omega-plan.result == 'success' && needs.omega-wave0.result == 'success' }}
+    needs: [omega-plan, omega-wave0, omega-wave0-independent, omega-wave0-tail, omega-wave1, omega-wave2]
+    if: >-
+      ${{ !cancelled() && needs.omega-plan.result == 'success'
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave0.result)
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave0-independent.result)
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave0-tail.result)
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave1.result)
+      && contains(fromJSON('["success","skipped"]'), needs.omega-wave2.result) }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     env:

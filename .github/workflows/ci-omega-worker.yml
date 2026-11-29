@@ -8,6 +8,12 @@ on:
       batches:
         required: true
         type: string
+      product-prefix:
+        type: string
+        default: ''
+      product-batches:
+        type: string
+        default: '[]'
 
 permissions:
   contents: read
@@ -15,6 +21,7 @@ permissions:
 
 jobs:
   omega-worker:
+    if: ${{ fromJSON(inputs.batches).peers.include[0] != null }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     strategy:
@@ -96,6 +103,22 @@ jobs:
         with:
           global-json-file: global.json
           cache: false
+      - name: Download this batch's current compiler outputs
+        id: current_products
+        if: ${{ inputs.product-prefix != '' && contains(fromJSON(inputs.product-batches), matrix.batch) }}
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.product-prefix }}-${{ matrix.batch }}
+          path: ${{ runner.temp }}/current-omega-products
+      - name: Stage the same-run product seeds for Lake
+        if: steps.current_products.outcome == 'success'
+        continue-on-error: true
+        env:
+          CURRENT_PRODUCT_PREFIX: ${{ inputs.product-prefix }}
+        run: |
+          python3 -B .github/scripts/omega-current-products.py restore "$OMEGA_UNIT_PLAN" \
+            "$RUNNER_TEMP/current-omega-products" --batch "$BATCH" --prefix "$CURRENT_PRODUCT_PREFIX"
       - name: Restore the published module shards for downstream consumers
         if: steps.assignment.outputs.targets-file != ''
         continue-on-error: true
@@ -185,7 +208,9 @@ jobs:
 
   omega-deferred-worker:
     needs: omega-worker
-    if: ${{ success() && fromJSON(inputs.batches).tail != '' }}
+    if: >-
+      ${{ !cancelled() && fromJSON(inputs.batches).tail != ''
+      && contains(fromJSON('["success","skipped"]'), needs.omega-worker.result) }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     strategy:

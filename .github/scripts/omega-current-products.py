@@ -1,0 +1,124 @@
+"""Transfer same-run compiler seeds to the Omega assignments that can use them."""
+
+import argparse
+import hashlib
+import importlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
+from lean_artifact_inventory import Module, PROJECT_BUILD, required_compiler_paths
+from lean_cache import binary_platform
+from lean_module_shards import pack_shard, restore_shard
+
+
+workers = importlib.import_module("omega-ci-workers")
+PREFIX = "current-omega-product-"
+ARCHIVE = "compiler.tar.gz"
+
+
+def modules(units, keys):
+    selected = {}
+    for key in keys:
+        unit = units[key]
+        name = unit["module"]
+        namespace = name.split(".", 1)[0]
+        if (unit["kind"] != "compile" or unit["backend"] != "product"
+                or unit.get("facet", "olean") != "olean" or namespace not in {"D5", "Reg"}):
+            continue
+        source = Path(*name.split(".")).with_suffix(".lean")
+        if not re.fullmatch(r"(?:D5|Reg)(?:\.[A-Za-z_][A-Za-z_0-9']*)*", name) or unit["source"] != source.as_posix():
+            raise ValueError(f"invalid product compiler source for {name}")
+        package, build = ("reg", Path("reg")) if namespace == "Reg" else ("trureturing", Path("."))
+        selected[name] = Module(package, source, build)
+    return selected
+
+
+def wave_zero(units, batches):
+    independent, products, tail = [], [], ""
+    for batch, item in sorted(batches.items()):
+        if item["wave"] == 0:
+            if item.get("deferred"):
+                tail = batch
+            else:
+                peers = products if modules(units, item["keys"]) else independent
+                peers.append({"batch": batch})
+    return {
+        "wave0-independent": {"peers": {"include": independent}, "tail": ""},
+        "wave0-products": {"peers": {"include": products}, "tail": ""},
+        "wave0-tail": {"peers": {"include": []}, "tail": tail},
+    }
+
+
+def pack(directory, assigned, identity):
+    build = ROOT / PROJECT_BUILD
+    available = {name: module for name, module in assigned.items()
+                 if all((build / path).is_file() for path in required_compiler_paths(name, module))}
+    if not available:
+        return False
+    fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+    descriptor = pack_shard(ROOT, available, available, directory / ARCHIVE, fingerprint, kind="compiler")
+    workers.dump(directory / "manifest.json", {"identity": identity, "shard": descriptor})
+    print(f"CURRENT_OMEGA_PRODUCT packed={len(available)} bytes={descriptor['bytes']}", flush=True)
+    return True
+
+
+def restore(directory, assigned, identity):
+    manifest = directory / "manifest.json"
+    if not manifest.is_file():
+        return
+    document = workers.compiler.read(manifest)
+    descriptor = document["shard"]
+    names = descriptor["members"]
+    if (document["identity"] != identity or descriptor["artifact_kind"] != "compiler"
+            or not names or len(names) != len(set(names)) or not set(names) <= assigned.keys()):
+        raise ValueError("current compiler artifact differs from the candidate or Omega assignment")
+    restored = restore_shard(directory / ARCHIVE, descriptor, names, assigned, ROOT / PROJECT_BUILD,
+                             root=ROOT, kind="compiler", lake_seeds=names)
+    print(f"CURRENT_OMEGA_PRODUCT restored={len(restored)} selected={len(names)} bytes={descriptor['bytes']}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("operation", choices=("split", "pack", "restore"))
+    parser.add_argument("plan", type=Path)
+    parser.add_argument("directory", type=Path, nargs="?")
+    parser.add_argument("--batch")
+    parser.add_argument("--prefix")
+    args = parser.parse_args()
+    checkout = subprocess.check_output(["git", "rev-parse", "--verify", "HEAD"], cwd=ROOT, text=True).strip()
+    origin = workers.plan_identity(args.plan)
+    if checkout != origin["sha"]:
+        raise ValueError("current compiler artifact checkout differs from Omega plan")
+    units = workers.compiler.read(args.plan)["compiler_dag"]["units"]
+    batches = workers.compiler.read(args.plan.parent / "workers.json")
+    if args.operation == "split":
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
+            for key, matrix in wave_zero(units, batches).items():
+                value = json.dumps(matrix, separators=(",", ":")) if matrix["peers"]["include"] or matrix["tail"] else ""
+                print(f"{key}={value}", file=output)
+        return
+    platform = list(binary_platform())
+    current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
+    if args.operation == "pack":
+        for batch, item in sorted(batches.items()):
+            if not re.fullmatch(r"[0-9]+-[0-9]+", batch):
+                raise ValueError("invalid Omega batch identifier")
+            identity = dict(origin, producer_attempt=current_attempt, platform=platform, batch=batch)
+            pack(args.directory / (PREFIX + str(current_attempt) + "-" + batch), modules(units, item["keys"]), identity)
+    else:
+        match = re.fullmatch(PREFIX + r"([1-9][0-9]*)", args.prefix)
+        if not match or not origin["plan_attempt"] <= int(match[1]) <= current_attempt:
+            raise ValueError("invalid current compiler artifact attempt")
+        identity = dict(origin, producer_attempt=int(match[1]), platform=platform, batch=args.batch)
+        restore(args.directory, modules(units, batches[args.batch]["keys"]), identity)
+
+
+if __name__ == "__main__":
+    main()
