@@ -100,7 +100,8 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature (fun _ p d => letI := p.2.1; 2 * (p.2.2 : p.1) * d)
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -195,7 +196,7 @@ def minimumAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source minimumArena ⟨minimumFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some minimumActual
+  readout := some (realize minimumSignature (fun _ p b => letI := p.2.1; min p.2.2 b) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
