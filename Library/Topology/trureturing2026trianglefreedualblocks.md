@@ -5,7 +5,7 @@ year: 2026
 title: Relative colourings of triangle-free dual blocks
 doi: null
 url: https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026trianglefreedualblocks.md
-claim: Every rank-six facet-dual block of a PL four-ball with a triangle-free overlap basis admits relative extension of any entering-facet colouring.
+claim: Every rank-six facet-dual block of a triangulated PL four-ball admits relative extension of any entering-facet colouring.
 strata_touched:
   - D5/S3/Topology/StableCategory/SharedEdgeTripleCut
   - D5/S3/Topology/StableCategory/PentagonColourCover
@@ -20,6 +20,13 @@ triage: anchor
 # Relative colourings of triangle-free dual blocks
 
 The overlap classification, the square proof and the rooted gluing construction are in the note on Weak and stable category of finite spaces. [Source note](mosqueraloistanaka2026stablecategory.md)
+
+## Verified locator
+
+The repository note records the relative colouring theorem and its
+application in the section on the one-subdivision two-cover through
+rank six. The published question is in §6 of the original preprint.
+[Repository note](https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026trianglefreedualblocks.md) · [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
 
 ## Relative extension for a pentagon with one leaf cycle
 
