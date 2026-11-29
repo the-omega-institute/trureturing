@@ -31,7 +31,10 @@ internal sealed class UnicyclicPolynomialDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("For any finite vertex carrier with decidable equality, take a connected simple graph and any closed walk representing its unique undirected simple cycle. In every natural degree k, the coefficient of the formula counts the actual subsets of size k whose induced subgraph is connected and whose ordinary unique-white-neighbor forces eventually color the entire graph.")),
                     Paragraph(Text("A disjoint fort rules out two separated blocked positions. When all blocked positions lie in a single vertex or two consecutive vertices, sweeps from the two selected endpoints color every cycle vertex. The remaining forces follow the attached trees. Restriction to these trees and disjoint union are inverse and preserve total size. Each forcing set has exactly one case, determined by its full cycle or proper arc and the two endpoint flags."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mukherjee-ray-2026-unicyclic-connected-zero-forcing-polynomial"),
+                    ResolutionKind.Proved)))));
 
     private static Formula PolynomialFormula()
     {
