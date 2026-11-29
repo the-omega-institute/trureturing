@@ -142,6 +142,10 @@ Lean statement: `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ta-2026-remark-6-3-free-quandle-quotients` (proved) by `D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ta-2026-remark-6-3-free-quandle-quotients","declaration_gid":"D5/S3/FiniteGroups/Quandles/TaFreeQuandleQuotients.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Lực Ta (2026). *On medial Latin quandles and affine modules*. DOI: [10.48550/arXiv.2602.08875](https://doi.org/10.48550/arXiv.2602.08875). URL: <https://arxiv.org/abs/2602.08875v2>.
