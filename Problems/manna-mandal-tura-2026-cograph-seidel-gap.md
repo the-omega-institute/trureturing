@@ -54,12 +54,13 @@ sum zero. The matrix row equations give first w′ = w − av and then v′ = v 
 with a = 2p/(λ−1+2p) and b = 2q/(λ+1−2q). Nonzero eigenvectors with λ ≠ ±1
 give W ≠ 0 throughout the tested interval.
 
-Below 1 on the nonnegative side the propagated ratio w/v belongs to (−1, 0).
+For 0 ≤ λ < 1 the ratio w/v after each full pair belongs to (−1, 0).
 Above 1 put t = λ−1. The inequality t²+2t ≤ 1 gives strict propagation below
 t, and every negative ratio after a full pair lies strictly below −t/(t+2).
 An initial empty clique describes odd list length. Reversing the transfer
 and sending (w, v) to (v, −w) swaps the block sizes and changes the spectral
-sign. This moves the empty clique to a terminal empty independent block.
+sign. For λ < 0 the ratio estimates apply to the reversed states at −λ.
+This moves the empty clique to a terminal empty independent block.
 Both padded boundaries exclude the required zero terminal sum. A single
 remaining block uses the order lower bound directly.
 
@@ -85,19 +86,27 @@ corresponding singleton witness sequence.
 The Lean statement uses the native C-graph recurrence on the nested sum of
 finite block vertex types. Its spectrum is the Mathlib real matrix spectrum
 of the literal all-ones matrix minus the identity minus twice the adjacency
-matrix. The two endpoints are included in the exclusion. The
-`sharp` theorem supplies both eigenvalues on each witness graph for
-every positive tolerance.
+matrix. The two endpoints are included in the exclusion. The scalar
+`CographSeidelTransfer.singleton_near_edge` theorem supplies the terminal
+states. The `sharp` theorem uses them to construct both eigenvalues on each
+witness graph for every positive tolerance.
 
 ## Triage
 
-- **Proved.** The transfer excludes every nontrivial real eigenvalue in the
-  closed interval for both parities. For order one the Seidel matrix is
-  [0], which explains the order restriction.
-- **Open.** Spectral determination is the adjacent clause of Open Problem
-  14.5.
 - **Published.** Niu and Wang show that the open interval (−1, 1) is optimal
   for general cographs. [Theorem 8.2(c) of the survey](https://arxiv.org/pdf/2611.06981v1#page=16)
+
+### What the settlement shows
+
+- **Proved.** The closed interval [−√2, √2] extends the exclusion in
+  Theorem 8.1 for positive-block C-graphs of order at least two, allowing
+  the local modes at ±1. At order one the Seidel matrix is [0].
+  `D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraSeidelGap.result`
+- **Proved.** Moving either endpoint outward admits a nontrivial
+  eigenvalue in this C-graph family.
+  `D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraSeidelGap.sharp`
+- **Open.** The interval result leaves the spectral-determination clause of
+  Open Problem 14.5 unresolved.
 
 ## ASSUMED-UNVERIFIED
 

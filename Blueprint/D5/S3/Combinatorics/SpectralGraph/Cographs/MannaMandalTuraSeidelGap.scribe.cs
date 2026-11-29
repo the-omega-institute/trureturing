@@ -40,13 +40,15 @@ internal sealed class MannaMandalTuraSeidelGapDocument : IScribeDocumentDefiniti
                     Paragraph(Text("The matrix rows give two scalar updates per block pair. "
                         + "By using the partial sums on clique and independent blocks, one obtains "
                         + "a ratio that starts at one and would have to finish at minus one. "
-                        + "Below one the ratio after every full pair lies strictly between minus one and zero. "
+                        + "For 0 ≤ μ < 1, the ratio after each full pair lies strictly between −1 and 0. "
                         + "Above one the positive invariant bound is the spectral parameter minus one. "
                         + "The negative branch stays a strictly greater distance from zero than the "
                         + "terminal empty block permits.")),
                     Paragraph(Text("An odd list starts with an empty clique in the paired equations. "
-                        + "Reversing these equations interchanges the empty-block boundaries and "
-                        + "changes the spectral sign. Both boundaries are covered, including the "
+                        + "For μ < 0, reverse the order of the pairs, swap their block sizes, and send "
+                        + "(w, v) to (v, −w). The reversed transfer has parameter −μ, so the "
+                        + "nonnegative bounds apply to its states. Reversal moves the leading empty "
+                        + "clique to a trailing empty independent block. Both boundaries cover the "
                         + "edgeless or complete case with just one nonempty block."))),
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
@@ -60,8 +62,8 @@ internal sealed class MannaMandalTuraSeidelGapDocument : IScribeDocumentDefiniti
                 AssessedProvenance.FromRepo(IntervalQuestion),
                 Blocks(
                     Paragraph(Text("The all-singleton list with 2k blocks gives a fixed transfer matrix. "
-                        + "It has determinant one and trace 2 minus four divided by the square of "
-                        + "the eigenvalue minus one. With θ = π − 2π/(2k−1), the candidate "
+                        + "It has determinant one and trace 2−4/(μ²−1). "
+                        + "With θ = π − 2π/(2k−1), the candidate "
                         + "eigenvalue √(1 + cos(π/(2k−1))⁻²) makes the trace 2 cos θ. "
                         + "Starting from (1,1), the terminal sum is zero at step k by the "
                         + "cosine recurrence. The two coordinates reconstructed per step "
