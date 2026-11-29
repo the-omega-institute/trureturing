@@ -1010,6 +1010,109 @@ private theorem abacus_not_occupied_iff (κ : YoungDiagram) (x : ℤ) :
   · rintro ⟨i, hi⟩ ⟨j, hj⟩
     exact abacusBead_ne_hole κ j i (hj.trans hi.symm)
 
+/-- A finite set of vacancies above zero is realized by a native diagram after
+the common translation that puts its boundary at charge zero. -/
+private theorem exists_abacus_translate (occupied : ℤ → Prop)
+    (low : ∀ x < 0, ¬ occupied x) (cutoff : ℕ)
+    (high : ∀ x : ℤ, (cutoff : ℤ) ≤ x → occupied x) :
+    ∃ κ : YoungDiagram, ∃ shift : ℕ,
+      ∀ x : ℤ, Occupied κ x ↔ occupied (x + shift) := by
+  classical
+  let holes := (Finset.range cutoff).filter fun x : ℕ => ¬ occupied (x : ℤ)
+  let h := holes.card
+  let ord : Fin h ↪o ℕ := holes.orderEmbOfFin rfl
+  have hor (i : Fin h) : ord i ∈ holes := Finset.orderEmbOfFin_mem _ _ _
+  have hos (y : ℕ) (hy : y ∈ holes) : ∃ i, ord i = y := by
+    have hm : y ∈ Set.range ord := by
+      rw [Finset.range_orderEmbOfFin]
+      exact hy
+    exact hm
+  let holeCount (y : ℕ) := ((Finset.range y).filter fun x : ℕ => ¬ occupied (x : ℤ)).card
+  let beadCount (y : ℕ) := ((Finset.range y).filter fun x : ℕ => occupied (x : ℤ)).card
+  have cardSplit (y : ℕ) : beadCount y + holeCount y = y := by
+    simpa [beadCount, holeCount] using
+      Finset.card_filter_add_card_filter_not (s := Finset.range y) (fun (x : ℕ) => occupied (x : ℤ))
+  have hcount (i : Fin h) : holeCount (ord i) = i.val := by
+    have hset : ((Finset.range (ord i)).filter fun x : ℕ => ¬ occupied (x : ℤ)) =
+        (holes.filter fun x => x < ord i) := by
+      ext y
+      simp only [holes, Finset.mem_filter, Finset.mem_range]
+      have hbound := Finset.mem_range.mp (Finset.mem_filter.mp (hor i)).1
+      exact ⟨fun h => ⟨⟨h.1.trans hbound, h.2⟩, h.1⟩,
+        fun h => ⟨h.2, h.1.2⟩⟩
+    have hbij : (holes.filter fun x => x < ord i).card =
+        (Finset.univ.filter fun j : Fin h => j.val < i.val).card := by
+      symm
+      refine Finset.card_bij (fun j _ => ord j) ?_ ?_ ?_
+      · intro j hj
+        exact Finset.mem_filter.mpr ⟨hor j, ord.strictMono (Finset.mem_filter.mp hj).2⟩
+      · intro a _ b _ hab
+        exact ord.injective hab
+      · intro y hy
+        obtain ⟨j, rfl⟩ := hos y (Finset.mem_filter.mp hy).1
+        exact ⟨j, Finset.mem_filter.mpr
+          ⟨Finset.mem_univ _, ord.lt_iff_lt.mp (Finset.mem_filter.mp hy).2⟩, rfl⟩
+    unfold holeCount
+    rw [hset, hbij, Fin.card_filter_val_lt, min_eq_right i.isLt.le]
+  let shape := (List.finRange h).map fun i => beadCount (ord i.rev)
+  have hshape : shape.length = h := by simp [shape]
+  have hsorted : shape.SortedGE := by
+    apply List.Pairwise.sortedGE
+    dsimp only [shape]
+    rw [List.pairwise_map]
+    apply (List.pairwise_le_finRange h).imp
+    intro a b hab
+    apply Finset.card_le_card
+    apply Finset.filter_subset_filter
+    apply Finset.range_subset_range.mpr
+    exact ord.monotone (Fin.rev_le_rev.mpr hab)
+  let κ := YoungDiagram.ofRowLens shape hsorted
+  have hrow (i : Fin h) : κ.rowLen i.val = beadCount (ord i.rev) := by
+    have hi : i.val < shape.length := by omega
+    rw [YoungDiagram.rowLen_ofRowLens (w := shape) (hw := hsorted) ⟨i.val, hi⟩]
+    simp [shape]
+  have hhole (i : Fin h) : abacusHole κ i.val + h = ord i.rev := by
+    have hc := cardSplit (ord i.rev)
+    rw [hcount] at hc
+    have hrv := Fin.val_rev i
+    have hi := i.isLt
+    rw [abacusHole, hrow i]
+    omega
+  have htail (i : ℕ) (hi : h ≤ i) : abacusHole κ i = -(i : ℤ) - 1 := by
+    have hz : κ.rowLen i = 0 := by
+      by_contra! hne
+      have hc : (i, 0) ∈ κ := YoungDiagram.mem_iff_lt_rowLen.mpr (Nat.pos_of_ne_zero hne)
+      obtain ⟨hlt, _⟩ := YoungDiagram.mem_ofRowLens.mp hc
+      omega
+    simp [abacusHole, hz]
+  refine ⟨κ, h, fun x => ?_⟩
+  rw [← not_iff_not, abacus_not_occupied_iff κ x]
+  constructor
+  · rintro ⟨i, rfl⟩
+    by_cases hi : i < h
+    · have hq := hhole ⟨i, hi⟩
+      rw [hq]
+      exact (Finset.mem_filter.mp (hor (Fin.rev ⟨i, hi⟩))).2
+    · apply low
+      rw [htail i (not_lt.mp hi)]
+      omega
+  · intro hx
+    by_cases hlow : x + h < 0
+    · let i := (-x - 1).toNat
+      have hi : h ≤ i := by dsimp [i]; omega
+      exact ⟨i, by rw [htail i hi]; dsimp [i]; omega⟩
+    · let y := (x + h).toNat
+      have hcast : (y : ℤ) = x + h := Int.toNat_of_nonneg (not_lt.mp hlow)
+      have hy : y < cutoff := by
+        by_contra! hn
+        exact hx (high _ (by omega))
+      have hmem : y ∈ holes := Finset.mem_filter.mpr
+        ⟨Finset.mem_range.mpr hy, by rw [hcast]; exact hx⟩
+      obtain ⟨i, hi⟩ := hos y hmem
+      have hq := hhole i.rev
+      rw [Fin.rev_rev, hi, hcast] at hq
+      exact ⟨i.rev.val, by omega⟩
+
 private theorem isCore_iff_abacus_closed (κ : YoungDiagram) (k : ℕ) :
     IsCore k κ ↔ ∀ x : ℤ, Occupied κ x → Occupied κ (x + (k + 1 : ℤ)) := by
   constructor
@@ -1374,18 +1477,36 @@ private theorem count_rows (m : Multiplicities k) (i : Fin k) :
   simpa [rows] using count (List.finRange k).reverse
     (List.nodup_reverse.mpr (List.nodup_finRange k))
 
+private theorem shortHookCount_pos_lt_height {κ : YoungDiagram} {i k : ℕ}
+    (h : 0 < shortHookCount κ k i) : i < κ.colLen 0 := by
+  obtain ⟨⟨a, b⟩, hc⟩ := Finset.card_pos.mp h
+  obtain ⟨hc', rfl⟩ := YoungDiagram.mem_row_iff.mp (Finset.mem_filter.mp hc).1
+  exact YoungDiagram.mem_iff_lt_colLen.mp (κ.up_left_mem le_rfl (Nat.zero_le b) hc')
+
+private theorem boundedRows_count_at_height (κ : YoungDiagram) (height p : ℕ)
+    (hp : 0 < p) (hh : κ.colLen 0 ≤ height) :
+    (boundedRows k κ).count p =
+      ((Finset.range height).filter fun i => shortHookCount κ k i = p).card := by
+  classical
+  rw [boundedRows, List.count_filter (by simp [hp]), List.count_eq_countP,
+    List.countP_map, List.countP_eq_length_filter]
+  let indices := (List.range (κ.colLen 0)).filter (fun j => shortHookCount κ k j == p)
+  change indices.length = _
+  rw [← List.toFinset_card_of_nodup (List.Nodup.filter _ (List.nodup_range))]
+  congr 1
+  ext j
+  simp only [List.mem_toFinset, List.mem_filter, List.mem_range, beq_iff_eq,
+    Finset.mem_filter, Finset.mem_range]
+  exact ⟨fun h => ⟨h.1.trans_le hh, h.2⟩, fun h =>
+    ⟨shortHookCount_pos_lt_height (h.2.symm ▸ hp), h.2⟩⟩
+
 private theorem boundedRows_count (κ : YoungDiagram) (core : IsCore k κ)
     (m : Multiplicities k) (hm : boundedRows k κ = rows m) (i : Fin k) :
     m i = ((Finset.range (κ.colLen 0)).filter fun j =>
       sortedTail κ k core i.castSucc < abacusHole κ j ∧
       abacusHole κ j < sortedTail κ k core i.succ).card := by
   classical
-  rw [← count_rows m i, ← hm, boundedRows, List.count_filter (by simp),
-    List.count_eq_countP, List.countP_map, List.countP_eq_length_filter]
-  let indices := (List.range (κ.colLen 0)).filter
-    (fun j => (shortHookCount κ k j == i.val + 1))
-  change indices.length = _
-  rw [← List.toFinset_card_of_nodup (List.Nodup.filter _ (List.nodup_range))]
+  rw [← count_rows m i, ← hm, boundedRows_count_at_height κ _ _ (by omega) le_rfl]
   congr 1
   ext j
   simp [boundedRow_rank_interval κ k core j i]
@@ -1429,17 +1550,18 @@ private theorem card_range_residue (gap period residue : ℕ) (hp : 0 < period)
       rw [← hmod, Nat.div_add_mod]
     exact ⟨t / period, Finset.mem_range.mpr ((hcut _).mp (ht'.trans_lt (Finset.mem_range.mp ht))), ht'⟩
 
-/-- The remainder of a native bounded-row multiplicity counts the larger
-labels on the open residue arc between the corresponding successive minima. -/
-private theorem rowMultiplicity_mod (κ : YoungDiagram) (core : IsCore k κ)
+private noncomputable def residueArcCount (e : Equiv.Perm (Fin (k + 1))) (i : Fin k) : ℕ :=
+  let distance (l : Fin (k + 1)) : ℤ :=
+    (((e l).val : ℤ) - (e i.castSucc).val) % (k + 1 : ℤ)
+  (Finset.univ.filter fun l => i.succ < l ∧ 0 < distance l ∧ distance l < distance i.succ).card
+
+/-- The full periods and the open residue arc determine the native bounded-row multiplicity. -/
+private theorem rowMultiplicity_eq_periods_add_arc (κ : YoungDiagram) (core : IsCore k κ)
     (m : Multiplicities k) (hm : boundedRows k κ = rows m) (i : Fin k) :
     let e := rankedRunner κ k core
-    m i % (k - i.val) =
-      (Finset.univ.filter fun l : Fin (k + 1) =>
-        i.succ < l ∧
-        0 < (((e l).val : ℤ) - (e i.castSucc).val) % (k + 1 : ℤ) ∧
-        (((e l).val : ℤ) - (e i.castSucc).val) % (k + 1 : ℤ) <
-          (((e i.succ).val : ℤ) - (e i.castSucc).val) % (k + 1 : ℤ)).card := by
+    let T := sortedTail κ k core
+    m i = (k - i.val) * ((T i.succ - T i.castSucc).toNat / (k + 1)) + residueArcCount e i ∧
+      m i % (k - i.val) = residueArcCount e i := by
   classical
   let a := i.castSucc
   let b := i.succ
@@ -1538,15 +1660,7 @@ private theorem rowMultiplicity_mod (κ : YoungDiagram) (core : IsCore k κ)
         rw [hj]
         omega
       have hlen := (boundedRow_rank_interval κ k core j i).mpr hb
-      have hjheight : j < κ.colLen 0 := by
-        have hs : 0 < shortHookCount κ k j := by omega
-        obtain ⟨c, hc⟩ := Finset.card_pos.mp hs
-        have hc' := (Finset.mem_filter.mp hc).1
-        obtain ⟨hc', hcj⟩ := YoungDiagram.mem_row_iff.mp hc'
-        rw [← hcj]
-        exact YoungDiagram.mem_iff_lt_colLen.mp
-          (YoungDiagram.mem_iff_lt_rowLen.mpr
-            (Nat.zero_lt_of_lt (YoungDiagram.mem_iff_lt_rowLen.mp hc')))
+      have hjheight := shortHookCount_pos_lt_height (show 0 < shortHookCount κ k j by omega)
       exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hjheight, hb⟩, by omega⟩
   have hlabels : labels.card = k - i.val := by
     have hp (l : Fin (k + 1)) : ¬ a < l ↔ l.val < i.val + 1 := by
@@ -1613,10 +1727,18 @@ private theorem rowMultiplicity_mod (κ : YoungDiagram) (core : IsCore k κ)
     simp_rw [hterms, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
       ← Finset.sum_filter]
     simp [arc]
-  change m i % (k - i.val) = _
-  rw [hfull, hlabels, Nat.mul_add_mod, Nat.mod_eq_of_lt harc_lt, harc]
-  rfl
+  have hArc : arc.card = residueArcCount e i := by rw [harc]; rfl
+  refine ⟨?_, ?_⟩
+  · rw [← hArc, ← hlabels]
+    exact hfull
+  · rw [hfull, hlabels, Nat.mul_add_mod, Nat.mod_eq_of_lt harc_lt, hArc]
 
+/-- The remainder of a native bounded-row multiplicity counts the larger
+labels on the open arc between successive minima. -/
+private theorem rowMultiplicity_mod (κ : YoungDiagram) (core : IsCore k κ)
+    (m : Multiplicities k) (hm : boundedRows k κ = rows m) (i : Fin k) :
+    m i % (k - i.val) = residueArcCount (rankedRunner κ k core) i :=
+  (rowMultiplicity_eq_periods_add_arc κ core m hm i).2
 
 private def residueWord (e : Equiv.Perm (Fin (k + 1))) : List (Fin (k + 1)) :=
   (List.finRange (k + 1)).map e.symm
@@ -1625,22 +1747,14 @@ private theorem residueWord_nodup (e : Equiv.Perm (Fin (k + 1))) :
     (residueWord e).Nodup :=
   (List.nodup_finRange _).map e.symm.injective
 
-/-- The cyclic insertion digits of a bounded diagram are the open arcs of
-its native ranked abacus minima. -/
-private theorem reducedCycle_eq_residueWord (κ : YoungDiagram) (core : IsCore k κ)
-    (m : Multiplicities k) (hm : boundedRows k κ = rows m) :
-    reducedCycle (reduce m) = (residueWord (rankedRunner κ k core)).formPerm := by
+private theorem residueWord_count_of_rotation (e : Equiv.Perm (Fin (k + 1)))
+    (μ : Reduced k) (hμ : cycleWord k μ ~r residueWord e) (i : Fin k) :
+    (μ i).val = residueArcCount e i := by
   classical
-  let e := rankedRunner κ k core
   let w := residueWord e
   have hn : w.Nodup := residueWord_nodup e
-  have hall (l : Fin (k + 1)) : l ∈ w := by
-    exact List.mem_map.mpr ⟨e l, List.mem_finRange _, e.symm_apply_apply _⟩
-  obtain ⟨μ, hμ⟩ := cycleWord_represents k w hn hall
-  suffices he : reduce m = μ by
-    rw [he, reducedCycle, List.formPerm_eq_of_isRotated (cycleWord_nodup _ _) hμ]
-  funext i
-  apply Fin.ext
+  have hall (l : Fin (k + 1)) : l ∈ w :=
+    List.mem_map.mpr ⟨e l, List.mem_finRange _, e.symm_apply_apply _⟩
   let a := i.castSucc
   let b := i.succ
   let shift := (e a).val
@@ -1733,7 +1847,24 @@ private theorem reducedCycle_eq_residueWord (κ : YoungDiagram) (core : IsCore k
       Finset.mem_univ, true_and, hbetween]
     tauto
   rw [hset]
-  exact rowMultiplicity_mod κ core m hm i
+  rfl
+
+/-- The cyclic insertion digits of a bounded diagram are the open arcs of
+its native ranked abacus minima. -/
+private theorem reducedCycle_eq_residueWord (κ : YoungDiagram) (core : IsCore k κ)
+    (m : Multiplicities k) (hm : boundedRows k κ = rows m) :
+    reducedCycle (reduce m) = (residueWord (rankedRunner κ k core)).formPerm := by
+  classical
+  let e := rankedRunner κ k core
+  let w := residueWord e
+  have hall (l : Fin (k + 1)) : l ∈ w :=
+    List.mem_map.mpr ⟨e l, List.mem_finRange _, e.symm_apply_apply _⟩
+  obtain ⟨μ, hμ⟩ := cycleWord_represents k w (residueWord_nodup e) hall
+  have he : reduce m = μ := by
+    funext i
+    exact Fin.ext ((rowMultiplicity_mod κ core m hm i).trans
+      (residueWord_count_of_rotation e μ hμ i).symm)
+  rw [he, reducedCycle, List.formPerm_eq_of_isRotated (cycleWord_nodup _ _) hμ]
 
 private def content (c : ℕ × ℕ) : ℤ := (c.2 : ℤ) - c.1
 
@@ -2404,29 +2535,6 @@ private noncomputable def weakCoverColumns (m : Multiplicities k) : Finset (Fin 
   classical
   exact Finset.univ.filter fun i => columnAddable m i ∧ WeakCover m (rawColumnTarget m i)
 
-private theorem shortHookCount_pos_lt_height {κ : YoungDiagram} {i k : ℕ}
-    (h : 0 < shortHookCount κ k i) : i < κ.colLen 0 := by
-  obtain ⟨⟨a, b⟩, hc⟩ := Finset.card_pos.mp h
-  obtain ⟨hc', rfl⟩ := YoungDiagram.mem_row_iff.mp (Finset.mem_filter.mp hc).1
-  exact YoungDiagram.mem_iff_lt_colLen.mp (κ.up_left_mem le_rfl (Nat.zero_le b) hc')
-
-private theorem boundedRows_count_at_height (κ : YoungDiagram) (height p : ℕ)
-    (hp : 0 < p) (hh : κ.colLen 0 ≤ height) :
-    (boundedRows k κ).count p =
-      ((Finset.range height).filter fun i => shortHookCount κ k i = p).card := by
-  classical
-  rw [boundedRows, List.count_filter (by simp [hp]), List.count_eq_countP,
-    List.countP_map, List.countP_eq_length_filter]
-  let indices := (List.range (κ.colLen 0)).filter (fun j => shortHookCount κ k j == p)
-  change indices.length = _
-  rw [← List.toFinset_card_of_nodup (List.Nodup.filter _ (List.nodup_range))]
-  congr 1
-  ext j
-  simp only [List.mem_toFinset, List.mem_filter, List.mem_range, beq_iff_eq,
-    Finset.mem_filter, Finset.mem_range]
-  exact ⟨fun h => ⟨h.1.trans_le hh, h.2⟩, fun h =>
-    ⟨shortHookCount_pos_lt_height (h.2.symm ▸ hp), h.2⟩⟩
-
 /-- Replacing the length of one native bounded row gives the exact raw
 multiplicities, including the decrease in the preceding positive row length. -/
 private theorem boundedRows_rawColumnTarget_counts (κ τ : YoungDiagram)
@@ -2746,6 +2854,173 @@ private theorem labelledMove_of_mem_projectedColumns (m μ : Reduced k) (i : Fin
   rw [ht, hs, hswap, residueWord_exchange]
 
 
+/-- The insertion word supplies the permutation of labels onto residues. -/
+private theorem exists_residueWord_eq_cycleWord (m : Reduced k) :
+    ∃ e : Equiv.Perm (Fin (k + 1)), residueWord e = cycleWord k m := by
+  let w := cycleWord k m
+  have hlen : w.length = k + 1 := cycleWord_length k m
+  let f (i : Fin (k + 1)) := w.get (Fin.cast hlen.symm i)
+  have hf : Function.Bijective f := by
+    refine (Function.Injective.bijective_of_finite (fun a b he => ?_))
+    apply (Fin.cast_injective hlen.symm)
+    exact (cycleWord_nodup k m).injective_get he
+  let e := (Equiv.ofBijective f hf).symm
+  refine ⟨e, ?_⟩
+  apply List.ext_getElem
+  · simp [residueWord, hlen, w]
+  · intro i hi hw
+    simp [residueWord, e, f, w]
+
+/-- A reduced bounded shape has a charge-zero native core. Consecutive
+minima have the least positive gap allowed by their directed residues. -/
+private theorem exists_core_of_reduced (m : Reduced k) :
+    ∃ κ : YoungDiagram, IsCore k κ ∧ boundedRows k κ = rows (liftReduced m) := by
+  classical
+  obtain ⟨e, hw⟩ := exists_residueWord_eq_cycleWord m
+  let N : ℤ := k + 1
+  let r (n : ℕ) : ℤ := if hn : n < k + 1 then ((e ⟨n, hn⟩).val : ℤ) else 0
+  let d (n : ℕ) := if n < k then (r (n + 1) - r n) % N else 1
+  let B (n : ℕ) := r 0 + ∑ j ∈ Finset.range n, d j
+  have hN : 0 < N := by dsimp [N]; omega
+  have hr (n : ℕ) (hn : n < k + 1) : r n = ((e ⟨n, hn⟩).val : ℤ) := by
+    simp only [r, dite_eq_left hn]
+  have hresBounds (n : ℕ) (hn : n < k + 1) : 0 ≤ r n ∧ r n < N := by
+    rw [hr n hn]
+    exact ⟨Int.natCast_nonneg _, by dsimp [N]; have := (e ⟨n, hn⟩).isLt; omega⟩
+  have hdiff (n : ℕ) (hn : n < k) : d n = (r (n + 1) - r n) % N := by
+    simp [d, hn]
+  have dpos (n : ℕ) : 0 < d n := by
+    by_cases hn : n < k
+    · rw [hdiff n hn]
+      apply lt_of_le_of_ne (Int.emod_nonneg _ hN.ne')
+      intro he
+      have h := Int.emod_eq_emod_iff_emod_sub_eq_zero.mpr he.symm
+      have hb₁ := hresBounds n (by omega)
+      have hb₂ := hresBounds (n + 1) (by omega)
+      rw [Int.emod_eq_of_lt hb₁.1 hb₁.2, Int.emod_eq_of_lt hb₂.1 hb₂.2] at h
+      have hn₀ : n < k + 1 := by omega
+      have hn₁ : n + 1 < k + 1 := by omega
+      rw [hr (n + 1) hn₁, hr n hn₀] at h
+      have hFin : (⟨n + 1, hn₁⟩ : Fin (k + 1)) = ⟨n, hn₀⟩ :=
+        e.injective (Fin.ext (by exact_mod_cast h))
+      exact Nat.succ_ne_self n (congrArg (fun l : Fin (k + 1) => l.val) hFin)
+    · simp [d, hn]
+  have dlt (n : ℕ) (hn : n < k) : d n < N := by
+    rw [hdiff n hn]
+    exact Int.emod_lt_of_pos _ hN
+  have step (n : ℕ) : B (n + 1) = B n + d n := by
+    simp [B, Finset.sum_range_succ, add_assoc]
+  have strictB : StrictMono B :=
+    strictMono_nat_of_lt_succ (fun n => by rw [step]; have := dpos n; omega)
+  have nonnegB (n : ℕ) : 0 ≤ B n := by
+    have hr0 := (hresBounds 0 (by omega)).1
+    have hB0 : B 0 = r 0 := by simp [B]
+    exact (hB0 ▸ hr0).trans (strictB.monotone (Nat.zero_le n))
+  have residueB (n : ℕ) (hn : n < k + 1) : B n % N = r n := by
+    induction n with
+    | zero =>
+      simpa [B] using Int.emod_eq_of_lt (hresBounds 0 hn).1 (hresBounds 0 hn).2
+    | succ n ih =>
+      rw [step, Int.add_emod, ih (by omega), hdiff _ (by omega), Int.emod_emod,
+        Int.add_emod_emod, show r n + (r (n + 1) - r n) = r (n + 1) by omega]
+      exact Int.emod_eq_of_lt (hresBounds _ hn).1 (hresBounds _ hn).2
+  have hresB (l : Fin (k + 1)) : runner k (B l.val) = e l := by
+    apply Fin.ext
+    apply Int.ofNat_inj.mp
+    rw [runner_val]
+    change B l.val % N = _
+    rw [residueB _ l.isLt, hr _ l.isLt]
+  let occupancy (x : ℤ) := B (e.symm (runner k x)).val ≤ x
+  have low (x : ℤ) (hx : x < 0) : ¬ occupancy x := by
+    have h := nonnegB (e.symm (runner k x)).val
+    change ¬ B (e.symm (runner k x)).val ≤ x
+    omega
+  have high (x : ℤ) (hx : (B k).toNat ≤ x) : occupancy x := by
+    change B (e.symm (runner k x)).val ≤ x
+    have hb := strictB.monotone (Nat.le_of_lt_succ (e.symm (runner k x)).isLt)
+    have he := Int.toNat_of_nonneg (nonnegB k)
+    omega
+  obtain ⟨κ, shift, hκ⟩ := exists_abacus_translate occupancy low (B k).toNat high
+  have hcore : IsCore k κ := by
+    apply (isCore_iff_abacus_closed κ k).mpr
+    intro x hx
+    rw [hκ] at hx ⊢
+    rw [add_right_comm x (k + 1 : ℤ) (shift : ℤ)]
+    have he : runner k (x + shift + (k + 1 : ℤ)) = runner k (x + shift) :=
+      runner_eq_iff.mpr (Int.add_emod_right _ _)
+    change B (e.symm (runner k (x + shift))).val ≤ x + shift at hx
+    change B (e.symm (runner k (x + shift + (k + 1 : ℤ)))).val ≤ _
+    rw [he]
+    omega
+  let C (l : Fin (k + 1)) := B l.val - shift
+  let runner' (l : Fin (k + 1)) := runner k (C l)
+  have htail (l : Fin (k + 1)) :
+      tailMin κ k hcore (runner' l) = C l := by
+    have htranslate (x : ℤ) (hx : runner k x = runner' l) :
+        runner k (x + shift) = e l := by
+      rw [← hresB l]
+      apply runner_eq_iff.mpr
+      have he := runner_eq_iff.mp hx
+      change x % N = (B l.val - shift) % N at he
+      change (x + shift) % N = B l.val % N
+      rw [Int.add_emod, he, ← Int.add_emod, sub_add_cancel]
+    have hOn (x : ℤ) (hx : runner k x = runner' l) : Occupied κ x ↔ C l ≤ x := by
+      rw [hκ]
+      change B (e.symm (runner k (x + shift))).val ≤ x + shift ↔ B l.val - shift ≤ x
+      rw [htranslate x hx, Equiv.symm_apply_apply]
+      omega
+    have hMin := occupied_iff_tailMin κ k hcore (C l)
+    change Occupied κ (C l) ↔ tailMin κ k hcore (runner' l) ≤ C l at hMin
+    apply le_antisymm
+    · exact hMin.mp ((hOn _ rfl).mpr le_rfl)
+    · have hR := tailMin_runner κ hcore (runner' l)
+      have hocc : Occupied κ (tailMin κ k hcore (runner' l)) := by
+        rw [occupied_iff_tailMin κ k hcore, hR]
+      exact (hOn _ hR).mp hocc
+  have hsort : C = sortedTail κ k hcore := by
+    have hc : (Finset.univ.image (tailMin κ k hcore)).card = k + 1 := by
+      rw [Finset.card_image_of_injective _ (tailMin_injective κ k hcore)]
+      simp
+    apply Finset.orderEmbOfFin_unique hc
+    · intro l
+      exact Finset.mem_image.mpr ⟨runner' l, Finset.mem_univ _, htail l⟩
+    · intro a b hab
+      exact sub_lt_sub_right (strictB hab) _
+  let e' := rankedRunner κ k hcore
+  have hRunner (l : Fin (k + 1)) : e' l = runner' l := by
+    change runner k (sortedTail κ k hcore l) = runner k (C l)
+    rw [← hsort]
+  have hArc (i : Fin k) : residueArcCount e' i = residueArcCount e i := by
+    have hdiffMod (l a : Fin (k + 1)) :
+        (((e' l).val : ℤ) - (e' a).val) % N = (((e l).val : ℤ) - (e a).val) % N := by
+      rw [hRunner l, hRunner a, runner_val, runner_val, ← Int.sub_emod]
+      change ((B l.val - shift) - (B a.val - shift)) % N = _
+      rw [show (B l.val - (shift : ℤ)) - (B a.val - shift) = B l.val - B a.val by omega,
+        Int.sub_emod, residueB _ l.isLt, residueB _ a.isLt, hr _ l.isLt, hr _ a.isLt]
+    unfold residueArcCount
+    apply congrArg Finset.card
+    ext l
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    change (_ ∧ 0 < (((e' l).val : ℤ) - (e' i.castSucc).val) % N ∧ _) ↔ _
+    rw [hdiffMod l i.castSucc, hdiffMod i.succ i.castSucc]
+  refine ⟨κ, hcore, ?_⟩
+  let multiplicity : Multiplicities k := fun i => (boundedRows k κ).count (i.val + 1)
+  have hrows := boundedRows_eq_rows_of_counts κ hcore multiplicity (fun _ => rfl)
+  have heq : multiplicity = liftReduced m := by
+    funext i
+    have h := (rowMultiplicity_eq_periods_add_arc κ hcore multiplicity hrows i).1
+    have hgap : (sortedTail κ k hcore i.succ - sortedTail κ k hcore i.castSucc).toNat <
+        k + 1 := by
+      rw [← hsort]
+      change ((B (i.val + 1) - (shift : ℤ)) - (B i.val - shift)).toNat < k + 1
+      rw [step]
+      have hh := dlt i.val i.isLt
+      have hh' := dpos i.val
+      omega
+    rw [Nat.div_eq_of_lt hgap, mul_zero, zero_add, hArc] at h
+    exact h.trans (residueWord_count_of_rotation e m (by rw [hw]) i).symm
+  rwa [heq] at hrows
+
 /-- A legal labelled edge out of a realized reduced shape yields the native
 cover in the specified column of that shape. -/
 private theorem mem_projectedColumns_of_labelledMove_of_core (m μ : Reduced k) (i : Fin k)
@@ -2786,6 +3061,17 @@ private theorem mem_projectedColumns_of_labelledMove_of_core (m μ : Reduced k) 
   apply reducedCycle_injective
   rw [reducedCycle_eq_residueWord τ core' _ hτ, hswap, residueWord_exchange, ← hcycle]
   exact move.2.2.symm
+
+/-- Native projected edges and labelled moves agree for each raw column.
+The predecessor is determined by the source cycle and stays paired with its
+own column even if several moves share a reduced target. -/
+private theorem projectedColumns_iff_labelledMove (m μ : Reduced k) (i : Fin k) :
+    i ∈ projectedColumns m μ ↔
+      LabelledMove (reducedCycle m) (reducedCycle μ)
+        i.castSucc ((reducedCycle m).symm i.castSucc) := by
+  refine ⟨labelledMove_of_mem_projectedColumns m μ i, fun move => ?_⟩
+  obtain ⟨κ, core, hm⟩ := exists_core_of_reduced m
+  exact mem_projectedColumns_of_labelledMove_of_core m μ i κ core hm move
 
 /-- The projected probability adds every raw weak cover in the target fibre. -/
 noncomputable def sourceTransition (m μ : Reduced k) : ℚ :=
@@ -2882,10 +3168,7 @@ private def rectangleLabelWeight (i j : Fin (k + 1)) : ℚ :=
     if j.val = i.val + 1 then sourceCoefficient (rectangle ⟨i.val, hi⟩) else 1
   else 1
 
-private theorem columnKernel_eq_labelledKernel (m μ : Reduced k)
-    (cover : ∀ i : Fin k, i ∈ projectedColumns m μ ↔
-      LabelledMove (reducedCycle m) (reducedCycle μ)
-        i.castSucc ((reducedCycle m).symm i.castSucc)) :
+private theorem columnKernel_eq_labelledKernel (m μ : Reduced k) :
     columnKernel m μ =
       labelledKernel rectangleLabelWeight (reducedCycle m) (reducedCycle μ) := by
   classical
@@ -2893,7 +3176,7 @@ private theorem columnKernel_eq_labelledKernel (m μ : Reduced k)
   rw [← Finset.sum_filter]
   refine Finset.sum_bij (fun i _ => (i.castSucc, (reducedCycle m).symm i.castSucc)) ?_ ?_ ?_ ?_
   · intro i hi
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (cover i).mp hi⟩
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (projectedColumns_iff_labelledMove m μ i).mp hi⟩
   · intro i _ j _ hij
     exact Fin.ext (congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.1.val) hij)
   · rintro ⟨i, j⟩ hij
@@ -2906,11 +3189,11 @@ private theorem columnKernel_eq_labelledKernel (m μ : Reduced k)
     let col : Fin k := ⟨i.val, hi⟩
     have hcol : col.castSucc = i := Fin.ext rfl
     have hj := (reducedCycle m).symm_apply_eq.mpr hmove.2.1.symm
-    refine ⟨col, (cover col).mpr ?_, ?_⟩
+    refine ⟨col, (projectedColumns_iff_labelledMove m μ col).mpr ?_, ?_⟩
     · simpa only [hcol, hj] using hmove
     · rw [hcol, hj]
   · intro i hi
-    have move := (cover i).mp hi
+    have move := (projectedColumns_iff_labelledMove m μ i).mp hi
     have wrap := digit_max_iff_of_edge m i _ move.1 move.2.1
     simp only [columnWeight, rectangleLabelWeight, Fin.val_castSucc, dite_eq_left i.isLt,
       wrap, Fin.eta]
@@ -2919,9 +3202,6 @@ private theorem sourceTransition_connected
     (rectangleProduct : ∀ (n : Multiplicities k) (i : Fin k),
       sourceCoefficient (fun j => n j + rectangle i j) =
         sourceCoefficient n * sourceCoefficient (rectangle i))
-    (cover : ∀ (m μ : Reduced k) (i : Fin k), i ∈ projectedColumns m μ ↔
-      LabelledMove (reducedCycle m) (reducedCycle μ)
-        i.castSucc ((reducedCycle m).symm i.castSucc))
     (positive : ∀ m : Reduced k, 0 < sourceCoefficient (liftReduced m))
     (rectanglePositive : ∀ i : Fin k, 0 < sourceCoefficient (rectangle i))
     (m μ : Reduced k) :
@@ -2937,7 +3217,7 @@ private theorem sourceTransition_connected
   refine Relation.ReflTransGen.mono ?_ m μ (labelledMove_connected m μ)
   rintro a b ⟨i, j, edge⟩
   rw [sourceTransition_eq_doob a b rectangleProduct, doob,
-    columnKernel_eq_labelledKernel a b (cover a b)]
+    columnKernel_eq_labelledKernel a b]
   apply div_pos _ (positive a)
   apply mul_pos _ (positive b)
   unfold labelledKernel
@@ -2956,9 +3236,6 @@ private theorem real_stationary_of_source_identities
         sourceCoefficient n * sourceCoefficient (rectangle i))
     (pieri : ∀ m : Reduced k, ∑ i ∈ weakCoverColumns (liftReduced m),
       sourceCoefficient (rawColumnTarget (liftReduced m) i) = sourceCoefficient (liftReduced m))
-    (cover : ∀ (m μ : Reduced k) (i : Fin k), i ∈ projectedColumns m μ ↔
-      LabelledMove (reducedCycle m) (reducedCycle μ)
-        i.castSucc ((reducedCycle m).symm i.castSucc))
     (positive : ∀ m : Reduced k, 0 < sourceCoefficient (liftReduced m))
     (rectanglePositive : ∀ i : Fin k, 0 < sourceCoefficient (rectangle i)) :
     let P := fun m μ : Reduced k => (sourceTransition m μ : ℝ)
@@ -2991,12 +3268,12 @@ private theorem real_stationary_of_source_identities
     simpa only [map_sum, map_mul, Rat.coe_castHom, Q, H] using h
   have reverses (m μ : Reduced k) : Q m μ = Q (c μ) (c m) := by
     change (columnKernel m μ : ℝ) = (columnKernel (complement μ) (complement m) : ℝ)
-    rw [columnKernel_eq_labelledKernel m μ (cover m μ),
-      columnKernel_eq_labelledKernel _ _ (cover _ _), reducedCycle_complement,
+    rw [columnKernel_eq_labelledKernel m μ,
+      columnKernel_eq_labelledKernel _ _, reducedCycle_complement,
       reducedCycle_complement, ← labelledKernel_reverse]
   have paths (m μ : Reduced k) : Relation.ReflTransGen (fun a b => 0 < doob Q H a b) m μ := by
     rw [← P_eq]
-    induction sourceTransition_connected rectangleProduct cover positive rectanglePositive m μ with
+    induction sourceTransition_connected rectangleProduct positive rectanglePositive m μ with
     | refl => exact .refl
     | tail _ h ih => exact ih.tail (Rat.cast_pos.mpr h)
   dsimp only
