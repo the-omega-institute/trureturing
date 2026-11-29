@@ -886,23 +886,23 @@ private theorem rows_rectangle {k : ℕ} (i : Fin k) :
   rw [hd _ (List.nodup_reverse.mpr (List.nodup_finRange k))]
   simp
 
-private theorem sourceCoefficient_rectangle (i : Fin k) :
-    sourceCoefficient (rectangle i) =
-      (∏ a : Fin (k - i.val), ((i.val + 1 + a.val).factorial : ℚ)⁻¹) *
-        (∏ a : Fin (k - i.val), ∏ b ∈ Finset.Ioi a, ((b.val : ℚ) - a.val)) := by
+private theorem rectangle_raising_sum_eq_det {R : Type*} [CommRing R]
+    (i : Fin k) (f : ℤ → R) :
+    (∑ U ∈ (raisingPairs k (rows (rectangle i))).powerset, (-1 : R) ^ U.card *
+      ∏ a : Fin (rows (rectangle i)).length, f
+        (((rows (rectangle i)).get a : ℤ) + ((U.filter fun p => p.1 = a).card : ℤ) -
+          ((U.filter fun p => p.2 = a).card : ℤ))) =
+      (Matrix.of fun a b : Fin (k - i.val) => f ((i.val : ℤ) + 1 + a.val - b.val)).det := by
   classical
-  unfold sourceCoefficient
   rw [rows_rectangle]
   let w := i.val + 1
-  let formula (n : ℕ) : ℚ :=
-    (∏ a : Fin n, ((w + a.val).factorial : ℚ)⁻¹) *
-      (∏ a : Fin n, ∏ b ∈ Finset.Ioi a, ((b.val : ℚ) - a.val))
+  let D (t : ℕ) : R :=
+    (Matrix.of fun a b : Fin t => f ((w : ℤ) + a.val - b.val)).det
   have h (l : List ℕ) (hl : l.length + w ≤ k + 1) (hget : ∀ a, l.get a = w) :
-      (∑ U ∈ (raisingPairs k l).powerset, (-1 : ℚ) ^ U.card *
-        ∏ a : Fin l.length, reciprocalFactorial
+      (∑ U ∈ (raisingPairs k l).powerset, (-1 : R) ^ U.card *
+        ∏ a : Fin l.length, f
           ((l.get a : ℤ) + ((U.filter fun p => p.1 = a).card : ℤ) -
-            ((U.filter fun p => p.2 = a).card : ℤ))) =
-        formula l.length := by
+            ((U.filter fun p => p.2 = a).card : ℤ))) = D l.length := by
     have hp : raisingPairs k l = Omega.RaisingOperatorDeterminant.upperPairs l.length := by
       ext ⟨a, b⟩
       simp only [raisingPairs, Omega.RaisingOperatorDeterminant.upperPairs, Finset.mem_filter,
@@ -916,15 +916,24 @@ private theorem sourceCoefficient_rectangle (i : Fin k) :
         omega
     rw [hp]
     simp_rw [hget]
-    rw [Omega.RaisingOperatorDeterminant.allPairs_eq_det,
-      Omega.RaisingOperatorDeterminant.reciprocalFactorial_det]
+    exact Omega.RaisingOperatorDeterminant.allPairs_eq_det f l.length w
   have ht : (List.replicate (k - i.val) w).length + w ≤ k + 1 := by
     simp only [List.length_replicate, w]
     have hi := i.isLt
     omega
   refine (h _ ht (fun a => by simp)).trans ?_
-  change formula (List.replicate (k - i.val) w).length = formula (k - i.val)
-  rw [List.length_replicate]
+  calc
+    D (List.replicate (k - i.val) w).length = D (k - i.val) := by rw [List.length_replicate]
+    _ = _ := by simp only [D, w, Nat.cast_add, Nat.cast_one]
+
+private theorem sourceCoefficient_rectangle (i : Fin k) :
+    sourceCoefficient (rectangle i) =
+      (∏ a : Fin (k - i.val), ((i.val + 1 + a.val).factorial : ℚ)⁻¹) *
+        (∏ a : Fin (k - i.val), ∏ b ∈ Finset.Ioi a, ((b.val : ℚ) - a.val)) := by
+  have h := rectangle_raising_sum_eq_det i reciprocalFactorial
+  convert h.trans
+    (Omega.RaisingOperatorDeterminant.reciprocalFactorial_det (k - i.val) (i.val + 1))
+    using 1 <;> simp [Nat.cast_add]
 
 private theorem sourceCoefficient_rectangle_pos (i : Fin k) :
     0 < sourceCoefficient (rectangle i) := by
@@ -2953,6 +2962,18 @@ private theorem sourcePolynomial_add_last_rectangle (k : ℕ) (m : Multiplicitie
     simp
   rw [hnil, mul_one, mul_comm]
 
+/-- The ordinary Schur polynomial of the rectangle, in Jacobi–Trudi form. -/
+private noncomputable def rectangleSchur (i : Fin k) : MvPolynomial σ ℚ :=
+  (Matrix.of fun a b : Fin (k - i.val) =>
+    completeAt σ ((i.val : ℤ) + 1 + a.val - b.val)).det
+
+private theorem sourcePolynomial_rectangle (i : Fin k) :
+    sourcePolynomial σ (rectangle i) = rectangleSchur σ i := by
+  classical
+  unfold sourcePolynomial raisingPolynomialRows rectangleSchur
+  simp only [map_pow, map_neg, map_one]
+  exact rectangle_raising_sum_eq_det i (completeAt σ)
+
 private theorem sourcePolynomial_hasValue (m : Multiplicities k) :
     HasValue (sourcePolynomial σ m) (degree m) (sourceCoefficient m) := by
   classical
@@ -3596,7 +3617,7 @@ private theorem real_stationary_of_source_identities (hk : 0 < k)
     (rectanglePolynomial : ∀ (r : Reduced k) (i : Fin k), i.val + 1 < k →
       let σ := Fin (degree (liftReduced r) + degree (rectangle i))
       sourcePolynomial σ (fun j => liftReduced r j + rectangle i j) =
-        sourcePolynomial σ (liftReduced r) * sourcePolynomial σ (rectangle i))
+        sourcePolynomial σ (liftReduced r) * rectangleSchur σ i)
     (pieriPolynomial : ∀ r : Reduced k,
       let m := liftReduced r
       let σ := Fin (degree m + 1)
@@ -3615,7 +3636,8 @@ private theorem real_stationary_of_source_identities (hk : 0 < k)
         sourceCoefficient (liftReduced r) * sourceCoefficient (rectangle i) := by
     apply rectangleProduct_of_polynomial
     by_cases hi : i.val + 1 < k
-    · exact rectanglePolynomial r i hi
+    · rw [sourcePolynomial_rectangle]
+      exact rectanglePolynomial r i hi
     · cases k with
       | zero => exact Fin.elim0 i
       | succ k =>

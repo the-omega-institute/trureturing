@@ -65,14 +65,16 @@ theorem reciprocalFactorial_det (t w : ℕ) :
   simp only [v, Nat.cast_add, add_sub_add_left_eq_sub]
 
 private abbrev Exponents (t : ℕ) := Fin t → ℤ
-private abbrev Laurent (t : ℕ) := AddMonoidAlgebra ℚ (Exponents t)
+private abbrev Laurent (R : Type*) [Semiring R] (t : ℕ) := AddMonoidAlgebra R (Exponents t)
 
-private noncomputable def variableMonomial {t : ℕ} (i : Fin t) : Laurent t :=
+variable {R : Type*} [CommRing R]
+
+private noncomputable def variableMonomial {t : ℕ} (i : Fin t) : Laurent R t :=
   AddMonoidAlgebra.single (Pi.single i 1) 1
 
-private noncomputable def factorialEval {t : ℕ} (w : ℕ) : Laurent t →+ ℚ :=
-  AddMonoidAlgebra.liftNC (AddMonoidHom.id ℚ)
-    (fun e => ∏ a : Fin t, reciprocalFactorial ((w : ℤ) + e.toAdd a - a.val))
+private noncomputable def monomialEval {t : ℕ} (f : ℤ → R) (w : ℕ) : Laurent R t →+ R :=
+  AddMonoidAlgebra.liftNC (AddMonoidHom.id R)
+    (fun e => ∏ a : Fin t, f ((w : ℤ) + e.toAdd a - a.val))
 
 /-- The row pairs of the full triangular raising operator. -/
 def upperPairs (t : ℕ) : Finset (Fin t × Fin t) :=
@@ -100,10 +102,10 @@ private theorem upperPairs_second_card {t : ℕ} (a : Fin t) :
       exact ⟨h, rfl⟩
   rw [h, card_map, Fin.card_Iio]
 
-private theorem eval_vandermonde_product (t w : ℕ) :
-    factorialEval w (∏ p ∈ upperPairs t, (variableMonomial p.2 - variableMonomial p.1)) =
-      ∑ U ∈ (upperPairs t).powerset, (-1 : ℚ) ^ U.card *
-        ∏ a : Fin t, reciprocalFactorial
+private theorem eval_vandermonde_product (f : ℤ → R) (t w : ℕ) :
+    monomialEval f w (∏ p ∈ upperPairs t, (variableMonomial p.2 - variableMonomial p.1)) =
+      ∑ U ∈ (upperPairs t).powerset, (-1 : R) ^ U.card *
+        ∏ a : Fin t, f
           ((w : ℤ) + ((U.filter fun p => p.1 = a).card : ℤ) -
             ((U.filter fun p => p.2 = a).card : ℤ)) := by
   classical
@@ -122,13 +124,13 @@ private theorem eval_vandermonde_product (t w : ℕ) :
       Nat.cast_sub (Finset.card_le_card (Finset.filter_subset_filter _ hsub)),
       upperPairs_second_card]
   have hsign (u : ℕ) :
-      (-1 : Laurent t) ^ u = AddMonoidAlgebra.single 0 ((-1 : ℚ) ^ u) := by
-    let C : ℚ →+* Laurent t := AddMonoidAlgebra.singleZeroRingHom
-    change (-1 : Laurent t) ^ u = C ((-1 : ℚ) ^ u)
+      (-1 : Laurent R t) ^ u = AddMonoidAlgebra.single 0 ((-1 : R) ^ u) := by
+    let C : R →+* Laurent R t := AddMonoidAlgebra.singleZeroRingHom
+    change (-1 : Laurent R t) ^ u = C ((-1 : R) ^ u)
     rw [map_pow, map_neg, map_one]
   rw [hsign]
   simp only [variableMonomial, AddMonoidAlgebra.prod_single, Finset.prod_const_one,
-    AddMonoidAlgebra.single_mul_single, zero_add, mul_one, factorialEval,
+    AddMonoidAlgebra.single_mul_single, zero_add, mul_one, monomialEval,
     AddMonoidAlgebra.liftNC_single, AddMonoidHom.id_apply]
   congr 1
   refine Finset.prod_congr rfl fun a _ => ?_
@@ -139,15 +141,15 @@ private theorem eval_vandermonde_product (t w : ℕ) :
   simp only [Pi.add_apply, sum_coordinate, hd]
   ring
 
-private theorem eval_vandermonde_det (t w : ℕ) :
-    factorialEval w (Matrix.vandermonde (variableMonomial (t := t))).det =
-      (Matrix.of fun a b : Fin t => reciprocalFactorial ((w : ℤ) + a.val - b.val)).det := by
+private theorem eval_vandermonde_det (f : ℤ → R) (t w : ℕ) :
+    monomialEval f w (Matrix.vandermonde (variableMonomial (t := t))).det =
+      (Matrix.of fun a b : Fin t => f ((w : ℤ) + a.val - b.val)).det := by
   classical
   rw [← Matrix.det_transpose (Matrix.vandermonde _), Matrix.det_apply, Matrix.det_apply, map_sum]
   refine Finset.sum_congr rfl fun σ _ => ?_
   simp only [Matrix.transpose_apply, Matrix.vandermonde_apply, Matrix.of_apply, variableMonomial,
     AddMonoidAlgebra.single_pow, one_pow, AddMonoidAlgebra.prod_single, Finset.prod_const_one,
-    Units.smul_def, map_zsmul, factorialEval, AddMonoidAlgebra.liftNC_single,
+    Units.smul_def, map_zsmul, monomialEval, AddMonoidAlgebra.liftNC_single,
     AddMonoidHom.id_apply, one_mul]
   congr 1
   refine Finset.prod_congr rfl fun a _ => ?_
@@ -156,12 +158,12 @@ private theorem eval_vandermonde_det (t w : ℕ) :
   simp [Finset.sum_apply, Pi.single_apply, nsmul_eq_mul]
 
 /-- Choosing the negative term at a pair raises its first row and lowers its second. -/
-theorem allPairs_eq_det (t w : ℕ) :
-    (∑ U ∈ (upperPairs t).powerset, (-1 : ℚ) ^ U.card *
-        ∏ a : Fin t, reciprocalFactorial
+theorem allPairs_eq_det (f : ℤ → R) (t w : ℕ) :
+    (∑ U ∈ (upperPairs t).powerset, (-1 : R) ^ U.card *
+        ∏ a : Fin t, f
           ((w : ℤ) + ((U.filter fun p => p.1 = a).card : ℤ) -
             ((U.filter fun p => p.2 = a).card : ℤ))) =
-      (Matrix.of fun a b : Fin t => reciprocalFactorial ((w : ℤ) + a.val - b.val)).det := by
+      (Matrix.of fun a b : Fin t => f ((w : ℤ) + a.val - b.val)).det := by
   classical
   rw [← eval_vandermonde_product, ← eval_vandermonde_det, Matrix.det_vandermonde]
   congr 1
