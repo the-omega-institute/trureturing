@@ -137,8 +137,7 @@ internal sealed class PairedDigraphEvolutionAlgebraDocument : IScribeDocumentDef
                     + "The displayed actions give all automorphisms and determine both factors uniquely.",
                     DescribeRole.Definition),
                 Paragraph(DefinitionDsl.Text(
-                    "This answers the field-valued classification for the paired construction in Survey Question 43's "
-                    + "second interrogative. The functor over arbitrary commutative K-algebras, including nonreduced "
-                    + "algebras, and the corresponding universality question remain open here.")))));
+                    "This gives the field-valued classification for the paired construction in Survey Question 43. "
+                    + "The ring classification specializes to this same multilinear product and action.")))));
     }
 }
