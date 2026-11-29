@@ -206,6 +206,7 @@ theorem graded_charpoly_recursion [FiniteDimensional k V]
     simpa only [LinearMap.comp_apply, hex] using hc.symm
   rw [charpoly_restrict_quotient (gradedFrobenius N B c h r)
     (lowering N r).range (preserves_range N B c h r), ← he, e.charpoly_conj]
+  rfl
 
 end
 end D5.S3.Zeros.Hecke.MonodromyKernelFiltration
