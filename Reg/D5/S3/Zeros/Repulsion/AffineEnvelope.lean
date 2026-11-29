@@ -51,7 +51,7 @@ private theorem dependence : ObservationalDependence signature.{u} actual := by
   let E := EuclideanSpace ℝ (ULift.{u} Unit)
   let e : E := EuclideanSpace.single ⟨()⟩ 1
   refine ⟨⟨⟨E, inferInstance, inferInstance⟩, 0⟩, 0, e, ?_⟩
-  norm_num [actual, realize, e, EuclideanSpace.norm_sq_eq]
+  norm_num [actual, realize, e, EuclideanSpace.single, PiLp.norm_single]
 
 def family : Registration arena.{u} (type_of% @affine_envelope_le.{u}) where
   actual := actual
