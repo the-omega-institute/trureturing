@@ -83,7 +83,7 @@ theorem RootTwin.eval_zero {R : Type*} [CommRing R] {n : ℕ} {E : Finset (Fin n
 
 /-- The finite-product form of BMPS Mirror Lemma I. The mirror pairs are listed
 from bottom to top, and the first asymmetric root links two consecutive pairs. -/
-private theorem RootMirror.eval_zero {R : Type*} [CommRing R] {n : ℕ} (f : ℤ → R)
+private theorem RootMirror.eval_shifted_zero {R : Type*} [CommRing R] {n : ℕ} (f : ℤ → R)
     (path : List (Fin n × Fin n)) (E : Finset (Fin n × Fin n))
     (hm : RootMirror E path)
     (ho : path.Pairwise (fun p q => q.2 < p.1))
@@ -360,7 +360,7 @@ theorem weightValue_zero_of_mirror_columns {n : ℕ} (v : Fin n → ℤ)
   have ht := rootMirror_of_cutoff cutoff p ps ho hadj (by dsimp [cutoff]; omega)
     (by dsimp [cutoff]; omega) hm
   rw [weightValue, weightRoots_eq_cutoffRoots]
-  apply ht.eval_zero reciprocalFactorial (p :: ps) (cutoffRoots cutoff) ho
+  apply ht.eval_shifted_zero reciprocalFactorial (p :: ps) (cutoffRoots cutoff) ho
     (fun q hq => Fin.lt_def.mpr (by have := hadj q hq; omega)) v p (by simp)
   intro q hq
   rcases List.mem_cons.mp hq with rfl | hq
