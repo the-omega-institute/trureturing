@@ -22,6 +22,7 @@ jobs:
       actions: read
     outputs:
       source: ${{ steps.pin.outputs.source }}
+      cache_source: ${{ steps.pin.outputs.cache_source }}
       already_published: ${{ steps.pin.outputs.already_published }}
       parent_run: ${{ steps.pin.outputs.parent_run }}
       parent_attempt: ${{ steps.pin.outputs.parent_attempt }}
@@ -37,16 +38,63 @@ jobs:
             /.github/scripts/report_schedule.py
           persist-credentials: false
       - id: pin
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           PHASE: ${{ inputs.phase }}
         run: python3 .github/scripts/report_schedule.py --pin-report-phase "$PHASE"
+      - name: Surface a pending or invalid report pin
+        if: steps.pin.outcome == 'failure'
+        run: exit 1
       - if: steps.pin.outputs.upload == 'true'
         uses: actions/upload-artifact@v6
         with:
           name: report-pin-${{ inputs.phase }}-${{ github.run_id }}
           path: ${{ runner.temp }}/pin
           if-no-files-found: error
+
+  cache-published-reports:
+    needs: pin
+    if: >-
+      !cancelled() && needs.pin.outputs.cache_source != ''
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.pin.outputs.cache_source }}
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: report-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/pin-source.py
+            /.github/actions/lean-report-cache/
+            /.github/scripts/report_backlog.py
+            /.github/scripts/report_cache_backfill.py
+            /.github/scripts/report_progress*.py
+            /.github/scripts/report_compiler_units.py
+            /.github/scripts/restore_report_progress.py
+          persist-credentials: false
+      - run: python3 .github/scripts/install-tools.py
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Cache verified reports and migrate complete physical report groups
+        uses: ./report-workflow/.github/actions/lean-report-cache
+        with:
+          operation: backfill
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STRATALINT_CACHE_WRITES: 'true'
+          SOURCE: ${{ needs.pin.outputs.cache_source }}
 
   prepare:
     needs: pin
@@ -76,6 +124,7 @@ jobs:
             /.github/scripts/report_backlog.py
             /.github/scripts/report_schedule.py
             /.github/scripts/report_progress*.py
+            /.github/scripts/report_compiler_units.py
           persist-credentials: false
       - id: compiler_plan
         name: Wait for this compiler attempt's plan
@@ -162,9 +211,11 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
+            /.github/actions/lean-report-cache/
             /.github/scripts/report_backlog.py
             /.github/scripts/report_schedule.py
             /.github/scripts/report_progress*.py
+            /.github/scripts/report_compiler_units.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - uses: actions/download-artifact@v8
@@ -216,13 +267,9 @@ jobs:
           LANE: ${{ matrix.lane }}
           PARENT_RUN: ${{ needs.pin.outputs.parent_run }}
           PARENT_ATTEMPT: ${{ needs.pin.outputs.parent_attempt }}
-        run: |
-          directory="$RUNNER_TEMP/report-progress"
-          python3 report-workflow/.github/scripts/report_schedule.py --verify-compiler-parent \
-            --parent-run "$PARENT_RUN" --parent-attempt "$PARENT_ATTEMPT"
-          python3 report-workflow/.github/scripts/report_progress.py work \
-            --plan "$directory/report-plan.json" --compiler-plan "$directory/module-plan.json" \
-            --lane "$LANE" --parent-run "$PARENT_RUN" --parent-attempt "$PARENT_ATTEMPT"
+        uses: ./report-workflow/.github/actions/lean-report-cache
+        with:
+          operation: publish
 
   compiler-ready:
     needs: [pin, prepare, progress]
