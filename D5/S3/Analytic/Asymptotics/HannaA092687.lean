@@ -1,6 +1,6 @@
-/- GID: D5/S1/Recurrence/Asymptotic/HannaA092687
+/- GID: D5/S3/Analytic/Asymptotics/HannaA092687
    generality: I
-   mirror-B: D5/B/S1/Recurrence/Asymptotic/HannaA092687
+   mirror-B: D5/B/S3/Analytic/Asymptotics/HannaA092687
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
@@ -20,7 +20,7 @@ compile_only_with_mathlib
 
 set_option autoImplicit false
 
-namespace D5.S1.Recurrence.Asymptotic.HannaA092687
+namespace D5.S3.Analytic.Asymptotics.HannaA092687
 
 open Filter Finset
 open scoped BigOperators Topology
@@ -175,4 +175,4 @@ theorem result : Tendsto (fun n : ℕ => (sequence n : ℝ) ^ (1 / (n : ℝ))) a
     simpa [one_div, Real.pow_rpow_inv_natCast (show (0 : ℝ) ≤ 3 by norm_num)
       (show n ≠ 0 by omega)] using h
 
-end D5.S1.Recurrence.Asymptotic.HannaA092687
+end D5.S3.Analytic.Asymptotics.HannaA092687

@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S1.Recurrence.Asymptotic;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Asymptotics;
 
 internal sealed class HannaA092687Document : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S1/Recurrence/Asymptotic/HannaA092687.";
+    private const string Prefix = "D5/S3/Analytic/Asymptotics/HannaA092687.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/hanna2004a092687");
 

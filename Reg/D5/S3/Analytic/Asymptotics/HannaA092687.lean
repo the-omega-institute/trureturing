@@ -1,12 +1,12 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S1.Recurrence.Asymptotic.HannaA092687
+import D5.S3.Analytic.Asymptotics.HannaA092687
 import Reg.Support.SingleDependentReadout
 
 /-! The readout observes convergence of the real nth roots at the source limit. -/
 
-namespace Reg.D5.S1.Recurrence.Asymptotic.HannaA092687
+namespace Reg.D5.S3.Analytic.Asymptotics.HannaA092687
 
-open _root_.D5.S1.Recurrence.Asymptotic.HannaA092687
+open _root_.D5.S3.Analytic.Asymptotics.HannaA092687
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Filter
 open scoped Topology
@@ -52,8 +52,8 @@ def family : Registration arena (type_of% @result) where
 
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@result) (Realization signature) Unit Unit where
-  unitName := `D5.S1.Recurrence.Asymptotic.HannaA092687.result.__information_unit
-  realizationName := `Reg.D5.S1.Recurrence.Asymptotic.HannaA092687.family
+  unitName := `D5.S3.Analytic.Asymptotics.HannaA092687.result.__information_unit
+  realizationName := `Reg.D5.S3.Analytic.Asymptotics.HannaA092687.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -69,7 +69,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S1.Recurrence.Asymptotic.HannaA092687
+    owner := `D5.S3.Analytic.Asymptotics.HannaA092687
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -83,4 +83,4 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   options := #[]
 
 end
-end Reg.D5.S1.Recurrence.Asymptotic.HannaA092687
+end Reg.D5.S3.Analytic.Asymptotics.HannaA092687

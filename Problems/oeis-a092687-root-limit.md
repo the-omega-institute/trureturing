@@ -5,7 +5,7 @@ doi: null
 url: https://github.com/oeis/oeisdata/blob/72c53dd50967ac7166f7d31bf79be95174ec5bc6/seq/A092/A092687.seq
 triage: theorem
 motivation_gids:
-  - D5/S1/Recurrence/Asymptotic/HannaA092687.result
+  - D5/S3/Analytic/Asymptotics/HannaA092687.result
 ---
 
 # The root limit of OEIS A092687
@@ -44,7 +44,7 @@ A positive real distance from 3 attained at unbounded positive indices by the ex
 
 ## Evidence
 
-The frozen declaration `D5/S1/Recurrence/Asymptotic/HannaA092687.result` proves the full real limit for the recurrence in the source. Its proof uses the exact natural estimates and the existing degree-root convergence theorem. The row expansion above is a mathematical derivation of the recurrence used by the Lean proof. [Lean source](../D5/S1/Recurrence/Asymptotic/HannaA092687.lean) · [Blueprint](../Blueprint/D5/S1/Recurrence/Asymptotic/HannaA092687.md)
+The frozen declaration `D5/S3/Analytic/Asymptotics/HannaA092687.result` proves the full real limit for the recurrence in the source. Its proof uses the exact natural estimates and the existing degree-root convergence theorem. The row expansion above is a mathematical derivation of the recurrence used by the Lean proof. [Lean source](../D5/S3/Analytic/Asymptotics/HannaA092687.lean) · [Blueprint](../Blueprint/D5/S3/Analytic/Asymptotics/HannaA092687.md)
 
 ## Triage
 
