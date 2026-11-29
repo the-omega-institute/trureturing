@@ -49,7 +49,8 @@ private def twoRows : Matrix (Fin 2) (Fin 2) ℂ := !![1 / 4, 0; 0, 1 / 4]
 
 private theorem oneRow_gram :
     oneRow.conjTranspose * oneRow = !![1 / 16, Complex.I / 16; -Complex.I / 16, 1 / 16] := by
-  ext i j
+  apply Matrix.ext
+  intro i j
   fin_cases i <;> fin_cases j <;>
     apply Complex.ext <;>
     norm_num [oneRow, Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.star_def,
@@ -58,7 +59,8 @@ private theorem oneRow_gram :
 
 private theorem twoRows_gram :
     twoRows.conjTranspose * twoRows = !![1 / 16, 0; 0, 1 / 16] := by
-  ext i j
+  apply Matrix.ext
+  intro i j
   fin_cases i <;> fin_cases j <;>
     apply Complex.ext <;>
     norm_num [twoRows, Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.star_def,
