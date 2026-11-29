@@ -12,6 +12,8 @@ import D5.S3.Quantum.CommutingMidpoint.Fidelity
 import D5.S3.Quantum.Foundation.FiniteTraceDistance
 import OmegaBuild.Commands
 
+/-! The positive-root formula and covariance identity for a finite group of qubit flags. -/
+
 compile_only_with_mathlib
 
 set_option autoImplicit false
@@ -54,7 +56,7 @@ private def coordinates : ℝ × Vec →ₗ[ℝ] Qubit where
   map_add' p q := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [blochMatrix, Fin.sum_univ_two] <;> ring
+      simp [blochMatrix] <;> ring
   map_smul' c p := by
     ext i j
     fin_cases i <;> fin_cases j <;>
@@ -103,6 +105,7 @@ private theorem radial_sq {S : Qubit} (hS : S.PosSemidef) :
 private theorem radial_le_weight {S : Qubit} (hS : S.PosSemidef) :
     radial S ≤ weight S := by
   apply (sq_le_sq₀ (Real.sqrt_nonneg _) (weight_nonneg hS)).mp
+  change radial S ^ 2 ≤ weight S ^ 2
   rw [radial_sq hS]
   exact sub_le_self _ (lengthSq_nonneg _)
 
@@ -147,6 +150,7 @@ private theorem det_coordinates (S : Qubit) (hS : S.IsHermitian) :
 private theorem radial_eq_det {S : Qubit} (hS : S.PosSemidef) :
     radial S = 2 * Real.sqrt S.det.re := by
   apply (sq_eq_sq₀ (Real.sqrt_nonneg _) (by positivity : 0 ≤ 2 * Real.sqrt S.det.re)).mp
+  change radial S ^ 2 = (2 * Real.sqrt S.det.re) ^ 2
   rw [radial_sq hS, mul_pow, Real.sq_sqrt ((Complex.nonneg_iff.mp hS.det_nonneg).1),
     det_coordinates S hS.isHermitian]
   ring
@@ -172,7 +176,7 @@ theorem actual_root {S : Qubit} (hS : S.PosSemidef) (hw : 0 < weight S) :
     funext k
     have h := congrArg (fun A : Qubit => vector A k) he
     fin_cases k <;>
-      simp [vector, bloch, Matrix.one_apply, Complex.mul_re, Complex.mul_im] at h ⊢ <;>
+      simp [vector, bloch, Complex.mul_re, Complex.mul_im] at h ⊢ <;>
       linarith
   have hv' : vector (CFC.sqrt S) = a⁻¹ • vector S := by
     rw [← hv, smul_smul, inv_mul_cancel₀ ha.ne', one_smul]
@@ -194,7 +198,7 @@ private theorem pauli_sandwich (a : ℝ) (b m : Vec) :
   ext i j
   fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
     simp [blochMatrix, lengthSq, dotProduct, Matrix.mul_apply, Fin.sum_univ_two,
-      Fin.sum_univ_three, Complex.mul_re, Complex.mul_im, Complex.add_re,
+      Fin.sum_univ_three, pow_two, Complex.mul_re, Complex.mul_im, Complex.add_re,
       Complex.add_im] <;> ring
 
 /-- The exact single-block vector term. The trace-one assumption is unnecessary. -/
@@ -278,8 +282,8 @@ theorem pooled_weight (S : ι → Qubit) :
 
 theorem pooled_vector (S : ι → Qubit) :
     vector (pooled S) = ∑ j, vector (S j) := by
-  have h := blochLinear.map_sum S Finset.univ
-  simpa only [pooled, vector, WithLp.ofLp_sum] using congrArg WithLp.ofLp h
+  change (blochLinear (∑ j, S j)).ofLp = ∑ j, (blochLinear (S j)).ofLp
+  rw [map_sum, WithLp.ofLp_sum]
 
 end Internal
 
@@ -296,7 +300,7 @@ theorem covariance_trace (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef) :
     rw [mul_comm, ← div_eq_mul_inv, lengthSq_div_denom hA]
   simp only [covariance, Matrix.trace_sub, Matrix.trace_sum, h _ (pooled_psd S hS)]
   rw [Finset.sum_congr rfl (fun j _ => h (S j) (hS j)), Finset.sum_sub_distrib]
-  unfold denom totalDenom
+  simp only [denom, totalDenom]
   rw [Finset.sum_add_distrib, pooled_weight]
   ring
 
@@ -306,13 +310,7 @@ private theorem covariance_action (S : ι → Qubit) (m : Vec) :
       ((vector (pooled S) ⬝ᵥ m) / denom (pooled S)) • vector (pooled S) := by
   rw [covariance, Matrix.sub_mulVec, Matrix.sum_mulVec]
   simp only [Matrix.smul_mulVec, Matrix.vecMulVec_mulVec, op_smul_eq_smul, smul_smul]
-  congr 1
-  · apply Finset.sum_congr rfl
-    intro j _
-    funext k
-    simp [div_eq_mul_inv] <;> ring
-  · funext k
-    simp [div_eq_mul_inv] <;> ring
+  simp only [inv_mul_eq_div]
 
 /-- Actual-root pooling identity for the full Hermitian likelihood.
     No invertibility or positive-weight assumption is needed for any block. -/
@@ -343,7 +341,7 @@ theorem actual_pooling_scalarB (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef)
         Matrix.one_mulVec, covariance_trace S hS, covariance_action]
       have hrad : denom (pooled S) - totalDenom S =
           radial (pooled S) - ∑ j, radial (S j) := by
-        unfold denom totalDenom
+        simp only [denom, totalDenom]
         rw [Finset.sum_add_distrib, pooled_weight]
         ring
       rw [hrad, sub_smul]
@@ -362,7 +360,7 @@ theorem actual_pooling (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef)
     rw [scalarB, B_formula_core]
     ext i j
     fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-      simp [weight, vector, blochMatrix, Matrix.one_apply] <;> ring
+      simp [weight, vector, blochMatrix] <;> ring
   conv_lhs => rw [hrepr]
   exact actual_pooling_scalarB S hS _ _
 
@@ -418,7 +416,8 @@ private theorem centered_length (w : ι → ℝ) (x : ι → Vec)
         (x j i / w j - (∑ k, x k i) / (∑ k, w k)) := by
     simp only [lengthSq, dotProduct, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
       Finset.sum_apply, ← div_eq_inv_mul, Finset.mul_sum, mul_assoc]
-    exact Finset.sum_comm
+    rw [Finset.sum_comm]
+    simp only [Finset.sum_div]
   rw [hleft]
   simp_rw [h]
   rw [Finset.sum_sub_distrib]
@@ -442,7 +441,7 @@ theorem pooled_zero {S : ι → Qubit} (hS : ∀ j, (S j).PosSemidef)
     (fun j _ => weight_nonneg (hS j))).1 hw
   exact fun j => weight_zero (hS j) (h j (Finset.mem_univ _))
 
-theorem totalDenom_pos {S : ι → Qubit} (hS : ∀ j, (S j).PosSemidef)
+theorem totalDenom_pos {S : ι → Qubit} (_hS : ∀ j, (S j).PosSemidef)
     (hw : 0 < weight (pooled S)) : 0 < totalDenom S := by
   have h : weight (pooled S) ≤ totalDenom S := by
     rw [pooled_weight, totalDenom]
@@ -531,7 +530,7 @@ theorem denom_gap_ge_variance (S : ι → Qubit)
   · have hz := pooled_zero hS hw
     have hp := weight_zero (pooled_psd S hS) hw
     simp [blochVariance, totalDenom, denom, radial, weight, vector_zero, lengthSq, hz, hp]
-  · have hp := lt_of_le_of_ne (weight_nonneg (pooled_psd S hS)) hw.symm
+  · have hp := lt_of_le_of_ne (weight_nonneg (pooled_psd S hS)) (Ne.symm hw)
     let W := weight (pooled S)
     let q := radial (pooled S)
     let Q := ∑ j, radial (S j)
@@ -558,7 +557,7 @@ theorem denom_gap_ge_variance (S : ι → Qubit)
       apply le_of_mul_le_mul_right _ hp
       nlinarith only [hs, hupper, hlower]
     have h : denom (pooled S) - totalDenom S = q - Q := by
-      unfold denom totalDenom
+      simp only [denom, totalDenom]
       rw [Finset.sum_add_distrib, pooled_weight]
       dsimp [q, Q]
       ring
@@ -599,6 +598,8 @@ theorem covariance_decomposition (S : ι → Qubit)
     (vector (S j) b / denom (S j) - vector (pooled S) b / totalDenom S)) = _ at hpair
   simp only [covariance, Matrix.sub_apply, Matrix.add_apply, Matrix.sum_apply,
     Matrix.smul_apply, Matrix.vecMulVec_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  change (∑ j, _) = (∑ j, _) -
+    vector (pooled S) a * vector (pooled S) b / totalDenom S at hpair
   simp only [div_eq_inv_mul, mul_assoc] at hpair
   rw [hpair]
   field_simp [hD.ne', hd.ne']
@@ -610,8 +611,8 @@ theorem covariance_psd (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef) :
   by_cases hw : weight (pooled S) = 0
   · have hp := weight_zero (pooled_psd S hS) hw
     have hz := pooled_zero hS hw
-    simp [covariance, hz, hp, vector_zero, Matrix.vecMulVec]
-  · have hp := lt_of_le_of_ne (weight_nonneg (pooled_psd S hS)) hw.symm
+    simpa [covariance, hz, hp, vector_zero] using (Matrix.PosSemidef.zero : (0 : Covariance).PosSemidef)
+  · have hp := lt_of_le_of_ne (weight_nonneg (pooled_psd S hS)) (Ne.symm hw)
     rw [covariance_decomposition S hS hp]
     have houter (v : Vec) : (vecMulVec v v).PosSemidef := by
       simpa using Matrix.posSemidef_vecMulVec_self_star v
@@ -625,29 +626,29 @@ theorem covariance_psd (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef) :
 private theorem complement_psd (C : Covariance) (hC : C.PosSemidef) :
     (complement C).PosSemidef := by
   let U := hC.isHermitian.eigenvectorUnitary
-  let λv := hC.isHermitian.eigenvalues
-  have htrace : C.trace = ∑ j, λv j := by
-    simpa [λv] using hC.isHermitian.trace_eq_sum_eigenvalues
-  have hλ (i : Fin 3) : 0 ≤ C.trace - λv i := by
+  let eigen := hC.isHermitian.eigenvalues
+  have htrace : C.trace = ∑ j, eigen j := by
+    simpa [eigen] using hC.isHermitian.trace_eq_sum_eigenvalues
+  have hEigen (i : Fin 3) : 0 ≤ C.trace - eigen i := by
     rw [htrace]
     exact sub_nonneg.mpr (Finset.single_le_sum
       (fun j _ => hC.eigenvalues_nonneg j) (Finset.mem_univ i))
-  have hD : (diagonal (fun i => C.trace - λv i)).PosSemidef :=
-    posSemidef_diagonal_iff.mpr hλ
-  have h := hC.isHermitian.spectral_theorem
+  have hD : (diagonal (fun i => C.trace - eigen i)).PosSemidef :=
+    posSemidef_diagonal_iff.mpr hEigen
   have he : complement C =
-      (U : Covariance) * diagonal (fun i => C.trace - λv i) * (U : Covariance)ᴴ := by
+      (U : Covariance) * diagonal (fun i => C.trace - eigen i) * (U : Covariance)ᴴ := by
     unfold complement
-    rw [show diagonal (fun i => C.trace - λv i) =
-      C.trace • (1 : Covariance) - diagonal λv by
+    rw [show diagonal (fun i => C.trace - eigen i) =
+      C.trace • (1 : Covariance) - diagonal eigen by
         ext i j
-        by_cases hij : i = j <;> simp [Matrix.diagonal_apply, Matrix.one_apply, hij]]
+        by_cases hij : i = j <;> simp [hij]]
     rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, mul_one]
     have hU : (U : Covariance) * (U : Covariance)ᴴ = 1 := by
-      simpa using Unitary.mul_star_self_of_mem U.property
+      rw [← Matrix.star_eq_conjTranspose]
+      exact Unitary.mul_star_self_of_mem U.property
     rw [hU]
     congr 1
-    simpa [U, λv, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using h
+    exact hC.isHermitian.spectral_theorem
   rw [he]
   exact hD.mul_mul_conjTranspose_same (U : Covariance)
 
@@ -672,11 +673,16 @@ theorem traceless_traceNorm (x : Vec) :
     apply posSemidef_diagonal_iff.mpr
     intro i
     exact_mod_cast (show 0 ≤ r from by dsimp [r]; positivity)
+  have hA : A.IsHermitian := by
+    apply Matrix.IsHermitian.ext
+    intro i j
+    fin_cases i <;> fin_cases j <;> apply Complex.ext <;> simp [A, blochMatrix]
   have hs : R * R = Aᴴ * A := by
+    rw [hA.eq]
     ext i j
     fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-      simp [A, R, blochMatrix, Matrix.conjTranspose_apply, Matrix.mul_apply,
-        Fin.sum_univ_two, Complex.mul_re, Complex.mul_im, Complex.star_def] <;>
+      simp [A, R, blochMatrix, Matrix.mul_apply,
+        Fin.sum_univ_two, Complex.mul_re, Complex.mul_im] <;>
       nlinarith [show r ^ 2 = (x 0 * x 0 + x 1 * x 1 + x 2 * x 2) / 4 by
         simpa [lengthSq, dotProduct, Fin.sum_univ_three] using hr]
   change traceNorm A = _

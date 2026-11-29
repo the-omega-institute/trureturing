@@ -9,6 +9,8 @@
 import D5.S3.Quantum.Recovery.PetzQubitFlagPoolingBasic
 import OmegaBuild.Commands
 
+/-! Rigidity and norm bounds for the actual qubit flag-pooling defect. -/
+
 compile_only_with_mathlib
 
 set_option autoImplicit false
@@ -70,7 +72,7 @@ theorem denom_gap_zero_iff (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef) :
     have hp := weight_zero (pooled_psd S hS) hw
     simp [proportional, hz, hp, totalDenom, denom, radial, weight,
       vector_zero, lengthSq]
-  have hwpos := lt_of_le_of_ne (weight_nonneg (pooled_psd S hS)) hw.symm
+  have hwpos := lt_of_le_of_ne (weight_nonneg (pooled_psd S hS)) (Ne.symm hw)
   constructor
   · intro he
     have hv : blochVariance S = 0 := by
@@ -81,7 +83,8 @@ theorem denom_gap_zero_iff (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef) :
       (fun j _ => mul_nonneg (weight_nonneg (hS j)) (lengthSq_nonneg _))).mp hv
     intro j
     by_cases hjw : weight (S j) = 0
-    · simp [hjw, weight_zero (hS j) hjw]
+    · rw [hjw]
+      simpa using weight_zero (hS j) hjw
     · have hvj := (mul_eq_zero.mp (hj j (Finset.mem_univ j))).resolve_left hjw
       have heq : (weight (S j))⁻¹ • vector (S j) =
           (weight (pooled S))⁻¹ • vector (pooled S) :=
@@ -97,12 +100,15 @@ theorem denom_gap_zero_iff (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef) :
         S j = blochMatrix (weight (S j)) (WithLp.toLp 2 (vector (S j))) := by
           simpa [weight, vector] using hjrepr
         _ = ((weight (S j) / weight (pooled S) : ℝ) : ℂ) • pooled S := by
-          conv_rhs => rw [hprepr]
-          rw [hvj']
+          change pooled S = blochMatrix (weight (pooled S))
+            (WithLp.toLp 2 (vector (pooled S))) at hprepr
+          set c : ℝ := weight (S j) / weight (pooled S)
+          have hweight : c * weight (pooled S) = weight (S j) := div_mul_cancel₀ _ hw
+          have hscaled := congrArg (fun A : Qubit => (c : ℂ) • A) hprepr
+          rw [hscaled, hvj', ← hweight]
           ext i k
           fin_cases i <;> fin_cases k <;> apply Complex.ext <;>
-            simp [blochMatrix, vector, weight, Complex.mul_re, Complex.mul_im] <;>
-            field_simp [hw] <;> ring
+            simp [blochMatrix, Complex.mul_re, Complex.mul_im] <;> ring
 
   · intro he
     have hq (j : ι) :
@@ -112,7 +118,7 @@ theorem denom_gap_zero_iff (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef) :
     have hsum : (∑ j, radial (S j)) = radial (pooled S) := by
       simp_rw [hq, ← Finset.sum_mul, ← Finset.sum_div, ← pooled_weight,
         div_self hw, one_mul]
-    unfold denom totalDenom
+    simp only [denom, totalDenom]
     rw [Finset.sum_add_distrib, ← pooled_weight, hsum]
 
 end Proportionality
@@ -128,6 +134,13 @@ private def wedgeSq (v m : Vec) : ℝ :=
 private theorem wedge_nonneg (v m : Vec) : 0 ≤ wedgeSq v m := by
   unfold wedgeSq
   positivity
+
+private theorem parallel_of_minors {v m : Vec}
+    (h01 : v 0 * m 1 = v 1 * m 0) (h02 : v 0 * m 2 = v 2 * m 0)
+    (h12 : v 1 * m 2 = v 2 * m 1) : parallel v m := by
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    first | rfl | exact h01 | exact h02 | exact h12 | exact h01.symm | exact h02.symm | exact h12.symm
 
 private theorem wedge_zero_iff (v m : Vec) : wedgeSq v m = 0 ↔ parallel v m := by
   constructor
@@ -150,9 +163,7 @@ private theorem wedge_zero_iff (v m : Vec) : wedgeSq v m = 0 ↔ parallel v m :=
       unfold wedgeSq at h
       linarith only [h, sq_nonneg (v 1 * m 2 - v 2 * m 1), sq_nonneg (v 0 * m 1 - v 1 * m 0),
         sq_nonneg (v 0 * m 2 - v 2 * m 0)]
-    intro i j
-    fin_cases i <;> fin_cases j <;> first | rfl | exact h01 | exact h02 |
-      exact h12 | exact h01.symm | exact h02.symm | exact h12.symm
+    exact parallel_of_minors h01 h02 h12
   · intro h
     simp [wedgeSq, h 0 1, h 0 2, h 1 2]
 
@@ -181,8 +192,8 @@ private theorem matrix_parallel_iff (w m0 : ℝ) (v m : Vec) :
     have hc := congrArg (fun A : Qubit => (A 0 1).im) h.eq
     simp [blochMatrix, scalarB, B_formula_core, Matrix.mul_apply,
       Matrix.one_apply, Fin.sum_univ_two, Complex.mul_re, Complex.mul_im] at ha hb hc
-    intro i j
-    fin_cases i <;> fin_cases j <;> nlinarith
+    exact parallel_of_minors (by nlinarith only [ha]) (by nlinarith only [hb])
+      (by nlinarith only [hc])
   · intro h
     have ha := h 0 1
     have hb := h 0 2
@@ -219,7 +230,8 @@ private def transverseForm (m : Vec) : Covariance →ₗ[ℝ] ℝ where
     ring
   map_smul' c C := by
     simp only [complement, Matrix.trace_smul, Matrix.sub_mulVec,
-      Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_sub, dotProduct_smul, smul_eq_mul]
+      Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_sub, dotProduct_smul, smul_eq_mul,
+      RingHom.id_apply]
     ring
 
 section Equality
@@ -250,7 +262,7 @@ theorem actual_pooling_zero_iff (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef
   · have hz := pooled_zero hS hw
     have hp := weight_zero (pooled_psd S hS) hw
     simp [proportional, hz, hp, defect, recovered]
-  have hp := lt_of_le_of_ne (weight_nonneg (pooled_psd S hS)) hw.symm
+  have hp := lt_of_le_of_ne (weight_nonneg (pooled_psd S hS)) (Ne.symm hw)
   have hd := denom_pos hp
   have hD := totalDenom_pos hS hp
   let a := (denom (pooled S) - totalDenom S) / (totalDenom S * denom (pooled S))
@@ -267,7 +279,8 @@ theorem actual_pooling_zero_iff (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef
     constructor
     · intro h
       have hv := congrArg vector h
-      simpa [vector, bloch_blochMatrix, vector_zero] using hv
+      rw [vector_zero] at hv
+      simpa [vector, bloch_blochMatrix] using hv
     · intro h
       simp [h, blochMatrix]
       <;> ext i j <;> fin_cases i <;> fin_cases j <;> simp
@@ -277,11 +290,11 @@ theorem actual_pooling_zero_iff (S : ι → Qubit) (hS : ∀ j, (S j).PosSemidef
     by_cases hg : denom (pooled S) = totalDenom S
     · exact Or.inl ((denom_gap_zero_iff S hS).mp hg)
     · right
-      have hgap := lt_of_le_of_ne (totalDenom_le S hS) hg.symm
+      have hgap := lt_of_le_of_ne (totalDenom_le S hS) (Ne.symm hg)
       have ha : 0 < a := div_pos (sub_pos.mpr hgap) (mul_pos hD hd)
       rw [he, dotProduct_zero] at hdecomp
       have htail : a * wedgeSq (vector (pooled S)) m = 0 := by
-        linarith [Finset.sum_nonneg (fun j _ => hn j),
+        linarith [Finset.sum_nonneg (s := Finset.univ) (fun j _ => hn j),
           mul_nonneg ha.le (wedge_nonneg (vector (pooled S)) m)]
       have hV := (wedge_zero_iff _ _).mp ((mul_eq_zero.mp htail).resolve_left ha.ne')
       have hsum : (∑ j, denom (S j) * wedgeSq (b j) m) = 0 := by linarith
@@ -377,7 +390,9 @@ private theorem transverse_action_bound (S : ι → Qubit) (hS : ∀ j, (S j).Po
       (denom (pooled S) - totalDenom S) * (m ⬝ᵥ (transverse S *ᵥ m)) := by
   let H := transverse S
   have ht : Hᵀ = H := by
-    simpa [Matrix.conjTranspose] using (transverse_psd S hS).isHermitian.eq
+    ext i j
+    have hh := congrArg (fun C : Covariance => C i j) (transverse_psd S hS).isHermitian.eq
+    simpa only [Matrix.conjTranspose_apply, star_trivial, Matrix.transpose_apply] using hh
   have he : m ⬝ᵥ (H *ᵥ (H *ᵥ m)) = lengthSq (H *ᵥ m) := by
     simpa only [ht, lengthSq] using Matrix.dotProduct_transpose_mulVec H m (H *ᵥ m)
   have hp := (transverse_square_bound S hS).dotProduct_mulVec_nonneg m
@@ -406,8 +421,9 @@ theorem actual_pooling_norm_bounds (S : ι → Qubit) (hS : ∀ j, (S j).PosSemi
       n * Real.sqrt ((denom (pooled S) - totalDenom S) * c)
   have hn : 0 < n := norm_pos_iff.mpr ((WithLp.toLp_eq_zero 2).not.mpr hm)
   have hu : ‖WithLp.toLp 2 u‖ = 1 := by
-    simp [u, WithLp.toLp_smul, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hn),
-      ← show ‖WithLp.toLp 2 m‖ = n from rfl, inv_mul_cancel₀ hn.ne']
+    rw [show u = n⁻¹ • m from rfl, WithLp.toLp_smul, norm_smul, Real.norm_eq_abs,
+      abs_of_pos (inv_pos.mpr hn)]
+    exact inv_mul_cancel₀ hn.ne'
   have hc : c = u ⬝ᵥ (H *ᵥ u) := perpendicularTrace_eq S u hu
   have hcn : 0 ≤ c := by
     rw [hc]
