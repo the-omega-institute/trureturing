@@ -676,7 +676,7 @@ def sourceRegistration : Registration arena.{u} (type_of% @kernelProjection_posS
     have hp : (1 : Matrix n n ℂ).PosSemidef := Matrix.PosSemidef.one
     have hbad : ((-1) : Matrix n n ℂ).PosSemidef := Eq.mp h hp
     have hd := (Complex.nonneg_iff.mp (hbad.diag_nonneg (i := ⟨()⟩))).1
-    simpa using hd
+    exact (by norm_num : ¬ (1 : ℝ) ≤ 0) (by simpa using hd)
 
 set_option linter.style.longLine false in
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
@@ -827,7 +827,7 @@ def sourceRegistration : Registration arena.{u} (type_of% @exists_domination.{u}
     have hneg : (-(1 : Matrix n n ℂ)).PosSemidef := by
       simpa using Matrix.le_iff.mp h1
     have hd := (Complex.nonneg_iff.mp (hneg.diag_nonneg (i := ⟨()⟩))).1
-    simpa using hd
+    exact (by norm_num : ¬ (1 : ℝ) ≤ 0) (by simpa using hd)
 
 set_option linter.style.longLine false in
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
