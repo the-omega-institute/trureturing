@@ -17,3 +17,7 @@ triage: anchor
 Definition 1 on printed page 1 defines the induced embedding and the minimum host order $\eta$. Theorem 6 on printed page 5 gives a neighborhood-local lower bound. Remark 12 on printed page 6 gives a cyclic construction of order $k\max_i a_i$ and asks for the exact order in the unbalanced case. [Definition 1](https://arxiv.org/pdf/2609.01486v2#page=1) · [Theorem 6](https://arxiv.org/pdf/2609.01486v2#page=5) · [Remark 12](https://arxiv.org/pdf/2609.01486v2#page=6)
 
 > Determining η for unbalanced complete multipartite graphs is open; the representation-number analogue was settled in [3].
+
+## Verified locator
+
+Definition 1 gives the induced embedding. Remark 12 states the residue-class bound and poses the exact unbalanced case. [arXiv version 2](https://arxiv.org/abs/2609.01486v2) · [DOI 10.48550/arXiv.2609.01486](https://doi.org/10.48550/arXiv.2609.01486)

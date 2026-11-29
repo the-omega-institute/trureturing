@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2609.01486
 url: https://arxiv.org/abs/2609.01486v2
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Graph/CayleyGraphs/MultipartiteAbelianCayley.result
+  - D5/S3/Combinatorics/Graph/Products/CayleyIndependence.cayley_adj_iff
 ---
 
 # Fokam Souop–Bitjoka complete multipartite Cayley hosts

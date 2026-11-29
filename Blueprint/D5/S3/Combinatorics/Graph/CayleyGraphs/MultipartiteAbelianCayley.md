@@ -24,10 +24,6 @@ $$\forall k \in \mathbb{N},\; \forall a \in (\operatorname{Fin}\left(k\right) \t
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/MultipartiteAbelianCayley.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/fokam-souop-bitjoka-2026-multipartite-abelian-cayley` (proved) by `D5/S3/Combinatorics/Graph/CayleyGraphs/MultipartiteAbelianCayley.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"fokam-souop-bitjoka-2026-multipartite-abelian-cayley","declaration_gid":"D5/S3/Combinatorics/Graph/CayleyGraphs/MultipartiteAbelianCayley.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Induced Embeddings of Graphs into Abelian Cayley Graphs*. DOI: [10.48550/arXiv.2609.01486](https://doi.org/10.48550/arXiv.2609.01486). URL: <https://arxiv.org/abs/2609.01486v2>.

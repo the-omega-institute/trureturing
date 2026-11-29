@@ -34,10 +34,7 @@ internal sealed class MultipartiteAbelianCayleyDocument : IScribeDocumentDefinit
                         + "The connection set is the complement of the kernel of reduction modulo k. Adjacency is therefore equivalent to having different part indices.")),
                     Paragraph(Text("For one part the connection set is empty. For equal-size parts every residue is used. "
                         + "The three parts of sizes 1, 1 and 5 require order 15."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("fokam-souop-bitjoka-2026-multipartite-abelian-cayley"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 
     private static Formula Nat() => Seq(Mathbb, Grp(F.Id("N")));
 
