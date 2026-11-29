@@ -8,19 +8,9 @@ For a real kernel K on two copies of a finite set X, the reflection pairing of f
 
 For every real weight w on X, the pairing of f with itself for K(x,y) = w(x)w(y) equals the squared norm of Σₓ w(x) f(x), regarded as a complex number.
 
-**Theorem 1.1 (Powers of the interaction).**
+For finitely many complex features Aᵢ and real coefficients cᵢ ≥ 0, put V(x,y) = Σᵢ cᵢ Re(Aᵢ(x) overline(Aᵢ(y))). The real coordinates B of the feature vector are the real and imaginary parts of Aᵢ scaled by √cᵢ, so V(x,y) is their dot product. For each natural n, expanding V(x,y)ⁿ gives one product ∏ₖ Bₚ₍ₖ₎(x) Bₚ₍ₖ₎(y) for each length-n word p in the coordinate indices. Summing each term over x and y in the diagonal pairing gives the squared modulus |Σₓ w(x) f(x) ∏ₖ Bₚ₍ₖ₎(x)|². Thus the pairing for w(x)w(y)V(x,y)ⁿ is the sum of these squared moduli. Its real part is nonnegative and its imaginary part is zero for every real w and complex f. At n = 0 the empty word gives the unperturbed product pairing, including when the feature set is empty.
 
-Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.factorized_interaction_pow_eq_sum_sq`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.factorized_interaction_pow_eq_sum_sq` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For finitely many complex features Aᵢ and real coefficients cᵢ ≥ 0, put V(x,y) = Σᵢ cᵢ Re(Aᵢ(x) overline(Aᵢ(y))). The real coordinates B of the feature vector are the real and imaginary parts of Aᵢ scaled by √cᵢ. For each natural n, the diagonal pairing for w(x)w(y)V(x,y)ⁿ equals the sum over all length-n words p in these coordinates of |Σₓ w(x) f(x) ∏ₖ Bₚ₍ₖ₎(x)|². This implies the real and nonnegative power pairing for every w and f. At n = 0 the empty word gives the unperturbed product pairing, including when the feature set is empty.
-
-**Theorem 1.2 (Exponential reflection positivity).**
+**Theorem 1.1 (Exponential reflection positivity).**
 
 Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.exponential_boltzmann_reflection_positivity`
 
@@ -34,7 +24,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.expon
 
 For every real half action S and β ≥ 0, the diagonal pairing with weight w(x)w(y) exp(β(S(x) + S(y) + V(x,y))) is real and nonnegative. Apply Omega.LatticeGauge.expGram_diagonal with counting measure on the finite discrete space X, real features B, and observable x ↦ w(x) exp(β S(x)) f(x). The product counting integral is exactly the double sum, with no volume factors.
 
-**Theorem 1.3 (The exact coupling range).**
+**Theorem 1.2 (The exact coupling range).**
 
 Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.exponential_boltzmann_rp_iff`
 
@@ -50,7 +40,7 @@ The Wilson lattice has two open time halves of length T. Each time slice is the 
 
 Local transformations conjugate each plaquette holonomy at its starting site. Cyclicity preserves the trace, and summing the individual real traces preserves the Wilson action on spatial, internal time-space and crossing plaquettes. Orient each crossing link from the negative to the positive half. The gauge that is one on the negative half and U₀(x) above x on the positive half sends U₀(x) to one and applies a bijection to the half configurations.
 
-**Theorem 1.4 (Counting in temporal gauge).**
+**Theorem 1.3 (Counting in temporal gauge).**
 
 Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.temporal_gauge_fixing`
 
@@ -66,7 +56,7 @@ Let Aₐ be the permutation of half configurations induced by extending a cut fi
 
 When crossing links are one, the crossing plaquette holonomy is U₊ U₋⁻¹ for the paired spatial links at the cut. Its real trace is the sum over row and column indices of Re(rep(U₊)ₐᵦ overline(rep(U₋)ₐᵦ)).
 
-**Theorem 1.5 (Reflection positivity of the four-dimensional Wilson action).**
+**Theorem 1.4 (Reflection positivity of the four-dimensional Wilson action).**
 
 Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_reflection_positivity`
 
@@ -80,7 +70,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.latti
 
 For a finite gauge group, a unitary representation on a finite complex coordinate space, β ≥ 0, and every positive-half observable F, the normalized reflection pairing of F with itself is real and nonnegative. Use the fixed-cut kernel on the cut average of F, with crossing plaquette contributions as its features and constant real product weights √(C/Z). The same statement applies to gauge-invariant observables.
 
-**Theorem 1.6 (Cauchy–Schwarz for the normalized pairing).**
+**Theorem 1.5 (Cauchy–Schwarz for the normalized pairing).**
 
 Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_cauchy_schwarz`
 
@@ -96,7 +86,6 @@ For β ≥ 0 and any positive-half observables F and H, the squared norm of thei
 
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.exponential_boltzmann_reflection_positivity`
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.exponential_boltzmann_rp_iff`
-- Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.factorized_interaction_pow_eq_sum_sq`
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_cauchy_schwarz`
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_reflection_positivity`
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.temporal_gauge_fixing`

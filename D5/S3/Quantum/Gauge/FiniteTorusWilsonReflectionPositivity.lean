@@ -38,18 +38,6 @@ variable {X ι : Type*} [Fintype X] [Fintype ι]
 def reflectionPairing (K : X → X → ℝ) (f g : X → ℂ) : ℂ :=
   ∑ x, ∑ y, (K x y : ℂ) * (star (f y) * g x)
 
-/-- The unperturbed pairing is a single squared norm. -/
-private theorem product_reflection_positivity (w : X → ℝ) (f : X → ℂ) :
-    reflectionPairing (fun x y => w x * w y) f f =
-      (↑(‖∑ x, (w x : ℂ) * f x‖ ^ 2) : ℂ) := by
-  rw [Complex.sq_norm, ← Complex.mul_conj]
-  simp only [map_sum, map_mul, Complex.conj_ofReal, reflectionPairing, Complex.ofReal_mul,
-    Finset.sum_mul, Finset.mul_sum]
-  conv_rhs => rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-  rw [Complex.star_def]
-  ring
-
 /-- The real part of a Hermitian finite feature kernel. -/
 def interaction (A : ι → X → ℂ) (c : ι → ℝ) (x y : X) : ℝ :=
   ∑ i, c i * (A i x * star (A i y)).re
@@ -76,36 +64,6 @@ private theorem interaction_symm (A : ι → X → ℂ) (c : ι → ℝ) (hc : �
     (x y : X) : interaction A c x y = interaction A c y x := by
   rw [interaction_gram A c hc x y, interaction_gram A c hc y x]
   exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
-
-private theorem pairing_gram {J : Type*} [Fintype J] (B : J → X → ℝ)
-    (w : X → ℝ) (f : X → ℂ) :
-    reflectionPairing (fun x y => w x * w y * ∑ j, B j x * B j y) f f =
-      ∑ j, (↑(‖∑ x, ((w x * B j x : ℝ) : ℂ) * f x‖ ^ 2) : ℂ) := by
-  let term (x y : X) (j : J) :=
-    (((w x * B j x) * (w y * B j y) : ℝ) : ℂ) * (star (f y) * f x)
-  calc
-    _ = ∑ x, ∑ y, ∑ j, term x y j := by
-      unfold reflectionPairing
-      refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-      simp only [term, Complex.ofReal_mul, Complex.ofReal_sum, Finset.mul_sum, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun _ _ => by ring
-    _ = ∑ j, ∑ x, ∑ y, term x y j := by
-      have h (x : X) : (∑ y, ∑ j, term x y j) = ∑ j, ∑ y, term x y j := Finset.sum_comm
-      simp_rw [h]
-      exact Finset.sum_comm
-    _ = _ := by simp_rw [← product_reflection_positivity, reflectionPairing, term]
-
-/-- The weighted diagonal pairing of each power is a sum of squares of feature moments. -/
-theorem factorized_interaction_pow_eq_sum_sq (w : X → ℝ) (A : ι → X → ℂ) (c : ι → ℝ)
-    (hc : ∀ i, 0 ≤ c i) (n : ℕ) (f : X → ℂ) :
-    reflectionPairing (fun x y => w x * w y * interaction A c x y ^ n) f f =
-      ∑ p : Fin n → ι × Bool,
-        (↑(‖∑ x, ((w x * ∏ i, realFeature A c (p i) x : ℝ) : ℂ) * f x‖ ^ 2) : ℂ) := by
-  have h x y : interaction A c x y ^ n =
-      ∑ p : Fin n → ι × Bool, (∏ i, realFeature A c (p i) x) * (∏ i, realFeature A c (p i) y) := by
-    rw [interaction_gram A c hc, Fintype.sum_pow]
-    simp_rw [Finset.prod_mul_distrib]
-  simp_rw [h, pairing_gram]
 
 /-- The Wilson-type Boltzmann factor built from two copies of the half action. -/
 def boltzmann (S : X → ℝ) (A : ι → X → ℂ) (c : ι → ℝ) (β : ℝ) (x y : X) : ℝ :=

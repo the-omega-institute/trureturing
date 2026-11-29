@@ -18,14 +18,18 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
             Paragraph(Text(
                 "For every real weight w on X, the pairing of f with itself for K(x,y) = w(x)w(y) equals "
                 + "the squared norm of Σₓ w(x) f(x), regarded as a complex number.")),
-            Node("power-reflection-positivity", "factorized_interaction_pow_eq_sum_sq", "Powers of the interaction",
+            Paragraph(Text(
                 "For finitely many complex features Aᵢ and real coefficients cᵢ ≥ 0, put "
                 + "V(x,y) = Σᵢ cᵢ Re(Aᵢ(x) overline(Aᵢ(y))). The real coordinates B of the feature "
-                + "vector are the real and imaginary parts of Aᵢ scaled by √cᵢ. For each natural n, "
-                + "the diagonal pairing for w(x)w(y)V(x,y)ⁿ equals the sum over all length-n words p "
-                + "in these coordinates of |Σₓ w(x) f(x) ∏ₖ Bₚ₍ₖ₎(x)|². This implies the real and "
-                + "nonnegative power pairing for every w and f. At n = 0 the empty word gives the "
-                + "unperturbed product pairing, including when the feature set is empty."),
+                + "vector are the real and imaginary parts of Aᵢ scaled by √cᵢ, so V(x,y) is "
+                + "their dot product. For each natural n, expanding V(x,y)ⁿ gives one product "
+                + "∏ₖ Bₚ₍ₖ₎(x) Bₚ₍ₖ₎(y) for each length-n word p in the coordinate indices. "
+                + "Summing each term over x and y in the diagonal pairing gives the squared "
+                + "modulus |Σₓ w(x) f(x) ∏ₖ Bₚ₍ₖ₎(x)|². Thus the pairing for "
+                + "w(x)w(y)V(x,y)ⁿ is the sum of these squared moduli. Its real part is "
+                + "nonnegative and its imaginary part is zero for every real w and complex f. "
+                + "At n = 0 the empty word gives the unperturbed product pairing, including "
+                + "when the feature set is empty.")),
             Node("exponential-reflection-positivity", "exponential_boltzmann_reflection_positivity",
                 "Exponential reflection positivity",
                 "For every real half action S and β ≥ 0, the diagonal pairing with weight "
