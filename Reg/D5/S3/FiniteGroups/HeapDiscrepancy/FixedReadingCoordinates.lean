@@ -76,8 +76,8 @@ private abbrev arena : Arena where
     (move : X → A → X) (f : X → A)
     (_ : ∀ x a b, move (move x a) b = move x (G.add a b))
     (_ : ∀ x a, f (move x a) = G.add (f x) a) (x z : X) (a : A),
-    (move z G.zero = z ∧ f z = G.zero ∧ move z a = move x G.zero) ↔
-      (z = R.readout () ⟨A, X, G, move, f⟩ x ∧ a = f x)
+    Omega.Iff (Omega.And (move z G.zero = z) (Omega.And (f z = G.zero) (move z a = move x G.zero)))
+      (Omega.And (z = R.readout () ⟨A, X, G, move, f⟩ x) (a = f x))
 
 private theorem fails : ¬ arena.{u, v}.Law unchanged := by
   intro h
