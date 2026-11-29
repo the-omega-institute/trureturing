@@ -2,7 +2,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D
 import Reg.Support.SingleDependentReadout
 
-/-! Source-bound audits of rectangular and inclusion-minimal filling cardinalities. -/
+/-! Source-bound audits of rectangular area and finite-matrix filling cardinalities. -/
 
 namespace Reg.D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D
 
@@ -38,20 +38,6 @@ private def unitRectangle : Rectangle unitBox where
 private theorem unitRectangle_card :
     (plaquetteSupport unitRectangle.filling).card = 1 :=
   (rectangle_filling_minimum_area unitRectangle).2.1
-
-private theorem rectangle_minimal {d : ℕ} {w : Fin d → ℕ} (r : Rectangle w) :
-    r.filling ∈ minimalFillings (incidence w) r.perimeter := by
-  obtain ⟨boundary, card, lower⟩ := rectangle_filling_minimum_area r
-  simp only [minimalFillings, Finset.mem_filter]
-  refine ⟨?_, ?_⟩
-  · simpa only [fillings, Finset.mem_filter, Finset.mem_univ, true_and] using boundary
-  intro T hT hsub
-  have hboundary : (incidence w)ᵀ *ᵥ T = r.perimeter := by
-    simpa only [fillings, Finset.mem_filter, Finset.mem_univ, true_and] using hT
-  have hcard : (plaquetteSupport r.filling).card ≤ (plaquetteSupport T).card := by
-    rw [card]
-    exact lower T hboundary
-  exact (Finset.eq_of_subset_of_card_le hsub hcard).ge
 
 -- Use the same ZMod ring instance as the area statement.
 attribute [-instance] ZMod.instField in
@@ -124,68 +110,88 @@ def areaRegistration :
   familyRecord := none
   options := #[] }
 
-private def minimalReadout : Realization signature :=
-  realize signature (fun _ _ S => (plaquetteSupport S).card) (fun e => nomatch e)
+universe u v
+
+private abbrev minimalSignature : Signature where
+  Params := Σ P : Type u, Fintype P
+  State p := p.1 → ZMod 2
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℕ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def minimalReadout : Realization minimalSignature.{u} :=
+  realize minimalSignature (fun _ p S => (@plaquetteSupport p.1 p.2 S).card) (fun e => nomatch e)
 
 private abbrev minimalArena : Arena where
-  signature := signature
-  Law R := ∀ {d : ℕ} {w : Fin d → ℕ} (r : Rectangle w),
-    (∀ S ∈ minimalFillings (incidence w) r.perimeter,
-      r.width * r.height ≤ R.readout () ⟨d, w⟩ S) ∧
-      (∀ {β : ℝ}, 0 ≤ β →
-        0 ≤ wilsonExpectation (incidence w) β r.perimeter ∧
-          wilsonExpectation (incidence w) β r.perimeter ≤
-            disjointFillingSum (incidence w) (Real.tanh β) r.perimeter /
-              surfaceSum (incidence w) (Real.tanh β) 0 ∧
-          disjointFillingSum (incidence w) (Real.tanh β) r.perimeter /
-              surfaceSum (incidence w) (Real.tanh β) 0 ≤
-            ∑ S ∈ minimalFillings (incidence w) r.perimeter,
-              Real.tanh β ^ (plaquetteSupport S).card)
+  signature := minimalSignature.{u}
+  Law R := ∀ {P : Type u} {E : Type v} [fp : Fintype P] [Fintype E] [DecidableEq P] [DecidableEq E]
+    (M : Matrix P E (ZMod 2)) (c : E → ZMod 2) {β : ℝ}, 0 ≤ β →
+    0 ≤ wilsonExpectation M β c ∧
+      wilsonExpectation M β c ≤
+        disjointFillingSum M (Real.tanh β) c / surfaceSum M (Real.tanh β) 0 ∧
+      disjointFillingSum M (Real.tanh β) c / surfaceSum M (Real.tanh β) 0 ≤
+        ∑ S ∈ minimalFillings M c, Real.tanh β ^ (R.readout () ⟨P, fp⟩ S)
 
-private theorem rejectedAtPositiveArea {d : ℕ} {w : Fin d → ℕ} (r : Rectangle w)
-    (harea : 0 < r.width * r.height) (h : minimalArena.Law zeroReadout) : False := by
-  have hcard := (h r).1 r.filling (rectangle_minimal r)
-  change r.width * r.height ≤ 0 at hcard
-  exact (Nat.not_le_of_gt harea) hcard
+private def oneReadout : Realization minimalSignature.{u} :=
+  realize minimalSignature (fun _ _ _ => 1) (fun e => nomatch e)
 
-private theorem minimalRejected : ¬ minimalArena.Law zeroReadout :=
-  rejectedAtPositiveArea unitRectangle (by decide)
+private theorem minimalRejected : ¬ minimalArena.{u, v}.Law oneReadout := by
+  intro h
+  let M : Matrix PUnit.{u + 1} PUnit.{v + 1} (ZMod 2) := 0
+  have hw : wilsonExpectation M 0 0 = 1 := by
+    unfold wilsonExpectation
+    simp [D5.S3.StatisticalMechanics.ZTwoHighTemperatureExpansion.sgn]
+  have upper := (h M 0 (le_refl (0 : ℝ))).2.2
+  change _ ≤ ∑ _ ∈ minimalFillings M 0, Real.tanh 0 ^ 1 at upper
+  simp at upper
+  have lower := (strong_coupling_minimal_surface_expansion_bound M 0
+    (le_refl (0 : ℝ))).2.1
+  rw [hw, Real.tanh_zero] at lower
+  exact not_le_of_gt (zero_lt_one : (0 : ℝ) < 1) (lower.trans upper)
 
-private theorem minimalDependence : ObservationalDependence signature minimalReadout := by
+private theorem minimalDependence :
+    ObservationalDependence minimalSignature.{u} minimalReadout := by
   rintro ⟨⟩
-  refine ⟨⟨4, unitBox⟩, 0, unitRectangle.filling, ?_⟩
-  change (plaquetteSupport (0 : Plaquette unitBox → ZMod 2)).card ≠
-    (plaquetteSupport unitRectangle.filling).card
-  rw [unitRectangle_card]
+  refine ⟨⟨PUnit.{u + 1}, inferInstance⟩, 0, fun _ => 1, ?_⟩
+  change (plaquetteSupport (0 : PUnit.{u + 1} → ZMod 2)).card ≠
+    (plaquetteSupport (fun _ : PUnit.{u + 1} => (1 : ZMod 2))).card
   simp [plaquetteSupport]
 
-def minimalSource : Registration minimalArena
-    (type_of% @strong_coupling_minimal_surface_expansion_bound) where
+def minimalSource : Registration minimalArena.{u, v}
+    (type_of% @strong_coupling_minimal_surface_expansion_bound.{u, v}) where
   actual := minimalReadout
   bridge := Iff.rfl
   variation :=
-    ⟨@strong_coupling_minimal_surface_expansion_bound, zeroReadout, minimalRejected⟩
-  sensitivity :=
-    Reg.Support.SingleDependentReadout.sensitivity minimalArena.Law minimalReadout zeroReadout
-      minimalRejected
+    ⟨@strong_coupling_minimal_surface_expansion_bound.{u, v}, oneReadout, minimalRejected⟩
+  sensitivity := by
+    constructor
+    · rintro ⟨⟩
+      exact ⟨oneReadout, fun j h => (h (Subsingleton.elim j ())).elim,
+        (funext fun e => nomatch e), minimalRejected⟩
+    · intro e
+      exact nomatch e
   dependence := minimalDependence
 
 def minimalRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@strong_coupling_minimal_surface_expansion_bound) (Realization signature) Unit Unit := {
+      (@strong_coupling_minimal_surface_expansion_bound.{u, v})
+      (Realization minimalSignature.{u}) Unit Unit := {
   unitName := `Reg.D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D.minimalUnit
   realizationName := `Reg.D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D.minimalSource
   realizationSource := none
   generated := false
-  arena := .source ⟨minimalArena⟩
-  objectArena := .source ⟨minimalArena⟩
+  arena := .source ⟨minimalArena.{u, v}⟩
+  objectArena := .source ⟨minimalArena.{u, v}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source minimalArena ⟨minimalSource⟩
+  realization := .source minimalArena.{u, v} ⟨minimalSource⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some
-    (realize signature (fun _ _ S => (plaquetteSupport S).card) (fun e => nomatch e))
+  readout := some (realize minimalSignature
+    (fun _ p S => (@plaquetteSupport p.1 p.2 S).card) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -193,10 +199,11 @@ def minimalRegistration :
   sourceSelection := some {
     owner := `D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D
     definition := none
-    coordinates := #[0, 1]
+    coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "fn", "arg", "body", "body", "arg"]
-      stateBinder := 3
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "arg", "arg", "arg", "body", "arg"]
+      stateBinder := 10
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -205,4 +212,5 @@ def minimalRegistration :
   options := #[] }
 
 end
+
 end Reg.D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D

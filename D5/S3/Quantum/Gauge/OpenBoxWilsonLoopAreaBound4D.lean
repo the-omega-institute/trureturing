@@ -4,16 +4,17 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Sharp rectangular filling area and the normalized Wilson bound in finite open boxes. -/
+   digest: Sharp rectangular filling area and normalized finite-matrix Wilson bounds. -/
 
 import D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw
 import D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity
 
-/-! # Wilson-loop bounds on finite-dimensional open boxes
+/-! # Rectangular filling area and finite-matrix Wilson bounds
 
 A rectangle's projected filling forces a plaquette over every cell in its
 footprint. Splitting a filling into a minimal subfilling and a closed
-complement gives an upper bound on the normalized Wilson expectation.
+complement bounds the normalized Wilson expectation for any finite binary
+matrix and boundary vector.
 -/
 
 set_option autoImplicit false
@@ -128,49 +129,7 @@ private theorem disjointFillingSum_le_minimal_mul_closed (M : Matrix P E (ZMod 2
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
     (fun _ _ _ => mul_nonneg (pow_nonneg ht _) (pow_nonneg ht _))
 
-omit [DecidableEq E] in
-private theorem minimalFilling_boundary (M : Matrix P E (ZMod 2)) (c : E → ZMod 2)
-    {S : P → ZMod 2} (hS : S ∈ minimalFillings M c) : Mᵀ *ᵥ S = c := by
-  classical
-  have hs : S ∈ fillings M c := (Finset.mem_filter.mp hS).1
-  exact (Finset.mem_filter.mp hs).2
-
 end FiniteSurfaces
-
-/-- Over each footprint cell, the rectangle's filling has precisely one nonzero term. -/
-private theorem projectedCoefficient_rectangle {d : ℕ} {w : Fin d → ℕ} (r : Rectangle w)
-    (q : Fin r.width × Fin r.height) :
-    projectedCoefficient r.i r.j ((r.corner r.i).val + q.1.val)
-      ((r.corner r.j).val + q.2.val) r.filling = 1 := by
-  let selected (p : Plaquette w) : Prop :=
-    p.1.1 = (r.i, r.j) ∧ (p.1.2 r.i).val = (r.corner r.i).val + q.1.val ∧
-      (p.1.2 r.j).val = (r.corner r.j).val + q.2.val
-  let (p : Plaquette w) : Decidable (selected p) := by
-    unfold selected
-    infer_instance
-  have sum_indicator (cells : Fin r.width × Fin r.height ↪ Plaquette w) :
-      (∑ p, if selected p then (if p ∈ Finset.univ.map cells then (1 : ZMod 2) else 0)
-        else 0) = ∑ s, if selected (cells s) then 1 else 0 := by
-    rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.map cells)), Finset.sum_map]
-    · exact Finset.sum_congr rfl fun s _ => by simp
-    · intro p _ hp
-      simp [hp]
-  have sum_unique (cells : Fin r.width × Fin r.height ↪ Plaquette w)
-      (selected_iff : ∀ s, selected (cells s) ↔ s = q) :
-      (∑ s, if selected (cells s) then (1 : ZMod 2) else 0) = 1 := by
-    simp [selected_iff]
-  have projection : (∑ p, if selected p then r.filling p else 0) = 1 := by
-    delta Rectangle.filling
-    rw [sum_indicator]
-    apply sum_unique
-    intro s
-    change ((r.i, r.j) = (r.i, r.j) ∧
-      (r.corner r.i).val + (if r.i = r.i then s.1.val else if r.i = r.j then s.2.val else 0) =
-        (r.corner r.i).val + q.1.val ∧
-      (r.corner r.j).val + (if r.j = r.i then s.1.val else if r.j = r.j then s.2.val else 0) =
-        (r.corner r.j).val + q.2.val) ↔ s = q
-    simp [ne_of_gt r.ordered, Prod.ext_iff, Fin.ext_iff]
-  exact projection
 
 /-- The rectangle filling attains the lower area bound for its prescribed boundary. -/
 theorem rectangle_filling_minimum_area {d : ℕ} {w : Fin d → ℕ} (r : Rectangle w) :
@@ -187,7 +146,7 @@ theorem rectangle_filling_minimum_area {d : ℕ} {w : Fin d → ℕ} (r : Rectan
         (p.1.2 r.j).val = (r.corner r.j).val + q.2.val) ∧ S p ≠ 0 := by
     have sameBoundary := h.trans r.loop_eq_perimeter.symm
     have parity := (projectedCoefficient_eq_of_boundary_eq r.i r.j r.ordered _ _ sameBoundary).trans
-      (projectedCoefficient_rectangle r q)
+      (r.projected_filling q)
     by_contra! empty
     have zero : projectedCoefficient r.i r.j ((r.corner r.i).val + q.1.val)
         ((r.corner r.j).val + q.2.val) S = 0 := by
@@ -209,30 +168,22 @@ theorem rectangle_filling_minimum_area {d : ℕ} {w : Fin d → ℕ} (r : Rectan
     (fun q _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, hn q⟩) inj.injOn
   simpa using bound
 
-/-- At nonnegative coupling the Wilson expectation is bounded by the normalized disjoint pair sum,
-which is bounded by the minimal-filling sum. Each minimal filling satisfies the geometric bound. -/
-theorem strong_coupling_minimal_surface_expansion_bound {d : ℕ} {w : Fin d → ℕ}
-    (r : Rectangle w) :
-    (∀ S ∈ minimalFillings (incidence w) r.perimeter,
-      r.width * r.height ≤ (plaquetteSupport S).card) ∧
-      (∀ {β : ℝ}, 0 ≤ β →
-        0 ≤ wilsonExpectation (incidence w) β r.perimeter ∧
-          wilsonExpectation (incidence w) β r.perimeter ≤
-            disjointFillingSum (incidence w) (Real.tanh β) r.perimeter /
-              surfaceSum (incidence w) (Real.tanh β) 0 ∧
-          disjointFillingSum (incidence w) (Real.tanh β) r.perimeter /
-              surfaceSum (incidence w) (Real.tanh β) 0 ≤
-            ∑ S ∈ minimalFillings (incidence w) r.perimeter, Real.tanh β ^ (plaquetteSupport S).card) := by
-  classical
-  refine ⟨fun S hS => (rectangle_filling_minimum_area r).2.2 S (minimalFilling_boundary _ _ hS),
-    ?_⟩
-  intro β hβ
+/-- At nonnegative coupling the Wilson expectation is nonnegative and bounded by the normalized
+disjoint pair sum, which is bounded by the inclusion-minimal filling sum. -/
+theorem strong_coupling_minimal_surface_expansion_bound
+    {P E : Type*} [Fintype P] [Fintype E] [DecidableEq P] [DecidableEq E]
+    (M : Matrix P E (ZMod 2)) (c : E → ZMod 2) {β : ℝ} (hβ : 0 ≤ β) :
+    0 ≤ wilsonExpectation M β c ∧
+      wilsonExpectation M β c ≤
+        disjointFillingSum M (Real.tanh β) c / surfaceSum M (Real.tanh β) 0 ∧
+      disjointFillingSum M (Real.tanh β) c / surfaceSum M (Real.tanh β) 0 ≤
+        ∑ S ∈ minimalFillings M c, Real.tanh β ^ (plaquetteSupport S).card := by
   have ht := Semigroups.WuQubitSharpTwoRigidity.tanh_nonneg hβ
-  have hden : 0 < surfaceSum (incidence w) (Real.tanh β) 0 :=
-    zero_lt_one.trans_le (one_le_closedSurfaceSum (incidence w) ht)
+  have hden : 0 < surfaceSum M (Real.tanh β) 0 :=
+    zero_lt_one.trans_le (one_le_closedSurfaceSum M ht)
   rw [wilsonExpectation_eq_surfaceRatio]
   exact ⟨div_nonneg (Finset.sum_nonneg fun _ _ => pow_nonneg ht _) hden.le,
-    div_le_div_of_nonneg_right (surfaceSum_le_disjointFillingSum (incidence w) _ ht) hden.le,
-    (div_le_iff₀ hden).mpr (disjointFillingSum_le_minimal_mul_closed (incidence w) _ ht)⟩
+    div_le_div_of_nonneg_right (surfaceSum_le_disjointFillingSum M c ht) hden.le,
+    (div_le_iff₀ hden).mpr (disjointFillingSum_le_minimal_mul_closed M c ht)⟩
 
 end D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D
