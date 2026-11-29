@@ -1,8 +1,12 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import Reg.Support.UniverseSingleReadout
+import Reg.Support.FixedCarrierGramRank.ProductCriterion
 import D5.S3.Geometry.FixedCarrierGramRank.Upper
+import Mathlib.Algebra.Field.ULift
+import Mathlib.Order.Lattice
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-! Readouts for the fixed-carrier rank-five construction and the reflected Gram identity. -/
 
@@ -190,7 +194,9 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hu : ¬ IsOfFinOrder lag := by
     intro horder
     apply Admissible.two_mul_not_integral (r := -11 / 13) (by norm_num [Admissible])
-    have ht := isIntegral_trace_of_isOfFinOrder lag.val (Submonoid.isOfFinOrder_coe.mpr horder)
+    obtain ⟨n, hn, hp⟩ := (Submonoid.isOfFinOrder_coe.mpr horder).exists_pow_eq_one
+    have hi : IsIntegral ℤ lag.val := IsIntegral.of_pow hn (hp ▸ isIntegral_one)
+    have ht := ((isIntegral_iff_trace_norm (A := ℤ) _).mp hi).1
     simpa only [QuadraticAlgebra.trace_def, zero_mul, add_zero, lag, rotation] using ht
   have h := (law lag).mpr hu (a₁ := (3, 0)) (a₂ := 0) rfl
   exact (by decide +kernel : ((3, 0) : Carrier) ≠ 0) h
@@ -244,6 +250,47 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end Faithfulness
+
+namespace ProductCriterion
+
+open Reg.Support.FixedCarrierGramRank
+
+universe g i
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@injective_mul_zpow_iff.{g,i}) (Realization ProductCriterion.signature.{g,i}) Unit Unit where
+  unitName := `Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper.ProductCriterion.unit
+  realizationName := `Reg.Support.FixedCarrierGramRank.ProductCriterion.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨ProductCriterion.arena.{g,i}⟩
+  objectArena := .source ⟨ProductCriterion.arena.{g,i}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source ProductCriterion.arena.{g,i} ⟨ProductCriterion.family.{g,i}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize ProductCriterion.signature.{g,i}
+    ProductCriterion.actual.readout ProductCriterion.actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.FixedCarrierGramRank.Upper
+    definition := none
+    coordinates := #[0, 2, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ProductCriterion
 
 /- Read the quadratic contribution and perturb its square factor. -/
 namespace ReflectedGram
@@ -355,6 +402,118 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 
 end ReflectedGram
+
+namespace ReflectedContrast
+
+open scoped Matrix
+
+universe g r
+
+private abbrev signature : Signature :=
+  Reg.Support.UniverseSingleReadout.signature
+    (Σ G : Type g, Σ _ : AddCommGroup G, Σ R : Type r, G → G → R)
+    (fun p => p.1) (fun p => p.2.2.1)
+
+private def actual : Realization signature.{g,r} :=
+  realize signature (fun _ ⟨_, group, _, K⟩ x =>
+    letI := group
+    K 0 x) (fun e => nomatch e)
+
+private def diagonal : Realization signature.{g,r} :=
+  realize signature (fun _ ⟨_, group, _, K⟩ _ =>
+    letI := group
+    K 0 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature.{g,r}
+  Law A := ∀ {G : Type g} [group : AddCommGroup G] {R : Type r} [Field R]
+      [LinearOrder R] [IsStrictOrderedRing R] {K : G → G → R}
+      (g h : G), (∀ x y, K x y = K y x) →
+      (∀ x y z, K (x + z) (y + z) = K x y) → K 0 0 = 1 →
+      (∀ c : R, 0 ≤ gramQuadratic K ![0, g, h, g - h] ![1, -1, -c, c]) →
+      (K 0 h - K g h) ^ 2 ≤ (1 - K 0 g) *
+        (1 - A.readout () ⟨G, group, R, K⟩ (g - h - h))
+
+private local instance liftedRatOrder : IsStrictOrderedRing (ULift.{r} ℚ) :=
+  Function.Injective.isStrictOrderedRing ULift.down rfl rfl (fun _ _ => rfl)
+    (fun _ _ => rfl) Iff.rfl Iff.rfl
+
+private def calibration (x y : ULift.{g} ℤ) : ULift.{r} ℚ :=
+  if x = y then 1 else 0
+
+private theorem calibration_symm (x y : ULift.{g} ℤ) :
+    calibration.{g,r} x y = calibration y x := by
+  simp [calibration, eq_comm]
+
+private theorem calibration_translate (x y z : ULift.{g} ℤ) :
+    calibration.{g,r} (x + z) (y + z) = calibration x y := by
+  simp [calibration]
+
+private theorem diagonal_fails : ¬ arena.{g,r}.Law diagonal := by
+  intro law
+  have hzero : calibration.{g,r} 0 1 = 0 := by simp [calibration]
+  have hone : calibration.{g,r} 0 0 = 1 := by simp [calibration]
+  have hpos (c : ULift.{r} ℚ) :
+      0 ≤ gramQuadratic calibration.{g,r} ![0, 1, 0, 1 - 0] ![1, -1, -c, c] := by
+    rw [reflected_gram_quadratic calibration_translate]
+    simp only [sub_zero, hone, calibration_symm 1 0, hzero]
+    calc
+      _ = 2 * (c - 1) ^ 2 := by ring
+      _ ≥ 0 := mul_nonneg (by norm_num) (sq_nonneg _)
+  have bad := law (K := calibration.{g,r}) 1 0 calibration_symm calibration_translate hone hpos
+  change (calibration.{g,r} 0 0 - calibration 1 0) ^ 2 ≤
+    (1 - calibration 0 1) * (1 - calibration 0 0) at bad
+  simp only [sub_zero, hone, calibration_symm 1 0, hzero, sub_self, mul_zero] at bad
+  change (1 : ℚ) ^ 2 ≤ 0 at bad
+  norm_num at bad
+
+private theorem dependence : ObservationalDependence signature.{g,r} actual := by
+  intro i
+  refine ⟨⟨ULift.{g} ℤ, inferInstance, ULift.{r} ℚ, calibration.{g,r}⟩, 0, 1, ?_⟩
+  change calibration.{g,r} 0 0 ≠ calibration.{g,r} 0 1
+  simp [calibration]
+
+def family : Registration arena.{g,r} (type_of% @reflected_contrast_bound.{g,r}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@reflected_contrast_bound.{g,r}, diagonal, diagonal_fails⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ diagonal_fails
+  dependence := dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@reflected_contrast_bound.{g,r}) (Realization signature.{g,r}) Unit Unit where
+  unitName := `Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper.ReflectedContrast.unit
+  realizationName := `Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper.ReflectedContrast.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{g,r}⟩
+  objectArena := .source ⟨arena.{g,r}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{g,r} ⟨family.{g,r}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature.{g,r} actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.FixedCarrierGramRank.Upper
+    definition := none
+    coordinates := #[0, 2, 6]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "arg", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ReflectedContrast
 
 end
 end Reg.D5.S3.Geometry.FixedCarrierGramRank.Upper

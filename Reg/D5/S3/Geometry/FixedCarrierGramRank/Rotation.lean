@@ -200,41 +200,39 @@ namespace Trace
 
 open _root_.Reg.Support.FixedCarrierGramRank
 
-universe u
-
-private abbrev signature : Signature.{u + 1, u, 0, u, 0} :=
+private abbrev signature.{u} : Signature.{u + 1, u, 0, u, 0} :=
   RotationTrace.signature.{u}
 
 -- The source registration identifies this arena by its local constructor.
-private abbrev isIntegral_trace_of_isOfFinOrderArena : Arena.{u + 1, u, 0, u, 0} where
+private abbrev isIntegral_iff_trace_normArena.{v, u} : Arena.{u + 1, u, 0, u, 0} where
   signature := signature.{u}
-  Law := RotationTrace.arena.{u}.Law
+  Law := RotationTrace.arena.{v, u}.Law
 
-def isIntegral_trace_of_isOfFinOrderFamily :
-    Registration isIntegral_trace_of_isOfFinOrderArena.{u}
-      (type_of% @isIntegral_trace_of_isOfFinOrder.{u}) where
+def isIntegral_iff_trace_normFamily.{v, u} :
+    Registration isIntegral_iff_trace_normArena.{v, u}
+      (type_of% @isIntegral_iff_trace_norm.{v, u}) where
   actual := realize signature.{u}
     (fun _ p z => @QuadraticAlgebra.trace p.1 p.2.2.1 p.2.2.2 p.2.1 z) (fun e => nomatch e)
   bridge := Iff.rfl
-  variation := RotationTrace.variation.{u}
-  sensitivity := RotationTrace.sensitivity.{u}
+  variation := RotationTrace.variation.{v, u}
+  sensitivity := RotationTrace.sensitivity.{v, u}
   dependence := RotationTrace.dependence.{u}
 
-def isIntegral_trace_of_isOfFinOrderAudit :
+def isIntegral_iff_trace_normAudit.{v, u} :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-        (@isIntegral_trace_of_isOfFinOrder.{u}) (Realization signature.{u}) Unit Unit where
+        (@isIntegral_iff_trace_norm.{v, u}) (Realization signature.{u}) Unit Unit where
   unitName :=
-    `Reg.D5.S3.Geometry.FixedCarrierGramRank.Rotation.Trace.isIntegral_trace_of_isOfFinOrderUnit
+    `Reg.D5.S3.Geometry.FixedCarrierGramRank.Rotation.Trace.isIntegral_iff_trace_normUnit
   realizationName :=
-    `Reg.D5.S3.Geometry.FixedCarrierGramRank.Rotation.Trace.isIntegral_trace_of_isOfFinOrderFamily
+    `Reg.D5.S3.Geometry.FixedCarrierGramRank.Rotation.Trace.isIntegral_iff_trace_normFamily
   realizationSource := none
   generated := false
-  arena := .source ⟨isIntegral_trace_of_isOfFinOrderArena.{u}⟩
-  objectArena := .source ⟨isIntegral_trace_of_isOfFinOrderArena.{u}⟩
+  arena := .source ⟨isIntegral_iff_trace_normArena.{v, u}⟩
+  objectArena := .source ⟨isIntegral_iff_trace_normArena.{v, u}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source isIntegral_trace_of_isOfFinOrderArena.{u}
-    ⟨isIntegral_trace_of_isOfFinOrderFamily.{u}⟩
+  realization := .source isIntegral_iff_trace_normArena.{v, u}
+    ⟨isIntegral_iff_trace_normFamily.{v, u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature.{u}
@@ -246,10 +244,11 @@ def isIntegral_trace_of_isOfFinOrderAudit :
   sourceSelection := some {
     owner := `D5.S3.Geometry.FixedCarrierGramRank.Rotation
     definition := none
-    coordinates := #[0, 2, 3]
+    coordinates := #[2, 5, 6]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 4
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "fn", "arg", "arg"]
+      stateBinder := 7
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

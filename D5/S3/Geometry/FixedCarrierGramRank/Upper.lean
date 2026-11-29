@@ -13,6 +13,7 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import D5.S3.Geometry.FixedCarrierGramRank.Rotation
+import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Algebra.Order.Star.Real
@@ -91,6 +92,28 @@ theorem reflected_gram_quadratic {G : Type*} [AddCommGroup G] {R : Type*} [CommR
   simp only [gramQuadratic, Fin.sum_univ_succ, Fin.sum_univ_zero, Matrix.cons_val_zero,
     Matrix.cons_val_succ, add_zero, diag, h₁, h₂, h₃, h₄, h₅, h₆]
   ring
+
+/-- A normalized symmetric kernel satisfies the reflected contrast bound whenever its reflected
+Gram form is nonnegative for every scalar coefficient on this four-point sample. -/
+theorem reflected_contrast_bound {G : Type*} [AddCommGroup G]
+    {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] {K : G → G → R}
+    (g h : G) (hsymm : ∀ x y, K x y = K y x)
+    (htrans : ∀ x y z, K (x + z) (y + z) = K x y) (hnorm : K 0 0 = 1)
+    (hpos : ∀ c : R, 0 ≤ gramQuadratic K ![0, g, h, g - h] ![1, -1, -c, c]) :
+    (K 0 h - K g h) ^ 2 ≤ (1 - K 0 g) * (1 - K 0 (g - h - h)) := by
+  let t := K 0 g
+  let d := K 0 h - K g h
+  let s := K 0 (g - h - h)
+  have hpoly (c : R) : 0 ≤ (1 - s) * (c * c) + (-2 * d) * c + (1 - t) := by
+    have hc := hpos c
+    rw [reflected_gram_quadratic htrans, hnorm, hsymm g 0, hsymm h 0, hsymm h g,
+      hsymm (g - h - h) 0] at hc
+    change 0 ≤ 2 * 1 - (t + t) - 2 * c * (d + d) + c ^ 2 * (2 * 1 - (s + s)) at hc
+    linarith only [hc]
+  have hdisc := discrim_le_zero hpoly
+  change d ^ 2 ≤ (1 - t) * (1 - s)
+  unfold discrim at hdisc
+  linarith only [hdisc]
 
 
 private def tensorKernel (r : ℚ) (x y : Carrier) : ℚ :=
@@ -313,41 +336,67 @@ private theorem unit_eq_one_of_re (u : unitary Eisenstein) (h : u.val.re = 1) : 
 private theorem phase_infinite_order {a b : ℚ} (h : a ^ 2 + 3 * b ^ 2 = 1)
     (ha : Admissible a) : ¬ IsOfFinOrder (phase a b h) :=
   fun horder => ha.two_mul_not_integral (by
-    have ht := isIntegral_trace_of_isOfFinOrder (phase a b h).val
-      (Submonoid.isOfFinOrder_coe.mpr horder)
+    obtain ⟨n, hn, hp⟩ := (Submonoid.isOfFinOrder_coe.mpr horder).exists_pow_eq_one
+    have hi : IsIntegral ℤ (phase a b h).val := IsIntegral.of_pow hn (hp ▸ isIntegral_one)
+    have ht := ((isIntegral_iff_trace_norm (A := ℤ) _).mp hi).1
     simpa only [QuadraticAlgebra.trace_def, zero_mul, add_zero, phase, rotation] using ht)
 
-private theorem character_eq_zero_of_eq_one {u : unitary (Plane 3)} (hu : ¬ IsOfFinOrder u)
-    {x : Carrier} (hx : character u x = 1) : x = 0 := by
-  have hcyc : ∀ k : ZMod 6, (cyclic k ^ (6 : ℕ)).val = 1 := by decide +kernel
-  have hpow := congrArg (fun z : unitary Eisenstein => z ^ (6 : ℕ)) hx
-  simp only [character, mul_pow, one_pow] at hpow
-  have hc : cyclic x.1 ^ (6 : ℕ) = 1 := Subtype.ext (hcyc x.1)
-  rw [hc, one_mul, ← zpow_natCast, ← zpow_mul] at hpow
-  have hn : x.2 = 0 := by
-    by_contra hne
-    exact hu (isOfFinOrder_iff_zpow_eq_one.mpr ⟨x.2 * 6, by omega, hpow⟩)
-  have hone : ∀ k : ZMod 6, (cyclic k).val = 1 → k = 0 := by decide +kernel
-  have hk : cyclic x.1 = 1 := by simpa [character, hn] using hx
-  exact Prod.ext (hone _ (congrArg Subtype.val hk)) hn
+/-- The integer-power translates are injective exactly when the lag has infinite order
+and distinct basepoints lie in distinct left cosets of its cyclic subgroup. -/
+theorem injective_mul_zpow_iff {G : Type*} [Group G] {ι : Type*} [Nonempty ι]
+    (f : ι → G) (u : G) :
+    Function.Injective (fun p : ι × ℤ => f p.1 * u ^ p.2) ↔
+      ¬ IsOfFinOrder u ∧ ∀ ⦃i j : ι⦄, i ≠ j → (f i)⁻¹ * f j ∉ Subgroup.zpowers u := by
+  constructor
+  · intro hinj
+    refine ⟨injective_zpow_iff_not_isOfFinOrder.mp ?_, ?_⟩
+    · obtain ⟨i⟩ := ‹Nonempty ι›
+      intro n m h
+      exact congrArg Prod.snd (hinj (a₁ := (i, n)) (a₂ := (i, m)) (congrArg (f i * ·) h))
+    · intro i j hij hmem
+      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hmem
+      have h : f i * u ^ n = f j * u ^ (0 : ℤ) := by simp [hn]
+      exact hij (congrArg Prod.fst (hinj (a₁ := (i, n)) (a₂ := (j, 0)) h))
+  · rintro ⟨hu, hcoset⟩ ⟨i, n⟩ ⟨j, m⟩ h
+    change f i * u ^ n = f j * u ^ m at h
+    have hij : i = j := by
+      by_contra hne
+      apply hcoset hne
+      refine Subgroup.mem_zpowers_iff.mpr ⟨n - m, ?_⟩
+      calc
+        u ^ (n - m) = (f i)⁻¹ * ((f i * u ^ n) * (u ^ m)⁻¹) := by
+          simp [zpow_sub, ← mul_assoc]
+        _ = (f i)⁻¹ * f j := by rw [h, mul_inv_cancel_right]
+    subst j
+    exact Prod.ext rfl (injective_zpow_iff_not_isOfFinOrder.mpr hu (mul_left_cancel h))
 
-private theorem character_zero (u : unitary (Plane 3)) : character u 0 = 1 := by
-  have h : cyclic 0 = 1 := by decide +kernel
-  simp [character, h]
+private theorem injective_mul_zpow_iff_of_torsion_differences
+    {G : Type*} [Group G] {ι : Type*} [Nonempty ι] {f : ι → G}
+    (hf : Function.Injective f) (ht : ∀ i j, IsOfFinOrder ((f i)⁻¹ * f j)) (u : G) :
+    Function.Injective (fun p : ι × ℤ => f p.1 * u ^ p.2) ↔ ¬ IsOfFinOrder u := by
+  rw [injective_mul_zpow_iff]
+  refine ⟨And.left, fun hu => ⟨hu, ?_⟩⟩
+  intro i j hij hmem
+  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hmem
+  obtain ⟨m, hm, hpow⟩ := isOfFinOrder_iff_zpow_eq_one.mp (ht i j)
+  have hperiod : u ^ (n * m) = u ^ (0 : ℤ) := by rw [zpow_mul, hn, hpow, zpow_zero]
+  have hn0 := (mul_eq_zero.mp (injective_zpow_iff_not_isOfFinOrder.mpr hu hperiod)).resolve_right hm
+  exact hij (hf (inv_mul_eq_one.mp (by simpa [hn0] using hn.symm)))
 
 /-- The carrier character is injective exactly when the lag generator has infinite order. -/
 theorem character_faithful (u : unitary (Plane 3)) :
     Function.Injective (character u) ↔ ¬ IsOfFinOrder u := by
-  constructor
-  · intro hinj hfinite
-    obtain ⟨n, hn, hpow⟩ := isOfFinOrder_iff_zpow_eq_one.mp hfinite
-    have hcyc : cyclic 0 = 1 := by decide +kernel
-    have hker : character u (0, n) = 1 := by simp [character, hcyc, hpow]
-    exact hn (congrArg Prod.snd (hinj (hker.trans (character_zero u).symm)))
-  · intro hu x y he
-    apply sub_eq_zero.mp
-    apply character_eq_zero_of_eq_one hu
-    rw [character_sub, he, div_self']
+  have hc : ∀ k : ZMod 6, (cyclic k ^ (6 : ℕ)).val = 1 := by decide +kernel
+  have hroot (k : ZMod 6) : cyclic k ^ (6 : ℕ) = 1 := Subtype.ext (hc k)
+  have hdistinct : Function.Injective cyclic := by
+    intro k l h
+    have hzero : cyclic (k - l) = 1 := by
+      apply mul_right_cancel (b := cyclic l)
+      rw [← cyclic_add, sub_add_cancel, one_mul, h]
+    have hre : cyclicRe (k - l) = 1 := congrArg (fun z : unitary Eisenstein => z.val.re) hzero
+    exact sub_eq_zero.mp ((cyclic_re_one _).mp hre)
+  refine injective_mul_zpow_iff_of_torsion_differences hdistinct (fun k l => ?_) u
+  exact isOfFinOrder_iff_pow_eq_one.mpr ⟨6, by decide, by simp [mul_pow, inv_pow, hroot]⟩
 
 private def cyclicSign (k : ZMod 6) : ℚ := (-1) ^ k.val
 
@@ -525,7 +574,10 @@ private theorem weightedKernel_isGramKernelWithZero (u : unitary Eisenstein) (hu
       linarith only [h, hs, mul_lt_mul_of_pos_left hlt hw,
         mul_le_mul_of_nonneg_left (sign_bounds false (x - y)).2 hp,
         mul_le_mul_of_nonneg_left (sign_bounds true (x - y)).2 hm]
-    exact sub_eq_zero.mp (character_eq_zero_of_eq_one hu (unit_eq_one_of_re _ hr))
+    apply (character_faithful u).mpr hu
+    have hχ := unit_eq_one_of_re _ hr
+    rw [character_sub, div_eq_one] at hχ
+    exact hχ
   attained_zero := ⟨0, (3, 0), zero_overlap w p m hs⟩
   psd _ v := (weightedKernel_gram_five u hw.le hp hm v).1
   rank _ v := (weightedKernel_gram_five u hw.le hp hm v).2
@@ -719,28 +771,25 @@ private theorem strict_rank_five {t d : ℚ} (ht : 0 < t) (hd : t + d ^ 2 < 1) :
 private theorem contrast_admissible {G : Type*} [AddCommGroup G] {K : G → G → ℚ}
     (g h : G) (hsymm : ∀ x y, K x y = K y x)
     (htrans : ∀ x y z, K (x + z) (y + z) = K x y)
-    (hnorm : ∀ x, K x x = 1) (hg : 0 ≤ K 0 g) (hreflect : 0 ≤ K 0 (g - h - h))
+    (hnorm : K 0 0 = 1) (hg : 0 ≤ K 0 g ∧ K 0 g ≤ 1)
+    (hreflect : 0 ≤ K 0 (g - h - h))
     (hpsd : (Matrix.of fun i j : Fin 4 =>
       (K (![0, g, h, g - h] i) (![0, g, h, g - h] j) : ℝ)).PosSemidef) :
     0 ≤ K 0 g ∧ (K 0 h - K g h) ^ 2 ≤ 1 - K 0 g := by
-  refine ⟨hg, ?_⟩
-  let d := K 0 h - K g h
+  refine ⟨hg.1, (reflected_contrast_bound g h hsymm htrans hnorm ?_).trans ?_⟩
+  swap
+  · simpa only [mul_one] using
+      mul_le_mul_of_nonneg_left (sub_le_self 1 hreflect) (sub_nonneg.mpr hg.2)
+  intro c
   let p : Fin 4 → G := ![0, g, h, g - h]
-  let a : Fin 4 → ℚ := ![1, -1, -d, d]
+  let a : Fin 4 → ℚ := ![1, -1, -c, c]
   have hreal := hpsd.dotProduct_mulVec_nonneg (fun i => (a i : ℝ))
   have hcast : (gramQuadratic (R := ℚ) K p a : ℝ) = star (fun i => (a i : ℝ)) ⬝ᵥ
       ((Matrix.of fun i j => (K (p i) (p j) : ℝ)) *ᵥ fun i => (a i : ℝ)) := by
     simp [gramQuadratic, Matrix.mulVec, dotProduct, star_trivial]
   change 0 ≤ _ ⬝ᵥ ((Matrix.of fun i j => (K (p i) (p j) : ℝ)) *ᵥ _) at hreal
   rw [← hcast] at hreal
-  have hq : 0 ≤ gramQuadratic K p a := by exact_mod_cast hreal
-  rw [reflected_gram_quadratic htrans, hnorm 0, hsymm g 0, hsymm h 0, hsymm h g,
-    hsymm (g - h - h) 0] at hq
-  have hprod := mul_nonneg (sq_nonneg d) hreflect
-  change d ^ 2 ≤ _
-  change 0 ≤ 2 * 1 - (K 0 g + K 0 g) - 2 * d * (d + d) +
-    d ^ 2 * (2 * 1 - (K 0 (g - h - h) + K 0 (g - h - h))) at hq
-  nlinarith only [hq, hprod]
+  exact_mod_cast hreal
 
 /-- The three prescribed rational readings with real Gram rank at most five and common zero
 `(3, 0)` occur exactly for nonnegative overlaps `t` and contrasts with `d² ≤ 1 - t`. -/
@@ -752,8 +801,8 @@ theorem uniform_rank_five {t d : ℚ} :
   refine ⟨?_, fun ⟨ht, hd⟩ => ?_⟩
   · rintro ⟨K, hK, _, g, h, ht, hd, _, _⟩
     rw [← ht, ← hd]
-    exact contrast_admissible g h hK.symmetric hK.translate hK.normalized
-      (hK.bounds 0 g).1 (hK.bounds 0 (g - h - h)).1 (hK.psd 4 _)
+    exact contrast_admissible g h hK.symmetric hK.translate (hK.normalized 0)
+      (hK.bounds 0 g) (hK.bounds 0 (g - h - h)).1 (hK.psd 4 _)
   have witness {K : Carrier → Carrier → ℚ} (hK : IsGramKernelWithZero 5 K)
       (hkzero : K 0 (3, 0) = 0) (g h : Carrier) (hg : K 0 g = t) (h₁ : K 0 h = (1 + d) / 2)
       (h₂ : K g h = (1 - d) / 2) :

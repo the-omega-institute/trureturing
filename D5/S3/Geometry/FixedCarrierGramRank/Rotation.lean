@@ -13,7 +13,8 @@ public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Data.Fin.VecNotation
-public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 import Mathlib.RingTheory.Polynomial.RationalRoot
 meta import Mathlib.Tactic.FinCases
 meta import Mathlib.Tactic.Linarith
@@ -119,16 +120,33 @@ theorem Admissible.two_mul_not_integral {r : ℚ} (hr : Admissible r) :
     norm_num [he] at hk
     linarith only [hk]
 
-/-- The trace of a finite-order element of a quadratic algebra is an algebraic integer. -/
-theorem isIntegral_trace_of_isOfFinOrder {R : Type*} [CommRing R] {a b : R}
-    (z : QuadraticAlgebra R a b) (h : IsOfFinOrder z) : IsIntegral ℤ (trace z) := by
-  obtain ⟨n, hn, hp⟩ := h.exists_pow_eq_one
-  have hz : IsIntegral ℤ z := IsIntegral.of_pow hn (hp ▸ isIntegral_one)
-  have hzstar : IsIntegral ℤ (star z) := map_isIntegral_int (starRingEnd _) hz
-  have hsum := hz.add hzstar
-  rw [← algebraMap_trace_eq_add_star] at hsum
-  exact (isIntegral_algHom_iff (IsScalarTower.toAlgHom ℤ R (QuadraticAlgebra R a b))
-    QuadraticAlgebra.algebraMap_injective).mp hsum
+/-- A quadratic-algebra element is integral over the base exactly when its trace and norm are. -/
+theorem isIntegral_iff_trace_norm {A : Type*} [CommRing A] {R : Type*} [CommRing R]
+    [Algebra A R] {a b : R} (z : QuadraticAlgebra R a b) :
+    IsIntegral A z ↔ IsIntegral A (trace z) ∧ IsIntegral A (norm z) := by
+  let Q := QuadraticAlgebra R a b
+  constructor
+  · intro hz
+    let conj : Q →ₐ[R] Q :=
+      { starRingEnd Q with
+        commutes' := fun r => by
+          change star (QuadraticAlgebra.C r : Q) = QuadraticAlgebra.C r
+          ext <;> simp }
+    have hzstar : IsIntegral A (star z) := hz.map (conj.restrictScalars A)
+    have descend {r : R} (hr : IsIntegral A (algebraMap R Q r)) : IsIntegral A r :=
+      (isIntegral_algHom_iff (IsScalarTower.toAlgHom A R Q)
+        QuadraticAlgebra.algebraMap_injective).mp hr
+    exact ⟨descend (algebraMap_trace_eq_add_star z ▸ hz.add hzstar),
+      descend (algebraMap_norm_eq_mul_star z ▸ hz.mul hzstar)⟩
+  · rintro ⟨htrace, hnorm⟩
+    let S := integralClosure A R
+    let t : S := ⟨trace z, htrace⟩
+    let n : S := ⟨norm z, hnorm⟩
+    apply isIntegral_trans (A := S) z
+    open Polynomial in
+    refine ⟨X ^ 2 + (C (-t) * X + C n), monic_X_pow_add degree_linear_lt, ?_⟩
+    simpa [map_add, map_mul, map_pow, add_assoc, sub_eq_add_neg, Algebra.smul_def,
+      Subalgebra.algebraMap_def, S, t, n] using sq_sub_trace_smul_add_norm_eq_zero z
 
 theorem angle_re_strict {r : ℚ} (hr : Admissible r) {n : ℤ} (hn : n ≠ 0) :
     |(angle r n).re| < 1 := by
@@ -150,8 +168,9 @@ theorem angle_re_strict {r : ℚ} (hr : Admissible r) {n : ℤ} (hn : n ≠ 0) :
     rw [zpow_mul]
     exact hpower
   apply hr.two_mul_not_integral
-  have htrace := isIntegral_trace_of_isOfFinOrder (turn r).val
-    (Submonoid.isOfFinOrder_coe.mpr hturn)
+  obtain ⟨k, hk, hpow⟩ := (Submonoid.isOfFinOrder_coe.mpr hturn).exists_pow_eq_one
+  have hi : IsIntegral ℤ (turn r).val := IsIntegral.of_pow hk (hpow ▸ isIntegral_one)
+  have htrace := ((isIntegral_iff_trace_norm (A := ℤ) _).mp hi).1
   simpa only [trace_def, zero_mul, add_zero, turn, rotation] using htrace
 
 @[expose] def cyclicRe (k : ZMod 6) : ℚ :=
