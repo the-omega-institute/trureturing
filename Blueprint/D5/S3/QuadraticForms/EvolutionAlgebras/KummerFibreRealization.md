@@ -66,6 +66,20 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.c
 
 On each nonzero canonical permutation corner, the action has a unique quotient label q and a unique Kummer coordinate z in the corner ring. The projected action equals the lift of that point on both tags. The subdivision recovers q from the permutation. Unit weights propagate the phase comparison along weak paths, and normalization recovers z at the identity core. This classification permits a quotient label whose fibre has no base-field point.
 
+**Theorem 1.6 (Simplicity over extension fields).**
+
+Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.simple_over`
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.simple_over` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The constant products form a basis after applying any coefficient map to a field. Isolating one coordinate in a product shows that an absorbing submodule for the scaled product also absorbs the unscaled product. The strong connectivity of the subdivision then implies simplicity.
+
+For K = F₂(u), Q cyclic of order two with nonidentity element t, and arity three, take s(t) = u and c(t,t) = u⁻¹. The integer degree of a nonzero rational function doubles under squaring, so the t-fibre is empty over K. In the square-zero extension of K[v]/(v² − u) by ε, the two distinct coordinates v and v(1 + ε) belong to that fibre. Each squares to the identity under the cocycle law, and their product has scalar 1 + ε.
+
 ## References
 
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.Data`
@@ -73,5 +87,6 @@ On each nonzero canonical permutation corner, the action has a unique quotient l
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.liftParameters`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.lift_mul`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.lift_natural`
+- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/KummerFibreRealization.simple_over`
 - Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/ScaledWeightedPairedDigraph](ScaledWeightedPairedDigraph.md)
 - Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedCocycleRealization](WeightedPairedCocycleRealization.md)

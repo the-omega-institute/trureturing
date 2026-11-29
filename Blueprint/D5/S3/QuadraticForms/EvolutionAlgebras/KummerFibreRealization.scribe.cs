@@ -29,5 +29,13 @@ internal sealed class KummerFibreRealizationDocument : IScribeDocumentDefinition
                 "On each nonzero canonical permutation corner, the action has a unique quotient label q and a unique Kummer coordinate z in the corner ring. The projected action equals the lift of that point on both tags. The subdivision recovers q from the permutation. Unit weights propagate the phase comparison along weak paths, and normalization recovers z at the identity core. This classification permits a quotient label whose fibre has no base-field point."),
             Statement("simple_over", "Simplicity over extension fields",
                 "The constant products form a basis after applying any coefficient map to a field. Isolating one coordinate in a product shows that an absorbing submodule for the scaled product also absorbs the unscaled product. The strong connectivity of the subdivision then implies simplicity."),
+            Statement("Points", "Quotient partition and scalar",
+                "A point consists of a complete orthogonal idempotent partition e indexed by Q and a scalar z with zⁿ = Σ(q) e(q)φ(s(q)).", DescribeRole.Definition),
+            Statement("pointsEquiv", "All automorphisms over a coefficient ring",
+                "The partition and scalar uniquely determine an actual automorphism. Assembly acts on each corner by the corresponding Kummer lift. Conversely the canonical permutation idempotents and the unique local coordinates reconstruct the partition and scalar.", DescribeRole.Definition),
+            Statement("assemble_natural", "Change of coefficient ring on all points",
+                "Mapping both the idempotents and scalar commutes with assembly on coordinates."),
+            Statement("assemble_mul", "Composition on partitions",
+                "Convolve the two quotient partitions. Multiply the two scalars by the sum of φ(c(q,r)) weighted by the common refinement idempotents e(q)f(r). The resulting point assembles to the composite automorphism."),
             Paragraph(Text("For K = F₂(u), Q cyclic of order two with nonidentity element t, and arity three, take s(t) = u and c(t,t) = u⁻¹. The integer degree of a nonzero rational function doubles under squaring, so the t-fibre is empty over K. In the square-zero extension of K[v]/(v² − u) by ε, the two distinct coordinates v and v(1 + ε) belong to that fibre. Each squares to the identity under the cocycle law, and their product has scalar 1 + ε.")))));
 }
