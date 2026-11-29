@@ -7,9 +7,10 @@
    digest: Classify the null mode of every dyadic geometric cell matrix. -/
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Nat.Dist
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -38,7 +39,7 @@ private theorem first_coefficient (q : ℝ) (j : ℕ) :
     norm_num [Nat.dist]
     ring
   · have hj1 : 1 ≤ j := by omega
-    rw [if_neg hj, Nat.dist_zero_left, Nat.dist_eq_sub_of_le hj1]
+    rw [ite_eq_right hj, Nat.dist_zero_left, Nat.dist_eq_sub_of_le hj1]
     have he : j = (j - 1) + 1 := by omega
     conv_lhs => lhs; rw [he, pow_succ]
     ring
@@ -48,12 +49,12 @@ private theorem last_coefficient (q : ℝ) (m j : ℕ) (hm : 1 ≤ m) (hj : j �
       if j = m then 1 - q ^ 2 else 0 := by
   by_cases he : j = m
   · subst j
-    rw [if_pos rfl, Nat.dist_self]
+    rw [ite_eq_left rfl, Nat.dist_self]
     have hd : Nat.dist (m - 1) m = 1 := by unfold Nat.dist; omega
     rw [hd]
     ring
   · have hj' : j ≤ m - 1 := by omega
-    rw [if_neg he, Nat.dist_eq_sub_of_le_right hj,
+    rw [ite_eq_right he, Nat.dist_eq_sub_of_le_right hj,
       Nat.dist_eq_sub_of_le_right hj']
     have hd : m - j = (m - 1 - j) + 1 := by omega
     rw [hd, pow_succ]
@@ -67,9 +68,9 @@ private theorem middle_coefficient (q : ℝ) (k j : ℕ) :
   · subst j
     have h0 : Nat.dist k (k + 1) = 1 := by unfold Nat.dist; omega
     have h1 : Nat.dist (k + 2) (k + 1) = 1 := by unfold Nat.dist; omega
-    rw [if_pos rfl, Nat.dist_self, h0, h1]
+    rw [ite_eq_left rfl, Nat.dist_self, h0, h1]
     ring
-  · rw [if_neg hj]
+  · rw [ite_eq_right hj]
     rcases le_or_gt j k with hjk | hkj
     · rw [Nat.dist_eq_sub_of_le_right (by omega : j ≤ k + 1),
         Nat.dist_eq_sub_of_le_right hjk,
@@ -186,10 +187,12 @@ private theorem tridiagonal_kernel_zero (q : ℝ) (hq : q ^ 2 = 1 / 2)
           linarith
         have hab : (1 + q ^ 2) * |y i| ≤ |q| * (|y k| + |y (k + 2)|) := by
           calc
-            _ = |(1 + q ^ 2) * y i| := by rw [abs_mul, abs_of_nonneg (by positivity)]
+            _ = |(1 + q ^ 2) * y i| := by
+              rw [abs_mul, abs_of_nonneg (show (0 : ℝ) ≤ 1 + q ^ 2 by positivity)]
             _ = |q * y k + q * y (k + 2)| := by rw [he]
-            _ ≤ _ := by simpa only [abs_mul, mul_add] using
-              abs_add (q * y k) (q * y (k + 2))
+            _ ≤ _ := by
+              simpa only [abs_mul, mul_add] using
+                abs_add_le (q * y k) (q * y (k + 2))
         have hbound := mul_le_mul_of_nonneg_left
           (add_le_add (hmax' k (by omega)) (hmax' (k + 2) hk)) (abs_nonneg q)
         nlinarith [abs_nonneg (y i)]
@@ -272,7 +275,8 @@ private theorem mode_terminal (q : ℝ) (hq : q ^ 2 = 1 / 2) (k : ℕ) :
     have hm : (k + 2) % 4 = ((k % 8 + 2) % 4) := by omega
   all_goals simp only [h] at hm
   all_goals norm_num at hm
-  all_goals norm_num [mode, Nat.add_mod, h, hm, hq0] <;> nlinarith [hq]
+  all_goals norm_num [mode, Nat.add_mod, h, hm, hq0]
+  all_goals nlinarith [hq]
 
 private theorem recurrence_values (q : ℝ) (hq : q ^ 2 = 1 / 2)
     (N : ℕ) (x : ℕ → ℝ) (hfirst : x 1 = q * x 0)
@@ -304,12 +308,13 @@ private theorem boundary_solution_iff (q : ℝ) (hq : q ^ 2 = 1 / 2)
     refine ⟨hv, ?_⟩
     rw [hv (N - 2) (by omega), hv (N - 1) (by omega)] at hlast
     have hz : x 0 * (mode q (N - 2) - q * mode q (N - 1)) = 0 := by
-      linear_combination hlast
+      nlinarith [hlast]
     rcases mul_eq_zero.mp hz with h0 | h0
     · exact Or.inl h0
     · right
+      have hidx : N - 2 + 1 = N - 1 := by omega
       have hm := (mode_terminal q hq (N - 2)).mp
-        (by convert sub_eq_zero.mp h0 using 1 <;> congr 2 <;> omega)
+        (by simpa only [hidx] using sub_eq_zero.mp h0)
       simpa only [Nat.sub_add_cancel hN] using hm
   · rintro ⟨hv, hc⟩
     refine ⟨?_, ?_, ?_⟩
@@ -323,7 +328,7 @@ private theorem boundary_solution_iff (q : ℝ) (hq : q ^ 2 = 1 / 2)
       · simp [hc]
       · have hm : mode q (N - 2) = q * mode q (N - 1) := by
           have h := (mode_terminal q hq (N - 2)).mpr (by simpa [Nat.sub_add_cancel hN] using hc)
-          convert h using 1 <;> congr 2 <;> omega
+          simpa only [show N - 2 + 1 = N - 1 by omega] using h
         rw [hm]
         ring
 
