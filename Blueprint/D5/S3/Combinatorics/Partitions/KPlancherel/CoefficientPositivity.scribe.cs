@@ -13,5 +13,5 @@ internal sealed class CoefficientPositivityDocument : IScribeDocumentDefinition
             Paragraph(Text("A scalar lowering either cancels or is the value of a bounded partition of size one less. The last positive row provides a strictly positive summand in the recurrence. The empty weight evaluates to one.")),
             Describe.Lean(DescribeId.Create("coefficientpositivity-sourcecoefficient-pos"),
                 DeclarationHandle.Create(Module + ".sourceCoefficient_pos"), H("sourceCoefficient_pos"),
-                StatementSource.WithoutFormula(), Provenance, Blocks(), DescribeRole.Theorem)), []));
+                StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("theorem sourceCoefficient_pos (m : Multiplicities k) : 0 < sourceCoefficient m"))), DescribeRole.Theorem)), []));
 }

@@ -18,4 +18,6 @@ Equation (3) describes the k-Schur polynomial by a signed raising product. Secti
 
 Section 3.5, page 14, defines the complement by requiring the two multiplicities of each row length i to sum to k−i. Conjecture 1 asks whether the unique stationary probability is invariant under this complement. The paper considers k≥2 and separately establishes invariance under k-conjugation.
 
+## Verified locator
+
 The title follows the v1 front page. The arXiv record lists December 30, 2025 and specifies CC BY 4.0. [Version 1](https://arxiv.org/abs/2512.24346v1) · [Conjecture 1](https://arxiv.org/pdf/2512.24346v1#page=14) · [License](https://creativecommons.org/licenses/by/4.0/)
