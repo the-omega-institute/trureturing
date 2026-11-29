@@ -42,5 +42,6 @@ recorded in the [Conjecture 8 source note](dimitrov2026c8.md).
 
 ## Verified locator
 
+[arXiv abstract](https://arxiv.org/abs/2606.12484v1).
 [arXiv:2606.12484v1, §2, PDF page 5, Conjecture 9](https://arxiv.org/pdf/2606.12484v1#page=5).
 The same statement appears in the [HTML edition](https://arxiv.org/html/2606.12484v1#Thmconjecture9).
