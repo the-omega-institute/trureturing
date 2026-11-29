@@ -14,7 +14,8 @@ motivation_gids:
 
 Pallabi Manna, Santanu Mandal and Fernando C. Tura pose the following clause
 in Open Problem 14.5 of *The Spectral Theory of Cographs: A Survey, Organized
-by Graph Matrix*, arXiv:2611.06981v1, printed p. 23.
+by Graph Matrix* (2026), arXiv:2611.06981v1, printed p. 23. This is the
+interval clause of Open Problem 14.5 (Seidel).
 
 > Extend the interval (−1, 1) of Theorem 8.1 for C-graphs, in the manner of Theorem 3.17 for the adjacency matrix
 
@@ -22,9 +23,9 @@ For every nonempty list of positive block sizes of sum at least two, form the
 C-graph by Definition 2.3. For every real eigenvalue of the Seidel matrix
 J − I − 2A in the closed interval [−√2, √2], that eigenvalue is −1 or 1.
 The domain includes either parity of the list length and the edgeless graph
-from a single block of size at least two. For every ε > 0, some even
-all-singleton C-graph has a pair of eigenvalues μ and −μ with
-√2 < μ < √2 + ε. [Fixed statement](https://arxiv.org/pdf/2611.06981v1#page=23) ·
+from a single block of size at least two. For every ε > 0, there is a
+k ≥ 2 such that the C-graph with 2k singleton blocks has both eigenvalues
+μ and −μ for some √2 < μ < √2 + ε. [Fixed statement](https://arxiv.org/pdf/2611.06981v1#page=23) ·
 [Registered formulation](https://github.com/the-omega-institute/trureturing/issues/35869)
 
 ## Motivation
@@ -105,8 +106,8 @@ witness graph for every positive tolerance.
 - **Proved.** Moving either endpoint outward admits a nontrivial
   eigenvalue in this C-graph family.
   `D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraSeidelGap.sharp`
-- **Open.** The interval result leaves the spectral-determination clause of
-  Open Problem 14.5 unresolved.
+- **Open.** Spectral determination for the Seidel matrix of cographs
+  remains open in this settlement. [Open Problem 14.5](https://arxiv.org/pdf/2611.06981v1#page=23)
 
 ## ASSUMED-UNVERIFIED
 
