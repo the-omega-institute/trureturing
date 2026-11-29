@@ -172,6 +172,18 @@ private theorem weighted_norm_upper (f : ι → X → ℝ) (hf : ∀ i, Integrab
       rw [integral_finsetSum _ (fun i _ => (hterm i).norm)]
       simp only [norm_mul, integral_const_mul]
 
+private theorem norm_convex_weight_le_one {b c t : ℝ}
+    (hb : ‖b‖ ≤ 1) (hc : ‖c‖ ≤ 1) (ht : t ∈ Icc (0 : ℝ) 1) :
+    ‖(1 - t) * b + t * c‖ ≤ 1 := by
+  have h0 : 0 ≤ 1 - t := sub_nonneg.mpr ht.2
+  calc
+    ‖(1 - t) * b + t * c‖ ≤ ‖(1 - t) * b‖ + ‖t * c‖ := norm_add_le _ _
+    _ = (1 - t) * ‖b‖ + t * ‖c‖ := by
+      rw [norm_mul, norm_mul, Real.norm_of_nonneg h0, Real.norm_of_nonneg ht.1]
+    _ ≤ (1 - t) * 1 + t * 1 := add_le_add
+      (mul_le_mul_of_nonneg_left hb h0) (mul_le_mul_of_nonneg_left hc ht.1)
+    _ = 1 := by ring
+
 /-- For separated translates of Schwartz functions, the absolute-mass error is bounded uniformly
 along a segment of weights. A target bracketed by the initial mass and the lower bound at the
 other endpoint is attained. The same windows bound each off-diagonal quadratic term. -/
@@ -205,15 +217,8 @@ theorem exact_mass_of_separated_translates
   let M (t : ℝ) : ℝ := ∫ x, ‖∑ i, w t i * g i x‖
   have hdef (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
       (∑ i, ‖w t i‖ * ∫ x, ‖f i x‖) - M t ≤ 2 * ∑ i, ∫ x in (S i)ᶜ, ‖f i x‖ := by
-    have hweight (i : ι) : ‖w t i‖ ≤ 1 := by
-      have h0 : 0 ≤ 1 - t := sub_nonneg.mpr ht.2
-      calc
-        ‖w t i‖ ≤ ‖(1 - t) * b i‖ + ‖t * c i‖ := norm_add_le _ _
-        _ = (1 - t) * ‖b i‖ + t * ‖c i‖ := by
-          rw [norm_mul, norm_mul, Real.norm_of_nonneg h0, Real.norm_of_nonneg ht.1]
-        _ ≤ (1 - t) * 1 + t * 1 := add_le_add
-          (mul_le_mul_of_nonneg_left (hb i) h0) (mul_le_mul_of_nonneg_left (hc i) ht.1)
-        _ = 1 := by ring
+    have hweight (i : ι) : ‖w t i‖ ≤ 1 :=
+      norm_convex_weight_le_one (hb i) (hc i) ht
     have h := weighted_norm_defect g hg W hW hd (w t)
     simp_rw [hwhole, htail] at h
     refine h.trans (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => ?_) (by norm_num))
@@ -369,5 +374,110 @@ theorem exact_mass_with_small_cross_terms {n : ℕ} {κ : Type*} [Finite κ]
       translated_tail (g k u) (a u) S hS
     rw [htail, htail] at h
     exact h.trans_lt (hRG k i j)
+
+private theorem weighted_square_error {n : ℕ}
+    (f : Fin n → X → ℝ) (hp : ∀ i j, Integrable (fun x => f i x * f j x) μ)
+    (w : Fin n → ℝ) (hw : ∀ i, ‖w i‖ ≤ 1) {δ : ℝ} (hδ : 0 ≤ δ)
+    (hc : ∀ i j, i ≠ j → ‖∫ x, f i x * f j x ∂μ‖ ≤ δ) :
+    ‖(∫ x, (∑ i, w i * f i x)^2 ∂μ) -
+      ∑ i, w i ^ 2 * ∫ x, (f i x)^2 ∂μ‖ ≤ (n : ℝ)^2 * δ := by
+  let term (i j : Fin n) : ℝ := w i * w j * ∫ x, f i x * f j x ∂μ
+  have hInt (i j : Fin n) : Integrable (fun x => w i * w j * (f i x * f j x)) μ :=
+    (hp i j).const_mul _
+  have hExpand : (∫ x, (∑ i, w i * f i x)^2 ∂μ) = ∑ i, ∑ j, term i j := by
+    have he (x : X) :
+        (∑ i, w i * f i x)^2 = ∑ i, ∑ j, w i * w j * (f i x * f j x) := by
+      rw [pow_two, Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j _
+      ring
+    simp_rw [he]
+    rw [integral_finsetSum _ (fun i _ => integrable_finsetSum _ fun j _ => hInt i j)]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [integral_finsetSum _ (fun j _ => hInt i j)]
+    simp only [term, integral_const_mul]
+  have hDiag : (∑ i, ∑ j, term i j) =
+      (∑ i, ∑ j ∈ Finset.univ.erase i, term i j) +
+        ∑ i, w i ^ 2 * ∫ x, (f i x)^2 ∂μ := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [show w i ^ 2 * (∫ x, (f i x)^2 ∂μ) = term i i by simp [term, pow_two]]
+    exact (Finset.sum_erase_add _ _ (Finset.mem_univ i)).symm
+  rw [hExpand, hDiag, add_sub_cancel_right]
+  calc
+    ‖∑ i, ∑ j ∈ Finset.univ.erase i, term i j‖ ≤
+        ∑ i, ∑ j ∈ Finset.univ.erase i, ‖term i j‖ :=
+      (norm_sum_le _ _).trans (Finset.sum_le_sum fun _ _ => norm_sum_le _ _)
+    _ ≤ ∑ i : Fin n, (n : ℝ) * δ := by
+      apply Finset.sum_le_sum
+      intro i _
+      have hcard : ((Finset.univ.erase i).card : ℝ) ≤ n := by
+        exact_mod_cast (Finset.card_erase_le : (Finset.univ.erase i).card ≤ Finset.univ.card).trans
+          (by simp)
+      calc
+        _ ≤ ((Finset.univ.erase i).card : ℝ) * δ := by
+          rw [← nsmul_eq_mul]
+          apply Finset.sum_le_card_nsmul
+          intro j hj
+          simp only [term, norm_mul]
+          exact (mul_le_of_le_one_left (norm_nonneg _)
+            (mul_le_one₀ (hw i) (norm_nonneg _) (hw j))).trans
+            (hc i j ((Finset.mem_erase.mp hj).1.symm))
+        _ ≤ _ := mul_le_mul_of_nonneg_right hcard hδ
+    _ = _ := by simp [pow_two, mul_assoc]
+
+/-- One choice of position spacing realizes the prescribed absolute mass and approximates
+the diagonal squared integrals of the profiles and of every auxiliary family, uniformly
+over the segment of weights. -/
+theorem exact_mass_with_uniform_quadratic_estimates {n : ℕ} {κ : Type*} [Finite κ]
+    (f : Fin n → 𝓢(ℝ × ℝ, ℝ)) (g : κ → Fin n → 𝓢(ℝ × ℝ, ℝ)) (b c : Fin n → ℝ)
+    (hb : ∀ i, ‖b i‖ ≤ 1) (hc : ∀ i, ‖c i‖ ≤ 1) (N ε : ℝ) (hε : 0 < ε)
+    (hStart : (∑ i, ‖b i‖ * ∫ x, ‖f i x‖) ≤ N)
+    (hEnd : N < ∑ i, ‖c i‖ * ∫ x, ‖f i x‖) :
+    ∃ d : ℝ, 0 < d ∧
+      (∃ t ∈ Icc (0 : ℝ) 1,
+        (∫ x, ‖∑ i, ((1 - t) * b i + t * c i) * f i (x - (d * (i.val : ℝ), 0))‖) = N) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1,
+        ‖(∫ x, (∑ i, ((1 - t) * b i + t * c i) * f i (x - (d * (i.val : ℝ), 0)))^2) -
+          ∑ i, ((1 - t) * b i + t * c i)^2 * ∫ x, (f i x)^2‖ < ε) ∧
+      ∀ k t, t ∈ Icc (0 : ℝ) 1 →
+        ‖(∫ x, (∑ i, ((1 - t) * b i + t * c i) * g k i (x - (d * (i.val : ℝ), 0)))^2) -
+          ∑ i, ((1 - t) * b i + t * c i)^2 * ∫ x, (g k i x)^2‖ < ε := by
+  let scale : ℝ := (n : ℝ)^2 + 1
+  let δ := ε / scale
+  have hscale : 0 < scale := by dsimp [scale]; positivity
+  have hδ : 0 < δ := div_pos hε hscale
+  obtain ⟨d, hd, hexact, _, hf, hg⟩ :=
+    exact_mass_with_small_cross_terms f g b c hb hc N δ hδ hStart hEnd
+  have herror : (n : ℝ)^2 * δ < ε := by
+    dsimp [δ]
+    rw [← mul_div_assoc, div_lt_iff₀ hscale]
+    dsimp [scale]
+    nlinarith
+  have hquad (p : Fin n → 𝓢(ℝ × ℝ, ℝ)) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1)
+      (hp : ∀ i j, i ≠ j →
+        ‖∫ x, p i (x - (d * (i.val : ℝ), 0)) * p j (x - (d * (j.val : ℝ), 0))‖ < δ) :
+      ‖(∫ x, (∑ i, ((1 - t) * b i + t * c i) * p i (x - (d * (i.val : ℝ), 0)))^2) -
+        ∑ i, ((1 - t) * b i + t * c i)^2 * ∫ x, (p i x)^2‖ < ε := by
+    let a (i : Fin n) : ℝ × ℝ := (d * (i.val : ℝ), 0)
+    let P (i : Fin n) (x : ℝ × ℝ) : ℝ := p i (x - a i)
+    have hi (i : Fin n) : Integrable (P i) :=
+      (measurePreserving_sub_right volume (a i)).integrable_comp_of_integrable (p i).integrable
+    have hprod (i j : Fin n) : Integrable (fun x => P i x * P j x) :=
+      (hi i).mul_bdd (hi j).aestronglyMeasurable
+        (Eventually.of_forall fun x => (p j).norm_le_seminorm ℝ (x - a j))
+    have hdiag (i : Fin n) : (∫ x, (P i x)^2) = ∫ x, (p i x)^2 :=
+      integral_sub_right_eq_self (fun x => (p i x)^2) (a i)
+    have h := weighted_square_error P hprod (fun i => (1 - t) * b i + t * c i)
+      (fun i => norm_convex_weight_le_one (hb i) (hc i) ht)
+      hδ.le (fun i j hij => (hp i j hij).le)
+    simp_rw [hdiag] at h
+    exact h.trans_lt herror
+  exact ⟨d, hd, hexact, fun t ht => hquad f t ht hf, fun k t ht => hquad (g k) t ht (hg k)⟩
 
 end D5.S3.Analytic.Measure.SeparatedTranslateNorms
