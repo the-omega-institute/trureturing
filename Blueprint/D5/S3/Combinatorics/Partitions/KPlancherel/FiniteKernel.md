@@ -48,21 +48,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel.doob`
 
 def doob (Q : S → S → F) (h : S → F) (x y : S) : F
 
-**Theorem 1.4 (doob_row_sum).**
-
-Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel.doob_row_sum`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel.doob_row_sum` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.
-
-*Commentary.*
-
-theorem doob_row_sum (Q : S → S → F) (h : S → F) (positive : ∀ x, 0 < h x) (harmonic : ∀ x, (∑ y, Q x y * h y) = h x) (x : S) : (∑ y, doob Q h x y) = 1
-
-**Theorem 1.5 (stationary_product).**
+**Theorem 1.4 (stationary_product).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel.stationary_product`
 
@@ -76,7 +62,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel.station
 
 theorem stationary_product (Q : S → S → F) (h : S → F) (c : S ≃ S) (positive : ∀ x, 0 < h x) (harmonic : ∀ x, (∑ y, Q x y * h y) = h x) (reverse : ∀ x y, Q x y = Q (c y) (c x)) : Stationary (doob Q h) (fun x => h x * h (c x))
 
-**Theorem 1.6 (unique_normalized_product).**
+**Theorem 1.5 (unique_normalized_product).**
 
 Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel.unique_normalized_product`
 
@@ -95,6 +81,5 @@ theorem unique_normalized_product [Nonempty S] (Q : S → S → F) (h : S → F)
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel.Stationary`
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel.StationaryProbability`
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel.doob`
-- Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel.doob_row_sum`
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel.stationary_product`
 - Truth anchor: `D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel.unique_normalized_product`

@@ -12,10 +12,6 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherelComplement.real_stati
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/KPlancherelComplement.real_stationary_law` (`✓ std3`). ∎
 
-*Resolves.* `Problems/linusson-ozdemir-2025-complement-symmetry` (proved) by `D5/S3/Combinatorics/Partitions/KPlancherelComplement.real_stationary_law`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"linusson-ozdemir-2025-complement-symmetry","declaration_gid":"D5/S3/Combinatorics/Partitions/KPlancherelComplement.real_stationary_law","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Svante Linusson, Alperen Özdemir (2025). *The k-Plancherel Measure and a Finite Markov Chain*. URL: <https://arxiv.org/abs/2512.24346v1>.

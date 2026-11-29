@@ -144,7 +144,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/KPlancherel/PieriRows.pieri_of_p
 
 *Commentary.*
 
-theorem pieri_of_polynomial {k : ℕ} (_hk : 0 < k) (m : Multiplicities k) (h : let σ := Fin (degree m + 1) MvPolynomial.hsymm σ ℚ 1 * sourcePolynomial σ m = ∑ n ∈ weakCoverTargets m, sourcePolynomial σ n) : ∑ i ∈ weakCoverColumns m, sourceCoefficient (rawColumnTarget m i) = sourceCoefficient m
+theorem pieri_of_polynomial {k : ℕ} (m : Multiplicities k) (h : let σ := Fin (degree m + 1) MvPolynomial.hsymm σ ℚ 1 * sourcePolynomial σ m = ∑ n ∈ weakCoverTargets m, sourcePolynomial σ n) : ∑ i ∈ weakCoverColumns m, sourceCoefficient (rawColumnTarget m i) = sourceCoefficient m
 
 **Theorem 1.11 (mem_weakRows_iff).**
 
