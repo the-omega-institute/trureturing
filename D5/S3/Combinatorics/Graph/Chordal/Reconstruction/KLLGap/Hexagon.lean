@@ -6,11 +6,8 @@
    utility: none
    digest: The hexagonal plane attains the limiting reconstruction lower bound four thirds on finite chordal graphs. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ThreeTreeBanachSharpBounds
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-
-compile_only_with_mathlib
 
 /-! # Sharp lower bound in the hexagonal plane
 
