@@ -5,7 +5,7 @@ import D5.S3.Zeros.GRH.Lib.GLn.SchurModule.SchurOrthogonality
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! The right-hand N-adic gauge as an actual observation of the Weyl vector. -/
+/-! The scaled N-adic gauge as an actual observation of the Weyl vector. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -18,12 +18,10 @@ namespace Reg.D5.S3.Zeros.GRH.New.Columns.UniformFourierClearing
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Cardinal Matrix IsSplitLevel Gf
 
-/-- The source's six parameters, including its two captured dictionaries. -/
+/-- The adelic gauge parameters, including the captured local embedding. -/
 abbrev Params :=
   Σ P : _root_.Parameters, Σ D : _root_.Data P, Σ place : PadicPlace D.N,
-    letI := place
-    Σ split : PLift (IsSplitLevel D.nonInducedPlaces D.N),
-      Σ S : Finset (FinPlace D.E), Gf D.E (D.X 0)
+    Gf D.E (D.X 0)
 
 abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature Params
@@ -33,14 +31,12 @@ def actual : Realization signature :=
   realize signature
     (fun _ p ξ => by
       letI := p.2.2.1
-      letI := p.2.2.2.1.down
       exact weylGauge p.2.1.κ (p.2.1.lastEntry 0)
-        (p.2.2.2.2.2 *
-          (p.2.2.2.1.down.embedGL (diagN (p.2.1.InitIndex 0) p.2.2.2.2.1))⁻¹) ξ)
+        p.2.2.2 ((p.2.1.N : ℂ) ^ (p.2.1.f * p.2.1.a) • ξ))
     (fun e => nomatch e)
 
 def rejected : Realization signature :=
-  realize signature (fun _ _ _ => (-1 : ℝ)) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (1 : ℝ)) (fun e => nomatch e)
 
 /-- Every original source binder and its mode remain in the law. -/
 abbrev arena : Arena where
@@ -49,8 +45,9 @@ abbrev arena : Arena where
     [place : PadicPlace D.N] [split : IsSplitLevel D.nonInducedPlaces D.N]
     (S : Finset (FinPlace D.E)) (g : Gf D.E (D.X 0))
     (ξ : WeylIndex (D.X 0) D.κ → ℂ),
-    weylGauge D.κ (D.lastEntry 0) g ((D.N : ℂ) ^ (D.f * D.a) • ξ) ≤
-      R.readout () ⟨P, D, place, ⟨split⟩, S, g⟩ ξ
+    R.readout () ⟨P, D, place, g⟩ ξ ≤
+      weylGauge D.κ (D.lastEntry 0)
+        (g * (split.embedGL (diagN (D.InitIndex 0) S))⁻¹) ξ
 
 private def sampleParameters : _root_.Parameters where
   N₀ := 18480
@@ -83,7 +80,7 @@ private theorem sampleSplit :
   exact sampleData.isSplitLevel_nonInducedPlaces
 
 private def sampleParams : Params :=
-  ⟨sampleParameters, sampleData, samplePlace, ⟨sampleSplit⟩, ∅, 1⟩
+  ⟨sampleParameters, sampleData, samplePlace, 1⟩
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -98,8 +95,10 @@ private theorem dependence : ObservationalDependence signature actual := by
   letI := sampleSplit
   refine ⟨sampleParams, (0 : signature.State sampleParams),
     (1 : signature.State sampleParams), ?_⟩
-  norm_num [actual, realize, sampleParams, IsSplitLevel.diagN,
-    weylGauge, weylRep, _root_.Data.lastEntry, Function.comp_def]
+  have hn : ‖(sampleData.N : ℂ_[sampleData.N])‖ ^ (sampleData.f * sampleData.a) ≠ 0 :=
+    pow_ne_zero _ (norm_ne_zero_iff.mpr (Nat.cast_ne_zero.mpr (NeZero.ne sampleData.N)))
+  simpa [actual, realize, sampleParams, weylGauge, weylRep,
+    _root_.Data.lastEntry, Function.comp_def] using Ne.symm hn
 
 def gaugeFamily : Registration arena
     (type_of% @_root_.Data.weylGauge_pow_le_diagN) where
@@ -127,10 +126,8 @@ def gaugeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   readout := some (realize signature
     (fun _ p ξ => by
       letI := p.2.2.1
-      letI := p.2.2.2.1.down
       exact weylGauge p.2.1.κ (p.2.1.lastEntry 0)
-        (p.2.2.2.2.2 *
-          (p.2.2.2.1.down.embedGL (diagN (p.2.1.InitIndex 0) p.2.2.2.2.1))⁻¹) ξ)
+        p.2.2.2 ((p.2.1.N : ℂ) ^ (p.2.1.f * p.2.1.a) • ξ))
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
@@ -139,9 +136,9 @@ def gaugeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Zeros.GRH.New.Columns.UniformFourierClearing
     definition := none
-    coordinates := #[0, 1, 4, 5]
+    coordinates := #[0, 1, 5]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
       stateBinder := 6
       functionOperand := false
       stateOperand := none
