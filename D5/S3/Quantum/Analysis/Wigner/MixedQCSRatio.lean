@@ -177,6 +177,7 @@ theorem exact_wigner_mass_weak_commutator_bound {N E : ℝ} (hN : 1 ≤ N) (hE :
       (∀ f g : 𝓢(ℝ, ℂ), ⟪f.toLp 2 μ, P (g.toLp 2 μ)⟫_ℂ =
         ⟪(momentumTest f).toLp 2 μ, ρ (g.toLp 2 μ)⟫_ℂ -
         ⟪f.toLp 2 μ, ρ ((momentumTest g).toLp 2 μ)⟫_ℂ) ∧
+      IsHilbertSchmidt Q ∧ IsHilbertSchmidt P ∧
       ∃ (hρ : IsTraceClass (ρ * ρ)) (hQ : IsTraceClass (star Q * Q))
         (hP : IsTraceClass (star P * P)),
         0 < (trace (ρ * ρ) hρ).re ∧
@@ -205,6 +206,7 @@ theorem exact_wigner_mass_weak_commutator_bound {N E : ℝ} (hN : 1 ≤ N) (hE :
   obtain ⟨hρ', hρeq⟩ := hhρ
   obtain ⟨⟨hQ, hQeq⟩, ⟨hP, hPeq⟩⟩ := schwartz_commutator_traces K W hW'
   refine ⟨K, W, hW', ?_, ?_, schwartz_kernel_finite_photon_expectation K, ?_, ?_,
+    integralKernelOp_hilbertSchmidt μ _ _, integralKernelOp_hilbertSchmidt μ _ _,
     hρ', hQ, hP, ?_, ?_⟩
   · rw [hWF]
     exact hmass
