@@ -31,10 +31,10 @@ abbrev arena : Arena where
   signature := signature
   Law R := ∀ {G : Type u} [Group G]
     (π : G →* Equiv.Perm (Fin 3)) (I : Subgroup G)
-    (φ : G) (hφ : φ ∈ I.normalizer),
+    (φ : G) (hφ : π φ ∈ (I.map π).normalizer),
     R.readout () ()
-      (inertiaFrobenius (standardRepresentation.comp π) I φ hφ).charpoly
-      (inertiaFrobenius (signTwist.comp π) I φ hφ).charpoly
+      (inertiaFrobenius standardRepresentation π I φ hφ).charpoly
+      (inertiaFrobenius signTwist π I φ hφ).charpoly
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h

@@ -18,6 +18,8 @@ open S3MaskCriterion
 
 noncomputable section
 
+set_option maxRecDepth 10000
+
 private abbrev S3 := Equiv.Perm (Fin 3)
 private abbrev V := Fin 2 → ℚ
 
@@ -75,34 +77,38 @@ private def inertiaIntertwiner {G : Type*} [Group G]
   map_add' v w := Subtype.ext (signIntertwiner.map_add (v : V) (w : V))
   map_smul' c v := Subtype.ext (signIntertwiner.map_smul c (v : V))
 
-/-- A normalizing element acts on the actual inertia-invariant subspace. -/
+/-- An element normalizing the inertia image acts on the actual invariant subspace. -/
 def inertiaFrobenius {G : Type*} [Group G]
-    (ρ : Representation ℚ G (Fin 2 → ℚ)) (I : Subgroup G)
-    (φ : G) (hφ : φ ∈ I.normalizer) :
-    Module.End ℚ (ρ.comp I.subtype).invariants :=
-  (ρ φ).restrict fun v hv i => by
-    have hi : φ⁻¹ * (i : G) * φ ∈ I :=
-      ((Subgroup.mem_normalizer_iff''.mp hφ) i).mp i.property
-    have hfix := hv ⟨_, hi⟩
-    change ρ (φ⁻¹ * (i : G) * φ) v = v at hfix
-    change ρ (i : G) (ρ φ v) = ρ φ v
+    (ρ : Representation ℚ (Equiv.Perm (Fin 3)) (Fin 2 → ℚ))
+    (π : G →* Equiv.Perm (Fin 3)) (I : Subgroup G)
+    (φ : G) (hφ : π φ ∈ (I.map π).normalizer) :
+    Module.End ℚ ((ρ.comp π).comp I.subtype).invariants :=
+  (ρ (π φ)).restrict fun v hv i => by
+    have hpi : π (i : G) ∈ I.map π := ⟨i, i.property, rfl⟩
+    have hi : (π φ)⁻¹ * π (i : G) * π φ ∈ I.map π :=
+      ((Subgroup.mem_normalizer_iff''.mp hφ) _).mp hpi
+    rcases hi with ⟨j, hj, hjπ⟩
+    have hfix := hv ⟨j, hj⟩
+    change ρ (π j) v = v at hfix
+    rw [hjπ] at hfix
+    change ρ (π (i : G)) (ρ (π φ) v) = ρ (π φ) v
     calc
-      ρ (i : G) (ρ φ v) = ρ ((i : G) * φ) v := by rw [map_mul]; rfl
-      _ = ρ (φ * (φ⁻¹ * (i : G) * φ)) v := by simp [← mul_assoc]
-      _ = ρ φ (ρ (φ⁻¹ * (i : G) * φ) v) := by rw [map_mul]; rfl
-      _ = ρ φ v := by rw [hfix]
+      ρ (π (i : G)) (ρ (π φ) v) = ρ (π (i : G) * π φ) v := by rw [map_mul]; rfl
+      _ = ρ (π φ * ((π φ)⁻¹ * π (i : G) * π φ)) v := by simp [← mul_assoc]
+      _ = ρ (π φ) (ρ ((π φ)⁻¹ * π (i : G) * π φ) v) := by rw [map_mul]; rfl
+      _ = ρ (π φ) v := by rw [hfix]
 
 /-- The sign self-twist preserves the full Frobenius characteristic polynomial,
 including when inertia acts nontrivially. Neither group needs to be finite. -/
 theorem inertia_frobenius_charpoly_eq {G : Type*} [Group G]
     (π : G →* Equiv.Perm (Fin 3)) (I : Subgroup G)
-    (φ : G) (hφ : φ ∈ I.normalizer) :
-    (inertiaFrobenius (standardRepresentation.comp π) I φ hφ).charpoly =
-      (inertiaFrobenius (signTwist.comp π) I φ hφ).charpoly := by
+    (φ : G) (hφ : π φ ∈ (I.map π).normalizer) :
+    (inertiaFrobenius standardRepresentation π I φ hφ).charpoly =
+      (inertiaFrobenius signTwist π I φ hφ).charpoly := by
   let e := inertiaIntertwiner π I
-  have hconj : e.conj (inertiaFrobenius (standardRepresentation.comp π) I φ hφ) =
-      inertiaFrobenius (signTwist.comp π) I φ hφ := by
-    ext w
+  have hconj : e.conj (inertiaFrobenius standardRepresentation π I φ hφ) =
+      inertiaFrobenius signTwist π I φ hφ := by
+    ext w : 1
     apply Subtype.ext
     change signIntertwiner
         (standardRepresentation (π φ) (signIntertwiner.symm (w : V))) =

@@ -32,20 +32,23 @@ internal sealed class S3InertiaSelfTwistDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("normalizer-action-on-inertia-invariants"),
                 DeclarationHandle.Create(Prefix + "inertiaFrobenius"),
-                H("A normalizing element acts on inertia invariants"),
+                H("An element normalizing the inertia image acts on inertia invariants"),
                 StatementSource.FromAuthor(All([
-                    B("G", C("Group")), B("r", C("Representation", Q(), F.Id("G"), V())),
+                    B("G", C("Group")), B("r", C("Representation", Q(), S(), V())),
+                    B("pi", C("Hom", F.Id("G"), S())),
                     B("I", C("Subgroup", F.Id("G"))), B("phi", F.Id("G"))],
-                    Imp(C("normalizes", F.Id("phi"), F.Id("I")),
-                        All([B("v", C("Inv", F.Id("r"), F.Id("I")))],
-                            Eq(C("Frob", F.Id("r"), F.Id("I"), F.Id("phi"), F.Id("v")),
-                                C("act", F.Id("r"), F.Id("phi"), F.Id("v"))))))),
+                    Imp(NormalizesImage(),
+                        All([B("v", C("Inv", C("compose", F.Id("r"), F.Id("pi")), F.Id("I")))],
+                            Eq(C("Frob", F.Id("r"), F.Id("pi"), F.Id("I"), F.Id("phi"), F.Id("v")),
+                                C("act", F.Id("r"), C("pi", F.Id("phi")), F.Id("v"))))))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Here Inv(r,I) is Mathlib's invariant submodule of the restriction of r to I. "
-                    + "The group G and its subgroup I are arbitrary. If v is I-invariant and phi "
-                    + "normalizes I, then i r(phi)v = r(phi) r(phi^-1 i phi)v = r(phi)v. "
-                    + "Thus restriction of r(phi) gives an endomorphism Frob(r,I,phi)."))),
+                    "Here Inv(r composed with pi,I) is Mathlib's invariant submodule of the "
+                    + "restriction of the pullback action to I. The group G and its subgroup I "
+                    + "are arbitrary. The hypothesis says that pi(phi) normalizes pi(I); it "
+                    + "does not require phi to normalize I. For each i in I, the conjugate "
+                    + "pi(phi)^-1 pi(i) pi(phi) is pi(j) for some j in I. This proves that "
+                    + "r(pi(phi)) preserves the invariant subspace, defining Frob(r,pi,I,phi)."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("ramified-s3-frobenius-characteristic-polynomial"),
@@ -54,7 +57,7 @@ internal sealed class S3InertiaSelfTwistDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(All([
                     B("G", C("Group")), B("pi", C("Hom", F.Id("G"), S())),
                     B("I", C("Subgroup", F.Id("G"))), B("phi", F.Id("G"))],
-                    Imp(C("normalizes", F.Id("phi"), F.Id("I")),
+                    Imp(NormalizesImage(),
                         Eq(Characteristic("rho"), Characteristic("sigma"))))),
                 AssessedProvenance.FromRepo(),
                 Blocks(
@@ -97,7 +100,8 @@ internal sealed class S3InertiaSelfTwistDocument : IScribeDocumentDefinition
     private static Formula Q() => Seq(Mathbb, Grp(F.Id("Q")));
     private static Formula S() => C("Perm", C("Fin", D(3)));
     private static Formula V() => C("Function", C("Fin", D(2)), Q());
+    private static Formula NormalizesImage() =>
+        C("normalizes", C("pi", F.Id("phi")), C("image", F.Id("pi"), F.Id("I")));
     private static Formula Characteristic(string representation) =>
-        C("charpoly", C("Frob", C("compose", F.Id(representation), F.Id("pi")),
-            F.Id("I"), F.Id("phi")));
+        C("charpoly", C("Frob", F.Id(representation), F.Id("pi"), F.Id("I"), F.Id("phi")));
 }
