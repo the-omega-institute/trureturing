@@ -1,6 +1,6 @@
 import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -36,9 +36,9 @@ theorem four_clock_offset_iff {ι : Type*} [Fintype ι]
     unfold cubic
     congr 1
     calc
-      _ = ∑ i, (x * y * z) * (weight i * node i ^ 0) -
+      _ = ∑ i, ((x * y * z) * (weight i * node i ^ 0) -
           (x * y + x * z + y * z) * (weight i * node i ^ 1) +
-          (x + y + z) * (weight i * node i ^ 2) - weight i * node i ^ 3 := by
+          (x + y + z) * (weight i * node i ^ 2) - weight i * node i ^ 3) := by
         apply Finset.sum_congr rfl
         intro i _
         ring
