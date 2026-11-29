@@ -40,6 +40,11 @@ internal sealed class ResolventTraceZeroCountDocument : IScribeDocumentDefinitio
                 "Thus known dimension, ordinary trace and n-1 distinct positive ordinary resolvent-trace samples determine the shifted determinant polynomial. An inverse trace at zero requires an invertible operator. " +
                 "These identifications explain the finite spectral application; they do not identify any operator with an arithmetic zero divisor.")),
             Paragraph(Text(
+                "For a finite map T with source dimension n at least two and G=T adjoint composed with T, the chiral self-adjoint operator D has off-diagonal blocks T and its adjoint. " +
+                "Use the resolvent convention (D-zI) inverse and sum its source-block scalar Weyl functions over an orthonormal source basis. The result is m(z)=z Tr((G-z squared I) inverse), so m(i sqrt(t))=i sqrt(t) P'(t)/P(t) for positive t. " +
+                "Consequently the same finite polynomial recovery follows from n-1 such Weyl samples when dimension and ordinary trace are known. The Cayley scattering ratio S=(m-i)/(m+i) preserves these sampled data. " +
+                "In a coprime real polynomial presentation m=B/A, the Hermite-Biehler function E=B+iA satisfies E sharp divided by E equals S. These identities retain the source trace and its unit counting weights.")),
+            Paragraph(Text(
                 "For a theta lift T in its original Hermitian metrics, G=T adjoint composed with T is positive semidefinite. Summing resolvent expectations over an orthonormal source basis gives the ordinary trace used here. " +
                 "A general cyclic port supplies weighted spectral residues instead of one unit per eigenvalue copy, so the cyclic-port two-sample countermodel does not contradict this recovery theorem. " +
                 "Alpoge's adjoint theta identity retains the automorphism masses and the full complex Rallis scalar; positivity cannot be transferred to a differently normalized arithmetic operator without a sign and metric comparison. " +
