@@ -248,9 +248,27 @@ Two explicit boundaries live in [Hearts.lean](D5/X_Frontier/Hearts.lean):
 - **O-6:** `o6WeilPositivityStatement` defines a Weil-positivity proposition.
   Defining that proposition supplies no proof of it.
 
-Both obligations remain open. Levent Alpöge’s proof establishes the classical
-Riemann hypothesis. The recommended Lean repository for that proof and Dirichlet
-GRH is maintained in the community’s primary repository [leanprover-community/riemann-hypothesis](https://github.com/leanprover-community/riemann-hypothesis). [Lean and Mathlib statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)
+Both Golden Observer obligations remain open.
+
+## Riemann hypothesis and Dirichlet GRH
+
+D5 includes Levent Alpöge’s Lean proof of the classical Riemann hypothesis and
+the generalized Riemann hypothesis for Dirichlet L-functions. The public entry
+exports five frozen theorems, including Mathlib’s `RiemannHypothesis`, right-half-plane
+nonvanishing and localization of zeros in the open critical strip for every
+Dirichlet character. Their axiom dependencies are `propext`,
+`Classical.choice` and `Quot.sound`. [D5 source](D5/S3/Zeros/GRH.lean) · [Frozen declarations](Golden/Frozen/state/D5/S3/Zeros/GRH.lean.json)
+
+```lean
+import D5.S3.Zeros.GRH
+
+example : RiemannHypothesis := riemannHypothesis
+example : DirichletLZerosOnLine := LFunction_eq_zero_re
+```
+
+The D5 port is based on the compact edition and builds against this repository’s
+pinned Mathlib. The Lean community maintains the primary upstream formalization.
+[Compact source](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact) · [Community repository](https://github.com/leanprover-community/riemann-hypothesis) · [Lean and Mathlib statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)
 
 ## First run
 
