@@ -43,9 +43,7 @@ internal sealed class HeinzA323111Document : IScribeDocumentDefinition
                         + "recurrence by splitting at the first part. They are bounded by (7/4)ⁿ. Each "
                         + "correction count is between zero and n·(7/4)ⁿ. The normalized error is at most "
                         + "2/n + 8·(7/8)ⁿ for n at least 2."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("oeis-a323111-half-total-composition-range"), ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 
     private static Formula LimitFormula()
     {
