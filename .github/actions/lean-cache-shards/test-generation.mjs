@@ -1034,3 +1034,87 @@ else:
   assert.equal(await readFile(join(root, 'commands'), 'utf8'),
     'compiler-receipts\ncompiler-units\ncompiler-receipts\nworker\nworker\ncompiler-units\nworker\n');
 });
+
+test('release deployments follow the pinned source through cancellation, retry and completion', async t => {
+  const { default: track } = await import('../../scripts/release-deployment.cjs');
+  const owner = 'the-omega-institute', repo = 'trureturing', fullName = owner + '/' + repo;
+  const workflows = [
+    ['Cache Release Publish', 'cache-release-publish', 'cache-release', 'push'],
+    ['DAG and truth release', 'truth-release-publish', 'truth-release', 'workflow_run'],
+  ];
+  const envKeys = ['GITHUB_RUN_ATTEMPT', 'GITHUB_REF_PROTECTED', 'GITHUB_WORKFLOW_REF'];
+  const saved = Object.fromEntries(envKeys.map(k => [k, process.env[k]]));
+  t.after(() => { for (const [k, v] of Object.entries(saved)) {
+    if (v === undefined) delete process.env[k]; else process.env[k] = v;
+  } });
+  // Report Release has its own observer for activation, live progress and completion.
+  await track({}, { repo: { owner, repo }, payload: { workflow_run: { name: 'Report Release Publish' } } });
+  for (const [name, file, environment, event] of workflows) {
+    const source = 'a'.repeat(40), id = 42, created_at = '2026-01-01T00:00:00Z';
+    const path = '.github/workflows/' + file + '.yml';
+    const context = { repo: { owner, repo }, ref: 'refs/heads/dev', workflow: name, eventName: event, runId: id };
+    const run = { id, run_attempt: 1, name, path, event, head_branch: 'dev',
+      head_repository: { full_name: fullName }, created_at };
+    const rows = [], statuses = [];
+    let loseResponse = environment === 'cache-release';
+    const api = {
+      async getWorkflowRun() { return { data: { created_at } }; },
+      async getWorkflowRunAttempt() { return { data: run }; },
+      async createDeployment(input) {
+        assert.equal(input.environment, environment);
+        assert.equal(input.ref, source);
+        assert.equal(input.auto_merge, false);
+        assert.deepEqual(input.required_contexts, []);
+        const row = { ...input, id: rows.length + 1, sha: input.ref, created_at };
+        rows.unshift(row);
+        if (loseResponse) {
+          loseResponse = false;
+          throw Object.assign(new Error('connection lost after create'), { status: 502 });
+        }
+        return { data: row };
+      },
+      async listDeploymentStatuses({ deployment_id }) {
+        return { data: statuses.filter(s => s.deployment_id === deployment_id).reverse() };
+      },
+      async createDeploymentStatus(input) { statuses.push(input); },
+    };
+    const github = { rest: { repos: api, actions: api },
+      paginate: { async *iterator() { for (const row of rows) yield { data: [row] }; } } };
+    Object.assign(process.env, { GITHUB_RUN_ATTEMPT: '1', GITHUB_REF_PROTECTED: 'true',
+      GITHUB_WORKFLOW_REF: fullName + '/' + path + '@refs/heads/dev' });
+    const observe = action => track(github, { ...context, payload: { action, workflow_run: run } });
+    Object.assign(run, { status: 'completed', conclusion: 'success' });
+    await observe('completed');
+    assert.equal(rows.length, 0);
+    await track(github, context, source);
+    await track(github, context, source);
+    assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 1 });
+    assert.deepEqual(statuses.map(s => s.state), ['in_progress']);
+    run.conclusion = 'cancelled';
+    await observe('completed');
+    await observe('completed');
+    assert.equal(statuses.at(-1).state, 'error');
+    assert.match(statuses.at(-1).description, /cancelled/);
+    assert.match(statuses.at(-1).log_url, /runs\/42\/attempts\/1$/);
+    Object.assign(run, { run_attempt: 2, status: 'in_progress', conclusion: null });
+    await observe('in_progress');
+    assert.deepEqual(rows[0].payload, { workflow_run_id: id, run_attempt: 2 });
+    Object.assign(run, { status: 'completed', conclusion: 'success' });
+    await observe('completed');
+    await observe('in_progress');
+    assert.deepEqual(statuses.map(s => s.state), ['in_progress', 'error', 'in_progress', 'success']);
+    assert.equal(rows.length, 2);
+    Object.assign(run, { run_attempt: 3, status: 'completed', conclusion: 'timed_out' });
+    await observe('completed');
+    assert.equal(rows.length, 2);
+    await observe('in_progress');
+    assert.equal(statuses.at(-1).state, 'error');
+    assert.match(statuses.at(-1).description, /timed_out/);
+    run.conclusion = 'failure';
+    await observe('completed');
+    assert.equal(statuses.at(-1).state, 'failure');
+    Object.assign(run, { run_attempt: 4, head_repository: { full_name: 'stranger/trureturing' } });
+    await observe('in_progress');
+    assert.equal(rows.length, 3);
+  }
+});
