@@ -22,9 +22,9 @@ internal sealed class CauchyGramBoundDocument : IScribeDocumentDefinition
     private static Formula Energy => Call("E", Id("c"));
     private static Formula Row => Seq(D(3), Sum, Underscore, Grp(Id("s"), InMacro, Sp, Fin), Sp,
         Open, Index("x", "r"), Minus, Index("x", "s"), Close,
-        Caret, Grp(Minus, D(2)), Le, Id("K"), Caret, Grp(D(2)));
+        Caret, Grp(Minus, D(2)), Le, Sp, Id("K"), Caret, Grp(D(2)));
     private static Formula Hypotheses => Seq(
-        Call("Injective", Id("x")), Land, Sp, D(0), Le, Id("K"), Land, Sp,
+        Call("Injective", Id("x")), Land, Sp, D(0), Le, Sp, Id("K"), Land, Sp,
         Open, All("r", Fin, Row), Close);
     private static Formula Bound => Seq(
         Lvert, Sp, Int, Underscore, Grp(Id("a")), Caret, Grp(Id("b")), Sp,
