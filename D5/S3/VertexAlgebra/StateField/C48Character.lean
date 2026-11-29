@@ -7,6 +7,7 @@
    digest: The weight-24 form and grade dimensions of a central-charge-48 character. -/
 
 import D5.S3.Arith.ModularForms.IntegralDiscriminant
+import D5.S3.VertexAlgebra.StateField.C48SerreSolution
 
 /-! For a central-charge-48 character `Z`, the weight-24 form is `Δ²Z`.
 The level-one Sturm bound determines this form from its first three coefficients.
@@ -17,6 +18,7 @@ set_option autoImplicit false
 namespace D5.S3.VertexAlgebra.StateField.C48Character
 
 open D5.S3.Arith.ModularForms
+open C48SerreSolution (numerator)
 open UpperHalfPlane ModularForm EisensteinSeries PowerSeries
 open scoped BigOperators MatrixGroups
 
@@ -78,20 +80,14 @@ private theorem coeff_shifted_discriminant (n : ℕ) :
   rw [PowerSeries.coeff_divXPowOrder, ModularForm.discriminant_qExpansion_order]
   exact discriminantCoefficient_correct (n + 1)
 
-private def candidate : ModularForm 𝒮ℒ 24 :=
-  let delta := (CuspForm.discriminant : ModularForm 𝒮ℒ 12)
-  ModularForm.mcast (by decide) (E₄.pow 6) -
-    (1488 : ℂ) • ModularForm.mcast (by decide) ((E₄.pow 3).mul delta) +
-    (159769 : ℂ) • ModularForm.mcast (by decide) (delta.pow 2)
-
 private theorem coeff_candidate (n : ℕ) :
-    (qExpansion 1 candidate).coeff n = (candidateCoeff n : ℂ) := by
+    (qExpansion 1 numerator).coeff n = (candidateCoeff n : ℂ) := by
   have delta_coeff (i : ℕ) :
       (qExpansion 1 (CuspForm.discriminant : ModularForm 𝒮ℒ 12)).coeff i =
         (discriminantCoefficient i : ℂ) := discriminantCoefficient_correct i
   let expansion := ModularForm.qExpansionAddHom one_pos one_mem_strictPeriods_SL 24
-  change (expansion candidate).coeff n = _
-  rw [candidate, map_add, map_sub]
+  change (expansion numerator).coeff n = _
+  rw [numerator, map_add, map_sub]
   simp only [expansion, ModularForm.qExpansionAddHom_apply, FunLike.coe_smul]
   rw [ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL,
     ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL]
@@ -132,10 +128,10 @@ theorem character_formula_and_dimensions (d : ℕ → ℕ)
     rw [coeff_convolutionPow coeff_shifted_discriminant,
       (coefficient_certificate ⟨i, hi_lt⟩).2]
     simp only [PowerSeries.coeff_mk, dim]
-  have identify : f = candidate := by
+  have identify : f = numerator := by
     apply sub_eq_zero.mp
     apply ModularForm.sturm_bound_levelOne
-    have order : (↑(3 : ℕ) : ℕ∞) ≤ (qExpansion 1 (f - candidate)).order := by
+    have order : (↑(3 : ℕ) : ℕ∞) ≤ (qExpansion 1 (f - numerator)).order := by
       apply PowerSeries.nat_le_order_iff.mpr
       intro n hn
       rw [ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL,
@@ -170,7 +166,29 @@ theorem character_formula_and_dimensions (d : ℕ → ℕ)
   change (d 3 : ℂ) = 42987520 at three
   change (d 4 : ℂ) = 40491909396 at four
   change (d 5 : ℂ) = 8504046600192 at five
-  exact ⟨identify, by exact_mod_cast three, by exact_mod_cast four, by exact_mod_cast five⟩
+  exact ⟨by simpa only [numerator] using identify,
+    by exact_mod_cast three, by exact_mod_cast four, by exact_mod_cast five⟩
+
+/-- If the discriminant square times a function is the weight-24 form with the
+specified character expansion, that function satisfies the weight-zero MLDE. -/
+theorem analytic_character_solves_mlde (d : ℕ → ℕ)
+    (hd0 : d 0 = 1) (hd1 : d 1 = 0) (hd2 : d 2 = 1) (f : ModularForm 𝒮ℒ 24)
+    (expansion : qExpansion 1 f =
+      (qExpansion 1 ModularForm.discriminant).divXPowOrder ^ 2 *
+        PowerSeries.mk (fun n => (d n : ℂ)))
+    (F : ℍ → ℂ)
+    (regularized : ∀ z, ModularForm.discriminant z ^ 2 * F z = f z) :
+    C48SerreSolution.mlde 0 F = 0 := by
+  have hf : f = numerator := by
+    simpa only [numerator] using
+      (character_formula_and_dimensions d hd0 hd1 hd2 f expansion).1
+  have hF : F = C48SerreSolution.character := by
+    funext z
+    change F z = numerator z / ModularForm.discriminant z ^ 2
+    apply (eq_div_iff (pow_ne_zero 2 (ModularForm.discriminant_ne_zero z))).2
+    simpa only [mul_comm (F z), hf] using regularized z
+  rw [hF]
+  exact C48SerreSolution.character_solves_mlde
 
 run_cmd do
   let name := ``character_formula_and_dimensions
