@@ -2856,6 +2856,213 @@ theorem casimirResidualTwelve_mode_nine_pair
 
 end MixedMatrixElement
 
+section MixedTrace
+
+open C48LowerPairTrace (OddPrimaryModes high_odd_primary_lower_traces)
+open C48MixedPrimaryTrace (onePoint lowerPairTrace primary_commutator translation_mode_of_conformal)
+open C48VacuumWard (positiveWord projected_vacuum_pairing_of_top)
+
+private theorem oddPrimaryModes {h : ℤ} {u : V}
+    (translate : F.translation = μ 0 ω)
+    (weight : μ 1 ω u = (h : ℂ) • u)
+    (highest : ∀ n > (0 : ℤ), μ (n + 1) ω u = 0)
+    (adjoint : ∀ (j : ℤ) (x y : V), form (μ j u x) y = -form x (μ (2 * h - 2 - j) u y)) :
+    OddPrimaryModes F ω form h u :=
+  ⟨fun m j => primary_commutator (translation_mode_of_conformal translate) (by rw [translate])
+      weight highest m j F.vacuum, adjoint⟩
+
+include vir grades gradeOne hi primaryRange in
+private theorem trace_product_eq_compressed [FiniteDimensional ℂ P]
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (x y : V), form (μ (1 - n) ω x) y = form x (μ (n + 1) ω y))
+    {h : ℤ} {u v : V} (hu : u ∈ G.grade h) (hv : v ∈ G.grade 5)
+    (highest : ∀ n > (0 : ℤ), μ (n + 1) ω v = 0)
+    (adjoint : ∀ x y : V, form (μ 4 v x) y = -form x (μ 4 v y)) :
+    LinearMap.trace ℂ (G.grade 3) (G.modeProduct hu hv 3 3) =
+      LinearMap.trace ℂ P (projectedZeroModeAt e hu * projectedZeroModeAt e hv) := by
+  let d := μ (-2) ω F.vacuum
+  let A := (e).symm.conj (G.modeBlock hu 3 3)
+  let B := (e).symm.conj (G.modeBlock hv 3 3)
+  let i := LinearMap.inl ℂ P ℂ
+  let p := LinearMap.fst ℂ P ℂ
+  have coords := (splitOfRange vir grades iP hi primaryRange).property
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have kill : μ 4 v d = 0 := by
+    have read := C48VacuumWard.zero_mode_on_vacuum_descendant homega hv (by decide)
+      gradeOne grades.vacuum_span
+    have h3 : μ 3 ω v = 0 := highest 2 (by decide)
+    have h4 : μ 4 ω v = 0 := highest 3 (by decide)
+    simpa only [show (5 : ℤ) - 1 = 4 by decide, show (5 : ℤ) - 2 = 3 by decide,
+      h3, h4, map_zero, smul_zero, add_zero] using read
+  have orthogonal (a : P) : form (iP a) d = 0 := by
+    rw [grades.symmetric.eq, show d = μ (1 - 3) ω F.vacuum by rfl, virAdj,
+      primary_highest vir grades gradeOne iP primaryRange a 3 (by decide), map_zero]
+  have norm : form d d = 96 := by
+    change form (μ (1 - 3) ω F.vacuum) d = _
+    rw [virAdj 3, show (3 : ℤ) + 1 = 4 by decide]
+    change form F.vacuum (μ 4 ω (μ (-2) ω F.vacuum)) = _
+    rw [C48PrimaryGradeThree.mode_three_descendant vir, map_smul, smul_eq_mul,
+      grades.vacuum_norm, mul_one]
+  have block (x : P × ℂ) : B x = (projectedZeroModeAt e hv x.1, 0) := by
+    have read := congrArg Subtype.val ((e).apply_symm_apply (G.modeBlock hv 3 3 (e x)))
+    change (e (B x) : V) = μ 4 v (e x) at read
+    rw [coords (B x), coords x, map_add, map_smul, kill, smul_zero, add_zero] at read
+    have orth := adjoint (iP x.1) d
+    rw [kill, map_zero, neg_zero, ← read, form.map_add₂, form.map_smul₂,
+      orthogonal, norm, zero_add, smul_eq_mul] at orth
+    have hzero : (B x).2 = 0 := (mul_eq_zero.mp orth).resolve_right (by norm_num)
+    have hfst : (B x).1 = projectedZeroModeAt e hv x.1 := by
+      have read' := (congrArg Subtype.val ((e).apply_symm_apply
+        (G.modeBlock hv 3 3 (e (x.1, 0)))))
+      change (e (B (x.1, 0)) : V) = μ 4 v (e (x.1, 0)) at read'
+      rw [coords (x.1, 0), zero_smul, add_zero] at read'
+      exact congrArg Prod.fst ((e).injective (Subtype.ext
+        ((coords (B x)).trans (read.trans read'.symm))))
+    exact Prod.ext hfst hzero
+  have bmap : B = i.comp ((projectedZeroModeAt e hv).comp p) := by
+    apply LinearMap.ext
+    intro x
+    exact block x
+  have conjugated : (e).symm.conj (G.modeProduct hu hv 3 3) = A.comp B := by
+    apply LinearMap.ext
+    intro x
+    change (e).symm (G.modeBlock hu 3 3 (G.modeBlock hv 3 3 (e x))) =
+      (e).symm (G.modeBlock hu 3 3 (e ((e).symm (G.modeBlock hv 3 3 (e x)))))
+    rw [LinearEquiv.apply_symm_apply]
+  rw [← LinearMap.trace_conj' _ (e).symm, conjugated, bmap]
+  change LinearMap.trace ℂ (P × ℂ) ((((A.comp i).comp (projectedZeroModeAt e hv)).comp p)) = _
+  rw [LinearMap.trace_comp_comm' p]
+  rfl
+
+private theorem onePoint_eq_zeroModeTrace {h k : ℤ} {u v : V}
+    (hu : u ∈ G.grade h) (hv : v ∈ G.grade k) (i : ℕ) :
+    onePoint G hu hv i = G.zeroModeTrace (h + k - i) (μ ((i : ℤ) - 1) u v) := by
+  have mem : μ ((i : ℤ) - 1) u v ∈ G.grade (h + k - i) := by
+    simpa only [show h + k - ((i : ℤ) - 1) - 1 = h + k - i by omega] using
+      G.mode_mem hu hv ((i : ℤ) - 1)
+  rw [G.zeroModeTrace_eq mem]
+  rfl
+
+include vir grades gradeOne hi primaryRange in
+/-- For the actual weight-seven and weight-five primary modes, the grade-three
+product trace equals the weight-twelve Casimir matrix element. -/
+theorem projected_seven_five_trace_eq_casimir
+    (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+    (pairing : ∀ p q : P, form (iP p) (iP q) = s p q)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (x y : V), form (μ (1 - n) ω x) y = form x (μ (n + 1) ω y))
+    (adjP : ∀ (p : P) (j : ℤ) (x y : V),
+      form (μ j (iP p) x) y = -form x (μ (4 - j) (iP p) y))
+    (design : GradeThreeConformalTraceDesign G ω 11)
+    (nondegenerate : ∀ n, 6 ≤ n → n ≤ 11 → (form.restrict (G.grade n)).Nondegenerate)
+    (residualHighest : ∀ n > (0 : ℤ), μ (n + 1) ω (casimirResidualTwelve F ω b hs iP) = 0)
+    {u v : V} (hu : u ∈ G.grade 7) (hv : v ∈ G.grade 5)
+    (weightU : μ 1 ω u = (7 : ℂ) • u) (weightV : μ 1 ω v = (5 : ℂ) • v)
+    (highestU : ∀ n > (0 : ℤ), μ (n + 1) ω u = 0)
+    (highestV : ∀ n > (0 : ℤ), μ (n + 1) ω v = 0)
+    (adjU : ∀ (j : ℤ) (x y : V), form (μ j u x) y = -form x (μ (12 - j) u y))
+    (adjV : ∀ (j : ℤ) (x y : V), form (μ j v x) y = -form x (μ (8 - j) v y)) :
+    LinearMap.trace ℂ P (projectedZeroModeAt e hu * projectedZeroModeAt e hv) =
+      form u (μ 9 (casimirResidualTwelve F ω b hs iP) v) := by
+  let _ := b.finiteDimensional_of_finite
+  let _ : FiniteDimensional ℂ (G.grade 3) :=
+    FiniteDimensional.of_surjective (e).toLinearMap (e).surjective
+  let _ : FiniteDimensional ℂ (G.grade 0) :=
+    grades.vacuum_span ▸ FiniteDimensional.span_singleton ℂ F.vacuum
+  let _ : FiniteDimensional ℂ (G.grade 2) :=
+    grades.conformal_span ▸ FiniteDimensional.span_singleton ℂ ω
+  let K := casimirResidualTwelve F ω b hs iP
+  have modesU := oddPrimaryModes translate weightU highestU adjU
+  have modesV := oddPrimaryModes translate weightV highestV adjV
+  have commU (r j : ℤ) := primary_commutator (translation_mode_of_conformal translate)
+    (show μ 0 ω u = F.translation u by rw [translate]) weightU highestU r j v
+  have top : form (μ (7 + 5 - 1) u v) F.vacuum = 0 := by
+    have kill : μ 1 u F.vacuum = 0 := F.creativity u 1 (by decide)
+    rw [adjU, show (12 : ℤ) - (7 + 5 - 1) = 1 by decide,
+      kill, map_zero, neg_zero]
+  have read (rs : List ℤ) (positive : ∀ r ∈ rs, 0 < r) (j : ℤ)
+      (total : rs.sum + j = 7 + 5 - 1) :
+      form F.vacuum (positiveWord F ω rs (μ j u v)) = 0 := by
+    simpa only [LinearMap.id_apply, mul_zero] using
+      projected_vacuum_pairing_of_top grades hu hv top (fun r _ j => commU r j) highestV
+        LinearMap.id rfl (fun _ _ _ => rfl) rs positive j total
+  have orthogonal (j : ℤ) :
+      ∀ w ∈ descendantLevel F ω F.vacuum (7 + 5 - j - 1), form w (μ j u v) = 0 := by
+    change descendantLevel F ω F.vacuum _ ≤ LinearMap.ker (form.flip (μ j u v))
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨rs, positive, total, rfl⟩
+    change form (descendant F ω F.vacuum rs) (μ j u v) = 0
+    rw [descendant_vacuum_eq_word, vacuumWord_adjoint virAdj]
+    exact read rs positive j (by omega)
+  have lower (i : ℕ) (hi₀ : 0 < i) (hi₇ : i < 7) : onePoint G hu hv i = 0 := by
+    have mem : μ ((i : ℤ) - 1) u v ∈ G.grade (7 + 5 - i) := by
+      simpa only [show (7 : ℤ) + 5 - ((i : ℤ) - 1) - 1 = 7 + 5 - i by omega] using
+        G.mode_mem hu hv ((i : ℤ) - 1)
+    rw [onePoint_eq_zeroModeTrace, G.zeroModeTrace_eq mem]
+    exact trace_zero_of_orthogonal grades design virAdj (nondegenerate _ (by omega) (by omega))
+      mem (by omega) (by omega) (by
+        simpa only [show (7 : ℤ) + 5 - ((i : ℤ) - 1) - 1 = 7 + 5 - i by omega] using
+          orthogonal ((i : ℤ) - 1))
+  obtain ⟨lowerTwo, lowerZero⟩ := high_odd_primary_lower_traces grades hu hv
+    (by decide) (by decide) modesU modesV
+  have reduce : LinearMap.trace ℂ (G.grade 3) (G.modeProduct hu hv 3 3) =
+      onePoint G hu hv 0 := by
+    have calcTrace := G.two_zero_mode_trace_grade_three (h := 7) (by decide) hu hv gradeOne
+    change _ = (∑ i ∈ Finset.range 7, ((6 : ℕ).choose i : ℂ) * onePoint G hu hv i) -
+      lowerPairTrace G hu hv 2 - lowerPairTrace G hu hv 0 at calcTrace
+    rw [calcTrace, lowerTwo, lowerZero, sub_zero, sub_zero,
+      Finset.sum_eq_single 0]
+    · simp
+    · intro i hi hn
+      rw [lower i (Nat.pos_of_ne_zero hn) (Finset.mem_range.mp hi), mul_zero]
+    · simp
+  have mem : μ (-1) u v ∈ G.grade 12 := by
+    simpa only [show (7 : ℤ) + 5 - (-1) - 1 = 12 by decide] using G.mode_mem hu hv (-1)
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have vacuumZero := zero_mode_vacuum_coordinate iP e
+    (splitOfRange vir grades iP hi primaryRange).property
+    (fun p => primary_highest vir grades gradeOne iP primaryRange p 3 (by decide))
+    homega mem (by decide) gradeOne grades.vacuum_span translate vir
+    (form F.vacuum) grades.vacuum_norm
+  have first := read [9, 3] (by decide) (-1) (by decide)
+  have second := read [10, 2] (by decide) (-1) (by decide)
+  change form F.vacuum (μ 4 ω (μ 10 ω (μ (-1) u v))) = 0 at first
+  change form F.vacuum (μ 3 ω (μ 11 ω (μ (-1) u v))) = 0 at second
+  rw [show (12 : ℤ) - 2 = 10 by decide, show (12 : ℤ) - 1 = 11 by decide,
+    first, second, mul_zero, mul_zero, zero_div, zero_div, add_zero] at vacuumZero
+  have vacPair : form (vacuumProjectionTwelve F ω) (μ (-1) u v) = 0 := by
+    apply orthogonal (-1)
+    rw [show (7 : ℤ) + 5 - (-1) - 1 = 12 by decide, descendantLevel_twelve_eq_word_span vir]
+    exact vacuumProjectionTwelve_mem_span
+  have translationPair {x : V} (highest : ∀ n > (0 : ℤ), μ (n + 1) ω x = 0) (y : V) :
+      form (F.translation y) x = 0 := by
+    rw [translate, show (0 : ℤ) = 1 - 1 by decide, virAdj 1, highest 1 (by decide), map_zero]
+  have swapProduct := skew_pair 0 grades.symmetric (a := u) (v := v) (z := K)
+    (translationPair residualHighest)
+  have swapResidual := skew_pair 10 grades.symmetric (a := v) (v := K) (z := u)
+    (translationPair highestU)
+  change form K (μ (-1) u v) = (-1 : ℂ) ^ (0 : ℤ) * form (μ (-1) v u) K at swapProduct
+  change form u (μ 9 v K) = (-1 : ℂ) ^ (10 : ℤ) * form (μ 9 K v) u at swapResidual
+  norm_num at swapProduct swapResidual
+  have transfer : form K (μ (-1) u v) = -form u (μ 9 K v) := by
+    rw [swapProduct, adjV, show (8 : ℤ) - (-1) = 9 by decide,
+      show form u (μ 9 v K) = form u (μ 9 K v) by
+        simpa only [grades.symmetric.eq (μ 9 K v) u] using swapResidual]
+  rw [← trace_product_eq_compressed vir grades gradeOne iP hi primaryRange translate virAdj hu hv
+    highestV (by simpa using adjV 4), reduce, onePoint_eq_zeroModeTrace]
+  change G.zeroModeTrace 12 (μ (-1) u v) = _
+  rw [G.zeroModeTrace_eq mem, trace_eq_primary_of_vacuum_diagonal_zero e mem vacuumZero]
+  have sign := casimir_pair_eq_neg_trace vir grades gradeOne iP hi primaryRange
+    (show Even (12 : ℤ) by decide) b hs pairing translate virAdj adjP mem
+  have resPair : form K (μ (-1) u v) =
+      -LinearMap.trace ℂ P (projectedZeroModeAt e mem) := by
+    simpa only [K, casimirResidualTwelve, form.map_sub₂, vacPair, sub_zero] using sign
+  simpa only [neg_inj] using resPair.symm.trans transfer
+
+#print axioms projected_seven_five_trace_eq_casimir
+
+end MixedTrace
+
 end
 
 end D5.S3.VertexAlgebra.StateField.C48CasimirTrace

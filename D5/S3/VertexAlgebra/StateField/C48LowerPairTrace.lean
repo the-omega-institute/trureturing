@@ -147,21 +147,36 @@ theorem weightThree_lower_traces (H : LowerGrades G ω form)
       H.vacuum_norm]
     ring
 
+/-- Odd-primary raising modes of weights at least four kill both lower-grade generators. -/
+theorem high_odd_primary_lower_traces (H : LowerGrades G ω form)
+    {h k : ℤ} {a b : V} (ha : a ∈ G.grade h) (hb : b ∈ G.grade k)
+    (hh : 4 ≤ h) (hk : 4 ≤ k)
+    (aModes : OddPrimaryModes F ω form h a) (bModes : OddPrimaryModes F ω form k b) :
+    lowerPairTrace G ha hb 2 = 0 ∧ lowerPairTrace G ha hb 0 = 0 := by
+  have killConformal {w : ℤ} {v : V} (hw : 4 ≤ w)
+      (modes : OddPrimaryModes F ω form w v) : μ (w - 2) v ω = 0 := by
+    have kill : μ (w - 4) v F.vacuum = 0 := F.creativity v (w - 4) (by omega)
+    rw [on_conformal (by omega) modes, kill, smul_zero]
+  constructor
+  · rw [lowerTrace_of_raising_modes G ha hb H.conformal_span (by rw [H.conformal_norm]; norm_num)
+      H.symmetric aModes bModes 0 0
+      (by simpa only [show h + 2 - 3 - 1 = h - 2 by omega, zero_smul] using
+        killConformal hh aModes)
+      (by simpa only [show k + 2 - 3 - 1 = k - 2 by omega, zero_smul] using
+        killConformal hk bModes)]
+    simp
+  · rw [lowerTrace_of_raising_modes G ha hb H.vacuum_span (by rw [H.vacuum_norm]; norm_num)
+      H.symmetric aModes bModes 0 0
+      (by rw [zero_smul]; exact F.creativity a (h + 0 - 3 - 1) (by omega))
+      (by rw [zero_smul]; exact F.creativity b (k + 0 - 3 - 1) (by omega))]
+    simp
+
 /-- The weight-five raising modes kill both lower-grade generators. -/
 theorem weightFive_lower_traces (H : LowerGrades G ω form)
     {a b : V} (ha : a ∈ G.grade 5) (hb : b ∈ G.grade 5)
     (aModes : OddPrimaryModes F ω form 5 a) (bModes : OddPrimaryModes F ω form 5 b) :
-    lowerPairTrace G ha hb 2 = 0 ∧ lowerPairTrace G ha hb 0 = 0 := by
-  constructor
-  · rw [lowerTrace_of_raising_modes G ha hb H.conformal_span (by rw [H.conformal_norm]; norm_num)
-      H.symmetric aModes bModes 0 0 (by simp [five_on_conformal aModes])
-      (by simp [five_on_conformal bModes])]
-    simp
-  · rw [lowerTrace_of_raising_modes G ha hb H.vacuum_span (by rw [H.vacuum_norm]; norm_num)
-      H.symmetric aModes bModes 0 0
-      (by simpa [modesOfStateField] using F.creativity a 1 (by decide))
-      (by simpa [modesOfStateField] using F.creativity b 1 (by decide))]
-    simp
+    lowerPairTrace G ha hb 2 = 0 ∧ lowerPairTrace G ha hb 0 = 0 :=
+  high_odd_primary_lower_traces H ha hb (by decide) (by decide) aModes bModes
 
 /-- The weight-five mode kills each lower-grade generator on the way up, and
 its adjoint makes the weight-five return to each lower line vanish as well. -/
