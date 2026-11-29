@@ -4,8 +4,7 @@
    mirror-E: none(waiver:no-independent-evidence-module)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Acyclic]
    utility: none
-   digest: A finite edge family with deficit greater than one leaves unmarked vertices in two
-   components outside a distinguished vertex. -/
+   digest: A finite edge family with deficit greater than one leaves unmarked vertices in two components outside a distinguished vertex. -/
 
 
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
