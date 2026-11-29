@@ -3613,7 +3613,8 @@ private theorem mixed_mode_three_split (a r : V) :
     Rat.cast_div] at split
   exact split.trans (add_comm _ _)
 
-private def mixedFourAction (ω : V) (iP : P →ₗ[ℂ] V) : P →ₗ[ℂ] Module.End ℂ V :=
+/-- The weight-four mixed channel, with its level-one descendant removed. -/
+def mixedFourAction (ω : V) (iP : P →ₗ[ℂ] V) : P →ₗ[ℂ] Module.End ℂ V :=
   (μ 3).comp iP - (1 / 6 : ℂ) • ((LinearMap.llcomp ℂ V V V (μ 0 ω)).comp ((μ 4).comp iP))
 
 private def mixedFiveAction (ω : V) (iP : P →ₗ[ℂ] V) : P →ₗ[ℂ] Module.End ℂ V :=
@@ -3716,6 +3717,175 @@ private theorem mixed_three_eq_neg_action (conformal : ope.conformal = ω)
     projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj (gradeR r) a b
   rw [grades.symmetric.eq (iP b), ← mixed_mode_four_eq (ω := ω), ← hc, pairing, read] at skew
   rw [s.map_sub₂, map_neg, LinearMap.neg_apply, skew, sub_self]
+
+section SecondCompression
+
+variable [FiniteDimensional ℂ P] {t : BilinForm ℂ R}
+
+/-- The adjoint into the nondegenerate weight-three summand, using the
+ambient form on the images of weight-four channels. -/
+def primaryPairAdjoint (hn : s.Nondegenerate) (f : P →ₗ[ℂ] V) : V →ₗ[ℂ] P :=
+  (s.toDual hn).symm.toLinearMap.comp (f.dualMap.comp form)
+
+private theorem primaryPairAdjoint_pair (hn : s.Nondegenerate) (f : P →ₗ[ℂ] V) (x : V) (a : P) :
+    s (primaryPairAdjoint (form := form) hn f x) a = form x (f a) :=
+  LinearMap.congr_fun ((s.toDual hn).apply_symm_apply (f.dualMap (form x))) a
+
+variable [FiniteDimensional ℂ R]
+
+/-- The weight-five projection of the ordinary mixed mode `c₂r`, defined
+by its pairing with the included weight-five primaries. -/
+def mixedFiveCompression (ht : t.Nondegenerate) (c : P) : R →ₗ[ℂ] R :=
+  (t.toDual ht).symm.toLinearMap.comp
+    (ope.iR.dualMap.comp
+      (LinearMap.comp form ((μ 2 (ope.iP c)).comp ope.iR)))
+
+private theorem mixedFiveCompression_pair (ht : t.Nondegenerate) (c : P) (r d : R) :
+    t (mixedFiveCompression (form := form) ope ht c r) d =
+      form (μ 2 (ope.iP c) (ope.iR r)) (ope.iR d) :=
+  LinearMap.congr_fun ((t.toDual ht).apply_symm_apply
+    (ope.iR.dualMap (form (μ 2 (ope.iP c) (ope.iR r))))) d
+
+include vir grades gradeOne hi primaryRange in
+/-- Pairing the actual weight-drop commutator with a weight-three primary
+yields the second Borcherds identity on the weight-three operators. Here
+`T` and `E` take values in the ambient space via the weight-four inclusion. -/
+theorem second_borcherds_compression
+    (conformal : ope.conformal = ω) (sameInclusion : ope.iP = iP)
+    (hn : s.Nondegenerate) (ht : t.Nondegenerate)
+    (formP : s.IsSymm) (modePairings : ModePairings ope t)
+    (pairing : ∀ a b, form (iP a) (iP b) = s a b)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (x y : V), form (μ (1 - n) ω x) y = form x (L n y))
+    (adjP : ∀ (p : P) (j : ℤ) (x y : V), form (μ j (ope.iP p) x) y =
+      -form x (μ (4 - j) (ope.iP p) y))
+    (adjR : ∀ (r : R) (x y : V), form (μ 6 (ope.iR r) x) y =
+      -form x (μ 2 (ope.iR r) y))
+    (gradeR : ∀ r, ope.iR r ∈ G.grade 5) (weightP : ∀ a, L 0 (iP a) = (3 : ℂ) • iP a)
+    (weightR : ∀ r, L 0 (ope.iR r) = (5 : ℂ) • ope.iR r)
+    (highestR : ∀ r n, 0 < n → L n (ope.iR r) = 0) (c : P) (r : R) :
+    let T := (LinearMap.applyₗ (R := ℂ) (ope.iR r)).comp (mixedFourAction (F := F) ω ope.iP)
+    let E := ope.iQ.comp (ope.C c)
+    let Z := ope.weightFiveAction
+    let B₃ := ope.primaryAction
+    Z (mixedFiveCompression (form := form) ope ht c r) =
+      (primaryPairAdjoint (form := form) hn T).comp E -
+        (primaryPairAdjoint (form := form) hn E).comp T -
+        (1 / 2 : ℂ) • (Z r * B₃ c - B₃ c * Z r) + (1 / 6 : ℂ) • B₃ (Z r c) := by
+  let T := (LinearMap.applyₗ (R := ℂ) (ope.iR r)).comp (mixedFourAction (F := F) ω ope.iP)
+  let E := ope.iQ.comp (ope.C c)
+  let Z := ope.weightFiveAction
+  let B₃ := ope.primaryAction
+  have ga (a : P) : ope.iP a ∈ G.grade 3 := by
+    rw [sameInclusion]
+    exact primary_mem_grade_three iP primaryRange a
+  have pa (a : P) (n : ℤ) (hn : 0 < n) : L n (ope.iP a) = 0 := by
+    rw [sameInclusion]
+    exact primary_highest vir grades gradeOne iP primaryRange a n hn
+  have trans_primary {y : V} (py : L 1 y = 0) (x : V) :
+      form (F.translation x) y = 0 := by
+    rw [translate, show (0 : ℤ) = 1 - 1 by decide, virAdj 1, py, map_zero]
+  have primT (b : P) (n : ℤ) (hn : 0 < n) : L n (T b) = 0 := by
+    change L n (mixedFourAction (F := F) ω ope.iP b (ope.iR r)) = 0
+    rw [mixedFourAction_apply]
+    have wb : L 0 (ope.iP b) = (3 : ℂ) • ope.iP b := by
+      rw [sameInclusion]
+      exact weightP b
+    exact (mixedPrimaryComponent_spec vir grades gradeOne (ga b) (gradeR r)
+      translate wb (weightR r) (pa b) (highestR r) 4 (by decide) (by decide)).2.2.1 n hn
+  have descB (u a : P) : form (μ 2 (ope.iP u) (ope.iP a)) (ope.iP c) =
+      s (B₃ u a) c := by
+    rw [ope.ope_two, conformal, form.map_sub₂, form.map_smul₂,
+      show (-2 : ℤ) = 1 - 3 by decide, virAdj 3, pa c 3 (by decide), map_zero, smul_zero,
+      sub_zero, LocalOPE.primaryAction_apply, sameInclusion, pairing]
+  have mixedB (b : P) : μ 4 (ope.iP b) (ope.iR r) = ope.iP (-Z r b) := by
+    simp only [sameInclusion]
+    rw [← mixed_mode_four_eq (ω := ω)]
+    exact mixed_three_eq_neg_action vir grades gradeOne iP hi primaryRange ope
+      conformal sameInclusion hn pairing translate virAdj gradeR weightP weightR highestR b r
+  have insertE (a b : P) : form (μ 3 (ope.iP a) (T b)) (ope.iP c) = -form (T b) (E a) := by
+    have vacuum₁ : form (μ (-3) ω F.vacuum) (T b) = 0 := by
+      rw [show (-3 : ℤ) = 1 - 4 by decide, virAdj 4, primT b 4 (by decide), map_zero]
+    have vacuum₂ : form (μ (-1) ω (μ (-1) ω F.vacuum)) (T b) = 0 := by
+      rw [show (-1 : ℤ) = 1 - 2 by decide, virAdj 2, primT b 2 (by decide), map_zero]
+    have skew := skew_pair 2 grades.symmetric (a := ope.iP a) (v := ope.iP c)
+      (z := T b) (trans_primary (primT b 1 (by decide)))
+    norm_num at skew
+    rw [adjP a 3, show (4 : ℤ) - 3 = 1 by decide, skew, ope.ope_one, conformal]
+    simp only [form.map_add₂, form.map_sub₂, form.map_smul₂, vacuum₁, vacuum₂,
+      trans_primary (primT b 1 (by decide)), smul_zero, add_zero, sub_zero, grades.symmetric.eq (T b)]
+    rfl
+  have composition (a b : P) :
+      form (μ 3 (ope.iP a) (μ 3 (ope.iP b) (ope.iR r))) (ope.iP c) =
+        -form (T b) (E a) - (1 / 2 : ℂ) * s (B₃ a (Z r b)) c := by
+    have split : μ 3 (ope.iP b) (ope.iR r) =
+        T b + (1 / 6 : ℂ) • F.translation (μ 4 (ope.iP b) (ope.iR r)) := by
+      rw [translate, ← mixed_mode_four_eq (ω := ω), mixed_mode_three_split (ω := ω)]
+      congr 1
+      exact (mixedFourAction_apply (F := F) (ω := ω) ope.iP b (ope.iR r)).symm
+    have move (x : V) :
+        form (μ 3 (ope.iP a) (F.translation x)) (ope.iP c) =
+          (3 : ℂ) * form (μ 2 (ope.iP a) x) (ope.iP c) := by
+      have cov := congrArg (fun M : Module.End ℂ V => form (M x) (ope.iP c))
+        (F.covariance (ope.iP a) 3)
+      change form (F.translation (μ 3 (ope.iP a) x) - μ 3 (ope.iP a) (F.translation x))
+        (ope.iP c) = form ((-3 : ℂ) • μ 2 (ope.iP a) x) (ope.iP c) at cov
+      rw [form.map_sub₂, trans_primary (pa c 1 (by decide)), zero_sub,
+        form.map_smul₂, smul_eq_mul] at cov
+      linear_combination -cov
+    rw [split, map_add, form.map_add₂, map_smul, form.map_smul₂, smul_eq_mul, insertE,
+      move, mixedB]
+    simp only [map_neg, LinearMap.neg_apply, descB]
+    ring
+  have readD (d : R) : form (μ 6 (ope.iR d) (ope.iR r)) (ope.iP c) =
+      -t (mixedFiveCompression (form := form) ope ht c r) d := by
+    have skew := skew_pair 3 grades.symmetric (a := ope.iR d) (v := ope.iP c)
+      (z := ope.iR r) (trans_primary (highestR r 1 (by decide)))
+    norm_num at skew
+    rw [adjR d, skew, neg_neg, adjP c 2, show (4 : ℤ) - 2 = 2 by decide,
+      grades.symmetric.eq (ope.iR d),
+      mixedFiveCompression_pair]
+  have skewZ (a b : P) : s (Z r a) b = -s a (Z r b) := by
+    rw [formP.eq a, modePairings.weightFive, modePairings.weightFive,
+      LocalOPE.wedge_swap a b, map_neg, map_neg, neg_neg]
+  have cyc (a x y : P) : s (B₃ a x) y = s (B₃ y a) x := by
+    calc
+      s (B₃ a x) y = s a (B₃ x y) := by
+        rw [modePairings.bracket, LocalOPE.primaryAction_apply]
+      _ = s (B₃ x y) a := formP.eq _ _
+      _ = s x (B₃ y a) := by rw [modePairings.bracket, LocalOPE.primaryAction_apply]
+      _ = s (B₃ y a) x := formP.eq _ _
+  have commute := primary_commutator_three_borcherds_pair ope formP grades ga conformal
+    translate virAdj (r := ope.iR r) (v := ope.iP c)
+  change Z (mixedFiveCompression (form := form) ope ht c r) = _
+  apply LinearMap.ext
+  intro a
+  apply (s.toDual hn).injective
+  apply LinearMap.ext
+  intro b
+  change s (Z (mixedFiveCompression (form := form) ope ht c r) a) b =
+    s (((primaryPairAdjoint (form := form) hn T).comp E -
+      (primaryPairAdjoint (form := form) hn E).comp T -
+      (1 / 2 : ℂ) • (Z r * B₃ c - B₃ c * Z r) + (1 / 6 : ℂ) • B₃ (Z r c)) a) b
+  have h := commute a b (weightR r) (highestR r) (pa c)
+  have k₁ : s (B₃ a (Z r b)) c = -s (Z r (B₃ c a)) b := by
+    rw [cyc a (Z r b) c, skewZ (B₃ c a) b, neg_neg]
+  have k₂ : s (B₃ b (Z r a)) c = -s (B₃ c (Z r a)) b := by
+    rw [cyc b (Z r a) c, modePairings.bracket c b, modePairings.bracket c (Z r a) b,
+      LocalOPE.wedge_swap b (Z r a), map_neg, map_neg, neg_neg]
+  have k₃ : s (Z r (B (wedge a b))) c = -s (B₃ (Z r c) a) b := by
+    rw [skewZ, formP.eq (B (wedge a b)), ← modePairings.bracket]
+  rw [form.map_sub₂, composition a b, composition b a, readD, mixedB] at h
+  simp only [map_neg, LinearMap.neg_apply, sameInclusion, pairing, k₁, k₂, k₃] at h
+  simp only [LinearMap.add_apply, LinearMap.sub_apply, LinearMap.comp_apply, Module.End.mul_apply,
+    LinearMap.smul_apply, s.map_add₂, s.map_sub₂, s.map_smul₂, smul_eq_mul, primaryPairAdjoint_pair]
+  rw [modePairings.weightFive]
+  rw [grades.symmetric.eq (E a) (T b)]
+  linear_combination h
+
+#print axioms second_borcherds_compression
+
+end SecondCompression
 
 private theorem wedge_trace_skew [FiniteDimensional ℂ P] (formP : s.IsSymm)
     (T : Module.End ℂ P) (skew : ∀ a b, s (T a) b = -s a (T b)) (a b : P) :
