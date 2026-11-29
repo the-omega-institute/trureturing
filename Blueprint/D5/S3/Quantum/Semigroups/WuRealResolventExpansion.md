@@ -98,5 +98,4 @@ For 0 < t ≤ 1, s ≥ 0, and 2‖H‖ₒₚ < 1, take arbitrary complex occupat
 - Truth anchor: `D5/S3/Quantum/Semigroups/WuRealResolventExpansion.perturbedWord`
 - Truth anchor: `D5/S3/Quantum/Semigroups/WuRealResolventExpansion.signedWord`
 - Truth anchor: `D5/S3/Quantum/Semigroups/WuRealResolventExpansion.trace_reindex_perturbedWord`
-- Dependency: [D5/S3/Quantum/Divergence/ConditionalHockeyStickOrthogonalReduction](../Divergence/ConditionalHockeyStickOrthogonalReduction.md)
 - Dependency: [D5/S3/Quantum/Semigroups/WuRealResolventDifferentiation](WuRealResolventDifferentiation.md)
