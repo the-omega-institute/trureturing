@@ -67,6 +67,16 @@ private def matrixEntries : Matrix (Fin 2) (Fin 2) k ≃ₗ[k] (V k × V k) wher
 private def homEntries : Module.End k (V k) ≃ₗ[k] (V k × V k) :=
   LinearMap.toMatrix'.trans matrixEntries
 
+private theorem matrix_entries_intertwine
+    (χ ψ : Multiplicative (ZMod m) →* kˣ) (g : DihedralGroup m)
+    (X : Matrix (Fin 2) (Fin 2) k) :
+    matrixEntries (actionMatrix χ g * X * actionMatrix ψ g⁻¹) =
+      ((actionMatrix (χ / ψ) g).mulVec (matrixEntries X).1,
+        (actionMatrix (χ * ψ) g).mulVec (matrixEntries X).2) := by
+  cases g <;> apply Prod.ext <;> funext i <;> fin_cases i <;>
+    simp [matrixEntries, actionMatrix, Matrix.mul_apply, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_two, ofAdd_neg, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
+
 private theorem entries_intertwine
     (χ ψ : Multiplicative (ZMod m) →* kˣ) (g : DihedralGroup m)
     (X : Module.End k (V k)) :
@@ -74,14 +84,13 @@ private theorem entries_intertwine
       (dihedralRepresentation χ)) g X) =
       ((dihedralRepresentation (χ / ψ)).prod (dihedralRepresentation (χ * ψ))) g
         (homEntries X) := by
-  have hX (i j : Fin 2) : LinearMap.toMatrix' X i j = X (Pi.single j 1) i := rfl
-  cases g <;>
-    ext i <;> fin_cases i <;>
-    simp [homEntries, matrixEntries, Representation.linHom_apply,
-      dihedralRepresentation, LinearMap.toMatrix'_comp, actionMatrix,
-      Matrix.mul_apply, Matrix.toLin'_apply, Matrix.mulVec, Matrix.vecMul, dotProduct,
-      Fin.sum_univ_two, ofAdd_neg, div_eq_mul_inv, hX,
-      mul_comm, mul_left_comm, mul_assoc]
+  change matrixEntries (LinearMap.toMatrix'
+      ((actionMatrix χ g).toLin'.comp (X.comp (actionMatrix ψ g⁻¹).toLin'))) =
+    ((actionMatrix (χ / ψ) g).mulVec (matrixEntries (LinearMap.toMatrix' X)).1,
+      (actionMatrix (χ * ψ) g).mulVec (matrixEntries (LinearMap.toMatrix' X)).2)
+  rw [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_comp,
+    LinearMap.toMatrix'_toLin', LinearMap.toMatrix'_toLin', ← Matrix.mul_assoc]
+  exact matrix_entries_intertwine χ ψ g (LinearMap.toMatrix' X)
 
 /-- Frobenius acts on actual inertia invariants when it normalizes the inertia image. -/
 def inertiaFrobenius {G H W : Type*} [Group G] [Group H]
