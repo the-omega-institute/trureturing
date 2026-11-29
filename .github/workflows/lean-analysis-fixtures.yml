@@ -9,13 +9,23 @@ on:
   schedule:
     - cron: '17 4 * * 1'
   workflow_dispatch:
+    inputs:
+      suite:
+        description: 选择要运行的验证
+        type: choice
+        options:
+          - fixtures
+          - scoped-report
+        default: fixtures
 
 permissions:
   contents: read
 
 jobs:
   scoped-report-benchmark:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/integration-ci-independent-lean-reports-tests'
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.suite == 'scoped-report' &&
+      (github.ref == 'refs/heads/dev' || (startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     permissions:
       contents: read
       actions: read
@@ -23,7 +33,9 @@ jobs:
 
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
-    if: github.ref == 'refs/heads/dev' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests'))
+    if: >-
+      inputs.suite != 'scoped-report' && (github.ref == 'refs/heads/dev' ||
+      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
     # First real run 34144393161 (workflow_dispatch on dev, 2026-09-07): job
