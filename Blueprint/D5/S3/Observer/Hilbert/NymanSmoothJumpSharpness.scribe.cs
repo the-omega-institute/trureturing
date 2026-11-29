@@ -37,7 +37,9 @@ internal sealed class NymanSmoothJumpSharpnessDocument : IScribeDocumentDefiniti
                     Comma, Quad, Sp, Constant, Eq, Frac, Grp(Sq(Pi)), Grp(D(6)), Sp,
                     Sub(F.Prod, Seq(F.Id("p"), Sp, InMacro, Sp, F.Id("S"))), Sp,
                     Frac, Grp(F.Id("p"), Minus, D(1)), Grp(F.Id("p"), Plus, D(1))))),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/HilbertOperators/aistleitnerberkesseip2015gcd"),
+                    LibraryNoteRef.Create("D5/L/HilbertOperators/kacmurdockszego1953hermitian")),
                 Blocks(
                     Paragraph(Text("C(S) is the greatest real number such that its product with the "
                         + "coefficient energy is at most the complete jump energy for every such N and c. "
@@ -55,6 +57,10 @@ internal sealed class NymanSmoothJumpSharpnessDocument : IScribeDocumentDefiniti
                         + "actual finite jump energies. The optimal constant for the squared "
                         + "half-line synthesis norm remains open here."))),
                 DescribeRole.Theorem)),
-        [DocumentEdge.Dependency.Create(
-            GidRef.Create("D5/S3/Observer/Hilbert/BalazardReciprocalCells"))]));
+        [
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Observer/Hilbert/BalazardReciprocalCells")),
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Observer/Hilbert/NymanPrimePowerGram"))
+        ]));
 }

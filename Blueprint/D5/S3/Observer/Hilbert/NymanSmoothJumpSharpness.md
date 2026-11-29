@@ -14,6 +14,10 @@ $$C(S) \sum_{i=1}^{N}\lvert \frac{c_{i}}{i}\rvert^{2} \le \sum_{m\ge1}\lvert J_{
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Christoph Aistleitner, István Berkes, and Kristian Seip (2015). *GCD sums from Poisson integrals and systems of dilated functions*. DOI: [10.4171/jems/537](https://doi.org/10.4171/jems/537). URL: <https://arxiv.org/html/1210.0741v5#S3.E23>.
+
+*Acknowledgement.* Mark Kac, William L. Murdock, and Gábor Szegő (1953). *On the Eigen-Values of Certain Hermitian Forms*. DOI: [10.1512/iumj.1953.2.52034](https://doi.org/10.1512/iumj.1953.2.52034). URL: <https://doi.org/10.1512/iumj.1953.2.52034>.
+
 *Commentary.*
 
 C(S) is the greatest real number such that its product with the coefficient energy is at most the complete jump energy for every such N and c. The index 1 is allowed, including for empty S. The zero vector and N=0 are covered by the inequality.
@@ -26,3 +30,4 @@ On exponent rectangles with each coordinate from 0 through L, take b_i equal to 
 
 - Truth anchor: `D5/S3/Observer/Hilbert/NymanSmoothJumpSharpness.smooth_jump_lower_optimal`
 - Dependency: [D5/S3/Observer/Hilbert/BalazardReciprocalCells](BalazardReciprocalCells.md)
+- Dependency: [D5/S3/Observer/Hilbert/NymanPrimePowerGram](NymanPrimePowerGram.md)

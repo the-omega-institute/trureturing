@@ -6,7 +6,7 @@
    utility: none
    digest: Sharp complete Nyman jump energy on finite prime support. -/
 
-import D5.S3.Observer.Hilbert.BalazardReciprocalCells
+import D5.S3.Observer.Hilbert.NymanPrimePowerGram
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Data.Nat.Factorization.Basic
@@ -249,28 +249,16 @@ private theorem geometric_transform_norm_bound {n : ℕ} (r : ℝ) (hr : 0 ≤ r
     (x : Fin (n + 1) → ℂ) :
     (∑ i, ‖x i‖ ^ 2) ≤ (1 + r)^2 * ∑ m : Fin (n + 1), ‖geometricTransform r x m.val‖ ^ 2 := by
   let y := geometricTransform r x
-  let z (m : ℕ) := if m = 0 then 0 else y (m - 1)
-  have hz : (∑ m : Fin (n + 1), ‖z m.val‖ ^ 2) ≤ ∑ m : Fin (n + 1), ‖y m.val‖ ^ 2 := by
-    rw [Fin.sum_univ_succ (fun m : Fin (n + 1) => ‖z m.val‖^2),
-      Fin.sum_univ_castSucc (fun m : Fin (n + 1) => ‖y m.val‖^2)]
-    simp [z]
-  have hpoint (m : Fin (n + 1)) :
-      ‖x m‖^2 ≤ (1 + r) * (‖y m.val‖^2 + r * ‖z m.val‖^2) := by
-    rw [← geometric_transform_recurrence r x m]
-    change ‖y m.val - (r : ℂ) * z m.val‖^2 ≤ _
-    have ht := norm_sub_le (y m.val) ((r : ℂ) * z m.val)
-    rw [Complex.norm_mul, Complex.norm_real, Real.norm_of_nonneg hr] at ht
-    have hsq := (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr ht
-    refine hsq.trans ?_
-    nlinarith [mul_nonneg hr (sq_nonneg (‖y m.val‖ - ‖z m.val‖))]
   calc
-    _ ≤ ∑ m : Fin (n + 1), (1 + r) * (‖y m.val‖^2 + r * ‖z m.val‖^2) :=
-      Finset.sum_le_sum fun m _ => hpoint m
-    _ = (1 + r) * ((∑ m : Fin (n + 1), ‖y m.val‖^2) + r * ∑ m : Fin (n + 1), ‖z m.val‖^2) := by
-      rw [← Finset.mul_sum, Finset.sum_add_distrib, ← Finset.mul_sum]
-    _ ≤ (1 + r) * ((∑ m : Fin (n + 1), ‖y m.val‖^2) + r * ∑ m : Fin (n + 1), ‖y m.val‖^2) := by
-      exact mul_le_mul_of_nonneg_left (add_le_add_right (mul_le_mul_of_nonneg_left hz hr) _) (by positivity)
-    _ = _ := by ring
+    _ = ∑ m : Fin (n + 1), ‖y m.val - (r : ℂ) *
+        (if m.val = 0 then 0 else y (m.val - 1))‖ ^ 2 := by
+      apply Finset.sum_congr rfl
+      intro m _
+      simpa only [y] using congrArg (fun z : ℂ => ‖z‖^2)
+        (geometric_transform_recurrence r x m).symm
+    _ ≤ _ := by
+      simpa only [← Fin.sum_univ_eq_sum_range, y] using
+        NymanPrimePowerGram.sum_difference_norm_sq (n + 1) y r hr
 
 private def geometricKernel (r : ℝ) (n : ℕ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
   Matrix.of fun i j => (r : ℂ) ^ ((i.val - j.val) + (j.val - i.val))
