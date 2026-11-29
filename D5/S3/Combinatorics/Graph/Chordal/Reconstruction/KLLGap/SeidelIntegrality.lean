@@ -5,15 +5,12 @@
    anchors: []
    utility: none
    digest: Integral characteristic coefficients bound products of the nonzero spectral factors of Seidel matrices. -/
-import OmegaBuild.Commands
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 

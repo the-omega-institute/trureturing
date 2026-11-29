@@ -7,12 +7,9 @@
    digest: A nonnegative balanced finite arc field decomposes into positively weighted closed walks. -/
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.StripLayout
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.FrameMatching
-import OmegaBuild.Commands
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap.WeightedCycles
 

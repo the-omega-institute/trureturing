@@ -8,15 +8,12 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.RepresentationTheory.Invariants
 public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 public import Mathlib.Tactic.FinCases
 
 /-! The entry decomposition of a dihedral Hom representation on actual inertia invariants. -/
-
-compile_only_with_mathlib
 
 public section
 

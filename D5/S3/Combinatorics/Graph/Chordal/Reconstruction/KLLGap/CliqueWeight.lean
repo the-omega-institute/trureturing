@@ -6,11 +6,8 @@
    utility: none
    digest: Motzkin–Straus controls the ordered mass of a band graph by its maximum clique size. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.BandSelection
 import Mathlib.Combinatorics.SimpleGraph.Clique
-
-compile_only_with_mathlib
 
 /-! # Weighted clique bound
 
