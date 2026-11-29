@@ -7062,6 +7062,150 @@ run_cmd do
   unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
     throwError "Unexpected axiom closure for {name}: {axioms}"
 
+/-- The vacuum contribution to the weight-thirteen Casimir zero mode. -/
+def crossingVacuumScalarThirteen (p : ℂ) : ℂ :=
+  (610348465302514 / 249470133) * p +
+    (12856970714013857 / 7484103990) * p ^ 2 +
+    (227155765690736 / 748410399) * p ^ 3 +
+    (1788120316603 / 105040056) * p ^ 4 +
+    (216145274836 / 748410399) * p ^ 5 +
+    (30575327857 / 29936415960) * p ^ 6
+
+/-- The vacuum contribution to the weight-fourteen Casimir zero mode. -/
+def crossingVacuumScalarFourteen (p : ℂ) : ℂ :=
+  -(64842020761688201 / 27940654896) * p -
+    (70024781843763983 / 39915221280) * p ^ 2 -
+    (250778765345530691 / 718473983040) * p ^ 3 -
+    (564738936889903 / 23949132768) * p ^ 4 -
+    (78061273972111 / 143694796608) * p ^ 5 -
+    (104299497739 / 29936415960) * p ^ 6 -
+    (6912853279 / 2514658940640) * p ^ 7
+
+/-- The scalar left after eliminating the weight-twelve residual from the
+sixth and seventh ordinary Gram identities. -/
+def combinedCrossingScalar (p : ℂ) : ℂ :=
+  p * (p - 6) * (p - 5) * (p - 4) *
+    (8300 * p ^ 3 - 110763 * p ^ 2 + 476755 * p - 647418) / 725760
+
+/-- The scalar after eliminating the residual is nonzero at every integral
+weight at least seven. -/
+theorem combinedCrossingScalar_ne_zero (p : ℕ) (hp : 7 ≤ p) :
+    combinedCrossingScalar (p : ℂ) ≠ 0 := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hp
+  have positive : 0 < (8300 * n ^ 7 + 171437 * n ^ 6 + 1412054 * n ^ 5 +
+      6065990 * n ^ 4 + 14791280 * n ^ 3 + 20598053 * n ^ 2 +
+      15217806 * n + 4593960 : ℕ) := by positivity
+  have nz : (8300 * (n : ℂ) ^ 7 + 171437 * (n : ℂ) ^ 6 + 1412054 * (n : ℂ) ^ 5 +
+      6065990 * (n : ℂ) ^ 4 + 14791280 * (n : ℂ) ^ 3 + 20598053 * (n : ℂ) ^ 2 +
+      15217806 * (n : ℂ) + 4593960) ≠ 0 := by exact_mod_cast positive.ne'
+  rw [show combinedCrossingScalar ((7 + n : ℕ) : ℂ) =
+      (8300 * (n : ℂ) ^ 7 + 171437 * (n : ℂ) ^ 6 + 1412054 * (n : ℂ) ^ 5 +
+        6065990 * (n : ℂ) ^ 4 + 14791280 * (n : ℂ) ^ 3 + 20598053 * (n : ℂ) ^ 2 +
+        15217806 * (n : ℂ) + 4593960) / 725760 by
+    unfold combinedCrossingScalar
+    push_cast
+    ring]
+  exact div_ne_zero nz (by norm_num)
+
+-- The corrected weight-fourteen state supplied by the modular primary
+-- vanishing is separated from the two low vacuum zero-mode input rows.
+include vir grades gradeOne primaryRange dim translate weightThree pairing virAdj adjP in
+/-- The sixth and seventh ordinary moments eliminate the weight-twelve
+residual on external primaries once the two higher vacuum rows and the
+weight-fourteen primary vanishing decomposition are supplied. -/
+theorem all_weight_ordinary_gram_combined (p : ℕ) (hp : 7 ≤ p) {x y : V}
+    (xGrade : x ∈ G.grade p) (weight : μ 1 ω x = (p : ℂ) • x)
+    (hx : ∀ r > (0 : ℤ), μ (r + 1) ω x = 0)
+    (hy : ∀ r > (0 : ℤ), μ (r + 1) ω y = 0)
+    (eleven : casimir F 11 iP b hs ∈ descendantLevel F ω F.vacuum 11)
+    {vacuum13 vacuum14 : V}
+    (row13 : form (μ 12 vacuum13 x) y = crossingVacuumScalarThirteen (p : ℂ) * form x y)
+    (row14 : form (μ 13 vacuum14 x) y = crossingVacuumScalarFourteen (p : ℂ) * form x y)
+    (split13 : casimir F 13 iP b hs = vacuum13 +
+      (1 / 2 : ℂ) • μ 0 ω (casimirResidualTwelve F ω b hs iP))
+    (split14 : casimir F 14 iP b hs = vacuum14 +
+      (1 / 12 : ℂ) • μ (-1) ω (casimirResidualTwelve F ω b hs iP) +
+      (1 / 8 : ℂ) • μ 0 ω (μ 0 ω (casimirResidualTwelve F ω b hs iP))) :
+    (((p : ℂ) - 6) / 12) * (∑ k ∈ Finset.Ico 3 (p - 2), crossingDropWeight 6 (p - k) *
+      ∑ a, form (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (s.dualBasis hs b a)) x)
+        (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (b a)) y)) -
+      (∑ k ∈ Finset.Ico 3 (p - 3), crossingDropWeight 7 (p - k) *
+        ∑ a, form (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (s.dualBasis hs b a)) x)
+          (μ ((p : ℤ) + 2 - (k : ℤ)) (iP (b a)) y)) =
+      combinedCrossingScalar (p : ℂ) * form x y := by
+  let K := casimirResidualTwelve F ω b hs iP
+  let A := form (μ 11 K x) y
+  have sixth := all_weight_ordinary_gram_drop_three_residual vir grades gradeOne iP primaryRange
+    b hs dim translate weightThree pairing virAdj adjP p (by omega) xGrade weight hx hy eleven
+  have seventh := ordinary_crossing_gram vir grades gradeOne iP primaryRange b hs translate
+    weightThree pairing adjP p 7 (by decide) hp xGrade hx (y := y)
+  rw [show p - 7 + 4 = p - 3 by omega] at seventh
+  have vacuum (j : Fin 12) :
+      form (μ ((j.val : ℤ) - 1) (casimir F j.val iP b hs) x) y =
+        crossingVacuumScalarBelowTwelve (p : ℂ) j * form x y :=
+    crossing_vacuum_casimir_pair_of_mem vir grades gradeOne iP primaryRange b hs dim translate
+      weightThree pairing virAdj adjP j
+      (crossing_casimirs_vacuum vir grades gradeOne iP primaryRange b hs translate weightThree
+        11 eleven j.val (by have := j.isLt; omega))
+      p weight hx hy
+  have read7 := vacuum 7
+  have read8 := vacuum 8
+  have read9 := vacuum 9
+  have read10 := vacuum 10
+  have read11 := vacuum 11
+  have read12 : form (μ 11 (casimir F 12 iP b hs) x) y =
+      A + crossingVacuumScalarTwelve (p : ℂ) * form x y := by
+    dsimp only [A, K]
+    rw [casimirResidualTwelve, map_sub, LinearMap.sub_apply, form.map_sub₂,
+      crossing_vacuum_twelve_pair translate virAdj p weight hx hy, sub_add_cancel]
+  have shift1 : form (μ 12 (μ 0 ω K) x) y = -12 * A := by
+    simpa [epsilon, A] using descendant_zero_mode_pair (u := K) 12 1 (by decide)
+      translate virAdj weight hx hy
+  have shift2 : form (μ 13 (μ (-1) ω K) x) y = ((p : ℂ) + 12) * A := by
+    have read := descendant_zero_mode_pair (u := K) 12 2 (by decide)
+      translate virAdj weight hx hy
+    norm_num [epsilon, A] at read ⊢
+    rw [read]
+    ring
+  have shift11 : form (μ 13 (μ 0 ω (μ 0 ω K)) x) y = 156 * A := by
+    have read := descendant_zero_mode_pair (u := μ 0 ω K) 13 1 (by decide)
+      translate virAdj weight hx hy
+    norm_num [epsilon] at read
+    rw [read, shift1]
+    ring
+  have read13 : form (μ 12 (casimir F 13 iP b hs) x) y =
+      crossingVacuumScalarThirteen (p : ℂ) * form x y - 6 * A := by
+    rw [split13, map_add, LinearMap.add_apply, form.map_add₂, map_smul, LinearMap.smul_apply,
+      form.map_smul₂, smul_eq_mul, row13, show casimirResidualTwelve F ω b hs iP = K from rfl,
+      shift1]
+    ring
+  have read14 : form (μ 13 (casimir F 14 iP b hs) x) y =
+      crossingVacuumScalarFourteen (p : ℂ) * form x y +
+        (((p : ℂ) + 12) / 12 + 156 / 8) * A := by
+    simp only [split14, map_add, LinearMap.add_apply, form.map_add₂, map_smul, LinearMap.smul_apply,
+      form.map_smul₂, smul_eq_mul, row14, show casimirResidualTwelve F ω b hs iP = K from rfl,
+      shift2, shift11]
+    ring
+  change _ = -(∑ j ∈ Finset.range 8, (Nat.choose 7 j : ℂ) *
+    form (μ (13 - (j : ℤ)) (casimir F (14 - (j : ℤ)) iP b hs) x) y) at seventh
+  norm_num [Finset.sum_range_succ, Nat.choose] at seventh read7 read8 read9 read10 read11
+  rw [read7, read8, read9, read10, read11, read12, read13, read14] at seventh
+  change _ = -(sixthCrossingVacuumScalar (p : ℂ) * form x y + A) at sixth
+  rw [sixth, seventh]
+  norm_num [crossingVacuumScalarBelowTwelve, crossingVacuumScalar, crossingVacuumScalarTwelve,
+    crossingVacuumScalarThirteen, crossingVacuumScalarFourteen, sixthCrossingVacuumScalar,
+    combinedCrossingScalar]
+  ring
+
+#print axioms all_weight_ordinary_gram_combined
+#print axioms combinedCrossingScalar_ne_zero
+
+run_cmd do
+  for name in [``all_weight_ordinary_gram_combined, ``combinedCrossingScalar_ne_zero] do
+    let axioms ← Lean.collectAxioms name
+    unless axioms.all (fun a => [``propext, ``Classical.choice, ``Quot.sound].contains a) do
+      throwError "Unexpected axiom closure for {name}: {axioms}"
+
 end AllWeightCrossing
 
 end
