@@ -12,6 +12,31 @@ class WorkerTests(unittest.TestCase):
         self.directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.store = worker.Store(self.directory / "store", False)
 
+    def test_dependent_worker_reuses_the_official_selection_in_a_skipped_receipt(self):
+        name = "D5.Example"
+        unit = dict(kind="compile", backend="strict", module=name, deps=[], key="unit",
+                    asset="unit.tar.gz", fingerprint="key", members=[name], artifact_kind="compiler")
+        plan = {"compiler_dag": {"units": {"key": unit}}}
+        report = {"mathlibOnly": {name: [name]}, "declarations": [
+            {"module": name, "name": "Example.proof", "axioms": ["propext", "Quot.sound"]}]}
+        blob = self.directory / "payload"
+        worker.put_json(blob, report)
+        producer_dir = self.directory / "producer"
+        producer_dir.mkdir()
+        with patch.object(worker, "upstream_portable"):
+            producer = worker.Worker(plan, {}, producer_dir, self.store)
+            receipt = producer.complete("key", blob, "skipped")
+            receiver = worker.Worker(plan, {"key": receipt}, self.directory, self.store)
+        receiver.install("key")
+        self.assertEqual(receiver.selections[name], report)
+        with patch.object(receiver, "compute", side_effect=AssertionError("repeated selection")):
+            receiver.select_many([name])
+
+        receiver.installed.clear()
+        receiver.selections[name] = {"mathlibOnly": {}, "declarations": []}
+        with self.assertRaisesRegex(ValueError, "conflicting backend selections"):
+            receiver.install("key")
+
     def test_worker_rejects_module_source_that_changed_after_planning(self):
         root = self.directory
         (root / "lean-toolchain").write_text("lean\n")

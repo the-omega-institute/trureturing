@@ -469,6 +469,16 @@ class Worker:
             compiler = Compiler(unit, self.hosted if backend == "hosted" else None)
             with tempfile.TemporaryDirectory(dir=self.directory) as temp:
                 compiler.install(row, file, self.views[backend], Path(temp))
+        elif row["outcome"] == "skipped":
+            # The producer stored the official planner's full measurement for this module.
+            name = unit["module"]
+            selection = json.loads(file.read_bytes())
+            reasons = selection["mathlibOnly"]
+            if (set(reasons) != {name} or reasons[name][:1] != [name]
+                    or any(decl["module"] != name for decl in selection["declarations"])):
+                raise ValueError("invalid backend selection for " + name)
+            if self.selections.setdefault(name, selection) != selection:
+                raise ValueError("conflicting backend selections for " + name)
         elif row["outcome"] == "tool":
             shutil.copyfile(file, self.audit_executable)
             self.audit_executable.chmod(0o500)
