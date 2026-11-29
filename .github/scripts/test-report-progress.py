@@ -267,6 +267,18 @@ class ProgressTest(unittest.TestCase):
             repaired.assert_called_once_with(checkpoints.ENDPOINT + "2")
             self.assertEqual((set(lane.entries), lane.after), ({first, second}, "b"))
 
+    def test_coordinator_resumes_an_interrupted_initial_scan(self):
+        reader = checkpoints.ReportCompilerInputs(self.root)
+        entry = {"key": f"{checkpoints.UNIT_PREFIX}{'1'*64}-{'2'*64}-70", "ref": "refs/heads/dev",
+                 "version": checkpoints.UNIT_VERSION, "created_at": "a"}
+        with (patch.object(checkpoints, "publisher"), patch.object(checkpoints.time, "sleep"),
+              patch.object(reader, "api", side_effect=[*([OSError("offline")] * 4),
+                           {"actions_caches": [entry] * 100}, {"actions_caches": []}]) as api):
+            self.assertEqual(reader.snapshot()["gaps"], [1])
+            with patch.object(checkpoints.time, "monotonic", return_value=reader.next_poll + 1):
+                self.assertIn("1"*64, reader.snapshot()["entries"])
+            self.assertEqual(api.call_args_list[-1].args[0], checkpoints.ENDPOINT + "2")
+
     def test_evicted_cache_input_does_not_hide_independent_ready_modules(self):
         names = ["D5.A", "D5.B"]
         available = {n: {"sha256": progress.digest(n), "cache_id": n} for n in names}

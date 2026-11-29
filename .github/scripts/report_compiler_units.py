@@ -56,25 +56,29 @@ class ReportCompilerInputs(Remote):
         self.unit_count = 0
         self.recheck = {}
         self.started = bool(snapshot)
+        self.resume_page = None
 
     def snapshot(self):
         publisher("report")
-        if self.started:
+        if self.started and (not self.resume_page or time.monotonic() < self.next_poll):
             self.poll()
-            return {"entries": self.entries, "after": self.after, "gaps": self.gaps, "head": self.head}
+            return {"entries": self.entries, "after": self.after, "gaps": list(self.gaps), "head": self.head}
         self.started = True
         started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000000Z")
-        page = 1
+        page = self.resume_page or 1
+        self.resume_page = None
         while True:
             try:
                 rows = inventory_page(self, page, retries=3)
             except REPORT_READ_ERRORS as error:
-                self.gaps.append(page)
                 print(f"Compiler unit inventory page {page} unavailable after retries: {error}", flush=True)
-                if page == 1 or len(self.gaps) >= 3:
-                    # A persistent outage gets another full scan on the next protected activation.
-                    # Workers keep verified results and at most the explicitly identified gaps.
-                    return {"entries": self.entries, "after": None, "gaps": self.gaps, "head": None}
+                if page == 1 or len(self.gaps) >= 2:
+                    # A long-lived coordinator resumes at the interrupted page. Children
+                    # inherit only discovered addresses and known gaps in this snapshot.
+                    self.resume_page = page
+                    self.next_poll = time.monotonic() + 180
+                    return {"entries": self.entries, "after": None, "gaps": [*self.gaps, page], "head": None}
+                self.gaps.append(page)
                 page += 1
                 continue
             if page == 1:
@@ -87,7 +91,7 @@ class ReportCompilerInputs(Remote):
         return {"entries": self.entries, "after": self.after, "gaps": self.gaps, "head": self.head}
 
     def poll(self):
-        if time.monotonic() < self.next_poll:
+        if self.resume_page or time.monotonic() < self.next_poll:
             return
         self.next_poll = time.monotonic() + 180
         for key, (row, retry_time) in list(self.recheck.items()):
