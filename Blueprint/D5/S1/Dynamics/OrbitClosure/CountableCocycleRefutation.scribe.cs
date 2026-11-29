@@ -72,6 +72,10 @@ internal sealed class CountableCocycleRefutationDocument : IScribeDocumentDefini
             C("Countable", ag), C("Infinite", ag), Not(C("GroupFG", ag)),
             C("Nonempty", ps), C("CompactSpace", ps), C("MetrizableSpace", ps),
             C("Injective", action), C("Infinite", C("range", action)),
+            All("g", ag, Eqn(C("mul", k, k), D(1))),
+            All("g", ag, All("x", ps, Or(Eqn(Act(action, k, p), p),
+                Eqn(Act(action, k, p), Act(action, V("flipElement"), p))))),
+            All("x", ps, Not(Eqn(Act(action, V("flipElement"), p), p))),
             commonTransfer, Eqn(C("B", action), C("Z1", action)), C("C0Stable", action));
 
         var criterion = All("G", type, Classes(Imp(Not(C("GroupFG", g)),

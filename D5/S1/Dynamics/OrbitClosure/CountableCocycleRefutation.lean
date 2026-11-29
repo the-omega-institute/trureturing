@@ -151,7 +151,8 @@ private theorem pairing_single (v : ℕ →₀ ZMod 2) (n : ℕ) :
   exact Eq.symm
 
 private theorem continuous_pairing (v : ℕ →₀ ZMod 2) : Continuous (pairing v) := by
-  letI : IsTopologicalRing (ZMod 2) := inferInstance
+  letI : ContinuousMul (ZMod 2) := ⟨continuous_of_discreteTopology⟩
+  letI : ContinuousAdd (ZMod 2) := ⟨continuous_of_discreteTopology⟩
   change Continuous (fun y : ℕ → ZMod 2 => ∑ n ∈ v.support, v n * y n)
   exact continuous_finsetSum _ fun n _ => continuous_const.mul (continuous_apply n)
 
@@ -173,7 +174,7 @@ private theorem shear_involutive (g : ActingGroup) : Involutive (shear g) := by
   simp [shear, add_assoc, ZModModule.add_self]
 
 private theorem continuous_shear (g : ActingGroup) : Continuous (shear g) := by
-  letI : IsTopologicalRing (ZMod 2) := inferInstance
+  letI : ContinuousAdd (ZMod 2) := ⟨continuous_of_discreteTopology⟩
   exact continuous_fst.prodMk (continuous_snd.add
     ((continuous_const.add (continuous_pairing g.toAdd.1)).comp continuous_fst))
 
@@ -197,7 +198,9 @@ def action : ActingGroup →* (PhaseSpace ≃ₜ PhaseSpace) where
   map_mul' g k := by
     apply Homeomorph.ext
     intro x
-    apply Prod.ext rfl
+    change (x.1, x.2 + character (g * k) x.1) =
+      (x.1, (x.2 + character k x.1) + character g x.1)
+    apply congrArg (fun b : ZMod 2 => (x.1, b))
     change x.2 + character (g * k) x.1 =
       (x.2 + character k x.1) + character g x.1
     rw [character_mul]
@@ -249,6 +252,11 @@ theorem faithful_infinite_image_vanishing :
       ‖u‖ ≤ (1 / 2 : ℝ) * ‖c flipElement‖) ∧
     B action = Z1 action ∧ C0Stable action := by
   letI : MetrizableSpace (ZMod 2) := inferInstance
+  letI : UniformSpace (ZMod 2) := pseudoMetrizableSpaceUniformity (ZMod 2)
+  letI : Filter.IsCountablyGenerated (uniformity (ZMod 2)) :=
+    pseudoMetrizableSpaceUniformity_countably_generated (ZMod 2)
+  letI : Filter.IsCountablyGenerated (uniformity (ℕ → ZMod 2)) := inferInstance
+  letI : PseudoMetrizableSpace (ℕ → ZMod 2) := UniformSpace.pseudoMetrizableSpace
   letI : MetrizableSpace (ℕ → ZMod 2) := inferInstance
   have htransfer (c : ActingGroup → C(PhaseSpace, ℝ)) (hc : c ∈ Z1 action) :
       delta action ((-(1 / 2 : ℝ)) • c flipElement) = c := by
