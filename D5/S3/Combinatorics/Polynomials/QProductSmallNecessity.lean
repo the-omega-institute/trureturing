@@ -16,13 +16,10 @@
      The reused declarations are qInteger, qStride, qProduct, Unimodal and necessaryCondition.
 -/
 
-import OmegaBuild.Commands
 import D5.S0.Certificates.Polynomials.QProductNecessityRefutation
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! An exact coefficient drop and reflection for products with at most three ordinary factors. -/
 
