@@ -1,10 +1,20 @@
+/- GID: D5/S3/Analytic/GoldenTomography/FourClockCrossRatio
+   generality: G
+   mirror-B: D5/B/S3/Analytic/GoldenTomography/FourClockCrossRatio
+   mirror-E: none(waiver:exact-symbolic-construction)
+   anchors: []
+   utility: none
+   digest: The cross-ratio minimum across four bounded reading intervals excludes a one-pole fit. -/
+
 import OmegaBuild.Commands
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 compile_only_with_mathlib
+
+set_option autoImplicit false
 
 /-! # Robust four-clock obstruction to a scalar one-pole fit -/
 
@@ -27,7 +37,7 @@ private theorem adjacent_ratio_lower {u v w e u' v' w' : ℝ}
     mul_nonneg (show 0 ≤ u - v - 2 * e by linarith) (sub_nonneg.mpr hw)]
 
 /-- Symmetric reading intervals attain their minimum cross ratio at the alternating corner. -/
-theorem lower_cross_ratio {u v w z u' v' w' z' e : ℝ} (he : 0 ≤ e)
+private theorem lower_cross_ratio {u v w z u' v' w' z' e : ℝ} (he : 0 ≤ e)
     (huv : 2 * e < u - v) (hvw : 2 * e < v - w) (hwz : 2 * e < w - z)
     (hu : |u' - u| ≤ e) (hv : |v' - v| ≤ e)
     (hw : |w' - w| ≤ e) (hz : |z' - z| ≤ e) :
@@ -61,7 +71,7 @@ private theorem pole_sub (a r p x y : ℝ) (hx : p < x) (hy : p < y) :
   field_simp [ne_of_gt (sub_pos.mpr hx), ne_of_gt (sub_pos.mpr hy)] <;> ring
 
 /-- A positive one-pole Schur reading with an arbitrary visible offset preserves the cross ratio. -/
-theorem one_pole_cross_ratio {r p x₀ x₁ x₂ x₃ : ℝ} (a : ℝ) (hr : 0 < r)
+private theorem one_pole_cross_ratio {r p x₀ x₁ x₂ x₃ : ℝ} (a : ℝ) (hr : 0 < r)
     (hp : p < x₀) (h₀₁ : x₀ < x₁) (h₁₂ : x₁ < x₂) (h₂₃ : x₂ < x₃) :
     crossRatio (a + r / (x₀ - p)) (a + r / (x₁ - p))
       (a + r / (x₂ - p)) (a + r / (x₃ - p)) = crossRatio x₀ x₁ x₂ x₃ := by
