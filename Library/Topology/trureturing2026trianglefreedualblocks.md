@@ -1175,3 +1175,161 @@ comparable ambient faces. The glued ball is connected,
 so such a path exists. This completes the inductive
 contraction after all caps have been added. The gluing
 and colour calculation are paper proofs.
+
+## A cyclic nerve whose ambient union map contracts
+
+An ambient face that meets every union in a comparability
+component suffices for the ambient contraction. Intersect
+each union with that face. These intersections are
+nonempty and monotone, and each lies below the original
+union and the selected face. If a fence has already
+reduced the nerve, apply the same construction to its
+image. Different components can move to a common point
+independently. Lean checks this construction and the
+operation that deletes a dominated mark from the current
+image of a nerve fence.
+
+Here is a PL four-ball where the reduced nerve still
+contains a cycle. Give the first capped six-cycle ball
+centre \((P_0,P_1,P_2)\) and cyclic link \((u_0,\ldots,u_5)\).
+Attach the second capped six-cycle ball along the
+boundary ridge \(\{P_0,P_2,u_0,u_2\}\) of the cap
+at \(u_1\). Give it centre \((u_0,P_0,p_2)\) and
+cyclic link \((u_2,P_2,a_2,a_3,a_4,a_5)\). Its first
+facet enters across that ridge. The bridge apex is
+\(P_2\), and the core apex is \(p_2\). Attach the third
+ball along the boundary ridge \(\{u_0,u_2,a_2,P_2\}\)
+in the cap at \(P_2\). Give this ball centre
+\((P_2,u_0,q_2)\) and link \((a_2,u_2,c_2,c_3,c_4,c_5)\).
+The bridge apex is \(u_2\) and the core apex is \(u_0\).
+In each cap, omit the centre vertex indexed by the pivot
+modulo three. Both attachment ridges are boundary in
+their respective balls, and all unspecified vertices
+are fresh. The boundary gluings give a PL four-ball.
+
+Use dynamic colours beginning with the first cycle cone
+and then its caps. In each later block process the bridge,
+the cycle core, and then the caps. The pivot is the apex for
+each cap. The minimal red faces are the 25 edges listed
+in the finite certificate. To obtain the vertex labels of
+that certificate, number
+\(P_0,P_1,P_2,u_0,\ldots,u_5,p_2,a_2,\ldots,a_5,q_2,c_2,\ldots,c_5\)
+in order starting at zero. Applying the face-trace rule at
+each attachment gives the stated marks.
+
+The certificate checks twelve successive dominated-mark
+deletions, leaving ten isolated marks and a triangle
+boundary. Its three marks are \(\{a_2,u_2\}\),
+\(\{c_2,q_2\}\), and \(\{u_0,u_2\}\). Their common
+intersection is empty. The first facet of the third block
+is \(\{P_2,a_2,q_2,u_0,u_2\}\), which meets each mark.
+Intersecting with this facet contracts the ambient union
+map on the triangle. The nerve itself retains a circle.
+Combining the ambient red contraction with the dynamic
+blue fences gives a lower two-cover after two subdivisions.
+Every vertex is undominated in at least one of its capped
+blocks. Its incident facets there already intersect in that
+vertex alone, and those facets are retained. Strong collapse
+invariance under subdivision therefore gives category
+exactly two at the claimed depth.
+Lean checks the general constructions and the finite
+nerve incidence certificate. The colour calculation,
+its identification with the certificate, and the PL gluing
+are paper proofs.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Two-cover for chains of capped-cycle balls
+
+Take a finite nonempty chain of the capped-cycle PL
+four-balls above, with each cycle length divisible by
+three and at least six. Glue along available boundary
+tetrahedra, using fresh vertices away from each gluing
+ridge. Require the incoming ridge of each noninitial
+block to lie in a cycle-core facet. The outgoing ridge
+may be any available boundary tetrahedron. Then the
+face poset after two ordinary barycentric subdivisions
+has category exactly two. The same proof applies to a
+tree of blocks rooted at a leaf, provided that in every
+noninitial block the union of its incident gluing ridges
+omits a link vertex.
+
+A single block has a two-cone cover. For two or more
+blocks, let W be the union of the gluing ridge vertex
+sets. The intersection of W with a block is the union
+of the vertices of its incident gluing ridges. Indeed,
+a vertex shared between two blocks persists through
+every ridge on the path between them. In a noninitial
+block the incoming core ridge protects two adjacent
+link vertices \(a_s,a_{s+1}\) and two centre vertices.
+The omitted centre is \(p_{s+2\bmod 3}\), since the caps
+at s and s+1 use the two ridges omitting the other
+centres. In a chain the selected link set has size at
+most five, with at most two at the entrance and three
+at the exit.
+
+The induced complex on the selected vertices of a
+noninitial block collapses strongly to its incoming
+ridge. Keep the two protected link and two protected
+centre vertices. While any extra link vertex remains,
+choose a maximal cyclic gap of absent link vertices.
+At least one endpoint is unprotected. A gap with the
+two adjacent protected vertices as endpoints would
+exhaust the link outside that pair. At a gap endpoint x
+a cap can add a coface outside the core only if both
+of its tips are still present. The only possible cap
+pivots at x are its predecessor, x, and its successor.
+For a gap of length at least two, at most one of
+these pivots can add such a coface. A protected centre
+retained in that cap then dominates x. For a unit gap
+the possible pivots are the predecessor and successor,
+and both retain the centre of residue x modulo three.
+The two gap endpoints have distinct residues. If one
+endpoint is protected, the other's index is s−2 or
+s+3, so its residue is still protected. Hence an
+unprotected endpoint is dominated in this case too.
+Deleting it enlarges the gap. When only the protected
+link edge remains, the selected complex is a simplex,
+and any extra centre vertex can be deleted. This
+proves the local relative collapse.
+
+Prune the blocks farthest from the root. A vertex of a
+leaf block outside its incoming ridge occurs in no other
+retained block. The local dominations are therefore
+global, and the induced ambient complex on W strongly
+collapses to the initial block's outgoing simplex.
+
+For the colour construction begin with the first core
+all blue. Process its caps with the pivot as apex.
+When extending across a glue, first adjoin the bridge
+with any apex in the common ridge, then extend over the
+new core with the omitted centre as apex, then adjoin
+its caps. Every singleton stays blue. A new red bridge
+face meets the gluing ridge. A new core face disjoint
+from W has trace equal to the omitted centre singleton
+and is blue. In a cap the new faces are exactly the
+faces containing its opposite-tip edge, which is red
+and is itself new. The old labels persist. Consequently
+any minimal red face disjoint from W is such a tip edge.
+It has only one cofacet in its block and no cofacet
+elsewhere, since its vertices are outside the gluing
+ridges.
+
+Delete any such mark that has a neighbour in its
+cofacet nerve. Every remaining nonisolated mark meets W,
+so intersecting its nerve component's ambient unions
+with W maps into the categorical induced complex just
+constructed. The isolated marks can move to a common
+ambient endpoint through face comparisons. Combining
+the red contraction with the dynamic blue fences gives
+the two-cover. Each vertex is undominated in one of its
+own blocks, whose facets are retained, so strong collapse
+invariance under subdivision supplies the lower bound
+at every depth. The stable category is two, and the
+weak category is one because the realization is a ball.
+
+AmbientMarkSupport checks the contraction through induced
+categorical supports. The geometric identification of
+the supports, gap argument and chain or tree application
+are paper proofs.
+[Strong collapses](https://arxiv.org/abs/0907.2954) ·
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
