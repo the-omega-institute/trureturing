@@ -279,6 +279,43 @@ class DagTests(unittest.TestCase):
             self.assertNotIn(by["compile", "product", "OmegaChecks.Certificate"], reference["deps"])
             self.assertIn(plugin, units[by["compile", "strict", "OmegaInit.A"]]["deps"])
 
+    def test_collect_keeps_equation_names_emitted_by_different_modules(self):
+        import hashlib
+        import omega_consumer_dag as dag
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            names = ["D5.A", "D5.B"]
+            units, receipts = {}, {}
+            part = root / "parts/0"
+            (part / "audits").mkdir(parents=True)
+            expected = []
+            for name in names:
+                key = hashlib.sha256(name.encode()).hexdigest()
+                unit = {**dag.unit_row(key, [name]), "kind": "audit", "module": name}
+                units[key] = unit
+                row = {"module": name, "name": "Shared.f.eq_1", "axioms": ["propext"]}
+                expected.append(row)
+                report = {"backend": "mathlib", "consumerModules": [name], "declarations": [row],
+                          "mathlibOnly": {name: [name]}}
+                data = json.dumps(report).encode()
+                (part / "audits" / (key + ".json")).write_bytes(data)
+                receipts[key] = {**unit, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+                                 "cache_id": key, "outcome": "audit"}
+            plan = root / "plan.json"
+            plan.write_text(json.dumps({"selected": names, "report_modules": names,
+                                        "compiler_dag": {"units": units}}))
+            (part / "result.json").write_text(json.dumps(receipts))
+            out = root / "out.json"
+            dag.collect_reports(plan, root / "parts", out)
+            self.assertEqual(json.loads(out.read_bytes())["declarations"], expected)
+            report["declarations"].append({**row, "axioms": []})
+            data = json.dumps(report).encode()
+            (part / "audits" / (key + ".json")).write_bytes(data)
+            receipts[key].update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+            (part / "result.json").write_text(json.dumps(receipts))
+            with self.assertRaisesRegex(ValueError, "inconsistent official axiom measurement"):
+                dag.collect_reports(plan, root / "parts", out)
+
     def test_collect_only_verified_complete_unit_reports(self):
         import hashlib
         import omega_consumer_dag as dag

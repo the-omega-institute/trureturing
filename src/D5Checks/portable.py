@@ -478,9 +478,9 @@ def check(only, backend="mathlib", destination=None, *, frozen=None, discovered=
                 group_report = temp / f"official-axioms-{index}.json"
                 compare(group, reference_path, environment, report=group_report)
                 for row in json.loads(group_report.read_text())["declarations"]:
-                    name = row["name"]
-                    if measured.setdefault(name, row) != row:
-                        raise RuntimeError(f"inconsistent official axiom measurement for {name}")
+                    identity = row["name"], row["module"]
+                    if measured.setdefault(identity, row) != row:
+                        raise RuntimeError(f"inconsistent official axiom measurement for {identity}")
             excluded = {name: skipped[name] for name in modules if name in skipped}
             report = {"backend": "mathlib", "consumerModules": [*downstream, *excluded],
                       "declarations": [measured[name] for name in sorted(measured)], "mathlibOnly": excluded}

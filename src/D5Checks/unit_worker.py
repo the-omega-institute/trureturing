@@ -357,7 +357,7 @@ def write_audits(units, selections, paths, directory, executable, hosted, enviro
         if excluded:
             for row in selected["declarations"]:
                 if row["module"] == name:
-                    reports[key]["declarations"][row["name"]] = row
+                    reports[key]["declarations"][row["name"], name] = row
         else:
             basis = (name,) if basis_only else tuple(unit["basis"])
             for backend in unit["comparisons"]:
@@ -380,7 +380,7 @@ def write_audits(units, selections, paths, directory, executable, hosted, enviro
             keys = [clients[module]] if module in clients else [key for key, _ in group]
             for key in keys:
                 rows = reports[key]["declarations"]
-                if rows.setdefault(row["name"], row) != row:
+                if rows.setdefault((row["name"], module), row) != row:
                     raise ValueError("inconsistent official axiom measurement: " + row["name"])
     for key, report in reports.items():
         report["declarations"] = [report["declarations"][k] for k in sorted(report["declarations"])]

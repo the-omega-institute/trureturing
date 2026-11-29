@@ -257,9 +257,9 @@ def collect_reports(plan_path, parts, output):
                 if modes.setdefault(name, reason) != reason:
                     raise ValueError(f"inconsistent backend selection for {name}")
             for decl in report["declarations"]:
-                name = decl["name"]
-                if declarations.setdefault(name, decl) != decl:
-                    raise ValueError(f"inconsistent official axiom measurement for {name}")
+                identity = decl["name"], decl["module"]
+                if declarations.setdefault(identity, decl) != decl:
+                    raise ValueError(f"inconsistent official axiom measurement for {identity}")
     if receipts.keys() != units.keys() or modes.keys() != clients:
         raise ValueError("missing Omega unit receipts or module audit reports")
     for key, unit in units.items():
