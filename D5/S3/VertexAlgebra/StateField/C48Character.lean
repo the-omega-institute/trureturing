@@ -316,6 +316,25 @@ theorem ordinary_trace_series_twelve_of_modular {G : Grading F} {v : V}
       ring
     _ = _ := by rw [deltaFactor]
 
+/-- At insertion weight twelve, the grade-four trace plus twenty-four times
+the grade-three trace vanishes when the regularized series has zero prefix. -/
+theorem ordinary_trace_comparison_twelve_of_modular {G : Grading F} {v : V}
+    (f : ModularForm 𝒮ℒ 36)
+    (regularized : qExpansion 1 f = normalizedDelta ^ 2 *
+      PowerSeries.mk (fun n : ℕ => G.zeroModeTraceAt (n : ℤ) 12 v))
+    (lower : ∀ n : ℕ, n < 3 → G.zeroModeTraceAt (n : ℤ) 12 v = 0) :
+    G.zeroModeTraceAt 4 12 v + 24 * G.zeroModeTraceAt 3 12 v = 0 := by
+  have gradeFour := congrArg (PowerSeries.coeff (R := ℂ) 4)
+    (ordinary_trace_series_twelve_of_modular f regularized lower)
+  simp only [PowerSeries.coeff_mk, PowerSeries.coeff_smul] at gradeFour
+  rw [show (4 : ℕ) = 2 + 2 by decide, PowerSeries.coeff_X_pow_mul,
+    discriminantCoefficient_correct 2,
+    show discriminantCoefficient 2 = -24 by decide] at gradeFour
+  change G.zeroModeTraceAt 4 12 v = G.zeroModeTraceAt 3 12 v * ((-24 : ℤ) : ℂ) at gradeFour
+  rw [gradeFour]
+  push_cast
+  ring
+
 /-- A primary of weight at least three has zero ordinary traces on grades zero,
 one and two when those grades are the vacuum line, zero and the conformal line.
 Skew symmetry on the conformal vector leaves only positive Virasoro modes. -/
