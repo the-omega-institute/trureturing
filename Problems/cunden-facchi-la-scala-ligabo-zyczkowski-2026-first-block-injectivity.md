@@ -77,8 +77,25 @@ is infinite. The claim's exact `N ≥ 3` hypothesis supplies this instance.
 ## Triage
 
 Tier 1. The direct injectivity clause arises from an explicit question
-in the 2026 preprint. The counterexamples cover every side quantified
-by that clause.
+in the 2026 preprint.
+
+- **Proved ($N\ge3$).** Entrywise conjugation preserves every labelled
+  pair trace because each is a real squared overlap. It reverses the
+  nonzero imaginary part of the ordered four-projector trace in
+  [Falsifier](#falsifier), which any common unitary would preserve.
+  Even the full labelled pair-trace table fails to determine the
+  common-unitary class at every such side.
+- **Proved in the paper ($N=2$).** Theorem 7.2(1) gives equivalence at
+  the original cell labels exactly when the ordered first-block
+  probabilities agree. Its side-two conclusion stands, and the
+  imaginary part used here vanishes at that side.
+  [Fixed original, p. 15](https://arxiv.org/pdf/2611.29420v1#page=15)
+- **Unsettled here.** This collision leaves the higher-order convex
+  interpolation analogue of Theorem 7.2(2), the other analogues in §9
+  Question (1), and the image characterizations asked for in §9
+  Question (2) outside this settlement. For $N=2$ in the first-block
+  basis, Remark 7.5 gives the image of the five-square model.
+  [Fixed original, §9](https://arxiv.org/pdf/2611.29420v1#page=24)
 
 ## ASSUMED-UNVERIFIED
 

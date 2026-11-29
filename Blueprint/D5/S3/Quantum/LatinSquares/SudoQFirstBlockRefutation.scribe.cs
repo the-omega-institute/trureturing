@@ -35,7 +35,7 @@ internal sealed class SudoQFirstBlockRefutationDocument : IScribeDocumentDefinit
             Node("wave", "Tensor vector",
                 "The first tensor factor is the basis vector with label s. The second factor is column t of the matrix chosen for block column c."),
             Node("phaseGrid", "Phase grid",
-                "The cell at row (a,b), column (c,d) is the projector of the wave with first label b+c and second column label a+d. Proposition 17 and Eq. (11) of Paczos et al. give the tensor arrangement. For these matrices, the shifted all-ones term acts as phase i on the constant vector and as identity on its orthogonal complement."),
+                "The cell at row (a,b), column (c,d) is the projector of the wave with first label b+c and second column label a+d. Proposition 17 and Eq. (11) of Paczos et al. give the tensor arrangement. The shifted basis matrix acts by phase i on the line of constant vectors and as the identity on its orthogonal complement."),
             Node("conjugateGrid", "Conjugate grid",
                 "Entrywise complex conjugation uses the paired coordinate basis. It sends each cell projector to the projector of its conjugate vector and preserves the identity sums."),
             Node("cycleCells", "Ordered obstruction cells",

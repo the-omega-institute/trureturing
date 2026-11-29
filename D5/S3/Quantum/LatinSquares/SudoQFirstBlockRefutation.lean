@@ -11,6 +11,8 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.UnitaryGroup
+import D5.S3.Observer.BornReduction
+import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.Tactic.Positivity
 import OmegaBuild.Commands
 
@@ -223,8 +225,8 @@ private def overlap {ι : Type} [Fintype ι] (v w : ι → ℂ) : ℂ :=
   star v ⬝ᵥ w
 
 private theorem overlap_star {ι : Type} [Fintype ι] (v w : ι → ℂ) :
-    star (overlap v w) = overlap w v := by
-  simp [overlap, dotProduct, star_sum, mul_comm]
+    star (overlap v w) = overlap w v :=
+  (Matrix.star_dotProduct w v).symm
 
 private theorem projector_mul {ι : Type} [Fintype ι] (v w z : ι → ℂ) :
     Matrix.vecMulVec v (star w) * projector z =
@@ -268,14 +270,11 @@ private theorem sudoku_projections {N : ℕ} [NeZero N]
 
 private theorem pair_trace {ι : Type} [Fintype ι] (v w : ι → ℂ) :
     Matrix.trace (projector v * projector w) = (Complex.normSq (overlap v w) : ℝ) := by
-  calc
-    _ = overlap v w * overlap w v := by
-      change Matrix.trace (Matrix.vecMulVec v (star v) * projector w) = _
-      rw [projector_mul, Matrix.trace_smul, Matrix.trace_vecMulVec, dotProduct_comm]
-      rfl
-    _ = _ := by
-      rw [← overlap_star v w]
-      exact Complex.mul_conj _
+  rw [Matrix.trace_mul_comm]
+  simpa only [D5.S3.Observer.Conditioning.recordWeight,
+    D5.S3.Quantum.FiniteDimensional.bornProbability, overlap, Complex.normSq_eq_norm_sq] using
+    D5.S3.Observer.BornReduction.rank_one_pure_state_modulus_square_reduction
+      (fun _ : Unit => projector v) (projector w) () v w rfl rfl
 
 private theorem conjugate_trace {ι : Type} [Fintype ι] (M : Matrix ι ι ℂ) :
     Matrix.trace (M.map (starRingEnd ℂ)) = star (Matrix.trace M) := by
