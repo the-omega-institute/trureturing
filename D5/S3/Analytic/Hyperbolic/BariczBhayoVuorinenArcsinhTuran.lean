@@ -10,6 +10,8 @@ import D5.S3.Analytic.Hyperbolic.BariczBhayoVuorinenArcsinhConcavity
 import D5.S3.Arith.AbsoluteValues.Heights.PrekopaLeindler
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
+/-! The entropy gap under interpolation yields the strict midpoint inequality for arcsinh. -/
+
 noncomputable section
 
 namespace D5.S3.Analytic.Hyperbolic.BariczBhayoVuorinenArcsinhTuran
@@ -52,7 +54,7 @@ private lemma weight_compl {r : ℝ} (hr : 0 < r) : 1 - weight r = 1 / (1 + r) :
   have hden : 1 + r ≠ 0 := by positivity
   unfold weight
   field_simp
-  <;> ring
+  ring
 
 private lemma weight_pos {r : ℝ} (hr : 0 < r) : 0 < weight r := by
   unfold weight
@@ -85,7 +87,6 @@ private lemma logKernel_le {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hq1 : q < 1) (
   have hdiv := div_le_div_of_nonneg_right h hp.le
   have hqt : (q * (p * s)) / p = q * s := by
     field_simp
-    <;> ring
   rw [add_div, hqt] at hdiv
   linarith only [hdiv]
 
@@ -96,7 +97,7 @@ private lemma logKernel_eq {p : ℝ} (hp : 0 < p) (s : ℝ) :
   rw [Real.log_exp] at h
   rw [logKernel, ← h]
   field_simp
-  <;> ring
+  ring
 
 private def reciprocalGap (a b p₀ p₁ : ℝ) : ℝ :=
   a / p₀ + b / p₁ - 1 / (a * p₀ + b * p₁)
@@ -131,7 +132,7 @@ private lemma kernel_interpolation {a b p₀ p₁ : ℝ} (ha : 0 < a) (hb : 0 < 
   have hu := mul_le_mul_of_nonneg_left (logKernel_le hp₀ hq hq1 u) ha.le
   have hv := mul_le_mul_of_nonneg_left (logKernel_le hp₁ hq hq1 v) hb.le
   have hz : logKernel m z = (1 - q) * z - entropy q / m := logKernel_eq hm z
-  simp only [kernel, Real.exp_mul, ← Real.exp_add]
+  rw [kernel, kernel, ← Real.exp_mul, ← Real.exp_mul, ← Real.exp_add]
   change _ ≤ Real.exp (logKernel m z - reciprocalGap a b p₀ p₁ * entropy q)
   apply Real.exp_le_exp.mpr
   rw [hz]
@@ -158,14 +159,12 @@ private lemma penalized_lt_kernel (p : ℝ) {gap : ℝ} (hgap : 0 < gap) (s : �
 
 private lemma kernel_integrableOn {p : ℝ} (hp : 0 < p) (c : ℝ) :
     IntegrableOn (kernel p) (Iic c) := by
-  have he := (integrableOn_exp_mul_Iic (a := 1) (by norm_num) c)
-  have hexp : IntegrableOn Real.exp (Iic c) := by
-    simpa [one_mul] using he
-  refine hexp.mono' (kernel_measurable p).aestronglyMeasurable ?_
+  refine (integrableOn_exp_Iic c).mono' (kernel_measurable p).aestronglyMeasurable ?_
   filter_upwards with s
-  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  rw [kernel, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
   apply Real.exp_le_exp.mpr
-  exact sub_le_self _ (div_nonneg (Real.log_nonneg (by positivity)) hp.le)
+  have hlog := Real.log_nonneg (show 1 ≤ 1 + Real.exp (p * s) by linarith [Real.exp_pos (p * s)])
+  exact sub_le_self _ (div_nonneg hlog hp.le)
 
 private lemma arcsinh_eq_integral_kernel {p x : ℝ} (hx : 0 < x) :
     arcsinh p x = ∫ s, (Iic (Real.log x)).indicator (kernel p) s := by
@@ -177,7 +176,8 @@ private lemma arcsinh_eq_integral_kernel {p x : ℝ} (hx : 0 < x) :
     Real.exp_injective.injOn]
   refine setIntegral_congr_fun measurableSet_Iic fun s _ => ?_
   have hbase : 0 < 1 + Real.exp (p * s) := by positivity
-  rw [abs_of_pos (Real.exp_pos s), smul_eq_mul, ← Real.exp_mul, mul_comm s p,
+  change |Real.exp s| * (1 + Real.exp s ^ p) ^ (-1 / p) = kernel p s
+  rw [abs_of_pos (Real.exp_pos s), ← Real.exp_mul, mul_comm s p,
     Real.rpow_def_of_pos hbase, kernel, logKernel, ← Real.exp_add]
   congr 1
   ring
@@ -194,9 +194,9 @@ private lemma arcsinh_interpolation {a b p₀ p₁ x : ℝ} (ha : 0 < a) (hb : 0
   let h := (Iic c).indicator (penalized m gap)
   have hm : 0 < m := by dsimp [m]; positivity
   have hgap : 0 < gap := reciprocalGap_pos ha hb hab hp₀ hp₁ hne
-  have fi : Integrable f := (kernel_integrableOn hp₀ c).indicator measurableSet_Iic
-  have gi : Integrable g := (kernel_integrableOn hp₁ c).indicator measurableSet_Iic
-  have ki : Integrable k := (kernel_integrableOn hm c).indicator measurableSet_Iic
+  have fi : Integrable f := (integrable_indicator_iff measurableSet_Iic).2 (kernel_integrableOn hp₀ c)
+  have gi : Integrable g := (integrable_indicator_iff measurableSet_Iic).2 (kernel_integrableOn hp₁ c)
+  have ki : Integrable k := (integrable_indicator_iff measurableSet_Iic).2 (kernel_integrableOn hm c)
   have fn (s : ℝ) : 0 ≤ f s := indicator_nonneg (fun _ _ => (Real.exp_pos _).le) s
   have gn (s : ℝ) : 0 ≤ g s := indicator_nonneg (fun _ _ => (Real.exp_pos _).le) s
   have hn (s : ℝ) : 0 ≤ h s := indicator_nonneg (fun _ _ => (Real.exp_pos _).le) s
@@ -229,20 +229,24 @@ private lemma arcsinh_interpolation {a b p₀ p₁ x : ℝ} (ha : 0 < a) (hb : 0
           kernel_interpolation ha hb hp₀ hp₁ u v
       · simpa [g, indicator_of_notMem hv, Real.zero_rpow hb.ne'] using hn (a * u + b * v)
     · simpa [f, indicator_of_notMem hu, Real.zero_rpow ha.ne'] using hn (a * u + b * v)
+  have fm : Measurable f := (kernel_measurable p₀).indicator measurableSet_Iic
+  have gm : Measurable g := (kernel_measurable p₁).indicator measurableSet_Iic
   have hPL := Real.prekopaLeindler ha hb hab
-    (ENNReal.measurable_ofReal.comp ((kernel_measurable p₀).indicator measurableSet_Iic))
-    (ENNReal.measurable_ofReal.comp ((kernel_measurable p₁).indicator measurableSet_Iic))
+    (f := ENNReal.ofReal ∘ f) (g := ENNReal.ofReal ∘ g) (h := ENNReal.ofReal ∘ h)
+    (ENNReal.measurable_ofReal.comp fm)
+    (ENNReal.measurable_ofReal.comp gm)
     (ENNReal.measurable_ofReal.comp hmeas)
     (fun u v => by
-      simpa only [Real.smul_def, ENNReal.ofReal_rpow_of_nonneg (fn u) ha.le,
+      simpa only [Function.comp_apply, smul_eq_mul, ENNReal.ofReal_rpow_of_nonneg (fn u) ha.le,
         ENNReal.ofReal_rpow_of_nonneg (gn v) hb.le,
         ENNReal.ofReal_mul (Real.rpow_nonneg (fn u) a)] using
         ENNReal.ofReal_le_ofReal (hpoint u v))
+  simp only [Function.comp_apply] at hPL
   rw [← ofReal_integral_eq_lintegral_ofReal fi (ae_of_all _ fn),
     ← ofReal_integral_eq_lintegral_ofReal gi (ae_of_all _ gn),
     ← ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ hn),
-    ← ENNReal.ofReal_rpow_of_nonneg (integral_nonneg fn) ha.le,
-    ← ENNReal.ofReal_rpow_of_nonneg (integral_nonneg gn) hb.le,
+    ENNReal.ofReal_rpow_of_nonneg (integral_nonneg fn) ha.le,
+    ENNReal.ofReal_rpow_of_nonneg (integral_nonneg gn) hb.le,
     ← ENNReal.ofReal_mul (Real.rpow_nonneg (integral_nonneg fn) a)] at hPL
   have hbound := (ENNReal.ofReal_le_ofReal_iff (integral_nonneg hn)).mp hPL
   rw [arcsinh_eq_integral_kernel hx, arcsinh_eq_integral_kernel hx, arcsinh_eq_integral_kernel hx]
@@ -252,7 +256,7 @@ private lemma arcsinh_interpolation {a b p₀ p₁ x : ℝ} (ha : 0 < a) (hb : 0
 theorem result (p x : ℝ) (hp : 1 < p) (hx : 0 < x) (_hx₁ : x < 1) :
     arcsinh (p - 1) x * arcsinh (p + 1) x < arcsinh p x ^ 2 := by
   have hmid : (1 / 2 : ℝ) * (p - 1) + (1 / 2 : ℝ) * (p + 1) = p := by ring
-  have h := arcsinh_interpolation (a := 1 / 2) (b := 1 / 2)
+  have h := arcsinh_interpolation (a := 1 / 2) (b := 1 / 2) (p₀ := p - 1) (p₁ := p + 1)
     (by norm_num) (by norm_num) (by norm_num) (sub_pos.mpr hp)
     (by linarith) (by linarith) hx
   rw [hmid] at h
