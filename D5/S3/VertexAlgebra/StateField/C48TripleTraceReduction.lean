@@ -1,0 +1,402 @@
+/- GID: D5/S3/VertexAlgebra/StateField/C48TripleTraceReduction
+   generality: I
+   mirror-B: none(waiver:no-B-plane-mirror-for-source-module)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: The grade-three weight-four cubic trace and its weight-twelve Casimir defect. -/
+
+import D5.S3.VertexAlgebra.StateField.C48CasimirTrace
+import D5.S3.VertexAlgebra.StateField.C48PrimaryTripleTrace
+
+/-! The right-nested Zhu summands are evaluated against the vacuum trace dual.
+At weight twelve the trace also detects the residual ordinary Casimir. -/
+
+set_option autoImplicit false
+
+namespace D5.S3.VertexAlgebra.StateField.C48TripleTraceReduction
+
+open LatticeActualVertexAlgebra (StateFieldVertexAlgebra)
+open GradeThreeTraceReduction (Grading)
+open C48LowerPairTrace (LowerGrades)
+open C48PrimaryGradeThree (VirasoroRelations primary mem_primary_iff splitOfRange)
+open C48CasimirTrace
+open C48VacuumWard (descendant descendantLevel descendant_vacuum_eq_word positiveWord vacuumWord
+  vacuumWord_mem_grade vacuumGram vacuumGram_eq_pairing primaryEigenvalue
+  primaryDual words word vacuumWord_trace_grade_three zero_mode_vacuum_coordinate)
+open C48PrimaryTripleTrace (tripleWardFactor rightNested_vacuum_ward weightFour_triple_trace)
+open StateFieldResidueReconstruction (epsilon)
+open BorcherdsPermutations (modesOfStateField)
+open LinearMap (BilinForm)
+open scoped BigOperators
+
+private def weight (k : Fin 9) : ℤ := (k.val : ℤ) + 4
+
+private def elevenWords : List (List ℤ) :=
+  [[11], [9, 2], [8, 3], [7, 4], [7, 2, 2], [6, 5], [6, 3, 2], [5, 4, 2],
+    [5, 3, 3], [5, 2, 2, 2], [4, 4, 3], [4, 3, 2, 2], [3, 3, 3, 2], [3, 2, 2, 2, 2]]
+
+private def elevenDual : List ℚ :=
+  [-34565143 / 8253603648, -1206907 / 1547550684, -678817 / 1375600608,
+    -159631 / 458533536, -327071 / 4126801824, -159661 / 515850228,
+    -27263 / 257925114, -44033 / 515850228, -41603 / 1031700456,
+    -19607 / 3095101368, -9789 / 305689024, -6539 / 458533536,
+    -13873 / 3095101368, -12859 / 24760810944]
+
+private def basisWords (k : Fin 9) : List (List ℤ) :=
+  if h : k.val < 7 then words ⟨k.val, h⟩
+  else if k.val = 7 then elevenWords else List.ofFn vacuumWordTwelve
+
+private def primaryRows (k : Fin 9) : List (ℚ × List ℤ) :=
+  if h : k.val < 7 then
+    let b : Fin 7 := ⟨k.val, h⟩
+    List.ofFn fun i : Fin (words b).length => (42987519 * primaryDual b i, word b i)
+  else if k.val = 7 then
+    (elevenDual.zip elevenWords).map fun (d, rs) => (42987519 * d, rs)
+  else List.ofFn fun i : Fin 21 => (-vacuumCoeffTwelve i, vacuumWordTwelve i)
+
+private def diagonalRows (w : ℤ) : List (ℚ × List ℤ) :=
+  let sign : ℚ := if w % 2 = 0 then 1 else -1
+  [(sign * (1 - w : ℤ) / 96, [w - 3, 3]), (sign * w / 24, [w - 2, 2])]
+
+private def traceRows (k : Fin 9) : List (ℚ × List ℤ) :=
+  diagonalRows (weight k) ++ primaryRows k
+
+private theorem basisRows_valid (k : Fin 9) :
+    (basisWords k).all (fun rs => decide (rs.sum = weight k) &&
+      rs.all (fun r => decide (1 < r))) = true := by
+  revert k
+  decide +kernel
+
+private theorem traceRows_valid (k : Fin 9) :
+    (traceRows k).all (fun row => decide (row.2.sum = weight k) &&
+      row.2.all (fun r => decide (0 < r))) = true := by
+  revert k
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 6000000 in
+-- Check the rational dual against every Gram column through level twelve.
+private theorem primaryRows_certificate (k : Fin 9) :
+    ∀ j : Fin (basisWords k).length,
+      ((primaryRows k).map (fun (d, rs) => d * (vacuumGram rs ((basisWords k).get j) : ℚ))).sum =
+        42987519 * (primaryEigenvalue ((basisWords k).get j) : ℚ) := by
+  fin_cases k <;> decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 6000000 in
+-- Check the enumeration of ordered words against the bounded compositions.
+private theorem orderedWords_covered (k : Fin 9) :
+    (C48VacuumWard.vacuumCompositions 6 (weight k).toNat).all
+      (fun rs => !decide (rs.Pairwise (· ≥ ·)) || (basisWords k).contains rs) = true := by
+  fin_cases k <;> decide +kernel
+
+private def insertionBlock (i j : Fin 5) : Fin 9 := ⟨8 - i.val - j.val, by omega⟩
+
+private theorem insertionWeight (i j : Fin 5) :
+    weight (insertionBlock i j) = 12 - (i.val : ℤ) - (j.val : ℤ) := by
+  have hi := i.isLt
+  have hj := j.isLt
+  change ((8 - i.val - j.val : ℕ) : ℤ) + 4 = _
+  omega
+
+private def insertionScalar (i j : Fin 5) : ℚ :=
+  ((traceRows (insertionBlock i j)).map (fun (d, rs) =>
+    d * (tripleWardFactor ((i.val : ℤ) - 1) ((j.val : ℤ) - 1) rs : ℚ))).sum
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4000000 in
+-- Evaluate the rational Ward factors on all twenty-five Zhu summands.
+private theorem scalar_certificate :
+    (∑ j : Fin 5, ∑ i : Fin 5,
+      ((4 : ℕ).choose i.val : ℚ) * ((4 : ℕ).choose j.val : ℚ) * insertionScalar i j) =
+      14341475563 / 997880532 := by
+  decide +kernel
+
+noncomputable section
+
+variable {V P : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup P] [Module ℂ P]
+variable {F : StateFieldVertexAlgebra V} {G : Grading F} {ω : V}
+variable {form : BilinForm ℂ V} {s : BilinForm ℂ P}
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+local notation "μ" => modesOfStateField F.stateField
+local notation "W" => descendantLevel F ω F.vacuum
+
+variable (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form)
+    (gradeOne : G.grade 1 = ⊥) (iP : P →ₗ[ℂ] V) (hi : Function.Injective iP)
+    (primaryRange : LinearMap.range iP = (primary G ω form).map (G.grade 3).subtype)
+    (translate : F.translation = modesOfStateField F.stateField 0 ω)
+    (virAdj : ∀ (r : ℤ) (x y : V), form (modesOfStateField F.stateField (1 - r) ω x) y =
+      form x (modesOfStateField F.stateField (r + 1) ω y))
+
+include vir in
+private theorem vacuumWords_span (k : Fin 9) :
+    W (weight k) = Submodule.span ℂ
+      (Set.range fun j : Fin (basisWords k).length => vacuumWord F ω ((basisWords k).get j)) := by
+  have valid (j : Fin (basisWords k).length) := List.all_eq_true.mp (basisRows_valid k) _
+    (List.get_mem (basisWords k) j)
+  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at valid
+  apply C48VacuumWard.descendantLevel_eq_span_word_family vir
+    (fun j => (basisWords k).get j) (fun j => (valid j).2) (fun j => (valid j).1)
+  intro rs pos ordered total
+  have bound : (weight k).toNat ≤ 6 * 2 := by unfold weight; omega
+  have mem := C48VacuumWard.mem_vacuumCompositions_of_sum 6 rs pos (by omega)
+  rw [total] at mem
+  have row := List.all_eq_true.mp (orderedWords_covered k) _ mem
+  simp only [ordered, decide_true, Bool.not_true, Bool.false_or, List.contains_iff_mem] at row
+  exact List.get_of_mem row
+
+private def wardRead (rows : List (ℚ × List ℤ)) : V →ₗ[ℂ] ℂ :=
+  (rows.map fun (d, rs) => (d : ℂ) • (form F.vacuum).comp (positiveWord F ω rs)).sum
+
+private theorem wardRead_apply (rows : List (ℚ × List ℤ)) (x : V) :
+    wardRead (F := F) (ω := ω) (form := form) rows x =
+      (rows.map (fun (d, rs) => (d : ℂ) * form F.vacuum (positiveWord F ω rs x))).sum := by
+  let ev : (V →ₗ[ℂ] ℂ) →ₗ[ℂ] ℂ := LinearMap.applyₗ x
+  change ev _ = _
+  rw [show ev (wardRead rows) = _ from map_list_sum ev _]
+  simp only [List.map_map]
+  rfl
+
+private theorem diagonalRows_apply (w : ℤ) (x : V) :
+    wardRead (F := F) (ω := ω) (form := form) (diagonalRows w) x =
+      epsilon w * (-(w - 1 : ℤ) : ℂ) * form F.vacuum (μ 4 ω (μ (w - 2) ω x)) / 96 +
+      epsilon w * (w : ℂ) * form F.vacuum (μ 3 ω (μ (w - 1) ω x)) / 24 := by
+  have eps : epsilon w = (if w % 2 = 0 then 1 else -1 : ℂ) := by
+    simp [epsilon, neg_one_zpow_eq_ite, Int.even_iff]
+  simp only [wardRead_apply, diagonalRows, List.map_cons, List.map_nil, List.sum_cons,
+    List.sum_nil, add_zero, positiveWord, LinearMap.comp_apply, LinearMap.id_apply,
+    show w - 3 + 1 = w - 2 by omega, show w - 2 + 1 = w - 1 by omega, eps]
+  split_ifs <;> push_cast <;> ring
+
+include vir grades gradeOne hi primaryRange translate virAdj in
+private theorem traceRows_on_vacuum [FiniteDimensional ℂ P]
+    (dim : Module.finrank ℂ P = 42987519)
+    (weightThree : ∀ p : P, μ 1 ω (iP p) = (3 : ℂ) • iP p)
+    (k : Fin 9) {x : V} (hx : x ∈ W (weight k)) :
+    G.zeroModeTrace (weight k) x = wardRead (F := F) (ω := ω) (form := form) (traceRows k) x := by
+  rw [vacuumWords_span vir] at hx
+  change x ∈ _ at hx
+  suffices span : Submodule.span ℂ
+      (Set.range fun j : Fin (basisWords k).length => vacuumWord F ω ((basisWords k).get j)) ≤
+      LinearMap.ker (G.zeroModeTrace (weight k) - wardRead (traceRows k)) by
+    simpa only [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero] using span hx
+  apply Submodule.span_le.mpr
+  rintro _ ⟨j, rfl⟩
+  simp only [SetLike.mem_coe, LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero]
+  let rs := (basisWords k).get j
+  have row := List.all_eq_true.mp (basisRows_valid k) _ (List.get_mem (basisWords k) j)
+  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at row
+  change rs.sum = weight k ∧ (∀ r ∈ rs, 1 < r) at row
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have hvac : F.vacuum ∈ G.grade 0 := grades.vacuum_span ▸ Submodule.mem_span_singleton_self _
+  have mem := vacuumWord_mem_grade G homega hvac rs
+  have hw : 4 ≤ rs.sum := by rw [row.1]; unfold weight; omega
+  let split := (splitOfRange vir grades iP hi primaryRange).val
+  have coords := (splitOfRange vir grades iP hi primaryRange).property
+  have highest (p : P) (r : ℤ) (hr : 0 < r) : μ (r + 1) ω (iP p) = 0 := by
+    obtain ⟨y, hy, hval⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
+    rw [← hval]
+    exact (mem_primary_iff vir grades gradeOne y).mp hy r hr
+  have adj (r : ℤ) (y : V) :
+      form F.vacuum (μ (1 - r) ω y) = form (μ (r + 1) ω F.vacuum) y := by
+    rw [grades.symmetric.eq F.vacuum, virAdj, grades.symmetric.eq y]
+  have primaryEval := congrArg (fun z : ℚ => (z : ℂ)) (primaryRows_certificate k j)
+  push_cast at primaryEval
+  have primaryRead :
+      wardRead (F := F) (ω := ω) (form := form) (primaryRows k) (vacuumWord F ω rs) =
+        42987519 * (primaryEigenvalue rs : ℂ) := by
+    rw [wardRead_apply]
+    simp_rw [vacuumGram_eq_pairing grades.vacuum_norm adj vir _ _ row.2]
+    simpa only [List.map_map, Function.comp_def, Rat.cast_mul, Rat.cast_intCast, rs]
+      using primaryEval
+  change G.zeroModeTrace (weight k) (vacuumWord F ω rs) = _
+  rw [← row.1, G.zeroModeTrace_eq mem,
+    vacuumWord_trace_grade_three iP split coords vir translate highest weightThree rs row.2 mem, dim,
+    zero_mode_vacuum_coordinate iP split coords (fun p => highest p 3 (by decide)) homega mem hw
+      gradeOne grades.vacuum_span translate vir (form F.vacuum) grades.vacuum_norm,
+    ← diagonalRows_apply, row.1]
+  simp only [wardRead, traceRows, List.map_append, List.sum_append, LinearMap.add_apply] at primaryRead ⊢
+  rw [primaryRead]
+  rfl
+
+variable (design : GradeThreeConformalTraceDesign G ω 11)
+
+include grades design in
+private theorem projected_word_read {h : ℤ} {x : V} (hx : x ∈ G.grade h)
+    (rs : List ℤ) (positive : ∀ r ∈ rs, 0 < r) (total : rs.sum = h) :
+    form F.vacuum (positiveWord F ω rs (design.projection x)) =
+      form F.vacuum (positiveWord F ω rs x) := by
+  induction rs generalizing h x with
+  | nil =>
+    have hz : (0 : ℤ) = h := by simpa using total
+    subst h
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (grades.vacuum_span ▸ hx)
+    rw [← hc, map_smul, design.fix_vacuum]
+  | cons r rs ih =>
+    have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+    simp only [positiveWord, LinearMap.comp_apply]
+    rw [design.commute_positive r (positive r (by simp))]
+    have mem : μ (r + 1) ω x ∈ G.grade (h - r) := by
+      simpa only [show 2 + h - (r + 1) - 1 = h - r by omega] using G.mode_mem homega hx (r + 1)
+    exact ih mem (fun t ht => positive t (List.mem_cons_of_mem _ ht)) (by
+      rw [List.sum_cons] at total
+      omega)
+
+include virAdj in
+private theorem vacuumWord_pair (rs : List ℤ) (x : V) :
+    form (vacuumWord F ω rs) x = form F.vacuum (positiveWord F ω rs x) := by
+  induction rs generalizing x with
+  | nil => rfl
+  | cons r rs ih => rw [vacuumWord, virAdj, ih, positiveWord, LinearMap.comp_apply]
+
+include grades virAdj design in
+private theorem projection_orthogonal {h : ℤ} {x : V} (hx : x ∈ G.grade h) :
+    ∀ v ∈ W h, form v (x - design.projection x) = 0 := by
+  change W h ≤ LinearMap.ker (form.flip (x - design.projection x))
+  apply Submodule.span_le.mpr
+  rintro _ ⟨rs, pos, total, rfl⟩
+  change form (descendant F ω F.vacuum rs) (x - design.projection x) = 0
+  rw [descendant_vacuum_eq_word, map_sub, vacuumWord_pair virAdj, vacuumWord_pair virAdj,
+    projected_word_read grades design hx rs pos total, sub_self]
+
+include grades design in
+private theorem traceRows_project (k : Fin 9) {x : V} (hx : x ∈ G.grade (weight k)) :
+    wardRead (F := F) (ω := ω) (form := form) (traceRows k) (design.projection x) =
+      wardRead (F := F) (ω := ω) (form := form) (traceRows k) x := by
+  simp only [wardRead_apply]
+  congr 1
+  apply List.map_congr_left
+  rintro ⟨d, rs⟩ hrow
+  have row := List.all_eq_true.mp (traceRows_valid k) _ hrow
+  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at row
+  rw [projected_word_read grades design hx rs row.2 row.1]
+
+variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate) (dim : Fintype.card ι = 42987519)
+    (weightThree : ∀ p : P, modesOfStateField F.stateField 1 ω (iP p) = (3 : ℂ) • iP p)
+    (pairing : ∀ x y : P, form (iP x) (iP y) = s x y)
+    (adjP : ∀ (p : P) (j : ℤ) (x y : V),
+      form (modesOfStateField F.stateField j (iP p) x) y =
+        -form x (modesOfStateField F.stateField (4 - j) (iP p) y))
+
+local notation "K₁₂" => casimirResidualTwelve F ω b hs iP
+
+include vir grades gradeOne hi primaryRange translate virAdj design dim weightThree pairing adjP in
+private theorem traceRows_with_defect (k : Fin 9) {x : V} (hx : x ∈ G.grade (weight k)) :
+    G.zeroModeTrace (weight k) x =
+      wardRead (F := F) (ω := ω) (form := form) (traceRows k) x -
+        if k = 8 then form K₁₂ x else 0 := by
+  let _ := b.finiteDimensional_of_finite
+  have fd : Module.finrank ℂ P = 42987519 := (Module.finrank_eq_card_basis b).trans dim
+  have project := traceRows_on_vacuum vir grades gradeOne iP hi primaryRange
+    translate virAdj fd weightThree k (design.vacuum_image hx)
+  rw [traceRows_project grades design k hx] at project
+  rw [← project]
+  by_cases top : k = 8
+  · subst k
+    rw [ite_eq_left rfl]
+    have defect := weightTwelve_trace_sub_vacuum vir grades gradeOne iP hi primaryRange b hs dim
+      translate weightThree pairing virAdj adjP hx (design.vacuum_image hx)
+      (projection_orthogonal grades virAdj design hx)
+    exact eq_sub_of_add_eq (by
+      change G.zeroModeTrace 12 x + form K₁₂ x = G.zeroModeTrace 12 (design.projection x)
+      linear_combination defect)
+  · rw [ite_eq_right top, sub_zero, G.zeroModeTrace_eq hx, G.zeroModeTrace_eq (design.map_grade hx),
+      design.trace_eq hx (by unfold weight; omega) (by
+        have hval : k.val ≠ 8 := fun h => top (Fin.ext h)
+        have := k.isLt
+        unfold weight
+        omega)]
+
+include vir grades gradeOne hi primaryRange translate virAdj design dim weightThree pairing adjP in
+/-- The grade-three trace of the ordered triple of weight-four primary zero
+modes equals the exact vacuum contribution minus the weight-twelve Casimir
+matrix element. The design degree eleven controls the lower insertions. -/
+theorem weightFour_triple_trace_eq [FiniteDimensional ℂ (G.grade 3)]
+    {e f g : V} (he : e ∈ G.grade 4) (hf : f ∈ G.grade 4) (hg : g ∈ G.grade 4)
+    (weightE : μ 1 ω e = (4 : ℂ) • e) (highestE : ∀ r > (0 : ℤ), μ (r + 1) ω e = 0)
+    (adjE : ∀ (j : ℤ) (x y : V), form (μ j e x) y = form x (μ (6 - j) e y))
+    (weightF : μ 1 ω f = (4 : ℂ) • f) (highestF : ∀ r > (0 : ℤ), μ (r + 1) ω f = 0)
+    (adjF : ∀ (j : ℤ) (x y : V), form (μ j f x) y = form x (μ (6 - j) f y))
+    (highestG : ∀ r > (0 : ℤ), μ (r + 1) ω g = 0) :
+    LinearMap.trace ℂ (G.grade 3) ((G.modeBlock he 3 3).comp (G.modeProduct hf hg 3 3)) =
+      (14341475563 / 997880532 : ℂ) * form (μ 3 e f) g - form g (μ 7 f (μ 7 e K₁₂)) := by
+  let x (i j : Fin 5) := μ ((i.val : ℤ) - 1) e (μ ((j.val : ℤ) - 1) f g)
+  let C := form (μ 3 e f) g
+  have grade (i j : Fin 5) : x i j ∈ G.grade (weight (insertionBlock i j)) := by
+    rw [insertionWeight]
+    have inner := G.mode_mem hf hg ((j.val : ℤ) - 1)
+    simpa only [x, show (4 : ℤ) + (4 + 4 - ((j.val : ℤ) - 1) - 1) -
+      ((i.val : ℤ) - 1) - 1 = 12 - (i.val : ℤ) - (j.val : ℤ) by omega] using
+      G.mode_mem he inner ((i.val : ℤ) - 1)
+  have read (i j : Fin 5) :
+      wardRead (F := F) (ω := ω) (form := form) (traceRows (insertionBlock i j)) (x i j) =
+        (insertionScalar i j : ℂ) * C := by
+    rw [wardRead_apply, insertionScalar, Rat.cast_list_sum, ← List.sum_map_mul_right]
+    simp only [List.map_map]
+    congr 1
+    apply List.map_congr_left
+    rintro ⟨d, rs⟩ hrow
+    have row := List.all_eq_true.mp (traceRows_valid (insertionBlock i j)) _ hrow
+    simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at row
+    have total : rs.sum + ((i.val : ℤ) - 1) + ((j.val : ℤ) - 1) = 10 := by
+      rw [row.1, insertionWeight]
+      ring
+    have hq : -1 ≤ (j.val : ℤ) - 1 := by omega
+    change (d : ℂ) * form F.vacuum (positiveWord F ω rs (x i j)) =
+      ((d * (tripleWardFactor ((i.val : ℤ) - 1) ((j.val : ℤ) - 1) rs : ℚ) : ℚ) : ℂ) * C
+    rw [show x i j = _ from rfl, rightNested_vacuum_ward translate virAdj weightE highestE
+      weightF highestF highestG adjE adjF grades.symmetric rs row.2 _ _ hq total]
+    push_cast
+    ring
+  have trace (i j : Fin 5) :
+      G.zeroModeTrace (12 - (i.val : ℤ) - (j.val : ℤ)) (x i j) =
+        (insertionScalar i j : ℂ) * C - if i = 0 ∧ j = 0 then form K₁₂ (x i j) else 0 := by
+    rw [← insertionWeight, traceRows_with_defect vir grades gradeOne iP hi primaryRange
+      translate virAdj design b hs dim weightThree pairing adjP _ (grade i j), read]
+    have top : insertionBlock i j = 8 ↔ i = 0 ∧ j = 0 := by
+      constructor
+      · intro hh
+        have hw := insertionWeight i j
+        rw [hh] at hw
+        change (12 : ℤ) = _ at hw
+        exact ⟨Fin.ext (by omega), Fin.ext (by omega)⟩
+      · rintro ⟨rfl, rfl⟩
+        decide
+    simp only [top]
+  have weighted (i j : Fin 5) : ((4 : ℕ).choose i.val : ℂ) * ((4 : ℕ).choose j.val : ℂ) *
+      G.zeroModeTrace (12 - (i.val : ℤ) - (j.val : ℤ)) (x i j) =
+      (((4 : ℕ).choose i.val : ℂ) * ((4 : ℕ).choose j.val : ℂ) * (insertionScalar i j : ℂ)) * C -
+        if i = 0 ∧ j = 0 then form K₁₂ (x 0 0) else 0 := by
+    rw [trace, mul_sub, ← mul_assoc]
+    split_ifs with hij
+    · obtain ⟨rfl, rfl⟩ := hij
+      norm_num
+    · rw [mul_zero]
+  rw [weightFour_triple_trace G he hf hg grades gradeOne translate weightE highestE adjE
+    weightF highestF adjF, ← Fin.sum_univ_eq_sum_range]
+  simp_rw [← Fin.sum_univ_eq_sum_range]
+  change (∑ j : Fin 5, ∑ i : Fin 5, ((4 : ℕ).choose i.val : ℂ) *
+    ((4 : ℕ).choose j.val : ℂ) * G.zeroModeTrace (12 - (i.val : ℤ) - (j.val : ℤ)) (x i j)) = _
+  simp_rw [weighted, Finset.sum_sub_distrib, ← Finset.sum_mul]
+  have scalar : (∑ j : Fin 5, ∑ i : Fin 5,
+      ((4 : ℕ).choose i.val : ℂ) * ((4 : ℕ).choose j.val : ℂ) * (insertionScalar i j : ℂ)) =
+      (14341475563 / 997880532 : ℂ) := by
+    have cast := congrArg (fun a : ℚ => (a : ℂ)) scalar_certificate
+    push_cast at cast
+    simpa only [Rat.cast_sum, Rat.cast_mul, Rat.cast_natCast] using cast
+  have defect : (∑ j : Fin 5, ∑ i : Fin 5,
+      if i = 0 ∧ j = 0 then form K₁₂ (x 0 0) else 0) = form g (μ 7 f (μ 7 e K₁₂)) := by
+    simp only [and_comm, ite_and, Finset.sum_ite_irrel, Finset.sum_ite_eq', Finset.mem_univ,
+      ite_true, Finset.sum_const_zero]
+    change form K₁₂ (μ (-1) e (μ (-1) f g)) = _
+    rw [grades.symmetric.eq K₁₂, adjE, adjF]
+    rfl
+  rw [scalar, defect]
+
+#print axioms weightFour_triple_trace_eq
+
+end
+
+end D5.S3.VertexAlgebra.StateField.C48TripleTraceReduction
