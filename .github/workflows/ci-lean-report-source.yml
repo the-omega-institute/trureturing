@@ -257,7 +257,10 @@ jobs:
 
   publish:
     needs: [pin, compiler-ready]
-    if: ${{ !cancelled() && needs.compiler-ready.result == 'success' && needs.compiler-ready.outputs.ready == 'true' }}
+    if: >-
+      !cancelled() && needs.pin.result == 'success' && needs.pin.outputs.source != '' &&
+      (needs.pin.outputs.already_published == 'true' ||
+       (needs.compiler-ready.result == 'success' && needs.compiler-ready.outputs.ready == 'true'))
     permissions:
       contents: write
       actions: read
