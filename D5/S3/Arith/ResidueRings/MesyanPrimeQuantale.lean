@@ -19,7 +19,6 @@ import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Projectivization.Basic
 import Mathlib.LinearAlgebra.Span.Basic
-import OmegaBuild.Commands
 import D5.S3.Arith.ResidueRings.MesyanPrimeQuantaleReconstruction
 
 /-!
@@ -35,8 +34,6 @@ three, the order isomorphism lifts to a linear equivalence, and normalization
 at the unit recovers ring multiplication. This last argument covers infinite
 rank.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

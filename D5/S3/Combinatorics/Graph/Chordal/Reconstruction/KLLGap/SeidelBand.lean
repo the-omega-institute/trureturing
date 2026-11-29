@@ -5,13 +5,10 @@
    anchors: []
    utility: none
    digest: Correlated unit vectors force many small shifts of the signed Gram eigenvalues. -/
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.Spherical
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.SpectralSelection
 
 /-! # Seidel matrices of correlation cliques -/
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 

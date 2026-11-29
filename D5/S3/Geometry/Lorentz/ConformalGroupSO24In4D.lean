@@ -6,7 +6,6 @@
    utility: none
    digest: Conformal generators, Minkowski cross-ratios and the twistor Lie equivalence. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Lorentz.DiracCliffordSpinors4D
 import D5.S3.Geometry.Lorentz.WeylNullScreen
 import D5.S3.Geometry.Orthogonality.OrthogonalMatrixGenerators
@@ -18,8 +17,6 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 /-! The signed six-dimensional matrix model fixes the conformal bracket
 conventions. In the Minkowski chart, inversion and special conformal maps
 preserve four-point ratios through pairwise distance scaling. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

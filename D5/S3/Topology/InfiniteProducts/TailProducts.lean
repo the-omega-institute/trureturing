@@ -6,7 +6,6 @@
    utility: none
    digest: Products of numbers in the unit interval converge along every tail. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
@@ -16,8 +15,6 @@ Omega original.
 Products of numbers in the unit interval converge along every tail. At least
 one tail has positive limit exactly when the deficits form a summable series.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

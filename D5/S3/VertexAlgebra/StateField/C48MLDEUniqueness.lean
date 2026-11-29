@@ -13,7 +13,6 @@ public import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.Tactic.Ring
 import Lean.Elab.Tactic.NormCast
 import Lean.Elab.Tactic.Omega
-import OmegaBuild.Commands
 
 /-!
 # Uniqueness for the normalized c = 48 MLDE
@@ -27,8 +26,6 @@ the degree-`n` coefficient of the first possible difference is multiplied by
 the indicial value at `n - 2`. The only integral indicial root is `-2`, so
 equality of constant coefficients gives uniqueness.
 -/
-
-compile_only_with_mathlib
 
 public section
 

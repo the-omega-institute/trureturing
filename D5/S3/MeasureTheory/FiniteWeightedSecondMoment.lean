@@ -7,7 +7,6 @@
    digest: Exact second-moment range and minimum support for finite positive weighted sums. -/
 
 import Mathlib.Tactic
-import OmegaBuild.Commands
 
 /-!
 # Attainable second moments of finite positive weighted sums
@@ -16,8 +15,6 @@ Omega original. Positivity forces the normalized first moment inside the support
 interval. Its location determines the exact range of second moments and the
 minimum number of distinct support points.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

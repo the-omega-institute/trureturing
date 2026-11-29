@@ -32,6 +32,7 @@
     "!tools/scripts/agent/prime_slabs/CPU.md",
     "[omega-consumer]",
     "src/D5Checks/*.py",
+    "src/D5Checks/CompareLocalDecls.lean",
     "D5/*.lean",
     "Reg/*.lean",
     "Reg/lakefile.toml",

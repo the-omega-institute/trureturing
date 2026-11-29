@@ -6,7 +6,6 @@
    utility: none
    digest: The principal logarithm gives the ordinary cap integral in the right half-plane. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -19,8 +18,6 @@ Omega original.
 
 The principal logarithm gives the ordinary cap integral in the right half-plane.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

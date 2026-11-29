@@ -5,7 +5,6 @@
    anchors: []
    utility: none
    digest: Unified normal and Yang–Mills current symmetries, Darboux area, and signed Hodge BF reduction. -/
-import OmegaBuild.Commands
 import Mathlib.Algebra.Lie.Classical
 import Mathlib.Algebra.Lie.BaseChange
 import Mathlib.Algebra.Lie.SemiDirect
@@ -24,7 +23,6 @@ import D5.S3.Geometry.Lorentz.Urbantke
 import D5.S3.Geometry.Lorentz.WeylNullScreen
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.LinearAlgebra.Matrix.Kronecker
-compile_only_with_mathlib
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 noncomputable section

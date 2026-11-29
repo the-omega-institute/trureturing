@@ -6,14 +6,11 @@
    utility: none
    digest: Complex common eigenbasis for the signed CAR generator and Gibbs modular action. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Semigroups.WuCubicOperatorBridge
 import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 
 /-! The common generator and Gibbs eigenbasis for the equal-cap two-mode generator
 in Wu, arXiv:2610.33686v1, (3.54). -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

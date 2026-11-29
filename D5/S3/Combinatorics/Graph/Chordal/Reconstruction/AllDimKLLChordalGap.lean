@@ -5,7 +5,6 @@
    anchors: []
    utility: none
    digest: The spherical moment inequality yields the universal chordal reconstruction bound. -/
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.Duality
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.Trace
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.Spherical
@@ -20,8 +19,6 @@ import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.ThreeFit
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.KLLGap.ThreeQuantitative
 
 /-! # The König–Lewis–Lin chordal reconstruction bound -/
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 

@@ -53,7 +53,6 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Order.Interval.Set.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-!
   Nathanson's Problem 15 on prescribed intervals in iterated integer sumsets.
@@ -61,8 +60,6 @@ import OmegaBuild.Commands
   The signed radix code separates sums with different codes by at least two.
   Adjacent sums have code zero, whose values are exactly the prescribed points.
 -/
-
-compile_only_with_mathlib
 
 open scoped BigOperators Pointwise
 

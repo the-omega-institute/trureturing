@@ -13,13 +13,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-! Scalar measure statements for §§21–22 of Ordinary Petz Marginal Noise and
 Boundary Testing. In the manuscript's notation, `ν = J μ`, so the moments
 here are unnormalized and the affine maximum includes the factor `J`. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 noncomputable section

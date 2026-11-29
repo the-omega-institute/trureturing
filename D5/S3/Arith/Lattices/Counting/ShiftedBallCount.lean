@@ -14,11 +14,8 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Tactic
-public import OmegaBuild.Commands
 
 /-! Normalized integer grid counts in three-dimensional Euclidean balls. -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

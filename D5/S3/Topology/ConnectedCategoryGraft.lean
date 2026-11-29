@@ -12,7 +12,6 @@ public import Mathlib.Basic.Finite.Sum
 public import Mathlib.Order.Hom.Basic
 public import Mathlib.Logic.Relation
 import Mathlib.Data.Fintype.Card
-import OmegaBuild.Commands
 
 /-!
 # Ordinary category of a connected graft
@@ -20,8 +19,6 @@ import OmegaBuild.Commands
 This is the ordinary-category step for the connected realization construction
 motivated by Mosquera-Lois and Tanaka, Question 6.2 (https://arxiv.org/abs/2609.39615v1).
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

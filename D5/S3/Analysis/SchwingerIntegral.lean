@@ -6,7 +6,6 @@
    utility: none
    digest: Inverse-power moments of the Schwinger kernel give the derivatives of its integral. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -18,8 +17,6 @@ Inverse-power moments of the Schwinger kernel give the derivatives of its
 integral. The first two spatial boundary values of the kernel determine the
 second-order equation by improper integration.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

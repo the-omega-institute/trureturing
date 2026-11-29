@@ -6,7 +6,6 @@
    utility: none
    digest: The norm bound for a difference of vector expectations follows by polarization along the sum and difference of the unit vectors. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Normed.Operator.Basic
 
@@ -16,8 +15,6 @@ Omega original.
 The norm bound for a difference of vector expectations follows by
 polarization along the sum and difference of the unit vectors.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

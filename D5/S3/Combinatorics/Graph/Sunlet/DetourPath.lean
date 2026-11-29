@@ -9,11 +9,8 @@
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-import OmegaBuild.Commands
 
 /-! Native simple-path detours and detour different-distance sets of sunlets. -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 
