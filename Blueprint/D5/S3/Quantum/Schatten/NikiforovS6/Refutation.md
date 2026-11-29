@@ -22,6 +22,10 @@ $$\neg (\exists (n: \mathbb{N}), (\exists (A: \operatorname{Matrix}\left(\operat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Schatten/NikiforovS6/Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/nikiforov-2015-rank-six-sign-matrices` (refuted) by `D5/S3/Quantum/Schatten/NikiforovS6/Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"nikiforov-2015-rank-six-sign-matrices","declaration_gid":"D5/S3/Quantum/Schatten/NikiforovS6/Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Vladimir Nikiforov (2015). *Extrema of graph eigenvalues*. URL: <https://arxiv.org/abs/1502.00359v1>.

@@ -48,7 +48,10 @@ internal sealed class RefutationDocument : IScribeDocumentDefinition
                         + "in each sign class. The core orbit calculation covers all 32,768 normalized cores. "
                         + "The 169 eligible representatives yield 2,827 maximal compatible extensions, "
                         + "with 10 deficient sign classes and 2,817 strict rational separations."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("nikiforov-2015-rank-six-sign-matrices"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula Claim()
     {
