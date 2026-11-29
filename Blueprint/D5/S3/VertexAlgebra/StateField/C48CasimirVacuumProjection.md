@@ -188,24 +188,11 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casim
 
 A primary basis of size 42,987,519, an injective primary embedding, the ordinary grade-three conformal 11-design, and finite-dimensional nondegenerate ambient grades four through eleven give the hypotheses of positive-mode annihilation. The residual lies in grade twelve and is killed by every positive Virasoro mode. The primary commutator gives L₀ eigenweight twelve on the Casimir, and the Virasoro commutator gives the same eigenweight on its vacuum projection.
 
-**Theorem 1.16 (Residual square and the ordinary trace).**
-
-Lean statement: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casimirResidualTwelve_square_eq_neg_trace`
-
-*Proof.* Machine-checked in Lean as `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casimirResidualTwelve_square_eq_neg_trace` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For a primary basis of size 42,987,519, if the positive modes annihilate the residual, its invariant bilinear square is minus the ordinary trace of its zero mode on grade three. The projection pairs to zero with the residual, and the primary trace identity evaluates the remaining Casimir pairing.
-
 ## References
 
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casimirResidualTwelve`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casimirResidualTwelve_primary`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casimirResidualTwelve_primary_of_trace_design`
-- Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casimirResidualTwelve_square_eq_neg_trace`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casimirTwelve_vacuumProjection`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casimir_mem_vacuum_below_twelve`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/C48CasimirVacuumProjection.casimir_zero`

@@ -26,7 +26,7 @@ open GradeThreeTraceReduction (Grading)
 open C48LowerPairTrace (LowerGrades)
 open C48PrimaryGradeThree (VirasoroRelations primary)
 open C48CasimirTrace (GradeThreeConformalTraceDesign casimir casimir_mem_grade
-  casimir_mem_vacuum_of_trace_design casimirTwelve_pair_eq_neg_trace primary_highest)
+  casimir_mem_vacuum_of_trace_design primary_highest)
 open C48VacuumWard (central descendantLevel positiveWord wardFactor vacuumGram vacuumWord)
 open BorcherdsPermutations (modesOfStateField)
 open StateFieldResidueReconstruction (integerBinomial epsilon)
@@ -678,20 +678,6 @@ theorem casimirResidualTwelve_primary_of_trace_design
     (vacuumLevel_nondegenerate_below_twelve vir grades virAdj)
   exact ⟨grade, casimirResidualTwelve_weight vir grades gradeOne iP primaryRange
     b hs translate weightThree, highest⟩
-
-include vir grades gradeOne hi primaryRange dim translate weightThree pairing virAdj adjP in
-/-- For a primary residual, the invariant bilinear square is minus its
-ordinary zero-mode trace on grade three. -/
-theorem casimirResidualTwelve_square_eq_neg_trace
-    (highest : ∀ m > (0 : ℤ), μ (m + 1) ω K₁₂ = 0) :
-    form K₁₂ K₁₂ = -LinearMap.trace ℂ (G.grade 3)
-      (G.modeBlock (casimirResidualTwelve_mem_grade grades iP primaryRange b hs) 3 3) := by
-  have projection := casimirTwelve_vacuumProjection vir grades gradeOne iP primaryRange
-    b hs dim translate weightThree pairing virAdj adjP
-  rw [← casimirTwelve_pair_eq_neg_trace vir grades gradeOne iP hi primaryRange b hs pairing
-    translate virAdj adjP (casimirResidualTwelve_mem_grade grades iP primaryRange b hs) highest]
-  conv_lhs => arg 1; rw [casimirResidualTwelve]
-  rw [map_sub, LinearMap.sub_apply, projection.2 _ projection.1, sub_zero]
 
 end PrimaryResidual
 
