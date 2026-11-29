@@ -1,4 +1,4 @@
-/- GID: $D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureFibreBudget
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureFibreBudget
    generality: G
    mirror-B: none(waiver:covered-by-q9-inactive-contact-fibre-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
