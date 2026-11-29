@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {chmod, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
 import {get, put, compilerUnit} from './run.mjs';
 import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {zstdCompressSync} from 'node:zlib';
 import {mkdir} from 'node:fs/promises';
 
@@ -180,4 +181,27 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
   assert.deepEqual(await readFile(destination), payload);
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(compilerUnit(id, sha, size, destination), /protected report publisher/);
+});
+
+test('report action rechecks the owner of bounded work and keeps the historical compiler check', async t => {
+  environment(t, () => { throw Error('unexpected network access'); });
+  const dir = await directory(t);
+  const python = join(dir, 'python3');
+  const calls = join(dir, 'calls');
+  await writeFile(python, '#!/bin/sh\n' +
+    'test "$ACTIONS_RUNTIME_TOKEN" = test-runtime && test -n "$LEAN_REPORT_CACHE_BRIDGE" || exit 1\n' +
+    'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
+  await chmod(python, 0o755);
+  const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
+  const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
+    PARENT_ATTEMPT: '2', LANE: '0', LOG: calls};
+  for (const [op, owner, expected] of [
+    ['coordinate', '', 'report_coordinator.py coordinate'],
+    ['publish', '41', 'report_coordinator.py verify\nreport_progress.py work'],
+    ['publish', '', 'report_schedule.py --verify-compiler-parent\nreport_progress.py work']
+  ]) {
+    await writeFile(calls, '');
+    execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner}});
+    assert.equal((await readFile(calls, 'utf8')).trim(), expected);
+  }
 });

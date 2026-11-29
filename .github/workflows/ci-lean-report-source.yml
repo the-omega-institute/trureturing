@@ -96,109 +96,15 @@ jobs:
           STRATALINT_CACHE_WRITES: 'true'
           SOURCE: ${{ needs.pin.outputs.cache_source }}
 
-  prepare:
+  coordinate:
     needs: pin
     if: >-
-      needs.pin.outputs.parent_active == 'true' && needs.pin.outputs.already_published != 'true'
+      needs.pin.outputs.source != '' && needs.pin.outputs.already_published != 'true'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
-    continue-on-error: true
     permissions:
-      actions: read
+      actions: write
       contents: write
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-      artifact_id: ${{ steps.upload.outputs.artifact-id }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ needs.pin.outputs.source }}
-          persist-credentials: false
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: report-workflow
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.github/actions/lean-cache-shards/pin-source.py
-            /.github/scripts/report_backlog.py
-            /.github/scripts/report_schedule.py
-            /.github/scripts/report_progress*.py
-            /.github/scripts/report_compiler_units.py
-          persist-credentials: false
-      - id: compiler_plan
-        name: Wait for this compiler attempt's plan
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PARENT_RUN: ${{ needs.pin.outputs.parent_run }}
-          PARENT_ATTEMPT: ${{ needs.pin.outputs.parent_attempt }}
-        run: |
-          python3 report-workflow/.github/scripts/report_schedule.py --wait-compiler-plan \
-            --parent-run "$PARENT_RUN" --parent-attempt "$PARENT_ATTEMPT"
-      - uses: actions/download-artifact@v8
-        if: steps.compiler_plan.outputs.artifact_id != ''
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ needs.pin.outputs.parent_run }}
-          artifact-ids: ${{ steps.compiler_plan.outputs.artifact_id }}
-          path: ${{ runner.temp }}/report-progress
-          merge-multiple: true
-          digest-mismatch: error
-      - if: steps.compiler_plan.outputs.artifact_id != ''
-        run: python3 .github/scripts/install-tools.py
-      - uses: actions/setup-dotnet@v5
-        if: steps.compiler_plan.outputs.artifact_id != ''
-        with:
-          global-json-file: global.json
-          cache: false
-      - if: steps.compiler_plan.outputs.artifact_id != ''
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
-      - id: plan
-        name: Assign report DAG batches to matrix workers
-        if: steps.compiler_plan.outputs.artifact_id != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SOURCE: ${{ needs.pin.outputs.source }}
-          PARENT_RUN: ${{ needs.pin.outputs.parent_run }}
-          PARENT_ATTEMPT: ${{ needs.pin.outputs.parent_attempt }}
-          LEAN_REPORT_WORKERS: ${{ vars.LEAN_REPORT_WORKERS || '64' }}
-          STRATALINT_CACHE_WRITES: 'true'
-        run: |
-          directory="$RUNNER_TEMP/report-progress"
-          jq -e --arg source "$SOURCE" '
-            .source == $source and .kind == "compiler" and (.compiler_dag | type == "object")
-          ' "$directory/module-plan.json" > /dev/null
-          python3 report-workflow/.github/scripts/report_schedule.py --verify-compiler-parent \
-            --parent-run "$PARENT_RUN" --parent-attempt "$PARENT_ATTEMPT"
-          python3 report-workflow/.github/scripts/report_progress.py prepare \
-            --source "$SOURCE" --workers "$LEAN_REPORT_WORKERS" --output "$directory/report-plan.json" \
-            --compiler-plan "$directory/module-plan.json"
-      - id: upload
-        if: steps.plan.outputs.matrix != '' && fromJSON(steps.plan.outputs.matrix).include[0] != null
-        uses: actions/upload-artifact@v6
-        with:
-          name: report-progress-plan-${{ inputs.phase }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/report-progress
-          if-no-files-found: error
-
-  progress:
-    needs: [pin, prepare]
-    if: needs.prepare.outputs.artifact_id != ''
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 360
-    continue-on-error: true
-    permissions:
-      actions: read
-      contents: write
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
-    env:
-      FULL_BUILD: '1'
-      STRATALINT_ACCEPT_COLD_BUILD: '1'
-      STRATALINT_BUILD_TIMEOUT_SECONDS: '21600'
-      STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS: '21600'
-      LEAN_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v5
         with:
@@ -212,67 +118,43 @@ jobs:
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
+            /.github/scripts/compiler-release-coordinator.py
             /.github/scripts/report_backlog.py
+            /.github/scripts/report_coordinator.py
             /.github/scripts/report_schedule.py
             /.github/scripts/report_progress*.py
             /.github/scripts/report_compiler_units.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
-      - uses: actions/download-artifact@v8
-        with:
-          artifact-ids: ${{ needs.prepare.outputs.artifact_id }}
-          path: ${{ runner.temp }}/report-progress
-          merge-multiple: true
-          digest-mismatch: error
       - run: python3 .github/scripts/install-tools.py
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
           cache: false
-      - run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
-      - id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
-      - uses: actions/cache/restore@v5
-        if: steps.keys.outputs.elan_key != ''
-        continue-on-error: true
-        with:
-          path: ~/.elan
-          key: ${{ steps.keys.outputs.elan_key }}
       - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
-      - id: dependency
-        uses: actions/cache/restore@v5
-        if: steps.keys.outputs.dependency_key != ''
-        continue-on-error: true
+      - name: Check out the artifact uploader used by the coordinator
+        uses: actions/checkout@v5
         with:
-          path: ${{ steps.keys.outputs.dependency_archive_path }}
-          key: ${{ steps.keys.outputs.dependency_key }}
-          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
-      - name: Prepare the pinned mathlib dependencies
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-        run: |
-          python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          bash .github/actions/lean-compile-layer/prepare-dependencies.sh
-      - name: Prepare pinned Omega package facets for the report workspace
-        if: hashFiles('Meta/omegamath-release.json') != ''
-        run: |
-          python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
-          lake -d tools/lean-inspector-reg --no-cache build @omegamath/{OmegaBuild,OmegaInit,OmegaMathlib,OmegaMath}
-      - name: Generate verified reports as compiler batches become ready
-        env:
-          GH_TOKEN: ${{ github.token }}
-          STRATALINT_CACHE_WRITES: 'true'
-          LANE: ${{ matrix.lane }}
-          PARENT_RUN: ${{ needs.pin.outputs.parent_run }}
-          PARENT_ATTEMPT: ${{ needs.pin.outputs.parent_attempt }}
+          repository: actions/upload-artifact
+          ref: b7c566a772e6b6bfb58ed0dc250532a479d7789f
+          path: report-workflow-uploader
+          sparse-checkout: dist/upload
+          persist-credentials: false
+      - name: Dispatch independently ready report work
         uses: ./report-workflow/.github/actions/lean-report-cache
         with:
-          operation: publish
+          operation: coordinate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PHASE: ${{ inputs.phase }}
+          SOURCE: ${{ needs.pin.outputs.source }}
+          PARENT_RUN: ${{ needs.pin.outputs.parent_run }}
+          PARENT_ATTEMPT: ${{ needs.pin.outputs.parent_attempt }}
+          LEAN_REPORT_WORKERS: ${{ vars.LEAN_REPORT_WORKERS || '64' }}
+          STRATALINT_CACHE_WRITES: 'true'
 
   compiler-ready:
-    needs: [pin, prepare, progress]
+    needs: [pin, coordinate]
     if: >-
       !cancelled() && needs.pin.result == 'success' && needs.pin.outputs.source != '' &&
       needs.pin.outputs.already_published != 'true'
@@ -298,14 +180,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ needs.pin.outputs.source }}
-          PARENT_RUN: ${{ needs.pin.outputs.parent_run }}
-          PARENT_ATTEMPT: ${{ needs.pin.outputs.parent_attempt }}
-        run: |
-          args=(--require-compiler-release "$SOURCE")
-          if [[ -n "$PARENT_RUN" ]]; then
-            args+=(--parent-run "$PARENT_RUN" --parent-attempt "$PARENT_ATTEMPT")
-          fi
-          python3 .github/scripts/report_schedule.py "${args[@]}"
+        run: python3 .github/scripts/report_schedule.py --require-compiler-release "$SOURCE"
 
   publish:
     needs: [pin, compiler-ready]

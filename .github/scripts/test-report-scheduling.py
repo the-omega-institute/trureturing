@@ -1,7 +1,10 @@
 """Exercise report source handoff, exact retry ownership, and promotion boundaries."""
 
+import json
 import os
 from pathlib import Path
+import subprocess
+import textwrap
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -78,9 +81,50 @@ class ReportScheduleTest(unittest.TestCase):
             self.assertIn(f"github.event_name == '{trigger}'", jobs)
         self.assertEqual(concurrency.count("lean-report-generation-publisher-v1"), 1)
         self.assertIn("cancel-in-progress: false", concurrency)
-        self.assertNotIn("actions: write", entry + source)
+        parent, worker = jobs.split("\n  worker:", 1)
+        self.assertEqual(parent.count("actions: write"), 2)
+        self.assertNotIn("actions: write", worker)
+        self.assertIn("actions: read", worker)
+        self.assertIn("github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]'", worker)
+        self.assertIn("!inputs.owner_run", parent)
+        self.assertIn("lean-report-worker-{0}-{1}-{2}-{3}-{4}", concurrency)
+        self.assertIn("Report worker {0}/{1} {2}/{3}/{4}", entry)
+        self.assertEqual(source.count("actions: write"), 1)
+        self.assertIn("operation: coordinate", source)
+        self.assertNotIn("  progress:\n", source)
+        self.assertNotIn("strategy:", source)
+        self.assertNotIn("steps.compiler_plan", source)
+        self.assertNotIn("needs.pin.outputs.parent_active", source)
+        self.assertLess(worker.index("report_coordinator.py verify"), worker.index("ref: ${{ inputs.source }}"))
+        self.assertIn("ref: ${{ steps.owner.outputs.workflow_sha }}", worker)
+        self.assertIn("run-id: ${{ inputs.owner_run }}", worker)
+        self.assertIn("artifact-ids: ${{ inputs.artifact }}", worker)
+        self.assertIn("digest-mismatch: error", worker)
         self.assertIn("needs: backlog", jobs)
         self.assertEqual(jobs.count("uses: ./.github/workflows/ci-lean-report-source.yml"), 2)
+
+    def test_child_plan_must_agree_with_verified_source_attempt_and_nonempty_lane(self):
+        workflow = Path(__file__).resolve().parents[1] / "workflows/report-release-publish.yml"
+        block = workflow.read_text().split("      - name: Check assignment source, compiler attempt and lane\n", 1)[1]
+        command = textwrap.dedent(block.split("        run: |\n", 1)[1].split("      - ", 1)[0])
+        source = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        plan = dict(layout={"source": source}, parent={"run": 57, "attempt": 2},
+                    lanes=[{"modules": ["D5.Ready"], "owners": []}, {"modules": [], "owners": ["Alpha"]}])
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp) / "report-progress"
+            directory.mkdir()
+            compiler = dict(kind="compiler", source=source, compiler_dag={})
+            (directory / "module-plan.json").write_text(json.dumps(compiler))
+            env = dict(os.environ, RUNNER_TEMP=temp, SOURCE=source, COMPILER_RUN="57", COMPILER_ATTEMPT="2")
+            cases = [(plan, "0", True), (plan, "1", True), (plan, "2", False),
+                     (dict(plan, layout={"source": "a" * 40}), "0", False),
+                     (dict(plan, parent={"run": 57, "attempt": 1}), "0", False),
+                     (dict(plan, lanes=[{"modules": [], "owners": []}]), "0", False)]
+            for item, lane, valid in cases:
+                with self.subTest(plan=item, lane=lane):
+                    (directory / "report-plan.json").write_text(json.dumps(item))
+                    result = subprocess.run(["bash", "-c", command], env=dict(env, LANE=lane))
+                    self.assertEqual(result.returncode == 0, valid)
 
     def test_staged_index_cannot_open_next_phase_or_complete_publication_gate(self):
         self.backlog.publication_status.return_value = "staged"

@@ -263,6 +263,9 @@ async function action() {
     return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: '1'});
   }
   requirePublisher(env);
+  if (op === 'coordinate') {
+    return python(join(helpers, 'report_coordinator.py'), ['coordinate'], env);
+  }
   if (op === 'backfill') {
     return python(join(helpers, 'report_cache_backfill.py'), ['--source', env.SOURCE], env);
   }
@@ -272,7 +275,11 @@ async function action() {
   }
   if (op !== 'publish') throw Error('Unknown report operation');
   const args = ['--parent-run', env.PARENT_RUN, '--parent-attempt', env.PARENT_ATTEMPT];
-  await python(join(helpers, 'report_schedule.py'), ['--verify-compiler-parent', ...args], env);
+  if (env.OWNER_RUN) {
+    await python(join(helpers, 'report_coordinator.py'), ['verify'], env);
+  } else {
+    await python(join(helpers, 'report_schedule.py'), ['--verify-compiler-parent', ...args], env);
+  }
   const dir = join(env.RUNNER_TEMP, 'report-progress');
   return python(join(helpers, 'report_progress.py'), ['work', '--plan', join(dir, 'report-plan.json'),
     '--compiler-plan', join(dir, 'module-plan.json'), '--lane', env.LANE, ...args], env);
