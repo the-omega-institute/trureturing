@@ -22,7 +22,7 @@ open LeanInformationAudit Cardinal Matrix IsSplitLevel Gf
 abbrev Params :=
   Σ P : _root_.Parameters, Σ D : _root_.Data P, Σ place : PadicPlace D.N,
     letI := place
-    Σ split : IsSplitLevel D.nonInducedPlaces D.N,
+    Σ split : PLift (IsSplitLevel D.nonInducedPlaces D.N),
       Σ S : Finset (FinPlace D.E), Gf D.E (D.X 0)
 
 abbrev signature : Signature :=
@@ -33,10 +33,10 @@ def actual : Realization signature :=
   realize signature
     (fun _ p ξ => by
       letI := p.2.2.1
-      letI := p.2.2.2.1
+      letI := p.2.2.2.1.down
       exact weylGauge p.2.1.κ (p.2.1.lastEntry 0)
         (p.2.2.2.2.2 *
-          (p.2.2.2.1.embedGL (diagN (p.2.1.InitIndex 0) p.2.2.2.2.1))⁻¹) ξ)
+          (p.2.2.2.1.down.embedGL (diagN (p.2.1.InitIndex 0) p.2.2.2.2.1))⁻¹) ξ)
     (fun e => nomatch e)
 
 def rejected : Realization signature :=
@@ -50,7 +50,7 @@ abbrev arena : Arena where
     (S : Finset (FinPlace D.E)) (g : Gf D.E (D.X 0))
     (ξ : WeylIndex (D.X 0) D.κ → ℂ),
     weylGauge D.κ (D.lastEntry 0) g ((D.N : ℂ) ^ (D.f * D.a) • ξ) ≤
-      R.readout () ⟨P, D, place, split, S, g⟩ ξ
+      R.readout () ⟨P, D, place, ⟨split⟩, S, g⟩ ξ
 
 private def sampleParameters : _root_.Parameters where
   N₀ := 18480
@@ -69,21 +69,21 @@ private theorem sample_data_nonempty : Nonempty (_root_.Data sampleParameters) :
 private def sampleData : _root_.Data sampleParameters :=
   Classical.choice sample_data_nonempty
 
-private def samplePlace : PadicPlace sampleData.N := by
+private abbrev samplePlace : PadicPlace sampleData.N := by
   let iso : ℂ ≃+* PadicAlgCl sampleData.N :=
     (IsAlgClosed.ringEquiv_of_equiv_of_charZero
       (mk_complex ▸ cantor _)
       (Quotient.exact (@mk_complex_eq_mk_padicAlgCl sampleData.N _))).some
   exact ⟨(algebraMap (PadicAlgCl sampleData.N) ℂ_[sampleData.N]).comp iso.toRingHom⟩
 
-private def sampleSplit :
+private theorem sampleSplit :
     letI := samplePlace
     IsSplitLevel sampleData.nonInducedPlaces sampleData.N := by
   letI := samplePlace
   exact sampleData.isSplitLevel_nonInducedPlaces
 
 private def sampleParams : Params :=
-  ⟨sampleParameters, sampleData, samplePlace, sampleSplit, ∅, 1⟩
+  ⟨sampleParameters, sampleData, samplePlace, ⟨sampleSplit⟩, ∅, 1⟩
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -127,10 +127,10 @@ def gaugeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   readout := some (realize signature
     (fun _ p ξ => by
       letI := p.2.2.1
-      letI := p.2.2.2.1
+      letI := p.2.2.2.1.down
       exact weylGauge p.2.1.κ (p.2.1.lastEntry 0)
         (p.2.2.2.2.2 *
-          (p.2.2.2.1.embedGL (diagN (p.2.1.InitIndex 0) p.2.2.2.2.1))⁻¹) ξ)
+          (p.2.2.2.1.down.embedGL (diagN (p.2.1.InitIndex 0) p.2.2.2.2.1))⁻¹) ξ)
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
