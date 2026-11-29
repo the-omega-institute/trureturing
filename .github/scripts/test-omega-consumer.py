@@ -227,7 +227,7 @@ class DagTests(unittest.TestCase):
             root = Path(workspace)
             graph = {"OmegaInit.A": set(), "D5.A": {"OmegaInit.A"}, "Reg.B": {"D5.A"},
                      "OmegaChecks.InitPort.Hosted": set(), "OmegaChecks.Certificate": set(),
-                     "OmegaChecks.Plugin": set()}
+                     "OmegaChecks.Plugin": set(), "OmegaChecks.Audit": {"OmegaChecks.Certificate"}}
             graphs = {backend: dict(graph) for backend in ("product", "strict", "reference")}
             graphs["reference"]["D5.A"] = {"OmegaInit.A", "OmegaChecks.Certificate"}
             sources = {}
@@ -246,6 +246,7 @@ class DagTests(unittest.TestCase):
             self.assertTrue(all(v["members"] == [v["module"]] for v in units.values()))
             self.assertEqual(result["report_modules"], ["D5.A", "Reg.B"])
             audit = units[by["audit", "both", "Reg.B"]]
+            self.assertIn(by["tool", "product", "OmegaChecks.Audit"], audit["deps"])
             self.assertEqual(audit["comparisons"], ["hosted"])
             self.assertEqual(units[by["audit", "both", "D5.A"]]["comparisons"], ["strict", "hosted"])
             self.assertTrue(units[by["audit", "both", "OmegaInit.A"]]["basis_only"])

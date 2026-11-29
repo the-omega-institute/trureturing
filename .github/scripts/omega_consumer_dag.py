@@ -41,7 +41,8 @@ def reachable(graph, roots):
     return result
 
 
-def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, strict_needs=(), root=ROOT):
+def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, strict_needs=(),
+          audit_driver="OmegaChecks.Audit", root=ROOT):
     selected = scope["consumers"]
     strict = graphs["strict"]
     members = reachable(strict, selected)
@@ -69,11 +70,28 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
     # product, strict and official facades retain names while changing sources.
     active = {backend: reachable(graphs[backend], members if backend != "reference" else members | set(certificates))
               for backend in ("product", "strict", "reference")}
+    active["product"].update(reachable(graphs["product"], [audit_driver]))
     # A strict-only dependency and a reference certificate may have no product
     # target of their own. Only selectable modules in the strict check get a plan.
     if any(family(n) == "OmegaInit" for n in members):
         active["strict"].update(reachable(strict, [n for n, _ in strict_needs]))
     facets = dict(strict_needs)
+    # Both overlays compile the release's audit helpers. Seed the reference
+    # compiler only when the module and every tracked import use the same source.
+    def matching_tools(first, second):
+        shared = set()
+        graph = graphs[first]
+        for n in TopologicalSorter({n: graph[n] & active[first] for n in active[first]}).static_order():
+            if (family(n) == "OmegaChecks" and n in active[second] and facets.get(n, "olean") == "olean"
+                    and sources[first][n] == sources[second][n] and graph[n] == graphs[second][n]
+                    and (graph[n] & (active[first] | active[second])) <= shared):
+                shared.add(n)
+        return shared
+
+    seeds = {backend: {n: "product" for n in matching_tools("product", backend)}
+             for backend in ("strict", "reference")}
+    for n in matching_tools("strict", "reference"):
+        seeds["reference"].setdefault(n, "strict")
     for backend in ("product", "strict", "reference"):
         for n in sorted(active[backend]):
             if backend == "strict" and n in mixed:
@@ -86,8 +104,16 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
             if backend == "strict" and family(n) == "OmegaInit":
                 deps.update(("compile", backend, req) for req, facet in strict_needs)
             options = {"facet": facets[n]} if backend == "strict" and n in facets else {}
+            if backend != "product":
+                options["select_backend"] = n in members
+                if n in seeds[backend]:
+                    seed = ("compile", seeds[backend][n], n)
+                    deps.add(seed)
+                    options["seed_from"] = ids[seed]
             add("compile", backend, n, sources[backend][n], deps, **options)
 
+    audit_tool = ("tool", "product", audit_driver)
+    add(*audit_tool, sources["product"][audit_driver], {("compile", "product", audit_driver)})
     projection = ("projection", "hosted", "OmegaChecks.InitPort.Hosted")
     hosted_closure = reachable(strict, mixed)
     if mixed:
@@ -99,7 +125,7 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
         for n in sorted(witnesses):
             deps = {("compile", "hosted", d) for d in strict[n] if d in witnesses}
             deps.update({projection, ("compile", "product", n)})
-            add("compile", "hosted", n, sources["strict"][n], deps)
+            add("compile", "hosted", n, sources["strict"][n], deps, select_backend=True)
 
     basis = {n for n in members if family(n) in bases}
     for n in sorted(set(report_modules) | basis):
@@ -108,7 +134,7 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
         comparisons = ["strict"] if n not in mixed else []
         if n in hosted_closure and not basis_only:
             comparisons.append("hosted")
-        deps = {("compile", "product", n), ("compile", "reference", n)}
+        deps = {audit_tool, ("compile", "product", n), ("compile", "reference", n)}
         if "strict" in comparisons:
             deps.add(("compile", "strict", n))
         deps.update(("compile", "reference", port) for port in ports)
