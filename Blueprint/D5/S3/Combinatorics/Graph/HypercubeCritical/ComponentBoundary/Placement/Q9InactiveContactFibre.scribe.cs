@@ -164,6 +164,15 @@ internal sealed class Q9InactiveContactFibreDocument : IScribeDocumentDefinition
                     Paragraph(Text("At a pure fibre the difference is at least seven minus twice the local joint deficit, by the total occupancy bound of seventeen. Summing over the six majority fibres spends all five deficit units there. Two length-two paths through a mixed midpoint then require three units each at distinct majority endpoints. This rules out both flip-invariant layouts with majority masks 3, 5, 6, 11, 13, 14 and with majority masks 3, 5, 7, 11, 13, 15."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("q9-seven-pure-matching-and-free-incidence"),
+                DeclarationHandle.Create(Placement + "FiveCube/Q9GeometricNumericalBridge.of_seven_pure"),
+                H("Parity-bank overlap and the five-point free-edge bound"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("A transverse flip takes the opposite parity bank of a neighbouring fibre back into the chosen parity bank of the source. Both banks then lie in the same sixteen slots. Their intersection counts exactly the matching edges, giving a lower bound of the sum of the bank sizes minus sixteen.")),
+                    Paragraph(Text("If one colour of a mixed fibre has five chosen vertices, each is at free-coordinate distance four from a fixed chosen vertex of the other colour. The five vertices are the neighbours of its antipode in the free five-cube. The signed incidence bound allows at most twelve free edges incident to them. Coordinate permutations, transverse translations and colour exchange preserve both inequalities."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("q9-balanced-five-axis-occupancy"),
                 DeclarationHandle.Create(Placement + "FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen"),
                 H("A balanced subcubic five-axis fibre has at most seventeen vertices"),
