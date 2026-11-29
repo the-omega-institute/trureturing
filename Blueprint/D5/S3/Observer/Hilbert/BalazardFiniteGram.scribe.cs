@@ -54,6 +54,11 @@ internal sealed class BalazardFiniteGramDocument : IScribeDocumentDefinition
                     + "parallelogram identity finish the estimate."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
+                "The logarithmic correction comes from the jump-functional dual system "
+                + "in Michel Balazard, An arithmetical function related to Baez-Duarte's "
+                + "criterion for the Riemann hypothesis, arXiv:1812.04309v1, Proposition 2. "
+                + "The coefficient estimates above give the uniform finite bound directly.")),
+            Paragraph(Text(
                 "This is a finite quadratic-form estimate. Applying it to the actual half-line "
                 + "L2 Nyman synthesis also requires the inner-product and jump-readout "
                 + "identities for the dual vectors. The full synthesis coercivity bound "
