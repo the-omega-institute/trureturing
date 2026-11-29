@@ -174,7 +174,7 @@ The centre and its four neighbours leave one other pure fibre. The total pure ho
 
 The incidence inequality and exposed edge caps bound the integer search. Five unordered hole profiles satisfy the two aggregate tests. For each profile the pointwise transverse-degree bound forces a centre edge count above the available upper bound.
 
-**Theorem 1.13 (Five and six pure fibres are impossible, and seven restrict the opposite edges).**
+**Theorem 1.13 (Seven pure fibres restrict the component colours and orders).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits`
 
@@ -209,6 +209,30 @@ A mixed fibre with five chosen vertices has at most sixteen occupied vertices in
 A seventeen-point pure fibre with thirteen chosen vertices has three chosen holes and four opposite vertices. Two distinct opposite vertices have at most two common neighbours, so at most one can meet all three holes. The four opposite vertices therefore use at least eleven free edges. An exposed pure bank with three holes has at most nine. Together with the eight-point chosen cap of a large exposure, these counts force the only remaining equality case to have a sixteen-point pure interior.
 
 That interior needs at least forty-seven transverse incidences. Each coordinate flip injects its incidences into one neighbouring opposite bank. Each of the four pure neighbours has at least eight chosen vertices among at most seventeen total, so the four banks supply at most thirty-six. This leaves at most one large exposure in the seven-pure case.
+
+Add the chosen occupancy to the total occupancy of each fibre. The nine mixed fibres contribute at most twenty-one each, leaving at least one hundred ninety-eight for the seven pure fibres. Each exposed pure fibre contributes at most twenty-nine. Indeed, a fourteen-point chosen bank leaves two holes, so each opposite point has at least three free neighbours. The exposed edge bound allows only four free edges, hence at most one opposite point.
+
+A pure interior with sixteen chosen points would have total occupancy at most sixteen. The six other pure fibres would then contribute at least one hundred sixty-six to the joint count, and their total occupancy is at most one hundred two. They would therefore have at most thirty-eight opposite points among them. Injections along the four transverse coordinates put a bound of thirty-eight on transverse incidences, below the required forty-seven. Thus the interior contributes at most thirty-one to the joint count.
+
+For an opposite-colour pure edge, the transported double-flip closures pack into sixteen chosen slots. Its two endpoints therefore contribute at most fifty to the joint count. The other five pure fibres contribute at most one hundred forty-seven, giving at most one hundred ninety-seven in all. This rules out every opposite-colour pure edge in the seven-pure branch.
+
+Suppose the seven pure fibres all have the same colour in the chosen parity. A mixed fibre with at least four points of the other colour puts those points in a distance-four shell about a point of the first colour. At most two shell points have their double-flip partners in the shell. The orbit closure therefore takes at least six slots and leaves at most ten for the adjacent pure bank.
+
+For mixed banks of the other colour, count the patterns with at least four points and count those with five a second time. The corresponding pure neighbours lose two units of joint occupancy at each threshold. The neighbourhood of any four transverse patterns has at least eleven points, and that of any six has at least thirteen. These bounds cap the chosen occupancy of the other colour at thirty-five. Its order is a multiple of six, so it has at most sixty-six vertices.
+
+If every pure fibre meets a mixed one, an order of at least sixty-six forces an extremal neighbourhood of three or four patterns. Its complement contains a full closed star of pure patterns, which contradicts that exposure assumption. The resulting order cap is sixty in the fully exposed case. The support lower bound and the existing fifty-four- and sixty-point exclusions thus leave only order sixty-six with a pure interior.
+
+At a pure pattern the absent chosen colour can enter an opposite-parity vertex only along transverse axes. One such neighbour is incompatible with the parity equation for a balanced cubic support. When there are two mixed neighbours, their banks coincide after the coordinate flips that transport them into the pure fibre.
+
+Translate the pure interior to zero and permute the four transverse coordinates. The two extra pure patterns have seven orbit representatives outside the closed star of zero. Combining the coupled bank counts with the two exposure thresholds and thirty-three chosen points leaves four shapes and ten labelled count profiles. These profiles describe the surviving cardinality constraints before the free-coordinate cubic equations are imposed.
+
+For the extra pair 12 and 134, the odd-neighbour equations reduce two opposite banks to a full star centre toggled by a transverse correction. A selected centre would have five free neighbours. Once it is removed, any other corrected point in the repeated neighbouring bank would have two free neighbours and three transverse neighbours. The two resulting intersection bounds contradict each of the four count profiles for this pair.
+
+For the disjoint pair 12 and 34, completing the top star on the opposite parity contradicts cubicity in the paired rows. For 123 and 1234, three equal full stars at the top force at least thirty-eight opposite points across seven rows, above the budget of thirty-three. For 12 and 1234, the cubic equations at two full stars saturate the opposite budget and force equality of two completed banks. Odd-neighbour completion is an involution on the free five-cube because each pair of distinct flips occurs twice in its square. The forced equality then contradicts the size of the completed four-leaf bank. Applying these obstructions after the transverse translation and coordinate permutation excludes monochromatic purity, with the colours interchangeable.
+
+If two opposite-colour pure fibres have a common transverse neighbour, transport their chosen banks there by their respective coordinate flips. The intersection is unavailable to either component at the opposite parity. Counting the two transported banks against sixteen slots shows that the two pure fibres and their mixed midpoint together lose at least three units of joint occupancy. With no pure interior, the entire configuration can lose at most five. If both colours have at least two pure fibres, the antipodal closed stars in the transverse four-cube force two vertex-disjoint paths of this form, a contradiction.
+
+At a pure interior, the two pure patterns outside its closed star contribute at most fifty-eight to the joint count. The joint count of the four pure neighbours is therefore at least one hundred forty minus the interior's own contribution. Their total occupancy is at most sixty-eight, so their opposite parity can receive at most the interior contribution minus four transverse incidences. The free-edge bound then caps the chosen occupancy at thirteen and the joint occupancy at thirty. Reversing each transverse edge matches the outgoing incidence at the chosen bank to the incoming incidence at its opposite bank. Summing this profile over the transverse patterns recovers the original edge count in that direction.
 
 **Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
 

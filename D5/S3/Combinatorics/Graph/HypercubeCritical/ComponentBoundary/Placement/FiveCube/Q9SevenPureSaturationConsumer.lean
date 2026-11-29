@@ -4,14 +4,23 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.InformationTheory.Hamming]
    utility: none
-   digest: Four transverse flips cannot supply a saturated pure interior with sixteen chosen vertices. -/
+   digest: Joint occupancy and double-flip packing rule out opposite pure edges. -/
 
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.FiveCubeBalancedFibreCapacity
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9MixedFibreOccupancy
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9OppositePureTwoStep
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9TransverseEdgeProfile
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9BichromaticTransversePaths
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9SaturatedPureFibre
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9SevenPureSaturation
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SevenPureFibreCapacity
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9WeightedBoundaryGram
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PurePairInvariance
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9FourBankShellOrbit
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SmallTransverseNeighbourhood
+
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9MonochromaticProfiles
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9PureTransverseRow
 
 set_option autoImplicit false
 
@@ -22,11 +31,19 @@ open Finset
 open scoped BigOperators
 open D5.S3.Combinatorics.Graph.Hypercube (hypercube)
 open BalancedCriticalSpectrum (Q flip flip_flip)
-open BalancedCubeComponentBoundary (directions)
+open BalancedCubeComponentBoundary (directions flip_injective)
 open Q9IsotropicHuang (parity)
 open Q9InactiveContactFibre (freeEdges restrictToFibre sameFibre)
 open Q9MinimumDistanceOperator (minimumDisplacements)
 open Q9FibreTransverseDegree (parityBank transverseDegree transverseDegree_add_freeEdges)
+open Q9SmallTransverseNeighbourhood (neighbourhood)
+open Q9MonochromaticProfiles
+open ComponentBoundary.PureTransverseRow (empty_bank_row_coupling)
+open private closedPattern mixed_five_axis_fibre_shape from
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9InactiveContactFibre
+open private mem_closedPattern_symm large_bank_pattern_sum_le chosen_colour_sum_upper
+  no_interior_large_bank_pattern_sum_le from
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SmallTransverseNeighbourhood
 open private parity_flip from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9MinimumDistanceOperator
 open private mem_parityBank from
@@ -38,18 +55,27 @@ open private balanced_union from
 
 set_option maxHeartbeats 4000000 in
 open Classical in
-/-- In the seven-pure, nine-mixed contact geometry, the total occupancies
-and the transverse degree at a full pure interior permit at most one large exposure. -/
-theorem seven_pure_large_exposure_card_le_one {C D : Finset (Q 9)} (b : Bool)
+/-- In the seven-pure, nine-mixed contact geometry, joint occupancy permits
+at most one large exposure and excludes all opposite-colour pure edges. If all
+pure banks omit one colour, that colour has at most sixty-six vertices. Equality
+forces a pure pattern whose four transverse neighbours are pure. -/
+theorem seven_pure_restrictions {C D : Finset (Q 9)} (b : Bool)
     (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
     (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
+    {j k : Fin 9} (hj : j ∈ univ.map e) (hk : k ∈ univ.map e) (hjk : j ≠ k)
+    (hmissing : ∀ i ∉ univ.map e,
+      ({i, j} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2 ∧
+      ({i, k} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2)
     (lift : Q 4 → Q 9) (hproj : ∀ p, (fun i => lift p (g i)) = p)
     (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
     (hinside : ∀ V ∈ minimumDisplacements C D b 2, ¬ V ⊆ univ.map e)
     (hc : BalancedCriticalSpectrum.IsBalanced C) (hd : BalancedCriticalSpectrum.IsBalanced D)
     (hregC : ∀ x ∈ C, (directions C x).card = 3)
     (hregD : ∀ x ∈ D, (directions D x).card = 3)
-    (hsize : C.card + D.card = 258) :
+    (hsize : C.card + D.card = 258)
+    (hDpar : 2 * (D.filter (fun x => parity x = b)).card = D.card)
+    (hDmultiple : 6 ∣ D.card)
+    (hnoD : ∀ x, (directions D x).card ≠ 1) :
     let project (x : Q 9) : Q 4 := fun i => x (g i)
     let bank (S : Finset (Q 9)) (p : Q 4) :=
       (S.filter (fun x => parity x = b)).filter (fun x => project x = p)
@@ -83,7 +109,17 @@ theorem seven_pure_large_exposure_card_le_one {C D : Finset (Q 9)} (b : Bool)
     (∀ p, bank U p = bank C p ∪ bank D p) →
     (∀ p, (bank U p).card = occ p) →
     (∀ x ∈ U, (directions U x).card = 3) →
-    largeExposure.card ≤ 1 := by
+    largeExposure.card ≤ 1 ∧
+      (∀ (p : Q 4) (i : Fin 4), p ∈ P → flip p i ∈ P →
+        (bank C p).Nonempty → (bank D (flip p i)).Nonempty → False) ∧
+      ((∀ q ∈ P, bank D q = ∅) → D.card ≤ 66 ∧
+        (D.card = 66 → ∃ p ∈ P, (∀ i : Fin 4, flip p i ∈ P) ∧
+          HasProfile P (fun q => (bank D q).card) p)) ∧
+      ((∀ p ∈ P, ∃ i : Fin 4, flip p i ∈ M) →
+        (P.filter (fun p => (bank C p).Nonempty)).card ≤ 1 ∨
+          (P.filter (fun p => (bank D p).Nonempty)).card ≤ 1) ∧
+      (∀ p ∈ P, (∀ i : Fin 4, flip p i ∈ P) → occ p ≤ 13 ∧
+        occ p + (restrictToFibre U A (lift p)).card ≤ 30) := by
   intro project bank M P largeExposure A occ edges holes U deficit loss
   intro hdis hP hM htotal hmocc hoccupancy hbudget hline hboundary hlargeSubset hstrong hlarge
     hslots hCD hnCD hnDC hbankUnion hsumOcc hdir
@@ -202,53 +238,528 @@ theorem seven_pure_large_exposure_card_le_one {C D : Finset (Q 9)} (b : Bool)
         5 * (16 - (parityBank U A (lift p) b).card) → (parityBank U A (lift p) b).card ≤ 12) at h
     rw [hfreePure p hp, hchosenCard p] at h
     exact ⟨h.1, fun hi => h.2 (hboundary p hp (hexposure p hp hi))⟩
-  refine Q9SevenPureSaturation.large_exposure_card_le_one P M I largeExposure occ total deficit
-    hP hM hI hIP hAP hAI hneighbour htotal hfull hdef hweighted h17 hmocc
-    (fun p hp => (hmix p hp).1) (fun p hp => (hmix p hp).2) hlarge ?_
-    (fun p hp => hslots p (hIP hp)) hsat ?_
-  · intro p hp hi
-    have h := hboundary p hp (hexposure p hp hi)
-    change edges p + 6 ≤ 5 * (16 - occ p) at h
+  let J (q : Q 4) := occ q + total q
+  have hJmixed (q : Q 4) (hq : q ∈ M) : J q ≤ 21 := by
+    have ho := hmocc q hq
+    have ht := h17 q
+    have ⟨h6, h5⟩ := hmix q hq
+    change occ q + total q ≤ 21
+    by_cases h : occ q = 6
+    · have := h6 h
+      omega
+    by_cases h : occ q = 5
+    · have := h5 h
+      omega
     omega
-  · intro c hcI hn hneighbours
+  have hJmix : (∑ q ∈ M, J q) ≤ 189 := calc
+    _ ≤ ∑ _q ∈ M, (21 : ℕ) := sum_le_sum hJmixed
+    _ = _ := by simp [hM]
+  have hJpure : 198 ≤ ∑ q ∈ P, J q := by
+    simp only [J, sum_add_distrib] at hJmix ⊢
+    omega
+  have hoccExposed (q : Q 4) (hq : q ∈ P) (hi : q ∉ I) : occ q ≤ 14 := by
+    have h := hboundary q hq (hexposure q hq hi)
+    change edges q + 6 ≤ 5 * (16 - occ q) at h
+    omega
+  have hJexposed (q : Q 4) (hq : q ∈ P) (hi : q ∉ I) : J q ≤ 29 := by
+    change occ q + total q ≤ 29
+    have ht := h17 q
+    by_cases h17q : total q = 17
+    · have := (hsat q hq h17q).2 hi
+      omega
+    by_cases h14 : occ q = 14
+    · have h := Q9SaturatedPureFibre.three_mul_opposite_card_le_of_chosen_fourteen
+        U b (lift q) e ((hchosenCard q).trans h14)
+      change 3 * (opposite q).card ≤ (freeEdges U (parityBank U A (lift q) b) A).card at h
+      rw [hfreePure q hq] at h
+      have hs := hsplit q
+      have he := hboundary q hq (hexposure q hq hi)
+      change edges q + 6 ≤ 5 * (16 - occ q) at he
+      omega
+    · have := hoccExposed q hq hi
+      omega
+  have htransProj (x : Q 9) (i : Fin 4) : project (flip x (g i)) = flip (project x) i := by
+    funext l
+    by_cases hl : l = i
+    · subst l
+      simp [project]
+    · simp [project, BalancedCriticalSpectrum.flip, hl, g.injective.ne hl]
+  have hreprFlip (S : Finset (Q 9)) (p : Q 4) (i : Fin 4) :
+      parityBank S A (flip (lift p) (g i)) b = bank S (flip p i) := by
+    ext x
+    have hp' : project (flip (lift p) (g i)) = flip p i := by
+      rw [htransProj]
+      exact congrArg (fun q : Q 4 => flip q i) (hproj p)
+    have hf : sameFibre A (flip (lift p) (g i)) x ↔ project x = flip p i := by
+      constructor
+      · intro h
+        exact (funext fun t => h (g t) (hout t)).trans hp'
+      · intro h k hk
+        obtain ⟨t, rfl⟩ := (hcover k).mp hk
+        exact congrFun (h.trans hp'.symm) t
+    simp only [mem_parityBank, hf, bank, mem_filter, and_assoc]
+    tauto
+  have hflipNe (q : Q 4) (i : Fin 4) : flip q i ≠ q := by
+    intro he
+    have hb := congrFun he i
+    cases hqi : q i <;> simp [BalancedCriticalSpectrum.flip, hqi] at hb
+  have hInterior (c : Q 4) (hcI : c ∈ I) : occ c ≤ 13 := by
     let L := parityBank U A (lift c) b
+    let N := (univ : Finset (Fin 4)).image (flip c)
+    let R := P \ insert c N
     have hcP := hIP hcI
-    have hfreeOne := hline c hcP
-    change edges c ≤ 5 * (16 - occ c) + 1 at hfreeOne
-    rw [hn] at hfreeOne
+    have hIeq : ({c} : Finset (Q 4)) = I :=
+      eq_of_subset_of_card_le (singleton_subset_iff.mpr hcI) (by simpa using hI)
+    have hN : N ⊆ P := by
+      intro q hq
+      obtain ⟨i, _, rfl⟩ := mem_image.mp hq
+      exact hneighbour c hcI i
+    have hcN : c ∉ N := by
+      intro hc
+      obtain ⟨i, _, he⟩ := mem_image.mp hc
+      exact hflipNe c i he
+    have hNc : N.card = 4 := by
+      rw [card_image_of_injective _ (flip_injective c), card_univ, Fintype.card_fin]
+    have hstar : insert c N ⊆ P := insert_subset hcP hN
+    have hRc : R.card = 2 := by
+      change (P \ insert c N).card = 2
+      rw [card_sdiff_of_subset hstar, card_insert_of_notMem hcN, hNc, hP]
+    have hJR : (∑ q ∈ R, J q) ≤ 58 := calc
+      _ ≤ ∑ _q ∈ R, (29 : ℕ) := by
+        apply sum_le_sum
+        intro q hq
+        obtain ⟨hqP,hqstar⟩ := mem_sdiff.mp hq
+        refine hJexposed q hqP ?_
+        intro hqI
+        rw [← hIeq, mem_singleton] at hqI
+        exact hqstar (hqI ▸ mem_insert_self _ _)
+      _ = _ := by simp [hRc]
+    have hsum := sum_sdiff (f := J) hstar
+    change (∑ q ∈ R, J q) + (∑ q ∈ insert c N, J q) = _ at hsum
+    rw [sum_insert hcN] at hsum
+    have hTN : (∑ q ∈ N, total q) ≤ 68 := calc
+      _ ≤ ∑ _q ∈ N, (17 : ℕ) := sum_le_sum (fun q _ => h17 q)
+      _ = _ := by simp [hNc]
+    have hNsplit : (∑ q ∈ N, J q) + (∑ q ∈ N, (opposite q).card) =
+        2 * ∑ q ∈ N, total q := by
+      rw [← sum_add_distrib, mul_sum]
+      apply sum_congr rfl
+      intro q _
+      have h := hsplit q
+      change occ q + total q + (opposite q).card = 2 * total q
+      omega
+    have hON : (∑ q ∈ N, (opposite q).card) + 4 ≤ J c := by omega
+    have haxis (i : Fin 4) :
+        (L.filter (fun x => flip x (g i) ∈ U)).card ≤ (opposite (flip c i)).card := by
+      have h := Q9TransverseEdgeProfile.transverseEdgeCount_le_target U g b c i
+      rw [Q9TransverseEdgeProfile.transverseEdgeCount_eq_card_filter,
+        Q9TransverseEdgeProfile.bank_eq_parityBank U g e hcover b c (hproj c),
+        Q9TransverseEdgeProfile.bank_eq_parityBank U g e hcover (!b) (flip c i)
+          (hproj (flip c i))] at h
+      exact h
+    have hupper : transverseDegree U L g + 4 ≤ J c := by
+      unfold transverseDegree
+      have hbound := sum_le_sum (s := (univ : Finset (Fin 4))) (fun i _ => haxis i)
+      dsimp only [N] at hON
+      rw [sum_image (fun _ _ _ _ he => flip_injective c he)] at hON
+      omega
     have hdegree : transverseDegree U L g + (freeEdges U L A).card = 3 * L.card :=
       transverseDegree_add_freeEdges U hdir e g hcover (lift c) b
     change transverseDegree U L g + (freeEdges U (parityBank U A (lift c) b) A).card =
       3 * (parityBank U A (lift c) b).card at hdegree
-    rw [hfreePure c hcP, hchosenCard c, hn] at hdegree
-    have hlower : 47 ≤ transverseDegree U L g := by omega
-    have htransProj (x : Q 9) (i : Fin 4) : project (flip x (g i)) = flip (project x) i := by
-      funext l
-      by_cases hl : l = i
-      · subst l
-        simp [project]
-      · simp [project, BalancedCriticalSpectrum.flip, hl, g.injective.ne hl]
-    have haxis (i : Fin 4) :
-        (L.filter (fun x => flip x (g i) ∈ U)).card ≤ (opposite (flip c i)).card := by
-      apply card_le_card_of_injOn (fun x => flip x (g i))
-      · intro x hx
-        obtain ⟨hxL, hyU⟩ := mem_filter.mp hx
-        have hx' : x ∈ parityBank U A (lift c) b := hxL
-        obtain ⟨_, hxb, hxc⟩ := hmem.mp hx'
-        change flip x (g i) ∈ parityBank U A (lift (flip c i)) (!b)
-        exact hmem.mpr ⟨hyU, by rw [parity_flip, hxb], by rw [htransProj, hxc]⟩
-      · intro x _ y _ hxy
-        simpa only [BalancedCriticalSpectrum.flip_flip] using congrArg (fun z : Q 9 => BalancedCriticalSpectrum.flip z (g i)) hxy
-    have hupper : transverseDegree U L g ≤ 36 := by
-      rw [transverseDegree]
+    rw [hfreePure c hcP, hchosenCard c] at hdegree
+    have hfreeOne := hline c hcP
+    change edges c ≤ 5 * (16 - occ c) + 1 at hfreeOne
+    have hocc := hslots c hcP
+    have htotalc := h17 c
+    change transverseDegree U L g + 4 ≤ occ c + total c at hupper
+    omega
+  have hLarge : largeExposure.card ≤ 1 := by
+    refine Q9SevenPureSaturation.large_exposure_card_le_one P M I largeExposure occ total deficit
+      hP hM hI hIP hAP hAI hneighbour htotal hfull hdef hweighted h17 hmocc
+      (fun p hp => (hmix p hp).1) (fun p hp => (hmix p hp).2) hlarge hoccExposed
+      (fun p hp => hslots p (hIP hp)) hsat ?_
+    intro c hcI h16 _
+    have := hInterior c hcI
+    omega
+  have hMonochromatic (hmono : ∀ q ∈ P, bank D q = ∅) :
+      D.card ≤ 66 ∧ (D.card = 66 → ∃ p ∈ P,
+        (∀ i : Fin 4, flip p i ∈ P) ∧ HasProfile P (fun q => (bank D q).card) p) := by
+    let d (q : Q 4) := (bank D q).card
+    let H := M.filter (fun q => 4 ≤ d q)
+    let K := M.filter (fun q => d q = 5)
+    let E (S : Finset (Q 4)) := P ∩ neighbourhood S
+    have hKH : K ⊆ H := by
+      intro q hq
+      obtain ⟨hqM, hq5⟩ := mem_filter.mp hq
+      exact mem_filter.mpr ⟨hqM, by omega⟩
+    have hEsub : E K ⊆ E H := by
+      intro q hq
+      obtain ⟨hqP, hqN⟩ := mem_inter.mp hq
+      exact mem_inter.mpr ⟨hqP,
+        biUnion_subset_biUnion_of_subset_left closedPattern hKH hqN⟩
+    have hnext (S : Finset (Q 4)) (hSM : S ⊆ M) (q : Q 4) (hq : q ∈ E S) :
+        ∃ i : Fin 4, flip q i ∈ S := by
+      obtain ⟨hqP, hqN⟩ := mem_inter.mp hq
+      obtain ⟨p, hp, hqp⟩ := mem_biUnion.mp hqN
+      rcases mem_insert.mp (mem_closedPattern_symm hqp) with h | h
+      · exact (disjoint_left.mp hdis hqP (h ▸ hSM hp)).elim
+      · obtain ⟨i, _, he⟩ := mem_image.mp h
+        exact ⟨i, he.symm ▸ hp⟩
+    have hElarge : E K ⊆ largeExposure := by
+      intro q hq
+      have hqP := (mem_inter.mp hq).1
+      have hC : (bank C q).Nonempty :=
+        ((mem_filter.mp hqP).2.resolve_right (fun h => h.2.ne_empty (hmono q hqP))).1
+      obtain ⟨i, hi⟩ := hnext K (filter_subset _ _) q hq
+      obtain ⟨hiM, hi5⟩ := mem_filter.mp hi
+      exact mem_filter.mpr ⟨hqP, i, hiM, Or.inl ⟨hC, hi5⟩⟩
+    have hEK : (E K).card ≤ 1 := (card_le_card hElarge).trans hLarge
+    have hHbound (q : Q 4) (hq : q ∈ E H) : J q ≤ 27 := by
+      have hqP := (mem_inter.mp hq).1
+      obtain ⟨i, hi⟩ := hnext H (filter_subset _ _) q hq
+      obtain ⟨hiM, hi4⟩ := mem_filter.mp hi
+      have hmixC := ((mem_filter.mp hiM).2).1
+      obtain ⟨hmj, hmk⟩ := hmissing (g i) (hout i)
+      have hq10 := Q9FourBankShellOrbit.adjacent_fibre_bank_le_ten_of_four_mixed
+        b (lift q) e (hout i) hj hk hjk hmj hmk hsep hinside
+      change (parityBank C A (flip (lift q) (g i)) b).Nonempty →
+        4 ≤ (parityBank D A (flip (lift q) (g i)) b).card →
+        (parityBank C A (lift q) b).card ≤ 10 at hq10
+      rw [hreprFlip C q i, hreprFlip D q i, hrepr C q] at hq10
+      have hq10' := hq10 hmixC hi4
+      have ht := h17 q
+      change occ q + total q ≤ 27
+      simp only [occ, hmono q hqP, card_empty, add_zero]
+      omega
+    have hKbound (q : Q 4) (hq : q ∈ E K) : J q ≤ 25 := by
+      have ho := hlarge q (hElarge hq)
+      have ht := h17 q
+      change occ q + total q ≤ 25
+      omega
+    have hcost (q : Q 4) (hq : q ∈ P) :
+        J q + (if q ∈ E H then 2 else 0) + (if q ∈ E K then 2 else 0) ≤
+          29 + (if q ∈ I then 2 else 0) := by
+      by_cases hK : q ∈ E K
+      · have hH := hEsub hK
+        have h := hKbound q hK
+        simp only [hK, hH, if_true]
+        omega
+      · by_cases hH : q ∈ E H
+        · have h := hHbound q hH
+          simp only [hK, hH, if_true, if_false]
+          omega
+        · by_cases hi : q ∈ I
+          · have hn := hInterior q hi
+            have ht := h17 q
+            simp only [hK, hH, hi, if_false, if_true, add_zero]
+            change occ q + total q ≤ 31
+            by_cases ht17 : total q = 17
+            · have := (hsat q hq ht17).1
+              omega
+            · omega
+          · simpa only [hK, hH, hi, if_false, add_zero] using hJexposed q hq hi
+    have hcostSum := sum_le_sum hcost
+    have hsub (S : Finset (Q 4)) : E S ⊆ P := inter_subset_left
+    simp only [sum_add_distrib, sum_ite_mem, inter_eq_right.mpr (hsub H),
+      inter_eq_right.mpr (hsub K), inter_eq_right.mpr hIP, sum_const, Nat.nsmul_eq_mul, hP]
+      at hcostSum
+    have hBudget : (E H).card + (E K).card ≤ 3 := by omega
+    have hBanks := large_bank_pattern_sum_le hspace hM hKH hEK hBudget
+    have hdCap (q : Q 4) (hq : q ∈ M) : d q ≤ 5 := by
+      have hpC : 0 < (bank C q).card := card_pos.mpr ((mem_filter.mp hq).2.1)
+      have hm := hmocc q hq
+      change (bank C q).card + d q ≤ 6 at hm
+      omega
+    have hdSum : (D.filter (fun x => parity x = b)).card = ∑ q ∈ M, d q := by
+      change _ = _
       calc
-        _ ≤ ∑ _i : Fin 4, (9 : ℕ) := by
-          apply sum_le_sum
-          intro i _
-          obtain ⟨_, hi8, hi17⟩ := hneighbours i
-          have hs := hsplit (flip c i)
-          exact (haxis i).trans (by omega)
-        _ = 36 := by simp
+        _ = ∑ q : Q 4, d q :=
+          card_eq_sum_card_fiberwise (f := project) (fun _ _ => mem_univ _)
+        _ = (∑ q ∈ P, d q) + ∑ q ∈ M, d q := by rw [← sum_union hdis, hspace]
+        _ = _ := by
+          have hz : (∑ q ∈ P, d q) = 0 := by
+            apply sum_eq_zero
+            intro q hq
+            simp [d, hmono q hq]
+          rw [hz, zero_add]
+    have hchosenD := chosen_colour_sum_upper M d hM hdCap
+    change (∑ q ∈ M, d q) ≤ 27 + H.card + K.card at hchosenD
+    obtain ⟨a, ha⟩ := hDmultiple
+    have hDhalf := hDpar
+    rw [hdSum] at hDhalf
+    refine ⟨by omega, fun h66 => ?_⟩
+    have hInt : I.Nonempty := by
+      by_contra hnI
+      have hzero : I.card = 0 := card_eq_zero.mpr (not_nonempty_iff_eq_empty.mp hnI)
+      have hBudget2 : (E H).card + (E K).card ≤ 2 := by omega
+      have hNoInt (q : Q 4) (hq : q ∈ P) : ∃ i : Fin 4, flip q i ∈ M := by
+        apply hexposure q hq
+        exact fun hqI => hnI ⟨q, hqI⟩
+      have hBanks2 := no_interior_large_bank_pattern_sum_le hspace hdis hM hKH hEK hBudget2 hNoInt
+      omega
+    obtain ⟨p, hp⟩ := hInt
+    have hMP : M = univ \ P := by
+      ext q
+      simp only [mem_sdiff, mem_univ, true_and]
+      constructor
+      · exact fun hM hP => disjoint_left.mp hdis hP hM
+      · intro hn
+        exact (mem_union.mp (hspace ▸ mem_univ q)).resolve_left hn
+    have hExpose (k : ℕ) :
+        exposure flip P d k = E (M.filter (fun q => k ≤ d q)) := by
+      ext q
+      rw [mem_exposure]
+      constructor
+      · rintro ⟨hq, r, hr, hk⟩
+        obtain ⟨hi, hnP⟩ := mem_sdiff.mp hr
+        obtain ⟨i, _, he⟩ := mem_image.mp hi
+        exact mem_inter.mpr ⟨hq, mem_biUnion.mpr ⟨r,
+          mem_filter.mpr ⟨hMP.symm ▸ mem_sdiff.mpr ⟨mem_univ _, hnP⟩, hk⟩,
+          mem_closedPattern_symm (mem_insert_of_mem (mem_image.mpr ⟨i, mem_univ _, he⟩))⟩⟩
+      · intro hq
+        obtain ⟨i, hi⟩ := hnext _ (filter_subset _ _) q hq
+        obtain ⟨hiM, hik⟩ := mem_filter.mp hi
+        refine ⟨(mem_inter.mp hq).1, flip q i, mem_sdiff.mpr ⟨mem_image_of_mem _ (mem_univ _), ?_⟩, hik⟩
+        exact (mem_sdiff.mp (hMP ▸ hiM)).2
+    have hK' : M.filter (fun q => 5 ≤ d q) = K := by
+      ext q
+      simp only [K, mem_filter]
+      apply and_congr_right
+      intro hq
+      have := hdCap q hq
+      omega
+    have hfreeProj (x : Q 9) (j : Fin 9) (hj : j ∉ univ.map g) : project (flip x j) = project x := by
+      funext i
+      have hne : g i ≠ j := fun he => hj (mem_map.mpr ⟨i, mem_univ _, he⟩)
+      simp [project, BalancedCriticalSpectrum.flip, hne]
+    have hRow (q : Q 4) (hq : q ∈ P) :
+        (mixedRow flip P q).card ≠ 1 ∧
+          ((mixedRow flip P q).card = 2 →
+            ∀ s ∈ mixedRow flip P q, ∀ t ∈ mixedRow flip P q, d s = d t) := by
+      let R := univ.filter (fun i : Fin 4 => (bank D (BalancedCriticalSpectrum.flip q i)).Nonempty)
+      have hRimg : mixedRow flip P q = R.image (flip q) := by
+        ext t
+        simp only [mixedRow, mem_sdiff, mem_image, R, mem_filter, mem_univ, true_and]
+        constructor
+        · rintro ⟨⟨i, hi⟩, htP⟩
+          have htM : t ∈ M := hMP.symm ▸ mem_sdiff.mpr ⟨mem_univ _, htP⟩
+          exact ⟨i, hi.symm ▸ (mem_filter.mp htM).2.2, hi⟩
+        · rintro ⟨i, hi, he⟩
+          refine ⟨⟨i, he⟩, fun htP => ?_⟩
+          exact hi.ne_empty (hmono _ (he.symm ▸ htP))
+      have hRcard : (mixedRow flip P q).card = R.card := by
+        rw [hRimg, card_image_of_injective _ (flip_injective q)]
+      obtain ⟨hne1, hPair⟩ :=
+        empty_bank_row_coupling (D := D) (b := b) g project htransProj hfreeProj hnoD q (hmono q hq)
+      refine ⟨fun hc => hne1 (hRcard.symm.trans hc), ?_⟩
+      intro h2 s hs t ht
+      rw [hRimg] at hs ht
+      obtain ⟨i, hi, rfl⟩ := mem_image.mp hs
+      obtain ⟨j, hj, rfl⟩ := mem_image.mp ht
+      by_cases hij : i = j
+      · rw [hij]
+      have hEq : R = {i, j} := by
+        symm
+        apply eq_of_subset_of_card_le (insert_subset hi (singleton_subset_iff.mpr hj))
+        rw [card_pair hij, ← hRcard, h2]
+      have hcards := congrArg Finset.card (hPair i j hij hEq)
+      have hinv (l : Fin 4) : Function.Injective (fun x : Q 9 => flip x (g l)) :=
+        (show Function.Involutive (fun x : Q 9 => flip x (g l)) from
+          fun x => BalancedCriticalSpectrum.flip_flip x (g l)).injective
+      simpa only [card_image_of_injective _ (hinv i), card_image_of_injective _ (hinv j)] using hcards
+    have hAd : Admissible flip P d := by
+      refine ⟨?_, ?_, hRow, ?_, ?_⟩
+      · rw [← hMP]
+        intro q hq
+        exact ⟨card_pos.mpr (mem_filter.mp hq).2.2, hdCap q hq⟩
+      · rw [← hMP]
+        omega
+      · rwa [hExpose, hK']
+      · rwa [hExpose 4, hExpose 5, hK']
+    exact ⟨p, hIP hp, hneighbour p hp,
+      transverse_classification P d p hP (hIP hp) (hneighbour p hp) hAd⟩
+
+  have hedge (p : Q 4) (i : Fin 4) (hp : p ∈ P) (hq : flip p i ∈ P)
+      (hpC : (bank C p).Nonempty) (hqD : (bank D (flip p i)).Nonempty) : False := by
+    have hne : p ≠ flip p i := (hflipNe p i).symm
+    let R := P \ ({p, flip p i} : Finset (Q 4))
+    have hPair : ({p, flip p i} : Finset (Q 4)) ⊆ P :=
+      insert_subset hp (singleton_subset_iff.mpr hq)
+    have hRc : R.card = 5 := by
+      change (P \ ({p, flip p i} : Finset (Q 4))).card = 5
+      rw [card_sdiff_of_subset hPair, card_pair hne, hP]
+    have hcap (q : Q 4) (hq : q ∈ P) : J q ≤ 29 + if q ∈ I then 2 else 0 := by
+      by_cases hi : q ∈ I
+      · simp only [hi, if_true]
+        change occ q + total q ≤ 29 + 2
+        have hn := hInterior q hi
+        have ht := h17 q
+        by_cases he : total q = 17
+        · have := (hsat q hq he).1
+          omega
+        · omega
+      · simpa [hi] using hJexposed q hq hi
+    have hrest : (∑ q ∈ R, J q) ≤ 147 := calc
+      _ ≤ ∑ q ∈ R, (29 + if q ∈ I then 2 else 0) :=
+        sum_le_sum (fun q hq => hcap q (mem_sdiff.mp hq).1)
+      _ = 145 + 2 * (R ∩ I).card := by
+        simp [sum_add_distrib, sum_ite_mem, hRc, Nat.mul_comm]
+      _ ≤ 147 := by
+        have h := (card_le_card (inter_subset_right : R ∩ I ⊆ I)).trans hI
+        omega
+    obtain ⟨hmj, hmk⟩ := hmissing (g i) (hout i)
+    have hpack := (Q9PurePairInvariance.adjacent_fibre_orbit_packing
+      b (lift p) e (hout i) hj hk hmj hmk).2.2.2.2
+    change (parityBank C A (lift p) b).card +
+      (parityBank D A (flip (lift p) (g i)) b).card + _ + _ ≤ 16 at hpack
+    rw [hrepr C p, hreprFlip D p i] at hpack
+    have hpD := ((mem_filter.mp hp).2).resolve_right (fun h => hpC.ne_empty h.1)
+    have hqC := ((mem_filter.mp hq).2).resolve_left (fun h => hqD.ne_empty h.2)
+    have hpOcc : occ p = (bank C p).card := by simp [occ, hpD.2]
+    have hqOcc : occ (flip p i) = (bank D (flip p i)).card := by simp [occ, hqC.1]
+    have hPjoint : J p + J (flip p i) ≤ 50 := by
+      change occ p + total p + (occ (flip p i) + total (flip p i)) ≤ 50
+      rw [hpOcc, hqOcc]
+      have hp17 := h17 p
+      have hq17 := h17 (flip p i)
+      omega
+    have hsum := sum_sdiff (f := J) hPair
+    change (∑ q ∈ R, J q) + (∑ q ∈ insert p {flip p i}, J q) = _ at hsum
+    rw [sum_insert (by simpa only [mem_singleton] using hne), sum_singleton] at hsum
+    omega
+  have hMidpoint (q : Q 4) (hq : q ∈ M) (j k : Fin 4)
+      (hj : flip q j ∈ P) (hk : flip q k ∈ P)
+      (hjC : (bank C (flip q j)).Nonempty) (hkD : (bank D (flip q k)).Nonempty) :
+      (∑ p ∈ ({q, flip q j, flip q k} : Finset (Q 4)), J p) ≤ 76 := by
+    have hjD := ((mem_filter.mp hj).2).resolve_right (fun h => hjC.ne_empty h.1)
+    have hkC := ((mem_filter.mp hk).2).resolve_left (fun h => hkD.ne_empty h.2)
+    have hneq : flip q j ≠ flip q k := by
+      intro he
+      exact hjC.ne_empty (he ▸ hkC.1)
+    have hjI : flip q j ∉ I := by
+      intro h
+      exact (mem_filter.mp h).2 ⟨j, by simpa only [BalancedCriticalSpectrum.flip_flip] using hq⟩
+    have hkI : flip q k ∉ I := by
+      intro h
+      exact (mem_filter.mp h).2 ⟨k, by simpa only [BalancedCriticalSpectrum.flip_flip] using hq⟩
+    have hjOcc : occ (flip q j) = (bank C (flip q j)).card := by simp [occ, hjD.2]
+    have hkOcc : occ (flip q k) = (bank D (flip q k)).card := by simp [occ, hkC.1]
+    have hcap := opposite_midpoint_bank_capacity e b (lift q) (g j) (g k) hsep
+    change (parityBank C A (flip (lift q) (g j)) b).card +
+        (parityBank D A (flip (lift q) (g k)) b).card + (opposite q).card ≤ 32 at hcap
+    rw [hreprFlip, hreprFlip, ← hjOcc, ← hkOcc] at hcap
+    have hbranches : occ q ≤ 5 ∨ occ (flip q j) ≤ 8 ∨ occ (flip q k) ≤ 8 := by
+      by_cases hq6 : occ q = 6
+      · obtain ⟨hqC, hqD⟩ := (mem_filter.mp hq).2
+        have hC : (parityBank C A (lift q) b).Nonempty := by rwa [hrepr]
+        have hD : (parityBank D A (lift q) b).Nonempty := by rwa [hrepr]
+        have hshape := mixed_five_axis_fibre_shape b (lift q) e hsep hinside hC hD
+        change (parityBank C A (lift q) b).card ≤ 5 ∧
+          (parityBank D A (lift q) b).card ≤ 5 ∧
+          (parityBank C A (lift q) b).card + (parityBank D A (lift q) b).card ≤ 6 ∧
+          (1 < (parityBank C A (lift q) b).card → (parityBank D A (lift q) b).card ≤ 2) ∧
+          (1 < (parityBank D A (lift q) b).card → (parityBank C A (lift q) b).card ≤ 2) at hshape
+        rw [hrepr, hrepr] at hshape
+        obtain ⟨hC5,hD5,_,hCd,hDc⟩ := hshape
+        have hsum : (bank C q).card + (bank D q).card = 6 := hq6
+        have hbank5 : (bank C q).card = 5 ∨ (bank D q).card = 5 := by
+          by_contra! h
+          have hCpos := card_pos.mpr hqC
+          have hDpos := card_pos.mpr hqD
+          have := hCd (by omega)
+          omega
+        rcases hbank5 with hC5 | hD5
+        · exact Or.inr (Or.inr (hlarge _ (mem_filter.mpr ⟨hk, k, by
+            rw [BalancedCriticalSpectrum.flip_flip]
+            exact ⟨hq, Or.inr ⟨hkD, hC5⟩⟩⟩)))
+        · exact Or.inr (Or.inl (hlarge _ (mem_filter.mpr ⟨hj, j, by
+            rw [BalancedCriticalSpectrum.flip_flip]
+            exact ⟨hq, Or.inl ⟨hjC, hD5⟩⟩⟩)))
+      · have := hmocc q hq
+        exact Or.inl (by omega)
+    have hJq := hJmixed q hq
+    have hJj := hJexposed _ hj hjI
+    have hJk := hJexposed _ hk hkI
+    have htotalq := hsplit q
+    change occ q + total q ≤ 21 at hJq
+    have hm : 2 * occ q + (opposite q).card ≤ 21 := by omega
+    have h := opposite_midpoint_joint_occupancy (h17 (flip q j)) (h17 (flip q k))
+      hJj hJk hm hcap hbranches
+    change (∑ p ∈ ({q, flip q j, flip q k} : Finset (Q 4)), J p) ≤ 76
+    rw [sum_insert (by
+      simp [mem_insert, mem_singleton, (hflipNe q j).symm, (hflipNe q k).symm]),
+      sum_insert (by simpa only [mem_singleton] using hneq), sum_singleton]
+    change occ q + total q + ((occ (flip q j) + total (flip q j)) +
+      (occ (flip q k) + total (flip q k))) ≤ 76
+    omega
+
+  refine ⟨hLarge, hedge, hMonochromatic, ?_, ?_⟩
+  · intro hexposed
+    let S := P.filter fun p => (bank C p).Nonempty
+    let T := P.filter fun p => (bank D p).Nonempty
+    change S.card ≤ 1 ∨ T.card ≤ 1
+    have hST : S ∪ T = P := by
+      ext p
+      constructor
+      · intro hp
+        rcases mem_union.mp hp with hp | hp <;> exact (mem_filter.mp hp).1
+      · intro hp
+        rcases (mem_filter.mp hp).2 with h | h
+        · exact mem_union_left _ (mem_filter.mpr ⟨hp, h.1⟩)
+        · exact mem_union_right _ (mem_filter.mpr ⟨hp, h.2⟩)
+    have hSTdis : Disjoint S T := disjoint_left.mpr fun p hp hq => by
+      obtain ⟨hpP, hpC⟩ := mem_filter.mp hp
+      have hpD := (mem_filter.mp hq).2
+      rcases (mem_filter.mp hpP).2 with h | h
+      · exact hpD.ne_empty h.2
+      · exact hpC.ne_empty h.1
+    have hseven : S.card + T.card = 7 := by
+      rw [← card_union_of_disjoint hSTdis, hST, hP]
+    have hno (p : Q 4) (hp : p ∈ S) (q : Q 4) (hq : q ∈ T) :
+        hammingDist p q ≠ 1 := by
+      intro he
+      obtain ⟨i, rfl⟩ := BalancedCubeGirth.adjacent_exists_flip he
+      exact hedge p i (mem_filter.mp hp).1 (mem_filter.mp hq).1
+        (mem_filter.mp hp).2 (mem_filter.mp hq).2
+    have hstar (p : Q 4) : ¬ closedPattern p ⊆ S ∪ T := by
+      rw [hST]
+      intro hs
+      obtain ⟨i, hi⟩ := hexposed p (hs (mem_insert_self _ _))
+      have hiP : flip p i ∈ P := hs (mem_insert_of_mem (mem_image_of_mem _ (mem_univ i)))
+      exact disjoint_left.mp hdis hiP hi
+    have hJT : (∑ u : Q 4, J u) = 387 := by
+      have hJP : (∑ u ∈ P, J u) =
+          (∑ u ∈ P, occ u) + ∑ u ∈ P, total u := by simp only [J, sum_add_distrib]
+      have hJM : (∑ u ∈ M, J u) =
+          (∑ u ∈ M, occ u) + ∑ u ∈ M, total u := by simp only [J, sum_add_distrib]
+      rw [← hspace, sum_union hdis, hJP, hJM]
+      omega
+    refine FiveCube.small_pure_colour_of_joint_budget S T hSTdis hseven hno hstar J hJT
+      ?_ ?_ ?_
+    · intro u hu
+      rw [hST] at hu
+      exact hJexposed u hu (fun hi => (mem_filter.mp hi).2 (hexposed u hu))
+    · intro u hu
+      rw [hST] at hu
+      exact hJmixed u ((mem_union.mp (hspace ▸ mem_univ u)).resolve_left hu)
+    · intro a m b' ha hb hm ham hmb
+      obtain ⟨haP, haC⟩ := mem_filter.mp ha
+      obtain ⟨hbP, hbD⟩ := mem_filter.mp hb
+      have hmP : m ∉ P := by simpa only [hST] using hm
+      have hmM := (mem_union.mp (hspace ▸ mem_univ m)).resolve_left hmP
+      obtain ⟨j, rfl⟩ := BalancedCubeGirth.adjacent_exists_flip
+        (show hammingDist m a = 1 by rwa [hammingDist_comm])
+      obtain ⟨k, rfl⟩ := BalancedCubeGirth.adjacent_exists_flip hmb
+      exact hMidpoint m hmM j k haP hbP haC hbD
+  · intro p hp hN
+    have hpI : p ∈ I := mem_filter.mpr ⟨hp, by
+      rintro ⟨i, hi⟩
+      exact disjoint_left.mp hdis (hN i) hi⟩
+    have h := hInterior p hpI
+    refine ⟨h, ?_⟩
+    change occ p + total p ≤ 30
+    have ht := h17 p
     omega
 
 end Q9SevenPureSaturationConsumer

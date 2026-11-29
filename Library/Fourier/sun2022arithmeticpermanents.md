@@ -5,9 +5,10 @@ year: 2022
 title: "Arithmetic properties of some permanents"
 doi: 10.48550/arXiv.2108.07723
 url: https://arxiv.org/abs/2108.07723v7
-claim: "Conjecture 4.2(i), equations (4.3) and (4.4): the two absolute-difference permanent congruences for every odd prime."
+claim: "Conjecture 4.2(i), equations (4.3) and (4.4): two absolute-difference permanent congruences for every odd prime. Conjectures 4.6(i) and 4.7(i), equations (1.19) and (1.22): s_n and t_n are both divisible by n at every odd composite order n > 1."
 strata_touched:
   - D5/S3/Combinatorics/Permanental/SunAbsoluteDifferenceCongruences
+  - D5/S3/Combinatorics/Permanental/SunTrigonometricPermanents
 license: citation-only
 triage: anchor
 ---
@@ -79,3 +80,30 @@ Issue #22003 records the original v7 text and a bounded literature screen.
 Jiang–Sun's reciprocal-sum result concerns part (ii), rather than this pair.
 Tao–Guo's publisher full text was unread; some search services were inaccessible.
 Literature completeness and worldwide priority remain `ASSUMED-UNVERIFIED`.
+
+## Trigonometric permanent clauses
+
+Page 27 states Conjecture 4.6(i), verbatim TeX:
+
+```tex
+\begin{conjecture} {\rm (i)} If $n>1$ is odd and composite, then $s_n\eq0\pmod n$.
+```
+
+The quantity $s_n$ in equation (1.19) on page 5 is $2^m/\sqrt n$
+times the permanent of the matrix with entries $\sin(2\pi jk/n)$ for
+$1\le j,k\le m=(n-1)/2$. [Conjecture 4.6(i) dossier](../../Problems/sun-2108-conjecture-4-6-i.md)
+
+Page 27 states Conjecture 4.7(i), verbatim TeX:
+
+```tex
+\begin{conjecture} {\rm (i)} For any odd composite number $n>1$, we have
+$t_n\eq0\pmod n$.
+```
+
+The quantity $t_n$ in equation (1.22) on page 5 is $1/\sqrt n$
+times the permanent of the matrix with entries $\tan(\pi jk/n)$ for
+$1\le j,k\le m=(n-1)/2$. [Conjecture 4.7(i) dossier](../../Problems/sun-2108-conjecture-4-7-i.md)
+
+Equations (1.19) and (1.22) assert integrality for every odd integer $n>1$.
+The bounded literature screen for the two divisibilities is recorded
+with their preregistration. [Issue #35625](https://github.com/the-omega-institute/trureturing/issues/35625)
