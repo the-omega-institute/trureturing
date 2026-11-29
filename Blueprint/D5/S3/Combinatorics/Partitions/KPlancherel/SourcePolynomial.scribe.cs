@@ -6,7 +6,7 @@ internal sealed class SourcePolynomialDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/SourcePolynomial";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The polynomial applies the signed raising set to complete homogeneous factors. Appending one row of length one separates the unchanged term from the terms with a single incoming root.", H("SourcePolynomial"), Blocks(

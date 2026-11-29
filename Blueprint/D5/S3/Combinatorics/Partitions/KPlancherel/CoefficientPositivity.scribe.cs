@@ -6,7 +6,7 @@ internal sealed class CoefficientPositivityDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/CoefficientPositivity";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A scalar lowering either cancels or is the value of a bounded partition of size one less. The last positive row provides a strictly positive summand in the recurrence. The empty weight evaluates to one.", H("CoefficientPositivity"), Blocks(

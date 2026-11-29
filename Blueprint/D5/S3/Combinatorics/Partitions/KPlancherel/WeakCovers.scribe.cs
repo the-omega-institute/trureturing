@@ -6,7 +6,7 @@ internal sealed class WeakCoversDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/WeakCovers";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The raw weak-cover relation is a strict core inclusion with cells of a single residue. Legal columns describe the exact multiplicity updates and raise degree by one.", H("WeakCovers"), Blocks(

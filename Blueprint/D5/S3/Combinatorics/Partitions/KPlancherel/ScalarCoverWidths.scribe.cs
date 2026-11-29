@@ -6,7 +6,7 @@ internal sealed class ScalarCoverWidthsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/ScalarCoverWidths";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Maximizing the width of the transfer forces constant intervals and produces the terminal boundary conditions for the scalar straightening.", H("ScalarCoverWidths"), Blocks(

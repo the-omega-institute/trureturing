@@ -6,7 +6,7 @@ internal sealed class KPlancherelComplementDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherelComplement";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For every positive k, H is the factorial-normalized squarefree coefficient of the source raising polynomial. The real transition is the sum of the raw growth ratios in each reduced target fibre. The probability with mass H(λ)H(λᶜᵒᵐᵖ) divided by the total such mass is stationary and unique, and its value is invariant under complementation. For k≥2 this gives Linusson and Özdemir’s Conjecture 1. The positive-k statement also includes the singleton at k=1.", H("KPlancherelComplement"), Blocks(

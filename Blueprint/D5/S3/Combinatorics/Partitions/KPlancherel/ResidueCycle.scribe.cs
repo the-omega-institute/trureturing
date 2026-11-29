@@ -6,7 +6,7 @@ internal sealed class ResidueCycleDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/ResidueCycle";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Full residue periods and a final open arc count the native bounded rows. Reduction keeps the open-arc remainders. The resulting permutation is exactly the cycle from the reduced multiplicities.", H("ResidueCycle"), Blocks(

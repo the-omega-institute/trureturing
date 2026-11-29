@@ -6,7 +6,7 @@ internal sealed class CoverColumnsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/CoverColumns";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A finite sum over the legal raw columns realizes the one-step ratio in the paper. The abacus characterizes each positive-width column by the first occupied position after the boundary vacancy.", H("CoverColumns"), Blocks(

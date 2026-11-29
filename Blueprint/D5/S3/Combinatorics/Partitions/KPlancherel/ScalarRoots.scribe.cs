@@ -6,7 +6,7 @@ internal sealed class ScalarRootsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/ScalarRoots";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Twin and shifted-mirror cancellation isolate the boundary-root terms. The reciprocal-factorial lowering identity expands the degree times a scalar value as a sum of fixed-root lowerings.", H("ScalarRoots"), Blocks(

@@ -6,7 +6,7 @@ internal sealed class RaisingOperatorDeterminantDocument : IScribeDocumentDefini
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/RaisingOperatorDeterminant";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The full triangular raising product evaluates to a Jacobi–Trudi determinant. Expressing the cross-root rows in a Newton basis factors their alternant.", H("RaisingOperatorDeterminant"), Blocks(

@@ -6,7 +6,7 @@ internal sealed class SourceCoefficientDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/SourceCoefficient";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The signed raising product is indexed by pairs i<j with j+λᵢ≤i+k in zero-based coordinates. Selecting a pair raises row i and lowers row j. Each signed term evaluates the shifted rows by reciprocal factorial, with zero at negative indices.", H("SourceCoefficient"), Blocks(

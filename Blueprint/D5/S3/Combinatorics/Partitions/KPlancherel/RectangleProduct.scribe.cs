@@ -6,7 +6,7 @@ internal sealed class RectangleProductDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/RectangleProduct";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Split the rows above and below the inserted rectangle. The cross-root Laurent product separates the block's Jacobi–Trudi factor and preserves the external root shifts. The squarefree coefficient comparison gives the multiplicative scalar identity.", H("RectangleProduct"), Blocks(

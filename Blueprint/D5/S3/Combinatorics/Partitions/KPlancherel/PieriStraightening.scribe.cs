@@ -6,7 +6,7 @@ internal sealed class PieriStraighteningDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/PieriStraightening";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Adjacent equal rows cancel by a transposition after isolating the asymmetric boundary roots. Iterating the transfer restores the earlier erasures and tracks the surviving endpoint.", H("PieriStraightening"), Blocks(

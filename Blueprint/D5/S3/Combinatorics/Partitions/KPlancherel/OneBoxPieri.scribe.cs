@@ -6,7 +6,7 @@ internal sealed class OneBoxPieriDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/OneBoxPieri";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The one-box identity ranges over all raw weak-cover targets of the lifted reduced shape. The projected-cover equivalence retains its column and the cyclic predecessor label.", H("OneBoxPieri"), Blocks(

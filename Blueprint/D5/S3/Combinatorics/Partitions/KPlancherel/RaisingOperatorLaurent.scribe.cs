@@ -6,7 +6,7 @@ internal sealed class RaisingOperatorLaurentDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/RaisingOperatorLaurent";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Additive evaluation of Laurent monomials packages root selections. An inserted rectangular block factors after summing the signed cross-root choices.", H("RaisingOperatorLaurent"), Blocks(

@@ -6,7 +6,7 @@ internal sealed class ReducedCycleDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/ReducedCycle";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The reduced multiplicities encode a cyclic permutation by successive insertions. Labelled adjacent exchanges have reversal symmetry and their directed paths connect all reduced states.", H("ReducedCycle"), Blocks(

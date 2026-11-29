@@ -6,7 +6,7 @@ internal sealed class FiniteKernelDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Partitions/KPlancherel/FiniteKernel";
     private static AssessedProvenance Provenance =>
-        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/AlgebraicCombinatorics/linussonozdemir2025kplancherel"));
+        AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/FiniteGroups/linussonozdemir2025kplancherel"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A strictly positive harmonic function gives a probability transition by diagonal scaling. Reversal through an involution supplies the stationary product. A maximizer of the ratio of any stationary vector to that product forces the same ratio along every positive edge.", H("FiniteKernel"), Blocks(
