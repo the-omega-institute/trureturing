@@ -180,7 +180,7 @@ private def family.{g} : Registration arena.{g} (type_of% @kernel_eq_zero_iff.{g
 
 def audit.{g} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@kernel_eq_zero_iff.{g}) (Realization signature.{g}) Unit Unit where
-  unitName := `Reg.D5.S3.Geometry.PositiveKernels.CharacterSignGram.CharacterGramLocusRegistration.ZeroLocus.unit
+  unitName := `Reg.D5.S3.Geometry.PositiveKernels.CharacterSignGram.CharacterGramLocusRegistration.ZeroLocus.Weighted.unit
   realizationName := ``family
   realizationSource := none
   generated := false
@@ -348,7 +348,7 @@ private def family.{g} : Registration arena.{g} (type_of% @isGramKernel_iff.{g})
 
 def audit.{g} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@isGramKernel_iff.{g}) (Realization signature.{g}) Unit Unit where
-  unitName := `Reg.D5.S3.Geometry.PositiveKernels.CharacterSignGram.CharacterGramLocusRegistration.Separation.unit
+  unitName := `Reg.D5.S3.Geometry.PositiveKernels.CharacterSignGram.CharacterGramLocusRegistration.Separation.Weighted.unit
   realizationName := ``family
   realizationSource := none
   generated := false
