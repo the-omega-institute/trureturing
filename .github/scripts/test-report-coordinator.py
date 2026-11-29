@@ -47,17 +47,27 @@ class CoordinatorTests(unittest.TestCase):
                    OWNER_RUN="700", OWNER_ATTEMPT="2", PHASE="backlog", BATCH="3", LANE="1", ARTIFACT="9")
         parent = dict(path=".github/workflows/report-release-publish.yml", status="in_progress", id=700,
                       run_attempt=2, repository={"full_name": repo}, head_repository={"full_name": repo},
-                      head_branch="dev", head_sha=sha, event="workflow_run")
+                      head_branch="dev", head_sha=sha, event="workflow_run",
+                      referenced_workflows=[dict(path=f"{repo}/.github/workflows/ci-lean-report-source.yml@{sha}",
+                                                 ref="refs/heads/dev", sha=sha)])
         artifact = dict(name="report-work-backlog-2-3", expired=False, digest="sha256:"+"a"*64,
-                        workflow_run=dict(id=700, head_sha=sha))
+                        workflow_run=dict(id=700, head_sha=sha), created_at="2026-11-29T22:00:10Z")
+        job = dict(name="backlog / coordinate", status="in_progress", run_id=700, run_attempt=2,
+                   started_at="2026-11-29T22:00:00Z")
         api = Mock()
-        api.json.side_effect = lambda path: parent if path.startswith("actions/runs/") else artifact
+        def get(path, **options):
+            if options.get("pages"):
+                return [dict(jobs=[job])]
+            return parent if path.startswith("actions/runs/") else artifact
+        api.json.side_effect = get
         self.assertEqual(coordinator.verify_worker(api, env), sha)
         with patch.dict(artifact, name="report-work-backlog-1-3"), self.assertRaises(ValueError):
             coordinator.verify_worker(api, env)
         with patch.dict(parent, status="completed"), self.assertRaises(ValueError):
             coordinator.verify_worker(api, env)
         with patch.dict(env, GITHUB_ACTOR="someone-else"), self.assertRaises(ValueError):
+            coordinator.verify_worker(api, env)
+        with patch.dict(job, status="completed"), self.assertRaises(ValueError):
             coordinator.verify_worker(api, env)
 
 

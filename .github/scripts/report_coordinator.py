@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from datetime import datetime
 
 common = import_module("compiler-release-coordinator")
 REPOSITORY = "the-omega-institute/trureturing"
@@ -48,7 +49,17 @@ def verify_worker(api, env):
             or artifact["expired"] or owner["id"] != parent["id"] or owner["head_sha"] != parent["head_sha"]
             or not re.fullmatch(r"sha256:[0-9a-f]{64}", artifact["digest"])):
         raise ValueError("batch artifact does not belong to the active report owner")
-    return parent["head_sha"]
+    prefix = f"{REPOSITORY}/.github/workflows/ci-lean-report-source.yml@"
+    helpers = [r["sha"] for r in parent["referenced_workflows"] if r["path"] == prefix + r["sha"]
+               and r["ref"] == "refs/heads/dev" and re.fullmatch("[0-9a-f]{40}", r["sha"])]
+    jobs = api.json(f"actions/runs/{parent['id']}/attempts/{parent['run_attempt']}/jobs?per_page=100", pages=True)
+    owners = [job for page in jobs for job in page["jobs"] if job["name"] == args["phase"] + " / coordinate"
+              and job["run_id"] == parent["id"] and job["run_attempt"] == parent["run_attempt"]
+              and job["status"] == "in_progress"
+              and datetime.fromisoformat(job["started_at"]) <= datetime.fromisoformat(artifact["created_at"])]
+    if len(owners) != 1 or len(set(helpers)) != 1:
+        raise ValueError("report batch lacks its active phase coordinator or protected workflow revision")
+    return helpers[0]
 
 
 class Dispatch(common.GitHubAPI):
