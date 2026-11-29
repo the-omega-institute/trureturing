@@ -105,7 +105,7 @@ on b(T) terminates at a globally good selected vertex, including when
 the boundary is empty.
 
 The proof is due to Sadhukhan and Sen. Their discussion after Theorem 1.3
-credits David Felix's MathOverflow answer no. 509817, “Seymour's second
+credits Daniel Felix's [MathOverflow answer no. 509817](https://mathoverflow.net/a/509817), “Seymour's second
 neighborhood conjecture for infinite graphs,” for the argument in a
 related context, and Proposition 4 of A. Espuny Díaz, A. Girão,
 B. Granet and G. Kronenberg, “Seymour's second neighbourhood conjecture:
