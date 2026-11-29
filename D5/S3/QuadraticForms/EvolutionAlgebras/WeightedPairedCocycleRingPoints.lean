@@ -30,9 +30,9 @@ open scoped BigOperators
 open Function DiagonalRingMonomial WeightedPairedCocycleRealization
 open WeightedPairedDigraphEvolutionAlgebra WeightedPairedRationalDescent
 open WeightedPairedDigraphRingPoints (mapParameters monomial automorphismMatrix)
-open WeightedPairedConstantPoints (Partition)
+open WeightedPairedConstantPoints (Partition product_partition)
 open PairedDigraphEvolutionAlgebra (Coordinates GraphAut pairedPerm)
-open PairedDigraphRingPoints (Aut rowPerm)
+open PairedDigraphRingPoints (Aut rowPerm rowPerm_injective)
 open D5.S3.FiniteGroups.CayleyDigraph.Subdivision
 
 variable {K S Q : Type*} [Field K] [CommRing S] [Group Q]
@@ -44,13 +44,8 @@ private abbrev Tagged (code : Option Q → ℕ) := Vertex code ⊕ Vertex code
 def row (hcode : Injective code) (q : Q) : Equiv.Perm (Tagged code) :=
   rowPerm adj (autEquiv hcode q)
 
-private theorem row_injective (hcode : Injective code) : Injective (row hcode) := by
-  intro q r he
-  apply (autEquiv hcode).injective
-  apply Subtype.ext
-  apply Equiv.ext
-  intro v
-  exact Sum.inl.inj (congrArg (fun η : Equiv.Perm (Tagged code) => η.symm (.inl v)) he)
+private theorem row_injective (hcode : Injective code) : Injective (row hcode) :=
+  (rowPerm_injective adj).comp (autEquiv hcode).injective
 
 variable (c : Cocycle K Q m) (φ : K →+* S) (hm : 2 ≤ m) (hcode : Injective code)
 
@@ -67,26 +62,6 @@ private theorem support (v u : Vertex code) : W v u ≠ 0 ↔ adj v u :=
     exact h ((unitWeights c v u).2 hn),
     fun h => ((unitWeights c v u).1 h).ne_zero⟩
 
-private theorem normalized_eq (q : Q) (t : Parameters adj W m)
-    (hroot : t.phase root = 1) (hperm : t.perm = autEquiv hcode q) :
-    t = normalizedParameters c q := by
-  let s := normalizedParameters c (code := code) q
-  obtain ⟨z, hz, _⟩ := phase_fiber root connected (fun v u h => (unitWeights c v u).1 h) t s hperm
-  have hz₁ : z = 1 := by
-    have h := hz root
-    rw [hroot, normalizedParameters_root, mul_one] at h
-    exact h.symm
-  have hphase : t.phase = s.phase := by
-    funext v
-    rw [hz, hz₁, one_mul]
-  cases t with
-  | mk p a hp =>
-    change p = s.perm at hperm
-    change a = s.phase at hphase
-    subst p
-    subst a
-    rfl
-
 variable [Fintype (Vertex code)] [DecidableEq (Vertex code)]
 
 /-- Every nonzero permutation corner uses the prescribed lift of exactly one
@@ -101,7 +76,9 @@ theorem corner_lift (a : A) (p : Equiv.Perm (Tagged code))
         π (actionLinear (mapParameters φ (normalizedParameters c d.1)) x i) := by
   obtain ⟨⟨t,z⟩, ht, huniq⟩ := normalized_corner φ hm adj_irrefl (support c) root connected a p hp
   obtain ⟨q,hq⟩ := (autEquiv hcode).surjective t.perm
-  have he := normalized_eq c hcode q t ht.1 hq.symm
+  have he : t = normalizedParameters c q :=
+    normalized_parameter_unique root connected (fun v u h => (support c v u).2 h)
+      hq.symm ht.1 (normalizedParameters_root c q)
   subst t
   refine ⟨⟨q,z⟩, ⟨ht.2.1, ht.2.2⟩, ?_⟩
   intro ⟨r,u⟩ hu
@@ -419,6 +396,19 @@ def mapPointData {T : Type*} [CommRing T] (f : S →+* T)
     (a : PointData Q S m) : PointData Q T m :=
   ⟨WeightedPairedConstantPoints.mapPartition f a.1, restrictRootsOfUnity f (m - 1) a.2⟩
 
+omit [Fintype (Vertex code)] [DecidableEq (Vertex code)] [Fintype Q] in
+private theorem scaled_lift (a : Extension c φ)
+    (x : Coordinates S (Vertex code)) (i : Tagged code) :
+    actionLinear (pointParameters c φ a) x i =
+      a.scalar.val.val * actionLinear (mapParameters φ (normalizedParameters c a.quotient)) x i := by
+  let t := pointParameters c φ (code := code) a
+  obtain ⟨j, rfl⟩ := (pairedPerm t.perm.val).surjective i
+  change actionLinear t x (pairedPerm t.perm.val j) =
+    _ * actionLinear (mapParameters φ (normalizedParameters c a.quotient)) x
+      (pairedPerm (mapParameters φ (normalizedParameters c a.quotient)).perm.val j)
+  rw [actionLinear_apply, actionLinear_apply]
+  cases j <;> exact mul_assoc _ _ _
+
 /-- Every coefficient map commutes with the assembled automorphism on coordinates. -/
 theorem points_natural {T : Type*} [CommRing T] (f : S →+* T)
     (a : PointData Q S m) (x : Coordinates S (Vertex code)) (i : Tagged code) :
@@ -428,29 +418,18 @@ theorem points_natural {T : Type*} [CommRing T] (f : S →+* T)
   congr 1
   apply Finset.sum_congr rfl
   intro q _
-  rw [map_mul, WeightedPairedDigraphRingPoints.actionLinear_map]
+  have h := pointAction_natural c φ f (⟨1, q⟩ : Extension c φ) x i
+  rw [scaled_lift, scaled_lift] at h
+  change f (1 * _) = f 1 * _ at h
+  simp only [map_one, one_mul] at h
+  rw [map_mul, h]
   rfl
-
-omit [Group Q] in
-private theorem refinement (a b : Partition Q S) :
-    CompleteOrthogonalIdempotents (fun p : Q × Q => a.val p.1 * b.val p.2) := by
-  apply CompleteOrthogonalIdempotents.iff_ortho_complete.mpr
-  constructor
-  · rintro ⟨q, r⟩ ⟨q', r'⟩ h
-    change (a.val q * b.val r) * (a.val q' * b.val r') = 0
-    rw [show (a.val q * b.val r) * (a.val q' * b.val r') =
-      (a.val q * a.val q') * (b.val r * b.val r') by ac_rfl]
-    by_cases hq : q = q'
-    · rw [b.property.ortho (fun hr => h (Prod.ext hq hr)), mul_zero]
-    · rw [a.property.ortho hq, zero_mul]
-  · rw [Fintype.sum_prod_type]
-    simp only [← Finset.mul_sum, b.property.complete, mul_one, a.property.complete]
 
 private def multiplier (a b : Partition Q S) : rootsOfUnity (m - 1) S := by
   letI : NeZero (m - 1) := ⟨by omega⟩
-  let E := (refinement a b).ringEquivOfComm
+  let E := (product_partition a b).ringEquivOfComm
   let z (p : Q × Q) := restrictRootsOfUnity
-    ((cornerProjection (refinement a b) p).comp φ) (m - 1) (c.value p.1 p.2)
+    ((cornerProjection (product_partition a b) p).comp φ) (m - 1) (c.value p.1 p.2)
   let u := E.symm (fun p => (z p).val.val)
   refine rootsOfUnity.mkOfPowEq u ?_
   apply E.injective
@@ -461,7 +440,7 @@ private def multiplier (a b : Partition Q S) : rootsOfUnity (m - 1) S := by
 private theorem multiplier_mul_piece (a b : Partition Q S) (p : Q × Q) :
     (multiplier c φ hm a b).val.val * (a.val p.1 * b.val p.2) =
       (a.val p.1 * b.val p.2) * φ (c.value p.1 p.2).val.val := by
-  let P := refinement a b
+  let P := product_partition a b
   let E := P.ringEquivOfComm
   have he := congrArg (fun y => (y p).val) (E.apply_symm_apply
     (fun r => cornerProjection P r (φ (c.value r.1 r.2).val.val)))
@@ -476,19 +455,6 @@ one cocycle value to the scalar. -/
 def twistedMul (a b : PointData Q S m) : PointData Q S m :=
   ⟨WeightedPairedConstantPoints.convolution a.1 b.1,
     a.2 * b.2 * multiplier c φ hm a.1 b.1⟩
-
-omit [Fintype (Vertex code)] [DecidableEq (Vertex code)] [Fintype Q] in
-private theorem scaled_lift (a : Extension c φ)
-    (x : Coordinates S (Vertex code)) (i : Tagged code) :
-    actionLinear (pointParameters c φ a) x i =
-      a.scalar.val.val * actionLinear (mapParameters φ (normalizedParameters c a.quotient)) x i := by
-  let t := pointParameters c φ (code := code) a
-  obtain ⟨j, rfl⟩ := (pairedPerm t.perm.val).surjective i
-  change actionLinear t x (pairedPerm t.perm.val j) =
-    _ * actionLinear (mapParameters φ (normalizedParameters c a.quotient)) x
-      (pairedPerm (mapParameters φ (normalizedParameters c a.quotient)).perm.val j)
-  rw [actionLinear_apply, actionLinear_apply]
-  cases j <;> exact mul_assoc _ _ _
 
 omit [DecidableEq (Vertex code)] [Fintype Q] in
 include hm hcode in
@@ -586,7 +552,7 @@ theorem points_mul (a b : PointData Q S m) :
 private theorem multiplier_sum (a b : Partition Q S) :
     (multiplier c φ hm a b).val.val =
       ∑ p : Q × Q, (a.val p.1 * b.val p.2) * φ (c.value p.1 p.2).val.val := by
-  change (∑ p : Q × Q, (cornerProjection (refinement a b) p (φ (c.value p.1 p.2).val.val)).val) = _
+  change (∑ p : Q × Q, (cornerProjection (product_partition a b) p (φ (c.value p.1 p.2).val.val)).val) = _
   simp only [cornerProjection_val]
 
 private theorem map_twistedMul {T : Type*} [CommRing T] (f : S →+* T) (a b : PointData Q S m) :
@@ -730,7 +696,7 @@ section Representation
 
 open CategoryTheory
 open scoped Polynomial TensorProduct
-open PairedDigraphAutomorphismFunctor (rootPoints sumAlgHom)
+open PairedDigraphAutomorphismFunctor (factorPoints)
 
 variable (K Q)
 
@@ -741,55 +707,15 @@ abbrev CoordinateRing (m : ℕ) :=
 
 variable {K Q} [Algebra K S]
 
-private def delta (q : Q) : Q → K := by
-  classical
-  exact Pi.single q 1
-
-private def partitionEval : ((Q → K) →ₐ[K] S) ≃ Partition Q S := by
-  classical
-  refine ⟨fun f => ⟨fun q => f (delta q), ?_⟩, sumAlgHom, ?_, ?_⟩
-  · exact (CompleteOrthogonalIdempotents.single (fun _ : Q => K)).map f.toRingHom
-  · intro f
-    apply AlgHom.ext
-    intro x
-    change (∑ i, algebraMap K S (x i) * f (delta i)) = f x
-    have hx : (∑ i, algebraMap K (Q → K) (x i) * delta i) = x := by
-      funext j
-      rw [Finset.sum_apply, Finset.sum_eq_single j]
-      · simp [delta]
-      · intro i _ hij
-        simp [delta, Pi.single_eq_of_ne hij.symm]
-      · simp
-    conv_rhs => rw [← hx, map_sum]
-    simp only [map_mul, AlgHom.commutes]
-  · intro p
-    apply Subtype.ext
-    funext q
-    change (∑ j, algebraMap K S (Pi.single (M := fun _ : Q => K) q 1 j) * p.val j) = p.val q
-    rw [Finset.sum_eq_single q]
-    · simp
-    · intro j _ hjq
-      simp [Pi.single_eq_of_ne hjq]
-    · simp
-
 /-- The points of the tensor product carry exactly the partition and scalar coordinates. -/
 def coordinateData : (CoordinateRing K Q m →ₐ[K] S) ≃ PointData Q S m := by
   letI : NeZero (m - 1) := ⟨by omega⟩
-  refine ⟨fun f => ⟨partitionEval (f.comp Algebra.TensorProduct.includeRight),
-    rootPoints (f.comp Algebra.TensorProduct.includeLeft)⟩,
-    fun a => Algebra.TensorProduct.lift (rootPoints.symm a.2)
-      (partitionEval.symm a.1) (fun _ _ => Commute.all _ _), ?_, ?_⟩
-  · intro f
-    apply Algebra.TensorProduct.ext
-    · simp
-    · simp only [Equiv.symm_apply_apply, Algebra.TensorProduct.lift_comp_includeRight]
-      apply AlgHom.ext
-      intro x
-      rfl
-  · intro a
-    apply PointData.ext
-    · simp
-    · simp
+  classical
+  exact (factorPoints (H := Q) (n := m - 1)).trans
+    { toFun := fun p => ⟨p.2, p.1⟩
+      invFun := fun a => (a.2, a.1)
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
 
 omit [Group Q] in
 private theorem coordinateData_natural {T : Type*} [CommRing T] [Algebra K T]
