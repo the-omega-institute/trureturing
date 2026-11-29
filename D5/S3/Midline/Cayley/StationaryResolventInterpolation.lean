@@ -16,6 +16,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Topology.Order.IntermediateValue
+public import Mathlib.Topology.Algebra.Polynomial
 public import Mathlib.Tactic.Positivity
 
 /-!
@@ -60,7 +61,10 @@ private theorem stationary_card_le_on (H P : ℝ[X]) (b : ℝ) (s : Finset ℝ)
     (hz : ∀ x ∈ s, (H.derivative * P - H * P.derivative).eval x = 0) :
     s.card ≤ H.natDegree := by
   classical
-  let shift : ℝ ↪ ℝ := ⟨fun x => x - b, fun _ _ h => sub_right_cancel h⟩
+  let shift : ℝ ↪ ℝ := ⟨fun x => x - b, by
+    intro x y h
+    change x - b = y - b at h
+    linarith⟩
   have hpositive : ∀ k ≤ (taylor b H).natDegree + 1, ∀ x : ℝ, 0 < x →
       0 < ((Polynomial.derivative^[k]) (taylor b P)).eval x := by
     intro k hk x hx
@@ -237,7 +241,7 @@ theorem exists_positive_spectral_twin (P : ℝ[X]) (n : ℕ) (b : ℝ) (s : Fins
   let radius (x : ℝ) := |P.eval x| / (1 + |H.eval x|)
   let delta := B.inf' hB radius
   have hdelta : 0 < delta := by
-    apply Finset.lt_inf'_iff.mpr
+    apply (Finset.lt_inf'_iff hB).mpr
     intro x hx
     exact div_pos (abs_pos.mpr (hBne x hx)) (by positivity)
   let e := delta / 2
