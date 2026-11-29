@@ -86,6 +86,17 @@ internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefiniti
                 Blocks(
                     Paragraph(Text("A connected pure support would have one colour along every transverse walk. The absent colour would then place its entire chosen parity in the eight mixed fibres, with at least thirty-three chosen points.")),
                     Paragraph(Text("In a mixed fibre with n chosen points of the absent colour, the other colour has at most 13 minus twice n opposite points. Free stars give the bound for n up to three, and the four-point and five-point mixed bank bounds give it for larger n. The pure fibres can hold at most fifty-three opposite points in total. Summing over the eight mixed fibres and applying parity balance would limit the absent colour to twenty-eight chosen points."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-eight-pure-opposite-diagonal-squares"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9OppositeDiagonalSquare.no_opposite_diagonal_square_partition"),
+                H("Four transverse squares cannot all have opposite pure diagonals"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Consider a partition of the transverse four-cube into four squares. Each square has two pure corners of opposite colours on a diagonal, and both other corners are mixed. In the parallel case these squares are the orbits of the two coordinate flips.")),
+                    Paragraph(Text("At either mixed corner, the two pure banks are transported into the same sixteen opposite-parity slots. Separation rules out both colours in their intersection. If a mixed corner has six chosen points, the five-point colour restricts the opposite pure corner to eight chosen points.")),
+                    Paragraph(Text("For a mixed corner with five chosen points, the two colours split as four plus one. The four-point bank leaves at most three foreign opposite points. If each pure corner has at least nine chosen points, the other opposite bank has at most seven points by its transverse matching.")),
+                    Paragraph(Text("Write J for twice the number of chosen points plus the number of opposite points. The two midpoint bounds cap J at 96 per square. The four squares have capacity 384, while the balanced 258-point candidate requires J = 387."))),
                 DescribeRole.Theorem)),
         []));
 }

@@ -1,10 +1,16 @@
 """Exercise report source handoff, exact retry ownership, and promotion boundaries."""
 
+import hashlib
+import io
+import json
 import os
 from pathlib import Path
+import subprocess
+import textwrap
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
+import zipfile
 
 
 import report_schedule as schedule
@@ -49,20 +55,22 @@ class ReportScheduleTest(unittest.TestCase):
         self.backlog.matching_parent.assert_called_once_with(self.live, 42)
         self.outputs.assert_called_with(source=self.live, upload="true")
 
-    def test_pending_old_source_without_compiler_never_completes_the_phase(self):
+    def test_pending_old_source_without_compiler_pins_work_for_the_waiter(self):
         self.backlog.select_backlog.return_value = dict(source="", pending_source=self.old, parent_run="")
         self.backlog.publication_status.return_value = "missing"
-        with self.assertRaisesRegex(ValueError, "compiler publication missing, compiler run unavailable"):
-            schedule.pin_report_phase("backlog")
-        self.outputs.assert_not_called()
+        schedule.pin_report_phase("backlog")
+        self.outputs.assert_has_calls([call(cache_source=self.old, parent_active="false"),
+                                       call(source=self.old, upload="true")])
+        self.assertEqual(Path(os.environ["RUNNER_TEMP"], "pin", "selection.json").read_text(),
+                         json.dumps(dict(source=self.old, parent_run=None)) + "\n")
 
-    def test_failed_compiler_leaves_source_pending_until_a_later_report_wake(self):
+    def test_failed_compiler_keeps_source_and_attempt_for_the_waiter(self):
         self.backlog.select_backlog.return_value = dict(source="", pending_source=self.old, parent_run=42)
         self.backlog.matching_parent.return_value = self.run_row(2)
         self.backlog.publication_status.return_value = "staged"
-        with self.assertRaisesRegex(ValueError, self.old + " pending: compiler publication staged, compiler run 42/2 failure"):
-            schedule.pin_report_phase("backlog")
-        self.outputs.assert_not_called()
+        schedule.pin_report_phase("backlog")
+        self.outputs.assert_has_calls([call(cache_source=self.old, parent_active="false", parent_run=42, parent_attempt=2),
+                                       call(source=self.old, upload="true")])
         self.backlog.active_compiler_runs.assert_not_called()
         self.backlog.publication_status.return_value = "published"
         schedule.pin_report_phase("backlog")
@@ -78,15 +86,62 @@ class ReportScheduleTest(unittest.TestCase):
             self.assertIn(f"github.event_name == '{trigger}'", jobs)
         self.assertEqual(concurrency.count("lean-report-generation-publisher-v1"), 1)
         self.assertIn("cancel-in-progress: false", concurrency)
-        self.assertNotIn("actions: write", entry + source)
+        parent, worker = jobs.split("\n  worker:", 1)
+        self.assertEqual(parent.count("actions: write"), 2)
+        self.assertNotIn("actions: write", worker)
+        self.assertIn("actions: read", worker)
+        self.assertIn("github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]'", worker)
+        self.assertIn("!inputs.owner_run", parent)
+        self.assertIn("lean-report-worker-{0}-{1}-{2}-{3}-{4}", concurrency)
+        self.assertIn("Report worker {0}/{1} {2}/{3}/{4}", entry)
+        self.assertEqual(source.count("actions: write"), 1)
+        self.assertIn("operation: coordinate", source)
+        self.assertNotIn("  progress:\n", source)
+        self.assertNotIn("strategy:", source)
+        self.assertNotIn("steps.compiler_plan", source)
+        self.assertNotIn("needs.pin.outputs.parent_active", source)
+        self.assertLess(worker.index("report_coordinator.py verify"), worker.index("ref: ${{ inputs.source }}"))
+        verifier, source_checkout = worker.split("- name: Check out the verified report source", 1)
+        self.assertIn("path: report-verifier\n", verifier)
+        self.assertIn("working-directory: report-verifier\n", verifier)
+        source_checkout = source_checkout.split("- name:", 1)[0]
+        self.assertNotIn("path:", source_checkout)
+        self.assertNotIn("sparse-checkout", source_checkout)
+        self.assertIn("ref: ${{ steps.owner.outputs.workflow_sha }}", worker)
+        self.assertIn("run-id: ${{ inputs.owner_run }}", worker)
+        self.assertIn("artifact-ids: ${{ inputs.artifact }}", worker)
+        self.assertIn("digest-mismatch: error", worker)
         self.assertIn("needs: backlog", jobs)
         self.assertEqual(jobs.count("uses: ./.github/workflows/ci-lean-report-source.yml"), 2)
+
+    def test_child_plan_must_agree_with_verified_source_attempt_and_nonempty_lane(self):
+        workflow = Path(__file__).resolve().parents[1] / "workflows/report-release-publish.yml"
+        block = workflow.read_text().split("      - name: Check assignment source, compiler attempt and lane\n", 1)[1]
+        command = textwrap.dedent(block.split("        run: |\n", 1)[1].split("      - ", 1)[0])
+        source = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        plan = dict(layout={"source": source}, parent={"run": 57, "attempt": 2},
+                    lanes=[{"modules": ["D5.Ready"], "owners": []}, {"modules": [], "owners": ["Alpha"]}])
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp) / "report-progress"
+            directory.mkdir()
+            compiler = dict(kind="compiler", source=source, compiler_dag={})
+            (directory / "module-plan.json").write_text(json.dumps(compiler))
+            env = dict(os.environ, RUNNER_TEMP=temp, SOURCE=source, COMPILER_RUN="57", COMPILER_ATTEMPT="2")
+            cases = [(plan, "0", True), (plan, "1", True), (plan, "2", False),
+                     (dict(plan, layout={"source": "a" * 40}), "0", False),
+                     (dict(plan, parent={"run": 57, "attempt": 1}), "0", False),
+                     (dict(plan, lanes=[{"modules": [], "owners": []}]), "0", False)]
+            for item, lane, valid in cases:
+                with self.subTest(plan=item, lane=lane):
+                    (directory / "report-plan.json").write_text(json.dumps(item))
+                    result = subprocess.run(["bash", "-c", command], env=dict(env, LANE=lane))
+                    self.assertEqual(result.returncode == 0, valid)
 
     def test_staged_index_cannot_open_next_phase_or_complete_publication_gate(self):
         self.backlog.publication_status.return_value = "staged"
         with self.assertRaisesRegex(ValueError, "staged"):
             schedule.require_publication("report", self.old)
-        with self.assertRaisesRegex(ValueError, "staged"):
+        with patch.object(schedule.time, "sleep", side_effect=TimeoutError), self.assertRaises(TimeoutError):
             schedule.require_compiler_release(self.old, None)
         self.outputs.assert_not_called()
 
@@ -98,19 +153,13 @@ class ReportScheduleTest(unittest.TestCase):
         self.backlog.publication_status.assert_called_once_with("compiler", self.old)
         self.outputs.assert_called_once_with(ready="true")
 
-    def test_changed_attempt_requires_verified_same_source_publication_after_race(self):
-        for final in ("published", "staged"):
-            with self.subTest(final=final), patch.object(schedule, "parent_finished",
-                                                         side_effect=ValueError("changed attempt")):
-                self.backlog.publication_status.side_effect = ["missing", final]
-                self.outputs.reset_mock()
-                if final == "published":
-                    schedule.require_compiler_release(self.old, (42, 1))
-                    self.outputs.assert_called_once_with(ready="true")
-                else:
-                    with self.assertRaisesRegex(ValueError, "changed attempt"):
-                        schedule.require_compiler_release(self.old, (42, 1))
-                    self.outputs.assert_not_called()
+    def test_changed_attempt_waits_through_pause_until_same_source_publication(self):
+        self.backlog.publication_status.side_effect = ["missing", "missing", "staged", "published"]
+        with patch.object(schedule.time, "sleep", side_effect=lambda _: self.outputs.assert_not_called()) as sleep:
+            schedule.require_compiler_release(self.old, (42, 1))
+        self.assertEqual(sleep.call_count, 3)
+        self.assertEqual(self.backlog.publication_status.call_args_list, [call("compiler", self.old)] * 4)
+        self.outputs.assert_called_once_with(ready="true")
 
     def test_accepted_compiler_parent_has_the_exact_repository_workflow_attempt_and_dispatch_owner(self):
         row = self.run_row(2, status="in_progress", conclusion=None)
@@ -140,6 +189,70 @@ class ReportScheduleTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "effective plan job"):
                 schedule.wait_compiler_plan(42, 2)
             self.outputs.assert_not_called()
+
+    def test_waiter_looks_up_resumed_or_replacement_run_by_pinned_source(self):
+        with self.assertRaisesRegex(ValueError, "invalid report source"):
+            schedule.compiler_session(None, 42)
+        self.backlog.matching_parent.side_effect = [
+            None, self.run_row(2), self.run_row(3, status="in_progress", conclusion=None),
+            self.run_row(1, id=73, status="in_progress", conclusion=None),
+        ]
+        artifact = dict(run=73, attempt=1, artifact_id=300, digest="sha256:" + "c" * 64)
+        with patch.object(schedule, "effective_plan_artifact", side_effect=[None, artifact]) as plan, \
+                patch.object(schedule, "current_attempt", return_value=True):
+            self.assertEqual([schedule.compiler_session(self.old, 42) for _ in range(4)], [None, None, None, artifact])
+        self.assertEqual(plan.call_args_list, [call(42, 3), call(73, 1)])
+        self.assertEqual(self.backlog.matching_parent.call_args_list, [call(self.old, 42)] * 4)
+
+    def test_carried_plan_needs_current_consumer_in_same_run(self):
+        plan = dict(name="publish / plan", conclusion="success", run_id=42, run_attempt=1)
+        coordinator = dict(name="publish / coordinate", run_id=42, run_attempt=2, status="in_progress")
+        for changes in (dict(run_id=73), dict(run_attempt=1), dict(status="queued")):
+            with self.subTest(changes=changes), patch.object(schedule.pin, "api",
+                    return_value=[dict(jobs=[plan, dict(coordinator, **changes)])]):
+                self.assertIsNone(schedule.effective_plan_artifact(42, 2))
+
+    def test_read_authenticates_plan_bytes_and_source_across_attempt_rollover(self):
+        expected = dict(schema=schedule.INDEX_SCHEMA, source=self.old, version=schedule.PREFIX + self.old,
+                        kind="compiler", compiler_dag={})
+
+        def plan_zip(fields):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w") as archive:
+                archive.writestr("module-plan.json", json.dumps(fields))
+            return data.getvalue()
+
+        data = plan_zip(expected)
+        session = dict(run=42, attempt=2, artifact_id=123, digest="sha256:" + hashlib.sha256(data).hexdigest())
+        self.backlog.recorded_parent_source.return_value = self.old
+        live = self.enterContext(patch.object(schedule, "current_attempt", return_value=True))
+        official = self.enterContext(patch.object(schedule, "effective_plan_artifact", return_value=session))
+        download = self.enterContext(patch.object(schedule.pin, "gh_read", return_value=(data, {})))
+        self.assertEqual(schedule.read_compiler_plan(self.old, session), expected)
+        download.assert_called_once_with("api", f"repos/{self.repo}/actions/artifacts/123/zip")
+        live.side_effect = [True, False]
+        self.assertIsNone(schedule.read_compiler_plan(self.old, session))
+        live.side_effect = None
+
+        with self.assertRaisesRegex(ValueError, "selected artifact"):
+            schedule.read_compiler_plan(self.old, dict(session, artifact_id=55))
+        self.backlog.recorded_parent_source.return_value = self.live
+        with self.assertRaisesRegex(ValueError, "differs from report source"):
+            schedule.read_compiler_plan(self.old, session)
+        self.backlog.recorded_parent_source.return_value = self.old
+        download.return_value = (data + b"changed", {})
+        with self.assertRaisesRegex(ValueError, "differs from its digest"):
+            schedule.read_compiler_plan(self.old, session)
+
+        for changes in (dict(source=self.live), dict(version=schedule.PREFIX + self.live), dict(kind="report"),
+                        dict(schema="other"), dict(compiler_dag=[])):
+            with self.subTest(changes=changes):
+                changed = plan_zip(dict(expected, **changes))
+                another = dict(session, digest="sha256:" + hashlib.sha256(changed).hexdigest())
+                official.return_value = another
+                download.return_value = (changed, {})
+                with self.assertRaisesRegex(ValueError, "invalid metadata"):
+                    schedule.read_compiler_plan(self.old, another)
 
 
 if __name__ == "__main__":
