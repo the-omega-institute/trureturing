@@ -122,6 +122,11 @@ private theorem residueBesselChar_factor (t : ResidueTuple S) :
           residueSingle S p true (t (p, true)))) := congrArg _ ht
     _ = _ := by simpa using hsum Finset.univ
 
+private theorem residueBesselChar_factor_complex (t : ResidueTuple S) :
+    Circle.coeHom (residueBesselChar S t) =
+      ∏ p, Circle.coeHom (residueTheta S p (t (p, false) - t (p, true))) := by
+  rw [residueBesselChar_factor, map_prod]
+
 private theorem residueTheta_ne_one (p : PlaceIndex S) : residueTheta S p ≠ 1 := by
   intro htriv
   obtain ⟨a, ha⟩ := residueMap_surjective S (residueSingle S p false 1)
@@ -174,13 +179,12 @@ theorem exists_residue_characters :
     exact congrFun (congrArg (fun χ : AddChar (ResField p.2.val) ℂ ↦ ⇑χ) h) a
   · intro a
     rw [← integralBesselChar_apply, ← residueBesselChar_apply]
-    exact congrArg (fun z : Circle ↦ (z : ℂ)) (residueBesselChar_factor S (residueMap S a))
+    simpa [residueMap] using residueBesselChar_factor_complex S (residueMap S a)
   · intro u
     let a : Ô E := ∑ j : Fin 𝔰.ϱ,
       ⟨u.val.val (𝔰.besselFrame j.castSucc) (𝔰.besselFrame j.succ), (mem_intGL.1 u.property).1 _ _⟩
-    have hbase := congrArg (fun z : Circle ↦ (z : ℂ))
-      ((residueBesselChar_apply S a).symm.trans
-        (residueBesselChar_factor S (residueMap S a)))
+    have hbase := (congrArg Circle.coeHom (residueBesselChar_apply S a)).symm.trans
+      (residueBesselChar_factor_complex S (residueMap S a))
     have hmap (p : PlaceIndex S) (b : Bool) : S.reduceAboveG (p, b) a =
         residueRootSum (S.idOrInvAdjoint b (S.reduction u p.1 p.2)).val := by
       have h := S.intGL_map_reduceAboveG u p.1 p.2 b
