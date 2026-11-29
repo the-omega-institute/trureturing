@@ -111,7 +111,7 @@ internal sealed class CoprimeProductDocument : IScribeDocumentDefinition
     {
         var g = F.Id("G");
         var k = F.Id("K");
-        var product = Seq(g, Times, k);
+        var product = Seq(g, Sp, Times, Sp, k);
         var orderG = Call("NatCard", g);
         var orderK = Call("NatCard", k);
         var equality = Eq(Call("tp", product), Call("min",
