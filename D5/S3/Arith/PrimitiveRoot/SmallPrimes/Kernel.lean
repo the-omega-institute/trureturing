@@ -52,10 +52,6 @@ structure PrimeValue where
   val : Nat
   certificate : PrimeCertificate val
 
-/-- Remove full powers of certified factors. -/
-def stripAll (n : Nat) (ls : List PrimeValue) : Nat :=
-  stripAllNat n (ls.map PrimeValue.val)
-
 /-- Check the natural data of the supplied certified values. -/
 def checkPrime (p : Nat) (q : PrimeValue) (ls : List PrimeValue) : Bool :=
   checkPrimeNat p q.val (ls.map PrimeValue.val)

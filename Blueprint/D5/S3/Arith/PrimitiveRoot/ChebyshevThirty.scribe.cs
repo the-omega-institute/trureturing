@@ -29,9 +29,9 @@ internal sealed class PrimitiveRootChebyshevThirtyDocument : IScribeDocumentDefi
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("coefficient-bounds"),
                 DeclarationHandle.Create(Prefix + "coefficient_bounds"),
-                H("Rational coefficient bounds"), StatementSource.WithoutFormula(),
+                H("A rational lower bound"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
-                    "The coefficient c lies between 921/1000 and one. The proof directly " +
+                    "The coefficient c is at least 921/1000. The proof directly " +
                     "uses the pinned Mathlib decimal enclosures for log(2), log(3) and " +
                     "log(5), after expanding log(30). This numerical helper is consumed " +
                     "by the principal triangular sum estimate."))), DescribeRole.Theorem))));

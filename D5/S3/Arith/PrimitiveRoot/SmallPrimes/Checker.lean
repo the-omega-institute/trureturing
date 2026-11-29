@@ -155,15 +155,6 @@ theorem checkPrime_sound {p : ℕ} {q : PrimeValue} {ls : List PrimeValue}
   subst l
   exact primeValue_prime a
 
-/-- The same returning-order certificate is a Lucas primality certificate. -/
-theorem checkPrime_prime {p : ℕ} {q : PrimeValue} {ls : List PrimeValue}
-    (h : checkPrime p q ls = true) : p.Prime := by
-  apply checkPrimeNat_prime (primeValue_prime q) ?_ h
-  intro l hl
-  obtain ⟨a, ha, he⟩ := List.mem_map.mp hl
-  subst l
-  exact primeValue_prime a
-
 private theorem checkRows_sound {start : ℕ} {rows : List Row}
     (h : checkRows start rows = true) :
     ∀ k, k < rows.length → (start + 2 * k).Prime →
@@ -208,7 +199,6 @@ theorem checkBlock_sound {start count : ℕ} {rows : List Row}
   rw [← h.1]
   exact checkRows_sound h.2
 
-#print axioms checkPrime_prime
 #print axioms checkBlock_append
 #print axioms checkPrime_sound
 #print axioms checkBlock_sound

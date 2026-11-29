@@ -102,17 +102,15 @@ theorem psi_nat_lower (n : ℕ) (hn : 1 ≤ n) :
   dsimp only [coefficient]
   nlinarith [h1.1, h30.1, h2.2, h3.2, h5.2]
 
-/-- Rational bounds on the exact logarithmic coefficient. -/
-theorem coefficient_bounds : (921 / 1000 : ℝ) ≤ coefficient ∧ coefficient ≤ 1 := by
+/-- A rational lower bound on the exact logarithmic coefficient. -/
+theorem coefficient_bounds : (921 / 1000 : ℝ) ≤ coefficient := by
   have he : Real.log 30 = Real.log 2 + Real.log 3 + Real.log 5 := by
     rw [show (30 : ℝ) = 2 * 3 * 5 by norm_num,
       Real.log_mul (by norm_num) (by norm_num),
       Real.log_mul (by norm_num) (by norm_num)]
   dsimp only [coefficient]
   rw [he]
-  constructor
-  · linarith [Real.log_two_gt_d9, Real.log_three_gt_d9, Real.log_five_gt_d9]
-  · linarith [Real.log_two_lt_d9, Real.log_three_lt_d9, Real.log_five_lt_d9]
+  linarith [Real.log_two_gt_d9, Real.log_three_gt_d9, Real.log_five_gt_d9]
 
 #print axioms psi_nat_lower
 #print axioms coefficient_bounds

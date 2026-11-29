@@ -25,7 +25,7 @@ abbrev arena : Arena where
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have hh := h 1 le_rfl
-  have hc := coefficient_bounds.1
+  have hc := coefficient_bounds
   norm_num [rejected, realize] at hh
   linarith
 private theorem dependence : ObservationalDependence signature actual := by
@@ -80,14 +80,14 @@ abbrev signature : Signature :=
 def actual : Realization signature :=
   realize signature (fun _ _ x => 921 / x) (fun e => nomatch e)
 def rejected : Realization signature :=
-  realize signature (fun _ _ _ => 2) (fun e => nomatch e)
+  realize signature (fun _ _ _ => coefficient + 1) (fun e => nomatch e)
 abbrev arena : Arena where
   signature := signature
-  Law R := R.readout () () 1000 ≤ coefficient ∧ coefficient ≤ 1
+  Law R := R.readout () () 1000 ≤ coefficient
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  change (2 : ℝ) ≤ coefficient ∧ coefficient ≤ 1 at h
-  linarith [h.1, h.2]
+  change coefficient + 1 ≤ coefficient at h
+  linarith
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
   exact ⟨(), 0, 1, by norm_num [actual, realize]⟩
@@ -120,7 +120,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["fn", "arg", "fn", "arg"]
+      path := #["fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

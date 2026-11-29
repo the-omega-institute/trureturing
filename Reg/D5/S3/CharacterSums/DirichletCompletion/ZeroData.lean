@@ -36,27 +36,26 @@ theorem primitive_example : ∃ q : ℕ, q ≠ 0 ∧
 
 namespace FiniteOrder
 abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ∞)
-    (fun _ => ℕ∞ → Prop)
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ)
+    (fun _ => Prop)
 def actual : Realization signature :=
-  realize signature (fun _ _ x => fun y => x ≠ y) (fun e => nomatch e)
+  realize signature (fun _ _ n => 0 < n) (fun e => nomatch e)
 def rejected : Realization signature :=
-  realize signature (fun _ _ _ => fun _ => False) (fun e => nomatch e)
+  realize signature (fun _ _ _ => True) (fun e => nomatch e)
 def arena : Arena where
   signature := signature
   Law M := ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hne : χ ≠ 1) (ρ : ℂ), M.readout () () (analyticOrderAt (completion χ) ρ) ⊤ ∧
-      (completion χ ρ = 0 ↔ 0 < analyticOrderNatAt (completion χ) ρ)
+    (hne : χ ≠ 1) (ρ : ℂ),
+      (completion χ ρ = 0 ↔ M.readout () () (analyticOrderNatAt (completion χ) ρ))
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   obtain ⟨χ, hn⟩ := nonprincipal_example
-  exact (h χ hn 2).1
+  exact completion_ne_zero_of_one_le_re χ (.inl hn) (by norm_num : 1 ≤ (2 : ℂ).re)
+    ((h χ hn 2).mpr trivial)
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
   refine ⟨(), 0, 1, ?_⟩
-  intro h
-  have hh := congrFun h 0
-  norm_num [actual, realize] at hh
+  norm_num [actual, realize]
 def family : Registration arena (type_of% @completion_zero_order) where
   actual := actual
   bridge := Iff.rfl
@@ -81,7 +80,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ x => fun y => x ≠ y) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ n => 0 < n) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -91,7 +90,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "fn", "arg", "fn", "fn"]
+      path := #["body", "body", "body", "body", "body", "arg", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

@@ -6,7 +6,9 @@ import Reg.Support.SingleDependentReadout
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 noncomputable section
-open Complex
+open Complex Filter Topology
+open scoped Classical
+open _root_.D5.S3.CharacterSums.DirichletTrivialZeros
 open _root_.D5.S3.CharacterSums.DirichletZeroBounds
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit

@@ -102,8 +102,8 @@ private theorem smoothedMangoldt_large (p : ℕ) (hp : 5000000 ≤ p) :
   have hs := smoothedMangoldt_chebyshev p (by omega)
   have hc := coefficient_bounds
   have hl := log_large_bound hpR
-  have hcpos : 0 ≤ coefficient := by linarith [hc.1]
-  have hmul := mul_le_mul_of_nonneg_right hc.1
+  have hcpos : 0 ≤ coefficient := by linarith [hc]
+  have hmul := mul_le_mul_of_nonneg_right hc
     (show 0 ≤ (p : ℝ) - 1 by linarith)
   nlinarith
 

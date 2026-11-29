@@ -36,8 +36,7 @@ internal sealed class DirichletTriangleExplicitDocument : IScribeDocumentDefinit
                 Blocks(Paragraph(Text(
                     "Here S is characterTriangle, Z is zeroTriangle, ell is the actual " +
                     "logarithmic derivative of the Dirichlet L-function; " +
-                    "C is parityCorrection. The grouped zero series is absolutely convergent " +
-                    "at every positive real argument, including those below one. " +
+                    "C is parityCorrection. The zero terms are grouped at each zero. " +
                     "For even characters C is 1-log(x)+(log(2)-1)/x minus the full even trivial " +
                     "tail. For odd characters C is -1+(log(x)+2-log(2))/x minus x inverse " +
                     "times the existing full trivial tail. " +

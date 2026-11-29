@@ -27,20 +27,6 @@ internal sealed class SmallPrimeCheckerDocument : IScribeDocumentDefinition
                     "The supplied literals are checked inside Lean; their external " +
                     "generator and transport files are outside the proof boundary."))),
                 DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("small-prime-lucas-primality"),
-                DeclarationHandle.Create(Prefix + "checkPrime_prime"),
-                H("A successful slot also certifies primality"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "A successful checkPrime certificate also proves p prime. The full " +
-                    "returning power and the prime-divisor power exclusions meet " +
-                    "Mathlib's Lucas primality criterion. This conclusion supplies " +
-                    "the mathematical soundness of finite literal certificate trees. " +
-                    "Their nodes retain checked returning powers, complete factor " +
-                    "support, and recursive certificates for the root and factors. " +
-                    "Literal tables import the natural-number checker; this module " +
-                    "provides its Lucas and exact-order interpretation."))),
-                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("small-prime-block-append"),
                 DeclarationHandle.Create(
                     "D5/S3/Arith/PrimitiveRoot/SmallPrimes/Kernel.checkBlock_append"),
