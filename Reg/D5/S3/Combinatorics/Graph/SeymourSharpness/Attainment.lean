@@ -13,13 +13,11 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape
 open _root_.D5.S3.Combinatorics.Graph.SeymourSharpness.Attainment
 open Omega.Combinatorics.Graph.SeymourSharpness
 
-structure Graph where
-  N : ℕ
-  R : Fin N → Fin N → Prop
+abbrev Inputs := (N : ℕ) × (Fin N → Fin N → Prop)
 
-def signature : DependentFamily.Signature where
-  Params := Graph
-  State := fun P => Fin P.N
+abbrev signature : DependentFamily.Signature where
+  Params := Inputs
+  State := fun P => Fin P.1
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
@@ -27,14 +25,14 @@ def signature : DependentFamily.Signature where
   Anchor := Empty
   finiteAnchor := inferInstance
 
-noncomputable def goodReadout (P : Graph) (x : Fin P.N) : Bool := by
+noncomputable def goodReadout (P : Inputs) (x : Fin P.1) : Bool := by
   classical
-  exact decide (Good P.R x)
+  exact decide (Good P.2 x)
 
 noncomputable def actual : DependentFamily.Realization signature :=
   DependentFamily.realize signature (fun _ P x => goodReadout P x) (fun a => nomatch a)
 
-def arena : DependentFamily.Arena where
+abbrev arena : DependentFamily.Arena where
   signature := signature
   Law := fun r => ∀ c n : ℕ, 0 < c →
     ∃ N : ℕ, 0 < N ∧ ∃ (R : Fin N → Fin N → Prop) (v : Fin N),
@@ -72,7 +70,7 @@ theorem rejected_law : ¬ arena.Law rejected := by
   obtain ⟨N, hN, R, v, ha, hh, hd, hv, ⟨w, hg, hw⟩, hl⟩ := h 1 0 (by omega)
   cases hg
 
-def edgeGraph : Graph := ⟨2, fun x y => x = 0 ∧ y = 1⟩
+abbrev edgeGraph : Inputs := ⟨2, fun x y => x = 0 ∧ y = 1⟩
 
 private theorem sink_good : Good edgeGraph.R 1 := by
   haveI : IsEmpty {y : Fin 2 // edgeGraph.R 1 y} :=
@@ -85,7 +83,7 @@ private theorem source_bad : ¬ Good edgeGraph.R 0 := by
   haveI : IsEmpty {z : Fin 2 // ExactSecond edgeGraph.R 0 z} := by
     refine ⟨fun z => ?_⟩
     obtain ⟨_, _, y, hxy, hyz⟩ := z.2
-    have he := hxy.2.trans hyz.1
+    have he := hxy.2.symm.trans hyz.1
     simp at he
   have hs : secondDegree edgeGraph.R 0 = 0 := Nat.card_of_isEmpty
   have hp : 1 ≤ outDegree edgeGraph.R 0 := by
@@ -106,7 +104,7 @@ noncomputable def familyRegistration : DependentFamily.Registration arena source
     · intro i
       refine ⟨rejected, ?_, rfl, rejected_law⟩
       intro j hji
-      exact (hji (Subsingleton.elim j i)).elim
+      exact (hji (@Subsingleton.elim Unit _ j i)).elim
     · intro a
       exact nomatch a
   dependence := by
@@ -146,7 +144,7 @@ noncomputable def registration :
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.SeymourSharpness.Attainment
     definition := none
-    coordinates := #[]
+    coordinates := #[3, 4]
     readouts := #[{
       path := #["body", "body", "body", "arg", "body", "arg", "arg", "body",
         "arg", "body", "arg", "arg", "arg", "arg", "fn", "arg", "arg", "body", "fn", "arg"]
