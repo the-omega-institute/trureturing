@@ -9,15 +9,14 @@
 import D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral
 import D5.S3.Quantum.Divergence.FaithfulConditionalGap
 import D5.S3.Quantum.Foundation.FiniteTraceDistance
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import OmegaBuild.Commands
 
 /-!
 # The physical Helstrom density of Umegaki entropy loss
 
-For finite PSD matrices and a positive trace-preserving complex-linear map, the entropy loss is the Lebesgue integral of the Helstrom gap
-divided by the threshold. The input and output references are positive definite.
+For finite PSD matrices and a positive trace-preserving complex-linear map,
+the entropy loss is the Lebesgue integral of the Helstrom gap divided by
+the threshold. The input and output references are positive definite.
 For trace-one PSD inputs the density is bounded by one, with a sharp lower-tail coefficient.
 -/
 
@@ -52,23 +51,27 @@ def helstromGapDensity (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (ρ σ : Matrix a a ℂ) (u : ℝ) : ℝ :=
   (traceNorm (ρ - u • σ) - traceNorm (T ρ - u • T σ)) / (2 * u)
 
+omit [DecidableEq a] [DecidableEq b] in
 private theorem density_eq_gap_div (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (ρ σ : Matrix a a ℂ) (u : ℝ) :
     helstromGapDensity T ρ σ u = helstromGap T ρ σ u / u := by
   unfold helstromGapDensity helstromGap
   rw [div_div]
 
+omit [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] in
 private theorem map_pencil (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (A B : Matrix a a ℂ) (u : ℝ) :
     T (A - u • B) = T A - u • T B := by
   exact ((T.restrictScalars ℝ).map_sub A (u • B)).trans
     (congrArg (fun X => T A - X) ((T.restrictScalars ℝ).map_smul u B))
 
+omit [DecidableEq a] in
 private theorem trace_pencil (A B : Matrix a a ℂ) (u : ℝ) :
     rtrace (A - u • B) = rtrace A - u * rtrace B := by
   rw [rtrace_sub]
   simp only [rtrace, Matrix.trace_smul, RCLike.smul_re]
 
+omit [DecidableEq a] [DecidableEq b] in
 private theorem map_trace_pencil (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (htrace : ∀ X, (T X).trace = X.trace) (A B : Matrix a a ℂ) (u : ℝ) :
     rtrace (T A - u • T B) = rtrace (A - u • B) := by
@@ -107,26 +110,31 @@ theorem helstromGap_eq_forwardProfile_sub (T : Matrix a a ℂ →ₗ[ℂ] Matrix
   unfold helstromGap
   linarith
 
+omit [DecidableEq a] [DecidableEq b] in
 private theorem helstromGap_nonneg (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (hpos : ∀ X, 0 ≤ X → 0 ≤ T X) (htrace : ∀ X, (T X).trace = X.trace)
     {ρ σ : Matrix a a ℂ} (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (u : ℝ) :
     0 ≤ helstromGap T ρ σ u := by
+  classical
   have h := positive_trace_contraction T hpos htrace (ρ - u • σ)
     (hρ.sub (hσ.smul (IsSelfAdjoint.all u)))
   rw [map_pencil T ρ σ u] at h
   exact div_nonneg (sub_nonneg.mpr h) (by norm_num)
 
+omit [DecidableEq a] in
 private theorem traceNorm_eq_rtrace {X : Matrix a a ℂ} (hX : X.PosSemidef) :
     traceNorm X = rtrace X := by
   have h := congrArg Complex.re (traceNorm_of_posSemidef hX)
   change traceNorm X = rtrace X at h
   exact h
 
+omit [DecidableEq a] [DecidableEq b] in
 private theorem helstromGap_le (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (hpos : ∀ X, 0 ≤ X → 0 ≤ T X) (htrace : ∀ X, (T X).trace = X.trace)
     {ρ σ : Matrix a a ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
     (hρtr : ρ.trace = 1) (hσtr : σ.trace = 1) {u : ℝ} (hu : 0 ≤ u) :
     helstromGap T ρ σ u ≤ u := by
+  classical
   have hρmass : rtrace ρ = 1 := by simp only [rtrace, hρtr, RCLike.one_re]
   have hσmass : rtrace σ = 1 := by simp only [rtrace, hσtr, RCLike.one_re]
   have hinput : traceNorm (ρ - u • σ) ≤ 1 + u := calc
@@ -146,6 +154,7 @@ private theorem helstromGap_le (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
   unfold helstromGap
   linarith
 
+omit [DecidableEq a] [DecidableEq b] in
 /-- The density lies in the unit interval at every positive threshold. -/
 theorem helstromGapDensity_nonneg_le_one (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (hpos : ∀ X, 0 ≤ X → 0 ≤ T X) (htrace : ∀ X, (T X).trace = X.trace)
@@ -200,7 +209,9 @@ theorem relativeEntropyLoss_eq_integral_helstromGapDensity
     rw [← sub_div, density_eq_gap_div, hgap u]
   have hLi : IntegrableOn g (Ioo 0 1) := hleft ▸ hleftIn.sub hleftOut
   have hRi : IntegrableOn g (Ioi 1) := hright ▸ hrightIn.sub hrightOut
-  have hL'i : IntegrableOn g (Ioc 0 1) := integrableOn_Ioc_iff_integrableOn_Ioo.mpr hLi
+  have hL'i : IntegrableOn g (Ioc 0 1) := by
+    rw [integrableOn_Ioc_iff_integrableOn_Ioo]
+    exact hLi
   have hcover : Ioc (0 : ℝ) 1 ∪ Ioi 1 = Ioi 0 := Ioc_union_Ioi_eq_Ioi zero_le_one
   have hsplit : (∫ u in Ioi (0 : ℝ), g u) =
       (∫ u in Ioo (0 : ℝ) 1, g u) + ∫ u in Ioi (1 : ℝ), g u := by
@@ -222,12 +233,14 @@ theorem relativeEntropyLoss_eq_integral_helstromGapDensity
     rw [hsplit, hIL, hIR, hIn, hOut, hcorrection]
     ring
 
+omit [DecidableEq a] [DecidableEq b] in
 /-- The physical entropy loss on a lower interval has a dimension-free upper bound. -/
 theorem integral_helstromGapDensity_Ioc_le (T : Matrix a a ℂ →ₗ[ℂ] Matrix b b ℂ)
     (hpos : ∀ X, 0 ≤ X → 0 ≤ T X) (htrace : ∀ X, (T X).trace = X.trace)
     {ρ σ : Matrix a a ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosDef) (hTσ : (T σ).PosDef)
     (hρtr : ρ.trace = 1) (hσtr : σ.trace = 1) {δ : ℝ} (hδ : 0 ≤ δ) :
     (∫ u in Ioc (0 : ℝ) δ, helstromGapDensity T ρ σ u) ≤ δ := by
+  classical
   have hi := (relativeEntropyLoss_eq_integral_helstromGapDensity T hpos htrace hρ hσ hTσ).1.mono_set
     (show Ioc (0 : ℝ) δ ⊆ Ioi 0 from fun _ hu => hu.1)
   have hconst : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Ioc 0 δ) :=
@@ -300,13 +313,13 @@ theorem helstromGap_sharp_example {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
       rw [Matrix.diagonal_mul_diagonal]
       apply Matrix.ext
       intro i j
-      fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal_apply]
+      fin_cases i <;> fin_cases j <;> simp
     have hpencil : ρ - u • σ = P - N := by
       apply Matrix.ext
       intro i j
       fin_cases i <;> fin_cases j <;>
-        simp [ρ, σ, P, N, diag, Matrix.diagonal_apply, Matrix.smul_apply, Matrix.sub_apply,
-          Complex.real_smul, Complex.ofReal_sub, Complex.ofReal_mul] <;> ring
+        simp [ρ, σ, P, N, diag, Matrix.smul_apply, Matrix.sub_apply,
+          Complex.real_smul, Complex.ofReal_sub, Complex.ofReal_mul]
     have houtput :
         traceNorm ((1 : Matrix (Fin 1) (Fin 1) ℂ) - u • 1) = 1 - u := by
       have he : (1 : Matrix (Fin 1) (Fin 1) ℂ) - u • 1 = (1 - u) • 1 := by
@@ -314,7 +327,7 @@ theorem helstromGap_sharp_example {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
       have hpsd : ((1 - u) • (1 : Matrix (Fin 1) (Fin 1) ℂ)).PosSemidef :=
         Matrix.PosSemidef.one.smul (sub_nonneg.mpr hu.2)
       rw [he, traceNorm_eq_rtrace hpsd]
-      simp [rtrace, Matrix.trace_smul, Matrix.trace_one, RCLike.smul_re]
+      simp [rtrace, Matrix.trace_smul, Matrix.trace_one]
     unfold helstromGap
     rw [hpencil, traceNorm_sub_orthogonal P N hP hN horth, hTρ, hTσ, houtput]
     simp only [P, N, hdiag_trace, Complex.add_re, Complex.ofReal_re]
