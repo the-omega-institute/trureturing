@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import report_progress as progress
+import report_compiler_units as checkpoints
 
 from lean_artifact_inventory import Module
 from lean_module_cache import expanded, finish, make_plan, shard_row, validate_report_pair
@@ -167,6 +168,92 @@ class ProgressTest(unittest.TestCase):
             self.prepare(1)
         self.assertEqual(self.service.releases, {})
 
+    def test_protected_unit_supplies_report_inputs_before_a_physical_release_owner(self):
+        name = "D5.A"
+        inputs = {name: self.compiler["targets"][name]["key"]}
+        context = "a" * 64
+        key = unit_key(self.mathlib, inputs, context)
+        unit = dict(unit_row(key, [name]), context=context, deps=[])
+        plan = dict(self.compiler, compiler_dag={"coherent": True, "units": {key: unit}, "seeds": {}})
+        cache_id = receipt_cache_id(key, unit, {})
+        entry = dict(sha256="9" * 64, bytes=13, version="actions-cache")
+        reader = checkpoints.ReportCompilerInputs(self.root, {"entries": {cache_id: entry}, "after": "now"})
+        owners = {}
+        with patch.object(reader, "physical_checkpoints", return_value=[]):
+            available = progress.current_compilers(plan, reader, physical_rows=owners)
+        self.assertEqual(set(available), {name})
+        self.assertEqual(available[name]["cache_id"], cache_id)
+        self.assertEqual(progress.paired_rows(plan, self.targets, owners, {name}, available), {})
+        self.assertEqual(reader.unit_count, 1)
+
+    def test_inventory_reads_a_shared_snapshot_then_only_new_protected_addresses(self):
+        reader = checkpoints.ReportCompilerInputs(self.root)
+        def item(date, key, **changes):
+            return dict({"created_at": date, "ref": "refs/heads/dev", "version": checkpoints.UNIT_VERSION,
+                         "key": f"{checkpoints.UNIT_PREFIX}{key}-{'c' * 64}-70", "size_in_bytes": 83}, **changes)
+        allow, late = "a" * 64, "d" * 64
+        with (patch.object(checkpoints, "publisher"),
+              patch.object(reader, "api", return_value={"actions_caches": [
+                  item("b", allow), item("b", "1" * 64, ref="refs/pull/2/merge"),
+                  item("a", "2" * 64, version="wrong")]})):
+            snap = reader.snapshot()
+        self.assertEqual(set(snap["entries"]), {allow})
+        lane = checkpoints.ReportCompilerInputs(self.root, snap)
+        with (patch.object(checkpoints.time, "monotonic", return_value=lane.next_poll + 1),
+              patch.object(lane, "api", return_value={"actions_caches": [
+                  item("c", late), item("b", allow), item("a", "e" * 64)]}) as api):
+            lane.poll()
+            lane.poll()
+        api.assert_called_once_with(checkpoints.ENDPOINT + "1")
+        self.assertEqual(set(lane.entries), {allow, late})
+        self.assertEqual(lane.after, "c")
+
+    def test_snapshot_retries_one_page_and_preserves_reads_through_persistent_gaps(self):
+        def page(key, stamp, length):
+            return {"actions_caches": [{"key": f"{checkpoints.UNIT_PREFIX}{key}-{'c' * 64}-70",
+                                        "ref": "refs/heads/dev", "version": checkpoints.UNIT_VERSION,
+                                        "created_at": stamp}] * length}
+        first, second = "a" * 64, "b" * 64
+        for failures in (1, 4):
+            reader = checkpoints.ReportCompilerInputs(self.root)
+            responses = [page(first, "b", 100), *([OSError("interrupted")] * failures)]
+            responses.append(page(second, "a", 1) if failures == 1 else {"actions_caches": []})
+            with (patch.object(checkpoints, "publisher"), patch.object(checkpoints.time, "sleep"),
+                  patch.object(reader, "api", side_effect=responses) as api):
+                snap = reader.snapshot()
+            self.assertEqual([call.args[0].rsplit("=", 1)[1] for call in api.call_args_list],
+                             ["1", *(["2"] * (failures + (failures == 1))), *([] if failures == 1 else ["3"])])
+            self.assertIn(first, snap["entries"])
+            if failures == 1:
+                self.assertIn(second, snap["entries"])
+                self.assertEqual((snap["after"], snap["gaps"]), ("b", []))
+                continue
+            self.assertEqual((snap["after"], snap["gaps"]), (None, [2]))
+            lane = checkpoints.ReportCompilerInputs(self.root, snap)
+            with (patch.object(checkpoints.time, "monotonic", return_value=lane.next_poll + 1),
+                  patch.object(lane, "api", return_value=page(second, "a", 1)) as repaired):
+                lane.poll()
+            repaired.assert_called_once_with(checkpoints.ENDPOINT + "2")
+            self.assertEqual((set(lane.entries), lane.after), ({first, second}, "b"))
+
+    def test_evicted_cache_input_does_not_hide_independent_ready_modules(self):
+        names = ["D5.A", "D5.B"]
+        available = {n: {"sha256": progress.digest(n), "cache_id": n} for n in names}
+        saved, previous = set(), {}
+        calls = []
+        def install(root, modules, targets, remote, available, needed, installed):
+            calls.append(set(needed))
+            if "D5.A" in needed:
+                raise progress.CompilerCacheMiss("D5.A")
+        with (patch.object(progress, "install_compilers", side_effect=install),
+              patch.object(progress, "materialize"),
+              patch.object(progress, "cache_local_reports", return_value={"D5.B"})):
+            progress.cache_ready_modules(self.root, self.modules, self.targets, Mock(), self.compiler, available, {},
+                                         {n: {n} for n in names}, previous, {}, Mock(), saved, {})
+        self.assertEqual(calls, [set(names), {"D5.B"}])
+        self.assertEqual(saved, {"D5.B"})
+        self.assertEqual(set(previous), {"D5.B"})
+
     def test_cache_receives_a_ready_member_before_its_sibling_then_only_new_inputs(self):
         available = {"D5.A": {"sha256": "a" * 64}}
         scopes = {"D5.A": {"D5.A"}, "D5.B": {"D5.B", "Reg.Claim"}}
@@ -217,6 +304,7 @@ class ProgressTest(unittest.TestCase):
     def test_restart_uses_protected_singletons_before_the_last_physical_compiler_arrives(self):
         layout = self.prepare(1)
         compiler = Mock()
+        compiler.latest.return_value = None
         compiler.confirmed.return_value = {}
         counter = progress.ReportProgress(0, 2, unit="modules")
         self.remote.latest = lambda *_: None
@@ -233,6 +321,41 @@ class ProgressTest(unittest.TestCase):
         extract.assert_not_called()
         self.assertEqual((counter.cached_modules, counter.published), (1, 0))
 
+    def test_backfills_previous_formal_report_before_compiler_is_ready(self):
+        from contextlib import nullcontext
+        layout = self.prepare(1)
+        compiler = self.make_remote(kind="compiler")
+        old = dict(self.compiler, targets={n: dict(r, shard=n) for n, r in self.targets.items()
+                                          if "report_inputs" in r}, kind="report", compiler_version=self.compiler["version"])
+        old["targets"]["D5.B"]["key"] = "9" * 64
+        old["shards"] = {n: shard_row(self.mathlib, self.mathlib_version, old["targets"], n, [n], kind="report",
+                                      compiler_key=self.compiler["shards"][n]["key"]) for n in old["targets"]}
+        cache = Mock()
+        counter = progress.ReportProgress(0, 2, unit="modules")
+        with (patch.object(self.remote, "latest", return_value=old),
+              patch.object(compiler, "published", return_value=self.compiler),
+              patch.object(progress, "compiler_status", return_value="cancelled"),
+              patch.object(progress, "parent_state", return_value="cancelled"),
+              patch.object(progress, "current_compilers", return_value={}),
+              patch.object(progress, "restore_artifacts",
+                           side_effect=lambda *args, restored: restored.update(args[4])) as restore,
+              patch.object(progress, "report_cache_batch", return_value=nullcontext(cache)),
+              patch.object(progress, "cache_local_reports", return_value={"D5.A"}) as export,
+              patch.object(progress, "materialize") as extract):
+            progress.run_owner_lane(self.root, layout, self.compiler, layout["lanes"][0], (123, 2), self.remote,
+                                    compiler, counter, self.modules, self.targets)
+        self.assertEqual(restore.call_args.args[4], {"D5.A"})
+        self.assertEqual(export.call_args.args[3], ("D5.A",))
+        self.assertEqual(counter.cached_modules, 1)
+        extract.assert_not_called()
+        wrong_parent = dict(self.compiler, source="1" * 40)
+        with (patch.object(self.remote, "latest", return_value=old),
+              patch.object(compiler, "published", return_value=wrong_parent),
+              patch.object(progress, "restore_artifacts") as restore):
+            progress.seed_published_reports(self.root, self.mathlib, self.modules, self.targets, {"D5.A"},
+                                            self.remote, compiler, set())
+        restore.assert_not_called()
+
     def test_retry_with_combined_owner_observes_other_lanes_completed_physical_shard(self):
         layout = self.prepare(2)
         combined = dict(members=["D5.A", "D5.B"], sha256="a" * 64, key="v1.2.3-D5.tar.gz")
@@ -240,6 +363,7 @@ class ProgressTest(unittest.TestCase):
             physical_rows["D5"] = combined
             return dict.fromkeys(combined["members"], combined)
         compiler = Mock()
+        compiler.latest.return_value = None
         compiler.confirmed.return_value = {}
         compiler.deadline = None
         counter = progress.ReportProgress(1, 1, unit="modules")
@@ -262,6 +386,7 @@ class ProgressTest(unittest.TestCase):
         rows = {g: dict(row, sha256=progress.digest(g), version=self.compiler["version"], bytes=32)
                 for g, row in self.compiler["shards"].items()}
         compiler = Mock()
+        compiler.latest.return_value = None
         compiler.confirmed.return_value = {}
         compiler.splits.return_value = {}
         compiler.partials.return_value = rows
@@ -350,10 +475,12 @@ class ProgressTest(unittest.TestCase):
             self.assertEqual(parent_remote.api.call_count, 1)
             progress.work(self.root, layout, self.compiler, 1, 123, 2, lane_b, parent_remote)
             self.assertEqual(built["D5.B"], {"D5.B", "Reg.Claim"})
-            self.assertEqual(install.call_args_list[2].args[4], {"D5.A", "D5.B", "Reg.Claim"})
+            compiler_calls = [call.args[4] for call in install.call_args_list if call.args[-1] == "compiler"]
+            self.assertEqual(set.union(*compiler_calls[1:]), {"D5.A", "D5.B", "Reg.Claim"})
+            installed_calls = install.call_count
             progress.work(self.root, layout, self.compiler, 0, 123, 2, lane_a, parent_remote)
             self.assertEqual(parent_remote.api.call_count, 4)
-            self.assertEqual(install.call_count, 4)
+            self.assertEqual(install.call_count, installed_calls)
 
         tag = self.remote.version(self.source)
         plan = progress.partial_plan(layout, tag, layout["groups"])
