@@ -67,6 +67,6 @@ Each block has a facet separating any two distinct vertices. All such facets rem
 - Truth anchor: `D5/S3/Topology/StableCategory/CappedCycleTree.subset_cap_of_tipEdge`
 - Truth anchor: `D5/S3/Topology/StableCategory/CappedCycleTree.two_cover_of_capped_cycle_gluing`
 - Dependency: [D5/S3/Topology/BarycentricBaseRigidity](../BarycentricBaseRigidity.md)
+- Dependency: [D5/S3/Topology/GraphSubdivisionIntervals](../GraphSubdivisionIntervals.md)
 - Dependency: [D5/S3/Topology/StableCategory/CappedConeAttachment](CappedConeAttachment.md)
 - Dependency: [D5/S3/Topology/StableCategory/CappedCycleSupport](CappedCycleSupport.md)
-- Dependency: [D5/S3/Topology/StableCategory/ProductStableLower](ProductStableLower.md)

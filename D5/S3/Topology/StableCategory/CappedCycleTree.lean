@@ -6,7 +6,9 @@
    utility: none
    digest: Arbitrary tetrahedral gluings of capped cycles have stable category two. -/
 
-import D5.S3.Topology.StableCategory.ProductStableLower
+import D5.S3.Topology.StableCategory.OrdinaryContiguityLift
+import D5.S3.Topology.StableCategory.OrdinarySubdivisionTransfer
+import D5.S3.Topology.GraphSubdivisionIntervals
 import D5.S3.Topology.StableCategory.CappedConeAttachment
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Topology.StableCategory.CappedCycleSupport
@@ -383,22 +385,138 @@ namespace D5.S3.Topology.StableCategory.StableRigidLower
 
 open BarycentricGraphDistance (Face Vertex)
 open BarycentricBaseRigidity
-  (Contiguous ambientAtDepth baseAtDepth_le baseVertexAtDepth includeVertex retainedVertex
+  (Contiguous faceImage ambientAtDepth baseAtDepth_le baseVertexAtDepth includeVertex retainedVertex
     subdividedVertex sd MaximalFaceCriterion contiguity_chain_fixes_original_vertices)
 open ConnectedCategoryGraft (HasCategoricalCover)
 open OrdinaryContiguityLift (comp_chains include_subcomplex_simplicial Simplicial)
 open OrdinarySubdivisionTransfer (finiteSpaceSubdivision)
 open PartialOrder (NonemptyFiniteChains)
-open ProductStableLower (id_contiguity_of_face_poset_contraction)
-open Relation (ReflTransGen)
+open Relation (EqvGen ReflTransGen)
 
-open private contracts_of_small_cover contracts_retract retained_vertex_injective
-  from D5.S3.Topology.StableCategory.ProductStableLower
 open private chainsCongr subdivisionFace
   from D5.S3.Topology.StableCategory.OrdinarySubdivisionTransfer
 open private singletonFace from D5.S3.Topology.BarycentricGraphDistance
+open private mem_faceImage_iff from D5.S3.Topology.GraphSubdivisionIntervals
+open private map_fence from D5.S3.Topology.SubdivisionCategoricalCover
+
+set_option backward.isDefEq.respectTransparency false
 
 variable {V : Type} {K L : PreAbstractSimplicialComplex V}
+
+-- The face-fence argument is the general one used in ProductStableLower.
+section FaceFences
+
+local instance (priority := 2000) (X : Type*) : DecidableEq X := Classical.decEq X
+
+variable {V : Type} {K : PreAbstractSimplicialComplex V}
+
+private def chooseVertex (s : Face K) : Vertex K := by
+  let h := (K.isRelLowerSet_faces s.property).1
+  exact ⟨h.choose, (K.isRelLowerSet_faces s.property).2
+    (Finset.singleton_subset_iff.mpr h.choose_spec) (Finset.singleton_nonempty _)⟩
+
+private theorem chooseVertex_mem (s : Face K) : (chooseVertex s).val ∈ s.val :=
+  (K.isRelLowerSet_faces s.property).1.choose_spec
+
+private def chooseOnSingletons (f : Face K →o Face K) (v : Vertex K) : Vertex K :=
+  chooseVertex (f (singletonFace v))
+
+private theorem contiguous_of_faceMap_le {f g : Face K →o Face K} (hfg : f ≤ g) :
+    Contiguous (chooseOnSingletons f) (chooseOnSingletons g) := by
+  intro s hs
+  let t : Face K := ⟨s, hs⟩
+  have image_subset (h : Face K →o Face K) (hh : h ≤ g) :
+      faceImage (chooseOnSingletons h) hs ⊆ (g t).val := by
+    intro y hy
+    obtain ⟨v, hv, rfl⟩ := (mem_faceImage_iff (chooseOnSingletons h) hs y).mp hy
+    have hvt : singletonFace v ≤ t := Finset.singleton_subset_iff.mpr hv
+    exact (g.monotone hvt) ((OrderHom.le_def.mp hh (singletonFace v)) (chooseVertex_mem _))
+  exact (K.isRelLowerSet_faces (g t).property).2
+    (Finset.union_subset (image_subset f hfg) (image_subset g le_rfl))
+    (((K.isRelLowerSet_faces hs).1.attach.image _).mono Finset.subset_union_left)
+
+/-- A contraction fence on nonempty faces induces a contiguity chain at the
+depth of the complex whose faces occur in the fence. -/
+private theorem id_contiguity_of_face_poset_contraction (c : Face K)
+    (h : EqvGen (· ≤ ·) (OrderHom.id : Face K →o Face K) (OrderHom.const _ c)) :
+    ∃ b : Vertex K, ReflTransGen Contiguous (id : Vertex K → Vertex K) (fun _ => b) := by
+  have reverse {f g : Vertex K → Vertex K} (hfg : ReflTransGen Contiguous f g) :
+      ReflTransGen Contiguous g f := by
+    induction hfg with
+    | refl => exact .refl
+    | tail _ hstep ih =>
+      exact (ReflTransGen.single (fun s hs => by
+        rw [Finset.union_comm]
+        exact hstep s hs)).trans ih
+  have lift {f g : Face K →o Face K} (hfg : EqvGen (· ≤ ·) f g) :
+      ReflTransGen Contiguous (chooseOnSingletons f) (chooseOnSingletons g) := by
+    induction hfg with
+    | rel _ _ hle => exact .single (contiguous_of_faceMap_le hle)
+    | refl => exact .refl
+    | symm _ _ _ ih => exact reverse ih
+    | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  have hstart : chooseOnSingletons (OrderHom.id : Face K →o Face K) = id := by
+    funext v
+    exact Subtype.ext (Finset.mem_singleton.mp (chooseVertex_mem (singletonFace v)))
+  have hfinish : chooseOnSingletons (OrderHom.const (Face K) c) = fun _ => chooseVertex c :=
+    rfl
+  exact ⟨chooseVertex c, by simpa only [hstart, hfinish] using lift h⟩
+
+end FaceFences
+
+private theorem retained_vertex_injective {V : Type} {K : PreAbstractSimplicialComplex V}
+    (n : ℕ) : Function.Injective (retainedVertex (J := K) n) := by
+  induction n with
+  | zero => exact fun _ _ h => h
+  | succ n ih =>
+    intro a b h
+    apply ih
+    apply Subtype.ext
+    apply Finset.singleton_injective
+    exact congrArg (fun v : Vertex (BarycentricNeighborhoodIteration.iteratedAmbient K (n + 1)).2 => v.val.val) h
+
+section OrderFences
+
+variable {X Y : Type} [PartialOrder X] [PartialOrder Y]
+
+private def Contracts (X : Type) [PartialOrder X] : Prop :=
+  ∃ c : X, EqvGen (· ≤ ·) (OrderHom.id : X →o X) (OrderHom.const X c)
+
+private theorem contracts_of_small_cover (p : X) {k : ℕ} (hk : k < 2)
+    (h : HasCategoricalCover X k) : Contracts X := by
+  obtain ⟨U, hU, cover⟩ := h
+  obtain ⟨i, _⟩ := cover p
+  have all (x : X) : x ∈ U i := by
+    obtain ⟨j, hj⟩ := cover x
+    have hji : j = i := by
+      apply Fin.ext
+      have hk' : k ≤ 1 := Nat.le_of_lt_succ hk
+      have hi : i.val = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ (i.isLt.trans_le hk'))
+      have hj : j.val = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ (j.isLt.trans_le hk'))
+      exact hj.trans hi.symm
+    exact hji ▸ hj
+  obtain ⟨c, hc⟩ := (hU i).2
+  let pre : X →o U i := ⟨fun x => ⟨x, all x⟩, fun _ _ hxy => hxy⟩
+  let lift (f : U i →o X) : X →o X := f.comp pre
+  have hf := map_fence lift
+    (fun _ _ hfg => .rel _ _ (fun x => OrderHom.le_def.mp hfg (pre x))) hc
+  have start : lift (OrderEmbedding.subtype (U i)).toOrderHom = OrderHom.id := rfl
+  have finish : lift (OrderHom.const (U i) c) = OrderHom.const X c := rfl
+  exact ⟨c, by simpa only [start, finish] using hf⟩
+
+private theorem contracts_retract (embed : X →o Y) (project : Y →o X)
+    (hleft : Function.LeftInverse project embed) (h : Contracts Y) : Contracts X := by
+  obtain ⟨c, hc⟩ := h
+  let lift (f : Y →o Y) : X →o X := project.comp (f.comp embed)
+  have hf := map_fence lift (fun _ _ hfg => .rel _ _
+    (fun x => project.monotone (OrderHom.le_def.mp hfg (embed x)))) hc
+  have start : lift OrderHom.id = OrderHom.id := by
+    apply OrderHom.ext
+    exact funext hleft
+  have finish : lift (OrderHom.const Y c) = OrderHom.const X (project c) := rfl
+  exact ⟨project c, by simpa only [start, finish] using hf⟩
+
+end OrderFences
 
 private def depthFaces (r : ℕ) :
     letI : PartialOrder (finiteSpaceSubdivision (Face K) r).1 :=
