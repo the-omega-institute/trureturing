@@ -8,6 +8,7 @@
 
 import OmegaBuild.Commands
 import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.Order.GroupWithZero.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -15,6 +16,8 @@ import Mathlib.Tactic.Ring
 compile_only_with_mathlib
 
 set_option autoImplicit false
+
+noncomputable section
 
 /-! # Robust four-clock obstruction to a scalar one-pole fit -/
 
@@ -54,14 +57,21 @@ private theorem lower_cross_ratio {u v w z u' v' w' z' e : ℝ} (he : 0 ≤ e)
     (by linarith) (by linarith) he (by linarith) (by linarith) (by linarith)
     (by linarith)
   have hright' : (w - z - 2 * e) / (v - z) ≤ (w' - z') / (v' - z') := by
-    convert hright using 2 <;> ring
+    have hnum : -z - -w - 2 * e = w - z - 2 * e := by ring
+    have hden : -z - -v = v - z := by ring
+    have hnum' : -z' - -w' = w' - z' := by ring
+    have hden' : -z' - -v' = v' - z' := by ring
+    simpa only [hnum, hden, hnum', hden'] using hright
   have hc : 0 ≤ (w - z - 2 * e) / (v - z) :=
     div_nonneg (by linarith) (by linarith)
   have hg : 0 ≤ (u' - v') / (u' - w') := div_nonneg (by linarith) (by linarith)
   have hcorner : crossRatio (u - e) (v + e) (w - e) (z + e) =
       (u - v - 2 * e) / (u - w) * ((w - z - 2 * e) / (v - z)) := by
-    unfold crossRatio
-    ring
+    have hnum : u - e - (v + e) = u - v - 2 * e := by ring
+    have hden : u - e - (w - e) = u - w := by ring
+    have hnum' : w - e - (z + e) = w - z - 2 * e := by ring
+    have hden' : v + e - (z + e) = v - z := by ring
+    simp only [crossRatio, hnum, hden, hnum', hden']
   rw [hcorner]
   exact mul_le_mul hleft hright' hc hg
 
