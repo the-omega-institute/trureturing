@@ -1,11 +1,9 @@
-module
+import D5.S3.Zeros.Repulsion.SeparatedCauchyGram
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.SingleDependentReadout
+import Mathlib.Tactic.FinCases
 
-public import D5.S3.Zeros.Repulsion.SeparatedCauchyGram
-public import LeanInformationAuditInterface.Contract.Registration
-public import Reg.Support.SingleDependentReadout
-public import Mathlib.Tactic.FinCases
-
-public section
+/-! Scalar readout for the separated-frequency Gram bound. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -50,7 +48,8 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
   refine ⟨⟨1, 1⟩, (fun _ => 0), (fun _ => 1), ?_⟩
-  norm_num [actual, realize, Real.pi_ne_zero]
+  norm_num [actual, realize]
+  exact Real.pi_ne_zero
 
 def family : Registration arena (type_of% @exponential_gram_distortion_of_separated) where
   actual := actual

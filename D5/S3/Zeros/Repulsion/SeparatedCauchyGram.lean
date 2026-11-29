@@ -6,19 +6,15 @@
    utility: none
    digest: Separated real frequencies have uniform exponential Gram distortion. -/
 
-module
-
-public import D5.S3.Zeros.Repulsion.CauchyGramBound
-public import Mathlib.Algebra.Order.Floor.Semiring
-public import Mathlib.NumberTheory.ZetaValues
+import D5.S3.Zeros.Repulsion.CauchyGramBound
+import Mathlib.Algebra.Order.Floor.Semiring
+import Mathlib.NumberTheory.ZetaValues
 
 /-!
 # Separated frequencies and exponential Gram bounds
 
 Injective distance bins bound each reciprocal-square row by the Basel sum.
 -/
-
-public section
 
 noncomputable section
 
