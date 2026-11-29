@@ -4,7 +4,7 @@
 
 How much of a kernel row does a finite Gram sample determine?
 
-Let K be a kernel over a field F and p a finite tuple. Its sampled matrix G records K on pairs of sample points. The sampled rows are functions on the whole domain. Empty tuples and repeated points are allowed.
+Let K be a kernel over a field F and p a finite tuple. Its sampled matrix G records K on pairs of sample points. The sampled rows are functions on the whole domain. Let L send coefficients a to the full-row combination Σᵢ aᵢ K(p(i), ·). Empty tuples and repeated points are allowed.
 
 **Theorem 1.1 (The exact condition on outside columns).**
 
@@ -28,9 +28,9 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/KernelRowRank.outside_columns_me
 
 *Commentary.*
 
-Over any field extension E, the rank of the embedded sampled matrix equals the dimension of the global row span over F exactly when every outside column belongs to the column space over F. Restriction gives one inclusion between the spaces of relations. Rank-nullity turns equality of dimensions into equality of these spaces. Extension of scalars preserves the sampled rank. When the condition holds, independence of n rows is equivalent to rank n.
+For any field embedding e from F into E, the rank of the entrywise image of G over E equals the F-dimension of the full-row span exactly when each outside column belongs to the column space of G over F. Restriction includes the kernel of L in the kernel of the sampled transpose. Rank-nullity and invariance under transpose turn equality of ranks into equality of those kernels. The frozen QuantumMaxFlowBound.rank_map_algebraMap identifies the rank after embedding with the original rank. Under the outside-column condition, independence of n rows is equivalent to rank n.
 
-**Theorem 1.3 (Completing prescribed block rows).**
+**Theorem 1.3 (Completing one prescribed column).**
 
 Lean statement: `D5/S3/Geometry/PositiveKernels/KernelRowRank.exists_posSemidef_completion_iff`
 
@@ -42,7 +42,7 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/KernelRowRank.exists_posSemidef_
 
 *Commentary.*
 
-Over a star-ordered field, a finite matrix with prescribed lower blocks B and G has a Hermitian PSD completion exactly when G is PSD and all columns of B belong to its range. A left annihilator of G extends by zero on the new points. Its quadratic form vanishes on any PSD completion, so its entire product vanishes and it annihilates B. For the converse, choose V with GV = B and pull G back along the block matrix [V | I]. This works for singular G.
+Over a partially ordered field with a star-ordered ring structure, take a finite square matrix G and a column b. A Hermitian PSD matrix A with sampled rows [b | G] exists exactly when G is PSD and b lies in its column space. Restriction gives the PSD condition. For a row a annihilating G, put w = (0, a). Then wA = (ab, 0), so the quadratic form w A w* on the conjugate-transpose column w* is zero. Positivity gives A w* = 0, hence wA = 0 by Hermitian symmetry. Thus every left annihilator kills b, and the finite-dimensional double annihilator criterion puts b in the column space. Conversely, choose v with Gv = b and take the congruence [v | I]* G [v | I]. Its new diagonal is determined by this choice of v.
 
 **Theorem 1.4 (One-point PSD certificates).**
 
@@ -54,7 +54,7 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/KernelRowRank.vecMul_eq_zero_iff
 
 *Commentary.*
 
-Embed F in a star-ordered field E. When G has deficient rank, suppose each outside point admits a PSD completion agreeing with all sampled rows, including their entries at the new point. Completing this single column gives a solution over E. An F-linear retraction of the embedding sends it to a solution over F. At full rank every column already belongs to the range. The field criterion now gives the global row relations. For the Bool kernel equal to −1 at (true, true) and zero elsewhere, sample false. The zero matrix completes the sampled row, although the actual extension has a negative diagonal. Conversely, sampling false twice in the kernel equal to −1 at (false, false) and zero elsewhere gives a zero outside column and rank one. The prescribed negative diagonal precludes a PSD completion.
+Embed F in a partially ordered field E with star satisfying the star-ordered ring axioms. If the rank of G over F is deficient, require a PSD matrix for each outside point x, indexed by the tuple obtained by prepending x to p. Only its sampled rows are prescribed, including their embedded entries at x. Under this premise, for each coefficient vector a, the left product aG vanishes exactly when L(a) is zero. A one-column completion gives a range solution over E, and an F-linear retraction of the embedding descends it to F. At full rank every column belongs to the range. The completion premise is also vacuous when there are no outside points. For the Bool kernel equal to −1 at (true, true) and zero elsewhere, sample false. The zero matrix is a completion, although the actual extension has a negative diagonal. For the Bool kernel equal to −1 at (false, false) and zero elsewhere, sample false twice. The outside column is zero, but the prescribed negative diagonal precludes a PSD completion.
 
 **Theorem 1.5 (When right null vectors detect the same relations).**
 
@@ -66,7 +66,7 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/KernelRowRank.mulVec_zero_iff_ro
 
 *Commentary.*
 
-The right-null law holds for every coefficient vector exactly when the Gram matrix and its transpose have equal kernels. The transpose detects the left-null relations, so the criterion follows by comparing membership for each vector. Sample symmetry suffices. Both kernels also vanish for the nonsymmetric complex PSD matrix [[2, i], [−i, 2]], whose determinant is 3. The matrix is the identity plus the outer product of (1, −i) with its conjugate. The outer product alone gives the singular PSD matrix [[1, i], [−i, 1]]. Its right product with (−i, 1) is zero, while the same combination of its rows is (−2i, 2). Taking both points as the sample, all one-point extensions of either matrix are PSD by pullback.
+Over any field F, the right-null law Ga = 0 if and only if L(a) = 0 holds for every coefficient vector a exactly when every outside column belongs to the column space of G and G and its transpose have the same kernel. If the right-null law holds, the kernel of L equals the right kernel and lies in the left kernel by restriction. The two sampled kernels have equal dimension by rank-nullity and invariance under transpose. The inclusion is therefore equality, and the left-null criterion gives the column condition. Conversely, the column condition identifies the kernel of L with the left kernel, and kernel equality gives the right-null law. Under the column condition, the earlier conditional corollary follows, with the right-null law equivalent to equality of the sampled kernels alone. The one-point PSD premise certifies the column condition. Sample symmetry gives kernel equality. For the real matrix [[0, 1], [1, 0]], sampling only the first point gives equal sampled kernels but an escaping outside column. For a kernel on two points with both points sampled, the nonsymmetric complex PSD matrix [[2, i], [−i, 2]] has zero kernels since its determinant is 3. The singular PSD matrix [[1, i], [−i, 1]] is the outer product of (1, −i) with its conjugate transpose. Its right product with (−i, 1) is zero, but the left product is (−2i, 2).
 
 **Theorem 1.6 (Rank over the coefficient field).**
 
@@ -78,7 +78,7 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/KernelRowRank.rank_eq_finrank_sp
 
 *Commentary.*
 
-The Gram rank over F equals the F-dimension of the span of the complete sampled rows. The transpose and the global row combination map have the same kernel by the left-null result and hence the same rank by rank-nullity. Transpose preserves rank. For the symmetric real matrix [[0, 1], [1, 0]], sample only the first point. The sampled Gram matrix is positive semidefinite with rank zero, and the full sampled row (0, 1) spans a one-dimensional space. A positive semidefinite completion is impossible because its zero sampled diagonal would force the whole sampled row to vanish.
+Given a field embedding e into a partially ordered field E with star satisfying the star-ordered ring axioms, assume the one-point PSD completion premise for outside points when the rank of G over F is deficient. Then the rank of G over F equals the F-dimension of the full-row span. The transpose and L have the same kernel by the left-null theorem. Rank-nullity and invariance under transpose give the equality. For the real matrix [[0, 1], [1, 0]], sample only the first point. The sampled matrix is PSD and has rank zero, whereas the row (0, 1) spans a one-dimensional space. No PSD completion exists because a zero sampled diagonal in a PSD matrix forces its sampled row to vanish.
 
 **Theorem 1.7 (Rank after embedding).**
 
@@ -90,7 +90,7 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/KernelRowRank.rank_map_eq_finran
 
 *Commentary.*
 
-Taking the rank over E after embedding the entries gives the same F-dimension. Scalar extension preserves the finite dimension of the column space.
+Given e and the one-point PSD completion premise stated for the rank over F, the rank of the entrywise image of G over E equals the F-dimension of the full-row span. The premise supplies the outside-column condition, and the exact mapped-rank criterion applies.
 
 **Theorem 1.8 (Independence from the embedded Gram rank).**
 
@@ -102,7 +102,7 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/KernelRowRank.linearIndependent_
 
 *Commentary.*
 
-The n selected rows are linearly independent over F exactly when the rank of the Gram matrix over E is n. In particular a real Gram rank budget bounds the number of independent rational rows.
+Given e and the one-point PSD completion premise for the embedding into E, the n sampled full rows are independent over F exactly when the rank of the embedded G over E is n. The mapped-rank identity supplies the span dimension for the finite-family cardinality test. For rational rows with these certificates over the reals, a real Gram rank bound bounds the size of every independent sampled family.
 
 **Theorem 1.9 (Independence from the original Gram rank).**
 
@@ -114,7 +114,7 @@ Lean statement: `D5/S3/Geometry/PositiveKernels/KernelRowRank.linearIndependent_
 
 *Commentary.*
 
-The same independence criterion is obtained by taking the Gram rank over F.
+Given e and the one-point PSD completion premise, the n sampled full rows are independent over F exactly when G has rank n over F. The outside-column condition alone also suffices for both independence equivalences by the exact rank identity. Either independence equivalence can also hold with both sides false when the column condition fails. For the real Bool kernel with both rows (0, 1), sample false twice. The full rows are dependent and the sampled matrix has rank zero, while its outside column (1, 1) escapes the zero column space.
 
 ## References
 
@@ -127,3 +127,4 @@ The same independence criterion is obtained by taking the Gram rank over F.
 - Truth anchor: `D5/S3/Geometry/PositiveKernels/KernelRowRank.rank_eq_finrank_span`
 - Truth anchor: `D5/S3/Geometry/PositiveKernels/KernelRowRank.rank_map_eq_finrank_span`
 - Truth anchor: `D5/S3/Geometry/PositiveKernels/KernelRowRank.vecMul_eq_zero_iff`
+- Dependency: [D5/S3/Quantum/TensorNetworks/BridgeGraph/QuantumMaxFlowBound](../../Quantum/TensorNetworks/BridgeGraph/QuantumMaxFlowBound.md)
