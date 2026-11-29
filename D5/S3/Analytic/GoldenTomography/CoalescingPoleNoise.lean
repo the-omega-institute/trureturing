@@ -73,7 +73,7 @@ theorem coalescing_pole_noise_iff (C : ℝ → Prop) {a m t x₀ ε : ℝ}
       exact mul_le_mul
         (mul_le_mul hx (sub_le_sub_right hx t) (sub_nonneg.mpr hx₀.le)
           (ht.trans htx).le)
-        (add_le_add_right hx t) (add_nonneg (ht.trans hx₀).le ht.le)
+        (add_le_add hx le_rfl) (add_nonneg (ht.trans hx₀).le ht.le)
         (mul_nonneg (ht.trans htx).le (sub_nonneg.mpr htx.le))
     have hnum : 0 ≤ m * t ^ 2 := mul_nonneg hm.le (sq_nonneg t)
     have hgap : 0 ≤ split a m t x - merged a m x := by
