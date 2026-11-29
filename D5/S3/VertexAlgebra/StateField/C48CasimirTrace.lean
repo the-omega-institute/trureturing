@@ -3514,6 +3514,295 @@ run_cmd do
       throwError "Unexpected axiom closure for {name}: {axioms}"
 
 
+open C48MixedPrimaryOPE (LocalOPE wedge wedge_ext W W_wedge_apply exteriorSquareLift
+  exteriorSquareLift_wedge)
+open C48MixedPrimaryOPE (ModePairings WardContractions exteriorAdjoint mode_factorizations)
+
+local notation "L" => fun (n : ℤ) => μ (n + 1) ω
+
+private theorem mixed_mode_four_eq (a r : V) :
+    mixedPrimaryComponent F ω a r 3 = μ 4 a r := by
+  rw [mixedPrimaryComponent, mixedPrimarySeed_eq, Finset.Ico_self, Finset.sum_empty, sub_zero]
+  rfl
+
+private theorem mixed_mode_three_split (a r : V) :
+    μ 3 a r = mixedPrimaryComponent F ω a r 4 +
+      (1 / 6 : ℂ) • L (-1) (mixedPrimaryComponent F ω a r 3) := by
+  let H := mixedPrimaryComponent F ω a r
+  have split : μ (7 - 4) a r = ∑ h ∈ Finset.Icc 3 4, mixedChannel F ω h 4 (H h) :=
+    mixedPrimarySeed_decomp (fun j => μ (7 - j) a r) (by decide)
+  rw [show Finset.Icc (3 : ℤ) 4 = {3, 4} by decide +kernel] at split
+  norm_num [Finset.sum_insert, mixedChannel, mixedChannelWords, C48VacuumWard.descendant,
+    Rat.cast_div] at split
+  exact split.trans (add_comm _ _)
+
+private def mixedFourAction (ω : V) (iP : P →ₗ[ℂ] V) : P →ₗ[ℂ] Module.End ℂ V :=
+  (μ 3).comp iP - (1 / 6 : ℂ) • ((LinearMap.llcomp ℂ V V V (μ 0 ω)).comp ((μ 4).comp iP))
+
+private def mixedFiveAction (ω : V) (iP : P →ₗ[ℂ] V) : P →ₗ[ℂ] Module.End ℂ V :=
+  (μ 2).comp iP -
+    (1 / 4 : ℂ) • ((LinearMap.llcomp ℂ V V V (μ 0 ω)).comp (mixedFourAction (F := F) ω iP)) -
+    (1 / 9 : ℂ) • ((LinearMap.llcomp ℂ V V V (μ (-1) ω)).comp ((μ 4).comp iP))
+
+private theorem mixedFourAction_apply (a : P) (r : V) :
+    mixedFourAction (F := F) ω iP a r = mixedPrimaryComponent F ω (iP a) r 4 := by
+  change μ 3 (iP a) r - (1 / 6 : ℂ) • L (-1) (μ 4 (iP a) r) = _
+  rw [← mixed_mode_four_eq (ω := ω), mixed_mode_three_split (ω := ω), add_sub_cancel_right]
+
+private theorem mixedFiveAction_apply (a : P) (r : V) :
+    mixedFiveAction (F := F) ω iP a r = mixedPrimaryComponent F ω (iP a) r 5 := by
+  change μ 2 (iP a) r - (1 / 4 : ℂ) • L (-1) (mixedFourAction (F := F) ω iP a r) -
+    (1 / 9 : ℂ) • L (-2) (μ 4 (iP a) r) = _
+  rw [mixedFourAction_apply, ← mixed_mode_four_eq (ω := ω), mixed_mode_two_split (ω := ω)]
+  abel
+
+variable (F) in
+/-- Pair the commutator of the weight-five primary channels and the
+weight-four Gram correction against two weight-five primaries. -/
+def mixedPrimaryLowPair (ω : V) (form : BilinForm ℂ V) (iP : P →ₗ[ℂ] V) (r v : V) :
+    (⋀[ℂ]^2 P) →ₗ[ℂ] ℂ :=
+  let A := mixedFiveAction (F := F) ω iP
+  let U := mixedFourAction (F := F) ω iP
+  let read := (form.flip v).comp ((LinearMap.applyₗ (R := ℂ)) r)
+  let compPair := ((LinearMap.llcomp ℂ V V V).compl₁₂ A A).compr₂ read
+  let gramPair := form.compl₁₂ (((LinearMap.applyₗ (R := ℂ)) r).comp U)
+    (((LinearMap.applyₗ (R := ℂ)) v).comp U)
+  let pair := compPair + (1 / 2 : ℂ) • gramPair
+  exteriorSquareLift (pair - pair.flip) (by intro a; exact sub_self (pair a a))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem mixedPrimaryLowPair_wedge (a b : P) (r v : V) :
+    let H := mixedPrimaryComponent F ω
+    let x := iP a
+    let y := iP b
+    mixedPrimaryLowPair F ω form iP r v (wedge a b) =
+      form (H x (H y r 5) 5 - H y (H x r 5) 5) v +
+        (1 / 2 : ℂ) * (form (H x r 4) (H y v 4) - form (H y r 4) (H x v 4)) := by
+  dsimp only
+  rw [mixedPrimaryLowPair, exteriorSquareLift_wedge]
+  simp only [LinearMap.sub_apply, LinearMap.flip_apply, LinearMap.add_apply, LinearMap.smul_apply,
+    LinearMap.compr₂_apply, LinearMap.compl₁₂_apply, LinearMap.comp_apply,
+    LinearMap.llcomp_apply', LinearMap.applyₗ_apply_apply, mixedFiveAction_apply, mixedFourAction_apply,
+    LinearMap.BilinForm.flip_apply, form.map_sub₂, smul_eq_mul]
+  ring
+
+variable {Q R : Type*} [AddCommGroup Q] [Module ℂ Q] [AddCommGroup R] [Module ℂ R]
+variable {B : (⋀[ℂ]^2 P) →ₗ[ℂ] P} {D : (⋀[ℂ]^2 P) →ₗ[ℂ] R}
+variable (ope : LocalOPE (Q := Q) F s B D)
+
+private theorem ope_zeroModeAt (conformal : ope.conformal = ω)
+    (sameInclusion : ope.iP = iP) {j : ℤ} {u : V} (hu : u ∈ G.grade j) (a : P) :
+    ope.π (μ (j - 1) u (ope.iP a)) = projectedZeroModeAt e hu a := by
+  let w := (e).symm (G.modeBlock hu 3 3 (e (a, 0)))
+  have coords := (splitOfRange vir grades iP hi primaryRange).property
+  have eqn := congrArg Subtype.val ((e).apply_symm_apply (G.modeBlock hu 3 3 (e (a, 0))))
+  change (e w : V) = μ (j + 3 - 3 - 1) u (e (a, 0) : V) at eqn
+  rw [coords, coords, zero_smul, add_zero, add_sub_cancel_right, ← sameInclusion] at eqn
+  change ope.π (μ (j - 1) u (ope.iP a)) = w.1
+  rw [← eqn, map_add, map_smul, ope.project_primary, ← conformal, ope.project_vacuum,
+    smul_zero, add_zero]
+
+include vir grades gradeOne hi primaryRange in
+private theorem mixed_three_eq_neg_action (conformal : ope.conformal = ω)
+    (sameInclusion : ope.iP = iP) (hn : s.Nondegenerate)
+    (pairing : ∀ a b, form (iP a) (iP b) = s a b)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (x y : V), form (μ (1 - n) ω x) y = form x (L n y))
+    (gradeR : ∀ r, ope.iR r ∈ G.grade 5) (weightP : ∀ a, L 0 (iP a) = (3 : ℂ) • iP a)
+    (weightR : ∀ r, L 0 (ope.iR r) = (5 : ℂ) • ope.iR r)
+    (highestR : ∀ r n, 0 < n → L n (ope.iR r) = 0) (a : P) (r : R) :
+    mixedPrimaryComponent F ω (iP a) (ope.iR r) 3 = iP (-ope.weightFiveAction r a) := by
+  have h := mixedPrimaryComponent_spec vir grades gradeOne
+    (primary_mem_grade_three iP primaryRange a) (gradeR r) translate (weightP a) (weightR r) (primary_highest vir grades gradeOne iP
+      primaryRange a) (highestR r) 3 (by decide) (by decide)
+  have range : mixedPrimaryComponent F ω (iP a) (ope.iR r) 3 ∈ LinearMap.range iP := by
+    rw [primaryRange]
+    exact Submodule.mem_map.mpr ⟨⟨_, h.1⟩,
+      (mem_primary_iff vir grades gradeOne ⟨_, h.1⟩).mpr h.2.2.1, rfl⟩
+  obtain ⟨c, hc⟩ := range
+  have Z : ope.weightFiveAction r = projectedZeroModeAt e (gradeR r) := by
+    ext x
+    exact ope_zeroModeAt vir grades iP hi primaryRange ope conformal sameInclusion (gradeR r) x
+  rw [← hc, Z]
+  congr 1
+  apply sub_eq_zero.mp
+  apply hn.1
+  intro b
+  have trans_pair (u : V) : form (F.translation u) (iP b) = 0 := by
+    rw [translate, show (0 : ℤ) = 1 - 1 by decide, virAdj 1,
+      primary_highest vir grades gradeOne iP primaryRange b 1 (by decide), map_zero]
+  have skew := skew_pair (F := F) 5 grades.symmetric (a := iP a) (v := ope.iR r)
+    (z := iP b) trans_pair
+  norm_num at skew
+  have read : form (μ 4 (ope.iR r) (iP a)) (iP b) =
+      s (projectedZeroModeAt e (gradeR r) a) b :=
+    projectedZeroModeAt_pair vir grades gradeOne iP hi primaryRange pairing virAdj (gradeR r) a b
+  rw [grades.symmetric.eq (iP b), ← mixed_mode_four_eq (ω := ω), ← hc, pairing, read] at skew
+  rw [s.map_sub₂, map_neg, LinearMap.neg_apply, skew, sub_self]
+
+private theorem wedge_trace_skew [FiniteDimensional ℂ P] (formP : s.IsSymm)
+    (T : Module.End ℂ P) (skew : ∀ a b, s (T a) b = -s a (T b)) (a b : P) :
+    LinearMap.trace ℂ P (W s (wedge a b) * T) = 2 * s (T a) b := by
+  have w : W s (wedge a b) = (s b).smulRight a - (s a).smulRight b := by
+    ext x
+    simp [W_wedge_apply]
+  change LinearMap.trace ℂ P ((W s (wedge a b)).comp T) = _
+  rw [w, LinearMap.sub_comp, map_sub]
+  change LinearMap.trace ℂ P ((s b ∘ₗ T).smulRight a) -
+    LinearMap.trace ℂ P ((s a ∘ₗ T).smulRight b) = _
+  rw [LinearMap.trace_smulRight, LinearMap.trace_smulRight, LinearMap.comp_apply,
+    LinearMap.comp_apply, formP.eq b (T a)]
+  linear_combination -(skew a b)
+
+include vir grades gradeOne hi primaryRange in
+/-- The weight-twelve matrix element with the weight-seven mixed primary
+equals the contraction of the weight-five and weight-four primary channels. -/
+theorem casimirResidualTwelve_pair_of_primary_commutator [FiniteDimensional ℂ P]
+    (conformal : ope.conformal = ω) (sameInclusion : ope.iP = iP)
+    (basis : Module.Basis ι ℂ P) (hn : s.Nondegenerate)
+    (dim : Module.finrank ℂ P = 42987519) (formP : s.IsSymm)
+    (pairing : ∀ a b, form (iP a) (iP b) = s a b)
+    (t : BilinForm ℂ R) (modePairings : ModePairings ope t)
+    (ward : WardContractions B D hn t)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (x y : V), form (μ (1 - n) ω x) y = form x (L n y))
+    (weightP : ∀ a, L 0 (iP a) = (3 : ℂ) • iP a)
+    (adjP : ∀ (a : P) (j : ℤ) (x y : V),
+      form (μ j (iP a) x) y = -form x (μ (4 - j) (iP a) y))
+    (adjFive : ∀ {u : V}, u ∈ G.grade 5 → (∀ n > (0 : ℤ), L n u = 0) →
+      ∀ (j : ℤ) (x y : V), form (μ j u x) y = -form x (μ (8 - j) u y))
+    (adjSeven : ∀ {u : V}, u ∈ G.grade 7 → (∀ n > (0 : ℤ), L n u = 0) →
+      ∀ (j : ℤ) (x y : V), form (μ j u x) y = -form x (μ (12 - j) u y))
+    (finite : ∀ n, 4 ≤ n → n < 12 → FiniteDimensional ℂ (G.grade n))
+    (nondegenerate : ∀ n, 4 ≤ n → n < 12 → (form.restrict (G.grade n)).Nondegenerate)
+    (design : GradeThreeConformalTraceDesign G ω 11)
+    (gradeR : ∀ r, ope.iR r ∈ G.grade 5)
+    (weightR : ∀ r, L 0 (ope.iR r) = (5 : ℂ) • ope.iR r)
+    (highestR : ∀ r n, 0 < n → L n (ope.iR r) = 0)
+    (c : P) (r v : R) :
+    ∃ H : ℤ → V,
+      (∀ j, 3 ≤ j → j ≤ 7 → H j ∈ G.grade j ∧
+        L 0 (H j) = (j : ℂ) • H j ∧ (∀ n > (0 : ℤ), L n (H j) = 0) ∧
+        μ (7 - j) (iP c) (ope.iR r) = ∑ h ∈ Finset.Icc 3 j, mixedChannel F ω h j (H h)) ∧
+      form (H 7) (μ 9 (casimirResidualTwelve F ω basis hn iP) (ope.iR v)) =
+        (9 / 2 : ℂ) * mixedPrimaryLowPair F ω form iP (ope.iR r) (ope.iR v)
+          (exteriorAdjoint hn s B c) - (60667675 / 3512 : ℂ) * form (H 5) (ope.iR v) := by
+  let A₃ := ope.primaryAction
+  let Z := ope.weightFiveAction
+  let T := Z r * Z v - Z v * Z r
+  let tr := LinearMap.trace ℂ P
+  let Ψ : (⋀[ℂ]^2 P) →ₗ[ℂ] ℂ :=
+    (1 / 2 : ℂ) • (tr.comp ((LinearMap.llcomp ℂ P P P).flip T)).comp (W s)
+  let low := mixedPrimaryLowPair F ω form iP (ope.iR r) (ope.iR v)
+  let A : P →ₗ[ℂ] ℂ :=
+    ((form.flip (ope.iR v)).comp ((LinearMap.applyₗ (R := ℂ)) (ope.iR r))).comp
+      (mixedFiveAction (F := F) ω iP)
+  let ρ : R →ₗ[ℂ] ℂ :=
+    ((form.flip (ope.iR v)).comp ((LinearMap.applyₗ (R := ℂ)) (ope.iR r))).comp
+      ((μ 4).comp ope.iR)
+  have skewZ (u : R) (a b : P) : s (Z u a) b = -s a (Z u b) := by
+    change s (ope.weightFiveAction u a) b = -s a (ope.weightFiveAction u b)
+    rw [formP.eq a _, modePairings.weightFive, modePairings.weightFive, LocalOPE.wedge_swap a b,
+      map_neg, map_neg, neg_neg]
+  have skewT (a b : P) : s (T a) b = -s a (T b) := by
+    simp only [T, LinearMap.sub_apply, Module.End.mul_apply, map_sub]
+    rw [skewZ r (Z v a) b, skewZ v (Z r a) b, skewZ v a (Z r b), skewZ r a (Z v b)]
+    ring
+  have readΨ (a b : P) :
+      Ψ (wedge a b) =
+        form (mixedPrimaryComponent F ω (iP a) (ope.iR r) 3)
+          (mixedPrimaryComponent F ω (iP b) (ope.iR v) 3) -
+        form (mixedPrimaryComponent F ω (iP b) (ope.iR r) 3)
+          (mixedPrimaryComponent F ω (iP a) (ope.iR v) 3) := by
+    change (1 / 2 : ℂ) * tr (W s (wedge a b) * T) = _
+    rw [wedge_trace_skew formP T skewT]
+    simp only [mixed_three_eq_neg_action vir grades gradeOne iP hi primaryRange ope
+      conformal sameInclusion hn pairing translate virAdj gradeR weightP weightR highestR,
+      map_neg, LinearMap.neg_apply, neg_neg, pairing]
+    change (1 / 2 : ℂ) * (2 * s (T a) b) = s (Z r a) (Z v b) - s (Z r b) (Z v a)
+    simp only [T, LinearMap.sub_apply, Module.End.mul_apply, s.map_sub₂]
+    rw [skewZ r (Z v a) b, skewZ v (Z r a) b, formP.eq (Z r b) (Z v a)]
+    ring
+  have factor : low + (4 / 9 : ℂ) • Ψ - (22 / 75 : ℂ) • A.comp B = ρ.comp D := by
+    apply wedge_ext
+    intro a b
+    have ga := primary_mem_grade_three iP primaryRange
+    have pa := primary_highest vir grades gradeOne iP primaryRange
+    have main := primary_commutator_five_pair ope formP conformal vir grades gradeOne
+      (by simpa only [sameInclusion] using ga) (by simpa only [sameInclusion] using weightP)
+      (by simpa only [sameInclusion] using pa)
+      (by simpa only [sameInclusion, show (4 : ℤ) - 2 = 2 by decide] using
+        fun a x y => adjP a 2 x y)
+      translate virAdj a b (gradeR r) (gradeR v) (weightR r) (weightR v) (highestR r) (highestR v)
+    simp only [sameInclusion] at main
+    simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
+      LinearMap.comp_apply, low, mixedPrimaryLowPair_wedge, readΨ]
+    change _ - (22 / 75 : ℂ) * form (mixedFiveAction (F := F) ω iP
+      (B (wedge a b)) (ope.iR r)) (ope.iR v) =
+        form (μ 4 (ope.iR (D (wedge a b))) (ope.iR r)) (ope.iR v)
+    rw [mixedFiveAction_apply]
+    linear_combination main
+  let u := exteriorAdjoint hn s B c
+  have Db : D u = 0 := LinearMap.congr_fun ward.mixed c
+  have Bb : B u = (104725 / 8 : ℂ) • c := LinearMap.congr_fun ward.bracket c
+  have vanish := LinearMap.congr_fun factor u
+  simp only [LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply,
+    LinearMap.smul_apply, smul_eq_mul, Db, Bb, map_zero, map_smul] at vanish
+  have primaryW := LinearMap.congr_fun (mode_factorizations ope hn t modePairings).1 c
+  change A₃ c = -W s u at primaryW
+  have cycled : tr (A₃ c * T) = tr ((A₃ c * Z r - Z r * A₃ c) * Z v) := by
+    have cycle : tr (A₃ c * (Z v * Z r)) = tr ((Z r * A₃ c) * Z v) := by
+      change LinearMap.trace ℂ P _ = _
+      rw [← mul_assoc, LinearMap.trace_mul_comm ℂ (A₃ c * Z v) (Z r), ← mul_assoc]
+    rw [show T = Z r * Z v - Z v * Z r from rfl, mul_sub, sub_mul, map_sub, map_sub,
+      cycle, ← mul_assoc]
+  have psi : Ψ u = -(1 / 2 : ℂ) * tr ((A₃ c * Z r - Z r * A₃ c) * Z v) := by
+    change (1 / 2 : ℂ) * tr (W s u * T) = _
+    rw [show W s u = -A₃ c by rw [primaryW, neg_neg], neg_mul, map_neg, cycled]
+    ring
+  obtain ⟨H, hH, trace⟩ := projected_mixed_commutator_trace_casimir vir grades gradeOne iP hi
+    primaryRange basis hn dim pairing translate virAdj weightP adjP adjFive adjSeven finite
+    nondegenerate design c (gradeR r) (gradeR v) (weightR r) (weightR v) (highestR r) (highestR v)
+  have pMode : A₃ c = projectedZeroModeAt e (primary_mem_grade_three iP primaryRange c) := by
+    ext x
+    rw [← ope_zeroModeAt vir grades iP hi primaryRange ope conformal sameInclusion]
+    change ope.π (μ 2 (ope.iP c) (ope.iP x)) = ope.π (μ 2 (iP c) (ope.iP x))
+    rw [sameInclusion]
+  have rMode (u : R) : Z u = projectedZeroModeAt e (gradeR u) := by
+    ext x
+    exact ope_zeroModeAt vir grades iP hi primaryRange ope conformal sameInclusion (gradeR u) x
+  have five := (hH 5 (by decide) (by decide)).2.2.2
+  rw [show Finset.Icc (3 : ℤ) 5 = {3, 4, 5} by decide +kernel] at five
+  norm_num [Finset.sum_insert, mixedChannel, mixedChannelWords, C48VacuumWard.descendant,
+    Rat.cast_div] at five
+  have act : A c = form (H 5) (ope.iR v) := by
+    change form (mixedFiveAction (F := F) ω iP c (ope.iR r)) (ope.iR v) = _
+    rw [mixedFiveAction_apply]
+    have adj (n : ℤ) (x y : V) : form (L (-n) x) y = form x (L n y) := by
+      change form (μ (-n + 1) ω x) y = _
+      rw [show -n + 1 = 1 - n by omega, virAdj]
+    have kill1 (u : V) : form (μ 0 ω u) (ope.iR v) = 0 := by
+      rw [show (0 : ℤ) = 1 - 1 by decide, virAdj 1, highestR v 1 (by decide), map_zero]
+    have kill2 (u : V) : form (μ (-1) ω u) (ope.iR v) = 0 := by
+      rw [show (-1 : ℤ) = 1 - 2 by decide, virAdj 2, highestR v 2 (by decide), map_zero]
+    rw [← mixed_mode_two_pair (iP c) (ope.iR r) adj (highestR v), five]
+    simp only [form.map_add₂, form.map_smul₂, kill1, kill2, smul_zero, zero_add]
+  rw [pMode, rMode r, rMode v] at psi
+  change Ψ u = -(1 / 2 : ℂ) * _ at psi
+  rw [trace] at psi
+  rw [psi, act] at vanish
+  refine ⟨H, hH, ?_⟩
+  change _ = (9 / 2 : ℂ) * low u - _
+  linear_combination (-9 / 2 : ℂ) * vanish
+
+#print axioms casimirResidualTwelve_pair_of_primary_commutator
+
+run_cmd do
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  let axioms ← Lean.collectAxioms ``casimirResidualTwelve_pair_of_primary_commutator
+  unless axioms.all allowed.contains do
+    throwError "Unexpected axiom closure for the weight-twelve pairing: {axioms}"
+
 end MixedTrace
 
 end

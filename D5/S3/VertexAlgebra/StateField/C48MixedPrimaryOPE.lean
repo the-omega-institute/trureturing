@@ -51,7 +51,8 @@ theorem wedge_ext {N : Type*} [AddCommGroup N] [Module ℂ N]
   have hv : ![v 0, v 1] = v := funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩)
   simpa only [wedge, hv, LinearMap.compAlternatingMap_apply] using h (v 0) (v 1)
 
-private def exteriorSquareLift {N : Type*} [AddCommGroup N] [Module ℂ N]
+/-- Extend a bilinear alternating map to the exterior square. -/
+def exteriorSquareLift {N : Type*} [AddCommGroup N] [Module ℂ N]
     (f : P →ₗ[ℂ] P →ₗ[ℂ] N) (h : ∀ a, f a a = 0) : (⋀[ℂ]^2 P) →ₗ[ℂ] N :=
   exteriorPower.alternatingMapLinearEquiv
     { toFun := fun v => f (v 0) (v 1)
@@ -65,7 +66,7 @@ private def exteriorSquareLift {N : Type*} [AddCommGroup N] [Module ℂ N]
         intro v i j hij hne
         fin_cases i <;> fin_cases j <;> simp_all }
 
-@[simp] private theorem exteriorSquareLift_wedge {N : Type*} [AddCommGroup N] [Module ℂ N]
+@[simp] theorem exteriorSquareLift_wedge {N : Type*} [AddCommGroup N] [Module ℂ N]
     (f : P →ₗ[ℂ] P →ₗ[ℂ] N) (h : ∀ a, f a a = 0) (a b : P) :
     exteriorSquareLift f h (wedge a b) = f a b := by
   rw [wedge, exteriorSquareLift, exteriorPower.alternatingMapLinearEquiv_apply_ιMulti]
