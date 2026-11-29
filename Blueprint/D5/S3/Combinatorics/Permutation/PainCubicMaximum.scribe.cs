@@ -48,7 +48,9 @@ internal sealed class PainCubicMaximumDocument : IScribeDocumentDefinition
                         + "gives the bound 3s ≤ n+1. The s=1 permutation has positive score when "
                         + "n is at least three, which excludes the identity. For n=2 the "
                         + "transposition and identity both score zero."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("pain-2026-cubic-permutation-maximum"), ResolutionKind.Proved)))));
 
     private static Formula ScoreFormula()
     {
