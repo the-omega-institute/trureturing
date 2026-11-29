@@ -70,7 +70,7 @@ internal sealed class S3InertiaSelfTwistDocument : IScribeDocumentDefinition
                         "When G, I and phi are realized as decomposition, inertia and Frobenius "
                         + "data of an S3 Artin representation, this conjugacy preserves the full "
                         + "local determinant factor det(1-T Frob), including ramified primes. "
-                        + "The invariant subspaces themselves may differ: for a transposition, "
+                        + "The invariant subspaces themselves may differ: for the transposition swapping 0 and 1, "
                         + "the ordinary invariant line is Q(1,1), whereas the sign-twisted line "
                         + "is Q(1,-1). Multiplication by a totalized ramified Dirichlet value "
                         + "does not represent this change of invariant subspace.")),
