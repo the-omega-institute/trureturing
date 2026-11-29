@@ -52,14 +52,11 @@ constructs the envelope directly. [Theorem 3.5 and Corollary 3.6](https://arxiv.
 
 ## Gap
 
-The named external question and its $n\ge5$ restriction are recorded in
-[#35587](https://github.com/the-omega-institute/trureturing/issues/35587).
 The source paper gives the triangular upper bound and asks about its
 attainment. The survey also lists attainment as a question. The bounded
 screen of the two source texts, related arXiv literature, D5 and Problems,
 and GitHub issue and pull-request records found no published exact answer
-for all fields and all $n\ge5$. Priority beyond that searched scope is
-unverified.
+for all fields and all $n\ge5$. [#35587](https://github.com/the-omega-institute/trureturing/issues/35587)
 
 Azoff's rank-one generation and reflexivity result, restated in de Seguins
 Pazzis, *Range-compatible homomorphisms over fields with two elements*,
@@ -126,3 +123,8 @@ among cross products. A zero pair removes one term. Two disjoint opposite
 pairs take one shared term after correction. The proof uses no division
 by two in the field. The published formula remains applicable and now yields
 a strict bound on its minimum in the stated range.
+
+## ASSUMED-UNVERIFIED
+
+Literature completeness and priority beyond the searched scope are
+unverified.
