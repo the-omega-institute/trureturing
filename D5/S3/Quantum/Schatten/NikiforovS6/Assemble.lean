@@ -67,7 +67,7 @@ theorem refute_from_catalog (rows : List CatalogRow)
   have hs' := (principal_core_signature hX g hd' hSchur').symm.trans hsig
   rw [hB] at hd' hs'
   obtain ⟨D, es, hcheck⟩ := core_evidence_sound row.code row.evidence
-    (List.all_eq_true.mp hrows row hrow) hd' hs'
+    (Bool.and_eq_true_iff.mp (List.all_eq_true.mp hrows row hrow)).2 hd' hs'
   have hparts := Bool.and_eq_true_iff.mp hcheck
   have hD := (Bool.and_eq_true_iff.mp hparts.1).1
   obtain ⟨W⟩ := weight_model_from_matrix hn hX hxSign hxt hxj hs hsval hxflat g hg

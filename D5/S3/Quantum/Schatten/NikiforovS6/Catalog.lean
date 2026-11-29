@@ -19,12 +19,12 @@ open Matrix D5.S3.QuadraticForms.ActualSignature
 inductive CoreEvidence where
   | singular (vector : Fin 6 → ℤ)
   | signature (value : ℤ) (pivots : List Pivot)
-  | eligible (inverse : InverseData) (extensions : List ExtensionData)
+  | eligible (pivots : List Pivot) (inverse : InverseData) (extensions : List ExtensionData)
 
 def CoreEvidence.check (code : ℕ) : CoreEvidence → Bool
   | .singular x => decide (x ≠ 0) && (List.finRange 6).all (fun i => (coreMatrix code *ᵥ x) i == 0)
   | .signature z ps => (z != 0) && (pivotSignature 6 (coreMatrix code) ps == some z)
-  | .eligible D es => checkCore code D es
+  | .eligible ps D es => (pivotSignature 6 (coreMatrix code) ps == some 0) && checkCore code D es
 
 /-- A catalog row with a nonsingular zero-signature core must supply checked
 inverse and extension data. -/
@@ -33,7 +33,7 @@ theorem core_evidence_sound (c : ℕ) (ev : CoreEvidence) (h : ev.check c = true
     (hsig : signature ((coreMatrix c).map (Int.castRingHom ℝ)).toQuadraticForm' = 0) :
     ∃ D es, checkCore c D es = true := by
   cases ev with
-  | eligible D es => exact ⟨D, es, h⟩
+  | eligible ps D es => exact ⟨D, es, (Bool.and_eq_true_iff.mp h).2⟩
   | signature z ps =>
     have hh := Bool.and_eq_true_iff.mp h
     have hz : z ≠ 0 := by simpa using hh.1
@@ -69,6 +69,7 @@ structure CatalogRow where
   code : ℕ
   evidence : CoreEvidence
 
-def CatalogRow.check (r : CatalogRow) : Bool := r.evidence.check r.code
+def CatalogRow.check (r : CatalogRow) : Bool :=
+  isCanonicalCore r.code && r.evidence.check r.code
 
 end D5.S3.Quantum.Schatten.NikiforovS6

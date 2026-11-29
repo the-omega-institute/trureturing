@@ -40,7 +40,11 @@ import D5.S3.Quantum.Schatten.NikiforovS6.Witnesses.B30
 import D5.S3.Quantum.Schatten.NikiforovS6.Witnesses.B31
 import D5.S3.Quantum.Schatten.NikiforovS6.Witnesses.B32
 
-/-! Exact union of the orbit masks and the checked extension counts. -/
+/-!
+The normalized core masks cover all fifteen-bit codes. The integer separator
+vectors and multipliers come from the exact certificates at
+https://github.com/the-omega-institute/trureturing-experiments/tree/2f3ccc5a4c7b2d1808b1829b845bf6294fc13b56/docs/reports/nikiforov-s6 .
+-/
 
 namespace D5.S3.Quantum.Schatten.NikiforovS6
 

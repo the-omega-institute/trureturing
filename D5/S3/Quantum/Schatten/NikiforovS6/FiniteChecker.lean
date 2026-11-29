@@ -6,7 +6,7 @@
    utility: none
    digest: Compatibility coverage and integer tests exclude distributions on a checked core. -/
 
-import D5.S3.Quantum.Schatten.NikiforovS6.Encoding
+import D5.S3.Quantum.Schatten.NikiforovS6.OrbitCoverage
 import D5.S3.Quantum.Schatten.NikiforovS6.ExtensionCoverage
 import D5.S3.Quantum.Schatten.NikiforovS6.Separator
 
@@ -58,12 +58,50 @@ def positiveTypes (D : InverseData) (s : Finset (Fin 32)) : Finset (Fin 32) :=
 def negativeTypes (D : InverseData) (s : Finset (Fin 32)) : Finset (Fin 32) :=
   s.filter (fun i => D.positive i = false)
 
+def ExtensionData.isMaximal (D : InverseData) (mandatory pending : List (Fin 32))
+    (E : ExtensionData) : Bool :=
+  decide E.types.Nodup &&
+    mandatory.all E.types.contains &&
+    E.types.all (mandatory ++ pending).contains &&
+    E.types.all (fun t => E.types.all (D.compatible t)) &&
+    pending.all (fun t => E.types.contains t || E.types.any (fun u => !(D.compatible t u)))
+
+/-- An extension passing the graph check is compatible and maximal among all
+compatible lists containing the mandatory core types. -/
+theorem maximal_extension_sound (D : InverseData) (mandatory : List (Fin 32))
+    (E : ExtensionData) (h : E.isMaximal D mandatory (available D mandatory) = true) :
+    E.types.Nodup ∧ mandatory ⊆ E.types ∧
+    (∀ t ∈ E.types, ∀ u ∈ E.types, D.compatible t u = true) ∧
+    (∀ actual : List (Fin 32), E.types ⊆ actual →
+      (∀ t ∈ actual, ∀ u ∈ actual, D.compatible t u = true) → actual ⊆ E.types) := by
+  have h₁ := Bool.and_eq_true_iff.mp h
+  have h₂ := Bool.and_eq_true_iff.mp h₁.1
+  have h₃ := Bool.and_eq_true_iff.mp h₂.1
+  have h₄ := Bool.and_eq_true_iff.mp h₃.1
+  have hmand : mandatory ⊆ E.types :=
+    fun _ ht => List.contains_iff_mem.mp (List.all_eq_true.mp h₄.2 _ ht)
+  refine ⟨of_decide_eq_true h₄.1, hmand, ?_, ?_⟩
+  · intro t ht u hu
+    exact List.all_eq_true.mp (List.all_eq_true.mp h₂.2 t ht) u hu
+  · intro actual he ha t ht
+    by_cases hm : t ∈ mandatory
+    · exact hmand hm
+    · have ht' : t ∈ available D mandatory := by
+        simp [available, hm, ha t ht t ht, List.all_eq_true]
+        exact fun u hu => ha t ht u (he (hmand hu))
+      rcases Bool.or_eq_true_iff.mp (List.all_eq_true.mp h₁.2 t ht') with ht | hh
+      · exact List.contains_iff_mem.mp ht
+      · obtain ⟨u, hu, hh⟩ := List.any_eq_true.mp hh
+        simp [ha t ht u (he hu)] at hh
+
 def ExtensionData.check (B : Matrix (Fin 6) (Fin 6) ℤ) (D : InverseData)
     (E : ExtensionData) : Bool :=
   let p := positiveTypes D E.types.toFinset
   let q := negativeTypes D E.types.toFinset
-  decide (p.card < 3) || decide (q.card < 3) ||
-    Separator.rejects B typeVector p q E.tests E.positiveThreshold E.negativeThreshold
+  if E.tests.isEmpty then decide (p.card < 3) || decide (q.card < 3)
+  else
+    decide (3 ≤ p.card ∧ 3 ≤ q.card) &&
+      Separator.rejects B typeVector p q E.tests E.positiveThreshold E.negativeThreshold
 
 /-- Check the inverse witness, the extension coverage and the rejection of each extension. -/
 def checkCore (code : ℕ) (D : InverseData) (es : List ExtensionData) : Bool :=
@@ -72,7 +110,8 @@ def checkCore (code : ℕ) (D : InverseData) (es : List ExtensionData) : Bool :=
   let pending := available D mandatory
   D.check B &&
     coversExtensions D.compatible (es.map ExtensionData.types) 32 mandatory pending &&
-    es.all (ExtensionData.check B D)
+    (decide (es.map (fun e => codeMask (e.types.map Fin.val))).Nodup &&
+      es.all (fun e => e.isMaximal D mandatory pending && e.check B D))
 
 /-- All real constraints needed by the finite checker for a given integral core
 and a collection of normalized row types. -/
@@ -140,7 +179,7 @@ theorem check_core_sound (code : ℕ) (D : InverseData) (es : List ExtensionData
         fun u hu => M.compatible t u hwt (M.mandatory u hu)⟩
   have hh := Bool.and_eq_true_iff.mp h
   have hcov := (Bool.and_eq_true_iff.mp hh.1).2
-  have hall := hh.2
+  have hall := (Bool.and_eq_true_iff.mp hh.2).2
   obtain ⟨_, he, hext⟩ := covers_extensions_sound D.compatible (es.map ExtensionData.types) 32
     mandatory (available D mandatory) actual (available_length D mandatory) hcov
     (fun _ ht => (hm _).mpr (M.mandatory _ ht)) hsub
@@ -170,10 +209,13 @@ theorem check_core_sound (code : ℕ) (D : InverseData) (es : List ExtensionData
       M.negativeMass
   have hpc := Separator.three_le_card_of_capped_mass _ M.weight (fun t _ => (M.bounds t).2) hp
   have hqc := Separator.three_le_card_of_capped_mass _ M.weight (fun t _ => (M.bounds t).2) hq
-  have hE : e.check B D = true := List.all_eq_true.mp hall e hemem
+  have hE : e.check B D = true := (Bool.and_eq_true_iff.mp (List.all_eq_true.mp hall e hemem)).2
   have hreject : Separator.rejects B typeVector (positiveTypes D S) (negativeTypes D S)
       e.tests e.positiveThreshold e.negativeThreshold = true := by
-    simpa [ExtensionData.check, B, S, Nat.not_lt.mpr hpc, Nat.not_lt.mpr hqc] using hE
+    by_cases hempty : e.tests.isEmpty = true
+    · simp [ExtensionData.check, S, hempty, Nat.not_lt.mpr hpc, Nat.not_lt.mpr hqc] at hE
+    · simp only [ExtensionData.check, if_neg hempty] at hE
+      exact (Bool.and_eq_true_iff.mp hE).2
   apply Separator.rejects_sound _ _ _ _ _ _ _ hreject M.weight M.bounds hp hq
   intro x σ
   rw [positiveTypes, negativeTypes, hsum true, hsum false]

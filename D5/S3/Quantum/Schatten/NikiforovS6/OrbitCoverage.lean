@@ -7,6 +7,8 @@
    digest: Bit coverage verifies relabeling of every normalized core to a listed representative. -/
 
 import D5.S3.Quantum.Schatten.NikiforovS6.Encoding
+import Mathlib.Data.List.Permutation
+import Mathlib.Data.List.FinRange
 
 /-! Exact coverage of all normalized core codes by permutations fixing the first index. -/
 
@@ -14,17 +16,33 @@ namespace D5.S3.Quantum.Schatten.NikiforovS6
 
 open Matrix
 
-private def insertEverywhere {α : Type*} (a : α) : List α → List (List α)
-  | [] => [[a]]
-  | b :: rest => (a :: b :: rest) :: (insertEverywhere a rest).map (List.cons b)
-
-private def permutations {α : Type*} : List α → List (List α)
-  | [] => [[]]
-  | a :: rest => (permutations rest).flatMap (insertEverywhere a)
-
 def corePermutations : List (Fin 6 → Fin 6) :=
-  (permutations (List.finRange 5)).map (fun l =>
+  (List.finRange 5).permutations'.map (fun l =>
     Fin.cases 0 (fun i => (l[i.val]?.getD 0).succ))
+
+/-- The computed permutations include every permutation that fixes the first
+index. -/
+theorem core_permutations_complete (p : Equiv.Perm (Fin 6)) (hp : p 0 = 0) :
+    (p : Fin 6 → Fin 6) ∈ corePermutations := by
+  let q (i : Fin 5) := Fin.predAbove 0 (p i.succ)
+  have hq (i : Fin 5) : (q i).succ = p i.succ := by
+    apply Fin.succ_predAbove_zero
+    intro hi
+    exact Fin.succ_ne_zero i (p.injective (hi.trans hp.symm))
+  have hqi : Function.Injective q := by
+    intro i j h
+    exact Fin.succ_injective _ (p.injective (by rw [← hq i, ← hq j, h]))
+  let e : Equiv.Perm (Fin 5) := Equiv.ofBijective q ⟨hqi, Finite.surjective_of_injective hqi⟩
+  have hm : List.ofFn q ∈ (List.finRange 5).permutations' := by
+    rw [List.mem_permutations', List.ofFn_eq_map]
+    exact e.map_finRange_perm
+  apply List.mem_map.mpr
+  refine ⟨List.ofFn q, hm, ?_⟩
+  funext i
+  refine Fin.cases hp.symm (fun j => ?_) i
+  change (((List.ofFn q)[j.val]?).getD 0).succ = p j.succ
+  rw [List.getElem?_ofFn, dif_pos j.isLt]
+  exact hq j
 
 private theorem core_permutations_valid :
     corePermutations.all (fun p => decide (p 0 = 0 ∧ Function.Injective p)) = true := by
@@ -67,6 +85,9 @@ theorem test_bit_code_mask (codes : List ℕ) (c : ℕ) :
 
 def orbitCodes (representatives : List ℕ) : List ℕ :=
   representatives.flatMap (fun c => corePermutations.map (relabelCode c))
+
+def isCanonicalCore (code : ℕ) : Bool :=
+  (orbitCodes [code]).all (fun c => decide (code ≤ c))
 
 /-- A code in the computed orbit mask is the relabeling of a listed core. -/
 theorem orbit_mask_sound (representatives : List ℕ) (c : ℕ)
