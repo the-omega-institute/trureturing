@@ -10,7 +10,6 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.MeasureTheory.Group.LIntegral
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
-import OmegaBuild.Commands
 
 /-!
 A support-volume lower bound for a radial nonlocal Dirichlet form.
@@ -21,8 +20,6 @@ The exterior-set exchange extends the power-kernel argument of Di Nezza,
 Palatucci and Valdinoci, Lemma 6.1 (https://arxiv.org/abs/1104.4345),
 to arbitrary antitone radial kernels.
 -/
-
-compile_only_with_mathlib
 
 open MeasureTheory Set
 open scoped NNReal ENNReal
