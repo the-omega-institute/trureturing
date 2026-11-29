@@ -19,7 +19,6 @@ public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
-public import OmegaBuild.Commands
 
 /-!
 # Two-point orbits and continuous real cocycles
@@ -30,7 +29,6 @@ The ambient topology is the product of the supremum-norm spaces C(X,R).
 
 @[expose] public section
 
-compile_only_with_mathlib
 
 namespace D5.S1.Dynamics.OrbitClosure.CountableCocycleRefutation
 
