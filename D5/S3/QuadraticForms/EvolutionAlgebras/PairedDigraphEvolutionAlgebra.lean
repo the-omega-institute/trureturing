@@ -193,7 +193,7 @@ private theorem monomial_coord (b : Module.Basis ι K A) (f : A ≃ₗ[K] A)
     simp [hij]
   · simp
 
-private theorem monomial_structure_eq (hm : 0 < m) (b : Module.Basis ι K A) (c : ι → A)
+theorem monomial_structure_eq (hm : 0 < m) (b : Module.Basis ι K A) (c : ι → A)
     (f : Aut (diagonal b c m)) (p : Equiv.Perm ι) (a : ι → K)
     (h : ∀ i, f.val (b i) = a i • b (p i)) (i j : ι) :
     a j * b.equivFun (c i) j = a i ^ m * b.equivFun (c (p i)) (p j) := by

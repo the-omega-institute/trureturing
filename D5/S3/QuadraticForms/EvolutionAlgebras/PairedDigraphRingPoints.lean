@@ -38,17 +38,17 @@ variable {A : Type*} [AddCommGroup A] [Module K A]
 variable {m : ℕ}
 
 /-- The multilinear product specified by its constant basis products. -/
-private def diagonal (b : Module.Basis ι K A) (c : ι → A) (m : ℕ) :
+def diagonal (b : Module.Basis ι K A) (c : ι → A) (m : ℕ) :
     MultilinearMap K (fun _ : Fin m => A) A :=
   ∑ i, (MultilinearMap.mkPiRing K (Fin m) (c i)).compLinearMap
     (fun _ => b.coord i)
 
-private theorem diagonal_apply (b : Module.Basis ι K A) (c : ι → A) (x : Fin m → A) :
+theorem diagonal_apply (b : Module.Basis ι K A) (c : ι → A) (x : Fin m → A) :
     diagonal b c m x = ∑ i, (∏ k, b.equivFun (x k) i) • c i := by
   simp [diagonal, Module.Basis.equivFun_apply,
     Module.Basis.coord_apply]
 
-private theorem diagonal_basis (hm : 0 < m) (b : Module.Basis ι K A) (c : ι → A)
+theorem diagonal_basis (hm : 0 < m) (b : Module.Basis ι K A) (c : ι → A)
     (i : ι) :
     diagonal b c m (fun _ => b i) = c i := by
   classical
@@ -59,7 +59,7 @@ private theorem diagonal_basis (hm : 0 < m) (b : Module.Basis ι K A) (c : ι �
     simp [b.equivFun_self, Ne.symm hj]
   · simp
 
-private theorem diagonal_mixed (b : Module.Basis ι K A) (c : ι → A)
+theorem diagonal_mixed (b : Module.Basis ι K A) (c : ι → A)
     (t : Fin m → ι) (ht : ∃ k l, t k ≠ t l) :
     diagonal b c m (b ∘ t) = 0 := by
   classical
@@ -76,7 +76,7 @@ private theorem diagonal_mixed (b : Module.Basis ι K A) (c : ι → A)
   simp [b.equivFun_self, hj]
 
 /-- The full group of linear equivalences preserving the actual multilinear map. -/
-private def Aut (μ : MultilinearMap K (fun _ : Fin m => A) A) :
+def Aut (μ : MultilinearMap K (fun _ : Fin m => A) A) :
     Subgroup (A ≃ₗ[K] A) where
   carrier := { f | ∀ x, f (μ x) = μ (f ∘ x) }
   one_mem' := by intro x; rfl
