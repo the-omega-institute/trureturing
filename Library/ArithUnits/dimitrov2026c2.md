@@ -16,7 +16,8 @@ triage: anchor
 
 ## Verified locator
 
-https://arxiv.org/abs/2606.12484v1, Conjecture 2.
+[arXiv abstract](https://arxiv.org/abs/2606.12484v1).
+[Part III, §2, Conjecture 2](https://arxiv.org/html/2606.12484v1#Thmconjecture2).
 
 Let $x=\varphi(n)+\psi(n)$, $y=\varphi(n)+\sigma(n)$,
 $z=\psi(n)+\sigma(n)$. The full claim is

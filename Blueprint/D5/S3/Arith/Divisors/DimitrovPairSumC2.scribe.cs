@@ -9,6 +9,8 @@ internal sealed class DimitrovPairSumC2Document : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Arith/Divisors/DimitrovPairSumC2.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/ArithUnits/dimitrov2026c2");
+    private static readonly LibraryNoteRef ReciprocalBoundSource =
+        LibraryNoteRef.Create("D5/L/ArithUnits/mazur2026reciprocal");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The powered pair-sum reciprocal-product bound for all n ≥ 2 and k ≥ 1.",
@@ -29,7 +31,7 @@ internal sealed class DimitrovPairSumC2Document : IScribeDocumentDefinition
                 + "and permutation. Exact field normalization of 5+2(q^k+1/q^k) gives the displayed bound. "
                 + "The ordered supplier specializes the earlier Apache-2.0 Lean source port by Michael Mazur, "
                 + "whose original declarations and attribution are documented in the Library note.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source, ReciprocalBoundSource),
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("dimitrov-2606-12484-conjecture-2"),
                     ResolutionKind.Proved))

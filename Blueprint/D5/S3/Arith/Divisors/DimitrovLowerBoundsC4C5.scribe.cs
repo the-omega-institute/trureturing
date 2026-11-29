@@ -22,7 +22,7 @@ internal sealed class DimitrovLowerBoundsC4C5Document : IScribeDocumentDefinitio
                 + "A=X, B=Y, C=Z, r=R. Its proof uses the modified Apache-2.0 port of that theorem "
                 + "and its normalized_three_variable_inequality and add_inv_mono_on_one suppliers "
                 + "by Michael Mazur, with the upstream Codex contribution disclosed in the source note.",
-                DescribeRole.Theorem, AssessedProvenance.FromLiterature(ReciprocalBoundSource)),
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(ReciprocalBoundSource)),
             Node("psi_ge", "Dedekind psi exceeds n", PsiLowerBody(),
                 "For every n ≥ 2, the prime-factor product gives n+1 ≤ psi(n).",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),

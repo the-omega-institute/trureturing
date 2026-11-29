@@ -16,8 +16,7 @@ triage: anchor
 
 ## Verified locator
 
-https://github.com/pro20541/dimitrov-conjectures-lean/blob/95809b59deefd8dfad81e398250aedd7e1aea3b3/FrontierMathLean/ThreeTermInequality.lean,
-declaration `FrontierMathLean.three_term_ratio_inequality`.
+[`FrontierMathLean.three_term_ratio_inequality`](https://github.com/pro20541/dimitrov-conjectures-lean/blob/95809b59deefd8dfad81e398250aedd7e1aea3b3/FrontierMathLean/ThreeTermInequality.lean).
 
 The source is attributed to Michael Mazur, with substantive OpenAI Codex
 generation under his direction. The repository's pinned source-port
