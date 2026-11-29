@@ -22,8 +22,8 @@ namespace D5.S3.VertexAlgebra.StateField.C48CasimirVacuumProjection
 open LatticeActualVertexAlgebra (StateFieldVertexAlgebra)
 open GradeThreeTraceReduction (Grading)
 open C48LowerPairTrace (LowerGrades)
-open C48PrimaryGradeThree (VirasoroRelations primary mem_primary_iff)
-open C48CasimirTrace (casimir casimir_mem_grade)
+open C48PrimaryGradeThree (VirasoroRelations primary)
+open C48CasimirTrace (casimir casimir_mem_grade primary_highest)
 open C48VacuumWard (descendantLevel positiveWord wardFactor vacuumGram vacuumWord)
 open BorcherdsPermutations (modesOfStateField)
 open StateFieldResidueReconstruction (integerBinomial epsilon)
@@ -100,13 +100,6 @@ private theorem translation_mode_of_conformal {ω : V} (translate : F.translatio
     simp [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hi)]
   · intro i hi
     simp [integerBinomial, Ring.choose_zero_pos ℤ (Nat.pos_of_ne_zero hi)]
-
-include vir grades gradeOne primaryRange in
-private theorem primary_highest (p : P) (r : ℤ) (hr : 0 < r) :
-    μ (r + 1) ω (iP p) = 0 := by
-  obtain ⟨x, hx, hval⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
-  rw [← hval]
-  exact (mem_primary_iff vir grades gradeOne x).mp hx r hr
 
 variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
 

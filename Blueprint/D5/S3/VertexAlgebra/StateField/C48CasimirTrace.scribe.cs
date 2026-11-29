@@ -30,6 +30,8 @@ internal sealed class C48CasimirTraceDocument : IScribeDocumentDefinition
             DescribeDeclaration("projectedZeroMode", "Weight-eight primary zero mode",
                 "At weight eight the primary compression uses ordinary mode 7.",
                 DescribeRole.Definition),
+            DescribeDeclaration("primary_highest", "Positive modes on embedded primaries",
+                "If the image of i is the embedded grade-three primary submodule, then Lᵣ annihilates i(p) for every p in P and every positive integer r."),
             DescribeDeclaration("casimir_pair_eq_signed_trace", "Signed Casimir pairing",
                 "Pairing the ordinary Casimir of weight h with a homogeneous state v of weight h gives −(−1)^h times the trace of the primary compression of v's zero mode. The primary adjoint contributes the initial minus sign. Pairing skew symmetry against a dual primary kills the positive translation powers and gives the parity factor. Pairing the remaining mode against that dual primary extracts a diagonal entry."),
             DescribeDeclaration("casimir_pair_eq_neg_trace", "Even-weight Casimir pairing",
