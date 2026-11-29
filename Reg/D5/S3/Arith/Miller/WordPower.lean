@@ -39,7 +39,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   let front : Program := List.replicate 7 .halt
   have hp : front.length = 7 := by simp [front]
-  have hs : Ready 3 1 1 2 seed := by decide
+  have hs : Ready 3 1 1 2 seed := by simp [Ready, seed]
   obtain ⟨f, hf, _, _, hval, _⟩ := h front [] hp 4 3 1 1 2 seed
     (by decide) (by decide) (by decide) (by decide) (by decide) hs
   obtain ⟨g, hg, _, _, hgood, _⟩ := block_runs front [] hp 4 3 1 1 2 seed
