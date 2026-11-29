@@ -8,6 +8,7 @@
 
 import D5.S3.VertexAlgebra.StateField.C48PrimaryGradeThree
 import D5.S3.VertexAlgebra.StateField.C48VacuumWordTrace
+import D5.S3.VertexAlgebra.StateField.C48MixedPrimaryTrace
 import D5.S3.VertexAlgebra.StateField.SkewSymmetry
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 
@@ -152,7 +153,7 @@ theorem casimirEight_pair_eq_neg_trace (b : Module.Basis ι ℂ P) (hs : s.Nonde
 #print axioms casimirEight_pair_eq_neg_trace
 
 open C48VacuumWard (descendant descendantLevel vacuumWord vacuumWord_mem_grade
-  zero_mode_vacuum_coordinate)
+  zero_mode_vacuum_coordinate central)
 
 private theorem trace_eq_primary_of_vacuum_diagonal_zero [FiniteDimensional ℂ P]
     (split : (P × ℂ) ≃ₗ[ℂ] G.grade 3) {h : ℤ} {v : V} (hv : v ∈ G.grade h)
@@ -177,6 +178,24 @@ private theorem trace_eq_primary_of_vacuum_diagonal_zero [FiniteDimensional ℂ 
   exact (LinearMap.trace_conj' (G.modeBlock hv 3 3) split.symm).symm.trans traceSplit
 
 include vir grades gradeOne hi primaryRange in
+private theorem trace_eq_primary_of_highest [FiniteDimensional ℂ P]
+    (translate : F.translation = μ 0 ω) {h : ℤ} {v : V} (hv : v ∈ G.grade h) (hh : 4 ≤ h)
+    (highest : ∀ r > (0 : ℤ), μ (r + 1) ω v = 0) :
+    LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) =
+      LinearMap.trace ℂ P (projectedZeroModeAt e hv) := by
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have vacuumZero := zero_mode_vacuum_coordinate iP e
+    (splitOfRange vir grades iP hi primaryRange).property
+    (fun p => primary_highest vir grades gradeOne iP primaryRange p 3 (by decide))
+    homega hv hh gradeOne grades.vacuum_span translate vir (form F.vacuum) grades.vacuum_norm
+  have first : μ (h - 2) ω v = 0 := by
+    simpa only [show h - 3 + 1 = h - 2 by omega] using highest (h - 3) (by omega)
+  have second : μ (h - 1) ω v = 0 := by
+    simpa only [show h - 2 + 1 = h - 1 by omega] using highest (h - 2) (by omega)
+  simp only [first, second, map_zero, mul_zero, zero_div, add_zero] at vacuumZero
+  exact trace_eq_primary_of_vacuum_diagonal_zero e hv vacuumZero
+
+include vir grades gradeOne hi primaryRange in
 /-- On a weight-twelve primary, the Casimir pairing is minus the ordinary
 grade-three trace, the coefficient at `q` in the c=48 one-point series. -/
 theorem casimirTwelve_pair_eq_neg_trace (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
@@ -188,20 +207,87 @@ theorem casimirTwelve_pair_eq_neg_trace (b : Module.Basis ι ℂ P) (hs : s.Nond
     {v : V} (hv : v ∈ G.grade 12) (highest : ∀ r > (0 : ℤ), μ (r + 1) ω v = 0) :
     form (casimir F 12 iP b hs) v = -LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) := by
   let _ := b.finiteDimensional_of_finite
-  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
-  have vacuumZero := zero_mode_vacuum_coordinate iP e
-    (splitOfRange vir grades iP hi primaryRange).property
-    (fun p => primary_highest vir grades gradeOne iP primaryRange p 3 (by decide))
-    homega hv (by decide) gradeOne grades.vacuum_span translate vir
-    (form F.vacuum) grades.vacuum_norm
-  have h₉ : μ 10 ω v = 0 := highest 9 (by decide)
-  have h₁₀ : μ 11 ω v = 0 := highest 10 (by decide)
-  norm_num [h₉, h₁₀] at vacuumZero
-  rw [trace_eq_primary_of_vacuum_diagonal_zero e hv vacuumZero]
+  rw [trace_eq_primary_of_highest vir grades gradeOne iP hi primaryRange translate hv
+    (by decide) highest]
   exact casimir_pair_eq_neg_trace vir grades gradeOne iP hi primaryRange ⟨6, by decide⟩
     b hs pairing translate virAdj adjP hv
 
 #print axioms casimirTwelve_pair_eq_neg_trace
+
+/-- Transport the compression on `L₋₁ P₃` to `P₃`. The upward map is `L₋₁`
+and the readout is the primary part of `L₁` divided by the Gram scalar six. -/
+def projectedLevelOneZeroMode (split : (P × ℂ) ≃ₗ[ℂ] G.grade 3) (homega : ω ∈ G.grade 2)
+    {h : ℤ} {v : V} (hv : v ∈ G.grade h) : Module.End ℂ P :=
+  (6 : ℂ)⁻¹ •
+    (LinearMap.fst ℂ P ℂ ∘ₗ split.symm.toLinearMap ∘ₗ G.modeBlock homega 4 3 ∘ₗ
+      G.modeBlock hv 4 4 ∘ₗ G.modeBlock homega 3 4 ∘ₗ
+      split.toLinearMap ∘ₗ LinearMap.inl ℂ P ℂ)
+
+include gradeOne in
+/-- Borcherds gives the level-one descendant compression. The translation term
+comes from grade two and hence lies on the vacuum line of grade three. -/
+theorem projectedLevelOneZeroMode_eq (translate : F.translation = μ 0 ω)
+    (weightThree : ∀ p : P, μ 1 ω (iP p) = (3 : ℂ) • iP p)
+    {h : ℤ} {v : V} (hv : v ∈ G.grade h) (weightV : μ 1 ω v = (h : ℂ) • v)
+    (highest : ∀ r > (0 : ℤ), μ (r + 1) ω v = 0) :
+    projectedLevelOneZeroMode e (grades.conformal_span ▸ Submodule.mem_span_singleton_self ω) hv =
+      (1 + (h : ℂ) * ((h : ℂ) - 1) / 6) • projectedZeroModeAt e hv := by
+  let homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  let read : G.grade 3 →ₗ[ℂ] P := LinearMap.fst ℂ P ℂ ∘ₗ (e).symm.toLinearMap
+  have coords := (splitOfRange vir grades iP hi primaryRange).property
+  have translateOmega : μ 0 ω ω = μ (-2) ω F.vacuum := by
+    have create : μ (-1) ω F.vacuum = ω := F.creation ω
+    have zeroVac : μ 0 ω F.vacuum = 0 := F.creativity ω 0 (by decide)
+    simpa [central, create, zeroVac] using vir (-1) (-2) F.vacuum
+  apply LinearMap.ext
+  intro p
+  let x := e (p, 0)
+  have coeX : (x : V) = iP p := by simp [x, coords]
+  have highestX : μ 2 ω (iP p) = 0 :=
+    primary_highest vir grades gradeOne iP primaryRange p 1 (by decide)
+  have memTwo : μ h v (iP p) ∈ G.grade 2 := by
+    have memThree : iP p ∈ G.grade 3 := coeX ▸ x.property
+    simpa only [show h + 3 - h - 1 = 2 by omega] using G.mode_mem hv memThree h
+  rw [grades.conformal_span] at memTwo
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp memTwo
+  let output := G.modeBlock homega 4 3 (G.modeBlock hv 4 4 (G.modeBlock homega 3 4 x))
+  let base := G.modeBlock hv 3 3 x
+  have move := C48MixedPrimaryTrace.levelOne_zeroMode_commute vir translate weightV highest
+    (show μ 1 ω (iP p) = ((3 : ℤ) : ℂ) • iP p from weightThree p) highestX
+  have splitOutput : output =
+      (6 + (h : ℂ) * ((h : ℂ) - 1)) • base + e (0, ((h : ℂ) - 1) * c) := by
+    apply Subtype.ext
+    change μ 2 ω (μ (h + 4 - 4 - 1) v (μ 0 ω x)) =
+      (6 + (h : ℂ) * ((h : ℂ) - 1)) • μ (h + 3 - 3 - 1) v x +
+        (e (0, ((h : ℂ) - 1) * c) : V)
+    rw [add_sub_cancel_right, add_sub_cancel_right, coeX, move, ← hc, map_smul,
+      translateOmega, smul_smul, coords]
+    norm_num
+  change (6 : ℂ)⁻¹ • read output = (1 + (h : ℂ) * ((h : ℂ) - 1) / 6) • read base
+  have readVac : read (e (0, ((h : ℂ) - 1) * c)) = 0 := by simp [read]
+  rw [splitOutput, map_add, map_smul, readVac, add_zero]
+  module
+
+include gradeOne in
+/-- At weight twelve the trace of the compressed descendant zero mode is
+twenty-three times the full grade-three one-point trace. -/
+theorem projectedLevelOneZeroMode_trace_twelve [FiniteDimensional ℂ P]
+    (translate : F.translation = μ 0 ω)
+    (weightThree : ∀ p : P, μ 1 ω (iP p) = (3 : ℂ) • iP p)
+    {v : V} (hv : v ∈ G.grade 12) (weightV : μ 1 ω v = (12 : ℂ) • v)
+    (highest : ∀ r > (0 : ℤ), μ (r + 1) ω v = 0) :
+    LinearMap.trace ℂ P
+      (projectedLevelOneZeroMode e
+        (grades.conformal_span ▸ Submodule.mem_span_singleton_self ω) hv) =
+      23 * LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) := by
+  rw [projectedLevelOneZeroMode_eq vir grades gradeOne iP hi primaryRange translate
+    weightThree hv (by exact weightV) highest, map_smul,
+    trace_eq_primary_of_highest vir grades gradeOne iP hi primaryRange translate hv
+      (by decide) highest]
+  norm_num [smul_eq_mul]
+
+#print axioms projectedLevelOneZeroMode_eq
+#print axioms projectedLevelOneZeroMode_trace_twelve
 
 include vir grades gradeOne hi primaryRange in
 /-- Höhn's trace-design vanishing on the orthogonal complement of the vacuum
