@@ -147,13 +147,16 @@ internal sealed class DefinitionsDocument : IScribeDocumentDefinition
 
     private static Formula Adjacency()
     {
-        var leftClique = And(Or(LeftX, Equal(PX, D(0))), Or(LeftY, Equal(PY, D(0))),
+        var leftClique = And(Parenthesized(Or(LeftX, Equal(PX, D(0)))),
+            Parenthesized(Or(LeftY, Equal(PY, D(0)))),
             Negate(RightX), Negate(RightY));
-        var rightClique = And(Or(RightX, Equal(PX, L)), Or(RightY, Equal(PY, L)),
+        var rightClique = And(Parenthesized(Or(RightX, Equal(PX, L))),
+            Parenthesized(Or(RightY, Equal(PY, L))),
             Negate(LeftX), Negate(LeftY));
         var bridge = And(Negate(LeftX), Negate(LeftY), Negate(RightX), Negate(RightY),
-            Or(Equal(Seq(PX, Plus, D(1)), PY), Equal(Seq(PY, Plus, D(1)), PX)));
-        return EquivTo(Call("Adj", Graph, x, y), And(Unequal(x, y), Or(Or(leftClique, rightClique), bridge)));
+            Parenthesized(Or(Equal(Seq(PX, Plus, D(1)), PY), Equal(Seq(PY, Plus, D(1)), PX))));
+        var cases = Or(Or(leftClique, rightClique), bridge);
+        return EquivTo(Call("Adj", Graph, x, y), And(Unequal(x, y), Parenthesized(cases)));
     }
 
     private static Formula Ddd() =>

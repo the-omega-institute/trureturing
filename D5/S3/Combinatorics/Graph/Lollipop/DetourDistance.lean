@@ -420,7 +420,7 @@ private def tailPart (d n : ℕ) (T : Finset ℕ) : Finset (Vertex d n) :=
 private def mixedSet {d n : ℕ} (q : Vertex d n) (T : Finset ℕ) : Finset (Vertex d n) :=
   insert q (tailPart d n T)
 
-private def Feasible (d n : ℕ) (T : Finset ℕ) : Prop :=
+def Feasible (d n : ℕ) (T : Finset ℕ) : Prop :=
   (∀ i ∈ T, 1 ≤ i ∧ i ≤ n) ∧
     (∀ i ∈ T, ∀ j ∈ T, ∀ k : ℕ, 2 * k = i + j → k ∈ T) ∧
     (∀ i ∈ T, ∀ k : ℕ, i = d + 2 * k → k ∈ T)
@@ -673,7 +673,7 @@ private theorem consecutive_gaps_eq {d n : ℕ} {T : Finset ℕ} (hT : Feasible 
   · omega
   · exact (hgap₂ v hv hgt (by omega)).elim
 
-private theorem feasible_progression {d n : ℕ} {T : Finset ℕ}
+theorem feasible_progression {d n : ℕ} {T : Finset ℕ}
     (hT : Feasible d n T) (hsize : 2 ≤ T.card) :
     ∃ a c : ℕ, c % 2 = 1 ∧
       ∀ j : ℕ, j ∈ T ↔ ∃ r < T.card, j = a + r * c := by

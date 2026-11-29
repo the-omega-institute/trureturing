@@ -15,7 +15,7 @@
 module
 
 public import D5.S3.Combinatorics.Graph.Barbell.Definitions
-import Mathlib.Data.Finset.Sort
+import D5.S3.Combinatorics.Graph.Lollipop.DetourDistance
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Finset.Sum
 import Mathlib.Order.Interval.Finset.Fin
@@ -436,78 +436,6 @@ private theorem detourDistance_eq_formula {d L : ℕ} (hL : 1 ≤ L) (x y : Vert
 private def MidpointClosed (T : Finset ℕ) : Prop :=
   ∀ a ∈ T, ∀ b ∈ T, ∀ k : ℕ, 2 * k = a + b → k ∈ T
 
--- Adapted from the arithmetic argument in D5.S3.Combinatorics.Graph.Lollipop.DetourDistance.
-private theorem consecutive_sum_odd {T : Finset ℕ} (hT : MidpointClosed T)
-    {a b : ℕ} (ha : a ∈ T) (hb : b ∈ T) (hab : a < b)
-    (hgap : ∀ c ∈ T, a < c → c < b → False) : (a + b) % 2 = 1 := by
-  by_contra h
-  have heq : 2 * ((a + b) / 2) = a + b := by omega
-  exact hgap _ (hT a ha b hb _ heq) (by omega) (by omega)
-
-private theorem consecutive_gaps_eq {T : Finset ℕ} (hT : MidpointClosed T)
-    {a b c : ℕ} (ha : a ∈ T) (hb : b ∈ T) (hc : c ∈ T) (hab : a < b) (hbc : b < c)
-    (hgap₁ : ∀ v ∈ T, a < v → v < b → False)
-    (hgap₂ : ∀ v ∈ T, b < v → v < c → False) : b - a = c - b := by
-  have h₁ := consecutive_sum_odd hT ha hb hab hgap₁
-  have h₂ := consecutive_sum_odd hT hb hc hbc hgap₂
-  let v := (a + c) / 2
-  have hsum : 2 * v = a + c := by dsimp [v]; omega
-  have hv : v ∈ T := hT a ha c hc v hsum
-  rcases lt_trichotomy v b with hlt | heq | hgt
-  · exact (hgap₁ v hv (by omega) hlt).elim
-  · omega
-  · exact (hgap₂ v hv hgt (by omega)).elim
-
-private theorem midpoint_progression {T : Finset ℕ}
-    (hT : MidpointClosed T) (hsize : 2 ≤ T.card) :
-    ∃ a q : ℕ, q % 2 = 1 ∧
-      ∀ j : ℕ, j ∈ T ↔ ∃ r < T.card, j = a + r * q := by
-  let e := T.orderIsoOfFin rfl
-  let f (r : ℕ) (hr : r < T.card) : ℕ := (e ⟨r, hr⟩).val
-  have hfmem (r : ℕ) (hr : r < T.card) : f r hr ∈ T := (e ⟨r, hr⟩).property
-  have hlt {r s : ℕ} (hr : r < T.card) (hs : s < T.card) :
-      f r hr < f s hs ↔ r < s :=
-    e.lt_iff_lt
-  have hgap (r : ℕ) (hr : r + 1 < T.card) :
-      ∀ v ∈ T, f r (by omega) < v → v < f (r + 1) hr → False := by
-    intro v hv hav hvb
-    let k := e.symm ⟨v, hv⟩
-    have he : f k.val k.isLt = v := congrArg Subtype.val (e.apply_symm_apply ⟨v, hv⟩)
-    have h1 := (hlt (by omega : r < T.card) k.isLt).mp (he.symm ▸ hav)
-    have h2 := (hlt k.isLt hr).mp (he.symm ▸ hvb)
-    omega
-  let a := f 0 (by omega)
-  let q := f 1 (by omega) - a
-  have hab : a < f 1 (by omega) := (hlt (by omega) (by omega)).mpr (by decide)
-  have hodd : q % 2 = 1 := by
-    have h := consecutive_sum_odd hT (hfmem 0 (by omega))
-      (hfmem 1 (by omega)) hab (hgap 0 (by omega))
-    dsimp [q, a] at *
-    omega
-  have hstep (r : ℕ) (hr : r + 1 < T.card) :
-      f (r + 1) hr = f r (by omega) + q := by
-    induction r with
-    | zero => dsimp [q, a] at *; omega
-    | succ r ih =>
-      have hprev := ih (by omega)
-      have hg := consecutive_gaps_eq hT (hfmem r (by omega)) (hfmem (r + 1) (by omega))
-        (hfmem (r + 2) (by omega)) ((hlt (by omega) (by omega)).mpr (by omega))
-        ((hlt (by omega) (by omega)).mpr (by omega)) (hgap r (by omega)) (hgap (r + 1) hr)
-      have hl := (hlt (by omega : r + 1 < T.card) hr).mpr (by omega)
-      change f (r + 2) hr = f (r + 1) (by omega) + q
-      omega
-  have hformula (r : ℕ) (hr : r < T.card) : f r hr = a + r * q := by
-    induction r with
-    | zero => simp [a]
-    | succ r ih => rw [hstep r hr, ih (by omega), Nat.succ_mul, Nat.add_assoc]
-  refine ⟨a, q, hodd, fun j => ⟨?_, ?_⟩⟩
-  · intro hj
-    let k := e.symm ⟨j, hj⟩
-    have he : f k.val k.isLt = j := congrArg Subtype.val (e.apply_symm_apply ⟨j, hj⟩)
-    exact ⟨k.val, k.isLt, he.symm.trans (hformula _ _)⟩
-  · rintro ⟨r, hr, rfl⟩
-    exact hformula r hr ▸ hfmem r hr
-
 private theorem mem_bridgePointSets_of_midpoint {L : ℕ} {T : Finset ℕ}
     (hbound : ∀ t ∈ T, t ≤ L) (hmid : MidpointClosed T) : T ∈ bridgePointSets L := by
   rcases T.eq_empty_or_nonempty with rfl | hT
@@ -519,7 +447,36 @@ private theorem mem_bridgePointSets_of_midpoint {L : ℕ} {T : Finset ℕ}
     unfold bridgePointSets
     exact Finset.mem_insert_of_mem <| Finset.mem_union_left _ <|
       Finset.mem_image.mpr ⟨a, Finset.mem_range.mpr (by omega), rfl⟩
-  obtain ⟨a, q, hodd, hform⟩ := midpoint_progression hmid (by omega)
+  let shifted := T.image (· + 1)
+  have hmem (j : ℕ) : j + 1 ∈ shifted ↔ j ∈ T := by
+    change j + 1 ∈ T.image (· + 1) ↔ j ∈ T
+    simp only [Finset.mem_image, Nat.add_right_cancel_iff, exists_eq_right]
+  have hsize : shifted.card = T.card :=
+    Finset.card_image_of_injective T (fun _ _ h => Nat.add_right_cancel h)
+  have hshifted : Lollipop.Feasible (L + 2) (L + 1) shifted := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro j hj
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hj
+      exact ⟨by omega, Nat.add_le_add_right (hbound i hi) 1⟩
+    · intro i hi j hj k hk
+      obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hi
+      obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hj
+      have hmid' := hmid u hu v hv (k - 1) (by omega)
+      have heq : k - 1 + 1 = k := by omega
+      exact heq ▸ (hmem (k - 1)).mpr hmid'
+    · intro i hi k hk
+      obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hi
+      have := hbound j hj
+      omega
+  obtain ⟨start, q, hodd, hprogression⟩ :=
+    Lollipop.feasible_progression hshifted (by omega)
+  have hstart : 1 ≤ start := by
+    have hmemStart := (hprogression start).mpr ⟨0, by omega, by simp⟩
+    exact (hshifted.1 start hmemStart).1
+  let a := start - 1
+  have hform (j : ℕ) : j ∈ T ↔ ∃ r < T.card, j = a + r * q := by
+    rw [← hmem, hprogression, hsize]
+    constructor <;> rintro ⟨r, hr, heq⟩ <;> exact ⟨r, hr, by dsimp [a] at *; omega⟩
   let h := T.card - 1
   have hhpos : 0 < h := by dsimp [h]; omega
   have hhcard : h + 1 = T.card := by dsimp [h]; omega
