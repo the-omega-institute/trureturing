@@ -4,14 +4,16 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Evolution envelopes save at least one dimension from the triangular bound in dimension at least five. -/
+   digest: Evolution envelopes save at least one dimension from the triangular bound in dimension at least four. -/
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.DerivationAnnihilatorObstruction
 import Mathlib.Data.Sym.Card
 import Mathlib.LinearAlgebra.Basis.Bilinear
+import Mathlib.LinearAlgebra.Center
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.StdBasis
+import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 import OmegaBuild.Commands
 
@@ -23,11 +25,13 @@ open scoped BigOperators
 open D5.S3.QuadraticForms.EvolutionAlgebras.DerivationAnnihilatorObstruction
 
 /-!
-# Evolution envelopes in dimension at least five
+# Evolution envelopes in dimension at least four
 
 The coordinate construction follows Costoya, Fernández Ouaridi and Viruel, Theorem 3.5
 (https://arxiv.org/html/2609.32784v1#S3.Thmtheorem5). A kernel relation among cross products
-saves one coordinate and addresses Question 3.7 in dimensions at least five.
+saves one coordinate in dimensions at least five. In dimension four, a separate
+argument produces a zero product or opposite products on independent vectors, giving
+the same saving over every field. Together these address Question 3.7 for every n ≥ 4.
 -/
 
 namespace D5.S3.QuadraticForms.EvolutionAlgebras.EvolutionEnvelopeBound
@@ -308,7 +312,7 @@ private theorem independentInSplit
 
 /-- Every commutative bilinear algebra of dimension at least five embeds in an evolution
 algebra of dimension at most one less than the triangular bound, with all products in the image. -/
-theorem result [FiniteDimensional K A] (μ : A →ₗ[K] A →ₗ[K] A)
+private theorem evolutionEnvelope [FiniteDimensional K A] (μ : A →ₗ[K] A →ₗ[K] A)
     (comm : ∀ x y, μ x y = μ y x) {n : ℕ} (hdim : Module.finrank K A = n) (hn : 5 ≤ n) :
     ∃ (I : Type) (_ : Fintype I)
       (ν : (I → K) →ₗ[K] (I → K) →ₗ[K] (I → K)) (f : A →ₗ[K] (I → K)),
@@ -369,5 +373,328 @@ theorem result [FiniteDimensional K A] (μ : A →ₗ[K] A →ₗ[K] A)
     apply zeroCase (u 0 + c • u 1) w₀ hx hw₀
     rw [← hc] at relation
     simpa only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply] using relation
+
+private theorem envelopeOfIndependentZero [FiniteDimensional K A]
+    (μ : A →ₗ[K] A →ₗ[K] A) (comm : ∀ x y, μ x y = μ y x)
+    {x y : A} (hxy : LinearIndependent K ![x, y]) (hzero : μ x y = 0) :
+    HasEnvelope μ (Module.finrank K A * (Module.finrank K A + 1) / 2 - 1) := by
+  obtain ⟨b, index, hb⟩ := basisContaining hxy
+  apply envelopeOfZeroPair b μ comm (show index 0 ≠ index 1 from fun h => by
+    simpa using index.injective h)
+  rw [hb, hb]
+  exact hzero
+
+private theorem envelopeOfIndependentOpposite [FiniteDimensional K A]
+    (μ : A →ₗ[K] A →ₗ[K] A) (comm : ∀ x y, μ x y = μ y x)
+    {u v x y : A} (h : LinearIndependent K (Sum.elim ![u, v] ![x, y]))
+    (hop : μ u x + μ v y = 0) :
+    HasEnvelope μ (Module.finrank K A * (Module.finrank K A + 1) / 2 - 1) := by
+  obtain ⟨b, index, hb⟩ := basisContaining h
+  apply envelopeOfOppositePairs b μ comm index
+  rw [hb, hb, hb, hb]
+  exact hop
+
+private theorem kernel_le_line (μ : A →ₗ[K] A →ₗ[K] A)
+    (hproduct : ∀ x y, LinearIndependent K ![x, y] → μ x y ≠ 0)
+    {u : A} (hu : u ≠ 0) :
+    LinearMap.ker (μ u) ≤ Submodule.span K {u} := by
+  intro x hx
+  have hdep : ¬ LinearIndependent K ![u, x] := fun h => hproduct u x h hx
+  rw [LinearIndependent.pair_iff' hu, not_forall] at hdep
+  exact Submodule.mem_span_singleton.mpr (by simpa only [not_ne_iff] using hdep)
+
+private theorem multiplication_rank [FiniteDimensional K A]
+    (μ : A →ₗ[K] A →ₗ[K] A) (hdim : Module.finrank K A = 4)
+    (hproduct : ∀ x y, LinearIndependent K ![x, y] → μ x y ≠ 0)
+    {u : A} (hu : u ≠ 0) :
+    3 ≤ Module.finrank K (LinearMap.range (μ u)) := by
+  have hker := Submodule.finrank_mono (kernel_le_line μ hproduct hu)
+  rw [finrank_span_singleton hu] at hker
+  have hrank := (μ u).finrank_range_add_finrank_ker
+  omega
+
+/-- Two independent quotient directions force the map to preserve the subspace
+whenever every vector and its image are dependent modulo that subspace. -/
+private theorem preserves_of_quotient_pairs_dependent (U : Submodule K A)
+    (T : A →ₗ[K] A) {p r : A ⧸ U} (hpr : LinearIndependent K ![p, r])
+    (hdep : ∀ x, ¬ LinearIndependent K ![U.mkQ x, U.mkQ (T x)]) :
+    U ≤ U.comap T := by
+  have difference_in_line (w : A) (hw : w ∈ U) (z : A ⧸ U) (hz : z ≠ 0) :
+      U.mkQ (T w) ∈ Submodule.span K {z} := by
+    obtain ⟨x, hx⟩ := U.mkQ_surjective z
+    have hwq : U.mkQ w = 0 := by
+      rw [← LinearMap.mem_ker, U.ker_mkQ]
+      exact hw
+    have hxw : U.mkQ (x + w) = z := by simp only [map_add, hx, hwq, add_zero]
+    have image_in_line (y : A) (hy : U.mkQ y = z) :
+        U.mkQ (T y) ∈ Submodule.span K {z} := by
+      have h := hdep y
+      rw [hy, LinearIndependent.pair_iff' hz, not_forall] at h
+      exact Submodule.mem_span_singleton.mpr (by simpa only [not_ne_iff] using h)
+    have h := (Submodule.span K {z}).sub_mem (image_in_line (x + w) hxw) (image_in_line x hx)
+    simpa only [map_add, add_sub_cancel_left] using h
+  intro w hw
+  have hp : p ≠ 0 := hpr.ne_zero (0 : Fin 2)
+  have hr : r ≠ 0 := hpr.ne_zero (1 : Fin 2)
+  obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (difference_in_line w hw p hp)
+  obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.mp (difference_in_line w hw r hr)
+  have hab : a • p + (-b) • r = 0 := by rw [neg_smul, ha, hb, add_neg_cancel]
+  have ha0 := (LinearIndependent.pair_iff.mp hpr a (-b) hab).1
+  change T w ∈ U
+  rw [← U.ker_mkQ, LinearMap.mem_ker, ← ha, ha0, zero_smul]
+
+private theorem opposite_of_injective_multiplication [FiniteDimensional K A]
+    (μ : A →ₗ[K] A →ₗ[K] A)
+    (hdim : Module.finrank K A = 4)
+    (hproduct : ∀ x y, LinearIndependent K ![x, y] → μ x y ≠ 0)
+    {v : A} (hinj : Function.Injective (μ v)) :
+    ∃ u v x y : A, LinearIndependent K (Sum.elim ![u, v] ![x, y]) ∧
+      μ u x + μ v y = 0 := by
+  have hv : v ≠ 0 := by
+    intro hv
+    let b := Module.finBasisOfFinrankEq K A hdim
+    exact b.ne_zero 0 (hinj (show μ v (b 0) = μ v 0 by simp [hv]))
+  have hone : 1 < Module.finrank K A := by omega
+  obtain ⟨u, hvu⟩ := exists_linearIndependent_pair_of_one_lt_finrank hone hv
+  have huv := LinearIndependent.pair_symm_iff.mp hvu
+  let U := Submodule.span K (Set.range (![u, v] : Fin 2 → A))
+  have hU : Module.finrank K U = 2 := by
+    simpa [U] using finrank_span_eq_card huv
+  have hquot : Module.finrank K (A ⧸ U) = 2 := by
+    have h := U.finrank_quotient_add_finrank
+    omega
+  let e := LinearEquiv.ofInjectiveEndo (μ v) hinj
+  let T := e.symm.toLinearMap.comp (μ u)
+  have heT (x : A) : μ v (T x) = μ u x := e.apply_symm_apply (μ u x)
+  have hex : ∃ x, LinearIndependent K ![U.mkQ x, U.mkQ (T x)] := by
+    by_contra! hdep
+    let b := Module.finBasisOfFinrankEq K (A ⧸ U) hquot
+    have hbr : (![b 0, b 1] : Fin 2 → A ⧸ U) = b := by
+      funext i
+      fin_cases i <;> rfl
+    have hpres := preserves_of_quotient_pairs_dependent U T
+      (hbr ▸ b.linearIndependent : LinearIndependent K ![b 0, b 1]) hdep
+    let Tbar := U.mapQ U T hpres
+    have hdepbar (z : A ⧸ U) : ¬ LinearIndependent K ![z, Tbar z] := by
+      obtain ⟨x, rfl⟩ := U.mkQ_surjective z
+      exact hdep x
+    obtain ⟨a, ha⟩ := LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent hdepbar
+    have hne : u - a • v ≠ 0 := fun h =>
+      (LinearIndependent.pair_iff' hv).mp hvu a (sub_eq_zero.mp h).symm
+    have hsub : LinearMap.range (μ (u - a • v)) ≤ U.map (μ v) := by
+      rintro _ ⟨x, rfl⟩
+      have hx : T x - a • x ∈ U := by
+        have hax : U.mkQ (T x) = a • U.mkQ x := by
+          have h := LinearMap.congr_fun ha (U.mkQ x)
+          simpa only [Tbar, U.mkQ_apply, Submodule.mapQ_apply, LinearMap.smul_apply,
+            Module.End.one_apply] using h
+        rw [← U.ker_mkQ, LinearMap.mem_ker, map_sub, map_smul, hax, sub_self]
+      exact ⟨T x - a • x, hx, by
+        simp only [map_sub, map_smul, heT, LinearMap.sub_apply, LinearMap.smul_apply]⟩
+    have hle := (Submodule.finrank_mono hsub).trans (Submodule.finrank_map_le (μ v) U)
+    have hge := multiplication_rank μ hdim hproduct hne
+    omega
+  obtain ⟨x, hx⟩ := hex
+  let family (i : Fin 2) : U := ⟨![u, v] i, Submodule.subset_span ⟨i, rfl⟩⟩
+  have hfamily : LinearIndependent K family := huv.of_comp U.subtype
+  have hquotient : LinearIndependent K (Submodule.Quotient.mk (p := U) ∘ ![x, -T x]) := by
+    have hneg : LinearIndependent K ![U.mkQ x, -(U.mkQ (T x))] := by simpa using hx
+    convert hneg using 1
+    funext i
+    fin_cases i
+    · rfl
+    · change U.mkQ (-T x) = -(U.mkQ (T x))
+      exact map_neg _ _
+  have hall : LinearIndependent K (Sum.elim ![u, v] ![x, -T x]) :=
+    hfamily.sumElim_of_quotient _ hquotient
+  refine ⟨u, v, x, -T x, hall, ?_⟩
+  rw [map_neg, heT, add_neg_cancel]
+
+private theorem squares_zero_of_no_injective_multiplication
+    (μ : A →ₗ[K] A →ₗ[K] A)
+    (hproduct : ∀ x y, LinearIndependent K ![x, y] → μ x y ≠ 0)
+    (hno : ¬ ∃ v, Function.Injective (μ v)) (x : A) : μ x x = 0 := by
+  by_cases hx : x = 0
+  · simp [hx]
+  have hker : LinearMap.ker (μ x) ≠ ⊥ := fun h => hno ⟨x, LinearMap.ker_eq_bot.mp h⟩
+  obtain ⟨y, hy, hy0⟩ := (LinearMap.ker (μ x)).ne_bot_iff.mp hker
+  obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp (kernel_le_line μ hproduct hx hy)
+  have ha : a ≠ 0 := fun h => hy0 (by simp [h])
+  change μ x (a • x) = 0 at hy
+  rw [map_smul] at hy
+  exact (smul_eq_zero.mp hy).resolve_left ha
+
+private def pairIndex (i : Fin 6) : Pair (Fin 4) :=
+  ![pair (show (0 : Fin 4) ≠ 1 by decide), pair (show (0 : Fin 4) ≠ 2 by decide),
+    pair (show (0 : Fin 4) ≠ 3 by decide), pair (show (1 : Fin 4) ≠ 2 by decide),
+    pair (show (1 : Fin 4) ≠ 3 by decide), pair (show (2 : Fin 4) ≠ 3 by decide)] i
+
+private theorem pairIndex_bijective : Function.Bijective pairIndex := by
+  refine (Fintype.bijective_iff_injective_and_card pairIndex).mpr ⟨?_, ?_⟩
+  · decide
+  · rw [Sym2.card_subtype_not_diag, Fintype.card_fin, Fintype.card_fin]
+    decide
+
+private def permutePair (σ : Equiv.Perm (Fin 4)) : Pair (Fin 4) ≃ Pair (Fin 4) where
+  toFun p := ⟨p.val.map σ, fun h => p.prop ((Sym2.isDiag_map σ.injective).mp h)⟩
+  invFun p := ⟨p.val.map σ.symm, fun h => p.prop ((Sym2.isDiag_map σ.symm.injective).mp h)⟩
+  left_inv p := by
+    obtain ⟨⟨i, j⟩, _⟩ := p
+    apply Subtype.ext
+    change s(σ.symm (σ i), σ.symm (σ j)) = s(i, j)
+    simp
+  right_inv p := by
+    obtain ⟨⟨i, j⟩, _⟩ := p
+    apply Subtype.ext
+    change s(σ (σ.symm i), σ (σ.symm j)) = s(i, j)
+    simp
+
+/-- Relabel the basis so that the coefficient of the first mixed product is nonzero. -/
+private theorem mixed_relation [FiniteDimensional K A]
+    (μ : A →ₗ[K] A →ₗ[K] A) (comm : ∀ x y, μ x y = μ y x)
+    (hdim : Module.finrank K A = 4) :
+    ∃ (B : Module.Basis (Fin 4) K A) (a b c d e f : K), a ≠ 0 ∧
+      (a • μ (B 0) (B 1) + b • μ (B 0) (B 2) + c • μ (B 0) (B 3)) +
+      (d • μ (B 1) (B 2) + e • μ (B 1) (B 3) + f • μ (B 2) (B 3)) = 0 := by
+  let B₀ := Module.finBasisOfFinrankEq K A hdim
+  have hdep : ¬ LinearIndependent K (pairValue B₀ μ comm) := by
+    intro hi
+    have h := hi.fintype_card_le_finrank
+    rw [Sym2.card_subtype_not_diag, Fintype.card_fin, hdim] at h
+    exact (by decide : ¬ Nat.choose 4 2 ≤ 4) h
+  obtain ⟨coeff, hsum, ⟨⟨⟨i, j⟩, hij⟩, hne⟩⟩ :=
+    Fintype.not_linearIndependent_iff.mp hdep
+  have hij' : i ≠ j := Sym2.mk_isDiag_iff.not.mp hij
+  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair (![0, 1] : Fin 2 → Fin 4) ![i, j]
+    (Matrix.injective_pair_iff_ne.mpr (by decide)) (Matrix.injective_pair_iff_ne.mpr hij')
+  have hi : σ 0 = i := hσ 0
+  have hj : σ 1 = j := hσ 1
+  let B := B₀.reindex σ.symm
+  let E := (Equiv.ofBijective pairIndex pairIndex_bijective).trans (permutePair σ)
+  have hvalue (p : Pair (Fin 4)) :
+      pairValue B μ comm p = pairValue B₀ μ comm (permutePair σ p) := by
+    obtain ⟨⟨l, m⟩, _⟩ := p
+    change μ (B l) (B m) = μ (B₀ (σ l)) (B₀ (σ m))
+    simp [B, Module.Basis.reindex_apply]
+  have hrel : ∑ k : Fin 6, coeff (E k) • pairValue B μ comm (pairIndex k) = 0 := by
+    rw [← hsum]
+    apply Fintype.sum_equiv E
+    intro k
+    rw [hvalue]
+    rfl
+  have hfirst : coeff (E 0) ≠ 0 := by
+    have he : E 0 = ⟨s(i, j), hij⟩ := by
+      apply Subtype.ext
+      change s(σ 0, σ 1) = s(i, j)
+      rw [hi, hj]
+    rwa [he]
+  refine ⟨B, coeff (E 0), coeff (E 1), coeff (E 2), coeff (E 3), coeff (E 4),
+    coeff (E 5), hfirst, ?_⟩
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero] at hrel
+  change coeff (E 0) • μ (B 0) (B 1) +
+    (coeff (E 1) • μ (B 0) (B 2) +
+    (coeff (E 2) • μ (B 0) (B 3) +
+    (coeff (E 3) • μ (B 1) (B 2) +
+    (coeff (E 4) • μ (B 1) (B 3) +
+      coeff (E 5) • μ (B 2) (B 3))))) = 0 at hrel
+  simpa only [add_assoc] using hrel
+
+private theorem opposite_of_squares_zero [FiniteDimensional K A]
+    (μ : A →ₗ[K] A →ₗ[K] A) (comm : ∀ x y, μ x y = μ y x)
+    (hdim : Module.finrank K A = 4)
+    (hproduct : ∀ x y, LinearIndependent K ![x, y] → μ x y ≠ 0)
+    (hsq : ∀ x, μ x x = 0) :
+    ∃ u v x y : A, LinearIndependent K (Sum.elim ![u, v] ![x, y]) ∧
+      μ u x + μ v y = 0 := by
+  obtain ⟨B, a, b, c, d, e, f, ha, hrel⟩ := mixed_relation μ comm hdim
+  let x := B 0 + (d / a) • B 2 + (e / a) • B 3
+  let y := a • B 1 + b • B 2 + c • B 3
+  let g := f - ((d / a) * c + (e / a) * b)
+  have hxy : LinearIndependent K ![x, y] := by
+    apply LinearIndependent.pair_iff.mpr
+    intro s t h
+    have hs := congrArg (B.coord 0) h
+    have ht := congrArg (B.coord 1) h
+    exact ⟨by simpa [x, y, Module.Basis.coord_apply] using hs,
+      (mul_eq_zero.mp (by simpa [x, y, Module.Basis.coord_apply, smul_eq_mul] using ht)).resolve_right ha⟩
+  have hop : μ x y + g • μ (B 2) (B 3) = 0 := by
+    calc
+      _ = (a • μ (B 0) (B 1) + b • μ (B 0) (B 2) + c • μ (B 0) (B 3)) +
+          (d • μ (B 1) (B 2) + e • μ (B 1) (B 3) + f • μ (B 2) (B 3)) := by
+        simp only [x, y, g, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
+          hsq, smul_zero, add_zero, smul_add, smul_smul,
+          mul_comm a (d / a), mul_comm a (e / a), mul_comm b (e / a), mul_comm c (d / a),
+          div_mul_cancel₀ _ ha, comm (B 2) (B 1), comm (B 3) (B 1),
+          comm (B 3) (B 2), sub_smul, add_smul]
+        abel
+      _ = 0 := hrel
+  have hg : g ≠ 0 := fun hz => hproduct x y hxy (by simpa [hz] using hop)
+  refine ⟨x, B 2, y, g • B 3, Fintype.linearIndependent_iff.mpr ?_, by simpa using hop⟩
+  intro coeff hzero i
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_two, Sum.elim_inl, Sum.elim_inr,
+    Matrix.cons_val_zero, Matrix.cons_val_one] at hzero
+  have h₀ : coeff (.inl 0) = 0 := by
+    simpa [x, y, Module.Basis.coord_apply] using congrArg (B.coord 0) hzero
+  have h₁ : coeff (.inr 0) = 0 := by
+    have h : coeff (.inr 0) * a = 0 := by
+      simpa [x, y, Module.Basis.coord_apply, smul_eq_mul] using congrArg (B.coord 1) hzero
+    exact (mul_eq_zero.mp h).resolve_right ha
+  have h₂ : coeff (.inl 1) = 0 := by
+    simpa [h₀, h₁, Module.Basis.coord_apply] using congrArg (B.coord 2) hzero
+  have h₃ : coeff (.inr 1) = 0 := by
+    have h : coeff (.inr 1) * g = 0 := by
+      simpa [h₀, h₁, Module.Basis.coord_apply, smul_eq_mul] using congrArg (B.coord 3) hzero
+    exact (mul_eq_zero.mp h).resolve_right hg
+  rcases i with i | i <;> fin_cases i <;> assumption
+
+/-- A four-dimensional commutative bilinear algebra has an independent zero-product pair
+or an independent quadruple whose two disjoint products sum to zero. -/
+private theorem zero_or_opposite_products_four [FiniteDimensional K A]
+    (μ : A →ₗ[K] A →ₗ[K] A) (comm : ∀ x y, μ x y = μ y x)
+    (hdim : Module.finrank K A = 4) :
+    (∃ x y : A, LinearIndependent K ![x, y] ∧ μ x y = 0) ∨
+    (∃ u v x y : A, LinearIndependent K (Sum.elim ![u, v] ![x, y]) ∧
+      μ u x + μ v y = 0) := by
+  by_cases hz : ∃ x y : A, LinearIndependent K ![x, y] ∧ μ x y = 0
+  · exact Or.inl hz
+  have hproduct (x y : A) (h : LinearIndependent K ![x, y]) : μ x y ≠ 0 :=
+    fun hzero => hz ⟨x, y, h, hzero⟩
+  apply Or.inr
+  by_cases hi : ∃ v, Function.Injective (μ v)
+  · obtain ⟨v, hv⟩ := hi
+    exact opposite_of_injective_multiplication μ hdim hproduct hv
+  · exact opposite_of_squares_zero μ comm hdim hproduct
+      (squares_zero_of_no_injective_multiplication μ hproduct hi)
+
+/-- In dimension four, the evolution envelope uses at most nine coordinates. -/
+private theorem evolutionEnvelopeFour [FiniteDimensional K A] (μ : A →ₗ[K] A →ₗ[K] A)
+    (comm : ∀ x y, μ x y = μ y x) (hdim : Module.finrank K A = 4) :
+    ∃ (I : Type) (_ : Fintype I)
+      (ν : (I → K) →ₗ[K] (I → K) →ₗ[K] (I → K)) (f : A →ₗ[K] (I → K)),
+      IsEvolutionAlgebra ν ∧ Function.Injective f ∧
+        (∀ x y, f (μ x y) = ν (f x) (f y)) ∧
+        Annihilator.square ν ≤ LinearMap.range f ∧ Module.finrank K (I → K) ≤ 9 := by
+  have h : HasEnvelope μ (Module.finrank K A * (Module.finrank K A + 1) / 2 - 1) := by
+    rcases zero_or_opposite_products_four μ comm hdim with ⟨x, y, hxy, hzero⟩ |
+      ⟨u, v, x, y, hall, hop⟩
+    · exact envelopeOfIndependentZero μ comm hxy hzero
+    · exact envelopeOfIndependentOpposite μ comm hall hop
+  rw [hdim] at h
+  exact h
+
+/-- Every commutative bilinear algebra of dimension at least four admits an evolution
+envelope with dimension at most one below the triangular bound. -/
+theorem result [FiniteDimensional K A] (μ : A →ₗ[K] A →ₗ[K] A)
+    (comm : ∀ x y, μ x y = μ y x) {n : ℕ} (hdim : Module.finrank K A = n) (hn : 4 ≤ n) :
+    ∃ (I : Type) (_ : Fintype I)
+      (ν : (I → K) →ₗ[K] (I → K) →ₗ[K] (I → K)) (f : A →ₗ[K] (I → K)),
+      IsEvolutionAlgebra ν ∧ Function.Injective f ∧
+        (∀ x y, f (μ x y) = ν (f x) (f y)) ∧
+        Annihilator.square ν ≤ LinearMap.range f ∧
+        Module.finrank K (I → K) ≤ n * (n + 1) / 2 - 1 := by
+  by_cases h : n = 4
+  · rw [h] at hdim ⊢
+    exact evolutionEnvelopeFour μ comm hdim
+  · exact evolutionEnvelope μ comm hdim (by omega)
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.EvolutionEnvelopeBound

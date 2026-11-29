@@ -36,7 +36,7 @@ abbrev arena : Arena where
   Law R := ∀ {K : Type u} {A : Type v} [Field K] [AddCommGroup A] [Module K A]
     [FiniteDimensional K A] (μ : A →ₗ[K] A →ₗ[K] A)
     (_comm : ∀ x y, μ x y = μ y x) {n : ℕ}
-    (_hdim : Module.finrank K A = n) (_hn : 5 ≤ n),
+    (_hdim : Module.finrank K A = n) (_hn : 4 ≤ n),
     ∃ (I : Type) (_ : Fintype I)
       (ν : (I → K) →ₗ[K] (I → K) →ₗ[K] (I → K)) (f : A →ₗ[K] (I → K)),
       IsEvolutionAlgebra ν ∧ Function.Injective f ∧
@@ -47,7 +47,7 @@ abbrev arena : Arena where
 private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
   intro h
   let K := ULift.{u} ℚ
-  let A := Fin 5 → ULift.{v} ℚ
+  let A := Fin 4 → ULift.{v} ℚ
   let scalarEquiv : K ≃ₗ[K] ULift.{v} ℚ :=
     { toFun := fun x => ⟨x.down⟩
       invFun := fun x => ⟨x.down⟩
@@ -55,11 +55,11 @@ private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
-  let e : (Fin 5 → K) ≃ₗ[K] A := LinearEquiv.piCongrRight (fun _ => scalarEquiv)
+  let e : (Fin 4 → K) ≃ₗ[K] A := LinearEquiv.piCongrRight (fun _ => scalarEquiv)
   let : FiniteDimensional K A := Module.Finite.equiv e
-  have hdim : Module.finrank K A = 5 := e.finrank_eq.symm.trans (by simp)
+  have hdim : Module.finrank K A = 4 := e.finrank_eq.symm.trans (by simp)
   obtain ⟨I, _, _, f, _, hf, _, _, hbound⟩ :=
-    h (K := K) (A := A) 0 (by simp) hdim (le_refl 5)
+    h (K := K) (A := A) 0 (by simp) hdim (le_refl 4)
   have hdim_le := LinearMap.finrank_le_finrank_of_injective hf
   change Module.finrank K (I → K) ≤ 0 at hbound
   omega
@@ -72,8 +72,8 @@ def evidence : Registration arena.{u,v} (type_of% @result.{u,v}) where
     actual rejected rejected_law.{u,v}
   dependence := by
     intro i
-    refine ⟨(), 5, 6, ?_⟩
-    change (14 : ℕ) ≠ 20
+    refine ⟨(), 4, 5, ?_⟩
+    change (9 : ℕ) ≠ 14
     decide
 
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
