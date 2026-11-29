@@ -23,6 +23,7 @@ variable {P} (D : Data P) [PadicPlace D.N]
   [l : IsSplitLevel D.nonInducedPlaces D.N]
 
 set_option maxHeartbeats 4000000 in
+-- Normalize the full Schur matrix at the stage-zero weight.
 /-- Each stage-zero diagonal weight is cleared by the same scalar N^(fa). -/
 lemma Data.weylGauge_pow_le_diagN (S : Finset (FinPlace D.E))
     (g : Gf D.E (D.X 0)) (ξ : WeylIndex (D.X 0) D.κ → ℂ) :
@@ -94,6 +95,7 @@ lemma Data.weylGauge_pow_le_diagN (S : Finset (FinPlace D.E))
     _ ≤ _ := norm_le_pi_norm _ i
 
 set_option maxHeartbeats 4000000 in
+-- Expand the finite Fourier sum in the stage-zero representation.
 /-- Uniform clearing of every power of the actual unnormalized Fourier operator. -/
 lemma Data.pow_smul_fourierOp_pow_mem_integralFormsAt (j : ℕ) {φ : D.Stage 0}
     (hφ : φ ∈ integralFormsAt D.Column 1) :
@@ -121,7 +123,7 @@ lemma Data.pow_smul_fourierOp_pow_mem_integralFormsAt (j : ℕ) {φ : D.Stage 0}
     · intros
       erw [weylGauge_smul, P.norm_map_psi₀,
         ← weylGauge_mul _ (mem_integralAbove_of_inclGL_eq (l.atPlaces_embedGL _).symm)]
-      simpa [Data.conjEmbedGL, ← mul_assoc] using! h.2 (g / D.diagPointN 0)
+      simpa [Data.conjEmbedGL, ← mul_assoc] using! h.2 (_ / D.diagPointN 0)
   induction j with
   | zero =>
       have h0 : (D.N : ℂ) ^ (D.f * D.a) • φ ∈
