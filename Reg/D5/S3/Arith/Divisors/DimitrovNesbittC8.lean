@@ -123,7 +123,8 @@ def ratioRegistration : Registration ratioArena (type_of% @normalized_nesbitt_ra
   dependence := by
     intro i
     refine ⟨(), (1 : ℝ), (2 : ℝ), ?_⟩
-    norm_num [ratioActual, realize]
+    change (1 : ℝ) ≠ 2
+    norm_num
 
 def ratioAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@normalized_nesbitt_ratio_inequality) (Realization ratioSignature) Unit Unit where
