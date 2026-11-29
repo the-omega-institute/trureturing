@@ -1477,8 +1477,13 @@ PL ball, hence weak category one.
 
 `CappedCycleSupport` checks the local missing-tip dominations, the
 folds preserving a consecutive link interval with all centres
-retained, and the induced support's categorical inclusion. The
-selection of omissions, the two-centre relative folds, and the
+retained, and the induced support's categorical inclusion.
+`ChainOmissions` proves the interval selection under the
+three-candidate and two-exclusion conditions. It gives a unique
+admissible omission for each saturated block and avoids forbidden
+vertices at sensitive blocks. `CappedCycleTwoCentres` checks the
+folds at a long gap and two steps from a sole missing pivot.
+The combination with the block geometry and the full
 arbitrary-gluing chain theorem above are paper proofs. The general
 finite-space Question 6.3 remains open.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
