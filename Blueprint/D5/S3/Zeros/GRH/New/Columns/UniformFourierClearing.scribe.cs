@@ -59,9 +59,8 @@ internal sealed class UniformFourierClearingDocument : IScribeDocumentDefinition
                         "The diagonal Schur formula, tableau-degree bounds, preservation of "
                         + "columns, and the Fourier reset calculation are reused from the "
                         + "compact GRH source through LiftCharacters. The uniform scalar "
-                        + "estimate is a source-specific consequence. It establishes no full "
-                        + "spanning assertion for projected Poincare images and no reduction "
-                        + "in the complete proof's source size."))),
+                        + "estimate is a source-specific consequence. Full spanning of the "
+                        + "projected Poincare images requires an additional argument."))),
                 DescribeRole.Theorem)),
         []));
 
@@ -87,13 +86,13 @@ internal sealed class UniformFourierClearingDocument : IScribeDocumentDefinition
         Bound("g", Call("Gf", Call("E", F.Id("D")), Call("X", F.Id("D"), D(0))),
         Bound("xi", Call("W", F.Id("D")),
             Seq(Gauge(F.Id("g"), Seq(Power(N, Fa), Cdot, Sp, F.Id("xi"))), Le, Sp,
-                Gauge(Seq(F.Id("g"), Cdot, Sp, Power(Point(F.Id("S")), Seq(Minus, D(1)))), F.Id("xi")))))));
+                Gauge(Seq(F.Id("g"), Cdot, Sp, Power(Point(F.Id("S")), Seq(Minus, D(1)))), F.Id("xi"))))))));
 
     private static Formula PowerFormula() => Disp(Common(
         Bound("j", Seq(Mathbb, Grp(F.Id("N"))),
         Bound("phi", Call("Stage", F.Id("D"), D(0)),
             Seq(F.Id("phi"), InMacro, Sp, Lattice(D(1)), Rightarrow, Sp,
                 Power(N, Seq(Open, F.Id("j"), Plus, D(1), Close, Fa)), Cdot, Sp,
-                Call("Apply", Power(Call("F", F.Id("D"), F.Id("I"), F.Id("l")), F.Id("j")), F.Id("phi")),
+                new Formula.Apply(Power(Call("F", F.Id("D"), F.Id("I"), F.Id("l")), F.Id("j")), [F.Id("phi")]),
                 InMacro, Sp, Lattice(Point(Call("piPlaces", F.Id("D")))))))));
 }

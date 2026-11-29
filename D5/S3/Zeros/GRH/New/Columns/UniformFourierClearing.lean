@@ -6,6 +6,9 @@
    utility: none
    digest: A uniform scalar clears the stage-zero N-adic Fourier powers. -/
 
+-- The Fourier reset calculation is adapted from lsernau/grh-lean, grh-compact,
+-- src/New/Seesaw/LiftCharacters.lean at 72fead102f663d5c7a407964a13dc0cf9d977207.
+-- Apache 2.0 notices: docs/reports/third-party/grh-lean/.
 import D5.S3.Zeros.GRH.New.Seesaw.LiftCharacters
 
 set_option autoImplicit false
@@ -44,8 +47,13 @@ lemma Data.weylGauge_pow_le_diagN (S : Finset (FinPlace D.E))
   have hd : weylGauge D.κ (D.lastEntry 0)
       (g * (l.embedGL (diagN (D.InitIndex 0) S))⁻¹) ξ =
       ‖(diagonal fun i ↦ (D.N : ℂ_[D.N]) ^ e i) *ᵥ z‖ := by
-    simp [weylGauge, ← Pi.mul_def, weylRep, Data.lastEntry,
-      Data.adeleExtension_map_diagN, schur_diagonal, e, z, prod_pow_eq_pow_sum]
+    have hdiag : weylRep D.κ (D.lastEntry 0) (fun τ ↦
+        .map (adeleExtension (weightEmbedding ιₚ τ))
+          (l.embedGL (diagN (D.InitIndex 0) S)).1) =
+        diagonal fun i ↦ (D.N : ℂ_[D.N]) ^ e i := by
+      simp [weylRep, Data.lastEntry, Data.adeleExtension_map_diagN,
+        schur_diagonal, e, prod_pow_eq_pow_sum]
+    simpa [weylGauge, ← Pi.mul_def, mulVec_mulVec, hdiag, z]
   rw [weylGauge_smul, hd]
   change ‖ιₚ ((D.N : ℂ) ^ (D.f * D.a))‖ * ‖z‖ ≤ _
   rw [← norm_smul]
