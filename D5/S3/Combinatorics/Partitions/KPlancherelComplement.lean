@@ -2820,6 +2820,75 @@ private theorem rows_sum (m : Multiplicities k) : (rows m).sum = degree m := by
   rw [rows, h, List.map_reverse, List.sum_reverse, degree]
   simp only [List.finRange, List.map_ofFn, List.sum_ofFn, Function.comp_apply]
 
+private theorem rows_add_last_rectangle {k : ℕ} (m : Multiplicities (k + 1)) :
+    rows (fun j => m j + rectangle (Fin.last k) j) = (k + 1) :: rows m := by
+  unfold rows
+  simp only [List.finRange_succ_last, List.reverse_append, List.reverse_singleton,
+    ← List.map_reverse, List.singleton_append, List.flatMap_cons, List.flatMap_map]
+  have left : ∀ j : Fin k, rectangle (Fin.last k) j.castSucc = 0 := by
+    intro j
+    have hn : j.castSucc ≠ Fin.last k := by
+      intro he
+      have hv := congrArg Fin.val he
+      have hj := j.isLt
+      simp at hv
+      omega
+    simp [rectangle, hn]
+  simp only [left, Nat.add_zero]
+  simp only [rectangle, ite_true, Fin.val_last, Nat.add_sub_cancel_left]
+  rw [List.replicate_succ]
+  rfl
+
+private def succPair (l : List ℕ) :
+    (Fin l.length × Fin l.length) ↪ (Fin (l.length + 1) × Fin (l.length + 1)) :=
+  (Fin.succEmb l.length).prodMap (Fin.succEmb l.length)
+
+private theorem raisingPairs_max_cons (k : ℕ) (l : List ℕ) :
+    raisingPairs k (k :: l) = (raisingPairs k l).map (succPair l) := by
+  ext ⟨a, b⟩
+  have hs (a b : Fin (l.length + 1)) :
+      (a, b) ∈ raisingPairs k (k :: l) ↔ a < b ∧ b.val + (k :: l).get a ≤ a.val + k := by
+    simp [raisingPairs]
+  constructor
+  · intro hp
+    have hp' := (hs a b).mp hp
+    have ha : a ≠ 0 := by
+      intro he
+      subst a
+      have hb : 0 < b.val := hp'.1
+      have hle : b.val + k ≤ 0 + k := hp'.2
+      omega
+    have hb : b ≠ 0 := by
+      intro he
+      subst b
+      exact (not_lt_of_ge (Fin.zero_le _)) hp'.1
+    obtain ⟨a, rfl⟩ := a.eq_succ_of_ne_zero ha
+    obtain ⟨b, rfl⟩ := b.eq_succ_of_ne_zero hb
+    refine Finset.mem_map.mpr ⟨(a, b), ?_, rfl⟩
+    have hlt : a < b := Fin.succ_lt_succ_iff.mp hp'.1
+    have hle : b.val + 1 + l.get a ≤ a.val + 1 + k := hp'.2
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt, by omega⟩
+  · intro hp
+    obtain ⟨⟨a', b'⟩, hp', e⟩ := Finset.mem_map.mp hp
+    change (a'.succ, b'.succ) = (a, b) at e
+    cases e
+    obtain ⟨_, hlt, hle⟩ := Finset.mem_filter.mp hp'
+    refine (hs _ _).mpr ⟨Fin.succ_lt_succ_iff.mpr hlt, ?_⟩
+    change b'.val + 1 + l.get a' ≤ a'.val + 1 + k
+    omega
+
+private theorem shiftedRow_succPair_zero (k : ℕ) (l : List ℕ)
+    (U : Finset (Fin l.length × Fin l.length)) :
+    shiftedRow (l := k :: l) (U.map (succPair l)) 0 = (k : ℤ) := by
+  simp [shiftedRow, Finset.filter_map, succPair, Function.comp_def]
+
+private theorem shiftedRow_succPair_succ (k : ℕ) (l : List ℕ)
+    (U : Finset (Fin l.length × Fin l.length)) (a : Fin l.length) :
+    shiftedRow (l := k :: l) (U.map (succPair l)) a.succ = shiftedRow U a := by
+  unfold shiftedRow
+  rw [Finset.filter_map, Finset.filter_map, Finset.card_map, Finset.card_map]
+  rfl
+
 variable (σ : Type*) [Fintype σ] [DecidableEq σ]
 
 private noncomputable def completeAt (z : ℤ) : MvPolynomial σ ℚ :=
@@ -2832,17 +2901,63 @@ private theorem completeAt_hasValue (z : ℤ) :
   · simpa only [completeAt, Omega.RaisingOperatorDeterminant.reciprocalFactorial,
       ite_eq_right hz] using hasValue_hsymm (σ := σ) z.toNat
 
+private noncomputable def raisingPolynomialRows (k : ℕ) (l : List ℕ) : MvPolynomial σ ℚ := by
+  classical
+  exact ∑ U ∈ (raisingPairs k l).powerset, MvPolynomial.C ((-1 : ℚ) ^ U.card) *
+    ∏ a : Fin l.length, completeAt σ (shiftedRow U a)
+
 /-- Eq. (3) in the finite alphabet, with h₀ = 1 and hᵣ = 0 for r < 0. -/
 private noncomputable def sourcePolynomial (m : Multiplicities k) : MvPolynomial σ ℚ :=
-  let parts := rows m
-  ∑ U ∈ (raisingPairs k parts).powerset, MvPolynomial.C ((-1 : ℚ) ^ U.card) *
-    ∏ a : Fin parts.length, completeAt σ (shiftedRow U a)
+  raisingPolynomialRows σ k (rows m)
+
+private theorem raisingPolynomialRows_max_cons (k : ℕ) (l : List ℕ) :
+    raisingPolynomialRows σ k (k :: l) = completeAt σ k * raisingPolynomialRows σ k l := by
+  classical
+  unfold raisingPolynomialRows
+  have hmap (E : Finset (Fin l.length × Fin l.length)) :
+      (E.map (succPair l)).powerset =
+        E.powerset.map (Finset.mapEmbedding (succPair l)).toEmbedding := by
+    have he : ⇑(Finset.mapEmbedding (succPair l)).toEmbedding =
+        fun T => T.image (succPair l) := by
+      funext T
+      change T.map (succPair l) = _
+      rw [Finset.map_eq_image]
+    rw [Finset.map_eq_image, Finset.map_eq_image, he]
+    exact Finset.powerset_image
+  rw [raisingPairs_max_cons, hmap, Finset.sum_map, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro U _
+  change MvPolynomial.C ((-1 : ℚ) ^ (U.map (succPair l)).card) *
+    (∏ a : Fin (l.length + 1), completeAt σ (shiftedRow (l := k :: l) (U.map (succPair l)) a)) = _
+  rw [Finset.card_map, Fin.prod_univ_succ, shiftedRow_succPair_zero]
+  simp_rw [shiftedRow_succPair_succ]
+  ac_rfl
+
+private theorem sourcePolynomial_add_last_rectangle (k : ℕ) (m : Multiplicities (k + 1)) :
+    sourcePolynomial σ (fun j => m j + rectangle (Fin.last k) j) =
+      sourcePolynomial σ m * sourcePolynomial σ (rectangle (Fin.last k)) := by
+  classical
+  change raisingPolynomialRows σ (k + 1) (rows (fun j => m j + rectangle (Fin.last k) j)) =
+    raisingPolynomialRows σ (k + 1) (rows m) *
+      raisingPolynomialRows σ (k + 1) (rows (rectangle (Fin.last k)))
+  rw [rows_add_last_rectangle, rows_rectangle, raisingPolynomialRows_max_cons]
+  have hr : List.replicate (k + 1 - (Fin.last k).val) ((Fin.last k).val + 1) =
+      [k + 1] := by simp
+  rw [hr, raisingPolynomialRows_max_cons]
+  have h : raisingPairs (k + 1) [] = ∅ := by
+    ext ⟨a, _⟩
+    exact Fin.elim0 a
+  have hnil : raisingPolynomialRows σ (k + 1) [] = 1 := by
+    unfold raisingPolynomialRows
+    rw [h]
+    simp
+  rw [hnil, mul_one, mul_comm]
 
 private theorem sourcePolynomial_hasValue (m : Multiplicities k) :
     HasValue (sourcePolynomial σ m) (degree m) (sourceCoefficient m) := by
   classical
   intro S
-  unfold sourcePolynomial sourceCoefficient
+  unfold sourcePolynomial raisingPolynomialRows sourceCoefficient
   simp only [MvPolynomial.coeff_sum, MvPolynomial.coeff_C_mul]
   rw [Finset.mul_sum]
   have hsum : (if S.card = degree m then
@@ -3478,7 +3593,7 @@ private theorem sourceTransition_connected
   exact (weightPositive i j).trans_le hle
 
 private theorem real_stationary_of_source_identities (hk : 0 < k)
-    (rectanglePolynomial : ∀ (r : Reduced k) (i : Fin k),
+    (rectanglePolynomial : ∀ (r : Reduced k) (i : Fin k), i.val + 1 < k →
       let σ := Fin (degree (liftReduced r) + degree (rectangle i))
       sourcePolynomial σ (fun j => liftReduced r j + rectangle i j) =
         sourcePolynomial σ (liftReduced r) * sourcePolynomial σ (rectangle i))
@@ -3495,8 +3610,22 @@ private theorem real_stationary_of_source_identities (hk : 0 < k)
     StationaryProbability P π ∧ (∀ ν, StationaryProbability P ν → ν = π) ∧
       (∀ m, π (complement m) = π m) := by
   classical
-  have rectangleProduct (r : Reduced k) (i : Fin k) :=
-    rectangleProduct_of_polynomial (liftReduced r) i (rectanglePolynomial r i)
+  have rectangleProduct (r : Reduced k) (i : Fin k) :
+      sourceCoefficient (fun j => liftReduced r j + rectangle i j) =
+        sourceCoefficient (liftReduced r) * sourceCoefficient (rectangle i) := by
+    apply rectangleProduct_of_polynomial
+    by_cases hi : i.val + 1 < k
+    · exact rectanglePolynomial r i hi
+    · cases k with
+      | zero => exact Fin.elim0 i
+      | succ k =>
+        have he : i = Fin.last k := by
+          apply Fin.ext
+          simp only [Fin.val_last]
+          have := i.isLt
+          omega
+        subst i
+        exact sourcePolynomial_add_last_rectangle _ k (liftReduced r)
   have pieri (r : Reduced k) :=
     pieri_of_polynomial hk (liftReduced r) (pieriPolynomial r)
   let : Nonempty (Reduced k) := ⟨fun i => ⟨0, Nat.sub_pos_of_lt i.isLt⟩⟩
