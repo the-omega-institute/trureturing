@@ -44,9 +44,11 @@ private theorem strip_run (r : ℕ) (tail : Program) (w e a : ℕ) (s : State)
   | zero =>
     have idx (i : ℕ) (hi : i < 15) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
     simp only [pow_zero, one_mul] at h12
-    simp [run, step, inputCode, List.getElem?_append, Instr.effect, setCell,
+    simp [run, step, inputCode, Instr.effect, setCell,
       hpc, h0, h12, he, Nat.and_one_is_mod, Frame,
       idx 0, idx 3, idx 12, Nat.mod_eq_of_lt (show 1 < 2 ^ w by omega), h13]
+    intro i h3 _ _ hi
+    exact (h3 hi).elim
   | succ r ih =>
     have idx (i : ℕ) (hi : i < 15) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
     have hdouble : 2 ^ (r + 1) * e = 2 * (2 ^ r * e) := by
@@ -59,7 +61,7 @@ private theorem strip_run (r : ℕ) (tail : Program) (w e a : ℕ) (s : State)
     have hround : ∃ g, run w (inputCode ++ tail) 4 s = some g ∧
         g.pc = 7 ∧ g.mem 12 = 2 ^ r * e ∧ g.mem 13 = a + 1 ∧
         Frame [3, 12, 13] s g := by
-      simp [run, step, inputCode, List.getElem?_append, Instr.effect, setCell,
+      simp [run, step, inputCode, Instr.effect, setCell,
         hpc, h0, h6, h12, h13, Nat.and_one_is_mod, hmod, hhalf, Frame,
         idx 0, idx 3, idx 6, idx 12, idx 13,
         Nat.mod_eq_of_lt hfit', Nat.mod_eq_of_lt ha']
@@ -84,7 +86,7 @@ private theorem size_run (q : ℕ) : ∀ (tail : Program) (w c : ℕ) (s : State
   induction q using Nat.binaryRec' with
   | zero =>
     intro tail w c s haddr hfit hc hpc h0 h6 h5 h14
-    simp [run, step, inputCode, List.getElem?_append, Instr.effect, hpc, h5, h14,
+    simp [run, step, inputCode, Instr.effect, hpc, h5, h14,
       Nat.mod_eq_of_lt (show 5 < 2 ^ w by omega), Frame]
   | bit b q hb ih =>
     intro tail w c s haddr hfit hc hpc h0 h6 h5 h14
@@ -96,7 +98,7 @@ private theorem size_run (q : ℕ) : ∀ (tail : Program) (w c : ℕ) (s : State
     have idx (i : ℕ) (hi : i < 15) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
     have hround : ∃ g, run w (inputCode ++ tail) 4 s = some g ∧
         g.pc = 11 ∧ g.mem 5 = q ∧ g.mem 14 = c + 1 ∧ Frame [5, 14] s g := by
-      simp [run, step, inputCode, List.getElem?_append, Instr.effect, setCell,
+      simp [run, step, inputCode, Instr.effect, setCell,
         hpc, h0, h6, h5, h14, hz, hhalf, Frame,
         idx 0, idx 5, idx 6, idx 14,
         Nat.mod_eq_of_lt hfit', Nat.mod_eq_of_lt hc']
@@ -114,6 +116,7 @@ private theorem size_run (q : ℕ) : ∀ (tail : Program) (w c : ℕ) (s : State
     · omega
 
 set_option maxHeartbeats 1000000 in
+-- Concrete transitions expand nested memory updates across the input blocks.
 private theorem input_run (w n e k b : ℕ)
     (hnfit : n < 2 ^ w) (he : e % 2 = 1) (hefit : e < 2 ^ w)
     (hdecomp : 2 ^ k * e = n - 1) (hsize : e.size = (e / 2).size + 1)
@@ -129,10 +132,9 @@ private theorem input_run (w n e k b : ℕ)
   have hstart : ∃ s, run w program 5 (initState [n]) = some s ∧
       s.pc = 7 ∧ s.mem 0 = 1 ∧ s.mem 1 = n ∧ s.mem 6 = 2 ∧
       s.mem 12 = n - 1 ∧ s.mem 13 = 0 ∧ s.inp = [] ∧ s.out = [] := by
-    simp [hp, run, step, inputCode, List.getElem?_append, Instr.effect, setCell,
-      initState, idx 0, idx 1, idx 6, idx 12, idx 13,
+    simp [hp, run, step, inputCode, Instr.effect, setCell,
+      initState, idx 0, idx 1, idx 6, idx 12,
       Nat.mod_eq_of_lt hnfit, Nat.mod_eq_of_lt (show n - 1 < 2 ^ w by omega),
-      Nat.mod_eq_of_lt (show 1 < 2 ^ w by omega),
       Nat.mod_eq_of_lt (show 2 < 2 ^ w by omega)]
   obtain ⟨s, hs, hspc, hs0, hs1, hs6, hs12, hs13, hsin, hsout⟩ := hstart
   obtain ⟨g, hg, hgpc, hg3, hg12, hg13, hsg⟩ := strip_run k tail w e 0 s
@@ -143,7 +145,7 @@ private theorem input_run (w n e k b : ℕ)
   have hg6 := (hsg.2.2 6 (by decide)).trans hs6
   have hmid : ∃ h, run w program 2 g = some h ∧
       h.pc = 11 ∧ h.mem 5 = e / 2 ∧ h.mem 14 = k + 2 ∧ Frame [5, 14] g h := by
-    simp [hp, run, step, inputCode, List.getElem?_append, Instr.effect, setCell,
+    simp [hp, run, step, inputCode, Instr.effect, setCell,
       hgpc, hg6, hg12, hg13, Frame, idx 5, idx 6, idx 12, idx 13, idx 14,
       Nat.mod_eq_of_lt hk2fit, Nat.mod_eq_of_lt hhalf_fit]
     intro i hi
@@ -162,11 +164,10 @@ private theorem input_run (w n e k b : ℕ)
   have hjb : j.mem 14 = b := by omega
   have hfinish : ∃ f, run w program 6 j = some f ∧ f.pc = 65 ∧
       WordLoop.Initialized n e k b { f with pc := 44 } ∧ Frame [2, 4, 8, 9, 11] j f := by
-    simp [hp, run, step, inputCode, List.getElem?_append, Instr.effect, setCell,
+    simp [hp, run, step, inputCode, Instr.effect, setCell,
       WordLoop.Initialized, Frame, hjpc, hj0, hj1, hj3, hj5, hj6, hj12, hj13, hjb,
-      idx 0, idx 1, idx 2, idx 3, idx 4, idx 5, idx 6, idx 8, idx 9,
-      idx 11, idx 12, idx 13, idx 14,
-      Nat.mod_eq_of_lt (show 2 < 2 ^ w by omega),
+      idx 0, idx 1, idx 2, idx 4, idx 5, idx 8, idx 9,
+      idx 11, idx 12, idx 13,
       Nat.mod_eq_of_lt (show n - 1 < 2 ^ w by omega),
       Nat.mod_eq_of_lt hefit, Nat.mod_eq_of_lt hkfit]
     intro i hi
@@ -212,7 +213,9 @@ theorem single_input_runs (w n : ℕ) (hn : 3 ≤ n) (hw : 2 * ((n - 1).size + 1
     rwa [hm] at hs
   have hhalf : e.size = (e / 2).size + 1 := by
     have hz : Nat.bit e.bodd e.div2 ≠ 0 := by simpa only [Nat.bit_bodd_div2] using he0
-    simpa only [Nat.bit_bodd_div2, Nat.div2_val, Nat.succ_eq_add_one] using Nat.size_bit hz
+    have hs := Nat.size_bit hz
+    rw [Nat.bit_bodd_div2] at hs
+    simpa only [Nat.div2_val, Nat.succ_eq_add_one] using hs
   have hb : b = e.size + k + 1 := by dsimp [b]; omega
   have hb3 : 3 ≤ b := by
     have := Nat.lt_size.mpr (show 2 ^ 1 ≤ n - 1 by omega)
@@ -270,6 +273,7 @@ theorem single_input_runs (w n : ℕ) (hn : 3 ≤ n) (hw : 2 * ((n - 1).size + 1
       htransport, Option.bind_some]
     exact hfinal
   · simp [step, final, h77, Instr.effect]
-  · omega
+  · dsimp only [e, k, b] at hbound ⊢
+    omega
 
 end D5.S3.Arith.Miller.WordInput
