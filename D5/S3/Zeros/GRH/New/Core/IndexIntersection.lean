@@ -98,7 +98,7 @@ theorem result : ¬ claim := by
       Fin.forall_fin_two]
   have bad := (indexDvd_coordinate_lattice_iff (![2, 2] : Fin 2 → ℤ_[2]) 2).1
     (hMN ▸ h M N hM hN)
-  have : (2 : ℤ_[2]) ^ 2 ∣ (2 : ℤ_[2]) := by simpa using bad
+  have : (2 : ℤ_[2]) ^ 2 ∣ (2 : ℤ_[2]) := by simpa [pow_two] using bad
   have : (2 ^ 2 : ℤ) ∣ (2 : ℤ) := (PadicInt.pow_p_dvd_int_iff 2 2).1 this
   norm_num at this
 
