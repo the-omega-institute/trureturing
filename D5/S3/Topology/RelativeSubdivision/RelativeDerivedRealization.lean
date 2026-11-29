@@ -1,4 +1,4 @@
-/- GID: D5/S3/Topology/RelativeDerivedRealization
+/- GID: D5/S3/Topology/RelativeSubdivision/RelativeDerivedRealization
    generality: G
    mirror-B: D5/B/S3/Topology/RelativeDerivedRealization
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
@@ -14,7 +14,7 @@ import D5.S3.Topology.RelativeDerivedContiguity
 /-! The ordinary barycentric realization factors through the actual mixed
 faces of the relative derived subdivision. -/
 
-namespace D5.S3.Topology.RelativeDerivedRealization
+namespace D5.S3.Topology.RelativeSubdivision.RelativeDerivedRealization
 
 open D5.S3.Geometry
 open FiniteConeCollapse (realization)
@@ -351,4 +351,4 @@ theorem contractibleSpace_relativeCone (v : V) (A : PreAbstractSimplicialComplex
 
 end
 
-end D5.S3.Topology.RelativeDerivedRealization
+end D5.S3.Topology.RelativeSubdivision.RelativeDerivedRealization

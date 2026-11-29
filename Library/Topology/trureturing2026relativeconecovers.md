@@ -7,7 +7,7 @@ doi: null
 url: https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026relativeconecovers.md
 claim: An upper base incidence fence to singleton faces gives a stable categorical two-cover of a relative derived cone, and categorical vertex colours pass through the relative cone construction.
 strata_touched:
-  - D5/S3/Topology/RelativeDerivedRealization
+  - D5/S3/Topology/RelativeSubdivision/RelativeDerivedRealization
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacePartition
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeEdgeLinkCover
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSolidTorus

@@ -628,7 +628,7 @@ theorem two_cover_of_conical_edge_links (fresh : Fresh o J) (red : V → Bool)
       (finiteSpaceSubdivision P (depth + 2)).2 2 := by
   let : ContractibleSpace (Space (relativeDerived (cone o J) J)) :=
     transportContractibility _ _ _
-      (D5.S3.Topology.RelativeDerivedRealization.contractibleSpace_relativeCone o J)
+      (D5.S3.Topology.RelativeSubdivision.RelativeDerivedRealization.contractibleSpace_relativeCone o J)
   exact two_cover_of_anchored_red_links fresh red hA hB link
 
 end Finite

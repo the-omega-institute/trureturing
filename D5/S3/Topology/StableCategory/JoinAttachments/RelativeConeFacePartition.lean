@@ -7,7 +7,7 @@
    digest: Relabeling exterior flags gives a categorical cover criterion for relative cones. -/
 
 import D5.S3.Topology.StableCategory.MarkedNerveGraphAbsorption
-import D5.S3.Topology.RelativeDerivedRealization
+import D5.S3.Topology.RelativeSubdivision.RelativeDerivedRealization
 
 /-!
 Face-poset calculation for the relative derived cone. For an augmented
@@ -580,7 +580,7 @@ theorem two_cover_of_upper_base_fence (fresh : Fresh o J)
       (.trans _ _ _ (.symm _ _ (.rel _ _ start)) (mapFence hf)) small
   let : ContractibleSpace (Space (relativeDerived (cone o J) J)) :=
     transportContractibility _ _ _
-      (D5.S3.Topology.RelativeDerivedRealization.contractibleSpace_relativeCone o J)
+      (D5.S3.Topology.RelativeSubdivision.RelativeDerivedRealization.contractibleSpace_relativeCone o J)
   exact cover_of_upper_categorical _ (coneFaceIso fresh) rank (augRank_strict J) rfl upper
 
 end Simplicial

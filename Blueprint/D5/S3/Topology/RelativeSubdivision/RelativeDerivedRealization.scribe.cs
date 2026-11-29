@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Topology;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.RelativeSubdivision;
 
 internal sealed class RelativeDerivedRealizationDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Topology/RelativeDerivedRealization";
+    private const string Module = "D5/S3/Topology/RelativeSubdivision/RelativeDerivedRealization";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Realization of relative derived subdivision",

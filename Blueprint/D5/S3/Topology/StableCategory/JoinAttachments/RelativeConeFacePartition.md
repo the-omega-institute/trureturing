@@ -21,5 +21,5 @@ Project faces with one or two old vertices to their old part. Lift the upper bas
 ## References
 
 - Truth anchor: `D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacePartition.two_cover_of_upper_base_fence`
-- Dependency: [D5/S3/Topology/RelativeDerivedRealization](../../RelativeDerivedRealization.md)
+- Dependency: [D5/S3/Topology/RelativeSubdivision/RelativeDerivedRealization](../../RelativeSubdivision/RelativeDerivedRealization.md)
 - Dependency: [D5/S3/Topology/StableCategory/MarkedNerveGraphAbsorption](../MarkedNerveGraphAbsorption.md)
