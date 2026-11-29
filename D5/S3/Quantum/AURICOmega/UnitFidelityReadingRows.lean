@@ -7,11 +7,13 @@
    digest: Unit mutual fidelity is equivalent to equality of all rational kernel readings. -/
 
 import OmegaBuild.Commands
-public import Mathlib.Algebra.Order.Star.Rat
-public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Algebra.Order.Star.Rat
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.PosDef
 
 compile_only_with_mathlib
+
+open scoped BigOperators Matrix
 
 namespace D5.S3.Quantum.AURICOmega.UnitFidelityReadingRows
 
@@ -45,6 +47,5 @@ theorem unit_fidelity_iff_reading_eq {M : Type*} (k : M → M → ℚ)
   · intro hrow
     exact (hrow y).trans (hdiag y)
 
-#print axioms unit_fidelity_iff_reading_eq
 
 end D5.S3.Quantum.AURICOmega.UnitFidelityReadingRows
