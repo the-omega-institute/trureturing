@@ -12,7 +12,6 @@ import Mathlib.Data.Nat.Bitwise
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 import Lean.Elab.Tactic.Omega
-compile_only_with_mathlib
 
 /-!
 Binary modular powering on the word RAM, with an exact instruction count and caller frame.
@@ -20,6 +19,8 @@ The private run-composition helper adapts Lax13Proofs/Machine.lean:236-244 from
 lax-archive/lax-submissions at 92ae2d6275d09b856c02d6f851755590fdcb30ed by unfolding run.
 Source and license mapping: Library/Computability/lax2026wordram.md.
 -/
+
+compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -86,9 +87,14 @@ private theorem round (front tail : Program) (hp : front.length = 7) (w n e y x 
       simpa [Nat.mul_comm] using Nat.mod_add_div a n
     omega
   cases b <;>
-    simp_all [run, step, code, List.getElem?_append, hp, Instr.effect, setCell, Ready, Frame,
+    simp [run, step, code, List.getElem?_append, hp, Instr.effect, setCell, Ready, Frame,
+      hpc, hzero, hone, htwo, hthree, hfour, hsix, hz, hbit,
       idx 0, idx 1, idx 2, idx 3, idx 4, idx 5, idx 6, idx 7,
-      Nat.mod_eq_of_lt, Nat.and_one_is_mod, hrem]
+      Nat.mod_eq_of_lt hnfit, Nat.mod_eq_of_lt he, Nat.mod_eq_of_lt hyfit,
+      Nat.mod_eq_of_lt hxfit, Nat.mod_eq_of_lt hxy, Nat.mod_eq_of_lt hxx,
+      Nat.mod_eq_of_lt hxyq, Nat.mod_eq_of_lt hxxq, Nat.mod_eq_of_lt hxydiv,
+      Nat.mod_eq_of_lt hxxdiv, Nat.mod_eq_of_lt hexp, Nat.mod_eq_of_lt hxyr,
+      Nat.mod_eq_of_lt hxxr, Nat.and_one_is_mod, hrem]
 
 private theorem loop (e : ℕ) :
     ∀ (front tail : Program), front.length = 7 → ∀ (w n y x : ℕ) (s : State),
@@ -123,14 +129,25 @@ private theorem loop (e : ℕ) :
     obtain ⟨f, hf, hpc, hezero, hfval, hfFrame⟩ :=
       ih front tail hp w n _ _ s' hn hwidth haddr hefit hy' hx' hready
     have hcost : cost (Nat.bit b e) = (if b then 13 else 9) + cost e := by
-      cases b <;> simp [cost, Nat.size_bit hz, Nat.bits_append_bit e _ hb] <;> omega
+      unfold cost
+      rw [Nat.size_bit hz, Nat.bits_append_bit e b hb]
+      cases b <;> simp <;> omega
     refine ⟨f, ?_, hpc, hezero, ?_, ?_⟩
     · rw [hcost, Nat.add_assoc, run_add, hround]
       exact hf
     · rw [hfval]
-      cases b <;>
-        simp [Nat.bit_val, pow_add, pow_mul, pow_two, Nat.mul_mod, Nat.pow_mod,
-          Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+      have hpow : (x * x % n) ^ e % n = x ^ (2 * e) % n := by
+        rw [← Nat.pow_mod, ← pow_two, ← pow_mul]
+      cases b with
+      | false =>
+        change y * (x * x % n) ^ e % n = y * x ^ (2 * e) % n
+        rw [Nat.mul_mod y _ n, hpow, ← Nat.mul_mod]
+      | true =>
+        change (y * x % n) * (x * x % n) ^ e % n = y * x ^ (2 * e + 1) % n
+        rw [Nat.mul_mod (y * x % n) _ n, hpow, Nat.mod_mod, ← Nat.mul_mod]
+        congr 1
+        rw [pow_succ]
+        ac_rfl
     · rcases hframe with ⟨hinp, hout, hmem⟩
       rcases hfFrame with ⟨hinp', hout', hmem'⟩
       exact ⟨hinp'.trans hinp, hout'.trans hout,
