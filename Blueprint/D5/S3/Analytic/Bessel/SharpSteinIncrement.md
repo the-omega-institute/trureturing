@@ -26,6 +26,10 @@ Lean statement: `D5/S3/Analytic/Bessel/SharpSteinIncrement.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Bessel/SharpSteinIncrement.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/desalvo-sharp-bessel-increment` (proved) by `D5/S3/Analytic/Bessel/SharpSteinIncrement.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"desalvo-sharp-bessel-increment","declaration_gid":"D5/S3/Analytic/Bessel/SharpSteinIncrement.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Stephen DeSalvo (2026). *Two moments suffice for Bessel approximation: conditioned differences, contingency tables, and probabilistic divide-and-conquer*. DOI: [10.48550/arXiv.2611.00263](https://doi.org/10.48550/arXiv.2611.00263). URL: <https://arxiv.org/abs/2611.00263v2>.
