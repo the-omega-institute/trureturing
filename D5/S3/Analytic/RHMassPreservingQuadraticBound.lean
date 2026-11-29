@@ -13,7 +13,7 @@ namespace D5.S3.Analytic.RHMassPreservingQuadraticBound
 /-- A symmetric two-dimensional form with vanishing first diagonal entry has a two-sided
 quadratic-form bound exactly when its off-diagonal square and second diagonal satisfy
 one scalar inequality. This is the residual form for a mass-preserving affine rule. -/
-theorem massPreservingQuadraticBound_iff (ε b c : ℝ) (hε : 0 < ε) :
+theorem mass_preserving_quadratic_bound_iff (ε b c : ℝ) (hε : 0 < ε) :
     (∀ x y : ℝ, |2 * b * x * y + c * y ^ 2| ≤ ε * (x ^ 2 + y ^ 2)) ↔
       b ^ 2 + ε * |c| ≤ ε ^ 2 := by
   constructor
