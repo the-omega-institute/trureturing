@@ -10,7 +10,7 @@
 -- Apache 2.0 license, notice and attribution: docs/reports/third-party/grh-lean/
 import D5.S3.Zeros.GRH.Lib.Shimura.IntegralModel.NeatLevel
 import D5.S3.Zeros.GRH.New.Seesaw.IndexTypes
-import D5.S3.Zeros.GRH.Lib.SiegelWeil.Formula.SiegelWeilFormula
+import D5.S3.Zeros.GRH.Lib.General.LinearAlgebra.BlockMatrices
 -- Adapted imports and elaboration settings for D5.
 set_option autoImplicit false
 set_option maxHeartbeats 4000000

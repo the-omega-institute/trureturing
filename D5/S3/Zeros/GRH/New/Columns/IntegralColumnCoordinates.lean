@@ -16,6 +16,7 @@ import D5.S3.Zeros.GRH.New.Data.ChosenPlaceLevels
 import D5.S3.Zeros.GRH.New.Curve.LiveSum
 import D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.ClassReps
 import D5.S3.Zeros.GRH.Lib.Adelic.CuspForms.DeltaForms
+import D5.S3.Zeros.GRH.Lib.Adelic.Transference.MassBasic
 import OmegaBuild.Commands
 
 /-! Evaluation at integral double-coset representatives identifies the global gauge lattice of
