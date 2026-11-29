@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -26,8 +25,6 @@ normalizes each kernel vector using only the scalar field. Compactness of
 the finite scalar power supplies the limiting nonzero relation. Only the
 algebraic codimension conclusion is asserted, with no closedness or PDE claim.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 
