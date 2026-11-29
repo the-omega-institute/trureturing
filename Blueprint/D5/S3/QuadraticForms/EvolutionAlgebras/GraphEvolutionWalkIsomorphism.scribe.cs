@@ -51,7 +51,10 @@ internal sealed class GraphEvolutionWalkIsomorphismDocument : IScribeDocumentDef
                         + "clause in Conjecture 1 is outside this declaration. The singleton is excluded "
                         + "because the source convention uses positive-length connectivity and the walk "
                         + "product would otherwise divide by a zero degree."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kaygorodov2026-question-26-graph-random-walk"),
+                    ResolutionKind.Proved)))));
 
     private static Formula V(string name) => F.Id(name);
     private static Formula C(string name, params Formula[] args) =>
