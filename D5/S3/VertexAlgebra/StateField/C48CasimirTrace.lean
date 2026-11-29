@@ -205,7 +205,9 @@ private theorem trace_eq_primary_of_vacuum_diagonal_zero [FiniteDimensional ℂ 
   exact (LinearMap.trace_conj' (G.modeBlock hv 3 3) split.symm).symm.trans traceSplit
 
 include vir grades gradeOne hi primaryRange in
-private theorem trace_eq_primary_of_highest [FiniteDimensional ℂ P]
+/-- For a primary of weight at least four, the vacuum-descendant diagonal
+entry vanishes, so the grade-three trace equals the compressed primary trace. -/
+theorem trace_eq_primary_of_highest [FiniteDimensional ℂ P]
     (translate : F.translation = μ 0 ω) {h : ℤ} {v : V} (hv : v ∈ G.grade h) (hh : 4 ≤ h)
     (highest : ∀ r > (0 : ℤ), μ (r + 1) ω v = 0) :
     LinearMap.trace ℂ (G.grade 3) (G.modeBlock hv 3 3) =
