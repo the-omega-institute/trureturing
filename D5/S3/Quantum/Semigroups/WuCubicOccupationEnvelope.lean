@@ -6,7 +6,6 @@
    utility: none
    digest: Scalar occupation envelope for the ordinary two-mode Wu cubic deficit. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Data.Fin.VecNotation
@@ -16,8 +15,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-!
 At cubic exponent three, the exact edge expansion consists of a symmetric

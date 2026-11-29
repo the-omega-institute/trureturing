@@ -5,11 +5,8 @@
    anchors: []
    utility: none
    digest: The exterior loss of a chordal triangle strip is bounded by its seam contributions. -/
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.EuclideanChordalScalar
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 

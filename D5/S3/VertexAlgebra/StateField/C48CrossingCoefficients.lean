@@ -8,15 +8,12 @@
 
 module
 
-import OmegaBuild.Commands
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.RingTheory.PowerSeries.Binomial
 
 /-! The product-channel coefficient extraction for a symmetric genus-zero
 numerator with pole order six. The extraction proof is due to lexa-ms,
 C48CrossingCoefficients.lean at `64e8a6e1e7d9952a3fbbaa957c149a787fe2607e`. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

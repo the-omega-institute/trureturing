@@ -5,13 +5,10 @@
    anchors: []
    utility: none
    digest: A fractional selection of eigenvalues can be replaced by an equally large set of lowest costs. -/
-import OmegaBuild.Commands
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Max
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 

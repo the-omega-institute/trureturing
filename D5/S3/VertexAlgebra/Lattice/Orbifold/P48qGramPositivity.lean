@@ -15,9 +15,6 @@ import Mathlib.Algebra.Order.Star.Real
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Integer
 import Mathlib.Tactic.FinCases
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 Positive definiteness of the Gram matrix from Nebe's Catalogue of Lattices.

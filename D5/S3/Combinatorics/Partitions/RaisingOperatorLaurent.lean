@@ -15,8 +15,6 @@ Additive evaluation of Laurent products of raising roots and of the determinant
 factorization for cross roots at a rectangular block.
 -/
 
-compile_only_with_mathlib
-
 @[expose] public section
 
 set_option autoImplicit false

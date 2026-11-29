@@ -6,12 +6,9 @@
    utility: none
    digest: Reflected-pair compression for mixed edge energy. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.SpectralBounds.MixedAdjacency
 
 /-! Omega original. Reflected-pair compression for mixed edge energy. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

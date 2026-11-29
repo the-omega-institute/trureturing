@@ -6,7 +6,6 @@
    utility: none
    digest: The five occupation coordinates of the half-spin weight system for the compact ten-dimensional orthogonal Lie algebra. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Basic.Real.Basic
@@ -19,8 +18,6 @@ import Mathlib.Tactic.Ring
 
 The five occupation coordinates of the half-spin weight system for the
 compact ten-dimensional orthogonal Lie algebra. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

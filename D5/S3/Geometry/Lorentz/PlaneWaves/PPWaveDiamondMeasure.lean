@@ -6,7 +6,6 @@
    utility: none
    digest: Lebesgue volume of the chronological interval between axial endpoints of a quadratic plane wave. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Lorentz.PlaneWaves.PPWaveChronology
 import D5.S3.Geometry.Lorentz.PlaneWaves.PPWaveDiamond
 import Mathlib.MeasureTheory.Integral.Layercake
@@ -17,8 +16,6 @@ Omega original.
 
 Lebesgue volume of the chronological interval between axial endpoints of a quadratic plane wave.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

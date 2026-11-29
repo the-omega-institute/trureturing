@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.Real.Sqrt
@@ -25,8 +24,6 @@ import Mathlib.Tactic.Ring
 Positive half-products of sine and tangent at odd order, obtained from the
 primitive-root product and the sine double-angle formula.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

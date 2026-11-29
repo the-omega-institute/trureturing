@@ -16,9 +16,6 @@ import Mathlib.Tactic.Group
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.TFAE
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 # Fixed coordinate-interchange kernels

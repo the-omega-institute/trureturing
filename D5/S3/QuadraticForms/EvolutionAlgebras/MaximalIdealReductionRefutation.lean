@@ -15,7 +15,6 @@ idempotent. A nonzero idempotent for the parameter 1 + ε would force
 Direct frozen dependencies: none.
 -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Module.Torsion.Basic
 import Mathlib.LinearAlgebra.StdBasis
@@ -34,8 +33,6 @@ Their cube criterion already yields a counterexample over ℤ localized at 3,
 using parameters 1 and 4. Here the coefficient ring is finite and local with
 a nonzero square-zero element.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

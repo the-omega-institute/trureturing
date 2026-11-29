@@ -6,7 +6,6 @@
    utility: none
    digest: Null and timelike focusing, light-sheet area, FLRW lifetime, and extremal potentials. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Lorentz.SachsJacobsonEinstein4D
 import D5.S3.Geometry.Lorentz.FLRWCosmologyFriedmann4D
 import D5.S3.Geometry.Lorentz.BlackHoleThermodynamics4D
@@ -17,8 +16,6 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.TangentCone.Real
 
 /-! Finite regularity bounds for null optics and cosmological expansion in four dimensions. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

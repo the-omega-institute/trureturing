@@ -6,14 +6,11 @@
    utility: none
    digest: The largest real eigenvalue of the mixed degree–adjacency matrix. -/
 
-import OmegaBuild.Commands
 import D5.S3.LinearAlgebra.Matrix.RealRayleigh
 import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 
 /-! Omega original. The largest real eigenvalue of the mixed degree–adjacency matrix. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

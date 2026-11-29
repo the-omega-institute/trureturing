@@ -20,9 +20,6 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qFixedRankCertificate
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qGramCertificate
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 The complex bilinear lattice form gives the coefficient pairing for the two

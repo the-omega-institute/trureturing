@@ -12,11 +12,8 @@ import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Tactic.Positivity
-import OmegaBuild.Commands
 
 /-! A family of counterexamples to first-block injectivity for labelled quantum Sudoku. -/
-
-compile_only_with_mathlib
 
 open scoped BigOperators Matrix
 

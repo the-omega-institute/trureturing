@@ -6,11 +6,8 @@
    utility: none
    digest: Mean and Jung center interpolation across clique-tree separators. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeBanachPotential
 import D5.S3.Combinatorics.Graph.Chordal.L1Geometry.L1Jung
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

@@ -20,7 +20,6 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-!
 # The attainable fourth centered moments of positive Prony families
@@ -29,8 +28,6 @@ The normalized, centered scalar Prony coefficients in Chapter 14 §14.3
 of *Omega Unification* have an exact fifth-coefficient range once the
 first four have been prescribed.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

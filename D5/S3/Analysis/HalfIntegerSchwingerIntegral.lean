@@ -6,7 +6,6 @@
    utility: none
    digest: An elementary Schwinger integral obtained by differentiating Gaussian subordination and applying reciprocal substitution. -/
 
-import OmegaBuild.Commands
 import D5.S3.Analysis.GaussianSubordination
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -22,8 +21,6 @@ Omega original.
 An elementary Schwinger integral obtained by differentiating Gaussian subordination
 and applying reciprocal substitution.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

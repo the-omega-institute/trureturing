@@ -12,15 +12,12 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FunProp
-import OmegaBuild.Commands
 
 /-!
 Omega original.
 
 Smooth windows for the local sublevel of a planar map.
 -/
-
-compile_only_with_mathlib
 
 namespace Omega.Analysis.PlanarSublevelSandwich
 
