@@ -1328,6 +1328,50 @@ private theorem shortHookCount_eq_abacus (κ : YoungDiagram) (k i : ℕ) :
     · omega
     · omega
 
+/-- The next vacancy on the same abacus runner is the first row excluded
+by the raising bound for the present row. -/
+private theorem abacusHole_downRow (κ : YoungDiagram) (k : ℕ) (core : IsCore k κ) (i : ℕ) :
+    abacusHole κ (i + k + 1 - shortHookCount κ k i) = abacusHole κ i - (k + 1 : ℤ) := by
+  classical
+  have hhole : ¬ Occupied κ (abacusHole κ i) :=
+    (abacus_not_occupied_iff κ _).mpr ⟨i, rfl⟩
+  have hdown : ¬ Occupied κ (abacusHole κ i - (k + 1 : ℤ)) := by
+    intro h
+    apply hhole
+    convert (isCore_iff_abacus_closed κ k).mp core _ h using 1
+    ring
+  obtain ⟨j, hj⟩ := (abacus_not_occupied_iff κ _).mp hdown
+  have hij : i < j := (abacusHole_strictAnti κ).lt_iff_gt.mp (by rw [hj]; omega)
+  let C := (Finset.range k).filter fun d : ℕ =>
+    ¬ Occupied κ (abacusHole κ i - (d : ℤ) - 1)
+  have hc : shortHookCount κ k i + C.card = k := by
+    rw [shortHookCount_eq_abacus]
+    exact (Finset.card_filter_add_card_filter_not _).trans (Finset.card_range k)
+  have hcard : (Finset.Ioo i j).card = C.card := by
+    refine Finset.card_bij (fun r _ => (abacusHole κ i - abacusHole κ r - 1).toNat) ?_ ?_ ?_
+    · intro r hr
+      obtain ⟨hir, hrj⟩ := Finset.mem_Ioo.mp hr
+      have h₁ := abacusHole_strictAnti κ hir
+      have h₂ := abacusHole_strictAnti κ hrj
+      have hindex : ((abacusHole κ i - abacusHole κ r - 1).toNat : ℤ) =
+          abacusHole κ i - abacusHole κ r - 1 := Int.toNat_of_nonneg (by omega)
+      refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), ?_⟩
+      exact (abacus_not_occupied_iff κ _).mpr ⟨r, by rw [hindex]; omega⟩
+    · intro r hr s hs h
+      have h₁ := abacusHole_strictAnti κ (Finset.mem_Ioo.mp hr).1
+      have h₂ := abacusHole_strictAnti κ (Finset.mem_Ioo.mp hs).1
+      exact (abacusHole_strictAnti κ).injective (by omega)
+    · intro d hd
+      obtain ⟨hdk, hh⟩ := Finset.mem_filter.mp hd
+      have hlt := Finset.mem_range.mp hdk
+      obtain ⟨r, hr⟩ := (abacus_not_occupied_iff κ _).mp hh
+      have h₁ : i < r := (abacusHole_strictAnti κ).lt_iff_gt.mp (by rw [hr]; omega)
+      have h₂ : r < j := (abacusHole_strictAnti κ).lt_iff_gt.mp (by rw [hr, hj]; omega)
+      exact ⟨r, Finset.mem_Ioo.mpr ⟨h₁, h₂⟩, by rw [hr]; omega⟩
+  rw [Nat.card_Ioo] at hcard
+  have hidx : i + k + 1 - shortHookCount κ k i = j := by omega
+  rwa [hidx]
+
 private noncomputable def tailMin (κ : YoungDiagram) (k : ℕ)
     (core : IsCore k κ) (r : Fin (k + 1)) : ℤ :=
   Classical.choose (abacus_residue_tail κ k core r)
@@ -1557,6 +1601,100 @@ private theorem shortHookCount_pos_lt_height {κ : YoungDiagram} {i k : ℕ}
   obtain ⟨⟨a, b⟩, hc⟩ := Finset.card_pos.mp h
   obtain ⟨hc', rfl⟩ := YoungDiagram.mem_row_iff.mp (Finset.mem_filter.mp hc).1
   exact YoungDiagram.mem_iff_lt_colLen.mp (κ.up_left_mem le_rfl (Nat.zero_le b) hc')
+
+private theorem shortHookCount_antitone (κ : YoungDiagram) (core : IsCore k κ) :
+    Antitone (shortHookCount κ k) := by
+  classical
+  intro i j hij
+  rw [shortHookCount_eq_tailRank κ k core i, shortHookCount_eq_tailRank κ k core j]
+  apply Finset.card_le_card
+  intro l hl
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+    (Finset.mem_filter.mp hl).2.trans_le ((abacusHole_strictAnti κ).antitone hij)⟩
+
+private theorem shortHookCount_pos_of_lt_height (κ : YoungDiagram) (hk : 0 < k)
+    (core : IsCore k κ) {i : ℕ} (hi : i < κ.colLen 0) :
+    0 < shortHookCount κ k i := by
+  let b := κ.colLen 0 - 1
+  let j := κ.rowLen b - 1
+  have hb : b < κ.colLen 0 := by dsimp [b]; omega
+  have h0 : (b, 0) ∈ κ := YoungDiagram.mem_iff_lt_colLen.mpr hb
+  have hrow := YoungDiagram.mem_iff_lt_rowLen.mp h0
+  have hc : (b, j) ∈ κ := YoungDiagram.mem_iff_lt_rowLen.mpr (by dsimp [j]; omega)
+  have hl := YoungDiagram.mem_iff_lt_colLen.mp hc
+  have hcol := κ.colLen_anti 0 j (Nat.zero_le j)
+  have hone : hookLength κ (b, j) = 1 := by
+    unfold hookLength
+    dsimp [b, j] at *
+    omega
+  have hs : 0 < shortHookCount κ k b := by
+    apply Finset.card_pos.mpr
+    exact ⟨(b, j), Finset.mem_filter.mpr ⟨YoungDiagram.mk_mem_row_iff.mpr hc, hone ▸ hk⟩⟩
+  exact hs.trans_le (shortHookCount_antitone κ core (by dsimp [b]; omega))
+
+private theorem boundedRows_eq_map_shortHookCount (κ : YoungDiagram) (hk : 0 < k)
+    (core : IsCore k κ) :
+    boundedRows k κ = (List.range (κ.colLen 0)).map (shortHookCount κ k) := by
+  unfold boundedRows
+  apply List.filter_eq_self.mpr
+  intro n hn
+  obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hn
+  exact decide_eq_true (shortHookCount_pos_of_lt_height κ hk core (List.mem_range.mp hi))
+
+private theorem boundedRows_length (κ : YoungDiagram) (hk : 0 < k) (core : IsCore k κ) :
+    (boundedRows k κ).length = κ.colLen 0 := by
+  rw [boundedRows_eq_map_shortHookCount κ hk core, List.length_map, List.length_range]
+
+private theorem boundedRows_get (κ : YoungDiagram) (hk : 0 < k) (core : IsCore k κ)
+    (i : Fin (boundedRows k κ).length) :
+    (boundedRows k κ).get i = shortHookCount κ k i.val := by
+  match κ, boundedRows k κ, boundedRows_eq_map_shortHookCount κ hk core, i with
+  | κ, _, rfl, ⟨i, hi⟩ =>
+    simp only [List.get_eq_getElem, List.getElem_map, List.getElem_range]
+
+private theorem abacusHole_eq_of_boundedRows_eq (κ τ : YoungDiagram) (hk : 0 < k)
+    (hκ : IsCore k κ) (hτ : IsCore k τ) (hrows : boundedRows k κ = boundedRows k τ)
+    (i : ℕ) : abacusHole κ i = abacusHole τ i := by
+  classical
+  have hheight : κ.colLen 0 = τ.colLen 0 := by
+    rw [← boundedRows_length κ hk hκ, ← boundedRows_length τ hk hτ, hrows]
+  have hbound (j : ℕ) (hj : j < κ.colLen 0) :
+      shortHookCount κ k j = shortHookCount τ k j := by
+    have hh : j < (boundedRows k κ).length := by rwa [boundedRows_length κ hk hκ]
+    have hτj : j < (boundedRows k τ).length := hrows ▸ hh
+    have he := congrArg (fun L : List ℕ => L[j]?) hrows
+    rw [List.getElem?_eq_getElem hh, List.getElem?_eq_getElem hτj, Option.some.injEq] at he
+    change (boundedRows k κ).get ⟨j, hh⟩ = (boundedRows k τ).get ⟨j, hτj⟩ at he
+    rwa [boundedRows_get κ hk hκ, boundedRows_get τ hk hτ] at he
+  generalize hm : κ.colLen 0 - i = N
+  induction N using Nat.strong_induction_on generalizing i with
+  | h N ih =>
+    by_cases hi : i < κ.colLen 0
+    · let j := i + k + 1 - shortHookCount κ k i
+      have hle : shortHookCount κ k i ≤ k := by
+        rw [shortHookCount_eq_abacus]
+        exact (Finset.card_filter_le _ _).trans (Finset.card_range k).le
+      have hij : i < j := by dsimp [j]; omega
+      have hdown := ih (κ.colLen 0 - j) (by omega) j rfl
+      have hleft := abacusHole_downRow κ k hκ i
+      have hright := abacusHole_downRow τ k hτ i
+      rw [← hbound i hi] at hright
+      change abacusHole κ j = _ at hleft
+      change abacusHole τ j = _ at hright
+      omega
+    · rw [abacusHole_of_ge_height κ (Nat.le_of_not_gt hi),
+        abacusHole_of_ge_height τ (hheight ▸ Nat.le_of_not_gt hi)]
+
+private theorem core_eq_of_boundedRows_eq (κ τ : YoungDiagram) (hk : 0 < k)
+    (hκ : IsCore k κ) (hτ : IsCore k τ) (hrows : boundedRows k κ = boundedRows k τ) : κ = τ := by
+  have hlen (i : ℕ) : κ.rowLen i = τ.rowLen i := by
+    have h := abacusHole_eq_of_boundedRows_eq κ τ hk hκ hτ hrows i
+    unfold abacusHole at h
+    omega
+  apply SetLike.ext
+  rintro ⟨i, j⟩
+  change (i, j) ∈ κ ↔ (i, j) ∈ τ
+  rw [YoungDiagram.mem_iff_lt_rowLen, YoungDiagram.mem_iff_lt_rowLen, hlen]
 
 private theorem boundedRows_count_at_height (κ : YoungDiagram) (height p : ℕ)
     (hp : 0 < p) (hh : κ.colLen 0 ≤ height) :
@@ -3103,6 +3241,799 @@ private abbrev ExteriorRows (A B : List ℕ) := Fin A.length ⊕ Fin B.length
 private def appendedWidth (A B : List ℕ) : ExteriorRows A B → ℕ :=
   Sum.elim A.get B.get
 
+private theorem exteriorEval_append_one {R G ι : Type*} [CommRing R] [AddCommGroup G]
+    (s : Finset ι) (x : ι → G) (g : G → R) (f : ℤ → R)
+    (hzero : f 0 = 1) (hneg : ∀ z < 0, f z = 0) (p : AddMonoidAlgebra R G) :
+    exteriorEval (fun e : G × ℤ => g e.1 * f (1 + e.2))
+        (AddMonoidAlgebra.mapDomainRingHom R (AddMonoidHom.inl G ℤ) p *
+          ∏ a ∈ s, (1 - exponentMonomial (x a, (-1 : ℤ)))) =
+      f 1 * exteriorEval g p -
+        ∑ a ∈ s, exteriorEval (fun e => g (e + x a)) p := by
+  classical
+  induction p using AddMonoidAlgebra.induction_linear with
+  | zero => simp
+  | add p q hp hq =>
+    simp only [map_add, add_mul, mul_add, hp, hq, Finset.sum_add_distrib]
+    abel
+  | single v c =>
+    let C : R →+* AddMonoidAlgebra R (G × ℤ) := AddMonoidAlgebra.singleZeroRingHom
+    have hsign (n : ℕ) : (-1 : AddMonoidAlgebra R (G × ℤ)) ^ n =
+        AddMonoidAlgebra.single 0 ((-1 : R) ^ n) := by
+      change _ = C _
+      rw [map_pow, map_neg, map_one]
+    change exteriorEval _ (AddMonoidAlgebra.mapDomain (AddMonoidHom.inl G ℤ)
+      (AddMonoidAlgebra.single v c) * _) = _
+    rw [AddMonoidAlgebra.mapDomain_single, Finset.prod_sub, Finset.mul_sum, map_sum]
+    have hfst (U : Finset ι) :
+        (∑ a ∈ U, (x a, (-1 : ℤ))).1 = ∑ a ∈ U, x a := by
+      change AddMonoidHom.fst G ℤ (∑ a ∈ U, (x a, (-1 : ℤ))) = _
+      rw [map_sum]
+      rfl
+    have hsnd (U : Finset ι) :
+        (∑ a ∈ U, (x a, (-1 : ℤ))).2 = -(U.card : ℤ) := by
+      change AddMonoidHom.snd G ℤ (∑ a ∈ U, (x a, (-1 : ℤ))) = _
+      simp [map_sum, AddMonoidHom.snd, Finset.sum_const]
+    simp only [hsign, exponentMonomial, Finset.prod_const_one, AddMonoidAlgebra.prod_single,
+      AddMonoidAlgebra.single_mul_single, AddMonoidHom.inl_apply, mul_one,
+      exteriorEval, AddMonoidAlgebra.liftNC_single, AddMonoidHom.id_apply,
+      Multiplicative.toAdd, Equiv.symm_apply_apply, Prod.fst_add, Prod.snd_add, zero_add,
+      hfst, hsnd]
+    let term (U : Finset ι) :=
+      c * (-1 : R) ^ U.card * (g (v + ∑ a ∈ U, x a) * f (1 - U.card))
+    have hsum :
+        (∑ U ∈ s.powerset, term U) =
+          ∑ U ∈ s.powersetCard 0 ∪ s.powersetCard 1, term U := by
+      symm
+      apply Finset.sum_subset
+      · intro U hU
+        rcases Finset.mem_union.mp hU with hU | hU
+        · exact Finset.mem_powerset.mpr (Finset.mem_powersetCard.mp hU).1
+        · exact Finset.mem_powerset.mpr (Finset.mem_powersetCard.mp hU).1
+      · intro U hU hout
+        have hcard : 1 < U.card := by
+          by_contra! hcard
+          have hc : U.card = 0 ∨ U.card = 1 := by omega
+          exact hout (Finset.mem_union.mpr (hc.imp
+            (fun h => Finset.mem_powersetCard.mpr ⟨Finset.mem_powerset.mp hU, h⟩)
+            (fun h => Finset.mem_powersetCard.mpr ⟨Finset.mem_powerset.mp hU, h⟩)))
+        simp [term, hneg _ (by omega : (1 : ℤ) - U.card < 0)]
+    change (∑ U ∈ s.powerset, term U) = _
+    rw [hsum, Finset.sum_union (Finset.disjoint_powersetCard_of_ne (by decide) s s),
+      Finset.powersetCard_zero, Finset.powersetCard_one, Finset.sum_map]
+    simp only [term, Finset.sum_singleton, Finset.card_empty, Finset.sum_empty, add_zero,
+      Nat.cast_zero, sub_zero, pow_zero, mul_one, Finset.card_singleton, Function.Embedding.coeFn_mk,
+      Nat.cast_one, sub_self, hzero, pow_one, mul_neg]
+    simp only [neg_mul, Finset.sum_neg_distrib, sub_eq_add_neg]
+    congr 1
+    ring
+
+private noncomputable def rowShiftEval (A : List ℕ) (e : Fin A.length → ℤ) :
+    MvPolynomial σ ℚ :=
+  ∏ a : Fin A.length, completeAt σ ((A.get a : ℤ) + e a)
+
+private noncomputable def rowRaisingProduct (k : ℕ) (A : List ℕ) :
+    AddMonoidAlgebra (MvPolynomial σ ℚ) (Fin A.length → ℤ) :=
+  rootFactors (rowEdge k A) fun a => Pi.single a 1
+
+private noncomputable def raisingPolynomialRowsShifted (k : ℕ) (A : List ℕ)
+    (e : Fin A.length → ℤ) : MvPolynomial σ ℚ :=
+  exteriorEval (fun v => rowShiftEval σ A (v + e)) (rowRaisingProduct σ k A)
+
+private theorem raisingPolynomialRowsShifted_zero (k : ℕ) (A : List ℕ) :
+    raisingPolynomialRowsShifted σ k A 0 = raisingPolynomialRows σ k A := by
+  simp only [raisingPolynomialRowsShifted, add_zero]
+  symm
+  exact raisingPolynomialRows_eq_exteriorEval σ k A (Equiv.refl _)
+    (AddMonoidHom.id _) (fun a => Pi.single a 1) (rowShiftEval σ A)
+    (fun _ => rfl) (fun _ => rfl)
+
+/-- The length-one row selects either no incoming root or one incoming root.
+All selections of two or more evaluate to zero at the appended coordinate. -/
+private theorem raisingPolynomialRows_append_one (k : ℕ) (A : List ℕ) :
+    MvPolynomial.hsymm σ ℚ 1 * raisingPolynomialRows σ k A =
+      raisingPolynomialRows σ k (A ++ [1]) +
+        ∑ a ∈ incomingRows k A 0, raisingPolynomialRowsShifted σ k A (Pi.single a 1) := by
+  classical
+  let B : List ℕ := [1]
+  let : Unique (Fin B.length) := inferInstanceAs (Unique (Fin 1))
+  let last : Fin B.length := 0
+  let G := Fin A.length → ℤ
+  let F : (Fin (A ++ B).length → ℤ) →+ G × ℤ :=
+    { toFun := fun e => (fun a => e (leftRow A B a), e (rightRow A B last))
+      map_zero' := rfl
+      map_add' := fun _ _ => rfl }
+  let d := appendRowEquiv A B
+  let v : ExteriorRows A B → G × ℤ :=
+    Sum.elim (fun a => (Pi.single a 1, 0)) (fun _ => (0, 1))
+  let g := rowShiftEval σ A
+  let f := completeAt σ
+  have hleft (a b : Fin A.length) : leftRow A B a = leftRow A B b ↔ a = b := by
+    simpa only [d, appendRowEquiv_inl, Sum.inl.injEq] using
+      (d.injective.eq_iff (a := Sum.inl a) (b := Sum.inl b))
+  have hmix (a : Fin A.length) (b : Fin B.length) : leftRow A B a ≠ rightRow A B b := by
+    intro h
+    have h' : d (.inl a) = d (.inr b) := h
+    exact Sum.inl_ne_inr (d.injective h')
+  have hbasis (a : ExteriorRows A B) : F (Pi.single (d a) 1) = v a := by
+    cases a with
+    | inl a =>
+      apply Prod.ext
+      · funext b
+        simp only [F, d, v, AddMonoidHom.coe_mk, ZeroHom.coe_mk, appendRowEquiv_inl,
+          Sum.elim_inl, Pi.single_apply, hleft]
+      · simp [F, d, v, Pi.single_apply, (hmix a last).symm]
+    | inr b =>
+      have hb : b = last := Subsingleton.elim _ _
+      subst b
+      apply Prod.ext
+      · funext a
+        simp [F, d, v, Pi.single_apply, hmix a last]
+        rfl
+      · simp [F, d, v]
+  have heval (e : Fin (A ++ B).length → ℤ) :
+      g (F e).1 * f (1 + (F e).2) =
+        ∏ a : Fin (A ++ B).length, completeAt σ (((A ++ B).get a : ℤ) + e a) := by
+    rw [← d.prod_comp, Fintype.prod_sum_type]
+    have hlast (b : Fin B.length) : b = last := Subsingleton.elim _ _
+    simp only [g, f, rowShiftEval, d, F, AddMonoidHom.coe_mk, ZeroHom.coe_mk,
+      appendRowEquiv_inl, appendRowEquiv_inr, get_leftRow, get_rightRow]
+    congr 1
+    rw [Fintype.prod_unique]
+    simp [hlast, B, last]
+  have hOld (a b : Fin A.length) :
+      rowEdge k (A ++ B) (d (.inl a)) (d (.inl b)) ↔ rowEdge k A a b := by
+    simp only [d, appendRowEquiv_inl, rowEdge, get_leftRow, Fin.lt_def]
+    rfl
+  have hCross (a : Fin A.length) (b : Fin B.length) :
+      rowEdge k (A ++ B) (d (.inl a)) (d (.inr b)) ↔ a ∈ incomingRows k A 0 := by
+    have hb : b.val = 0 := by have := b.isLt; change b.val < 1 at this; omega
+    have ht := raisingPairs_append_cross k A B a b
+    simpa [d, rowEdge, raisingPairs, incomingRows, hb] using ht
+  have hBack (a : Fin B.length) (b : ExteriorRows A B) :
+      ¬ rowEdge k (A ++ B) (d (.inr a)) (d b) := by
+    intro h
+    have hlt := Fin.lt_def.mp h.1
+    cases b with
+    | inl b =>
+      have hb := b.isLt
+      simp only [d, appendRowEquiv_inl, appendRowEquiv_inr, leftRow, rightRow] at hlt
+      omega
+    | inr b =>
+      have hab : a = b := Subsingleton.elim _ _
+      simp [hab] at hlt
+  have hGraph :
+      rootFactors (R := MvPolynomial σ ℚ) (fun a b => rowEdge k (A ++ B) (d a) (d b)) v =
+        AddMonoidAlgebra.mapDomainRingHom _ (AddMonoidHom.inl G ℤ) (rowRaisingProduct σ k A) *
+          ∏ a ∈ incomingRows k A 0, (1 - exponentMonomial (Pi.single a 1, (-1 : ℤ))) := by
+    have hmap (e : G) :
+        AddMonoidAlgebra.mapDomainRingHom (MvPolynomial σ ℚ) (AddMonoidHom.inl G ℤ)
+          (exponentMonomial e) = exponentMonomial (e, (0 : ℤ)) := by
+      exact AddMonoidAlgebra.mapDomain_single
+    conv_lhs => unfold rootFactors
+    rw [Fintype.prod_sum_type]
+    simp only [hBack, ite_false, Finset.prod_const_one, mul_one]
+    simp only [Fintype.prod_sum_type, hOld, hCross, v, Sum.elim_inl, Sum.elim_inr,
+      Prod.mk_sub_mk, sub_zero, zero_sub, Fintype.prod_unique]
+    rw [Finset.prod_mul_distrib]
+    congr 1
+    · unfold rowRaisingProduct rootFactors
+      rw [map_prod]
+      refine Finset.prod_congr rfl fun a _ => ?_
+      rw [map_prod]
+      refine Finset.prod_congr rfl fun b _ => ?_
+      by_cases h : rowEdge k A a b
+      · rw [ite_eq_left h, ite_eq_left h, map_sub, map_one, hmap]
+      · rw [ite_eq_right h, ite_eq_right h, map_one]
+    · rw [← Finset.prod_filter]
+      simp
+  have hnew := raisingPolynomialRows_eq_exteriorEval σ k (A ++ B) d F v
+    (fun e => g e.1 * f (1 + e.2)) hbasis heval
+  have hzero : f 0 = 1 := by simp [f, completeAt]
+  have hneg (z : ℤ) (hz : z < 0) : f z = 0 := by simp [f, completeAt, hz]
+  have hsplit := exteriorEval_append_one (incomingRows k A 0) (fun a => Pi.single a 1)
+    g f hzero hneg (rowRaisingProduct σ k A)
+  rw [hGraph, hsplit] at hnew
+  have hold : exteriorEval g (rowRaisingProduct σ k A) = raisingPolynomialRows σ k A := by
+    simpa only [raisingPolynomialRowsShifted, add_zero] using raisingPolynomialRowsShifted_zero σ k A
+  have hone : f 1 = MvPolynomial.hsymm σ ℚ 1 := by simp [f, completeAt]
+  rw [hold, hone] at hnew
+  change raisingPolynomialRows σ k (A ++ [1]) = _ at hnew
+  unfold raisingPolynomialRowsShifted
+  rw [hnew]
+  abel
+
+private noncomputable def finiteRootProduct {R ι : Type*} [CommRing R] [DecidableEq ι]
+    (E : Finset (ι × ι)) : AddMonoidAlgebra R (ι → ℤ) :=
+  ∏ p ∈ E, (1 - rootMonomial p)
+
+private noncomputable def evalFiniteRoots {R ι : Type*} [CommRing R] [Fintype ι]
+    [DecidableEq ι] (f : ℤ → R) (E : Finset (ι × ι)) (v : ι → ℤ) : R :=
+  exteriorEval (fun e => ∏ a, f ((v + e) a)) (finiteRootProduct E)
+
+private theorem evalFiniteRoots_erase {R ι : Type*} [CommRing R] [Fintype ι]
+    [DecidableEq ι] (f : ℤ → R) {E : Finset (ι × ι)} {p : ι × ι} (hp : p ∈ E)
+    (v : ι → ℤ) :
+    evalFiniteRoots f E v = evalFiniteRoots f (E.erase p) v -
+      evalFiniteRoots f (E.erase p) (v + (Pi.single p.1 1 - Pi.single p.2 1)) := by
+  classical
+  let Q := finiteRootProduct (R := R) (E.erase p)
+  let x : ι → ℤ := Pi.single p.1 1 - Pi.single p.2 1
+  have hprod : finiteRootProduct (R := R) E = (1 - rootMonomial p) * Q := by
+    dsimp only [Q, finiteRootProduct]
+    rw [mul_comm, Finset.prod_erase_mul _ _ hp]
+  unfold evalFiniteRoots
+  rw [hprod, sub_mul, one_mul, map_sub]
+  congr 1
+  change exteriorEval (fun e => ∏ a, f ((v + e) a))
+    (AddMonoidAlgebra.single x 1 * Q) = exteriorEval (fun e => ∏ a, f ((v + x + e) a)) Q
+  induction Q using AddMonoidAlgebra.induction_linear with
+  | zero => simp
+  | add a b ha hb => rw [mul_add, map_add, ha, hb, map_add]
+  | single a c =>
+    simp only [AddMonoidAlgebra.single_mul_single, one_mul, exteriorEval,
+      AddMonoidAlgebra.liftNC_single, AddMonoidHom.id_apply, Multiplicative.toAdd,
+      Equiv.symm_apply_apply, add_assoc]
+
+private theorem evalFiniteRoots_reindex {R ι : Type*} [CommRing R] [Fintype ι]
+    [DecidableEq ι] (f : ℤ → R) (E : Finset (ι × ι)) (s : Equiv.Perm ι)
+    (hE : E.map (Equiv.prodCongr s s).toEmbedding = E) (v : ι → ℤ) :
+    evalFiniteRoots f E v = evalFiniteRoots f E (v ∘ s) := by
+  classical
+  let F : (ι → ℤ) →+ (ι → ℤ) :=
+    { toFun := fun e => e ∘ s.symm
+      map_zero' := rfl
+      map_add' := fun _ _ => rfl }
+  have hb (a : ι) : F (Pi.single a 1) = Pi.single (s a) 1 := by
+    ext b
+    change (Pi.single a 1 : ι → ℤ) (s.symm b) = (Pi.single (s a) 1 : ι → ℤ) b
+    simp only [Pi.single_apply, s.symm_apply_eq]
+  have hMap : AddMonoidAlgebra.mapDomainRingHom R F (finiteRootProduct E) =
+      finiteRootProduct (E.map (Equiv.prodCongr s s).toEmbedding) := by
+    unfold finiteRootProduct
+    rw [map_prod, Finset.prod_map]
+    apply Finset.prod_congr rfl
+    intro a _
+    rw [map_sub, map_one]
+    congr 1
+    change AddMonoidAlgebra.mapDomain F (AddMonoidAlgebra.single _ 1) =
+      AddMonoidAlgebra.single (Pi.single (s a.1) 1 - Pi.single (s a.2) 1) 1
+    rw [AddMonoidAlgebra.mapDomain_single, map_sub, hb, hb]
+  unfold evalFiniteRoots
+  conv_lhs => rw [← hE, ← hMap]
+  rw [exteriorEval_mapDomain]
+  congr 2
+  funext e
+  change (∏ a, f (v a + e (s.symm a))) = ∏ a, f (v (s a) + e a)
+  rw [← Equiv.prod_comp s (fun a => f (v a + e (s.symm a)))]
+  simp only [Equiv.symm_apply_apply]
+
+
+private theorem evalFiniteRoots_twin {R ι : Type*} [CommRing R] [Fintype ι]
+    [DecidableEq ι] (f : ℤ → R) (E : Finset (ι × ι)) (a b : ι) (hab : a ≠ b)
+    (hp : (a, b) ∈ E)
+    (hs : let s := Equiv.swap a b
+      (E.erase (a, b)).map (Equiv.prodCongr s s).toEmbedding = E.erase (a, b))
+    (v : ι → ℤ) :
+    let x : ι → ℤ := Pi.single a 1 - Pi.single b 1
+    evalFiniteRoots f E (v ∘ Equiv.swap a b - x) = -evalFiniteRoots f E v := by
+  classical
+  let s := Equiv.swap a b
+  let x : ι → ℤ := Pi.single a 1 - Pi.single b 1
+  change evalFiniteRoots f E (v ∘ s - x) = _
+  have h (w : ι → ℤ) := evalFiniteRoots_reindex f (E.erase (a, b)) s hs w
+  have hx : (v + x) ∘ s = v ∘ s - x := by
+    funext c
+    by_cases ha : c = a
+    · subst c
+      simp [s, x, hab, Ne.symm hab, sub_eq_add_neg]
+    · by_cases hb : c = b
+      · subst c
+        simp [s, x, hab, Ne.symm hab, sub_eq_add_neg]
+      · simp [s, x, ha, hb, Equiv.swap_apply_of_ne_of_ne]
+  rw [evalFiniteRoots_erase f hp, evalFiniteRoots_erase f hp]
+  change evalFiniteRoots f _ (v ∘ s - x) - evalFiniteRoots f _ (v ∘ s - x + x) =
+    -(evalFiniteRoots f _ v - evalFiniteRoots f _ (v + x))
+  rw [sub_add_cancel, ← hx, ← h (v + x), ← h v]
+  abel
+
+private theorem evalFiniteRoots_twin_zero {R ι : Type*} [CommRing R] [Fintype ι]
+    [DecidableEq ι] (f : ℤ → R) (E : Finset (ι × ι)) (a b : ι) (hab : a ≠ b)
+    (hp : (a, b) ∈ E)
+    (hs : let s := Equiv.swap a b
+      (E.erase (a, b)).map (Equiv.prodCongr s s).toEmbedding = E.erase (a, b))
+    (v : ι → ℤ) (hv : v a + 1 = v b) : evalFiniteRoots f E v = 0 := by
+  classical
+  let s := Equiv.swap a b
+  let x : ι → ℤ := Pi.single a 1 - Pi.single b 1
+  have hx : v ∘ s = v + x := by
+    funext c
+    by_cases ha : c = a
+    · subst c
+      simp [s, x, hab, hv]
+    · by_cases hb : c = b
+      · subst c
+        simp [s, x, Ne.symm hab, ← hv]
+      · simp [s, x, ha, hb, Equiv.swap_apply_of_ne_of_ne]
+  rw [evalFiniteRoots_erase f hp]
+  change evalFiniteRoots f _ v - evalFiniteRoots f _ (v + x) = 0
+  rw [← hx, ← evalFiniteRoots_reindex f _ s hs v, sub_self]
+
+private noncomputable def incrementedRowRoots (k : ℕ) (A : List ℕ) (b : Fin A.length) :
+    Finset (Fin A.length × Fin A.length) :=
+  (raisingPairs k A).filter fun p => p.1 ≠ b ∨ p.2.val + A.get p.1 < p.1.val + k
+
+private noncomputable def boundaryInto (k : ℕ) (A : List ℕ) (a : Fin A.length) :
+    Finset (Fin A.length × Fin A.length) :=
+  (raisingPairs k A).filter fun p => p.2 = a ∧ p.2.val + A.get p.1 = p.1.val + k
+
+private theorem boundaryInto_eq_singleton (k : ℕ) {A : List ℕ} (hs : A.SortedGE)
+    {a : Fin A.length} {p : Fin A.length × Fin A.length} (hp : p ∈ boundaryInto k A a) :
+    boundaryInto k A a = {p} := by
+  classical
+  refine Finset.eq_singleton_iff_unique_mem.mpr ⟨hp, fun q hq => ?_⟩
+  have h₁ := (Finset.mem_filter.mp hp).2
+  have h₂ := (Finset.mem_filter.mp hq).2
+  have hsrc : p.1 = q.1 := by
+    apply (crossThreshold_strictMono k hs).injective
+    unfold crossThreshold
+    have ht : p.2.val = q.2.val := congrArg Fin.val (h₁.1.trans h₂.1.symm)
+    omega
+  exact Prod.ext hsrc.symm (h₂.1.trans h₁.1.symm)
+
+private theorem equalAdjacentRows_symmetric_roots (k : ℕ) (A : List ℕ)
+    (a b : Fin A.length) (hab : b.val = a.val + 1) (heq : A.get a = A.get b)
+    (hwidth : A.get b < k) :
+    let E := incrementedRowRoots k A b \ boundaryInto k A a
+    let s := Equiv.swap a b
+    (a, b) ∈ E ∧ (E.erase (a, b)).map (Equiv.prodCongr s s).toEmbedding = E.erase (a, b) := by
+  classical
+  let E := incrementedRowRoots k A b \ boundaryInto k A a
+  let s := Equiv.swap a b
+  change (a, b) ∈ E ∧ (E.erase (a, b)).map (Equiv.prodCongr s s).toEmbedding = E.erase (a, b)
+  have hn : a ≠ b := by intro h; subst b; omega
+  have hmem (x y : Fin A.length) :
+      (x, y) ∈ E ↔
+        x.val < y.val ∧ y.val + A.get x ≤ x.val + k ∧
+          (x = b → y.val + A.get x < x.val + k) ∧
+          (y = a → y.val + A.get x < x.val + k) := by
+    unfold E incrementedRowRoots boundaryInto raisingPairs
+    simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def]
+    constructor
+    · rintro ⟨⟨⟨hxy, hle⟩, hout⟩, hin⟩
+      refine ⟨hxy, hle, ?_, ?_⟩
+      · intro hx
+        exact hout.resolve_left (not_not_intro hx)
+      · intro hy
+        have hne : y.val + A.get x ≠ x.val + k := fun h => hin ⟨⟨hxy, hle⟩, hy, h⟩
+        omega
+    · rintro ⟨hxy, hle, hout, hin⟩
+      refine ⟨⟨⟨hxy, hle⟩, or_iff_not_imp_left.mpr (fun h => hout (not_not.mp h))⟩, ?_⟩
+      rintro ⟨_, hy, he⟩
+      exact (hin hy).ne he
+  refine ⟨(hmem a b).mpr ⟨by omega, by omega, by simp [hn], by simp [Ne.symm hn]⟩, ?_⟩
+  have hinv (x : Fin A.length) : s (s x) = x := Equiv.swap_apply_self a b x
+  have he (x y : Fin A.length) :
+      (s x, s y) ∈ E.erase (a, b) ↔ (x, y) ∈ E.erase (a, b) := by
+    have aux (x y : Fin A.length) (hx : x ≠ a) (hxb : x ≠ b)
+        (hy : y ≠ a) (hyb : y ≠ b) :
+        s x = x ∧ s y = y :=
+      ⟨Equiv.swap_apply_of_ne_of_ne hx hxb, Equiv.swap_apply_of_ne_of_ne hy hyb⟩
+    have hv (x : Fin A.length) (hx : x ≠ a) (hy : x ≠ b) :
+        x.val ≠ a.val ∧ x.val ≠ b.val :=
+      ⟨fun h => hx (Fin.ext h), fun h => hy (Fin.ext h)⟩
+    by_cases hxa : x = a
+    · subst x
+      by_cases hya : y = a
+      · subst y
+        simp [s, hmem, hn, Ne.symm hn]
+      · by_cases hyb : y = b
+        · subst y
+          simp [s, hmem, hn, Ne.symm hn]
+          omega
+        · obtain ⟨ha, hb⟩ := hv y hya hyb
+          simp only [s, Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hya hyb,
+            Finset.mem_erase, hmem, heq]
+          simp [hn, Ne.symm hn, hya, hyb]
+          omega
+    · by_cases hxb : x = b
+      · subst x
+        by_cases hya : y = a
+        · subst y
+          simp [s, hmem, hn, Ne.symm hn]
+          omega
+        · by_cases hyb : y = b
+          · subst y
+            simp [s, hmem, hn, Ne.symm hn]
+          · obtain ⟨ha, hb⟩ := hv y hya hyb
+            simp only [s, Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne hya hyb,
+              Finset.mem_erase, hmem, heq]
+            simp [hn, Ne.symm hn, hya, hyb]
+            omega
+      · by_cases hya : y = a
+        · subst y
+          obtain ⟨ha, hb⟩ := hv x hxa hxb
+          simp [s, hmem, hn, Ne.symm hn, hxa, hxb, Equiv.swap_apply_of_ne_of_ne hxa hxb]
+          omega
+        · by_cases hyb : y = b
+          · subst y
+            obtain ⟨ha, hb⟩ := hv x hxa hxb
+            simp [s, hmem, hn, Ne.symm hn, hxa, hxb, Equiv.swap_apply_of_ne_of_ne hxa hxb]
+            omega
+          · rw [(aux x y hxa hxb hya hyb).1, (aux x y hxa hxb hya hyb).2]
+  ext ⟨x, y⟩
+  constructor
+  · intro h
+    obtain ⟨⟨u, v⟩, huv, hxy⟩ := Finset.mem_map.mp h
+    change (s u, s v) = (x, y) at hxy
+    rw [← hxy]
+    exact (he u v).mpr huv
+  · intro h
+    exact Finset.mem_map.mpr ⟨(s x, s y), (he x y).mpr h, Prod.ext (hinv x) (hinv y)⟩
+
+private def integerRows (A : List ℕ) (a : Fin A.length) : ℤ := A.get a
+
+/-- Straighten a single increment in the later of two equal adjacent rows.
+The earlier incoming boundary determines the new increment. The old outgoing
+boundary stays erased and is restored separately along the adjacent-row sequence. -/
+private theorem equalAdjacentRows_increment_eval {R : Type*} [CommRing R]
+    (f : ℤ → R) (k : ℕ) {A : List ℕ} (hs : A.SortedGE)
+    (a b : Fin A.length) (hab : b.val = a.val + 1) (heq : A.get a = A.get b)
+    (hwidth : A.get b < k) :
+    let E := incrementedRowRoots k A b
+    let S := boundaryInto k A a
+    let v : Fin A.length → ℤ := integerRows A + Pi.single b 1
+    (S = ∅ → evalFiniteRoots f E v = 0) ∧
+      ∀ p ∈ S, evalFiniteRoots f E v =
+        evalFiniteRoots f (E \ S) (integerRows A + Pi.single p.1 1) := by
+  classical
+  dsimp only
+  let E := incrementedRowRoots k A b
+  let S := boundaryInto k A a
+  let v : Fin A.length → ℤ := integerRows A + Pi.single b 1
+  change (S = ∅ → evalFiniteRoots f E v = 0) ∧
+    ∀ p ∈ S, evalFiniteRoots f E v =
+      evalFiniteRoots f (E \ S) (integerRows A + Pi.single p.1 1)
+  have hne : a ≠ b := by intro h; subst b; omega
+  obtain ⟨hroot, hsym⟩ := equalAdjacentRows_symmetric_roots k A a b hab heq hwidth
+  have heqz : integerRows A a = integerRows A b := congrArg (fun n : ℕ => (n : ℤ)) heq
+  have hv : v a + 1 = v b := by
+    simp [v, hne, heqz]
+  have hzero := evalFiniteRoots_twin_zero f (E \ S) a b hne hroot hsym v hv
+  constructor
+  · intro hS
+    simpa [hS] using hzero
+  · intro p hp
+    have hp' := Finset.mem_filter.mp hp
+    have ht := hp'.2.1
+    have hlt : p.1.val < a.val := by
+      have he := hp'.1
+      simp only [raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def] at he
+      simpa only [ht] using he.1
+    have hpa : p.1 ≠ a := by intro he; simp [he] at hlt
+    have hpb : p.1 ≠ b := by intro he; simp [he] at hlt; omega
+    have hpE : p ∈ E := Finset.mem_filter.mpr ⟨hp'.1, Or.inl hpb⟩
+    have hS : S = {p} := boundaryInto_eq_singleton k hs hp
+    have hES : E.erase p = E \ S := by rw [hS, Finset.sdiff_singleton_eq_erase]
+    rw [evalFiniteRoots_erase f hpE, hES, hzero, zero_sub]
+    let w : Fin A.length → ℤ := v + (Pi.single p.1 1 - Pi.single p.2 1)
+    have hw := evalFiniteRoots_twin f (E \ S) a b hne hroot hsym w
+    rw [← hw]
+    congr 1
+    funext c
+    by_cases ha : c = a
+    · subst c
+      simp [w, v, ht, hne, heqz, Ne.symm hne, Ne.symm hpb, Ne.symm hpa]
+    · by_cases hb : c = b
+      · subst c
+        simp [w, v, ht, hne, heqz, Ne.symm hne, Ne.symm hpa, Ne.symm hpb]
+      · simp [w, v, ht, ha, hb, Equiv.swap_apply_of_ne_of_ne]
+
+private def raisingBoundary (k : ℕ) (A : List ℕ) (b : Fin A.length) : ℕ :=
+  b.val + k - A.get b
+
+private theorem incrementedRowRoots_eq_erase (k : ℕ) {A : List ℕ} (b c : Fin A.length)
+    (hc : c.val = raisingBoundary k A b) (hw : A.get b < k) :
+    incrementedRowRoots k A b = (raisingPairs k A).erase (b, c) := by
+  classical
+  have hc' : c.val + A.get b = b.val + k := by unfold raisingBoundary at hc; omega
+  ext ⟨i, j⟩
+  simp only [incrementedRowRoots, Finset.mem_filter, Finset.mem_erase]
+  have hmem : (i, j) ∈ raisingPairs k A → j.val + A.get i ≤ i.val + k := by
+    simp only [raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact And.right
+  constructor
+  · rintro ⟨h, hne⟩
+    refine ⟨?_, h⟩
+    intro he
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
+    exact hne.elim (fun h => h rfl) (hc'.not_lt)
+  · rintro ⟨hne, h⟩
+    refine ⟨h, ?_⟩
+    by_cases hi : i = b
+    · subst i
+      have hj : j.val ≠ c.val := fun h => hne (Prod.ext rfl (Fin.ext h))
+      exact Or.inr (by have := hmem h; omega)
+    · exact Or.inl hi
+
+private theorem equalAdjacentRows_symmetric_of_eq_after (k : ℕ) (A : List ℕ) (a b : Fin A.length)
+    (hab : b.val = a.val + 1) (heq : A.get a = A.get b) (hwidth : A.get b < k)
+    (E : Finset (Fin A.length × Fin A.length))
+    (horder : ∀ p ∈ E, p.1 < p.2)
+    (hE : ∀ p : Fin A.length × Fin A.length, a.val ≤ p.2.val →
+      (p ∈ E ↔ p ∈ incrementedRowRoots k A b \ boundaryInto k A a)) :
+    let s := Equiv.swap a b
+    (a, b) ∈ E ∧ (E.erase (a, b)).map (Equiv.prodCongr s s).toEmbedding = E.erase (a, b) := by
+  classical
+  let E₀ := incrementedRowRoots k A b \ boundaryInto k A a
+  let s := Equiv.swap a b
+  obtain ⟨hab₀, hsym⟩ := equalAdjacentRows_symmetric_roots k A a b hab heq hwidth
+  change (E₀.erase (a, b)).map (Equiv.prodCongr s s).toEmbedding = E₀.erase (a, b) at hsym
+  refine ⟨(hE (a, b) (by change a.val ≤ b.val; omega)).mpr hab₀, ?_⟩
+  have hinv (x : Fin A.length) : s (s x) = x := Equiv.swap_apply_self a b x
+  have hfix (x : Fin A.length) (hx : x.val < a.val) : s x = x := by
+    exact Equiv.swap_apply_of_ne_of_ne (by intro h; subst x; omega)
+      (by intro h; subst x; omega)
+  have htake (p : Fin A.length × Fin A.length) (hp : p ∈ E.erase (a, b)) :
+      (s p.1, s p.2) ∈ E.erase (a, b) := by
+    by_cases h : a.val ≤ p.2.val
+    · have h' : a.val ≤ (s p.2).val := by
+        by_contra! hs
+        have hf := hfix (s p.2) hs
+        rw [hinv] at hf
+        have hv := congrArg Fin.val hf
+        omega
+      have h₀ : p ∈ E₀.erase (a, b) := by
+        rw [Finset.mem_erase] at hp ⊢
+        exact ⟨hp.1, (hE p h).mp hp.2⟩
+      have hs₀ : (s p.1, s p.2) ∈ E₀.erase (a, b) := by
+        rw [← hsym]
+        exact Finset.mem_map.mpr ⟨p, h₀, rfl⟩
+      rw [Finset.mem_erase] at hs₀ ⊢
+      exact ⟨hs₀.1, (hE _ h').mpr hs₀.2⟩
+    · have hlt : p.1.val < p.2.val := horder p (Finset.mem_of_mem_erase hp)
+      simpa only [hfix p.1 (by omega), hfix p.2 (by omega), Prod.mk.eta] using hp
+  ext ⟨x, y⟩
+  constructor
+  · intro hm
+    obtain ⟨p, hp, hp'⟩ := Finset.mem_map.mp hm
+    change (s p.1, s p.2) = (x, y) at hp'
+    rw [← hp']
+    exact htake p hp
+  · intro hm
+    exact Finset.mem_map.mpr ⟨(s x, s y), htake _ hm, Prod.ext (hinv x) (hinv y)⟩
+
+private inductive AdjacentRowSuffix (k : ℕ) (A : List ℕ) :
+    Fin A.length → Fin A.length → Prop
+  | terminal (a b) (hab : b.val = a.val + 1) (heq : A.get a = A.get b)
+      (h : A.length ≤ raisingBoundary k A b) : AdjacentRowSuffix k A a b
+  | step (a b c d) (hab : b.val = a.val + 1) (heq : A.get a = A.get b)
+      (hc : c.val = raisingBoundary k A b) (h : AdjacentRowSuffix k A c d) :
+      AdjacentRowSuffix k A a b
+
+private theorem incrementedRowRoots_eq_of_le_boundary (k : ℕ) {A : List ℕ} (b : Fin A.length)
+    (hb : A.length ≤ raisingBoundary k A b) :
+    incrementedRowRoots k A b = raisingPairs k A := by
+  classical
+  ext ⟨i, j⟩
+  simp only [incrementedRowRoots, Finset.mem_filter, and_iff_left_iff_imp]
+  intro _
+  by_cases h : i = b
+  · subst i
+    exact Or.inr (by have := j.isLt; unfold raisingBoundary at hb; omega)
+  · exact Or.inl h
+
+private theorem AdjacentRowSuffix.adjacent {k : ℕ} {A : List ℕ} {a b : Fin A.length}
+    (h : AdjacentRowSuffix k A a b) : b.val = a.val + 1 := by
+  cases h <;> assumption
+
+/-- The defect vanishes after each outgoing boundary is expanded along the
+sequence of adjacent equal rows. Roots strictly above the first pair may vary. -/
+private theorem evalFiniteRoots_zero_of_adjacentRowSuffix {R : Type*} [CommRing R]
+    (f : ℤ → R) {k : ℕ} {A : List ℕ} (hs : A.SortedGE)
+    (hw : ∀ b : Fin A.length, A.get b < k) {a b : Fin A.length}
+    (h : AdjacentRowSuffix k A a b) (E : Finset (Fin A.length × Fin A.length))
+    (horder : ∀ p ∈ E, p.1 < p.2)
+    (hE : ∀ p : Fin A.length × Fin A.length, a.val ≤ p.2.val →
+      (p ∈ E ↔ p ∈ raisingPairs k A \ boundaryInto k A a))
+    (v : Fin A.length → ℤ) (hv : v a + 1 = v b)
+    (hafter : ∀ u : Fin A.length, b.val < u.val → v u = integerRows A u) :
+    evalFiniteRoots f E v = 0 := by
+  classical
+  induction h generalizing E v with
+  | terminal a b hab heq ht =>
+    have hinc := incrementedRowRoots_eq_of_le_boundary k b ht
+    have hn : a ≠ b := fun he => by have := congrArg Fin.val he; omega
+    obtain ⟨hroot, hsym⟩ :=
+      equalAdjacentRows_symmetric_of_eq_after k A a b hab heq (hw b) E horder
+        (fun p hp => by rw [hinc]; exact hE p hp)
+    exact evalFiniteRoots_twin_zero f E a b hn hroot hsym v hv
+  | step a b c d hab heq hc hcd ih =>
+    have hn : a ≠ b := fun he => by have := congrArg Fin.val he; omega
+    have hbc : b.val < c.val := by have := hw b; unfold raisingBoundary at hc; omega
+    have hac : a.val < c.val := by omega
+    have hcd' := hcd.adjacent
+    have hroot : (b, c) ∈ raisingPairs k A := by
+      simp only [raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def]
+      refine ⟨hbc, ?_⟩
+      unfold raisingBoundary at hc
+      have := hw b
+      omega
+    have hout : (b, c) ∈ E := by
+      apply (hE _ hac.le).mpr
+      exact Finset.mem_sdiff.mpr ⟨hroot, fun h =>
+        (Nat.ne_of_gt hac) (congrArg Fin.val (Finset.mem_filter.mp h).2.1)⟩
+    let P := E.erase (b, c)
+    have horder' (p : Fin A.length × Fin A.length) (hp : p ∈ P) : p.1 < p.2 :=
+      horder p (Finset.mem_of_mem_erase hp)
+    have hE' (p : Fin A.length × Fin A.length) (hp : a.val ≤ p.2.val) :
+        p ∈ P ↔ p ∈ incrementedRowRoots k A b \ boundaryInto k A a := by
+      rw [incrementedRowRoots_eq_erase k b c hc (hw b)]
+      simp only [P, Finset.mem_erase, Finset.mem_sdiff, hE p hp]
+      tauto
+    obtain ⟨hroot', hsym⟩ :=
+      equalAdjacentRows_symmetric_of_eq_after k A a b hab heq (hw b) P horder' hE'
+    rw [evalFiniteRoots_erase f hout, evalFiniteRoots_twin_zero f P a b hn hroot' hsym v hv]
+    have hroot₀ : (b, c) ∈ boundaryInto k A c := by
+      refine Finset.mem_filter.mpr ⟨hroot, rfl, ?_⟩
+      change c.val + A.get b = b.val + k
+      unfold raisingBoundary at hc
+      have := hw b
+      omega
+    have hB := boundaryInto_eq_singleton k hs hroot₀
+    have hP (p : Fin A.length × Fin A.length) (hp : c.val ≤ p.2.val) :
+        p ∈ P ↔ p ∈ raisingPairs k A \ boundaryInto k A c := by
+      have hp' : a.val ≤ p.2.val := by omega
+      have hout' : p ∉ boundaryInto k A a := by
+        intro hm
+        have he := congrArg Fin.val (Finset.mem_filter.mp hm).2.1
+        omega
+      simp only [P, Finset.mem_erase, hE p hp', Finset.mem_sdiff, hout', hB,
+        Finset.mem_singleton]
+      tauto
+    let w : Fin A.length → ℤ := v + (Pi.single b 1 - Pi.single c 1)
+    have hbd : b ≠ d := fun e => by have := congrArg Fin.val e; omega
+    have hbc' : b ≠ c := fun e => by have := congrArg Fin.val e; omega
+    have hcd₀ : c ≠ d := fun e => by have := congrArg Fin.val e; omega
+    have hd_eq : A.get c = A.get d := by cases hcd <;> assumption
+    have hlen : integerRows A c = integerRows A d := congrArg (fun n : ℕ => (n : ℤ)) hd_eq
+    have hw0 : w c + 1 = w d := by
+      simp [w, Ne.symm hbc', Ne.symm hbd, Ne.symm hcd₀,
+        hafter c hbc, hafter d (by omega), hlen]
+    have hwafter (u : Fin A.length) (hu : d.val < u.val) : w u = integerRows A u := by
+      have hub : u ≠ b := fun e => by have := congrArg Fin.val e; omega
+      have huc : u ≠ c := fun e => by have := congrArg Fin.val e; omega
+      simp [w, hub, huc, hafter u (by omega)]
+    change 0 - evalFiniteRoots f P w = 0
+    rw [ih P horder' hP w hw0 hwafter, sub_zero]
+
+private theorem AdjacentRowSuffix.eq_width {k : ℕ} {A : List ℕ} {a b : Fin A.length}
+    (h : AdjacentRowSuffix k A a b) : A.get a = A.get b := by
+  cases h <;> assumption
+
+private theorem evalFiniteRoots_restore_boundary {R : Type*} [CommRing R]
+    (f : ℤ → R) {k : ℕ} {A : List ℕ} (hs : A.SortedGE)
+    (hw : ∀ b : Fin A.length, A.get b < k) {a b : Fin A.length}
+    (h : AdjacentRowSuffix k A a b) (v : Fin A.length → ℤ)
+    (hafter : ∀ u : Fin A.length, b.val < u.val → v u = integerRows A u) :
+    evalFiniteRoots f (incrementedRowRoots k A b \ boundaryInto k A a) v =
+      evalFiniteRoots f (raisingPairs k A \ boundaryInto k A a) v := by
+  classical
+  cases h with
+  | terminal a b hab heq ht => rw [incrementedRowRoots_eq_of_le_boundary k b ht]
+  | step a b c d hab heq hc hcd =>
+    let E := raisingPairs k A \ boundaryInto k A a
+    have hbc : b.val < c.val := by unfold raisingBoundary at hc; have := hw b; omega
+    have hc' : c.val + A.get b = b.val + k := by unfold raisingBoundary at hc; have := hw b; omega
+    have hac : a.val < c.val := by omega
+    have hd := hcd.adjacent
+    have hroot : (b, c) ∈ raisingPairs k A := by
+      simp only [raisingPairs, Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def]
+      exact ⟨hbc, hc'.le⟩
+    have hrootB : (b, c) ∈ boundaryInto k A c := Finset.mem_filter.mpr ⟨hroot, rfl, hc'⟩
+    have hbnd := boundaryInto_eq_singleton k hs hrootB
+    have hp : (b, c) ∈ E := Finset.mem_sdiff.mpr ⟨hroot, fun h =>
+      (Nat.ne_of_gt hac) (congrArg Fin.val (Finset.mem_filter.mp h).2.1)⟩
+    have hgraph : incrementedRowRoots k A b \ boundaryInto k A a = E.erase (b, c) := by
+      rw [incrementedRowRoots_eq_erase k b c hc (hw b)]
+      ext q
+      simp only [E, Finset.mem_erase, Finset.mem_sdiff]
+      tauto
+    rw [hgraph, evalFiniteRoots_erase f hp]
+    let w : Fin A.length → ℤ := v + (Pi.single b 1 - Pi.single c 1)
+    have hout (q : Fin A.length × Fin A.length) (hq : c.val ≤ q.2.val) :
+        q ∈ E.erase (b, c) ↔ q ∈ raisingPairs k A \ boundaryInto k A c := by
+      have hqa : q ∉ boundaryInto k A a := by
+        intro h
+        have ht := congrArg Fin.val (Finset.mem_filter.mp h).2.1
+        omega
+      simp only [E, Finset.mem_erase, Finset.mem_sdiff, hqa, hbnd, Finset.mem_singleton]
+      tauto
+    have horder (q : Fin A.length × Fin A.length) (hq : q ∈ E.erase (b, c)) :
+        q.1 < q.2 := by
+      have he := (Finset.mem_sdiff.mp (Finset.mem_of_mem_erase hq)).1
+      exact (Finset.mem_filter.mp he).2.1
+    have hneq (u z : Fin A.length) (hu : u.val < z.val) : z ≠ u :=
+      fun h => (Nat.ne_of_gt hu) (congrArg Fin.val h)
+    have hlen : integerRows A c = integerRows A d :=
+      congrArg (fun n : ℕ => (n : ℤ)) hcd.eq_width
+    have hv : w c + 1 = w d := by
+      simp [w, hneq b c hbc, hneq b d (by omega), hneq c d (by omega),
+        hafter c hbc, hafter d (by omega), hlen]
+    have hv' (u : Fin A.length) (hu : d.val < u.val) : w u = integerRows A u := by
+      simp [w, hneq b u (by omega), hneq c u (by omega), hafter u (by omega)]
+    rw [evalFiniteRoots_zero_of_adjacentRowSuffix f hs hw hcd _ horder hout w hv hv', sub_zero]
+
+private theorem evalFiniteRoots_incremented_of_adjacentRowSuffix {R : Type*} [CommRing R]
+    (f : ℤ → R) {k : ℕ} {A : List ℕ} (hs : A.SortedGE)
+    (hw : ∀ b : Fin A.length, A.get b < k) {a b : Fin A.length} (h : AdjacentRowSuffix k A a b) :
+    let Y := fun c => evalFiniteRoots f (incrementedRowRoots k A c) (integerRows A + Pi.single c 1)
+    (boundaryInto k A a = ∅ → Y b = 0) ∧ ∀ p ∈ boundaryInto k A a, Y b = Y p.1 := by
+  classical
+  dsimp only
+  obtain ⟨hzero, hstep⟩ := equalAdjacentRows_increment_eval f k hs a b h.adjacent h.eq_width (hw b)
+  refine ⟨hzero, fun p hp => ?_⟩
+  have ht := (Finset.mem_filter.mp hp).2.1
+  have he := (Finset.mem_filter.mp hp).2.2
+  have hbnd : p.2.val = raisingBoundary k A p.1 := by unfold raisingBoundary; omega
+  have ha : p.1.val < a.val := by
+    have hlt : p.1 < p.2 := (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).2.1
+    simpa only [ht] using Fin.lt_def.mp hlt
+  rw [hstep p hp, evalFiniteRoots_restore_boundary f hs hw h]
+  · rw [boundaryInto_eq_singleton k hs hp, Finset.sdiff_singleton_eq_erase,
+      incrementedRowRoots_eq_erase k p.1 p.2 hbnd (hw p.1)]
+  · intro u hu
+    have hne : u ≠ p.1 := fun h' => by have := congrArg Fin.val h'; have := h.adjacent; omega
+    simp [hne]
+
+omit [Fintype σ] [DecidableEq σ] in
+private theorem rowRaisingProduct_eq_finiteRootProduct (k : ℕ) (A : List ℕ) :
+    rowRaisingProduct σ k A = finiteRootProduct (raisingPairs k A) := by
+  classical
+  unfold rowRaisingProduct rootFactors finiteRootProduct raisingPairs
+  rw [Finset.prod_filter, ← Finset.univ_product_univ, Finset.prod_product]
+  rfl
+
+private theorem raisingPolynomialRowsShifted_eq_evalFiniteRoots (k : ℕ) (A : List ℕ)
+    (v : Fin A.length → ℤ) :
+    raisingPolynomialRowsShifted σ k A v =
+      evalFiniteRoots (completeAt σ) (raisingPairs k A) (integerRows A + v) := by
+  rw [raisingPolynomialRowsShifted, evalFiniteRoots, rowRaisingProduct_eq_finiteRootProduct]
+  congr 2
+  funext e
+  unfold rowShiftEval
+  refine Finset.prod_congr rfl fun a _ => ?_
+  change completeAt σ (integerRows A a + (e a + v a)) =
+    completeAt σ (integerRows A a + v a + e a)
+  rw [add_comm (e a), add_assoc]
+
+private theorem incrementedRowRoots_eq_of_incoming (k : ℕ) (A : List ℕ)
+    {a : Fin A.length} (ha : a ∈ incomingRows k A 0) :
+    incrementedRowRoots k A a = raisingPairs k A := by
+  classical
+  have ht : (A.length : ℤ) + A.get a ≤ a.val + k := by
+    have h := (Finset.mem_filter.mp ha).2
+    unfold crossThreshold at h
+    omega
+  ext ⟨u, v⟩
+  simp only [incrementedRowRoots, Finset.mem_filter, and_iff_left_iff_imp]
+  intro _
+  by_cases he : u = a
+  · subst u
+    exact Or.inr (by have := v.isLt; omega)
+  · exact Or.inl he
+
+private theorem raisingPolynomialRows_append_one_eq_incrementedRowRoots (k : ℕ) (A : List ℕ) :
+    MvPolynomial.hsymm σ ℚ 1 * raisingPolynomialRows σ k A =
+      raisingPolynomialRows σ k (A ++ [1]) +
+        ∑ a ∈ incomingRows k A 0,
+          evalFiniteRoots (completeAt σ) (incrementedRowRoots k A a)
+            (integerRows A + Pi.single a 1) := by
+  rw [raisingPolynomialRows_append_one]
+  congr 1
+  refine Finset.sum_congr rfl fun a ha => ?_
+  rw [raisingPolynomialRowsShifted_eq_evalFiniteRoots,
+    incrementedRowRoots_eq_of_incoming k A ha]
+
 private def rectangleRowsEquiv (A B : List ℕ) (t w : ℕ) :
     (Fin A.length ⊕ Fin t) ⊕ Fin B.length ≃ Fin (A ++ List.replicate t w ++ B).length :=
   (Equiv.sumCongr (Equiv.sumCongr (Equiv.refl _) (finCongr (List.length_replicate).symm))
@@ -3669,6 +4600,424 @@ private theorem rawColumnTarget_injective (m : Multiplicities k) :
       omega
     simp [rawColumnTarget, hne, hnot] at he
 
+private theorem weakCoverColumns_iff_tailMin_lt (hk : 0 < k) {m : Multiplicities k}
+    (κ : YoungDiagram) (core : IsCore k κ) (hm : boundedRows k κ = rows m) (i : Fin k) :
+    let r := rankedRunner κ k core i.castSucc
+    i ∈ weakCoverColumns m ↔
+      tailMin κ k core r < tailMin κ k core (runner k ((r.val : ℤ) - 1)) := by
+  classical
+  let e := rankedRunner κ k core
+  change i ∈ weakCoverColumns m ↔
+    tailMin κ k core (e i.castSucc) < tailMin κ k core (runner k (((e i.castSucc).val : ℤ) - 1))
+  constructor
+  · intro hi
+    obtain ⟨κ', τ, hκ', core', hm', hτ, hlt, r, hr⟩ := (Finset.mem_filter.mp hi).2.2
+    have hκ : κ' = κ := core_eq_of_boundedRows_eq κ' κ hk hκ' core (hm'.trans hm.symm)
+    subst κ'
+    obtain ⟨c, _, hc, _, j, hj, hresj, _⟩ :=
+      sameResidue_rawColumnTarget κ τ hk core core' hlt r hr hm
+    have he := rawColumnTarget_injective m (rows_injective (hc.symm.trans hτ))
+    subst c
+    rw [← hresj, rankedRunner_spec, rankedRunner_spec]
+    exact (sortedTail κ k core).strictMono hj
+  · intro h
+    obtain ⟨τ, core', hlt, hr⟩ := exists_sameResidue_core_packet κ hk core (e i.castSucc) h
+    obtain ⟨c, hc, hτ, hres, _⟩ :=
+      sameResidue_rawColumnTarget κ τ hk core core' hlt ((e i.castSucc).val : ℤ) hr hm
+    have he : c.castSucc = i.castSucc := e.injective (Fin.ext (by exact_mod_cast hres))
+    have hci : c = i := Fin.ext (congrArg (fun a : Fin (k + 1) => a.val) he)
+    subst c
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hc,
+      ⟨κ, τ, core, core', hm, hτ, hlt, _, hr⟩⟩
+
+private theorem runner_sub_period (k : ℕ) (x : ℤ) :
+    runner k (x - (k + 1 : ℤ)) = runner k x := by
+  apply runner_eq_iff.mpr
+  rw [Int.emod_eq_emod_iff_emod_sub_eq_zero]
+  rw [show x - (k + 1 : ℤ) - x = -(k + 1 : ℤ) by ring]
+  exact Int.neg_emod_self _
+
+private theorem tailMin_eq_iff_first_occupied (κ : YoungDiagram) (core : IsCore k κ) (x : ℤ) :
+    tailMin κ k core (runner k x) = x ↔
+      Occupied κ x ∧ ¬ Occupied κ (x - (k + 1 : ℤ)) := by
+  rw [occupied_iff_tailMin κ k core, occupied_iff_tailMin κ k core, runner_sub_period]
+  let T := tailMin κ k core (runner k x)
+  change T = x ↔ T ≤ x ∧ ¬ T ≤ x - (k + 1 : ℤ)
+  have hmod : T % (k + 1 : ℤ) = x % (k + 1 : ℤ) := by
+    exact (tailMin_spec κ k core (runner k x)).1.trans (runner_val k x)
+  have hmul : (x - T) % (k + 1 : ℤ) = 0 :=
+    Int.emod_eq_emod_iff_emod_sub_eq_zero.mp hmod.symm
+  constructor
+  · intro h
+    omega
+  · rintro ⟨hle, hnot⟩
+    rw [Int.emod_eq_of_lt (by omega) (by omega)] at hmul
+    omega
+
+private theorem shortHookCount_at_tailMin (κ : YoungDiagram) (core : IsCore k κ)
+    (i : Fin (k + 1)) (j : ℕ) (hj : abacusHole κ j + 1 = sortedTail κ k core i) :
+    shortHookCount κ k j = i.val := by
+  have hnot (l : Fin (k + 1)) : sortedTail κ k core l ≠ abacusHole κ j := by
+    rw [← rankedRunner_spec]
+    intro h
+    apply (abacus_not_occupied_iff κ _).mpr ⟨j, rfl⟩
+    exact h ▸ (tailMin_spec κ k core _).2 _ (tailMin_spec κ k core _).1 |>.mpr le_rfl
+  have hcut (l : Fin (k + 1)) : l.val < shortHookCount κ k j ↔ l.val < i.val := by
+    rw [boundedRow_rank_threshold κ k core]
+    change sortedTail κ k core l < abacusHole κ j ↔ l < i
+    rw [← (sortedTail κ k core).lt_iff_lt, ← hj]
+    have hn := hnot l
+    omega
+  have hle : shortHookCount κ k j ≤ k := by
+    classical
+    rw [shortHookCount_eq_abacus]
+    exact (Finset.card_filter_le _ _).trans (Finset.card_range k).le
+  apply le_antisymm
+  · by_contra! h
+    exact (Nat.lt_irrefl i.val) ((hcut i).mp h)
+  · by_contra! h
+    let l : Fin (k + 1) := ⟨shortHookCount κ k j, by omega⟩
+    exact (Nat.lt_irrefl _) ((hcut l).mpr h)
+
+/-- Weak columns are indexed by the first occupied positions immediately after
+a vacancy. The column index is the number of short hooks in that vacancy's row. -/
+private theorem weakCoverColumns_iff_first_occupied_row (hk : 0 < k) {m : Multiplicities k}
+    (κ : YoungDiagram) (core : IsCore k κ) (hm : boundedRows k κ = rows m) (i : Fin k) :
+    i ∈ weakCoverColumns m ↔
+      ∃ j : ℕ, shortHookCount κ k j = i.val ∧
+        Occupied κ (abacusHole κ j + 1) ∧
+        ¬ Occupied κ (abacusHole κ (j + k + 1 - shortHookCount κ k j) + 1) := by
+  rw [show _ ↔ _ from weakCoverColumns_iff_tailMin_lt hk κ core hm i]
+  let r := rankedRunner κ k core i.castSucc
+  let s := runner k ((r.val : ℤ) - 1)
+  let T := tailMin κ k core r
+  change T < tailMin κ k core s ↔ _
+  have hr : runner k T = r := tailMin_runner κ core r
+  have hs : runner k (T - 1) = s := (runner_pred_iff r T).mpr hr
+  constructor
+  · intro hlt
+    have hnot : ¬ Occupied κ (T - 1) := by
+      rw [occupied_iff_tailMin κ k core, hs]
+      omega
+    obtain ⟨j, hj⟩ := (abacus_not_occupied_iff κ _).mp hnot
+    have he : abacusHole κ j + 1 = T := by omega
+    refine ⟨j, shortHookCount_at_tailMin κ core i.castSucc j (he.trans (rankedRunner_spec κ k core _)), ?_⟩
+    rw [abacusHole_downRow κ k core j,
+      show abacusHole κ j - (k + 1 : ℤ) + 1 = abacusHole κ j + 1 - (k + 1 : ℤ) by ring,
+      ← tailMin_eq_iff_first_occupied κ core, he, hr]
+  · rintro ⟨j, hlen, hocc, hnext⟩
+    let x := abacusHole κ j + 1
+    let q := runner k x
+    have hx : tailMin κ k core q = x := by
+      apply (tailMin_eq_iff_first_occupied κ core x).mpr
+      rw [abacusHole_downRow κ k core j,
+        show abacusHole κ j - (k + 1 : ℤ) + 1 = x - (k + 1 : ℤ) by dsimp [x]; ring] at hnext
+      exact ⟨hocc, hnext⟩
+    have hq : (rankedRunner κ k core).symm q = i.castSucc := by
+      let a := (rankedRunner κ k core).symm q
+      have ha : sortedTail κ k core a = x := by
+        rw [← rankedRunner_spec]
+        change tailMin κ k core ((rankedRunner κ k core) ((rankedRunner κ k core).symm q)) = x
+        rw [Equiv.apply_symm_apply, hx]
+      apply Fin.ext
+      exact (shortHookCount_at_tailMin κ core a j ha.symm).symm.trans hlen
+    have hqr : q = r := (rankedRunner κ k core).symm_apply_eq.mp hq
+    have he : x = T := hx.symm.trans (congrArg (tailMin κ k core) hqr)
+    have hnot : ¬ Occupied κ (T - 1) := by
+      exact (abacus_not_occupied_iff κ _).mpr ⟨j, by dsimp [x] at he; omega⟩
+    rw [occupied_iff_tailMin κ k core, hs, not_le] at hnot
+    have hne : T ≠ tailMin κ k core s := by
+      intro h
+      have hb := tailMin_runner κ core s
+      rw [← h, hr] at hb
+      apply consecutive_residue_ne k hk ((r.val : ℤ) - 1)
+      rw [sub_add_cancel]
+      apply runner_eq_iff.mp
+      rw [runner_of_val]
+      exact hb
+    omega
+
+private theorem occupied_after_hole_of_ge_height (κ : YoungDiagram) {j : ℕ}
+    (hj : κ.colLen 0 ≤ j) :
+    Occupied κ (abacusHole κ j + 1) ↔ j = κ.colLen 0 := by
+  rcases eq_or_lt_of_le hj with h | h
+  · subst j
+    refine ⟨fun _ => rfl, fun _ => ⟨0, ?_⟩⟩
+    rw [abacusHole_of_ge_height κ le_rfl]
+    simp [abacusBead]
+  · refine iff_of_false ?_ (by omega)
+    apply (abacus_not_occupied_iff κ _).mpr
+    refine ⟨j - 1, ?_⟩
+    rw [abacusHole_of_ge_height κ (by omega), abacusHole_of_ge_height κ hj]
+    omega
+
+private theorem abacusHole_prev_of_not_occupied (κ : YoungDiagram) {j : ℕ}
+    (h : ¬ Occupied κ (abacusHole κ j + 1)) :
+    0 < j ∧ abacusHole κ (j - 1) = abacusHole κ j + 1 := by
+  obtain ⟨i, hi⟩ := (abacus_not_occupied_iff κ _).mp h
+  have hij : i < j := (abacusHole_strictAnti κ).lt_iff_gt.mp (by omega)
+  have hi' : i = j - 1 := by
+    by_contra! he
+    have h₁ := abacusHole_strictAnti κ (show i < j - 1 by omega)
+    have h₂ := abacusHole_strictAnti κ (show j - 1 < j by omega)
+    omega
+  exact ⟨by omega, hi' ▸ hi⟩
+
+/-- When the next same-runner vacancy also has a vacancy immediately after it,
+the present vacancy is immediately preceded in row order by an equal short row
+exactly when the position after the present vacancy is unoccupied. -/
+private theorem shortHookCount_prev_eq_iff (κ : YoungDiagram) (core : IsCore k κ)
+    {j : ℕ} (hj : 0 < j)
+    (hnext : ¬ Occupied κ (abacusHole κ (j + k + 1 - shortHookCount κ k j) + 1)) :
+    shortHookCount κ k (j - 1) = shortHookCount κ k j ↔
+      ¬ Occupied κ (abacusHole κ j + 1) := by
+  constructor
+  · intro hlen hocc
+    let x := abacusHole κ j + 1
+    have hnext' : ¬ Occupied κ (x - (k + 1 : ℤ)) := by
+      rw [abacusHole_downRow κ k core j] at hnext
+      rw [show x - (k + 1 : ℤ) = abacusHole κ j - (k + 1 : ℤ) + 1 by dsimp [x]; ring]
+      exact hnext
+    have hx := (tailMin_eq_iff_first_occupied κ core x).mpr ⟨hocc, hnext'⟩
+    let r := runner k x
+    let i := (rankedRunner κ k core).symm r
+    have ht : sortedTail κ k core i = x := by
+      rw [← rankedRunner_spec]
+      change tailMin κ k core ((rankedRunner κ k core) ((rankedRunner κ k core).symm r)) = x
+      rw [Equiv.apply_symm_apply, hx]
+    have hlt := abacusHole_strictAnti κ (show j - 1 < j by omega)
+    have hne : abacusHole κ (j - 1) ≠ x := fun h =>
+      (abacus_not_occupied_iff κ _).mpr ⟨j - 1, h⟩ hocc
+    have hrank : i.val < shortHookCount κ k (j - 1) :=
+      (boundedRow_rank_threshold κ k core _ i).mpr (by rw [ht]; dsimp [x] at *; omega)
+    rw [hlen, boundedRow_rank_threshold κ k core, ht] at hrank
+    dsimp [x] at hrank
+    omega
+  · intro hv
+    have hprev := (abacusHole_prev_of_not_occupied κ hv).2
+    classical
+    rw [shortHookCount_eq_tailRank κ k core, shortHookCount_eq_tailRank κ k core]
+    congr 1
+    ext r
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, hprev]
+    have hn : tailMin κ k core r ≠ abacusHole κ j := by
+      intro h
+      exact (abacus_not_occupied_iff κ _).mpr ⟨j, h.symm⟩
+        ((tailMin_spec κ k core r).2 _ (tailMin_spec κ k core r).1 |>.mpr le_rfl)
+    omega
+
+private theorem bottom_mem_weakCoverColumns (hk : 0 < k) {m : Multiplicities k}
+    (κ : YoungDiagram) (core : IsCore k κ) (hm : boundedRows k κ = rows m) :
+    (⟨0, hk⟩ : Fin k) ∈ weakCoverColumns m := by
+  apply (weakCoverColumns_iff_first_occupied_row hk κ core hm _).mpr
+  let j := κ.colLen 0
+  have hj : shortHookCount κ k j = 0 := by
+    by_contra! h
+    exact (Nat.lt_irrefl _) (shortHookCount_pos_lt_height (Nat.pos_of_ne_zero h))
+  refine ⟨j, hj, (occupied_after_hole_of_ge_height κ le_rfl).mpr rfl, ?_⟩
+  rw [hj, Nat.sub_zero, occupied_after_hole_of_ge_height κ (by dsimp [j]; omega)]
+  dsimp [j]
+  omega
+
+private def activeRow (κ : YoungDiagram) (k : ℕ) (A : List ℕ) (a : Fin A.length) : Prop :=
+  ¬ Occupied κ (abacusHole κ (raisingBoundary k A a + 1) + 1)
+
+private theorem activeRow_eq (κ : YoungDiagram) (A : List ℕ) (a : Fin A.length)
+    (hw : A.get a ≤ k) (hget : A.get a = shortHookCount κ k a.val) :
+    activeRow κ k A a ↔
+      ¬ Occupied κ (abacusHole κ (a.val + k + 1 - shortHookCount κ k a.val) + 1) := by
+  have h : raisingBoundary k A a + 1 = a.val + k + 1 - shortHookCount κ k a.val := by
+    unfold raisingBoundary
+    omega
+  rw [activeRow, h]
+
+private theorem activeRow_of_not_occupied (κ : YoungDiagram) (core : IsCore k κ)
+    (A : List ℕ) (a : Fin A.length) (hw : A.get a ≤ k)
+    (hget : A.get a = shortHookCount κ k a.val)
+    (ha : ¬ Occupied κ (abacusHole κ a.val + 1)) :
+    activeRow κ k A a := by
+  rw [activeRow_eq κ A a hw hget, abacusHole_downRow κ k core]
+  intro h
+  apply ha
+  have he := (isCore_iff_abacus_closed κ k).mp core _ h
+  convert he using 1
+  ring
+
+private theorem adjacentRowSuffix_of_active (κ : YoungDiagram) (core : IsCore k κ)
+    {A : List ℕ} (hsize : A.length = κ.colLen 0)
+    (hget : ∀ a : Fin A.length, A.get a = shortHookCount κ k a.val)
+    (hw : ∀ a : Fin A.length, A.get a < k) (a b : Fin A.length)
+    (hab : b.val = a.val + 1) (heq : A.get a = A.get b) (hlive : activeRow κ k A b) :
+    AdjacentRowSuffix k A a b := by
+  classical
+  generalize hd : A.length - b.val = n
+  induction n using Nat.strong_induction_on generalizing a b with
+  | h n ih =>
+    by_cases h : A.length ≤ raisingBoundary k A b
+    · exact .terminal a b hab heq h
+    · have hl : raisingBoundary k A b + 1 < A.length := by
+        by_contra! hle
+        have he : raisingBoundary k A b + 1 = κ.colLen 0 := by omega
+        exact hlive ((occupied_after_hole_of_ge_height κ he.ge).mpr he)
+      let c : Fin A.length := ⟨raisingBoundary k A b, by omega⟩
+      let d : Fin A.length := ⟨raisingBoundary k A b + 1, hl⟩
+      have hn : ¬ Occupied κ (abacusHole κ d.val + 1) := hlive
+      have hdl := activeRow_of_not_occupied κ core A d (hw d).le (hget d) hn
+      have hd' := (activeRow_eq κ A d (hw d).le (hget d)).mp hdl
+      have he : A.get c = A.get d := by
+        rw [hget c, hget d]
+        exact (shortHookCount_prev_eq_iff κ core (j := d.val) (by dsimp [d]; omega) hd').mpr hn
+      have hlt : A.length - d.val < n := by
+        have hb := b.isLt
+        have := hw b
+        change A.length - (raisingBoundary k A b + 1) < n
+        unfold raisingBoundary
+        omega
+      exact .step a b c d hab heq rfl (ih _ hlt c d rfl he hdl rfl)
+
+private noncomputable def weakRows (κ : YoungDiagram) (k : ℕ) (A : List ℕ) :
+    Finset (Fin A.length) :=
+  open Classical in
+  Finset.univ.filter fun a => activeRow κ k A a ∧ Occupied κ (abacusHole κ a.val + 1)
+
+private theorem incomingRows_eq_filter_boundary (k : ℕ) {A : List ℕ}
+    (hw : ∀ a : Fin A.length, A.get a < k) :
+    incomingRows k A 0 = Finset.univ.filter fun a => A.length ≤ raisingBoundary k A a := by
+  classical
+  ext a
+  simp only [incomingRows, Finset.mem_filter, Finset.mem_univ, true_and]
+  unfold crossThreshold raisingBoundary
+  have := hw a
+  constructor <;> intro h <;> omega
+
+private theorem sum_incrementedRows_eq_sum_weakRows {R : Type*} [CommRing R]
+    (f : ℤ → R) (κ : YoungDiagram) (core : IsCore k κ) {A : List ℕ} (hs : A.SortedGE)
+    (hsize : A.length = κ.colLen 0)
+    (hget : ∀ a : Fin A.length, A.get a = shortHookCount κ k a.val)
+    (hw : ∀ a : Fin A.length, A.get a < k) :
+    let Y := fun a => evalFiniteRoots f (incrementedRowRoots k A a) (integerRows A + Pi.single a 1)
+    ∑ a ∈ incomingRows k A 0, Y a = ∑ a ∈ weakRows κ k A, Y a := by
+  classical
+  let Y := fun a => evalFiniteRoots f (incrementedRowRoots k A a) (integerRows A + Pi.single a 1)
+  let Active := Finset.univ.filter (activeRow κ k A)
+  let Start := incomingRows k A 0
+  let W := weakRows κ k A
+  let Bad := Active \ W
+  let Nonstart := Active \ Start
+  change ∑ a ∈ Start, Y a = ∑ a ∈ W, Y a
+  -- A predecessor is detected by its boundary at the row immediately above the defect.
+  let hasPred (b : Fin A.length) := ∃ a : Fin A.length,
+    a.val < b.val - 1 ∧ raisingBoundary k A a + 1 = b.val
+  let Parents := Bad.filter hasPred
+  have hIncoming (a : Fin A.length) : a ∈ Start ↔ A.length ≤ raisingBoundary k A a := by
+    simp [Start, incomingRows_eq_filter_boundary k hw]
+  have hStart : Start ⊆ Active := by
+    intro a ha
+    have h := (hIncoming a).mp ha
+    apply Finset.mem_filter.mpr
+    refine ⟨Finset.mem_univ _, ?_⟩
+    unfold activeRow
+    rw [occupied_after_hole_of_ge_height κ (by omega)]
+    omega
+  have hW : W ⊆ Active := by
+    intro a ha
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp ha).2.1⟩
+  have hBad (b : Fin A.length) :
+      b ∈ Bad ↔ activeRow κ k A b ∧ ¬ Occupied κ (abacusHole κ b.val + 1) := by
+    simp only [Bad, Active, W, weakRows, Finset.mem_sdiff, Finset.mem_filter,
+      Finset.mem_univ, true_and]
+    tauto
+  have hlocal (b : Fin A.length) (hb : b ∈ Bad) :
+      let a : Fin A.length := ⟨b.val - 1, by have := b.isLt; omega⟩
+      (boundaryInto k A a = ∅ → Y b = 0) ∧ ∀ p ∈ boundaryInto k A a, Y b = Y p.1 := by
+    obtain ⟨hactive, hnot⟩ := (hBad b).mp hb
+    have hpos := (abacusHole_prev_of_not_occupied κ hnot).1
+    let a : Fin A.length := ⟨b.val - 1, by have := b.isLt; omega⟩
+    have hab : b.val = a.val + 1 := by dsimp [a]; omega
+    have heq : A.get a = A.get b := by
+      rw [hget a, hget b]
+      exact (shortHookCount_prev_eq_iff κ core hpos
+        ((activeRow_eq κ A b (hw b).le (hget b)).mp hactive)).mpr hnot
+    exact evalFiniteRoots_incremented_of_adjacentRowSuffix f hs hw
+      (adjacentRowSuffix_of_active κ core hsize hget hw a b hab heq hactive)
+  have hpair (b : Fin A.length) (hb : b ∈ Bad) (p : Fin A.length) :
+      let a : Fin A.length := ⟨b.val - 1, by have := b.isLt; omega⟩
+      (p, a) ∈ boundaryInto k A a ↔ p.val < b.val - 1 ∧ raisingBoundary k A p + 1 = b.val := by
+    have hpos := (abacusHole_prev_of_not_occupied κ ((hBad b).mp hb).2).1
+    simp only [boundaryInto, raisingPairs, raisingBoundary, Finset.mem_filter, Finset.mem_univ,
+      true_and, Fin.lt_def]
+    have := hw p
+    omega
+  have hBadSum : ∑ b ∈ Bad, Y b = ∑ b ∈ Parents, Y b := by
+    symm
+    apply Finset.sum_subset (Finset.filter_subset _ _)
+    intro b hb hnp
+    apply (hlocal b hb).1
+    apply Finset.eq_empty_iff_forall_notMem.mpr
+    intro p hp
+    have ht := (Finset.mem_filter.mp hp).2.1
+    exact hnp (Finset.mem_filter.mpr ⟨hb, p.1, (hpair b hb p.1).mp (ht ▸ hp)⟩)
+  have hnext (p : Fin A.length) (hp : p ∈ Nonstart) :
+      raisingBoundary k A p + 1 < A.length := by
+    have hlt : raisingBoundary k A p < A.length :=
+      Nat.lt_of_not_ge (fun h => (Finset.mem_sdiff.mp hp).2 ((hIncoming p).mpr h))
+    by_contra! h
+    have he : raisingBoundary k A p + 1 = κ.colLen 0 := by omega
+    exact (Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).2
+      ((occupied_after_hole_of_ge_height κ he.ge).mpr he)
+  let next (p : Fin A.length) (hp : p ∈ Nonstart) : Fin A.length :=
+    ⟨raisingBoundary k A p + 1, hnext p hp⟩
+  have hI (p : Fin A.length) (hp : p ∈ Nonstart) : next p hp ∈ Parents := by
+    have hnot : ¬ Occupied κ (abacusHole κ (next p hp).val + 1) :=
+      (Finset.mem_filter.mp (Finset.mem_sdiff.mp hp).1).2
+    have hlt : p.val < (next p hp).val - 1 := by
+      have := hw p
+      change p.val < raisingBoundary k A p + 1 - 1
+      unfold raisingBoundary
+      omega
+    apply Finset.mem_filter.mpr
+    exact ⟨(hBad _).mpr ⟨activeRow_of_not_occupied κ core A _ (hw _).le (hget _) hnot, hnot⟩,
+      p, hlt, rfl⟩
+  have hSum : ∑ p ∈ Nonstart, Y p = ∑ b ∈ Parents, Y b := by
+    refine Finset.sum_bij next hI ?_ ?_ ?_
+    · intro p hp q hq he
+      apply (crossThreshold_strictMono k hs).injective
+      have he' := congrArg Fin.val he
+      have hp' := hw p
+      have hq' := hw q
+      change raisingBoundary k A p + 1 = raisingBoundary k A q + 1 at he'
+      unfold crossThreshold raisingBoundary at *
+      omega
+    · intro b hb
+      obtain ⟨hbad, p, hp, he⟩ := Finset.mem_filter.mp hb
+      have hmem : p ∈ Nonstart := by
+        refine Finset.mem_sdiff.mpr ⟨?_, ?_⟩
+        · apply Finset.mem_filter.mpr
+          refine ⟨Finset.mem_univ _, ?_⟩
+          unfold activeRow
+          rw [he]
+          exact ((hBad b).mp hbad).2
+        · intro h
+          have hh := (hIncoming p).mp h
+          have := b.isLt
+          omega
+      exact ⟨p, hmem, Fin.ext he⟩
+    · intro p hp
+      obtain ⟨hb, _⟩ := Finset.mem_filter.mp (hI p hp)
+      have hlt : p.val < (next p hp).val - 1 := by
+        have := hw p
+        change p.val < raisingBoundary k A p + 1 - 1
+        unfold raisingBoundary
+        omega
+      exact ((hlocal _ hb).2 _ ((hpair _ hb p).mpr ⟨hlt, rfl⟩)).symm
+  have h₁ := Finset.sum_sdiff hStart (f := Y)
+  have h₂ := Finset.sum_sdiff hW (f := Y)
+  change (∑ a ∈ Nonstart, Y a) + ∑ a ∈ Start, Y a = ∑ a ∈ Active, Y a at h₁
+  change (∑ a ∈ Bad, Y a) + ∑ a ∈ W, Y a = ∑ a ∈ Active, Y a at h₂
+  rw [hSum] at h₁
+  rw [hBadSum] at h₂
+  exact add_left_cancel (h₁.trans h₂.symm)
+
 private noncomputable def weakCoverTargets (m : Multiplicities k) : Finset (Multiplicities k) :=
   (weakCoverColumns m).map ⟨rawColumnTarget m, rawColumnTarget_injective m⟩
 
@@ -3685,6 +5034,196 @@ private theorem mem_weakCoverTargets (hk : 0 < k) (m n : Multiplicities k) :
     have heq := rows_injective (hirows.symm.trans hn)
     exact Finset.mem_map.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi,
       heq.symm ▸ (show WeakCover m n from ⟨κ, τ, hκ, hτ, hm, hn, hlt, r, hr⟩)⟩, heq⟩
+
+/-- The one-box identity reduces to straightening the appended row and
+the terms with one selected incoming edge, at fixed row indices. -/
+private theorem sourcePolynomial_oneBoxPieri_iff_signedSum
+    (σ : Type*) [Fintype σ] [DecidableEq σ] (m : Multiplicities k) :
+    MvPolynomial.hsymm σ ℚ 1 * sourcePolynomial σ m =
+        ∑ n ∈ weakCoverTargets m, sourcePolynomial σ n ↔
+      raisingPolynomialRows σ k (rows m ++ [1]) +
+          (∑ a ∈ incomingRows k (rows m) 0,
+            evalFiniteRoots (completeAt σ) (incrementedRowRoots k (rows m) a)
+              (integerRows (rows m) + Pi.single a 1)) =
+        ∑ n ∈ weakCoverTargets m, sourcePolynomial σ n := by
+  rw [show sourcePolynomial σ m = raisingPolynomialRows σ k (rows m) from rfl,
+    raisingPolynomialRows_append_one_eq_incrementedRowRoots]
+
+private theorem rows_mem_pos_le {m : Multiplicities k} {p : ℕ} (hp : p ∈ rows m) :
+    0 < p ∧ p ≤ k := by
+  obtain ⟨i, _, hi⟩ := List.mem_flatMap.mp hp
+  rw [List.eq_of_mem_replicate hi]
+  exact ⟨by omega, i.isLt⟩
+
+private theorem rows_liftReduced_get_lt (r : Reduced k) (a : Fin (rows (liftReduced r)).length) :
+    (rows (liftReduced r)).get a < k := by
+  have ha := List.get_mem (rows (liftReduced r)) a
+  obtain ⟨i, _, hi⟩ := List.mem_flatMap.mp ha
+  have hp := (List.mem_replicate.mp hi).1
+  have hw := (r i).isLt
+  rw [List.eq_of_mem_replicate hi]
+  change (r i).val ≠ 0 at hp
+  omega
+
+private theorem rows_rawColumnTarget_zero (hk : 0 < k) (m : Multiplicities k) :
+    rows (rawColumnTarget m ⟨0, hk⟩) = rows m ++ [1] := by
+  classical
+  apply List.Perm.eq_of_sortedGE (rows_sortedGE _)
+  · apply List.Pairwise.sortedGE
+    refine List.pairwise_append.mpr ⟨(rows_sortedGE m).pairwise, by simp, ?_⟩
+    intro a ha b hb
+    have hp := (rows_mem_pos_le ha).1
+    obtain rfl : b = 1 := List.mem_singleton.mp hb
+    omega
+  · apply List.perm_iff_count.mpr
+    intro p
+    by_cases hp : 0 < p ∧ p ≤ k
+    · let j : Fin k := ⟨p - 1, by omega⟩
+      have hj : j.val + 1 = p := by dsimp [j]; omega
+      rw [List.count_append, ← hj, count_rows, count_rows]
+      by_cases h : j = (⟨0, hk⟩ : Fin k)
+      · rw [h]
+        simp [rawColumnTarget]
+      · have hv : j.val ≠ 0 := fun e => h (Fin.ext e)
+        have h1 : 1 ≠ j.val + 1 := by omega
+        have hz : ([1] : List ℕ).count (j.val + 1) = 0 :=
+          List.count_eq_zero.mpr (fun hm => h1 (List.mem_singleton.mp hm).symm)
+        simp [rawColumnTarget, h, hz]
+    · have h₁ : p ∉ rows m := fun h => hp (rows_mem_pos_le h)
+      have h₂ : p ∉ rows (rawColumnTarget m ⟨0, hk⟩) := fun h => hp (rows_mem_pos_le h)
+      have h₃ : p ∉ ([1] : List ℕ) := by
+        intro h
+        obtain rfl : p = 1 := List.mem_singleton.mp h
+        exact hp ⟨by decide, hk⟩
+      rw [List.count_append, List.count_eq_zero.mpr h₁, List.count_eq_zero.mpr h₂,
+        List.count_eq_zero.mpr h₃]
+
+private theorem rows_rawColumnTarget_set {m : Multiplicities k} (i : Fin k)
+    (a : Fin (rows m).length) (hi : (rows m).get a = i.val)
+    (hfirst : ∀ b : Fin (rows m).length, b < a → i.val < (rows m).get b) :
+    rows (rawColumnTarget m i) = (rows m).set a.val (i.val + 1) := by
+  classical
+  let A := rows m
+  let B := A.set a.val (i.val + 1)
+  have hsize : B.length = A.length := List.length_set
+  have hget (j : Fin B.length) : B.get j =
+      if j.val = a.val then i.val + 1 else A.get (Fin.cast hsize j) := by
+    change (A.set a.val (i.val + 1))[j.val] = _
+    rw [List.getElem_set]
+    by_cases h : j.val = a.val <;> simp only [h, eq_comm (a := a.val),
+      ite_true, ite_false, List.get_eq_getElem, Fin.val_cast]
+  apply List.Perm.eq_of_sortedGE (rows_sortedGE _)
+  · apply List.Pairwise.sortedGE
+    apply List.pairwise_iff_get.mpr
+    intro x y hxy
+    rw [hget x, hget y]
+    have hxy' : x.val < y.val := hxy
+    split_ifs with hx hy hy
+    · omega
+    · let z := Fin.cast hsize y
+      have hz : a < z := by change a.val < y.val; omega
+      have hle := (rows_sortedGE m).pairwise.rel_get_of_lt hz
+      change A.get z ≤ A.get a at hle
+      have h : A.get a = i.val := hi
+      rw [h] at hle
+      exact hle.trans (Nat.le_succ _)
+    · have hx' : Fin.cast hsize x < a := by change x.val < a.val; omega
+      exact Nat.succ_le_of_lt (hfirst _ hx')
+    · exact (rows_sortedGE m).pairwise.rel_get_of_lt (show Fin.cast hsize x < Fin.cast hsize y from hxy)
+  · apply List.perm_iff_count.mpr
+    intro p
+    change (rows (rawColumnTarget m i)).count p = B.count p
+    have hupd : B.count p = A.count p - (if i.val = p then 1 else 0) +
+        (if i.val + 1 = p then 1 else 0) := by
+      have h := List.count_set (a := i.val + 1) (b := p) a.isLt
+      change B.count p = A.count p - (if A.get a == p then 1 else 0) +
+        (if i.val + 1 == p then 1 else 0) at h
+      have hA : A.get a = i.val := hi
+      simpa only [hA, beq_iff_eq] using h
+    rw [hupd]
+    by_cases hp : 0 < p ∧ p ≤ k
+    · let j : Fin k := ⟨p - 1, by omega⟩
+      have hj : j.val + 1 = p := by dsimp [j]; omega
+      change (rows (rawColumnTarget m i)).count p =
+        (rows m).count p - (if i.val = p then 1 else 0) + (if i.val + 1 = p then 1 else 0)
+      rw [← hj, count_rows, count_rows]
+      by_cases he : j = i
+      · rw [he]
+        simp [rawColumnTarget]
+      · have hv : i.val + 1 ≠ j.val + 1 := by
+          intro h
+          exact he (Fin.ext (by omega))
+        rw [rawColumnTarget, ite_eq_right he, ite_eq_right hv, Nat.add_zero]
+        by_cases hh : j.val + 1 = i.val
+        · rw [ite_eq_left hh, ite_eq_left hh.symm, Nat.add_zero]
+        · rw [ite_eq_right hh, ite_eq_right (Ne.symm hh), Nat.sub_zero, Nat.add_zero]
+    · have h₁ : p ∉ rows m := fun h => hp (rows_mem_pos_le h)
+      have h₂ : p ∉ rows (rawColumnTarget m i) := fun h => hp (rows_mem_pos_le h)
+      have h₃ : i.val ≠ p := fun he => h₁ (he ▸ hi ▸ List.get_mem (rows m) a)
+      have h₄ : i.val + 1 ≠ p := fun he => hp ⟨by omega, by have := i.isLt; omega⟩
+      change (rows (rawColumnTarget m i)).count p = (rows m).count p - _ + _
+      simp [h₃, h₄, List.count_eq_zero.mpr h₁, List.count_eq_zero.mpr h₂]
+
+private theorem raisingPolynomialRows_set_increase
+    (σ : Type*) [Fintype σ] [DecidableEq σ] (k : ℕ) (A : List ℕ) (a : Fin A.length) :
+    raisingPolynomialRows σ k (A.set a.val (A.get a + 1)) =
+      evalFiniteRoots (completeAt σ) (incrementedRowRoots k A a)
+        (integerRows A + Pi.single a 1) := by
+  classical
+  let B := A.set a.val (A.get a + 1)
+  let d : Fin A.length ≃ Fin B.length := finCongr List.length_set.symm
+  let F : (Fin B.length → ℤ) →+ (Fin A.length → ℤ) :=
+    { toFun := fun e => e ∘ d
+      map_zero' := rfl
+      map_add' := fun _ _ => rfl }
+  let base := integerRows A + Pi.single a 1
+  let g : (Fin A.length → ℤ) → MvPolynomial σ ℚ :=
+    fun e => ∏ u, completeAt σ ((base + e) u)
+  have hget (u : Fin A.length) : B.get (d u) = A.get u + if u = a then 1 else 0 := by
+    change (A.set a.val (A.get a + 1))[u.val] = A.get u + if u = a then 1 else 0
+    rw [List.getElem_set]
+    by_cases h : u = a
+    · subst u
+      simp
+    · have he : a.val ≠ u.val := fun e => h (Fin.ext e.symm)
+      simp [he, h]
+  have hb (u : Fin A.length) : F (Pi.single (d u) 1) = Pi.single u 1 := by
+    funext v
+    change (Pi.single (d u) 1 : Fin B.length → ℤ) (d v) = (Pi.single u 1 : Fin A.length → ℤ) v
+    simp only [Pi.single_apply, d.injective.eq_iff]
+  have hg (e : Fin B.length → ℤ) :
+      g (F e) = ∏ u : Fin B.length, completeAt σ ((B.get u : ℤ) + e u) := by
+    rw [← d.prod_comp]
+    refine Finset.prod_congr rfl fun u _ => ?_
+    have he : (B.get (d u) : ℤ) = base u := by
+      rw [hget, Nat.cast_add]
+      simp only [base, integerRows, Pi.add_apply, Pi.single_apply]
+      by_cases h : u = a <;> simp [h]
+    change completeAt σ (base u + e (d u)) = _
+    rw [he]
+  have he := raisingPolynomialRows_eq_exteriorEval σ k B d F
+    (fun u => Pi.single u 1) g hb hg
+  change raisingPolynomialRows σ k B = _
+  rw [he]
+  unfold evalFiniteRoots finiteRootProduct Omega.RaisingOperatorDeterminant.rootFactors
+      incrementedRowRoots raisingPairs
+  congr 1
+  rw [Finset.filter_filter, Finset.prod_filter, ← Finset.univ_product_univ, Finset.prod_product]
+  refine Finset.prod_congr rfl fun u _ => Finset.prod_congr rfl fun v _ => ?_
+  have hmem : rowEdge k B (d u) (d v) ↔
+      (u < v ∧ v.val + A.get u ≤ u.val + k) ∧
+        (u ≠ a ∨ v.val + A.get u < u.val + k) := by
+    unfold rowEdge
+    rw [hget]
+    change (u < v ∧ v.val + (A.get u + if u = a then 1 else 0) ≤ u.val + k) ↔ _
+    by_cases h : u = a
+    · simp [h]
+      omega
+    · simp [h]
+  by_cases h : rowEdge k B (d u) (d v)
+  · rw [ite_eq_left h, ite_eq_left ((hmem.mp h) : _)]
+    rfl
+  · rw [ite_eq_right h, ite_eq_right ((hmem.not.mp h) : _)]
 
 private theorem sourceCoefficient_empty :
     sourceCoefficient (fun _ : Fin k => 0) = 1 := by
@@ -3736,6 +5275,34 @@ private theorem pieri_of_polynomial {k : ℕ} (_hk : 0 < k) (m : Multiplicities 
   norm_num at left
   exact mul_left_cancel₀ (by exact_mod_cast Nat.factorial_ne_zero n) left
 
+
+private theorem mem_weakRows_iff (κ : YoungDiagram) (A : List ℕ)
+    (hget : ∀ a : Fin A.length, A.get a = shortHookCount κ k a.val)
+    (hw : ∀ a : Fin A.length, A.get a < k) (a : Fin A.length) :
+    a ∈ weakRows κ k A ↔
+      Occupied κ (abacusHole κ a.val + 1) ∧
+        ¬ Occupied κ (abacusHole κ (a.val + k + 1 - shortHookCount κ k a.val) + 1) := by
+  classical
+  simp only [weakRows, Finset.mem_filter, Finset.mem_univ, true_and,
+    activeRow_eq κ A a (hw a).le (hget a), and_comm]
+
+private theorem first_of_mem_weakRows (κ : YoungDiagram) (core : IsCore k κ)
+    {A : List ℕ} (hs : A.SortedGE)
+    (hget : ∀ a : Fin A.length, A.get a = shortHookCount κ k a.val)
+    (hw : ∀ a : Fin A.length, A.get a < k) {a : Fin A.length}
+    (ha : a ∈ weakRows κ k A) (b : Fin A.length) (hb : b < a) :
+    A.get a < A.get b := by
+  have hb' : b.val < a.val := hb
+  let p : Fin A.length := ⟨a.val - 1, by have := a.isLt; omega⟩
+  have hbefore : b ≤ p := by change b.val ≤ a.val - 1; omega
+  obtain ⟨hocc, hnext⟩ := (mem_weakRows_iff κ A hget hw a).mp ha
+  have hneq : A.get p ≠ A.get a := by
+    intro he
+    rw [hget p, hget a] at he
+    exact (shortHookCount_prev_eq_iff κ core (by omega) hnext).mp he hocc
+  have hpa : p < a := by change a.val - 1 < a.val; omega
+  exact (lt_of_le_of_ne (hs.pairwise.rel_get_of_lt hpa) hneq.symm).trans_le
+    (hs.antitone_get hbefore)
 
 /-- Every projected native cover supplies its labelled edge in the same column.
 Distinct columns keep their own labels even when their reduced targets coincide. -/
@@ -3933,6 +5500,86 @@ private theorem exists_core_of_reduced (m : Reduced k) :
     rw [Nat.div_eq_of_lt hgap, mul_zero, zero_add, hArc] at h
     exact h.trans (residueWord_count_of_rotation e m (by rw [hw]) i).symm
   rwa [heq] at hrows
+
+private theorem sourcePolynomial_pieri_for_finite_alphabet
+    (σ : Type*) [Fintype σ] [DecidableEq σ] {k : ℕ} (hk : 0 < k) (r : Reduced k) :
+    MvPolynomial.hsymm σ ℚ 1 * sourcePolynomial σ (liftReduced r) =
+      ∑ n ∈ weakCoverTargets (liftReduced r), sourcePolynomial σ n := by
+  classical
+  let m := liftReduced r
+  let A := rows m
+  obtain ⟨κ, core, hrows⟩ := exists_core_of_reduced r
+  have hlen : (boundedRows k κ).length = A.length := congrArg List.length hrows
+  have hsize : A.length = κ.colLen 0 := hlen.symm.trans (boundedRows_length κ hk core)
+  have hget (a : Fin A.length) : A.get a = shortHookCount κ k a.val := by
+    let b : Fin (boundedRows k κ).length := Fin.cast hlen.symm a
+    have hd : (boundedRows k κ).get b = A.get a := by
+      have he := congrArg (fun L : List ℕ => L[a.val]?) hrows
+      have ha : a.val < (boundedRows k κ).length := b.isLt
+      rw [List.getElem?_eq_getElem ha, List.getElem?_eq_getElem a.isLt,
+        Option.some.injEq] at he
+      exact he
+    exact hd.symm.trans (boundedRows_get κ hk core b)
+  have hw (a : Fin A.length) : A.get a < k := rows_liftReduced_get_lt r a
+  let w : Fin A.length → Fin k := fun a => ⟨A.get a, hw a⟩
+  let zero : Fin k := ⟨0, hk⟩
+  let W := weakRows κ k A
+  let T := (weakCoverColumns m).erase zero
+  let Y := fun a => evalFiniteRoots (completeAt σ) (incrementedRowRoots k A a)
+    (integerRows A + Pi.single a 1)
+  apply (sourcePolynomial_oneBoxPieri_iff_signedSum σ m).mpr
+  change raisingPolynomialRows σ k (A ++ [1]) + (∑ a ∈ incomingRows k A 0, Y a) = _
+  have hsum := sum_incrementedRows_eq_sum_weakRows (completeAt σ) κ core
+    (rows_sortedGE m) hsize hget hw
+  change (∑ a ∈ incomingRows k A 0, Y a) = ∑ a ∈ W, Y a at hsum
+  rw [hsum, weakCoverTargets, Finset.sum_map]
+  change _ = ∑ i ∈ weakCoverColumns m, sourcePolynomial σ (rawColumnTarget m i)
+  have hzero : zero ∈ weakCoverColumns m := bottom_mem_weakCoverColumns hk κ core hrows
+  have hzeroPoly : sourcePolynomial σ (rawColumnTarget m zero) =
+      raisingPolynomialRows σ k (A ++ [1]) := by
+    unfold sourcePolynomial
+    rw [rows_rawColumnTarget_zero hk m]
+  rw [← Finset.sum_erase_add _ _ hzero, hzeroPoly, add_comm (∑ _ ∈ _, _)]
+  congr 1
+  have hwmem (a : Fin A.length) (ha : a ∈ W) : w a ∈ T := by
+    have hp := (rows_mem_pos_le (List.get_mem A a)).1
+    apply Finset.mem_erase.mpr
+    refine ⟨fun h => ?_, (weakCoverColumns_iff_first_occupied_row hk κ core hrows _).mpr
+      ⟨a.val, (hget a).symm, (mem_weakRows_iff κ A hget hw a).mp ha⟩⟩
+    have he := congrArg Fin.val h
+    change A.get a = 0 at he
+    omega
+  refine Finset.sum_bij (fun a _ => w a) hwmem ?_ ?_ ?_
+  · intro a ha b hb he
+    have hv : A.get a = A.get b := congrArg Fin.val he
+    have hf (u : Fin A.length) (hu : u ∈ W) (v : Fin A.length) (hvu : v < u) :=
+      first_of_mem_weakRows κ core (rows_sortedGE m) hget hw hu v hvu
+    by_contra! hne
+    rcases lt_or_gt_of_ne hne with hlt | hlt
+    · exact (hf b hb a hlt).ne hv.symm
+    · exact (hf a ha b hlt).ne hv
+  · intro i hi
+    obtain ⟨hiz, himem⟩ := Finset.mem_erase.mp hi
+    obtain ⟨j, hj, ho, hnext⟩ := (weakCoverColumns_iff_first_occupied_row hk κ core hrows i).mp himem
+    have hipos : 0 < i.val := Nat.pos_of_ne_zero (fun h => hiz (Fin.ext h))
+    have hjlt : j < A.length := by
+      rw [hsize]
+      exact shortHookCount_pos_lt_height (hj.symm ▸ hipos)
+    let a : Fin A.length := ⟨j, hjlt⟩
+    exact ⟨a, (mem_weakRows_iff κ A hget hw a).mpr ⟨ho, hnext⟩,
+      Fin.ext ((hget a).trans hj)⟩
+  · intro a ha
+    have hfirst := first_of_mem_weakRows κ core (rows_sortedGE m) hget hw ha
+    unfold sourcePolynomial
+    rw [rows_rawColumnTarget_set (w a) a rfl hfirst]
+    exact (raisingPolynomialRows_set_increase σ k A a).symm
+
+private theorem sourcePolynomial_oneBoxPieri {k : ℕ} (hk : 0 < k) (r : Reduced k) :
+    let m := liftReduced r
+    let σ := Fin (degree m + 1)
+    MvPolynomial.hsymm σ ℚ 1 * sourcePolynomial σ m =
+      ∑ n ∈ weakCoverTargets m, sourcePolynomial σ n :=
+  sourcePolynomial_pieri_for_finite_alphabet (Fin (degree (liftReduced r) + 1)) hk r
 
 /-- A legal labelled edge out of a realized reduced shape yields the native
 cover in the specified column of that shape. -/
@@ -4144,12 +5791,8 @@ private theorem sourceTransition_connected
   exact (weightPositive i j).trans_le hle
 
 private theorem real_stationary_of_source_identities (hk : 0 < k)
-    (pieriPolynomial : ∀ r : Reduced k,
-      let m := liftReduced r
-      let σ := Fin (degree m + 1)
-      MvPolynomial.hsymm σ ℚ 1 * sourcePolynomial σ m =
-        ∑ n ∈ weakCoverTargets m, sourcePolynomial σ n)
-    (positive : ∀ m : Reduced k, 0 < sourceCoefficient (liftReduced m)) :
+    (positiveNonempty : ∀ m : Reduced k, rows (liftReduced m) ≠ [] →
+      0 < sourceCoefficient (liftReduced m)) :
     let P := fun m μ : Reduced k => (sourceTransition m μ : ℝ)
     let H := fun m : Reduced k => (sourceCoefficient (liftReduced m) : ℝ)
     let w := fun m => H m * H (complement m)
@@ -4165,7 +5808,14 @@ private theorem real_stationary_of_source_identities (hk : 0 < k)
     rw [sourcePolynomial_rectangle]
     exact sourcePolynomial_add_rectangle _ (liftReduced r) i
   have pieri (r : Reduced k) :=
-    pieri_of_polynomial hk (liftReduced r) (pieriPolynomial r)
+    pieri_of_polynomial hk (liftReduced r) (sourcePolynomial_oneBoxPieri hk r)
+  have positive (r : Reduced k) : 0 < sourceCoefficient (liftReduced r) := by
+    by_cases h : rows (liftReduced r) = []
+    · have hz : rows (fun _ : Fin k => 0) = [] := by
+        simp [rows, List.flatMap_eq_nil_iff]
+      rw [rows_injective (h.trans hz.symm), sourceCoefficient_empty]
+      exact zero_lt_one
+    · exact positiveNonempty r h
   let : Nonempty (Reduced k) := ⟨fun i => ⟨0, Nat.sub_pos_of_lt i.isLt⟩⟩
   let c : Reduced k ≃ Reduced k :=
     ⟨complement, complement, complement_involutive, complement_involutive⟩
