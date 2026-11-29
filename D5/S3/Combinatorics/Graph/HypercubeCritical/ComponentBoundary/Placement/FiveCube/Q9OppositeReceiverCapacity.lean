@@ -17,6 +17,8 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9OppositeReceiverCapacity
 
 open Finset
+open HuangThreeColumnIntegrality (neighbors common_neighbors_card_le_two)
+open CoordinateHalves.BinaryCubeKernelSupport (cubeFinsetEquiv cubeFinsetEquiv_flip)
 open BalancedCriticalSpectrum (Q flip)
 open BalancedCubeComponentBoundary (flip_injective)
 open Q9FibreTransverseDegree (parityBank)
@@ -102,5 +104,85 @@ theorem free_star_opposite_capacity (C D : Finset (Q 9)) (g : Fin 4 ↪ Fin 9)
   have hcap := card_le_card hsub
   rw [card_sdiff_of_subset hNH, hH, hN] at hcap
   exact hcap
+
+open Classical in
+/-- Two chosen free stars exclude eight foreign opposite positions, and
+three exclude at least nine, even when their pairwise intersections overlap. -/
+theorem free_stars_opposite_capacity (C D : Finset (Q 9)) (g : Fin 4 ↪ Fin 9)
+    (e : Fin 5 ↪ Fin 9) (hcover : ∀ i, i ∉ univ.map e ↔ ∃ a, g a = i)
+    (b : Bool) (p : Q 4)
+    (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y) :
+    (2 ≤ (bank C g b p).card → (bank D g (!b) p).card ≤ 8) ∧
+    (3 ≤ (bank C g b p).card → (bank D g (!b) p).card ≤ 7) := by
+  let A := univ.map e
+  let X := bank C g b p
+  let Y := bank D g (!b) p
+  let H := bank univ g (!b) p
+  let N (x : Q 9) := A.image (flip x)
+  obtain ⟨z, hz⟩ := g.injective.surjective_comp_right' (fun _ : Fin 9 => false) p
+  have hH : H.card = 16 := by
+    change (bank univ g (!b) p).card = 16
+    rw [bank_eq_parityBank univ g e hcover (!b) p hz]
+    exact five_axis_parity_fibre_card e z (!b)
+  have hY : Y ⊆ H := fun y hy => mem_bank.mpr ⟨mem_univ _, (mem_bank.mp hy).2⟩
+  have hN (x) : (N x).card = 5 := by
+    rw [show N x = A.image (flip x) from rfl, card_image_of_injective _ (flip_injective x)]
+    simp [A]
+  have havoid {x} (hx : x ∈ X) : N x ⊆ H \ Y := by
+    intro y hy
+    obtain ⟨i, hi, rfl⟩ := mem_image.mp hy
+    obtain ⟨hxC, hpar, hproj⟩ := mem_bank.mp hx
+    refine mem_sdiff.mpr ⟨mem_bank.mpr ⟨mem_univ _, by rw [parity_flip, hpar], ?_⟩, ?_⟩
+    · funext a
+      exact (flip_same_fibre hi (g a) ((hcover _).mpr ⟨a, rfl⟩)).trans (congrFun hproj a)
+    · intro hyD
+      have hh := hsep x hxC _ (mem_bank.mp hyD).1
+      rw [BalancedCriticalSpectrum.flip_adj] at hh
+      omega
+  have hinter {x y : Q 9} (hxy : x ≠ y) : (N x ∩ N y).card ≤ 2 := by
+    let enc := cubeFinsetEquiv 9
+    have hmem {u v} (hv : v ∈ N u) : enc v ∈ neighbors (enc u) := by
+      obtain ⟨i, _, rfl⟩ := mem_image.mp hv
+      exact mem_image.mpr ⟨i, mem_univ _, (cubeFinsetEquiv_flip u i).symm⟩
+    have hsub : (N x ∩ N y).map enc.toEmbedding ⊆ neighbors (enc x) ∩ neighbors (enc y) := by
+      intro v hv
+      obtain ⟨w, hw, rfl⟩ := mem_map.mp hv
+      exact mem_inter.mpr ⟨hmem (mem_inter.mp hw).1, hmem (mem_inter.mp hw).2⟩
+    simpa only [card_map] using (card_le_card hsub).trans
+      (common_neighbors_card_le_two (enc.injective.ne hxy))
+  have hpair {x y : Q 9} (hxy : x ≠ y) : 8 ≤ (N x ∪ N y).card := by
+    have heq := card_union_add_card_inter (N x) (N y)
+    have h := hinter hxy
+    rw [hN, hN] at heq
+    omega
+  have hdiff : (H \ Y).card = 16 - Y.card := by rw [card_sdiff_of_subset hY, hH]
+  have hY16 := card_le_card hY
+  rw [hH] at hY16
+  constructor
+  · intro h
+    change 2 ≤ X.card at h
+    change Y.card ≤ 8
+    obtain ⟨x, hx, y, hy, hxy⟩ := one_lt_card.mp (show 1 < X.card by omega)
+    have hc := (hpair hxy).trans (card_le_card (union_subset (havoid hx) (havoid hy)))
+    rw [hdiff] at hc
+    omega
+  · intro h
+    change 3 ≤ X.card at h
+    change Y.card ≤ 7
+    obtain ⟨x, hx, y, hy, w, hw, hxy, hxw, hyw⟩ :=
+      two_lt_card.mp (show 2 < X.card by omega)
+    have hBound : ((N x ∪ N y) ∩ N w).card ≤ 4 := by
+      rw [union_inter_distrib_right]
+      exact (card_union_le _ _).trans (by
+        have h₁ := hinter hxw
+        have h₂ := hinter hyw
+        omega)
+    have heq := card_union_add_card_inter (N x ∪ N y) (N w)
+    rw [hN] at heq
+    have h₈ := hpair hxy
+    have h₉ : 9 ≤ ((N x ∪ N y) ∪ N w).card := by omega
+    have hc := h₉.trans (card_le_card (union_subset (union_subset (havoid hx) (havoid hy)) (havoid hw)))
+    rw [hdiff] at hc
+    omega
 
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9OppositeReceiverCapacity
