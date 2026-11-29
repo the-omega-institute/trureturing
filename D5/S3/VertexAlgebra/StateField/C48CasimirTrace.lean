@@ -2086,16 +2086,15 @@ theorem projected_mixed_commutator
 #print axioms projected_mixed_commutator
 
 /-- A negative Virasoro mode on an insertion has an explicit zero-mode
-pairing on two grade-three highest-weight vectors. No highest-weight
-condition is imposed on the insertion itself. -/
-theorem descendant_zero_mode_pair {u x y : V} (h k : ℤ) (hk : 0 < k)
+pairing between highest-weight vectors. The insertion may be a descendant. -/
+theorem descendant_zero_mode_pair {u x y : V} {p : ℂ} (h k : ℤ) (hk : 0 < k)
     (translate : F.translation = μ 0 ω)
     (virAdj : ∀ (j : ℤ) (v w : V), form (μ (1 - j) ω v) w = form v (μ (j + 1) ω w))
-    (weightX : μ 1 ω x = (3 : ℂ) • x)
+    (weightX : μ 1 ω x = p • x)
     (highestX : ∀ j > (0 : ℤ), μ (j + 1) ω x = 0)
     (highestY : ∀ j > (0 : ℤ), μ (j + 1) ω y = 0) :
     form (μ (h + k - 1) (μ (1 - k) ω u) x) y =
-      (-epsilon (1 - k) * ((h : ℂ) + 3 * ((k : ℂ) - 1))) *
+      (-epsilon (1 - k) * ((h : ℂ) + p * ((k : ℂ) - 1))) *
         form (μ (h - 1) u x) y := by
   let t (i : ℕ) := ((-1 : ℂ) ^ i * integerBinomial (1 - k) i) •
     (μ (1 - k - i) ω (μ (h + k - 1 + i) u x) -
@@ -2131,7 +2130,7 @@ theorem descendant_zero_mode_pair {u x y : V} (h k : ℤ) (hk : 0 < k)
     norm_num only [Int.reduceSub] at hp
     linear_combination -hp
   have readWeight : form (μ (h - 1) u (μ 1 ω x)) y =
-      3 * form (μ (h - 1) u x) y := by
+      p * form (μ (h - 1) u x) y := by
     rw [weightX, map_smul, form.map_smul₂, smul_eq_mul]
   rw [step]
   change (form.flip y) (∑ᶠ i, t i) = _
@@ -2487,20 +2486,25 @@ private theorem mixedPrimarySeed_decomp (v : ℤ → V) {j : ℤ} (hj : 3 ≤ j)
   rw [← Finset.Ico_insert_right hj, Finset.sum_insert Finset.right_notMem_Ico,
     mixedChannel_self, mixedPrimarySeed_eq, sub_add_cancel]
 
-/-- For the actual mixed iterate `Vⱼ = a₍₇₋ⱼ₎r`, each residual after
-subtracting the lower channels is a homogeneous Virasoro primary. -/
-theorem mixed_iterate_primary_decomposition (vir : VirasoroRelations F ω)
+variable (F) in
+/-- The weight-`j` component obtained by removing the lower Virasoro channels
+from the ordinary mixed iterate `a₍₇₋ⱼ₎r`. -/
+def mixedPrimaryComponent (ω a r : V) (j : ℤ) : V :=
+  mixedPrimarySeed F ω (fun j => μ (7 - j) a r) j
+
+private theorem mixedPrimaryComponent_spec (vir : VirasoroRelations F ω)
     (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
     {a r : V} (ha : a ∈ G.grade 3) (hr : r ∈ G.grade 5)
     (translate : F.translation = μ 0 ω) (weightA : L 0 a = (3 : ℂ) • a)
     (weightR : L 0 r = (5 : ℂ) • r) (highestA : ∀ m > (0 : ℤ), L m a = 0)
     (highestR : ∀ m > (0 : ℤ), L m r = 0) :
-    ∃ H : ℤ → V, ∀ j, 3 ≤ j → j ≤ 7 →
+    let H := mixedPrimaryComponent F ω a r
+    ∀ j, 3 ≤ j → j ≤ 7 →
       H j ∈ G.grade j ∧ L 0 (H j) = (j : ℂ) • H j ∧
       (∀ n > (0 : ℤ), L n (H j) = 0) ∧
       μ (7 - j) a r = ∑ h ∈ Finset.Icc 3 j, mixedChannel F ω h j (H h) := by
   let v (j : ℤ) := μ (7 - j) a r
-  let H := mixedPrimarySeed F ω v
+  let H := mixedPrimaryComponent F ω a r
   have decomp (j : ℤ) : v j = ∑ h ∈ Finset.Icc 3 j, mixedChannel F ω h j (H h) := by
     by_cases hj : 3 ≤ j
     · exact mixedPrimarySeed_decomp v hj
@@ -2552,8 +2556,254 @@ theorem mixed_iterate_primary_decomposition (vir : VirasoroRelations F ω)
         have low := (Finset.mem_Ico.mp hh).1
         exact lt_of_not_ge fun le => hex (Finset.mem_Icc.mpr ⟨low, le⟩)
       exact highest_of_one_two vir (killed 1 (Or.inl rfl)) (killed 2 (Or.inr rfl))
-  exact ⟨H, fun j hj hu => ⟨(seeds j hj hu).1, (seeds j hj hu).2.1,
-    (seeds j hj hu).2.2, decomp j⟩⟩
+  exact fun j hj hu => ⟨(seeds j hj hu).1, (seeds j hj hu).2.1,
+    (seeds j hj hu).2.2, decomp j⟩
+
+/-- For the actual mixed iterate `Vⱼ = a₍₇₋ⱼ₎r`, each residual after
+subtracting the lower channels is a homogeneous Virasoro primary. -/
+theorem mixed_iterate_primary_decomposition (vir : VirasoroRelations F ω)
+    (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    {a r : V} (ha : a ∈ G.grade 3) (hr : r ∈ G.grade 5)
+    (translate : F.translation = μ 0 ω) (weightA : L 0 a = (3 : ℂ) • a)
+    (weightR : L 0 r = (5 : ℂ) • r) (highestA : ∀ m > (0 : ℤ), L m a = 0)
+    (highestR : ∀ m > (0 : ℤ), L m r = 0) :
+    ∃ H : ℤ → V, ∀ j, 3 ≤ j → j ≤ 7 →
+      H j ∈ G.grade j ∧ L 0 (H j) = (j : ℂ) • H j ∧
+      (∀ n > (0 : ℤ), L n (H j) = 0) ∧
+      μ (7 - j) a r = ∑ h ∈ Finset.Icc 3 j, mixedChannel F ω h j (H h) :=
+  ⟨mixedPrimaryComponent F ω a r, mixedPrimaryComponent_spec vir grades gradeOne ha hr translate
+    weightA weightR highestA highestR⟩
+
+private theorem mixed_mode_two_split (a r : V) :
+    μ 2 a r = mixedPrimaryComponent F ω a r 5 +
+      (1 / 4 : ℂ) • L (-1) (mixedPrimaryComponent F ω a r 4) +
+      (1 / 9 : ℂ) • L (-2) (mixedPrimaryComponent F ω a r 3) := by
+  let H := mixedPrimaryComponent F ω a r
+  have split : μ (7 - 5) a r = ∑ h ∈ Finset.Icc 3 5, mixedChannel F ω h 5 (H h) :=
+    mixedPrimarySeed_decomp (fun j => μ (7 - j) a r) (by decide)
+  rw [show Finset.Icc (3 : ℤ) 5 = {3, 4, 5} by decide +kernel] at split
+  norm_num [Finset.sum_insert, mixedChannel, mixedChannelWords, descendant, Rat.cast_div] at split
+  change μ 2 a r = H 5 + (1 / 4 : ℂ) • L (-1) (H 4) + (1 / 9 : ℂ) • L (-2) (H 3)
+  rw [split]
+  norm_num only [Int.reduceNeg, Int.reduceAdd]
+  abel
+
+private theorem mixed_mode_two_pair {x : V} (a r : V)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (L (-n) v) w = form v (L n w))
+    (highestX : ∀ n > (0 : ℤ), L n x = 0) :
+    form (μ 2 a r) x = form (mixedPrimaryComponent F ω a r 5) x := by
+  rw [mixed_mode_two_split (ω := ω), form.map_add₂, form.map_add₂,
+    form.map_smul₂, form.map_smul₂, virAdj 1, virAdj 2,
+    highestX 1 (by decide), highestX 2 (by decide)]
+  simp
+
+private theorem mixed_mode_two_gram (vir : VirasoroRelations F ω) (formSymm : form.IsSymm)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (L (-n) v) w = form v (L n w))
+    {a b r s : V}
+    (specA : let H := mixedPrimaryComponent F ω a r
+      ∀ j, 3 ≤ j → j ≤ 5 → L 0 (H j) = (j : ℂ) • H j ∧
+        (∀ n > (0 : ℤ), L n (H j) = 0))
+    (specB : let H := mixedPrimaryComponent F ω b s
+      ∀ j, 3 ≤ j → j ≤ 5 → L 0 (H j) = (j : ℂ) • H j ∧
+        (∀ n > (0 : ℤ), L n (H j) = 0)) :
+    let X := mixedPrimaryComponent F ω a r
+    let Y := mixedPrimaryComponent F ω b s
+    form (μ 2 a r) (μ 2 b s) =
+      form (X 5) (Y 5) + (1 / 2 : ℂ) * form (X 4) (Y 4) +
+        (4 / 9 : ℂ) * form (X 3) (Y 3) := by
+  let X := mixedPrimaryComponent F ω a r
+  let Y := mixedPrimaryComponent F ω b s
+  change form (μ 2 a r) (μ 2 b s) =
+    form (X 5) (Y 5) + (1 / 2 : ℂ) * form (X 4) (Y 4) +
+      (4 / 9 : ℂ) * form (X 3) (Y 3)
+  have x5 := specA 5 (by decide) (by decide)
+  have y3 := specB 3 (by decide) (by decide)
+  have y4 := specB 4 (by decide) (by decide)
+  have y5 := specB 5 (by decide) (by decide)
+  have gram4 : L 1 (L (-1) (Y 4)) = (8 : ℂ) • Y 4 := by
+    have h := vir 1 (-1) (Y 4)
+    rw [y4.2 1 (by decide), map_zero, zero_add] at h
+    norm_num [central] at h
+    rw [show μ 1 ω (Y 4) = (4 : ℂ) • Y 4 by exact_mod_cast y4.1, smul_smul] at h
+    norm_num at h
+    exact h
+  have gram3 : L 2 (L (-2) (Y 3)) = (36 : ℂ) • Y 3 := by
+    have h := vir 2 (-2) (Y 3)
+    rw [y3.2 2 (by decide), map_zero, zero_add] at h
+    norm_num [central] at h
+    rw [show μ 1 ω (Y 3) = (3 : ℂ) • Y 3 by exact_mod_cast y3.1, smul_smul,
+      ← add_smul] at h
+    norm_num at h
+    exact h
+  have cross13 : L 1 (L (-2) (Y 3)) = (3 : ℂ) • L (-1) (Y 3) := by
+    have h := vir 1 (-2) (Y 3)
+    rw [y3.2 1 (by decide), map_zero, zero_add] at h
+    simpa [central] using h
+  have cross21 : L 2 (L (-1) (Y 4)) = 0 := by
+    have h := vir 2 (-1) (Y 4)
+    rw [y4.2 2 (by decide), map_zero, zero_add] at h
+    norm_num [central] at h
+    rw [show μ 2 ω (Y 4) = 0 from y4.2 1 (by decide), smul_zero] at h
+    exact h
+  have prim_desc (n : ℤ) (hn : 0 < n) (v : V) : form (X 5) (L (-n) v) = 0 := by
+    rw [formSymm.eq, virAdj, x5.2 n hn, map_zero]
+  have desc_prim (n : ℤ) (hn : 0 < n) (v : V) : form (L (-n) v) (Y 5) = 0 := by
+    rw [virAdj, y5.2 n hn, map_zero]
+  have cross (x4 : L 1 (X 4) = 0) : form (X 4) (L (-1) (Y 3)) = 0 := by
+    rw [formSymm.eq, virAdj 1, x4, map_zero]
+  rw [mixed_mode_two_split (ω := ω) a r, mixed_mode_two_split (ω := ω) b s]
+  change form (X 5 + (1 / 4 : ℂ) • L (-1) (X 4) + (1 / 9 : ℂ) • L (-2) (X 3))
+    (Y 5 + (1 / 4 : ℂ) • L (-1) (Y 4) + (1 / 9 : ℂ) • L (-2) (Y 3)) = _
+  simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
+    prim_desc 1 (by decide), prim_desc 2 (by decide),
+    desc_prim 1 (by decide), desc_prim 2 (by decide), virAdj 1, virAdj 2,
+    gram4, gram3, cross13, cross21,
+    cross ((specA 4 (by decide) (by decide)).2 1 (by decide)),
+    map_zero]
+  ring
+
+/-- The ordinary commutator of two weight-three zero modes, paired on
+weight-five primaries. Its two lower channels contribute their Virasoro
+Gram coefficients to the commutator of the weight-five components. -/
+theorem primary_commutator_five_left_pair (vir : VirasoroRelations F ω)
+    (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    {a b r s : V} (ha : a ∈ G.grade 3) (hb : b ∈ G.grade 3)
+    (hr : r ∈ G.grade 5) (hs : s ∈ G.grade 5)
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (L (-n) v) w = form v (L n w))
+    (wa : L 0 a = (3 : ℂ) • a) (wb : L 0 b = (3 : ℂ) • b)
+    (wr : L 0 r = (5 : ℂ) • r) (ws : L 0 s = (5 : ℂ) • s)
+    (pa : ∀ n > (0 : ℤ), L n a = 0) (pb : ∀ n > (0 : ℤ), L n b = 0)
+    (pr : ∀ n > (0 : ℤ), L n r = 0) (ps : ∀ n > (0 : ℤ), L n s = 0)
+    (adjA : ∀ x y, form (μ 2 a x) y = -form x (μ 2 a y))
+    (adjB : ∀ x y, form (μ 2 b x) y = -form x (μ 2 b y)) :
+    let H := mixedPrimaryComponent F ω
+    form (μ 2 a (μ 2 b r) - μ 2 b (μ 2 a r)) s =
+      form (H a (H b r 5) 5 - H b (H a r 5) 5) s +
+      (1 / 2 : ℂ) * (form (H a r 4) (H b s 4) - form (H b r 4) (H a s 4)) +
+      (4 / 9 : ℂ) * (form (H a r 3) (H b s 3) - form (H b r 3) (H a s 3)) := by
+  let H := mixedPrimaryComponent F ω
+  have channels {u v : V} (hu : u ∈ G.grade 3) (hv : v ∈ G.grade 5)
+      (wu : L 0 u = (3 : ℂ) • u) (wv : L 0 v = (5 : ℂ) • v)
+      (pu : ∀ n > (0 : ℤ), L n u = 0) (pv : ∀ n > (0 : ℤ), L n v = 0)
+      (j : ℤ) (lo : 3 ≤ j) (hi : j ≤ 5) :
+      L 0 (H u v j) = (j : ℂ) • H u v j ∧ (∀ n > (0 : ℤ), L n (H u v j) = 0) :=
+    let h := mixedPrimaryComponent_spec vir grades gradeOne hu hv translate wu wv pu pv j lo
+      (by omega)
+    ⟨h.2.1, h.2.2.1⟩
+  have ab := mixed_mode_two_gram vir grades.symmetric virAdj
+    (channels ha hr wa wr pa pr) (channels hb hs wb ws pb ps)
+  have ba := mixed_mode_two_gram vir grades.symmetric virAdj
+    (channels hb hr wb wr pb pr) (channels ha hs wa ws pa ps)
+  have left : form (H a (H b r 5) 5) s = -form (H b r 5) (H a s 5) := by
+    rw [← mixed_mode_two_pair a (H b r 5) virAdj ps, adjA, grades.symmetric.eq (H b r 5),
+      mixed_mode_two_pair a s virAdj ((channels hb hr wb wr pb pr 5 (by decide) (by decide)).2),
+      grades.symmetric.eq (H a s 5)]
+  have right : form (H b (H a r 5) 5) s = -form (H a r 5) (H b s 5) := by
+    rw [← mixed_mode_two_pair b (H a r 5) virAdj ps, adjB, grades.symmetric.eq (H a r 5),
+      mixed_mode_two_pair b s virAdj ((channels ha hr wa wr pa pr 5 (by decide) (by decide)).2),
+      grades.symmetric.eq (H b s 5)]
+  dsimp only
+  rw [form.map_sub₂, form.map_sub₂, adjA (μ 2 b r) s, adjB (μ 2 a r) s,
+    ab, ba, left, right]
+  ring
+
+#print axioms primary_commutator_five_left_pair
+
+open C48MixedPrimaryOPE (LocalOPE wedge) in
+/-- The ordinary (3,3) Borcherds commutator on weight-five highest-weight
+vectors. Translation cancels the weight-four channel and antisymmetrization
+cancels the vacuum contribution. -/
+private theorem primary_commutator_five_borcherds_pair
+    {Q R : Type*} [AddCommGroup Q] [Module ℂ Q] [AddCommGroup R] [Module ℂ R]
+    {B : (⋀[ℂ]^2 P) →ₗ[ℂ] P} {D : (⋀[ℂ]^2 P) →ₗ[ℂ] R}
+    (ope : LocalOPE (Q := Q) F s B D) (formP : s.IsSymm)
+    (conformal : ope.conformal = ω) (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (v w : V), form (μ (1 - n) ω v) w = form v (L n w))
+    (a b : P) {r v : V}
+    (wr : L 0 r = (5 : ℂ) • r) (pr : ∀ n > (0 : ℤ), L n r = 0)
+    (pv : ∀ n > (0 : ℤ), L n v = 0) :
+    form (μ 2 (ope.iP a) (μ 2 (ope.iP b) r) -
+      μ 2 (ope.iP b) (μ 2 (ope.iP a) r)) v =
+      form (μ 4 (ope.iR (D (wedge a b))) r) v +
+        (22 / 75 : ℂ) * form (μ 2 (ope.iP (B (wedge a b))) r) v := by
+  let z (n : ℤ) (u : V) := form (μ n u r) v
+  have shift (n : ℤ) (u : V) :
+      z n (F.translation u) = -(n : ℂ) * z (n - 1) u := by
+    simp [z, ope.translation_mode, smul_eq_mul]
+  have levelTwo (u : V) : z 4 (μ (-1) ω u) = 8 * z 2 u := by
+    have h := descendant_zero_mode_pair (u := u) (form := form) 3 2 (by decide)
+      translate virAdj wr pr pv
+    norm_num [epsilon] at h
+    exact h
+  let vac4 := (-(69 / 2096) : ℂ) • μ (-3) ω F.vacuum -
+    (1 / 131 : ℂ) • μ (-1) ω (μ (-1) ω F.vacuum)
+  let vac5 := (-(23 / 1048) : ℂ) • μ (-4) ω F.vacuum -
+    (1 / 131 : ℂ) • μ (-2) ω (μ (-1) ω F.vacuum)
+  have z_add (n : ℤ) (u w : V) : z n (u + w) = z n u + z n w := by
+    simp [z]
+  have z_sub (n : ℤ) (u w : V) : z n (u - w) = z n u - z n w := by
+    simp [z]
+  have z_smul (n : ℤ) (c : ℂ) (u : V) : z n (c • u) = c * z n u := by
+    simp [z, smul_eq_mul]
+  have ordered (a b : P) :
+      form (μ 2 (ope.iP a) (μ 2 (ope.iP b) r) -
+        μ 2 (ope.iP b) (μ 2 (ope.iP a) r)) v =
+        z 4 (ope.iR (D (wedge a b))) + (22 / 75 : ℂ) * z 2 (ope.iP (B (wedge a b))) +
+          s a b * (z 4 vac5 + 2 * z 3 vac4 - z 2 (μ (-2) ω F.vacuum) / 16) := by
+    have h := nonnegative_mode_commutator (F := F) (ope.iP a) (ope.iP b) r 2 2
+    norm_num [Finset.sum_range_succ, Nat.choose] at h
+    rw [h, form.map_add₂, form.map_add₂, form.map_smul₂, smul_eq_mul]
+    change z 4 (μ 0 (ope.iP a) (ope.iP b)) + 2 * z 3 (μ 1 (ope.iP a) (ope.iP b)) +
+      z 2 (μ 2 (ope.iP a) (ope.iP b)) = _
+    rw [ope.ope_zero, ope.ope_one, ope.ope_two, conformal]
+    refold_let vac4 vac5
+    simp only [z_add, z_sub, z_smul, shift, levelTwo]
+    norm_num
+    ring
+  have ab := ordered a b
+  have ba := ordered b a
+  rw [LocalOPE.wedge_swap a b, formP.eq b a] at ba
+  simp only [map_neg, z, LinearMap.neg_apply, form.map_sub₂] at ab ba
+  rw [form.map_sub₂]
+  linear_combination (ab - ba) / 2
+
+open C48MixedPrimaryOPE (LocalOPE wedge) in
+/-- The uncontracted c=48 (3,3,5,5) Borcherds identity on the primary
+summands, including the weight-four and weight-three Gram corrections. -/
+theorem primary_commutator_five_pair
+    {Q R : Type*} [AddCommGroup Q] [Module ℂ Q] [AddCommGroup R] [Module ℂ R]
+    {B : (⋀[ℂ]^2 P) →ₗ[ℂ] P} {D : (⋀[ℂ]^2 P) →ₗ[ℂ] R}
+    (ope : LocalOPE (Q := Q) F s B D) (formP : s.IsSymm) (conformal : ope.conformal = ω)
+    (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (gradeP : ∀ a, ope.iP a ∈ G.grade 3)
+    (weightP : ∀ a, L 0 (ope.iP a) = (3 : ℂ) • ope.iP a)
+    (highestP : ∀ a n, 0 < n → L n (ope.iP a) = 0)
+    (adjP : ∀ a x y, form (μ 2 (ope.iP a) x) y = -form x (μ 2 (ope.iP a) y))
+    (translate : F.translation = μ 0 ω)
+    (virAdj : ∀ (n : ℤ) (x y : V), form (μ (1 - n) ω x) y = form x (L n y))
+    (a b : P) {r v : V} (hr : r ∈ G.grade 5) (hv : v ∈ G.grade 5)
+    (wr : L 0 r = (5 : ℂ) • r) (wv : L 0 v = (5 : ℂ) • v)
+    (pr : ∀ n > (0 : ℤ), L n r = 0) (pv : ∀ n > (0 : ℤ), L n v = 0) :
+    let H := mixedPrimaryComponent F ω
+    let x := ope.iP a
+    let y := ope.iP b
+    form (H x (H y r 5) 5 - H y (H x r 5) 5) v +
+      (1 / 2 : ℂ) * (form (H x r 4) (H y v 4) - form (H y r 4) (H x v 4)) +
+      (4 / 9 : ℂ) * (form (H x r 3) (H y v 3) - form (H y r 3) (H x v 3)) =
+      form (μ 4 (ope.iR (D (wedge a b))) r) v +
+        (22 / 75 : ℂ) * form (H (ope.iP (B (wedge a b))) r 5) v := by
+  have adj (n : ℤ) (x y : V) : form (L (-n) x) y = form x (L n y) := by
+    change form (μ (-n + 1) ω x) y = _
+    rw [show -n + 1 = 1 - n by omega, virAdj]
+  dsimp only
+  rw [← primary_commutator_five_left_pair vir grades gradeOne (gradeP a) (gradeP b)
+    hr hv translate adj (weightP a) (weightP b) wr wv (highestP a) (highestP b)
+    pr pv (adjP a) (adjP b)]
+  rw [primary_commutator_five_borcherds_pair ope formP conformal translate virAdj a b wr pr pv,
+    mixed_mode_two_pair _ _ adj pv]
+
+#print axioms primary_commutator_five_pair
 
 private def mixedChannelFactor (h j : ℤ) : ℂ :=
   ((mixedChannelWords h j).map fun (c, w) => (c : ℂ) * descendantPairFactor h w).sum
@@ -2662,7 +2912,8 @@ theorem projected_mixed_commutator_channels
 run_cmd do
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for name in [``descendant_word_zero_mode_pair, ``mixed_iterate_ward,
-      ``mixed_iterate_primary_decomposition, ``projected_mixed_commutator_channels] do
+      ``mixed_iterate_primary_decomposition, ``projected_mixed_commutator_channels,
+      ``primary_commutator_five_left_pair, ``primary_commutator_five_pair] do
     let axioms ← Lean.collectAxioms name
     unless axioms.all allowed.contains do
       throwError "Unexpected axiom closure for {name}: {axioms}"
