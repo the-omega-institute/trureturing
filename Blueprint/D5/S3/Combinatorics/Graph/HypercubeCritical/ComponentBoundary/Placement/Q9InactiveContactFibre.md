@@ -222,6 +222,10 @@ For mixed banks of the other colour, count the patterns with at least four point
 
 If every pure fibre meets a mixed one, an order of at least sixty-six forces an extremal neighbourhood of three or four patterns. Its complement contains a full closed star of pure patterns, which contradicts that exposure assumption. The resulting order cap is sixty in the fully exposed case. The support lower bound and the existing fifty-four- and sixty-point exclusions thus leave only order sixty-six with a pure interior.
 
+At a pure pattern the absent chosen colour can enter an opposite-parity vertex only along transverse axes. One such neighbour is incompatible with the parity equation for a balanced cubic support. When there are two mixed neighbours, their banks coincide after the coordinate flips that transport them into the pure fibre.
+
+Translate the pure interior to zero and permute the four transverse coordinates. The two extra pure patterns have seven orbit representatives outside the closed star of zero. Combining the coupled bank counts with the two exposure thresholds and thirty-three chosen points leaves four shapes and ten labelled count profiles. These profiles describe the surviving cardinality constraints before the free-coordinate cubic equations are imposed.
+
 **Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
