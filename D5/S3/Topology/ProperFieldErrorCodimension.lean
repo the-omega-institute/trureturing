@@ -1,5 +1,3 @@
-module
-
 /- GID: D5/S3/Topology/ProperFieldErrorCodimension
    generality: G
    mirror-B: D5/B/S3/Topology/ProperFieldErrorCodimension
@@ -7,6 +5,8 @@ module
    anchors: [mathlib/module/Mathlib.Topology.MetricSpace.ProperSpace]
    utility: none
    digest: Finite common errors bound algebraic codimension via bounded exact limits. -/
+
+module
 
 import OmegaBuild.Commands
 public import Mathlib.Analysis.Normed.Module.Basic
