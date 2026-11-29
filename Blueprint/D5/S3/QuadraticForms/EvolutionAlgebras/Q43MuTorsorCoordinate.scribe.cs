@@ -39,6 +39,12 @@ internal sealed class Q43MuTorsorCoordinateDocument : IScribeDocumentDefinition
                     + "provides the motivating geometric context, while the formal result begins after "
                     + "the grading and canonical-map data have been supplied.")),
                 Statement(
+                    "canonicalMap",
+                    "The coaction canonical map",
+                    "The grading coaction sends a degree-i element to that element tensored with "
+                    + "the i-th basis element of the cyclic group algebra. The canonical map multiplies "
+                    + "the first tensor factor with this coaction."),
+                Statement(
                     "canonicalComponent",
                     "A degree component of the canonical map",
                     "For i in ZMod n, canonicalComponent i maps T tensor_K T to T by multiplying "
@@ -47,7 +53,8 @@ internal sealed class Q43MuTorsorCoordinateDocument : IScribeDocumentDefinition
                     "exists_kummer_coordinate",
                     "A cyclic graded algebra has Kummer coordinates",
                     "Assume every degree-zero element is the image of a scalar and the degree-one "
-                    + "canonical component sends some tensor to one. Then there are a unit s in K, "
+                    + "canonical map has a preimage of one tensored with the degree-one basis element. "
+                    + "Then there are a unit s in K, "
                     + "a homogeneous unit u in degree one, and a K-algebra equivalence from "
                     + "AdjoinRoot (X^n - C s) to T. The equivalence sends the adjoined root to u, "
                     + "u^n is the scalar image of s, and every degree-i component is the image of "

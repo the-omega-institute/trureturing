@@ -7,7 +7,6 @@
    digest: Kummer coordinates from the canonical map of a cyclically graded algebra. -/
 
 import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.Algebra.MonoidAlgebra.Grading
 import Mathlib.Algebra.MonoidAlgebra.Module
 import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.TensorProduct.Basis
@@ -19,8 +18,8 @@ import Mathlib.RingTheory.TensorProduct.Maps
 # Kummer coordinates from a cyclic grading
 
 Over a field, a cyclically graded commutative algebra with only scalars in
-degree zero has Kummer coordinates as soon as the degree-one component of the
-canonical map hits one.
+degree zero has Kummer coordinates when the canonical map hits one tensored
+with the degree-one basis element.
 -/
 
 set_option autoImplicit false
@@ -40,8 +39,9 @@ private def gradingCoaction : T →ₐ[K] T ⊗[K] AddMonoidAlgebra K (ZMod n) :
   let piece (i : ZMod n) : A i →ₗ[K] T ⊗[K] AddMonoidAlgebra K (ZMod n) :=
     (TensorProduct.mk K T _).flip (AddMonoidAlgebra.single i 1) ∘ₗ (A i).subtype
   (DirectSum.toAlgebra K (fun i => A i) piece
-    (by change (1 : T) ⊗ₜ[K] AddMonoidAlgebra.single 0 1 = _
-        rw [← AddMonoidAlgebra.one_def, ← Algebra.TensorProduct.one_def])
+    (by
+      change (1 : T) ⊗ₜ[K] AddMonoidAlgebra.single 0 1 = _
+      rw [← AddMonoidAlgebra.one_def, ← Algebra.TensorProduct.one_def])
     (fun {i j} a b => by
       change ((a : T) * (b : T)) ⊗ₜ[K] AddMonoidAlgebra.single (i + j) 1 =
         ((a : T) ⊗ₜ[K] AddMonoidAlgebra.single i 1) *
@@ -176,11 +176,12 @@ private theorem homogeneous_line
   change c • (v : T) = x
   rw [Algebra.smul_def, hc, mul_assoc, Units.inv_mul, mul_one]
 
-/-- The degree-one canonical component hitting one forces a Kummer presentation
-in which the residue-class degree (i) is the line of the `i.val`-th power of the root. -/
+/-- A preimage of the degree-one basis tensor forces a Kummer presentation
+in which degree `i` is the line of the `i.val`-th power of the root. -/
 theorem exists_kummer_coordinate
     (hzero : ∀ x ∈ A 0, ∃ c : K, algebraMap K T c = x)
-    (hcan : ∃ z, canonicalComponent A 1 z = 1) :
+    (hcan : ∃ z, canonicalMap A z =
+      (1 : T) ⊗ₜ[K] AddMonoidAlgebra.single (1 : ZMod n) 1) :
     ∃ (s : Kˣ) (u : Tˣ)
       (e : AdjoinRoot (X ^ n - C (s : K)) ≃ₐ[K] T),
       (u : T) ∈ A 1 ∧ (u : T) ^ n = algebraMap K T (s : K) ∧
@@ -188,7 +189,14 @@ theorem exists_kummer_coordinate
       ∀ i, A i = (Submodule.span K
         ({AdjoinRoot.root (X ^ n - C (s : K)) ^ i.val} : Set _)).map e.toLinearMap := by
   classical
-  obtain ⟨u, hu⟩ := exists_homogeneous_unit A hzero hcan
+  obtain ⟨z, hz⟩ := hcan
+  have hcomponent : canonicalComponent A 1 z = 1 := by
+    change coefficient (1 : ZMod n) (canonicalMap A z) = 1
+    rw [hz]
+    simp only [coefficient, LinearMap.comp_apply, LinearEquiv.coe_coe, Finsupp.lapply_apply,
+      ← AddMonoidAlgebra.basis_apply, TensorProduct.equivFinsuppOfBasisRight_apply_tmul_apply,
+      Module.Basis.repr_self, Finsupp.single_eq_same, one_smul]
+  obtain ⟨u, hu⟩ := exists_homogeneous_unit A hzero ⟨z, hcomponent⟩
   have hn : (u : T) ^ n ∈ A 0 := by
     simpa only [ZMod.natCast_self] using homogeneous_powers A u hu n
   obtain ⟨c, hc⟩ := hzero _ hn
@@ -254,6 +262,5 @@ theorem exists_kummer_coordinate
   change Submodule.span K ({(u : T) ^ i.val} : Set T) =
     Submodule.span K ({(f (AdjoinRoot.root p)) ^ i.val} : Set T)
   rw [hfroot]
-
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.Q43MuTorsorCoordinate
