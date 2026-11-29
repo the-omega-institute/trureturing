@@ -40,11 +40,11 @@ $$\forall x \in \mathbb{R},\; \forall y \in \mathbb{R},\; \forall r \in \mathbb{
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Divisors/DimitrovNesbittC8.normalized_nesbitt_ratio_inequality` (`✓ std3`). ∎
 
-*Citation.* S. I. Dimitrov (2026). *Lower bounds on expressions depending on the functions φ(n), ψ(n) and σ(n), III*. URL: <https://arxiv.org/abs/2606.12484v1>.
+*Citation.* Michael Mazur (2026). *A ratio-constrained Nesbitt inequality*. URL: <https://github.com/pro20541/dimitrov-conjectures-lean/blob/95809b59deefd8dfad81e398250aedd7e1aea3b3/FrontierMathLean/NesbittRatioInequality.lean#L70-L89>.
 
 *Commentary.*
 
-The normalized expression is bounded below by its value at x = y = r. The binary fractions admit a lower bound depending only on x + y, and the resulting one-variable function is increasing for x + y ≥ 2. The source note identifies Michael Mazur's Apache-2.0 Lean theorem as the source of this bound.
+The normalized expression is bounded below by its value at x = y = r. The binary fractions admit a lower bound depending only on x + y, and the resulting one-variable function is increasing for x + y ≥ 2.
 
 ## References
 
