@@ -25,13 +25,14 @@ private local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
 namespace Minimum
 
+private abbrev BilinearProduct (K : Type k) (A : Type a)
+    [Field K] [AddCommGroup A] [Module K A] :=
+  A →ₗ[K] A →ₗ[K] A
+
 abbrev SourceProduct :=
   Σ (K : Type k) (A : Type a) (field : Field K) (group : AddCommGroup A)
     (module : @Module K A field.toSemiring group.toAddCommMonoid),
-    letI := field
-    letI := group
-    letI := module
-    A →ₗ[K] A →ₗ[K] A
+    @BilinearProduct K A field group module
 
 abbrev signature : Signature := Reg.Support.UniverseSingleReadout.signature
   SourceProduct.{k,a} (fun p => p.2.1) (fun p => p.2.1)
