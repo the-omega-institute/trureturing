@@ -12,7 +12,6 @@ import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Multilinear.Basis
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
-import OmegaBuild.Commands
 
 /-!
 # Symmetric multilinear algorithms
@@ -29,8 +28,6 @@ The algorithm criteria and the Hamel transfer give the field-size threshold for
 evolution embeddings and the exact criterion for an individual symmetric product.
 See https://arxiv.org/html/1312.0022v3#Ax1.entry5.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

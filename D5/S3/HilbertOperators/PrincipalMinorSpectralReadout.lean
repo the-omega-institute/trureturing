@@ -9,13 +9,10 @@
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Algebra.Polynomial.Derivative
-import OmegaBuild.Commands
 
 /-!
 Boundary-coordinate weights from characteristic polynomials of principal minors.
 -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.HilbertOperators.PrincipalMinorSpectralReadout
 

@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Data.Set.Prod
 
 /-!
@@ -16,8 +15,6 @@ Omega original.
 
 Two coordinate swaps and one contact force a common Cartesian product.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

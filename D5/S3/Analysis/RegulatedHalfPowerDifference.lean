@@ -6,7 +6,6 @@
    utility: none
    digest: Dominated convergence for the elementary half-power massive correction. -/
 
-import OmegaBuild.Commands
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Analysis.HalfPowerCapIntegral
 import D5.S3.Analysis.RegulatedSeparation
@@ -17,8 +16,6 @@ Omega original.
 
 Dominated convergence for the elementary half-power massive correction.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

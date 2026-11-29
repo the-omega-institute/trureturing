@@ -14,6 +14,8 @@ spec = importlib.util.spec_from_file_location("consumer", Path(__file__).with_na
 consumer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(consumer)
 
+sys.path.insert(0, str(consumer.ROOT / "src/D5Checks"))
+
 from ci_contract import load, selection
 import ci_required
 
@@ -27,6 +29,21 @@ class ConsumerTests(unittest.TestCase):
              "Trureturing": {"D5.Inherited", "D5.Independent"}}
     eligible = [name for name in graph if name not in {"OmegaInit.Core", "D5.Plain"}]
 
+    def setUp(self):
+        # Mocked adapters have no on-disk Lean sources. The pinned fixtures exercise elaboration.
+        self.patch_probe = self.enterContext(patch("pure_mathlib.check_private_imports"))
+
+    def test_discovery_rejects_command_only_imports_before_selecting_consumers(self):
+        graph = {**self.graph, "D5.Marked": {"OmegaBuild.Commands", "Mathlib"},
+                 "Reg.Inherited": {"D5.Marked"}}
+        adapter = Mock()
+        adapter.import_graph.return_value = ({}, graph)
+        with patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
+            with self.assertRaisesRegex(ValueError, r"(?s)D5.Marked.*Reg.Inherited"):
+                consumer.discover(None)
+        adapter.consumers.assert_not_called()
+        self.patch_probe.assert_not_called()
+
     def test_downstream_dependencies_and_reg_are_selected(self):
         for path in ("D5/Plain.lean", "D5/Direct.lean"):
             with self.subTest(path=path):
@@ -35,7 +52,7 @@ class ConsumerTests(unittest.TestCase):
 
     def test_check_only_changes_leave_the_matrix_empty(self):
         paths = ["Meta/tools-release.json", ".github/workflows/ci-omega-batch.yml",
-                 ".github/workflows/ci-current.yml", "src/D5Checks/portable.py",
+                 ".github/workflows/ci-current.yml", "src/D5Checks/portable.py", "src/D5Checks/CompareLocalDecls.lean",
                  ".github/scripts/compiler-release-coordinator.py", "Meta/ci-units.json"]
         contract, _ = load(consumer.ROOT)
         for purpose in ("pull-request", "push"):
@@ -162,7 +179,8 @@ class ConsumerTests(unittest.TestCase):
 
     def test_changed_pins_use_omega_revision_and_union_host_edits(self):
         adapter = Mock()
-        graph = {**self.graph, "D5.Direct": {"OmegaBuild.Commands", "D5.Plain"}, "OmegaBuild.Commands": set()}
+        graph = {**self.graph, "D5.Direct": self.graph["D5.Direct"] | {"OmegaBuild.Commands"},
+                 "OmegaBuild.Commands": set()}
         adapter.import_graph.return_value = ({}, graph)
         adapter.consumers.return_value = self.eligible
         upstream = adapter.upstream_portable.return_value

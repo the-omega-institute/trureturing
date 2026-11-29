@@ -6,7 +6,6 @@
    utility: none
    digest: Timelike reachability from the axis of a plane wave with a quadratic Brinkmann profile. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -16,8 +15,6 @@ Omega original.
 
 Timelike reachability from the axis of a plane wave with a quadratic Brinkmann profile.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

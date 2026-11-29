@@ -18,7 +18,7 @@
 
 默认用同一份源码在官方 Mathlib 和严格后端编译。D5 和 Reg 使用宿主直接钉定的官方 Mathlib。`OmegaMathlib` 提供钉版 Mathlib 已移植、已核对的严格子集，可用独立基础编译的数学放在上游 `OmegaMath`，依赖 Mathlib 的证明放在 D5。
 
-消费模块需要完整的 Mathlib 接口时，导入 `OmegaBuild.Commands`，在全部 import 后、首个数学声明前写 `compile_only_with_mathlib`。之后可直接使用 Mathlib 的类型、定理、实例和 tactics，以及官方端的 OmegaMath 成果。直接或间接导入这个模块的文件自动继承选择，其余入选模块照常双编。[消费示例与上游文档](src/README.md#选择编译后端)
+纯 Mathlib 模块直接导入所需的 Mathlib 模块，省略 Omega 导入和后端指令。使用 Omega 数学接口的模块还需要完整的 Mathlib 接口时，导入 `OmegaBuild.Commands`，在全部 import 后、首个数学声明前写 `compile_only_with_mathlib`。之后可直接使用 Mathlib 的类型、定理、实例和 tactics，以及官方端的 OmegaMath 成果。直接或间接导入这个模块的文件自动继承选择，其余入选模块照常双编。[消费示例与上游文档](src/README.md#选择编译后端)
 
 ## 常用命令速查
 

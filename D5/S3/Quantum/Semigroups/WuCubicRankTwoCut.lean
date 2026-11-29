@@ -8,7 +8,6 @@
 
 import D5.S3.Quantum.Semigroups.WuCubicDirectedOccupationCap
 import Batteries.Tactic.OpenPrivate
-import OmegaBuild.Commands
 
 /-!
 # Rank-two cut bounds for the two physical CAR jumps
@@ -17,8 +16,6 @@ The cut separates frame columns (0,1) from (2,3) in an arbitrary complex
 unitary frame. The two directions have the same determinant correction and
 opposite signs for the occupation imbalance.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -134,6 +134,8 @@ def discover(changed, base=None):
         return scope, None, None
     adapter, lean = portable_adapter()
     sources, graph = adapter.import_graph(lean, with_reg=True)
+    from pure_mathlib import candidates, check_private_imports
+    direct = candidates(graph, graph.keys())
     selection_graph = graph
     if modules:
         # The strict graph, product facades and Mathlib reference facades can have different imports.
@@ -146,6 +148,8 @@ def discover(changed, base=None):
                 selection_graph[name] = selection_graph.get(name, set()) | imports
     scope["consumers"] = select(selection_graph, adapter.consumers(graph),
                                 None if modules is None else paths, omega_modules=modules or ())
+    selected = set(scope["consumers"])
+    check_private_imports(lean, sources, graph, [name for name in direct if name in selected])
     return scope, adapter, (sources, graph)
 
 

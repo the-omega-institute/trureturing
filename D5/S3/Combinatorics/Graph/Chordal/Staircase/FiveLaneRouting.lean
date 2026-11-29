@@ -6,7 +6,6 @@
    utility: none
    digest: The nonlinear and linear routing costs of five-label local demands. -/
 
-import OmegaBuild.Commands
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Fin
@@ -18,8 +17,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

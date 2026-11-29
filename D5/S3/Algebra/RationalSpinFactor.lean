@@ -12,7 +12,6 @@ import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-!
 Omega original.
@@ -22,8 +21,6 @@ selected-axis Lie algebra, with and without a scalar direct summand.
 The multiplication and orthogonal Lie algebras use their usual classical
 definitions.
 -/
-
-compile_only_with_mathlib
 
 open scoped Matrix
 open Matrix LieAlgebra

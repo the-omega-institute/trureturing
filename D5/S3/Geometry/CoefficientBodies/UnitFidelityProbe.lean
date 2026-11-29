@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.Ring.Abs
 meta import Mathlib.Tactic.Abel
@@ -19,8 +18,6 @@ Omega original.
 Three-point Gram tests at unit mutual reading and sharp gap bounds under a weight cutoff.
 Over a strictly linearly ordered ring, the probe coefficients multiply each reading on the left.
 -/
-
-compile_only_with_mathlib
 
 public section
 

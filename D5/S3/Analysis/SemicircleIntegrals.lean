@@ -6,7 +6,6 @@
    utility: none
    digest: Integral identities for the semicircle profile and its endpoint singularity. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.Tactic.FieldSimp
@@ -20,8 +19,6 @@ Omega original.
 
 Integral identities for the semicircle profile and its endpoint singularity.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

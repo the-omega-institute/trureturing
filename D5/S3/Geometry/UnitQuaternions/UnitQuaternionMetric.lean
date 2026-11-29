@@ -6,12 +6,9 @@
    utility: none
    digest: The round distance on unit quaternions is the angle in their real inner product space. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.CStarAlgebra.Basic
 import Mathlib.Analysis.Quaternion
 import Mathlib.Geometry.Euclidean.Angle.Unoriented.TriangleInequality
-
-compile_only_with_mathlib
 
 /-!
 Omega original.

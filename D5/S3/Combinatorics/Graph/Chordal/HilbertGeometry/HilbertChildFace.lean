@@ -6,14 +6,11 @@
    utility: none
    digest: Centered estimates for a child tetrahedron -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

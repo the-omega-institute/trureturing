@@ -16,7 +16,6 @@ Preregistration and escape audit: https://github.com/the-omega-institute/truretu
 -/
 
 import D5.S3.Combinatorics.Graph.LinearForests.TreePathCuts
-import OmegaBuild.Commands
 
 /-!
 # Classification of one-joined path trees
@@ -27,8 +26,6 @@ The minimum block order and the requirement for an actual join are independent.
 
 Preregistration and linked escape-audit issue: https://github.com/the-omega-institute/trureturing/issues/34504.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

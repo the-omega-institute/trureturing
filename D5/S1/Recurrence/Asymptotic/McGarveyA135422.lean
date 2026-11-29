@@ -6,7 +6,6 @@
    utility: none
    digest: McGarvey's OEIS A135422 has the conjectured double-exponential asymptotic. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -19,8 +18,6 @@ import Mathlib.Tactic.Positivity
 The summand at index four gives the dominant Fibonacci power. An integer error estimate
 controls the growing tail, and Binet's formula identifies the exact real shift.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

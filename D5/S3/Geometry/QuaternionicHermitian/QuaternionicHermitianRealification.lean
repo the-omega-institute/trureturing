@@ -6,7 +6,6 @@
    utility: none
    digest: Quaternionic matrix multiplication acts on the real inner product space of quaternionic columns. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Quaternion
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.LinearAlgebra.Matrix.Hermitian
@@ -16,8 +15,6 @@ import Mathlib.Algebra.Module.Opposite
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 /-!
 Omega original.
