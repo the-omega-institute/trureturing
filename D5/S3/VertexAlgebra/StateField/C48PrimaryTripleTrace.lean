@@ -247,9 +247,288 @@ theorem weightFour_zhu_gradeFour {d : ℤ} {e b : V}
   change (∑ i ∈ Finset.range 5, ((4 : ℕ).choose i : ℂ) •
       μ (4 + (d - 1) - (i : ℤ)) (μ (-1 + (i : ℤ)) e b) x) = _ at raw ⊢
   rw [raw]
-  norm_num [Finset.sum_insert, Finset.sum_singleton] <;> abel
+  norm_num [Finset.sum_insert, Finset.sum_singleton]
+  abel
 
 #print axioms weightFour_zhu_gradeFour
+
+private theorem four_contraction {a b : V} (ha : a ∈ G.grade 4) (hb : b ∈ G.grade 4)
+    (j : Fin 8) : μ j.val a b ∈ G.grade (↑(7 - j.val : ℕ)) := by
+  have hj := j.isLt
+  simpa only [show (4 : ℤ) + 4 - (j.val : ℤ) - 1 = ↑(7 - j.val : ℕ) by omega] using
+    G.mode_mem ha hb j.val
+
+private theorem four_commutator {a b : V} (ha : a ∈ G.grade 4) (hb : b ∈ G.grade 4)
+    (d e t : ℤ) :
+    (G.modeBlock ha e t).comp (G.modeBlock hb d e) -
+      (G.modeBlock hb (d + t - e) t).comp (G.modeBlock ha d (d + t - e)) =
+      ∑ j : Fin 8, integerBinomial (3 + e - t) j.val •
+        G.modeBlock (four_contraction G ha hb j) d t := by
+  have raw := G.modeBlock_commutator (h := 4) (k := 4) ha hb d e t
+  rw [show (4 + 4 : ℕ) = 8 by decide, ← Fin.sum_univ_eq_sum_range] at raw
+  rw [raw]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [show (↑(4 : ℕ) : ℤ) + e - t - 1 = 3 + e - t by omega]
+  congr 1
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
+  change μ (4 + 4 - (j.val : ℤ) - 1 + d - t - 1) (μ j.val a b) x =
+    μ ((↑(7 - j.val : ℕ) : ℤ) + d - t - 1) (μ j.val a b) x
+  have hj := j.isLt
+  rw [show (4 : ℤ) + 4 - j.val - 1 = ↑(7 - j.val : ℕ) by omega]
+
+private theorem raising_mode_vanishes_at_lower_cut {a : V} (ha : a ∈ G.grade 4)
+    (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (translate : F.translation = μ 0 ω) (weightA : μ 1 ω a = (4 : ℂ) • a)
+    (highestA : ∀ r > (0 : ℤ), μ (r + 1) ω a = 0) {l : ℕ}
+    (hl : (l : ℤ) ∈ ({0, 2, 3} : Finset ℤ)) :
+    G.modeBlock ha ((l : ℤ) + l - 4) l = 0 := by
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
+  change μ (4 + ((l : ℤ) + l - 4) - l - 1) a x = 0
+  rw [show (4 : ℤ) + (l + l - 4) - l - 1 = l - 1 by omega]
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hl
+  rcases hl with h | h | h
+  · have mem := x.property
+    change (x : V) ∈ G.grade ((l : ℤ) + l - 4) at mem
+    have hz : (x : V) = 0 := by
+      simpa only [G.negative ((l : ℤ) + l - 4) (by omega), Submodule.mem_bot] using mem
+    rw [hz, map_zero]
+  · have mem : (x : V) ∈ Submodule.span ℂ {F.vacuum} :=
+      (le_of_eq ((congrArg G.grade (show (l : ℤ) + l - 4 = 0 by omega)).trans
+        grades.vacuum_span)) x.property
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp mem
+    have vacuum : μ ((l : ℤ) - 1) a F.vacuum = 0 := F.creativity a _ (by omega)
+    rw [← hc, map_smul, vacuum, smul_zero]
+  · have mem : (x : V) ∈ G.grade ((l : ℤ) - 1) := by
+      simpa only [show (l : ℤ) + l - 4 = (l : ℤ) - 1 by omega] using x.property
+    exact weightFour_mode_on_lower_grade G grades gradeOne translate weightA highestA
+      (by omega) (by omega) mem
+
+/-- One-point expression for a marked shift through grade `l`. The inner
+state is a contraction of two weight-four states and has weight `7-j`. -/
+def weightFourMarkedTrace {e a b : V}
+    (he : e ∈ G.grade 4) (ha : a ∈ G.grade 4) (hb : b ∈ G.grade 4) (l : ℕ) : ℂ :=
+  ∑ j : Fin 8, integerBinomial (7 - (l : ℤ)) j.val *
+    (G.twoZeroModeTraceRead (h := 4) he (four_contraction G hb ha j) l +
+      ∑ i ∈ Finset.range ((7 - j.val) + 4),
+        integerBinomial (↑(7 - j.val : ℕ) + 3 - (l : ℤ)) i *
+          G.iterateTraceAt (four_contraction G hb he j) ha (i + 1) l)
+
+/-- The grade-four trace of the marked shift is a sum of one-point traces.
+All insertions have weight at most eleven, because each contains a positive-index
+contraction before the final normal product or commutator. -/
+theorem weightFour_marked_trace_eq {e a b : V}
+    (he : e ∈ G.grade 4) (ha : a ∈ G.grade 4) (hb : b ∈ G.grade 4)
+    (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (translate : F.translation = μ 0 ω) (weightA : μ 1 ω a = (4 : ℂ) • a)
+    (highestA : ∀ r > (0 : ℤ), μ (r + 1) ω a = 0)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)] {l : ℕ}
+    (hl : (l : ℤ) ∈ ({0, 2, 3} : Finset ℤ)) :
+    LinearMap.trace ℂ (G.grade 4) ((G.modeBlock he 4 4).comp (G.modeProduct ha hb 4 l)) =
+      weightFourMarkedTrace G he ha hb l := by
+  have kill := raising_mode_vanishes_at_lower_cut G ha grades gradeOne translate weightA highestA hl
+  have commMark := four_commutator G hb he 4 4 l
+  have commPair := four_commutator G hb ha l 4 l
+  rw [show (4 : ℤ) + l - 4 = l by omega, show (3 : ℤ) + 4 - l = 7 - l by omega] at commMark
+  rw [show (3 : ℤ) + 4 - l = 7 - l by omega, kill, LinearMap.zero_comp, sub_zero] at commPair
+  have pairRead (j : Fin 8) :
+      LinearMap.trace ℂ (G.grade (l : ℤ))
+        ((G.modeBlock (four_contraction G hb he j) 4 l).comp (G.modeBlock ha l 4)) =
+      ∑ i ∈ Finset.range ((7 - j.val) + 4),
+        integerBinomial (↑(7 - j.val : ℕ) + 3 - (l : ℤ)) i *
+          G.iterateTraceAt (four_contraction G hb he j) ha (i + 1) l := by
+    have raw := G.shiftedCommutatorTrace_eq_onePoint (k := 4)
+      (four_contraction G hb he j) ha l (4 - l)
+    rw [GradeThreeTraceReduction.Grading.shiftedCommutatorTrace,
+      show (l : ℤ) + (4 - l) = 4 by omega, show (l : ℤ) - (4 - l) = l + l - 4 by omega,
+      GradeThreeTraceReduction.Grading.modeProduct, GradeThreeTraceReduction.Grading.modeProduct,
+      kill, LinearMap.zero_comp, sub_zero,
+      show (↑(7 - j.val : ℕ) : ℤ) - 1 + (4 - (l : ℤ)) = ↑(7 - j.val : ℕ) + 3 - l by omega]
+      at raw
+    exact raw
+  rw [GradeThreeTraceReduction.Grading.modeProduct, G.trace_marked_shift _ (G.modeBlock he l l)]
+  have readPair := congrArg
+    ((LinearMap.trace ℂ (G.grade (l : ℤ))).comp
+      (LinearMap.llcomp ℂ (G.grade (l : ℤ)) (G.grade (l : ℤ)) (G.grade (l : ℤ))
+        (G.modeBlock he l l))) commPair
+  have readMark := congrArg
+    ((LinearMap.trace ℂ (G.grade (l : ℤ))).comp
+      (LinearMap.lcomp ℂ (G.grade (l : ℤ)) (G.modeBlock ha l 4))) commMark
+  simp only [LinearMap.comp_apply, map_sum, map_smul, smul_eq_mul, LinearMap.llcomp_apply',
+    LinearMap.lcomp_apply'] at readPair readMark
+  rw [readPair, readMark, weightFourMarkedTrace]
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro j _
+  have zeroPair := G.twoZeroModeTraceRead_eq (h := 4) (by decide) he
+    (four_contraction G hb ha j) l
+  rw [GradeThreeTraceReduction.Grading.modeProduct] at zeroPair
+  rw [pairRead, ← zeroPair, ← mul_add]
+
+private theorem fin_sum_zhu_gradeFour {d : ℤ} {a b : V}
+    (ha : a ∈ G.grade 4) (hb : b ∈ G.grade d) (gradeOne : G.grade 1 = ⊥) :
+    (∑ i : Fin 5, ((4 : ℕ).choose i.val : ℂ) • G.iterateBlock ha hb i.val 4) =
+      G.modeProduct ha hb 4 4 +
+        ∑ m ∈ ({1, 2, 4} : Finset ℕ),
+          (G.modeProduct ha hb 4 (4 - m) + G.modeProduct hb ha 4 (4 - m)) := by
+  rw [Fin.sum_univ_eq_sum_range
+    (fun i : ℕ => ((4 : ℕ).choose i : ℂ) • G.iterateBlock ha hb i 4)]
+  rw [weightFour_zhu_gradeFour G ha hb gradeOne]
+  norm_num [Finset.sum_insert, Finset.sum_singleton]
+  abel
+
+private theorem zhu_inner_mem {f g : V} (hf : f ∈ G.grade 4) (hg : g ∈ G.grade 4)
+    (j : Fin 5) : μ ((j.val : ℤ) - 1) f g ∈ G.grade (↑(8 - j.val : ℕ)) := by
+  have hj := j.isLt
+  simpa only [show (4 : ℤ) + 4 - ((j.val : ℤ) - 1) - 1 = ↑(8 - j.val : ℕ) by omega] using
+    G.mode_mem hf hg ((j.val : ℤ) - 1)
+
+private theorem zhu_outer_mem {e f g : V}
+    (he : e ∈ G.grade 4) (hf : f ∈ G.grade 4) (hg : g ∈ G.grade 4)
+    (i j : Fin 5) : μ ((i.val : ℤ) - 1) e (μ ((j.val : ℤ) - 1) f g) ∈
+      G.grade (12 - (i.val : ℤ) - (j.val : ℤ)) := by
+  have hj := j.isLt
+  simpa only [show (4 : ℤ) + ↑(8 - j.val : ℕ) - ((i.val : ℤ) - 1) - 1 =
+    12 - (i.val : ℤ) - (j.val : ℤ) by omega] using
+    G.mode_mem he (zhu_inner_mem G hf hg j) ((i.val : ℤ) - 1)
+
+/-- The lower-weight terms in the right-nested Zhu product of three weight-four states. -/
+def weightFourTripleZhuLower (e f g : V) (n : ℤ) : ℂ :=
+  ∑ ji ∈ (Finset.univ : Finset (Fin 5 × Fin 5)).erase (0, 0),
+    ((4 : ℕ).choose ji.2.val : ℂ) * ((4 : ℕ).choose ji.1.val : ℂ) *
+      G.zeroModeTraceAt n (12 - (ji.2.val : ℤ) - (ji.1.val : ℤ))
+        (μ ((ji.2.val : ℤ) - 1) e (μ ((ji.1.val : ℤ) - 1) f g))
+
+private theorem triple_zhu_sum (e f g : V) (n : ℤ) :
+    (∑ j : Fin 5, ∑ i : Fin 5, ((4 : ℕ).choose i.val : ℂ) * ((4 : ℕ).choose j.val : ℂ) *
+      G.zeroModeTraceAt n (12 - (i.val : ℤ) - (j.val : ℤ))
+        (μ ((i.val : ℤ) - 1) e (μ ((j.val : ℤ) - 1) f g))) =
+    G.zeroModeTraceAt n 12 (μ (-1) e (μ (-1) f g)) + weightFourTripleZhuLower G e f g n := by
+  rw [weightFourTripleZhuLower, add_comm]
+  rw [← Finset.sum_product', Finset.univ_product_univ]
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ (0, 0))]
+  norm_num
+
+/-- One-point corrections to the grade-four Zhu product of a weight-four state and a
+homogeneous state. Each correction has a contraction with weight loss at least one. -/
+def weightFourZhuShiftTrace {d : ℕ} {e b : V}
+    (he : e ∈ G.grade 4) (hb : b ∈ G.grade d) : ℂ :=
+  ∑ m ∈ ({1, 2, 4} : Finset ℕ), ∑ r ∈ Finset.range (4 / m), ∑ j ∈ Finset.range (4 + d),
+    (integerBinomial (3 + (m : ℤ)) j - integerBinomial (3 - (m : ℤ)) j) *
+      G.iterateTraceAt he hb (j + 1) (↑(4 - (r + 1) * m : ℕ))
+
+private theorem fin_zhu_pair_trace {d : ℕ} {a b : V}
+    (ha : a ∈ G.grade 4) (hb : b ∈ G.grade d) (gradeOne : G.grade 1 = ⊥)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)] :
+    LinearMap.trace ℂ (G.grade 4) (G.modeProduct ha hb 4 4) =
+      (∑ i : Fin 5, ((4 : ℕ).choose i.val : ℂ) * G.iterateTraceAt ha hb i.val 4) -
+        weightFourZhuShiftTrace G ha hb := by
+  have raw := congrArg (LinearMap.trace ℂ (G.grade 4)) (fin_sum_zhu_gradeFour G ha hb gradeOne)
+  simp only [map_add, map_sum, map_smul, smul_eq_mul, ← G.iterateTraceAt_eq] at raw
+  apply eq_sub_of_add_eq
+  rw [raw]
+  congr 1
+  unfold weightFourZhuShiftTrace
+  apply Finset.sum_congr rfl
+  intro m hm
+  have pos : 0 < m := by
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hm
+    omega
+  simpa only [Nat.cast_ofNat, Int.reduceSub, map_add] using
+    (G.trace_lowering_pair (h := 4) ha hb m 4 pos).symm
+
+/-- The grade-four triple trace splits into one weight-twelve normal-product
+trace and explicit one-point traces of weight at most eleven. -/
+theorem weightFour_triple_trace_gradeFour {e f g : V}
+    (he : e ∈ G.grade 4) (hf : f ∈ G.grade 4) (hg : g ∈ G.grade 4)
+    (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (translate : F.translation = μ 0 ω)
+    (weightF : μ 1 ω f = (4 : ℂ) • f) (highestF : ∀ r > (0 : ℤ), μ (r + 1) ω f = 0)
+    (weightG : μ 1 ω g = (4 : ℂ) • g) (highestG : ∀ r > (0 : ℤ), μ (r + 1) ω g = 0)
+    [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)] :
+    LinearMap.trace ℂ (G.grade 4) ((G.modeBlock he 4 4).comp (G.modeProduct hf hg 4 4)) =
+      G.zeroModeTraceAt 4 12 (μ (-1) e (μ (-1) f g)) + weightFourTripleZhuLower G e f g 4 -
+        (∑ j : Fin 5, ((4 : ℕ).choose j.val : ℂ) *
+          weightFourZhuShiftTrace G he (zhu_inner_mem G hf hg j)) -
+        ∑ m ∈ ({1, 2, 4} : Finset ℕ),
+          (weightFourMarkedTrace G he hf hg (4 - m) +
+            weightFourMarkedTrace G he hg hf (4 - m)) := by
+  let marked : Module.End ℂ (G.grade 4) →ₗ[ℂ] ℂ :=
+    (LinearMap.trace ℂ (G.grade 4)).comp
+      (LinearMap.llcomp ℂ (G.grade 4) (G.grade 4) (G.grade 4)
+        (G.modeBlock he 4 4))
+  have raw := congrArg marked (fin_sum_zhu_gradeFour G hf hg gradeOne)
+  simp only [map_add, map_sum, map_smul, smul_eq_mul] at raw
+  change (∑ j : Fin 5, ((4 : ℕ).choose j.val : ℂ) * marked (G.iterateBlock hf hg j.val 4)) =
+    marked (G.modeProduct hf hg 4 4) +
+      ∑ m ∈ ({1, 2, 4} : Finset ℕ),
+        (marked (G.modeProduct hf hg 4 (4 - m)) + marked (G.modeProduct hg hf 4 (4 - m))) at raw
+  have pair (j : Fin 5) :
+      marked (G.iterateBlock hf hg j.val 4) =
+        LinearMap.trace ℂ (G.grade 4) (G.modeProduct he (zhu_inner_mem G hf hg j) 4 4) := by
+    change LinearMap.trace ℂ (G.grade 4)
+      ((G.modeBlock he 4 4).comp (G.iterateBlock hf hg j.val 4)) = _
+    apply congrArg (LinearMap.trace ℂ (G.grade 4))
+    apply LinearMap.ext
+    intro x
+    apply Subtype.ext
+    have hj := j.isLt
+    change μ (4 + 4 - 4 - 1) e (μ (4 + 4 - (j.val : ℤ) + 4 - 4 - 1)
+      (μ ((j.val : ℤ) - 1) f g) x) = μ (4 + 4 - 4 - 1) e
+        (μ (↑(8 - j.val : ℕ) + 4 - 4 - 1) (μ ((j.val : ℤ) - 1) f g) x)
+    rw [show (4 : ℤ) + 4 - (j.val : ℤ) = ↑(8 - j.val : ℕ) by omega]
+  have terms (i j : Fin 5) : G.iterateTraceAt he (zhu_inner_mem G hf hg j) i.val 4 =
+      G.zeroModeTraceAt 4 (12 - (i.val : ℤ) - (j.val : ℤ))
+        (μ ((i.val : ℤ) - 1) e (μ ((j.val : ℤ) - 1) f g)) := by
+    have hj := j.isLt
+    unfold GradeThreeTraceReduction.Grading.iterateTraceAt
+    rw [show (4 : ℤ) + ↑(8 - j.val : ℕ) - (i.val : ℤ) =
+      12 - (i.val : ℤ) - (j.val : ℤ) by omega]
+  simp_rw [pair, fun j => fin_zhu_pair_trace G he (zhu_inner_mem G hf hg j) gradeOne,
+    terms, mul_sub, Finset.sum_sub_distrib, Finset.mul_sum] at raw
+  have order :
+      (∑ j : Fin 5, ∑ i : Fin 5, ((4 : ℕ).choose j.val : ℂ) *
+        (((4 : ℕ).choose i.val : ℂ) * G.zeroModeTraceAt 4 (12 - (i.val : ℤ) - (j.val : ℤ))
+          (μ ((i.val : ℤ) - 1) e (μ ((j.val : ℤ) - 1) f g)))) =
+      G.zeroModeTraceAt 4 12 (μ (-1) e (μ (-1) f g)) + weightFourTripleZhuLower G e f g 4 := by
+    rw [← triple_zhu_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [← mul_assoc, mul_comm ((4 : ℕ).choose j.val : ℂ) ((4 : ℕ).choose i.val : ℂ)]
+  rw [order] at raw
+  have mark {a b : V} (ha : a ∈ G.grade 4) (hb : b ∈ G.grade 4)
+      (weightA : μ 1 ω a = (4 : ℂ) • a)
+      (highestA : ∀ r > (0 : ℤ), μ (r + 1) ω a = 0)
+      (m : ℕ) (hm : m ∈ ({1, 2, 4} : Finset ℕ)) :
+      marked (G.modeProduct ha hb 4 (4 - m)) = weightFourMarkedTrace G he ha hb (4 - m) := by
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hm
+    have hm' : (↑(4 - m : ℕ) : ℤ) = 4 - (m : ℤ) := by omega
+    have cut : (↑(4 - m : ℕ) : ℤ) ∈ ({0, 2, 3} : Finset ℤ) := by
+      rw [hm']
+      simp only [Finset.mem_insert, Finset.mem_singleton]
+      omega
+    have eq := weightFour_marked_trace_eq G he ha hb grades gradeOne translate weightA highestA cut
+    rw [hm'] at eq
+    exact eq
+  have marks :
+      (∑ m ∈ ({1, 2, 4} : Finset ℕ),
+        (marked (G.modeProduct hf hg 4 (4 - m)) + marked (G.modeProduct hg hf 4 (4 - m)))) =
+      ∑ m ∈ ({1, 2, 4} : Finset ℕ),
+        (weightFourMarkedTrace G he hf hg (4 - m) + weightFourMarkedTrace G he hg hf (4 - m)) := by
+    apply Finset.sum_congr rfl
+    intro m hm
+    rw [mark hf hg weightF highestF m hm, mark hg hf weightG highestG m hm]
+  rw [marks] at raw
+  exact eq_sub_of_add_eq raw.symm
+
+#print axioms weightFour_marked_trace_eq
+#print axioms weightFour_triple_trace_gradeFour
 
 /-- The grade-three trace of the ordered product of three weight-four zero
 modes is the sum of the 25 right-nested ordinary one-point traces. The
