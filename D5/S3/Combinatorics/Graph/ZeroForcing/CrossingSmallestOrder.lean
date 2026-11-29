@@ -63,7 +63,7 @@ private theorem cf_forward (G : SimpleGraph V) (H : SimpleGraph W) (e : G ≃g H
     simpa using this
 
 /-- The connected forcing coefficients are invariant under graph isomorphism. -/
-private theorem coefficient_iso [Fintype V] [Fintype W] (G : SimpleGraph V) (H : SimpleGraph W)
+theorem coefficient_iso [Fintype V] [Fintype W] (G : SimpleGraph V) (H : SimpleGraph W)
     (e : G ≃g H) (i : ℕ) : coefficient G i = coefficient H i := by
   classical
   unfold coefficient
