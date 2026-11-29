@@ -56,7 +56,7 @@ class Store:
         return digest, file.stat().st_size
 
     def publish_batch(self, results):
-        if not self.remote:
+        if not self.remote or not results:
             return
         # One SDK request per assignment. Every unit still carries its own immutable checksum.
         with tempfile.TemporaryDirectory(dir=self.directory) as temp:
@@ -472,7 +472,11 @@ def assigned(plan_file, assignment_file, receipts_file, result_file):
                 audits = result_file.parent / "audits"
                 audits.mkdir(exist_ok=True)
                 shutil.copyfile(store.get(results[key]), audits / (key + ".json"))
-        store.publish_batch(results)
+        if store.remote:
+            exports = json.loads(assignment_file.with_name("export-keys.json").read_bytes())
+            if len(exports) != len(set(exports)) or not set(exports) <= results.keys():
+                raise ValueError("invalid cross-runner Omega unit exports")
+            store.publish_batch({key: results[key] for key in exports})
         worker.overlay("publish", assignment)
         put_json(result_file, results)
 
