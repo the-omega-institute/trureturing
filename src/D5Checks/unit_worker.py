@@ -160,9 +160,9 @@ class Compiler:
             elif compiler.facet != "olean":
                 raise ValueError("unknown compiled Omega unit facet: " + compiler.facet)
         targets = ["+" + c.name + ":" + facet for c in compilers for facet in ("lean", "olean")]
-        if (len(compilers) > 1 and compilers[0].backend == "product" and
-                environment.get("OMEGA_PRODUCT_LAKE_THREADS") == "2"):
-            environment = {**environment, "LEAN_NUM_THREADS": "2"}
+        threads = environment.get("OMEGA_PRODUCT_LAKE_THREADS")
+        if len(compilers) > 1 and compilers[0].backend == "product" and threads in {"2", "4"}:
+            environment = {**environment, "LEAN_NUM_THREADS": threads}
         queried = subprocess.check_output([*lake, "query", *targets], cwd=ROOT, text=True, env=environment).splitlines()
         expected = []
         for compiler in compilers:
