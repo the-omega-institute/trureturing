@@ -117,6 +117,7 @@ private theorem miss_round (p : ℕ) (front tail : Program) (hp : front.length =
     (hs : Ready p n t (k + 2) v s) :
     ∃ s', run w (front ++ scanCode p ++ tail) 11 s = some s' ∧
       Ready p n t (k + 1) (v * v % n) s' ∧ ScanFrame s s' := by
+  have later (i : ℕ) : ¬ p + i < p := by omega
   rcases hs with ⟨hpc, h0, h1, h3, h8, h9, h10⟩
   have hnfit : n < 2 ^ w := by nlinarith
   have hvfit : v < 2 ^ w := lt_trans hv hnfit
@@ -138,7 +139,7 @@ private theorem miss_round (p : ℕ) (front tail : Program) (hp : front.length =
   have hres : v * v % n < 2 ^ w := lt_trans (Nat.mod_lt _ (by omega)) hnfit
   have hcount : k + 1 < 2 ^ w := by omega
   have idx (i : ℕ) (hi : i < 11) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
-  simp [run, step, scanCode, List.getElem?_append, hp, Instr.effect, setCell,
+  simp [run, step, scanCode, List.getElem?_append, Nat.add_assoc, later, hp, Instr.effect, setCell,
     Ready, ScanFrame, hpc, h0, h1, h3, h8, h9, h10, hne, htest,
     idx 0, idx 1, idx 3, idx 5, idx 7, idx 8, idx 9, idx 10,
     Nat.mod_eq_of_lt hdiff1, Nat.mod_eq_of_lt hdiff2, Nat.mod_eq_of_lt hdiff,
@@ -159,6 +160,7 @@ private theorem loop (p r : ℕ) (front tail : Program) (hp : front.length = p)
     ∃ f, run w (front ++ scanCode p ++ tail) (6 + 11 * d) s = some f ∧
       f.pc = p + 15 ∧ f.mem 10 = h.isSome.toNat ∧ f.mem 3 = residue n v d ∧
       f.mem 9 = (if h.isSome then r + 1 - d else 0) ∧ ScanFrame s f := by
+  have later (i : ℕ) : ¬ p + i < p := by omega
   induction r generalizing v s with
   | zero =>
     rcases hs with ⟨hpc, h0, h1, h3, h8, h9, h10⟩
@@ -170,7 +172,7 @@ private theorem loop (p r : ℕ) (front tail : Program) (hp : front.length = p)
     have idx (i : ℕ) (hi : i < 11) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
     by_cases hvt : v = t
     · cases hvt
-      simp [firstHit, run, step, scanCode, List.getElem?_append, hp, Instr.effect,
+      simp [firstHit, run, step, scanCode, List.getElem?_append, Nat.add_assoc, later, hp, Instr.effect,
         setCell, ScanFrame, residue, hpc, h0, h3, h8, h9, h10,
         idx 0, idx 3, idx 5, idx 7, idx 8, idx 9, idx 10,
         Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt (show 1 < 2 ^ w by omega)]
@@ -178,7 +180,7 @@ private theorem loop (p r : ℕ) (front tail : Program) (hp : front.length = p)
       simp [h3, h5, h7, h9, h10]
     · have hne : v - t + (t - v) ≠ 0 := by omega
       have htest : ¬ (v - t = 0 ∧ t - v = 0) := by omega
-      simp [firstHit, hvt, run, step, scanCode, List.getElem?_append, hp, Instr.effect,
+      simp [firstHit, hvt, run, step, scanCode, List.getElem?_append, Nat.add_assoc, later, hp, Instr.effect,
         setCell, ScanFrame, residue, hpc, h0, h3, h8, h9, h10, hne, htest,
         idx 0, idx 3, idx 5, idx 7, idx 8, idx 9, idx 10,
         Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt hd1, Nat.mod_eq_of_lt hd2,
@@ -190,7 +192,7 @@ private theorem loop (p r : ℕ) (front tail : Program) (hp : front.length = p)
     · rcases hs with ⟨hpc, h0, h1, h3, h8, h9, h10⟩
       cases hvt
       have idx (i : ℕ) (hi : i < 11) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
-      simp [firstHit, run, step, scanCode, List.getElem?_append, hp, Instr.effect,
+      simp [firstHit, run, step, scanCode, List.getElem?_append, Nat.add_assoc, later, hp, Instr.effect,
         setCell, ScanFrame, residue, hpc, h0, h3, h8, h9, h10,
         idx 0, idx 3, idx 5, idx 7, idx 8, idx 9, idx 10,
         Nat.mod_eq_of_lt hv, Nat.mod_eq_of_lt (show 1 < 2 ^ w by omega)]
@@ -233,10 +235,11 @@ private theorem scan (p : ℕ) (front tail : Program) (hp : front.length = p)
     ∃ f, run w (front ++ scanCode p ++ tail) (scanCost k h) s = some f ∧
       f.pc = p + 15 ∧ f.mem 10 = h.isSome.toNat ∧ f.mem 3 = residue n v d ∧
       f.mem 9 = (if h.isSome then k - d else 0) ∧ ScanFrame s f := by
+  have later (i : ℕ) : ¬ p + i < p := by omega
   have idx (i : ℕ) (hi : i < 11) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
   cases k with
   | zero =>
-    simp [scanCost, firstHit, run, step, scanCode, List.getElem?_append, hp,
+    simp [scanCost, firstHit, run, step, scanCode, List.getElem?_append, Nat.add_assoc, later, hp,
       Instr.effect, setCell, ScanFrame, residue, hpc, h3, h9,
       idx 9, idx 10, Nat.mod_eq_of_lt hv]
     intro i h3 h5 h7 h9 h10
@@ -244,7 +247,7 @@ private theorem scan (p : ℕ) (front tail : Program) (hp : front.length = p)
   | succ r =>
     have hsetup : ∃ s', run w (front ++ scanCode p ++ tail) 2 s = some s' ∧
         Ready p n t (r + 1) v s' ∧ ScanFrame s s' := by
-      simp [run, step, scanCode, List.getElem?_append, hp, Instr.effect, setCell,
+      simp [run, step, scanCode, List.getElem?_append, Nat.add_assoc, later, hp, Instr.effect, setCell,
         Ready, ScanFrame, hpc, h0, h1, h3, h8, h9, idx 9, idx 10]
       intro i h3 h5 h7 h9 h10
       simp [h10]
@@ -373,7 +376,7 @@ private theorem test_after_power (front tail : Program) (hp : front.length = 20)
   have idx (i : ℕ) (hi : i < 11) : i % 2 ^ w = i := Nat.mod_eq_of_lt (by omega)
   have hone : 1 < 2 ^ w := by omega
   by_cases hvone : v = 1
-  · subst v
+  · rw [hvone] at h3 ⊢
     simp [run, step, oneGuard, List.getElem?_append, hp, Instr.effect, setCell,
       ScanFrame, hpc, h0, h3, idx 0, idx 3, idx 7, idx 10,
       Nat.mod_eq_of_lt hone]
@@ -403,7 +406,7 @@ private theorem test_after_power (front tail : Program) (hp : front.length = 20)
         hg9
     refine ⟨f, ?_, hfpc, ?_, hfin.trans hgin, hfout.trans hgout, ?_⟩
     · rw [if_neg hvone, WordPower.run_add, hg]
-      simpa only [List.append_assoc] using hf
+      simpa [List.append_assoc] using hf
     · simpa only [if_neg hvone] using hf10
     · intro i h3 h5 h7 h9 h10
       exact (hfm i h3 h5 h7 h9 h10).trans (hgm i h3 h5 h7 h9 h10)
@@ -455,7 +458,8 @@ theorem power_test_runs (front tail : Program) (hp : front.length = 7)
     rw [hg]
     exact hf
   · exact (hfm 2 (by decide) (by decide) (by decide) (by decide) (by decide)).trans hezero
-  · rw [hf10]
+  · change f.mem 10 = 1 ↔ v = 1 ∨ ∃ j < k, v ^ (2 ^ j) % n = n - 1
+    rw [hf10]
     by_cases h : v = 1
     · simp [h]
     · simp only [if_neg h, h, false_or]
@@ -477,7 +481,10 @@ theorem power_test_runs (front tail : Program) (hp : front.length = 7)
         simp [hhval]
   · exact ⟨hfin.trans hgin, hfout.trans hgout, fun i h2 h3 h4 h5 h7 h9 h10 =>
       (hfm i h3 h5 h7 h9 h10).trans (hgm i h2 h3 h4 h5 h7)⟩
-  · have hb := scan_cost_bound n (n - 1) k v hv
+  · change 9 * e.size + 4 * e.bits.count true + 1 +
+      (if v = 1 then 4 else 2 + scanCost k (firstHit n (n - 1) k v)) ≤
+        9 * e.size + 4 * e.bits.count true + max 5 (11 * k)
+    have hb := scan_cost_bound n (n - 1) k v hv
     have hmax := le_max_left 5 (11 * k)
     split_ifs <;> omega
 
