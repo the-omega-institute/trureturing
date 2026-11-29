@@ -184,7 +184,7 @@ theorem exists_unique_monic_stationary_interpolant (P : ℝ[X]) (b : ℝ) (s : F
     have hd : K.degree = H.degree := by
       rw [degree_eq_natDegree hK.1.ne_zero, degree_eq_natDegree hmonic.ne_zero,
         hK.2.1, hdegree]
-    have hlt := K.degree_sub_lt_left hd hK.1.ne_zero (hK.1.trans hmonic.symm)
+    have hlt := K.degree_sub_lt_left hd hK.1.ne_zero (hK.1.leadingCoeff.trans hmonic.leadingCoeff.symm)
     simpa [degree_eq_natDegree hK.1.ne_zero, hK.2.1] using hlt
   have hz : ∀ x ∈ s, ((K - H).derivative * P - (K - H) * P.derivative).eval x = 0 := by
     intro x hx

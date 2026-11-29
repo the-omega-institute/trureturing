@@ -50,7 +50,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hd : H.natDegree = 0 := hH.2.1
   have hconst : H = 1 := by
     rw [eq_C_of_natDegree_eq_zero hd]
-    have hc : H.coeff 0 = 1 := by simpa [leadingCoeff, hd] using hH.1
+    have hc : H.coeff 0 = 1 := by simpa [leadingCoeff, hd] using hH.1.leadingCoeff
     simp [hc]
   have hz := (hH.2.2 1 (by norm_num)).mpr (by simp)
   norm_num [hconst, P, derivative_pow, derivative_add] at hz
@@ -169,8 +169,8 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have htop : P.coeff 2 = Q.coeff 2 := by
     calc
       P.coeff 2 = P.leadingCoeff := by rw [leadingCoeff, hpdeg]
-      _ = 1 := hpmonic
-      _ = Q.leadingCoeff := hQmonic.symm
+      _ = 1 := hpmonic.leadingCoeff
+      _ = Q.leadingCoeff := hQmonic.leadingCoeff.symm
       _ = Q.coeff 2 := by rw [leadingCoeff, hQdeg]
   have hread : ∀ x ∈ ({1} : Finset ℝ),
       P.derivative.eval x / P.eval x = Q.derivative.eval x / Q.eval x := by
