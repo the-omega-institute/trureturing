@@ -81,6 +81,25 @@ Survey Question 43. The characteristic-zero or characteristic-$p>m$
 expectation and the survey’s second question on graphs, automorphism group
 schemes and universality are outside the claim.
 
+## Field-size transfer
+
+For a finite-dimensional source an embedding into a Hamel natural-basis
+target is equivalent to a finite symmetric multilinear algorithm. Necessity
+uses the finite union of supports of the images of a source basis and a linear
+left inverse. Sufficiency appends zero-weight dual-basis coordinates to the
+algorithm forms and puts all target products in the embedded source. The
+carrier and basis-index universes are independent.
+
+Over a field of size $q$, Frobenius exchange is necessary even for embeddings
+of infinite-dimensional sources. The coordinate-plane construction above
+extends to every $m>q$, including $q=2$ and $m=3$. The formal positive
+direction still requires the algorithm existence proof over infinite fields
+and the sufficiency of exchange over finite fields, including its vacuous
+range $m\le q$. Appendix A.7 is the published finite-field algorithm
+criterion. [Lean transfer](../D5/S3/QuadraticForms/EvolutionAlgebras/MultilinearEvolution.lean) ·
+[Statement and proof outline](../Blueprint/D5/S3/QuadraticForms/EvolutionAlgebras/MultilinearEvolution.md) ·
+[Randriambololona, Appendix A.7](https://arxiv.org/html/1312.0022v3#Ax1.entry7)
+
 ## ASSUMED-UNVERIFIED
 
 Publication priority for this application of Frobenius exchange to evolution
