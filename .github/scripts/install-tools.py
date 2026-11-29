@@ -406,6 +406,9 @@ def preserve_extra_files(entries):
                     continue
                 if relative in build_dirs:
                     continue
+                # Inspector owns this temporary Lake workspace until its report process exits.
+                if parent == Path("tools") and item.name.startswith(".report-workspace-"):
+                    continue
             if stat.S_ISREG(mode):
                 bytecode = parent in python_caches and re.fullmatch(r".+\.pyc(?:\.[0-9]+)?", item.name)
                 if relative in files or bytecode:

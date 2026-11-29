@@ -287,6 +287,20 @@ class Installation(unittest.TestCase):
         self.assertTrue(all(not self.override(workspace).exists() for workspace in self.workspaces))
         self.assert_release_bytes()
 
+    def test_reinstall_preserves_the_inspectors_live_report_workspace(self):
+        self.run_installer("--archive", str(self.archive))
+        tools = self.root / "tools"
+        with tempfile.TemporaryDirectory(prefix=".report-workspace-", dir=tools) as directory:
+            view = Path(directory)
+            manifest = tools / "lean-inspector-reg/lake-manifest.json"
+            (view / manifest.name).symlink_to(manifest)
+            extra = tools / "local-notes"
+            extra.write_text("local")
+            self.run_installer()
+            self.assertTrue((view / manifest.name).samefile(manifest))
+            saved, = self.cache.glob("previous-*/tools/local-notes")
+            self.assertEqual(saved.read_text(), "local")
+
     def test_sparse_bootstrap_without_manifest(self):
         manifest = self.root / "lake-manifest.json"
         manifest.unlink()
