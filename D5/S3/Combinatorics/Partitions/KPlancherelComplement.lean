@@ -2897,31 +2897,6 @@ private theorem rectangleProduct_of_polynomial (m : Multiplicities k) (i : Fin k
   have hn : ((n.factorial : ℕ) : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
   exact mul_left_cancel₀ hn left.symm
 
-private theorem pieri_of_polynomial {k : ℕ} (_hk : 0 < k) (m : Multiplicities k)
-    (h : let σ := Fin (degree m + 1)
-         MvPolynomial.hsymm σ ℚ 1 * sourcePolynomial σ m =
-           ∑ i ∈ weakCoverColumns m, sourcePolynomial σ (rawColumnTarget m i)) :
-    ∑ i ∈ weakCoverColumns m, sourceCoefficient (rawColumnTarget m i) =
-      sourceCoefficient m := by
-  classical
-  let n := degree m + 1
-  let S : Finset (Fin n) := Finset.univ
-  have hS : S.card = 1 + degree m := by simp [S, n, Nat.add_comm]
-  have left := ((hasValue_hsymm (σ := Fin n) 1).mul (sourcePolynomial_hasValue (Fin n) m)) S
-  change MvPolynomial.hsymm (Fin n) ℚ 1 * sourcePolynomial (Fin n) m = _ at h
-  rw [h, MvPolynomial.coeff_sum, ite_eq_left hS] at left
-  have hcoef (i : Fin k) (hi : i ∈ weakCoverColumns m) :
-      (sourcePolynomial (Fin n) (rawColumnTarget m i)).coeff (squarefree S) =
-        (n.factorial : ℚ) * sourceCoefficient (rawColumnTarget m i) := by
-    have ha := (Finset.mem_filter.mp hi).2.1
-    have hv := sourcePolynomial_hasValue (Fin n) (rawColumnTarget m i) S
-    rw [degree_rawColumnTarget m i ha, show S.card = n from by simp [S], ite_eq_left rfl] at hv
-    exact hv
-  rw [Finset.sum_congr rfl hcoef, ← Finset.mul_sum] at left
-  rw [Nat.add_comm 1 (degree m)] at left
-  norm_num at left
-  exact mul_left_cancel₀ (by exact_mod_cast Nat.factorial_ne_zero n) left
-
 end SquarefreeCoefficients
 
 private theorem rawProbability_eq_paperRatio (m : Multiplicities k) (i : Fin k)
@@ -3030,6 +3005,73 @@ private theorem rawColumnTarget_injective (m : Multiplicities k) :
 
 /-- Every projected native cover supplies its labelled edge in the same column.
 Distinct columns keep their own labels even when their reduced targets coincide. -/
+private noncomputable def weakCoverTargets (m : Multiplicities k) : Finset (Multiplicities k) :=
+  (weakCoverColumns m).map ⟨rawColumnTarget m, rawColumnTarget_injective m⟩
+
+private theorem mem_weakCoverTargets (hk : 0 < k) (m n : Multiplicities k) :
+    n ∈ weakCoverTargets m ↔ WeakCover m n := by
+  classical
+  constructor
+  · intro hn
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hn
+    exact (Finset.mem_filter.mp hi).2.2
+  · intro h
+    obtain ⟨κ, τ, hκ, hτ, hm, hn, hlt, r, hr⟩ := h
+    obtain ⟨i, hi, hirows, _⟩ := sameResidue_rawColumnTarget κ τ hk hκ hτ hlt r hr hm
+    have heq := rows_injective (hirows.symm.trans hn)
+    exact Finset.mem_map.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi,
+      heq.symm ▸ (show WeakCover m n from ⟨κ, τ, hκ, hτ, hm, hn, hlt, r, hr⟩)⟩, heq⟩
+
+private theorem sourceCoefficient_empty :
+    sourceCoefficient (fun _ : Fin k => 0) = 1 := by
+  have hrows : rows (fun _ : Fin k => 0) = [] := by
+    simp [rows, List.flatMap_eq_nil_iff]
+  unfold sourceCoefficient
+  rw [hrows]
+  dsimp only
+  have h : raisingPairs k [] = ∅ := by
+    ext ⟨a, _⟩
+    exact Fin.elim0 a
+  rw [h]
+  simp
+
+private theorem pieri_fails_zero (m : Multiplicities 0) :
+    (∑ i ∈ weakCoverColumns m, sourceCoefficient (rawColumnTarget m i)) ≠ sourceCoefficient m := by
+  have hm : m = fun _ => 0 := by
+    funext i
+    exact Fin.elim0 i
+  rw [hm, sourceCoefficient_empty]
+  rw [Finset.eq_empty_of_isEmpty (weakCoverColumns _)]
+  simp
+
+open Omega.SquarefreeValues in
+private theorem pieri_of_polynomial {k : ℕ} (_hk : 0 < k) (m : Multiplicities k)
+    (h : let σ := Fin (degree m + 1)
+         MvPolynomial.hsymm σ ℚ 1 * sourcePolynomial σ m =
+           ∑ n ∈ weakCoverTargets m, sourcePolynomial σ n) :
+    ∑ i ∈ weakCoverColumns m, sourceCoefficient (rawColumnTarget m i) =
+      sourceCoefficient m := by
+  classical
+  let n := degree m + 1
+  let S : Finset (Fin n) := Finset.univ
+  have hS : S.card = 1 + degree m := by simp [S, n, Nat.add_comm]
+  have left := ((hasValue_hsymm (σ := Fin n) 1).mul (sourcePolynomial_hasValue (Fin n) m)) S
+  change MvPolynomial.hsymm (Fin n) ℚ 1 * sourcePolynomial (Fin n) m = _ at h
+  rw [weakCoverTargets, Finset.sum_map] at h
+  rw [h, MvPolynomial.coeff_sum, ite_eq_left hS] at left
+  have hcoef (i : Fin k) (hi : i ∈ weakCoverColumns m) :
+      (sourcePolynomial (Fin n) (rawColumnTarget m i)).coeff (squarefree S) =
+        (n.factorial : ℚ) * sourceCoefficient (rawColumnTarget m i) := by
+    have ha := (Finset.mem_filter.mp hi).2.1
+    have hv := sourcePolynomial_hasValue (Fin n) (rawColumnTarget m i) S
+    rw [degree_rawColumnTarget m i ha, show S.card = n from by simp [S], ite_eq_left rfl] at hv
+    exact hv
+  rw [Finset.sum_congr rfl hcoef, ← Finset.mul_sum] at left
+  rw [Nat.add_comm 1 (degree m)] at left
+  norm_num at left
+  exact mul_left_cancel₀ (by exact_mod_cast Nat.factorial_ne_zero n) left
+
+
 private theorem labelledMove_of_mem_projectedColumns (m μ : Reduced k) (i : Fin k)
     (h : i ∈ projectedColumns m μ) :
     LabelledMove (reducedCycle m) (reducedCycle μ)
@@ -3443,7 +3485,7 @@ private theorem real_stationary_of_source_identities (hk : 0 < k)
       let m := liftReduced r
       let σ := Fin (degree m + 1)
       MvPolynomial.hsymm σ ℚ 1 * sourcePolynomial σ m =
-        ∑ i ∈ weakCoverColumns m, sourcePolynomial σ (rawColumnTarget m i))
+        ∑ n ∈ weakCoverTargets m, sourcePolynomial σ n)
     (positive : ∀ m : Reduced k, 0 < sourceCoefficient (liftReduced m)) :
     let P := fun m μ : Reduced k => (sourceTransition m μ : ℝ)
     let H := fun m : Reduced k => (sourceCoefficient (liftReduced m) : ℝ)
