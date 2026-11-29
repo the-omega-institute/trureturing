@@ -178,7 +178,8 @@ private theorem vacuum_mode_apply (j : ℤ) (y : V) :
   · simp [hj]
   · simp [hj, show -j - 1 ≠ 0 by omega]
 
-private theorem borcherds_iterate_zero (a u x : V) (j k : ℤ) :
+/-- The ordinary iterate formula obtained by setting the first Borcherds index to zero. -/
+theorem borcherds_iterate_zero (a u x : V) (j k : ℤ) :
     μ j (μ k a u) x = ∑ᶠ i : ℕ, ((-1 : ℂ) ^ i * integerBinomial k i) •
       (μ (k - i) a (μ (j + i) u x) -
         epsilon k • μ (j + k - i) u (μ i a x)) := by

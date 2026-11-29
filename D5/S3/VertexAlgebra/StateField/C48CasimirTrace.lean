@@ -366,16 +366,19 @@ open C48MixedPrimaryTrace (primary_commutator translation_mode_of_conformal)
 variable (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
 
 include primaryRange in
+private theorem primary_mem_grade_three (p : P) : iP p ∈ G.grade 3 := by
+  obtain ⟨x, _, hx⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
+  rw [← hx]
+  exact x.property
+
+include primaryRange in
 /-- The ordinary Casimir is homogeneous, including at the top vacuum mode. -/
 theorem casimir_mem_grade (n : ℤ) : casimir F n iP b hs ∈ G.grade n := by
-  have memThree (p : P) : iP p ∈ G.grade 3 := by
-    obtain ⟨x, _, hx⟩ := Submodule.mem_map.mp (primaryRange ▸ LinearMap.mem_range_self iP p)
-    rw [← hx]
-    exact x.property
   unfold casimir
   refine Submodule.sum_mem _ fun i _ => ?_
   simpa only [show 3 + 3 - (5 - n) - 1 = n by omega] using
-    G.mode_mem (memThree (b i)) (memThree (s.dualBasis hs b i)) (5 - n)
+    G.mode_mem (primary_mem_grade_three iP primaryRange (b i))
+      (primary_mem_grade_three iP primaryRange (s.dualBasis hs b i)) (5 - n)
 
 variable (translate : F.translation = modesOfStateField F.stateField 0 ω)
   (weightThree : ∀ p : P, modesOfStateField F.stateField 1 ω (iP p) = (3 : ℂ) • iP p)
@@ -762,6 +765,62 @@ theorem casimirResidualTwelve_square_of_genusOne
 #print axioms casimirResidualTwelve_square_of_genusOne
 
 end Projection
+
+section MixedMatrixElement
+
+open StateFieldResidueReconstruction (integerBinomial epsilon)
+
+private theorem iterate_coefficient (j : ℕ) :
+    (-1 : ℂ) ^ j * integerBinomial (-7) j = (Nat.choose (j + 6) 6 : ℂ) := by
+  have reflection := Ring.choose_neg (7 : ℂ) j
+  simp only [Units.smul_def, zsmul_eq_mul, Int.cast_negOnePow_natCast] at reflection
+  have castChoose : integerBinomial (-7) j = Ring.choose (-7 : ℂ) j := by
+    have cast := Ring.map_choose (Int.castRingHom ℂ) (-7 : ℤ) j
+    change ((Ring.choose (-7 : ℤ) j : ℤ) : ℂ) = Ring.choose ((-7 : ℤ) : ℂ) j at cast
+    simpa only [integerBinomial, Int.cast_neg, Int.cast_ofNat] using cast
+  rw [castChoose, reflection, ← mul_assoc, ← mul_pow]
+  norm_num only [neg_mul_neg, one_mul, one_pow]
+  rw [show (7 : ℂ) + (j : ℂ) - 1 = ((j + 6 : ℕ) : ℂ) by push_cast; ring,
+    Ring.choose_natCast, Nat.choose_symm_of_eq_add (a := j) (b := 6) rfl]
+
+private theorem iterate_mode_nine {u v x : V}
+    (hu : u ∈ G.grade 3) (hv : v ∈ G.grade 3) (hx : x ∈ G.grade 5) :
+    μ 9 (μ (-7) u v) x = ∑ j ∈ Finset.range 8,
+      (Nat.choose (j + 6) 6 : ℂ) • μ (2 - (j : ℤ)) v (μ j u x) := by
+  have forward (j : ℕ) : μ (9 + (j : ℤ)) v x = 0 := by
+    have mem := G.mode_mem hv hx (9 + (j : ℤ))
+    rwa [G.negative _ (by omega), Submodule.mem_bot] at mem
+  have tail (j : ℕ) (hj : 8 ≤ j) : μ j u x = 0 := by
+    have mem := G.mode_mem hu hx (j : ℤ)
+    rwa [G.negative _ (by omega), Submodule.mem_bot] at mem
+  rw [C48VacuumWard.borcherds_iterate_zero u v x 9 (-7)]
+  have sign : epsilon (-7) = -1 := by norm_num [epsilon]
+  simp only [forward, map_zero, sign, neg_one_smul, zero_sub, neg_neg,
+    show (9 + -7 : ℤ) = 2 by decide, iterate_coefficient]
+  apply finsum_eq_sum_of_support_subset
+  intro j hj
+  by_contra outside
+  exact hj (by
+    dsimp only
+    rw [tail j (by simpa using outside), map_zero, smul_zero])
+
+include primaryRange in
+/-- The ordinary mode of the weight-twelve Casimir on grade five has the
+eight Borcherds iterate terms allowed by the nonnegative grading. -/
+theorem casimirTwelve_mode_nine (b : Module.Basis ι ℂ P) (hs : s.Nondegenerate)
+    {x : V} (hx : x ∈ G.grade 5) :
+    μ 9 (casimir F 12 iP b hs) x = ∑ i, ∑ j ∈ Finset.range 8,
+      (Nat.choose (j + 6) 6 : ℂ) •
+        μ (2 - (j : ℤ)) (iP (s.dualBasis hs b i)) (μ j (iP (b i)) x) := by
+  rw [casimir, map_sum, LinearMap.sum_apply]
+  apply Finset.sum_congr rfl
+  intro i _
+  exact iterate_mode_nine (primary_mem_grade_three iP primaryRange (b i))
+    (primary_mem_grade_three iP primaryRange (s.dualBasis hs b i)) hx
+
+#print axioms casimirTwelve_mode_nine
+
+end MixedMatrixElement
 
 end
 
