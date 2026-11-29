@@ -28,6 +28,10 @@ $$\neg ((\exists (F: \operatorname{Type} 0) [\operatorname{Field}\left(F\right)]
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/Algebra/DendriformClassificationRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/rikhsiboev-2026-problem-7-3-dendriform-classification` (refuted) by `D5/S0/Certificates/Algebra/DendriformClassificationRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"rikhsiboev-2026-problem-7-3-dendriform-classification","declaration_gid":"D5/S0/Certificates/Algebra/DendriformClassificationRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ikrom M. Rikhsiboev (2026). *Classification problems for diassociative and dendriform algebras: a survey*. DOI: [10.48550/arxiv.2611.19249](https://doi.org/10.48550/arxiv.2611.19249). URL: <https://arxiv.org/abs/2611.19249v2>.
@@ -38,7 +42,7 @@ In every field of characteristic 2 take P((a,b),(d,e)) = (ad, ad − ae + be) an
 
 The left-product matrix of label 2 has zero first column. Each other left-product matrix has zero fourth column. The corresponding basis vector has left square zero, and its nonzero inverse image under any isomorphism would have left square zero in the model. Thus the table is incomplete over every field of characteristic 2.
 
-In every field of characteristic 3 take label 5 at δ₄ = 1. Its A has rows (0,0,0,0), (0,2,1,0) and its B has rows (1,0,0,0), (0,1,0,1). At (e₁,e₂,e₂), the first identity has sides 0 and 2e₂. Thus the table contains an invalid entry over every field of characteristic 3. The public certificate uses Type 0. Both constructions work in any carrier universe. Corrected exhaustive classifications remain open.
+In every field of characteristic 3 take label 5 at δ₄ = 1. Its A has rows (0,0,0,0), (0,2,1,0) and its B has rows (1,0,0,0), (0,1,0,1). At (e₁,e₂,e₂), the first identity has sides 0 and 2e₂. Thus the table contains an invalid entry over every field of characteristic 3. The public certificate uses Type 0. Both private proofs work in any carrier universe. Corrected exhaustive classifications, including isomorphism and parameter identifications, remain open.
 
 ## References
 

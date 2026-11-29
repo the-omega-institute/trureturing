@@ -75,9 +75,13 @@ internal sealed class DendriformClassificationRefutationDocument : IScribeDocume
                         + "Its A has rows (0,0,0,0), (0,2,1,0) and its B has rows "
                         + "(1,0,0,0), (0,1,0,1). At (e₁,e₂,e₂), the first identity "
                         + "has sides 0 and 2e₂. Thus the table contains an invalid entry over every field of "
-                        + "characteristic 3. The public certificate uses Type 0. Both constructions work in any "
-                        + "carrier universe. Corrected exhaustive classifications remain open."))),
-                DescribeRole.Theorem))));
+                        + "characteristic 3. The public certificate uses Type 0. Both private proofs "
+                        + "work in any carrier universe. Corrected exhaustive classifications, including "
+                        + "isomorphism and parameter identifications, remain open."))),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("rikhsiboev-2026-problem-7-3-dendriform-classification"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula ClaimFormula() =>
         Seq(Par(PositiveObligation(2, "complete")), Sp, Lor, Sp,
