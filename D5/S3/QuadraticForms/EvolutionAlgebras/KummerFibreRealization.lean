@@ -9,6 +9,7 @@
 import D5.S3.QuadraticForms.EvolutionAlgebras.ScaledWeightedPairedDigraph
 import D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedCocycleRealization
 import D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedConstantPoints
+import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphAutomorphismFunctor
 import Mathlib.Algebra.Group.Pi.Units
 
 /-!
@@ -485,9 +486,7 @@ def assemble (hm : 2 ≤ m) (P : Points D φ) : Aut (product (code := code) D φ
   rw [restrict, prod, prod, (F q).property]
   exact congrArg (product D ((π q).comp φ)) (funext fun k => (restrict q (x k)).symm)
 
-/-- The assembled action is the sum of the explicit monomial lifts on the
-parts of the quotient partition. -/
-theorem assemble_apply (hm : 2 ≤ m) (P : Points D φ) (x : Coordinates S V) (j : V ⊕ V) :
+private theorem assemble_apply (hm : 2 ≤ m) (P : Points D φ) (x : Coordinates S V) (j : V ⊕ V) :
     (assemble D φ hm P).val x j = pointFormula D φ P x j := by
   let e := P.partition.ringEquivOfComm
   apply e.injective
@@ -849,5 +848,142 @@ theorem assemble_mul (hm : 2 ≤ m) (P U : Points D φ) :
     (lift_mul D ψ hm z y).symm
 
 end GlobalPoints
+
+section AffinePoints
+
+open Polynomial
+open scoped Polynomial BigOperators
+
+variable [Fintype Q] [Algebra K S]
+
+private def kummerPolynomial : (Q → K)[X] :=
+  X ^ (m - 1) - Polynomial.C (fun q => (D.s q).val)
+
+/-- The coordinate algebra obtained by adjoining a root to the algebra of
+functions on the constant quotient. -/
+abbrev CoordinateRing := AdjoinRoot (kummerPolynomial D)
+
+private def coefficients (f : CoordinateRing D →ₐ[K] S) : (Q → K) →ₐ[K] S :=
+  f.comp (IsScalarTower.toAlgHom K (Q → K) (CoordinateRing D))
+
+private def ringToPoint (f : CoordinateRing D →ₐ[K] S) :
+    Points D (algebraMap K S) := by
+  classical
+  let C := PairedDigraphAutomorphismFunctor.constantPoints (K := K) (H := Q) (S := S)
+  let e := C (coefficients D f)
+  let z := f (AdjoinRoot.root (kummerPolynomial D))
+  refine ⟨e.val, e.property, z, ?_⟩
+  have h := congrArg f (AdjoinRoot.eval₂_root (kummerPolynomial D))
+  change f ((X ^ (m - 1) - Polynomial.C (fun q => (D.s q).val)).eval₂
+    (AdjoinRoot.of (kummerPolynomial D)) (AdjoinRoot.root (kummerPolynomial D))) = f 0 at h
+  simp only [Polynomial.eval₂_sub, Polynomial.eval₂_pow, Polynomial.eval₂_X,
+    Polynomial.eval₂_C, map_zero, map_sub, map_pow, sub_eq_zero] at h
+  have hc : PairedDigraphAutomorphismFunctor.sumAlgHom e = coefficients D f :=
+    C.symm_apply_apply _
+  change z ^ (m - 1) = ∑ q, e.val q * algebraMap K S (D.s q).val
+  rw [show z ^ (m - 1) = coefficients D f (fun q => (D.s q).val) from h, ← hc]
+  exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+
+private def pointToRing (P : Points D (algebraMap K S)) :
+    CoordinateRing D →ₐ[K] S :=
+  AdjoinRoot.liftAlgHom (kummerPolynomial D)
+    (PairedDigraphAutomorphismFunctor.sumAlgHom P.asPartition) P.z (by
+      change (X ^ (m - 1) - Polynomial.C (fun q => (D.s q).val)).eval₂
+        (PairedDigraphAutomorphismFunctor.sumAlgHom P.asPartition).toRingHom P.z = 0
+      simp only [Polynomial.eval₂_sub, Polynomial.eval₂_pow, Polynomial.eval₂_X,
+        Polynomial.eval₂_C, sub_eq_zero]
+      rw [P.power]
+      exact Finset.sum_congr rfl fun _ _ => mul_comm _ _)
+
+private theorem coefficients_lift (P : Points D (algebraMap K S)) :
+    coefficients D (pointToRing D P) =
+      PairedDigraphAutomorphismFunctor.sumAlgHom P.asPartition := by
+  ext a
+  change (pointToRing D P) (AdjoinRoot.of (kummerPolynomial D) a) = _
+  simp only [pointToRing, AdjoinRoot.liftAlgHom_of]
+
+/-- Maps out of the Kummer coordinate algebra are exactly the partition
+points, including over rings with nilpotents or with zero equal to one. -/
+def affinePoints : (CoordinateRing D →ₐ[K] S) ≃ Points D (algebraMap K S) where
+  toFun := ringToPoint D
+  invFun := pointToRing D
+  left_inv f := by
+    classical
+    apply AdjoinRoot.algHom_ext'
+    · change (coefficients D (pointToRing D (ringToPoint D f))) = coefficients D f
+      rw [coefficients_lift]
+      exact (PairedDigraphAutomorphismFunctor.constantPoints (K := K) (H := Q)
+        (S := S)).symm_apply_apply _
+    · exact AdjoinRoot.liftAlgHom_root _ _ _ _
+  right_inv P := by
+    classical
+    apply Points.ext
+    · change ((PairedDigraphAutomorphismFunctor.constantPoints (K := K) (H := Q)
+        (S := S)) (coefficients D (pointToRing D P))).val = P.e
+      rw [coefficients_lift]
+      exact congrArg Subtype.val ((PairedDigraphAutomorphismFunctor.constantPoints (K := K)
+        (H := Q) (S := S)).apply_symm_apply P.asPartition)
+    · exact AdjoinRoot.liftAlgHom_root _ _ _ _
+
+variable [Algebra K T]
+
+private theorem mappedCoefficients (g : S →ₐ[K] T) :
+    g.toRingHom.comp (algebraMap K S) = algebraMap K T :=
+  RingHom.ext (fun a => g.commutes a)
+
+omit [Finite Q] in
+private theorem cast_point_coordinates {ψ ψ' : K →+* T} (he : ψ = ψ') (P : Points D ψ) :
+    (he ▸ P : Points D ψ').e = P.e ∧ (he ▸ P : Points D ψ').z = P.z := by
+  cases he
+  exact ⟨rfl, rfl⟩
+
+private theorem affinePoints_map (f : CoordinateRing D →ₐ[K] S) (g : S →ₐ[K] T) :
+    (mappedCoefficients g ▸ mapPoints D (algebraMap K S) g.toRingHom (affinePoints D f)) =
+      affinePoints D (g.comp f) := by
+  classical
+  obtain ⟨he, hz⟩ := cast_point_coordinates D (mappedCoefficients g)
+    (mapPoints D (algebraMap K S) g.toRingHom (affinePoints D f))
+  exact Points.ext (he.trans rfl) (hz.trans rfl)
+
+private theorem cast_assemble {ψ ψ' : K →+* T} (he : ψ = ψ') (P : Points D ψ)
+    (hm : 2 ≤ m) (x : Coordinates T V) (i : V ⊕ V) :
+    (assemble D ψ hm P).val x i = (assemble D ψ' hm (he ▸ P)).val x i := by
+  cases he
+  rfl
+
+/-- Evaluation on the coordinate algebra represents the automorphism points. -/
+def affineAut (hm : 2 ≤ m) (hcode : Injective code) :
+    (CoordinateRing D →ₐ[K] S) ≃ Aut (product (code := code) D (algebraMap K S)) :=
+  (affinePoints D).trans (pointsEquiv D (algebraMap K S) hm hcode)
+
+/-- The affine point identification commutes with maps of coefficient algebras
+on every input and output coordinate. -/
+theorem affineAut_natural (hm : 2 ≤ m) (hcode : Injective code)
+    (f : CoordinateRing D →ₐ[K] S) (g : S →ₐ[K] T)
+    (x : Coordinates S V) (i : V ⊕ V) :
+    g ((affineAut D hm hcode f).val x i) =
+      (affineAut D hm hcode (g.comp f)).val (g ∘ x) i := by
+  have hn := assemble_natural D (algebraMap K S) hm g.toRingHom (affinePoints D f) x i
+  have hp := cast_assemble D (mappedCoefficients g)
+    (mapPoints D (algebraMap K S) g.toRingHom (affinePoints D f)) hm (g ∘ x) i
+  rw [affinePoints_map D f g] at hp
+  exact hn.trans hp
+
+omit [Finite Q] in
+/-- Convolution of coordinate algebra maps using the common refinement of the
+two quotient partitions. -/
+def affineMul (f g : CoordinateRing D →ₐ[K] S) : CoordinateRing D →ₐ[K] S :=
+  (affinePoints D).symm (mulPoints D (algebraMap K S) (affinePoints D f) (affinePoints D g))
+
+/-- Convolution of affine points represents composition of automorphisms. -/
+theorem affineAut_mul (hm : 2 ≤ m) (hcode : Injective code)
+    (f g : CoordinateRing D →ₐ[K] S) :
+    affineAut D hm hcode (affineMul D f g) = affineAut D hm hcode f * affineAut D hm hcode g := by
+  change assemble D (algebraMap K S) hm (affinePoints D (affineMul D f g)) =
+    assemble D (algebraMap K S) hm (affinePoints D f) *
+      assemble D (algebraMap K S) hm (affinePoints D g)
+  rw [affineMul, Equiv.apply_symm_apply, assemble_mul]
+
+end AffinePoints
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.KummerFibreRealization

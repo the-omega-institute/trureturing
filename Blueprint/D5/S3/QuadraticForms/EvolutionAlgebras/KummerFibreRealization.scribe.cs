@@ -20,7 +20,7 @@ internal sealed class KummerFibreRealizationDocument : IScribeDocumentDefinition
             Statement("Data", "Central Kummer data",
                 "The unit s(1) is one. The unit-valued cocycle c is normalized and c(q,r)^n = s(qr)/(s(q)s(r)).", DescribeRole.Definition),
             Statement("liftParameters", "Parameters of a Kummer lift",
-                "Over a coefficient map φ, a point z with z^n = φ(s(q)) gives the phase zφ(c(q,x(v))) at v. Its power is the ratio of the row units at v and qv. The cocycle equation supplies compatibility on terminal edges, and ordinary edges preserve the origin."),
+                "Over a coefficient map φ, a point z with z^n = φ(s(q)) gives the phase zφ(c(q,x(v))) at v. Its power is the ratio of the row units at v and qv. The cocycle equation supplies compatibility on terminal edges, and ordinary edges preserve the origin.", DescribeRole.Definition),
             Statement("lift_mul", "Composition of lifts",
                 "The composite of the q-lift with coordinate z after the r-lift with coordinate y is the qr-lift with coordinate zyφ(c(q,r))."),
             Statement("lift_natural", "Change of coefficient ring",
@@ -37,5 +37,11 @@ internal sealed class KummerFibreRealizationDocument : IScribeDocumentDefinition
                 "Mapping both the idempotents and scalar commutes with assembly on coordinates."),
             Statement("assemble_mul", "Composition on partitions",
                 "Convolve the two quotient partitions. Multiply the two scalars by the sum of φ(c(q,r)) weighted by the common refinement idempotents e(q)f(r). The resulting point assembles to the composite automorphism."),
+            Statement("affineAut", "Affine representation",
+                "Adjoin a root of Zⁿ − s to the algebra of functions Q → K, with s viewed as a function on Q. Its K-algebra maps to a coefficient algebra correspond to automorphisms of the scaled product.", DescribeRole.Definition),
+            Statement("affineAut_natural", "Naturality of affine representation",
+                "Postcomposing a point of the coordinate algebra with a coefficient algebra map commutes with the automorphism on each input and output coordinate."),
+            Statement("affineAut_mul", "Affine convolution",
+                "Convolution of algebra maps, given on their partitions and scalars by the refinement formula, corresponds to composition of the associated automorphisms."),
             Paragraph(Text("For K = F₂(u), Q cyclic of order two with nonidentity element t, and arity three, take s(t) = u and c(t,t) = u⁻¹. The integer degree of a nonzero rational function doubles under squaring, so the t-fibre is empty over K. In the square-zero extension of K[v]/(v² − u) by ε, the two distinct coordinates v and v(1 + ε) belong to that fibre. Each squares to the identity under the cocycle law, and their product has scalar 1 + ε.")))));
 }
