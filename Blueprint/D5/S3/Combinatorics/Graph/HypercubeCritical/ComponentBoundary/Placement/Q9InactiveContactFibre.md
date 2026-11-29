@@ -144,7 +144,37 @@ Translation sends one forced hole to zero, and a coordinate permutation sends th
 
 At four and five holes, the excess configurations contain an eight- or ten-cycle whose signed product is negative. The common-neighbour count handles smaller hole counts. The spectral bound at six holes and the degree bound at larger hole counts complete the bound of five times the number of holes minus six.
 
-**Theorem 1.11 (Five and six pure fibres constrain the mixed fibres).**
+**Theorem 1.11 (Neighbours of a cubic fibre supply holes outside the centre support).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FibreStarIncidence.fibre_star_outside_incidence`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FibreStarIncidence.fibre_star_outside_incidence` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Translate the holes from each of the four neighbouring fibres back to the opposite parity bank of the centre. The transferred holes over occupied centre points count exactly one plus the free degree at each such point.
+
+A selected transverse neighbour leaves at least three free holes because it already uses one edge to return to the centre. Removing the holes over occupied centre points leaves at least as many hole incidences as the original centre point has transverse neighbours.
+
+Two distinct holes share at most two neighbours in the free cube. This bounds the column count by five and by one less than the number of holes in that fibre. The two counts yield a weighted hole inequality and a pointwise constraint on the possible transverse degree.
+
+**Theorem 1.12 (Six pure fibres cannot contain a pure centre with four pure neighbours).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9StarDeficitArithmetic.no_pure_star`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9StarDeficitArithmetic.no_pure_star` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The centre and its four neighbours leave one other pure fibre. The total pure holes are at most twenty-seven, and the pure fibres must contribute at least sixty-five free edges.
+
+The incidence inequality and exposed edge caps bound the integer search. Five unordered hole profiles satisfy the two aggregate tests. For each profile the pointwise transverse-degree bound forces a centre edge count above the available upper bound.
+
+**Theorem 1.13 (Seven pure fibres restrict the component colours and orders).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits`
 
@@ -156,13 +186,57 @@ Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/P
 
 The 258 vertices contribute 129 points on the chosen parity and 215 edges in the five free directions. Count each pure fibre against sixteen possible points. Count each mixed fibre against six points and fifteen free edges.
 
-Five times the total mixed occupancy deficit plus the mixed edge deficit is at most twelve with five pure fibres. All eleven mixed fibres contain at least five points on the chosen parity because a four-point fibre would cost two points and three edges.
+With five pure fibres, a pure centre would use all five patterns, including its four neighbours. Their at least eight holes and the star incidence bound contradict the total of at most seventeen holes. Every pure fibre therefore has a mixed neighbour. Five times the mixed occupancy deficit plus the mixed edge deficit is at most five, leaving total occupancy deficit zero or one.
 
-A pure fibre facing an opposite mixed bank of size five has at least eight holes and lacks five opposite-parity neighbours. At eight occupied points the absence of squares and hexagons caps the free edges at thirteen. At seven occupied points the same local calculation gives eighteen. This improves the exposed edge budget by twenty-one. The five-pure budget excludes such an exposure. With six pure fibres, the weighted mixed deficits plus twenty-one per such exposure are at most forty-one. Each missing mixed vertex beyond the first in its fibre also costs at least three edges. When the weighted deficits and penalties reach thirty-five, a pure fibre has four pure neighbours.
+Counting all incidences into the chosen parity of the five pure fibres gives a demand of at least 189. Exposed pure holes cap supply from pure fibres at 72. An opposite point of the majority component in a full mixed fibre uses two free edges, leaving at most one transverse edge. This bounds supply from each full mixed fibre by seven. At the possible single deficient fibre, the opposite parity has at most sixteen points and fifteen free edges use part of its cubic degree, leaving at most thirty-three transverse edges. The combined supply cannot meet the demand.
 
-At a centre with four pure neighbours, the cubic degree constraints on both parities give seven times the total number of neighbour holes at least twelve times the occupied centre bank. One count assigns three hole incidences to each edge leaving the centre. The other count groups the same incidences by the centre's opposite parity and uses its remaining transverse degree. With total mixed occupancy deficit at least four, the centre would have at least nine holes, leaving too little edge capacity across the six pure fibres. The weighted deficit bound in that range is thirty-four.
+A pure fibre facing an opposite mixed bank of size five has at least eight holes and lacks five opposite-parity neighbours. This improves the exposed edge budget by twenty-one. The five-pure budget excludes such an exposure. In the six-pure case, each missing mixed vertex beyond the first in its fibre costs at least three edges.
 
-**Theorem 1.12 (The linear edge bounds restrict the six-pure case).**
+For six pure fibres the pure-centre obstruction leaves every pure fibre adjacent to a mixed one. Its weighted bound of thirty-four gives total mixed occupancy deficit at most six.
+
+Count both components in the opposite parity of each pure fibre. Free flips land on an occupied point or a hole, so the free-edge bound limits how many opposite points can supply edges. A mixed fibre of occupancy n supplies at most six plus twelve times its occupancy deficit, with an extra contribution from the minority points of a full mixed fibre charged to a large exposure. The extra supply is absorbed by the corresponding pure-fibre penalty. With total deficit d, supply is at most 186 plus 6d and cubic degree demands 207 plus 3d. This forces d to be at least seven.
+
+With seven pure fibres and one empty fibre, eight mixed fibres remain. The seventeen-point bound limits the opposite occupancy of a pure fibre with h holes to h plus one. Comparing the cubic demand with the weighted edge budget forces deficit six, no large exposure, and two pure centres.
+
+The closed stars of the two pure centres exhaust the eight nonmixed patterns. Translate one centre to zero in the transverse cube. Every noncentral point in the union then has at least two mixed neighbours. An opposite-parity vertex of the empty fibre can send at most two edges to pure fibres, so the empty fibre supplies at most thirty-two incidences. The cubic demand exceeds the resulting combined supply.
+
+With nine mixed fibres, a full mixed bank has total occupancy at most fifteen. Its majority opposite bank has at most six vertices, since each uses two of the at most twelve signed-compatible free edges. The minority opposite bank has at most three vertices by cubicity at the singleton. The remaining fibres have at most seventeen vertices. Hence the total mixed deficit is at least two.
+
+The two missing contact corrections generate a two-point action on the chosen parity bank. For an opposite-colour pure edge, transporting one endpoint bank by a transverse flip and one special flip packs both orbit closures into sixteen slots. An exposed pure bank uses at most fourteen slots, since its mixed neighbour excludes one whole orbit. Two disjoint opposite pure edges and at most one pure interior would leave at most seventy-six slots for all seven pure banks, even before counting any split orbits. Their chosen occupancy is seventy-five plus the deficit, so such a matching is impossible.
+
+A mixed fibre with five chosen vertices has at most sixteen occupied vertices in total. Summing the local caps gives at least four units of mixed deficit. If there were two large exposures, the weighted free-edge bound would leave deficit four or five. The seven pure fibres then have at most one unit of unused capacity below seventeen.
+
+A seventeen-point pure fibre with thirteen chosen vertices has three chosen holes and four opposite vertices. Two distinct opposite vertices have at most two common neighbours, so at most one can meet all three holes. The four opposite vertices therefore use at least eleven free edges. An exposed pure bank with three holes has at most nine. Together with the eight-point chosen cap of a large exposure, these counts force the only remaining equality case to have a sixteen-point pure interior.
+
+That interior needs at least forty-seven transverse incidences. Each coordinate flip injects its incidences into one neighbouring opposite bank. Each of the four pure neighbours has at least eight chosen vertices among at most seventeen total, so the four banks supply at most thirty-six. This leaves at most one large exposure in the seven-pure case.
+
+Add the chosen occupancy to the total occupancy of each fibre. The nine mixed fibres contribute at most twenty-one each, leaving at least one hundred ninety-eight for the seven pure fibres. Each exposed pure fibre contributes at most twenty-nine. Indeed, a fourteen-point chosen bank leaves two holes, so each opposite point has at least three free neighbours. The exposed edge bound allows only four free edges, hence at most one opposite point.
+
+A pure interior with sixteen chosen points would have total occupancy at most sixteen. The six other pure fibres would then contribute at least one hundred sixty-six to the joint count, and their total occupancy is at most one hundred two. They would therefore have at most thirty-eight opposite points among them. Injections along the four transverse coordinates put a bound of thirty-eight on transverse incidences, below the required forty-seven. Thus the interior contributes at most thirty-one to the joint count.
+
+For an opposite-colour pure edge, the transported double-flip closures pack into sixteen chosen slots. Its two endpoints therefore contribute at most fifty to the joint count. The other five pure fibres contribute at most one hundred forty-seven, giving at most one hundred ninety-seven in all. This rules out every opposite-colour pure edge in the seven-pure branch.
+
+Suppose the seven pure fibres all have the same colour in the chosen parity. A mixed fibre with at least four points of the other colour puts those points in a distance-four shell about a point of the first colour. At most two shell points have their double-flip partners in the shell. The orbit closure therefore takes at least six slots and leaves at most ten for the adjacent pure bank.
+
+For mixed banks of the other colour, count the patterns with at least four points and count those with five a second time. The corresponding pure neighbours lose two units of joint occupancy at each threshold. The neighbourhood of any four transverse patterns has at least eleven points, and that of any six has at least thirteen. These bounds cap the chosen occupancy of the other colour at thirty-five. Its order is a multiple of six, so it has at most sixty-six vertices.
+
+If every pure fibre meets a mixed one, an order of at least sixty-six forces an extremal neighbourhood of three or four patterns. Its complement contains a full closed star of pure patterns, which contradicts that exposure assumption. The resulting order cap is sixty in the fully exposed case. The support lower bound and the existing fifty-four- and sixty-point exclusions thus leave only order sixty-six with a pure interior.
+
+**Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The retained and missing rows of the free-axis signed incidence matrix have Gram matrices summing to five times the identity. The nullity of the missing block therefore is a lower bound on the multiplicity of eigenvalue five in the retained Gram matrix.
+
+Switching produces the ordinary incidence block. Entrywise absolute values preserve the sharp Gram eigenvector equation, and a zero entry would propagate through its connected component. Thus each contributing component adds at most one dimension. A bipartite graph of maximum degree three without four- or six-cycles needs at least ten vertices to contribute. The resulting dimension bound gives the stated occupancy.
+
+**Theorem 1.15 (The linear edge bounds restrict the six-pure case).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.six_pure_fibre_capacity`
 
@@ -178,6 +252,8 @@ Nine or more mixed patterns leave room for at most one pure pattern whose entire
 
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FibreStarIncidence.fibre_star_outside_incidence`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9FiveAxisExcessCycles.no_mapped_excess`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.adjacent_fibre_capacity`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9InactiveContactFibre.five_axis_fibre_counts`
@@ -190,6 +266,7 @@ Nine or more mixed patterns leave room for at most one pure pattern whose entire
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_axis_hole_linear_bound`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.five_pure_forces_eleven_mixed`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9PureFibreEdgeCapacity.six_pure_fibre_capacity`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9StarDeficitArithmetic.no_pure_star`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator](Q9MinimumDistanceOperator.md)
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9TightDistanceTwoCenter](Q9TightDistanceTwoCenter.md)
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/HuangUnitSupportGap](../../HuangUnitSupportGap.md)

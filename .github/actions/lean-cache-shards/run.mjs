@@ -9,6 +9,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 
 const workspace = process.env.GITHUB_WORKSPACE;
 process.chdir(workspace);
@@ -361,9 +362,9 @@ function requirePublisher(kind, allowCompilerChild = false) {
 
 async function generationIndex(digest, file) {
   if (!/^[0-9a-f]{64}$/.test(digest) || !file) throw new Error('invalid generation index arguments');
-  const put = operation === 'generation-put';
+  const put = operation === 'generation-put' || operation === 'compiler-receipts-put';
   if (put) {
-    requirePublisher();
+    requirePublisher(operation === 'compiler-receipts-put' ? 'compiler' : undefined);
     if (await digestFile(file) !== digest) throw new Error('generation index digest mismatch');
   }
   // The Actions cache version includes the literal path. Every run and both
@@ -465,6 +466,45 @@ async function restoreCheckpoint(cache, core, path, key) {
   return matched === key;
 }
 
+async function compilerEntries(prefix) {
+  const repo = process.env.GITHUB_REPOSITORY;
+  const ref = 'refs/heads/dev';
+  const entries = [];
+  for (let page = 1; ; page++) {
+    const params = new URLSearchParams({ sort: 'created_at', direction: 'asc', ref,
+      per_page: '100', key: prefix, page: String(page) });
+    const endpoint = 'repos/' + repo + '/actions/caches?' + params;
+    for (let attempt = 0; ; attempt++) {
+      let response;
+      try {
+        response = execFileSync('gh', ['api', '--include', endpoint], { encoding: 'utf8', timeout: 120000,
+          maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+      } catch (error) {
+        const header = String(error.stdout || '').split(/\r?\n\r?\n/, 1)[0];
+        const limited = /HTTP 429|rate limit/i.test(String(error.stderr)) ||
+          /^(?:retry-after:|x-ratelimit-remaining:\s*0\s*$)/im.test(header) && /HTTP 403/.test(String(error.stderr));
+        if (!limited || attempt >= 3) throw error;
+        const after = /^retry-after:\s*(\d+)\s*$/im.exec(header);
+        const reset = /^x-ratelimit-reset:\s*(\d+)\s*$/im.exec(header);
+        let seconds = after ? Number(after[1]) : 60 * 2 ** attempt;
+        if (reset && /^x-ratelimit-remaining:\s*0\s*$/im.test(header)) {
+          seconds = Math.max(seconds, Number(reset[1]) - Math.floor(Date.now() / 1000) + 1);
+        }
+        console.log(`Compiler inventory page ${page} rate limited. Retrying in ${seconds}s.`);
+        await delay(Math.max(seconds, 1) * 1000);
+        continue;
+      }
+      const boundary = /\r?\n\r?\n/.exec(response);
+      if (!boundary) throw new Error('missing compiler inventory response headers');
+      const rows = JSON.parse(response.slice(boundary.index + boundary[0].length)).actions_caches;
+      if (!Array.isArray(rows)) throw new Error('invalid compiler inventory page');
+      entries.push(...rows.filter(row => row.ref === ref));
+      if (rows.length < 100) return entries;
+      break;
+    }
+  }
+}
+
 async function compilerCheckpoint(kind, ...args) {
   requirePublisher('compiler', kind === 'unit');
   if (!['unit', 'catalog'].includes(kind)) throw new Error('invalid compiler checkpoint kind');
@@ -477,7 +517,7 @@ async function compilerCheckpoint(kind, ...args) {
     if (args.length !== 1 || !output) throw new Error('expected a compiler inventory destination');
     const version = cacheVersion(path);
     const rows = [];
-    for (const entry of visibleEntries('refs/heads/dev', prefix)) {
+    for (const entry of await compilerEntries(prefix)) {
       if (entry.version !== version || !entry.key.startsWith(prefix)) continue;
       const match = /^([0-9a-f]{64})-([0-9a-f]{64})-([1-9][0-9]*)$/.exec(entry.key.slice(prefix.length));
       if (!match || !Number.isSafeInteger(Number(match[3]))) continue;
@@ -573,7 +613,16 @@ async function runCompilerDispatch() {
   await mkdir(directory, { recursive: true });
   const result = join(directory, 'result.json');
   const receipts = join(temp, 'compiler-receipts.json');
-  run(tool, 'compiler-receipts', '--plan', plan, '--output', receipts);
+  if (env.COMPILER_RECEIPT_DIGEST && env.COMPILER_RECEIPTS) throw new Error('multiple compiler receipt inputs');
+  if (env.COMPILER_RECEIPT_DIGEST) {
+    await generationIndex(env.COMPILER_RECEIPT_DIGEST, receipts);
+  } else if (env.COMPILER_RECEIPTS) {
+    // The verified parent supplies the prerequisite addresses already checked against its plan.
+    const decoded = gunzipSync(Buffer.from(env.COMPILER_RECEIPTS, 'base64'), { maxOutputLength: 64 * 1024 * 1024 });
+    await writeFile(receipts, decoded);
+  } else {
+    run(tool, 'compiler-receipts', '--plan', plan, '--output', receipts);
+  }
   if (units) {
     const assignment = join(temp, 'compiler-assignment.json');
     await writeFile(assignment, JSON.stringify(assignments));
@@ -841,7 +890,7 @@ async function main() {
     return compilerCheckpoint(...process.argv.slice(3));
   }
   if (operation === 'module-get' || operation === 'module-put') return moduleCacheEntry(...process.argv.slice(3));
-  if (operation === 'generation-get' || operation === 'generation-put') {
+  if (['generation-get', 'generation-put', 'compiler-receipts-put'].includes(operation)) {
     return generationIndex(process.argv[3], process.argv[4]);
   }
   if (['latest-seed', 'restore-seed', 'migrate-seed'].includes(operation)) {
