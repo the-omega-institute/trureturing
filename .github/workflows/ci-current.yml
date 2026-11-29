@@ -340,6 +340,14 @@ jobs:
           operation: restore-published
           targets-file: ${{ steps.cache_scope.outputs.targets-file }}
           lake-seed: ${{ github.event_name == 'pull_request' }}
+      # Current can fall back to source. Only hand off seeds after installing the workers' input.
+      - id: omega_product_input
+        name: Install the pinned OmegaMath product used by the workers
+        if: >-
+          ${{ !cancelled() && steps.lean_plan.outputs.builds_lean == 'true'
+          && steps.lean_seeds.outcome == 'success' && needs.omega-plan.result == 'success' }}
+        continue-on-error: true
+        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
       - name: Theory-only file and capacity checks
         if: needs.detect.outputs.report == 'false' && needs.source.outputs.source_status != 'accepted'
         env:
@@ -358,7 +366,7 @@ jobs:
       - name: Download the Omega assignment plan for product reuse
         id: omega_product_plan
         if: >-
-          ${{ !cancelled() && steps.lean_plan.outputs.builds_lean == 'true' && needs.omega-plan.result == 'success'
+          ${{ !cancelled() && steps.omega_product_input.outcome == 'success'
           && (steps.pr_lean.outcome == 'success' || steps.pr_lean.outcome == 'failure') }}
         continue-on-error: true
         uses: actions/download-artifact@v8
