@@ -1,11 +1,19 @@
 """Reconcile one protected report publisher activation with its GitHub Deployment."""
 
 import argparse
+import hashlib
+import io
 import json
+from http.client import HTTPException
 import os
+from pathlib import Path
 import re
 import subprocess
+import tarfile
 import time
+from urllib.request import Request, urlopen
+import zlib
+import zipfile
 
 
 REPOSITORY = "the-omega-institute/trureturing"
@@ -62,7 +70,186 @@ def activation(run, attempt, row):
         row = api(path)
 
 
-def reconcile(run, attempt):
+def download(path, *, release_asset=False):
+    headers = ["-H", "Accept: application/octet-stream"] if release_asset else []
+    return subprocess.check_output(["gh", "api", "--allow-escape-sequences", *headers,
+                                    f"repos/{REPOSITORY}/{path}"], timeout=120)
+
+
+def progress_snapshot(run, attempt):
+    jobs = api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100", pages=True)
+    active = [job["name"] for page in jobs for job in page["jobs"]
+              if job["run_id"] == run and job["run_attempt"] == attempt and job["status"] in ("queued", "in_progress")]
+    phase = next((p for p in ("current", "backlog") if any(n.startswith(p + " / ") for n in active)), None)
+    if not phase:
+        return None
+    stages = {n.split(" / ")[1].split()[0] for n in active if n.startswith(phase + " / ")}
+    stage = next((s for s in ("confirm", "publish", "compiler-ready", "progress", "prepare", "pin") if s in stages), phase)
+    activity = f"{phase}/{stage}"
+    attempt_url = f"https://github.com/{REPOSITORY}/actions/runs/{run}/attempts/{attempt}"
+    name = f"report-pin-{phase}-{run}"
+    artifacts = api(f"actions/runs/{run}/artifacts?name={name}&per_page=100")
+    pins = [a for a in artifacts["artifacts"] if a["name"] == name and not a["expired"]
+            and a["workflow_run"]["id"] == run]
+    if not pins:
+        return activity, attempt_url
+    pin, = pins
+    with zipfile.ZipFile(io.BytesIO(download(f"actions/artifacts/{pin['id']}/zip"))) as archive:
+        member, = archive.infolist()
+        if member.filename != "selection.json" or member.file_size > 4096:
+            raise ValueError("unexpected report source pin")
+        source = json.loads(archive.read(member))["source"]
+    if not source:
+        return activity, attempt_url
+    if not re.fullmatch(r"[0-9a-f]{40}", source):
+        raise ValueError("invalid report source")
+    tag = f"lean-modules-{source}-report"
+    refs = api("git/matching-refs/tags/" + tag)
+    release_url = f"https://github.com/{REPOSITORY}/releases/tag/{tag}"
+    tags = {r["ref"].removeprefix("refs/tags/") for r in refs
+            if r["object"]["type"] == "commit" and r["object"]["sha"] == source
+            and re.fullmatch(r"refs/tags/" + tag + r"(?:-part-[0-9]+)?", r["ref"])}
+    if tag not in tags:
+        return f"{activity} {source[:7]}", attempt_url
+    primary = release_assets(tag)
+    legacy = read_layout(primary, "report-progress-v1.json", source)
+    owners = read_layout(primary, "report-compiler-owners-v1.json", source)
+    if not legacy and not owners:
+        return f"{activity} {source[:7]}", release_url
+    assets = list(primary)
+    for physical in sorted(tags - {tag}):
+        assets.extend(release_assets(physical))
+    rows = {a["name"]: a for a in sorted(assets, key=lambda a: a.get("created_at", ""))
+            if a["state"] == "uploaded" and a.get("size", 0) > 0
+            and re.fullmatch(r"sha256:[0-9a-f]{64}", a.get("digest") or "")}
+    old = {g["asset"]: g["members"] for g in (legacy or {}).get("groups", {}).values()}
+    uploaded = old.keys() & rows.keys()
+    seen = {n for a in uploaded for n in old[a]}
+    last = max((rows[n]["created_at"] for n in uploaded), default="")
+    text = f"{activity} {source[:7]} | "
+    if owners:
+        if owners.get("layout_kind") != "compiler-owners":
+            raise ValueError("unexpected physical report layout")
+        groups = owners["groups"]
+        keys = {n: key for g in groups.values() for n, key in g["members"].items()}
+        seen = {n for a in uploaded for n, key in old[a].items() if keys.get(n) == key}
+        namespaces = set(groups)
+        for name in keys:
+            while name:
+                namespaces.add(name)
+                name = name.rpartition(".")[0]
+        prefix = owners["mathlib_version"] + "-"
+        physical = [r for n, r in rows.items() if n.startswith(prefix) and n.endswith(".tar.gz-report")
+                    and n[len(prefix):-len(".tar.gz-report")] in namespaces]
+        pending = count_members(source, owners["mathlib"], keys, seen, physical)
+        full = sum(g["members"].keys() <= seen for g in groups.values())
+        last = max((last, *(r["created_at"] for r in physical)))
+        bound = "≥" if pending else ""
+        text += (f"{bound}{full}/{len(groups)} owners | {bound}{len(seen)}/{len(keys)} modules | "
+                 f"{len(physical)} shards | last {last or 'none'}")
+    else:
+        total = sum(len(v) for v in old.values())
+        text += f"{len(uploaded)}/{len(old)} early groups | {len(seen)}/{total} modules | last upload {last or 'none'}"
+    return text, release_url
+
+
+def read_layout(assets, filename, source):
+    metadata = next((a for a in assets if a["name"] == filename and a["state"] == "uploaded"), None)
+    if not metadata:
+        return None
+    raw = download(f"releases/assets/{metadata['id']}", release_asset=True)
+    if metadata["digest"] != "sha256:" + hashlib.sha256(raw).hexdigest():
+        raise ValueError("report layout digest mismatch")
+    layout = json.loads(raw)
+    if layout["source"] != source or layout["schema"] != "report-progress-v1":
+        raise ValueError("report layout identity mismatch")
+    return layout
+
+
+def report_members(asset, mathlib, keys):
+    # Release bundles place the membership manifest first. Stream only that
+    # member, without transferring the report bodies that follow it.
+    request = Request(asset["browser_download_url"], headers={"Range": "bytes=0-8388607"})
+    with urlopen(request, timeout=20) as response:
+        header = response.read(75)
+        if len(header) != 75 or header[:4] != b"\x1f\x8b\x08\x08" or header[-1:] != b"\0":
+            raise ValueError("missing embedded report fingerprint")
+        # The gzip header was consumed. Decompress from the first deflate byte.
+        decoder = zlib.decompressobj(-zlib.MAX_WBITS)
+        body = bytearray()
+        expected = 512
+        remaining = 8 * 1024**2 - len(header)
+        while len(body) < expected and remaining:
+            chunk = response.read(min(32 * 1024, remaining))
+            if not chunk:
+                break
+            remaining -= len(chunk)
+            body.extend(decoder.decompress(chunk, 16 * 1024**2 + 512 - len(body)))
+            if expected == 512 and len(body) >= 512:
+                entry = tarfile.TarInfo.frombuf(bytes(body[:512]), "utf-8", "strict")
+                if entry.name != "shard-members.json" or not entry.isfile() or not 0 < entry.size <= 16 * 1024**2:
+                    raise ValueError("invalid report membership manifest")
+                expected += entry.size
+        if expected == 512 or len(body) < expected:
+            raise ValueError("incomplete report membership manifest")
+    manifest = json.loads(body[512:expected])
+    if not isinstance(manifest, dict):
+        raise ValueError("invalid report membership manifest")
+    names = sorted(manifest)
+    fingerprint = json.dumps([["lean-module-shards-v1", "report"], mathlib, [(n, keys[n]) for n in names]],
+                             separators=(",", ":")).encode()
+    if not names or hashlib.sha256(fingerprint).hexdigest().encode() != header[10:74]:
+        raise ValueError("report members differ from the source input keys")
+    return names
+
+
+def count_members(source, mathlib, keys, seen, assets):
+    cache = Path(os.environ["REPORT_OBSERVER_CACHE"]) / source if os.environ.get("REPORT_OBSERVER_CACHE") else None
+    if cache:
+        cache.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + 75
+    pending = updated = False
+    for row in sorted(assets, key=lambda a: a["created_at"]):
+        entry = cache / row["digest"][7:] if cache else None
+        try:
+            if entry and entry.is_file():
+                names = json.loads(entry.read_bytes())
+            elif time.monotonic() < deadline:
+                names = report_members(row, mathlib, keys)
+                if entry:
+                    entry.write_text(json.dumps(names))
+                    updated = True
+            else:
+                pending = True
+                continue
+            if not set(names) <= keys.keys():
+                raise ValueError("unknown module in report observation")
+            seen.update(names)
+        except (ValueError, OSError, HTTPException, KeyError, tarfile.TarError, zlib.error) as error:
+            print(f"Report membership unavailable for {row['name']}: {error}", flush=True)
+            pending = True
+    if updated and (export := os.environ.get("GITHUB_ENV")):
+        with open(export, "a") as stream:
+            print("REPORT_OBSERVER_UPDATED=true", file=stream)
+    return pending
+
+
+def release_assets(tag):
+    release = api("releases/tags/" + tag)
+    if release["draft"] or release["tag_name"] != tag:
+        raise ValueError("unexpected report release")
+    return release["assets"]
+
+
+def active_attempts():
+    path = "actions/workflows/report-release-publish.yml/runs?branch=dev&status=in_progress&per_page=100"
+    for page in api(path, pages=True):
+        for row in page["workflow_runs"]:
+            if authorized(row, row["id"], row["run_attempt"]):
+                yield row["id"], row["run_attempt"]
+
+
+def reconcile(run, attempt, *, sample=False):
     if os.environ.get("GITHUB_REPOSITORY") != REPOSITORY or run < 1 or attempt < 1:
         raise ValueError("invalid repository or publisher attempt")
     branch = api("branches/dev")
@@ -92,6 +279,12 @@ def reconcile(run, attempt):
         raise ValueError("unexpected report deployment identity")
     statuses = f"deployments/{deployment['id']}/statuses"
     latest = api(statuses + "?per_page=1")
+    snapshot = None
+    if sample and row["status"] == "in_progress":
+        try:
+            snapshot = progress_snapshot(run, attempt)
+        except (subprocess.SubprocessError, OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
+            print(f"Report progress snapshot unavailable: {error}", flush=True)
     # Sample the authoritative attempt after registration. Delivery order can
     # differ from the order in which the publisher changed state.
     row = api(path)
@@ -109,16 +302,28 @@ def reconcile(run, attempt):
     prior = latest[0]["state"] if latest else None
     # A successful native deployment can mark an older activation inactive.
     # The publisher attempt owns its final outcome.
-    if prior != state and (prior not in TERMINAL or (prior == "inactive" and row["status"] == "completed")):
-        url = f"https://github.com/{REPOSITORY}/actions/runs/{run}/attempts/{attempt}"
+    url = f"https://github.com/{REPOSITORY}/actions/runs/{run}/attempts/{attempt}"
+    environment_url = url
+    changed = prior != state
+    if state == "in_progress" and snapshot:
+        description, environment_url = snapshot
+        changed = changed or (latest[0].get("description"), latest[0].get("environment_url")) != snapshot
+    if changed and (prior not in TERMINAL or (prior == "inactive" and row["status"] == "completed")):
         api(statuses, body=dict(state=state, description=description, log_url=url,
-                                environment_url=url, auto_inactive=False))
+                                environment_url=environment_url, auto_inactive=False))
     return deployment["id"]
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", required=True, type=int)
-    parser.add_argument("--attempt", required=True, type=int)
+    parser.add_argument("--run", type=int)
+    parser.add_argument("--attempt", type=int)
+    parser.add_argument("--active", action="store_true", help="sample running protected publishers")
     args = parser.parse_args()
-    print(f"Report publisher {args.run}/{args.attempt}, deployment {reconcile(args.run, args.attempt)}")
+    if args.active:
+        for run, attempt in active_attempts():
+            print(f"Report publisher {run}/{attempt}, deployment {reconcile(run, attempt, sample=True)}")
+    elif args.run and args.attempt:
+        print(f"Report publisher {args.run}/{args.attempt}, deployment {reconcile(args.run, args.attempt)}")
+    else:
+        parser.error("provide --active or --run and --attempt")

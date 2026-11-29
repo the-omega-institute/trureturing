@@ -122,6 +122,8 @@ def observe_compiler(source, parent):
     if status != "published":
         owner = (f"{row['id']}/{row['run_attempt']} {row['conclusion'] or row['status']}"
                  if row is not None else f"{parent or 'unavailable'} (no matching source pin)")
+        # This authorized first-parent source can still supply verified reports to PR caches.
+        outputs(cache_source=source)
         raise ValueError(f"Report {source} pending: compiler publication {status}, compiler run {owner}. "
                          "Verified report batches remain available for the next report activation.")
 
