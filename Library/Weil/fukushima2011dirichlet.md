@@ -13,6 +13,8 @@ triage: anchor
 
 # The minimal mixed theta jump form
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Source contract
 
 The inspected source is an [HTML reproduction of the second edition](https://dokumen.pub/dirichlet-forms-and-symmetric-markov-processes-2nd-rev-and-ext-ed-9783110218091-9783110218084.html),
@@ -194,8 +196,8 @@ linear in its first argument and $D(h,g)$ is the polarized complex form.
 This is a source application and model-specific verification, without new
 Lean certification or an originality claim. The source supplies no
 one-half Poincare constant or spectral description. The same-test target
-$D(h)\ge\operatorname{Var}_\nu(h)/2$, hence RH and full Robin, remains
-unproved. The minimal realization suffices for the compact-test target;
+$D(h)\ge\operatorname{Var}_\nu(h)/2$ remains
+unproved. The minimal realization suffices for the compact-test target.
 no stronger maximal-domain core equality is a prerequisite.
 
 ## Weighted Fourier cutoff and a complete finite cosine family
@@ -815,9 +817,8 @@ finite matrix signs or RH assumption.
 This excludes that sufficient pointwise gradient route at rate
 $e^{-t}$. It excludes neither a weaker gradient estimate nor an
 integrated or directly estimated global half-bound. The [accepted conditional $921/2000=0.4605$ lower bound](https://github.com/the-omega-institute/trureturing-experiments/blob/e5c5d8bf2b157e5c94af05ba724e18f4131b4c88/docs/reports/theta-mixed-matrix/target-correction.md#reuse-the-positive-blocks-when-a-requested-gap-test-fails)
-remains reusable, while positivity on
-the complete critical quotient, the one-half bound, Robin and RH
-remain unresolved. No precise smaller optimal curvature constant is
+Remains reusable, while positivity on
+the complete critical quotient, the one-half bound remain unresolved. No precise smaller optimal curvature constant is
 asserted.
 
 
@@ -1183,7 +1184,7 @@ therefore fails eventually. Even success at one fixed gap would not
 supply a cofinal half-bound by this same formula. This restriction
 concerns this supplier; it does not rule out signed tails, a different
 justified approximation map or a different height-to-form transfer.
-The endpoint half-bound, RH and strict Robin remain unresolved.
+The endpoint half-bound remains unresolved.
 
 ## A fixed unwindowed transfer to the original variance gap
 
@@ -1392,7 +1393,7 @@ finite inequality (UG6). The accompanying rational application records
 the same input commit and all fixed budget comparisons. The literal
 windowed (FF7)/(VH1) choices retain their own unpaid conditions.
 No cofinal family is supplied; the fixed-height separation barrier
-remains. The one-half bound, full Robin, RH and Lean certification
+remains. The one-half bound and Lean certification
 remain unresolved.
 
 The [fixed-head remainder construction (FH1)–(FH4)](lagarias2004li.md#a-fixed-verified-head-cannot-absorb-the-absolute-smoothed-remainder)
@@ -1536,6 +1537,5 @@ $V_{\max}=\delta_{\rm PS}+9a_{N,M}/5$. The same sharp high projection
 and original closed domain are used; no projection is commuted through
 a multiplier. This is the original-form consumer of the estimate.
 It supplies neither the same-band low Schur sign nor a cofinal full-form
-certificate. The one-half variance bound, the projected signed comparison,
-Robin and RH remain unresolved; no numerical experiment or new Lean
+certificate. The one-half variance bound and the projected signed comparison remain unresolved; no numerical experiment or new Lean
 verification is claimed.

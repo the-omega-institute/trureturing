@@ -23,6 +23,8 @@ residual and event interfaces in §8.2–8.8 on pp.18–28 were inspected.
 This is a primary-source applicability check, not a whole-paper proof audit,
 independent rerun of its certificates, peer-review claim, or Lean verification.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Verified locator
 
 DOI: 10.5281/zenodo.21808589
@@ -1535,7 +1537,7 @@ all-integer verification below $e^{10^{30}}$. The gain uses a published
 intermediate-real-part density theorem, rather than a finer rounding of
 (D6). For this fixed cut, (E4) still retains $A^{3/8}$ and $\sqrt A$
 growth. The original unbounded same-source signed target, the all-size
-FIB matrix positivity claim and RH remain unproved. This application is
+FIB matrix positivity claim remains unproved. This application is
 paper-level and makes no mathematical originality or Lean-certification
 claim.
 
@@ -1767,7 +1769,7 @@ For fixed $H$, the upper allowance in (W6) is not bounded as
 $A\to\infty$; its displayed last term alone grows as $\sqrt A$.
 This is growth of the available allowance, not a lower bound on the
 actual high-zero contribution. The original same-source signed target,
-all-size FIB matrix positivity, and RH remain unproved.
+all-size FIB matrix positivity remains unproved.
 This is a paper-level application of existing results, without a
 mathematical originality claim, new zero computation, or Lean certification.
 
@@ -1849,8 +1851,7 @@ the strip. This changes the allowance, not the actual signed sum.
 
 For fixed $H$, (X2) still has an allowance growing with $A$; its last
 term alone grows like $\sqrt A$. That is not a lower bound on the
-actual response. The complete unbounded same-source Robin condition
-and RH remain unproved.
+actual response. The complete unbounded same-source Robin condition remains unproved.
 
 
 ### A further finite restriction of the same selected Robin source
@@ -1983,7 +1984,7 @@ The gain comes from retaining $q=4-a$ inside the density integral,
 not from a new zero-density theorem or an assumption of cancellation.
 
 The full unbounded signed-tail condition at the selected source and
-RH remain unproved. In particular the growing fixed-$H$ allowance
+In particular the growing fixed-$H$ allowance
 in (X2) is still present; the finite interval cannot be extrapolated
 to all clocks. This is a paper-level application of existing results,
 without a mathematical originality claim or Lean certification.
@@ -2158,7 +2159,7 @@ sharper mass supplier, a changing height, frequency-dependent joint
 weights, a signed or broad-support law, or an estimate coupled to the
 same integer's actual defect. The already paid GPP higher-power transport
 and BPY xi-law constructions remain available. The unpaid root-scale
-same-source signed estimate and RH remain open.
+same-source signed estimate remains open.
 
 ## A finite log-free density row lowers the complete upper envelope
 
@@ -2243,8 +2244,7 @@ and elementary contributions, selected integer, its clock and the
 strict core are unchanged. Equation (Y4) improves explicit upper
 envelopes; it supplies no cancellation theorem, certified numerical
 Robin margin, new source-clock exclusion or uniform bound as
-$A\to\infty$. The complete selected-source signed target and RH
-remain unproved. This reuses Bellotti and (W2), (W5), (W7), without
+$A\to\infty$. The complete selected-source signed target remains unproved. This reuses Bellotti and (W2), (W5), (W7), without
 reproving a density theorem or claiming Lean verification.
 
 ## A seven-eighths ceiling in the complete positive-law Robin transport
@@ -2665,7 +2665,7 @@ Thus the changed root constant is compensated in the same signed
 first-layer account. It is not an additional physical reserve or a
 proved bound for that account. A FIB address may supply this same
 integer and its verified arithmetic data; the address alone supplies
-no sign in FDW10. The complete joint comparison and RH remain open.
+no sign in FDW10. The complete joint comparison remains open.
 
 ## Actual strict CA sources have a root-small own-price higher baseline
 
@@ -2855,8 +2855,7 @@ $\liminf T_AI_\psi(x)>-c_R+\ell^2/2$; it would imply eventual
 strict Robin there. Neither that premise, a uniform full-family
 root bound, nor the central-plus-exact-far lower bound is supplied.
 The formula with finite $\ell$ does not cover larger displacements;
-HCB8 retains their exact tangent loss. RH and strict Robin for every
-integer above 5040 remain unresolved. These are paper applications
+HCB8 retains their exact tangent loss. These are paper applications
 of the cited inventory, pressure, curvature and prime-count inputs,
 with no Lean certification or literature-priority claim.
 

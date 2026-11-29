@@ -34,7 +34,7 @@ Let p be the least prime greater than the real cutoff z, and use the existing li
 
 For every finite prime superset, the ordered product identity bounds its loss by the sum of its omitted prime factors. Passing to the exact zeta limit pays the whole omitted product. The least-next-prime hypothesis identifies every omitted prime with q>=p; the original finite Euler factor remains on the right.
 
-This is the pointwise supplier for the positive Euler-tail term and the negative next-prime-clock term in the CS.11 Robin pairing. Its clock is L=log(p). Complete integral comparison, strict negativity, exponential-integral normalization, and the other terms of the full Robin pairing are not asserted by this unit. The full Riemann hypothesis and Robin goal remain open.
+This is the pointwise supplier for the positive Euler-tail term and the negative next-prime-clock term in the CS.11 Robin pairing. Its clock is L=log(p). Complete integral comparison, strict negativity, exponential-integral normalization, and the other terms of the full Robin pairing are not asserted by this unit. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 ## References
 

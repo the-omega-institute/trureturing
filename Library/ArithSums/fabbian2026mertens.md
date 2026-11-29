@@ -15,6 +15,8 @@ triage: anchor
 
 The primary source is the Zenodo preprint, record **23025480**, version **1.0**, published **29 September 2026**. Its PDF and supplement were inspected; no peer-reviewed publication or Lean verification is asserted. The analytic reduction below uses its stated external premises, not a new proof of those premises.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Exact interface
 
 With $\vartheta(x)=\sum_{p\le x}\log p$, Proposition 1 states, for every real $x\ge X_0$,
@@ -165,7 +167,7 @@ using additional zero information, or a genuinely signed estimate,
 would require a different supplier. The existing reflected-zero and
 zero-free-region estimates in the Polak note remain separate, stronger
 inputs; they are not repeated or added to this allowance. The complete
-same-source signed target and RH remain unproved.
+same-source signed target remains unproved.
 
 ## A near-Euler contour for the complete negative-heat trace
 
@@ -466,8 +468,7 @@ The complete original coefficients, actual real parts, both signs,
 all heights and multiplicities return through (VE1), and $r_A$ and
 the strict core remain required. No numerical $c,C$ or finite-clock
 slack has been certified. The signed upper bound for
-$\sqrt A L Z_{\epsilon(A)}(A)$, the complete Robin target and RH
-remain unproved. The original response and its accepted (NH1)–(NH18)
+$\sqrt A L Z_{\epsilon(A)}(A)$, the complete Robin target remains unproved. The original response and its accepted (NH1)–(NH18)
 supplier are preserved verbatim in the Nicolas note.
 
 ## The same negative-time prime filter has different absolute budgets on different cuts
@@ -696,8 +697,7 @@ actual real parts, both signs, infinite heights and multiplicities,
 elementary correction and strict core remain unchanged and unproved.
 No bound for the signed main trace in (VE10) or the actual
 $D_a$ lower allowance is obtained. The constants and asymptotic
-starting clocks have not been numerically certified; RH remains
-unproved.
+starting clocks have not been numerically certified;
 
 ## A uniform shrinking-time cutoff for the complete signed trace
 
@@ -1455,8 +1455,7 @@ all-integer finite Robin verification. The verified height, classical
 core and exact explicit-formula premises remain external inputs.
 
 The fixed time has costs growing with $\sqrt A$ beyond this finite
-window. The original unbounded signed Robin estimate and RH remain
-unproved. This payment neither supplies that uniform estimate nor
+window. The original unbounded signed Robin estimate remains unproved. This payment neither supplies that uniform estimate nor
 certifies eligibility for the separate eventual smaller negative-time
 cut. No Lean or new numerical experiment is supplied.
 
@@ -1747,7 +1746,7 @@ grows and $U_A$ shrinks. The previously retained original density
 suffix estimates may be reused for truncation, but do not establish
 the required head sign.
 
-The full original signed Robin estimate and RH remain unproved.
+The full original signed Robin estimate remains unproved.
 This is paper-level analytic work using existing source premises,
 with no Lean certification, new numerical experiment or new
 finite-height verification.

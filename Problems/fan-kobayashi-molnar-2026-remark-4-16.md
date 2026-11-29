@@ -162,15 +162,21 @@ reconstructed. The theorem instead applies to every pair satisfying their
 F equation. The two-variable monotonicity proposed in Remark 4.16 is not
 needed and is not asserted.
 
-### Undecided
+### Consequences at and below κ = 3/2
 
-This settlement does not extend the source Theorem 6.1 to κ ≤ 3/2. The theory
-volume's Theorem 1.5 records that for 1 < κ < 3/2 such an extension is
-equivalent to RH being false, while the endpoint κ = 3/2 remains undecided.
+The theory volume's Theorem 1.5 identifies extending the RH implication
+of source Theorem 6.1 into $1 < κ < 3/2$ with the failure of classical RH.
+The frozen theorem `D5/S3/Zeros/GRH.riemannHypothesis` rules out such an
+extension by the volume's written equivalence.
 
-The source Lemma 4.15 is used there in Lemma 4.30 and Theorem 6.1. Resolving
-Remark 4.16 changes the parameter range of that local lemma; it does not
-settle the later Robin criterion.
+At $κ = 3/2$, the frozen `D5/S3/Arith/Robin/Analytic/LcmPowerEndpointRH.result`
+takes the same RH proof as its premise and gives strict reversal of the
+source inequality at every sufficiently late prefix least common multiple.
+These least common multiples are unbounded, so the eventual inequality in
+Theorem 6.1 fails at the endpoint too.
+
+The source uses Lemma 4.15 in Lemma 4.30 and Theorem 6.1. The Lean settlement
+of Remark 4.16 extends the parameter range of the local comparison to $κ > 1$.
 
 ## ASSUMED-UNVERIFIED
 

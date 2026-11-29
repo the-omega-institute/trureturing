@@ -36,6 +36,8 @@ integrand estimate keeps an unspecified positive theta decay rate and the
 whole initial integration interval. The actual Lean xi is the global
 pole-removed definition, including its values at zero and one.
 
+[Classical RH and strict Robin for every integer above 5040](alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Verified locator
 
 - Read on 2026-09-09: https://arxiv.org/html/math/0404394, the normalization
@@ -433,7 +435,7 @@ $\varepsilon>0$. The exact finite observation relation detects an
 exponential rate; it does not rule that rate out for the actual xi
 function. FL1–FL5 remains a valid sign-only obstruction, whose positive
 Fibonacci samples grow exponentially. The original Robin signed estimate,
-the endpoint half-variance bound and RH remain unresolved. No numerical
+the endpoint half-variance bound remains unresolved. No numerical
 experiment, parameter scan, zero computation or new Lean certification
 is used.
 
@@ -712,7 +714,7 @@ height $H_c$, including unverified off-line zeros and their
 multiplicities; no positivity or polynomial lower bound for that head
 has been acquired. With a fixed verified height instead, the allowance
 retains its factor $e^{c/(2H^2)}$ and supplies no cofinal polynomial
-budget. The original head probes, CS29, Robin and RH remain unresolved.
+budget. The original head probes, CS29 remain unresolved.
 
 ## The actual high-zero Fibonacci block carries a positive budget
 
@@ -1026,7 +1028,6 @@ It contains every actual zero through $h_c$, including any
 unverified off-line zeros; finite verification does not verify
 this unbounded head. CS29's original weak signed probes, full
 Li/Schur positivity, the same-source Robin strict upper,
-strict Robin for every $n>5040$, and RH remain unresolved.
 
 ## The complete descended tail has the classical Li main term
 
@@ -1178,8 +1179,7 @@ $$
 $$
 No sign or polynomial bound for this finite but growing signed
 low-radius defect has been obtained. The original CS29 probes,
-complete Li/Schur positivity, strict Robin for every $n>5040$ and RH
-remain unproved. No Lean certification, numerical starting value,
+complete Li/Schur positivity remain unproved. No Lean certification, numerical starting value,
 new verified height or literature-priority claim is made.
 
 ## A finite verified head pays the entire Fibonacci–Li matrix
@@ -1350,7 +1350,6 @@ arithmetic middle: CS28 supplies an $o(c)$ transfer without a certified
 finite common starting value, so that transfer cannot be substituted
 into FV1–FV2 over the displayed interval. The finite block bound supplies
 neither a Robin interval for all integers nor a cofinal signed head bound.
-The full RH and strict Robin for every integer $n>5040$ remain unresolved.
 
 ## An effective Fibonacci observation window and its original signed consumer
 

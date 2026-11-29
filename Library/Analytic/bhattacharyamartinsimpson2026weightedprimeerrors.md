@@ -15,6 +15,8 @@ triage: anchor
 
 The inspected primary is the publisher's [72-page Online First PDF](https://www.impan.pl/shop/en/publication/transaction/download/product/116536?download.pdf) of *Acta Arithmetica*, DOI [10.4064/aa250716-6-5](https://doi.org/10.4064/aa250716-6-5). Crossref records online publication on 10 September 2026; the [publisher landing page](https://www.impan.pl/en/publishing-house/journals-and-series/acta-arithmetica/online/116536/correlations-of-error-terms-for-weighted-prime-counting-functions) gives the authors, title, journal, DOI and pp.1–72. No volume or final paginated issue is asserted. The numbering below was checked in the publisher PDF.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Unconditional transform suppliers
 
 Lemma 3.10, printed p.20, and Lemma 3.14, printed p.23, give respectively, for $\Re z>1$,
@@ -179,5 +181,5 @@ The stated growing-modulus average does not pay the individual
 cross-family bound above or the
 complete same-source head-plus-cost requirement in
 [the existing heat transport](../ArithSums/nicolas2025comparison.md#the-same-source-price-minimum-gives-a-nonnegative-heat-cost).
-The original signed Robin estimate and RH remain unproved; no new
+The original signed Robin estimate remains unproved; no new
 criterion, original theorem or Lean verification is claimed.

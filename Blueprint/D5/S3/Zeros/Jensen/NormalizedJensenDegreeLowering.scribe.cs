@@ -246,9 +246,7 @@ internal sealed class NormalizedJensenDegreeLoweringDocument : IScribeDocumentDe
                     + "jet correspondence, the local all-critical premise and central "
                     + "total multiplicity exactly three. It does not prove moving "
                     + "complex-root branches, target-disc node counts, endpoint "
-                    + "existence criteria or uniform growing-core control. Those "
-                    + "interfaces, all-height exclusion, RH and strict Robin above "
-                    + "5040 remain unresolved by this application.")),
+                    + "existence criteria or uniform growing-core control. Those interfaces and all-height exclusion require separate arguments in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.")),
                     Paragraph(Text(
                     "For the fixed reference cubic Cstar(z)=z^3-3(a+sigma^2)z-b, "
                     + "assume a>=0, sigma>0 and |b|<=2a sqrt(a). Writing "

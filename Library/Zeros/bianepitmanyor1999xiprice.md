@@ -25,7 +25,9 @@ here. The application below uses inverse normalization instead, with
 KTO's existing observation kernel. It supplies a sign for the actual
 occupied layers, rather than positivity of a signed measure or a new
 prime-distribution estimate. No literature priority or Lean certification
-is claimed, and RH and full strict Robin remain unresolved.
+is claimed remains unresolved.
+
+[Classical RH and strict Robin for every integer above 5040](alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
 
 ## A positive source with exact inverse moment
 
@@ -526,8 +528,7 @@ from IPX11. In particular the negative far contribution in IPX13 is
 still present, and no root-small replacement for its exact prime sum
 has been supplied. A sign boundary at $A\sqrt{\log\log A/\pi}$
 does not make the full comparison error root-small. The quantitative
-joint arithmetic estimate, strict Robin above 5040 and RH remain
-unproved. These are paper-level applications of the cited BPY tail
+joint arithmetic estimate remains unproved. These are paper-level applications of the cited BPY tail
 and the existing full kernel response, with no Lean certification or
 literature-priority claim.
 
@@ -758,7 +759,7 @@ prime-quadrature allowance do not supply that one-sided precision.
 A larger positive residual is favorable: no two-sided smallness of
 the actual difference is required or claimed. The joint bound
 IPX34, a certified numerical starting scale, full strict Robin and
-RH remain unproved. IPX26--IPX33 are paper-level applications of
+IPX26--IPX33 are paper-level applications of
 the cited source and existing arithmetic estimates, without Lean
 certification or a literature-priority claim.
 

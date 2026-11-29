@@ -13,6 +13,8 @@ triage: anchor
 
 # The mixed theta essential threshold and the unresolved gap
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Existing spectral suppliers
 
 The journal reference is *Mathematische Nachrichten* 283 (2010), 94–103.
@@ -497,8 +499,7 @@ stated fixed gap. The whole-projector estimate below uses a separate
 bounded commutator and separated-spectra argument for mixtures of
 different eigenvalues. Interior discretization, a complete lower spectral
 certificate and control uniform as $\varepsilon\downarrow0$ remain missing. The radius in (FR) diverges
-with shrinking gap; threshold accumulation, RH and full Robin remain
-unresolved.
+with shrinking gap; Threshold accumulation remains unresolved.
 
 ## Full fixed-gap low-spectral-subspace cutoff
 
@@ -655,7 +656,7 @@ $\varepsilon\downarrow0$ remain unresolved. Subthreshold accumulation is
 not excluded. That construction also gives a conditional complete-window
 exclusion from PSD at $c_\varepsilon=1/2-\varepsilon/2$, with its uniform
 form error chosen below $\varepsilon/8$; the matrix condition is not
-verified. RH and full Robin remain unresolved. These are paper-level model
+verified. These are paper-level model
 deductions, without new Lean certification or an originality claim.
 
 The [directed assembly interface](jarohsweth2020local.md) retains the

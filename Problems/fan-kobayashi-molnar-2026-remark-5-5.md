@@ -169,9 +169,11 @@ comparison alone does not complete the alternative proof for all
 $\kappa>1$.
 
 Undecided: the optimal all-layer threshold as a function of $\kappa$.
-The other questions in the source Section 8, including its RH implication
-for smaller $\kappa$, are outside this delivery; no resolution of them
-is claimed here.
+For the smaller parameters in the source Section 8, the eventual
+inequality in Theorem 6.1 fails at $\kappa=3/2$ by the frozen endpoint
+theorem applied to the frozen proof of RH. The separate Remark 4.16
+dossier records the written deduction for $1<\kappa<3/2$ and the endpoint
+Lean evidence. [Remark 4.16](fan-kobayashi-molnar-2026-remark-4-16.md)
 
 ## ASSUMED-UNVERIFIED
 

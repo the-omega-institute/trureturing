@@ -23,6 +23,8 @@ existing results, not new parts of the Fibonacci model. The application
 below controls approximation error, without a new bound on the critical
 signed probes, Lean certification or a priority claim.
 
+[Classical RH and strict Robin for every integer above 5040](alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## TL1. Exact normalization and an existing analytic interface
 
 Freitas's definition (1.3) and Lemma 3.1 use
@@ -206,5 +208,5 @@ no termwise positive semidefinite comparison. This does not assert
 that the total $K_j^A$ is nonpositive or that all joint information
 in the $\tau=2$ data is insufficient. The remaining task is a signed
 bound on the actual common sequence in TL3, strong enough for the
-original probes. The approximation bound supplies no such bound;
-Robin, endpoint half-variance and RH remain unresolved.
+original probes. The approximation bound supplies no such bound.
+Robin, endpoint half-variance remains unresolved.

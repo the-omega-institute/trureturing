@@ -13,6 +13,8 @@ triage: anchor
 
 # Local compactness in the actual theta measure
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Inspected source and comparison space
 
 The journal record is *Nonlinear Analysis* 193 (2020), article 111431.
@@ -360,7 +362,6 @@ estimates uses (LG), (UC), (AF) and the form-valued (HS).
 A complete lower spectral certificate and control uniform as
 $\varepsilon\downarrow0$ remain missing. These model deductions are
 paper-level and have no new Lean certification or originality claim;
-RH and full Robin remain unresolved.
 
 ## Explicit translated kernels and the legal FIB mesh
 
@@ -567,7 +568,7 @@ $\varepsilon\downarrow0$, or a separate uniform theorem, is still
 needed to exclude every nonconstant spectral value below one-half.
 The bounds do not establish computational feasibility. These explicit
 model transfers are paper-level, without new Lean certification or an
-originality claim; RH and full Robin remain unresolved.
+originality claim;
 
 ## Directed assembly for the actual mixed theta matrix
 

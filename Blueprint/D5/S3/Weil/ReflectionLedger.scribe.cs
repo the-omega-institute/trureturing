@@ -50,7 +50,7 @@ internal sealed class ReflectionLedgerDocument : IScribeDocumentDefinition
                 H("Fixed line versus orbit collapse"),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Real part one half is exactly the fixed locus of the mirror. Interpreting the Riemann hypothesis as collapse of every zero orbit to that locus is a classification of the open problem, not a conclusion of the fixed-point theorem.")))),
+                    "Real part one half is exactly the fixed locus of the mirror. For the actual nontrivial zeta zeros, the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis puts every zero on that fixed locus.")))),
             Describe.Remark(
                 DescribeId.Create("set-invariance-versus-pointwise-invariance"),
                 DeclarationHandle.Create("D5/S3/Weil/ReflectionLedger.mirror_reversal_spec"),

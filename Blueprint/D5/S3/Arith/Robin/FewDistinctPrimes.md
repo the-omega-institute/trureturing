@@ -30,7 +30,7 @@ Below 10^12 a kernel-checked recursive enumeration visits all 4271 such products
 
 For 5040 < n < 6000 the normal form could be 5040 itself, so this range is treated directly: an 11-smooth n is covered by the frozen eleven-smooth theorem, and otherwise a prime p >= 13 divides n, the factor sigma(1,p^a)/p^a is at most 13/12, the cofactor is below 462, and a kernel check gives sigma(1,r)/r <= 13/4 for r < 462.
 
-Elima states the bound for at most twelve distinct primes by reduction to 21-full integers and calculation, and `D5/L/ArithSums/mishra2026finiterobin` states a stronger omega-graded bound for at most six distinct primes; neither is a machine verification, and this proof uses neither. This eight-prime theorem alone does not cover larger support, and the Riemann hypothesis remains open.
+Elima states the bound for at most twelve distinct primes by reduction to 21-full integers and calculation, and `D5/L/ArithSums/mishra2026finiterobin` states a stronger omega-graded bound for at most six distinct primes; neither is a machine verification, and this proof uses neither. This eight-prime theorem alone does not cover larger support. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 **Theorem 1.2 (Every integer between 5040 and the ninth primorial).**
 
