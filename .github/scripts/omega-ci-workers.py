@@ -182,6 +182,56 @@ def layout(plan, seconds=7200):
     return assignments
 
 
+def wave_allowances(assignments, wave, remaining):
+    """Reserve this wave's shares from the balance left by completed jobs."""
+    selected = {key: item["seconds"] for key, item in assignments.items() if item["wave"] == wave}
+    weight = sum(selected.values())
+    shares = {}
+    prefix = 0
+    for batch, nominal in sorted(selected.items()):
+        share = (prefix + nominal) * remaining // weight - prefix * remaining // weight
+        if share <= 0:
+            raise ValueError("Omega compute allowance exhausted before the next wave")
+        shares[batch] = share
+        prefix += nominal
+    return shares
+
+
+def available(plan, usage, wave):
+    assignments = compiler.read(plan.parent / "workers.json")
+    origin = plan_identity(plan)
+    current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
+    remaining = sum(item["seconds"] for item in assignments.values())
+    if not 0 < remaining <= 7200:
+        raise ValueError("invalid Omega plan compute allowance")
+    expected = {key for key, item in assignments.items() if item["wave"] < wave}
+    found = {p.parent.name for p in usage.glob("*/usage.json")}
+    if found != expected:
+        raise ValueError(f"missing or unexpected Omega compute charges: {expected ^ found}")
+    for previous in range(wave):
+        shares = wave_allowances(assignments, previous, remaining)
+        for key, limit in shares.items():
+            record = compiler.read(usage / key / "usage.json")
+            attempt, left = record.get("attempt"), record.get("remaining")
+            if (type(attempt) is not int or not origin["plan_attempt"] <= attempt <= current_attempt
+                    or type(left) is not int or not 0 <= left <= limit
+                    or record != dict(origin, attempt=attempt, batch=key, limit=limit, remaining=left)):
+                raise ValueError(f"invalid Omega compute charge for {key}")
+            remaining -= limit - left
+    return remaining
+
+
+def save_usage(plan, batch, budget, allocation, destination):
+    """The canonical ci_compute timer owns the remaining-seconds file."""
+    origin = plan_identity(plan)
+    left = math.floor(float(budget.read_text()))
+    limit = int(allocation.read_text())
+    if not 0 <= left <= limit <= 7200 or not limit:
+        raise ValueError("invalid remaining Omega compute time")
+    dump(destination, dict(origin, attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]), batch=batch,
+                           limit=limit, remaining=left))
+
+
 def publish_plan(plan, seconds=7200):
     assignments = layout(plan, seconds)
     dump(plan.parent / "origin.json", current_identity(plan))
@@ -275,11 +325,13 @@ def profile_order(units, ordered):
     return result
 
 
-def prepare(plan, batch, parts, destination):
+def prepare(plan, batch, parts, destination, *, usage):
     data = compiler.read(plan)
     units = data["compiler_dag"]["units"]
     assignments = compiler.read(plan.parent / "workers.json")
     item = assignments[batch]
+    balance = available(plan, usage, item["wave"])
+    limit = wave_allowances(assignments, item["wave"], balance)[batch]
     previous = item["inputs"]
     receipts = complete(plan, assignments, parts, previous)
     schedule = compiler.ReadyUnits(units, item["keys"], receipts)
@@ -295,6 +347,7 @@ def prepare(plan, batch, parts, destination):
     if len(ordered) != len(item["keys"]) or set(ordered) != set(item["keys"]):
         raise ValueError("Omega assignment differs from its scheduled units")
     destination.mkdir(parents=True)
+    (destination / "allowance").write_text(str(limit))
     dump(destination / "assignment.json", profile_order(units, ordered))
     dump(destination / "receipts.json", needed)
     dump(destination / "export-keys.json", item["exports"])
@@ -302,7 +355,7 @@ def prepare(plan, batch, parts, destination):
                     if units[key]["module"].split(".")[0] in {"D5", "Reg", "Trureturing"}})
     (destination / "targets.txt").write_text("".join(name + "\n" for name in roots))
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-        print(f"minutes={item['seconds'] / 60}", file=output)
+        print(f"seconds={limit}", file=output)
         print(f"install-release={str(bool(ordered)).lower()}", file=output)
         if roots:
             print(f"targets-file={destination/'targets.txt'}", file=output)
@@ -323,16 +376,21 @@ def seal(plan, batch, result):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="operation", required=True)
-    for name in ("plan", "inputs", "prepare", "seal", "collect"):
+    for name in ("plan", "inputs", "prepare", "seal", "charge", "collect"):
         sub = commands.add_parser(name)
         sub.add_argument("plan", type=Path)
         if name == "plan":
             sub.add_argument("--remaining", type=float, required=True)
-        if name in ("inputs", "prepare", "seal"):
+        if name == "prepare":
+            sub.add_argument("--usage", type=Path, required=True)
+        if name == "charge":
+            sub.add_argument("--budget", type=Path, required=True)
+            sub.add_argument("--allocation", type=Path, required=True)
+        if name in ("inputs", "prepare", "seal", "charge"):
             sub.add_argument("batch")
         if name in ("prepare", "collect"):
             sub.add_argument("parts", type=Path)
-        if name in ("prepare", "seal"):
+        if name in ("prepare", "seal", "charge"):
             sub.add_argument("destination", type=Path)
     args = parser.parse_args()
     if args.operation == "plan":
@@ -352,11 +410,16 @@ def main():
             needed = any(args.batch in other["inputs"] for other in assignments.values())
             print(f"receipts-needed={str(needed).lower()}", file=stream)
     elif args.operation == "prepare":
-        prepare(args.plan, args.batch, args.parts, args.destination)
+        prepare(args.plan, args.batch, args.parts, args.destination, usage=args.usage)
+    elif args.operation == "charge":
+        save_usage(args.plan, args.batch, args.budget, args.allocation, args.destination)
     elif args.operation == "seal":
         seal(args.plan, args.batch, args.destination)
     else:
         assignments = compiler.read(args.plan.parent / "workers.json")
+        waves = 1 + max(item["wave"] for item in assignments.values())
+        remaining = available(args.plan, args.parts, waves)
+        print(f"Omega compute remaining after all workers: {remaining}s")
         receipts = complete(args.plan, assignments, args.parts, assignments)
         if receipts.keys() != compiler.read(args.plan)["compiler_dag"]["units"].keys():
             raise ValueError("Omega workers did not complete the entire plan")

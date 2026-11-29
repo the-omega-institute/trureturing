@@ -48,11 +48,18 @@ jobs:
           pattern: ${{ inputs.plan }}-receipts-${{ steps.inputs.outputs.suffix }}
           path: ${{ runner.temp }}/omega-inputs
           merge-multiple: true
+      - name: Download the actual charges from all successful earlier waves
+        if: inputs.wave > 0
+        uses: actions/download-artifact@v8
+        with:
+          pattern: ${{ inputs.plan }}-usage-${{ inputs.wave == 1 && '0' || '[01]' }}-*
+          path: ${{ runner.temp }}/omega-usage
+          merge-multiple: true
       - id: assignment
         name: Verify prerequisite receipts and claim the pinned assignment
         run: |
           python3 -B .github/scripts/omega-ci-workers.py prepare "$RUNNER_TEMP/omega-plan/plan.json" \
-            "$BATCH" "$RUNNER_TEMP/omega-inputs" "$RUNNER_TEMP/omega-assignment"
+            "$BATCH" "$RUNNER_TEMP/omega-inputs" "$RUNNER_TEMP/omega-assignment" --usage "$RUNNER_TEMP/omega-usage"
           echo "OMEGA_UNIT_PLAN=$RUNNER_TEMP/omega-plan/plan.json" >> "$GITHUB_ENV"
           echo "OMEGA_UNIT_ASSIGNMENT=$RUNNER_TEMP/omega-assignment/assignment.json" >> "$GITHUB_ENV"
           echo "OMEGA_UNIT_RECEIPTS=$RUNNER_TEMP/omega-assignment/receipts.json" >> "$GITHUB_ENV"
@@ -115,10 +122,10 @@ jobs:
           python3 -B .github/scripts/omega-audit-results.py restore
       - name: Initialize the assigned share of the Omega compute allowance
         env:
-          MINUTES: ${{ steps.assignment.outputs.minutes }}
+          ALLOWANCE: ${{ steps.assignment.outputs.seconds }}
         run: |
           budget="$RUNNER_TEMP/unit-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py init "$budget" "$MINUTES"
+          python3 tools/scripts/workflow/ci_compute.py resume-current "$budget" "$ALLOWANCE"
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - name: Install the digest-pinned OmegaMath product for this assignment
         if: steps.assignment.outputs.install-release == 'true'
@@ -132,6 +139,21 @@ jobs:
           operation: omega-unit-worker
       - name: Bind the result to the current run and assignment
         run: python3 -B .github/scripts/omega-ci-workers.py seal "$OMEGA_UNIT_PLAN" "$BATCH" "$OMEGA_UNIT_RESULT"
+      - name: Record the compute balance for the next wave
+        run: |
+          usage="$RUNNER_TEMP/omega-usage-out/$BATCH"
+          mkdir -p "$usage"
+          python3 -B .github/scripts/omega-ci-workers.py charge "$OMEGA_UNIT_PLAN" "$BATCH" "$usage/usage.json" \
+            --budget "$STRATALINT_CI_COMPUTE_BUDGET" --allocation "$RUNNER_TEMP/omega-assignment/allowance"
+          cp "$usage/usage.json" "$RUNNER_TEMP/omega-parts/$BATCH/"
+      - name: Share the charge with subsequent waves
+        if: inputs.wave < 2
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.plan }}-usage-${{ matrix.batch }}
+          path: ${{ runner.temp }}/omega-usage-out
+          if-no-files-found: error
+          overwrite: true
       - name: Stage the prerequisite receipts for dependent batches
         if: steps.inputs.outputs.receipts-needed == 'true'
         run: |

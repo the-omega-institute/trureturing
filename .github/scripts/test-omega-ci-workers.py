@@ -39,6 +39,58 @@ class WorkerTests(unittest.TestCase):
         workers.publish_plan(self.plan)
         return workers.compiler.read(self.dir / "workers.json")
 
+    def write_charge(self, batch, limit, left):
+        root = self.dir / "usage" / batch
+        root.mkdir(parents=True, exist_ok=True)
+        budget = self.dir / "timer"
+        budget.write_text(str(left))
+        allocation = self.dir / "allocation"
+        allocation.write_text(str(limit))
+        workers.save_usage(self.plan, batch, budget, allocation, root / "usage.json")
+        return root / "usage.json"
+
+    def test_ready_wave_borrows_future_time_and_returns_unspent_time(self):
+        self.write_plan([unit(0, [])])
+        # Stage estimates from the failed Linux run, plus two downstream waves.
+        baseline = (233, 221, 127, 96, 92, 85)
+        layout = {f"0-{i}": {"wave": 0, "seconds": n} for i, n in enumerate(baseline)}
+        layout.update({"1-0": {"wave": 1, "seconds": 2825}, "2-0": {"wave": 2, "seconds": 3505}})
+        workers.dump(self.dir / "workers.json", layout)
+        limits = workers.wave_allowances(layout, 0, 7184)
+        self.assertEqual(sum(limits.values()), 7184)
+        self.assertGreater(limits['0-4'], 92)
+        spent = 0
+        for batch, limit in limits.items():
+            used = layout[batch]["seconds"] + 20
+            self.write_charge(batch, limit, limit - used + 0.5)
+            spent += used
+        balance = workers.available(self.plan, self.dir / "usage", 1)
+        self.assertEqual(balance, 7184 - spent)
+        self.write_charge("1-0", balance, 0.5)
+        exhausted = workers.available(self.plan, self.dir / "usage", 2)
+        self.assertEqual(exhausted, 0)
+        with self.assertRaisesRegex(ValueError, "exhausted"):
+            workers.wave_allowances(layout, 2, exhausted)
+        with self.assertRaisesRegex(ValueError, "remaining"):
+            self.write_charge("1-0", balance, balance + 1)
+
+    def test_unverified_prior_charge_cannot_grant_time(self):
+        self.write_plan([unit(0, [])])
+        layout = {"0-0": {"wave": 0, "seconds": 50}, "1-0": {"wave": 1, "seconds": 50}}
+        workers.dump(self.dir / "workers.json", layout)
+        with self.assertRaisesRegex(ValueError, "missing"):
+            workers.available(self.plan, self.dir / "usage", 1)
+        charge = self.write_charge("0-0", 100, 61.8)
+        record = workers.compiler.read(charge)
+        for fields in ({"remaining": 101}, {"limit": 101}, {"attempt": 3}, {"run": 87}):
+            with self.subTest(fields=fields):
+                workers.dump(charge, {**record, **fields})
+                with self.assertRaisesRegex(ValueError, "invalid Omega compute charge"):
+                    workers.available(self.plan, self.dir / "usage", 1)
+        workers.dump(charge, record)
+        with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
+            self.assertEqual(workers.available(self.plan, self.dir / "usage", 1), 61)
+
     def test_empty_and_small_plans_use_one_runner(self):
         for units in ([], [unit(1, []), unit(2, [1])]):
             with self.subTest(units=units):
@@ -101,7 +153,9 @@ class WorkerTests(unittest.TestCase):
         workers.dump(first / "result.json", rows)
         workers.seal(self.plan, "0-0", first / "result.json")
         dest = self.dir / "assignment"
-        workers.prepare(self.plan, "1-0", self.parts, dest)
+        self.write_charge("0-0", 7200, 6800.7)
+        workers.prepare(self.plan, "1-0", self.parts, dest, usage=self.dir / "usage")
+        self.assertEqual((dest / "allowance").read_text(), "6800")
         self.assertEqual(workers.compiler.read(dest / "assignment.json"), [key(2), key(3)])
         self.assertEqual(workers.compiler.read(dest / "receipts.json"), {key(0): rows[key(0)]})
         with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
