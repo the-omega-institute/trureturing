@@ -53,6 +53,7 @@ private theorem run_add (w : ℕ) (p : Program) (a b : ℕ) (s : State) :
   | zero => simp [run]
   | succ a ih => simp only [Nat.succ_add, run, ih, Option.bind_assoc]
 
+set_option maxHeartbeats 1000000 in
 private theorem round (front tail : Program) (hp : front.length = 7) (w n e y x : ℕ) (s : State) (b : Bool)
     (hn : 2 ≤ n) (hwidth : n * n ≤ 2 ^ w) (haddr : 8 ≤ 2 ^ w)
     (he : e < 2 ^ w) (hy : y < n) (hx : x < n)
@@ -94,7 +95,8 @@ private theorem round (front tail : Program) (hp : front.length = 7) (w n e y x 
       Nat.mod_eq_of_lt hxfit, Nat.mod_eq_of_lt hxy, Nat.mod_eq_of_lt hxx,
       Nat.mod_eq_of_lt hxyq, Nat.mod_eq_of_lt hxxq, Nat.mod_eq_of_lt hxydiv,
       Nat.mod_eq_of_lt hxxdiv, Nat.mod_eq_of_lt hexp, Nat.mod_eq_of_lt hxyr,
-      Nat.mod_eq_of_lt hxxr, Nat.and_one_is_mod, hrem]
+      Nat.mod_eq_of_lt hxxr, Nat.and_one_is_mod, hrem] <;>
+    intro i h2 h3 h4 h5 h7 <;> simp [h2, h3, h4, h5, h7]
 
 private theorem loop (e : ℕ) :
     ∀ (front tail : Program), front.length = 7 → ∀ (w n y x : ℕ) (s : State),
