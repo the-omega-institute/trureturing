@@ -6,11 +6,8 @@
    utility: none
    digest: Supporting functionals and conservation control scalar-track matching. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 

@@ -5,11 +5,8 @@
    anchors: []
    utility: none
    digest: A quartic majorant deficit controls the weighted mass outside a centered band. -/
-import OmegaBuild.Commands
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic
-
-compile_only_with_mathlib
 
 namespace KLLChordalGap
 
