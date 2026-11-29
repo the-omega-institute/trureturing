@@ -22,4 +22,13 @@ The [original Lean proof](https://github.com/openai/ten-proofs/blob/94bc0feb6a9f
 also proves the eventual upper coefficient $1+\varepsilon$ in
 `triangleRamseyNumber_log_sharp_coefficients`. The
 [matching LeanPool source](https://github.com/LeanPool/lean-pool/blob/2c977d55c4bff8cde334058fee22200999d67a8b/LeanPool/MulticolorTriangleRamsey.lean)
-retains this statement and its proof.
+retains this statement and its proof. The four local supplier modules retain
+this proof and its preceding declarations. Remove the port when the pinned Lean
+dependency closure supplies the equivalent Ramsey theorem and the APIs used by
+the Decay-Ramsey consumer, and import those declarations directly.
+
+## Verified locator
+
+- Chapter 9, Theorem 1.1, https://cdn.openai.com/pdf/ten-proofs-oai.pdf#page=234
+- Original Lean declaration at [94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MulticolorTriangleRamsey.lean).
+- Matching LeanPool source at [2c977d55c4bff8cde334058fee22200999d67a8b](https://github.com/LeanPool/lean-pool/blob/2c977d55c4bff8cde334058fee22200999d67a8b/LeanPool/MulticolorTriangleRamsey.lean#L2863-L2948).
