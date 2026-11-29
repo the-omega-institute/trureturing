@@ -30,11 +30,16 @@ separates all source vectors, including when the product is degenerate.
 
 ## Gap
 
-The claim quantifies over all ternary products and includes finite and infinite
-fields satisfying both hypotheses. The preregistered literature screen records
-related Veronese section and generic rank results. Publication priority remains
-unverified. Characteristic two and dimensions four and higher are separate
-scopes. [Preregistration and source search](https://github.com/the-omega-institute/trureturing/issues/35603)
+Dylan Z. Liu's Theorem 1.2 and §5.2 already give $\operatorname{edim}(A)<6$
+for every ternary commutative algebra over a field of characteristic different
+from two other than $\mathbb F_3$. This is exactly the field range $2\ne0$
+and $4\le |K|$, including finite and infinite fields. Liu uses a pencil in
+the multiplication kernel to find a quadratic form with a nonsingular
+rational zero. His proof of Proposition 3.3 uses a polynomial identity to
+show that the rational zeros determine the form up to scalar. The Lean
+derivation below uses the same quadratic-form strategy with a polar
+determinant and a hyperbolic pair.
+[Liu, Theorems 1.2 and 2.4, Proposition 3.3 and §5.2](https://doi.org/10.5281/zenodo.23608107)
 
 ## Route
 
@@ -72,19 +77,18 @@ back to a source output vector and proves the source bilinear rank is at most
 $m$. The Winograd and de Groote bound makes the bilinear rank at least
 $2n-1$, with equality only when $n\le q/2+1$. At $(q,n)=(3,3)$ the equality
 condition fails, so the rank is at least six. The general evolution-envelope
-construction gives the matching upper bound. This is a literature consequence.
+construction gives the matching upper bound. Liu's Theorem 1.3(b) also
+gives attainment for this example.
 [Ballet, Pieltant, Rambaud and Sijsling, Section 1.2](https://arxiv.org/pdf/1601.00126v2#page=2) ·
-[CFV Theorem 3.5](https://arxiv.org/html/2609.32784v1#S3.Thmtheorem5)
+[CFV Theorem 3.5](https://arxiv.org/html/2609.32784v1#S3.Thmtheorem5) ·
+[Liu, Theorem 1.3(b)](https://doi.org/10.5281/zenodo.23608107)
 
 ## Triage
 
-Theorem-level nonattainment of six in dimension three under the stated field
-hypotheses.
+Formalized nonattainment of six in dimension three under the stated field
+hypotheses, with a target of dimension exactly five.
 
 ## ASSUMED-UNVERIFIED
 
-Publication priority for the universal five-dimensional bound over fields with
-$2\ne 0$ and $4\le |K|$ remains unverified. The bounded literature search found
-related Veronese-section and generic rank results and found no exact universal
-bound in this field and product range.
-[Preregistration and source search](https://github.com/the-omega-institute/trureturing/issues/35603)
+Publication priority for the polar-determinant and hyperbolic-pair derivation
+remains unverified.

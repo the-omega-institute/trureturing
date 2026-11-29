@@ -18,6 +18,8 @@ import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SevenPureEndpointSupply
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9PurePairInvariance
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9SevenPureSaturationConsumer
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9Gray54ExtensionBound
+import D5.S3.Combinatorics.Graph.HypercubeCritical.SixtyPointSupport.Q9SixtyExclusionProbe
 
 /-! Mixed and pure fibre deficits in the 258-point triangle-complement geometry. -/
 
@@ -31,7 +33,8 @@ open Q9PureFibreEdgeCapacity
 open scoped symmDiff
 open D5.S3.Combinatorics.Graph.Hypercube (hypercube)
 open BalancedCriticalSpectrum (Q directionEndpoints directionEdges direction_edge_count)
-open BalancedCubeComponentBoundary (directions mem_directions flip_injective regular_directions)
+open BalancedCubeComponentBoundary
+  (directions mem_directions flip_injective directions_card regular_directions)
 open Q9IsotropicHuang (parity)
 open Q9InactiveContactFibre (freeEdges restrictToFibre sameFibre)
 open Q9MinimumDistanceOperator (minimumDisplacements)
@@ -47,6 +50,7 @@ open private minimumDisplacements_swap_two from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9TightDistanceTwoCenter
 open private endpoint_card_twice from
   D5.S3.Combinatorics.Graph.HypercubeCritical.BalancedCriticalSpectrum
+open SupportedEigenSaturation (selected_neighbor_card)
 open private regular_parity_card from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9BoundaryGram
 open private paritySide from D5.S3.Combinatorics.Graph.HypercubeCritical.BalancedCubeLowerBound
@@ -102,9 +106,12 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
         (∀ p ∈ P, ¬ ∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P)) ∧
       P.card ≠ 6 ∧
       (P.card = 7 → M.card = 9 ∧ largeExposure.card ≤ 1 ∧
-        ∀ (p : Q 4) (i : Fin 4),
+        (∀ (p : Q 4) (i : Fin 4),
           p ∈ P → BalancedCriticalSpectrum.flip p i ∈ P →
-          (bank C p).Nonempty → (bank D (BalancedCriticalSpectrum.flip p i)).Nonempty → False) := by
+          (bank C p).Nonempty → (bank D (BalancedCriticalSpectrum.flip p i)).Nonempty → False) ∧
+        ((∀ q ∈ P, bank D q = ∅) → D.card = 66 ∧
+          ∃ p ∈ P, (∀ i : Fin 4, BalancedCriticalSpectrum.flip p i ∈ P) ∧
+            Q9MonochromaticProfiles.HasProfile P (fun q => (bank D q).card) p)) := by
   intro bank M P largeExposure A occ edges deficit loss
   let project (x : Q 9) : Q 4 := fun i => x (g i)
   let lift (p : Q 4) (l : Fin 9) : Bool :=
@@ -893,12 +900,55 @@ theorem triangle_complement_mixed_fibre_deficits {C D : Finset (Q 9)} (b : Bool)
         hdis hpure htotal hmoccOne hoccupancy hbudget hline hboundary hstrong
     refine ⟨hsix, ?_, fun hp => by
       have hm9 := hseven hp
-      obtain ⟨hlarge, hedge⟩ := Q9SevenPureSaturationConsumer.seven_pure_restrictions
-        b e g hcover hj hk hmissing lift hproj hsep hinside hc hd
+      have hDpar := regular_parity_card D b (by decide) hrD
+      rw [hparCard] at hDpar
+      have hDsize := direction_edge_count (d := 3) D hrD hd (0 : Fin 9)
+      have hDmultiple : 6 ∣ D.card := ⟨directionEdges D 0, hDsize.symm⟩
+      have hnoD := PureTransverseRow.card_directions_ne_one hrD hd
+        (fun x hx => regular_directions D hrD hx)
+      obtain ⟨hlarge, hedge, hmonoBound⟩ := Q9SevenPureSaturationConsumer.seven_pure_restrictions
+        b e g hcover hj hk hjk hmissing lift hproj hsep hinside hc hd
         (fun x hx => regular_directions C hrC hx) (fun x hx => regular_directions D hrD hx)
-        hsize hdis hp hm9 htotal hmoccOne hoccupancy hbudget hline hboundary hlargeSubset
+        hsize hDpar hDmultiple hnoD hdis hp hm9 htotal hmoccOne hoccupancy hbudget hline hboundary hlargeSubset
         hstrong (fun p h => (hlargeBounds p h).1) hslots hCD hnCD hnDC hbankUnion hsumOcc hdir
-      exact ⟨hm9, hlarge, hedge⟩⟩
+      refine ⟨hm9, hlarge, hedge, fun hmono => ?_⟩
+      obtain ⟨hupper, hinterior⟩ := hmonoBound hmono
+      have hDnonempty : D.Nonempty := by
+        obtain ⟨p, hpM⟩ := card_pos.mp (show 0 < M.card by omega)
+        obtain ⟨x, hx⟩ := (mem_filter.mp hpM).2.2
+        exact ⟨x, (mem_filter.mp (mem_filter.mp hx).1).1⟩
+      have h54 : 54 ≤ D.card := by
+        by_contra! hsmall
+        exact BalancedCubeFiftyFourLowerBound.result ⟨D, hDnonempty, hrD, hd, hsmall⟩
+      have hnot54 : D.card ≠ 54 := by
+        intro hD54
+        have hU : U.card = 258 := by
+          rw [show U = C ∪ D from rfl, card_union_of_disjoint hCD, hsize]
+        have hclosed (x : Q 9) (hx : x ∈ D) (y : Q 9) (hy : y ∈ U)
+            (hxy : (hypercube 9).Adj x y) : y ∈ D := by
+          apply (mem_union.mp hy).resolve_left
+          intro hyC
+          change hammingDist x y = 1 at hxy
+          have hsep' := hsep y hyC x hx
+          rw [hammingDist_comm, hxy] at hsep'
+          omega
+        have hsubcubic (x : (U : Set (Q 9))) :
+            ((hypercube 9).induce (U : Set (Q 9))).degree x ≤ 3 := by
+          have h := hdir x.val x.property
+          rw [directions_card] at h
+          have he : U.filter (fun y => (hypercube 9).Adj x.val y) =
+              (hypercube 9).neighborFinset x.val ∩ U := by
+            ext y
+            simp [SimpleGraph.mem_neighborFinset, and_comm]
+          rw [he, selected_neighbor_card x.property] at h
+          exact (show ((hypercube 9).induce (U : Set (Q 9))).degree x = 3 from h).le
+        have h := Q9Gray54ExtensionBound.card_le_of_balanced_cubic_fifty_four
+          U D hD54 hrD hd subset_union_right hclosed hsubcubic
+        omega
+      have hnot60 : D.card ≠ 60 :=
+        fun h60 => Q9SixtyExclusionProbe.result ⟨D, h60, hrD, hd⟩
+      have h66 : D.card = 66 := by omega
+      exact ⟨h66, hinterior h66⟩⟩
     intro hpure
     obtain ⟨hm10, hweighted, _, hno⟩ := hsix hpure
     have hdefSum : (∑ p ∈ M, (6 - occ p)) = deficit := by

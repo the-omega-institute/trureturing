@@ -174,7 +174,7 @@ The centre and its four neighbours leave one other pure fibre. The total pure ho
 
 The incidence inequality and exposed edge caps bound the integer search. Five unordered hole profiles satisfy the two aggregate tests. For each profile the pointwise transverse-degree bound forces a centre edge count above the available upper bound.
 
-**Theorem 1.13 (Seven pure fibres have no opposite-colour pure edge).**
+**Theorem 1.13 (Seven pure fibres restrict the component colours and orders).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits`
 
@@ -215,6 +215,16 @@ Add the chosen occupancy to the total occupancy of each fibre. The nine mixed fi
 A pure interior with sixteen chosen points would have total occupancy at most sixteen. The six other pure fibres would then contribute at least one hundred sixty-six to the joint count, and their total occupancy is at most one hundred two. They would therefore have at most thirty-eight opposite points among them. Injections along the four transverse coordinates put a bound of thirty-eight on transverse incidences, below the required forty-seven. Thus the interior contributes at most thirty-one to the joint count.
 
 For an opposite-colour pure edge, the transported double-flip closures pack into sixteen chosen slots. Its two endpoints therefore contribute at most fifty to the joint count. The other five pure fibres contribute at most one hundred forty-seven, giving at most one hundred ninety-seven in all. This rules out every opposite-colour pure edge in the seven-pure branch.
+
+Suppose the seven pure fibres all have the same colour in the chosen parity. A mixed fibre with at least four points of the other colour puts those points in a distance-four shell about a point of the first colour. At most two shell points have their double-flip partners in the shell. The orbit closure therefore takes at least six slots and leaves at most ten for the adjacent pure bank.
+
+For mixed banks of the other colour, count the patterns with at least four points and count those with five a second time. The corresponding pure neighbours lose two units of joint occupancy at each threshold. The neighbourhood of any four transverse patterns has at least eleven points, and that of any six has at least thirteen. These bounds cap the chosen occupancy of the other colour at thirty-five. Its order is a multiple of six, so it has at most sixty-six vertices.
+
+If every pure fibre meets a mixed one, an order of at least sixty-six forces an extremal neighbourhood of three or four patterns. Its complement contains a full closed star of pure patterns, which contradicts that exposure assumption. The resulting order cap is sixty in the fully exposed case. The support lower bound and the existing fifty-four- and sixty-point exclusions thus leave only order sixty-six with a pure interior.
+
+At a pure pattern the absent chosen colour can enter an opposite-parity vertex only along transverse axes. One such neighbour is incompatible with the parity equation for a balanced cubic support. When there are two mixed neighbours, their banks coincide after the coordinate flips that transport them into the pure fibre.
+
+Translate the pure interior to zero and permute the four transverse coordinates. The two extra pure patterns have seven orbit representatives outside the closed star of zero. Combining the coupled bank counts with the two exposure thresholds and thirty-three chosen points leaves four shapes and ten labelled count profiles. These profiles describe the surviving cardinality constraints before the free-coordinate cubic equations are imposed.
 
 **Theorem 1.14 (A balanced subcubic five-axis fibre has at most seventeen vertices).**
 
