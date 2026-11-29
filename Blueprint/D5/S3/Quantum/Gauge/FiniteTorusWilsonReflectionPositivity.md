@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Diagonal reality, reflection positivity, and Cauchy–Schwarz for the finite Wilson pairing.
+Conjugate symmetry, reflection positivity, and Cauchy–Schwarz for the finite Wilson pairing.
 
 For a real kernel K on two copies of a finite set X, the reflection pairing of f and g is Σₓ Σᵧ K(x,y) overline(f(y)) g(x). Reflection exchanges the copies and conjugates the value of the first observable.
 
@@ -36,7 +36,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.expon
 
 At fixed β, the diagonal pairing is real and nonnegative for all finite half spaces, finite feature families with nonnegative coefficients, real weights and half actions, and complex observables, exactly when β ≥ 0. On two points take f(false) = −1 and f(true) = 1. Use f as the single feature with coefficient one, unit weights and zero half action. The pairing is the real number 4 sinh β, which is strictly negative for every β < 0.
 
-The Wilson lattice has two open time halves of length T. Each time slice is the three-dimensional torus of side L, with T and L positive. Local transformations send an oriented link U from v to w to g(v) U g(w)⁻¹. Each plaquette contributes the real trace of the represented holonomy. The full pairing divides the weighted counting sum by the strictly positive full Wilson partition function Z. After fixing the crossing links, the half-configuration sum is multiplied by |G|^(L³)/Z.
+The Wilson lattice has two open time halves of length T. Positive T supplies a time-zero site on each half for the endpoints of every crossing link. Each time slice is the three-dimensional torus (ZMod L)³. Positive L makes ZMod L finite with L elements, while ZMod 0 is the integers. A finite gauge group G then makes the full and half configuration spaces finite. The group operations supply the identity link field and the products and inverses in gauge transformations and holonomies. A local gauge sends an oriented link U from v to w to g(v) U g(w)⁻¹. Each plaquette contributes the real trace of the represented holonomy. The full pairing divides the weighted counting sum by the strictly positive full Wilson partition function Z. Each weight is positive for every real β, and the identity link field gives a summand. After fixing the crossing links, the half-configuration sum is multiplied by |G|^(L³)/Z.
 
 Local transformations conjugate each plaquette holonomy at its starting site. Cyclicity preserves the trace, and summing the individual real traces preserves the Wilson action on spatial, internal time-space and crossing plaquettes. Orient each crossing link from the negative to the positive half. The gauge that is one on the negative half and U₀(x) above x on the positive half sends U₀(x) to one and applies a bijection to the half configurations.
 
@@ -50,25 +50,25 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.tempo
 
 *Commentary.*
 
-Fix a crossing field c. For any summand into an additive commutative monoid, assume it is invariant on that fiber under the temporal gauge determined by c. The sum over the two half fields at c equals their sum with unit crossing links by the half-field bijection. When this premise holds on each fiber, the full sum is |G|^(L³) copies of the unit-cut sum. Invariance under all site gauges implies the premise on every fiber. An indicator in ℕ that a single crossing link is one gives a strict counterexample to the unrestricted counting formula for any nontrivial finite G. Every fixed-cut term is one, while a crossing field with a nonidentity value at the selected link contributes zero for every half configuration.
+Fix a crossing field c. For any summand into an additive commutative monoid, assume it is invariant on that fiber under the temporal gauge determined by c. The monoid supplies finite sums invariant under reindexing. The sum over the two half fields at c equals their sum with unit crossing links by the half-field bijection. When this premise holds on each fiber, the full sum is |G|^(L³) copies of the unit-cut sum. Invariance under all site gauges implies the premise on every fiber. An indicator in ℕ that a single crossing link is one gives a strict counterexample to the unrestricted counting formula for any nontrivial finite G. Every fixed-cut term is one, while a crossing field with a nonidentity value at the selected link contributes zero for every half configuration.
 
 The Wilson weight is gauge-invariant. The fiber identity gives Z = C Z₁, where C = |G|^(L³) and Z₁ is the counting sum of that weight with all crossing links set to one. The normalized fixed-cut kernel is the unit-cut weight divided by Z₁, so its scale is C/Z.
 
 Let Aₐ be the permutation of half configurations induced by extending a cut field a constantly in time. Average a half observable f by summing f(Aₐ⁻¹ x) over all cut fields and dividing by C = |G|^(L³). Gauging the positive and negative halves by a and b sends the crossing field b⁻¹a to one. In the fixed-cut pairing of the two averaged observables, reindex the half fields by Aₐ and Aᵦ. For each b, the map a ↦ b⁻¹a is a bijection on cut fields. Thus the two sums with total prefactor 1/C² give the full counting numerator divided by C. Dividing by Z₁ gives the original normalized pairing for arbitrary observables and every real β. A gauge-invariant half observable equals its cut average.
 
-When crossing links are one, the crossing plaquette holonomy is U₊ U₋⁻¹ for the paired spatial links at the cut. Its real trace is the sum over row and column indices of Re(rep(U₊)ₐᵦ overline(rep(U₋)ₐᵦ)).
+When crossing links are one, the crossing plaquette holonomy is U₊ U₋⁻¹ for the paired spatial links at the cut. The representation homomorphism preserves the product and inverse, and unitarity identifies the represented inverse with the adjoint. Thus the real trace is the sum over row and column indices of Re(rep(U₊)ₐᵦ overline(rep(U₋)ₐᵦ)). The real and imaginary parts of these finitely many entries give the real Gram features at the cut.
 
-**Theorem 1.4 (Reality of the Wilson diagonal).**
+**Theorem 1.4 (Conjugate symmetry of the Wilson pairing).**
 
-Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_diagonal_im_eq_zero`
+Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_conj_symm`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_diagonal_im_eq_zero` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_conj_symm` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-For every real β and every positive-half observable F, the imaginary part of the normalized reflection pairing of F with itself is zero. The real fixed-cut kernel is symmetric in its two half configurations at every β. Exchanging them in the conjugated pairing fixes the diagonal of the cut average.
+For every real β and arbitrary positive-half observables F and H, conjugating the normalized reflection pairing of H with F gives the pairing of F with H. The real fixed-cut kernel is symmetric in its two half configurations. Exchange them in the pairing of the two cut averages. Taking H = F gives zero imaginary part on the diagonal for every β.
 
 **Theorem 1.5 (Reflection positivity of the four-dimensional Wilson action).**
 
@@ -82,7 +82,7 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.latti
 
 *Commentary.*
 
-For a finite gauge group, a unitary representation on a finite complex coordinate space, β ≥ 0 makes the real part of the Wilson diagonal nonnegative. Use the fixed-cut kernel on the cut average of F, with crossing plaquette contributions as its features and constant real product weights √(C/Z). Combining this inequality with diagonal reality gives the original conjunction. In particular it holds for gauge-invariant observables.
+For β ≥ 0 or representation dimension N = 0, the Wilson diagonal of every positive-half observable F is real and nonnegative. Use the fixed-cut kernel on the cut average of F, with unit coefficients for the crossing features and constant real product weights √(C/Z). When N = 0 the feature index is empty, so the sign condition on the effective coefficients holds for every β. Conjugate symmetry supplies diagonal reality.
 
 **Theorem 1.6 (Cauchy–Schwarz for the normalized pairing).**
 
@@ -94,18 +94,20 @@ Lean statement: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.latti
 
 *Commentary.*
 
-For β ≥ 0 and any positive-half observables F and H, the squared norm of their reflection pairing is bounded by the product of the real diagonal pairings of F and H. The fixed-cut kernel is real and symmetric. Its nonnegative diagonal yields Cauchy–Schwarz for the cut averages and hence for the original observables, including gauge-invariant ones.
+For β ≥ 0 or N = 0, and any positive-half observables F and H, the squared norm of their reflection pairing is bounded by the product of the real diagonal pairings of F and H. The fixed-cut kernel is real and symmetric. Its nonnegative diagonal yields Cauchy–Schwarz for the cut averages and hence for the original observables, including gauge-invariant ones.
 
-For a physical sharpness example, take T = L = 1 and G = {−1, 1} in its one-dimensional unitary sign representation. Each half has three spatial loops and zero internal time links. All six spatial plaquettes have identity holonomy since the three loops commute. There is one crossing link, whose sign cancels in each of the three crossing plaquettes. For spatial link signs xⱼ and yⱼ on the two halves, their contributions are xⱼyⱼ. The unnormalized weight is exp(6β) ∏ⱼ exp(βxⱼyⱼ), with β multiplying the sum of the real traces in the exponent. For each direction the four pairs contribute 2(exp β + exp(−β)). The full partition function is 2 exp(6β)[2(exp β + exp(−β))]³, where the leading two counts the crossing link values.
+At N = 0 every plaquette trace is an empty sum, so the Wilson weight is one for all configurations at every β. The normalized pairing is the conjugate of the uniform mean of F times the uniform mean of H, and Cauchy–Schwarz holds with equality. A trivial representation in positive dimension also gives constant plaquette traces and the same normalized pairing.
 
-Let F read the sign of one positive-half loop. This observable is gauge-invariant, since the gauge acts by conjugation on the loop. With reflection exchanging the halves and complex conjugation fixing the signs, its diagonal inserts xⱼyⱼ into the corresponding directional sum, giving 2(exp β − exp(−β)). Normalization cancels the other factors and gives tanh β. The unit diagonal equals one and the mixed pairing vanishes by simultaneously reversing the two selected signs. For β < 0, the sign diagonal is negative and the pair F, 1 also violates the Cauchy–Schwarz inequality. This physical specialization and its sharpness calculation are checked by direct counting. The Lean coupling biconditional above concerns the abstract finite feature kernels.
+For uniform sharpness in positive dimension, take T = L = 1 and G = {−1, 1} in its one-dimensional unitary sign representation. Each half has three spatial loops and zero internal time links. All six spatial plaquettes have identity holonomy since the three loops commute. There is one crossing link, whose sign cancels in each of the three crossing plaquettes. For spatial link signs xⱼ and yⱼ on the two halves, their contributions are xⱼyⱼ. The unnormalized weight is exp(6β) ∏ⱼ exp(βxⱼyⱼ), with β multiplying the sum of the real traces in the exponent. For each direction the four pairs contribute 2(exp β + exp(−β)). The full partition function is 2 exp(6β)[2(exp β + exp(−β))]³, where the leading two counts the crossing link values.
+
+Let F read the sign of one positive-half loop. This observable is gauge-invariant, since the gauge acts by conjugation on the loop. With reflection exchanging the halves and complex conjugation fixing the signs, its diagonal inserts xⱼyⱼ into the corresponding directional sum, giving 2(exp β − exp(−β)). Normalization cancels the other factors and gives tanh β. The unit diagonal equals one and the mixed pairing vanishes by simultaneously reversing the two selected signs. For β < 0, the sign diagonal is negative and the pair F, 1 also violates the Cauchy–Schwarz inequality. Thus a uniform extension to negative β across positive-dimensional models fails. This Wilson example uses direct counting. The Lean coupling biconditional above concerns the abstract finite feature kernels.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.exponential_boltzmann_reflection_positivity`
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.exponential_boltzmann_rp_iff`
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_cauchy_schwarz`
-- Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_diagonal_im_eq_zero`
+- Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_conj_symm`
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.lattice_ym_4d_reflection_positivity`
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.temporal_gauge_fixing`
 - Dependency: [D5/S3/Weil/Probability/FiniteGaussianSchoenberg](../../Weil/Probability/FiniteGaussianSchoenberg.md)

@@ -8,7 +8,7 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
     private static LibraryNoteRef Reflection => LibraryNoteRef.Create("D5/L/LieTheory/jaffejanssens2017reflection");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Diagonal reality, reflection positivity, and Cauchy–Schwarz for the finite Wilson pairing.",
+        "Conjugate symmetry, reflection positivity, and Cauchy–Schwarz for the finite Wilson pairing.",
         H("Wilson reflection positivity on a finite spatial torus"),
         Blocks(
             Paragraph(Text(
@@ -49,11 +49,16 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
                 + "one, unit weights and zero half action. The pairing is the real number 4 sinh β, "
                 + "which is strictly negative for every β < 0."),
             Paragraph(Text(
-                "The Wilson lattice has two open time halves of length T. Each time slice is the "
-                + "three-dimensional torus of side L, with T and L positive. Local transformations "
-                + "send an oriented link U from v to w to g(v) U g(w)⁻¹. Each plaquette contributes "
-                + "the real trace of the represented holonomy. The full pairing divides the weighted "
-                + "counting sum by the strictly positive full Wilson partition function Z. "
+                "The Wilson lattice has two open time halves of length T. Positive T supplies a "
+                + "time-zero site on each half for the endpoints of every crossing link. Each time "
+                + "slice is the three-dimensional torus (ZMod L)³. Positive L makes ZMod L finite "
+                + "with L elements, while ZMod 0 is the integers. A finite gauge group G then makes "
+                + "the full and half configuration spaces finite. The group operations supply the "
+                + "identity link field and the products and inverses in gauge transformations and holonomies. "
+                + "A local gauge sends an oriented link U from v to w to g(v) U g(w)⁻¹. Each plaquette "
+                + "contributes the real trace of the represented holonomy. The full pairing divides the "
+                + "weighted counting sum by the strictly positive full Wilson partition function Z. "
+                + "Each weight is positive for every real β, and the identity link field gives a summand. "
                 + "After fixing the crossing links, the half-configuration sum is multiplied by |G|^(L³)/Z.")),
             Paragraph(Text(
                 "Local transformations conjugate each plaquette holonomy at its starting site. "
@@ -65,6 +70,7 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
             Node("temporal-gauge-fixing", "temporal_gauge_fixing", "Counting in temporal gauge",
                 "Fix a crossing field c. For any summand into an additive commutative monoid, "
                 + "assume it is invariant on that fiber under the temporal gauge determined by c. "
+                + "The monoid supplies finite sums invariant under reindexing. "
                 + "The sum over the two half fields at c equals their sum with unit crossing links "
                 + "by the half-field bijection. When this premise holds on each fiber, the full "
                 + "sum is |G|^(L³) copies of the unit-cut sum. Invariance under all site gauges "
@@ -90,31 +96,41 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
                 + "real β. A gauge-invariant half observable equals its cut average.")),
             Paragraph(Text(
                 "When crossing links are one, the crossing plaquette holonomy is U₊ U₋⁻¹ for the "
-                + "paired spatial links at the cut. Its real trace is the sum over row and column "
-                + "indices of Re(rep(U₊)ₐᵦ overline(rep(U₋)ₐᵦ)).")),
-            Node("wilson-diagonal-reality", "lattice_ym_4d_diagonal_im_eq_zero",
-                "Reality of the Wilson diagonal",
-                "For every real β and every positive-half observable F, the imaginary part "
-                + "of the normalized reflection pairing of F with itself is zero. The real "
-                + "fixed-cut kernel is symmetric in its two half configurations at every β. "
-                + "Exchanging them in the conjugated pairing fixes the diagonal of the cut average."),
+                + "paired spatial links at the cut. The representation homomorphism preserves the "
+                + "product and inverse, and unitarity identifies the represented inverse with the "
+                + "adjoint. Thus the real trace is the sum over row and column indices of "
+                + "Re(rep(U₊)ₐᵦ overline(rep(U₋)ₐᵦ)). The real and imaginary parts of these "
+                + "finitely many entries give the real Gram features at the cut.")),
+            Node("wilson-conjugate-symmetry", "lattice_ym_4d_conj_symm",
+                "Conjugate symmetry of the Wilson pairing",
+                "For every real β and arbitrary positive-half observables F and H, conjugating "
+                + "the normalized reflection pairing of H with F gives the pairing of F with H. "
+                + "The real fixed-cut kernel is symmetric in its two half configurations. "
+                + "Exchange them in the pairing of the two cut averages. Taking H = F "
+                + "gives zero imaginary part on the diagonal for every β."),
             Node("wilson-reflection-positivity", "lattice_ym_4d_reflection_positivity",
                 "Reflection positivity of the four-dimensional Wilson action",
-                "For a finite gauge group, a unitary representation on a finite complex coordinate "
-                + "space, β ≥ 0 makes the real part of the Wilson diagonal nonnegative. Use the "
-                + "fixed-cut kernel on the cut average of F, with crossing plaquette contributions "
-                + "as its features and constant real product weights √(C/Z). Combining this inequality "
-                + "with diagonal reality gives the original conjunction. In particular it holds "
-                + "for gauge-invariant observables.", Reflection),
+                "For β ≥ 0 or representation dimension N = 0, the Wilson diagonal of every "
+                + "positive-half observable F is real and nonnegative. Use the fixed-cut kernel on "
+                + "the cut average of F, with unit coefficients for the crossing features and "
+                + "constant real product weights √(C/Z). When N = 0 the feature index is empty, "
+                + "so the sign condition on the effective coefficients holds for every β. "
+                + "Conjugate symmetry supplies diagonal reality.", Reflection),
             Node("wilson-cauchy-schwarz", "lattice_ym_4d_cauchy_schwarz",
                 "Cauchy–Schwarz for the normalized pairing",
-                "For β ≥ 0 and any positive-half observables F and H, the squared norm of "
+                "For β ≥ 0 or N = 0, and any positive-half observables F and H, the squared norm of "
                 + "their reflection pairing is bounded by the product of the real diagonal pairings "
                 + "of F and H. The fixed-cut kernel is real and symmetric. Its nonnegative "
                 + "diagonal yields Cauchy–Schwarz for the cut averages and hence for the original "
                 + "observables, including gauge-invariant ones."),
             Paragraph(Text(
-                "For a physical sharpness example, take T = L = 1 and G = {−1, 1} in its "
+                "At N = 0 every plaquette trace is an empty sum, so the Wilson weight is one for "
+                + "all configurations at every β. The normalized pairing is the conjugate of the "
+                + "uniform mean of F times the uniform mean of H, and Cauchy–Schwarz holds with "
+                + "equality. A trivial representation in positive dimension also gives constant "
+                + "plaquette traces and the same normalized pairing.")),
+            Paragraph(Text(
+                "For uniform sharpness in positive dimension, take T = L = 1 and G = {−1, 1} in its "
                 + "one-dimensional unitary sign representation. Each half has three spatial "
                 + "loops and zero internal time links. All six spatial plaquettes have identity "
                 + "holonomy since the three loops commute. There is one crossing link, whose "
@@ -132,9 +148,9 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
                 + "cancels the other factors and gives tanh β. The unit diagonal equals one and "
                 + "the mixed pairing vanishes by simultaneously reversing the two selected signs. "
                 + "For β < 0, the sign diagonal is negative and the pair F, 1 also violates the "
-                + "Cauchy–Schwarz inequality. This physical specialization and its sharpness "
-                + "calculation are checked by direct counting. The Lean coupling biconditional "
-                + "above concerns the abstract finite feature kernels.")))));
+                + "Cauchy–Schwarz inequality. Thus a uniform extension to negative β across "
+                + "positive-dimensional models fails. This Wilson example uses direct counting. "
+                + "The Lean coupling biconditional above concerns the abstract finite feature kernels.")))));
 
     private static DocumentBlock Node(string id, string name, string title, string prose,
         params LibraryNoteRef[] sources) =>

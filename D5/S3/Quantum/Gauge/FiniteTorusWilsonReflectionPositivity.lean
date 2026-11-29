@@ -519,29 +519,34 @@ private theorem wilsonPairing_eq_reflectionPairing (β : ℝ) (f g : HalfConfig 
   simp only [reflectionPairing, fixedWilsonKernel, Real.mul_self_sqrt (wilsonScale_nonneg ρ β),
     Finset.mul_sum, wilsonWeight_fixed, Complex.ofReal_mul, mul_assoc]
 
-/-- The normalized Wilson diagonal is real for every real coupling. -/
-theorem lattice_ym_4d_diagonal_im_eq_zero (β : ℝ) (f : HalfConfig T L G → ℂ) :
-    (wilsonPairing ρ β f f).im = 0 := by
-  rw [wilsonPairing_eq_reflectionPairing, ← Complex.conj_eq_iff_im]
+/-- The normalized Wilson pairing is conjugate symmetric for every real coupling. -/
+theorem lattice_ym_4d_conj_symm (β : ℝ) (f g : HalfConfig T L G → ℂ) :
+    star (wilsonPairing ρ β g f) = wilsonPairing ρ β f g := by
+  simp only [wilsonPairing_eq_reflectionPairing]
   exact reflectionPairing_conj_symm _ (fixedWilsonKernel_symm ρ β) _ _
 
-private theorem fixedWilsonKernel_diagonal_nonneg (β : ℝ) (hβ : 0 ≤ β)
-    (f : HalfConfig T L G → ℂ) : 0 ≤ (reflectionPairing (fixedWilsonKernel ρ β) f f).re :=
-  (exponential_boltzmann_reflection_positivity
+private theorem fixedWilsonKernel_diagonal_nonneg (β : ℝ) (hβ : 0 ≤ β ∨ N = 0)
+    (f : HalfConfig T L G → ℂ) : 0 ≤ (reflectionPairing (fixedWilsonKernel ρ β) f f).re := by
+  have hc (i : CrossingPlaquette L × Fin N × Fin N) : 0 ≤ β * (1 : ℝ) := by
+    rcases hβ with hβ | rfl
+    · simpa only [mul_one] using hβ
+    · exact Fin.elim0 i.2.1
+  exact (exponential_boltzmann_reflection_positivity
     (fun _ => Real.sqrt (wilsonScale (T := T) (L := L) ρ β))
-    (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β
-    (fun _ => mul_nonneg hβ zero_le_one) f).1
+    (halfWilsonAction ρ) (boundaryEntry ρ) (fun _ => 1) β hc f).1
 
-/-- Finite-volume link reflection positivity for every half observable on the spatial torus. -/
-theorem lattice_ym_4d_reflection_positivity (β : ℝ) (hβ : 0 ≤ β)
+/-- Link reflection positivity at nonnegative coupling or in dimension zero. -/
+theorem lattice_ym_4d_reflection_positivity (β : ℝ) (hβ : 0 ≤ β ∨ N = 0)
     (f : HalfConfig T L G → ℂ) :
     0 ≤ (wilsonPairing ρ β f f).re ∧ (wilsonPairing ρ β f f).im = 0 := by
-  refine ⟨?_, lattice_ym_4d_diagonal_im_eq_zero ρ β f⟩
-  rw [wilsonPairing_eq_reflectionPairing]
-  exact fixedWilsonKernel_diagonal_nonneg ρ β hβ (cutGaugeAverage f)
+  constructor
+  · rw [wilsonPairing_eq_reflectionPairing]
+    exact fixedWilsonKernel_diagonal_nonneg ρ β hβ (cutGaugeAverage f)
+  · rw [← Complex.conj_eq_iff_im]
+    exact lattice_ym_4d_conj_symm ρ β f f
 
-/-- Cauchy–Schwarz for the normalized Wilson pairing of arbitrary half observables. -/
-theorem lattice_ym_4d_cauchy_schwarz (β : ℝ) (hβ : 0 ≤ β)
+/-- Cauchy–Schwarz for the Wilson pairing at nonnegative coupling or in dimension zero. -/
+theorem lattice_ym_4d_cauchy_schwarz (β : ℝ) (hβ : 0 ≤ β ∨ N = 0)
     (f g : HalfConfig T L G → ℂ) :
     ‖wilsonPairing ρ β f g‖ ^ 2 ≤
       (wilsonPairing ρ β f f).re * (wilsonPairing ρ β g g).re := by
