@@ -36,9 +36,9 @@ $$\forall a : List\left(\mathbb{N}\right), (\forall b \in a, 0 < b) \Rightarrow 
 
 Here C(a) starts with the edgeless graph on the first block. Each later step complements the disjoint union of the current graph and the clique on the next block. All sizes in the list are positive, and the sum counts the vertices. Both even and odd lists are included. At order one the Seidel spectrum consists of zero.
 
-The matrix rows give two scalar updates per block pair. By using the partial sums on clique and independent blocks, one obtains a ratio that starts at one and would have to finish at minus one. Below one the ratio after every full pair lies strictly between minus one and zero. Above one the positive invariant bound is the spectral parameter minus one. The negative branch stays a strictly greater distance from zero than the terminal empty block permits.
+The matrix rows give two scalar updates per block pair. By using the partial sums on clique and independent blocks, one obtains a ratio that starts at one and would have to finish at minus one. For 0 ≤ μ < 1, the ratio after each full pair lies strictly between −1 and 0. Above one the positive invariant bound is the spectral parameter minus one. The negative branch stays a strictly greater distance from zero than the terminal empty block permits.
 
-An odd list starts with an empty clique in the paired equations. Reversing these equations interchanges the empty-block boundaries and changes the spectral sign. Both boundaries are covered, including the edgeless or complete case with just one nonempty block.
+An odd list starts with an empty clique in the paired equations. For μ < 0, reverse the order of the pairs, swap their block sizes, and send (w, v) to (v, −w). The reversed transfer has parameter −μ, so the nonnegative bounds apply to its states. Reversal moves the leading empty clique to a trailing empty independent block. Both boundaries cover the edgeless or complete case with just one nonempty block.
 
 **Theorem 1.3 (Both endpoints are sharp on even singleton lists).**
 
@@ -52,7 +52,7 @@ $$\forall \varepsilon : \mathbb{R}, 0 < \varepsilon \Rightarrow \exists k : \mat
 
 *Commentary.*
 
-The all-singleton list with 2k blocks gives a fixed transfer matrix. It has determinant one and trace 2 minus four divided by the square of the eigenvalue minus one. With θ = π − 2π/(2k−1), the candidate eigenvalue √(1 + cos(π/(2k−1))⁻²) makes the trace 2 cos θ. Starting from (1,1), the terminal sum is zero at step k by the cosine recurrence. The two coordinates reconstructed per step satisfy the actual Seidel row equations and yield a nonzero eigenvector.
+The all-singleton list with 2k blocks gives a fixed transfer matrix. It has determinant one and trace 2−4/(μ²−1). With θ = π − 2π/(2k−1), the candidate eigenvalue √(1 + cos(π/(2k−1))⁻²) makes the trace 2 cos θ. Starting from (1,1), the terminal sum is zero at step k by the cosine recurrence. The two coordinates reconstructed per step satisfy the actual Seidel row equations and yield a nonzero eigenvector.
 
 Reversing the transfer gives the negative eigenvalue for the same list. The positive eigenvalues approach √2 from above. Thus any increase of either endpoint's absolute value brings a nontrivial eigenvalue into the interval.
 
@@ -61,4 +61,5 @@ Reversing the transfer gives the negative eigenvalue for the same list. The posi
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraSeidelGap.result`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraSeidelGap.seidel`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/Cographs/MannaMandalTuraSeidelGap.sharp`
+- Dependency: [D5/S3/Combinatorics/SpectralGraph/Cographs/CographSeidelTransfer](CographSeidelTransfer.md)
 - Dependency: [D5/S3/Combinatorics/SpectralGraph/MandalMannaDQDilworthRefutation](../MandalMannaDQDilworthRefutation.md)

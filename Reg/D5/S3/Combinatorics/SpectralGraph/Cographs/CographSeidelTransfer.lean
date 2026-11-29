@@ -20,7 +20,7 @@ private abbrev transferSignature :=
 
 private abbrev transferArena : Arena where
   signature := transferSignature
-  Law R := ∀ (μ : ℝ) (ps qs : List BlockPair) (s z : State),
+  Law R := ∀ {μ : ℝ} {ps qs : List BlockPair} {s z : State},
     R.readout () () μ (ps ++ qs) s z ↔
       ∃ m, R.readout () () μ ps s m ∧ R.readout () () μ qs m z
 
@@ -32,7 +32,7 @@ private def transferRejected : Realization transferSignature :=
 
 private theorem transferRejected_fails : ¬ transferArena.Law transferRejected := by
   intro h
-  have bad := (h 0 [(1, 1)] [(1, 1)] (0, 0) (0, 0)).2
+  have bad := (@h 0 [(1, 1)] [(1, 1)] (0, 0) (0, 0)).2
     ⟨(0, 0), rfl, rfl⟩
   change 2 = 1 at bad
   omega

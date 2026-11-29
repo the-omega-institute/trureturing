@@ -46,7 +46,7 @@ internal sealed class CographSeidelTransferDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem))));
 
     private static Formula Call(string name, params Formula[] args) =>
-        new Formula.Apply(F.Id(name), args);
+        new Formula.Apply(F.Id(name), [.. args]);
 
     private static Formula AppendFormula()
     {
