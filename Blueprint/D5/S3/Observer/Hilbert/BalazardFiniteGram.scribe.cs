@@ -49,7 +49,8 @@ internal sealed class BalazardFiniteGramDocument : IScribeDocumentDefinition
                     + "with z_j and z_j+z_(j-1). The latter block runs through j=M+1. "
                     + "Positivity, monotonicity and eta_m <= m/(m*m-1) for m >= 2 give a telescoping "
                     + "tail. Together with eta_1 <= 7/5 and 1/2 <= eta_2 <= 3/5, "
-                    + "the squared coefficient budgets are at most 141/50 and 117/100. "
+                    + "the eta square sum is at most 141/50, and the squared-difference "
+                    + "sum is at most 117/100. "
                     + "Their sum is 399/100 < 4. Finite Cauchy-Schwarz and the "
                     + "parallelogram identity finish the estimate."))),
                 DescribeRole.Theorem),
