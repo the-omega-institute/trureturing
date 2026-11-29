@@ -162,8 +162,8 @@ private abbrev arena.{g} : Arena where
   signature := signature.{g}
   Law R := ∀ {G : Type g} [AddGroup G] {q w : ℚ}
       {χ : G → unitary (Plane q)} {σ : G → ℚ},
-    0 ≤ w → w ≤ 1 → (0 < w → 0 ≤ q) →
-    (0 < w → ∀ x y, χ (x - y) = χ x / χ y) →
+    0 ≤ w → w ≤ 1 → (0 < w → ∀ g, (χ g).val.im ≠ 0 → 0 ≤ q) →
+    (0 < w → ∀ x y, (χ (x - y)).val.re = (χ x / χ y).val.re) →
     (w < 1 → ∀ x y, σ (x - y) = σ x * σ y) →
     (IsGramKernel 4 (kernel χ σ w) ↔ (w < 1 → σ 0 = 1) ∧
       ∀ x, (0 < w → (χ x).val.re = 1) → (w < 1 → R.readout () ⟨G, σ⟩ x = 1) → x = 0)
@@ -172,13 +172,17 @@ private theorem ignoreSign_fails.{g} : ¬ arena.{g}.Law ignoreSign.{g} := by
   intro law
   have hw₀ : (0 : ℚ) ≤ 1 / 2 := by norm_num
   have hw₁ : (1 / 2 : ℚ) ≤ 1 := by norm_num
-  have hq : (0 : ℚ) < 1 / 2 → (0 : ℚ) ≤ 1 := fun _ => zero_le_one
+  have hq : (0 : ℚ) < 1 / 2 → ∀ g : TestGroup.{g}, (phase g).val.im ≠ 0 → (0 : ℚ) ≤ 1 :=
+    fun _ _ _ => zero_le_one
+  have hphase (x y : TestGroup.{g}) :
+      (phase (x - y)).val.re = (phase x / phase y).val.re :=
+    congrArg (fun u => u.val.re) (phase_sub x y)
   have certificate : IsGramKernel 4 (kernel phase.{g} sign (1 / 2)) :=
-    (isGramKernel_iff hw₀ hw₁ hq (fun _ => phase_sub) (fun _ => sign_sub)).2
+    (isGramKernel_iff hw₀ hw₁ hq (fun _ => hphase) (fun _ => sign_sub)).2
       ⟨fun _ => rfl, fun x hp hs => joint x (hp (by norm_num)) (hs (by norm_num))⟩
   let axis : TestGroup.{g} := ⟨(0, 1)⟩
   have h := (law (χ := phase) (σ := sign) hw₀ hw₁ hq
-    (fun _ => phase_sub) (fun _ => sign_sub)).1 certificate
+    (fun _ => hphase) (fun _ => sign_sub)).1 certificate
   exact (by decide +kernel : axis ≠ 0) (h.2 axis (fun _ => rfl) (fun _ => rfl))
 
 private theorem dependence.{g} : ObservationalDependence signature.{g} actual.{g} := by
@@ -242,6 +246,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 open Omega.Geometry.FixedCarrierGramRank
 open Omega.Geometry.FixedCarrierGramRank.CharacterGram
+open scoped Matrix
 
 set_option autoImplicit false
 
@@ -274,18 +279,22 @@ private abbrev arena.{g,i} : Arena where
       {q w : ℚ} {χ : G → unitary (Plane q)} {σ : G → ℚ} (v : ι → G),
     (w ≠ 0 → ∀ i j, (χ (v i - v j)).val.re = (χ (v i) / χ (v j)).val.re) →
     (w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j)) →
-    (∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) →
     let M := Matrix.of fun j k => (kernel χ σ w (v j) (v k) : ℝ)
-    M.PosSemidef ∧ R.readout () ⟨G, ι, sub, f, q, w, χ, σ⟩ v ≤ 4
+    let F : Matrix ι (Fin 4) ℝ := Matrix.of fun j k => sampleFeatures χ σ v k j
+    let D := Matrix.diagonal (featureWeights q w)
+    let U := LinearMap.range Fᵀ.mulVecLin
+    R.readout () ⟨G, ι, sub, f, q, w, χ, σ⟩ v ≤ 4 ∧
+      (M.PosSemidef ↔ ∀ y : U, 0 ≤ y.val ⬝ᵥ (D *ᵥ y.val)) ∧
+      ((∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) → M.PosSemidef)
 
 private theorem sampleCount_fails.{g,i} : ¬ arena.{g,i}.Law sampleCount := by
   intro law
-  let χ : ULift.{g} ℤ → unitary (Plane 0) := fun _ => -1
+  let χ : ULift.{g} ℤ → unitary (Plane 0) := fun _ => 1
   let σ : ULift.{g} ℤ → ℚ := fun _ => 1
   let v : ULift.{i} (Fin 5) → ULift.{g} ℤ := fun _ => 0
-  have h := law (χ := χ) (σ := σ) (w := 0) v (fun hw => (hw rfl).elim)
-    (by simp [σ]) (fun k _ => by fin_cases k <;> norm_num [featureWeights, Matrix.cons_val])
-  have hcount : Fintype.card (ULift.{i} (Fin 5)) ≤ 4 := h.2
+  have h := law (χ := χ) (σ := σ) (w := 4 / 3) v
+    (fun _ _ _ => by simp [χ]) (fun _ _ _ => by simp [σ])
+  have hcount : Fintype.card (ULift.{i} (Fin 5)) ≤ 4 := h.1
   have impossible : 5 ≤ 4 := by simpa only [Fintype.card_ulift, Fintype.card_fin] using hcount
   exact (by decide : ¬ 5 ≤ 4) impossible
 
@@ -346,7 +355,7 @@ def audit.{g,i} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0, 1, 4, 5, 6, 7]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "arg", "fn", "arg"]
+        "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 8
       functionOperand := false
       stateOperand := none
@@ -366,6 +375,7 @@ namespace CharacterGramExactRegistration
 
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
+open scoped Matrix
 open Omega.Geometry.FixedCarrierGramRank
 open Omega.Geometry.FixedCarrierGramRank.CharacterGram
 
@@ -404,9 +414,14 @@ private abbrev arena.{g,i} : Arena where
       {q w : ℚ} {χ : G → unitary (Plane q)} {σ : G → ℚ} (v : ι → G),
     (w ≠ 0 → ∀ i j, (χ (v i - v j)).val.re = (χ (v i) / χ (v j)).val.re) →
     (w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j)) →
-    (∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) →
-    (Matrix.of fun j k => (kernel χ σ w (v j) (v k) : ℝ)).rank =
-      R.readout () ⟨G, ι, q, w, χ, σ⟩ v
+    let M := Matrix.of fun j k => (kernel χ σ w (v j) (v k) : ℝ)
+    let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
+    let D := Matrix.diagonal (featureWeights q w)
+    let U := LinearMap.range Fᵀ.mulVecLin
+    let radical := LinearMap.ker ((D.toBilin'.restrict U).flip)
+    M.rank = Module.finrank ℝ U - Module.finrank ℝ radical ∧
+      ((∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) →
+        M.rank = R.readout () ⟨G, ι, q, w, χ, σ⟩ v)
 
 private abbrev phase.{g} : ULift.{g} (ZMod 2) → unitary (Plane 3) := fun _ => 1
 
@@ -476,8 +491,8 @@ private theorem repeat_active_count.{g,i} :
 
 private theorem count_fails.{g,i} : ¬ arena.{g,i}.Law activeIndexCount := by
   intro law
-  have bad := law (χ := phase) (σ := parity) (w := 0) repeatPoint.{g,i}
-    (fun hw => (hw rfl).elim) (fun _ i j => parity_sub _ _) (fun k _ => weights_nonneg k)
+  have bad := (law (χ := phase) (σ := parity) (w := 0) repeatPoint.{g,i}
+    (fun hw => (hw rfl).elim) (fun _ i j => parity_sub _ _)).2 (fun k _ => weights_nonneg k)
   change (gram repeatPoint.{g,i}).rank =
     activeIndexCount.{g,i}.readout ()
       ⟨ULift.{g} (ZMod 2), ULift.{i} (Fin 2), 3, 0, phase, parity⟩ repeatPoint at bad
@@ -491,8 +506,8 @@ private theorem dependence.{g,i} : ObservationalDependence signature.{g,i} actua
   have exactRank (v : ULift.{i} (Fin 2) → ULift.{g} (ZMod 2)) :
       (gram v).rank = actual.{g,i}.readout ()
         ⟨ULift.{g} (ZMod 2), ULift.{i} (Fin 2), 3, 0, phase, parity⟩ v :=
-    rank_eq_finrank_activeFeatures v (fun hw => (hw rfl).elim)
-      (fun _ i j => parity_sub (v i) (v j)) (fun k _ => weights_nonneg k)
+    (rank_eq_finrank_activeFeatures v (fun hw => (hw rfl).elim)
+      (fun _ i j => parity_sub (v i) (v j))).2 (fun k _ => weights_nonneg k)
   rw [← exactRank repeatPoint, ← exactRank distinctPoints, repeat_rank, distinct_rank]
   exact (by decide : (1 : ℕ) ≠ 2)
 
@@ -528,8 +543,8 @@ def audit.{g,i} : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1, 4, 5, 6, 7]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "arg", "body", "arg"]
       stateBinder := 8
       functionOperand := false
       stateOperand := none

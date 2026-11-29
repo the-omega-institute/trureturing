@@ -4,13 +4,14 @@
    mirror-E: none(waiver:exact-symbolic-construction)
    anchors: []
    utility: none
-   digest: Classify zeros, separation, and exact finite Gram rank for character-sign kernels. -/
+   digest: Classify zeros, separation, and signed finite Gram rank for character-sign kernels. -/
 
 module
 
 import OmegaBuild.Commands
 public import D5.S3.Geometry.FixedCarrierGramRank.Upper
 public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.LinearAlgebra.Matrix.BilinearForm
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Order.Star.Real
 meta import Mathlib.Tactic.FinCases
@@ -21,7 +22,8 @@ meta import Mathlib.Tactic.Ring
 
 /-!
 A rational phase and sign give a rank-four Gram certificate on an additive group.
-Its exact finite-sample rank is the dimension of the span of the active feature columns.
+The signed diagonal form restricted to the sampled feature image determines both
+positive semidefiniteness and rank.
 The zero and separation criteria include both endpoints of the weight interval.
 On a sample, subtraction is tested on active coefficients and sampled pairs.
 A zero sampled column can carry any coefficient.
@@ -151,42 +153,40 @@ private theorem kernel_apply (x y : G)
     · rw [hσ hw]
   rw [hp, hs]
 
-private theorem featureWeights_nonneg (hw₀ : 0 ≤ w) (hw₁ : w ≤ 1)
-    (hq : 0 < w → 0 ≤ q) (k : Fin 4) : 0 ≤ featureWeights q w k := by
-  have hwR : 0 ≤ (w : ℝ) := by exact_mod_cast hw₀
-  have hqw : 0 ≤ q * w := by
-    rcases hw₀.eq_or_lt with h | h
-    · simp [← h]
-    · exact mul_nonneg (hq h) h.le
-  have hqwR : 0 ≤ (q : ℝ) * (w : ℝ) := by exact_mod_cast hqw
-  have hsR : 0 ≤ 1 - (w : ℝ) := by exact_mod_cast sub_nonneg.mpr hw₁
-  fin_cases k <;> simp [featureWeights, Matrix.cons_val] <;> positivity
-
+/-- The four entries of the weighted diagonal give the kernel on each sample pair. -/
 private theorem kernel_factor {ι : Type*} (v : ι → G)
     (hχ : w ≠ 0 → ∀ i j, (χ (v i - v j)).val.re = (χ (v i) / χ (v j)).val.re)
-    (hσ : w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j))
-    (hc : ∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) :
-    let B : Matrix ι (Fin 4) ℝ :=
-      Matrix.of fun i k => Real.sqrt (featureWeights q w k) * sampleFeatures χ σ v k i
-    (Matrix.of fun i j => (kernel χ σ w (v i) (v j) : ℝ)) = B * Bᵀ := by
+    (hσ : w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j)) :
+    let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
+    (Matrix.of fun i j => (kernel χ σ w (v i) (v j) : ℝ)) =
+      F * Matrix.diagonal (featureWeights q w) * Fᵀ := by
   dsimp only
   ext i j
-  rw [Matrix.of_apply, kernel_apply (v i) (v j) (fun hw => hχ hw i j) (fun hw => hσ hw i j),
-    Matrix.mul_apply]
-  simp only [Matrix.transpose_apply, Matrix.of_apply]
-  have hterm (k : Fin 4) :
-      Real.sqrt (featureWeights q w k) * sampleFeatures χ σ v k i *
-        (Real.sqrt (featureWeights q w k) * sampleFeatures χ σ v k j) =
-      featureWeights q w k * sampleFeatures χ σ v k i * sampleFeatures χ σ v k j := by
-    by_cases hf : sampleFeatures χ σ v k = 0
-    · simp [hf]
-    · rw [mul_mul_mul_comm, Real.mul_self_sqrt (hc k hf)]
-      ring
-  simp only [hterm]
-  simp only [Fin.sum_univ_succ, Finset.univ_eq_empty, Finset.sum_empty, sampleFeatures,
-    featureWeights, Matrix.cons_val_zero, Matrix.cons_val_succ]
+  rw [Matrix.of_apply, kernel_apply (v i) (v j) (fun hw => hχ hw i j)
+    (fun hw => hσ hw i j), Matrix.mul_apply]
+  simp only [Matrix.mul_diagonal, Matrix.transpose_apply, Matrix.of_apply, Fin.sum_univ_succ,
+    Finset.univ_eq_empty, Finset.sum_empty, sampleFeatures, featureWeights,
+    Matrix.cons_val_zero, Matrix.cons_val_succ]
   push_cast
   ring
+
+private theorem diagonal_eq_sqrt_gram {ι : Type*} (f : Fin 4 → ι → ℝ) (c : Fin 4 → ℝ)
+    (hc : ∀ k, f k ≠ 0 → 0 ≤ c k) :
+    let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => f k i
+    let B : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => Real.sqrt (c k) * f k i
+    F * Matrix.diagonal c * Fᵀ = B * Bᵀ := by
+  dsimp only
+  ext i j
+  rw [Matrix.mul_apply]
+  simp only [Matrix.mul_diagonal]
+  rw [Matrix.mul_apply]
+  simp only [Matrix.transpose_apply, Matrix.of_apply]
+  apply Finset.sum_congr rfl
+  intro k _
+  by_cases hf : f k = 0
+  · simp [hf]
+  · rw [mul_mul_mul_comm (Real.sqrt (c k)), Real.mul_self_sqrt (hc k hf)]
+    ring
 
 private theorem active_span {ι : Type*} (f : Fin 4 → ι → ℝ) (c : Fin 4 → ℝ)
     (hc : ∀ k, f k ≠ 0 → 0 ≤ c k) :
@@ -209,43 +209,127 @@ private theorem active_span {ι : Type*} (f : Fin 4 → ι → ℝ) (c : Fin 4 �
     rw [Submodule.span_singleton_smul_eq (isUnit_iff_ne_zero.mpr hs)] at hspan
     exact hspan (Submodule.mem_span_singleton_self _)
 
-/-- The sample rank equals the dimension spanned by its nonzero columns of nonzero weight. -/
+section SignedForm
+
+variable {ι : Type*} [Fintype ι]
+
+private theorem sampled_pairing (A : Matrix ι (Fin 4) ℝ) (C : Matrix (Fin 4) (Fin 4) ℝ)
+    (x : ι → ℝ) (y : Fin 4 → ℝ) :
+    C.toBilin' (Aᵀ *ᵥ x) y = x ⬝ᵥ ((A * C) *ᵥ y) := by
+  rw [Matrix.toBilin'_apply', dotProduct_comm (Aᵀ *ᵥ x),
+    Matrix.dotProduct_transpose_mulVec, Matrix.mulVec_mulVec]
+
+/-- Rank equals image dimension minus the dimension of the restricted right radical. -/
+private theorem rank_eq_finrank_image_sub_radical
+    (A : Matrix ι (Fin 4) ℝ) (C : Matrix (Fin 4) (Fin 4) ℝ) :
+    let U := LinearMap.range Aᵀ.mulVecLin
+    let R := LinearMap.ker ((C.toBilin'.restrict U).flip)
+    (A * C * Aᵀ).rank = Module.finrank ℝ U - Module.finrank ℝ R := by
+  let T := Aᵀ.mulVecLin
+  let U := LinearMap.range T
+  let L := (A * C).mulVecLin.domRestrict U
+  have hrange : LinearMap.range (A * C * Aᵀ).mulVecLin = LinearMap.range L := by
+    rw [Matrix.mulVecLin_mul, LinearMap.range_comp]
+    exact (LinearMap.range_domRestrict _ _).symm
+  have hker : LinearMap.ker L = LinearMap.ker ((C.toBilin'.restrict U).flip) := by
+    ext y
+    simp only [LinearMap.mem_ker]
+    constructor
+    · intro hy
+      ext z
+      obtain ⟨x, hx⟩ := z.property
+      change C.toBilin' (z : Fin 4 → ℝ) (y : Fin 4 → ℝ) = 0
+      rw [← hx]
+      change C.toBilin' (Aᵀ *ᵥ x) (y : Fin 4 → ℝ) = 0
+      rw [sampled_pairing A C]
+      change x ⬝ᵥ L y = 0
+      rw [hy, dotProduct_zero]
+    · intro hy
+      apply dotProduct_eq_zero
+      intro x
+      rw [dotProduct_comm]
+      have hp := LinearMap.congr_fun hy (T.rangeRestrict x)
+      change C.toBilin' (Aᵀ *ᵥ x) (y : Fin 4 → ℝ) = 0 at hp
+      exact (sampled_pairing A C x y).symm ▸ hp
+  have hdim := L.finrank_range_add_finrank_ker
+  rw [← hrange, ← Matrix.rank, hker] at hdim
+  exact Nat.eq_sub_of_add_eq hdim
+
+/-- A real signed diagonal Gram matrix is PSD exactly when the diagonal quadratic form is
+nonnegative on the sampled image. -/
+private theorem diagonal_posSemidef_iff (A : Matrix ι (Fin 4) ℝ) (c : Fin 4 → ℝ) :
+    (A * Matrix.diagonal c * Aᵀ).PosSemidef ↔
+      ∀ y : LinearMap.range Aᵀ.mulVecLin, 0 ≤ y.val ⬝ᵥ (Matrix.diagonal c *ᵥ y.val) := by
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+  have hs : (A * Matrix.diagonal c * Aᵀ).IsHermitian := by
+    rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial,
+      Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
+      Matrix.diagonal_transpose, Matrix.mul_assoc]
+  have hquad (x : ι → ℝ) :
+      star x ⬝ᵥ ((A * Matrix.diagonal c * Aᵀ) *ᵥ x) =
+        (Aᵀ *ᵥ x) ⬝ᵥ (Matrix.diagonal c *ᵥ (Aᵀ *ᵥ x)) := by
+    rw [star_trivial, ← Matrix.mulVec_mulVec, ← sampled_pairing, Matrix.toBilin'_apply']
+  constructor
+  · rintro ⟨_, h⟩ ⟨y, hy⟩
+    obtain ⟨x, rfl⟩ := hy
+    exact hquad x ▸ h x
+  · intro h
+    refine ⟨hs, fun x => ?_⟩
+    rw [hquad]
+    exact h (Aᵀ.mulVecLin.rangeRestrict x)
+
+end SignedForm
+
+/-- Exact sample rank is the dimension of the feature image less its restricted radical.
+With nonnegative weights on nonzero columns it is the dimension of the active column span. -/
 theorem rank_eq_finrank_activeFeatures {G ι : Type*} [Sub G] [Fintype ι]
     {q w : ℚ} {χ : G → unitary (Plane q)} {σ : G → ℚ}
     (v : ι → G)
     (hχ : w ≠ 0 → ∀ i j, (χ (v i - v j)).val.re = (χ (v i) / χ (v j)).val.re)
-    (hσ : w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j))
-    (hc : ∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) :
-    (Matrix.of fun i j => (kernel χ σ w (v i) (v j) : ℝ)).rank =
-      Module.finrank ℝ
-        (Submodule.span ℝ (activeFeatures (sampleFeatures χ σ v) (featureWeights q w))) := by
-  rw [kernel_factor v hχ hσ hc, Matrix.rank_self_mul_transpose, Matrix.rank_eq_finrank_span_cols]
+    (hσ : w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j)) :
+    let M := Matrix.of fun i j => (kernel χ σ w (v i) (v j) : ℝ)
+    let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
+    let D := Matrix.diagonal (featureWeights q w)
+    let U := LinearMap.range Fᵀ.mulVecLin
+    let R := LinearMap.ker ((D.toBilin'.restrict U).flip)
+    M.rank = Module.finrank ℝ U - Module.finrank ℝ R ∧
+      ((∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) →
+        M.rank = Module.finrank ℝ
+          (Submodule.span ℝ (activeFeatures (sampleFeatures χ σ v) (featureWeights q w)))) := by
+  dsimp only
+  rw [kernel_factor v hχ hσ]
+  refine ⟨rank_eq_finrank_image_sub_radical _ _, fun hc => ?_⟩
+  rw [diagonal_eq_sqrt_gram _ _ hc, Matrix.rank_self_mul_transpose,
+    Matrix.rank_eq_finrank_span_cols]
   change Module.finrank ℝ (Submodule.span ℝ (Set.range fun k =>
     Real.sqrt (featureWeights q w k) • sampleFeatures χ σ v k)) = _
   rw [active_span _ _ hc]
 
-/-- Nonnegativity on the nonzero sample columns gives a PSD matrix of rank at most four. -/
+/-- Every sample has rank at most four. Its diagonal form is nonnegative on the realized
+feature image exactly when the kernel matrix is PSD. -/
 theorem kernel_gram {G ι : Type*} [Sub G] [Fintype ι]
     {q w : ℚ} {χ : G → unitary (Plane q)} {σ : G → ℚ}
     (v : ι → G)
     (hχ : w ≠ 0 → ∀ i j, (χ (v i - v j)).val.re = (χ (v i) / χ (v j)).val.re)
-    (hσ : w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j))
-    (hc : ∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) :
+    (hσ : w ≠ 1 → ∀ i j, σ (v i - v j) = σ (v i) * σ (v j)) :
     let M := Matrix.of fun i j => (kernel χ σ w (v i) (v j) : ℝ)
-    M.PosSemidef ∧ M.rank ≤ 4 := by
+    let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
+    let D := Matrix.diagonal (featureWeights q w)
+    let U := LinearMap.range Fᵀ.mulVecLin
+    M.rank ≤ 4 ∧
+      (M.PosSemidef ↔ ∀ y : U, 0 ≤ y.val ⬝ᵥ (D *ᵥ y.val)) ∧
+      ((∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) → M.PosSemidef) := by
   dsimp only
-  constructor
-  · rw [kernel_factor v hχ hσ hc]
+  rw [kernel_factor v hχ hσ]
+  refine ⟨?_, diagonal_posSemidef_iff _ _, fun hc => ?_⟩
+  · let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
+    let D := Matrix.diagonal (featureWeights q w)
+    simpa only [Fintype.card_fin] using (Matrix.rank_mul_le_left (F * D) Fᵀ).trans
+      ((Matrix.rank_mul_le_left F D).trans (Matrix.rank_le_card_width F))
+  · rw [diagonal_eq_sqrt_gram _ _ hc]
     simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
       Matrix.posSemidef_self_mul_conjTranspose
         (Matrix.of fun i k => Real.sqrt (featureWeights q w k) * sampleFeatures χ σ v k i)
-  · rw [rank_eq_finrank_activeFeatures v hχ hσ hc, ← Fintype.card_fin 4]
-    let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
-    have hsub : activeFeatures (sampleFeatures χ σ v) (featureWeights q w) ⊆ Set.range F.col := by
-      rintro _ ⟨k, _, rfl⟩
-      exact ⟨k, rfl⟩
-    exact (Submodule.finrank_mono (Submodule.span_mono hsub)).trans
-      ((Matrix.rank_eq_finrank_span_cols F).symm ▸ Matrix.rank_le_card_width F)
 
 end Subtraction
 
@@ -262,16 +346,17 @@ private theorem sign_bound_of_normalized (hσ : ∀ x y, σ (x - y) = σ x * σ 
 by the active readings. A singular phase parameter is allowed via its real part. -/
 theorem isGramKernel_iff {G : Type*} [AddGroup G] {q w : ℚ}
     {χ : G → unitary (Plane q)} {σ : G → ℚ}
-    (hw₀ : 0 ≤ w) (hw₁ : w ≤ 1) (hq : 0 < w → 0 ≤ q)
-    (hχ : 0 < w → ∀ x y, χ (x - y) = χ x / χ y)
+    (hw₀ : 0 ≤ w) (hw₁ : w ≤ 1) (hq : 0 < w → ∀ g, (χ g).val.im ≠ 0 → 0 ≤ q)
+    (hχ : 0 < w → ∀ x y, (χ (x - y)).val.re = (χ x / χ y).val.re)
     (hσ : w < 1 → ∀ x y, σ (x - y) = σ x * σ y) :
     IsGramKernel 4 (kernel χ σ w) ↔
       (w < 1 → σ 0 = 1) ∧
       ∀ g, (0 < w → (χ g).val.re = 1) → (w < 1 → σ g = 1) → g = 0 := by
-  have hphase₀ (hw : 0 < w) : χ 0 = 1 := by simpa using hχ hw 0 0
+  have hphase₀ (hw : 0 < w) : (χ 0).val.re = 1 := by
+    simpa [QuadraticAlgebra.re_one] using hχ hw 0 0
   have hdiag : kernel χ σ w 0 0 = 1 ↔ (w < 1 → σ 0 = 1) := by
     have hp : w * ((χ 0).val.re - 1) = 0 :=
-      active_mul_eq_zero hw₀ (fun hw => by rw [hphase₀ hw]; exact sub_self 1)
+      active_mul_eq_zero hw₀ (fun hw => by rw [hphase₀ hw, sub_self])
     have hdiag' : kernel χ σ w 0 0 = 1 ↔ (1 - w) * (σ 0 - 1) = 0 := by
       simp only [kernel, sub_self]
       constructor <;> intro h <;> linarith only [h, hp]
@@ -281,17 +366,43 @@ theorem isGramKernel_iff {G : Type*} [AddGroup G] {q w : ℚ}
       exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left (sub_pos.mpr hs).ne')
     · intro h
       exact active_mul_eq_zero (sub_nonneg.mpr hw₁) (fun hs => sub_eq_zero.mpr (h (sub_pos.mp hs)))
+  have hphaseBounds (hw : 0 < w) (g : G) : |(χ g).val.re| ≤ 1 := by
+    by_cases him : (χ g).val.im = 0
+    · have hn : (χ g).val.re ^ 2 = 1 := by simpa [him] using plane_norm (χ g)
+      rw [abs_le]
+      constructor <;> nlinarith only [hn]
+    · exact plane_re_bound (hq hw g him) (χ g)
   have hlevels (hσ₀ : w < 1 → σ 0 = 1) (x y : G) :
       kernel χ σ w x y = 1 ↔
         (0 < w → (χ (x - y)).val.re = 1) ∧ (w < 1 → σ (x - y) = 1) :=
     kernel_eq_one_iff hw₀ hw₁ x y
-      (fun hw => (abs_le.mp (plane_re_bound (hq hw) (χ (x - y)))).2)
+      (fun hw => (abs_le.mp (hphaseBounds hw (x - y))).2)
       (fun hs => (abs_le.mp (sign_bound_of_normalized (hσ hs) (hσ₀ hs) (x - y))).2)
   have hgram {ι : Type} [Fintype ι] (v : ι → G) :=
     kernel_gram v
-      (fun hw i j => congrArg (fun u => u.val.re) (hχ (lt_of_le_of_ne hw₀ hw.symm) (v i) (v j)))
+      (fun hw i j => hχ (lt_of_le_of_ne hw₀ hw.symm) (v i) (v j))
       (fun hw i j => hσ (lt_of_le_of_ne hw₁ hw) (v i) (v j))
-      (fun k _ => featureWeights_nonneg hw₀ hw₁ hq k)
+  have hweights {ι : Type} (v : ι → G)
+      (k : Fin 4) (hf : sampleFeatures χ σ v k ≠ 0) : 0 ≤ featureWeights q w k := by
+    have hwR : 0 ≤ (w : ℝ) := by exact_mod_cast hw₀
+    have hsR : 0 ≤ 1 - (w : ℝ) := by exact_mod_cast sub_nonneg.mpr hw₁
+    fin_cases k
+    · norm_num [featureWeights]
+    · simp [featureWeights]
+      positivity
+    · have hqw : 0 ≤ q * w := by
+        rcases hw₀.eq_or_lt with hz | hw
+        · simp [← hz]
+        · have him : ∃ i, (χ (v i)).val.im ≠ 0 := by
+            by_contra! hall
+            exact hf (by funext i; simp [sampleFeatures, Matrix.cons_val, hall])
+          obtain ⟨i, hi⟩ := him
+          exact mul_nonneg (hq hw (v i) hi) hw.le
+      have hqwR : 0 ≤ (q : ℝ) * (w : ℝ) := by exact_mod_cast hqw
+      simp [featureWeights]
+      positivity
+    · simp [featureWeights]
+      positivity
   constructor
   · intro hK
     have hσ₀ := hdiag.mp (hK.normalized 0)
@@ -304,16 +415,16 @@ theorem isGramKernel_iff {G : Type*} [AddGroup G] {q w : ℚ}
       normalized := fun x => by simpa only [kernel, sub_self] using hdiag.mpr hσ₀
       bounds := ?_
       separates := fun x y h => ?_
-      psd := fun _ v => (hgram v).1
-      rank := fun _ v => (hgram v).2 }
+      psd := fun _ v => (hgram v).2.2 (hweights v)
+      rank := fun _ v => (hgram v).1 }
     · intro x y
       have happly (x y : G) := kernel_apply x y
-        (fun hw => congrArg (fun u => u.val.re) (hχ (lt_of_le_of_ne hw₀ hw.symm) x y))
+        (fun hw => hχ (lt_of_le_of_ne hw₀ hw.symm) x y)
         (fun hw => hσ (lt_of_le_of_ne hw₁ hw) x y)
       rw [happly x y, happly y x]
       ring
     · intro x y
-      have hχb (hw : 0 < w) := abs_le.mp (plane_re_bound (hq hw) (χ (x - y)))
+      have hχb (hw : 0 < w) := abs_le.mp (hphaseBounds hw (x - y))
       have hσb (hs : w < 1) := abs_le.mp (sign_bound_of_normalized (hσ hs) (hσ₀ hs) (x - y))
       have hsw := sub_nonneg.mpr hw₁
       have hpl := active_mul_nonneg hw₀ (fun hw => sub_nonneg.mpr (hχb hw).1)
