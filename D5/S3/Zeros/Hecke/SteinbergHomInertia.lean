@@ -59,17 +59,22 @@ private theorem reconstruction (T : homKernel ρ σ) (x y : U) :
       (leftBlock ρ σ T x + rightBlock ρ σ T y, leftBlock ρ σ T y) := by
   have h0 := congrArg (fun f : (U × U) →ₗ[k] V × V => (f (x,0)).1) T.property
   have h1 := congrArg (fun f : (U × U) →ₗ[k] V × V => (f (0,y)).1) T.property
-  have hz : ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)) (x,0)).2 = 0 := by
-    simpa [lowering, ← IntertwiningMap.toLinearMap_apply] using h0
-  have he : ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)) (0,y)).2 =
-      ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)) (y,0)).1 := h1
+  have hz : ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)).toLinearMap (x,0)).2 = 0 := by
+    have hh : ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)).toLinearMap (x,0)).2 =
+        ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)).toLinearMap (0 : U × U)).1 := h0
+    simpa only [map_zero, Prod.fst_zero] using hh
+  have he : ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)).toLinearMap (0,y)).2 =
+      ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)).toLinearMap (y,0)).1 := h1
   have ha := (T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)).map_add (x,0) (0,y)
   simp only [Prod.mk_add_mk, add_zero, zero_add] at ha
   change (T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)).toLinearMap (x,y) = _
   rw [ha]
   apply Prod.ext
   · rfl
-  · simpa only [Prod.snd_add, hz, he, zero_add]
+  · change ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)).toLinearMap (x,0)).2 +
+        ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)).toLinearMap (0,y)).2 =
+        ((T : IntertwiningMap (ρ.prod ρ) (σ.prod σ)).toLinearMap (y,0)).1
+    rw [hz, he, zero_add]
 
 /-- The actual monodromy kernel is two copies of the inertia-intertwiner space. -/
 def blockEquiv : homKernel ρ σ ≃ₗ[k] (IntertwiningMap ρ σ × IntertwiningMap ρ σ) where
@@ -105,6 +110,7 @@ def inertiaFrobenius : Module.End k (IntertwiningMap ρ σ) where
       isIntertwining' g := by
         ext x
         simp only [LinearMap.comp_apply]
+        change B (a (A.symm (ρ g x))) = σ g (B (a (A.symm x)))
         rw [inverse_covariance ρ θ A hA, a.isIntertwining, hB]
         simp }
   map_add' X Y := by
@@ -146,7 +152,7 @@ private theorem full_assemble (c : kˣ) (a b : IntertwiningMap ρ σ) :
           IntertwiningMap (ρ.prod ρ) (σ.prod σ)) := by
   apply IntertwiningMap.ext
   ext p <;> simp [fullFrobenius, inertiaFrobenius, sourceDouble, targetDouble,
-    assemble, IntertwiningMap.comp, IntertwiningMap.prod, smul_smul, smul_add]
+    assemble, IntertwiningMap.comp, IntertwiningMap.prod, smul_smul]
 
 /-- Frobenius restricted to the actual common-inertia monodromy kernel. -/
 def homFrobenius (c : kˣ) : Module.End k (homKernel ρ σ) :=
@@ -175,7 +181,9 @@ private theorem conjugacy (c : kˣ) :
   change blockEquiv ρ σ (homFrobenius ρ σ θ A B hA hB c
     ((blockEquiv ρ σ).symm ab)) = _
   rw [he]
-  exact (blockEquiv ρ σ).apply_symm_apply _
+  apply Prod.ext <;> apply IntertwiningMap.ext <;> ext x <;>
+    simp [blockEquiv, leftBlock, rightBlock, assemble, IntertwiningMap.comp,
+      IntertwiningMap.prod, IntertwiningMap.inl, IntertwiningMap.inr]
 
 /-- Every Frobenius-power trace retains the second Steinberg block, including ramification. -/
 theorem steinberg_hom_trace [FiniteDimensional k U] [FiniteDimensional k V]
@@ -187,13 +195,16 @@ theorem steinberg_hom_trace [FiniteDimensional k U] [FiniteDimensional k V]
   let H := inertiaFrobenius ρ σ θ A B hA hB
   have hp : (blockEquiv ρ σ).conj ((homFrobenius ρ σ θ A B hA hB c)^n) =
       (H^n).prodMap ((((c⁻¹ : kˣ) : k)^n) • H^n) := by
-    rw [map_pow, conjugacy]
+    change ((blockEquiv ρ σ).conjAlgEquiv k) ((homFrobenius ρ σ θ A B hA hB c)^n) = _
+    rw [map_pow]
+    change ((blockEquiv ρ σ).conj (homFrobenius ρ σ θ A B hA hB c))^n = _
+    rw [conjugacy]
     change (LinearMap.prodMapRingHom k _ _ (H, ((c⁻¹ : kˣ) : k) • H))^n = _
     rw [← map_pow]
     simp [smul_pow]
   rw [← LinearMap.trace_conj' _ (blockEquiv ρ σ), hp, LinearMap.trace_prodMap',
     map_smul]
-  simp only [smul_eq_mul, add_mul, one_mul]
+  simp only [smul_eq_mul, add_mul, one_mul, H]
 
 end
 
