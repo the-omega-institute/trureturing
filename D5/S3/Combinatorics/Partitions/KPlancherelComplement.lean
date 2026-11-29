@@ -5790,6 +5790,450 @@ private theorem sourceTransition_connected
   rw [ite_eq_left edge] at hle
   exact (weightPositive i j).trans_le hle
 
+private def RootTwin {n : ℕ} (E : Finset (Fin n × Fin n)) (p : Fin n × Fin n) : Prop :=
+  p.1 < p.2 ∧ p ∈ E ∧
+    let s := Equiv.swap p.1 p.2
+    (E.erase p).map (Equiv.prodCongr s s).toEmbedding = E.erase p
+
+private def RootMirror {n : ℕ} : Finset (Fin n × Fin n) → List (Fin n × Fin n) → Prop
+  | _, [] => False
+  | E, [p] => RootTwin E p
+  | E, p :: q :: qs =>
+      let r := (q.2, p.1)
+      r ∈ E ∧ RootTwin (E.erase r) p ∧ RootMirror (E.erase r) (q :: qs)
+
+private theorem RootTwin.eval_zero {R : Type*} [CommRing R] {n : ℕ} {E : Finset (Fin n × Fin n)}
+    {p : Fin n × Fin n} (h : RootTwin E p) (f : ℤ → R) (v : Fin n → ℤ)
+    (hv : v p.1 + 1 = v p.2) : evalFiniteRoots f E v = 0 := by
+  exact evalFiniteRoots_twin_zero f E p.1 p.2 (ne_of_lt h.1) h.2.1 h.2.2 v hv
+
+/-- The finite-product form of BMPS Mirror Lemma I. The mirror pairs are listed
+from bottom to top, and the first asymmetric root links two consecutive pairs. -/
+private theorem RootMirror.eval_zero {R : Type*} [CommRing R] {n : ℕ} (f : ℤ → R)
+    (path : List (Fin n × Fin n)) (E : Finset (Fin n × Fin n))
+    (hm : RootMirror E path)
+    (ho : path.Pairwise (fun p q => q.2 < p.1))
+    (hf : ∀ p ∈ path, p.1 < p.2)
+    (v : Fin n → ℤ) (z : Fin n × Fin n) (hz : z ∈ path)
+    (hv : ∀ p ∈ path, v p.1 + (if p = z then 1 else 0) = v p.2) :
+    evalFiniteRoots f E v = 0 := by
+  induction path generalizing E v z with
+  | nil => cases hz
+  | cons p tail ih =>
+    cases tail with
+    | nil =>
+      have hpz : p = z := (List.mem_singleton.mp hz).symm
+      exact RootTwin.eval_zero hm f v (by simpa [hpz] using hv p (by simp))
+    | cons q qs =>
+      let r := (q.2, p.1)
+      change r ∈ E ∧ RootTwin (E.erase r) p ∧ RootMirror (E.erase r) (q :: qs) at hm
+      obtain ⟨hr, hp, hm⟩ := hm
+      obtain ⟨ho, htail⟩ := List.pairwise_cons.mp ho
+      have hqp := ho q (by simp)
+      have hq := hf q (by simp)
+      have hf' : ∀ a ∈ q :: qs, a.1 < a.2 := fun a ha => hf a (List.mem_cons_of_mem _ ha)
+      have hpv := hv p (by simp)
+      rw [evalFiniteRoots_erase f hr]
+      let w := v + (Pi.single q.2 1 - Pi.single p.1 1)
+      change evalFiniteRoots f (E.erase r) v - evalFiniteRoots f (E.erase r) w = 0
+      by_cases hpz : p = z
+      · have hzv := hp.eval_zero f v (by simpa [hpz] using hpv)
+        have hw : ∀ a ∈ q :: qs, w a.1 + (if a = q then 1 else 0) = w a.2 := by
+          intro a ha
+          have haorder := ho a ha
+          have halt := hf' a ha
+          have hane : a ≠ p := fun h => by rw [h] at haorder; exact (not_lt_of_ge hp.1.le) haorder
+          have hvan : v a.1 = v a.2 := by
+            simpa [hpz.symm, hane] using hv a (List.mem_cons_of_mem _ ha)
+          rcases List.mem_cons.mp ha with rfl | ha
+          · simp [w, Pi.single_eq_of_ne (ne_of_lt hq), Pi.single_eq_of_ne (ne_of_lt hqp),
+              Pi.single_eq_of_ne (ne_of_lt (hq.trans hqp)), hvan]
+          · have hqa := (List.pairwise_cons.mp htail).1 a ha
+            have haneq : a ≠ q := fun h => by rw [h] at hqa; exact (not_lt_of_ge hq.le) hqa
+            simp [w, haneq, Pi.single_eq_of_ne (ne_of_lt (hqa.trans hq)),
+              Pi.single_eq_of_ne (ne_of_lt (halt.trans (hqa.trans hq))),
+              Pi.single_eq_of_ne (ne_of_lt haorder),
+              Pi.single_eq_of_ne (ne_of_lt (halt.trans haorder)), hvan]
+        rw [hzv, ih (E.erase r) hm htail hf' w q (by simp) hw, sub_self]
+      · have hz' : z ∈ q :: qs := (List.mem_cons.mp hz).resolve_left (Ne.symm hpz)
+        have hzv := ih (E.erase r) hm htail hf' v z hz'
+          (fun a ha => hv a (List.mem_cons_of_mem _ ha))
+        have hwp : w p.1 + 1 = w p.2 := by
+          have he : v p.1 = v p.2 := by simpa [hpz] using hpv
+          simp [w, Pi.single_eq_of_ne (ne_of_gt hqp),
+            Pi.single_eq_of_ne (ne_of_gt (hqp.trans hp.1)),
+            Pi.single_eq_of_ne (ne_of_gt hp.1), he]
+        rw [hzv, hp.eval_zero f w hwp, sub_self]
+
+/-- Mirror Lemma II at t=1, via cancellation of the shifted product. -/
+private theorem RootMirror.eval_insert_eq {R : Type*} [CommRing R] {n : ℕ} (f : ℤ → R)
+    {E : Finset (Fin n × Fin n)} {path : List (Fin n × Fin n)}
+    (hm : RootMirror E path)
+    (ho : path.Pairwise (fun p q => q.2 < p.1))
+    (hf : ∀ p ∈ path, p.1 < p.2)
+    {v : Fin n → ℤ} {r z : Fin n × Fin n} (hr : r ∉ E) (hz : z ∈ path)
+    (hv : ∀ p ∈ path, let w := v + (Pi.single r.1 1 - Pi.single r.2 1)
+      w p.1 + (if p = z then 1 else 0) = w p.2) :
+    evalFiniteRoots f (insert r E) v = evalFiniteRoots f E v := by
+  classical
+  rw [evalFiniteRoots_erase f (Finset.mem_insert_self r E), Finset.erase_insert hr,
+    hm.eval_zero f path E ho hf _ z hz hv, sub_zero]
+
+private def boundedWeight {n : ℕ} (k : ℕ) (v : Fin n → ℤ) : Prop :=
+  Antitone v ∧ ∀ i, 0 ≤ v i ∧ v i ≤ k
+
+private def weightRoots {n : ℕ} (k : ℕ) (v : Fin n → ℤ) :
+    Finset (Fin n × Fin n) :=
+  Finset.univ.filter fun p => p.1 < p.2 ∧ (p.2.val : ℤ) + v p.1 ≤ p.1.val + k
+
+private noncomputable def weightValue {n : ℕ} (k : ℕ) (v : Fin n → ℤ) : ℚ :=
+  evalFiniteRoots reciprocalFactorial (weightRoots k v) v
+
+private theorem evalFiniteRoots_powerset {R : Type*} [CommRing R] {n : ℕ}
+    (f : ℤ → R) (E : Finset (Fin n × Fin n)) (v : Fin n → ℤ) :
+    evalFiniteRoots f E v = ∑ U ∈ E.powerset, (-1 : R) ^ U.card *
+      ∏ i, f (v i + (((U.filter fun p => p.1 = i).card : ℤ) - (U.filter fun p => p.2 = i).card)) := by
+  let g : (Fin n → ℤ) → R := fun e => ∏ i, f (v i + e i)
+  calc
+    evalFiniteRoots f E v =
+        Omega.RaisingOperatorDeterminant.exteriorEval g (finiteRootProduct E) := rfl
+    _ = ∑ U ∈ E.powerset, (-1 : R) ^ U.card *
+          g (fun i => ((U.filter fun p => p.1 = i).card : ℤ) -
+            ((U.filter fun p => p.2 = i).card : ℤ)) :=
+      Omega.RaisingOperatorDeterminant.eval_rootProduct g E
+    _ = _ := by simp only [g]
+
+private theorem weightValue_integerRows (m : Multiplicities k) :
+    weightValue k (integerRows (rows m)) = sourceCoefficient m := by
+  have hroots : weightRoots k (integerRows (rows m)) = raisingPairs k (rows m) := by
+    ext ⟨a, b⟩
+    simp only [weightRoots, raisingPairs, integerRows, Finset.mem_filter,
+      Finset.mem_univ, true_and, ← Nat.cast_add, Nat.cast_le]
+  rw [weightValue, hroots]
+  rw [evalFiniteRoots_powerset]
+  refine Finset.sum_congr rfl fun U _ => ?_
+  congr 1
+  refine Finset.prod_congr rfl fun a _ => ?_
+  change reciprocalFactorial ((integerRows (rows m)) a +
+      (((U.filter fun p => p.1 = a).card : ℤ) - (U.filter fun p => p.2 = a).card)) = _
+  rw [add_sub_assoc]
+  rfl
+
+private theorem reciprocalFactorial_mul_index (a : ℤ) :
+    (a : ℚ) * reciprocalFactorial a = reciprocalFactorial (a - 1) := by
+  rcases lt_trichotomy a 0 with h | rfl | h
+  · have h' : a - 1 < 0 := by omega
+    simp [Omega.RaisingOperatorDeterminant.reciprocalFactorial, h, h']
+  · norm_num [Omega.RaisingOperatorDeterminant.reciprocalFactorial]
+  · have ha : 0 ≤ a := h.le
+    have ha' : 0 ≤ a - 1 := by omega
+    have hn : (a - 1).toNat + 1 = a.toNat := by omega
+    have hc : (a.toNat : ℚ) = (a : ℚ) := by
+      exact_mod_cast Int.toNat_of_nonneg ha
+    have hfac : a.toNat.factorial = a.toNat * (a - 1).toNat.factorial := by
+      conv_lhs => rw [← hn, Nat.factorial_succ, hn]
+    simp only [Omega.RaisingOperatorDeterminant.reciprocalFactorial, ite_eq_right (not_lt.mpr ha),
+      ite_eq_right (not_lt.mpr ha')]
+    rw [hfac, Nat.cast_mul, hc]
+    have hq : (a : ℚ) ≠ 0 := by exact_mod_cast h.ne'
+    field_simp
+
+private theorem evalFiniteRoots_lower_sum {n : ℕ} (E : Finset (Fin n × Fin n))
+    (v : Fin n → ℤ) :
+    ((∑ i, v i : ℤ) : ℚ) * evalFiniteRoots reciprocalFactorial E v =
+      ∑ i, evalFiniteRoots reciprocalFactorial E (v - Pi.single i 1) := by
+  classical
+  simp_rw [evalFiniteRoots_powerset, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun U _ => ?_
+  let x : Fin n → ℤ := fun i => ((U.filter fun p => p.1 = i).card : ℤ) -
+    (U.filter fun p => p.2 = i).card
+  have hcard (p : Fin n × Fin n → Fin n) :
+      ∑ i, ((U.filter fun r => p r = i).card : ℤ) = U.card := by
+    rw [← Nat.cast_sum, ← Finset.card_eq_sum_card_fiberwise (fun r _ => Finset.mem_univ (p r))]
+  have hsum : ∑ i, (v + x) i = ∑ i, v i := by
+    simp only [x, Pi.add_apply, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+      hcard Prod.fst, hcard Prod.snd, sub_self, add_zero]
+  change ((∑ i, v i : ℤ) : ℚ) * ((-1 : ℚ) ^ U.card *
+      ∏ i, reciprocalFactorial ((v + x) i)) =
+    ∑ j, (-1 : ℚ) ^ U.card * ∏ i, reciprocalFactorial ((v - Pi.single j 1 + x) i)
+  rw [← Finset.mul_sum, mul_left_comm]
+  congr 1
+  rw [← hsum, Int.cast_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [← Finset.mul_prod_erase _ (fun i => reciprocalFactorial ((v + x) i))
+    (Finset.mem_univ j), ← mul_assoc, reciprocalFactorial_mul_index,
+    ← Finset.mul_prod_erase _ (fun i => reciprocalFactorial ((v - Pi.single j 1 + x) i))
+      (Finset.mem_univ j)]
+  congr 1
+  · simp [sub_add_eq_add_sub]
+  · exact Finset.prod_congr rfl fun i hi => by
+      have hne := (Finset.mem_erase.mp hi).1
+      simp [Pi.single_eq_of_ne hne]
+
+private theorem weightRoots_lower {n : ℕ} (v : Fin n → ℤ) (i : Fin n) (hi : v i ≤ k)
+    (d : Fin n) (hd : (d.val : ℤ) = i.val + (k : ℤ) + 1 - v i) :
+    (i, d) ∈ weightRoots k (v - Pi.single i 1) ∧
+    (weightRoots k (v - Pi.single i 1)).erase (i, d) = weightRoots k v := by
+  have hid : i < d := by rw [Fin.lt_def]; omega
+  constructor
+  · simp [weightRoots, hid]
+    omega
+  · ext ⟨a, b⟩
+    simp only [weightRoots, Finset.mem_erase, Finset.mem_filter, Finset.mem_univ,
+      true_and, Pi.sub_apply, Pi.single_apply]
+    by_cases ha : a = i
+    · subst a
+      by_cases hb : b = d
+      · subst b
+        simp
+        omega
+      · simp [hb]
+        have hval : b.val ≠ d.val := fun h => hb (Fin.ext h)
+        omega
+    · simp [ha]
+
+private theorem weightRoots_lower_of_outside {n : ℕ} (v : Fin n → ℤ) (i : Fin n)
+    (hd : (n : ℤ) ≤ i.val + (k : ℤ) + 1 - v i) :
+    weightRoots k (v - Pi.single i 1) = weightRoots k v := by
+  ext ⟨a, b⟩
+  simp only [weightRoots, Finset.mem_filter, Finset.mem_univ, true_and,
+    Pi.sub_apply, Pi.single_apply]
+  by_cases ha : a = i
+  · subst a
+    simp
+    have hb := b.isLt
+    omega
+  · simp [ha]
+
+/-- Scalar lowering recurrence along the increasing boundary paths of the root ideal. -/
+private theorem evalFiniteRoots_lower_nonnegative {n : ℕ} (v : Fin n → ℤ)
+    (hw : ∀ i, v i ≤ k) (hs : ∀ i, 0 ≤ weightValue k (v - Pi.single i 1)) (i : Fin n) :
+    weightValue k (v - Pi.single i 1) ≤
+      evalFiniteRoots reciprocalFactorial (weightRoots k v) (v - Pi.single i 1) := by
+  classical
+  induction i using WellFounded.induction (InvImage.wf (fun i : Fin n => n - i.val) Nat.lt_wfRel.wf) with
+  | h i ih =>
+    let b : ℤ := i.val + (k : ℤ) + 1 - v i
+    by_cases hb : b < n
+    · have hw' := hw i
+      have hb0 : 0 ≤ b := by dsimp [b]; omega
+      let d : Fin n := ⟨b.toNat, by omega⟩
+      have hd : (d.val : ℤ) = b := Int.toNat_of_nonneg hb0
+      obtain ⟨hp, hE⟩ := weightRoots_lower v i hw' d hd
+      have hshift : v - Pi.single i 1 + (Pi.single i 1 - Pi.single d 1) =
+          v - Pi.single d 1 := by abel
+      have hrec : weightValue k (v - Pi.single i 1) =
+          evalFiniteRoots reciprocalFactorial (weightRoots k v) (v - Pi.single i 1) -
+          evalFiniteRoots reciprocalFactorial (weightRoots k v) (v - Pi.single d 1) := by
+        unfold weightValue
+        rw [evalFiniteRoots_erase _ hp, hE, hshift]
+      have hlt : n - d.val < n - i.val := by
+        have hdi := d.isLt
+        dsimp [b] at hd
+        omega
+      have hdown := (hs d).trans (ih d hlt)
+      linarith
+    · have hE := weightRoots_lower_of_outside v i (not_lt.mp hb)
+      rw [weightValue, hE]
+
+/-- Forward roots can only decrease the total weight on a final interval. -/
+private theorem evalFiniteRoots_zero_of_negative_suffix {n : ℕ}
+    {E : Finset (Fin n × Fin n)} (hE : ∀ p ∈ E, p.1 < p.2) (v : Fin n → ℤ)
+    (i : Fin n) (hv : ∑ j ∈ (Finset.univ.filter fun j => i ≤ j), v j < 0) :
+    evalFiniteRoots reciprocalFactorial E v = 0 := by
+  classical
+  rw [evalFiniteRoots_powerset]
+  apply Finset.sum_eq_zero
+  intro U hU
+  let S := Finset.univ.filter fun j => i ≤ j
+  let x : Fin n → ℤ := fun j => v j +
+    (((U.filter fun p => p.1 = j).card : ℤ) - (U.filter fun p => p.2 = j).card)
+  have fiber (p : Fin n × Fin n → Fin n) :
+      ∑ j ∈ S, ((U.filter fun r => p r = j).card : ℤ) =
+        ((U.filter fun r => i ≤ p r).card : ℤ) := by
+    let U' := U.filter fun r => i ≤ p r
+    have hcard := Finset.card_eq_sum_card_fiberwise (s := U') (t := S)
+      (fun r hr => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hr).2⟩)
+    rw [← Nat.cast_sum, hcard]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro j hj
+    congr 1
+    ext r
+    simp only [U', Finset.mem_filter, and_assoc, and_congr_right_iff]
+    intro _
+    exact ⟨And.right, fun h => ⟨h ▸ (Finset.mem_filter.mp hj).2, h⟩⟩
+  have hincl : (U.filter fun p => i ≤ p.1) ⊆ (U.filter fun p => i ≤ p.2) := by
+    intro p hp
+    obtain ⟨hp, hi⟩ := Finset.mem_filter.mp hp
+    have h := hE p (Finset.mem_powerset.mp hU hp)
+    exact Finset.mem_filter.mpr ⟨hp, hi.trans h.le⟩
+  have hcard := Finset.card_le_card hincl
+  have hs : ∑ j ∈ S, x j < 0 := by
+    simp only [x, Finset.sum_add_distrib, Finset.sum_sub_distrib, fiber Prod.fst, fiber Prod.snd]
+    change ∑ j ∈ S, v j < 0 at hv
+    omega
+  obtain ⟨j, hj, hneg⟩ : ∃ j ∈ S, x j < 0 := by
+    by_contra! h
+    exact hs.not_ge (Finset.sum_nonneg h)
+  have hx : reciprocalFactorial (x j) = 0 := by
+    simp [Omega.RaisingOperatorDeterminant.reciprocalFactorial, hneg]
+  change (-1 : ℚ) ^ U.card * (∏ j, reciprocalFactorial (x j)) = 0
+  rw [Finset.prod_eq_zero (Finset.mem_univ j) hx, mul_zero]
+
+private theorem weightValue_lower_zero_row {n : ℕ} {v : Fin n → ℤ}
+    (hv : boundedWeight k v) (i : Fin n) (hi : v i = 0) :
+    weightValue k (v - Pi.single i 1) = 0 := by
+  rw [weightValue]
+  apply evalFiniteRoots_zero_of_negative_suffix (fun p hp => (Finset.mem_filter.mp hp).2.1) _ i
+  rw [Finset.sum_sub_distrib]
+  have hz : ∑ j ∈ (Finset.univ.filter fun j => i ≤ j), v j = 0 := by
+    refine Finset.sum_eq_zero fun j hj => ?_
+    exact le_antisymm ((hv.1 (Finset.mem_filter.mp hj).2).trans_eq hi) (hv.2 j).1
+  rw [hz, Finset.sum_eq_single i]
+  · simp
+  · intro j _ hj
+    exact Pi.single_eq_of_ne hj
+  · simp
+
+private theorem evalFiniteRoots_zero_weight {n : ℕ} (E : Finset (Fin n × Fin n))
+    (hE : ∀ p ∈ E, p.1 < p.2) : evalFiniteRoots reciprocalFactorial E 0 = 1 := by
+  classical
+  rw [evalFiniteRoots_powerset,
+    ← Finset.sum_erase_add _ _ (Finset.empty_mem_powerset E)]
+  have hrest :
+      (∑ U ∈ (E.powerset.erase ∅), (-1 : ℚ) ^ U.card *
+        ∏ i, reciprocalFactorial ((0 : Fin n → ℤ) i +
+          (((U.filter fun p => p.1 = i).card : ℤ) - (U.filter fun p => p.2 = i).card))) = 0 := by
+    apply Finset.sum_eq_zero
+    intro U hU
+    have hsub := Finset.mem_powerset.mp (Finset.mem_erase.mp hU).2
+    obtain ⟨p, hp⟩ := Finset.nonempty_iff_ne_empty.mpr (Finset.mem_erase.mp hU).1
+    let T := U.image Prod.snd
+    have hn : T.Nonempty := ⟨p.2, Finset.mem_image_of_mem _ hp⟩
+    let j := T.max' hn
+    have hj := Finset.max'_mem T hn
+    obtain ⟨q, hq, hqj⟩ := Finset.mem_image.mp hj
+    have hno : U.filter (fun p => p.1 = j) = ∅ := by
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro r hr
+      obtain ⟨hr, he⟩ := Finset.mem_filter.mp hr
+      have hle : r.2 ≤ j := Finset.le_max' T _ (Finset.mem_image_of_mem _ hr)
+      have hlt := hE r (hsub hr)
+      exact (not_lt_of_ge hle) (he ▸ hlt)
+    have hyes : 0 < (U.filter fun p => p.2 = j).card :=
+      Finset.card_pos.mpr ⟨q, Finset.mem_filter.mpr ⟨hq, hqj⟩⟩
+    have hz : reciprocalFactorial ((0 : Fin n → ℤ) j +
+        (((U.filter fun p => p.1 = j).card : ℤ) - (U.filter fun p => p.2 = j).card)) = 0 := by
+      unfold Omega.RaisingOperatorDeterminant.reciprocalFactorial
+      apply ite_eq_left
+      rw [hno, Finset.card_empty]
+      simp only [Pi.zero_apply, Nat.cast_zero, zero_sub, zero_add, neg_lt_zero]
+      exact_mod_cast hyes
+    rw [Finset.prod_eq_zero (Finset.mem_univ j) hz, mul_zero]
+  change _ + _ = _
+  rw [hrest, zero_add]
+  simp [Omega.RaisingOperatorDeterminant.reciprocalFactorial]
+
+private theorem boundedWeight_lower_of_last_positive {n : ℕ} {v : Fin n → ℤ}
+    (hv : boundedWeight k v) (i : Fin n) (hi : 0 < v i)
+    (hlast : ∀ j, i < j → v j = 0) : boundedWeight k (v - Pi.single i 1) := by
+  constructor
+  · intro a b hab
+    by_cases ha : a = i
+    · subst a
+      rcases hab.eq_or_lt with rfl | hab
+      · rfl
+      · simp [Pi.single_eq_of_ne (ne_of_gt hab), hlast b hab]
+        omega
+    · have h := hv.1 hab
+      by_cases hb : b = i
+      · subst b
+        simp [ha]
+        omega
+      · simpa [ha, hb] using h
+  · intro j
+    by_cases hj : j = i
+    · subst j
+      have h := hv.2 i
+      simp
+      omega
+    · simpa [hj] using hv.2 j
+
+private theorem weightValue_pos_of_straightening
+    (straighten : ∀ {n : ℕ} (v : Fin n → ℤ), boundedWeight k v → ∀ i,
+      weightValue k (v - Pi.single i 1) = 0 ∨
+        ∃ w : Fin n → ℤ, boundedWeight k w ∧ (∑ j, w j) = (∑ j, v j) - 1 ∧
+          weightValue k (v - Pi.single i 1) = weightValue k w)
+    {n : ℕ} (v : Fin n → ℤ) (hv : boundedWeight k v) : 0 < weightValue k v := by
+  classical
+  have sum_nonnegative (w : Fin n → ℤ) (hw : boundedWeight k w) : 0 ≤ ∑ j, w j :=
+    Finset.sum_nonneg fun j _ => (hw.2 j).1
+  generalize hm : (∑ j, v j).toNat = m
+  induction m using Nat.strong_induction_on generalizing v with
+  | h m ih =>
+    have hsum := sum_nonnegative v hv
+    by_cases hzero : ∑ j, v j = 0
+    · have hfun : v = 0 := funext fun j =>
+        (Finset.sum_eq_zero_iff_of_nonneg (fun a _ => (hv.2 a).1)).mp hzero j (Finset.mem_univ j)
+      subst v
+      rw [weightValue, evalFiniteRoots_zero_weight _ (fun p hp => (Finset.mem_filter.mp hp).2.1)]
+      exact zero_lt_one
+    have hsumpos : 0 < ∑ j, v j := lt_of_le_of_ne hsum (Ne.symm hzero)
+    have smaller (w : Fin n → ℤ) (hw : boundedWeight k w)
+        (hd : (∑ j, w j) = (∑ j, v j) - 1) : 0 < weightValue k w := by
+      have hw' := sum_nonnegative w hw
+      exact ih _ (by omega) w hw rfl
+    have hs (j : Fin n) : 0 ≤ weightValue k (v - Pi.single j 1) := by
+      rcases straighten v hv j with hz | ⟨w, hw, hd, he⟩
+      · rw [hz]
+      · rw [he]
+        exact (smaller w hw hd).le
+    have hle := evalFiniteRoots_lower_nonnegative v (fun j => (hv.2 j).2) hs
+    let S := Finset.univ.filter fun j => 0 < v j
+    have hS : S.Nonempty := by
+      by_contra h
+      have hz : ∑ j, v j = 0 := by
+        refine Finset.sum_eq_zero fun j _ => ?_
+        have hj : ¬ 0 < v j := fun hj => h ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj⟩⟩
+        exact le_antisymm (le_of_not_gt hj) (hv.2 j).1
+      exact hzero hz
+    let i := S.max' hS
+    have hi : 0 < v i := (Finset.mem_filter.mp (Finset.max'_mem S hS)).2
+    have hlast (j : Fin n) (hij : i < j) : v j = 0 := by
+      apply le_antisymm _ (hv.2 j).1
+      exact le_of_not_gt fun hj => (not_lt_of_ge
+        (Finset.le_max' S j (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj⟩))) hij
+    have hsmall : 0 < weightValue k (v - Pi.single i 1) := by
+      apply smaller _ (boundedWeight_lower_of_last_positive hv i hi hlast)
+      simp [Finset.sum_sub_distrib]
+    have hpos : 0 < ∑ j, evalFiniteRoots reciprocalFactorial (weightRoots k v)
+        (v - Pi.single j 1) := by
+      exact Finset.sum_pos' (fun j _ => (hs j).trans (hle j))
+        ⟨i, Finset.mem_univ _, hsmall.trans_le (hle i)⟩
+    rw [← evalFiniteRoots_lower_sum] at hpos
+    exact pos_of_mul_pos_right hpos (by exact_mod_cast hsumpos.le)
+
+private theorem sourceCoefficient_pos_of_straightening
+    (straighten : ∀ {n : ℕ} (v : Fin n → ℤ), boundedWeight k v → ∀ i,
+      weightValue k (v - Pi.single i 1) = 0 ∨
+        ∃ w : Fin n → ℤ, boundedWeight k w ∧ (∑ j, w j) = (∑ j, v j) - 1 ∧
+          weightValue k (v - Pi.single i 1) = weightValue k w)
+    (m : Multiplicities k) : 0 < sourceCoefficient m := by
+  rw [← weightValue_integerRows]
+  apply weightValue_pos_of_straightening straighten
+  constructor
+  · intro a b h
+    rcases h.eq_or_lt with rfl | h
+    · exact le_rfl
+    · unfold integerRows
+      exact_mod_cast (rows_sortedGE m).pairwise.rel_get_of_lt h
+  · intro i
+    unfold integerRows
+    exact ⟨Int.natCast_nonneg _, by exact_mod_cast
+      (rows_mem_pos_le (List.get_mem (rows m) i)).2⟩
+
 private theorem real_stationary_of_source_identities (hk : 0 < k)
     (positiveNonempty : ∀ m : Reduced k, rows (liftReduced m) ≠ [] →
       0 < sourceCoefficient (liftReduced m)) :
