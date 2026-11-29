@@ -6,14 +6,15 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Midline/Cayley/CyclicPortTwoSampleRefutation.claim; result=D5/S3/Midline/Cayley/CyclicPortTwoSampleRefutation.result; claim=D5/S3/Midline/Cayley/CyclicPortTwoSampleRefutation.claim
    digest: Trace, probe mass, first moment and two cyclic port samples do not fix the inverse reading. -/
 
-import OmegaBuild.Commands
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
 
-compile_only_with_mathlib
+public import OmegaBuild.Commands
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!
 # Two samples of a fully visible spectral port
@@ -26,7 +27,13 @@ are actual nonsingular matrix inverses, not formal coordinate reciprocals.
 No Riemann-hypothesis assumption or arithmetic spectral identification is used.
 -/
 
+compile_only_with_mathlib
+
+@[expose] public section
+
 set_option autoImplicit false
+
+open scoped BigOperators Matrix
 
 noncomputable section
 
@@ -81,14 +88,15 @@ private theorem port_reading_eq (x p : Fin 3 → ℝ) (t : ℝ)
     by_cases hij : i = j
     · subst j; simp
     · simp [hij]
-  have hunit : IsUnit (fun i => x i + t) :=
-    Pi.isUnit_iff.mpr fun i => isUnit_iff_ne_zero.mpr (hx i)
-  have hinv : (fun i => x i + t)⁻¹ʳ = fun i => (x i + t)⁻¹ := by
-    funext i
-    apply mul_right_cancel₀ (hx i)
-    simpa only [Pi.mul_apply, Pi.one_apply, inv_mul_cancel₀ (hx i)] using
-      congrFun (Ring.inverse_mul_cancel _ hunit) i
-  rw [portReading, hshift, Matrix.inv_diagonal, hinv]
+  have hinv : (Matrix.diagonal (fun i => x i + t))⁻¹ =
+      Matrix.diagonal (fun i => (x i + t)⁻¹) := by
+    apply Matrix.inv_eq_left_inv
+    rw [Matrix.diagonal_mul_diagonal]
+    have hf : (fun i => (x i + t)⁻¹ * (x i + t)) = (1 : Fin 3 → ℝ) := by
+      funext i
+      exact inv_mul_cancel₀ (hx i)
+    rw [hf, Matrix.diagonal_one']
+  rw [portReading, hshift, hinv]
   apply Finset.sum_congr rfl
   intro i _
   rw [Matrix.mulVec_diagonal]
@@ -111,10 +119,10 @@ theorem result : ¬ claim := by
   have hq : ∀ i, 0 < q i := by intro i; fin_cases i <;> norm_num [q]
   have hxi : Function.Injective x := by
     intro i j hij
-    fin_cases i <;> fin_cases j <;> norm_num [x] at hij ⊢
+    fin_cases i <;> fin_cases j <;> norm_num [x] at *
   have hyi : Function.Injective y := by
     intro i j hij
-    fin_cases i <;> fin_cases j <;> norm_num [y] at hij ⊢
+    fin_cases i <;> fin_cases j <;> norm_num [y] at *
   have hmass : dotProduct (probe p) (probe p) = dotProduct (probe q) (probe q) := by
     rw [probe_mass p (fun i => (hp i).le), probe_mass q (fun i => (hq i).le)]
     norm_num [Fin.sum_univ_succ, p, q]

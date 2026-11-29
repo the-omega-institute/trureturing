@@ -16,7 +16,7 @@ internal sealed class CyclicPortTwoSampleRefutationDocument : IScribeDocumentDef
                 H("A probe from its squared coordinates"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For a real triple p, the probe has coordinates sqrt(p_i). The criterion uses strictly positive p_i, so every probe coordinate is nonzero. Its squared norm is the sum of p_i."))),
+                    "For a real triple p, the probe has coordinates sqrt(p_i). For nonnegative p_i, its squared norm is the sum of p_i. The criterion uses strictly positive p_i, so every probe coordinate is nonzero."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("cyclic-port-shifted-reading"),
@@ -25,7 +25,7 @@ internal sealed class CyclicPortTwoSampleRefutationDocument : IScribeDocumentDef
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Let G be the diagonal matrix with real entries x_i and let v be the probe. The reading at t is the real inner product of v with (G+tI) inverse applied to v. " +
-                    "For positive x_i and nonnegative t this is the sum of p_i/(x_i+t). Positivity makes every shifted matrix invertible, so the formula uses the ordinary nonsingular inverse."))),
+                    "For nonnegative p_i, positive x_i and nonnegative t this is the sum of p_i/(x_i+t). Positivity makes every shifted matrix invertible, so the formula uses the ordinary nonsingular inverse."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("cyclic-port-two-sample-claim"),
@@ -58,6 +58,6 @@ internal sealed class CyclicPortTwoSampleRefutationDocument : IScribeDocumentDef
                 "The counterexample concerns arbitrary probe weights, which are not the unit counting weights of this ordinary-trace argument.")),
             Paragraph(Text(
                 "For a definite unitary theta lift T, the Gram is T adjoint composed with T in the original Hermitian metrics. A normalized Rallis identity retains its full complex scalar and its twist factor. " +
-                "A selected theta matrix coefficient gives a weighted probe, while the ordinary resolvent trace sums every orthonormal source direction. Cyclicity of one probe does not make these weights equal. " +
+                "A selected source vector gives a weighted resolvent reading of the theta Gram, while the ordinary resolvent trace sums every orthonormal source direction. Cyclicity of one probe does not make these weights equal. " +
                 "The finite countermodel isolates this distinction; an independent arithmetic spectral construction and an identity controlling its limit remain additional obligations.")))));
 }
