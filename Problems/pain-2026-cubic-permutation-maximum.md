@@ -50,9 +50,10 @@ preregistration found no exact finite proof among the sources inspected.
 The gain from swapping images $a,b$ in rows $i<j$ equals
 $3(j-i)(b-a)(i+j-a-b)$. Its nonpositivity gives two pair inequalities for
 maximizers. While removing the least remaining image, those inequalities
-force endpoint removal and forbid a right removal immediately after a left
-removal. The right removals form an initial block of size $s$, with
-$3s\le n+1$ from the final right step. When $n\ge3$, the $s=1$ candidate has
+force endpoint removal. A singleton counts as a left removal. The inequalities
+forbid a right removal immediately after a left removal, so the right removals
+form an initial block of size $s$. If $s>0$, the final right step gives
+$3s\le n+1$. When $n\ge3$, the $s=1$ candidate has
 positive score and excludes the identity. When $n=2$, the transposition
 attains zero, the same score as the identity.
 

@@ -26,7 +26,7 @@ $$\forall n \in \mathbb{N},\; \forall s \in \mathbb{N},\; \forall p \in \operato
 
 *Commentary.*
 
-In one-line notation the images are s+1 through n in increasing order, followed by s through 1 in decreasing order.
+The formal definition takes any natural number s. In Pain’s published range 1 ≤ s ≤ floor(n/2), the one-line notation lists the images s+1 through n in increasing order, followed by s through 1 in decreasing order.
 
 **Theorem 1.3 (Attainment and structure).**
 
@@ -48,7 +48,7 @@ For n at least two, a member of Pain’s family with 1 ≤ s ≤ floor(n/2) atta
 
 For rows i<j with images a and b, the gain from swapping the images is 3(j−i)(b−a)(i+j−a−b). At a maximum this gain is nonpositive. The resulting pair inequalities force the least remaining image to occur at an endpoint of the remaining interval of rows.
 
-A right deletion at offset h needs at least 2h+2 remaining rows. If a left deletion immediately preceded it, the pair inequality comparing that left row with the current right row would give at most 2h+1. The right deletions therefore form an initial segment. The final one gives the bound 3s ≤ n+1. The s=1 permutation has positive score when n is at least three, which excludes the identity. For n=2 the transposition and identity both score zero.
+When the endpoints coincide, the singleton counts as a left deletion. With distinct endpoints, a right deletion after h earlier right deletions requires at least 2h+2 remaining rows. If a left deletion immediately preceded it, the pair inequality comparing that left row with the current right row would give at most 2h+1 remaining rows. The right deletions therefore form an initial segment. If there are s > 0 right deletions, the last gives 3s ≤ n+1. The s=1 permutation has positive score when n is at least three, which excludes the identity. For n=2 the transposition and identity both score zero.
 
 ## References
 

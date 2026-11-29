@@ -25,8 +25,9 @@ internal sealed class PainCubicMaximumDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "IsShiftReverse"), H("The shift and reverse family"),
                 StatementSource.FromAuthor(Disp(ShiftReverseFormula())), AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text(
-                    "In one-line notation the images are s+1 through n in increasing order, "
-                    + "followed by s through 1 in decreasing order."))), DescribeRole.Definition),
+                    "The formal definition takes any natural number s. In Pain’s published range "
+                    + "1 ≤ s ≤ floor(n/2), the one-line notation lists the images s+1 through n "
+                    + "in increasing order, followed by s through 1 in decreasing order."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("cubic-permutation-maximum"),
                 DeclarationHandle.Create(Prefix + "result"), H("Attainment and structure"),
                 StatementSource.FromAuthor(Disp(ResultFormula())), AssessedProvenance.FromRepo(Source),
@@ -41,11 +42,13 @@ internal sealed class PainCubicMaximumDocument : IScribeDocumentDefinition
                         + "pair inequalities force the least remaining image to occur at an endpoint "
                         + "of the remaining interval of rows.")),
                     Paragraph(Text(
-                        "A right deletion at offset h needs at least 2h+2 remaining rows. "
-                        + "If a left deletion immediately preceded it, the pair inequality comparing "
-                        + "that left row with the current right row would give at most 2h+1. "
-                        + "The right deletions therefore form an initial segment. The final one "
-                        + "gives the bound 3s ≤ n+1. The s=1 permutation has positive score when "
+                        "When the endpoints coincide, the singleton counts as a left deletion. "
+                        + "With distinct endpoints, a right deletion after h earlier right deletions "
+                        + "requires at least 2h+2 remaining rows. If a left deletion immediately "
+                        + "preceded it, the pair inequality comparing that left row with the current "
+                        + "right row would give at most 2h+1 remaining rows. The right deletions "
+                        + "therefore form an initial segment. If there are s > 0 right deletions, "
+                        + "the last gives 3s ≤ n+1. The s=1 permutation has positive score when "
                         + "n is at least three, which excludes the identity. For n=2 the "
                         + "transposition and identity both score zero."))),
                 DescribeRole.Theorem,
