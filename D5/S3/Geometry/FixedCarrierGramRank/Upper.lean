@@ -13,7 +13,6 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import D5.S3.Geometry.FixedCarrierGramRank.Rotation
-import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Algebra.Order.Star.Real
@@ -30,8 +29,8 @@ meta import Mathlib.Tactic.Push
 /-!
 Omega original.
 
-Rational kernels with a uniform finite Gram-rank budget and a ring-valued reflected Gram
-identity. Rank-five witnesses on `ZMod 6 × ℤ` realize all three prescribed rational readings.
+Rank-five rational kernels on `ZMod 6 × ℤ` realize all three prescribed readings
+and vanish at the common displacement `(3, 0)`.
 -/
 
 compile_only_with_mathlib
@@ -63,58 +62,6 @@ structure IsGramKernel {G : Type*} [Add G] (bound : ℕ) (K : G → G → ℚ) :
 structure IsGramKernelWithZero {G : Type*} [Add G] (bound : ℕ) (K : G → G → ℚ)
     extends IsGramKernel bound K where
   attained_zero : ∃ x y, K x y = 0
-
-/-- The Gram quadratic form on a finite sample. -/
-@[expose] def gramQuadratic {G R : Type*} [AddCommMonoid R] [Mul R] {n : ℕ}
-    (K : G → G → R) (p : Fin n → G) (a : Fin n → R) : R :=
-  ∑ i, a i * ∑ j, K (p i) (p j) * a j
-
-/-- On `0, g, h, g - h` with coefficients `1, -1, -c, c`, simultaneous translation
-fixes the diagonal at `K 0 0`, and the off-diagonal contributions use both orientations. -/
-theorem reflected_gram_quadratic {G : Type*} [AddCommGroup G] {R : Type*} [CommRing R]
-    {K : G → G → R} (htrans : ∀ x y z, K (x + z) (y + z) = K x y)
-    (g h : G) (c : R) :
-    gramQuadratic K ![0, g, h, g - h] ![1, -1, -c, c] =
-      2 * K 0 0 - (K 0 g + K g 0) - 2 * c * ((K 0 h - K g h) + (K h 0 - K h g)) +
-        c ^ 2 * (2 * K 0 0 - (K 0 (g - h - h) + K (g - h - h) 0)) := by
-  have diag (x : G) : K x x = K 0 0 := by simpa using htrans 0 0 x
-  have shift (x : G) : h + (x - h) = x := by rw [add_comm, sub_add_cancel]
-  have h₁ : K 0 (g - h) = K h g := by
-    simpa [sub_eq_add_neg] using htrans h g (-h)
-  have h₂ : K (g - h) 0 = K g h := by
-    simpa [sub_eq_add_neg] using htrans g h (-h)
-  have h₃ : K g (g - h) = K h 0 := by simpa [shift] using htrans h 0 (g - h)
-  have h₄ : K (g - h) g = K 0 h := by simpa [shift] using htrans 0 h (g - h)
-  have h₅ : K h (g - h) = K 0 (g - h - h) := by
-    simpa [sub_eq_add_neg] using (htrans h (g - h) (-h)).symm
-  have h₆ : K (g - h) h = K (g - h - h) 0 := by
-    simpa [sub_eq_add_neg] using (htrans (g - h) h (-h)).symm
-  simp only [gramQuadratic, Fin.sum_univ_succ, Fin.sum_univ_zero, Matrix.cons_val_zero,
-    Matrix.cons_val_succ, add_zero, diag, h₁, h₂, h₃, h₄, h₅, h₆]
-  ring
-
-/-- A normalized symmetric kernel satisfies the reflected contrast bound whenever its reflected
-Gram form is nonnegative for every scalar coefficient on this four-point sample. -/
-theorem reflected_contrast_bound {G : Type*} [AddCommGroup G]
-    {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] {K : G → G → R}
-    (g h : G) (hsymm : ∀ x y, K x y = K y x)
-    (htrans : ∀ x y z, K (x + z) (y + z) = K x y) (hnorm : K 0 0 = 1)
-    (hpos : ∀ c : R, 0 ≤ gramQuadratic K ![0, g, h, g - h] ![1, -1, -c, c]) :
-    (K 0 h - K g h) ^ 2 ≤ (1 - K 0 g) * (1 - K 0 (g - h - h)) := by
-  let t := K 0 g
-  let d := K 0 h - K g h
-  let s := K 0 (g - h - h)
-  have hpoly (c : R) : 0 ≤ (1 - s) * (c * c) + (-2 * d) * c + (1 - t) := by
-    have hc := hpos c
-    rw [reflected_gram_quadratic htrans, hnorm, hsymm g 0, hsymm h 0, hsymm h g,
-      hsymm (g - h - h) 0] at hc
-    change 0 ≤ 2 * 1 - (t + t) - 2 * c * (d + d) + c ^ 2 * (2 * 1 - (s + s)) at hc
-    linarith only [hc]
-  have hdisc := discrim_le_zero hpoly
-  change d ^ 2 ≤ (1 - t) * (1 - s)
-  unfold discrim at hdisc
-  linarith only [hdisc]
-
 
 private def tensorKernel (r : ℚ) (x y : Carrier) : ℚ :=
   (1 + cyclicRe (x.1 - y.1) * (angle r (x.2 - y.2)).re) / 2

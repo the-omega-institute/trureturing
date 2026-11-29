@@ -33,43 +33,6 @@ internal sealed class FixedCarrierGramRankUpperDocument : IScribeDocumentDefinit
             Definition("def-fixed-carrier-gram-kernel-with-zero", "IsGramKernelWithZero",
                 "A kernel attaining zero",
                 "A Gram kernel with budget r attains zero when some pair x, y has K(x, y) = 0."),
-            Definition("def-fixed-carrier-gram-quadratic", "gramQuadratic", "The sampled Gram form",
-                "For a finite tuple p and coefficients a in the scalar type of K, the form is "
-                + "the sum over i of aᵢ times the sum over j of K(pᵢ, pⱼ) aⱼ. "
-                + "The scalar operations used are commutative addition with zero and multiplication."),
-            Describe.Lean(DescribeId.Create("thm-fixed-carrier-reflected-gram-quadratic"),
-                DeclarationHandle.Create(Owner + "reflected_gram_quadratic"),
-                H("The four-point reflected Gram form"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text("Let K take values in a commutative ring and be invariant under "
-                        + "adding the same element to both arguments in an additive commutative group. "
-                        + "Every diagonal entry equals d = K(0, 0). Set s = g − h − h. On the tuple "
-                        + "(0, g, h, g − h) with coefficients (1, −1, −c, c), the form equals "
-                        + "2d − (K(0, g) + K(g, 0)) "
-                        + "− 2c((K(0, h) − K(g, h)) + (K(h, 0) − K(h, g))) "
-                        + "+ c²(2d − (K(0, s) + K(s, 0))).")),
-                    Paragraph(Text("For a symmetric kernel with K(0, 0) = 1 this becomes "
-                        + "2(1 − K(0, g)) − 4c(K(0, h) − K(g, h)) + 2c²(1 − K(0, s))."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("thm-fixed-carrier-reflected-contrast-bound"),
-                DeclarationHandle.Create(Owner + "reflected_contrast_bound"),
-                H("The witness-level reflected contrast bound"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text("Let a symmetric, translation-invariant kernel K on an additive "
-                        + "commutative group take values in a linearly ordered field, with K(0, 0) = 1. "
-                        + "Write t = K(0, g), d = K(0, h) − K(g, h), and s = K(0, g − 2h). "
-                        + "Assume the Gram form on (0, g, h, g − h) is nonnegative on "
-                        + "(1, −1, −c, c) for each scalar c. Then d² ≤ (1 − t)(1 − s). "
-                        + "The hypothesis follows from positive semidefiniteness of the sampled matrix.")),
-                    Paragraph(Text("Half the reflected Gram form is the polynomial "
-                        + "(1 − t) − 2cd + c²(1 − s). Its nonnegativity gives a nonpositive "
-                        + "discriminant by Mathlib's discrim_le_zero, including the linear case s = 1. "
-                        + "At c = 0 it also gives t ≤ 1. If s ≥ 0, the product is at most 1 − t. "
-                        + "If moreover d ≠ 0 and d² = 1 − t, cancellation of the positive factor "
-                        + "d² forces s = 0."))),
-                DescribeRole.Theorem),
             Paragraph(Text("Let G = (ℤ/6ℤ) × ℤ. Work in the rational quadratic algebra "
                 + "with J² = −3 and let ζ = (1 + J)/2, of order six. For any unitary u, "
                 + "the character χᵤ(k, n) = ζᵏuⁿ takes values in the unitary group "
