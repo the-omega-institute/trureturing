@@ -47,7 +47,17 @@ internal sealed class MultilinearEvolutionDocument : IScribeDocumentDefinition
         var target = Arrow(X("J"), k);
         var f = X("f");
         var nu = X("nu");
-        return Some("nu", Call("Product", k, X("m"), target), Some("f", Call("LinearMap", k, v, target),
+        var x = X("x");
+        var j = X("j");
+        var slot = X("k");
+        var form = new Formula.Subscript(X("ell"), j);
+        var weight = new Formula.Subscript(X("w"), j);
+        var factors = Seq(new Formula.Subscript(Prod, Seq(slot, Sp, InMacro, Sp, Call("Fin", X("m")))),
+            Sp, new Formula.Apply(form, [new Formula.Apply(x, [slot])]));
+        var expansion = Seq(new Formula.Subscript(Sum, Seq(j, Sp, InMacro, Sp, Call("Fin", X("r")))),
+            Sp, Open, factors, Close, Sp, Cdot, Sp, weight);
+        var algorithm = All("x", Arrow(Call("Fin", X("m")), v), Eq(new Formula.Apply(X("mu"), [x]), expansion));
+        return Imp(algorithm, Some("nu", Call("Product", k, X("m"), target), Some("f", Call("LinearMap", k, v, target),
             And(Call("IsSymmetric", nu), And(Call("IsNaturalBasis", nu, Call("basisFun", k, X("J"))),
             And(Embedding(X("mu"), nu, f), And(
                 new Formula.Relation(Call("span", k, Call("range", nu)),
@@ -57,7 +67,7 @@ internal sealed class MultilinearEvolutionDocument : IScribeDocumentDefinition
                     And(All("x", v, All("j", Call("Fin", Call("finrank", k, v)),
                             Eq(Call("value", f, X("x"), Call("inr", X("j"))), Call("coord", X("j"), X("x"))))),
                         All("j", Call("Fin", Call("finrank", k, v)),
-                            Eq(Call("diagonal", nu, Call("inr", X("j"))), D(0)))))))))));
+                            Eq(Call("diagonal", nu, Call("inr", X("j"))), D(0))))))))))));
     }
 
     private static Formula Equivalence()
@@ -103,7 +113,7 @@ internal sealed class MultilinearEvolutionDocument : IScribeDocumentDefinition
         "Finite algorithms characterize evolution embeddings of finite-dimensional multilinear products.",
         H("Symmetric multilinear algorithms and evolution embeddings"),
         Blocks(
-            Paragraph(Text("Let K be a field in Lean universe u, m ≥ 2 an arity, and V a K-vector space. "
+            Paragraph(Text("Let K be a field in Lean universe u, m an arity, and V a K-vector space. "
                 + "Product(K, m, V) denotes a multilinear map with m copies of V as inputs and output in V. "
                 + "A natural Hamel basis annihilates each basis tuple using distinct indices in two slots. "
                 + "PreservesProduct means applying f to the source product gives the target product of the mapped tuple.")),
@@ -137,21 +147,22 @@ internal sealed class MultilinearEvolutionDocument : IScribeDocumentDefinition
                 + "repeated value, of the singleton value or of the selected tail entry."),
             DescribeResult("has-algorithm-of-embedding", "hasAlgorithm_of_embedding", "Recovering an algorithm from a Hamel embedding",
                 TransferNecessity(),
-                "For finite-dimensional V, take the union of the supports of the images of a source basis. "
+                "Assume m ≥ 2 and V finite-dimensional. Take the union of the supports of the images of a source basis. "
                 + "All embedded inputs have coordinates in that finite set. Multilinear expansion retains only constant "
                 + "basis tuples, and a linear left inverse sends the surviving target weights back to V. "
                 + "The carrier E and index I have independent universes and may have arbitrary dimension and cardinality."),
             DescribeResult("finite-envelope-of-algorithm", "finite_envelope_of_algorithm", "Finite coordinate target of an algorithm",
                 FiniteTarget(),
-                "Given an algorithm of length r on finite-dimensional V take J to be the disjoint sum of Fin r and "
-                + "Fin (finrank K V). In the formula, coord denotes the source basis coordinates, basisFun is the standard "
+                "Assume m ≥ 2 and V finite-dimensional. Supply linear forms ℓ indexed by Fin r and weights w in V "
+                + "satisfying the displayed expansion. Take J to be the disjoint sum of Fin r and Fin (finrank K V). "
+                + "In the formula, coord denotes the source basis coordinates, basisFun is the standard "
                 + "basis, diagonal evaluates ν on its constant basis tuple, and value is function application. The first "
                 + "coordinates are the algorithm forms. The remaining coordinates come from the dual basis and force "
                 + "injectivity. Their diagonal products are zero. Each of the first r diagonal products is the image "
                 + "of its algorithm weight, so every target product lies in the image."),
             DescribeResult("has-algorithm-iff-embedding", "hasAlgorithm_iff_embedding", "Equivalence for finite-dimensional sources",
                 Equivalence(),
-                "The finite coordinate target can be lifted to the stated carrier universe and its basis can be reindexed "
+                "Assume m ≥ 2 and V finite-dimensional. The finite coordinate target can be lifted to the stated carrier universe and its basis can be reindexed "
                 + "independently. The reverse direction uses the finite union of supports at the given carrier and index levels."),
             Describe.Lean(DescribeId.Create("algorithm-frobenius-exchange"),
                 DeclarationHandle.Create(Module + ".frobeniusExchange"),

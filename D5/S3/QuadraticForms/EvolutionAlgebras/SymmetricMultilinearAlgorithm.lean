@@ -356,26 +356,6 @@ private theorem eq_of_unit_transfers {A : Type*} {allowed : ι → Prop}
 
 end Compositions
 
-/-- Symmetry identifies the exchange condition with its instance for any one slot split. -/
-theorem frobeniusExchange_iff_on_split {K V W : Type*} [Field K]
-    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] {m q r : ℕ}
-    {μ : MultilinearMap K (fun _ : Fin m => V) W} (hsym : IsSymmetric μ) (e : Fin m ≃ Fin q ⊕ (Unit ⊕ Fin r)) :
-    FrobeniusExchange q μ ↔
-      ∀ (u v : V) (z : Fin r → V), μ (exchangeTuple e u v z) = μ (exchangeTuple e v u z) := by
-  constructor
-  · intro h
-    exact h r e
-  · intro h s d u v z
-    have hs : s = r := by simpa using Fintype.card_congr (d.symm.trans e)
-    subst s
-    let σ := d.trans e.symm
-    have permute (a b : V) :
-        exchangeTuple d a b z = exchangeTuple e a b z ∘ σ := by
-      funext k
-      simp [exchangeTuple, σ]
-    rw [permute u v, permute v u, hsym σ, hsym σ]
-    exact h u v z
-
 private theorem counts_exchangeTuple {ι : Type*} [DecidableEq ι] {m q r : ℕ}
     (e : Fin m ≃ Fin q ⊕ (Unit ⊕ Fin r)) (i j : ι) (t : Fin r → ι) :
     counts (exchangeTuple e i j t) = counts t + Pi.single i q + Pi.single j 1 := by

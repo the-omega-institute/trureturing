@@ -4,7 +4,7 @@
 
 Finite algorithms characterize evolution embeddings of finite-dimensional multilinear products.
 
-Let K be a field in Lean universe u, m ≥ 2 an arity, and V a K-vector space. Product(K, m, V) denotes a multilinear map with m copies of V as inputs and output in V. A natural Hamel basis annihilates each basis tuple using distinct indices in two slots. PreservesProduct means applying f to the source product gives the target product of the mapped tuple.
+Let K be a field in Lean universe u, m an arity, and V a K-vector space. Product(K, m, V) denotes a multilinear map with m copies of V as inputs and output in V. A natural Hamel basis annihilates each basis tuple using distinct indices in two slots. PreservesProduct means applying f to the source product gives the target product of the mapped tuple.
 
 **Definition 1.1 (Symmetry in the slots).**
 
@@ -78,11 +78,11 @@ $$\forall E \in \operatorname{Type}_{e},\; [\operatorname{AddCommGroup}\left(E\r
 
 *Commentary.*
 
-For finite-dimensional V, take the union of the supports of the images of a source basis. All embedded inputs have coordinates in that finite set. Multilinear expansion retains only constant basis tuples, and a linear left inverse sends the surviving target weights back to V. The carrier E and index I have independent universes and may have arbitrary dimension and cardinality.
+Assume m ≥ 2 and V finite-dimensional. Take the union of the supports of the images of a source basis. All embedded inputs have coordinates in that finite set. Multilinear expansion retains only constant basis tuples, and a linear left inverse sends the surviving target weights back to V. The carrier E and index I have independent universes and may have arbitrary dimension and cardinality.
 
 **Theorem 1.7 (Finite coordinate target of an algorithm).**
 
-$$\exists nu \in \operatorname{Product}\left(K, m, J \to K\right),\; \exists f \in \operatorname{LinearMap}\left(K, V, J \to K\right),\; \operatorname{IsSymmetric}\left(nu\right) \land \left(\operatorname{IsNaturalBasis}\left(nu, \operatorname{basisFun}\left(K, J\right)\right) \land \left(\left(\operatorname{Injective}\left(f\right) \land \operatorname{PreservesProduct}\left(mu, nu, f\right)\right) \land \left(\operatorname{span}\left(K, \operatorname{range}\left(nu\right)\right) \le \operatorname{range}\left(f\right) \land \left(\left(\forall x \in V,\; \forall j \in \operatorname{Fin}\left(r\right),\; \operatorname{value}\left(f, x, \operatorname{inl}\left(j\right)\right) = \operatorname{value}\left(ell, j, x\right)\right) \land \left(\left(\forall x \in V,\; \forall j \in \operatorname{Fin}\left(\operatorname{finrank}\left(K, V\right)\right),\; \operatorname{value}\left(f, x, \operatorname{inr}\left(j\right)\right) = \operatorname{coord}\left(j, x\right)\right) \land \left(\forall j \in \operatorname{Fin}\left(\operatorname{finrank}\left(K, V\right)\right),\; \operatorname{diagonal}\left(nu, \operatorname{inr}\left(j\right)\right) = 0\right)\right)\right)\right)\right)\right)$$
+$$\left(\forall x \in \operatorname{Fin}\left(m\right) \to V,\; mu\left(x\right) = \sum_{j \in \operatorname{Fin}\left(r\right)} (\prod_{k \in \operatorname{Fin}\left(m\right)} \left(ell_{j}\right)\left(x\left(k\right)\right)) \cdot w_{j}\right) \Rightarrow \left(\exists nu \in \operatorname{Product}\left(K, m, J \to K\right),\; \exists f \in \operatorname{LinearMap}\left(K, V, J \to K\right),\; \operatorname{IsSymmetric}\left(nu\right) \land \left(\operatorname{IsNaturalBasis}\left(nu, \operatorname{basisFun}\left(K, J\right)\right) \land \left(\left(\operatorname{Injective}\left(f\right) \land \operatorname{PreservesProduct}\left(mu, nu, f\right)\right) \land \left(\operatorname{span}\left(K, \operatorname{range}\left(nu\right)\right) \le \operatorname{range}\left(f\right) \land \left(\left(\forall x \in V,\; \forall j \in \operatorname{Fin}\left(r\right),\; \operatorname{value}\left(f, x, \operatorname{inl}\left(j\right)\right) = \operatorname{value}\left(ell, j, x\right)\right) \land \left(\left(\forall x \in V,\; \forall j \in \operatorname{Fin}\left(\operatorname{finrank}\left(K, V\right)\right),\; \operatorname{value}\left(f, x, \operatorname{inr}\left(j\right)\right) = \operatorname{coord}\left(j, x\right)\right) \land \left(\forall j \in \operatorname{Fin}\left(\operatorname{finrank}\left(K, V\right)\right),\; \operatorname{diagonal}\left(nu, \operatorname{inr}\left(j\right)\right) = 0\right)\right)\right)\right)\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/MultilinearEvolution.finite_envelope_of_algorithm` (`✓ std3`). ∎
 
@@ -90,7 +90,7 @@ $$\exists nu \in \operatorname{Product}\left(K, m, J \to K\right),\; \exists f \
 
 *Commentary.*
 
-Given an algorithm of length r on finite-dimensional V take J to be the disjoint sum of Fin r and Fin (finrank K V). In the formula, coord denotes the source basis coordinates, basisFun is the standard basis, diagonal evaluates ν on its constant basis tuple, and value is function application. The first coordinates are the algorithm forms. The remaining coordinates come from the dual basis and force injectivity. Their diagonal products are zero. Each of the first r diagonal products is the image of its algorithm weight, so every target product lies in the image.
+Assume m ≥ 2 and V finite-dimensional. Supply linear forms ℓ indexed by Fin r and weights w in V satisfying the displayed expansion. Take J to be the disjoint sum of Fin r and Fin (finrank K V). In the formula, coord denotes the source basis coordinates, basisFun is the standard basis, diagonal evaluates ν on its constant basis tuple, and value is function application. The first coordinates are the algorithm forms. The remaining coordinates come from the dual basis and force injectivity. Their diagonal products are zero. Each of the first r diagonal products is the image of its algorithm weight, so every target product lies in the image.
 
 **Theorem 1.8 (Equivalence for finite-dimensional sources).**
 
@@ -102,7 +102,7 @@ $$\operatorname{HasAlgorithm}\left(mu\right) \Leftrightarrow \left(\exists E \in
 
 *Commentary.*
 
-The finite coordinate target can be lifted to the stated carrier universe and its basis can be reindexed independently. The reverse direction uses the finite union of supports at the given carrier and index levels.
+Assume m ≥ 2 and V finite-dimensional. The finite coordinate target can be lifted to the stated carrier universe and its basis can be reindexed independently. The reverse direction uses the finite union of supports at the given carrier and index levels.
 
 **Theorem 1.9 (Frobenius exchange for algorithms).**
 

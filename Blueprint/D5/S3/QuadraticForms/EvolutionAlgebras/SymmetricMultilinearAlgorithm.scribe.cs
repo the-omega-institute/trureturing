@@ -12,25 +12,10 @@ internal sealed class SymmetricMultilinearAlgorithmDocument : IScribeDocumentDef
     private static Formula V(string name) => F.Id(name);
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(F.Seq(F.Operatorname, F.Grp(V(name))), [.. arguments]);
-    private static Formula Apply(Formula function, params Formula[] arguments) =>
-        new Formula.Apply(function, [.. arguments]);
-    private static Formula Eq(Formula left, Formula right) =>
-        new Formula.Relation(left, FormulaRelationOperator.Equal, right);
     private static Formula Imp(Formula left, Formula right) =>
         new Formula.Logic(left, FormulaLogicOperator.Implies, right);
     private static Formula Iff(Formula left, Formula right) =>
         new Formula.Logic(left, FormulaLogicOperator.Iff, right);
-    private static Formula All(string name, Formula type, Formula body) =>
-        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
-    private static Formula OnSplit(Formula product, Formula split, Formula arity)
-    {
-        var source = V("V");
-        var tail = new Formula.TypeArrow(Call("Fin", arity), source);
-        Formula Tuple(string u, string v) => Call("exchangeTuple", split, V(u), V(v), V("z"));
-        return All("u", source, All("v", source, All("z", tail,
-            Eq(Apply(product, Tuple("u", "v")), Apply(product, Tuple("v", "u"))))));
-    }
-
     private static readonly Formula ProductValue = F.Mu;
     private static readonly Formula Symmetry = Call("IsSymmetric", ProductValue);
     private static readonly Formula Algorithm = Call("HasAlgorithm", ProductValue);
@@ -56,15 +41,13 @@ internal sealed class SymmetricMultilinearAlgorithmDocument : IScribeDocumentDef
                 + "Only the source is assumed finite-dimensional in the existence theorems. "
                 + "MultilinearEvolution defines the shared symmetry, algorithm and exchange predicates "
                 + "and proves that every algorithm satisfies exchange over a finite field.")),
-            Describe.Lean(DescribeId.Create("one-split"), DeclarationHandle.Create(Module + ".frobeniusExchange_iff_on_split"),
-                H("One slot decomposition suffices"), StatementSource.FromAuthor(F.Disp(Iff(Exchange, OnSplit(ProductValue, V("e"), V("r"))))),
-                AssessedProvenance.FromRepo(Randriambololona),
-                Blocks(Paragraph(Text(
-                    "Fix e from Fin m to Fin q ⊕ (Unit ⊕ Fin r) and assume IsSymmetric μ. All decompositions "
-                    + "have the same residual arity by cardinality of the finite slots. "
-                    + "Composing their equivalences gives a slot permutation. Symmetry transports the identity "
-                    + "from the chosen decomposition to each other one. The forward direction specializes "
-                    + "the definition."))), DescribeRole.Theorem),
+            Paragraph(Text(
+                "For a symmetric map μ and a supplied split e from Fin m to Fin q ⊕ (Unit ⊕ Fin r), "
+                + "Frobenius exchange is equivalent to the exchange identity for e and all inputs u, v and z. "
+                + "The forward direction specializes the definition at e. For any other split d, equality of "
+                + "the slot cardinalities gives the same tail length r. Each exchange tuple for d is the "
+                + "corresponding tuple for e precomposed with e⁻¹ ∘ d. Symmetry under this slot permutation "
+                + "therefore gives the exchange identity for d.")),
             Describe.Lean(DescribeId.Create("infinite"), DeclarationHandle.Create(Module + ".hasAlgorithm_of_infinite"),
                 H("Every symmetric map over an infinite field has an algorithm"), StatementSource.FromAuthor(F.Disp(Imp(Symmetry, Algorithm))),
                 AssessedProvenance.FromRepo(Randriambololona),
