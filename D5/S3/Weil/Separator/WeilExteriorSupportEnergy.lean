@@ -11,6 +11,8 @@ import D5.S3.Weil.Separator.WeilSmallSupportCoercive
 import Mathlib.MeasureTheory.Group.LIntegral
 import D5.S3.Weil.TestFunctions.ExteriorDirichletEnergy
 
+/-! A support-volume bound for the native positive-shift gamma energy. -/
+
 noncomputable section
 
 namespace D5.S3.Weil.Separator.WeilExteriorSupportEnergy
@@ -31,7 +33,8 @@ private theorem integrable_translation_normSq (f : WeilTestFunction) (t : ℝ) :
   have hMass := integrable_normSq f
   have hShift := hMass.comp_sub_right t
   have hCorr := (integrable_correlation f t).re.const_mul 2
-  simpa only [Complex.normSq_sub] using (hMass.add hShift).sub hCorr
+  simpa only [Complex.normSq_sub, Pi.add_def, Pi.sub_def,
+    RCLike.re_eq_complex_re] using (hMass.add hShift).sub hCorr
 
 private theorem translation_energy_even (f : WeilTestFunction) (t : ℝ) :
     translationEnergy f (-t) = translationEnergy f t := by
@@ -114,10 +117,9 @@ private theorem radial_energy_eq_twice_jump (f : WeilTestFunction) :
         intro t
         by_cases ht : t < 0
         · have hnt : 0 < -t := by linarith
-          simp only [Set.mem_Iio, Set.mem_Ioi, ht, hnt,
-            indicator_of_mem, hEven]
+          rw [indicator_of_mem ht, indicator_of_mem hnt, hEven]
         · have hnt : ¬ 0 < -t := by linarith
-          simp only [Set.mem_Iio, Set.mem_Ioi, ht, hnt, indicator_of_notMem]
+          rw [indicator_of_notMem ht, indicator_of_notMem hnt]
       _ = _ := lintegral_neg_eq_self ((Ioi (0 : ℝ)).indicator H)
   have hHalf : (∫⁻ t : ℝ in Ioi 0, H t) =
       ENNReal.ofReal (archimedeanJumpEnergy f) := by
@@ -155,7 +157,7 @@ private theorem extendedJumpKernel_antitone : Antitone extendedJumpKernel := by
     intro hb
     simp only [hb, NNReal.coe_zero] at hbR
     exact (lt_irrefl (0 : ℝ)) hbR
-  simp only [extendedJumpKernel, if_neg ha, if_neg hb]
+  simp only [extendedJumpKernel, ite_eq_right ha, ite_eq_right hb]
   apply ENNReal.ofReal_le_ofReal
   have hNum : Real.exp (-(b : ℝ) / 2) ≤ Real.exp (-(a : ℝ) / 2) :=
     Real.exp_le_exp.mpr (by linarith)
@@ -193,9 +195,9 @@ private theorem extended_radial_energy_eq (f : WeilTestFunction) :
       · subst y
         simp [D5.S3.Weil.TestFunctions.ExteriorDirichletEnergy.radial, extendedJumpKernel]
       · have hyx : y - x ≠ 0 := sub_ne_zero.mpr (Ne.symm hxy)
-        have hn : ‖y - x‖₊ ≠ 0 := by simpa only [nnnorm_eq_zero] using hyx
+        have hn : ‖y - x‖₊ ≠ 0 := nnnorm_ne_zero_iff.mpr hyx
         unfold D5.S3.Weil.TestFunctions.ExteriorDirichletEnergy.radial
-        rw [extendedJumpKernel, if_neg hn]
+        rw [extendedJumpKernel, ite_eq_right hn]
         have hNorm : (‖y - x‖₊ : ℝ) = |x - y| := by
           change ‖y - x‖ = |x - y|
           rw [Real.norm_eq_abs, abs_sub_comm]
@@ -214,8 +216,9 @@ private theorem extended_tail_eq_native (r : ℝ≥0) (hr : 0 < r) :
     intro hy0
     subst y
     exact hy (show (0 : ℝ) ∈ Ioo (-(r : ℝ)) r from ⟨by linarith, hrR⟩)
-  have hn : ‖y‖₊ ≠ 0 := by simpa only [nnnorm_eq_zero] using hy0
-  rw [extendedJumpKernel, if_neg hn]
+  have hn : ‖y‖₊ ≠ 0 := nnnorm_ne_zero_iff.mpr hy0
+  change extendedJumpKernel ‖y‖₊ = _
+  simp only [extendedJumpKernel, ite_eq_right hn]
   change ENNReal.ofReal (archimedeanJumpDensity ‖y‖) = _
   rw [Real.norm_eq_abs]
 
