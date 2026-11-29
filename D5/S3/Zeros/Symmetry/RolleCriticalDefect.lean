@@ -4,11 +4,13 @@
    mirror-E: none(waiver:polynomial-critical-root-count)
    anchors: []
    utility: none
-   digest: An exact nonnegative critical defect refines Rolle's root count at every multiplicity. -/
+   digest: Two weak Laguerre tests along the finite derivative tower force real splitting. -/
 
 import D5.S3.Geometry.AlgebraicBoundary.TauCeti.Algebra.Polynomial.Sturm.CauchyIndex.Sequence
 import D5.S3.Geometry.AlgebraicBoundary.TauCeti.FieldTheory.IsRealClosed.Real
 import Mathlib.Tactic
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-! Multiplicity-resolved critical defects for real polynomials. -/
 
@@ -19,7 +21,8 @@ noncomputable section
 
 namespace D5.S3.Zeros.Symmetry.RolleCriticalDefect
 
-open Polynomial SignType
+open Polynomial SignType Filter Set
+open scoped Topology
 open scoped BigOperators
 
 /-- The even nonnegative root-count defect at a real critical point. Common
@@ -183,102 +186,173 @@ theorem roots_card_add_critical_defect (p : ℝ[X]) (hp : p.derivative ≠ 0) :
         (p.derivative.roots.card : ℤ) + 1 := by omega
   exact_mod_cast hz
 
-private theorem monomial_laguerre (n : ℕ) (a x : ℝ) :
-    0 ≤ ((monomial n a : ℝ[X]).derivative.eval x) ^ 2 -
-      (monomial n a).eval x * (monomial n a : ℝ[X]).derivative.derivative.eval x := by
-  rcases n with _ | _ | n
-  · simp [derivative_monomial]
-  · simpa [derivative_monomial] using sq_nonneg a
-  · have h₁ : n + 2 - 1 = n + 1 := by omega
-    have h₂ : n + 1 - 1 = n := by omega
-    simp only [derivative_monomial, h₁, h₂, eval_monomial, Nat.cast_add,
-      Nat.cast_ofNat, Nat.cast_one, pow_succ]
-    convert mul_nonneg (by positivity : (0 : ℝ) ≤ n + 2)
-      (sq_nonneg (a * x ^ n * x)) using 1 <;> ring
+/-- The numerator of the first generalized Laguerre expression. -/
+def firstLaguerre (p : ℝ[X]) : ℝ[X] :=
+  p.derivative ^ 2 - p * p.derivative.derivative
 
-private theorem shifted_even_power_laguerre (k : ℕ) (b x : ℝ) (hb : 0 ≤ b) :
-    let p : ℝ[X] := X ^ (2 * k + 2) - C b
-    0 ≤ p.derivative.eval x ^ 2 - p.eval x * p.derivative.derivative.eval x := by
-  dsimp only
-  have h₁ : 2 * k + 2 - 1 = 2 * k + 1 := by omega
-  have h₂ : 2 * k + 1 - 1 = 2 * k := by omega
-  simp only [derivative_sub, derivative_C, sub_zero, derivative_X_pow,
-    derivative_C_mul, h₁, h₂, eval_sub, eval_mul, eval_C, eval_pow, eval_X,
-    Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
-  have hpow : x ^ (2 * k) = (x ^ k) ^ 2 := by
-    rw [show 2 * k = k * 2 by omega, pow_mul]
-  simp only [pow_add, pow_one, hpow]
-  convert mul_nonneg (mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * k + 2)
-    (sq_nonneg (x ^ k)))
-    (add_nonneg (sq_nonneg (x ^ k * x))
-      (mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * k + 1) hb)) using 1 <;> ring
+/-- Twelve times the second generalized Laguerre expression. -/
+def secondLaguerreNumerator (p : ℝ[X]) : ℝ[X] :=
+  C 3 * p.derivative.derivative ^ 2 -
+    C 4 * p.derivative * p.derivative.derivative.derivative +
+    p * p.derivative.derivative.derivative.derivative
 
-private theorem derivative_monomial_form (n j : ℕ) (a : ℝ) :
-    ∃ d c, derivative^[j] (monomial n a : ℝ[X]) = monomial d c := by
-  induction j with
-  | zero => exact ⟨n, a, rfl⟩
-  | succ j ih =>
-    obtain ⟨d, c, hc⟩ := ih
-    refine ⟨d - 1, c * (d : ℝ), ?_⟩
-    rw [Function.iterate_succ_apply', hc, derivative_monomial]
+private theorem derivative_factor (n : ℕ) (r : ℝ) (u : ℝ[X]) :
+    ((X - C r) ^ (n + 1) * u).derivative =
+      (X - C r) ^ n * (C ((n + 1 : ℕ) : ℝ) * u + (X - C r) * u.derivative) := by
+  simp only [derivative_mul, derivative_pow, derivative_sub, derivative_X,
+    derivative_C, sub_zero, mul_one, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
+  ring
 
-/-- First Laguerre inequalities, even for the whole derivative tower, do not
-force real-rootedness. The degree and real-root deficit are unbounded. -/
-theorem laguerre_tower_unbounded_root_defect (m : ℕ) (hm : 1 ≤ m) (b : ℝ)
-    (hb : 0 < b) :
-    let p : ℝ[X] := X ^ (2 * m) - C b
-    p.natDegree = 2 * m ∧ p.roots.card = 2 ∧
-      ∀ (j : ℕ) (x : ℝ),
-        ((derivative^[j] p).derivative.eval x) ^ 2 -
-          (derivative^[j] p).eval x * (derivative^[j] p).derivative.derivative.eval x ≥ 0 := by
+private theorem residual_nonneg (v : ℝ[X]) (r : ℝ) (n : ℕ)
+    (h : ∀ x : ℝ, 0 ≤ (((X - C r) ^ n * v).eval x)) : 0 ≤ v.eval r := by
+  have ht : Tendsto (fun x : ℝ => v.eval x) (𝓝[>] r) (𝓝 (v.eval r)) :=
+    v.continuousAt.tendsto.mono_left inf_le_left
+  apply ge_of_tendsto ht
+  filter_upwards [self_mem_nhdsWithin] with x hx
+  have hp : 0 < (x - r) ^ n := pow_pos (sub_pos.mpr hx) n
+  exact (mul_nonneg_iff_of_pos_left hp).mp (by simpa using h x)
+
+private theorem double_critical_common (p u : ℝ[X]) (r : ℝ)
+    (hd : p.derivative = (X - C r) ^ 2 * u)
+    (hu : u.eval r ≠ 0)
+    (hA : ∀ x : ℝ, 0 ≤ (firstLaguerre p).eval x) : p.eval r = 0 := by
+  have hd2 : p.derivative.derivative =
+      (X - C r) * (C 2 * u + (X - C r) * u.derivative) := by
+    rw [hd]
+    simpa using derivative_factor 1 r u
+  have h1 : p.derivative.eval r = 0 := by simp [hd]
+  have h2 : p.derivative.derivative.eval r = 0 := by simp [hd2]
+  have h3 : p.derivative.derivative.derivative.eval r = 2 * u.eval r := by
+    rw [hd2]
+    simp [derivative_mul, derivative_add, derivative_C_mul, derivative_sub]
+  have hzero : (firstLaguerre p).eval r = 0 := by simp [firstLaguerre, h1, h2]
+  have hmin : IsLocalMin (fun x : ℝ => (firstLaguerre p).eval x) r := by
+    filter_upwards [] with x
+    rw [hzero]
+    exact hA x
+  have he := hmin.hasDerivAt_eq_zero ((firstLaguerre p).hasDerivAt r)
+  have hae : (firstLaguerre p).derivative.eval r =
+      -p.eval r * (2 * u.eval r) := by
+    simp [firstLaguerre, derivative_sub, derivative_pow, derivative_mul, h1, h2, h3]
+  rw [hae] at he
+  rcases mul_eq_zero.mp he with hp | hu'
+  · exact neg_eq_zero.mp hp
+  · exact False.elim (hu (by linarith))
+
+private theorem higher_critical_common (p u : ℝ[X]) (r : ℝ) (n : ℕ)
+    (hd : p.derivative = (X - C r) ^ (n + 3) * u)
+    (hu : u.eval r ≠ 0)
+    (hA : ∀ x : ℝ, 0 ≤ (firstLaguerre p).eval x)
+    (hB : ∀ x : ℝ, 0 ≤ (secondLaguerreNumerator p).eval x) : p.eval r = 0 := by
+  let Y : ℝ[X] := X - C r
+  let u1 := C ((n + 3 : ℕ) : ℝ) * u + Y * u.derivative
+  let u2 := C ((n + 2 : ℕ) : ℝ) * u1 + Y * u1.derivative
+  let u3 := C ((n + 1 : ℕ) : ℝ) * u2 + Y * u2.derivative
+  have h2 : p.derivative.derivative = Y ^ (n + 2) * u1 := by
+    rw [hd, show n + 3 = (n + 2) + 1 by omega, derivative_factor]
+    rfl
+  have h3 : p.derivative.derivative.derivative = Y ^ (n + 1) * u2 := by
+    rw [h2, show n + 2 = (n + 1) + 1 by omega]
+    exact derivative_factor (n + 1) r u1
+  have h4 : p.derivative.derivative.derivative.derivative = Y ^ n * u3 := by
+    rw [h3]
+    exact derivative_factor n r u2
+  let v := Y ^ (n + 4) * u ^ 2 - p * u1
+  let w := Y ^ (n + 4) * (C 3 * u1 ^ 2 - C 4 * u * u2) + p * u3
+  have hAf : firstLaguerre p = Y ^ (n + 2) * v := by
+    simp only [firstLaguerre, hd, h2]
+    change (Y ^ (n + 3) * u) ^ 2 - p * (Y ^ (n + 2) * u1) = _
+    dsimp only [v]
+    simp only [pow_add, pow_succ]
+    ring
+  have hBf : secondLaguerreNumerator p = Y ^ n * w := by
+    simp only [secondLaguerreNumerator, hd, h2, h3, h4]
+    change C 3 * (Y ^ (n + 2) * u1) ^ 2 -
+      C 4 * (Y ^ (n + 3) * u) * (Y ^ (n + 1) * u2) + p * (Y ^ n * u3) = _
+    dsimp only [w]
+    simp only [pow_add, pow_succ]
+    ring
+  have hv : 0 ≤ v.eval r := residual_nonneg v r (n + 2) (by simpa only [← hAf] using hA)
+  have hw : 0 ≤ w.eval r := residual_nonneg w r n (by simpa only [← hBf] using hB)
+  have hvv : v.eval r = -p.eval r * ((n + 3) * u.eval r) := by
+    simp [v, u1, Y]
+    ring
+  have hww : w.eval r = p.eval r * ((n + 1) * ((n + 2) * ((n + 3) * u.eval r))) := by
+    simp [w, u3, u2, u1, Y]
+  rw [hvv] at hv
+  rw [hww] at hw
+  have hc : (0 : ℝ) < (n + 1) * (n + 2) := by positivity
+  have hw' : 0 ≤ ((n + 1 : ℝ) * (n + 2)) *
+      (p.eval r * ((n + 3) * u.eval r)) := by
+    convert hw using 1 <;> ring
+  have hnonneg := (mul_nonneg_iff_of_pos_left hc).mp hw'
+  have hz : p.eval r * ((n + 3) * u.eval r) = 0 := by nlinarith
+  exact (mul_eq_zero.mp hz).resolve_right (mul_ne_zero (by positivity) hu)
+
+private theorem repeated_critical_common (p : ℝ[X]) (r : ℝ)
+    (hA : ∀ x : ℝ, 0 ≤ (firstLaguerre p).eval x)
+    (hB : 3 ≤ p.derivative.rootMultiplicity r →
+      ∀ x : ℝ, 0 ≤ (secondLaguerreNumerator p).eval x)
+    (hk : 2 ≤ p.derivative.rootMultiplicity r) : p.eval r = 0 := by
+  have hp : p.derivative ≠ 0 := by intro hz; simp [hz] at hk
+  let k := p.derivative.rootMultiplicity r
+  let u := p.derivative /ₘ (X - C r) ^ k
+  have hd : p.derivative = (X - C r) ^ k * u :=
+    (p.derivative.pow_mul_divByMonic_rootMultiplicity_eq r).symm
+  have hu : u.eval r ≠ 0 := eval_divByMonic_pow_rootMultiplicity_ne_zero r hp
+  by_cases hk2 : k = 2
+  · apply double_critical_common p u r (by simpa only [hk2] using hd) hu hA
+  · have hk3 : 3 ≤ k := by omega
+    obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_le hk3
+    apply higher_critical_common p u r n (by simpa only [hn, Nat.add_comm] using hd) hu hA
+    exact hB hk3
+
+/-- Two weak Laguerre tests along the finite derivative tower force every
+root to be real. The bounds use the actual degree and include multiple roots. -/
+theorem splits_of_two_laguerre_tower (p : ℝ[X])
+    (hA : ∀ j : ℕ, j + 2 ≤ p.natDegree →
+      ∀ x : ℝ, 0 ≤ (firstLaguerre (derivative^[j] p)).eval x)
+    (hB : ∀ j : ℕ, j + 4 ≤ p.natDegree →
+      ∀ x : ℝ, 0 ≤ (secondLaguerreNumerator (derivative^[j] p)).eval x) :
+    p.Splits := by
   classical
-  let p : ℝ[X] := X ^ (2 * m) - C b
-  have hn : 0 < 2 * m := by omega
-  have hk : 0 < 2 * m - 1 := by omega
-  have hdp : p.derivative = C (2 * m : ℝ) * X ^ (2 * m - 1) := by
-    simp [p, derivative_X_pow]
-  have hc : (2 * m : ℝ) ≠ 0 := by positivity
-  have hp : p.derivative ≠ 0 := by
-    rw [hdp]
-    exact mul_ne_zero (C_ne_zero.mpr hc) (pow_ne_zero _ X_ne_zero)
-  have hroots : p.derivative.roots = (2 * m - 1) • ({0} : Multiset ℝ) := by
-    rw [hdp, roots_C_mul_X_pow hc]
-  have hmult : p.derivative.rootMultiplicity 0 = 2 * m - 1 := by
-    rw [← count_roots, hroots]
-    simp
-  have hjet : 0 < (derivative^[2 * m - 1] p.derivative).eval 0 := by
-    rw [hdp, iterate_derivative_C_mul, iterate_derivative_X_pow_eq_C_mul]
-    simp only [eval_mul, eval_C, eval_pow, eval_X, Nat.sub_self, pow_zero, mul_one,
-      Nat.descFactorial_self]
-    positivity
-  have hpzero : p.eval 0 = -b := by simp [p, hn.ne']
-  have hz : p.eval 0 ≠ 0 := by rw [hpzero]; exact neg_ne_zero.mpr hb.ne'
-  have hbad : ¬ 0 < p.eval 0 * (derivative^[p.derivative.rootMultiplicity 0]
-      p.derivative).eval 0 := by
-    rw [hpzero, hmult]
-    exact not_lt.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hb.le) hjet.le)
-  have hdef : criticalDefect p 0 = 2 * m - 2 := by
-    simp only [criticalDefect, if_neg hz, hbad, and_false, ite_false, add_zero]
-    rw [hmult]
-    omega
-  have hs : p.derivative.roots.toFinset = {0} := by
-    ext x
-    simp [hroots, Multiset.mem_nsmul, hk.ne']
-  have hcount := roots_card_add_critical_defect p hp
-  rw [hs, Finset.sum_singleton, hdef, hroots] at hcount
-  simp only [Multiset.card_nsmul, Multiset.card_singleton, mul_one] at hcount
-  have hreal : p.roots.card = 2 := by omega
-  refine ⟨natDegree_X_pow_sub_C, hreal, ?_⟩
-  intro j x
-  cases j with
-  | zero =>
-    have he : 2 * m = 2 * (m - 1) + 2 := by omega
-    change 0 ≤ p.derivative.eval x ^ 2 - p.eval x * p.derivative.derivative.eval x
-    simpa only [p, he] using shifted_even_power_laguerre (m - 1) b x hb.le
-  | succ j =>
-    have hd : p.derivative = monomial (2 * m - 1) (2 * m : ℝ) := by
-      rw [hdp, C_mul_X_pow_eq_monomial]
-    obtain ⟨d, a, ha⟩ := derivative_monomial_form (2 * m - 1) j (2 * m : ℝ)
-    simpa only [Function.iterate_succ_apply, hd, ha] using monomial_laguerre d a x
+  induction hn : p.natDegree using Nat.strong_induction_on generalizing p with
+  | h n ih =>
+    by_cases hn1 : p.natDegree ≤ 1
+    · exact Splits.of_natDegree_le_one hn1
+    have hn0 : p.natDegree ≠ 0 := by omega
+    have hp : p.derivative ≠ 0 := derivative_ne_zero.mpr hn0
+    have hd : p.derivative.natDegree = p.natDegree - 1 := natDegree_derivative p
+    have hs : p.derivative.Splits := by
+      apply ih p.derivative.natDegree (by rw [← hn]; exact natDegree_derivative_lt hn0)
+        p.derivative
+      · intro j hj x
+        simpa only [← Function.iterate_succ_apply] using hA (j + 1) (by omega) x
+      · intro j hj x
+        simpa only [← Function.iterate_succ_apply] using hB (j + 1) (by omega) x
+      · rfl
+    have hdef : ∀ r ∈ p.derivative.roots.toFinset, criticalDefect p r = 0 := by
+      intro r hr
+      have hr0 : p.derivative.eval r = 0 := by
+        simpa only [Multiset.mem_toFinset, mem_roots hp, IsRoot] using hr
+      have hkpos : 0 < p.derivative.rootMultiplicity r :=
+        (rootMultiplicity_pos hp).mpr hr0
+      have hkbound : p.derivative.rootMultiplicity r ≤ p.derivative.natDegree := by
+        rw [← count_roots]
+        exact (Multiset.count_le_card _ _).trans (card_roots' _)
+      by_cases hk2 : 2 ≤ p.derivative.rootMultiplicity r
+      · have he : p.eval r = 0 := repeated_critical_common p r (hA 0 (by omega))
+          (fun hk3 => hB 0 (by omega)) hk2
+        simp [criticalDefect, he]
+      · have hk1 : p.derivative.rootMultiplicity r = 1 := by omega
+        have ha := hA 0 (by omega) r
+        have hprod : p.eval r * p.derivative.derivative.eval r ≤ 0 := by
+          simpa [firstLaguerre, hr0] using ha
+        simp [criticalDefect, hk1, not_lt.mpr hprod]
+    have hc := roots_card_add_critical_defect p hp
+    have hz : ∑ r ∈ p.derivative.roots.toFinset, criticalDefect p r = 0 :=
+      Finset.sum_eq_zero hdef
+    rw [hz, add_zero, (splits_iff_card_roots.mp hs)] at hc
+    exact splits_iff_card_roots.mpr (by omega)
 
 end D5.S3.Zeros.Symmetry.RolleCriticalDefect

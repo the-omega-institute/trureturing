@@ -75,55 +75,40 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-namespace Tower
-
-abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature Unit
-    (fun _ => ℝ) (fun _ => Bool)
-
-def actual : Realization signature :=
-  realize signature (fun _ _ y => decide (0 ≤ y)) (fun e => nomatch e)
-
-def rejected : Realization signature :=
-  realize signature (fun _ _ _ => false) (fun e => nomatch e)
-
-private theorem actual_dependence : ObservationalDependence signature actual := by
-  intro i
-  refine ⟨(), (-1 : ℝ), (1 : ℝ), ?_⟩
-  norm_num [actual, realize]
+namespace SplitCriterion
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ (m : ℕ) (_hm : 1 ≤ m) (b : ℝ) (_hb : 0 < b),
-    let p : ℝ[X] := X ^ (2 * m) - C b
-    p.natDegree = 2 * m ∧ p.roots.card = 2 ∧
-      ∀ (j : ℕ) (x : ℝ), R.readout () ()
-        (((derivative^[j] p).derivative.eval x) ^ 2 -
-          (derivative^[j] p).eval x *
-            (derivative^[j] p).derivative.derivative.eval x) = true
+  Law R := ∀ (p : ℝ[X]),
+    (∀ j : ℕ, j + 2 ≤ p.natDegree →
+      ∀ x : ℝ, 0 ≤ (firstLaguerre (derivative^[j] p)).eval x) →
+    (∀ j : ℕ, j + 4 ≤ p.natDegree →
+      ∀ x : ℝ, 0 ≤ (secondLaguerreNumerator (derivative^[j] p)).eval x) →
+    R.readout () () (p.roots.card, p.natDegree) = true
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hn := (h 1 (by omega) 1 (by norm_num)).2.2 0 0
+  have hn := h 0 (by intro j hj; simp only [natDegree_zero] at hj; omega)
+    (by intro j hj; simp only [natDegree_zero] at hj; omega)
   change false = true at hn
   cases hn
 
-def family : Registration arena (type_of% @laguerre_tower_unbounded_root_defect) where
+def family : Registration arena (type_of% @splits_of_two_laguerre_tower) where
   actual := actual
-  bridge := by simp only [arena, actual, realize, decide_eq_true_eq]
+  bridge := by
+    simp only [arena, actual, realize, decide_eq_true_eq, splits_iff_card_roots]
   variation := ⟨by
-    intro m hm b hb
-    simpa only [actual, realize, decide_eq_true_eq] using
-      laguerre_tower_unbounded_root_defect m hm b hb,
+    intro p hA hB
+    exact decide_eq_true (splits_iff_card_roots.mp (splits_of_two_laguerre_tower p hA hB)),
     rejected, rejected_law⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     arena.Law actual rejected rejected_law
   dependence := actual_dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@laguerre_tower_unbounded_root_defect) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Zeros.Symmetry.RolleCriticalDefect.Tower.unit
-  realizationName := `Reg.D5.S3.Zeros.Symmetry.RolleCriticalDefect.Tower.family
+    (@splits_of_two_laguerre_tower) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Zeros.Symmetry.RolleCriticalDefect.SplitCriterion.unit
+  realizationName := `Reg.D5.S3.Zeros.Symmetry.RolleCriticalDefect.SplitCriterion.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -133,7 +118,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ y => decide (0 ≤ y)) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ y => decide (y.1 = y.2)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -143,6 +128,6 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-end Tower
+end SplitCriterion
 
 end Reg.D5.S3.Zeros.Symmetry.RolleCriticalDefect

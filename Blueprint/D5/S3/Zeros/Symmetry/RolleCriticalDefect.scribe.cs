@@ -9,8 +9,8 @@ internal sealed class RolleCriticalDefectDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Zeros/Symmetry/RolleCriticalDefect.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Real-root multiplicities and explicit nonnegative critical defects satisfy an exact Rolle count.",
-        H("Multiplicity-Resolved Rolle Defects"),
+        "Two weak Laguerre tests along the finite derivative tower force real splitting.",
+        H("Two-Level Laguerre Splitting"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("critical-defect"),
@@ -67,34 +67,67 @@ internal sealed class RolleCriticalDefectDocument : IScribeDocumentDefinition
                         + "bound on the de Bruijn-Newman constant."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("laguerre-tower-root-deficit"),
-                DeclarationHandle.Create(Prefix + "laguerre_tower_unbounded_root_defect"),
-                H("An unbounded obstruction to first Laguerre tests"),
+                DescribeId.Create("first-laguerre-polynomial"),
+                DeclarationHandle.Create(Prefix + "firstLaguerre"),
+                H("The first Laguerre polynomial"),
+                StatementSource.FromAuthor(LaguerreFormula(false)),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Write D(q) for the formal derivative, A(q) for firstLaguerre(q), "
+                    + "and J(p,j) for the jth formal derivative of p. The first generalized "
+                    + "Laguerre expression is A(q)(x)=q'(x)^2-q(x)q''(x)."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("second-laguerre-polynomial"),
+                DeclarationHandle.Create(Prefix + "secondLaguerreNumerator"),
+                H("The second Laguerre numerator"),
+                StatementSource.FromAuthor(LaguerreFormula(true)),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Write B(q) for secondLaguerreNumerator(q). The second generalized "
+                    + "Laguerre expression is B(q)/12; keeping its integer numerator "
+                    + "does not change nonnegativity."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("two-level-laguerre-splitting"),
+                DeclarationHandle.Create(Prefix + "splits_of_two_laguerre_tower"),
+                H("Two weak tests along the derivative tower suffice"),
                 StatementSource.FromAuthor(TowerFormula()),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Set P(m,b)=X^(2m)-b for a positive integer m and a positive real b. "
-                        + "Write J(q,j) for the jth formal derivative of q, and "
-                        + "L(q,x)=q'(x)^2-q(x)q''(x). Every member has degree 2m and "
-                        + "exactly two real roots counted with multiplicity, while "
-                        + "L(J(P(m,b),j),x) is nonnegative for every derivative order and "
-                        + "every real x. Thus the deficit of real roots is 2m-2 and is "
-                        + "unbounded. For m at least two these polynomials are not real-rooted. "
-                        + "The degree-two endpoint is included.")),
+                        "For a real polynomial p of actual degree N, assume A(J(p,j))(x) "
+                        + "is nonnegative for all real x whenever j+2 is at most N, and "
+                        + "B(J(p,j))(x) is nonnegative whenever j+4 is at most N. Then p "
+                        + "splits over the reals. Zero polynomials, constants, linear "
+                        + "polynomials and repeated roots are included. The degree cutoffs "
+                        + "avoid truncated subtraction and omit identically unnecessary tests.")),
                     Paragraph(Text(
-                        "At derivative order zero, writing n=2m gives "
-                        + "L(P,x)=n x^(n-2)(x^n+(n-1)b), a product of nonnegative factors. "
-                        + "Every positive derivative is a scalar monomial. For a monomial "
-                        + "a X^d with d positive its Laguerre expression is "
-                        + "a^2 d x^(2d-2), and constants give zero. The unique critical "
-                        + "point of P is zero, of multiplicity 2m-1. Its critical value "
-                        + "is negative and its first nonzero derivative value is positive, "
-                        + "so its exact Rolle defect is 2m-2. The root-count identity "
-                        + "above therefore gives two real roots. The first Laguerre inequalities "
-                        + "at every derivative order are therefore insufficient to force "
-                        + "real-rootedness. This makes no claim against the full generalized Laguerre or "
-                        + "all-degree Jensen hyperbolicity criteria."))),
+                        "The decisive local step excludes a repeated root r of p' with "
+                        + "p(r) nonzero. If its multiplicity is two, A(p) vanishes at r "
+                        + "but has nonzero derivative, contradicting a local minimum. If "
+                        + "its multiplicity k is at least three, factor A(p)=(X-r)^(k-1)v "
+                        + "and B(p)=(X-r)^(k-3)w. Their residual values satisfy "
+                        + "w(r)=-(k-1)(k-2)v(r) with v(r) nonzero. Continuity from the "
+                        + "right and the two nonnegative expressions force both residual "
+                        + "values to be nonnegative, a contradiction.")),
+                    Paragraph(Text(
+                        "Induct on actual degree. The derivative inherits the two tests "
+                        + "and splits by induction. Every repeated critical root is common, "
+                        + "and at a simple critical root A(p)(r)=-p(r)p''(r) is nonnegative. "
+                        + "Thus every critical defect vanishes. The exact Rolle identity "
+                        + "gives R(p)=R(p')+1=N, which is equivalent to real splitting.")),
+                    Paragraph(Text(
+                        "Chamberland, When Are All the Zeros of a Polynomial Real and "
+                        + "Distinct?, American Mathematical Monthly 127 (2020), 449-451, "
+                        + "https://chamberland.math.grinnell.edu/papers/zeros4.pdf, "
+                        + "gives a related strict first-level criterion. Weak first-level "
+                        + "tests alone fail, for example for X^4-1. The second-level test "
+                        + "here controls flat critical points. This finite-polynomial "
+                        + "sufficiency theorem assumes no Riemann hypothesis. Applying "
+                        + "it to theta-source Jensen polynomials requires an independent "
+                        + "supplier of both inequalities at every required derivative level; "
+                        + "no such theta estimate or de Bruijn-Newman bound is asserted."))),
                 DescribeRole.Theorem))));
 
     private static Formula Real => Seq(Mathbb, Grp(F.Id("R")));
@@ -129,16 +162,29 @@ internal sealed class RolleCriticalDefectDocument : IScribeDocumentDefinition
                 Call("R", p), Sp, Plus, Sp, sum, Sp, Eq, Sp,
                 Call("R", dp), Sp, Plus, Sp, D(1))));
     }
+    private static Formula LaguerreFormula(bool second)
+    {
+        var p = F.Id("p");
+        var dp = Call("D", p); var ddp = Call("D", dp);
+        var dddp = Call("D", ddp); var ddddp = Call("D", dddp);
+        var rhs = second
+            ? Seq(D(3), Seq(ddp, Caret, Grp(D(2))), Sp, Minus, Sp, D(4), dp, dddp,
+                Sp, Plus, Sp, p, ddddp)
+            : Seq(Seq(dp, Caret, Grp(D(2))), Sp, Minus, Sp, p, ddp);
+        return Disp(All("p", Poly,
+            Seq(Call(second ? "B" : "A", p), Sp, Eq, Sp, rhs)));
+    }
     private static Formula TowerFormula()
     {
-        var m = F.Id("m"); var b = F.Id("b"); var j = F.Id("j"); var x = F.Id("x");
-        var p = Call("P", m, b);
-        return Disp(All("m", Seq(Mathbb, Grp(F.Id("N"))), All("b", Real,
-            Seq(D(1), Sp, Le, Sp, m, Sp, Land, Sp, D(0), Sp, Lt, Sp, b,
-                Sp, Rightarrow, Sp, Call("natDegree", p), Sp, Eq, Sp, D(2), m,
-                Sp, Land, Sp, Call("R", p), Sp, Eq, Sp, D(2), Sp, Land, Sp,
-                All("j", Seq(Mathbb, Grp(F.Id("N"))), All("x", Real,
-                    Seq(D(0), Sp, Le, Sp, Call("L", Call("J", p, j), x))))))));
+        var p = F.Id("p"); var j = F.Id("j"); var x = F.Id("x");
+        var naturals = Seq(Mathbb, Grp(F.Id("N")));
+        Formula Test(string name, byte cutoff) => All("j", naturals,
+            Seq(j, Sp, Plus, Sp, D(cutoff), Sp, Le, Sp, Call("natDegree", p),
+                Sp, Rightarrow, Sp, All("x", Real,
+                    Seq(D(0), Sp, Le, Sp, Eval(Call(name, Call("J", p, j)), x)))));
+        return Disp(All("p", Poly,
+            Seq(Grp(Test("A", 2), Sp, Land, Sp, Test("B", 4)), Sp,
+                Rightarrow, Sp, Call("Splits", p))));
     }
 
 }
