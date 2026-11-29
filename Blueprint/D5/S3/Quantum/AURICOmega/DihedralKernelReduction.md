@@ -2,11 +2,23 @@
 
 ## Abstract
 
-Which group kernels can be realized at a fixed rotation and reflection?
+Which group-kernel readings occur at a fixed rotation and reflection?
 
-Let G be any group and K a real kernel on G, normalized on the diagonal, entrywise nonnegative, symmetric, invariant under simultaneous left and right translations, and positive semidefinite on every finite indexed list with real coefficients. For probes g and h write t = K(1,g), d = K(1,h) − K(g,h), and J = 1 − K(gh,hg). The input contrast d is unrestricted.
+Let K be a symmetric, entrywise nonnegative real group kernel, normalized on the diagonal, invariant under common left and right translation, and positive semidefinite on every finite indexed list with real coefficients. For probes g,h the overlap is t = K(1,g) and the order discrepancy is J = 1 − K(gh,hg).
 
-**Theorem 1.1 (Exact attainable pairs from integer profiles).**
+**Theorem 1.1 (One profile for the source and its fixed dihedral realization).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/DihedralKernelReduction.dihedral_profile_transfer`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/DihedralKernelReduction.dihedral_profile_transfer` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a source group in any universe, gⁿ=1 supplies one even, normalized, entrywise nonnegative positive definite profile F on ZMod(2n) with F(1)=t and F(2)=1−J. Its zero extension on reflections defines a kernel on the fixed dihedral carrier with overlap t, zero contrast and discrepancy J at the unit rotation and the reflection about zero. When K has rational entries, the same F and its dihedral kernel both take rational values. For n>0 this carrier has 4n elements, and for n=0 its rotations form the integer line.
+
+**Theorem 1.2 (Exact attainable pairs from integer profiles).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/DihedralKernelReduction.attainable_iff_profile`
 
@@ -16,13 +28,14 @@ Lean statement: `D5/S3/Quantum/AURICOmega/DihedralKernelReduction.attainable_iff
 
 *Commentary.*
 
-For groups in Type, a real pair (t,J) is attainable exactly when an integer profile as above has F(1) = t and F(2) = 1−J. The reverse implication uses the zero extension to the infinite dihedral group.
+Fix any type universe. A group in that universe realizes a real pair (t,J) exactly when an integer profile as above has F(1)=t and F(2)=1−J. The reverse implication transports the kernel of the zero extension on the infinite dihedral group into the chosen universe.
 
-The first sample is the overlap, and one minus the second sample is the order discrepancy. A profile has F(0)=1, is even and nonnegative, and gives a positive semidefinite difference table on every finite indexed list, including repeated points. The path goes through (k,−k) at time 2k and (k+1,−k) at time 2k+1. Differences agree up to interchange and simultaneous inversion, so the pulled-back finite tables are Gram tables. Extending by zero on reflections gives the reverse witness on the infinite dihedral group.
+On the two cyclic dials the path reaches (k,−k) at time 2k and (k+1,−k) at time 2k+1. A displacement agrees with one from the origin up to interchange and simultaneous inversion. Each difference table is therefore a Gram table. Zero extension gives two positive semidefinite blocks and zero between them.
 
-The bilingual draft proposes this application for Quantum Geometry, §25.1.4. [Bilingual application draft](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7245260362)
+Quantum Geometry §25.1.4 first applies the periodic transfer with rational entries and then identifies the unrestricted readings by the integer converse. [Bilingual manuscript passage](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7250611961)
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/DihedralKernelReduction.attainable_iff_profile`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/DihedralKernelReduction.dihedral_profile_transfer`
 - Dependency: [D5/S3/Quantum/AURICOmega/CoordinateInterchangeKernel](CoordinateInterchangeKernel.md)

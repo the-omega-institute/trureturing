@@ -2,7 +2,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import D5.S3.Quantum.AURICOmega.DihedralKernelReduction
 
-/-! Source-bound first reading of the unrestricted integer profile. -/
+/-! Source-bound first sample of the integer and finite-period transfers. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.DihedralKernelReduction
 
@@ -28,8 +28,13 @@ private theorem constant_isKernel (G : Type*) [Group G] : IsKernel (constantKern
     simp only [constantKernel, mul_one, ← Finset.mul_sum, ← Finset.sum_mul]
     exact mul_self_nonneg _
 
-private theorem constant_attainable : Attainable 1 0 := by
-  refine ⟨Unit, inferInstance, constantKernel Unit, 1, 1, constant_isKernel Unit, rfl, ?_⟩
+universe u
+
+private theorem constant_attainable :
+    ∃ (G : Type u) (_ : Group G) (K : G → G → ℝ) (g h : G),
+      IsKernel K ∧ overlap K g = 1 ∧ discrepancy K g h = 0 := by
+  let G := ULift.{u} Unit
+  refine ⟨G, inferInstance, constantKernel G, 1, 1, constant_isKernel G, rfl, ?_⟩
   norm_num [discrepancy, constantKernel]
 
 namespace IntegerProfile
@@ -46,37 +51,39 @@ private def rejected : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ t J : ℝ, Attainable t J ↔ ∃ F : Cyclic 0 → ℝ, IsProfile F ∧
+  Law R := ∀ t J : ℝ,
+    (∃ (G : Type u) (_ : Group G) (K : G → G → ℝ) (g h : G),
+      IsKernel K ∧ overlap K g = t ∧ discrepancy K g h = J) ↔ ∃ F : Cyclic 0 → ℝ, IsProfile F ∧
       R.readout () () F = t ∧
       1 - F (Multiplicative.ofAdd (2 : ZMod 0)) = J
 
-private theorem rejected_law : ¬ arena.Law rejected := by
+private theorem rejected_law : ¬ arena.{u}.Law rejected := by
   intro h
-  obtain ⟨_F, _, hRead, _⟩ := (h 1 0).mp constant_attainable
+  obtain ⟨_F, _, hRead, _⟩ := (h 1 0).mp constant_attainable.{u}
   change (2 : ℝ) = 1 at hRead
   norm_num [overlap, discrepancy, constantKernel] at hRead
 
-def family : Registration arena (type_of% @attainable_iff_profile) where
+def family : Registration arena.{u} (type_of% @attainable_iff_profile.{u}) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@attainable_iff_profile, rejected, rejected_law⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
+  variation := ⟨@attainable_iff_profile.{u}, rejected, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.{u}.Law actual rejected rejected_law
   dependence := by
     intro _
     refine ⟨(), fun _ => 1, fun _ => 0, ?_⟩
     norm_num [actual, realize, discrepancy, constantKernel]
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@attainable_iff_profile) (Realization signature) Unit Unit where
+    (@attainable_iff_profile.{u}) (Realization signature) Unit Unit where
   unitName := `Reg.D5.S3.Quantum.AURICOmega.DihedralKernelReduction.IntegerProfile.unit
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.DihedralKernelReduction.IntegerProfile.family
   realizationSource := none
   generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source arena ⟨family⟩
+  realization := .source arena.{u} ⟨family.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature (fun _ _ F => F (Multiplicative.ofAdd 1)) (fun e => nomatch e))
@@ -99,6 +106,83 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end IntegerProfile
+
+namespace PeriodTransfer
+
+private abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature ℕ
+    (fun n => Cyclic (2*n) → ℝ) (fun _ => ℝ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ F => F (Multiplicative.ofAdd 1)) (fun e => nomatch e)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 2) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {G : Type u} [Group G] {K : G → G → ℝ}
+    (_ : IsKernel K) (g h : G) (n : ℕ) (_ : g ^ n = 1),
+    ∃ F : Cyclic (2*n) → ℝ, R.readout () n F = overlap K g ∧
+      1 - F (Multiplicative.ofAdd (2 : ZMod (2*n))) = discrepancy K g h ∧
+      IsProfile F ∧
+      (RationalEntries K → ∀ k, ∃ q : ℚ, F k = (q : ℝ)) ∧
+      (let L := kernelOf (dihedralReading F)
+       IsKernel L ∧ (RationalEntries K → RationalEntries L) ∧
+       overlap L (.r 1) = overlap K g ∧ contrast L (.r 1) (.sr 0) = 0 ∧
+       discrepancy L (.r 1) (.sr 0) = discrepancy K g h)
+
+private theorem rejected_law : ¬ arena.{u}.Law rejected := by
+  intro h
+  let G := ULift.{u} Unit
+  obtain ⟨_, hbad, _⟩ := h (constant_isKernel G) 1 1 2 (one_pow 2)
+  change (2 : ℝ) = 1 at hbad
+  norm_num at hbad
+
+def family : Registration arena.{u} (type_of% @dihedral_profile_transfer.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@dihedral_profile_transfer.{u}, rejected, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.{u}.Law actual rejected rejected_law
+  dependence := by
+    intro _
+    refine ⟨2, fun _ => 1, fun _ => 0, ?_⟩
+    norm_num [actual, realize, discrepancy, constantKernel]
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@dihedral_profile_transfer.{u}) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Quantum.AURICOmega.DihedralKernelReduction.PeriodTransfer.unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.DihedralKernelReduction.PeriodTransfer.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨family.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ F => F (Multiplicative.ofAdd 1)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.DihedralKernelReduction
+    definition := none
+    coordinates := #[6]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 8
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end PeriodTransfer
 
 end
 end Reg.D5.S3.Quantum.AURICOmega.DihedralKernelReduction

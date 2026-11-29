@@ -8,6 +8,7 @@
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.AURICOmega.CoordinateInterchangeKernel
+import Mathlib.Algebra.Group.ULift
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.Tactic.Linarith
 
@@ -243,7 +244,8 @@ private theorem profile_of_lattice {n : ℕ} {L : Wn n → Wn n → ℝ} (hL : I
 
 open DihedralGroup (r sr)
 
-private def dihedralReading {m : ℕ} (F : Cyclic m → ℝ) : DihedralGroup m → ℝ
+/-- Extend a cyclic profile to the dihedral carrier by assigning zero to each reflection. -/
+def dihedralReading {m : ℕ} (F : Cyclic m → ℝ) : DihedralGroup m → ℝ
   | r a => F (Multiplicative.ofAdd a)
   | sr _ => 0
 
@@ -317,31 +319,54 @@ private theorem dihedral_rational {m : ℕ} {F : Cyclic m → ℝ}
   | r a => exact hF _
   | sr a => exact ⟨0, Rat.cast_zero.symm⟩
 
-/-- Give the rotations the profile and the reflections zero. At the fixed probes,
-the contrast vanishes and the order discrepancy reads the second profile entry. -/
-private theorem dihedral_of_profile {m : ℕ} {F : Cyclic m → ℝ} (hF : IsProfile F) :
-    ∃ L : DihedralGroup m → DihedralGroup m → ℝ, IsKernel L ∧
-      ((∀ a, ∃ q : ℚ, F a = (q : ℝ)) → RationalEntries L) ∧
-      overlap L (r 1) = F (Multiplicative.ofAdd 1) ∧ contrast L (r 1) (sr 0) = 0 ∧
-      discrepancy L (r 1) (sr 0) = 1 - F (Multiplicative.ofAdd (2 : ZMod m)) :=
-  ⟨kernelOf (dihedralReading F), dihedral_isKernel hF, dihedral_rational,
-    dihedral_readings F⟩
+/-- In any source universe, one cyclic profile and its zero extension to the fixed
+dihedral group realize the original overlap and discrepancy and preserve rationality.
+For modulus zero the source order condition is automatic. -/
+theorem dihedral_profile_transfer {G : Type*} [Group G] {K : G → G → ℝ}
+    (hK : IsKernel K) (g h : G) (n : ℕ) (hn : g ^ n = 1) :
+    ∃ F : Cyclic (2*n) → ℝ, F (Multiplicative.ofAdd 1) = overlap K g ∧
+      1 - F (Multiplicative.ofAdd (2 : ZMod (2*n))) = discrepancy K g h ∧
+      IsProfile F ∧
+      (RationalEntries K → ∀ k, ∃ q : ℚ, F k = (q : ℝ)) ∧
+      (let L := kernelOf (dihedralReading F)
+       IsKernel L ∧ (RationalEntries K → RationalEntries L) ∧
+       overlap L (r 1) = overlap K g ∧ contrast L (r 1) (sr 0) = 0 ∧
+       discrepancy L (r 1) (sr 0) = discrepancy K g h) := by
+  obtain ⟨W, hW, hWr, ht, _, hJ⟩ := fixed_cyclic_reduction hK g h n hn
+  obtain ⟨F, hF, hFr, ht', hJ'⟩ := profile_of_lattice hW
+  have hr := fun hk => hFr (hWr hk)
+  have h₁ := ht'.trans ht
+  have h₂ := hJ'.trans hJ
+  obtain ⟨htL, hdL, hJL⟩ := dihedral_readings F
+  exact ⟨F, h₁, h₂, hF, hr, dihedral_isKernel hF, fun hk => dihedral_rational (hr hk),
+    htL.trans h₁, hdL, hJL.trans h₂⟩
 
+universe u
 
-/-- The unrestricted overlap and order-discrepancy pairs in the base universe are
-exactly the first two readings of normalized, nonnegative, even positive definite profiles. -/
+/-- At every universe, unrestricted attainable pairs are exactly the first two
+readings of normalized, nonnegative, even positive definite integer profiles. -/
 theorem attainable_iff_profile (t J : ℝ) :
-    Attainable t J ↔ ∃ F : Cyclic 0 → ℝ, IsProfile F ∧
-      F (Multiplicative.ofAdd (1 : ZMod 0)) = t ∧
-      1 - F (Multiplicative.ofAdd (2 : ZMod 0)) = J := by
+    (∃ (G : Type u) (_ : Group G) (K : G → G → ℝ) (g h : G),
+      IsKernel K ∧ overlap K g = t ∧ discrepancy K g h = J) ↔
+      ∃ F : Cyclic 0 → ℝ, IsProfile F ∧ F (Multiplicative.ofAdd 1) = t ∧
+        1 - F (Multiplicative.ofAdd (2 : ZMod 0)) = J := by
   constructor
-  · intro h
-    obtain ⟨L, hL, ht, _, hJ⟩ := (attainable_iff_fixed t J).mp h
-    obtain ⟨F, hF, _, h₁, h₂⟩ := profile_of_lattice (n := 0) hL
+  · rintro ⟨G, _, K, g, h, hK, ht, hJ⟩
+    obtain ⟨F, h₁, h₂, hF, _, _⟩ := dihedral_profile_transfer hK g h 0 (pow_zero g)
     exact ⟨F, hF, h₁.trans ht, h₂.trans hJ⟩
   · rintro ⟨F, hF, ht, hJ⟩
-    obtain ⟨L, hL, _, h₁, _, h₂⟩ := dihedral_of_profile hF
-    exact ⟨DihedralGroup 0, inferInstance, L, .r 1, .sr 0,
-      hL, h₁.trans ht, h₂.trans hJ⟩
+    let L := kernelOf (dihedralReading F)
+    let K (x y : ULift.{u} (DihedralGroup 0)) := L x.down y.down
+    have hL : IsKernel L := dihedral_isKernel hF
+    have hK : IsKernel K := {
+      normalized := fun x => hL.normalized x.down
+      nonneg := fun x y => hL.nonneg x.down y.down
+      symmetric := fun x y => hL.symmetric x.down y.down
+      left := fun z x y => hL.left z.down x.down y.down
+      right := fun z x y => hL.right z.down x.down y.down
+      psd := fun n x c => hL.psd n (fun i => (x i).down) c }
+    obtain ⟨h₁, _, h₂⟩ := dihedral_readings F
+    exact ⟨ULift.{u} (DihedralGroup 0), inferInstance, K, ⟨r 1⟩, ⟨sr 0⟩,
+      hK, h₁.trans ht, h₂.trans hJ⟩
 
 end D5.S3.Quantum.AURICOmega.DihedralKernelReduction
