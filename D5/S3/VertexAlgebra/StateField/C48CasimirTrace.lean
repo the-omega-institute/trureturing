@@ -2828,6 +2828,104 @@ theorem primaryProduct_decomposition (vir : VirasoroRelations F ω)
 
 #print axioms primaryProduct_decomposition
 
+private theorem primaryProduct_skew {a b : V} (ha : a ∈ G.grade 3) (hb : b ∈ G.grade 3)
+    (m : ℕ) (hm : m ≤ 5) :
+    μ m a b = ∑ j ∈ Finset.range (6 - m),
+      (((-1 : ℂ) ^ ((m : ℤ) + (j : ℤ) + 1)) / (j.factorial : ℂ)) •
+        (F.translation ^ j) (μ ((m : ℤ) + (j : ℤ)) b a) := by
+  let term (j : ℕ) := (((-1 : ℂ) ^ ((m : ℤ) + (j : ℤ) + 1)) / (j.factorial : ℂ)) •
+    (F.translation ^ j) (μ ((m : ℤ) + (j : ℤ)) b a)
+  have skew := ((SkewSymmetry.skew_symmetry F a b).1 m).2
+  change μ m a b = ∑ᶠ j, term j at skew
+  rw [skew]
+  apply finsum_eq_sum_of_support_subset
+  intro j hj
+  by_contra hs
+  have notInRange : ¬ j < 6 - m := fun h => hs (Finset.mem_range.mpr h)
+  have high : (5 : ℤ) < (m : ℤ) + (j : ℤ) := by omega
+  exact hj (by simp [term, gradeThree_mode_zero hb ha high])
+
+private theorem primaryProduct_vacuum_translation (vir : VirasoroRelations F ω) :
+    L (-1) w₂ = (2 : ℂ) • w₃ ∧
+    L (-1) w₄ - (1 / 6 : ℂ) • L (-1) (L (-1) w₃) = (2 : ℂ) • w₅ := by
+  have h2 := actOnWord_sound vir (-1) [2]
+  have h3 := actOnWord_sound vir (-1) [3]
+  have h4 := actOnWord_sound vir (-1) [4]
+  have h22 := actOnWord_sound vir (-1) [2, 2]
+  norm_num [actOnWord, C48VacuumWard.central] at h2 h3 h4 h22
+  change L (-1) (vacuumWord F ω [2]) = vacuumWord F ω [3] at h2
+  change L (-1) (vacuumWord F ω [3]) = (2 : ℂ) • vacuumWord F ω [4] at h3
+  change L (-1) (vacuumWord F ω [4]) = (3 : ℂ) • vacuumWord F ω [5] at h4
+  change L (-1) (vacuumWord F ω [2, 2]) =
+    vacuumWord F ω [2, 3] + vacuumWord F ω [3, 2] at h22
+  have comm := vir (-2) (-3) F.vacuum
+  norm_num [C48VacuumWard.central] at comm
+  change vacuumWord F ω [2, 3] = vacuumWord F ω [3, 2] + vacuumWord F ω [5] at comm
+  constructor
+  · rw [map_smul, h2]
+    module
+  · rw [map_sub, map_smul, map_smul, h4, h22, comm, map_smul, h3, map_smul, map_smul, h4]
+    module
+
+/-- The three primary products have odd, even and odd exchange parity.
+Skew symmetry cancels the lower channels including the translated vacuum words. -/
+theorem primaryProduct_swap (vir : VirasoroRelations F ω)
+    (grades : LowerGrades G ω form) {a b : V} (ha : a ∈ G.grade 3) (hb : b ∈ G.grade 3)
+    (translate : F.translation = μ 0 ω) (gradeOne : G.grade 1 = ⊥)
+    (weightB : L 0 b = (3 : ℂ) • b)
+    (highestA : ∀ n > (0 : ℤ), L n a = 0) (highestB : ∀ n > (0 : ℤ), L n b = 0)
+    (topAdj : form (μ 5 b a) F.vacuum = -form a (μ (-1) b F.vacuum)) :
+    primaryProductThree F ω form a b = -primaryProductThree F ω form b a ∧
+    primaryProductFour F ω form a b = primaryProductFour F ω form b a ∧
+    primaryProductFive F ω form a b = -primaryProductFive F ω form b a := by
+  let g := form b a
+  let B := primaryProductThree F ω form b a
+  let E := primaryProductFour F ω form b a
+  let D := primaryProductFive F ω form b a
+  have bDef : B = μ 2 b a - g • w₃ := primaryProductThree_apply b a
+  have eDef : E = μ 1 b a - (1 / 2 : ℂ) • L (-1) B - g • w₄ :=
+    primaryProductFour_apply b a
+  have dDef : D = μ 0 b a - (1 / 2 : ℂ) • L (-1) E - (8 / 75 : ℂ) • L (-2) B -
+      (3 / 25 : ℂ) • L (-1) (L (-1) B) - g • w₅ := primaryProductFive_apply b a
+  have bMode : μ 2 b a = B + g • w₃ := by rw [bDef]; module
+  have eMode : μ 1 b a = E + (1 / 2 : ℂ) • L (-1) B + g • w₄ := by rw [eDef]; module
+  have dMode : μ 0 b a = D + (1 / 2 : ℂ) • L (-1) E + (8 / 75 : ℂ) • L (-2) B +
+      (3 / 25 : ℂ) • L (-1) (L (-1) B) + g • w₅ := by rw [dDef]; module
+  have three : μ 3 b a = g • w₂ :=
+    gradeThree_mode_three vir grades hb ha translate weightB highestB highestA topAdj
+  have four := gradeThree_mode_four gradeOne hb ha
+  have five := gradeThree_mode_five grades hb ha topAdj
+  have s₂ := primaryProduct_skew ha hb 2 (by decide)
+  have s₁ := primaryProduct_skew ha hb 1 (by decide)
+  have s₀ := primaryProduct_skew ha hb 0 (by decide)
+  norm_num [Finset.sum_range_succ, pow_succ', four, five, map_smul, F.translation_vacuum]
+    at s₂ s₁ s₀
+  have translateL : F.translation = L (-1) := translate
+  obtain ⟨t₂, t₄⟩ := primaryProduct_vacuum_translation vir
+  have bSwap : primaryProductThree F ω form a b = -B := by
+    rw [primaryProductThree_apply, grades.symmetric.eq a b, s₂, bMode, three, translateL]
+    change _ - g • w₃ = _
+    simp only [map_smul, t₂]
+    module
+  have eSwap : primaryProductFour F ω form a b = E := by
+    rw [primaryProductFour_apply, grades.symmetric.eq a b, bSwap, s₁, eMode, bMode, three,
+      translateL]
+    change _ - g • w₄ = _
+    simp only [map_add, map_neg, map_smul, t₂]
+    module
+  refine ⟨bSwap, eSwap, ?_⟩
+  rw [primaryProductFive_apply, grades.symmetric.eq a b, bSwap, eSwap, s₀, dMode, eMode,
+    bMode, three, translateL]
+  change _ - g • w₅ = _
+  simp only [map_add, map_neg, map_smul, t₂]
+  have h : L (-1) w₄ = (2 : ℂ) • w₅ + (1 / 6 : ℂ) • L (-1) (L (-1) w₃) := by
+    rw [← t₄]
+    module
+  simp only [h, map_smul]
+  module
+
+#print axioms primaryProduct_swap
+
 end PrimaryProducts
 
 private theorem mixed_mode_two_split (a r : V) :
@@ -4501,6 +4599,156 @@ run_cmd do
     throwError "Unexpected axiom closure for the weight-twelve pairing: {axioms}"
 
 end MixedTrace
+
+section LocalOPEConstruction
+
+open C48MixedPrimaryOPE (LocalOPE wedge exteriorSquareLift exteriorSquareLift_wedge)
+open C48MixedPrimaryTrace (primary_commutator translation_mode_of_conformal)
+
+local notation "L" => fun (n : ℤ) => μ (n + 1) ω
+
+private theorem inclusion_leftInverse_of_mem_range {N : Type*} [AddCommGroup N] [Module ℂ N]
+    (j : N →ₗ[ℂ] V) (hj : Function.Injective j) {v : V} (hv : v ∈ LinearMap.range j) :
+    j (j.leftInverse v) = v := by
+  obtain ⟨x, hx⟩ := hv
+  rw [← hx, LinearMap.leftInverse_apply_of_inj (LinearMap.ker_eq_bot.mpr hj)]
+
+variable {Q R : Type*} [AddCommGroup Q] [Module ℂ Q] [AddCommGroup R] [Module ℂ R]
+variable [FiniteDimensional ℂ P]
+
+/-- Build the local inputs of the mixed OPE and rank theorems from the primary
+inclusions. The projection is the adjoint of the weight-three inclusion for the
+restricted nondegenerate form. -/
+def localOPEOfPrimaryProducts
+    (vir : VirasoroRelations F ω) (grades : LowerGrades G ω form) (gradeOne : G.grade 1 = ⊥)
+    (iP : P →ₗ[ℂ] V) (hi : Function.Injective iP)
+    (primaryRange : LinearMap.range iP = (primary G ω form).map (G.grade 3).subtype)
+    (iQ : Q →ₗ[ℂ] V) (iR : R →ₗ[ℂ] V) (hiQ : Function.Injective iQ) (hiR : Function.Injective iR)
+    (rangeQ : ∀ x, x ∈ LinearMap.range iQ ↔
+      x ∈ G.grade 4 ∧ (∀ n > (0 : ℤ), L n x = 0))
+    (rangeR : ∀ x, x ∈ LinearMap.range iR ↔
+      x ∈ G.grade 5 ∧ (∀ n > (0 : ℤ), L n x = 0))
+    (hn : s.Nondegenerate) (pairing : ∀ a b, form (iP a) (iP b) = s a b)
+    (translate : F.translation = μ 0 ω)
+    (gradedWeight : ∀ {h : ℤ} {u : V}, u ∈ G.grade h → L 0 u = (h : ℂ) • u)
+    (virAdj : ∀ (n : ℤ) (x y : V), form (μ (1 - n) ω x) y = form x (L n y))
+    (topAdj : ∀ a b : P, form (μ 5 (iP a) (iP b)) F.vacuum = -form (iP b) (iP a)) :
+    Σ (B : (⋀[ℂ]^2 P) →ₗ[ℂ] P) (D : (⋀[ℂ]^2 P) →ₗ[ℂ] R),
+      {ope : LocalOPE (Q := Q) F s B D //
+        ope.conformal = ω ∧ ope.iP = iP ∧ ope.iQ = iQ ∧ ope.iR = iR ∧
+          (∀ v a, s (ope.π v) a = form v (iP a)) ∧ (∀ a b, ope.C a b = ope.C b a)} := by
+  have grade := primary_mem_grade_three iP primaryRange
+  have highest := primary_highest vir grades gradeOne iP primaryRange
+  have weight (a : P) : L 0 (iP a) = (3 : ℂ) • iP a := gradedWeight (grade a)
+  have adj (a b : P) : form (μ 5 (iP a) (iP b)) F.vacuum =
+      -form (iP b) (μ (-1) (iP a) F.vacuum) := by
+    rw [show μ (-1) (iP a) F.vacuum = iP a from F.creation _, topAdj]
+  have split (a b : P) := primaryProduct_decomposition vir grades (grade a) (grade b)
+    translate (weight a) (highest a) (highest b) (adj a b) gradeOne gradedWeight
+  have swap (a b : P) := primaryProduct_swap vir grades (grade a) (grade b) translate gradeOne
+    (weight b) (highest a) (highest b) (adj b a)
+  let bV := ((primaryProductThree F ω form).compl₂ iP).comp iP
+  let eV := ((primaryProductFour F ω form).compl₂ iP).comp iP
+  let dV := ((primaryProductFive F ω form).compl₂ iP).comp iP
+  have bRange (a b : P) : bV a b ∈ LinearMap.range iP := by
+    obtain ⟨hg, _, hh⟩ := (split a b).1
+    rw [primaryRange]
+    exact ⟨⟨bV a b, hg⟩, (mem_primary_iff vir grades gradeOne _).mpr hh, rfl⟩
+  let b := bV.compr₂ iP.leftInverse
+  let evenProduct := eV.compr₂ iQ.leftInverse
+  let d := dV.compr₂ iR.leftInverse
+  have bIncl (x y : P) : iP (b x y) = bV x y :=
+    inclusion_leftInverse_of_mem_range iP hi (bRange x y)
+  have eIncl (x y : P) : iQ (evenProduct x y) = eV x y :=
+    inclusion_leftInverse_of_mem_range iQ hiQ ((rangeQ _).mpr
+      ⟨(split x y).2.1.1, (split x y).2.1.2.2⟩)
+  have dIncl (x y : P) : iR (d x y) = dV x y :=
+    inclusion_leftInverse_of_mem_range iR hiR ((rangeR _).mpr
+      ⟨(split x y).2.2.1.1, (split x y).2.2.1.2.2⟩)
+  have bAlt (x : P) : b x x = 0 := by
+    apply hi
+    rw [bIncl, map_zero]
+    have h : bV x x = -bV x x := (swap x x).1
+    have hz : (2 : ℂ) • bV x x = 0 := by simpa only [two_smul, ← eq_neg_iff_add_eq_zero] using h
+    exact (smul_eq_zero.mp hz).resolve_left (by norm_num)
+  have dAlt (x : P) : d x x = 0 := by
+    apply hiR
+    rw [dIncl, map_zero]
+    have h : dV x x = -dV x x := (swap x x).2.2
+    have hz : (2 : ℂ) • dV x x = 0 := by simpa only [two_smul, ← eq_neg_iff_add_eq_zero] using h
+    exact (smul_eq_zero.mp hz).resolve_left (by norm_num)
+  let π := primaryPairAdjoint (form := form) hn iP
+  have projPair (v : V) (a : P) : s (π v) a = form v (iP a) :=
+    primaryPairAdjoint_pair hn iP v a
+  have killNegative (n : ℤ) (hn' : 0 < n) (v : V) : π (μ (1 - n) ω v) = 0 := by
+    apply hn.1
+    intro a
+    rw [projPair, virAdj, highest a n hn', map_zero]
+  refine ⟨exteriorSquareLift b bAlt, exteriorSquareLift d dAlt, ⟨{
+    iP := iP
+    iQ := iQ
+    iR := iR
+    π := π
+    conformal := ω
+    C := evenProduct
+    project_primary := ?_
+    project_vacuum := killNegative 3 (by decide) F.vacuum
+    ope_two := ?_
+    ope_one := ?_
+    ope_zero := ?_
+    primary_commutator_vacuum := ?_
+    translation_mode := translation_mode_of_conformal translate
+    conformal_translation := fun a => by rw [translate]
+    conformal_weight := weight
+    project_translation := fun v => by rw [translate]; exact killNegative 1 (by decide) v
+    normal_left_zero := ?_
+    normal_right_tail := ?_ }, rfl, rfl, rfl, rfl, projPair, ?_⟩⟩
+  · intro a
+    apply sub_eq_zero.mp
+    apply hn.1
+    intro b
+    rw [s.map_sub₂, projPair, pairing, sub_self]
+  · intro a b
+    rw [exteriorSquareLift_wedge, bIncl]
+    simpa [bV, LinearMap.compl₂_apply, pairing, C48VacuumWard.vacuumWord]
+      using (split a b).2.2.2.1
+  · intro a b
+    rw [exteriorSquareLift_wedge, bIncl, eIncl]
+    simpa [eV, bV, LinearMap.compl₂_apply, pairing, C48VacuumWard.vacuumWord]
+      using (split a b).2.2.2.2.1
+  · intro a b
+    rw [exteriorSquareLift_wedge, dIncl, eIncl, exteriorSquareLift_wedge, bIncl]
+    simpa [dV, eV, bV, LinearMap.compl₂_apply, pairing, C48VacuumWard.vacuumWord]
+      using (split a b).2.2.2.2.2
+  · intro a
+    have comm := primary_commutator (translation_mode_of_conformal translate) (by rw [translate])
+      (h := 3) (weight a) (highest a) (-3) 2 F.vacuum
+    norm_num at comm
+    simpa only [neg_smul] using comm
+  · intro a x j
+    rw [show (-1 - (j : ℤ)) = 1 - ((j : ℤ) + 2) by omega]
+    exact killNegative _ (by omega) _
+  · intro a x j hj
+    have hz : μ j ω (iP x) = 0 := by
+      simpa only [show (j : ℤ) - 1 + 1 = j by omega] using
+        highest x ((j : ℤ) - 1) (by omega)
+    rw [hz, map_zero, map_zero]
+  · intro a b
+    apply hiQ
+    rw [eIncl, eIncl]
+    exact (swap a b).2.1
+
+#print axioms localOPEOfPrimaryProducts
+
+run_cmd do
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for name in [``primaryProduct_decomposition, ``primaryProduct_swap,
+      ``localOPEOfPrimaryProducts] do
+    let axioms ← Lean.collectAxioms name
+    unless axioms.all allowed.contains do
+      throwError "Unexpected axiom closure for {name}: {axioms}"
+
+end LocalOPEConstruction
 
 end
 
