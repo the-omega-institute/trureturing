@@ -1,5 +1,4 @@
-import LeanInformationAuditInterface.Contract.Registration
-import Reg.Support.DependentFamily
+import D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 import D5.S3.Combinatorics.Graph.SeymourSharpness.Attainment
 
 /-! # Endpoint-goodness observation for the complete attainment theorem -/
@@ -8,7 +7,6 @@ set_option autoImplicit false
 
 namespace Reg.D5.S3.Combinatorics.Graph.SeymourSharpness.Attainment
 
-open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape
 open _root_.D5.S3.Combinatorics.Graph.SeymourSharpness.Attainment
 open Omega.Combinatorics.Graph.SeymourSharpness

@@ -8,7 +8,7 @@
 
 module
 
-public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Neighborhoods
+public import D5.S3.Combinatorics.Graph.SeymourSharpness.GapLocation
 public import Mathlib.Data.Finset.Max
 
 /-!
@@ -105,18 +105,6 @@ private theorem walk_level {c n k : ℕ} {x y : Vertex c n}
     change y.1.val = x.1.val + 1 at hxy
     omega
 
-private theorem walk_exists {c n : ℕ} (hc : 0 < c) (k : ℕ) (x : Vertex c n)
-    (hk : x.1.val + k ≤ n) :
-    ∃ y : Vertex c n, Walk edge k x y := by
-  induction k generalizing x with
-  | zero => exact ⟨x, Walk.nil x⟩
-  | succ k ih =>
-    have hi : x.1.val + 1 < n + 1 := by omega
-    have hp : 0 < c * (n + 1 - (x.1.val + 1)) := Nat.mul_pos hc (by omega)
-    let y : Vertex c n := ⟨⟨x.1.val + 1, hi⟩, ⟨0, hp⟩⟩
-    obtain ⟨z, hz⟩ := ih y (by dsimp [y]; omega)
-    exact ⟨z, Walk.cons (show edge x y from rfl) hz⟩
-
 /-- One actual finite oriented graph attains every positive uniform deficit
 and every natural distance, with hereditary internally computed goodness. -/
 theorem exists_attainment (c n : ℕ) (hc : 0 < c) :
@@ -153,12 +141,9 @@ theorem exists_attainment (c n : ℕ) (hc : 0 < c) :
   have hn : 0 < N := by
     letI : Nonempty V := ⟨root⟩
     exact Fintype.card_pos
-  refine ⟨N, hn, R, e root, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro x y hxy hyx
-    change (e.symm y).1.val = (e.symm x).1.val + 1 at hxy
-    change (e.symm x).1.val = (e.symm y).1.val + 1 at hyx
-    omega
-  · intro S hS
+  have hhereditary : ∀ S : Set (Fin N), S.Nonempty →
+      ∃ x : S, Good (fun a b : S => R a.1 b.1) x := by
+    intro S hS
     letI : Nonempty S := hS.to_subtype
     obtain ⟨x, _, hx⟩ := Finset.exists_max_image (Finset.univ : Finset S)
       (fun z : S => (e.symm z.1).1.val) (by simp)
@@ -172,27 +157,33 @@ theorem exists_attainment (c n : ℕ) (hc : 0 < c) :
     change Nat.card {y : S // R x.1 y.1} ≤ _
     rw [Nat.card_of_isEmpty]
     exact Nat.zero_le _
-  · intro x hx
+  have hdeficit : ∀ x, ¬ Good R x → secondDegree R x + c = outDegree R x := by
+    intro x hx
     have hb : (e.symm x).1.val ≠ n := fun h => hx ((hg x).mpr h)
     have ht := (e.symm x).1.isLt
     rw [hd, hs, (degrees hc _).1, (degrees hc _).2]
     have hsub : n - (e.symm x).1.val = (n - ((e.symm x).1.val + 1)) + 1 := by omega
     rw [hsub, Nat.mul_add, Nat.mul_one]
-  · rw [hd]
-    simp only [e.symm_apply_apply]
-    simpa [root] using (degrees hc root).1
-  · obtain ⟨w, hw⟩ := walk_exists hc n root (by simp [root])
-    refine ⟨e w, (hg _).mpr ?_, ?_⟩
-    · simpa [root] using walk_level hw
-    · have hm := walk_map e (S := R) (fun _ _ h => by
-        simpa only [R, e.symm_apply_apply] using h) hw
-      exact hm
-  · intro w hw k hwalk
+  have hlength : ∀ w, Good R w → ∀ k, Walk R k (e root) w → n = k := by
+    intro w hw k hwalk
     have hl := walk_level (walk_map e.symm (fun _ _ h => h) hwalk)
     have hgood := (hg w).mp hw
     simp only [e.symm_apply_apply] at hl
     change (e.symm w).1.val = root.1.val + k at hl
     dsimp [root] at hl
     omega
+  refine ⟨N, hn, R, e root, ?_, hhereditary, hdeficit, ?_, ?_, hlength⟩
+  · intro x y hxy hyx
+    change (e.symm y).1.val = (e.symm x).1.val + 1 at hxy
+    change (e.symm x).1.val = (e.symm y).1.val + 1 at hyx
+    omega
+  · rw [hd]
+    simp only [e.symm_apply_apply]
+    simpa [root] using (degrees hc root).1
+  · obtain ⟨w, k, _, hwalk, hgood⟩ :=
+      _root_.D5.S3.Combinatorics.Graph.SeymourSharpness.gap_location R c hhereditary
+        (fun x hx => Nat.le_of_eq (hdeficit x hx)) (e root)
+    have hk := hlength w hgood k hwalk
+    exact ⟨w, hgood, hk.symm ▸ hwalk⟩
 
 end D5.S3.Combinatorics.Graph.SeymourSharpness.Attainment
