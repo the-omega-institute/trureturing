@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Weil.CayleyLaguerre.PolarDerivativeDegreeCap
 import Reg.Support.SingleDependentReadout
 
+/-! Scalar readout registrations for polar derivative degree caps. -/
+
 noncomputable section
 open scoped Classical
 open Polynomial
@@ -34,7 +36,9 @@ def arena : Arena where
   signature := signature
   Law R := ∀ (P : ℂ[X]) (a : ℂ) (D : ℝ) (_hD : 0 < D) (_ha : a.im < 0)
     (_hd : (P.natDegree : ℝ) ≤ D) (_hP : Upper P),
-    ∀ z : ℂ, (C (D : ℂ) * P - (X - C a) * P.derivative).eval z = 0 →
+    ∀ z : ℂ, Polynomial.eval z
+      (Polynomial.C (D : ℂ) * P -
+        (Polynomial.X - Polynomial.C a) * Polynomial.derivative P) = 0 →
       R.readout () () z.im = true
 
 private theorem rejected_law : ¬ arena.Law rejected := by
