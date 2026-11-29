@@ -32,11 +32,11 @@ open PairedDigraphRingPoints (naturalBasis diagonal diagonal_basis diagonal_mixe
 open Function
 open scoped BigOperators
 
-variable {V : Type*} [Fintype V] {m : ℕ}
+variable {K V : Type*}
 
 section Product
 
-variable {K : Type*} [CommRing K]
+variable [CommRing K] [Fintype V] {m : ℕ}
 
 /-- The incoming weighted adjacency operator on vertex coordinates. -/
 private def adjacency (w : V → V → K) : (V → K) →ₗ[K] (V → K) :=
@@ -95,7 +95,7 @@ end Product
 
 section FieldProducts
 
-variable {K : Type*} [Field K] (w : V → V → K)
+variable [Field K] [Fintype V] {m : ℕ} (w : V → V → K)
 
 theorem product_e (hm : 0 < m) (v : V) :
     product w m (fun _ => naturalBasis (.inl v)) =
@@ -118,7 +118,7 @@ end FieldProducts
 
 section WeightedData
 
-variable {K : Type*} [CommRing K]
+variable [CommRing K] [Fintype V] {m : ℕ}
 variable {R : V → V → Prop} {w : V → V → K}
 
 /-- Admissible weighted monomial data on the two vertex copies. -/
@@ -343,7 +343,7 @@ end WeightedData
 
 section FieldClassification
 
-variable {K : Type*} [Field K] {R : V → V → Prop} {w : V → V → K}
+variable [Field K] [Fintype V] {m : ℕ} {R : V → V → Prop} {w : V → V → K}
 
 omit [Fintype V] in
 private theorem weight_loop (hR : ∀ v, ¬ R v v) (hw : ∀ v u, w v u ≠ 0 ↔ R v u)

@@ -102,7 +102,7 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvo
 
 *Commentary.*
 
-For m > 0, each admissible parameter defines a product-preserving linear equivalence. The weight equations preserve constant tuples and the permutation preserves mixed tuples.
+Over a commutative ring, for m > 0 each admissible parameter defines a product-preserving linear equivalence. The weight equations preserve constant tuples and the permutation preserves mixed tuples.
 
 **Theorem 1.8 (Action on the two coordinate vectors).**
 
@@ -144,7 +144,7 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvo
 
 *Commentary.*
 
-Suppose all directed edges have nonzero weights and a vertex v₀ reaches every vertex. Given two admissible parameters over the same σ, there is a unique scalar ζ with ζ^(m−1) = 1 such that the first phase equals ζ times the second phase at every vertex. The two weight equations force their ratio to be constant across each edge. Along a directed path the ratio therefore equals its value at v₀.
+Over a commutative ring, suppose all edge weights are units and a vertex v₀ reaches every vertex. Given two admissible parameters over the same σ, there is a unique scalar ζ with ζ^(m−1) = 1 such that the first phase equals ζ times the second phase at every vertex. The two weight equations force their ratio to be constant across each edge. Along a directed path the ratio therefore equals its value at v₀.
 
 **Definition 1.11 (Realization by a prescribed group action).**
 
@@ -203,4 +203,4 @@ Suppose m ≥ 2 and the loopless graph has at least one vertex. When the weights
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.product_e`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.product_f`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/WeightedPairedDigraphEvolutionAlgebra.simple`
-- Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphEvolutionAlgebra](PairedDigraphEvolutionAlgebra.md)
+- Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/PairedDigraphRingPoints](PairedDigraphRingPoints.md)
