@@ -19,7 +19,8 @@ internal sealed class WeilSeparatedSupportGammaDocument : IScribeDocumentDefinit
                 Blocks(
                     Paragraph(Text(
                         "Let C be a finite set of real centers separated by at least h>0, and let "
-                        + "0≤2e≤h. The actual Weil test f vanishes outside the union of [c-e,c+e]. "
+                        + "0≤2e≤h. The even smooth compactly supported complex test f vanishes "
+                        + "outside the union of [c-e,c+e]. "
                         + "Write M for its squared L2 mass and E for its native positive-shift "
                         + "archimedean jump energy. The native gamma form is cM+E, where "
                         + "c is the native archimedean constant. Its lower bound depends on h and e, "
@@ -45,9 +46,11 @@ internal sealed class WeilSeparatedSupportGammaDocument : IScribeDocumentDefinit
                         + "3/2+2689/84500. Supports with smaller halfwidth lie in these same wider "
                         + "cells and obey this bound as well. The five dyadic centers from -2 log 2 "
                         + "to 2 log 2 have the required separation because log 2>2/3. "
-                        + "This is an unconditional support-restricted gamma estimate. Complete Weil "
-                        + "positivity on these tests still requires the arithmetic prime ceiling and "
-                        + "the pole contribution; positivity on all Weil tests does not follow."))),
+                        + "For even tests in this five-cell family, a prime ceiling and the nonnegative pole term "
+                        + "would combine with the gamma margin to give Weil coercivity. For general "
+                        + "finite cell families, full positivity also requires control of the combined "
+                        + "pole and prime terms. This unconditional gamma "
+                        + "estimate does not establish positivity on all Weil tests."))),
                 DescribeRole.Theorem)),
         []));
 
