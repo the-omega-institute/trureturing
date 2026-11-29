@@ -28,3 +28,9 @@ Fresh source retrieval on 2026-10-04 returned HTTP 200. The relevant passages
 were read for the bounded literature check in #12879. No higher-dimensional
 minimal idempotent-subspace answer was found in the inspected text. This is
 `not-found-in-searched-scope`, not exhaustive absence or a priority claim.
+
+For Question 2.3, Theorem 2.1 supplies the finite pair construction and Remark
+2.2 supplies the polynomial-algebra obstruction. The inspected arXiv v1,
+survey Question 42 and cited infinite-dimensional evolution-algebra sources
+give neither the countably based finite-rank converse nor a priority
+determination. [Literature scope](https://github.com/the-omega-institute/trureturing/issues/35668)
