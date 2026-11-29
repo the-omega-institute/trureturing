@@ -11,7 +11,9 @@ module
 public import OmegaBuild.Commands
 public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 public import Mathlib.LinearAlgebra.Pi
-public import Mathlib.Tactic.Omega
+public import Lean.Elab.Tactic.Omega
+
+/-! Terminal-column reconstruction of actual cyclic monodromy Hom kernels. -/
 
 compile_only_with_mathlib
 
@@ -43,11 +45,11 @@ def homKernel (N : Module.End k V) (n : ℕ) :
   zero_mem' := by simp
   add_mem' := by
     intro X Y hX hY
-    simp only [Set.mem_setOf_eq, LinearMap.comp_add, LinearMap.add_comp]
+    simp only [Set.mem_ofPred_eq, LinearMap.comp_add, LinearMap.add_comp]
     rw [hX, hY]
   smul_mem' := by
     intro s X hX
-    simp only [Set.mem_setOf_eq, LinearMap.comp_smul, LinearMap.smul_comp]
+    simp only [Set.mem_ofPred_eq, LinearMap.comp_smul, LinearMap.smul_comp]
     rw [hX]
 
 private theorem column_reconstruction (N : Module.End k V) (n : ℕ)
@@ -91,8 +93,9 @@ private def reconstruct (N : Module.End k V) (n : ℕ)
           (n - (i.succ : Fin (n + 1)).val) + 1 := by
         simp only [Fin.val_castSucc, Fin.val_succ]
         omega
-      rw [he, pow_succ']
-      rfl⟩
+      rw [he]
+      exact (congrArg (fun T : Module.End k V => T (v : V))
+        (pow_succ' N (n - i.succ.val))).symm⟩
 
 /-- Evaluation at the final source basis vector reconstructs every intertwiner. -/
 def terminalEquiv (N : Module.End k V) (n : ℕ) :
@@ -121,14 +124,18 @@ def sourceFrobenius (α c : kˣ) (n : ℕ) :
     (by
       apply (basis n).ext
       intro j
-      simp [LinearMap.comp_apply, ← mul_smul])
+      simp only [LinearMap.comp_apply, Module.Basis.constr_basis, map_smul,
+        LinearMap.id_apply, smul_smul]
+      simp only [← Units.val_mul, inv_mul_cancel, Units.val_one, one_smul])
     (by
       apply (basis n).ext
       intro j
-      simp [LinearMap.comp_apply, ← mul_smul])
+      simp only [LinearMap.comp_apply, Module.Basis.constr_basis, map_smul,
+        LinearMap.id_apply, smul_smul]
+      simp only [← Units.val_mul, mul_inv_cancel, Units.val_one, one_smul])
 
 private theorem source_inverse_basis (α c : kˣ) (n : ℕ) (j : Fin (n + 1)) :
-    (sourceFrobenius α c n).symm (basis n j) =
+    (sourceFrobenius α c n).symm.toLinearMap (basis n j) =
       (((α * c ^ j.val)⁻¹ : kˣ) : k) • basis n j := by
   exact (basis n).constr_basis k _ j
 
@@ -156,12 +163,15 @@ private theorem frobenius_preserves (N B : Module.End k V) (α c : kˣ)
   refine Fin.cases ?_ (fun i => ?_) j
   · simp only [LinearMap.comp_apply, source_inverse_basis, map_smul, jordan_zero,
       map_zero]
-    rw [hB, hX, jordan_zero, map_zero, smul_zero, smul_zero]
+    rw [hB, hX, jordan_zero]
+    simp only [map_zero, smul_zero]
   · simp only [LinearMap.comp_apply, source_inverse_basis, map_smul, jordan_succ]
     rw [hB, hX, jordan_succ, smul_smul]
     congr 1
-    simp [Fin.val_succ, Fin.val_castSucc, pow_succ, mul_inv_rev,
-      mul_assoc, mul_left_comm, mul_comm]
+    change ((((α * c ^ (i.val + 1))⁻¹ * c : kˣ) : k)) =
+      (((α * c ^ i.val)⁻¹ : kˣ) : k)
+    apply congrArg (fun z : kˣ => (z : k))
+    simp [pow_succ, mul_inv_rev, mul_assoc, mul_left_comm, mul_comm]
 
 /-- Actual Frobenius on the monodromy Hom kernel is target action and inverse source action. -/
 def homFrobenius (N B : Module.End k V) (α c : kˣ)
@@ -201,11 +211,12 @@ theorem hom_frobenius_transport
     intro v
     apply Subtype.ext
     change B (((e.symm v : homKernel N n) : (Fin (n + 1) → k) →ₗ[k] V)
-      ((sourceFrobenius α c n).symm (basis n (Fin.last n)))) =
+      ((sourceFrobenius α c n).symm.toLinearMap (basis n (Fin.last n)))) =
       (((α * c ^ n)⁻¹ : kˣ) : k) • B (v : V)
     rw [source_inverse_basis, map_smul, map_smul]
     change _ • B ((e (e.symm v) : LinearMap.ker (N ^ (n + 1))) : V) = _
     rw [e.apply_symm_apply]
+    simp only [Fin.val_last]
   refine ⟨he, ?_⟩
   intro inst
   rw [← he, e.charpoly_conj]
