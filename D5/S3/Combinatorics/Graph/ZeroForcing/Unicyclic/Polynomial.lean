@@ -655,7 +655,7 @@ open scoped BigOperators Fin.NatCast
 /-- A proper cycle arc has a start and a length between two and the cycle length minus one. -/
 private def ProperArc (m : ℕ) := {p : Fin (m + 3) × Fin (m + 3) // 2 ≤ p.2.val}
 
-noncomputable instance properArcFintype (m : ℕ) : Fintype (ProperArc m) := by
+private noncomputable instance properArcFintype (m : ℕ) : Fintype (ProperArc m) := by
   unfold ProperArc
   exact Fintype.ofFinite _
 

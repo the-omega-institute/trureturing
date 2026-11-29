@@ -16,11 +16,13 @@ internal sealed class UnicyclicPolynomialDocument : IScribeDocumentDefinition
         Blocks(
             Describe.Lean(
                 DescribeId.Create("unicyclic-polynomial"), DeclarationHandle.Create(Owner + "unicyclicPolynomial"),
-                H("The full cycle and the proper arcs"), StatementSource.WithoutFormula(),
+                H("The full cycle and the proper arcs"), StatementSource.FromAuthor(PolynomialFormula()),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("Use the order of the vertices along the supplied simple cycle. The full-cycle term is the product of the total rooted polynomials over the cycle vertices. For each distinct proper cycle arc containing at least two vertices, sum over the two omission flags at each of its endpoints. A selected interior root contributes its total polynomial. A selected endpoint contributes the state specified by its flag.")),
-                    Paragraph(Text("Each omitted cycle vertex must have a rooted path and contributes a factor of one. In the linear gap, including both selected endpoints, an interior position is blocked when its omitted root has a child. An endpoint is blocked when its flag specifies an omitted child. A term is allowed when no two blocked positions have distance at least two in this linear order. A failing path or gap test contributes zero."))),
+                    Paragraph(Text("For the supplied closed walk c, let m = length(c) - 3 using natural subtraction, and let N(c) = m + 3. This is the indexing length even when c is not a simple cycle. The vertex at index i in Fin(N(c)) is cycleVertex(c,i) = c.getVert(i.val). All index addition and subtraction are in Fin(N(c)), with natural offsets cast to that type. The proper arcs ProperArc(m) are the pairs p = (s,l) in Fin(N(c)) × Fin(N(c)) satisfying 2 ≤ l.val. The finite set vertices(p) consists of the indices i with (i-s).val < l.val.")),
+                    Paragraph(Text("For such p, write d = N(c)-l.val and b = s+(l.val-1). The two selected endpoints, in gap order, are b and b+(d+1). The flag pair f consists of Boolean values f.1 and f.2 for these endpoints, respectively. A natural gap position j is blocked if j=0 and f.1 is true, or if j=d+1 and f.2 is true, or if j differs from both of these positions and cycleVertex(c,b+j) has a child in the relation of RootedEnumeration. GapTest(c,h,p,f) requires, for every pair of natural positions i,j with j≤d+1 and i+2≤j, that a block at i implies no block at j.")),
+                    Paragraph(Text("OmittedPaths(c,h,vertices(p)) requires that for every index outside vertices(p), every descendant of its cycle vertex has at most one child, with the same reflexive transitive descendant relation as in RootedEnumeration. The inner sum is filtered by both OmittedPaths and GapTest. A failed test gives the zero polynomial.")),
+                    Paragraph(Text("The factor arcFactor(c,h,p,f,i) is in the semiring of natural-coefficient polynomials in X. At an index outside vertices(p) it is 1. At an index inside vertices(p) it is computedRootState(c,h,cycleVertex(c,i),f.1) if i=b, computedRootState(c,h,cycleVertex(c,i),f.2) if i=b+(d+1) and i differs from b, and computedRoot(c,h,cycleVertex(c,i)) at every other selected index. Thus the product over all indices reproduces the selected-root product, with the omitted vertices contributing one. When c is a unique cycle, the first product enumerates full-cycle selections and the filtered sum enumerates proper-arc selections."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("mukherjee-ray-unicyclic-all-degrees"), DeclarationHandle.Create(Owner + "result"),
@@ -31,21 +33,48 @@ internal sealed class UnicyclicPolynomialDocument : IScribeDocumentDefinition
                     Paragraph(Text("A disjoint fort rules out two separated blocked positions. When all blocked positions lie in a single vertex or two consecutive vertices, sweeps from the two selected endpoints color every cycle vertex. The remaining forces follow the attached trees. Restriction to these trees and disjoint union are inverse and preserve total size. Each forcing set has exactly one case, determined by its full cycle or proper arc and the two endpoint flags."))),
                 DescribeRole.Theorem))));
 
+    private static Formula PolynomialFormula()
+    {
+        Formula c = F.Id("c"), h = F.Id("h"), i = F.Id("i"), p = F.Id("p"), f = F.Id("f");
+        Formula indices = Call("Fin", Call("N", c));
+        Formula arcParameter = Seq(Call("length", c), Sp, Minus, Sp, D(3));
+        Formula flags = Seq(F.Id("Bool"), Sp, Times, Sp, F.Id("Bool"));
+        Formula full = Seq(Bounded(Prod, "i", indices), Sp,
+            Call("computedRoot", c, h, Call("cycleVertex", c, i)));
+        Formula allowed = new Formula.Logic(Call("OmittedPaths", c, h, Call("vertices", p)),
+            FormulaLogicOperator.And, Call("GapTest", c, h, p, f));
+        Formula arcTerms = Seq(Bounded(Sum, "p", Call("ProperArc", arcParameter)), Sp,
+            new Formula.Subscript(Sum, Seq(f, Sp, Colon, Sp, flags, Comma, Sp, allowed)), Sp,
+            Bounded(Prod, "i", indices), Sp, Call("arcFactor", c, h, p, f, i));
+        Formula body = new Formula.Relation(Call("unicyclicPolynomial", c, h),
+            FormulaRelationOperator.Equal, new Formula.Binary(full, FormulaBinaryOperator.Add, arcTerms));
+        return Disp(PolynomialBinders(body));
+    }
+
     private static Formula ResultFormula()
     {
-        Formula v = F.Id("V"), g = F.Id("G"), a = F.Id("a"), c = F.Id("c"), h = F.Id("h"), k = F.Id("k");
+        Formula g = F.Id("G"), c = F.Id("c"), h = F.Id("h"), k = F.Id("k");
         Formula body = new Formula.Relation(
             Call("coeff", Call("unicyclicPolynomial", c, h), k),
             FormulaRelationOperator.Equal, Call("coefficient", g, k));
         body = All("k", Seq(Mathbb, Grp(F.Id("N"))), body);
         body = All("hc", Call("UniqueCycle", c), body);
+        return Disp(PolynomialBinders(body));
+    }
+
+    private static Formula PolynomialBinders(Formula body)
+    {
+        Formula v = F.Id("V"), g = F.Id("G"), a = F.Id("a");
         body = All("c", Call("Walk", g, a, a), body);
         body = All("h", Call("Connected", g), body);
         body = Inst(Call("Fintype", v), Inst(Call("DecidableEq", v), body));
         body = All("a", v, body);
         body = All("G", Call("SimpleGraph", v), body);
-        return Disp(All("V", Seq(F.Id("Type"), Sp, F.Id("u")), body));
+        return All("V", Seq(F.Id("Type"), Sp, F.Id("u")), body);
     }
+
+    private static Formula Bounded(Formula op, string name, Formula type) =>
+        new Formula.Subscript(op, Seq(F.Id(name), Sp, Colon, Sp, type));
 
     private static Formula All(string name, Formula type, Formula body) =>
         Seq(Forall, Sp, Open, F.Id(name), Sp, Colon, Sp, type, Close, Comma, Sp, body);

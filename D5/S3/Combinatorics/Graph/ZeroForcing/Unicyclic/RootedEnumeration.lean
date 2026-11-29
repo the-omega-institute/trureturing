@@ -188,7 +188,7 @@ private theorem RootedValid.ancestor_mem {w u v : V} {S : Finset V}
 private def childCone (w : V) (i : {v : V // Child c hG w v}) : Set V :=
   {v | Descendant c hG i.val v}
 
-noncomputable instance childFintype [Fintype V] (w : V) :
+private noncomputable instance childFintype [Fintype V] (w : V) :
     Fintype {v : V // Child c hG w v} := Fintype.ofFinite _
 
 private theorem childCone_pairwise (hc : UniqueCycle c) (w : V) :
