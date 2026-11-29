@@ -6,7 +6,7 @@ internal sealed class SuperexponentialDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/DecayRamsey/Superexponential.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Ramsey/dibraccio2026decayramsey");
+        LibraryNoteRef.Create("D5/L/Combinatorics/dibraccio2026decayramsey");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A fixed positive summable superexponential sequence admits arbitrarily large triangle-free bounded edge colorings.",

@@ -6,7 +6,7 @@ internal sealed class SaturatedMatricesDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/DecayRamsey/Supplier/SaturatedMatrices.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Ramsey/openai2026multicolortriangleramsey");
+        LibraryNoteRef.Create("D5/L/Combinatorics/openai2026multicolortriangleramsey");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Saturated matrices and stage Ramsey lower bounds.",
