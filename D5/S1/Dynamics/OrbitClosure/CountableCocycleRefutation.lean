@@ -50,7 +50,8 @@ def Z1 (α : G →* (X ≃ₜ X)) : Set (G → C(X, ℝ)) :=
 
 /-- The actual continuous coboundary operator. -/
 def delta (α : G →* (X ≃ₜ X)) (u : C(X, ℝ)) : G → C(X, ℝ) :=
-  fun g => u.comp (α g : C(X, X)) - u
+  fun g => ⟨fun x => u (α g x) - u x,
+    (u.continuous.comp (α g).continuous).sub u.continuous⟩
 
 /-- The image of that same operator in the product of function spaces. -/
 def B (α : G →* (X ≃ₜ X)) : Set (G → C(X, ℝ)) := Set.range (delta α)
@@ -61,8 +62,9 @@ def C0Stable [CompactSpace X] (α : G →* (X ≃ₜ X)) : Prop :=
 
 private theorem delta_mem (α : G →* (X ≃ₜ X)) (u : C(X, ℝ)) : delta α u ∈ Z1 α := by
   intro g h x
-  simp only [delta, ContinuousMap.sub_apply, ContinuousMap.comp_apply, map_mul,
-    Homeomorph.mul_apply]
+  change u (α (g * h) x) - u x = (u (α g (α h x)) - u (α h x)) +
+    (u (α h x) - u x)
+  rw [map_mul, Homeomorph.mul_apply]
   abel
 
 private theorem cocycle_one (α : G →* (X ≃ₜ X)) {c : G → C(X, ℝ)}
@@ -91,16 +93,16 @@ theorem two_point_transfer (α : G →* (X ≃ₜ X))
     rw [← Homeomorph.mul_apply, ← map_mul, hsq h, map_one, Homeomorph.one_apply]
   rcases hcover g x with hg | hg
   · have hz := cocycle_fixed α hsq hc hg
-    simp only [delta, ContinuousMap.sub_apply, ContinuousMap.comp_apply,
-      ContinuousMap.smul_apply, smul_eq_mul, hg]
+    change c g x = -(1 / 2) * c h (α g x) - -(1 / 2) * c h x
+    rw [hg]
     linarith
   · have hfix : α (h * g) x = x := by
       rw [map_mul, Homeomorph.mul_apply, hg, hact]
     have hz := cocycle_fixed α hsq hc hfix
     have hprod := hc h g x
     rw [hg] at hprod
-    simp only [delta, ContinuousMap.sub_apply, ContinuousMap.comp_apply,
-      ContinuousMap.smul_apply, smul_eq_mul, hg]
+    change c g x = -(1 / 2) * c h (α g x) - -(1 / 2) * c h x
+    rw [hg]
     linarith
 
 /-- The registered elementary abelian group, written multiplicatively. -/
@@ -149,8 +151,9 @@ private theorem pairing_single (v : ℕ →₀ ZMod 2) (n : ℕ) :
   exact Eq.symm
 
 private theorem continuous_pairing (v : ℕ →₀ ZMod 2) : Continuous (pairing v) := by
+  letI : IsTopologicalRing (ZMod 2) := inferInstance
   change Continuous (fun y : ℕ → ZMod 2 => ∑ n ∈ v.support, v n * y n)
-  exact continuous_finset_sum _ fun n _ => continuous_const.mul (continuous_apply n)
+  exact continuous_finsetSum _ fun n _ => continuous_const.mul (continuous_apply n)
 
 def character (g : ActingGroup) (y : ℕ → ZMod 2) : ZMod 2 :=
   g.toAdd.2 + pairing g.toAdd.1 y
@@ -170,6 +173,7 @@ private theorem shear_involutive (g : ActingGroup) : Involutive (shear g) := by
   simp [shear, add_assoc, ZModModule.add_self]
 
 private theorem continuous_shear (g : ActingGroup) : Continuous (shear g) := by
+  letI : IsTopologicalRing (ZMod 2) := inferInstance
   exact continuous_fst.prodMk (continuous_snd.add
     ((continuous_const.add (continuous_pairing g.toAdd.1)).comp continuous_fst))
 
@@ -186,11 +190,18 @@ def shearHomeomorph (g : ActingGroup) : PhaseSpace ≃ₜ PhaseSpace where
 def action : ActingGroup →* (PhaseSpace ≃ₜ PhaseSpace) where
   toFun := shearHomeomorph
   map_one' := by
-    ext x
-    simp [shearHomeomorph, shear, character, pairing]
+    apply Homeomorph.ext
+    intro x
+    change (x.1, x.2 + character 1 x.1) = x
+    simp [character, pairing]
   map_mul' g k := by
-    ext x
-    simp [shearHomeomorph, shear, character_mul, add_assoc]
+    apply Homeomorph.ext
+    intro x
+    apply Prod.ext rfl
+    change x.2 + character (g * k) x.1 =
+      (x.2 + character k x.1) + character g x.1
+    rw [character_mul]
+    abel
 
 private theorem action_injective : Injective action := by
   apply (injective_iff_map_eq_one action).mpr
@@ -230,10 +241,15 @@ theorem faithful_infinite_image_vanishing :
     Countable ActingGroup ∧ Infinite ActingGroup ∧ ¬ Group.FG ActingGroup ∧
     Nonempty PhaseSpace ∧ CompactSpace PhaseSpace ∧ MetrizableSpace PhaseSpace ∧
     Injective action ∧ (Set.range action).Infinite ∧
+    (∀ g : ActingGroup, g * g = 1) ∧
+    (∀ g x, action g x = x ∨ action g x = action flipElement x) ∧
+    (∀ x : PhaseSpace, action flipElement x ≠ x) ∧
     (∀ c ∈ Z1 action, ∃ u : C(PhaseSpace, ℝ),
       (∀ g x, c g x = u (action g x) - u x) ∧
       ‖u‖ ≤ (1 / 2 : ℝ) * ‖c flipElement‖) ∧
     B action = Z1 action ∧ C0Stable action := by
+  letI : MetrizableSpace (ZMod 2) := inferInstance
+  letI : MetrizableSpace (ℕ → ZMod 2) := inferInstance
   have htransfer (c : ActingGroup → C(PhaseSpace, ℝ)) (hc : c ∈ Z1 action) :
       delta action ((-(1 / 2 : ℝ)) • c flipElement) = c := by
     funext g
@@ -249,7 +265,13 @@ theorem faithful_infinite_image_vanishing :
       exact ⟨_, htransfer c hc⟩
   refine ⟨inferInstance, inferInstance, not_fg, inferInstance, inferInstance,
     inferInstance, action_injective, Set.infinite_range_of_injective action_injective, ?_,
-    heq, ?_⟩
+    orbit_cover, ?_, ?_, heq, ?_⟩
+  · exact square_one
+  · intro x he
+    have hb := congrArg Prod.snd he
+    rw [flip_apply] at hb
+    have hbad : (1 : ZMod 2) = 0 := add_left_cancel (by simpa using hb)
+    exact one_ne_zero hbad
   · intro c hc
     refine ⟨(-(1 / 2 : ℝ)) • c flipElement, ?_, ?_⟩
     · exact two_point_transfer action square_one flipElement orbit_cover c hc
@@ -272,7 +294,8 @@ def claim : Prop :=
 /-- The literal negation of the source criterion. -/
 theorem result : ¬ claim := by
   intro h
-  obtain ⟨_, _, hfg, _, _, _, _, hi, _, _, hs⟩ := faithful_infinite_image_vanishing
+  obtain ⟨_, _, hfg, _, _, _, _, hi, _, _, _, _, _, hs⟩ :=
+    faithful_infinite_image_vanishing
   exact hi ((h ActingGroup hfg PhaseSpace action).mp hs)
 
 #check claim
