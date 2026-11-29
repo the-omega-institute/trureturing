@@ -8,7 +8,7 @@ internal sealed class CompatibleCollectionsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Forts/CompatibleCollections.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/abiadghaseminezhad2026fortabundance");
+        LibraryNoteRef.Create("D5/L/Asymptotics/abiadghaseminezhad2026fortabundance");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A universal exponential lower bound for the number of forts characterizes uniform polynomial growth of compatible collections.",

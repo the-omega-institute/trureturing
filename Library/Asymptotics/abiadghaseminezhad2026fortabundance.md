@@ -16,6 +16,7 @@ triage: anchor
 
 ## Verified locator
 
+- URL: https://arxiv.org/abs/2609.11754v1
 - URL: https://arxiv.org/pdf/2609.11754v1#page=8
 
 Section 3, Question 1, printed page 8:
