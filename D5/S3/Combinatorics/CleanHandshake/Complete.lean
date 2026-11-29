@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/CleanHandshake/Complete
    mirror-E: none(waiver:no-independent-evidence-module)
-   anchors: [D5/S3/Combinatorics/CleanHandshake/ComponentDeficit, D5/S3/Combinatorics/CleanHandshake/Model]
+   anchors: []
    utility: none
    digest: The exact complete-graph glove number is one less than the number of players. -/
 
