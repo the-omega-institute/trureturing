@@ -12,6 +12,22 @@ class WorkerTests(unittest.TestCase):
         self.directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.store = worker.Store(self.directory / "store", False)
 
+    def test_worker_rejects_module_source_that_changed_after_planning(self):
+        root = self.directory
+        (root / "lean-toolchain").write_text("lean\n")
+        module = root / "A.lean"
+        module.write_text("def a := 1\n")
+        context = ["compile", "product", "A"]
+        key = worker.unit_key("lean", {"A.lean": worker.sha256(module)}, context)
+        paths = [root / name for name in ("plan", "assignment", "receipts", "result")]
+        worker.put_json(paths[0], {"compiler_dag": {"units": {key: {"source": "A.lean", "context": context}}}})
+        worker.put_json(paths[1], [key])
+        worker.put_json(paths[2], {})
+        module.write_text("def a := 2\n")
+        with patch.object(worker, "ROOT", root), self.assertRaisesRegex(ValueError, "source differs"):
+            worker.assigned(*paths)
+        self.assertFalse(paths[3].exists())
+
     def test_transfer_checks_bytes_and_binds_all_payloads_to_the_selected_run(self):
         blob = self.directory / "blob"
         blob.write_bytes(b"compiler output")

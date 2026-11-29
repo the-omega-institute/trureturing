@@ -73,6 +73,7 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
     # target of their own. Only selectable modules in the strict check get a plan.
     if any(family(n) == "OmegaInit" for n in members):
         active["strict"].update(reachable(strict, [n for n, _ in strict_needs]))
+    facets = dict(strict_needs)
     for backend in ("product", "strict", "reference"):
         for n in sorted(active[backend]):
             if backend == "strict" and n in mixed:
@@ -84,9 +85,8 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
                 deps.add(("compile", "product", n))
             if backend == "strict" and family(n) == "OmegaInit":
                 deps.update(("compile", backend, req) for req, facet in strict_needs)
-            add("compile", backend, n, sources[backend][n], deps)
-            if backend == "strict" and n in dict(strict_needs):
-                units[ids[("compile", backend, n)]]["facet"] = dict(strict_needs)[n]
+            options = {"facet": facets[n]} if backend == "strict" and n in facets else {}
+            add("compile", backend, n, sources[backend][n], deps, **options)
 
     projection = ("projection", "hosted", "OmegaChecks.InitPort.Hosted")
     hosted_closure = reachable(strict, mixed)

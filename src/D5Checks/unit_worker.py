@@ -17,7 +17,7 @@ import portable
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 from lean_artifact_inventory import Module, PROJECT_BUILD, lean_artifact_paths
 from lean_module_shards import checked_shard_files, pack_shard, restore_shard
-from lean_module_dag import receipt_cache_id
+from lean_module_dag import receipt_cache_id, unit_key
 
 
 def sha256(path):
@@ -448,6 +448,15 @@ def assigned(plan_file, assignment_file, receipts_file, result_file):
     if not assignment:
         put_json(result_file, {})
         return
+    toolchain = (ROOT / "lean-toolchain").read_text().strip()
+    hashes = {}
+    for key in assignment:
+        unit = plan["compiler_dag"]["units"][key]
+        path = unit["source"]
+        if path not in hashes:
+            hashes[path] = sha256(ROOT / path)
+        if unit_key(toolchain, {path: hashes[path]}, unit["context"]) != key:
+            raise ValueError(f"Omega unit source differs from the plan: {path}")
     base = Path(os.environ.get("RUNNER_TEMP", tempfile.gettempdir()))
     shared = os.environ.get("OMEGA_UNIT_STORE")
     store = Store(shared or base / "omega-unit-blobs", remote=not shared)
