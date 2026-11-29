@@ -6,15 +6,26 @@
    utility: none
    digest: Reconstruct the c=48 primary bracket up to sign from the Jacobi operator. -/
 
-import D5.S3.VertexAlgebra.StateField.C48MixedPrimaryOPE
+module
+
+public import D5.S3.VertexAlgebra.StateField.C48MixedPrimaryExterior
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.LinearAlgebra.Center
-import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.DefEqTransformations
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 import OmegaBuild.Commands
 
 /-! The Ward contractions recover the bracket Gram from the Jacobi operator.
 The cyclic pairings and the mixed commutator identity then recover the bracket up to sign. -/
 
 compile_only_with_mathlib
+
+public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -35,7 +46,7 @@ variable [FiniteDimensional ℂ P] {s : BilinForm ℂ P}
 
 /-- The transpose of a map out of the exterior square with respect to the
 determinant form and the target pairing. -/
-def exteriorAdjoint (hn : s.Nondegenerate) (t : BilinForm ℂ R)
+@[expose] def exteriorAdjoint (hn : s.Nondegenerate) (t : BilinForm ℂ R)
     (f : E →ₗ[ℂ] R) : R →ₗ[ℂ] E :=
   (LinearEquiv.ofBijective _ (s.bijective_exteriorPower 2 (s.toDual hn).bijective)).symm.toLinearMap
     ∘ₗ f.dualMap ∘ₗ t
@@ -45,14 +56,6 @@ def exteriorAdjoint (hn : s.Nondegenerate) (t : BilinForm ℂ R)
     s.exteriorPower 2 (exteriorAdjoint hn t f r) u = t r (f u) := by
   let e := LinearEquiv.ofBijective _ (s.bijective_exteriorPower 2 (s.toDual hn).bijective)
   exact LinearMap.congr_fun (e.apply_symm_apply (f.dualMap (t r))) u
-
-omit [FiniteDimensional ℂ P] in
-private theorem determinant_pairing (v w : Fin 2 → P) :
-    s.exteriorPower 2 (exteriorPower.ιMulti ℂ 2 v) (exteriorPower.ιMulti ℂ 2 w) =
-      (Matrix.of fun i j => s (v j) (w i)).det := by
-  rw [BilinForm.exteriorPower, LinearMap.comp_apply, exteriorPower.map_apply_ιMulti,
-    exteriorPower.pairingDual_ιMulti_ιMulti]
-  rfl
 
 omit [FiniteDimensional ℂ P] in
 private theorem exteriorPairing_symm (hs : s.IsSymm) (u v : E) :
@@ -65,8 +68,8 @@ private theorem exteriorPairing_symm (hs : s.IsSymm) (u v : E) :
     intro x y
     change s.exteriorPower 2 (wedge a b) (wedge x y) =
       s.exteriorPower 2 (wedge x y) (wedge a b)
-    simp only [wedge, determinant_pairing, Matrix.det_fin_two, Matrix.of_apply,
-      Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [← neg_inj, ← W_pairing, ← W_pairing, W_wedge_apply, W_wedge_apply]
+    simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
     rw [hs.eq x a, hs.eq y b, hs.eq x b, hs.eq y a]
     ring
   exact LinearMap.congr_fun (LinearMap.congr_fun h u) v
@@ -87,12 +90,14 @@ private def bracketGram (B : E →ₗ[ℂ] P) : Module.End ℂ E := (exteriorAdj
 private def weightFiveGram (D : E →ₗ[ℂ] R) : Module.End ℂ E := (exteriorAdjoint hn t D).comp D
 
 /-- The exterior-square operator representing the commutator of the weight-three modes. -/
-def mixedOperator (B : E →ₗ[ℂ] P) (D : E →ₗ[ℂ] R) : Module.End ℂ E :=
-  (2 / 25 : ℂ) • bracketGram hn B + weightFiveGram hn t D + (-3 / 8 : ℂ) • LinearMap.id
+@[expose] def mixedOperator (B : E →ₗ[ℂ] P) (D : E →ₗ[ℂ] R) : Module.End ℂ E :=
+  (2 / 25 : ℂ) • (exteriorAdjoint hn s B).comp B + (exteriorAdjoint hn t D).comp D +
+    (-3 / 8 : ℂ) • LinearMap.id
 
 /-- The exterior-square operator representing the Jacobi defect. -/
-def jacobiOperator (B : E →ₗ[ℂ] P) (D : E →ₗ[ℂ] R) : Module.End ℂ E :=
-  (-23 / 25 : ℂ) • bracketGram hn B + weightFiveGram hn t D + (-3 / 8 : ℂ) • LinearMap.id
+@[expose] def jacobiOperator (B : E →ₗ[ℂ] P) (D : E →ₗ[ℂ] R) : Module.End ℂ E :=
+  (-23 / 25 : ℂ) • (exteriorAdjoint hn s B).comp B + (exteriorAdjoint hn t D).comp D +
+    (-3 / 8 : ℂ) • LinearMap.id
 
 variable {hn t}
 variable {B : (⋀[ℂ]^2 P) →ₗ[ℂ] P} {D : (⋀[ℂ]^2 P) →ₗ[ℂ] R}
@@ -126,7 +131,8 @@ private theorem reverse_mixed_adjoint
 /-- The two adjoint images and the common kernel give complementary coordinates.
 The forward map takes (p, r, k) to B*p + D*r + k. -/
 private def wardDecomposition
-    (hs : s.IsSymm) (w : WardContractions B D hn t) : (P × R × (commonKernel B D)) ≃ₗ[ℂ] E := by
+    (hs : s.IsSymm) (w : WardContractions B D hn t) :
+    (P × R × (commonKernel B D)) ≃ₗ[ℂ] E := by
   let split : E →ₗ[ℂ] E :=
     LinearMap.id - τ⁻¹ • bracketGram hn B - (41 : ℂ)⁻¹ • weightFiveGram hn t D
   have split_apply (u : E) :
@@ -180,7 +186,8 @@ private theorem wardDecomposition_apply
       exteriorAdjoint hn s B v.1 + exteriorAdjoint hn t D v.2.1 + (v.2.2 : E) := rfl
 
 private theorem ward_block_action
-    (hs : s.IsSymm) (w : WardContractions B D hn t) (a b c : ℂ) (v : P × R × (commonKernel B D)) :
+    (hs : s.IsSymm) (w : WardContractions B D hn t) (a b c : ℂ)
+    (v : P × R × (commonKernel B D)) :
     ((a • bracketGram hn B + b • weightFiveGram hn t D + c • LinearMap.id : Module.End ℂ E))
       (wardDecomposition hs w v) =
       wardDecomposition hs w ((a * τ + c) • v.1, (b * 41 + c) • v.2.1, c • v.2.2) := by
@@ -200,12 +207,13 @@ private theorem mixed_block_action
       wardDecomposition hs w
         ((8375 / 8 : ℂ) • v.1, (325 / 8 : ℂ) • v.2.1, (-3 / 8 : ℂ) • v.2.2) := by
   unfold mixedOperator
-  simpa only [one_smul, show (2 / 25 : ℂ) * τ + -3 / 8 = 8375 / 8 by norm_num,
+  simpa only [bracketGram, weightFiveGram, one_smul, show (2 / 25 : ℂ) * τ + -3 / 8 = 8375 / 8 by norm_num,
     show (1 : ℂ) * 41 + -3 / 8 = 325 / 8 by norm_num] using
       ward_block_action hs w (2 / 25) 1 (-3 / 8) v
 
 private theorem mixedOperator_surjective
-    (hs : s.IsSymm) (w : WardContractions B D hn t) : Function.Surjective (mixedOperator hn t B D) := by
+    (hs : s.IsSymm) (w : WardContractions B D hn t) :
+    Function.Surjective (mixedOperator hn t B D) := by
   intro u
   obtain ⟨⟨p, r, k⟩, rfl⟩ := (wardDecomposition hs w).surjective u
   refine ⟨wardDecomposition hs w ((8375 / 8 : ℂ)⁻¹ • p, (325 / 8 : ℂ)⁻¹ • r,
@@ -223,11 +231,11 @@ private theorem bracketGram_eq_jacobiFourForm_polynomial
   have hplus : F + (325 / 8 : ℂ) • LinearMap.id =
       (23 / 25 : ℂ) • bracketGram hn B - weightFiveGram hn t D +
         (41 : ℂ) • LinearMap.id := by
-    dsimp only [F, jacobiOperator]
+    dsimp only [F, jacobiOperator, bracketGram, weightFiveGram]
     module
   have hminus : F - (3 / 8 : ℂ) • LinearMap.id =
       (23 / 25 : ℂ) • bracketGram hn B - weightFiveGram hn t D := by
-    dsimp only [F, jacobiOperator]
+    dsimp only [F, jacobiOperator, bracketGram, weightFiveGram]
     module
   have hK (u : E) : bracketGram hn B (bracketGram hn B u) = τ • bracketGram hn B u := by
     simp only [bracketGram, LinearMap.comp_apply, bracket_adjoint w, map_smul]
