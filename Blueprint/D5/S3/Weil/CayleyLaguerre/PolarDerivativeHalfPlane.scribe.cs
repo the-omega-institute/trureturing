@@ -21,8 +21,9 @@ internal sealed class PolarDerivativeHalfPlaneDocument : IScribeDocumentDefiniti
                 Blocks(Paragraph(Text(
                     "For real polynomials p and q, write pc for coefficientwise complexification. "
                     + "The polynomial E is pc(p) minus (X+i)pc(q). "
-                    + "The polar derivative expression is the case q=a times the derivative of p, "
-                    + "with arbitrary real a."))),
+                    + "For p of degree n greater than zero, q=p'/n gives the normalized "
+                    + "classical polar derivative at -i. Arbitrary real multiples of p' "
+                    + "are also allowed as companions."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("polar-half-plane-hyperbolic"),
@@ -38,8 +39,8 @@ internal sealed class PolarDerivativeHalfPlaneDocument : IScribeDocumentDefiniti
                         + "no simplicity assumption, and the real companion q is arbitrary.")),
                     Paragraph(Text(
                         "For z in the open upper half-plane and a root w of E in the closed "
-                        + "upper half-plane, the squared distance from conjugate(z) to w exceeds "
-                        + "the squared distance from z to w by 4 Im(z) Im(w). Factorization "
+                        + "upper half-plane, the squared distance from conjugate(z) to w minus "
+                        + "the squared distance from z to w is 4 Im(z) Im(w). Factorization "
                         + "with multiplicity therefore gives abs(E(z)) at most abs(E(conjugate(z))). "
                         + "The latter value is nonzero. Meanwhile abs(1+iz) is strictly less "
                         + "than abs(1-iz). The identity "
@@ -51,7 +52,7 @@ internal sealed class PolarDerivativeHalfPlaneDocument : IScribeDocumentDefiniti
                         "This applies to every native Jensen polynomial J(gamma,d,n), "
                         + "including shift zero, by taking p to be that real polynomial. "
                         + "Choosing q to be a real multiple of its derivative gives the "
-                        + "polar derivative criterion. The argument is an elementary "
+                        + "polar differential criterion. The argument is an elementary "
                         + "polynomial Hermite-Biehler mechanism. The non-strict version of "
                         + "that theorem is stated by Borcea and Branden in Polya-Schur master "
                         + "theorems for circular domains and their boundaries, section 3.1, "
