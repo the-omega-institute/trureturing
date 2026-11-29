@@ -25,15 +25,17 @@ internal sealed class FormalParameterInertNormalFormDocument : IScribeDocumentDe
                         + "an integral series R, and a zero-constant series ψ equal to "
                         + "u₀X² + u₁S^(p+1) + u₂S^(p+q) + πR. For every natural n prime to p, "
                         + "there are scalars N and κ of norms 1 and p^(1−1/(p−1)) respectively. "
-                        + "For each y with ny in the lattice, the translate scaled by ϖ is "
-                        + "the series exp(κψ)V evaluated at NX for some integral series V.")),
-                    Paragraph(Text("The compact construction inverts a congruence part of the translated "
-                        + "Weierstrass ℘ derivative to obtain the formal parameter. At inert primes "
-                        + "the modulus is q−1. "
-                        + "The derivative estimate controls both retained coefficients and the divided "
-                        + "remainder. The lower bound for the coefficient of translated ℘ applies to "
-                        + "the same degree p+1 coefficient and makes u₁ a unit. Multiplication of "
-                        + "the translated theta factors then gives the factorization with the same ψ.")),
+                        + "For each y with ny in the lattice, the p-adic Taylor series of the "
+                        + "degree-one twisted theta translate scaled by ϖ is exp(κψ)V evaluated "
+                        + "at NX for some integral series V.")),
+                    Paragraph(Text("Write ξ(X) = ℘(X+t) − ℘(t) and φ(X) = (℘′(X+t) − a₁ξ(X))/2 "
+                        + "for the marked point t and the lattice parameter a₁. The construction "
+                        + "inverts the part of the p-adic Taylor series of φ whose degrees are 1 "
+                        + "modulo q−1. The derivative estimate controls both retained coefficients "
+                        + "and the divided remainder. The coefficient of ξ in degree p−1 supplies "
+                        + "the norm lower bound in degree p+1 of the normalized congruence series. "
+                        + "Together the bounds make u₁ a unit. Multiplication of the translated "
+                        + "theta factors gives the factorization with the same ψ.")),
                     Paragraph(Text("The prime bound is used in the exponent-two derivative estimate. "
                         + "The depth-pair estimates and the marked-prime operators have their own "
                         + "hypotheses."))),
