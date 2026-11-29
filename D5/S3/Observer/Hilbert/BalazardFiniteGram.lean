@@ -58,7 +58,7 @@ private theorem kernel_continuous (m : ℝ) (hm : 1 ≤ m) :
         (show 0 < m + t by linarith [ht.1])]
     exact ne_of_gt this
 
-private theorem kernel_rational (m t : ℝ) (hm : 1 ≤ m) (ht : t ∈ Ioo 0 1) :
+private theorem kernel_rational (m t : ℝ) (ht : t ∈ Ioo 0 1) :
     kernel m t = 2 * (1 - t) * m / (m ^ 2 - t ^ 2) := by
   by_cases h : m = 1
   · subst m
@@ -139,7 +139,7 @@ private theorem eta_antitone_step (m : ℝ) (hm : 1 ≤ m) : eta (m + 1) ≤ eta
     ((kernel_continuous _ (by linarith)).intervalIntegrable_of_Icc (by norm_num))
     ((kernel_continuous _ hm).intervalIntegrable_of_Icc (by norm_num))
   intro t ht
-  rw [kernel_rational _ _ (by linarith) ht, kernel_rational _ _ hm ht]
+  rw [kernel_rational _ _ ht, kernel_rational _ _ ht]
   have hd : 0 < m ^ 2 - t ^ 2 := by
     nlinarith [mul_pos (show 0 < m - t by linarith [ht.2])
       (show 0 < m + t by linarith [ht.1])]
