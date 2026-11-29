@@ -8,7 +8,7 @@
 
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.Octagon.BinaryTree
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.Octagon.Profiles
-import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
+import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 
 /-! # Gains on the binary prefix graph -/
 

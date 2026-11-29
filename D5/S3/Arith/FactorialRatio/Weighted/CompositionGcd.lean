@@ -11,7 +11,7 @@ module
 public import D5.S3.Arith.FactorialRatio.RankOneLCMGcd
 public import D5.S3.Arith.FactorialRatio.CompactFactorialGcd
 public import OmegaMath.Arithmetic.WeightedFactorialGcd
-public import OmegaChecks.NatCorrespondence
+import OmegaBuild.Commands
 public import Mathlib.NumberTheory.PrimeCounting
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.Algebra.CharZero.Infinite
@@ -32,6 +32,8 @@ inputs n at most H. The power index j represents exponent j+1, so coefficients
 `c p 0` are the coefficients of division by p, not of division by one.
 -/
 
+compile_only_with_mathlib
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -43,94 +45,38 @@ open RankOneLCMGcd
 
 namespace SF
 open Omega.Arithmetic.SimultaneousFloor
-open OmegaChecks.NatCorrespondence
+open Omega.Arithmetic.WeightedFactorialGcd
 
-private theorem sumBelow_eq_sum_range (n : ℕ) (f : Omega.Nat → Omega.Nat) :
-    toStd (sumBelow (fromStd n) f) = ∑ i ∈ range n, toStd (f (fromStd i)) := by
+-- The public OmegaInit facade exports the host Nat, its operations, and Eq.
+private theorem sumBelow_eq_sum_range (n : ℕ) (f : ℕ → ℕ) :
+    sumBelow n f = ∑ i ∈ range n, f i := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    change toStd ((sumBelow (fromStd n) f).add (f (fromStd n))) = _
-    rw [toStd_add, ih, Finset.sum_range_succ]
+    change sumBelow n f + f n = _
+    rw [ih, Finset.sum_range_succ]
 
-private noncomputable def liftProfile (f : ℕ → ℕ) (i : Omega.Nat) : Omega.Nat :=
-  fromStd (f (toStd i))
+private theorem weightedTotal_eq_sum_range (n : ℕ) (c f : ℕ → ℕ) :
+    weightedTotal n c f = ∑ i ∈ range n, c i * f i := by
+  exact sumBelow_eq_sum_range n (fun i => c i * f i)
 
-private theorem sumBelow_lift (n : ℕ) (f : ℕ → ℕ) :
-    toStd (sumBelow (fromStd n) (liftProfile f)) = ∑ i ∈ range n, f i := by
-  simp only [sumBelow_eq_sum_range, liftProfile, toStd_fromStd]
-
-private theorem eq_of_toStd_eq {a b : Omega.Nat} (h : toStd a = toStd b) : Omega.Eq a b := by
-  have hab : a = b := (fromStd_toStd a).symm.trans
-    ((congrArg fromStd h).trans (fromStd_toStd b))
-  cases hab
-  exact Omega.Eq.refl a
-
-private theorem lt_toStd {n : ℕ} {i : Omega.Nat}
-    (hi : Omega.Nat.lt i (fromStd n)) : toStd i < n := by
-  have h := (toStd_le_iff i.succ (fromStd n)).mpr hi
-  change (toStd i).succ ≤ toStd (fromStd n) at h
-  exact Nat.lt_of_succ_le (by simpa only [toStd_fromStd] using h)
-
-private theorem lt_fromStd {i n : ℕ} (hi : i < n) :
-    Omega.Nat.lt (fromStd i) (fromStd n) := by
-  apply (toStd_le_iff (fromStd i).succ (fromStd n)).mp
-  change (toStd (fromStd i)).succ ≤ toStd (fromStd n)
-  simpa only [toStd_fromStd] using Nat.succ_le_of_lt hi
-
-private theorem lift_order (n : ℕ) (f g : ℕ → ℕ) (h : ∀ i < n, f i ≤ g i) :
-    ∀ i, Omega.Nat.lt i (fromStd n) → Omega.Nat.le (liftProfile f i) (liftProfile g i) := by
-  intro i hi
-  apply (toStd_le_iff _ _).mp
-  simpa only [liftProfile, toStd_fromStd] using h (toStd i) (lt_toStd hi)
-
-private theorem toStd_mul (a b : Omega.Nat) : toStd (a.mul b) = toStd a * toStd b := by
-  induction b using Omega.Nat.rec with
-  | zero =>
-    have hz : a.mul Omega.Nat.zero = Omega.Nat.zero := by
-      simpa only [Nat.mul_eq] using fromOmegaEq (Omega.Nat.mul_zero a)
-    rw [hz]
-    change 0 = toStd a * 0
-    exact (Nat.mul_zero _).symm
-  | succ b ih =>
-    have hm : a.mul b.succ = (a.mul b).add a := by
-      simpa only [Nat.mul_eq, Nat.add_eq] using fromOmegaEq (Omega.Nat.mul_succ a b)
-    rw [hm, toStd_add, ih]
-    change toStd a * toStd b + toStd a = toStd a * (toStd b).succ
-    exact (Nat.mul_succ _ _).symm
-
-private theorem weightedTotal_eq_sum_range (n : ℕ) (c f : Omega.Nat → Omega.Nat) :
-    toStd (Omega.Arithmetic.WeightedFactorialGcd.weightedTotal (fromStd n) c f) =
-      ∑ i ∈ range n, toStd (c (fromStd i)) * toStd (f (fromStd i)) := by
-  simp only [Omega.Arithmetic.WeightedFactorialGcd.weightedTotal,
-    sumBelow_eq_sum_range, toStd_mul]
-
-/-- The strict finite-saturation theorem interpreted on the ordinary natural numbers. -/
+/-- The product's finite-saturation theorem expressed with Mathlib's finite sum. -/
 private theorem saturation_range (n : ℕ) (f g : ℕ → ℕ)
     (h : ∀ i < n, f i ≤ g i) (hs : (∑ i ∈ range n, f i) = ∑ i ∈ range n, g i) :
-    ∀ i < n, f i = g i := by
-  have heq := saturation (fromStd n) (liftProfile f) (liftProfile g) (lift_order n f g h)
-    (eq_of_toStd_eq (by rw [sumBelow_lift, sumBelow_lift]; exact hs))
-  intro i hi
-  have hh := congrArg toStd (fromOmegaEq (heq (fromStd i) (lt_fromStd hi)))
-  simpa only [liftProfile, toStd_fromStd] using hh
+    ∀ i < n, f i = g i :=
+  saturation n f g h (by rwa [sumBelow_eq_sum_range, sumBelow_eq_sum_range])
 
 private theorem weighted_saturation_range (n : ℕ) (f g c : ℕ → ℕ)
     (h : ∀ i < n, f i ≤ g i) (hs : (∑ i ∈ range n, f i) = ∑ i ∈ range n, g i) :
     (∑ i ∈ range n, c i * f i) = ∑ i ∈ range n, c i * g i := by
-  have hw := Omega.Arithmetic.WeightedFactorialGcd.saturation_weighted
-    (fromStd n) (liftProfile f) (liftProfile g) (lift_order n f g h)
-    (eq_of_toStd_eq (by rw [sumBelow_lift, sumBelow_lift]; exact hs)) (liftProfile c)
-  have hh := congrArg toStd (fromOmegaEq hw)
-  simpa only [weightedTotal_eq_sum_range, liftProfile, toStd_fromStd] using hh
+  simpa only [weightedTotal_eq_sum_range] using
+    saturation_weighted n f g h (by rwa [sumBelow_eq_sum_range, sumBelow_eq_sum_range]) c
 
 private theorem weighted_partition_range (n : ℕ) (c d f : ℕ → ℕ) :
     (∑ i ∈ range n, (c i + d i) * f i) =
       (∑ i ∈ range n, c i * f i) + ∑ i ∈ range n, d i * f i := by
-  have hw := Omega.Arithmetic.WeightedFactorialGcd.weightedTotal_partition
-    (fromStd n) (liftProfile c) (liftProfile d) (liftProfile f)
-  have hh := congrArg toStd (fromOmegaEq hw)
-  simpa only [toStd_add, weightedTotal_eq_sum_range, liftProfile, toStd_fromStd] using hh
+  simpa only [weightedTotal_eq_sum_range, Nat.add_eq] using
+    weightedTotal_partition n c d f
 
 end SF
 
