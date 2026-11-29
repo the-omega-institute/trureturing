@@ -25,13 +25,14 @@ internal sealed class DimitrovNesbittC9Document : IScribeDocumentDefinition
                 + "Applying mixed_bound with exponent one gives 0 < A ≤ B ≤ C and r ≤ B/A, with r=(u+v)/(2u) ≥ 1. "
                 + "The normalized Nesbitt bound in DimitrovNesbittC8 at x=B/A and y=C/A gives "
                 + "(4r²+r+1)/(2(r²+r)). Substitution gives the displayed lower bound, with (n²−1)^k=uv.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source))
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create("dimitrov-2606-12484-conjecture-9"), ResolutionKind.Proved))
         )));
 
     private static DocumentBlock Node(string name, string title, string prose,
-        DescribeRole role, AssessedProvenance provenance) =>
+        DescribeRole role, AssessedProvenance provenance, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("dimitrov-c9-" + name), DeclarationHandle.Create(Prefix + name), H(title),
-            StatementSource.FromAuthor(Disp(ClaimBody())), provenance, Blocks(Paragraph(Text(prose))), role);
+            StatementSource.FromAuthor(Disp(ClaimBody())), provenance, Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula ClaimBody()
     {

@@ -40,7 +40,7 @@ $$\forall x \in \mathbb{R},\; \forall y \in \mathbb{R},\; \forall r \in \mathbb{
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Divisors/DimitrovNesbittC8.normalized_nesbitt_ratio_inequality` (`✓ std3`). ∎
 
-*Citation.* Michael Mazur (2026). *A ratio-constrained Nesbitt inequality*. URL: <https://github.com/pro20541/dimitrov-conjectures-lean/blob/95809b59deefd8dfad81e398250aedd7e1aea3b3/FrontierMathLean/NesbittRatioInequality.lean#L70-L89>.
+*Citation.* Michael Mazur (2026). *A ratio-constrained Nesbitt inequality*. URL: <https://github.com/pro20541/dimitrov-conjectures-lean/blob/95809b59deefd8dfad81e398250aedd7e1aea3b3/FrontierMathLean/NesbittRatioInequality.lean#L77-L94>.
 
 *Commentary.*
 
