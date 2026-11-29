@@ -32,5 +32,5 @@ internal sealed class ScaledWeightedPairedDigraphDocument : IScribeDocumentDefin
             Statement("monomial", "Canonical permutation corners",
                 "In arity at least two the matrices of an automorphism and its inverse determine a complete orthogonal idempotent partition indexed by row permutations."),
             Statement("classify_corner", "Recovering the scaled parameters",
-                "On every nonzero corner of an automorphism in arity at least two, looplessness and unit weights on support recover a graph automorphism σ. The corner row permutation is the inverse of its paired permutation. The projected action agrees with the paired coordinate action of unit phases satisfying the power and weight equations with the projected row units and weights."))));
+                "Assume the graph is loopless, each edge weight is a unit, and each weight is zero off the edge relation. On every nonzero corner of an automorphism in arity at least two, these hypotheses recover a graph automorphism σ. The corner row permutation is the inverse of its paired permutation. The projected action agrees with the paired coordinate action of unit phases satisfying the power and weight equations with the projected row units and weights."))));
 }

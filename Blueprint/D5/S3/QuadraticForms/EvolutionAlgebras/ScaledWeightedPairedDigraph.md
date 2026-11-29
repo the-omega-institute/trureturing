@@ -100,7 +100,7 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/ScaledWeightedPairedDigr
 
 *Commentary.*
 
-On every nonzero corner of an automorphism in arity at least two, looplessness and unit weights on support recover a graph automorphism σ. The corner row permutation is the inverse of its paired permutation. The projected action agrees with the paired coordinate action of unit phases satisfying the power and weight equations with the projected row units and weights.
+Assume the graph is loopless, each edge weight is a unit, and each weight is zero off the edge relation. On every nonzero corner of an automorphism in arity at least two, these hypotheses recover a graph automorphism σ. The corner row permutation is the inverse of its paired permutation. The projected action agrees with the paired coordinate action of unit phases satisfying the power and weight equations with the projected row units and weights.
 
 ## References
 
