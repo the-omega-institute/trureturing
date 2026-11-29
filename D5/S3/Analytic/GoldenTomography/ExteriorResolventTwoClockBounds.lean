@@ -1,5 +1,13 @@
+/- GID: D5/S3/Analytic/GoldenTomography/ExteriorResolventTwoClockBounds
+   generality: G
+   mirror-B: D5/B/S3/Analytic/GoldenTomography/ExteriorResolventTwoClockBounds
+   mirror-E: none(waiver:algebraically-proved)
+   anchors: []
+   utility: none
+   digest: Total spectral mass and one exterior resolvent reading bound the next reading. -/
+
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
