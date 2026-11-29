@@ -6,7 +6,6 @@
    utility: none
    digest: Exact transport of the native Bessel hook into the polarized chain. -/
 import D5.S3.Zeros.FiniteBessel.ActualCarrier
-import D5.S3.Zeros.FiniteBessel.BesselTrace
 import Mathlib.Algebra.Group.Units.Equiv
 import Mathlib.LinearAlgebra.Matrix.Reindex
 

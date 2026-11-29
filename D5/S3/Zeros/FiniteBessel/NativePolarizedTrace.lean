@@ -6,6 +6,7 @@
    utility: none
    digest: The native Bessel trace as a polarized finite chain-character sum. -/
 import D5.S3.Zeros.FiniteBessel.ActualTransport
+import D5.S3.Zeros.FiniteBessel.BesselTrace
 import D5.S3.Zeros.GRH.Lib.General.Groups.CentralProjections
 import Mathlib.Algebra.CharP.CharAndCard
 import Mathlib.Logic.Equiv.Prod
@@ -207,7 +208,7 @@ theorem exists_native_polarized_trace_formula :
       (∀ p, θ p ≠ 1) ∧
       ∀ (i : Fin 2)
         (x : ℂ[∀ w : S.chosenPlaces i, GL s.BesselIndex (ResField w.val)]),
-        IsCentralProj x →
+        IsClassFunction x.coeff →
       (∑ a, x.coeff a * ∑ y : S.Classes × S.BesselCoord,
         S.amplitudeSum (S.ratMiddle E).besselS y.1 (Pi.mulSingle i a)⁻¹ y.1
           (y.2, y.2) / S.unipCovolume) =
@@ -244,7 +245,7 @@ theorem exists_native_polarized_trace_formula :
       (S.N : ResField w.val) (S.marked_residue_ne_zero i w)
       (θ ⟨i, w⟩) (hθ ⟨i, w⟩) φ hφ
   have htensor := FiniteBesselTensor.pi_class_sum μ ν hlocal x.coeff
-    (fun g z ↦ hx.2 z g)
+    (fun g z ↦ hx z g)
   have hsource := FiniteBesselTensor.pi_supported_sum H χ x.coeff
   have hend := FiniteBesselTensor.pi_supported_sum K ψ x.coeff
   have hsums :
