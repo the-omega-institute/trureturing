@@ -2,7 +2,9 @@
 
 D5 和 Reg 从本仓钉定的 OmegaMath release 导入数学模块。Lake 解析的源码版本记录在根 `lake-manifest.json` 的 `omegamath` 条目，依赖源码位于 `.lake/packages/omegamath/`。trureturing 在根 Lake 配置中直接钉定 Mathlib，Reg 继承这个版本。引用 Mathlib 的证明放在 D5。可用独立基础编译的通用数学和严格移植提交到 [OmegaMath 仓库](https://github.com/the-omega-institute/omegamath)。
 
-升级发行版本时，将所选上游 Release 的 `omegamath-release.json` 保存到 `Meta/omegamath-release.json`，添加字符串字段 `tag` 写明该 Release 的完整标签，一并更新根与 Reg 的 Lake 锁文件。在宿主根目录运行 `make verify-omegamath-release`，核对该标签公开清单中的源码 SHA、Lean 工具链及 Linux arm64、macOS arm64 两个 archive 的 SHA-256，再校验本平台实际下载的字节。校验通过后，命令解包，并用 Lake 的 `--no-cache --no-build` 检查 `OmegaInit`、`OmegaMathlib`、`OmegaMath`、`OmegaBuild` 和 `omegaBackendPlan` 的编译产物。
+升级时，把所选 Release 的 `omegamath-release.json` 保存到 `Meta/omegamath-release.json`，添加 `tag` 字段并写入完整标签。把根 `lakefile.toml` 中的 OmegaMath 修订更新为清单的 `source`，同步更新根与 Reg 的 Lake 锁文件。
+
+在宿主根目录运行 `make verify-omegamath-release`。从 `v0.2.1` 起，Linux arm64 和 macOS arm64 共用 `omegamath-aarch64-unknown-linux-gnu.tar.gz`。命令核对公开清单、源码提交、Lean 工具链和归档的 SHA-256，再解包并用 Lake 的 `--no-cache --no-build` 检查四个公共库。Linux 同时检查包内的 `omegaBackendPlan`，macOS 用包内的 C 产物在本机编译并链接该程序。
 
 ## 选择编译后端
 
