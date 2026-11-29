@@ -7,7 +7,7 @@ doi: 10.48550/arxiv.2611.31887
 url: https://arxiv.org/abs/2611.31887v1
 claim: "The paragraph after Theorem A leaves open the two small-field cases of lower unitriangular conjugacy to the inverse without factorization into two involutions."
 strata_touched:
-  - D5/S3/Algebra/SmallFieldTriangularReversibility
+  - D5/S3/ArithUnits/SmallFieldTriangularReversibility
 license: citation-only
 triage: anchor
 ---
