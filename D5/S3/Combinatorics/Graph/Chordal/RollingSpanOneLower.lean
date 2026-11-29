@@ -10,8 +10,6 @@ import D5.S3.Combinatorics.Graph.Chordal.RollingSpanOne
 import D5.S3.Combinatorics.Graph.Chordal.L1Geometry.L1BalancedRadius
 import Mathlib.Algebra.Order.Archimedean.Basic
 
-compile_only_with_mathlib
-
 /-! Omega original.
 
 A single full spine in a span-one retention graph has lanes with common

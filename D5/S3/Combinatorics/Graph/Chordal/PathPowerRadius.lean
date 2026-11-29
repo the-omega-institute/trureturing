@@ -6,12 +6,9 @@
    utility: none
    digest: Periodic gains on finite path powers force enclosing balls for doubled point families. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ChordalBanachLimitTwo
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.Linarith
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

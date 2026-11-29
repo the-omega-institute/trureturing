@@ -8,9 +8,6 @@
 
 import D5.S3.Zeros.Jensen.JensenPolynomialObstruction
 import Mathlib.Analysis.RCLike.Lemmas
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

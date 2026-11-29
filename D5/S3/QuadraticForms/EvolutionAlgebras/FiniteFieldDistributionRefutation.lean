@@ -12,12 +12,9 @@ import Mathlib.Data.Fintype.Perm
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
-import OmegaBuild.Commands
 
 /-! The finite-field idempotent-count distribution consequence of Conjecture 2 of
 Kaygorodov, Martín González and Viruel fails along powers of two. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

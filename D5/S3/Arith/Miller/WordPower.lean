@@ -20,8 +20,6 @@ lax-archive/lax-submissions at 92ae2d6275d09b856c02d6f851755590fdcb30ed by unfol
 Source and license mapping: Library/Computability/lax2026wordram.md.
 -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

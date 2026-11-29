@@ -6,12 +6,9 @@
    utility: none
    digest: Local anomaly cancellation, charge quantization, and Weyl traces for one generation. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Gauge.FiniteSpectralTripleSM
 
 /-! # Chiral anomalies and charge rigidity in four dimensions -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

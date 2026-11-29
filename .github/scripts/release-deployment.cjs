@@ -2,7 +2,6 @@ const { setTimeout: sleep } = require('node:timers/promises')
 
 const releases = {
   'Cache Release Publish': ['cache-release', 'cache-release-publish.yml', ['push', 'schedule', 'workflow_dispatch']],
-  'Report Release Publish': ['report-release', 'report-release-publish.yml', ['workflow_run', 'schedule', 'workflow_dispatch']],
   'DAG and truth release': ['truth-release', 'truth-release-publish.yml', ['workflow_run', 'schedule', 'workflow_dispatch']],
 }
 

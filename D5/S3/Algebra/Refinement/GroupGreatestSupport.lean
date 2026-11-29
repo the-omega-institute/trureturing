@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Algebra.Group.Pi.Basic
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 public import Mathlib.GroupTheory.QuotientGroup.Defs
@@ -22,8 +21,6 @@ Torsion-freeness characterizes greatest support in every finite additive
 observation fiber of an abelian group. The targets are arbitrary additive
 monoids, with the original operations and equality throughout.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

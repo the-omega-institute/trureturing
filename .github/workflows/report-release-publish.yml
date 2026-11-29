@@ -4,7 +4,7 @@ on:
   workflow_run:
     workflows: ['Cache Release Publish']
     branches: [dev]
-    types: [completed]
+    types: [in_progress, completed]
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
@@ -19,7 +19,7 @@ permissions: {}
 concurrency:
   group: >-
     ${{ github.ref == 'refs/heads/dev' && github.ref_protected &&
-    ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+    ((github.event_name == 'workflow_run' &&
       github.event.workflow_run.head_repository.full_name == github.repository) ||
      github.event_name == 'schedule' ||
      (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning')) &&
@@ -29,61 +29,27 @@ concurrency:
   queue: ${{ github.run_attempt > 1 && 'max' || 'single' }}
 
 jobs:
-  pin:
+  backlog:
     if: >-
       github.ref == 'refs/heads/dev' && github.ref_protected &&
-      ((github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      ((github.event_name == 'workflow_run' &&
         github.event.workflow_run.head_repository.full_name == github.repository) ||
        github.event_name == 'schedule' ||
        (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning'))
-    runs-on: ubuntu-24.04-arm
-    concurrency:
-      group: release-deployment-${{ github.run_id }}-${{ github.run_attempt }}
-      cancel-in-progress: false
-      queue: max
-    permissions:
-      deployments: write
-      contents: read
-      actions: read
-    outputs:
-      source: ${{ steps.pin.outputs.source }}
-      already_published: ${{ steps.pin.outputs.already_published }}
-      superseded: ${{ steps.pin.outputs.superseded }}
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.workflow_sha }}
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.github/actions/lean-cache-shards/pin-source.py
-            /.github/scripts/release-deployment.cjs
-          persist-credentials: false
-      - id: pin
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 .github/actions/lean-cache-shards/pin-source.py --published compiler --skip-published report
-      - if: steps.pin.outputs.upload == 'true'
-        uses: actions/upload-artifact@v6
-        with:
-          name: generation-pin-${{ github.run_id }}
-          path: ${{ runner.temp }}/pin/source
-      - name: Start the release deployment
-        if: steps.pin.outputs.source != '' && steps.pin.outputs.superseded != 'true' && github.repository == 'the-omega-institute/trureturing'
-        uses: actions/github-script@v8
-        env:
-          RELEASE_SOURCE: ${{ steps.pin.outputs.source }}
-        with:
-          script: await require('./.github/scripts/release-deployment.cjs')(github, context, process.env.RELEASE_SOURCE)
-
-  publish:
-    needs: pin
-    if: needs.pin.outputs.source != '' && needs.pin.outputs.superseded != 'true'
+    uses: ./.github/workflows/ci-lean-report-source.yml
     permissions:
       contents: write
       actions: read
-    uses: ./.github/workflows/ci-lean-module-publication.yml
     with:
-      already_published: ${{ needs.pin.outputs.already_published == 'true' }}
-      kind: report
-      source: ${{ needs.pin.outputs.source }}
+      phase: backlog
+      shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
+
+  current:
+    needs: backlog
+    uses: ./.github/workflows/ci-lean-report-source.yml
+    permissions:
+      contents: write
+      actions: read
+    with:
+      phase: current
       shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}

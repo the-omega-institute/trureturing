@@ -2,7 +2,7 @@ name: Release deployment status
 
 on:
   workflow_run:
-    workflows: [Cache Release Publish, Report Release Publish, DAG and truth release]
+    workflows: [Cache Release Publish, DAG and truth release]
     branches: [dev]
     types: [in_progress, completed]
 

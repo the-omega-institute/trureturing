@@ -6,10 +6,7 @@
    utility: none
    digest: Transport of an ancestral rule across copies and comparison of the limiting thresholds for the replicated and single-copy pure 3-tree families. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ThreeTrees.PureThreeTreeCausal
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

@@ -6,7 +6,6 @@
    utility: none
    digest: ADM splitting, the gravitational kinetic form, and exact conformal mass identities. -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Reindex
@@ -25,8 +24,6 @@ import D5.S3.Analysis.InverseDistanceRays
 
 /-! The ADM metric is a congruence of the temporal and spatial blocks.
 The Legendre map acts by a different scalar on the trace and shear directions. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

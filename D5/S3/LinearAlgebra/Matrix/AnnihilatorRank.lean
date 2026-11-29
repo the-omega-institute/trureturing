@@ -11,13 +11,10 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Nonsingular
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
-import OmegaBuild.Commands
 
 /-! Omega original.
 
 Strict kernel inclusions and block ranks for one-sided matrix annihilator witnesses. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

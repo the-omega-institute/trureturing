@@ -6,7 +6,6 @@
    utility: none
    digest: Fourier integration of the decaying tail of the hyperbolic logarithm. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.PSeries
@@ -17,8 +16,6 @@ Omega original.
 
 Fourier integration of the decaying tail of the hyperbolic logarithm.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

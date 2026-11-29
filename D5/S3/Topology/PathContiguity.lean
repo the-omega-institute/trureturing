@@ -13,7 +13,6 @@ public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.Set.Function
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
-import OmegaBuild.Commands
 
 /-! # Relative contiguity of maps to a finite path
 
@@ -21,8 +20,6 @@ An edge of the source may map to a vertex or an edge of the target. Lowering a
 maximal excess value by one gives a contiguous step toward any pointwise
 smaller map. The pointwise minimum supplies a common map to descend to.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

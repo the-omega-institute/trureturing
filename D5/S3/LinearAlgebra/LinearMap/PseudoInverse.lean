@@ -18,7 +18,6 @@ License and applicable notices: docs/reports/licenses/TauCeti-LICENSE.txt and do
 -/
 module
 
-public import OmegaBuild.Commands
 
 public import Mathlib.RingTheory.SimpleModule.Basic
 
@@ -35,8 +34,6 @@ A pseudo-inverse concretely splits the exact sequence from `ker f` through the r
 `1 - g ∘ f` takes values in `ker f` and fixes it. Additive functors preserve split exact
 sequences; in particular, extension of scalars carries this splitting along.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

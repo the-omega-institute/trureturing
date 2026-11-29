@@ -6,7 +6,6 @@
    utility: none
    digest: FLRW conservation, exact power-law and dust-vacuum solutions, and conformal horizons. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Arsinh
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -19,8 +18,6 @@ import Mathlib.Tactic.Ring
 
 /-! Exact FLRW equations in units with light speed one. Cosmological time and the
 scale factor are positive on the solution branches used below. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

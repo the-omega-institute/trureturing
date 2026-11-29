@@ -11,13 +11,10 @@ import D5.S3.Quantum.Semigroups.WuCubicSharpLongCrossing
 import D5.S3.Quantum.Semigroups.WuCubicSignedTransfer
 import D5.S3.Quantum.Semigroups.WuCubicOperatorBridge
 import Batteries.Tactic.OpenPrivate
-import OmegaBuild.Commands
 
 /-! Wu v1, Remark 3.15, equal caps and exponent three.
 The two adjacent cut estimates use the same absolute mixture weight.
 The long crossing and the endpoint charges come from the same complex frame. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

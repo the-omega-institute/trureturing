@@ -10,8 +10,6 @@ import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.ChordalSU2SharpBounds
 import D5.S3.Geometry.UnitQuaternions.SphericalCaps.SU2CaratheodoryRadius
 import D5.S3.Geometry.UnitQuaternions.SphericalCaps.SU2FivePointCover
 
-compile_only_with_mathlib
-
 /-! # Caratheodory bounds for round unit-quaternion gains
 
 The arbitrary finite-family cap estimate controls all chordal graphs up to

@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 public import Mathlib.Algebra.Order.Ring.Abs
 public import Mathlib.Algebra.Order.Ring.Cast
 meta import Mathlib.Tactic.Linarith
@@ -19,8 +18,6 @@ Integer tests of a three-point Gram form with different coordinate caps.
 The third coefficient is unrestricted. Chapter 1 §1.3 compares which capped channel can
 expose negative form values at fixed rational readings.
 -/
-
-compile_only_with_mathlib
 
 public section
 
