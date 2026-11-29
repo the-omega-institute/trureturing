@@ -6,21 +6,22 @@
    utility: none
    digest: Exact lower detour different-distance number for equal-clique barbells. -/
 
+/- lower_detour_different_distance
+   proof_shape: native path attainment, odd-gap classification, and maximality transport
+   escape_witness: the two-label arithmetic family computes the exact least maximal order
+   admission_basis: open-problem-resolution, Alsinai and Ahmed, arXiv:2611.26653v1, Problem 4.3
+   Direct frozen dependencies: none -/
+
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import Mathlib.Order.Lattice.Nat
+public import D5.S3.Combinatorics.Graph.Barbell.Definitions
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Finset.Sum
 import Mathlib.Order.Interval.Finset.Fin
-public import Mathlib.Data.Int.Interval
 import Mathlib.Order.Interval.Finset.Nat
-import OmegaBuild.Commands
 
 /-! Native simple walks and the lower detour different-distance number of equal-clique barbells. -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 
@@ -28,51 +29,9 @@ namespace AlsinaiAhmed.Barbell
 
 open SimpleGraph SimpleGraph.Walk
 
-/-- The nonattachment vertices of the left clique, the bridge, and the nonattachment vertices
-of the right clique, respectively. -/
-abbrev Vertex (d L : ℕ) := Fin d ⊕ (Fin (L + 1) ⊕ Fin d)
-
 private abbrev left {d L : ℕ} (i : Fin d) : Vertex d L := .inl i
 private abbrev bridge {d L : ℕ} (i : Fin (L + 1)) : Vertex d L := .inr (.inl i)
 private abbrev right {d L : ℕ} (i : Fin d) : Vertex d L := .inr (.inr i)
-
-/-- The two cliques have order `d + 1` and are joined by a bridge of `L` edges. -/
-def barbell (d L : ℕ) : SimpleGraph (Vertex d L) where
-  Adj x y := match x, y with
-    | .inl a, .inl b => a ≠ b
-    | .inl _, .inr (.inl j) | .inr (.inl j), .inl _ => j.val = 0
-    | .inr (.inl i), .inr (.inl j) => i.val + 1 = j.val ∨ j.val + 1 = i.val
-    | .inr (.inr _), .inr (.inl j) | .inr (.inl j), .inr (.inr _) => j.val = L
-    | .inr (.inr a), .inr (.inr b) => a ≠ b
-    | _, _ => False
-  symm.symm := by
-    rintro (a | a | a) (b | b | b) <;>
-      first | exact fun h => h | exact Ne.symm | exact Or.symm
-  loopless.irrefl := by
-    rintro (a | a | a)
-    · exact fun h => h rfl
-    · change ¬ (a.val + 1 = a.val ∨ a.val + 1 = a.val)
-      omega
-    · exact fun h => h rfl
-
-/-- Edge lengths of native simple walks between the two vertices. -/
-def pathLengths {d L : ℕ} (x y : Vertex d L) : Set ℕ :=
-  {r | ∃ p : (barbell d L).Walk x y, p.IsPath ∧ p.length = r}
-
-/-- The greatest native simple-walk length between the two vertices. -/
-noncomputable def detourDistance {d L : ℕ} (x y : Vertex d L) : ℕ :=
-  sSup (pathLengths x y)
-
-/-- A nonempty proper set whose distinct vertices have different detour distances
-from every outside vertex. -/
-def IsDDD {d L : ℕ} (S : Finset (Vertex d L)) : Prop :=
-  S.Nonempty ∧ S ≠ Finset.univ ∧
-    ∀ w ∉ S, ∀ x ∈ S, ∀ y ∈ S, x ≠ y →
-      detourDistance w x ≠ detourDistance w y
-
-/-- The orders of detour different-distance sets maximal under inclusion. -/
-def maximalOrders (d L : ℕ) : Set ℕ :=
-  {r | ∃ S : Finset (Vertex d L), Maximal IsDDD S ∧ S.card = r}
 
 private theorem transition_index {P : ℕ → Prop} {i j : ℕ}
     (hij : i ≤ j) (hi : P i) (hj : ¬ P j) :
@@ -122,19 +81,6 @@ private theorem support_on_side {V : Type*} {G : SimpleGraph V} {x y s : V}
     hp.getVert_injOn (by change a ≤ p.length; omega) (by change b + 1 ≤ p.length; omega)
       (hca'.trans hcb'.symm)
   omega
-
-def position {d L : ℕ} : Vertex d L → Fin (L + 1)
-  | .inl _ => 0
-  | .inr (.inl i) => i
-  | .inr (.inr _) => Fin.last L
-
-def onLeft {d L : ℕ} : Vertex d L → Bool
-  | .inl _ => true
-  | .inr _ => false
-
-def onRight {d L : ℕ} : Vertex d L → Bool
-  | .inr (.inr _) => true
-  | _ => false
 
 private theorem forward_cut {d L k : ℕ} (hk : k < L) {a b : Vertex d L}
     (h : (barbell d L).Adj a b) (ha : (position a).val ≤ k) (hb : k < (position b).val) :
@@ -385,13 +331,6 @@ private theorem clique_intersection {d L : ℕ} (hL : 1 ≤ L) {z : Vertex d L}
     obtain ⟨b, hb⟩ := hb
     cases b <;> cases hb
 
-/-- The five distance cases are given by the clamped bridge displacement and a contribution
-of `d` from each clique having a nonattachment endpoint. -/
-def detourFormula {d L : ℕ} (x y : Vertex d L) : ℕ :=
-  if x = y then 0 else
-    (max (position x) (position y)).val - (min (position x) (position y)).val +
-      (if onLeft x || onLeft y then d else 0) + (if onRight x || onRight y then d else 0)
-
 private theorem detourFormula_comm {d L : ℕ} (x y : Vertex d L) :
     detourFormula x y = detourFormula y x := by
   by_cases he : x = y
@@ -569,14 +508,6 @@ private theorem midpoint_progression {T : Finset ℕ}
   · rintro ⟨r, hr, rfl⟩
     exact hformula r hr ▸ hfmem r hr
 
-def bridgePointSets (L : ℕ) : Finset (Finset ℕ) :=
-  let starts := Finset.range (L + 1)
-  let indices := starts.product (starts.product starts)
-  insert ∅ ((starts.image fun a => {a}) ∪
-    ((indices.filter fun t =>
-        t.2.1 % 2 = 1 ∧ 1 ≤ t.2.2 ∧ t.1 + t.2.1 * t.2.2 ≤ L).image
-      fun t => (Finset.range (t.2.2 + 1)).image fun i => t.1 + t.2.1 * i))
-
 private theorem mem_bridgePointSets_of_midpoint {L : ℕ} {T : Finset ℕ}
     (hbound : ∀ t ∈ T, t ≤ L) (hmid : MidpointClosed T) : T ∈ bridgePointSets L := by
   rcases T.eq_empty_or_nonempty with rfl | hT
@@ -614,35 +545,6 @@ private theorem mem_bridgePointSets_of_midpoint {L : ℕ} {T : Finset ℕ}
     (Finset.mk_mem_product (Finset.mem_range.mpr hq) (Finset.mem_range.mpr hh)),
     hodd, hhpos, haq⟩
 
-def withSides (d L : ℕ) (T : Finset ℕ) (left right : Bool) : Finset ℤ :=
-  (T.image fun i : ℕ => (i : ℤ)) ∪
-    (if left then {-(d : ℤ)} else ∅) ∪
-    (if right then {(L : ℤ) + d} else ∅)
-
-def labels (d L : ℕ) : Finset ℤ :=
-  insert (-(d : ℤ)) (insert ((L : ℤ) + d) (Finset.Icc 0 (L : ℤ)))
-
-def admissible (d L : ℕ) (S : Finset ℤ) : Prop :=
-  S.Nonempty ∧
-  (-(d : ℤ) ∈ S → 0 ∉ S) ∧
-  ((L : ℤ) + d ∈ S → (L : ℤ) ∉ S) ∧
-  ∀ x ∈ labels d L, ∀ y ∈ labels d L,
-    x ∈ S → y ∈ S → ∀ k ∈ Finset.Icc (0 : ℤ) L, 2 * k = x + y → k ∈ S
-
-instance (d L : ℕ) : DecidablePred (admissible d L) := by
-  intro S
-  unfold admissible
-  infer_instance
-
-def candidates (d L : ℕ) : Finset (Finset ℤ) :=
-  ((bridgePointSets L).biUnion fun T =>
-    {withSides d L T false false, withSides d L T false true,
-     withSides d L T true false, withSides d L T true true}).filter (admissible d L)
-
-def maximalCandidates (d L : ℕ) : Finset (Finset ℤ) :=
-  (candidates d L).filter fun S =>
-    ((candidates d L).filter fun T => S ⊆ T ∧ S ≠ T) = ∅
-
 private theorem mem_maximalCandidates {d L : ℕ} {S : Finset ℤ} :
     S ∈ maximalCandidates d L ↔
       S ∈ candidates d L ∧ ∀ ⦃T⦄, T ∈ candidates d L → S ⊆ T → S = T := by
@@ -665,23 +567,11 @@ private theorem maximalCandidates_nonempty {d L : ℕ} (h : (candidates d L).Non
   intro T hT hST
   exact Finset.eq_of_subset_of_card_le hST (hcard T hT)
 
-def candidateOrders (d L : ℕ) : Finset ℕ :=
-  (maximalCandidates d L).image Finset.card
-
-def arithmeticNumber (d L : ℕ) : ℕ :=
-  if h : (candidateOrders d L).Nonempty then (candidateOrders d L).min' h else 0
-
 private theorem answer_isLeast {d L : ℕ} (h : (candidates d L).Nonempty) :
     IsLeast (↑(candidateOrders d L) : Set ℕ) (arithmeticNumber d L) := by
   have hn : (candidateOrders d L).Nonempty := (maximalCandidates_nonempty h).image _
   rw [arithmeticNumber, dite_eq_left hn]
   exact Finset.isLeast_min' _ _
-
-/-- Bridge coordinates and the two integer labels for nonattachment clique vertices. -/
-def label {d L : ℕ} : Vertex d L → ℤ
-  | .inl _ => -(d : ℤ)
-  | .inr (.inl i) => (i.val : ℤ)
-  | .inr (.inr _) => (L : ℤ) + d
 
 private theorem label_mem {d L : ℕ} (v : Vertex d L) : label v ∈ labels d L := by
   rcases v with (a | i | a)
