@@ -17,5 +17,5 @@ internal sealed class SignatureDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("signature-flat-signature-zero"),
                 DeclarationHandle.Create(Module + ".flat_signature_zero"), H("flat_signature_zero"),
                 StatementSource.WithoutFormula(), Provenance,
-                Blocks(Paragraph(Text("The equal nonzero singular values and trace zero force equal positive and negative inertia."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("For a real symmetric matrix with trace zero and equal nonzero singular values, the positive and negative inertia counts are equal."))), DescribeRole.Theorem))));
 }

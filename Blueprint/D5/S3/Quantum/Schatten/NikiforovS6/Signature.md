@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Quantum/Schatten/NikiforovS6/Signature.flat_signature_zer
 
 *Commentary.*
 
-The equal nonzero singular values and trace zero force equal positive and negative inertia.
+For a real symmetric matrix with trace zero and equal nonzero singular values, the positive and negative inertia counts are equal.
 
 ## References
 

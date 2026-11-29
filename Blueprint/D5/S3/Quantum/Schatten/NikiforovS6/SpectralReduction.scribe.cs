@@ -13,7 +13,7 @@ internal sealed class SpectralReductionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("spectralreduction-rank-six-spectral-reduction"),
                 DeclarationHandle.Create(Module + ".rank_six_spectral_reduction"), H("rank_six_spectral_reduction"),
                 StatementSource.WithoutFormula(), Provenance,
-                Blocks(Paragraph(Text("The squared Frobenius norm fixes the common nonzero singular value and irrationality forces trace zero."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For a real symmetric sign matrix A of order n and rank six with equal nonzero singular values, the common value is n divided by the square root of six, the trace is zero, and A cubed equals n squared divided by six times A."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("spectralreduction-flat-spectrum-psd"),
                 DeclarationHandle.Create(Module + ".flat_spectrum_psd"), H("flat_spectrum_psd"),
                 StatementSource.WithoutFormula(), Provenance,

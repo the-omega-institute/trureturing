@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Quantum/Schatten/NikiforovS6/SpectralReduction.rank_six_s
 
 *Commentary.*
 
-The squared Frobenius norm fixes the common nonzero singular value and irrationality forces trace zero.
+For a real symmetric sign matrix A of order n and rank six with equal nonzero singular values, the common value is n divided by the square root of six, the trace is zero, and A cubed equals n squared divided by six times A.
 
 **Theorem 1.2 (flat_spectrum_psd).**
 
