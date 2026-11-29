@@ -7,7 +7,7 @@
    digest: Gain reconstruction by one pivot per birth bag. -/
 
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.FiniteHeight.CliqueTreeBirth
-import OmegaMath.Combinatorics.Graph.ChordalResidualExtension
+import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 
 /-! # Single-cohort separators -/
 

@@ -8,7 +8,7 @@
 
 module
 
-public import OmegaMath.Combinatorics.Graph.SeymourSharpness.Family
+public import D5.S3.Combinatorics.Graph.SeymourSharpness.Construction.Family
 public import D5.S3.Combinatorics.Graph.SeymourSharpness.Mstep
 
 /-! Minimum roots, exact directed distance, and finite reindexing of the cyclic block family. -/

@@ -12,7 +12,7 @@ import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.FiniteHeight.CohortPrede
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.FiniteHeight.SingleCohort
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.FiniteHeight.PeriodicBandRealization
 import D5.S3.Combinatorics.Graph.Chordal.Reconstruction.FiniteHeight.PeriodicBandAsymptotics
-import OmegaMath.Combinatorics.Graph.CliqueTreeL1Separator
+import D5.S3.Combinatorics.Graph.Chordal.CliqueTreeL1Separator
 
 /-! # Strict finite-height Banach reconstruction -/
 
