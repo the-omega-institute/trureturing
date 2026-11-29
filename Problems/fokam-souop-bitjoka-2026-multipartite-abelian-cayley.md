@@ -24,7 +24,7 @@ The task is to determine $\eta(K_{a_1,\ldots,a_k})$ for every $k\ge1$ and all po
 
 ## Gap
 
-Remark 12 constructs a host of order $k\max_i a_i$. It calls that bound non-tight and compares it to the neighborhood-local floor from Theorem 6. The floor is $10$ for $K_{1,1,5}$, whereas the minimum host order is $15$. For balanced parts the construction uses exactly the vertex count. [Remark 12](https://arxiv.org/pdf/2609.01486v2#page=6)
+Remark 12 constructs a host of order $k\max_i a_i$. It calls that bound non-tight and compares it to the neighborhood-local floor from Theorem 6. For $K_{1,1,5}$ the paper gives a floor of $10$ and a construction of order $15$. The Lean theorem proves that $15$ is the minimum. For balanced parts the construction uses exactly the vertex count. [Remark 12](https://arxiv.org/pdf/2609.01486v2#page=6)
 
 ## Route
 

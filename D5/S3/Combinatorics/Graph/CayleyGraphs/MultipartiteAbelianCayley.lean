@@ -10,7 +10,7 @@ import D5.S3.Combinatorics.Graph.Products.CayleyIndependence
 import Mathlib.Data.ZMod.Basic
 
 /-!
-The exact induced abelian Cayley host order in Fokam Souop and Bitjoka, Remark 12.
+A solution to the induced abelian Cayley host question posed by Fokam Souop and Bitjoka in Remark 12.
 -/
 
 set_option autoImplicit false
