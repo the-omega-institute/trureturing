@@ -40,8 +40,9 @@ internal sealed class BinaryTowerHeapAgreementDocument : IScribeDocumentDefiniti
                     "of all four labels. Their exact agreement count is 32 + 8e₀ + 8e₁ + 16s. " +
                     "The count is at most 48 exactly when at least one antipodal pair is separated. " +
                     "For a compatible separating lift R of the four-word map Q, the eight-word count " +
-                    "satisfies A(R) = 4A(Q) + 96. Grouping low triples by the set of labels occurring " +
-                    "an odd number of times gives these two identities. The four labels (0,0,0,1) " +
+                    "satisfies A(R) = 4A(Q) + 96. For a low triple (x,y,z), group its four word indices " +
+                    "x, y, z, x−y+z (mod 4) by the set of indices occurring an odd number of times. " +
+                    "This gives both identities, including when different indices have equal labels. The four labels (0,0,0,1) " +
                     "give 40 agreements and every compatible separating lift gives 256. " +
                     "For a finite prefix, assume the antipodal condition whenever width two occurs " +
                     "and compatibility and fiber separation on each lift from widths j ≥ 2. " +
@@ -70,8 +71,10 @@ internal sealed class BinaryTowerHeapAgreementDocument : IScribeDocumentDefiniti
                 "start with ordinary digits at width three, swap 0 and 8 at width four, and take " +
                 "ordinary digits at width five. The first square commutes, but the last two counts " +
                 "are 1600 and 10368.")),
-            Paragraph(Text("The finite-tower optimum applies to relabelings respecting every low-bit " +
-                "quotient. The manuscript leaves the optimum among unrestricted bijections at orders 32 " +
+            Paragraph(Text("Ordinary digits attain the finite-tower maximum when at least one antipodal " +
+                "pair on four words has distinct labels and every lift from width two onward commutes " +
+                "with truncation and separates its fibers. At width one the labeling is arbitrary. " +
+                "The constant-zero labeling on four words gives 64 agreements and violates the antipodal condition. The manuscript leaves the optimum among unrestricted bijections at orders 32 " +
                 "and above undetermined. [Order-sixteen calculation and scope](https://github.com/the-omega-institute/trureturing-books/issues/1952#issuecomment-7251271592) " +
                 "It derives the two-bit count before stating the adjacent " +
                 "inequality, the finite-prefix bound and the sharp digit count. " +
