@@ -42,10 +42,10 @@ private theorem positive_tail (Z : ZeroData) : 0 < squareTail Z 4 := by
     rw [Z.mem_symmetricIndices]
     unfold ZeroData.gamma spectralParameter
     rw [norm_mul, norm_neg, Complex.norm_I, one_mul]
-    have hn := Complex.norm_le_abs_re_add_abs_im (Z.zero k - (1/2 : ℂ))
+    have hn := Complex.norm_le_abs_re_add_abs_im (Z.zero k - ((1/2 : ℝ) : ℂ))
     simp only [Complex.sub_re, Complex.sub_im] at hn
     norm_num at hn
-    change ‖Z.zero k - (1/2 : ℂ)‖ ≤ 6
+    change ‖Z.zero k - ((1/2 : ℝ) : ℂ)‖ ≤ 6
     linarith
   have hz : Z.zero k ≠ 0 := by
     intro he

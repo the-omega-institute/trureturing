@@ -105,7 +105,8 @@ private theorem kernel_sum_bound (K : ℝ) (hK : 0 < K) (N : ℕ) :
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [Finset.sum_range_succ, Nat.cast_add, Nat.cast_one]
+      rw [Finset.sum_range_succ]
+      simp only [Nat.cast_add, Nat.cast_one, ← add_assoc]
       have hs := potential_step (K+n) (by positivity)
       linarith
   cases N with
@@ -116,15 +117,7 @@ private theorem kernel_sum_bound (K : ℝ) (hK : 0 < K) (N : ℕ) :
     rw [Finset.sum_range_succ']
     have hs := ht n
     have hp : 0 ≤ potential (K+n) := by unfold potential; positivity
-    simp only [Nat.cast_add, Nat.cast_one] at ⊢
-    have he : (∑ j ∈ Finset.range n, kernel (K+(j+1:ℕ))) =
-        ∑ j ∈ Finset.range n, kernel (K+(j:ℝ)+1) := by
-      apply Finset.sum_congr rfl
-      intro j _
-      congr 1
-      push_cast
-      ring
-    rw [he]
+    simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_zero, ← add_assoc]
     linarith
 
 private theorem right_half_mass (Z : ZeroData) (s : Finset ℕ) (u : ℝ)
