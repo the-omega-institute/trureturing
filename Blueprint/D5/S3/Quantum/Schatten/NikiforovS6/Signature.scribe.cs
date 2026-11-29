@@ -13,7 +13,7 @@ internal sealed class SignatureDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("signature-principal-core-signature"),
                 DeclarationHandle.Create(Module + ".principal_core_signature"), H("principal_core_signature"),
                 StatementSource.WithoutFormula(), Provenance,
-                Blocks(Paragraph(Text("Reconstruction from an invertible principal core preserves the nonzero inertia of the full matrix."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For a real symmetric matrix reconstructed from an invertible principal core, the signature of the full quadratic form equals that of the core. The signature is the positive inertia count minus the negative count."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("signature-flat-signature-zero"),
                 DeclarationHandle.Create(Module + ".flat_signature_zero"), H("flat_signature_zero"),
                 StatementSource.WithoutFormula(), Provenance,

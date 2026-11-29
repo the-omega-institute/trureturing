@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Quantum/Schatten/NikiforovS6/Signature.principal_core_sig
 
 *Commentary.*
 
-Reconstruction from an invertible principal core preserves the nonzero inertia of the full matrix.
+For a real symmetric matrix reconstructed from an invertible principal core, the signature of the full quadratic form equals that of the core. The signature is the positive inertia count minus the negative count.
 
 **Theorem 1.2 (flat_signature_zero).**
 

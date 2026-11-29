@@ -10,10 +10,6 @@ internal sealed class OrbitCoverageDocument : IScribeDocumentDefinition
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Permutation orbits of normalized cores", H("Permutation orbits of normalized cores"), Blocks(
-            Describe.Lean(DescribeId.Create("orbitcoverage-core-permutations-complete"),
-                DeclarationHandle.Create(Module + ".core_permutations_complete"), H("core_permutations_complete"),
-                StatementSource.WithoutFormula(), Provenance,
-                Blocks(Paragraph(Text("The permutation enumeration contains every relabelling of the last five core positions."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("orbitcoverage-orbit-mask-sound"),
                 DeclarationHandle.Create(Module + ".orbit_mask_sound"), H("orbit_mask_sound"),
                 StatementSource.WithoutFormula(), Provenance,

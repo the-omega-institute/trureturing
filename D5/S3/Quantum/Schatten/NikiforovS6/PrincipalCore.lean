@@ -92,25 +92,4 @@ theorem exists_principal_core_containing {K ι : Type*} [Field K] [Fintype ι]
   obtain ⟨hd, hs⟩ := core_from_columns hA e (hb.comp f f.injective) hespan
   exact ⟨e, ⟨f.symm ⟨j, hjb (Set.mem_singleton j)⟩, by simp [e]⟩, hd, hs⟩
 
-/-- Taking the principal entries of the cubic relation gives the covariance
-identity using the same selected columns. -/
-theorem principal_core_gram_identity {K ι k : Type*} [Field K] [Fintype ι] [Fintype k]
-    [DecidableEq k] {A : Matrix ι ι K} (hA : A.IsSymm) (e : k → ι) {c : K}
-    (hc : A * A * A = c • A)
-    (hSchur : A = A.submatrix id e * (A.submatrix e e)⁻¹ * (A.submatrix id e)ᵀ) :
-    let B := A.submatrix e e
-    let U := A.submatrix id e
-    let G := Uᵀ * U
-    G * B⁻¹ * G = c • B := by
-  let B := A.submatrix e e
-  let U := A.submatrix id e
-  have hmiddle : Uᵀ * A * U = c • B := by
-    ext i j
-    have hh := congrArg (fun M : Matrix ι ι K => M (e i) (e j)) hc
-    simpa only [Matrix.mul_apply, Matrix.smul_apply, Matrix.submatrix_apply,
-      Matrix.transpose_apply, id_eq, U, B, hA.apply] using hh
-  calc
-    (Uᵀ * U) * B⁻¹ * (Uᵀ * U) = Uᵀ * (U * B⁻¹ * Uᵀ) * U := by simp only [Matrix.mul_assoc]
-    _ = c • B := by rw [← hSchur]; exact hmiddle
-
 end D5.S3.Quantum.Schatten.NikiforovS6

@@ -66,34 +66,6 @@ def ExtensionData.isMaximal (D : InverseData) (mandatory pending : List (Fin 32)
     E.types.all (fun t => E.types.all (D.compatible t)) &&
     pending.all (fun t => E.types.contains t || E.types.any (fun u => !(D.compatible t u)))
 
-/-- An extension passing the graph check is compatible and maximal among all
-compatible lists containing the mandatory core types. -/
-theorem maximal_extension_sound (D : InverseData) (mandatory : List (Fin 32))
-    (E : ExtensionData) (h : E.isMaximal D mandatory (available D mandatory) = true) :
-    E.types.Nodup ∧ mandatory ⊆ E.types ∧
-    (∀ t ∈ E.types, ∀ u ∈ E.types, D.compatible t u = true) ∧
-    (∀ actual : List (Fin 32), E.types ⊆ actual →
-      (∀ t ∈ actual, ∀ u ∈ actual, D.compatible t u = true) → actual ⊆ E.types) := by
-  have h₁ := Bool.and_eq_true_iff.mp h
-  have h₂ := Bool.and_eq_true_iff.mp h₁.1
-  have h₃ := Bool.and_eq_true_iff.mp h₂.1
-  have h₄ := Bool.and_eq_true_iff.mp h₃.1
-  have hmand : mandatory ⊆ E.types :=
-    fun _ ht => List.contains_iff_mem.mp (List.all_eq_true.mp h₄.2 _ ht)
-  refine ⟨of_decide_eq_true h₄.1, hmand, ?_, ?_⟩
-  · intro t ht u hu
-    exact List.all_eq_true.mp (List.all_eq_true.mp h₂.2 t ht) u hu
-  · intro actual he ha t ht
-    by_cases hm : t ∈ mandatory
-    · exact hmand hm
-    · have ht' : t ∈ available D mandatory := by
-        simp [available, hm, ha t ht t ht, List.all_eq_true]
-        exact fun u hu => ha t ht u (he (hmand hu))
-      rcases Bool.or_eq_true_iff.mp (List.all_eq_true.mp h₁.2 t ht') with ht | hh
-      · exact List.contains_iff_mem.mp ht
-      · obtain ⟨u, hu, hh⟩ := List.any_eq_true.mp hh
-        simp [ha t ht u (he hu)] at hh
-
 def ExtensionData.check (B : Matrix (Fin 6) (Fin 6) ℤ) (D : InverseData)
     (E : ExtensionData) : Bool :=
   let p := positiveTypes D E.types.toFinset
