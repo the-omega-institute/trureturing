@@ -19,7 +19,7 @@ def packBits : (n : ℕ) → (Fin n → Bool) → ℕ
   | 0, _ => 0
   | n + 1, f => Nat.bit (f 0) (packBits n (fun i => f i.succ))
 
-private theorem pack_bits_lt (n : ℕ) (f : Fin n → Bool) : packBits n f < 2^n := by
+theorem pack_bits_lt (n : ℕ) (f : Fin n → Bool) : packBits n f < 2^n := by
   induction n with
   | zero => change 0 < 1; decide
   | succ n ih =>
@@ -33,7 +33,7 @@ private theorem pack_bits_lt (n : ℕ) (f : Fin n → Bool) : packBits n f < 2^n
       dsimp only
       omega
 
-private theorem testBit_pack_bits (n : ℕ) (f : Fin n → Bool) (i : Fin n) :
+theorem testBit_pack_bits (n : ℕ) (f : Fin n → Bool) (i : Fin n) :
     (packBits n f).testBit i.val = f i := by
   induction n with
   | zero => exact i.elim0
@@ -62,7 +62,7 @@ def coreMatrix (code : ℕ) : Matrix (Fin 6) (Fin 6) ℤ := fun i j =>
 def typeVector (code : Fin 32) (i : Fin 6) : ℤ :=
   Fin.cases 1 (fun j => if code.val.testBit j then -1 else 1) i
 
-private theorem positions_complete : ∀ i j : Fin 6, i ≠ 0 → j ≠ 0 →
+theorem positions_complete : ∀ i j : Fin 6, i ≠ 0 → j ≠ 0 →
     coreEntry (corePosition i j) = (i,j) ∨ coreEntry (corePosition i j) = (j,i) := by
   decide
 
@@ -97,5 +97,13 @@ theorem exists_type_code (v : Fin 6 → ℝ)
   · simp [typeVector, h0]
   · have h := testBit_pack_bits 5 f i
     rcases hs i.succ with hh | hh <;> simp [typeVector, c, h, f, hh]
+
+theorem type_vector_injective : Function.Injective typeVector := by
+  decide
+
+theorem core_matrix_symmetric (c : ℕ) : (coreMatrix c).IsSymm := by
+  ext i j
+  have hpos : ∀ r s : Fin 6, corePosition r s = corePosition s r := by decide
+  simp only [transpose_apply, coreMatrix, hpos j i, or_comm]
 
 end D5.S3.Quantum.Schatten.NikiforovS6

@@ -111,7 +111,7 @@ private theorem gram_polynomial {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} {s : 
 
 /-- A real symmetric matrix with one nonzero singular value magnitude has
 eigenvalues in the corresponding signed three-point set. -/
-private theorem eigenvalues_of_flat_singular_values {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
+theorem eigenvalues_of_flat_singular_values {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
     (hA : A.IsHermitian) {s : ℝ}
     (hf : ∀ i, gramSingularValue A i = 0 ∨ gramSingularValue A i = s) (i : Fin n) :
     hA.eigenvalues i = 0 ∨ hA.eigenvalues i = s ∨ hA.eigenvalues i = -s := by

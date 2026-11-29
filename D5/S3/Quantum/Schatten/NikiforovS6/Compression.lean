@@ -41,7 +41,7 @@ theorem gram_eq_weighted_types {ι τ k : Type*} [Fintype ι] [Fintype τ] [Deci
     (f : ι → τ) (v : τ → k → ℝ) :
     ((Fintype.card ι : ℝ)⁻¹ •
       ((Matrix.of (fun i j => v (f i) j) : Matrix ι k ℝ)ᵀ * (Matrix.of (fun i j => v (f i) j) : Matrix ι k ℝ))) =
-      (fun i j => ∑ t, frequency f t * (v t i * v t j)) := by
+      Matrix.of (fun i j => ∑ t, frequency f t * (v t i * v t j)) := by
   ext i j
   exact (sum_frequency_mul f (fun t => v t i * v t j)).symm
 
