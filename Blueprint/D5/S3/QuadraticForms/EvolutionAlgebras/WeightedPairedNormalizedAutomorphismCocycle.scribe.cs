@@ -12,7 +12,7 @@ internal sealed class WeightedPairedNormalizedAutomorphismCocycleDocument : IScr
 
     private static DocumentBlock Statement(string name, string title, string text,
         DescribeRole role = DescribeRole.Theorem) =>
-        Describe.Lean(DescribeId.Create(name.Replace('_', '-').ToLowerInvariant()),
+        Describe.Lean(DescribeId.Create(name.Replace('_', '-').Replace('.', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Module + name), H(title), StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(Survey), Blocks(Paragraph(Text(text))), role);
 
@@ -76,7 +76,7 @@ internal sealed class WeightedPairedNormalizedAutomorphismCocycleDocument : IScr
                 "The labelled pieces assemble to a unique automorphism. Conversely its canonical "
                 + "permutation idempotents and corner scalars recover a unique point. This applies to every "
                 + "commutative coefficient algebra, including nonreduced algebras and the zero ring."),
-            Definition("RingPoints.map", "Change of coefficient algebra",
+            Definition("ringPointsMap", "Change of coefficient algebra",
                 "Apply the ring map to each label idempotent and to the scalar root."),
             Statement("ring_points_basechange", "Naturality on coordinates",
                 "For every coefficient homomorphism, reconstruction on a transported vector equals "

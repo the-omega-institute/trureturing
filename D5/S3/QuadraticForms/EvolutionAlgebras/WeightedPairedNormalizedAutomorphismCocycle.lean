@@ -572,7 +572,7 @@ private theorem ring_points_apply (φ : K →+* S) (hm : 2 ≤ m) (hE : ∀ v, �
 
 /-- Base change sends each labelled idempotent and the scalar root through the
 coefficient homomorphism. -/
-def RingPoints.map {T : Type*} [CommRing T] (f : S →+* T) (d : RingPoints E w m S) :
+def ringPointsMap {T : Type*} [CommRing T] (f : S →+* T) (d : RingPoints E w m S) :
     RingPoints E w m T :=
   ⟨f ∘ d.idempotent, d.complete.map f, mapRoot f d.root⟩
 
@@ -582,7 +582,7 @@ theorem ring_points_basechange {T : Type*} [CommRing T] (φ : K →+* S) (f : S 
     (hm : 2 ≤ m) (hE : ∀ v, ¬ E v v) (hweights : ∀ v u, w v u ≠ 0 ↔ E v u)
     (d : RingPoints E w m S) (x : (V ⊕ V) → S) (i : V ⊕ V) :
     f ((ringPointsEquiv v₀ hc hw φ hm hE hweights d).val x i) =
-      (ringPointsEquiv v₀ hc hw (f.comp φ) hm hE hweights (d.map f)).val (f ∘ x) i := by
+      (ringPointsEquiv v₀ hc hw (f.comp φ) hm hE hweights (ringPointsMap f d)).val (f ∘ x) i := by
   rw [ring_points_apply, map_sum, ring_points_apply]
   apply Finset.sum_congr rfl
   intro q _
