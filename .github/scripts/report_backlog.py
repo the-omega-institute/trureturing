@@ -22,7 +22,8 @@ _pin_spec.loader.exec_module(pin)
 
 PREFIX = "lean-modules-"
 REPORT_TAG = re.compile(r"lean-modules-([0-9a-f]{40})-report")
-REPORT_PLANS = ("index.json", "publication-layout.json", "report-progress-v1.json")
+OWNER_LAYOUT = "report-compiler-owners-v1.json"
+REPORT_PLANS = ("index.json", "publication-layout.json", OWNER_LAYOUT, "report-progress-v1.json")
 INDEX_SCHEMA = "lean-module-shards-v1"
 MAX_INDEX = 128 * 1024 * 1024
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
@@ -163,7 +164,7 @@ def read_report_plan(tag, source, assets, name):
     if row is None:
         return None
     plan = read_asset(row)
-    if name == "report-progress-v1.json":
+    if name in (OWNER_LAYOUT, "report-progress-v1.json"):
         expected = {"schema": "report-progress-v1", "source": source}
     elif name == "publication-layout.json":
         expected = {"version": tag, "kind": "report"}
@@ -301,7 +302,7 @@ def select_backlog(*, parent_run=None):
         compiler = publication_status("compiler", source)
         if compiler == "published":
             return dict(outputs, source=source)
-        progress_name = "report-progress-v1.json"
+        progress_name = OWNER_LAYOUT if OWNER_LAYOUT in assets else "report-progress-v1.json"
         progress = plan if name == progress_name else read_report_plan(tag, source, assets, progress_name)
         saved = progress.get("compiler_parent") if progress else None
         saved_run = None

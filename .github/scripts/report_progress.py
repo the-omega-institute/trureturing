@@ -31,8 +31,8 @@ from lean_generation_checkpoints import publisher
 from lean_generation_index import read
 from lean_generation_plan import digest, write
 from lean_module_cache import (
-    REPORT_READ_ERRORS, SCHEMA, expanded, matching, restore_artifacts, shard_fingerprint,
-    checkout_targets, work as publication_work,
+    REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching, restore_artifacts, shard_fingerprint,
+    checkout_targets, shard_row, work as publication_work,
 )
 from lean_module_remote import CAPACITY, TAG, Remote, select_receipts
 from lean_module_shards import MANIFEST, NAME, pack_shard
@@ -40,6 +40,7 @@ from lean_release_index import valid_digest
 
 
 LAYOUT = "report-progress-v1.json"
+OWNER_LAYOUT = "report-compiler-owners-v1.json"
 SCHEMA_PROGRESS = "report-progress-v1"
 PARENT = ".github/workflows/cache-release-publish.yml"
 REPORTS_PER_GROUP = 16
@@ -140,6 +141,22 @@ def make_layout(compiler_plan, targets, workers):
             "compiler_plan_digest": digest(compiler_plan), "groups": groups, "lanes": lanes}
 
 
+def owner_layout(compiler_plan, targets, workers):
+    keys = report_keys(targets)
+    groups = {}
+    for owner, row in compiler_plan["shards"].items():
+        members = {n: keys[n] for n in sorted(row["members"]) if n in keys}
+        if any(compiler_plan["targets"][n]["shard"] != owner for n in members):
+            raise ValueError("compiler owner differs from its target")
+        if members:
+            groups[owner] = {"members": members}
+    if sum(len(row["members"]) for row in groups.values()) != len(keys):
+        raise ValueError("compiler owners omit report targets")
+    return dict(schema=SCHEMA_PROGRESS, layout_kind="compiler-owners", source=compiler_plan["source"],
+                mathlib=compiler_plan["mathlib"], mathlib_version=compiler_plan["mathlib_version"],
+                compiler_plan_digest=digest(compiler_plan), groups=groups, lanes=assign_groups(groups, set(), workers))
+
+
 def check_layout(layout, compiler_plan, targets):
     # The saved digest identifies the attempt that first planned the reports.
     # Each attempt checks its own compiler targets and recomputes physical
@@ -162,6 +179,8 @@ def check_layout(layout, compiler_plan, targets):
         for name, key in members.items():
             if name not in remaining or remaining.pop(name) != key:
                 raise ValueError("report group differs from the pinned inputs: " + name)
+        if layout.get("layout_kind") == "compiler-owners":
+            continue
         fingerprint = shard_fingerprint(layout["mathlib"], targets, members, "report")
         if row.get("fingerprint") != fingerprint or row.get("asset") != f"early-report-{fingerprint}.tar.gz":
             raise ValueError("report group differs from its fingerprint or asset: " + group)
@@ -197,13 +216,14 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
         raise ValueError("worker count must be within the Actions matrix limit")
     _, targets = check_inputs(root, source, compiler_plan)
     version = remote.version(source)
-    layout = remote.publication_layout(version, LAYOUT)
+    filename = OWNER_LAYOUT
+    layout = remote.publication_layout(version, filename)
     if layout is None:
         # The pinned tool normally reserves primary space for its own metadata.
         # Reserve this additional layout before matrix workers can write assets.
         _, assets = remote.catalog(version, create=True)
-        if starter := assets.get(LAYOUT):
-            if starter["state"] != "starter" or starter["size"] != 0 or starter["name"] != LAYOUT:
+        if starter := assets.get(filename):
+            if starter["state"] != "starter" or starter["size"] != 0 or starter["name"] != filename:
                 raise ValueError("unexpected existing report progress metadata")
             url = f'https://api.github.com/repos/{host.REPO}/releases/assets/{starter["id"]}'
             with remote.http.request(url, method="DELETE"):
@@ -211,14 +231,16 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
             _, assets = remote.catalog(version, refresh=True)
         if len(assets) >= CAPACITY:
             raise ValueError("primary report Release has no room for the progress layout")
-        layout = make_layout(compiler_plan, targets, workers)
+        layout = owner_layout(compiler_plan, targets, workers)
         layout["compiler_parent"] = {"run": parent_run, "attempt": parent_attempt}
-        remote.save_publication_layout(version, layout, LAYOUT)
+        remote.save_publication_layout(version, layout, filename)
         remote.catalog(version, refresh=True)
-        if remote.publication_layout(version, LAYOUT) != layout:
+        if remote.publication_layout(version, filename) != layout:
             raise ValueError("primary report progress layout readback differs")
     else:
         check_layout(layout, compiler_plan, targets)
+        if layout.get("layout_kind") != "compiler-owners" or layout["mathlib_version"] != compiler_plan["mathlib_version"]:
+            raise ValueError("invalid report owner layout")
     if compiler_remote is not None:
         available = warm_compilers(compiler_plan, compiler_remote)
         available.update(current_compilers(dict(compiler_plan, source_only=True), compiler_remote))
@@ -277,16 +299,26 @@ def warm_compilers(plan, remote):
     return rows
 
 
-def current_compilers(plan, remote):
+def current_compilers(plan, remote, *, physical_rows=None):
     dag = plan.get("compiler_dag", {})
     if not dag.get("coherent"):
         scoped = expanded(plan, remote.splits(plan))
-        return {n: row for row in matching(scoped, remote.partials(scoped)).values() for n in row["members"]}
+        matches = matching(scoped, remote.partials(scoped))
+        if physical_rows is not None:
+            physical_rows.update(matches)
+        return {n: row for row in matches.values() for n in row["members"]}
     physical = remote.physical_checkpoints(plan)
     # Report workers only read durable compiler shards. Derive the coherent
     # receipt chain from their manifests without listing the compiler's private
     # Actions checkpoints or depending on their eviction policy.
     receipts = select_receipts(plan, {}, physical) if physical else {}
+    expected = {}
+    if physical_rows is not None and physical:
+        # The compiler owns the persisted split decision. A manifest alone may
+        # belong to a superseded assembly or another partition of the same key.
+        ready = assembly_plan(plan, receipts)
+        splits = remote.splits(dict(ready, source_only=True)) if ready["shards"] else {}
+        expected = assembly_plan(expanded(plan, splits), receipts)["shards"]
     owners = {n: key for key, unit in dag["units"].items() for n in unit["members"]}
 
     # This accepts physical splits, and binds every cold member in a shard
@@ -301,8 +333,26 @@ def current_compilers(plan, remote):
     rows = {}
     for row in sorted(physical, key=lambda r: (r["asset"], r["version"])):
         if selected(row):
+            if physical_rows is not None:
+                planned = expected.get(row["group"])
+                if planned and all(row[k] == planned[k] for k in ("asset", "key", "members", "fingerprint")):
+                    physical_rows.setdefault(row["group"], row)
             for name in row["members"]:
                 rows.setdefault(name, row)
+    return rows
+
+
+def paired_rows(compiler_plan, targets, physical, owned, available):
+    """Use the exact same report address and member subset as the final report planner."""
+    rows = {}
+    for group, row in physical.items():
+        members = {n for n in row["members"] if "report_inputs" in targets[n]}
+        if not members or min(members) not in owned:
+            continue
+        if any(available.get(n, {}).get("sha256") != row["sha256"] for n in row["members"]):
+            continue
+        rows[group] = shard_row(compiler_plan["mathlib"], compiler_plan["mathlib_version"], targets,
+                                group, members, kind="report", compiler_key=row["key"])
     return rows
 
 
@@ -453,11 +503,11 @@ def report_cache_batch(plan, targets):
             flush()
 
 
-def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, progress=None):
+def publish_groups(root, modules, targets, remote, plan, groups, inputs, base, progress=None, *, ready_reports=()):
     reports = {n for group in groups for n in plan["shards"][group]["members"]}
-    restored = set()
+    restored = reports.intersection(ready_reports)
     try:
-        restore_artifacts(root, modules, targets, base, reports, remote, root / PROJECT_BUILD, "report",
+        restore_artifacts(root, modules, targets, base, reports - restored, remote, root / PROJECT_BUILD, "report",
                           restored=restored)
     except REPORT_READ_ERRORS as error:
         print(f"Previous reports unavailable: {error}", file=sys.stderr, flush=True)
@@ -582,7 +632,8 @@ def compiler_status(remote, plan, run, attempt):
 
 
 class ReportProgress:
-    def __init__(self, lane, total):
+    def __init__(self, lane, total, *, unit="groups"):
+        self.unit = unit
         self.lane = lane
         self.total = total
         self.published = self.recovered = self.conflicts = self.input_misses = 0
@@ -603,7 +654,7 @@ class ReportProgress:
             waiting = self.total - self.published - self.conflicts - self.input_misses
             readiness = (f"ready {self.ready} | waiting for inputs {waiting - self.ready}" if self.ready is not None
                          else f"readiness unchecked {waiting}")
-            line = (f"Early report lane {self.lane} {phase} | verified published groups [{bar}] "
+            line = (f"Early report lane {self.lane} {phase} | verified published {self.unit} [{bar}] "
                     f"{self.published}/{self.total} ({fraction / 10:.1f}%) | recovered {self.recovered} | "
                     f"{readiness} | deferred conflicts {self.conflicts} | deferred compiler inputs {self.input_misses}")
             print(line, flush=True)
@@ -618,13 +669,18 @@ class ReportProgress:
             self.ready = ready
             self.input_misses = input_misses
 
-    def settled(self, *, conflict):
+    def recover(self, count):
         with self.lock:
-            self.ready -= 1
+            self.published += count
+            self.recovered += count
+
+    def settled(self, *, conflict, count=1):
+        with self.lock:
+            self.ready -= count
             if conflict:
-                self.conflicts += 1
+                self.conflicts += count
             else:
-                self.published += 1
+                self.published += count
 
     def deferred_input(self):
         with self.lock:
@@ -642,7 +698,9 @@ def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, 
     check_lanes(layout["groups"], lanes)
     if not 0 <= lane < len(lanes):
         raise ValueError("worker lane is outside the report progress plan")
-    progress = ReportProgress(lane, len(lanes[lane]))
+    canonical = layout.get("layout_kind") == "compiler-owners"
+    total = sum(len(layout["groups"][g]["members"]) for g in lanes[lane]) if canonical else len(lanes[lane])
+    progress = ReportProgress(lane, total, unit="modules" if canonical else "groups")
     progress.emit("starting")
     heartbeat = threading.Thread(target=progress.heartbeat, daemon=True)
     heartbeat.start()
@@ -655,6 +713,140 @@ def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, 
         progress.emit(phase, final=True)
 
 
+def cache_local_reports(root, modules, targets, names, plan, cache):
+    with tempfile.TemporaryDirectory(prefix="ready-module-reports-") as directory:
+        path = Path(directory) / "batch.tar.gz"
+        fingerprint = shard_fingerprint(plan["mathlib"], targets, names, "report")
+        descriptor = pack_shard(root, modules, names, path, fingerprint, kind="report")
+        cache(names[0], path, descriptor, names)
+
+
+def cache_ready_modules(root, modules, targets, compiler_remote, plan, available, installed,
+                       scopes, previous, unavailable, cache):
+    """Check independently ready inputs before any complete physical report shard is required."""
+    def extract(names):
+        dependencies = set().union(*(scopes[n] for n in names))
+        install_compilers(root, modules, targets, compiler_remote, available, dependencies, installed)
+        try:
+            materialize(root, names, {d for n in names for d in targets[n]["report_inputs"]})
+        except PrebuiltMiss:
+            if len(names) == 1:
+                unavailable[names[0]] = snapshots[names[0]]
+                return
+            middle = len(names) // 2
+            extract(names[:middle])
+            extract(names[middle:])
+            return
+        cache_local_reports(root, modules, targets, names, plan, cache)
+        for name in names:
+            previous[name] = snapshots[name]
+
+    snapshots = {n: tuple(available[d]["sha256"] for d in sorted(scope))
+                 for n, scope in scopes.items() if scope <= available.keys()}
+    ready = [n for n, snapshot in snapshots.items() if previous.get(n) != snapshot and unavailable.get(n) != snapshot]
+    batch = next(batched(sorted(ready), REPORTS_PER_BUILD), ())
+    if batch:
+        extract(batch)
+    return len(ready) > len(batch)
+
+
+def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler_remote, progress, modules, targets):
+    from restore_report_progress import matching_groups, verified_reports
+
+    owned = {n for group in groups for n in layout["groups"][group]["members"]}
+    remaining = set(owned)
+    graph = {n: row["deps"] for n, row in targets.items()}
+    warm = warm_compilers(compiler_plan, compiler_remote)
+    inherited = compiler_remote.confirmed(matching(compiler_plan, compiler_plan["inherited"]))
+    version = remote.version(layout["source"])
+    plan = dict(kind="report", version=version, source=layout["source"], mathlib=layout["mathlib"], source_only=True)
+    legacy = remote.publication_layout(version, LAYOUT)
+    seeded = set()
+    if legacy:
+        old_rows, selected = matching_groups(legacy, layout["source"], layout["mathlib"], owned, targets)
+        if old_rows:
+            seeded = verified_reports(root, remote, dict(plan, shards=old_rows), modules, selected, root / PROJECT_BUILD)
+            with report_cache_batch(plan, targets) as cache:
+                if cache:
+                    for batch in batched(sorted(seeded), REPORTS_PER_BUILD):
+                        cache_local_reports(root, modules, targets, batch, plan, cache)
+    try:
+        base = remote.latest()
+    except REPORT_READ_ERRORS as error:
+        print(f"Previous reports unavailable: {error}", file=sys.stderr, flush=True)
+        base = None
+    installed, checked, blocked = {}, set(), {}
+    cached, cache_misses = {}, {}
+    module_scopes = {n: import_closure(graph, targets[n]["report_inputs"]) for n in owned}
+    first = True
+    while remaining:
+        terminal = compiler_status(compiler_remote, compiler_plan, *parent)
+        if terminal in ("success", "published"):
+            return "handoff to final publication"
+        physical = dict(inherited)
+        current = current_compilers(dict(compiler_plan, source_only=True), compiler_remote, physical_rows=physical)
+        available = {**warm, **current}
+        if terminal and parent_state(compiler_remote, *parent) != terminal:
+            raise ValueError("compiler attempt changed during the final report inventory")
+        rows = paired_rows(compiler_plan, targets, physical, owned, available)
+        plan["shards"] = rows
+        candidates = {g: set(row["members"]) for g, row in rows.items() if remaining.intersection(row["members"])}
+        unchecked = {g: names for g, names in candidates.items() if (g, rows[g]["fingerprint"]) not in checked}
+        if unchecked:
+            scoped = dict(plan, shards={g: rows[g] for g in unchecked})
+            with report_cache_batch(plan, targets) as cache:
+                hits = verified_reports(root, remote, scoped, modules, unchecked, verified_shard=cache)
+            progress.recover(len(remaining & hits))
+            remaining.difference_update(hits)
+            checked.update((g, rows[g]["fingerprint"]) for g in unchecked)
+        if not remaining:
+            progress.inventory(ready=0)
+            return "complete"
+        cache_pending = False
+        with report_cache_batch(plan, targets) as cache:
+            if cache:
+                active_scopes = {n: module_scopes[n] for n in remaining - seeded}
+                while True:
+                    cache_pending = cache_ready_modules(root, modules, targets, compiler_remote, plan, available,
+                                                        installed, active_scopes, cached, cache_misses, cache)
+                    if not terminal or not cache_pending:
+                        break
+        scopes = {g: set().union(*(module_scopes.get(n) or import_closure(graph, targets[n]["report_inputs"]) for n in names))
+                  for g, names in candidates.items() if remaining.intersection(names)}
+        ready = [g for g, scope in scopes.items() if scope <= available.keys()
+                 and blocked.get(g) != tuple(available[n]["sha256"] for n in sorted(scope))]
+        progress.inventory(ready=sum(len(candidates[g] & remaining) for g in ready))
+        progress.emit()
+        until = time.monotonic() + POLL_SECONDS
+        for group in ready:
+            names = candidates[group]
+            install_compilers(root, modules, targets, compiler_remote, available, scopes[group], installed)
+            ready_reports = {n for n in names if n in cached and n in module_scopes
+                             and cached[n] == tuple(available[d]["sha256"] for d in sorted(module_scopes[n]))}
+            ready_reports.update(names & seeded)
+            try:
+                publish_groups(root, modules, targets, remote, plan, [group],
+                               {n: targets[n]["report_inputs"] for n in names}, base, ready_reports=ready_reports)
+            except PrebuiltMiss:
+                blocked[group] = tuple(available[n]["sha256"] for n in sorted(scopes[group]))
+                continue
+            hits = verified_reports(root, remote, dict(plan, shards={group: rows[group]}), modules, {group: names})
+            if hits != names:
+                raise ValueError("canonical report readback differs from the verified physical group: " + group)
+            progress.settled(conflict=False, count=len(remaining & names))
+            remaining.difference_update(names)
+            progress.emit("first batch" if first else "progress", force=first)
+            first = False
+            if not terminal and time.monotonic() >= until:
+                break
+        if terminal:
+            return f"compiler {terminal}"
+        if remaining and not ready and not cache_pending:
+            delay = max(POLL_SECONDS, remote.lanes * 3) + (remote.lane or 0) % 17
+            time.sleep(min(delay, host.remaining(compiler_remote.deadline)))
+    return "complete"
+
+
 def run_lane(root, layout, compiler_plan, groups, parent_run, parent_attempt, remote, compiler_remote, progress):
     next_check = time.monotonic() + POLL_SECONDS
     terminal = compiler_status(compiler_remote, compiler_plan, parent_run, parent_attempt)
@@ -663,8 +855,12 @@ def run_lane(root, layout, compiler_plan, groups, parent_run, parent_attempt, re
     modules, targets = check_inputs(root, layout["source"], compiler_plan)
     check_layout(layout, compiler_plan, targets)
     version = remote.version(layout["source"])
-    if remote.publication_layout(version, LAYOUT) != layout:
+    canonical = layout.get("layout_kind") == "compiler-owners"
+    if remote.publication_layout(version, OWNER_LAYOUT if canonical else LAYOUT) != layout:
         raise ValueError("worker layout differs from the primary report Release")
+    if canonical:
+        return run_owner_lane(root, layout, compiler_plan, groups, (parent_run, parent_attempt), remote,
+                              compiler_remote, progress, modules, targets)
     plan = partial_plan(layout, version, groups)
     from restore_report_progress import verified_reports
     members = {group: set(shard["members"]) for group, shard in plan["shards"].items()}

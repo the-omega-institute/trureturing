@@ -176,6 +176,23 @@ class ReportProgressTests(unittest.TestCase):
             for path in report_paths(name):
                 self.assertEqual((self.destination / path).is_file(), name in names, path)
 
+    def test_physical_split_report_restores_before_index_with_unchanged_member_keys(self):
+        names = ["Demo.Root", "Demo.Changed"]
+        tag, old = self.stage_group("Demo", names, changed=["Demo.Changed"], overflow=True)
+        row = self.layout["groups"]["Demo"]
+        payload = self.payloads[tag, old]
+        self.assets[tag].pop(old)
+        self.upload_fixture(tag, "v1.2.3-Demo.Root.tar.gz-report", payload)
+        self.upload_fixture(self.version, reader.OWNER_LAYOUT, json.dumps(dict(
+            schema=reader.PROGRESS_SCHEMA, layout_kind="compiler-owners", source=self.source,
+            mathlib=self.mathlib, mathlib_version="v1.2.3", groups={"Demo": dict(members=row["members"])}
+        )).encode())
+        with redirect_stderr(io.StringIO()):
+            result = reader.restore(self.root, ["Demo.Root"])
+        self.assertEqual(result["restored_module_names"], ["Demo.Root"])
+        self.assertEqual(result["versions"], [self.version])
+        self.assert_present({"Demo.Root"})
+
     def test_mixed_scoped_hits_with_no_complete_report_release(self):
         self.base = None
         mixed = self.stage_group("mixed", ["Demo.Dependency", "Demo.Changed", "Demo.Unrelated"],

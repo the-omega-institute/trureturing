@@ -15,7 +15,7 @@ from unittest.mock import Mock, patch
 import report_progress as progress
 
 from lean_artifact_inventory import Module
-from lean_module_cache import expanded, shard_row
+from lean_module_cache import expanded, finish, make_plan, shard_row, validate_report_pair
 from lean_module_dag import receipt_cache_id, unit_key, unit_row
 from lean_module_remote import assembly_manifest, assembly_row, compiler_assembly
 from lean_module_shards import report_paths
@@ -75,10 +75,10 @@ class ProgressTest(unittest.TestCase):
     def test_primary_plan_and_partition_survive_retry(self):
         layout = self.prepare(2)
         self.assertEqual(layout["compiler_parent"], {"run": 123, "attempt": 2})
-        self.assertEqual(layout["lanes"], [["D5.A-early-1"], ["D5.B-early-1"]])
-        self.assertEqual(layout["groups"]["D5.B-early-1"]["members"], {"D5.B": "2" * 64})
+        self.assertEqual(layout["lanes"], [["D5.A"], ["D5.B"]])
+        self.assertEqual(layout["groups"]["D5.B"]["members"], {"D5.B": "2" * 64})
         tag = self.remote.version(self.source)
-        self.assertEqual(json.loads(self.service.files[tag, progress.LAYOUT]), layout)
+        self.assertEqual(json.loads(self.service.files[tag, progress.OWNER_LAYOUT]), layout)
         self.assertEqual(self.prepare(1), layout)
         self.assertEqual(self.service.uploads, 1)
         self.targets["D5.B"]["key"] = "3" * 64
@@ -103,7 +103,8 @@ class ProgressTest(unittest.TestCase):
             self.prepare(2)
 
     def test_saved_layout_must_cover_all_exact_report_inputs_once(self):
-        layout = self.prepare(2)
+        layout = progress.make_layout(self.compiler, self.targets, 2)
+        layout["compiler_parent"] = {"run": 123, "attempt": 2}
         first, second = layout["groups"]
         cases = [
             (dict(lanes=[[first, first]]), "every group exactly once"),
@@ -123,9 +124,9 @@ class ProgressTest(unittest.TestCase):
     def test_preparation_recovers_interrupted_layout_reservation(self):
         tag = self.remote.version(self.source)
         _, assets = self.remote.catalog(tag, create=True)
-        starter = dict(name=progress.LAYOUT, size=0, state="starter", id=991)
+        starter = dict(name=progress.OWNER_LAYOUT, size=0, state="starter", id=991)
         self.service.releases[tag]["assets"].append(starter)
-        assets[progress.LAYOUT] = starter
+        assets[progress.OWNER_LAYOUT] = starter
         self.assertEqual(self.prepare(1)["schema"], "report-progress-v1")
         self.assertEqual([a["state"] for a in self.service.releases[tag]["assets"]], ["uploaded"])
 
@@ -166,8 +167,83 @@ class ProgressTest(unittest.TestCase):
             self.prepare(1)
         self.assertEqual(self.service.releases, {})
 
-    def test_scope_drains_newly_ready_groups_and_reuses_uploaded_assets(self):
+    def test_cache_receives_a_ready_member_before_its_sibling_then_only_new_inputs(self):
+        available = {"D5.A": {"sha256": "a" * 64}}
+        scopes = {"D5.A": {"D5.A"}, "D5.B": {"D5.B", "Reg.Claim"}}
+        plan = {"mathlib": self.mathlib}
+        previous, unavailable = {}, {}
+        captured = []
+        def cache(_, path, descriptor, names):
+            self.assertTrue(path.is_file())
+            self.assertEqual(descriptor["artifact_kind"], "report")
+            captured.extend(names)
+        def pack(_, modules, names, path, fingerprint, *, kind):
+            self.assertEqual(fingerprint, progress.shard_fingerprint(self.mathlib, self.targets, names, "report"))
+            path.write_bytes(b"verified")
+            return {"members": list(names), "artifact_kind": kind}
+        with (patch.object(progress, "install_compilers"), patch.object(progress, "materialize") as extract,
+              patch.object(progress, "pack_shard", side_effect=pack)):
+            for newly_ready in ({}, {}, {"D5.B": {"sha256": "b" * 64}, "Reg.Claim": {"sha256": "c" * 64}}):
+                available.update(newly_ready)
+                progress.cache_ready_modules(self.root, self.modules, self.targets, Mock(), plan, available, {},
+                                             scopes, previous, unavailable, cache)
+                if "D5.B" not in available:
+                    self.assertEqual(captured, ["D5.A"])
+            self.assertEqual(extract.call_count, 2)
+            self.assertEqual(captured, ["D5.A", "D5.B"])
+
+    def test_verified_physical_report_is_adopted_unchanged_by_the_pinned_finalizer(self):
         layout = self.prepare(2)
+        version = self.remote.version(self.source)
+        rows = {g: dict(row, sha256=progress.digest(g), version=self.compiler["version"], bytes=32)
+                for g, row in self.compiler["shards"].items()}
+        compiler = Mock()
+        compiler.confirmed.return_value = {}
+        compiler.splits.return_value = {}
+        compiler.partials.return_value = rows
+        self.remote.latest = lambda *_: None
+        def extract(root, names, _):
+            for name in names:
+                for path in report_paths(name):
+                    file = root / progress.PROJECT_BUILD / path
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_bytes(name.encode())
+        with (patch.object(progress, "compiler_status", return_value=None),
+              patch.object(progress, "install_compilers"), patch.object(progress, "materialize", side_effect=extract),
+              patch("lean_module_shards.verify_backend_hashes")):
+            for groups in layout["lanes"]:
+                counter = progress.ReportProgress(0, len(groups), unit="modules")
+                self.assertEqual(progress.run_owner_lane(self.root, layout, self.compiler, groups, (123, 2),
+                                                         self.remote, compiler, counter, self.modules, self.targets),
+                                 "complete")
+                self.assertEqual(counter.published, len(groups))
+        assets = {name for (tag, name) in self.service.files if tag == version}
+        self.assertEqual(assets, {progress.OWNER_LAYOUT, "v1.2.3-D5.A.tar.gz-report", "v1.2.3-D5.B.tar.gz-report"})
+        final_targets = {n: row for n, row in self.targets.items() if "report_inputs" in row}
+        index = dict(self.compiler, shards=rows)
+        with patch.object(self.remote, "tags", return_value=[version]):
+            plan = make_plan(self.source, self.mathlib, final_targets, None, self.remote, 1 << 20, 2,
+                             mathlib_version=self.mathlib_version, kind="report", compiler_index=index)
+        self.assertEqual(plan["lanes"], [])
+        before = self.service.uploads
+        with patch.object(self.remote, "stage_index") as stage:
+            published = finish(plan, self.remote, stage_only=True)
+        validate_report_pair(published, index)
+        stage.assert_called_once_with(published)
+        self.assertEqual(self.service.uploads, before)
+        for row in published["shards"].values():
+            self.assertEqual(row["sha256"], hashlib.sha256(self.service.files[version, row["asset"]]).hexdigest())
+
+    def legacy_layout(self, workers):
+        layout = progress.make_layout(self.compiler, self.targets, workers)
+        layout["compiler_parent"] = {"run": 123, "attempt": 2}
+        version = self.remote.version(self.source)
+        self.remote.catalog(version, create=True)
+        self.remote.save_publication_layout(version, layout, progress.LAYOUT)
+        return layout
+
+    def test_scope_drains_newly_ready_groups_and_reuses_uploaded_assets(self):
+        layout = self.legacy_layout(2)
         phases = iter(["in_progress"] * 4)
         parent_remote = Mock()
         parent_remote.deadline = None
@@ -228,7 +304,7 @@ class ProgressTest(unittest.TestCase):
         self.assertNotIn((tag, "published.json"), self.service.files)
 
     def test_failed_parent_drains_ready_groups_and_logs_remaining_prerequisites(self):
-        layout = self.prepare(1)
+        layout = self.legacy_layout(1)
         compiler = Mock()
         compiler.confirmed.return_value = {}
         compiler.splits.return_value = {}
@@ -268,7 +344,7 @@ class ProgressTest(unittest.TestCase):
         self.assertNotEqual(lanes["Left"], lanes["Right"])
 
     def test_retry_rechecks_archives_before_skipping_already_uploaded_groups(self):
-        layout = self.prepare(2)
+        layout = self.legacy_layout(2)
         group = layout["groups"][layout["lanes"][0][0]]
         version = self.remote.version(self.source)
         payload = io.BytesIO()
@@ -330,6 +406,17 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(progress.current_compilers(plan, remote).keys(), self.targets.keys())
         headers = Counter(name for name, _, _ in self.service.reads)
         self.assertEqual(list(headers.values()), [1, 1, 1])
+        physical = {}
+        progress.current_compilers(plan, remote, physical_rows=physical)
+        self.assertEqual(set(physical), {"D5.B"})
+        ready = progress.assembly_plan(plan, receipts)
+        remote.save_split(ready, "D5.A", {"D5.A.part1": ["D5.A"], "D5.A.part2": ["Reg.Claim"]})
+        physical = {}
+        available = progress.current_compilers(plan, remote, physical_rows=physical)
+        reports = progress.paired_rows(plan, self.targets, physical, set(self.targets), available)
+        self.assertEqual(set(reports), {"D5.A.part1", "D5.B"})
+        self.assertEqual(reports["D5.A.part1"]["asset"], ready["mathlib_version"] + "-D5.A.part1.tar.gz-report")
+
 
     def test_install_rejects_incomplete_compiler_restore(self):
         row = dict(self.compiler["shards"]["D5.A"], version=self.compiler["version"], sha256="e" * 64)
@@ -359,7 +446,7 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(sibling.read_bytes(), b"sibling")
 
     def test_canonical_publication_takes_over_between_ready_batches(self):
-        layout = self.prepare(1)
+        layout = self.legacy_layout(1)
         for terminal, index in (("success", None), (None, self.compiler)):
             with self.subTest(terminal=terminal):
                 compiler = Mock()
@@ -398,7 +485,7 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(remote.confirmed.call_args.args, ({"warm": warm},))
 
     def test_repacking_exact_previous_reports_skips_extraction(self):
-        layout = self.prepare(1)
+        layout = self.legacy_layout(1)
         tag = self.remote.version(self.source)
         plan = progress.partial_plan(layout, tag, layout["groups"])
         group = "D5.A-early-1"
@@ -458,7 +545,7 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual((tracker.published, tracker.input_misses, tracker.ready), (1, 1, 0))
 
     def test_wait_for_new_archive_before_retrying_prebuilt_input(self):
-        layout = self.prepare(1)
+        layout = self.legacy_layout(1)
         old = {n: {"sha256": "a" * 64} for n in self.targets}
         new = dict(old, **{"D5.A": {"sha256": "b" * 64}})
         compiler = Mock()
@@ -481,7 +568,7 @@ class ProgressTest(unittest.TestCase):
         pause.assert_called_once()
 
     def test_conflicting_early_asset_leaves_other_ready_groups_publishable(self):
-        layout = self.prepare(1)
+        layout = self.legacy_layout(1)
         version = self.remote.version(self.source)
         groups = layout["lanes"][0]
         plan = progress.partial_plan(layout, version, groups)
@@ -505,7 +592,7 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(self.remote.partials(plan).keys(), set(groups[1:]))
 
     def test_corrupt_upload_receipt_cannot_complete_group(self):
-        layout = self.prepare(1)
+        layout = self.legacy_layout(1)
         plan = progress.partial_plan(layout, self.remote.version(self.source), layout["lanes"][0])
         fake = Mock()
         fake.save.return_value = {"sha256": "e" * 64, "bytes": 3}

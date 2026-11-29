@@ -6,8 +6,10 @@ from itertools import islice
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import zlib
@@ -24,9 +26,9 @@ from lean_module_cache import (
     shard_fingerprint, validate_report_pair,
 )
 from lean_module_remote import TAG, Remote
-from lean_module_shards import NAME, has_unsafe_parent, report_paths, restore_shard
+from lean_module_shards import MANIFEST, NAME, has_unsafe_parent, prefixes, report_paths, restore_shard
 from lean_release_index import valid_digest
-from report_backlog import PREFIX, REPORT_TAG, first_parents
+from report_backlog import OWNER_LAYOUT, PREFIX, REPORT_TAG, first_parents
 
 
 PROGRESS_SCHEMA = "report-progress-v1"
@@ -173,13 +175,81 @@ def verified_reports(root, remote, plan, modules, members_by_group, destination=
     return restored
 
 
+def restore_owner_reports(root, remote, version, layout, source, mathlib, modules, targets, wanted, restored,
+                          *, destination=None, verified_shard=None):
+    if (layout.get("schema") != PROGRESS_SCHEMA or layout.get("layout_kind") != "compiler-owners"
+            or layout.get("source") != source or layout.get("mathlib") != mathlib):
+        return
+    # The physical compiler can split a planned owner at a namespace boundary.
+    # Its canonical key identifies the owner; the archived manifest binds the
+    # exact subset. Recompute its fingerprint with every published member key.
+    keys, owners = {}, {}
+    for owner, group in layout["groups"].items():
+        if not NAME.fullmatch(owner):
+            raise ValueError("invalid report owner")
+        for n, key in group["members"].items():
+            if n in keys or not NAME.fullmatch(n) or not valid_digest(key):
+                raise ValueError("invalid canonical report member inputs")
+            keys[n] = key
+            owners[n] = owner
+    requested = {n for n in wanted & keys.keys() if targets[n]["key"] == keys[n]}
+    if not requested:
+        return
+    check_tag(remote, version, source)
+    plan = dict(kind="report", version=version, source_only=True)
+    prefix = layout["mathlib_version"] + "-"
+    expected = {prefix + owner + ".tar.gz-report" for n in requested for owner in (owners[n], *prefixes(n))}
+    rows = {}
+    conflicts = set()
+    for tag, assets in remote.candidates(plan):
+        overlap = expected & assets.keys()
+        if overlap and tag != version:
+            check_tag(remote, tag, source)
+        for name in overlap:
+            asset = assets[name]
+            digest = asset.get("digest") or ""
+            size = asset.get("size")
+            if (asset.get("state") != "uploaded" or type(size) is not int or size < 75
+                    or not re.fullmatch(r"sha256:[a-f0-9]{64}", digest)):
+                continue
+            row = dict(key=name, asset=name, artifact_kind="report", version=tag, sha256=digest[7:], bytes=size)
+            previous = rows.setdefault(name, row)
+            if previous["sha256"] != row["sha256"] or previous["bytes"] != size:
+                conflicts.add(name)
+    for name in sorted(rows.keys() - conflicts):
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                archive = Path(directory) / "report.tar.gz"
+                row = rows[name]
+                remote.download(row, archive)
+                with tarfile.open(archive, "r|gz") as bundle:
+                    entry = bundle.next()
+                    if not entry or entry.name != MANIFEST or not entry.isfile() or not 0 < entry.size <= 128 * 1024**2:
+                        raise ValueError("invalid canonical report member manifest")
+                    manifest = json.load(bundle.extractfile(entry))
+                if not isinstance(manifest, dict) or not manifest or not manifest.keys() <= keys.keys():
+                    raise ValueError("canonical report members are outside the pinned layout")
+                members = sorted(manifest)
+                selected = requested.intersection(members) - restored
+                if not selected:
+                    continue
+                fingerprint = shard_fingerprint(mathlib, {n: {"key": keys[n]} for n in members}, members, "report")
+                descriptor = dict(row, members=members, fingerprint=fingerprint)
+                hits = install_report_archive(root, archive, descriptor, selected, modules,
+                                              destination or root / PROJECT_BUILD, fingerprint)
+                restored.update(hits)
+                if verified_shard and hits == set(members):
+                    verified_shard(name, archive, descriptor, hits)
+        except READ_ERRORS as error:
+            warn(name, error)
+
+
 def restore_version(root, remote, version, tip, mathlib, modules, targets, wanted, restored, *, lineage=None):
     layout = remote.publication_layout(version, LAYOUT)
-    if layout is None:
-        return False
+    owners = remote.publication_layout(version, OWNER_LAYOUT)
     source = TAG.fullmatch(version)[1]
-    shards, selections = matching_groups(layout, source, mathlib, wanted, targets)
-    if not shards:
+    shards, selections = matching_groups(layout, source, mathlib, wanted, targets) if layout else ({}, {})
+    if not shards and not owners:
         return False
     if source != tip and (lineage is None or source not in lineage):
         deadline = time.monotonic() + remaining(remote.deadline)
@@ -188,9 +258,12 @@ def restore_version(root, remote, version, tip, mathlib, modules, targets, wante
             lineage.update(ancestors)
             lineage.add(source)
     plan = dict(kind="report", version=version, mathlib=mathlib, shards=shards, source_only=True)
-    hits = verified_reports(root, remote, plan, modules, selections, root / PROJECT_BUILD)
-    restored.update(hits)
-    return bool(hits)
+    prior = len(restored)
+    if owners:
+        restore_owner_reports(root, remote, version, owners, source, mathlib, modules, targets, wanted, restored)
+    if shards:
+        restored.update(verified_reports(root, remote, plan, modules, selections, root / PROJECT_BUILD))
+    return len(restored) > prior
 
 
 def local_report_present(destination, name):
