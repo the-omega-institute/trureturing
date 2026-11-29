@@ -30,8 +30,5 @@ internal sealed class BarbieroNonInflationRefutationDocument : IScribeDocumentDe
                     Paragraph(Text("Use T = 20 log 2 and fifteen thresholds on each coordinate. Their numerators over 20 are 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 and 18. Integrating the positive mixed density over lower rectangles gives the Frank CDF, and the upper edges give uniform margins.")),
                     Paragraph(Text("The indicators of lower threshold events have covariance C(s,t) − st on opposite margins and min(s,t) − st on the same margin. Summing those covariances gives the ordinal covariance and the two variances 537/20. At the witness thresholds, the exponential values are dyadic. A twelve-term logarithm enclosure and rational rounding bound the ordinal correlation below by 9194/10000, strictly.")),
                     Paragraph(Text("Fubini identifies the latent covariance with the integral of the joint CDF minus one quarter. The uniform variance is one twelfth. The scaled CDF integral equals a combination of the first two Debye moments. Thirty-two exponential modes with explicit remainder bounds give a positive latent correlation strictly less than 919/1000. The registered gap against its absolute value is greater than 1/2500."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("barbiero-2026-frank-copula-non-inflation"),
-                    ResolutionKind.Refuted)))));
+                DescribeRole.Theorem))));
 }

@@ -24,10 +24,6 @@ Lean statement: `D5/S3/Analytic/Probability/FrankCopula/BarbieroNonInflationRefu
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Probability/FrankCopula/BarbieroNonInflationRefutation.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/barbiero-2026-frank-copula-non-inflation` (refuted) by `D5/S3/Analytic/Probability/FrankCopula/BarbieroNonInflationRefutation.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"barbiero-2026-frank-copula-non-inflation","declaration_gid":"D5/S3/Analytic/Probability/FrankCopula/BarbieroNonInflationRefutation.result","resolution_kind":"refuted"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Alessandro Barbiero (2026). *The Frank copula as a latent model for ordinal variables: dependence structure, correlation attenuation, and statistical inference*. DOI: [10.1007/s11634-026-00709-1](https://doi.org/10.1007/s11634-026-00709-1). URL: <https://doi.org/10.1007/s11634-026-00709-1>.
