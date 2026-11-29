@@ -56,48 +56,20 @@ def validate_receipts(plan, receipts):
             raise ValueError(f"missing compiler artifact identity for {key}")
 
 
-class Schedule:
-    def __init__(self, plan, pending, receipts):
-        self.units = plan["compiler_dag"]["units"]
-        self.plan = plan
-        validate_receipts(plan, receipts)
+class ReadyUnits:
+    """Select ready batches and resolve their transitive prerequisite receipts."""
+
+    def __init__(self, units, keys, receipts):
+        self.units = units
         self.receipts = dict(receipts)
-        keys, lanes = pending["units"], pending["lanes"]
-        if not valid_ids(keys, lambda k: isinstance(k, str) and k in self.units and DIGEST.fullmatch(k)):
-            raise ValueError("unknown or duplicate pending compiler unit")
-        if not valid_ids(lanes, lambda n: type(n) is int and 0 <= n < len(plan["lanes"])):
-            raise ValueError("unknown or duplicate pending physical lane")
-        self.required = set(keys)
-        self.waiting = self.required - self.receipts.keys()
-        self.lanes = set(lanes)
-        self.lane_units = pending["lane_units"]
-        if set(self.lane_units) != {str(n) for n in lanes}:
-            raise ValueError("missing or unexpected physical lane dependency list")
-        known = set(keys) | self.receipts.keys()
-        for dependencies in [self.units[key]["deps"] for key in keys] + list(self.lane_units.values()):
-            if not valid_ids(dependencies, lambda key: isinstance(key, str) and key in known):
-                raise ValueError("physical plan omits a compiler prerequisite")
-
-        self.lane_receipts = {}
-        owners = {n: k for k, row in self.units.items() for n in row["members"]}
-        for lane in lanes:
-            # Include already assembled pieces too. The worker uses their receipt
-            # identities to rediscover any physical splits after an interruption.
-            groups = (plan["shards"][group] for group in plan["lanes"][lane])
-            self.lane_receipts[str(lane)] = {owners[n] for row in groups for n in row["members"] if n in owners}
-
+        self.waiting = set(keys) - self.receipts.keys()
         self.successors = {key: [] for key in keys}
         for child in keys:
             for parent in self.units[child]["deps"]:
                 if parent in self.successors:
                     self.successors[parent].append(child)
 
-    def take(self, unit_size, shard_size, slots=None):
-        ready = sorted(n for n in self.lanes if set(self.lane_units[str(n)]).issubset(self.receipts))
-        if ready:
-            selected = ready[:shard_size]
-            self.lanes.difference_update(selected)
-            return "shards", selected
+    def take_units(self, unit_size, slots=None):
         ready = sorted((key for key in self.waiting if set(self.units[key]["deps"]).issubset(self.receipts)),
                        key=lambda key: (-self.units[key]["rank"], key))
         if not ready:
@@ -126,19 +98,62 @@ class Schedule:
             if len(selected) >= target:
                 break
         self.waiting.difference_update(selected)
-        return "units", selected
+        return selected
 
-    def assignment_receipts(self, phase, assignment):
-        if phase == "shards":
-            needed = {key for lane in assignment for key in self.lane_receipts[str(lane)]}
-        else:
-            needed = set(assignment)
+    def dependency_receipts(self, keys):
+        needed = set(keys)
         frontier = list(needed)
         while frontier:
             parents = set(self.units[frontier.pop()]["deps"]) - needed
             needed.update(parents)
             frontier.extend(parents)
         return {key: self.receipts[key] for key in sorted(needed & self.receipts.keys())}
+
+
+class Schedule(ReadyUnits):
+    def __init__(self, plan, pending, receipts):
+        self.units = plan["compiler_dag"]["units"]
+        self.plan = plan
+        validate_receipts(plan, receipts)
+        keys, lanes = pending["units"], pending["lanes"]
+        if not valid_ids(keys, lambda k: isinstance(k, str) and k in self.units and DIGEST.fullmatch(k)):
+            raise ValueError("unknown or duplicate pending compiler unit")
+        if not valid_ids(lanes, lambda n: type(n) is int and 0 <= n < len(plan["lanes"])):
+            raise ValueError("unknown or duplicate pending physical lane")
+        self.required = set(keys)
+        super().__init__(self.units, keys, receipts)
+        self.lanes = set(lanes)
+        self.lane_units = pending["lane_units"]
+        if set(self.lane_units) != {str(n) for n in lanes}:
+            raise ValueError("missing or unexpected physical lane dependency list")
+        known = set(keys) | self.receipts.keys()
+        for dependencies in [self.units[key]["deps"] for key in keys] + list(self.lane_units.values()):
+            if not valid_ids(dependencies, lambda key: isinstance(key, str) and key in known):
+                raise ValueError("physical plan omits a compiler prerequisite")
+
+        self.lane_receipts = {}
+        owners = {n: k for k, row in self.units.items() for n in row["members"]}
+        for lane in lanes:
+            # Include already assembled pieces too. The worker uses their receipt
+            # identities to rediscover any physical splits after an interruption.
+            groups = (plan["shards"][group] for group in plan["lanes"][lane])
+            self.lane_receipts[str(lane)] = {owners[n] for row in groups for n in row["members"] if n in owners}
+
+    def take(self, unit_size, shard_size, slots=None):
+        ready = sorted(n for n in self.lanes if set(self.lane_units[str(n)]).issubset(self.receipts))
+        if ready:
+            selected = ready[:shard_size]
+            self.lanes.difference_update(selected)
+            return "shards", selected
+        selected = self.take_units(unit_size, slots)
+        return ("units", selected) if selected else None
+
+    def assignment_receipts(self, phase, assignment):
+        if phase == "shards":
+            needed = {key for lane in assignment for key in self.lane_receipts[str(lane)]}
+        else:
+            needed = set(assignment)
+        return self.dependency_receipts(needed)
 
     def accept(self, phase, assignment, result):
         if phase == "shards":

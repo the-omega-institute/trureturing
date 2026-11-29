@@ -330,7 +330,7 @@ def graphProduct (m : ℕ) :
   simp only [naturalBasis_apply, Sum.inr_ne_inl, ite_false]
 
 /-- The support of the specified constant products in the paired natural basis. -/
-private def Support (i j : V ⊕ V) : Prop :=
+def Support (i j : V ⊕ V) : Prop :=
   match i, j with
   | .inl v, .inl w => v = w ∨ R v w
   | .inl v, .inr w => v = w
@@ -400,14 +400,14 @@ abbrev GraphAut := D5.S3.FiniteGroups.SuccessorQuotient.relationAut R
 def pairedPerm (σ : Equiv.Perm V) : Equiv.Perm (V ⊕ V) := Equiv.sumCongr σ σ
 
 omit [Fintype V] [DecidableEq V] [DecidableRel R] in
-private theorem pairedPerm_support (σ : GraphAut R) (i j : V ⊕ V) :
+theorem pairedPerm_support (σ : GraphAut R) (i j : V ⊕ V) :
     Support R (pairedPerm σ.val i) (pairedPerm σ.val j) ↔ Support R i j := by
   have h (v w : V) : R (σ.val v) (σ.val w) ↔ R v w := σ.property v w
   cases i <;> cases j <;>
     simp [Support, pairedPerm, σ.val.injective.eq_iff, h]
 
 omit [DecidableRel R] in
-private theorem paired_of_support (p : Equiv.Perm (V ⊕ V))
+theorem paired_of_support (p : Equiv.Perm (V ⊕ V))
     (hp : ∀ i j, Support R (p i) (p j) ↔ Support R i j)
     (hR : ∀ v, ¬ R v v) :
     ∃ σ : GraphAut R, p = pairedPerm σ.val := by
