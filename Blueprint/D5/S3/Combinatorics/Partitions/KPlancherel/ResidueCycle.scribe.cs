@@ -16,7 +16,7 @@ internal sealed class ResidueCycleDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("noncomputable def residueArcCount (e : Equiv.Perm (Fin (k + 1))) (i : Fin k) : ℕ"))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("residuecycle-rowmultiplicity-eq-periods-add-arc"),
                 DeclarationHandle.Create(Module + ".rowMultiplicity_eq_periods_add_arc"), H("rowMultiplicity_eq_periods_add_arc"),
-                StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("theorem rowMultiplicity_eq_periods_add_arc (κ : YoungDiagram) (core : IsCore k κ) (m : Multiplicities k) (hm : boundedRows k κ = rows m) (i : Fin k) : let e"))), DescribeRole.Theorem),
+                StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("theorem rowMultiplicity_eq_periods_add_arc (κ : YoungDiagram) (core : IsCore k κ) (m : Multiplicities k) (hm : boundedRows k κ = rows m) (i : Fin k) : let e := rankedRunner κ k core let T := sortedTail κ k core m i = (k - i.val) * ((T i.succ - T i.castSucc).toNat / (k + 1)) + residueArcCount e i ∧ m i % (k - i.val) = residueArcCount e i"))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("residuecycle-residueword"),
                 DeclarationHandle.Create(Module + ".residueWord"), H("residueWord"),
                 StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("def residueWord (e : Equiv.Perm (Fin (k + 1))) : List (Fin (k + 1))"))), DescribeRole.Definition),

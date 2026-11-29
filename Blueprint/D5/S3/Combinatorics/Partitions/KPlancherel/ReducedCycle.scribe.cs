@@ -37,7 +37,7 @@ internal sealed class ReducedCycleDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("theorem complement_value {k : ℕ} (m : Reduced k) (i : Fin k) : (complement m i).val = k - i.val - 1 - (m i).val"))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("reducedcycle-complement-involutive"),
                 DeclarationHandle.Create(Module + ".complement_involutive"), H("complement_involutive"),
-                StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("theorem complement_involutive {k : ℕ} : Function.Involutive (complement (k"))), DescribeRole.Theorem),
+                StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("theorem complement_involutive {k : ℕ} : Function.Involutive (complement (k := k))"))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("reducedcycle-exchange"),
                 DeclarationHandle.Create(Module + ".exchange"), H("exchange"),
                 StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("def exchange (s : Equiv.Perm L) (i j : L) : Equiv.Perm L"))), DescribeRole.Definition),

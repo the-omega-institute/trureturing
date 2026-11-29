@@ -19,5 +19,5 @@ internal sealed class RectangleProductDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("theorem sourcePolynomial_hasValue (m : Multiplicities k) : HasValue (sourcePolynomial σ m) (degree m) (sourceCoefficient m)"))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rectangleproduct-rectangleproduct-of-polynomial"),
                 DeclarationHandle.Create(Module + ".rectangleProduct_of_polynomial"), H("rectangleProduct_of_polynomial"),
-                StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("theorem rectangleProduct_of_polynomial (m : Multiplicities k) (i : Fin k) (h : let σ"))), DescribeRole.Theorem)), []));
+                StatementSource.WithoutFormula(), Provenance, Blocks(Paragraph(Text("theorem rectangleProduct_of_polynomial (m : Multiplicities k) (i : Fin k) (h : let σ := Fin (degree m + degree (rectangle i)) sourcePolynomial σ (fun j => m j + rectangle i j) = sourcePolynomial σ m * sourcePolynomial σ (rectangle i)) : sourceCoefficient (fun j => m j + rectangle i j) = sourceCoefficient m * sourceCoefficient (rectangle i)"))), DescribeRole.Theorem)), []));
 }
