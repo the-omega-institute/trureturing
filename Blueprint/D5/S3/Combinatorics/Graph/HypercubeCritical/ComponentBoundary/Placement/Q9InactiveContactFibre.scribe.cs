@@ -173,6 +173,16 @@ internal sealed class Q9InactiveContactFibreDocument : IScribeDocumentDefinition
                     Paragraph(Text("If one colour of a mixed fibre has five chosen vertices, each is at free-coordinate distance four from a fixed chosen vertex of the other colour. The five vertices are the neighbours of its antipode in the free five-cube. The signed incidence bound allows at most twelve free edges incident to them. Coordinate permutations, transverse translations and colour exchange preserve both inequalities."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("q9-seven-pure-exclusion"),
+                DeclarationHandle.Create(Placement + "FiveCube/Q9FullyExposedSevenPureExclusion.no_seven_pure"),
+                H("The five-axis contact branch excludes seven pure fibres"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The geometric incidence profile derives seven exposed pure fibres, nine mixed fibres and a split of one pure fibre against six of the other colour. Translation sends the singleton to zero. Permuting the four transverse coordinates preserves the admissible counts and the additional edge bounds.")),
+                    Paragraph(Text("There are 462 candidate six-element subsets outside the closed star of zero. The 432 fully exposed candidates are covered by 32 representatives. A directional cut excludes two representatives fixed by a coordinate flip. For each of the other 30, an exact weighted sum of the incidence constraints cancels the count variables and gives a contradiction.")),
+                    Paragraph(Text("This excludes seven pure fibres under the five-free-axis contact and inactive-axis hypotheses. Hong, Wu and Xia's original Problem 2 asks for the value of the sensitivity threshold over the entire nine-cube."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("q9-balanced-five-axis-occupancy"),
                 DeclarationHandle.Create(Placement + "FiveCube/FiveCubeBalancedFibreCapacity.parity_banks_card_add_le_seventeen"),
                 H("A balanced subcubic five-axis fibre has at most seventeen vertices"),
