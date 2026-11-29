@@ -27,8 +27,8 @@ internal sealed class CharacterSignGramDocument : IScribeDocumentDefinition
             Result("thm-character-sign-product-zero", "kernel_eq_zero_iff",
                 "Zero overlap without cancellation",
                 "Write A = w(1 + Re χ(x − y)) and B = (1 − w)(1 + σ(x − y)). "
-                + "When AB ≥ 0, the overlap is zero exactly when each reading with nonzero "
-                + "coefficient equals −1. If A + B = 0 then AB = −A², so the product condition "
+                + "When AB ≥ 0 or A² ≠ B², the overlap is zero exactly when each reading with nonzero "
+                + "coefficient equals −1. A zero gives B = −A, so the two squares agree. The remaining inequality AB ≥ 0 "
                 + "forces A = B = 0, including at both endpoints."),
             Result("thm-character-sign-weighted-rank", "rank_eq_finrank_activeFeatures",
                 "Exact rank from a weighted subtraction identity",
@@ -39,7 +39,7 @@ internal sealed class CharacterSignGramDocument : IScribeDocumentDefinition
                 + "nonnegative, the rank is the dimension of their active span."),
             Result("thm-character-sign-weighted-sample", "kernel_gram",
                 "The weighted sample and its signed form",
-                "Under the same weighted identity the finite Gram matrix has rank at most four. "
+                "Under the same weighted identity the finite Gram matrix has rank at most the rank of its diagonal weight matrix D. "
                 + "It is positive semidefinite exactly when the signed feature form is nonnegative "
                 + "on the realized sample image. Nonnegative weights on all nonzero feature columns suffice."),
             Result("thm-character-sign-weighted-separation", "isGramKernel_iff",
@@ -95,8 +95,8 @@ internal sealed class CharacterSignGramDocument : IScribeDocumentDefinition
                 + "and (3, 0) has zero imaginary column with coefficient −1/4. The constant "
                 + "and parity columns give rank two."),
             Result("thm-character-sign-gram", "kernel_gram_of_subtraction", "Positivity and the rank-four bound",
-                "The same two sampled laws imply rank at most four for any rational w and q. "
-                + "The image of F D Fᵀ lies in the image of F, which has four columns. "
+                "The same two sampled laws bound the sample rank by the rank of D for every rational w and q. "
+                + "Multiplication on either side cannot increase rank. At w = 0 at most two diagonal weights survive, and at w = 1 at most three survive. "
                 + "This applies to repeated points and to the empty sample. Five repeats of "
                 + "a point with unit self-overlap give an all-ones matrix of rank one.",
                 "The matrix M is positive semidefinite exactly when yᵀDy ≥ 0 for every y in U. "

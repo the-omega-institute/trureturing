@@ -149,7 +149,9 @@ private abbrev arena.{g} : Arena where
   signature := signature.{g}
   Law R := ∀ {G : Type g} [sub : Sub G] {q w : ℚ}
       {χ : G → unitary (Plane q)} {σ : G → ℚ},
-    ∀ x y, 0 ≤ (w * (1 + (χ (x - y)).val.re)) * ((1 - w) * (1 + σ (x - y))) →
+    ∀ x y, (let A := w * (1 + (χ (x - y)).val.re)
+            let B := (1 - w) * (1 + σ (x - y))
+            0 ≤ A * B ∨ A ^ 2 ≠ B ^ 2) →
       (R.readout () ⟨G, sub, q, w, χ, σ, x⟩ y = 0 ↔
         (w ≠ 0 → (χ (x - y)).val.re = -1) ∧ (w ≠ 1 → σ (x - y) = -1))
 
@@ -157,7 +159,7 @@ private theorem phaseOnly_fails.{g} : ¬ arena.{g}.Law phaseOnly.{g} := by
   intro law
   let axis : TestGroup.{g} := ⟨(1, 0)⟩
   have hz : kernel phase sign 1 axis 0 = 0 := by decide +kernel
-  have h := (law (χ := phase) (σ := sign) (w := 0) axis 0 (by norm_num)).1 hz
+  have h := (law (χ := phase) (σ := sign) (w := 0) axis 0 (Or.inl (by norm_num))).1 hz
   have hs : sign (axis - 0) = 1 := by decide +kernel
   have ha := h.2 zero_ne_one
   rw [hs] at ha
@@ -525,7 +527,7 @@ private abbrev arena.{g,i} : Arena where
     let F : Matrix ι (Fin 4) ℝ := Matrix.of fun j k => sampleFeatures χ σ v k j
     let D := Matrix.diagonal (featureWeights q w)
     let U := LinearMap.range Fᵀ.mulVecLin
-    R.readout () ⟨G, ι, sub, f, q, w, χ, σ⟩ v ≤ 4 ∧
+    R.readout () ⟨G, ι, sub, f, q, w, χ, σ⟩ v ≤ D.rank ∧
       (M.PosSemidef ↔ ∀ y : U, 0 ≤ y.val ⬝ᵥ (D *ᵥ y.val)) ∧
       ((∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) → M.PosSemidef)
 
@@ -536,7 +538,8 @@ private theorem sampleCount_fails.{g,i} : ¬ arena.{g,i}.Law sampleCount := by
   let v : ULift.{i} (Fin 5) → ULift.{g} ℤ := fun _ => 0
   have h := law (χ := χ) (σ := σ) (w := 4 / 3) v
     (fun _ _ _ => by simp [χ]) (fun _ _ _ => by simp [σ])
-  have hcount : Fintype.card (ULift.{i} (Fin 5)) ≤ 4 := h.1
+  have hcount : Fintype.card (ULift.{i} (Fin 5)) ≤ 4 :=
+    h.1.trans (by exact (Matrix.rank_le_card_width _).trans_eq (Fintype.card_fin 4))
   have impossible : 5 ≤ 4 := by simpa only [Fintype.card_ulift, Fintype.card_fin] using hcount
   exact (by decide : ¬ 5 ≤ 4) impossible
 
@@ -620,7 +623,7 @@ private abbrev arena.{g,i} : Arena where
     let F : Matrix ι (Fin 4) ℝ := Matrix.of fun j k => sampleFeatures χ σ v k j
     let D := Matrix.diagonal (featureWeights q w)
     let U := LinearMap.range Fᵀ.mulVecLin
-    R.readout () ⟨G, ι, sub, f, q, w, χ, σ⟩ v ≤ 4 ∧
+    R.readout () ⟨G, ι, sub, f, q, w, χ, σ⟩ v ≤ D.rank ∧
       (M.PosSemidef ↔ ∀ y : U, 0 ≤ y.val ⬝ᵥ (D *ᵥ y.val)) ∧
       ((∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) → M.PosSemidef)
 
@@ -631,7 +634,8 @@ private theorem sampleCount_fails.{g,i} : ¬ arena.{g,i}.Law sampleCount := by
   let v : ULift.{i} (Fin 5) → ULift.{g} ℤ := fun _ => 0
   have h := law (χ := χ) (σ := σ) (w := 4 / 3) v
     (fun _ _ => by change (4 / 3 : ℚ) * 1 + (1 - 4 / 3) * 1 = 4 / 3 * (1*1 + 0*0*0) + (1 - 4 / 3) * (1*1); norm_num)
-  have hcount : Fintype.card (ULift.{i} (Fin 5)) ≤ 4 := h.1
+  have hcount : Fintype.card (ULift.{i} (Fin 5)) ≤ 4 :=
+    h.1.trans (by exact (Matrix.rank_le_card_width _).trans_eq (Fintype.card_fin 4))
   have impossible : 5 ≤ 4 := by simpa only [Fintype.card_ulift, Fintype.card_fin] using hcount
   exact (by decide : ¬ 5 ≤ 4) impossible
 

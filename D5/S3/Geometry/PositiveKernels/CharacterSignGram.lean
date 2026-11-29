@@ -25,7 +25,7 @@ meta import Mathlib.Tactic.Ring
 A rational phase and sign give a rank-four Gram certificate on an additive group.
 The signed diagonal form restricted to the sampled feature image determines both
 positive semidefiniteness and rank.
-The zero criterion uses a no-cancellation product condition for arbitrary weights.
+The zero criterion excludes exact cancellation between nonzero signed contributions.
 Its positive-weight corollary and the separation theorem include both endpoints.
 One weighted subtraction law is tested only on the pairs used by each theorem.
 A zero sampled column can carry any coefficient. On the whole carrier, signed
@@ -77,12 +77,14 @@ section Subtraction
 variable {G : Type*} [Sub G] {q w : ℚ}
 variable {χ : G → unitary (Plane q)} {σ : G → ℚ}
 
-/-- Under the no-cancellation product condition, every nonzero weighted reading
-equals minus one at a zero. Both weight endpoints satisfy the product condition. -/
+/-- At a zero each active reading equals minus one if the two weighted terms have
+nonnegative product or unequal squared magnitudes. These conditions exclude precisely
+the nonzero pairs of opposite terms. -/
 theorem kernel_eq_zero_iff {G : Type*} [Sub G] {q w : ℚ}
     {χ : G → unitary (Plane q)} {σ : G → ℚ} (x y : G)
-    (hcancel : 0 ≤ (w * (1 + (χ (x - y)).val.re)) *
-      ((1 - w) * (1 + σ (x - y)))) :
+    (hcancel : let A := w * (1 + (χ (x - y)).val.re)
+               let B := (1 - w) * (1 + σ (x - y))
+               0 ≤ A * B ∨ A ^ 2 ≠ B ^ 2) :
     kernel χ σ w x y = 0 ↔
       (w ≠ 0 → (χ (x - y)).val.re = -1) ∧ (w ≠ 1 → σ (x - y) = -1) := by
   let A := w * (1 + (χ (x - y)).val.re)
@@ -90,14 +92,15 @@ theorem kernel_eq_zero_iff {G : Type*} [Sub G] {q w : ℚ}
   have hsum : 2 * kernel χ σ w x y = A + B := by
     dsimp [kernel, A, B]
     ring
-  change 0 ≤ A * B at hcancel
+  change 0 ≤ A * B ∨ A ^ 2 ≠ B ^ 2 at hcancel
   constructor
   · intro hK
     have hs : A + B = 0 := by rw [hK] at hsum; linarith only [hsum]
     have hBA : B = -A := by linarith only [hs]
-    rw [hBA] at hcancel
+    have hproduct : 0 ≤ A * B := hcancel.resolve_right (by simp [hBA])
+    rw [hBA] at hproduct
     have hA : A = 0 := by
-      have hAA : A * A = 0 := by nlinarith only [hcancel, sq_nonneg A]
+      have hAA : A * A = 0 := by nlinarith only [hproduct, sq_nonneg A]
       exact (mul_eq_zero.mp hAA).elim id id
     have hB : B = 0 := by linarith only [hs, hA]
     change w * (1 + (χ (x - y)).val.re) = 0 at hA
@@ -131,7 +134,7 @@ theorem kernel_eq_zero_iff_of_active_bounds {G : Type*} [Sub G] {q w : ℚ}
   have hB : 0 ≤ (1 - w) * (1 + σ (x - y)) :=
     active_mul_nonneg (sub_nonneg.mpr hw₁)
       (fun hw => by linarith only [hσ (sub_pos.mp hw)])
-  rw [kernel_eq_zero_iff x y (mul_nonneg hA hB)]
+  rw [kernel_eq_zero_iff x y (Or.inl (mul_nonneg hA hB))]
   constructor
   · rintro ⟨ha, hb⟩
     exact ⟨fun hw => ha hw.ne', fun hw => hb (ne_of_lt hw)⟩
@@ -154,7 +157,7 @@ private theorem kernel_eq_one_iff (hw₀ : 0 ≤ w) (hw₁ : w ≤ 1) (x y : G)
     intro hw
     linarith only [hσ (sub_pos.mp hw)]
   have hz := kernel_eq_zero_iff (χ := fun g => -χ g)
-    (σ := fun g => -σ g) (w := w) x y (mul_nonneg hA hB)
+    (σ := fun g => -σ g) (w := w) x y (Or.inl (mul_nonneg hA hB))
   have hcomp : kernel (fun g => -χ g) (fun g => -σ g) w x y =
       1 - kernel χ σ w x y := by
     unfold kernel
@@ -368,7 +371,8 @@ theorem rank_eq_finrank_activeFeatures {G ι : Type*} [Sub G] [Fintype ι]
     Real.sqrt (featureWeights q w k) • sampleFeatures χ σ v k)) = _
   rw [active_span _ _ hc]
 
-/-- Every sample has rank at most four. Its diagonal form is nonnegative on the realized
+/-- The sample rank is at most the rank of the four-coordinate diagonal weight matrix.
+Its diagonal form is nonnegative on the realized
 feature image exactly when the kernel matrix is PSD. -/
 theorem kernel_gram {G ι : Type*} [Sub G] [Fintype ι]
     {q w : ℚ} {χ : G → unitary (Plane q)} {σ : G → ℚ}
@@ -382,7 +386,7 @@ theorem kernel_gram {G ι : Type*} [Sub G] [Fintype ι]
     let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
     let D := Matrix.diagonal (featureWeights q w)
     let U := LinearMap.range Fᵀ.mulVecLin
-    M.rank ≤ 4 ∧
+    M.rank ≤ D.rank ∧
       (M.PosSemidef ↔ ∀ y : U, 0 ≤ y.val ⬝ᵥ (D *ᵥ y.val)) ∧
       ((∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) → M.PosSemidef) := by
   dsimp only
@@ -390,8 +394,7 @@ theorem kernel_gram {G ι : Type*} [Sub G] [Fintype ι]
   refine ⟨?_, diagonal_posSemidef_iff _ _, fun hc => ?_⟩
   · let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
     let D := Matrix.diagonal (featureWeights q w)
-    simpa only [Fintype.card_fin] using (Matrix.rank_mul_le_left (F * D) Fᵀ).trans
-      ((Matrix.rank_mul_le_left F D).trans (Matrix.rank_le_card_width F))
+    exact (Matrix.rank_mul_le_left (F * D) Fᵀ).trans (Matrix.rank_mul_le_right F D)
   · rw [diagonal_eq_sqrt_gram _ _ hc]
     simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
       Matrix.posSemidef_self_mul_conjTranspose
@@ -426,7 +429,7 @@ theorem kernel_gram_of_subtraction {G ι : Type*} [Sub G] [Fintype ι]
     let F : Matrix ι (Fin 4) ℝ := Matrix.of fun i k => sampleFeatures χ σ v k i
     let D := Matrix.diagonal (featureWeights q w)
     let U := LinearMap.range Fᵀ.mulVecLin
-    M.rank ≤ 4 ∧
+    M.rank ≤ D.rank ∧
       (M.PosSemidef ↔ ∀ y : U, 0 ≤ y.val ⬝ᵥ (D *ᵥ y.val)) ∧
       ((∀ k, sampleFeatures χ σ v k ≠ 0 → 0 ≤ featureWeights q w k) → M.PosSemidef) := by
   exact kernel_gram v (fun i j =>
@@ -552,7 +555,7 @@ theorem isGramKernel_iff {G : Type*} [AddGroup G] {q w : ℚ}
       bounds := ?_
       separates := fun x y h => ?_
       psd := fun _ v => (hgram v).2.2 (hweights v)
-      rank := fun _ v => (hgram v).1 }
+      rank := fun _ v => (hgram v).1.trans (by exact (Matrix.rank_le_card_width _).trans_eq (Fintype.card_fin 4)) }
     · intro x y
       have happly (x y : G) := kernel_apply x y (H x y)
       rw [happly x y, happly y x]
@@ -741,7 +744,7 @@ theorem isGramKernel_iff_span {G : Type*} [AddGroup G] {q w : ℚ}
       bounds := ?_
       separates := ?_
       psd := (all_samples_psd_iff_span H).mpr hspan
-      rank := fun n v => (kernel_gram v (fun i j => H (v i) (v j))).1 }
+      rank := fun n v => (kernel_gram v (fun i j => H (v i) (v j))).1.trans (by exact (Matrix.rank_le_card_width _).trans_eq (Fintype.card_fin 4)) }
     · intro x
       simp only [kernel, sub_self]
       linarith only [hN]
