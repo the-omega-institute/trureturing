@@ -11,8 +11,7 @@ set_option autoImplicit false
 
 namespace Reg.D5.S3.Quantum.AURICOmega.FiniteGroupHeapDiscrepancy
 
-open _root_.D5.S3.Quantum.AURICOmega.FiniteGroupHeapDiscrepancy (heap_discrepancy_quarter)
-open _root_.Omega.Algebra.Group.HeapDiscrepancy (nonidentityInvolutionCount heapDiscrepancyCount)
+open _root_.D5.S3.Quantum.AURICOmega.FiniteGroupHeapDiscrepancy
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
