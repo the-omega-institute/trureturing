@@ -1,6 +1,7 @@
 import D5.S3.Zeros.Repulsion.SeparatedCauchyGram
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
+import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -36,9 +37,11 @@ private def rejected : Realization signature :=
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hz := h 0 (fun i => Fin.elim0 i) 1 zero_lt_one
-    (by intro i; exact Fin.elim0 i) (fun _ => 0) 0 0
-  norm_num [rejected, realize] at hz
+  have hz := h 2 (fun i => ((i : ℕ) : ℝ)) 1 zero_lt_one
+    (by intro i j; fin_cases i <;> fin_cases j <;> norm_num)
+    (fun _ => 1) 1 0
+  have hz' : (0 : ℝ) ≤ -1 := (abs_nonneg _).trans hz
+  norm_num at hz'
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
