@@ -30,7 +30,7 @@ The weight of a walk sums d over its edge labels in traversal order. The base ve
 
 **Theorem 1.3 (Shifted edges generate the original cycle subgroup).**
 
-$$\forall V \in \mathrm{Type},\; \forall E \in \mathrm{Type},\; \forall A \in \mathrm{Type},\; [\operatorname{AddCommGroup}\left(A\right)] \forall G \in \operatorname{EdgeGraph}\left(V, E\right),\; \forall d \in E \to A,\; \forall r \in V,\; \forall p \in \pi (v:V), \operatorname{Walk}\left(G, r, v\right),\; (\forall v \in V,\; \operatorname{Nonempty}\left(\operatorname{Walk}\left(G, v, r\right)\right)) \Rightarrow \operatorname{AddSubgroupClosure}\left(\operatorname{Range}\left(\operatorname{Shift}\left(G, d, v \mapsto \operatorname{Weight}\left(d, \operatorname{p}\left(v\right)\right)\right)\right)\right) = \operatorname{AddSubgroupClosure}\left(\operatorname{Closed}\left(G, d\right)\right)$$
+$$\forall V \in \mathrm{Type},\; \forall E \in \mathrm{Type},\; \forall A \in \mathrm{Type},\; [\operatorname{AddCommGroup}\left(A\right)] \forall G \in \operatorname{EdgeGraph}\left(V, E\right),\; \forall d \in E \to A,\; \forall r \in V,\; \forall p \in \prod (v:V), \operatorname{Walk}\left(G, r, v\right),\; (\forall v \in V,\; \operatorname{Nonempty}\left(\operatorname{Walk}\left(G, v, r\right)\right)) \Rightarrow \operatorname{AddSubgroupClosure}\left(\operatorname{Range}\left(\operatorname{Shift}\left(G, d, v \mapsto \operatorname{Weight}\left(d, \operatorname{p}\left(v\right)\right)\right)\right)\right) = \operatorname{AddSubgroupClosure}\left(\operatorname{Closed}\left(G, d\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/LayeredCirculation/CycleDisplacement.closure_range_shiftedDisplacement_eq_closure_closedWalkDisplacements` (`✓ std3`). ∎
 
