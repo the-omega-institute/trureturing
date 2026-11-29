@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.LatinSquares;
 
@@ -70,16 +71,16 @@ internal sealed class SudoQFirstBlockRefutationDocument : IScribeDocumentDefinit
 
     private static Formula ClaimFormula()
     {
-        Formula grid = Call("Grid", Id("N"));
-        Formula assumptions = Seq(Call("IsSudoku", Id("P")), Sp, Land, Sp,
-            Call("IsSudoku", Id("Q")), Sp, Land, Sp,
-            new Formula.Relation(Call("firstBlockProbabilities", Id("P")),
-                FormulaRelationOperator.Equal, Call("firstBlockProbabilities", Id("Q"))));
-        Formula injective = Seq(Forall, Sp, Id("P"), Comma, Id("Q"), Colon, grid,
+        Formula grid = Call("Grid", F.Id("N"));
+        Formula assumptions = Seq(Call("IsSudoku", F.Id("P")), Sp, Land, Sp,
+            Call("IsSudoku", F.Id("Q")), Sp, Land, Sp,
+            new Formula.Relation(Call("firstBlockProbabilities", F.Id("P")),
+                FormulaRelationOperator.Equal, Call("firstBlockProbabilities", F.Id("Q"))));
+        Formula injective = Seq(Forall, Sp, F.Id("P"), Comma, F.Id("Q"), Colon, grid,
             Comma, Sp, new Formula.TypeArrow(Parenthesized(assumptions),
-                Call("CommonUnitary", Id("P"), Id("Q"))));
-        Formula side = Seq(Exists, Sp, Id("N"), Colon, Mathbb, Grp(Id("N")), Comma, Sp,
-            Id("N"), Sp, Geq, Sp, D(3), Sp, Land, Sp, Parenthesized(injective));
+                Call("CommonUnitary", F.Id("P"), F.Id("Q"))));
+        Formula side = Seq(Exists, Sp, F.Id("N"), Colon, Mathbb, Grp(F.Id("N")), Comma, Sp,
+            F.Id("N"), Sp, Geq, Sp, D(3), Sp, Land, Sp, Parenthesized(injective));
         return new Formula.Logic(Parenthesized(Named("claim")), FormulaLogicOperator.Iff,
             Parenthesized(side));
     }
