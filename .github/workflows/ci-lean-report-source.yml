@@ -112,7 +112,7 @@ jobs:
           SOURCE: ${{ needs.pin.outputs.source }}
           PARENT_RUN: ${{ needs.pin.outputs.parent_run }}
           PARENT_ATTEMPT: ${{ needs.pin.outputs.parent_attempt }}
-          LEAN_REPORT_WORKERS: ${{ vars.LEAN_REPORT_WORKERS || '8' }}
+          LEAN_REPORT_WORKERS: ${{ vars.LEAN_REPORT_WORKERS || '64' }}
           STRATALINT_CACHE_WRITES: 'true'
         run: |
           directory="$RUNNER_TEMP/report-progress"

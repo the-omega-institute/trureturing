@@ -147,14 +147,8 @@ def check_layout(layout, compiler_plan, targets):
     if (not isinstance(parent, dict) or parent.keys() != {"run", "attempt"}
             or any(type(value) is not int or value < 1 for value in parent.values())):
         raise ValueError("invalid recorded compiler run or attempt")
-    groups, lanes = layout.get("groups"), layout.get("lanes")
-    if (not isinstance(groups, dict) or not isinstance(lanes, list) or len(lanes) > 256
-            or any(not isinstance(lane, list) or not lane for lane in lanes)):
-        raise ValueError("invalid report progress groups or worker lanes")
-    assigned = [name for lane in lanes for name in lane]
-    if len(assigned) != len(groups) or set(assigned) != groups.keys():
-        raise ValueError("report lanes must assign every group exactly once")
-
+    groups = layout.get("groups")
+    check_lanes(groups, layout.get("lanes"))
     remaining = report_keys(targets)
     for group, row in groups.items():
         members = row.get("members") if isinstance(row, dict) else None
@@ -170,7 +164,27 @@ def check_layout(layout, compiler_plan, targets):
         raise ValueError("report groups omit pinned inputs: " + min(remaining))
 
 
-def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_attempt):
+def check_lanes(groups, lanes):
+    if (not isinstance(groups, dict) or not isinstance(lanes, list) or len(lanes) > 256
+            or any(not isinstance(lane, list) or not lane for lane in lanes)):
+        raise ValueError("invalid report progress groups or worker lanes")
+    assigned = [name for lane in lanes for name in lane]
+    if len(assigned) != len(groups) or set(assigned) != groups.keys():
+        raise ValueError("report lanes must assign every group exactly once")
+
+
+def assign_groups(groups, ready, workers):
+    """Give each lane ready work first, then balance the remaining reports."""
+    lanes = [[] for _ in range(min(workers, len(groups)))]
+    loads = [0] * len(lanes)
+    for group in sorted(groups, key=lambda g: (g not in ready, -len(groups[g]["members"]), g)):
+        lane = min(range(len(lanes)), key=loads.__getitem__)
+        lanes[lane].append(group)
+        loads[lane] += len(groups[group]["members"])
+    return lanes
+
+
+def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_attempt, *, compiler_remote=None):
     publisher("report")
     if any(type(value) is not int or value < 1 for value in (parent_run, parent_attempt)):
         raise ValueError("invalid compiler run or attempt")
@@ -200,6 +214,23 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
             raise ValueError("primary report progress layout readback differs")
     else:
         check_layout(layout, compiler_plan, targets)
+    if compiler_remote is not None:
+        available = warm_compilers(compiler_plan, compiler_remote)
+        available.update(current_compilers(dict(compiler_plan, source_only=True), compiler_remote))
+        graph = {n: t["deps"] for n, t in targets.items()}
+        usable = set()
+        for name in TopologicalSorter(graph).static_order():
+            if name in available and all(dep in usable for dep in graph[name]):
+                usable.add(name)
+        ready = {g for g, row in layout["groups"].items()
+                 if all(dep in usable for n in row["members"] for dep in targets[n]["report_inputs"])}
+        lanes = assign_groups(layout["groups"], ready, workers)
+        print(f'Assigned {len(layout["groups"])} report groups to {len(lanes)} lanes; '
+              f'{len(ready)} have all compiler inputs available.', flush=True)
+        # Only the attempt's digest-checked Actions artifact carries this plan.
+        # The Release layout and its independently recoverable groups stay immutable.
+        return dict(layout=layout, lanes=lanes, compiler_origins=compiler_remote.assembly_origins,
+                    parent={"run": parent_run, "attempt": parent_attempt})
     return layout
 
 
@@ -475,24 +506,26 @@ class ReportProgress:
             self.emit()
 
 
-def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote):
+def work(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, *, lanes=None):
     publisher("report")
-    if not 0 <= lane < len(layout["lanes"]):
+    lanes = layout["lanes"] if lanes is None else lanes
+    check_lanes(layout["groups"], lanes)
+    if not 0 <= lane < len(lanes):
         raise ValueError("worker lane is outside the report progress plan")
-    progress = ReportProgress(lane, len(layout["lanes"][lane]))
+    progress = ReportProgress(lane, len(lanes[lane]))
     progress.emit("starting")
     heartbeat = threading.Thread(target=progress.heartbeat, daemon=True)
     heartbeat.start()
     phase = "failed"
     try:
-        phase = run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, progress)
+        phase = run_lane(root, layout, compiler_plan, lanes[lane], parent_run, parent_attempt, remote, compiler_remote, progress)
     finally:
         progress.stop.set()
         heartbeat.join()
         progress.emit(phase, final=True)
 
 
-def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remote, compiler_remote, progress):
+def run_lane(root, layout, compiler_plan, groups, parent_run, parent_attempt, remote, compiler_remote, progress):
     next_check = time.monotonic() + POLL_SECONDS
     terminal = compiler_status(compiler_remote, compiler_plan, parent_run, parent_attempt)
     if terminal in ("success", "published"):
@@ -502,7 +535,7 @@ def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remo
     version = remote.version(layout["source"])
     if remote.publication_layout(version, LAYOUT) != layout:
         raise ValueError("worker layout differs from the primary report Release")
-    plan = partial_plan(layout, version, layout["lanes"][lane])
+    plan = partial_plan(layout, version, groups)
     from restore_report_progress import verified_reports
     members = {group: set(shard["members"]) for group, shard in plan["shards"].items()}
     verified = verified_reports(root, remote, plan, modules, members)
@@ -572,7 +605,9 @@ def run_lane(root, layout, compiler_plan, lane, parent_run, parent_attempt, remo
             return f"compiler {terminal}"
         if ready:
             continue
-        time.sleep(min(POLL_SECONDS, host.remaining(compiler_remote.deadline)))
+        # Spread idle polls and cap their aggregate rate as the matrix widens.
+        delay = max(POLL_SECONDS, remote.lanes * 3) + (remote.lane or 0) % 17
+        time.sleep(min(delay, host.remaining(compiler_remote.deadline)))
     return "deferred to final publication" if progress.conflicts or progress.input_misses else "complete"
 
 
@@ -603,7 +638,7 @@ def main():
     compiler_plan = read(args.compiler_plan)
     if args.command == "prepare":
         layout = prepare(ROOT, args.source, compiler_plan, args.workers, Remote(ROOT, kind="report"),
-                         int(os.environ["PARENT_RUN"]), int(os.environ["PARENT_ATTEMPT"]))
+                         int(os.environ["PARENT_RUN"]), int(os.environ["PARENT_ATTEMPT"]), compiler_remote=Remote(ROOT))
         write(args.output, layout)
         if output := os.environ.get("GITHUB_OUTPUT"):
             matrix = {"include": [{"lane": lane} for lane in range(len(layout["lanes"]))]}
@@ -611,11 +646,18 @@ def main():
                 print("matrix=" + json.dumps(matrix, separators=(",", ":")), file=stream)
                 print("has_work=" + str(bool(matrix["include"])).lower(), file=stream)
     else:
-        layout = read(args.plan)
+        execution = read(args.plan)
         if args.parent_run < 1 or args.parent_attempt < 1:
             parser.error("parent run and attempt must be positive")
-        remote = Remote(ROOT, kind="report", lane=args.lane, lanes=len(layout["lanes"]))
-        work(ROOT, layout, compiler_plan, args.lane, args.parent_run, args.parent_attempt, remote, Remote(ROOT))
+        layout = execution.get("layout", execution)
+        lanes = execution["lanes"]
+        compiler_remote = Remote(ROOT)
+        if "layout" in execution:
+            if execution["parent"] != {"run": args.parent_run, "attempt": args.parent_attempt}:
+                raise ValueError("report worker assignment belongs to another compiler attempt")
+            compiler_remote.assembly_origins.update(execution["compiler_origins"])
+        remote = Remote(ROOT, kind="report", lane=args.lane, lanes=len(lanes))
+        work(ROOT, layout, compiler_plan, args.lane, args.parent_run, args.parent_attempt, remote, compiler_remote, lanes=lanes)
 
 
 if __name__ == "__main__":
