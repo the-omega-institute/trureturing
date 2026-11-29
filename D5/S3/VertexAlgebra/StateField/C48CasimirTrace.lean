@@ -639,6 +639,24 @@ private theorem word_twelve_valid (i : Fin 21) : ∀ r ∈ vacuumWordTwelve i, 1
     decide +kernel
   simpa only [List.all_eq_true, decide_eq_true_eq] using check i
 
+include vir in
+/-- The twenty-one listed words span the full Virasoro vacuum level at weight twelve. -/
+theorem descendantLevel_twelve_eq_word_span :
+    descendantLevel F ω F.vacuum 12 = Submodule.span ℂ
+      (Set.range fun i => vacuumWord F ω (vacuumWordTwelve i)) := by
+  apply C48VacuumWard.descendantLevel_eq_span_word_family vir vacuumWordTwelve
+    word_twelve_valid word_twelve_weight
+  intro rs hp ho hs
+  have mem := C48VacuumWard.mem_vacuumCompositions_of_sum 6 rs hp (by omega)
+  rw [hs] at mem
+  have cert : (C48VacuumWard.vacuumCompositions 6 12).all
+      (fun ts => !decide (ts.Pairwise (· ≥ ·)) ||
+        (List.ofFn vacuumWordTwelve).contains ts) = true := by
+    decide +kernel
+  have covered := List.all_eq_true.mp cert rs mem
+  simpa only [ho, decide_true, Bool.not_true, Bool.false_or, List.contains_iff_mem,
+    List.mem_ofFn'] using covered
+
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 4000000 in
 -- Kernel reduction evaluates all 441 entries of the Virasoro Gram matrix.
@@ -1790,6 +1808,7 @@ theorem casimirResidualTwelve_square_of_trace_design
     weightThree pairing virAdj adjP span4 span6
 
 #print axioms casimirResidualTwelve_square_of_trace_design
+#print axioms descendantLevel_twelve_eq_word_span
 
 #print axioms genusZeroCrossingOfGrading
 #print axioms casimirResidualTwelve_square

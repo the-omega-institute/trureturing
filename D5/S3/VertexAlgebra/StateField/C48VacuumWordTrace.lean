@@ -169,6 +169,30 @@ theorem descendantLevel_eq_span_ordered {ω : V}
     exact Submodule.subset_span ⟨rs, fun r hr => lt_trans (by decide) (hp r hr), hs,
       descendant_vacuum_eq_word ω rs⟩
 
+/-- Any family covering the ordered words of a level and consisting of valid
+words at that level spans the vacuum descendants. -/
+theorem descendantLevel_eq_span_word_family {ω : V} {ι : Type*}
+    (vir : ∀ (m n : ℤ) (x : V),
+      μ (m + 1) ω (μ (n + 1) ω x) =
+        μ (n + 1) ω (μ (m + 1) ω x) +
+          ((m - n : ℤ) : ℂ) • μ (m + n + 1) ω x + (central m n : ℂ) • x)
+    {d : ℤ} (word : ι → List ℤ)
+    (valid : ∀ i r, r ∈ word i → 1 < r) (weight : ∀ i, (word i).sum = d)
+    (cover : ∀ rs : List ℤ, (∀ r ∈ rs, 1 < r) → rs.Pairwise (· ≥ ·) →
+      rs.sum = d → rs ∈ Set.range word) :
+    descendantLevel F ω F.vacuum d = Submodule.span ℂ
+      (Set.range fun i => vacuumWord F ω (word i)) := by
+  apply le_antisymm
+  · rw [descendantLevel_eq_span_ordered vir]
+    apply Submodule.span_le.mpr
+    rintro _ ⟨rs, hp, ho, hs, rfl⟩
+    obtain ⟨i, rfl⟩ := cover rs hp ho hs
+    exact Submodule.subset_span ⟨i, rfl⟩
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨i, rfl⟩
+    exact Submodule.subset_span ⟨word i, fun r hr => lt_trans (by decide)
+      (valid i r hr), weight i, descendant_vacuum_eq_word ω _⟩
+
 /-- Each descendant level is finite dimensional. Positive word entries at
 level `d` bound both the word length and every entry by `d`. -/
 theorem finiteDimensional_descendantLevel (F : StateFieldVertexAlgebra V) (ω x : V)
@@ -768,7 +792,8 @@ theorem word_weight (block : Fin 7) (q : Fin (words block).length) :
   revert block q
   decide +kernel
 
-private def vacuumCompositions : ℕ → ℕ → List (List ℤ)
+/-- Words of a given weight with parts at least two and bounded length. -/
+def vacuumCompositions : ℕ → ℕ → List (List ℤ)
   | 0, d => if d = 0 then [[]] else []
   | k + 1, d => if d = 0 then [[]] else
       (List.range (d - 1)).flatMap fun j =>
@@ -796,10 +821,12 @@ private theorem mem_vacuumCompositions (k : ℕ) (rs : List ℤ) (hlen : rs.leng
       exact List.mem_flatMap.mpr ⟨j, List.mem_range.mpr hlt,
         List.mem_map.mpr ⟨rs, hsub ▸ ih rs hk htail, by rw [hcast]⟩⟩
 
-private theorem ordered_word_mem (block : Fin 7) (rs : List ℤ) (hp : ∀ r ∈ rs, 1 < r)
-    (ho : rs.Pairwise (· ≥ ·)) (hs : rs.sum = weight block) : rs ∈ words block := by
+/-- A weight strictly below twice the next length bound guarantees that the
+composition enumeration contains the word. -/
+theorem mem_vacuumCompositions_of_sum (k : ℕ) (rs : List ℤ) (hp : ∀ r ∈ rs, 1 < r)
+    (bound : rs.sum < 2 * ((k : ℤ) + 1)) : rs ∈ vacuumCompositions k rs.sum.toNat := by
   have hlen : (2 : ℤ) * rs.length ≤ rs.sum := by
-    clear ho hs
+    clear bound
     induction rs with
     | nil => simp
     | cons r rs ih =>
@@ -807,11 +834,15 @@ private theorem ordered_word_mem (block : Fin 7) (rs : List ℤ) (hp : ∀ r ∈
       have ht := ih (fun t ht => hp t (List.mem_cons_of_mem _ ht))
       simp only [List.sum_cons, List.length_cons, Nat.cast_add, Nat.cast_one]
       omega
+  exact mem_vacuumCompositions k rs (by omega) hp
+
+private theorem ordered_word_mem (block : Fin 7) (rs : List ℤ) (hp : ∀ r ∈ rs, 1 < r)
+    (ho : rs.Pairwise (· ≥ ·)) (hs : rs.sum = weight block) : rs ∈ words block := by
   have bound : weight block ≤ 10 := by
     have := block.isLt
     unfold weight
     omega
-  have mem := mem_vacuumCompositions 5 rs (by omega) hp
+  have mem := mem_vacuumCompositions_of_sum 5 rs hp (by omega)
   rw [hs] at mem
   have cert : ∀ j : Fin 7, (vacuumCompositions 5 (weight j).toNat).all
       (fun ts => !decide (ts.Pairwise (· ≥ ·)) || (words j).contains ts) = true := by
@@ -828,17 +859,11 @@ theorem descendantLevel_eq_word_span {ω : V}
     (block : Fin 7) :
     descendantLevel F ω F.vacuum (weight block) = Submodule.span ℂ
       (Set.range fun j => vacuumWord F ω (word block j)) := by
-  apply le_antisymm
-  · rw [descendantLevel_eq_span_ordered vir]
-    apply Submodule.span_le.mpr
-    rintro _ ⟨rs, hp, ho, hs, rfl⟩
-    obtain ⟨j, hj⟩ := List.get_of_mem (ordered_word_mem block rs hp ho hs)
-    exact Submodule.subset_span ⟨j, congrArg (vacuumWord F ω) hj⟩
-  · apply Submodule.span_le.mpr
-    rintro _ ⟨j, rfl⟩
-    have hp := List.all_eq_true.mp (word_valid block j)
-    exact Submodule.subset_span ⟨word block j, fun r hr => lt_trans (by decide)
-      (of_decide_eq_true (hp r hr)), word_weight block j, descendant_vacuum_eq_word ω _⟩
+  apply descendantLevel_eq_span_word_family vir (word block)
+    (fun j r hr => of_decide_eq_true (List.all_eq_true.mp (word_valid block j) r hr))
+    (word_weight block)
+  intro rs hp ho hs
+  exact List.get_of_mem (ordered_word_mem block rs hp ho hs)
 
 /-- The ordinary grade-three zero-mode trace of each certificate word,
 with the vacuum diagonal from skew symmetry and the primary diagonal from
