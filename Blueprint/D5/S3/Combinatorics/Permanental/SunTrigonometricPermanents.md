@@ -46,13 +46,17 @@ $$\forall n \in \mathbb{N},\; 1 < n \Rightarrow \left(Odd\left(n\right) \Rightar
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permanental/SunTrigonometricPermanents.factorialSquare` (`✓ std3`). ∎
 
+*Resolves.* `Problems/sun-2108-conjecture-4-7-i` (proved) by `D5/S3/Combinatorics/Permanental/SunTrigonometricPermanents.factorialSquare`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"sun-2108-conjecture-4-7-i","declaration_gid":"D5/S3/Combinatorics/Permanental/SunTrigonometricPermanents.factorialSquare","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Zhi-Wei Sun (2022). *Arithmetic properties of some permanents*. DOI: [10.48550/arXiv.2108.07723](https://doi.org/10.48550/arXiv.2108.07723). URL: <https://arxiv.org/abs/2108.07723v7>.
 
 *Commentary.*
 
-The signed-cycle expansion cancels noninjective row assignments in pairs. Character orthogonality computes the integral cycle sums and compares them with the constant rows of column augmentations. The first-column products give exactly the two normalization factors. The augmentations are the positive column indices, which gives the square of the factorial of their number.
+The signed-cycle expansion cancels noninjective row assignments in pairs. Character orthogonality computes the integral cycle sums and compares them with the constant rows of column augmentations. The first-column products give exactly the two normalization factors. The augmentations are the positive column indices, which gives the square of the factorial of their number. For odd composite n, the factorial square is divisible by n as shown in result. The congruence for T then gives Conjecture 4.7(i).
 
 **Theorem 1.5 (result).**
 
@@ -60,13 +64,17 @@ $$\forall n \in \mathbb{N},\; 1 < n \Rightarrow \left(Odd\left(n\right) \Rightar
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permanental/SunTrigonometricPermanents.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/sun-2108-conjecture-4-6-i` (proved) by `D5/S3/Combinatorics/Permanental/SunTrigonometricPermanents.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"sun-2108-conjecture-4-6-i","declaration_gid":"D5/S3/Combinatorics/Permanental/SunTrigonometricPermanents.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Zhi-Wei Sun (2022). *Arithmetic properties of some permanents*. DOI: [10.48550/arXiv.2108.07723](https://doi.org/10.48550/arXiv.2108.07723). URL: <https://arxiv.org/abs/2108.07723v7>.
 
 *Commentary.*
 
-Every odd composite order is a product of two factors at least three. Both factors are at most the number of columns, so their product divides the square of its factorial. Inversion of the permutation identifies the column-indexed permanent with the source’s row-indexed permanent.
+Every odd composite order is a product of two factors at least three. Both factors are at most the number of columns, so their product divides the square of its factorial. Inversion of the permutation identifies the column-indexed permanent with the source’s row-indexed permanent. The first conjunct gives Conjecture 4.6(i) and the second gives Conjecture 4.7(i).
 
 ## References
 

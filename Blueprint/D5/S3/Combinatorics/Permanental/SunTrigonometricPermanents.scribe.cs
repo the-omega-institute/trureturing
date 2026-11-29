@@ -23,9 +23,13 @@ internal sealed class SunTrigonometricPermanentsDocument : IScribeDocumentDefini
                 AssessedProvenance.FromLiterature(Source),
                 "Conjecture 4.6(i), p. 27: “If n > 1 is odd and composite, then sₙ ≡ 0 (mod n).” Conjecture 4.7(i), p. 27: “For any odd composite number n > 1, we have tₙ ≡ 0 (mod n).” The existential integers identify the real expressions with the integer quantities in these congruences."),
             Node("factorialSquare", Stronger(), DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
-                "The signed-cycle expansion cancels noninjective row assignments in pairs. Character orthogonality computes the integral cycle sums and compares them with the constant rows of column augmentations. The first-column products give exactly the two normalization factors. The augmentations are the positive column indices, which gives the square of the factorial of their number."),
+                "The signed-cycle expansion cancels noninjective row assignments in pairs. Character orthogonality computes the integral cycle sums and compares them with the constant rows of column augmentations. The first-column products give exactly the two normalization factors. The augmentations are the positive column indices, which gives the square of the factorial of their number. For odd composite n, the factorial square is divisible by n as shown in result. The congruence for T then gives Conjecture 4.7(i).",
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("sun-2108-conjecture-4-7-i"), ResolutionKind.Proved)),
             Node("result", Claim(), DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
-                "Every odd composite order is a product of two factors at least three. Both factors are at most the number of columns, so their product divides the square of its factorial. Inversion of the permutation identifies the column-indexed permanent with the source’s row-indexed permanent.")), []));
+                "Every odd composite order is a product of two factors at least three. Both factors are at most the number of columns, so their product divides the square of its factorial. Inversion of the permutation identifies the column-indexed permanent with the source’s row-indexed permanent. The first conjunct gives Conjecture 4.6(i) and the second gives Conjecture 4.7(i).",
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("sun-2108-conjecture-4-6-i"), ResolutionKind.Proved))), []));
 
     private static Formula Definition(string name, string function, bool sine)
     {
@@ -79,10 +83,10 @@ internal sealed class SunTrigonometricPermanentsDocument : IScribeDocumentDefini
     }
 
     private static DocumentBlock Node(string declaration, Formula formula, DescribeRole role,
-        AssessedProvenance provenance, string prose) =>
+        AssessedProvenance provenance, string prose, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(declaration == "factorialSquare" ? "factorial-square" : declaration),
             DeclarationHandle.Create(Prefix + declaration), H(declaration), StatementSource.FromAuthor(Disp(formula)),
-            provenance, Blocks(Paragraph(Text(prose))), role);
+            provenance, Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula Apply(Formula f, params Formula[] arguments) => new Formula.Apply(f, [.. arguments]);
     private static Formula Qualified(string domain, string name) => Seq(Operatorname, Grp(F.Id(domain), Dot, F.Id(name)));
