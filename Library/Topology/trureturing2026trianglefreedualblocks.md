@@ -1578,18 +1578,20 @@ actual embedded blocks, and gives the depth-two cover.
 adds the all-depth lower bound.
 
 The formal construction also allows an interior tetrahedron as the
-gate. Its weak category equals one by a relative elementary collapse.
-To remove a nonentering cap, list its faces containing the tip edge
-and missing the pivot in decreasing cardinality. Pair each with its
-union with the pivot. At that step this union is the sole remaining
-strict coface. The unique cap incidence ensures this deletion fixes
-the old complex, the core, and the entering facet. After the caps
-have been removed, the new faces of the remaining cone can be paired
-in the same way using the common apex in the gate. Since the apex
-already lies in the gate, removing it from a new face leaves a
-nonempty new face. The collapse fixes the old complex. Iterating
-backwards gives a collapse onto the initial simplex.
+gate. `RelativeExteriorCollapse.exists_sequence` checks the relative
+collapse by pairing each maximal exterior face missing its apex with
+its sole strict coface. On the nonentering caps the unique tip edge
+determines the pivot and keeps both faces outside the old complex, the
+core, and the entering facet. The remaining exterior faces use the
+common centre in the gate. Appending the attachment collapses in
+reverse order gives the collapse onto the initial tetrahedron.
 
-The weak-category argument uses this paper proof. Question 6.3 for all
-finite spaces remains open. [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
+`CappedCycleTreeCollapse.contractible_face_order_complex_of_capped_cycle_gluing`
+checks contractibility of the realized face order complex, giving weak
+category one. With an embedded capped-cycle block,
+`CappedCycleTreeCollapse.contractible_order_complex_and_stable_category_two_of_capped_cycle_gluing`
+checks that the order complex is contractible and two is the least
+categorical cover size over all ordinary subdivision depths. This family
+advances Question 6.3 independently of the general finite-space claim,
+which remains open. [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3) ·
 [Strong collapses and ordinary subdivisions](https://arxiv.org/abs/0907.2954)
