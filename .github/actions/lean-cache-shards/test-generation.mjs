@@ -946,6 +946,8 @@ Path("arguments").write_text(json.dumps(sys.argv[1:]))
     ['pull_request', 'current', 'true', 'compiler', 'lean-modules-' + 'b'.repeat(40), 'false', false],
     ['pull_request', 'current', 'true', 'compiler', 'lean-modules-' + 'b'.repeat(40), 'true', false],
     ['pull_request', 'current', 'true', 'compiler', '', 'true', false],
+    ['pull_request', 'current-batch', 'true', '', '', 'false', true],
+    ['push', 'current-batch', 'true', '', '', 'false', false],
     ['pull_request', 'omega-batch', 'true', '', '', 'false', true],
     ['pull_request', 'omega-batch', 'false', '', '', 'false', false],
     ['pull_request', 'omega-batch', 'true', 'report', '', 'false', false],

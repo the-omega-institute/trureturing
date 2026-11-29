@@ -1,0 +1,33 @@
+name: Share current compiler outputs with Omega
+description: Pack this runner's available compiler products by Omega assignment.
+inputs:
+  plan:
+    required: true
+    description: Omega assignment artifact name.
+outputs:
+  batches:
+    description: Omega batches with a serial compiler seed.
+    value: ${{ steps.upload.outputs.batches }}
+  prefix:
+    description: Prefix of the compiler seed artifacts.
+    value: ${{ steps.upload.outputs.prefix }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: ${{ inputs.plan }}
+        path: ${{ runner.temp }}/current-omega-plan
+    - shell: bash
+      env:
+        OMEGA_PLAN_ARTIFACT: ${{ inputs.plan }}
+      run: |
+        mkdir "$RUNNER_TEMP/current-omega-products"
+        python3 -B .github/scripts/omega-current-products.py pack \
+          "$RUNNER_TEMP/current-omega-plan/plan.json" "$RUNNER_TEMP/current-omega-products"
+    - id: upload
+      uses: ./.github/actions/lean-compile-checkpoint
+      env:
+        CURRENT_PRODUCT_DIR: ${{ runner.temp }}/current-omega-products
+      with:
+        operation: upload-current-products

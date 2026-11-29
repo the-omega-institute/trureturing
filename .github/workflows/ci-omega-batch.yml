@@ -107,8 +107,17 @@ jobs:
         with:
           name: ${{ inputs.product-prefix }}-${{ inputs.batch }}
           path: ${{ runner.temp }}/current-omega-products
+      - name: Download compiler outputs from current matrix workers for this batch
+        id: current_shards
+        if: startsWith(inputs.product-prefix, 'current-omega-shards-')
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          pattern: ${{ inputs.product-prefix }}-s*-a*-${{ inputs.batch }}
+          path: ${{ runner.temp }}/current-omega-products
+          merge-multiple: true
       - name: Stage the same-run product seeds for Lake
-        if: steps.current_products.outcome == 'success'
+        if: steps.current_products.outcome == 'success' || steps.current_shards.outcome == 'success'
         continue-on-error: true
         env:
           CURRENT_PRODUCT_PREFIX: ${{ inputs.product-prefix }}
