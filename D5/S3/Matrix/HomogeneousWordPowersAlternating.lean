@@ -13,8 +13,6 @@ import D5.S3.Matrix.HomogeneousWordPowers
 The square of the size-three skew-symmetric matrix space is full, including
 after independent invertible left and right multiplication. -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 
 open scoped Pointwise

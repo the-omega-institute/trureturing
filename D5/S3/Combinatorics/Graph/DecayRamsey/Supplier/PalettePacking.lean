@@ -30,13 +30,10 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import OmegaBuild.Commands
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Stirling
 import Mathlib.Combinatorics.Pigeonhole
-
-compile_only_with_mathlib
 
 /-! # Ramsey numbers and separated palette packings -/
 

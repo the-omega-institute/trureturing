@@ -34,8 +34,25 @@ Filling sixteen chosen slots would assign each inactive double-flip orbit to exa
 
 The sum of these capacities over the three-cube is at most ten, as verified in Lean over all nonconstant colourings. The saturated edge would contribute at most forty-two to the joint sum. The six remaining pure fibres and eight mixed fibres contribute at most 344, giving 386 against 387.
 
+**Theorem 1.3 (The singleton and fourteen split is impossible).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_singleton_fourteen_opposite_edge`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_singleton_fourteen_opposite_edge` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The singleton and its inactive double flip force the two holes in the fourteen-point chosen bank. Every opposite point at the large endpoint must neighbour both holes to respect subcubicity. The holes have two common neighbours, one of which is adjacent to the singleton and is excluded by separation. At the singleton endpoint the two opposite colour banks have caps of two and eleven.
+
+The pair therefore has joint weight at most forty-four. The global weight of 387 then forces every remaining pure fibre to have joint weight at least twenty-eight. Its total occupancy is at most seventeen, so it contains at most six opposite points. In a mixed fibre the free neighbours of chosen points of different colours are disjoint, which bounds each opposite colour bank by nine.
+
+Cubic incidence balance requires at least thirty-nine transverse edges out of the fourteen-point chosen bank. The singleton endpoint and the other three neighbours can receive at most eleven plus three times nine, or thirty-eight.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_singleton_fourteen_opposite_edge`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_fifteen`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCubeGirth](../../../BalancedCubeGirth.md)

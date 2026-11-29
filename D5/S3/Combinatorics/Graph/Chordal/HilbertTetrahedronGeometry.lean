@@ -6,11 +6,8 @@
    utility: none
    digest: Hilbert centers, contact slack and adjusted pair distances. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.FiniteHilbertJung
 import Mathlib.Tactic.FinCases
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

@@ -15,21 +15,32 @@ import D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Data
 namespace D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Pins.Terminal
 open D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Data
 open D5.S3.StatisticalMechanics.Potts.StripDefects.DefectTransfer
+open D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233166KingStrip
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem certificate : ∀ p (d : Fin 3), Valid p d.val →
     terminal (cl p d.val) = (if d.val = 0 then 1 else 0) := by
-  have h : ∀ a b c e f g : Fin 4, ∀ d : Fin 3,
-      Valid (![a, b, c, e, f, g] : Row) d.val →
-      terminal (cl (![a, b, c, e, f, g] : Row) d.val) =
+  have check : ∀ a b c e f : Fin 4, ∀ d : Fin 3,
+      Valid (![0, a, b, c, e, f] : Row) d.val →
+      terminal (cl (![0, a, b, c, e, f] : Row) d.val) =
         (if d.val = 0 then 1 else 0) := by
-    intro a b
-    fin_cases a <;> fin_cases b <;> decide +kernel
-  intro p
-  have he : p = ![p 0, p 1, p 2, p 3, p 4, p 5] := by
-    funext i
-    fin_cases i <;> rfl
-  rw [he]
-  exact h (p 0) (p 1) (p 2) (p 3) (p 4) (p 5)
+    intro a
+    fin_cases a <;> decide +kernel
+  intro p d hp
+  let q : Row := fun j => p 0 ^^^ p j
+  have hq0 : q 0 = 0 := Fin.xor_self _
+  have hq : q = ![0, q 1, q 2, q 3, q 4, q 5] := by
+    funext j
+    fin_cases j
+    · exact hq0
+    all_goals rfl
+  have hv : Valid q d.val := by
+    simpa only [Valid, q, bondDefects, xor_cancel] using hp
+  have hc : cl q d.val = cl p d.val := by
+    simp only [q, cl, xor_cancel]
+  rw [← hc]
+  have checked := check (q 1) (q 2) (q 3) (q 4) (q 5) d
+  rw [← hq] at checked
+  exact checked hv
 
 end D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.Width6.Pins.Terminal

@@ -11,9 +11,6 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Tactic
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

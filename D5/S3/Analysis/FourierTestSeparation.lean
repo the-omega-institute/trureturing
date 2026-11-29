@@ -6,7 +6,6 @@
    utility: none
    digest: Fourier uniqueness for integrable functions and separation by Lipschitz tests. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.MeasureTheory.Function.AEEqOfIntegral
@@ -20,8 +19,6 @@ Omega original.
 
 Fourier uniqueness for integrable functions and separation by Lipschitz tests.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

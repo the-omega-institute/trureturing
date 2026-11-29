@@ -12,7 +12,6 @@ import Mathlib.LinearAlgebra.Basis.Bilinear
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
-import OmegaBuild.Commands
 
 /-!
 # Five-dimensional evolution envelopes for ternary products
@@ -21,8 +20,6 @@ This proves the dimension-three upper bound in Question 3.7 of
 https://arxiv.org/html/2609.32784v1#S3.Thmtheorem7 for fields of characteristic
 different from two with at least four elements.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

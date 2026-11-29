@@ -6,7 +6,6 @@
    utility: none
    digest: Dot-product density and exact angular square integrability on the unit three-sphere. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
@@ -21,8 +20,6 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-! Round angular measure for the five-dimensional null cone. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

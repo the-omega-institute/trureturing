@@ -10,12 +10,9 @@ import D5.S3.VertexAlgebra.LatticeActualVertexAlgebra
 import D5.S3.VertexAlgebra.StateField.BorcherdsPermutations
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Trace
-import OmegaBuild.Commands
 
 /-! Ordinary Borcherds and rectangular trace cyclicity reduce two-zero-mode
 traces to one-point traces on finite grades. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 
@@ -99,7 +96,8 @@ private theorem modeBlock_negative {h d e : ℤ} {a : V} (ha : a ∈ G.grade h)
   simpa only [Submodule.mem_bot] using hx
 
 omit [Module ℂ V] in
-private theorem finsum_range {f : ℕ → V} {n : ℕ} (off : ∀ i ≥ n, f i = 0) :
+/-- If the tail vanishes, the finite-support sum truncates to the indicated range. -/
+theorem finsum_range {f : ℕ → V} {n : ℕ} (off : ∀ i ≥ n, f i = 0) :
     (∑ᶠ i, f i) = ∑ i ∈ Finset.range n, f i := by
   apply finsum_eq_sum_of_support_subset
   intro i hi

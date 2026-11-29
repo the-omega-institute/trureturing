@@ -6,12 +6,9 @@
    utility: none
    digest: Coordinates of a finite counting-measure space give the real L1 norm exactly. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.L1Geometry.L1BalancedRadius
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Analysis.Normed.Operator.LinearIsometry
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

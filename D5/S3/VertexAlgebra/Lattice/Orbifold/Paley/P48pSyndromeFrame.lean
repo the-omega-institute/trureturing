@@ -9,9 +9,6 @@
 import Batteries.Tactic.OpenPrivate
 import D5.S3.VertexAlgebra.Lattice.Orbifold.Paley.NormTwoTernarySyndrome
 import D5.S3.VertexAlgebra.Lattice.Orbifold.P48qGramCertificate
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 # The P48p catalogue pairing frame

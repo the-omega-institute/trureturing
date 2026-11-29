@@ -6,11 +6,8 @@
    utility: none
    digest: Bi-invariant pseudometric bounds from group clique certificates. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.GroupCliqueStrata
 import D5.S3.Combinatorics.Graph.Chordal.ChordalWalkHolonomy
-
-compile_only_with_mathlib
 
 /-! Omega original.
 

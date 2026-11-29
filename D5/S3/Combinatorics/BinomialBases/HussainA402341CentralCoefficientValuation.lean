@@ -6,7 +6,6 @@
    utility: none
    digest: Exact binary valuations of central coefficients of even geometric powers. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Polynomial.Homogenize
 import Mathlib.Data.Nat.Choose.Central
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
@@ -15,8 +14,6 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-! # Binary valuation of the even central coefficients of OEIS A402341 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -7,15 +7,12 @@
    digest: Small changes in a finite family of signed atoms can be repaired exactly by a fixed basis of admissible moment vectors at arbitrarily small additional cost. -/
 
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import OmegaBuild.Commands
 
 /-!
 Omega original.
 
 Small changes in a finite family of signed atoms can be repaired exactly by
 a fixed basis of admissible moment vectors at arbitrarily small additional cost. -/
-
-compile_only_with_mathlib
 
 open Set
 open scoped BigOperators

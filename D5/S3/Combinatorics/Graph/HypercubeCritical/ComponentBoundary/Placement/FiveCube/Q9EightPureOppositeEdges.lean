@@ -15,6 +15,8 @@ import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.F
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.FiveCubeBalancedFibreCapacity
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9SevenPureFibreCapacity
 
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9SingletonFourteenEdge
+
 /-! The eight-pure, eight-mixed branch of the inactive-contact geometry. -/
 
 set_option autoImplicit false
@@ -423,21 +425,19 @@ private theorem parity_filter_card (S : Finset (Q 9)) (t : Bool)
   rw [← hpar]
   exact regular_parity_card S t (by decide) hreg
 
-private theorem pure_pair_joint_lower_bound (P : Finset (Q 4)) (hP : P.card = 8)
+private theorem pure_subset_joint_lower_bound (P : Finset (Q 4)) (hP : P.card = 8)
     (J : Q 4 → ℕ) (hTotal : (∑ r : Q 4, J r) = 387)
     (hMixed : ∀ r ∉ P, J r ≤ 21)
     (hExposed : ∀ r ∈ P, r ∉ interiors P → J r ≤ 29)
     (hInterior : ∀ r ∈ interiors P, J r ≤ 30)
-    {p q : Q 4} (hp : p ∈ P) (hq : q ∈ P) (hpq : p ≠ q) :
-    43 ≤ J p + J q := by
+    (E : Finset (Q 4)) (hEP : E ⊆ P) :
+    387 ≤ (∑ r ∈ E, J r) + 29 * (8 - E.card) + 170 := by
   classical
-  let E : Finset (Q 4) := {p, q}
   let R := P \ E
   let I := R ∩ interiors P
-  have hEP : E ⊆ P := insert_subset hp (singleton_subset_iff.mpr hq)
   have hIR : I ⊆ R := inter_subset_left
-  have hR : R.card = 6 := by
-    rw [show R = P \ E from rfl, card_sdiff_of_subset hEP, hP, show E.card = 2 from card_pair hpq]
+  have hR : R.card = 8 - E.card := by
+    rw [show R = P \ E from rfl, card_sdiff_of_subset hEP, hP]
   have hI : I.card ≤ 2 := by
     apply (card_le_card (inter_subset_right : I ⊆ interiors P)).trans
     exact (Q9SevenPureFibreCapacity.interior_card_bounds P (interiors P) (filter_subset _ _)
@@ -454,12 +454,75 @@ private theorem pure_pair_joint_lower_bound (P : Finset (Q 4)) (hP : P.card = 8)
   have hsplit := sum_sdiff (f := J) hIR
   have hsplitP : (∑ r ∈ R, J r) + (∑ r ∈ E, J r) = ∑ r ∈ P, J r := sum_sdiff hEP
   have hsplitAll := (sum_sdiff (f := J) (subset_univ P)).trans hTotal
+  omega
+
+private theorem pure_pair_joint_lower_bound (P : Finset (Q 4)) (hP : P.card = 8)
+    (J : Q 4 → ℕ) (hTotal : (∑ r : Q 4, J r) = 387)
+    (hMixed : ∀ r ∉ P, J r ≤ 21)
+    (hExposed : ∀ r ∈ P, r ∉ interiors P → J r ≤ 29)
+    (hInterior : ∀ r ∈ interiors P, J r ≤ 30)
+    {p q : Q 4} (hp : p ∈ P) (hq : q ∈ P) (hpq : p ≠ q) :
+    43 ≤ J p + J q := by
+  classical
+  let E : Finset (Q 4) := {p, q}
+  have hEP : E ⊆ P := insert_subset hp (singleton_subset_iff.mpr hq)
+  have h := pure_subset_joint_lower_bound P hP J hTotal hMixed hExposed hInterior E hEP
   have hEsum : (∑ r ∈ E, J r) = J p + J q := by
     change (∑ r ∈ ({p, q} : Finset (Q 4)), J r) = _
     rw [sum_insert (by simpa using hpq), sum_singleton]
+  rw [hEsum, show E.card = 2 from card_pair hpq] at h
   omega
 
-set_option maxHeartbeats 2400000 in
+private theorem outside_pair_opposite_le_six (P : Finset (Q 4)) (hP : P.card = 8)
+    (n m : Q 4 → ℕ) (hTotal : (∑ r : Q 4, (2 * n r + m r)) = 387)
+    (hMixed : ∀ r ∉ P, 2 * n r + m r ≤ 21)
+    (hExposed : ∀ r ∈ P, r ∉ interiors P → 2 * n r + m r ≤ 29)
+    (hInterior : ∀ r ∈ interiors P, 2 * n r + m r ≤ 30)
+    {p q r : Q 4} (hp : p ∈ P) (hq : q ∈ P) (hr : r ∈ P)
+    (hpq : p ≠ q) (hrp : r ≠ p) (hrq : r ≠ q)
+    (hpair : (2 * n p + m p) + (2 * n q + m q) ≤ 44)
+    (hlocal : n r + m r ≤ 17) : m r ≤ 6 := by
+  classical
+  let E : Finset (Q 4) := {r, p, q}
+  have hEP : E ⊆ P := insert_subset hr (insert_subset hp (singleton_subset_iff.mpr hq))
+  have hrE : r ∉ ({p, q} : Finset (Q 4)) := by simp [hrp, hrq]
+  have hpE : p ∉ ({q} : Finset (Q 4)) := by simpa using hpq
+  have hcard : E.card = 3 := by
+    change ({r, p, q} : Finset (Q 4)).card = 3
+    rw [card_insert_of_notMem hrE, card_pair hpq]
+  have h := pure_subset_joint_lower_bound P hP (fun r => 2 * n r + m r)
+    hTotal hMixed hExposed hInterior E hEP
+  rw [hcard] at h
+  change 387 ≤ (∑ x ∈ ({r, p, q} : Finset (Q 4)), (2 * n x + m x)) + 29 * 5 + 170 at h
+  rw [sum_insert hrE, sum_insert hpE, sum_singleton] at h
+  omega
+
+private theorem no_fourteen_transverse_budget (D : Finset (Q 9))
+    (g : Fin 4 ↪ Fin 9) (e : Fin 5 ↪ Fin 9) (b : Bool) (q : Q 4) (i : Fin 4)
+    (hcover : ∀ j, j ∉ univ.map e ↔ ∃ a, g a = j)
+    (hdeg : ∀ x ∈ D, (directions D x).card = 3)
+    (hchosen : (bank D g b q).card = 14)
+    (hopposite : (bank D g (!b) q).card ≤ 1)
+    (hspecial : (bank D g (!b) (flip q i)).card ≤ 11)
+    (hother : ∀ a, a ≠ i → (bank D g (!b) (flip q a)).card ≤ 9) : False := by
+  classical
+  let incoming := fun a => transverseEdgeCount D g b q a
+  have hbalance := Q9TransverseEdgeProfile.cubic_bank_incidence_balance D hdeg g e hcover b q
+  rw [hchosen] at hbalance
+  change (∑ a, incoming a) + 3 * (bank D g (!b) q).card =
+    (∑ a : Fin 4, transverseEdgeCount D g b (flip q a) a) + 3 * 14 at hbalance
+  have hi : incoming i ≤ 11 :=
+    (transverseEdgeCount_le_target D g b q i).trans hspecial
+  have hrest : (∑ a ∈ (univ.erase i), incoming a) ≤ 27 := by
+    calc
+      _ ≤ ∑ _a ∈ (univ.erase i), (9 : ℕ) := sum_le_sum fun a ha =>
+        (transverseEdgeCount_le_target D g b q a).trans (hother a (mem_erase.mp ha).1)
+      _ = 27 := by simp
+  have hs := sum_erase_add (s := (univ : Finset (Fin 4))) incoming (mem_univ i)
+  omega
+
+set_option maxHeartbeats 5000000 in
+-- Shared cubic and fibre bounds are elaborated once for all three edge obstructions.
 open Classical in
 private theorem geometric_edge_obstructions {C D : Finset (Q 9)} (b : Bool)
     (g : Fin 4 ↪ Fin 9) (e : Fin 5 ↪ Fin 9)
@@ -481,7 +544,9 @@ private theorem geometric_edge_obstructions {C D : Finset (Q 9)} (b : Bool)
         hammingDist p q = 1 → hammingDist r s = 1 → colour p ≠ colour q →
         colour r ≠ colour s → Disjoint ({p, q} : Finset (Q 4)) {r, s} → False) ∧
       (∀ {p q : Q 4}, p ∈ P → q ∈ P → hammingDist p q = 1 → colour p ≠ colour q →
-        (bank (C ∪ D) g b p).card + (bank (C ∪ D) g b q).card ≤ 15) := by
+        (bank (C ∪ D) g b p).card + (bank (C ∪ D) g b q).card ≤ 15) ∧
+      (∀ {p q : Q 4}, p ∈ P → q ∈ P → hammingDist p q = 1 → colour p ≠ colour q →
+        (bank (C ∪ D) g b p).card = 1 → (bank (C ∪ D) g b q).card = 14 → False) := by
   have hC := fun x hx => regular_directions C hrC (x := x) hx
   have hD := fun x hx => regular_directions D hrD (x := x) hx
   let U := C ∪ D
@@ -603,7 +668,7 @@ private theorem geometric_edge_obstructions {C D : Finset (Q 9)} (b : Bool)
     · exact (hc (hp'.trans hq'.symm)).elim
   have hInterior (r : Q 4) (hr : r ∈ interiors P) : J r ≤ 30 :=
     joint_le_thirty_of_interior U g e b hcover hbU hdU P hP r hr hTotal hMixedJ
-  constructor
+  refine ⟨?_, ?_, ?_⟩
   · intro p q r s hp hq hr hs hpq hrs hpqc hrsc he
     exact no_two_disjoint_opposite_edges P hP colour J n hTotal hMixedJ hExposed hInterior
       (fun p => by have := h17 p; change 2 * n p + m p ≤ n p + 17; omega)
@@ -676,6 +741,119 @@ private theorem geometric_edge_obstructions {C D : Finset (Q 9)} (b : Bool)
     change 43 ≤ (2 * n p + m p) + (2 * n q + m q) at hlow
     omega
 
+  · intro p q hp hq hadj hpqc hpone hqfourteen
+    obtain ⟨a, rfl⟩ := BalancedCubeGirth.adjacent_exists_flip
+      (show (hypercube 4).Adj p q from hadj)
+    let q := flip p a
+    have hqp : flip q a = p := BalancedCriticalSpectrum.flip_flip p a
+    have hpq : p ≠ q := by
+      intro he
+      change hammingDist p q = 1 at hadj
+      rw [← he, hammingDist_self] at hadj
+      omega
+    obtain ⟨z, hz⟩ := g.injective.surjective_comp_right' (fun _ : Fin 9 => false) p
+    have hz' : flip z (g a) ∘ g = q := by
+      change z ∘ g = p at hz
+      rw [projected_flip, hz]
+    have ha := (hcover (g a)).mpr ⟨a, rfl⟩
+    have hCut (X Y : Finset (Q 9))
+        (hunion : X ∪ Y = U)
+        (hsepXY : ∀ x ∈ X, ∀ y ∈ Y, 2 ≤ hammingDist x y)
+        (hinsideXY : ∀ T ∈ minimumDisplacements X Y b 2, ¬ T ⊆ A)
+        (hmiss : ({g a, j} : Finset (Fin 9)) ∉ minimumDisplacements X Y b 2 ∧
+          ({g a, k} : Finset (Fin 9)) ∉ minimumDisplacements X Y b 2)
+        (hdegY : ∀ y ∈ Y, (directions Y y).card = 3)
+        (hmix : ∀ t ∉ P, (bank X g b t).Nonempty ∧ (bank Y g b t).Nonempty)
+        (hleft : bank U g b p = bank X g b p)
+        (hright : bank U g b q = bank Y g b q) : False := by
+      have hLo : (bank X g b p).Nonempty := card_pos.mp (by
+        rw [← hleft, hpone]
+        decide)
+      have hHi : (bank Y g b q).card = 14 := by rw [← hright, hqfourteen]
+      have hHiA := hHi
+      rw [bank_eq_parityBank X g e hcover b p hz] at hLo
+      rw [bank_eq_parityBank Y g e hcover b q hz'] at hHiA
+      obtain ⟨x, hx⟩ := hLo
+      have hsepGraph (x : Q 9) (hx : x ∈ X) (y : Q 9) (hy : y ∈ Y) :
+          ¬ (hypercube 9).Adj x y := by
+        intro hab
+        have h := hsepXY x hx y hy
+        change hammingDist x y = 1 at hab
+        omega
+      have hdegXY : ∀ u ∈ X ∪ Y, (directions (X ∪ Y) u).card ≤ 3 := by
+        rw [hunion]
+        exact fun u hu => (hdU u hu).le
+      obtain ⟨hLowX, hLowY, hHigh⟩ :=
+        Q9SingletonFourteenEdge.singleton_fourteen_opposite_caps b z e ha hj hk hjk
+          hmiss.1 hmiss.2 hsepGraph hdegXY hx hHiA
+      change (parityBank X A z (!b)).card ≤ 2 at hLowX
+      change (parityBank Y A z (!b)).card ≤ 11 at hLowY
+      change (parityBank (X ∪ Y) A (flip z (g a)) (!b)).card ≤ 1 at hHigh
+      rw [hunion, ← bank_eq_parityBank U g e hcover (!b) q hz'] at hHigh
+      rw [← bank_eq_parityBank X g e hcover (!b) p hz] at hLowX
+      rw [← bank_eq_parityBank Y g e hcover (!b) p hz] at hLowY
+      have hYsub (t : Q 4) : bank Y g (!b) t ⊆ bank U g (!b) t := by
+        intro v hv
+        rw [← hunion]
+        obtain ⟨hvY, hvb, hvt⟩ := mem_bank.mp hv
+        exact mem_bank.mpr ⟨mem_union_right _ hvY, hvb, hvt⟩
+      have hLow : m p ≤ 13 := by
+        have hu : bank U g (!b) p = bank X g (!b) p ∪ bank Y g (!b) p := by
+          rw [← hunion]
+          ext v
+          simp only [mem_bank, mem_union]
+          exact or_and_right
+        have h := card_union_le (bank X g (!b) p) (bank Y g (!b) p)
+        rw [← hu] at h
+        exact h.trans (Nat.add_le_add hLowX hLowY)
+      have hbound : J p + J q ≤ 44 := by
+        change n p = 1 at hpone
+        change n q = 14 at hqfourteen
+        change m q ≤ 1 at hHigh
+        change (2 * n p + m p) + (2 * n q + m q) ≤ 44
+        omega
+      have hspecial : (bank Y g (!b) (flip q a)).card ≤ 11 := by
+        rw [hqp]
+        exact hLowY
+      apply no_fourteen_transverse_budget Y g e b q a hcover hdegY hHi
+        ((card_le_card (hYsub q)).trans hHigh) hspecial
+      intro l hla
+      let t := flip q l
+      by_cases ht : t ∈ P
+      · have htp : t ≠ p := by
+          intro he
+          exact hla (BalancedCubeComponentBoundary.flip_injective q (he.trans hqp.symm))
+        have htq : t ≠ q := by
+          intro he
+          have hdist := BalancedCriticalSpectrum.flip_adj q l
+          change flip q l = q at he
+          change hammingDist q (flip q l) = 1 at hdist
+          rw [he, hammingDist_self] at hdist
+          omega
+        have hm := outside_pair_opposite_le_six P hP n m hTotal hMixedJ hExposed hInterior
+          hp hq ht hpq htp htq hbound (h17 t)
+        exact ((card_le_card (hYsub t)).trans hm).trans (by decide)
+      · obtain ⟨u, hu⟩ := g.injective.surjective_comp_right' (fun _ : Fin 9 => false) t
+        obtain ⟨hX, hY⟩ := hmix t ht
+        rw [bank_eq_parityBank X g e hcover b t hu] at hX
+        rw [bank_eq_parityBank Y g e hcover b t hu] at hY
+        rw [bank_eq_parityBank Y g e hcover (!b) t hu]
+        exact Q9MixedFibreOccupancy.mixed_opposite_card_le_nine b u e hsepXY hinsideXY
+          (fun v hv => (hdegY v hv).le) hX hY
+    change n p = 1 at hpone
+    change n q = 14 at hqfourteen
+    cases hp' : colour p <;> cases hq' : colour q
+    · exact (hpqc (hp'.trans hq'.symm)).elim
+    · exact hCut C D rfl hsep hinside (hmissing _ ha) hD hmixed
+        (hpC p hp hp') (hpD _ hq hq')
+    · have hins : ∀ T ∈ minimumDisplacements D C b 2, ¬ T ⊆ A := by
+        intro T hT
+        rw [minimumDisplacements_swap_two D C b] at hT
+        exact hinside T hT
+      exact hCut D C (union_comm _ _) hsep' hins (hmissing' _ ha) hC
+        (fun t ht => (hmixed t ht).symm) (hpD p hp hp') (hpC _ hq hq')
+    · exact (hpqc (hp'.trans hq'.symm)).elim
+
 open Classical in
 /-- In the eight-pure, eight-mixed geometry, opposite pure edges cannot be disjoint. -/
 theorem no_disjoint_edges_of_geometry {C D : Finset (Q 9)} (b : Bool)
@@ -723,8 +901,33 @@ theorem opposite_edge_chosen_le_fifteen {C D : Finset (Q 9)} (b : Bool)
     (hpqc : colour p ≠ colour q) :
     (bank (C ∪ D) g b p).card + (bank (C ∪ D) g b q).card ≤ 15 :=
   (geometric_edge_obstructions b g e hcover hsep hinside hc hd hrC hrD hj hk hjk hmissing
-    P hP colour hpure hmixed hsize).2 hp hq hpq hpqc
+    P hP colour hpure hmixed hsize).2.1 hp hq hpq hpqc
 
-#print axioms opposite_edge_chosen_le_fifteen
+open Classical in
+/-- The two-hole transverse incidence bound excludes the singleton--fourteen split. -/
+theorem no_singleton_fourteen_opposite_edge {C D : Finset (Q 9)} (b : Bool)
+    (g : Fin 4 ↪ Fin 9) (e : Fin 5 ↪ Fin 9)
+    (hcover : ∀ j, j ∉ univ.map e ↔ ∃ i, g i = j)
+    (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
+    (hinside : ∀ T ∈ minimumDisplacements C D b 2, ¬ T ⊆ univ.map e)
+    (hc : IsBalanced C) (hd : IsBalanced D)
+    (hrC : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
+    (hrD : ((hypercube 9).induce (D : Set (Q 9))).IsRegularOfDegree 3)
+    {j k : Fin 9} (hj : j ∈ univ.map e) (hk : k ∈ univ.map e) (hjk : j ≠ k)
+    (hmissing : ∀ i ∉ univ.map e,
+      ({i, j} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2 ∧
+      ({i, k} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2)
+    (P : Finset (Q 4)) (hP : P.card = 8) (colour : Q 4 → Bool)
+    (hpure : ∀ p ∈ P, if colour p then bank C g b p = ∅ else bank D g b p = ∅)
+    (hmixed : ∀ p ∉ P, (bank C g b p).Nonempty ∧ (bank D g b p).Nonempty)
+    (hsize : C.card + D.card = 258)
+    {p q : Q 4} (hp : p ∈ P) (hq : q ∈ P) (hpq : hammingDist p q = 1)
+    (hpqc : colour p ≠ colour q)
+    (hOne : (bank (C ∪ D) g b p).card = 1)
+    (hFourteen : (bank (C ∪ D) g b q).card = 14) : False :=
+  (geometric_edge_obstructions b g e hcover hsep hinside hc hd hrC hrD hj hk hjk hmissing
+    P hP colour hpure hmixed hsize).2.2 hp hq hpq hpqc hOne hFourteen
+
+#print axioms no_singleton_fourteen_opposite_edge
 
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9EightPureOppositeEdges

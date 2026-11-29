@@ -6,7 +6,6 @@
    utility: none
    digest: Classify rational boundary contrasts using the sign of the reflected overlap. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.AURICOmega.FiniteOrderContrast
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.GroupTheory.OrderOfElement
@@ -15,8 +14,6 @@ import Mathlib.GroupTheory.OrderOfElement
 Equality in the bilateral contrast bound gives a translated identity on
 the span of the kernel rows. Finite order then restricts the rational contrast.
 -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Quantum.AURICOmega.FiniteGroupContrastNecessity
 

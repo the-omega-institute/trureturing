@@ -6,7 +6,6 @@
    utility: none
    digest: Coordinate derivatives and radial decay of the inverse Euclidean distance in dimension three. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -22,8 +21,6 @@ import Mathlib.Tactic.Ring
 
 Coordinate derivatives and radial decay of the inverse Euclidean distance in dimension three.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

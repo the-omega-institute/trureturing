@@ -6,7 +6,6 @@
    utility: none
    digest: Hermite eigenfunctions of the displaced oscillator in its physical coordinate. -/
 
-import OmegaBuild.Commands
 import Mathlib.RingTheory.Polynomial.Hermite.Gaussian
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Algebra.Polynomial.Roots
@@ -17,8 +16,6 @@ Omega original.
 
 Hermite eigenfunctions of the displaced oscillator in its physical coordinate.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

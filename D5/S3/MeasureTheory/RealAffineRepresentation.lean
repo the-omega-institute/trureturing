@@ -6,7 +6,6 @@
    utility: none
    digest: The real affine group in exponential coordinates acts by weighted pullback on Lebesgue square-integrable functions. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Fourier.LpSpace
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
@@ -22,8 +21,6 @@ The real affine group in exponential coordinates acts by weighted pullback
 on Lebesgue square-integrable functions. Its Lie action on Schwartz functions
 fixes the sign relating modular dilations to the positive-frequency multiplier.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
