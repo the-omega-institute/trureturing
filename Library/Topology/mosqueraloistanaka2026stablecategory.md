@@ -2895,3 +2895,7 @@ vertex is absent. This rules out the per-colour receiving-cone
 criterion for this cut and seed. These are paper applications of
 the Lean fence and obstruction to a specific triangulation.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Triangle-free rank-six blocks
+
+The pentagon and two-square extensions complete the relative proof for every rank-six block admitting a triangle-free overlap basis. [Relative colourings of triangle-free dual blocks](trureturing2026trianglefreedualblocks.md)

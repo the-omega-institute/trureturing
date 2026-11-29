@@ -15,7 +15,7 @@ internal sealed class ConeTraceColourDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(
                     LibraryNoteRef.Create("D5/L/Topology/mosqueraloistanaka2026stablecategory")),
-                Blocks(Paragraph(Text("Keep faces in the receiving cone fixed. Raise each remaining face to the departing cone's apex and then restrict it to the shared vertices together with that apex. The resulting order fence permits each colour to use its own receiving cone and fixes its prescribed simplex trace."))),
+                Blocks(Paragraph(Text("Keep faces in the receiving cone fixed. Raise each remaining face to the departing cone's apex and then restrict it to the shared vertices together with that apex. The resulting order fence permits each colour to use its own receiving cone and fixes its prescribed simplex trace. In the Library application to two squares sharing a ridge, the cycle containing the entering facet determines which two-cycle pair to cut off. The resulting three-facet interface has few enough prescribed vertices for the two receiving cones to accommodate every seed."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("missing-trace-obstructs-a-fixed-receiving-map"),
