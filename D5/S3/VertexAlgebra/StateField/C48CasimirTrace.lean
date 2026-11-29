@@ -2587,6 +2587,249 @@ theorem mixed_iterate_primary_decomposition (vir : VirasoroRelations F ω)
   ⟨mixedPrimaryComponent F ω a r, mixedPrimaryComponent_spec vir grades gradeOne ha hr translate
     weightA weightR highestA highestR⟩
 
+section PrimaryProducts
+
+open C48VacuumWard (vacuumWord actOnWord actOnWord_sound)
+
+local notation "w₂" => (-(1 / 8) : ℂ) • vacuumWord F ω [2]
+local notation "w₃" => (-(1 / 16) : ℂ) • vacuumWord F ω [3]
+local notation "w₄" => (-(69 / 2096) : ℂ) • vacuumWord F ω [4] -
+  (1 / 131 : ℂ) • vacuumWord F ω [2, 2]
+local notation "w₅" => (-(23 / 1048) : ℂ) • vacuumWord F ω [5] -
+  (1 / 131 : ℂ) • vacuumWord F ω [3, 2]
+
+variable (F ω form) in
+/-- The weight-three residual of the mode-two product. -/
+def primaryProductThree : V →ₗ[ℂ] V →ₗ[ℂ] V :=
+  μ 2 - form.compr₂ ((LinearMap.id : ℂ →ₗ[ℂ] ℂ).smulRight w₃)
+
+variable (F ω form) in
+/-- The weight-four residual after subtracting the weight-three and vacuum channels. -/
+def primaryProductFour : V →ₗ[ℂ] V →ₗ[ℂ] V :=
+  μ 1 - (1 / 2 : ℂ) • (primaryProductThree F ω form).compr₂ (L (-1)) -
+    form.compr₂ ((LinearMap.id : ℂ →ₗ[ℂ] ℂ).smulRight w₄)
+
+variable (F ω form) in
+/-- The weight-five residual after subtracting the weight-three, weight-four
+and vacuum channels. -/
+def primaryProductFive : V →ₗ[ℂ] V →ₗ[ℂ] V :=
+  μ 0 - (1 / 2 : ℂ) • (primaryProductFour F ω form).compr₂ (L (-1)) -
+    (8 / 75 : ℂ) • (primaryProductThree F ω form).compr₂ (L (-2)) -
+    (3 / 25 : ℂ) • (primaryProductThree F ω form).compr₂ ((L (-1)).comp (L (-1))) -
+    form.compr₂ ((LinearMap.id : ℂ →ₗ[ℂ] ℂ).smulRight w₅)
+
+private theorem primaryProductThree_apply (a b : V) :
+    primaryProductThree F ω form a b = μ 2 a b - form a b • w₃ := rfl
+
+private theorem primaryProductFour_apply (a b : V) :
+    primaryProductFour F ω form a b =
+      μ 1 a b - (1 / 2 : ℂ) • L (-1) (primaryProductThree F ω form a b) - form a b • w₄ := rfl
+
+private theorem primaryProductFive_apply (a b : V) :
+    primaryProductFive F ω form a b =
+      μ 0 a b - (1 / 2 : ℂ) • L (-1) (primaryProductFour F ω form a b) -
+      (8 / 75 : ℂ) • L (-2) (primaryProductThree F ω form a b) -
+      (3 / 25 : ℂ) • L (-1) (L (-1) (primaryProductThree F ω form a b)) -
+      form a b • w₅ := rfl
+
+private theorem gradeThree_mode_five {a b : V} (grades : LowerGrades G ω form)
+    (ha : a ∈ G.grade 3) (hb : b ∈ G.grade 3)
+    (topAdj : form (μ 5 a b) F.vacuum = -form b (μ (-1) a F.vacuum)) :
+    μ 5 a b = (-form a b) • F.vacuum := by
+  have mem := G.mode_mem ha hb 5
+  change μ 5 a b ∈ G.grade 0 at mem
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (grades.vacuum_span ▸ mem)
+  have create : μ (-1) a F.vacuum = a := F.creation a
+  rw [create, grades.symmetric.eq b a, ← hc, form.map_smul₂, smul_eq_mul,
+    grades.vacuum_norm, mul_one] at topAdj
+  rw [← hc, topAdj]
+
+private theorem primaryProduct_ward {a b : V}
+    (translate : F.translation = μ 0 ω) (weightA : L 0 a = (3 : ℂ) • a)
+    (highestA : ∀ n > (0 : ℤ), L n a = 0) (highestB : ∀ n > (0 : ℤ), L n b = 0)
+    (j n : ℤ) (hn : 0 < n) :
+    L n (μ j a b) = (((n + 1) * 2 - j : ℤ) : ℂ) • μ (n + j) a b := by
+  have step := primary_commutator (translation_mode_of_conformal translate)
+    (show μ 0 ω a = F.translation a by rw [translate]) (h := 3) weightA highestA n j b
+  rw [highestB n hn, map_zero, sub_zero] at step
+  exact step
+
+private theorem gradeThree_mode_three (vir : VirasoroRelations F ω)
+    (grades : LowerGrades G ω form) {a b : V} (ha : a ∈ G.grade 3) (hb : b ∈ G.grade 3)
+    (translate : F.translation = μ 0 ω) (weightA : L 0 a = (3 : ℂ) • a)
+    (highestA : ∀ n > (0 : ℤ), L n a = 0) (highestB : ∀ n > (0 : ℤ), L n b = 0)
+    (topAdj : form (μ 5 a b) F.vacuum = -form b (μ (-1) a F.vacuum)) :
+    μ 3 a b = form a b • w₂ := by
+  have mem := G.mode_mem ha hb 3
+  change μ 3 a b ∈ G.grade 2 at mem
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (grades.conformal_span ▸ mem)
+  have ward := primaryProduct_ward translate weightA highestA highestB 3 2 (by decide)
+  norm_num at ward
+  rw [gradeThree_mode_five grades ha hb topAdj, ← hc, map_smul,
+    C48PrimaryGradeThree.mode_two_conformal vir, smul_smul, smul_smul] at ward
+  have scalar := congrArg (form F.vacuum) ward
+  simp only [map_smul, smul_eq_mul, grades.vacuum_norm, mul_one] at scalar
+  norm_num at scalar
+  have coeff : c = form a b * (-(1 / 8) : ℂ) := by linear_combination scalar / 24
+  rw [← hc, coeff, ← smul_smul]
+  change _ = form a b • ((-(1 / 8) : ℂ) • μ (-1) ω F.vacuum)
+  rw [show μ (-1) ω F.vacuum = ω from F.creation ω]
+
+private theorem primaryProduct_vacuum_ward (vir : VirasoroRelations F ω) :
+    L 1 w₃ = (2 : ℂ) • w₂ ∧ L 2 w₃ = 0 ∧
+    L 1 w₄ = (3 : ℂ) • w₃ ∧ L 2 w₄ = (5 : ℂ) • w₂ ∧
+    L 1 w₅ = (4 : ℂ) • w₄ ∧ L 2 w₅ = (6 : ℂ) • w₃ := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp only [map_sub, map_smul, actOnWord_sound vir] <;>
+    norm_num [actOnWord, C48VacuumWard.central] <;> module
+
+/-- The actual products at modes 2, 1 and 0 have primary residuals of weights
+3, 4 and 5. The grading-to-L₀ law relates the homogeneous grades to eigenweights. -/
+theorem primaryProduct_decomposition (vir : VirasoroRelations F ω)
+    (grades : LowerGrades G ω form) {a b : V} (ha : a ∈ G.grade 3) (hb : b ∈ G.grade 3)
+    (translate : F.translation = μ 0 ω) (weightA : L 0 a = (3 : ℂ) • a)
+    (highestA : ∀ n > (0 : ℤ), L n a = 0) (highestB : ∀ n > (0 : ℤ), L n b = 0)
+    (topAdj : form (μ 5 a b) F.vacuum = -form b (μ (-1) a F.vacuum))
+    (gradeOne : G.grade 1 = ⊥)
+    (gradedWeight : ∀ {h : ℤ} {u : V}, u ∈ G.grade h → L 0 u = (h : ℂ) • u) :
+    let B := primaryProductThree F ω form a b
+    let E := primaryProductFour F ω form a b
+    let D := primaryProductFive F ω form a b
+    (B ∈ G.grade 3 ∧ L 0 B = (3 : ℂ) • B ∧ (∀ n > (0 : ℤ), L n B = 0)) ∧
+    (E ∈ G.grade 4 ∧ L 0 E = (4 : ℂ) • E ∧ (∀ n > (0 : ℤ), L n E = 0)) ∧
+    (D ∈ G.grade 5 ∧ L 0 D = (5 : ℂ) • D ∧ (∀ n > (0 : ℤ), L n D = 0)) ∧
+    μ 2 a b = B - (form a b / 16) • vacuumWord F ω [3] ∧
+    μ 1 a b = E + (1 / 2 : ℂ) • F.translation B + form a b • w₄ ∧
+    μ 0 a b = D + (1 / 2 : ℂ) • F.translation E + (8 / 75 : ℂ) • L (-2) B +
+      (3 / 25 : ℂ) • F.translation (F.translation B) + form a b • w₅ := by
+  let B := primaryProductThree F ω form a b
+  let E := primaryProductFour F ω form a b
+  let D := primaryProductFive F ω form a b
+  have bDef := primaryProductThree_apply (F := F) (ω := ω) (form := form) a b
+  have eDef := primaryProductFour_apply (F := F) (ω := ω) (form := form) a b
+  have dDef := primaryProductFive_apply (F := F) (ω := ω) (form := form) a b
+  change B = _ at bDef
+  change E = μ 1 a b - (1 / 2 : ℂ) • L (-1) B - form a b • w₄ at eDef
+  change D = μ 0 a b - (1 / 2 : ℂ) • L (-1) E - (8 / 75 : ℂ) • L (-2) B -
+    (3 / 25 : ℂ) • L (-1) (L (-1) B) - form a b • w₅ at dDef
+  have homega : ω ∈ G.grade 2 := grades.conformal_span ▸ Submodule.mem_span_singleton_self ω
+  have vac (rs : List ℤ) :
+      vacuumWord F ω rs ∈ G.grade rs.sum :=
+    C48VacuumWard.vacuumWord_mem_grade G homega
+      (grades.vacuum_span ▸ Submodule.mem_span_singleton_self F.vacuum) rs
+  have bg : B ∈ G.grade 3 := by
+    rw [bDef]
+    exact (G.grade 3).sub_mem (G.mode_mem ha hb 2)
+      ((G.grade 3).smul_mem _ ((G.grade 3).smul_mem _ (vac [3])))
+  have eg : E ∈ G.grade 4 := by
+    rw [eDef]
+    exact (G.grade 4).sub_mem
+      ((G.grade 4).sub_mem (G.mode_mem ha hb 1)
+        ((G.grade 4).smul_mem _ (G.mode_mem homega bg 0)))
+      ((G.grade 4).smul_mem _ ((G.grade 4).sub_mem
+        ((G.grade 4).smul_mem _ (vac [4])) ((G.grade 4).smul_mem _ (vac [2, 2]))))
+  have bg₂ : L (-2) B ∈ G.grade 5 := by
+    have h := G.mode_mem homega bg (-1)
+    norm_num at h ⊢
+    exact h
+  have dg : D ∈ G.grade 5 := by
+    rw [dDef]
+    exact (G.grade 5).sub_mem
+      ((G.grade 5).sub_mem ((G.grade 5).sub_mem ((G.grade 5).sub_mem (G.mode_mem ha hb 0)
+        ((G.grade 5).smul_mem _ (G.mode_mem homega eg 0)))
+        ((G.grade 5).smul_mem _ bg₂))
+        ((G.grade 5).smul_mem _ (G.mode_mem homega (G.mode_mem homega bg 0) 0)))
+      ((G.grade 5).smul_mem _ ((G.grade 5).sub_mem
+        ((G.grade 5).smul_mem _ (vac [5])) ((G.grade 5).smul_mem _ (vac [3, 2]))))
+  have bw := gradedWeight bg
+  have ew := gradedWeight eg
+  have dw := gradedWeight dg
+  have ward (j n : ℤ) (hn : 0 < n) :=
+    primaryProduct_ward translate weightA highestA highestB j n hn
+  have ward21 := ward 2 1 (by decide)
+  have ward22 := ward 2 2 (by decide)
+  have ward11 := ward 1 1 (by decide)
+  have ward12 := ward 1 2 (by decide)
+  have ward01 := ward 0 1 (by decide)
+  have ward02 := ward 0 2 (by decide)
+  norm_num at ward21 ward22 ward11 ward12 ward01 ward02
+  change L 1 (μ 2 a b) = (2 : ℂ) • μ 3 a b at ward21
+  change L 2 (μ 2 a b) = (4 : ℂ) • μ 4 a b at ward22
+  change L 1 (μ 1 a b) = (3 : ℂ) • μ 2 a b at ward11
+  change L 2 (μ 1 a b) = (5 : ℂ) • μ 3 a b at ward12
+  change L 1 (μ 0 a b) = (4 : ℂ) • μ 1 a b at ward01
+  change L 2 (μ 0 a b) = (6 : ℂ) • μ 2 a b at ward02
+  have three := gradeThree_mode_three vir grades ha hb translate weightA highestA highestB topAdj
+  have four := gradeThree_mode_four gradeOne ha hb
+  obtain ⟨v31, v32, v41, v42, v51, v52⟩ := primaryProduct_vacuum_ward vir
+  have bh : ∀ n > (0 : ℤ), L n B = 0 := by
+    apply highest_of_one_two vir
+    · rw [bDef, map_sub, map_smul, v31, ward21, three]
+      norm_num
+      module
+    · rw [bDef, map_sub, map_smul, v32, ward22, four]
+      simp
+  have b11 : L 1 (L (-1) B) = (6 : ℂ) • B := by
+    simpa [descendant, primaryWordAction, C48VacuumWard.central] using
+      primaryWordAction_sound vir bw bh 1 [1]
+  have b21 : L 2 (L (-1) B) = 0 := by
+    simpa [descendant, primaryWordAction, C48VacuumWard.central] using
+      primaryWordAction_sound vir bw bh 2 [1]
+  have eh : ∀ n > (0 : ℤ), L n E = 0 := by
+    apply highest_of_one_two vir
+    · rw [eDef, map_sub, map_sub, map_smul, map_smul, b11, v41, ward11, bDef]
+      norm_num
+      module
+    · rw [eDef, map_sub, map_sub, map_smul, map_smul, b21, v42, ward12, three]
+      norm_num
+      module
+  have e11 : L 1 (L (-1) E) = (8 : ℂ) • E := by
+    simpa [descendant, primaryWordAction, C48VacuumWard.central] using
+      primaryWordAction_sound vir ew eh 1 [1]
+  have e21 : L 2 (L (-1) E) = 0 := by
+    simpa [descendant, primaryWordAction, C48VacuumWard.central] using
+      primaryWordAction_sound vir ew eh 2 [1]
+  have b12 : L 1 (L (-2) B) = (3 : ℂ) • L (-1) B := by
+    simpa [descendant, primaryWordAction, C48VacuumWard.central] using
+      primaryWordAction_sound vir bw bh 1 [2]
+  have b22 : L 2 (L (-2) B) = (36 : ℂ) • B := by
+    have h := primaryWordAction_sound vir bw bh 2 [2]
+    norm_num [descendant, primaryWordAction, C48VacuumWard.central] at h ⊢
+    rw [h]
+    module
+  have b111 : L 1 (L (-1) (L (-1) B)) = (14 : ℂ) • L (-1) B := by
+    have h := primaryWordAction_sound vir bw bh 1 [1, 1]
+    norm_num [descendant, primaryWordAction, C48VacuumWard.central, map_smul] at h ⊢
+    rw [h]
+    module
+  have b211 : L 2 (L (-1) (L (-1) B)) = (18 : ℂ) • B := by
+    simpa [descendant, primaryWordAction, C48VacuumWard.central] using
+      primaryWordAction_sound vir bw bh 2 [1, 1]
+  have dh : ∀ n > (0 : ℤ), L n D = 0 := by
+    apply highest_of_one_two vir
+    · rw [dDef, map_sub, map_sub, map_sub, map_sub, map_smul, map_smul, map_smul, map_smul,
+        e11, b12, b111, v51, ward01, eDef]
+      module
+    · rw [dDef, map_sub, map_sub, map_sub, map_sub, map_smul, map_smul, map_smul, map_smul,
+        e21, b22, b211, v52, ward02, bDef]
+      module
+  have translateL : F.translation = L (-1) := translate
+  refine ⟨⟨bg, bw, bh⟩, ⟨eg, ew, eh⟩, ⟨dg, dw, dh⟩, ?_, ?_, ?_⟩
+  · change μ 2 a b = B - (form a b / 16) • vacuumWord F ω [3]
+    rw [bDef]
+    module
+  · change μ 1 a b = E + (1 / 2 : ℂ) • F.translation B + form a b • w₄
+    rw [translateL, eDef]
+    module
+  · change μ 0 a b = D + (1 / 2 : ℂ) • F.translation E + (8 / 75 : ℂ) • L (-2) B +
+      (3 / 25 : ℂ) • F.translation (F.translation B) + form a b • w₅
+    rw [translateL, dDef]
+    module
+
+#print axioms primaryProduct_decomposition
+
+end PrimaryProducts
+
 private theorem mixed_mode_two_split (a r : V) :
     μ 2 a r = mixedPrimaryComponent F ω a r 5 +
       (1 / 4 : ℂ) • L (-1) (mixedPrimaryComponent F ω a r 4) +

@@ -170,7 +170,8 @@ private theorem vacuum_mode_zero {ω : V} (m : ℤ) (hm : -1 ≤ m) :
     μ (m + 1) ω F.vacuum = 0 :=
   F.creativity ω (m + 1) (by omega)
 
-private theorem actOnWord_sound {ω : V}
+/-- The vacuum word recurrence gives the action of a Virasoro mode before pairing. -/
+theorem actOnWord_sound {ω : V}
     (vir : ∀ (m n : ℤ) (x : V),
       μ (m + 1) ω (μ (n + 1) ω x) =
         μ (n + 1) ω (μ (m + 1) ω x) +
