@@ -51,9 +51,30 @@ lemma Data.weylGauge_pow_le_diagN (S : Finset (FinPlace D.E))
         .map (adeleExtension (weightEmbedding ιₚ τ))
           (l.embedGL (diagN (D.InitIndex 0) S)).1) =
         diagonal fun i ↦ (D.N : ℂ_[D.N]) ^ e i := by
-      simp [weylRep, Data.lastEntry, Data.adeleExtension_map_diagN,
-        schur_diagonal, e, prod_pow_eq_pow_sum]
-    simpa [weylGauge, ← Pi.mul_def, mulVec_mulVec, hdiag, z]
+      have hp (i : WeylIndex (D.X 0) D.κ) :
+          (∏ τ : D.Φ, (if star (D.inducedPlace τ) ∈ S then (D.N : ℂ_[D.N]) else 1) ^
+            tableauWeight i τ (.inr ())) = (D.N : ℂ_[D.N]) ^ e i := by
+        calc
+          _ = ∏ τ : D.Φ, (D.N : ℂ_[D.N]) ^
+              (if star (D.inducedPlace τ) ∈ S then tableauWeight i τ (.inr ()) else 0) := by
+            apply prod_congr rfl
+            intro τ _
+            split_ifs <;> simp_all
+          _ = _ := by simp [e, prod_pow_eq_pow_sum]
+      simpa [weylRep, Data.lastEntry, Data.adeleExtension_map_diagN,
+        schur_diagonal, Fintype.prod_sum_type] using congrArg Matrix.diagonal (funext hp)
+    let A : D.Φ → GL (D.X 0) ℂ_[D.N] := fun τ ↦
+      .map (adeleExtension (weightEmbedding ιₚ τ)) (l.embedGL (diagN (D.InitIndex 0) S)).1
+    let B : D.Φ → GL (D.X 0) ℂ_[D.N] := fun τ ↦
+      .map (adeleExtension (weightEmbedding ιₚ τ)) g⁻¹.1
+    have hm : (fun τ : D.Φ ↦ .map (adeleExtension (weightEmbedding ιₚ τ))
+        (g * (l.embedGL (diagN (D.InitIndex 0) S))⁻¹)⁻¹.1) = A * B := by
+      funext τ
+      simp [A, B]
+    unfold weylGauge
+    rw [hm, map_mul, ← Matrix.mulVec_mulVec]
+    change ‖weylRep D.κ (D.lastEntry 0) A *ᵥ z‖ = _
+    simpa [A] using congrArg (fun M ↦ ‖M *ᵥ z‖) hdiag
   rw [weylGauge_smul, hd]
   change ‖ιₚ ((D.N : ℂ) ^ (D.f * D.a))‖ * ‖z‖ ≤ _
   rw [← norm_smul]
@@ -66,7 +87,7 @@ lemma Data.weylGauge_pow_le_diagN (S : Finset (FinPlace D.E))
       exact mul_le_mul_of_nonneg_right
         (pow_le_pow_of_le_one (norm_nonneg _) norm_p_lt_one.le (he i)) (norm_nonneg _)
     _ = ‖((diagonal fun k ↦ (D.N : ℂ_[D.N]) ^ e k) *ᵥ z) i‖ := by
-      simp [diagonal_mulVec, norm_mul]
+      simp [mulVec_diagonal, norm_mul]
     _ ≤ _ := norm_le_pi_norm _ i
 
 /-- Uniform clearing of every power of the actual unnormalized Fourier operator. -/
