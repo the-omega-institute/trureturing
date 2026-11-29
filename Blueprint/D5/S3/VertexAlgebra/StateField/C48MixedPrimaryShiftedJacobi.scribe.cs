@@ -8,7 +8,7 @@ internal sealed class C48MixedPrimaryShiftedJacobiDocument : IScribeDocumentDefi
         "The shifted Jacobi identity for the weight-five primary coupling at central charge 48",
         H("The shifted Jacobi identity for the weight-five primary coupling at central charge 48"),
         Blocks(
-            Paragraph(Text("Use ordinary modes, so a_n is the coefficient of z^(-n-1). Let P, Q and R denote the spaces of primaries of weights 3, 4 and 5. Let π₄ fix the embedded Q and kill negative Virasoro descendants. The local self-OPE gives B and D on the exterior square of P, the symmetric product C on P × P, and the descendant coefficients. Translation is L₋₁, and positive Virasoro modes annihilate the embedded P.")),
+            Paragraph(Text("Use ordinary modes, so a_n is the coefficient of z^(-n-1). Let P, Q and R denote the spaces of primaries of weights 3, 4 and 5. Let π₄ fix the embedded Q and kill negative Virasoro descendants. Assume the local self-OPE input at c = 48, which supplies B and D on the exterior square of P, the product C on P × P, and the descendant coefficients. Assume that the vacuum pairing s and the product C are symmetric. The grade labels describe the projected channels. Translation is L₋₁, and positive Virasoro modes annihilate the embedded P.")),
             Describe.Lean(
                 DescribeId.Create("c48-mixed-primary-shifted-jacobi"),
                 DeclarationHandle.Create("D5/S3/VertexAlgebra/StateField/C48MixedPrimaryShiftedJacobi.shifted_jacobi"),
@@ -22,12 +22,8 @@ internal sealed class C48MixedPrimaryShiftedJacobiDocument : IScribeDocumentDefi
                 DeclarationHandle.Create("D5/S3/VertexAlgebra/StateField/C48MixedPrimaryShiftedJacobi.shifted_jacobi_factorization"),
                 H("Factorization on the exterior square"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Extend the alternating lower-weight expression linearly to the full exterior square of P. The resulting map to Hom(P,Q) is D followed by the actual projected mode r ↦ (c ↦ π₄(r₃c)). Equality follows on decomposable wedges from the shifted Jacobi identity.")))),
-            Describe.Lean(
-                DescribeId.Create("c48-mixed-primary-shifted-kernel"),
-                DeclarationHandle.Create("D5/S3/VertexAlgebra/StateField/C48MixedPrimaryShiftedJacobi.ker_le_ker_shiftedJacobiTensor"),
-                H("Vanishing on the kernel of D"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Every element of the exterior square annihilated by D also annihilates the explicit lower-weight tensor. This applies to arbitrary linear combinations of wedges.")))),
+                Blocks(
+                    Paragraph(Text("Extend the alternating lower-weight expression linearly to the full exterior square of P. The resulting map to Hom(P,Q) is D followed by the actual projected mode r ↦ (c ↦ π₄(r₃c)). Equality follows on decomposable wedges from the shifted Jacobi identity.")),
+                    Paragraph(Text("A necessary condition for this factorization is that the explicit lower-weight tensor vanishes on the kernel of D. This applies to arbitrary linear combinations of wedges.")))),
             Paragraph(Text("Tuite and Van give the ordinary-mode conventions and commutator identities in On Exceptional Vertex Operator (Super) Algebras (arXiv:1401.5229, §2). The shifted coefficient and its primary projection were derived by GPT Pro via the broker and independently checked by Codex.")))));
 }

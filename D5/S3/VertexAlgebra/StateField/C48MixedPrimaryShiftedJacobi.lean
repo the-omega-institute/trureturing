@@ -286,16 +286,7 @@ theorem shifted_jacobi_factorization (hs : s.IsSymm) (hC : ∀ a b, H.C a b = H.
   rw [H.shifted_jacobi π₄ translate highest project_primary project_negative hs hC]
   abel
 
-include translate highest project_primary project_negative in
-/-- The explicit lower-weight tensor vanishes on the kernel of the
-weight-five primary product. -/
-theorem ker_le_ker_shiftedJacobiTensor (hs : s.IsSymm) (hC : ∀ a b, H.C a b = H.C b a) :
-    LinearMap.ker D ≤ LinearMap.ker (H.shiftedJacobiTensor π₄) := by
-  rw [H.shifted_jacobi_factorization π₄ translate highest project_primary project_negative hs hC]
-  exact LinearMap.ker_le_ker_comp _ _
-
 #print axioms shifted_jacobi_factorization
-#print axioms ker_le_ker_shiftedJacobiTensor
 
 end
 
