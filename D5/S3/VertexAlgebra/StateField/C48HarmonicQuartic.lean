@@ -417,7 +417,9 @@ open LatticeActualVertexAlgebra (StateFieldVertexAlgebra)
 open GradeThreeTraceReduction (Grading)
 open C48LowerPairTrace (LowerGrades)
 open C48PrimaryGradeThree (VirasoroRelations primary)
-open C48MixedPrimaryOPE (LocalOPE wedge)
+open C48MixedPrimaryOPE (LocalOPE ModePairings WardContractions wedge wedge_ext W W_wedge_apply
+  W_injective exteriorAdjoint mixedOperator weightFiveGram mode_factorizations
+  operator_factorizations commutator_wedge)
 open C48CasimirTrace (casimir evenGramResidual evenGramResidual_symmetric
   evenGramResidual_pair_trace)
 open BorcherdsPermutations (modesOfStateField)
@@ -432,6 +434,106 @@ variable {B : (⋀[ℂ]^2 P) →ₗ[ℂ] P} {D : (⋀[ℂ]^2 P) →ₗ[ℂ] R}
 
 local notation "μ" => modesOfStateField F.stateField
 local notation "h48" => (24192275 / 687800336 : ℂ)
+local notation "τ" => (104725 / 8 : ℂ)
+
+private theorem primaryAction_contractions [FiniteDimensional ℂ P]
+    (ope : LocalOPE (Q := Q) F s B D) (b : Module.Basis ι ℂ P)
+    (hn : s.Nondegenerate) (symm : s.IsSymm)
+    (coord : ∀ x i, b.repr x i = s x (b i)) {t : BilinForm ℂ R}
+    (hp : ModePairings ope t) (ward : WardContractions B D hn t) :
+    let A i := LinearMap.toMatrix b b (ope.primaryAction (b i))
+    (∑ i, A i * A i) = (-2 * τ) • (1 : Mat) ∧
+      ∀ d, (∑ i, A i * A d * A i) = (48175 / 4 - τ : ℂ) • A d := by
+  let A := ope.primaryAction
+  let Φ := -W s
+  have factor (a : P) : A a = Φ (exteriorAdjoint hn s B a) :=
+    LinearMap.congr_fun (mode_factorizations ope hn t hp).1 a
+  have swapAction (a x : P) : A a x = -A x a := by
+    simp only [A, ope.primaryAction_apply, LocalOPE.wedge_swap a x, map_neg, neg_neg]
+  have skew (a x y : P) : s (A a x) y = -s (A a y) x := by
+    change s (ope.primaryAction a x) y = -s (ope.primaryAction a y) x
+    rw [hp.bracket, hp.bracket, LocalOPE.wedge_swap y x, map_neg, map_neg]
+  have resolve (x : P) : (∑ i, s x (b i) • b i) = x := by
+    simpa only [← coord] using b.sum_repr x
+  have resolve_action (a x : P) : (∑ i, s x (b i) • A a (b i)) = A a x := by
+    simp only [← map_smul, ← map_sum, resolve]
+  have phi_wedge (a v x : P) : Φ (wedge a v) x = s a x • v - s v x • a := by
+    simp only [Φ, LinearMap.neg_apply, W_wedge_apply, neg_sub]
+  -- The wedge adjoint has a half-weighted expansion over ordered pairs.
+  have expand (a : P) :
+      exteriorAdjoint hn s B a = (1 / 2 : ℂ) • ∑ i, wedge (b i) (A a (b i)) := by
+    have injective : Function.Injective Φ := fun _ _ h => W_injective s hn (neg_injective h)
+    apply injective
+    rw [← factor, map_smul, map_sum]
+    apply LinearMap.ext
+    intro x
+    simp only [LinearMap.smul_apply, LinearMap.sum_apply, phi_wedge, Finset.sum_sub_distrib,
+      symm.eq (b _) x, resolve_action, skew a (b _) x, neg_smul, Finset.sum_neg_distrib, resolve]
+    module
+  have bracket_adjoint (x : P) : B (exteriorAdjoint hn s B x) = τ • x :=
+    LinearMap.congr_fun ward.bracket x
+  have paired (x y : P) : (∑ i, s (A (b i) x) (A (b i) y)) = (2 * τ) * s x y := by
+    have contract : (∑ i, A (b i) (A x (b i))) = (2 : ℂ) • B (exteriorAdjoint hn s B x) := by
+      rw [expand, map_smul, smul_smul, show (2 : ℂ) * (1 / 2) = 1 by norm_num, one_smul,
+        map_sum]
+      exact Finset.sum_congr rfl fun i _ => ope.primaryAction_apply (b i) (A x (b i))
+    calc
+      _ = ∑ i, s (A (b i) (A x (b i))) y := by
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [skew (b i) (A x (b i)) y, swapAction x (b i), map_neg, neg_neg, symm.eq (A (b i) y)]
+      _ = s (∑ i, A (b i) (A x (b i))) y := (BilinForm.sum_left _ _ _ _).symm
+      _ = _ := by rw [contract, bracket_adjoint, smul_smul, s.map_smul₂, smul_eq_mul]
+  have square : (∑ i, A (b i) * A (b i)) = (-2 * τ) • (LinearMap.id : Module.End ℂ P) := by
+    apply LinearMap.ext
+    intro x
+    apply (s.toDual hn).injective
+    ext y
+    change s ((∑ i, A (b i) * A (b i)) x) y = s ((-2 * τ) • x) y
+    simp only [LinearMap.sum_apply, Module.End.mul_apply, BilinForm.sum_left, skew (b _) _ y,
+      Finset.sum_neg_distrib, paired, s.map_smul₂, smul_eq_mul, neg_mul, symm.eq y x]
+  -- The sandwich operator agrees with the commutator on decomposable wedges.
+  let sandwichMap (i : ι) :=
+    ((LinearMap.mul ℂ (Module.End ℂ P)).flip (A (b i))).comp
+      ((LinearMap.mul ℂ (Module.End ℂ P) (A (b i))).comp Φ)
+  have read (a v x : P) : (∑ i, s v (A (b i) x) • A (b i) a) = A a (A v x) := by
+    calc
+      _ = -(∑ i, s (A x v) (b i) • A a (b i)) := by
+        rw [← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        have h : s v (A (b i) x) = s (A x v) (b i) := by
+          change s v (ope.primaryAction (b i) x) = s (ope.primaryAction x v) (b i)
+          rw [symm.eq v, hp.bracket, ope.primaryAction_apply, symm.eq (b i)]
+        rw [h, swapAction (b i) a, smul_neg]
+      _ = _ := by rw [resolve_action, swapAction x v, map_neg, neg_neg]
+  have transport : -(∑ i, sandwichMap i) = Φ.comp (mixedOperator hn t B D) := by
+    rw [show Φ.comp (mixedOperator hn t B D) = C48MixedPrimaryOPE.commutator A from
+      (operator_factorizations ope hn t symm hp).1.symm]
+    apply wedge_ext
+    intro a v
+    rw [commutator_wedge]
+    apply LinearMap.ext
+    intro x
+    simp only [LinearMap.neg_apply, LinearMap.sum_apply, sandwichMap, LinearMap.comp_apply,
+      LinearMap.flip_apply, LinearMap.mul_apply', Module.End.mul_apply, phi_wedge, map_sub,
+      map_smul, Finset.sum_sub_distrib, read, LinearMap.sub_apply, neg_sub]
+  have eigen (a : P) :
+      mixedOperator hn t B D (exteriorAdjoint hn s B a) =
+        (8375 / 8 : ℂ) • exteriorAdjoint hn s B a := by
+    have hD : D (exteriorAdjoint hn s B a) = 0 := LinearMap.congr_fun ward.mixed a
+    simp only [mixedOperator, C48MixedPrimaryOPE.bracketGram, weightFiveGram, LinearMap.add_apply,
+      LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.id_apply, bracket_adjoint, hD,
+      map_zero, add_zero, map_smul, smul_smul, ← add_smul]
+    norm_num
+  have sandwich (a : P) : (∑ i, A (b i) * A a * A (b i)) = (48175 / 4 - τ : ℂ) • A a := by
+    have h := LinearMap.congr_fun transport (exteriorAdjoint hn s B a)
+    simp only [LinearMap.neg_apply, LinearMap.sum_apply, sandwichMap, LinearMap.comp_apply,
+      LinearMap.flip_apply, LinearMap.mul_apply', ← factor, eigen, map_smul] at h
+    rw [show (48175 / 4 - τ : ℂ) = -(8375 / 8) by norm_num, neg_smul, ← h, neg_neg]
+  refine ⟨?_, fun d => ?_⟩
+  · simpa only [map_sum, LinearMap.toMatrix_mul, map_smul, LinearMap.toMatrix_id] using
+      congrArg (LinearMap.toMatrix b b) square
+  · simpa only [map_sum, LinearMap.toMatrix_mul, map_smul] using
+      congrArg (LinearMap.toMatrix b b) (sandwich (b d))
 
 /-- The actual even Gram in ordered tensor coordinates, with the primary form
 on the weight-four channel induced by the ambient bilinear form. -/
@@ -446,10 +548,11 @@ def harmonicQuartic (form : BilinForm ℂ V) (ope : LocalOPE (Q := Q) F s B D)
   evenGramResidual form ope (b i) (b j) (b k) (b l) - h48 * radial i j k l
 
 set_option maxHeartbeats 1800000 in
+-- The matrix partial-trace calculation and the OPE identities share this proof.
 /-- The ordered cubic contraction of the harmonic residual is a nonzero
-multiple of the metric. The two bracket Ward identities and the even Gram
-projector equation are imposed in bilinear-orthonormal coordinates. -/
-theorem harmonicQuartic_covariance
+multiple of the metric. The bracket contractions follow from the mixed primary
+mode pairings and Ward identities. The even Gram projector equation is an input. -/
+theorem harmonicQuartic_covariance [FiniteDimensional ℂ P]
     (ope : LocalOPE (Q := Q) F s B D)
     (b : Module.Basis ι ℂ P) (hn : s.Nondegenerate) (symm : s.IsSymm)
     (orth : ∀ i j, s (b i) (b j) = (1 : Mat) i j) (dim : Fintype.card ι = 42987519)
@@ -468,13 +571,7 @@ theorem harmonicQuartic_covariance
     (tracePair : ∀ x y : P,
       LinearMap.trace ℂ P ((ope.primaryAction x).comp (ope.primaryAction y)) =
         (-104725 / 4 : ℂ) * s y x)
-    (ward : ∑ c, LinearMap.toMatrix b b (ope.primaryAction (b c)) *
-        LinearMap.toMatrix b b (ope.primaryAction (b c)) = (-104725 / 4 : ℂ) • (1 : Mat))
-    (sandwich : ∀ d,
-      ∑ c, LinearMap.toMatrix b b (ope.primaryAction (b c)) *
-        LinearMap.toMatrix b b (ope.primaryAction (b d)) *
-        LinearMap.toMatrix b b (ope.primaryAction (b c)) =
-      (48175 / 4 - 104725 / 8 : ℂ) • LinearMap.toMatrix b b (ope.primaryAction (b d)))
+    {t : BilinForm ℂ R} (modePairings : ModePairings ope t) (ward : WardContractions B D hn t)
     (projector : evenGramMatrix form ope b * evenGramMatrix form ope b =
       (1593 : ℂ) • evenGramMatrix form ope b) (i j : ι) :
     (∑ a, ∑ c, ∑ d, harmonicQuartic form ope b i a c d *
@@ -582,9 +679,7 @@ theorem harmonicQuartic_covariance
     ring
   have scalar : 2 * (104725 / 8 : ℂ) + 2 * h48 + n * u = 0 := by
     norm_num [u, dim]
-  have sqWard : (∑ c, A c * A c) = (-2 * (104725 / 8 : ℂ)) • (1 : Mat) := by
-    rw [show (-2 * (104725 / 8) : ℂ) = -104725 / 4 by norm_num]
-    exact ward
+  obtain ⟨sqWard, sandwich⟩ := primaryAction_contractions ope b hn symm coord modePairings ward
   have h := ptr_quartic_sq A φ (evenGramMatrix form ope b) (104725 / 8) (48175 / 4)
     1593 h48 u skew sqWard trWard sandwich first pair across traceFree
     gram scalar projector
