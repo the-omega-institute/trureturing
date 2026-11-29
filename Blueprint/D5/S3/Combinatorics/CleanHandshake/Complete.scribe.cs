@@ -20,7 +20,10 @@ internal sealed class CleanHandshakeCompleteDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem),
             Node("complete-glove-number", "Exact glove number", "complete_glove_number",
                 "For every positive n, the least cost for the complete graph on n players is n minus one. The matching construction gives each player except the last one glove, schedules every pair of those players first, and then schedules their single-glove handshakes with the last player. Each edge is scheduled exactly once. The one-player schedule has no moves and uses zero gloves.",
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("byrne-sherwood-wilmarth-clean-handshake-conjecture-2"),
+                    ResolutionKind.Proved))),
         []));
 
     private static DocumentBlock Node(string id, string title, string name, string prose,

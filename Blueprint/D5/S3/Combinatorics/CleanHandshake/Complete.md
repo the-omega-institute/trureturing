@@ -38,6 +38,10 @@ Lean statement: `D5/S3/Combinatorics/CleanHandshake/Complete.complete_glove_numb
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/CleanHandshake/Complete.complete_glove_number` (`✓ std3`). ∎
 
+*Resolves.* `Problems/byrne-sherwood-wilmarth-clean-handshake-conjecture-2` (proved) by `D5/S3/Combinatorics/CleanHandshake/Complete.complete_glove_number`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"byrne-sherwood-wilmarth-clean-handshake-conjecture-2","declaration_gid":"D5/S3/Combinatorics/CleanHandshake/Complete.complete_glove_number","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* John Byrne, Colby Sherwood, Brian Wilmarth (2026). *Clean handshake sequences*. DOI: [10.48550/arXiv.2610.17602](https://doi.org/10.48550/arXiv.2610.17602). URL: <https://arxiv.org/abs/2610.17602v2>.
