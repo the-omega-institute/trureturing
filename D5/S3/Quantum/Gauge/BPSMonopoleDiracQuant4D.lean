@@ -6,7 +6,6 @@
    utility: none
    digest: Dyon energy, the exact radial monopole mass and modular invariance of the charge lattice. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.LHopital
 import Mathlib.Analysis.Complex.UpperHalfPlane.MoebiusAction
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
@@ -18,8 +17,6 @@ import Mathlib.Tactic
 components. The exact mass uses the dimensionless spherical profiles and their
 boundary energy. Electric and magnetic charge transport preserves the
 antisymmetric pairing and compensates for the change of complex coupling. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

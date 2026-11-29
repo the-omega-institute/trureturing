@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Basic.Real.Basic
@@ -24,8 +23,6 @@ Finite real channel tables, their uniform-input margins, and calibrated
 likelihood averages.  Real division retains zero output columns and zero
 overlaps.  The elementary ratio estimates also apply at zero denominators.
 -/
-
-compile_only_with_mathlib
 
 @[expose] public section
 

@@ -6,12 +6,9 @@
    utility: none
    digest: Finite three-tree stackings embed into a prefix-closed part of replicated histories. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.ThreeTrees.PureThreeTreeChild
 import D5.S3.Combinatorics.Graph.Chordal.PureThreeTreeRetract
 import D5.S3.Combinatorics.Graph.Chordal.ThreeTrees.StackedThreeTreeGraph
-
-compile_only_with_mathlib
 
 /-! Every finite three-tree stacking history has a prefix-closed induced
 embedding into the replicated pure three-tree histories. -/

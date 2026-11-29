@@ -12,9 +12,6 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.InformationTheory.Hamming
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-!
 For an integral Gram matrix `G` and frame rows `U` in the catalogue basis,

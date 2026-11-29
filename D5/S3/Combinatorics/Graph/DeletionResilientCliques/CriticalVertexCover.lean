@@ -10,9 +10,6 @@ import Mathlib.Combinatorics.Hall.Basic
 import Mathlib.Combinatorics.SimpleGraph.VertexCover
 import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-! # Small support witnesses for finite vertex-cover number -/
 

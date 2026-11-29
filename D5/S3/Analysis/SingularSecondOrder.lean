@@ -6,7 +6,6 @@
    utility: none
    digest: Uniqueness for the second-order equation `t f''(t) = f(t)` with zero right-hand limits of the solution and its first derivative. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -17,8 +16,6 @@ Omega original.
 Uniqueness for the second-order equation `t f''(t) = f(t)` with zero
 right-hand limits of the solution and its first derivative.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -8,7 +8,6 @@
 
 module
 
-public import OmegaBuild.Commands
 public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.Analysis.Matrix.Order
@@ -26,8 +25,6 @@ Omega original.
 
 Energy-block compression and strict Klein inequality for finite complex matrices.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

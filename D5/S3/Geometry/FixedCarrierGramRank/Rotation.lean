@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
@@ -26,8 +25,6 @@ Omega original.
 
 Rational rotation powers and the order-six rotation in quadratic algebras.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

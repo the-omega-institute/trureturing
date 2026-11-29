@@ -6,7 +6,6 @@
    utility: none
    digest: Quantitative cosine scale-jet separation and finite Hankel alias removal. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Tactic.FieldSimp
@@ -28,8 +27,6 @@ location. Repeated nodes and arbitrary multiplicities are allowed.
 The real-axis alternative is essential. No infinite zero sum, smooth-test
 realization, or positivity of the complete Weil form is asserted.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

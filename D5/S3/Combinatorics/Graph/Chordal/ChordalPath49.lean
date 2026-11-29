@@ -6,13 +6,10 @@
    utility: none
    digest: The cyclic order-49 witness with period three. -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.List.Basic
 import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 /-!
 Omega original.

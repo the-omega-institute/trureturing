@@ -24,11 +24,8 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-! # The leading constant of OEIS A023433 -/
-
-compile_only_with_mathlib
 
 open Filter Finset Set PowerSeries
 open scoped NNReal ENNReal Topology

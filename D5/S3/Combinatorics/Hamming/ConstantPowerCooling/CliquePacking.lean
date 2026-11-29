@@ -9,9 +9,6 @@
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.Maps
 import Mathlib.Combinatorics.SimpleGraph.Clique
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 /-! # Degrees and incidences of edge-disjoint cliques -/
 

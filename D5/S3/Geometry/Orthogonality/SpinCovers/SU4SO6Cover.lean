@@ -6,7 +6,6 @@
    utility: none
    digest: The second compound of a determinant-one unitary matrix on four complex coordinates restricts to a real orthogonal action on the Hodge real form. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -20,8 +19,6 @@ import Mathlib.Tactic.Ring
 
 The second compound of a determinant-one unitary matrix on four complex
 coordinates restricts to a real orthogonal action on the Hodge real form. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

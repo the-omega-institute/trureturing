@@ -13,7 +13,6 @@ import Mathlib.CategoryTheory.Yoneda
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.RingTheory.TensorProduct.Pi
 import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphRingPoints
-import OmegaBuild.Commands
 
 /-!
 # Base change and representation of the paired digraph automorphism functor
@@ -23,8 +22,6 @@ The natural group-valued classification identifies the automorphisms with
 the convolution points of the product of a roots-of-unity scheme and a
 finite constant group scheme.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -28,13 +28,10 @@ repository's pinned Lean dependency closure.
 module
 
 public import D5.S3.Combinatorics.Graph.DecayRamsey.Supplier.RecursiveColoring
-public import OmegaBuild.Commands
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Stirling
 import Mathlib.Combinatorics.Pigeonhole
-
-compile_only_with_mathlib
 
 /-! # Saturated matrices and stage Ramsey lower bounds -/
 

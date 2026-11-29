@@ -6,7 +6,6 @@
    utility: none
    digest: A shift followed by a reversed block attains the cubic displacement maximum. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.Ring.Int
 import Mathlib.Data.Finset.Max
@@ -15,8 +14,6 @@ import Mathlib.Data.Nat.Find
 import Mathlib.Tactic.Ring
 
 /-! # The signed cubic displacement maximum of a permutation -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

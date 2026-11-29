@@ -9,7 +9,6 @@
 import D5.S3.FiniteGroups.CayleyDigraph.Subdivision
 import D5.S3.QuadraticForms.EvolutionAlgebras.WeightedPairedDigraphEvolutionAlgebra
 import Mathlib.GroupTheory.Subgroup.Center
-import OmegaBuild.Commands
 
 /-!
 # Finite group realization by central character weights
@@ -19,8 +18,6 @@ field's scalar roots of unity for the given arity. The quotient acts on the
 subdivided Cayley digraph, and the central character supplies the edge
 weights and the phases of the lifted action.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

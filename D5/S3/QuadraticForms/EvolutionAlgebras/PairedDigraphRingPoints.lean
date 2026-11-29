@@ -8,7 +8,6 @@
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.DiagonalRingMonomial
 import D5.S3.QuadraticForms.EvolutionAlgebras.PairedDigraphEvolutionAlgebra
-import OmegaBuild.Commands
 
 /-!
 # Automorphisms of the graph product over a commutative ring
@@ -16,8 +15,6 @@ import OmegaBuild.Commands
 The matrices act on column vectors. A permutation in the monomial
 decomposition specifies the input column as a function of the output row.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

@@ -6,7 +6,6 @@
    utility: none
    digest: Finite-vector strong approximation of an operator in the bicommutant of a unital star subalgebra. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
@@ -16,8 +15,6 @@ Omega original.
 Finite-vector strong approximation of an operator in the bicommutant of a unital
 star subalgebra. The proof uses the projection onto the closed orbit of a tuple.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

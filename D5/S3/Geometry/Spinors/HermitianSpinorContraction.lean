@@ -6,7 +6,6 @@
    utility: none
    digest: Hermitian contractions of finite tensors, their permutation action, and rank-one expansion. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Fintype.Pi
@@ -18,8 +17,6 @@ Omega original.
 
 Hermitian contractions of finite tensors, their permutation action, and rank-one expansion.
 -/
-
-compile_only_with_mathlib
 
 open scoped BigOperators ComplexConjugate
 

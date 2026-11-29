@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 public import Mathlib.Combinatorics.SimpleGraph.Sum
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
@@ -25,8 +24,6 @@ over ℤ[X], including when zero is a multiple root.
 This is the polynomial step of the cotree substitution for Manna, Mandal and
 Tura, Open Problem 14.7 (issue #35187).
 -/
-
-compile_only_with_mathlib
 
 namespace SimpleGraph
 

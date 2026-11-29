@@ -6,7 +6,6 @@
    utility: none
    digest: Petrov invariants, spinor contraction, and dominant gravitational superenergy. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Lorentz.WeylNullScreen
 import D5.S3.Geometry.Lorentz.SL2CLorentzCover4D
 import D5.S3.Geometry.Lorentz.KerrSchildWeylDoubleCopy4D
@@ -19,8 +18,6 @@ import Mathlib.Tactic
 /-! Binary Weyl spinors and gravitational superenergy in the Pauli realization.
 The Lorentz trace reduces to the alternating spinor form, and positive rank-one factorizations
 hold for causal vectors in all four slots. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

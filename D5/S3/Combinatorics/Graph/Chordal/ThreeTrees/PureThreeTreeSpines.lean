@@ -6,11 +6,8 @@
    utility: none
    digest: Pure 3-tree histories: the root is K₃, every other birth is one vertex, with precisely three older neighbours. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.RollingCliqueHistories
 import D5.S3.Topology.GraphChains.GraphChainAveraging
-
-compile_only_with_mathlib
 
 /-! Pure 3-tree histories: the root is K₃, every other birth is one vertex,
 with precisely three older neighbours. All three forward faces and all copy

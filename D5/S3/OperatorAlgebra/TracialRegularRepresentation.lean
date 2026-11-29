@@ -6,7 +6,6 @@
    utility: none
    digest: The Hilbert space of a faithful algebraic trace with bounded left multiplication. -/
 
-import OmegaBuild.Commands
 import D5.S3.OperatorAlgebra.BicommutantStrongDensity
 import Mathlib.Analysis.InnerProductSpace.Completion
 import Mathlib.Analysis.InnerProductSpace.Adjoint
@@ -18,8 +17,6 @@ import Mathlib.Tactic.NoncommRing
 
 /-! Omega original.
 The Hilbert space of a faithful algebraic trace with bounded left multiplication. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

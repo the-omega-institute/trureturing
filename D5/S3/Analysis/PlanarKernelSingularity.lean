@@ -6,7 +6,6 @@
    utility: none
    digest: Polar annulus integrals and square-integrability obstructions for planar kernels with a directional inverse-square singularity. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
@@ -22,8 +21,6 @@ Omega original.
 Polar annulus integrals and square-integrability obstructions for planar kernels with a
 directional inverse-square singularity. The complex numbers carry the Euclidean plane metric.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

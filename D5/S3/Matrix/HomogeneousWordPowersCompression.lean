@@ -14,8 +14,6 @@ import Mathlib.LinearAlgebra.Basis.Fin
 
 Word estimates in coordinates adapted to a size-three plane-to-line compression. -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 
 open scoped Pointwise

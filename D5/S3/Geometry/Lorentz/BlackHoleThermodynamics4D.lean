@@ -6,7 +6,6 @@
    utility: none
    digest: Kerr-Newman horizon mechanics, exact mass derivatives, rotational extraction and Schwarzschild heat capacity. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -18,8 +17,6 @@ import Mathlib.Tactic.Ring
 
 /-! Kerr-Newman thermodynamics in geometric units, with explicit constants in the
 Schwarzschild temperature and entropy formulas. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
