@@ -311,6 +311,7 @@ private theorem eigenvalue_square_le_of_decomposition (H R : Matrix ι ι ℂ)
         _ = _ := by
           rw [hsquare, quadratic_add, quadratic_add, quadratic_smul,
             hcomm, mul_zero, zero_add, quadratic_diagonal, quadratic_smul]
+          norm_num
     simpa only [Complex.ofReal_re, Complex.add_re, Complex.re_ofReal_mul]
       using congrArg Complex.re h
   have hquad : (quadratic v (complexCast B)).re ≤
@@ -371,7 +372,7 @@ private theorem hermitianCauchy_square (x : ι → ℝ) (hx : Function.Injective
   have hc := cauchy_commutator (fun i => (x i : ℂ))
     (Complex.ofReal_injective.comp hx)
   have hentry (i j : ι) :
-      cauchy (fun k => (x k : ℂ)) i j = (cauchy x i j : ℂ) := by
+      cauchy (fun k => (x k : ℂ)) i j = ((cauchy x i j : ℝ) : ℂ) := by
     simp only [cauchy, Complex.ofReal_inv, Complex.ofReal_sub]
   have hrows : rowSum (fun k => (x k : ℂ)) =
       (fun i => ((rowSum x i : ℝ) : ℂ)) := by
@@ -430,14 +431,14 @@ private theorem cauchy_opNorm_le (x : ι → ℝ) (hx : Function.Injective x)
   let H := hermitianCauchy x
   have hH : H.IsHermitian := hermitianCauchy_isHermitian x
   have he (j : ι) : ‖(hH.eigenvalues j : ℂ)‖ ≤ K := by
-    have hne : (fun i => (hH.eigenvectorBasis j) i) ≠ 0 := by
+    have hne : (hH.eigenvectorBasis j).ofLp ≠ 0 := by
       intro he
       apply hH.eigenvectorBasis.orthonormal.ne_zero j
       ext i
       exact congrFun he i
     have hh := cauchy_eigenvalue_square_le x hx (K ^ 2 / 3)
       (fun i => by linarith [hrow i])
-      (fun i => (hH.eigenvectorBasis j) i) (hH.eigenvalues j)
+      (hH.eigenvectorBasis j).ofLp (hH.eigenvalues j)
       (by simpa only [H, RCLike.real_smul_eq_coe_smul (K := ℂ)] using hH.mulVec_eigenvectorBasis j) hne
     rw [Complex.norm_real, Real.norm_eq_abs, abs_le]
     constructor <;> nlinarith
