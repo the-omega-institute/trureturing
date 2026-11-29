@@ -19,8 +19,6 @@ If the field contains a primitive root of the required order, the weighted paire
 product of the quotient subdivision realizes the finite constant group.
 -/
 
-compile_only_with_mathlib
-
 set_option autoImplicit false
 
 noncomputable section
