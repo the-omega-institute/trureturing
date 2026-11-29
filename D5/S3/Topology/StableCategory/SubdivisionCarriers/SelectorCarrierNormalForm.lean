@@ -1,6 +1,6 @@
-/- GID: D5/S3/Topology/StableCategory/SelectorCarrierNormalForm
+/- GID: D5/S3/Topology/StableCategory/SubdivisionCarriers/SelectorCarrierNormalForm
    generality: G
-   mirror-B: D5/B/S3/Topology/StableCategory/SelectorCarrierNormalForm
+   mirror-B: D5/B/S3/Topology/StableCategory/SubdivisionCarriers/SelectorCarrierNormalForm
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -17,7 +17,7 @@ import D5.S3.Topology.StableCategory.ThreePieceCategoricalCover
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
-namespace D5.S3.Topology.StableCategory.SelectorCarrierNormalForm
+namespace D5.S3.Topology.StableCategory.SubdivisionCarriers.SelectorCarrierNormalForm
 
 open BarycentricGraphDistance (Face Vertex)
 open BarycentricBaseRigidity (Contiguous faceImage sd retainedVertex)
@@ -450,4 +450,4 @@ theorem contraction_of_selector_normal_form {X Y : Type} [Finite X]
 
 end
 
-end D5.S3.Topology.StableCategory.SelectorCarrierNormalForm
+end D5.S3.Topology.StableCategory.SubdivisionCarriers.SelectorCarrierNormalForm

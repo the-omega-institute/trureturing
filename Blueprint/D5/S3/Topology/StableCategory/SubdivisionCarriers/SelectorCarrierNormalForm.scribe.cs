@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.StableCategory;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.StableCategory.SubdivisionCarriers;
 
 internal sealed class SelectorCarrierNormalFormDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Topology/StableCategory/SelectorCarrierNormalForm";
+    private const string Module = "D5/S3/Topology/StableCategory/SubdivisionCarriers/SelectorCarrierNormalForm";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Terminal contractions for accelerated selector carriers",
@@ -48,7 +48,7 @@ internal sealed class SelectorCarrierNormalFormDocument : IScribeDocumentDefinit
             H(title),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(
-                LibraryNoteRef.Create("D5/L/Topology/mosqueraloistanaka2026stablecategory")),
+                LibraryNoteRef.Create("D5/L/Topology/trureturing2026stablecategorysubdivisioncarriers")),
             Blocks(Paragraph(Text(explanation))),
             DescribeRole.Theorem);
 }
