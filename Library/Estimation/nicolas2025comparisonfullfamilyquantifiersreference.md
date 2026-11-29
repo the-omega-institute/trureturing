@@ -13,7 +13,7 @@ triage: anchor
 
 # Research notes
 
-The [source note](nicolas2025comparison.md) carries the bibliography and statement of scope. The [earlier version](https://github.com/the-omega-institute/trureturing/blob/a46069ef1b286052dfe8a7f474365272030b5ab7/Library/ArithSums/nicolas2025comparison.md#full-family-quantifiers-reference-powers-and-finite-source-maps) records these sections in their original setting.
+The [source note](../ArithSums/nicolas2025comparison.md) carries the bibliography and statement of scope. The [earlier version](https://github.com/the-omega-institute/trureturing/blob/a46069ef1b286052dfe8a7f474365272030b5ab7/Library/ArithSums/nicolas2025comparison.md#full-family-quantifiers-reference-powers-and-finite-source-maps) records these sections in their original setting.
 
 ## Full-family quantifiers, reference powers and finite source maps
 

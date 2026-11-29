@@ -13,7 +13,7 @@ triage: anchor
 
 # Research notes
 
-The [source note](srivastav2025sievevaughan.md) carries the bibliography and statement of scope. The [earlier version](https://github.com/the-omega-institute/trureturing/blob/a46069ef1b286052dfe8a7f474365272030b5ab7/Library/ArithSums/srivastav2025sievevaughan.md#the-actual-type-ii-coefficients-have-an-infinite-negative-part-cost) records these sections in their original setting.
+The [source note](../ArithSums/srivastav2025sievevaughan.md) carries the bibliography and statement of scope. The [earlier version](https://github.com/the-omega-institute/trureturing/blob/a46069ef1b286052dfe8a7f474365272030b5ab7/Library/ArithSums/srivastav2025sievevaughan.md#the-actual-type-ii-coefficients-have-an-infinite-negative-part-cost) records these sections in their original setting.
 
 ## The actual type-II coefficients have an infinite negative-part cost
 

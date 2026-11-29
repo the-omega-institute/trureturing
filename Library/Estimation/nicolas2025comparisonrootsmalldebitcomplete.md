@@ -13,7 +13,7 @@ triage: anchor
 
 # Research notes
 
-The [source note](nicolas2025comparison.md) carries the bibliography and statement of scope. The [earlier version](https://github.com/the-omega-institute/trureturing/blob/a46069ef1b286052dfe8a7f474365272030b5ab7/Library/ArithSums/nicolas2025comparison.md#a-root-small-debit-for-the-complete-actual-higher-layer-defect) records these sections in their original setting.
+The [source note](../ArithSums/nicolas2025comparison.md) carries the bibliography and statement of scope. The [earlier version](https://github.com/the-omega-institute/trureturing/blob/a46069ef1b286052dfe8a7f474365272030b5ab7/Library/ArithSums/nicolas2025comparison.md#a-root-small-debit-for-the-complete-actual-higher-layer-defect) records these sections in their original setting.
 
 ## A root-small debit for the complete actual higher-layer defect
 
@@ -605,7 +605,7 @@ ACC5 is only relative to this larger scale. It does not give
 $d_{A_x}(N_x)=o(1/T_{A_x})$.
 
 The original-price defect is the classical CA benefit, as recorded in
-[Erdős–Nicolas 1975](erdosnicolas1975repartition.md). ACC5 uses the
+[Erdős–Nicolas 1975](../ArithSums/erdosnicolas1975repartition.md). ACC5 uses the
 unrestricted pressure slope; it assumes none of Proposition 5's
 additional localization hypotheses.
 

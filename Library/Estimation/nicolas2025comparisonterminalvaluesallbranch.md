@@ -13,7 +13,7 @@ triage: anchor
 
 # Research notes
 
-The [source note](nicolas2025comparison.md) carries the bibliography and statement of scope. The [earlier version](https://github.com/the-omega-institute/trureturing/blob/a46069ef1b286052dfe8a7f474365272030b5ab7/Library/ArithSums/nicolas2025comparison.md#project-application-terminal-values-and-all-branch-actual-source-error-budgets) records these sections in their original setting.
+The [source note](../ArithSums/nicolas2025comparison.md) carries the bibliography and statement of scope. The [earlier version](https://github.com/the-omega-institute/trureturing/blob/a46069ef1b286052dfe8a7f474365272030b5ab7/Library/ArithSums/nicolas2025comparison.md#project-application-terminal-values-and-all-branch-actual-source-error-budgets) records these sections in their original setting.
 
 ## Project application: terminal values and all-branch actual-source error budgets
 
@@ -1045,7 +1045,7 @@ E_N\subseteq\{(p,1)\}.
 They also supply the global clock/value ordering of the **least**
 sources, their finite constant-integer blocks, and the last-label bounds
 used below. These all-branch and E1–E8 inputs are reused as recorded in
-the [completed forced-window proof, §§2, 8–9](trureturing2026extrawindowpairing.md).
+the [completed forced-window proof, §§2, 8–9](../ArithSums/trureturing2026extrawindowpairing.md).
 Global least-source ordering does not assert global ordering of arbitrary
 ties. The finite positive-prefix optimizer at an arbitrary positive price
 is the existing
@@ -1672,7 +1672,7 @@ is the desired conclusion of the signed argument.
 
 Under RH failure, the CNS positive-oscillation and Robin upper-envelope
 suppliers, the uniform Guth--Maynard Corollary 1.3 input, and the
-[FW0--FW22/N1--N5 suppliers](trureturing2026extrawindowpairing.md), this
+[FW0--FW22/N1--N5 suppliers](../ArithSums/trureturing2026extrawindowpairing.md), this
 appendix proves cofinal additive edges, exact constant cores, and their
 finite forward consumer. It follows that full forced-window section and
 uses the same original integer family, the factor \(5040\), and the same
@@ -2123,7 +2123,7 @@ gives the necessary upper comparison
  \le -C_B(Y)\le0.
 \tag{CW5}
 \]
-The [full-Q supplier QH1--QH13/QQE/QQD](nicolas2025comparison.md#precise-full-signed-q-statement-and-quantified-error)
+The [full-Q supplier QH1--QH13/QQE/QQD](../ArithSums/nicolas2025comparison.md#precise-full-signed-q-statement-and-quantified-error)
 gives, for every sufficiently large real center,
 \(S_Q(A,A^{4/5})=(c_Q+o(1))A^{11/10}\), where
 \[
@@ -2172,9 +2172,9 @@ The mathematical dependencies and remaining obligations are:
 |---|---|
 | CNS positive oscillation and Robin envelope | RH failure supplies fixed \(1-\Theta<b<1/2\), \(d>0\), unbounded actual witnesses; the unconditional envelope gives the upper clock ceiling |
 | Guth--Maynard Corollary 1.3 | one unknown all-real start, fixed \(\beta=7/12\), admitted lengths through \(y^{99/100}\); used for actual successor primes and the nontrivial forward integer |
-| [FW0--FW22/N1--N5](trureturing2026extrawindowpairing.md) | full-domain attainment and label uniqueness for all ties, finite-window all-choice ordering, and global ordering of canonical least sources |
+| [FW0--FW22/N1--N5](../ArithSums/trureturing2026extrawindowpairing.md) | full-domain attainment and label uniqueness for all ties, finite-window all-choice ordering, and global ordering of canonical least sources |
 | membership, cofinality, rigidity, and CW3--CW5 | proved above on that same source family; strict inventories, full \(\Lambda\), occupied loss, and actual terminal cost are retained |
-| [QH1--QH13/QQE/QQD](nicolas2025comparison.md#precise-full-signed-q-statement-and-quantified-error) | full signed \(Q\)-drift for every sufficiently large real center, with all seven errors and endpoint/higher-layer terms |
+| [QH1--QH13/QQE/QQD](../ArithSums/nicolas2025comparison.md#precise-full-signed-q-statement-and-quantified-error) | full signed \(Q\)-drift for every sufficiently large real center, with all seven errors and endpoint/higher-layer terms |
 | [finite_signed_response_identity](../../D5/S3/Arith/Robin/ActualVonMangoldtBandCompensation.lean) | distinct finite centered-dilation identity; its kernel, theta premise, and finite boundary require a bridge to this forward consumer |
 | [OpenAI/math](../Analytic/openai2026quasirh.md), [Mantovanelli/rough-shift](../Analytic/mantovanelli2026primeworkload.md), and [short-uniformity](../Analytic/shortuniformity2026robininterfaces.md) interfaces | their distinct zero-free, shift, weight, model, or testing hypotheses have not been instantiated for these selected full-\(\Lambda\) weights |
 | full RH/Robin/5040 statement | \(I_\psi(\log n)+R(\log n)+d_{\log n}(n)>0\) for every actual integer \(n>5040\); strict Robin follows from the frozen RH theorem |

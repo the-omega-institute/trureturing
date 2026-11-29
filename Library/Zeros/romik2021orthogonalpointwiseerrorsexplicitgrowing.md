@@ -13,7 +13,7 @@ triage: anchor
 
 # Research notes
 
-The [source note](romik2021orthogonal.md) carries the bibliography and statement of scope. The [earlier version](https://github.com/the-omega-institute/trureturing/blob/a46069ef1b286052dfe8a7f474365272030b5ab7/Library/Analytic/romik2021orthogonal.md#pointwise-errors-and-an-explicit-growing-soft-edge-window) records these sections in their original setting.
+The [source note](../Analytic/romik2021orthogonal.md) carries the bibliography and statement of scope. The [earlier version](https://github.com/the-omega-institute/trureturing/blob/a46069ef1b286052dfe8a7f474365272030b5ab7/Library/Analytic/romik2021orthogonal.md#pointwise-errors-and-an-explicit-growing-soft-edge-window) records these sections in their original setting.
 
 ## Pointwise errors and an explicit growing soft-edge window
 
