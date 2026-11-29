@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import D5.S3.VertexAlgebra.StateField.C48Character
 
+/-! Expansion readouts for the character formula and its analytic consequence. -/
+
 set_option autoImplicit false
 
 namespace Reg.D5.S3.VertexAlgebra.StateField.C48Character
@@ -121,7 +123,8 @@ private theorem constant_not_solution : mlde 0 1 ≠ 0 := by
   have hz := congrFun h z
   simp only [mlde, dOne, dZero, Pi.zero_apply, Pi.one_apply, mul_zero,
     zero_sub, sub_zero, zero_add, mul_one, neg_eq_zero] at hz
-  exact pow_eq_zero ((mul_eq_zero.mp hz).resolve_left (by norm_num))
+  by_contra hne
+  exact pow_ne_zero 2 hne ((mul_eq_zero.mp hz).resolve_left (by norm_num))
 
 private theorem rejected_analytic_law : ¬ analyticArena.Law rejected := by
   intro h
@@ -169,7 +172,9 @@ def analyticAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "domain", "fn", "fn"]
       stateBinder := 0
-      functionOperand := true }] }
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

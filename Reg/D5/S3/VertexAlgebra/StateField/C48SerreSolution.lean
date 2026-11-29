@@ -2,6 +2,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import D5.S3.VertexAlgebra.StateField.C48SerreSolution
 
+/-! Equality readouts for the analytic numerator and quotient equations. -/
+
 set_option autoImplicit false
 
 namespace Reg.D5.S3.VertexAlgebra.StateField.C48SerreSolution
@@ -32,7 +34,7 @@ private def solutionFamily (k : ℂ) (F : ℍ → ℂ) (h : mlde k F = 0) :
   actual := actual
   bridge := Iff.rfl
   variation := ⟨h, rejected, id⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ _ _ id
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity _ actual rejected id
   dependence := by
     intro role
     refine ⟨(), 0, 1, ?_⟩
@@ -44,7 +46,8 @@ def numeratorFamily : Registration (arena 24 (numerator : ℍ → ℂ)) (type_of
 
 def numeratorAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     numerator_solves_mlde (Realization signature) Unit Unit where
-  unitName := `D5.S3.VertexAlgebra.StateField.C48SerreSolution.numerator_solves_mlde.__information_unit
+  unitName :=
+    `D5.S3.VertexAlgebra.StateField.C48SerreSolution.numerator_solves_mlde.__information_unit
   realizationName := `Reg.D5.S3.VertexAlgebra.StateField.C48SerreSolution.numeratorFamily
   realizationSource := none
   generated := false
@@ -64,7 +67,12 @@ def numeratorAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     owner := `D5.S3.VertexAlgebra.StateField.C48SerreSolution
     definition := none
     coordinates := #[]
-    readouts := #[{ path := #["fn", "fn"], stateBinder := 0, functionOperand := true }] }
+    readouts := #[{
+      path := #["fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -94,7 +102,12 @@ def characterAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     owner := `D5.S3.VertexAlgebra.StateField.C48SerreSolution
     definition := none
     coordinates := #[]
-    readouts := #[{ path := #["fn", "fn"], stateBinder := 0, functionOperand := true }] }
+    readouts := #[{
+      path := #["fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
