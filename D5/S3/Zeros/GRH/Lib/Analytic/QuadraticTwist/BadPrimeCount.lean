@@ -52,7 +52,7 @@ private theorem card_le_of_sq_norm_sum_le_on_sphere {ι : Type*} (indices : Fins
     have hinside : witness i ∈ ball center radius :=
       mem_ball.mpr (lt_of_le_of_lt (hwitness i hi) (sub_lt_self _ hgap))
     change (∮ z in C(center, radius), (z - witness i)⁻¹ • (error i z) ^ 2) = _
-    rw [((hanalytic i hi).pow 2).circleIntegral_sub_inv_smul hinside, hunit i hi, smul_eq_mul,
+    rw [((hanalytic i hi).fun_pow 2).circleIntegral_sub_inv_smul hinside, hunit i hi, smul_eq_mul,
       mul_one]
   have hnorm (z : ℂ) (hz : z ∈ sphere center radius) :
       ‖∑ i ∈ indices, kernel i z‖ ≤ budget / gap := by
@@ -65,7 +65,8 @@ private theorem card_le_of_sq_norm_sum_le_on_sphere {ι : Type*} (indices : Fins
         have hinverse : ‖(z - witness i)⁻¹‖ ≤ gap⁻¹ := by
           rw [norm_inv]
           simpa only [one_div] using one_div_le_one_div_of_le hgap (hdist i hi z hz)
-        rw [kernel, norm_smul, norm_pow, div_eq_inv_mul]
+        change ‖(z - witness i)⁻¹ • (error i z) ^ 2‖ ≤ _
+        rw [norm_smul, norm_pow, div_eq_inv_mul]
         exact mul_le_mul_of_nonneg_right hinverse (sq_nonneg _)
       _ ≤ _ := by
         rw [← Finset.sum_div]
@@ -74,8 +75,10 @@ private theorem card_le_of_sq_norm_sum_le_on_sphere {ι : Type*} (indices : Fins
       ((2 * π * I : ℂ)⁻¹ • ∮ z in C(center, radius), ∑ i ∈ indices, kernel i z) =
         (indices.card : ℂ) := by
     rw [circleIntegral.integral_fun_sum hcircle, Finset.sum_congr rfl hvalue]
-    rw [Finset.sum_const, nsmul_eq_mul, smul_eq_mul, mul_left_comm]
-    simp [Real.pi_ne_zero, Complex.I_ne_zero]
+    have hfactor : (2 * π * I : ℂ) ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (by norm_num) (ofReal_ne_zero.mpr Real.pi_ne_zero)) I_ne_zero
+    rw [Finset.sum_const, nsmul_eq_mul, smul_eq_mul, mul_left_comm, inv_mul_cancel₀ hfactor,
+      mul_one]
   simpa only [hflux, Complex.norm_natCast] using
     circleIntegral.norm_two_pi_i_inv_smul_integral_le_of_norm_le_const hradius.le hnorm
 
@@ -90,7 +93,7 @@ theorem card_bad_quadTwist_primes_le
     (hsphere : ∀ z ∈ sphere c R, 1 / 2 + a ≤ z.re) :
     ∃ C > (0 : ℝ), ∀ X : ℕ, 2 ≤ X →
       let D := thetaTwistPrimeBlock f X
-      let B := by
+      let B : Finset D := by
         classical
         exact D.attach.filter (fun d ↦ ∃ w ∈ W,
           (@quadTwist f ψ d.1 ⟨(Finset.mem_filter.mp d.2).2.1⟩).LFunction w = 0)
@@ -107,19 +110,19 @@ theorem card_bad_quadTwist_primes_le
   let witness (d : D) := if hd : d ∈ B then (hbad d hd).choose else c
   have hwitness (d : D) (hd : d ∈ B) :
       witness d ∈ W ∧ (blockCharacter ψ d).LFunction (witness d) = 0 := by
-    simpa only [witness, dif_pos hd] using (hbad d hd).choose_spec
+    simpa only [witness, dite_eq_left hd] using (hbad d hd).choose_spec
   have hanalytic (d : D) : Differentiable ℂ (E d) := by
     have hd := (Finset.mem_filter.mp d.2).2
-    letI : Fact d.1.Prime := ⟨hd.1⟩
+    let : Fact d.1.Prime := ⟨hd.1⟩
     have hne : blockCharacter ψ d ≠ 1 := quadTwist_ne_one ψ d.1 (by omega) hd.2.2
     have hmollifier : Differentiable ℂ (fun s ↦ mollifier (blockCharacter ψ d) s U) := by
       unfold mollifier
       apply Differentiable.fun_sum
       intro m hm
       have hm₀ : m ≠ 0 := (Finset.mem_Ioc.mp hm).1.ne'
-      exact differentiable_const.mul (differentiable_id.neg.const_cpow
+      exact (differentiable_const _).mul (differentiable_id.neg.const_cpow
         (.inl (by exact_mod_cast hm₀)))
-    exact ((differentiable_LFunction hne).mul hmollifier).sub differentiable_const
+    exact ((differentiable_LFunction hne).mul hmollifier).sub (differentiable_const 1)
   have hx : 0 < (X : ℝ) := by exact_mod_cast (show 0 < X by omega)
   have hbudget (z : ℂ) (hz : z ∈ sphere c R) :
       ∑ d ∈ B, ‖E d z‖ ^ 2 ≤ C * (X : ℝ) ^ (-(a ^ 2 / 2)) * (X : ℝ) := by
