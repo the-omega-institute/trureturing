@@ -1,4 +1,5 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.Gluing;
 
@@ -19,8 +20,17 @@ internal sealed class EdgeLabelQuotasDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("edge-label-quota-state-sum"),
                 DeclarationHandle.Create("D5/S3/Geometry/Gluing/EdgeLabelQuotas.weighted_sum"),
                 H("The weighted sums over both witness sets agree"),
-                StatementSource.FromLean(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The equivalence preserves the product of weights because it maps "
+                StatementSource.FromAuthor(F.Disp(F.Seq(
+                    F.Sum, F.Underscore, F.Grp(F.SigmaLower),
+                    F.Prod, F.Underscore, F.Grp(F.Id("v")),
+                    F.Id("w"), F.Open, F.Id("v"), F.Comma, F.SigmaLower,
+                    F.Underscore, F.Grp(F.Id("v")), F.Close,
+                    F.Eq, F.Sum, F.Underscore, F.Grp(F.Id("S")),
+                    F.Prod, F.Underscore, F.Grp(F.Id("i"), F.InMacro, F.Sp, F.Id("S")),
+                    F.Id("w"), F.Open, F.Id("i"), F.Close))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Here the left sum is over edge labelings and the right sum is over feasible item sets. "
+                    + "The equivalence preserves the product of weights because it maps "
                     + "each global labeling to its distinct vertex rows. Taking independent indeterminates "
                     + "as weights gives the finite table encoding of the graph state-sum polynomial."))),
                 DescribeRole.Theorem),
