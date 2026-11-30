@@ -19,3 +19,12 @@ gives the three seasonal generators in (40) and applies them in the order
 dominant monodromy eigenvalue, and §2.3 defines the growth rate per unit
 of physical time as its logarithm divided by the period. Conjecture 2 gives separate limits as the positive
 migration rate or positive period tends to infinity.
+
+## Verified locator
+
+DOI 10.48550/arXiv.2407.07553. Version 2, §2.5, p. 13, Theorem 15 gives
+the growth comparison for positive migration and period. In system (39)
+the minimum local growth rate is always \(b\), and the average migration
+graph is a directed cycle as checked in the proof of Proposition 26,
+p. 31. Hence the theorem gives \(\Lambda(m,T)\ge b\).
+Equations (39)–(40) and Conjecture 2 are in §3.2.2, pp. 29–30.

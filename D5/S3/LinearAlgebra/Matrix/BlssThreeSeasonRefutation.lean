@@ -6,10 +6,8 @@
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.claim; result=D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.result; claim=D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.claim
    digest: An exact growth lower bound refutes Conjecture 2 for the three-season system. -/
 
-/- admission_basis: escape-witness
-   growth_witness_lower bounds the growth of the literal ordered product
-   on the full positive period domain at the sink parameters (1, -1, 3).
-   The lower bound enters result through order-closedness under convergence. -/
+/- Theorem 15 of arXiv:2407.07553v2 already implies the growth lower bound
+   used in the strict counterexample. -/
 
 import D5.S3.Combinatorics.Graph.PerronFrobenius.MCMCSupplier.LinearAlgebra.Matrix.PerronFrobenius.Dominance
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential

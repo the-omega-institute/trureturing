@@ -38,13 +38,13 @@ internal sealed class BlssThreeSeasonRefutationDocument : IScribeDocumentDefinit
                 "For all real growth rates with b ≤ a, the large-migration limit at each positive period is claimed to be b. "
                 + "The long-period limit at each positive migration rate is claimed to be (a + b − m)/2. "
                 + "Both real atTop filters are eventually in the positive half-line."),
-            Entry("result", "Strict refutation", Seq(Neg, Sp, Name("claim")),
+            Entry("result", "Strict refutation", Seq(Neg, Sp, Parenthesized(ClaimBody())),
                 "Take a = 1, b = −1 and m = 3. These rates also satisfy a > 0 > b and a + 2b < 0. "
                 + "With u = exp(−T/3) and v = 3(1 − u), the normalized monodromy has rows "
                 + "(u, 0, v), (uv, u, 0) and (v², v, u). Each column sum is at least one, and the square of the matrix has positive entries. "
                 + "The original monodromy is exp(−T) times this matrix. Summing the positive Perron eigenvector equation "
                 + "bounds the spectral radius below by exp(−T). The growth rate is at least −1 for every T > 0, "
-                + "which excludes convergence to the claimed value −3/2.",
+                + "which excludes convergence to the claimed value −3/2. Theorem 15 of the source gives the same lower bound from the seasonal growth rates.",
                 DescribeRole.Theorem))));
 
     private static DocumentBlock Entry(string declaration, string title, Formula formula, string prose,
@@ -85,7 +85,11 @@ internal sealed class BlssThreeSeasonRefutationDocument : IScribeDocumentDefinit
             new Formula.Fraction(Call("log", Call("toReal", radius)), T))));
     }
 
-    private static Formula Claim()
+    private static Formula Parenthesized(Formula body) => Seq(Open, body, Close);
+
+    private static Formula Claim() => new Formula.Logic(Name("claim"), FormulaLogicOperator.Iff, ClaimBody());
+
+    private static Formula ClaimBody()
     {
         Formula growth = Call("growth", A, B, M, T);
         Formula migration = All("T", Imp(new Formula.Relation(Zero, FormulaRelationOperator.LessThan, T),
@@ -93,8 +97,7 @@ internal sealed class BlssThreeSeasonRefutationDocument : IScribeDocumentDefinit
         Formula period = All("m", Imp(new Formula.Relation(Zero, FormulaRelationOperator.LessThan, M),
             Call("Tendsto", Seq(T, Sp, Mapsto, Sp, growth), AtTop,
                 Call("nhds", new Formula.Fraction(Minus(Add(A, B), M), D(2))))));
-        Formula body = All("a", All("b", Imp(new Formula.Relation(B, FormulaRelationOperator.LessThanOrEqual, A),
+        return All("a", All("b", Imp(new Formula.Relation(B, FormulaRelationOperator.LessThanOrEqual, A),
             new Formula.Logic(migration, FormulaLogicOperator.And, period))));
-        return new Formula.Logic(Name("claim"), FormulaLogicOperator.Iff, body);
     }
 }
