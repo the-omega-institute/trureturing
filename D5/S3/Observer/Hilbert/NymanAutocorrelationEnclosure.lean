@@ -348,7 +348,7 @@ private theorem centered_fractional_tail_enclosure (q : ℕ) (hq : 0 < q) :
 
 
 
-private theorem integrable_fract_div (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) :
+theorem integrable_fract_div (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) :
     IntervalIntegrable (fun t => Int.fract t / t) volume a b := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
   have h1 : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Ioc a b) :=
@@ -396,7 +396,7 @@ private theorem integral_fract_div_unit (n : ℕ) (hn : 1 ≤ n) :
     integral_inv_of_pos h0 (by linarith), Real.log_div (by positivity) h0.ne']
   simp [smul_eq_mul]
 
-private theorem integral_fract_div_log_factorial (n : ℕ) (hn : 1 ≤ n) :
+theorem integral_fract_div_log_factorial (n : ℕ) (hn : 1 ≤ n) :
     (∫ t in (0 : ℝ)..(n : ℝ), Int.fract t / t) =
       (n : ℝ) - n * Real.log n + Real.log ((n.factorial : ℕ) : ℝ) := by
   induction n, hn using Nat.le_induction with
