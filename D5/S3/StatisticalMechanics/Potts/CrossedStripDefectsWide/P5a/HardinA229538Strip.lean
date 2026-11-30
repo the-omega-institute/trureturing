@@ -654,7 +654,8 @@ private theorem chromatic_table_class (k : Fin 12) (p : Column) :
 private def oneAtWidthOne : Fin 25 → ℤ :=
   ![0, 24, 16, 16, 12, 12, 10, 6, 10, 10, 0, 6, 12, 7, 7, 7, 3, 3, 0, 3, 12, 12, 3, 0, 0]
 
-private def tableOneByClass : Fin 23 → Fin 25 → ℤ := ![
+def tableOne (n : Fin 23) (p : Column) : ℤ :=
+  let values : Fin 23 → Fin 25 → ℤ := ![
   0,
   oneAtWidthOne,
   ![394, 159, 106, 140, 23, 99, 67, 20, 65, 49, 0, 18, 20, 44, 42, 44, 16, 16, 0, 16, 60, 68, 2, 0, 0],
@@ -678,9 +679,10 @@ private def tableOneByClass : Fin 23 → Fin 25 → ℤ := ![
   ![75921211471652238446, 26609302287534417243, 18444124212244894493, 22334825262500204114, 496304916003785566, 17975978141911871381, 13250287069561882769, 576816601887330547, 13148557289494858799, 3627882776249402820, 0, 378723561652006232, 403515062134887016, 10104009126545963924, 3363526004050311686, 10104009126545963924, 381486351248276613, 353932061169125448, 0, 381486351248276613, 12478649154929251514, 6373119946931497924, 24791500482880784, 0, 0],
   ![648524116781607535898, 226611628256855444624, 157026254757364359330, 190469829594160490734, 4039019192146819734, 153097834565455632800, 112837364469212713795, 4694241099480499405, 112009467852274932470, 30743847626057982515, 0, 3082123215533013350, 3283880746600456858, 85996192578520487850, 28442617522997897681, 85996192578520487850, 3104606038258244546, 2880365684465569842, 0, 3104606038258244546, 106157739780009959353, 54004869361530225520, 201757531067443508, 0, 0],
   ![5527354717444740947014, 1926079207513596333341, 1334261539426384884503, 1620920103035625317835, 32870276004176439389, 1301326262935516281405, 959014758017438642304, 38202578771716401467, 952277189103093288231, 260123459691669037637, 0, 25082872438742574753, 26724812812042803182, 730516144556637805268, 240176141740903636934, 730516144556637805268, 25265846730877627768, 23440932065442346324, 0, 25265846730877627768, 901400524224819567128, 456911351416364927544, 1641940373300228429, 0, 0]]
-def tableOne (n : Fin 23) (p : Column) : ℤ := tableOneByClass n (classIndex p)
+  values n (classIndex p)
 
-private def seedByClass : Fin 12 → Fin 25 → ℤ := ![
+private def seedImage (k : Fin 12) (p : Column) : ℤ :=
+  let entries : Fin 12 → Fin 25 → ℤ := ![
   oneAtWidthOne,
   ![0, 55, 50, 31, 23, 39, 43, 20, 41, 23, 0, 18, 20, 44, 26, 44, 16, 16, 0, 16, 48, 36, 2, 0, 0],
   ![0, 766, 629, 330, 177, 540, 455, 209, 415, 209, 0, 140, 150, 426, 275, 426, 133, 130, 0, 133, 536, 420, 10, 0, 0],
@@ -693,16 +695,26 @@ private def seedByClass : Fin 12 → Fin 25 → ℤ := ![
   ![0, 1598932977, 1321825311, 692473816, 389528395, 1105825878, 993521546, 452422902, 913792590, 460986399, 0, 297034941, 316509936, 971429000, 588653071, 971429000, 299312170, 277559946, 0, 299312170, 1181860600, 899746196, 19474995, 0, 0],
   ![0, 13024868022, 10767447298, 5641573587, 3169392631, 9012643940, 8089548623, 3684666109, 7439462970, 3752156315, 0, 2419349062, 2577604030, 7906529782, 4794242670, 7906529782, 2436542776, 2261094094, 0, 2436542776, 9622872768, 7327391246, 158254968, 0, 0],
   ![0, 105949728377, 87587210098, 45887906126, 25795488574, 73294270966, 65817982252, 29975540774, 60532335515, 30533351948, 0, 19680918055, 20969720070, 64341356486, 39001806296, 64341356486, 19826243403, 18392116040, 0, 19826243403, 78294263288, 59611496552, 1288802015, 0, 0]]
-private def seedImage (k : Fin 12) (p : Column) : ℤ := seedByClass k (classIndex p)
+  entries k (classIndex p)
+
+private def tableOneByClass (n : Fin 23) (c : Fin 25) : ℤ :=
+  tableOne n (representative c)
+
+private theorem table_one_by_class (n : Fin 23) (p : Column) :
+    tableOne n p = tableOneByClass n (classIndex p) := by
+  simp only [tableOneByClass, tableOne, class_representative]
+
+private def seedByClass (k : Fin 12) (c : Fin 25) : ℤ := seedImage k (representative c)
 
 private theorem seed_image (k : Fin 12) (p : Column) :
     oneDefect.mulVec (table k) p = seedImage k p := by
   rw [step_one, sum_over_classes _ _ (table k) (table k ∘ representative) (chromatic_table_class k) (one_defect_classes p)]
   have checked : ∀ (i : Fin 12) (c : Fin 25),
       ((oneDefectClasses c).map (table i ∘ representative)).sum = seedByClass i c := by
+    simp only [seedByClass, seedImage, class_representative]
     intro i
     fin_cases i <;> decide +kernel
-  exact checked k (classIndex p)
+  simpa only [seedByClass, seedImage, class_representative] using checked k (classIndex p)
 
 private theorem weighted_image (k : Fin 23) (p : Column) :
     oneDefect.mulVec (zeroValues k) p = ∑ j : Fin 12, weights k j * seedImage j p := by
@@ -716,13 +728,15 @@ private theorem table_step (k : Fin 22) (p : Column) :
     tableOne k.succ p = T.mulVec (tableOne k.castSucc) p +
       oneDefect.mulVec (zeroValues k.castSucc) p := by
   rw [step_fast, weighted_image,
-    sum_over_classes _ _ (tableOne k.castSucc) (tableOneByClass k.castSucc) (fun q => rfl) (zero_defect_classes p)]
+    sum_over_classes _ _ (tableOne k.castSucc) (tableOneByClass k.castSucc) (table_one_by_class k.castSucc) (zero_defect_classes p)]
   have checked : ∀ (n : Fin 22) (c : Fin 25),
       tableOneByClass n.succ c = ((zeroDefectClasses c).map (tableOneByClass n.castSucc)).sum +
         ∑ j : Fin 12, weights n.castSucc j * seedByClass j c := by
+    simp only [tableOneByClass, seedByClass, tableOne, seedImage, class_representative]
     intro n
     fin_cases n <;> decide +kernel
-  exact checked k (classIndex p)
+  simpa only [tableOneByClass, seedByClass, tableOne, seedImage, class_representative] using
+    checked k (classIndex p)
 
 theorem table_powers (n : Fin 23) :
     (transfer ^ n.val).mulVec terminal =
@@ -754,8 +768,11 @@ private theorem new_polynomial : ∀ p : Column,
       tableOne ((Fin.natAdd 2 k).castSucc) p := by
   have checked : ∀ c : Fin 25,
       tableOneByClass (Fin.last 22) c = ∑ k : Fin 20, coefficients538 k *
-        tableOneByClass ((Fin.natAdd 2 k).castSucc) c := by decide +kernel
-  exact fun p => checked (classIndex p)
+        tableOneByClass ((Fin.natAdd 2 k).castSucc) c := by
+    simp only [tableOneByClass, tableOne, class_representative]
+    decide +kernel
+  intro p
+  simpa only [tableOneByClass, tableOne, class_representative] using checked (classIndex p)
 
 private theorem inherited_polynomial (p : Column) :
     ((T ^ 22).mulVec (1 : Column → ℤ)) p =
