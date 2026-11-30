@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenCase43Factors
+   generality: G
+   mirror-B: none(waiver:covered-by-q9-thirteen-case43-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Signed transverse rows yield two red fields and one common blue mixed support. -/
+
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9ThirteenRankOneTransfer
 
 /-! The red and blue transverse factors in thirteen-pure Case 43. -/
