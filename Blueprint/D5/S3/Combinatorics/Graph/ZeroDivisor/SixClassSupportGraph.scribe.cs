@@ -6,12 +6,25 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.ZeroDivisor;
 internal sealed class SixClassSupportGraphDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/ZeroDivisor/SixClassSupportGraph.";
+    private static readonly LibraryNoteRef MaZhang =
+        LibraryNoteRef.Create("D5/L/ArithUnits/mazhang2026threefield");
+    private static readonly LibraryNoteRef Rather =
+        LibraryNoteRef.Create("D5/L/ArithUnits/rather2024independentdomination");
 
     private static DocumentBlock Entry(
         string declaration, string id, string title, string text, DescribeRole role) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration),
-            H(title), StatementSource.FromAuthor(F.Disp(Statement(declaration))), AssessedProvenance.FromRepo(),
+            H(title), StatementSource.FromAuthor(F.Disp(Statement(declaration))), Provenance(declaration),
             Blocks(Paragraph(Text(text))), role);
+
+    private static AssessedProvenance Provenance(string declaration) => declaration switch
+    {
+        "prime_triple_independent_domination_shape" => AssessedProvenance.FromLiterature(Rather),
+        "H" or "adj_iff_disjoint" or "maximal_independent_iff" or
+            "independent_domination_polynomial" or "well_covered_iff" or "induced_claw" =>
+            AssessedProvenance.FromLiterature(MaZhang),
+        _ => AssessedProvenance.FromRepo()
+    };
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Four maximal independent sets, their polynomial and a specified induced claw in the six-class support graph.",
@@ -40,8 +53,8 @@ internal sealed class SixClassSupportGraphDocument : IScribeDocumentDefinition
             Entry("starVertices", "six-class-star-vertices", "A full coordinate star",
                 "For a fixed coordinate, take every vertex whose support contains it.", DescribeRole.Definition),
             Entry("maximal_independent_iff", "six-class-maximal-classification", "Classification of maximal independent sets",
-                "The two-coordinate classes form an independent set. Every omitted singleton has a neighbor in the "
-                + "two-coordinate class indexed by its missing coordinate. An independent set containing a singleton "
+                "The two-coordinate classes form an independent set. A singleton on coordinate i has a neighbor "
+                + "in the two-coordinate class that omits i. An independent set containing a singleton "
                 + "lies in that singleton’s coordinate star, and the same singleton is adjacent to every "
                 + "vertex outside the star. Maximality therefore fills the corresponding set.", DescribeRole.Theorem),
             Entry("maximalIndependentSets", "six-class-maximal-equivalence", "Exactly four maximal independent sets",

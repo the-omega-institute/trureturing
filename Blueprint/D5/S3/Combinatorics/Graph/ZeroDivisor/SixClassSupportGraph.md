@@ -24,7 +24,7 @@ $$\forall a \in \mathit{Nat},\; \forall b \in \mathit{Nat},\; \forall c \in \mat
 
 *Formalization.* `D5/S3/Combinatorics/Graph/ZeroDivisor/SixClassSupportGraph.H` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* Haobo Ma and Wenlin Zhang (2026). *Strict log-concavity for Rather's three-prime zero-divisor problem and three-field products*. DOI: [10.5281/zenodo.24647405](https://doi.org/10.5281/zenodo.24647405). URL: <https://zenodo.org/records/24647405>.
 
 *Commentary.*
 
@@ -48,7 +48,7 @@ $$\forall a \in \mathit{Nat},\; \forall b \in \mathit{Nat},\; \forall c \in \mat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroDivisor/SixClassSupportGraph.adj_iff_disjoint` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Haobo Ma and Wenlin Zhang (2026). *Strict log-concavity for Rather's three-prime zero-divisor problem and three-field products*. DOI: [10.5281/zenodo.24647405](https://doi.org/10.5281/zenodo.24647405). URL: <https://zenodo.org/records/24647405>.
 
 *Commentary.*
 
@@ -84,11 +84,11 @@ $$\forall a \in \mathit{Nat},\; \forall b \in \mathit{Nat},\; \forall c \in \mat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroDivisor/SixClassSupportGraph.maximal_independent_iff` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Haobo Ma and Wenlin Zhang (2026). *Strict log-concavity for Rather's three-prime zero-divisor problem and three-field products*. DOI: [10.5281/zenodo.24647405](https://doi.org/10.5281/zenodo.24647405). URL: <https://zenodo.org/records/24647405>.
 
 *Commentary.*
 
-The two-coordinate classes form an independent set. Every omitted singleton has a neighbor in the two-coordinate class indexed by its missing coordinate. An independent set containing a singleton lies in that singleton’s coordinate star, and the same singleton is adjacent to every vertex outside the star. Maximality therefore fills the corresponding set.
+The two-coordinate classes form an independent set. A singleton on coordinate i has a neighbor in the two-coordinate class that omits i. An independent set containing a singleton lies in that singleton’s coordinate star, and the same singleton is adjacent to every vertex outside the star. Maximality therefore fills the corresponding set.
 
 **Definition 1.8 (Exactly four maximal independent sets).**
 
@@ -120,7 +120,7 @@ $$\forall a \in \mathit{Nat},\; \forall b \in \mathit{Nat},\; \forall c \in \mat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroDivisor/SixClassSupportGraph.independent_domination_polynomial` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Haobo Ma and Wenlin Zhang (2026). *Strict log-concavity for Rather's three-prime zero-divisor problem and three-field products*. DOI: [10.5281/zenodo.24647405](https://doi.org/10.5281/zenodo.24647405). URL: <https://zenodo.org/records/24647405>.
 
 *Commentary.*
 
@@ -132,7 +132,7 @@ $$\forall a \in \mathit{Nat},\; \forall b \in \mathit{Nat},\; \forall c \in \mat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroDivisor/SixClassSupportGraph.well_covered_iff` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Haobo Ma and Wenlin Zhang (2026). *Strict log-concavity for Rather's three-prime zero-divisor problem and three-field products*. DOI: [10.5281/zenodo.24647405](https://doi.org/10.5281/zenodo.24647405). URL: <https://zenodo.org/records/24647405>.
 
 *Commentary.*
 
@@ -168,7 +168,7 @@ $$\forall p \in \mathit{Nat},\; \forall q \in \mathit{Nat},\; \forall r \in \mat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroDivisor/SixClassSupportGraph.prime_triple_independent_domination_shape` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Bilal Ahmad Rather (2024). *A note on the Independent domination polynomial of zero divisor graph of rings*. DOI: [10.48550/arXiv.2401.02559](https://doi.org/10.48550/arXiv.2401.02559). URL: <https://arxiv.org/abs/2401.02559v1>.
 
 *Commentary.*
 
@@ -192,7 +192,7 @@ $$\forall a \in \mathit{Nat},\; \forall b \in \mathit{Nat},\; \forall c \in \mat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroDivisor/SixClassSupportGraph.induced_claw` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Haobo Ma and Wenlin Zhang (2026). *Strict log-concavity for Rather's three-prime zero-divisor problem and three-field products*. DOI: [10.5281/zenodo.24647405](https://doi.org/10.5281/zenodo.24647405). URL: <https://zenodo.org/records/24647405>.
 
 *Commentary.*
 
