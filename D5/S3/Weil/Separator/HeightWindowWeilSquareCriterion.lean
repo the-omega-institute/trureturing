@@ -9,6 +9,7 @@ import D5.S3.Weil.Separator.OffLineZeroNegativeWeilSquare
 import D5.S3.Weil.ZetaBridge.ConvolutionSquareCriticalLine
 import D5.S3.Weil.ZetaBridge.RightHalfStripRiemannReduction
 import D5.S3.Weil.ZetaBridge.RhLocatesZeroData
+import D5.S3.Zeros.GRH
 
 /-!
 # Height-window Weil-square criterion
@@ -78,10 +79,10 @@ theorem rh_iff_forall_heightWindow (Z : ZeroData) :
     linarith
 
 -- The critical-line side is witnessable under the frozen RH bridge.
-example (hRH : RiemannHypothesis) (Z : ZeroData) (T : ℝ) :
+example (Z : ZeroData) (T : ℝ) :
     ∀ n ∈ Z.symmetricIndices T, (Z.zero n).re = criticalAbscissa := by
   intro n _
-  exact RhLocatesZeroData.zeroData_zero_on_critical_line_of_rh hRH Z n
+  exact RhLocatesZeroData.zeroData_zero_on_critical_line_of_rh _root_.riemannHypothesis Z n
 
 -- The theorem transports a checked critical-line hypothesis to positivity.
 example (Z : ZeroData) (T : ℝ)
