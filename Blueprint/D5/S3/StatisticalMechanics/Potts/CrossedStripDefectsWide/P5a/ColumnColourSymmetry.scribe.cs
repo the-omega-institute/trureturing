@@ -25,10 +25,10 @@ internal sealed class ColumnColourSymmetryDocument : IScribeDocumentDefinition
     private static Formula OrbitCheck()
     {
         Formula Claim(string variable) => Seq(
-            new Formula.Apply(Id("L"), [Id(variable)]), Sp, Tilde, Sp,
-            new Formula.Apply(Id("C"), [new Formula.Apply(Id("label"), [Id(variable)])]));
+            new Formula.Apply(FormulaDsl.Id("L"), [FormulaDsl.Id(variable)]), Sp, Sim, Sp,
+            new Formula.Apply(FormulaDsl.Id("C"), [new Formula.Apply(FormulaDsl.Id("label"), [FormulaDsl.Id(variable)])]));
         Formula Accept(string variable, string domain) =>
-            Seq(Forall, Sp, Id(variable), Sp, In, Sp, Id(domain), Comma, Sp, Claim(variable));
+            Seq(Forall, Sp, FormulaDsl.Id(variable), Sp, InMacro, Sp, FormulaDsl.Id(domain), Comma, Sp, Claim(variable));
         return new Formula.Logic(
             Seq(Open, Accept("r", "Representatives"), Close),
             FormulaLogicOperator.Implies,
