@@ -107,7 +107,7 @@ private theorem rank_one_of_pure_vanishing {R B : Finset (Q 9)} {b : Bool} {p : 
 
 private theorem small_weight {r s u v a b c d : ℕ}
     (hr : r ≤ 8) (hs : s ≤ 8) (hopp : u + v ≤ 8)
-    (h₁ : r + u ≤ 9) (h₂ : s + v ≤ 9)
+    (h₁ : r + u ≤ 10) (h₂ : s + v ≤ 10)
     (ha : a ≤ 5) (hb : b ≤ 5) (hc : c ≤ 11) (hd : d ≤ 11)
     (hab : 1 < a → b ≤ 2) (hba : 1 < b → a ≤ 2)
     (hapos : 0 < a) (hbpos : 0 < b)
@@ -188,7 +188,8 @@ theorem pure_circuit_of_two_mixed {R B : Finset (Q 9)} {b : Bool}
     exact card_le_card (union_subset (filter_subset_filter _ (subset_univ _))
       (filter_subset_filter _ (subset_univ _)))
   have hbound := small_weight (hE S) (hE T) hO
-    ((htotal S).trans_le (card_le_nine S hlineR)) ((htotal T).trans_le (card_le_nine T hlineB))
+    ((htotal S).trans_le ((card_le_nine S hlineR).trans (by decide)))
+    ((htotal T).trans_le ((card_le_nine T hlineB).trans (by decide)))
     hcap.1 hcap.2.1 hft hgt hcap.2.2.2.1 hcap.2.2.2.2
     (card_pos.mpr ⟨u, hu⟩) (card_pos.mpr ⟨v, hv⟩) hsingleton hsingleton
   rw [chosen_card_eq hr hσ hlineR (mem_inter.mp hp).1,
