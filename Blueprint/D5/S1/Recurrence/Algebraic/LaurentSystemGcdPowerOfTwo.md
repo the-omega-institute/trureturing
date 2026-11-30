@@ -56,11 +56,11 @@ $$\left(\exists x \in \mathbb{N}\to\mathbb{Q},\; \exists y \in \mathbb{N}\to\mat
 
 *Commentary.*
 
-Division by positive terms constructs the forward rational pair. The ratio v(n) = x(n)y(n+1)/(y(n)x(n+1)) preserves the first integral 39/2. Each component satisfies the scalar Somos-5 recurrence with coefficients 14 and 87. The Hone–Swart first integral evaluated on either initial quintuple is 39/2.
+Division by positive terms constructs the forward rational pair. The ratio v(n) = x(n)y(n+1)/(y(n)x(n+1)) preserves the first integral 39/2. The scalar Somos-5 recurrence with coefficients 14 and 87 gives the two integral terms at index 5 from their initial quintuples.
 
 The five-step rational formulas exchange the residue classes (1, 3) and (3, 1) for (v(n), 2v(n+1)) modulo 8. The resulting ten-periodic valuation recurrence gives quadratic formulas for the two term valuations. Both are nonnegative. Their pointwise minimum is nondecreasing.
 
-Over an integral prefix the coupled equations exclude common zeros modulo every odd prime other than 7 and exclude adjacent zeros in either component. Earlier equations supply a multiplier coprime to the prime when the next update would divide by a nonunit. Modulo 7 a periodic unit solution gives unit divisors throughout the prefix. These facts and the nonnegative 2-adic valuations extend integrality by induction. They also give the gcd's prime support.
+Over an integral prefix the coupled equations exclude common zeros modulo every odd prime other than 7 and exclude adjacent zeros in either component. Earlier equations supply a multiplier coprime to the prime when the next update would divide by a nonunit. Modulo 7 both updates and both unit conditions hold at all 36 cyclic indices, including the wraparound windows. The initial triples and division by units identify the integral prefix with this cycle. These facts and the nonnegative 2-adic valuations extend integrality by induction. They also give the gcd's prime support.
 
 ## References
 
@@ -68,3 +68,4 @@ Over an integral prefix the coupled equations exclude common zeros modulo every 
 - Truth anchor: `D5/S1/Recurrence/Algebraic/LaurentSystemGcdPowerOfTwo.claim`
 - Truth anchor: `D5/S1/Recurrence/Algebraic/LaurentSystemGcdPowerOfTwo.g`
 - Truth anchor: `D5/S1/Recurrence/Algebraic/LaurentSystemGcdPowerOfTwo.result`
+- Dependency: [D5/S1/Recurrence/Algebraic/LaurentSystemResidueChart](LaurentSystemResidueChart.md)
