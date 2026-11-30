@@ -10,7 +10,7 @@ import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.Ring.Parity
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Tactic.FieldSimp
@@ -51,7 +51,7 @@ theorem sum_weight_mul_pow_of_lt (s : Finset ι) (u : ι → ℝ) (hu : Set.InjO
     {k : ℕ} (hk : k < s.card - 1) :
     (∑ j ∈ s, nodalWeight s u j * u j ^ k) = 0 := by
   have hk' : k < s.card := by omega
-  simpa only [if_neg (Nat.ne_of_gt hk)] using sum_weight_mul_pow s u hu hk'
+  simpa only [ite_eq_right (Nat.ne_of_gt hk)] using sum_weight_mul_pow s u hu hk'
 
 /-- The affine reciprocal sum for a nonempty set of distinct real offsets. -/
 theorem sum_nodalWeight_div_affine (s : Finset ι) (u : ι → ℝ) (hu : Set.InjOn u ↑s)
@@ -82,7 +82,8 @@ theorem sum_nodalWeight_div_affine (s : Finset ι) (u : ι → ℝ) (hu : Set.In
       · let x : ℝ := -b / eps
         have hscale (i : ι) : b + eps * u i = (-eps) * (x - u i) := by
           dsimp [x]
-          field_simp [heps] <;> ring
+          field_simp [heps]
+          ring
         have hinterp : (∑ j ∈ s, nodalWeight s u j * ∏ i ∈ s.erase j, (x - u i)) = 1 := by
           have h := Lagrange.interpolate_eq_sum (s := s) (v := u) (1 : ι → ℝ)
           rw [Lagrange.interpolate_one hu hs] at h
@@ -123,12 +124,13 @@ theorem sum_nodalWeight_mul_eval_div_affine (s : Finset ι) (u : ι → ℝ)
         by_cases hd : s.card - 1 = 0
         · have hconst : Q = Polynomial.C (Q.coeff 0) :=
             Polynomial.eq_C_of_degree_le_zero (by simpa only [hd, Nat.cast_zero] using hQ)
-          rw [hconst] <;> simp only [Polynomial.eval_C]
+          rw [hconst]
+          simp only [Polynomial.eval_C]
         · simp only [neg_zero, zero_pow hd, zero_mul]
   · let x : ℝ := -b / eps
     have hx : (-eps) * x = b := by
       dsimp [x]
-      field_simp [heps] <;> ring
+      field_simp [heps]
     have hscale (i : ι) : b + eps * u i = (-eps) * (x - u i) := by
       rw [mul_sub, hx, neg_mul, sub_neg_eq_add]
     have hcard : (↑(s.card - 1) : WithBot ℕ) < ↑s.card :=
@@ -222,12 +224,12 @@ theorem ordered_weight_parity (u : Fin (d + 1) → ℝ) (hu : StrictMono u) (hd 
       apply Nat.not_odd_iff_even.mp
       rw [Nat.not_odd_iff]
       omega
-    simpa only [if_pos hj, hweight, hparity.neg_one_pow, one_mul] using hm
+    simpa only [ite_eq_left hj, hweight, hparity.neg_one_pow, one_mul] using hm
   · have hjmod := Nat.not_odd_iff.mp hj
     have hparity : Odd (d - j.val) := by
       rw [Nat.odd_iff]
       omega
-    simpa only [if_neg hj, hweight, hparity.neg_one_pow, neg_one_mul] using neg_neg_of_pos hm
+    simpa only [ite_eq_right hj, hweight, hparity.neg_one_pow, neg_one_mul] using neg_neg_of_pos hm
 
 /-- The total weight of the odd-indexed nodes. -/
 def oddMass (u : Fin (d + 1) → ℝ) : ℝ :=
@@ -247,7 +249,7 @@ theorem oddMass_pos (u : Fin (d + 1) → ℝ) (hu : StrictMono u) (hd : Odd d) :
   unfold oddMass
   apply Finset.sum_pos
   · intro j hj
-    simpa only [if_pos (mem_filter.mp hj).2] using ordered_weight_parity u hu hd j
+    simpa only [ite_eq_left (mem_filter.mp hj).2] using ordered_weight_parity u hu hd j
   · exact ⟨⟨d, Nat.lt_succ_self d⟩, mem_filter.mpr ⟨mem_univ _, hd⟩⟩
 
 /-- The odd and even weights at confluence define probability laws on the ordered offsets. -/
@@ -267,9 +269,9 @@ theorem limiting_laws_normalized (u : Fin (d + 1) → ℝ) (hu : StrictMono u) (
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro j
     by_cases hj : Odd j.val
-    · rw [limitingOddLaw, if_pos hj]
+    · rw [limitingOddLaw, ite_eq_left hj]
       have hw : 0 < nodalWeight univ u j := by
-        simpa only [if_pos hj] using ordered_weight_parity u hu hd j
+        simpa only [ite_eq_left hj] using ordered_weight_parity u hu hd j
       exact (div_pos hw hmass).le
     · simp [limitingOddLaw, hj]
   · unfold limitingOddLaw
@@ -278,12 +280,12 @@ theorem limiting_laws_normalized (u : Fin (d + 1) → ℝ) (hu : StrictMono u) (
   · intro j
     by_cases hj : Odd j.val
     · simp [limitingEvenLaw, hj]
-    · rw [limitingEvenLaw, if_pos hj]
+    · rw [limitingEvenLaw, ite_eq_left hj]
       have hw : nodalWeight univ u j < 0 := by
-        simpa only [if_neg hj] using ordered_weight_parity u hu hd j
+        simpa only [ite_eq_right hj] using ordered_weight_parity u hu hd j
       exact (div_pos (neg_pos.mpr hw) hmass).le
   · unfold limitingEvenLaw
-    rw [← sum_filter, ← sum_div, ← sum_neg_distrib, hbalance, div_self hmass.ne']
+    rw [← sum_filter, ← sum_div, sum_neg_distrib, hbalance, div_self hmass.ne']
 
 /-- The normalized signed weights annihilate powers below `d` and have leading moment `1 / S`. -/
 theorem limiting_laws_moment (u : Fin (d + 1) → ℝ) (hu : StrictMono u)
@@ -347,9 +349,9 @@ theorem prescribed_laws_normalized (u : Fin (d + 1) → ℝ) (hu : StrictMono u)
       (∀ j, 0 ≤ prescribedOddLaw u eps Q j) ∧ (∑ j, prescribedOddLaw u eps Q j) = 1 ∧
       (∀ j, 0 ≤ prescribedEvenLaw u eps Q j) ∧ (∑ j, prescribedEvenLaw u eps Q j) = 1 := by
   have hodd (j : Fin (d + 1)) (hj : Odd j.val) : 0 < prescribedResidue u eps Q j :=
-    mul_pos (by simpa only [if_pos hj] using ordered_weight_parity u hu hd j) (hpos j)
+    mul_pos (by simpa only [ite_eq_left hj] using ordered_weight_parity u hu hd j) (hpos j)
   have heven (j : Fin (d + 1)) (hj : ¬ Odd j.val) : prescribedResidue u eps Q j < 0 :=
-    mul_neg_of_neg_of_pos (by simpa only [if_neg hj] using ordered_weight_parity u hu hd j)
+    mul_neg_of_neg_of_pos (by simpa only [ite_eq_right hj] using ordered_weight_parity u hu hd j)
       (hpos j)
   have hmass : 0 < prescribedOddMass u eps Q := by
     unfold prescribedOddMass
@@ -368,7 +370,7 @@ theorem prescribed_laws_normalized (u : Fin (d + 1) → ℝ) (hu : StrictMono u)
   refine ⟨hmass, ?_, ?_, ?_, ?_⟩
   · intro j
     by_cases hj : Odd j.val
-    · rw [prescribedOddLaw, if_pos hj]
+    · rw [prescribedOddLaw, ite_eq_left hj]
       exact (div_pos (hodd j hj) hmass).le
     · simp [prescribedOddLaw, hj]
   · unfold prescribedOddLaw
@@ -377,10 +379,10 @@ theorem prescribed_laws_normalized (u : Fin (d + 1) → ℝ) (hu : StrictMono u)
   · intro j
     by_cases hj : Odd j.val
     · simp [prescribedEvenLaw, hj]
-    · rw [prescribedEvenLaw, if_pos hj]
+    · rw [prescribedEvenLaw, ite_eq_left hj]
       exact (div_pos (neg_pos.mpr (heven j hj)) hmass).le
   · unfold prescribedEvenLaw
-    rw [← sum_filter, ← sum_div, ← sum_neg_distrib, hbalance, div_self hmass.ne']
+    rw [← sum_filter, ← sum_div, sum_neg_distrib, hbalance, div_self hmass.ne']
 
 /-- The scalar resolvent difference of the two laws, with the common mass in the denominator. -/
 theorem prescribed_laws_reciprocal (u : Fin (d + 1) → ℝ) (hu : StrictMono u)
