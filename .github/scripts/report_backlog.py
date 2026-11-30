@@ -123,6 +123,19 @@ def active_compiler_runs():
     return sorted(live, key=lambda row: (row["run_started_at"], row["id"]), reverse=True)
 
 
+def compiler_writer_started(row):
+    """A waiting wrapper (including a retry with a durable pin) cannot own the writer yet."""
+    run, attempt = positive_id(row["id"]), positive_id(row["run_attempt"])
+    pages = pin.api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100", pages=True)
+    for page in pages:
+        for job in page["jobs"]:
+            name = job["name"].removeprefix("writer / ")
+            if (job["run_id"] == run and job["run_attempt"] == attempt and (job.get("runner_id") or 0) > 0
+                    and (name in ("pin", "deployment / status") or name.startswith("publish / "))):
+                return True
+    return False
+
+
 def matching_parent(source, *saved_runs):
     """Find the current attempt that owns a pending source, with an optional saved run ID."""
     def read_run(run):
@@ -144,7 +157,11 @@ def matching_parent(source, *saved_runs):
             # after reading it, and let the planner verify that attempt's plan.
             row = read_run(run)
             if row["status"] in LIVE_RUN_STATES and row["conclusion"] is None:
-                return row
+                # A first-attempt pin is created under the writer lock. A retry
+                # can have inherited this same artifact before obtaining the lock.
+                if row["run_attempt"] == 1 or compiler_writer_started(row):
+                    return row
+                continue
             if ended is None:
                 ended = row
     return ended
