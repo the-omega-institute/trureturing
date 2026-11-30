@@ -6,6 +6,7 @@
    utility: none
    digest: Attained finite-horizon offline maxima and normalized value limits under one-edge connectivity. -/
 import D5.S3.Combinatorics.Graph.Walks.Q61ApproximateReturnStability
+import D5.S3.Combinatorics.Graph.Walks.Q61ExactMarkedTwoState
 import D5.S3.Combinatorics.Graph.Walks.Q61MarkedReturnPayoff
 import Mathlib.Analysis.Subadditive
 import Mathlib.Data.Set.Finite.List
@@ -35,13 +36,9 @@ theorem exists_best_horizons [Nonempty V] [Finite E]
   classical
   let s : V := Classical.choice ‹Nonempty V›
   obtain ⟨connector, hconnector⟩ := hconnect s s
-  have hw (n : ℕ) : ∃ p : G.Walk s s, p.length = n := by
-    induction n with
-    | zero => exact ⟨.nil, rfl⟩
-    | succ n ih =>
-      obtain ⟨p, hp⟩ := ih
-      exact ⟨p.append connector, by
-        simp only [EdgeGraph.Walk.length_append, hp, hconnector, Nat.succ_eq_add_one]⟩
+  have hw (n : ℕ) : ∃ p : G.Walk s s, p.length = n :=
+    ⟨Q61ExactMarkedTwoState.repeatWalk connector n, by
+      rw [Q61ExactMarkedTwoState.repeatWalk_length, hconnector, Nat.mul_one]⟩
   have h (n : ℕ) : ∃ v, IsGreatest (horizonPayoffs G A n) v := by
     let paths : Set (List E) := {a | Legal G a ∧ a.length = n}
     have hfinite : paths.Finite := (List.finite_length_eq E n).subset fun _ ha => ha.2
