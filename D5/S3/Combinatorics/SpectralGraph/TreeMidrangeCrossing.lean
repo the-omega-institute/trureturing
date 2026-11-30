@@ -759,4 +759,3 @@ theorem result (δ ε : ℝ) (hδ : 0 < δ) (hε : 0 < ε) :
 
 
 end D5.S3.Combinatorics.SpectralGraph.TreeMidrangeCrossing
-
