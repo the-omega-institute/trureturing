@@ -160,7 +160,8 @@ theorem golden_continued_germ_off_line_zero_iff_of_rh
   simpa only [hoffLine, and_false, false_or] using hcriterion
 
 /- These checked examples witness the continuation domain and the frozen
-five-zeta premise package. The explicit RH argument is supplied by the frozen theorem `riemannHypothesis`. -/
+five-zeta premise package. Callers can supply the frozen theorem
+`riemannHypothesis` for the explicit RH argument. -/
 example : Nonempty {s : Complex // 1 / Real.goldenRatio ^ 5 < s.re} := by
   refine ⟨⟨1, ?_⟩⟩
   have hpow : (1 : Real) < Real.goldenRatio ^ 5 :=
