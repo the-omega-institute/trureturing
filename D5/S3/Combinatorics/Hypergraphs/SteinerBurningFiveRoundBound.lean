@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Hypergraphs/SteinerBurningFiveRoundBound
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Five ordinary rounds in a Steiner triple system burn at most twenty-five points. -/
 
 import D5.S3.Combinatorics.Hypergraphs.BoseTriplingBurningRefutation
