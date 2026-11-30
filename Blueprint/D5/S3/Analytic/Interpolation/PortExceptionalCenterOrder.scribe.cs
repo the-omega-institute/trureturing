@@ -52,10 +52,6 @@ internal sealed class PortExceptionalCenterOrderDocument : IScribeDocumentDefini
                 Theorem("laguerre-multiplicity", "laguerre_exceptional_multiplicity",
                     "The numerator multiplicity at the prescribed center",
                     "The numerator (n+1)(s−c)^n has multiplicity n at c for every real c."),
-                Theorem("scaled-positive-times", "scaled_sample_times_ordered",
-                    "Two ordered positive Laguerre times",
-                    "For c > 0, the two sample times are (3−√3)/c and (3+√3)/c in strictly "
-                    + "increasing positive order."),
                 Theorem("cubic-laplace", "cubic_sample_laplace",
                     "The monic cubic for the two samples",
                     "With those two times t₁ and t₂, the monic polynomial P(t) = t(t−t₁)(t−t₂) "

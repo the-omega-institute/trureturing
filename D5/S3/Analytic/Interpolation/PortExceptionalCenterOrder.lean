@@ -201,11 +201,6 @@ theorem sample_times_ordered : 0 < firstTime ∧ firstTime < secondTime := by
   unfold firstTime secondTime
   exact ⟨sub_pos.mpr h, by linarith⟩
 
-theorem scaled_sample_times_ordered {center : ℝ} (hc : 0 < center) :
-    0 < firstTime / center ∧ firstTime / center < secondTime / center :=
-  ⟨div_pos sample_times_ordered.1 hc,
-    div_lt_div_of_pos_right sample_times_ordered.2 hc⟩
-
 theorem cubic_sample_laplace {center b : ℝ} (hc : 0 < center) (hb : 0 < b) :
     (∫ t : ℝ in Ioi 0,
       t * (t - firstTime / center) * (t - secondTime / center) * Real.exp (-(b * t))) =
