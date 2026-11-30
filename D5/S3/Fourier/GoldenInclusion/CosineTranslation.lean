@@ -18,6 +18,9 @@ import Mathlib.Tactic.Linarith
 
 For the scale `u = 1` in Przybylski, arXiv:2611.00973v3, the translation
 supremum over real time can be read on the two-dimensional unit torus.
+Lemma 6.6 and Remark 6.7 supply the density and the torus representation.
+Proposition 6.8 uses this reduction at the Fibonacci shifts. Here it is
+applied to every real shift.
 -/
 
 namespace D5.S3.Fourier.GoldenInclusion
@@ -35,19 +38,16 @@ abbrev Torus := UnitAddCircle × UnitAddCircle
 /-- The phase of real time for the golden cosine sum. -/
 def timePhase (t : ℝ) : Torus := (↑t, ↑(φ * t))
 
-@[simp] theorem timePhase_zero : timePhase 0 = 0 := by
-  simp [timePhase]
-
 theorem timePhase_add (t s : ℝ) : timePhase (t + s) = timePhase t + timePhase s := by
   simp [timePhase, mul_add]
 
-theorem continuous_timePhase : Continuous timePhase :=
-  (AddCircle.continuous_mk' 1).prodMk
-    ((AddCircle.continuous_mk' 1).comp (continuous_const.mul continuous_id))
-
 private theorem denseRange_timePhase : DenseRange timePhase := by
-  have hd := (AddCircle.denseRange_zsmul_coe_iff (a := φ) (p := 1)).2
-    (by simpa using Real.goldenRatio_irrational)
+  have hd : DenseRange (fun n : ℤ => n • (↑φ : UnitAddCircle)) := by
+    rw [AddCircle.denseRange_zsmul_iff, addOrderOf_eq_zero_iff,
+      ← injective_zsmul_iff_not_isOfFinAddOrder]
+    intro n m hnm
+    apply D5.S1.Phase.goldenPhase_injective
+    simpa only [D5.S1.Phase.goldenPhase, ← zsmul_eq_mul, AddCircle.coe_zsmul] using hnm
   rintro ⟨x, y⟩
   obtain ⟨u, rfl⟩ := QuotientAddGroup.mk_surjective x
   let fiber (q : UnitAddCircle) : Torus := (↑u, ↑(φ * u) + q)
@@ -135,12 +135,6 @@ theorem cosineSum_eq_torusCosine (t : ℝ) : cosineSum t = torusCosine (timePhas
   have hcube : φ ^ 3 = 1 + 2 * φ := by
     nlinarith [Real.goldenRatio_sq, congrArg (φ * ·) Real.goldenRatio_sq]
   rw [timePhase, torusCosine_coe_eq_sum, cosineSum, Real.goldenRatio_sq, hcube]
-  ring_nf
-
-theorem cosineSum_eq_product (t : ℝ) :
-    cosineSum t = 8 * Real.cos (Real.pi * φ * t) ^ 2 *
-      Real.cos (Real.pi * φ ^ 2 * t) ^ 2 - 2 := by
-  rw [cosineSum_eq_torusCosine, timePhase, torusCosine_coe_eq_product, Real.goldenRatio_sq]
   ring_nf
 
 private theorem torusCosine_bounds (z : Torus) :
@@ -248,19 +242,6 @@ theorem torusDisplacement_coe_eq_zero_iff (x y : ℝ) :
   exact ⟨fun ⟨⟨n, hn⟩, ⟨m, hm⟩⟩ => ⟨n, m, hn, hm⟩,
     fun ⟨n, m, hn, hm⟩ => ⟨⟨n, hn⟩, ⟨m, hm⟩⟩⟩
 
-theorem translationError_eq_zero_iff (τ : ℝ) : translationError τ = 0 ↔ τ = 0 := by
-  rw [translationError_eq_torusDisplacement]
-  constructor
-  · intro h
-    obtain ⟨n, m, hn, hm⟩ := (torusDisplacement_coe_eq_zero_iff τ (φ * τ)).1 h
-    subst τ
-    have hn0 : D5.S1.Phase.goldenPhase n = D5.S1.Phase.goldenPhase 0 := by
-      rw [D5.S1.Phase.goldenPhase_zero, D5.S1.Phase.goldenPhase, mul_comm (n : ℝ) φ]
-      exact (AddCircle.coe_eq_zero_iff (1 : ℝ)).2 ⟨m, by simpa [zsmul_eq_mul] using hm⟩
-    simp [D5.S1.Phase.goldenPhase_injective hn0]
-  · rintro rfl
-    rw [timePhase_zero, torusDisplacement_eq_zero_iff]
-
 /-- Every sufficiently small displacement lies in a prescribed neighborhood of zero. -/
 theorem torusDisplacement_localizes {δ : ℝ} (hδ : 0 < δ) :
     ∃ η > 0, ∀ h : Torus, torusDisplacement h ≤ η → dist h 0 < δ := by
@@ -292,21 +273,6 @@ theorem mem_almostPeriods_iff (ε τ : ℝ) :
     τ ∈ almostPeriods ε ↔ torusDisplacement (timePhase τ) ≤ ε := by
   change translationError τ ≤ ε ↔ _
   rw [translationError_eq_torusDisplacement]
-
-theorem isClosed_almostPeriods (ε : ℝ) : IsClosed (almostPeriods ε) := by
-  have h : almostPeriods ε = {τ | torusDisplacement (timePhase τ) ≤ ε} :=
-    Set.ext fun τ => mem_almostPeriods_iff ε τ
-  rw [h]
-  exact isClosed_le (continuous_torusDisplacement.comp continuous_timePhase) continuous_const
-
-/-- Small almost periods in phase space are close to integer representatives in both coordinates. -/
-theorem almostPeriods_localize {δ : ℝ} (hδ : 0 < δ) :
-    ∃ η > 0, ∀ τ ∈ almostPeriods η,
-      |τ - round τ| < δ ∧ |φ * τ - round (φ * τ)| < δ := by
-  obtain ⟨η, hη, hlocal⟩ := torusDisplacement_localizes hδ
-  refine ⟨η, hη, fun τ hτ => ?_⟩
-  have h := hlocal (timePhase τ) ((mem_almostPeriods_iff η τ).1 hτ)
-  simpa [Prod.dist_eq, dist_zero_right, timePhase, UnitAddCircle.norm_eq, max_lt_iff] using h
 
 /-- The positive lengths for which every closed interval meets the actual almost periods. -/
 def inclusionLengths (ε : ℝ) : Set ℝ :=

@@ -43,26 +43,26 @@ Proposition 6.11 bounds the order of growth by $L(\varepsilon)\asymp\varepsilon^
 
 ## Gap
 
-The source proves the order bound and gives precise error asymptotics for particular Fibonacci shifts. Question 3 concerns the optimal inclusion length of the entire real sublevel set. The proof below uses a local quadratic estimate for the actual torus displacement and a comparison of the real closed-interval infimum with exact integer return gaps. [Proposition 6.8](https://arxiv.org/html/2611.00973v3#S6.Thmlemma8) · [Question 3](https://arxiv.org/html/2611.00973v3#Thmquestion3)
+Lemma 6.3 gives relative density for trigonometric polynomials. Proposition 6.11 gives two-sided order bounds, and Proposition 6.8 gives precise error asymptotics for the shifts $F_n/u$. Question 3 concerns the optimal inclusion length of the entire real sublevel set. The proof below uses a local quadratic estimate for the torus displacement in every direction and compares the real closed-interval infimum with exact integer return gaps. [Lemma 6.3](https://arxiv.org/html/2611.00973v3#S6.Thmlemma3) · [Proposition 6.8](https://arxiv.org/html/2611.00973v3#S6.Thmlemma8) · [Proposition 6.11](https://arxiv.org/html/2611.00973v3#S6.Thmlemma11) · [Question 3](https://arxiv.org/html/2611.00973v3#Thmquestion3)
 
 ## Route
 
 ### The actual translation defect
 
-On $\mathbb T^2=(\mathbb R/\mathbb Z)^2$ let
+Remark 6.7 represents the sum at positive scale $u$ by $C_S(t)=\Gamma(ut,\varphi ut)$. Its four-character formula on $\mathbb T^2=(\mathbb R/\mathbb Z)^2$ is [Remark 6.7](https://arxiv.org/html/2611.00973v3#S6.Thmlemma7)
 
 $$
 \Gamma(x,y)=\cos(2\pi x)+2\cos(2\pi y)+2\cos(2\pi(x+y))+\cos(2\pi(x+2y)).
 $$
 
-The identities $\varphi^2=1+\varphi$ and $\varphi^3=1+2\varphi$ give $C(t)=\Gamma(t,\varphi t)$. For any fixed first coordinate $x$, the real times $x+n$, $n\in\mathbb Z$, have second coordinates dense on the circle because $\varphi$ is irrational. Continuity therefore gives the exact equality for every real $\tau$
+At $u=1$, the identities $\varphi^2=1+\varphi$ and $\varphi^3=1+2\varphi$ give $C(t)=\Gamma(t,\varphi t)$. Lemma 6.6 proves real-line density for every positive scale. For $u=1$ and any fixed first coordinate $x$, the times $x+n$, $n\in\mathbb Z$, have second coordinates dense on the circle because $\varphi$ is irrational. Proposition 6.8 uses this density to evaluate the error for the Fibonacci shifts. Applying continuity to the translated difference gives the following equality at every real $\tau$. [Lemma 6.6](https://arxiv.org/html/2611.00973v3#S6.Thmlemma6) · [Proposition 6.8](https://arxiv.org/html/2611.00973v3#S6.Thmlemma8)
 
 $$
 \sup_{t\in\mathbb R}|C(t+\tau)-C(t)|=\Psi(\tau,\varphi\tau),\qquad
 \Psi(h)=\max_{z\in\mathbb T^2}|\Gamma(z+h)-\Gamma(z)|.
 $$
 
-With $H(u,v)=8\cos^2(\pi u)\cos^2(\pi v)-2$ one has $\Gamma(x,y)=H(y,x+y)$. The maximum $6$ is attained only at the torus identity, since both cosine squares must be $1$. Thus $\Psi(h)=0$ exactly on $\mathbb Z^2$ when viewed on real lifts. Define $D(h)=\max_z|\nabla\Gamma(z)\cdot h|$. The derivatives of $H$ at $(1/4,0)$ and $(0,1/4)$ give
+The product formula of Remark 6.7 is $\Gamma(x,y)=H(y,x+y)$ with $H(a,b)=8\cos^2(\pi a)\cos^2(\pi b)-2$. The maximum $6$ is attained only at the torus identity, since both cosine squares must be $1$. Thus $\Psi(h)=0$ exactly on $\mathbb Z^2$ when viewed on real lifts. Define $D(h)=\max_z|\nabla\Gamma(z)\cdot h|$. The leading coefficient in Proposition 6.8 gives $D(0,1)=6\sqrt3\,\pi$. For a bound in every direction, evaluate the derivatives of $H$ at $(1/4,0)$ and $(0,1/4)$. [Remark 6.7](https://arxiv.org/html/2611.00973v3#S6.Thmlemma7) · [Proposition 6.8](https://arxiv.org/html/2611.00973v3#S6.Thmlemma8)
 
 $$
 D(h)\ge 8\pi\max(|h_2|,\ |h_1+h_2|)\ge 4\pi\|h\|_\infty .

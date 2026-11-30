@@ -12,9 +12,11 @@ Lean statement: `D5/S3/Fourier/GoldenInclusion/CosineLocalModel.cosineDirectiona
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Michał Przybylski (2026). *The Golden Quadruple: Four Reals Whose Differences Form a Geometric Progression, Rigidity of the Golden Ratio, and a Bohr Almost Periodic Cosine Sum*. DOI: [10.48550/arXiv.2611.00973](https://doi.org/10.48550/arXiv.2611.00973). URL: <https://arxiv.org/html/2611.00973v3#Thmquestion3>.
+
 *Commentary.*
 
-The seminorm D(h) is the supremum over the torus of the absolute directional derivative in the real displacement h. Evaluating the derivative at selected phases gives a positive lower bound proportional to the maximum norm of h.
+The seminorm D(h) is the supremum over the torus of the absolute directional derivative in the real displacement h. Proposition 6.8 gives the first-order norm in the second phase direction from the Fibonacci shifts. For arbitrary h, two selected phases give a positive lower bound proportional to the maximum norm of h.
 
 **Theorem 1.2 (Uniform quadratic error for real phase lifts).**
 

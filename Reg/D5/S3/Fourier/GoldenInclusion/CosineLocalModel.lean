@@ -51,23 +51,13 @@ private theorem norm_positive : 0 < cosineDirectionalNorm (1, 0) := by
 private theorem norm_dependence : ∃ x y, cosineDirectionalNorm x ≠ cosineDirectionalNorm y :=
   ⟨(1, 0), 0, fun he => norm_positive.ne' (he.trans (map_zero _))⟩
 
-private abbrev derivativeSignature :=
-  SingleDependentReadout.signature Torus (fun _ => ℝ × ℝ) (fun _ => ℝ)
-
-private theorem derivative_dependence :
-    ObservationalDependence derivativeSignature
-      (realize derivativeSignature
-        (fun _ z h => cosineDirectionalDerivative z h) (fun e => nomatch e)) := by
-  intro _
-  have h : ∃ z : Torus, cosineDirectionalDerivative z (1, 0) ≠ 0 := by
-    by_contra! hz
-    exact norm_positive.ne' (by simp [cosineDirectionalNorm_eq_iSup, hz])
-  obtain ⟨z, hz⟩ := h
-  exact ⟨z, (1, 0), 0, fun he => hz (he.trans (map_zero _))⟩
-
-private theorem translationError_dependence : ∃ x y, translationError x ≠ translationError y :=
-  ⟨1, 0, fun h => one_ne_zero
-    ((translationError_eq_zero_iff 1).1 (h.trans ((translationError_eq_zero_iff 0).2 rfl)))⟩
+private theorem translationError_dependence : ∃ x y, translationError x ≠ translationError y := by
+  refine ⟨1 / 2, 0, fun h => ?_⟩
+  rw [translationError_eq_cosineDefect, translationError_eq_cosineDefect, mul_zero] at h
+  have hzero : cosineDefect (0, 0) = 0 := by
+    simpa only [Prod.zero_eq_mk] using cosineDefect_zero
+  obtain ⟨n, _, hn⟩ := (cosineDefect_eq_zero_iff _).mp (h.trans hzero)
+  exact int_cast_ne_half n (congrArg Prod.fst hn).symm
 
 namespace TranslationErrorEqCosineDefect
 
@@ -180,131 +170,6 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end CosineDefectEqZeroIff
-
-namespace CosineDefectGapAwayFromLattice
-
-def arena : Arena where
-  signature := (signature (ℝ × ℝ) (ℝ))
-  Law r := ∀ {δ : ℝ}, 0 < δ → ∃ η > 0, ∀ h : ℝ × ℝ,
-      δ ≤ ‖(h.1 - ↑(round h.1), h.2 - ↑(round h.2))‖ → η < r.readout () () h
-
-private def bad : Realization arena.signature :=
-  realize (signature (ℝ × ℝ) (ℝ)) (fun _ _ _ => 0) (fun e => nomatch e)
-
-private theorem rejected : ¬ arena.Law bad := by
-  intro h
-  let v : ℝ × ℝ := (1 / 2, 0)
-  let δ := ‖(v.1 - ↑(round v.1), v.2 - ↑(round v.2))‖
-  have hδ : 0 < δ := by
-    apply norm_pos_iff.mpr
-    intro hz
-    have hfirst : (1 / 2 : ℝ) - ↑(round (1 / 2 : ℝ)) = 0 :=
-      congrArg Prod.fst hz
-    exact int_cast_ne_half _ (sub_eq_zero.mp hfirst).symm
-  obtain ⟨η, hη, hnear⟩ := h hδ
-  exact hη.not_gt (hnear v le_rfl)
-
-def family : Registration arena (type_of% @cosineDefect_gap_away_from_lattice) where
-  actual := realize (signature (ℝ × ℝ) (ℝ))
-    (fun _ _ x => cosineDefect x) (fun e => nomatch e)
-  bridge := Iff.rfl
-  variation := ⟨@cosineDefect_gap_away_from_lattice, bad, rejected⟩
-  sensitivity := SingleDependentReadout.sensitivity arena.Law _ bad rejected
-  dependence := observe cosineDefect_dependence
-
-def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@cosineDefect_gap_away_from_lattice) (Realization (signature (ℝ × ℝ) (ℝ))) Unit Unit where
-  unitName := `D5.S3.Fourier.GoldenInclusion.cosineDefect_gap_away_from_lattice.__information_unit
-  realizationName := `Reg.D5.S3.Fourier.GoldenInclusion.CosineLocalModel.CosineDefectGapAwayFromLattice.family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨family⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize (signature (ℝ × ℝ) (ℝ))
-    (fun _ _ x => cosineDefect x) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Fourier.GoldenInclusion.CosineLocalModel
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "arg", "body", "arg", "body", "body", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg"]
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end CosineDefectGapAwayFromLattice
-
-namespace HasDerivAtTorusCosineShift
-
-def arena : Arena where
-  signature := derivativeSignature
-  Law r := ∀ (z : Torus) (h : ℝ × ℝ),
-      HasDerivAt (fun t : ℝ => torusCosine (z + ((↑(t * h.1), ↑(t * h.2)) : Torus)))
-        (r.readout () z h) 0
-
-private def bad : Realization arena.signature :=
-  realize derivativeSignature (fun _ _ _ => 1) (fun e => nomatch e)
-
-private theorem rejected : ¬ arena.Law bad := by
-  intro h
-  have he := (h 0 0).unique (hasDerivAt_torusCosine_shift 0 0)
-  exact one_ne_zero (he.trans (map_zero _))
-
-def family : Registration arena (type_of% @hasDerivAt_torusCosine_shift) where
-  actual := realize derivativeSignature
-    (fun _ z x => cosineDirectionalDerivative z x) (fun e => nomatch e)
-  bridge := Iff.rfl
-  variation := ⟨@hasDerivAt_torusCosine_shift, bad, rejected⟩
-  sensitivity := SingleDependentReadout.sensitivity arena.Law _ bad rejected
-  dependence := derivative_dependence
-
-def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@hasDerivAt_torusCosine_shift) (Realization derivativeSignature) Unit Unit where
-  unitName := `D5.S3.Fourier.GoldenInclusion.hasDerivAt_torusCosine_shift.__information_unit
-  realizationName := `Reg.D5.S3.Fourier.GoldenInclusion.CosineLocalModel.HasDerivAtTorusCosineShift.family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨family⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize derivativeSignature
-    (fun _ z x => cosineDirectionalDerivative z x) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Fourier.GoldenInclusion.CosineLocalModel
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg"]
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end HasDerivAtTorusCosineShift
 
 namespace CosineDirectionalNormEqISup
 

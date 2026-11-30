@@ -24,11 +24,13 @@ Lean statement: `D5/S3/Fourier/GoldenInclusion/GoldenOrbitGap.golden_window_gap`
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Michał Przybylski (2026). *The Golden Quadruple: Four Reals Whose Differences Form a Geometric Progression, Rigidity of the Golden Ratio, and a Bohr Almost Periodic Cosine Sum*. DOI: [10.48550/arXiv.2611.00973](https://doi.org/10.48550/arXiv.2611.00973). URL: <https://arxiv.org/html/2611.00973v3#Thmquestion3>.
+
 *Commentary.*
 
 For every natural j and real a and w with φ⁻ʲ < w < φ^(1−j), each block of F(j+2) consecutive integers contains a return. Some pair of consecutive returns is exactly F(j+2) apart.
 
-Consecutive Fibonacci steps supply signed rotation displacements, and Cassini’s identity gives an integer coordinate basis for testing shorter steps. The conclusion applies to an arbitrary window position under the strict full-width bounds.
+Slater’s circle-gap and return-step results give the classical context. Proposition 6.11 of Przybylski uses Fibonacci steps and Cassini’s identity to bound the order of the real inclusion length. Here Cassini’s identity gives integer coordinates for testing every shorter step, yielding a sharp integer gap for arbitrary window position under the strict full-width bounds.
 
 ## References
 

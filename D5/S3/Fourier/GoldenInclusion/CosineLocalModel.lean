@@ -69,18 +69,6 @@ theorem cosineDefect_eq_zero_iff (h : ℝ × ℝ) :
   exact ⟨fun ⟨n, m, hn, hm⟩ => ⟨n, m, hn.symm, hm.symm⟩,
     fun ⟨n, m, hn, hm⟩ => ⟨n, m, hn.symm, hm.symm⟩⟩
 
-/-- The defect has a uniform positive gap outside any fixed neighborhood of the lattice. -/
-theorem cosineDefect_gap_away_from_lattice {δ : ℝ} (hδ : 0 < δ) :
-    ∃ η > 0, ∀ h : ℝ × ℝ,
-      δ ≤ ‖(h.1 - ↑(round h.1), h.2 - ↑(round h.2))‖ → η < cosineDefect h := by
-  obtain ⟨η, hη, hloc⟩ := torusDisplacement_localizes hδ
-  refine ⟨η, hη, fun h hfar => lt_of_not_ge fun hsmall => ?_⟩
-  have hnear := hloc (phaseOf h) hsmall
-  rw [Prod.dist_eq] at hnear
-  change max (dist (↑h.1 : UnitAddCircle) 0) (dist (↑h.2 : UnitAddCircle) 0) < δ at hnear
-  simp only [dist_zero_right, UnitAddCircle.norm_eq] at hnear
-  exact hnear.not_ge (by simpa only [Prod.norm_mk, Real.norm_eq_abs] using hfar)
-
 private def circleRe (x : UnitAddCircle) : ℝ := (AddCircle.toCircle x : ℂ).re
 private def circleIm (x : UnitAddCircle) : ℝ := (AddCircle.toCircle x : ℂ).im
 
@@ -128,20 +116,6 @@ private theorem hasDerivAt_cos_affine (a u t : ℝ) :
   have h : HasDerivAt (fun s : ℝ => a + s * u) u t := by
     simpa only [id_eq, one_mul] using (((hasDerivAt_id t).mul_const u).const_add a)
   exact (Real.hasDerivAt_cos _).comp t h
-
-theorem hasDerivAt_torusCosine_shift (z : Torus) (h : ℝ × ℝ) :
-    HasDerivAt (fun t : ℝ => torusCosine (z + ((↑(t * h.1), ↑(t * h.2)) : Torus)))
-      (cosineDirectionalDerivative z h) 0 := by
-  change HasDerivAt (fun t : ℝ => torusCosine (z + phaseOf (t • h))) _ _
-  obtain ⟨z, rfl⟩ := phaseOf_surjective z
-  simp only [torusCosine_path, cosineDirectionalDerivative_lift]
-  have hu := (hasDerivAt_cos_affine (ω * z.2) (ω * h.2) 0).const_add 1
-  have hv := (hasDerivAt_cos_affine (ω * (z.1 + z.2)) (ω * (h.1 + h.2)) 0).const_add 1
-  convert ((hu.mul hv).const_mul 2).sub_const 2 using 1
-  · funext t
-    simp only [Pi.mul_apply]
-    ring
-  · simp only [zero_mul, add_zero]
 
 private theorem abs_one_add_cos_le (x : ℝ) : |1 + Real.cos x| ≤ 2 := by
   rw [abs_of_nonneg (by linarith [Real.neg_one_le_cos x])]
