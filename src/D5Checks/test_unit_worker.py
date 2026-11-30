@@ -239,6 +239,8 @@ class WorkerTests(unittest.TestCase):
             instance = worker.Worker({"compiler_dag":{"units":{}}}, {}, self.directory, self.store, budgeted=True)
         instance.external = []
         operations = []
+        cache = self.directory / "audit-cache"
+        record = "a" * 64 + ".json"
 
         def dispatch(argv, **kwargs):
             self.assertEqual(argv[:3], instance.budget)
@@ -249,12 +251,19 @@ class WorkerTests(unittest.TestCase):
             self.assertEqual(executable, instance.audit_executable)
             self.assertEqual(clients, ["D5.Dependency", name])
             self.assertEqual(basis, ["OmegaInit.Core"])
+            if hosted is None:
+                (cache / "produced").mkdir(parents=True)
+                worker.put_json(cache / "produced" / record, {"successful": True})
+            else:
+                restored = cache / "restored" / record
+                self.assertEqual(worker.json.loads(restored.read_bytes()), {"successful": True})
             worker.put_json(report, {"declarations": [row, {"module": "D5.Dependency", "name": "helper"}]})
         unit = {"module":name, "owners":["D5.Dependency", name], "basis":["OmegaInit.Core"], "comparisons":["strict","hosted"]}
         with patch.object(worker.portable, "build_audit", side_effect=AssertionError("unexpected relink")), \
              patch.object(worker.portable, "compare_consumers", side_effect=compare) as audit, \
              patch.object(worker.portable, "backend_plan", return_value={"mathlibOnly": {}, "declarations": []}), \
              patch.object(worker, "upstream_portable") as package, patch.object(worker.subprocess, "run", side_effect=dispatch):
+            package.return_value.clean_environment.return_value = {"OMEGA_AUDIT_CACHE": str(cache)}
             instance.units["report.json"] = unit
             instance.select_many([name])
             instance.select_many([name])
