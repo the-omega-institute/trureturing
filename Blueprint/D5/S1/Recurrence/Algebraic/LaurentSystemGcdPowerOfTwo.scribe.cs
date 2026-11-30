@@ -66,7 +66,8 @@ internal sealed class LaurentSystemGcdPowerOfTwoDocument : IScribeDocumentDefini
                         + "and division by units identify the integral prefix with this cycle. These facts "
                         + "and the nonnegative 2-adic valuations extend "
                         + "integrality by induction. They also give the gcd's prime support."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem, new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("svinin-2026-forward-gcd"), ResolutionKind.Proved)))));
 
     private static DocumentBlock Definition(string name, string title, AssessedProvenance provenance, string statement) =>
         Describe.Lean(DescribeId.Create("svinin-" + name.ToLowerInvariant()),
