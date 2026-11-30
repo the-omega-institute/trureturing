@@ -39,9 +39,9 @@ variable {R : Type*} [Ring R]
 @[expose] def Supported (g : R → Option R) (x : R) : Prop :=
   ∃ u, g x = some u
 
-/-- The g-plus relation with its reflexive-inverse sandwich. -/
+/-- The g-plus relation with the sandwich equation from Definition 3.7. -/
 @[expose] def Plus (g : R → Option R) (x y : R) : Prop :=
-  SpaceLE x y ∧ ∃ u, g x = some u ∧ u * y * u = u
+  SpaceLE x y ∧ ∃ u, g x = some u ∧ x = x * u * y * u * x
 
 /-- The strong g-plus relation compares the two selected inverses by minus order. -/
 @[expose] def StrongPlus (g : R → Option R) (x y : R) : Prop :=
@@ -61,9 +61,10 @@ private theorem space_trans {x y z : R} (hxy : SpaceLE x y) (hyz : SpaceLE y z) 
   obtain ⟨⟨s, hs⟩, ⟨t, ht⟩⟩ := hyz
   exact ⟨⟨s * r, by rw [hr, hs, mul_assoc]⟩, ⟨l * t, by rw [hl, ht, mul_assoc]⟩⟩
 
-private theorem sandwich_iff {x y u : R} (hInner : x * u * x = x)
-    (hOuter : u * x * u = u) :
+private theorem sandwich_iff {g : R → Option R} {x y u : R}
+    (hg : ReflexiveSelection g) (hSelected : g x = some u) :
     x = x * u * y * u * x ↔ u * y * u = u := by
+  obtain ⟨hInner, hOuter⟩ := hg x u hSelected
   constructor
   · intro h
     calc
@@ -251,26 +252,25 @@ private theorem selection_transitive ⦃x y z : Upper⦄ (hxy : Plus selection x
   · rcases selected_cases hv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨hvy, hyv⟩
     · exact (a_ne_zero (space_zero hxySpace)).elim
     · exact ⟨hyzSpace, a, hv, ht⟩
-    · exact ⟨hxzSpace, a, hu, sandwich_a ht⟩
-    · rw [unit_successor hvy hyv ht]
+    · have hczc := (sandwich_iff selection_valid hv).mp ht
+      exact ⟨hxzSpace, a, hu, (sandwich_iff selection_valid hu).mpr (sandwich_a hczc)⟩
+    · rw [unit_successor hvy hyv ((sandwich_iff selection_valid hv).mp ht)]
       exact ⟨hxySpace, a, hu, hs⟩
   · rcases selected_cases hv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨hvy, hyv⟩
     · exact (b_ne_zero (space_zero hxySpace)).elim
     · exact (b_not_space_a hxySpace).elim
     · exact ⟨hyzSpace, c, hv, ht⟩
-    · rw [unit_successor hvy hyv ht]
+    · rw [unit_successor hvy hyv ((sandwich_iff selection_valid hv).mp ht)]
       exact ⟨hxySpace, c, hu, hs⟩
-  · have hy := unit_successor hux hxu hs
+  · have hy := unit_successor hux hxu ((sandwich_iff selection_valid hu).mp hs)
     subst y
     exact ⟨hyzSpace, v, hv, ht⟩
 
 private theorem a_plus_b : Plus selection a b :=
-  ⟨⟨⟨a, ba.symm⟩, ⟨a, ab.symm⟩⟩, a, select_a, by rw [ab, a_sq]⟩
+  ⟨⟨⟨a, ba.symm⟩, ⟨a, ab.symm⟩⟩, a, select_a, by simp only [a_sq, ab]⟩
 
 private theorem b_plus_one : Plus selection b 1 := by
   refine ⟨⟨⟨b, by rw [one_mul]⟩, ⟨b, by rw [mul_one]⟩⟩, c, select_b, ?_⟩
-  obtain ⟨hInner, hOuter⟩ := selection_valid b c select_b
-  apply (sandwich_iff hInner hOuter).mp
   rw [mul_one, bc, c_sq, cb]
 
 private theorem a_not_minus_c : ¬ MinusOrder a c := by
