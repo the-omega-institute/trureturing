@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Reliability/Cographic.cycleColumns_in
 
 *Commentary.*
 
-Columns indexed by deleted edges are independent over the field with two elements exactly when deletion preserves connectivity. A cut gives a dependence and a surviving path isolates a deleted edge in a simple cycle.
+Suppose the original multigraph is connected, its edge-label set is finite, and the row indicators span its binary cycle space. The columns indexed by a set of deleted edges are independent over the field with two elements exactly when deletion preserves connectivity. A cut gives a dependence and a surviving path isolates a deleted edge in a simple cycle.
 
 **Theorem 1.6 (Distinct supporting cycles).**
 
@@ -114,7 +114,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Reliability/Cographic.degreePiece_eq_
 
 *Commentary.*
 
-With independent columns for every deletable edge set, the degree-n quotient piece is spanned by squarefree monomials of deletable n-element sets. A cut monomial vanishes, and the cycle equations replace repeated variables with variables outside the support.
+Suppose the graph has finitely many edge labels and the rows come from a finite family of simple cycles in the graph, with independent columns for every deletable edge set. The degree-n quotient piece equals the span of squarefree monomials of deletable n-element sets. A cut monomial vanishes, and the cycle equations replace repeated variables with variables outside the support.
 
 **Theorem 1.9 (Independent cographic columns).**
 

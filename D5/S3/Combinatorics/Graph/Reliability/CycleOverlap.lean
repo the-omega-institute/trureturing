@@ -856,13 +856,18 @@ theorem graph_reliability_overlap {C : I → Finset (Edges G)}
       (∀ n, (reliabilityH G).coeff n ≤ (((L.map (cycleBlockPolynomial C)).prod).coeff n : ℤ)) ∧
       (∀ n, ((L.map (cycleBlockPolynomial C)).prod).coeff n ≤
         (∏ j, singletonPolynomial (C j).card).coeff n) ∧
+      (((L.map (cycleBlockPolynomial C)).prod).coeff 1 +
+        (L.map (fun
+          | .inl _ => 0
+          | .inr (j, k) => (C j ∩ C k).card)).sum =
+        (∏ j, singletonPolynomial (C j).card).coeff 1) ∧
       ((∃ j k, Sum.inr (j, k) ∈ L ∧ (C j ∩ C k).Nonempty) →
         ((L.map (cycleBlockPolynomial C)).prod).coeff 1 <
           (∏ j, singletonPolynomial (C j).card).coeff 1) := by
   have hDistinct : Function.Injective C := fun j k hjk =>
     hC.independent.injective (congrArg cycleIndicator hjk)
   refine ⟨reliabilityR_factorization (Fintype.card_pos_iff.mpr hG.nonempty)
-    deletable_size_bound, ?_, ?_, ?_⟩
+    deletable_size_bound, ?_, ?_, ?_, ?_⟩
   · intro n
     let order : LinearOrder (Edges G) :=
       LinearOrder.lift' (Fintype.equivFin (Edges G)) (Fintype.equivFin (Edges G)).injective
@@ -874,6 +879,8 @@ theorem graph_reliability_overlap {C : I → Finset (Edges G)}
     exact h
   · intro n
     have h := coeff_overlaps_le_lengthBlocks C L hL n
+    rwa [lengthBlocks_eq_prod_cycles C L hDisj, hCover] at h
+  · have h := coeff_one_overlap_add_sum C hC.simple hDistinct L hL
     rwa [lengthBlocks_eq_prod_cycles C L hDisj, hCover] at h
   · exact coeff_one_overlap_lt_of_nonempty C hC.simple hDistinct L hL hDisj hCover
 
