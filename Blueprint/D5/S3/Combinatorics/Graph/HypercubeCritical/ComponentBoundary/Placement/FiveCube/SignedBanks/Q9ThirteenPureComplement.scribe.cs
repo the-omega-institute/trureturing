@@ -27,6 +27,41 @@ internal sealed class Q9ThirteenPureComplementDocument : IScribeDocumentDefiniti
                 Blocks(
                     Paragraph(Text("Choose a minimal nonzero transverse codeword in the pure part of one colour. A linear combination cancelling one coordinate would have smaller support, so the shortening to its support is one-dimensional. The opposite colour gives a nonzero vector on the complement. Self-duality of the eight-dimensional transverse code bounds the circuit size by eight.")),
                     Paragraph(Text("At size eight the complementary shortening is one-dimensional. A transverse star in that complement supplies a nonzero codeword and would force the opposite colour to use exactly that star. The four-leaf orbit obstruction excludes this case from the 129-point chosen side of the five-free-axis branch of Hong, Wu and Xia's Problem 2. https://arxiv.org/html/2610.09483v1#Thmproblem2"))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-eight-circuit-star-or-cycles"),
+                DeclarationHandle.Create(Directory + "Q9EightCircuitComplement.eight_pure_line_star_or_cycles"),
+                H("An eight-bank pure line forces a pure star or complementary eight-cycles"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The cube action gives three eight-bank support shapes. In each case the opposite colour occupies the support of the complementary shortened line. Its support is a star, three parallel edges, or an induced eight-cycle.")),
+                    Paragraph(Text("Connectivity rules out the star. With three parallel edges, the count of thirteen pure banks forces the first colour to occupy a bank that completes a pure star. In the cycle case the two cycles partition the transverse cube and the same count forces exactly three mixed banks."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-cycle-shell-capacity"),
+                DeclarationHandle.Create(Directory + "Q9CycleShellCapacity.capacity_le_110"),
+                H("The anchored eight-cycle model has chosen capacity at most 110"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Five ternary coefficients give the shell field. The free Huang row gives the other free parity. Every transverse bank has two neighbours on the eight-cycle, so their equal chosen memberships cancel in the parity readout. The cubicity test on the chosen side uses the free neighbour count and the two possible transverse neighbours.")),
+                    Paragraph(Text("The finite check considers all nonzero shell labels and each of the three possible mixed triples through the anchor. It bounds the combined chosen occupancy by 110 after the forbidden contacts are removed."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-cycle-orbit-capacity"),
+                DeclarationHandle.Create(Directory + "Q9CycleExclusion.cycle_orbit_capacity"),
+                H("Each complementary eight-cycle orbit has chosen capacity at most 110"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The cycle stabilizer acts transitively on its banks, so a mixed bank moves to bank zero. Translating the free coordinates sends a chosen point of the other colour to the origin. The action preserves both the distance-two restrictions and the chosen occupancy.")),
+                    Paragraph(Text("The four exterior rows force the cycle shortening to be a line. The shared origin confines the line's free profile to the five words at distance four. The parity readout and the capacity calculation then give the same bound in the original coordinates."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-thirteen-seven-bank-word"),
+                DeclarationHandle.Create(Directory + "Q9ThirteenPureSevenCircuit.pure_word_le_seven"),
+                H("A thirteen-pure candidate has a pure word on at most seven banks"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("A pure line on eight banks leaves three possible complementary shapes. A complementary star is excluded by connectivity. The six-bank complement forces a smaller pure star on the first colour. The complementary cycle has capacity 110, below the required 129."))),
                 DescribeRole.Theorem)),
         []));
 }

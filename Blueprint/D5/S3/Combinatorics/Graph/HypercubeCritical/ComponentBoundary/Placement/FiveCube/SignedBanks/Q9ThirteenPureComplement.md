@@ -32,7 +32,65 @@ Choose a minimal nonzero transverse codeword in the pure part of one colour. A l
 
 At size eight the complementary shortening is one-dimensional. A transverse star in that complement supplies a nonzero codeword and would force the opposite colour to use exactly that star. The four-leaf orbit obstruction excludes this case from the 129-point chosen side of the five-free-axis branch of Hong, Wu and Xia's Problem 2. https://arxiv.org/html/2610.09483v1#Thmproblem2
 
+**Theorem 1.3 (An eight-bank pure line forces a pure star or complementary eight-cycles).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9EightCircuitComplement.eight_pure_line_star_or_cycles`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9EightCircuitComplement.eight_pure_line_star_or_cycles` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The cube action gives three eight-bank support shapes. In each case the opposite colour occupies the support of the complementary shortened line. Its support is a star, three parallel edges, or an induced eight-cycle.
+
+Connectivity rules out the star. With three parallel edges, the count of thirteen pure banks forces the first colour to occupy a bank that completes a pure star. In the cycle case the two cycles partition the transverse cube and the same count forces exactly three mixed banks.
+
+**Theorem 1.4 (The anchored eight-cycle model has chosen capacity at most 110).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9CycleShellCapacity.capacity_le_110`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9CycleShellCapacity.capacity_le_110` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Five ternary coefficients give the shell field. The free Huang row gives the other free parity. Every transverse bank has two neighbours on the eight-cycle, so their equal chosen memberships cancel in the parity readout. The cubicity test on the chosen side uses the free neighbour count and the two possible transverse neighbours.
+
+The finite check considers all nonzero shell labels and each of the three possible mixed triples through the anchor. It bounds the combined chosen occupancy by 110 after the forbidden contacts are removed.
+
+**Theorem 1.5 (Each complementary eight-cycle orbit has chosen capacity at most 110).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9CycleExclusion.cycle_orbit_capacity`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9CycleExclusion.cycle_orbit_capacity` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The cycle stabilizer acts transitively on its banks, so a mixed bank moves to bank zero. Translating the free coordinates sends a chosen point of the other colour to the origin. The action preserves both the distance-two restrictions and the chosen occupancy.
+
+The four exterior rows force the cycle shortening to be a line. The shared origin confines the line's free profile to the five words at distance four. The parity readout and the capacity calculation then give the same bound in the original coordinates.
+
+**Theorem 1.6 (A thirteen-pure candidate has a pure word on at most seven banks).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenPureSevenCircuit.pure_word_le_seven`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenPureSevenCircuit.pure_word_le_seven` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A pure line on eight banks leaves three possible complementary shapes. A complementary star is excluded by connectivity. The six-bank complement forces a smaller pure star on the first colour. The complementary cycle has capacity 110, below the required 129.
+
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9CycleExclusion.cycle_orbit_capacity`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9CycleShellCapacity.capacity_le_110`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9EightCircuitComplement.eight_pure_line_star_or_cycles`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9PureStarExclusion.no_chosen_star`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenPureComplement.small_pure_line_of_thirteen_pure`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenPureSevenCircuit.pure_word_le_seven`
