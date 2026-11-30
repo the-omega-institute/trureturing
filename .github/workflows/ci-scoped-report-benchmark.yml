@@ -48,7 +48,9 @@ jobs:
           persist-credentials: false
           path: benchmark-controller
           sparse-checkout-cone-mode: false
-          sparse-checkout: .github/scripts/report-resource-service.py
+          sparse-checkout: |
+            .github/scripts/report-resource-service.py
+            .github/scripts/scoped-report-release-check.py
       - name: Retain the reviewed request controller
         if: inputs.request_cgroup
         run: |
@@ -60,7 +62,7 @@ jobs:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
         run: |
           if [[ "$REQUEST_CGROUP" == true ]]; then
-            [[ "$REQUESTED_SHA" == 8df9caa5e507f571660fa5312ac7c649ace07277 ]]
+            [[ "$REQUESTED_SHA" == a795394d03b80cb34518e4f9521a49b97e7f0b84 ]]
           elif [[ -n "$REQUESTED_SHA" && "$REQUESTED_SHA" != 4f11a022a4a644e7e7dc744709b1a22d97f6eb94 ]]; then
             echo 'Unknown scoped-report candidate commit' >&2
             exit 1
@@ -268,6 +270,9 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
+      - name: 在当前已发布报告索引恢复范围后运行生产报告及消费者
+        if: inputs.smoke && inputs.request_cgroup
+        run: python3 -B "$RUNNER_TEMP/benchmark-controller/.github/scripts/scoped-report-release-check.py"
       - name: 验证报告内容核验后的实际并发
         if: inputs.smoke && inputs.request_cgroup && matrix.scope == 218
         run: |
@@ -409,6 +414,7 @@ jobs:
           path: |
             ${{ runner.temp }}/bench/comparison.json
             ${{ runner.temp }}/bench/compiler-restore.json
+            ${{ runner.temp }}/bench/report-release.json
             ${{ runner.temp }}/bench/compiled.json
             ${{ runner.temp }}/bench/reference.json
             ${{ runner.temp }}/bench/build-server-*.json
