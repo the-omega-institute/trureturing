@@ -27,6 +27,7 @@ verify-omegamath-release:
 
 install-tools:
 	@python3 -I -B .github/scripts/install-tools.py
+	@python3 -I -B .github/scripts/install-chrono-pr.py
 
 # A recursive dry run can print the planned sub-make before tools are installed.
 ifeq ($(wildcard tools/Makefile),)
