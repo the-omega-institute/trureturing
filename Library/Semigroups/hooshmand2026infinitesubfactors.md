@@ -5,10 +5,11 @@ year: 2026
 title: Subindices and subfactors of infinite groups and numbers
 doi: 10.48550/arXiv.2604.08724
 url: https://arxiv.org/abs/2604.08724v1
-claim: Problem 2.14(b) asks whether one subset of an infinite group can admit both finite and infinite maximal right subfactor algorithm runs. Section 1.4(g1) asks whether exhaustive iterated left differences with finite stabilization force at least one right subindex to be finite.
+claim: Problem 2.14(b) asks whether one subset of an infinite group can admit both finite and infinite maximal right subfactor algorithm runs. Section 1.4(g1) asks whether exhaustive iterated left differences with finite stabilization force at least one right subindex to be finite. Section 1.4(g2) asks whether exhaustive left differences in a countably infinite group give right index ℵ₀ exactly when the left difference length is infinite.
 strata_touched:
   - D5/S3/Arith/Additive/HooshmandProblem214b
   - D5/S3/Arith/Additive/HooshmandG1Refutation
+  - D5/S3/Arith/Additive/HooshmandG2Forward
 license: citation-only
 triage: anchor
 ---
@@ -24,6 +25,10 @@ Full paper: https://arxiv.org/pdf/2604.08724v1
 - [§2.2 The RSFA algorithm for infinite groups / §2.2 无限群的右子因子算法](https://arxiv.org/html/2604.08724v1#S2.SS2)
 - [Problem 2.14(b) / 问题 2.14(b)](https://arxiv.org/html/2604.08724v1#S2.I8.i2)
 - [§1.4(g1) Finite left difference length and right subindices / §1.4(g1) 有限左差长度与右子指标](https://arxiv.org/html/2604.08724v1#S1.SS4.p2)
+- [§1.4(g), including the full (g2) clause / §1.4(g) 含完整 (g2) 子句](https://arxiv.org/html/2604.08724v1#S1.SS4.p2.1)
+- [§1, least consecutive-equality index / §1 最小相邻相等指标](https://arxiv.org/html/2604.08724v1#S1.p3.5)
+- [§1.2, right upper and lower subindices / §1.2 右上与右下子指标](https://arxiv.org/html/2604.08724v1#S1.Ex12)
+- [§1.2, common value defining the right index / §1.2 定义右指标的共同值](https://arxiv.org/html/2604.08724v1#S1.I2.i1.p1.1)
 
 DOI: https://doi.org/10.48550/arXiv.2604.08724
 
