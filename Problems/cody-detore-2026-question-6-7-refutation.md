@@ -97,4 +97,8 @@ source registration in the
   chromatic number of four give a negative answer to Question 6.7.
 - **Open here.** The classification of finite trees and admissible
   parameter pairs for which perfection holds lies beyond this witness.
-- **ASSUMED-UNVERIFIED.** The search does not establish literary priority.
+
+## ASSUMED-UNVERIFIED
+
+The literature screen is bounded to the sources listed above. Literary priority
+remains unverified.
