@@ -1,0 +1,31 @@
+[tools."http:trureturing-omega-release"]
+version = "0.1.0-alpha.1"
+bin = "trureturing-omega-release"
+
+[tools."http:trureturing-omega-release".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/v0.1.0-alpha.1/trureturing-omega-release-linux-aarch64"
+checksum = "sha256:cab0b052abc6926cfdda8240b41d9cdb763daaa5b65919417c5763446d3e3d01"
+
+[tools."http:trureturing-omega-release".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/v0.1.0-alpha.1/trureturing-omega-release-linux-x86_64"
+checksum = "sha256:988420d6db074accab53ff650b2aa9778d234db2978eddb9a342e0a528d06e7c"
+
+[tools."http:trureturing-omega-release".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/v0.1.0-alpha.1/trureturing-omega-release-macos-aarch64"
+checksum = "sha256:6eb080e5d622a5d1a0a1009c122f144222d25f2e7a77577c23a154d0fad5c796"
+
+[tools."http:chrono-distribution"]
+version = "0.1.9-alpha.3"
+bin = "chrono-distribution"
+
+[tools."http:chrono-distribution".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-distribution/releases/download/v0.1.9-alpha.3/chrono-distribution-linux-aarch64"
+checksum = "sha256:dbbe7fd3303c63a7fe9e0844f02343fdd4274934965378b9daf4329a43161862"
+
+[tools."http:chrono-distribution".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-distribution/releases/download/v0.1.9-alpha.3/chrono-distribution-linux-x86_64"
+checksum = "sha256:be64cf0a70db271bbb4a63091b744f3bb562a9848089be3d8f1c901ebfdf44f6"
+
+[tools."http:chrono-distribution".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-distribution/releases/download/v0.1.9-alpha.3/chrono-distribution-macos-aarch64"
+checksum = "sha256:83b937af38cb2316491f4c09c7db3f5b78a8f718bfc08cb0604b11e18a705465"
