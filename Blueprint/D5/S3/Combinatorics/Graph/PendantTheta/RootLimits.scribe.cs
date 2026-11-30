@@ -21,7 +21,7 @@ internal sealed class RootLimitsDocument : IScribeDocumentDefinition
         Blocks(
             Node("root-value", "rootValue", "The complex evaluation",
                 Definition(), DescribeRole.Definition,
-                "Write P(n, z) for rootValue n z. The evaluation is defined for every natural n and complex z, with both powers in the difference taken at natural exponents."),
+                "The evaluation is defined for every natural n and complex z, with both powers in the difference taken at natural exponents."),
             Node("root-mem-locus", "root_mem_locus", "Every positive-index root belongs to the locus",
                 RootMembership(), DescribeRole.Theorem,
                 "The factors outside the difference account for the roots 0 and −1. The point 0 already satisfies the equimodular equality. At any other root the difference of powers vanishes. Taking moduli gives equal nth powers of two nonnegative real numbers, which are equal because n is positive."),
@@ -30,7 +30,7 @@ internal sealed class RootLimitsDocument : IScribeDocumentDefinition
                 "The equimodular equality defines a closed subset of the complex plane by continuity of both moduli. Its union with the singleton {−1} is closed. Each term is in the union by the positive-index inclusion, so the complex limit lies there as well. The indices only need to be positive at each term."),
             Node("locus-root-sequence", "locus_root_sequence", "A convergent root sequence at every successive index",
                 LocusSequence(), DescribeRole.Theorem,
-                "The point 0 is approached by the constant zero sequence. At any other point z on the equimodular locus, the quotient w = (1 + z)²/(1 + 2z) is defined, has modulus one and differs from 1. Choose uₖ converging to w with uₖ raised to k + 1 equal to 1. Writing c = z + 1 − w gives c² = w(w − 1), which is nonzero. The principal complex square root of uₖ(uₖ − 1)/c² tends to 1. Adding uₖ − 1 to c times that square root gives r(k), which tends to z and satisfies (1 + r(k))² = uₖ(1 + 2r(k)). Raising this relation to k + 1 shows that P(k + 1, r(k)) vanishes."),
+                "The point 0 is approached by the constant zero sequence. At any other point z on the equimodular locus, the quotient w = (1 + z)²/(1 + 2z) is defined, has modulus one and differs from 1. Choose uₖ converging to w with uₖ raised to k + 1 equal to 1. Writing c = z + 1 − w gives c² = w(w − 1), which is nonzero. The principal complex square root of uₖ(uₖ − 1)/c² tends to 1. Adding uₖ − 1 to c times that square root gives r(k), which tends to z and satisfies (1 + r(k))² = uₖ(1 + 2r(k)). Raising this relation to k + 1 makes the difference of powers vanish."),
             Node("root-limits-iff", "root_limits_iff", "The full finite root-limit set",
                 LimitEquivalence(), DescribeRole.Theorem,
                 "Every convergent sequence of roots at strictly increasing positive indices has its limit in the stated union. Conversely, use the indices k + 1 throughout. At −1 take the constant sequence −1. At each point satisfying the equimodular equality, take the sequence furnished for the successive positive indices."))));
@@ -92,7 +92,7 @@ internal sealed class RootLimitsDocument : IScribeDocumentDefinition
         Parenthesized(Seq(Forall, Sp, Binder(Variable, Naturals), Comma, Sp, body));
 
     private static Formula Convergence() =>
-        Seq(new Formula.Subscript(Lim, Seq(Variable, Sp, To, Sp, Infty)), Sp, Term(Roots), Eq, Point);
+        Call("Tendsto", Roots, F.Id("atTop"), Call("nhds", Point));
 
     private static Formula SequenceType(Formula range) => Seq(Naturals, Sp, To, Sp, range);
     private static Formula Binder(Formula variable, Formula type) =>
@@ -100,7 +100,7 @@ internal sealed class RootLimitsDocument : IScribeDocumentDefinition
     private static Formula Parenthesized(Formula body) => Seq(Open, body, Close);
     private static Formula Power(Formula value, Formula exponent) => new Formula.Power(value, exponent);
     private static Formula Term(Formula sequence) => new Formula.Apply(sequence, [Variable]);
-    private static Formula Value(Formula index, Formula point) => new Formula.Apply(F.Id("P"), [index, point]);
+    private static Formula Value(Formula index, Formula point) => Call("rootValue", index, point);
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);
 }

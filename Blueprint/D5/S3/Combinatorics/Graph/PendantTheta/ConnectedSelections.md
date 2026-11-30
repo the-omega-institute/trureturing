@@ -88,19 +88,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.thet
 
 For any natural n, thetaGraph n is the simple graph on Vertex n. The edges are s to its leaf, t to its leaf, and, for each i in Fin n, the three successive edges from s through pathVertex i false and pathVertex i true to t. Adjacency allows either orientation of each of these edges.
 
-**Definition 1.8 (Domination by a vertex selection).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.IsDominatingSet`
-
-*Formalization.* `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.IsDominatingSet` (`✓ std3`).
-
-*Citation.* Pingping Shao; Chengye Zhao (2026). *On the Roots of Connected Domination Polynomials*. DOI: [10.48550/arXiv.2609.06569](https://doi.org/10.48550/arXiv.2609.06569). URL: <https://arxiv.org/abs/2609.06569v5>.
-
-*Commentary.*
-
-For any natural n and finite subset S of Vertex n, IsDominatingSet S means that every vertex of thetaGraph n either belongs to S or has a neighbor in S.
-
-**Definition 1.9 (Connected domination).**
+**Definition 1.8 (Connected domination).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.IsConnectedDominatingSet`
 
@@ -110,11 +98,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.IsCo
 
 *Commentary.*
 
-For any natural n and finite subset S of Vertex n, IsConnectedDominatingSet S requires that S dominates thetaGraph n and that the subgraph induced on S is nonempty and has a path between every pair of its vertices.
+For any natural n and finite subset S of Vertex n, IsConnectedDominatingSet S requires that the induced subgraph on S is nonempty and has a path between every pair of vertices in S. The domination condition applies SimpleGraph.IsDominating to thetaGraph n and the set underlying S.
 
-**Theorem 1.10 (Both terminals and a complete internal pair).**
+**Theorem 1.9 (Both terminals and a complete internal pair).**
 
-$$\forall (n: \mathbb{N}) (S: \operatorname{Finset}\left(\operatorname{Vertex}\left(n\right)\right)), \operatorname{IsConnectedDominatingSet}\left(S\right) \iff s \in S \land t \in S \land (\exists (i: \operatorname{Fin}\left(n\right)), \operatorname{p}\left(i, false\right) \in S \land \operatorname{p}\left(i, true\right) \in S)$$
+$$\forall (n: \mathbb{N}) (S: \operatorname{Finset}\left(\operatorname{Vertex}\left(n\right)\right)), \operatorname{IsConnectedDominatingSet}\left(S\right) \iff terminalS \in S \land terminalT \in S \land (\exists (i: \operatorname{Fin}\left(n\right)), \operatorname{pathVertex}\left(i, false\right) \in S \land \operatorname{pathVertex}\left(i, true\right) \in S)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.connected_dominating_iff` (`✓ std3`). ∎
 
@@ -124,7 +112,7 @@ $$\forall (n: \mathbb{N}) (S: \operatorname{Finset}\left(\operatorname{Vertex}\l
 
 *Commentary.*
 
-Write s and t for the terminals and p for pathVertex. For either pendant leaf, domination selects the leaf or its unique neighbor. If the leaf itself is selected, domination at the opposite leaf guarantees a distinct selected vertex. A path to that vertex must start through the first leaf’s terminal. Thus both terminals belong to S.
+For either pendant leaf, domination selects the leaf or its unique neighbor. If the leaf itself is selected, domination at the opposite leaf guarantees a distinct selected vertex. A path to that vertex must start through the first leaf’s terminal. Thus both terminals belong to S.
 
 Group each terminal with its pendant leaf and the internal vertices facing it. Edges between the two groups are precisely the edges between the two internal vertices of a single path. Reachability between the selected terminals forces such an edge in the induced graph.
 
@@ -133,7 +121,6 @@ Conversely, the two terminals dominate every vertex. Each other selected vertex 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.IsConnectedDominatingSet`
-- Truth anchor: `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.IsDominatingSet`
 - Truth anchor: `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.Vertex`
 - Truth anchor: `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.connected_dominating_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.leafS`
@@ -142,3 +129,4 @@ Conversely, the two terminals dominate every vertex. Each other selected vertex 
 - Truth anchor: `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.terminalS`
 - Truth anchor: `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.terminalT`
 - Truth anchor: `D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.thetaGraph`
+- Dependency: [D5/S3/ConceptDynamics/GraphColoring/GraphCoverDomination](../../../ConceptDynamics/GraphColoring/GraphCoverDomination.md)

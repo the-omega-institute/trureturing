@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.PendantTheta;
 internal sealed class ConnectedSelectionsDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/shao2026roots");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Zeros/shao2026roots");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Both terminals and one complete internal pair characterize connected dominating selections in the pendant theta graph.",
@@ -27,12 +27,9 @@ internal sealed class ConnectedSelectionsDocument : IScribeDocumentDefinition
                 "For any natural n, index i in Fin n and Boolean b, pathVertex i b is the right injection of (i, b) in Vertex n. The false side faces s and the true side faces t."),
             Definition("theta-graph", "thetaGraph", "The pendant theta graph", AssessedProvenance.FromRepo(),
                 "For any natural n, thetaGraph n is the simple graph on Vertex n. The edges are s to its leaf, t to its leaf, and, for each i in Fin n, the three successive edges from s through pathVertex i false and pathVertex i true to t. Adjacency allows either orientation of each of these edges."),
-            Definition("is-dominating-set", "IsDominatingSet", "Domination by a vertex selection",
-                AssessedProvenance.FromLiterature(Source),
-                "For any natural n and finite subset S of Vertex n, IsDominatingSet S means that every vertex of thetaGraph n either belongs to S or has a neighbor in S."),
             Definition("is-connected-dominating-set", "IsConnectedDominatingSet", "Connected domination",
                 AssessedProvenance.FromLiterature(Source),
-                "For any natural n and finite subset S of Vertex n, IsConnectedDominatingSet S requires that S dominates thetaGraph n and that the subgraph induced on S is nonempty and has a path between every pair of its vertices."),
+                "For any natural n and finite subset S of Vertex n, IsConnectedDominatingSet S requires that the induced subgraph on S is nonempty and has a path between every pair of vertices in S. The domination condition applies SimpleGraph.IsDominating to thetaGraph n and the set underlying S."),
             Describe.Lean(
                 DescribeId.Create("connected-dominating-iff"),
                 DeclarationHandle.Create(Module + ".connected_dominating_iff"),
@@ -41,7 +38,7 @@ internal sealed class ConnectedSelectionsDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
-                        "Write s and t for the terminals and p for pathVertex. For either pendant leaf, domination selects the leaf or its unique neighbor. If the leaf itself is selected, domination at the opposite leaf guarantees a distinct selected vertex. A path to that vertex must start through the first leaf’s terminal. Thus both terminals belong to S.")),
+                        "For either pendant leaf, domination selects the leaf or its unique neighbor. If the leaf itself is selected, domination at the opposite leaf guarantees a distinct selected vertex. A path to that vertex must start through the first leaf’s terminal. Thus both terminals belong to S.")),
                     Paragraph(Text(
                         "Group each terminal with its pendant leaf and the internal vertices facing it. Edges between the two groups are precisely the edges between the two internal vertices of a single path. Reachability between the selected terminals forces such an edge in the induced graph.")),
                     Paragraph(Text(
@@ -59,13 +56,13 @@ internal sealed class ConnectedSelectionsDocument : IScribeDocumentDefinition
         Formula n = F.Id("n"), selection = F.Id("S"), i = F.Id("i");
         var naturals = Seq(Mathbb, Grp(F.Id("N")));
         var selections = Call("Finset", Call("Vertex", n));
-        var left = Call("p", i, F.Id("false"));
-        var right = Call("p", i, F.Id("true"));
+        var left = Call("pathVertex", i, F.Id("false"));
+        var right = Call("pathVertex", i, F.Id("true"));
         return Disp(Seq(Forall, Sp, Open, n, Colon, Sp, naturals, Close, Sp,
             Open, selection, Colon, Sp, selections, Close, Comma, Sp,
             Call("IsConnectedDominatingSet", selection), Sp, Iff, Sp,
-            F.Id("s"), Sp, InMacro, Sp, selection, Sp, Land, Sp,
-            F.Id("t"), Sp, InMacro, Sp, selection, Sp, Land, Sp,
+            F.Id("terminalS"), Sp, InMacro, Sp, selection, Sp, Land, Sp,
+            F.Id("terminalT"), Sp, InMacro, Sp, selection, Sp, Land, Sp,
             Open, Exists, Sp, Open, i, Colon, Sp, Call("Fin", n), Close, Comma, Sp,
             left, Sp, InMacro, Sp, selection, Sp, Land, Sp,
             right, Sp, InMacro, Sp, selection, Close));

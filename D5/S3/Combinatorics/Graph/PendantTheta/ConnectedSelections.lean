@@ -6,6 +6,7 @@
    utility: none
    digest: Connected dominating selections in the pendant theta graph are exactly the terminal selections with a crossed path. -/
 
+import D5.S3.ConceptDynamics.GraphColoring.GraphCoverDomination
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Fintype.Sum
@@ -61,13 +62,9 @@ private def cutSide {n : ℕ} : Vertex n → Bool
   | .inl j => decide (j = 1 ∨ j = 3)
   | .inr (_, b) => b
 
-/-- Closed-neighborhood domination by a finite selection. -/
-def IsDominatingSet {n : ℕ} (S : Finset (Vertex n)) : Prop :=
-  ∀ v, v ∈ S ∨ ∃ w ∈ S, (thetaGraph n).Adj v w
-
 /-- A dominating selection whose induced graph is connected. -/
 def IsConnectedDominatingSet {n : ℕ} (S : Finset (Vertex n)) : Prop :=
-  ((thetaGraph n).induce (↑S : Set (Vertex n))).Connected ∧ IsDominatingSet S
+  ((thetaGraph n).induce (↑S : Set (Vertex n))).Connected ∧ (thetaGraph n).IsDominating ↑S
 
 private theorem induced_reachable_of_adj {n : ℕ} {S : Finset (Vertex n)} {u v : Vertex n}
     (hu : u ∈ S) (hv : v ∈ S) (h : (thetaGraph n).Adj u v) :
@@ -156,7 +153,7 @@ private theorem connected_of_terminals_and_cross {n : ℕ} {S : Finset (Vertex n
   exact G.connected_iff_exists_forall_reachable.mpr ⟨⟨terminalS, hs⟩, hall⟩
 
 private theorem dominating_of_terminals {n : ℕ} {S : Finset (Vertex n)}
-    (hs : terminalS ∈ S) (ht : terminalT ∈ S) : IsDominatingSet S := by
+    (hs : terminalS ∈ S) (ht : terminalT ∈ S) : (thetaGraph n).IsDominating ↑S := by
   intro v
   rcases v with k | ⟨i, b⟩
   · fin_cases k
