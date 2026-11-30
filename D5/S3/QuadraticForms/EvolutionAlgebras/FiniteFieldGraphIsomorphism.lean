@@ -839,7 +839,7 @@ theorem incidenceArray_correct :
     simp only [Matrix.one_apply, (edgeEnumeration G).injective.eq_iff]
 
 /-- Scan n² endpoint pairs and write a square matrix of dimension n plus the edge count. -/
-theorem incidenceWork_bound :
+private theorem incidenceWork_bound :
     n * n + (n + (edgePairs G).length)^2 ≤ n * n + (n + n * n)^2 := by
   exact Nat.add_le_add_left
     (Nat.pow_le_pow_left (Nat.add_le_add_left (edgePairs_dimension G) n) _) _
@@ -876,13 +876,16 @@ theorem dense_graph_reduction [DecidableEq K] {n m u : ℕ}
     have hf (z) : f (p z) = q (e z) := by simp [f]
     rw [hf, hf, ← hq, ← hp, h]
 
-/-- Correctness for the executable incidence matrices. Both output matrices are invertible. -/
+/-- The executable incidence matrices are invertible and reflect graph isomorphism.
+For each input, the scan and dense output counts satisfy the stated polynomial bound. -/
 theorem dense_incidence_reduction {n m : ℕ}
     (G : SimpleGraph (Fin n)) (H : SimpleGraph (Fin m))
     [DecidableRel G.Adj] [DecidableRel H.Adj] :
     IsUnit (incidenceArray (K := K) G) ∧ IsUnit (incidenceArray (K := K) H) ∧
     (Isomorphic (matrixProduct (incidenceArray (K := K) G))
-      (matrixProduct (incidenceArray (K := K) H)) ↔ Nonempty (G ≃g H)) := by
+      (matrixProduct (incidenceArray (K := K) H)) ↔ Nonempty (G ≃g H)) ∧
+    n * n + (n + (edgePairs G).length)^2 ≤ n * n + (n + n * n)^2 ∧
+    m * m + (m + (edgePairs H).length)^2 ≤ m * m + (m + m * m)^2 := by
   obtain ⟨s,hs⟩ := incidenceArray_correct (K := K) G
   obtain ⟨t,ht⟩ := incidenceArray_correct (K := K) H
   let p := (Equiv.refl (Fin n)).sumCongr s
@@ -898,7 +901,7 @@ theorem dense_incidence_reduction {n m : ℕ}
       Matrix.ext fun i j => (ht i j).symm
     rw [← hmat]
     exact uH.map (Matrix.reindexAlgEquiv K K q.symm).toMonoidHom
-  refine ⟨huG,huH,?_⟩
+  refine ⟨huG, huH, ?_, incidenceWork_bound G, incidenceWork_bound H⟩
   rw [← h, matrix_monomial _ _ huH, matrix_monomial _ _ uH]
   constructor
   · rintro ⟨e,d,he⟩

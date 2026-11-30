@@ -18,7 +18,7 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorph
 
 *Commentary.*
 
-For a fixed finite field, choose one generator of its unit group for all dimensions. Each point is a pair (i,a) of a basis index and a field unit. Arcs of the first color multiply the unit by the generator. Every relation isomorphism therefore maps (i,a) to (π(i),dᵢa). An arc of the second color from (i,a) to (j,b) requires b = Cⱼᵢ a². Unit targets exclude zero coefficients. Testing at a = 1 recovers the coefficient equation Cⱼᵢ dⱼ = dᵢ² Dπ(j),π(i), including zero entries. The monomial theorem identifies these solutions with all multiplication-preserving linear bijections. Each arc has a distinct pair of internal vertices. Their two leaf counts record the ordered endpoint roles and the color. Each original vertex has two leaves, so degree one identifies the attached leaves even in the presence of isolated vertices or relation loops. The trivial unit group is allowed.
+For a fixed finite field, there is a single unit whose nonnegative powers give all field units. Fix such a generator for all dimensions. If both input matrices C and D are units in their matrix rings, their multiplication products are linearly isomorphic exactly when their encoded simple graphs are isomorphic. Each point is a pair (i,a) of a basis index and a field unit. Arcs of the first color multiply the unit by the generator. Every relation isomorphism therefore maps (i,a) to (π(i),dᵢa). An arc of the second color from (i,a) to (j,b) requires b = Cⱼᵢ a². Unit targets exclude zero coefficients. Testing at a = 1 recovers the coefficient equation Cⱼᵢ dⱼ = dᵢ² Dπ(j),π(i), including zero entries. The monomial theorem identifies these solutions with all multiplication-preserving linear bijections. Each arc has a distinct pair of internal vertices. Their two leaf counts record the ordered endpoint roles and the color. Each original vertex has two leaves, so degree one identifies the attached leaves even in the presence of isolated vertices or relation loops. The trivial unit group is allowed.
 
 **Theorem 1.2 (From finite simple graphs to structure matrices).**
 
@@ -90,21 +90,7 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorph
 
 For a graph on n consecutive indices, the edge list retains the adjacent pairs whose first index is smaller than the second. This lists each undirected edge exactly once. The dimension is n plus the edge count. Relabelling these indices identifies every entry with the incidence construction.
 
-**Theorem 1.7 (Reverse enumeration and output counts).**
-
-Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism.incidenceWork_bound`
-
-*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism.incidenceWork_bound` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.
-
-*Commentary.*
-
-The enumeration scans n squared pairs and stores at most n squared edges. Each output entry uses equality of indices and, in the incidence block, the two stored endpoints of its edge. The number of cells is bounded by (n + n squared) squared. The bounds count scans and cells for explicit dense inputs. A serialized machine-level time bound remains open.
-
-**Theorem 1.8 (Isomorphism of the Boolean outputs).**
+**Theorem 1.7 (Isomorphism of the Boolean outputs).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism.dense_graph_reduction`
 
@@ -116,9 +102,9 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorph
 
 *Commentary.*
 
-A permutation of the dense Boolean adjacency matrices exists exactly when the input multiplication products are linearly isomorphic. Here the fixed generator and the unit-point enumerations are supplied.
+Fix a unit g such that every field unit is a nonnegative power of g. Supply complete point enumerations for both inputs as bijections from consecutive indices to the pairs of a basis index and a field unit. If the target matrix D is a unit, the input multiplication products are linearly isomorphic exactly when some bijection of output indices preserves every Boolean adjacency entry.
 
-**Theorem 1.9 (Isomorphism of the executable incidence outputs).**
+**Theorem 1.8 (Isomorphism of the executable incidence outputs).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism.dense_incidence_reduction`
 
@@ -130,7 +116,9 @@ Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorph
 
 *Commentary.*
 
-Both output matrices are invertible. Their multiplication products are linearly isomorphic exactly when the input simple graphs are isomorphic.
+Both output matrices are invertible. Their multiplication products are linearly isomorphic exactly when the input simple graphs are isomorphic. For each input with n vertices and e edges, the enumeration scans n² endpoint pairs and the output has exactly (n + e)² cells. Their sum is bounded by n² + (n + n²)².
+
+For each fixed finite field, use a fixed generator and fixed tables for field operations and equality. The forward reduction enumerates the pairs of basis indices and units using the fixed unit table. Graphs use dense Boolean adjacency matrices and algebras use dense structure matrices with a supplied natural basis. Field values use a constant number of bits. Indices and vertex or edge descriptions use O(log(n + 2)) bits when the input has dimension or vertex count n, since both enumerations have polynomial size. Each candidate or output cell uses a bounded number of field operations, index comparisons and accesses to the dense input or the enumerated descriptions. Even sequential scans for indexed accesses cost polynomial time in the input bit length, since these tables and lists have polynomial length and the dense input explicitly contains n² entries. The two constructions therefore give polynomial-time many-one reductions in both directions for the fixed field. Lean verifies output correctness and the candidate and cell counts. A serialized machine-level time bound remains open.
 
 ## References
 
@@ -140,7 +128,6 @@ Both output matrices are invertible. Their multiplication products are linearly 
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism.graphAdjacency_correct`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism.graph_vertex_bound`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism.incidenceArray_correct`
-- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism.incidenceWork_bound`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism.incidence_isomorphic_iff_graph`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/FiniteFieldGraphIsomorphism.matrix_isomorphic_iff_graph`
 - Dependency: [D5/S3/QuadraticForms/EvolutionAlgebras/RationalHassePrinciple](RationalHassePrinciple.md)
