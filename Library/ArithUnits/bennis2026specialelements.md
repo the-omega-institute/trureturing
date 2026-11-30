@@ -7,7 +7,7 @@ doi: 10.48550/arXiv.2603.18890
 url: https://arxiv.org/abs/2603.18890v1
 claim: "Definition 2.1 introduces S-invertibility and S-von Neumann regularity. Problem 2.9 asks when the latter set is additively closed. Theorem 2.16 gives a partial criterion under S-invertibility of two."
 strata_touched:
-  - D5/S3/Algebra/SVonNeumannRegular
+  - D5/S3/ArithUnits/SVonNeumannRegular
 license: citation-only
 triage: anchor
 ---

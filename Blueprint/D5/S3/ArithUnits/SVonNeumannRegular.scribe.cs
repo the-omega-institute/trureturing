@@ -1,12 +1,12 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra;
+namespace StrataLint.Scribe.Blueprint.D5.S3.ArithUnits;
 
 internal sealed class SVonNeumannRegularDocument : IScribeDocumentDefinition
 {
-    private const string Gid = "D5/S3/Algebra/SVonNeumannRegular";
+    private const string Gid = "D5/S3/ArithUnits/SVonNeumannRegular";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Algebra/bennis2026specialelements");
+        LibraryNoteRef.Create("D5/L/ArithUnits/bennis2026specialelements");
     private static readonly ProblemSlugRef Problem =
         ProblemSlugRef.Create("bennis-etal-2026-problem-2-9");
 

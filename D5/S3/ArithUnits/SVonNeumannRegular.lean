@@ -1,6 +1,6 @@
-/- GID: D5/S3/Algebra/SVonNeumannRegular
+/- GID: D5/S3/ArithUnits/SVonNeumannRegular
    generality: G
-   mirror-B: D5/B/S3/Algebra/SVonNeumannRegular
+   mirror-B: D5/B/S3/ArithUnits/SVonNeumannRegular
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -19,7 +19,7 @@ when the regular elements form a subring. Testing sums of two relative units
 is sufficient over any commutative unital ring.
 -/
 
-namespace D5.S3.Algebra.SVonNeumannRegular
+namespace D5.S3.ArithUnits.SVonNeumannRegular
 
 variable {R : Type*} [CommRing R]
 
@@ -186,4 +186,4 @@ theorem svnr_subring_iff_sunit_pair (S : Submonoid R) :
              neg_mem' := svnr_neg
              mul_mem' := svnr_mul }, rfl⟩
 
-end D5.S3.Algebra.SVonNeumannRegular
+end D5.S3.ArithUnits.SVonNeumannRegular

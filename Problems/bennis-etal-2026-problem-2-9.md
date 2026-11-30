@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2603.18890
 url: https://arxiv.org/abs/2603.18890v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Algebra/SVonNeumannRegular.svnr_add_iff_sunit_pair
+  - D5/S3/ArithUnits/SVonNeumannRegular.svnr_add_iff_sunit_pair
 ---
 
 # Bennis–Bouziri–Kumar–Singh Problem 2.9
@@ -50,8 +50,8 @@ of the $S$-invertible elements in the regular set.
 
 The additive and subring criteria are expressed by
 `svnr_add_iff_sunit_pair` and `svnr_subring_iff_sunit_pair` in
-`D5/S3/Algebra/SVonNeumannRegular`.
-[Source note](../Library/Algebra/bennis2026specialelements.md)
+`D5/S3/ArithUnits/SVonNeumannRegular`.
+[Source note](../Library/ArithUnits/bennis2026specialelements.md)
 
 ## Triage
 

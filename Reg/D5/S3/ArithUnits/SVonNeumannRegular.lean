@@ -1,13 +1,13 @@
-import D5.S3.Algebra.SVonNeumannRegular
+import D5.S3.ArithUnits.SVonNeumannRegular
 import LeanInformationAuditInterface.Contract.Registration
 import Mathlib.Algebra.Ring.ULift
 import Reg.Support.DependentFamily
 
 /-! Source registrations for the sum of two relative units in each criterion. -/
 
-namespace Reg.D5.S3.Algebra.SVonNeumannRegular
+namespace Reg.D5.S3.ArithUnits.SVonNeumannRegular
 
-open _root_.D5.S3.Algebra.SVonNeumannRegular
+open _root_.D5.S3.ArithUnits.SVonNeumannRegular
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -111,7 +111,7 @@ private def subringFamily :
   dependence := actual_depends
 
 private def selectedSum : Contract.SourceSelection where
-  owner := `D5.S3.Algebra.SVonNeumannRegular
+  owner := `D5.S3.ArithUnits.SVonNeumannRegular
   definition := none
   coordinates := #[0, 3]
   readouts := #[{
@@ -172,4 +172,4 @@ def subringRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   options := #[]
 
 end
-end Reg.D5.S3.Algebra.SVonNeumannRegular
+end Reg.D5.S3.ArithUnits.SVonNeumannRegular
