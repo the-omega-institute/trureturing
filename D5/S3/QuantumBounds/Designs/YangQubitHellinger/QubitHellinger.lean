@@ -12,6 +12,8 @@ import Mathlib.Analysis.Matrix.PosDef
 /-! Exact projective qubit designs and Hellinger separation for their single-copy POVMs. -/
 
 open Matrix
+open D5.S3.TotalVariation.Hellinger (hellingerSq hellinger_sq_self)
+open D5.S3.Quantum.PureState.PureStateHandshake (rankOneDensity)
 open scoped BigOperators ComplexOrder
 
 namespace D5.S3.QuantumBounds.Designs.YangQubitHellinger
@@ -27,7 +29,7 @@ structure ExactQubitDesign {ι : Type*} [Fintype ι] (t : ℕ) (w : ι → ℝ)
   sum_one : ∑ i, w i = 1
   unit : ∀ i, star (ψ i) ⬝ᵥ ψ i = 1
   moment : ∀ n, 1 ≤ n → n ≤ t →
-    (∑ i, (w i : ℂ) • tensorPower n (density (ψ i))) =
+    (∑ i, (w i : ℂ) • tensorPower n (rankOneDensity (ψ i))) =
       ((n + 1 : ℕ) : ℂ)⁻¹ • symmetricProjector n
 
 private theorem tensorPower_four (P : QubitMatrix) (u v : FourWord) :
@@ -38,8 +40,8 @@ private theorem tensorPower_four (P : QubitMatrix) (u v : FourWord) :
 
 private theorem design_four {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
     {w : ι → ℝ} {ψ : ι → QubitVector} (h : ExactQubitDesign t w ψ) :
-    (∑ i, (w i : ℂ) • fourTensor (density (ψ i)) (density (ψ i))
-      (density (ψ i)) (density (ψ i))) = (5 : ℂ)⁻¹ • symmetricProjector4 := by
+    (∑ i, (w i : ℂ) • fourTensor (rankOneDensity (ψ i)) (rankOneDensity (ψ i))
+      (rankOneDensity (ψ i)) (rankOneDensity (ψ i))) = (5 : ℂ)⁻¹ • symmetricProjector4 := by
   ext u v
   have fourthMoment := h.moment 4 (by decide : 1 ≤ 4) ht
   have hentry := congrArg (fun M : TensorMatrix 4 => M (wordFn u) (wordFn v)) fourthMoment
@@ -48,7 +50,7 @@ private theorem design_four {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
 
 /-- The single-copy effect d w_i φ_i for d = 2. -/
 noncomputable def effect (w : ℝ) (ψ : QubitVector) : QubitMatrix :=
-  ((2 * w : ℝ) : ℂ) • density ψ
+  ((2 * w : ℝ) : ℂ) • rankOneDensity ψ
 
 theorem design_effects_sum {ι : Type*} [Fintype ι] {t : ℕ} (ht : 1 ≤ t)
     {w : ι → ℝ} {ψ : ι → QubitVector} (h : ExactQubitDesign t w ψ) :
@@ -65,7 +67,7 @@ theorem design_effects_sum {ι : Type*} [Fintype ι] {t : ℕ} (ht : 1 ≤ t)
         rw [e]
     by_cases hab : a = b <;> simp [symmetricProjector, Function.comp_def, heq, Matrix.one_apply, hab]
   ext a b
-  have hsum : (∑ i, (w i : ℂ) * density (ψ i) a b) = 2⁻¹ * (1 : QubitMatrix) a b := by
+  have hsum : (∑ i, (w i : ℂ) * rankOneDensity (ψ i) a b) = 2⁻¹ * (1 : QubitMatrix) a b := by
     simpa [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, tensorPower, Fin.prod_univ_one, hone]
       using hentry a b
   simp only [effect, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Complex.ofReal_mul,
@@ -73,10 +75,10 @@ theorem design_effects_sum {ι : Type*} [Fintype ι] {t : ℕ} (ht : 1 ≤ t)
   norm_num [← mul_assoc]
 
 noncomputable def born (x : QubitVector) (w : ℝ) (ψ : QubitVector) : ℝ :=
-  (trace (density x * effect w ψ)).re
+  (trace (rankOneDensity x * effect w ψ)).re
 
 noncomputable def infidelity (x y : QubitVector) : ℝ :=
-  1 - (trace (density x * density y)).re
+  1 - (trace (rankOneDensity x * rankOneDensity y)).re
 
 theorem effect_posSemidef {w : ℝ} (hw : 0 ≤ w) (ψ : QubitVector) :
     (effect w ψ).PosSemidef := by
@@ -85,7 +87,7 @@ theorem effect_posSemidef {w : ℝ} (hw : 0 ≤ w) (ψ : QubitVector) :
   positivity
 
 theorem born_eq (x : QubitVector) (w : ℝ) (ψ : QubitVector) :
-    born x w ψ = w * (2 * (trace (density x * density ψ)).re) := by
+    born x w ψ = w * (2 * (trace (rankOneDensity x * rankOneDensity ψ)).re) := by
   unfold born effect
   rw [Matrix.mul_smul, trace_smul, smul_eq_mul, Complex.re_ofReal_mul]
   ring
@@ -93,7 +95,7 @@ theorem born_eq (x : QubitVector) (w : ℝ) (ψ : QubitVector) :
 private theorem born_nonneg (x : QubitVector) {w : ℝ} (hw : 0 ≤ w) (ψ : QubitVector) :
     0 ≤ born x w ψ := by
   unfold born
-  rw [trace_mul_comm, density, mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
+  rw [trace_mul_comm, rankOneDensity, mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
   exact (effect_posSemidef hw ψ).re_dotProduct_nonneg x
 
 theorem born_sum {ι : Type*} [Fintype ι] {t : ℕ} (ht : 1 ≤ t)
@@ -107,18 +109,18 @@ theorem born_sum {ι : Type*} [Fintype ι] {t : ℕ} (ht : 1 ≤ t)
 theorem overlap_moments {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
     {w : ι → ℝ} {ψ : ι → QubitVector} (design : ExactQubitDesign t w ψ)
     (x y : QubitVector) (hx : star x ⬝ᵥ x = 1) (hy : star y ⬝ᵥ y = 1) :
-    let X := density x - density y
-    let Y := density x + density y - 1
-    let B := fun i => (trace (X * density (ψ i))).re
-    let v := fun i => (trace (Y * density (ψ i))).re
+    let X := rankOneDensity x - rankOneDensity y
+    let Y := rankOneDensity x + rankOneDensity y - 1
+    let B := fun i => (trace (X * rankOneDensity (ψ i))).re
+    let v := fun i => (trace (Y * rankOneDensity (ψ i))).re
     let ε := infidelity x y
     (∑ i, w i * B i ^ 2 = ε / 3) ∧
     (∑ i, w i * B i ^ 2 * v i = 0) ∧
     (∑ i, w i * B i ^ 2 * v i ^ 2 = ε * (1 - ε) / 15) ∧
     (∑ i, w i * B i ^ 4 = ε ^ 2 / 5) := by
-  let X := density x - density y
-  let Y := density x + density y - 1
-  let P := fun i => density (ψ i)
+  let X := rankOneDensity x - rankOneDensity y
+  let Y := rankOneDensity x + rankOneDensity y - 1
+  let P := fun i => rankOneDensity (ψ i)
   let B := fun i => (trace (X * P i)).re
   let v := fun i => (trace (Y * P i)).re
   let ε := infidelity x y
@@ -183,13 +185,13 @@ theorem overlap_moments {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
     · ring
 
 theorem equal_state_case {ι : Type*} [Fintype ι] (w : ι → ℝ) (ψ : ι → QubitVector)
-    (x y : QubitVector) (hx : star x ⬝ᵥ x = 1) (h : density x = density y) :
+    (x y : QubitVector) (hx : star x ⬝ᵥ x = 1) (h : rankOneDensity x = rankOneDensity y) :
     infidelity x y = 0 ∧
       hellingerSq (fun i => born x (w i) (ψ i)) (fun i => born y (w i) (ψ i)) = 0 := by
   refine ⟨equal_density_endpoint x y hx h, ?_⟩
   unfold born
   rw [h]
-  exact equal_mass _
+  exact hellinger_sq_self _
 
 private theorem hellinger_polynomial {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4 ≤ t)
     {w : ι → ℝ} {ψ : ι → QubitVector} (design : ExactQubitDesign t w ψ)
@@ -197,19 +199,19 @@ private theorem hellinger_polynomial {ι : Type*} [Fintype ι] {t : ℕ} (ht : 4
     let ε := infidelity x y
     let H := hellingerSq (fun i => born x (w i) (ψ i)) (fun i => born y (w i) (ψ i))
     ε * (176 - 13 * ε) / 480 ≤ H := by
-  by_cases heq : density x = density y
+  by_cases heq : rankOneDensity x = rankOneDensity y
   · obtain ⟨hε, hH⟩ := equal_state_case w ψ x y hx heq
     dsimp only
     rw [hε, hH]
     norm_num
-  let X := density x - density y
-  let Y := density x + density y - 1
-  let B := fun i => (trace (X * density (ψ i))).re
-  let v := fun i => (trace (Y * density (ψ i))).re
+  let X := rankOneDensity x - rankOneDensity y
+  let Y := rankOneDensity x + rankOneDensity y - 1
+  let B := fun i => (trace (X * rankOneDensity (ψ i))).re
+  let v := fun i => (trace (Y * rankOneDensity (ψ i))).re
   let ε := infidelity x y
   have coordinates (i : ι) :
-      1 + v i + B i = 2 * (trace (density x * density (ψ i))).re ∧
-      1 + v i - B i = 2 * (trace (density y * density (ψ i))).re :=
+      1 + v i + B i = 2 * (trace (rankOneDensity x * rankOneDensity (ψ i))).re ∧
+      1 + v i - B i = 2 * (trace (rankOneDensity y * rankOneDensity (ψ i))).re :=
     born_coordinates x y (ψ i) (design.unit i)
   have hp i := (trace_density_range x (ψ i) hx (design.unit i))
   have hq i := (trace_density_range y (ψ i) hy (design.unit i))

@@ -6,6 +6,7 @@
    utility: none
    digest: Compute the trace and product identities of pure qubit density matrices. -/
 
+import D5.S3.Quantum.PureState.PureStateHandshake
 import D5.S3.QuantumBounds.Designs.YangQubitHellinger.Scalar
 import Mathlib.Basic.Complex.BigOperators
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -13,6 +14,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 
 open Matrix
+open D5.S3.Quantum.PureState.PureStateHandshake (rankOneDensity pure_state_handshake)
 open scoped BigOperators
 
 namespace D5.S3.QuantumBounds.Designs.YangQubitHellinger
@@ -20,23 +22,16 @@ namespace D5.S3.QuantumBounds.Designs.YangQubitHellinger
 abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
 abbrev QubitVector := Fin 2 → ℂ
 
-/-- The rank-one outer product of a complex qubit ket and its conjugate. -/
-abbrev density (x : QubitVector) : QubitMatrix := vecMulVec x (star x)
-
 theorem density_trace (x : QubitVector) (hx : star x ⬝ᵥ x = 1) :
-    trace (density x) = 1 := by
-  rw [density, trace_vecMulVec, dotProduct_comm, hx]
-
-theorem density_idem (x : QubitVector) (hx : star x ⬝ᵥ x = 1) :
-    density x * density x = density x := by
-  simp [density, vecMulVec_mul_vecMulVec, hx]
+    trace (rankOneDensity x) = 1 := by
+  rw [rankOneDensity, trace_vecMulVec, dotProduct_comm, hx]
 
 theorem trace_identity_qubit : trace (1 : QubitMatrix) = 2 := by
   norm_num
 
 theorem trace_density_mul (x y : QubitVector) :
-    trace (density x * density y) = (Complex.normSq (star x ⬝ᵥ y) : ℂ) := by
-  rw [density, density, vecMulVec_mul_vecMulVec, trace_vecMulVec]
+    trace (rankOneDensity x * rankOneDensity y) = (Complex.normSq (star x ⬝ᵥ y) : ℂ) := by
+  rw [rankOneDensity, rankOneDensity, vecMulVec_mul_vecMulVec, trace_vecMulVec]
   have hstar : x ⬝ᵥ star y = star (star x ⬝ᵥ y) := by
     simp [dotProduct, star_mul, Pi.star_apply, mul_comm]
   rw [dotProduct_smul, hstar]
@@ -44,7 +39,7 @@ theorem trace_density_mul (x y : QubitVector) :
 
 theorem trace_density_range (x y : QubitVector)
     (hx : star x ⬝ᵥ x = 1) (hy : star y ⬝ᵥ y = 1) :
-    0 ≤ (trace (density x * density y)).re ∧ (trace (density x * density y)).re ≤ 1 := by
+    0 ≤ (trace (rankOneDensity x * rankOneDensity y)).re ∧ (trace (rankOneDensity x * rankOneDensity y)).re ≤ 1 := by
   rw [trace_density_mul, Complex.ofReal_re]
   refine ⟨Complex.normSq_nonneg _, ?_⟩
   have hunit (u : QubitVector) (hu : star u ⬝ᵥ u = 1) :
@@ -77,8 +72,8 @@ theorem traceless_square (A : QubitMatrix) (h : trace A = 0) :
 
 theorem qubit_state_algebra (x y : QubitVector)
     (hx : star x ⬝ᵥ x = 1) (hy : star y ⬝ᵥ y = 1) :
-    let ρ := density x
-    let σ := density y
+    let ρ := rankOneDensity x
+    let σ := rankOneDensity y
     let X := ρ - σ
     let Y := ρ + σ - 1
     let ε := 1 - (trace (ρ * σ)).re
@@ -86,8 +81,8 @@ theorem qubit_state_algebra (x y : QubitVector)
       X * X = (ε : ℂ) • (1 : QubitMatrix) ∧
       Y * Y = ((1 - ε : ℝ) : ℂ) • (1 : QubitMatrix) ∧ X * Y = -(Y * X) := by
   dsimp only
-  let ρ := density x
-  let σ := density y
+  let ρ := rankOneDensity x
+  let σ := rankOneDensity y
   let X : QubitMatrix := ρ - σ
   let Y : QubitMatrix := ρ + σ - 1
   let ε : ℝ := 1 - (trace (ρ * σ)).re
@@ -96,10 +91,10 @@ theorem qubit_state_algebra (x y : QubitVector)
       Y * Y = ((1 - ε : ℝ) : ℂ) • (1 : QubitMatrix) ∧ X * Y = -(Y * X)
   have hρ : trace ρ = 1 := density_trace x hx
   have hσ : trace σ = 1 := density_trace y hy
-  have hρ₂ : ρ * ρ = ρ := density_idem x hx
-  have hσ₂ : σ * σ = σ := density_idem y hy
+  have hρ₂ : ρ * ρ = ρ := (pure_state_handshake x hx (0 : QubitMatrix)).1
+  have hσ₂ : σ * σ = σ := (pure_state_handshake y hy (0 : QubitMatrix)).1
   have ht : ((trace (ρ * σ)).re : ℂ) = trace (ρ * σ) := by
-    change ((trace (density x * density y)).re : ℂ) = _
+    change ((trace (rankOneDensity x * rankOneDensity y)).re : ℂ) = _
     rw [trace_density_mul, Complex.ofReal_re]
   have hX : trace X = 0 := by simp [X, hρ, hσ]
   have hY : trace Y = 0 := by norm_num [Y, hρ, hσ, trace_identity_qubit]
@@ -127,19 +122,19 @@ theorem qubit_state_algebra (x y : QubitVector)
 
 
 theorem equal_density_endpoint (x y : QubitVector)
-    (hx : star x ⬝ᵥ x = 1) (heq : density x = density y) :
-    1 - (trace (density x * density y)).re = 0 := by
-  rw [← heq, density_idem x hx, density_trace x hx, Complex.one_re, sub_self]
+    (hx : star x ⬝ᵥ x = 1) (heq : rankOneDensity x = rankOneDensity y) :
+    1 - (trace (rankOneDensity x * rankOneDensity y)).re = 0 := by
+  rw [← heq, (pure_state_handshake x hx (0 : QubitMatrix)).1, density_trace x hx, Complex.one_re, sub_self]
 
 theorem trace_density_real (x y : QubitVector) :
-    ((trace (density x * density y)).re : ℂ) = trace (density x * density y) := by
+    ((trace (rankOneDensity x * rankOneDensity y)).re : ℂ) = trace (rankOneDensity x * rankOneDensity y) := by
   rw [trace_density_mul, Complex.ofReal_re]
 
 theorem born_coordinates (x y z : QubitVector) (hz : star z ⬝ᵥ z = 1) :
-    let B := (trace ((density x - density y) * density z)).re
-    let v := (trace ((density x + density y - 1) * density z)).re
-    1 + v + B = 2 * (trace (density x * density z)).re ∧
-    1 + v - B = 2 * (trace (density y * density z)).re := by
+    let B := (trace ((rankOneDensity x - rankOneDensity y) * rankOneDensity z)).re
+    let v := (trace ((rankOneDensity x + rankOneDensity y - 1) * rankOneDensity z)).re
+    1 + v + B = 2 * (trace (rankOneDensity x * rankOneDensity z)).re ∧
+    1 + v - B = 2 * (trace (rankOneDensity y * rankOneDensity z)).re := by
   simp only [sub_mul, add_mul, one_mul, trace_sub, trace_add, density_trace z hz,
     Complex.add_re, Complex.sub_re, Complex.one_re]
   constructor <;> ring

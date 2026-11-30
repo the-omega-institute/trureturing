@@ -99,7 +99,7 @@ internal sealed class QubitHellingerDocument : IScribeDocumentDefinition
         var vector = new Formula.TypeArrow(Call("Fin", D(2)), Seq(Mathbb, Grp(F.Id("C"))));
         var real = Seq(Mathbb, Grp(F.Id("R")));
         var unitX = Equal(Call("dotProduct", Call("star", x), x), D(1));
-        var sameDensity = Equal(Call("density", x), Call("density", y));
+        var sameDensity = Equal(Call("rankOneDensity", x), Call("rankOneDensity", y));
         var result = And(Equal(Call("infidelity", x, y), D(0)),
             Equal(Call("hellingerSq", Probabilities(x), Probabilities(y)), D(0)));
         return FiniteOutcomes(All("w", new Formula.TypeArrow(Iota, real),
@@ -199,7 +199,7 @@ internal sealed class QubitHellingerDocument : IScribeDocumentDefinition
         var unit = All("i", Iota, Equal(Call("dotProduct", Call("star", psiI), psiI), D(1)));
         var equation = Equal(
             SumOutcomes(Call("smul", Seq(Open, wi, Colon, Sp, complex, Close),
-                Call("tensorPower", n, Call("density", psiI)))),
+                Call("tensorPower", n, Call("rankOneDensity", psiI)))),
             Call("smul", new Formula.Fraction(D(1), Add(n, D(1))), Call("symmetricProjector", n)));
         var moment = All("n", nat, ImpliesFormula(AtMost(D(1), n),
             ImpliesFormula(AtMost(n, t), equation)));

@@ -6,12 +6,14 @@
    utility: none
    digest: Bound finite squared Hellinger distance using four weighted moments. -/
 
+import D5.S3.TotalVariation.Hellinger
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
+open D5.S3.TotalVariation.Hellinger (hellingerSq)
 open scoped BigOperators
 
 namespace D5.S3.QuantumBounds.Designs.YangQubitHellinger
@@ -84,10 +86,6 @@ theorem pointwise_lower (A B : ℝ) (hp : 0 ≤ A + B) (hq : 0 ≤ A - B)
         (sqrt_lower _ (div_nonneg (sq_nonneg _) hA2.le) (sub_nonneg.mp hre)) ha.le
     _ = _ := hvalue.symm
 
-/-- The unhalved squared Hellinger distance of finite real masses, as in Eq. (50). -/
-noncomputable def hellingerSq {ι : Type*} [Fintype ι] (p q : ι → ℝ) : ℝ :=
-  ∑ i, (Real.sqrt (p i) - Real.sqrt (q i)) ^ 2
-
 theorem weighted_lower {ι : Type*} [Fintype ι]
     (w A B : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
     (hp : ∀ i, 0 ≤ A i + B i) (hq : ∀ i, 0 ≤ A i - B i) (ha : ∀ i, A i ≤ 2) :
@@ -119,8 +117,5 @@ theorem lower_of_moments {ι : Type*} [Fintype ι] (ε : ℝ)
       apply Finset.sum_congr rfl
       intro i _
       ring
-
-theorem equal_mass {ι : Type*} [Fintype ι] (p : ι → ℝ) : hellingerSq p p = 0 := by
-  simp [hellingerSq]
 
 end D5.S3.QuantumBounds.Designs.YangQubitHellinger

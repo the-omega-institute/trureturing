@@ -11,8 +11,8 @@ internal sealed class PureDocument : IScribeDocumentDefinition
         var x = F.Id("x");
         var y = F.Id("y");
         var identity = D(1);
-        var rho = Call("density", x);
-        var sigma = Call("density", y);
+        var rho = Call("rankOneDensity", x);
+        var sigma = Call("rankOneDensity", y);
         var difference = Subtract(rho, sigma);
         var centered = Subtract(Add(rho, sigma), identity);
         var eps = Subtract(D(1), Call("re", Trace(Multiply(rho, sigma))));
