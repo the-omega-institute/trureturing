@@ -218,4 +218,41 @@ theorem dimension_cost {I : Type*} [Fintype I] (d : I → ℕ) {α z : ℝ} {w :
   rw [Finset.mul_sum]
   simpa only [mul_pow, mul_comm (α^2)] using hs
 
+
+/-- The stationary equation in the first negative lobe implies the numerical cap. -/
+theorem stationary_root_bound {z : ℝ} (hz : π < z) (hz' : z < 2*π) (hr : sin z = z*cos z) :
+    z < 9/2 ∧ z^2+π^2 < (11/2:ℝ)^2 := by
+  let y : ℝ := 3*π/2-9/2
+  have hp := pi_lt_d4
+  have hq := pi_gt_d2
+  have hy : 0 ≤ y := by dsimp [y]; linarith
+  have hy' : y < 213/1000 := by dsimp [y]; linarith
+  have hs : sin y ≤ y := by
+    have h := abs_sin_le_abs (x := y)
+    rw [abs_of_nonneg hy] at h
+    exact (le_abs_self _).trans h
+  have hc := one_sub_sq_div_two_le_cos (x := y)
+  have harg : (9/2:ℝ) = π + (π/2-y) := by dsimp [y]; ring
+  have hc' : cos (9/2:ℝ) = -sin y := by
+    rw [harg,cos_add,cos_pi,sin_pi,cos_sub,sin_pi_div_two,cos_pi_div_two]
+    ring
+  have hs' : sin (9/2:ℝ) = -cos y := by
+    rw [harg,sin_add,cos_pi,sin_pi,sin_sub,sin_pi_div_two,cos_pi_div_two]
+    ring
+  have hd : z < 9/2 := by
+    by_contra! hx
+    have h := before_stationary hz hz' hr (by norm_num : 0 < (9/2:ℝ)) hx
+    rw [sinc_of_ne_zero (by norm_num : (9/2:ℝ) ≠ 0),le_div_iff₀ (by norm_num),hc',hs'] at h
+    nlinarith [mul_nonneg hy (sub_nonneg.mpr hy'.le)]
+  refine ⟨hd,?_⟩
+  nlinarith [mul_pos (sub_pos.mpr hd) (by linarith [pi_pos] : 0 < 9/2+z),
+    mul_pos (sub_pos.mpr hp) (by linarith [pi_pos] : 0 < 3.1416+π)]
+
+/-- Squared dimension cost from the first negative-lobe root, without a separate size estimate. -/
+theorem sharp_dimension_cost {I : Type*} [Fintype I] (d : I → ℕ) {α z : ℝ} {w : I → ℝ}
+    {evenIndex : I → Bool} (h : MomentConstraints w (fun i => (d i : ℝ)*α) evenIndex)
+    (hz : π < z) (hz' : z < 2*π) (root : sin z = z*cos z) :
+    z^2+π^2 ≤ α^2 * ∑ i, (d i : ℝ)^2 :=
+  dimension_cost d h hz hz' root (stationary_root_bound hz hz' root).2.le
+
 end D5.S3.Analytic.ShortArcParity
