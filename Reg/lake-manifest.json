@@ -12,13 +12,16 @@
    "configFile": "lakefile.toml"
   },
   {
-   "type": "path",
+   "url": "https://github.com/the-omega-institute/trureturing-harness-lean",
+   "type": "git",
+   "subDir": "reg-interface",
    "scope": "",
+   "rev": "bed944367ec0bca0a61c6f960b1ed345a21ac0dc",
    "name": "leanInspectorInterface",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "bed944367ec0bca0a61c6f960b1ed345a21ac0dc",
    "inherited": false,
-   "dir": "../tools/lean-inspector-interface",
-   "configFile": "lakefile.toml"
+   "configFile": "lakefile.lean"
   },
   {
    "url": "https://github.com/the-omega-institute/omegamath",
