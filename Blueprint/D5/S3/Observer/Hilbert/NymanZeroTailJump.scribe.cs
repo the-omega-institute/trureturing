@@ -36,6 +36,26 @@ internal sealed class NymanZeroTailJumpDocument : IScribeDocumentDefinition
                         + "j^2 (j^2-1) for j at least two. The first jump equals twice its "
                         + "single adjacent cell energy. Summing the two shifted cell-energy "
                         + "series gives the factor four."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("zero-tail-weighted-gram-lower"),
+                DeclarationHandle.Create(
+                    "D5/S3/Observer/Hilbert/NymanZeroTailJump.zero_tail_weighted_gram_lower"),
+                H("The Gram bound for zero-tail residuals"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Weil/balazard2018arithmetical")),
+                Blocks(
+                    Paragraph(Text(
+                        "For the same balanced coefficients, the sum of |c_k/k|^2 from k = 1 "
+                        + "through N is at most four times H_N^2 times the squared synthesis "
+                        + "norm, where H_N is the harmonic sum through N.")),
+                    Paragraph(Text(
+                        "The weighted finite jumps are the first N terms of the jump sequence. "
+                        + "Their squared norm is bounded by the complete jump energy. Weighted "
+                        + "Möbius inversion controls the coefficient norm by H_N times the "
+                        + "finite jump norm. This estimate applies to the difference of two "
+                        + "coefficient vectors with the same tail moment."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(

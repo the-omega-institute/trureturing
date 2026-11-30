@@ -276,7 +276,7 @@ private theorem slopeVector_norm_le (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
     _ ≤ ‖synthesis N c‖ ^ 2 * 2 := mul_le_mul_of_nonneg_right hs (by norm_num)
     _ = _ := by ring
 
-private def weightedJumps {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
+def weightedJumps {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
     EuclideanSpace ℂ (Fin N) :=
   WithLp.toLp 2 fun i =>
     (floorMoment N c (i.val + 1) - floorMoment N c i.val) / ((i.val + 1 : ℕ) : ℂ)
@@ -388,7 +388,7 @@ private theorem insertMultiples_norm_le {N d : ℕ} (hd : 0 < d)
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
       (fun _ _ _ => sq_nonneg _)
 
-private def weightedCoefficients {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
+def weightedCoefficients {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
     EuclideanSpace ℂ (Fin N) :=
   WithLp.toLp 2 fun i => c i / ((i.val + 1 : ℕ) : ℂ)
 
@@ -439,7 +439,7 @@ private theorem weighted_recovery {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
         ring
       · rw [mul_zero]
 
-private theorem weighted_recovery_norm_le {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
+theorem weighted_recovery_norm_le {N : ℕ} (c : EuclideanSpace ℂ (Fin N)) :
     ‖weightedCoefficients c‖ ≤ (harmonic N : ℝ) * ‖weightedJumps c‖ := by
   rw [weighted_recovery c]
   refine (norm_sum_le _ _).trans ?_

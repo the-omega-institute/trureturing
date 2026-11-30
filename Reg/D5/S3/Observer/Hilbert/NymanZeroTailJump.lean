@@ -95,4 +95,57 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+private def gramArena : Arena where
+  signature := signature
+  Law R := ∀ (N : ℕ) (c : EuclideanSpace ℂ (Fin N)), tailMoment N c = 0 →
+    (∑ i : Fin N, ‖c i / ((i.val + 1 : ℕ) : ℂ)‖ ^ 2) ≤
+      4 * (harmonic N : ℝ) ^ 2 * R.readout () N c
+
+private theorem rejected_gram_law : ¬ gramArena.Law rejected := by
+  intro h
+  have hle := h 2 balancedVector balancedVector_tail
+  change (∑ i : Fin 2, ‖balancedVector i / ((i.val + 1 : ℕ) : ℂ)‖ ^ 2) ≤
+    4 * (harmonic 2 : ℝ) ^ 2 * 0 at hle
+  norm_num [balancedVector, Fin.sum_univ_two, norm_div] at hle
+
+def gramFamily : Registration gramArena (type_of% @zero_tail_weighted_gram_lower) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@zero_tail_weighted_gram_lower, rejected, rejected_gram_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity
+    gramArena.Law actual rejected rejected_gram_law
+  dependence := observed_difference
+
+def gramAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@zero_tail_weighted_gram_lower) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Observer.Hilbert.NymanZeroTailJump.zero_tail_weighted_gram_lower.audit
+  realizationName := `Reg.D5.S3.Observer.Hilbert.NymanZeroTailJump.gramFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨gramArena⟩
+  objectArena := .source ⟨gramArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source gramArena ⟨gramFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ N c => ‖synthesis N c‖ ^ 2) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Observer.Hilbert.NymanZeroTailJump
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "arg", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Observer.Hilbert.NymanZeroTailJump

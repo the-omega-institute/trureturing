@@ -209,4 +209,38 @@ theorem zero_tail_jump_energy (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
     simp only [jumpWeight, divisorJumpEnergy, floorMoment_sub_floorMoment]
   rwa [hfun, hE.tsum_eq] at hs
 
+open D5.S3.Observer.Hilbert.NymanGramLower
+  (weightedJumps weightedCoefficients weighted_recovery_norm_le)
+
+/-- For a zero-tail residual, the weighted coefficient energy is bounded by
+four times the squared harmonic sum times the actual synthesis energy. -/
+theorem zero_tail_weighted_gram_lower (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
+    (hzero : tailMoment N c = 0) :
+    (∑ i : Fin N, ‖c i / ((i.val + 1 : ℕ) : ℂ)‖ ^ 2) ≤
+      4 * (harmonic N : ℝ) ^ 2 * ‖synthesis N c‖ ^ 2 := by
+  have hjump := zero_tail_jump_energy N c hzero
+  have hterm (i : Fin N) : ‖weightedJumps c i‖ ^ 2 = divisorJumpEnergy N c i.val := by
+    change ‖(floorMoment N c (i.val + 1) - floorMoment N c i.val) /
+      ((i.val + 1 : ℕ) : ℂ)‖ ^ 2 = _
+    rw [norm_div, Complex.norm_natCast, div_pow, Nat.cast_add, Nat.cast_one,
+      floorMoment_sub_floorMoment, divisorJumpEnergy]
+  have hprefix : ‖weightedJumps c‖ ^ 2 ≤ ∑' j, divisorJumpEnergy N c j := by
+    rw [EuclideanSpace.norm_sq_eq]
+    simp_rw [hterm]
+    rw [Fin.sum_univ_eq_sum_range]
+    exact hjump.1.sum_le_tsum _ (fun j _ => by unfold divisorJumpEnergy; positivity)
+  have hnorm : ‖weightedJumps c‖ ≤ 2 * ‖synthesis N c‖ := by
+    apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
+    rw [mul_pow, show (2 : ℝ) ^ 2 = 4 by norm_num]
+    exact hprefix.trans hjump.2
+  have hH : 0 ≤ (harmonic N : ℝ) := by
+    rw [harmonic, Rat.cast_sum]
+    exact Finset.sum_nonneg fun i _ => by positivity
+  have h := (weighted_recovery_norm_le c).trans (mul_le_mul_of_nonneg_left hnorm hH)
+  calc
+    _ = ‖weightedCoefficients c‖ ^ 2 := (EuclideanSpace.norm_sq_eq _).symm
+    _ ≤ ((harmonic N : ℝ) * (2 * ‖synthesis N c‖)) ^ 2 :=
+      (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr h
+    _ = _ := by ring
+
 end D5.S3.Observer.Hilbert.NymanZeroTailJump
