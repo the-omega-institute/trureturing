@@ -71,12 +71,6 @@ theorem riemannHypothesis_implies_o6WeilPositivityStatement :
   exact isClosed_Ici.mem_of_tendsto hlim
     (Filter.Eventually.of_forall hnonneg)
 
--- The frozen RH theorem and the supplied convergence proof witness both premises.
-example (Z : ZeroData) (g : WeilTestFunction)
-    (hZero : SymmetricConvergent Z (convolutionSquare g)) :
-    RiemannHypothesis ∧ SymmetricConvergent Z (convolutionSquare g) :=
-  ⟨_root_.riemannHypothesis, hZero⟩
-
 -- The supplied zero-data domain is inhabited independently of the conclusion.
 example (Z : ZeroData) : Nonempty ZeroData := ⟨Z⟩
 
