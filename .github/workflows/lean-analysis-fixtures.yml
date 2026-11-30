@@ -16,6 +16,7 @@ on:
         options:
           - fixtures
           - scoped-report
+          - report-resource-probe
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -26,6 +27,128 @@ permissions:
   contents: read
 
 jobs:
+  report-resource-probe:
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.suite == 'report-resource-probe' &&
+      startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - name: Check cgroup delegation and swap accounting
+        shell: bash
+        run: |
+          python3 -I -B - <<'PYTHON'
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import shutil
+          import subprocess
+          import sys
+          import tempfile
+
+
+          MOUNT = Path('/sys/fs/cgroup')
+          LIMITS = ('memory.min', 'memory.low', 'memory.high', 'memory.max', 'memory.swap.high',
+                    'memory.swap.max', 'pids.max', 'cpu.max', 'cpuset.cpus.effective', 'cpuset.mems.effective')
+
+
+          def counters(path, keys):
+              values = dict(row.split() for row in path.read_text().splitlines())
+              return {key: int(values[key]) for key in keys if key in values}
+
+
+          def sample(group):
+              result = {}
+              for name in ('memory.swap.peak', 'memory.swap.current', 'memory.peak'):
+                  if (group / name).exists():
+                      result[name] = int((group / name).read_text())
+              if (group / 'memory.stat').exists():
+                  result['memory.stat'] = counters(group / 'memory.stat', ('pswpin', 'pswpout'))
+              if (group / 'memory.pressure').exists():
+                  result['memory.pressure'] = {row.split()[0]: int(row.split('total=')[1])
+                                               for row in (group / 'memory.pressure').read_text().splitlines()}
+              return result
+
+
+          def check_leaf(parent):
+              group = Path(tempfile.mkdtemp(prefix='report-probe-', dir=parent))
+              try:
+                  if (group / 'cgroup.procs').read_text().strip():
+                      raise RuntimeError('new cgroup already contains a process')
+                  before = sample(group)
+                  if (len(before.get('memory.stat', {})) != 2 or 'memory.swap.peak' not in before
+                          or 'memory.peak' not in before or len(before.get('memory.pressure', {})) != 2):
+                      return {'outcome': 'counters-unavailable', 'before': before}
+                  if before['memory.swap.peak'] or any(before['memory.stat'].values()):
+                      raise RuntimeError('new cgroup has recorded swap activity')
+                  # Move only this child. Allocate after exec so that the fresh pages are charged to the leaf.
+                  code = 'import time; data = bytearray(1024 * 1024); time.sleep(0.02)'
+                  result = subprocess.run(['/bin/sh', '-ec', 'echo "$$" > "$1/cgroup.procs"; exec "$2" -I -S -c "$3"',
+                                           'report-probe', str(group), sys.executable, code], check=False)
+                  after = sample(group)
+                  empty = counters(group / 'cgroup.events', ('populated',)) == {'populated': 0}
+                  if not empty:
+                      raise RuntimeError('temporary cgroup still populated')
+                  if result.returncode:
+                      return {'outcome': 'child-placement-or-execution-failed', 'exit': result.returncode}
+                  if after['memory.peak'] <= before['memory.peak']:
+                      raise RuntimeError('allocated pages were not charged to the child cgroup')
+                  return {'outcome': 'measured', 'before': before, 'after': after,
+                          'zero_swap': after['memory.swap.peak'] == 0 and not any(after['memory.stat'].values())}
+              finally:
+                  group.rmdir()
+
+
+          def main():
+              if os.geteuid() == 0:
+                  raise RuntimeError('qualification requires the ordinary runner user')
+              location = next((row[3:] for row in Path('/proc/self/cgroup').read_text().splitlines()
+                               if row.startswith('0::')), None)
+              if location is None:
+                  print(json.dumps({'uid': os.geteuid(), 'outcome': 'unified-cgroup-unavailable'}))
+                  return
+              group = (MOUNT / location.lstrip('/')).resolve(strict=True)
+              if not group.is_relative_to(MOUNT):
+                  raise RuntimeError('cgroup path outside the unified mount')
+              systemd = shutil.which('systemctl')
+              version = subprocess.check_output([systemd, '--version'], text=True).splitlines()[0] if systemd else None
+              row = {'uid': os.geteuid(), 'gid': os.getegid(), 'kernel': platform.release(), 'arch': platform.machine(),
+                     'pid1': Path('/proc/1/comm').read_text().strip(), 'systemd': version,
+                     'image_version': os.environ.get('ImageVersion'), 'original': location,
+                     'unit': next((p.name for p in (group, *group.parents)
+                                   if p.name.endswith(('.scope', '.service'))), None),
+                     'mount_readonly': bool(os.statvfs(MOUNT).f_flag & os.ST_RDONLY), 'ancestry': []}
+              for path in (group, *group.parents):
+                  if not path.is_relative_to(MOUNT):
+                      break
+                  row['ancestry'].append({'path': str(path.relative_to(MOUNT)),
+                      'subtree_control': (path / 'cgroup.subtree_control').read_text().split(),
+                      'controllers': (path / 'cgroup.controllers').read_text().split(),
+                      'mkdir_access': os.access(path, os.W_OK | os.X_OK),
+                      'procs_write_access': os.access(path / 'cgroup.procs', os.W_OK),
+                      'subtree_write_access': os.access(path / 'cgroup.subtree_control', os.W_OK),
+                      'limits': {key: (path / key).read_text().strip() for key in LIMITS if (path / key).exists()}})
+              row['global_before'] = counters(Path('/proc/vmstat'), ('pswpin', 'pswpout'))
+              row['original_sample'] = sample(group)
+              here = row['ancestry'][0]
+              if row['mount_readonly'] or not here['mkdir_access'] or 'memory' not in here['subtree_control']:
+                  row['selftest'] = {'outcome': 'no-delegated-memory-child-under-original'}
+              else:
+                  try:
+                      row['selftest'] = check_leaf(group)
+                  except PermissionError as error:
+                      row['selftest'] = {'outcome': 'kernel-denied-delegation', 'error': str(error)}
+              row['global_after'] = counters(Path('/proc/vmstat'), ('pswpin', 'pswpout'))
+              print(json.dumps(row, sort_keys=True))
+
+
+          if __name__ == '__main__':
+              main()
+          PYTHON
+
   scoped-report-benchmark:
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.suite == 'scoped-report' &&
@@ -40,7 +163,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'report-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
