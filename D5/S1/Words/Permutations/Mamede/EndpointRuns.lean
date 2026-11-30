@@ -7,6 +7,7 @@
    digest: Extreme strands force runs in consecutive reduced adjacent-swap words. -/
 
 import D5.S1.Words.Permutations.MamedeCrossing
+import D5.S1.Words.Permutations.MamedeDeletionEquiv
 import D5.S1.Words.Permutations.Mamede.CommutationClasses
 
 /-! Extreme-value strands constrain consecutive reduced words. -/
@@ -1391,9 +1392,11 @@ private theorem extreme_direction (n m M : Nat) (w : List Nat)
   obtain ⟨i, t, v, hi, hiM, ht, het, hbt, hbv⟩ :=
     upper_endpoint_run n M w hr hc hM (fun k hk => (hb k hk).2)
   have hp' : w = p ++ m :: ((ascending m j).tail ++ q) := by
-    simpa only [nonempty_head_form (ascending_left m j), List.cons_append] using hp
+    exact hp.trans (congrArg (fun s => p ++ s ++ q) (nonempty_head_form (ascending_left m j)))
+      |>.trans (by simp only [List.append_assoc, List.cons_append])
   have ht' : w = t ++ M :: ((descending M i).tail ++ v) := by
-    simpa only [nonempty_head_form (descending_left i M), List.cons_append] using ht
+    exact ht.trans (congrArg (fun s => t ++ s ++ v) (nonempty_head_form (descending_left i M)))
+      |>.trans (by simp only [List.append_assoc, List.cons_append])
   rcases compare_before_extremes w p _ t _ m M hp' ht'
     (fun hh => (Nat.lt_irrefl m) (hbp m hh))
     (fun hh => (Nat.lt_irrefl M) (hbt M hh)) with hno | hno
@@ -1461,7 +1464,6 @@ private theorem inverse_apply_equal {n : Nat} {σ : Equiv.Perm (Fin (n + 1))}
 private theorem oriented_bounds (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
     (u : Words n σ) (hm : m ∈ u.val) (hM : M ∈ u.val)
     (hb : ∀ k ∈ u.val, m ≤ k ∧ k ≤ M)
-    (hx : σ (position n (M + 1)) = position n m)
     (hy : σ (position n m) ≠ position n (M + 1)) :
     (Nat.card (Words n σ) ≤ 1) ∨
       ∃ i j, 1 ≤ m ∧ m < i ∧ i < M ∧ m < j ∧ j < M ∧ M ≤ n ∧
@@ -1511,9 +1513,9 @@ private theorem oriented_bounds (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
           have hl := bounds w l (hw ▸ List.mem_append_left t (List.mem_append_left _ (by simp)))
           omega
       simp [hw, hs0, descending_left]
-    letI : Subsingleton (Words n σ) := ⟨fun a b =>
+    let : Subsingleton (Words n σ) := ⟨fun a b =>
       same_left n m M a b (bounds a) m (Or.inl rfl) (head_eq a) (head_eq b)⟩
-    exact Nat.card_le_one
+    exact (Nat.card_of_subsingleton u).le
   · by_cases hiM' : i = M
     · subst i
       left
@@ -1536,9 +1538,9 @@ private theorem oriented_bounds (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
         rw [hw, ht0, List.append_nil,
           List.getLast?_append_of_ne_nil _ (nonempty_of_head (descending_left M M))]
         exact descending_right M M (Nat.le_refl M)
-      letI : Subsingleton (Words n σ) := ⟨fun a b =>
+      let : Subsingleton (Words n σ) := ⟨fun a b =>
         same_right n m M a b (bounds a) M (Or.inr rfl) (last_eq a) (last_eq b)⟩
-      exact Nat.card_le_one
+      exact (Nat.card_of_subsingleton u).le
     · right
       refine ⟨i, j, hmpos, hmi', by omega, by omega, hjM', hMn, hep, het, ?_⟩
       rintro k (hk | hk)
@@ -1546,5 +1548,290 @@ private theorem oriented_bounds (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
         exact lower_fixed n m u.val u.property.1.1 (fun l hl => (hb l hl).1) k hk
       · rw [← u.property.2.2]
         exact upper_fixed n M u.val u.property.1.1 (fun l hl => (hb l hl).2) k (by omega)
+
+private theorem descending_split_last (m j : Nat) (h : m < j) :
+    descending j m = descending j (m + 1) ++ [m] := by
+  rw [← ascending_reverse m j h.le, ascending_split_first m j h, List.reverse_cons,
+    ascending_reverse (m + 1) j (by omega)]
+
+private theorem ascending_middle (m M : Nat) (h : m + 1 < M) :
+    ascending m M = m :: (ascending (m + 1) (M - 1) ++ [M]) := by
+  rw [ascending_split_first m M (by omega), ascending_split_last (m + 1) M h]
+
+private theorem take_before_marker (k : Nat) (p q : List Nat) (hp : k ∉ p) :
+    (p ++ k :: q).takeWhile (· != k) = p := by
+  have ht : ∀ j ∈ p, (j != k) = true := by
+    intro j hj
+    simp only [bne_iff_ne]
+    exact fun he => hp (he ▸ hj)
+  simp [List.takeWhile_append_of_pos ht]
+
+private theorem oriented_shape (n m M i j : Nat) (σ : Equiv.Perm (Fin (n + 1)))
+    (w : Words n σ) (hm : m ∈ w.val) (hM : M ∈ w.val)
+    (hb : ∀ k ∈ w.val, m ≤ k ∧ k ≤ M)
+    (hmi : m < i) (hiM : i < M) (hmj : m < j) (hjM : j < M)
+    (hx : σ (position n (M + 1)) = position n m)
+    (hy : σ (position n m) = position n (j + 1))
+    (hz : σ (position n i) = position n (M + 1)) :
+    ∃ p q, sourceShape m M i j w.val p q := by
+  have hmp := (w.property.1.1 m hm).1
+  have hMn := (w.property.1.1 M hM).2
+  obtain ⟨a, p, s, hma, han, hfirst, hfp, hbp, hbs⟩ :=
+    last_min_run n m σ w hm (fun k hk => (hb k hk).1)
+  obtain ⟨b, t, u, hmb, hbn, hmiddle, hmp', hbt, hbu⟩ :=
+    lower_endpoint_run n m w.val w.property.1 w.property.2.1 hm (fun k hk => (hb k hk).1)
+  obtain ⟨c, v, q, hc, hcM, hlast, hlp, hbv, hbq⟩ :=
+    upper_endpoint_run n M w.val w.property.1 w.property.2.1 hM (fun k hk => (hb k hk).2)
+  rw [w.property.2.2] at hmp' hlp
+  have ha := congrArg Fin.val (hfp.symm.trans hy)
+  have hh := congrArg Fin.val (σ.injective (hmp'.trans hx.symm))
+  have hc' := congrArg Fin.val (σ.injective (hlp.trans hz.symm))
+  rw [position_val n (a + 1) ⟨by omega, by omega⟩,
+    position_val n (j + 1) ⟨by omega, by omega⟩] at ha
+  rw [position_val n (b + 1) ⟨by omega, by omega⟩,
+    position_val n (M + 1) ⟨by omega, by omega⟩] at hh
+  rw [position_val n c ⟨hc, by omega⟩, position_val n i ⟨by omega, by omega⟩] at hc'
+  have ea : a = j := by omega
+  have eb : b = M := by omega
+  have ec : c = i := by omega
+  subst a b c
+  let P := p ++ descending j (m + 1)
+  let A := ascending (m + 1) (M - 1)
+  have hfst : w.val = P ++ m :: s := by
+    simpa [P, descending_split_last m j hmj, List.append_assoc] using hfirst
+  have hmid : w.val = t ++ m :: (A ++ M :: u) := by
+    simpa [A, ascending_middle m M (by omega), List.append_assoc] using hmiddle
+  have hnoPM : M ∉ P ++ [m] := by
+    simp only [P, List.mem_append, List.mem_singleton, not_or]
+    refine ⟨⟨?_, ?_⟩, by omega⟩
+    · exact fun h => (by have := hbp M h; omega : False)
+    · exact fun h => (by have := descending_bounds (by omega : m + 1 ≤ j) h; omega : False)
+  have htM : M ∉ t := by
+    have hh : w.val = v ++ M :: (descending (M - 1) i ++ q) := by
+      simpa [descending_split_first i M hiM, List.append_assoc] using hlast
+    have hv : m ∈ v := by
+      rw [hlast, List.mem_append, List.mem_append] at hm
+      rcases hm with (h | h) | h
+      · exact h
+      · have := descending_bounds hcM h
+        omega
+      · have := hbq m h
+        omega
+    exact (compare_before_extremes w.val t _ v _ m M hmid hh
+      (fun hk => (Nat.lt_irrefl m) (hbt m hk))
+      (fun hk => (Nat.lt_irrefl M) (hbv M hk))).resolve_right (fun h => h hv)
+  have hpreM : M ∉ (t ++ m :: A) := by
+    intro h
+    simp only [List.mem_append, List.mem_cons] at h
+    rcases h with h | h | h
+    · exact htM h
+    · omega
+    · have := ascending_bounds (by omega : m + 1 ≤ M - 1) h
+      omega
+  have hcut₁ : w.val.takeWhile (· != M) = (P ++ [m]) ++ s.takeWhile (· != M) := by
+    have h₁ : ∀ k ∈ P ++ [m], (k != M) = true := fun k hk => by
+      simp only [bne_iff_ne]
+      exact fun he => hnoPM (he ▸ hk)
+    rw [show w.val = (P ++ [m]) ++ s by simpa [List.append_assoc] using hfst,
+      List.takeWhile_append_of_pos h₁]
+  have hcut₂ : w.val.takeWhile (· != M) = t ++ m :: A := by
+    rw [show w.val = (t ++ m :: A) ++ M :: u by simpa [List.append_assoc] using hmid]
+    exact take_before_marker M _ _ hpreM
+  have hpre : P = t := by
+    have he : P ++ m :: s.takeWhile (· != M) = t ++ m :: A := by
+      simpa [List.append_assoc] using hcut₁.symm.trans hcut₂
+    have hpnot : m ∉ t := fun hk => (Nat.lt_irrefl m) (hbt m hk)
+    have ha : m ∉ A := fun hk => by
+      have := ascending_bounds (by omega : m + 1 ≤ M - 1) hk
+      omega
+    have hpnot' : m ∉ P := by
+      intro hk
+      have h1 : (P ++ m :: s.takeWhile (· != M)).count m ≥ 2 := by
+        simp only [List.count_append, List.count_cons_self]
+        have := List.count_pos_iff.mpr hk
+        omega
+      rw [he] at h1
+      simp [List.count_eq_zero_of_not_mem hpnot, List.count_eq_zero_of_not_mem ha] at h1
+    exact ((List.append_cons_inj_of_notMem hpnot' (fun hk => by
+      have := hbs m ((List.takeWhile_sublist (p := (· != M))).subset hk)
+      omega)).mp he).1
+  have hboundp : ∀ k ∈ p, m < k ∧ k < j := fun k hk =>
+    ⟨hbt k (hpre ▸ List.mem_append_left _ hk), hbp k hk⟩
+  have hvM : w.val = v ++ M :: (descending (M - 1) i ++ q) := by
+    simpa [descending_split_first i M hiM, List.append_assoc] using hlast
+  have hmid' : w.val = (t ++ m :: A) ++ M :: u := by
+    simpa [List.append_assoc] using hmid
+  have hu : u = descending (M - 1) i ++ q :=
+    first_marker hpreM (fun hk => (Nat.lt_irrefl M) (hbv M hk)) (hmid'.symm.trans hvM)
+  refine ⟨p, q, ?_, hboundp, fun k hk =>
+    ⟨hbq k hk, hbu k (hu ▸ List.mem_append_right _ hk)⟩⟩
+  rw [hmiddle, ← hpre, hu, ascending_split_first m M (by omega)]
+  simp [P, fullExcursion, descending_split_last m j hmj, List.append_assoc]
+
+private theorem descending_split (lo mid hi : Nat) (h : lo < mid ∧ mid ≤ hi) :
+    descending hi lo = descending hi mid ++ descending (mid - 1) lo := by
+  unfold descending
+  rw [show hi - lo + 1 = (hi - mid + 1) + (mid - 1 - lo + 1) by omega,
+    List.range_add, List.map_append, List.map_map]
+  congr 1
+  apply List.map_congr_left
+  intro k hk
+  simp only [Function.comp_apply]
+  omega
+
+private theorem product_fixed_outside (n l r : Nat) (w : List Nat)
+    (hw : validWord n w) (hb : ∀ k ∈ w, l ≤ k ∧ k ≤ r)
+    (x : Fin (n + 1)) (hx : x.val + 1 < l ∨ r < x.val) :
+    wordProduct n w x = x := by
+  rcases hx with hx | hx
+  · exact lower_fixed n l w hw (fun k hk => (hb k hk).1) x hx
+  · exact upper_fixed n r w hw (fun k hk => (hb k hk).2) x hx
+
+private theorem short_excursion_fixed (n m M i j : Nat) (x : Fin (n + 1))
+    (hm : 1 ≤ m) (hmj : m < j) (hji : j < i) (hiM : i < M) (hMn : M ≤ n)
+    (hx : m < x.val + 1 ∧ x.val + 1 ≤ j) :
+    wordProduct n (fullExcursion m M i j) x = x := by
+  have hfix : wordProduct n (deletedExcursion m M (j + 1)) x = x := by
+    let t := x.val + 1
+    have ht : 1 ≤ t ∧ t ≤ n + 1 := ⟨by dsimp [t]; omega, x.isLt⟩
+    have h := MamedeSourceAction.deletedExcursion_action n m M (j + 1) t hm
+      (by omega) (by omega) hMn ht
+    have he : (if t = m then j + 1 else if t = j + 1 then M + 1 else
+        if t = M + 1 then m else t) = t := by
+      dsimp [t]
+      split_ifs <;> omega
+    simpa only [he, t, position_val_add_one] using h
+  by_cases he : i = j + 1
+  · subst i
+    simpa [deletedExcursion, fullExcursion] using hfix
+  · let q := descending (i - 1) (j + 1)
+    have hqvalid : validWord n q := fun k hk => by
+      have := descending_bounds (by omega : j + 1 ≤ i - 1) hk
+      omega
+    have hqfix := lower_fixed n (j + 1) q hqvalid
+      (fun k hk => (descending_bounds (by omega : j + 1 ≤ i - 1) hk).1) x (by omega)
+    have hw : deletedExcursion m M (j + 1) = fullExcursion m M i j ++ q := by
+      simp only [deletedExcursion, fullExcursion, Nat.add_sub_cancel]
+      rw [descending_split (j + 1) i (M - 1) ⟨by omega, by omega⟩]
+      simp [q, List.append_assoc]
+    rwa [hw, product_append, Equiv.Perm.mul_apply, hqfix] at hfix
+
+private theorem consecutive_prefix {p q : List Nat} (h : consecutive (p ++ q)) :
+    consecutive p := by
+  rw [consecutive_chain, List.isChain_append] at h
+  exact (consecutive_chain _).mpr h.1
+
+private theorem disjoint_shape_unique (n m M i j : Nat) (σ : Equiv.Perm (Fin (n + 1)))
+    (hm : 1 ≤ m) (hmj : m < j) (hji : j < i) (hiM : i < M) (hMn : M ≤ n)
+    (a b : Words n σ) (p q p' q' : List Nat)
+    (ha : sourceShape m M i j a.val p q) (hb : sourceShape m M i j b.val p' q') :
+    a = b := by
+  let E := fullExcursion m M i j
+  have hap : a.val = p ++ E ++ q := ha.1
+  have hbp : b.val = p' ++ E ++ q' := hb.1
+  have hvalp : validWord n p := fun k hk =>
+    a.property.1.1 k (hap ▸ List.mem_append_left _ (List.mem_append_left _ hk))
+  have hvalp' : validWord n p' := fun k hk =>
+    b.property.1.1 k (hbp ▸ List.mem_append_left _ (List.mem_append_left _ hk))
+  have hvalq : validWord n q := fun k hk => a.property.1.1 k (hap ▸ List.mem_append_right _ hk)
+  have hvalq' : validWord n q' := fun k hk => b.property.1.1 k (hbp ▸ List.mem_append_right _ hk)
+  have hpq : wordProduct n p * wordProduct n E * wordProduct n q =
+      wordProduct n p' * wordProduct n E * wordProduct n q' := by
+    rw [← product_append n p E, ← product_append n p' E,
+      ← product_append n (p ++ E) q, ← product_append n (p' ++ E) q', ← hap, ← hbp,
+      a.property.2.2, b.property.2.2]
+  have heq : wordProduct n p = wordProduct n p' := by
+    ext x
+    by_cases hx : m < x.val + 1 ∧ x.val + 1 ≤ j
+    · have hf := short_excursion_fixed n m M i j x hm hmj hji hiM hMn hx
+      have hq := lower_fixed n (i + 1) q hvalq (fun k hk => (ha.2.2 k hk).1) x (by omega)
+      have hq' := lower_fixed n (i + 1) q' hvalq' (fun k hk => (hb.2.2 k hk).1) x (by omega)
+      have h := congrArg (fun f : Equiv.Perm (Fin (n + 1)) => f x) hpq
+      exact congrArg Fin.val (by
+        simpa only [Equiv.Perm.mul_apply, hq, hq', E, hf] using h)
+    · have hxo : x.val + 1 < m + 1 ∨ j - 1 < x.val := by omega
+      rw [product_fixed_outside n (m + 1) (j - 1) p hvalp
+        (fun k hk => by have := ha.2.1 k hk; omega) x hxo,
+        product_fixed_outside n (m + 1) (j - 1) p' hvalp'
+        (fun k hk => by have := hb.2.1 k hk; omega) x hxo]
+  have heq' : wordProduct n q = wordProduct n q' := by
+    rw [heq] at hpq
+    exact mul_left_cancel hpq
+  have hcast : E.head? = some j := by
+    dsimp [E, fullExcursion]
+    simp [descending_left, List.head?_append]
+  have hend : E.getLast? = some i := by
+    dsimp [E, fullExcursion]
+    rw [List.getLast?_append_of_ne_nil _ (nonempty_of_head (descending_left _ _))]
+    exact descending_right i (M - 1) (by omega)
+  have hP (v w : List Nat) (h : consecutive (w ++ E ++ v))
+      (hs : ∀ k ∈ w, m < k ∧ k < j) (hn : w ≠ []) :
+      w.getLast? = some (j - 1) := by
+    let k := w.getLast hn
+    have hk : w.getLast? = some k := List.getLast?_eq_some_getLast hn
+    have hk' := hs k (List.mem_of_getLast? hk)
+    have hc : consecutive (w ++ (E ++ v)) := by simpa only [List.append_assoc] using h
+    have hstep := next_after (l := j) hc hk (by simp [List.head?_append, hcast])
+    rw [hk]
+    congr 1
+    omega
+  have hQ (v w : List Nat) (h : consecutive (v ++ E ++ w))
+      (hs : ∀ k ∈ w, i < k ∧ k < M) (hn : w ≠ []) :
+      w.head? = some (i + 1) := by
+    let k := w.head hn
+    have hk : w.head? = some k := List.head?_eq_some_head hn
+    have hk' := hs k (List.mem_of_head? hk)
+    have hstep := next_after (k := i) h
+      (by simpa only [List.getLast?_append_of_ne_nil _ (nonempty_of_head hcast)] using hend) hk
+    rw [hk]
+    congr 1
+    omega
+  have check (u v : List Nat) (hu : reducedWord n u) (hv : reducedWord n v)
+      (hcu : consecutive u) (hcv : consecutive v) (he : wordProduct n u = wordProduct n v)
+      (h : u ≠ [] → v ≠ [] → u.head? = v.head? ∧
+        ∃ k, u.head? = some k ∧ ((∀ j ∈ u, k ≤ j) ∨ (∀ j ∈ u, j ≤ k))) : u = v := by
+    have hlen := equal_length n u v hu hv he
+    by_cases hn : u = []
+    · rw [hn]
+      exact (List.eq_nil_of_length_eq_zero (by simpa [hn] using hlen.symm)).symm
+    · have hv' : v ≠ [] := fun he' =>
+        hn (List.eq_nil_of_length_eq_zero (by simpa [he'] using hlen))
+      exact extreme_starter_unique n u v hu hv hcu hcv he (h hn hv').1 (h hn hv').2
+  have hpre : p = p' := by
+    let u := reverseEquiv n (wordProduct n p)
+      (⟨p, reduced_prefix (p := p) (q := E ++ q) (by
+        simpa only [List.append_assoc] using
+          (show reducedWord n (p ++ E ++ q) from hap ▸ a.property.1)),
+        consecutive_prefix (p := p) (q := E ++ q) (by
+        simpa only [List.append_assoc] using
+          (show consecutive (p ++ E ++ q) from hap ▸ a.property.2.1)), rfl⟩)
+    let v := reverseEquiv n (wordProduct n p')
+      (⟨p', reduced_prefix (p := p') (q := E ++ q') (by
+        simpa only [List.append_assoc] using
+          (show reducedWord n (p' ++ E ++ q') from hbp ▸ b.property.1)),
+        consecutive_prefix (p := p') (q := E ++ q') (by
+        simpa only [List.append_assoc] using
+          (show consecutive (p' ++ E ++ q') from hbp ▸ b.property.2.1)), rfl⟩)
+    have h := check u.val v.val u.property.1 v.property.1 u.property.2.1 v.property.2.1
+      (by rw [u.property.2.2, v.property.2.2, heq]) (by
+        intro hu hv
+        have hs := hP q p (hap ▸ a.property.2.1) ha.2.1 (by simpa [u, reverseEquiv] using hu)
+        have ht := hP q' p' (hbp ▸ b.property.2.1) hb.2.1 (by simpa [v, reverseEquiv] using hv)
+        refine ⟨by simpa [u, v, reverseEquiv] using hs.trans ht.symm, ⟨j - 1, ?_, ?_⟩⟩
+        · simpa [u, reverseEquiv] using hs
+        · right
+          intro k hk
+          have hx := (ha.2.1 k (List.mem_reverse.mp hk)).2
+          omega)
+    exact List.reverse_inj.mp h
+  have hpost : q = q' := by
+    apply check q q' (reduced_suffix (hap ▸ a.property.1)) (reduced_suffix (hbp ▸ b.property.1))
+      (consecutive_suffix (hap ▸ a.property.2.1)) (consecutive_suffix (hbp ▸ b.property.2.1)) heq'
+    intro hn hn'
+    have hs := hQ p q (hap ▸ a.property.2.1) ha.2.2 hn
+    have ht := hQ p' q' (hbp ▸ b.property.2.1) hb.2.2 hn'
+    exact ⟨hs.trans ht.symm, i + 1, hs, Or.inl (fun k hk => (ha.2.2 k hk).1)⟩
+  apply Subtype.ext
+  rw [hap, hbp, hpre, hpost]
 
 end D5.S1.Words.Permutations.Mamede.EndpointRuns
