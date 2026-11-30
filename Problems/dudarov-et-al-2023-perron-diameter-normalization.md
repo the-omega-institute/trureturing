@@ -45,7 +45,9 @@ decidable equality on vertices and every pair $(r,v)$ satisfying
 real eigenvalue, coordinate nonnegativity, unit squared norm, the matrix
 eigenvector equation and equality of the eigenvalue with the spectral radius
 of the complexified matrix. `PrintedNormalization.result` has type `¬ claim`
-and is the sole §3.2 `open-problem-resolution` for the printed statement.
+and refutes the printed statement. The §3.2 `escape-witness` basis is the
+preregistered path construction with a unit Perron pair and the conflicting
+coordinate-sum estimates.
 [Distance matrix](../D5/S3/Combinatorics/SpectralGraph/CographDistanceCotree.lean#L27) · [Printed refutation](../D5/S3/Combinatorics/SpectralGraph/PerronDiameter/PrintedNormalization.lean#L112)
 
 ## Square-root denominator

@@ -31,8 +31,10 @@ Write $n=|V|$, $d=\operatorname{diam}(G)$ and $S=\langle v,\mathbf 1\rangle$.
   some $f$ with $f(d)\to0$. The display explicitly uses $n$.
   [Printed page](https://arxiv.org/pdf/2307.04740v1#page=6) · [HTML display](https://arxiv.org/html/2307.04740v1#S2.Ex10)
 
-`PrintedNormalization.result` refutes the printed $S/n$ assertion under
-§3.2 `open-problem-resolution`, allowing real-valued $f$ of either sign.
+`PrintedNormalization.result` refutes the printed $S/n$ assertion for
+real-valued $f$ of either sign. Its §3.2 `escape-witness` basis is the
+preregistered path construction with a unit Perron pair and the conflicting
+coordinate-sum estimates.
 It uses the frozen `CographDistanceCotree.distanceMatrix` on the native
 vertex type and `OmegaMath.Combinatorics.Graph.GraphDistance.pathGraph_dist`
 to bound the path diameter from below by its endpoint distance. Along these

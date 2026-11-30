@@ -1,14 +1,14 @@
 /- GID: D5/S3/Combinatorics/SpectralGraph/PerronDiameter/PrintedNormalization
    generality: I
    mirror-B: D5/B/S3/Combinatorics/SpectralGraph/PerronDiameter/PrintedNormalization
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:kernel-checked-refutation)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/SpectralGraph/PerronDiameter/PrintedNormalization.claim; result=D5/S3/Combinatorics/SpectralGraph/PerronDiameter/PrintedNormalization.result; claim=D5/S3/Combinatorics/SpectralGraph/PerronDiameter/PrintedNormalization.claim
    digest: Paths refute the printed lower bound for the Perron coordinate mean. -/
 
-/- admission_basis: open-problem-resolution, Dudarov et al., On the image of graph distance
-   matrices, §2.3, unnumbered question after Theorem 11 (#36585).
-   The printed denominator is n. The neighboring theorems use sqrt(n).
+/- admission_basis: escape-witness (#36585). The refutation chooses a path above the
+   convergence threshold, constructs a unit Perron pair, and uses Cauchy–Schwarz
+   to contradict the proposed bound.
 -/
 
 import Mathlib.Combinatorics.SimpleGraph.Diam
