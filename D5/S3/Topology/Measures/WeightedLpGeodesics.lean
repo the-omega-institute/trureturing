@@ -162,7 +162,8 @@ private theorem powerMass_triangle (p : Ioc (0 : ℝ≥0∞) 1) (μ : Measure X)
   rw [powerMass_eq p μ ((Lp.memLp f).sub (Lp.memLp h)),
     powerMass_eq p μ ((Lp.memLp f).sub (Lp.memLp g)),
     powerMass_eq p μ ((Lp.memLp g).sub (Lp.memLp h))]
-  have he : ((f : X → E) - (h : X → E)) = ((f : X → E) - (g : X → E)) + ((g : X → E) - (h : X → E)) := by
+  have he : ((f : X → E) - (h : X → E)) =
+      ((f : X → E) - (g : X → E)) + ((g : X → E) - (h : X → E)) := by
     funext x
     simp
   rw [he]
@@ -203,5 +204,105 @@ noncomputable instance (p : Ioc (0 : ℝ≥0∞) 1) (μ : Measure X) :
     cases f
     cases g
     exact congrArg PowerLp.mk heq
+
+private noncomputable def switchFn {p : Ioc (0 : ℝ≥0∞) 1} {μ : Measure X}
+    (f g : PowerLp E p μ) (s : Set X) : X → E :=
+  (f.toLp : X → E) + s.indicator ((g.toLp : X → E) - (f.toLp : X → E))
+
+private theorem switch_memLp {p : Ioc (0 : ℝ≥0∞) 1} {μ : Measure X}
+    (f g : PowerLp E p μ) {s : Set X} (hs : MeasurableSet s) :
+    MemLp (switchFn f g s) p.1 μ :=
+  (Lp.memLp f.toLp).add
+    (((Lp.memLp g.toLp).sub (Lp.memLp f.toLp)).indicator hs.nullMeasurableSet)
+
+private noncomputable def switchClass {p : Ioc (0 : ℝ≥0∞) 1} {μ : Measure X}
+    (f g : PowerLp E p μ) (s : Set X) (hs : MeasurableSet s) : PowerLp E p μ :=
+  ⟨(switch_memLp f g hs).toLp (switchFn f g s)⟩
+
+private theorem switchClass_empty {p : Ioc (0 : ℝ≥0∞) 1} {μ : Measure X}
+    (f g : PowerLp E p μ) : switchClass f g ∅ .empty = f := by
+  have he : (switchClass f g ∅ .empty).toLp = f.toLp := by
+    apply Lp.ext
+    filter_upwards [(switch_memLp f g MeasurableSet.empty).coeFn_toLp] with x hx
+    change ((switch_memLp f g MeasurableSet.empty).toLp (switchFn f g ∅)) x = f.toLp x
+    rw [hx]
+    simp [switchFn]
+  cases f
+  exact congrArg PowerLp.mk he
+
+private theorem switchClass_univ {p : Ioc (0 : ℝ≥0∞) 1} {μ : Measure X}
+    (f g : PowerLp E p μ) : switchClass f g univ .univ = g := by
+  have he : (switchClass f g univ .univ).toLp = g.toLp := by
+    apply Lp.ext
+    filter_upwards [(switch_memLp f g MeasurableSet.univ).coeFn_toLp] with x hx
+    change ((switch_memLp f g MeasurableSet.univ).toLp (switchFn f g univ)) x = g.toLp x
+    rw [hx]
+    simp [switchFn]
+  cases g
+  exact congrArg PowerLp.mk he
+
+private theorem switch_distance {p : Ioc (0 : ℝ≥0∞) 1} {μ : Measure X}
+    (f g : PowerLp E p μ) {s t : Set X} (hs : MeasurableSet s) (ht : MeasurableSet t) :
+    dist (switchClass f g s hs) (switchClass f g t ht) =
+      (μ.withDensity (fun x => ‖g.toLp x - f.toLp x‖ₑ ^ p.1.toReal)).real (s ∆ t) := by
+  classical
+  change (powerMass p μ _).toReal = _
+  rw [measureReal_def, withDensity_apply _ (hs.symmDiff ht)]
+  congr 1
+  unfold powerMass
+  rw [← lintegral_indicator (hs.symmDiff ht)]
+  apply lintegral_congr_ae
+  filter_upwards [(switch_memLp f g hs).coeFn_toLp,
+    (switch_memLp f g ht).coeFn_toLp] with x hxs hxt
+  simp only [Pi.sub_apply, switchClass] at *
+  rw [hxs, hxt]
+  by_cases hxs' : x ∈ s <;> by_cases hxt' : x ∈ t <;>
+    simp [switchFn, Set.indicator, hxs', hxt', Set.mem_symmDiff,
+      ENNReal.zero_rpow_of_pos (exponent_pos p), enorm_sub_rev]
+
+/-- One path on the native quotient wrapper has literal endpoints and the exact
+constant-speed identity for every pair of parameters in the unit interval. -/
+theorem exists_constantSpeed_path (μ : Measure X) (hμ : SplitsFiniteSets μ)
+    (p : Ioc (0 : ℝ≥0∞) 1) (f g : PowerLp E p μ) :
+    ∃ γ : Path f g, ∀ s t : unitInterval,
+      dist (γ s) (γ t) = |(s : ℝ) - (t : ℝ)| * dist f g := by
+  classical
+  let w : X → ℝ≥0∞ := fun x => ‖g.toLp x - f.toLp x‖ₑ ^ p.1.toReal
+  have hw : Measurable w :=
+    ((Lp.stronglyMeasurable g.toLp).sub (Lp.stronglyMeasurable f.toLp)).enorm.pow_const _
+  have hwfin : ∫⁻ x, w x ∂μ ≠ ⊤ :=
+    powerMass_ne_top p μ ((Lp.memLp g.toLp).sub (Lp.memLp f.toLp))
+  let ν := μ.withDensity w
+  have hat : AtomlessMassPort.IsAtomless ν :=
+    isAtomless_withDensity_of_finite μ hμ w hw hwfin
+  let : IsFiniteMeasure ν := isFiniteMeasure_withDensity hwfin
+  obtain ⟨F, h0, h1, hm, _, _, hd⟩ :=
+    AtomlessNestedCuts.exists_nested_cuts ν univ MeasurableSet.univ
+      (measure_ne_top ν univ) (by simpa using hat)
+  let c : unitInterval → PowerLp E p μ :=
+    fun t => switchClass f g (F t) (hm t).1
+  have hmass : ν.real univ = dist f g := by
+    change (ν univ).toReal = (powerMass p μ _).toReal
+    rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+    congr 1
+    apply lintegral_congr
+    intro x
+    simp only [w, Pi.sub_apply, enorm_sub_rev]
+  have hdist (s t : unitInterval) :
+      dist (c s) (c t) = |(s : ℝ) - (t : ℝ)| * dist f g := by
+    rw [switch_distance f g (hm s).1 (hm t).1]
+    exact (hd s t s.2.1 s.2.2 t.2.1 t.2.2).trans (congrArg _ hmass)
+  have hc : Continuous c := by
+    apply LipschitzWith.continuous (K := ⟨dist f g, dist_nonneg⟩)
+    apply LipschitzWith.of_dist_le_mul
+    intro s t
+    rw [hdist]
+    simp only [Subtype.dist_eq, Real.dist_eq]
+    exact le_of_eq (mul_comm _ _)
+  refine ⟨⟨⟨c, hc⟩, ?_, ?_⟩, hdist⟩
+  · change switchClass f g (F 0) (hm 0).1 = f
+    simpa only [h0] using switchClass_empty f g
+  · change switchClass f g (F 1) (hm 1).1 = g
+    simpa only [h1] using switchClass_univ f g
 
 end Omega.Topology.Measures.WeightedLpGeodesics
