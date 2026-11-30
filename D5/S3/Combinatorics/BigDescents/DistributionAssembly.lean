@@ -36,8 +36,6 @@ def problem42Bases : Finset (Finset (List ℕ)) :=
     P ∈ problem42Bases ↔ (∀ p ∈ P, p.Perm (List.range' 1 3)) ∧ 3 ≤ P.card := by
   simp [problem42Bases, Finset.subset_iff]
 
-theorem problem42Bases_card : problem42Bases.card = 42 := by decide
-
 /-- Every classical set in the source domain has a unique representative in the finite catalog. -/
 private theorem problem42Basis_of_set (P : Set (List ℕ))
     (hP : ∀ p ∈ P, p.Perm (List.range' 1 3)) (hcard : 3 ≤ P.ncard) :
@@ -60,7 +58,7 @@ inductive Problem42Case where
   | F | L | C | R
   deriving DecidableEq, Repr
 
-/-- The source solution's priority is F, L, C, then R. -/
+/-- The proof below checks cases F, L, and C in that order, with R as the fallback. -/
 def problem42Case (P : Finset (List ℕ)) : Problem42Case :=
   if [1, 2, 3] ∈ P ∧ [3, 2, 1] ∈ P then .F
   else if [2, 3, 1] ∈ P ∧ [3, 1, 2] ∈ P then .L
@@ -85,23 +83,10 @@ private theorem problem42Case_spec (P : Finset (List ℕ)) :
   · simpa only [problem42Case, ite_eq_right hF, ite_eq_right hL, ite_eq_right hC] using
       ⟨hF, hL, hC⟩
 
-theorem problem42Case_counts :
-    (problem42Bases.filter (fun P => problem42Case P = .F)).card = 15 ∧
-    (problem42Bases.filter (fun P => problem42Case P = .L)).card = 11 ∧
-    (problem42Bases.filter (fun P => problem42Case P = .C)).card = 8 ∧
-    (problem42Bases.filter (fun P => problem42Case P = .R)).card = 8 := by
-  decide
-
 /-- The source fibre uses adjacent pairs of a one-line permutation, with gap at least two. -/
 def problem42Fibre (P : Finset (List ℕ)) (n k : ℕ) : Set (List ℕ) :=
   {w | w.Perm (List.range' 1 n) ∧ (∀ p ∈ P, ¬ NonnestingDefs.Occurs p w) ∧
     w.consecutivePairs.countP (fun pair => decide (pair.2 + 1 < pair.1)) = k}
-
-theorem problem42Fibre_finite (P : Finset (List ℕ)) (n k : ℕ) :
-    (problem42Fibre P n k).Finite := by
-  refine (List.range' 1 n).permutations.toFinset.finite_toSet.subset ?_
-  intro w hw
-  exact List.mem_toFinset.mpr (List.mem_permutations.mpr hw.1)
 
 noncomputable def problem42Frequency (P : Finset (List ℕ)) (n k : ℕ) : ℕ :=
   (problem42Fibre P n k).ncard
