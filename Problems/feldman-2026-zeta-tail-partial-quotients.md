@@ -13,7 +13,8 @@ motivation_gids:
 
 ## Problem
 
-For $N\ge1$ an integer, take $R_N=\sum_{j>N}j^{-3}$ and $g(N)=\sqrt{R_N/2}$.
+For $N\ge1$ an integer, take $S_N=\sum_{j=1}^{N}j^{-3}$,
+$R_N=\zeta(3)-S_N=\sum_{j>N}j^{-3}$ and $g(N)=\sqrt{R_N/2}$.
 The target of #36631 is the actual simple continued-fraction prefix
 $[0;2N+1,4N+2,\lfloor(12N+6)/19\rfloor]$ for $N\ge2$ and
 $[0;3,6,1]$ at $N=1$. The positive-index partial quotients are denoted
@@ -38,27 +39,39 @@ The $Q_j$ are the companion Pell numbers $1,1,3,7,17,41,\ldots$.
 ## Motivation
 
 The first two positive-index quotients of $g(N_k)$ are the input to the
-paper’s Gosper calculation for $\sqrt{R_{N_k}}=\sqrt{2}\,g(N_k)$.
+paper’s Gosper calculation for $1/\sqrt{R_{N_k}}=1/(\sqrt{2}\,g(N_k))$.
 They can be recovered by exact floor comparisons once a rational enclosure
 determines the third complete quotient. The Pell recurrence then selects
 the paper’s indices from a bound valid for all $N\ge2$.
 
 ## Gap
 
-The arXiv v1 argument predicts the pattern through a formal Laurent series.
-The available remainder there leaves the low-index floors unproved.
-Feldman’s public v1.1 Lean source contains a proof body for the first two
-floors under $k\ge3$. Its $k\ge1$ statement is inside a block comment.
-That declaration leaves $k=1,2$ and the third floor outside its scope.
-[Pinned prop_gcf](https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/Main.lean#L2009-L2035)
-· [Author’s archive](https://doi.org/10.5281/zenodo.21970026)
+ArXiv v1 gives the Laurent-series prediction and asks for the first two
+actual floors at the Pell indices. Feldman’s separately published Lean
+archive v1.1 proves both actual floors for every natural $k\ge3$
+($N_k\ge119$) in `ZetaPell.prop_gcf`. Its two conclusions are
+$\operatorname{PQ}_1(g(N_k))=Q_{2k+1}$ and
+$\operatorname{PQ}_2(g(N_k))=2Q_{2k+1}$, with each quotient computed by
+successive reciprocals and integer floors. The $k\ge1$ version with
+`sorry` is inside a block comment. The remaining cases of the Pell-index
+claim relative to v1.1 are $k=1,2$ ($N=3,20$). The general actual third
+quotient for $N\ge2$ and its separate $N=1$ value are also outside the
+release’s proof.
+[ArXiv v1 §6.3(1)](https://arxiv.org/html/2607.04077v1#S6.I2.i1)
+· [Author’s archive v1.1](https://doi.org/10.5281/zenodo.21970026)
+· [Pinned declaration](https://github.com/DavidVFeldman/zeta3-pell-cf/blob/bbfb6e1505509624c93bbfccfe687f55e08f973a/RequestProject/Main.lean#L2014-L2035)
+· [Author’s build and axiom audit](https://github.com/DavidVFeldman/zeta3-pell-cf/actions/runs/31970503489)
 
 ## Route
 
 ### Rational telescoping
 
-Set $t=2N+1$ and $H(t)=g(N)^2$. The series gives
-$H(t)-H(t+2)=4/(t+1)^3$. Use the two rational functions
+Set $t=2N+1$. The normalization enters before the tail estimate.
+Splitting the convergent reciprocal-cube series for $\zeta(3)$ after its
+first $N$ terms gives
+$H(t)=g(N)^2=(\zeta(3)-S_N)/2=\frac12\sum_{j\ge0}(N+j+1)^{-3}$.
+The factor $1/2$ gives $H(t)-H(t+2)=1/(2(N+1)^3)=4/(t+1)^3$.
+Use the two rational functions
 
 $$
 L(t)=t^{-2}-t^{-4}+\frac{7}{3t^6}-\frac{31}{3t^8},
@@ -176,7 +189,7 @@ the paper’s full range $k\ge1$.
 
 ## ASSUMED-UNVERIFIED
 
-Lean compilation, axiom closure and freezing for the #36631 target
-are unverified here. The author’s build and axiom output were also
-outside the source inspection. Later quotients and publication priority
-are outside the established result.
+Local Lean compilation, axiom closure and freezing for the full #36631
+target are unverified here. The author’s build covers the restricted
+statement above. Later quotients and publication priority are outside the
+established result.
