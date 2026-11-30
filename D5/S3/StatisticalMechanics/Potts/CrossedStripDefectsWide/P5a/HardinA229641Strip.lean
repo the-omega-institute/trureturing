@@ -322,16 +322,19 @@ private def movesTwo : Column → List Column := ![
   [4, 5, 6, 13, 14, 15, 31, 32, 33, 40, 41, 42, 85, 86, 87, 94, 95, 96, 112, 113, 114, 121, 122, 123, 162, 171, 189, 198],
   [2, 5, 11, 14, 29, 32, 38, 41, 83, 86, 92, 95, 110, 113, 119, 122, 162, 163, 165, 166, 171, 172, 174, 175, 189, 190, 192, 193, 198, 199, 201, 202]]
 
-private theorem moves_two_filter (p : Column) :
-    movesTwo p = (List.finRange 243).filter (fun q => decide (cost p q = 2)) := by
-  have checked : ∀ (block : Fin 27) (offset : Fin 9),
-      let col := finProdFinEquiv (block, offset)
-      movesTwo col = (List.finRange 243).filter (fun q => decide (cost col q = 2)) := by
-    intro block
-    simp only [cost_countCut]
-    fin_cases block <;> decide +kernel
+private theorem check_columns (predicate : Column → Prop)
+    (checked : ∀ (block : Fin 27) (offset : Fin 9),
+      predicate (finProdFinEquiv (block, offset))) (p : Column) : predicate p := by
   obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
   exact checked block offset
+
+private theorem moves_two_filter (p : Column) :
+    movesTwo p = (List.finRange 243).filter (fun q => decide (cost p q = 2)) := by
+  refine check_columns (fun col =>
+    movesTwo col = (List.finRange 243).filter fun q => decide (cost col q = 2)) ?_ p
+  intro block
+  simp only [cost_countCut]
+  fin_cases block <;> decide +kernel
 
 private theorem step_two (w : Column → ℤ) (p : Column) :
     twoDefect.mulVec w p = ((movesTwo p).map w).sum := by
@@ -423,6 +426,24 @@ private theorem old_values (n : Fin 34) :
         rfl
   exact reconstruct n.val n.isLt
 
+private def classLookup (p : Column) : Fin 25 :=
+  (show Vector (Fin 25) 243 from #v[
+    0, 1, 1, 2, 3, 4, 2, 4, 3, 5, 6, 7, 8, 3, 9, 10, 11, 12, 5, 7, 6, 10, 12, 11, 8, 9, 3,
+    2, 13, 14, 15, 6, 16, 17, 18, 11, 8, 13, 19, 20, 1, 21, 22, 14, 9, 10, 23, 18, 24, 7, 16, 22, 19, 4,
+    2, 14, 13, 17, 11, 18, 15, 16, 6, 10, 18, 23, 22, 4, 19, 24, 16, 7, 8, 19, 13, 22, 9, 14, 20, 21, 1,
+    1, 20, 21, 13, 8, 19, 14, 22, 9, 6, 15, 16, 13, 2, 14, 18, 17, 11, 7, 24, 16, 23, 10, 18, 19, 22, 4,
+    3, 8, 9, 6, 5, 7, 11, 10, 12, 3, 2, 4, 1, 0, 1, 4, 2, 3, 12, 10, 11, 7, 5, 6, 9, 8, 3,
+    4, 22, 19, 18, 10, 23, 16, 24, 7, 11, 17, 18, 14, 2, 13, 16, 15, 6, 9, 22, 14, 19, 8, 13, 21, 20, 1,
+    1, 21, 20, 14, 9, 22, 13, 19, 8, 7, 16, 24, 19, 4, 22, 23, 18, 10, 6, 16, 15, 18, 11, 17, 13, 14, 2,
+    4, 19, 22, 16, 7, 24, 18, 23, 10, 9, 14, 22, 21, 1, 20, 19, 13, 8, 11, 18, 17, 16, 6, 15, 14, 13, 2,
+    3, 9, 8, 11, 12, 10, 6, 7, 5, 12, 11, 10, 9, 3, 8, 7, 6, 5, 3, 4, 2, 4, 3, 2, 1, 1, 0]).get p
+
+private theorem class_lookup_eq : classIndex = classLookup := by
+  funext p
+  refine check_columns (fun q => classIndex q = classLookup q) ?_ p
+  intro block
+  fin_cases block <;> decide +kernel
+
 private def classRepresentative : Fin 25 → Column :=
   ![0, 1, 3, 4, 5, 9, 10, 11, 12, 14, 15, 16, 17, 28, 29, 30, 32, 33, 34, 38, 39, 41, 42, 46, 48]
 
@@ -456,23 +477,19 @@ private theorem sum_by_class_of_eq (next : Column → List Column) (value : Colu
 
 private theorem moves_classes (p : Column) :
     moveClasses moves p = moveClasses moves (classRepresentative (classIndex p)) := by
-  have checked : ∀ (block : Fin 27) (offset : Fin 9),
-      let q := finProdFinEquiv (block, offset)
-      moveClasses moves q = moveClasses moves (classRepresentative (classIndex q)) := by
-    intro block
-    fin_cases block <;> decide +kernel
-  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
-  exact checked block offset
+  refine check_columns (fun q =>
+    moveClasses moves q = moveClasses moves (classRepresentative (classIndex q))) ?_ p
+  intro block
+  simp only [moveClasses, class_lookup_eq]
+  fin_cases block <;> decide +kernel
 
 private theorem moves_one_classes (p : Column) :
     moveClasses movesOne p = moveClasses movesOne (classRepresentative (classIndex p)) := by
-  have checked : ∀ (block : Fin 27) (offset : Fin 9),
-      let q := finProdFinEquiv (block, offset)
-      moveClasses movesOne q = moveClasses movesOne (classRepresentative (classIndex q)) := by
-    intro block
-    fin_cases block <;> decide +kernel
-  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
-  exact checked block offset
+  refine check_columns (fun q =>
+    moveClasses movesOne q = moveClasses movesOne (classRepresentative (classIndex q))) ?_ p
+  intro block
+  simp only [moveClasses, class_lookup_eq]
+  fin_cases block <;> decide +kernel
 
 private def seedTable₁ : Fin 23 → Fin 25 → ℤ := ![
   0,
@@ -507,6 +524,8 @@ private theorem seed_image₁ (k : Fin 23) (p : Column) :
   rw [step_one]
   have checked : ∀ (n : Fin 23) (c : Fin 25),
       ((movesOne (classRepresentative c)).map (tableOne n)).sum = seedTable₁ n c := by
+    delta tableOne
+    simp only [class_lookup_eq]
     intro n
     fin_cases n <;> decide +kernel
   rw [sum_by_class_of_eq movesOne (tableOne k) p _ (moves_one_classes p)]
@@ -537,13 +556,11 @@ private def seedImage₂ (k : Fin 12) (p : Column) : ℤ :=
 
 private theorem moves_two_classes (p : Column) :
     moveClasses movesTwo p = moveClasses movesTwo (classRepresentative (classIndex p)) := by
-  have checked : ∀ (block : Fin 27) (offset : Fin 9),
-      let q := finProdFinEquiv (block, offset)
-      moveClasses movesTwo q = moveClasses movesTwo (classRepresentative (classIndex q)) := by
-    intro block
-    fin_cases block <;> decide +kernel
-  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
-  exact checked block offset
+  refine check_columns (fun q =>
+    moveClasses movesTwo q = moveClasses movesTwo (classRepresentative (classIndex q))) ?_ p
+  intro block
+  simp only [moveClasses, class_lookup_eq]
+  fin_cases block <;> decide +kernel
 
 private theorem chromatic_table_class (k : Fin 12) (p : Column) :
     table k p = table k (classRepresentative (classIndex p)) := by
@@ -677,6 +694,7 @@ private theorem table_step (k : Fin 33) (p : Column) :
           tableTwo (i.castAdd 10).succ (classRepresentative c) =
             ((moves (classRepresentative c)).map (tableTwo (i.castAdd 11))).sum +
               topSeed i (classRepresentative c) := by
+        simp only [tableTwo, topSeed, class_lookup_eq]
         intro i
         fin_cases i <;> decide +kernel
       intro i c
@@ -684,7 +702,8 @@ private theorem table_step (k : Fin 33) (p : Column) :
       rw [index]
       simpa only [old_weights_initial, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
         Finset.mem_univ, if_true] using early i c
-    · intro i
+    · simp only [tableTwo, topSeed, class_lookup_eq]
+      intro i
       fin_cases i <;> decide +kernel
   rw [sum_by_class_of_eq moves (tableTwo k.castSucc) p _ (moves_classes p)]
   · simpa only [tableTwo, topSeed, class_index_classRepresentative] using
