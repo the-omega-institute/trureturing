@@ -207,7 +207,11 @@ needed). Targets must be explicit and nonempty; the scope includes their named u
 compilation. Run `make emit PATHS=<NUL-separated selected Lean/Scribe paths>` to generate the
 canonical projections; it builds only the selected Scribe Lean inputs, their named utility inputs and imports. Never hand-write
 a mirror or placeholder. In the main checkout, `deposit` and `deposit-uncovered` select the module from the GID.
-For warning repairs, rerun the same explicit Lean targets after each edit and read the updated module traces. Mathlib’s empty-line linter can report additional locations once other diagnostics in a command are resolved. Confirm the targeted diagnostics are gone and record any remaining warnings separately.
+
+For warning repairs, rerun the same explicit Lean targets after each edit and read the updated
+module traces. Mathlib’s empty-line linter can report additional locations once other diagnostics
+in a command are resolved. Confirm the targeted diagnostics are gone and record any remaining
+warnings separately.
 
 After the declaration is frozen on main's `dev`, run `make cover ATOM_ID=… GID=…` or
 `make cover-batch ATOMS=…` in the source theories checkout. The coverage writer resolves the main
