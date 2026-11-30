@@ -18,6 +18,7 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeDerivedConeColours
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSingletonRedistribution
   - D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift
   - D5/S3/Topology/StableCategory/TetrahedralCategoricalCover
   - D5/S3/Topology/GraphRealization/SimplyConnected
@@ -404,4 +405,31 @@ retained-base rigidity, so the weak and stable categories of this face
 poset are respectively one and two. The case retaining T itself, and
 the unrestricted finite-space inequality, remain open.
 [Lean theorem](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement.lean)
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Singleton carriers at the first ordinary subdivision
+
+Use the original base and subdivide the actual relative cone face
+poset once. Put a chain in the first colour if it has both a
+singleton carrier and a strictly larger carrier. Cutting to the
+singleton-carrier subchain gives a monotone descent with a height-two
+image. In every chain of that image the singleton carrier is unique,
+and each such block comes from the face poset of a two-edge path.
+
+The complementary colour consists of the chains in those separate
+blocks and the chains with no singleton carrier. Their only common
+point is the singleton chain of the apex. Fold each path block to
+that fixed point. In the other chains remove rank-one old supports
+and exterior labels. The ranked interpolation through unions of
+chains gives a fence in the actual ordinary subdivision, keeping the
+largest carrier at each step of the cut. The result is the
+subdivided pair poset on the bottom and old supports of rank at
+least two.
+
+Lean checks that a finite height-two factor reached by a comparison
+fence on this remaining poset gives a categorical lower two-cover
+of the original relative cone at a common ordinary depth. The
+factor for an arbitrary three-dimensional retained base remains
+open.
+[Lean theorems](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSingletonRedistribution.lean)
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
