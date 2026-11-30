@@ -4,7 +4,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd -P)
 targets=${1:?expected Lean module targets}
 [[ "$targets" =~ [^[:space:]] ]] || { echo 'Expected nonempty Lean module targets' >&2; exit 2; }
-revision=9dcdf4342a5786b147c045979c49d2007d28ef31
+revision=72c3aad7122f02018ab5f13fd87541d3732ac0a8
 cache="$root/build/lean-inspector-component"
 component="$cache/$revision"
 mkdir -p "$cache"
