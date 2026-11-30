@@ -19,6 +19,7 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSingletonRedistribution
+  - D5/S3/Topology/StableCategory/VertexLinkNerveFactorization
   - D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift
   - D5/S3/Topology/StableCategory/TetrahedralCategoricalCover
   - D5/S3/Topology/GraphRealization/SimplyConnected
@@ -432,4 +433,32 @@ of the original relative cone at a common ordinary depth. The
 factor for an arbitrary three-dimensional retained base remains
 open.
 [Lean theorems](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeSingletonRedistribution.lean)
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Vertex links constrain single-stage carrier labels
+
+Restrict the chain colouring to the old faces that contain a fixed
+vertex and are larger than its singleton. This is the double
+subdivision of the old vertex link. Suppose every monochromatic
+comparability component of that subposet has an old simplex
+containing all its supports. Removing the vertex gives a carrier
+simplex of the link for each component.
+
+Tag the chain points by their components. A simplex of the tag
+image contains at most one tag of each colour. The carrier
+simplices of its tags share a nonempty face, supplied by the
+smallest source chain point. On a subdivision of the tag image,
+choose one vertex in each common intersection. The resulting
+simplicial map composed with the tagging map is contiguous to a
+supported subdivision selector of the link. Lean verifies this
+factorization and the resulting homotopy domination of the link
+by a complex of dimension at most one less than the number of
+colours.
+
+For two colours the parameter is a graph, so the link has zero
+second homology. This rules out single-stage carrier labels on
+the original base of any closed PL three-manifold, whose vertex
+links are two-spheres. The passage from occurrence components
+and the sphere homology application are paper deductions.
+[Lean factorization](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/VertexLinkNerveFactorization.lean)
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
