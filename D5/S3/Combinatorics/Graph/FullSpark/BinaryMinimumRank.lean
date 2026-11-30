@@ -320,9 +320,11 @@ private theorem full_rank_mem_feasible : Fintype.card V ∈ feasibleRanks G (ZMo
   obtain ⟨d, hd⟩ := exists_diagonal_fin (Fintype.card V) (M.submatrix e e)
   let A := M + Matrix.diagonal (d ∘ e.symm)
   have hsub : A.submatrix e e = M.submatrix e e + Matrix.diagonal d := by
-    rw [show A = M + Matrix.diagonal (d ∘ e.symm) from rfl,
-      Matrix.submatrix_add, Matrix.submatrix_diagonal _ _ e.injective]
-    simp [Function.comp_def]
+    ext i j
+    by_cases hij : i = j
+    · subst j
+      simp [A, Matrix.submatrix_apply, Function.comp_def]
+    · simp [A, Matrix.submatrix_apply, Matrix.diagonal_apply_ne, hij, e.injective.ne hij]
   have hdet : A.det ≠ 0 := by
     rw [← Matrix.det_submatrix_equiv_self e, hsub]
     exact hd
@@ -359,7 +361,7 @@ private theorem rank_one_graph_complete (h : 1 ∈ feasibleRanks G (ZMod 2)) : G
   by_cases hki : k = i
   · simpa only [hki] using hik
   · by_contra hk
-    exact ((hA i k hki.symm).mpr (G.adj_symm ((hA k i hki).mp hk))) hik
+    exact ((hA i k (Ne.symm hki)).mpr (G.adj_symm ((hA k i hki).mp hk))) hik
 
 private theorem rank_one_mem_feasible (hcard : 0 < Fintype.card V) (hG : G = ⊤) :
     1 ∈ feasibleRanks G (ZMod 2) := by
@@ -386,8 +388,8 @@ private theorem rank_one_mem_feasible (hcard : 0 < Fintype.card V) (hG : G = ⊤
     simp [hG, hentry, hij]
   · intro S hS
     have hsize : Fintype.card S = 1 := by rw [Fintype.card_coe, hS, hr]
-    letI := Fintype.card_eq_one_iff_unique.mp hsize
-    exact linearIndependent_unique_iff.mpr (hcol default)
+    let : Unique S := Classical.choice (Fintype.card_eq_one_iff_nonempty_unique.mp hsize)
+    exact linearIndependent_unique_iff.mpr (hcol (default : S))
 
 variable [DecidableEq V] [DecidableRel G.Adj]
 
@@ -423,9 +425,9 @@ theorem binary_minimum_rank_eq :
     simp only [if_neg htop]
     have hlarge (r : ℕ) (hr : r ∈ feasibleRanks G (ZMod 2)) :
         Fintype.card V - 1 ≤ r := by
-      obtain ⟨A, _, hfull, hA⟩ := hr
       have hr0 : r ≠ 0 := fun he => hzero (he ▸ hr)
       have hr1 : r ≠ 1 := fun he => htop (rank_one_graph_complete G (he ▸ hr))
+      obtain ⟨A, _, hfull, hA⟩ := hr
       have hn := rank_not_interior hfull (by omega)
       omega
     have hc := binary_corank_one_feasible_iff G hcard
