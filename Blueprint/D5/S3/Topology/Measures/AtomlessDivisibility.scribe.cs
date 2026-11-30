@@ -46,7 +46,7 @@ internal sealed class AtomlessDivisibilityDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Topology/Measures/AtomlessDivisibility.exists_measurable_subset_measure_eq"),
                 H("Every prescribed mass is attained"),
                 StatementSource.FromAuthor(Statement()),
-                AssessedProvenance.FromLiterature(BibKey.Create("fremlin2016atomless")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Topology/fremlin2016atomless")),
                 Blocks(
                     Paragraph(Text("For every a in ENNReal with a <= mu(s), there is an actual measurable subset t of s "
                         + "whose measure equals a. Finiteness of mu(s) makes every admissible a finite. "
