@@ -4,9 +4,55 @@
 
 The minimum of the fractional-part autocorrelation symbol gives the exact half-line synthesis bound on powers of a fixed integer base.
 
-Fix an integer base p at least two. Let A(lambda) be the integral of the product of the fractional parts of t and lambda*t against dt/t^2 on the positive half-line. The lag-k coefficient is p^(k/2) A(p^(-k)). The real Fourier symbol is the lag-zero coefficient plus twice the cosine series of the positive lags.
+**Definition 1.1 (Fractional-part autocorrelation).**
 
-**Theorem 1.1 (The symbol minimum is the greatest uniform lower bound).**
+Lean statement: `D5/S3/Observer/Hilbert/NymanPowerSymbol.autocorrelation`
+
+*Formalization.* `D5/S3/Observer/Hilbert/NymanPowerSymbol.autocorrelation` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For real lambda, A(lambda) is the integral on t>0 of the product of the fractional parts of t and lambda*t against dt/t^2.
+
+**Definition 1.2 (Coefficient at a power lag).**
+
+Lean statement: `D5/S3/Observer/Hilbert/NymanPowerSymbol.powerCoeff`
+
+*Formalization.* `D5/S3/Observer/Hilbert/NymanPowerSymbol.powerCoeff` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For natural p and k, b_p(k) is sqrt(p^k) times A(1/p^k), with powers and the reciprocal taken in the reals.
+
+**Definition 1.3 (Autocorrelation symbol).**
+
+Lean statement: `D5/S3/Observer/Hilbert/NymanPowerSymbol.symbol`
+
+*Formalization.* `D5/S3/Observer/Hilbert/NymanPowerSymbol.symbol` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For natural p and real theta, S_p(theta) is b_p(0) plus twice the sum over integers k>=1 of b_p(k) cos(k theta).
+
+**Definition 1.4 (Support on powers of one base).**
+
+Lean statement: `D5/S3/Observer/Hilbert/NymanPowerSymbol.SupportsPower`
+
+*Formalization.* `D5/S3/Observer/Hilbert/NymanPowerSymbol.SupportsPower` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For natural p and N and complex coefficients c_1 through c_N, the predicate holds if for each n in 1 through N with c_n nonzero, n=p^a for some natural exponent a. The exponent zero allows index one.
+
+**Theorem 1.5 (The symbol minimum is the greatest uniform lower bound).**
 
 Lean statement: `D5/S3/Observer/Hilbert/NymanPowerSymbol.power_synthesis_sharp`
 
@@ -20,15 +66,21 @@ Lean statement: `D5/S3/Observer/Hilbert/NymanPowerSymbol.power_synthesis_sharp`
 
 *Commentary.*
 
-The cosine series converges absolutely and uniformly. The symbol attains its minimum on the closed interval from zero to twice pi. Its minimum is the greatest real constant C such that for every finite cutoff and all complex coefficients supported on powers of p, the squared L2 norm of the actual synthesis is at least C times the sum of squared coefficient moduli with weights 1/n.
+For every integer p>=2 the cosine series for S_p converges absolutely at each real phase and uniformly over the real line. There is a phase theta in the closed interval from zero to twice pi that minimizes S_p on that interval.
+
+For every natural cutoff N and complex coefficients c_1 through c_N supported on powers of p, the actual synthesis T_N c at x>0 is the sum from n=1 through N of c_n times the fractional part of 1/(n*x). Its squared L2 norm for Lebesgue measure on the positive real half-line is at least S_p(theta) times the sum from n=1 through N of |c_n|^2/n. Every real constant for which this inequality holds at all such cutoffs and coefficient vectors is at most S_p(theta). For cutoff zero both the vector sum and coefficient energy are zero.
 
 After changing to reciprocal coordinates and rescaling, the Gram entries depend only on the difference of the two exponents. Splitting the autocorrelation integral at one and at the reciprocal dilation bounds the coefficients by a summable geometric sequence with a linear factor.
 
-Integrating the symbol times the squared modulus of a finite trigonometric polynomial gives that vector's Gram energy. For the reverse bound, finite phase vectors on consecutive exponents give normalized energies with lag weights max(0, 1-k/N). These energies converge to the symbol at the chosen phase, including at a minimizer. Rescaling the coefficients at the arithmetic indices gives the identical quotient for the original synthesis.
+Integrating the symbol times the squared modulus of a finite trigonometric polynomial gives that vector's Gram energy. For the reverse bound, finite phase vectors on consecutive exponents give geometric sums on the circle. Their squared modulus has mean N and stays bounded away from the chosen phase as N increases. After division by N this concentrates the energy at that phase, including at a minimizer. Rescaling the coefficients at the arithmetic indices gives the identical quotient for the original synthesis.
 
 The result applies separately to each integer base, including composite bases. It characterizes the optimum without identifying a minimizing phase or its numerical value.
 
 ## References
 
+- Truth anchor: `D5/S3/Observer/Hilbert/NymanPowerSymbol.SupportsPower`
+- Truth anchor: `D5/S3/Observer/Hilbert/NymanPowerSymbol.autocorrelation`
+- Truth anchor: `D5/S3/Observer/Hilbert/NymanPowerSymbol.powerCoeff`
 - Truth anchor: `D5/S3/Observer/Hilbert/NymanPowerSymbol.power_synthesis_sharp`
+- Truth anchor: `D5/S3/Observer/Hilbert/NymanPowerSymbol.symbol`
 - Dependency: [D5/S3/Observer/Hilbert/NymanBeurlingFiniteGramDistance](NymanBeurlingFiniteGramDistance.md)

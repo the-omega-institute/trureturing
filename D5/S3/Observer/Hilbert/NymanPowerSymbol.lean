@@ -9,11 +9,11 @@
 import D5.S3.Observer.Hilbert.NymanBeurlingFiniteGramDistance
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Int.NatAbs
 
 /-! The autocorrelation of the fractional-part vectors yields the Toeplitz symbol
@@ -275,158 +275,8 @@ private theorem symbol_continuous (p : ℕ) (hp : 2 ≤ p) : Continuous (symbol 
     exact continuous_tsum (fun k => by fun_prop) hsum (fun k => cosineTerm_bound p (k + 1))
   exact continuous_const.add (continuous_const.mul hcont)
 
-private def fejerWeight (N k : ℕ) : ℝ :=
-  max 0 (1 - (k : ℝ) / N)
-
-private theorem fejerWeight_le_one (N k : ℕ) : fejerWeight N k ≤ 1 := by
-  unfold fejerWeight
-  exact max_le zero_le_one (sub_le_self _ (by positivity))
-
-private theorem fejerWeight_tendsto (k : ℕ) :
-    Filter.Tendsto (fun N => fejerWeight N k) Filter.atTop (𝓝 1) := by
-  simpa only [fejerWeight, sub_zero, max_eq_right zero_le_one] using
-    (tendsto_const_nhds (x := (0 : ℝ))).max
-      ((tendsto_const_nhds (x := (1 : ℝ))).sub
-        (tendsto_const_div_atTop_nhds_zero_nat (k : ℝ)))
-
-private theorem weightedFourier_tendsto (p : ℕ) (hp : 2 ≤ p) (θ : ℝ) :
-    Filter.Tendsto
-      (fun N => powerCoeff p 0 + 2 * ∑' k : ℕ, fejerWeight N (k + 1) *
-        (powerCoeff p (k + 1) * Real.cos ((k + 1 : ℕ) * θ)))
-      Filter.atTop (𝓝 (symbol p θ)) := by
-  have hsum : Summable (fun k : ℕ => powerCoeff p (k + 1)) :=
-    (summable_nat_add_iff 1).mpr (powerCoeff_summable p hp)
-  have h := tendsto_tsum_of_dominated_convergence (𝓕 := Filter.atTop)
-      (f := fun N k : ℕ => fejerWeight N (k + 1) *
-        (powerCoeff p (k + 1) * Real.cos ((k + 1 : ℕ) * θ)))
-      (g := fun k : ℕ => powerCoeff p (k + 1) * Real.cos ((k + 1 : ℕ) * θ))
-      hsum ?_ ?_
-  · unfold symbol
-    exact (tendsto_const_nhds (x := powerCoeff p 0)).add
-      ((tendsto_const_nhds (x := (2 : ℝ))).mul h)
-  · intro k
-    simpa only [one_mul] using (fejerWeight_tendsto (k + 1)).mul
-      (tendsto_const_nhds (x := powerCoeff p (k + 1) * Real.cos ((k + 1 : ℕ) * θ)))
-  · refine Filter.Eventually.of_forall (fun N k => ?_)
-    rw [norm_mul, Real.norm_of_nonneg (show 0 ≤ fejerWeight N (k + 1) from le_max_left 0 _)]
-    exact (mul_le_of_le_one_left (norm_nonneg _) (fejerWeight_le_one N _)).trans
-      (cosineTerm_bound p (k + 1) θ)
-
-private def pairLagSum (f : ℕ → ℝ) (N : ℕ) : ℝ :=
-  ∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, f (max i j - min i j)
-
-private theorem pairLagSum_succ (f : ℕ → ℝ) (N : ℕ) :
-    pairLagSum f (N + 1) = pairLagSum f N + 2 * (∑ k ∈ Finset.range N, f (k + 1)) + f 0 := by
-  have hcol : (∑ i ∈ Finset.range N, f (max i N - min i N)) =
-      ∑ k ∈ Finset.range N, f (k + 1) := by
-    calc
-      _ = ∑ i ∈ Finset.range N, f (N - 1 - i + 1) := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        have hin := Finset.mem_range.mp hi
-        rw [max_eq_right hin.le, min_eq_left hin.le]
-        congr 1
-        omega
-      _ = _ := Finset.sum_range_reflect (fun k => f (k + 1)) N
-  have hrow : (∑ j ∈ Finset.range N, f (max N j - min N j)) =
-      ∑ k ∈ Finset.range N, f (k + 1) := by
-    simpa only [max_comm N, min_comm N] using hcol
-  unfold pairLagSum
-  rw [Finset.sum_range_succ]
-  simp_rw [Finset.sum_range_succ (n := N)]
-  rw [Finset.sum_add_distrib, hcol, hrow, max_self, min_self, Nat.sub_self]
-  ring
-
-private theorem pairLagSum_eq (f : ℕ → ℝ) (N : ℕ) :
-    pairLagSum f N = N * f 0 + 2 * (∑ k ∈ Finset.range N, ((N : ℝ) - (k + 1 : ℕ)) * f (k + 1)) := by
-  induction N with
-  | zero => simp [pairLagSum]
-  | succ N ih =>
-      rw [pairLagSum_succ, ih, Finset.sum_range_succ (f := fun k => ((↑(N + 1) : ℝ) -
-        (k + 1 : ℕ)) * f (k + 1)), sub_self, zero_mul, add_zero]
-      have hsum : (∑ k ∈ Finset.range N, ((↑(N + 1) : ℝ) - (k + 1 : ℕ)) * f (k + 1)) =
-          (∑ k ∈ Finset.range N, ((N : ℝ) - (k + 1 : ℕ)) * f (k + 1)) +
-          ∑ k ∈ Finset.range N, f (k + 1) := by
-        rw [← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
-        intro k _
-        push_cast
-        ring
-      rw [hsum, Nat.cast_succ]
-      ring
-
-private theorem pairLagSum_normalized (f : ℕ → ℝ) (N : ℕ) (hN : 0 < N) :
-    pairLagSum f N / N = f 0 + 2 * ∑' k : ℕ, fejerWeight N (k + 1) * f (k + 1) := by
-  have hN0 : (0 : ℝ) < N := Nat.cast_pos.mpr hN
-  rw [pairLagSum_eq, tsum_eq_sum (s := Finset.range N)]
-  · rw [add_div, mul_div_cancel_left₀ _ hN0.ne', mul_div_assoc, Finset.sum_div]
-    congr 2
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hkn : (↑(k + 1) : ℝ) ≤ N := by
-      exact_mod_cast (Nat.succ_le_of_lt (Finset.mem_range.mp hk))
-    rw [fejerWeight, max_eq_right (sub_nonneg.mpr ((div_le_one₀ hN0).mpr hkn))]
-    field_simp
-  · intro k hk
-    have hkn : (N : ℝ) ≤ (k + 1 : ℕ) := by
-      exact_mod_cast ((Nat.le_of_not_lt (fun h => hk (Finset.mem_range.mpr h))).trans (Nat.le_succ k))
-    rw [fejerWeight, max_eq_left (sub_nonpos.mpr ((one_le_div₀ hN0).mpr hkn)), zero_mul]
-
-private def phase (θ : ℝ) (a : ℕ) : ℂ :=
-  Complex.exp (((a * θ : ℝ) : ℂ) * Complex.I)
-
-private theorem phase_norm (θ : ℝ) (a : ℕ) : ‖phase θ a‖ = 1 :=
-  Complex.norm_exp_ofReal_mul_I _
-
-private theorem phase_gram_re (θ : ℝ) (a b : ℕ) (r : ℝ) :
-    ((starRingEnd ℂ) (phase θ a) * (phase θ b * (r : ℂ))).re =
-      r * Real.cos ((↑(max a b - min a b) : ℝ) * θ) := by
-  unfold phase
-  rw [← mul_assoc, ← Complex.exp_conj]
-  simp only [map_mul, Complex.conj_ofReal, Complex.conj_I]
-  rw [← Complex.exp_add]
-  have he : (↑(a * θ : ℝ) : ℂ) * -Complex.I + (↑(b * θ : ℝ) : ℂ) * Complex.I =
-      (↑(((b : ℝ) - a) * θ) : ℂ) * Complex.I := by
-    push_cast
-    ring
-  rw [he, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero,
-    Complex.exp_ofReal_mul_I_re, mul_comm r]
-  by_cases hab : a ≤ b
-  · rw [max_eq_right hab, min_eq_left hab, Nat.cast_sub hab]
-  · have hba := (lt_of_not_ge hab).le
-    rw [max_eq_left hba, min_eq_right hba, Nat.cast_sub hba]
-    congr 1
-    rw [← Real.cos_neg (((b : ℝ) - a) * θ)]
-    congr 1
-    ring
-
 private def normalizedSynthesis (p : ℕ) (hp : 2 ≤ p) (N : ℕ) (c : ℕ → ℂ) : Carrier :=
   ∑ a ∈ Finset.range N, c a • normalizedPower p hp a
-
-private theorem phaseSynthesis_norm_sq (p : ℕ) (hp : 2 ≤ p) (θ : ℝ) (N : ℕ) :
-    ‖normalizedSynthesis p hp N (phase θ)‖ ^ 2 =
-      pairLagSum (fun k => powerCoeff p k * Real.cos (k * θ)) N := by
-  rw [@norm_sq_eq_re_inner ℂ]
-  unfold normalizedSynthesis pairLagSum
-  rw [sum_inner]
-  change Complex.reAddGroupHom (∑ a ∈ Finset.range N, _) = _
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro a _
-  rw [inner_sum]
-  change Complex.reAddGroupHom (∑ b ∈ Finset.range N, _) = _
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro b _
-  rw [inner_smul_left, inner_smul_right, normalized_gram]
-  exact phase_gram_re θ a b _
-
-private theorem phaseSynthesis_tendsto (p : ℕ) (hp : 2 ≤ p) (θ : ℝ) :
-    Tendsto (fun N : ℕ => ‖normalizedSynthesis p hp N (phase θ)‖ ^ 2 / N) atTop (𝓝 (symbol p θ)) := by
-  refine (weightedFourier_tendsto p hp θ).congr' ?_
-  filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
-  rw [phaseSynthesis_norm_sq, pairLagSum_normalized _ _ hN]
-  simp
 
 local notation "Period" => (2 * Real.pi)
 local notation "PhaseCircle" => AddCircle Period
@@ -715,6 +565,130 @@ private theorem lowerFromSymbol (p : ℕ) (hp : 2 ≤ p) (m : ℝ)
     (h₂.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
     (fun x => (mul_comm m _).trans_le (mul_le_mul_of_nonneg_left (hl x) (sq_nonneg _)))
 
+private theorem character_shift (a : ℕ) (x y : PhaseCircle) :
+    character a (-y) * character a x = (character 1 (x - y)) ^ a := by
+  unfold character
+  rw [fourier_apply, fourier_apply, fourier_one,
+    ← Circle.coe_mul, ← AddCircle.toCircle_add, ← smul_add]
+  rw [natCast_zsmul, add_comm (-y) x, ← sub_eq_add_neg]
+  simpa only [Circle.coe_pow] using congrArg (fun z : Circle => (z : ℂ))
+    (AddCircle.toCircle_nsmul (x - y) a)
+
+private theorem phasePolynomial_off_center (N : ℕ) (x y : PhaseCircle) {d : ℝ}
+    (hd : 0 < d) (hl : d ≤ ‖character 1 (x - y) - 1‖) :
+    ‖phasePolynomial N (fun a => character a (-y)) x‖ ≤ 2 / d := by
+  have he : phasePolynomial N (fun a => character a (-y)) x *
+      (character 1 (x - y) - 1) = character 1 (x - y) ^ N - 1 := by
+    unfold phasePolynomial
+    simp_rw [character_shift]
+    exact geom_sum_mul _ _
+  have hb := norm_sub_le (character 1 (x - y) ^ N) 1
+  rw [← he, norm_mul, norm_pow, character_norm, one_pow, norm_one, one_add_one_eq_two] at hb
+  exact (le_div_iff₀ hd).mpr ((mul_le_mul_of_nonneg_left hl (norm_nonneg _)).trans hb)
+
+private theorem character_one_separates (x y : PhaseCircle) (h : character 1 (x - y) = 1) :
+    x = y := by
+  apply sub_eq_zero.mp
+  apply AddCircle.injective_toCircle (show Period ≠ 0 from positivePeriod.out.ne')
+  have h' : ((AddCircle.toCircle (x - y) : Circle) : ℂ) = 1 := by
+    simpa only [character, fourier_one] using h
+  exact Subtype.ext (by simpa only [AddCircle.toCircle_zero, Circle.coe_one] using h')
+
+private theorem phaseEnergy_tendsto (p : ℕ) (hp : 2 ≤ p) (y : PhaseCircle) :
+    Tendsto (fun N : ℕ =>
+      ‖normalizedSynthesis p hp N (fun a => character a (-y))‖ ^ 2 / N)
+      atTop (𝓝 (circleSymbol p y).re) := by
+  let F : PhaseCircle → ℝ := fun x => (circleSymbol p x).re
+  let D : PhaseCircle → ℝ := fun x => |F x - F y|
+  let distance : PhaseCircle → ℝ := fun x => ‖character 1 (x - y) - 1‖
+  let c : ℕ → ℂ := fun a => character a (-y)
+  have hF : Continuous F := Complex.continuous_re.comp (circleSymbol_continuous p hp)
+  have hD : Continuous D := (hF.sub continuous_const).abs
+  have hdcont : Continuous distance :=
+    (((character 1).continuous.comp (continuous_id.sub continuous_const)).sub continuous_const).norm
+  obtain ⟨w, _, hmax⟩ := isCompact_univ.exists_isMaxOn (Set.univ_nonempty (α := PhaseCircle))
+    hD.continuousOn
+  have hDom (x : PhaseCircle) : D x ≤ D w := hmax (Set.mem_univ x)
+  have hDnonneg (x : PhaseCircle) : 0 ≤ D x := abs_nonneg _
+  apply Metric.tendsto_nhds.2
+  intro ε hε
+  have hhalf : 0 < ε / 2 := by positivity
+  have nex : ∃ d > 0, ∀ x, ε / 2 ≤ D x → d ≤ distance x := by
+    let K : Set PhaseCircle := {x | ε / 2 ≤ D x}
+    by_cases hk : K.Nonempty
+    · have hclosed : IsClosed K := isClosed_le continuous_const hD
+      obtain ⟨z, hz, hmin⟩ := hclosed.isCompact.exists_isMinOn hk hdcont.continuousOn
+      have hd : 0 < distance z := by
+        apply lt_of_le_of_ne (norm_nonneg _)
+        intro hzero
+        have hEq : character 1 (z - y) = 1 := sub_eq_zero.mp (norm_eq_zero.mp hzero.symm)
+        have hr := character_one_separates z y hEq
+        subst z
+        have hz' : ε / 2 ≤ |F y - F y| := hz
+        rw [sub_self, abs_zero] at hz'
+        exact (not_le_of_gt hhalf) hz'
+      exact ⟨distance z, hd, fun x hx => hmin hx⟩
+    · exact ⟨1, zero_lt_one, fun x hx => (hk ⟨x, hx⟩).elim⟩
+  obtain ⟨d, hd, haway⟩ := nex
+  let C := (2 / d) ^ 2 * D w
+  have hC : 0 ≤ C := mul_nonneg (sq_nonneg _) (hDnonneg _)
+  have hlimit : Tendsto (fun N : ℕ => C / (N : ℝ)) atTop (𝓝 0) :=
+    tendsto_const_div_atTop_nhds_zero_nat C
+  filter_upwards [eventually_gt_atTop (0 : ℕ), hlimit.eventually_lt_const hhalf] with N hN hlarge
+  have hN' : (0 : ℝ) < N := Nat.cast_pos.mpr hN
+  let E : PhaseCircle → ℝ := fun x => ‖phasePolynomial N c x‖ ^ 2
+  have hE : Continuous E := (polynomial_continuous N c).norm.pow 2
+  have hmass : (∫ x, E x ∂phaseMeasure) = N := by
+    change (∫ x, ‖phasePolynomial N c x‖ ^ 2 ∂phaseMeasure) = N
+    rw [circleEnergy]
+    simp [c, character_norm]
+  have hinter {g : PhaseCircle → ℝ} (hg : Continuous g) : Integrable g phaseMeasure :=
+    hg.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hpoint (x : PhaseCircle) : E x * D x ≤ (ε / 2) * E x + C := by
+    have he : 0 ≤ E x := sq_nonneg _
+    by_cases hx : ε / 2 ≤ D x
+    · have hp := phasePolynomial_off_center N x y hd (haway x hx)
+      have he' : E x ≤ (2 / d) ^ 2 := by
+        exact pow_le_pow_left₀ (norm_nonneg _) hp _
+      have hb : E x * D x ≤ C :=
+        mul_le_mul he' (hDom x) (hDnonneg _) (sq_nonneg _)
+      exact hb.trans (le_add_of_nonneg_left (mul_nonneg hhalf.le he))
+    · exact ((mul_comm _ _).le.trans (mul_le_mul_of_nonneg_right (le_of_not_ge hx) he)).trans
+        (le_add_of_nonneg_right hC)
+  have hbound : (∫ x, E x * D x ∂phaseMeasure) ≤ (ε / 2) * N + C := by
+    refine (integral_mono (hinter (hE.mul hD))
+      (hinter ((continuous_const.mul hE).add continuous_const)) hpoint).trans_eq ?_
+    change (∫ x, (ε / 2) * E x + C ∂phaseMeasure) = _
+    have heps : Integrable (fun x => (ε / 2) * E x) phaseMeasure :=
+      hinter (continuous_const.mul hE)
+    rw [integral_add heps (integrable_const C), integral_const_mul, hmass, integral_const]
+    simp
+  have henergy : (∫ x, E x * F x ∂phaseMeasure) = ‖normalizedSynthesis p hp N c‖ ^ 2 :=
+    weightedCircleEnergy p hp N c
+  have herr : ‖‖normalizedSynthesis p hp N c‖ ^ 2 - (N : ℝ) * F y‖ ≤ (ε / 2) * N + C := by
+    have hshift : (∫ x, E x * F y ∂phaseMeasure) = (N : ℝ) * F y := by
+      rw [integral_mul_const, hmass]
+    have hEF : Integrable (fun x => E x * F x) phaseMeasure := hinter (hE.mul hF)
+    have hEY : Integrable (fun x => E x * F y) phaseMeasure := hinter (hE.mul continuous_const)
+    rw [← henergy, ← hshift, ← integral_sub hEF hEY]
+    calc
+      _ ≤ ∫ x, ‖E x * F x - E x * F y‖ ∂phaseMeasure := norm_integral_le_integral_norm _
+      _ = ∫ x, E x * D x ∂phaseMeasure := by
+        apply integral_congr_ae
+        filter_upwards [] with x
+        rw [← mul_sub, norm_mul, Real.norm_of_nonneg (show 0 ≤ E x from sq_nonneg _)]
+        rfl
+      _ ≤ _ := hbound
+  change dist (‖normalizedSynthesis p hp N c‖ ^ 2 / N) (F y) < ε
+  have hdiv : ‖normalizedSynthesis p hp N c‖ ^ 2 / N - F y =
+      (‖normalizedSynthesis p hp N c‖ ^ 2 - (N : ℝ) * F y) / N := by
+    field_simp [hN'.ne']
+  rw [Real.dist_eq, hdiv, abs_div, abs_of_pos hN']
+  apply (div_lt_iff₀ hN').mpr
+  have hlarge' := (div_lt_iff₀ hN').mp hlarge
+  rw [Real.norm_eq_abs] at herr
+  exact herr.trans_lt (by linarith)
+
 private theorem sharpNormalized (p : ℕ) (hp : 2 ≤ p) :
     ∃ θ ∈ Icc 0 Period, IsMinOn (symbol p) (Icc 0 Period) θ ∧
       IsGreatest {m : ℝ | ∀ N (c : ℕ → ℂ),
@@ -725,13 +699,13 @@ private theorem sharpNormalized (p : ℕ) (hp : 2 ≤ p) :
   refine ⟨θ, hθ, hmin, ?_, ?_⟩
   · exact lowerFromSymbol p hp _ (fun t ht => hmin ht)
   · intro m hm
-    have hlim := phaseSynthesis_tendsto p hp θ
+    have hlim := phaseEnergy_tendsto p hp (θ : PhaseCircle)
+    rw [circleSymbol_re p hp θ] at hlim
     apply ge_of_tendsto hlim
     filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
     apply (le_div_iff₀ (Nat.cast_pos.mpr hN)).mpr
-    have h := hm N (phase θ)
-    change m * (∑ a ∈ Finset.range N, ‖phase θ a‖ ^ 2) ≤ ‖normalizedSynthesis p hp N (phase θ)‖ ^ 2 at h
-    simpa [phase_norm] using h
+    have h := hm N (fun a => character a (-(θ : PhaseCircle)))
+    simpa [character_norm] using h
 
 private def powerEmbedding (p M N : ℕ) (hp : 2 ≤ p) (h : ∀ a : Fin M, p ^ a.val ≤ N) :
     Fin M ↪ Fin N where
