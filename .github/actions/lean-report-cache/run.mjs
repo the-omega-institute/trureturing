@@ -25,14 +25,44 @@ function requirePublisher(env) {
 
 async function checkedFetch(url, options) {
   const response = await fetch(url, {...options, signal: AbortSignal.timeout(45000)});
-  if (!response.ok) throw Error('cache request returned HTTP ' + response.status);
-  return response;
+  if (response.ok) return response;
+  const error = Error('cache request returned HTTP ' + response.status);
+  error.status = response.status;
+  error.retryAfter = response.headers.get('retry-after');
+  await response.body?.cancel();
+  throw error;
+}
+
+// Retry only the rejected write step. A blob PUT reopens the verified file
+// against the same reservation. A throttled finalization never reuploads it.
+async function writeStep(stage, operation) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (error.status !== 429 || attempt >= 4) throw error;
+      const header = error.retryAfter;
+      const seconds = header && /^\d+$/.test(header) ? Number(header) : NaN;
+      const requested = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(header) - Date.now();
+      const minimum = Number.isFinite(requested) ? Math.max(0, requested) : 1000 * 2 ** attempt;
+      if (minimum > 120_000) throw error;
+      const delay = minimum + Math.floor(Math.random() * 1000);
+      console.log(`Report Actions Cache ${stage} received HTTP 429, retry ${attempt + 1}/4 in ${delay}ms`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
 }
 
 function httpsUrl(value) {
   const url = new URL(value);
   if (url.protocol !== 'https:' || url.username || url.password) throw Error('Invalid cache transport URL');
   return url;
+}
+
+const interruptedDownloads = new Set(['ERR_STREAM_PREMATURE_CLOSE', 'ECONNRESET', 'UND_ERR_SOCKET', 'EPIPE', 'ETIMEDOUT']);
+
+function interruptedDownload(error) {
+  return error.name === 'TimeoutError' || interruptedDownloads.has(error.code) || interruptedDownloads.has(error.cause?.code);
 }
 
 async function rpc(method, args) {
@@ -93,6 +123,17 @@ function measure(expected) {
   });
 }
 
+function publisherCacheProgress(operation, totals) {
+  let last = performance.now();
+  return () => {
+    if (!['publish', 'finalize-lane'].includes(process.env.INPUT_OPERATION)) return;
+    const now = performance.now();
+    if (now - last < 30000) return;
+    last = now;
+    console.log('Report Actions Cache ' + operation + ' progress ' + JSON.stringify(totals()));
+  };
+}
+
 export async function get(ids, directory) {
   const wanted = new Set(ids);
   if (ids.some(id => typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id))) throw Error('Invalid report input key');
@@ -105,7 +146,8 @@ export async function get(ids, directory) {
     await writeFile(file, JSON.stringify(hits));
     await rename(file, join(directory, 'hits.json'));
   };
-  let unavailable = 0;
+  let unavailable = 0, downloaded = 0;
+  const progress = publisherCacheProgress('download', () => ({requested: wanted.size, downloaded, unavailable}));
   try {
     await checkpoint();
     const batchedInventory = wanted.size > 128;
@@ -143,9 +185,11 @@ export async function get(ids, directory) {
           await pipeline(response.body, measure(identity), createWriteStream(staged, {flags: 'wx'}));
           await rename(staged, join(directory, id + '.tar.gz'));
           hits[id] = identity;
+          downloaded++;
         } catch { unavailable++; }
       });
       await checkpoint();
+      progress();
     }
   } finally {
     await rm(temp, {recursive: true, force: true});
@@ -157,44 +201,47 @@ export async function put(rows, receipt) {
   requirePublisher(process.env);
   let saved = 0, existing = 0, unavailable = 0;
   const failures = {};
+  const progress = publisherCacheProgress('upload', () => ({requested: rows.length, saved, existing, unavailable}));
   const confirmed = new Set();
-  await mapEntries(rows, async row => {
+  if (receipt) await writeFile(receipt, '[]');
+  for (const row of rows) {
     const {id, sha256, bytes, source, path} = row;
     const key = prefix + [id, sha256, bytes, source].join('-');
     try {
       if (!address.test(key) || !Number.isSafeInteger(bytes) || (await stat(path)).size !== bytes) {
         throw Error('Invalid report upload address');
       }
-      if ((await lookup(key))?.key === key) {
+      const hit = await writeStep('lookup', () => lookup(key));
+      if (hit?.key === key) {
         existing++;
-        confirmed.add(id);
-        return;
+      } else {
+        const entry = await writeStep('reserve', () => rpc('CreateCacheEntry', {key, version}));
+        if (!entry.ok) throw Error('reservation declined');
+        const destination = httpsUrl(entry.signed_upload_url ?? entry.signedUploadUrl);
+        await writeStep('upload', async () => {
+          const body = measure(row);
+          await Promise.all([
+            pipeline(createReadStream(path), body),
+            checkedFetch(destination, {method: 'PUT', redirect: 'error',
+              headers: {'x-ms-blob-type': 'BlockBlob', 'x-ms-version': '2023-11-03', 'x-ms-date': new Date().toUTCString(),
+                'Content-Type': 'application/octet-stream', 'Content-Length': String(bytes)}, body, duplex: 'half'})
+              .finally(() => body.destroy())
+          ]);
+        });
+        const final = await writeStep('finalize', () => rpc('FinalizeCacheEntryUpload', {key, version, size_bytes: String(bytes)}));
+        if (!final.ok) throw Error('Report cache finalization failed');
+        saved++;
       }
-      const entry = await rpc('CreateCacheEntry', {key, version});
-      if (!entry.ok) throw Error('reservation declined');
-      // The v2 cache upload URL is a signed Azure block-blob URL. Each singleton fits a single PUT.
-      const body = measure(row);
-      await Promise.all([
-        pipeline(createReadStream(path), body),
-        checkedFetch(httpsUrl(entry.signed_upload_url ?? entry.signedUploadUrl), {method: 'PUT', redirect: 'error',
-          headers: {'x-ms-blob-type': 'BlockBlob', 'x-ms-version': '2023-11-03', 'x-ms-date': new Date().toUTCString(),
-            'Content-Type': 'application/octet-stream', 'Content-Length': String(bytes)}, body, duplex: 'half'})
-          .finally(() => body.destroy())
-      ]);
-      const final = await rpc('FinalizeCacheEntryUpload', {key, version, size_bytes: String(bytes)});
-      if (!final.ok) throw Error('Report cache finalization failed');
-      saved++;
       confirmed.add(id);
+      if (receipt) {
+        await writeFile(receipt + '.pending', JSON.stringify([...confirmed].sort()));
+        await rename(receipt + '.pending', receipt);
+      }
     } catch (error) {
       unavailable++;
       const status = /HTTP \d{3}/.exec(error.message)?.[0] ?? error.name;
       failures[status] = (failures[status] ?? 0) + 1;
-    }
-  });
-  if (receipt) {
-    const temporary = receipt + '.pending';
-    await writeFile(temporary, JSON.stringify([...confirmed].sort()));
-    await rename(temporary, receipt);
+    } finally { progress(); }
   }
   console.log('Report Actions Cache ' + JSON.stringify({saved, existing, unavailable, failures}));
 }
@@ -207,25 +254,36 @@ export async function compilerUnit(id, sha256, size, destination) {
   const member = 'build/lean-cache/shards/compiler-checkpoints/unit';
   const cacheVersion = createHash('sha256').update(member + '|zstd-without-long|1.0').digest('hex');
   const key = 'lean-compiler-unit-v1-' + [id, sha256, size].join('-');
-  const exact = await lookup(key, false, cacheVersion);
-  if (!exact || exact.key !== key) return false;
-  const response = await checkedFetch(httpsUrl(exact.url), {});
-  const stage = await mkdtemp(join(dirname(destination), 'compiler-unit-'));
-  try {
-    // Stream exactly the named member to stdout; no archived paths are installed.
-    const tar = spawn('tar', ['-xOf', '-', '--', member], {stdio: ['pipe', 'pipe', 'ignore']});
-    const done = new Promise((ok, fail) => {
-      tar.once('error', fail);
-      tar.once('exit', code => code === 0 ? ok() : fail(Error('Invalid compiler SDK archive')));
-    });
-    const file = join(stage, 'unit');
+  for (let attempt = 1; ; attempt++) {
+    const stage = await mkdtemp(join(dirname(destination), 'compiler-unit-'));
     try {
-      await Promise.all([done, pipeline(response.body, createZstdDecompress(), tar.stdin),
-        pipeline(tar.stdout, measure({bytes: +size, sha256}), createWriteStream(file, {flags: 'wx'}))]);
-    } finally { tar.kill(); }
-    await rename(file, destination);
-    return true;
-  } finally { await rm(stage, {recursive: true, force: true}); }
+      const exact = await lookup(key, false, cacheVersion);
+      if (!exact || exact.key !== key) return false;
+      const response = await checkedFetch(httpsUrl(exact.url), {});
+      // Consume trailing tar padding through EOF while extracting only the named member.
+      const tar = spawn('tar', ['--ignore-zeros', '-xOf', '-', '--', member], {stdio: ['pipe', 'pipe', 'ignore']});
+      const done = new Promise((ok, fail) => {
+        tar.once('error', fail);
+        tar.once('close', code => code === 0 ? ok() : fail(Error('Invalid compiler SDK archive')));
+      });
+      const file = join(stage, 'unit');
+      const streams = [done, pipeline(response.body, createZstdDecompress(), tar.stdin),
+        pipeline(tar.stdout, measure({bytes: +size, sha256}), createWriteStream(file, {flags: 'wx'}))];
+      try {
+        await Promise.all(streams);
+      } catch (error) {
+        tar.kill();
+        await Promise.allSettled(streams);
+        throw error;
+      }
+      await rename(file, destination);
+      return true;
+    } catch (error) {
+      if (attempt >= 3 || !interruptedDownload(error)) throw error;
+      console.log(`Compiler unit ${id} read interrupted, retry ${attempt}/2`);
+      await new Promise(resolve => setTimeout(resolve, 250 * 2 ** (attempt - 1)));
+    } finally { await rm(stage, {recursive: true, force: true}); }
+  }
 }
 
 async function python(file, args, env) {
@@ -248,6 +306,9 @@ async function action() {
     return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: '1'});
   }
   requirePublisher(env);
+  if (op === 'coordinate') {
+    return python(join(helpers, 'report_coordinator.py'), ['coordinate'], env);
+  }
   if (op === 'backfill') {
     return python(join(helpers, 'report_cache_backfill.py'), ['--source', env.SOURCE], env);
   }
@@ -257,7 +318,11 @@ async function action() {
   }
   if (op !== 'publish') throw Error('Unknown report operation');
   const args = ['--parent-run', env.PARENT_RUN, '--parent-attempt', env.PARENT_ATTEMPT];
-  await python(join(helpers, 'report_schedule.py'), ['--verify-compiler-parent', ...args], env);
+  if (env.OWNER_RUN) {
+    await python(join(helpers, 'report_coordinator.py'), ['verify'], env);
+  } else {
+    await python(join(helpers, 'report_schedule.py'), ['--verify-compiler-parent', ...args], env);
+  }
   const dir = join(env.RUNNER_TEMP, 'report-progress');
   return python(join(helpers, 'report_progress.py'), ['work', '--plan', join(dir, 'report-plan.json'),
     '--compiler-plan', join(dir, 'module-plan.json'), '--lane', env.LANE, ...args], env);
