@@ -16,29 +16,29 @@ internal sealed class PetzMidpointCoherentOverlapDocument : IScribeDocumentDefin
                 DescribeRole.Definition),
             Entry("midpoint-effect", "midpointEffect", "Midpoint effect",
                 "For a finite complex square matrix Z, the midpoint effect E is "
-                + "(I + Re Z)/2, where Re Z is the Hermitian part (Z + Z*)/2.",
+                + "(I + Re Z)/2, where Re Z is the Hermitian part (Z + Zᴴ)/2.",
                 DescribeRole.Definition),
             Entry("midpoint-gram-bounds", "midpoint_grams_le_effect",
                 "Both midpoint Gram bounds",
-                "For any finite complex square matrix Z with Z*Z and ZZ* bounded above "
-                + "by I in Löwner order, both M*M and MM* are bounded above by E. "
-                + "The differences are (I − Z*Z)/4 and (I − ZZ*)/4 respectively.",
+                "For any finite complex square matrix Z with ZᴴZ and ZZᴴ bounded above "
+                + "by I in Löwner order, both MᴴM and MMᴴ are bounded above by E. "
+                + "The differences are (I − ZᴴZ)/4 and (I − ZZᴴ)/4 respectively.",
                 DescribeRole.Theorem),
             Entry("coherent-midpoint-overlap", "coherent_midpoint_overlap",
                 "Overlap of two positive semidefinite matrices",
-                "Let A and B be positive semidefinite matrices on the same finite "
-                + "complex index set and let Z satisfy both Gram bounds above. The "
+                "Let A and B be positive semidefinite complex matrices on the same finite "
+                + "index set and suppose ZᴴZ ≤ I and ZZᴴ ≤ I in Löwner order. The "
                 + "real trace of AZB is at most the product of the square roots "
                 + "of the real traces of A²E and B²E. Completing the square bounds "
-                + "Re(AZ) above by M*AM. Trace cyclicity and Hilbert–Schmidt "
-                + "Cauchy–Schwarz then use MM* for A and M*M for B.",
+                + "Re(AZ) above by MᴴAM. Trace cyclicity and Hilbert–Schmidt "
+                + "Cauchy–Schwarz then use MMᴴ for A and MᴴM for B.",
                 DescribeRole.Theorem),
             Entry("conditional-midpoint-weights", "conditional_midpoint_weights",
                 "Phase-aligned weights for two conditional states",
-                "Let a and b be arbitrary density matrices on the same finite complex "
-                + "index set, Z satisfy both Gram bounds, and p and q be real with p + q = 1. "
-                + "There is a phase of modulus one such that its product X with Z "
-                + "satisfies both Gram bounds and the trace of √a X √b equals the "
+                "Let a and b be arbitrary complex density matrices on the same finite "
+                + "index set, suppose ZᴴZ ≤ I and ZZᴴ ≤ I in Löwner order, and let p and q "
+                + "be real with p + q = 1. There is a phase of modulus one such that its "
+                + "product X with Z satisfies XᴴX ≤ I and XXᴴ ≤ I. The trace of √a X √b equals the "
                 + "nonnegative real modulus x of the original trace of √a Z √b. "
                 + "For the midpoint effect of X, write u and v for its real traces "
                 + "against a and b. Both weights are in [0,1]. The square x² is at "

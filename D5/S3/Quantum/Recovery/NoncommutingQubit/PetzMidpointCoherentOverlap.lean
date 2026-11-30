@@ -116,6 +116,7 @@ private theorem midpointEffect_bounds (Z : Mat) (hleft : Zᴴ * Z ≤ 1) :
   rw [Matrix.le_iff, hcomplement]
   exact (effect_nonneg (-Z) hneg).posSemidef
 
+omit [DecidableEq n] in
 private theorem rtrace_mul_selfAdjointPart {C : Mat} (hC : C.IsHermitian) (X : Mat) :
     rtrace (C * (selfAdjointPart ℝ X : Mat)) = rtrace (C * X) := by
   have hstar : (C * Xᴴ).trace = star ((C * X).trace) := by
@@ -225,11 +226,11 @@ private theorem phase_aligned_midpoint_weights (A B Z : Mat)
     have hup : rtrace (C * midpointEffect X) ≤ 1 := by
       simpa only [Matrix.mul_sub, Matrix.mul_one, rtrace_sub, hnorm, sub_nonneg] using hcomplement
     refine ⟨trace_mul_nonneg_of_posSemidef hC hE0.posSemidef, hup, ?_⟩
-    rw [midpointEffect, Matrix.mul_smul, Matrix.mul_add, Matrix.mul_one]
-    simp only [rtrace, Matrix.trace_smul, Matrix.trace_add, RCLike.smul_re, map_add]
-    change rtrace (C * X) =
-      2 * ((2 : ℝ)⁻¹ * (rtrace C + rtrace (C * (selfAdjointPart ℝ X : Mat)))) - 1
-    rw [rtrace_mul_selfAdjointPart hC.isHermitian, hnorm]
+    have heffect : rtrace (C * midpointEffect X) =
+        (2 : ℝ)⁻¹ * (rtrace C + rtrace (C * (selfAdjointPart ℝ X : Mat))) := by
+      simp only [midpointEffect, Matrix.mul_smul, Matrix.mul_add, Matrix.mul_one, rtrace,
+        Matrix.trace_smul, Matrix.trace_add, RCLike.smul_re, map_add]
+    rw [heffect, rtrace_mul_selfAdjointPart hC.isHermitian, hnorm]
     ring
   have hA_sq : (A * A).PosSemidef := by simpa only [pow_two] using hA.pow 2
   have hB_sq : (B * B).PosSemidef := by simpa only [pow_two] using hB.pow 2
@@ -287,9 +288,14 @@ theorem conditional_midpoint_weights (α β : DensityState n) (Z : Mat)
   change rtrace ((p • a + q • b) * X) = 2 * (p * u + q * v) - 1
   have hscale (t : ℝ) (Y : Mat) : rtrace (t • Y) = t * rtrace Y := by
     simp only [rtrace, Matrix.trace_smul, RCLike.smul_re]
-  simp only [Matrix.add_mul, Matrix.smul_mul, rtrace_add, hscale, hReadA, hReadB]
   calc
-    p * (2 * u - 1) + q * (2 * v - 1) = 2 * (p * u + q * v) - (p + q) := by ring
+    rtrace ((p • a + q • b) * X) = p * rtrace (a * X) + q * rtrace (b * X) := by
+      simp only [Matrix.add_mul, Matrix.smul_mul, rtrace_add, hscale]
+    _ = p * (2 * u - 1) + q * (2 * v - 1) := by
+      change rtrace (a * X) = 2 * u - 1 at hReadA
+      change rtrace (b * X) = 2 * v - 1 at hReadB
+      rw [hReadA, hReadB]
+    _ = 2 * (p * u + q * v) - (p + q) := by ring
     _ = 2 * (p * u + q * v) - 1 := by rw [hpq]
 
 end PetzMidpointCoherentOverlap

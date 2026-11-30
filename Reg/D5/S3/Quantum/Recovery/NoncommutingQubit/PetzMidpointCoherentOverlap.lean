@@ -19,7 +19,7 @@ open _root_.RHLinalg (rtrace)
 universe u
 
 private abbrev Params :=
-  Σ n : Type u, Fintype n × DecidableEq n × Matrix n n ℂ × Matrix n n ℂ
+  Σ n : Type u, Σ _ : Fintype n, Σ _ : Matrix n n ℂ, Matrix n n ℂ
 
 private abbrev State (p : Params.{u}) := Matrix p.1 p.1 ℂ
 
@@ -28,7 +28,9 @@ private abbrev signature := Reg.Support.UniverseSingleReadout.signature
 
 private def actual : Realization signature.{u} :=
   realize signature
-    (fun _ p Z => @rtrace p.1 ℂ p.2.1 _ (p.2.2.2.1 * Z * p.2.2.2.2))
+    (fun _ p Z =>
+      letI := p.2.1
+      rtrace (p.2.2.1 * Z * p.2.2.2))
     (fun e => nomatch e)
 
 private def constantReadout : Realization signature.{u} :=
@@ -39,7 +41,7 @@ private abbrev arena : Arena where
   Law R := ∀ {n : Type u} [f : Fintype n] [d : DecidableEq n]
       (A B Z : Matrix n n ℂ) (_hA : A.PosSemidef) (_hB : B.PosSemidef)
       (_hleft : Zᴴ * Z ≤ 1) (_hright : Z * Zᴴ ≤ 1),
-    R.readout () ⟨n, f, d, A, B⟩ Z ≤
+    R.readout () ⟨n, f, A, B⟩ Z ≤
       Real.sqrt (rtrace ((A * A) * midpointEffect Z)) *
         Real.sqrt (rtrace ((B * B) * midpointEffect Z))
 
@@ -57,7 +59,7 @@ def overlapReadout : Registration arena.{u} (type_of% @coherent_midpoint_overlap
     constantReadout_breaks
   dependence := by
     intro _
-    let p : Params.{u} := ⟨PUnit.{u + 1}, inferInstance, inferInstance, 1, 1⟩
+    let p : Params.{u} := ⟨PUnit.{u + 1}, inferInstance, 1, 1⟩
     refine ⟨p, 0, 1, ?_⟩
     change rtrace ((1 : Matrix PUnit PUnit ℂ) * 0 * 1) ≠
       rtrace ((1 : Matrix PUnit PUnit ℂ) * 1 * 1)
@@ -78,7 +80,9 @@ def overlapAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun _ p Z => @rtrace p.1 ℂ p.2.1 _ (p.2.2.2.1 * Z * p.2.2.2.2))
+    (fun _ p Z =>
+      letI := p.2.1
+      rtrace (p.2.2.1 * Z * p.2.2.2))
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
