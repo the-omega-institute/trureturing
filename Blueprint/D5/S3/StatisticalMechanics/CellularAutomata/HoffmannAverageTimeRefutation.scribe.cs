@@ -15,7 +15,7 @@ internal sealed class HoffmannAverageTimeRefutationDocument : IScribeDocumentDef
         H("Unequal mean classification times for F and HA"),
         Blocks(
             Node("step", "Asynchronous paired update", StepFormula(),
-                "The configuration is a Boolean function on Fin n with modular indices. A site i is selected uniformly, and the two bits at i and i+1 are simultaneously complemented when the activation predicate holds. The flag a is false for rule F in Section 2 and true for HA in Section 3.4. An inactive selection leaves the configuration intact and still consumes a microstep.",
+                "The configuration is a Boolean function on Fin n with modular indices. Each microstep independently selects a uniform site i. Write L, Z, R and Q for the bits at i-1, i, i+1 and i+2. Rule F activates when L differs from Z or R differs from Q. Rule HA activates when L differs from Z or when Z equals R and R differs from Q. An active selection simultaneously complements the two middle bits. An inactive selection leaves the configuration intact and still consumes a microstep. The flag a is false for F in Section 2 and true for HA in Section 3.4.",
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
             Node("survival", "First-hit survival probabilities", SurvivalFormula(),
                 "The time-zero value is the indicator of nonhomogeneity. Each successor value is the average of the preceding values over all n site choices. Both homogeneous states are fixed by both rules, so the probability of being nonhomogeneous at time t equals the probability that the first hitting time exceeds t.",
@@ -26,8 +26,8 @@ internal sealed class HoffmannAverageTimeRefutationDocument : IScribeDocumentDef
             Node("claim", "Exact equality for all positive odd sizes", ClaimFormula(),
                 "Section 4.1 asks whether the average classification times of F and HA are exactly equal. The assertion quantifies over every nonzero odd natural number n.",
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
-            Node("result", "Seven-cell refutation", Disp(new Formula.Not(V("claim"))),
-                "For both rules, a rational value function on the 128 labelled configurations satisfies the first-step equation h(x)=live(x)+sum_i h(step(a,x,i))/7, with zero on homogeneous states and 0 <= h <= 32 times the transient indicator. Its values are looked up using odd parity representatives under rotation, with complementation for even parity. The transition equations are checked on all labelled states. The three-step survival probability is at most 342/343 for every configuration. Iteration bounds the survival probability at 3k by (342/343)^k. Telescoping the first-step equation identifies the sum of survival probabilities with h because the remaining expected value tends to zero, bounded by 32 times survival. The average of h over all 128 configurations is 146363/5120 for F and 9163/320 for HA. These unequal finite expectations refute claim at n=7.",
+            Node("result", "Seven-cell refutation", Disp(new Formula.Not(ExactEquality())),
+                "For each rule, a rational value function h satisfies the first-step equation on every labelled state using all seven native site transitions. The equation adds the nonhomogeneity indicator to the mean of h after one selection. Both homogeneous states have value zero, and every other value is between 0 and 32. Rotation of odd-parity words and complementation of even-parity words are used for the value lookup. The three-step chance of absorption is at least 1/343 from any state. Thus survival at time 3k is at most (342/343)^k. Telescoping the first-step equation gives the survival sum because its remainder is bounded at 3k by 32 times this geometric factor and tends to zero. Averaging the resulting first-hitting-time expectations with weight 1/128 for each labelled state includes both homogeneous starts with time zero. The exact mean is 146363/5120 microsteps for F and 9163/320 for HA. Subtraction gives 49/1024 microsteps for HA minus F, refuting the universal equality at n=7.",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
                 new OpenProblemResolutionClaim(ProblemSlugRef.Create("hoffmann-2026-f-ha-average-time"), ResolutionKind.Refuted))),
         []));
@@ -93,12 +93,14 @@ internal sealed class HoffmannAverageTimeRefutationDocument : IScribeDocumentDef
         return Disp(PositiveSize(All("a", B, Equal(Call("classificationTime", n, a), expectation))));
     }
 
-    private static Formula ClaimFormula()
+    private static Formula ExactEquality()
     {
         Formula n = V("n");
-        return Disp(new Formula.Logic(V("claim"), FormulaLogicOperator.Iff,
-            PositiveSize(Imp(Call("Odd", n),
-                Equal(Call("classificationTime", n, V("false")),
-                    Call("classificationTime", n, V("true")))))));
+        return PositiveSize(Imp(Call("Odd", n),
+            Equal(Call("classificationTime", n, V("false")),
+                Call("classificationTime", n, V("true")))));
     }
+
+    private static Formula ClaimFormula() =>
+        Disp(new Formula.Logic(V("claim"), FormulaLogicOperator.Iff, ExactEquality()));
 }

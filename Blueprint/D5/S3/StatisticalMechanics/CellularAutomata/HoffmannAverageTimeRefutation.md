@@ -14,7 +14,7 @@ $$\forall n \in \mathbb{N},\; [\operatorname{NeZero}\left(n\right)] \forall a \i
 
 *Commentary.*
 
-The configuration is a Boolean function on Fin n with modular indices. A site i is selected uniformly, and the two bits at i and i+1 are simultaneously complemented when the activation predicate holds. The flag a is false for rule F in Section 2 and true for HA in Section 3.4. An inactive selection leaves the configuration intact and still consumes a microstep.
+The configuration is a Boolean function on Fin n with modular indices. Each microstep independently selects a uniform site i. Write L, Z, R and Q for the bits at i-1, i, i+1 and i+2. Rule F activates when L differs from Z or R differs from Q. Rule HA activates when L differs from Z or when Z equals R and R differs from Q. An active selection simultaneously complements the two middle bits. An inactive selection leaves the configuration intact and still consumes a microstep. The flag a is false for F in Section 2 and true for HA in Section 3.4.
 
 **Definition 1.2 (First-hit survival probabilities).**
 
@@ -54,7 +54,7 @@ Section 4.1 asks whether the average classification times of F and HA are exactl
 
 **Theorem 1.5 (Seven-cell refutation).**
 
-$$\neg claim$$
+$$\neg \left(\forall n \in \mathbb{N},\; [\operatorname{NeZero}\left(n\right)] \operatorname{Odd}\left(n\right) \Rightarrow \operatorname{classificationTime}\left(n, false\right) = \operatorname{classificationTime}\left(n, true\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/StatisticalMechanics/CellularAutomata/HoffmannAverageTimeRefutation.result` (`✓ std3`). ∎
 
@@ -68,7 +68,7 @@ $$\neg claim$$
 
 *Commentary.*
 
-For both rules, a rational value function on the 128 labelled configurations satisfies the first-step equation h(x)=live(x)+sum_i h(step(a,x,i))/7, with zero on homogeneous states and 0 <= h <= 32 times the transient indicator. Its values are looked up using odd parity representatives under rotation, with complementation for even parity. The transition equations are checked on all labelled states. The three-step survival probability is at most 342/343 for every configuration. Iteration bounds the survival probability at 3k by (342/343)^k. Telescoping the first-step equation identifies the sum of survival probabilities with h because the remaining expected value tends to zero, bounded by 32 times survival. The average of h over all 128 configurations is 146363/5120 for F and 9163/320 for HA. These unequal finite expectations refute claim at n=7.
+For each rule, a rational value function h satisfies the first-step equation on every labelled state using all seven native site transitions. The equation adds the nonhomogeneity indicator to the mean of h after one selection. Both homogeneous states have value zero, and every other value is between 0 and 32. Rotation of odd-parity words and complementation of even-parity words are used for the value lookup. The three-step chance of absorption is at least 1/343 from any state. Thus survival at time 3k is at most (342/343)^k. Telescoping the first-step equation gives the survival sum because its remainder is bounded at 3k by 32 times this geometric factor and tends to zero. Averaging the resulting first-hitting-time expectations with weight 1/128 for each labelled state includes both homogeneous starts with time zero. The exact mean is 146363/5120 microsteps for F and 9163/320 for HA. Subtraction gives 49/1024 microsteps for HA minus F, refuting the universal equality at n=7.
 
 ## References
 

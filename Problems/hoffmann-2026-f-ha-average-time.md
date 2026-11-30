@@ -116,3 +116,8 @@ Tier 1 published question, refutation target #36261.
   configuration.
 - The exact time relation for general sizes and asymptotic growth remain
   open within this settlement.
+
+## ASSUMED-UNVERIFIED
+
+The literature search described above was bounded. Publication priority
+for the exact seven-cell comparison remains unverified.
