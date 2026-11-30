@@ -36,4 +36,9 @@ and gives a symmetric realization of that rank. Remark 3.2 (p. 131) gives
 the symmetric realization over any infinite field, including infinite
 fields of characteristic two.
 
-[Published article](https://doi.org/10.13001/1081-3810.1300)
+## Verified locator
+
+- DOI [10.13001/1081-3810.1300](https://doi.org/10.13001/1081-3810.1300)
+- Publisher record https://journals.uwyo.edu/index.php/ela/article/view/601
+- Theorem 3.1 and Remark 3.2, pp. 130–131 [article PDF](https://journals.uwyo.edu/index.php/ela/article/download/601/601#page=5)
+- Proposition 4.2 and Example 4.3, pp. 132–133 [article PDF](https://journals.uwyo.edu/index.php/ela/article/download/601/601#page=7)
