@@ -1,5 +1,5 @@
 import D5.S3.Arith.PrimitiveRoot.SmallPrimes.Blocks02.Block0172
-import Reg.Support.BooleanCheckerReadout
+import Reg.Support.BooleanChecker.Readout
 import LeanInformationAuditInterface.Contract.Registration
 
 /-! The selected source readout checks the complete literal row list. -/
@@ -32,12 +32,12 @@ private theorem empty_rejected : checkBlock 1409027 4096 [] = false := by
 
 def family : Registration arena (type_of% @checked0172) where
   actual := actual
-  bridge := Reg.Support.BooleanCheckerReadout.bridge
+  bridge := Reg.Support.BooleanChecker.Readout.bridge
     (checkBlock 1409027 4096) rows0172
   variation := ⟨checked0172, rejected, rejected_law⟩
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity
     arena.Law actual rejected rejected_law
-  dependence := Reg.Support.BooleanCheckerReadout.dependence
+  dependence := Reg.Support.BooleanChecker.Readout.dependence
     (checkBlock 1409027 4096) rows0172 [] checked0172 empty_rejected
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}

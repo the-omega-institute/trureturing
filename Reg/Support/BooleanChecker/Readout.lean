@@ -1,7 +1,7 @@
 import Reg.Support.SingleDependentReadout
 
 /-! Generic proof terms keep literal certificate evaluation out of audit elaboration. -/
-namespace Reg.Support.BooleanCheckerReadout
+namespace Reg.Support.BooleanChecker.Readout
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 abbrev signature (X : Type) :=
@@ -24,4 +24,4 @@ theorem dependence {X : Type} (f : X → Bool) (x y : X)
   rw [hx, hy]
   decide
 
-end Reg.Support.BooleanCheckerReadout
+end Reg.Support.BooleanChecker.Readout
