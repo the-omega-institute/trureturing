@@ -3,18 +3,19 @@ bibkey: teimoorifaal2026brestricted
 authors: H. Teimoori Faal
 year: 2026
 title: "A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion"
-doi: null
+doi: 10.48550/arXiv.2602.24151
 url: https://arxiv.org/abs/2602.24151v1
-claim: "Open Problem 1 asks whether an r-connected K_{r+3}-free non-chordal graph can have a B-restricted clique polynomial that fails to be real-stable."
+claim: "Open Problem 1 asks whether an r-connected K_{r+3}-free non-chordal graph can have a B-restricted clique polynomial that fails to be real-stable. The first question of item 6 asks whether the largest negative root induces a partial order on rooted graph pairs compatible with graph homomorphisms."
 strata_touched:
   - D5/S3/Combinatorics/Graph/CliquePolynomial/FaalNonStable
+  - D5/S3/Combinatorics/Graph/CliquePolynomial/FaalRootOrder
 license: citation-only
 triage: anchor
 ---
 
 ## Verified locator
 
-DOI: null
+DOI: [10.48550/arXiv.2602.24151](https://doi.org/10.48550/arXiv.2602.24151)
 
 Source: https://arxiv.org/abs/2602.24151v1
 
@@ -29,8 +30,7 @@ H. Teimoori Faal, arXiv:2602.24151v1. Page numbers refer to the numbered PDF pag
 - Definition 4.3, page 7: “A graph is chordal if every induced cycle has length 3.”
 - Theorem 4.8, page 8: “Let r≥1. If G is r-connected, K_{r+3}-free, and chordal, then” \(C_B(G;x,y)\) “is real-stable.”
 - Section 7, Open Problems, item 1, page 18: “Necessity of Conditions: Are the conditions of r-connectivity and chordality also necessary? Is there an r-connected K_{r+3}-free non-chordal graph for which C_B(G;x,y) fails to be real-stable?”
-
-Crossref title search returned no matching work or DOI. The arXiv version is the verified locator; no publisher DOI is asserted.
+- Section 7, Open Problems, item 6, first question. “Does \(\zeta_G(B)\) induce a partial order on rooted graph pairs \((G,B)\) compatible with graph homomorphisms?” The invariant \(\zeta_G(B;y)\) is the largest negative real zero in \(x\) at fixed \(y\). [arXiv:2602.24151v1, item 6](https://arxiv.org/html/2602.24151v1#S7.I2.i6.p1.1) · [Definition 2.1](https://arxiv.org/html/2602.24151v1#S2.Thmtheorem1)
 
 ## Scope
 
