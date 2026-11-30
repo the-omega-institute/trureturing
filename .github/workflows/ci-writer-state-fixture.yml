@@ -1,0 +1,25 @@
+name: Sample compiler writer
+on: workflow_call
+permissions: {}
+jobs:
+  plan:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - if: github.run_attempt == 1
+        run: echo "$GITHUB_SHA" > "$RUNNER_TEMP/source"
+      - if: github.run_attempt == 1
+        uses: actions/upload-artifact@v6
+        with:
+          name: generation-pin-${{ github.run_id }}
+          path: ${{ runner.temp }}/source
+          retention-days: 1
+      - if: github.run_attempt > 1
+        uses: actions/download-artifact@v8
+        with:
+          name: generation-pin-${{ github.run_id }}
+          path: ${{ runner.temp }}/original
+      - if: github.run_attempt > 1
+        run: test "$(cat "$RUNNER_TEMP/original/source")" = "$GITHUB_SHA"
+      - if: github.event.head_commit.message == 'Hold isolated compiler writer'
+        run: sleep 150
