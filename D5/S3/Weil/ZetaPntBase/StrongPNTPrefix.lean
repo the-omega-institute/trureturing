@@ -41,9 +41,10 @@ import Mathlib.Analysis.Normed.Module.Connected
 /-! # Analytic estimates for the strong prime number theorem
 
 The Borel–Carathéodory and derivative estimates control analytic functions on disks.
-The Blaschke product construction bounds the sum of the multiplicities of the finitely
-many zeros in the closed disk of radius `r`, for `0 < r < R < 1`, using the norm bound
-on the disk of radius `R` and the normalization `f 0 = 1`.
+Suppose `f` is analytic on a neighborhood of the closed unit disk, has finitely many zeros
+there, and satisfies `f 0 = 1`. For `0 < r < R < 1`, if `‖f z‖ ≤ B` on the closed disk of
+radius `R`, the Blaschke product argument bounds the sum of zero multiplicities in the
+closed disk of radius `r` by `Real.log B / Real.log (R / r)`.
 -/
 
 open Nat Filter Set Function Complex Real ComplexConjugate MeasureTheory

@@ -27,8 +27,9 @@ import D5.S3.Weil.ZetaPntBase.ResidueRectangles
 /-! # Residues of simple poles on rectangles
 
 The residue is computed from the limit of `(z - p) * f z` at a simple pole `p`.
-For a meromorphic function with finitely many poles in a rectangle, all at most simple and
-away from the boundary, the boundary integral equals the sum of these residues.
+For a function meromorphic on a rectangle with finitely many poles there, all at most simple
+and away from the boundary, the positively oriented boundary integral divided by `2 * π * I`
+equals the sum of the residues.
 -/
 
 open Complex BigOperators Nat Real Topology Filter
