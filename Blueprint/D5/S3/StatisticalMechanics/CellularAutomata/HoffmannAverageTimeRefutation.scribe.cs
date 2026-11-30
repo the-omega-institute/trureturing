@@ -8,7 +8,7 @@ internal sealed class HoffmannAverageTimeRefutationDocument : IScribeDocumentDef
 {
     private const string Prefix = "D5/S3/StatisticalMechanics/CellularAutomata/HoffmannAverageTimeRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/StatisticalMechanics/hoffmann2026parity");
+        LibraryNoteRef.Create("D5/L/Automata/hoffmann2026parity");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "On a seven-cell binary ring, the uniform mean first-hitting times of F and HA are 146363/5120 and 9163/320 microsteps, respectively. HA exceeds F by 49/1024 microsteps. Homogeneity is absorbing, and the exact rational transition equations determine these means through the convergent survival series.",
