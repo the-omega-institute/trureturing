@@ -65,17 +65,18 @@ private noncomputable def phaseLower (p : ℕ) : ℝ :=
   let r : ℝ := (Real.sqrt (p : ℝ))⁻¹
   phaseCenter p - 5 * r ^ 3 / (12 * (1 - r ^ 6))
 
-private noncomputable def phaseUpper (p : ℕ) : ℝ :=
-  let r : ℝ := (Real.sqrt (p : ℝ))⁻¹
-  phaseCenter p + 5 * r ^ 6 / (12 * (1 - r ^ 6))
-
 private noncomputable def phaseRejected : Realization phaseSignature :=
   realize phaseSignature (fun _ _ p => phaseLower p - 1) (fun e => nomatch e)
 
 private def phaseArena : Arena where
   signature := phaseSignature
   Law R := ∀ p : ℕ, 2 ≤ p →
-    R.readout () () p ∈ Set.Icc (phaseLower p) (phaseUpper p)
+    let r : ℝ := (Real.sqrt (p : ℝ))⁻¹
+    let B := Real.log (2 * Real.pi) - Real.eulerMascheroniConstant
+    let M := (B - r) / (1 + r) - r * Real.log p / (1 + r) ^ 2
+    R.readout () () p ∈ Set.Icc
+      (M - 5 * r ^ 3 / (12 * (1 - r ^ 6)))
+      (M + 5 * r ^ 6 / (12 * (1 - r ^ 6)))
 
 private theorem phaseRejected_law : ¬ phaseArena.Law phaseRejected := by
   intro h
