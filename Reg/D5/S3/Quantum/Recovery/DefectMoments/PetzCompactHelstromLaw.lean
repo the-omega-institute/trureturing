@@ -41,7 +41,7 @@ private abbrev arena : Arena where
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
     {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef) (B : ℝ)
-    (f : unitInterval → ℝ) (hf : Measurable f) :
+    (f : unitInterval → ℝ) (hf : Measurable f),
     L.readout () () ((∫ x, f x ∂compactHelstromMeasure T R X B)) (∫ u in Icc (0 : ℝ) B, helstromGap T R X u * f (normalizedThreshold B u))
 
 private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
@@ -123,7 +123,7 @@ private abbrev arena : Arena where
     (htr : ∀ A, (T A).trace = A.trace)
     {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef)
     {B : ℝ} (hB : 0 < B) (hDom : R ≤ B • X)
-    {t : ℝ} (ht : 0 < t) (ht1 : t < 1) :
+    {t : ℝ} (ht : 0 < t) (ht1 : t < 1),
     L.readout () () ((∫ x : unitInterval, (1 + (t * B / (1 - t)) * (x : ℝ))⁻¹
         ∂compactHelstromMeasure T R X B)) ((1 - t) * (affineUmegakiLoss T R X t / t ^ 2))
 
@@ -209,7 +209,7 @@ private abbrev arena : Arena where
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
     {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef)
-    (B s : ℝ) :
+    (B s : ℝ),
     L.readout () () ((∫ x : unitInterval, (1 + s * (x : ℝ))⁻¹ ∂compactHelstromMeasure T R X B)) (∫ u in Icc (0 : ℝ) B, helstromGap T R X u * (1 + s * (u / B))⁻¹)
 
 private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
@@ -290,7 +290,7 @@ private abbrev arena : Arena where
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
     {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef)
-    {B : ℝ} (hB : 0 < B) (hDom : R ≤ B • X) (s : ℝ) (hs : 0 < s) :
+    {B : ℝ} (hB : 0 < B) (hDom : R ≤ B • X) (s : ℝ) (hs : 0 < s),
     let t := s / (B + s)
     L.readout () () ((∫ x : unitInterval, (1 + s * (x : ℝ))⁻¹ ∂compactHelstromMeasure T R X B)) ((1 - t) * (affineUmegakiLoss T R X t / t ^ 2))
 
@@ -374,7 +374,7 @@ private abbrev arena : Arena where
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
     {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef)
-    {B u : ℝ} (hDom : R ≤ B • X) (hu : B ≤ u) : L.readout () () (helstromGap T R X u) (0)
+    {B u : ℝ} (hDom : R ≤ B • X) (hu : B ≤ u), L.readout () () (helstromGap T R X u) (0)
 
 private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
   intro h

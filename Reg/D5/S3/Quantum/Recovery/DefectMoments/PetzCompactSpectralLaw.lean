@@ -41,7 +41,7 @@ private abbrev arena : Arena where
     (hU : ContinuousOn U (Ioi 0)) (hz : ContinuousOn z (Ioi 0))
     (hpos : ∀ v ∈ Ioi (0 : ℝ), (U v).PosSemidef)
     (hle : ∀ v ∈ Ioi (0 : ℝ), U v ≤ 1)
-    (hmass : IntegrableOn (fun v => ‖z v‖ ^ 2) (Ioi 0)) :
+    (hmass : IntegrableOn (fun v => ‖z v‖ ^ 2) (Ioi 0)),
     ∃ μ : Measure unitInterval, IsFiniteMeasure μ ∧ μ.Regular ∧
       (∀ f : C(unitInterval, ℝ), IntegrableOn (moment U z f) (Ioi 0) ∧
         (∫ x, f x ∂μ) = ∫ v in Ioi (0 : ℝ), moment U z f v) ∧

@@ -39,7 +39,7 @@ private abbrev arena : Arena where
   signature := signature
   Law L := ∀ {a : Type u} {e : Type v} [Fintype a] [DecidableEq a] [Fintype e] [DecidableEq e]
     {X R : Matrix (a × e) (a × e) ℂ} (hX : X.PosSemidef) (hR : R.PosSemidef)
-    {B : ℝ} (hB : 1 ≤ B) (hDom : R ≤ B • X) :
+    {B : ℝ} (hB : 1 ≤ B) (hDom : R ≤ B • X),
     ∃ μ : Measure unitInterval,
       L.readout () () (μ) (compactHelstromMeasure (partialTraceRightLinear a e) R X B) ∧
       μ univ = ENNReal.ofReal (∫ v in Ioi (0 : ℝ), ‖physicalAmplitude hX R v‖ ^ 2) ∧

@@ -11,8 +11,8 @@ noncomputable section
 
 universe u v
 
-open Matrix MeasureTheory RHLinalg Set
-open scoped CStarAlgebra ComplexOrder ENNReal Matrix MatrixOrder Matrix.Norms.L2Operator Topology
+open MeasureTheory Set
+open scoped ENNReal Topology
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -40,7 +40,7 @@ private abbrev arena : Arena where
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] {ε : ℝ} (hε : 0 < ε)
     (h : ∀ t ∈ Ioo (0 : ℝ) ε,
       (∫ x : unitInterval, (1 + t * (x : ℝ))⁻¹ ∂μ) =
-        ∫ x : unitInterval, (1 + t * (x : ℝ))⁻¹ ∂ν) :
+        ∫ x : unitInterval, (1 + t * (x : ℝ))⁻¹ ∂ν),
     L.readout () () (μ) (ν)
 
 private theorem rejected_law : ¬ arena.Law rejected := by

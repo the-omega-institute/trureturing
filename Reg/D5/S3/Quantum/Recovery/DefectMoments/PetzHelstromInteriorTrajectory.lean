@@ -43,7 +43,7 @@ private abbrev arena : Arena where
     {ρ σ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
     (hin : ∀ v, σ *ᵥ v = 0 → ρ *ᵥ v = 0)
     (hout : ∀ v, T σ *ᵥ v = 0 → T ρ *ᵥ v = 0)
-    {t : ℝ} (ht : 0 < t) (ht1 : t < 1) :
+    {t : ℝ} (ht : 0 < t) (ht1 : t < 1),
     let ρt := (1 - t) • σ + t • ρ
     IntegrableOn (fun u => helstromGap T ρ σ u / (1 - t + t * u)) (Ioi 0) ∧
     L.readout () () (((ρt * (CFC.log ρt - CFC.log σ)).trace.re -

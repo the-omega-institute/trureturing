@@ -42,7 +42,7 @@ private abbrev arena : Arena where
   Law L := ∀ {a : Type u} {e : Type v} [Fintype a] [DecidableEq a] [Fintype e] [DecidableEq e]
     {X R : Matrix (a × e) (a × e) ℂ}
     (hX : X.PosSemidef) (hR : R.PosSemidef) {B v : ℝ}
-    (hB : 1 ≤ B) (hDom : R ≤ B • X) (hv : 0 ≤ v) :
+    (hB : 1 ≤ B) (hDom : R ≤ B • X) (hv : 0 ≤ v),
     let Y := retainedReference hX
     let G := R - X
     let Z := partialTraceRight G ⊗ₖ (1 : Matrix e e ℂ)
@@ -131,7 +131,7 @@ private abbrev arena : Arena where
   signature := signature
   Law L := ∀ {n : Type u} [Fintype n] [DecidableEq n]
     {X Y G Z : Matrix n n ℂ} (hX : X.IsHermitian)
-    {v : ℝ} (hA : (pencil Y (filledRight hX) v).PosSemidef) :
+    {v : ℝ} (hA : (pencil Y (filledRight hX) v).PosSemidef),
     L.readout () () (‖WithLp.toLp 2 (normalizedResidual hX Y G Z v)‖ ^ 2) (squareIntegrand hX Y G Z 0 v)
 
 private theorem rejected_law : ¬ arena.{u}.Law rejected := by
@@ -208,7 +208,7 @@ private abbrev arena : Arena where
     (hB : 0 < B) (hA : (pencil Y (filledRight hX) v).PosDef)
     (hEnd : 0 ≤ pencil Y (filledRight hX) v + pencil Z G v)
     (hUpper : pencil Y (filledRight hX) v + pencil Z G v ≤
-      B • pencil Y (filledRight hX) v) :
+      B • pencil Y (filledRight hX) v),
     let U := normalizedOperator hX Y G Z B v
     let z := normalizedResidual hX Y G Z v
     0 ≤ U ∧ U ≤ 1 ∧ ∀ t : ℝ, 0 ≤ t → t < 1 →
