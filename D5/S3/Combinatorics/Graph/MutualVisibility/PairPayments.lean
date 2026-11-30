@@ -87,7 +87,7 @@ def localCutClass (C : Finset (Configuration H)) (B : Finset V) (y : V) :
     Finset (Configuration H) := C.filter fun T => y ∈ T.val ∧ T.val ⊆ insert y B
 
 private theorem localCutClass_disjoint (C : Finset (Configuration H)) (B : Finset V)
-    {y z : V} (hy : y ∉ B) (_hz : z ∉ B) (hne : y ≠ z) :
+    {y z : V} (hy : y ∉ B) (hne : y ≠ z) :
     Disjoint (localCutClass C B y) (localCutClass C B z) := by
   apply Finset.disjoint_left.mpr
   intro T hTy hTz
@@ -169,9 +169,8 @@ theorem joint_cut_budget (C : Finset (Configuration H)) (B : Finset V)
   let I := C.filter fun T => T.val ⊆ B
   let L := Y.biUnion (localCutClass C B)
   have hYL : (Y : Set V).PairwiseDisjoint (localCutClass C B) := by
-    intro y hy z hz hyz
-    exact localCutClass_disjoint C B
-      (Finset.disjoint_left.mp hY hy) (Finset.disjoint_left.mp hY hz) hyz
+    intro y hy z _ hyz
+    exact localCutClass_disjoint C B (Finset.disjoint_left.mp hY hy) hyz
   have hLcard : L.card = ∑ y ∈ Y, (localCutClass C B y).card := Finset.card_biUnion hYL
   have hIL : Disjoint I L := by
     apply Finset.disjoint_left.mpr
