@@ -9,6 +9,7 @@
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9MixedFibreDeficits
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9SevenPureNumericalProfile
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9CompanionOrderBound
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9EightPureOppositeEdges
 
 /-!
 The transverse counts use the four-bit mask order and distinguish the two colours.
@@ -51,6 +52,8 @@ open private paritySide from
   D5.S3.Combinatorics.Graph.HypercubeCritical.BalancedCubeLowerBound
 open private balanced_union from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9WeightedBoundaryGram
+open private joint_le_thirty_of_interior from
+  D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9EightPureOppositeEdges
 
 private def component (C D : Finset (Q 9)) (c : Bool) : Finset (Q 9) :=
   if c then D else C
@@ -225,10 +228,25 @@ private theorem midpoint_joint_of_rows {K : Counts} {pure : Bool → Finset Mask
   rw [hrt]
   omega
 
+private theorem mem_pureMasks {C D : Finset (Q 9)} {b : Bool} {g : Fin 4 ↪ Fin 9}
+    {c : Bool} {p : Mask} :
+    p ∈ pureMasks C D b g c ↔
+      (bank (component C D c) g b (cubeMask p)).Nonempty ∧
+        bank (component C D (!c)) g b (cubeMask p) = ∅ := by
+  classical
+  simp only [pureMasks, mem_filter, mem_univ, true_and]
+
+private theorem pure_union_iff {C D : Finset (Q 9)} {b : Bool} {g : Fin 4 ↪ Fin 9}
+    (p : Mask) :
+    p ∈ pureMasks C D b g false ∪ pureMasks C D b g true ↔ cubeMask p ∈ pureWords C D b g := by
+  rw [mem_union, mem_pureMasks, mem_pureMasks]
+  classical
+  simp only [pureWords, mem_filter, mem_univ, true_and, component, Bool.not_false,
+    Bool.not_true, Bool.false_eq_true, if_false, if_true, and_comm]
+
 set_option maxHeartbeats 6500000 in
 open Classical in
-/-- Instantiate the numerical profile directly from the seven-pure contact configuration. -/
-theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
+private theorem seven_pure_geometry {C D : Finset (Q 9)} (b : Bool)
     (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
     (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
     (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
@@ -241,8 +259,12 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
     (hrC : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
     (hrD : ((hypercube 9).induce (D : Set (Q 9))).IsRegularOfDegree 3)
     (hsize : C.card + D.card = 258) (hseven : (pureWords C D b g).card = 7) :
-    Admissible (counts C D b e g) (pureMasks C D b g) ∧
-      SevenPureLayout (pureMasks C D b g) ∧ ProbeBounds (counts C D b e g) := by
+    let K := counts C D b e g
+    let pure := pureMasks C D b g
+    SevenPureLayout pure ∧
+      (∀ p ∈ mixed pure, (bank C g b (cubeMask p)).Nonempty ∧
+        (bank D g b (cubeMask p)).Nonempty) ∧
+      (∀ c d p q, K.largeExposure pure c p → K.largeExposure pure d q → p = q) := by
   classical
   let K := counts C D b e g
   let pure := pureMasks C D b g
@@ -253,12 +275,9 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
     (((B C p).Nonempty ∧ (B D (BalancedCriticalSpectrum.flip p i)).card = 5) ∨
       ((B D p).Nonempty ∧ (B C (BalancedCriticalSpectrum.flip p i)).card = 5)))
   let A := univ.map e
-  let U := C ∪ D
-  have hdegC (x : Q 9) (hx : x ∈ C) := regular_directions C hrC hx
-  have hdegD (x : Q 9) (hx : x ∈ D) := regular_directions D hrD hx
   have hgeom := Q9MixedFibreDeficits.triangle_complement_mixed_fibre_deficits b e g
     hcover hsep hinside hj hk hjk hmissing hc hd hrC hrD hsize
-  obtain ⟨hM9, hL1, hInterior, hOppEdge, hnotMonoC, hMinority, hNoInterior⟩ :=
+  obtain ⟨hM9, hL1, _, hOppEdge, hnotMonoC, hMinority, hNoInterior⟩ :=
     hgeom.2.2.2 hseven
   change M.card = 9 at hM9
   change L.card ≤ 1 at hL1
@@ -305,11 +324,9 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
     decide
   have hpureMem (c : Bool) (p : Mask) : p ∈ pure c ↔
       (B (component C D c) (cubeMask p)).Nonempty ∧
-        B (component C D (!c)) (cubeMask p) = ∅ := by simp [pure, pureMasks, B]
-  have hpureUnion (p : Mask) : p ∈ pure false ∪ pure true ↔ cubeMask p ∈ P := by
-    rw [mem_union, hpureMem, hpureMem, hPm]
-    simp only [component, Bool.not_false, Bool.not_true, Bool.false_eq_true,
-      if_false, if_true, and_comm]
+        B (component C D (!c)) (cubeMask p) = ∅ := mem_pureMasks
+  have hpureUnion (p : Mask) : p ∈ pure false ∪ pure true ↔ cubeMask p ∈ P :=
+    pure_union_iff p
   have hmixedMem (p : Mask) : p ∈ mixed pure ↔ cubeMask p ∈ M := by
     have hu : cubeMask p ∈ P ∪ M := hspace ▸ mem_univ _
     simp only [mixed, mem_sdiff, mem_univ, true_and, hpureUnion]
@@ -420,6 +437,84 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
     · exact Or.inl (by omega)
     · exact Or.inr (by omega)
 
+  have hlargeMem (c : Bool) (p : Mask) (hp : K.largeExposure pure c p) : cubeMask p ∈ L := by
+    obtain ⟨hp, i, hi, h5⟩ := hp
+    have hPp : cubeMask p ∈ P := (hpureUnion p).mp (by
+      cases c
+      · exact mem_union_left _ hp
+      · exact mem_union_right _ hp)
+    have hm := (hmixedMem _).mp hi
+    have hpos' := ((hpureMem c p).mp hp).1
+    rw [decode_flip] at hm
+    refine mem_filter.mpr ⟨hPp, i, hm, ?_⟩
+    cases c
+    · exact Or.inl ⟨hpos', by simpa only [K, counts, Bool.not_false, component, if_true,
+        decode_flip, B] using h5⟩
+    · exact Or.inr ⟨hpos', by simpa only [K, counts, Bool.not_true, component, Bool.false_eq_true,
+        if_false, decode_flip, B] using h5⟩
+  have hone (c d : Bool) (p q : Mask)
+      (hp : K.largeExposure pure c p) (hq : K.largeExposure pure d q) : p = q := by
+    apply cubeMask.injective
+    by_contra hne
+    have htwo := one_lt_card_iff.mpr ⟨_, _, hlargeMem c p hp, hlargeMem d q hq, hne⟩
+    omega
+  exact ⟨⟨hcolorsDis, hcolorsCard, hmixedCard, hboth, hedge, hfully, hminor hfully⟩,
+    fun p hp => (hMm _).mp ((hmixedMem p).mp hp), hone⟩
+
+set_option maxHeartbeats 6500000 in
+open Classical in
+private theorem of_geometry {C D : Finset (Q 9)} (b : Bool)
+    (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
+    (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
+    (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
+    (hinside : ∀ T ∈ minimumDisplacements C D b 2, ¬ T ⊆ univ.map e)
+    {j k : Fin 9} (hj : j ∈ univ.map e) (hk : k ∈ univ.map e) (hjk : j ≠ k)
+    (hmissing : ∀ i ∉ univ.map e,
+      ({i, j} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2 ∧
+      ({i, k} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2)
+    (hc : BalancedCriticalSpectrum.IsBalanced C) (hd : BalancedCriticalSpectrum.IsBalanced D)
+    (hrC : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
+    (hrD : ((hypercube 9).induce (D : Set (Q 9))).IsRegularOfDegree 3)
+    (hsize : C.card + D.card = 258)
+    (requireUniqueExposure : Bool)
+    (hboth : ∀ c, (pureMasks C D b g c).Nonempty)
+    (hmixed : ∀ p ∈ mixed (pureMasks C D b g),
+      (bank C g b (cubeMask p)).Nonempty ∧ (bank D g b (cubeMask p)).Nonempty)
+    (hedge : ∀ c, ∀ p ∈ pureMasks C D b g c, ∀ i,
+      maskFlip p i ∉ pureMasks C D b g (!c))
+    (hEightInterior : ∀ c, ∀ p ∈ pureMasks C D b g c,
+      ¬ exposed (pureMasks C D b g) p → (pureWords C D b g).card = 8)
+    (hone : if requireUniqueExposure then
+      ∀ c d p q, (counts C D b e g).largeExposure (pureMasks C D b g) c p →
+        (counts C D b e g).largeExposure (pureMasks C D b g) d q → p = q
+      else True) :
+    Admissible (counts C D b e g) (pureMasks C D b g) requireUniqueExposure ∧
+      ProbeBounds (counts C D b e g) := by
+  classical
+  let K := counts C D b e g
+  let pure := pureMasks C D b g
+  let B (S : Finset (Q 9)) (p : Q 4) := bank S g b p
+  let A := univ.map e
+  let U := C ∪ D
+  have hdegC (x : Q 9) (hx : x ∈ C) := regular_directions C hrC hx
+  have hdegD (x : Q 9) (hx : x ∈ D) := regular_directions D hrD hx
+  have hsep' (x : Q 9) (hx : x ∈ D) (y : Q 9) (hy : y ∈ C) :
+      2 ≤ hammingDist x y := hammingDist_comm x y ▸ hsep y hy x hx
+  have hinside' : ∀ T ∈ minimumDisplacements D C b 2, ¬ T ⊆ A := by
+    simpa only [← minimumDisplacements_swap_two C D b] using hinside
+  have hmissing' : ∀ i ∉ A,
+      ({i, j} : Finset (Fin 9)) ∉ minimumDisplacements D C b 2 ∧
+      ({i, k} : Finset (Fin 9)) ∉ minimumDisplacements D C b 2 := by
+    simpa only [← minimumDisplacements_swap_two C D b] using hmissing
+  have hpureMem (c : Bool) (p : Mask) : p ∈ pure c ↔
+      (B (component C D c) (cubeMask p)).Nonempty ∧
+        B (component C D (!c)) (cubeMask p) = ∅ := mem_pureMasks
+  have hpureUnion (p : Mask) :
+      p ∈ pure false ∪ pure true ↔ cubeMask p ∈ pureWords C D b g :=
+    pure_union_iff p
+  have hmixed_of_not_pure (p : Mask) (hp : cubeMask p ∉ pureWords C D b g) :
+      p ∈ mixed pure :=
+    mem_sdiff.mpr ⟨mem_univ _, fun h => hp ((hpureUnion p).mp h)⟩
   have hsepFlip (x : Q 9) (i : Fin 9) (hx : x ∈ C) : BalancedCriticalSpectrum.flip x i ∉ D := by
     intro hy
     have h := hsep x hx _ hy
@@ -437,7 +532,7 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
     change hammingDist x y = 1 at hadj
     have h := hsep x hx y hy
     omega) hc hd
-  have hdegU (x : Q 9) (hx : x ∈ U) : (directions U x).card ≤ 3 := by
+  have hdegreeU (x : Q 9) (hx : x ∈ U) : (directions U x).card = 3 := by
     rcases mem_union.mp hx with hxC | hxD
     · have he : directions U x = directions C x := by
         ext i
@@ -449,6 +544,7 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
         simp only [mem_directions, U, mem_union]
         exact or_iff_right (hsepFlip' x i hxD)
       rw [he, hdegD x hxD]
+  have hdegU (x : Q 9) (hx : x ∈ U) : (directions U x).card ≤ 3 := (hdegreeU x hx).le
   have hbankU (p : Q 4) (t : Bool) :
       (bank U g t p).card = (bank C g t p).card + (bank D g t p).card := by
     have he : bank U g t p = bank C g t p ∪ bank D g t p := by
@@ -652,7 +748,7 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
   have hpos (c : Bool) (p : Mask) (hp : p ∈ pure c) : 0 < K.chosen c p :=
     card_pos.mpr ((hpureMem c p).mp hp).1
   have hmPos (c : Bool) (p : Mask) (hp : p ∈ mixed pure) : 0 < K.chosen c p := by
-    have h := (hMm _).mp ((hmixedMem p).mp hp)
+    have h := hmixed p hp
     cases c
     · exact card_pos.mpr h.1
     · exact card_pos.mpr h.2
@@ -669,10 +765,10 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
       (1 < K.chosen true p → K.chosen false p ≤ 2) := by
     have hC : (parityBank C A (lift (cubeMask p)) b).Nonempty := by
       rw [← hrepr]
-      exact (hMm _ |>.mp ((hmixedMem p).mp hp)).1
+      exact (hmixed p hp).1
     have hD : (parityBank D A (lift (cubeMask p)) b).Nonempty := by
       rw [← hrepr]
-      exact (hMm _ |>.mp ((hmixedMem p).mp hp)).2
+      exact (hmixed p hp).2
     have hshape := mixed_five_axis_fibre_shape b (lift (cubeMask p)) e hsep hinside hC hD
     change (parityBank C A (lift (cubeMask p)) b).card ≤ 5 ∧
       (parityBank D A (lift (cubeMask p)) b).card ≤ 5 ∧
@@ -728,7 +824,7 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
     exact ⟨hyF, five_axis_cross_distance b z A hA hTS hmask hxT hyS hxb hyb hxF hyF⟩
   have hmixedFiveFree (c : Bool) (p : Mask) (hp : p ∈ mixed pure)
       (h5 : K.chosen c p = 5) : K.free c p ≤ 12 := by
-    have hm := (hMm _).mp ((hmixedMem p).mp hp)
+    have hm := hmixed p hp
     cases c
     · exact hfreeFiveBank p hsep' hinside' hc (fun y hy => (hdegC y hy).le) hm.2 h5
     · exact hfreeFiveBank p hsep hinside hd (fun y hy => (hdegD y hy).le) hm.1 h5
@@ -795,7 +891,7 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
   have hExposed (c : Bool) (p : Mask) (hp : p ∈ pure c) (he : exposed pure p) :
       K.joint p ≤ 29 ∧ K.chosen c p ≤ 14 := by
     obtain ⟨i, hi⟩ := he
-    have hm := (hMm _).mp ((hmixedMem _).mp hi)
+    have hm := hmixed _ hi
     have hout : g i ∉ A := (hcover _).mpr ⟨i, rfl⟩
     have hbound : K.free c p + 6 ≤ 5 * (16 - K.chosen c p) := by
       cases c
@@ -833,20 +929,41 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
       rw [hpChosen c p hp] at ht
       omega
     omega
+  have hJointWord (p : Mask) :
+      2 * (bank U g b (cubeMask p)).card + (bank U g (!b) (cubeMask p)).card = K.joint p := by
+    rw [hUChosen, hUOpp, Counts.joint, Counts.total]
+    omega
+  have hSum (t : Bool) : (∑ q : Q 4, (bank U g t q).card) = 129 := by
+    rw [← Equiv.sum_comp cubeMask (fun q : Q 4 => (bank U g t q).card)]
+    simp only [hbankU, sum_add_distrib]
+    have hC : (∑ p : Mask, (bank C g t (cubeMask p)).card) = 3 * K.direction false :=
+      hplain t false
+    have hD : (∑ p : Mask, (bank D g t (cubeMask p)).card) = 3 * K.direction true :=
+      hplain t true
+    rw [hC, hD]
+    omega
+  have hTotal : (∑ q : Q 4, (2 * (bank U g b q).card + (bank U g (!b) q).card)) = 387 := by
+    simp only [sum_add_distrib, ← mul_sum, hSum]
+    decide
+  have hMixedJ (q : Q 4) (hq : q ∉ pureWords C D b g) :
+      2 * (bank U g b q).card + (bank U g (!b) q).card ≤ 21 := by
+    obtain ⟨p, rfl⟩ := cubeMask.surjective q
+    rw [hJointWord]
+    exact (hmCap p (hmixed_of_not_pure p hq)).1
   have hInteriorCap (c : Bool) (p : Mask) (hp : p ∈ pure c) (he : ¬ exposed pure p) :
       K.joint p ≤ 30 := by
-    have hPp := (hpureUnion p).mp (show p ∈ pure false ∪ pure true from by
+    have hp' : cubeMask p ∈ pureWords C D b g := (hpureUnion p).mp (by
       cases c
       · exact mem_union_left _ hp
       · exact mem_union_right _ hp)
-    have h := hInterior (cubeMask p) hPp (fun i => by
-      have h := mem_union.mp (show BalancedCriticalSpectrum.flip (cubeMask p) i ∈ P ∪ M from hspace ▸ mem_univ _)
-      refine h.resolve_right fun hm => he ⟨i, (hmixedMem _).mpr ?_⟩
-      rwa [decode_flip])
-    change K.totalChosen p ≤ 13 at h
-    have ht := h17 p
-    change K.totalChosen p + K.total p ≤ 30
-    omega
+    have hI : cubeMask p ∈ Q9EightPureOppositeEdges.interiors (pureWords C D b g) := by
+      refine mem_filter.mpr ⟨hp', fun i => ?_⟩
+      rw [← decode_flip]
+      by_contra hi
+      exact he ⟨i, hmixed_of_not_pure _ hi⟩
+    rw [← hJointWord p]
+    exact joint_le_thirty_of_interior U g e b hcover hbalU hdegreeU (pureWords C D b g)
+      (hEightInterior c p hp he) (cubeMask p) hI hTotal hMixedJ
 
   have hlargeBank {S T : Finset (Q 9)} (p : Mask) (i : Fin 4)
       (hST : ∀ x ∈ S, ∀ y ∈ T, 2 ≤ hammingDist x y)
@@ -872,34 +989,13 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
   have hlarge (c : Bool) (p : Mask) (hp : K.largeExposure pure c p) :
       K.chosen c p ≤ 8 := by
     obtain ⟨_, i, hi, h5⟩ := hp
-    have hm := (hMm _).mp ((hmixedMem _).mp hi)
+    have hm := hmixed _ hi
     have hout : g i ∉ A := (hcover _).mpr ⟨i, rfl⟩
     cases c
     · exact hlargeBank p i hsep' hinside' hc (fun x hx => (hdegC x hx).le)
         (hmissing' _ hout).1 (hmissing' _ hout).2 h5 hm.1
     · exact hlargeBank p i hsep hinside hd (fun x hx => (hdegD x hx).le)
         (hmissing _ hout).1 (hmissing _ hout).2 h5 hm.2
-  have hlargeMem (c : Bool) (p : Mask) (hp : K.largeExposure pure c p) : cubeMask p ∈ L := by
-    obtain ⟨hp, i, hi, h5⟩ := hp
-    have hPp : cubeMask p ∈ P := (hpureUnion p).mp (by
-      cases c
-      · exact mem_union_left _ hp
-      · exact mem_union_right _ hp)
-    have hm := (hmixedMem _).mp hi
-    have hpos' := ((hpureMem c p).mp hp).1
-    rw [decode_flip] at hm
-    refine mem_filter.mpr ⟨hPp, i, hm, ?_⟩
-    cases c
-    · exact Or.inl ⟨hpos', by simpa only [K, counts, Bool.not_false, component, if_true,
-        decode_flip, B] using h5⟩
-    · exact Or.inr ⟨hpos', by simpa only [K, counts, Bool.not_true, component, Bool.false_eq_true,
-        if_false, decode_flip, B] using h5⟩
-  have hone (c d : Bool) (p q : Mask)
-      (hp : K.largeExposure pure c p) (hq : K.largeExposure pure d q) : p = q := by
-    apply cubeMask.injective
-    by_contra hne
-    have htwo := one_lt_card_iff.mpr ⟨_, _, hlargeMem c p hp, hlargeMem d q hq, hne⟩
-    omega
   have habsent (c : Bool) (p : Mask) (hp : p ∈ pure c)
       (hR : ((univ : Finset (Fin 4)).filter (fun i => maskFlip p i ∈ mixed pure)).card ≤ 2) :
       K.opposite (!c) p = 0 := by
@@ -944,7 +1040,7 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
     cases c
     · exact h
     · exact (Nat.add_comm _ _).trans_le h
-  refine ⟨?_, ⟨hcolorsDis, hcolorsCard, hmixedCard, hboth, hedge, hfully, hminor hfully⟩, ?_⟩
+  refine ⟨?_, ?_⟩
   · exact {
       direction_lower := hdlo
       direction_sum := h43
@@ -994,5 +1090,56 @@ theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
       exact (Nat.add_le_add_right (hsource c p i) _).trans (hsumChosen16 c p)
     · intro c p i
       exact (Nat.add_le_add_right (htarget c p i) _).trans (hsumOpp16 c (maskFlip p i))
+
+open Classical in
+/-- Instantiate the numerical profile directly from the seven-pure contact configuration. -/
+theorem of_seven_pure {C D : Finset (Q 9)} (b : Bool)
+    (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
+    (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
+    (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
+    (hinside : ∀ T ∈ minimumDisplacements C D b 2, ¬ T ⊆ univ.map e)
+    {j k : Fin 9} (hj : j ∈ univ.map e) (hk : k ∈ univ.map e) (hjk : j ≠ k)
+    (hmissing : ∀ i ∉ univ.map e,
+      ({i, j} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2 ∧
+      ({i, k} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2)
+    (hc : BalancedCriticalSpectrum.IsBalanced C) (hd : BalancedCriticalSpectrum.IsBalanced D)
+    (hrC : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
+    (hrD : ((hypercube 9).induce (D : Set (Q 9))).IsRegularOfDegree 3)
+    (hsize : C.card + D.card = 258) (hseven : (pureWords C D b g).card = 7) :
+    Admissible (counts C D b e g) (pureMasks C D b g) ∧
+      SevenPureLayout (pureMasks C D b g) ∧ ProbeBounds (counts C D b e g) := by
+  obtain ⟨hL, hmixed, hone⟩ :=
+    seven_pure_geometry b e g hcover hsep hinside hj hk hjk hmissing hc hd hrC hrD hsize hseven
+  obtain ⟨h, hb⟩ :=
+    of_geometry b e g hcover hsep hinside hj hk hjk hmissing hc hd hrC hrD hsize
+      true hL.bichromatic hmixed hL.no_opposite_edge
+      (fun c p hp he => (he (hL.fully_exposed c p hp)).elim) hone
+  exact ⟨h, hL, hb⟩
+
+open Classical in
+/-- Instantiate the common numerical rows for a fully occupied disconnected eight-pure layout. -/
+theorem of_disconnected_eight_pure {C D : Finset (Q 9)} (b : Bool)
+    (e : Fin 5 ↪ Fin 9) (g : Fin 4 ↪ Fin 9)
+    (hcover : ∀ k, k ∉ univ.map e ↔ ∃ i, g i = k)
+    (hsep : ∀ x ∈ C, ∀ y ∈ D, 2 ≤ hammingDist x y)
+    (hinside : ∀ T ∈ minimumDisplacements C D b 2, ¬ T ⊆ univ.map e)
+    {j k : Fin 9} (hj : j ∈ univ.map e) (hk : k ∈ univ.map e) (hjk : j ≠ k)
+    (hmissing : ∀ i ∉ univ.map e,
+      ({i, j} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2 ∧
+      ({i, k} : Finset (Fin 9)) ∉ minimumDisplacements C D b 2)
+    (hc : BalancedCriticalSpectrum.IsBalanced C) (hd : BalancedCriticalSpectrum.IsBalanced D)
+    (hrC : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
+    (hrD : ((hypercube 9).induce (D : Set (Q 9))).IsRegularOfDegree 3)
+    (hsize : C.card + D.card = 258)
+    (height : (pureWords C D b g).card = 8)
+    (hboth : ∀ c, (pureMasks C D b g c).Nonempty)
+    (hmixed : ∀ p ∈ mixed (pureMasks C D b g),
+      (bank C g b (cubeMask p)).Nonempty ∧ (bank D g b (cubeMask p)).Nonempty)
+    (hedge : ∀ c, ∀ p ∈ pureMasks C D b g c, ∀ i,
+      maskFlip p i ∉ pureMasks C D b g (!c)) :
+    Admissible (counts C D b e g) (pureMasks C D b g) false ∧
+      ProbeBounds (counts C D b e g) :=
+  of_geometry b e g hcover hsep hinside hj hk hjk hmissing hc hd hrC hrD hsize
+    false hboth hmixed hedge (fun _ _ _ _ => height) True.intro
 
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9GeometricNumericalBridge
