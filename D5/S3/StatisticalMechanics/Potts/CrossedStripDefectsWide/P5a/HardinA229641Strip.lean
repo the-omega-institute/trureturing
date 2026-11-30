@@ -63,6 +63,8 @@ open HardinA233178Chromatic (Column T table moves step_fast)
 open HardinA229538Strip (cost oneDefect transfer_readout
   cost_countCut movesOne step_one classIndex tableOne zeroValues zero_values
   weight_eq weights coefficients538)
+open HardinA229538Strip.ClassTransitions
+  (zeroDefectClasses oneDefectClasses zero_defect_classes one_defect_classes)
 set_option backward.isDefEq.respectTransparency false
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
@@ -458,38 +460,41 @@ private theorem table_one_class (k : Fin 23) (p : Column) :
 private def moveClasses (next : Column → List Column) (p : Column) : List (Fin 25) :=
   ((next p).map classIndex).insertionSort (· ≤ ·)
 
+private theorem sum_over_classes (next : Column → List Column) (value : Column → ℤ)
+    (p : Column) (classes : List (Fin 25)) (checked : ((next p).map classIndex).Perm classes)
+    (constantOnClass : ∀ q, value q = value (classRepresentative (classIndex q))) :
+    ((next p).map value).sum = (classes.map (value ∘ classRepresentative)).sum := by
+  rw [← (checked.map (value ∘ classRepresentative)).sum_eq, List.map_map]
+  exact congrArg List.sum (List.map_congr_left fun q _ => constantOnClass q)
+
 private theorem sum_by_class_of_eq (next : Column → List Column) (value : Column → ℤ)
     (p q : Column) (sameClasses : moveClasses next p = moveClasses next q)
     (constantOnClass : ∀ x, value x = value (classRepresentative (classIndex x))) :
     ((next p).map value).sum = ((next q).map value).sum := by
-  have classSum (x : Column) :
-      ((next x).map value).sum =
-        ((moveClasses next x).map (value ∘ classRepresentative)).sum := by
-    have sameValues : (next x).map value =
-        ((next x).map classIndex).map (value ∘ classRepresentative) := by
-      rw [List.map_map]
-      apply List.map_congr_left
-      intro column _
-      exact constantOnClass column
-    rw [sameValues]
-    exact ((List.perm_insertionSort _ _).map _).sum_eq.symm
-  rw [classSum p, classSum q, sameClasses]
+  have sumAt (x : Column) :=
+    sum_over_classes next value x (moveClasses next x)
+      (List.perm_insertionSort (· ≤ ·) ((next x).map classIndex)).symm constantOnClass
+  rw [sumAt p, sumAt q, sameClasses]
+
+private theorem move_classes_eq {next : Column → List Column} {p q : Column}
+    (h : ((next p).map classIndex).Perm ((next q).map classIndex)) :
+    moveClasses next p = moveClasses next q :=
+  ((List.perm_insertionSort _ _).trans (h.trans (List.perm_insertionSort _ _).symm)).eq_of_pairwise'
+    (List.pairwise_insertionSort _ _) (List.pairwise_insertionSort _ _)
 
 private theorem moves_classes (p : Column) :
     moveClasses moves p = moveClasses moves (classRepresentative (classIndex p)) := by
-  refine check_columns (fun q =>
-    moveClasses moves q = moveClasses moves (classRepresentative (classIndex q))) ?_ p
-  intro block
-  simp only [moveClasses, class_lookup_eq]
-  fin_cases block <;> decide +kernel
+  apply move_classes_eq
+  have h := zero_defect_classes (classRepresentative (classIndex p))
+  rw [class_index_classRepresentative] at h
+  exact (zero_defect_classes p).trans h.symm
 
 private theorem moves_one_classes (p : Column) :
     moveClasses movesOne p = moveClasses movesOne (classRepresentative (classIndex p)) := by
-  refine check_columns (fun q =>
-    moveClasses movesOne q = moveClasses movesOne (classRepresentative (classIndex q))) ?_ p
-  intro block
-  simp only [moveClasses, class_lookup_eq]
-  fin_cases block <;> decide +kernel
+  apply move_classes_eq
+  have h := one_defect_classes (classRepresentative (classIndex p))
+  rw [class_index_classRepresentative] at h
+  exact (one_defect_classes p).trans h.symm
 
 private def seedTable₁ : Fin 23 → Fin 25 → ℤ := ![
   0,
@@ -521,18 +526,13 @@ private def seedImage₁ (k : Fin 23) (p : Column) : ℤ :=
 
 private theorem seed_image₁ (k : Fin 23) (p : Column) :
     oneDefect.mulVec (tableOne k) p = seedImage₁ k p := by
-  rw [step_one]
+  rw [step_one, sum_over_classes _ _ _ _ (one_defect_classes p) (table_one_class k)]
   have checked : ∀ (n : Fin 23) (c : Fin 25),
-      ((movesOne (classRepresentative c)).map (tableOne n)).sum = seedTable₁ n c := by
-    delta tableOne
-    simp only [class_lookup_eq]
+      ((oneDefectClasses c).map (tableOne n ∘ classRepresentative)).sum = seedTable₁ n c := by
+    simp only [Function.comp_def, tableOne, class_index_classRepresentative]
     intro n
     fin_cases n <;> decide +kernel
-  rw [sum_by_class_of_eq movesOne (tableOne k) p _ (moves_one_classes p)]
-  · exact checked k (classIndex p)
-  · intro q
-    exact table_one_class k q
-
+  exact checked k (classIndex p)
 
 private def twoAtWidthOne : Fin 25 → ℤ :=
   ![32, 28, 30, 32, 36, 28, 25, 24, 25, 25, 18, 24, 24, 22, 22, 22, 18, 18, 9, 18, 30, 30, 18, 0, 9]
@@ -683,18 +683,21 @@ private theorem table_base (p : Column) : tableTwo 0 p = 0 := rfl
 private theorem table_step (k : Fin 33) (p : Column) :
     tableTwo k.succ p = T.mulVec (tableTwo k.castSucc) p +
       ∑ i : Fin 23, oldWeights k.castSucc i * topSeed i p := by
-  rw [step_fast]
+  have constantOnClass (q : Column) :
+      tableTwo k.castSucc q = tableTwo k.castSucc (classRepresentative (classIndex q)) := by
+    simp only [tableTwo, class_index_classRepresentative]
+  rw [step_fast, sum_over_classes _ _ _ _ (zero_defect_classes p) constantOnClass]
   have checked : ∀ (n : Fin 33) (c : Fin 25),
       tableTwo n.succ (classRepresentative c) =
-        ((moves (classRepresentative c)).map (tableTwo n.castSucc)).sum +
+        ((zeroDefectClasses c).map (tableTwo n.castSucc ∘ classRepresentative)).sum +
           ∑ i : Fin 23, oldWeights n.castSucc i * topSeed i (classRepresentative c) := by
     intro n
     refine Fin.addCases (m := 23) (n := 10) ?_ ?_ n
     · have early : ∀ (i : Fin 23) (c : Fin 25),
           tableTwo (i.castAdd 10).succ (classRepresentative c) =
-            ((moves (classRepresentative c)).map (tableTwo (i.castAdd 11))).sum +
+            ((zeroDefectClasses c).map (tableTwo (i.castAdd 11) ∘ classRepresentative)).sum +
               topSeed i (classRepresentative c) := by
-        simp only [tableTwo, topSeed, class_lookup_eq]
+        simp only [Function.comp_def, tableTwo, topSeed, class_index_classRepresentative]
         intro i
         fin_cases i <;> decide +kernel
       intro i c
@@ -702,14 +705,10 @@ private theorem table_step (k : Fin 33) (p : Column) :
       rw [index]
       simpa only [old_weights_initial, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
         Finset.mem_univ, if_true] using early i c
-    · simp only [tableTwo, topSeed, class_lookup_eq]
+    · simp only [Function.comp_def, tableTwo, topSeed, class_index_classRepresentative]
       intro i
       fin_cases i <;> decide +kernel
-  rw [sum_by_class_of_eq moves (tableTwo k.castSucc) p _ (moves_classes p)]
-  · simpa only [tableTwo, topSeed, class_index_classRepresentative] using
-      checked k (classIndex p)
-  · intro q
-    simp only [tableTwo, class_index_classRepresentative]
+  simpa only [tableTwo, topSeed, class_index_classRepresentative] using checked k (classIndex p)
 
 private theorem inherited_powers (n : ℕ) :
     (transfer ^ n).mulVec terminal ∘ Sum.inr =
