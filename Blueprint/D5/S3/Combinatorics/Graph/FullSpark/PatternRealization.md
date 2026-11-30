@@ -6,7 +6,7 @@ Positive-rank full-spark graph-pattern feasibility over an infinite field.
 
 **Definition 1.1 (Exact graph pattern).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/FullSpark/PatternRealization.HasGraphPattern`
+$$\forall (V : Type), \forall (G : \operatorname{SimpleGraph}\left(V\right)), \forall (K : Type), [\operatorname{Field}\left(K\right)], \forall (A : \operatorname{Matrix}\left(V, V, K\right)), \operatorname{HasGraphPattern}\left(G, K, A\right) \Leftrightarrow (\forall (i : V), \forall (j : V), i \ne j \Rightarrow (A\left(i, j\right) \ne 0 \Leftrightarrow \operatorname{Adj}\left(G, i, j\right)))$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/FullSpark/PatternRealization.HasGraphPattern` (`✓ std3`).
 
@@ -18,7 +18,7 @@ An off-diagonal matrix entry is nonzero exactly when its two indices are adjacen
 
 **Definition 1.2 (Full spark).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/FullSpark/PatternRealization.IsFullSpark`
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], \forall (K : Type), [\operatorname{Field}\left(K\right)], \forall (A : \operatorname{Matrix}\left(V, V, K\right)), \operatorname{IsFullSpark}\left(K, A\right) \Leftrightarrow (\forall (C : \operatorname{Finset}\left(V\right)), \operatorname{Finset.card}\left(C\right) = \operatorname{rank}\left(A\right) \Rightarrow \operatorname{LinearIndependent}\left(K, (\lambda (j : C) \mapsto \operatorname{Matrix.col}\left(A, \operatorname{val}\left(j\right)\right))\right))$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/FullSpark/PatternRealization.IsFullSpark` (`✓ std3`).
 

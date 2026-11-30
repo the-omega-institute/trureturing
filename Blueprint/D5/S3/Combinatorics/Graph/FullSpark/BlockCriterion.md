@@ -6,7 +6,7 @@ A disjoint-block boundary criterion for selecting rows of a finite graph.
 
 **Definition 1.1 (Allowed row positions).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.closedRow`
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(G.Adj\right)], \forall (v : V), \operatorname{closedRow}\left(G, v\right) = \operatorname{insert}\left(v, \operatorname{neighborFinset}\left(G, v\right)\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.closedRow` (`✓ std3`).
 
@@ -18,7 +18,7 @@ The closed neighborhood of a vertex consists of the vertex and its neighbors. It
 
 **Definition 1.2 (Closed neighborhood of a set).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.closedRows`
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(G.Adj\right)], \forall (s : \operatorname{Finset}\left(V\right)), \operatorname{closedRows}\left(G, s\right) = \operatorname{Finset.biUnion}\left(s, \operatorname{closedRow}\left(G\right)\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.closedRows` (`✓ std3`).
 
@@ -30,7 +30,7 @@ The closed neighborhood of a vertex set is the union of the closed neighborhoods
 
 **Definition 1.3 (Admissible row set).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.AdmissibleRows`
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(G.Adj\right)], \forall (k : \mathbb{N}), \forall (I : \operatorname{Finset}\left(V\right)), \operatorname{AdmissibleRows}\left(G, k, I\right) \Leftrightarrow (\forall (J : \operatorname{Finset}\left(V\right)), J \subseteq I \Rightarrow \left(\operatorname{Finset.Nonempty}\left(J\right) \Rightarrow k + \operatorname{Finset.card}\left(J\right) \le \operatorname{Finset.card}\left(\operatorname{closedRows}\left(G, J\right)\right)\right))$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.AdmissibleRows` (`✓ std3`).
 
@@ -42,7 +42,7 @@ A row set is admissible at k if each nonempty subset J has at least k plus the s
 
 **Definition 1.4 (Disjoint-block inequalities).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.BlockInequalities`
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(G.Adj\right)], \forall (k : \mathbb{N}), \operatorname{BlockInequalities}\left(G, k\right) \Leftrightarrow (\forall (blocks : \operatorname{Finset}\left(\operatorname{Finset}\left(V\right)\right)), \operatorname{Set.PairwiseDisjoint}\left((blocks : \operatorname{Set}\left(\operatorname{Finset}\left(V\right)\right)), id\right) \Rightarrow \left((\forall (B : \operatorname{Finset}\left(V\right)), B \in blocks \Rightarrow \operatorname{Finset.Nonempty}\left(B\right)) \Rightarrow \left(2 \le \operatorname{Finset.card}\left(blocks\right) \Rightarrow k \cdot \left(\operatorname{Finset.card}\left(blocks\right) - 1\right) \le \sum_{B \in blocks} (\operatorname{Finset.card}\left(\operatorname{closedRows}\left(G, B\right)\right) - \operatorname{Finset.card}\left(B\right))\right)\right))$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.BlockInequalities` (`✓ std3`).
 
@@ -70,10 +70,23 @@ Conversely, choose a largest admissible row set. A tight nonempty subset has nei
 
 Assign each unselected vertex to one such maximal tight set and enlarge each set by its assigned vertices. The blocks stay disjoint and their neighborhoods stay fixed. Each boundary becomes k minus the number assigned to that block. The block inequality therefore bounds the total unselected count by k. For zero or one block the same bound follows from the nonnegative boundaries.
 
+**Theorem 1.6 (Size of a closed row).**
+
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(G.Adj\right)], \forall (v : V), \operatorname{Finset.card}\left(\operatorname{closedRow}\left(G, v\right)\right) = \operatorname{degree}\left(G, v\right) + 1$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.closedRow_card` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The closed row contains the neighbors and one additional position for the diagonal.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.AdmissibleRows`
 - Truth anchor: `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.BlockInequalities`
 - Truth anchor: `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.block_inequalities_iff_admissible_rows`
 - Truth anchor: `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.closedRow`
+- Truth anchor: `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.closedRow_card`
 - Truth anchor: `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.closedRows`

@@ -14,11 +14,13 @@ internal sealed class PatternRealizationDocument : IScribeDocumentDefinition
         H("Full-spark matrix realization"),
         Blocks(
             Describe.Lean(DescribeId.Create("graph-pattern"), DeclarationHandle.Create(Owner + "HasGraphPattern"),
-                H("Exact graph pattern"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                H("Exact graph pattern"), StatementSource.FromAuthor(GraphPatternDefinition()),
+                AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("An off-diagonal matrix entry is nonzero exactly when its two "
                     + "indices are adjacent. The diagonal is free."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("full-spark"), DeclarationHandle.Create(Owner + "IsFullSpark"),
-                H("Full spark"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                H("Full spark"), StatementSource.FromAuthor(FullSparkDefinition()),
+                AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Every set of columns of size equal to the matrix rank is "
                     + "linearly independent over the scalar field."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("exists-full-spark-iff"),
@@ -52,6 +54,38 @@ internal sealed class PatternRealizationDocument : IScribeDocumentDefinition
                         + "coordinate kernels makes every permitted entry nonzero at once. "
                         + "Keep the selected rows and extend by these new rows in their span."))),
                 DescribeRole.Theorem))));
+
+    private static Formula GraphPatternDefinition()
+    {
+        Formula v = F.Id("V"), g = F.Id("G"), k = F.Id("K"), a = F.Id("A");
+        Formula i = F.Id("i"), j = F.Id("j");
+        Formula offDiagonal = new Formula.Relation(i, FormulaRelationOperator.NotEqual, j);
+        Formula nonzero = new Formula.Relation(new Formula.Apply(a, [i, j]),
+            FormulaRelationOperator.NotEqual, D(0));
+        Formula support = new Formula.Logic(nonzero, FormulaLogicOperator.Iff, Call("Adj", g, i, j));
+        Formula body = All("i", v, All("j", v,
+            new Formula.Logic(offDiagonal, FormulaLogicOperator.Implies, Parenthesized(support))));
+        Formula definition = new Formula.Logic(Call("HasGraphPattern", g, k, a),
+            FormulaLogicOperator.Iff, Parenthesized(body));
+        return Disp(All("V", F.Id("Type"), All("G", Call("SimpleGraph", v),
+            WithField(All("A", Call("Matrix", v, v, k), definition)))));
+    }
+
+    private static Formula FullSparkDefinition()
+    {
+        Formula v = F.Id("V"), k = F.Id("K"), a = F.Id("A"), c = F.Id("C"), j = F.Id("j");
+        Formula fullSize = new Formula.Relation(QualifiedCall("Finset", "card", c),
+            FormulaRelationOperator.Equal, Call("rank", a));
+        Formula column = QualifiedCall("Matrix", "col", a, Call("val", j));
+        Formula family = Parenthesized(Seq(LambdaLower, Sp,
+            Parenthesized(Seq(j, Sp, Colon, Sp, c)), Sp, Mapsto, Sp, column));
+        Formula body = All("C", Call("Finset", v), new Formula.Logic(fullSize,
+            FormulaLogicOperator.Implies, Call("LinearIndependent", k, family)));
+        Formula definition = new Formula.Logic(Call("IsFullSpark", k, a),
+            FormulaLogicOperator.Iff, Parenthesized(body));
+        return Disp(All("V", F.Id("Type"), Instance(Call("Fintype", v),
+            WithField(All("A", Call("Matrix", v, v, k), definition)))));
+    }
 
     private static Formula PositiveRankCriterion()
     {
@@ -103,4 +137,7 @@ internal sealed class PatternRealizationDocument : IScribeDocumentDefinition
         Formula k = F.Id("K");
         return All("K", F.Id("Type"), Instance(Call("Field", k), Instance(Call("Infinite", k), body)));
     }
+
+    private static Formula WithField(Formula body) =>
+        All("K", F.Id("Type"), Instance(Call("Field", F.Id("K")), body));
 }

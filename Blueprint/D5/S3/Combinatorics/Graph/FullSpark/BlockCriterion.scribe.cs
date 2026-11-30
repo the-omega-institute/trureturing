@@ -13,15 +13,19 @@ internal sealed class BlockCriterionDocument : IScribeDocumentDefinition
         H("Disjoint blocks and row selection"),
         Blocks(
             Definition("closed-row", "Allowed row positions", "closedRow",
+                ClosedRowDefinition(),
                 "The closed neighborhood of a vertex consists of the vertex and its neighbors. "
                 + "It is the set of positions permitted in that row of a matrix with the graph pattern."),
             Definition("closed-rows", "Closed neighborhood of a set", "closedRows",
+                ClosedRowsDefinition(),
                 "The closed neighborhood of a vertex set is the union of the closed neighborhoods "
                 + "of its members."),
             Definition("admissible-rows", "Admissible row set", "AdmissibleRows",
+                AdmissibleRowsDefinition(),
                 "A row set is admissible at k if each nonempty subset J has at least k plus "
                 + "the size of J vertices in its closed neighborhood."),
             Definition("block-inequalities", "Disjoint-block inequalities", "BlockInequalities",
+                BlockInequalitiesDefinition(),
                 "For every family of t pairwise disjoint nonempty vertex sets with t at least two, "
                 + "the sum of their boundary sizes is at least k(t−1). The boundary size of a "
                 + "block is its closed neighborhood size minus its own size."),
@@ -53,7 +57,72 @@ internal sealed class BlockCriterionDocument : IScribeDocumentDefinition
                         + "k minus the number assigned to that block. The block inequality "
                         + "therefore bounds the total unselected count by k. For zero or one "
                         + "block the same bound follows from the nonnegative boundaries."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("closed-row-card"),
+                DeclarationHandle.Create(Owner + "closedRow_card"), H("Size of a closed row"),
+                StatementSource.FromAuthor(ClosedRowCard()),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The closed row contains the neighbors and one additional "
+                    + "position for the diagonal."))),
                 DescribeRole.Theorem))));
+
+    private static Formula ClosedRowDefinition()
+    {
+        Formula g = F.Id("G"), vertex = F.Id("v");
+        Formula row = Call("insert", vertex, Call("neighborFinset", g, vertex));
+        return Disp(WithGraph(All("v", F.Id("V"), Equal(Call("closedRow", g, vertex), row))));
+    }
+
+    private static Formula ClosedRowsDefinition()
+    {
+        Formula g = F.Id("G"), s = F.Id("s");
+        Formula union = QualifiedCall("Finset", "biUnion", s, Call("closedRow", g));
+        return Disp(WithGraph(All("s", Call("Finset", F.Id("V")),
+            Equal(Call("closedRows", g, s), union))));
+    }
+
+    private static Formula AdmissibleRowsDefinition()
+    {
+        Formula g = F.Id("G"), k = F.Id("k"), i = F.Id("I"), j = F.Id("J");
+        Formula finset = Call("Finset", F.Id("V"));
+        Formula subset = Seq(j, Sp, Subseteq, Sp, i);
+        Formula required = new Formula.Binary(k, FormulaBinaryOperator.Add, Card(j));
+        Formula surplus = AtMost(required, Card(Call("closedRows", g, j)));
+        Formula body = All("J", finset,
+            Implies(subset, Implies(QualifiedCall("Finset", "Nonempty", j), surplus)));
+        return Disp(WithGraph(All("k", Naturals, All("I", finset,
+            new Formula.Logic(Call("AdmissibleRows", g, k, i), FormulaLogicOperator.Iff,
+                Parenthesized(body))))));
+    }
+
+    private static Formula BlockInequalitiesDefinition()
+    {
+        Formula g = F.Id("G"), k = F.Id("k"), blocks = F.Id("blocks"), b = F.Id("B");
+        Formula finset = Call("Finset", F.Id("V"));
+        Formula blocksAsSet = Parenthesized(Seq(blocks, Sp, Colon, Sp, Call("Set", finset)));
+        Formula disjoint = QualifiedCall("Set", "PairwiseDisjoint", blocksAsSet, F.Id("id"));
+        Formula member = Seq(b, Sp, InMacro, Sp, blocks);
+        Formula nonempty = All("B", finset,
+            Implies(member, QualifiedCall("Finset", "Nonempty", b)));
+        Formula countMinusOne = new Formula.Binary(Card(blocks), FormulaBinaryOperator.Subtract, D(1));
+        Formula required = new Formula.Binary(k, FormulaBinaryOperator.Multiply, countMinusOne);
+        Formula boundary = new Formula.Binary(Card(Call("closedRows", g, b)),
+            FormulaBinaryOperator.Subtract, Card(b));
+        Formula sum = Seq(new Formula.Subscript(Sum, member), Sp, Parenthesized(boundary));
+        Formula body = All("blocks", Call("Finset", finset),
+            Implies(disjoint, Implies(Parenthesized(nonempty),
+                Implies(AtMost(D(2), Card(blocks)), AtMost(required, sum)))));
+        return Disp(WithGraph(All("k", Naturals,
+            new Formula.Logic(Call("BlockInequalities", g, k), FormulaLogicOperator.Iff,
+                Parenthesized(body)))));
+    }
+
+    private static Formula ClosedRowCard()
+    {
+        Formula g = F.Id("G"), vertex = F.Id("v");
+        Formula size = new Formula.Binary(Call("degree", g, vertex), FormulaBinaryOperator.Add, D(1));
+        return Disp(WithGraph(All("v", F.Id("V"), Equal(Card(Call("closedRow", g, vertex)), size))));
+    }
 
     private static Formula RowCriterion()
     {
@@ -71,11 +140,22 @@ internal sealed class BlockCriterionDocument : IScribeDocumentDefinition
             new Formula.Logic(Parenthesized(degreeBound), FormulaLogicOperator.Implies, criterion))));
     }
 
-    private static DocumentBlock Definition(string id, string title, string declaration, string prose) =>
+    private static DocumentBlock Definition(string id, string title, string declaration, Formula formula, string prose) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + declaration), H(title),
-            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            StatementSource.FromAuthor(formula), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
     private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
+
+    private static Formula Card(Formula set) => QualifiedCall("Finset", "card", set);
+
+    private static Formula Equal(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.Equal, right);
+
+    private static Formula AtMost(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.LessThanOrEqual, right);
+
+    private static Formula Implies(Formula left, Formula right) =>
+        new Formula.Logic(left, FormulaLogicOperator.Implies, right);
 
     private static Formula QualifiedCall(string owner, string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(owner), Dot, F.Id(name))), [.. args]);

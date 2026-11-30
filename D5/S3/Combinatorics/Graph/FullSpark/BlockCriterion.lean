@@ -45,27 +45,16 @@ def BlockInequalities (k : ℕ) : Prop :=
 private theorem self_subset_closedRows (s : Finset V) : s ⊆ closedRows G s :=
   fun v hv => mem_biUnion.mpr ⟨v, hv, mem_insert_self v _⟩
 
-private theorem closedRows_mono : Monotone (closedRows G) := by
-  intro s t h v hv
-  obtain ⟨x, hx, hxv⟩ := mem_biUnion.mp hv
-  exact mem_biUnion.mpr ⟨x, h hx, hxv⟩
+private theorem closedRows_mono : Monotone (closedRows G) :=
+  fun _ _ h => Finset.biUnion_subset_biUnion_of_subset_left (closedRow G) h
 
 private theorem closedRows_union (s t : Finset V) :
-    closedRows G (s ∪ t) = closedRows G s ∪ closedRows G t := by
-  ext v
-  simp only [closedRows, mem_biUnion, mem_union]
-  constructor
-  · rintro ⟨x, hx | hx, hxv⟩
-    · exact Or.inl ⟨x, hx, hxv⟩
-    · exact Or.inr ⟨x, hx, hxv⟩
-  · rintro (⟨x, hx, hxv⟩ | ⟨x, hx, hxv⟩)
-    · exact ⟨x, Or.inl hx, hxv⟩
-    · exact ⟨x, Or.inr hx, hxv⟩
+    closedRows G (s ∪ t) = closedRows G s ∪ closedRows G t :=
+  Finset.union_biUnion
 
 private theorem closedRows_insert (v : V) (s : Finset V) :
-    closedRows G (insert v s) = closedRow G v ∪ closedRows G s := by
-  rw [← singleton_union, closedRows_union]
-  simp [closedRows]
+    closedRows G (insert v s) = closedRow G v ∪ closedRows G s :=
+  Finset.biUnion_insert
 
 /-- The closed row contains the neighbors and one additional diagonal position. -/
 theorem closedRow_card (v : V) : (closedRow G v).card = G.degree v + 1 := by

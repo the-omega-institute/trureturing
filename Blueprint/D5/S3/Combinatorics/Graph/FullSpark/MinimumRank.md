@@ -6,7 +6,7 @@ The attained minimum rank of exact graph-pattern full-spark matrices over infini
 
 **Definition 1.1 (Feasible ranks).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.feasibleRanks`
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), \forall (K : Type), [\operatorname{Field}\left(K\right)], \operatorname{feasibleRanks}\left(G, K\right) = \{r : \mathbb{N} \mid \exists (A : \operatorname{Matrix}\left(V, V, K\right)), \operatorname{HasGraphPattern}\left(G, K, A\right) \land \left(\operatorname{IsFullSpark}\left(K, A\right) \land \operatorname{rank}\left(A\right) = r\right)\}$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.feasibleRanks` (`✓ std3`).
 
@@ -18,7 +18,7 @@ The feasible ranks are realized by full-spark matrices with the given exact off-
 
 **Definition 1.2 (Admissible nullities).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.admissibleNullities`
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(G.Adj\right)], \operatorname{admissibleNullities}\left(G\right) = \operatorname{Finset.filter}\left((\lambda (k : \mathbb{N}) \mapsto (\forall (v : V), k \le \operatorname{degree}\left(G, v\right)) \land \operatorname{BlockInequalities}\left(G, k\right)), \operatorname{Finset.range}\left(\operatorname{Fintype.card}\left(V\right) + 1\right)\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.admissibleNullities` (`✓ std3`).
 
@@ -30,7 +30,7 @@ An admissible nullity is a natural number at most the vertex count that is also 
 
 **Definition 1.3 (Largest admissible nullity).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.maximumNullity`
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(G.Adj\right)], \operatorname{maximumNullity}\left(G\right) = \operatorname{Finset.sup}\left(\operatorname{admissibleNullities}\left(G\right), id\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.maximumNullity` (`✓ std3`).
 
@@ -42,7 +42,7 @@ The largest admissible nullity exists because zero is admissible and the candida
 
 **Definition 1.4 (Rank formula).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.minimumRankFormula`
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(G.Adj\right)], \operatorname{minimumRankFormula}\left(G\right) = \operatorname{ite}\left(G = \operatorname{Bot.bot}, 0, \operatorname{Fintype.card}\left(V\right) - \operatorname{maximumNullity}\left(G\right)\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.minimumRankFormula` (`✓ std3`).
 
@@ -54,7 +54,7 @@ The formula gives zero for an edgeless graph. Otherwise it subtracts the largest
 
 **Definition 1.5 (Full-spark minimum rank).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.minimumRank`
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), \forall (K : Type), [\operatorname{Field}\left(K\right)], \operatorname{minimumRank}\left(G, K\right) = \operatorname{sInf}\left(\operatorname{feasibleRanks}\left(G, K\right)\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.minimumRank` (`✓ std3`).
 
