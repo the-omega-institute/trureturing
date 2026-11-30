@@ -62,11 +62,12 @@ internal sealed class PrincipalNilGraphDocument : IScribeDocumentDefinition
         Imp(Le(D(2), N), Imp(Bounded(Sub(N, D(1))), Bound)));
 
     private static DocumentBlock.Describe Desc(string name, string title, Formula statement,
-        string prose, DescribeRole role = DescribeRole.Theorem, bool literature = false) =>
+        string prose, DescribeRole role = DescribeRole.Theorem, bool literature = false,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(name.Replace('_', '-').ToLowerInvariant()), DeclarationHandle.Create(Prefix + name),
             H(title), StatementSource.FromAuthor(Disp(statement)),
             literature ? AssessedProvenance.FromLiterature(Survey) : AssessedProvenance.FromRepo(Survey),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, openProblemResolutionClaim: resolution);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Principal nilness and ordinary nilpotence for arbitrary Hamel evolution algebras.",
@@ -115,6 +116,10 @@ internal sealed class PrincipalNilGraphDocument : IScribeDocumentDefinition
                 + "With exponent N at least two, no walk has length N-1. For each m, span the basis vectors which are endpoints "
                 + "of a walk of length l with m at most 2 to the power l. Two factors at the same basis index have a square "
                 + "supported on endpoints of walks one arrow longer. The resulting filtration is multiplicative for all degree splits. "
-                + "The filtration in degree 2^(N-2)+1 is zero. The existing ordinaryPower and power_le_filtration yield the bound.")
+                + "The filtration in degree 2^(N-2)+1 is zero. The existing ordinaryPower and power_le_filtration yield the bound.",
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kmv-2026-question-15-bounded-principal-nil"),
+                    ResolutionKind.Proved,
+                    [DeclarationHandle.Create(Prefix + "principal_nil_iff_acyclic")]))
         )));
 }

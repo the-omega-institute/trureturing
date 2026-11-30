@@ -160,7 +160,7 @@ exponent two and its second ordinary power is zero.
   operation. The Hilbert completion and ring-valued examples are outside
   the Hamel-field category.
 
-The resolution claim is pending freeze. It names both unrestricted results
+The Blueprint records the proved resolution with both unrestricted results
 `principal_nil_iff_acyclic` and `ordinaryPower_eq_bot_of_bounded_principal`.
 
 ## ASSUMED-UNVERIFIED
