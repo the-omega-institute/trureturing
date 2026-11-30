@@ -57,6 +57,7 @@ import D5.S3.Combinatorics.TraceAvoidingArrays.FiveRow.HardinA233178Literal
 import D5.S3.Combinatorics.TraceAvoidingArrays.FiveRow.HardinA233178Recurrence
 import D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233177Canonical
 import D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233260Literal
+import D5.S3.StatisticalMechanics.Potts.CrossedStripDefectsWide.P5a.SuccessorColourSymmetry
 import D5.S3.StatisticalMechanics.Potts.StripDefects.DefectTransfer
 import D5.S3.StatisticalMechanics.Potts.StripDefects.HardinA229637RowColumn
 import Init.Core
@@ -429,14 +430,13 @@ def movesOne : Column → List Column := ![
 
 private theorem moves_one_filter (p : Column) :
     movesOne p = (List.finRange 243).filter (fun q => decide (cost p q = 1)) := by
-  have checked : ∀ (block : Fin 27) (offset : Fin 9),
-      let col := finProdFinEquiv (block, offset)
-      movesOne col = (List.finRange 243).filter (fun q => decide (cost col q = 1)) := by
-    intro block
-    simp only [cost_countCut]
-    fin_cases block <;> decide +kernel
-  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
-  exact checked block offset
+  refine SuccessorColourSymmetry.eq_filter_of_swap 1
+    (fun a b c => SuccessorColourSymmetry.swap_preserves_bond_defects edges a b c) ?_ p
+  intro a
+  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective a
+  revert offset
+  simp only [cost_countCut]
+  fin_cases block <;> decide +kernel
 
 theorem step_one (w : Column → ℤ) (p : Column) :
     oneDefect.mulVec w p = ((movesOne p).map w).sum := by

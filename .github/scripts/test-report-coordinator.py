@@ -12,6 +12,37 @@ import report_coordinator as coordinator
 
 
 class CoordinatorTests(unittest.TestCase):
+    def test_limited_observation_resumes_after_reset_without_losing_the_assignment(self):
+        reads = []
+        limits = [RuntimeError("gh: API rate limit exceeded for installation. (HTTP 403)"),
+                  subprocess.CalledProcessError(1, ["gh", "api"], stderr="HTTP 429")]
+        def inventory(slots, occupied):
+            reads.append((slots, occupied))
+            if limits:
+                raise limits.pop(0)
+            return ["ready"]
+        with (patch.object(coordinator.subprocess, "check_output", side_effect=[b'{"remaining":0,"reset":800}',
+                                                                                subprocess.TimeoutExpired("gh", 30)]),
+              patch.object(coordinator.time, "time", return_value=100), patch.object(coordinator.time, "sleep") as sleep):
+            self.assertEqual(coordinator.retry_observation(inventory, 3, {"assigned"}), ["ready"])
+        self.assertEqual(reads, [(3, {"assigned"})] * 3)
+        self.assertEqual([call.args[0] for call in sleep.call_args_list], [701, 120])
+        with patch.object(coordinator.time, "sleep") as sleep, self.assertRaisesRegex(RuntimeError, "permission"):
+            coordinator.retry_observation(Mock(side_effect=RuntimeError("permission denied (HTTP 403)")))
+        sleep.assert_not_called()
+
+    def test_rejected_download_retries_the_same_observation_with_a_bound(self):
+        error = subprocess.CalledProcessError(1, ["GitHub", "GET"], stderr="HTTP 618:")
+        reads = Mock(side_effect=[error, "ready"], __name__="discover")
+        with patch.object(coordinator.time, "sleep") as sleep:
+            self.assertEqual(coordinator.retry_observation(reads, 1, {"busy"}), "ready")
+        self.assertEqual([call.args for call in reads.call_args_list], [(1, {"busy"})] * 2)
+        sleep.assert_called_once_with(5)
+        reads.side_effect = error
+        with patch.object(coordinator.time, "sleep") as sleep, self.assertRaises(subprocess.CalledProcessError):
+            coordinator.retry_observation(reads)
+        self.assertEqual(sleep.call_count, 5)
+
     def test_protected_entry_loads_the_source_tools_in_a_fresh_interpreter(self):
         script = Path(coordinator.__file__).resolve()
         env = dict(os.environ, GITHUB_WORKSPACE=str(script.parents[2]), GITHUB_REPOSITORY="test/local")

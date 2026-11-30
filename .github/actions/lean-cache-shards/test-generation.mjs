@@ -50,6 +50,11 @@ function throttleOnce(storage, op) {
 exports.restoreCache = async function(paths, key, prefixes, options) {
   if (key.startsWith("lean-compiler-")) {
     const storage = checkpointStorage(paths, key);
+    if (options?.lookupOnly) {
+      assert.deepEqual(prefixes, [key]);
+      if (process.env.LOOKUP_SERVICE_FAILURE) throw new Error('HTTP 503 Service Unavailable');
+      return process.env.LOOKUP_RESULT || fs.readdirSync(process.env.CHECKPOINT_STORE).find(candidate => candidate.startsWith(key));
+    }
     assert.deepEqual(prefixes, []);
     if (throttleOnce(storage, "get")) return undefined;
     if (process.env.RESTORE_DIAGNOSTIC) {
@@ -321,12 +326,14 @@ test('assigned compiler workers read parent receipts and legacy workers discover
   const { root, env } = await fixture(t);
   const key = '1'.repeat(64);
   const receipts = JSON.stringify({ [key]: { sha256: digest, bytes: 16, version: 'test-checkpoint' } });
+  env.GITHUB_EVENT_PATH = join(root, 'dispatch-event.json');
+  await writeFile(env.GITHUB_EVENT_PATH, JSON.stringify({ repository: { default_branch: 'dev' } }));
   await writeFile(join(root, 'bin', 'python3'), `#!/bin/sh
 set -eu
 printf '%s\\n' "$3" >> compiler-calls
 case "$3" in
   compiler-receipts) printf '%s' '{}' > "$7" ;;
-  compiler-units) cp "$9" received-receipts.json ;;
+  compiler-units) cp "$9" received-receipts.json; echo "$LEAN_COMPILER_UNIT_LOOKUP" > lookup-enabled ;;
 esac
 `, { mode: 0o755 });
   function assigned(receiptInput, receiptDigest = '') {
@@ -344,10 +351,13 @@ esac
   }
   const fromParent = assigned(gzipSync(receipts).toString('base64'));
   assert.equal(fromParent.status, 0, fromParent.stderr);
+  assert.equal((await readFile(join(root, 'lookup-enabled'), 'utf8')).trim(), '1');
+  await writeFile(env.GITHUB_EVENT_PATH, JSON.stringify({ repository: { default_branch: 'main' } }));
   assert.equal(await readFile(join(root, 'received-receipts.json'), 'utf8'), receipts);
   assert.equal(await readFile(join(root, 'compiler-calls'), 'utf8'), 'compiler-units\n');
   const legacy = assigned('');
   assert.equal(legacy.status, 0, legacy.stderr);
+  assert.equal((await readFile(join(root, 'lookup-enabled'), 'utf8')).trim(), '0');
   assert.equal(await readFile(join(root, 'received-receipts.json'), 'utf8'), '{}');
   assert.equal(await readFile(join(root, 'compiler-calls'), 'utf8'), 'compiler-units\ncompiler-receipts\ncompiler-units\n');
   const receiptDigest = createHash('sha256').update(receipts).digest('hex');
@@ -411,6 +421,24 @@ esac
     const stored = invoke(publisher, put);
     if (kind === 'unit') assert.match(stored.stdout, /Retrying Actions Cache request/);
     assert.equal(stored.status, 0, stored.stderr);
+    if (kind === 'unit') {
+      const event = join(worker.root, 'event.json');
+      const result = join(worker.root, 'lookup.json');
+      const lookup = (overrides = {}) => invoke(worker, ['compiler-cache-lookup', kind, id, result],
+        { ...child, GITHUB_EVENT_PATH: event, ...overrides });
+      await writeFile(event, JSON.stringify({ repository: { default_branch: 'main' } }));
+      assert.equal(lookup().status, 4);
+      await writeFile(event, JSON.stringify({ repository: { default_branch: 'dev' } }));
+      const found = lookup();
+      assert.equal(found.status, 0, found.stderr);
+      assert.deepEqual(JSON.parse(await readFile(result)), { sha256: digest, bytes: size });
+      const miss = invoke(worker, ['compiler-cache-lookup', 'unit', 'b'.repeat(64), result],
+        { ...child, GITHUB_EVENT_PATH: event });
+      assert.equal(miss.status, 4);
+      assert.match(lookup({ LOOKUP_RESULT: key.replace(id, 'c'.repeat(64)) }).stderr, /unexpected compiler checkpoint/);
+      assert.match(lookup({ LOOKUP_SERVICE_FAILURE: '1' }).stderr, /503/);
+      assert.match(lookup({ GITHUB_REF_PROTECTED: 'false' }).stderr, /protected dev/);
+    }
     const row = { key, version: 'sdk-version', ref: 'refs/heads/dev' };
     const inventory = [row, { ...row, ref: 'refs/heads/pr' }, { ...row, version: 'different' },
       { ...row, key: key + 'x' }, { ...row, key: key.replace(digest, 'bad') }];
