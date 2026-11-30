@@ -160,7 +160,7 @@ private theorem density_floor (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ) :
           (Finset.prod_nonneg (fun _ _ => norm_nonneg _))
   have hhead : (|z.im| / ‖z‖) ^ J ≤ ∏ j ∈ Finset.range J, ‖f j‖ := by
     calc
-      _ = ∏ _j ∈ Finset.range J, |z.im| / ‖z‖ := by simp
+      _ = ∏ _j ∈ Finset.range J, |z.im| / ‖z‖ := by simp [div_pow]
       _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => by positivity) (fun j _ => by
         exact sinc_scaled_im_comparison _ (by dsimp [dyadicHalfWidth]; positivity) z)
   have hfinite (n : ℕ) : (1 - E) * (|z.im| / ‖z‖) ^ J ≤
@@ -173,7 +173,7 @@ private theorem density_floor (R : ℝ) (hR : 0 < R) (z : ℂ) (J : ℕ) :
   rw [dyadicConvolutionDensity_fourierLaplace (2 * R) (by positivity)]
   have hprod := ((dyadic_uniform_convolution_product_ne_zero_off_real (2 * R)
     (by positivity)).2.2.1 {z} isCompact_singleton).hasProd (mem_singleton z)
-  apply le_of_tendsto (hprod.tendsto_prod_nat.norm.comp (tendsto_add_atTop_nat J))
+  apply ge_of_tendsto (hprod.tendsto_prod_nat.norm.comp (tendsto_add_atTop_nat J))
   exact Eventually.of_forall (fun n => by simpa [f, Nat.add_comm] using hfinite n)
 
 /-- A quadratic real-coordinate tail floor for the pole-multiplied transform
