@@ -90,6 +90,25 @@ class CoordinatorTests(unittest.TestCase):
         self.assertEqual(host.dispatch.call_count, 3)
         self.assertEqual(stage_artifact.call_count, 2)
 
+    def test_ambiguous_artifact_upload_uses_new_name_and_dispatches_only_confirmed_id(self):
+        dispatch = Mock(phase="backlog", attempt="1")
+        dispatch.children.return_value = []
+        dispatch.json.return_value = dict(status="completed", conclusion="success")
+        execution = dict(lanes=[dict(modules=["D5.A"])], parent=dict(run=21, attempt=1))
+        failure = subprocess.CalledProcessError(1, ["node", "upload"])
+        stage = Mock(side_effect=[failure, 123])
+        with patch.object(coordinator.time, "sleep"):
+            coordinator.supervise(dispatch, "source", 1, lambda *_: execution, stage,
+                                  lambda: bool(dispatch.dispatch.call_count))
+        self.assertEqual([call.args for call in stage.call_args_list],
+                         [(execution, "report-work-backlog-1-1"), (execution, "report-work-backlog-1-2")])
+        dispatch.dispatch.assert_called_once_with(2, 0, 123, {"source": "source"}, (21, 1))
+        dispatch.reset_mock()
+        stage.side_effect = failure
+        with patch.object(coordinator.time, "sleep"), self.assertRaises(subprocess.CalledProcessError):
+            coordinator.supervise(dispatch, "source", 1, lambda *_: execution, stage, lambda: False)
+        dispatch.dispatch.assert_not_called()
+
     def test_overlapping_or_empty_assignment_is_rejected_before_dispatch(self):
         host = Mock()
         host.children.return_value = []

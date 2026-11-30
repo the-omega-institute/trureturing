@@ -14,7 +14,7 @@ $$RH \Rightarrow \left(\exists T \in \mathbb{R},\; \exists K \in \mathbb{R},\; \
 
 *Commentary.*
 
-Write q=m+1, s(m)=1/2−1/q and δ(m)=1/q−1/(q+1). For any rate r the gap D(r,a,B) is a^(−r)−B^(−r). The residual E(m,a,B) subtracts the ordinary spectral endpoint difference and both signed corrections from the original window discrepancy.
+Apply the prime-window estimate with the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis as its RH argument. In the explicit formula this fixes the real part of each nontrivial zero at one half. Write q=m+1, s(m)=1/2−1/q and δ(m)=1/q−1/(q+1). For any rate r the gap D(r,a,B) is a^(−r)−B^(−r). The residual E(m,a,B) subtracts the ordinary spectral endpoint difference and both signed corrections from the original window discrepancy.
 
 For 3≤n≤m the arithmetic correction has coefficient −2μ(n)n²/((n−1)(n−2)) and endpoint difference a^(1/n−1/2)−B^(1/n−1/2). For 2≤n≤m and 2n<m+1 the root correction is −μ(n) times the degree-n root primitive at B minus its value at a. Both spectral sums use actual nontrivial zeros counted with their analytic multiplicities.
 
