@@ -29,7 +29,7 @@ jobs:
       actions: read
     outputs:
       matrix: ${{ steps.shards.outputs.matrix }}
-      has_work: ${{ steps.shards.outputs.has_work }}
+      has_work: ${{ steps.staged.outputs.staged_complete == 'true' && 'false' || steps.shards.outputs.has_work }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -44,6 +44,7 @@ jobs:
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
+            /.github/scripts/check-staged-compiler.py
           persist-credentials: false
       - run: bash release-workflow/.github/scripts/install-release-tools.sh
       - id: keys
@@ -77,6 +78,12 @@ jobs:
           path: ${{ runner.temp }}/module-plan.json
           if-no-files-found: error
           overwrite: true
+      - if: inputs.kind == 'compiler' && steps.shards.outputs.has_work == 'true'
+        id: staged
+        name: Check the staged compiler index against the saved plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B release-workflow/.github/scripts/check-staged-compiler.py --plan "$RUNNER_TEMP/module-plan.json"
 
   compile:
     needs: plan
