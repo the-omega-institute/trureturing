@@ -1018,8 +1018,8 @@ The last identity uses $\psi\ge0$ and monotone integration. The
 following actual-coefficient argument compares (24) with $M_XL_X$
 and separately bounds the signed geometric defect on the same test.
 A positive trace alone does not determine the complete same-test
-arithmetic Weil functional. That comparison and the original strict
-Robin upper remain unproved.
+arithmetic Weil functional. This approach to the Robin upper bound
+still requires the same-test comparison.
 
 
 ## The unchanged full-support completion has a large geometric defect
@@ -1180,7 +1180,7 @@ projection, actual coefficients and actual $H_X$. It does not
 give the complete arithmetic Weil functional a sign. A different
 same-test comparison could retain a compensating correction, and
 a different completion or finite-place scheme is not covered by
-(29). The original strict Robin upper remains unproved.
+(29).
 
 ## The remote pole-null completion has a negligible semilocal trace
 
@@ -1561,7 +1561,7 @@ fails for the specified completion. This leaves (37)'s original-family
 transfer intact. A successful enlarged-family comparison using this unmodified Sonin trace
 would have to retain the growing correction jointly with the original test; (44)
 does not exclude such cancellation or determine the sign of its full
-Weil functional. The strict Robin estimate remains unproved.
+Weil functional.
 
 ## Exact pole compensation pays the remote negative cutoff overlap
 

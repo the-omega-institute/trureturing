@@ -136,6 +136,9 @@ jobs:
             test -z "$(find .lake/build/lean-inspector/modules -type f -print -quit)"
           fi
           sha256sum "$module" > "$RUNNER_TEMP/restored-compiler.sha256"
+      - if: inputs.exact && inputs.kind == 'compiler' && hashFiles('Meta/omegamath-release.json') != ''
+        name: Restore the pinned OmegaMath dependency
+        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
       - if: inputs.exact && inputs.kind == 'compiler'
         name: Load the restored compiler with Lake
         run: lake --no-build build "+$CACHE_SCOPE:olean" "+$IMPORT_SCOPE:olean"
