@@ -107,6 +107,15 @@ internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefiniti
                     Paragraph(Text("Fix one ambient parity. In the 258-point five-free-axis contact branch, assume each transverse pattern contains a vertex of that parity. Also assume no distance-two contact of this parity stays wholly inside the free axes, and no such contact pairs any transverse axis with either of two fixed free axes.")),
                     Paragraph(Text("Eight pure fibres leave eight mixed fibres. The monochromatic exclusion forces both pure colours, and no transverse edge joins opposite pure colours. Transverse translations and coordinate permutations, together with colour exchange, carry the incidence counts to 66 representatives.")),
                     Paragraph(Text("Lean checks each certificate row against the geometric inequalities. Each integer split covers both possible ranges. At each leaf a nonnegative integer combination cancels every variable and leaves a negative right side. The 463 leaves exclude all 66 representatives. Empty chosen-parity fibres require a separate argument."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-eight-pure-two-empty"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/EightPure/TwoEmpty/Q9TwoEmptyOfGeometry.no_two_empty"),
+                H("Eight pure fibres cannot coexist with two empty chosen-parity fibres"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("In the 258-point five-free-axis branch, suppose two fibres have no chosen-parity vertices and eight fibres are pure. A transverse translation moves one empty mask to zero. A coordinate permutation sends the other to the canonical mask of its Hamming weight. The distance between the two empty fibres is the orbit invariant.")),
+                    Paragraph(Text("For each of the four distances, cubic incidence balance relates transverse matching counts, internal free edges, and the chosen and opposite occupations. A finite cover reduces the possible pure supports to integer contradictions. Lean checks the cover and each contradiction."))),
                 DescribeRole.Theorem)),
         []));
 }

@@ -346,6 +346,21 @@ def install_projection(tree, view, archive):
     return upstream_portable().fingerprint(tree, files)
 
 
+def reuse_local_audit_records(cache_directory):
+    produced = cache_directory / "produced"
+    if not produced.is_dir():
+        return
+    restored = cache_directory / "restored"
+    restored.mkdir(exist_ok=True)
+    for record in produced.iterdir():
+        if not re.fullmatch(r"[0-9a-f]{64}\.json", record.name) or record.is_symlink() or not record.is_file():
+            continue
+        try:
+            os.link(record, restored / record.name)
+        except FileExistsError:
+            pass
+
+
 def write_audits(units, selections, paths, directory, executable, hosted, environment):
     reports = {}
     comparisons = defaultdict(list)
@@ -365,6 +380,7 @@ def write_audits(units, selections, paths, directory, executable, hosted, enviro
             basis = (name,) if basis_only else tuple(unit["basis"])
             for backend in unit["comparisons"]:
                 comparisons[backend, basis].append((key, unit))
+    cache_directory = environment.get("OMEGA_AUDIT_CACHE")
     for (backend, basis), group in comparisons.items():
         clients = {n: key for key, _ in group for n in reports[key]["consumerModules"]}
         owners = {name for _, unit in group for name in unit["owners"]}
@@ -372,6 +388,8 @@ def write_audits(units, selections, paths, directory, executable, hosted, enviro
         portable.compare_consumers(paths[backend], paths["reference"], sorted(owners), list(basis),
                                    environment, report=file, executable=executable,
                                    hosted=hosted if backend == "hosted" else None)
+        if cache_directory:
+            reuse_local_audit_records(Path(cache_directory))
         # The original Lean report contains declarations of explicitly named clients
         # and the shared strict foundation. All clients in this call have that same basis.
         for row in json.loads(file.read_bytes())["declarations"]:

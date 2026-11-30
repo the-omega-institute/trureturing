@@ -72,6 +72,7 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
   if (paths[0].startsWith("build/lean-cache/modules/")) {
     const storage = key + "." + paths[0].split("/")[3];
     fs.appendFileSync("requests", "get " + key + "\\n");
+    if (throttleOnce(storage, options?.lookupOnly ? "lookup" : "get")) return undefined;
     if (process.env.CACHE_UPLOAD_VISIBILITY_DELAY && !options?.lookupOnly) return undefined;
     if (!fs.existsSync(storage)) return undefined;
     if (!options?.lookupOnly) fs.copyFileSync(storage, paths[0]);
@@ -109,9 +110,12 @@ exports.saveCache = async function(paths, key) {
     return 1;
   }
   if (paths[0].startsWith("build/lean-cache/modules/")) {
-    const storage = key + "." + paths[0].split("/")[3];
     fs.appendFileSync("requests", "put " + key + "\\n");
-    if (throttleOnce(storage, "put")) return -1;
+    const storage = key + "." + paths[0].split("/")[3];
+    if (throttleOnce(storage, "put")) {
+      require("@actions/core").warning("Failed to save: another job may be creating this cache.");
+      return -1;
+    }
     if (process.env.MODULE_CACHE_WRITE_DENIED) {
       fs.copyFileSync(paths[0], storage, fs.constants.COPYFILE_EXCL);
       require("@actions/core").warning("Cache write denied: your cache is now read-only");
@@ -222,7 +226,7 @@ else process.exitCode = Number(env.TEST_CHILD_STATUS);
 });
 
 test('Omega workers exchange content addressed within their exact CI run and candidate', async t => {
-  const { root, env, requests } = await fixture(t);
+  const { root, env } = await fixture(t);
   const candidate = 'a'.repeat(40);
   const ref = 'refs/pull/12/merge';
   const key = 'omega-run-32-' + candidate + '-' + digest;
@@ -236,14 +240,17 @@ test('Omega workers exchange content addressed within their exact CI run and can
     assert.equal(call('module-put', key, altered).status, 1);
   }
   assert.equal(call('module-put', 'omega-overlay-' + digest).status, 1);
-  await writeFile(join(root, key + '.' + digest + '.put-429'), '');
+  const storage = join(root, key + '.' + digest);
+  await writeFile(storage + '.lookup-429', '');
+  await writeFile(storage + '.put-429', '');
   const put = call('module-put', key);
   assert.equal(put.status, 0, put.stderr);
-  assert.equal(call('module-get', key).status, 0);
+  assert.equal(put.stdout.match(/Retrying Actions Cache request/g)?.length, 2);
+  await writeFile(storage + '.get-429', '');
+  const get = call('module-get', key);
+  assert.equal(get.status, 0, get.stderr);
+  assert.match(get.stdout, /Retrying Actions Cache request/);
   assert.equal(await readFile(join(root, 'output'), 'utf8'), bytes);
-  assert.deepEqual((await requests()).trim().split('\n'), [
-    'get ' + key, 'put ' + key, 'put ' + key, 'get ' + key,
-  ]);
 });
 
 for (const event of ['push', 'pull_request']) {

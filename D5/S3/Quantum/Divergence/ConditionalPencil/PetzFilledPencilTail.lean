@@ -405,7 +405,7 @@ end Integration
 
 section PhysicalSupport
 
-private theorem kernel_mono_of_le {L U : Matrix n n ℂ} (hL : L.PosSemidef) (hLU : L ≤ U)
+theorem kernel_mono_of_le {L U : Matrix n n ℂ} (hL : L.PosSemidef) (hLU : L ≤ U)
     {w : n → ℂ} (hw : U *ᵥ w = 0) : L *ᵥ w = 0 := by
   apply hL.dotProduct_mulVec_zero_iff.mp
   apply le_antisymm _ (hL.dotProduct_mulVec_nonneg w)
@@ -431,7 +431,7 @@ theorem filledRight_posDef {X : Matrix n n ℂ} (hX : X.PosSemidef) :
   have hwE : E *ᵥ w = 0 := by simpa only [Matrix.add_mulVec, hwX, zero_add] using hw0
   exact hw (((kernelProjection_mulVec_eq_self_iff hX.isHermitian w).mpr hwX).symm.trans hwE)
 
-private theorem partialTraceRight_mono {a e : Type*} [Fintype e]
+theorem partialTraceRight_mono {a e : Type*} [Fintype e]
     {X R : Matrix (a × e) (a × e) ℂ} (h : X ≤ R) :
     partialTraceRight X ≤ partialTraceRight R := by
   have hpos := partialTraceRight_posSemidef (Matrix.le_iff.mp h)
