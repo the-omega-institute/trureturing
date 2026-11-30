@@ -66,7 +66,8 @@ internal sealed class HooshmandProblem214cDocument : IScribeDocumentDefinition
                         + "Greedy means that each choice avoids all earlier right translates. The maximal infinite predicate also "
                         + "requires injectivity, a gap after each finite prefix, and a cover by the entire range. "
                         + "Lemma 2.9 and Theorem 2.12(a–b) relate these run conditions to directness and right subfactors."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem, openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hooshmand-2026-problem-2-14c"), ResolutionKind.Proved))),
         []));
 
     private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
