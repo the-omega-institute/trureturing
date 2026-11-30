@@ -1081,6 +1081,24 @@ class ProgressTest(unittest.TestCase):
             copy()
         self.assertEqual(self.service.uploads, 1)
 
+    def test_mathlib_archive_report_prerequisites_are_scoped_and_package_qualified(self):
+        (self.root / ".lake/packages/mathlib/Archive").mkdir(parents=True)
+        reads = []
+        def headers(root, modules, *, sources, external):
+            reads.append(sources)
+            external.update({n: {"Mathlib.Init", "OmegaBuild.Commands"} for n in sources})
+            if "D5.B" in sources:
+                external["D5.B"].add("Archive.Sensitivity")
+        with (patch.object(progress, "project_imports", side_effect=headers),
+              patch.object(progress.subprocess, "run") as build):
+            progress.prepare_mathlib_archives(self.root, self.modules, set())
+            progress.prepare_mathlib_archives(self.root, self.modules, {"D5.A"})
+            build.assert_not_called()
+            progress.prepare_mathlib_archives(self.root, self.modules, {"D5.B", "D5.A"})
+        self.assertEqual(reads, [["D5.A"], ["D5.A", "D5.B"]])
+        build.assert_called_once_with(["lake", "-d", "tools/lean-inspector-reg", "--no-cache", "build",
+                                       "@mathlib/+Archive.Sensitivity:leanArts"], cwd=self.root, check=True)
+
     def test_only_module_no_build_misses_can_be_deferred(self):
         header = "✖ [2/298] Building OmegaBuild.Commands\nerror: target is out-of-date and needs to be rebuilt\n"
         summary = "Some required targets logged failures:\n- OmegaBuild.Commands\nerror: build failed\n"
