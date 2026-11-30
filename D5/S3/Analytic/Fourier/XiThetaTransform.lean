@@ -13,7 +13,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-! # Fourier representation of the xi function
 
-The theta kernel has an absolutely convergent Fourier integral representing xi.
+For every complex `z`, the integral of the theta kernel against `exp (I * z * x)` converges
+absolutely and equals `xiReading (1 / 2 + I * z)`.
 -/
 
 noncomputable section

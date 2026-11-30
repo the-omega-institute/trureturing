@@ -12,7 +12,8 @@ import Mathlib.Analysis.Calculus.SmoothSeries
 
 /-! # The differential theta kernel
 
-Locally summable majorants justify differentiating the weighted theta series termwise.
+Locally summable majorants justify termwise differentiation of the weighted theta series for
+positive real `t`.
 -/
 
 noncomputable section
