@@ -13,7 +13,6 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Multilinear.Basis
 import Mathlib.LinearAlgebra.StdBasis
-import OmegaBuild.Commands
 
 /-!
 # Symmetric multilinear algorithms and evolution embeddings
@@ -23,8 +22,6 @@ The algorithm identity is due to Randriambololona, Appendix A.5
 algorithm criterion. The transfer here uses finite Hamel supports and a linear left
 inverse in one direction, and adds zero-weight basis coordinates in the other.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

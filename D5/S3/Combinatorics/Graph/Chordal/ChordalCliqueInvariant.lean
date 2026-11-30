@@ -6,7 +6,6 @@
    utility: none
    digest: Clique invariants under simplicial insertion. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.EliminationForest
 import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 import Mathlib.Data.Finset.Powerset
@@ -19,8 +18,6 @@ residual restricted to the clique. The gain field is fixed throughout. Local
 placement is separated from graph induction; in particular, an analytic center
 rule can supply all subset rows simultaneously.
 -/
-
-compile_only_with_mathlib
 
 open scoped BigOperators
 

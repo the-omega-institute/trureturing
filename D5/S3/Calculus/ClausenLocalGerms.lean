@@ -6,7 +6,6 @@
    utility: none
    digest: The smooth log-sinc primitive and the two cubic functions in the local Clausen expansion. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Abs
@@ -20,8 +19,6 @@ Omega original.
 
 The smooth log-sinc primitive and the two cubic functions in the local Clausen expansion.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

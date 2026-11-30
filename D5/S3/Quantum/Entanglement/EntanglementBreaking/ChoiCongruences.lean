@@ -6,11 +6,8 @@
    utility: none
    digest: Rectangular Choi congruences and the k-entanglement-breaking condition. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Foundation.FiniteKrausRepresentation
 import D5.S3.Resource.EntanglementWitness
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

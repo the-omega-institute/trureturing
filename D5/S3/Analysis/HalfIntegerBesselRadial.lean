@@ -6,7 +6,6 @@
    utility: none
    digest: The first and mixed derivatives of the elementary half-integer radial profile after canceling its spacelike scaling factor. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -22,8 +21,6 @@ Omega original.
 The first and mixed derivatives of the elementary half-integer radial profile
 after canceling its spacelike scaling factor.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

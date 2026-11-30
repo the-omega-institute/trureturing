@@ -6,10 +6,7 @@
    utility: none
    digest: Prefix-closed subsets of replicated three-tree histories admit simplicial retractions. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.PureThreeTreeBanach
-
-compile_only_with_mathlib
 
 /-! Any prefix-closed selection of the replicated histories, including the root,
 is a simplicial retract. -/

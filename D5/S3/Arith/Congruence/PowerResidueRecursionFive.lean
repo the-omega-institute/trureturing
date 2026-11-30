@@ -7,11 +7,8 @@
    digest: Every index at which the original A374911 recursion takes value five is even. -/
 
 import D5.S3.Arith.Congruence.PowerResidueRecursionFour
-import OmegaBuild.Commands
 
 /-! # Parity of the indices at value five in OEIS A374911 -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Arith.Congruence.PowerResidueRecursionFive
 

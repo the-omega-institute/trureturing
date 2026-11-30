@@ -8,12 +8,9 @@
 
 import D5.S3.Zeros.GRH.New.Core.ModuleIndex
 import Mathlib.NumberTheory.Padics.PadicIntegers
-import OmegaBuild.Commands
 
 /-! Exact coordinate index divisibility and the obstruction to exchanging a
 family of clearing matrices for one common matrix at the same divisor. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

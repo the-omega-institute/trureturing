@@ -6,14 +6,11 @@
    utility: none
    digest: Reverse elimination with an ordered triangle invariant. -/
 
-import OmegaBuild.Commands
 import D5.S3.Combinatorics.Graph.Chordal.EliminationForest
 import D5.S3.Combinatorics.Graph.Chordal.ChordalResidualExtension
 import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Abel
-
-compile_only_with_mathlib
 
 /-! # Reverse elimination with an ordered triangle invariant -/
 

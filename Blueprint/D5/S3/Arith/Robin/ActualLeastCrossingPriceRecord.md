@@ -24,7 +24,7 @@ For the rival put Y=log(n), l=log(Y), beta=log(X)-log(Y), E=F(n)-gamma and delta
 
 The positive lambda0 record satisfies the hypotheses of ActualPriceRecordPrimeStructure.price_record_divides_strictInteger, so m divides the canonical strictInteger(lambda0). The existing factorization comparison places every occupied layer of m in this strict inventory. Applying strict_layer_iff gives lambda0<goldenLayerMarginal(p,j). The reciprocal-power marginal bound gives the literal strict cutoff. Positive-price records also give strict abundancy records; W(m)>log(30) permits the existing 5040 theorem to apply.
 
-This combines the repository's arithmetic and analytic results with a quantitative scalar estimate; no literature priority is claimed. No crossing existence, height unboundedness, signed upper bound, Robin inequality or RH follows here. The conclusion compares predecessors only. It supplies neither global optimality of m, conditions on absent layers nor equality with the strict inventory. The full RH goal and its signed-upper and unboundedness gaps remain open.
+This combines the repository's arithmetic and analytic results with a quantitative scalar estimate; no literature priority is claimed. No crossing existence, height unboundedness, signed upper bound, Robin inequality or RH follows here. The conclusion compares predecessors only. It supplies neither global optimality of m, conditions on absent layers nor equality with the strict inventory. The signed upper estimate and unboundedness are separate obligations of the crossing route. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis.
 
 ## References
 

@@ -10,7 +10,7 @@ admission_basis: escape-witness
 escape_witness: finite_five_mode_selection: distinct actual primes realize all modes and both signs with exact counts and complete signed fees.
 utility: none. The actual-record construction is an unbounded conditional
 mathematical argument. All prime counts, valuations and fees retain their
-original hypotheses; the prescribed full bank and RH remain open. -/
+original hypotheses. The prescribed full bank remains open in this route. -/
 import D5.S3.Arith.Robin.PriceRecord.ActualFiveModeInventory
 
 /-! Actual-record arithmetic: ActualFiveModeSmallSlack. -/
@@ -543,7 +543,7 @@ private theorem clock_rescaling {L M : ℝ} (hL : 0 < L) (hM : 0 < M)
   nlinarith only [hfour]
 
 /-- Uniform actual test-predecessor slack under two independent BHP hypotheses.
-The slack is for this predecessor; prescribed bank payment and RH remain open. -/
+The slack is for this predecessor. Prescribed bank payment remains open. -/
 theorem bhp_actual_five_mode_small_slack :
     BHPMaximumGap → BHPShortIntervalCount →
       ∃ C T : ℝ, 0 < C ∧ 0 < T ∧

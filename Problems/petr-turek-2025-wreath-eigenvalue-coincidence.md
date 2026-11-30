@@ -17,7 +17,7 @@ Question 5.5, page 16, ask:
 
 > Are the eigenvalues $\lambda_1,\lambda_2,\ldots,\lambda_k$ from Theorem 1.5 all distinct?
 
-The source and its formulas appear in the [Library note](../Library/GraphInvariants/petrturek2025wreath.md).
+The source and its formulas appear in the [Library note](../Library/LinearAlgebra/petrturek2025wreath.md).
 The preregistration is [#19058](https://github.com/the-omega-institute/trureturing/issues/19058).
 The answer is negative: at $(n,k)=(14,5)$, the values indexed by $3$ and $5$
 are both $17107200$.

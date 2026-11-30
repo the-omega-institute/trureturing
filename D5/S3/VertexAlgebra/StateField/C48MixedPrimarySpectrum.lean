@@ -9,6 +9,8 @@
 module
 
 public import D5.S3.VertexAlgebra.StateField.C48MixedPrimaryExterior
+import all D5.S3.VertexAlgebra.StateField.C48MixedPrimaryExterior
+public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import Mathlib.LinearAlgebra.Center
@@ -18,12 +20,9 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-! The Ward contractions recover the bracket Gram from the Jacobi operator.
 The cyclic pairings and the mixed commutator identity then recover the bracket up to sign. -/
-
-compile_only_with_mathlib
 
 public section
 
@@ -33,6 +32,7 @@ set_option backward.isDefEq.respectTransparency false
 namespace D5.S3.VertexAlgebra.StateField.C48MixedPrimaryOPE
 
 open LinearMap (BilinForm)
+open scoped TensorProduct
 
 noncomputable section
 
@@ -210,6 +210,207 @@ private theorem mixed_block_action
   simpa only [bracketGram, weightFiveGram, one_smul, show (2 / 25 : ℂ) * τ + -3 / 8 = 8375 / 8 by norm_num,
     show (1 : ℂ) * 41 + -3 / 8 = 325 / 8 by norm_num] using
       ward_block_action hs w (2 / 25) 1 (-3 / 8) v
+
+/-- The fourth trace on the exterior square from the two Ward adjoint images
+and their common kernel. -/
+theorem mixedOperator_fourth_trace [FiniteDimensional ℂ R]
+    (hs : s.IsSymm) (w : WardContractions B D hn t)
+    (hDim : (Module.finrank ℂ P, Module.finrank ℂ R) = (42987519, 8463511703277)) :
+    LinearMap.trace ℂ E ((mixedOperator hn t B D) ^ 4) =
+      305910442629721163390625 / 4096 := by
+  have ⟨hp, hr⟩ := Prod.mk.inj hDim
+  let Q := commonKernel B D
+  let e := wardDecomposition hs w
+  have hdim := e.finrank_eq
+  rw [Module.finrank_prod, Module.finrank_prod, exteriorPower.finrank_eq, hp, hr] at hdim
+  have hE : (42987519 : ℕ).choose 2 = 923963373393921 := by norm_num [Nat.choose_two_right]
+  have hQ : Module.finrank ℂ (commonKernel B D) = 915499818703125 := by omega
+  let a : Module.End ℂ P := (8375 / 8 : ℂ) • LinearMap.id
+  let b : Module.End ℂ R := (325 / 8 : ℂ) • LinearMap.id
+  let c : Module.End ℂ Q := (-3 / 8 : ℂ) • LinearMap.id
+  let L := a.prodMap (b.prodMap c)
+  have hL : e.conjRingEquiv L = mixedOperator hn t B D := by
+    apply LinearMap.ext
+    intro u
+    obtain ⟨v, rfl⟩ := e.surjective u
+    change e (L (e.symm (e v))) = _
+    rw [LinearEquiv.symm_apply_apply]
+    exact (mixed_block_action hs w v).symm
+  have hblocks (n : ℕ) : L ^ n = (a ^ n).prodMap ((b ^ n).prodMap (c ^ n)) := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      simp only [pow_succ, ih, L, LinearMap.prodMap_mul]
+  rw [← hL, ← map_pow]
+  change LinearMap.trace ℂ E (e.conj (L ^ 4)) = _
+  rw [LinearMap.trace_conj', hblocks, LinearMap.trace_prodMap',
+    LinearMap.trace_prodMap']
+  simp only [a, b, c, ← Module.End.one_eq_id, smul_pow, one_pow, map_smul,
+    LinearMap.trace_one, hp, hr, hQ, smul_eq_mul]
+  norm_num
+
+/-- The tensor operator obtained by joining one pair of bracket inputs with
+the inverse primary pairing. The dual basis is taken for the bilinear form. -/
+@[expose] def cubeTransfer {ι : Type*} [Fintype ι] (basis : Module.Basis ι ℂ P)
+    (B : E →ₗ[ℂ] P) : Module.End ℂ (P ⊗[ℂ] P) :=
+  let A := (-W s).comp (exteriorAdjoint hn s B)
+  ∑ i, TensorProduct.map (A (basis i)) (A ((s.toDual hn).symm (basis.coord i)))
+
+omit [FiniteDimensional ℂ P] in
+private def wedgeProjection : (P ⊗[ℂ] P) →ₗ[ℂ] E :=
+  have update_first (x z : P) : Function.update ![(0 : P), z] 0 x = ![x, z] :=
+    funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩)
+  TensorProduct.lift
+    { toFun := fun x => (exteriorPower.ιMulti ℂ 2).toMultilinearMap.toLinearMap ![x, 0] 1
+      map_add' := by
+        intro x y
+        apply LinearMap.ext
+        intro z
+        rw [LinearMap.add_apply]
+        change wedge (x + y) z = wedge x z + wedge y z
+        simpa only [wedge, update_first] using
+          (exteriorPower.ιMulti ℂ 2 (M := P)).map_update_add ![0, z] 0 x y
+      map_smul' := by
+        intro c x
+        apply LinearMap.ext
+        intro z
+        rw [LinearMap.smul_apply, RingHom.id_apply]
+        change wedge (c • x) z = c • wedge x z
+        simpa only [wedge, update_first] using
+          (exteriorPower.ιMulti ℂ 2 (M := P)).map_update_smul ![0, z] 0 c x }
+
+omit [FiniteDimensional ℂ P] in
+private theorem wedgeProjection_tmul (x y : P) :
+    wedgeProjection (x ⊗ₜ[ℂ] y) = wedge x y := by
+  change exteriorPower.ιMulti ℂ 2 (Function.update ![x, 0] 1 y) = wedge x y
+  congr 1
+  exact funext (Fin.forall_fin_two.mpr ⟨rfl, rfl⟩)
+
+omit [FiniteDimensional ℂ P] in
+private def alternatingSection : E →ₗ[ℂ] (P ⊗[ℂ] P) :=
+  let m := TensorProduct.mk ℂ P P
+  (1 / 2 : ℂ) • exteriorSquareLift (m - m.flip) (fun x => sub_self (m x x))
+
+omit [FiniteDimensional ℂ P] in
+private theorem alternatingSection_wedge (x y : P) :
+    alternatingSection (wedge x y) = (1 / 2 : ℂ) • (x ⊗ₜ[ℂ] y - y ⊗ₜ[ℂ] x) := by
+  rw [alternatingSection, LinearMap.smul_apply, exteriorSquareLift_wedge]
+  rfl
+
+private theorem trace_sub_flip_pow {K : Module.End ℂ (P ⊗[ℂ] P)} {L : Module.End ℂ E}
+    (h : wedgeProjection ∘ₗ K = L ∘ₗ wedgeProjection) (n : ℕ) :
+    LinearMap.trace ℂ (P ⊗[ℂ] P) (K ^ n) -
+        LinearMap.trace ℂ (P ⊗[ℂ] P) ((TensorProduct.comm ℂ P P).toLinearMap ∘ₗ K ^ n) =
+      2 * LinearMap.trace ℂ E (L ^ n) := by
+  have hsplit : (wedgeProjection ∘ₗ alternatingSection : Module.End ℂ E) = LinearMap.id := by
+    apply wedge_ext
+    intro x y
+    change wedgeProjection (alternatingSection (wedge x y)) = wedge x y
+    rw [alternatingSection_wedge, map_smul, map_sub, wedgeProjection_tmul,
+      wedgeProjection_tmul, LocalOPE.wedge_swap x y]
+    module
+  have hproj : (2 : ℂ) • (alternatingSection ∘ₗ wedgeProjection : Module.End ℂ (P ⊗[ℂ] P)) =
+      LinearMap.id - (TensorProduct.comm ℂ P P).toLinearMap := by
+    apply TensorProduct.ext'
+    intro x y
+    simp only [LinearMap.smul_apply, LinearMap.comp_apply, wedgeProjection_tmul,
+      alternatingSection_wedge, LinearMap.sub_apply, LinearMap.id_apply,
+      LinearEquiv.coe_coe, TensorProduct.comm_tmul]
+    module
+  have hpow (j : ℕ) : wedgeProjection ∘ₗ (K ^ j) = (L ^ j) ∘ₗ wedgeProjection := by
+    induction j with
+    | zero => simp only [pow_zero, Module.End.one_eq_id, LinearMap.comp_id, LinearMap.id_comp]
+    | succ j ih =>
+      rw [pow_succ, pow_succ, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
+        ← LinearMap.comp_assoc, ih, LinearMap.comp_assoc, h, LinearMap.comp_assoc]
+  rw [← map_sub]
+  change LinearMap.trace ℂ _ (LinearMap.id ∘ₗ (K ^ n) -
+    (TensorProduct.comm ℂ P P).toLinearMap ∘ₗ (K ^ n)) = _
+  rw [← LinearMap.sub_comp, ← hproj, LinearMap.smul_comp, map_smul, smul_eq_mul,
+    LinearMap.comp_assoc, LinearMap.trace_comp_comm', hpow,
+    LinearMap.comp_assoc, hsplit, LinearMap.comp_id]
+
+private theorem bracketAction_apply
+    (cyc : ∀ a x y, s (B (wedge a x)) y = s a (B (wedge x y))) (a x : P) :
+    ((-W s).comp (exteriorAdjoint hn s B)) a x = B (wedge a x) := by
+  apply (s.toDual hn).injective
+  ext y
+  change s (-W s (exteriorAdjoint hn s B a) x) y = s (B (wedge a x)) y
+  simp only [map_neg, LinearMap.neg_apply, W_pairing, neg_neg, exteriorAdjoint_pairing, cyc]
+
+private theorem cubeTransfer_descends {ι : Type*} [Fintype ι] (basis : Module.Basis ι ℂ P)
+    (hs : s.IsSymm) (cyc : ∀ a x y, s (B (wedge a x)) y = s a (B (wedge x y)))
+    (hfact : commutator ((-W s).comp (exteriorAdjoint hn s B)) =
+      (-W s).comp (mixedOperator hn t B D)) :
+    wedgeProjection ∘ₗ cubeTransfer (hn := hn) basis B =
+      (mixedOperator hn t B D) ∘ₗ wedgeProjection := by
+  let A := (-W s).comp (exteriorAdjoint hn s B)
+  have hcyc (a x y : P) : s (A a x) y = s a (A x y) := by
+    simpa only [A, bracketAction_apply cyc] using cyc a x y
+  have hskew (a x y : P) : s (A a x) y = -s x (A a y) := by
+    rw [← hcyc x a y]
+    simp only [A, bracketAction_apply cyc, LocalOPE.wedge_swap x a, map_neg, LinearMap.neg_apply]
+  have hdual (x y z w : P) :
+      (∑ i, s (A (basis i) x) z * s (A ((s.toDual hn).symm (basis.coord i)) y) w) =
+        s (A x z) (A y w) := by
+    calc
+      _ = ∑ i, s (A x z) ((basis.repr (A y w) i) • basis i) := by
+        apply Finset.sum_congr rfl
+        intro i _
+        rw [hcyc (basis i), hcyc ((s.toDual hn).symm (basis.coord i)),
+          BilinForm.apply_toDual_symm_apply, hs.eq (basis i), map_smul,
+          Module.Basis.coord_apply, smul_eq_mul, mul_comm]
+      _ = _ := by rw [← map_sum, basis.sum_repr]
+  have hdet (a b z w : P) : s.exteriorPower 2 (wedge a b) (wedge z w) =
+      s a z * s b w - s a w * s b z := by
+    rw [← neg_inj, ← W_pairing, W_wedge_apply]
+    simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
+    ring
+  apply TensorProduct.ext'
+  intro x y
+  apply (s.bijective_exteriorPower 2 (s.toDual hn).bijective).1
+  apply wedge_ext
+  intro z w
+  change s.exteriorPower 2
+      (wedgeProjection (cubeTransfer (hn := hn) basis B (x ⊗ₜ[ℂ] y))) (wedge z w) =
+    s.exteriorPower 2 (mixedOperator hn t B D (wedgeProjection (x ⊗ₜ[ℂ] y))) (wedge z w)
+  have hcomm := LinearMap.congr_fun (LinearMap.congr_fun hfact (wedge x y)) z
+  change commutator A (wedge x y) z = -W s (mixedOperator hn t B D (wedge x y)) z at hcomm
+  rw [wedgeProjection_tmul]
+  change s.exteriorPower 2
+      (wedgeProjection ((∑ i, TensorProduct.map (A (basis i))
+        (A ((s.toDual hn).symm (basis.coord i)))) (x ⊗ₜ[ℂ] y))) (wedge z w) = _
+  simp only [LinearMap.sum_apply, TensorProduct.map_tmul, map_sum,
+    wedgeProjection_tmul, hdet, Finset.sum_sub_distrib, hdual]
+  have hpair : s (commutator A (wedge x y) z) w =
+      s.exteriorPower 2 (mixedOperator hn t B D (wedge x y)) (wedge z w) := by
+    rw [hcomm, map_neg, LinearMap.neg_apply, W_pairing, neg_neg]
+  rw [← hpair, commutator_wedge]
+  simp only [LinearMap.sub_apply, Module.End.mul_apply, map_sub,
+    hskew x (A y z) w, hskew y (A x z) w, hs.eq (A y z) (A x w)]
+  ring
+
+omit [FiniteDimensional ℂ P] in
+/-- The fourth-power trace with ordinary output identification minus the
+fourth-power trace with the two outputs interchanged. -/
+@[expose] def cubeTraceDifference (K : Module.End ℂ (P ⊗[ℂ] P)) : ℂ :=
+  LinearMap.trace ℂ (P ⊗[ℂ] P) (K ^ 4) -
+    LinearMap.trace ℂ (P ⊗[ℂ] P) ((TensorProduct.comm ℂ P P).toLinearMap ∘ₗ K ^ 4)
+
+/-- The ordinary and crossed fourth-power tensor traces differ by twice the
+fourth trace on the Ward alternating channel. -/
+theorem cubeTrace_sub_twistedCubeTrace [FiniteDimensional ℂ R]
+    {ι : Type*} [Fintype ι] (basis : Module.Basis ι ℂ P)
+    (hs : s.IsSymm) (w : WardContractions B D hn t)
+    (hDim : (Module.finrank ℂ P, Module.finrank ℂ R) = (42987519, 8463511703277))
+    (cyc : ∀ a x y, s (B (wedge a x)) y = s a (B (wedge x y)))
+    (hfact : commutator ((-W s).comp (exteriorAdjoint hn s B)) =
+      (-W s).comp (mixedOperator hn t B D)) :
+    cubeTraceDifference (cubeTransfer (hn := hn) basis B) =
+      305910442629721163390625 / 2048 := by
+  rw [cubeTraceDifference, trace_sub_flip_pow (cubeTransfer_descends basis hs cyc hfact),
+    mixedOperator_fourth_trace hs w hDim]
+  norm_num
 
 private theorem mixedOperator_surjective
     (hs : s.IsSymm) (w : WardContractions B D hn t) :

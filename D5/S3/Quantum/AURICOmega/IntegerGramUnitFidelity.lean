@@ -8,7 +8,6 @@
 
 module
 
-import OmegaBuild.Commands
 public import Mathlib.Algebra.Order.Ring.Abs
 public import Mathlib.Algebra.Order.Ring.Cast
 meta import Mathlib.Tactic.Linarith
@@ -24,8 +23,6 @@ for nonnegative unit readings has a sharp endpoint.
 Both criteria hold over any strictly linearly ordered commutative ring. The
 positive integer cap makes the three detecting weights admissible.
 -/
-
-compile_only_with_mathlib
 
 public section
 

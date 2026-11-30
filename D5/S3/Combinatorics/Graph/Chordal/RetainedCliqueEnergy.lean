@@ -6,7 +6,6 @@
    utility: none
    digest: Product-weighted averaging of retained clique inequalities. -/
 
-import OmegaBuild.Commands
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -19,8 +18,6 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-! # Product-weighted averaging of retained clique inequalities -/
-
-compile_only_with_mathlib
 
 open scoped BigOperators
 

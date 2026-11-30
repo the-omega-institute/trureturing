@@ -1,0 +1,235 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {chmod, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {test} from 'node:test';
+import {get, put, compilerUnit} from './run.mjs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {zstdCompressSync} from 'node:zlib';
+import {mkdir} from 'node:fs/promises';
+
+const repo = 'the-omega-institute/trureturing';
+const protectedRef = 'refs/heads/dev';
+const source = 'c'.repeat(40);
+const payload = Buffer.from('report');
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const version = hash('lean-report-facet-v1/raw-singleton-tar.gz');
+const prefix = 'lean-report-facet-v1-';
+const key = (id, sha = hash(payload)) => prefix + [id, sha, payload.length, source].join('-');
+const metadata = (id, extra = {}) => ({key: key(id), version, ref: protectedRef, size_in_bytes: payload.length, ...extra});
+const json = data => Response.json(data);
+const rpcMethod = url => url.pathname.split('/').at(-1);
+
+function environment(t, fetch) {
+  const previous = {...process.env};
+  Object.assign(process.env, {
+    GH_TOKEN: 'test-read', ACTIONS_RUNTIME_TOKEN: 'test-runtime', ACTIONS_RESULTS_URL: 'https://results.test/',
+    GITHUB_REPOSITORY: repo, GITHUB_REF: protectedRef, GITHUB_REF_PROTECTED: 'true',
+    GITHUB_WORKFLOW_REF: repo + '/.github/workflows/report-release-publish.yml@' + protectedRef,
+    STRATALINT_CACHE_WRITES: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch'
+  });
+  t.after(() => { process.env = previous; });
+  t.mock.method(globalThis, 'fetch', fetch);
+}
+
+async function directory(t) {
+  const path = await mkdtemp(join(tmpdir(), 'report-cache-test-'));
+  t.after(() => rm(path, {recursive: true, force: true}));
+  return path;
+}
+
+test('runtime match requires protected ref, exact version, size and downloaded digest', async t => {
+  const ids = 'abcdef'.split('').map(x => x.repeat(64));
+  const downloads = [];
+  const rest = [];
+  const shadow = key(ids[0], '9'.repeat(64));
+  environment(t, async (url, options) => {
+    if (url.host === 'results.test') {
+      assert.equal(options.headers.Authorization, 'Bearer test-runtime');
+      assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
+      const request = JSON.parse(options.body);
+      assert.equal(request.version, version);
+      const id = request.key.slice(prefix.length, prefix.length + 64);
+      if (id === ids[5]) return json({ok: false});
+      const matched = request.restore_keys && id === ids[0] ? shadow : key(id);
+      return json({ok: true, matched_key: matched, signed_download_url: 'https://blob.test/' + matched});
+    }
+    if (url.host === 'api.github.com') {
+      assert.equal(url.searchParams.get('ref'), protectedRef);
+      assert.equal(options.headers.Authorization, 'Bearer test-read');
+      const id = url.searchParams.get('key').slice(prefix.length, -1);
+      rest.push(id);
+      const row = metadata(id);
+      if (id === ids[1]) row.ref = 'refs/pull/1/merge';
+      if (id === ids[2]) row.version = 'wrong-version';
+      if (id === ids[3]) row.size_in_bytes++;
+      return json({actions_caches: [row]});
+    }
+    downloads.push(url.pathname.slice(1));
+    assert.equal(options.headers, undefined);
+    return new Response(url.pathname.slice(1) === key(ids[4]) ? Buffer.from('broken') : payload);
+  });
+  const output = await directory(t);
+  await get(ids, output);
+  assert.deepEqual(rest.sort(), ids.slice(0, 5));
+  assert.deepEqual(downloads.sort(), [key(ids[0]), key(ids[4])].sort());
+  assert.deepEqual(await readdir(output), [ids[0] + '.tar.gz', 'hits.json']);
+  assert.deepEqual(await readFile(join(output, ids[0] + '.tar.gz')), payload);
+  assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {
+    [ids[0]]: {source, sha256: hash(payload), bytes: payload.length}
+  });
+});
+
+test('large selection shares paginated protected inventory and requests only actual hits', async t => {
+  const ids = Array.from({length: 140}, (_, i) => hash(String(i)));
+  const pages = [];
+  const requested = [];
+  environment(t, async (url, options) => {
+    if (url.host === 'api.github.com') {
+      assert.equal(url.searchParams.get('key'), prefix);
+      pages.push(url.searchParams.get('page'));
+      return json({actions_caches: pages.length === 1 ? Array(100).fill(metadata(hash('other'))) : [metadata(ids[97])]});
+    }
+    if (url.host === 'results.test') {
+      const request = JSON.parse(options.body);
+      assert.equal(request.restore_keys, undefined);
+      requested.push(request.key);
+      return json({ok: true, matchedKey: request.key, signedDownloadUrl: 'https://blob.test/payload'});
+    }
+    return new Response(payload);
+  });
+  const output = await directory(t);
+  await get(ids, output);
+  assert.deepEqual(pages, ['1', '2']);
+  assert.deepEqual(requested, [key(ids[97])]);
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [ids[97]]);
+});
+
+test('only the protected report workflow can reserve, upload and finalize singleton bytes', async t => {
+  const id = hash('id');
+  const existing = hash('existing');
+  const finalized = [];
+  const uploads = [];
+  let throttledUpload = false;
+  let reservations = 0;
+  let finalizeAttempts = 0;
+  environment(t, async (url, options) => {
+    if (url.host === 'blob.test') {
+      assert.equal(options.method, 'PUT');
+      assert.equal(options.headers['x-ms-blob-type'], 'BlockBlob');
+      assert.equal(options.headers['Content-Length'], String(payload.length));
+      assert.equal(options.headers.Authorization, undefined);
+      if (!throttledUpload) {
+        throttledUpload = true;
+        assert.deepEqual(Buffer.from(await new Response(options.body).arrayBuffer()), payload);
+        return new Response(null, {status: 429, headers: {'retry-after': '0'}});
+      }
+      uploads.push(Buffer.from(await new Response(options.body).arrayBuffer()));
+      return new Response(null, {status: 201});
+    }
+    const request = JSON.parse(options.body);
+    assert.equal(request.version, version);
+    assert.equal(options.headers.Authorization, 'Bearer test-runtime');
+    switch (rpcMethod(url)) {
+      case 'GetCacheEntryDownloadURL':
+        return request.key === key(existing) ? json({ok: true, matched_key: key(existing)}) : json({ok: false});
+      case 'CreateCacheEntry':
+        reservations++;
+        return json({ok: true, signed_upload_url: 'https://blob.test/upload'});
+      case 'FinalizeCacheEntryUpload':
+        if (++finalizeAttempts === 1) return new Response(null, {status: 429, headers: {'retry-after': '0'}});
+        finalized.push(request);
+        return json({ok: true});
+      default: throw Error('unexpected RPC');
+    }
+  });
+  process.env.INPUT_OPERATION = 'publish';
+  let tick = 0;
+  t.mock.method(performance, 'now', () => (tick += 31000));
+  const logged = t.mock.method(console, 'log', () => {});
+  const output = await directory(t);
+  const path = join(output, 'test.tar.gz');
+  await writeFile(path, payload);
+  const row = {id, sha256: hash(payload), source, bytes: payload.length, path};
+  const receipt = join(output, 'confirmed.json');
+  await put([{...row, id: hash('bad'), path: join(output, 'absent')}, {...row, id: existing}, row], receipt);
+  assert.equal(throttledUpload, true);
+  assert.equal(reservations, 1);
+  assert.equal(finalizeAttempts, 2);
+  assert.deepEqual(JSON.parse(await readFile(receipt)), [existing, id].sort());
+  assert.deepEqual(uploads, [payload]);
+  const lines = logged.mock.calls.map(call => call.arguments[0]);
+  const updates = lines.filter(line => line.startsWith('Report Actions Cache upload progress '));
+  assert.equal(updates.length, 3);
+  const totals = JSON.parse(updates.at(-1).slice(updates.at(-1).indexOf('{')));
+  assert.deepEqual(totals, {requested: 3, saved: 1, existing: 1, unavailable: 1});
+  assert.deepEqual(finalized, [{key: key(id), version, size_bytes: String(payload.length)}]);
+  process.env.GITHUB_REF = 'refs/pull/1/merge';
+  await assert.rejects(put([row]), /protected report publisher/);
+  assert.equal(uploads.length, 1);
+});
+
+test('read the compiler SDK envelope without a compiler write or filesystem extraction', async t => {
+  const root = await directory(t);
+  const member = 'build/lean-cache/shards/compiler-checkpoints/unit';
+  const id = hash('unit-id'), sha = hash(payload), size = String(payload.length);
+  const key = ['lean-compiler-unit-v1', id, sha, size].join('-');
+  const destination = join(root, 'verified');
+  await mkdir(join(root, 'build/lean-cache/shards/compiler-checkpoints'), {recursive: true});
+  await writeFile(join(root, member), payload);
+  let archive = zstdCompressSync(Buffer.concat([
+    execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}), Buffer.alloc(1024 * 1024)
+  ]));
+  let downloads = 0;
+  environment(t, async (url, options) => {
+    if (url.host === 'blob.test') {
+      if (++downloads === 1) {
+        const broken = new ReadableStream({start(controller) {
+          controller.enqueue(archive.subarray(0, 8));
+          controller.error(Object.assign(new Error('Premature close'), {code: 'ERR_STREAM_PREMATURE_CLOSE'}));
+        }});
+        return new Response(broken);
+      }
+      return new Response(archive);
+    }
+    const request = JSON.parse(options.body);
+    assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
+    assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key});
+    return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
+  });
+  assert.equal(await compilerUnit(id, sha, size, destination), true);
+  assert.equal(downloads, 2);
+  assert.deepEqual(await readFile(destination), payload);
+  await writeFile(join(root, member), Buffer.from('broken'));
+  archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
+  await assert.rejects(compilerUnit(id, sha, size, destination), /digest or size/);
+  assert.equal(downloads, 3);
+  assert.deepEqual(await readFile(destination), payload);
+  process.env.GITHUB_REF = 'refs/pull/1/merge';
+  await assert.rejects(compilerUnit(id, sha, size, destination), /protected report publisher/);
+});
+
+test('report action rechecks the owner of bounded work and keeps the historical compiler check', async t => {
+  environment(t, () => { throw Error('unexpected network access'); });
+  const dir = await directory(t);
+  const python = join(dir, 'python3');
+  const calls = join(dir, 'calls');
+  await writeFile(python, '#!/bin/sh\n' +
+    'test "$ACTIONS_RUNTIME_TOKEN" = test-runtime && test -n "$LEAN_REPORT_CACHE_BRIDGE" || exit 1\n' +
+    'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
+  await chmod(python, 0o755);
+  const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
+  const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
+    PARENT_ATTEMPT: '2', LANE: '0', LOG: calls};
+  for (const [op, owner, expected] of [
+    ['coordinate', '', 'report_coordinator.py coordinate'],
+    ['publish', '41', 'report_coordinator.py verify\nreport_progress.py work'],
+    ['publish', '', 'report_schedule.py --verify-compiler-parent\nreport_progress.py work']
+  ]) {
+    await writeFile(calls, '');
+    execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner}});
+    assert.equal((await readFile(calls, 'utf8')).trim(), expected);
+  }
+});

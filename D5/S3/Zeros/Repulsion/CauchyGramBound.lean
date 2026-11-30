@@ -13,10 +13,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-
-compile_only_with_mathlib
 
 noncomputable section
 

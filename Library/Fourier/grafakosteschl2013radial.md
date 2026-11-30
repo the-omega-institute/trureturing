@@ -41,6 +41,8 @@ the article itself has six pages. Only these classical supplier results
 are used below. The following source correspondence is `repo-derived`
 paper mathematics, without Lean certification or a priority claim.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## The actual weighted source in nine dimensions
 
 Keep the [actual source domain](../Weil/suzuki2026screw.md), with
@@ -330,5 +332,4 @@ The joint improvement uses JC regularity and LR reciprocity of one
 selected source. Reapplying VHN to its weighted replacement would
 require a new null equation and is unnecessary here. The complete
 Weil energy sign, exclusion of the matched negative branch, uniform
-vanishing allowance, RH and strict Robin for every integer above
-5040 remain unresolved.
+vanishing allowance remain unresolved.

@@ -13,7 +13,6 @@ public import Mathlib.NumberTheory.ModularForms.RamanujanFormula
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import OmegaBuild.Commands
 
 /-!
 # The analytic numerator for the central-charge-48 Tuite–Van MLDE
@@ -25,8 +24,6 @@ The iterated Serre derivatives start at weight 24, and every term of the
 resulting differential expression has weight 32. Division by the nonvanishing
 discriminant square gives the weight-zero solution on the upper half-plane.
 -/
-
-compile_only_with_mathlib
 
 public section
 

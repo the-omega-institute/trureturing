@@ -11,13 +11,10 @@ module
 public import Mathlib.AlgebraicTopology.SimplicialComplex.Basic
 public import Mathlib.Data.Finset.Card
 import Mathlib.Tactic
-import OmegaBuild.Commands
 
 /-! Local obstruction detection for selectable cofaces in Question 6.3 of
 Mosquera-Lois and Tanaka. An incomparable requirement forces enlargement by
 its union with the currently forced face. -/
-
-compile_only_with_mathlib
 
 public section
 
