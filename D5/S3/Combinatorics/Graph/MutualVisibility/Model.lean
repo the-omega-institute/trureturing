@@ -4,7 +4,7 @@
    mirror-E: none(waiver:no-computational-evidence)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Metric, mathlib/module/Mathlib.Combinatorics.SimpleGraph.Finite]
    utility: none
-   digest: Mutual visibility uses existential shortest paths in the original host and permits addition, removal and host-edge slides. -/
+   digest: Mutual visibility in the host and reconfiguration by vertex edits or slides. -/
 
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.MutualVisibility
 
 open SimpleGraph
-open scoped Classical symmDiff
+open scoped symmDiff
 
 variable {V : Type*} [DecidableEq V]
 
@@ -62,15 +62,18 @@ noncomputable instance configurationFintype [Fintype V] (H : SimpleGraph V) :
 noncomputable instance reconfigurationDecidableAdj (H : SimpleGraph V) :
     DecidableRel (reconfiguration H).Adj := Classical.decRel _
 
+omit [DecidableEq V] in
 theorem visible_mono {H : SimpleGraph V} {S T : Finset V}
     (h : S ⊆ T) (hT : Visible H T) : Visible H S := by
   intro u hu v hv huv
   obtain ⟨p, hp, ha⟩ := hT u (h hu) v (h hv) huv
   exact ⟨p, hp, fun z hz hzs => ha z hz (h hzs)⟩
 
+omit [DecidableEq V] in
 theorem visible_empty (H : SimpleGraph V) : Visible H ∅ := by
   simp [Visible]
 
+omit [DecidableEq V] in
 theorem visible_singleton (H : SimpleGraph V) (x : V) : Visible H {x} := by
   intro u hu v hv huv
   simp only [Finset.mem_singleton] at hu hv
