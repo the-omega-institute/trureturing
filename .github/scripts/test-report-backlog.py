@@ -150,6 +150,44 @@ class SelectorTests(unittest.TestCase):
         self.enterContext(patch.object(backlog.pin, "api", self.remote.api))
         self.enterContext(patch.object(backlog.pin, "gh_read", self.remote.gh))
 
+    def test_report_receipt_without_branch_advances_truth_and_skips_only_finished_work(self):
+        remote = self.remote
+        remote.ref["report"] = None
+        version = remote.report(A, "index.json")
+        staged = remote.report(C, "index.json")
+        remote.compiler(C, historical=True)
+        row = remote.releases[version]["assets"][0]
+        self.assertIsNone(backlog.pin.published_source("report"))
+        remote.asset(version, "published.json", dict(index_digest=row["digest"], version=version))
+        self.assertEqual(backlog.pin.published_source("report"), A)
+        self.assertEqual(backlog.publication_status("report", A), "published")
+        self.assertEqual(backlog.select_backlog()["source"], C)
+        remote.asset(staged, "published.json", dict(index_digest=row["digest"], version=staged))
+        with self.assertRaisesRegex(ValueError, "promotion differs"):
+            backlog.pin.published_source("report")
+
+    def test_truth_selects_verified_report_index_and_backlog_keeps_a_newer_candidate(self):
+        remote = self.remote
+        remote.ref["report"] = None
+        old = remote.report(A, "index.json")
+        new = remote.report(C, "index.json")
+        remote.releases[old]["assets"][0]["label"] = "verified-report-index"
+        remote.releases[new]["assets"][0]["name"] = "candidate-index.json"
+        remote.compiler(C, historical=True)
+        remote.releases[old]["assets"].append(dict(name="published.json", id=159, state="starter", size=0))
+        self.assertEqual(backlog.pin.published_source("report"), A)
+        self.assertEqual(backlog.publication_status("report", C), "staged")
+        self.assertEqual(backlog.select_backlog()["source"], C)
+
+    def test_report_marker_rejects_a_conflicting_receipt(self):
+        remote = self.remote
+        remote.ref["report"] = A
+        version = remote.report(A, "index.json")
+        self.assertEqual(backlog.pin.published_source("report"), A)
+        remote.asset(version, "published.json", dict(index_digest="sha256:" + "0" * 64, version=version))
+        with self.assertRaisesRegex(ValueError, "promotion differs"):
+            backlog.publication_status("report", A)
+
     def test_compiler_finishes_oldest_existing_release_before_the_tip(self):
         remote = self.remote
         remote.report(BASE)

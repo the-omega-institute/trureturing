@@ -411,6 +411,12 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(self.restore("Demo.Unrelated")["missed"], 1)
         self.assertEqual(self.requests, [])
 
+    def test_older_unfinished_release_is_read_after_newer_report_finishes(self):
+        self.tags.append(self.active)
+        self.stage_group("matching", ["Demo.Root"])
+        with patch.object(reader.Remote, "current", return_value=self.dev):
+            self.assertEqual(self.restore("Demo.Root")["restored_module_names"], ["Demo.Root"])
+
     def test_active_source_after_seven_old_tags_and_marker_is_found(self):
         old = [f"lean-modules-{n:040x}-report" for n in range(1, 8)]
         self.tags = [*old, self.base_version, self.version]

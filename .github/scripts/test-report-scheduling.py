@@ -31,7 +31,6 @@ class ReportScheduleTest(unittest.TestCase):
         self.backlog = Mock()
         self.enterContext(patch.object(schedule, "backlog", self.backlog))
         self.enterContext(patch.object(schedule, "require_first_parent"))
-        self.enterContext(patch.object(schedule.pin, "marker_source", return_value=None))
         self.outputs = self.enterContext(patch.object(schedule, "outputs"))
 
     def run_row(self, attempt, **changes):
@@ -42,7 +41,8 @@ class ReportScheduleTest(unittest.TestCase):
 
     def test_verified_old_source_precedes_a_new_active_lookup_on_the_same_wake(self):
         self.backlog.select_backlog.return_value = dict(source=self.old, pending_source="", parent_run="")
-        self.backlog.publication_status.return_value = "published"
+        self.backlog.publication_status.side_effect = lambda kind, source: (
+            "staged" if kind == "report" and source == self.live else "published")
         schedule.pin_report_phase("backlog")
         self.outputs.assert_called_with(source=self.old, upload="true")
         self.backlog.active_compiler_runs.assert_not_called()
