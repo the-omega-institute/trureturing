@@ -65,13 +65,15 @@ pwd -P && git rev-parse --show-toplevel
 
 When creating a worktree, use the `path` from the `make worktree` JSON output. Build the .NET harness with `make install-tools` followed by `make -C tools dotnet` when invoking it directly.
 
+If Scribe cannot find the SDK host, point `SCRIBE_DOTNET` to the absolute path of the selected `dotnet` executable or set `DOTNET_ROOT` to its SDK installation.
+
 Before any deposit, require `git status --short` to print nothing except the intended formalization changes. Prefer a fully clean tree before beginning the task. Deposit updates the working tree; inspect their resulting delta and commit it through the normal repository workflow.
 
 Confirm the isolated lane and pinned tools before editing.
 
 ### Maintaining an existing formalization
 
-For a Lean compiler or linter warning, identify the emitting module and build it with `make lean LEAN_TARGETS="<emitting.module>"`. Check the module's Lake trace when the build output omits diagnostics. Lake can replay warnings from imports, so check the file named by each diagnostic. Repeat the scoped build after editing and compare the trace for the same module. For a frozen declaration, check the scoped report against the committed freeze evidence before making any writer update. Preserve the declaration type and its axiom closure.
+For a Lean compiler or linter warning, identify the emitting module and build it with `make lean LEAN_TARGETS="<emitting.module>"`. Check the module's Lake trace when the build output omits diagnostics. Lake can replay warnings from imports, so check the file named by each diagnostic. Repeat the scoped build after editing and compare the trace for the same module. For a frozen declaration, check the scoped report against the committed freeze evidence before making any writer update. If the reporter needs fresh Lake configurations, run `make lean-report-prepare` with the same targets and retry `make lean-report-scoped`. Preserve the declaration type and its axiom closure.
 
 For an SL-031 escape-audit finding, use the affected delta and its retained Reg targets to verify the bindings. `DTR-Declared` records success. Missing or invalid evidence in that scope follows the escape-audit delivery rules above.
 
