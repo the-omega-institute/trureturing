@@ -14,6 +14,12 @@ triage: anchor
 
 # Shah's question on slides between competing chains
 
+## Verified locator
+
+See the [version 1 abstract](https://arxiv.org/abs/2611.37903v1)
+([DOI 10.48550/arXiv.2611.37903](https://doi.org/10.48550/arXiv.2611.37903)).
+Section 5, Conclusion, poses the question under [Open problems and perspectives](https://arxiv.org/html/2611.37903v1#S5.SSx1).
+
 [Open Problem 3](https://arxiv.org/html/2611.37903v1#Thmproblem3) asks:
 
 > Are slides general: for an arbitrary bad pair, are there always two competing chains which differ by moving one step from the beginning to the end, as in Example 4.2?

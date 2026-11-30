@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S0.Certificates.Combinatorics;
 internal sealed class ShahBruhatSlideRefutationDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S0/Certificates/Combinatorics/ShahBruhatSlideRefutation.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/Combinatorics/shah2026scnp");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/PermutationPatterns/shah2026scnp");
 
     private static readonly Formula N = F.Id("n"), U = F.Id("u"), W = F.Id("w"),
         C = F.Id("c"), Other = F.Id("d"), Tail = F.Id("t"),
