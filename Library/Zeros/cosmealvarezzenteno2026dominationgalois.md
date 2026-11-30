@@ -16,6 +16,7 @@ triage: anchor
 
 ## Verified locator
 
+- [DOI 10.48550/arXiv.2611.37797](https://doi.org/10.48550/arXiv.2611.37797)
 - [arXiv v1 record and version history](https://arxiv.org/abs/2611.37797v1)
 - [Section 4, definition of a dominating set and the domination polynomial](https://arxiv.org/html/2611.37797v1#S4.p1.1)
 - [Section 6, Proposition 6.3 on irreducible factors and connected realization](https://arxiv.org/html/2611.37797v1#S6.Thmtheorem3)
