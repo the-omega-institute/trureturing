@@ -114,9 +114,11 @@ $$\forall A \in \operatorname{Matrix}\left(V, V, \mathbb{R}\right),\; \operatorn
 
 *Acknowledgement.* Louis Deaett, Veronika Furst, John Hutchens, and Lon Mitchell (2026). *A matroid characterization of the combinatorially symmetric maximum nullity of a graph*. DOI: [10.48550/arXiv.2611.01102](https://doi.org/10.48550/arXiv.2611.01102). URL: <https://arxiv.org/abs/2611.01102v1>.
 
+*Acknowledgement.* Francesco Barioli, Shaun M. Fallat, H. Tracy Hall, Daniel Hershkowitz, Leslie Hogben, Hein van der Holst, and Bryan Shader (2009). *On the Minimum Rank of Not Necessarily Symmetric Matrices: A Preliminary Study*. DOI: [10.13001/1081-3810.1300](https://doi.org/10.13001/1081-3810.1300). URL: <https://journals.uwyo.edu/index.php/ela/article/view/601>.
+
 *Commentary.*
 
-If the original line-to-point block had rank at most three, its three unit rows would determine all columns. In the pivot coordinates, each two-coordinate column and the corresponding pair of coordinates of column seven lie in the same one-dimensional kernel on the matching pair row. Row seven annihilates each two-coordinate column. It would therefore vanish on each of the three pairs of coordinates of column seven separately. The three pair sums force all three terms to be zero over the reals, contrary to the prescribed nonzeros. Appending the three unit point rows and three additional line columns adds an invertible diagonal block below a zero block. This increases the rank lower bound by three.
+Barioli et al., Example 4.3, give real minimum rank four for the Fano complement pattern. Their Proposition 4.2 gives the rank gain from a column with a single nonzero. In the Lean proof, if the original line-to-point block had rank at most three, its three unit rows would determine all columns. In the pivot coordinates, each two-coordinate column and the corresponding pair of coordinates of column seven lie in the same one-dimensional kernel on the matching pair row. Row seven annihilates each two-coordinate column. It would therefore vanish on each of the three pairs of coordinates of column seven separately. The three pair sums force all three terms to be zero over the reals, contrary to the prescribed nonzeros. Appending the three unit point rows and three additional line columns adds an invertible diagonal block below a zero block. Its three pivots increase the rank lower bound by three.
 
 **Theorem 1.9 (A strict gap on seventeen vertices).**
 
@@ -130,7 +132,7 @@ $$\exists G \in \operatorname{SimpleGraph}\left(V\right),\; \exists C \in \opera
 
 *Commentary.*
 
-The rank bound gives real nullity at most ten for every matrix of the graph pattern. Every hitting set of the displayed compatible collection has size at least eleven. The pattern prescribes nonzero entries for every ordered adjacent pair and zero entries for every ordered off-diagonal nonedge. Diagonal entries are arbitrary.
+This work constructs the explicit bipartite witness and verifies the strict gap in Lean. The rank bound gives real nullity at most ten for every matrix of the graph pattern. Every hitting set of the displayed compatible collection has size at least eleven. The pattern prescribes nonzero entries for every ordered adjacent pair and zero entries for every ordered off-diagonal nonedge. Diagonal entries are arbitrary.
 
 ## References
 

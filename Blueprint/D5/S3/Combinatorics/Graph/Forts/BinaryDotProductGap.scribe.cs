@@ -7,8 +7,10 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Forts;
 internal sealed class BinaryDotProductGapDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/Forts/BinaryDotProductGap.";
-    private static readonly LibraryNoteRef Source =
+    private static readonly LibraryNoteRef QuestionSource =
         LibraryNoteRef.Create("D5/L/FiniteGeometry/deaett2026matroid");
+    private static readonly LibraryNoteRef RankSource =
+        LibraryNoteRef.Create("D5/L/FiniteGeometry/barioli2009minimumrank");
 
     private static readonly Formula V = F.Id("V");
     private static readonly Formula B = F.Id("B");
@@ -67,25 +69,30 @@ internal sealed class BinaryDotProductGapDocument : IScribeDocumentDefinition
             Node("real-rank-bound", "graph_pattern_rank_lower_bound", "Every real pattern matrix has rank at least seven",
                 All("A", RealMatrix, Logic(Pattern(G), FormulaLogicOperator.Implies,
                     new Formula.Relation(Num(7), FormulaRelationOperator.LessThanOrEqual, Call("rank", A)))),
-                "If the original line-to-point block had rank at most three, its three unit rows "
-                + "would determine all columns. In the pivot coordinates, each two-coordinate "
+                "Barioli et al., Example 4.3, give real minimum rank four for the Fano complement "
+                + "pattern. Their Proposition 4.2 gives the rank gain from a column with a single "
+                + "nonzero. In the Lean proof, if the original line-to-point block had rank at most "
+                + "three, its three unit rows would determine all columns. In the pivot coordinates, "
+                + "each two-coordinate "
                 + "column and the corresponding pair of coordinates of column seven lie in the "
                 + "same one-dimensional kernel on the matching pair row. Row seven annihilates each "
                 + "two-coordinate column. It would therefore vanish on each of the three pairs of "
                 + "coordinates of column seven separately. The three pair sums force all three "
                 + "terms to be zero over the reals, contrary to the prescribed nonzeros. Appending "
                 + "the three unit point rows and three additional line columns adds an invertible "
-                + "diagonal block below a zero block. This increases the rank lower bound by three."),
+                + "diagonal block below a zero block. Its three pivots increase the rank lower bound by three.",
+                provenance: AssessedProvenance.FromRepo(QuestionSource, RankSource)),
             Node("strict-gap", "strict_gap", "A strict gap on seventeen vertices", StrictGap(),
-                "The rank bound gives real nullity at most ten for every matrix of the graph pattern. "
+                "This work constructs the explicit bipartite witness and verifies the strict gap in Lean. "
+                + "The rank bound gives real nullity at most ten for every matrix of the graph pattern. "
                 + "Every hitting set of the displayed compatible collection has size at least eleven. "
                 + "The pattern prescribes nonzero entries for every ordered adjacent pair and zero "
                 + "entries for every ordered off-diagonal nonedge. Diagonal entries are arbitrary."))));
 
     private static DocumentBlock Node(string id, string declaration, string title, Formula statement,
-        string explanation, DescribeRole role = DescribeRole.Theorem) =>
+        string explanation, DescribeRole role = DescribeRole.Theorem, AssessedProvenance? provenance = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + declaration), H(title),
-            StatementSource.FromAuthor(Disp(statement)), AssessedProvenance.FromRepo(Source),
+            StatementSource.FromAuthor(Disp(statement)), provenance ?? AssessedProvenance.FromRepo(QuestionSource),
             Blocks(Paragraph(DefinitionDsl.Text(explanation))), role);
 
     private static Formula All(string name, Formula type, Formula body) =>
