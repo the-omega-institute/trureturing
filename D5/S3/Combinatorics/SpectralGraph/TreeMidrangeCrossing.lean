@@ -47,8 +47,8 @@ def alphaMatrix (α : ℝ) : Matrix V V ℝ :=
   (1 - α) • G.adjMatrix ℝ + α • G.degMatrix ℝ
 
 private theorem alphaMatrix_hermitian (α : ℝ) : (alphaMatrix G α).IsHermitian :=
-  (G.isSymm_adjMatrix ℝ |>.isHermitian |>.smul (by simp [IsSelfAdjoint])).add
-    ((isHermitian_diagonal _).smul (by simp [IsSelfAdjoint]))
+  (G.isHermitian_adjMatrix ℝ |>.smul (by simp [IsSelfAdjoint])).add
+    ((G.isHermitian_degMatrix ℝ).smul (by simp [IsSelfAdjoint]))
 
 /-- The paper's set of successful parameters, using decreasing index n − k
 for the one-based increasing rank k. -/
@@ -134,21 +134,20 @@ private theorem eigenvalues_affine {ι : Type} [Fintype ι] [DecidableEq ι]
       Unitary.coe_star_mul_self, Matrix.one_mul]
   have hr : M.charpoly.roots =
       Multiset.map (fun j => a * hA.eigenvalues₀ j + b) Finset.univ.val := by
-    rw [hc, charpoly_diagonal, Polynomial.roots_prod]
-    · simp only [D, Polynomial.roots_X_sub_C, Finset.sum_multiset_singleton]
-      rw [← Multiset.map_map]
-      simp only [Matrix.IsHermitian.eigenvalues, ← Function.comp_def,
-        ← Multiset.map_map, Finset.univ_val_map]
-      simp
+    rw [hc, charpoly_diagonal, ← (eigEquiv (n := ι)).prod_comp]
+    simp only [D, eigenvalues_eigEquiv]
+    rw [Polynomial.roots_prod]
+    · simp
     · exact Finset.prod_ne_zero_iff.mpr (fun _ _ => Polynomial.X_sub_C_ne_zero _)
   have hm : M.IsHermitian := affine_hermitian hA a b
   have ha' : Antitone (fun j => a * hA.eigenvalues₀ j + b) :=
     fun _ _ hj => add_le_add_right (mul_le_mul_of_nonneg_left (hA.eigenvalues₀_antitone hj) ha) _
   have hlist := hm.sort_roots_charpoly_eq_eigenvalues₀
   rw [hr] at hlist
-  simp only [RCLike.re_to_real, Multiset.map_id', Fin.univ_val_map, Multiset.sort_eq] at hlist
-  have hs := Multiset.sort_eq (r := (· ≥ ·)) ha'.sortedGE_ofFn
-  rw [hs] at hlist
+  simp_rw [Fin.univ_val_map, Multiset.map_coe, List.map_ofFn,
+    Function.comp_def, RCLike.re_to_real, Multiset.coe_sort] at hlist
+  rw [List.mergeSort_of_pairwise (by
+    simpa only [decide_eq_true_eq, ← List.sortedGE_iff_pairwise] using ha'.sortedGE_ofFn)] at hlist
   exact congrFun (List.ofFn_inj.mp hlist.symm) i
 
 private abbrev Middle := {v : V // G.degree v = 2}
@@ -180,7 +179,7 @@ private theorem comparison_hermitian (s sign : ℝ) : (comparison G s sign).IsHe
   intro u v
   simp only [comparison, add_apply, smul_apply, smul_eq_mul, middleAdj, Matrix.of_apply,
     star_trivial]
-  rw [and_comm (G.degree v = 2), G.isSymm_adjMatrix ℝ v u]
+  rw [and_comm (G.degree v = 2), (G.isSymm_adjMatrix ℝ).apply u v]
   congr 1
   exact (isHermitian_diagonal _).apply _ _
 
@@ -371,16 +370,14 @@ private theorem comparison_count (hT : G.IsTree) (hn : 5 ≤ Fintype.card V)
       simp only [h, ne_eq, not_false_eq_true, iff_true]
       linarith
   simp_rw [hdiag]
-  rw [← Fintype.card_subtype, Fintype.card_subtype_compl]
-  congr 1
-  congr 1
-  apply Fintype.card_congr
-  refine
-    { toFun := fun v => ⟨v.val.val, v.property⟩
-      invFun := fun v => ⟨⟨v.val, by rw [v.property]; decide⟩, v.property⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl } |>
-    fun e => e.trans (Fintype.equivOfCardEq (by rw [Fintype.card_subtype]; rfl)).symm
+  have hLeaves : Fintype.card {v : Outside G // G.degree v = 1} = leaves G := by
+    rw [leaves, ← Fintype.card_subtype]
+    exact Fintype.card_congr
+      { toFun := fun v => ⟨v.val.val, v.property⟩
+        invFun := fun v => ⟨⟨v.val, by rw [v.property]; decide⟩, v.property⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+  rw [← Fintype.card_subtype, Fintype.card_subtype_compl, hLeaves]
 
 private theorem scalar_sign_comparisons (hT : G.IsTree) (hn : 5 ≤ Fintype.card V)
     (hp : leaves G < midrank (Fintype.card V))
@@ -494,7 +491,7 @@ private theorem centered_eigenvalue_continuous (i : Fin (Fintype.card V)) :
     change _ ≤ (affine_hermitian (centered_hermitian G t) 1 (C * |s-t|)).eigenvalues₀ i at hlo
     rwa [eigenvalues_affine _ _ _ (by norm_num), one_mul] at hlo
   apply LipschitzWith.continuous (K := ⟨C, hC⟩)
-  rw [LipschitzWith.iff_dist_le_mul]
+  rw [lipschitzWith_iff_dist_le_mul]
   intro s t
   rw [Real.dist_eq, Real.dist_eq]
   change |_ - _| ≤ C * |s-t|
@@ -512,8 +509,7 @@ private theorem alpha_centered (α : ℝ) (hα : 0 < α) (i : Fin (Fintype.card 
     by_cases huv : u = v
     · subst v
       simp [centered, alphaMatrix, SimpleGraph.degMatrix, mul_div_cancel₀, hα.ne']
-      field_simp
-      ring
+      field_simp <;> ring
     · simp [centered, alphaMatrix, SimpleGraph.degMatrix, Matrix.diagonal_apply,
         Matrix.one_apply, huv]
       field_simp
@@ -591,8 +587,8 @@ theorem quantitative (hT : G.IsTree) (hn : 5 ≤ Fintype.card V)
     let U : Set ℝ := {s | 2/n + s*θ + 6*s^2 < 0}
     have hopen : IsOpen U := isOpen_lt (by fun_prop) continuous_const
     have hmem : s₀ ∈ U ∩ Set.Ioi 0 := ⟨h, h0pos⟩
-    obtain ⟨t, htlt, htu, htpos⟩ :=
-      (hopen.inter isOpen_Ioi).exists_lt_mem hmem
+    have hnhds := (hopen.inter isOpen_Ioi).mem_nhds hmem
+    obtain ⟨t, htlt, htu, htpos⟩ := Filter.Eventually.exists_lt hnhds
     have ht013 : t ≤ 1/3 := htlt.le.trans h13
     have htS : t ∈ S := ⟨⟨htpos.le, ht013.trans (by norm_num)⟩,
       (scalar_sign_comparisons G hT hn hp t htpos.le ht013).1 htu.le⟩
@@ -601,8 +597,7 @@ theorem quantitative (hT : G.IsTree) (hn : 5 ≤ Fintype.card V)
     have he : |κ * (s₀ - 2/(n*κ))| ≤ 6*s₀^2 := by
       have heq : κ * (s₀ - 2/(n*κ)) = -(2/n + s₀*θ) := by
         dsimp [κ]
-        field_simp
-        ring
+        field_simp <;> ring
       rw [heq, abs_neg, abs_le]
       constructor <;> linarith
     rw [abs_mul, abs_of_pos hκ] at he
@@ -613,15 +608,13 @@ theorem quantitative (hT : G.IsTree) (hn : 5 ≤ Fintype.card V)
       (show 0 ≤ 6*(κ^2*n^2) by positivity)
     have hid : s₊^2 * (6*(κ^2*n^2)) = 54 := by
       dsimp [s₊]
-      field_simp
-      ring
+      field_simp <;> ring
     nlinarith only [ht, hts, hid]
   let α₀ := 1/(1+s₀)
   have ha₀ : 0 < α₀ := by dsimp [α₀]; positivity
   have hparam : (1-α₀)/α₀ = s₀ := by
     dsimp [α₀]
-    field_simp
-    ring
+    field_simp <;> ring
   have ha₀I : α₀ ∈ Set.Icc (1/2 : ℝ) 1 := by
     constructor
     · apply (le_div_iff₀ (by linarith : 0 < 1+s₀)).2
@@ -645,8 +638,7 @@ theorem quantitative (hT : G.IsTree) (hn : 5 ≤ Fintype.card V)
         have : 0 < n*κ := mul_pos hn' hκ
         change 0 < n * -θ at this
         linarith
-      field_simp
-      ring
+      field_simp <;> ring
     rw [hcal, abs_div, abs_of_pos (by positivity : 0 < (1+s₀)*(1+t))]
     exact (div_le_self (abs_nonneg _) (by nlinarith : 1 ≤ (1+s₀)*(1+t))).trans herror
 
