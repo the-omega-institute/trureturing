@@ -174,6 +174,7 @@ class SelectorTests(unittest.TestCase):
         remote.releases[old]["assets"][0]["label"] = "verified-report-index"
         remote.releases[new]["assets"][0]["name"] = "candidate-index.json"
         remote.compiler(C, historical=True)
+        remote.releases[old]["assets"].append(dict(name="published.json", id=159, state="starter", size=0))
         self.assertEqual(backlog.pin.published_source("report"), A)
         self.assertEqual(backlog.publication_status("report", C), "staged")
         self.assertEqual(backlog.select_backlog()["source"], C)

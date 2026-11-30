@@ -217,8 +217,8 @@ def index_status(kind, source, assets, marker):
         return "missing"
     verified_label = VERIFIED_REPORT_INDEX if kind == "report" else VERIFIED_COMPILER_INDEX
     verified = index.get("label") == verified_label
-    if (not verified and source != marker) or (kind == "report" and "published.json" in assets):
-        promotion = uploaded(assets, "published.json")
+    promotion = uploaded(assets, "published.json") if kind == "report" or not verified and source != marker else None
+    if (not verified and source != marker) or (kind == "report" and promotion is not None):
         if promotion is None:
             return "staged"
         # Historical receipts bind the exact index digest and version.
