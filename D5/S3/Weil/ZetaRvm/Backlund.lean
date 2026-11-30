@@ -13,23 +13,6 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/RvM/Backlund.lean — Backlund's bound for the horizontal variation of arg ζ, and the trivial
-vertical side σ = 2. Consumed by Zeta23/RvM/Statement.lean, which proves
-  N(T₁,T₂) = ∫_{T₁}^{T₂} μ + (1/π)·Im ∫_L ζ'/ζ ds,  L = ½+iT₁ → 2+iT₁ → 2+iT₂ → ½+iT₂
-for non-ordinate heights and assembles RvM.main from GammaFacts.int_mu + the two bounds below.
-
-* `backlund_horizontal` [Tit86 §9.4, Backlund 1918]: for T large and not the ordinate of a zero,
-    |Im ∫_{1/2}^{2} ζ'/ζ(σ+iT) dσ| ≤ C log T.
-  Route: g(z) := (ζ(z+iT) + conj ζ(z̄+iT))/2 is analytic near the disc |z−2| ≤ 1.9 and equals
-  Re ζ(σ+iT) for real σ; g(2) = Re ζ(2+iT) ≥ 2 − π²/6 > 0; ZerosBound (PNT+ port, unit disc,
-  r = 0.8, R = 0.9 after scaling by 1.9) + Zeta23.RvM.zeta_growth (δ = 0.2) give
-  #{σ ∈ [½,2] : Re ζ(σ+iT) = 0} ≤ C log T; on each of the ≤ m+1 subintervals where Re ζ(σ+iT)
-  has constant sign, Complex.log ∘ (±ζ(·+iT)) is a primitive of ζ'/ζ with |Im| ≤ π.
-* `vertical_two`: |Im (I·∫_{T₁}^{T₂} ζ'/ζ(2+it) dt)| ≤ π — log ζ is a primitive on σ ≥ 2
-  (‖ζ − 1‖ ≤ π²/6 − 1 < 1 there, Zeta23.RvM.norm_riemannZeta_sub_one_le), and
-  |arg ζ(2+it)| ≤ π/2 since Re ζ(2+it) > 0.
--/
 import D5.S3.Weil.ZetaRvm.ZetaGrowth
 import D5.S3.Weil.ZetaRvm.BacklundDefs
 import D5.S3.Weil.ZetaRvm.ReZeroCount
@@ -37,10 +20,20 @@ import D5.S3.Weil.ZetaCore.Statement
 import D5.S3.Weil.ZetaPntBase.StrongPNTPrefix
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
+/-!
+# Horizontal and vertical bounds for the zeta contour
+
+At sufficiently large heights that avoid ordinates of nontrivial zeros,
+the horizontal integral of the logarithmic derivative has imaginary part
+bounded in absolute value by a constant times `log T`. The corresponding
+vertical integral on the line with real part two is bounded by `π`.
+-/
+
 open Complex Set MeasureTheory Real intervalIntegral
 
 /- INSTANCE HYGIENE: `Zeta23.FromPNTPlus.StrongPNTPrefix` transitively imports
-`Mathlib.Algebra.Lie.OfAssociative`, whose instance `LieAlgebra.ofAssociativeAlgebra` offers a second
+`Mathlib.Algebra.Lie.OfAssociative`, whose instance `LieAlgebra.ofAssociativeAlgebra` offers
+a second
 (non-reducibly-defeq) route to `Module ℝ ℂ`; combined with this file's other imports that makes
 `ContinuousSMul ℝ ℂ` — hence every `HasDerivAt (f : ℝ → ℂ)` — fail to synthesize (diagnosed
 with `trace.Meta.synthInstance`).  Lie algebras are never used here. -/
@@ -59,8 +52,8 @@ open subinterval `(u,v)`, it has constant sign `ε` there (IVT), `log(ε ζ(σ+i
 `ζ'/ζ(σ+iT)` on `[u,v]` (at the endpoints `ε ζ` is `≥ 0` in real part and `≠ 0`, so still in the
 slit plane), hence `|Im ∫_u^v ζ'/ζ| ≤ 2π`.  Splitting `[1/2,2]` at the finitely many zeros of
 `Re ζ(σ+iT)` (the set `reZeroSet T`, counted by the Jensen bound `reZeroSet_card_le`) gives
-`|Im ∫_{1/2}^{2} ζ'/ζ(σ+iT) dσ| ≤ 2π (#reZeroSet T + 1)` — by induction on the number of zeros inside
-the interval (no sorting needed). -/
+`|Im ∫_{1/2}^{2} ζ'/ζ(σ+iT) dσ| ≤ 2π (#reZeroSet T + 1)` — by induction on the number
+of zeros inside the interval (no sorting needed). -/
 
 section Variation
 
@@ -69,7 +62,8 @@ variable {T : ℝ}
 lemma ofReal_add_mul_I_ne_one (hT : T ≠ 0) (σ : ℝ) : (σ : ℂ) + T * I ≠ 1 := by
   intro h
   have := congrArg Complex.im h
-  simp at this
+  simp only [add_im, ofReal_im, mul_im, ofReal_re, I_im, mul_one, I_re, mul_zero, add_zero,
+    zero_add, one_im] at this
   exact hT this
 
 /-- `σ ↦ ζ(σ+iT)` has derivative `ζ'(σ+iT)` in the real variable `σ`. -/
@@ -94,32 +88,32 @@ lemma continuous_deriv_riemannZeta_horizontal (hT : T ≠ 0) :
 
 /-- `σ ↦ ζ'/ζ(σ+iT)` is continuous on `[1/2,2]` when ζ has no zero on that segment. -/
 lemma continuousOn_logDeriv_horizontal (hT : T ≠ 0)
-    (hnz : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0) :
-    ContinuousOn (fun σ : ℝ => logDeriv riemannZeta (σ + T * I)) (Set.Icc (1/2 : ℝ) 2) := by
+    (hnz : ∀ σ ∈ Set.Icc (1 / 2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0) :
+    ContinuousOn (fun σ : ℝ => logDeriv riemannZeta (σ + T * I)) (Set.Icc (1 / 2 : ℝ) 2) := by
   have h : ContinuousOn (fun σ : ℝ => deriv riemannZeta (σ + T * I) / riemannZeta (σ + T * I))
-      (Set.Icc (1/2 : ℝ) 2) :=
+      (Set.Icc (1 / 2 : ℝ) 2) :=
     (continuous_deriv_riemannZeta_horizontal hT).continuousOn.div
       (continuous_riemannZeta_horizontal hT).continuousOn hnz
   exact h.congr (fun σ _ => by rw [logDeriv_apply])
 
 lemma intervalIntegrable_logDeriv_horizontal (hT : T ≠ 0)
-    (hnz : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0)
-    {u v : ℝ} (hu : u ∈ Set.Icc (1/2 : ℝ) 2) (hv : v ∈ Set.Icc (1/2 : ℝ) 2) :
+    (hnz : ∀ σ ∈ Set.Icc (1 / 2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0)
+    {u v : ℝ} (hu : u ∈ Set.Icc (1 / 2 : ℝ) 2) (hv : v ∈ Set.Icc (1 / 2 : ℝ) 2) :
     IntervalIntegrable (fun σ : ℝ => logDeriv riemannZeta (σ + T * I)) volume u v :=
   ((continuousOn_logDeriv_horizontal hT hnz).mono
     (Set.uIcc_subset_Icc hu hv)).intervalIntegrable
 
 /-- **Base case.** If `Re ζ(σ+iT) ≠ 0` on `(u,v) ⊆ [1/2,2]` then `|Im ∫_u^v ζ'/ζ(σ+iT) dσ| ≤ 2π`. -/
 lemma im_integral_le_two_pi (hT : T ≠ 0)
-    (hnz : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0)
-    {u v : ℝ} (hu : 1/2 ≤ u) (huv : u < v) (hv : v ≤ 2)
+    (hnz : ∀ σ ∈ Set.Icc (1 / 2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0)
+    {u v : ℝ} (hu : 1 / 2 ≤ u) (huv : u < v) (hv : v ≤ 2)
     (hno : ∀ σ ∈ Set.Ioo u v, (riemannZeta (σ + T * I)).re ≠ 0) :
     |(∫ σ in u..v, logDeriv riemannZeta (σ + T * I)).im| ≤ 2 * Real.pi := by
   set w : ℝ → ℂ := fun σ => riemannZeta (σ + T * I) with hwdef
   have hwc : Continuous w := continuous_riemannZeta_horizontal hT
-  have huI : u ∈ Set.Icc (1/2 : ℝ) 2 := ⟨hu, by linarith⟩
-  have hvI : v ∈ Set.Icc (1/2 : ℝ) 2 := ⟨by linarith, hv⟩
-  have hsub : Set.Icc u v ⊆ Set.Icc (1/2 : ℝ) 2 := Set.Icc_subset_Icc hu hv
+  have huI : u ∈ Set.Icc (1 / 2 : ℝ) 2 := ⟨hu, by linarith⟩
+  have hvI : v ∈ Set.Icc (1 / 2 : ℝ) 2 := ⟨by linarith, hv⟩
+  have hsub : Set.Icc u v ⊆ Set.Icc (1 / 2 : ℝ) 2 := Set.Icc_subset_Icc hu hv
   -- the sign ε ∈ {±1} of Re w at the midpoint
   set m : ℝ := (u + v) / 2 with hmdef
   have hm : m ∈ Set.Ioo u v := ⟨by rw [hmdef]; linarith, by rw [hmdef]; linarith⟩
@@ -130,7 +124,7 @@ lemma im_integral_le_two_pi (hT : T ≠ 0)
     by_cases h : 0 < (w m).re
     · simp [hεdef, h]
     · have h' : (w m).re < 0 := lt_of_le_of_ne (not_lt.mp h) (hno m hm)
-      simp only [hεdef, if_neg h]; linarith
+      simp only [hεdef, ite_eq_right h]; linarith
   -- g := ε · Re w is continuous and, by the IVT, positive on all of (u,v)
   set g : ℝ → ℝ := fun x => ε * (w x).re with hgdef
   have hg : Continuous g := continuous_const.mul (Complex.continuous_re.comp hwc)
@@ -192,16 +186,16 @@ lemma im_integral_le_two_pi (hT : T ≠ 0)
     _ = 2 * Real.pi := by ring
 
 /-- **Induction.** With `P ⊇` the zeros of `Re ζ(σ+iT)` in `[1/2,2]`:
-`|Im ∫_u^v ζ'/ζ(σ+iT) dσ| ≤ 2π (#(P ∩ (u,v)) + 1)` for `1/2 ≤ u < v ≤ 2`. -/
+`|Im ∫_u^v ζ'/ζ(σ+iT) dσ| ≤ 2π (#(P ∩ (u,v)) + 1)` for `1 / 2 ≤ u < v ≤ 2`. -/
 lemma im_integral_logDeriv_le_aux (hT : T ≠ 0)
-    (hnz : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0)
-    (P : Finset ℝ) (hP : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, (riemannZeta (σ + T * I)).re = 0 → σ ∈ P) :
-    ∀ n : ℕ, ∀ u v : ℝ, 1/2 ≤ u → u < v → v ≤ 2 →
+    (hnz : ∀ σ ∈ Set.Icc (1 / 2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0)
+    (P : Finset ℝ) (hP : ∀ σ ∈ Set.Icc (1 / 2 : ℝ) 2, (riemannZeta (σ + T * I)).re = 0 → σ ∈ P) :
+    ∀ n : ℕ, ∀ u v : ℝ, 1 / 2 ≤ u → u < v → v ≤ 2 →
       (P.filter (fun x => u < x ∧ x < v)).card ≤ n →
       |(∫ σ in u..v, logDeriv riemannZeta (σ + T * I)).im|
         ≤ 2 * Real.pi * ((P.filter (fun x => u < x ∧ x < v)).card + 1) := by
   -- the empty-interior case, used twice
-  have base : ∀ u v : ℝ, 1/2 ≤ u → u < v → v ≤ 2 →
+  have base : ∀ u v : ℝ, 1 / 2 ≤ u → u < v → v ≤ 2 →
       (P.filter (fun x => u < x ∧ x < v)).card = 0 →
       |(∫ σ in u..v, logDeriv riemannZeta (σ + T * I)).im|
         ≤ 2 * Real.pi * ((P.filter (fun x => u < x ∧ x < v)).card + 1) := by
@@ -255,9 +249,9 @@ lemma im_integral_logDeriv_le_aux (hT : T ≠ 0)
     have e1 := ih u m hu hum (by linarith) hc1
     have e2 := ih m v (by linarith) hmv hv hc2
     -- split the integral at m
-    have hmI : m ∈ Set.Icc (1/2 : ℝ) 2 := ⟨by linarith, by linarith⟩
-    have huI : u ∈ Set.Icc (1/2 : ℝ) 2 := ⟨hu, by linarith⟩
-    have hvI : v ∈ Set.Icc (1/2 : ℝ) 2 := ⟨by linarith, hv⟩
+    have hmI : m ∈ Set.Icc (1 / 2 : ℝ) 2 := ⟨by linarith, by linarith⟩
+    have huI : u ∈ Set.Icc (1 / 2 : ℝ) 2 := ⟨hu, by linarith⟩
+    have hvI : v ∈ Set.Icc (1 / 2 : ℝ) 2 := ⟨by linarith, hv⟩
     rw [← intervalIntegral.integral_add_adjacent_intervals
       (intervalIntegrable_logDeriv_horizontal hT hnz huI hmI)
       (intervalIntegrable_logDeriv_horizontal hT hnz hmI hvI), Complex.add_im]
@@ -274,16 +268,16 @@ lemma im_integral_logDeriv_le_aux (hT : T ≠ 0)
 /-- **(V) Variation of the argument along `[1/2,2] + iT`:** if `ζ ≠ 0` there and `Re ζ(σ+iT)` has
 finitely many zeros, then `|Im ∫_{1/2}^{2} ζ'/ζ(σ+iT) dσ| ≤ 2π (#reZeroSet T + 1)`. -/
 theorem im_integral_logDeriv_le (hT : T ≠ 0)
-    (hnz : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0)
+    (hnz : ∀ σ ∈ Set.Icc (1 / 2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0)
     (hfin : (reZeroSet T).Finite) :
     |(∫ σ in (1 / 2 : ℝ)..2, logDeriv riemannZeta (σ + T * I)).im|
       ≤ 2 * Real.pi * ((reZeroSet T).ncard + 1) := by
   set P := hfin.toFinset with hPdef
-  have hP : ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, (riemannZeta (σ + T * I)).re = 0 → σ ∈ P :=
+  have hP : ∀ σ ∈ Set.Icc (1 / 2 : ℝ) 2, (riemannZeta (σ + T * I)).re = 0 → σ ∈ P :=
     fun σ hσ h => hfin.mem_toFinset.mpr ⟨hσ, h⟩
   have h := im_integral_logDeriv_le_aux hT hnz P hP P.card (1/2) 2 le_rfl (by norm_num) le_rfl
     (Finset.card_filter_le _ _)
-  have hc : ((P.filter (fun x => (1/2 : ℝ) < x ∧ x < 2)).card : ℝ) ≤ (reZeroSet T).ncard := by
+  have hc : ((P.filter (fun x => (1 / 2 : ℝ) < x ∧ x < 2)).card : ℝ) ≤ (reZeroSet T).ncard := by
     rw [Set.ncard_eq_toFinset_card _ hfin]
     exact_mod_cast Finset.card_filter_le _ _
   refine h.trans ?_
@@ -295,7 +289,7 @@ end Variation
 
 /-- ζ has no zero on `[1/2,2] + iT` when `T` is not the ordinate of a nontrivial zero. -/
 lemma riemannZeta_ne_zero_on_segment {T : ℝ} (hord : ∀ ρ, IsNontrivialZero ρ → ρ.im ≠ T) :
-    ∀ σ ∈ Set.Icc (1/2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0 := by
+    ∀ σ ∈ Set.Icc (1 / 2 : ℝ) 2, riemannZeta (σ + T * I) ≠ 0 := by
   intro σ hσ hz
   rcases lt_or_ge σ 1 with h | h
   · refine hord (σ + T * I) ⟨hz, ?_, ?_⟩ (by simp)
@@ -319,7 +313,8 @@ theorem backlund_horizontal_of_count_at {C T₀ : ℝ}
   obtain ⟨hfin, hcount⟩ := hJ T hT₀
   have hlog : 1 ≤ Real.log T := by
     rw [← Real.log_exp 1]
-    exact Real.log_le_log (Real.exp_pos 1) (by linarith [Real.exp_one_lt_d9.trans (by norm_num : (2.7182818286 : ℝ) < 3)])
+    exact Real.log_le_log (Real.exp_pos 1)
+      (by linarith [Real.exp_one_lt_d9.trans (by norm_num : (2.7182818286 : ℝ) < 3)])
   have h := im_integral_logDeriv_le hTne (riemannZeta_ne_zero_on_segment hord) hfin
   refine h.trans ?_
   have hπ := Real.pi_pos
@@ -378,7 +373,8 @@ lemma hasDerivAt_log_riemannZeta_two (t : ℝ) :
   have hγ : HasDerivAt (fun t : ℝ => (2 : ℂ) + t * I) I t := by
     have h1 : HasDerivAt (fun t : ℝ => (t : ℂ)) 1 t := Complex.ofRealCLM.hasDerivAt
     simpa using (h1.mul_const I).const_add (2 : ℂ)
-  have hcomp : HasDerivAt (fun t : ℝ => riemannZeta (2 + t * I)) (deriv riemannZeta (2 + t * I) * I) t :=
+  have hcomp : HasDerivAt (fun t : ℝ => riemannZeta (2 + t * I))
+      (deriv riemannZeta (2 + t * I) * I) t :=
     hζ.comp t hγ
   have hlog : HasDerivAt Complex.log (riemannZeta (2 + t * I))⁻¹ (riemannZeta (2 + t * I)) :=
     Complex.hasDerivAt_log (Or.inl (re_riemannZeta_two_pos t))

@@ -13,18 +13,20 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/RvM/GammaSide.lean — the Γ-factor side of the folded contour is
-EXACTLY the paper's ∫μ:  (1/π)·Im ∫_L Γℝ'/Γℝ ds = ∫_{T₁}^{T₂} μ(t) dt  for 0 < T₁,
-because Γℝ'/Γℝ is holomorphic on Re s > 0 (Cauchy–Goursat on [½,2]×[T₁,T₂] moves L to the critical-line
-segment) and Re Γℝ'/Γℝ(½+it) = ½ Re ψ(¼+it/2) − ½ log π = π·μ(t)  (Γℝ(s) = π^{−s/2}Γ(s/2), μ = Zeta23.mu).
--/
 import D5.S3.Weil.ZetaRvm.Defs
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
 import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Real.Pi.Bounds
+
+/-!
+# Gamma contribution to the folded contour
+
+The logarithmic derivative of `Complex.Gammaℝ` is holomorphic on the open
+right half-plane. For positive endpoints, the imaginary part of its
+folded contour integral divided by `π` equals the integral of `mu`.
+-/
 
 open Complex MeasureTheory Set
 open scoped Interval
@@ -39,7 +41,8 @@ def rightHalfPlane : Set ℂ := {s : ℂ | 0 < s.re}
 lemma isOpen_rightHalfPlane : IsOpen rightHalfPlane :=
   isOpen_lt continuous_const Complex.continuous_re
 
-lemma Gamma_half_differentiableAt {s : ℂ} (hs : 0 < s.re) : DifferentiableAt ℂ Complex.Gamma (s / 2) := by
+lemma Gamma_half_differentiableAt {s : ℂ} (hs : 0 < s.re) :
+    DifferentiableAt ℂ Complex.Gamma (s / 2) := by
   apply Complex.differentiableAt_Gamma
   intro m h
   have := congrArg Complex.re h
@@ -63,7 +66,8 @@ lemma Gammaℝ_analyticOnNhd : AnalyticOnNhd ℂ Complex.Gammaℝ rightHalfPlane
   Gammaℝ_differentiableOn.analyticOnNhd isOpen_rightHalfPlane
 
 /-- logDeriv Γℝ is holomorphic on Re s > 0. -/
-lemma logDeriv_Gammaℝ_differentiableOn : DifferentiableOn ℂ (logDeriv Complex.Gammaℝ) rightHalfPlane := by
+lemma logDeriv_Gammaℝ_differentiableOn :
+    DifferentiableOn ℂ (logDeriv Complex.Gammaℝ) rightHalfPlane := by
   have hA := Gammaℝ_analyticOnNhd
   have hd : DifferentiableOn ℂ (deriv Complex.Gammaℝ) rightHalfPlane := hA.deriv.differentiableOn
   have : logDeriv Complex.Gammaℝ = fun s => deriv Complex.Gammaℝ s / Complex.Gammaℝ s := by
@@ -73,7 +77,8 @@ lemma logDeriv_Gammaℝ_differentiableOn : DifferentiableOn ℂ (logDeriv Comple
 
 /-- logDeriv Γℝ(s) = −(log π)/2 + ½ ψ(s/2) on Re s > 0 (ψ = Complex.digamma = Γ'/Γ). -/
 theorem logDeriv_Gammaℝ {s : ℂ} (hs : 0 < s.re) :
-    logDeriv Complex.Gammaℝ s = -(Real.log Real.pi : ℂ) / 2 + (1/2 : ℂ) * Complex.digamma (s / 2) := by
+    logDeriv Complex.Gammaℝ s =
+      -(Real.log Real.pi : ℂ) / 2 + (1 / 2 : ℂ) * Complex.digamma (s / 2) := by
   have hπ : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   have e : Complex.Gammaℝ = fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2) * Complex.Gamma (s / 2) := by
     funext s; rw [Complex.Gammaℝ_def]
@@ -90,7 +95,8 @@ theorem logDeriv_Gammaℝ {s : ℂ} (hs : 0 < s.re) :
     DifferentiableAt.const_cpow (by fun_prop) (Or.inl hπ)
   have hdg : DifferentiableAt ℂ (fun s : ℂ => Complex.Gamma (s / 2)) s :=
     (Gamma_half_differentiableAt hs).comp s (by fun_prop)
-  rw [e, logDeriv_fun_mul (f := fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2)) (g := fun s : ℂ => Complex.Gamma (s / 2)) s hf hg hdf hdg]
+  rw [e, logDeriv_fun_mul (f := fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2))
+    (g := fun s : ℂ => Complex.Gamma (s / 2)) s hf hg hdf hdg]
   -- first factor
   have h1 : logDeriv (fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2)) s = -(Real.log Real.pi : ℂ) / 2 := by
     have hder : HasDerivAt (fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2))
@@ -103,7 +109,8 @@ theorem logDeriv_Gammaℝ {s : ℂ} (hs : 0 < s.re) :
     rw [Complex.ofReal_log Real.pi_pos.le]
     field_simp
   -- second factor
-  have h2 : logDeriv (fun s : ℂ => Complex.Gamma (s / 2)) s = (1/2 : ℂ) * Complex.digamma (s / 2) := by
+  have h2 : logDeriv (fun s : ℂ => Complex.Gamma (s / 2)) s =
+      (1 / 2 : ℂ) * Complex.digamma (s / 2) := by
     have := logDeriv_comp (f := Complex.Gamma) (g := fun s : ℂ => s / 2) (x := s)
       (Gamma_half_differentiableAt hs) (by fun_prop)
     rw [show (Complex.Gamma ∘ fun s : ℂ => s / 2) = fun s => Complex.Gamma (s / 2) from rfl] at this
@@ -119,14 +126,15 @@ theorem re_logDeriv_Gammaℝ_half (t : ℝ) :
   rw [logDeriv_Gammaℝ (by simp)]
   have : ((1:ℂ)/2 + t * I) / 2 = 1 / 4 + Complex.I * t / 2 := by ring
   rw [this, mu]
-  simp only [Complex.add_re, Complex.neg_re, Complex.div_ofNat_re, Complex.ofReal_re, Complex.mul_re,
+  simp only [Complex.add_re, Complex.neg_re, Complex.div_ofNat_re, Complex.ofReal_re,
+    Complex.mul_re,
     Complex.one_re]
   have hπ := Real.pi_ne_zero
   field_simp
   simp
   ring
 
-/-- (M4) the Γ-side identity: for 0 < T₁ and any T₂,
+/-- (M4) the Γ-side identity: for positive endpoints T₁ and T₂,
 (1/π)·Im(halfContour (logDeriv Γℝ) T₁ T₂) = ∫_{T₁}^{T₂} μ. -/
 theorem gamma_side {T₁ T₂ : ℝ} (_h0 : 0 < T₁) (_h0' : 0 < T₂) :
     (1 / Real.pi) * (halfContour (logDeriv Complex.Gammaℝ) T₁ T₂).im = ∫ t in T₁..T₂, mu t := by
@@ -135,10 +143,11 @@ theorem gamma_side {T₁ T₂ : ℝ} (_h0 : 0 < T₁) (_h0' : 0 < T₂) :
   have hrect : (Set.uIcc (1/2:ℝ) 2 ×ℂ Set.uIcc T₁ T₂) ⊆ rightHalfPlane := by
     rintro s ⟨hre, -⟩
     rw [Set.uIcc_of_le (by norm_num : (1/2:ℝ) ≤ 2)] at hre
-    show 0 < s.re
+    change 0 < s.re
     have := hre.1
     linarith [this]
-  have hCG := Complex.integral_boundary_rect_eq_zero_of_differentiableOn F (1/2 + T₁ * I) (2 + T₂ * I)
+  have hCG := Complex.integral_boundary_rect_eq_zero_of_differentiableOn F
+    (1 / 2 + T₁ * I) (2 + T₂ * I)
     (logDeriv_Gammaℝ_differentiableOn.mono (by simpa using hrect))
   simp only [add_re, one_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
     add_zero, add_im, one_im, mul_im, zero_add, div_ofNat_re, div_ofNat_im, zero_div,
@@ -157,7 +166,7 @@ theorem gamma_side {T₁ T₂ : ℝ} (_h0 : 0 < T₁) (_h0' : 0 < T₂) :
     have hd := logDeriv_Gammaℝ_differentiableOn
     have : Continuous fun y : ℝ => ((1:ℂ)/2 + y * I) := by fun_prop
     refine (hd.continuousOn.comp_continuous this fun y => ?_)
-    show 0 < ((1:ℂ)/2 + y * I).re
+    change 0 < ((1 : ℂ) / 2 + y * I).re
     simp
   rw [show ((∫ y : ℝ in T₁..T₂, F (1/2 + y * I)).re) = ∫ y : ℝ in T₁..T₂, (F (1/2 + y * I)).re from
     (Complex.reCLM.intervalIntegral_comp_comm (hcont.intervalIntegrable _ _)).symm]
@@ -202,7 +211,8 @@ theorem mu_le_log (hΓ : Zeta23.GammaFacts) : ∃ C : ℝ, 0 < C ∧ ∀ τ : �
   rw [abs_le]
   constructor
   · -- lower bound: mu τ ≥ (1/2π)(log τ − log 2π) − C₀/τ² ≥ −(…)·log(τ+3)
-    have e1 : -(Real.log (2 * Real.pi)) ≤ 1 / (2 * Real.pi) * (Real.log τ - Real.log (2 * Real.pi)) := by
+    have e1 : -(Real.log (2 * Real.pi)) ≤
+        1 / (2 * Real.pi) * (Real.log τ - Real.log (2 * Real.pi)) := by
       nlinarith
     nlinarith
   · have e2 : 1 / (2 * Real.pi) * (Real.log τ - Real.log (2 * Real.pi)) ≤ Real.log (τ + 3) := by

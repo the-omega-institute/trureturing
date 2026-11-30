@@ -12,23 +12,6 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/RvM/LocalCount.lean
-
-H-RvM's local count for Mathlib's ζ:  N(t, t+1] ≤ A₀ log(|t| + 3) for all real t
-(= Zeta23.RiemannVonMangoldt.local_count at Z := zetaZeroConfig; [Tit86, Thm 9.2]).
-
-Route (never evaluating ζ left of σ = 0.19, so no Stirling is needed):
- * count only zeros with β ≥ 1/2 and double (Zeta23.ZeroConfig.N_le_two_mul_half, Zeta23/RvM/Halving.lean,
-   via the ρ ↦ 1−ρ̄ symmetry);
- * Jensen-type zero count on a disc: the ported PNT+ `ZerosBound` (Zeta23/FromPNTPlus/StrongPNTPrefix.lean,
-   Apache-2.0) applied to g(w) := ζ(c₀ + 1.9 w)/ζ(c₀), c₀ := 2 + (t+½)i, r = 0.84, R = 0.95:
-   the β ≥ 1/2 part of the window lies in ‖w‖ ≤ 0.84 (1.5² + 0.5² ≤ (1.9·0.84)²), the big disc stays in
-   σ ≥ 0.195 and at distance ≥ 1 from the pole for |t| ≥ 4;
- * ζ-growth ‖ζ(s)‖ ≤ C(|Im s|+3)^A on σ ≥ 0.15, ‖s−1‖ ≥ 1 and ‖ζ(2+it)‖ ≥ 1/3
-   (Zeta23.RvM.zeta_growth_right / zeta_lower_bound_two, Zeta23/RvM/ZetaGrowth.lean);
- * |t| < 4 by the finite constant N(−4, 5].
--/
 import D5.S3.Weil.ZetaCore.InstancePriorities
 import D5.S3.Weil.ZetaSeam.StatementSeamClosed
 import D5.S3.Weil.ZetaCore.Counting
@@ -36,6 +19,12 @@ import D5.S3.Weil.ZetaPntBase.StrongPNTPrefix
 import D5.S3.Weil.ZetaRvm.ZetaGrowth
 import D5.S3.Weil.ZetaRvm.Halving
 
+/-!
+# Local count of zeta zeros
+
+The number of nontrivial zeros counted with multiplicity in `(t, t + 1]`
+is bounded by a constant times `log (|t| + 3)` for every real `t`.
+-/
 
 open Complex Set Filter Topology Metric
 
@@ -99,7 +88,8 @@ lemma norm_sub_center_le {ρ : ℂ} {t : ℝ} (h1 : 0 < ρ.re) (h2 : ρ.re < 1) 
 
 
 /-- zeros with β ≥ 1/2 in the window (t, t+1], with multiplicity, as a real number. -/
-def NhalfR (t : ℝ) : ℝ := ∑ᶠ ρ ∈ zetaZeroConfig.window t (t + 1) ∩ {ρ | 1/2 ≤ ρ.re}, (zeroMult ρ : ℝ)
+def NhalfR (t : ℝ) : ℝ :=
+  ∑ᶠ ρ ∈ zetaZeroConfig.window t (t + 1) ∩ {ρ | 1/2 ≤ ρ.re}, (zeroMult ρ : ℝ)
 
 /-- the β ≥ 1/2 half-window count is ≪ log(|t|+3) for |t| ≥ 4 (disc argument). -/
 theorem half_count_large :
@@ -158,9 +148,10 @@ theorem half_count_large :
     refine (hK.image fun ρ => (ρ - c₀) / κ).subset ?_
     rintro z ⟨hz, hgz⟩
     refine ⟨c₀ + κ * z, ⟨?_, hne1 z hz, ?_⟩, ?_⟩
-    · rw [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_mul, hnormκ]; nlinarith [norm_nonneg z]
+    · rw [Metric.mem_closedBall, dist_eq_norm, add_sub_cancel_left, norm_mul, hnormκ]
+      nlinarith [norm_nonneg z]
     · simpa [hg, gfun, hu0] using hgz
-    · show (c₀ + κ * z - c₀) / κ = z
+    · change (c₀ + κ * z - c₀) / κ = z
       rw [add_sub_cancel_left, mul_div_cancel_left₀ _ hκ0]
   set B : ℝ := 3 * C * (|t| + 6) ^ A' with hB
   have hBpos : 0 < B := by positivity
@@ -185,11 +176,14 @@ theorem half_count_large :
       linarith
     have h1 : ‖riemannZeta s‖ ≤ C * (|s.im| + 3) ^ A := hgrowth s hsre hs1
     have hbase : 1 ≤ |s.im| + 3 := by linarith [abs_nonneg s.im]
-    have h2 : (|s.im| + 3) ^ A ≤ (|s.im| + 3) ^ A' := Real.rpow_le_rpow_of_exponent_le hbase (le_max_left _ _)
-    have h3 : (|s.im| + 3) ^ A' ≤ (|t| + 6) ^ A' := Real.rpow_le_rpow (by linarith [abs_nonneg s.im]) hsim hA'0
+    have h2 : (|s.im| + 3) ^ A ≤ (|s.im| + 3) ^ A' :=
+      Real.rpow_le_rpow_of_exponent_le hbase (le_max_left _ _)
+    have h3 : (|s.im| + 3) ^ A' ≤ (|t| + 6) ^ A' :=
+      Real.rpow_le_rpow (by linarith [abs_nonneg s.im]) hsim hA'0
     calc ‖g z‖ = ‖riemannZeta s‖ * ‖u‖ := by simp [hg, gfun, hs]
       _ ≤ (C * (|t| + 6) ^ A') * 3 := by
-          apply mul_le_mul (h1.trans ((mul_le_mul_of_nonneg_left (h2.trans h3) hC.le))) hnu (norm_nonneg _)
+          apply mul_le_mul (h1.trans (mul_le_mul_of_nonneg_left (h2.trans h3) hC.le))
+            hnu (norm_nonneg _)
           positivity
       _ = B := by rw [hB]; ring
   have hZ := ZerosBound (B := B) (r := r) (R := R) (by norm_num [hr]) (by norm_num [hr])
