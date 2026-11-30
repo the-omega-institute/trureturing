@@ -3,14 +3,14 @@
    mirror-B: D5/B/S3/Analytic/GermWindow/GoldenGermWindowLineDichotomy
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   digest: Separate on-line and off-line zeros of the continued golden germ under RH. -/
+   digest: Separate on-line and off-line zeros of the continued golden germ using classical RH. -/
 
 import D5.S3.Analytic.GermWindow.GoldenGermThirdOrderWindowZeroCriterion
 import D5.S3.Analytic.EulerGerm.LocalFactorCriticalLineNonvanishing
 
 /- Library-search audit trail (2026-09-03):
    * The frozen `golden_continued_germ_window_zero_iff_of_rh` supplies the
-     complete third-order open-window zero classification under RH.
+     complete third-order open-window zero classification using classical RH.
    * The frozen `germLocalFactor_critical_line_nonzero_of_five_le` excludes
      local-factor zeros at every prime at least five on the pulled-back line.
    * Pinned Mathlib supplies `Nat.Prime.two_le` and the ordered-field
@@ -28,7 +28,7 @@ open D5.S3.Analytic.GermWindow.GoldenGermThirdOrderWindowZeroCriterion
 
 noncomputable section
 
-/-- Under RH, on the pulled-back critical line the continued third-order
+/-- By the classical RH theorem, on the pulled-back critical line the continued third-order
 golden germ vanishes exactly at a pulled-back zeta zero or at a local-factor
 zero for `p = 2` or `p = 3`. -/
 theorem golden_continued_germ_line_zero_iff_of_rh
@@ -120,7 +120,7 @@ theorem golden_continued_germ_line_zero_iff_of_rh
     · exact hcriterion.mpr
         (Or.inr ⟨⟨3, Nat.prime_three⟩, by simpa using hlocalThree⟩)
 
-/-- Under RH, away from the pulled-back critical line every zero of the
+/-- By the classical RH theorem, away from the pulled-back critical line every zero of the
 continued third-order golden germ in the open window is exactly a zero of one
 of the canonical local factors. -/
 theorem golden_continued_germ_off_line_zero_iff_of_rh
@@ -160,7 +160,7 @@ theorem golden_continued_germ_off_line_zero_iff_of_rh
   simpa only [hoffLine, and_false, false_or] using hcriterion
 
 /- These checked examples witness the continuation domain and the frozen
-five-zeta premise package. RH remains the explicit conditional input. -/
+five-zeta premise package. The explicit RH argument is supplied by the frozen theorem `riemannHypothesis`. -/
 example : Nonempty {s : Complex // 1 / Real.goldenRatio ^ 5 < s.re} := by
   refine ⟨⟨1, ?_⟩⟩
   have hpow : (1 : Real) < Real.goldenRatio ^ 5 :=
