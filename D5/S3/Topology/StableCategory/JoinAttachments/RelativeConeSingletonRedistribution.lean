@@ -130,7 +130,7 @@ def highPoints : Set (ConeFace A) := {p | rank (carrier p) ≠ 1}
 
 def lowPoints : Set (ConeFace A) := {p | rank (carrier p) ≤ 1}
 
-private def trim : mixedRegion rank →o singletonRegion rank where
+def trim : mixedRegion rank →o singletonRegion rank where
   toFun C := ⟨⟨C.val.finset.filter (fun p => rank (carrier p) = 1), by
     obtain ⟨p, hp, hr⟩ := C.property.1
     exact ⟨p, Finset.mem_filter.mpr ⟨hp, hr⟩⟩, by
@@ -138,6 +138,20 @@ private def trim : mixedRegion rank →o singletonRegion rank where
       exact C.val.comparable ⟨p,(Finset.mem_filter.mp hp).1⟩ ⟨q,(Finset.mem_filter.mp hq).1⟩⟩,
     fun _ h => (Finset.mem_filter.mp h).2⟩
   monotone' := fun _ _ h => Finset.filter_subset_filter _ h
+
+include strictRank in
+/-- A chain cannot contain distinct singleton carriers. -/
+theorem singleton_carrier_unique (C : S (ConeFace A)) {p q : ConeFace A}
+    (hp : p ∈ C.finset) (hq : q ∈ C.finset)
+    (hrp : rank (carrier p) = 1) (hrq : rank (carrier q) = 1) :
+    carrier p = carrier q := by
+  have equalOfLe {a b : A} (h : a ≤ b) (he : rank a = rank b) : a = b := by
+    by_contra hn
+    exact (ne_of_lt (strictRank (lt_of_le_of_ne h hn))) he
+  rcases C.comparable ⟨p, hp⟩ ⟨q, hq⟩ with h | h
+  · exact equalOfLe (carrier_mono h) (hrp.trans hrq.symm)
+  · exact (equalOfLe (carrier_mono h) (hrq.trans hrp.symm)).symm
+
 
 private theorem trim_le (C : mixedRegion rank) : (trim rank C).val ≤ C.val :=
   Finset.filter_subset _ _
@@ -444,7 +458,7 @@ private theorem eraseSupport_le (p : ConeFace A) : eraseSupport rank p ≤ old p
   unfold eraseSupport
   split <;> simp
 
-private def cut : highPoints rank →o ConeFace A where
+def cut : highPoints rank →o ConeFace A where
   toFun p := ⟨(eraseSupport rank p.val, (flag p.val).filter (fun a => rank a ≠ 1)), by
     have h := carrier_mem p.val
     rcases Finset.mem_insert.mp h with he | hm
@@ -477,6 +491,22 @@ private def cut : highPoints rank →o ConeFace A where
 
 private theorem cut_le : cut rank strictRank bottomRank ≤ inclusion (highPoints rank) :=
   fun p => ⟨eraseSupport_le rank _, Finset.filter_subset _ _⟩
+
+/-- The descending cut retains the greatest label, hence the original carrier. -/
+theorem cut_carrier (p : highPoints rank) :
+    carrier (cut rank strictRank bottomRank p) = carrier p.val := by
+  apply le_antisymm (carrier_mono (cut_le rank strictRank bottomRank p))
+  change carrier p.val ≤ carrier (cut rank strictRank bottomRank p)
+  have hc := (carrier_le_iff (cut rank strictRank bottomRank p) _).mp le_rfl
+  rcases Finset.mem_insert.mp (carrier_mem p.val) with he | hm
+  · have hn : rank (old p.val) ≠ 1 := he ▸ p.property
+    have h : carrier p.val = old (cut rank strictRank bottomRank p) := by
+      change carrier p.val = eraseSupport rank p.val
+      rw [eraseSupport, if_neg hn, he]
+    rw [h]
+    exact hc.1
+  · exact hc.2 _ (Finset.mem_filter.mpr ⟨hm, p.property⟩)
+
 
 private theorem cut_lands (p : highPoints rank) : cut rank strictRank bottomRank p ∈ highFaceRegion rank := by
   change rank (eraseSupport rank p.val) ≠ 1 ∧ _
@@ -742,8 +772,10 @@ include strictRank bottomRank in
 theorem mixedRegion_graph :
     ∃ pre : mixedRegion rank →o singletonRegion rank,
       (∀ C, (pre C).val ≤ C.val) ∧
+      (∀ C p, p ∈ (pre C).val.finset ↔ p ∈ C.val.finset ∧ rank (carrier p) = 1) ∧
       (∀ ⦃C D E : singletonRegion rank⦄, C < D → D < E → False) := by
-  exact ⟨trim rank, trim_le rank, singletonRegion_height rank strictRank bottomRank⟩
+  exact ⟨trim rank, trim_le rank, fun _ _ => Finset.mem_filter,
+    singletonRegion_height rank strictRank bottomRank⟩
 
 include strictRank bottomRank in
 /-- All chains of the complementary colour can reach the high carriers in the
@@ -814,6 +846,28 @@ theorem complementary_high_reduction (bound : ℕ) (hb : ∀ p : ConeFace A, lit
     exact .trans _ _ _ first second
   · intro C
     exact liftMap_lands _ (cut_lands rank strictRank bottomRank) (collapsedIntoHigh rank strictRank bottomRank C)
+
+include strictRank bottomRank in
+/-- In the complementary colour every chain wholly supported on a singleton
+block reaches the actual apex at any carrier-preserving high-label endpoint. -/
+theorem high_endpoint_on_singleton_block
+    (f : BlockRows (W0 rank) (SB (highFaceRegion rank)))
+    (lands : ∀ C, f.val.val C ∈ SB (highFaceRegion rank))
+    (C : W0 rank) (hC : C.val ∈ SB (lowPoints rank)) :
+    f.val.val C = singletonChain (apexFace : ConeFace A) := by
+  have onlyApex (p : ConeFace A) (hp : p ∈ (f.val.val C).finset) : p = apexFace := by
+    obtain ⟨q, hq, hle⟩ := f.property C p hp
+    have hr : rank (carrier p) ≤ 1 := (strictRank.monotone hle).trans (hC q hq)
+    have hn : rank (carrier p) ≠ 1 := highFacePoints_subset rank (lands C p hp)
+    exact carrier_eq_bot _ (rank_zero rank strictRank bottomRank (by omega))
+  apply NonemptyFiniteChains.ext
+  change (f.val.val C).finset = {apexFace}
+  apply Finset.Subset.antisymm
+  · intro p hp
+    exact Finset.mem_singleton.mpr (onlyApex p hp)
+  · obtain ⟨p, hp⟩ := (f.val.val C).nonempty
+    exact Finset.singleton_subset_iff.mpr (onlyApex p hp ▸ hp)
+
 
 def highAugBot : OrderBot (HighAug rank) :=
   Subtype.orderBot (show rank (⊥ : A) ≠ 1 from by rw [bottomRank]; decide)
@@ -922,12 +976,106 @@ theorem relativeCone_depth_one_redistribution :
     (mixedRegion rank)ᶜ = W0 rank ∧
     (∃ pre : mixedRegion rank →o singletonRegion rank,
       (∀ C, (pre C).val ≤ C.val) ∧
+      (∀ C p, p ∈ (pre C).val.finset ↔ p ∈ C.val.finset ∧ rank (carrier p) = 1) ∧
       (∀ ⦃C D E : singletonRegion rank⦄, C < D → D < E → False)) ∧
     (∃ f : BlockRows (W0 rank) (SB (highFaceRegion rank)),
       BlockFence (blockIdentity (W0 rank) (SB (highFaceRegion rank))) f ∧
-      ∀ C, f.val.val C ∈ SB (highFaceRegion rank)) := by
+      (∀ C, f.val.val C ∈ SB (highFaceRegion rank)) ∧
+      (∀ C : W0 rank, C.val ∈ SB (lowPoints rank) →
+        f.val.val C = singletonChain (apexFace : ConeFace (AugFace J)))) := by
+  obtain ⟨f, hf, lands⟩ := complementary_high_reduction _ (augRank_mono J)
+    (augRank_bot J) _ (augSize_bound J)
   exact ⟨complement_eq _, mixedRegion_graph _ (augRank_mono J) (augRank_bot J),
-    complementary_high_reduction _ (augRank_mono J) (augRank_bot J) _ (augSize_bound J)⟩
+    f, hf, lands, high_endpoint_on_singleton_block _ (augRank_mono J) (augRank_bot J) f lands⟩
+
+open BarycentricBaseRigidity (sd)
+open D5.S3.Geometry.FiniteSimplicialJoin (Space)
+open ConnectedCategoryGraft (HasCategoricalCover)
+open OrdinarySubdivisionTransfer (finiteSpaceSubdivision)
+open MarkedNerveGraphAbsorption (hasCategoricalCover_of_height_two_factors)
+open D5.S3.Topology.RelativeSubdivision.RelativeDerivedRealization (contractibleSpace_relativeCone)
+open private subdivisionFace from D5.S3.Topology.StableCategory.OrdinarySubdivisionTransfer
+open private transportContractibility from
+  D5.S3.Topology.StableCategory.JoinAttachments.RelativeConeFacePartition
+
+/-- The chart on the actual ordinary subdivision of the relative derived cone. -/
+def relativeConeSubdivisionIso {o : V} (fresh : Fresh o J) :
+    Face (sd (relativeDerived (cone o J) J)) ≃o S (ConeFace (AugFace J)) :=
+  (subdivisionFace _).trans (chainsCongr (coneFaceIso fresh))
+
+/-- A graph-factor fence on the residual high cone suffices for a stable
+categorical two-cover of the actual first subdivision. -/
+theorem two_cover_of_high_residual {o : V} (fresh : Fresh o J)
+    {R : Type} [Finite R] [PartialOrder R]
+    (pre : SB (highFaceRegion (augRank J)) →o R)
+    (post : R →o S (ConeFace (AugFace J)))
+    (fence : EqvGen (· ≤ ·) (inclusion (SB (highFaceRegion (augRank J)))) (post.comp pre))
+    (height : ∀ ⦃a b c : R⦄, a < b → b < c → False) :
+    let K := sd (relativeDerived (cone o J) J)
+    ∃ depth : ℕ, @HasCategoricalCover (finiteSpaceSubdivision (Face K) (depth + 2)).1
+      (finiteSpaceSubdivision (Face K) (depth + 2)).2 2 := by
+  let K := sd (relativeDerived (cone o J) J)
+  let e := relativeConeSubdivisionIso J fresh
+  let r := augRank J
+  let colour : Face K → Bool := fun x => decide (e x ∈ mixedRegion r)
+  let intoMixed : {x : Face K // colour x = true} →o mixedRegion r :=
+    ⟨fun x => ⟨e x.val, of_decide_eq_true x.property⟩, fun _ _ h => e.monotone h⟩
+  let intoOther : {x : Face K // (!colour x) = true} →o W0 r :=
+    ⟨fun x => ⟨e x.val, by
+      apply (congrArg (fun U => e x.val ∈ U) (complement_eq r)).mp
+      intro hx
+      have hc : colour x.val = true := decide_eq_true hx
+      simpa only [hc, Bool.not_true, Bool.false_eq_true] using x.property⟩,
+      fun _ _ h => e.monotone h⟩
+  let back : S (ConeFace (AugFace J)) →o Face K := ⟨e.symm, e.symm.monotone⟩
+  obtain ⟨_, _, f, hf, lands, _⟩ := relativeCone_depth_one_redistribution J
+  let residual : W0 r →o SB (highFaceRegion r) :=
+    ⟨fun C => ⟨f.val.val C, lands C⟩, f.val.val.monotone⟩
+  let Q := singletonRegion r
+  let qpre : {x : Face K // colour x = true} →o Q := (trim r).comp intoMixed
+  let qpost : Q →o Face K := back.comp (inclusion Q)
+  let rpre : {x : Face K // (!colour x) = true} →o R := pre.comp (residual.comp intoOther)
+  let rpost : R →o Face K := back.comp post
+  have qfence : EqvGen (· ≤ ·) (inclusion {x : Face K | colour x = true}) (qpost.comp qpre) := by
+    apply EqvGen.symm
+    apply EqvGen.rel
+    intro x
+    apply e.le_iff_le.mp
+    change e (e.symm ((trim r (intoMixed x)).val)) ≤ e x.val
+    rw [e.apply_symm_apply]
+    exact trim_le r (intoMixed x)
+  have first : EqvGen (· ≤ ·) (inclusion (W0 r)) f.val.val :=
+    map_fence (fun g : BlockRows (W0 r) (SB (highFaceRegion r)) => g.val.val)
+      (fun g k (h : g.val.val ≤ k.val.val) => .rel _ _ h) hf
+  have second : EqvGen (· ≤ ·) f.val.val (post.comp (pre.comp residual)) :=
+    map_fence (fun g : SB (highFaceRegion r) →o S (ConeFace (AugFace J)) => g.comp residual)
+      (fun g k (h : g ≤ k) => .rel _ _ (fun C => OrderHom.le_def.mp h (residual C))) fence
+  have rfence : EqvGen (· ≤ ·) (inclusion {x : Face K | (!colour x) = true}) (rpost.comp rpre) := by
+    let T := fun g : W0 r →o S (ConeFace (AugFace J)) => back.comp (g.comp intoOther)
+    have hfirst : T (inclusion (W0 r)) = inclusion {x : Face K | (!colour x) = true} := by
+      apply OrderHom.ext
+      funext x
+      exact e.symm_apply_apply x.val
+    have hlast : T (post.comp (pre.comp residual)) = rpost.comp rpre := rfl
+    have h : EqvGen (· ≤ ·) (T (inclusion (W0 r))) (T (post.comp (pre.comp residual))) :=
+      map_fence T (fun g k (h : g ≤ k) => .rel _ _
+        (fun x => e.symm.monotone (OrderHom.le_def.mp h (intoOther x))))
+        (.trans _ _ _ first second)
+    rwa [hfirst, hlast] at h
+  letI : Finite (ConeFace (AugFace J)) := Finite.of_injective Subtype.val Subtype.val_injective
+  letI : Finite (S (ConeFace (AugFace J))) :=
+    Finite.of_injective NonemptyFiniteChains.finset (fun _ _ h => NonemptyFiniteChains.ext h)
+  letI : Finite Q := inferInstance
+  letI : Fintype (V ⊕ RelativeDerivedContiguity.OutsideFace (cone o J) J) := Fintype.ofFinite _
+  letI : ContractibleSpace (Space (relativeDerived (cone o J) J)) :=
+    transportContractibility _ _ _ (contractibleSpace_relativeCone o J)
+  have hK : ContractibleSpace (Space K) :=
+    (BarycentricRealization.realizationHomeomorph _).contractibleSpace
+  letI : ContractibleSpace (@Space _ (Classical.decEq _) K) :=
+    transportContractibility K _ _ hK
+  exact hasCategoricalCover_of_height_two_factors K colour qpre qpost rpre rpost qfence rfence
+    (singletonRegion_height r (augRank_mono J) (augRank_bot J)) height
+
 
 end Simplicial
 
