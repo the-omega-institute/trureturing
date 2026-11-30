@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Estimation/SequentialDecisionRisk/ExactAdjacentPoissonBayes
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [arxiv:2603.21449v1]
+   anchors: [mathlib/module/Mathlib.Analysis.SpecialFunctions.Log.Deriv]
    utility: none
    digest: Bounded finite Poisson decision rewards, exact adjacent ties and signed reassignment. -/
 
