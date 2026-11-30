@@ -190,7 +190,7 @@ open C48CasimirVacuumProjection (casimirResidualTwelve
   weightTwelve_trace_sub_vacuum)
 open C48CasimirSixthGram (casimirResidualTwelve_pair_on_primaries)
 open C48VacuumWard (descendant descendantLevel positiveWord positiveWord_on_primary_iterate
-  wardFactor)
+  wardFactor central)
 open LinearMap (BilinForm)
 
 variable {V P : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup P] [Module ℂ P]
@@ -367,8 +367,263 @@ theorem cubicTrace_eq_of_levelSix_decomposition [∀ n : ℕ, FiniteDimensional 
   rw [cubicTrace_eq_of_trace_design ha hs hr design, map_sub, defect, residual]
   abel
 
+/- A creation mode stays on the left. Otherwise commute the mode to the
+highest-weight vector, where only the zero mode survives with eigenvalue 3. -/
+private def primaryThreeAct (m : ℤ) (rs : List ℤ) : List (ℤ × List ℤ) :=
+  if m < 0 then [(1, -m :: rs)] else
+    match rs with
+    | [] => if m = 0 then [(3, [])] else []
+    | r :: tail =>
+      (primaryThreeAct m tail).map (fun (c, word) => (c, r :: word)) ++
+      (primaryThreeAct (m - r) tail).map (fun (c, word) => ((m + r) * c, word)) ++
+      (if m = r then [(central m (-r), tail)] else [])
+
+private theorem primaryThreeAct_indices (m : ℤ) (rs : List ℤ)
+    (positive : ∀ r ∈ rs, 0 < r) (term : ℤ × List ℤ)
+    (ht : term ∈ primaryThreeAct m rs) : ∀ r ∈ term.2, 0 < r := by
+  induction rs generalizing m term with
+  | nil =>
+    rw [primaryThreeAct] at ht
+    split at ht
+    · simp only [List.mem_singleton] at ht
+      subst term
+      simp only [List.mem_singleton, forall_eq]
+      omega
+    · split at ht
+      · simp only [List.mem_singleton] at ht
+        subst term
+        simp
+      · simp at ht
+  | cons r rs ih =>
+    have tail (s : ℤ) (hs : s ∈ rs) := positive s (List.mem_cons_of_mem _ hs)
+    rw [primaryThreeAct] at ht
+    split at ht
+    · simp only [List.mem_singleton] at ht
+      subst term
+      intro s hs
+      rcases List.mem_cons.mp hs with rfl | hs
+      · omega
+      · exact positive s hs
+    · simp only [List.mem_append, List.mem_map] at ht
+      rcases ht with (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | ht
+      · intro s hs
+        rcases List.mem_cons.mp hs with rfl | hs
+        · exact positive _ (by simp)
+        · exact ih _ tail _ ht s hs
+      · exact ih (m - r) tail t ht
+      · split at ht
+        · simp only [List.mem_singleton] at ht
+          subst term
+          exact tail
+        · simp at ht
+
+include vir in
+private theorem primaryThreeAct_sound (x : V) (wt : μ 1 ω x = (3 : ℂ) • x)
+    (highest : ∀ m > (0 : ℤ), μ (m + 1) ω x = 0) (m : ℤ) (rs : List ℤ) :
+    μ (m + 1) ω (descendant F ω x rs) =
+      ((primaryThreeAct m rs).map (fun (c, word) => (c : ℂ) • descendant F ω x word)).sum := by
+  induction rs generalizing m with
+  | nil =>
+    rw [primaryThreeAct]
+    split
+    · simp [descendant, show 1 - -m = m + 1 by omega]
+    · split
+      · subst m
+        simpa [descendant] using wt
+      · simpa [descendant] using highest m (by omega)
+  | cons r rs ih =>
+    rw [primaryThreeAct]
+    split
+    · simp [descendant, show 1 - -m = m + 1 by omega]
+    · have h := vir m (-r) (descendant F ω x rs)
+      rw [show -r + 1 = 1 - r by omega, ← descendant.eq_2,
+        show m + -r + 1 = m - r + 1 by omega, sub_neg_eq_add] at h
+      rw [h, ih m, ih (m - r)]
+      simp only [List.map_append, List.map_map, List.sum_append, map_list_sum]
+      congr 2
+      · congr 1
+        apply List.map_congr_left
+        rintro ⟨c, word⟩ -
+        exact map_smul (μ (1 - r) ω) (c : ℂ) (descendant F ω x word)
+      · rw [List.smul_sum]
+        congr 1
+        simp only [List.map_map]
+        apply List.map_congr_left
+        rintro ⟨c, word⟩ -
+        change ((m + r : ℤ) : ℂ) • ((c : ℂ) • descendant F ω x word) =
+          (((m + r) * c : ℤ) : ℂ) • descendant F ω x word
+        rw [smul_smul, Int.cast_mul]
+      · by_cases hr : m = r
+        · simp [hr]
+        · simp [hr, central, show m + -r ≠ 0 by omega]
+
+private def primaryThreeGram (left right : List ℤ) : ℤ :=
+  match left with
+  | [] => if right.isEmpty then 1 else 0
+  | m :: ms => ((primaryThreeAct m right).map
+      (fun (c, word) => c * primaryThreeGram ms word)).sum
+
+include vir virAdj grades in
+private theorem primaryThreeGram_pair (a x : V)
+    (ha : ∀ m > (0 : ℤ), μ (m + 1) ω a = 0)
+    (hx : ∀ m > (0 : ℤ), μ (m + 1) ω x = 0)
+    (wt : μ 1 ω x = (3 : ℂ) • x) (left right : List ℤ)
+    (positive : ∀ r ∈ right, 0 < r) :
+    form a (positiveWord F ω left (descendant F ω x right)) =
+      (primaryThreeGram left right : ℂ) * form a x := by
+  induction left generalizing right with
+  | nil =>
+    cases right with
+    | nil => simp [positiveWord, descendant, primaryThreeGram]
+    | cons r rs =>
+      rw [positiveWord, LinearMap.id_apply, descendant, grades.symmetric.eq a, virAdj,
+        ha r (positive r (by simp))]
+      simp [primaryThreeGram]
+  | cons m ms ih =>
+    rw [positiveWord, LinearMap.comp_apply, primaryThreeAct_sound vir x wt hx,
+      map_list_sum, map_list_sum, primaryThreeGram, Int.cast_list_sum]
+    simp only [List.map_map, ← List.sum_map_mul_right]
+    congr 1
+    apply List.map_congr_left
+    intro term ht
+    obtain ⟨c, word⟩ := term
+    change form a (positiveWord F ω ms ((c : ℂ) • descendant F ω x word)) =
+      ((c * primaryThreeGram ms word : ℤ) : ℂ) * form a x
+    rw [map_smul, map_smul, smul_eq_mul, ih _ (primaryThreeAct_indices m right positive _ ht),
+      Int.cast_mul, mul_assoc]
+
+/-- The partitions of six in Virasoro creation order, including parts equal to one. -/
+def levelSixWord (j : Fin 11) : List ℤ :=
+  ![[1, 1, 1, 1, 1, 1], [2, 1, 1, 1, 1], [2, 2, 1, 1], [2, 2, 2],
+    [3, 1, 1, 1], [3, 2, 1], [3, 3], [4, 1, 1], [4, 2], [5, 1], [6]] j
+
+private theorem levelSixWord_spec (j : Fin 11) :
+    (levelSixWord j).sum = 6 ∧ ∀ m ∈ levelSixWord j, 0 < m := by
+  fin_cases j <;> norm_num [levelSixWord]
+
+/- The dual coefficients satisfy the Gram equations for the Ward functional
+at mode five. Each equation is checked against the recurrence. -/
+private def levelSixDual (j : Fin 11) : ℚ :=
+  ![-107708234497 / 4866921620640000, 109203326621 / 162230720688000,
+    -78589980593 / 33798066810000, 191835434 / 253485501075,
+    -2449115696627 / 811153603440000, 429798200287 / 67596133620000,
+    -2931743591 / 67596133620000, 686559271331 / 67596133620000,
+    -255668471521 / 33798066810000, -115658288039 / 6759613362000,
+    766185931 / 64500127500] j
+
+set_option maxRecDepth 4096 in
+private theorem levelSixDual_gram (j : Fin 11) :
+    (∑ i, levelSixDual i * (primaryThreeGram (levelSixWord i) (levelSixWord j) : ℚ)) =
+      (wardFactor 3 5 (levelSixWord j) : ℚ) := by
+  simp only [← List.sum_ofFn]
+  revert j
+  decide +kernel
+
+private theorem levelSixDual_ward :
+    (∑ i, levelSixDual i * (wardFactor 5 0 (levelSixWord i) : ℚ)) =
+      200616744 / 28165055675 := by
+  rw [← List.sum_ofFn]
+  decide +kernel
+
+include vir grades gradeOne primaryRange translate weightThree virAdj in
+private theorem levelSix_descendant_readout (a : P) {s r q z : V}
+    (sWeight : μ 1 ω s = (5 : ℂ) • s)
+    (sHighest : ∀ m > (0 : ℤ), μ (m + 1) ω s = 0)
+    (rHighest : ∀ m > (0 : ℤ), μ (m + 1) ω r = 0)
+    (p : Fin 11 → P)
+    (split : μ 0 s r = q + (∑ j, descendant F ω (iP (p j)) (levelSixWord j)) + z)
+    (orthogonal : ∀ i, form (descendant F ω (iP a) (levelSixWord i)) (q + z) = 0) :
+    (∑ j, (wardFactor 3 5 (levelSixWord j) : ℂ) * form (iP a) (iP (p j))) =
+      (200616744 / 28165055675 : ℂ) * form (iP a) (μ 6 s r) := by
+  have comm (m : ℤ) (_ : 0 < m) (j : ℤ) :=
+    primary_commutator (F := F) (h := 5) (translation_mode_of_conformal translate)
+      (congrArg (fun t : V →ₗ[ℂ] V => t s) translate.symm) sWeight sHighest m j r
+  have ward (i : Fin 11) :
+      form (descendant F ω (iP a) (levelSixWord i)) (μ 0 s r) =
+        (wardFactor 5 0 (levelSixWord i) : ℂ) * form (iP a) (μ 6 s r) := by
+    rw [descendant_adjoint virAdj,
+      positiveWord_on_primary_iterate comm rHighest _ (levelSixWord_spec i).2,
+      (levelSixWord_spec i).1, add_zero, map_smul, smul_eq_mul]
+  have dual (j : Fin 11) :
+      (∑ i, (levelSixDual i : ℂ) *
+        (primaryThreeGram (levelSixWord i) (levelSixWord j) : ℂ)) =
+        (wardFactor 3 5 (levelSixWord j) : ℂ) := by
+    exact_mod_cast levelSixDual_gram j
+  have scalar :
+      (∑ i, (levelSixDual i : ℂ) * (wardFactor 5 0 (levelSixWord i) : ℂ)) =
+        (200616744 / 28165055675 : ℂ) := by
+    simpa only [Rat.cast_sum, Rat.cast_mul, Rat.cast_intCast, Rat.cast_div, Rat.cast_ofNat]
+      using congrArg (fun x : ℚ => (x : ℂ)) levelSixDual_ward
+  let test := ∑ i, (levelSixDual i : ℂ) • descendant F ω (iP a) (levelSixWord i)
+  have test_apply (v : V) :
+      form test v = ∑ i, (levelSixDual i : ℂ) * form (descendant F ω (iP a) (levelSixWord i)) v := by
+    change form.flip v (∑ i, (levelSixDual i : ℂ) • descendant F ω (iP a) (levelSixWord i)) = _
+    simp only [map_sum, map_smul, smul_eq_mul]
+    rfl
+  have highest := primary_highest vir grades gradeOne iP primaryRange
+  have gram (i j : Fin 11) :
+      form (descendant F ω (iP a) (levelSixWord i))
+          (descendant F ω (iP (p j)) (levelSixWord j)) =
+        (primaryThreeGram (levelSixWord i) (levelSixWord j) : ℂ) * form (iP a) (iP (p j)) := by
+    rw [descendant_adjoint virAdj]
+    exact primaryThreeGram_pair vir grades virAdj _ _ (highest a) (highest (p j))
+      (weightThree (p j)) _ _ (levelSixWord_spec j).2
+  have readout (j : Fin 11) :
+      form test (descendant F ω (iP (p j)) (levelSixWord j)) =
+        (wardFactor 3 5 (levelSixWord j) : ℂ) * form (iP a) (iP (p j)) := by
+    rw [test_apply]
+    simp_rw [gram, ← mul_assoc, ← Finset.sum_mul, dual]
+  have test_orthogonal : form test (q + z) = 0 := by
+    rw [test_apply]
+    simp only [orthogonal, mul_zero, Finset.sum_const_zero]
+  have readout_sum :
+      form test (∑ j, descendant F ω (iP (p j)) (levelSixWord j)) =
+        ∑ j, (wardFactor 3 5 (levelSixWord j) : ℂ) * form (iP a) (iP (p j)) := by
+    rw [map_sum]
+    exact Finset.sum_congr rfl (fun j _ => readout j)
+  calc
+    _ = form test (μ 0 s r) := by
+      rw [split, map_add, map_add, readout_sum]
+      rw [map_add] at test_orthogonal
+      linear_combination -test_orthogonal
+    _ = (200616744 / 28165055675 : ℂ) * form (iP a) (μ 6 s r) := by
+      rw [test_apply]
+      simp_rw [ward, ← mul_assoc, ← Finset.sum_mul, scalar]
+
+include vir grades gradeOne primaryRange dim hi translate weightThree pairing virAdj adjP
+  nondegenerate in
+/-- For the weight-three family in the weight-nine iterate, the explicit
+level-six coefficient multiplies the sphere pairing before the derivative
+trace defect. The two other components retain their own Casimir pairings. -/
+theorem cubicTrace_eq_of_weightThree_levelSix [∀ n : ℕ, FiniteDimensional ℂ (G.grade n)]
+    (a : P) {s r q z : V} (hs : s ∈ G.grade 5) (hr : r ∈ G.grade 5)
+    (sWeight : μ 1 ω s = (5 : ℂ) • s)
+    (sHighest : ∀ m > (0 : ℤ), μ (m + 1) ω s = 0)
+    (rHighest : ∀ m > (0 : ℤ), μ (m + 1) ω r = 0)
+    (p : Fin 11 → P)
+    (split : μ 0 s r = q + (∑ j, descendant F ω (iP (p j)) (levelSixWord j)) + z)
+    (orthogonal : ∀ i, form (descendant F ω (iP a) (levelSixWord i)) (q + z) = 0) :
+    cubicTrace (primary_mem_grade_three iP primaryRange a) hs hr =
+      G.zeroModeTrace 12 (design.projection (μ (-1) (iP a) (μ 0 s r))) +
+      lowerUnshifted (F := F) (iP a) s r (fun h v => G.zeroModeTrace h (design.projection v)) -
+      loweringCorrection (primary_mem_grade_three iP primaryRange a) hs hr +
+      form (μ 5 (iP a) K) q +
+      (-392718750 / 83156711 : ℂ) *
+        ((200616744 / 28165055675 : ℂ) * form (iP a) (μ 6 s r)) +
+      form (μ 5 (iP a) K) z := by
+  have trace := cubicTrace_eq_of_levelSix_decomposition vir grades gradeOne iP
+    primaryRange b hB dim hi translate weightThree pairing virAdj adjP nondegenerate
+    design a hs hr p (fun _ => 1) levelSixWord
+    (fun i => (levelSixWord_spec i).2) (fun i => (levelSixWord_spec i).1)
+    (by simpa only [one_smul] using split)
+  simp only [one_mul] at trace
+  rw [levelSix_descendant_readout vir grades gradeOne iP primaryRange translate weightThree
+    virAdj a sWeight sHighest rHighest p split orthogonal] at trace
+  exact trace
+
 #print axioms weightTwelve_derivative_defect
 #print axioms cubicTrace_eq_of_levelSix_decomposition
+#print axioms cubicTrace_eq_of_weightThree_levelSix
 
 end CasimirReduction
 
