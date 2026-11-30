@@ -28,9 +28,22 @@ internal sealed class NymanPhaseEnclosureDocument : IScribeDocumentDefinition
                     + "Twice the lag-k coefficient is r^k times (1 + B + k log(p)), with a nonnegative error at most (5/12) r^(3k). "
                     + "At pi the cosine sends each lag to its parity sign. Geometric and first-moment sums give M. "
                     + "Omitting the even residuals bounds the total from below, and omitting the odd residuals bounds it from above.")),
-                Paragraph(Text("For integer bases at least 289, the unique-minimum theorem identifies this same symbol value as the sharp synthesis constant. "
+                Paragraph(Text("The unique-minimum theorem below identifies this same symbol value as the sharp synthesis constant. "
                     + "The enclosure holds at pi for every integer base at least two."))),
-            DescribeRole.Theorem)),
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("power-synthesis-sharp-at-pi-all-bases"),
+                DeclarationHandle.Create(
+                    "D5/S3/Observer/Hilbert/NymanPhaseEnclosure.power_synthesis_sharp_at_pi_all_bases"),
+                H("The sharp constant at every integer base"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/HilbertOperators/baezduartebalazardlandreausaias2005autocorrelation")),
+                Blocks(
+                Paragraph(Text("For every integer p at least two, the symbol has its unique minimum at pi on the closed phase interval from zero to twice pi. At that phase the symbol is the greatest lower bound for the squared norm of actual positive-half-line synthesis divided by the coefficient energy with weights 1/n. This holds over all finite cutoffs and all complex coefficient vectors supported on powers of p, including exponent zero.")),
+                Paragraph(Text("Write r for 1 divided by sqrt(p) and T for 1 minus Euler's constant plus log(2 pi). The leading lag coefficients are r^k(T + k log(p)) and (pi squared divided by 36) r^(3k). The signed deficit from their sum is bounded by r^(7k)/12.")),
+                Paragraph(Text("The geometric and first-moment identities show that the logarithmic term cannot favor a phase other than pi. The geometric correction contributes at least (1 + cos(theta)) r^3/20 relative to pi. Only odd harmonics contribute adversely to the deficit, and their total loss is at most (1 + cos(theta)) r^3/23. The strict positive margin away from pi identifies the minimizer. The existing sharp-synthesis characterization then gives the claimed constant."))),
+                DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Observer/Hilbert/NymanAutocorrelationEnclosure")),

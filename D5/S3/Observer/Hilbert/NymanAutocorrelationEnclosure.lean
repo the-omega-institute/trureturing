@@ -52,18 +52,16 @@ private theorem centered_cell_identity (f d₁ d₂ d₃ : ℝ → ℝ)
     convert (((hasDerivAt_id' x).pow 2).sub (hasDerivAt_id' x)).div_const 2 using 1
     simp
     ring
+  have hlinear (x : ℝ) : HasDerivAt (fun t : ℝ => 1-t) (-1) x := by
+    simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub (hasDerivAt_id' x)
   have hQ (x : ℝ) : HasDerivAt Q (Q' x) x := by
-    have hlinear : HasDerivAt (fun t : ℝ => 1-t) (-1) x := by
-      simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub (hasDerivAt_id' x)
-    convert (((hasDerivAt_id' x).pow 2).mul (hlinear.pow 2)).div_const 24 using 1
+    convert (((hasDerivAt_id' x).pow 2).mul ((hlinear x).pow 2)).div_const 24 using 1
     simp [Q']
     ring
   have hQ' (x : ℝ) : HasDerivAt Q' (P x + 1/12) x := by
-    have hlinear : HasDerivAt (fun t : ℝ => 1-t) (-1) x := by
-      simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub (hasDerivAt_id' x)
     have hdouble : HasDerivAt (fun t : ℝ => 1-2*t) (-2) x := by
       simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub ((hasDerivAt_id' x).const_mul 2)
-    convert (((hasDerivAt_id' x).mul hlinear).mul hdouble).div_const 12 using 1
+    convert (((hasDerivAt_id' x).mul (hlinear x)).mul hdouble).div_const 12 using 1
     simp [P]
     ring
   have hc : ContinuousOn f (Icc 0 1) := fun x hx => (hd₁ x hx).continuousAt.continuousWithinAt
@@ -287,8 +285,6 @@ private theorem centered_cell_enclosure (w : ℝ → ℝ)
   rw [← hsplit]
   constructor <;> linarith
 
-
-
 private theorem centered_fractional_cell_enclosure (q n : ℕ) (hq : 0 < q) (w : ℝ → ℝ)
     (hc : ContinuousOn w (Icc ((n : ℝ) / q) ((q : ℝ)⁻¹ + n / q)))
     (hm : MonotoneOn w (Icc ((n : ℝ) / q) ((q : ℝ)⁻¹ + n / q))) :
@@ -330,9 +326,6 @@ private theorem centered_fractional_cell_enclosure (q n : ℕ) (hq : 0 < q) (w :
   have hbound := mul_le_mul_of_nonneg_left h.2 hd
   refine ⟨mul_nonneg hd h.1, ?_⟩
   simpa only [Function.comp_apply, g, mul_one, mul_zero, zero_add, mul_div_assoc] using hbound
-
-
-
 
 private theorem centered_fractional_grid_enclosure (q n N : ℕ) (hq : 0 < q) (w : ℝ → ℝ)
     (hc : ContinuousOn w (Icc ((n : ℝ) / q) (((n + N : ℕ) : ℝ) / q)))
@@ -414,8 +407,6 @@ private theorem centered_fractional_grid_enclosure (q n N : ℕ) (hq : 0 < q) (w
       dsimp only [d]
       field_simp [hqR.ne']
 
-
-
 private theorem centered_fractional_unit_enclosure (q j : ℕ) (hq : 0 < q) (hj : 1 ≤ j) :
     let e : ℝ := ∫ u : ℝ in (j : ℝ)..((j : ℝ) + 1),
       (Int.fract ((q : ℝ) * u) - 1 / 2) * (Int.fract u / u ^ 2)
@@ -461,9 +452,6 @@ private theorem centered_fractional_unit_enclosure (q j : ℕ) (hq : 0 < q) (hj 
     dsimp only [w]
     rw [show (j : ℝ) + 1 - j = 1 by ring, one_div]
   simpa only [hzero, hone, sub_zero] using hb
-
-
-
 
 private theorem centered_fractional_tail_integrable (q : ℕ) :
     IntegrableOn (fun u : ℝ =>
@@ -734,8 +722,6 @@ private theorem centered_fractional_tail_enclosure (q : ℕ) (hq : 0 < q) :
   exact ⟨ge_of_tendsto' hlimit (fun n => (hfinite n).1),
     le_of_tendsto' hlimit (fun n => (hfinite n).2)⟩
 
-
-
 theorem integrable_fract_div (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) :
     IntervalIntegrable (fun t => Int.fract t / t) volume a b := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
@@ -988,7 +974,6 @@ theorem autocorrelation_integer_enclosure (q : ℕ) (hq : 1 ≤ q) :
       ring
     linarith only [htail.2, hst, hfront, hrat]
 
-
 /-- At reciprocal integers the first correction to the logarithmic approximation is
 `π² / (72q)`. The deficit from this correction is nonnegative and of cubic order. -/
 theorem autocorrelation_integer_correction (q : ℕ) (hq : 1 ≤ q) :
@@ -1006,13 +991,8 @@ theorem autocorrelation_integer_correction (q : ℕ) (hq : 1 ≤ q) :
       1 / (12 * (q : ℝ)) + (π^2 / 6 - 1) / (12 * (q : ℝ)) := by
     field_simp
     ring
-  have hbound : (1 : ℝ) / (24 * (q : ℝ)^3) =
-      1 / (48 * (q : ℝ)^3) + 1 / (48 * (q : ℝ)^3) := by
-    field_simp
-    ring
-  rw [hfirst, hbound]
-  constructor
-  · linarith only [htail.1, hst.1, hfront]
-  · linarith only [htail.2, hst.2, hfront]
+  rw [hfirst, show (1 : ℝ) / (24 * (q : ℝ)^3) = 2 * (1 / (48 * (q : ℝ)^3)) by ring]
+  exact ⟨by linarith only [htail.1, hst.1, hfront],
+    by linarith only [htail.2, hst.2, hfront]⟩
 
 end D5.S3.Observer.Hilbert.NymanAutocorrelationEnclosure
