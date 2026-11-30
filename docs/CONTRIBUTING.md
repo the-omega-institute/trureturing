@@ -534,6 +534,26 @@ If neither exists, start a single watcher.
 make pr-watch PR="$pr_number" HEAD_SHA="$head_sha"
 ```
 
+If the caller has already subscribed to GitHub notifications, pass its stream of
+one JSON webhook payload per line to the event watcher. Subscribe before invoking
+Make so a transition during the initial GitHub read is available on the stream.
+Use the PR's actual target branch, including for an integration PR.
+
+```sh
+PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_EVENTS=stdin < "$notification_stream"
+```
+
+The event watcher uses mise's pinned chrono-pr, rustup's Rust 1.95.0 toolchain
+and a protected branch with a nonempty required check set. It validates the expected head and each required check. A
+green receipt requires SUCCESS for every required context. The legacy watcher
+also counts NEUTRAL and SKIPPED as green. On a head change the event watcher
+returns `outcome=stale` and code 4 immediately. The legacy watcher keeps waiting
+for its original head. A closed PR also returns 4. A failed check or confirmed
+conflict returns 1. A notification deadline with pending checks returns 124.
+Incomplete evidence, stream closure, API failure or invalid branch protection
+returns 69. These codes are the watch adapter’s exits. GNU Make maps a failing
+recipe to its own exit 2. Omit `PR_WATCH_EVENTS` to invoke the existing watcher.
+
 Verify that GitHub reports **MERGED** into `dev` and record the merge SHA.
 Check Actions for the first applicable `dev` push for that SHA and verify the
 affected entry point. [Actions on dev](https://github.com/the-omega-institute/trureturing/actions?query=branch%3Adev)

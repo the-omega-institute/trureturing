@@ -184,8 +184,17 @@ pr: pr-open
 pr-open:
 	@/bin/bash tools/scripts/pr.sh open --head "$(HEAD)" --message-file "$(MESSAGE)" $(if $(filter 1,$(DRAFT)),--draft,$(if $(filter 1,$(AUTO_MERGE)),--auto-merge,)) $(if $(WATCH_TIMEOUT_SECONDS),--timeout-seconds "$(WATCH_TIMEOUT_SECONDS)",) $(if $(WATCH_INTERVAL_SECONDS),--interval-seconds "$(WATCH_INTERVAL_SECONDS)",)
 
+ifeq ($(PR_WATCH_EVENTS),stdin)
+pr-watch: export WATCH_PR_NUMBER := $(value PR)
+pr-watch: export WATCH_EXPECTED_HEAD := $(value HEAD_SHA)
+pr-watch: export WATCH_TIMEOUT := $(if $(WATCH_TIMEOUT_SECONDS),$(value WATCH_TIMEOUT_SECONDS),$(if $(PR_WATCH_TIMEOUT_SECONDS),$(value PR_WATCH_TIMEOUT_SECONDS),4200))
+pr-watch: export WATCH_INTERVAL := $(if $(WATCH_INTERVAL_SECONDS),$(value WATCH_INTERVAL_SECONDS),$(if $(PR_WATCH_INTERVAL_SECONDS),$(value PR_WATCH_INTERVAL_SECONDS),10))
+pr-watch:
+	@python3 -I -B .github/scripts/chrono-pr-watch.py "$$WATCH_PR_NUMBER" "$$WATCH_EXPECTED_HEAD" "$$WATCH_TIMEOUT" "$$WATCH_INTERVAL"
+else
 pr-watch:
 	@/bin/bash tools/scripts/pr.sh watch --pr "$(PR)" --head-sha "$(HEAD_SHA)" $(if $(WATCH_TIMEOUT_SECONDS),--timeout-seconds "$(WATCH_TIMEOUT_SECONDS)",) $(if $(WATCH_INTERVAL_SECONDS),--interval-seconds "$(WATCH_INTERVAL_SECONDS)",)
+endif
 
 gate:
 	@/bin/bash tools/scripts/local-harness-gate.sh --base "$$GATE_BASE" --purpose "$$GATE_PURPOSE"
