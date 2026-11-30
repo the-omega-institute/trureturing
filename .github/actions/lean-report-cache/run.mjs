@@ -134,7 +134,18 @@ function publisherCacheProgress(operation, totals) {
   };
 }
 
-export async function get(ids, directory) {
+export async function get(request, directory, operation = 'get') {
+  let assigned;
+  let ids = request;
+  if (operation === 'get-assigned') {
+    requirePublisher(process.env);
+    assigned = Object.entries(request);
+    for (const [id, key] of assigned) {
+      const match = typeof key === 'string' && address.exec(key);
+      if (!match || match[1] !== id || !Number.isSafeInteger(Number(match[3]))) throw Error('Invalid assigned report address');
+    }
+    ids = Object.keys(request);
+  }
   const wanted = new Set(ids);
   if (ids.some(id => typeof id !== 'string' || !/^[0-9a-f]{64}$/.test(id))) throw Error('Invalid report input key');
   const candidates = new Map();
@@ -148,8 +159,7 @@ export async function get(ids, directory) {
   };
   let unavailable = 0, downloaded = 0;
   const progress = publisherCacheProgress('download', () => ({requested: wanted.size, downloaded, unavailable}));
-  try {
-    await checkpoint();
+  async function discover() {
     const batchedInventory = wanted.size > 128;
     if (!batchedInventory) {
       await mapEntries([...wanted], async id => {
@@ -171,7 +181,11 @@ export async function get(ids, directory) {
         });
       } catch { unavailable++; }
     });
-    const entries = [...trusted];
+    return [...trusted];
+  }
+  try {
+    await checkpoint();
+    const entries = assigned ?? await discover();
     for (let start = 0; start < entries.length; start += 8) {
       await mapEntries(entries.slice(start, start + 8), async ([id, key]) => {
         try {
@@ -338,7 +352,7 @@ if (process.argv[1] && resolve(process.argv[1]) === script) try {
   else if (op === 'compiler-unit') {
     if (!(await compilerUnit(...process.argv.slice(3)))) process.exitCode = 4;
   }
-  else if (op === 'get') await get(JSON.parse(await readFile(request, 'utf8')), directory);
+  else if (op === 'get' || op === 'get-assigned') await get(JSON.parse(await readFile(request, 'utf8')), directory, op);
   else if (op === 'put') await put(JSON.parse(await readFile(request, 'utf8')), directory);
   else throw Error('Unknown report cache operation');
 } catch (error) {

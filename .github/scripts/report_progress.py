@@ -269,17 +269,18 @@ def ensure_owner_layout(compiler_plan, targets, workers, remote, parent_run, par
     return layout
 
 
-def cached_report_names(remote, keys):
+def cached_report_addresses(remote, keys):
     # The coordinator keeps its own read-only inventory between waves. New
     # addresses are newest first; periodically reconcile removals as well.
-    stamp, since, present = getattr(remote, "_report_cache_listing", (0, "", set()))
+    stamp, since, present = getattr(remote, "_report_cache_listing", (0, "", {}))
     now = time.monotonic()
     if now - stamp >= 300:
-        since, present = "", set()
+        since, present = "", {}
     prefix = "lean-report-facet-v1-"
     version = hashlib.sha256(b"lean-report-facet-v1/raw-singleton-tar.gz").hexdigest()
     address = re.compile(prefix + r"([0-9a-f]{64})-[0-9a-f]{64}-([1-9][0-9]*)-[0-9a-f]{40}")
     page, newest = 1, since
+    updates = {}
     while True:
         path = f"actions/caches?ref=refs%2Fheads%2Fdev&key={prefix}&sort=created_at&direction=desc&per_page=100&page={page}"
         rows = remote.api(path)["actions_caches"]
@@ -289,10 +290,11 @@ def cached_report_names(remote, keys):
             match = address.fullmatch(row["key"])
             if (match and row["ref"] == "refs/heads/dev" and row["version"] == version
                     and row["size_in_bytes"] == int(match[2])):
-                present.add(match[1])
+                updates.setdefault(match[1], row["key"])
         if len(rows) < 100 or (since and rows[-1]["created_at"] < since):
+            present.update(updates)
             remote._report_cache_listing = (stamp if since else now, newest, present)
-            return {n for n, key in keys.items() if key in present}
+            return {n: present[key] for n, key in keys.items() if key in present}
         page += 1
 
 
@@ -332,7 +334,7 @@ def assign_ready_wave(layout, targets, usable, cached, physical, published, work
 def wave_evidence(layout, targets, physical, remote, compiler_remote):
     from restore_report_progress import matching_groups, report_candidates
     keys = report_keys(targets)
-    cached = cached_report_names(remote, keys)
+    cached = cached_report_addresses(remote, keys)
     source = layout["source"]
     # The exclusive owner cannot promote a different report during this source phase.
     # Live compiler receipts, report assets and module caches are still queried each wave.
@@ -409,7 +411,7 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
     paired = paired_rows(compiler_plan, targets, physical, report_keys(targets).keys(), available)
     cached, previous, legacy, published = wave_evidence(layout, targets, paired, remote, compiler_remote)
     restorable = previous | legacy
-    lanes = assign_ready_wave(layout, targets, usable, cached, paired, published, workers, set(exclude),
+    lanes = assign_ready_wave(layout, targets, usable, cached.keys(), paired, published, workers, set(exclude),
                               restorable=restorable)
     for lane in lanes:
         # Only workers that can restore at least one exact key need these indexes.
@@ -423,7 +425,7 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
     reuse = dict(modules={n: [str(modules[n].source), str(modules[n].build), modules[n].report_utility]
                           for n in sorted(assigned)},
                  shards={g: paired[g] for g in sorted(groups)},
-                 cached=sorted(assigned & cached))
+                 cached={n: cached[n] for n in sorted(assigned & cached.keys())})
     return dict(wave=1, layout=layout, lanes=lanes, reuse=reuse,
                 compiler_origins=compiler_remote.assembly_origins, unit_inventory=checkpoint,
                 parent={"run": parent_run, "attempt": parent_attempt})
