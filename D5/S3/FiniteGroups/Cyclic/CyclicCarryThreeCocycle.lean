@@ -13,9 +13,9 @@ public import Mathlib.Data.ZMod.Basic
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 import Mathlib.Tactic.Ring
 
-@[expose] public section
-
 /-! The cyclic carry three-cocycle for trivial additive coefficients. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -107,6 +107,7 @@ theorem sum_w [NeZero n] (hn : 1 < n) (t : ZMod n) :
       simp [w, carry_one_right hn, hv]
     _ = t := by rw [w, carry_one_right hn, ite_eq_left hlast, Nat.cast_one, mul_one, mul_one]
 
+open private groupCohomology.d₂₃ Rep.trivial in
 /-- Mathlib's degree-two differential, in additive cyclic coordinates. -/
 noncomputable def coboundary {M : Type*} [AddCommGroup M]
     (β : ZMod n → ZMod n → M) (a b c : ZMod n) : M :=
