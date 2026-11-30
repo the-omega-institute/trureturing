@@ -34,6 +34,10 @@ $$\forall N \in \mathbb{N},\; (3 \le N) \Rightarrow (C_{N} < C_{N+1})$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Zeros/CyclicSnapMonotonicity.C_N_lt_succ` (`✓ std3`). ∎
 
+*Resolves.* `Problems/alvarez-et-al-2026-cyclic-snap-rate-monotonicity` (proved) by `D5/S3/Zeros/CyclicSnapMonotonicity.C_N_lt_succ`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"alvarez-et-al-2026-cyclic-snap-rate-monotonicity","declaration_gid":"D5/S3/Zeros/CyclicSnapMonotonicity.C_N_lt_succ","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Nicolas Jose Alvarez, Jiaxuan Chen, Anna Dietrich, Steven J. Miller, Uihyeon Lee, Max Weinreich, and Chenzixi Zhao (2026). *The dynamics of cyclic snap on polygons*. URL: <https://arxiv.org/abs/2611.37654v1>.
