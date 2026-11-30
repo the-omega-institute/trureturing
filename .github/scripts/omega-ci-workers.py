@@ -144,37 +144,56 @@ def plan_identity(plan):
     return dict(start, plan_attempt=attempt)
 
 
+def audit_load(keys, units):
+    imports = defaultdict(set)
+    for key in keys:
+        unit = units[key]
+        if unit["kind"] != "audit":
+            continue
+        basis = (unit["module"],) if unit.get("basis_only") else tuple(unit.get("basis", ()))
+        for backend in unit.get("comparisons", ()):
+            imports[backend, basis].update(unit["owners"])
+    sizes = [len(basis) + len(owners) for (_, basis), owners in imports.items()]
+    return sum(sizes) + max(sizes, default=0)
+
+
 def layout(plan, seconds=7200):
-    data = compiler.read(plan)
-    waves = batches(data["compiler_dag"]["units"])
+    units = compiler.read(plan)["compiler_dag"]["units"]
+    waves = batches(units)
     # Include setup once per worker and never assign a zero-second budget.
     group_count = sum(len(wave) for wave in waves)
     total_units = sum(len(group) for wave in waves for group in wave)
     setup_weight = max(1, math.ceil(total_units / group_count))
-    assignments = {}
-    consumed = 0
-    weight = total_units + setup_weight * group_count
     if not 0 < seconds <= 7200:
         raise ValueError("no valid Omega compute allowance remaining")
+    assignments = {}
+    weights = {}
     for wave, groups in enumerate(waves):
-        # A connected batch larger than the packing target cannot share its
-        # work with peers. Let the largest one use their verified surplus.
+        # A connected batch larger than the packing target shares its peers' surplus.
         deferred = None
         if len(groups) > 1:
             largest = max(range(len(groups)), key=lambda slot: len(groups[slot]))
             if len(groups[largest]) > max(MIN_BATCH_SIZE, math.isqrt(total_units)):
                 deferred = largest
         for slot, keys in enumerate(groups):
-            next_count = consumed + len(keys) + setup_weight
-            allowance = (next_count * seconds // weight) - (consumed * seconds // weight)
-            if allowance == 0:
-                raise ValueError("insufficient compute allowance for all planned workers")
-            assignments[f"{wave}-{slot}"] = {"wave": wave, "keys": keys, "seconds": allowance}
+            batch = f"{wave}-{slot}"
+            assignments[batch] = {"wave": wave, "keys": keys}
+            weights[batch] = len(keys) + setup_weight
             if slot == deferred:
-                assignments[f"{wave}-{slot}"]["deferred"] = True
-            consumed = next_count
+                assignments[batch]["deferred"] = True
+            elif wave == 2:
+                # The final wave joins import closures. Count shared owners once
+                # per replay and reserve time for the largest environment.
+                weights[batch] += audit_load(keys, units)
+    weight = sum(weights.values())
+    consumed = 0
+    for batch, item in assignments.items():
+        next_count = consumed + weights[batch]
+        item["seconds"] = next_count * seconds // weight - consumed * seconds // weight
+        if not item["seconds"]:
+            raise ValueError("insufficient compute allowance for all planned workers")
+        consumed = next_count
     owners = {key: batch for batch, item in assignments.items() for key in item["keys"]}
-    units = data["compiler_dag"]["units"]
     # Send receipts from the producing batches in the dependency closure. A
     # worker never needs another consumer's axiom report to compile an import.
     for batch, item in assignments.items():

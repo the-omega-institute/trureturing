@@ -117,6 +117,18 @@ class WorkerTests(unittest.TestCase):
             self.assertIn("usage-suffix=" + suffix, lines[-4:])
             self.assertIn("usage-needed=" + needed, lines[-4:])
 
+    def test_final_wave_allowances_weigh_distinct_audit_imports(self):
+        rows = [unit(i, []) for i in range(4)]
+        for _, row in rows[2:]:
+            row.update(kind="audit", owners=["D5.A", "D5.B"], basis=["OmegaInit.Core"],
+                       comparisons=["strict", "hosted"])
+        self.write_plan(rows)
+        self.assertEqual(workers.audit_load([key(2), key(3)], self.units), 9)
+        with patch.object(workers, "batches", return_value=[[], [], [[key(0), key(1)], [key(2), key(3)]]]):
+            layout = workers.layout(self.plan, seconds=1200)
+        self.assertGreater(layout["2-1"]["seconds"], layout["2-0"]["seconds"])
+        self.assertEqual(sum(workers.wave_allowances(layout, 2, 1200).values()), 1200)
+
     def test_unverified_prior_charge_cannot_grant_time(self):
         self.write_plan([unit(0, [])])
         layout = {"0-0": {"wave": 0, "seconds": 50}, "1-0": {"wave": 1, "seconds": 50}}
