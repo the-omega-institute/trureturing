@@ -5,11 +5,12 @@ year: 2026
 title: Subindices and subfactors of infinite groups and numbers
 doi: 10.48550/arXiv.2604.08724
 url: https://arxiv.org/abs/2604.08724v1
-claim: Problem 2.14(b) asks whether one subset of an infinite group can admit both finite and infinite maximal right subfactor algorithm runs. Section 1.4(g1) asks whether exhaustive iterated left differences with finite stabilization force at least one right subindex to be finite. Section 1.4(g2) asks whether exhaustive left differences in a countably infinite group give right index ℵ₀ exactly when the left difference length is infinite.
+claim: Problem 2.14(b) asks whether one subset of an infinite group can admit both finite and infinite maximal right subfactor algorithm runs. Section 1.4(g1) asks whether exhaustive iterated left differences with finite stabilization force at least one right subindex to be finite. Section 1.4(g2) asks whether exhaustive left differences in a countably infinite group give right index ℵ₀ exactly when the left difference length is infinite. Question 3.32 asks whether every cardinal from one through ℵ₀ is the stable subindex of an unbounded uncountable real subset containing an interval.
 strata_touched:
   - D5/S3/Arith/Additive/HooshmandProblem214b
   - D5/S3/Arith/Additive/HooshmandG1Refutation
   - D5/S3/Arith/Additive/HooshmandG2Forward
+  - D5/S3/Arith/Additive/HooshmandQuestion332
 license: citation-only
 triage: anchor
 ---
@@ -34,6 +35,8 @@ DOI: https://doi.org/10.48550/arXiv.2604.08724
 
 The paper credits M. H. Hooshmand. The arXiv v1 metadata lists Mohammad Hadi
 Hooshmand.
+
+- [Question 3.32 / 问题 3.32, p. 25](https://arxiv.org/pdf/2604.08724v1#page=25)
 
 ## Right subfactor algorithm
 

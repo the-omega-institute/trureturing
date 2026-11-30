@@ -42,7 +42,8 @@ internal sealed class HooshmandQuestion332Document : IScribeDocumentDefinition
                     + "For a finite direct subset choose m with 4^m larger than the magnitudes of all its points plus one quarter. "
                     + "The point 2·4^m is a strict direct extension, since its difference from every existing point lies in the gap. "
                     + "Every maximal direct subset is therefore infinite and countable. Unions of chains of direct subsets remain direct, so Zorn's lemma gives an actual maximal subset in both constructions."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem, openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hooshmand-2026-question-3-32"), ResolutionKind.Proved))),
         []));
 
     private static Formula Call(string name, params Formula[] args) =>

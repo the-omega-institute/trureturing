@@ -10,6 +10,10 @@ $$\forall (k : \operatorname{Cardinal}), (1 \le k) \Rightarrow ((k \le \operator
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Additive/HooshmandQuestion332.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hooshmand-2026-question-3-32` (proved) by `D5/S3/Arith/Additive/HooshmandQuestion332.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hooshmand-2026-question-3-32","declaration_gid":"D5/S3/Arith/Additive/HooshmandQuestion332.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Mohammad Hadi Hooshmand (2026). *Subindices and subfactors of infinite groups and numbers*. DOI: [10.48550/arXiv.2604.08724](https://doi.org/10.48550/arXiv.2604.08724). URL: <https://arxiv.org/abs/2604.08724v1>.
