@@ -486,34 +486,6 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end TorusDisplacementCoeEqZeroIff
 
-namespace TorusDisplacementLocalizes
-
-def arena : Arena where
-  signature := (signature (Torus) (ℝ))
-  Law r := ∀ {δ : ℝ}, 0 < δ →
-      ∃ η > 0, ∀ h : Torus, r.readout () () h ≤ η → dist h 0 < δ
-
-private theorem rejected : ¬ arena.Law (constantReadout (0 : ℝ)) := by
-  intro h
-  obtain ⟨η, hη, hnear⟩ := h (dist_pos.mpr phaseHalf_ne_zero)
-  exact (lt_irrefl _) (hnear phaseHalf hη.le)
-
-def family : Registration arena (type_of% @torusDisplacement_localizes) where
-  actual := readout% (Torus, ℝ) torusDisplacement
-  bridge := Iff.rfl
-  variation := ⟨@torusDisplacement_localizes, _, rejected⟩
-  sensitivity := SingleDependentReadout.sensitivity arena.Law _ _ rejected
-  dependence := observe torusDisplacement_dependence
-
-def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@torusDisplacement_localizes) (Realization (signature (Torus) (ℝ))) Unit Unit :=
-  sourceAudit% torusDisplacement_localizes TorusDisplacementLocalizes (arena, family)
-    (readout% (Torus, ℝ) torusDisplacement)
-    (#["body", "body", "arg", "body", "arg", "body", "domain", "fn", "arg"],
-      false, (some #["arg"]))
-
-end TorusDisplacementLocalizes
-
 namespace MemAlmostPeriodsIff
 
 def arena : Arena where

@@ -242,30 +242,6 @@ theorem torusDisplacement_coe_eq_zero_iff (x y : ℝ) :
   exact ⟨fun ⟨⟨n, hn⟩, ⟨m, hm⟩⟩ => ⟨n, m, hn, hm⟩,
     fun ⟨n, m, hn, hm⟩ => ⟨⟨n, hn⟩, ⟨m, hm⟩⟩⟩
 
-/-- Every sufficiently small displacement lies in a prescribed neighborhood of zero. -/
-theorem torusDisplacement_localizes {δ : ℝ} (hδ : 0 < δ) :
-    ∃ η > 0, ∀ h : Torus, torusDisplacement h ≤ η → dist h 0 < δ := by
-  let K : Set Torus := {h | δ ≤ dist h 0}
-  have hK : IsCompact K :=
-    (isClosed_le continuous_const (continuous_id.dist continuous_const)).isCompact
-  by_cases hne : K.Nonempty
-  · obtain ⟨hmin, hmem, hminle⟩ :=
-      hK.exists_isMinOn hne continuous_torusDisplacement.continuousOn
-    have hpos : 0 < torusDisplacement hmin := by
-      refine lt_of_le_of_ne (torusDisplacement_nonneg hmin) (Ne.symm ?_)
-      intro hz
-      have e := (torusDisplacement_eq_zero_iff hmin).1 hz
-      have hm : δ ≤ dist hmin 0 := hmem
-      rw [e, dist_self] at hm
-      exact hδ.not_ge hm
-    refine ⟨torusDisplacement hmin / 2, by positivity, fun h hh => ?_⟩
-    by_contra! hbad
-    have hle : torusDisplacement hmin ≤ torusDisplacement h :=
-      hminle (show h ∈ K from hbad)
-    linarith
-  · refine ⟨1, zero_lt_one, fun h _ => ?_⟩
-    exact lt_of_not_ge fun hh => hne ⟨h, hh⟩
-
 /-- Definition 2.9 uses every real shift and allows equality at the tolerance. -/
 def almostPeriods (ε : ℝ) : Set ℝ := {τ | translationError τ ≤ ε}
 
