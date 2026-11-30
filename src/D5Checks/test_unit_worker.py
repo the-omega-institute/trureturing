@@ -89,6 +89,23 @@ class WorkerTests(unittest.TestCase):
                     worker.Compiler.build([compiler], self.directory, {})
             self.assertEqual(query.call_args.args[0], ["lake", "-f", "strict", "query", "+A:lean", "+A:olean"])
 
+    def test_hosted_package_collects_c_from_the_witness_build(self):
+        view = self.directory / "projection"
+        build = self.directory / "witness-build"
+        descriptor = self.directory / "package.toml"
+        layout = (["lake"], {"": self.directory / "host/lib/lean", "OmegaBuild": view})
+        with patch.object(worker, "unit_layout", return_value=layout), patch.object(
+                worker, "hosted_package_config", return_value=descriptor):
+            for setting, subdir in [("", "ir"), ('irDir = "generated"', "generated")]:
+                with self.subTest(subdir=subdir):
+                    descriptor.write_text(f'buildDir = "{build}"\n{setting}\n')
+                    compiler = worker.Compiler(dict(module="OmegaBuild.Commands", backend="hosted",
+                                                    source="src/OmegaBuild/Commands.lean"), (view, "basis"))
+                    facets = dict(compiler.facets())
+                    self.assertEqual(facets[Path("lib/lean/OmegaBuild/Commands.olean")],
+                                     view / "OmegaBuild/Commands.olean")
+                    self.assertEqual(facets[Path("ir/OmegaBuild/Commands.c")], build / subdir / "OmegaBuild/Commands.c")
+
     def test_ci_build_charges_both_native_and_olean_lake_queries(self):
         source = self.directory / "Native.lean"
         library = self.directory / "lib/lean"
