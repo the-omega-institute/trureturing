@@ -5,7 +5,7 @@ year: 2026
 title: Cryptids — formal RH Chebyshev psi estimate and analytic source closure
 doi: null
 url: https://github.com/google-deepmind/cryptids/blob/e5f59ed70d1549a61ef8873a6fbae9268fdbd557/Cryptids/Semantics/Riemann/Analytic.lean
-claim: The original formal proof derives the real-variable Chebyshev psi estimate with coefficient seven eighths for every x at least 5000 under the Riemann hypothesis.
+claim: The original formal proof derives the real-variable Chebyshev psi estimate with coefficient seven eighths for every x at least 5000 when applied to the repository’s frozen riemannHypothesis theorem.
 strata_touched:
   - D5/S3/Weil/Mertens/Cryptids/Schoenfeld
 license: Apache-2.0
@@ -24,8 +24,7 @@ $$
 |\psi(x)-x|\le\frac78\sqrt{x}(\log x)^2,
 $$
 
-where $\psi$ is Mathlib's `Chebyshev.psi` and the RH premise is Mathlib's
-`RiemannHypothesis`. The 17 modules under `D5/S3/Weil/Mertens/Cryptids/`
+where $\psi$ is Mathlib's `Chebyshev.psi`. Applying the displayed implication to [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) gives the stated estimate for every real $x\ge5000$. The 17 modules under `D5/S3/Weil/Mertens/Cryptids/`
 transplant this original formal proof and its necessary analytic closure;
 they are not a new local discovery, a newly peer-reviewed paper, or a proof of RH.
 

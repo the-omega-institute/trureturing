@@ -420,7 +420,7 @@ $$
 \tag{FG9}
 $$
 
-Conversely, under RH the same $G$ has no poles inside the unit disk.
+The Riemann Hypothesis gives the converse: the same $G$ has no poles inside the unit disk.
 The standard Cauchy coefficient bound on every smaller disk gives the
 all-index root bound, hence its Fibonacci restriction. This is the known
 RH-to-growth implication, also recorded in Lagarias's all-index criterion

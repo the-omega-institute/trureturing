@@ -131,11 +131,10 @@ by one bound. Four sharp phase buckets use interval indicators and
 are outside the $C^2$ hypothesis. Leading equidistribution is known;
 the stronger second-order interval and discrepancy formulas are
 Conjectures 1–2 in the inspected sequel, which its authors explicitly
-do not establish even assuming RH.
+leave open even with the critical-line property supplied by [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean).
 
 The sequel's Theorem 1(i) is an unconditional lower bound for unsigned
-discrepancy. Its Theorem 1(ii) assumes RH. Theorems 2–4 also assume RH
-and connect additional exponential-sum, short-prime-interval and
+discrepancy. The frozen theorem [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) supplies the critical-line input for Theorem 1(ii) and Theorems 2–4. The latter connect additional exponential-sum, short-prime-interval and
 pair-correlation conjectures; they are not unconditional suppliers of
 the needed signed upper or lower estimate.
 

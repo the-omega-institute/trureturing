@@ -276,7 +276,7 @@ def local_report_present(destination, name):
             and all((destination / path).is_file() and not (destination / path).is_symlink() for path in paths))
 
 
-def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verified=None):
+def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verified=None, addresses=None):
     hits = set()
     with tempfile.TemporaryDirectory() as temporary:
         directory = Path(temporary)
@@ -284,10 +284,12 @@ def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verif
         if not all(valid_digest(key) for key in keys):
             raise ValueError("invalid report input key for Actions Cache")
         request = directory / "requested.json"
-        request.write_text(json.dumps(sorted(keys)))
+        operation = "get" if addresses is None else "get-assigned"
+        inputs = sorted(keys) if addresses is None else {key: addresses[name] for key, name in keys.items()}
+        request.write_text(json.dumps(inputs))
         checkpoint = directory / "hits.json"
         try:
-            subprocess.run(["node", bridge, "get", str(request), str(directory)],
+            subprocess.run(["node", bridge, operation, str(request), str(directory)],
                            cwd=root, timeout=READ_SECONDS, check=True)
         except (subprocess.TimeoutExpired, subprocess.CalledProcessError) as error:
             if not checkpoint.is_file():
@@ -346,7 +348,7 @@ def restore_compilers(root, requested, lake_seed):
     return {k: v for k, v in stats.items() if k not in ("restored", "reports_requested", "reports_restored")}
 
 
-def restore(root, requested, *, with_published=False):
+def restore(root, requested, *, with_published=False, actions_only=False):
     result = dict(requested=0, already_present=0, restored=0, missed=0, versions=[],
                   actions_cache_restored=0, release_restored=0)
     if not requested:
@@ -379,7 +381,7 @@ def restore(root, requested, *, with_published=False):
                 except READ_ERRORS as error:
                     warn("promoted reports unavailable", error)
                 wanted.difference_update(restored)
-        if wanted:
+        if wanted and not actions_only:
             remote = Remote(root, time.monotonic() + READ_SECONDS, kind="report")
             tip = protected_tip(remote)
             lineage = {tip}
@@ -406,13 +408,15 @@ def restore(root, requested, *, with_published=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--targets-file", required=True, type=Path)
-    parser.add_argument("--with-published", action="store_true")
+    sources = parser.add_mutually_exclusive_group()
+    sources.add_argument("--with-published", action="store_true")
+    sources.add_argument("--actions-only", action="store_true")
     parser.add_argument("--compilers-only", action="store_true")
     parser.add_argument("--lake-seed", action="store_true")
     args = parser.parse_args(argv)
     targets = args.targets_file.read_text().split()
     stats = (restore_compilers(ROOT, targets, args.lake_seed) if args.compilers_only
-             else restore(ROOT, targets, with_published=args.with_published))
+             else restore(ROOT, targets, with_published=args.with_published, actions_only=args.actions_only))
     print(json.dumps(stats, separators=(",", ":")))
 
 
