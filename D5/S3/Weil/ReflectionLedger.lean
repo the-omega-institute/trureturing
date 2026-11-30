@@ -7,6 +7,11 @@
 
 import D5.S3.Weil.LabeledZeta
 
+/-! # Conjugate reflection of the scaling ledger
+
+The map `s ↦ 1 - conj s` negates each scaling entry and fixes exactly the critical line.
+-/
+
 namespace D5.S3.Weil.ReflectionLedger
 
 open D5.S3.Weil.Convention D5.S3.Weil.LabeledZeta

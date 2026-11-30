@@ -8,6 +8,12 @@
 import D5.S3.Weil.ReflectionLedger
 import Mathlib.Analysis.Analytic.Uniqueness
 
+/-! # The completed zeta and xi functions
+
+The entire xi function is invariant under `s ↦ 1 - s`. For a function with both reflection
+and conjugation symmetry, every zero generates zeros at its three symmetry images.
+-/
+
 namespace D5.S3.Zeros.CompletedZeta
 
 open Filter Set

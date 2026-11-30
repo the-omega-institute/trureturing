@@ -3,10 +3,18 @@
    mirror-B: D5/B/S3/Zeros/Jensen/JensenPolynomialObstruction
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   digest: Failure of a real-zero criterion has a negative coefficient or a finite nonhyperbolic Jensen witness. -/
+   digest: Failure of the assumed criterion yields a sign or hyperbolicity obstruction. -/
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Tactic
+
+/-! # A finite Jensen polynomial obstruction
+
+Let `P` be a proposition and let `gamma m = m! * coefficient m`. Assume `P` implies that all
+Jensen polynomials are hyperbolic, and that nonnegative coefficients together with hyperbolicity
+of all Jensen polynomials imply `P`. If `P` fails, some coefficient is negative or some Jensen
+polynomial is nonhyperbolic.
+-/
 
 /- Library-search audit trail (2026-09-02):
    * Repository searches for Jensen polynomials, hyperbolicity, Laguerre-Polya,

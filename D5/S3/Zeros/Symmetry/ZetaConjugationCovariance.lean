@@ -19,6 +19,11 @@
 import D5.S3.Zeros.CompletedZeta
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 
+/-! # Complex conjugation of zeta and xi
+
+The Riemann zeta function, its completion and the entire xi function commute with conjugation.
+-/
+
 namespace D5.S3.Zeros.Symmetry.ZetaConjugationCovariance
 
 open Complex MeasureTheory Set

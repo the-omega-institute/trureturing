@@ -10,8 +10,6 @@ import Mathlib.Analysis.Distribution.TestFunction
 import Mathlib.Analysis.Fourier.FourierTransform
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 
-namespace D5.S3.Weil.Convention
-
 /-!
 The convention is the angular-frequency normalization
 `hat g (xi) = integral x, exp (-i * xi * x) * g x`.  Thus the inverse
@@ -22,6 +20,8 @@ transform carries `1 / (2 * pi)`.  Mathlib's real Fourier transform uses
 The exact Weil explicit-formula identity is deliberately absent.  It is a
 later binding obligation (D5-T0018-F), not a theorem of this convention file.
 -/
+
+namespace D5.S3.Weil.Convention
 
 /-- Whether the pinned mathlib tree directly supplies a requested analytic object. -/
 inductive MathlibAvailability where
