@@ -92,7 +92,7 @@ lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
 
 lean-report-scoped:
-	@/bin/bash tools/scripts/report/lean-report-scoped.sh --targets "$(LEAN_TARGETS)"
+	@/bin/bash .github/scripts/scoped-inspector.sh "$(LEAN_TARGETS)"
 
 lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 	@python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
