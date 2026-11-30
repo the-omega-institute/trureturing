@@ -590,8 +590,11 @@ def main():
         raise ValueError("invalid pinned compiler release")
     with tempfile.TemporaryDirectory() as directory:
         receipts = Path(directory) / "receipts.json"
-        cache("compiler-receipts", args.plan, receipts)
-        schedule = Schedule(plan, read(args.pending), read(receipts))
+        pending = read(args.pending)
+        if "receipts" not in pending:
+            cache("compiler-receipts", args.plan, receipts)
+            pending["receipts"] = read(receipts)
+        schedule = Schedule(plan, pending, pending.pop("receipts"))
 
         def refresh(phase):
             cache("compiler-receipts", args.plan, receipts)

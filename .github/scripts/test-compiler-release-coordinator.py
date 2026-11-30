@@ -79,6 +79,34 @@ class Actions:
 
 
 class ScheduleTests(unittest.TestCase):
+    def test_dispatch_uses_prepared_receipts_and_refreshes_after_failure(self):
+        plan, pending = example([[]], [[0]])
+        source = "a" * 40
+        plan.update(kind="compiler", source=source, version="lean-modules-" + source)
+        fresh = {key(0): receipt(plan, key(0))}
+        with tempfile.TemporaryDirectory() as directory:
+            plan_path = Path(directory, "plan.json")
+            pending_path = Path(directory, "pending.json")
+            plan_path.write_text(json.dumps(plan))
+
+            def scan(operation, path, output):
+                self.assertEqual((operation, path), ("compiler-receipts", plan_path))
+                output.write_text(json.dumps(fresh))
+
+            for prepared in ({}, {"receipts": {}}, {"receipts": fresh}):
+                with self.subTest(prepared=prepared):
+                    pending_path.write_text(json.dumps({**pending, **prepared}))
+                    argv = ["coordinator", "--plan", str(plan_path), "--pending", str(pending_path)]
+
+                    def dispatch(github, schedule, maximum, unit_size, shard_size, refresh):
+                        self.assertEqual(schedule.receipts, prepared.get("receipts", fresh))
+                        self.assertEqual(cache.call_count, int("receipts" not in prepared))
+                        self.assertEqual(refresh("units"), (fresh, None))
+
+                    with patch("sys.argv", argv), patch.object(controller, "cache", side_effect=scan) as cache, \
+                            patch.object(controller, "coordinate", side_effect=dispatch):
+                        controller.main()
+
     def test_progress_counts_only_accepted_work_and_uses_the_pinned_scope(self):
         plan, pending = example([[], [], []], [[0], [1]])
         pending = dict(units=[key(0), key(1)], lanes=[1], lane_units={"1": [key(1)]})
