@@ -158,7 +158,12 @@ theorem pell_zeta_tail_prefix (k : ℕ) (hk : 1 ≤ k) :
   have h := zeta_tail_prefix (pellIndex k) (by omega)
   exact ⟨by simpa only [hqReal] using h.2.1, by simpa only [hqReal] using h.2.2.1⟩
 
-/- Admission basis: escape-witness for zeta_tail_prefix and open-problem-resolution
-   for the two actual Pell floors in pell_zeta_tail_prefix (#36631). -/
+/- Joint first-freeze admission: escape-witness. Both `zeta_tail_prefix` and
+   `pell_zeta_tail_prefix` have proof_shape `content` on this delta. The Pell
+   proof specializes at `pellIndex k ≥ 3` and uses the uniform half-tail enclosure,
+   the Möbius preimage with `x > 1`, and the reciprocal bounds for the first two
+   actual floors. The `N = 1` branch and the third-floor calculation contribute
+   only to the broader prefix. Once `zeta_tail_prefix` is a frozen premise, the
+   Pell step is specialization and projection with Pell index arithmetic. -/
 
 end D5.S3.Arith.ContinuedFractions.FeldmanZetaTail
