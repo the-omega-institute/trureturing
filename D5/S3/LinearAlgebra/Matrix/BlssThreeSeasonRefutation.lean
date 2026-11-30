@@ -143,6 +143,145 @@ private theorem exp_seasonThree_witness (h : ℝ) :
 
 private def normalized (u v : ℝ) : Mat := !![u, 0, v; u * v, u, 0; v ^ 2, v, u]
 
+/-- The transfer entry after removing the common exponential of the low growth rate. -/
+private def transfer (m d h : ℝ) : ℝ :=
+  if d = 0 then m * h else (m / d) * (Real.exp (d * h) - 1)
+
+private theorem exp_square_zero (N : Mat) (hN : N ^ 2 = 0) :
+    NormedSpace.exp N = 1 + N := by
+  rw [NormedSpace.exp_eq_tsum_rat]
+  dsimp only
+  rw [tsum_eq_sum (s := Finset.range 2)]
+  · simp [Finset.sum_range_succ]
+  · intro n hn
+    have h : 2 ≤ n := Nat.le_of_not_gt (by simpa [Finset.mem_range] using hn)
+    rw [← Nat.add_sub_of_le h, pow_add, hN, zero_mul, smul_zero]
+
+private theorem exp_diagonal_transfer (i j : Fin 3) (hij : i ≠ j) (b m d h : ℝ) :
+    NormedSpace.exp (diagonal (fun k => h * b + if k = j then d * h else 0) +
+      single i j (h * m) : Mat) =
+    Real.exp (b * h) •
+      (diagonal (fun k => if k = j then Real.exp (d * h) else 1) +
+        single i j (transfer m d h)) := by
+  by_cases hd : d = 0
+  · subst d
+    let N : Mat := single i j (h * m)
+    have hn : N ^ 2 = 0 := by simp [N, pow_two, hij.symm]
+    have hc : Commute (diagonal (fun _ : Fin 3 => h * b) : Mat) N :=
+      Matrix.scalar_commute _ (fun _ => Commute.all _ _) _
+    simp only [zero_mul, ite_self, add_zero]
+    rw [Matrix.exp_add_of_commute _ _ hc, exp_square_zero _ hn, Matrix.exp_diagonal,
+      Pi.exp_def, ← Real.exp_eq_exp_ℝ, mul_comm h b]
+    simp only [transfer, ite_true, zero_mul, Real.exp_zero, ite_self, diagonal_one]
+    rw [← Matrix.smul_eq_diagonal_mul]
+    congr 2
+    simp [N, mul_comm h m]
+  · let c := m / d
+    let P : Mat := 1 + single i j c
+    let Q : Mat := 1 - single i j c
+    let t : Fin 3 → ℝ := fun k => h * b + if k = j then d * h else 0
+    have hsq : (single i j c : Mat) * single i j c = 0 := by simp [hij.symm]
+    have hpq : P * Q = 1 := by simp [P, Q, add_mul, mul_sub, hsq]
+    have hqp : Q * P = 1 := by
+      simp [P, Q, sub_mul, mul_add, hsq]
+    have shear (x : Fin 3 → ℝ) :
+        P * diagonal x * Q = diagonal x + single i j (c * (x j - x i)) := by
+      have hl : (single i j c : Mat) * diagonal x = single i j (c * x j) := by
+        ext k l
+        rw [Matrix.mul_diagonal]
+        by_cases e : i = k ∧ j = l
+        · rcases e with ⟨rfl, rfl⟩
+          simp
+        · simp [Matrix.single_apply, e]
+      have hr : diagonal x * (single i j c : Mat) = single i j (x i * c) := by
+        ext k l
+        rw [Matrix.diagonal_mul]
+        by_cases e : i = k ∧ j = l
+        · rcases e with ⟨rfl, rfl⟩
+          simp
+        · simp [Matrix.single_apply, e]
+      rw [show P = 1 + single i j c from rfl, show Q = 1 - single i j c from rfl]
+      simp [add_mul, mul_sub, hl, hr, mul_add, hij.symm]
+      ext k l
+      by_cases e : i = k ∧ j = l
+      · rcases e with ⟨rfl, rfl⟩
+        simp [sub_mul, mul_sub]
+        ring
+      · simp [Matrix.single_apply, e]
+    have hA : (diagonal t + single i j (h * m) : Mat) = P * diagonal t * Q := by
+      rw [shear]
+      congr 2
+      simp [t, hij, c]
+      field_simp
+    change NormedSpace.exp (diagonal t + single i j (h * m) : Mat) = _
+    rw [exp_shear _ P Q t hpq hqp hA, shear]
+    have he (k : Fin 3) :
+        Real.exp (t k) = Real.exp (b * h) * (if k = j then Real.exp (d * h) else 1) := by
+      by_cases hk : k = j <;> simp [t, hk, Real.exp_add, mul_comm h b]
+    ext k l
+    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    rw [he j, he i]
+    simp only [ite_self, ite_eq_right hij, transfer, ite_eq_right hd, c]
+    by_cases eql : k = l
+    · subst l
+      have en : ¬(i = k ∧ j = k) := fun ⟨e₁, e₂⟩ => hij (e₁.trans e₂.symm)
+      simp [Matrix.diagonal_apply, Matrix.single_apply, en, he]
+    · by_cases e : i = k ∧ j = l
+      · rcases e with ⟨rfl, rfl⟩
+        simp [Matrix.diagonal_apply, hij]
+        ring
+      · simp [Matrix.diagonal_apply, eql, Matrix.single_apply, e]
+
+private def companion (u v : ℝ) : Mat := !![0, 0, 1; u, 0, 0; v, 1, 0]
+
+private theorem normalized_eq_companion_cube (u v : ℝ) :
+    normalized u v = companion u v ^ 3 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [normalized, companion, pow_succ, Matrix.mul_apply, Fin.sum_univ_three]
+
+private theorem monodromy_eq_companion_cube (a b m T : ℝ) :
+    monodromy a b m T = Real.exp (b * T) •
+      companion (Real.exp ((a - b - m) * (T / 3))) (transfer m (a - b - m) (T / 3)) ^ 3 := by
+  let h := T / 3
+  let d := a - b - m
+  let u := Real.exp (d * h)
+  let v := transfer m d h
+  have h₁ : h • seasonOne a b m =
+      diagonal (fun k => h * b + if k = (0 : Fin 3) then d * h else 0) +
+        single 1 0 (h * m) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [seasonOne, Matrix.diagonal_apply, Matrix.single_apply, d] <;> ring
+  have h₂ : h • seasonTwo a b m =
+      diagonal (fun k => h * b + if k = (2 : Fin 3) then d * h else 0) +
+        single 0 2 (h * m) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [seasonTwo, Matrix.diagonal_apply, Matrix.single_apply, d] <;> ring
+  have h₃ : h • seasonThree a b m =
+      diagonal (fun k => h * b + if k = (1 : Fin 3) then d * h else 0) +
+        single 2 1 (h * m) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [seasonThree, Matrix.diagonal_apply, Matrix.single_apply, d] <;> ring
+  have hscale : Real.exp (b * h) * Real.exp (b * h) * Real.exp (b * h) = Real.exp (b * T) := by
+    rw [← Real.exp_add, ← Real.exp_add]
+    congr 1
+    dsimp [h]
+    ring
+  change NormedSpace.exp (h • seasonThree a b m) *
+    NormedSpace.exp (h • seasonTwo a b m) * NormedSpace.exp (h • seasonOne a b m) =
+      Real.exp (b * T) • companion u v ^ 3
+  rw [h₁, h₂, h₃, exp_diagonal_transfer 2 1 (by decide), exp_diagonal_transfer 0 2 (by decide),
+    exp_diagonal_transfer 1 0 (by decide), ← normalized_eq_companion_cube]
+  simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← mul_assoc, hscale]
+  apply congrArg (fun X : Mat => Real.exp (b * T) • X)
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [normalized, u, v, Matrix.mul_apply, Fin.sum_univ_three, Matrix.diagonal_apply,
+      Matrix.single_apply, pow_two]
+
 private theorem monodromy_witness (T : ℝ) :
     monodromy 1 (-1) 3 T =
       Real.exp (-T) • normalized (Real.exp (-(T / 3))) (3 * (1 - Real.exp (-(T / 3)))) := by
