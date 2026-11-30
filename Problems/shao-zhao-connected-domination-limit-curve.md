@@ -14,9 +14,10 @@ motivation_gids:
 
 Shao and Zhao, arXiv:2609.06569v5, §5.2, Open Problem 4, ask whether genuine
 limit curves in the sense of the complete-bipartite analysis of Brown and Tufts
-can arise from natural families of connected domination roots. The target
-here is this clause. For a finite connected simple graph $G$, write $G[S]$
-for the subgraph induced by a vertex subset $S$. The source polynomial is
+can arise from natural families of connected domination roots. The pendant
+theta family below gives such a curve. For a finite connected simple graph
+$G$, write $G[S]$ for the subgraph induced by a vertex subset $S$. The source
+polynomial is
 
 $$
 D_c(G,z)=\sum_{\substack{S\subseteq V(G),\;G[S]\ \mathrm{connected}\\
@@ -26,7 +27,7 @@ $$
 Connectedness requires a nonempty induced graph with a path between each
 pair of vertices. The sum counts each actual subset once.
 [Versioned source](https://arxiv.org/html/2609.06569v5#S5.SS2.SSS0.Px4) ·
-[Library note](../Library/GraphInvariants/shao2026roots.md)
+[Library note](../Library/Zeros/shao2026roots.md)
 
 For each integer $n\ge1$, let $T_n$ have two terminals $a,b$, $n$ paths
 $a,u_i,v_i,b$ with distinct internal vertices, and private pendant leaves
@@ -40,10 +41,10 @@ nonreal points off $|1+z|=1$. [Preregistration](https://github.com/the-omega-ins
 
 ## Motivation
 
-The frozen module in the front matter supplies the domination predicate
-via `SimpleGraph.IsDominating`. Its condition that every vertex belongs
-to the set or has a neighbour in it matches the source. The additional
-condition here is connectivity of the graph induced by that same set.
+The module in the front matter provides the related predicate `SimpleGraph.IsDominating`.
+`ConnectedSelections` defines `IsDominatingSet` directly for the pendant
+theta graph. Every vertex belongs to the set or has a neighbour in it.
+The induced graph on the same set must also be connected.
 
 ## Gap
 
@@ -93,29 +94,32 @@ equality of the moduli. Every root belongs to $\{-1\}\cup E$. This set
 is closed by continuity of the moduli, so it contains every finite root
 limit. The fixed root $-1$ is attained at all positive indices.
 
-On $\mathbb C\setminus\{-1/2\}$ define
-$R(z)=(1+z)^2/(1+2z)$. The pole $-1/2$ lies outside $E$, since the two
-moduli there are $1/4$ and $0$. For $w\in E$, $R(w)$ has modulus one.
-On any open disk excluding the pole, $R$ is holomorphic and nonconstant.
-Constancy with value $c$ would force the monic quadratic
-$(1+z)^2-c(1+2z)$ to vanish throughout the disk. The open mapping theorem
-therefore makes the image of each such disk centred at $w$ an open
-neighbourhood of $R(w)$.
+For the reverse inclusion, Lean constructs an approximating root at every
+positive index. Use the fixed root at $z=0$. For any other $z\in E$, put
+$w=(1+z)^2/(1+2z)$. The pole $-1/2$ lies outside $E$ since the two sides
+of its defining equation there are $1/4$ and $0$. Thus $|w|=1$.
+If $w=1$, the equation $(1+z)^2=1+2z$ forces $z=0$.
+Set $c=z+1-w$. Expanding $(1+z)^2=w(1+2z)$ gives
+$c^2=w(w-1)\ne0$.
 
-In each image neighbourhood we can find a root of unity of prime order
-above any specified bound. Its intersection with the unit circle contains
-an arc parametrized by $e^{2\pi i t}$ for $t$ in a nonempty open interval
-inside $(0,1)$. For each sufficiently large prime $p$, the interval
-contains a fraction $k/p$ with $1\le k<p$, giving order $p$. Starting with
-$n_0=0$, for $j\ge1$ choose a disk centred at $w$ of radius at most $1/j$
-excluding the pole. In its image choose a root of unity of prime order
-$n_j>n_{j-1}$ and take a preimage $z_j$ in the disk. Then $R(z_j)^{n_j}=1$
-and multiplication by $(1+2z_j)^{n_j}$ makes the difference of powers
-vanish. Thus $D_c(T_{n_j},z_j)=0$ and $z_j\to w$. This argument also
-applies at critical points of $R$. Together the two inclusions give
-the finite root-limit set $\{-1\}\cup E$.
+Use the principal argument to set $\alpha=(\arg w+2\pi)/(2\pi)>0$,
+so $\exp(2\pi i\alpha)=w$. For each $n\ge1$, take
+$u_n=\exp(2\pi i\lfloor n\alpha\rfloor/n)$. Then $u_n^n=1$ and $u_n\to w$,
+since $0\le\alpha-\lfloor n\alpha\rfloor/n<1/n$. Define
 
-### A noncircular arc
+$$
+s_n=\left(\frac{u_n(u_n-1)}{c^2}\right)^{1/2},
+\qquad z_n=u_n-1+c\,s_n,
+$$
+
+using the principal complex square root. The quotient tends to $1$, where
+the square root is continuous and equals $1$. Hence $z_n\to w-1+c=z$.
+Because $c^2s_n^2=u_n(u_n-1)$, expanding $(z_n+1-u_n)^2$ gives
+$(1+z_n)^2=u_n(1+2z_n)$. Raising this equality to the $n$th power makes
+the difference of powers vanish, so $D_c(T_n,z_n)=0$. Together the
+two inclusions give the finite root-limit set $\{-1\}\cup E$.
+
+### An explicit arc outside the shifted unit circle
 
 Write $z=t-1+iy$. The equation for $E$, after squaring nonnegative
 quantities, is
@@ -128,9 +132,11 @@ For $0\le t\le1/2$, let $s=\sqrt{5-4t}$ and
 $y(t)=\sqrt{2-t^2+s}$. Here $s$ and $y(t)$ are strictly positive. The
 two sides of the displayed equation become $(2+s)^2$ and $9-4t+4s$
 respectively, which agree by $s^2=5-4t$. Thus $\gamma(t)=t-1+iy(t)$
-lies in $E$. It is continuous and injective because its real part
-recovers $t$. Every point on the arc is nonreal and satisfies
-$|1+\gamma(t)|^2=2+s>1$.
+lies in $E$. The square roots are continuous and the real part recovers
+$t$, so $\gamma$ is continuous and injective. Every point on the arc
+has positive imaginary part and satisfies $|1+\gamma(t)|^2=2+s>1$.
+
+### Prose proof that the arc lies on no circle
 
 If the arc lay in a circle centred at $A-1+iB$ with radius $r$, then
 $(t-A)^2+(y(t)-B)^2=r^2$. Hence $2By(t)=s-2At+c$ for a real constant
@@ -142,7 +148,8 @@ $$
  =\left(\frac A2s^2+s+c-\frac{5A}{2}\right)^2 .
 $$
 
-Comparing the $s^4$ coefficients gives $-B^2/4=A^2/4$, so $A=B=0$.
+Equality on an interval forces equality of coefficients. Comparing the $s^4$
+coefficients gives $-B^2/4=A^2/4$, so $A=B=0$.
 Then the left side vanishes identically and the right side has $s^2$
 coefficient $1$, a contradiction. The arc lies on no circle.
 
@@ -157,8 +164,20 @@ the arc, would refute the corresponding geometric claim.
 
 ## Evidence
 
-- **Mathematical proof.** The route above derives the identity and the
-  full finite root-limit set and verifies the arc by explicit algebra.
+- **Compiled Lean statements.** The five pendant theta modules classify
+  connected dominating subsets, sum their weights, characterize the finite
+  root-limit set, verify the arc parametrization, and assemble the results
+  in `ConnectedDominationRoots.result`. Its formula is an equality of complex
+  evaluations for every $n\ge1$ and $z\in\mathbb C$. The theorem proves
+  that $\gamma$ is continuous and injective on $[0,1/2]$, that the interval
+  has an interior point, and that every image point is a root limit with
+  positive imaginary part and $|1+z|>1$. The exclusion of every circle is
+  proved in prose above.
+  [ConnectedSelections](../D5/S3/Combinatorics/Graph/PendantTheta/ConnectedSelections.lean) ·
+  [SelectionWeights](../D5/S3/Combinatorics/Graph/PendantTheta/SelectionWeights.lean) ·
+  [RootLimits](../D5/S3/Combinatorics/Graph/PendantTheta/RootLimits.lean) ·
+  [EquimodularArc](../D5/S3/Combinatorics/Graph/PendantTheta/EquimodularArc.lean) ·
+  [ConnectedDominationRoots](../D5/S3/Combinatorics/Graph/PendantTheta/ConnectedDominationRoots.lean)
 - **Finite check.** The issue's exact-result comment reports independent
   subset enumeration by domination and induced reachability for
   $1\le n\le6$. Every coefficient agreed, including the check of all
@@ -169,18 +188,18 @@ the arc, would refute the corresponding geometric claim.
   `SimpleGraph.induce`, and
   `Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected` supplies
   `SimpleGraph.Connected` and `SimpleGraph.Reachable`.
-  `Mathlib.Analysis.Complex.OpenMapping` supplies
-  `AnalyticOnNhd.is_constant_or_isOpen` on a preconnected set, and
-  `Mathlib.RingTheory.RootsOfUnity.Complex` supplies
-  `Complex.isPrimitiveRoot_exp_of_coprime` for a nonzero order and a
-  coprime numerator. `Mathlib.Analysis.Real.Sqrt` supplies
-  `Real.continuous_sqrt` and `Real.sq_sqrt`, the latter for nonnegative
-  radicands.
+  `Mathlib.Analysis.SpecificLimits.Basic` supplies
+  `tendsto_nat_floor_mul_div_atTop` for the angle approximation.
+  `Mathlib.Analysis.SpecialFunctions.Pow.Continuity` supplies
+  `continuousAt_cpow_const` for continuity of the complex square root at $1$,
+  and `Mathlib.Analysis.SpecialFunctions.Pow.Complex` supplies
+  `Complex.cpow_ofNat_inv_pow` for squaring it. `Mathlib.Analysis.Real.Sqrt`
+  supplies `Real.continuous_sqrt` and `Real.sq_sqrt` for the real
+  square roots in the arc parametrization.
 
 ## Triage
 
-Theorem-level mathematical result for the genuine-curve clause. Lean proof,
-kernel and axiom checks, and freeze for this family are pending.
+Theorem-level result for the limit-curve clause.
 
 ## ASSUMED-UNVERIFIED
 
