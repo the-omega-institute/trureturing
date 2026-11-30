@@ -4,13 +4,12 @@ on:
     branches: [test/compiler-waiting-run-36721]
 permissions: {}
 concurrency:
-  group: ${{ github.run_attempt == 1 && 'compiler-intake-sample-36721' || format('compiler-retry-sample-36721-{0}-{1}', github.run_id, github.run_attempt) }}
+  group: compiler-cross-sample-36721
   cancel-in-progress: false
-  queue: single
+  queue: max
 jobs:
-  publish:
-    concurrency:
-      group: compiler-writer-sample-36721
-      cancel-in-progress: false
-      queue: max
-    uses: ./.github/workflows/ci-writer-state-fixture.yml
+  pin:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - run: sleep 200
