@@ -118,11 +118,16 @@ private theorem no_forbidden {R B : Finset (Q 9)} (h : Candidate R B) (xs : List
     omega
 
 open Classical in
-private theorem blue_word_clear {R B : Finset (Q 9)} (h : Candidate R B) (xs : List Pair)
+theorem blue_word_clear_with {R B : Finset (Q 9)} (h : Candidate R B) (xs : List Pair)
+    (blue mixed : List Nat)
     (hR : ∀ w : Word, w ∈ chosenRed xs ↔ cubeBitVec 9 w ∈ R ∧ parity (cubeBitVec 9 w) = false)
-    (hB : chosenSupport B false = blueSupport.map cubeMask.toEmbedding)
+    (hB : ∀ p : Mask, cubeMask p ∈ chosenSupport B false → blue.contains p.val = true)
+    (hsmall : ∀ q ∈ mixed, q < 16)
+    (hline : ∀ (p q : Mask), p.val ∈ mixed → q.val ∈ mixed → ∀ u : Q 5,
+      lift u (cubeMask p) ∈ bank B transverse false (cubeMask p) →
+      lift u (cubeMask q) ∈ bank B transverse false (cubeMask q))
     {w : Word} (hw : cubeBitVec 9 w ∈ B) (hpar : parity (cubeBitVec 9 w) = false) :
-    w ∈ availableBlue xs := by
+    w ∈ availableBlueWith blue mixed xs := by
   let p : Mask := ⟨w.toNat / 32, (bankWord_reconstruct w).2⟩
   let u := BitVec.ofNat 5 w.toNat
   have hword : bankWord p.val u = w := (bankWord_reconstruct w).1
@@ -132,32 +137,23 @@ private theorem blue_word_clear {R B : Finset (Q 9)} (h : Candidate R B) (xs : L
   have hp' : parity (lift (cubeBitVec 5 u) (cubeMask p)) = false := by
     rw [← (bankWord_decode p u).1, hword]
     exact hpar
-  have hb : p ∈ blueSupport := by
-    have hm := mem_chosenSupport_iff.mpr ⟨_, hw', hp'⟩
-    simpa [hB] using hm
-  have hpblue : blueMasks.contains p.val = true :=
-    (by decide +kernel : ∀ r : Mask, r ∈ blueSupport → blueMasks.contains r.val = true) p hb
+  have hpblue := hB p (mem_chosenSupport_iff.mpr ⟨_, hw', hp'⟩)
   have hclear := no_forbidden h xs hR hw
-  have hcommon : (!mixedMasks.contains p.val ||
-      mixedMasks.all fun q => !(forbidden xs).testBit (32 * q + w.toNat % 32)) = true := by
-    by_cases hm : mixedMasks.contains p.val = true
-    · have mp : p ∈ mixed :=
-        (by decide +kernel : ∀ r : Mask, mixedMasks.contains r.val = true → r ∈ mixed) p hm
-      rw [hm, Bool.not_true, Bool.false_or]
-      obtain ⟨f, _, hf⟩ := blue_chosen_mask h.regularB h.balancedB hB
-      have hfp : f (cubeBitVec 5 u) ≠ 0 :=
-        (hf p mp _).mp (mem_bank.mpr ⟨hw', hp', lift_transverse _ _⟩)
+  have hcommon : (!mixed.contains p.val ||
+      mixed.all fun q => !(forbidden xs).testBit (32 * q + w.toNat % 32)) = true := by
+    by_cases hm : mixed.contains p.val = true
+    · rw [hm, Bool.not_true, Bool.false_or]
       apply List.all_eq_true.mpr
       intro q hq
-      have hlt : q < 16 := by simp [mixedMasks] at hq; omega
-      let q' : Mask := ⟨q, hlt⟩
-      have mq : q' ∈ mixed :=
-        (by decide +kernel : ∀ r : Mask, r.val ∈ mixedMasks → r ∈ mixed) q' hq
-      have hqmem := (mem_bank.mp ((hf q' mq _).mpr hfp)).1
+      let q' : Mask := ⟨q, hsmall q hq⟩
+      have hpM : p.val ∈ mixed := List.contains_iff_mem.mp hm
+      have hqmem := (mem_bank.mp (hline p q' hpM hq (cubeBitVec 5 u)
+        (mem_bank.mpr ⟨hw', hp', lift_transverse _ _⟩))).1
       rw [← (bankWord_decode q' u).1] at hqmem
       have hn := no_forbidden h xs hR hqmem
       have hnat : (bankWord q' u).toNat = 32 * q + w.toNat % 32 := by
         simp [bankWord, q', u, BitVec.toNat_ofNat]
+        have := hsmall q hq
         omega
       rw [hnat] at hn
       simp [hn]
@@ -165,18 +161,25 @@ private theorem blue_word_clear {R B : Finset (Q 9)} (h : Candidate R B) (xs : L
       simp only [hn, Bool.not_false, Bool.true_or]
   apply List.mem_filter.mpr
   refine ⟨(mem_chosenWords w).mpr hpar, ?_⟩
-  change (blueMasks.contains p.val && !(forbidden xs).testBit w.toNat &&
-    (!mixedMasks.contains p.val ||
-      mixedMasks.all fun q => !(forbidden xs).testBit (32 * q + w.toNat % 32))) = true
+  change (blue.contains p.val && !(forbidden xs).testBit w.toNat &&
+    (!mixed.contains p.val ||
+      mixed.all fun q => !(forbidden xs).testBit (32 * q + w.toNat % 32))) = true
   rw [hpblue, hclear, hcommon]
   rfl
 
 open Classical in
 /-- The axial case is too small in red, and the diagonal case has too little room
 for both colours. -/
-theorem excludes_encoded_profiles {R B : Finset (Q 9)} (h : Candidate R B) (xs : List Pair)
+theorem excludes_encoded_profiles_with {R B : Finset (Q 9)} (h : Candidate R B) (xs : List Pair)
+    (blue mixed : List Nat)
     (hR : ∀ w : Word, w ∈ chosenRed xs ↔ cubeBitVec 9 w ∈ R ∧ parity (cubeBitVec 9 w) = false)
-    (hB : chosenSupport B false = blueSupport.map cubeMask.toEmbedding)
+    (hB : ∀ p : Mask, cubeMask p ∈ chosenSupport B false → blue.contains p.val = true)
+    (hsmall : ∀ q ∈ mixed, q < 16)
+    (hline : ∀ (p q : Mask), p.val ∈ mixed → q.val ∈ mixed → ∀ u : Q 5,
+      lift u (cubeMask p) ∈ bank B transverse false (cubeMask p) →
+      lift u (cubeMask q) ∈ bank B transverse false (cubeMask q))
+    (hcap : (xs : Multiset Pair) = diagonalProfile →
+      (chosenRed xs).length + (availableBlueWith blue mixed xs).length ≤ 127)
     (hprofile : (xs : Multiset Pair) = axialProfile ∨ (xs : Multiset Pair) = diagonalProfile) :
     False := by
   let re := R.filter (fun x => parity x = false)
@@ -185,18 +188,18 @@ theorem excludes_encoded_profiles {R B : Finset (Q 9)} (h : Candidate R B) (xs :
     intro x hx
     obtain ⟨w, rfl⟩ := (cubeBitVec 9).surjective x
     exact mem_map.mpr ⟨w, List.mem_toFinset.mpr ((hR w).mpr (mem_filter.mp hx)), rfl⟩
-  have hb : be ⊆ (availableBlue xs).toFinset.map (cubeBitVec 9).toEmbedding := by
+  have hb : be ⊆ (availableBlueWith blue mixed xs).toFinset.map (cubeBitVec 9).toEmbedding := by
     intro x hx
     obtain ⟨w, rfl⟩ := (cubeBitVec 9).surjective x
     obtain ⟨hw, hp⟩ := mem_filter.mp hx
-    exact mem_map.mpr ⟨w, List.mem_toFinset.mpr (blue_word_clear h xs hR hB hw hp), rfl⟩
+    exact mem_map.mpr ⟨w, List.mem_toFinset.mpr (blue_word_clear_with h xs blue mixed hR hB hsmall hline hw hp), rfl⟩
   have hrl := card_le_card hr
   have hbl := card_le_card hb
   rw [card_map] at hrl hbl
   have hrl' := hrl.trans (Multiset.toFinset_card_le (chosenRed xs : Multiset Word))
-  have hbl' := hbl.trans (Multiset.toFinset_card_le (availableBlue xs : Multiset Word))
+  have hbl' := hbl.trans (Multiset.toFinset_card_le (availableBlueWith blue mixed xs : Multiset Word))
   change re.card ≤ (chosenRed xs).length at hrl'
-  change be.card ≤ (availableBlue xs).length at hbl'
+  change be.card ≤ (availableBlueWith blue mixed xs).length at hbl'
   have hrc : 2 * re.card = R.card := parity_filter_card R false h.regularR
   have hbc : 2 * be.card = B.card := parity_filter_card B false h.regularB
   have htotal := h.total
@@ -204,7 +207,25 @@ theorem excludes_encoded_profiles {R B : Finset (Q 9)} (h : Candidate R B) (xs :
   · have hsmall := h.largeR
     have hsize := axial_card ha
     omega
-  · have hcap := diagonal_capacity hd
+  · have hs := hcap hd
     omega
+
+open Classical in
+/-- The common blue calculation in the original Case 27 layout. -/
+theorem excludes_encoded_profiles {R B : Finset (Q 9)} (h : Candidate R B) (xs : List Pair)
+    (hR : ∀ w : Word, w ∈ chosenRed xs ↔ cubeBitVec 9 w ∈ R ∧ parity (cubeBitVec 9 w) = false)
+    (hB : chosenSupport B false = blueSupport.map cubeMask.toEmbedding)
+    (hprofile : (xs : Multiset Pair) = axialProfile ∨ (xs : Multiset Pair) = diagonalProfile) :
+    False := by
+  refine excludes_encoded_profiles_with h xs blueMasks mixedMasks hR ?_ (by decide) ?_
+    diagonal_capacity hprofile
+  · intro p hp
+    rw [hB] at hp
+    have hp' : p ∈ blueSupport := by simpa using hp
+    exact (by decide +kernel : ∀ r : Mask, r ∈ blueSupport → blueMasks.contains r.val = true) p hp'
+  · obtain ⟨f, _, hf⟩ := blue_chosen_mask h.regularB h.balancedB hB
+    intro p q hp hq u hu
+    have hm : ∀ r : Mask, r.val ∈ mixedMasks → r ∈ mixed := by decide +kernel
+    exact (hf q (hm q hq) u).mpr ((hf p (hm p hp) u).mp hu)
 
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ThirteenCase27WordCapacity

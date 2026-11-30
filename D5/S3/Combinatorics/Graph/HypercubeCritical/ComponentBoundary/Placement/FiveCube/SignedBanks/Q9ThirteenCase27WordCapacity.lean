@@ -63,14 +63,17 @@ private def mixedMasks : List Nat := [0, 3, 12]
 
 /-- Capacity after forbidden chosen contacts and the transverse edges from bank zero.
 Membership in a blue mixed bank also requires clearance in all three mixed banks. -/
-def availableBlue (xs : List Pair) : List Word :=
+def availableBlueWith (blue mixed : List Nat) (xs : List Pair) : List Word :=
   let forbidden := (oppositeZero xs).foldl (markFrom (axes.drop 5))
     ((chosenRed xs).foldl (markFrom chosenDisplacements) 0)
   chosenWords.filter fun v =>
     let p := v.toNat / 32
-    blueMasks.contains p && !forbidden.testBit v.toNat &&
-      (!mixedMasks.contains p ||
-        mixedMasks.all fun q => !forbidden.testBit (32 * q + v.toNat % 32))
+    blue.contains p && !forbidden.testBit v.toNat &&
+      (!mixed.contains p ||
+        mixed.all fun q => !forbidden.testBit (32 * q + v.toNat % 32))
+
+/-- The Case 27 instance of the common blue capacity. -/
+def availableBlue (xs : List Pair) : List Word := availableBlueWith blueMasks mixedMasks xs
 
 private def axial : List Pair := [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]
 private def diagonal : List Pair := [(0, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)]
