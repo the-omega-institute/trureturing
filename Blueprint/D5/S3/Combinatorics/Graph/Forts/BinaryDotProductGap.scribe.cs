@@ -87,13 +87,17 @@ internal sealed class BinaryDotProductGapDocument : IScribeDocumentDefinition
                 + "The rank bound gives real nullity at most ten for every matrix of the graph pattern. "
                 + "Every hitting set of the displayed compatible collection has size at least eleven. "
                 + "The pattern prescribes nonzero entries for every ordered adjacent pair and zero "
-                + "entries for every ordered off-diagonal nonedge. Diagonal entries are arbitrary."))));
+                + "entries for every ordered off-diagonal nonedge. Diagonal entries are arbitrary.",
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("deaett-furst-hutchens-mitchell-compatible-fort-transversal-gap"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock Node(string id, string declaration, string title, Formula statement,
-        string explanation, DescribeRole role = DescribeRole.Theorem, AssessedProvenance? provenance = null) =>
+        string explanation, DescribeRole role = DescribeRole.Theorem, AssessedProvenance? provenance = null,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + declaration), H(title),
             StatementSource.FromAuthor(Disp(statement)), provenance ?? AssessedProvenance.FromRepo(QuestionSource),
-            Blocks(Paragraph(DefinitionDsl.Text(explanation))), role);
+            Blocks(Paragraph(DefinitionDsl.Text(explanation))), role, resolution);
 
     private static Formula All(string name, Formula type, Formula body) =>
         new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);

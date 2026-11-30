@@ -126,6 +126,10 @@ $$\exists G \in \operatorname{SimpleGraph}\left(V\right),\; \exists C \in \opera
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Forts/BinaryDotProductGap.strict_gap` (`✓ std3`). ∎
 
+*Resolves.* `Problems/deaett-furst-hutchens-mitchell-compatible-fort-transversal-gap` (proved) by `D5/S3/Combinatorics/Graph/Forts/BinaryDotProductGap.strict_gap`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"deaett-furst-hutchens-mitchell-compatible-fort-transversal-gap","declaration_gid":"D5/S3/Combinatorics/Graph/Forts/BinaryDotProductGap.strict_gap","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Louis Deaett, Veronika Furst, John Hutchens, and Lon Mitchell (2026). *A matroid characterization of the combinatorially symmetric maximum nullity of a graph*. DOI: [10.48550/arXiv.2611.01102](https://doi.org/10.48550/arXiv.2611.01102). URL: <https://arxiv.org/abs/2611.01102v1>.
