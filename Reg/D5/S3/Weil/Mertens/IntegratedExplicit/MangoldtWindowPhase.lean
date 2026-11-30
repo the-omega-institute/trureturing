@@ -2,7 +2,11 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Weil.Mertens.IntegratedExplicit.MangoldtWindowPhase
 import Reg.D5.S3.Weil.Mertens.IntegratedExplicit.MangoldtPointwiseWindows
 
-/-! Source correspondence for the subcritical window obstruction and its RH-conditional input. -/
+/-! Source correspondence for the subcritical window obstruction and the
+bounded-gap peak law. The latter retains the source RH binder. The frozen
+`riemannHypothesis` from `D5.S3.Zeros.GRH` supplies that input for the actual
+readout, giving a uniform gap bound for returns of `G` to each positive
+tolerance of `firstLiMass` on the natural arguments. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -88,7 +92,7 @@ def arena : Arena where
 private theorem source_bridge :
     (type_of% @bounded_gap_actual_G_peak) ↔ arena.Law response := Iff.rfl
 
-/-- A rejected whole family with the unchanged arithmetic antecedent would prove RH. -/
+/-- Rejection of a whole family entails the proposition in the source binder. -/
 private theorem rejected_law_implies_rh (V : Realization signature) (hv : ¬ arena.Law V) :
     RiemannHypothesis := by
   by_contra hneg
