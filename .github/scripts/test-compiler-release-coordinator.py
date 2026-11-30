@@ -406,6 +406,18 @@ class ParentVerificationTests(unittest.TestCase):
             controller.verify_parent()
         self.sleep.assert_not_called()
 
+    def test_ordinary_get_honors_rate_reset_and_preserves_binary_body(self):
+        archive = b"PK\x03\x04\r\n\r\ncache"
+        self.run.side_effect = [
+            self.rejected(403, "X-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 500\r\n"),
+            subprocess.CompletedProcess([], 0, b"HTTP/2.0 200 OK\r\n\r\n" + archive, b""),
+        ]
+        api = controller.GitHubAPI("owner/repo")
+        self.assertEqual(api.api("actions/artifacts/91/zip"), archive)
+        self.sleep.assert_called_once_with(401)
+        for call in self.run.call_args_list:
+            self.assertIn("--include", call.args[0])
+
     def test_permission_denial_is_immediate(self):
         self.run.side_effect = [self.rejected(403, "X-RateLimit-Remaining: 900\r\n")]
         with self.assertRaisesRegex(RuntimeError, "HTTP 403"):
