@@ -247,6 +247,25 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(self.requests, [])
         self.assert_present({name})
 
+    def test_pr_cache_only_passes_missing_reports_to_the_scoped_build(self):
+        root, dependency = "Demo.Root", "Demo.Dependency"
+        self.stage_group("available", [root, dependency])
+        for received in ({dependency}, set(), TimeoutError("cache offline")):
+            with self.subTest(received=received):
+                with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
+                      patch.object(reader, "restore_actions", return_value=received,
+                                   side_effect=received if isinstance(received, Exception) else None),
+                      patch.object(reader, "promoted_reports") as promoted,
+                      redirect_stderr(io.StringIO())):
+                    result = reader.restore(self.root, [root], actions_only=True)
+                promoted.assert_not_called()
+                self.assertEqual(self.requests, [])
+                self.assertEqual(result["release_restored"], 0)
+                hits = 1 if received == {dependency} else 0
+                self.assertEqual(result["actions_cache_restored"], hits)
+                self.assertEqual(result["missed"], result["requested"] - hits)
+                self.assertGreater(result["missed"], 0)
+
     def test_cache_unavailable_falls_back_to_a_verified_release(self):
         self.stage_group("release", ["Demo.Dependency"])
         with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),

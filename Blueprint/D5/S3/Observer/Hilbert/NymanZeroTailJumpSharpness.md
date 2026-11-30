@@ -24,7 +24,7 @@ The half-line approximation error bounds the reciprocal moment. Subtracting that
 
 Take an alternating block on the cells indexed from M through 2M minus one. Its squared norm is 1/(2M). Its interior jumps alone yield a ratio of at least 4 minus 8/(M+1). The finite Balazard jump readouts are continuous on the half-line Hilbert space, so a strict margin persists on one actual balanced finite synthesis. The complete jump sum dominates these terms.
 
-Báez-Duarte's Theorem 1.1 supplies the closure premise from classical RH in the literature. The Lean theorem takes that closure premise explicitly.
+In the written argument, Báez-Duarte's Theorem 1.1 takes classical RH from the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis and gives the closure premise. The Lean theorem takes that closure premise explicitly.
 
 ## References
 

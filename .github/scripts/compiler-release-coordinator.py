@@ -74,20 +74,25 @@ class ReadyUnits:
                     self.successors[parent].append(child)
 
     def take_units(self, unit_size, slots=None):
-        ready = sorted((key for key in self.waiting if set(self.units[key]["deps"]).issubset(self.receipts)),
+        selected = self.unit_batch(self.waiting, self.receipts, unit_size, slots)
+        self.waiting.difference_update(selected)
+        return selected or None
+
+    def unit_batch(self, waiting, receipts, unit_size, slots):
+        ready = sorted((key for key in waiting if set(self.units[key]["deps"]).issubset(receipts)),
                        key=lambda key: (-self.units[key]["rank"], key))
         if not ready:
-            return None
+            return []
         # Spread the ready frontier across the runners useful for the remaining work.
         # Independent leaves can share setup, while a narrow frontier can start immediately.
-        runners = math.ceil(len(self.waiting) / unit_size)
+        runners = math.ceil(len(waiting) / unit_size)
         if slots is not None:
             runners = min(runners, slots)
         # Fill triples when possible, and at least half of larger configured batches.
         # Continue an unbranched dependency path up to the full batch size.
         target = min(unit_size, max(3, (unit_size + 1) // 2, math.ceil(len(ready) / runners)))
         selected = []
-        available = set(self.receipts)
+        available = set(receipts)
         for root in ready:
             key = root
             while True:
@@ -97,11 +102,10 @@ class ReadyUnits:
                 if len(selected) == unit_size or len(children) != 1:
                     break
                 key = children[0]
-                if key not in self.waiting or key in available or not available.issuperset(self.units[key]["deps"]):
+                if key not in waiting or key in available or not available.issuperset(self.units[key]["deps"]):
                     break
             if len(selected) >= target:
                 break
-        self.waiting.difference_update(selected)
         return selected
 
     def dependency_receipts(self, keys):
@@ -144,13 +148,37 @@ class Schedule(ReadyUnits):
             groups = (plan["shards"][group] for group in plan["lanes"][lane])
             self.lane_receipts[str(lane)] = {owners[n] for row in groups for n in row["members"] if n in owners}
 
+    def take_unit_tail(self, unit_size, slots):
+        # Replay the normal batch boundaries while the remaining units fit one
+        # runner and no other unit result can change this frontier.
+        waiting = self.waiting.copy()
+        received = set(self.receipts)
+        selected = []
+        while waiting:
+            batch = self.unit_batch(waiting, received, unit_size, slots)
+            waiting.difference_update(batch)
+            if not batch or any(received.issuperset(self.units[k]["deps"]) for k in waiting):
+                break  # Another batch can run in parallel at this boundary.
+            selected.extend(batch)
+            received.update(batch)
+            if any(received.issuperset(self.lane_units[str(lane)]) for lane in self.lanes):
+                break  # Publish this batch's receipts as soon as a shard can start.
+        if not any(len(set(self.units[k]["deps"]).intersection(selected)) > 1 for k in selected):
+            return None  # Leave independent branches to the usual scheduler.
+        self.waiting.difference_update(selected)
+        return selected
+
     def take(self, unit_size, shard_size, slots=None):
         ready = sorted(n for n in self.lanes if set(self.lane_units[str(n)]).issubset(self.receipts))
         if ready:
             selected = ready[:shard_size]
             self.lanes.difference_update(selected)
             return "shards", selected
-        selected = self.take_units(unit_size, slots)
+        selected = None
+        if (0 < len(self.waiting) <= unit_size
+                and self.required.difference(self.receipts) == self.waiting):
+            selected = self.take_unit_tail(unit_size, slots)
+        selected = selected or self.take_units(unit_size, slots)
         return ("units", selected) if selected else None
 
     def assignment_receipts(self, phase, assignment):

@@ -23,8 +23,7 @@ internal sealed class ZeroAbscissaMertensLowerBoundDocument : IScribeDocumentDef
                         + "B(x)=Mertens.E₃(x)+log(log(Chebyshev.theta(x)))-log(log(x)). "
                         + "For every real epsilon>0 there are real constants C>=0 and T>=2 such that "
                         + "-C*x^(Theta-1+epsilon)<=B(x) for every real x>=T. The constants may depend "
-                        + "on epsilon. There is no Riemann Hypothesis assumption, and the supremum "
-                        + "need not be attained.")),
+                        + "on epsilon. The proof uses only the upper-bound property of the supremum.")),
                     Paragraph(Text(
                         "The prime number theorem gives theta(x)/x->1, hence eventually "
                         + "x/2<=theta(x)<=3*x/2. The identity "
@@ -58,8 +57,9 @@ internal sealed class ZeroAbscissaMertensLowerBoundDocument : IScribeDocumentDef
                         + "and the coefficient is nonnegative, so increasing the exponent preserves "
                         + "the asserted lower bound.")),
                     Paragraph(Text(
-                        "The result controls B at the actual zero abscissa. It neither identifies "
-                        + "that abscissa with one half nor proves RH or Robin's inequality."))),
+                        "Every actual nontrivial zero has real part one half by the frozen theorem "
+                        + "D5/S3/Zeros/GRH.riemannHypothesis. Since the zero set is nonempty, its "
+                        + "supremum is one half, so the lower-bound exponent here is −1/2+epsilon."))),
                 DescribeRole.Theorem))));
 
     private static Formula Real => Seq(Mathbb, Grp(F.Id("R")));

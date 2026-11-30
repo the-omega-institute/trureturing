@@ -154,6 +154,21 @@ def upload(directory, name):
         return int(found[2])
 
 
+def stage_batch(dispatch, execution, stage, batch):
+    # Finalization may have succeeded remotely. Reserve a fresh immutable name on retry.
+    for attempt in range(3):
+        batch += 1
+        name = artifact_name(dispatch.phase, dispatch.attempt, batch)
+        try:
+            return batch, stage(execution, name)
+        except subprocess.CalledProcessError:
+            if attempt == 2:
+                raise
+            delay = 10 * 2 ** attempt
+            print(f"Report assignment upload for {name} failed. Retrying in {delay}s.", flush=True)
+            time.sleep(delay)
+
+
 def supervise(dispatch, source, maximum, discover, stage, published):
     # Children of an earlier cancelled owner or retry must release their slots first.
     while True:
@@ -197,8 +212,7 @@ def supervise(dispatch, source, maximum, discover, stage, published):
                     raise ValueError("empty or overlapping report batch")
                 occupied.update(names)
             if lanes:
-                batch += 1
-                artifact = stage(execution, artifact_name(dispatch.phase, dispatch.attempt, batch))
+                batch, artifact = stage_batch(dispatch, execution, stage, batch)
                 start = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 120))
                 for i, lane in enumerate(lanes):
                     owner = execution["parent"]
