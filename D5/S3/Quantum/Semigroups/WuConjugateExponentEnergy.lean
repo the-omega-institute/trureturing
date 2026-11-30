@@ -38,15 +38,17 @@ def gibbsObservable (s : ℝ) (D ρ : Matrix n n ℂ) : Matrix n n ℂ :=
   let H := mpow D (-(1 / (2 * s)))
   H * mpow ρ (1 / s) * H
 
+private theorem mpow_eq_rpow {A : Matrix n n ℂ} (hA : A.PosSemidef) (r : ℝ) :
+    mpow A r = CFC.rpow A r := (CFC.rpow_eq_cfc_real hA.nonneg).symm
+
 private theorem mpow_psd {A : Matrix n n ℂ} (hA : A.PosSemidef) (r : ℝ) :
     (mpow A r).PosSemidef := by
-  rw [← CFC.rpow_eq_cfc_real hA.nonneg]
+  rw [mpow_eq_rpow hA]
   exact Matrix.nonneg_iff_posSemidef.mp CFC.rpow_nonneg
 
 private theorem gibbsPowers_cancel {D : Matrix n n ℂ} (hD : D.PosDef) (g : ℝ) :
     mpow D g * mpow D (-g) = 1 := by
-  rw [← CFC.rpow_eq_cfc_real (y := g) hD.posSemidef.nonneg,
-    ← CFC.rpow_eq_cfc_real (y := -g) hD.posSemidef.nonneg]
+  rw [mpow_eq_rpow hD.posSemidef g, mpow_eq_rpow hD.posSemidef (-g)]
   exact CFC.rpow_mul_rpow_neg g hD.isStrictlyPositive
 
 private theorem sandwich_cancel (A B X : Matrix n n ℂ) (hAB : A * B = 1)
@@ -67,9 +69,8 @@ private theorem gibbsObservable_embed {D : Matrix n n ℂ} (hD : D.PosDef)
 private theorem mpow_mpow {A : Matrix n n ℂ} (hA : A.PosSemidef)
     {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) :
     mpow (mpow A r) s = mpow A (r * s) := by
-  rw [← CFC.rpow_eq_cfc_real (mpow_psd hA r).nonneg,
-    ← CFC.rpow_eq_cfc_real (y := r) hA.nonneg, CFC.rpow_rpow_of_exponent_nonneg A r s hr hs hA.nonneg,
-    CFC.rpow_eq_cfc_real hA.nonneg]
+  rw [mpow_eq_rpow (mpow_psd hA r) s, mpow_eq_rpow hA r, mpow_eq_rpow hA (r * s)]
+  exact CFC.rpow_rpow_of_exponent_nonneg A r s hr hs hA.nonneg
 
 /-- The powered Gibbs sandwich recovers the input density, including on its kernel. -/
 theorem gibbsObservable_poweredDensity {D ρ : Matrix n n ℂ} (hD : D.PosDef)
@@ -87,7 +88,7 @@ private theorem gibbsObservable_of_poweredSandwich {D X : Matrix n n ℂ}
   let g : ℝ := 1 / (2 * s)
   let G := mpow D g
   let H := mpow D (-g)
-  have hG := (mpow_psd hD.posSemidef g).isHermitian
+  have hG : G.IsHermitian := (mpow_psd hD.posSemidef g).isHermitian
   have hM : (G * X * G).PosSemidef := by
     simpa only [hG.eq] using hX.conjTranspose_mul_mul_same G
   change H * mpow (mpow (G * X * G) s) (1 / s) * H = X
@@ -121,7 +122,8 @@ theorem generatorTrace_eq_conjugate {D ρ : Matrix n n ℂ} (hD : D.PosDef)
   have hneg : 2 * (1 / t) - 1 = -(2 * (1 / s) - 1) := by
     dsimp only [t]
     rw [one_div_div]
-    field_simp [hs₀.ne'] <;> ring
+    field_simp [hs₀.ne']
+    ring
   have hkernel (u v : ℝ) : coshEdgeKernel (1 / t) u v = coshEdgeKernel (1 / s) u v := by
     simp only [coshEdgeKernel, hneg, abs_neg]
   have htraceS := WuModularEdgeSpectral.generatorTrace_eq_cosh hD hρ a b J (s := s) hs ha hb hJ
@@ -145,13 +147,16 @@ theorem generatorEnergy_eq_conjugate {D ρ : Matrix n n ℂ} (hD : D.PosDef)
     generatorEnergy s D ρ a b J = generatorEnergy (s / (s - 1)) D ρ a b J := by
   have hden : s - 1 ≠ 0 := (sub_pos.mpr hs).ne'
   have ht_sub : s / (s - 1) - 1 = 1 / (s - 1) := by
-    field_simp [hden] <;> ring
+    field_simp [hden]
+    ring
   have ht_conj : (s / (s - 1)) / (s / (s - 1) - 1) = s := by
     rw [ht_sub, div_div_eq_mul_div, div_one, div_mul_cancel₀ s hden]
   unfold generatorEnergy
   rw [generatorTrace_eq_conjugate hD hρ a b J hs ha hb hJ, ht_conj,
     mul_comm s (s / (s - 1))]
 
+set_option maxHeartbeats 600000 in
+-- Elaborating the dependent matrix powers across the unique-witness proof needs extra reductions.
 /-- Every positive observable transports to a unique positive observable at the
 conjugate exponent with the same powered Gibbs density and physical generator trace. -/
 theorem existsUnique_conjugateObservable {D X : Matrix n n ℂ}
@@ -171,17 +176,18 @@ theorem existsUnique_conjugateObservable {D X : Matrix n n ℂ}
   let G := mpow D (1 / (2 * s))
   let G' := mpow D (1 / (2 * t))
   let ρ := mpow (G * X * G) s
+  let H := mpow D (-(1 / (2 * t)))
   let Y := gibbsObservable t D ρ
   have hs₀ : 0 < s := lt_trans zero_lt_one hs
   have ht : 0 < t := div_pos hs₀ (sub_pos.mpr hs)
-  have hG := (mpow_psd hD.posSemidef (1 / (2 * s))).isHermitian
+  have hG : G.IsHermitian := (mpow_psd hD.posSemidef (1 / (2 * s))).isHermitian
   have hM : (G * X * G).PosSemidef := by
     simpa only [hG.eq] using hX.conjTranspose_mul_mul_same G
   have hρ : ρ.PosSemidef := mpow_psd hM s
-  have hH := (mpow_psd hD.posSemidef (-(1 / (2 * t)))).isHermitian
+  have hH : H.IsHermitian := (mpow_psd hD.posSemidef _).isHermitian
   have hY : Y.PosSemidef := by
-    unfold Y gibbsObservable
-    simpa only [hH.eq] using (mpow_psd hρ (1 / t)).conjTranspose_mul_mul_same _
+    change (H * mpow ρ (1 / t) * H).PosSemidef
+    simpa only [hH.eq] using (mpow_psd hρ (1 / t)).conjTranspose_mul_mul_same H
   have hYdensity : mpow (G' * Y * G') t = ρ := gibbsObservable_poweredDensity hD hρ ht
   have hXeq : gibbsObservable s D ρ = X := gibbsObservable_of_poweredSandwich hD hX hs₀
   refine ⟨Y, ⟨hY, hYdensity, ?_, ?_⟩, ?_⟩
