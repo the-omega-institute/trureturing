@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Recovery;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Recovery.GibbsOverlap;
 
 internal sealed class MarginalMatchedGibbsDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Quantum/Recovery/MarginalMatchedGibbs.";
+    private const string Module = "D5/S3/Quantum/Recovery/GibbsOverlap/MarginalMatchedGibbs.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The exact finite conditional entropy minimum and ordinary Petz return at a matched marginal.",

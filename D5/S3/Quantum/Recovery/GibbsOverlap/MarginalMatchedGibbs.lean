@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Recovery/MarginalMatchedGibbs
+/- GID: D5/S3/Quantum/Recovery/GibbsOverlap/MarginalMatchedGibbs
    generality: G
-   mirror-B: D5/B/S3/Quantum/Recovery/MarginalMatchedGibbs
+   mirror-B: D5/B/S3/Quantum/Recovery/GibbsOverlap/MarginalMatchedGibbs
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -27,7 +27,7 @@ open Matrix NormedSpace
 open scoped BigOperators CStarAlgebra ComplexOrder Kronecker Matrix MatrixOrder
   Matrix.Norms.L2Operator
 
-namespace D5.S3.Quantum.Recovery.MarginalMatchedGibbs
+namespace D5.S3.Quantum.Recovery.GibbsOverlap.MarginalMatchedGibbs
 
 open D5.S3.Quantum.Foundation.FiniteStateChannel (DensityState)
 open D5.S3.Quantum.Divergence.SupportAwareRelativeEntropy
@@ -624,4 +624,4 @@ theorem finite_fidelity_coefficient_iff (d : MatchingData n) (c : ℝ) :
         (U.trace.re + R.trace.re - 2 * rootFidelity U R))
   rw [← hrare]
 
-end D5.S3.Quantum.Recovery.MarginalMatchedGibbs
+end D5.S3.Quantum.Recovery.GibbsOverlap.MarginalMatchedGibbs
