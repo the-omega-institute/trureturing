@@ -115,7 +115,6 @@ private theorem isClosed_range_of_finite_orbit_cover
 
 /-- Passing to the actual image preserves closedness in the full products.
 No countability of the original group is used. -/
-omit [CompactSpace X] [T2Space X] in
 private theorem isClosed_range_iff_actual_image (α : G →* Homeomorph X X) :
     IsClosed (Set.range (coboundary (V := V) α)) ↔
       IsClosed (Set.range (coboundary (V := V) α.range.subtype)) := by
@@ -209,7 +208,6 @@ private theorem exists_banach_tent [Nontrivial V] [MulAction G X]
 /-- Closedness gives a finite-coordinate estimate modulo the full invariant
 space. The range subtype, rather than the ambient product, carries the Baire
 argument. -/
-omit [T2Space X] in
 private theorem exists_finite_defect_control [Countable G] [CompleteSpace V]
     (α : G →* Homeomorph X X)
     (hc : IsClosed (Set.range (coboundary (V := V) α))) :
@@ -421,6 +419,14 @@ private theorem finite_orbit_cover_of_closed_range [Countable G] [CompleteSpace 
 
 /-- Closed Banach-valued coboundaries are classified by trivial coefficients or
 finite-subgroup coverage of the actual point orbits.
+
+proof_shape: content.
+escape_witness: on the same finitely generated faithful action, the Banach tent
+contradicts the finite-coordinate estimate unless the subgroup is finite;
+scaling then identifies its invariant space with the full invariant space.
+This is consumed by finite-orbit separation and the main necessity implication.
+admission_basis: escape-witness. All private transport, averaging, coefficient
+and estimate helpers are consumed on this classifier's live proof path.
 
 The original group has no topology or countability hypothesis. The actual image
 is countable, the cochain space carries the full product topology, and the
