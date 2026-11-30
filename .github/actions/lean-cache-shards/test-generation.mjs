@@ -72,6 +72,7 @@ exports.restoreCache = async function(paths, key, prefixes, options) {
   if (paths[0].startsWith("build/lean-cache/modules/")) {
     const storage = key + "." + paths[0].split("/")[3];
     fs.appendFileSync("requests", "get " + key + "\\n");
+    if (throttleOnce(storage, options?.lookupOnly ? "lookup" : "get")) return undefined;
     if (process.env.CACHE_UPLOAD_VISIBILITY_DELAY && !options?.lookupOnly) return undefined;
     if (!fs.existsSync(storage)) return undefined;
     if (!options?.lookupOnly) fs.copyFileSync(storage, paths[0]);
@@ -110,7 +111,12 @@ exports.saveCache = async function(paths, key) {
   }
   if (paths[0].startsWith("build/lean-cache/modules/")) {
     fs.appendFileSync("requests", "put " + key + "\\n");
-    fs.copyFileSync(paths[0], key + "." + paths[0].split("/")[3], fs.constants.COPYFILE_EXCL);
+    const storage = key + "." + paths[0].split("/")[3];
+    if (throttleOnce(storage, "put")) {
+      require("@actions/core").warning("Failed to save: another job may be creating this cache.");
+      return -1;
+    }
+    fs.copyFileSync(paths[0], storage, fs.constants.COPYFILE_EXCL);
     return 1;
   }
   assert.deepEqual(paths, [wire]);
@@ -215,9 +221,16 @@ test('Omega workers exchange content addressed within their exact CI run and can
     assert.equal(call('module-put', key, altered).status, 1);
   }
   assert.equal(call('module-put', 'omega-overlay-' + digest).status, 1);
+  const storage = join(root, key + '.' + digest);
+  await writeFile(storage + '.lookup-429', '');
+  await writeFile(storage + '.put-429', '');
   const put = call('module-put', key);
   assert.equal(put.status, 0, put.stderr);
-  assert.equal(call('module-get', key).status, 0);
+  assert.equal(put.stdout.match(/Retrying Actions Cache request/g)?.length, 2);
+  await writeFile(storage + '.get-429', '');
+  const get = call('module-get', key);
+  assert.equal(get.status, 0, get.stderr);
+  assert.match(get.stdout, /Retrying Actions Cache request/);
   assert.equal(await readFile(join(root, 'output'), 'utf8'), bytes);
 });
 

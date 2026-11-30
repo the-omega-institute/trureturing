@@ -417,17 +417,20 @@ async function moduleCacheEntry(key, digest, file) {
   // The user-visible key stays stable. The Actions SDK binds the content-specific
   // relative path into its cache version so two revisions of a shard can coexist.
   const path = join('build/lean-cache/modules', digest, 'payload');
-  const { cache } = await loadCacheClient();
+  const { cache, packageFile } = await loadCacheClient();
+  const core = createRequire(packageFile)('@actions/core');
   await mkdir(dirname(path), { recursive: true });
   try {
-    if (put && await cache.restoreCache([path], key, [], { lookupOnly: true }) !== key) {
+    if (put && await checkpointRequest(core,
+      () => cache.restoreCache([path], key, [], { lookupOnly: true }), matched => matched === key) !== key) {
       if (await digestFile(file) !== digest) throw new Error('module cache upload checksum mismatch');
       await copyFile(file, path);
-      const saved = await cache.saveCache([path], key);
-      if ((hostOverlay || runUnit) && Number.isSafeInteger(saved) && saved > 0) return;
+      const finalized = id => Number.isSafeInteger(id) && id > 0;
+      const saved = await checkpointRequest(core, () => cache.saveCache([path], key), finalized, true);
+      if ((hostOverlay || runUnit) && finalized(saved)) return;
     }
     await rm(path, { force: true });
-    if (await cache.restoreCache([path], key, []) !== key) {
+    if (!await restoreCheckpoint(cache, core, path, key, put)) {
       process.exitCode = 4;
       throw new Error('module cache entry unavailable');
     }
