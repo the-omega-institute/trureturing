@@ -7,6 +7,7 @@ doi: 10.48550/arXiv.2604.08724
 url: https://arxiv.org/abs/2604.08724v1
 claim: Problem 2.14(b) asks whether one subset of an infinite group can admit both finite and infinite maximal right subfactor algorithm runs. Section 1.4(g1) asks whether exhaustive iterated left differences with finite stabilization force at least one right subindex to be finite. Section 1.4(g2) asks whether exhaustive left differences in a countably infinite group give right index ℵ₀ exactly when the left difference length is infinite. Question 3.32 asks whether every cardinal from one through ℵ₀ is the stable subindex of an unbounded uncountable real subset containing an interval. Problem 2.14(c) asks for the full positive finite RSFA number spectrum, with or without the infinite number.
 strata_touched:
+  - D5/S3/Arith/Additive/HooshmandProblem214a
   - D5/S3/Arith/Additive/HooshmandProblem214b
   - D5/S3/Arith/Additive/HooshmandG1Refutation
   - D5/S3/Arith/Additive/HooshmandG2Forward
@@ -25,6 +26,9 @@ Versioned source: https://arxiv.org/abs/2604.08724v1
 Full paper: https://arxiv.org/pdf/2604.08724v1
 
 - [§2.2 The RSFA algorithm for infinite groups / §2.2 无限群的右子因子算法](https://arxiv.org/html/2604.08724v1#S2.SS2)
+- [Problem 2.14(a) / 问题 2.14(a)](https://arxiv.org/html/2604.08724v1#S2.I8.i1)
+- [Example 2.11 / 例 2.11](https://arxiv.org/html/2604.08724v1#S2.Thmdefinition11)
+- [Question 2.15 / 问题 2.15](https://arxiv.org/html/2604.08724v1#S2.Thmdefinition15)
 - [Problem 2.14(b) / 问题 2.14(b)](https://arxiv.org/html/2604.08724v1#S2.I8.i2)
 - [Problem 2.14(c) / 问题 2.14(c)](https://arxiv.org/html/2604.08724v1#S2.I8.i3)
 - [Proposition 2.3 on prescribed forbidden differences / 命题 2.3 给定禁差集](https://arxiv.org/html/2604.08724v1#S2.Thmdefinition3)
@@ -44,6 +48,34 @@ Hooshmand.
 - [Question 3.32 / 问题 3.32, p. 25](https://arxiv.org/pdf/2604.08724v1#page=25)
 
 ## Right subfactor algorithm
+
+For every infinite group and every subset, the settlement of Problem 2.14(a)
+gives either a finite run at its first covering index or an injective infinite
+run whose full translate union misses a point. Whenever no finite run stops,
+one can extend every legal finite history. For a nonempty subset, dropping
+the first choice from the resulting infinite run leaves that choice outside
+every remaining right translate by inversion symmetry of \(A^{-1}A\).
+For the empty subset all the translates are empty. This makes the premise
+of Question 2.15 impossible. Theorem 2.12(f) instead concerns all runs being
+infinite with some maximal, as occurs in Example 2.11 on \(\mathbb Z\) for
+\(A=\{0,1\}\).
+[Theorem 2.12(f)](https://arxiv.org/html/2604.08724v1#S2.Thmdefinition12).
+
+对任意无限群和任意子集，问题 2.14(a) 的结论给出两种运行之一：在首次覆盖时停止
+的有限运行，或其全部右平移之并遗漏某点的单射无限运行。若没有有限运行停止，
+则每个合法有限前缀都可延长。子集非空时，由 \(A^{-1}A\) 的逆元对称性，
+删去所得无限运行的首项后，该项不属于其余任何右平移。子集为空时，所有右平移
+均为空。因此问题 2.15 的前提不成立。定理 2.12(f) 只要求所有运行无限且存在
+极大运行，例 2.11 中的 \(\{0,1\}\subseteq\mathbb Z\) 满足这一条件。
+
+The covering index in §2.2 starts at zero. For \(A=G\), the first translate
+already covers \(G\), giving \(N=0\) with one choice. Lemma 2.9 explicitly
+includes this case. Problem 2.14(c)'s final sentence excludes a spectrum
+containing zero alongside every positive integer. If a first translate
+covers, then \(A^{-1}A=G\) and every first choice covers immediately.
+[§2.2](https://arxiv.org/html/2604.08724v1#S2.SS2),
+[Lemma 2.9](https://arxiv.org/html/2604.08724v1#S2.Thmdefinition9),
+[Problem 2.14(c)](https://arxiv.org/html/2604.08724v1#S2.I8.i3).
 
 Section 2.2 defines the right subfactor algorithm (RSFA). Fix a nonempty subset
 \(A\) of a group \(G\). The first choice \(g_0\) is arbitrary. Each later
