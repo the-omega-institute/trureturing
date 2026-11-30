@@ -3,6 +3,7 @@ from collections import Counter
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -48,6 +49,12 @@ def main():
     conflicts = {e['module'] for e in events if e['reason'] == 'conflict'}
     assert fetched and fetched == exact | staged | conflicts and not exact & staged
     assert len(exact) == stats['reports_restored'] and fetched <= selected
+    restored_origin = {}
+    for name in sorted(exact | staged):
+        part = bench.report_paths(name)[0]
+        bundle = bench.BUILD / part if name in exact else bench.STATE / 'report-candidates' / part.name
+        with zipfile.ZipFile(bundle) as archive:
+            restored_origin[name] = json.loads(archive.read(bench.public.RAW + '.provenance.json'))
     with tempfile.TemporaryDirectory(dir=area) as tmp:
         output = Path(tmp)
         with bench.guard_lake(area, env, True) as guarded:
@@ -88,7 +95,7 @@ def main():
                 module_zip = bench.BUILD / bench.report_paths(name)[0]
                 with zipfile.ZipFile(module_zip) as archive:
                     member = bench.public.RAW + '.provenance.json'
-                    assert observed == json.loads(archive.read(member)), name
+                    assert observed == json.loads(archive.read(member)) == restored_origin[name], name
                 validated.append(name)
         provenance_evidence = dict(different_output_suffixes=differences, different_origin_fields=changed,
                                    release_reuse_origin_crosschecked=validated,
@@ -97,6 +104,35 @@ def main():
         compiler = bench.compiled_files(bench.cache.checkout_targets(bench.ROOT, kind='report', requested=selected)[0],
                                         bench.read(output / 'logs/selected-modules.json'))
         assert compiler == bench.read(area / 'compiled.json')
+    frozen = area / 'frozen-module-packages'
+    frozen.mkdir()
+    for dirname in ('modules', 'judge-inputs', 'report-candidates'):
+        source = bench.STATE / dirname
+        if source.is_dir():
+            shutil.copytree(source, frozen / dirname)
+    fingerprints = {n: {p.name:bench.public.digest(frozen / 'modules' / p.name) for p in bench.report_paths(n)}
+                    for n in sorted(selected)}
+    paired = {}
+    for driver in ('lake','direct'):
+        bench.clear_report_state()
+        for dirname in ('modules','judge-inputs','report-candidates'):
+            if (frozen / dirname).is_dir():
+                shutil.copytree(frozen / dirname, bench.STATE / dirname)
+        with tempfile.TemporaryDirectory(dir=area) as temp:
+            output = Path(temp)
+            environment = dict(env, STRATALINT_SCOPED_REPORT_DRIVER=driver)
+            with bench.guard_lake(area, environment, driver == 'direct') as guarded:
+                bench.produce(area, output, guarded)
+            rep = output / bench.FILENAME
+            paired[driver] = dict(outputs=bench.report_hashes(rep),
+                                  consumers=bench.consumers(area,rep),
+                                  work=bench.read(output/'logs/work.json'))
+        for name in sorted(selected):
+            for part in bench.report_paths(name):
+                assert bench.public.digest(bench.BUILD/part) == fingerprints[name][part.name], (driver,name,part)
+        assert not paired[driver]['work']['compiled_modules'] and not paired[driver]['work']['extracted_modules']
+        assert paired[driver]['outputs'] == outputs and paired[driver]['consumers'] == (codes,verdicts), driver
+    print('同一组发行与补齐模块包的 Lake 和 direct 五份完全一致',flush=True)
     remote = Remote(bench.ROOT, kind='report')
     start = time.monotonic()
     version = remote.version(stats['source'])
@@ -124,7 +160,8 @@ def main():
                restore_through_consumers_seconds=restore_seconds+report_seconds+consumer_seconds,
                consumer_seconds=consumer_seconds, transfers=transfers, fetched=sorted(fetched),
                exact=sorted(exact), staged=sorted(staged), conflicts=sorted(conflicts), reused=sorted(reused), work=work, consumers=codes,
-               verdicts=verdicts, outputs=outputs, reference_outputs=expected_outputs, provenance=provenance_evidence, scope_hash=bench.names_hash(sorted(selected)),
+               verdicts=verdicts, outputs=outputs, reference_outputs=expected_outputs, provenance=provenance_evidence, frozen_members=bench.semantic_digest(fingerprints),
+               frozen_pair=paired, scope_hash=bench.names_hash(sorted(selected)),
                compiler_sha256=bench.public.digest(area/'compiled.json'),
                source_inputs_sha256=ref['source_inputs_sha256'],semantic_origins_sha256=ref['semantic_origins_sha256']))
 
