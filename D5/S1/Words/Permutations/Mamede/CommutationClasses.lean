@@ -33,7 +33,7 @@ abbrev SingletonClasses (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) :=
   {c : ClassQuotient n σ //
     Nat.card {w : ReducedWords n σ // Quot.mk (@commutationStep n σ) w = c} = 1}
 
-private theorem adjacent_position (n k : Nat) :
+theorem adjacent_position (n k : Nat) :
     adjacent n k = Equiv.swap (position n k) (position n (k + 1)) := by
   simp [adjacent, position]
 

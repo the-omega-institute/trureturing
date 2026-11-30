@@ -6,6 +6,8 @@
    utility: none
    digest: Reduced words share extreme generators, which force initial runs. -/
 
+import D5.S1.Words.Permutations.Mamede.CommutationClasses
+import D5.S1.Words.Permutations.Mamede.ExcursionSpikes
 import D5.S1.Words.Permutations.MamedeCrossing
 
 /-! Reduced words share extreme generators, which force initial runs. -/
@@ -13,6 +15,8 @@ import D5.S1.Words.Permutations.MamedeCrossing
 namespace D5.S1.Words.Permutations.Mamede.SingletonCount
 
 open MamedeAdjacentWords MamedeCrossing MamedeGuardedWalk
+open CommutationClasses (adjacent_position)
+open ExcursionSpikes (consecutive_chain)
 
 private theorem product_append (n : Nat) (u v : List Nat) :
     wordProduct n (u ++ v) = wordProduct n u * wordProduct n v := by
@@ -31,10 +35,6 @@ private theorem position_val_add_one (x : Fin (n + 1)) :
   apply Fin.ext
   rw [position_val n _ ⟨by omega, x.isLt⟩]
   omega
-
-private theorem adjacent_position (n k : Nat) :
-    adjacent n k = Equiv.swap (position n k) (position n (k + 1)) := by
-  simp [adjacent, position]
 
 private theorem product_fixed (n : Nat) (w : List Nat) (x : Fin (n + 1))
     (h : ∀ k ∈ w, x ≠ position n k ∧ x ≠ position n (k + 1)) :
@@ -143,13 +143,6 @@ private theorem upper_endpoint_run (n M : Nat) (w : List Nat)
   dsimp [i]
   rw [position_val_add_one]
   simp
-
-private theorem consecutive_chain (w : List Nat) :
-    consecutive w ↔ w.IsChain (fun x y => x + 1 = y ∨ y + 1 = x) := by
-  induction w using List.twoStepInduction with
-  | nil => simp [consecutive]
-  | singleton k => simp [consecutive]
-  | cons_cons a b w _ ih => simp only [consecutive, List.isChain_cons_cons, ← ih b]
 
 private theorem product_reverse (n : Nat) (w : List Nat) :
     wordProduct n w.reverse = (wordProduct n w)⁻¹ := by

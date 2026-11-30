@@ -14,7 +14,7 @@ namespace D5.S1.Words.Permutations.Mamede.ExcursionSpikes
 
 open MamedeAdjacentWords
 
-private theorem consecutive_chain (w : List Nat) :
+theorem consecutive_chain (w : List Nat) :
     consecutive w ↔ w.IsChain (fun x y => x + 1 = y ∨ y + 1 = x) := by
   induction w using List.twoStepInduction with
   | nil => simp [consecutive]

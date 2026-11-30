@@ -17,11 +17,12 @@ import D5.S1.Words.Permutations.Mamede.ExtremeTurns
 namespace D5.S1.Words.Permutations.Mamede.SingletonCount
 
 open MamedeAdjacentWords MamedeCrossing MamedeGuardedWalk
+open ExcursionSpikes (consecutive_chain)
 
 /-! The remaining first-orientation endpoint configurations. -/
 
 open private product_append position_val position_val_add_one product_fixed upper_fixed
-  upper_endpoint_run consecutive_chain lower_endpoint_run ascending_bounds descending_bounds
+  upper_endpoint_run lower_endpoint_run ascending_bounds descending_bounds
   ascending_left descending_left descending_right ascending_right nonempty_of_head reduced_suffix
   transfer_generator_bounds extremes_of_same_product consecutive_suffix next_after equal_length
   extreme_starter_unique ascending_split_last descending_split_first ascending_reverse

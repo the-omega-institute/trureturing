@@ -15,8 +15,9 @@ import D5.S1.Words.Permutations.Mamede.CommutationClasses
 namespace D5.S1.Words.Permutations.Mamede.SingletonCount
 
 open MamedeAdjacentWords MamedeCrossing MamedeGuardedWalk
+open CommutationClasses (adjacent_position)
 
-open private product_append product_cons position_val adjacent_position product_fixed upper_fixed
+open private product_append product_cons position_val product_fixed upper_fixed
   upper_endpoint_run product_reverse singleton_reverse reflect reflect_reflect rev_position
   product_reflect consecutive_reflect reduced_reflect reflect_descending lower_endpoint_run
   ascending_bounds ascending_left descending_left descending_right nonempty_of_head reduced_suffix
