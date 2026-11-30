@@ -4,7 +4,7 @@
    mirror-E: none(waiver:no-computational-evidence)
    anchors: []
    utility: none
-   digest: A minimal rooted pair gives simultaneous distinct cut payments for inward triple replacements. -/
+   digest: A minimal rooted pair gives distinct cut payments for inward triple replacements. -/
 
 import D5.S3.Combinatorics.Graph.MutualVisibility.Geodesics
 import D5.S3.Combinatorics.Graph.MutualVisibility.Connectivity
@@ -16,11 +16,10 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.MutualVisibility
 
 open SimpleGraph
-open scoped Classical
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {H : SimpleGraph V}
+variable {V : Type*} [DecidableEq V] {H : SimpleGraph V}
 
-theorem minimal_pair_exists (hH : H.Connected) (C : Finset (Configuration H))
+theorem minimal_pair_exists [Finite V] (hH : H.Connected) (C : Finset (Configuration H))
     (s : Configuration H) (w : V)
     (hne : ∃ u v, u ≠ v ∧ CutReach (reconfiguration H) C s ⟨{u, v}, visible_pair hH u v⟩) :
     ∃ u v, u ≠ v ∧ CutReach (reconfiguration H) C s ⟨{u, v}, visible_pair hH u v⟩ ∧
@@ -88,7 +87,7 @@ def localCutClass (C : Finset (Configuration H)) (B : Finset V) (y : V) :
     Finset (Configuration H) := C.filter fun T => y ∈ T.val ∧ T.val ⊆ insert y B
 
 private theorem localCutClass_disjoint (C : Finset (Configuration H)) (B : Finset V)
-    {y z : V} (hy : y ∉ B) (hz : z ∉ B) (hne : y ≠ z) :
+    {y z : V} (hy : y ∉ B) (hne : y ≠ z) :
     Disjoint (localCutClass C B y) (localCutClass C B z) := by
   apply Finset.disjoint_left.mpr
   intro T hTy hTz
@@ -170,9 +169,8 @@ theorem joint_cut_budget (C : Finset (Configuration H)) (B : Finset V)
   let I := C.filter fun T => T.val ⊆ B
   let L := Y.biUnion (localCutClass C B)
   have hYL : (Y : Set V).PairwiseDisjoint (localCutClass C B) := by
-    intro y hy z hz hyz
-    exact localCutClass_disjoint C B
-      (Finset.disjoint_left.mp hY hy) (Finset.disjoint_left.mp hY hz) hyz
+    intro y hy z _ hyz
+    exact localCutClass_disjoint C B (Finset.disjoint_left.mp hY hy) hyz
   have hLcard : L.card = ∑ y ∈ Y, (localCutClass C B y).card := Finset.card_biUnion hYL
   have hIL : Disjoint I L := by
     apply Finset.disjoint_left.mpr
