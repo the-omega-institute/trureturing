@@ -181,8 +181,22 @@ export WORKTREE_REMOVE_NAMES
 
 pr: pr-open
 
+PR_OPEN_ENGINE ?= chrono
+PR_OPEN_BUNDLE = /bin/bash tools/scripts/pr.sh open --head "$(HEAD)" --message-file "$(MESSAGE)" $(if $(filter 1,$(DRAFT)),--draft,$(if $(filter 1,$(AUTO_MERGE)),--auto-merge,)) $(if $(WATCH_TIMEOUT_SECONDS),--timeout-seconds "$(WATCH_TIMEOUT_SECONDS)",) $(if $(WATCH_INTERVAL_SECONDS),--interval-seconds "$(WATCH_INTERVAL_SECONDS)",)
+PR_OPEN_PLATFORM = $(shell uname -s)-$(shell uname -m)
+ifeq ($(PR_OPEN_ENGINE),chrono)
+pr-open: export OPEN_HEAD := $(value HEAD)
+pr-open: export OPEN_MESSAGE := $(value MESSAGE)
+pr-open: export OPEN_AUTO_MERGE := $(value AUTO_MERGE)
+pr-open: export OPEN_DRAFT := $(value DRAFT)
+pr-open: export OPEN_WATCH_TIMEOUT := $(if $(WATCH_TIMEOUT_SECONDS),$(value WATCH_TIMEOUT_SECONDS),$(value PR_WATCH_TIMEOUT_SECONDS))
+pr-open: export OPEN_WATCH_INTERVAL := $(if $(WATCH_INTERVAL_SECONDS),$(value WATCH_INTERVAL_SECONDS),$(value PR_WATCH_INTERVAL_SECONDS))
 pr-open:
-	@/bin/bash tools/scripts/pr.sh open --head "$(HEAD)" --message-file "$(MESSAGE)" $(if $(filter 1,$(DRAFT)),--draft,$(if $(filter 1,$(AUTO_MERGE)),--auto-merge,)) $(if $(WATCH_TIMEOUT_SECONDS),--timeout-seconds "$(WATCH_TIMEOUT_SECONDS)",) $(if $(WATCH_INTERVAL_SECONDS),--interval-seconds "$(WATCH_INTERVAL_SECONDS)",)
+	@$(if $(filter Darwin-arm64 Linux-x86_64,$(PR_OPEN_PLATFORM)),python3 -I -B .github/scripts/chrono-pr-open.py,$(PR_OPEN_BUNDLE))
+else
+pr-open:
+	@$(PR_OPEN_BUNDLE)
+endif
 
 pr-watch:
 	@/bin/bash tools/scripts/pr.sh watch --pr "$(PR)" --head-sha "$(HEAD_SHA)" $(if $(WATCH_TIMEOUT_SECONDS),--timeout-seconds "$(WATCH_TIMEOUT_SECONDS)",) $(if $(WATCH_INTERVAL_SECONDS),--interval-seconds "$(WATCH_INTERVAL_SECONDS)",)
