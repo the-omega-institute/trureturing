@@ -77,4 +77,3 @@ def BSum {κ : Type} [Fintype κ] (D : ℕ) (t : Ten K I) (b : κ → Ten K I) :
       if i = D then t.val x else 0
 
 end Nc.Price
-
