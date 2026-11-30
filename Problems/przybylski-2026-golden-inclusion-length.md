@@ -28,7 +28,7 @@ $$
 
 Time, translations, and interval endpoints range over all reals. The weak inequality and closed intervals are part of the target. [Question 3](https://arxiv.org/html/2611.00973v3#Thmquestion3) · [Definition 2.9](https://arxiv.org/html/2611.00973v3#S2.Thmlemma9) · [Proposition 6.11](https://arxiv.org/html/2611.00973v3#S6.Thmlemma11) · [Issue #36692](https://github.com/the-omega-institute/trureturing/issues/36692)
 
-The candidate answer is nonexistence, with two distinct finite subsequential limits. Write $F_0=0$, $F_1=1$, $F_{j+2}=F_{j+1}+F_j$. For a common $\kappa>0$ defined below, the candidate gives, for every fixed $1<c<\varphi$,
+The right-hand limit does not exist. Write $F_0=0$, $F_1=1$, $F_{j+2}=F_{j+1}+F_j$. For the same attained minimum $\kappa>0$ defined below and every fixed $1<c<\varphi$, the positive tolerances $\varepsilon_j(c)$ decrease to zero and satisfy
 
 $$
 \varepsilon_j(c)=\frac{\kappa c}{2}\varphi^{-j},\qquad
@@ -43,7 +43,7 @@ Proposition 6.11 bounds the order of growth by $L(\varepsilon)\asymp\varepsilon^
 
 ## Gap
 
-The source proves the order bound and gives precise error asymptotics for particular Fibonacci shifts. Question 3 concerns the optimal inclusion length of the entire real sublevel set. The formal endpoint requires the local quadratic estimate for the actual torus displacement, an exact comparison with the real closed-interval infimum, and convergence along two positive tolerances with distinct limits. [Proposition 6.8](https://arxiv.org/html/2611.00973v3#S6.Thmlemma8) · [Question 3](https://arxiv.org/html/2611.00973v3#Thmquestion3)
+The source proves the order bound and gives precise error asymptotics for particular Fibonacci shifts. Question 3 concerns the optimal inclusion length of the entire real sublevel set. The proof below uses a local quadratic estimate for the actual torus displacement and a comparison of the real closed-interval infimum with exact integer return gaps. [Proposition 6.8](https://arxiv.org/html/2611.00973v3#S6.Thmlemma8) · [Question 3](https://arxiv.org/html/2611.00973v3#Thmquestion3)
 
 ## Route
 
@@ -125,7 +125,7 @@ The limit argument uses the attained positive minimum directly.
 
 ## Falsifier
 
-For the gap argument, an integer block of $F_{j+2}$ consecutive times missing a closed window with the stated strict widths, or a smaller uniform covering block, would contradict the exact gap. For the comparison, a sequence of positive tolerances tending to zero with admissible shifts violating the outer inequality, or inner returns without an $O(\varepsilon)$ real witness, would defeat the derivation if it defeats the fixed constants. The two stated subsequential limits are the test for the source target, with the same $\kappa$ and the actual real interval infimum on both sequences.
+For the gap argument, an integer block of $F_{j+2}$ consecutive times missing a closed window with the stated strict widths, or a smaller uniform covering block, would contradict the exact gap. For the comparison, a sequence of positive tolerances tending to zero with admissible shifts violating the outer inequality, or inner returns without an $O(\varepsilon)$ real witness, would defeat the derivation if it defeats the fixed constants.
 
 ## Evidence
 
@@ -133,12 +133,12 @@ For the gap argument, an integer block of $F_{j+2}$ consecutive times missing a 
 - `transverse_window_sandwich` gives the positive attained minimum and both estimates for a continuous nonnegative lattice-periodic defect with zeros confined to the lattice and a coercive, norm-bounded seminorm approximation of quadratic accuracy on a positive-radius neighborhood. [TransverseWindow.lean](../D5/S3/Analysis/GoldenInclusion/TransverseWindow.lean)
 - `translationError_eq_torusDisplacement`, `almostPeriods`, and `inclusionLength` implement the all-real source objects. `inclusionLengths_nonempty` establishes admissible lengths for all positive tolerances. The integer gap, generic analytic sandwich, and source translation module have targeted Lean and import checks with the standard axioms `propext`, `Classical.choice`, and `Quot.sound`. [CosineTranslation.lean](../D5/S3/Analysis/GoldenInclusion/CosineTranslation.lean)
 - The concrete cosine module passed a direct single-threaded Lean check. It contains `cosineDefect_taylor_bound` with remainder bound $96\pi^2\|h\|_\infty^2$ and `cosine_transverse_window_sandwich` for the source’s all-real translation defect. [CosineLocalModel.lean](../D5/S3/Analysis/GoldenInclusion/CosineLocalModel.lean)
-- The composition source states `inclusionLength_fibonacci_asymptotics` for the actual `inclusionLength` and every fixed $1<c<\varphi$. Its proof takes the concrete cosine sandwich, compares the real interval infimum with the integer gap, and applies Binet’s formula. The endpoint source states `cosine_normalized_distinct_subsequence_limits` and `cosine_normalized_no_limit` without local-model hypotheses. [InclusionLength.lean](../D5/S3/Analysis/GoldenInclusion/InclusionLength.lean) · [NormalizedLimit.lean](../D5/S3/Analysis/GoldenInclusion/NormalizedLimit.lean)
+- In `NormalizedLimit.lean`, the private `inclusionLength_fibonacci_asymptotics` compares the real closed-interval infimum with the integer gap and applies Binet’s formula for every fixed $1<c<\varphi$. The public theorems `cosine_normalized_distinct_subsequence_limits` and `cosine_normalized_no_limit` passed a scoped Lean check. Both depend only on `propext`, `Classical.choice`, and `Quot.sound`. [NormalizedLimit.lean](../D5/S3/Analysis/GoldenInclusion/NormalizedLimit.lean)
 
 ## Triage
 
-Theorem candidate for the exact all-real source question. The paper derivation above proposes a negative answer and quantifies both subsequences. The exact unconditional endpoint is present in D5 source. Its Lean compilation and axiom check are the remaining verification boundary for this dossier. [Issue #36692](https://github.com/the-omega-institute/trureturing/issues/36692)
+Lean-checked negative answer to Question 3 at $u=1$. Literature scope and the author’s companion archive are recorded in the bibliographic note. [Issue #36692](https://github.com/the-omega-institute/trureturing/issues/36692) · [Library note](../Library/Asymptotics/przybylski2026golden.md)
 
 ## ASSUMED-UNVERIFIED
 
-End-to-end Lean verification of the unconditional source conclusion and its axiom closure remains open in this dossier. The available composition check leaves obligations at the infimum comparison and the normalized Fibonacci limit. The optional radical for $\kappa$ is a paper calculation. Literature scope and the author’s companion archive are recorded in the bibliographic note. [Library note](../Library/Asymptotics/przybylski2026golden.md)
+The optional radical formula for $\kappa$ is a paper calculation without Lean verification.
