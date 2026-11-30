@@ -172,11 +172,12 @@ theorem exists_banach_tent [Nontrivial V] [MulAction G X]
   obtain ⟨e, he⟩ := exists_norm_eq V (c := 1) zero_le_one
   obtain ⟨φ, hφ, hφe⟩ := exists_dual_vector ℝ e (by rw [he]; norm_num)
   let U : C(X, V) := u • ContinuousMap.const X e
-  let Q : C(X, V) →L[ℝ] C(X, ℝ) := φ.compLeftContinuous X
+  let Q : C(X, V) →L[ℝ] C(X, ℝ) := φ.compLeftContinuous ℝ X
   have hQU : Q U = u := by
     ext x
     change φ (u x • e) = u x
-    rw [map_smul, hφe, he, smul_eq_mul, mul_one]
+    rw [map_smul, hφe]
+    simp [he]
   have hQnorm (f : C(X, V)) : ‖Q f‖ ≤ ‖f‖ := by
     apply (ContinuousMap.norm_le _ (norm_nonneg _)).mpr
     intro x
@@ -224,14 +225,14 @@ theorem exists_finite_defect_control [Countable G] [CompleteSpace V]
   have hopen := OpenMapping.is_open_map_of_not_is_meagre_range d hnon
   have hzero : (0 : B) ∈ d '' Metric.ball 0 (1 / 4 : ℝ) :=
     ⟨0, by norm_num, map_zero d⟩
-  have hn := (hopen _ isOpen_ball).mem_nhds hzero
-  change d '' Metric.ball 0 (1 / 4 : ℝ) ∈
-    Filter.comap (Subtype.val : B → (G → C(X, V))) (𝓝 0) at hn
+  have hn := (hopen _ Metric.isOpen_ball).mem_nhds hzero
+  rw [nhds_subtype_eq_comap] at hn
   obtain ⟨U, hU, hUd⟩ := Filter.mem_comap.mp hn
   rw [nhds_pi] at hU
   obtain ⟨S, t, ht, hSU⟩ := Filter.mem_pi'.mp hU
   choose r hr hrt using fun g => Metric.mem_nhds_iff.mp (ht g)
   have hsmall : ∃ ε : ℝ, 0 < ε ∧ ∀ g ∈ S, ε ≤ r g := by
+    clear hSU
     induction S using Finset.induction_on with
     | empty => exact ⟨1, zero_lt_one, by simp⟩
     | @insert a S ha ih =>
@@ -246,10 +247,94 @@ theorem exists_finite_defect_control [Countable G] [CompleteSpace V]
   intro f hf
   have hdf : coboundary α f ∈ U := hSU fun g hg => hrt g (by
     simpa using (hf g hg).trans_le (hεr g hg))
-  obtain ⟨z, hz, hze⟩ := hUd hdf
+  obtain ⟨z, hz, hze⟩ := hUd (show (d f : B) ∈ Subtype.val ⁻¹' U from hdf)
   have hze' : coboundary α z = coboundary α f := congrArg Subtype.val hze
   refine ⟨f - z, by rw [map_sub, hze', sub_self], ?_⟩
   simpa only [sub_sub_cancel, Metric.mem_ball, dist_zero_right] using hz
+
+private theorem norm_coboundary_le (α : G →* Homeomorph X X) (f : C(X, V)) (g : G) :
+    ‖coboundary α f g‖ ≤ 2 * ‖f‖ := by
+  apply (ContinuousMap.norm_le _ (by positivity)).mpr
+  intro x
+  change ‖f (α g x) - f x‖ ≤ _
+  calc
+    ‖f (α g x) - f x‖ ≤ ‖f (α g x)‖ + ‖f x‖ := norm_sub_le _ _
+    _ ≤ 2 * ‖f‖ := by linarith [f.norm_coe_le_norm (α g x), f.norm_coe_le_norm x]
+
+/-- A finite set controlling distance to invariants generates a finite faithful
+subaction, and its invariants are already invariants of the whole action. -/
+private theorem finite_subgroup_of_control [Nontrivial V]
+    (α : G →* Homeomorph X X) (hα : Injective α)
+    (S : Finset G) (ε : ℝ) (hε : 0 < ε)
+    (hcontrol : ∀ f : C(X, V), (∀ g ∈ S, ‖coboundary α f g‖ < ε) →
+      ∃ v : C(X, V), coboundary α v = 0 ∧ ‖f - v‖ < (1 / 4 : ℝ)) :
+    ∃ H : Subgroup G, Finite H ∧ (∀ s ∈ S, s ∈ H) ∧
+      ∀ f : C(X, V), (∀ h : H, ∀ x, f (α h.val x) = f x) → coboundary α f = 0 := by
+  classical
+  let H := Subgroup.closure (S : Set G)
+  letI : MulAction H X where
+    smul h x := α h.val x
+    one_smul x := by change α 1 x = x; simp
+    mul_smul h k x := by change α (h.val * k.val) x = α h.val (α k.val x); rw [map_mul]; rfl
+  have hAfinite : ((Subtype.val : H → G) ⁻¹' (S : Set G)).Finite :=
+    Set.Finite.preimage Subtype.val_injective.injOn S.finite_toSet
+  let A : Finset H := hAfinite.toFinset
+  let T : Finset H := A ∪ A⁻¹
+  have hA : (A : Set H) = (Subtype.val : H → G) ⁻¹' (S : Set G) := by
+    simp [A]
+  have hT : Subgroup.closure (T : Set H) = ⊤ := by
+    apply top_unique
+    rw [← Subgroup.closure_closure_coe_preimage (k := (S : Set G)), ← hA]
+    exact Subgroup.closure_mono (by intro a ha; exact Finset.mem_union_left _ ha)
+  have hsym : ∀ t ∈ T, t⁻¹ ∈ T := by
+    intro t ht
+    simpa [T, Finset.mem_union, Finset.mem_inv, or_comm] using ht
+  have hfaithful : Injective (MulAction.toPermHom H X) := by
+    intro a b hab
+    apply Subtype.ext
+    apply hα
+    ext x
+    exact congrArg (fun p : Equiv.Perm X => p x) hab
+  have hfinite : Finite H := by
+    by_contra hn
+    letI : Infinite H := not_finite_iff_infinite.mp hn
+    have hinf := Set.infinite_range_of_injective hfaithful
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt hε
+    obtain ⟨U, hdef, hdist⟩ := exists_banach_tent (V := V) T hsym hT
+      (fun h => (α h.val).continuous) hinf (n + 1) (by omega)
+    have hsmall : ∀ g ∈ S, ‖coboundary α U g‖ < ε := by
+      intro g hg
+      let h : H := ⟨g, Subgroup.subset_closure hg⟩
+      have hh : h ∈ T := Finset.mem_union_left _ (by change h ∈ A; simpa [hA] using hg)
+      exact (hdef h hh).trans (by simpa only [Nat.cast_add, Nat.cast_one] using hn)
+    obtain ⟨v, hv, hclose⟩ := hcontrol U hsmall
+    have hinv : ∀ h : H, ∀ x, v (h • x) = v x := by
+      intro h x
+      have he := congrArg (fun c : G → C(X, V) => c h.val x) hv
+      exact sub_eq_zero.mp he
+    have hfar := hdist v hinv
+    linarith
+  refine ⟨H, hfinite, (fun s hs => Subgroup.subset_closure hs), ?_⟩
+  intro f hf
+  have hz : ∀ s ∈ S, coboundary α f s = 0 := by
+    intro s hs
+    ext x
+    exact sub_eq_zero.mpr (hf ⟨s, Subgroup.subset_closure hs⟩ x)
+  ext g
+  by_contra hg
+  have hnorm : ‖coboundary α f g‖ ≠ 0 := norm_ne_zero_iff.mpr hg
+  let a : ℝ := ‖coboundary α f g‖⁻¹
+  obtain ⟨v, hv, hclose⟩ := hcontrol (a • f) (by
+    intro s hs
+    simpa [map_smul, hz s hs] using hε)
+  have he : coboundary α (a • f - v) g = a • coboundary α f g := by
+    rw [map_sub, hv, sub_zero, map_smul]
+    rfl
+  have hb := norm_coboundary_le α (a • f - v) g
+  rw [he, norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ a)] at hb
+  have ha : a * ‖coboundary α f g‖ = 1 := inv_mul_cancel₀ hnorm
+  rw [ha] at hb
+  linarith
 
 #print axioms isClosed_range_iff_actual_image
 #print axioms exists_banach_tent
