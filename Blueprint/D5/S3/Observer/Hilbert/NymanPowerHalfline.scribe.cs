@@ -25,15 +25,15 @@ internal sealed class NymanPowerHalflineDocument : IScribeDocumentDefinition
                     "D5/S3/Observer/Hilbert/NymanPowerHalfline.power_synthesis_lower"),
                 H("Uniform lower bound"),
                 StatementSource.FromAuthor(Disp(Seq(
-                    Frac, Grp(D(1)), Grp(D(182)), Sp,
+                    Frac, Grp(D(1)), Grp(D(1, 8, 2)), Sp,
                     Sum, Underscore, Grp(Seq(F.Id("n"), Eq, D(1))), Caret, Grp(F.Id("N")), Sp,
-                    Frac, Grp(Sq(Seq(Lvert, Coefficient, Rvert))), Grp(F.Id("n")), Sp,
-                    Le, Sp, Sq(Seq(Lvert, Lvert, F.Id("T"), F.Id("c"), Rvert, Rvert))))),
+                    Frac, Grp(Sq(Seq(Lvert, Sp, Coefficient, Rvert))), Grp(F.Id("n")), Sp,
+                    Le, Sp, Sq(Seq(Lvert, Lvert, Sp, F.Id("T"), F.Id("c"), Rvert, Rvert))))),
                 AssessedProvenance.FromRepo(
                     LibraryNoteRef.Create("D5/L/HilbertOperators/baezduartebalazardlandreausaias2005autocorrelation")),
                 Blocks(
-                    Paragraph(Text("Put t=1/x and b_a=c_(p^a)/p^a. The norm becomes weighted " +
-                        "reciprocal energy with density 1/t^2. At scale q=floor(p/2)*p^a, " +
+                    Paragraph(Text("Put t=1/x and b_a=c_(p^a)/p^a. The squared norm equals the integral of the squared modulus of the synthesis in reciprocal coordinates " +
+                        "with density 1/t^2. At scale q=floor(p/2)*p^a, " +
                         "the difference between t and t+q for q/2<t<q cancels the terms up to " +
                         "exponent a. The terms above a are linear on this pair of windows, so " +
                         "the difference reads q times their coefficient tail in the b coordinates.")),
@@ -42,8 +42,8 @@ internal sealed class NymanPowerHalflineDocument : IScribeDocumentDefinition
                         "The cell 0<t<1 supplies the initial tail, and differences of consecutive " +
                         "tails recover b. This gives the asserted coefficient weight with a " +
                         "constant uniform in p and N. The result also covers composite bases, " +
-                        "the empty cutoff and the zero vector. The optimal lower constant " +
-                        "for actual half-line synthesis remains open."))),
+                        "the empty cutoff and the zero vector. The argument gives 1/182 and " +
+                        "leaves sharpness for the half-line synthesis undetermined."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
