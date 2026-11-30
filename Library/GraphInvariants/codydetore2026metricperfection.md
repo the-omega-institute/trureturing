@@ -5,19 +5,21 @@ year: 2026
 title: Metric general position extensions of classical graph invariants and perfection
 doi: 10.48550/arXiv.2601.04351
 url: https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7
-claim: "Question 6.7 asks whether every finite tree is k,d-perfect for all parameters in Definition 3.1."
+claim: "Question 6.6 asks which graphs are (3,2)-perfect. Question 6.7 asks whether every finite tree is k,d-perfect for all parameters in Definition 3.1."
 strata_touched:
+  - D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion66
   - D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation
 license: citation-only
 triage: anchor
 ---
 
-# Metric general position and perfection of trees
+# Metric general position and graph perfection
 
 ## Verified locator
 
 - Brent Cody and Rose Detore, *Metric general position extensions of classical graph invariants and perfection*, arXiv:2601.04351v2 [math.CO], revised 27 August 2026.
 - DOI: 10.48550/arXiv.2601.04351
+- Question 6.6: https://arxiv.org/html/2601.04351v2#S6.Thmtheorem6
 - Question 6.7, PDF page 21: https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7
 - The [arXiv version record](https://arxiv.org/abs/2601.04351v2) supplies the arXiv-issued DOI and lists no journal reference.
 
@@ -37,6 +39,17 @@ number of every induced subgraph $H$ to equal the ceiling of its clique
 number divided by $k-1$. Both invariants use shortest paths in $H$. The
 assertion considered here requires the equality for every nonempty induced
 subgraph.
+
+## Question 6.6
+
+The $(3,2)$-perfect graphs are precisely the graphs with a two-label
+coloring in which each monochromatic connected component is a clique.
+The characterization holds on arbitrary vertex types, both when the
+equality is tested on every nonempty induced subgraph and when it is
+tested on every induced subgraph with chromatic number zero on the
+empty graph. With positive palettes required on every induced subgraph,
+the empty induced graph has clique number zero and least palette one,
+so no graph satisfies that reading.
 
 ## Question 6.7
 
