@@ -9,6 +9,11 @@ claim: "Proposition 6.11 bounds the inclusion length of the real sup-norm almost
 strata_touched:
   - D5/S1/Phase/Basic
   - D5/S1/Phase/ThreeGap/Main
+  - D5/S3/Fourier/GoldenInclusion/GoldenOrbitGap
+  - D5/S3/Fourier/GoldenInclusion/TransverseWindow
+  - D5/S3/Fourier/GoldenInclusion/CosineTranslation
+  - D5/S3/Fourier/GoldenInclusion/CosineLocalModel
+  - D5/S3/Fourier/GoldenInclusion/NormalizedLimit
 license: CC-BY-4.0
 triage: anchor
 ---
@@ -40,4 +45,4 @@ The arXiv record links a Zenodo companion. The v3 record includes `lean_formalis
 
 The classical circle-gap and integer-return setting appears in Slater’s *Gaps and steps for the sequence \(n\theta\bmod1\)*. Anikushin’s inclusion-length estimates give growth exponents and bounds for quasiperiodic almost periods. [Slater](https://doi.org/10.1017/S0305004100042195) · [Anikushin on inclusion length](https://arxiv.org/abs/1710.03052)
 
-For Question 3 at $u=1$, `cosine_normalized_no_limit` proves that $\varepsilon L(\varepsilon)$ has no real limit as positive tolerances tend to zero. The proof compares the real closed-interval inclusion length with the exact integer return gaps of two golden rotation windows. `cosine_normalized_distinct_subsequence_limits` gives two distinct limits using the same attained positive transverse minimum $\kappa$. Both theorems depend only on `propext`, `Classical.choice`, and `Quot.sound`. The dossier gives the constants and an optional unverified radical formula for $\kappa$. [NormalizedLimit.lean](../../D5/S3/Analysis/GoldenInclusion/NormalizedLimit.lean) · [Problem dossier](../../Problems/przybylski-2026-golden-inclusion-length.md)
+For Question 3 at $u=1$, `cosine_normalized_no_limit` proves that $\varepsilon L(\varepsilon)$ has no real limit as positive tolerances tend to zero. The proof compares the real closed-interval inclusion length with the exact integer return gaps of two golden rotation windows. `cosine_normalized_distinct_subsequence_limits` gives two distinct limits using the same attained positive transverse minimum $\kappa$. Both theorems depend only on `propext`, `Classical.choice`, and `Quot.sound`. The dossier gives the constants and an optional unverified radical formula for $\kappa$. [NormalizedLimit.lean](../../D5/S3/Fourier/GoldenInclusion/NormalizedLimit.lean) · [Problem dossier](../../Problems/przybylski-2026-golden-inclusion-length.md)

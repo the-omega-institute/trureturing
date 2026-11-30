@@ -1,6 +1,6 @@
-/- GID: D5/S3/Analysis/GoldenInclusion/CosineTranslation
+/- GID: D5/S3/Fourier/GoldenInclusion/CosineTranslation
    generality: I
-   mirror-B: D5/B/S3/Analysis/GoldenInclusion/CosineTranslation
+   mirror-B: D5/B/S3/Fourier/GoldenInclusion/CosineTranslation
    anchors: []
    utility: none
    digest: The real translation error equals a torus supremum with a unique zero. -/
@@ -19,7 +19,7 @@ For the scale `u = 1` in Przybylski, arXiv:2611.00973v3, the translation
 supremum over real time can be read on the two-dimensional unit torus.
 -/
 
-namespace D5.S3.Analysis.GoldenInclusion
+namespace D5.S3.Fourier.GoldenInclusion
 
 noncomputable section
 
@@ -346,4 +346,4 @@ def inclusionLength (ε : ℝ) : ℝ := sInf (inclusionLengths ε)
 
 end
 
-end D5.S3.Analysis.GoldenInclusion
+end D5.S3.Fourier.GoldenInclusion

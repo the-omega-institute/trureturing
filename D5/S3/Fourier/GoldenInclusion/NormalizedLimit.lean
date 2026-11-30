@@ -1,13 +1,13 @@
-/- GID: D5/S3/Analysis/GoldenInclusion/NormalizedLimit
+/- GID: D5/S3/Fourier/GoldenInclusion/NormalizedLimit
    generality: I
-   mirror-B: none(waiver:scoped-worker-delivery)
+   mirror-B: D5/B/S3/Fourier/GoldenInclusion/NormalizedLimit
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Two Fibonacci-scale limits rule out convergence of the normalized cosine inclusion length. -/
 
-import D5.S3.Analysis.GoldenInclusion.CosineLocalModel
-import D5.S3.Analysis.GoldenInclusion.GoldenOrbitGap
+import D5.S3.Fourier.GoldenInclusion.CosineLocalModel
+import D5.S3.Fourier.GoldenInclusion.GoldenOrbitGap
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
@@ -26,7 +26,7 @@ returns to real shifts changes the inclusion length by at most `2 * A * ε`.
 formula to give the limit `κ * c * φ ^ 2 / (2 * √5)`.
 -/
 
-namespace D5.S3.Analysis.GoldenInclusion
+namespace D5.S3.Fourier.GoldenInclusion
 
 open Filter Set
 open scoped Topology
@@ -342,4 +342,4 @@ theorem cosine_normalized_no_limit :
   exact hlt.ne ((tendsto_nhds_unique hlim₁ (hl.comp hseq₁)).trans
     (tendsto_nhds_unique (hl.comp hseq₂) hlim₂))
 
-end D5.S3.Analysis.GoldenInclusion
+end D5.S3.Fourier.GoldenInclusion

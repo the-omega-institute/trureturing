@@ -1,13 +1,13 @@
-/- GID: D5/S3/Analysis/GoldenInclusion/CosineLocalModel
+/- GID: D5/S3/Fourier/GoldenInclusion/CosineLocalModel
    generality: I
-   mirror-B: none(waiver:scoped-worker-delivery)
+   mirror-B: D5/B/S3/Fourier/GoldenInclusion/CosineLocalModel
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: The actual golden cosine translation error has a coercive quadratic local model. -/
 
-import D5.S3.Analysis.GoldenInclusion.CosineTranslation
-import D5.S3.Analysis.GoldenInclusion.TransverseWindow
+import D5.S3.Fourier.GoldenInclusion.CosineTranslation
+import D5.S3.Fourier.GoldenInclusion.TransverseWindow
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
@@ -21,7 +21,7 @@ displacement. This gives transverse windows for the nearest integer indices of t
 almost periods in Przybylski, arXiv:2611.00973v3, §8.8.
 -/
 
-namespace D5.S3.Analysis.GoldenInclusion
+namespace D5.S3.Fourier.GoldenInclusion
 
 noncomputable section
 
@@ -361,7 +361,7 @@ theorem cosine_transverse_window_sandwich :
           |τ - (n : ℝ)| ≤ A * ε ∧
             |φ * (n : ℝ) - ↑(round (φ * (n : ℝ)))| ≤ ε / κ + B * ε ^ 2) := by
   simpa only [translationError_eq_cosineDefect] using
-    Omega.Analysis.GoldenInclusion.transverse_window_sandwich φ cosineDirectionalNorm
+    Omega.Fourier.GoldenInclusion.transverse_window_sandwich φ cosineDirectionalNorm
       continuous_cosineDefect (fun h => torusDisplacement_nonneg (phaseOf h))
       cosineDefect_periodic (fun h => (cosineDefect_eq_zero_iff h).mp)
       (c := 4 * Real.pi) (C := 24 * Real.pi) (M := 96 * Real.pi ^ 2) (r := 1)
@@ -371,4 +371,4 @@ theorem cosine_transverse_window_sandwich :
 
 end
 
-end D5.S3.Analysis.GoldenInclusion
+end D5.S3.Fourier.GoldenInclusion

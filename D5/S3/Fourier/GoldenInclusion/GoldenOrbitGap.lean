@@ -1,6 +1,6 @@
-/- GID: D5/S3/Analysis/GoldenInclusion/GoldenOrbitGap
+/- GID: D5/S3/Fourier/GoldenInclusion/GoldenOrbitGap
    generality: G
-   mirror-B: none(waiver:formal-unit-only)
+   mirror-B: D5/B/S3/Fourier/GoldenInclusion/GoldenOrbitGap
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -25,7 +25,7 @@ Their integer coordinates form a basis by Cassini's identity, so this also
 controls every potential earlier return.
 -/
 
-namespace D5.S3.Analysis.GoldenInclusion
+namespace D5.S3.Fourier.GoldenInclusion
 
 open Set
 open scoped goldenRatio
@@ -295,4 +295,4 @@ theorem golden_window_gap (j : ℕ) (a w : ℝ)
         hdet
       simpa only [goldenReturns, hsum] using hsteps
 
-end D5.S3.Analysis.GoldenInclusion
+end D5.S3.Fourier.GoldenInclusion

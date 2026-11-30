@@ -1,6 +1,6 @@
-/- GID: D5/S3/Analysis/GoldenInclusion/TransverseWindow
+/- GID: D5/S3/Fourier/GoldenInclusion/TransverseWindow
    generality: G
-   mirror-B: none(waiver:scoped-worker-delivery)
+   mirror-B: D5/B/S3/Fourier/GoldenInclusion/TransverseWindow
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -21,7 +21,7 @@ A quadratic approximation of a periodic defect by a coercive seminorm gives inne
 outer windows for the nearest integer indices of small real shifts.
 -/
 
-namespace Omega.Analysis.GoldenInclusion
+namespace Omega.Fourier.GoldenInclusion
 
 open Metric Set
 
@@ -269,4 +269,4 @@ theorem transverse_window_sandwich (α : ℝ) {Ψ : ℝ × ℝ → ℝ} (D : Sem
         (le_div_iff₀ hκ).mpr (by rw [mul_comm]; exact hδ)
       _ = ε / κ + B * ε ^ 2 := by field_simp
 
-end Omega.Analysis.GoldenInclusion
+end Omega.Fourier.GoldenInclusion
