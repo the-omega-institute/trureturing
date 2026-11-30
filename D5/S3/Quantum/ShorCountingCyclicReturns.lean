@@ -8,9 +8,6 @@
 
 import D5.S3.Quantum.ShorCountingMarginal
 import Mathlib.Data.Int.CardIntervalMod
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 noncomputable section
 
