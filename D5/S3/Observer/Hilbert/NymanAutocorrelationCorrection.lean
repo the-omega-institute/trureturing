@@ -11,6 +11,8 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.NumberTheory.ZetaValues
 
+/-! The fine-cell kernel and the first Stirling step determine a signed cubic remainder. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -19,6 +21,7 @@ namespace D5.S3.Observer.Hilbert.NymanAutocorrelationCorrection
 open Set MeasureTheory Filter Real Stirling
 open D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct
 open D5.S3.Observer.Hilbert.NymanAutocorrelationEnclosure
+open D5.S3.Observer.Hilbert.NymanPowerSymbol
 open scoped BigOperators Interval Topology
 
 /-- On a normalized cell, the centered sawtooth pairs with the endpoint increment

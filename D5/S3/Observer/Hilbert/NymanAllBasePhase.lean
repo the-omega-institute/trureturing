@@ -11,6 +11,8 @@ import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
+/-! The geometric correction dominates the odd-harmonic loss at every integer base. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
