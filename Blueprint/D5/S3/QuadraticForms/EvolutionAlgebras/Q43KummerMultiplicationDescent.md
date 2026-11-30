@@ -8,6 +8,8 @@ Let K be a nonzero commutative ring, Q a group and n = m − 1 > 0. Choose units
 
 In the tensor square of A(q) tensor_K A(r), the two images of each universal root differ by a unit with nth power one. Independent equivariance makes the two images of the product coordinate divided by the input coordinates equal. Applying the tensor of the two constant coefficient maps to one factor recovers the scalar c(q,r). The power equation and the multiplication laws are tested on universal points in the pair, single and triple fibre algebras.
 
+For a central extension presented in equivariant fibre coordinates, multiplying by a kernel point in either input multiplies the product by the same kernel point. Applying both actions gives the stated equivariance. The descent starts with these fibre coordinates and multiplication maps.
+
 **Definition 1.1 (Points of a Kummer fibre).**
 
 Lean statement: `D5/S3/QuadraticForms/EvolutionAlgebras/Q43KummerMultiplicationDescent.fibreEquiv`

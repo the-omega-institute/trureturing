@@ -22,51 +22,43 @@ noncomputable section
 
 universe k q t
 
-structure Observation where
-  K : Type k
-  Q : Type q
-  [ringK : CommRing K]
-  [group : Group Q]
-  m : ℕ
-  S : Type t
-  [ringS : CommRing S]
-  [alg : Algebra K S]
-  s : Q → Kˣ
-  M : AffineMultiplication m s
-  hm : 1 < m
-  hs : s 1 = 1
-  [nontrivial : Nontrivial K]
-  h : Laws M hm hs
-  left : Q
-  right : Q
-  f : FibreAlgebra m (s left) →ₐ[K] S
+set_option linter.checkUnivs false in
+abbrev Inputs :=
+  Σ (K : Type k) (Q : Type q) (ringK : CommRing K) (group : Group Q) (m : ℕ)
+    (S : Type t) (ringS : CommRing S) (alg : letI := ringK; letI := ringS; Algebra K S)
+    (s : letI := ringK; Q → Kˣ)
+    (_ : letI := ringK; letI := group; AffineMultiplication m s) (i _j : Q),
+    letI := ringK; letI := ringS; letI := alg; FibreAlgebra m (s i) →ₐ[K] S
 
-attribute [instance] Observation.ringK Observation.group Observation.ringS
-  Observation.alg Observation.nontrivial
-
+set_option linter.checkUnivs false in
 abbrev signature : Signature :=
-  Reg.Support.UniverseSingleReadout.signature Observation.{k,q,t}
-    (fun p => FibreAlgebra p.m (p.s p.right) →ₐ[p.K] p.S)
-    (fun p => FibrePoint p.m (p.s (p.left * p.right)) p.S)
+  Reg.Support.UniverseSingleReadout.signature Inputs.{k,q,t}
+    (fun ⟨K, _, ringK, _, m, S, ringS, alg, s, _, _, j, _⟩ =>
+      letI := ringK; letI := ringS; letI := alg; FibreAlgebra m (s j) →ₐ[K] S)
+    (fun ⟨K, _, ringK, group, m, S, ringS, alg, s, _, i, j, _⟩ =>
+      letI := ringK; letI := group; letI := ringS; letI := alg
+      FibreAlgebra m (s (i * j)) →ₐ[K] S)
 
 def actual : Realization signature.{k,q,t} :=
   realize signature
-    (fun _ p g => fibreEquiv p.hm
-      ((Algebra.TensorProduct.lift p.f g (fun _ _ => Commute.all _ _)).comp (p.M p.left p.right)))
+    (fun _ ⟨_, _, ringK, group, _, _, ringS, alg, _, M, i, j, f⟩ g =>
+      letI := ringK; letI := group; letI := ringS; letI := alg
+      (Algebra.TensorProduct.lift f g (fun _ _ => Commute.all _ _)).comp (M i j))
     (fun e => nomatch e)
 
 def rejected : Realization signature.{k,q,t} :=
   realize signature (fun _ p g => Classical.choice ⟨actual.readout () p g⟩)
     (fun e => nomatch e)
 
+set_option linter.checkUnivs false in
 abbrev arena : Arena where
   signature := signature.{k,q,t}
   Law A := ∀ {K : Type k} {Q : Type q} [a : CommRing K] [b : Group Q] {m : ℕ}
     {S : Type t} [c : CommRing S] [d : Algebra K S] {s : Q → Kˣ}
-    {M : AffineMultiplication m s} {hm : 1 < m} {hs : s 1 = 1} [e : Nontrivial K]
+    {M : AffineMultiplication m s} {hm : 1 < m} {hs : s 1 = 1} [_e : Nontrivial K]
     (h : Laws M hm hs) {i j : Q} (f : FibreAlgebra m (s i) →ₐ[K] S)
     (g : FibreAlgebra m (s j) →ₐ[K] S),
-    A.readout () (@Observation.mk K Q a b m S c d s M hm hs e h i j f) g =
+    fibreEquiv hm (A.readout () ⟨K, Q, a, b, m, S, c, d, s, M, i, j, f⟩ g) =
       mulFibre (descend h) (algebraMap K S) (fibreEquiv hm f) (fibreEquiv hm g)
 
 section NormalizedExample
@@ -141,54 +133,47 @@ private def testNeg : A TestK.{k} →ₐ[TestK.{k}] TestS.{t} :=
     change (-1 : TestS.{t}) ^ 2 = _
     simp)⟩
 
-private def sample : Observation.{k,q,t} :=
-  { K := TestK
-    Q := TestQ
-    m := 3
-    S := TestS
-    s := testConstant
-    M := testMul
-    hm := by decide
-    hs := rfl
-    h := testLaw
-    left := 1
-    right := 1
-    f := testOne }
+private def sample : Inputs.{k,q,t} :=
+  ⟨TestK, TestQ, inferInstance, inferInstance, 3, TestS, inferInstance, testAlgebra,
+    testConstant, testMul, 1, 1, testOne⟩
 
-private theorem sample_actual {g : A TestK.{k} →ₐ[TestK.{k}] TestS.{t}} :
-    (actual.readout () sample.{k,q,t} g).val =
-      (fibreEquiv (K := TestK.{k}) (S := TestS.{t}) (m := 3) (a := 1) (by decide) g).val := by
-  have hp := testProduct (i := (1 : TestQ.{q})) (j := 1)
-    (fibreEquiv (K := TestK.{k}) (S := TestS.{t}) (m := 3) (a := 1) (by decide) testOne)
-    (fibreEquiv (K := TestK.{k}) (S := TestS.{t}) (m := 3) (a := 1) (by decide) g)
-  simp only [productPoint, Equiv.symm_apply_apply, testOne, Equiv.apply_symm_apply,
+private abbrev evalTest :=
+  fibreEquiv (K := TestK.{k}) (S := TestS.{t}) (m := 3) (a := 1) (by decide)
+
+private theorem sample_actual (g : A TestK.{k} →ₐ[TestK.{k}] TestS.{t}) :
+    (evalTest (actual.readout () sample.{k,q,t} g)).val = (evalTest g).val := by
+  have hp := testProduct (R := TestK.{k}) (B := TestS.{t})
+    (i := (1 : TestQ.{q})) (j := 1) (evalTest testOne) (evalTest g)
+  simp only [productPoint, evalTest, Equiv.symm_apply_apply, testOne, Equiv.apply_symm_apply,
     Subtype.coe_mk, one_mul] at hp
   exact hp
 
-private theorem sample_ne :
-    actual.readout () sample.{k,q,t} testNeg ≠ actual.readout () sample testOne := by
+private theorem sample_eval_ne :
+    evalTest (actual.readout () sample.{k,q,t} testNeg) ≠
+      evalTest (actual.readout () sample testOne) := by
   intro h
   have h' := congrArg Subtype.val h
-  rw [sample_actual, sample_actual, testNeg, testOne, Equiv.apply_symm_apply,
-    Equiv.apply_symm_apply] at h'
+  rw [sample_actual, sample_actual] at h'
+  unfold evalTest at h'
+  rw [testNeg, testOne, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h'
   exact (by decide : (-1 : ℤ) ≠ 1)
     (congrArg (fun x : TestS.{t}ˣ => x.val.down) h')
 
 private theorem rejectedLaw : ¬ arena.{k,q,t}.Law rejected := by
   intro law
-  let p := sample.{k,q,t}
-  have hn := law p.h (j := p.right) p.f testNeg
-  have ho := law p.h (j := p.right) p.f testOne
-  have h := (fibre_mul p.h (r := p.right) p.f testNeg).trans hn.symm
-  have h' := ho.trans (fibre_mul p.h (r := p.right) p.f testOne).symm
-  exact sample_ne (h.trans h')
+  let h := testLaw (R := TestK.{k}) (G := TestQ.{q})
+  have hn := law h (i := 1) (j := 1) testOne testNeg
+  have ho := law h (i := 1) (j := 1) testOne testOne
+  have he := (fibre_mul.{k,q,t} h (q := 1) (r := 1) testOne testNeg).trans hn.symm
+  have he' := ho.trans (fibre_mul.{k,q,t} h (q := 1) (r := 1) testOne testOne).symm
+  exact sample_eval_ne (he.trans he')
 
 def evidence : Registration arena.{k,q,t} (type_of% @fibre_mul.{k,q,t}) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@fibre_mul.{k,q,t}, rejected, rejectedLaw⟩
   sensitivity := Reg.Support.UniverseSingleReadout.sensitivity _ _ _ rejectedLaw
-  dependence := fun _ => ⟨sample, testNeg, testOne, sample_ne⟩
+  dependence := fun _ => ⟨sample, testNeg, testOne, fun h => sample_eval_ne (congrArg evalTest h)⟩
 
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@fibre_mul.{k,q,t}) (Realization signature.{k,q,t}) Type Unit where
@@ -213,10 +198,11 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.QuadraticForms.EvolutionAlgebras.Q43KummerMultiplicationDescent
     definition := none
-    coordinates := #[0, 1, 4, 5, 8, 9, 10, 11, 13, 14, 15, 16]
+    coordinates := #[0, 1, 4, 5, 8, 9, 14, 15, 16]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg",
+        "arg"]
       stateBinder := 17
       functionOperand := false
       stateOperand := none
