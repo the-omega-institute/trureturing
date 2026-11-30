@@ -194,6 +194,20 @@ Cubic regularity forbids an exterior bank with just one incoming chosen bank of 
 
 Orbit capacity excludes four further representatives. One remaining star is excluded by synchronizing its leaves and double-counting receivers. In the last case both directional edge counts are multiples of three, although their sum must be forty-three. A permutation of the ambient coordinates carries the argument to any complementary choice of free and transverse axes.
 
+**Theorem 1.13 (Fifteen pure fibres are impossible with one inactive free axis).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FifteenPureComplete.no_fifteen_pure`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FifteenPureComplete.no_fifteen_pure` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Translate the exceptional transverse bank to zero and exchange colours so that the first chosen support is the smaller one. The two supports are complementary at the other fifteen masks and agree at zero, which can be empty or mixed.
+
+Each colour occupies at least six transverse banks. The stabilizer of zero and the exterior single-neighbour obstruction leave eighty representatives. Exact rows modulo three exclude seventy-eight. The two remaining layouts have an empty exceptional bank and can occupy at most 128 chosen-parity vertices by signed transport and orbit capacity. The balanced cubic pair requires 129.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/EightPure/Q9EightPureComplete.no_eight_pure`
@@ -207,5 +221,6 @@ Orbit capacity excludes four further representatives. One remaining star is excl
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_neighbour_card_le_one`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9OppositeDiagonalSquare.no_opposite_diagonal_square_partition`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9UniqueEdgeOfGeometry.no_opposite_pure_edges`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FifteenPureComplete.no_fifteen_pure`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9SixteenPureComplete.no_sixteen_pure`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCubeGirth](../../../BalancedCubeGirth.md)

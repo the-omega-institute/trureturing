@@ -126,6 +126,15 @@ internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefiniti
                     Paragraph(Text("When all sixteen chosen-parity fibres are pure, the two colour supports partition the transverse four-cube. A free coordinate flip identifies the two parities within each fibre. If that free coordinate forms no chosen-parity distance-two contact with a transverse axis, opposite colours across the corresponding edge cannot use the same identified slot.")),
                     Paragraph(Text("Cubic regularity forbids an exterior bank with just one incoming chosen bank of that colour. Transverse translations, coordinate permutations and colour exchange reduce the surviving supports to twenty-three representatives. The signed transport equations give exact linear obstructions over the field of three elements for seventeen of them.")),
                     Paragraph(Text("Orbit capacity excludes four further representatives. One remaining star is excluded by synchronizing its leaves and double-counting receivers. In the last case both directional edge counts are multiples of three, although their sum must be forty-three. A permutation of the ambient coordinates carries the argument to any complementary choice of free and transverse axes."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-fifteen-pure-exclusion"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FifteenPureComplete.no_fifteen_pure"),
+                H("Fifteen pure fibres are impossible with one inactive free axis"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Translate the exceptional transverse bank to zero and exchange colours so that the first chosen support is the smaller one. The two supports are complementary at the other fifteen masks and agree at zero, which can be empty or mixed.")),
+                    Paragraph(Text("Each colour occupies at least six transverse banks. The stabilizer of zero and the exterior single-neighbour obstruction leave eighty representatives. Exact rows modulo three exclude seventy-eight. The two remaining layouts have an empty exceptional bank and can occupy at most 128 chosen-parity vertices by signed transport and orbit capacity. The balanced cubic pair requires 129."))),
                 DescribeRole.Theorem)),
         []));
 }
