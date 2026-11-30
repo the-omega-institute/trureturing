@@ -25,25 +25,26 @@ import time
 ROOT = Path(os.environ.get("GITHUB_WORKSPACE") or Path(__file__).resolve().parents[2]).resolve()
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
 
-from lean_artifact_inventory import PROJECT_BUILD, import_closure, lean_artifact_paths
+from lean_artifact_inventory import PROJECT_BUILD, import_closure, lean_artifact_paths, project_imports
 from lean_cache import publication_mathlib
 import lean_cache_release as host
 from lean_compile_layers import checkout
 from lean_generation_checkpoints import publisher
 from lean_generation_index import read
-from lean_generation_plan import digest, write
+from lean_generation_plan import digest, file_digest, write
 from lean_module_cache import (
     REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching, restore_artifacts, shard_fingerprint,
     checkout_targets, shard_row, validate_report_pair, work as publication_work,
 )
 from lean_module_dag import checked_receipts
-from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, Remote, select_receipts
-from report_compiler_units import ReportCompilerInputs
+from lean_module_remote import CAPACITY, TAG, CompilerCacheMiss, select_receipts
+from report_compiler_units import ReportCompilerInputs, ReportRemote as Remote
 from lean_module_shards import MANIFEST, NAME, pack_shard, report_paths
 from lean_release_index import valid_digest
 
 
 LAYOUT = "report-progress-v1.json"
+REUSE_CHECKPOINT = "local-report-reuse.json"
 OWNER_LAYOUT = "report-compiler-owners-v1.json"
 SCHEMA_PROGRESS = "report-progress-v1"
 PARENT = ".github/workflows/cache-release-publish.yml"
@@ -339,11 +340,16 @@ def wave_evidence(layout, targets, physical, remote, compiler_remote):
     if getattr(remote, "_report_base_identity", None) != identity:
         index, index_remote = published_report_index(layout["mathlib"], remote, compiler_remote)
         base_names = set()
+        indexed_headers = set()
         if index:
             matches = {n: index["targets"][n]["shard"] for n in keys.keys() & index["targets"].keys()
                        if "report_inputs" in index["targets"][n] and keys[n] == index["targets"][n]["key"]}
             confirmed = index_remote.confirmed({g: index["shards"][g] for g in set(matches.values())})
             base_names.update(n for n, g in matches.items() if g in confirmed)
+            if index.get("kind") == "report":
+                indexed_headers = {(group, row["sha256"], row["bytes"], row["fingerprint"])
+                                   for group, row in confirmed.items()}
+        remote._report_headers = indexed_headers
         remote._report_base_names = base_names
         remote._report_base_identity = identity
     legacy_names = set()
@@ -356,11 +362,11 @@ def wave_evidence(layout, targets, physical, remote, compiler_remote):
     plan = dict(kind="report", version=version, source_only=True, shards=rows)
     hits = report_candidates(remote, plan) if rows else {}
     published = set()
-    headers = getattr(remote, "_report_headers", set())
+    headers = remote._report_headers
     for group, row in hits.items():
-        identity = (row["version"], row["asset"], row["sha256"], row["bytes"], row["fingerprint"])
+        # An indexed or previously read archive binds these exact bytes to its report inputs.
+        identity = (group, row["sha256"], row["bytes"], row["fingerprint"])
         if identity not in headers:
-            # Immutable bytes can be reused after one header check at this source.
             _, catalog = remote.catalog(row["version"])
             asset = dict(catalog[row["asset"]], label=None)
             try:
@@ -374,7 +380,6 @@ def wave_evidence(layout, targets, physical, remote, compiler_remote):
             published.add(group)
         else:
             legacy_names.update(row["members"])
-    remote._report_headers = headers
     return cached, remote._report_base_names, legacy_names, published
 
 
@@ -674,6 +679,20 @@ def zip_versions(root, names):
     return versions
 
 
+def prepare_mathlib_archives(root, modules, scope):
+    # Mathlib's default cache starts at Mathlib.lean. Archive is a separate library in the same pin.
+    if not scope or not (root / ".lake/packages/mathlib/Archive").is_dir():
+        return
+    external = {}
+    project_imports(root, modules, sources=sorted(scope), external=external)
+    archives = sorted({name for imports in external.values() for name in imports
+                       if name == "Archive" or name.startswith("Archive.")})
+    if archives:
+        print("Preparing pinned Mathlib report inputs: " + ", ".join(archives), flush=True)
+        subprocess.run(["lake", "-d", "tools/lean-inspector-reg", "--no-cache", "build",
+                        *[f"@mathlib/+{name}:leanArts" for name in archives]], cwd=root, check=True)
+
+
 def materialize(root, names, inputs):
     command = [sys.executable, "-u", "-B", str(Path(__file__).resolve()), "extract"]
     request = json.dumps(dict(reports=sorted(names), inputs=sorted(inputs)))
@@ -965,6 +984,9 @@ def cache_final_lane(root, plan, lane):
             modules, targets = checkout_targets(root, kind="report", requested=sorted(wanted))
             if any(targets[n]["key"] != plan["targets"][n]["key"] for n in wanted):
                 raise ValueError("final report cache inputs differ from the pinned checkout")
+            inputs = {d for n in wanted for d in targets[n]["report_inputs"]}
+            graph = {n: row["deps"] for n, row in targets.items()}
+            prepare_mathlib_archives(root, modules, import_closure(graph, inputs))
             if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
                 hits = restore_actions(root, plan["mathlib"], modules, targets, wanted, bridge)
                 print(f"Final report lane {lane}: restored {len(hits)} verified module cache entries.", flush=True)
@@ -1299,6 +1321,32 @@ def cache_ready_modules(root, modules, targets, compiler_remote, plan, available
     return len(ready) > len(batch) or len(pending) > len(retry)
 
 
+def local_report_hashes(root, name):
+    from restore_report_progress import local_report_present
+    build = root / PROJECT_BUILD
+    if not local_report_present(build, name):
+        return None
+    return [file_digest(build / path) for path in report_paths(name)]
+
+
+def resume_local_reports(root, version, targets, owned):
+    # The protected reuse step writes this outside the downloaded assignment in this runner's temp directory.
+    temporary = os.environ.get("RUNNER_TEMP")
+    path = Path(temporary) / REUSE_CHECKPOINT if temporary else None
+    if path is None or not path.is_file():
+        return set(), set()
+    state = read(path)
+    seeded, confirmed = set(), set()
+    if state.get("version") == version:
+        for name in owned & state["modules"].keys():
+            row = state["modules"][name]
+            if row["key"] == targets[name]["key"] and row["files"] and row["files"] == local_report_hashes(root, name):
+                seeded.add(name)
+                if row["confirmed"]:
+                    confirmed.add(name)
+    return seeded, confirmed
+
+
 def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler_remote, progress, modules, targets):
     from restore_report_progress import matching_groups, restore_actions, verified_reports
 
@@ -1323,11 +1371,16 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
     plan = dict(kind="report", version=version, mathlib=layout["mathlib"], source_only=True, shards=rows)
     legacy_names = owned.intersection(groups.get("legacy", owned)) if explicit else owned
     previous_names = owned.intersection(groups.get("previous", owned)) if explicit else owned
-    seeded, confirmed = set(), set()
-    if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
+    seeded, confirmed = resume_local_reports(root, version, targets, owned) if explicit else (set(), set())
+    if seeded:
+        progress.observe("restored", confirmed)
+        print(f"Retained {len(seeded)}/{len(owned)} exact local reports after setup, "
+              f"including {len(confirmed)} confirmed Actions Cache modules.", flush=True)
+    missing = owned - seeded
+    if missing and (bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE")):
         try:
-            progress.activity("restore module cache", f"checking {len(owned)} exact report keys")
-            confirmed.update(restore_actions(root, layout["mathlib"], modules, targets, owned, bridge,
+            progress.activity("restore module cache", f"checking {len(missing)} exact report keys")
+            confirmed.update(restore_actions(root, layout["mathlib"], modules, targets, missing, bridge,
                                              on_verified=lambda names: progress.observe("restored", names)))
             seeded.update(confirmed)
         except REPORT_READ_ERRORS as error:
@@ -1352,6 +1405,9 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
         progress.recover(len(recovered))
         installed, previous, unavailable, retry = {}, {}, {}, {}
         scopes = {n: import_closure(graph, targets[n]["report_inputs"]) for n in owned}
+        missing = owned - seeded - recovered
+        ready_inputs = {d for n in missing if scopes[n] <= available.keys() for d in scopes[n]}
+        prepare_mathlib_archives(root, modules, ready_inputs)
         if cache:
             for batch in batched(sorted(seeded - confirmed - recovered), REPORTS_PER_BUILD):
                 progress.assign("recovered reports", batch)
