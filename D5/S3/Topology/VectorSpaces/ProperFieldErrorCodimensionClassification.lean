@@ -13,6 +13,9 @@ public import Mathlib.Analysis.Normed.Ring.Lemmas
 public import Mathlib.Algebra.Module.ULift
 public import Mathlib.LinearAlgebra.Prod
 
+/-! Scalar properness is the exact boundary of the universal finite common-error
+codimension criterion. Independent carrier universes are related by linear lifts. -/
+
 @[expose] public section
 noncomputable section
 set_option autoImplicit false
@@ -49,16 +52,17 @@ private theorem bad_sequence {K : Type u} [NormedField K] (h : ¬ ProperSpace K)
     exact h ⟨hb⟩
   obtain ⟨a, r, hr⟩ := hb
   have hs : ¬ IsSeqCompact (Metric.closedBall a r) := fun hs => hr hs.isCompact
-  simp only [IsSeqCompact, not_forall, not_exists, not_and, not_imp] at hs
+  simp only [IsSeqCompact, not_forall, not_exists, not_and] at hs
   obtain ⟨s, hs, hn⟩ := hs
   refine ⟨s, max r 0 + ‖a‖, ?_, ?_⟩
   · intro n
     calc
       ‖s n‖ = ‖(s n - a) + a‖ := by rw [sub_add_cancel]
       _ ≤ ‖s n - a‖ + ‖a‖ := norm_add_le _ _
-      _ ≤ max r 0 + ‖a‖ := add_le_add_right
-        ((by simpa only [Metric.mem_closedBall, dist_eq_norm] using hs n).trans
-          (le_max_left r 0)) _
+      _ ≤ max r 0 + ‖a‖ := add_le_add
+        ((show ‖s n - a‖ ≤ r by
+          simpa only [Metric.mem_closedBall, dist_eq_norm] using hs n).trans
+          (le_max_left r 0)) (le_refl _)
   · intro φ hφ b ht
     have hmem : b ∈ Metric.closedBall a r :=
       Metric.isClosed_closedBall.mem_of_tendsto ht (Eventually.of_forall fun n => hs (φ n))
@@ -76,7 +80,7 @@ private theorem graph_limit_zero {K : Type u} [NormedField K]
     have hd := hy.div hx ha
     have he : (fun j => s (φ j) * x j / x j) =ᶠ[atTop] s ∘ φ := by
       filter_upwards [hx.eventually_ne ha] with j hj
-      simp [Function.comp_def, hj]
+      simp [hj]
     exact hn φ hφ (b / a) (hd.congr' he)
   subst a
   have hz : Tendsto (fun j => s (φ j) * x j) atTop (𝓝 0) :=
@@ -119,7 +123,7 @@ theorem finite_error_criterion_iff_proper (K : Type u) [NormedField K] :
       constructor
       · exact le_rfl
       · apply eH.injective
-        simp [T, I, G, t, g, eH, eE, eA]
+        ext <;> simp [T, I, G, t, g, eH, eE, eA]
     have hlimit : ∀ (φ : ℕ → ℕ), StrictMono φ →
         ∀ (f : ℕ → A) (f₀ : A), Tendsto f atTop (𝓝 f₀) →
         ∀ (x : ℕ → E) (B : ℝ), 0 ≤ B → (∀ j, ‖x j‖ ≤ B) →
@@ -131,9 +135,11 @@ theorem finite_error_criterion_iff_proper (K : Type u) [NormedField K] :
         exact ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩
       have hf' := continuous_uliftDown.tendsto f₀ |>.comp hf
       have hx' : Tendsto (fun j => (x j).down) atTop (𝓝 f₀.down.1) := by
-        simpa only [funext (fun j => (heq j).1)] using hf'.fst
+        exact ((continuous_fst.tendsto f₀.down).comp hf').congr'
+          (Eventually.of_forall fun j => (heq j).1.symm)
       have hy' : Tendsto (fun j => s (φ j) * (x j).down) atTop (𝓝 f₀.down.2) := by
-        simpa only [funext (fun j => (heq j).2)] using hf'.snd
+        exact ((continuous_snd.tendsto f₀.down).comp hf').congr'
+          (Eventually.of_forall fun j => (heq j).2.symm)
       obtain ⟨ha, hb⟩ := graph_limit_zero s C hs hn φ hφ _ _ _ hx' hy'
       change f₀ = 0
       apply ULift.ext
@@ -147,7 +153,7 @@ theorem finite_error_criterion_iff_proper (K : Type u) [NormedField K] :
     have : (2 : ℕ) ≤ 1 := hrank ▸ hout.2
     exact (by decide : ¬ (2 : ℕ) ≤ 1) this
   · intro hp
-    letI := hp
+    have := hp
     intro N F _ _ M X Y _ _ _ _ T I G hsolve hlimit
     let LX (n : ℕ) := ULift.{max u z} (X n)
     let LY (n : ℕ) := ULift.{max u w} (Y n)
