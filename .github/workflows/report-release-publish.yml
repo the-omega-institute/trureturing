@@ -149,6 +149,26 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
+      - name: Check out the Reg installation configuration from the workflow revision
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: reg-interface-workflow
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.config/mise/conf.d/reg-interface.toml
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/reg-interface-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: reg-interface-workflow/.config/mise/conf.d
+          install_args: http:trureturing-interface-inventory
+          cache: false
       - name: Check out the owner's report helpers
         uses: actions/checkout@v5
         with:

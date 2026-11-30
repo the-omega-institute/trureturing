@@ -16,10 +16,10 @@
    "type": "git",
    "subDir": "reg-interface",
    "scope": "",
-   "rev": "bed944367ec0bca0a61c6f960b1ed345a21ac0dc",
+   "rev": "6d62d51d68b590b4d7aece5cfe095c9bd086d0fc",
    "name": "leanInspectorInterface",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "bed944367ec0bca0a61c6f960b1ed345a21ac0dc",
+   "inputRev": "6d62d51d68b590b4d7aece5cfe095c9bd086d0fc",
    "inherited": false,
    "configFile": "lakefile.lean"
   },

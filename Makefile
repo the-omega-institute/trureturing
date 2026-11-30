@@ -25,7 +25,11 @@ verify-omegamath-release:
 	@python3 -I -B .github/scripts/verify-omegamath-release.py
 .PHONY: verify-omegamath-release
 
+$(TOOLS_TARGETS): export TRURETURING_INTERFACE_INVENTORY ?= $(shell mise which trureturing-interface-inventory --tool http:trureturing-interface-inventory 2>/dev/null)
+$(TOOLS_TARGETS): export TRURETURING_REG_MANIFEST ?= $(shell mise which trureturing-reg-manifest --tool http:trureturing-interface-inventory 2>/dev/null)
+
 install-tools:
+	@mise install http:trureturing-interface-inventory
 	@python3 -I -B .github/scripts/install-tools.py
 
 # A recursive dry run can print the planned sub-make before tools are installed.
