@@ -1,9 +1,9 @@
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9FourteenPureGeometricCases
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9FourteenPureCase13
-import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9FourteenPureCase16
-import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9FourteenPureCase20
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9FourteenPureCase16Geometry
+import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9FourteenPureCase20Geometry
 
-/-! Vertex-level constraints exclude the six residual named layouts. -/
+/-! Vertex constraints and rank bounds exclude the three residual named layouts. -/
 
 set_option autoImplicit false
 
@@ -51,7 +51,7 @@ private theorem witness {R B : Finset (Q 9)} (h : Candidate R B) {P : Bool → F
     · exact h.fibreCapacity
 
 open Classical in
-/-- Every named residual pair of chosen supports violates the cubic vertex constraints. -/
+/-- Every residual pair of chosen supports violates cubic incidence or vertex constraints. -/
 theorem no_named_unsigned {R B : Finset (Q 9)} (h : Candidate R B) {k : Case}
     (hk : k ∈ remainingCases)
     (hR : chosenSupport R false = (namedRed k).map cubeMask.toEmbedding)
@@ -63,12 +63,14 @@ theorem no_named_unsigned {R B : Finset (Q 9)} (h : Candidate R B) {k : Case}
     exact witness h ((by decide +kernel : namedRed 12 = Q9FourteenPureCase13.layout false) ▸ hR)
       ((by decide +kernel : namedBlue 12 = Q9FourteenPureCase13.layout true) ▸ hB)
   · subst k
-    apply Q9FourteenPureCase16.impossible (fun c => if c then B else R)
-    exact witness h ((by decide +kernel : namedRed 15 = Q9FourteenPureCase16.layout false) ▸ hR)
-      ((by decide +kernel : namedBlue 15 = Q9FourteenPureCase16.layout true) ▸ hB)
+    apply Q9FourteenPureCase16Geometry.excludes h
+    · rw [hR, show namedRed 15 = Q9FourteenPureCase16Rank.redMasks by decide +kernel]
+    · rw [hB, show namedBlue 15 =
+        ({0, 2, 3, 5, 6, 9, 10, 12, 13, 14, 15} : Finset Mask) by decide +kernel]
   · subst k
-    apply Q9FourteenPureCase20.impossible (fun c => if c then B else R)
-    exact witness h ((by decide +kernel : namedRed 19 = Q9FourteenPureCase20.layout false) ▸ hR)
-      ((by decide +kernel : namedBlue 19 = Q9FourteenPureCase20.layout true) ▸ hB)
+    apply Q9FourteenPureCase20Geometry.excludes h
+    · rw [hR, show namedRed 19 =
+        ({0, 1, 3, 4, 5, 7, 10, 13, 14} : Finset Mask) by decide +kernel]
+    · rw [hB, show namedBlue 19 = Q9FourteenPureCase20Transfer.chosenMasks by decide +kernel]
 
 end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9FourteenPureNamedUnsigned
