@@ -1,4 +1,4 @@
-/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/EightPure/OneEmpty/Q9OneEmptyOfGeometry
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/EightPure/Q9OneEmptyOfGeometry
    generality: G
    mirror-B: none(waiver:covered-by-q9-eight-pure-opposite-edges-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
