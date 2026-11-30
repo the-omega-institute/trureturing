@@ -10,7 +10,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import ANY, Mock, patch
+from unittest.mock import ANY, MagicMock, Mock, patch
 
 import report_progress as progress
 import report_progress_reuse as reuse
@@ -73,6 +73,27 @@ class ProgressTest(unittest.TestCase):
 
     def prepare(self, workers):
         return progress.prepare(self.root, self.source, self.compiler, workers, self.remote, 123, 2)
+
+    def test_rejected_signature_gets_a_fresh_redirect_and_preserves_the_range(self):
+        http = checkpoints.ReportCompilerInputs(self.root).http
+        expired = "https://release-assets.githubusercontent.com/expired"
+        fresh = "https://release-assets.githubusercontent.com/fresh"
+        def redirect(location):
+            return MagicMock(status=302, headers={"Location": location})
+        rejected = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr="HTTP 618:")
+        response = Mock()
+        with (patch.object(checkpoints.time, "time_ns", side_effect=[1, 2]),
+              patch.object(checkpoints.GitHubHTTP, "request",
+                           side_effect=[redirect(expired), rejected, redirect(fresh), response]) as request):
+            self.assertIs(http.open_asset({"id": 17, "name": "split.json"}, "source", {"Range": "bytes=2-5"}),
+                          response)
+        urls = [call.args[0] for call in request.call_args_list]
+        self.assertEqual(urls[0].split("?")[0], urls[2].split("?")[0])
+        self.assertEqual([url.split("?")[1] for url in urls[::2]], ["report_refresh=1", "report_refresh=2"])
+        self.assertEqual(urls[1::2], [expired, fresh])
+        for call in request.call_args_list:
+            self.assertEqual(call.kwargs["headers"], {"Range": "bytes=2-5"})
+            self.assertFalse(call.kwargs["authenticate"])
 
     def test_lightweight_worker_uses_checked_keys_and_preserves_utility(self):
         layout = self.prepare(1)
