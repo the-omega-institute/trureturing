@@ -20,7 +20,8 @@ Versioned source: https://arxiv.org/abs/2604.08724v1
 
 Full paper: https://arxiv.org/pdf/2604.08724v1
 
-Question: [Problem 2.14(b), arXiv v1](https://arxiv.org/html/2604.08724v1#S2.I8.i2)
+- [§2.2 The RSFA algorithm for infinite groups / §2.2 无限群的右子因子算法](https://arxiv.org/html/2604.08724v1#S2.SS2)
+- [Problem 2.14(b) / 问题 2.14(b)](https://arxiv.org/html/2604.08724v1#S2.I8.i2)
 
 DOI: https://doi.org/10.48550/arXiv.2604.08724
 

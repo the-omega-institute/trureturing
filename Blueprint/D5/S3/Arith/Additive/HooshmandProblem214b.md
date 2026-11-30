@@ -68,7 +68,7 @@ For nonzero rational displacement d and target e, take t = (e − d²)/(2d). Sub
 
 **Theorem 1.6 (Two choices and an infinite maximal run).**
 
-$$\exists (G : \operatorname{Type}), \exists (group : \operatorname{Group}\left(G\right)), (\operatorname{Infinite}\left(G\right)) \land ((\operatorname{Countable}\left(G\right)) \land (\exists (A : \operatorname{Set}\left(G\right)), (\operatorname{Nonempty}\left(A\right)) \land ((\exists (f : \operatorname{Fin}\left(2\right) \to G), \operatorname{FiniteRSFA}\left(A, 1, f\right)) \land (\exists (g : \mathbb{N} \to G), \operatorname{InfiniteMaximalRSFA}\left(A, g\right)))))$$
+$$\exists (G : \operatorname{Type}), \exists (group : \operatorname{Group}\left(G\right)), (\operatorname{Infinite}\left(G\right)) \land ((\operatorname{Countable}\left(G\right)) \land (\exists (A : \operatorname{Set}\left(G\right)), (\operatorname{Nonempty}\left(A\right)) \land ((\exists (f : \operatorname{Fin}\left(2\right) \to G), \operatorname{FiniteRSFA}\left(G, group, A, 1, f\right)) \land (\exists (g : \mathbb{N} \to G), \operatorname{InfiniteMaximalRSFA}\left(G, group, A, g\right)))))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Additive/HooshmandProblem214b.result` (`✓ std3`). ∎
 

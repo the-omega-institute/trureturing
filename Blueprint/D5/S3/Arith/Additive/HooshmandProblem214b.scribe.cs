@@ -154,12 +154,15 @@ internal sealed class HooshmandProblem214bDocument : IScribeDocumentDefinition
 
     private static Formula ResultFormula()
     {
+        var group = F.Id("group");
         var g = F.Id("g");
-        var finite = Some(Run, RunOn(Call("Fin", D(2))), Call("FiniteRSFA", Subset, D(1), Run));
-        var infinite = Some(g, RunOn(Naturals), Call("InfiniteMaximalRSFA", Subset, g));
+        var finite = Some(Run, RunOn(Call("Fin", D(2))),
+            Call("FiniteRSFA", GroupType, group, Subset, D(1), Run));
+        var infinite = Some(g, RunOn(Naturals),
+            Call("InfiniteMaximalRSFA", GroupType, group, Subset, g));
         var subset = Some(Subset, SubsetType(),
             And(Call("Nonempty", Subset), And(finite, infinite)));
-        return Some(GroupType, Named("Type"), Some(F.Id("group"), Call("Group", GroupType),
+        return Some(GroupType, Named("Type"), Some(group, Call("Group", GroupType),
             And(Call("Infinite", GroupType), And(Call("Countable", GroupType), subset))));
     }
 }
