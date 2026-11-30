@@ -15,7 +15,7 @@ triage: anchor
 ## Verified locator
 
 [arXiv:2610.24517v1, §4, printed p. 14](https://arxiv.org/pdf/2610.24517v1#page=14)
-asks about “equality among regular connected graphs in the total centred bound for that range.”
+asks about “equality among regular connected graphs in the total centred bound for that range”.
 The range is $0<\alpha<1$. Equations (1)–(4) define the matrix and energy.
 Theorem 15, equation (12), gives the total bound, which reduces to
 $\ell_\alpha^C(G)\le 2E_\alpha(G)$ in the regular case.
