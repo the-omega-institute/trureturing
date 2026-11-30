@@ -156,6 +156,9 @@ jobs:
           path: report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
             /.github/scripts/compiler-release-coordinator.py
@@ -190,7 +193,12 @@ jobs:
             (.lanes[$lane] | (.modules | type == "array") and (.owners | type == "array") and
              ((.modules | length) + (.owners | length) > 0))
           ' "$directory/report-plan.json" >/dev/null
-      - run: python3 .github/scripts/install-tools.py
+      - run: |
+          if test -f report-workflow/.github/scripts/install-release-tools.sh; then
+            bash report-workflow/.github/scripts/install-release-tools.sh
+          else
+            python3 .github/scripts/install-tools.py
+          fi
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json

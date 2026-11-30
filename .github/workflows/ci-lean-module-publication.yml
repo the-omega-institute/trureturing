@@ -35,7 +35,19 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
+      - &checkout-release-tools
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+          persist-credentials: false
+      - &install-release-tools
+        run: bash release-workflow/.github/scripts/install-release-tools.sh
       - id: keys
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - name: Restore the pinned Lean toolchain
@@ -93,7 +105,8 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
+      - *checkout-release-tools
+      - *install-release-tools
       - uses: actions/download-artifact@v8
         with:
           name: module-plan-${{ github.run_id }}
@@ -135,7 +148,8 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
+      - *checkout-release-tools
+      - *install-release-tools
       - uses: actions/download-artifact@v8
         with:
           name: module-plan-${{ inputs.kind == 'report' && inputs.source || github.run_id }}
@@ -178,9 +192,11 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
-      - name: Advance the verified publication
+      - *checkout-release-tools
+      - *install-release-tools
+      - name: Publish the verified index
         env:
+          LEAN_COMPILER_VERIFIED_INDEX_SHA256: ${{ needs.verify.outputs.candidate_sha256 }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
         uses: ./.github/actions/lean-cache-shards
