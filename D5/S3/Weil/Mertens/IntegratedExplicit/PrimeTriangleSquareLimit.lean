@@ -656,7 +656,7 @@ private theorem eventually_abs_ramp_le_twentieth (hRH : RiemannHypothesis) :
   have h' := (div_lt_iff₀ (Real.sqrt_pos.mpr hx)).mp h
   linarith only [h']
 
-/-- Under RH, the shift from prime squares gives a two-sided approximation
+/-- By the classical RH theorem, the shift from prime squares gives a two-sided approximation
 for the ordinary prime triangle with a fixed square-root error. -/
 theorem eventually_abs_primeTriangle_centered_le (hRH : RiemannHypothesis) :
     ∀ᶠ x : ℝ in atTop,
