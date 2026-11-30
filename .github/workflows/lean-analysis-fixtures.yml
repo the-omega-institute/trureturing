@@ -17,6 +17,7 @@ on:
           - fixtures
           - scoped-report
           - report-resource-probe
+          - delegated-resource-probe
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -29,7 +30,7 @@ permissions:
 jobs:
   report-resource-probe:
     if: >-
-      github.event_name == 'workflow_dispatch' && inputs.suite == 'report-resource-probe' &&
+      github.event_name == 'workflow_dispatch' && (inputs.suite == 'report-resource-probe' || inputs.suite == 'delegated-resource-probe') &&
       startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 2
@@ -38,8 +39,11 @@ jobs:
     steps:
       - name: Check cgroup delegation and swap accounting
         shell: bash
+        env:
+          PROBE_SUITE: ${{ inputs.suite }}
         run: |
-          python3 -I -B - <<'PYTHON'
+          script="$RUNNER_TEMP/report-resource-qualification.py"
+          cat > "$script" <<'PYTHON'
           import json
           import os
           from pathlib import Path
@@ -67,15 +71,19 @@ jobs:
                       result[name] = int((group / name).read_text())
               if (group / 'memory.stat').exists():
                   result['memory.stat'] = counters(group / 'memory.stat', ('pswpin', 'pswpout'))
+              if (group / 'memory.events').exists():
+                  result['memory.events'] = counters(group / 'memory.events', ('oom', 'oom_kill'))
               if (group / 'memory.pressure').exists():
                   result['memory.pressure'] = {row.split()[0]: int(row.split('total=')[1])
                                                for row in (group / 'memory.pressure').read_text().splitlines()}
               return result
 
 
-          def check_leaf(parent):
+          def check_leaf(parent, observer=None):
               group = Path(tempfile.mkdtemp(prefix='report-probe-', dir=parent))
               try:
+                  if observer and controls(group) != controls(observer):
+                      raise RuntimeError('observer and request have different resource controls')
                   if (group / 'cgroup.procs').read_text().strip():
                       raise RuntimeError('new cgroup already contains a process')
                   before = sample(group)
@@ -96,11 +104,73 @@ jobs:
                       return {'outcome': 'child-placement-or-execution-failed', 'exit': result.returncode}
                   if after['memory.peak'] <= before['memory.peak']:
                       raise RuntimeError('allocated pages were not charged to the child cgroup')
-                  return {'outcome': 'measured', 'before': before, 'after': after,
+                  return {'outcome': 'measured', 'name': group.name, 'inode': group.stat().st_ino, 'before': before, 'after': after,
                           'zero_swap': after['memory.swap.peak'] == 0 and not any(after['memory.stat'].values())}
               finally:
                   group.rmdir()
 
+
+
+          def controls(group):
+              names = (*LIMITS, 'cpu.max.burst', 'cpu.weight', 'cpu.idle', 'cpu.uclamp.min', 'cpu.uclamp.max',
+                       'cpuset.cpus.partition', 'io.max', 'io.weight', 'io.latency', 'memory.oom.group',
+                       'memory.zswap.max', 'memory.zswap.writeback', 'rdma.max', 'misc.max')
+              return {k: (group / k).read_text().strip() for k in names if (group / k).exists()}
+
+
+          def delegated_selftest(original, expected_uid, expected_gid, affinity, unit):
+              own = next(row[3:] for row in Path('/proc/self/cgroup').read_text().splitlines() if row.startswith('0::'))
+              observer = (MOUNT / own.lstrip('/')).resolve(strict=True)
+              parent = observer.parent
+              if (os.getresuid() != (expected_uid,) * 3 or os.getresgid() != (expected_gid,) * 3 or not expected_uid
+                      or parent != original.parent / unit or observer.name != 'observer'
+                      or os.sched_getaffinity(0) != set(map(int, affinity.split(',')))):
+                  raise ValueError('qualification service identity, parent or affinity mismatch')
+              original_settings, actual = controls(original), controls(parent)
+              if actual != original_settings:
+                  print(json.dumps({'original': original_settings, 'service': actual}, sort_keys=True), flush=True)
+                  raise ValueError('original and transient service have different resource controls')
+              (parent / 'cgroup.subtree_control').write_text('+cpuset +cpu +io +memory +pids')
+              ancestors = {str(p): controls(p) for p in (parent, *parent.parents) if p.is_relative_to(MOUNT)}
+              measurements = []
+              for _ in range(4):
+                  evidence = check_leaf(parent, observer)
+                  if (evidence['outcome'] != 'measured' or not evidence['zero_swap']
+                          or set(evidence['after']['memory.events']) != {'oom', 'oom_kill'}
+                          or any(evidence['after']['memory.events'].values())):
+                      raise ValueError(f'leaf qualification failed: {evidence}')
+                  measurements.append(evidence)
+              if any(controls(Path(p)) != v for p, v in ancestors.items()):
+                  raise ValueError('parent or ancestor controls changed during qualification')
+              return {'original': str(original), 'parent': str(parent), 'observer': str(observer), 'uid': os.getuid(),
+                      'gid': os.getgid(), 'affinity': affinity, 'boot': Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+                      'controls': actual, 'observer_controls': controls(observer), 'ancestors': ancestors, 'leaves': measurements}
+
+
+          def run_delegated(original):
+              if original != MOUNT / 'system.slice/hosted-compute-agent.service':
+                  raise ValueError('unsupported original runner service')
+              uid, gid = os.getuid(), os.getgid()
+              if uid == 0 or uid != os.geteuid() or gid != os.getegid():
+                  raise ValueError('ordinary runner credentials required')
+              orig = controls(original)
+              tasks = int(orig['pids.max'])
+              unit = 'report-qual-' + str(os.getpid()) + '.service'
+              affinity = ','.join(map(str, sorted(os.sched_getaffinity(0))))
+              properties = ['Delegate=cpu cpuset io memory pids', 'DelegateSubgroup=observer', 'TasksMax=' + str(tasks),
+                            'AllowedCPUs=' + orig['cpuset.cpus.effective'], 'AllowedMemoryNodes=' + orig['cpuset.mems.effective'],
+                            'CPUAffinity=' + affinity.replace(',', ' '),
+                            'OOMPolicy=' + ('kill' if orig.get('memory.oom.group') == '1' else 'continue')]
+              before = counters(original / 'memory.stat', ('pswpin', 'pswpout'))
+              global_before = counters(Path('/proc/vmstat'), ('pswpin', 'pswpout'))
+              cmd = ['/usr/bin/sudo', '-n', '/usr/bin/systemd-run', '--system', '--no-ask-password', '--quiet',
+                     '--wait', '--collect', '--pipe', '--service-type=exec', '--slice=system.slice',
+                     '--unit=' + unit, '--uid=' + str(uid), '--gid=' + str(gid), '--expand-environment=no',
+                     *['--property=' + item for item in properties], '--', '/usr/bin/python3', '-I', '-B',
+                     str(Path(__file__).resolve()), 'inside', str(original), str(uid), str(gid), affinity, unit]
+              subprocess.run(cmd, check=True)
+              print(json.dumps({'original_before': before, 'original_after': counters(original/'memory.stat', ('pswpin','pswpout')),
+                                'global_before': global_before, 'global_after': counters(Path('/proc/vmstat'), ('pswpin','pswpout'))}))
 
           def main():
               if os.geteuid() == 0:
@@ -113,6 +183,16 @@ jobs:
               group = (MOUNT / location.lstrip('/')).resolve(strict=True)
               if not group.is_relative_to(MOUNT):
                   raise RuntimeError('cgroup path outside the unified mount')
+              if len(sys.argv) > 1:
+                  mode, original, uid, gid, affinity, unit = sys.argv[1:]
+                  if mode != 'inside':
+                      raise ValueError('unknown qualification mode')
+                  print(json.dumps(delegated_selftest(Path(original), int(uid), int(gid), affinity, unit),
+                                   sort_keys=True), flush=True)
+                  return
+              if os.environ.get('PROBE_SUITE') == 'delegated-resource-probe':
+                  run_delegated(group)
+                  return
               systemd = shutil.which('systemctl')
               version = subprocess.check_output([systemd, '--version'], text=True).splitlines()[0] if systemd else None
               row = {'uid': os.geteuid(), 'gid': os.getegid(), 'kernel': platform.release(), 'arch': platform.machine(),
@@ -148,6 +228,7 @@ jobs:
           if __name__ == '__main__':
               main()
           PYTHON
+          /usr/bin/python3 -I -B "$script"
 
   scoped-report-benchmark:
     if: >-
@@ -163,7 +244,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'report-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
