@@ -9,6 +9,7 @@
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.Linarith
 
 set_option autoImplicit false
@@ -22,7 +23,7 @@ of the coordinate sum of a nonnegative unit eigenvector is bounded below by
 `((d + 1) * n + d - 1) / (2 * d)`, where `n` is the number of coordinates. -/
 theorem sq_sum_lower_bound {ι : Type*} [Fintype ι]
     (D : ι → ι → ℝ) (d : ℝ) (v : ι → ℝ) (lam : ℝ)
-    (hcard : 2 ≤ Fintype.card ι) (hd : 1 ≤ d)
+    (hcard : 2 ≤ Fintype.card ι)
     (hdiag : ∀ i, D i i = 0) (hsymm : ∀ i j, D i j = D j i)
     (htriangle : ∀ i j k, D i k ≤ D i j + D j k)
     (hentry : ∀ i j, i ≠ j → 1 ≤ D i j ∧ D i j ≤ d)
@@ -30,6 +31,8 @@ theorem sq_sum_lower_bound {ι : Type*} [Fintype ι]
     (heigen : ∀ i, (∑ j, D i j * v j) = lam * v i) :
     (d + 1) * (Fintype.card ι : ℝ) + d - 1 ≤ 2 * d * (∑ i, v i) ^ 2 := by
   classical
+  obtain ⟨i, j, hij⟩ := Fintype.one_lt_card_iff.mp hcard
+  have hd : 1 ≤ d := (hentry i j hij).1.trans (hentry i j hij).2
   let n : ℝ := Fintype.card ι
   let S : ℝ := ∑ i, v i
   change (d + 1) * n + d - 1 ≤ 2 * d * S ^ 2

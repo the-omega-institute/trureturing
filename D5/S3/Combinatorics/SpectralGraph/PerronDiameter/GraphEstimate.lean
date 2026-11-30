@@ -1,15 +1,14 @@
 /- GID: D5/S3/Combinatorics/SpectralGraph/PerronDiameter/GraphEstimate
    generality: G
    mirror-B: D5/B/S3/Combinatorics/SpectralGraph/PerronDiameter/GraphEstimate
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:noncomputational-theorem)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Diam]
    utility: none
    digest: Diameter improvement for sums of nonnegative unit graph distance eigenvectors. -/
 
-/- admission_basis: open-problem-resolution, Dudarov et al., On the image of graph distance
-   matrices, §2.3, unnumbered question after Theorem 11 (#36585).
-   The printed display divides by n. The neighboring theorems divide by sqrt(n).
-   The graph estimate uses the finite metric inequality in CoordinateBounds. -/
+/- admission_basis: escape-witness. The positive-diameter proof uses the sum of the products
+   of the lower and upper coordinate gaps from CoordinateBounds. The squared graph estimate
+   specializes that argument and supplies the square-root-normalized estimate. -/
 
 import D5.S3.Combinatorics.SpectralGraph.PerronDiameter.CoordinateBounds
 import Mathlib.Analysis.Real.Sqrt
@@ -38,7 +37,7 @@ open scoped BigOperators Topology
 noncomputable def diameterImprovement (d : ℕ) : ℝ :=
   if d = 0 then Real.sqrt 2 - 1 else Real.sqrt (1 + 1 / (d : ℝ)) - 1
 
-theorem diameterImprovement_pos (d : ℕ) : 0 < diameterImprovement d := by
+private theorem diameterImprovement_pos (d : ℕ) : 0 < diameterImprovement d := by
   by_cases hd : d = 0
   · simpa [diameterImprovement, hd, sub_pos] using Real.one_lt_sqrt_two
   · have hdR : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_ne_zero hd
@@ -46,7 +45,7 @@ theorem diameterImprovement_pos (d : ℕ) : 0 < diameterImprovement d := by
     simpa only [Real.sqrt_one] using
       Real.sqrt_lt_sqrt zero_le_one (lt_add_of_pos_right 1 (one_div_pos.mpr hdR))
 
-theorem tendsto_diameterImprovement :
+private theorem tendsto_diameterImprovement :
     Tendsto diameterImprovement atTop (𝓝 0) := by
   have hinv : Tendsto (fun d : ℕ => 1 / (d : ℝ)) atTop (𝓝 0) := by
     simpa only [one_div] using (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ))
@@ -129,25 +128,37 @@ theorem distance_eigenvector_sq_sum_lower_bound (G : SimpleGraph V) (hconn : G.C
       2 * (G.diam : ℝ) * (∑ i, v i) ^ 2 := by
   let : Nontrivial V := G.nontrivial_of_diam_ne_zero hd.ne'
   have hcard : 2 ≤ Fintype.card V := Fintype.one_lt_card
-  have hd_one : (1 : ℝ) ≤ G.diam := by exact_mod_cast hd
   obtain ⟨hdiag, hsymm, htriangle, hone, hdiam⟩ := distance_bounds G hconn
   exact CoordinateBounds.sq_sum_lower_bound (fun i j => (G.dist i j : ℝ))
-    G.diam v lam hcard hd_one hdiag hsymm htriangle
+    G.diam v lam hcard hdiag hsymm htriangle
     (fun i j hij => ⟨hone i j hij, hdiam i j⟩) hv_nonneg hv_unit heigen
 
-/-- The square-root-normalized estimate holds for every nonnegative unit distance
-eigenvector, in particular a nonnegative unit Perron vector. -/
-theorem distance_eigenvector_normalized_lower_bound (G : SimpleGraph V) (hconn : G.Connected)
-    (v : V → ℝ) (lam : ℝ) (hv_nonneg : ∀ i, 0 ≤ v i) (hv_unit : ∑ i, v i ^ 2 = 1)
-    (heigen : ∀ i, (∑ j, (G.dist i j : ℝ) * v j) = lam * v i) :
-    (1 + diameterImprovement G.diam) / Real.sqrt 2 ≤
-      (∑ i, v i) / Real.sqrt (Fintype.card V) := by
+/-- One positive correction tending to zero gives a square-root-normalized lower bound
+for all nonnegative unit distance eigenvectors of finite connected graphs, with equality
+at diameter zero. -/
+theorem distance_eigenvector_positive_vanishing_correction :
+    (∀ d, 0 < diameterImprovement d) ∧ Tendsto diameterImprovement atTop (𝓝 0) ∧
+    ∀ {V : Type*} [Fintype V] (G : SimpleGraph V) (_hconn : G.Connected)
+      (v : V → ℝ) (lam : ℝ) (_hv_nonneg : ∀ i, 0 ≤ v i) (_hv_unit : ∑ i, v i ^ 2 = 1)
+      (_heigen : ∀ i, (∑ j, (G.dist i j : ℝ) * v j) = lam * v i),
+      let S := ∑ i, v i
+      let lower := (1 + diameterImprovement G.diam) / Real.sqrt 2
+      let normalized := S / Real.sqrt (Fintype.card V)
+      lower ≤ normalized ∧ (G.diam = 0 → lower = normalized) := by
+  refine ⟨diameterImprovement_pos, tendsto_diameterImprovement, ?_⟩
+  intro V _ G hconn v lam hv_nonneg hv_unit heigen
+  dsimp only
   by_cases hd : G.diam = 0
-  · exact (normalized_eq_of_diam_zero G hconn hd v hv_nonneg hv_unit).le
+  · have heq := normalized_eq_of_diam_zero G hconn hd v hv_nonneg hv_unit
+    exact ⟨heq.le, fun _ => heq⟩
   · let : Nonempty V := hconn.nonempty
     have hd_pos := Nat.pos_of_ne_zero hd
-    exact normalized_bound_of_squared_bound hd_pos Fintype.card_pos
+    exact ⟨normalized_bound_of_squared_bound hd_pos Fintype.card_pos
       (Finset.sum_nonneg fun i _ => hv_nonneg i)
-      (distance_eigenvector_sq_sum_lower_bound G hconn hd_pos v lam hv_nonneg hv_unit heigen)
+      (distance_eigenvector_sq_sum_lower_bound G hconn hd_pos v lam hv_nonneg hv_unit heigen),
+      fun h => (hd h).elim⟩
+
+#print axioms distance_eigenvector_sq_sum_lower_bound
+#print axioms distance_eigenvector_positive_vanishing_correction
 
 end D5.S3.Combinatorics.SpectralGraph.PerronDiameter.GraphEstimate
