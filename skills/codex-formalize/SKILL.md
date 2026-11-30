@@ -409,6 +409,16 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 - **A capacity or baseline red may be the baseline's fault, not yours**: a candidate diffed against an older base once made another driver's new file look like this lane's twelfth — the remedy was merging newer `dev` and re-pushing, not restructuring. Before treating a structural red as yours, re-sync and re-run.
 - **The remote branch may have been advanced by automation** (update-branch bots): if push is rejected, fetch the branch itself and follow the repository's merge-only synchronization policy. Never force-push. Checkpoint recoverable changes in their owning repositories, including before long checks and hand-off; publish only after Step 7's complete publication boundary, identified by its base, tip and cumulative diff.
 
+### Mathematical summaries in Lean source
+
+When adding or moving a module docstring during warning cleanup, read the named declaration
+and open the definitions used by its conclusion before summarizing it. Check every stated
+bound against its hypotheses, interval endpoints, and quantifier order. For normalized
+quantities, include the defining factor and orientation when they affect the equality.
+In review, cite the declaration and its defining expression. A compiled declaration
+report verifies the Lean statement and its axiom closure. Check the docstring against the
+source definitions separately.
+
 ### Process honesty
 
 - **Never claim a build result without its exit code.** A seat once reported `lake` green while the build failed; since then the dispatcher re-runs the build at collection and a false green is a terminal lane offense. Report the command and the exit code; quiet output and elapsed time are not evidence.
