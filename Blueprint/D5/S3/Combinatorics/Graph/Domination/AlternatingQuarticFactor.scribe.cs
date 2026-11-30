@@ -47,8 +47,15 @@ internal sealed class AlternatingQuarticFactorDocument : IScribeDocumentDefiniti
                     + "makes the quartic root action even. The transitive quartic root "
                     + "action and restriction to the resolvent splitting field make the "
                     + "group order divisible by 4 and 3, so its faithful image is the "
-                    + "whole alternating group of order 12."))),
-            DescribeRole.Theorem))));
+                    + "whole alternating group of order 12.")),
+                Paragraph(Text(
+                    "The realization concerns the irreducible quartic factor p in the sense of "
+                    + "Proposition 6.3. The witness has a domination polynomial of degree eight, "
+                    + "and the theorem gives the action on the four roots of p."))),
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("cosme-alvarez-zenteno-alternating-quartic-domination"),
+                ResolutionKind.Proved)))));
 
     private static Formula Statement()
     {
