@@ -45,7 +45,6 @@ transfer_count: proof_shape=bind-only; consumers=HardinA229641Strip.result
 result: proof_shape=content; consumers=none (external open-problem-resolution #32224)
 -/
 
-import Batteries.Logic
 import D5.S3.Combinatorics.TraceAvoidingArrays.FiveRow.HardinA233178Chromatic
 import D5.S3.Combinatorics.TraceAvoidingArrays.FiveRow.HardinA233178Recurrence
 import D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233177Canonical
@@ -53,59 +52,6 @@ import D5.S3.StatisticalMechanics.Potts.CrossedStripDefectsWide.P5a.HardinA22953
 import D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.GridBridge
 import D5.S3.StatisticalMechanics.Potts.StripDefects.DefectTransfer
 import D5.S3.StatisticalMechanics.Potts.StripDefects.HardinA229637RowColumn
-import Init.Core
-import Init.Data.Fin.Basic
-import Init.Data.Fin.Lemmas
-import Init.Data.Int.Basic
-import Init.Data.List.Nat.Pairwise
-import Init.Data.List.OfFn
-import Init.Data.Nat.Basic
-import Init.Data.Prod
-import Init.Data.Sum.Basic
-import Init.Ext
-import Init.Prelude
-import Init.SimpLemmas
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.BigOperators.GroupWithZero.Action
-import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Algebra.Group.Action.Defs
-import Mathlib.Algebra.Group.Basic
-import Mathlib.Algebra.Group.Monoid
-import Mathlib.Algebra.GroupWithZero.Action.Defs
-import Mathlib.Algebra.GroupWithZero.Defs
-import Mathlib.Algebra.Module.BigOperators
-import Mathlib.Algebra.Notation.Defs
-import Mathlib.Algebra.Notation.Pi.Basic
-import Mathlib.Algebra.Notation.Pi.Defs
-import Mathlib.Algebra.Order.SuccPred
-import Mathlib.Data.Fin.SuccPred
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Dedup
-import Mathlib.Data.Finset.Defs
-import Mathlib.Data.Finset.Disjoint
-import Mathlib.Data.Finset.Filter
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.Finset.Lattice.Basic
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Fintype.Defs
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.List.Sort
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Matrix.Block
-import Mathlib.Data.Matrix.ColumnRowPartitioned
-import Mathlib.Data.Matrix.Diagonal
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Logic.Embedding.Basic
-import Mathlib.Logic.Equiv.Defs
-import Mathlib.Logic.Equiv.Prod
-import Mathlib.Logic.Function.Defs
-import Mathlib.Order.Basic
-import Mathlib.Order.Disjoint
 
 namespace D5.S3.StatisticalMechanics.Potts.CrossedStripDefectsWide.P5a.HardinA229641Strip
 
@@ -623,6 +569,7 @@ private theorem seed_image₂ (k : Fin 12) (p : Column) :
     fin_cases n <;> decide +kernel
   rw [sum_by_class_of_eq movesTwo (table k) p _ (moves_two_classes p) (chromatic_table_class k)]
   exact checked k (classIndex p)
+
 private def topTable : Fin 23 → Fin 25 → ℤ := ![
   twoAtWidthOne,
   ![52, 359, 248, 195, 238, 210, 199, 171, 188, 191, 37, 111, 159, 189, 168, 185, 127, 80, 28, 119, 242, 268, 65, 0, 10],
