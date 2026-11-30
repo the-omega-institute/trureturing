@@ -48,7 +48,7 @@ result: proof_shape=content; consumers=none (external open-problem-resolution #3
 import D5.S3.Combinatorics.TraceAvoidingArrays.FiveRow.HardinA233178Chromatic
 import D5.S3.Combinatorics.TraceAvoidingArrays.FiveRow.HardinA233178Recurrence
 import D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233177Canonical
-import D5.S3.StatisticalMechanics.Potts.CrossedStripDefectsWide.P5a.HardinA229538Strip
+import D5.S3.StatisticalMechanics.Potts.CrossedStripDefectsWide.P5a.ColumnColourSymmetry
 import D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.GridBridge
 import D5.S3.StatisticalMechanics.Potts.StripDefects.DefectTransfer
 import D5.S3.StatisticalMechanics.Potts.StripDefects.HardinA229637RowColumn
@@ -62,7 +62,7 @@ open D5.S3.Combinatorics.TraceAvoidingArrays
 open HardinA233178Chromatic (Column T table moves step_fast)
 open HardinA229538Strip (cost oneDefect transfer_readout
   cost_countCut movesOne step_one classIndex tableOne zeroValues zero_values
-  weight_eq weights coefficients538)
+  weight_eq weights coefficients538 class_index_relabel)
 open HardinA229538Strip.ClassTransitions
   (zeroDefectClasses oneDefectClasses zero_defect_classes one_defect_classes)
 set_option backward.isDefEq.respectTransparency false
@@ -556,11 +556,12 @@ private def seedImage₂ (k : Fin 12) (p : Column) : ℤ :=
 
 private theorem moves_two_classes (p : Column) :
     moveClasses movesTwo p = moveClasses movesTwo (classRepresentative (classIndex p)) := by
-  refine check_columns (fun q =>
-    moveClasses movesTwo q = moveClasses movesTwo (classRepresentative (classIndex q))) ?_ p
-  intro block
-  simp only [moveClasses, class_lookup_eq]
-  fin_cases block <;> decide +kernel
+  apply move_classes_eq
+  refine ColumnColourSymmetry.check_representatives class_index_relabel moves_two_filter
+    (fun c => (movesTwo (classRepresentative c)).map classIndex) ?_ p
+  simp only [class_lookup_eq]
+  intro c
+  fin_cases c <;> decide +kernel
 
 private theorem chromatic_table_class (k : Fin 12) (p : Column) :
     table k p = table k (classRepresentative (classIndex p)) := by
