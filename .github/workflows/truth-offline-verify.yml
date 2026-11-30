@@ -2,13 +2,11 @@ name: Verify historical Truth archive
 on:
   pull_request:
     paths:
-      - '.github/actions/truth-verify/**'
       - '.github/workflows/truth-offline-verify.yml'
       - '.github/workflows/truth-release-publish.yml'
   push:
     branches: [dev, 'integration-**']
     paths:
-      - '.github/actions/truth-verify/**'
       - '.github/workflows/truth-offline-verify.yml'
       - '.github/workflows/truth-release-publish.yml'
 permissions:
@@ -34,7 +32,7 @@ jobs:
           curl -fsSL "$base/$tag.tar.gz" -o "$tag.tar.gz"
           curl -fsSL "$base/truth-release-publication.v1.json" -o truth-release-publication.v1.json
           echo "7386ac639b7120697d51c84f33d3489739f96066e3df3689e0adcffd309a9560  $tag.tar.gz" | sha256sum -c -
-      - uses: ./.github/actions/truth-verify
+      - uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@838017d96a2d7a1c81e4390a9c01747ed77728c1
         with:
           assets: ${{ runner.temp }}/truth-assets
           digest: sha256:c83b8fc4631bb15a2e19f19b32d99837815b8ab4a8904f488de1591472b0f44b
