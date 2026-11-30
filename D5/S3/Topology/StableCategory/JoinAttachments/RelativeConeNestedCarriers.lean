@@ -32,11 +32,12 @@ open D5.S3.Geometry.FiniteRelativeSimplicialCollapse
   (AugmentedFace Fresh cone augmented_downward)
 open D5.S3.Geometry.FiniteSimplicialJoin (Space)
 open RelativeDerivedContiguity
-open RelativeDerivedConeColours (ImagesContiguous)
+open RelativeDerivedConeColours (ImagesContiguous extendColour)
 open RelativeConeGraphTransfer (transferColour)
 open BarycentricGraphDistance (Face)
 open ConnectedCategoryGraft (Categorical HasCategoricalCover)
 open OrdinaryCollarRetraction (colourComplex)
+open RootedColourCover (has_categorical_cover_of_colour_fences)
 open OrdinaryContiguityLift (ofTotal of_total_simplicial)
 open OrdinarySubdivisionTransfer (finiteSpaceSubdivision)
 open MarkedNerveGraphAbsorption (hasCategoricalCover_of_height_two_factors)
@@ -45,9 +46,9 @@ open D5.S3.Topology.RelativeSubdivision.RelativeDerivedRealization
 open Relation (EqvGen ReflTransGen)
 
 open private exterior exterior_contains_apex fixApex fixApex_id image_fixApex cone_image
-  cone_image_outside cone_chain mixed_step vertex_chain from
+  cone_image_outside cone_chain mixed_step vertex_chain categorical_of_image_chain from
   D5.S3.Topology.StableCategory.JoinAttachments.RelativeDerivedConeColours
-open private zeroSupport liftOld transfer_chain retainedGraph transfer_endpoint from
+open private liftOld transfer_chain retainedGraph transfer_endpoint from
   D5.S3.Topology.StableCategory.JoinAttachments.RelativeConeGraphTransfer
 open private faceInclusion faceColour cutRed cutBlue fence_of_colour_chain graph_height from
   D5.S3.Topology.StableCategory.JoinAttachments.RelativeConeEdgeLinkCover
@@ -319,48 +320,32 @@ private theorem pure_exterior_to_apex (fresh : Fresh o J)
   · exact Finset.singleton_subset_iff.mpr
       (Finset.inr_mem_disjSum.mpr (Finset.mem_insert_self _ _))
 
-/-- Lift the old chain, enlarge the exterior carriers, and migrate the old
-vertices in decreasing carrier cardinality. The resulting chain ends at
-the actual apex even when the selected carriers use the complementary colour. -/
-theorem red_apex_chain_of_nested_carriers (fresh : Fresh o J) (label : V → Fin 2)
-    (f : V → V) (contract : ReflTransGen (ImagesContiguous (oldRed J label) J) id f)
-    (η : NestedFaceCarriers (oldRed J label) J)
-    (select : ∀ x, ({x} : Finset V) ∈ oldRed J label → f x ∈ η.carrier x) :
-    ReflTransGen (ImagesContiguous (redRegion J o label) (K J o))
-      id (fun _ => apexVertex fresh) := by
-  let B := oldRed J label
-  let A := redRegion J o label
+/-- Contract a mixed region through the apex using nested carriers on its old
+part. The exterior projection has values in the relative cone on B, is
+pointwise contained in the original carrier, and retains the incident old
+vertices. In particular, induced colour subcomplexes admit this projection. -/
+theorem apex_chain_of_nested_carriers (fresh : Fresh o J) (hBJ : B ≤ J)
+    {A : PreAbstractSimplicialComplex (Vertices J o)}
+    (source : ∀ s ∈ A, mixedSimplex B Subtype.val s.toLeft
+      (s.toRight : Set (Labels J o)))
+    (project : Labels J o →o Labels B o)
+    (project_le : ∀ p, (project p).val ⊆ p.val)
+    (inside_project : ∀ (old : Finset V) (flag : Set (Labels J o)),
+      mixedSimplex B Subtype.val old flag → ∀ p ∈ flag, old ⊆ (project p).val)
+    (f : V → V) (contract : ReflTransGen (ImagesContiguous B J) id f)
+    (η : NestedFaceCarriers B J)
+    (select : ∀ x, ({x} : Finset V) ∈ B → f x ∈ η.carrier x) :
+    ReflTransGen (ImagesContiguous A (K J o)) id (fun _ => apexVertex fresh) := by
   let P := Labels J o
   let Q := Labels B o
   let X := Vertices J o
-  let support (p : P) := (p.val.erase o).filter (fun v => decide (label v = 1) = true)
-  have freshB : Fresh o B := fun s hs => fresh s hs.1
-  have supportFace (p : P) : AugmentedFace B (support p) := by
-    have h : AugmentedFace J (support p) :=
-      augmented_downward p.property.1.2 (Finset.filter_subset _ _)
-    rcases h with he | hb
-    · exact Or.inl he
-    · exact Or.inr ⟨hb, fun _ hx => (Finset.mem_filter.mp hx).2⟩
-  let project : P →o Q :=
-    ⟨fun p => exterior freshB (support p) (supportFace p), fun _ _ h =>
-      Finset.insert_subset_insert o (Finset.filter_subset_filter _ (Finset.erase_subset_erase o h))⟩
-  have source (s : Finset X) (hs : s ∈ A) :
-      mixedSimplex B Subtype.val s.toLeft (s.toRight : Set P) := by
-    have h : s.Nonempty ∧ mixedSimplex J Subtype.val s.toLeft (s.toRight : Set P) := hs.1
-    refine ⟨fun hn => ⟨h.2.1 hn, ?_⟩, h.2.2⟩
-    intro x hx
-    change decide (label x = 1) = true
-    rw [decide_red_eq]
-    exact hs.2 (.inl x) (Finset.mem_toLeft.mp hx)
+  have freshB : Fresh o B := fun s hs => fresh s (hBJ hs)
   have projected (old : Finset V) (flag : Set P)
       (h : mixedSimplex B Subtype.val old flag) :
       mixedSimplex B Subtype.val old (project '' flag) := by
     refine ⟨h.1, h.2.1.image project, ?_⟩
-    rintro _ ⟨p, hp, rfl⟩ x hx
-    have hb := h.1 ⟨x, hx⟩
-    have hne : x ≠ o := fun e => freshB _ hb (e ▸ hx)
-    exact Finset.mem_insert_of_mem (Finset.mem_filter.mpr
-      ⟨Finset.mem_erase.mpr ⟨hne, h.2.2 p hp hx⟩, hb.2 x hx⟩)
+    rintro _ ⟨p, hp, rfl⟩
+    exact inside_project old flag h p hp
   let R (u v : (V → V) × (Q →o P)) :=
     mixedContiguous B Subtype.val J Subtype.val u.1 v.1 u.2 v.2
   let combine (u : (V → V) × (Q →o P)) : X → X := Sum.map u.1 (u.2.comp project)
@@ -374,46 +359,54 @@ theorem red_apex_chain_of_nested_carriers (fresh : Fresh o J) (label : V → Fin
     rw [Set.image_image, Set.image_image] at h'
     exact h'
   have hid (s : Finset V) (hs : s ∈ B) : s.image id ∈ J := by
-    simpa only [Finset.image_id] using hs.1
+    simpa only [Finset.image_id] using (show s ∈ J from hBJ hs)
   have hf (s : Finset V) (hs : s ∈ B) : s.image f ∈ J := by
     rcases contract.cases_tail with he | ⟨g, _, hgf⟩
-    · simpa only [he, Finset.image_id] using hs.1
+    · simpa only [he, Finset.image_id] using (show s ∈ J from hBJ hs)
     · exact (J.isRelLowerSet_faces (hgf s hs)).2 Finset.subset_union_right
         ((B.isRelLowerSet_faces hs).1.image f)
   let first : Q →o P := outsideFaceImage _ (cone_image fresh hid) (cone_image_outside fresh id)
   let small : Q →o P := outsideFaceImage _ (cone_image fresh hf) (cone_image_outside fresh f)
   let g := fixApex o f
-  have initial : ImagesContiguous A (K J o) id (combine (fixApex o id, first)) := by
-    intro s hs
-    have he : s.image (combine (fixApex o id, first)) = s.image id := by
-      apply Finset.image_congr
-      rintro (x | p) hx
-      · change Sum.inl (fixApex o id x) = Sum.inl x
-        rw [fixApex_id] <;> rfl
-      · change Sum.inr (first (project p)) = Sum.inr p
-        apply congrArg (Sum.inr : P → X)
-        apply Subtype.ext
-        change (insert o (support p)).image (fixApex o id) = p.val
-        rw [fixApex_id, Finset.image_id]
-        have hn : ¬ (zeroSupport label p).Nonempty := by
-          intro h
-          have hc := hs.2 (Sum.inr p) hx
-          change (!decide (zeroSupport label p).Nonempty) = true at hc
-          simp [h] at hc
-        have hp : support p = p.val.erase o := by
-          apply Finset.filter_eq_self.mpr
-          intro v hv
-          change decide (label v = 1) = true
-          rw [decide_red_eq]
-          have h : label v ≠ 0 := fun h => hn ⟨v, Finset.mem_filter.mpr ⟨hv, h⟩⟩
-          simp [h]
-        rw [hp, Finset.insert_erase (exterior_contains_apex p)]
-    rw [he, Finset.union_self, Finset.image_id]
-    exact hs.1
+  -- Trim in increasing carrier cardinality, fixing the old vertices.
+  let original : P →o P := ⟨id, fun _ _ h => h⟩
+  let trimmed : P →o P := first.comp project
+  have trimmed_val (p : P) : (trimmed p).val = (project p).val := by
+    change (project p).val.image (fixApex o id) = (project p).val
+    rw [fixApex_id, Finset.image_id]
+  have trimmed_le (p : P) : trimmed p ≤ original p := by
+    change (trimmed p).val ⊆ p.val
+    rw [trimmed_val]
+    exact project_le p
+  have inside_trimmed (old : Finset V) (flag : Set P)
+      (h : mixedSimplex B Subtype.val old flag) (p : P) (hp : p ∈ flag) :
+      old.image id ⊆ (trimmed p).val := by
+    rw [Finset.image_id, trimmed_val]
+    exact inside_project old flag h p hp
+  obtain ⟨H₀, hfirst₀, hlast₀, hstep₀⟩ := fixedBase_interpolation
+    B (Subtype.val : P → Finset V) J (Subtype.val : P → Finset V) (fun _ _ h => h)
+    (fun p => p.val.card) (fun _ _ h => Finset.card_lt_card h)
+    (Fintype.card V) (fun _ => Finset.card_le_univ _)
+    id original trimmed trimmed_le hid inside_trimmed
+  have reach (n : ℕ) : ReflTransGen (ImagesContiguous A (K J o))
+      (Sum.map id (H₀ 0)) (Sum.map id (H₀ n)) := by
+    induction n with
+    | zero => exact .refl
+    | succ n ih => exact ih.tail (mixed_step source (hstep₀ n))
+  have hidentity : (Sum.map id original : X → X) = id := by
+    funext x
+    cases x <;> rfl
+  have htrimmed : (Sum.map id trimmed : X → X) = combine (fixApex o id, first) := by
+    rw [fixApex_id] <;> rfl
+  have initial : ReflTransGen (ImagesContiguous A (K J o)) id
+      (combine (fixApex o id, first)) := by
+    have hreach := reach (Fintype.card V + 1)
+    rw [hfirst₀, hlast₀, hidentity, htrimmed] at hreach
+    exact hreach
   have hchain : ReflTransGen R (fixApex o id, first) (g, small) :=
     cone_chain fresh freshB hid hf contract
   have lifted : ReflTransGen (ImagesContiguous A (K J o)) id (combine (g, small)) :=
-    (ReflTransGen.single initial).trans
+    initial.trans
       (ReflTransGen.lift (r := R) (p := ImagesContiguous A (K J o))
         combine lift_step _ _ hchain)
   have hg (s : Finset V) (hs : s ∈ B) : s.image g ∈ J := by
@@ -489,6 +482,96 @@ theorem red_apex_chain_of_nested_carriers (fresh : Fresh o J) (label : V → Fin
       ((A.isRelLowerSet_faces hs).1.image _)
   exact ((lifted.trans enlarged_chain).trans moved).tail
     (pure_exterior_to_apex fresh pure terminal)
+
+/-- The projection to an induced old colour keeps precisely the vertices of
+that colour in each exterior support. Empty supports represent the apex. -/
+private theorem colour_apex_chain_of_nested_carriers (fresh : Fresh o J)
+    (label : V → Fin 2) (i : Fin 2)
+    {A : PreAbstractSimplicialComplex (Vertices J o)}
+    (source : ∀ s ∈ A, mixedSimplex (colourComplex J (fun v => decide (label v = i)))
+      Subtype.val s.toLeft (s.toRight : Set (Labels J o)))
+    (f : V → V)
+    (contract : ReflTransGen
+      (ImagesContiguous (colourComplex J (fun v => decide (label v = i))) J) id f)
+    (η : NestedFaceCarriers (colourComplex J (fun v => decide (label v = i))) J)
+    (select : ∀ x, ({x} : Finset V) ∈ colourComplex J (fun v => decide (label v = i)) →
+      f x ∈ η.carrier x) :
+    ReflTransGen (ImagesContiguous A (K J o)) id (fun _ => apexVertex fresh) := by
+  let B := colourComplex J (fun v => decide (label v = i))
+  let P := Labels J o
+  let support (p : P) := (p.val.erase o).filter (fun v => decide (label v = i) = true)
+  have hBJ : B ≤ J := fun _ hs => hs.1
+  have freshB : Fresh o B := fun s hs => fresh s hs.1
+  have supportFace (p : P) : AugmentedFace B (support p) := by
+    have h : AugmentedFace J (support p) :=
+      augmented_downward p.property.1.2 (Finset.filter_subset _ _)
+    rcases h with he | hb
+    · exact Or.inl he
+    · exact Or.inr ⟨hb, fun _ hx => (Finset.mem_filter.mp hx).2⟩
+  let project : P →o Labels B o :=
+    ⟨fun p => exterior freshB (support p) (supportFace p), fun _ _ h =>
+      Finset.insert_subset_insert o (Finset.filter_subset_filter _ (Finset.erase_subset_erase o h))⟩
+  have project_le (p : P) : (project p).val ⊆ p.val := by
+    change insert o (support p) ⊆ p.val
+    exact Finset.insert_subset_iff.mpr ⟨exterior_contains_apex p,
+      (Finset.filter_subset _ _).trans (Finset.erase_subset _ _)⟩
+  have inside_project (old : Finset V) (flag : Set P)
+      (h : mixedSimplex B Subtype.val old flag) (p : P) (hp : p ∈ flag) :
+      old ⊆ (project p).val := by
+    intro x hx
+    have hb := h.1 ⟨x, hx⟩
+    have hne : x ≠ o := fun e => freshB _ hb (e ▸ hx)
+    exact Finset.mem_insert_of_mem (Finset.mem_filter.mpr
+      ⟨Finset.mem_erase.mpr ⟨hne, h.2.2 p hp hx⟩, hb.2 x hx⟩)
+  exact apex_chain_of_nested_carriers fresh hBJ source project project_le inside_project f
+    contract η select
+
+/-- Lift the old chain, enlarge the exterior carriers, and migrate the old
+vertices in decreasing carrier cardinality. The resulting chain ends at
+the actual apex even when the selected carriers use the complementary colour. -/
+theorem red_apex_chain_of_nested_carriers (fresh : Fresh o J) (label : V → Fin 2)
+    (f : V → V) (contract : ReflTransGen (ImagesContiguous (oldRed J label) J) id f)
+    (η : NestedFaceCarriers (oldRed J label) J)
+    (select : ∀ x, ({x} : Finset V) ∈ oldRed J label → f x ∈ η.carrier x) :
+    ReflTransGen (ImagesContiguous (redRegion J o label) (K J o))
+      id (fun _ => apexVertex fresh) := by
+  refine colour_apex_chain_of_nested_carriers fresh label 1 ?_ f contract η select
+  intro s hs
+  have h : s.Nonempty ∧ mixedSimplex J Subtype.val s.toLeft (s.toRight : Set (Labels J o)) :=
+    hs.1
+  refine ⟨fun hn => ⟨h.2.1 hn, ?_⟩, h.2.2⟩
+  intro x hx
+  change decide (label x = 1) = true
+  rw [decide_red_eq]
+  exact hs.2 (.inl x) (Finset.mem_toLeft.mp hx)
+
+/-- Nested-carrier certificates for both old colours give a categorical lower
+two-cover after one ordinary subdivision of the relative cone face poset. -/
+theorem two_cover_of_relative_cone_both_nested_carriers
+    (J : PreAbstractSimplicialComplex V) (o : V) (fresh : Fresh o J) (label : V → Fin 2)
+    (contracts : ∀ i : Fin 2, ∃ f : V → V,
+      ReflTransGen (ImagesContiguous (colourComplex J (fun v => decide (label v = i))) J)
+        id f ∧
+      ∃ η : NestedFaceCarriers (colourComplex J (fun v => decide (label v = i))) J,
+        ∀ x, ({x} : Finset V) ∈ colourComplex J (fun v => decide (label v = i)) →
+          f x ∈ η.carrier x) :
+    HasCategoricalCover
+      (PartialOrder.NonemptyFiniteChains (Face (relativeDerived (cone o J) J))) 2 := by
+  let c : Vertices J o → Fin 2 := extendColour label
+  apply has_categorical_cover_of_colour_fences c
+  intro i
+  obtain ⟨f, contract, η, select⟩ := contracts i
+  let A := colourComplex (K J o) (fun x => decide (c x = i))
+  have source (s : Finset (Vertices J o)) (hs : s ∈ A) :
+      mixedSimplex (colourComplex J (fun v => decide (label v = i)))
+        Subtype.val s.toLeft (s.toRight : Set (Labels J o)) := by
+    have h : s.Nonempty ∧ mixedSimplex J Subtype.val s.toLeft (s.toRight : Set (Labels J o)) :=
+      hs.1
+    refine ⟨fun hn => ⟨h.2.1 hn, ?_⟩, h.2.2⟩
+    intro x hx
+    exact hs.2 (.inl x) (Finset.mem_toLeft.mp hx)
+  exact categorical_of_image_chain c i (apexVertex fresh) (apex_face fresh)
+    (colour_apex_chain_of_nested_carriers fresh label i source f contract η select)
 
 private theorem fence_at_apex (fresh : Fresh o J) (label : V → Fin 2)
     {R : Set (Face (K J o))} (cut : R →o Face (redRegion J o label))
