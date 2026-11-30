@@ -24,7 +24,7 @@ noncomputable section
 set_option linter.checkUnivs false in
 abbrev Parameters :=
   Σ X : Type u, Σ Y : Type v, Σ _ : Fintype X, Σ _ : Fintype Y,
-    Σ _ : Fin 2 → X → ℝ, X × Y
+    Σ _ : Fin 2 → X → ℝ, Σ _ : X, Y
 
 abbrev targetSignature (output : Parameters.{u, v} → Type o) : Signature where
   Params := Parameters.{u, v}
@@ -229,9 +229,9 @@ def deficiencyRegistration :
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "fn", "arg"]
-      stateBinder := 5
+      stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -264,9 +264,9 @@ def simulatorRegistration :
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "arg", "body", "fn", "arg", "arg"]
-      stateBinder := 5
+      stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["fn", "fn", "arg", "fn"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
