@@ -26,7 +26,7 @@ open Omega.PaisPoisson Polynomial
 
 variable {n m : ℕ}
 
-private theorem no_poly_ode {R : Type*} [CommRing R] [IsDomain R] [CharZero R] (a : R)
+theorem no_poly_ode {R : Type*} [CommRing R] [IsDomain R] [CharZero R] (a : R)
     (Q : R[X]) (h : (C a - X ^ 2) * derivative Q - X * Q = 0) : Q = 0 := by
   have hc := congrArg leadingCoeff (sub_eq_zero.mp h)
   have hlead : (C a - X ^ 2 : R[X]).leadingCoeff = -1 := by
@@ -42,7 +42,7 @@ private theorem no_poly_ode {R : Type*} [CommRing R] [IsDomain R] [CharZero R] (
 section Derivation
 variable {R S : Type*} [CommRing R] [CommRing S] [Algebra ℝ R] [Algebra ℝ S]
 
-private theorem deriv_poly (F : R[X] →ₐ[ℝ] S) (D : Derivation ℝ S S)
+theorem deriv_poly (F : R[X] →ₐ[ℝ] S) (D : Derivation ℝ S S)
     (hC : ∀ a, D (F (C a)) = 0) (p : R[X]) :
     D (F p) = F (derivative p) * D (F X) := by
   let _ : Algebra R S := (F.comp CAlgHom).toRingHom.toAlgebra
@@ -87,7 +87,7 @@ private theorem deriv_formula_V (D : Derivation ℝ (A n m) (A n m))
   exact deriv_poly (R := CPoly) (S := A n m) inclV D
     (fun a => deriv_constant_C D hc a) p
 
-private theorem deriv_formula_X (D : Derivation ℝ (A n m) (A n m))
+theorem deriv_formula_X (D : Derivation ℝ (A n m) (A n m))
     (hc : D (u - v) = 0) (hv : D v = 0) (p : B) :
     D (incl p) = incl (derivative p) * D x := by
   change D (incl p) = incl (derivative p) * D (incl X)
@@ -97,7 +97,7 @@ private theorem deriv_formula_X (D : Derivation ℝ (A n m) (A n m))
   rw [hv] at he
   simpa using he
 
-private theorem deriv_vanish (D : Derivation ℝ (A n m) (A n m))
+theorem deriv_vanish (D : Derivation ℝ (A n m) (A n m))
     (hu : D u = 0) (hv : D v = 0) (hx : D x = 0) (hy : D y = 0) (a : A n m) : D a = 0 := by
   have hc : D (u - v) = 0 := by simp [map_sub D, hu, hv]
   have hB (p : B) : D (incl p) = 0 := by rw [deriv_formula_X D hc hv, hx, mul_zero]
@@ -310,7 +310,7 @@ section Conjugate
 variable {S T : Type*} [CommRing S] [CommRing T] [Algebra ℝ S] [Algebra ℝ T]
 
 /-- Transport a bracket along a real algebra equivalence. -/
-private def conjugate (e : S ≃ₐ[ℝ] T) (b : SkewBiderivation S) : SkewBiderivation T where
+def conjugate (e : S ≃ₐ[ℝ] T) (b : SkewBiderivation S) : SkewBiderivation T where
   ham f := Derivation.liftOfRightInverse (f := e.toAlgHom) (f_inv := e.symm)
     e.apply_symm_apply (by
       intro a ha
@@ -320,7 +320,7 @@ private def conjugate (e : S ≃ₐ[ℝ] T) (b : SkewBiderivation S) : SkewBider
     change e (b.ham (e.symm f) (e.symm g)) = -e (b.ham (e.symm g) (e.symm f))
     rw [b.skew, map_neg e]
 
-private theorem conjugate_apply (e : S ≃ₐ[ℝ] T) (b : SkewBiderivation S) (f g : S) :
+theorem conjugate_apply (e : S ≃ₐ[ℝ] T) (b : SkewBiderivation S) (f g : S) :
     (conjugate e b).ham (e f) (e g) = e (b.ham f g) := by
   change e (b.ham (e.symm (e f)) (e.symm (e g))) = _
   rw [e.symm_apply_apply, e.symm_apply_apply]
@@ -328,7 +328,7 @@ private theorem conjugate_apply (e : S ≃ₐ[ℝ] T) (b : SkewBiderivation S) (
 end Conjugate
 
 
-private theorem generatorTable_conjugate {S T : Type*} [CommRing S] [CommRing T] [Algebra ℝ S] [Algebra ℝ T]
+theorem generatorTable_conjugate {S T : Type*} [CommRing S] [CommRing T] [Algebra ℝ S] [Algebra ℝ T]
     {n m : ℕ} {b : SkewBiderivation S} {u v x y : S} {Ω s : ℝ}
     (h : GeneratorTable (n := n) (m := m) b u v x y Ω s) (e : S ≃ₐ[ℝ] T) :
     GeneratorTable (n := n) (m := m) (conjugate e b) (e u) (e v) (e x) (e y) Ω s := by
