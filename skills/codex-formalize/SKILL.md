@@ -475,6 +475,9 @@ source definitions separately.
   itself. Name affected caller modules in `LEAN_TARGETS` when rerunning the scoped build and
   report. Selecting the defining module alone follows its imports. Compare the frozen statement
   pin where present.
+  For changes to generated proof helpers such as `_simp_*` and `_proof_*`, check
+  `include_in_statement`, actual baseline freeze membership, and references to the helper names.
+  Report additions, removals, and changed types or axiom closures alongside the measured pins.
 - **When a dispatcher assigns output paths, write exactly those.** `result.json` (a conclusion envelope, no logs inline) and `done.sentinel` at the assigned paths are the deliverable; your final prose message is not. A sentinel written while you keep running is worse than no sentinel — write it last, then stop.
 
 ## Prohibitions
