@@ -303,7 +303,10 @@ async function action() {
       args.push('--compilers-only');
       if (env.GITHUB_EVENT_NAME === 'pull_request' && env.GITHUB_JOB === 'current') args.push('--lake-seed');
     }
-    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: '1'});
+    // The report reader already checks Actions Cache by module. Read the remaining
+    // report shards directly from Releases so cache misses leave time to download them.
+    const shardCache = op === 'restore-compilers' ? '1' : '0';
+    return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: shardCache});
   }
   requirePublisher(env);
   if (op === 'coordinate') {
@@ -316,7 +319,7 @@ async function action() {
     return python(join(helpers, 'report_progress.py'), ['cache-final-lane', '--plan', join(env.RUNNER_TEMP, 'module-plan.json'),
       '--lane', env.MODULE_LANE], {...env, LEAN_MODULE_ACTIONS_CACHE: '1'});
   }
-  if (op !== 'publish') throw Error('Unknown report operation');
+  if (op !== 'publish' && op !== 'reuse') throw Error('Unknown report operation');
   const args = ['--parent-run', env.PARENT_RUN, '--parent-attempt', env.PARENT_ATTEMPT];
   if (env.OWNER_RUN) {
     await python(join(helpers, 'report_coordinator.py'), ['verify'], env);
@@ -324,6 +327,7 @@ async function action() {
     await python(join(helpers, 'report_schedule.py'), ['--verify-compiler-parent', ...args], env);
   }
   const dir = join(env.RUNNER_TEMP, 'report-progress');
+  if (op === 'reuse') return python(join(helpers, 'report_progress_reuse.py'), [], env);
   return python(join(helpers, 'report_progress.py'), ['work', '--plan', join(dir, 'report-plan.json'),
     '--compiler-plan', join(dir, 'module-plan.json'), '--lane', env.LANE, ...args], env);
 }
