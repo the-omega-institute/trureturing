@@ -43,7 +43,9 @@ internal sealed class HooshmandG2ForwardDocument : IScribeDocumentDefinition
                     + "The Lean proof obtains exactly the needed cover contradiction for finite maximal right subsets. "
                     + "It applies Zorn's lemma to direct right subsets, since any two points of a chain union lie in a common member and satisfy the collision test there. "
                     + "Every maximal right subset is therefore infinite and countable, and at least one exists."))),
-            DescribeRole.Theorem)),
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("hooshmand-2026-g2-forward"), ResolutionKind.Proved))),
         []));
 
     private static Formula Name(string value) => Seq(Operatorname, Grp(F.Id(value)));
