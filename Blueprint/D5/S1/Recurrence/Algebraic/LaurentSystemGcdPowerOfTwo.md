@@ -46,10 +46,6 @@ $$\left(\exists x \in \mathbb{N}\to\mathbb{Q},\; \exists y \in \mathbb{N}\to\mat
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/Algebraic/LaurentSystemGcdPowerOfTwo.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/svinin-2026-forward-gcd` (proved) by `D5/S1/Recurrence/Algebraic/LaurentSystemGcdPowerOfTwo.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"svinin-2026-forward-gcd","declaration_gid":"D5/S1/Recurrence/Algebraic/LaurentSystemGcdPowerOfTwo.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Andrei K. Svinin (2026). *On a certain system of discrete equations with the Laurent property*. URL: <https://arxiv.org/abs/2611.02309v1>.
