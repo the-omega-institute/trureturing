@@ -26,7 +26,7 @@ private theorem abs_sin_nat_mul_le (n : ℕ) (x : ℝ) :
     |Real.sin ((n : ℝ) * x)| ≤ n * |Real.sin x| := by
   simpa [nsmul_eq_mul] using Real.abs_sin_sum_le (Finset.range n) (fun _ => x)
 
-private theorem one_sub_cos_nat_mul_le (n : ℕ) (x : ℝ) :
+theorem one_sub_cos_nat_mul_le (n : ℕ) (x : ℝ) :
     1 - Real.cos ((n : ℝ) * x) ≤ (n : ℝ)^2 * (1 - Real.cos x) := by
   have h := pow_le_pow_left₀ (abs_nonneg _) (abs_sin_nat_mul_le n (x / 2)) 2
   rw [sq_abs, mul_pow, sq_abs] at h
@@ -169,13 +169,13 @@ private theorem cosine_gap_at_pi (c : ℕ → ℝ) (hc : ∀ n, 0 ≤ c n) (hs :
   rw [hsplit, sub_mul]
   linarith only [hOdd, hEven]
 
-private noncomputable def density (p : ℕ) (t : ℝ) : ℝ :=
+noncomputable def density (p : ℕ) (t : ℝ) : ℝ :=
   Int.fract t * Int.fract ((p : ℝ)⁻¹ * t) / t ^ 2
 
 private theorem density_nonneg (p : ℕ) (t : ℝ) : 0 ≤ density p t :=
   div_nonneg (mul_nonneg (Int.fract_nonneg _) (Int.fract_nonneg _)) (sq_nonneg _)
 
-private theorem density_reciprocal (p : ℕ) {t : ℝ} (ht0 : 0 < t) (htp : t < p) :
+theorem density_reciprocal (p : ℕ) {t : ℝ} (ht0 : 0 < t) (htp : t < p) :
     density p t = (p : ℝ)⁻¹ * (Int.fract t / t) := by
   have hp : 0 < (p : ℝ) := ht0.trans htp
   have hfract : Int.fract ((p : ℝ)⁻¹ * t) = (p : ℝ)⁻¹ * t := by
@@ -235,7 +235,7 @@ private theorem density_cell (p n : ℕ) (hn : 1 ≤ n) (hnp : n < p)
   exact setIntegral_mono_on hg' hf measurableSet_Ioo hsplit
 
 
-private theorem density_integrable (p : ℕ) :
+theorem density_integrable (p : ℕ) :
     IntegrableOn (density p) (Ioi (0 : ℝ)) := by
   have hm : Measurable (density p) := by
     unfold density

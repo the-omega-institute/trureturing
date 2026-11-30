@@ -7,6 +7,7 @@ doi: null
 url: https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026relativeconecovers.md
 claim: An upper base incidence fence to singleton faces gives a stable categorical two-cover of a relative derived cone, and categorical vertex colours pass through the relative cone construction.
 strata_touched:
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeMarkedUpperForest
   - D5/S3/Topology/RelativeSubdivision/RelativeDerivedRealization
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacePartition
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeEdgeLinkCover
@@ -17,6 +18,10 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeGraphTransfer
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeDerivedConeColours
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeNestedCarriers
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeDominatedBase
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeStableCategoryOne
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCyclicBoundary
   - D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift
   - D5/S3/Topology/StableCategory/TetrahedralCategoricalCover
   - D5/S3/Topology/GraphRealization/SimplyConnected
@@ -367,4 +372,142 @@ of its face poset. For a closed connected PL three-manifold, the
 retained-base rigidity gives stable category two, and the cone
 realization gives weak category one. The bound on the cone that
 retains the original triangulation is still open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## A uniform subdivision bound in dimension three
+
+For every finite complex \(T\) of dimension at most three with connected
+realization and every \(n\geq 0\), retain \(B=\operatorname{sd}^{4+n}T\) in
+its first relative derived cone. One ordinary subdivision of the cone's
+face poset admits a categorical lower two-cover. A properly four-coloured
+nonempty base with connected one-skeleton admits the same bound at each
+base depth \(3+n\).
+
+The first subdivision of T gives the four face ranks. Their two pairs
+give graph parameters. The tetrahedral refinement takes three ordinary
+subdivisions of that base and four of each graph parameter. A vertex
+at the fourth parameter depth names a nonempty face at the third
+depth. The factor maps send each old colour simplex to a flag of
+such faces. Their images in the third ambient subdivision are nested,
+and the final vertex map selects from those images. At each subsequent
+base subdivision, label a face by the first colour when it meets that
+colour and by the second otherwise. The carrier construction lifts for
+the first colour. With the colours swapped it also lifts on the faces
+that meet the second colour, and its restriction covers those avoiding
+the first. Thus both certificates persist at every later base depth.
+
+In the relative cone, keep the two old colours and give the exterior
+vertices the second colour. Trim exterior supports to the corresponding
+old colour, keeping the old part fixed in every row. Both projected
+regions contract to the apex by their nested carriers. The face-meeting
+construction then gives two categorical lower sets at one ordinary
+subdivision. Lean checks the construction on the actual relative cone.
+
+For a closed connected PL three-manifold the subdivided base satisfies
+retained-base rigidity, so the weak and stable categories of this face
+poset are respectively one and two. The case retaining T itself, and
+the unrestricted finite-space inequality, remain open.
+[Lean theorem](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement.lean)
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Dominated deletions of the retained base
+
+A dominated vertex of the original base can be removed from the
+relative cone by three passes. First enlarge the exterior supports
+that contain the vertex without its dominator, from largest to
+smallest. Fold the old vertex onto its dominator, then erase the old
+vertex from the remaining exterior supports, from smallest to
+largest. For the Lean proof, conditionally adjoining the dominator
+and then erasing the old vertex gives the corresponding comparison
+fences on the augmented face labels and hence on the mixed faces.
+The resulting order retraction preserves the available categorical
+lower cover sizes at every ordinary subdivision depth.
+
+If a supported deletion sequence ends at a base of dimension at
+most two, the original relative cone has a categorical lower
+two-cover. If the terminal base is nonempty and has neither
+dominated nor isolated vertices, two is the exact stable category.
+The lower bound uses two distinct original vertices fixed by the
+incident maximal faces at every subdivision depth. The ambient
+realization remains contractible, so the weak category is one.
+This proves the inequality of Question 6.3 for this family of
+original-base cones, including bases of higher dimension.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## When the stable category is one
+
+The first relative derived cone retaining a finite base has stable
+category one exactly when dominated base deletions can leave a
+discrete complex. Equivalently, every connected component of the
+base is strongly collapsible. A successful deletion sequence
+already gives a categorical one-cover at ordinary depth zero.
+
+For the converse, reduce to a terminal base by dominated deletions.
+Intersect its old supports and exterior labels with the vertices
+incident to an edge. When this erases an isolated old singleton,
+add the actual apex label to keep the resulting face nonempty.
+This is an order retraction, so a one-cover transfers at the same
+ordinary subdivision depth. A surviving edge would give two rigid
+vertices in the retained nonisolated base, contradicting that cover.
+For a discrete terminal base the original old supports are
+singletons, which move into the exterior flags and then to the apex.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Marked faces and a forest of upper incidences
+
+On a finite base of dimension at most three, form the graph whose
+vertices are the triangles and tetrahedra and whose edges are their
+incidences. Mark any collection of triangles or tetrahedra whose
+deletion leaves a forest. Suppose each mark is contained in an old
+face and the distinct containing faces meet in at most one vertex.
+The first relative derived cone on this original base then admits a
+stable categorical lower two-cover.
+
+One colour sends its faces to old supports, then sends each edge
+contained in a marked block to that block. The resulting image has
+height at most two. The other colour projects to the augmented
+unmarked incidence poset. Leaf folds of its forest lift through
+the exterior flags. The representative of each component can be
+moved into the pure exterior, and those faces contract to the apex.
+The hypotheses allow a mark to break a cycle of tetrahedra joined
+along triangles. The containing faces and the marks may be empty.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Original cyclic four-polytope boundaries
+
+For a pure ordered three-dimensional base, the least pairs of its
+tetrahedra generate a graph. Dropping the two greatest vertices from
+a triangle or tetrahedron is a nonempty monotone cut into this graph.
+A contiguity contraction of the graph within the retained base lifts
+to a comparison fence on high supports. The upper-incidence
+criterion then gives a stable two-cover of the relative cone.
+
+In the cyclic four-polytope on at least five moment-curve vertices,
+each facet is the union of two disjoint edges of the cycle in
+moment-curve order. This description follows by taking the signs
+of the degree-four polynomial vanishing at the four facet
+parameters. The least pair of a facet either contains the first
+vertex or is a consecutive cyclic edge. In the latter case an edge
+from the first vertex to a cyclic neighbour disjoint from the pair
+completes it to a tetrahedron. Thus adjoining the first vertex and
+then descending to its singleton contracts the selected graph.
+
+Lean verifies the exact weak and stable categories for the abstract
+cyclic facet complex with the original base. The weak category is
+one. The stable category is two since any pair of distinct old
+vertices can be separated by a facet containing one of them, and
+every old vertex is nonisolated. The geometric identification with
+the moment-curve boundary uses the polynomial argument.
+
+The least-pair contiguity criterion also gives a paper extension
+through any finite sequence of stellar subdivisions of tetrahedral
+facets. Place the new vertex first in the order at each step. The
+new selected edges use the new vertex and one of the two preceding
+least vertices of that tetrahedron. Sending the new vertex to the
+lesser of that pair folds the selected graph into the preceding
+one. Each fold uses only triangles, which remain after later
+tetrahedral stellar subdivisions. The base remains a
+three-sphere, so a categorical one-cover is excluded by the
+category-one classification.
+[Lean theorems](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCyclicBoundary.lean)
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)

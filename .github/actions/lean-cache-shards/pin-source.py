@@ -1,6 +1,7 @@
 """Pin a protected dev commit for this publication and its retries."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,21 @@ import subprocess
 import sys
 import tempfile
 import time
+
+
+SUPERSEDED_WORKFLOW_STEP = "Record superseded compiler workflow"
+PREFIX = "lean-modules-"
+VERIFIED_COMPILER_INDEX = "verified-compiler-index"
+INDEX_SCHEMA = "lean-module-shards-v1"
+MAX_INDEX = 128 * 1024 * 1024
+DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+SHA = re.compile(r"[0-9a-f]{40}")
+
+
+def positive_id(value):
+    if type(value) is not int or value < 1:
+        raise ValueError("expected a positive GitHub ID or attempt number")
+    return value
 
 
 def gh_read(*args):
@@ -91,44 +107,183 @@ def marker_source(kind):
     return source
 
 
-def published_source(kind):
-    source = marker_source(kind)
-    if source is None:
-        return None
-    tip = protected_tip("dev")
-    if source != tip:
-        comparison = api(f"compare/{source}...{tip}?per_page=1")
-        ahead = comparison["ahead_by"]
-        error = "source_commit must be on the first-parent history of protected dev"
-        if comparison["merge_base_commit"]["sha"] != source or type(ahead) is not int or ahead < 1:
-            raise ValueError(error)
+def first_parents(tip, marker, *, api_request=None, deadline=None):
+    """Walk protected dev in newest-first order, up to the exclusive lower bound."""
+    if not SHA.fullmatch(tip):
+        raise ValueError("invalid protected dev tip")
+    if tip == marker:
+        return []
+    def timeout(cap):
+        if deadline is None:
+            return cap
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("first-parent lookup timed out")
+        return min(cap, left)
 
-        # All commits ahead of source bound the length of a first-parent walk to it.
-        url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}.git"
-        with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as history:
-            subprocess.run(["git", "init", "--bare", "--quiet", history], check=True)
-            subprocess.run([
-                "git", "-C", history, "fetch", "--no-tags", "--filter=tree:0", f"--depth={ahead + 1}", url, tip,
-            ], check=True)
-            first_parents = subprocess.check_output([
-                "git", "-C", history, "rev-list", "--first-parent", tip,
-            ], text=True).splitlines()
-        if source not in first_parents:
-            raise ValueError(error)
-    if kind == "compiler":
-        # The existing compiler marker can still address a combined-format release at rollout.
-        with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as directory:
-            gh_read("release", "download", "lean-modules-" + source, "--repo",
-                    os.environ["GITHUB_REPOSITORY"], "--pattern", "index.json", "--dir", directory, "--clobber")
-            index = json.loads((Path(directory) / "index.json").read_bytes())
-        if (index.get("schema") != "lean-module-shards-v1" or index.get("source") != source
-                or index.get("version") != "lean-modules-" + source):
-            raise ValueError("compiler marker and index differ")
-        if "kind" not in index:
-            return None
-        if index["kind"] != "compiler":
-            raise ValueError("expected a published compiler index")
-    return source
+    depth = []
+    if marker:
+        comparison = (api_request or api)(f"compare/{marker}...{tip}?per_page=1")
+        ahead = comparison["ahead_by"]
+        if comparison["merge_base_commit"]["sha"] != marker or type(ahead) is not int or ahead < 1:
+            raise ValueError("source_commit must be on the first-parent history of protected dev")
+        # The total number of commits ahead bounds the length of the walk.
+        depth = [f"--depth={ahead + 1}"]
+    url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}.git"
+    with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as history:
+        subprocess.run(["git", "init", "--bare", "--quiet", history], check=True, timeout=timeout(30))
+        subprocess.run(
+            ["git", "-C", history, "fetch", "--quiet", "--no-tags", "--filter=tree:0", *depth, url, tip],
+            check=True, timeout=timeout(300),
+        )
+        commits = subprocess.check_output(["git", "-C", history, "rev-list", "--first-parent", tip],
+                                          text=True, timeout=timeout(60)).splitlines()
+    if marker:
+        if marker not in commits:
+            raise ValueError("source_commit must be on the first-parent history of protected dev")
+        return commits[:commits.index(marker)]
+    return commits
+
+
+def exact_release(tag, source, ref):
+    """Require a Release tag that points directly at its stated source."""
+    if ref.get("type") != "commit" or ref.get("sha") != source:
+        raise ValueError(f"Release tag {tag} differs from its protected source")
+    try:
+        release = api(f"releases/tags/{tag}")
+    except RuntimeError as error:
+        # Tags may exist without a Release. Preserve all other read failures.
+        if re.search(r"\(HTTP 404\)$", str(error)):
+            return {}
+        raise
+    if release["tag_name"] != tag:
+        raise ValueError(f"unexpected Release for {tag}")
+    if release["draft"] or release["prerelease"]:
+        return {}
+    assets = {row["name"]: row for row in release["assets"]}
+    if len(assets) != len(release["assets"]):
+        raise ValueError(f"duplicate Release asset name for {tag}")
+    return assets
+
+
+def uploaded(assets, name):
+    row = assets.get(name)
+    if row is None or (row["state"] == "starter" and row["size"] == 0):
+        return None
+    if (row["state"] != "uploaded" or type(row["size"]) is not int
+            or not 0 < row["size"] <= MAX_INDEX or not DIGEST.fullmatch(row.get("digest") or "")):
+        raise ValueError(f"invalid Release metadata for {name}")
+    return row
+
+
+def unique_object(pairs):
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        raise ValueError("duplicate field in publication metadata")
+    return value
+
+
+def read_asset(row):
+    repository = os.environ["GITHUB_REPOSITORY"]
+    asset = positive_id(row["id"])
+    data, _ = gh_read("api", "-H", "Accept: application/octet-stream",
+                          f"repos/{repository}/releases/assets/{asset}")
+    if len(data) != row["size"] or "sha256:" + hashlib.sha256(data).hexdigest() != row["digest"]:
+        raise ValueError(f"Release asset {row['name']} differs from its digest or size")
+    value = json.loads(data, object_pairs_hook=unique_object)
+    if not isinstance(value, dict):
+        raise ValueError(f"expected an object in Release asset {row['name']}")
+    return value
+
+
+def compiler_refs():
+    refs = {}
+    for page in api("git/matching-refs/tags/" + PREFIX + "?per_page=100", pages=True):
+        for row in page:
+            match = re.fullmatch(r"refs/tags/lean-modules-([0-9a-f]{40})", row["ref"])
+            if match:
+                refs[match[1]] = row["object"]
+    return refs
+
+
+def index_status(kind, source, assets, marker):
+    tag = PREFIX + source + ("-report" if kind == "report" else "")
+    index = uploaded(assets, "index.json")
+    if index is None:
+        if kind == "compiler" and uploaded(assets, "candidate-index.json"):
+            return "staged"
+        return "missing"
+    verified = kind == "compiler" and index.get("label") == VERIFIED_COMPILER_INDEX
+    if kind == "report" and marker is None:
+        return "staged"
+    if not verified and source != marker:
+        promotion = uploaded(assets, "published.json")
+        if promotion is None:
+            return "staged"
+        # Match lean_module_remote.Remote.record_promotion's canonical bytes.
+        evidence = json.dumps({"index_digest": index["digest"], "version": tag},
+                              sort_keys=True, separators=(",", ":")).encode()
+        if (promotion["size"] != len(evidence)
+                or promotion["digest"] != "sha256:" + hashlib.sha256(evidence).hexdigest()):
+            raise ValueError(f"{kind} promotion differs from its index for {tag}")
+    value = read_asset(index)
+    if value.get("schema") != INDEX_SCHEMA or value.get("version") != tag or value.get("source") != source:
+        raise ValueError(f"{kind} index differs from its source for {tag}")
+    if kind == "compiler" and "kind" not in value:
+        # Combined-format releases cannot supply the split report publisher.
+        return "legacy"
+    if value.get("kind") != kind:
+        raise ValueError(f"expected a {kind} index for {tag}")
+    if kind == "report" and value.get("compiler_version") != PREFIX + source:
+        raise ValueError(f"report index differs from its compiler source for {tag}")
+    return "published"
+
+
+def publication_status(kind, source):
+    """Classify the exact version of a source already verified on protected dev."""
+    if not SHA.fullmatch(source):
+        raise ValueError("invalid publication source")
+    if kind not in ("compiler", "report"):
+        raise ValueError("invalid publication kind")
+    tag = PREFIX + source + ("-report" if kind == "report" else "")
+    refs = api(f"git/matching-refs/tags/{tag}")
+    matching = [row["object"] for row in refs if row["ref"] == f"refs/tags/{tag}"]
+    if not matching:
+        return "missing"
+    ref, = matching
+    assets = exact_release(tag, source, ref)
+    return index_status(kind, source, assets, marker_source(kind))
+
+
+def compiler_release_sources(tip, marker, refs):
+    """Visit tagged first parents, fetching history before the legacy marker only on demand."""
+    recent = first_parents(tip, marker)
+    if marker:
+        recent.append(marker)
+    yield from (source for source in recent if source in refs)
+    if marker and refs.keys() - set(recent):
+        for source in first_parents(marker, None)[1:]:
+            if source in refs:
+                yield source
+
+
+def published_source(kind, *, tip=None, include_legacy=False):
+    marker = marker_source(kind)
+    if kind == "report":
+        if marker is not None:
+            first_parents(protected_tip("dev"), marker)
+        return marker
+
+    refs = compiler_refs()
+    if not refs:
+        return None
+    tip = tip or protected_tip("dev")
+    for source in compiler_release_sources(tip, marker, refs):
+        assets = exact_release(PREFIX + source, source, refs[source])
+        status = index_status("compiler", source, assets, marker)
+        if status == "published" or (include_legacy and status == "legacy"):
+            return source
+    return None
 
 
 def pin(*, published=None, skip_published=None, select_compiler=None):
@@ -146,17 +301,29 @@ def pin(*, published=None, skip_published=None, select_compiler=None):
     if len(prior) > 1 or any(artifact["expired"] for artifact in prior):
         raise ValueError("expected a single unexpired source pin")
     tip = None if published else protected_tip("dev")
-    marker = marker_source(skip_published) if skip_published else None
+    if not prior and retry:
+        if artifacts or any(job["name"] == "pin" and job["conclusion"] == "success"
+                            and not any(step["name"] == SUPERSEDED_WORKFLOW_STEP and step["conclusion"] == "success"
+                                        for step in job.get("steps", []))
+                            for page in api(f"actions/runs/{run}/jobs?filter=all&per_page=100", pages=True)
+                            for job in page["jobs"]):
+            raise ValueError("successful earlier work has lost its source pin")
+    if not prior and select_compiler:
+        workflow_source = os.environ["GITHUB_WORKFLOW_SHA"]
+        if workflow_source != tip:
+            print(f"Skipping queued compiler workflow {workflow_source}; protected dev is {tip}", flush=True)
+            with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
+                print("source=\nupload=false\nsuperseded=true\nskipped_unpinned=true", file=output)
+            return
+    marker = None
+    if skip_published:
+        marker = (published_source("compiler", tip=tip, include_legacy=True)
+                  if skip_published == "compiler" else marker_source(skip_published))
     selected = select_compiler(tip, marker) if select_compiler else tip
     if prior:
         gh_read("run", "download", run, "-R", os.environ["GITHUB_REPOSITORY"], "-n", name, "--dir", str(directory))
         source = file.read_text().strip()
     else:
-        if retry:
-            if artifacts or any(job["name"] == "pin" and job["conclusion"] == "success"
-                                for page in api(f"actions/runs/{run}/jobs?filter=all&per_page=100", pages=True)
-                                for job in page["jobs"]):
-                raise ValueError("successful earlier work has lost its source pin")
         source = published_source(published) if published else selected
         if source is None:
             with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
