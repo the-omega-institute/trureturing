@@ -860,7 +860,8 @@ private theorem actual_xi_cluster_exterior_factorization (Z : ZeroData) (s : Fin
     dsimp [c]
     split_ifs <;> simp
   have hcp : linearProduct c z = clusterSource Z s z := by
-    rw [linearProduct, tprod_eq_prod (s := selectedRepeated Z s) (fun k hk => ?_)]
+    rw [clusterSource.eq_1, linearProduct,
+      tprod_eq_prod (s := selectedRepeated Z s) (fun k hk => ?_)]
     · apply Finset.prod_congr rfl
       intro k hk
       have hks : k.1 ∈ s := by
