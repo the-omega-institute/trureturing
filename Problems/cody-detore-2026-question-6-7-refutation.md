@@ -2,7 +2,7 @@
 slug: cody-detore-2026-question-6-7-refutation
 bibkey: codydetore2026metricperfection
 doi: 10.48550/arXiv.2601.04351
-url: https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7
+url: https://arxiv.org/html/2601.04351v2
 triage: theorem
 motivation_gids:
   - D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.result
@@ -12,8 +12,9 @@ motivation_gids:
 
 ## Problem
 
-Brent Cody and Rose Detore ask in Question 6.7 whether all finite trees are
-$k,d$-perfect for all positive integers $k,d$. Definition 3.1 uses
+Brent Cody and Rose Detore ask in
+[Question 6.7 (v2)](https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7)
+whether all finite trees are $k,d$-perfect for all positive integers $k,d$. Definition 3.1 uses
 $1 \leq d$ and $2 \leq k \leq d+1$. For each induced subgraph $H$, the proposed
 equality is $\chi^k_d(H)=\lceil\omega^k_d(H)/(k-1)\rceil$, with shortest paths
 measured in $H$. The exact source and definitions are in the

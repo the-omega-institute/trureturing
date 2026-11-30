@@ -10,7 +10,7 @@ $$\forall V \in \mathrm{Type},\; \forall G \in \operatorname{SimpleGraph}\left(V
 
 *Formalization.* `D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.Geodesic` (`✓ std3`).
 
-*Citation.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7>.
+*Citation.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2>.
 
 *Commentary.*
 
@@ -22,7 +22,7 @@ $$\forall V \in \mathrm{Type},\; \forall G \in \operatorname{SimpleGraph}\left(V
 
 *Formalization.* `D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.MetricClique` (`✓ std3`).
 
-*Citation.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7>.
+*Citation.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2>.
 
 *Commentary.*
 
@@ -34,7 +34,7 @@ $$\forall V \in \mathrm{Type},\; [\operatorname{DecidableEq}\left(V\right)], \fo
 
 *Formalization.* `D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.Proper` (`✓ std3`).
 
-*Citation.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7>.
+*Citation.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2>.
 
 *Commentary.*
 
@@ -46,7 +46,7 @@ $$\forall V \in \mathrm{Type},\; [\operatorname{DecidableEq}\left(V\right)], \fo
 
 *Formalization.* `D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.HasColoring` (`✓ std3`).
 
-*Citation.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7>.
+*Citation.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2>.
 
 *Commentary.*
 
@@ -58,7 +58,7 @@ $$\forall V \in \mathrm{Type},\; \forall G \in \operatorname{SimpleGraph}\left(V
 
 *Formalization.* `D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.CliqueSize` (`✓ std3`).
 
-*Citation.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7>.
+*Citation.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2>.
 
 *Commentary.*
 
@@ -70,7 +70,7 @@ $$(claim) \Leftrightarrow (\forall V \in \mathrm{Type},\; \forall W \in \mathrm{
 
 *Formalization.* `D5/S3/Combinatorics/Graph/GeneralPosition/CodyDetoreQuestion67Refutation.claim` (`✓ std3`).
 
-*Citation.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7>.
+*Citation.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2>.
 
 *Commentary.*
 
@@ -88,7 +88,7 @@ $$\neg (\forall V \in \mathrm{Type},\; \forall W \in \mathrm{Type},\; [\operator
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2#S6.Thmtheorem7>.
+*Acknowledgement.* Brent Cody and Rose Detore (2026). *Metric general position extensions of classical graph invariants and perfection*. DOI: [10.48550/arXiv.2601.04351](https://doi.org/10.48550/arXiv.2601.04351). URL: <https://arxiv.org/html/2601.04351v2>.
 
 *Commentary.*
 
