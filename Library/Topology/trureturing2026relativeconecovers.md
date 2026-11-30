@@ -22,6 +22,7 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeStableCategoryOne
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCyclicBoundary
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacetAttachment
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCentralRetriangulation
   - D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift
   - D5/S3/Topology/StableCategory/TetrahedralCategoricalCover
   - D5/S3/Topology/GraphRealization/SimplyConnected
@@ -546,3 +547,47 @@ can include arbitrarily many blocks with \(g_2=1\). The invariant
 \(g_2\) adds under facet connected sum.
 [Lean theorems](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacetAttachment.lean) ·
 [Nevo–Novinsky](https://arxiv.org/abs/0804.1813v2)
+
+## Prescribed sphere triangulations with small second g-number
+
+For a connected homology sphere of dimension \(D-1\ge3\) with
+\(g_2=f_1-Df_0+\binom{D+1}{2}\le2\), the first relative cone on
+the given triangulation has weak category one and stable category
+two. This paper argument uses the structure theorems of Nevo and
+Novinsky and of Zheng. Positive-degree homology gives the lower
+bound. The upper bound uses compressed facet contractions in
+all cases of the classification.
+
+Stacking and facet connected sums use the preceding attachment
+construction. A suspension factor can be put last in the vertex
+order, so each compressed facet can be joined to one fixed pole.
+For a ridge subdivision of a join of two factors, primeness forces
+each preceding stack to contain the ridge. The modified region is
+the join of the ridge boundary and a path between the original link
+vertices. Fold the new path vertices to the least old vertex of the
+ridge in the factor containing those endpoints. The compressed
+images return to the old join, and its contraction uses too few
+vertices in the other factor to contain the deleted ridge.
+
+For a central retriangulation of three stacked facets, each interior
+facet of the preceding stacked ball must contain one of the two
+interior ridges of the patch. Otherwise it remains a missing facet
+in the prime result. In the dual tree the facets around either
+ridge form a path. The paths share their initial simplex supporting
+the central facet, and their edges exhaust the tree. Write \(T\)
+for the common intersection of the two ridges, \(z\) for the
+opposite vertex of that simplex and \(x\) for the central vertex.
+Order the fresh vertices first, then \(T\), then \(z\) and the two
+remaining core vertices. Compressed arm faces have their old part
+in \(T\). They fold inside the join of their arm edge with \(T\),
+while the central comparison lies in \(\{x\}\cup T\). The entire
+image then contracts inside \(T\cup\{z\}\).
+
+Lean checks the compressed contraction and the stable two-cover
+for the explicit core, central and arm facet forms in the last
+case. The reduction from the structural classification, the ridge
+path construction in the two-factor joins and the full small-
+\(g_2\) theorem are paper arguments.
+[Lean theorem](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCentralRetriangulation.lean) ·
+[Nevo–Novinsky](https://arxiv.org/abs/0804.1813v2) ·
+[Zheng](https://arxiv.org/abs/1607.05757v2)

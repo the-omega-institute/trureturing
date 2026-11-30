@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacet
 
 *Commentary.*
 
-Place the new child vertices before every parent vertex. A retained interface vertex in a compressed child face must have both larger witnesses in the common facet. The child fold fixes these interface vertices. Refining the old contraction one vertex at a time keeps every comparison in a proper face of either punctured complex.
+The complexes share a facet of rank at least four. Assume the child-only vertices precede every parent vertex, the child has the specified fold data, and the compressed parent contracts in the parent. The child fold fixes the interface vertices. Changing one source vertex at a time bounds every parent comparison by one less than the facet rank, so it survives puncturing.
 
 **Theorem 1.2 (The attached base gives stable category two).**
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacet
 
 *Commentary.*
 
-The compressed contraction gives a categorical two-cover on an ordinary subdivision of the relative cone retaining the attached base. Purity and the second facet at each ridge prevent every old vertex from being dominated. The stable category is two.
+Under the attachment hypotheses, take a fresh apex and an endpoint that is a parent vertex. If the attached base is pure of the given rank and each ridge belongs to a second facet, the contraction gives a categorical two-cover at an ordinary depth. Purity and the second facet at each ridge give the lower bound at every depth, so the stable category is two.
 
 ## References
 
