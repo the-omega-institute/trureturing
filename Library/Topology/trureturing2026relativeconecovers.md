@@ -7,6 +7,7 @@ doi: null
 url: https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026relativeconecovers.md
 claim: An upper base incidence fence to singleton faces gives a stable categorical two-cover of a relative derived cone, and categorical vertex colours pass through the relative cone construction.
 strata_touched:
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeMarkedUpperForest
   - D5/S3/Topology/RelativeSubdivision/RelativeDerivedRealization
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacePartition
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeEdgeLinkCover
@@ -367,4 +368,24 @@ of its face poset. For a closed connected PL three-manifold, the
 retained-base rigidity gives stable category two, and the cone
 realization gives weak category one. The bound on the cone that
 retains the original triangulation is still open.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Marked faces and a forest of upper incidences
+
+On a finite base of dimension at most three, form the graph whose
+vertices are the triangles and tetrahedra and whose edges are their
+incidences. Mark any collection of triangles or tetrahedra whose
+deletion leaves a forest. Suppose each mark is contained in an old
+face and the distinct containing faces meet in at most one vertex.
+The first relative derived cone on this original base then admits a
+stable categorical lower two-cover.
+
+One colour sends its faces to old supports, then sends each edge
+contained in a marked block to that block. The resulting image has
+height at most two. The other colour projects to the augmented
+unmarked incidence poset. Leaf folds of its forest lift through
+the exterior flags. The representative of each component can be
+moved into the pure exterior, and those faces contract to the apex.
+The hypotheses allow a mark to break a cycle of tetrahedra joined
+along triangles. The containing faces and the marks may be empty.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
