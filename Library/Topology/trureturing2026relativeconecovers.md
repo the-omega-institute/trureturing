@@ -7,6 +7,7 @@ doi: null
 url: https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026relativeconecovers.md
 claim: An upper base incidence fence to singleton faces gives a stable categorical two-cover of a relative derived cone, and categorical vertex colours pass through the relative cone construction.
 strata_touched:
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeStableCategoryOne
   - D5/S3/Topology/RelativeSubdivision/RelativeDerivedRealization
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeFacePartition
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeEdgeLinkCover
@@ -392,4 +393,23 @@ incident maximal faces at every subdivision depth. The ambient
 realization remains contractible, so the weak category is one.
 This proves the inequality of Question 6.3 for this family of
 original-base cones, including bases of higher dimension.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## When the stable category is one
+
+The first relative derived cone retaining a finite base has stable
+category one exactly when dominated base deletions can leave a
+discrete complex. Equivalently, every connected component of the
+base is strongly collapsible. A successful deletion sequence
+already gives a categorical one-cover at ordinary depth zero.
+
+For the converse, reduce to a terminal base by dominated deletions.
+Intersect its old supports and exterior labels with the vertices
+incident to an edge. When this erases an isolated old singleton,
+add the actual apex label to keep the resulting face nonempty.
+This is an order retraction, so a one-cover transfers at the same
+ordinary subdivision depth. A surviving edge would give two rigid
+vertices in the retained nonisolated base, contradicting that cover.
+For a discrete terminal base the original old supports are
+singletons, which move into the exterior flags and then to the apex.
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
