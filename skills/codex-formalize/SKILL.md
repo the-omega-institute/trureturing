@@ -449,6 +449,11 @@ needs a classical instance, scope `open scoped Classical in` to that term, such
 as the cardinality of a subtype. Compare the elaborated declaration and freeze
 records and rebuild its consumers with the same targets.
 
+For `linter.style.haveILetI` in a proposition proof, use `let` for `letI`
+or `have` for `haveI`, with the same type and value. Retain computational
+instance bindings in data-producing definitions. Rebuild the affected targets
+and compare their scoped declaration records and frozen statement pins.
+
 ### Mathematical summaries in Lean source
 
 When adding or moving a module docstring during warning cleanup, read the named declaration
