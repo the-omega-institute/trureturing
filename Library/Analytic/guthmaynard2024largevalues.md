@@ -94,7 +94,7 @@ $$
 
 for every sufficiently large $j$. Equations (1)–(2) imply a global eventual lower bound of the same shape with some finite, possibly larger constant. Indeed $a_{j+1}/a_j\to1$, the two normalized endpoint budgets differ by $o(1)$, and the normalized interpolation penalty is bounded. If the spacing is $o(a_j^{3/4})$, that penalty is $o(1)$ and the global bound holds with every fixed constant larger than $K$.
 
-The already recorded [FIB volume, §92.3](../../docs/develop/theory/FIBONACCI_ATOMIC_RELATION_GENERATION.md), uses the classical integrated explicit formula and Landau's nonnegative Laplace-transform theorem to show that any finite global eventual lower bound of this shape implies RH. Conversely, under RH, that same argument gives the global bound for every fixed $K>C_\gamma$, where $C_\gamma=2+\gamma-\log(4\pi)$. Thus the existence of such a sampled bound on a mesh satisfying the stated spacing is equivalent to RH. Neither the interpolation lemma nor the short-interval theorem establishes the sampled bound.
+The already recorded [FIB volume, §92.3](../../docs/develop/theory/FIBONACCI_ATOMIC_RELATION_GENERATION.md), uses the classical integrated explicit formula and Landau's nonnegative Laplace-transform theorem to show that any finite global eventual lower bound of this shape implies RH. Conversely, applying [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) in that argument gives the global bound for every fixed $K>C_\gamma$, where $C_\gamma=2+\gamma-\log(4\pi)$. Thus the existence of such a sampled bound on a mesh satisfying the stated spacing is equivalent to RH. Neither the interpolation lemma nor the short-interval theorem establishes the sampled bound.
 
 ## Application to all prime-index FIB windows
 

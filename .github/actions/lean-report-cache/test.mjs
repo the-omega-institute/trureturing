@@ -82,6 +82,32 @@ test('runtime match requires protected ref, exact version, size and downloaded d
   });
 });
 
+test('assigned cache addresses use exact lookups and keep only matching bytes', async t => {
+  const ids = ['hit', 'evicted', 'wrong-key', 'corrupt'].map(hash);
+  const assigned = Object.fromEntries(ids.map(id => [id, key(id)]));
+  const seen = [];
+  environment(t, async (url, options) => {
+    if (url.host === 'results.test') {
+      const request = JSON.parse(options.body);
+      assert.equal(request.restore_keys, undefined);
+      assert.equal(request.version, version);
+      seen.push(request.key);
+      if (request.key === key(ids[1])) return json({ok: false});
+      return json({ok: true, matchedKey: request.key === key(ids[2]) ? key(ids[1]) : request.key,
+                   signedDownloadUrl: 'https://blob.test/' + request.key});
+    }
+    assert.equal(url.host, 'blob.test');
+    return new Response(url.pathname === '/' + key(ids[3]) ? Buffer.from('broken') : payload);
+  });
+  const output = await directory(t);
+  await get(assigned, output, 'get-assigned');
+  assert.deepEqual(seen.sort(), Object.values(assigned).sort());
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(join(output, 'hits.json')))), [ids[0]]);
+  await assert.rejects(get({[ids[0]]: key(ids[1])}, output, 'get-assigned'), /Invalid assigned/);
+  process.env.GITHUB_REF = 'refs/pull/123/merge';
+  await assert.rejects(get(assigned, output, 'get-assigned'), /protected report publisher/);
+});
+
 test('large selection shares paginated protected inventory and requests only actual hits', async t => {
   const ids = Array.from({length: 140}, (_, i) => hash(String(i)));
   const pages = [];

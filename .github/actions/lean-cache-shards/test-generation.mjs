@@ -1011,7 +1011,7 @@ else:
   assert.match(empty.stdout, /No published module cache yet/);
 });
 
-test('Lake seeds require opt-in by the current PR and exclude pinned and report restores', async t => {
+test('Lake seeds require PR opt-in and admit the Omega plan’s pinned compiler version', async t => {
   const { root, env, run } = await fixture(t);
   const directory = join(root, 'tools/scripts/worktree');
   await mkdir(directory, { recursive: true });
@@ -1028,10 +1028,15 @@ Path("arguments").write_text(json.dumps(sys.argv[1:]))
     ['pull_request', 'current', 'true', '', '', 'false', true],
     ['pull_request', 'current', 'true', 'compiler', '', 'false', true],
     ['pull_request', 'current', 'true', 'report', '', 'false', false],
+    ['pull_request', 'current', 'true', '', 'lean-modules-' + 'b'.repeat(40), 'false', false],
     ['pull_request', 'current', 'true', 'compiler', 'lean-modules-' + 'b'.repeat(40), 'false', false],
     ['pull_request', 'current', 'true', 'compiler', 'lean-modules-' + 'b'.repeat(40), 'true', false],
     ['pull_request', 'current', 'true', 'compiler', '', 'true', false],
     ['pull_request', 'omega-batch', 'true', '', '', 'false', true],
+    ['pull_request', 'omega-batch', 'true', '', 'lean-modules-' + 'b'.repeat(40), 'false', true],
+    ['pull_request', 'omega-batch', 'true', '', 'lean-modules-' + 'b'.repeat(40), 'true', false],
+    ['pull_request', 'omega-batch', 'false', '', 'lean-modules-' + 'b'.repeat(40), 'false', false],
+    ['pull_request', 'omega-batch', 'true', 'report', 'lean-modules-' + 'b'.repeat(40) + '-report', 'false', false],
     ['pull_request', 'omega-batch', 'false', '', '', 'false', false],
     ['pull_request', 'omega-batch', 'true', 'report', '', 'false', false],
     ['pull_request', 'omega-worker', 'true', '', '', 'false', false],
@@ -1184,7 +1189,8 @@ test('release deployments follow the pinned source through cancellation, retry a
       },
       paginate: { async *iterator(method, args) {
         if (method === api.listJobsForWorkflowRunAttempt) {
-          yield { data: [{ name: 'publish', run_attempt: args.attempt_number, runner_id: 1 }] };
+          const job = environment === 'cache-release' ? 'writer / publish / coordinate' : 'publish';
+          yield { data: [{ name: job, run_attempt: args.attempt_number, runner_id: 1 }] };
         } else {
           assert.equal(method, api.listDeployments);
           yield { data: [...rows] };
