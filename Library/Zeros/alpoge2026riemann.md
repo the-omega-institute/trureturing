@@ -26,6 +26,25 @@ triage: anchor
 - Directory: `src/Development/AutomorphicArithmetic/DedekindLFunctions/LandauTheorems/`
 - Frame slope statement: `src/Formalism/HarderNarasimhan/StatementFrameF.lean`, `Formalism.HN.TheoremFSharp`; proof `src/Formalism/HarderNarasimhan/HarderNarasimhanProofs/TheoremFSharp.lean`, `Formalism.HN.frame_theorem_sharp`
 
+## Classical RH and Robin's inequality
+
+The frozen theorem [`D5/S3/Zeros/GRH.riemannHypothesis`][rh-frozen] proves
+the Mathlib proposition `RiemannHypothesis` for the Riemann zeta function.
+Applying the frozen [`D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh`][robin-frozen] to that theorem
+gives the strict inequality
+
+\[
+  \sigma(n)<e^\gamma n\log\log n
+  \qquad(n\in\mathbb N,\ n>5040).
+\]
+
+Separate estimates
+for a particular signed response, quantitative margin, or spectral construction
+require their own arguments.
+
+[rh-frozen]: ../../Golden/Frozen/state/D5/S3/Zeros/GRH.lean.json
+[robin-frozen]: ../../Golden/Frozen/state/D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.lean.json
+
 ## Source declarations
 
 - `LandauGrowthContra.lean`, `Deduction.landau_growth_contra`: for positive c,d

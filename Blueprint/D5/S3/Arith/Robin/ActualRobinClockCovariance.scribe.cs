@@ -123,8 +123,7 @@ internal sealed class ActualRobinClockCovarianceDocument : IScribeDocumentDefini
                 + "This result treats arbitrary actual clocks and does "
                 + "not identify them with a selected equality-inclusive CA sample.")),
             Paragraph(Text(
-                "The full Robin/5040/RH goal remains active and unproved. "
-                + "Its complete quadratic consumer retains m*mean(R)^2, V_a "
+                "The independent quadratic route to Robin remains incomplete. Its complete quadratic consumer retains m*mean(R)^2, V_a "
                 + "with actual reserve and defect, the signed cross term "
                 + "2*sum(mu(d)*beta(d)), the squarefree diagonal, d=1, all "
                 + "rows below L and every complementary shift. No one of "

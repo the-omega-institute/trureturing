@@ -20,6 +20,8 @@ inspected. These remain public-preprint statements; this note supplies
 neither a complete independent audit of the paper nor Lean verification.
 No source text is vendored.
 
+[Classical RH and strict Robin for every integer above 5040](alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Reused source and exact correspondence
 
 Use the standard completed function $\xi$ and $\Xi(t)=\xi(1/2+it)$.
@@ -115,7 +117,7 @@ This excludes the premise that every even-degree numerator in this
 specific original-source construction has unit-circle zeros. It does
 not exclude a sufficiently large-degree subsequence, assert an off-line
 zero of $Z_4$, invalidate the paper's convergence or functional equation,
-or prove or refute RH. Full Robin remains unresolved. The next usable
+or prove or refute RH. The next usable
 input would have to control an appropriate large-degree family or a
 different exact zero-location transfer; the failed universal
 unit-circle premise cannot be used.

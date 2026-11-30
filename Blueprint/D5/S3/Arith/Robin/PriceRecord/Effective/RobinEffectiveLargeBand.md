@@ -52,7 +52,7 @@ Lean statement: `D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand
 
 *Commentary.*
 
-The Riemann hypothesis puts every actual zero occurrence on the critical line. It follows that for every natural number n > 5040 the sum of its positive divisors is strictly less than exp(γ) · n · log(log(n)).
+The theorem takes the Riemann hypothesis as its premise. Applying it to the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis gives the strict bound exp(γ) · n · log(log(n)) for the sum of the positive divisors of every natural number n > 5040.
 
 ## References
 
