@@ -33,11 +33,11 @@ open D5.S3.Observer.Hilbert.NymanFiniteSynthesisInjective (floorMoment cell_iden
 open D5.S3.Observer.Hilbert.NymanTailCentering (tailMoment squared_norm_integral synthesis_representative)
 open D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct (positiveMeasure)
 
-private def reciprocalSynthesis (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (u : ℝ) : ℂ :=
+def reciprocalSynthesis (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (u : ℝ) : ℂ :=
   ∑ i : Fin N, c i *
     ((Int.fract (1 / (((i.val + 1 : ℕ) : ℝ) * u⁻¹)) : ℝ) : ℂ)
 
-private def energy (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (u : ℝ) : ℝ :=
+def energy (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) (u : ℝ) : ℝ :=
   ‖reciprocalSynthesis N c u / (u : ℂ)‖ ^ 2
 
 private def cell (m : ℕ) : Set ℝ := Ioo (m : ℝ) ((m : ℝ) + 1)
