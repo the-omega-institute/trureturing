@@ -293,11 +293,7 @@ $$
 These are limiting bounds, with no effective starting threshold for
 the selected critical integer supplied here. Remark 1 makes each
 bound separately equivalent to RH by the preceding Nicolas criteria.
-Neither the later support calibration nor a FIB coordinate change
-discharges that RH premise. The existing
-[weighted-error supplier](bhattacharyamartinsimpson2026weightedprimeerrors.md)
-already retains the same distinction between conditional comparisons
-and an unconditional signed estimate.
+The [weighted-error comparison](bhattacharyamartinsimpson2026weightedprimeerrors.md) likewise uses the frozen theorem for an asymptotic estimate. The signed estimate at a specified critical integer requires separate control.
 
 The May paper also has an unconditional sign observation, but its
 direction matters. In its notation, define

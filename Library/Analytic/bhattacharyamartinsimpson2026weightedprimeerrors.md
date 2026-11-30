@@ -116,7 +116,7 @@ $$
 All terms refer to the same real cutoff and actual optimal pressure;
 no independently chosen prime or reciprocal extremum is combined here.
 The project's §93.2 supplies $r(x)\to2(\sqrt2-1)$ unconditionally.
-Theorem 1.4(b) uses the critical-line statement supplied by [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean), to give $\limsup D(x)\le1+w$.
+Theorem 1.4(b) uses the critical-line statement supplied by [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) to give $\limsup D(x)\le1+w$.
 This is the comparison of §94.5, with
 no effective starting threshold. The source's eventual ordering
 $E^\theta<E^{\Pi_r}$ is a lower bound on $D$; it must not be used as a
