@@ -543,8 +543,8 @@ Use the PR's actual target branch, including for an integration PR.
 PR_OPEN_BASE="$target_branch" make pr-watch PR="$pr_number" HEAD_SHA="$head_sha" PR_WATCH_EVENTS=stdin < "$notification_stream"
 ```
 
-The event watcher uses mise's pinned chrono-pr, rustup's Rust 1.95.0 toolchain
-and a protected branch with a nonempty required check set. It validates the expected head and each required check. A
+The event watcher uses mise's pinned chrono-pr with a protected branch and a
+nonempty required check set. The component validates the expected head and each required check. A
 green receipt requires SUCCESS for every required context. The legacy watcher
 also counts NEUTRAL and SKIPPED as green. On a head change the event watcher
 returns `outcome=stale` and code 4 immediately. The legacy watcher keeps waiting
