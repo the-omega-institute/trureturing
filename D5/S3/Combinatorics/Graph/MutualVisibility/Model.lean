@@ -69,11 +69,9 @@ theorem visible_mono {H : SimpleGraph V} {S T : Finset V}
   obtain ⟨p, hp, ha⟩ := hT u (h hu) v (h hv) huv
   exact ⟨p, hp, fun z hz hzs => ha z hz (h hzs)⟩
 
-omit [DecidableEq V] in
 theorem visible_empty (H : SimpleGraph V) : Visible H ∅ := by
   simp [Visible]
 
-omit [DecidableEq V] in
 theorem visible_singleton (H : SimpleGraph V) (x : V) : Visible H {x} := by
   intro u hu v hv huv
   simp only [Finset.mem_singleton] at hu hv
