@@ -2,7 +2,7 @@
 
 ## Abstract
 
-An exact growth lower bound refutes Conjecture 2 for the three-season system.
+Exact growth limits for the unidirectional three-season system.
 
 **Definition 1.1 (First seasonal generator).**
 
@@ -76,9 +76,23 @@ $$\operatorname{claim} \Leftrightarrow \left(\forall a \in \mathbb{R},\; \forall
 
 For all real growth rates with b ≤ a, the large-migration limit at each positive period is claimed to be b. The long-period limit at each positive migration rate is claimed to be (a + b − m)/2. Both real atTop filters are eventually in the positive half-line.
 
-**Theorem 1.7 (Strict refutation).**
+**Theorem 1.7 (Exact high-migration and long-period limits).**
 
-$$\neg \operatorname{claim}$$
+$$\forall a \in \mathbb{R},\; \forall b \in \mathbb{R},\; b \le a \Rightarrow \left(\left(\forall T \in \mathbb{R},\; 0 < T \Rightarrow \operatorname{Tendsto}\left(m \mapsto \operatorname{growth}\left(a, b, m, T\right), \operatorname{atTop}, \operatorname{nhds}\left(b\right)\right)\right) \land \left(\forall m \in \mathbb{R},\; 0 < m \Rightarrow \operatorname{Tendsto}\left(T \mapsto \operatorname{growth}\left(a, b, m, T\right), \operatorname{atTop}, \operatorname{nhds}\left(\operatorname{max}\left(b, \frac{a + b - m}{2}\right)\right)\right)\right)\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.correctedLimits` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Michel Benaïm and Claude Lobry and Tewfik Sari and Edouard Strickler (2025). *Dispersal-induced growth or decay in a time-periodic environment. The case of reducible migration matrices*. DOI: [10.48550/arXiv.2407.07553](https://doi.org/10.48550/arXiv.2407.07553).
+
+*Commentary.*
+
+Write h = T/3 and d = a − b − m. After removing exp(bT), the monodromy is the cube of the nonnegative matrix with rows (0, 0, 1), (u, 0, 0), and (v, 1, 0). Here u = exp(dh), with v = mh at d = 0 and v = (m/d)(u − 1) otherwise. Its positive Perron root y satisfies y³ = vy + u and v ≤ y² ≤ v + u, with y ≥ 1. The growth is b + log(y²)/(2h). For d > 0, both bounds on y² grow like exp(dh). At d = 0 their logarithms grow sublinearly, and for d < 0 the upper bound stays bounded. For fixed h > 0 at high migration, u tends to zero and v tends to one.
+
+**Theorem 1.8 (Strict refutation).**
+
+$$\neg (\forall a \in \mathbb{R},\; \forall b \in \mathbb{R},\; b \le a \Rightarrow \left(\left(\forall T \in \mathbb{R},\; 0 < T \Rightarrow \operatorname{Tendsto}\left(m \mapsto \operatorname{growth}\left(a, b, m, T\right), \operatorname{atTop}, \operatorname{nhds}\left(b\right)\right)\right) \land \left(\forall m \in \mathbb{R},\; 0 < m \Rightarrow \operatorname{Tendsto}\left(T \mapsto \operatorname{growth}\left(a, b, m, T\right), \operatorname{atTop}, \operatorname{nhds}\left(\frac{a + b - m}{2}\right)\right)\right)\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.result` (`✓ std3`). ∎
 
@@ -88,11 +102,12 @@ $$\neg \operatorname{claim}$$
 
 *Commentary.*
 
-Take a = 1, b = −1 and m = 3. These rates also satisfy a > 0 > b and a + 2b < 0. With u = exp(−T/3) and v = 3(1 − u), the normalized monodromy has rows (u, 0, v), (uv, u, 0) and (v², v, u). Each column sum is at least one, and the square of the matrix has positive entries. The original monodromy is exp(−T) times this matrix. Summing the positive Perron eigenvector equation bounds the spectral radius below by exp(−T). The growth rate is at least −1 for every T > 0, which excludes convergence to the claimed value −3/2.
+Take a = 1, b = −1 and m = 3. These rates satisfy a > 0 > b and a + 2b < 0. The exact long-period limit is −1 at these parameters, whereas Conjecture 2 predicts −3/2. Theorem 15 of the source already gives a lower bound of −1 for all positive periods, which is sufficient to exclude the conjectured limit.
 
 ## References
 
 - Truth anchor: `D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.claim`
+- Truth anchor: `D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.correctedLimits`
 - Truth anchor: `D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.growth`
 - Truth anchor: `D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.monodromy`
 - Truth anchor: `D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.result`

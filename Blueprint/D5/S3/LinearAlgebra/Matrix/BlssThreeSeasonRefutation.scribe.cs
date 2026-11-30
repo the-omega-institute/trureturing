@@ -17,7 +17,7 @@ internal sealed class BlssThreeSeasonRefutationDocument : IScribeDocumentDefinit
     private static readonly Formula AtTop = Name("atTop");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "An exact growth lower bound refutes Conjecture 2 for the three-season system.",
+        "Exact growth limits for the unidirectional three-season system.",
         H("Conjecture 2 for unidirectional migration"),
         Blocks(
             Entry("seasonOne", "First seasonal generator",
@@ -38,13 +38,21 @@ internal sealed class BlssThreeSeasonRefutationDocument : IScribeDocumentDefinit
                 "For all real growth rates with b ≤ a, the large-migration limit at each positive period is claimed to be b. "
                 + "The long-period limit at each positive migration rate is claimed to be (a + b − m)/2. "
                 + "Both real atTop filters are eventually in the positive half-line."),
+            Entry("correctedLimits", "Exact high-migration and long-period limits",
+                LimitConjunction(Call("max", B, PeriodPrediction())),
+                "Write h = T/3 and d = a − b − m. After removing exp(bT), the monodromy is the cube of "
+                + "the nonnegative matrix with rows (0, 0, 1), (u, 0, 0), and (v, 1, 0). "
+                + "Here u = exp(dh), with v = mh at d = 0 and v = (m/d)(u − 1) otherwise. "
+                + "Its positive Perron root y satisfies y³ = vy + u and v ≤ y² ≤ v + u, with y ≥ 1. "
+                + "The growth is b + log(y²)/(2h). For d > 0, both bounds on y² grow like exp(dh). "
+                + "At d = 0 their logarithms grow sublinearly, and for d < 0 the upper bound stays bounded. "
+                + "For fixed h > 0 at high migration, u tends to zero and v tends to one.",
+                DescribeRole.Theorem),
             Entry("result", "Strict refutation", Seq(Neg, Sp, Parenthesized(ClaimBody())),
-                "Take a = 1, b = −1 and m = 3. These rates also satisfy a > 0 > b and a + 2b < 0. "
-                + "With u = exp(−T/3) and v = 3(1 − u), the normalized monodromy has rows "
-                + "(u, 0, v), (uv, u, 0) and (v², v, u). Each column sum is at least one, and the square of the matrix has positive entries. "
-                + "The original monodromy is exp(−T) times this matrix. Summing the positive Perron eigenvector equation "
-                + "bounds the spectral radius below by exp(−T). The growth rate is at least −1 for every T > 0, "
-                + "which excludes convergence to the claimed value −3/2. Theorem 15 of the source gives the same lower bound from the seasonal growth rates.",
+                "Take a = 1, b = −1 and m = 3. These rates satisfy a > 0 > b and a + 2b < 0. "
+                + "The exact long-period limit is −1 at these parameters, whereas Conjecture 2 predicts −3/2. "
+                + "Theorem 15 of the source already gives a lower bound of −1 for all positive periods, "
+                + "which is sufficient to exclude the conjectured limit.",
                 DescribeRole.Theorem))));
 
     private static DocumentBlock Entry(string declaration, string title, Formula formula, string prose,
@@ -89,14 +97,18 @@ internal sealed class BlssThreeSeasonRefutationDocument : IScribeDocumentDefinit
 
     private static Formula Claim() => new Formula.Logic(Name("claim"), FormulaLogicOperator.Iff, ClaimBody());
 
-    private static Formula ClaimBody()
+    private static Formula PeriodPrediction() => new Formula.Fraction(Minus(Add(A, B), M), D(2));
+
+    private static Formula ClaimBody() => LimitConjunction(PeriodPrediction());
+
+    private static Formula LimitConjunction(Formula periodLimit)
     {
         Formula growth = Call("growth", A, B, M, T);
         Formula migration = All("T", Imp(new Formula.Relation(Zero, FormulaRelationOperator.LessThan, T),
             Call("Tendsto", Seq(M, Sp, Mapsto, Sp, growth), AtTop, Call("nhds", B))));
         Formula period = All("m", Imp(new Formula.Relation(Zero, FormulaRelationOperator.LessThan, M),
             Call("Tendsto", Seq(T, Sp, Mapsto, Sp, growth), AtTop,
-                Call("nhds", new Formula.Fraction(Minus(Add(A, B), M), D(2))))));
+                Call("nhds", periodLimit))));
         return All("a", All("b", Imp(new Formula.Relation(B, FormulaRelationOperator.LessThanOrEqual, A),
             new Formula.Logic(migration, FormulaLogicOperator.And, period))));
     }
