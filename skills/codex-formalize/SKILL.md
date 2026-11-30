@@ -191,6 +191,11 @@ make lean LEAN_TARGETS="D5.<dotted.module>"
 
 When wrapping lines increases the size of a long Lean module, run the repository source check against the PR base before publication. The `source` phase of `make gate BASE=<base-ref>` checks the file capacity under SL-003. Reuse existing proofs where estimates repeat, then rerun the same Lean target after editing.
 
+When relocating a ported module's docstring, retain the upstream attribution,
+copyright, and license notices in the file header. Keep a prominent modification
+notice in a modified Apache-2.0 file. Compare the header with the baseline and
+the repository [license](../../LICENSE) before publishing.
+
 Attempt the escape audit for each new public D5 theorem/lemma as described above. Compile the mathematical targets and this delivery's actual retained Reg sources through the governed entry; when the mirrored Reg source is retained, for example (the plain root `lake build Reg...` form is not valid):
 
 ```sh
@@ -414,16 +419,62 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 ### Instance arguments during warning cleanup
 
 Read the declaration and its callers when Lean flags an instance missing from the statement.
-If only finiteness is needed in the proof, a `Finite` assumption can replace a `Fintype`
-assumption on an unfrozen declaration. If the proof needs neither instance, remove the
-unused binder. Before publication, rebuild the callers and compare their declaration records,
-including any frozen statement pins.
+Check the scoped report's `include_in_statement` field and the module's
+baseline frozen state record for the declaration itself. A private theorem can
+contribute to a frozen statement pin. Preserve the signature of a declaration
+listed in the baseline frozen state and report any diagnostic that would
+require a signature change.
+
+For an unfrozen declaration, replace `Fintype` with `Finite` if the proof only
+needs finiteness. If the proof can work without the flagged instance binder,
+remove it on an unfrozen declaration. Include any Reg module that registers the
+affected theorem in `LEAN_TARGETS`.
+When removing a binder changes the registered law's telescope, compare its `sourceSelection`
+coordinates, readout path, and state binder with the new binder order. In the scoped report,
+check the registration's validation state and confirm that the certificate still selects the
+same mathematical inputs and readout. Before publication, rebuild the callers and compare
+their declaration records, including any frozen statement pins.
+
+A proof application can appear in a caller's type, for example in a subtype
+value's membership witness. Include these callers in `LEAN_TARGETS` even when
+the declaration with the unused binder is unfrozen. Use `make lean-report-prepare`
+and `make lean-report-scoped` with those targets to compare the frozen statement
+pins against the baseline. If removing or replacing an instance binder changes
+a frozen pin, restore the original binder, rerun the same checks, and report
+the remaining warning with the affected frozen module.
+
+For a warning on module-wide `open scoped Classical`, check where the instance
+is needed. Use `classical` inside the affected proof. If a term in the statement
+needs a classical instance, scope `open scoped Classical in` to that term, such
+as the cardinality of a subtype. Compare the elaborated declaration and freeze
+records and rebuild its consumers with the same targets.
+
+For `linter.style.haveILetI` in a proposition proof, use `let` for `letI`
+or `have` for `haveI`, with the same type and value. Retain computational
+instance bindings in data-producing definitions. Rebuild the affected targets
+and compare their scoped declaration records and frozen statement pins.
+
+### Mathematical summaries in Lean source
+
+When adding or moving a module docstring during warning cleanup, read the named declaration
+and open the definitions used by its conclusion before summarizing it. Check every stated
+bound against its hypotheses, interval endpoints, and quantifier order. For normalized
+quantities, include the defining factor and orientation when they affect the equality.
+In review, cite the declaration and its defining expression. A compiled declaration
+report verifies the Lean statement and its axiom closure. Check the docstring against the
+source definitions separately.
 
 ### Process honesty
 
 - **Never claim a build result without its exit code.** A seat once reported `lake` green while the build failed; since then the dispatcher re-runs the build at collection and a false green is a terminal lane offense. Report the command and the exit code; quiet output and elapsed time are not evidence.
 - **Recompute every number you copy.** A value taken from a brief, an issue, a search result or another seat (a certificate bound, a table entry, a count) is recomputed from its definition before it is written into Lean, Scribe, a dossier or a PR body, and the recomputation command is reported.
 - Use the canonical deposit writer for `Golden/Frozen/**`.
+- **Check generated equations after proof cleanup.** Compare the declaration inventories in the
+  scoped Lean reports, including generated equation names, types, and axiom closures. Preserve
+  equations on which existing callers rely. If a proof needs an unfolding, use it in the rewrite
+  itself. Name affected caller modules in `LEAN_TARGETS` when rerunning the scoped build and
+  report. Selecting the defining module alone follows its imports. Compare the frozen statement
+  pin where present.
 - **When a dispatcher assigns output paths, write exactly those.** `result.json` (a conclusion envelope, no logs inline) and `done.sentinel` at the assigned paths are the deliverable; your final prose message is not. A sentinel written while you keep running is worse than no sentinel — write it last, then stop.
 
 ## Prohibitions

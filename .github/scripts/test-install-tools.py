@@ -1,7 +1,7 @@
 """Exercise tools pin admission with the GitHub objects seen by the required check."""
 
 import base64
-from contextlib import chdir
+from contextlib import chdir, nullcontext
 import importlib.util
 import io
 import json
@@ -12,7 +12,8 @@ import sys
 import tarfile
 import tempfile
 import unittest
-from unittest.mock import call, patch
+from unittest.mock import Mock, call, patch
+from urllib.error import HTTPError, URLError
 
 spec = importlib.util.spec_from_file_location("installer", Path(__file__).with_name("install-tools.py"))
 installer = importlib.util.module_from_spec(spec)
@@ -21,6 +22,7 @@ spec.loader.exec_module(installer)
 OLD, A, B_OLD, B_NEW, DEV = (letter * 40 for letter in "01234")
 ROOT_PIN, A_PIN = (letter * 40 for letter in "ab")
 DIGEST = "d" * 64
+SIGNED_FIXTURE_URL = "https://assets.example.invalid/tools.tar.gz?token=fixture"
 
 
 def pin(source, number, run):
@@ -230,11 +232,13 @@ class Installation(unittest.TestCase):
     def override(self, workspace):
         return self.root / "tools" / workspace / ".lake/package-overrides.json"
 
-    def run_installer(self, *args):
+    def run_installer(self, *args, fetch=None):
+        if fetch is None:
+            fetch = Mock(side_effect=AssertionError("unexpected download"))
         with (patch.object(installer, "ROOT", self.root), patch.object(installer, "CACHE", self.cache),
               patch.object(sys, "argv", ["install-tools.py", *args]),
               patch.object(installer.subprocess, "check_output", return_value=b"") as commands,
-              patch.object(installer, "urlopen", side_effect=AssertionError("unexpected download")),
+              patch.object(installer, "urlopen", fetch),
               chdir(self.other)):
             installer.main()
         commands.assert_called_once_with(["git", "-C", self.root, "ls-files", "--", "tools"])
@@ -251,6 +255,85 @@ class Installation(unittest.TestCase):
             self.assertEqual(json.loads(path.read_bytes()), expected)
         self.assert_release_bytes()
         self.assertFalse((self.root / ".lake/packages/omegamath").exists())
+
+    def expired_redirect(self):
+        return HTTPError(SIGNED_FIXTURE_URL, 618, "jwt:expired", {}, io.BytesIO())
+
+    def assert_release_requests(self, fetch, version, count):
+        url = f"{installer.RELEASES}/{version}/trureturing-tools.tar.gz"
+        requests = [invocation.args[0] for invocation in fetch.call_args_list]
+        self.assertEqual(len(requests), count)
+        self.assertEqual(requests[0].full_url, url)
+        self.assertIsNone(requests[0].get_header("Cache-control"))
+        for request in requests[1:]:
+            self.assertRegex(request.full_url, rf"^{re.escape(url)}\?retry=[0-9a-f]+$")
+            self.assertEqual(request.get_header("Cache-control"), "no-cache")
+        self.assertEqual(len({request.full_url for request in requests}), count)
+
+    def prepare_upgrade(self):
+        self.run_installer("--archive", str(self.archive))
+        version = "v0.1.1"
+        (self.root / installer.PIN).write_text(json.dumps({"version": version, "sha256": DIGEST}))
+        return version
+
+    def assert_previous_release_preserved(self):
+        previous = self.cache / (self.pin["sha256"] + ".tar.gz")
+        self.assertEqual(set(self.cache.iterdir()), {self.cache / "install.lock", previous})
+        self.assertEqual(previous.read_bytes(), self.archive.read_bytes())
+        self.assert_release_bytes()
+
+    def test_expired_redirect_retries_the_pinned_url_and_installs(self):
+        expired = self.expired_redirect()
+        fetch = Mock(side_effect=[expired, io.BytesIO(self.archive.read_bytes())])
+        self.run_installer(fetch=fetch)
+        self.assert_release_requests(fetch, self.pin["version"], 2)
+        self.assertTrue(expired.fp.closed)
+        cached = self.cache / (self.pin["sha256"] + ".tar.gz")
+        self.assertEqual(cached.read_bytes(), self.archive.read_bytes())
+        self.assert_overrides(self.omega)
+
+    def test_repeated_expiry_preserves_the_previous_release(self):
+        version = self.prepare_upgrade()
+        fetch = Mock(side_effect=[self.expired_redirect() for _ in range(3)])
+        with self.assertRaisesRegex(OSError, r"HTTP Error 618.*after 3 attempts"):
+            self.run_installer(fetch=fetch)
+        self.assert_release_requests(fetch, version, 3)
+        self.assert_previous_release_preserved()
+
+    def test_archive_after_expiry_must_match_the_pinned_digest(self):
+        fetch = Mock(side_effect=[self.expired_redirect(), io.BytesIO(b"unexpected payload")])
+        with patch.object(installer, "unpack") as unpack:
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                self.run_installer(fetch=fetch)
+        self.assert_release_requests(fetch, self.pin["version"], 2)
+        unpack.assert_not_called()
+        self.assertEqual(list(self.cache.iterdir()), [self.cache / "install.lock"])
+        self.assertFalse((self.root / "tools").exists())
+
+    def test_other_download_errors_fail_without_retry(self):
+        for error, message in (
+            (HTTPError(SIGNED_FIXTURE_URL, 503, f"Unavailable: {SIGNED_FIXTURE_URL}", {}, None),
+             f"HTTP Error 503 for tools {self.pin['version']}"),
+            (URLError("fixture network failure"), "<urlopen error fixture network failure>"),
+        ):
+            with self.subTest(message=message):
+                fetch = Mock(side_effect=error)
+                with self.assertRaises(OSError) as failure:
+                    self.run_installer(fetch=fetch)
+                self.assertEqual(str(failure.exception), message)
+                self.assert_release_requests(fetch, self.pin["version"], 1)
+        self.assertEqual(list(self.cache.iterdir()), [self.cache / "install.lock"])
+        self.assertFalse((self.root / "tools").exists())
+
+    def test_interrupted_transfer_preserves_the_previous_release(self):
+        version = self.prepare_upgrade()
+        response = Mock()
+        response.read.side_effect = [b"partial download", OSError("fixture transfer failure")]
+        fetch = Mock(return_value=nullcontext(response))
+        with self.assertRaisesRegex(OSError, "fixture transfer failure"):
+            self.run_installer(fetch=fetch)
+        self.assert_release_requests(fetch, version, 1)
+        self.assert_previous_release_preserved()
 
     def test_fresh_installs_exact_overrides_before_package_checkout(self):
         self.run_installer("--archive", str(self.archive))

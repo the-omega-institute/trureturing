@@ -37,8 +37,9 @@ internal sealed class ActualCanonicalLiCurvatureForwardDocument : IScribeDocumen
                 "Riemann hypothesis and all curvature Toeplitz orders",
                 Paragraph(Text("The Riemann hypothesis holds exactly when the Toeplitz matrix of the "
                     + "actual normalized canonical Li curvature is positive semidefinite at every "
-                    + "natural order. The forward direction applies the Gram construction using "
-                    + "right-half-plane nonvanishing. The reverse direction uses the two-point "
+                    + "natural order. The forward direction applies the Gram construction with right-half-plane "
+                    + "nonvanishing supplied by the frozen theorem "
+                    + "D5/S3/Zeros/GRH.riemannHypothesis, giving positivity at every order. The reverse direction uses the two-point "
                     + "compression of the actual curvature Toeplitz matrices and the canonical Li "
                     + "growth criterion."))))));
 }

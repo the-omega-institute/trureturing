@@ -27,7 +27,7 @@ open D5.S3.Quantum.Information.PartialTraceMutualInformation
 open D5.S3.Quantum.Information.RenyiInformationCombiningOrderThree (cfc_unitary_diagonal)
 open D5.S3.Quantum.Divergence.QuantumRelativeEntropyDefectComposition (DensityState)
 open D5.S3.Divergence.LogDerivTrace
-open D5.S3.Quantum.Divergence.UmegakiRareFlagBKM (pair_kernel_eval)
+open D5.S3.Quantum.Divergence.UmegakiRareFlagBKM (pair_kernel_eval logDeriv_eigenbasis_entry)
 open D5.S3.Quantum.Recovery.BKMRelativeDensity (omega continuous_mpow)
 open D5.S3.Quantum.Recovery.BKMActualMetricCoordinates
 open D5.S3.Quantum.Recovery.BKMSpectralVariance
@@ -84,26 +84,8 @@ attribute [-instance] instTopologicalSpaceMatrix Matrix.instUniformSpace in
 theorem logDeriv_entry (hσ : σ.PosDef) (X : Mat n) (i j : n) :
     inBasis (eigenBasis hσ) (logDeriv σ X) i j =
       (inverseMean (eigenvalue hσ i) (eigenvalue hσ j) : ℂ) *
-        inBasis (eigenBasis hσ) X i j := by
-  let U := eigenBasis hσ
-  let F := (Unitary.conjStarAlgAut ℂ (Mat n) U).symm
-  let e := (Matrix.entryLinearMap ℂ ℂ i j).toContinuousLinearMap.comp
-    F.toAlgEquiv.toLinearEquiv.toContinuousLinearEquiv.toContinuousLinearMap
-  let R (t : ℝ) := (σ + t • 1)⁻¹
-  change e (∫ t in Set.Ioi (0 : ℝ), R t * X * R t) = _
-  rw [← e.integral_comp_comm (logDeriv_integrable σ X hσ)]
-  rw [inverseMean, ← integral_complex_ofReal, ← integral_mul_const]
-  apply integral_congr_ae
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-  have hR : F (R t) = diagonal (fun k => ((eigenvalue hσ k + t : ℝ) : ℂ)⁻¹) := by
-    rw [show R t = _ from resolvent_eq_spectral σ hσ t ht.le]
-    change F (F.symm (diagonal (fun k => ((eigenvalue hσ k + t : ℝ) : ℂ)⁻¹))) = _
-    exact F.apply_symm_apply _
-  change (F (R t * X * R t)) i j =
-    ((1 / ((eigenvalue hσ i + t) * (eigenvalue hσ j + t)) : ℝ) : ℂ) * F X i j
-  rw [map_mul, map_mul, hR, Matrix.mul_diagonal, Matrix.diagonal_mul]
-  simp only [one_div, Complex.ofReal_inv, Complex.ofReal_mul, Complex.ofReal_add, mul_inv]
-  exact mul_right_comm _ _ _
+        inBasis (eigenBasis hσ) X i j :=
+  logDeriv_eigenbasis_entry hσ X i j
 
 /-- The actual BKM integral applied to the log resolvent returns the tangent.
 This uses the pair kernel including the repeated-eigenvalue branch. -/

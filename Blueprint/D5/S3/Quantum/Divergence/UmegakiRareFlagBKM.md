@@ -4,7 +4,19 @@
 
 Rectangular rare flag logarithmic derivative has the BKM logarithmic asymptotic.
 
-**Theorem 1.1 (The actual resolvent limit).**
+**Theorem 1.1 (Logarithmic derivative in the eigenbasis).**
+
+Lean statement: `D5/S3/Quantum/Divergence/UmegakiRareFlagBKM.logDeriv_eigenbasis_entry`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Divergence/UmegakiRareFlagBKM.logDeriv_eigenbasis_entry` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a positive definite matrix, conjugate the input and the actual Bochner logarithmic derivative into its eigenbasis. For each pair of indices, the derivative entry is the conjugated input entry times the integral of 1 / ((qᵢ + t)(qⱼ + t)) over positive t. This formula covers repeated eigenvalues.
+
+**Theorem 1.2 (The actual resolvent limit).**
 
 Lean statement: `D5/S3/Quantum/Divergence/UmegakiRareFlagBKM.rare_flag_logDeriv_limit`
 
@@ -20,7 +32,7 @@ The proof retains both off-diagonal blocks, diagonalizes Z and C independently, 
 
 This is a reusable support theorem for the rare-reference lower-bound route in the conditional Umegaki problem. It does not construct admissible density-state pairs, prove c0 <= eta_c, establish an all-channel support condition, or settle the external open problem.
 
-**Theorem 1.2 (Positive definiteness of the rare-flag base).**
+**Theorem 1.3 (Positive definiteness of the rare-flag base).**
 
 Lean statement: `D5/S3/Quantum/Divergence/UmegakiRareFlagBKM.block_diag_posDef`
 
@@ -37,6 +49,7 @@ This lemma supplies positivity of the base for the rare-flag limit and for both 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Divergence/UmegakiRareFlagBKM.block_diag_posDef`
+- Truth anchor: `D5/S3/Quantum/Divergence/UmegakiRareFlagBKM.logDeriv_eigenbasis_entry`
 - Truth anchor: `D5/S3/Quantum/Divergence/UmegakiRareFlagBKM.rare_flag_logDeriv_limit`
 - Dependency: [D5/S3/Divergence/LogDerivTrace](../../Divergence/LogDerivTrace.md)
 - Dependency: [D5/S3/Quantum/Subentropy/UniformIntegrals](../Subentropy/UniformIntegrals.md)
