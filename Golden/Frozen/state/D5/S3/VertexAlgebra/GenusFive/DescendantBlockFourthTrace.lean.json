@@ -1,0 +1,1 @@
+{"statement_id":"sha256:45ca333f8f70e6a8fc5e7aa4df185cfb661b1ed6d86f4aa6d888b1c7b8bd2e2a","declarations":[{"declaration_name_key":"ns(ns(n0,6:Matrix),25:trace_fromBlocks_pow_four)","kind":"theorem","libraries":["Batteries","Init","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
