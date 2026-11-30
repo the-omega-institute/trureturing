@@ -12,8 +12,8 @@ motivation_gids:
 
 ## Problem
 
-Let $V=\mathbb F_3^n$ and $N=3^n$. For $1\le s,t\le N$ and $k\ge1$,
-determine the values of
+The paper takes $V=\mathbb F_3^n$ with integer $n\ge1$ and $N=3^n$.
+For integers $1\le s,t\le N$ and $k\ge1$, determine the values of
 
 $$
 r(A,B,B)=\bigl|\{(a,b,b')\in A\times B\times B:a+b=b'\}\bigr|
@@ -22,7 +22,8 @@ $$
 with $|A|=s$, $|B|=t$, and $B$ the union of at most $k$ pairwise disjoint
 affine flats of possibly different dimensions. The triples are ordered and
 their entries may coincide. Every $b=b'$ contributes at the shift $0$ when
-$0\in A$. [Problem 7.6](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem6) ·
+$0\in A$. [Paper §1](https://arxiv.org/html/2611.37848v1#S1) ·
+[Problem 7.6](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem6) ·
 [Library note](../Library/FiniteGeometry/johnson2026additive.md) ·
 [Issue #36655](https://github.com/the-omega-institute/trureturing/issues/36655)
 
@@ -103,9 +104,10 @@ size $s$. For a realizing map this gives an actual set $A$, and the image
 of $T$ gives an actual $B$. In the other direction every allowed $B$ induces
 such a partition and every $A$ gives such a selection. The current Lean
 theorem `exists_tripleCount_iff_partitionRealizes` states the rank and
-bounded-sum form for `Finset` inputs with $t>0$. The coefficient display
-expresses the same selection rule using the separately formalized
-coefficient lemma.
+bounded-sum form for `Finset` inputs with $t>0$ and allows $n=0$. In that
+dimension the paper's size bounds give $s=t=1$, so $A=B=\{0\}$ and the
+only count is $1$. The coefficient display expresses the same selection
+rule using the separately formalized coefficient lemma.
 [General equivalence](../D5/S3/Combinatorics/AdditiveTripleSpectrum/SpectrumFormula.lean) ·
 [Coefficient lemma](../D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.lean)
 
@@ -130,11 +132,29 @@ $0\le d\le n$. [Proposition 7.2](https://arxiv.org/html/2611.37848v1#S7.Thmtheor
 
 ### Two flats
 
-Translate the union to $U\sqcup(b+W)$ and put $S=U+W$, $I=U\cap W$,
-$p=|U|$, $q=|W|$, $c=|I|$, and $h=|S|=pq/c$. Disjointness is equivalent
-to $b\notin S$. In characteristic three this makes $b+S$ and $-b+S$
-disjoint from each other and from $S$. The weights and capacities are as
-follows.
+For a nonnegative integer $n$, the Lean theorem `twoFlat_dimensions_iff`
+characterizes the integer triples $(i,u,w)$ realizable as
+$(\dim(U\cap W),\dim U,\dim W)$ for disjoint affine flats with directions
+$U,W\le V$. The sharp conditions are
+
+$$
+0\le i\le \min(u,w),\qquad u+w-i<n.
+$$
+
+After translation the flats are $U$ and $b+W$. They are disjoint exactly
+when $b\notin U+W$, so $D=\dim(U+W)=u+w-i$ must be strictly less than $n$.
+Conversely, index the coordinate basis from $0$ to $n-1$. Let $U$ be spanned
+by indices in $[0,u)$ and $W$ by indices in $[u-i,D)$. Their common
+indices are $[u-i,u)$, and taking $b=e_D$ separates the flats. When $n=0$
+there is no feasible dimension triple.
+[Dimension realizability](../D5/S3/Combinatorics/AdditiveTripleSpectrum/TwoFlatParameters.lean#L60) ·
+[Offset disjointness](../D5/S3/Combinatorics/AdditiveTripleSpectrum/TwoFlats.lean#L147)
+
+Write $S=U+W$, $I=U\cap W$, $p=3^u$, $q=3^w$, $c=3^i$, and
+$h=3^{u+w-i}$. The two cross cosets $b+S$ and $-b+S$ are disjoint from
+each other and from $S$ because $b\notin S$ and the field has characteristic
+three. Each cross shift has $c$ ordered representations from its own
+orientation.
 
 | Shifts | Weight | Capacity |
 | --- | ---: | ---: |
@@ -144,13 +164,21 @@ follows.
 | $(b+S)\cup(-b+S)$ | $c$ | $2h$ |
 | All remaining shifts | $0$ | $N-(p+q-c+2h)$ |
 
-Each cross shift has $c$ ordered representations from its own orientation.
-The five rows permit zero capacities and equal numerical weights. For a
-fixed union the attainable totals are the weighted sums of row selections
-of total size $s$, with each row selection bounded by its capacity. Lean
-checks disjointness, the row weights and capacities, and this equivalence
-in `TwoFlats.lean`.
-[TwoFlats.lean](../D5/S3/Combinatorics/AdditiveTripleSpectrum/TwoFlats.lean)
+The Lean theorem `twoAffineFlats_tripleCount_iff` states that $z$ is
+attainable with $|A|=s$ and $|B|=t$ for exactly two disjoint affine flats
+if and only if a feasible triple $(i,u,w)$ satisfies $t=3^u+3^w$ and admits
+nonnegative integer row selections $m_1,\ldots,m_5$. With each $m_j$ at
+most its row's capacity, the selections must satisfy
+
+$$
+\sum_{j=1}^5 m_j=s,\qquad (p+q)m_1+pm_2+qm_3+cm_4=z.
+$$
+
+The rows may have zero capacity or equal numerical weights. Each row
+counts its own distinct shifts. For at most two flats and $t>0$, also
+include the one-flat values above.
+[Exact two-flat spectrum](../D5/S3/Combinatorics/AdditiveTripleSpectrum/TwoFlatParameters.lean#L135) ·
+[Fixed-union selection theorem](../D5/S3/Combinatorics/AdditiveTripleSpectrum/TwoFlats.lean#L445)
 
 ### Exact example with $s=2$, $t=6$, $n=3$, $k=2$
 
@@ -160,8 +188,8 @@ weights $6,3,0$ of capacities $3,6,18$. Choosing two shifts gives
 $\{0,3,6,9,12\}$. The distinct-direction case has $c=1$, with
 weights $6,3,1,0$ of capacities $1,4,18,4$. Choosing two shifts gives
 $\{0,1,2,3,4,6,7,9\}$. Both cases exist. With coordinate vectors
-$e_1,e_2,e_3$, take $U=\langle e_1\rangle$, $b=e_3$, and use
-$W=\langle e_1\rangle$ or $W=\langle e_2\rangle$ respectively.
+$e_0,e_1,e_2$, take $U=\langle e_0\rangle$, $b=e_2$, and use
+$W=\langle e_0\rangle$ or $W=\langle e_1\rangle$ respectively.
 
 The exact spectrum is $\{0,1,2,3,4,6,7,9,12\}$. The Lean declaration
 `atMostTwoAffineFlats_example_spectrum` checks this exact set for arbitrary
