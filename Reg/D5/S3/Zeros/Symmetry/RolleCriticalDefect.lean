@@ -1,10 +1,6 @@
-module
-
-public import LeanInformationAuditInterface.Contract.Registration
-public import D5.S3.Zeros.Symmetry.RolleCriticalDefect
-public import Reg.Support.SingleDependentReadout
-
-public section
+import LeanInformationAuditInterface.Contract.Registration
+import D5.S3.Zeros.Symmetry.RolleCriticalDefect
+import Reg.Support.SingleDependentReadout
 
 /-! Exact count readouts for the multiplicity-resolved Rolle identity. -/
 

@@ -19,6 +19,7 @@ public import Mathlib.Tactic.SplitIfs
 public import Mathlib.Tactic.Tauto
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.Topology.Algebra.Polynomial
 
 public section
 
