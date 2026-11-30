@@ -215,7 +215,7 @@ def index_status(kind, source, assets, marker):
             return "staged"
         return "missing"
     verified = kind == "compiler" and index.get("label") == VERIFIED_COMPILER_INDEX
-    if not verified and source != marker:
+    if not verified and (source != marker or (kind == "report" and "published.json" in assets)):
         promotion = uploaded(assets, "published.json")
         if promotion is None:
             return "staged"

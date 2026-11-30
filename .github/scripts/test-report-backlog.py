@@ -166,6 +166,15 @@ class SelectorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "promotion differs"):
             backlog.pin.published_source("report")
 
+    def test_report_marker_rejects_a_conflicting_receipt(self):
+        remote = self.remote
+        remote.ref["report"] = A
+        version = remote.report(A, "index.json")
+        self.assertEqual(backlog.pin.published_source("report"), A)
+        remote.asset(version, "published.json", dict(index_digest="sha256:" + "0" * 64, version=version))
+        with self.assertRaisesRegex(ValueError, "promotion differs"):
+            backlog.publication_status("report", A)
+
     def test_compiler_finishes_oldest_existing_release_before_the_tip(self):
         remote = self.remote
         remote.report(BASE)
