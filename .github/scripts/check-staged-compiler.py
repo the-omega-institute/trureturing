@@ -10,6 +10,7 @@ class StagedIndexCheck:
     def __init__(self, remote, index):
         self.remote = remote
         self.index = index
+        self.complete = False
 
     def staged_index(self, version):
         if version != self.index["version"]:
@@ -17,8 +18,14 @@ class StagedIndexCheck:
         return self.index
 
     def stage_index(self, index):
-        if self.remote.confirmed(index["shards"]).keys() != index["shards"].keys():
-            raise ValueError("complete compiler index references an unavailable shard")
+        shards = index["shards"]
+        unconfirmed = shards.keys() - self.remote.confirmed(shards).keys()
+        for name in sorted(unconfirmed):
+            row = shards[name]
+            catalog = self.remote.catalog(row["version"])
+            if catalog and row["asset"] in catalog[1]:
+                raise ValueError(f"compiler shard conflicts with the staged index: {row['asset']}")
+        self.complete = not unconfirmed
 
 
 def check_staged(remote, plan):
@@ -29,8 +36,9 @@ def check_staged(remote, plan):
     staged = remote.staged_index(plan["version"])
     if staged is None:
         return False
-    finish(plan, StagedIndexCheck(remote, staged), stage_only=True)
-    return True
+    check = StagedIndexCheck(remote, staged)
+    finish(plan, check, stage_only=True)
+    return check.complete
 
 
 def main():
