@@ -7,7 +7,6 @@
    digest: Unitary Heisenberg eigenmodes bound complete instrument visibility with a reference. -/
 
 import D5.S3.Quantum.QuantumChannels.KrausWordStrictPositivity
-import D5.S3.Quantum.QuantumChannels.ConcealmentKernelNecessityRefutation
 import D5.S3.Quantum.Recovery.QubitActualResidualGeometry
 import D5.S3.Quantum.ProcessReconstruction.PureDistance
 import D5.S3.Quantum.Divergence.FaithfulConditionalGap
@@ -24,7 +23,6 @@ open scoped Matrix.Norms.L2Operator
 open D5.S3.Quantum.Foundation.FiniteStateChannel
 open D5.S3.Quantum.Foundation.FiniteTraceDistance
 open D5.S3.Quantum.Foundation.FiniteKrausChannel.PhyslibLeaf
-open D5.S3.Quantum.QuantumChannels.ConcealmentKernelNecessityRefutation (dual_kraus)
 open D5.S3.Quantum.Recovery.QubitResidualRounding (partialTraceRight_contract tensorRight)
 open D5.S3.Quantum.Information.PartialTraceMutualInformation
 open D5.S3.Quantum.Divergence.FaithfulConditionalGap (positive_trace_contraction)
@@ -342,12 +340,12 @@ open KrausWordStrictPositivity (word)
 
 variable {d g : ℕ}
 
-local notation "T[" K "]" => MatrixMap.dual (MatrixMap.of_kraus K K)
+local notation "T[" K "]" => MatrixMap.of_kraus (fun j => (K j)ᴴ) (fun j => (K j)ᴴ)
 
 private theorem heisenberg_apply (K : Fin g → Matrix (Fin d) (Fin d) ℂ)
     (X : Matrix (Fin d) (Fin d) ℂ) :
-    T[K] X = ∑ i, (K i)ᴴ * X * K i :=
-  dual_kraus K X
+    T[K] X = ∑ i, (K i)ᴴ * X * K i := by
+  simp [MatrixMap.of_kraus]
 
 private theorem iterate_heisenberg (K : Fin g → Matrix (Fin d) (Fin d) ℂ)
     (n : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) :
@@ -441,9 +439,10 @@ theorem word_record_residual_visibility
 example : ∃ (K : Fin 1 → Matrix (Fin 1) (Fin 1) ℂ) (U : unitaryGroup (Fin 1) ℂ)
     (_ : DensityState (Unit × Fin 1)), (∑ i, (K i)ᴴ * K i) = 1 ∧ T[K] U.val = U.val := by
   refine ⟨fun _ => 1, 1, ⟨1, zero_le_one, ?_⟩, ?_, ?_⟩
-  · simp [Matrix.trace, Matrix.diag, Matrix.one_apply]
+  · simp [Matrix.trace, Matrix.diag]
   · simp
-  · simp [heisenberg_apply]
+  · rw [heisenberg_apply]
+    simp
 
 /- The exact-mode formula is the zero-residual case. -/
 example

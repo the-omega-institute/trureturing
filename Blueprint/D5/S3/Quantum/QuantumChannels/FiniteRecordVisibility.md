@@ -39,6 +39,5 @@ If the operator-norm residual of a unitary U for a scalar lambda is at most epsi
 - Dependency: [D5/S3/Quantum/Divergence/FaithfulConditionalGap](../Divergence/FaithfulConditionalGap.md)
 - Dependency: [D5/S3/Quantum/Information/PartialTrace/Isometries](../Information/PartialTrace/Isometries.md)
 - Dependency: [D5/S3/Quantum/ProcessReconstruction/PureDistance](../ProcessReconstruction/PureDistance.md)
-- Dependency: [D5/S3/Quantum/QuantumChannels/ConcealmentKernelNecessityRefutation](ConcealmentKernelNecessityRefutation.md)
 - Dependency: [D5/S3/Quantum/QuantumChannels/KrausWordStrictPositivity](KrausWordStrictPositivity.md)
 - Dependency: [D5/S3/Quantum/Recovery/QubitActualResidualGeometry](../Recovery/QubitActualResidualGeometry.md)
