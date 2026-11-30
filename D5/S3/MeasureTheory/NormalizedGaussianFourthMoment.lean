@@ -49,7 +49,8 @@ def fourth (a b c d : E) : ℝ :=
   ∫ x, ⟪a, direction x⟫ * ⟪b, direction x⟫ * ⟪c, direction x⟫ *
     ⟪d, direction x⟫ ∂stdGaussian E
 
-private theorem integrable_four (a b c d : E) :
+/-- The normalized fourth-order integrand is bounded and integrable. -/
+theorem integrable_four (a b c d : E) :
     Integrable (fun x : E => ⟪a, direction x⟫ * ⟪b, direction x⟫ *
       ⟪c, direction x⟫ * ⟪d, direction x⟫) (stdGaussian E) := by
   have hm : Measurable (direction : E → E) := measurable_direction
