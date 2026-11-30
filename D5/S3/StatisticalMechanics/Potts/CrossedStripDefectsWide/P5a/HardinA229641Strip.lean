@@ -49,6 +49,7 @@ import D5.S3.Combinatorics.TraceAvoidingArrays.FiveRow.HardinA233178Chromatic
 import D5.S3.Combinatorics.TraceAvoidingArrays.FiveRow.HardinA233178Recurrence
 import D5.S3.Combinatorics.TraceAvoidingArrays.HardinA233177Canonical
 import D5.S3.StatisticalMechanics.Potts.CrossedStripDefectsWide.P5a.ColumnColourSymmetry
+import D5.S3.StatisticalMechanics.Potts.CrossedStripDefectsWide.P5a.SuccessorColourSymmetry
 import D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.GridBridge
 import D5.S3.StatisticalMechanics.Potts.StripDefects.DefectTransfer
 import D5.S3.StatisticalMechanics.Potts.StripDefects.HardinA229637RowColumn
@@ -330,10 +331,20 @@ private theorem check_columns (predicate : Column → Prop)
   obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
   exact checked block offset
 
+private def normalizesFirst (p : Column) : Column ≃ Column :=
+  Equiv.trans
+    (HardinA233178Recurrence.columnEquiv.trans
+      (Equiv.piCongrRight fun _ => Equiv.swap (HardinA233178Recurrence.columnEquiv p 0) 0))
+    HardinA233178Recurrence.columnEquiv.symm
+
+private theorem normalization_preserves_cost (p a b : Column) :
+    cost (normalizesFirst p a) (normalizesFirst p b) = cost a b :=
+  SuccessorColourSymmetry.swap_preserves_bond_defects HardinA229538Strip.edges p a b
+
 private theorem moves_two_filter (p : Column) :
     movesTwo p = (List.finRange 243).filter (fun q => decide (cost p q = 2)) := by
-  refine check_columns (fun col =>
-    movesTwo col = (List.finRange 243).filter fun q => decide (cost col q = 2)) ?_ p
+  refine SuccessorColourSymmetry.eq_filter_of_swap 2 normalization_preserves_cost
+    (check_columns _ ?_) p
   intro block
   simp only [cost_countCut]
   fin_cases block <;> decide +kernel
