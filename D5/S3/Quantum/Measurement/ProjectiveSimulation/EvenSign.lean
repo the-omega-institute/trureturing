@@ -94,50 +94,59 @@ theorem branch_boundary (a : Fin 3 → ℝ) (k : Fin 3)
   ring
 
 /-- The triangle weights are normalized. -/
-theorem triangleWeight_sum (a : Fin 3 → ℝ) (hS : ∑ i, a i ≠ 0) :
+private theorem triangleWeight_sum (a : Fin 3 → ℝ) (hS : ∑ i, a i ≠ 0) :
     ∑ j, triangleWeight a j = 1 := by
   unfold triangleWeight
   rw [Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.mul_sum]
   simp [hS]
   ring
 
-/-- The dominant branch has zero dominant weight. -/
-theorem dominantWeight_zero (a : Fin 3 → ℝ) (k : Fin 3) :
-    dominantWeight a k k = 0 := by
-  simp [dominantWeight]
 
-example :
-    triangleVisibility (fun i : Fin 3 => ![2/3, 2/3, 1/3] i) = 18/25 := by
-  norm_num [triangleVisibility, Fin.sum_univ_three]
-
-example :
-    (fun s t : Fin 4 =>
-      400 * target (fun i : Fin 3 => ![2/3, 2/3, 1/3] i)
-        (triangleVisibility (fun i : Fin 3 => ![2/3, 2/3, 1/3] i)) s t) =
-      ![![7, 27, 27, 39], ![27, 7, 39, 27],
-        ![27, 39, 7, 27], ![39, 27, 27, 7]] := by
-  funext s t
-  fin_cases s <;> fin_cases t <;>
-    norm_num [target, triangleVisibility, signs, Fin.sum_univ_three]
-
-/-- The two visibility endpoints are represented by the exact target law. -/
-theorem endpoint_zero (a : Fin 3 → ℝ) (s t : Fin 4) :
-    target a 0 s t = 1/16 := by
-  simp [target]
-
-theorem endpoint_one (a : Fin 3 → ℝ) (s t : Fin 4) :
-    target a 1 s t = (1 - ∑ i, a i ^ 2 * signs s i * signs t i) / 16 := by
-  simp [target]
-
-example :
-    let a : Fin 3 → ℝ := ![719/849, 224/849, 392/849]
-    dominantVisibility a 0 = 720801/896417 ∧
-      dominantWeight a 0 = ![0, 7/11, 4/11] := by
-  dsimp
-  constructor
-  · norm_num [dominantVisibility, Fin.sum_univ_three]
-  · funext j
-    fin_cases j <;> norm_num [dominantWeight, Fin.sum_univ_three]
+/-- The effects in (A30) form a POVM and reproduce the source law for every visibility. -/
+theorem source_measurement (q : Fin 3 → ℝ) (hq : ∀ i, 0 < q i)
+    (hqsum : ∑ i, q i = 1) (v : ℝ) (hv : 0 ≤ v) (hv' : v ≤ 1) :
+    let A := effects (fun i => Real.sqrt (q i)) 1
+    (∀ s, (A s).PosSemidef) ∧ (∑ s, A s = 1) ∧ ∀ s t,
+      joint (noisySinglet v hv hv') (A s) (A t) =
+        (1 - v * ∑ i, q i * signs s i * signs t i) / 16 := by
+  dsimp only
+  let m (s : Fin 4) : Bloch := WithLp.toLp 2 (fun i => Real.sqrt (q i) * signs s i)
+  have hsq (s : Fin 4) (i : Fin 3) : signs s i ^ 2 = 1 := by
+    fin_cases s <;> fin_cases i <;> norm_num [signs]
+  have hm (s : Fin 4) : ‖m s‖ = 1 := by
+    apply (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp
+    rw [EuclideanSpace.real_norm_sq_eq]
+    change (∑ i, (Real.sqrt (q i) * signs s i) ^ 2) = 1 ^ 2
+    simp only [mul_pow, hsq, mul_one, show ∀ i, Real.sqrt (q i) ^ 2 = q i from fun i => Real.sq_sqrt (hq i).le, hqsum, one_pow]
+  have hform (s : Fin 4) :
+      effects (fun i => Real.sqrt (q i)) 1 s = (1 / 2 : ℝ) • projector (m s) true := by
+    rw [RCLike.real_smul_eq_coe_smul (K := ℂ), projector, smul_smul]
+    simp [effects, m]
+    norm_num
+  refine ⟨?_, ?_, ?_⟩
+  · intro s
+    rw [hform]
+    have hp := (projector_pair _ (hm s)).1 true
+    have hp' : (projector (m s) true).PosSemidef := by
+      simpa only [hp.1.eq, hp.2] using Matrix.posSemidef_conjTranspose_mul_self (projector (m s) true)
+    exact hp'.smul (by norm_num : (0 : ℝ) ≤ 1/2)
+  · have hz : ∑ s, m s = 0 := by
+      ext i
+      let ev := PiLp.projₗ (𝕜 := ℝ) 2 (fun _ : Fin 3 => ℝ) i
+      change ev (∑ s, m s) = 0
+      rw [map_sum]
+      fin_cases i <;> norm_num [ev, m, signs, Fin.sum_univ_succ]
+    have hA (s : Fin 4) : effects (fun i => Real.sqrt (q i)) 1 s =
+        (1/4 : ℝ) • ((1 : Qubit) + blochLinear (m s)) := by
+      rw [RCLike.real_smul_eq_coe_smul (K := ℂ)]
+      simp [effects, scalarB, m, blochLinear]
+    simp only [hA, smul_add, Finset.sum_add_distrib, ← Finset.sum_smul]
+    rw [← Finset.smul_sum, ← map_sum, hz, map_zero, smul_zero, add_zero]
+    norm_num
+  · intro s t
+    rw [born_eq_target]
+    unfold target
+    simp only [mul_one, show ∀ i, Real.sqrt (q i) ^ 2 = q i from fun i => Real.sq_sqrt (hq i).le]
 
 private def edgeLabel (j : Fin 3) (e b : Bool) : Fin 4 :=
   (![![0, 1, 2, 3], ![0, 2, 1, 3], ![0, 3, 1, 2]] : Fin 3 → Fin 4 → Fin 4)
@@ -322,7 +331,8 @@ theorem threshold_attainment (a : Fin 3 → ℝ) (ha : ∀ i, 0 < a i) :
   let ρ := noisySinglet 1 (by norm_num) le_rfl
   have realize (t v : ℝ) (ht : Simulable (effects a t)) (he : t ^ 2 = v) :
       Realizable (target a v) := by
-    refine ⟨ρ, _, _, ht, ht, fun s u => ?_⟩
+    have hh := (simulable_iff_general _).mp ht
+    refine ⟨ρ, _, _, hh, hh, fun s u => ?_⟩
     rw [born_eq_target a 1, one_mul, ← pow_two, he]
   constructor
   · intro ht
@@ -474,7 +484,8 @@ private theorem realize_below (a : Fin 3 → ℝ) (t v : ℝ) (hv : 0 ≤ v)
     Realizable (target a v) := by
   have hnonneg := div_nonneg hv ht.le
   have hle := (div_le_one ht).mpr hvt
-  refine ⟨noisySinglet (v/t^2) hnonneg hle, _, _, h, h, fun s u => ?_⟩
+  have hPVM := (simulable_iff_general _).mp h
+  refine ⟨noisySinglet (v/t^2) hnonneg hle, _, _, hPVM, hPVM, fun s u => ?_⟩
   rw [born_eq_target]
   congr 1
   have ht' : t ≠ 0 := by rintro rfl; norm_num at ht

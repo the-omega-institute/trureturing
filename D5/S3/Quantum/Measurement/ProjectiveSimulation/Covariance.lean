@@ -77,7 +77,7 @@ private theorem traceNorm_middle_le {n : ℕ} (A K : Matrix (Fin n) (Fin n) ℝ)
   rwa [← hmap, ← htrace, ← htrace] at hle
 
 /-- The Schatten factorization step with a Euclidean contraction in the middle. -/
-theorem sqrt_singular_sum_sq_le {n : ℕ} (A K C : Matrix (Fin n) (Fin n) ℝ)
+private theorem sqrt_singular_sum_sq_le {n : ℕ} (A K C : Matrix (Fin n) (Fin n) ℝ)
     (hK : ‖K‖ ≤ 1) :
     (∑ i : Fin n, Real.sqrt ((A * K * C.transpose).toEuclideanLin.singularValues i)) ^ 2 ≤
       traceNorm A * traceNorm C := by
@@ -312,12 +312,13 @@ theorem projective_covariance_bound (x : Ω → Bloch) (D : ℝ) (hD : 0 ≤ D)
     (∑ i : Fin 3, Real.sqrt ((outcomeCovariance x P).toEuclideanLin.singularValues i)) ≤
       D / 2 := by
   obtain ⟨ρ, A, C, hA, hC, hP⟩ := hP
-  obtain ⟨a, R, hR, ha⟩ := encoded_response x D hd A hA
-  obtain ⟨b, S, hS, hb⟩ := encoded_response x D hd C hC
+  obtain ⟨a, R, hR, ha⟩ := encoded_response x D hd A ((simulable_iff_general A).mpr hA)
+  obtain ⟨b, S, hS, hb⟩ := encoded_response x D hd C ((simulable_iff_general C).mpr hC)
   have hΓ : outcomeCovariance x P = R * centeredMatrix ρ * S.transpose := by
     ext i j
     have hfun : P = fun s t => joint ρ (A s) (C t) := funext fun s => funext fun t => (hP s t).symm
-    rw [hfun, observed_eq x ρ A C (simulable_sum A hA) (simulable_sum C hC), ha, hb]
+    rw [hfun, observed_eq x ρ A C (simulable_sum A ((simulable_iff_general A).mpr hA))
+      (simulable_sum C ((simulable_iff_general C).mpr hC)), ha, hb]
     simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
       covBilin_left_one, covBilin_right_one, smul_zero, zero_add]
     change pauliCov ρ (WithLp.toLp 2 (R i)) (WithLp.toLp 2 (S j)) = _
