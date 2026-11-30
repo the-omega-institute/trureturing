@@ -21,7 +21,8 @@ internal sealed class ExcursionSpikesDocument : IScribeDocumentDefinition
                 + "from m to M, and a descent from M to i, with support bounds on the outer words. "
                 + "When both i and j are interior, the four turning letters occur consecutively "
                 + "among the spikes. The corresponding lengths j−m, M−m, and M−i have "
-                + "a strict middle maximum, obstructing both monotonicity directions."))),
+                + "a strict middle maximum. Lengths(w) is the list of segment lengths between "
+                + "successive spikes, and Increasing denotes weak increase."))),
             DescribeRole.Theorem))));
 
     private static Formula Statement()
@@ -33,11 +34,13 @@ internal sealed class ExcursionSpikesDocument : IScribeDocumentDefinition
         var w = F.Id("w");
         var p = F.Id("p");
         var q = F.Id("q");
+        var lengths = Call("Lengths", w);
         Formula result = Seq(m, Sp, Lt, Sp, i, Sp, Land, Sp, i, Sp, Lt, Sp, max,
             Sp, Land, Sp, m, Sp, Lt, Sp, j, Sp, Land, Sp, j, Sp, Lt, Sp, max,
             Sp, Land, Sp, Call("sourceShape", m, max, i, j, w, p, q),
             Sp, Land, Sp, Call("consecutive", w), Sp, Implies, Sp,
-            Neg, Sp, Call("oscillation", w));
+            Neg, Sp, Open, Call("Increasing", lengths), Sp, Lor, Sp,
+            Call("Increasing", Call("reverse", lengths)), Close);
         foreach (var name in new[] { "q", "p", "w" })
             result = All(name, Call("List", F.Id("Nat")), result);
         foreach (var name in new[] { "j", "i", "M", "m" })

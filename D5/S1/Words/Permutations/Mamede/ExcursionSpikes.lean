@@ -293,7 +293,8 @@ lengths whose middle length is strictly greater than both neighbors. -/
 theorem shaped_word_nonoscillating (m M i j : Nat) (w p q : List Nat)
     (hmi : m < i) (hiM : i < M) (hmj : m < j) (hjM : j < M)
     (hshape : sourceShape m M i j w p q) (hc : consecutive w) :
-    ¬ oscillation w := by
+    let lengths := segmentLengths (spikes w)
+    ¬ (weakIncreasing lengths ∨ weakIncreasing lengths.reverse) := by
   obtain ⟨l, hl⟩ := descending_form m j hmj
   obtain ⟨t, ht⟩ := ascending_form m M (by omega)
   obtain ⟨r, hr⟩ := descending_form i M hiM
@@ -417,6 +418,8 @@ theorem shaped_word_nonoscillating (m M i j : Nat) (w p q : List Nat)
     simpa [segmentLengths, Nat.sub_eq_zero_of_le (show m ≤ j by omega),
       Nat.sub_eq_zero_of_le (show m ≤ M by omega),
       Nat.sub_eq_zero_of_le (show i ≤ M by omega)] using h
+  change ¬ (weakIncreasing (segmentLengths (spikes w)) ∨
+    weakIncreasing (segmentLengths (spikes w)).reverse)
   intro ho
   rcases ho with hi | hd
   · have h := weak_of_infix hseg hi
