@@ -27,6 +27,10 @@ make lean-report-scoped LEAN_TARGETS="D5.Subject.Module"
 
 需要预热主检出 donor 时，先辨认已有作业。`make warm-donor FULL_BUILD=1` 会同步干净的主 `dev` 并触发完整 `make lean FULL_BUILD=1`，它是维护动作，不能当作免费的测量前置。缓存恢复与生产使用现有规范入口，不另造搬运器。
 
+修复局部 `set_option maxHeartbeats … in` 的告警时，把保留上限的理由紧接在
+`in` 之后、该命令包裹的声明之前。修改或移除上限后重新读取目标模块的 Lake
+`.trace`。用新诊断定位声明内的空行，因为旧 trace 可能未报告它们。
+
 ## 数学身份与冻结
 
 复用既有声明时遵守先库后证；新增 helper 必须在活推导中有消费者。性能重写不是新数学成果的名义，也不免除新内容的准入规则。

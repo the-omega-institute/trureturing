@@ -204,19 +204,16 @@ theorem I1Bound
       rw [Real.sq_sqrt _]
       · simp only [le_add_iff_nonneg_right]; positivity
       · positivity
-
     have T0 : ∀ (x t : ℝ), t ≠ 0 → (‖x + t * I‖^2)⁻¹ ≤ (t^2)⁻¹ := by
       intro x t hyp
       have U0 : 0 < t^2 := by positivity
       have U1 : 0 < ‖x + t * I‖^2 := by
         rw [Complex.norm_add_mul_I x t,
           Real.sq_sqrt _]
-
         · positivity
         · positivity
       rw [inv_le_inv₀ U1 U0]
       exact (T00 x t)
-
     have T1 : (fun (t : ℝ) ↦ (‖x + t * I‖^2)⁻¹) ≤ᶠ[ae (volume.restrict (Iic (-T)))]
         (fun (t : ℝ) ↦ (t^2)⁻¹) := by
       unfold Filter.EventuallyLE
@@ -233,10 +230,8 @@ theorem I1Bound
             intro x
             simp_all only [ne_eq, ofPred_subset_ofPred, not_false_eq_true, implies_true,
               mem_ofPred_eq, Set.mem_sdiff, mem_univ, mem_singleton_iff, true_and]
-
           rw [U1] at U
           exact ae_volume_of_contains_compl_singleton_zero _ U
-
     have T3 : Integrable (fun (t : ℝ) ↦ (t^2)⁻¹) (volume.restrict (Iic (-T))) := by
       have D3 := integrableOn_Ioi_rpow_of_lt (by norm_num : (-2 : ℝ) < -1)
         (by linarith : 0 < T) |>.comp_neg
@@ -256,7 +251,6 @@ theorem I1Bound
       simp_all only [even_two, Even.neg_pow]
       norm_cast at D4
       simp_all only [even_two, Even.neg_pow]
-
     calc
       _ ≤ ∫ (t : ℝ) in Iic (-T), (t^2)⁻¹  := by
         apply MeasureTheory.integral_mono_of_nonneg _ T3 T1
@@ -457,14 +451,12 @@ theorem I1Bound
         ring
   obtain ⟨M, ⟨M_is_pos, M_bounds_mellin_hard⟩⟩ :=
     MellinOfSmooth1b ContDiffSmoothingF suppSmoothingF
-
   have G0 : ∃K > 0, ∀(t σ : ℝ), 1 < σ → σ < 2 →
       ‖ζ' (σ + t * I) / ζ (σ + t * I)‖ ≤ K * (σ - 1)⁻¹ := by
     let ⟨K', ⟨K'_pos, K'_bounds_zeta⟩⟩ := triv_bound_zeta
     use (2 * (K' + 1))
     use (by positivity)
     intro t σ cond cond2
-
     have T0 : 0 < K' + 1 := by positivity
     have T1 : 1 ≤ (σ - 1)⁻¹ := by
       have U : σ - 1 ≤ 1 := by linarith
@@ -472,7 +464,6 @@ theorem I1Bound
       simp_all only [one_div, support_subset_iff, ne_eq, mem_Icc, mul_inv_rev, ge_iff_le,
         Complex.norm_div,
         norm_neg, tsub_le_iff_right, inv_one]
-
     have T : (K' + 1) * 1 ≤ (K' + 1) * (σ - 1)⁻¹ :=
       by
         exact (mul_le_mul_iff_right₀ T0).mpr T1
@@ -485,88 +476,68 @@ theorem I1Bound
       _ ≤ (K' + 1) * (σ - 1)⁻¹ + (K' + 1) * (σ - 1)⁻¹ := by linarith
       _ = 2 * (K' + 1) * (σ - 1)⁻¹ := by
         ring_nf
-
     exact U
-
   obtain ⟨K, ⟨K_is_pos, K_bounds_zeta_at_any_t'⟩⟩ := G0
-
   have C_final_pos : |π|⁻¹ * 2⁻¹ * (Real.exp 1 * K * M) > 0 := by
     positivity
-
   use (|π|⁻¹ * 2⁻¹ * (Real.exp 1 * K * M))
   use C_final_pos
-
   intro eps eps_pos eps_less_one X X_large T T_large
-
   let pts_re := 1 + (Real.log X)⁻¹
   let pts := fun (t : ℝ) ↦ (pts_re + t * I)
-
   have pts_re_triv : ∀(t : ℝ), (pts t).re = pts_re := by
     intro t
     unfold pts
     simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
       add_zero]
-
   have pts_re_ge_one : 1 < pts_re := by
     unfold pts_re
     simp only [lt_add_iff_pos_right, inv_pos]
     have U : 1 < X := by linarith
     exact Real.log_pos U
-
   have pts_re_le_one : pts_re < 2 := by
     unfold pts_re
     have Z : Real.log 3 < Real.log X :=
       by
         refine log_lt_log ?_ X_large
         simp only [Nat.ofNat_pos]
-
     have Z01 : 1 < Real.log 3 := logt_gt_one le_rfl
     have Zpos0 : 0 < Real.log 3 := by positivity
     have Zpos1 : 0 < Real.log X := by calc
       0 < Real.log 3 := Zpos0
       _ < Real.log X := Z
-
     have Z1 : (Real.log X)⁻¹ < (Real.log 3)⁻¹ := (inv_lt_inv₀ Zpos1 Zpos0).mpr Z
-
     have Z02 : (Real.log 3)⁻¹ < 1 := by
       have T01 := (inv_lt_inv₀ ?_ ?_).mpr Z01
       · simp only [inv_one] at T01
         exact T01
       · exact Zpos0
       simp only [zero_lt_one]
-
     have Z2 : 1 + (Real.log X)⁻¹ < 1 + (Real.log 3)⁻¹ := by
       exact (add_lt_add_iff_left 1).mpr Z1
-
     have Z3 : 1 + (Real.log 3)⁻¹ < 2 := by
       calc
         1 + (Real.log 3)⁻¹ < 1 + 1 := by linarith
         _ = 2 := by ring_nf
-
     calc
       1 + (Real.log X)⁻¹ < 1 + (Real.log 3)⁻¹ := Z2
       _ < 2 := Z3
-
   have inve : (pts_re - 1)⁻¹ = Real.log X := by
     unfold pts_re
     simp_all only [one_div, support_subset_iff, ne_eq, mem_Icc, mul_inv_rev, gt_iff_lt,
       Complex.norm_div, add_sub_cancel_left, inv_inv]
-
   have K_bounds_zeta_at_any_t :
       ∀(t : ℝ), ‖ζ' (pts t) / ζ (pts t)‖ ≤ K * Real.log X := by
     intro t
     rw [←inve]
     exact K_bounds_zeta_at_any_t' t pts_re pts_re_ge_one pts_re_le_one
-
   have pts_re_pos : pts_re > 0 := by
     unfold pts_re
     positivity
-
   have triv_pts_lo_bound : ∀(t : ℝ), pts_re ≤ (pts t).re := by
     intro t
     unfold pts_re
     exact Eq.ge (pts_re_triv t)
-
   have triv_pts_up_bound : ∀(t : ℝ), (pts t).re ≤ 2 := by
     intro t
     unfold pts
@@ -575,82 +546,61 @@ theorem I1Bound
       Complex.norm_div, le_refl, implies_true, add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im,
       I_im, mul_one, sub_self, add_zero, EReal.coe_le_coe_iff]
       exact le_of_lt pts_re_le_one
-
   have pts_re_ge_1 : pts_re > 1 := by
     unfold pts_re
     exact pts_re_ge_one
-
   have X_pos_triv : 0 < X := by positivity
-
   let f := fun (t : ℝ) ↦ SmoothedChebyshevIntegrand SmoothingF eps X (pts t)
-
   /- Main pointwise bound -/
-
   have G : ∀(t : ℝ), ‖f t‖ ≤ (K * M) * Real.log X * (eps * ‖pts t‖^2)⁻¹ * X^pts_re := by
-
     intro t
-
     let M_bounds_mellin_easy := fun (t : ℝ) ↦
       M_bounds_mellin_hard pts_re pts_re_pos (pts t) (triv_pts_lo_bound t) (triv_pts_up_bound t)
         eps eps_pos eps_less_one
-
     let zeta_part := (fun (t : ℝ) ↦ -ζ' (pts t) / ζ (pts t))
     let mellin_part := (fun (t : ℝ) ↦ 𝓜 (fun x ↦ (Smooth1 SmoothingF eps x : ℂ)) (pts t))
     let X_part := (fun (t : ℝ) ↦ (↑X : ℂ) ^ (pts t))
-
     let g := fun (t : ℝ) ↦ (zeta_part t) * (mellin_part t) * (X_part t)
-
     have X_part_eq : ∀(t : ℝ), ‖X_part t‖ = X^pts_re := by
       intro t
       have U := Complex.norm_cpow_eq_rpow_re_of_pos (X_pos_triv) (pts t)
       rw [pts_re_triv t] at U
       exact U
-
     have X_part_bound : ∀(t : ℝ), ‖X_part t‖ ≤ X^pts_re := by
       intro t
       rw [←X_part_eq]
-
     have mellin_bound : ∀(t : ℝ), ‖mellin_part t‖ ≤ M * (eps * ‖pts t‖ ^ 2)⁻¹ := by
       intro t
       exact M_bounds_mellin_easy t
-
     have X_part_and_mellin_bound :
         ∀(t : ℝ), ‖mellin_part t * X_part t‖ ≤ M * (eps * ‖pts t‖^2)⁻¹ * X^pts_re := by
       intro t
       exact norm_mul_le_of_le (mellin_bound t) (X_part_bound t)
-
     have T2 : ∀(t : ℝ), ‖zeta_part t‖ = ‖ζ' (pts t) / ζ (pts t)‖ := by
       intro t
       unfold zeta_part
       simp only [Complex.norm_div, norm_neg]
-
     have zeta_bound : ∀(t : ℝ), ‖zeta_part t‖ ≤ K * Real.log X := by
       intro t
       unfold zeta_part
       rw [T2]
       exact K_bounds_zeta_at_any_t t
-
     have g_bound : ∀(t : ℝ), ‖zeta_part t * (mellin_part t * X_part t)‖ ≤
         (K * Real.log X) * (M * (eps * ‖pts t‖^2)⁻¹ * X^pts_re) := by
       intro t
       exact norm_mul_le_of_le (zeta_bound t) (X_part_and_mellin_bound t)
-
     have T1 : f = g := rfl
-
     have final_bound_pointwise :
         ‖f t‖ ≤ K * Real.log X * (M * (eps * ‖pts t‖^2)⁻¹ * X^pts_re) := by
       rw [T1]
       unfold g
       rw [mul_assoc]
       exact g_bound t
-
     have trivialize :
         K * Real.log X * (M * (eps * ‖pts t‖^2)⁻¹ * X^pts_re) =
           (K * M) * Real.log X * (eps * ‖pts t‖^2)⁻¹ * X^pts_re := by ring_nf
-
     rw [trivialize] at final_bound_pointwise
     exact final_bound_pointwise
-
   have σ₀_gt : 1 < pts_re := pts_re_ge_1
   have σ₀_le_2 : pts_re ≤ 2 := by
     unfold pts_re
@@ -659,13 +609,10 @@ theorem I1Bound
       Preorder.le_trans (1 + (Real.log X)⁻¹) (pts (SmoothingF (SmoothingF M))).re 2
         (triv_pts_lo_bound (SmoothingF (SmoothingF M)))
         (triv_pts_up_bound (SmoothingF (SmoothingF M)))
-
   have f_integrable := SmoothedChebyshevPull1_aux_integrable eps_pos eps_less_one X_large σ₀_gt
     σ₀_le_2 suppSmoothingF SmoothingFnonneg mass_one ContDiffSmoothingF
-
   have S : X^pts_re = rexp 1 * X := by
     unfold pts_re
-
     calc
       X ^ (1 + (Real.log X)⁻¹) = X * X ^ ((Real.log X)⁻¹) := by
         refine rpow_one_add' ?_ ?_
@@ -679,13 +626,11 @@ theorem I1Bound
             simp_all only [one_div, support_subset_iff, ne_eq, mem_Icc, mul_inv_rev, gt_iff_lt,
               Complex.norm_div, Nat.not_ofNat_lt_one]
       _ = rexp 1 * X := by ring_nf
-
   have pts_re_neq_zero : pts_re ≠ 0 := by
     by_contra h
     rw [h] at pts_re_ge_1
     simp only [gt_iff_lt] at pts_re_ge_1
     norm_cast at pts_re_ge_1
-
   have Z :=
     by
       calc
@@ -705,7 +650,6 @@ theorem I1Bound
                     (‖pts t‖^2)⁻¹)) := by
                    funext t
                    exact equ t
-
               rw [fun_equ]
               have simple_int : MeasureTheory.Integrable (fun (t : ℝ) ↦ (‖pts t‖^2)⁻¹)
                 := by
@@ -721,7 +665,6 @@ theorem I1Bound
                      field_simp
                    rw [this]
                    exact integrable_inv_one_add_sq.const_mul (1 / pts_re ^ 2)
-
               have U := MeasureTheory.Integrable.const_mul simple_int
                 ((K * M) * Real.log X * eps⁻¹ * X ^ pts_re)
               refine MeasureTheory.Integrable.restrict ?_
@@ -755,7 +698,6 @@ theorem I1Bound
           rw [S]
           ring_nf
         _ = (Real.exp 1 * K * M) * X * Real.log X / (eps * T) := by ring_nf
-
   unfold I₁
   unfold f at Z
   unfold pts at Z
