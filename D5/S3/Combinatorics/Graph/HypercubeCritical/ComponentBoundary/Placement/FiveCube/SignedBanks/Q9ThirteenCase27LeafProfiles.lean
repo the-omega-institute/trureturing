@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenCase27LeafProfiles
+   generality: G
+   mirror-B: none(waiver:covered-by-q9-thirteen-case27-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Six receiver parity constraints leave two free-axis orbits. -/
+
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9ThirteenCase43LeafCounts
 

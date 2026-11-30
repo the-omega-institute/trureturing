@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ThirteenCase27Factors
+   generality: G
+   mirror-B: none(waiver:covered-by-q9-thirteen-case27-blueprint)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Signed transverse rows give the two red modes and synchronize the blue mixed banks. -/
+
 import D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.SignedBanks.Q9ThirteenCase43Factors
 
 /-! The transverse factors for thirteen-pure Case 27 of Hong–Wu–Xia,
