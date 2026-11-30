@@ -16,6 +16,6 @@ triage: anchor
 
 ## Verified locator
 
-Section 3, Lemma 1 and equation (23) of [arXiv:1210.0741v5](https://arxiv.org/html/1210.0741v5#S3.E23).
+Section 3, Lemma 1 and equation (23) of [arXiv:1210.0741v5](https://arxiv.org/html/1210.0741v5#S3.E23). The published article has [DOI 10.4171/jems/537](https://doi.org/10.4171/jems/537).
 
 For complex coefficients, the form with entries `t^|β_i−β_j|` equals the integral of the squared modulus of the corresponding polynomial against the product Poisson density. For the finitely many primes in the support, the coordinates of `t` are `1/p`. The minimum of each Poisson factor is `(p−1)/(p+1)`. The sharp divisor-jump result requires in addition the normalization from the complete inverse-square sum and an approximating sequence of actual finite coefficient vectors.
