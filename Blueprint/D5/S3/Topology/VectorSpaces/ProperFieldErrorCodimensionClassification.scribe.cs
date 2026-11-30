@@ -6,10 +6,13 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.VectorSpaces;
 
 internal sealed class ProperFieldErrorCodimensionClassificationDocument : IScribeDocumentDefinition
 {
+    private static Formula Call(string name, Formula argument) =>
+        new Formula.Apply(F.Id(name), [argument]);
+
     private static Formula Statement() => Disp(Seq(
         Forall, Sp, F.Id("K"), Colon, Sp, F.Id("Type"), Comma, Sp,
         OpenBracket, Call("NormedField", F.Id("K")), CloseBracket, Comma, Sp,
-        Call("FiniteErrorCriterion", F.Id("K")), Sp, Iff, Sp,
+        Call("FiniteErrorCriterion", F.Id("K")), Sp, Leftrightarrow, Sp,
         Call("ProperSpace", F.Id("K"))));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
