@@ -17,6 +17,7 @@ namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placemen
 open Finset
 open Q9MonochromaticProfiles (Mask maskFlip)
 open Q9OneEmptyColourProfile
+open Q9OneEmptyUnionCover (remaining exists_remaining_layout)
 open private supportAt support_covered actionAt axesAt actionAt_flip from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.FiveCube.Q9DisconnectedEightPureOrbits
 
@@ -69,61 +70,23 @@ theorem no_one_empty {K : ColourProfile} {P : Bool → Finset Mask} {Z : Finset 
     (hZ : Z.card = 1) (hDis : Disjoint (P false) (P true))
     (hE : Disjoint (P false ∪ P true) Z)
     (hL : (P false).Nonempty) (hR : (P true).Nonempty) : False := by
-  obtain ⟨q,hq⟩ := card_eq_one.mp hZ
+  obtain ⟨q, hq⟩ := card_eq_one.mp hZ
   subst Z
-  obtain ⟨s,A,σ,hA,hS⟩ := support_covered (P false ∪ P true) hP
-  have hn : A q ∈ (univ : Finset Mask) \ supportAt s := by
-    refine mem_sdiff.mpr ⟨mem_univ _,?_⟩
-    rw [← hS]
-    intro hp
-    have hp' : q ∈ P false ∪ P true := by simpa only [mem_map_equiv, A.symm_apply_apply] using hp
-    exact disjoint_left.mp hE hp' (mem_singleton_self _)
-  rw [← (every_layout s).2] at hn
-  obtain ⟨w,hw,he⟩ := List.mem_map.mp (List.mem_toFinset.mp hn)
-  let B := actionAt w.2.1
-  let T := A.trans B
-  let τ := σ.trans (axesAt w.2.1)
-  have hT (p : Mask) (i : Fin 4) : T (maskFlip p i) = maskFlip (T p) (τ i) := by
-    simp only [T, τ, Equiv.trans_apply, hA, B, actionAt_flip]
-  let L := (P false).map T.toEmbedding
-  let R := (P true).map T.toEmbedding
-  let z := T q
-  have hLR : L ∪ R = (supportAt s).map B.toEmbedding := by
-    change (P false).map T.toEmbedding ∪ (P true).map T.toEmbedding = _
+  have hq' : q ∉ P false ∪ P true := fun hp => disjoint_left.mp hE hp (mem_singleton_self _)
+  obtain ⟨s, E, π, hLayout, hE⟩ := exists_remaining_layout h.union_profile hP hq'
+  let L := (P false).map E.toEmbedding
+  let R := (P true).map E.toEmbedding
+  have hShape : L ∪ R = (remaining s).1 := by
     rw [← map_union]
-    rw [show T.toEmbedding = A.toEmbedding.trans B.toEmbedding from rfl, ← map_map, hS]
-  have hz : z = B w.1 := by simpa only [z, T, Equiv.trans_apply] using congrArg B he.symm
-  have hRel := h.reindex T τ hT
-  have ho := List.all_eq_true.mp (every_layout s).1 w hw
-  change (if w.2.2.val < 22 then
-      decide (((supportAt s).map B.toEmbedding, B w.1) ∈ unionLayouts (Fin.ofNat 22 w.2.2.val))
-    else decide (((supportAt s).map B.toEmbedding, B w.1) =
-      remaining (Fin.ofNat 15 (w.2.2.val - 22)))) = true at ho
-  rw [← hLR, ← hz] at ho
-  split at ho
-  · rename_i hb
-    have hp := of_decide_eq_true ho
-    have hu := hRel.union_profile
-    change Q9OneEmptyUnionProfile.Admissible (K.reindex T τ).union (L ∪ R)
-      (({q} : Finset Mask).map T.toEmbedding) at hu
-    rw [map_singleton] at hu
-    exact union_impossible _ _ _ z hp hu
-  · rename_i hb
-    have hp : (L ∪ R,z) = remaining (Fin.ofNat 15 (w.2.2.val - 22)) := of_decide_eq_true ho
-    have hLeft : L.Nonempty := hL.map
-    have hRight : R.Nonempty := hR.map
-    have hLRdis : Disjoint L R := (disjoint_map T.toEmbedding).2 hDis
-    have hShape : L ∪ R = (remaining (Fin.ofNat 15 (w.2.2.val - 22))).1 :=
-      congrArg Prod.fst hp
-    have hzShape : z = (remaining (Fin.ofNat 15 (w.2.2.val - 22))).2 :=
-      congrArg Prod.snd hp
-    have hh : Admissible (K.reindex T τ) (fun c => if c then R else L) {z} := by
-      have hParts : (fun c => (P c).map T.toEmbedding) = (fun c => if c then R else L) := by
-        funext c
-        cases c <;> rfl
-      rw [hParts, map_singleton] at hRel
-      exact hRel
-    exact remaining_impossible _ _ L R hLRdis hLeft hRight hShape (hzShape ▸ hh)
+    exact congrArg Prod.fst hLayout
+  have hz : E q = (remaining s).2 := congrArg Prod.snd hLayout
+  have hh := h.reindex E π hE
+  have hParts : (fun c => (P c).map E.toEmbedding) = (fun c => if c then R else L) := by
+    funext c
+    cases c <;> rfl
+  rw [hParts, map_singleton, Equiv.toEmbedding_apply, hz] at hh
+  exact remaining_impossible _ _ L R ((disjoint_map E.toEmbedding).2 hDis)
+    hL.map hR.map hShape hh
 
 #print axioms no_one_empty
 
