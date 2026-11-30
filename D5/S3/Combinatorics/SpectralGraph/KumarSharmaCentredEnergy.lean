@@ -10,6 +10,7 @@ import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 import D5.S3.Combinatorics.Graph.SubgroupGenerating.CyclicExtensionRefutation
 
 /-! Equality in the total centred deletion bound for regular connected graphs. -/
@@ -42,23 +43,13 @@ private theorem cfc_eq_mul {X : Matrix ι ι ℝ} (hX : X.IsHermitian) (f : ℝ 
 
 private theorem cfc_id {X : Matrix ι ι ℝ} (hX : X.IsHermitian) :
     hX.cfc id = X := by
-  conv_rhs => rw [hX.spectral_theorem]
-  rfl
-
-private theorem cfc_hermitian {X : Matrix ι ι ℝ} (hX : X.IsHermitian) (f : ℝ → ℝ) :
-    (hX.cfc f).IsHermitian := by
-  rw [cfc_eq_mul]
-  exact isHermitian_mul_mul_conjTranspose _ (isHermitian_diagonal_of_self_adjoint _ (IsSelfAdjoint.all _))
+  rw [← hX.cfc_eq, _root_.cfc_id ℝ X hX.isSelfAdjoint]
 
 private theorem cfc_mul {X : Matrix ι ι ℝ} (hX : X.IsHermitian) (f g : ℝ → ℝ) :
     hX.cfc f * hX.cfc g = hX.cfc (fun x => f x * g x) := by
-  let U : Matrix ι ι ℝ := hX.eigenvectorUnitary
-  have hU : star U * U = 1 := hX.eigenvectorUnitary.2.1
-  simp only [cfc_eq_mul, ← show U = ↑hX.eigenvectorUnitary by rfl]
-  calc
-    _ = U * diagonal (fun i => f (hX.eigenvalues i)) * (star U * U) *
-        diagonal (fun i => g (hX.eigenvalues i)) * star U := by noncomm_ring
-    _ = _ := by rw [hU, mul_one, mul_assoc U, diagonal_mul_diagonal]
+  simpa only [hX.cfc_eq] using
+    (_root_.cfc_mul f g X (X.finite_real_spectrum.continuousOn f)
+      (X.finite_real_spectrum.continuousOn g)).symm
 
 private theorem trace_cfc {X : Matrix ι ι ℝ} (hX : X.IsHermitian) (f : ℝ → ℝ) :
     (hX.cfc f).trace = ∑ i, f (hX.eigenvalues i) := by
@@ -78,20 +69,31 @@ private theorem sign_mul_abs (x : ℝ) : spectralSign x * x = |x| := by
 
 private theorem cfc_one {X : Matrix ι ι ℝ} (hX : X.IsHermitian) :
     hX.cfc (fun _ => 1) = 1 := by
-  rw [cfc_eq_mul, diagonal_one, mul_one]
-  exact hX.eigenvectorUnitary.2.2
+  rw [← hX.cfc_eq, cfc_const_one ℝ X hX.isSelfAdjoint]
 
 private theorem cfc_add {X : Matrix ι ι ℝ} (hX : X.IsHermitian) (f g : ℝ → ℝ) :
     hX.cfc f + hX.cfc g = hX.cfc (fun x => f x + g x) := by
-  simp only [cfc_eq_mul, ← add_mul, ← mul_add, ← Matrix.diagonal_add, Pi.add_apply]
+  simpa only [hX.cfc_eq] using
+    (_root_.cfc_add f g X (X.finite_real_spectrum.continuousOn f)
+      (X.finite_real_spectrum.continuousOn g)).symm
 
 private theorem cfc_sub {X : Matrix ι ι ℝ} (hX : X.IsHermitian) (f g : ℝ → ℝ) :
     hX.cfc f - hX.cfc g = hX.cfc (fun x => f x - g x) := by
-  simp only [cfc_eq_mul, ← sub_mul, ← mul_sub, ← Matrix.diagonal_sub, Pi.sub_apply]
+  simpa only [hX.cfc_eq] using
+    (_root_.cfc_sub f g X (X.finite_real_spectrum.continuousOn f)
+      (X.finite_real_spectrum.continuousOn g)).symm
+
+private theorem cfc_smul {X : Matrix ι ι ℝ} (hX : X.IsHermitian) (t : ℝ) (f : ℝ → ℝ) :
+    t • hX.cfc f = hX.cfc (fun x => t * f x) := by
+  simpa only [hX.cfc_eq] using (cfc_const_mul t f X (X.finite_real_spectrum.continuousOn f)).symm
 
 private theorem cfc_congr {X : Matrix ι ι ℝ} (hX : X.IsHermitian) {f g : ℝ → ℝ}
     (h : ∀ i, f (hX.eigenvalues i) = g (hX.eigenvalues i)) : hX.cfc f = hX.cfc g := by
-  simp only [cfc_eq_mul, funext h]
+  rw [← hX.cfc_eq f, ← hX.cfc_eq g]
+  apply _root_.cfc_congr
+  rw [spectrum_real_eq_range_eigenvalues hX]
+  rintro _ ⟨i, rfl⟩
+  exact h i
 
 private theorem cfc_nonneg {X : Matrix ι ι ℝ} (hX : X.IsHermitian) (f : ℝ → ℝ)
     (hf : ∀ i, 0 ≤ f (hX.eigenvalues i)) : (hX.cfc f).PosSemidef := by
@@ -217,7 +219,8 @@ private theorem trace_mul_le_nuclearNorm {X Z : Matrix ι ι ℝ} (hX : X.IsHerm
   have hzh : Z.IsHermitian := by
     have hh := hplus.isHermitian.sub (isHermitian_one : (1 : Matrix ι ι ℝ).IsHermitian)
     simpa using hh
-  exact (hzh.commute_iff hX).mpr (hZ.symm ▸ cfc_hermitian hX abs)
+  have habs : (hX.cfc abs).IsHermitian := hX.cfc_eq abs ▸ hX.isSelfAdjoint.cfc abs
+  exact (hzh.commute_iff hX).mpr (hZ.symm ▸ habs)
 
 private theorem sign_maximizes {X : Matrix ι ι ℝ} (hX : X.IsHermitian) :
     let Z := hX.cfc spectralSign
@@ -264,16 +267,10 @@ noncomputable def centredMatrix (α : ℝ) : Matrix V V ℝ :=
   α • G.degMatrix ℝ + (1 - α) • G.adjMatrix ℝ -
     (α * averageDegree G) • 1
 
-private theorem hermitian_smul {M : Matrix V V ℝ} (h : M.IsHermitian) (t : ℝ) :
-    (t • M).IsHermitian := by
-  apply Matrix.IsHermitian.ext
-  intro i j
-  simp [h.isSymm.apply i j]
-
 private theorem centredMatrix_hermitian (α : ℝ) : (centredMatrix G α).IsHermitian :=
-  ((hermitian_smul (G.isHermitian_degMatrix ℝ) α).add
-    (hermitian_smul (G.isHermitian_adjMatrix ℝ) (1 - α))).sub
-    (hermitian_smul isHermitian_one _)
+  (((G.isHermitian_degMatrix ℝ).smul (IsSelfAdjoint.all α)).add
+    ((G.isHermitian_adjMatrix ℝ).smul (IsSelfAdjoint.all (1 - α)))).sub
+    (isHermitian_one.smul (IsSelfAdjoint.all (α * averageDegree G)))
 
 /-- The centred energy of the graph. -/
 noncomputable def centredEnergy (α : ℝ) : ℝ :=
@@ -325,12 +322,7 @@ private theorem regular_centre {r : ℕ} (hreg : G.IsRegularOfDegree r)
     rw [averageDegree_eq_sum, Finset.sum_congr rfl (fun x _ => by rw [hreg x])]
     simp [ne_of_gt (show (0 : ℝ) < Fintype.card V by exact_mod_cast hn)]
   have hD : G.degMatrix ℝ = (r : ℝ) • (1 : Matrix V V ℝ) := by
-    rw [← diagonal_one]
-    ext i j
-    by_cases hij : i = j
-    · subst j
-      simp [SimpleGraph.degMatrix, hreg i]
-    · simp [SimpleGraph.degMatrix, Matrix.one_apply_ne hij, Matrix.diagonal_apply_ne _ hij]
+    rw [hreg.degMatrix_eq, Algebra.smul_def, mul_one, map_natCast]
   rw [centredMatrix, hc, hD, smul_smul, add_sub_cancel_left]
 
 private theorem delete_average {r : ℕ} (hreg : G.IsRegularOfDegree r)
@@ -519,7 +511,7 @@ private theorem common_sign {r : ℕ} (hreg : G.IsRegularOfDegree r)
   obtain ⟨hm, hp, ht⟩ := sign_maximizes hA
   have hE : centredEnergy G α = (1 - α) * nuclearNorm hA := by
     have hC := regular_centre G hreg (by omega) α
-    let hY : ((1 - α) • A).IsHermitian := hermitian_smul hA _
+    let hY : ((1 - α) • A).IsHermitian := hA.smul (IsSelfAdjoint.all (1 - α))
     calc
       centredEnergy G α = nuclearNorm hY := by
         simp only [centredEnergy, nuclearNorm_eq_roots, hC, A]
@@ -591,15 +583,6 @@ private theorem complete_of_no_induced_path (hc : G.Connected)
         · exact Or.inl hij
         · exact Or.inr (h hik hkj hij)
   exact (step p).resolve_left ((SimpleGraph.top_adj v w).mp hvw)
-
-private theorem cfc_smul {ι : Type u} [Fintype ι] [DecidableEq ι]
-    {X : Matrix ι ι ℝ} (hX : X.IsHermitian) (t : ℝ) (f : ℝ → ℝ) :
-    t • hX.cfc f = hX.cfc (fun x => t * f x) := by
-  simp only [cfc_eq_mul]
-  let U : Matrix ι ι ℝ := hX.eigenvectorUnitary
-  let f' : ι → ℝ := fun i => f (hX.eigenvalues i)
-  change t • (U * diagonal f' * star U) = U * diagonal (t • f') * star U
-  rw [Matrix.diagonal_smul, mul_smul_comm, smul_mul_assoc]
 
 private noncomputable def negativeIndicator (x : ℝ) : ℝ := if x < 0 then 1 else 0
 
@@ -806,17 +789,10 @@ theorem result (α : ℝ) (hα : 0 < α) (hα' : α < 1) (hc : G.Connected)
       · simp [negativeIndicator, not_lt_of_ge hi.le]
       · simp [hi]
     have hPA : P * A = (-a) • P := by
-      change hA.cfc negativeIndicator * A = _
-      calc
-        _ = A * hA.cfc negativeIndicator := by
-          have hid : hA.cfc id = A := cfc_id hA
-          conv_lhs => arg 2; rw [← hid]
-          conv_rhs => arg 1; rw [← hid]
-          rw [cfc_mul, cfc_mul]
-          congr 1
-          funext x
-          exact mul_comm _ _
-        _ = _ := hAP
+      have hPAcomm : Commute P A := by
+        simpa only [hA.cfc_eq negativeIndicator, _root_.cfc_id ℝ A hA.isSelfAdjoint, P] using
+          cfc_commute_cfc negativeIndicator id A
+      exact hPAcomm.eq.trans hAP
     have hP1 : P *ᵥ (1 : V → ℝ) = 0 := by
       change hA.cfc negativeIndicator *ᵥ (1 : V → ℝ) = 0
       simpa [negativeIndicator, not_lt_of_ge (show (0 : ℝ) ≤ r by positivity)] using

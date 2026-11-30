@@ -21,4 +21,8 @@ Theorem 15, equation (12), gives the total bound, which reduces to
 $\ell_\alpha^C(G)\le 2E_\alpha(G)$ in the regular case.
 Theorem 19 gives strict inequality in (12) for connected nonregular graphs in the same range.
 
+## Bounded literature search
+
+The search covered the v1 paper and its references, related graph energy and vertex deletion literature, identifier and title matches in the repository and its issues, and the pinned Mathlib and OmegaMath graph and spectral APIs. It found no settlement of the exact regular connected equality question within that scope. Literature completeness and priority beyond the recorded searches remain unverified. [Preregistration #36166](https://github.com/the-omega-institute/trureturing/issues/36166)
+
 [Version record](https://arxiv.org/abs/2610.24517v1) · [DOI 10.48550/arXiv.2610.24517](https://doi.org/10.48550/arXiv.2610.24517)

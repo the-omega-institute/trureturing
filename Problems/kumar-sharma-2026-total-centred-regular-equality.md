@@ -37,7 +37,7 @@ The argument must account for zero eigenvalues of the source adjacency matrix an
 
 Write $s=1-\alpha$ and $A=A(G)$. The zero-extended deletion matrices $B_v$ sum to $(n-2)sA$. Equality forces the sign of $A$, with sign zero at the zero eigenvalue, to maximize the nuclear-norm pairing on every $B_v$. The maximization condition forces commutation. The row sums show that this sign fixes every column of $A+aI$, where $a=sr+\alpha r/(n-1)>0$. Consequently the only possible nonpositive eigenvalue of $A$ is $-a$, and the negative spectral projector $P$ commutes with every $B_v$.
 
-The equation $B_vPe_v=0$ yields
+For $u\ne v$, the $u$-entry of $B_vPe_v=0$ yields
 $$
 (b-\alpha A_{uv})P_{uv}=s A_{uv}P_{vv},\quad b=\alpha r/(n-1)-sa.
 $$
