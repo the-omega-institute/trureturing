@@ -283,7 +283,7 @@ Both papers are preprints; their complete proofs are not independently
 certified, and no Lean verification is claimed.
 
 For the same $Q(x)=S(x)-\log\log\vartheta(x)-\gamma$, $x\ge3$,
-the May paper's main theorem explicitly assumes RH and states
+the May paper's main theorem, applied to [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean), gives
 
 $$
 \liminf_{x\to\infty}Q(x)\sqrt x\log x\ge\frac32,\qquad
