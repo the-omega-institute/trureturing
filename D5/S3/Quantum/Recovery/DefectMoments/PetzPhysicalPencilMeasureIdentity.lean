@@ -29,7 +29,7 @@ open D5.S3.Quantum.Divergence.ConditionalHockeyStickOrthogonalReduction (partial
 open D5.S3.Quantum.Recovery.DefectMoments.PetzCompactHelstromLaw
   (compactHelstromMeasure isFiniteMeasure_compactHelstromMeasure affineUmegakiLoss
     integral_resolvent_eq_affineUmegakiLoss)
-open PetzFilledPencilTail (squareIntegrand physical_squareIntegrand)
+open PetzFilledPencilTail (squareIntegrand physical_squareIntegrand kernel_mono_of_le)
 open PetzNormalizedConditionalPencil
   (retainedReference retainedReference_posDef normalizedOperator normalizedResidual
     physical_normalized_square continuousOn_normalizedOperator continuousOn_normalizedResidual)
@@ -89,11 +89,8 @@ theorem exists_physicalPencilMeasure_eq_compactHelstromMeasure
   have hTtr (M : Matrix (a × e) (a × e) ℂ) : (T M).trace = M.trace :=
     trace_partialTraceRight M
   have hSupport (w : a × e → ℂ) (hw : X *ᵥ w = 0) : R *ᵥ w = 0 := by
-    have hBw : (B • X) *ᵥ w = 0 := by rw [Matrix.smul_mulVec, hw, smul_zero]
-    apply hR.dotProduct_mulVec_zero_iff.mp
-    apply le_antisymm _ (hR.dotProduct_mulVec_nonneg w)
-    simpa only [Matrix.sub_mulVec, hBw, zero_sub, dotProduct_neg, neg_nonneg] using
-      (Matrix.le_iff.mp hDom).dotProduct_mulVec_nonneg w
+    apply kernel_mono_of_le hR hDom
+    rw [Matrix.smul_mulVec, hw, smul_zero]
   have hY : Y.PosDef := retainedReference_posDef hX
   -- The matrix continuity lemmas use CFC square root, inversion on the
   -- positive-definite locus, matrix multiplication and Euclidean vectorization.
@@ -177,6 +174,6 @@ theorem exists_physicalPencilMeasure_eq_compactHelstromMeasure
   calc
     _ = (1 - t) * (affineUmegakiLoss T R X t / t ^ 2) := by
       simpa only [hparam] using hInterior t ht ht1
-    _ = _ := (integral_resolvent_eq_affineUmegakiLoss T hTpos hTtr hR hX hB hDom s hspos).symm
+    _ = _ := (integral_resolvent_eq_affineUmegakiLoss T hTpos hTtr hR hX hBpos hDom s hspos).symm
 
 end PetzPhysicalPencilMeasureIdentity

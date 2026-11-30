@@ -25,30 +25,20 @@ noncomputable section
 
 open Matrix MeasureTheory RHLinalg Set
 open scoped CStarAlgebra ComplexOrder ENNReal Matrix MatrixOrder Matrix.Norms.L2Operator
-open D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral (forwardProfile)
+open D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral (forwardProfile continuous_forwardProfile hermPosPart_eq_cfc)
 open D5.S3.Quantum.Recovery.DefectMoments.PetzHelstromInteriorTrajectory
   (relativeEntropyLoss_mixture_div_sq_eq_integral_helstromGap_of_support)
 open D5.S3.Quantum.Recovery.DefectMoments.PetzPhysicalHelstromDensity
-  (helstromGap helstromGapDensity helstromGapDensity_bounds helstromGap_eq_forwardProfile_sub)
+  (helstromGap helstromGap_nonneg helstromGap_eq_forwardProfile_sub map_pencil)
 
 namespace D5.S3.Quantum.Recovery.DefectMoments.PetzCompactHelstromLaw
 
 variable {n k : Type*} [Fintype n] [DecidableEq n] [Fintype k] [DecidableEq k]
 
-omit [Fintype n] [DecidableEq n] [Fintype k] [DecidableEq k] in
-private theorem map_pencil (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
-    (R X : Matrix n n ℂ) (u : ℝ) : T (R - u • X) = T R - u • T X := by
-  exact ((T.restrictScalars ℝ).map_sub R (u • X)).trans
-    (congrArg (fun Y => T R - Y) ((T.restrictScalars ℝ).map_smul u X))
-
 private theorem forwardProfile_eq_rtrace_posPart {R X : Matrix n n ℂ}
     (hR : R.IsHermitian) (hX : X.IsHermitian) (u : ℝ) :
     forwardProfile hR hX u = rtrace (R - u • X)⁺ := by
-  have h := hR.sub (hX.smul (IsSelfAdjoint.all u))
-  have hpart : hermPosPart h = (R - u • X)⁺ := by
-    rw [CFC.posPart_def, cfcₙ_eq_cfc (hf0 := by simp), h.cfc_eq]
-    rfl
-  exact congrArg (fun A : Matrix n n ℂ => rtrace A) hpart
+  rw [forwardProfile, hermPosPart_eq_cfc]
 
 private theorem gap_eq_posPart_sub (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
@@ -58,21 +48,6 @@ private theorem gap_eq_posPart_sub (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k �
   rw [helstromGap_eq_forwardProfile_sub T htr hR.isHermitian hX.isHermitian
     (hpos R hR).isHermitian (hpos X hX).isHermitian]
   simp only [forwardProfile_eq_rtrace_posPart]
-
--- A public `ForwardHockeyStickIntegral.continuous_forwardProfile` would replace this proof.
-private theorem continuous_forwardProfile {R X : Matrix n n ℂ}
-    (hR : R.IsHermitian) (hX : X.IsHermitian) : Continuous (forwardProfile hR hX) := by
-  let A (u : ℝ) := R - u • X
-  have hA (u : ℝ) : (A u).IsHermitian := hR.sub (hX.smul (IsSelfAdjoint.all u))
-  have hc : Continuous A := by unfold A; fun_prop
-  have hpart : Continuous (fun u => cfc (·⁺ : ℝ → ℝ) (A u)) :=
-    Continuous.cfc_of_mem_nhdsSet _ (s := univ) Filter.univ_mem hc hA
-      continuous_posPart.continuousOn
-  have heq (u : ℝ) : forwardProfile hR hX u = (cfc (·⁺ : ℝ → ℝ) (A u)).trace.re := by
-    rw [forwardProfile_eq_rtrace_posPart, CFC.posPart_def, cfcₙ_eq_cfc (hf0 := by simp)]
-    rfl
-  rw [show forwardProfile hR hX = _ from funext heq]
-  exact Complex.continuous_re.comp hpart.matrix_trace
 
 theorem continuous_helstromGap (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
@@ -84,39 +59,6 @@ theorem continuous_helstromGap (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
   rw [heq]
   exact (continuous_forwardProfile hR.isHermitian hX.isHermitian).sub
     (continuous_forwardProfile (hpos R hR).isHermitian (hpos X hX).isHermitian)
-
-private theorem gap_eq_zero_of_nonpos (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
-    (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
-    (htr : ∀ A, (T A).trace = A.trace)
-    {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef)
-    {u : ℝ} (hu : u ≤ 0) : helstromGap T R X u = 0 := by
-  have hpencil : (R - u • X).PosSemidef := by
-    rw [sub_eq_add_neg, ← neg_smul]
-    exact hR.add (hX.smul (neg_nonneg.mpr hu))
-  rw [gap_eq_posPart_sub T hpos htr hR hX, ← map_pencil T R X u,
-    (CFC.posPart_eq_self _).2 hpencil.nonneg,
-    (CFC.posPart_eq_self _).2 (hpos _ hpencil).nonneg]
-  simp only [rtrace, htr, sub_self]
-
-omit [DecidableEq n] [DecidableEq k] in
--- This is `PetzPhysicalHelstromDensity.density_eq_gap_div` with the same signature.
-private theorem density_eq_gap_div (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
-    (R X : Matrix n n ℂ) (u : ℝ) : helstromGapDensity T R X u = helstromGap T R X u / u := by
-  rw [helstromGapDensity, helstromGap, div_div]
-
-/-- For a positive trace-preserving map the physical gap is nonnegative at every threshold. -/
-theorem helstromGap_nonneg (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
-    (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
-    (htr : ∀ A, (T A).trace = A.trace)
-    {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef) (u : ℝ) :
-    0 ≤ helstromGap T R X u := by
-  by_cases hu : 0 < u
-  · have hpos' (A : Matrix n n ℂ) (hA : 0 ≤ A) : 0 ≤ T A :=
-      (hpos A hA.posSemidef).nonneg
-    have hnonneg := (helstromGapDensity_bounds T hpos' htr hR hX hu).1
-    rw [density_eq_gap_div] at hnonneg
-    simpa only [zero_mul] using (le_div_iff₀ hu).mp hnonneg
-  · exact le_of_eq (gap_eq_zero_of_nonpos T hpos htr hR hX (le_of_not_gt hu)).symm
 
 /-- Domination by `B • X` kills both positive parts at and above `B`. -/
 theorem helstromGap_eq_zero_of_le (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
@@ -178,7 +120,7 @@ theorem integral_compactHelstromMeasure (T : Matrix n n ℂ →ₗ[ℂ] Matrix k
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
     {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef) (B : ℝ)
-    (f : unitInterval → ℝ) (hf : Continuous f) :
+    (f : unitInterval → ℝ) (hf : Measurable f) :
     (∫ x, f x ∂compactHelstromMeasure T R X B) =
       ∫ u in Icc (0 : ℝ) B, helstromGap T R X u * f (normalizedThreshold B u) := by
   have hg : Measurable (fun u => ENNReal.ofReal (helstromGap T R X u)) :=
@@ -191,7 +133,8 @@ theorem integral_compactHelstromMeasure (T : Matrix n n ℂ →ₗ[ℂ] Matrix k
   refine integral_congr_ae (ae_of_all _ fun u => ?_)
   change (ENNReal.ofReal (helstromGap T R X u)).toReal • f (normalizedThreshold B u) =
     helstromGap T R X u * f (normalizedThreshold B u)
-  rw [ENNReal.toReal_ofReal (helstromGap_nonneg T hpos htr hR hX u), smul_eq_mul]
+  rw [ENNReal.toReal_ofReal (helstromGap_nonneg T (fun A hA => (hpos A hA.posSemidef).nonneg)
+    htr hR.isHermitian hX.isHermitian u), smul_eq_mul]
 
 /-- The normalized scalar resolvent is the actual transform of the threshold density. -/
 theorem integral_resolvent_eq_threshold_integral (T : Matrix n n ℂ →ₗ[ℂ] Matrix k k ℂ)
@@ -206,7 +149,7 @@ theorem integral_resolvent_eq_threshold_integral (T : Matrix n n ℂ →ₗ[ℂ]
     (continuous_const.add (continuous_const.mul continuous_subtype_val)).inv₀
       (fun x => (add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hs x.property.1)).ne')
   change (∫ x, f x ∂compactHelstromMeasure T R X B) = _
-  rw [integral_compactHelstromMeasure T hpos htr hR hX B f hf]
+  rw [integral_compactHelstromMeasure T hpos htr hR hX B f hf.measurable]
   apply setIntegral_congr_fun measurableSet_Icc
   intro u hu
   simp only [f, coe_normalizedThreshold_of_mem hB hu]
@@ -235,14 +178,13 @@ theorem integral_resolvent_eq_affineUmegakiLoss_of_interior
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
     {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef)
-    {B : ℝ} (hB : 1 ≤ B) (hDom : R ≤ B • X)
+    {B : ℝ} (hB : 0 < B) (hDom : R ≤ B • X)
     {t : ℝ} (ht : 0 < t) (ht1 : t < 1) :
     (∫ x : unitInterval, (1 + (t * B / (1 - t)) * (x : ℝ))⁻¹
         ∂compactHelstromMeasure T R X B) =
       (1 - t) * (affineUmegakiLoss T R X t / t ^ 2) := by
-  have hB0 := zero_lt_one.trans_le hB
   have htref := sub_pos.mpr ht1
-  have hs : 0 ≤ t * B / (1 - t) := div_nonneg (mul_nonneg ht.le hB0.le) htref.le
+  have hs : 0 ≤ t * B / (1 - t) := div_nonneg (mul_nonneg ht.le hB.le) htref.le
   have hTdom : T R ≤ B • T X := by
     have h := hpos _ (Matrix.le_iff.mp hDom)
     have hsmul : T (B • X) = B • T X := (T.restrictScalars ℝ).map_smul B X
@@ -263,12 +205,12 @@ theorem integral_resolvent_eq_affineUmegakiLoss_of_interior
   calc
     _ = ∫ u in Icc (0 : ℝ) B,
         helstromGap T R X u * (1 + (t * B / (1 - t)) * (u / B))⁻¹ :=
-      integral_resolvent_eq_threshold_integral T hpos htr hR hX hB0 hs
+      integral_resolvent_eq_threshold_integral T hpos htr hR hX hB hs
     _ = ∫ u in Icc (0 : ℝ) B, (1 - t) * f u := by
       apply setIntegral_congr_fun measurableSet_Icc
       intro u _
       have hden : 1 + (t * B / (1 - t)) * (u / B) = (1 - t + t * u) / (1 - t) := by
-        field_simp [hB0.ne', htref.ne'] <;> ring
+        field_simp [hB.ne', htref.ne'] <;> ring
       change helstromGap T R X u * (1 + (t * B / (1 - t)) * (u / B))⁻¹ = (1 - t) * f u
       rw [hden, inv_div]
       simp only [f, div_eq_mul_inv]
@@ -283,24 +225,23 @@ theorem integral_resolvent_eq_affineUmegakiLoss
     (hpos : ∀ A, A.PosSemidef → (T A).PosSemidef)
     (htr : ∀ A, (T A).trace = A.trace)
     {R X : Matrix n n ℂ} (hR : R.PosSemidef) (hX : X.PosSemidef)
-    {B : ℝ} (hB : 1 ≤ B) (hDom : R ≤ B • X) (s : ℝ) (hs : 0 < s) :
+    {B : ℝ} (hB : 0 < B) (hDom : R ≤ B • X) (s : ℝ) (hs : 0 < s) :
     let t := s / (B + s)
     (∫ x : unitInterval, (1 + s * (x : ℝ))⁻¹ ∂compactHelstromMeasure T R X B) =
       (1 - t) * (affineUmegakiLoss T R X t / t ^ 2) := by
   let t := s / (B + s)
   change (∫ x : unitInterval, (1 + s * (x : ℝ))⁻¹ ∂compactHelstromMeasure T R X B) =
     (1 - t) * (affineUmegakiLoss T R X t / t ^ 2)
-  have hB0 := zero_lt_one.trans_le hB
-  have hsum := add_pos hB0 hs
+  have hsum := add_pos hB hs
   have ht : 0 < t := div_pos hs hsum
-  have ht1 : t < 1 := (div_lt_one₀ hsum).2 (lt_add_of_pos_left s hB0)
+  have ht1 : t < 1 := (div_lt_one₀ hsum).2 (lt_add_of_pos_left s hB)
   have hremaining : 1 - t = B / (B + s) := by
     dsimp only [t]
     field_simp [hsum.ne'] <;> ring
   have hparam : t * B / (1 - t) = s := by
     rw [hremaining]
     dsimp only [t]
-    field_simp [hsum.ne', hB0.ne'] <;> ring
+    field_simp [hsum.ne', hB.ne'] <;> ring
   have h := integral_resolvent_eq_affineUmegakiLoss_of_interior T hpos htr hR hX hB hDom ht ht1
   rw [hparam] at h
   exact h

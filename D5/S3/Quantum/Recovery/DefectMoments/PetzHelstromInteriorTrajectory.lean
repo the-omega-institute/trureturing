@@ -16,11 +16,11 @@ noncomputable section
 
 open Matrix MeasureTheory RHLinalg Set
 open scoped CStarAlgebra ComplexOrder Matrix MatrixOrder Matrix.Norms.L2Operator
-open D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral (forwardProfile)
+open D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral (forwardProfile hermPosPart_eq_cfc)
 open D5.S3.Quantum.Divergence.ForwardHockeyStickIntegral.Supported
   (relativeEntropyLoss_eq_integral_helstromGapDensity_of_support)
 open D5.S3.Quantum.Recovery.DefectMoments.PetzPhysicalHelstromDensity
-  (helstromGap helstromGapDensity helstromGap_eq_forwardProfile_sub)
+  (helstromGap helstromGapDensity helstromGap_eq_forwardProfile_sub map_pencil)
 
 namespace D5.S3.Quantum.Recovery.DefectMoments.PetzHelstromInteriorTrajectory
 
@@ -29,11 +29,7 @@ variable {n k : Type*} [Fintype n] [DecidableEq n] [Fintype k] [DecidableEq k]
 private theorem forwardProfile_eq_rtrace_posPart {A B : Matrix n n ℂ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (u : ℝ) :
     forwardProfile hA hB u = rtrace (A - u • B)⁺ := by
-  have hX := hA.sub (hB.smul (IsSelfAdjoint.all u))
-  have hpart : hermPosPart hX = (A - u • B)⁺ := by
-    rw [CFC.posPart_def, cfcₙ_eq_cfc (hf0 := by simp), hX.cfc_eq]
-    rfl
-  exact congrArg (fun X : Matrix n n ℂ => rtrace X) hpart
+  rw [forwardProfile, hermPosPart_eq_cfc]
 
 omit [Fintype n] [DecidableEq n] in
 private theorem mixture_sub_affine_smul (A B : Matrix n n ℂ) (t u : ℝ) :
@@ -50,13 +46,10 @@ private theorem helstromGap_eq_zero_of_nonpos
   have hpencil : (ρ - u • σ).PosSemidef := by
     rw [sub_eq_add_neg, ← neg_smul]
     exact hρ.add (hσ.smul (neg_nonneg.mpr hu))
-  have hmap : T (ρ - u • σ) = T ρ - u • T σ :=
-    ((T.restrictScalars ℝ).map_sub ρ (u • σ)).trans
-      (congrArg (fun X => T ρ - X) ((T.restrictScalars ℝ).map_smul u σ))
   rw [helstromGap_eq_forwardProfile_sub T htr hρ.isHermitian hσ.isHermitian
     (hpos ρ hρ).isHermitian (hpos σ hσ).isHermitian]
   simp only [forwardProfile_eq_rtrace_posPart]
-  rw [← hmap, (CFC.posPart_eq_self _).2 hpencil.nonneg,
+  rw [← map_pencil T ρ σ u, (CFC.posPart_eq_self _).2 hpencil.nonneg,
     (CFC.posPart_eq_self _).2 (hpos _ hpencil).nonneg]
   simp only [rtrace, htr, sub_self]
 

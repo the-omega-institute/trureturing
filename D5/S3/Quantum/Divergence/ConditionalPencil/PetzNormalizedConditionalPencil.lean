@@ -35,7 +35,8 @@ open PetzFilledConditionalResolvent
   (filledRight kernelProjection kernelProjection_idempotent
     kernelProjection_isHermitian kernelProjection_mulVec_eq_self_iff pencil
     pencil_mulVec pencil_posDef)
-open PetzFilledPencilTail (residual squareIntegrand filledRight_posDef kernelProjection_posSemidef)
+open PetzFilledPencilTail (residual squareIntegrand filledRight_posDef kernelProjection_posSemidef
+    kernel_mono_of_le partialTraceRight_mono)
 open PetzFilledPencilRemainder (pencil_affine)
 open D5.S3.Quantum.Information.PartialTraceMutualInformation
   (partialTraceRight partialTraceRight_add partialTraceRight_posSemidef trace_partialTraceRight)
@@ -168,14 +169,14 @@ theorem normalized_square {X Y G Z : Matrix n n ℂ} (hX : X.IsHermitian) {B v :
 /-- At the base point the square is the squared Euclidean norm of the
 normalized residual. No endpoint domination hypothesis is needed. -/
 theorem norm_normalizedResidual_sq {X Y G Z : Matrix n n ℂ} (hX : X.IsHermitian)
-    {v : ℝ} (hA : (pencil Y (filledRight hX) v).PosDef) :
+    {v : ℝ} (hA : (pencil Y (filledRight hX) v).PosSemidef) :
     ‖WithLp.toLp 2 (normalizedResidual hX Y G Z v)‖ ^ 2 = squareIntegrand hX Y G Z 0 v := by
   let A := pencil Y (filledRight hX) v
   let Q := inverseSqrt A
   have hInv : A⁻¹ = Qᴴ * (1 : Matrix (n × n) (n × n) ℂ) * Q := by
     rw [(inverseSqrt_isHermitian A).eq, Matrix.mul_one]
     change A⁻¹ = (CFC.sqrt A)⁻¹ * (CFC.sqrt A)⁻¹
-    rw [← Matrix.mul_inv_rev, CFC.sqrt_mul_sqrt_self A hA.posSemidef.nonneg]
+    rw [← Matrix.mul_inv_rev, CFC.sqrt_mul_sqrt_self A hA.nonneg]
   rw [squareIntegrand_eq_affine, zero_smul, add_zero]
   change ‖WithLp.toLp 2 (Q *ᵥ residual hX Y G Z v)‖ ^ 2 =
     RHLinalg.hermForm A⁻¹ (residual hX Y G Z v)
@@ -303,31 +304,18 @@ private theorem mul_kernelProjection_eq_zero {X M : Matrix n n ℂ}
   apply (kernelProjection_mulVec_eq_self_iff hX _).mp
   rw [Matrix.mulVec_mulVec, kernelProjection_idempotent]
 
-private theorem kernel_mono {L M : Matrix n n ℂ} (hL : L.PosSemidef) (h : L ≤ M)
-    {w : n → ℂ} (hw : M *ᵥ w = 0) : L *ᵥ w = 0 := by
-  apply hL.dotProduct_mulVec_zero_iff.mp
-  apply le_antisymm _ (hL.dotProduct_mulVec_nonneg w)
-  simpa only [Matrix.sub_mulVec, hw, zero_sub, dotProduct_neg, neg_nonneg] using
-    (Matrix.le_iff.mp h).dotProduct_mulVec_nonneg w
-
 private theorem mul_kernelProjection_of_domination {X R : Matrix n n ℂ}
     (hX : X.IsHermitian) (hR : R.PosSemidef) {B : ℝ} (hDom : R ≤ B • X) :
     R * kernelProjection hX = 0 := by
   apply mul_kernelProjection_eq_zero hX
   intro w hw
-  apply kernel_mono hR hDom
+  apply kernel_mono_of_le hR hDom
   rw [Matrix.smul_mulVec, hw, smul_zero]
 
 private theorem partialTraceRight_sub (M N : Matrix (a × e) (a × e) ℂ) :
     partialTraceRight (M - N) = partialTraceRight M - partialTraceRight N := by
   apply eq_sub_iff_add_eq.mpr
   rw [← partialTraceRight_add, sub_add_cancel]
-
-private theorem partialTraceRight_mono {M N : Matrix (a × e) (a × e) ℂ} (h : M ≤ N) :
-    partialTraceRight M ≤ partialTraceRight N := by
-  apply Matrix.le_iff.mpr
-  rw [← partialTraceRight_sub]
-  exact partialTraceRight_posSemidef (Matrix.le_iff.mp h)
 
 private theorem filled_domination {X R : Matrix n n ℂ} (hX : X.IsHermitian)
     (hR : R.PosSemidef) {B : ℝ} (hB : 1 ≤ B) (hDom : R ≤ B • X) :
@@ -395,7 +383,7 @@ theorem physical_normalized_square {X R : Matrix (a × e) (a × e) ℂ}
   obtain ⟨hEnd, hUpper⟩ := filled_endpoint_bounds hX.isHermitian hv hY0 hYB hX0 hXB
   obtain ⟨hU0, hU1, hFormula⟩ :=
     normalized_square hX.isHermitian (zero_lt_one.trans_le hB) hA hEnd hUpper
-  refine ⟨hEnd, hUpper, hU0, hU1, norm_normalizedResidual_sq hX.isHermitian hA,
+  refine ⟨hEnd, hUpper, hU0, hU1, norm_normalizedResidual_sq hX.isHermitian hA.posSemidef,
     fun t ht ht1 => ?_⟩
   refine ⟨?_, hFormula t ht ht1⟩
   have heq : A + t • C = (1 - t) • A + t • (A + C) := by module

@@ -18,8 +18,8 @@ internal sealed class CompactResolventMeasureUniquenessDocument : IScribeDocumen
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                         "For any two finite Borel measures on [0,1] and any ε>0, suppose their integrals of x↦(1+t x)⁻¹ agree for "
-                        + "every 0<t<ε. Then the measures are equal. The finite geometric remainder and dominated convergence recover "
-                        + "all monomial moments at t=0. Polynomial density and uniqueness of the representing measure then give "
+                        + "every 0<t<ε. Then the measures are equal. The finite geometric remainder bounds each error by t times the measure mass. "
+                        + "Squeezing at t=0 recovers all monomial moments. Polynomial density and uniqueness then give "
                         + "equality."))),
                 DescribeRole.Theorem))));
 }
