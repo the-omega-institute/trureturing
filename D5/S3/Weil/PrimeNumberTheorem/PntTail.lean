@@ -85,9 +85,9 @@ def LogDerivZetaIsHoloSmall (σ₂ : ℝ) : Prop :=
     HolomorphicOn (fun (s : ℂ) ↦ ζ' s / (ζ s))
     (((uIcc σ₂ 2)  ×ℂ (uIcc (-3) 3)) \ {1})
 
+set_option maxHeartbeats 800000 in
 -- Simplifying the zeta bound and elaborating the resulting terms exceed the default
 -- heartbeat limit of this proof.
-set_option maxHeartbeats 800000 in
 theorem I1Bound
     {SmoothingF : ℝ → ℝ}
     (suppSmoothingF : Function.support SmoothingF ⊆ Icc (1 / 2) 2)
