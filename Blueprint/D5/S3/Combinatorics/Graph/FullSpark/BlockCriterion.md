@@ -54,7 +54,7 @@ For every family of t pairwise disjoint nonempty vertex sets with t at least two
 
 **Theorem 1.5 (Equivalence under the global degree bound).**
 
-$$blockInequalities(G,k) \iff \exists I, card(I) = n-k \land admissibleRows(G,k,I)$$
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(G.Adj\right)], \forall (k : \mathbb{N}), (\forall (v : V), k \le \operatorname{degree}\left(G, v\right)) \Rightarrow \left(\operatorname{BlockInequalities}\left(G, k\right) \Leftrightarrow (\exists (I : \operatorname{Finset}\left(V\right)), \operatorname{Finset.card}\left(I\right) = \operatorname{Fintype.card}\left(V\right) - k \land \operatorname{AdmissibleRows}\left(G, k, I\right))\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/FullSpark/BlockCriterion.block_inequalities_iff_admissible_rows` (`✓ std3`). ∎
 

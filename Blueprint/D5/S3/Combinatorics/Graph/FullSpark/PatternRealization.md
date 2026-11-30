@@ -30,7 +30,7 @@ Every set of columns of size equal to the matrix rank is linearly independent ov
 
 **Theorem 1.3 (Feasible positive ranks).**
 
-$$feasible(G,K,r) \iff degreeBound(G,k) \land blockInequalities(G,k)$$
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(G.Adj\right)], \forall (K : Type), [\operatorname{Field}\left(K\right)], [\operatorname{Infinite}\left(K\right)], \forall (r : \mathbb{N}), \left(0 < r \land r \le \operatorname{Fintype.card}\left(V\right)\right) \Rightarrow \left((\exists (A : \operatorname{Matrix}\left(V, V, K\right)), \operatorname{HasGraphPattern}\left(G, K, A\right) \land \left(\operatorname{IsFullSpark}\left(K, A\right) \land \operatorname{rank}\left(A\right) = r\right)) \Leftrightarrow \left((\forall (v : V), \operatorname{Fintype.card}\left(V\right) - r \le \operatorname{degree}\left(G, v\right)) \land \operatorname{BlockInequalities}\left(G, \operatorname{Fintype.card}\left(V\right) - r\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/FullSpark/PatternRealization.exists_full_spark_iff` (`✓ std3`). ∎
 

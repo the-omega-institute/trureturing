@@ -1,4 +1,5 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.FullSpark;
@@ -23,11 +24,7 @@ internal sealed class PatternRealizationDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("exists-full-spark-iff"),
                 DeclarationHandle.Create(Owner + "exists_full_spark_iff"),
                 H("Feasible positive ranks"),
-                StatementSource.FromAuthor(F.Disp(F.Seq(
-                    F.Id("feasible"), F.Open, F.Id("G"), F.Comma, F.Id("K"), F.Comma, F.Id("r"), F.Close,
-                    F.Sp, F.Iff, F.Sp, F.Id("degreeBound"), F.Open, F.Id("G"), F.Comma, F.Id("k"), F.Close,
-                    F.Sp, F.Land, F.Sp, F.Id("blockInequalities"),
-                    F.Open, F.Id("G"), F.Comma, F.Id("k"), F.Close))),
+                StatementSource.FromAuthor(PositiveRankCriterion()),
                 AssessedProvenance.FromRepo(Mds),
                 Blocks(
                     Paragraph(Text("Let G be a finite simple graph of order n and K an infinite "
@@ -55,4 +52,55 @@ internal sealed class PatternRealizationDocument : IScribeDocumentDefinition
                         + "coordinate kernels makes every permitted entry nonzero at once. "
                         + "Keep the selected rows and extend by these new rows in their span."))),
                 DescribeRole.Theorem))));
+
+    private static Formula PositiveRankCriterion()
+    {
+        Formula v = F.Id("V"), g = F.Id("G"), k = F.Id("K"), r = F.Id("r"), a = F.Id("A");
+        Formula vertexCount = QualifiedCall("Fintype", "card", v);
+        Formula nullity = new Formula.Binary(vertexCount, FormulaBinaryOperator.Subtract, r);
+        Formula rankBounds = new Formula.Logic(
+            new Formula.Relation(D(0), FormulaRelationOperator.LessThan, r),
+            FormulaLogicOperator.And,
+            new Formula.Relation(r, FormulaRelationOperator.LessThanOrEqual, vertexCount));
+        Formula degreeBound = All("v", v,
+            new Formula.Relation(nullity, FormulaRelationOperator.LessThanOrEqual,
+                Call("degree", g, F.Id("v"))));
+        Formula conditions = new Formula.Logic(Parenthesized(degreeBound), FormulaLogicOperator.And,
+            Call("BlockInequalities", g, nullity));
+        Formula rank = new Formula.Relation(Call("rank", a), FormulaRelationOperator.Equal, r);
+        Formula matrix = new Formula.Logic(Call("HasGraphPattern", g, k, a), FormulaLogicOperator.And,
+            new Formula.Logic(Call("IsFullSpark", k, a), FormulaLogicOperator.And, rank));
+        Formula exists = Bind(Exists, "A", Call("Matrix", v, v, k), matrix);
+        Formula criterion = new Formula.Logic(Parenthesized(exists), FormulaLogicOperator.Iff, conditions);
+        return Disp(WithGraph(WithInfiniteField(All("r", Naturals,
+            new Formula.Logic(rankBounds, FormulaLogicOperator.Implies, criterion)))));
+    }
+    private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
+
+    private static Formula QualifiedCall(string owner, string name, params Formula[] args) =>
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(owner), Dot, F.Id(name))), [.. args]);
+
+    private static Formula All(string name, Formula domain, Formula body) =>
+        Bind(Forall, name, domain, body);
+
+    private static Formula Bind(Formula quantifier, string name, Formula domain, Formula body) =>
+        Seq(quantifier, Sp, Parenthesized(Seq(F.Id(name), Sp, Colon, Sp, domain)), Comma, Sp, body);
+
+    private static Formula Parenthesized(Formula body) => Seq(Open, body, Close);
+
+    private static Formula Instance(Formula type, Formula body) =>
+        Seq(OpenBracket, type, CloseBracket, Comma, Sp, body);
+
+    private static Formula WithGraph(Formula body)
+    {
+        Formula v = F.Id("V"), g = F.Id("G");
+        return All("V", F.Id("Type"), Instance(Call("Fintype", v), Instance(Call("DecidableEq", v),
+            All("G", Call("SimpleGraph", v), Instance(Call("DecidableRel", Seq(g, Dot, F.Id("Adj"))), body)))));
+    }
+
+    private static Formula WithInfiniteField(Formula body)
+    {
+        Formula k = F.Id("K");
+        return All("K", F.Id("Type"), Instance(Call("Field", k), Instance(Call("Infinite", k), body)));
+    }
 }

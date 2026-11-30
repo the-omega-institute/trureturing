@@ -67,7 +67,8 @@ private theorem closedRows_insert (v : V) (s : Finset V) :
   rw [← singleton_union, closedRows_union]
   simp [closedRows]
 
-private theorem closedRow_card (v : V) : (closedRow G v).card = G.degree v + 1 := by
+/-- The closed row contains the neighbors and one additional diagonal position. -/
+theorem closedRow_card (v : V) : (closedRow G v).card = G.degree v + 1 := by
   rw [closedRow, card_insert_of_notMem (G.notMem_neighborFinset_self v),
     G.card_neighborFinset_eq_degree]
 

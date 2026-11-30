@@ -37,10 +37,6 @@ def HasGraphPattern (A : Matrix V V K) : Prop :=
 def IsFullSpark (A : Matrix V V K) : Prop :=
   ∀ C : Finset V, C.card = A.rank → LinearIndependent K (fun j : C => A.col j)
 
-private theorem closedRow_size (v : V) : (closedRow G v).card = G.degree v + 1 := by
-  rw [closedRow, card_insert_of_notMem (G.notMem_neighborFinset_self v),
-    G.card_neighborFinset_eq_degree]
-
 private theorem of_closedRow_pattern {A : Matrix V V K}
     (hA : ∀ i j, A i j ≠ 0 ↔ j ∈ closedRow G i) : HasGraphPattern G K A := by
   intro i j hij
@@ -218,7 +214,7 @@ private theorem construct_pattern [Infinite K] {k : ℕ}
     intro v
     apply extend_row K B hsurj
     have hd := hdegree v
-    rw [closedRow_size]
+    rw [closedRow_card]
     omega
   choose coeff hcoeff using hall
   let A : Matrix V V K := Matrix.of fun i j =>
@@ -331,7 +327,7 @@ private theorem degree_of_pattern {A : Matrix V V K} (hA : HasGraphPattern G K A
   have hbound := neighborhood_lower_bound K hs (fun _ : Unit => A.row v)
     (linearIndependent_unique_iff.mpr hrow)
     (fun _ => Submodule.subset_span ⟨v, rfl⟩) (closedRow G v) (fun _ => hout)
-  rw [closedRow_size, Fintype.card_unit] at hbound
+  rw [closedRow_card, Fintype.card_unit] at hbound
   omega
 
 private theorem admissible_rows_of_pattern {A : Matrix V V K}

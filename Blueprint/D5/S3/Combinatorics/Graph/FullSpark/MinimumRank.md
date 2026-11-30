@@ -66,13 +66,9 @@ The minimum rank is the infimum of the feasible ranks.
 
 **Theorem 1.6 (Exact attained minimum).**
 
-$$minimumRank(G,K) = minimumRankFormula(G) \land IsLeast(feasibleRanks(G,K),minimumRankFormula(G))$$
+$$\forall (V : Type), [\operatorname{Fintype}\left(V\right)], [\operatorname{DecidableEq}\left(V\right)], \forall (G : \operatorname{SimpleGraph}\left(V\right)), [\operatorname{DecidableRel}\left(G.Adj\right)], \forall (K : Type), [\operatorname{Field}\left(K\right)], [\operatorname{Infinite}\left(K\right)], \operatorname{minimumRank}\left(G, K\right) = \operatorname{minimumRankFormula}\left(G\right) \land \operatorname{IsLeast}\left(\operatorname{feasibleRanks}\left(G, K\right), \operatorname{minimumRankFormula}\left(G\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.minimum_rank_eq` (`✓ std3`). ∎
-
-*Resolves.* `Problems/deaett-furst-hutchens-mitchell-full-spark-minimum-rank` (proved) by `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.minimum_rank_eq`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"deaett-furst-hutchens-mitchell-full-spark-minimum-rank","declaration_gid":"D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.minimum_rank_eq","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
@@ -84,23 +80,12 @@ For every finite simple graph and every infinite field, the formula is a feasibl
 
 In an edgeless graph the zero matrix attains rank zero. If there is an edge, a matching matrix has a nonzero entry and positive rank. The largest admissible nullity is less than the vertex count by the degree bound. The positive-rank criterion both realizes the proposed minimum and bounds the nullity of every feasible matrix above by the largest admissible nullity.
 
-**Theorem 1.7 (Graphs with an edge and an isolated vertex).**
-
-$$feasibleRanks(G,K) = \{n\}$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.feasible_ranks_eq_singleton_of_isolated` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-If a finite simple graph of order n has both an edge and an isolated vertex, the only feasible rank over an infinite field is n. The isolated vertex forces the largest admissible nullity to zero, and no matrix rank exceeds the vertex count.
+If the graph has both an edge and an isolated vertex, the degree bound at that vertex forces the largest admissible nullity to be zero. The attained minimum is then the vertex count, which is also an upper bound on matrix rank. Every feasible matrix therefore has full rank.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.admissibleNullities`
 - Truth anchor: `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.feasibleRanks`
-- Truth anchor: `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.feasible_ranks_eq_singleton_of_isolated`
 - Truth anchor: `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.maximumNullity`
 - Truth anchor: `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.minimumRank`
 - Truth anchor: `D5/S3/Combinatorics/Graph/FullSpark/MinimumRank.minimumRankFormula`

@@ -1,4 +1,5 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.FullSpark;
@@ -27,13 +28,7 @@ internal sealed class BlockCriterionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("block-inequalities-iff-admissible-rows"),
                 DeclarationHandle.Create(Owner + "block_inequalities_iff_admissible_rows"),
                 H("Equivalence under the global degree bound"),
-                StatementSource.FromAuthor(F.Disp(F.Seq(
-                    F.Id("blockInequalities"), F.Open, F.Id("G"), F.Comma, F.Id("k"), F.Close,
-                    F.Sp, F.Iff, F.Sp, F.Exists, F.Sp, F.Id("I"), F.Comma, F.Sp,
-                    F.Id("card"), F.Open, F.Id("I"), F.Close, F.Sp, F.Eq, F.Sp,
-                    F.Id("n"), F.Minus, F.Id("k"), F.Sp, F.Land, F.Sp,
-                    F.Id("admissibleRows"), F.Open, F.Id("G"), F.Comma, F.Id("k"), F.Comma,
-                    F.Id("I"), F.Close))),
+                StatementSource.FromAuthor(RowCriterion()),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("Let G be a finite simple graph on n vertices and let k be a "
@@ -60,8 +55,46 @@ internal sealed class BlockCriterionDocument : IScribeDocumentDefinition
                         + "block the same bound follows from the nonnegative boundaries."))),
                 DescribeRole.Theorem))));
 
+    private static Formula RowCriterion()
+    {
+        Formula v = F.Id("V"), g = F.Id("G"), k = F.Id("k"), i = F.Id("I");
+        Formula degreeBound = All("v", v,
+            new Formula.Relation(k, FormulaRelationOperator.LessThanOrEqual, Call("degree", g, F.Id("v"))));
+        Formula count = new Formula.Relation(QualifiedCall("Finset", "card", i),
+            FormulaRelationOperator.Equal,
+            new Formula.Binary(QualifiedCall("Fintype", "card", v), FormulaBinaryOperator.Subtract, k));
+        Formula rows = Bind(Exists, "I", Call("Finset", v),
+            new Formula.Logic(count, FormulaLogicOperator.And, Call("AdmissibleRows", g, k, i)));
+        Formula criterion = new Formula.Logic(Call("BlockInequalities", g, k),
+            FormulaLogicOperator.Iff, Parenthesized(rows));
+        return Disp(WithGraph(All("k", Naturals,
+            new Formula.Logic(Parenthesized(degreeBound), FormulaLogicOperator.Implies, criterion))));
+    }
+
     private static DocumentBlock Definition(string id, string title, string declaration, string prose) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Owner + declaration), H(title),
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
+    private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
+
+    private static Formula QualifiedCall(string owner, string name, params Formula[] args) =>
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(owner), Dot, F.Id(name))), [.. args]);
+
+    private static Formula All(string name, Formula domain, Formula body) =>
+        Bind(Forall, name, domain, body);
+
+    private static Formula Bind(Formula quantifier, string name, Formula domain, Formula body) =>
+        Seq(quantifier, Sp, Parenthesized(Seq(F.Id(name), Sp, Colon, Sp, domain)), Comma, Sp, body);
+
+    private static Formula Parenthesized(Formula body) => Seq(Open, body, Close);
+
+    private static Formula Instance(Formula type, Formula body) =>
+        Seq(OpenBracket, type, CloseBracket, Comma, Sp, body);
+
+    private static Formula WithGraph(Formula body)
+    {
+        Formula v = F.Id("V"), g = F.Id("G");
+        return All("V", F.Id("Type"), Instance(Call("Fintype", v), Instance(Call("DecidableEq", v),
+            All("G", Call("SimpleGraph", v), Instance(Call("DecidableRel", Seq(g, Dot, F.Id("Adj"))), body)))));
+    }
 }

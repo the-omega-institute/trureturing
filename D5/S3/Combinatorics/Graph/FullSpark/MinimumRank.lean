@@ -126,27 +126,4 @@ theorem minimum_rank_eq [Infinite K] :
   have h := feasibleRanks_isLeast G K
   exact ⟨h.csInf_eq, h⟩
 
-omit [DecidableEq V] in
-/-- With at least one edge and an isolated vertex, the only feasible rank is
-the number of vertices. -/
-theorem feasible_ranks_eq_singleton_of_isolated [Infinite K] (hG : G ≠ ⊥)
-    (hiso : ∃ v, G.degree v = 0) : feasibleRanks G K = {Fintype.card V} := by
-  classical
-  obtain ⟨v, hv⟩ := hiso
-  have hmax : maximumNullity G = 0 := by
-    have h := (mem_filter.mp (maximum_admissible G)).2.1 v
-    omega
-  have h := (minimum_rank_eq G K).2
-  simp only [minimumRankFormula, ite_eq_right hG, hmax, Nat.sub_zero] at h
-  ext r
-  constructor
-  · intro hr
-    have hreal := hr
-    obtain ⟨A, _, _, hAr⟩ := hreal
-    have hn := h.2 hr
-    have hrV : r ≤ Fintype.card V := hAr ▸ A.rank_le_card_width
-    exact le_antisymm hrV hn
-  · intro hr
-    simpa only [Set.mem_singleton_iff.mp hr] using h.1
-
 end D5.FullSpark
