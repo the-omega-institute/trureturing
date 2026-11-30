@@ -8,69 +8,62 @@ motivation_gids:
   - D5/S1/Words/Permutations/MamedeConditionalConverse
 ---
 
-# Mamede--Santos--Soares Conjecture 5.1
+# Mamede–Santos–Soares Conjecture 5.1
 
 ## Problem
 
-Conjecture 5.1 states: for every $n\geq1$ and every permutation
-$\sigma\in S_{n+1}$, $|R_\bullet(\sigma)|\in\{0,1,2,4\}$.
-Here $R_\bullet(\sigma)$ is the set of one-element commutation classes of
-reduced adjacent-transposition words. The paper's Theorem 3.9 proves the
-upper bound four; the remaining assertion excludes exactly three classes.
-The paper identifies these classes with reduced words whose successive
-generator indices differ by one, as in the repository's `singletonWord`.
-The source is [Section 5 of arXiv:2601.09395v1](https://arxiv.org/html/2601.09395v1#S5).
+For every $n\geq 1$ and every $\sigma\in S_{n+1}$, Conjecture 5.1 asks whether
+the number of one-element commutation classes of reduced adjacent-transposition
+words for $\sigma$ belongs to $\{0,1,2,4\}$. Theorem 3.9 proves the upper bound
+four. [Section 5 of arXiv:2601.09395v1](https://arxiv.org/pdf/2601.09395v1)
 
 ## Motivation
 
-`MamedeDeletionEquiv.source_deletion_equiv` gives a first-orientation
-equivalence of actual singleton-word fibers under `exactSourceHypotheses`.
-Its forward map deletes part of the forced excursion and reduces length by
-the positive, fixed length of `deletedExcursion`. The existing
-`source_shape_for_every_singleton` and `source_deletion_surjective` provide
-the all-source shape and onto directions. This is a conditional count-preserving
-step, not a verified resolution of Conjecture 5.1. KPI: 0.
+The frozen first-orientation deletion result gives a bijection of actual
+consecutive reduced word fibres with a positive length drop. Such a bijection
+preserves the exclusion of three under induction as well as the upper bound.
 
 ## Gap
 
-The reflected orientation, oscillating and involutive branches, and a global
-count argument for every permutation remain unproved. The induction also needs
-to derive the exact endpoint and exterior hypotheses from an arbitrary
-nonoscillating source, up to reflection, and handle the terminating cases.
-The class-to-word correspondence and the paper's upper bound still require
-formal justification in this adjacent-word model before the full conjecture
-can be claimed. Research target: [#10285](https://github.com/the-omega-institute/trureturing/issues/10285).
+The local Lean theorem `singleton_commutation_class_count` proves the full
+statement for the finite subtype of singleton classes in the commutation
+quotient. [Research issue #10285](https://github.com/the-omega-institute/trureturing/issues/10285)
 
 ## Route
 
-Establish the reflected deletion branch and the oscillating and involutive
-cases. Then derive the endpoint and exterior conditions from arbitrary
-nonoscillating sources, justify the class-to-word correspondence and upper
-bound in the formal model, and close the global induction.
+An equivalence identifies singleton classes with consecutive reduced words.
+Extreme strand trajectories supply the orientation and the initial runs.
+When the extreme positions are exchanged, every word occupies one of four
+endpoint slots, each with at most one representative. Three distinct slots
+force a permutation involution. A fixed word under reversal then forces the
+outer transposition, which has at most two representatives.
+
+For the other orientation, an endpoint run of one letter forces uniqueness.
+In the interior case the forced runs join to the source excursion. When
+`j < i`, their outer words are separately determined. When `i ≤ j`, the
+three segment lengths have a strict middle maximum. This supplies the
+nonoscillating witness for the frozen deletion equivalence. Induction over
+strictly shorter words establishes the exact count restriction.
 
 ## Falsifier
 
-A permutation with exactly three one-element commutation classes would refute
-the conjecture. For the partial deletion result, a source satisfying
-`exactSourceHypotheses` whose singleton-word fibers fail the stated
-length-dropping equivalence would refute the formal statement.
+A permutation with a singleton class count outside $\{0,1,2,4\}$ would
+contradict the stated theorem.
 
 ## Evidence
 
-The source statement is Conjecture 5.1 in Section 5 of
-arXiv:2601.09395v1. `D5/S1/Words/Permutations/MamedeDeletionEquiv.lean`
-proves the conditional first-orientation equivalence using the frozen shape
-and lifting results. `Library/Words/mamede2026commutation.md` separates the
-paper's deletion injection from the repository-derived converse.
+`Mamede/CommutationClasses.lean` proves the quotient correspondence and
+finiteness. `Mamede/ExcursionSpikes.lean` supplies the nonoscillating witness.
+`Mamede/SingletonCount.lean` proves the count restriction using the frozen
+shape and deletion theorems.
 
 ## Triage
 
-`theorem`. The current Lean result handles one conditional first-orientation
-branch. The global conjecture remains open.
+The kernel-checked proof applies in every positive rank. Its count bound
+is uniform and the induction uses reduced length within a fixed permutation
+size. The result uses an exact fibre equivalence in the deletion case and
+an endpoint argument in the exchanged-extremes case.
 
 ## ASSUMED-UNVERIFIED
 
-The identification of the paper's commutation classes with the repository's
-`singletonWord` predicate is a source-translation judgment, not a Lean
-theorem. No formal proof of the reflected, oscillating, involutive, or global
-count cases is claimed here.
+Publication and freeze status are outside this local result.

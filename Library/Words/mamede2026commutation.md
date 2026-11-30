@@ -4,13 +4,16 @@ authors: Ricardo Mamede, Jose Luis Santos, Diogo Soares
 year: 2026
 title: Maximum number of one-element commutation classes of a permutation
 doi: 10.48550/arXiv.2601.09395
-claim: Lemma 3.6 gives a first-orientation source-word shape, and Proposition 3.8 constructs an injection by deleting part of its excursion.
+claim: Theorem 3.9 bounds the number of one-element commutation classes by four, and Conjecture 5.1 excludes three.
 strata_touched:
   - D5/S1/Words/Permutations/MamedeAdjacentWords
   - D5/S1/Words/Permutations/MamedeSourceAction
   - D5/S1/Words/Permutations/MamedeConditionalConverse
   - D5/S1/Words/Permutations/MamedeShapeExtraction
   - D5/S1/Words/Permutations/MamedeDeletionEquiv
+  - D5/S1/Words/Permutations/Mamede/CommutationClasses
+  - D5/S1/Words/Permutations/Mamede/ExcursionSpikes
+  - D5/S1/Words/Permutations/Mamede/SingletonCount
 license: citation-only
 triage: anchor
 ---
@@ -19,69 +22,53 @@ triage: anchor
 
 ## Verified locator
 
-DOI [10.48550/arXiv.2601.09395](https://doi.org/10.48550/arXiv.2601.09395)
-identifies [arXiv:2601.09395v1](https://arxiv.org/html/2601.09395v1).
-The cited scope is Definition 3.1, Lemma 3.6 (first orientation), and
-Proposition 3.8. The conditional converse below is a new formal claim, not a
-result asserted by those source passages.
+DOI 10.48550/arXiv.2601.09395 identifies the preprint. The consulted source
+is the original v1 PDF, SHA-256
+`72492209e10add8d9ac97cdc0410d58da02a0ddb10983d384c919d0f86832a54`.
+Section 2 identifies one-element classes with consecutive reduced words.
+Section 3 establishes the four-element bound. Section 5 states the
+conjectured set of counts. [arXiv:2601.09395v1](https://arxiv.org/pdf/2601.09395v1)
 
-[Mamede, Santos and Soares, arXiv:2601.09395v1](https://arxiv.org/html/2601.09395v1)
-study reduced adjacent-transposition words whose consecutive letters differ by
-one. In the first orientation of Lemma 3.6, the relevant non-oscillating source
-word has the form `p ++ descending(j,m) ++ ascending(m+1,M) ++
-descending(M-1,i) ++ q`, with prefix letters strictly between `m` and `j` and
-suffix letters strictly between `i` and `M`. Proposition 3.8 deletes a part of
-that excursion and proves the resulting map injective. It does not assert the
-conditional surjectivity proved in the associated Lean modules.
+## Formal correspondence
 
-The conditional result requires one **actual singleton reduced source word** with that
-first-orientation shape. It proves that every singleton reduced word of the
-target permutation factors around `descending(j,i)` with the same support
-bounds and lifts to a strictly longer singleton reduced source word. The
-source-shape premise is derived for every singleton source word by the separate
-`source_shape_for_every_singleton` theorem under `endpointExteriorFixedSource`,
-which omits the nonoscillating existential and separate nonfixed clauses of
-`exactSourceHypotheses`.
-No reflected orientation, cardinality equality,
-oscillation branch, induction, Conjecture 5.1, or KPI conclusion follows from
-this conditional statement.
+The generators are the one-based swaps of positions `k` and `k+1`.
+Appending a letter to the word right-multiplies the one-line permutation.
+Every generator is self-inverse, so reversing a word gives the inverse
+permutation and preserves the fibre up to equivalence. The commutation
+quotient identifies shortest valid words by neighboring generator swaps
+at index distance greater than one. The map `singletonClassEquiv` sends
+each consecutive reduced word to its class and has exactly one preimage
+for each singleton class. Reduced words form a finite fibre because their
+length is fixed and their alphabet is finite.
 
-The nonfixed endpoint clauses and nonoscillating singleton existential in
-`exactSourceHypotheses` retain the paper's context, but the two conditional
-proofs do not use them once the actual shaped singleton is supplied. The
-existential alone does not assert `sourceShape`; the separate Lean theorem
-establishes it using the endpoint equations, exterior fixed points, and an
-actual reduced consecutive source word.
+## Deletion and uniqueness
 
-The new `source_forced_runs` theorem applies to **each** singleton reduced
-source word under `endpointExteriorFixedSource`. Its three separate factorizations
-force a descent from `j` to `m`, an ascent from `m` to `M`, and a descent from
-`M` to `i`, with one-sided prefix/suffix bounds. Every generator lies in
-`[m,M]`. The theorem follows the endpoint strands and the repository's
-rightmost-first permutation action. The new
-`source_shape_for_every_singleton` theorem aligns the shared occurrences of
-`m` and `M`, producing one `fullExcursion` and both strict `sourceShape`
-support bounds. The endpoint-based strengthening omits the nonoscillating
-singleton existential and separate nonfixed endpoint clauses required by
-`exactSourceHypotheses`; it is a repository-derived Lean result, not a result
-attributed to the cited paper. The paper derives endpoint identities from a
-chosen nonoscillating word, whereas the endpoint-only Lean shape theorem
-assumes those identities directly: `exactSourceHypotheses` implies
-`endpointExteriorFixedSource` by projection, while the endpoint-only predicate
-omits nonoscillation and the explicit nonfixed endpoint clauses. The
-paper-to-Lean translation remains subject to independent source review.
-Conjecture 5.1 remains open; KPI is 0.
+Lemma 3.6 uses the excursion from `j` down to `m`, up to `M`, and down to
+`i` in the first orientation. Proposition 3.7 proves uniqueness when
+`j < i` by determining the outer words on disjoint intervals.
+Proposition 3.8 constructs a deletion injection when `i ≤ j`. The
+repository-derived `source_deletion_equiv` has a lift for every target
+word. It therefore equates the actual fibres for `sigma` and
+`sigma * gamma⁻¹`, where `gamma` represents the deleted excursion.
+Each forward word is shorter by the same positive number of letters.
 
-The repository-derived `source_deletion_equiv` combines the all-source shape
-result with a new forward deletion proof and the conditional lifting result.
-It identifies the actual singleton-word fibers of `sigma` and
-`sigma * gamma⁻¹` under `exactSourceHypotheses`, where `gamma` is the product
-of `deletedExcursion`. For every shaped source, the forward word is
-`imageWord`, and its length drops by the positive, fixed length of
-`deletedExcursion`. The forward proof establishes consecutiveness and
-reducedness; the first `j` in the word recovers the prefix, including when
-the suffix contains `j`. The forward deletion/injection is supported by
-Proposition 3.8 of the paper; the conditional converse and resulting
-equivalence are repository-derived.
-This result does not settle the reflected orientation, oscillation and
-involution cases, or the global count in Conjecture 5.1.
+The proof of `singleton_commutation_class_count` derives the endpoint and
+exterior conditions in the chosen orientation. It uses the disjoint
+interval argument for `j < i`. For `i ≤ j`, the strict middle maximum of the
+three segment lengths supplies the nonoscillating witness required by the
+deletion theorem. Induction on reduced length transfers both the bound
+and the exclusion of three.
+
+## Exchanged extremes
+
+When the permutation exchanges the extreme positions, every singleton word
+has at least one extreme generator at an end. A starting extreme determines
+the entire word by stripping forced runs. Reversal gives the corresponding
+uniqueness for a final extreme. Three singleton words would occupy three
+distinct slots, forcing both starters on one side. Peeling the outer
+transposition and inducting on the remaining reduced words shows that the
+permutation is an involution. A reversal involution on three words fixes a
+palindrome. In this case the palindrome and all other representatives
+reduce to the outer transposition, with at most one word for each extreme
+starter. This supplies the involution step independently of the published
+involution classification cited in the preprint.
