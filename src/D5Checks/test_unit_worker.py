@@ -431,4 +431,5 @@ class WorkerTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    print("OMEGA_ROUTING_PROBE_TEST_ONLY", flush=True)
     unittest.main()
