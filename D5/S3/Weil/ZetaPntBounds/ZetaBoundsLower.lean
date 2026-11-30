@@ -23,6 +23,14 @@ Modified 2026 by Anthropic PBC.
 -/
 import D5.S3.Weil.ZetaPntBounds.ZetaBoundsDerivative
 
+/-! # Lower bounds for the Riemann zeta function
+
+For `3 < |t|`, `ZetaInvBnd` bounds the reciprocal of `‖ζ (σ + t * I)‖` by a constant times
+`(Real.log |t|) ^ 7` on a strip about `σ = 1` of half-width `A / (Real.log |t|) ^ 9`.
+`ZetaLowerBnd` gives positive constants `a` and `c` such that the norm is at least
+`c / (Real.log |t|) ^ 7` for `1 - a / (Real.log |t|) ^ 9 ≤ σ < 1`.
+-/
+
 set_option lang.lemmaCmd true
 
 open Complex Topology Filter Interval Set Asymptotics
@@ -43,16 +51,16 @@ lemma Tendsto_nhdsWithin_punctured_map_add {f : ℝ → ℝ} (a x : ℝ)
     simp only [mem_nhdsWithin]
     use t
     simp only [subset_inter_iff, inter_subset_left, inter_subset_right, and_self,
-      and_true, t, mem_setOf_eq]
+      and_true, t, mem_ofPred_eq]
     refine ⟨?_, by simp [hu2]⟩
-    simp only [Metric.isOpen_iff, gt_iff_lt, mem_setOf_eq] at hu ⊢
+    simp only [Metric.isOpen_iff, gt_iff_lt, mem_ofPred_eq] at hu ⊢
     intro x hx
     obtain ⟨ε, εpos, hε⟩ := hu (f x + a) hx
-    simp only [Metric.ball, setOf_subset_setOf] at hε ⊢
+    simp only [Metric.ball, ofPred_subset_ofPred] at hε ⊢
     exact ⟨ε, εpos, fun _ hy ↦ hε (by simp [isometry_iff_dist_eq.mp f_iso, hy])⟩
   filter_upwards [this]
   intro b hb
-  simp only [mem_inter_iff, mem_setOf_eq, mem_Ioi, t] at hb
+  simp only [mem_inter_iff, mem_ofPred_eq, mem_Ioi, t] at hb
   refine hu3 ?_
   simp only [mem_inter_iff, mem_Ioi, add_lt_add_iff_right]
   exact ⟨hb.1, f_mono hb.2⟩
@@ -108,13 +116,13 @@ lemma ZetaNear1BndExact :
     intro σ hσ
     simp only [lt_max_iff, C']
     have := hC σ
-    simp only [mem_setOf_eq, ofReal_inj, exists_eq_right] at this
+    simp only [mem_ofPred_eq, ofReal_inj, exists_eq_right] at this
     exact Or.inl <| lt_of_le_of_lt (this hσ) (by norm_num)
   have Cpos : 0 < C' := by simp [C']
   use max (2 * C') c, (by simp [Cpos])
   intro σ ⟨σ_ge, σ_le⟩
   by_cases hσ : σ ∈ U ∩ V
-  · simp only [← h, mem_setOf_eq] at hσ
+  · simp only [← h, mem_ofPred_eq] at hσ
     apply le_trans hσ ?_
     norm_cast
     have : 0 ≤ 1 / (σ - 1) := by apply one_div_nonneg.mpr; linarith
@@ -127,8 +135,8 @@ lemma ZetaNear1BndExact :
     apply le_trans (hC σ hσ).le ((le_div_iff₀ (by linarith)).mpr ?_)
     rw [le_max_iff, mul_comm 2]; exact Or.inl <| mul_le_mul_of_nonneg_left (by linarith) Cpos.le
 
-/-- For positive `x` and nonzero `y` we have that
-$|\zeta(x)^3 \cdot \zeta(x+iy)^4 \cdot \zeta(x+2iy)| \ge 1$. -/
+/-- For `x > 0` and real `y`, the zeta product at real part `1 + x` and heights
+`0`, `y` and `2 * y`, with exponents `3`, `4` and `1`, has norm at least one. -/
 lemma norm_zeta_product_ge_one {x : ℝ} (hx : 0 < x) (y : ℝ) :
     ‖ζ (1 + x) ^ 3 * ζ (1 + x + I * y) ^ 4 * ζ (1 + x + 2 * I * y)‖ ≥ 1 := by
   have h₀ : 1 < ( 1 + x : ℂ).re := by simp[hx]
@@ -138,7 +146,8 @@ lemma norm_zeta_product_ge_one {x : ℝ} (hx : 0 < x) (y : ℝ) :
     LSeries_one_eq_riemannZeta, h₀, h₁, h₂] using
     DirichletCharacter.norm_LSeries_product_ge_one (1 : DirichletCharacter ℂ 1) hx y
 
-theorem ZetaLowerBound1_aux1 {σ t : ℝ} (this : 1 ≤ ‖ζ σ‖ ^ (3 : ℝ) * ‖ζ (σ + I * t)‖ ^ (4 : ℝ) * ‖ζ (σ + 2 * I * t)‖) :
+theorem ZetaLowerBound1_aux1 {σ t : ℝ}
+    (this : 1 ≤ ‖ζ σ‖ ^ (3 : ℝ) * ‖ζ (σ + I * t)‖ ^ (4 : ℝ) * ‖ζ (σ + 2 * I * t)‖) :
   ‖ζ σ‖ ^ ((3 : ℝ) / 4) * ‖ζ (σ + 2 * t * I)‖ ^ ((1 : ℝ) / 4) * ‖ζ (σ + t * I)‖ ≥ 1 := by
   use (one_le_pow_iff_of_nonneg (by bound) four_ne_zero).1 (by_contra (this.not_gt ∘ ?_))
   simp_rw [mul_pow, ← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg _)]
@@ -148,8 +157,8 @@ lemma ZetaLowerBound1 {σ t : ℝ} (σ_gt : 1 < σ) :
     ‖ζ σ‖ ^ ((3 : ℝ) / 4) * ‖ζ (σ + 2 * t * I)‖ ^ ((1 : ℝ) / 4) * ‖ζ (σ + t * I)‖ ≥ 1 := by
   -- Start with the fundamental identity
   have := norm_zeta_product_ge_one (x := σ - 1) (by linarith) t
-  simp_rw [ge_iff_le, norm_mul, norm_pow, ofReal_sub, ofReal_one, add_sub_cancel, ← Real.rpow_natCast]
-    at this
+  simp_rw [ge_iff_le, norm_mul, norm_pow, ofReal_sub, ofReal_one, add_sub_cancel,
+    ← Real.rpow_natCast] at this
   apply ZetaLowerBound1_aux1 this
 
 lemma ZetaLowerBound2 {σ t : ℝ} (σ_gt : 1 < σ) :
@@ -168,16 +177,20 @@ theorem ZetaLowerBound3_aux2 {C : ℝ}
   bound
 
 theorem ZetaLowerBound3_aux3 (C : ℝ) (c_near : ℝ) {σ : ℝ} (t : ℝ) (σ_gt : 1 < σ) :
-  c_near ^ ((3 : ℝ) / 4) * ((-1 + σ) ^ ((3 : ℝ) / 4))⁻¹ * C ^ ((1 : ℝ) / 4) * Real.log |t * 2| ^ ((1 : ℝ) / 4) =
-    c_near ^ ((3 : ℝ) / 4) * C ^ ((1 : ℝ) / 4) * Real.log |t * 2| ^ ((1 : ℝ) / 4) * (-1 + σ) ^ (-(3 : ℝ) / 4) := by
+  c_near ^ ((3 : ℝ) / 4) * ((-1 + σ) ^ ((3 : ℝ) / 4))⁻¹ * C ^ ((1 : ℝ) / 4) *
+      Real.log |t * 2| ^ ((1 : ℝ) / 4) =
+    c_near ^ ((3 : ℝ) / 4) * C ^ ((1 : ℝ) / 4) * Real.log |t * 2| ^ ((1 : ℝ) / 4) *
+        (-1 + σ) ^ (-(3 : ℝ) / 4) := by
   exact (symm) (.trans (by rw [neg_div, Real.rpow_neg (by linarith)]) (by ring))
 
 theorem ZetaLowerBound3_aux4 (C : ℝ) (hC : 0 < C)
   (c_near : ℝ) (hc_near : 0 < c_near) {σ : ℝ} (t : ℝ) (ht : 3 < |t|)
-  (σ_gt : 1 < σ)
-   :
-  0 < c_near ^ ((3 : ℝ) / 4) * (σ - 1) ^ (-(3 : ℝ) / 4) * C ^ ((1 : ℝ) / 4) * Real.log |2 * t| ^ ((1 : ℝ) / 4) := by
-  match sub_pos.mpr σ_gt with | S => match Real.log_pos (by simp; linarith : abs (2 *t) > 1) with | S => positivity
+  (σ_gt : 1 < σ) :
+  0 < c_near ^ ((3 : ℝ) / 4) * (σ - 1) ^ (-(3 : ℝ) / 4) * C ^ ((1 : ℝ) / 4) *
+      Real.log |2 * t| ^ ((1 : ℝ) / 4) := by
+  have hσ := sub_pos.mpr σ_gt
+  have hlog : 0 < Real.log |2 * t| := Real.log_pos (by simp; linarith)
+  positivity
 
 theorem ZetaLowerBound3_aux5
   {σ : ℝ} (t : ℝ)
@@ -190,26 +203,17 @@ lemma ZetaLowerBound3 :
     c * (σ - 1) ^ ((3 : ℝ) / 4) / (Real.log |t|) ^ ((1 : ℝ) / 4) ≤ ‖ζ (σ + t * I)‖ := by
   obtain ⟨A, ha, C, hC, h_upper⟩ := ZetaUpperBnd
   obtain ⟨c_near, hc_near, h_near⟩ := ZetaNear1BndExact
-
   use 1 / (c_near ^ ((3 : ℝ) / 4) * (2 * C) ^ ((1 : ℝ) / 4)), by positivity
   intro σ hσ t ht
   obtain ⟨σ_gt, σ_le⟩ := hσ
-
   -- Use ZetaLowerBound2
   have lower := ZetaLowerBound2 (t := t) σ_gt
   apply le_trans _ lower
-
-  -- Now we need to bound the denominator from above
-  -- This will give us a lower bound on the whole expression
-
   -- Upper bound on ‖ζ σ‖ from ZetaNear1BndExact
   have ζ_σ_bound : ‖ζ σ‖ ≤ c_near / (σ - 1) := by
     exact h_near σ ⟨σ_gt, σ_le⟩
-
   have ht_2 : 3 < |2 * t| := by simp only [abs_mul, Nat.abs_ofNat]; linarith
-
   -- Upper bound on ‖ζ (σ + 2*t * I)‖ from ZetaUpperBnd
-
   have σ_in_range : σ ∈ Icc (1 - A / Real.log |2 * t|) 2 := by
     constructor
     · -- σ ≥ 1 - A / Real.log |2*t|
@@ -217,9 +221,7 @@ lemma ZetaLowerBound3 :
         exact ZetaLowerBound3_aux1 A ha t ht_2
       nlinarith
     · exact σ_le
-
   have ζ_2t_bound := h_upper σ (2 * t) ht_2 σ_in_range
-
   -- Combine the bounds
   have denom_bound : ‖ζ σ‖ ^ ((3 : ℝ) / 4) * ‖ζ (σ + 2 * t * I)‖ ^ ((1 : ℝ) / 4) ≤
       (c_near / (σ - 1)) ^ ((3 : ℝ) / 4) * (C * Real.log |2 * t|) ^ ((1 : ℝ) / 4) := by
@@ -230,23 +232,22 @@ lemma ZetaLowerBound3 :
       norm_cast
     · apply Real.rpow_nonneg (norm_nonneg _)
     · apply Real.rpow_nonneg (div_nonneg (by linarith) (by linarith))
-
   -- Simplify the bound
   have : (c_near / (σ - 1)) ^ ((3 : ℝ) / 4) * (C * Real.log |2 * t|) ^ ((1 : ℝ) / 4) =
-         c_near ^ ((3 : ℝ) / 4) * (σ - 1) ^ (-(3 : ℝ) / 4) * C ^ ((1 : ℝ) / 4) * (Real.log |2 * t|) ^ ((1 : ℝ) / 4) := by
-    rw [Real.div_rpow (by linarith) (by linarith), Real.mul_rpow (by linarith) (Real.log_nonneg (by linarith))]
+      c_near ^ ((3 : ℝ) / 4) * (σ - 1) ^ (-(3 : ℝ) / 4) * C ^ ((1 : ℝ) / 4) *
+          (Real.log |2 * t|) ^ ((1 : ℝ) / 4) := by
+    rw [Real.div_rpow (by linarith) (by linarith),
+      Real.mul_rpow (by linarith) (Real.log_nonneg (by linarith))]
     ring_nf
     exact ZetaLowerBound3_aux3 _ _ _ σ_gt
   rw [this] at denom_bound
-
   -- Take reciprocal (flipping inequality)
-  have pos_left : 0 < c_near ^ ((3 : ℝ) / 4) * (σ - 1) ^ (-(3 : ℝ) / 4) * C ^ ((1 : ℝ) / 4) * (Real.log |2 * t|) ^ ((1 : ℝ) / 4) := by
+  have pos_left : 0 < c_near ^ ((3 : ℝ) / 4) * (σ - 1) ^ (-(3 : ℝ) / 4) *
+      C ^ ((1 : ℝ) / 4) * (Real.log |2 * t|) ^ ((1 : ℝ) / 4) := by
     apply ZetaLowerBound3_aux4 C hC c_near hc_near t ht σ_gt
-
   have pos_right : 0 < ‖ζ σ‖ ^ ((3 : ℝ) / 4) * ‖ζ (σ + 2 * t * I)‖ ^ ((1 : ℝ) / 4) := by
     -- This follows from ZetaLowerBound1 - if either factor were zero, we'd get 0 ≥ 1
     apply ZetaLowerBound3_aux5 _ <| ZetaLowerBound1 (t := t) σ_gt
-
   use (div_le_div_of_nonneg_left zero_le_one pos_right denom_bound).trans' ?_
   simp_rw [abs_mul, abs_two, neg_div, Real.rpow_neg (sub_pos.2 σ_gt).le] at *
   have hlog : 0 < Real.log |t| := Real.log_pos <| ht.trans' <| by norm_num
@@ -278,7 +279,8 @@ lemma ZetaInvBound1 {σ t : ℝ} (σ_gt : 1 < σ) :
         conv => rw [mul_assoc]; rhs; rhs; rw [mul_comm]
         rw [← mul_assoc]
         have := norm_zeta_product_ge_one (x := σ - 1) (by linarith) t
-        simp_rw [ge_iff_le, norm_mul, norm_pow, ofReal_sub, ofReal_one, add_sub_cancel, ← Real.rpow_natCast] at this
+        simp_rw [ge_iff_le, norm_mul, norm_pow, ofReal_sub, ofReal_one, add_sub_cancel,
+          ← Real.rpow_natCast] at this
         convert this using 3 <;> ring_nf
       any_goals ring_nf
       any_goals apply norm_nonneg
@@ -289,7 +291,8 @@ lemma ZetaInvBound1 {σ t : ℝ} (σ_gt : 1 < σ) :
       contrapose! σ_gt; apply le_of_eq; apply And.left; simpa [Complex.ext_iff] using σ_gt
     simpa using riemannZeta_ne_zero_of_one_le_re (by simp [σ_gt.le])
 
-lemma Ioi_union_Iio_mem_cocompact {a : ℝ} (ha : 0 ≤ a) : Ioi (a : ℝ) ∪ Iio (-a : ℝ) ∈ cocompact ℝ := by
+lemma Ioi_union_Iio_mem_cocompact {a : ℝ} (ha : 0 ≤ a) :
+    Ioi (a : ℝ) ∪ Iio (-a : ℝ) ∈ cocompact ℝ := by
   simp only [Filter.mem_cocompact]
   use Icc (-a) a
   constructor
@@ -299,7 +302,7 @@ lemma Ioi_union_Iio_mem_cocompact {a : ℝ} (ha : 0 ≤ a) : Ioi (a : ℝ) ∪ I
 
 lemma lt_abs_mem_cocompact {a : ℝ} (ha : 0 ≤ a) : {t | a < |t|} ∈ cocompact ℝ := by
   convert Ioi_union_Iio_mem_cocompact ha using 1; ext t
-  simp only [mem_setOf_eq, mem_union, mem_Ioi, mem_Iio, lt_abs, lt_neg]
+  simp only [mem_ofPred_eq, mem_union, mem_Ioi, mem_Iio, lt_abs, lt_neg]
 
 lemma ZetaInvBound2 :
     ∃ C > 0, ∀ {σ : ℝ} (_ : σ ∈ Ioc 1 2) (t : ℝ) (_ : 3 < |t|),
@@ -319,8 +322,10 @@ lemma ZetaInvBound2 :
     _ ≤ ‖((σ - 1) / c) ^ (-3 / 4 : ℝ) * ‖ζ (↑σ + 2 * ↑t * I)‖ ^ (1 / 4 : ℝ)‖ := ?_
     _ ≤ ‖((σ - 1) / c) ^ (-3 / 4 : ℝ) * C ^ (1 / 4 : ℝ) * (Real.log |2 * t|) ^ (1 / 4 : ℝ)‖ := ?_
     _ ≤ ‖((σ - 1) / c) ^ (-3 / 4 : ℝ) * C ^ (1 / 4 : ℝ) * (Real.log (|t| ^ 2)) ^ (1 / 4 : ℝ)‖ := ?_
-    _ = ‖((σ - 1)) ^ (-3 / 4 : ℝ) * c ^ (3 / 4 : ℝ) * (C ^ (1 / 4 : ℝ) * (Real.log (|t| ^ 2)) ^ (1 / 4 : ℝ))‖ := ?_
-    _ = ‖((σ - 1)) ^ (-3 / 4 : ℝ) * c ^ (3 / 4 : ℝ) * ((2 * C) ^ (1 / 4 : ℝ) * Real.log |t| ^ (1 / 4 : ℝ))‖ := ?_
+    _ = ‖((σ - 1)) ^ (-3 / 4 : ℝ) * c ^ (3 / 4 : ℝ) *
+        (C ^ (1 / 4 : ℝ) * (Real.log (|t| ^ 2)) ^ (1 / 4 : ℝ))‖ := ?_
+    _ = ‖((σ - 1)) ^ (-3 / 4 : ℝ) * c ^ (3 / 4 : ℝ) *
+        ((2 * C) ^ (1 / 4 : ℝ) * Real.log |t| ^ (1 / 4 : ℝ))‖ := ?_
     _ = _ := ?_
   · simp only [norm_mul]
     convert ZetaInvBound1 σ_gt using 2
@@ -371,7 +376,8 @@ lemma ZetaInvBound2 :
       contrapose! this; rwa [Real.rpow_eq_zero (by linarith) (by norm_num)] at this
   · have : (-3 : ℝ) / 4 = -((3 : ℝ)/ 4) := by norm_num
     simp only [norm_mul, mul_eq_mul_right_iff, this, ← mul_assoc]; left; left
-    conv => lhs; rw [Real.div_rpow (by linarith) hc.le, Real.rpow_neg hc.le, div_inv_eq_mul, norm_mul]
+    conv_lhs =>
+      rw [Real.div_rpow (by linarith) hc.le, Real.rpow_neg hc.le, div_inv_eq_mul, norm_mul]
   · simp only [Real.log_pow, Nat.cast_ofNat, norm_mul, Real.norm_eq_abs]
     congr! 1
     rw [Real.mul_rpow (by norm_num) hC.le, Real.mul_rpow (by norm_num) <|
@@ -380,8 +386,9 @@ lemma ZetaInvBound2 :
     have : (2 * C) ^ ((1 : ℝ)/ 4) * c ^ ((3 : ℝ)/ 4) =
       |(2 * C) ^ ((1 : ℝ)/ 4) * c ^ ((3 : ℝ)/ 4)| := by
       rw [abs_eq_self.mpr (by apply mul_nonneg <;> (apply Real.rpow_nonneg; linarith))]
-    rw [this, abs_mul, abs_eq_self.mpr (by apply Real.rpow_nonneg; linarith), abs_eq_self.mpr (by positivity),
-      abs_eq_self.mpr (by positivity), abs_eq_self.mpr (by apply Real.rpow_nonneg (Real.log_nonneg (by linarith)))]
+    rw [this, abs_mul, abs_eq_self.mpr (by apply Real.rpow_nonneg; linarith),
+      abs_eq_self.mpr (by positivity), abs_eq_self.mpr (by positivity),
+      abs_eq_self.mpr (by apply Real.rpow_nonneg (Real.log_nonneg (by linarith)))]
     ring_nf
 
 set_option backward.isDefEq.respectTransparency false in
@@ -412,9 +419,9 @@ lemma Zeta_eq_int_derivZeta {σ₁ σ₂ t : ℝ} (t_ne_zero : t ≠ 0) :
       apply hasDerivAt_deriv_iff.mpr
       replace hx : x ≠ 1 := by
         contrapose! hx
-        simp only [hx, mem_image, Complex.ext_iff, add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im,
-          I_im, mul_one, sub_self, add_zero, one_re, add_im, mul_im, zero_add, one_im, not_exists,
-          not_and]
+        simp only [hx, mem_image, Complex.ext_iff, add_re, ofReal_re, mul_re, I_re, mul_zero,
+          ofReal_im, I_im, mul_one, sub_self, add_zero, one_re, add_im, mul_im, zero_add, one_im,
+          not_exists, not_and]
         exact fun _ _ _ ↦ t_ne_zero
       exact differentiableAt_deriv_riemannZeta hx
     · exact continuous_ofReal.continuousOn.add continuousOn_const
@@ -433,7 +440,8 @@ lemma Zeta_diff_Bnd :
   · intro σ hσ; rw [uIoc_of_le σ₁_lt_σ₂.le, mem_Ioc] at hσ
     exact hC σ t t_gt ⟨le_trans σ₁_ge hσ.1.le, le_trans hσ.2 σ₂_le⟩
 
-lemma ZetaInvBnd_aux' {t : ℝ} (logt_gt_one : 1 < Real.log |t|) : Real.log |t| < Real.log |t| ^ 9 := by
+lemma ZetaInvBnd_aux' {t : ℝ} (logt_gt_one : 1 < Real.log |t|) :
+    Real.log |t| < Real.log |t| ^ 9 := by
   nth_rewrite 1 [← Real.rpow_one <| Real.log |t|]
   exact mod_cast Real.rpow_lt_rpow_left_iff (y := 1) (z := 9) logt_gt_one |>.mpr (by norm_num)
 
@@ -496,8 +504,10 @@ lemma ZetaInvBnd :
   have pos_aux : 0 < (σ' - 1) := by linarith
   calc
     _ ≥ ‖ζ s'‖ - ‖ζ s - ζ s'‖ := ?_
-    _ ≥ C₁ * (σ' - 1) ^ ((3 : ℝ)/ 4) * Real.log |t|  ^ ((-1 : ℝ)/ 4) - C₂ * Real.log |t| ^ 2 * (σ' - σ) := ?_
-    _ ≥ C₁ * (A / Real.log |t| ^ (9 : ℝ)) ^ ((3 : ℝ)/ 4) * Real.log |t| ^ ((-1 : ℝ)/ 4) - C₂ * Real.log |t| ^ (2 : ℝ) * 2 * A / Real.log |t| ^ (9 : ℝ) := ?_
+    _ ≥ C₁ * (σ' - 1) ^ ((3 : ℝ)/ 4) * Real.log |t|  ^ ((-1 : ℝ)/ 4) -
+        C₂ * Real.log |t| ^ 2 * (σ' - σ) := ?_
+    _ ≥ C₁ * (A / Real.log |t| ^ (9 : ℝ)) ^ ((3 : ℝ)/ 4) * Real.log |t| ^ ((-1 : ℝ)/ 4) -
+        C₂ * Real.log |t| ^ (2 : ℝ) * 2 * A / Real.log |t| ^ (9 : ℝ) := ?_
     _ ≥ C₁ * A ^ ((3 : ℝ)/ 4) * Real.log |t| ^ (-7 : ℝ) - C₂ * 2 * A * Real.log |t| ^ (-7 : ℝ) := ?_
     _ = (C₁ * A ^ ((3 : ℝ)/ 4) - C₂ * 2 * A) * Real.log |t| ^ (-7 : ℝ) := by ring
     _ ≥ _ := ?_
@@ -529,7 +539,8 @@ lemma ZetaInvBnd :
     rw [← Real.rpow_mul (by positivity)]
     ring_nf
     conv => rhs; lhs; rw [mul_assoc, ← Real.rpow_add (by positivity)]
-    rw [(by ring : C₂ * Real.log |t| ^ (2 : ℝ) * A * Real.log |t| ^ (-9 : ℝ) * 2 = C₂ * (Real.log |t| ^ (2 : ℝ) * Real.log |t| ^ (-9 : ℝ) ) * A * 2)]
+    rw [(by ring : C₂ * Real.log |t| ^ (2 : ℝ) * A * Real.log |t| ^ (-9 : ℝ) * 2 =
+        C₂ * (Real.log |t| ^ (2 : ℝ) * Real.log |t| ^ (-9 : ℝ) ) * A * 2)]
     rw [← Real.rpow_add (by positivity)]; norm_num; group; exact le_rfl
   · apply div_le_iff₀ (by positivity) |>.mpr
     conv => rw [mul_assoc]; rhs; rhs; rw [mul_comm C, ← mul_assoc, ← Real.rpow_add (by positivity)]
@@ -546,14 +557,10 @@ lemma ZetaLowerBnd :
     c / (Real.log |t|) ^ (7 : ℝ) ≤ ‖ζ (σ + t * I)‖ := by
   obtain ⟨C₁, C₁pos, hC₁⟩ := ZetaLowerBound3
   obtain ⟨A', hA', C₂, C₂pos, hC₂⟩ := Zeta_diff_Bnd
-
-  -- Pick the right constants.
-  -- Don't really like this because I can only do that after first finishing the proof.
-  -- Is there a way to delay picking those
+  -- Choose the strip width so that the lower bound dominates the derivative error.
   let A := min A' ((C₁ / (4 * C₂)) ^ 4)
   have hA : A ∈ Ioc 0 (1 / 2) :=
     ⟨lt_min hA'.1 (by positivity), (min_le_left A' _).trans hA'.2⟩
-
   let C := C₁ * A ^ ((3:ℝ) /4) - 2 * C₂ * A
   have hc_pos : 0 < C := by
     have:= A.rpow_le_rpow hA.1.le (min_le_right _ _) (inv_pos.mpr four_pos).le
@@ -561,20 +568,14 @@ lemma ZetaLowerBnd :
       le_div_iff₀ (mul_pos four_pos C₂pos)] at this
     norm_num [mul_assoc, C, mul_left_comm, C₂pos, hA.1,
       (mul_le_mul_of_nonneg_right this (A.rpow_nonneg hA.1.le _)).trans_lt', ←A.rpow_add]
-
   refine ⟨A, hA, C, hc_pos, fun σ t L ⟨σ_low_bound, σ_le_one⟩=>?_⟩
-
-  -- From here I followed the proof found in the blueprint
   let σ' := 1 + A / Real.log |t| ^  (9 : ℝ)
-
   have triangular :  ‖ζ (σ + t * I)‖ ≥  ‖ζ (σ' + t * I)‖ -  ‖ζ (σ + t * I) - ζ (σ' + t * I)‖ := by
     apply sub_le_iff_le_add.mpr.comp (sub_sub_self @_ (@_ : ℂ)▸norm_sub_le _ _).trans
       (by rw [add_comm])
-
   have one_leLogT : 1 ≤ Real.log |t| := (logt_gt_one L.le).le
   have one_half_le_log_pow : 1 / 2 ≤ Real.log |t| ^ 9 :=
     one_half_lt_one.le.trans <| one_le_pow₀ one_leLogT
-
   have σ'_ge : 1 ≤ σ' := by
     simp_all only [gt_iff_lt, mem_Ioc, Real.log_abs, one_div, and_imp, tsub_le_iff_right,
       lt_inf_iff, div_pos_iff_of_pos_left, Nat.ofNat_pos, mul_pos_iff_of_pos_left, pow_pos,
@@ -587,7 +588,6 @@ lemma ZetaLowerBnd :
         rw [this]
         apply sq_nonneg
     · positivity
-
   have right_sub :  -‖ζ (σ + t * I) -  ζ (σ' + t * I)‖ ≥ - C₂ * Real.log |t| ^ 2 * (σ' - σ) := by
     change - C₂ * Real.log |t| ^ 2 * (σ' - σ) ≤ -‖ζ (σ + t * I) -  ζ (σ' + t * I)‖
     have := hC₂ σ σ' t L ?_ ?_ ?_
@@ -626,14 +626,12 @@ lemma ZetaLowerBnd :
           · exact le_trans (zero_le_one) this
       · bound [hA.2]
     · linarith
-
   have right' : -‖ζ (σ + t * I) -  ζ (σ' + t * I)‖   ≥ - C₂ * 2 * A / Real.log |t| ^ 7 := by
     have := (abs t).log_pos (by bound)
     refine right_sub.trans' ((div_le_iff₀ (pow_pos this 7)).2 @?_|>.trans
       (mul_le_mul_of_nonpos_left (sub_le_sub_left σ_low_bound (1+_) )
         (by ·linear_combination C₂*this*(.log |t|))))
     exact (mod_cast (by linear_combination (2 *_* A) *div_self ↑(pow_pos this 09).ne'))
-
   have left_sub : ‖ζ (σ' + t * I)‖ ≥ C₁ * (σ' - 1) ^ ((3:ℝ) /4) / Real.log |t| ^ 4 := by
     use (hC₁ ⟨lt_add_of_pos_right (1) (by bound[hA.1]),
       add_le_of_le_sub_left ((div_le_iff₀ (by bound)).2 (hA.2.trans (?_)))⟩ t L).trans' ?_
@@ -646,7 +644,6 @@ lemma ZetaLowerBnd :
       have :  Real.log |t| ^ ((1 : ℝ) / 4) ≤ Real.log |t| ^ (4 : ℝ) :=
         Real.rpow_le_rpow_of_exponent_le one_leLogT (by norm_num)
       exact_mod_cast this
-
   have left' : ‖ζ (σ' + t * I)‖ ≥ C₁ * A ^ ((3:ℝ) /4) / Real.log |t| ^ 7 := by
     contrapose! hC₁
     use σ', ⟨lt_add_of_pos_right 1<|by bound[hA'.1],
@@ -654,12 +651,12 @@ lemma ZetaLowerBnd :
     · norm_num only [one_mul, Real.rpow_ofNat, one_half_le_log_pow]
     · norm_num only [σ', add_sub_cancel_left, A.div_rpow hA.1.le, mul_div, pow_pos, L.trans',
         ←Real.rpow_natCast, ←Real.rpow_mul, le_of_lt, Real.log_pos, refl, div_div, ←Real.rpow_sub]
-      rw [Real.div_rpow hA.1.le, ← Real.rpow_mul (by linarith), ← mul_div_assoc, div_div, ← Real.rpow_add (by linarith)]
+      rw [Real.div_rpow hA.1.le, ← Real.rpow_mul (by linarith), ← mul_div_assoc, div_div,
+        ← Real.rpow_add (by linarith)]
       · norm_num
       · apply Real.rpow_nonneg (by linarith)
   have ineq : ‖ζ (σ + t * I)‖ ≥ (C₁ * A ^ ((3:ℝ) /4) - C₂ * 2 * A) / Real.log |t| ^ 7 := by
     linear_combination left'+triangular+right'
-
   rw [mul_comm C₂] at ineq
   exact_mod_cast ineq
 
