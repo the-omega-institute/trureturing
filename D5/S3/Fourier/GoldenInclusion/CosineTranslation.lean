@@ -1,6 +1,7 @@
 /- GID: D5/S3/Fourier/GoldenInclusion/CosineTranslation
    generality: I
    mirror-B: D5/B/S3/Fourier/GoldenInclusion/CosineTranslation
+   mirror-E: none(waiver:symbolic-proof)
    anchors: []
    utility: none
    digest: The real translation error equals a torus supremum with a unique zero. -/
