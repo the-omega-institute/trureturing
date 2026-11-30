@@ -11,6 +11,11 @@ import D5.S3.Analytic.CompletedZetaMellinReconstruction
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
+/-! # Fourier representation of the xi function
+
+The theta kernel has an absolutely convergent Fourier integral representing xi.
+-/
+
 noncomputable section
 namespace D5.S3.Analytic.Fourier.XiThetaTransform
 open MeasureTheory Set Filter Topology
@@ -52,7 +57,8 @@ private theorem weighted_bound {f : ℝ → ℝ} {x : ℝ}
 theorem ray_integrable {f : ℝ → ℝ} (hc : Continuous f)
     (hf : ∀ x : ℝ, 0 ≤ x → |f x| ≤ sourceThetaKernel x) (w : ℂ) :
     IntegrableOn (fun x : ℝ => (f x : ℂ) * Complex.exp (w * (x : ℂ))) (Ioi 0) := by
-  have hm := ((integrable_tilted_gaussian w.re).const_mul (∑' n, thetaMajorant n)).integrableOn (s := Ioi 0)
+  have hm := ((integrable_tilted_gaussian w.re).const_mul
+    (∑' n, thetaMajorant n)).integrableOn (s := Ioi 0)
   apply hm.mono' ((Complex.continuous_ofReal.comp hc).mul (by fun_prop)).aestronglyMeasurable
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
   exact weighted_bound (hf x (le_of_lt hx)) w
@@ -106,7 +112,9 @@ private theorem psiSecond_integrable (w : ℂ) :
 private theorem cexp_deriv (w : ℂ) (x : ℝ) :
     HasDerivAt (fun x : ℝ => Complex.exp (w * (x : ℂ)))
       (w * Complex.exp (w * (x : ℂ))) x := by
-  convert! (((hasDerivAt_id (x : ℂ)).const_mul w).cexp).comp_ofReal using 1 <;> simp <;> ring
+  convert! (((hasDerivAt_id (x : ℂ)).const_mul w).cexp).comp_ofReal using 1
+  simp
+  ring
 
 private theorem ray_ibp {f f' : ℝ → ℝ}
     (hd : ∀ x, HasDerivAt f (f' x) x)
@@ -174,14 +182,16 @@ def thetaMellin (s : ℂ) : ℂ := ∫ t in Ioi (1 : ℝ),
 
 /-- Cancel the explicit pole terms additively, including at zero and one. -/
 theorem thetaMellin_eq_completed (s : ℂ) : thetaMellin s = completedRiemannZeta₀ s := by
-  have h := D5.S3.Analytic.CompletedZetaMellinReconstruction.completed_zeta_mellin_reconstruction.2.1 s
+  have h :=
+    D5.S3.Analytic.CompletedZetaMellinReconstruction.completed_zeta_mellin_reconstruction.2.1 s
   change completedRiemannZeta s = thetaMellin s - 1 / s - 1 / (1 - s) at h
   rw [completedRiemannZeta_eq] at h
   exact (sub_left_inj.mp (sub_left_inj.mp h)).symm
 
 /-- The fixed theta kernel has an absolutely convergent Fourier integral at every complex point. -/
 theorem source_theta_fourier_integrable (z : ℂ) :
-    Integrable (fun x : ℝ => (sourceThetaKernel x : ℂ) * Complex.exp (Complex.I * z * (x : ℂ))) := by
+    Integrable (fun x : ℝ =>
+      (sourceThetaKernel x : ℂ) * Complex.exp (Complex.I * z * (x : ℂ))) := by
   have hm := (integrable_tilted_gaussian (-z.im)).const_mul (∑' n, thetaMajorant n)
   apply hm.mono' ((Complex.continuous_ofReal.comp source_theta_continuous).mul
     (by fun_prop)).aestronglyMeasurable
@@ -259,7 +269,8 @@ theorem source_theta_fourier_eq_xi (z : ℂ) :
       xiReading ((1 / 2 : ℂ) + Complex.I * z) := by
   let f : ℝ → ℂ := fun x => (sourceThetaKernel x : ℂ) * Complex.exp (Complex.I * z * (x : ℂ))
   have hi : Integrable f := source_theta_fourier_integrable z
-  have hs := intervalIntegral.integral_Iic_add_Ioi (hi.integrableOn (s := Iic 0)) (hi.integrableOn (s := Ioi 0))
+  have hs := intervalIntegral.integral_Iic_add_Ioi
+    (hi.integrableOn (s := Iic 0)) (hi.integrableOn (s := Ioi 0))
   have hn := integral_comp_neg_Ioi 0 f
   simp only [neg_zero] at hn
   rw [← hn] at hs

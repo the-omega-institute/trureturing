@@ -10,6 +10,11 @@ import D5.S3.Zeros.Jensen.SourceThetaMomentBounds
 import Mathlib.NumberTheory.LSeries.HurwitzZetaEven
 import Mathlib.Analysis.Calculus.SmoothSeries
 
+/-! # The differential theta kernel
+
+Locally summable majorants justify differentiating the weighted theta series termwise.
+-/
+
 noncomputable section
 namespace D5.S3.Analytic.Fourier.ThetaDifferentialKernel
 open Real Set Filter Topology
@@ -65,7 +70,9 @@ private theorem term_hasDerivAt (k n : ℕ) (t : ℝ) :
       (-Real.pi * (((n : ℝ) + 1) ^ (k + 2) *
         exp (-Real.pi * ((n : ℝ) + 1) ^ 2 * t))) t := by
   convert! ((hasDerivAt_id t).const_mul (-Real.pi * ((n : ℝ) + 1) ^ 2)).exp.const_mul
-    (((n : ℝ) + 1) ^ k) using 1 <;> simp only [pow_add, id_eq, mul_one] <;> ring
+    (((n : ℝ) + 1) ^ k) using 1
+  simp only [pow_add, id_eq, mul_one]
+  ring
 
 /-- Termwise differentiation is justified by the explicit local majorant. -/
 theorem hasDerivAt_thetaSeries (k : ℕ) {t : ℝ} (ht : 0 < t) :
@@ -87,8 +94,8 @@ theorem thetaSeries_zero {t : ℝ} (ht : 0 < t) :
   have h' : HasSum (fun n : ℕ => exp (-Real.pi * ((n : ℝ) + 1) ^ 2 * t))
       ((theta t - 1) / 2) := by
     simpa only [theta, HurwitzZeta.evenKernel_eq_cosKernel_of_zero, ← mul_assoc,
-      one_div, inv_mul_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_mul, div_eq_mul_inv, AddCircle.coe_zero,
-      mul_comm] using! h
+      one_div, inv_mul_cancel₀ (by norm_num : (2 : ℝ) ≠ 0), one_mul, div_eq_mul_inv,
+      AddCircle.coe_zero, mul_comm] using! h
   simpa only [thetaSeries, pow_zero, one_mul] using h'.tsum_eq
 
 /-- The rescaled theta tail has its literal positive-index series representation. -/
@@ -119,16 +126,21 @@ def psiSecond (x : ℝ) : ℝ := exp (x / 2) *
 
 private theorem exp_half_deriv (x : ℝ) :
     HasDerivAt (fun x : ℝ => exp (x / 2)) (exp (x / 2) / 2) x := by
-  convert! ((hasDerivAt_id x).div_const 2).exp using 1 <;> simp <;> ring
+  convert! ((hasDerivAt_id x).div_const 2).exp using 1
+  simp
+  ring
 
 private theorem exp_twice_deriv (x : ℝ) :
     HasDerivAt (fun x : ℝ => exp (2 * x)) (2 * exp (2 * x)) x := by
-  convert! ((hasDerivAt_id x).const_mul 2).exp using 1 <;> simp <;> ring
+  convert! ((hasDerivAt_id x).const_mul 2).exp using 1
+  simp
+  ring
 
 private theorem composed_series_deriv (k : ℕ) (x : ℝ) :
     HasDerivAt (fun x : ℝ => thetaSeries k (exp (2 * x)))
       (-2 * Real.pi * exp (2 * x) * thetaSeries (k + 2) (exp (2 * x))) x := by
-  convert! (hasDerivAt_thetaSeries k (exp_pos (2 * x))).comp x (exp_twice_deriv x) using 1 <;> ring
+  convert! (hasDerivAt_thetaSeries k (exp_pos (2 * x))).comp x (exp_twice_deriv x) using 1
+  ring
 
 /-- The first derivative of the original rescaled theta tail. -/
 theorem hasDerivAt_psi (x : ℝ) : HasDerivAt psi (psiFirst x) x := by
@@ -251,7 +263,10 @@ private theorem thetaSeries_le_next (k : ℕ) {t : ℝ} (ht : 0 < t) :
   apply Summable.tsum_le_tsum _ (thetaSeries_summable k ht) (thetaSeries_summable (k + 2) ht)
   intro n
   apply mul_le_mul_of_nonneg_right _ (exp_pos _).le
-  exact pow_le_pow_right₀ (by have := Nat.cast_nonneg (α := ℝ) n; linarith : (1 : ℝ) ≤ (n : ℝ) + 1) (by omega)
+  have hbase : (1 : ℝ) ≤ (n : ℝ) + 1 := by
+    have := Nat.cast_nonneg (α := ℝ) n
+    linarith
+  exact pow_le_pow_right₀ hbase (by omega)
 
 /-- The theta tail and its first derivative are dominated by the positive kernel on the ray. -/
 theorem psi_bounds {x : ℝ} (hx : 0 ≤ x) :
