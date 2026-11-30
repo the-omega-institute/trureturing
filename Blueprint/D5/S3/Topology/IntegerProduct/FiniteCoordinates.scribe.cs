@@ -2,7 +2,7 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Algebra.IntegerProduct;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.IntegerProduct;
 
 internal sealed class FiniteCoordinatesDocument : IScribeDocumentDefinition
 {
@@ -13,7 +13,7 @@ internal sealed class FiniteCoordinatesDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("countable-integer-product-finite-coordinates"),
                 DeclarationHandle.Create(
-                    "D5/S3/Algebra/IntegerProduct/FiniteCoordinates.finite_coordinates"),
+                    "D5/S3/Topology/IntegerProduct/FiniteCoordinates.finite_coordinates"),
                 H("Finite-coordinate dependence from length growth"),
                 StatementSource.FromAuthor(Statement()),
                 AssessedProvenance.FromRepo(),
@@ -32,6 +32,20 @@ internal sealed class FiniteCoordinatesDocument : IScribeDocumentDefinition
                         + "assumed. Neither L(0) = 0, a nonempty index type, nor a nontrivial target "
                         + "is required. Empty and finite index types and trivial groups remain in "
                         + "the statement. The controlling set can depend on h and L.")),
+                    Paragraph(Text(
+                        "Give every integer factor and B their discrete topologies and uniformities, "
+                        + "and give I -> Z the product structure. For countable I the source is a "
+                        + "complete metrizable uniform group, including finite and empty products. "
+                        + "Finite-coordinate dependence of h is equivalent to continuity into discrete B. "
+                        + "Indeed, if S controls h, the open cylinder U_S of functions vanishing on S "
+                        + "lies in the kernel. Each fiber of h is a union of translates of U_S and "
+                        + "is therefore open, which proves continuity. Conversely, continuity makes "
+                        + "the kernel an open neighborhood of zero, so it contains some such U_S. "
+                        + "If x and y agree on S, then x-y lies in U_S, and additivity gives "
+                        + "h(x)-h(y) = h(x-y) = 0. This equivalence itself needs neither countability "
+                        + "nor commutativity of B. Thus finite_coordinates proves automatic "
+                        + "continuity under its stated length hypotheses; the discrete structures "
+                        + "add no regularity premise to the theorem.")),
                     Paragraph(Text(
                         "For I = N, suppose that every tail contains a sequence g_n outside the "
                         + "kernel of h, with g_n(j) = 0 for j < n. Put a_n = h(g_n), "

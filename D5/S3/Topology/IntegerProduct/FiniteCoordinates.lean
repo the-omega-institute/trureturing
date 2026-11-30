@@ -1,6 +1,6 @@
-/- GID: D5/S3/Algebra/IntegerProduct/FiniteCoordinates
+/- GID: D5/S3/Topology/IntegerProduct/FiniteCoordinates
    generality: G
-   mirror-B: D5/B/S3/Algebra/IntegerProduct/FiniteCoordinates
+   mirror-B: D5/B/S3/Topology/IntegerProduct/FiniteCoordinates
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none

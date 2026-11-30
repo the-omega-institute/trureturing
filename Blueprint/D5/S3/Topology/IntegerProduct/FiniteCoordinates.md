@@ -8,7 +8,7 @@ Integer length growth forces every homomorphism from a countable full integer pr
 
 $$\forall I:\operatorname{Type}_{u}, B:\operatorname{Type}_{v}, [\operatorname{Countable}(I)], [\operatorname{AddGroup}(B)], L:B\to\mathbb{N}, h:\operatorname{AddHom}((I\to\mathbb{Z}),B), ((\forall b:B, L(-b)=L(b))\land(\forall b,c:B, L(b+c)\leq L(b)+L(c))\land(\forall b:B, b\neq 0\Rightarrow \forall n:\mathbb{N}, 1\leq n\Rightarrow \max(n,L(b))\leq L(n\cdot b)))\Rightarrow \exists S:\operatorname{Finset}(I), \forall x,y:(I\to\mathbb{Z}), (\forall j\in S, x(j)=y(j))\Rightarrow h(x)=h(y)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Algebra/IntegerProduct/FiniteCoordinates.finite_coordinates` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/IntegerProduct/FiniteCoordinates.finite_coordinates` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -17,6 +17,8 @@ $$\forall I:\operatorname{Type}_{u}, B:\operatorname{Type}_{v}, [\operatorname{C
 Let I be any countable type in universe u and B any additive group in an independent universe v. Commutativity of B is not assumed. Let L map B to the natural numbers, with L(-b) = L(b), L(b+c) <= L(b)+L(c), and max(n,L(b)) <= L(n times b) whenever b is nonzero and n >= 1. Here n times b denotes the natural repeated group sum. For every additive homomorphism h from the full function group I -> Z to B, there is a finite subset S of I such that h(x) = h(y) whenever x(i) = y(i) for all i in S. The sequences x and y have no support restriction.
 
 No continuity, measurability, boundedness, or other regularity of h is assumed. Neither L(0) = 0, a nonempty index type, nor a nontrivial target is required. Empty and finite index types and trivial groups remain in the statement. The controlling set can depend on h and L.
+
+Give every integer factor and B their discrete topologies and uniformities, and give I -> Z the product structure. For countable I the source is a complete metrizable uniform group, including finite and empty products. Finite-coordinate dependence of h is equivalent to continuity into discrete B. Indeed, if S controls h, the open cylinder U_S of functions vanishing on S lies in the kernel. Each fiber of h is a union of translates of U_S and is therefore open, which proves continuity. Conversely, continuity makes the kernel an open neighborhood of zero, so it contains some such U_S. If x and y agree on S, then x-y lies in U_S, and additivity gives h(x)-h(y) = h(x-y) = 0. This equivalence itself needs neither countability nor commutativity of B. Thus finite_coordinates proves automatic continuity under its stated length hypotheses; the discrete structures add no regularity premise to the theorem.
 
 For I = N, suppose that every tail contains a sequence g_n outside the kernel of h, with g_n(j) = 0 for j < n. Put a_n = h(g_n), A_n = sum of L(a_k) for k < n, and r_n = A_(n+1)+n+2. Define X_n(j) as the sum, over n <= i < j+1, of g_i(j) multiplied by the product of r_k for n <= k < i. All sums and products in this definition are finite; empty sums are zero and empty products are one. Splitting off the i = n term gives X_n = g_n + r_n times X_(n+1) when j >= n. For j < n both sides vanish. Thus one simultaneously defined family satisfies the recursion at every index.
 
@@ -32,4 +34,4 @@ The conclusion concerns countable products and finite-coordinate dependence. It 
 
 ## References
 
-- Truth anchor: `D5/S3/Algebra/IntegerProduct/FiniteCoordinates.finite_coordinates`
+- Truth anchor: `D5/S3/Topology/IntegerProduct/FiniteCoordinates.finite_coordinates`
