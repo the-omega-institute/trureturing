@@ -10,10 +10,14 @@ repository="$cache/$revision.git"
 mkdir -p "$cache"
 stage=$(mktemp -d "$cache/run.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
-if [[ ! -d "$repository" ]]; then
+archive_source() {
+    git --no-replace-objects --git-dir="$1" archive "$revision" >"$stage/source.tar"
+}
+if [[ ! -d "$repository" ]] || ! archive_source "$repository"; then
     git init --quiet --bare "$stage/repository"
     git --git-dir="$stage/repository" fetch --quiet --depth=1 \
         https://github.com/the-omega-institute/trureturing-harness-lean.git "$revision:refs/heads/source"
+    archive_source "$stage/repository"
     # Concurrent first installs publish the same object database.
     python3 -I -c 'import errno, os, sys
 try:
@@ -24,7 +28,7 @@ except OSError as error:
 fi
 
 mkdir "$stage/source"
-git --git-dir="$repository" archive "$revision" | tar -xf - -C "$stage/source"
+tar -xf "$stage/source.tar" -C "$stage/source"
 (
     cd "$stage/source"
     cargo build --locked --release --manifest-path scoped-report/Cargo.toml --target-dir "$stage/target"
