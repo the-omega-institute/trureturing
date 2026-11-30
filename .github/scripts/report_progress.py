@@ -31,7 +31,7 @@ import lean_cache_release as host
 from lean_compile_layers import checkout
 from lean_generation_checkpoints import publisher
 from lean_generation_index import read
-from lean_generation_plan import digest, write
+from lean_generation_plan import digest, file_digest, write
 from lean_module_cache import (
     REPORT_READ_ERRORS, SCHEMA, assembly_plan, expanded, matching, restore_artifacts, shard_fingerprint,
     checkout_targets, shard_row, validate_report_pair, work as publication_work,
@@ -44,6 +44,7 @@ from lean_release_index import valid_digest
 
 
 LAYOUT = "report-progress-v1.json"
+REUSE_CHECKPOINT = "local-report-reuse.json"
 OWNER_LAYOUT = "report-compiler-owners-v1.json"
 SCHEMA_PROGRESS = "report-progress-v1"
 PARENT = ".github/workflows/cache-release-publish.yml"
@@ -1299,6 +1300,32 @@ def cache_ready_modules(root, modules, targets, compiler_remote, plan, available
     return len(ready) > len(batch) or len(pending) > len(retry)
 
 
+def local_report_hashes(root, name):
+    from restore_report_progress import local_report_present
+    build = root / PROJECT_BUILD
+    if not local_report_present(build, name):
+        return None
+    return [file_digest(build / path) for path in report_paths(name)]
+
+
+def resume_local_reports(root, version, targets, owned):
+    # The protected reuse step writes this outside the downloaded assignment in this runner's temp directory.
+    temporary = os.environ.get("RUNNER_TEMP")
+    path = Path(temporary) / REUSE_CHECKPOINT if temporary else None
+    if path is None or not path.is_file():
+        return set(), set()
+    state = read(path)
+    seeded, confirmed = set(), set()
+    if state.get("version") == version:
+        for name in owned & state["modules"].keys():
+            row = state["modules"][name]
+            if row["key"] == targets[name]["key"] and row["files"] and row["files"] == local_report_hashes(root, name):
+                seeded.add(name)
+                if row["confirmed"]:
+                    confirmed.add(name)
+    return seeded, confirmed
+
+
 def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler_remote, progress, modules, targets):
     from restore_report_progress import matching_groups, restore_actions, verified_reports
 
@@ -1323,11 +1350,16 @@ def run_owner_lane(root, layout, compiler_plan, groups, parent, remote, compiler
     plan = dict(kind="report", version=version, mathlib=layout["mathlib"], source_only=True, shards=rows)
     legacy_names = owned.intersection(groups.get("legacy", owned)) if explicit else owned
     previous_names = owned.intersection(groups.get("previous", owned)) if explicit else owned
-    seeded, confirmed = set(), set()
-    if bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE"):
+    seeded, confirmed = resume_local_reports(root, version, targets, owned) if explicit else (set(), set())
+    if seeded:
+        progress.observe("restored", confirmed)
+        print(f"Retained {len(seeded)}/{len(owned)} exact local reports after setup, "
+              f"including {len(confirmed)} confirmed Actions Cache modules.", flush=True)
+    missing = owned - seeded
+    if missing and (bridge := os.environ.get("LEAN_REPORT_CACHE_BRIDGE")):
         try:
-            progress.activity("restore module cache", f"checking {len(owned)} exact report keys")
-            confirmed.update(restore_actions(root, layout["mathlib"], modules, targets, owned, bridge,
+            progress.activity("restore module cache", f"checking {len(missing)} exact report keys")
+            confirmed.update(restore_actions(root, layout["mathlib"], modules, targets, missing, bridge,
                                              on_verified=lambda names: progress.observe("restored", names)))
             seeded.update(confirmed)
         except REPORT_READ_ERRORS as error:
