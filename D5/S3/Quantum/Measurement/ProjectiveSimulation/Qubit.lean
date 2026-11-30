@@ -11,6 +11,8 @@ import D5.S3.Quantum.Foundation.FiniteStateChannel
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 
+/-! Sharp qubit branches, local classical readout and the joint Born probability. -/
+
 set_option autoImplicit false
 
 noncomputable section
@@ -40,7 +42,7 @@ private theorem bloch_neg (m : Bloch) : B (-m) = -B m := by
 private theorem bloch_hermitian (m : Bloch) : (B m).IsHermitian := by
   apply Matrix.IsHermitian.ext
   intro i j
-  fin_cases i <;> fin_cases j <;> simp [B_formula_core]
+  fin_cases i <;> fin_cases j <;> simp [B_formula_core] <;> ring
 
 private theorem bloch_sq (m : Bloch) : B m * B m = (‖m‖ ^ 2 : ℝ) • (1 : Qubit) := by
   rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
