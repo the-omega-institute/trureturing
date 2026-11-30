@@ -42,11 +42,11 @@ internal sealed class HooshmandG1RefutationDocument : IScribeDocumentDefinition
             Definition("lowerRight", "Right lower subindex",
                 ForSubset(Eq(Call("lowerRight", A), Call("sInf", Call("cardinalSpectrum", A)))),
                 "The infimum is over the same set of cardinalities."),
-            Node("claim", "Finite difference length and right subindices", Eq(Call("claim"), Par(Claim())),
+            Definition("claim", "Finite difference length and right subindices", Eq(Call("claim"), Par(Claim())),
                 "The quantifiers are over groups on types in universe zero and over all their subsets. "
                 + "The least stabilization index is a natural number when consecutive iterates agree at any finite index. "
                 + "If A is empty, every iterate is empty by induction, whereas the group contains its identity. Thus the hypothesis about the positive union enforces the source’s nonemptiness condition. "
-                + "A cardinal is finite exactly when it is below ℵ₀.", DescribeRole.Definition),
+                + "A cardinal is finite exactly when it is below ℵ₀."),
             Node("result", "The rational parabola refutes the implication", new Formula.Not(Call("claim")),
                 "Take the additive rational plane, viewed as a multiplicative group, and the graph of t ↦ t². "
                 + "A left difference with first coordinate d has second coordinate (t + d)² − t². "
@@ -56,16 +56,18 @@ internal sealed class HooshmandG1RefutationDocument : IScribeDocumentDefinition
                 + "Every later iterate is the full plane, so the positive union is the full plane and the least stabilization index is two. "
                 + "Multiplicative product collisions occur whenever distinct choices have different first coordinates. "
                 + "At a fixed first coordinate the only possible collision comes from equal choices. Thus the maximal direct subsets are exactly the full vertical fibers. "
-                + "Each is in bijection with ℚ, so the actual cardinal spectrum is the singleton {ℵ₀} and its supremum and infimum both equal ℵ₀.", DescribeRole.Theorem)),
+                + "Each is in bijection with ℚ, so the actual cardinal spectrum is the singleton {ℵ₀} and its supremum and infimum both equal ℵ₀.",
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source))),
         []));
 
     private static DocumentBlock Definition(string name, string title, Formula statement, string prose) =>
-        Node(name, title, statement, prose, DescribeRole.Definition);
+        Node(name, title, statement, prose, DescribeRole.Definition, AssessedProvenance.FromLiterature(Source));
 
-    private static DocumentBlock Node(string name, string title, Formula statement, string prose, DescribeRole role) =>
+    private static DocumentBlock Node(string name, string title, Formula statement, string prose, DescribeRole role,
+        AssessedProvenance provenance) =>
         Describe.Lean(DescribeId.Create("hooshmand-g1-" + name.ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromAuthor(Disp(statement)),
-            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))), role);
+            provenance, Blocks(Paragraph(Text(prose))), role);
 
     private static Formula Name(string value) => Seq(Operatorname, Grp(F.Id(value)));
     private static Formula Call(string name, params Formula[] args) =>
