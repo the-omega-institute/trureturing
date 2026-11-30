@@ -20,7 +20,7 @@ The fibre consists of shortest valid adjacent-swap words for sigma.
 
 **Definition 1.2 (Elementary commutation).**
 
-$$\forall n \in Nat,\; \forall sigma \in \operatorname{Perm}\left(\operatorname{Fin}\left(n + 1\right)\right),\; \forall w \in \operatorname{ReducedWords}\left(n, sigma\right),\; \forall v \in \operatorname{ReducedWords}\left(n, sigma\right),\; \operatorname{commutationStep}\left(w, v\right) \iff \exists p \in \operatorname{List}\left(Nat\right),\; \exists q \in \operatorname{List}\left(Nat\right),\; \exists i \in Nat,\; \exists j \in Nat,\; w = \operatorname{join}\left(p, i, j, q\right) \land v = \operatorname{join}\left(p, j, i, q\right) \land (i + 1 < j \lor j + 1 < i)$$
+$$\forall n \in Nat,\; \forall sigma \in \operatorname{Perm}\left(\operatorname{Fin}\left(n + 1\right)\right),\; \forall w \in \operatorname{ReducedWords}\left(n, sigma\right),\; \forall v \in \operatorname{ReducedWords}\left(n, sigma\right),\; \operatorname{commutationStep}\left(w, v\right) \iff \exists p \in \operatorname{List}\left(Nat\right),\; \exists q \in \operatorname{List}\left(Nat\right),\; \exists i \in Nat,\; \exists j \in Nat,\; \operatorname{val}\left(w\right) = \operatorname{join}\left(p, i, j, q\right) \land \operatorname{val}\left(v\right) = \operatorname{join}\left(p, j, i, q\right) \land (i + 1 < j \lor j + 1 < i)$$
 
 *Formalization.* `D5/S1/Words/Permutations/Mamede/CommutationClasses.commutationStep` (`✓ std3`).
 
@@ -30,7 +30,7 @@ $$\forall n \in Nat,\; \forall sigma \in \operatorname{Perm}\left(\operatorname{
 
 *Commentary.*
 
-A move swaps neighboring letters i and j whose indices differ by more than one.
+The operation join concatenates p, the indicated two letters, and q. A move swaps those letters when their indices differ by more than one.
 
 **Definition 1.3 (Commutation quotient).**
 

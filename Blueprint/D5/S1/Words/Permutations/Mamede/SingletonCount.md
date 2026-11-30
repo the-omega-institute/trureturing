@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The possible numbers of singleton commutation classes are zero, one, two, and four.
+Each singleton commutation-class count belongs to {0,1,2,4}.
 
 **Theorem 1.1 (Singleton commutation class count).**
 
