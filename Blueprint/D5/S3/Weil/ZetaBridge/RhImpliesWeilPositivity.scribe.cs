@@ -28,7 +28,7 @@ internal sealed class RhImpliesWeilPositivityDocument : IScribeDocumentDefinitio
                         + "X_Frontier. The proposition body is therefore transcribed while the "
                         + "atom's theorem name is preserved verbatim.")),
                 Paragraph(Text(
-                    "Under RH, the frozen R-E bridge puts every supplied ZeroData zero on the "
+                    "By the Riemann Hypothesis, the frozen R-E bridge puts every supplied ZeroData zero on the "
                         + "critical line. The frozen finite convolution-square theorem makes "
                         + "every truncated real sum nonnegative, and truncatedZeroSum_tendsto "
                         + "plus closedness of the nonnegative ray passes that inequality to "
