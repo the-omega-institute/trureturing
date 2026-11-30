@@ -91,4 +91,67 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
+namespace Tail
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {n : ℕ} (k : Fin n),
+    ∀ (p : Fin n → ℝ), (∀ i, 0 ≤ p i) → (∑ i, p i = 1) →
+    ∀ (t : ℝ), (∑ i, (i.val : ℝ) * p i = (k.val : ℝ) + t) →
+    let a := ∑ i, ((k.val - i.val : ℕ) : ℝ) * p i
+    let b := ∑ i, ((i.val - k.val - 1 : ℕ) : ℝ) * p i
+    let d := ∑ j, |cumulative p j - adjacentCut k j t|
+    let q := ∑ i, (((i.val : ℝ) - (k.val : ℝ)) * ((i.val : ℝ) - (k.val : ℝ) - 1)) * p i
+    let s (i : Fin n) := k.val - i.val + (i.val - k.val - 1)
+    d = a + b + R.readout () () (a-b) ∧ d ≤ 2*(a+b) ∧ 2*(a+b) ≤ q ∧
+      q = 2*(a+b) + ∑ i, (s i : ℝ)*((s i : ℝ)-1)*p i
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro h
+  apply Reg.D5.S3.Topology.Measures.AdjacentGridTransport.erased_fails
+  intro n k _ p hp hm t _ hmean
+  have law := h k p hp hm t hmean
+  exact ⟨law.1, law.2.1.trans law.2.2.1⟩
+
+def source : Registration arena (type_of% (@cut_distance_tail_remainder)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@cut_distance_tail_remainder, erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@cut_distance_tail_remainder) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Topology.Measures.AdjacentGridTransport.Tail.unit
+  realizationName := `Reg.D5.S3.Topology.Measures.AdjacentGridTransport.Tail.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ y => |y|) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Topology.Measures.AdjacentGridTransport
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Tail
+
 end Reg.D5.S3.Topology.Measures.AdjacentGridTransport

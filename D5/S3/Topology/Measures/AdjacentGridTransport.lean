@@ -47,17 +47,19 @@ private theorem right_row {n : ℕ} (k i : Fin n) (w : ℝ) :
       by_cases h₁ : k < j <;> by_cases h₂ : j < i <;> simp [h₁,h₂]
     _ = _ := by simp
 
-/-- The cut distance equals the sum of both overshoots and their absolute imbalance.
-The second moment above the adjacent-site chord bounds this distance. -/
-theorem cut_distance_eq_and_le {n : ℕ} (k : Fin n) (hk : k.val+1 < n)
+/-- At any cut the total overshoot bounds the cut discrepancy. The residual in the
+quadratic cost is the second falling factorial of the distance outside the adjacent interval. -/
+theorem cut_distance_tail_remainder {n : ℕ} (k : Fin n)
     (p : Fin n → ℝ) (hp : ∀ i, 0 ≤ p i) (hm : ∑ i, p i = 1)
-    (t : ℝ) (_ht : t ∈ Set.Icc (0:ℝ) 1)
+    (t : ℝ)
     (hmean : ∑ i, (i.val:ℝ)*p i = (k.val:ℝ)+t) :
     let a := ∑ i, ((k.val-i.val : ℕ):ℝ)*p i
     let b := ∑ i, ((i.val-k.val-1 : ℕ):ℝ)*p i
     let d := ∑ j, |cumulative p j - adjacentCut k j t|
-    d = a+b+|a-b| ∧
-      d ≤ ∑ i, (((i.val:ℝ)-(k.val:ℝ))*((i.val:ℝ)-(k.val:ℝ)-1))*p i := by
+    let q := ∑ i, (((i.val:ℝ)-(k.val:ℝ))*((i.val:ℝ)-(k.val:ℝ)-1))*p i
+    let s (i : Fin n) := k.val-i.val + (i.val-k.val-1)
+    d = a+b+|a-b| ∧ d ≤ 2*(a+b) ∧ 2*(a+b) ≤ q ∧
+      q = 2*(a+b) + ∑ i, (s i : ℝ)*((s i : ℝ)-1)*p i := by
   dsimp only
   let a := ∑ i, ((k.val-i.val : ℕ):ℝ)*p i
   let b := ∑ i, ((i.val-k.val-1 : ℕ):ℝ)*p i
@@ -107,28 +109,53 @@ theorem cut_distance_eq_and_le {n : ℕ} (k : Fin n) (hk : k.val+1 < n)
     · simp [adjacentCut,hj,not_lt.mpr hj.le,hj.ne,abs_of_nonneg (nonneg j)]
     · simp [adjacentCut]
     · simp [adjacentCut,hj,not_lt.mpr hj.le,hj.ne',abs_of_nonpos (sub_nonpos.mpr (le_one j))]
-  refine ⟨splitCost, ?_⟩
-  rw [splitCost]
-  have bounds (i : Fin n) :
-      2*((k.val-i.val : ℕ):ℝ) ≤ ((i.val:ℝ)-k.val)*((i.val:ℝ)-k.val-1) ∧
-      2*((i.val-k.val-1 : ℕ):ℝ) ≤ ((i.val:ℝ)-k.val)*((i.val:ℝ)-k.val-1) := by
-    rcases lt_trichotomy i.val k.val with h|h|h
-    · have hx : (i.val:ℝ)+1 ≤ k.val := by exact_mod_cast h
-      simp only [Nat.cast_sub h.le,Nat.sub_eq_zero_of_le h.le,Nat.zero_sub,Nat.cast_zero,mul_zero]
-      constructor <;> nlinarith [mul_nonneg (by linarith : 0 ≤ (k.val:ℝ)-i.val) (by linarith : 0 ≤ (k.val:ℝ)-i.val-1)]
+  let s (i : Fin n) := k.val-i.val + (i.val-k.val-1)
+  have site (i : Fin n) :
+      ((i.val:ℝ)-k.val)*((i.val:ℝ)-k.val-1) =
+      2*(((k.val-i.val : ℕ):ℝ) + ((i.val-k.val-1 : ℕ):ℝ)) +
+        (s i : ℝ)*((s i : ℝ)-1) := by
+    by_cases h : i.val ≤ k.val
+    · simp [s, Nat.sub_eq_zero_of_le h, Nat.cast_sub h]; ring
+    · have hki : k.val < i.val := lt_of_not_ge h
+      have one : 1 ≤ i.val-k.val := by omega
+      simp [s, Nat.sub_eq_zero_of_le hki.le, Nat.cast_sub hki.le, Nat.cast_sub one]; ring
+  have remainder : (∑ i, (((i.val:ℝ)-(k.val:ℝ))*((i.val:ℝ)-(k.val:ℝ)-1))*p i) =
+      2*(a+b) + ∑ i, (s i : ℝ)*((s i : ℝ)-1)*p i := by
+    dsimp [a,b]
+    rw [mul_add, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [site i]
+    ring
+  have residual_nonneg : 0 ≤ ∑ i, (s i : ℝ)*((s i : ℝ)-1)*p i := by
+    apply Finset.sum_nonneg
+    intro i _
+    by_cases h : s i = 0
     · simp [h]
-    · have hx : (k.val:ℝ)+1 ≤ i.val := by exact_mod_cast h
-      have hl : 1 ≤ i.val-k.val := by omega
-      simp only [Nat.sub_eq_zero_of_le h.le,Nat.cast_zero,mul_zero,Nat.cast_sub hl,Nat.cast_sub h.le,Nat.cast_one]
-      by_cases eq : i.val=k.val+1
-      · simp [eq]
-      · have hx' : (k.val:ℝ)+2 ≤ i.val := by exact_mod_cast (show k.val+2 ≤ i.val by omega)
-        constructor <;> nlinarith [mul_nonneg (by linarith : 0 ≤ (i.val:ℝ)-k.val-1) (by linarith : 0 ≤ (i.val:ℝ)-k.val-2)]
-  have ha := Finset.sum_le_sum (s:=Finset.univ) (fun i _ => mul_le_mul_of_nonneg_right (bounds i).1 (hp i))
-  have hb := Finset.sum_le_sum (s:=Finset.univ) (fun i _ => mul_le_mul_of_nonneg_right (bounds i).2 (hp i))
-  simp_rw [mul_assoc, ← Finset.mul_sum] at ha hb
-  rcases le_total a b with h|h
-  · rw [abs_of_nonpos (sub_nonpos.mpr h)]; simp only [mul_assoc]; dsimp [a,b] at *; linarith
-  · rw [abs_of_nonneg (sub_nonneg.mpr h)]; simp only [mul_assoc]; dsimp [a,b] at *; linarith
+    · have one : (1 : ℝ) ≤ s i := by exact_mod_cast (Nat.one_le_iff_ne_zero.mpr h)
+      exact mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (sub_nonneg.mpr one)) (hp i)
+  have ha : 0 ≤ a := Finset.sum_nonneg fun i _ => mul_nonneg (Nat.cast_nonneg _) (hp i)
+  have hb : 0 ≤ b := Finset.sum_nonneg fun i _ => mul_nonneg (Nat.cast_nonneg _) (hp i)
+  refine ⟨splitCost, ?_, ?_, remainder⟩
+  · rw [splitCost]
+    rcases le_total a b with h|h
+    · rw [abs_of_nonpos (sub_nonpos.mpr h)]; linarith
+    · rw [abs_of_nonneg (sub_nonneg.mpr h)]; linarith
+  · rw [remainder]
+    linarith
+
+/-- The adjacent probability law is supported on the two specified grid sites. -/
+theorem cut_distance_eq_and_le {n : ℕ} (k : Fin n) (hk : k.val+1 < n)
+    (p : Fin n → ℝ) (hp : ∀ i, 0 ≤ p i) (hm : ∑ i, p i = 1)
+    (t : ℝ) (_ht : t ∈ Set.Icc (0:ℝ) 1)
+    (hmean : ∑ i, (i.val:ℝ)*p i = (k.val:ℝ)+t) :
+    let a := ∑ i, ((k.val-i.val : ℕ):ℝ)*p i
+    let b := ∑ i, ((i.val-k.val-1 : ℕ):ℝ)*p i
+    let d := ∑ j, |cumulative p j - adjacentCut k j t|
+    d = a+b+|a-b| ∧
+      d ≤ ∑ i, (((i.val:ℝ)-(k.val:ℝ))*((i.val:ℝ)-(k.val:ℝ)-1))*p i := by
+  have h := cut_distance_tail_remainder
+    (⟨k.val, (Nat.lt_succ_self _).trans hk⟩ : Fin n) p hp hm t hmean
+  exact ⟨h.1, h.2.1.trans h.2.2.1⟩
 
 end D5.S3.Topology.Measures.AdjacentGridTransport
