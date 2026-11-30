@@ -111,4 +111,5 @@ The map sends a word to its quotient class. Consecutive words have no first comm
 - Truth anchor: `D5/S1/Words/Permutations/Mamede/CommutationClasses.finiteReducedWords`
 - Truth anchor: `D5/S1/Words/Permutations/Mamede/CommutationClasses.finiteSingletonClasses`
 - Truth anchor: `D5/S1/Words/Permutations/Mamede/CommutationClasses.singletonClassEquiv`
+- Dependency: [D5/S1/Words/Permutations/Mamede/ExcursionSpikes](ExcursionSpikes.md)
 - Dependency: [D5/S1/Words/Permutations/MamedeAdjacentWords](../MamedeAdjacentWords.md)
