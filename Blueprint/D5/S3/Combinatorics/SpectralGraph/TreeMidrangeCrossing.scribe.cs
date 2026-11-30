@@ -13,24 +13,24 @@ internal sealed class TreeMidrangeCrossingDocument : IScribeDocumentDefinition
     public DocumentDefinition Create()
     {
         Formula n = V("n"), p = V("p"), k = V("k"), j = V("j"), t = V("T");
-        Formula theta = V("θ"), kappa = V("κ"), alpha = V("α"), alpha0 = V("α₀");
-        Formula delta = V("δ"), epsilon = V("ε"), threshold = V("N");
+        Formula theta = V("theta"), kappa = V("kappa"), alpha = V("alpha"), alpha0 = V("alpha0");
+        Formula delta = V("delta"), epsilon = V("epsilon"), threshold = V("N");
         Formula count = Call("card", V("V"));
         Formula crossing = Call("IsGreatest", Call("crossings", t), alpha0);
         Formula error = new Formula.Absolute(Sub(Sub(D(1), alpha0), Div(D(2), Sub(D(2), Mul(n, theta)))));
         Formula eligible = And(Call("IsTree", t), Lt(p, k));
-        Formula range = And(Lt(D(0), j), Le(j, Call("card", V("V₂"))));
+        Formula range = And(Lt(D(0), j), Le(j, Call("card", V("V2"))));
         Formula quantitative = Imp(And(eligible, Le(D(5), n)),
             And(range, Imp(And(Lt(D(0), kappa),
-                And(Le(D(9), Mul(n, kappa)), Le(D(54), Mul(n, Pow(kappa, 2))))),
-                Ex("α₀", C("Real"), And(crossing,
-                    Le(error, Div(D(54), Mul(Pow(kappa, 3), Pow(n, 2)))))))));
-        Formula uniform = All("δ", C("Real"), All("ε", C("Real"),
+                And(Le(D(9), Mul(n, kappa)), Le(D(5, 4), Mul(n, Pow(kappa, 2))))),
+                Ex("alpha0", C("Real"), And(crossing,
+                    Le(error, Div(D(5, 4), Mul(Pow(kappa, 3), Pow(n, 2)))))))));
+        Formula uniform = All("delta", C("Real"), All("epsilon", C("Real"),
             Imp(And(Lt(D(0), delta), Lt(D(0), epsilon)),
                 Ex("N", C("Nat"), All("V", C("Type"), All("T", Call("SimpleGraph", V("V")),
                     Imp(And(eligible, Le(threshold, count)),
                         And(range, Imp(Le(theta, Sub(D(0), delta)),
-                            Ex("α₀", C("Real"), And(crossing, Le(error, Div(epsilon, n))))))))))));
+                            Ex("alpha0", C("Real"), And(crossing, Le(error, Div(epsilon, n)))))))))))));
 
         return DocumentDefinition.Create(ScribeNode.Create(
             "The last midrange crossing is located by the adjacency spectrum of the full degree-two forest.",
@@ -44,20 +44,20 @@ internal sealed class TreeMidrangeCrossingDocument : IScribeDocumentDefinition
                     "A leaf is a vertex of degree one. The deficit j is k minus p.",
                     DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
                 Node("forest", "Full induced degree-two forest", "middleForest",
-                    Eqn(V("F₂"), Call("induce", t, V("V₂"))),
+                    Eqn(V("F2"), Call("induce", t, V("V2"))),
                     "The vertex set V₂ contains exactly the vertices of degree two in T. The adjacency on that subtype keeps each edge of T between two such vertices. Acyclicity is inherited from T.",
                     DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
                 Node("matrix", "Nikiforov matrix", "alphaMatrix",
-                    Eqn(Call("Aα", t), Add(Mul(Sub(D(1), alpha), Call("A", t)), Mul(alpha, Call("D", t)))),
+                    Eqn(Call("Aalpha", t), Add(Mul(Sub(D(1), alpha), Call("A", t)), Mul(alpha, Call("D", t)))),
                     "A(T) is the real zero-one adjacency matrix and D(T) is the diagonal matrix of degrees. Their combination has mean eigenvalue α(2−2/n), since a tree has n−1 edges, the degree sum is twice the number of edges, and the adjacency diagonal vanishes.",
                     DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
                 Node("crossing", "Successful parameters", "crossings",
                     Iff(Call("mem", alpha, Call("crossings", t)), And(And(Le(Div(D(1), D(2)), alpha),
-                        Le(alpha, D(1))), Le(Call("λk", Call("Aα", t)), Mul(alpha, Sub(D(2), Div(D(2), n)))))),
+                        Le(alpha, D(1))), Le(Call("lambdaK", Call("Aalpha", t)), Mul(alpha, Sub(D(2), Div(D(2), n)))))),
                     "This is the full success set on the closed interval from one half to one. A greatest element belongs to this set and is an upper bound for every member.",
                     DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
                 Node("forest-eigenvalue", "Forest eigenvalue with multiplicity", "forestEigenvalue",
-                    Eqn(theta, Call("θj", V("F₂"))),
+                    Eqn(theta, Call("thetaJ", V("F2"))),
                     "For 1 ≤ j ≤ the forest size, θ is the j-th increasing adjacency eigenvalue, with multiplicity. The decreasing list uses the forest size minus j as its zero-based index.",
                     DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
                 Node("quantitative", "Quantitative location of the greatest crossing", "quantitative", quantitative,
@@ -88,7 +88,7 @@ internal sealed class TreeMidrangeCrossingDocument : IScribeDocumentDefinition
     private static Formula Sub(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Subtract, b);
     private static Formula Mul(Formula a, Formula b) => new Formula.Binary(a, FormulaBinaryOperator.Multiply, b);
     private static Formula Div(Formula a, Formula b) => new Formula.Fraction(a, b);
-    private static Formula Pow(Formula a, int b) => new Formula.Power(a, D(b));
+    private static Formula Pow(Formula a, byte b) => new Formula.Power(a, D(b));
     private static Formula And(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.And, b);
     private static Formula Imp(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.Implies, b);
     private static Formula Iff(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.Iff, b);

@@ -23,7 +23,7 @@ every edge between such vertices.
 set_option autoImplicit false
 noncomputable section
 
-open Matrix RHLinalg Finset
+open Matrix RHLinalg Finset Unitary
 open scoped BigOperators
 
 namespace D5.S3.Combinatorics.SpectralGraph.TreeMidrangeCrossing
@@ -47,8 +47,22 @@ def alphaMatrix (α : ℝ) : Matrix V V ℝ :=
   (1 - α) • G.adjMatrix ℝ + α • G.degMatrix ℝ
 
 private theorem alphaMatrix_hermitian (α : ℝ) : (alphaMatrix G α).IsHermitian :=
-  (G.isHermitian_adjMatrix ℝ |>.smul (by simp [IsSelfAdjoint])).add
+  ((G.isHermitian_adjMatrix ℝ).smul (by simp [IsSelfAdjoint])).add
     ((G.isHermitian_degMatrix ℝ).smul (by simp [IsSelfAdjoint]))
+
+private theorem alpha_mean (hT : G.IsTree) (hn : 0 < Fintype.card V) (α : ℝ) :
+    (alphaMatrix G α).trace / (Fintype.card V : ℝ) =
+      α * (2 - 2 / (Fintype.card V : ℝ)) := by
+  classical
+  have hE : (#G.edgeFinset : ℝ) + 1 = (Fintype.card V : ℝ) := by
+    exact_mod_cast hT.card_edgeFinset
+  have hD : (∑ v : V, (G.degree v : ℝ)) = 2 * (#G.edgeFinset : ℝ) := by
+    exact_mod_cast G.sum_degrees_eq_twice_card_edges
+  have hcard : (Fintype.card V : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  rw [alphaMatrix, Matrix.trace_add, Matrix.trace_smul, Matrix.trace_smul, G.trace_adjMatrix]
+  simp only [smul_zero, zero_add, smul_eq_mul, SimpleGraph.degMatrix, Matrix.trace_diagonal, hD]
+  field_simp
+  linear_combination 2 * α * hE
 
 /-- The paper's set of successful parameters, using decreasing index n − k
 for the one-based increasing rank k. -/
@@ -56,7 +70,7 @@ def crossings (hn : 0 < Fintype.card V) : Set ℝ :=
   {α | α ∈ Set.Icc (1 / 2 : ℝ) 1 ∧
     (alphaMatrix_hermitian G α).eigenvalues₀
       ⟨Fintype.card V - midrank (Fintype.card V), by unfold midrank; omega⟩ ≤
-      α * (2 - 2 / (Fintype.card V : ℝ))}
+      (alphaMatrix G α).trace / (Fintype.card V : ℝ)}
 
 /-- The forest rank is counted from one, with multiplicity. -/
 def forestEigenvalue (j : ℕ) (hj : 0 < j)
@@ -83,7 +97,7 @@ private theorem leafDeficit_range (hT : G.IsTree) (hn : 5 ≤ Fintype.card V)
   have he := hT.card_edgeFinset
   have hdegree := G.sum_degrees_eq_twice_card_edges
   have hh : hubs + 2 ≤ leaves G := by
-    change 2 * Fintype.card V + hubs ≤ (∑ v, G.degree v) + leaves G at hsum
+    change Fintype.card V * 2 + hubs ≤ (∑ v, G.degree v) + leaves G at hsum
     omega
   have hpartition : leaves G + middle + hubs = Fintype.card V := by
     have hpoint' (v : V) :
@@ -128,7 +142,7 @@ private theorem eigenvalues_affine {ι : Type} [Fintype ι] [DecidableEq ι]
       by_cases h : j = k <;> simp [D, Matrix.diagonal_apply, Matrix.one_apply, h]]
     rw [map_add, map_smul, map_smul, map_one]
     congr 2
-    simpa only [U, RCLike.ofReal_real_eq_id] using hA.spectral_theorem
+    simpa only [U, RCLike.ofReal_real_eq_id, id_eq] using hA.spectral_theorem
   have hc : M.charpoly = D.charpoly := by
     rw [hM, conjStarAlgAut_apply, charpoly_mul_comm, ← mul_assoc,
       Unitary.coe_star_mul_self, Matrix.one_mul]
@@ -158,7 +172,7 @@ private def splitVertices : Outside G ⊕ Middle G ≃ V :=
     (Equiv.sumCompl (fun v : V => G.degree v = 2))
 
 private def centered (s : ℝ) : Matrix V V ℝ :=
-  s • G.adjMatrix ℝ + diagonal (fun v => (G.degree v : ℝ) - 2 + 2 / Fintype.card V)
+  s • G.adjMatrix ℝ + diagonal (fun v => (G.degree v : ℝ) - 2 + 2 / (Fintype.card V : ℝ))
 
 private theorem centered_hermitian (s : ℝ) : (centered G s).IsHermitian :=
   ((G.isSymm_adjMatrix ℝ).isHermitian.smul (by simp [IsSelfAdjoint])).add
@@ -172,7 +186,7 @@ private def budget (s : ℝ) (v : V) : ℝ :=
 
 private def comparison (s sign : ℝ) : Matrix V V ℝ :=
   s • middleAdj G + diagonal (fun v =>
-    (G.degree v : ℝ) - 2 + 2 / Fintype.card V + sign * (G.degree v : ℝ) * budget G s v)
+    (G.degree v : ℝ) - 2 + 2 / (Fintype.card V : ℝ) + sign * (G.degree v : ℝ) * budget G s v)
 
 private theorem comparison_hermitian (s sign : ℝ) : (comparison G s sign).IsHermitian := by
   apply Matrix.IsHermitian.ext
@@ -275,7 +289,7 @@ private theorem comparison_forms (s : ℝ) (hs : 0 ≤ s) (hs' : s ≤ 1/3) (x :
   have hcomp (sign : ℝ) :
       hermForm (comparison G s sign) x =
         s * hermForm (middleAdj G) x +
-        (∑ u : V, ((G.degree u : ℝ) - 2 + 2 / Fintype.card V) * (x u)^2) +
+        (∑ u : V, ((G.degree u : ℝ) - 2 + 2 / (Fintype.card V : ℝ)) * (x u)^2) +
         sign * (∑ u : V, (G.degree u : ℝ) * (budget G s u * (x u)^2)) := by
     rw [comparison, hermForm_add, hermForm_smul_real, hermForm_diagonal_real, ← add_assoc,
       Finset.mul_sum, ← Finset.sum_add_distrib]
@@ -287,7 +301,7 @@ private theorem comparison_forms (s : ℝ) (hs : 0 ≤ s) (hs' : s ≤ 1/3) (x :
   · linarith [hbound 1 (by norm_num)]
 
 private def outsideDiagonal (sign : ℝ) (v : Outside G) : ℝ :=
-  (G.degree v : ℝ) - 2 + 2 / Fintype.card V + sign * (G.degree v : ℝ) / 3
+  (G.degree v : ℝ) - 2 + 2 / (Fintype.card V : ℝ) + sign * (G.degree v : ℝ) / 3
 
 private theorem comparison_blocks (s sign : ℝ) :
     comparison G s sign =
@@ -460,9 +474,9 @@ private theorem finite_form_bound {ι : Type} [Fintype ι] [DecidableEq ι]
   let C := ∑ i, |hA.eigenvalues i|
   refine ⟨C, Finset.sum_nonneg (fun _ _ => abs_nonneg _), ?_⟩
   intro x
+  have hAx : A *ᵥ x = specMap hA id *ᵥ x := by rw [specMap_id]
   unfold hermForm
-  rw [← specMap_id hA, hermForm_specMap hA id x,
-    ← sum_normSq_unitary_mulVec hA x, Finset.mul_sum]
+  rw [hAx, hermForm_specMap hA id x, ← sum_normSq_unitary_mulVec hA x, Finset.mul_sum]
   refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i hi => ?_)
   rw [abs_mul, abs_of_nonneg (sq_nonneg _)]
   exact mul_le_mul_of_nonneg_right
@@ -621,13 +635,20 @@ theorem quantitative (hT : G.IsTree) (hn : 5 ≤ Fintype.card V)
       linarith
     · exact (div_le_iff₀ (by linarith : 0 < 1+s₀)).2 (by linarith)
   refine ⟨α₀, ⟨⟨ha₀I, ?_⟩, ?_⟩, ?_⟩
-  · exact (alpha_centered G α₀ ha₀ i).2 (by rw [hparam]; exact hs₀.2)
+  · change (alphaMatrix_hermitian G α₀).eigenvalues₀ i ≤
+      (alphaMatrix G α₀).trace / (Fintype.card V : ℝ)
+    rw [alpha_mean G hT (by omega)]
+    exact (alpha_centered G α₀ ha₀ i).2 (by rw [hparam]; exact hs₀.2)
   · intro α hα
     have hαpos : 0 < α := lt_of_lt_of_le (by norm_num) hα.1.1
     let t := (1-α)/α
     have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.mpr hα.1.2) hαpos.le
     have ht1 : t ≤ 1 := (div_le_one hαpos).2 (by have := hα.1.1; linarith)
-    have htS : t ∈ S := ⟨⟨ht0, ht1⟩, (alpha_centered G α hαpos i).1 hα.2⟩
+    have hh := hα.2
+    change (alphaMatrix_hermitian G α).eigenvalues₀ i ≤
+      (alphaMatrix G α).trace / (Fintype.card V : ℝ) at hh
+    rw [alpha_mean G hT (by omega)] at hh
+    have htS : t ∈ S := ⟨⟨ht0, ht1⟩, (alpha_centered G α hαpos i).1 hh⟩
     have ht := (le_div_iff₀ hαpos).1 (hleast htS)
     exact (le_div_iff₀ (by linarith : 0 < 1+s₀)).2 (by nlinarith)
   · let t := 2/(n*κ)
