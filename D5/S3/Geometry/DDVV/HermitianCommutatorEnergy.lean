@@ -1,6 +1,6 @@
-/- GID: D5/S3/LinearAlgebra/Matrix/HermitianCommutatorEnergy
+/- GID: D5/S3/Geometry/DDVV/HermitianCommutatorEnergy
    generality: G
-   mirror-B: D5/B/S3/LinearAlgebra/Matrix/HermitianCommutatorEnergy
+   mirror-B: D5/B/S3/Geometry/DDVV/HermitianCommutatorEnergy
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -16,7 +16,7 @@ is the raw sum of squared entry norms, with no dimension-dependent scaling. -/
 open Matrix
 open scoped Matrix.Norms.Frobenius
 
-namespace D5.S3.LinearAlgebra.Matrix.HermitianCommutatorEnergy
+namespace D5.S3.Geometry.DDVV.HermitianCommutatorEnergy
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -151,4 +151,4 @@ theorem disjoint_edge_energy (i j k l : α)
 
 end
 
-end D5.S3.LinearAlgebra.Matrix.HermitianCommutatorEnergy
+end D5.S3.Geometry.DDVV.HermitianCommutatorEnergy

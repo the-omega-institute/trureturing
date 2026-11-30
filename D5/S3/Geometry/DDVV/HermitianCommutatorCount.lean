@@ -1,12 +1,12 @@
-/- GID: D5/S3/LinearAlgebra/Matrix/HermitianCommutatorCount
+/- GID: D5/S3/Geometry/DDVV/HermitianCommutatorCount
    generality: G
-   mirror-B: D5/B/S3/LinearAlgebra/Matrix/HermitianCommutatorCount
+   mirror-B: D5/B/S3/Geometry/DDVV/HermitianCommutatorCount
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Count commutator tensor energy of ordered Hermitian matrix units. -/
 
-import D5.S3.LinearAlgebra.Matrix.HermitianCommutatorEnergy
+import D5.S3.Geometry.DDVV.HermitianCommutatorEnergy
 import Mathlib.Data.Fintype.Prod
 
 /-! Count the diagonal and off-diagonal contributions by the incidence of the
@@ -15,7 +15,7 @@ two endpoints of each edge. -/
 open Matrix
 open scoped Matrix.Norms.Frobenius
 
-namespace D5.S3.LinearAlgebra.Matrix.HermitianCommutatorCount
+namespace D5.S3.Geometry.DDVV.HermitianCommutatorCount
 
 open HermitianCommutatorEnergy
 
@@ -257,4 +257,4 @@ theorem tensor_energy (q : κ → A) (hunit : ∀ u, ‖q u‖ = 1)
 
 end
 
-end D5.S3.LinearAlgebra.Matrix.HermitianCommutatorCount
+end D5.S3.Geometry.DDVV.HermitianCommutatorCount

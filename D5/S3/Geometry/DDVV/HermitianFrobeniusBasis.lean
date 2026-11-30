@@ -1,12 +1,12 @@
-/- GID: D5/S3/LinearAlgebra/Matrix/HermitianFrobeniusBasis
+/- GID: D5/S3/Geometry/DDVV/HermitianFrobeniusBasis
    generality: G
-   mirror-B: D5/B/S3/LinearAlgebra/Matrix/HermitianFrobeniusBasis
+   mirror-B: D5/B/S3/Geometry/DDVV/HermitianFrobeniusBasis
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Real orthonormal matrix units for the raw Hermitian Frobenius norm. -/
 
-import D5.S3.LinearAlgebra.Matrix.HermitianCommutatorCount
+import D5.S3.Geometry.DDVV.HermitianCommutatorCount
 import Mathlib.LinearAlgebra.Matrix.Hermitian
 import Mathlib.Analysis.InnerProductSpace.OfNorm
 import Mathlib.Analysis.InnerProductSpace.Subspace
@@ -17,7 +17,7 @@ The diagonal and strict upper triangle determine each Hermitian matrix. -/
 open Matrix WithLp
 open scoped RealInnerProductSpace Matrix.Norms.Frobenius
 
-namespace D5.S3.LinearAlgebra.Matrix.HermitianFrobeniusBasis
+namespace D5.S3.Geometry.DDVV.HermitianFrobeniusBasis
 
 open HermitianCommutatorEnergy HermitianCommutatorCount
 
@@ -272,4 +272,4 @@ theorem unpack_norm (X : hermitian α A) : ‖X‖ = ‖unpack X.val‖ := rfl
 
 end
 
-end D5.S3.LinearAlgebra.Matrix.HermitianFrobeniusBasis
+end D5.S3.Geometry.DDVV.HermitianFrobeniusBasis

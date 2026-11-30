@@ -1,12 +1,12 @@
-/- GID: D5/S3/MeasureTheory/GaussianAlternatingQuotient
+/- GID: D5/S3/Topology/Measures/GaussianAlternatingQuotient
    generality: G
-   mirror-B: D5/B/S3/MeasureTheory/GaussianAlternatingQuotient
+   mirror-B: D5/B/S3/Topology/Measures/GaussianAlternatingQuotient
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Expected joint energy quotient of Gaussian alternating bilinear maps. -/
 
-import D5.S3.MeasureTheory.NormalizedGaussianFourthMoment
+import D5.S3.Topology.Measures.NormalizedGaussianFourthMoment
 
 /-! The normalized fourth moment integrates the homogeneous quotient for
 alternating bilinear maps under independent equal-scale Gaussian sampling. -/
@@ -14,7 +14,7 @@ alternating bilinear maps under independent equal-scale Gaussian sampling. -/
 open MeasureTheory ProbabilityTheory
 open scoped RealInnerProductSpace
 
-namespace D5.S3.MeasureTheory.GaussianAlternatingQuotient
+namespace D5.S3.Topology.Measures.GaussianAlternatingQuotient
 
 open NormalizedGaussianFourthMoment
 
@@ -203,4 +203,4 @@ theorem expectation (b : OrthonormalBasis ι ℝ V)
 
 end
 
-end D5.S3.MeasureTheory.GaussianAlternatingQuotient
+end D5.S3.Topology.Measures.GaussianAlternatingQuotient

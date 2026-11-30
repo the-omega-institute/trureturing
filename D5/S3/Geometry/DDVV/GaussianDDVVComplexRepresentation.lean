@@ -1,12 +1,12 @@
-/- GID: D5/S3/LinearAlgebra/Matrix/GaussianDDVVComplexRepresentation
+/- GID: D5/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation
    generality: G
-   mirror-B: D5/B/S3/LinearAlgebra/Matrix/GaussianDDVVComplexRepresentation
+   mirror-B: D5/B/S3/Geometry/DDVV/GaussianDDVVComplexRepresentation
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: The standard complex quaternion representation halves the GSE quotient. -/
 
-import D5.S3.LinearAlgebra.Matrix.GaussianDDVV
+import D5.S3.Geometry.DDVV.GaussianDDVV
 
 /-! The quaternionic representation in §3.2 of arXiv:2402.01085v1
 preserves matrix multiplication and doubles the squared Frobenius norm.
@@ -15,7 +15,7 @@ The resulting ordinary complex Frobenius quotient is half the raw one. -/
 open Matrix MeasureTheory ProbabilityTheory
 open scoped Quaternion Matrix.Norms.Frobenius
 
-namespace D5.S3.LinearAlgebra.Matrix.GaussianDDVVComplexRepresentation
+namespace D5.S3.Geometry.DDVV.GaussianDDVVComplexRepresentation
 
 open HermitianCommutatorEnergy HermitianCommutatorCount GaussianDDVV
 
@@ -136,4 +136,4 @@ theorem gse_complex_expectation (n m : ℕ) [NeZero n] [NeZero m]
 
 end
 
-end D5.S3.LinearAlgebra.Matrix.GaussianDDVVComplexRepresentation
+end D5.S3.Geometry.DDVV.GaussianDDVVComplexRepresentation

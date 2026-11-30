@@ -1,6 +1,6 @@
-/- GID: D5/S3/MeasureTheory/NormalizedGaussianFourthMoment
+/- GID: D5/S3/Topology/Measures/NormalizedGaussianFourthMoment
    generality: G
-   mirror-B: D5/B/S3/MeasureTheory/NormalizedGaussianFourthMoment
+   mirror-B: D5/B/S3/Topology/Measures/NormalizedGaussianFourthMoment
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -14,7 +14,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 open MeasureTheory ProbabilityTheory
 open scoped RealInnerProductSpace
 
-namespace D5.S3.MeasureTheory.NormalizedGaussianFourthMoment
+namespace D5.S3.Topology.Measures.NormalizedGaussianFourthMoment
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -306,4 +306,4 @@ theorem fourth_orthonormal (b : OrthonormalBasis ι ℝ E) [DecidableEq ι] (i j
 
 end
 
-end D5.S3.MeasureTheory.NormalizedGaussianFourthMoment
+end D5.S3.Topology.Measures.NormalizedGaussianFourthMoment

@@ -1,13 +1,13 @@
-/- GID: D5/S3/LinearAlgebra/Matrix/GaussianDDVV
+/- GID: D5/S3/Geometry/DDVV/GaussianDDVV
    generality: G
-   mirror-B: D5/B/S3/LinearAlgebra/Matrix/GaussianDDVV
+   mirror-B: D5/B/S3/Geometry/DDVV/GaussianDDVV
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Exact Gaussian DDVV quotient expectation in raw Frobenius coordinates. -/
 
-import D5.S3.LinearAlgebra.Matrix.HermitianFrobeniusBasis
-import D5.S3.MeasureTheory.GaussianAlternatingQuotient
+import D5.S3.Geometry.DDVV.HermitianFrobeniusBasis
+import D5.S3.Topology.Measures.GaussianAlternatingQuotient
 import Mathlib.Analysis.Quaternion
 
 /-! Ge–Li–Tang–Zhou, A survey on the DDVV-type inequalities,
@@ -17,10 +17,10 @@ equal-positive-scale Gaussian on the whole real self-adjoint space. -/
 open Matrix MeasureTheory ProbabilityTheory WithLp
 open scoped Matrix.Norms.Frobenius RealInnerProductSpace Quaternion
 
-namespace D5.S3.LinearAlgebra.Matrix.GaussianDDVV
+namespace D5.S3.Geometry.DDVV.GaussianDDVV
 
 open HermitianCommutatorEnergy HermitianCommutatorCount HermitianFrobeniusBasis
-open D5.S3.MeasureTheory.GaussianAlternatingQuotient
+open D5.S3.Topology.Measures.GaussianAlternatingQuotient
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -69,6 +69,7 @@ private theorem sample_basis (b : OrthonormalBasis κ ℝ A)
   rw [← unpack_basis b hreal a]
   rfl
 
+omit [Nonempty α] [Nonempty ρ] in
 private theorem quotient_eq (b : OrthonormalBasis κ ℝ A)
     (hreal : ∀ x : A, star x = x → ∃ c : ℝ, c • (1 : A) = x)
     (z : EuclideanSpace ℝ (ρ × UnitIndex α κ)) :
@@ -108,7 +109,6 @@ private theorem expectation_general (b : OrthonormalBasis κ ℝ A)
   have hm : (Fintype.card ρ : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   have hd : (Fintype.card (UnitIndex α κ) : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   field_simp [hm, hd]
-  <;> ring
 
 /-- The scalar coordinate basis of the real ensemble. -/
 def realBasis : OrthonormalBasis (Fin 1) ℝ ℝ :=
@@ -132,9 +132,6 @@ def complexBasis := basisFromRepr (A := ℂ) (κ := Fin 2) Complex.orthonormalBa
 
 /-- The scalar coordinate basis of the quaternionic ensemble. -/
 def quaternionBasis := basisFromRepr (A := ℍ[ℝ]) (κ := Fin 4) Quaternion.linearIsometryEquivTuple
-
-private theorem realBasis_apply (i : Fin 1) : realBasis i = 1 := by
-  simp [realBasis]
 
 private theorem complexBasis_apply (i : Fin 2) : complexBasis i = ![1, Complex.I] i := by
   fin_cases i <;> norm_num [complexBasis, basisFromRepr, OrthonormalBasis.coe_ofRepr,
@@ -220,4 +217,4 @@ theorem gse_expectation (n m : ℕ) [NeZero n] [NeZero m] (σ : ℝ) (hσ : 0 < 
 
 end
 
-end D5.S3.LinearAlgebra.Matrix.GaussianDDVV
+end D5.S3.Geometry.DDVV.GaussianDDVV
