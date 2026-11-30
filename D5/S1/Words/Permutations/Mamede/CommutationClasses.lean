@@ -7,12 +7,14 @@
    digest: Singleton commutation classes are represented by consecutive reduced words. -/
 
 import D5.S1.Words.Permutations.MamedeAdjacentWords
+import D5.S1.Words.Permutations.Mamede.ExcursionSpikes
 
 /-! The quotient by commuting adjacent factors and its singleton classes. -/
 
 namespace D5.S1.Words.Permutations.Mamede.CommutationClasses
 
 open MamedeAdjacentWords
+open ExcursionSpikes (consecutive_chain)
 
 /-- All shortest valid adjacent-swap words for the given permutation. -/
 abbrev ReducedWords (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) :=
@@ -60,13 +62,6 @@ private theorem distant_commute (n i j : Nat)
   repeat' first | constructor | apply hne <;> omega
   trivial
 
-private theorem consecutive_iff_chain (w : List Nat) :
-    consecutive w ↔ w.IsChain (fun i j => i + 1 = j ∨ j + 1 = i) := by
-  induction w using List.twoStepInduction with
-  | nil => simp [consecutive]
-  | singleton k => simp [consecutive]
-  | cons_cons i j q _ ih => simp only [consecutive, List.isChain_cons_cons, ← ih j]
-
 private theorem no_equal_neighbors {n : Nat} (p q : List Nat) (i j : Nat)
     (hr : reducedWord n (p ++ i :: j :: q)) : i ≠ j := by
   rintro rfl
@@ -87,7 +82,7 @@ private theorem no_step {n : Nat} {σ : Equiv.Perm (Fin (n + 1))}
     {u v : ReducedWords n σ} (hc : consecutive u.val)
     (h : commutationStep u v) : False := by
   obtain ⟨p, q, i, j, he, _, hd⟩ := h
-  have hchain := (consecutive_iff_chain _).mp hc
+  have hchain := (consecutive_chain _).mp hc
   have hs := List.isChain_iff_forall_rel_of_append_cons_cons.mp hchain he
   omega
 
@@ -110,7 +105,7 @@ private theorem isolated_class {n : Nat} {σ : Equiv.Perm (Fin (n + 1))}
 private theorem nonconsecutive_has_step {n : Nat} {σ : Equiv.Perm (Fin (n + 1))}
     (u : ReducedWords n σ) (hc : ¬ consecutive u.val) :
     ∃ v : ReducedWords n σ, v ≠ u ∧ commutationStep u v := by
-  rw [consecutive_iff_chain, List.isChain_iff_forall_rel_of_append_cons_cons] at hc
+  rw [consecutive_chain, List.isChain_iff_forall_rel_of_append_cons_cons] at hc
   push Not at hc
   obtain ⟨i, j, p, q, hu, h₁, h₂⟩ := hc
   have hr := u.property.1

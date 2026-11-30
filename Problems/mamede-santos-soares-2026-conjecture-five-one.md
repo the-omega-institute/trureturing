@@ -57,6 +57,23 @@ finiteness. `Mamede/ExcursionSpikes.lean` supplies the nonoscillating witness.
 `Mamede/SingletonCount.lean` proves the count restriction using the frozen
 shape and deletion theorems.
 
+## Registration
+
+Two public helper theorems have unfinished four-slot escape audits under
+[issue #36745](https://github.com/the-omega-institute/trureturing/issues/36745).
+
+- `CommutationClasses.adjacent_position` requires a source-selected readout of
+  `adjacent n k` in `Equiv.Perm (Fin (n + 1))` for the full natural-number
+  telescope. The missing binding must establish the equality with the swap
+  of `position n k` and `position n (k + 1)`, actual positivity, a rejected
+  realization, whole-family sensitivity and dependence on the selected
+  observation, including the degenerate ranks and indices.
+- `ExcursionSpikes.consecutive_chain` requires a source-selected observation
+  of `consecutive w` or `w.IsChain` for every `w : List Nat`, with an exact
+  equivalence bridge to the original biconditional. The missing binding must
+  establish actual positivity, rejected realization, whole-family sensitivity
+  and observational dependence, accounting for empty and singleton words.
+
 ## Triage
 
 The kernel-checked proof applies in every positive rank. Its count bound
