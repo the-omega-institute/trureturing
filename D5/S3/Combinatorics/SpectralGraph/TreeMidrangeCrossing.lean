@@ -445,8 +445,10 @@ private theorem scalar_sign_comparisons (hT : G.IsTree) (hn : 5 ≤ Fintype.card
         (Fintype.card (Outside G) - leaves G) +
         (Fintype.card (Middle G) - (midrank (Fintype.card V) - leaves G)) := by omega
     rw [hi, Nat.add_le_add_iff_left, ← he]
-    unfold forestEigenvalue
-    exact le_congr (by ac_rfl) rfl
+    let e := forestEigenvalue G (midrank (Fintype.card V) - leaves G) hjpos hj
+    change (s * e + (2 / (Fintype.card V : ℝ) + sign * (6 * s ^ 2)) ≤ 0) ↔
+      (2 / (Fintype.card V : ℝ) + s * e + sign * (6 * s ^ 2) ≤ 0)
+    rw [← add_assoc, add_comm (s * e)]
   have hupper := D5.S3.Combinatorics.SpectralGraph.BonettoSignature.posIndex_le_of_form
     (centered_hermitian G s) (comparison_hermitian G s 1)
     (fun x hx => hx.trans_le (comparison_forms G s hs hs' x).2)
