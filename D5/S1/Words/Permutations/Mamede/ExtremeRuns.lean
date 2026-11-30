@@ -6,8 +6,6 @@
    utility: none
    digest: Reduced words share extreme generators, which force initial runs. -/
 
-module
-
 import D5.S1.Words.Permutations.MamedeCrossing
 
 /-! Reduced words share extreme generators, which force initial runs. -/
@@ -591,5 +589,35 @@ decreasing_by
   rw [hau, List.length_append]
   have : 0 < p.length := List.length_pos_iff.mpr hp
   omega
+
+private theorem ascending_split_last (m M : Nat) (h : m < M) :
+    ascending m M = ascending m (M - 1) ++ [M] := by
+  unfold ascending
+  rw [show M - m + 1 = (M - 1 - m + 1) + 1 by omega,
+    List.range_succ, List.map_append]
+  simp
+  omega
+
+private theorem descending_split_first (m M : Nat) (h : m < M) :
+    descending M m = M :: descending (M - 1) m := by
+  unfold descending
+  rw [show M - m + 1 = (M - 1 - m + 1) + 1 by omega, List.range_succ_eq_map]
+  simp only [List.map_cons, Nat.sub_zero, List.map_map]
+  congr 1
+  apply List.map_congr_left
+  intro k hk
+  simp only [Function.comp_apply, Nat.succ_eq_add_one]
+  omega
+
+private theorem ascending_reverse (m M : Nat) (h : m ≤ M) :
+    (ascending m M).reverse = descending M m := by
+  unfold ascending descending
+  apply List.ext_getElem
+  · simp
+  · intro k hk _
+    have hlen : k < M - m + 1 := by simpa using hk
+    simp only [List.getElem_reverse, List.getElem_map, List.getElem_range,
+      List.length_map, List.length_range]
+    omega
 
 end D5.S1.Words.Permutations.Mamede.SingletonCount

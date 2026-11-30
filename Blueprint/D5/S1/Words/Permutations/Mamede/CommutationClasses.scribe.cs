@@ -34,7 +34,7 @@ internal sealed class CommutationClassesDocument : IScribeDocumentDefinition
             DescribeDefinition("commutationStep", "mamede-commutation-step", "Elementary commutation",
                 AtPermutation(All("w", Words, All("v", Words, Seq(
                     Call("commutationStep", W, V), Sp, Iff, Sp, Neighbors())))),
-                "A move swaps neighboring letters i and j whose indices differ by more than one."),
+                "The operation join concatenates p, the indicated two letters, and q. A move swaps those letters when their indices differ by more than one."),
             DescribeDefinition("ClassQuotient", "mamede-commutation-quotient", "Commutation quotient",
                 AtPermutation(Equal(Classes, Call("Quot", Call("commutationStep", N, Sigma)))),
                 "The quotient identifies two reduced words when an elementary sequence of commutations connects them."),
@@ -58,8 +58,8 @@ internal sealed class CommutationClassesDocument : IScribeDocumentDefinition
 
     private static Formula Neighbors()
     {
-        Formula body = Seq(Equal(W, Call("join", P, I, J, Q)), Sp, Land, Sp,
-            Equal(V, Call("join", P, J, I, Q)), Sp, Land, Sp, Open,
+        Formula body = Seq(Equal(Call("val", W), Call("join", P, I, J, Q)), Sp, Land, Sp,
+            Equal(Call("val", V), Call("join", P, J, I, Q)), Sp, Land, Sp, Open,
             I, Sp, Plus, Sp, D(1), Sp, Lt, Sp, J, Sp, Lor, Sp,
             J, Sp, Plus, Sp, D(1), Sp, Lt, Sp, I, Close);
         foreach (var name in new[] { "j", "i" })

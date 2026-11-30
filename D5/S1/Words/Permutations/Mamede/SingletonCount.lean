@@ -6,13 +6,11 @@
    utility: none
    digest: The finite singleton commutation-class count belongs to zero, one, two, and four. -/
 
-module
-
-public import D5.S1.Words.Permutations.Mamede.CommutationClasses
+import Batteries.Tactic.OpenPrivate
+import D5.S1.Words.Permutations.Mamede.CommutationClasses
 import D5.S1.Words.Permutations.MamedeDeletionEquiv
 import D5.S1.Words.Permutations.Mamede.ExcursionSpikes
-import all D5.S1.Words.Permutations.Mamede.ExtremeRuns
-import all D5.S1.Words.Permutations.Mamede.ExtremeTurns
+import D5.S1.Words.Permutations.Mamede.ExtremeTurns
 
 /-! The finite singleton commutation-class count belongs to zero, one, two, and four. -/
 
@@ -21,6 +19,16 @@ namespace D5.S1.Words.Permutations.Mamede.SingletonCount
 open MamedeAdjacentWords MamedeCrossing MamedeGuardedWalk
 
 /-! The remaining first-orientation endpoint configurations. -/
+
+open private product_append position_val position_val_add_one product_fixed upper_fixed
+  upper_endpoint_run consecutive_chain lower_endpoint_run ascending_bounds descending_bounds
+  ascending_left descending_left descending_right ascending_right nonempty_of_head reduced_suffix
+  transfer_generator_bounds extremes_of_same_product consecutive_suffix next_after equal_length
+  extreme_starter_unique ascending_split_last descending_split_first ascending_reverse
+  from D5.S1.Words.Permutations.Mamede.ExtremeRuns
+open private first_marker ascending_split_first reduced_prefix compare_before_extremes Words
+  reverseEquiv same_left same_right exchanged_extremes_count
+  from D5.S1.Words.Permutations.Mamede.ExtremeTurns
 
 private theorem nonempty_head_form {w : List Nat} {k : Nat} (h : w.head? = some k) :
     w = k :: w.tail := by cases w <;> simp_all
@@ -63,10 +71,6 @@ private theorem extreme_direction (n m M : Nat) (w : List Nat)
       (List.mem_append_right t (List.mem_of_getLast? (descending_right i M hiM)))
     have he : i = m := him.antisymm (hb i hii).1
     exact Or.inr (he ▸ het)
-
-private theorem reverse_ascending (m M : Nat) (h : m ≤ M) :
-    (descending M m).reverse = ascending m M := by
-  rw [← ascending_reverse m M h, List.reverse_reverse]
 
 private theorem last_min_run (n m : Nat) (σ : Equiv.Perm (Fin (n + 1)))
     (u : Words n σ) (hm : m ∈ u.val) (h : ∀ k ∈ u.val, m ≤ k) :
@@ -602,7 +606,7 @@ decreasing_by exact ht
 
 /-- Mamede–Santos–Soares Conjecture 5.1 for every positive rank and every
 permutation, counted on the quotient of reduced words by commutations. -/
-public theorem singleton_commutation_class_count (n : Nat) (_hn : 1 ≤ n)
+theorem singleton_commutation_class_count (n : Nat) (_hn : 1 ≤ n)
     (σ : Equiv.Perm (Fin (n + 1))) :
     Nat.card (CommutationClasses.SingletonClasses n σ) ∈ ({0, 1, 2, 4} : Finset Nat) := by
   classical

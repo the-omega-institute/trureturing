@@ -10,7 +10,7 @@ internal sealed class SingletonCountDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/Words/mamede2026commutation");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The possible numbers of singleton commutation classes are zero, one, two, and four.",
+        "Each singleton commutation-class count belongs to {0,1,2,4}.",
         H("Mamede–Santos–Soares Conjecture 5.1"),
         Blocks(Describe.Lean(
             DescribeId.Create("mamede-singleton-commutation-class-count"),

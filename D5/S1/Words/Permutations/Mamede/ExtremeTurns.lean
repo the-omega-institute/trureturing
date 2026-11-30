@@ -6,9 +6,8 @@
    utility: none
    digest: Exchanged extreme positions constrain the count through four endpoint slots. -/
 
-module
-
-import all D5.S1.Words.Permutations.Mamede.ExtremeRuns
+import Batteries.Tactic.OpenPrivate
+import D5.S1.Words.Permutations.Mamede.ExtremeRuns
 import D5.S1.Words.Permutations.Mamede.CommutationClasses
 
 /-! Exchanged extreme positions constrain the count through four endpoint slots. -/
@@ -17,35 +16,14 @@ namespace D5.S1.Words.Permutations.Mamede.SingletonCount
 
 open MamedeAdjacentWords MamedeCrossing MamedeGuardedWalk
 
-private theorem ascending_split_last (m M : Nat) (h : m < M) :
-    ascending m M = ascending m (M - 1) ++ [M] := by
-  unfold ascending
-  rw [show M - m + 1 = (M - 1 - m + 1) + 1 by omega,
-    List.range_succ, List.map_append]
-  simp
-  omega
-
-private theorem descending_split_first (m M : Nat) (h : m < M) :
-    descending M m = M :: descending (M - 1) m := by
-  unfold descending
-  rw [show M - m + 1 = (M - 1 - m + 1) + 1 by omega, List.range_succ_eq_map]
-  simp only [List.map_cons, Nat.sub_zero, List.map_map]
-  congr 1
-  apply List.map_congr_left
-  intro k hk
-  simp only [Function.comp_apply, Nat.succ_eq_add_one]
-  omega
-
-private theorem ascending_reverse (m M : Nat) (h : m ≤ M) :
-    (ascending m M).reverse = descending M m := by
-  unfold ascending descending
-  apply List.ext_getElem
-  · simp
-  · intro k hk _
-    have hlen : k < M - m + 1 := by simpa using hk
-    simp only [List.getElem_reverse, List.getElem_map, List.getElem_range,
-      List.length_map, List.length_range]
-    omega
+open private product_append product_cons position_val adjacent_position product_fixed upper_fixed
+  upper_endpoint_run product_reverse singleton_reverse reflect reflect_reflect rev_position
+  product_reflect consecutive_reflect reduced_reflect reflect_descending lower_endpoint_run
+  ascending_bounds ascending_left descending_left descending_right nonempty_of_head reduced_suffix
+  smallest_start_run largest_start_run upper_bound_of_same_product lower_bound_of_same_product
+  transfer_generator_bounds extremes_of_same_product consecutive_suffix next_after equal_length
+  extreme_starter_unique ascending_split_last descending_split_first ascending_reverse
+  from D5.S1.Words.Permutations.Mamede.ExtremeRuns
 
 private theorem ascending_moves_top (n m M : Nat) (hm : 1 ≤ m) (h : m ≤ M ∧ M ≤ n) :
     wordProduct n (ascending m M) (position n (M + 1)) = position n m := by
@@ -308,17 +286,6 @@ private theorem ascending_split_first (m M : Nat) (h : m < M) :
   apply List.map_congr_left
   intro k hk
   simp only [Function.comp_apply, Nat.succ_eq_add_one]
-  omega
-
-private theorem reflect_ascending (n m M : Nat) (h : m ≤ M ∧ M ≤ n) :
-    reflect n (ascending m M) = descending (n + 1 - m) (n + 1 - M) := by
-  have he : M - m + 1 = n + 1 - m - (n + 1 - M) + 1 := by omega
-  unfold reflect ascending descending
-  rw [List.map_map, ← he]
-  apply List.map_congr_left
-  intro k hk
-  have := List.mem_range.mp hk
-  simp only [Function.comp_apply]
   omega
 
 private theorem reduced_prefix {n : Nat} {p q : List Nat} (hw : reducedWord n (p ++ q)) :
