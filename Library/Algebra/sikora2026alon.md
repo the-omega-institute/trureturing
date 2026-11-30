@@ -7,6 +7,7 @@ doi: null
 url: https://arxiv.org/html/2611.37757v1#S9.Thmtheorem2
 claim: Question 9.2 asks whether the clipped collapse predicts the Alon–Tarsi join threshold to within a bound depending only on the chromatic number.
 strata_touched:
+  - D5/S3/Combinatorics/Graph/Coloring/SikoraAlonTarsiExtremal
   - D5/S3/Combinatorics/Graph/Coloring/SikoraAlonTarsiGapRefutation
 license: citation-only
 triage: anchor
