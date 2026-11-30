@@ -6,11 +6,21 @@
    utility: none
    digest: Two weak Laguerre tests along the finite derivative tower force real splitting. -/
 
-import D5.S3.Geometry.AlgebraicBoundary.TauCeti.Algebra.Polynomial.Sturm.CauchyIndex.Sequence
-import D5.S3.Geometry.AlgebraicBoundary.TauCeti.FieldTheory.IsRealClosed.Real
-import Mathlib.Tactic
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
+module
+
+public import D5.S3.Geometry.AlgebraicBoundary.TauCeti.Algebra.Polynomial.Sturm.CauchyIndex.Sequence
+public import D5.S3.Geometry.AlgebraicBoundary.TauCeti.FieldTheory.IsRealClosed.Real
+public import Lean.Elab.Tactic.Omega
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.SplitIfs
+public import Mathlib.Tactic.Tauto
+public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+
+public section
 
 /-! Multiplicity-resolved critical defects for real polynomials. -/
 
