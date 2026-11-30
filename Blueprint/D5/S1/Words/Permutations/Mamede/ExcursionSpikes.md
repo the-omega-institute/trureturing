@@ -1,0 +1,24 @@
+# Segment lengths of an interior excursion
+
+## Abstract
+
+An interior three-run excursion forces nonoscillation.
+
+**Theorem 1.1 (An interior excursion is nonoscillating).**
+
+$$\forall m \in Nat,\; \forall M \in Nat,\; \forall i \in Nat,\; \forall j \in Nat,\; \forall w \in \operatorname{List}\left(Nat\right),\; \forall p \in \operatorname{List}\left(Nat\right),\; \forall q \in \operatorname{List}\left(Nat\right),\; m < i \land i < M \land m < j \land j < M \land \operatorname{sourceShape}\left(m, M, i, j, w, p, q\right) \land \operatorname{consecutive}\left(w\right) \implies \neg \operatorname{oscillation}\left(w\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S1/Words/Permutations/Mamede/ExcursionSpikes.shaped_word_nonoscillating` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Ricardo Mamede, Jose Luis Santos, Diogo Soares (2026). *Maximum number of one-element commutation classes of a permutation*. DOI: [10.48550/arXiv.2601.09395](https://doi.org/10.48550/arXiv.2601.09395).
+
+*Commentary.*
+
+The source shape records a descent from j to m, an ascent from m to M, and a descent from M to i, with support bounds on the outer words. When both i and j are interior, the four turning letters occur consecutively among the spikes. The corresponding lengths j−m, M−m, and M−i have a strict middle maximum, obstructing both monotonicity directions.
+
+## References
+
+- Truth anchor: `D5/S1/Words/Permutations/Mamede/ExcursionSpikes.shaped_word_nonoscillating`
+- Dependency: [D5/S1/Words/Permutations/MamedeAdjacentWords](../MamedeAdjacentWords.md)
