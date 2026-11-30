@@ -10,7 +10,7 @@ module
 
 public import D5.S1.Deficit.Cocycles.AdditiveCarryCocycle
 public import Mathlib.Data.ZMod.Basic
-public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 import Mathlib.Tactic.Ring
 
 @[expose] public section
