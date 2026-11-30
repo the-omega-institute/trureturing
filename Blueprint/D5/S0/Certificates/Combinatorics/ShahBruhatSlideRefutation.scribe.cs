@@ -16,7 +16,7 @@ internal sealed class ShahBruhatSlideRefutationDocument : IScribeDocumentDefinit
     private static readonly Formula Nat = Seq(Mathbb, Grp(F.Id("N")));
     private static readonly Formula PairType = Seq(Nat, Sp, Times, Sp, Nat);
     private static readonly Formula Word = Call("List", Nat);
-    private static readonly Formula Steps = Call("List", Parenthesized(PairType));
+    private static readonly Formula Steps = Call("List", Par(PairType));
     private static readonly Formula Empty = Seq(OpenBracket, CloseBracket);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
@@ -57,7 +57,7 @@ internal sealed class ShahBruhatSlideRefutationDocument : IScribeDocumentDefinit
             H(title), StatementSource.FromAuthor(Disp(formula)), AssessedProvenance.FromLiterature(Source),
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
 
-    private static Formula Par(Formula x) => Parenthesized(x);
+    private static Formula Par(Formula x) => Seq(Open, x, Close);
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
     private static Formula All(Formula x, Formula type, Formula body) =>
