@@ -9,14 +9,14 @@
 /- admission_basis: open-problem-resolution, Dudarov et al., On the image of graph distance
    matrices, §2.3, unnumbered question after Theorem 11 (#36585).
    The printed denominator is n. The neighboring theorems use sqrt(n).
-   The Perron construction uses Matrix.perron_root_eq_positive_eigenvalue
-   and Matrix.eigenvalue_abs_le_perron_root.
 -/
 
-import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Combinatorics.SimpleGraph.Diam
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import D5.S3.Combinatorics.Graph.Distances.GraphDistance
 import D5.S3.Combinatorics.Graph.PerronFrobenius.MCMCSupplier.LinearAlgebra.Matrix.PerronFrobenius.Dominance
+import D5.S3.Combinatorics.SpectralGraph.CographDistanceCotree
 
 /-! The literal printed normalization in Dudarov et al., §2.3. -/
 
@@ -29,9 +29,7 @@ open scoped BigOperators ENNReal Topology
 
 namespace D5.S3.Combinatorics.SpectralGraph.PerronDiameter.PrintedNormalization
 
-/-- The native shortest-path distance matrix. -/
-def distanceMatrix {V : Type} (G : SimpleGraph V) : Matrix V V ℝ :=
-  fun i j => (G.dist i j : ℝ)
+open CographDistanceCotree (distanceMatrix)
 
 /-- Nonnegative Euclidean unit eigenvector at the actual spectral radius. -/
 def IsUnitPerron {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
@@ -45,7 +43,7 @@ private theorem distance_irreducible {V : Type} [Nontrivial V]
   have hpos : ∀ i j : V, i ≠ j → 0 < distanceMatrix G i j := by
     intro i j hij
     exact Nat.cast_pos.mpr (hc.pos_dist_of_ne hij)
-  refine ⟨fun i j => by unfold distanceMatrix; positivity, ?_⟩
+  refine ⟨fun i j => Nat.cast_nonneg (G.dist i j), ?_⟩
   let : Quiver V := Matrix.toQuiver (distanceMatrix G)
   have hsc : Quiver.IsStronglyConnected V := by
     intro i j
@@ -79,47 +77,23 @@ private theorem exists_unit_perron {V : Type} [Fintype V] [DecidableEq V] [Nontr
   have hEig : distanceMatrix G *ᵥ v = r • v := by
     dsimp only [v]
     rw [Matrix.mulVec_smul, he, smul_comm]
-  let z : V → ℂ := fun i => (v i : ℂ)
-  have zn : z ≠ 0 := by
-    intro hz
-    obtain ⟨i⟩ := (inferInstance : Nonempty V)
-    have hzero : (v i : ℂ) = 0 := congrFun hz i
-    exact (hv i).ne' (by exact_mod_cast hzero)
-  have ze : (distanceMatrix G).map (algebraMap ℝ ℂ) *ᵥ z = (r : ℂ) • z := by
-    ext i
-    have hh : (distanceMatrix G *ᵥ v) i = r * v i := by simpa using congrFun hEig i
-    simpa [z, smul_eq_mul, Matrix.mulVec, dotProduct, Matrix.map_apply] using
-      congrArg (fun a : ℝ => (a : ℂ)) hh
-  have hm := Matrix.mem_spectrum_of_eigenvalue zn ze
+  have hreal : r ∈ spectrum ℝ (distanceMatrix G) :=
+    Matrix.mem_spectrum_of_eigenvalue (Pi.ne_zero_of_pos hw) he
+  have hcomplex : (r : ℂ) ∈ spectrum ℂ ((distanceMatrix G).map (algebraMap ℝ ℂ)) := by
+    rw [Matrix.mem_spectrum_iff_isRoot_charpoly, Matrix.charpoly_map]
+    exact (Matrix.mem_spectrum_iff_isRoot_charpoly.mp hreal).map
   refine ⟨r, v, ⟨hr.le, fun i => (hv i).le, hunit, hEig, ?_⟩, hv⟩
-  rw [spectralRadius_eq_of_unital]
-  apply le_antisymm
-  · refine iSup₂_le fun μ hμ => ?_
-    have hb := Matrix.eigenvalue_abs_le_perron_root hirr hirr.nonneg hμ
-    rw [hroot] at hb
-    simpa only [← coe_nnnorm, ENNReal.ofReal_coe_nnreal] using ENNReal.ofReal_le_ofReal hb
-  · have hl : (‖(r : ℂ)‖₊ : ℝ≥0∞) = ENNReal.ofReal r := by
-      simp [Complex.nnnorm_real, Real.nnnorm_of_nonneg hr.le, ENNReal.ofReal_eq_coe_nnreal hr.le]
-    rw [← hl]
-    exact le_iSup_of_le (r : ℂ) (le_iSup_of_le hm le_rfl)
-
-private theorem path_walk_index_le {n : ℕ} {i j : Fin n}
-    (w : (SimpleGraph.pathGraph n).Walk i j) : j.val ≤ i.val + w.length := by
-  induction w with
-  | nil => simp
-  | cons h w ih =>
-    have hadj := SimpleGraph.pathGraph_adj.mp h
-    simp only [SimpleGraph.Walk.length_cons]
-    omega
-
-private theorem path_diam_lower (n : ℕ) : n + 1 ≤ (SimpleGraph.pathGraph (n + 2)).diam := by
-  let G := SimpleGraph.pathGraph (n + 2)
-  have hc : G.Connected := SimpleGraph.connected_pathGraph_add_one (n + 1)
-  obtain ⟨w, hw⟩ := hc.exists_walk_length_eq_dist (0 : Fin (n + 2)) (Fin.last (n + 1))
-  have hlen := path_walk_index_le w
-  have hdist : n + 1 ≤ G.dist 0 (Fin.last (n + 1)) := by
-    simpa [hw] using hlen
-  exact hdist.trans (SimpleGraph.dist_le_diam (SimpleGraph.connected_iff_ediam_ne_top.mp hc))
+  rw [spectralRadius_eq_of_unital, ← sSup_image]
+  have hgreatest : IsGreatest
+      ((fun μ : ℂ => (‖μ‖₊ : ℝ≥0∞)) '' spectrum ℂ ((distanceMatrix G).map (algebraMap ℝ ℂ)))
+      (ENNReal.ofReal r) := by
+    refine ⟨⟨(r : ℂ), hcomplex, ?_⟩, ?_⟩
+    · simp [Complex.nnnorm_real, Real.nnnorm_of_nonneg hr.le, ENNReal.ofReal_eq_coe_nnreal hr.le]
+    · rintro _ ⟨μ, hμ, rfl⟩
+      have hb := Matrix.eigenvalue_abs_le_perron_root hirr hirr.nonneg hμ
+      rw [hroot] at hb
+      simpa only [← coe_nnnorm, ENNReal.ofReal_coe_nnreal] using ENNReal.ofReal_le_ofReal hb
+  exact hgreatest.isLUB.sSup_eq
 
 /-- Cauchy–Schwarz bounds the printed coordinate mean by the reciprocal square root of order. -/
 private theorem sum_le_sqrt_card {V : Type} [Fintype V] (v : V → ℝ)
@@ -141,7 +115,12 @@ theorem result : ¬ claim := by
   let n := max N 16
   let G := SimpleGraph.pathGraph (n + 2)
   have hc : G.Connected := SimpleGraph.connected_pathGraph_add_one (n + 1)
-  have hdiam : n + 1 ≤ G.diam := path_diam_lower n
+  have hdist : G.dist 0 (Fin.last (n + 1)) = n + 1 := by
+    simpa [Nat.dist_zero_left] using OmegaMath.Combinatorics.Graph.GraphDistance.pathGraph_dist
+      (0 : Fin (n + 2)) (Fin.last (n + 1))
+  have hdiam : n + 1 ≤ G.diam := by
+    rw [← hdist]
+    exact SimpleGraph.dist_le_diam (SimpleGraph.connected_iff_ediam_ne_top.mp hc)
   have hn : N ≤ n := le_max_left _ _
   have hsize : 16 ≤ n := le_max_right _ _
   have hd : 1 ≤ G.diam := by omega

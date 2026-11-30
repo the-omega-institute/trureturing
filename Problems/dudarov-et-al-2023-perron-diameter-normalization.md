@@ -30,19 +30,23 @@ $$0\le \frac{S}{n}\le\frac{1}{\sqrt n}=\frac{1}{\sqrt{d+1}}\longrightarrow 0.$$
 The proposed right-hand side tends to $1/\sqrt 2$. For a direct
 contradiction choose the path so that $f(d)>-1/2$ and $n\ge16$. Then
 $S/n\le 1/4 < (1+f(d))/\sqrt 2$. The argument allows either sign for $f$.
-The Lean proof uses the lower bound $m+1\le\operatorname{diam}(P_{m+2})$
-from the walk between the first and last vertices, which suffices to take the
-diameter beyond the convergence threshold.
+If $N$ is the convergence threshold for $f(d)>-1/2$, the Lean proof takes
+$m=\max(N,16)$ and uses `OmegaMath.Combinatorics.Graph.GraphDistance.pathGraph_dist`
+to compute distance $m+1$ between the first and last vertices of $P_{m+2}$.
+The diameter is therefore at least $m+1$, and the order $m+2$ is at least $16$.
+[Path formula](../D5/S3/Combinatorics/Graph/Distances/GraphDistance.lean#L61)
 
-The sole resolution edge is `PrintedNormalization.result` for
-`PrintedNormalization.claim`. The claim quantifies first over one $f$ and its
-limit, then over every finite connected simple graph of positive diameter and
-every nonnegative unit distance eigenvector at the spectral radius.
-`PrintedNormalization.distanceMatrix` casts native shortest-path edge counts
-to real entries. `PrintedNormalization.IsUnitPerron` requires a nonnegative
+`PrintedNormalization.claim` quantifies first over one $f$ and its limit,
+then over every finite connected simple graph of positive diameter with
+decidable equality on vertices and every pair $(r,v)$ satisfying
+`PrintedNormalization.IsUnitPerron G r v`. That predicate uses the frozen
+`CographDistanceCotree.distanceMatrix`, which takes any simple graph and casts
+`G.dist` on its native vertices to real entries. It requires a nonnegative
 real eigenvalue, coordinate nonnegativity, unit squared norm, the matrix
 eigenvector equation and equality of the eigenvalue with the spectral radius
-of the complexified matrix. The result has type `¬ claim`.
+of the complexified matrix. `PrintedNormalization.result` has type `¬ claim`
+and is the sole §3.2 `open-problem-resolution` for the printed statement.
+[Distance matrix](../D5/S3/Combinatorics/SpectralGraph/CographDistanceCotree.lean#L27) · [Printed refutation](../D5/S3/Combinatorics/SpectralGraph/PerronDiameter/PrintedNormalization.lean#L112)
 
 ## Square-root denominator
 
@@ -75,12 +79,14 @@ $f(0)=\sqrt2-1$. The paper's Theorem 11 gives the stronger bound at $d=2$.
 
 | Lean declaration | Statement it supplies |
 | --- | --- |
-| `CoordinateBounds.sq_sum_lower_bound` | Squared estimate on a finite index type of cardinality at least two for a symmetric real kernel with zero diagonal, triangle inequality and off-diagonal entries in $[1,d]$, where $d\ge1$. |
-| `GraphEstimate.distance_eigenvector_sq_sum_lower_bound` | Squared estimate for `SimpleGraph.dist` on a finite connected graph of positive diameter. |
-| `GraphEstimate.diameterImprovement`, `GraphEstimate.diameterImprovement_pos`, `GraphEstimate.tendsto_diameterImprovement` | The correction on natural diameters, strict positivity including zero, and its limit at infinity. |
-| `GraphEstimate.distance_eigenvector_normalized_lower_bound` | Square-root-normalized estimate on every finite connected graph, including the singleton. |
+| [`CoordinateBounds.sq_sum_lower_bound`](../D5/S3/Combinatorics/SpectralGraph/PerronDiameter/CoordinateBounds.lean#L24) | $2dS^2\ge(d+1)n+d-1$ for a symmetric real kernel with zero diagonal, the triangle inequality and off-diagonal entries in $[1,d]$ on a finite index type of cardinality $n\ge2$. The entry bounds imply $d\ge1$. |
+| [`GraphEstimate.distance_eigenvector_sq_sum_lower_bound`](../D5/S3/Combinatorics/SpectralGraph/PerronDiameter/GraphEstimate.lean#L123) | The same squared inequality for `SimpleGraph.dist` on every finite connected simple graph of positive diameter. |
+| [`GraphEstimate.diameterImprovement`](../D5/S3/Combinatorics/SpectralGraph/PerronDiameter/GraphEstimate.lean#L37) | The correction $f\colon\mathbb N\to\mathbb R$ defined by $f(0)=\sqrt2-1$ and $f(d)=\sqrt{1+1/d}-1$ for $d\ge1$. |
+| [`GraphEstimate.distance_eigenvector_positive_vanishing_correction`](../D5/S3/Combinatorics/SpectralGraph/PerronDiameter/GraphEstimate.lean#L139) | One statement gives $f(k)>0$ for every $k\in\mathbb N$, $f(k)\to0$ as $k\to\infty$, and $(1+f(d))/\sqrt2\le S/\sqrt n$ on every finite connected simple graph, with equality when $d=0$. |
 
-The positive theorems assume a nonnegative unit vector and the pointwise
-distance eigenvector equation. Every unit Perron vector with the sign fixed
-in §2.3 satisfies those hypotheses. The two normalizations concern one source
-problem. [PR #36610](https://github.com/the-omega-institute/trureturing/pull/36610)
+The estimate theorems assume a nonnegative unit vector and the pointwise
+eigenvector equation for the stated kernel. The graph estimates therefore
+apply to every unit Perron vector with the sign fixed in §2.3. The positive
+estimate uses §3.2 `escape-witness` admission. Its proof uses the sum of the
+products of the two nonnegative coordinate gaps in the squared estimate.
+[PR #36610](https://github.com/the-omega-institute/trureturing/pull/36610)
