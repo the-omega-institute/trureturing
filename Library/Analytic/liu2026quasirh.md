@@ -15,6 +15,8 @@ triage: anchor
 
 The source is [arXiv:2610.12234v2](https://arxiv.org/pdf/2610.12234v2), submitted 8 October 2026 and revised 12 October 2026. It is a preprint; the paper reports Lean formalizations of its extensions, but this repository has not independently built that external Lean code. This card records the analytic statement and its interface to the existing OpenAI 7/8 source, without treating the result as a proof of the Riemann hypothesis.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## The new boundary
 
 Let $F=\mathbb Q(\sqrt{-3})$ and let $\beta_*$ be the supremum of the real parts of nontrivial zeros of all primitive finite-order Hecke $L$-functions over $F$, together with $1/2$. The main theorem (Theorem 27.1 in v2) states
@@ -67,7 +69,7 @@ It is therefore an optimization and iteration of the already recorded OpenAI 7/8
 
 ## Robin and FIB boundary
 
-This improves the zero-free input used by the project's sextic packet, but it does not locate zeros on $\Re s=1/2$, give a square-root Möbius bound, or estimate the complete signed Robin residual. In particular, the new number $B_{\mathrm{new}}$ cannot be inserted into an existing $7/8$-based FIB estimate without rechecking every parameter-dependent inequality. The Robin/RH bridge remains open.
+This improves the zero-free input used by the project's sextic packet, but it does not locate zeros on $\Re s=1/2$, give a square-root Möbius bound, or estimate the complete signed Robin residual. In particular, the new number $B_{\mathrm{new}}$ cannot be inserted into an existing $7/8$-based FIB estimate without rechecking every parameter-dependent inequality. A bridge from this input to the signed response remains open.
 
 ## Comparison with the 0.8748087 tracker ledger
 
@@ -1242,7 +1244,7 @@ and [(J20)](../Fourier/liu2026quasirhdual.md#an-untruncated-sufficient-target-fo
 and the smaller-$P$, truncated actual-Type-II target
 [(J24)](../Fourier/liu2026quasirhdual.md#a-direct-repeat-tail-and-a-smaller-sufficient-head).
 None of these head estimates is supplied; the full inverse-fourth saving, signed Robin
-restoration and RH remain open.
+restoration remains open.
 
 ## Actual-family finite measurements
 
@@ -1762,7 +1764,7 @@ saving $\nu=1/100000$. Neither form of the remaining high-conductor
 estimate is supplied here. The new application removes the repeated-factor
 cutoff from the paid low-conductor portion and simplifies the sufficient
 full-coefficient target; the full inverse-fourth strict improvement,
-signed Robin restoration and RH remain open. No literature-priority or
+signed Robin restoration remains open. No literature-priority or
 local Lean-certification claim is made.
 
 
@@ -1871,14 +1873,14 @@ $$
 \tag{C20}
 $$
 
-Indeed, the two $P$ regions partition the same original ordered sum;
+Indeed, the two $P$ regions partition the same original ordered sum.
 combine (C18), (C20) and the paid cubic block. No claim that masking
 reduces interference is used. This target retains the coprime squarefree
 pairs $h=\alpha=\beta=1$, so the hardest actual Möbius cross-core
 correlation remains. The gain is the additional paid sector and the
 removal of the total primitive-conductor selector from the sufficient
 unpaid input. The large parity-disagreement estimate (C20), full moment
-improvement, signed Robin restoration and RH remain unproved. This is
+improvement, signed Robin restoration remains unproved. This is
 an application of the existing operator bounds, without a literature-priority
 claim or local Lean certification.
 
@@ -2030,8 +2032,7 @@ not a bound for deleting just those columns from the original moment.
 Balanced two-prime factors and their cross-correlations remain.
 
 No estimate below $B_*$ for this remaining Type-II contraction is
-supplied. The full inverse-fourth improvement, signed Robin restoration
-and RH remain open; this application has no local Lean certification or
+supplied. The full inverse-fourth improvement, signed Robin restoration remains open; this application has no local Lean certification or
 literature-priority claim.
 
 
@@ -2211,8 +2212,7 @@ paid support exclusion in (C24). Coefficients on other columns change
 as well; the operation is not deletion of only that set from the
 original moment. For $0<\nu<B_*-13/12$, the unpaid (C20) can be sought
 with this explicit smooth remainder. The required Type-II gain, full
-inverse-fourth improvement, signed Robin restoration and RH remain
-open. These source-conditional applications carry neither local Lean
+inverse-fourth improvement, signed Robin restoration remains open. These source-conditional applications carry neither local Lean
 certification nor a literature-priority claim.
 
 
@@ -2515,7 +2515,7 @@ a masked correlation or the recombination of different finite
 components. It assumes a fixed nonzero profile and makes no uniform
 varying-profile assertion. The prime theorem and Haar inequality are
 reused classical inputs; cancellation in the actual row kernel,
-(C20), signed Robin restoration and RH remain open. No analytic Lean
+(C20), signed Robin restoration remains open. No analytic Lean
 certification or literature-priority claim is made.
 
 ### Cofactor recursion and the actual prime-slot capacity
@@ -2644,11 +2644,11 @@ $-0.1603369703$ at $U=128$ and $0.2490045477$ at $U=4096$. Those bump
 values use binary64 and are not interval certificates.
 
 The new split reconstructs the complete signed identity
-$\mathcal T=H_2+E_{6,\,\mathrm{small}\ P}+E_{6,\,\mathrm{large}\ P}$;
+$\mathcal T=H_2+E_{6,\,\mathrm{small}\ P}+E_{6,\,\mathrm{large}\ P}$.
 its full smooth moments agree with the retained earlier baseline. These
 finite outputs give no uniform power estimate or local Lean certification.
 The upper bound required in (C20), full inverse-fourth improvement,
-signed Robin restoration and RH remain unproved.
+signed Robin restoration remains unproved.
 
 ## The actual radial column mean with both Type-II coefficients
 
@@ -2964,14 +2964,13 @@ Equations (C41)–(C50) supply the actual radial density input missing
 from a direct use of [Xu–Sang v2, (3.9)](https://arxiv.org/html/2610.17675v2).
 They do not give a full weighted Gram formula or a positive actual
 theta main term. For a ray group of order $h$, two class indicators
-give this trivial-trivial Fourier component coefficient $h^{-2}$;
+give this trivial-trivial Fourier component coefficient $h^{-2}$.
 general finite weights give their own trivial-trivial coefficient.
 The remaining ray modes, unit and angular factors, common-$e$ signed
 detector, all cores and column gcds, nonexceptional frequencies, bad
 duals and their joint profile costs still require estimates on the
 same original $\beta$ rows. No moving-$U$ replacement of $b_U$ is used.
-The complete J29/J40 contraction, signed Robin restoration and RH
-remain open; there is no Lean certification or priority claim here.
+The complete J29/J40 contraction and signed Robin restoration remain open; there is no Lean certification or priority claim here.
 
 ## Four-factor exceptional continuation
 
