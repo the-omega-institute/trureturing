@@ -62,6 +62,16 @@ internal sealed class Q9ThirteenPureComplementDocument : IScribeDocumentDefiniti
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("A pure line on eight banks leaves three possible complementary shapes. A complementary star is excluded by connectivity. The six-bank complement forces a smaller pure star on the first colour. The complementary cycle has capacity 110, below the required 129."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-thirteen-six-bank-word"),
+                DeclarationHandle.Create(Directory + "Q9SevenShellExclusion.pure_word_le_six"),
+                H("A thirteen-pure candidate has a pure word on at most six banks"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Use a transverse cube action to put a smallest seven-bank pure support in its representative position. In the complementary shortening, the row at bank 1 kills the coefficient at bank 3. The two remaining coefficients generate four projective lines. Their supports are two stars and two seven-bank translates.")),
+                    Paragraph(Text("The union of two of these supports has eight banks. A two-bank overlap gives incompatible ratios for the two star words, by parity orthogonality. A three-bank overlap completes a smaller pure star in the first colour. The remaining connected component must occupy a seven-bank translate and have a mixed bank.")),
+                    Paragraph(Text("At a mixed vertex, shortening to a line confines the five free coordinates to one ternary shell. Even transverse translations identify anchors with the same parity. Unsigned adjacency modulo two recovers the other parity, including vertices outside the seven chosen banks. The joint chosen capacity is at most 125 after the forbidden contacts are removed. This excludes a smallest pure word of size seven at the required occupancy of 129."))),
                 DescribeRole.Theorem)),
         []));
 }
