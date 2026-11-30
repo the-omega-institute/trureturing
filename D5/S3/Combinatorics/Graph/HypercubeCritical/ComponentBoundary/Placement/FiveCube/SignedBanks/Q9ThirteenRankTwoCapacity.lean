@@ -52,7 +52,7 @@ def rowValue (row label : Pair) : ZMod 3 := row.1 * label.1 + row.2 * label.2
 
 private def oddMask (p : Mask) : Bool := (BitVec.ofNat 4 p.val).cpop.toNat % 2 == 1
 
-private inductive RedPosition
+inductive RedPosition
   | leaf (i : Fin 5)
   | center
   | pair (i j : Fin 5)
