@@ -4,7 +4,7 @@
    mirror-E: none(waiver:no-computational-evidence)
    anchors: []
    utility: none
-   digest: Cyclic interval starts are unique and their deletion chains are disjoint. -/
+   digest: Proper nonempty cyclic arcs have unique starts on disjoint deletion chains. -/
 
 import D5.S3.Combinatorics.Graph.MutualVisibility.PairPayments
 
