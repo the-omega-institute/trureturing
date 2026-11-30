@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.VectorSpaces;
 internal sealed class ClosedCoboundaryRangeDocument : IScribeDocumentDefinition
 {
     private static Formula Call(string name, params Formula[] args) =>
-        new Formula.Apply(F.Id(name), args);
+        new Formula.Apply(F.Id(name), [.. args]);
     private static Formula All(string name, Formula type, Formula body) =>
         Seq(Forall, Sp, F.Id(name), Colon, Sp, type, Comma, Sp, body);
     private static Formula Ex(string name, Formula type, Formula body) =>
