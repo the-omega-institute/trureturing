@@ -119,19 +119,6 @@ theorem exists_subset_card_sum_iff_fiberCounts
 
 end Histogram
 
-/-- The attainable ordered triple counts for fixed `B` and fixed cardinality of `A` are
-determined by the multiplicities of the difference weights, including weight zero. -/
-theorem exists_tripleCount_iff_fiberCounts {G : Type*} [AddGroup G] [DecidableEq G]
-    [Fintype G] (B : Finset G) (s k : ℕ) :
-    let I := Finset.univ.image (differenceWeight B)
-    (∃ A : Finset G, A.card = s ∧ tripleCount A B = k) ↔
-      ∃ c : ℕ → ℕ, (∀ i ∈ I, c i ≤ fiberCard Finset.univ (differenceWeight B) i) ∧
-        (∑ i ∈ I, c i) = s ∧ (∑ i ∈ I, c i * i) = k := by
-  simpa only [tripleCount_eq_sum_differenceWeight, Finset.subset_univ, true_and, id_eq]
-    using exists_subset_card_sum_iff_fiberCounts (Finset.univ : Finset G)
-      (Finset.univ.image (differenceWeight B)) (differenceWeight B) id
-      (fun _ ha => Finset.mem_image_of_mem _ ha) s k
-
 section Coefficients
 
 variable {α ι : Type*}

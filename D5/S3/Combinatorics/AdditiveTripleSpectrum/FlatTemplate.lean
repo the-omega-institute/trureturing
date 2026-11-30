@@ -77,16 +77,6 @@ theorem templateFlat_pairwiseDisjoint (d : Fin ℓ → ℕ) :
   apply hij (templateOffset_injective ?_)
   simpa [templatePoint, templateDirection] using (congrArg Prod.snd hv).symm
 
-theorem finrank_flatTemplateSpace (d : Fin ℓ → ℕ) :
-    Module.finrank (ZMod 3) (FlatTemplateSpace d) = (∑ i, d i) + (ℓ - 1) := by
-  have e : TemplateOffsetIndex ℓ ≃ Fin (ℓ - 1) :=
-    { toFun := fun i => ⟨i.val.val - 1, by have := i.val.isLt; have := i.property; omega⟩
-      invFun := fun j => ⟨⟨j.val + 1, by have := j.isLt; omega⟩, Nat.succ_ne_zero _⟩
-      left_inv := fun i => Subtype.ext (Fin.ext (by have := i.property; dsimp; omega))
-      right_inv := fun j => Fin.ext rfl }
-  rw [Module.finrank_prod, Module.finrank_pi_fintype (R := ZMod 3) (ι := Fin ℓ)]
-  simp only [Module.finrank_pi, Fintype.card_fin, Fintype.card_congr e]
-
 theorem ncard_flatTemplate (d : Fin ℓ → ℕ) :
     (flatTemplate d).ncard = ∑ i, 3 ^ d i := by
   classical

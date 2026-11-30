@@ -191,11 +191,9 @@ $\{0,1,2,3,4,6,7,9\}$. Both cases exist. With coordinate vectors
 $e_0,e_1,e_2$, take $U=\langle e_0\rangle$, $b=e_2$, and use
 $W=\langle e_0\rangle$ or $W=\langle e_1\rangle$ respectively.
 
-The exact spectrum is $\{0,1,2,3,4,6,7,9,12\}$. The Lean declaration
-`atMostTwoAffineFlats_example_spectrum` checks this exact set for arbitrary
-offsets with up to two flats, including the exclusion of a one-flat union of
-size six.
-[Example theorem](../D5/S3/Combinatorics/AdditiveTripleSpectrum/TwoFlats.lean)
+The exact spectrum is $\{0,1,2,3,4,6,7,9,12\}$. This applies to arbitrary
+offsets by the general two-flat classification.
+[General two-flat classification](../D5/S3/Combinatorics/AdditiveTripleSpectrum/TwoFlatParameters.lean#L135)
 
 ## Triage
 

@@ -24,8 +24,8 @@ internal sealed class DifferenceWeightsDocument : IScribeDocumentDefinition
                 "For a finite set U and a label function, the fiber size at i is the number of elements of U with label i."),
             Node("subset-fiber-counts", "exists_subset_card_sum_iff_fiberCounts", "Subset selection by label counts", DescribeRole.Theorem,
                 "Let I contain every label of U and give each label i a natural-number weight w(i). A subset of U of size s and total weight k exists exactly when natural counts c(i) for i in I are bounded by their fiber sizes, sum to s and have weighted sum k. Labels with equal weights keep separate capacities."),
-            Node("triple-fiber-counts", "exists_tripleCount_iff_fiberCounts", "Spectrum for a fixed B", DescribeRole.Theorem,
-                "In a finite additive group, label every shift by its difference weight for B. A shift set of size s gives k triples exactly when counts from the attained weight classes respect their capacities, sum to s and have weighted sum k. The zero-weight class, when present, is available at its full capacity."),
+            Paragraph(Text("For fixed B in a finite additive group, apply subset selection to all shifts. Label each shift by its difference weight and use the label itself as the weight. "
+                + "By the triple count identity, a set of s shifts gives k triples exactly when counts from the attained weight classes respect their capacities, sum to s and have weighted sum k. The zero-weight class, when present, is available at its full capacity.")),
             Node("weight-polynomial", "weightPolynomial", "Polynomial for bounded selections", DescribeRole.Definition,
                 "For each label i in the finite set I, raise 1 + XY^w(i) to the capacity m(i), then multiply the resulting factors. In the natural-number additive monoid algebra on pairs of naturals, the coefficient index (s, k) records the exponents of X and Y in that order."),
             Node("coefficient-counts-subsets", "weightPolynomial_coeff_eq_card", "Coefficient counts the eligible subsets", DescribeRole.Theorem,

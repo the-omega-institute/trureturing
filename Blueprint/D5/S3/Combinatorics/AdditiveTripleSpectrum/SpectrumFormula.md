@@ -86,7 +86,7 @@ For natural n, s, t, k and z with t > 0, there exist finite sets A and B in V wi
 
 In the forward direction the affine-flat decomposition gives a translated linear template image. Translation preserves each shift weight, and the linear map induces the required partition. In the reverse direction positivity supplies a single realizing map, the singleton zero block gives injectivity on T, and the bounded selection yields a shift set A of the correct size together with the image union B.
 
-The ranges 1 ≤ s, t ≤ 3^n and k ≥ 1 of Problem 7.6 fall within this equivalence. The Lean theorem gives the rank and bounded-sum criterion, which determines the value set by finite enumeration of dimension lists, partitions and selections.
+Problem 7.6 assumes n ≥ 1, 1 ≤ s, t ≤ 3^n and k ≥ 1. The Lean equivalence also covers n = 0. In that dimension the same size bounds force s = t = 1, and for k ≥ 1 the unique choice A = B = {0} gives the sole count 1. The rank and bounded-sum criterion determines the value set by finite enumeration of dimension lists, partitions and selections.
 
 For the selection step, take the product with one factor (1 + XY^W) per block of weight W and 3^n − m factors (1 + X). Positivity of the coefficient at (s, z) expresses the same selection condition by `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.weightPolynomial_coeff_pos_iff_fiberCounts`.
 

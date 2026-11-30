@@ -28,6 +28,8 @@ Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.FlatTem
 
 For a dimension list d indexed by Fin ℓ, the space over ZMod 3 has one direction block of dimension d(i) for each component i and one offset coordinate for each nonzero component index.
 
+The template dimension is the sum of the d(i) plus ℓ − 1. The dimension of a finite product is additive, and there are ℓ − 1 nonzero indices. When ℓ is zero, both coordinate products have dimension zero and natural subtraction gives ℓ − 1 = 0.
+
 **Definition 1.3 (Offset of a component).**
 
 Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.templateOffset`
@@ -100,19 +102,7 @@ Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.templat
 
 Different component indices have different offsets. Every point in a component has that component’s offset coordinates, so the flats are pairwise disjoint.
 
-**Theorem 1.9 (Dimension of the template space).**
-
-Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.finrank_flatTemplateSpace`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.finrank_flatTemplateSpace` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The dimension is the sum of the d(i) plus ℓ − 1, with natural subtraction at ℓ equal to zero.
-
-**Theorem 1.10 (Cardinality of the template union).**
+**Theorem 1.9 (Cardinality of the template union).**
 
 Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.ncard_flatTemplate`
 
@@ -124,7 +114,7 @@ Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.ncard_f
 
 The union has the sum of the 3^d(i) points. Each component has that power of three points because its point map is injective.
 
-**Definition 1.11 (Affine translate of a direction space).**
+**Definition 1.10 (Affine translate of a direction space).**
 
 Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.translatedSubmodule`
 
@@ -136,7 +126,7 @@ Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.transla
 
 For a point a and a submodule U of Fin n → ZMod 3, the translated set consists of a + u for u in U.
 
-**Definition 1.12 (Disjoint decomposition with prescribed dimensions).**
+**Definition 1.11 (Disjoint decomposition with prescribed dimensions).**
 
 Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.HasFlatDecomposition`
 
@@ -148,7 +138,7 @@ Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.HasFlat
 
 A set B has this decomposition if there are offsets and direction submodules with the prescribed dimensions d(i), the corresponding translates are pairwise disjoint, and their union equals B.
 
-**Theorem 1.13 (Characterization by translated linear images).**
+**Theorem 1.12 (Characterization by translated linear images).**
 
 Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.hasFlatDecomposition_iff`
 
@@ -165,7 +155,6 @@ A set B has a disjoint flat decomposition of dimensions d exactly when B is a tr
 - Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.FlatTemplateSpace`
 - Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.HasFlatDecomposition`
 - Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.TemplateOffsetIndex`
-- Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.finrank_flatTemplateSpace`
 - Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.flatTemplate`
 - Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.hasFlatDecomposition_iff`
 - Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/FlatTemplate.ncard_flatTemplate`

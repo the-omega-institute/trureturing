@@ -64,19 +64,9 @@ Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.ex
 
 Let I contain every label of U and give each label i a natural-number weight w(i). A subset of U of size s and total weight k exists exactly when natural counts c(i) for i in I are bounded by their fiber sizes, sum to s and have weighted sum k. Labels with equal weights keep separate capacities.
 
-**Theorem 1.6 (Spectrum for a fixed B).**
+For fixed B in a finite additive group, apply subset selection to all shifts. Label each shift by its difference weight and use the label itself as the weight. By the triple count identity, a set of s shifts gives k triples exactly when counts from the attained weight classes respect their capacities, sum to s and have weighted sum k. The zero-weight class, when present, is available at its full capacity.
 
-Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.exists_tripleCount_iff_fiberCounts`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.exists_tripleCount_iff_fiberCounts` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-In a finite additive group, label every shift by its difference weight for B. A shift set of size s gives k triples exactly when counts from the attained weight classes respect their capacities, sum to s and have weighted sum k. The zero-weight class, when present, is available at its full capacity.
-
-**Definition 1.7 (Polynomial for bounded selections).**
+**Definition 1.6 (Polynomial for bounded selections).**
 
 Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.weightPolynomial`
 
@@ -88,7 +78,7 @@ Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.we
 
 For each label i in the finite set I, raise 1 + XY^w(i) to the capacity m(i), then multiply the resulting factors. In the natural-number additive monoid algebra on pairs of naturals, the coefficient index (s, k) records the exponents of X and Y in that order.
 
-**Theorem 1.8 (Coefficient counts the eligible subsets).**
+**Theorem 1.7 (Coefficient counts the eligible subsets).**
 
 Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.weightPolynomial_coeff_eq_card`
 
@@ -100,7 +90,7 @@ Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.we
 
 When I contains every label of U and the capacities are the label fiber sizes in U, the coefficient at (s, k) counts the subsets of U of size s and total weight k. Each element of U supplies its own choice even when several elements have the same label.
 
-**Theorem 1.9 (Positive coefficient and bounded counts).**
+**Theorem 1.8 (Positive coefficient and bounded counts).**
 
 Lean statement: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.weightPolynomial_coeff_pos_iff_fiberCounts`
 
@@ -116,7 +106,6 @@ For arbitrary natural weights and capacities on I, the coefficient at (s, k) is 
 
 - Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.differenceWeight`
 - Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.exists_subset_card_sum_iff_fiberCounts`
-- Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.exists_tripleCount_iff_fiberCounts`
 - Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.fiberCard`
 - Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.tripleCount`
 - Truth anchor: `D5/S3/Combinatorics/AdditiveTripleSpectrum/DifferenceWeights.tripleCount_eq_sum_differenceWeight`
