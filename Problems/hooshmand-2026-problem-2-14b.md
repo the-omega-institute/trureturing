@@ -18,12 +18,32 @@ Find an infinite group $G$ and a single nonempty subset $A$ that admits a finite
 
 The paper and algorithm definitions share the source identity `hooshmand2026infinitesubfactors`. [Library note](../Library/Semigroups/hooshmand2026infinitesubfactors.md).
 
-## Resolution
+## Motivation
+
+The question asks whether greedy choices for one subset can lead to maximal right subfactors of different cardinalities.
+
+## Gap
+
+The preregistration compares Kabenyuk’s instability construction, where $A^{-1}A$ has finite complement, and the finite-group classification. Searches for the source identifier, question number, and mixed finite and infinite right subfactor runs found no prior exact settlement in the checked sources. The Mathesis snapshot has no matching entry in its 256 works, 1,644 nodes, 256 repository mappings, or the archive and discovery indexes of 246 and 247 entries respectively. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/36237), [Kabenyuk](https://arxiv.org/html/2602.22876v1), [Hooshmand and Kabenyuk](https://arxiv.org/html/2610.39463v1), [Mathesis catalog](https://github.com/mathesis-papers/catalog/tree/7ec48382a3388e42e5394e505b8a909c9a639197).
+
+## Route
 
 Take the multiplicative form of $(\mathbb Z/2\mathbb Z)\times\mathbb Q\times\mathbb Q$ and let $A$ consist of the two sheets $(0,t,t^2)$ and $(1,t,t^2+u(t))$, where $u(0)=1$ and $u(t)=t$ for $t\ne0$. In additive coordinates, right-translate membership means that the target minus the choice belongs to the difference set. At zero middle displacement the even differences have last coordinate zero, and the odd differences realize precisely the nonzero rational last coordinates. For nonzero middle displacement $d$, the even differences realize every rational last coordinate by solving $(t+d)^2-t^2=e$.
 
-The origin and $(1,0,0)$ give a legal finite run whose least covering index is $1$. Enumerating the fiber $\{(0,0,r):r\in\mathbb Q\}$ gives an injective infinite run. Each next point witnesses that its preceding finite prefix fails to cover. For each target, the sheet point with the same first two coordinates differs from the origin by an element of the difference set. The remaining vertical coordinate identifies a choice that covers the target. [Lean result](../D5/S3/Arith/Additive/HooshmandProblem214b.lean), [Blueprint](../Blueprint/D5/S3/Arith/Additive/HooshmandProblem214b.md), [Reg audit](../Reg/D5/S3/Arith/Additive/HooshmandProblem214b.lean), [Result evidence](https://github.com/the-omega-institute/trureturing/issues/36237#issuecomment-7267661947).
+The origin and $(1,0,0)$ give a legal finite run whose least covering index is $1$. Enumerating the fiber $\{(0,0,r):r\in\mathbb Q\}$ gives an injective infinite run. Each next point witnesses that its preceding finite prefix fails to cover. For each target, the sheet point with the same first two coordinates differs from the origin by an element of the difference set. The remaining vertical coordinate identifies a choice that covers the target.
 
-## Literature scope
+## Falsifier
 
-The preregistration compares Kabenyuk’s instability construction, where $A^{-1}A$ has finite complement, and the finite-group classification. Searches for the source identifier, question number, and mixed finite and infinite right subfactor runs found no prior exact settlement in the checked sources. The Mathesis snapshot has no matching entry in its 256 works, 1,644 nodes, 256 repository mappings, or the archive and discovery indexes of 246 and 247 entries respectively. Literature priority beyond the checked sources remains unverified. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/36237), [Kabenyuk](https://arxiv.org/html/2602.22876v1), [Hooshmand and Kabenyuk](https://arxiv.org/html/2610.39463v1), [Mathesis catalog](https://github.com/mathesis-papers/catalog/tree/7ec48382a3388e42e5394e505b8a909c9a639197).
+A repeated or forbidden choice, a covering proper prefix, or a group element outside the full cover would invalidate the corresponding constructed run. The theorem rules out each failure for the supplied runs.
+
+## Evidence
+
+The result proves both run specifications for the same nonempty subset. [Lean result](../D5/S3/Arith/Additive/HooshmandProblem214b.lean), [Blueprint](../Blueprint/D5/S3/Arith/Additive/HooshmandProblem214b.md), [Reg audit](../Reg/D5/S3/Arith/Additive/HooshmandProblem214b.lean), [Result evidence](https://github.com/the-omega-institute/trureturing/issues/36237#issuecomment-7267661947).
+
+## Triage
+
+The construction answers both existence clauses of Problem 2.14(b), including the maximal infinite case.
+
+## ASSUMED-UNVERIFIED
+
+Literature priority beyond the checked sources remains unverified.
