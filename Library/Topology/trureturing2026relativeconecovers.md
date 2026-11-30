@@ -20,6 +20,7 @@ strata_touched:
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeTripleRefinement
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeDominatedBase
   - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeStableCategoryOne
+  - D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCyclicBoundary
   - D5/S3/Topology/StableCategory/JoinAttachments/SameDepthNestedCarrierLift
   - D5/S3/Topology/StableCategory/TetrahedralCategoricalCover
   - D5/S3/Topology/GraphRealization/SimplyConnected
@@ -449,4 +450,43 @@ ordinary subdivision depth. A surviving edge would give two rigid
 vertices in the retained nonisolated base, contradicting that cover.
 For a discrete terminal base the original old supports are
 singletons, which move into the exterior flags and then to the apex.
+[Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
+
+## Original cyclic four-polytope boundaries
+
+For a pure ordered three-dimensional base, the least pairs of its
+tetrahedra generate a graph. Dropping the two greatest vertices from
+a triangle or tetrahedron is a nonempty monotone cut into this graph.
+A contiguity contraction of the graph within the retained base lifts
+to a comparison fence on high supports. The upper-incidence
+criterion then gives a stable two-cover of the relative cone.
+
+In the cyclic four-polytope on at least five moment-curve vertices,
+each facet is the union of two disjoint edges of the cycle in
+moment-curve order. This description follows by taking the signs
+of the degree-four polynomial vanishing at the four facet
+parameters. The least pair of a facet either contains the first
+vertex or is a consecutive cyclic edge. In the latter case an edge
+from the first vertex to a cyclic neighbour disjoint from the pair
+completes it to a tetrahedron. Thus adjoining the first vertex and
+then descending to its singleton contracts the selected graph.
+
+Lean verifies the exact weak and stable categories for the abstract
+cyclic facet complex with the original base. The weak category is
+one. The stable category is two since any pair of distinct old
+vertices can be separated by a facet containing one of them, and
+every old vertex is nonisolated. The geometric identification with
+the moment-curve boundary uses the polynomial argument.
+
+The least-pair contiguity criterion also gives a paper extension
+through any finite sequence of stellar subdivisions of tetrahedral
+facets. Place the new vertex first in the order at each step. The
+new selected edges use the new vertex and one of the two preceding
+least vertices of that tetrahedron. Sending the new vertex to the
+lesser of that pair folds the selected graph into the preceding
+one. Each fold uses only triangles, which remain after later
+tetrahedral stellar subdivisions. The base remains a
+three-sphere, so a categorical one-cover is excluded by the
+category-one classification.
+[Lean theorems](https://github.com/the-omega-institute/trureturing/blob/dev/D5/S3/Topology/StableCategory/JoinAttachments/RelativeConeCyclicBoundary.lean)
 [Question 6.3](https://arxiv.org/html/2609.39615v1#S6.Thmtheorem3)
