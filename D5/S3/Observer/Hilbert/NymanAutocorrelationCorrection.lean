@@ -209,25 +209,6 @@ private theorem centered_fractional_cell_correction (q n : ℕ) (hq : 0 < q)
   · nlinarith only [mul_nonneg hh.le hlo]
   · nlinarith only [mul_le_mul_of_nonneg_left hhi hh.le]
 
-private theorem centered_fractional_tail_integrable (q : ℕ) :
-    IntegrableOn (fun u : ℝ =>
-      (Int.fract ((q : ℝ) * u) - 1/2) * (Int.fract u / u^2)) (Ioi (1 : ℝ)) := by
-  let f := fun u : ℝ => (Int.fract ((q : ℝ) * u) - 1/2) * (Int.fract u / u^2)
-  have hf : Measurable f := by
-    dsimp only [f]
-    fun_prop
-  change IntegrableOn f (Ioi (1 : ℝ))
-  refine tailIntegrand_integrableOn_Ioi_one.mono' hf.aestronglyMeasurable ?_
-  filter_upwards with u
-  change |(Int.fract ((q : ℝ) * u) - 1 / 2) * (Int.fract u / u ^ 2)| ≤
-    Int.fract u / u ^ 2
-  have hweight := div_nonneg (Int.fract_nonneg u) (sq_nonneg u)
-  rw [abs_mul, abs_of_nonneg hweight]
-  have habs : |Int.fract ((q : ℝ) * u) - 1 / 2| ≤ 1 := by
-    exact abs_le.mpr ⟨by linarith [Int.fract_nonneg ((q : ℝ) * u)],
-      by linarith [Int.fract_lt_one ((q : ℝ) * u)]⟩
-  exact mul_le_of_le_one_left hweight habs
-
 private theorem centered_fractional_unit_correction (q j : ℕ) (hq : 0 < q) (hj : 1 ≤ j) :
     let err := ((j : ℝ) + 1)⁻¹ ^ 2 / (12 * q) -
       (∫ t : ℝ in (j : ℝ)..((j : ℝ) + 1),
