@@ -23,6 +23,8 @@ The [source theories repository](https://github.com/the-omega-institute/truretur
 
 ## Task routing
 
+For every change intended for `dev`, open or complete its planning issue before implementation, including changes delivered through an integration branch. State the existing problem, implementation plan and verifiable acceptance criteria, and draw the before-and-after architecture or workflow in ASCII. Use any language. Link the issue in the final PR and check the criteria for the scope being merged. [Repository rule](../../CLAUDE.md#53-issue-留痕的判决节点)
+
 Apply CLAUDE.md §6.1 before the state machine. For observation-only requests (reading, search, statistics, diff, viewing commits/PRs/issues and creating/editing GitHub issues), use the main checkout or a suitable existing worktree. Prefer `git show <commit>:<path>` for pinned-revision reads. Never switch a shared checkout's branch for reading. These requests require no thinking files, worktree creation or build. Keep the assertion record in memory and answer from observed evidence; do not claim a fresh Lean verification from reading source or an earlier receipt. This route takes precedence over the file-based-thinking and compilation requirements below for observation-only requests.
 
 If the task requires repository edits, worktree-mutating tests or verification, checkout changes, incompatible builds or builds with write side effects, first reuse a suitable linked worktree; create one only when isolation is needed. Builds that write are not read-only. A request for a new proof or a fresh compiled check uses this mutation route; its formal claims retain the exact-evidence requirements below. Do not initiate formalization or compilation solely to report existing source, status or issue content.

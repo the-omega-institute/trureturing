@@ -39,7 +39,7 @@ internal sealed class SpectralZetaContinuationDocument
                         "Its residue at s=1 is represented by the exact punctured-neighborhood "
                             + "limit of (s-1) times the continuation, which tends to c. This is a "
                             + "direct-theorem-layer consequence of the local density assumptions "
-                            + "and uses no Riemann hypothesis or other unproved conjecture."))),
+                            + "and uses only the stated local density assumptions."))),
                 DescribeRole.Theorem))));
 
     private static Formula ContinuationFormula()

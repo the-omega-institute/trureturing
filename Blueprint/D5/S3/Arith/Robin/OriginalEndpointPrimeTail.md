@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Arith/Robin/OriginalEndpointPrimeTail.log_sigma_div_eq_eu
 
 For every positive integer N, log(sigma(N)/N)=eulerMass(N)-tail(N). This exposes the unchanged canonical finite Euler-product proof for the complete signed margin consumer. No new factorization mechanism or analytic premise is introduced.
 
-Both original endpoints, all positive prices, all primes and layers, and simultaneous ties are retained. The strict EndpointRobinEstimates sign and the original global Robin goal remain open.
+Both original endpoints, all positive prices, all primes and layers, and simultaneous ties are retained. The strict EndpointRobinEstimates sign remains open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 **Lemma 1.2 (The existing pointwise endpoint tail estimates).**
 

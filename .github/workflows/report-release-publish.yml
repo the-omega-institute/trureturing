@@ -85,7 +85,7 @@ jobs:
       actions: write
     with:
       phase: backlog
-      shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
+      shard_mib: ${{ fromJSON(github.event.inputs.shard_mib || vars.LEAN_MODULE_SHARD_MIB || '256') }}
 
   current:
     needs: backlog
@@ -95,7 +95,7 @@ jobs:
       actions: write
     with:
       phase: current
-      shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
+      shard_mib: ${{ fromJSON(github.event.inputs.shard_mib || vars.LEAN_MODULE_SHARD_MIB || '256') }}
 
   worker:
     if: >-
@@ -129,6 +129,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           ref: ${{ github.workflow_sha }}
+          path: report-verifier
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
@@ -139,6 +140,7 @@ jobs:
           persist-credentials: false
       - name: Verify the dispatching report publisher and assignment artifact
         id: owner
+        working-directory: report-verifier
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/report_coordinator.py verify
@@ -154,6 +156,9 @@ jobs:
           path: report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
             /.github/scripts/compiler-release-coordinator.py
@@ -224,6 +229,9 @@ jobs:
         run: |
           python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
           lake -d tools/lean-inspector-reg --no-cache build @omegamath/{OmegaBuild,OmegaInit,OmegaMathlib,OmegaMath}
+      - name: Install the report owner's release transport
+        if: hashFiles('report-workflow/.github/scripts/install-release-tools.sh') != ''
+        run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - name: Reverify the report owner and generate its assigned reports
         uses: ./report-workflow/.github/actions/lean-report-cache
         env:

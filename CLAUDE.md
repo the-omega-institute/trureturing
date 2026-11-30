@@ -393,6 +393,8 @@ harness 维护此图:admission 检验有效证明且与冻结一致(保守扩展
 
 ### 5.3 issue 留痕的判决节点
 
+**凡最终合入 `dev` 的变更，实施前必须新建或补齐对应的 issue。** 直接向 `dev` 提 PR 和经集成分支回流均适用。issue 须写清现有问题、实施方案和可核验的验收条件，并用 ASCII 图画出相关组件或流程在变更前后的关系。语言自选。最终 PR 引用该 issue，合入前逐项核对本次交付的验收条件。
+
 **新建或更新 issue 时，正文以读者理解问题、复核当前判断和继续处理所需的信息为限。** 按第 5.2 条简洁披露产地，随后写清问题及影响范围、已知结论或阻塞、适用的完成条件。正文保留最小复现、关键读数或判词，补充证据优先链接到可长期查阅的来源，例如固定到提交的源码、合并的 PR 或带版本的文献。检查输出可能过期，必要证据留在正文。日志、诊断 JSON 和源码仅摘录必要部分。删去重复的实施说明、本机临时路径和过程流水。审计和预登记保留适用规范要求的声明、精确陈述、来源、必要证据及结算判据。
 
 **接手 issue 后及时维护该单的当前判决,不让已证伪正文继续误导。** 依第 2.10 条只留有效结论与必要读数,不保留逐轮调查/评论流水。更新时点:①实施或派席前认领,给当前认识与处置方向;②推翻已有读数/前提时立即纠正,此项优先级最高;③根因落定;④选定处置路径,保留必要排除理由;⑤触及冻结面/收据/保护面/账本 append 等不可逆物前;⑥结案给 PR 的 MERGED 状态与合入 SHA(第 6.1 条)。
@@ -753,6 +755,7 @@ Lean LSP 内置 `lean --server`,无需另装;C# 由官方 `csharp-lsp`(`lspServe
 **改 CI 三类验证,本条唯一主责**:管 `.github/workflows/**`、其脚本、权限/job 拓扑、required check 名/判据。①**最小 hotfix**仅恢复既有行为,普通 PR 直达 dev,无 integration 或稳定条数前置,全部 required checks/相关回归/真实触发仍须验。②**feature**全部功能覆盖且连续稳定合入 **≥4** 集成 PR。③**重构**全部受影响行为覆盖且 **≥8**。后两类无论单/多层,先在 `integration-ci-<主题>-tests` 按需逐项集成,覆盖/性能/条数齐备才可将 dev PR 转 Ready 或合 dev,可先建下述 Draft;禁改名 hotfix 规避。
 **无稳定时长门槛,不要求追平 dev tip或开 Draft 前追平**:只按覆盖、性能、适用 PR 条数、真实事件判词验收;旧 GoalArtifact/PR/流程中的小时/天数观察期不再适用。性能耗时测量、运行超时、首个真实 run 核验仍有效;第 8.14 条/spec 的同步、稳定资格与交付依本条,不另加条件。
 **integration 与 dev 同保护强度**:`integration-*` 分支保护/检查义务/执行环境须等价且 strict=false;非被测入口/权限/runner/缓存从共享配置取,禁专用弱化模式。被测 check 名/拓扑/缓存差异逐项给 dev 对应关系并按实际版本验,不要求两实现先相同。本款不声称远端已对齐;未达标实现/required set 不提前搬 dev,旧 workflow 绿不抵新资格,分支过滤不选版本。
+比较 `integration-*` 与 `dev` 的保护强度时，组织级外部贡献者审批工作流（`External PR member approval`）的分支覆盖差异不计入验收。无需为集成分支复制该组织规则或申请 `admin:org`。每个 PR 仍须满足目标分支实际生效的审批与必需检查。稳定次数依下文「稳定计数」逐条核验正常合入及首次 push。
 **单一交付分支(强制)**:资格达标后,从最新 dev 切出一个交付分支,按层序 cherry-pick 已在 integration 验过的全部候选净提交(不含镜像与合 dev 的提交),以一个普通 PR 交付 dev;禁止多个原 lane 各自或串行转 Ready 交付。原 lane 及其 Draft 只承载开发、修复与安装,交付 MERGED 后关闭并引交付 PR。
 **候选来源与跟踪 Draft**:integration 从不可变 dev SHA 建,各层以实际测试分支为 base 的独立安装 PR 全部 required checks绿后正常合入,记录源 lane/提交→安装 PR;候选修复回原 lane;改变被测行为者再独立安装复验,行为未变且对应证据充分者只补受影响检查,不只留测试分支,原 lane 不合镜像历史。实际测试分支→dev 的集成跟踪 Draft 只作证据入口,始终 Draft/auto-merge off,验后关闭不合;原 lane Draft 达标前同样保持 Draft/off,与跟踪 Draft 互引。无可审 diff 待真实 diff 再建;integration 先有首个安装 PR 全部 required checks正常合入,禁 dummy commit/绕检查。
 跟踪 Draft 载当前验证结果:实际测试分支、candidate head/base SHA、实际 workflow 修订、事件/run 身份与链接、逐 PR 判词、性能/缓存、覆盖、稳定已计/未达项(未起算明写)。交付 PR 引证并说明候选净改动与被验版本对应;跟踪 Draft 不替代安装后触发验证。依第 2.10 条不另存日记、对话、命令流水或重复快照。
@@ -876,7 +879,7 @@ FILEMAP 管路径归属、custody、准入面、symlink 与 Evidence 格式。�
 ### 10.2 Lean 构建成本的两个坐标:缓存与证明项
 
 **构建耗时异常时先读 `LEAN_CACHE` 收据。** `status` 和 `method` 记录缓存准备结果与来源，`project_olean_state` 和 `mathlib_olean_state` 分别记录项目层与依赖层状态，`archive_status` 和 `archive_skip_reason` 记录归档尝试。`project_olean_state: cold` 表示项目层缺少预编译产物。实际编译范围取决于入口与目标，定向冷构建只编译所选目标及必要依赖（第 8.3 条）。归因时同时检查目标范围、缓存收据及实际退出码。引用冷编译耗时须注明测量提交与构建目标。
-**编译缓存和模块报告按各自索引恢复。** CI 从编译引用 `lean-modules-published` 和报告引用 `lean-modules-published-report` 读取可用索引，分别按本次选中目标的实际输入匹配。编译分片使用 `<mathlib 版本号>-<模块前缀>.tar.gz`，报告分片在相应键后追加 `-report`。Actions cache 缺失时可沿索引从物理 Release 取回，缺项由 Lake 定向准备。报告发布失败时 CI 仍可恢复和使用当前编译缓存。macOS 与 Linux 的 arm64 按 `SHARED_SEED_PLATFORMS` 共用项目 buildDir 中的 `.olean`、`.ilean` 与 IR，原生产物由 Lake 按平台重新 trace 并重建。x64 不在共享族内。新增共享族须先验证编译产物与原生重建边界。
+**编译缓存和模块报告按各自索引恢复。** CI 从受保护 `dev` 第一父链上最近已验收的编译 Release 读取 `index.json`，从 `lean-modules-published-report` 选定报告索引，再按本次目标的实际输入匹配。编译分片使用 `<mathlib 版本号>-<模块前缀>.tar.gz`，报告分片在相应键后追加 `-report`。Actions cache 缺失时可沿索引从物理 Release 取回，缺项由 Lake 定向准备。报告发布失败时 CI 仍可恢复和使用当前编译缓存。macOS 与 Linux 的 arm64 按 `SHARED_SEED_PLATFORMS` 共用项目 buildDir 中的 `.olean`、`.ilean` 与 IR，原生产物由 Lake 按平台重新 trace 并重建。x64 不在共享族内。新增共享族须先验证编译产物与原生重建边界。
 
 本地完整准备使用 `make lean-cache-ensure FULL_BUILD=1`。内容层快照的本地推送和取回使用 `make lean-cache-to-github-without-mathlib FULL_BUILD=1` 和 `make lean-cache-from-github-without-mathlib`。显式 integration 快照验证使用独立命名空间与固定源校验。分片发布的触发、来源、迁移与恢复规则见 [spec A22](docs/develop/spec/golden-ledger-repo-spec.md#a22-ci-cache-flow)。
 **坐标二:缓存正常仍付不起时量证明项,不抬预算**。症状为`LEAN_CACHE` 收据显示两层 `warm`、本地 make lean 成功且远低于10min而 CI `Build candidate Lean project` 失败/被杀,或同类40–44s而该模块数分钟;不能只沿冷缓存诊断。本地绿只报成败,不报 kernel checked 时间/峰值内存,也不证明 runner 能承受。

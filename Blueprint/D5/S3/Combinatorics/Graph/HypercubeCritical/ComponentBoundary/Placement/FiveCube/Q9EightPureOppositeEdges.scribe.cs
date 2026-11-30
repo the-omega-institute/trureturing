@@ -86,6 +86,36 @@ internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefiniti
                 Blocks(
                     Paragraph(Text("A connected pure support would have one colour along every transverse walk. The absent colour would then place its entire chosen parity in the eight mixed fibres, with at least thirty-three chosen points.")),
                     Paragraph(Text("In a mixed fibre with n chosen points of the absent colour, the other colour has at most 13 minus twice n opposite points. Free stars give the bound for n up to three, and the four-point and five-point mixed bank bounds give it for larger n. The pure fibres can hold at most fifty-three opposite points in total. Summing over the eight mixed fibres and applying parity balance would limit the absent colour to twenty-eight chosen points."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-eight-pure-opposite-diagonal-squares"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9OppositeDiagonalSquare.no_opposite_diagonal_square_partition"),
+                H("Four transverse squares cannot all have opposite pure diagonals"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Consider a partition of the transverse four-cube into four squares. Each square has two pure corners of opposite colours on a diagonal, and both other corners are mixed. In the parallel case these squares are the orbits of the two coordinate flips.")),
+                    Paragraph(Text("At either mixed corner, the two pure banks are transported into the same sixteen opposite-parity slots. Separation rules out both colours in their intersection. If a mixed corner has six chosen points, the five-point colour restricts the opposite pure corner to eight chosen points.")),
+                    Paragraph(Text("For a mixed corner with five chosen points, the two colours split as four plus one. The four-point bank leaves at most three foreign opposite points. If each pure corner has at least nine chosen points, the other opposite bank has at most seven points by its transverse matching.")),
+                    Paragraph(Text("Write J for twice the number of chosen points plus the number of opposite points. The two midpoint bounds cap J at 96 per square. The four squares have capacity 384, while the balanced 258-point candidate requires J = 387."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-eight-pure-occupied-exclusion"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureExclusion.no_eight_occupied_pure"),
+                H("Eight pure fibres are impossible when every transverse pattern occurs"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Fix one ambient parity. In the 258-point five-free-axis contact branch, assume each transverse pattern contains a vertex of that parity. Also assume no distance-two contact of this parity stays wholly inside the free axes, and no such contact pairs any transverse axis with either of two fixed free axes.")),
+                    Paragraph(Text("Eight pure fibres leave eight mixed fibres. The monochromatic exclusion forces both pure colours, and no transverse edge joins opposite pure colours. Transverse translations and coordinate permutations, together with colour exchange, carry the incidence counts to 66 representatives.")),
+                    Paragraph(Text("Lean checks each certificate row against the geometric inequalities. Each integer split covers both possible ranges. At each leaf a nonnegative integer combination cancels every variable and leaves a negative right side. The 463 leaves exclude all 66 representatives. Empty chosen-parity fibres require a separate argument."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-eight-pure-two-empty"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/EightPure/TwoEmpty/Q9TwoEmptyOfGeometry.no_two_empty"),
+                H("Eight pure fibres cannot coexist with two empty chosen-parity fibres"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("In the 258-point five-free-axis branch, suppose two fibres have no chosen-parity vertices and eight fibres are pure. A transverse translation moves one empty mask to zero. A coordinate permutation sends the other to the canonical mask of its Hamming weight. The distance between the two empty fibres is the orbit invariant.")),
+                    Paragraph(Text("For each of the four distances, cubic incidence balance relates transverse matching counts, internal free edges, and the chosen and opposite occupations. A finite cover reduces the possible pure supports to integer contradictions. Lean checks the cover and each contradiction."))),
                 DescribeRole.Theorem)),
         []));
 }

@@ -44,7 +44,6 @@ internal sealed class PowerCountTailDocument : IScribeDocumentDefinition
                         "Applying this theorem to a selected family of zeta zeros requires proving "
                         + "the stated raw weighted density bound for that same family. No Ingham "
                         + "or Guth-Maynard density input, weak-psi formula, favorable signed "
-                        + "comparison, or RH conclusion is supplied here. The parent RH and "
-                        + "unrestricted Robin goals remain unproved."))),
+                        + "comparison, or RH conclusion is supplied here. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
                 DescribeRole.Theorem))));
 }

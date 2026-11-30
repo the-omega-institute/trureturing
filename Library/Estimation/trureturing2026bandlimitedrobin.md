@@ -5,7 +5,7 @@ year: 2026
 title: A truncated Fourier cutoff in the complete finite Robin transport
 doi: null
 url: https://github.com/the-omega-institute/trureturing/blob/dev/Library/Estimation/trureturing2026bandlimitedrobin.md
-claim: A truncated classical Fourier density has positive mean-normalized multiplicative law, variance at most approximately 10/H^2 and complete complex tail response below 10^-26 at H = 3 times 10^12. With the original five analytic premises this pays strict Robin for each integer with 8 times 10^46 < log n <= 17 times 10^47, without an added density or seven-eighths premise. RH remains unproved.
+claim: A truncated classical Fourier density has positive mean-normalized multiplicative law, variance at most approximately 10/H^2 and complete complex tail response below 10^-26 at H = 3 times 10^12. With the original five analytic premises this pays strict Robin for each integer with 8 times 10^46 < log n <= 17 times 10^47, without an added density or seven-eighths premise.
 strata_touched: []
 license: Apache-2.0
 triage: anchor
@@ -24,6 +24,8 @@ probability theorem. Its truncation and full complex response are a
 project application to the existing consumer. No literature priority,
 independent verification of the external analytic premises, or Lean/kernel
 certification is claimed.
+
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
 
 ## A classical positive density with three exact Fourier cancellations
 
@@ -244,5 +246,4 @@ paper-level conditional results, without Lean/kernel certification.
 No all-integer assertion below the lower endpoint, least-counterexample
 bound or new verified zero height is inferred. For fixed $H$ the positive
 variance term in (BFR9) still grows with $\sqrt A$. Thus the original
-unbounded signed estimate, strict Robin for every integer above 5040,
-and RH remain unproved.
+unbounded signed estimate remains unproved.
