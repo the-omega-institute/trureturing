@@ -24,7 +24,7 @@ public import Mathlib.Topology.Baire.Lemmas
 @[expose] public noncomputable section
 
 open Set Function Topology
-open scoped BigOperators
+open scoped BigOperators Pointwise
 
 universe u v w
 
@@ -272,10 +272,12 @@ private theorem finite_subgroup_of_control [Nontrivial V]
       ∀ f : C(X, V), (∀ h : H, ∀ x, f (α h.val x) = f x) → coboundary α f = 0 := by
   classical
   let H := Subgroup.closure (S : Set G)
-  letI : MulAction H X where
-    smul h x := α h.val x
-    one_smul x := by change α 1 x = x; simp
-    mul_smul h k x := by change α (h.val * k.val) x = α h.val (α k.val x); rw [map_mul]; rfl
+  letI : MulAction H X := {
+    smul := fun h x => α h.val x
+    one_smul := fun x => by change α 1 x = x; simp
+    mul_smul := fun h k x => by
+      change α (h.val * k.val) x = α h.val (α k.val x)
+      rw [map_mul]; rfl }
   have hAfinite : ((Subtype.val : H → G) ⁻¹' (S : Set G)).Finite :=
     Set.Finite.preimage Subtype.val_injective.injOn S.finite_toSet
   let A : Finset H := hAfinite.toFinset
@@ -293,8 +295,10 @@ private theorem finite_subgroup_of_control [Nontrivial V]
     intro a b hab
     apply Subtype.ext
     apply hα
-    ext x
-    exact congrArg (fun p : Equiv.Perm X => p x) hab
+    apply Homeomorph.ext
+    intro x
+    have hx := congrArg (fun p : Equiv.Perm X => p x) hab
+    exact hx
   have hfinite : Finite H := by
     by_contra hn
     letI : Infinite H := not_finite_iff_infinite.mp hn
@@ -305,8 +309,8 @@ private theorem finite_subgroup_of_control [Nontrivial V]
     have hsmall : ∀ g ∈ S, ‖coboundary α U g‖ < ε := by
       intro g hg
       let h : H := ⟨g, Subgroup.subset_closure hg⟩
-      have hh : h ∈ T := Finset.mem_union_left _ (by change h ∈ A; simpa [hA] using hg)
-      exact (hdef h hh).trans (by simpa only [Nat.cast_add, Nat.cast_one] using hn)
+      have hh : h ∈ T := Finset.mem_union_left _ (by change h ∈ (A : Set H); rw [hA]; exact hg)
+      exact (hdef h hh).trans_lt (by simpa only [Nat.cast_add, Nat.cast_one] using hn)
     obtain ⟨v, hv, hclose⟩ := hcontrol U hsmall
     have hinv : ∀ h : H, ∀ x, v (h • x) = v x := by
       intro h x
@@ -320,7 +324,8 @@ private theorem finite_subgroup_of_control [Nontrivial V]
     intro s hs
     ext x
     exact sub_eq_zero.mpr (hf ⟨s, Subgroup.subset_closure hs⟩ x)
-  ext g
+  apply funext
+  intro g
   by_contra hg
   have hnorm : ‖coboundary α f g‖ ≠ 0 := norm_ne_zero_iff.mpr hg
   let a : ℝ := ‖coboundary α f g‖⁻¹
@@ -336,8 +341,107 @@ private theorem finite_subgroup_of_control [Nontrivial V]
   rw [ha] at hb
   linarith
 
+/-- Equality of invariant spaces for a finite faithful subaction implies
+pointwise orbit coverage. The selected element can vary with the point. -/
+private theorem orbit_cover_of_invariants [Nontrivial V]
+    (α : G →* Homeomorph X X) (H : Subgroup G) [Finite H]
+    (hEq : ∀ f : C(X, V), (∀ h : H, ∀ x, f (α h.val x) = f x) →
+      coboundary α f = 0) :
+    ∀ g : G, ∀ x : X, ∃ h : H, α g x = α h.val x := by
+  classical
+  let K : Subgroup (Homeomorph X X) := H.map α
+  letI : Finite K := Finite.of_surjective
+    (fun h : H => (⟨α h.val, ⟨h.val, h.property, rfl⟩⟩ : K)) (by
+      rintro ⟨k, h, hh, rfl⟩
+      exact ⟨⟨h, hh⟩, rfl⟩)
+  letI : Fintype K := Fintype.ofFinite K
+  have hcoverK : ∀ g : G, ∀ x : X, ∃ k : K, α g x = k.val x := by
+    intro g x
+    by_contra! hbad
+    let y := α g x
+    let O (z : X) : Set X := Set.range (fun k : K => k.val z)
+    have hy : y ∉ O x := by
+      rintro ⟨k, hk⟩
+      exact hbad k hk.symm
+    have hdis : Disjoint (O x) (O y) := by
+      apply Set.disjoint_left.mpr
+      rintro z ⟨h, rfl⟩ ⟨k, hk⟩
+      apply hy
+      refine ⟨k⁻¹ * h, ?_⟩
+      change k.val.symm (h.val x) = y
+      rw [← hk]
+      exact k.val.symm_apply_apply y
+    have hclosed (z : X) : IsClosed (O z) := (Set.finite_range _).isClosed
+    obtain ⟨φ, hφx, hφy, _⟩ := exists_continuous_zero_one_of_isClosed
+      (hclosed x) (hclosed y) hdis
+    obtain ⟨e, he⟩ := exists_norm_eq V (c := 1) zero_le_one
+    let f : C(X, V) := φ • ContinuousMap.const X e
+    have hfx (k : K) : f ((k⁻¹ : K).val x) = 0 := by
+      change φ ((k⁻¹ : K).val x) • e = 0
+      rw [hφx ⟨k⁻¹, rfl⟩, zero_smul]
+    have hfy (k : K) : f ((k⁻¹ : K).val y) = e := by
+      change φ ((k⁻¹ : K).val y) • e = e
+      rw [hφy ⟨k⁻¹, rfl⟩, one_smul]
+    have hAx : averaging K f x = 0 := by
+      simp [averaging, ContinuousMap.compCLM_apply, hfx]
+    have hAy : averaging K f y = e := by
+      have hn : (Fintype.card K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+      simp [averaging, ContinuousMap.compCLM_apply, hfy, Finset.sum_const,
+        ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, hn]
+    have hinv : ∀ h : H, ∀ z, averaging K f (α h.val z) = averaging K f z := by
+      intro h z
+      exact averaging_invariant K f ⟨α h.val, ⟨h.val, h.property, rfl⟩⟩ z
+    have hz := congrArg (fun c : G → C(X, V) => c g x) (hEq (averaging K f) hinv)
+    change averaging K f y - averaging K f x = 0 at hz
+    rw [hAy, hAx, sub_zero] at hz
+    have : ‖e‖ = 0 := by rw [hz, norm_zero]
+    linarith
+  intro g x
+  obtain ⟨k, hk⟩ := hcoverK g x
+  obtain ⟨h, hh, he⟩ := k.property
+  exact ⟨⟨h, hh⟩, by simpa only [he] using hk⟩
+
+/-- Closed range forces finite orbit coverage for a countable faithful action. -/
+private theorem finite_orbit_cover_of_closed_range [Countable G] [CompleteSpace V]
+    [Nontrivial V] (α : G →* Homeomorph X X) (hα : Injective α)
+    (hc : IsClosed (Set.range (coboundary (V := V) α))) :
+    ∃ H : Subgroup G, Finite H ∧ ∀ g : G, ∀ x : X, ∃ h : H, α g x = α h.val x := by
+  obtain ⟨S, ε, hε, hcontrol⟩ := exists_finite_defect_control α hc
+  obtain ⟨H, hH, _, hEq⟩ := finite_subgroup_of_control α hα S ε hε hcontrol
+  letI : Finite H := hH
+  exact ⟨H, hH, orbit_cover_of_invariants α H hEq⟩
+
+/-- Closed Banach-valued coboundaries are classified by trivial coefficients or
+finite-subgroup coverage of the actual point orbits.
+
+The original group has no topology or countability hypothesis. The actual image
+is countable, the cochain space carries the full product topology, and the
+finite-subgroup witness may depend on both the group element and the point. -/
+theorem closed_range_coboundary_iff [CompleteSpace V]
+    (α : G →* Homeomorph X X) [Countable α.range] :
+    IsClosed (Set.range (coboundary (V := V) α)) ↔
+      Subsingleton V ∨ ∃ J : Subgroup α.range, Finite J ∧
+        ∀ g : G, ∀ x : X, ∃ j : J, α g x = j.val.val x := by
+  classical
+  constructor
+  · intro hc
+    rcases subsingleton_or_nontrivial V with hV | hV
+    · exact Or.inl hV
+    · letI : Nontrivial V := hV
+      have hci := (isClosed_range_iff_actual_image α).mp hc
+      obtain ⟨J, hJ, hcover⟩ := finite_orbit_cover_of_closed_range
+        (V := V) α.range.subtype Subtype.val_injective hci
+      exact Or.inr ⟨J, hJ, fun g x => hcover (α.rangeRestrict g) x⟩
+  · rintro (hV | ⟨J, hJ, hcover⟩)
+    · letI : Subsingleton V := hV
+      exact (Set.toFinite (Set.range (coboundary (V := V) α))).isClosed
+    · letI : Finite J := hJ
+      exact isClosed_range_of_finite_orbit_cover α J hcover
+
 #print axioms isClosed_range_iff_actual_image
 #print axioms exists_banach_tent
 #print axioms exists_finite_defect_control
+#print axioms closed_range_coboundary_iff
+#check @closed_range_coboundary_iff
 
 end D5.S3.Topology.VectorSpaces.ClosedCoboundaryRange
