@@ -50,7 +50,7 @@ variable (F : FusionCoordinates G C)
 noncomputable def endomorphismScalar (a : G) (f : F.obj a ⟶ F.obj a) : ℂ :=
   Classical.choose ((F.scalarIdentity a).2 f)
 
-private theorem endomorphismScalar_smul (a : G) (f : F.obj a ⟶ F.obj a) :
+theorem endomorphismScalar_smul (a : G) (f : F.obj a ⟶ F.obj a) :
     F.endomorphismScalar a f • 𝟙 (F.obj a) = f :=
   Classical.choose_spec ((F.scalarIdentity a).2 f)
 
