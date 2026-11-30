@@ -23,7 +23,7 @@ public import Mathlib.Topology.Baire.Lemmas
 
 @[expose] public noncomputable section
 
-open Set Function
+open Set Function Topology
 open scoped BigOperators
 
 universe u v w
@@ -147,12 +147,112 @@ theorem isClosed_range_iff_actual_image (α : G →* Homeomorph X X) :
       ext c
       constructor
       · rintro ⟨f, rfl⟩
-        exact ⟨by rw [hqd, hd], ⟨f, (hqd f).symm⟩⟩
+        exact ⟨by change p (q (coboundary α f)) = _; rw [hqd, hd],
+          ⟨f, (hqd f).symm⟩⟩
       · rintro ⟨hfix, f, hf⟩
         exact ⟨f, by rw [← hd, hf, hfix]⟩
     rw [he]
     exact (isClosed_eq (hp.comp hq) continuous_id).inter (hc.preimage hq)
 
+/-- The scalar tent supplies an obstruction for every nontrivial real normed
+coefficient space. The distance bound quantifies over all invariant functions. -/
+theorem exists_banach_tent [Nontrivial V] [MulAction G X]
+    (S : Finset G) (hsym : ∀ s ∈ S, s⁻¹ ∈ S)
+    (hS : Subgroup.closure (S : Set G) = ⊤)
+    (hcont : ∀ g : G, Continuous (fun x : X => g • x))
+    (hinf : (Set.range (MulAction.toPermHom G X)).Infinite)
+    (R : ℕ) (hR : 1 ≤ R) :
+    ∃ U : C(X, V),
+      (∀ s ∈ S, ‖U.comp ⟨fun x => s • x, hcont s⟩ - U‖ ≤ 1 / (R : ℝ)) ∧
+      ∀ v : C(X, V), (∀ g : G, ∀ x : X, v (g • x) = v x) →
+        (1 / 2 : ℝ) ≤ ‖U - v‖ := by
+  obtain ⟨u, x₀, g₀, _, huone, huzero, hdef, hdist⟩ :=
+    D5.S1.Dynamics.OrbitClosure.WordBallTent.exists_continuous_wordBall_tent
+      S hsym hS hcont hinf R hR
+  obtain ⟨e, he⟩ := exists_norm_eq V (c := 1) zero_le_one
+  obtain ⟨φ, hφ, hφe⟩ := exists_dual_vector ℝ e (by rw [he]; norm_num)
+  let U : C(X, V) := u • ContinuousMap.const X e
+  let Q : C(X, V) →L[ℝ] C(X, ℝ) := φ.compLeftContinuous X
+  have hQU : Q U = u := by
+    ext x
+    change φ (u x • e) = u x
+    rw [map_smul, hφe, he, smul_eq_mul, mul_one]
+  have hQnorm (f : C(X, V)) : ‖Q f‖ ≤ ‖f‖ := by
+    apply (ContinuousMap.norm_le _ (norm_nonneg _)).mpr
+    intro x
+    calc
+      ‖φ (f x)‖ ≤ ‖φ‖ * ‖f x‖ := φ.le_opNorm _
+      _ ≤ ‖f‖ := by simpa [hφ] using f.norm_coe_le_norm x
+  refine ⟨U, ?_, ?_⟩
+  · intro s hs
+    apply (ContinuousMap.norm_le _ (by positivity)).mpr
+    intro x
+    change ‖u (s • x) • e - u x • e‖ ≤ _
+    rw [← sub_smul, norm_smul, he, mul_one, Real.norm_eq_abs]
+    exact hdef s hs x
+  · intro v hv
+    have hvQ : ∀ g : G, ∀ x : X, Q v (g • x) = Q v x := by
+      intro g x
+      change φ (v (g • x)) = φ (v x)
+      rw [hv]
+    calc
+      (1 / 2 : ℝ) ≤ ‖u - Q v‖ := hdist (Q v) hvQ
+      _ = ‖Q (U - v)‖ := by rw [map_sub, hQU]
+      _ ≤ ‖U - v‖ := hQnorm _
+
+/-- Closedness gives a finite-coordinate estimate modulo the full invariant
+space. The range subtype, rather than the ambient product, carries the Baire
+argument. -/
+theorem exists_finite_defect_control [Countable G] [CompleteSpace V]
+    (α : G →* Homeomorph X X)
+    (hc : IsClosed (Set.range (coboundary (V := V) α))) :
+    ∃ S : Finset G, ∃ ε : ℝ, 0 < ε ∧
+      ∀ f : C(X, V), (∀ g ∈ S, ‖coboundary α f g‖ < ε) →
+        ∃ v : C(X, V), coboundary α v = 0 ∧ ‖f - v‖ < (1 / 4 : ℝ) := by
+  classical
+  let B := (coboundary (V := V) α).range
+  let d : C(X, V) →L[ℝ] B := (coboundary α).rangeRestrict
+  have hB : IsClosed (B : Set (G → C(X, V))) := hc
+  letI : TopologicalSpace.IsCompletelyPseudoMetrizableSpace B :=
+    hB.isCompletelyPseudoMetrizableSpace
+  have hsurj : Surjective d := by
+    rintro ⟨c, f, hf⟩
+    exact ⟨f, Subtype.ext hf⟩
+  have hnon : ¬ IsMeagre (Set.range d) := by
+    rw [hsurj.range_eq]
+    exact not_isMeagre_of_isOpen isOpen_univ ⟨0, Set.mem_univ _⟩
+  have hopen := OpenMapping.is_open_map_of_not_is_meagre_range d hnon
+  have hzero : (0 : B) ∈ d '' Metric.ball 0 (1 / 4 : ℝ) :=
+    ⟨0, by norm_num, map_zero d⟩
+  have hn := (hopen _ isOpen_ball).mem_nhds hzero
+  change d '' Metric.ball 0 (1 / 4 : ℝ) ∈
+    Filter.comap (Subtype.val : B → (G → C(X, V))) (𝓝 0) at hn
+  obtain ⟨U, hU, hUd⟩ := Filter.mem_comap.mp hn
+  rw [nhds_pi] at hU
+  obtain ⟨S, t, ht, hSU⟩ := Filter.mem_pi'.mp hU
+  choose r hr hrt using fun g => Metric.mem_nhds_iff.mp (ht g)
+  have hsmall : ∃ ε : ℝ, 0 < ε ∧ ∀ g ∈ S, ε ≤ r g := by
+    induction S using Finset.induction_on with
+    | empty => exact ⟨1, zero_lt_one, by simp⟩
+    | @insert a S ha ih =>
+      obtain ⟨ε, hε, hSε⟩ := ih
+      refine ⟨min ε (r a), lt_min hε (hr a), ?_⟩
+      intro g hg
+      rcases Finset.mem_insert.mp hg with rfl | hg
+      · exact min_le_right _ _
+      · exact (min_le_left _ _).trans (hSε g hg)
+  obtain ⟨ε, hε, hεr⟩ := hsmall
+  refine ⟨S, ε, hε, ?_⟩
+  intro f hf
+  have hdf : coboundary α f ∈ U := hSU fun g hg => hrt g (by
+    simpa using (hf g hg).trans_le (hεr g hg))
+  obtain ⟨z, hz, hze⟩ := hUd hdf
+  have hze' : coboundary α z = coboundary α f := congrArg Subtype.val hze
+  refine ⟨f - z, by rw [map_sub, hze', sub_self], ?_⟩
+  simpa only [sub_sub_cancel, Metric.mem_ball, dist_zero_right] using hz
+
 #print axioms isClosed_range_iff_actual_image
+#print axioms exists_banach_tent
+#print axioms exists_finite_defect_control
 
 end D5.S3.Topology.VectorSpaces.ClosedCoboundaryRange
