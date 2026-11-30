@@ -19,7 +19,9 @@ open Finset
 def cumulative {n : ℕ} (p : Fin n → ℝ) (j : Fin n) : ℝ :=
   ∑ i, if i ≤ j then p i else 0
 
-/-- Cumulative mass of weights 1-t and t on sites k and k+1. -/
+/-- The comparison profile is zero before k, equals 1-t at k, and is one after k.
+When k+1 lies on the grid and 0 ≤ t ≤ 1, it is the cumulative mass of the probability
+law with weights 1-t at k and t at k+1. -/
 def adjacentCut {n : ℕ} (k j : Fin n) (t : ℝ) : ℝ :=
   if j < k then 0 else if j = k then 1-t else 1
 
@@ -47,8 +49,9 @@ private theorem right_row {n : ℕ} (k i : Fin n) (w : ℝ) :
       by_cases h₁ : k < j <;> by_cases h₂ : j < i <;> simp [h₁,h₂]
     _ = _ := by simp
 
-/-- At any cut the total overshoot bounds the cut discrepancy. The residual in the
-quadratic cost is the second falling factorial of the distance outside the adjacent interval. -/
+/-- At any cut, twice the total expected overshoot bounds the sum of absolute cut discrepancies.
+The quadratic cost exceeds twice the total expected overshoot by the expected second falling
+factorial of the site distance from the adjacent interval. -/
 theorem cut_distance_tail_remainder {n : ℕ} (k : Fin n)
     (p : Fin n → ℝ) (hp : ∀ i, 0 ≤ p i) (hm : ∑ i, p i = 1)
     (t : ℝ)
