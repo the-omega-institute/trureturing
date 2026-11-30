@@ -1,0 +1,30 @@
+name: Verify a Truth archive offline
+description: Validate the assembled release and its publication record before upload
+inputs:
+  assets:
+    description: Directory containing the compressed bundle and its publication record
+    required: true
+  digest:
+    description: Independently expected sha256 release identity, when supplied
+    required: false
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: the-omega-institute/trureturing-harness-scribe
+        ref: 4e76b640b726369fdb82d180ff444371f70f7675
+        path: truth-verifier
+        persist-credentials: false
+    - shell: bash
+      env:
+        ASSETS: ${{ inputs.assets }}
+        EXPECTED: ${{ inputs.digest }}
+      run: |
+        set -euo pipefail
+        cd "$GITHUB_WORKSPACE/truth-verifier"
+        rustup toolchain install 1.95.0 --profile minimal
+        project=tools/Truth.Verify/Truth.Verify.csproj
+        dotnet restore "$project" --locked-mode
+        dotnet build "$project" --no-restore -c Release
+        python3 -I -B "$GITHUB_ACTION_PATH/verify.py" "$ASSETS" tools/Truth.Verify/bin/Release/net10.0/Truth.Verify.dll "$EXPECTED"

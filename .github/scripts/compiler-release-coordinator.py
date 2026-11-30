@@ -228,7 +228,7 @@ class GitHubAPI:
             limited = status == "429" or "HTTP 429" in message or (forbidden and (
                 headers.get("x-ratelimit-remaining") == "0" or "retry-after" in headers or "rate limit" in message.lower()))
             temporary = any(f"HTTP {code}" in message for code in (404, 500, 502, 503, 504)) or any(
-                reason in message.lower() for reason in ("timed out", "connection reset", "unexpected eof", "tls handshake"))
+                reason in message.lower() for reason in ("timed out", "i/o timeout", "connection reset", "unexpected eof", "tls handshake"))
             if attempt == 3 or not (limited or (temporary and not forbidden and payload is None)):
                 if payload is not None and re.search(r"HTTP 4\d\d", message):
                     raise DispatchRejected(f"GitHub {endpoint}: {message}")
@@ -590,8 +590,11 @@ def main():
         raise ValueError("invalid pinned compiler release")
     with tempfile.TemporaryDirectory() as directory:
         receipts = Path(directory) / "receipts.json"
-        cache("compiler-receipts", args.plan, receipts)
-        schedule = Schedule(plan, read(args.pending), read(receipts))
+        pending = read(args.pending)
+        if "receipts" not in pending:
+            cache("compiler-receipts", args.plan, receipts)
+            pending["receipts"] = read(receipts)
+        schedule = Schedule(plan, pending, pending.pop("receipts"))
 
         def refresh(phase):
             cache("compiler-receipts", args.plan, receipts)

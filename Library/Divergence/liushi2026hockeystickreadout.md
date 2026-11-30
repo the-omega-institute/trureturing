@@ -8,6 +8,7 @@ url: https://arxiv.org/abs/2611.37539v1
 claim: "Equation (5) defines a Gaussian-regularized spectral readout. Equation (18) gives its exact gap from the positive-part trace. Corollary 2 gives a one-sided lower bound."
 strata_touched:
   - D5/S3/Quantum/Divergence/SpectralReadout/GaussianReadoutIdentification
+  - D5/S3/Quantum/Divergence/SpectralReadout/GaussianCollision
 license: citation-only
 triage: anchor
 ---
@@ -36,3 +37,22 @@ trace is half the sum of the trace and the sum of the absolute eigenvalues.
 The proof uses Rolle's theorem between successive inverse widths, starting
 with the automatic zero at width parameter zero, and the existing zero
 bound for exponential sums. [Exponential sum zero bound](../../D5/S3/Analytic/ExponentialSum/DescartesRule.lean)
+
+## Unrestricted dimension
+
+For any prescribed finite set of positive Gaussian widths and any threshold
+$\gamma\ge1$, there are two commuting density pairs of the same finite
+dimension with identical exact readings of Eq. (5) throughout that set.
+Their positive-part traces can be arbitrarily close to zero and exactly
+one. The construction fixes small positive coordinates where the Gaussian
+readout Jacobian is invertible, then adjusts them by an implicit function
+while distributing the remaining mass over equal-magnitude entries.
+Exponential zero counting proves existence of the invertible Jacobian.
+This is a deterministic statement about access to the listed exact
+population scalars.
+
+The two-sided spectral gap in Eq. (18) includes the negative eigenvalues
+even when only one positive eigenvalue dominates. The paper's Corollary 2
+gives a one-sided bound for its stated observation event. The fixed-width
+collision concerns the information retained by the combined scalar
+readings. [Version 1, Eqs. (5), (18) and (24)](https://arxiv.org/pdf/2611.37539v1)

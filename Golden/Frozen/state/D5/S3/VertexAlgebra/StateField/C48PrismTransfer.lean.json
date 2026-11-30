@@ -1,0 +1,1 @@
+{"statement_id":"sha256:4ad3aae683a102c2f2ff7c47261abc6c32aaaaef126f4575c0e37ed78eab612f","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),13:VertexAlgebra),10:StateField),16:C48PrismTransfer),24:symmetric_prism_transfer)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
