@@ -1,6 +1,7 @@
 """Restore exact report inputs from the protected publisher's in-progress Releases."""
 
 import argparse
+from contextlib import nullcontext
 from http.client import HTTPException
 from inspect import signature
 from itertools import islice
@@ -27,6 +28,7 @@ from lean_module_cache import (
     shard_fingerprint, validate_report_pair,
 )
 from lean_module_remote import TAG, Remote
+import lean_module_shards
 from lean_module_shards import MANIFEST, NAME, has_unsafe_parent, prefixes, report_paths, restore_shard
 from lean_release_index import valid_digest
 from report_backlog import OWNER_LAYOUT, PREFIX, REPORT_TAG, first_parents
@@ -150,13 +152,16 @@ def report_candidates(remote, plan):
     return rows
 
 
-def install_report_archive(root, archive, row, members, modules, destination, fingerprint, *, projection_receipts=False):
+def install_report_archive(root, archive, row, members, modules, destination, fingerprint, *,
+                           projection_receipts=False, hash_reader=None):
     with archive.open("rb") as payload:
         header = payload.read(75)
     # pack_shard binds its canonical input fingerprint in the gzip FNAME.
     if header[:4] != b"\x1f\x8b\x08\x08" or header[10:] != fingerprint.encode("ascii") + b"\x00":
         raise ValueError("embedded report fingerprint differs from its input map")
     options = {"projection_receipts": True} if projection_receipts and HAS_PROJECTION_RECEIPTS else {}
+    if hash_reader is not None:
+        options["hash_reader"] = hash_reader
     return restore_shard(archive, row, members, modules, destination, root=root, kind="report", **options)
 
 
@@ -304,19 +309,23 @@ def restore_actions(root, mathlib, modules, targets, wanted, bridge, *, on_verif
             if not checkpoint.is_file():
                 raise
             warn("Actions Cache lookup interrupted", error)
-        for key, entry in json.loads(checkpoint.read_text()).items():
-            try:
-                name = keys[key]
-                fingerprint = shard_fingerprint(mathlib, targets, [name], kind="report")
-                row = dict(members=[name], artifact_kind="report", sha256=entry["sha256"], bytes=entry["bytes"])
-                installed = install_report_archive(root, directory / (key + ".tar.gz"), row, [name], modules,
-                                                   root / PROJECT_BUILD, fingerprint,
-                                                   projection_receipts=projection_receipts)
-                hits.update(installed)
-                if on_verified:
-                    on_verified(installed)
-            except READ_ERRORS as error:
-                warn(f"Actions Cache input {key}", error)
+        entries = json.loads(checkpoint.read_text())
+        reader = getattr(lean_module_shards, "artifact_hash_reader", None)
+        session = reader(root) if reader and len(entries) > 1 else nullcontext()
+        with session as hash_reader:
+            for key, entry in entries.items():
+                try:
+                    name = keys[key]
+                    fingerprint = shard_fingerprint(mathlib, targets, [name], kind="report")
+                    row = dict(members=[name], artifact_kind="report", sha256=entry["sha256"], bytes=entry["bytes"])
+                    installed = install_report_archive(root, directory / (key + ".tar.gz"), row, [name], modules,
+                                                       root / PROJECT_BUILD, fingerprint,
+                                                       projection_receipts=projection_receipts, hash_reader=hash_reader)
+                    hits.update(installed)
+                    if on_verified:
+                        on_verified(installed)
+                except READ_ERRORS as error:
+                    warn(f"Actions Cache input {key}", error)
     return hits
 
 
