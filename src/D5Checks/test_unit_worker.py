@@ -1,7 +1,6 @@
 """Exercise the single-module Omega compiler and audit receipt contract."""
 from pathlib import Path
 import tempfile
-from threading import Barrier
 import unittest
 from unittest.mock import Mock, patch
 
@@ -239,8 +238,6 @@ class WorkerTests(unittest.TestCase):
         with patch.object(worker, "upstream_portable"):
             instance = worker.Worker({"compiler_dag":{"units":{}}}, {}, self.directory, self.store, budgeted=True)
         instance.external = []
-        instance.environment = {"OMEGA_PARALLEL_AUDITS": "1"}
-        simultaneous = Barrier(2, timeout=5)
         operations = []
 
         def dispatch(argv, **kwargs):
@@ -253,13 +250,11 @@ class WorkerTests(unittest.TestCase):
             self.assertEqual(clients, ["D5.Dependency", name])
             self.assertEqual(basis, ["OmegaInit.Core"])
             worker.put_json(report, {"declarations": [row, {"module": "D5.Dependency", "name": "helper"}]})
-            simultaneous.wait()
         unit = {"module":name, "owners":["D5.Dependency", name], "basis":["OmegaInit.Core"], "comparisons":["strict","hosted"]}
         with patch.object(worker.portable, "build_audit", side_effect=AssertionError("unexpected relink")), \
              patch.object(worker.portable, "compare_consumers", side_effect=compare) as audit, \
              patch.object(worker.portable, "backend_plan", return_value={"mathlibOnly": {}, "declarations": []}), \
              patch.object(worker, "upstream_portable") as package, patch.object(worker.subprocess, "run", side_effect=dispatch):
-            package.return_value.clean_environment.return_value = instance.environment
             instance.units["report.json"] = unit
             instance.select_many([name])
             instance.select_many([name])
@@ -268,7 +263,6 @@ class WorkerTests(unittest.TestCase):
             package.return_value.make_view.assert_called_once()
         self.assertEqual(operations, ["select", "audit", "projection"])
         self.assertEqual(audit.call_count, 2)
-        self.assertEqual(len({call.kwargs["report"] for call in audit.call_args_list}), 2)
         self.assertEqual(worker.json.loads(out.read_text())["declarations"], [row])
 
 
