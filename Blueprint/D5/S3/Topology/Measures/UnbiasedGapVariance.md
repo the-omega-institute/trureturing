@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Topology/Measures/UnbiasedGapVariance.sharedSquare`
 
 *Commentary.*
 
-At a transverse fraction x this reading is (16x−8x²)/9. The polynomial is defined on every real input.
+The polynomial (16x−8x²)/9 is defined on the full real line. In the paired octant experiment, x=sin²θ is a transverse fraction in [0,1], and each sampled register level also belongs to [0,1]. The two routes share the phase and the realized rounding draw. After averaging all sixteen tetrahedral direction pairs, the polynomial gives the mean squared difference of their signed analog readings. The experiment and its derivation are recorded at https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7292037512.
 
 **Theorem 1.4 (The sharp conditional variance and the unique minimizing law).**
 

@@ -47,7 +47,7 @@ internal sealed class UnbiasedGapVarianceDocument : IScribeDocumentDefinition
         H("Unbiased rounding between adjacent real levels"),Blocks(
             Definition("squaredError","error","Mean squared rounding error","For a finite set G of real levels, sum p(y) times the squared distance from y to x. When the grid weights are nonnegative with total one and mean x, this sum is the conditional variance at x."),
             Definition("adjacent","law","The neighboring two-point law","The lower level a receives (b−x)/(b−a), the upper level b receives (x−a)/(b−a), and every other level receives zero. At either endpoint the draw is deterministic."),
-            Definition("sharedSquare","reading","The shared-phase quadratic reading","At a transverse fraction x this reading is (16x−8x²)/9. The polynomial is defined on every real input."),
+            Definition("sharedSquare","reading","The shared-phase quadratic reading","The polynomial (16x−8x²)/9 is defined on the full real line. In the paired octant experiment, x=sin²θ is a transverse fraction in [0,1], and each sampled register level also belongs to [0,1]. The two routes share the phase and the realized rounding draw. After averaging all sixteen tetrahedral direction pairs, the polynomial gives the mean squared difference of their signed analog readings. The experiment and its derivation are recorded at https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7292037512."),
             Describe.Lean(DescribeId.Create("optimum"),DeclarationHandle.Create(Prefix+"optimal_unbiased_gap"),
                 H("The sharp conditional variance and the unique minimizing law"),
                 StatementSource.FromAuthor(Statement()),AssessedProvenance.FromRepo(),Blocks(
