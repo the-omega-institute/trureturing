@@ -160,8 +160,12 @@ def audit_load(keys, units):
                        if backend == "hosted"), default=0)
     paired_size = max((len(owners & imports.get(("strict", basis), set()))
                        for (backend, basis), owners in imports.items() if backend == "hosted"), default=0)
-    delayed = hosted_size >= LARGE_HOSTED_AUDIT or paired_size >= LARGE_PAIRED_AUDIT
-    return sum(sizes) + max(sizes, default=0), delayed
+    audit_stage = 0
+    if hosted_size >= 2 * LARGE_HOSTED_AUDIT or paired_size >= 2 * LARGE_PAIRED_AUDIT:
+        audit_stage = 2
+    elif hosted_size >= LARGE_HOSTED_AUDIT or paired_size >= LARGE_PAIRED_AUDIT:
+        audit_stage = 1
+    return sum(sizes) + max(sizes, default=0), audit_stage
 
 
 def layout(plan, seconds=7200):
@@ -191,10 +195,10 @@ def layout(plan, seconds=7200):
             elif wave == 2:
                 # The final wave joins import closures. Count shared owners once
                 # per replay and reserve time for the largest environment.
-                load, delayed = audit_load(keys, units)
+                load, audit_stage = audit_load(keys, units)
                 weights[batch] += load
-                if delayed:
-                    assignments[batch]["deferred_audit"] = True
+                if audit_stage:
+                    assignments[batch]["audit_stage"] = audit_stage
     weight = sum(weights.values())
     consumed = 0
     for batch, item in assignments.items():
@@ -225,8 +229,8 @@ def layout(plan, seconds=7200):
 
 def phase(item):
     if item.get("deferred"):
-        return item["wave"], 2
-    return item["wave"], int(item.get("deferred_audit", False))
+        return item["wave"], 3
+    return item["wave"], item.get("audit_stage", 0)
 
 
 def wave_allowances(assignments, wave, remaining, *, stage=0):
@@ -289,13 +293,14 @@ def publish_plan(plan, seconds=7200):
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
         for wave in range(3):
             peers = [{"batch": key} for key, item in assignments.items() if phase(item) == (wave, 0)]
-            audits = [{"batch": key} for key, item in assignments.items() if phase(item) == (wave, 1)]
-            tail = next((key for key, item in assignments.items() if phase(item) == (wave, 2)), "")
+            tail = next((key for key, item in assignments.items() if phase(item) == (wave, 3)), "")
             matrix = {"peers": {"include": peers}, "tail": tail}
-            if audits:
-                matrix["audits"] = {"include": audits}
+            for stage, name in [(1, "audits"), (2, "large_audits")]:
+                audits = [{"batch": key} for key, item in assignments.items() if phase(item) == (wave, stage)]
+                if audits:
+                    matrix[name] = {"include": audits}
             print(f"wave{wave}={json.dumps(matrix, separators=(',', ':'))}", file=stream)
-            print(f"used{wave}={'true' if peers or audits or tail else 'false'}", file=stream)
+            print(f"used{wave}={'true' if peers or tail or len(matrix) > 2 else 'false'}", file=stream)
 
 
 def complete(plan, assignments, parts, expected):
