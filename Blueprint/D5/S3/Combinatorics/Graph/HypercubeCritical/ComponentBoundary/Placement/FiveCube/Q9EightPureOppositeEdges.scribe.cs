@@ -153,6 +153,25 @@ internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefiniti
                 Blocks(
                     Paragraph(Text("An opposite-parity red vertex in a bank with no chosen red vertices has three transverse red neighbours. The union of the three neighbour masks' neighbourhoods covers seven locations of the same transverse parity, leaving only the antipode. Identifying free slots using the inactive axis flip therefore forces any blue chosen point at the matching slot and transverse parity into that antipodal bank.")),
                     Paragraph(Text("In one free slot, opposite-red and chosen-blue banks can coexist only as a single antipodal pair. For two families of banks of the same transverse parity, each of size at least two, sum the per-slot inequality after weighting each count by the size of the other family. This bounds the weighted sum over all sixteen slots."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-fourteen-pure-residual-layouts"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FourteenPureReduction.exists_residual_geometry"),
+                H("Fourteen pure fibres reduce to six chosen-support layouts"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The two exceptional transverse masks determine a distance from one through four. Translate the first to zero and permute the differing axes to the first positions. When one mask is empty and one mixed, send the empty mask to zero. Every transverse relabeling lifts to the ambient cube, with a flip of an inactive free axis compensating for an odd translation.")),
+                    Paragraph(Text("Cubic regularity rules out an exterior bank with exactly one incoming direction. The twelve sectors give 4,766 layouts after this condition and colour orientation. Transverse symmetry reduces them to 508 representatives. Signed exterior rows over the field of three elements leave 39.")),
+                    Paragraph(Text("At an exterior bank with two incoming directions, neither direction alone can supply an opposite-parity vertex of degree three. The two chosen source counts then agree. The corresponding incidence equalities and inequalities refute 32 layouts by exact linear combinations and one further layout by an integer split. Six layouts remain for vertex-level arguments."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-fourteen-pure-prism-exclusion"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FourteenPurePrismGeometry.excludes"),
+                H("A three-leaf prism support gives incompatible integer bounds"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The red transverse support is a prism over a three-leaf star. The exterior incidence equations synchronize the chosen counts on each triple of leaves. Subtract the two parity degree sums across the centre banks and use the odd coordinate cut to bound the red directional edge count.")),
+                    Paragraph(Text("In the only mixed-bank occupancy that survives the first blue budget, the red chosen points form the full distance-four shell around a blue point. Two inactive free axes constrain a neighbouring blue fibre to the radius-two ball and three further positions. A degree-three subset of the ball has at most twelve points, so each of three blue receiving fibres has at most fifteen. The resulting blue budget contradicts the integer bound from the red prism."))),
                 DescribeRole.Theorem)),
         []));
 }

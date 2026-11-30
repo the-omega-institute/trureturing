@@ -236,6 +236,36 @@ An opposite-parity red vertex in a bank with no chosen red vertices has three tr
 
 In one free slot, opposite-red and chosen-blue banks can coexist only as a single antipodal pair. For two families of banks of the same transverse parity, each of size at least two, sum the per-slot inequality after weighting each count by the size of the other family. This bounds the weighted sum over all sixteen slots.
 
+**Theorem 1.16 (Fourteen pure fibres reduce to six chosen-support layouts).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FourteenPureReduction.exists_residual_geometry`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FourteenPureReduction.exists_residual_geometry` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The two exceptional transverse masks determine a distance from one through four. Translate the first to zero and permute the differing axes to the first positions. When one mask is empty and one mixed, send the empty mask to zero. Every transverse relabeling lifts to the ambient cube, with a flip of an inactive free axis compensating for an odd translation.
+
+Cubic regularity rules out an exterior bank with exactly one incoming direction. The twelve sectors give 4,766 layouts after this condition and colour orientation. Transverse symmetry reduces them to 508 representatives. Signed exterior rows over the field of three elements leave 39.
+
+At an exterior bank with two incoming directions, neither direction alone can supply an opposite-parity vertex of degree three. The two chosen source counts then agree. The corresponding incidence equalities and inequalities refute 32 layouts by exact linear combinations and one further layout by an integer split. Six layouts remain for vertex-level arguments.
+
+**Theorem 1.17 (A three-leaf prism support gives incompatible integer bounds).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FourteenPurePrismGeometry.excludes`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FourteenPurePrismGeometry.excludes` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The red transverse support is a prism over a three-leaf star. The exterior incidence equations synchronize the chosen counts on each triple of leaves. Subtract the two parity degree sums across the centre banks and use the odd coordinate cut to bound the red directional edge count.
+
+In the only mixed-bank occupancy that survives the first blue budget, the red chosen points form the full distance-four shell around a blue point. Two inactive free axes constrain a neighbouring blue fibre to the radius-two ball and three further positions. A degree-three subset of the ball has at most twelve points, so each of three blue receiving fibres has at most fifteen. The resulting blue budget contradicts the integer bound from the red prism.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/EightPure/Q9EightPureComplete.no_eight_pure`
@@ -251,6 +281,8 @@ In one free slot, opposite-red and chosen-blue banks can coexist only as a singl
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9UniqueEdgeOfGeometry.no_opposite_pure_edges`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9AntipodalConfinement.weighted_bank_card_le`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FifteenPureComplete.no_fifteen_pure`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FourteenPurePrismGeometry.excludes`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9FourteenPureReduction.exists_residual_geometry`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9ModThreeTransverseCompression.bank_annihilation_iff`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/SignedBanks/Q9SixteenPureComplete.no_sixteen_pure`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCubeGirth](../../../BalancedCubeGirth.md)
