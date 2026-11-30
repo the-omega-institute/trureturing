@@ -187,7 +187,8 @@ claimed. Nor is an exact two-root defect claimed for every $N+1$.
 These laws have an atom at zero and a compactly supported density
 component; they are not the original smooth theta law. Complete
 original-source local/exterior budgets, the actual moving-band
-location, all-node cofactor signs, RH and strict Robin remain unpaid.
+location and the signs of the cofactors at every node remain to be established
+for this theta-law argument.
 
 ## Atomless primitive sources retain positive shifts but not the zero row
 

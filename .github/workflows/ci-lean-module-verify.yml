@@ -85,6 +85,9 @@ jobs:
           STRATALINT_ACCEPT_COLD_BUILD: '1'
         run: |
           python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - if: inputs.exact && inputs.kind == 'compiler' && hashFiles('Meta/omegamath-release.json') != ''
+        name: Restore the pinned OmegaMath compiler dependency
+        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
         uses: actions/setup-dotnet@v5
         with:
@@ -133,6 +136,9 @@ jobs:
             test -z "$(find .lake/build/lean-inspector/modules -type f -print -quit)"
           fi
           sha256sum "$module" > "$RUNNER_TEMP/restored-compiler.sha256"
+      - if: inputs.exact && inputs.kind == 'compiler' && hashFiles('Meta/omegamath-release.json') != ''
+        name: Restore the pinned OmegaMath dependency
+        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
       - if: inputs.exact && inputs.kind == 'compiler'
         name: Load the restored compiler with Lake
         run: lake --no-build build "+$CACHE_SCOPE:olean" "+$IMPORT_SCOPE:olean"
