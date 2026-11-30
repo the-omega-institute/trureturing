@@ -36,8 +36,23 @@ Let a finite poset have order-complex dimension at most three. An actual contrac
 
 The heights of the poset elements give four ranks. Pairing ranks gives two bipartite graphs. Repeated tetrahedral refinements subdivide each parameter graph four times for every three ambient subdivisions. Fixed-target graph contractions then apply through the original edge carriers, and the face-meeting construction transfers the two induced regions to lower sets.
 
+**Theorem 1.3 (Nullhomotopies of graph inclusions suffice for the tetrahedral refinement).**
+
+Lean statement: `D5/S3/Topology/StableCategory/TetrahedralCategoricalCover.two_regions_of_rank_of_graph_homotopies`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/StableCategory/TetrahedralCategoricalCover.two_regions_of_rank_of_graph_homotopies` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Trureturing contributors (2026). *Categorical covers of relative derived cones*. URL: <https://github.com/the-omega-institute/trureturing/blob/dev/Library/Topology/trureturing2026relativeconecovers.md>.
+
+*Commentary.*
+
+Each unpadded region uses two ranks. Padding adds at most an isolated vertex, so both padded regions are graphs. Apply the two graph contractions within one common refinement.
+
 ## References
 
 - Truth anchor: `D5/S3/Topology/StableCategory/TetrahedralCategoricalCover.two_lower_sets_of_contractible_order_complex`
 - Truth anchor: `D5/S3/Topology/StableCategory/TetrahedralCategoricalCover.two_meeting_face_pieces_of_rank`
+- Truth anchor: `D5/S3/Topology/StableCategory/TetrahedralCategoricalCover.two_regions_of_rank_of_graph_homotopies`
 - Dependency: [D5/S3/Geometry/FiniteConeUnionWedge](../../Geometry/FiniteConeUnionWedge.md)

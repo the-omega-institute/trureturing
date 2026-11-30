@@ -1,11 +1,15 @@
 """Report publisher activation, completion and replay against a recording GitHub API."""
 
 from importlib import import_module
+import gzip
 import hashlib
 import io
 import json
 import zipfile
 import os
+from pathlib import Path
+import tarfile
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -137,6 +141,60 @@ class DeploymentTests(unittest.TestCase):
             text, link = observer.progress_snapshot(self.run, self.attempt)
         self.assertEqual(text, f"backlog/progress aaaaaaa | 2/3 early groups | 3/4 modules | last upload {stamp}")
         self.assertTrue(link.endswith("/releases/tag/" + tag))
+
+    def test_split_physical_manifest_reuses_exact_members_and_marks_partial_reads(self):
+        source, mathlib = "a"*40, "b"*40
+        keys = {"D5.A": "1"*64, "D5.A.Child": "2"*64}
+        name = "D5.A.Child"
+        payload = json.dumps({name: {}}).encode()
+        raw = io.BytesIO()
+        fp = hashlib.sha256(json.dumps([["lean-module-shards-v1", "report"], mathlib, [[name, keys[name]]]],
+                                      separators=(",", ":")).encode()).hexdigest()
+        with gzip.GzipFile(filename=fp, mode="wb", fileobj=raw) as compressed, tarfile.open(fileobj=compressed, mode="w|") as tar:
+            member = tarfile.TarInfo("shard-members.json")
+            member.size = len(payload)
+            tar.addfile(member, io.BytesIO(payload))
+        digest = hashlib.sha256(raw.getvalue()).hexdigest()
+        row = dict(name="v4-D5.A.Child.tar.gz-report", created_at="2026-11-29T00:00:00Z",
+                   digest="sha256:" + digest, browser_download_url="https://github.com/example")
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {"REPORT_OBSERVER_CACHE": temp}):
+            seen = {"D5.A"}
+            with patch.object(observer, "urlopen", return_value=io.BytesIO(raw.getvalue())) as get:
+                self.assertFalse(observer.count_members(source, mathlib, keys, seen, [row]))
+            self.assertEqual(seen, set(keys))
+            self.assertEqual(get.call_args.args[0].get_header("Range"), "bytes=0-8388607")
+            with patch.object(observer, "urlopen", side_effect=AssertionError("previously counted archive")):
+                seen = set()
+                self.assertFalse(observer.count_members(source, mathlib, keys, seen, [row]))
+                self.assertEqual(seen, {name})
+            (Path(temp) / source / digest).unlink()
+            with patch.object(observer, "urlopen", return_value=io.BytesIO(raw.getvalue())):
+                seen = set()
+                self.assertTrue(observer.count_members(source, mathlib, dict(keys, **{name: "3"*64}), seen, [row]))
+                self.assertEqual(seen, set())
+
+    def test_cache_sample_deduplicates_current_inputs_and_resumes_older_pages(self):
+        keys = {"D5.A": "1"*64, "D5.B": "2"*64}
+        def entry(key, time):
+            return dict(ref="refs/heads/dev", version=observer.CACHE_VERSION, created_at=time,
+                        key=observer.CACHE_PREFIX + key + "-" + "a"*64 + "-40-" + "b"*40)
+        a = entry(keys["D5.A"], "2026-11-29T20:00:00Z")
+        b = entry(keys["D5.B"], "2026-11-29T19:00:00Z")
+        pages = []
+        def get(path):
+            p = int(path.rsplit("=", 1)[1])
+            pages.append(p)
+            # An entry from a different scope or version cannot advance the array.
+            rows = [a, dict(b, ref="refs/pull/1/merge"), dict(b, version="old"),
+                    entry("3"*64, "2026-11-29T21:00:00Z")] * 25
+            return {"actions_caches": rows if p < 7 else [b]}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, REPORT_OBSERVER_CACHE=tmp), \
+                patch.object(observer, "api", side_effect=get):
+            self.assertEqual(observer.observed_module_cache("a"*40, keys), (1, [a["created_at"], "D5.A"]))
+            self.assertEqual(pages, [1, 2, 3, 4, 5, 6])
+            pages.clear()
+            self.assertEqual(observer.observed_module_cache("a"*40, keys), (2, [a["created_at"], "D5.A"]))
+            self.assertEqual(pages, [1, 7])
 
     def test_changed_progress_is_persisted_once_and_completion_wins_over_an_inflight_sample(self):
         snapshot = ("current/progress abcdef0 | 2/3 groups", "https://github.com/example/releases/tag/v1")

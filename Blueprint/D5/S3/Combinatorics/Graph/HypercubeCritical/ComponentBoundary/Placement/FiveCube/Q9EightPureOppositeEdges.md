@@ -130,14 +130,65 @@ A connected pure support would have one colour along every transverse walk. The 
 
 In a mixed fibre with n chosen points of the absent colour, the other colour has at most 13 minus twice n opposite points. Free stars give the bound for n up to three, and the four-point and five-point mixed bank bounds give it for larger n. The pure fibres can hold at most fifty-three opposite points in total. Summing over the eight mixed fibres and applying parity balance would limit the absent colour to twenty-eight chosen points.
 
+**Theorem 1.9 (Four transverse squares cannot all have opposite pure diagonals).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9OppositeDiagonalSquare.no_opposite_diagonal_square_partition`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9OppositeDiagonalSquare.no_opposite_diagonal_square_partition` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Consider a partition of the transverse four-cube into four squares. Each square has two pure corners of opposite colours on a diagonal, and both other corners are mixed. In the parallel case these squares are the orbits of the two coordinate flips.
+
+At either mixed corner, the two pure banks are transported into the same sixteen opposite-parity slots. Separation rules out both colours in their intersection. If a mixed corner has six chosen points, the five-point colour restricts the opposite pure corner to eight chosen points.
+
+For a mixed corner with five chosen points, the two colours split as four plus one. The four-point bank leaves at most three foreign opposite points. If each pure corner has at least nine chosen points, the other opposite bank has at most seven points by its transverse matching.
+
+Write J for twice the number of chosen points plus the number of opposite points. The two midpoint bounds cap J at 96 per square. The four squares have capacity 384, while the balanced 258-point candidate requires J = 387.
+
+**Theorem 1.10 (Eight pure fibres are impossible when every transverse pattern occurs).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureExclusion.no_eight_occupied_pure`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureExclusion.no_eight_occupied_pure` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Fix one ambient parity. In the 258-point five-free-axis contact branch, assume each transverse pattern contains a vertex of that parity. Also assume no distance-two contact of this parity stays wholly inside the free axes, and no such contact pairs any transverse axis with either of two fixed free axes.
+
+Eight pure fibres leave eight mixed fibres. The monochromatic exclusion forces both pure colours, and no transverse edge joins opposite pure colours. Transverse translations and coordinate permutations, together with colour exchange, carry the incidence counts to 66 representatives.
+
+Lean checks each certificate row against the geometric inequalities. Each integer split covers both possible ranges. At each leaf a nonnegative integer combination cancels every variable and leaves a negative right side. The 463 leaves exclude all 66 representatives. Empty chosen-parity fibres require a separate argument.
+
+**Theorem 1.11 (Eight pure fibres cannot coexist with two empty chosen-parity fibres).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/EightPure/TwoEmpty/Q9TwoEmptyOfGeometry.no_two_empty`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/EightPure/TwoEmpty/Q9TwoEmptyOfGeometry.no_two_empty` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+In the 258-point five-free-axis branch, suppose two fibres have no chosen-parity vertices and eight fibres are pure. A transverse translation moves one empty mask to zero. A coordinate permutation sends the other to the canonical mask of its Hamming weight. The distance between the two empty fibres is the orbit invariant.
+
+For each of the four distances, cubic incidence balance relates transverse matching counts, internal free edges, and the chosen and opposite occupations. A finite cover reduces the possible pure supports to integer contradictions. Lean checks the cover and each contradiction.
+
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/EightPure/TwoEmpty/Q9TwoEmptyOfGeometry.no_two_empty`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightMonochromaticPure.eight_pure_transverse_disconnected`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureExclusion.no_eight_occupied_pure`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_disjoint_edges_of_geometry`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.no_singleton_fourteen_opposite_edge`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_fifteen`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_fourteen`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_edge_chosen_le_thirteen`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9EightPureOppositeEdges.opposite_neighbour_card_le_one`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9OppositeDiagonalSquare.no_opposite_diagonal_square_partition`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/Q9UniqueEdgeOfGeometry.no_opposite_pure_edges`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCubeGirth](../../../BalancedCubeGirth.md)

@@ -80,7 +80,6 @@ internal sealed class FibonacciPrimeSupportDocument : IScribeDocumentDefinition
                         Text(", the Riemann hypothesis is equivalent to the inequality for every "
                             + "n > 5040. This theorem covers a set of integers with bounded divisor "
                             + "ratio, where the inequality holds for an elementary reason; it gives "
-                            + "no information about integers with many small prime factors, and the "
-                            + "Riemann hypothesis remains open."))),
+                            + "no information about integers with many small prime factors. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
                 DescribeRole.Theorem))));
 }

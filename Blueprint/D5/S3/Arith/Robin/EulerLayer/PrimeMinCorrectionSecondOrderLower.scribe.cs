@@ -57,7 +57,6 @@ internal sealed class PrimeMinCorrectionSecondOrderLowerDocument : IScribeDocume
                     + "strict comparison Etheta(P)<"
                     + "(2*s-s*(2+b)/L+c2/L^2-3200/L^3)/(sqrt(X)*L). "
                     + "This lower bound establishes neither that signed comparison nor "
-                    + "Robin for all m>5040, RH, the actual-record two-sided expansion, "
-                    + "or a sharpness family. Those obligations remain open."))),
+                    + "the actual-record two-sided expansion or a sharpness family. Those obligations remain open. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
             DescribeRole.Theorem))));
 }

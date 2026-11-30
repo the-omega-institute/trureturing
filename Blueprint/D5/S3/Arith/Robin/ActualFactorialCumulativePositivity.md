@@ -28,7 +28,7 @@ The actual complete signed h satisfies the strict budgets kappa*((r+log(2))^(-1)
 
 The original LogConvolutionMassExpansion owns the scalar lower bound, factorial identity and error envelope. Those scalar proofs retain Terence Tao's Apache 2.0 attribution and immutable Mathlib source 0826a5e4ff8877949060d03ce8955545bfb2b47f. ActualFactorialRobinHighDerivative.result supplies the literal eta identification and its highKernel_formula is consumed at its owner. QuotientIntegralBudget supplies residual measurability and the complete logarithmic envelope integrability. The present estimates are a repository derivation; no literature priority is asserted.
 
-The next same-object obligation is the dyadic signed weight q(r)=h(r)-h(r+log(2))/2 and its negative derivative. The exact low-part sign, anchored odd harmonic Mobius prefix estimate, infinite Robin pairing, Robin inequality and RH remain unproved here.
+The next same-object obligation is the dyadic signed weight q(r)=h(r)-h(r+log(2))/2 and its negative derivative. The exact low-part sign, anchored odd harmonic Mobius prefix estimate, and infinite Robin pairing are separate obligations of this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 ## References
 

@@ -74,7 +74,7 @@ For the lower exchange delete r primes below P and insert s primes above Q; for 
 
 The original gain bounds squeeze B=Q^j*H/(P*L) between the two rounded count ratios times explicit window and reciprocal gain factors. Each factor tends to one with L times its difference from one tending to zero; the finite products and inverses preserve this property. Hence L*(B-1) tends to zero. With R=Q^j/(j*P), the exact identity L*(R-1)+log(j)=L*(B-1)-(R-1)*log(j)-R*log(R) and the existing R->1 give the stated law. The threshold is chosen before all m and lambda, preserving every literal predecessor comparison.
 
-This result is a layer law. The Riemann hypothesis, Robin's inequality beyond 5040, and the signed Robin budget for the same original integer remain open. No claim of literature novelty is made.
+This result is a layer law. The signed Robin budget for the same original integer remains open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040. No claim of literature novelty is made.
 
 ## References
 

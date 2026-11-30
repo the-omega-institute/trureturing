@@ -22,7 +22,7 @@ The five signed modes are exactly 1,2,4,8,16. Both signs are realized by distinc
 
 The root stencil gives the fourth-order mesh. The exact selected counts multiply each pointwise error, and the resulting error with exponent 19/640 is eventually absorbed into that mesh. The uniform original-record clock transfers the bound to log(log(m)). Existing logarithmic layer rigidity, cutoff curvature and arithmetic-clock estimates are reused. This is a repository derivation of a conditional consequence; no claim of literature novelty or unconditional BHP estimate is made.
 
-The constructed eta is test-predecessor slack, not the prescribed original b, delta or h. Full payment for modes 2,3,4,5,6,8,9,12 in both directions, the complete removed-2 tail and the missing 1/200 saving remain open. An occupied price bound on m gives no estimate at a later critical-chain price. Robin beyond 5040 and the Riemann hypothesis remain open.
+The constructed eta is test-predecessor slack, not the prescribed original b, delta or h. Full payment for modes 2,3,4,5,6,8,9,12 in both directions, the complete removed-2 tail and the missing 1/200 saving remain open. An occupied price bound on m gives no estimate at a later critical-chain price. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 ## References
 
