@@ -2,18 +2,23 @@ name: Sample compiler writer
 on: workflow_call
 permissions: {}
 jobs:
-  plan:
+  pin:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
     steps:
-      - if: github.run_attempt == 1
-        run: echo "$GITHUB_SHA" > "$RUNNER_TEMP/source"
-      - if: github.run_attempt == 1
-        uses: actions/upload-artifact@v6
+      - run: echo "$GITHUB_SHA" > "$RUNNER_TEMP/source"
+      - uses: actions/upload-artifact@v6
         with:
           name: generation-pin-${{ github.run_id }}
           path: ${{ runner.temp }}/source
           retention-days: 1
+  plan:
+    needs: pin
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - if: github.event.head_commit.message == 'Seed failed-jobs compiler sample' && github.run_attempt == 1
+        run: exit 1
       - if: github.run_attempt > 1
         uses: actions/download-artifact@v8
         with:
