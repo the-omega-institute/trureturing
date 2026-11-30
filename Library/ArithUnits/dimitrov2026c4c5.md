@@ -85,7 +85,12 @@ Only the following consumed cone is ported, inside the existing
 | --- | --- | --- |
 | `add_inv_mono_on_one` (`AbstractInequality.lean`) | Private `h_mono`; `r := u`, `x := v`, `hr := hu`, `hrx := huv`; `one_div` converts the existing `1 / u` and `1 / v` interface to inverse notation. The positivity, inverse bound, product and `field_simp`/`nlinarith` proof are retained. | Local `normalized_three_variable_inequality`, twice. |
 | `normalized_three_variable_inequality` (`AbstractInequality.lean`) | Local `have` with the complete original `{x y r : ℝ}` telescope and hypotheses `1 ≤ r`, `r ≤ x`, `r ≤ y`; its two monotonicity calls use `h_mono` with `one_div` normalization. Positivity, squared difference and `linarith` are retained. | Local `three_term_ratio_inequality`, at `x := B / A`, `y := C / A`. |
-| `three_term_ratio_inequality` (`ThreeTermInequality.lean`) | Local `have` with the complete original `{A B C r : ℝ}` telescope, three positivity hypotheses and `1 ≤ r`, `r ≤ B / A`, `r ≤ C / A`; the normalized application and `field_simp`/`ring` conversion are retained. | Existing private `ordered_reciprocal_bound`, at `A := X`, `B := Y`, `C := Z`, `r := R`. |
+| `three_term_ratio_inequality` (`ThreeTermInequality.lean`) | Local `have` with the complete original `{A B C r : ℝ}` telescope, three positivity hypotheses and `1 ≤ r`, `r ≤ B / A`, `r ≤ C / A`; the normalized application and `field_simp`/`ring` conversion are retained. | Existing `ordered_reciprocal_bound`, at `A := X`, `B := Y`, `C := Z`, `r := R`. |
+
+The public ordered interface is also consumed by
+`DimitrovPairSumC2.result` on the reciprocals of the powered pair sums.
+Its direct source attribution is recorded in
+[the three-term reciprocal-product note](mazur2026reciprocal.md).
 
 The final ordered application derives positivity of `Y` and `Z` from the existing
 ordering, and `R ≤ Z / X` by transitivity and Mathlib's
