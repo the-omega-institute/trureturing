@@ -32,11 +32,27 @@ jobs:
       product-prefix: ${{ inputs.product-prefix }}
       product-batches: ${{ inputs.product-batches }}
 
-  omega-deferred-worker:
+  omega-audit-worker:
     needs: omega-worker
     if: >-
-      ${{ !cancelled() && fromJSON(inputs.batches).tail != ''
+      ${{ !cancelled() && fromJSON(inputs.batches).audits != null
       && contains(fromJSON('["success","skipped"]'), needs.omega-worker.result) }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(inputs.batches).audits }}
+    uses: ./.github/workflows/ci-omega-batch.yml
+    with:
+      plan: ${{ inputs.plan }}
+      batch: ${{ matrix.batch }}
+      product-prefix: ${{ inputs.product-prefix }}
+      product-batches: ${{ inputs.product-batches }}
+
+  omega-deferred-worker:
+    needs: [omega-worker, omega-audit-worker]
+    if: >-
+      ${{ !cancelled() && fromJSON(inputs.batches).tail != ''
+      && contains(fromJSON('["success","skipped"]'), needs.omega-worker.result)
+      && contains(fromJSON('["success","skipped"]'), needs.omega-audit-worker.result) }}
     strategy:
       matrix:
         batch:

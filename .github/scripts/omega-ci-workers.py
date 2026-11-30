@@ -18,6 +18,7 @@ compiler = importlib.import_module("compiler-release-coordinator")
 # Actions accepts at most 256 matrix jobs in a single workflow job.
 MATRIX_LIMIT = 256
 MIN_BATCH_SIZE = 8
+LARGE_HOSTED_AUDIT = 60
 
 
 def dump(path, value):
@@ -154,7 +155,9 @@ def audit_load(keys, units):
         for backend in unit.get("comparisons", ()):
             imports[backend, basis].update(unit["owners"])
     sizes = [len(basis) + len(owners) for (_, basis), owners in imports.items()]
-    return sum(sizes) + max(sizes, default=0)
+    hosted_size = max((len(basis) + len(owners) for (backend, basis), owners in imports.items()
+                       if backend == "hosted"), default=0)
+    return sum(sizes) + max(sizes, default=0), hosted_size
 
 
 def layout(plan, seconds=7200):
@@ -184,7 +187,10 @@ def layout(plan, seconds=7200):
             elif wave == 2:
                 # The final wave joins import closures. Count shared owners once
                 # per replay and reserve time for the largest environment.
-                weights[batch] += audit_load(keys, units)
+                load, hosted_size = audit_load(keys, units)
+                weights[batch] += load
+                if hosted_size >= LARGE_HOSTED_AUDIT:
+                    assignments[batch]["deferred_audit"] = True
     weight = sum(weights.values())
     consumed = 0
     for batch, item in assignments.items():
@@ -214,13 +220,15 @@ def layout(plan, seconds=7200):
 
 
 def phase(item):
-    return item["wave"], item.get("deferred", False)
+    if item.get("deferred"):
+        return item["wave"], 2
+    return item["wave"], int(item.get("deferred_audit", False))
 
 
-def wave_allowances(assignments, wave, remaining, *, deferred=False):
-    """Peers keep their proportional caps. The deferred worker receives their verified surplus."""
-    selected = {key: item for key, item in assignments.items() if item["wave"] == wave
-                and (not deferred or item.get("deferred"))}
+def wave_allowances(assignments, wave, remaining, *, stage=0):
+    """Divide verified remaining time among this stage and its later stages."""
+    selected = {key: item for key, item in assignments.items()
+                if phase(item)[0] == wave and phase(item)[1] >= stage}
     weight = sum(item["seconds"] for item in selected.values())
     shares = {}
     prefix = 0
@@ -229,25 +237,25 @@ def wave_allowances(assignments, wave, remaining, *, deferred=False):
         share = (prefix + nominal) * remaining // weight - prefix * remaining // weight
         if share <= 0:
             raise ValueError("Omega compute allowance exhausted before the next wave")
-        if phase(item) == (wave, deferred):
+        if phase(item) == (wave, stage):
             shares[batch] = share
         prefix += nominal
     return shares
 
 
-def available(plan, usage, wave, *, deferred=False):
+def available(plan, usage, wave, *, stage=0):
     assignments = compiler.read(plan.parent / "workers.json")
     origin = plan_identity(plan)
     current_attempt = int(os.environ["GITHUB_RUN_ATTEMPT"])
     remaining = sum(item["seconds"] for item in assignments.values())
     if not 0 < remaining <= 7200:
         raise ValueError("invalid Omega plan compute allowance")
-    expected = {key for key, item in assignments.items() if phase(item) < (wave, deferred)}
+    expected = {key for key, item in assignments.items() if phase(item) < (wave, stage)}
     found = {p.parent.name for p in usage.glob("*/usage.json")}
     if found != expected:
         raise ValueError(f"missing or unexpected Omega compute charges: {expected ^ found}")
-    for previous, tail in sorted({phase(assignments[key]) for key in expected}):
-        shares = wave_allowances(assignments, previous, remaining, deferred=tail)
+    for previous, previous_stage in sorted({phase(assignments[key]) for key in expected}):
+        shares = wave_allowances(assignments, previous, remaining, stage=previous_stage)
         for key, limit in shares.items():
             record = compiler.read(usage / key / "usage.json")
             attempt, left = record.get("attempt"), record.get("remaining")
@@ -276,11 +284,14 @@ def publish_plan(plan, seconds=7200):
     dump(plan.parent / "workers.json", assignments)
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
         for wave in range(3):
-            peers = [{"batch": key} for key, item in assignments.items() if phase(item) == (wave, False)]
-            tail = next((key for key, item in assignments.items() if phase(item) == (wave, True)), "")
+            peers = [{"batch": key} for key, item in assignments.items() if phase(item) == (wave, 0)]
+            audits = [{"batch": key} for key, item in assignments.items() if phase(item) == (wave, 1)]
+            tail = next((key for key, item in assignments.items() if phase(item) == (wave, 2)), "")
             matrix = {"peers": {"include": peers}, "tail": tail}
+            if audits:
+                matrix["audits"] = {"include": audits}
             print(f"wave{wave}={json.dumps(matrix, separators=(',', ':'))}", file=stream)
-            print(f"used{wave}={'true' if peers else 'false'}", file=stream)
+            print(f"used{wave}={'true' if peers or audits or tail else 'false'}", file=stream)
 
 
 def complete(plan, assignments, parts, expected):
@@ -370,9 +381,9 @@ def prepare(plan, batch, parts, destination, *, usage):
     units = data["compiler_dag"]["units"]
     assignments = compiler.read(plan.parent / "workers.json")
     item = assignments[batch]
-    wave, deferred = phase(item)
-    balance = available(plan, usage, wave, deferred=deferred)
-    limit = wave_allowances(assignments, wave, balance, deferred=deferred)[batch]
+    wave, stage = phase(item)
+    balance = available(plan, usage, wave, stage=stage)
+    limit = wave_allowances(assignments, wave, balance, stage=stage)[batch]
     previous = item["inputs"]
     receipts = complete(plan, assignments, parts, previous)
     schedule = compiler.ReadyUnits(units, item["keys"], receipts)

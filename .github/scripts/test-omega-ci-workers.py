@@ -95,7 +95,7 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(peers, {name: former[name] for name in ("0-1", "0-2")})
         self.write_charge("0-1", peers["0-1"], peers["0-1"] - 268)
         with self.assertRaisesRegex(ValueError, "missing"):
-            workers.available(self.plan, self.dir / "usage", 0, deferred=True)
+            workers.available(self.plan, self.dir / "usage", 0, stage=2)
         self.write_charge("0-2", peers["0-2"], peers["0-2"] - 206)
         # A retry accepts exactly the completed siblings from the same run and plan.
         with patch.dict(os.environ, GITHUB_RUN_ATTEMPT="3"):
@@ -123,11 +123,29 @@ class WorkerTests(unittest.TestCase):
             row.update(kind="audit", owners=["D5.A", "D5.B"], basis=["OmegaInit.Core"],
                        comparisons=["strict", "hosted"])
         self.write_plan(rows)
-        self.assertEqual(workers.audit_load([key(2), key(3)], self.units), 9)
+        self.assertEqual(workers.audit_load([key(2), key(3)], self.units), (9, 3))
         with patch.object(workers, "batches", return_value=[[], [], [[key(0), key(1)], [key(2), key(3)]]]):
             layout = workers.layout(self.plan, seconds=1200)
         self.assertGreater(layout["2-1"]["seconds"], layout["2-0"]["seconds"])
         self.assertEqual(sum(workers.wave_allowances(layout, 2, 1200).values()), 1200)
+
+    def test_hosted_audits_reuse_only_verified_prior_stage_surplus(self):
+        rows = [unit(i, []) for i in range(3)]
+        rows[1][1].update(kind="audit", owners=[f"D5.Owner{i}" for i in range(60)],
+                          basis=[], comparisons=["hosted"])
+        self.write_plan(rows)
+        with patch.object(workers, "batches", return_value=[[], [], [[key(i)] for i in range(3)]]):
+            workers.publish_plan(self.plan, 7200)
+        assignments = workers.compiler.read(self.dir / "workers.json")
+        fields = dict(line.split("=", 1) for line in (self.dir / "output").read_text().splitlines())
+        self.assertEqual(json.loads(fields["wave2"])["audits"], {"include": [{"batch": "2-1"}]})
+        peers = workers.wave_allowances(assignments, 2, 7200)
+        self.assertEqual(set(peers), {"2-0", "2-2"})
+        for batch, limit in peers.items():
+            self.write_charge(batch, limit, limit - 100)
+        balance = workers.available(self.plan, self.dir / "usage", 2, stage=1)
+        self.assertEqual(balance, 7000)
+        self.assertEqual(workers.wave_allowances(assignments, 2, balance, stage=1), {"2-1": 7000})
 
     def test_unverified_prior_charge_cannot_grant_time(self):
         self.write_plan([unit(0, [])])
