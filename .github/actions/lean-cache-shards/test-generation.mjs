@@ -1184,7 +1184,8 @@ test('release deployments follow the pinned source through cancellation, retry a
       },
       paginate: { async *iterator(method, args) {
         if (method === api.listJobsForWorkflowRunAttempt) {
-          yield { data: [{ name: 'publish', run_attempt: args.attempt_number, runner_id: 1 }] };
+          const job = environment === 'cache-release' ? 'writer / publish / coordinate' : 'publish';
+          yield { data: [{ name: job, run_attempt: args.attempt_number, runner_id: 1 }] };
         } else {
           assert.equal(method, api.listDeployments);
           yield { data: [...rows] };

@@ -58,7 +58,9 @@ async function reconcile(github, context, tracked, current, create) {
           for await (const { data } of github.paginate.iterator(github.rest.actions.listJobsForWorkflowRunAttempt,
             { ...key, per_page: 100 })) {
             admitted = data.some(job => job.run_attempt === attempt && job.runner_id > 0 &&
-              (job.name.startsWith('publish / ') || job.name === 'build' || job.name === 'publish'))
+              (job.name.startsWith('publish / ') ||
+               (file === 'cache-release-publish.yml' && job.name.startsWith('writer / publish / ')) ||
+               job.name === 'build' || job.name === 'publish'))
             if (admitted) break
           }
           if (!admitted) continue
