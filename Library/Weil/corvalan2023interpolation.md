@@ -934,8 +934,8 @@ logarithmic saving, but supplies no fixed power saving:
 $c\Xi(N)/\log N=c(\log N)^{-2/5}(\log\log N)^{-1/5}\to0$.
 It therefore supplies neither the uniform polylogarithmic energy
 needed by the earlier strength argument nor a fixed zero-free
-half-plane. The exact FIB approximation rate and the same-integer
-signed Robin estimate remain unresolved. Equation (I31) is a paper
+half-plane. Estimating the exact FIB approximation rate and the
+same-integer signed integral would require more than (I31). Equation (I31) is a paper
 application of the already owned classical input, without a new
 Mertens result, originality claim or Lean certification.
 
@@ -1797,8 +1797,8 @@ attain the every-$\varepsilon$ subpower first-block estimate (I36).
 In particular $B_{\rm new}>1/2$ leaves a positive power in the
 first-block allowance. Combining it with (I52) also fails to certify
 vanishing of the full mixed term at the bandwidth of (I59).
-The actual joint main term $\mathcal A_{N,H}$, the same-integer
-signed Robin estimate remains unresolved. This is a scoped
+A bound on the actual joint main term $\mathcal A_{N,H}$ is still
+needed to control the signed integral by this argument. This is a scoped
 application of the cited analytic inputs, without a mathematical
 priority claim or Lean certification.
 
@@ -2092,8 +2092,8 @@ These bounds pay the original-line rectangular truncation. They do
 not give an absolute tail estimate or a zero-sum truncation after
 contour deformation. The retained heights still extend beyond
 $1/h\asymp N/H$; the compact expansion (I67) cannot be substituted
-over those rectangles. A sufficiently strong estimate inside them,
-the same-integer signed Robin estimate remains unresolved.
+over those rectangles. Controlling the signed integral by this
+contour argument therefore still requires an estimate inside the rectangles.
 This is an application of the cited Perron theorem, without a
 mathematical-priority claim or Lean certification.
 
