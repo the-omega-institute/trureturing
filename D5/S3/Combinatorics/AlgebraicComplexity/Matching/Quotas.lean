@@ -15,19 +15,6 @@ namespace OmegaMatching
 
 universe u
 
-private theorem one_iff_unique {A : Type} [Fintype A] (p : A → Prop) [DecidablePred p] :
-    (Finset.univ.filter p).card = 1 ↔ ∃! a, p a := by
-  classical
-  rw [Finset.card_eq_one]
-  constructor
-  · rintro ⟨a, ha⟩
-    have h (i : A) : p i ↔ i = a := by
-      simpa only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton] using
-        (show i ∈ Finset.univ.filter p ↔ i ∈ ({a} : Finset A) by rw [ha])
-    exact ⟨a,(h a).2 rfl, fun i hi => (h i).1 hi⟩
-  · rintro ⟨a,ha,hu⟩
-    exact ⟨a, Finset.ext fun i => by simpa using (show p i ↔ i = a from ⟨hu i,fun e => e ▸ ha⟩)⟩
-
 private theorem pair_iff_unique {A B : Type} (p : A → B → Prop)
     (hf : ∀ a b c, p a b → p a c → b = c) :
     (∃! ab : A × B, p ab.1 ab.2) ↔ ∃! a, ∃ b, p a b := by
@@ -48,7 +35,7 @@ def Quotas {m : ℕ} (w : Mask m) : Prop :=
 
 theorem quotas_iff {m : ℕ} (w : Mask m) : Quotas w ↔ ValidMask w := by
   unfold Quotas ValidMask
-  simp only [one_iff_unique]
+  simp only [← Fintype.existsUnique_iff_card_one]
   apply and_congr_right
   intro hr
   constructor <;> rintro ⟨hc,ht⟩
@@ -70,22 +57,19 @@ theorem quota_eq_mask_over (R : Type u) [CommSemiring R] (m : ℕ) : quotaPolyOv
   unfold quotaPolyOver maskPolyOver
   exact Fintype.sum_equiv (Equiv.subtypeEquivRight quotas_iff) _ _ (fun _ => rfl)
 
-theorem quota_eq_mask (m : ℕ) : quotaPoly m = maskPoly m :=
-  quota_eq_mask_over ℚ m
-
 /-- Fixed-coefficient circuit bound over all fields of the given characteristic. -/
-theorem quota_lower_bound_over (p : ℕ) (hp : p = 0 ∨ p.Prime) (hne : p ≠ 2) :
+theorem quota_lower_bound_over (p : ℕ) (hne : p ≠ 2) :
     ∃ m₀ : ℕ, ∀ (F : Type u) [Field F] [CharP F p], ∀ m ≥ m₀, ∀ s : ℕ,
       Statement.Computes (quotaPolyOver F m) s → Statement.Beyond (1 / 1600 ^ 2) m s := by
-  simpa only [quota_eq_mask_over] using mask_lower_bound_over.{u} p hp hne
+  simpa only [quota_eq_mask_over] using mask_lower_bound_over.{u} p hne
 
 /-- One threshold works for all five polynomial families over every field of the given characteristic. -/
-theorem permanent_matching_quota_bounds (p : ℕ) (hp : p = 0 ∨ p.Prime) (hne : p ≠ 2) :
+theorem permanent_matching_quota_bounds (p : ℕ) (hne : p ≠ 2) :
     ∃ m₀ : ℕ, ∀ (F : Type u) [Field F] [CharP F p], ∀ m ≥ m₀, ∀ s : ℕ,
       (Statement.Computes (Statement.perm F m) s ∨ Statement.Computes (matchingOver F m) s ∨
        Statement.Computes (coverPolyOver F m) s ∨ Statement.Computes (maskPolyOver F m) s ∨
        Statement.Computes (quotaPolyOver F m) s) → Statement.Beyond (1 / 1600 ^ 2) m s := by
-  obtain ⟨m₀, h⟩ := permanent_lower_bound_over.{u} p hp hne
+  obtain ⟨m₀, h⟩ := permanent_lower_bound_over.{u} p hne
   refine ⟨m₀, fun F _ _ m hm s hs => h F m hm s ?_⟩
   rcases hs with hs | hs
   · exact hs
@@ -96,11 +80,7 @@ theorem permanent_matching_quota_bounds (p : ℕ) (hp : p = 0 ∨ p.Prime) (hne 
 /-- The explicit rational bound at the coefficient obtained over all fields. -/
 theorem quota_lower_bound_fixed : ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ s : ℕ,
     Statement.Computes (quotaPoly m) s → Statement.Beyond (1 / 1600 ^ 2) m s := by
-  obtain ⟨m₀, h⟩ := quota_lower_bound_over.{0} 0 (Or.inl rfl) (by decide)
+  obtain ⟨m₀, h⟩ := quota_lower_bound_over.{0} 0 (by decide)
   exact ⟨m₀, h ℚ⟩
-
-theorem quota_lower_bound : ∃ c : ℝ, 0 < c ∧ ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ s : ℕ,
-    Statement.Computes (quotaPoly m) s → Statement.Beyond c m s := by
-  exact ⟨1 / 1600 ^ 2, by norm_num, quota_lower_bound_fixed⟩
 
 end OmegaMatching

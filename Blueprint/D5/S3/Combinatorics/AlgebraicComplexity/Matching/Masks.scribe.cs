@@ -17,15 +17,5 @@ internal sealed class MasksDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Masks.mask_lower_bound_over"),
                 H("mask_lower_bound_over"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("Reindexing the cover sum gives the mask inequality over every field outside characteristic two, with the same threshold and coefficient.")))),
-            Describe.Lean(DescribeId.Create("result-1"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Masks.mask_eq_cover"),
-                H("mask_eq_cover"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("Reindex the polynomial sum along the equivalence between valid masks and covers.")))),
-            Describe.Lean(DescribeId.Create("result-2"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Masks.mask_lower_bound"),
-                H("mask_lower_bound"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("The equality of formal polynomials transfers the quantitative matching bound to valid masks.")))))));
+                Blocks(Paragraph(Text("Reindexing the cover sum gives the mask inequality over every field outside characteristic two, with the same threshold and coefficient.")))))));
 }

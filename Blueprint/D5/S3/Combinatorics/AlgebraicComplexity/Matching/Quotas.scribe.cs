@@ -17,7 +17,7 @@ internal sealed class QuotasDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Quotas.quota_lower_bound_over"),
                 H("quota_lower_bound_over"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("For every zero or prime characteristic other than two, a single threshold works for every field of that characteristic. A circuit for the quota polynomial then has more than m^(log₂(m)^(1/3)/1600²) gates.")))),
+                Blocks(Paragraph(Text("For each characteristic index other than two, one threshold works for every field of that characteristic. A circuit for the quota polynomial then has more than m^(log₂(m)^(1/3)/1600²) gates.")))),
             Describe.Lean(DescribeId.Create("permanent-matching-quota-bounds"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Quotas.permanent_matching_quota_bounds"),
                 H("permanent_matching_quota_bounds"), StatementSource.WithoutFormula(),
@@ -32,15 +32,5 @@ internal sealed class QuotasDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Quotas.quotas_iff"),
                 H("quotas_iff"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("The three cardinality-one conditions are exactly the three unique-choice conditions.")))),
-            Describe.Lean(DescribeId.Create("result-2"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Quotas.quota_eq_mask"),
-                H("quota_eq_mask"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("Reindex the sum over selectors using equivalence of the two validity predicates.")))),
-            Describe.Lean(DescribeId.Create("result-3"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Quotas.quota_lower_bound"),
-                H("quota_lower_bound"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("For sufficiently large orders the quota polynomial obeys the same gate lower bound as the rational permanent.")))))));
+                Blocks(Paragraph(Text("The three cardinality-one conditions are exactly the three unique-choice conditions.")))))));
 }

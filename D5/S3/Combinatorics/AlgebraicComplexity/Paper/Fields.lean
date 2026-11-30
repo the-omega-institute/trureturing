@@ -90,10 +90,12 @@ theorem beyond_of_rate {m s : ℕ} (hm : 2 ≤ m) (h : (2 : ℝ) ^ (Real.logb 2 
   rwa [thm_main_form hm, one_div_mul_eq_div]
 
 /-- The uniform coefficient in the characteristic-by-characteristic circuit bounds. -/
-theorem thm_allfields_fixed (p : ℕ) (hp : p = 0 ∨ p.Prime) : ∃ m₀ : ℕ,
+theorem thm_allfields_fixed (p : ℕ) : ∃ m₀ : ℕ,
     ∀ (F : Type u) [Field F] [CharP F p], ∀ m ≥ m₀, ∀ s : ℕ,
       (Computes (genHC F m) s → (m : ℝ) ^ (1 / 1600 ^ 2 * Real.logb 2 m ^ (1 / 3 : ℝ)) < s) ∧
       (p ≠ 2 → Computes (genPerm F m) s → (m : ℝ) ^ (1 / 1600 ^ 2 * Real.logb 2 m ^ (1 / 3 : ℝ)) < s) := by
+  by_cases hp : p = 0 ∨ p.Prime
+  case neg => exact ⟨0, fun F _ _ => absurd (CharP.char_is_prime_or_zero F p).symm hp⟩
   obtain ⟨K, _, _, _⟩ := exists_closed p hp
   obtain ⟨M₁, h1⟩ : ∃ M₁ : ℕ, ∀ m ≥ M₁, ∀ s, Computes (genHC K m) s →
       (2 : ℝ) ^ (Real.logb 2 m ^ (4 / 3 : ℝ) / 1600 ^ 2) < s := by
@@ -125,7 +127,7 @@ theorem thm_allfields : ∃ c : ℝ, 0 < c ∧ ∀ p : ℕ, p = 0 ∨ p.Prime �
     ∀ (F : Type u) [Field F] [CharP F p], ∀ m ≥ m₀, ∀ s : ℕ,
       (Computes (genHC F m) s → (m : ℝ) ^ (c * Real.logb 2 m ^ (1 / 3 : ℝ)) < s) ∧
       (p ≠ 2 → Computes (genPerm F m) s → (m : ℝ) ^ (c * Real.logb 2 m ^ (1 / 3 : ℝ)) < s) :=
-  ⟨1 / 1600 ^ 2, by norm_num, thm_allfields_fixed⟩
+  ⟨1 / 1600 ^ 2, by norm_num, fun p _ => thm_allfields_fixed p⟩
 
 /-- A bound m^(c(log m)^(1/3)) is beyond every polynomial. -/
 theorem exists_beyond_poly {c : ℝ} (hc : 0 < c) (m₀ C : ℕ) :

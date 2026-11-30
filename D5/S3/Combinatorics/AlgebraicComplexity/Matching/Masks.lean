@@ -63,9 +63,6 @@ noncomputable def maskPolyOver (R : Type u) [CommSemiring R] (m : ℕ) : MvPolyn
   exact ∑ w : {w : Mask m // ValidMask w}, ∏ i, ∏ t : Fin m × Fin m,
     if w.val i t then X (i,t) else 1
 
-/-- The rational instance used in the exact matching-polynomial reduction. -/
-noncomputable abbrev maskPoly (m : ℕ) := maskPolyOver ℚ m
-
 theorem mask_eq_cover_over (R : Type u) [CommSemiring R] (m : ℕ) : maskPolyOver R m = coverPolyOver R m := by
   classical
   unfold maskPolyOver coverPolyOver
@@ -77,17 +74,10 @@ theorem mask_eq_cover_over (R : Type u) [CommSemiring R] (m : ℕ) : maskPolyOve
     simp [row_iff, Ne.symm h]
   · simp
 
-theorem mask_eq_cover (m : ℕ) : maskPoly m = coverPoly m :=
-  mask_eq_cover_over ℚ m
-
 /-- Fixed-coefficient circuit bound over all fields of the given characteristic. -/
-theorem mask_lower_bound_over (p : ℕ) (hp : p = 0 ∨ p.Prime) (hne : p ≠ 2) :
+theorem mask_lower_bound_over (p : ℕ) (hne : p ≠ 2) :
     ∃ m₀ : ℕ, ∀ (F : Type u) [Field F] [CharP F p], ∀ m ≥ m₀, ∀ s : ℕ,
       Statement.Computes (maskPolyOver F m) s → Statement.Beyond (1 / 1600 ^ 2) m s := by
-  simpa only [mask_eq_cover_over] using cover_lower_bound_over.{u} p hp hne
-
-theorem mask_lower_bound : ∃ c : ℝ, 0 < c ∧ ∃ m₀ : ℕ, ∀ m ≥ m₀, ∀ s : ℕ,
-    Statement.Computes (maskPoly m) s → Statement.Beyond c m s := by
-  simpa only [mask_eq_cover] using cover_lower_bound
+  simpa only [mask_eq_cover_over] using cover_lower_bound_over.{u} p hne
 
 end OmegaMatching

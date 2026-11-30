@@ -17,15 +17,5 @@ internal sealed class CoversDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Covers.cover_lower_bound_over"),
                 H("cover_lower_bound_over"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("Matching and cover polynomials are equal over the field, so the characteristic-dependent threshold and exponent coefficient 1/1600² apply to the cover polynomial.")))),
-            Describe.Lean(DescribeId.Create("result-1"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Covers.cover_eq_matching"),
-                H("cover_eq_matching"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("Transport the polynomial sum along the bijection between covers and pairs of permutations.")))),
-            Describe.Lean(DescribeId.Create("result-2"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Covers.cover_lower_bound"),
-                H("cover_lower_bound"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("The monomial sums agree at each matrix order, so their exact circuit bounds agree.")))))));
+                Blocks(Paragraph(Text("Matching and cover polynomials are equal over the field, so the characteristic-dependent threshold and exponent coefficient 1/1600² apply to the cover polynomial.")))))));
 }

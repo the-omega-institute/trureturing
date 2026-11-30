@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/AlgebraicComplexity/Paper/Fields.thm_allfie
 
 *Commentary.*
 
-The same coefficient 1/1600² works over every field. A characteristic-dependent threshold gives the Hamiltonian-cycle inequality, and also the permanent inequality outside characteristic two.
+The same coefficient 1/1600² works over every field. A characteristic-dependent threshold gives the Hamiltonian-cycle inequality, and also the permanent inequality outside characteristic two. When the index is neither zero nor prime, no field has that characteristic and threshold zero suffices.
 
 **Theorem 1.2 (thm_allfields).**
 

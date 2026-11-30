@@ -12,7 +12,7 @@ internal sealed class FieldsDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/Fields.thm_allfields_fixed"),
                 H("thm_allfields_fixed"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("The same coefficient 1/1600² works over every field. A characteristic-dependent threshold gives the Hamiltonian-cycle inequality, and also the permanent inequality outside characteristic two.")))),
+                Blocks(Paragraph(Text("The same coefficient 1/1600² works over every field. A characteristic-dependent threshold gives the Hamiltonian-cycle inequality, and also the permanent inequality outside characteristic two. When the index is neither zero nor prime, no field has that characteristic and threshold zero suffices.")))),
             Describe.Lean(DescribeId.Create("result-1"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Paper/Fields.thm_allfields"),
                 H("thm_allfields"), StatementSource.WithoutFormula(),

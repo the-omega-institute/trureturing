@@ -37,15 +37,5 @@ internal sealed class ProjectionDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Projection.computes_project"),
                 H("computes_project"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("Replace each circuit input leaf by its chosen input or scalar. Addition and multiplication preserve the original dependency order.")))),
-            Describe.Lean(DescribeId.Create("result-2"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Projection.project_matching"),
-                H("project_matching"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("Only the identity permutation survives in the third coordinate. Summing the remaining permutations gives the permanent.")))),
-            Describe.Lean(DescribeId.Create("result-3"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/AlgebraicComplexity/Matching/Projection.matching_lower_bound"),
-                H("matching_lower_bound"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Algebra/anthropic2026vp")),
-                Blocks(Paragraph(Text("Apply size preservation to project a matching circuit onto the permanent.")))))));
+                Blocks(Paragraph(Text("Replace each circuit input leaf by its chosen input or scalar. Addition and multiplication preserve the original dependency order.")))))));
 }
