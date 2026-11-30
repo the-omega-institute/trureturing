@@ -37,7 +37,19 @@ abbrev targetSignature (output : Parameters.{u, v} → Type o) : Signature where
   finiteAnchor := inferInstance
 
 abbrev deficiencySignature := targetSignature.{u, v} (fun _ => ENNReal)
-abbrev simulatorSignature := targetSignature.{u, v} (fun p => p.1 → p.2.1 → ℝ)
+set_option linter.checkUnivs false in
+abbrev SimulatorParameters :=
+  Σ X : Type u, Σ Y : Type v, Σ _ : Fin 2 → X → ℝ, Σ _ : X, Y
+
+abbrev simulatorSignature : Signature where
+  Params := SimulatorParameters.{u, v}
+  State p := Fin 2 → p.2.1 → ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ p := p.1 → p.2.1 → ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
 
 def deficiencyActual : Realization deficiencySignature.{u,v} :=
   realize deficiencySignature
@@ -46,7 +58,7 @@ def deficiencyActual : Realization deficiencySignature.{u,v} :=
 
 def simulatorActual : Realization simulatorSignature.{u,v} :=
   realize simulatorSignature
-    (fun _ ⟨_, _, _, _, P, x0, y0⟩ Q => binaryPointMassSimulator (P 1 x0) (Q 1) x0 y0)
+    (fun _ ⟨_, _, P, x0, y0⟩ Q => binaryPointMassSimulator (P 1 x0) (Q 1) x0 y0)
     (fun e => nomatch e)
 
 def deficiencyRejected : Realization deficiencySignature.{u,v} :=
@@ -69,7 +81,7 @@ abbrev simulatorArena : Arena where
     (P : Fin 2 → X → ℝ) (Q : Fin 2 → Y → ℝ) (x0 : X) (y0 : Y),
     IsRowStochastic P → IsRowStochastic Q → P 0 x0 = 1 → Q 0 y0 = 1 →
     ∃ K : FiniteMarkovKernel X Y,
-      K.1 = R.readout () ⟨X, Y, fX, fY, P, x0, y0⟩ Q ∧
+      K.1 = R.readout () ⟨X, Y, P, x0, y0⟩ Q ∧
       (∀ i : Fin 2, totalVariation (Q i) (channelOutput K.1 (P i)) =
         max 0 (P 1 x0 - Q 1 y0) / (1 + P 1 x0)) ∧
       uniformSimulationError Q P K = max 0 (P 1 x0 - Q 1 y0) / (1 + P 1 x0)
@@ -200,7 +212,8 @@ def simulatorFamily :
       exact nomatch anchor
   dependence := by
     intro role
-    exact ⟨sampleParams, fixedNull, opening, sample_simulator_ne⟩
+    exact ⟨⟨ULift.{u} (Fin 2), ULift.{v} (Fin 2), fixedNull, ⟨0⟩, ⟨0⟩⟩,
+      fixedNull, opening, sample_simulator_ne⟩
 
 def deficiencyRegistration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
