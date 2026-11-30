@@ -75,22 +75,22 @@ def total (x : Variable → ℤ) (p : Mask) : ℤ :=
 def joint (x : Variable → ℤ) (p : Mask) : ℤ :=
   totalChosen x p + total x p
 
-variable {K : Counts} {pure : Bool → Finset Mask}
+variable {K : Counts} {pure : Bool → Finset Mask} {uniqueExposure : Bool}
 
 theorem eval_nonneg (v : Variable) : 0 ≤ eval K pure v :=
   Int.natCast_nonneg _
 
-theorem chosen_lower_pure (h : Admissible K pure) (c : Bool) (p : Mask) (hp : p ∈ pure c) :
-    1 ≤ eval K pure (.chosen c p) := by
+theorem chosen_lower_pure (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask)
+    (hp : p ∈ pure c) : 1 ≤ eval K pure (.chosen c p) := by
   simp only [eval, value]
   exact_mod_cast (Nat.succ_le_of_lt (h.pure_positive c p hp))
 
-theorem chosen_lower_mixed (h : Admissible K pure) (c : Bool) (p : Mask)
+theorem chosen_lower_mixed (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask)
     (hp : p ∈ mixed pure) : 1 ≤ eval K pure (.chosen c p) := by
   simp only [eval, value]
   exact_mod_cast (Nat.succ_le_of_lt (h.mixed_positive c p hp))
 
-theorem chosen_zero_of_other_pure (h : Admissible K pure) (c : Bool) (p : Mask)
+theorem chosen_zero_of_other_pure (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask)
     (hp : p ∈ pure (!c)) : eval K pure (.chosen c p) = 0 := by
   have hz : K.chosen c p = 0 := by simpa only [Bool.not_not] using h.pure_empty (!c) p hp
   simp only [eval, value, hz, Nat.cast_zero]
@@ -100,7 +100,7 @@ theorem chosen_upper (h : ProbeBounds K) (c : Bool) (p : Mask) :
   simp only [eval, value]
   exact_mod_cast (h.variable_caps c p).1
 
-theorem chosen_upper_mixed (h : Admissible K pure) (c : Bool) (p : Mask)
+theorem chosen_upper_mixed (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask)
     (hp : p ∈ mixed pure) : eval K pure (.chosen c p) ≤ 5 := by
   obtain ⟨_, _, hfalse, htrue, _, _⟩ := h.mixed_cap p hp
   simp only [eval, value]
@@ -123,7 +123,7 @@ theorem edge_upper (h : ProbeBounds K) (c : Bool) (p : Mask) (i : Fin 4) :
   simp only [eval, value]
   exact_mod_cast h.edge_upper c p i
 
-theorem direction_lower (h : Admissible K pure) (c : Bool) :
+theorem direction_lower (h : Admissible K pure uniqueExposure) (c : Bool) :
     11 ≤ eval K pure (.direction c) := by
   simp only [eval, value]
   exact_mod_cast h.direction_lower c
@@ -141,50 +141,50 @@ theorem exposure_upper (c : Bool) (p : Mask) : eval K pure (.exposure c p) ≤ 1
   simp only [eval, value]
   split <;> decide
 
-theorem chosen_sum (h : Admissible K pure) (c : Bool) :
+theorem chosen_sum (h : Admissible K pure uniqueExposure) (c : Bool) :
     (∑ p : Mask, eval K pure (.chosen c p)) = 3 * eval K pure (.direction c) := by
   simp only [eval, value]
   exact_mod_cast h.chosen_sum c
 
-theorem opposite_sum (h : Admissible K pure) (c : Bool) :
+theorem opposite_sum (h : Admissible K pure uniqueExposure) (c : Bool) :
     (∑ p : Mask, eval K pure (.opposite c p)) = 3 * eval K pure (.direction c) := by
   simp only [eval, value]
   exact_mod_cast h.opposite_sum c
 
-theorem free_sum (h : Admissible K pure) (c : Bool) :
+theorem free_sum (h : Admissible K pure uniqueExposure) (c : Bool) :
     (∑ p : Mask, eval K pure (.free c p)) = 5 * eval K pure (.direction c) := by
   simp only [eval, value]
   exact_mod_cast h.free_sum c
 
-theorem edge_sum (h : Admissible K pure) (c : Bool) (i : Fin 4) :
+theorem edge_sum (h : Admissible K pure uniqueExposure) (c : Bool) (i : Fin 4) :
     (∑ p : Mask, eval K pure (.edge c p i)) = eval K pure (.direction c) := by
   simp only [eval, value]
   exact_mod_cast h.transverse_sum c i
 
-theorem chosen_degree (h : Admissible K pure) (c : Bool) (p : Mask) :
+theorem chosen_degree (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask) :
     3 * eval K pure (.chosen c p) =
       eval K pure (.free c p) + ∑ i : Fin 4, eval K pure (.edge c p i) := by
   simp only [eval, value]
   exact_mod_cast (h.chosen_degree c p).symm
 
-theorem opposite_degree (h : Admissible K pure) (c : Bool) (p : Mask) :
+theorem opposite_degree (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask) :
     3 * eval K pure (.opposite c p) =
       eval K pure (.free c p) + ∑ i : Fin 4, eval K pure (.edge c (maskFlip p i) i) := by
   simp only [eval, value]
   exact_mod_cast (h.opposite_degree c p).symm
 
-theorem opposite_zero_of_mixed_degree_le_two (h : Admissible K pure) (c : Bool) (p : Mask)
+theorem opposite_zero_of_mixed_degree_le_two (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask)
     (hp : p ∈ pure c)
     (hdegree : ((univ : Finset (Fin 4)).filter (fun i => maskFlip p i ∈ mixed pure)).card ≤ 2) :
     eval K pure (.opposite (!c) p) ≤ 0 := by
   simp only [eval, value, h.absent_opposite c p hp hdegree, Nat.cast_zero, le_refl]
 
-theorem edge_source (h : Admissible K pure) (c : Bool) (p : Mask) (i : Fin 4) :
+theorem edge_source (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask) (i : Fin 4) :
     eval K pure (.edge c p i) ≤ eval K pure (.chosen c p) := by
   simp only [eval, value]
   exact_mod_cast h.edge_source c p i
 
-theorem edge_target (h : Admissible K pure) (c : Bool) (p : Mask) (i : Fin 4) :
+theorem edge_target (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask) (i : Fin 4) :
     eval K pure (.edge c p i) ≤ eval K pure (.opposite c (maskFlip p i)) := by
   simp only [eval, value]
   exact_mod_cast h.edge_target c p i
@@ -199,13 +199,13 @@ theorem edge_other_target (h : ProbeBounds K) (c : Bool) (p : Mask) (i : Fin 4) 
   simp only [eval, value]
   exact_mod_cast h.edge_other_target c p i
 
-theorem edge_overlap (h : Admissible K pure) (c : Bool) (p : Mask) (i : Fin 4) :
+theorem edge_overlap (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask) (i : Fin 4) :
     eval K pure (.chosen c p) + eval K pure (.opposite c (maskFlip p i)) ≤
       16 + eval K pure (.edge c p i) := by
   simp only [eval, value]
   exact_mod_cast h.edge_overlap c p i
 
-theorem mixed_free_selector (h : Admissible K pure) (c : Bool) (p : Mask)
+theorem mixed_free_selector (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask)
     (hp : p ∈ mixed pure) :
     let ab : ℕ × ℕ := if c then (1, 5) else (5, 1)
     eval K pure (.free c p) + 3 * eval K pure (.mix p ab.1 ab.2) ≤
@@ -224,7 +224,7 @@ theorem mixed_free_selector (h : Admissible K pure) (c : Bool) (p : Mask)
   · rw [if_neg hpair]
     omega
 
-theorem direction_sum (h : Admissible K pure) :
+theorem direction_sum (h : Admissible K pure uniqueExposure) :
     eval K pure (.direction false) + eval K pure (.direction true) = 43 := by
   simp only [eval, value]
   exact_mod_cast h.direction_sum
@@ -243,26 +243,28 @@ private theorem joint_cast (p : Mask) :
   simp only [joint, total, totalChosen, totalOpposite, eval, value, Counts.joint, Counts.total,
     Counts.totalChosen, Counts.totalOpposite, Nat.cast_add]
 
-theorem total_cap (h : Admissible K pure) (p : Mask) : total (eval K pure) p ≤ 17 := by
+theorem total_cap (h : Admissible K pure uniqueExposure) (p : Mask) :
+    total (eval K pure) p ≤ 17 := by
   rw [total_cast]
   exact_mod_cast h.total_cap p
 
-theorem exposed_joint_cap (h : Admissible K pure) (c : Bool) (p : Mask)
+theorem exposed_joint_cap (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask)
     (hp : p ∈ pure c) (he : exposed pure p) : joint (eval K pure) p ≤ 29 := by
   rw [joint_cast]
   exact_mod_cast (h.exposed_pure c p hp he).1
 
-theorem interior_joint_cap (h : Admissible K pure) (c : Bool) (p : Mask)
+theorem interior_joint_cap (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask)
     (hp : p ∈ pure c) (he : ¬ exposed pure p) : joint (eval K pure) p ≤ 30 := by
   rw [joint_cast]
   exact_mod_cast h.interior_pure c p hp he
 
-theorem exposed_chosen_cap (h : Admissible K pure) (c : Bool) (p : Mask)
+theorem exposed_chosen_cap (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask)
     (hp : p ∈ pure c) (he : exposed pure p) : eval K pure (.chosen c p) ≤ 14 := by
   simp only [eval, value]
   exact_mod_cast (h.exposed_pure c p hp he).2
 
-private theorem actual_pair_mem (h : Admissible K pure) (p : Mask) (hp : p ∈ mixed pure) :
+private theorem actual_pair_mem (h : Admissible K pure uniqueExposure) (p : Mask)
+    (hp : p ∈ mixed pure) :
     (K.chosen false p, K.chosen true p) ∈ mixedPairs := by
   let a := K.chosen false p
   let b := K.chosen true p
@@ -307,14 +309,14 @@ private theorem sum_mixed_selector (p : Mask) (S : Finset (ℕ × ℕ)) (f : ℕ
     intro xy hx
     exact hzero xy (fun he => hm (he ▸ hx))
 
-theorem mixed_one_hot (h : Admissible K pure) (p : Mask) (hp : p ∈ mixed pure) :
+theorem mixed_one_hot (h : Admissible K pure uniqueExposure) (p : Mask) (hp : p ∈ mixed pure) :
     (∑ ab ∈ mixedPairs, eval K pure (.mix p ab.1 ab.2)) = 1 := by
   have hs := sum_mixed_selector (K := K) (pure := pure) p mixedPairs (fun _ => 1)
   simp only [Nat.one_mul, if_pos (actual_pair_mem h p hp)] at hs
   simp only [eval]
   exact_mod_cast hs
 
-theorem mixed_chosen (h : Admissible K pure) (c : Bool) (p : Mask) (hp : p ∈ mixed pure) :
+theorem mixed_chosen (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask) (hp : p ∈ mixed pure) :
     eval K pure (.chosen c p) =
       ∑ ab ∈ mixedPairs, (mixedChosenWeight c ab : ℤ) * eval K pure (.mix p ab.1 ab.2) := by
   have hs := sum_mixed_selector (K := K) (pure := pure) p mixedPairs (mixedChosenWeight c)
@@ -325,7 +327,7 @@ theorem mixed_chosen (h : Admissible K pure) (c : Bool) (p : Mask) (hp : p ∈ m
     ∑ ab ∈ mixedPairs, (mixedChosenWeight c ab : ℤ) * (value K pure (.mix p ab.1 ab.2) : ℤ)
   exact_mod_cast hs.symm
 
-theorem mixed_opposite_cap (h : Admissible K pure) (p : Mask) (hp : p ∈ mixed pure) :
+theorem mixed_opposite_cap (h : Admissible K pure uniqueExposure) (p : Mask) (hp : p ∈ mixed pure) :
     totalOpposite (eval K pure) p ≤
       ∑ ab ∈ mixedPairs, (mixedOppositeBudget ab : ℤ) * eval K pure (.mix p ab.1 ab.2) := by
   let a := K.chosen false p
@@ -371,7 +373,7 @@ theorem exposure_link (c : Bool) (p : Mask) (i : Fin 4) (hp : p ∈ pure c)
   · rw [if_neg hm, Nat.cast_zero]
     exact Int.natCast_nonneg _
 
-theorem exposure_cap (h : Admissible K pure) (c : Bool) (p : Mask)
+theorem exposure_cap (h : Admissible K pure uniqueExposure) (c : Bool) (p : Mask)
     (hp : p ∈ pure c) (he : exposed pure p) :
     eval K pure (.chosen c p) + 6 * eval K pure (.exposure c p) ≤ 14 := by
   classical
@@ -420,7 +422,7 @@ theorem exposure_sum (h : Admissible K pure) (S : Finset (Bool × Mask)) :
 
 /-- The pure endpoints have colours false and true, and the same mixed
 midpoint contributes to both inequalities. -/
-theorem midpoint_caps (h : Admissible K pure) (p q r : Mask) (i j : Fin 4)
+theorem midpoint_caps (h : Admissible K pure uniqueExposure) (p q r : Mask) (i j : Fin 4)
     (hp : p ∈ pure false) (hq : q ∈ pure true) (hr : r ∈ mixed pure)
     (hi : maskFlip r i = p) (hj : maskFlip r j = q) :
     (eval K pure (.chosen false p) + eval K pure (.chosen true q) +
