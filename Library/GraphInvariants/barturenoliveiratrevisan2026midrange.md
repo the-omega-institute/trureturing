@@ -26,6 +26,9 @@ vertices. Eigenvalue ranks count multiplicity. Conjecture 7.3 states that
 for every fixed δ>0, uniformly over the trees with positive j and θ≤−δ,
 the difference between 1−α₀ and 2/(2−nθ) is little-o of 1/n.
 
-The statement is on page 25 of the v1 PDF and occurs under the TeX label
-`conj:firstorder`. Sections 2 and 3 give the matrix and greatest-crossing
-definitions.
+## Verified locator
+
+- [DOI 10.48550/arXiv.2611.36281](https://doi.org/10.48550/arXiv.2611.36281)
+- [Version 1, Section 7, Conjecture 7.3](https://arxiv.org/html/2611.36281v1#S7.Thmtheorem3)
+- [Version 1 PDF, page 25](https://arxiv.org/pdf/2611.36281v1#page=25)
+- The version 1 TeX label is `conj:firstorder`. Sections 2 and 3 define the matrix and greatest crossing.
