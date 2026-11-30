@@ -298,13 +298,12 @@ async function action() {
   const helpers = resolve(dirname(script), '../../scripts');
   if (op === 'restore' || op === 'restore-compilers') {
     const args = ['--targets-file', env['INPUT_TARGETS-FILE']];
-    if (op === 'restore') args.push('--with-published');
+    if (op === 'restore') args.push(env.GITHUB_EVENT_NAME === 'pull_request' ? '--actions-only' : '--with-published');
     else {
       args.push('--compilers-only');
       if (env.GITHUB_EVENT_NAME === 'pull_request' && env.GITHUB_JOB === 'current') args.push('--lake-seed');
     }
-    // The report reader already checks Actions Cache by module. Read the remaining
-    // report shards directly from Releases so cache misses leave time to download them.
+    // Only the compiler reader also restores whole shards through Actions Cache.
     const shardCache = op === 'restore-compilers' ? '1' : '0';
     return python(join(helpers, 'restore_report_progress.py'), args, {...env, LEAN_MODULE_ACTIONS_CACHE: shardCache});
   }
