@@ -53,14 +53,17 @@ internal sealed class BlssThreeSeasonRefutationDocument : IScribeDocumentDefinit
                 + "The exact long-period limit is −1 at these parameters, whereas Conjecture 2 predicts −3/2. "
                 + "Theorem 15 of the source already gives a lower bound of −1 for all positive periods, "
                 + "which is sufficient to exclude the conjectured limit.",
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("benaim-lobry-sari-strickler-2025-conjecture-2"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Entry(string declaration, string title, Formula formula, string prose,
-        DescribeRole role = DescribeRole.Definition) =>
+        DescribeRole role = DescribeRole.Definition, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("blss-three-season-" + declaration.ToLowerInvariant()),
             DeclarationHandle.Create(Module + "." + declaration), H(title), StatementSource.FromAuthor(Disp(formula)),
             role == DescribeRole.Theorem ? AssessedProvenance.FromRepo(Source) : AssessedProvenance.FromLiterature(Source),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula Name(string name) => Seq(Operatorname, Grp(F.Id(name)));
     private static Formula Call(string name, params Formula[] arguments) => new Formula.Apply(Name(name), [.. arguments]);

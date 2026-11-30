@@ -96,6 +96,10 @@ $$\neg (\forall a \in \mathbb{R},\; \forall b \in \mathbb{R},\; b \le a \Rightar
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/benaim-lobry-sari-strickler-2025-conjecture-2` (refuted) by `D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"benaim-lobry-sari-strickler-2025-conjecture-2","declaration_gid":"D5/S3/LinearAlgebra/Matrix/BlssThreeSeasonRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Michel Benaïm and Claude Lobry and Tewfik Sari and Edouard Strickler (2025). *Dispersal-induced growth or decay in a time-periodic environment. The case of reducible migration matrices*. DOI: [10.48550/arXiv.2407.07553](https://doi.org/10.48550/arXiv.2407.07553).
