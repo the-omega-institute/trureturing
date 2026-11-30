@@ -11,6 +11,7 @@ module
 public import D5.S3.QuadraticForms.EvolutionAlgebras.RationalHassePrinciple
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Data.List.ProdSigma
 
 /-! Isomorphism of perfect evolution algebras in supplied natural coordinates. -/
 
@@ -340,18 +341,6 @@ private theorem single_square [DecidableEq I] (i : I) :
   ext j
   by_cases h : j = i <;> simp [h]
 
-private theorem matrix_natural {n : ℕ} (C : Matrix (Fin n) (Fin n) K) :
-    Natural (matrixProduct C) (Pi.basisFun K (Fin n)) := by
-  intro i j h
-  have zero : (Pi.single (M := fun _ => K) i 1) * Pi.single j 1 = 0 := by
-    ext k
-    by_cases hk : k = i <;> simp [Pi.single_apply, hk, h]
-  simp [matrixProduct, zero]
-
-private theorem matrix_coeff {n : ℕ} (C : Matrix (Fin n) (Fin n) K) (i j : Fin n) :
-    structureCoefficient (matrixProduct C) (Pi.basisFun K (Fin n)) i j = C j i := by
-  simp [structureCoefficient, matrixProduct, single_square, Matrix.toLin'_apply]
-
 private theorem matrix_perfect [Fintype I] [DecidableEq I] (C : Matrix I I K) (h : IsUnit C) :
     Perfect (matrixProduct C) := by
   unfold Perfect
@@ -361,33 +350,9 @@ private theorem matrix_perfect [Fintype I] [DecidableEq I] (C : Matrix I I K) (h
   apply Submodule.subset_span
   exact ⟨y, 1, by simp [matrixProduct]⟩
 
-/-- The same fixed generator works for every input dimension and invertible matrix. -/
-theorem matrix_isomorphic_iff_graph [Finite K] :
-    ∃ g : Kˣ, (∀ a : Kˣ, ∃ t : ℕ, g ^ t = a) ∧
-      ∀ {n m : ℕ} (C : Matrix (Fin n) (Fin n) K) (D : Matrix (Fin m) (Fin m) K),
-        IsUnit C → IsUnit D →
-        (Isomorphic (matrixProduct C) (matrixProduct D) ↔
-          Nonempty (simpleGraph (relations g C) ≃g simpleGraph (relations g D))) := by
-  obtain ⟨g,hg⟩ := generator_exists (K := K)
-  refine ⟨g,hg,fun {n m} C D _ hD => ?_⟩
-  rw [isomorphic_iff_monomial_equations _ _ (Pi.basisFun K (Fin n)) (Pi.basisFun K (Fin m))
-    (matrix_natural C) (matrix_natural D) (matrix_perfect D hD)]
-  simp only [matrix_coeff]
-  exact (relations_iff_monomial hg).symm.trans graph_iff_relations.symm
-
-end Matrices
-
-section Incidence
-
-open scoped Sym2
-
-/-- Costoya–Ligouras–Tocino–Viruel's matrix on the vertex and edge indices. -/
-def incidenceMatrix (G : SimpleGraph I) [DecidableEq I] [DecidableEq G.edgeSet]
-    [∀ (v : I) (e : G.edgeSet), Decidable (v ∈ e.val)] : Matrix (I ⊕ G.edgeSet) (I ⊕ G.edgeSet) K :=
-  Matrix.fromBlocks 1 (Matrix.of fun v e => if v ∈ e.val then 1 else 0) 0 1
-
 private theorem matrix_natural_reindex {L : Type*} [Fintype L] [DecidableEq L] {n : ℕ}
-    (u : L ≃ Fin n) (A : Matrix L L K) : Natural (matrixProduct A) ((Pi.basisFun K L).reindex u) := by
+    (u : L ≃ Fin n) (A : Matrix L L K) :
+    Natural (matrixProduct A) ((Pi.basisFun K L).reindex u) := by
   intro i j hij
   have h := u.symm.injective.ne hij
   have zero : (Pi.single (M := fun _ => K) (u.symm i) 1) * Pi.single (u.symm j) 1 = 0 := by
@@ -420,6 +385,30 @@ private theorem matrix_monomial [Fintype I] [Fintype J] [DecidableEq I] [Decidab
     exact ⟨e.trans (p.trans f.symm), d ∘ e, fun i j => by simpa using h (e i) (e j)⟩
   · rintro ⟨p,d,h⟩
     exact ⟨e.symm.trans (p.trans f), d ∘ e.symm, fun i j => by simpa using h (e.symm i) (e.symm j)⟩
+
+/-- The same fixed generator works for every input dimension and invertible matrix. -/
+theorem matrix_isomorphic_iff_graph [Finite K] :
+    ∃ g : Kˣ, (∀ a : Kˣ, ∃ t : ℕ, g ^ t = a) ∧
+      ∀ {n m : ℕ} (C : Matrix (Fin n) (Fin n) K) (D : Matrix (Fin m) (Fin m) K),
+        IsUnit C → IsUnit D →
+        (Isomorphic (matrixProduct C) (matrixProduct D) ↔
+          Nonempty (simpleGraph (relations g C) ≃g simpleGraph (relations g D))) := by
+  obtain ⟨g,hg⟩ := generator_exists (K := K)
+  refine ⟨g,hg,fun {n m} C D _ hD => ?_⟩
+  rw [matrix_monomial C D hD]
+  exact (relations_iff_monomial hg).symm.trans graph_iff_relations.symm
+
+end Matrices
+
+section Incidence
+
+open scoped Sym2
+
+/-- Costoya–Ligouras–Tocino–Viruel's matrix on the vertex and edge indices. -/
+def incidenceMatrix (G : SimpleGraph I) [DecidableEq I] [DecidableEq G.edgeSet]
+    [∀ (v : I) (e : G.edgeSet), Decidable (v ∈ e.val)] : Matrix (I ⊕ G.edgeSet) (I ⊕ G.edgeSet) K :=
+  Matrix.fromBlocks 1 (Matrix.of fun v e => if v ∈ e.val then 1 else 0) 0 1
+
 
 section
 
@@ -612,5 +601,313 @@ theorem graph_vertex_bound [Finite K] {n : ℕ} (g : Kˣ) (C : Matrix (Fin n) (F
       nlinarith
 
 end Size
+
+section Execution
+
+variable {P : Type*} {p : ℕ}
+
+/-- Evaluate the two arc predicates using equality in the fixed field. -/
+instance relationsDecidable [DecidableEq I] [DecidableEq K] (g : Kˣ) (C : Matrix I I K)
+    (k : Fin 2) (x y : I × Kˣ) : Decidable (relations g C k x y) := by
+  unfold relations
+  split <;> infer_instance
+
+/-- Decide adjacency from the two vertex descriptions. -/
+instance simpleGraphDecidable [DecidableEq P] (R : Fin 2 → P → P → Prop)
+    (x y : GraphVertex R) : Decidable ((simpleGraph R).Adj x y) := by
+  rcases x with (x | ⟨s,a⟩) | x <;> rcases y with (y | ⟨t,b⟩) | y
+  all_goals dsimp [simpleGraph, coreAdj]
+  all_goals infer_instance
+
+/-- The point and internal-vertex descriptions tested by enumeration. -/
+def coreCandidates (e : Fin p ≃ P) : List (P ⊕ (Bool × (Fin 2 × P × P))) :=
+  let points := List.ofFn e
+  (points.map Sum.inl) ++
+    (((List.ofFn finTwoEquiv) ×ˢ (List.finRange 2 ×ˢ (points ×ˢ points))).map Sum.inr)
+
+/-- Discard internal vertex descriptions whose directed arcs are absent. -/
+def decodeCore {R : Fin 2 → P → P → Prop}
+    [∀ k x y, Decidable (R k x y)] : P ⊕ (Bool × (Fin 2 × P × P)) → Option (Core R)
+  | .inl x => some (.inl x)
+  | .inr (s,k,x,y) => if h : R k x y then some (.inr (s,⟨(k,x,y),h⟩)) else none
+
+private def coreLabel {R : Fin 2 → P → P → Prop} : Core R → P ⊕ (Bool × (Fin 2 × P × P))
+  | .inl x => .inl x
+  | .inr (s,a) => .inr (s,a.val)
+
+private theorem coreLabel_decode {R : Fin 2 → P → P → Prop} [∀ k x y, Decidable (R k x y)]
+    {t : P ⊕ (Bool × (Fin 2 × P × P))} {v : Core R} (h : decodeCore t = some v) :
+    coreLabel v = t := by
+  rcases t with x | ⟨s,k,x,y⟩
+  · injection h with hv
+    subst v
+    rfl
+  · by_cases hr : R k x y
+    · simp only [decodeCore, hr, dite_true, Option.some.injEq] at h
+      subst v
+      rfl
+    · simp [decodeCore, hr] at h
+
+/-- A core vertex and its private leaves. -/
+def verticesAt {R : Fin 2 → P → P → Prop} (v : Core R) : List (GraphVertex R) :=
+  .inl v :: List.ofFn (fun i : Fin (leafCount v) => .inr ⟨v,i⟩)
+
+/-- Enumerate the original vertices, the two vertices of each accepted arc, and their leaves. -/
+def graphVertices (R : Fin 2 → P → P → Prop) [∀ k x y, Decidable (R k x y)]
+    (e : Fin p ≃ P) : List (GraphVertex R) :=
+  ((coreCandidates e).filterMap decodeCore).flatMap verticesAt
+
+private theorem graphVertices_mem (R : Fin 2 → P → P → Prop) [∀ k x y, Decidable (R k x y)]
+    (e : Fin p ≃ P) (w : GraphVertex R) : w ∈ graphVertices R e := by
+  have coreMem (v : Core R) : v ∈ (coreCandidates e).filterMap decodeCore := by
+    apply List.mem_filterMap.mpr
+    refine ⟨coreLabel v, ?_, ?_⟩
+    · have hp (x : P) : x ∈ List.ofFn e := List.mem_ofFn.mpr (e.surjective x)
+      have hb (s : Bool) : s ∈ List.ofFn finTwoEquiv :=
+        List.mem_ofFn.mpr (finTwoEquiv.surjective s)
+      rcases v with x | ⟨s,a⟩
+      · exact List.mem_append_left _ (List.mem_map.mpr ⟨x,hp x,rfl⟩)
+      · exact List.mem_append_right _ (List.mem_map.mpr ⟨(s,a.val), by
+          rcases a with ⟨⟨k,x,y⟩,h⟩
+          exact List.mem_product.mpr ⟨hb s,List.mem_product.mpr
+            ⟨List.mem_finRange k,List.mem_product.mpr ⟨hp x,hp y⟩⟩⟩,rfl⟩)
+    · rcases v with x | ⟨s,⟨⟨k,x,y⟩,h⟩⟩
+      · rfl
+      · simp [coreLabel, decodeCore, h]
+  apply List.mem_flatMap.mpr
+  rcases w with v | ⟨v,i⟩
+  · exact ⟨v, coreMem v, List.mem_cons_self⟩
+  · exact ⟨v, coreMem v, List.mem_cons_of_mem _ (List.mem_ofFn.mpr ⟨i,rfl⟩)⟩
+
+private theorem graphVertices_nodup (R : Fin 2 → P → P → Prop) [∀ k x y, Decidable (R k x y)]
+    (e : Fin p ≃ P) : (graphVertices R e).Nodup := by
+  have hn := List.nodup_ofFn_ofInjective e.injective
+  have hc : (coreCandidates e).Nodup := by
+    refine List.nodup_append'.mpr ⟨hn.map Sum.inl_injective, ?_, ?_⟩
+    · exact ((List.nodup_ofFn_ofInjective finTwoEquiv.injective).product
+        ((List.nodup_finRange 2).product (hn.product hn))).map Sum.inr_injective
+    · simp [List.disjoint_left]
+  have hd : ((coreCandidates e).filterMap (decodeCore (R := R))).Nodup := by
+    apply List.pairwise_filterMap.mpr
+    exact hc.imp (fun hv _ h _ h' eq =>
+      hv ((coreLabel_decode h).symm.trans (eq ▸ coreLabel_decode h')))
+  let owner : GraphVertex R → Core R := Sum.elim id Sigma.fst
+  have own {v : Core R} {w : GraphVertex R} (h : w ∈ verticesAt v) : owner w = v := by
+    simp only [verticesAt, List.mem_cons, List.mem_ofFn] at h
+    rcases h with rfl | ⟨i,rfl⟩ <;> rfl
+  apply List.nodup_flatMap.mpr
+  refine ⟨?_, hd.imp ?_⟩
+  · intro v _
+    refine List.nodup_cons.mpr ⟨by simp, List.nodup_ofFn_ofInjective ?_⟩
+    intro i j h
+    exact eq_of_heq (Sigma.mk.inj_iff.mp (Sum.inr.inj h)).2
+  · intro a b h
+    exact List.disjoint_left.mpr (fun _ ha hb => h ((own ha).symm.trans (own hb)))
+
+private noncomputable def graphEnumeration (R : Fin 2 → P → P → Prop)
+    [∀ k x y, Decidable (R k x y)] (e : Fin p ≃ P) :
+    Fin (graphVertices R e).length ≃ GraphVertex R :=
+  Equiv.ofBijective (graphVertices R e).get
+    ⟨(List.nodup_iff_injective_get.mp (graphVertices_nodup R e)),
+      fun v => List.mem_iff_get.mp (graphVertices_mem R e v)⟩
+
+/-- The Boolean adjacency matrix in the enumeration order. -/
+def graphAdjacency [DecidableEq P] (R : Fin 2 → P → P → Prop) [∀ k x y, Decidable (R k x y)]
+    (e : Fin p ≃ P) :
+    Matrix (Fin (graphVertices R e).length) (Fin (graphVertices R e).length) Bool :=
+  let vs := (graphVertices R e).toArray
+  Matrix.of fun x y => decide ((simpleGraph R).Adj
+    (vs[x.val]'(by simp [vs])) (vs[y.val]'(by simp [vs])))
+
+/-- The Boolean matrix represents precisely the unlabelled graph used in the reduction. -/
+theorem graphAdjacency_correct [DecidableEq P] (R : Fin 2 → P → P → Prop)
+    [∀ k x y, Decidable (R k x y)] (e : Fin p ≃ P) :
+    ∃ f : Fin (graphVertices R e).length ≃ GraphVertex R, ∀ x y,
+      graphAdjacency R e x y = true ↔ (simpleGraph R).Adj (f x) (f y) := by
+  refine ⟨graphEnumeration R e, fun x y => ?_⟩
+  simp [graphAdjacency, graphEnumeration]
+  rfl
+
+private theorem coreCandidates_length (e : Fin p ≃ P) :
+    (coreCandidates e).length = p + 4 * p * p := by
+  simp [coreCandidates, List.length_product]
+  ring
+
+/-- Count the descriptions scanned and the cells produced by dense adjacency materialization. -/
+def forwardWork [DecidableEq K] {n u : ℕ} (g : Kˣ) (C : Matrix (Fin n) (Fin n) K)
+    (e : Fin (n * u) ≃ Fin n × Kˣ) : ℕ :=
+  (coreCandidates e).length + (graphVertices (relations g C) e).length ^ 2
+
+/-- A polynomial bound on enumeration candidates and output cells. -/
+theorem forwardWork_bound [Finite K] [DecidableEq K] {n u : ℕ} (g : Kˣ)
+    (C : Matrix (Fin n) (Fin n) K) (e : Fin (n * u) ≃ Fin n × Kˣ) :
+    forwardWork g C e ≤ (u + 4 * u^2) * (n * n + 1) +
+      (35 * Nat.card Kˣ * (n * n + 1)) ^ 2 := by
+  have hsize : (graphVertices (relations g C) e).length ≤
+      35 * Nat.card Kˣ * (n * n + 1) := by
+    simpa [← Nat.card_congr (graphEnumeration (relations g C) e)] using graph_vertex_bound g C
+  rw [forwardWork, coreCandidates_length]
+  apply Nat.add_le_add _ (Nat.pow_le_pow_left hsize _)
+  have hn : n ≤ n * n + 1 := by nlinarith
+  have h₁ := Nat.mul_le_mul_right u hn
+  have h₂ := Nat.mul_le_mul_right (4 * u^2) (Nat.le_succ (n * n))
+  change n * u + 4 * (n * u) * (n * u) ≤ _
+  nlinarith
+
+end Execution
+
+section IncidenceExecution
+
+open scoped Sym2
+
+variable {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+
+/-- Enumerate each undirected edge once by testing the upper triangle. -/
+def edgePairs : List {p : Fin n × Fin n // p.1 < p.2 ∧ G.Adj p.1 p.2} :=
+  (List.finRange n ×ˢ List.finRange n).filterMap (fun p =>
+    if h : p.1 < p.2 ∧ G.Adj p.1 p.2 then some ⟨p,h⟩ else none)
+
+private theorem edgePairs_spec :
+    (edgePairs G).Nodup ∧ ∀ p, p ∈ edgePairs G := by
+  constructor
+  · apply List.pairwise_filterMap.mpr
+    exact ((List.nodup_finRange n).product (List.nodup_finRange n)).imp
+      (fun h a ha b hb hab => by
+        subst b
+        split at ha
+        · split at hb
+          · exact h (congrArg Subtype.val ((Option.some.inj ha).trans (Option.some.inj hb).symm))
+          · cases hb
+        · cases ha)
+  · rintro ⟨⟨i,j⟩,h⟩
+    exact List.mem_filterMap.mpr ⟨(i,j), by simp, by simp [h]⟩
+
+private theorem edgePairs_dimension :
+    (edgePairs G).length ≤ n * n := by
+  simpa [edgePairs, List.length_product] using
+    List.length_filterMap_le (l := List.finRange n ×ˢ List.finRange n)
+      (f := fun p => if h : p.1 < p.2 ∧ G.Adj p.1 p.2 then
+        some (⟨p,h⟩ : {p : Fin n × Fin n // p.1 < p.2 ∧ G.Adj p.1 p.2}) else none)
+
+omit [DecidableRel G.Adj] in
+private theorem edgePair_bijective :
+    Function.Bijective (fun p : {p : Fin n × Fin n // p.1 < p.2 ∧ G.Adj p.1 p.2} =>
+      (⟨s(p.val.1,p.val.2), p.property.2⟩ : G.edgeSet)) := by
+  constructor
+  · rintro ⟨⟨i,j⟩,hi⟩ ⟨⟨k,l⟩,hk⟩ h
+    have he : s(i,j) = s(k,l) := congrArg Subtype.val h
+    apply Subtype.ext
+    rcases Sym2.eq_iff.mp he with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+    · rfl
+    · exact (lt_asymm hi.1 hk.1).elim
+  · rintro ⟨z,hz⟩
+    induction z using Sym2.inductionOn with
+    | _ i j =>
+      have h : G.Adj i j := hz
+      rcases lt_or_gt_of_ne h.ne with hij | hji
+      · exact ⟨⟨(i,j),hij,h⟩,rfl⟩
+      · exact ⟨⟨(j,i),hji,h.symm⟩,Subtype.ext Sym2.eq_swap⟩
+
+private noncomputable def edgeEnumeration : Fin (edgePairs G).length ≃ G.edgeSet :=
+  (Equiv.ofBijective (edgePairs G).get
+    ⟨List.nodup_iff_injective_get.mp (edgePairs_spec G).1,
+      fun p => List.mem_iff_get.mp ((edgePairs_spec G).2 p)⟩).trans
+    (Equiv.ofBijective _ (edgePair_bijective G))
+
+/-- Write the incidence matrix with consecutive vertex indices followed by the ordered edge list. -/
+def incidenceArray : Matrix (Fin n ⊕ Fin (edgePairs G).length)
+    (Fin n ⊕ Fin (edgePairs G).length) K :=
+  let es := (edgePairs G).toArray
+  Matrix.fromBlocks 1 (Matrix.of fun v i =>
+    let p := es[i.val]'(by simp [es])
+    if v = p.val.1 ∨ v = p.val.2 then 1 else 0) 0 1
+
+/-- The executable matrix agrees with the incidence construction, and uses exactly
+one index per vertex and one per undirected edge. -/
+theorem incidenceArray_correct :
+    ∃ f : Fin (edgePairs G).length ≃ G.edgeSet,
+      ∀ x y, incidenceArray (K := K) G x y =
+        incidenceMatrix (K := K) G (Sum.map id f x) (Sum.map id f y) := by
+  refine ⟨edgeEnumeration G, ?_⟩
+  rintro (x | x) (y | y)
+  · rfl
+  · simp [incidenceArray, incidenceMatrix, Matrix.fromBlocks_apply₁₂, edgeEnumeration, Sym2.mem_iff]
+    rfl
+  · rfl
+  · change (1 : Matrix (Fin (edgePairs G).length) (Fin (edgePairs G).length) K) x y =
+      (1 : Matrix G.edgeSet G.edgeSet K) (edgeEnumeration G x) (edgeEnumeration G y)
+    simp only [Matrix.one_apply, (edgeEnumeration G).injective.eq_iff]
+
+/-- Scan n² endpoint pairs and write a square matrix of dimension n plus the edge count. -/
+theorem incidenceWork_bound :
+    n * n + (n + (edgePairs G).length)^2 ≤ n * n + (n + n * n)^2 := by
+  exact Nat.add_le_add_left
+    (Nat.pow_le_pow_left (Nat.add_le_add_left (edgePairs_dimension G) n) _) _
+
+end IncidenceExecution
+
+section Reduction
+
+/-- Correctness for the Boolean output of the matrix-to-graph reduction. -/
+theorem dense_graph_reduction [DecidableEq K] {n m u : ℕ}
+    {g : Kˣ} (hg : ∀ a : Kˣ, ∃ t : ℕ, g ^ t = a)
+    (C : Matrix (Fin n) (Fin n) K) (D : Matrix (Fin m) (Fin m) K) (hD : IsUnit D)
+    (s : Fin (n * u) ≃ Fin n × Kˣ) (t : Fin (m * u) ≃ Fin m × Kˣ) :
+    Isomorphic (matrixProduct C) (matrixProduct D) ↔
+      ∃ e : Fin (graphVertices (relations g C) s).length ≃
+          Fin (graphVertices (relations g D) t).length,
+        ∀ i j, graphAdjacency (relations g C) s i j = graphAdjacency (relations g D) t (e i) (e j) := by
+  rw [matrix_monomial C D hD, ← relations_iff_monomial (g := g) hg, ← graph_iff_relations]
+  obtain ⟨p,hp⟩ := graphAdjacency_correct (relations g C) s
+  obtain ⟨q,hq⟩ := graphAdjacency_correct (relations g D) t
+  constructor
+  · rintro ⟨f⟩
+    let e := p.trans (f.toEquiv.trans q.symm)
+    refine ⟨e, fun i j => ?_⟩
+    have h (z) : q (e z) = f (p z) := q.apply_symm_apply _
+    have test := (hp i j).trans (f.map_rel_iff.symm.trans
+      (by simpa only [h] using (hq (e i) (e j)).symm))
+    exact Bool.eq_iff_iff.mpr test
+  · rintro ⟨e,h⟩
+    let f := p.symm.trans (e.trans q)
+    refine ⟨{toEquiv := f, map_rel_iff' := fun {x y} => ?_}⟩
+    obtain ⟨i,rfl⟩ := p.surjective x
+    obtain ⟨j,rfl⟩ := p.surjective y
+    have hf (z) : f (p z) = q (e z) := by simp [f]
+    rw [hf, hf, ← hq, ← hp, h]
+
+/-- Correctness for the executable incidence matrices. Both output matrices are invertible. -/
+theorem dense_incidence_reduction {n m : ℕ}
+    (G : SimpleGraph (Fin n)) (H : SimpleGraph (Fin m))
+    [DecidableRel G.Adj] [DecidableRel H.Adj] :
+    IsUnit (incidenceArray (K := K) G) ∧ IsUnit (incidenceArray (K := K) H) ∧
+    (Isomorphic (matrixProduct (incidenceArray (K := K) G))
+      (matrixProduct (incidenceArray (K := K) H)) ↔ Nonempty (G ≃g H)) := by
+  obtain ⟨s,hs⟩ := incidenceArray_correct (K := K) G
+  obtain ⟨t,ht⟩ := incidenceArray_correct (K := K) H
+  let p := (Equiv.refl (Fin n)).sumCongr s
+  let q := (Equiv.refl (Fin m)).sumCongr t
+  obtain ⟨uG,uH,h⟩ := incidence_isomorphic_iff_graph (K := K) G H
+  have huG : IsUnit (incidenceArray (K := K) G) := by
+    have hmat : Matrix.reindexAlgEquiv K K p.symm (incidenceMatrix G) = incidenceArray G :=
+      Matrix.ext fun i j => (hs i j).symm
+    rw [← hmat]
+    exact uG.map (Matrix.reindexAlgEquiv K K p.symm).toMonoidHom
+  have huH : IsUnit (incidenceArray (K := K) H) := by
+    have hmat : Matrix.reindexAlgEquiv K K q.symm (incidenceMatrix H) = incidenceArray H :=
+      Matrix.ext fun i j => (ht i j).symm
+    rw [← hmat]
+    exact uH.map (Matrix.reindexAlgEquiv K K q.symm).toMonoidHom
+  refine ⟨huG,huH,?_⟩
+  rw [← h, matrix_monomial _ _ huH, matrix_monomial _ _ uH]
+  constructor
+  · rintro ⟨e,d,he⟩
+    refine ⟨p.symm.trans (e.trans q), d ∘ p.symm, fun i j => ?_⟩
+    simpa [p,q,hs,ht] using he (p.symm i) (p.symm j)
+  · rintro ⟨e,d,he⟩
+    refine ⟨p.trans (e.trans q.symm), d ∘ p, fun i j => ?_⟩
+    simpa [p,q,hs,ht] using he (p i) (p j)
+
+end Reduction
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.FiniteFieldGraphIsomorphism

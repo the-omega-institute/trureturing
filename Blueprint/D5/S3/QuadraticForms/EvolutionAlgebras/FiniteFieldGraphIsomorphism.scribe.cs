@@ -10,7 +10,7 @@ internal sealed class FiniteFieldGraphIsomorphismDocument : IScribeDocumentDefin
 
     private static DocumentBlock Result(string id, string declaration, string title, string detail) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration), H(title),
-            StatementSource.FromLean(), AssessedProvenance.FromRepo(Survey),
+            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Survey),
             Blocks(Paragraph(Text(detail))), DescribeRole.Theorem);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
@@ -48,5 +48,42 @@ internal sealed class FiniteFieldGraphIsomorphismDocument : IScribeDocumentDefin
                 + "There are n times the number of units original points and at most twice n squared "
                 + "times the number of units arcs. The core has two vertices per arc. Each core vertex "
                 + "has at most six leaves. The resulting bound is linear in the number of matrix "
-                + "entries when the field is fixed."))), []);
+                + "entries when the field is fixed. With u field units, the number of vertices "
+                + "is at most 35 u (n² + 1)."),
+            Result("dense-graph-correct", "graphAdjacency_correct",
+                "Boolean adjacency matrix",
+                "The enumeration lists each vertex once. An accepted arc contributes two internal "
+                + "vertices. The vertices in the list are assigned consecutive indices, and the Boolean "
+                + "entry at two indices records adjacency of their listed vertices."),
+            Result("dense-graph-work", "forwardWork_bound",
+                "Forward enumeration and output counts",
+                "For n basis indices and u field units, p = n u. The enumeration considers "
+                + "p + 4 p squared core descriptions. The dense adjacency matrix writes one bit "
+                + "for every ordered pair of output vertices. Each candidate requires a bounded "
+                + "number of fixed-field table accesses and comparisons. After enumeration, each "
+                + "matrix cell uses the two stored vertex descriptions. The polynomial bounds "
+                + "these counts in the number of input coefficients by "
+                + "(u + 4u²)(n² + 1) + (35u(n² + 1))²."),
+            Result("dense-incidence-correct", "incidenceArray_correct",
+                "Incidence matrix in edge enumeration order",
+                "For a graph on n consecutive indices, the edge list retains the adjacent pairs "
+                + "whose first index is smaller than the second. This lists each undirected edge "
+                + "exactly once. The dimension is n plus the edge count. Relabelling these indices "
+                + "identifies every entry with the incidence construction."),
+            Result("dense-incidence-work", "incidenceWork_bound",
+                "Reverse enumeration and output counts",
+                "The enumeration scans n squared pairs and stores at most n squared edges. "
+                + "Each output entry uses equality of indices and, in the incidence block, the two "
+                + "stored endpoints of its edge. The number of cells is bounded by (n + n squared) "
+                + "squared. The bounds count scans and cells for explicit dense inputs. "
+                + "A serialized machine-level time bound remains open."),
+            Result("dense-graph-reduction", "dense_graph_reduction",
+                "Isomorphism of the Boolean outputs",
+                "A permutation of the dense Boolean adjacency matrices exists exactly when "
+                + "the input multiplication products are linearly isomorphic. Here the fixed "
+                + "generator and the unit-point enumerations are supplied."),
+            Result("dense-incidence-reduction", "dense_incidence_reduction",
+                "Isomorphism of the executable incidence outputs",
+                "Both output matrices are invertible. Their multiplication products are "
+                + "linearly isomorphic exactly when the input simple graphs are isomorphic.")), []));
 }
