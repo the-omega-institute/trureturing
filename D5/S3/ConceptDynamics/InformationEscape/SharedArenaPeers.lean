@@ -42,22 +42,111 @@ open D5.S3.ConceptDynamics.CIRPT
 
 
 
-def c0 : Fin 16 := ⟨0, by decide⟩
-def c1 : Fin 16 := ⟨1, by decide⟩
-def c2 : Fin 16 := ⟨2, by decide⟩
-def c3 : Fin 16 := ⟨3, by decide⟩
-def c4 : Fin 16 := ⟨4, by decide⟩
-def c5 : Fin 16 := ⟨5, by decide⟩
-def c6 : Fin 16 := ⟨6, by decide⟩
-def c7 : Fin 16 := ⟨7, by decide⟩
-def c8 : Fin 16 := ⟨8, by decide⟩
-def c9 : Fin 16 := ⟨9, by decide⟩
-def c10 : Fin 16 := ⟨10, by decide⟩
-def c11 : Fin 16 := ⟨11, by decide⟩
-def c12 : Fin 16 := ⟨12, by decide⟩
-def c13 : Fin 16 := ⟨13, by decide⟩
-def c14 : Fin 16 := ⟨14, by decide⟩
-def c15 : Fin 16 := ⟨15, by decide⟩
+def c0 : Fin 16 :=
+  (⟨Nat.zero,
+    (let h : Nat.lt 0 16 := (by change 0 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c1 : Fin 16 :=
+  (⟨(Nat.succ Nat.zero),
+    (let h : Nat.lt 1 16 := (by change 1 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c2 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ Nat.zero)),
+    (let h : Nat.lt 2 16 := (by change 2 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c3 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ Nat.zero))),
+    (let h : Nat.lt 3 16 := (by change 3 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c4 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))),
+    (let h : Nat.lt 4 16 := (by change 4 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c5 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero))))),
+    (let h : Nat.lt 5 16 := (by change 5 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c6 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))),
+    (let h : Nat.lt 6 16 := (by change 6 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c7 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero))))))),
+    (let h : Nat.lt 7 16 := (by change 7 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c8 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  Nat.zero)))))))),
+    (let h : Nat.lt 8 16 := (by change 8 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c9 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ Nat.zero))))))))),
+    (let h : Nat.lt 9 16 := (by change 9 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c10 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ (Nat.succ Nat.zero)))))))))),
+    (let h : Nat.lt 10 16 := (by change 10 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c11 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ (Nat.succ (Nat.succ Nat.zero))))))))))),
+    (let h : Nat.lt 11 16 := (by change 11 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c12 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))),
+    (let h : Nat.lt 12 16 := (by change 12 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c13 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero))))))))))))),
+    (let h : Nat.lt 13 16 := (by change 13 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c14 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))))))))))))),
+    (let h : Nat.lt 14 16 := (by change 14 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
+def c15 : Fin 16 :=
+  (⟨(Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+  Nat.zero))))))))))))))),
+    (let h : Nat.lt 15 16 := (by change 15 < 16; decide); h)⟩ :
+    Fin (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ
+    Nat.zero)))))))))))))))))
 
 def pack4 (a b c d : Bool) : Fin 16 :=
   Bool.rec
