@@ -320,13 +320,9 @@ theorem golden_cubic_block_all_lag_valuation
   exact h
 
 
-/-- The centered form with no excluded prime hypotheses: the native
-block congruences show that its prime factors are neither two nor three. -/
-theorem golden_cubic_tail_clock_valuation
-    (p i n m : ℕ) (hp : p.Prime) (hi : 1 ≤ i) (hmn : m < n)
-    (hpB : (p:ℤ) ∣ goldenLucas (3^i)^2+3) :
-    padicValInt p ((goldenLucas (3^(i+1+n))^2+3)-(goldenLucas (3^(i+1+m))^2+3)) =
-      2*padicValInt p (goldenLucas (3^i)^2+3) + padicValNat p (9^(n-m)-1) := by
+/-- Every divisor of an earlier cubic Lucas block is different from two and three. -/
+theorem block_divisor_ne_two_three (p i : ℕ) (hi : 1 ≤ i)
+    (hB : (p : ℤ) ∣ goldenLucas (3^i)^2 + 3) : p ≠ 2 ∧ p ≠ 3 := by
   let b := goldenLucas (3^i)^2+3
   have hb80 : (b : ZMod 80) = ((19:ℤ):ZMod 80) :=
     (golden_cubic_lucas_block i hi).2.2.2.2.1
@@ -336,12 +332,22 @@ theorem golden_cubic_tail_clock_valuation
   have hr9 := (ZMod.intCast_eq_intCast_iff' b 1 9).mp hb9
   have hn2 : p ≠ 2 := by
     rintro rfl
-    have hw : b % 2 = 0 := Int.emod_eq_zero_of_dvd hpB
+    have hw : b % 2 = 0 := Int.emod_eq_zero_of_dvd hB
     omega
   have hn3 : p ≠ 3 := by
     rintro rfl
-    have hw : b % 3 = 0 := Int.emod_eq_zero_of_dvd hpB
+    have hw : b % 3 = 0 := Int.emod_eq_zero_of_dvd hB
     omega
+  exact ⟨hn2, hn3⟩
+
+/-- The centered form with no excluded prime hypotheses: the native
+block congruences show that its prime factors are neither two nor three. -/
+theorem golden_cubic_tail_clock_valuation
+    (p i n m : ℕ) (hp : p.Prime) (hi : 1 ≤ i) (hmn : m < n)
+    (hpB : (p:ℤ) ∣ goldenLucas (3^i)^2+3) :
+    padicValInt p ((goldenLucas (3^(i+1+n))^2+3)-(goldenLucas (3^(i+1+m))^2+3)) =
+      2*padicValInt p (goldenLucas (3^i)^2+3) + padicValNat p (9^(n-m)-1) := by
+  obtain ⟨hn2, hn3⟩ := block_divisor_ne_two_three p i hi hpB
   have h := golden_cubic_block_all_lag_valuation p i (i+1+n) (i+1+m)
     hp (hp.odd_of_ne_two hn2) hn3 hi (by omega) (by omega) hpB
   have hs : i+1+n-(i+1+m) = n-m := by omega
@@ -443,20 +449,14 @@ private theorem previous_block_depth_pos (p i : ℕ) (hp : p.Prime)
   ((padicValInt_dvd_iff_of_ne_one hp.ne_one 1 _).mp
     (by simpa using hB)).resolve_left (by positivity)
 
-private theorem previous_block_prime_coprime_nine (p i : ℕ) (hp : p.Prime)
+/-- A prime dividing the earlier cubic Lucas block is coprime to the clock base nine. -/
+theorem block_prime_coprime_nine (p i : ℕ) (hp : p.Prime)
     (hi : 1 ≤ i) (hB : (p:ℤ) ∣ goldenLucas (3^i)^2+3) :
     IsCoprime (p:ℤ) 9 := by
-  let b := goldenLucas (3^i)^2+3
-  have hb9 : (b : ZMod 9) = ((1:ℤ):ZMod 9) :=
-    (golden_cubic_lucas_block i hi).2.2.1
-  have hr := (ZMod.intCast_eq_intCast_iff' b 1 9).mp hb9
-  have hp3 : ¬ p ∣ 3 := by
-    intro hd
-    have he : p = 3 := (Nat.prime_dvd_prime_iff_eq hp (by decide)).mp hd
-    rw [he] at hB
-    have hw : b % 3 = 0 := Int.emod_eq_zero_of_dvd hB
-    omega
-  have hc : IsCoprime (p:ℤ) (3:ℤ) := (hp.coprime_iff_not_dvd.mpr hp3).isCoprime
+  have hne := (block_divisor_ne_two_three p i hi hB).2
+  have hpd : ¬ p ∣ 3 := fun h =>
+    hne ((Nat.prime_dvd_prime_iff_eq hp (by decide)).mp h)
+  have hc : IsCoprime (p:ℤ) (3:ℤ) := (hp.coprime_iff_not_dvd.mpr hpd).isCoprime
   simpa using (hc.pow_right (n := 2))
 
 /-- For two later observations, reduce by twice the earlier block depth:
@@ -468,7 +468,7 @@ theorem golden_cubic_tail_collision (p i precision n m : ℕ) (hp : p.Prime)
       [ZMOD (p:ℤ)^(2*padicValInt p (goldenLucas (3^i)^2+3)+precision)] ↔
       (9:ℤ)^n ≡ 9^m [ZMOD (p:ℤ)^precision] :=
   clock_of_exact_lags p _ precision hp (previous_block_depth_pos p i hp hB)
-    (previous_block_prime_coprime_nine p i hp hi hB)
+    (block_prime_coprime_nine p i hp hi hB)
     (fun j => goldenLucas (3^(i+1+j))^2+3)
     (fun a b hab => golden_cubic_tail_clock_valuation p i a b hp hi hab hB) n m hmn
 
@@ -492,7 +492,7 @@ theorem golden_cubic_tail_period (p i precision lag : ℕ) (hp : p.Prime)
         [ZMOD (p:ℤ)^(2*padicValInt p (goldenLucas (3^i)^2+3)+precision)]) ↔
       orderOf (9 : ZMod (p^precision)) ∣ lag := by
   rw [periods_of_exact_lags p _ precision hp (previous_block_depth_pos p i hp hB)
-    (previous_block_prime_coprime_nine p i hp hi hB)
+    (block_prime_coprime_nine p i hp hi hB)
     (fun j => goldenLucas (3^(i+1+j))^2+3)
     (fun a b hab => golden_cubic_tail_clock_valuation p i a b hp hi hab hB)]
   rw [orderOf_dvd_iff_pow_eq_one]

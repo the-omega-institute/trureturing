@@ -1,4 +1,5 @@
 import D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.RHSeventhWindow
+import D5.S3.Zeros.GRH
 import Reg.D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.RHRootCorrection
 
 /-! The actual prime-window readout and the diagonal intervention under the source RH antecedent. -/
@@ -58,11 +59,14 @@ theorem mass_sensitivity_iff_rh : Sensitivity massArena massActual ↔ RiemannHy
     exact _root_.Reg.Support.SingleDependentReadout.sensitivity massArena.Law massActual
       windowAltered (fun h => mass_altered_rejects (h hRH))
 
-theorem mass_dependence_of_rh (hRH : RiemannHypothesis) :
+/-- The frozen `riemannHypothesis` gives eventual strict negativity of
+`primeTail`, so a sufficiently late unit window has positive mass while
+the window with equal endpoints has zero mass. -/
+theorem mass_dependence_of_rh :
     ObservationalDependence windowSignature massActual := by
   intro i
   cases i
-  obtain ⟨T, hT⟩ := eventually_atTop.mp (late_strict_prime_tail hRH)
+  obtain ⟨T, hT⟩ := eventually_atTop.mp (late_strict_prime_tail _root_.riemannHypothesis)
   let a : ℝ := max T 2
   have ha : 2 ≤ a := le_max_right _ _
   have hab : a < a + 1 := lt_add_one _
