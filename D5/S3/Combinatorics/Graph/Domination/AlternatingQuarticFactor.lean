@@ -598,7 +598,7 @@ private theorem rootAction_le_alternating : rootAction.range ≤ alternatingGrou
     exact (Gal.galActionHom_restrict quartic K σ (rootIndex i)).symm
   have hs : Equiv.Perm.sign τ = 1 :=
     D5.S3.Factorization.Galois.LevensPascalian.sign_eq_one_of_vandermonde_sq
-      root σ τ root_injective hv 56 (by simpa only [map_ofNat] using vandermonde_sq)
+      root σ τ root_injective hv 56 (by simpa only [vandermonde, map_ofNat] using vandermonde_sq)
   apply Equiv.Perm.mem_alternatingGroup.mpr
   exact (Equiv.Perm.sign_eq_sign_of_equiv τ p rootIndex hτ).symm.trans hs
 
@@ -623,7 +623,8 @@ private theorem quartic_galois_three_dvd : 3 ∣ Nat.card quartic.Gal := by
 
 private theorem quartic_rootAction_range : rootAction.range = alternatingGroup Roots := by
   classical
-  have : Nontrivial Roots := Fintype.one_lt_card_iff_nontrivial.mp (by rw [quartic_roots_card]; decide)
+  have : Nontrivial Roots :=
+    Fintype.one_lt_card_iff_nontrivial.mp (by rw [quartic_roots_card]; decide)
   have hc : Nat.card (alternatingGroup Roots) = 12 := by
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, quartic_roots_card]
     decide
