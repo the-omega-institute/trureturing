@@ -107,6 +107,15 @@ internal sealed class Q9EightPureOppositeEdgesDocument : IScribeDocumentDefiniti
                     Paragraph(Text("Fix one ambient parity. In the 258-point five-free-axis contact branch, assume each transverse pattern contains a vertex of that parity. Also assume no distance-two contact of this parity stays wholly inside the free axes, and no such contact pairs any transverse axis with either of two fixed free axes.")),
                     Paragraph(Text("Eight pure fibres leave eight mixed fibres. The monochromatic exclusion forces both pure colours, and no transverse edge joins opposite pure colours. Transverse translations and coordinate permutations, together with colour exchange, carry the incidence counts to 66 representatives.")),
                     Paragraph(Text("Lean checks each certificate row against the geometric inequalities. Each integer split covers both possible ranges. At each leaf a nonnegative integer combination cancels every variable and leaves a negative right side. The 463 leaves exclude all 66 representatives. Empty chosen-parity fibres require a separate argument."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("q9-eight-pure-complete-exclusion"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/FiveCube/EightPure/Q9EightPureComplete.no_eight_pure"),
+                H("Eight pure fibres are impossible with arbitrary chosen-parity occupancy"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("The 258-point candidate requires at least six mixed fibres. Weight the chosen occupation and subtract a multiple of the free edge incidence in each fibre. Cubicity and the common directional edge count fix the sum, while local bounds on pure and mixed fibres exclude five or fewer mixed fibres. With eight pure fibres this leaves at most two empty chosen-parity banks.")),
+                    Paragraph(Text("For one empty bank, translate the empty transverse mask to the origin and use coordinate permutations to classify the remaining layouts. The one-colour and two-colour incidence inequalities account for edges received at the empty bank and for transport between pure neighbours. With two empty banks, their transverse distance organizes the remaining layouts, and the joint cubic incidence bounds suffice. Lean checks the finite covers and their integer contradictions. Together with the occupied case, these arguments exclude every eight-pure layout under the same five-axis contact assumptions."))),
                 DescribeRole.Theorem)),
         []));
 }
