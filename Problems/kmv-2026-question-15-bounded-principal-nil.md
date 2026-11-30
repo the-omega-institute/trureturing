@@ -5,7 +5,6 @@ doi: 10.48550/arXiv.2610.22248
 url: https://arxiv.org/abs/2610.22248v1
 triage: theorem
 motivation_gids:
-  - D5/S3/QuadraticForms/EvolutionAlgebras/DerivationAnnihilatorObstruction.IsEvolutionAlgebra
   - D5/S3/QuadraticForms/EvolutionAlgebras/NilpotencySpectrumRefutation.ordinaryPower
 ---
 
@@ -27,8 +26,9 @@ $K$ and a Hamel natural basis $B=(e_i)_{i\in I}$. Distinct basis vectors
 multiply to zero. Write $a_{ij}$ for the coefficient of $e_j$ in $e_i^2$.
 The graph has arrow $i\to j$ exactly when $a_{ij}\ne0$. The principal
 powers are $p_1(x)=x$, $p_{r+1}(x)=p_r(x)x$. Nilness means every $x$ has a
-vanishing principal power. A common principal exponent $N\ge2$ means
-$p_N(x)=0$ for every $x$. The source's ordinary lower powers are
+vanishing principal power. A common positive principal exponent $N$ means
+$p_N(x)=0$ for every $x$. When $N=1$, every vector is zero, so $N=2$
+is also a common exponent. The source's ordinary lower powers are
 $A^1=A$ and $A^m=\sum_{r=1}^{m-1}A^rA^{m-r}$, with the products and sums
 taken as linear subspaces. They include every bracketing.
 
@@ -94,6 +94,11 @@ Thus $p_N(x)$ would have a nonzero terminal coefficient. Conversely,
 without any walk of length $N-1$, the coefficient formula forces
 $p_N(x)=0$ for all $x$.
 
+Every basis index gives a length-zero walk to itself, so a length-zero
+walk exists exactly when the basis index type is inhabited. At $N=1$
+the equivalence says that every first power vanishes exactly when the
+basis is empty.
+
 For each degree $m$ let $F_m$ be the span of basis vertices which are
 endpoints of a walk of length $l$ with $m\le2^l$. A vertex belongs to
 $F_1$ using its length-zero walk. For equal basis indices in $F_r,F_s$,
@@ -120,19 +125,22 @@ The primary declarations in
 - `principal_nil_iff_acyclic`, the first clause for a specified arbitrary
   Hamel natural basis.
 - `bounded_principal_iff_no_walk`, the equivalent uniform constraint
-  on directed walks.
-- `ordinaryPower_eq_bot_of_bounded_principal`, the all-bracketing
-  bound for the specified basis.
-- `evolution_bounded_principal_nilpotent`, the bound using the existing
-  `IsEvolutionAlgebra` predicate.
+  on directed walks, including length zero.
+- `ordinaryPower_eq_bot_of_bounded_principal`, the second clause and
+  the all-bracketing bound for a specified arbitrary Hamel natural basis.
+  The field, carrier and basis index have independent Lean universes.
 
 The index of `principalIter μ x n` denotes the exponent $n+1$.
-`Walk` specifies $n$ successive arrows, and `Acyclic` excludes all
-positive-length closed walks. The degree bound uses the existing
+`Walk` uses a Mathlib quiver path of exactly $n$ arrows, and `Acyclic`
+excludes all positive-length closed walks. The degree bound uses the existing
 `NilpotencySpectrumRefutation.ordinaryPower` and its
 `power_le_filtration` theorem. The latter proof is public in its original
 owner. The scoped compiled declarations have only standard axioms
 `propext`, `Classical.choice` and `Quot.sound`.
+
+A checked instance takes $A=\mathbb{F}_2$ with zero evolution product
+and its singleton basis vector $1\ne0$. It has common principal
+exponent two and its second ordinary power is zero.
 
 ## Triage
 
@@ -143,7 +151,7 @@ owner. The scoped compiled declarations have only standard axioms
 - Proved in Lean: the common exponent gives the ordinary nilpotence
   bound $2^{N-2}+1$, and finite algebra generation is unnecessary.
 - Proved in Lean: absence of a walk of length $N-1$ is equivalent to
-  vanishing of the common principal exponent $N\ge2$. The coefficient
+  vanishing of the common principal exponent $N\ge1$. The coefficient
   argument holds in finite characteristic using the unique ordered
   contribution.
 - Open in this delivery: the sharpness construction and corresponding
@@ -152,14 +160,21 @@ owner. The scoped compiled declarations have only standard axioms
   operation. The Hilbert completion and ring-valued examples are outside
   the Hamel-field category.
 
+The resolution claim is pending freeze. It names both unrestricted results
+`principal_nil_iff_acyclic` and `ordinaryPower_eq_bot_of_bounded_principal`.
+
 ## ASSUMED-UNVERIFIED
 
 Worldwide publication priority and exhaustive literature coverage remain
 unverified. The four-slot escape audit requires checked source bindings
 for the entire dependent field, module, product and natural-basis
-telescope. The graph characterisations need validated graph or walk
-readout variation across the family, and the two degree-bound theorems
-need validated degree readout binding. The fixed-carrier formulation is
-insufficient on degenerate fibers. No `declared_validated` receipt is
-claimed for these declarations. This gap belongs to the
+telescope. The two graph characterisations need validated graph or walk
+readout binding, and the ordinary-power bound needs validated degree
+readout binding. The audit inventory also includes the public filtration
+supplier and its field, module, product and filtration telescope. Current
+candidate graph and degree readouts preserve the source propositions in
+Lean. The compiled source audit rejects the candidate laws at
+`unclassified_form:source.statement_reconstruction`. Validated source
+binding, variation, sensitivity and dependence evidence are pending.
+The audit is linked to the
 [preregistered research unit #36177](https://github.com/the-omega-institute/trureturing/issues/36177).

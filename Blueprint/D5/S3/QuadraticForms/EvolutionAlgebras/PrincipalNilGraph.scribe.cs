@@ -78,10 +78,9 @@ internal sealed class PrincipalNilGraphDocument : IScribeDocumentDefinition
                 DescribeRole.Definition, true),
             Desc("Walk", "Finite directed walk", All("I", Type, All("E", RelationType, All("n", Nat,
                 All("a", I, All("z", I, Iff(Walk(E, n, X("a"), X("z")),
-                    Some("f", Arrow(Nat, I), And(Eq(App(X("f"), D(0)), X("a")),
-                        And(Eq(App(X("f"), n), X("z")), All("k", Nat, Imp(Lt(X("k"), n),
-                            App(E, App(X("f"), X("k")), App(X("f"), Add(X("k"), D(1))))))))))))))),
-                "The walk consists of n arrows. Only vertices at positions zero through n enter the relation.",
+                    Some("p", Call("Path", E, X("a"), X("z")), Eq(Call("length", X("p")), n)))))))),
+                "Path is Mathlib's quiver path with arrows from i to j given by PLift of E(i,j). "
+                + "The path can repeat vertices. At length zero the endpoints coincide.",
                 DescribeRole.Definition),
             Desc("Acyclic", "Acyclicity", All("I", Type, All("E", RelationType,
                 Iff(Call("Acyclic", E), All("n", Nat, Imp(Lt(D(0), n),
@@ -103,20 +102,19 @@ internal sealed class PrincipalNilGraphDocument : IScribeDocumentDefinition
                 + "For the sum of those basis vertices, every cycle coordinate remains nonzero under successive right multiplications. "
                 + "The shortest-cycle mechanism extends Elduque and Labra's finite-dimensional argument."),
             Desc("bounded_principal_iff_no_walk", "Uniform principal exponent and directed-walk length",
-                BasisContext(Imp(OffDiagonal, All("n", Nat, Imp(Lt(D(0), n), Iff(Bounded(n), NoWalk))))),
-                "A common exponent n+1 forces acyclicity. Take the sum of the n source vertices of a hypothetical length-n walk. "
+                BasisContext(Imp(OffDiagonal, All("n", Nat, Iff(Bounded(n), NoWalk)))),
+                "A length-zero walk exists exactly when the basis index type is inhabited. The first powers all vanish exactly when the basis is empty. "
+                + "For positive n, a common exponent n+1 forces acyclicity. Take the sum of the n source vertices of a hypothetical length-n walk. "
                 + "Acyclicity forbids a backward arrow among these vertices. After r multiplications, the coordinates at positions below r vanish "
                 + "and the coordinate at r is the product of the first r edge coefficients. Its last value is nonzero, over every field. "
                 + "Conversely, a nonzero principal power gives a walk of exactly n arrows."),
             Desc("ordinaryPower_eq_bot_of_bounded_principal", "All-bracketing nilpotence bound",
                 BasisContext(Imp(OffDiagonal, BoundStatement)),
-                "With exponent N at least two, no walk has length N-1. For each m, span the basis vectors which are endpoints "
+                "Question 15, second clause. The theorem applies to every Hamel basis cardinality and gives ordinary nilpotence without a finite generation hypothesis. "
+                + "If the common exponent is one, the algebra is zero and exponent two also works. "
+                + "With exponent N at least two, no walk has length N-1. For each m, span the basis vectors which are endpoints "
                 + "of a walk of length l with m at most 2 to the power l. Two factors at the same basis index have a square "
                 + "supported on endpoints of walks one arrow longer. The resulting filtration is multiplicative for all degree splits. "
-                + "The filtration in degree 2^(N-2)+1 is zero. The existing ordinaryPower and power_le_filtration yield the bound."),
-            Desc("evolution_bounded_principal_nilpotent", "Bounded principal nilness implies ordinary nilpotence",
-                FieldContext(Imp(Call("IsEvolutionAlgebra", Mu), BoundStatement)),
-                "Question 15, second clause. The existing evolution-algebra predicate provides a natural basis. "
-                + "The bound is independent of its cardinality and hence applies to every finitely generated evolution algebra.")
+                + "The filtration in degree 2^(N-2)+1 is zero. The existing ordinaryPower and power_le_filtration yield the bound.")
         )));
 }

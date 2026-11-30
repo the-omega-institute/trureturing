@@ -18,7 +18,7 @@ The ordered arrow i to j is present exactly when the j-coordinate of the square 
 
 **Definition 1.2 (Finite directed walk).**
 
-$$\forall I \in \operatorname{Type},\; \forall E \in (I \to (I \to \operatorname{Prop})),\; \forall n \in \mathbb{N},\; \forall a \in I,\; \forall z \in I,\; \operatorname{Walk}\left(E, n, a, z\right) \Leftrightarrow \left(\exists f \in (\mathbb{N} \to I),\; f\left(0\right) = a \land \left(f\left(n\right) = z \land \left(\forall k \in \mathbb{N},\; k < n \Rightarrow E\left(f\left(k\right), f\left(k + 1\right)\right)\right)\right)\right)$$
+$$\forall I \in \operatorname{Type},\; \forall E \in (I \to (I \to \operatorname{Prop})),\; \forall n \in \mathbb{N},\; \forall a \in I,\; \forall z \in I,\; \operatorname{Walk}\left(E, n, a, z\right) \Leftrightarrow \left(\exists p \in \operatorname{Path}\left(E, a, z\right),\; \operatorname{length}\left(p\right) = n\right)$$
 
 *Formalization.* `D5/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph.Walk` (`✓ std3`).
 
@@ -28,7 +28,7 @@ $$\forall I \in \operatorname{Type},\; \forall E \in (I \to (I \to \operatorname
 
 *Commentary.*
 
-The walk consists of n arrows. Only vertices at positions zero through n enter the relation.
+Path is Mathlib's quiver path with arrows from i to j given by PLift of E(i,j). The path can repeat vertices. At length zero the endpoints coincide.
 
 **Definition 1.3 (Acyclicity).**
 
@@ -72,7 +72,7 @@ Question 15, first clause. All fields, all Hamel natural bases, and all dimensio
 
 **Theorem 1.6 (Uniform principal exponent and directed-walk length).**
 
-$$\forall K \in \operatorname{Type},\; [\operatorname{Field}\left(K\right)] \forall V \in \operatorname{Type},\; [\operatorname{AddCommGroup}\left(V\right)] [\operatorname{Module}\left(K, V\right)] \forall mu \in \operatorname{LinearMap}\left(K, V, \operatorname{LinearMap}\left(K, V, V\right)\right),\; \forall I \in \operatorname{Type},\; \forall b \in \operatorname{Basis}\left(I, K, V\right),\; \left(\forall i \in I,\; \forall j \in I,\; i \ne j \Rightarrow mu\left(b\left(i\right), b\left(j\right)\right) = 0\right) \Rightarrow \left(\forall n \in \mathbb{N},\; 0 < n \Rightarrow \left(\left(\forall x \in V,\; \operatorname{principalIter}\left(mu, x, n\right) = 0\right) \Leftrightarrow \left(\forall a \in I,\; \forall z \in I,\; \neg (\operatorname{Walk}\left(\operatorname{edge}\left(mu, b\right), n, a, z\right))\right)\right)\right)$$
+$$\forall K \in \operatorname{Type},\; [\operatorname{Field}\left(K\right)] \forall V \in \operatorname{Type},\; [\operatorname{AddCommGroup}\left(V\right)] [\operatorname{Module}\left(K, V\right)] \forall mu \in \operatorname{LinearMap}\left(K, V, \operatorname{LinearMap}\left(K, V, V\right)\right),\; \forall I \in \operatorname{Type},\; \forall b \in \operatorname{Basis}\left(I, K, V\right),\; \left(\forall i \in I,\; \forall j \in I,\; i \ne j \Rightarrow mu\left(b\left(i\right), b\left(j\right)\right) = 0\right) \Rightarrow \left(\forall n \in \mathbb{N},\; \left(\forall x \in V,\; \operatorname{principalIter}\left(mu, x, n\right) = 0\right) \Leftrightarrow \left(\forall a \in I,\; \forall z \in I,\; \neg (\operatorname{Walk}\left(\operatorname{edge}\left(mu, b\right), n, a, z\right))\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph.bounded_principal_iff_no_walk` (`✓ std3`). ∎
 
@@ -82,7 +82,7 @@ $$\forall K \in \operatorname{Type},\; [\operatorname{Field}\left(K\right)] \for
 
 *Commentary.*
 
-A common exponent n+1 forces acyclicity. Take the sum of the n source vertices of a hypothetical length-n walk. Acyclicity forbids a backward arrow among these vertices. After r multiplications, the coordinates at positions below r vanish and the coordinate at r is the product of the first r edge coefficients. Its last value is nonzero, over every field. Conversely, a nonzero principal power gives a walk of exactly n arrows.
+A length-zero walk exists exactly when the basis index type is inhabited. The first powers all vanish exactly when the basis is empty. For positive n, a common exponent n+1 forces acyclicity. Take the sum of the n source vertices of a hypothetical length-n walk. Acyclicity forbids a backward arrow among these vertices. After r multiplications, the coordinates at positions below r vanish and the coordinate at r is the product of the first r edge coefficients. Its last value is nonzero, over every field. Conversely, a nonzero principal power gives a walk of exactly n arrows.
 
 **Theorem 1.7 (All-bracketing nilpotence bound).**
 
@@ -96,21 +96,7 @@ $$\forall K \in \operatorname{Type},\; [\operatorname{Field}\left(K\right)] \for
 
 *Commentary.*
 
-With exponent N at least two, no walk has length N-1. For each m, span the basis vectors which are endpoints of a walk of length l with m at most 2 to the power l. Two factors at the same basis index have a square supported on endpoints of walks one arrow longer. The resulting filtration is multiplicative for all degree splits. The filtration in degree 2^(N-2)+1 is zero. The existing ordinaryPower and power_le_filtration yield the bound.
-
-**Theorem 1.8 (Bounded principal nilness implies ordinary nilpotence).**
-
-$$\forall K \in \operatorname{Type},\; [\operatorname{Field}\left(K\right)] \forall V \in \operatorname{Type},\; [\operatorname{AddCommGroup}\left(V\right)] [\operatorname{Module}\left(K, V\right)] \forall mu \in \operatorname{LinearMap}\left(K, V, \operatorname{LinearMap}\left(K, V, V\right)\right),\; \operatorname{IsEvolutionAlgebra}\left(mu\right) \Rightarrow \left(\forall N \in \mathbb{N},\; 2 \le N \Rightarrow \left(\left(\forall x \in V,\; \operatorname{principalIter}\left(mu, x, N - 1\right) = 0\right) \Rightarrow \operatorname{ordinaryPower}\left(mu, 2^{N - 2} + 1\right) = \operatorname{bot}\right)\right)$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph.evolution_bounded_principal_nilpotent` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Ivan Kaygorodov; Cándido Martín González; Antonio Viruel (2026). *Evolution algebras: a survey of results and a list of open problems*. DOI: [10.48550/arXiv.2610.22248](https://doi.org/10.48550/arXiv.2610.22248). URL: <https://arxiv.org/abs/2610.22248v1>.
-
-*Commentary.*
-
-Question 15, second clause. The existing evolution-algebra predicate provides a natural basis. The bound is independent of its cardinality and hence applies to every finitely generated evolution algebra.
+Question 15, second clause. The theorem applies to every Hamel basis cardinality and gives ordinary nilpotence without a finite generation hypothesis. If the common exponent is one, the algebra is zero and exponent two also works. With exponent N at least two, no walk has length N-1. For each m, span the basis vectors which are endpoints of a walk of length l with m at most 2 to the power l. Two factors at the same basis index have a square supported on endpoints of walks one arrow longer. The resulting filtration is multiplicative for all degree splits. The filtration in degree 2^(N-2)+1 is zero. The existing ordinaryPower and power_le_filtration yield the bound.
 
 ## References
 
@@ -118,7 +104,6 @@ Question 15, second clause. The existing evolution-algebra predicate provides a 
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph.Walk`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph.bounded_principal_iff_no_walk`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph.edge`
-- Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph.evolution_bounded_principal_nilpotent`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph.ordinaryPower_eq_bot_of_bounded_principal`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph.principalIter`
 - Truth anchor: `D5/S3/QuadraticForms/EvolutionAlgebras/PrincipalNilGraph.principal_nil_iff_acyclic`

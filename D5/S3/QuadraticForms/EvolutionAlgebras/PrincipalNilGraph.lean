@@ -7,6 +7,9 @@
    digest: Principal nilness and bounded principal nilness for arbitrary Hamel bases. -/
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.NilpotencySpectrumRefutation
+import Mathlib.Combinatorics.Quiver.Path.Vertices
+import Mathlib.Data.List.GetD
+import Mathlib.Logic.Function.Iterate
 
 /-! Principal powers and finite directed walks for Hamel evolution algebras. -/
 
@@ -14,8 +17,7 @@ set_option autoImplicit false
 
 namespace D5.S3.QuadraticForms.EvolutionAlgebras.PrincipalNilGraph
 
-open scoped BigOperators
-open DerivationAnnihilatorObstruction (IsEvolutionAlgebra)
+open scoped BigOperators Function
 open NilpotencySpectrumRefutation (ordinaryPower power_le_filtration)
 
 variable {K V ι : Type*} [Field K] [AddCommGroup V] [Module K V]
@@ -24,57 +26,89 @@ variable {K V ι : Type*} [Field K] [AddCommGroup V] [Module K V]
 def edge (μ : V →ₗ[K] V →ₗ[K] V) (b : Module.Basis ι K V) (i j : ι) : Prop :=
   b.repr (μ (b i) (b i)) j ≠ 0
 
-/-- A directed walk of length n, specified by its successive vertices. -/
+private abbrev relationQuiver (E : ι → ι → Prop) : Quiver ι :=
+  ⟨fun a z => PLift (E a z)⟩
+
+/-- A Mathlib quiver path of length n in the directed graph with arrow relation E. -/
 def Walk (E : ι → ι → Prop) (n : ℕ) (a z : ι) : Prop :=
-  ∃ f : ℕ → ι, f 0 = a ∧ f n = z ∧ ∀ k < n, E (f k) (f (k + 1))
+  let := relationQuiver E
+  ∃ p : Quiver.Path a z, p.length = n
 
 /-- No finite nonempty directed closed walk (equivalently no directed cycle). -/
 def Acyclic (E : ι → ι → Prop) : Prop :=
   ∀ n : ℕ, 0 < n → ∀ a, ¬ Walk E n a a
 
 /-- Principal power with exponent n+1. In particular the first power is x. -/
-def principalIter (μ : V →ₗ[K] V →ₗ[K] V) (x : V) : ℕ → V
-  | 0 => x
-  | n + 1 => μ (principalIter μ x n) x
+def principalIter (μ : V →ₗ[K] V →ₗ[K] V) (x : V) (n : ℕ) : V :=
+  (fun y => μ y x)^[n] x
+
+private theorem principalIter_succ (μ : V →ₗ[K] V →ₗ[K] V) (x : V) (n : ℕ) :
+    principalIter μ x (n + 1) = μ (principalIter μ x n) x :=
+  Function.iterate_succ_apply' (fun y => μ y x) n x
+
+private theorem walk_of_sequence {E : ι → ι → Prop} {f : ℕ → ι} {n : ℕ}
+    (hf : ∀ k < n, E (f k) (f (k + 1))) : Walk E n (f 0) (f n) := by
+  let := relationQuiver E
+  induction n with
+  | zero => exact ⟨Quiver.Path.nil, rfl⟩
+  | succ n ih =>
+    obtain ⟨p, hp⟩ := ih (fun k hk => hf k (Nat.lt_succ_of_lt hk))
+    exact ⟨p.cons (PLift.up (hf n (Nat.lt_succ_self n))), by simp [hp]⟩
+
+private theorem path_last {E : ι → ι → Prop} {a z : ι} (d : ι) :
+    let := relationQuiver E
+    ∀ p : Quiver.Path a z, p.vertices.getD p.length d = z := by
+  intro q p
+  rw [List.getD_eq_getElem _ _ (by simp)]
+  simpa only [Quiver.Path.vertices_length, Nat.add_sub_cancel] using
+    (List.getLast_eq_getElem p.vertices_ne_nil).symm.trans p.vertices_getLast
+
+private theorem path_edge {E : ι → ι → Prop} {a z : ι} (d : ι) :
+    let := relationQuiver E
+    ∀ (p : Quiver.Path a z) {k : ℕ}, k < p.length →
+      E (p.vertices.getD k d) (p.vertices.getD (k + 1) d) := by
+  intro q p k hk
+  induction p with
+  | nil => simp at hk
+  | @cons b c p e ih =>
+    simp only [Quiver.Path.length_cons] at hk
+    simp only [Quiver.Path.vertices_cons, List.concat_eq_append]
+    rw [List.getD_append _ _ _ _ (by simpa using hk)]
+    by_cases h : k < p.length
+    · rw [List.getD_append _ _ _ _ (by simpa using Nat.succ_lt_succ h)]
+      exact ih h
+    · have heq : k = p.length := by omega
+      subst k
+      rw [List.getD_append_right _ _ _ _ (by simp)]
+      rw [path_last (E := E) d p]
+      simpa using e.down
+
+private theorem walk_sequence {E : ι → ι → Prop} {n : ℕ} {a z : ι} (h : Walk E n a z) :
+    ∃ f : ℕ → ι, f 0 = a ∧ f n = z ∧ ∀ k < n, E (f k) (f (k + 1)) := by
+  let := relationQuiver E
+  obtain ⟨p, rfl⟩ := h
+  refine ⟨fun k => p.vertices.getD k a, ?_, path_last (E := E) a p, fun k hk => path_edge a p hk⟩
+  change p.vertices.getD 0 a = a
+  rw [List.getD_eq_getElem _ _ (by simp)]
+  exact p.getElem_vertices_zero
 
 private theorem walk_slice {E : ι → ι → Prop} {f : ℕ → ι} {n : ℕ}
     (hf : ∀ k < n, E (f k) (f (k + 1))) {i j : ℕ} (hij : i ≤ j) (hj : j ≤ n) :
     Walk E (j - i) (f i) (f j) := by
-  refine ⟨fun k => f (i + k), by simp, ?_, ?_⟩
-  · change f (i + (j - i)) = f j
-    rw [show i + (j - i) = j by omega]
-  · intro k hk
-    simpa [Nat.add_assoc] using hf (i + k) (by omega)
+  have hw := walk_of_sequence (f := fun k => f (i + k)) (n := j - i)
+    (fun k hk => by simpa [Nat.add_assoc] using hf (i + k) (by omega))
+  simpa [Nat.add_sub_of_le hij] using hw
 
 private theorem walk_join {E : ι → ι → Prop} {n m : ℕ} {a b c : ι}
-    (h : Walk E n a b) (h' : Walk E m b c) : Walk E (n+m) a c := by
-  obtain ⟨f, hf0, hfn, hf⟩ := h
-  obtain ⟨g, hg0, hgm, hg⟩ := h'
-  refine ⟨fun k => if k < n then f k else g (k-n), ?_, ?_, ?_⟩
-  · by_cases hn : 0 < n
-    · simp [hn, hf0]
-    · have : n = 0 := by omega
-      subst n
-      simp_all
-  · simp [show ¬ n+m < n by omega, hgm]
-  · intro k hk
-    by_cases hkn : k < n
-    · by_cases hks : k+1 < n
-      · simpa [hkn, hks] using hf k hkn
-      · have he : k+1 = n := by omega
-        simp only [ite_eq_left hkn, he, Nat.sub_self, hg0]
-        simpa [he, hfn] using hf k hkn
-    · have hks : ¬ k+1 < n := by omega
-      simp only [ite_eq_right hkn, ite_eq_right hks]
-      have he : k+1-n = k-n+1 := by omega
-      rw [he]
-      exact hg (k-n) (by omega)
+    (h : Walk E n a b) (h' : Walk E m b c) : Walk E (n + m) a c := by
+  let := relationQuiver E
+  obtain ⟨p, hp⟩ := h
+  obtain ⟨q, hq⟩ := h'
+  exact ⟨p.comp q, by rw [Quiver.Path.length_comp, hp, hq]⟩
 
 private theorem walk_one {E : ι → ι → Prop} {a c : ι} (h : E a c) : Walk E 1 a c := by
-  refine ⟨fun k => if k = 0 then a else c, by simp, by simp, ?_⟩
-  intro k hk
-  have : k = 0 := by omega
-  simpa [this] using h
+  let := relationQuiver E
+  exact ⟨Quiver.Path.nil.cons (PLift.up h), rfl⟩
 
 private theorem walk_injective {E : ι → ι → Prop} (hA : Acyclic E)
     {f : ℕ → ι} {n : ℕ} (hf : ∀ k < n, E (f k) (f (k + 1)))
@@ -151,7 +185,7 @@ private theorem nonzero_walk (x : V) (n : ℕ) (j : ι)
     exact ⟨fun _ => j, rfl, by simp, by simp⟩
   | succ n ih =>
     classical
-    rw [principalIter, coeff_mul μ b offDiag] at h
+    rw [principalIter_succ, coeff_mul μ b offDiag] at h
     obtain ⟨i, hi, hh⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
     have hy : b.repr (principalIter μ x n) i ≠ 0 := by
       intro hz
@@ -173,8 +207,6 @@ private theorem nonzero_walk (x : V) (n : ℕ) (j : ι)
       · simpa [hkn] using hs k hlt
       · have : k = n := by omega
         simpa [this, hfn] using hi
-
-
 
 /-- The support of a fixed element is finite. A nonzero principal power gives
 a walk with all its source vertices in that support. In an acyclic graph these
@@ -230,7 +262,8 @@ private theorem nonnil_of_cycle (hA : ¬ Acyclic (edge μ b)) :
   push Not at hA
   have hex : ∃ n, 0 < n ∧ ∃ a, Walk (edge μ b) n a a := hA
   let n := Nat.find hex
-  obtain ⟨hn, a, f, hf0, hfn, hf⟩ := Nat.find_spec hex
+  obtain ⟨hn, a, hw⟩ := Nat.find_spec hex
+  obtain ⟨f, hf0, hfn, hf⟩ := walk_sequence hw
   have hclosed : f n = f 0 := hfn.trans hf0.symm
   have hmin : ∀ m < n, 0 < m → ∀ a, ¬ Walk (edge μ b) m a a := by
     intro m hm hm0 a hw
@@ -245,7 +278,8 @@ private theorem nonnil_of_cycle (hA : ¬ Acyclic (edge μ b)) :
     induction r with
     | zero =>
       intro j hj
-      rw [principalIter, show x = ∑ i ∈ S, b i by rfl, coeff_sum_basis b S _ (hmS j hj)]
+      rw [principalIter, Function.iterate_zero_apply, show x = ∑ i ∈ S, b i by rfl,
+        coeff_sum_basis b S _ (hmS j hj)]
       exact one_ne_zero
     | succ r ih =>
       intro j hj
@@ -260,7 +294,7 @@ private theorem nonnil_of_cycle (hA : ¬ Acyclic (edge μ b)) :
           simpa [hpn, hclosed, hj0] using he'
         · have hpn : p + 1 = j := by simp [p, hj0]; omega
           simpa [hpn] using hf p hp
-      rw [principalIter, show x = ∑ i ∈ S, b i by rfl, coeff_mul_sum μ b offDiag]
+      rw [principalIter_succ, coeff_mul_sum μ b offDiag]
       rw [Finset.sum_eq_single (f p)]
       · exact mul_ne_zero (ih p hp) he
       · intro v hv hvp
@@ -312,7 +346,8 @@ private theorem nonzero_of_path {n : ℕ} (hA : Acyclic (edge μ b)) (hn : 0 < n
     | zero =>
       intro _
       refine ⟨by simp, ?_⟩
-      rw [principalIter, show x = ∑ i ∈ S, b i by rfl, coeff_sum_basis b S _ (hmS 0 hn)]
+      rw [principalIter, Function.iterate_zero_apply, show x = ∑ i ∈ S, b i by rfl,
+        coeff_sum_basis b S _ (hmS 0 hn)]
       exact one_ne_zero
     | succ r ih =>
       intro hr
@@ -328,7 +363,7 @@ private theorem nonzero_of_path {n : ℕ} (hA : Acyclic (edge μ b)) (hn : 0 < n
           simp [hback]
       constructor
       · intro j hj
-        rw [principalIter, show x = ∑ i ∈ S, b i by rfl, coeff_mul_sum μ b offDiag]
+        rw [principalIter_succ, coeff_mul_sum μ b offDiag]
         apply Finset.sum_eq_zero
         intro v hv
         obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hv
@@ -339,7 +374,7 @@ private theorem nonzero_of_path {n : ℕ} (hA : Acyclic (edge μ b)) (hn : 0 < n
           simp [edge] at hback
           simp [hback]
         · exact hvanish i hi' j (by omega) hir
-      · rw [principalIter, show x = ∑ i ∈ S, b i by rfl, coeff_mul_sum μ b offDiag]
+      · rw [principalIter_succ, coeff_mul_sum μ b offDiag]
         rw [Finset.sum_eq_single (f r)]
         · exact mul_ne_zero hne (hf r (by omega))
         · intro v hv hvp
@@ -350,31 +385,26 @@ private theorem nonzero_of_path {n : ℕ} (hA : Acyclic (edge μ b)) (hn : 0 < n
           exact (h (hmS r (by omega))).elim
   exact ⟨x, (hall n le_rfl).2⟩
 
-/-- A uniform principal exponent is equivalent to a uniform finite bound on
-the lengths of directed walks. -/
-theorem bounded_principal_iff_no_walk (n : ℕ) (hn : 0 < n) :
+/-- A common principal exponent n+1 is equivalent to the absence of walks of
+length n. A walk of length zero exists exactly when the basis type is inhabited. -/
+theorem bounded_principal_iff_no_walk (n : ℕ) :
     (∀ x, principalIter μ x n = 0) ↔ ∀ a z, ¬ Walk (edge μ b) n a z := by
   constructor
   · intro h a z hw
-    have hA := (principal_nil_iff_acyclic μ b offDiag).mp (fun x => ⟨n, h x⟩)
-    obtain ⟨f, _, _, hf⟩ := hw
-    obtain ⟨x, hne⟩ := nonzero_of_path μ b offDiag hA hn hf
-    exact hne (by simp [h x])
+    cases n with
+    | zero => exact b.ne_zero a (h (b a))
+    | succ n =>
+      have hA := (principal_nil_iff_acyclic μ b offDiag).mp (fun x => ⟨n + 1, h x⟩)
+      obtain ⟨f, _, _, hf⟩ := walk_sequence hw
+      obtain ⟨x, hne⟩ := nonzero_of_path μ b offDiag hA (Nat.succ_pos n) hf
+      exact hne (by simp [h x])
   · intro h x
     apply b.repr.injective
     ext j
     by_contra hh
     have hne : b.repr (principalIter μ x n) j ≠ 0 := by simpa using hh
     obtain ⟨f, hfn, hf, _⟩ := nonzero_walk μ b offDiag x n j hne
-    exact h (f 0) j ⟨f, rfl, hfn, hf⟩
-
-
-
-omit offDiag in
-private theorem walk_prefix {E : ι → ι → Prop} {n m : ℕ} {a z : ι}
-    (h : Walk E n a z) (hm : m ≤ n) : ∃ w, Walk E m a w := by
-  obtain ⟨f, hf0, _, hf⟩ := h
-  exact ⟨f m, f, hf0, rfl, fun k hk => hf k (hk.trans_le hm)⟩
+    exact h (f 0) j (hfn ▸ walk_of_sequence hf)
 
 /-- A common principal exponent N at least two implies vanishing of the
 ordinary all-bracketing power of degree 2 ^ (N - 2) + 1, without a dimension bound. -/
@@ -382,7 +412,8 @@ theorem ordinaryPower_eq_bot_of_bounded_principal (N : ℕ) (hN : 2 ≤ N)
     (h : ∀ x, principalIter μ x (N - 1) = 0) :
     ordinaryPower μ (2 ^ (N - 2) + 1) = ⊥ := by
   classical
-  have hwalk := (bounded_principal_iff_no_walk μ b offDiag (N - 1) (by omega)).mp h
+  let := relationQuiver (edge μ b)
+  have hwalk := (bounded_principal_iff_no_walk μ b offDiag (N - 1)).mp h
   let T (m : ℕ) : Set ι := {i | ∃ l : ℕ, m ≤ 2^l ∧ ∃ a, Walk (edge μ b) l a i}
   let F (m : ℕ) := Submodule.span K (b '' T m)
   have hfirst : ⊤ ≤ F 1 := by
@@ -390,7 +421,7 @@ theorem ordinaryPower_eq_bot_of_bounded_principal (N : ℕ) (hN : 2 ≤ N)
     have hs := b.mem_span_repr_support y
     apply Submodule.span_mono _ hs
     rintro _ ⟨i, _, rfl⟩
-    exact ⟨i, ⟨0, by simp, i, fun _ => i, rfl, rfl, by simp⟩, rfl⟩
+    exact ⟨i, ⟨0, by simp, i, Quiver.Path.nil, rfl⟩, rfl⟩
   have hmul : ∀ r s x y, x ∈ F r → y ∈ F s → μ x y ∈ F (r + s) := by
     intro r s x y hx hy
     apply Submodule.span_induction₂ (p := fun x y _ _ => μ x y ∈ F (r + s)) _ _ _ _ _ _ _ hx hy
@@ -417,9 +448,9 @@ theorem ordinaryPower_eq_bot_of_bounded_principal (N : ℕ) (hN : 2 ≤ N)
       · rw [offDiag i j hij]
         exact Submodule.zero_mem _
     · intro y _
-      simpa using (F (r + s)).zero_mem
+      simp
     · intro x _
-      simpa using (F (r + s)).zero_mem
+      simp
     · intro x y z _ _ _ hx hy
       simpa [LinearMap.add_apply] using (F (r + s)).add_mem hx hy
     · intro x y z _ _ _ hx hy
@@ -435,22 +466,14 @@ theorem ordinaryPower_eq_bot_of_bounded_principal (N : ℕ) (hN : 2 ≤ N)
     have hle : l ≤ N-2 := by
       by_contra hh
       have hlarge : N-1 ≤ l := by omega
-      obtain ⟨w, hw⟩ := walk_prefix ha hlarge
-      exact hwalk a w hw
+      obtain ⟨p, hp⟩ := ha
+      obtain ⟨w, q, _, _, hq⟩ := p.exists_eq_comp_of_le_length (hp ▸ hlarge)
+      exact hwalk a w ⟨q, hq⟩
     have hp := Nat.pow_le_pow_right (show 0 < 2 by decide) hle
     omega
   have hsub := power_le_filtration μ F hfirst hmul (2 ^ (N - 2) + 1)
   have hbot : F (2 ^ (N - 2) + 1) = ⊥ := by simp [F, hempty]
   rw [hbot] at hsub
   exact le_bot_iff.mp hsub
-
-omit offDiag b in
-/-- The bounded-index implication in the source's category of evolution
-algebras. Finite algebra generation is unnecessary. -/
-theorem evolution_bounded_principal_nilpotent (hE : IsEvolutionAlgebra μ)
-    (N : ℕ) (hN : 2 ≤ N) (h : ∀ x, principalIter μ x (N - 1) = 0) :
-    ordinaryPower μ (2 ^ (N - 2) + 1) = ⊥ := by
-  obtain ⟨_, i, basis, hoff⟩ := hE
-  exact ordinaryPower_eq_bot_of_bounded_principal μ basis hoff N hN h
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.PrincipalNilGraph
