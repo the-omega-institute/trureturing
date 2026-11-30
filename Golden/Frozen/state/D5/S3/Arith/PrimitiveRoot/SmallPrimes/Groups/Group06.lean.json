@@ -1,0 +1,1 @@
+{"statement_id":"sha256:e48dd3b90100606eff50d35bd7311c7f2b3845b80597d0f2c3b73473ea3592a8","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),5:Arith),13:PrimitiveRoot),11:SmallPrimes),13:group06_sound)","kind":"theorem","libraries":["Batteries","Init","Lean","Mathlib"],"axioms":["Classical.choice","Quot.sound","propext"]}]}

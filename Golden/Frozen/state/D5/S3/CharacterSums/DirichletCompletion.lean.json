@@ -1,0 +1,1 @@
+{"statement_id":"sha256:0fa603404e1eabc248c3bd43a67e46bdddfe71d62da2fe3b7ea7c7e3e098f80b","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(n0,2:D5),2:S3),13:CharacterSums),19:DirichletCompletion),21:completion_zero_order)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
