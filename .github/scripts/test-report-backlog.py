@@ -143,6 +143,7 @@ class SelectorTests(unittest.TestCase):
         self.remote = GitHub()
         self.enterContext(patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}))
         self.enterContext(patch.object(backlog, "first_parents", self.remote.history))
+        self.enterContext(patch.object(backlog.pin, "first_parents", self.remote.history))
         self.enterContext(patch.object(backlog.pin, "api", self.remote.api))
         self.enterContext(patch.object(backlog.pin, "gh_read", self.remote.gh))
 
@@ -190,6 +191,36 @@ class SelectorTests(unittest.TestCase):
         with patch.dict(os.environ, COMPILER_RESUME_SOURCE=B[:7]):
             with self.assertRaisesRegex(ValueError, "full commit SHA"):
                 backlog.compiler_source(C, BASE)
+
+    def test_compiler_pin_reads_verified_indices_and_ignores_a_newer_candidate(self):
+        remote = self.remote
+        remote.ref["compiler"] = BASE
+        remote.compiler(BASE)
+        remote.compiler(B)
+        remote.releases[tag(B)]["assets"][0]["label"] = "verified-compiler-index"
+        remote.release(tag(C), C)
+        remote.asset(tag(C), "candidate-index.json",
+                     dict(schema=backlog.INDEX_SCHEMA, source=C, kind="compiler", version=tag(C)))
+        remote.compiler(SIDE)
+        remote.releases[tag(SIDE)]["assets"][0]["label"] = "verified-compiler-index"
+        self.assertEqual(backlog.pin.published_source("compiler"), B)
+        self.assertEqual(backlog.publication_status("compiler", C), "staged")
+        self.assertEqual(backlog.compiler_source(C, B), C)
+        remote.ref["compiler"] = None
+        self.assertEqual(backlog.pin.published_source("compiler"), B)
+        self.assertNotIn("releases/tags/" + tag(SIDE), remote.calls)
+
+    def test_old_unverified_index_resumes_until_verification_accepts_its_bytes(self):
+        remote = self.remote
+        remote.compiler(A)
+        remote.compiler(BASE)
+        remote.ref["compiler"] = BASE
+        self.assertEqual(backlog.pin.published_source("compiler"), BASE)
+        self.assertEqual(backlog.publication_status("compiler", A), "staged")
+        self.assertEqual(backlog.compiler_source(C, BASE), A)
+        remote.releases[tag(A)]["assets"][0]["label"] = "verified-compiler-index"
+        self.assertEqual(backlog.pin.published_source("compiler"), A)
+        self.assertEqual(backlog.publication_status("compiler", A), "published")
 
     def test_retry_does_not_resurrect_deleted_primary_or_replace_prior_source_pin(self):
         self.remote.compiler(B)
@@ -325,6 +356,8 @@ class SelectorTests(unittest.TestCase):
     def test_legacy_compiler_cannot_supply_split_report(self):
         self.remote.report(C)
         self.remote.compiler(C, legacy=True)
+        self.assertIsNone(backlog.pin.published_source("compiler"))
+        self.assertEqual(backlog.pin.published_source("compiler", include_legacy=True), C)
         self.assertEqual(backlog.select_backlog()["pending_reason"], "compiler-legacy")
 
     def test_partial_reservations_and_drafts_do_not_count_as_started(self):
