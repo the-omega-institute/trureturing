@@ -2,7 +2,7 @@
 
 The real-coordinate source uses the Hamilton quaternion operations from Mathlib. The corresponding native strict OmegaMath integer module is provided below. [Public strict replay](https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7264430884)
 
-## A third scalar reading detects the order of Hamilton products
+## One reference detects a nonzero scalar triple product, and three recover the commutator
 
 In the native strict Hamilton convention let $a,b,t$ be arbitrary integer quaternions, and write $v,w,s$ for their imaginary vectors. The first scalar readings agree, $\operatorname{Re}(ab)=\operatorname{Re}(ba)$. The additive commutator is the pure quaternion $ab-ba=(0,2v\times w)$. Consequently both continuations have signed difference
 $$
@@ -10,11 +10,11 @@ $$
 =\operatorname{Re}(t(ab))-\operatorname{Re}(t(ba))
 =-2(v\times w)\cdot s .
 $$
-The three references $1+i,1+j,1+k$ recover $ab-ba$ by negating the three reported gaps. They all vanish exactly when $v\times w=0$, or equivalently $ab=ba$. The result includes zero imaginary components; for nonzero real axes the cross-product condition means they lie on one line. [Research question](https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7264389485) · [Ordered AXIOM-Ω experiment](https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7264364666)
+A single reference distinguishes the two orders exactly when $(v\times w)\cdot s\ne0$. For example, $a=i$, $b=j$, and $t=4+i+j$ give equal readings from both orders even though $ab=k$ and $ba=-k$. The three references $1+i,1+j,1+k$ recover $ab-ba$ by negating the three reported gaps. They all vanish exactly when $v\times w=0$, or equivalently $ab=ba$. The result includes zero imaginary components; for nonzero real axes the cross-product condition means they lie on one line. [Research question](https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7264389485) · [Ordered AXIOM-Ω experiment](https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7264364666)
 
 For rational axes one may take cleared factors $(h,V),(k,W),(\ell,T)$ for $1+V/h,1+W/k,1+T/\ell$ with positive denominators. The integer gap is $-2(V\times W)\cdot T$. Dividing by $hk\ell$ restores the unnormalized rational gap. For unit axes and the signed-overlap model $\kappa(1,q)=(1+\operatorname{Re}q)/2$, the three unit-quaternion factors contribute $1/(2\sqrt2)$ and the overlap contributes a further $1/2$. The measured difference is $-(v\times w)\cdot s/(2\sqrt2)$. With $v=i,w=j,s=k$ its sign is negative.
 
-The certificate uses the strict package's actual quaternion multiplication and verified integer polynomial normalizer. Lean 4.35.0 compiled and independently replayed the module against OmegaMath v0.2.1 at `7c27e57f7671c6739b42c5c0b6639f9dd3108f50`. The scalar swap, commutator, two signed response identities and coordinate reconstruction each use only `propext`. The two biconditionals each use `propext`, `Classical.choice` and `Quot.sound`. [Quaternion multiplication](https://github.com/the-omega-institute/omegamath/blob/7c27e57f7671c6739b42c5c0b6639f9dd3108f50/src/OmegaMath/Algebra/Quaternion.lean#L51) · [Integer polynomial soundness](https://github.com/the-omega-institute/omegamath/blob/7c27e57f7671c6739b42c5c0b6639f9dd3108f50/src/OmegaMath/Algebra/Quaternion/Polynomial.lean#L247)
+The certificate uses the strict package's actual quaternion multiplication and verified integer polynomial normalizer. Lean 4.35.0 compiled and independently replayed the module against OmegaMath v0.2.1 at `7c27e57f7671c6739b42c5c0b6639f9dd3108f50`. In the independent integer module `Omega.OrderedTurns`, the scalar swap, commutator, two signed response identities and coordinate reconstruction each use only `propext`. The two biconditionals each use `propext`, `Classical.choice` and `Quot.sound`. In the repository’s real-coordinate module `D5.S3.Analytic.OrderedHamiltonTurnResponse`, each of the seven declarations uses all three standard axioms. [Quaternion multiplication](https://github.com/the-omega-institute/omegamath/blob/7c27e57f7671c6739b42c5c0b6639f9dd3108f50/src/OmegaMath/Algebra/Quaternion.lean#L51) · [Integer polynomial soundness](https://github.com/the-omega-institute/omegamath/blob/7c27e57f7671c6739b42c5c0b6639f9dd3108f50/src/OmegaMath/Algebra/Quaternion/Polynomial.lean#L247)
 
 <details><summary>Strict source, independent kernel replay and individual axiom reports</summary>
 
