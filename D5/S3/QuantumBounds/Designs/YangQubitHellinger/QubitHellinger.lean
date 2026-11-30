@@ -7,6 +7,7 @@
    digest: Improve the higher-order Hellinger guarantee for positively weighted exact qubit designs. -/
 
 import D5.S3.QuantumBounds.Designs.YangQubitHellinger.Moments
+import D5.S3.QuantumBounds.Designs.YangQubitHellinger.Scalar
 import Mathlib.Analysis.Matrix.PosDef
 
 /-! Exact projective qubit designs and Hellinger separation for their single-copy POVMs. -/

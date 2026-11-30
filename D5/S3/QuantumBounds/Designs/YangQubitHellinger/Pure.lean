@@ -6,8 +6,8 @@
    utility: none
    digest: Compute the trace and product identities of pure qubit density matrices. -/
 
+import D5.S3.Quantum.Foundation.QubitWeightedCommutator
 import D5.S3.Quantum.PureState.PureStateHandshake
-import D5.S3.QuantumBounds.Designs.YangQubitHellinger.Scalar
 import Mathlib.Basic.Complex.BigOperators
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.FinCases
@@ -63,13 +63,6 @@ theorem traceless_matrix (A : QubitMatrix) (h : trace A = 0) :
   rw [Matrix.trace_fin_two] at h
   linear_combination h
 
-theorem traceless_square (A : QubitMatrix) (h : trace A = 0) :
-    A * A = (A 0 0 ^ 2 + A 0 1 * A 1 0) • (1 : QubitMatrix) := by
-  have h11 := traceless_matrix A h
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, h11] <;> ring
-
 theorem qubit_state_algebra (x y : QubitVector)
     (hx : star x ⬝ᵥ x = 1) (hy : star y ⬝ᵥ y = 1) :
     let ρ := rankOneDensity x
@@ -111,10 +104,8 @@ theorem qubit_state_algebra (x y : QubitVector)
     ring
   have hsquare (A : QubitMatrix) (hA : trace A = 0) (c : ℂ)
       (htA : trace (A * A) = 2 * c) : A * A = c • (1 : QubitMatrix) := by
-    have hs := traceless_square A hA
-    rw [hs, trace_smul, trace_identity_qubit, smul_eq_mul] at htA
-    have heq : A 0 0 ^ 2 + A 0 1 * A 1 0 = c := by linear_combination htA / 2
-    rw [hs, heq]
+    simpa only [htA, mul_div_cancel_left₀ _ (by norm_num : (2 : ℂ) ≠ 0)] using
+      QubitWeightedCommutator.traceless_square A hA
   refine ⟨hX, hY, hsquare X hX _ hXX, hsquare Y hY _ hYY, ?_⟩
   unfold X Y
   simp only [sub_mul, mul_sub, add_mul, mul_add, mul_one, one_mul, hρ₂, hσ₂]

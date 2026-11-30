@@ -6,7 +6,6 @@
    utility: none
    digest: Evaluate the four-factor symmetric qubit projector and its trace contraction. -/
 
-import D5.S3.QuantumBounds.Designs.YangQubitHellinger.Scalar
 import Mathlib.Basic.Complex.BigOperators
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Logic.Equiv.Fintype

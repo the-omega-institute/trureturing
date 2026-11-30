@@ -34,7 +34,7 @@ internal sealed class PureDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("The density of a ket is its outer product with its conjugate. For unit kets these densities are idempotent with trace one. The trace overlap is the squared norm of their inner product, hence real and between zero and one by the two-coordinate Lagrange identity.")),
-                    Paragraph(Text("The difference and the centered sum have trace zero. A traceless two-by-two matrix squares to a scalar identity, so the two scalars follow from the traces of the squares. In the sum of the two mixed products, idempotence cancels both squared densities against the terms involving the identity."))),
+                    Paragraph(Text("The difference and the centered sum have trace zero. QubitWeightedCommutator.traceless_square gives each square as half its trace times the identity. The trace equalities identify those coefficients as the infidelity and one minus the infidelity, respectively. In the sum of the two mixed products, idempotence cancels both squared densities against the terms involving the identity."))),
                 DescribeRole.Theorem))));
     }
 
