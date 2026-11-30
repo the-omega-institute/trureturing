@@ -4,7 +4,7 @@
    mirror-E: none(waiver:no-computational-evidence)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Metric]
    utility: none
-   digest: Mandatory shortest-path vertices give rooted distance identities and an inward replacement for visible common-neighbor triples. -/
+   digest: Mandatory shortest paths give distance identities and inward replacements. -/
 
 import D5.S3.Combinatorics.Graph.MutualVisibility.Model
 
@@ -16,7 +16,7 @@ namespace D5.S3.Combinatorics.Graph.MutualVisibility
 
 open SimpleGraph
 
-variable {V : Type*} [DecidableEq V] {H : SimpleGraph V}
+variable {V : Type*} {H : SimpleGraph V}
 
 /-- Every shortest original-host path between the endpoints contains the given vertex. -/
 def Mandatory (H : SimpleGraph V) (a u v : V) : Prop :=
@@ -29,6 +29,7 @@ def Dominates (H : SimpleGraph V) (w u v : V) : Prop :=
 theorem shortest_member_dist {u v a : V} {p : H.Walk u v}
     (hp : p.length = H.dist u v) (ha : a ∈ p.support) :
     H.dist u a + H.dist a v = H.dist u v := by
+  classical
   have hq := length_eq_dist_of_subwalk hp (p.isSubwalk_takeUntil ha)
   have hr := length_eq_dist_of_subwalk hp (p.isSubwalk_dropUntil ha)
   rw [← hq, ← hr, ← Walk.length_append, p.take_spec ha, hp]
@@ -55,6 +56,7 @@ private theorem dominates_height (hH : H.Connected) {w u v : V}
 private theorem mandatory_trans {a b c w : V}
     (ha : Mandatory H a b w) (hb : Mandatory H b c w) :
     Mandatory H a c w := by
+  classical
   intro p hp
   have hbmem := hb p hp
   have hq := length_eq_dist_of_subwalk hp (p.isSubwalk_dropUntil hbmem)
@@ -63,6 +65,7 @@ private theorem mandatory_trans {a b c w : V}
 private theorem mandatory_ancestor (hH : H.Connected) {a b v w : V}
     (ha : Mandatory H a v w) (hb : Mandatory H b v w) (hab : a ≠ b)
     (hh : H.dist a w ≤ H.dist b w) : Mandatory H a b w := by
+  classical
   obtain ⟨p, hp⟩ := hH.exists_walk_length_eq_dist v w
   have hbmem := hb p hp
   have hprefix := length_eq_dist_of_subwalk hp (p.isSubwalk_takeUntil hbmem)
@@ -127,6 +130,7 @@ private theorem no_selected_chain (hH : H.Connected) {S : Finset V} (hS : Visibl
   · exact hbc.2.1 h
   · exact hab.2.1 h.symm
 
+variable [DecidableEq V] in
 private theorem visible_pair_avoids_third {a b z : V}
     (hab : a ≠ b) (hza : z ≠ a) (hzb : z ≠ b)
     (hS : Visible H {a, b, z}) :
@@ -138,6 +142,7 @@ private theorem visible_pair_avoids_third {a b z : V}
   · exact hza h
   · exact hzb h
 
+variable [DecidableEq V] in
 private theorem triple_visible_of_geodesics {a b c : V}
     (hab : ∃ p : H.Walk a b, p.length = H.dist a b ∧ c ∉ p.support)
     (hac : ∃ p : H.Walk a c, p.length = H.dist a c ∧ b ∉ p.support)
@@ -203,6 +208,7 @@ private theorem avoiding_geodesic {a u v : V} (h : ¬ Mandatory H a u v) :
   obtain ⟨p, hp⟩ := not_forall.mp h
   exact ⟨p, not_imp.mp hp⟩
 
+variable [DecidableEq V] in
 theorem nonvisible_triple_choice {w u v : V}
     (huw : u ≠ w) (hvw : v ≠ w) (huv : u ≠ v)
     (h : ¬ Visible H {u, v, w}) :
@@ -217,6 +223,7 @@ theorem nonvisible_triple_choice {w u v : V}
 
 private theorem mandatory_prefix {a b u v : V}
     (ha : Mandatory H a u v) (hb : Mandatory H b u a) : Mandatory H b u v := by
+  classical
   intro p hp
   have hamem := ha p hp
   have hq := length_eq_dist_of_subwalk hp (p.isSubwalk_takeUntil hamem)
@@ -237,6 +244,7 @@ private theorem separated_not_dominates (hH : H.Connected) {w a b : V}
   rw [H.dist_comm (u := b) (v := a)] at hd
   omega
 
+variable [DecidableEq V] in
 private theorem comparable_triple_obstruction (hH : H.Connected) {w u v z : V}
     (hS : Visible H {u, v, z}) (hdom : Dominates H w u v)
     (hzw : z ≠ w) (hzu : z ≠ u) (hzv : z ≠ v)
@@ -270,6 +278,7 @@ private theorem comparable_triple_obstruction (hH : H.Connected) {w u v z : V}
     · exact no_selected_chain hH hS (by simp) (by simp) (by simp) huz hzv'
   · exact no_selected_chain hH hS (by simp) (by simp) (by simp) hzu' hdom
 
+variable [DecidableEq V] in
 theorem root_hub (hH : H.Connected) {S : Finset V} {w : V}
     (hS : Visible H S) (hcard : 3 ≤ S.card) (hw : w ∉ S)
     (hn : ∀ u ∈ S, ∀ v ∈ S, u ≠ v → ¬ Visible H {u, v, w}) :
@@ -284,17 +293,22 @@ theorem root_hub (hH : H.Connected) {S : Finset V} {w : V}
     have hlt : ({u, v} : Finset V).card < S.card := by omega
     obtain ⟨z, hz, hzpair⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
     have hzu : z ≠ u := by simpa using fun h => hzpair (Finset.mem_insert.mpr (Or.inl h))
-    have hzv : z ≠ v := by simpa using fun h => hzpair (Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr h)))
+    have hzv : z ≠ v := by
+      simpa using fun h => hzpair (Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr h)))
     have hzw : z ≠ w := fun h => hw (h ▸ hz)
-    have hvis : Visible H {u, v, z} := visible_mono (by simp [Finset.insert_subset_iff, hu, hv, hz]) hS
+    have hvis : Visible H {u, v, z} :=
+      visible_mono (by simp [Finset.insert_subset_iff, hu, hv, hz]) hS
     exact (comparable_triple_obstruction hH hvis hd hzw hzu hzv
       (hn u hu z hz hzu.symm) (hn v hv z hz hzv.symm)).elim
   · have hpaircard : ({u, v} : Finset V).card = 2 := by simp [huv]
-    obtain ⟨z, hz, hzpair⟩ := Finset.exists_mem_notMem_of_card_lt_card (by omega : ({u, v} : Finset V).card < S.card)
+    obtain ⟨z, hz, hzpair⟩ :=
+      Finset.exists_mem_notMem_of_card_lt_card (by omega : ({u, v} : Finset V).card < S.card)
     have hzu : z ≠ u := by simpa using fun h => hzpair (Finset.mem_insert.mpr (Or.inl h))
-    have hzv : z ≠ v := by simpa using fun h => hzpair (Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr h)))
+    have hzv : z ≠ v := by
+      simpa using fun h => hzpair (Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr h)))
     have hzw : z ≠ w := fun h => hw (h ▸ hz)
-    have hvis : Visible H {v, u, z} := visible_mono (by simp [Finset.insert_subset_iff, hu, hv, hz]) hS
+    have hvis : Visible H {v, u, z} :=
+      visible_mono (by simp [Finset.insert_subset_iff, hu, hv, hz]) hS
     exact (comparable_triple_obstruction hH hvis hd hzw hzv hzu
       (hn v hv z hz hzv.symm) (hn u hu z hz hzu.symm)).elim
 
@@ -363,6 +377,7 @@ private theorem inward_distances (hH : H.Connected) {w u v y p : V}
   rw [H.dist_comm (u := v) (v := p)] at hpvbound
   constructor <;> omega
 
+variable [DecidableEq V] in
 private theorem inward_triple_visible (hH : H.Connected) {w u v y p : V}
     (hdom : Dominates H w u v) (huy : H.Adj u y) (hvy : H.Adj v y)
     (hpu : H.Adj p u) (hp : H.dist p w + 1 = H.dist u w)
@@ -407,7 +422,8 @@ private theorem inward_triple_visible (hH : H.Connected) {w u v y p : V}
   · refine ⟨(Walk.cons hpu q).reverse, ?_, ?_⟩
     · simpa [H.dist_comm] using hq'
     · intro z hz hzs
-      have hz' : z ∈ (Walk.cons hpu q).support := by simpa only [Walk.support_reverse, List.mem_reverse] using hz
+      have hz' : z ∈ (Walk.cons hpu q).support := by
+        simpa only [Walk.support_reverse, List.mem_reverse] using hz
       simp only [Finset.mem_insert, Finset.mem_singleton] at hzs
       rcases hzs with h | h | h
       · exact Or.inr h
@@ -421,7 +437,8 @@ private theorem inward_triple_visible (hH : H.Connected) {w u v y p : V}
   · refine ⟨(Walk.cons hpu (Walk.cons huy .nil)).reverse, ?_, ?_⟩
     · simpa [H.dist_comm] using hpypath
     · intro z hz hzs
-      have hz' : z ∈ (Walk.cons hpu (Walk.cons huy .nil)).support := by simpa only [Walk.support_reverse, List.mem_reverse] using hz
+      have hz' : z ∈ (Walk.cons hpu (Walk.cons huy .nil)).support := by
+        simpa only [Walk.support_reverse, List.mem_reverse] using hz
       simp only [Finset.mem_insert, Finset.mem_singleton] at hzs
       rcases hzs with h | h | h
       · exact Or.inr h
@@ -433,6 +450,7 @@ private theorem inward_triple_visible (hH : H.Connected) {w u v y p : V}
       simpa using hz
   · exact (hab rfl).elim
 
+variable [DecidableEq V] in
 theorem inward_replacement (hH : H.Connected) {w u v y p : V}
     (hdom : Dominates H w u v) (huy : H.Adj u y) (hvy : H.Adj v y)
     (hpu : H.Adj p u) (hp : H.dist p w + 1 = H.dist u w)
