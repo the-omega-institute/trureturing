@@ -225,7 +225,7 @@ def deficiencyRegistration :
   sourceSelection := some {
     owner := `D5.S3.Estimation.SequentialDecisionRisk.BinaryPointMassDeficiency
     definition := none
-    coordinates := #[0, 1, 2, 3, 4, 6, 7]
+    coordinates := #[0, 1, 4, 6, 7]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "fn", "arg"]
@@ -260,7 +260,7 @@ def simulatorRegistration :
   sourceSelection := some {
     owner := `D5.S3.Estimation.SequentialDecisionRisk.BinaryPointMassDeficiency
     definition := none
-    coordinates := #[0, 1, 2, 3, 4, 6, 7]
+    coordinates := #[0, 1, 4, 6, 7]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "arg", "body", "fn", "arg", "arg"]
