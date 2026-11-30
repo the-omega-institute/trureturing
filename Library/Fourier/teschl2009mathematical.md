@@ -15,6 +15,8 @@ triage: "anchor"
 
 Teschl, Graduate Studies in Mathematics 99, equation (2.21), printed pages 59-60, gives the maximal multiplication domain. Theorem 5.1(ii), printed pages 123-124, identifies the strong derivative domain of the unitary exponential with the domain of its self-adjoint generator. For the real multiplier A(x) = -(b dot x)/hbar, the convention U(t) = exp(-itA) gives positive modulation and derivative (i/hbar)(b dot x)f. These are known results, with this parameter correspondence.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Physical modulation
 
 For every natural number d, let E = EuclideanSpace Real (Fin d), with Lebesgue measure volume, and H = Lp Complex 2 volume. For every positive hbar, b in E, and f,v in H, let
@@ -280,8 +282,7 @@ the already specified mixed null family. Bare existence of a contraction
 reconstructing $e_-$ from $e_+$ only reformulates the desired norm
 domination. Its reconstruction and norm estimates must still be
 proved jointly by independent estimates for the same actual transfer.
-The original half-bound,
-RH, Robin and the cofinal signed comparison remain unresolved. This
+The original half-bound and the cofinal signed comparison remain unresolved. This
 section applies existing Schur equality and Fourier uniqueness to the
 specified theta family; it claims no new general theorem or Lean result.
 
@@ -434,4 +435,4 @@ controlled approximate reconstruction, distribution kernels, or a
 transfer only between the projected increments in (S7). Those
 increments annihilate the critical family, so (MK2) gives no
 nonzero equality vector for them. The all-input half-bound, joint
-projected comparison, RH and Robin remain unresolved.
+projected comparison remain unresolved.

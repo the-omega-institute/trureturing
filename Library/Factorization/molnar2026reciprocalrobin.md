@@ -23,6 +23,8 @@ power-mean formula with classical CA structure and Robin bounds; they are
 paper-level deductions, not new source theorems or Lean-certified results.
 No originality or peer-review claim is made.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## The reciprocal object already occurs in the project
 
 With $Z(n)=\sigma(n)/n$, Definition 1.2 and equations (5)--(7), printed
@@ -416,7 +418,7 @@ $$
 
 No numerical value of $n_0(c)$ or optimality of $31/150$ is claimed.
 The boundary $c=31/150$ is unsettled by this bound. This application
-uses the actual endpoint theorem and a uniform high-layer bound;
+uses the actual endpoint theorem and a uniform high-layer bound.
 it does not exchange the quantifiers of a fixed-parameter eventual
 statement. Equations (U3)--(U6) are project deductions from the cited
 source, not a quoted source theorem, an originality claim, or a new
@@ -912,7 +914,7 @@ $\beta_0$ half-plane, supply upper bounds too coarse to establish it.
 That does not assert that the actual signed error exceeds this scale.
 The joint estimates are combined paper applications of the cited
 suppliers, without an originality or Lean-verification claim; the
-diagonal sign and RH remain unresolved.
+diagonal sign remains unresolved.
 
 ## The supporting slack at an actual self-tangent source
 

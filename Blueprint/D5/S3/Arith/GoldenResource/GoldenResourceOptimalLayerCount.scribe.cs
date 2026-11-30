@@ -137,7 +137,7 @@ internal sealed class GoldenResourceOptimalLayerCountDocument : IScribeDocumentD
                             + "centered signed-von-Mangoldt estimate on an actual selected "
                             + "source, a bound for the least Robin counterexample, "
                             + "or the Robin inequality for all integers above 5040. "
-                            + "RH remains open."))),
+                            + "The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
                 DescribeRole.Theorem))));
 
     private static Formula Active(Formula lambda, Formula p, Formula k) =>

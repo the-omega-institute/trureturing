@@ -33,6 +33,8 @@ correspondence of that version with this archived manuscript is not established.
 All locators below refer to the inspected LaTeX source, not to assumed PDF
 pagination, peer review, or Lean verification.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Parameters and the actual packet
 
 Source §2.1 defines $G(n)=[\sigma(n)/n]/\log\log n$ for $n>e$. Definition 3.3 and Appendix A
@@ -1323,7 +1325,7 @@ the missing signed Robin margin or a complete positive-part rate. The
 special $4.03\times10^{46}$ zero-defect statement applies only to the
 correctly selected global $N$, and is not applied to event samples $N_p$.
 Accordingly, this supplement controls one conditional finite covariance band
-while the full signed RH/Robin objective remains open.
+while the full selected-source signed estimate remains open.
 
 ## The full-real normal form also controls strict inventory at events
 

@@ -5,7 +5,7 @@ year: 2026
 title: Reduced-frequency applications to the actual C68 columns
 doi: null
 url: https://arxiv.org/abs/2610.12234v2
-claim: Repo-derived source-conditional applications to actual bare-J4 C68 columns give the original-W0 endpoint for all nonunit reduced frequencies and strict bounds on physical reduced frequencies with a small valuation-one good-prime product, retaining all sixth-power repetitions and one original coupled envelope. The powerful sector retains its U^(27/13+epsilon) raw bound; the parameterized extension has raw exponent E((1+eta)/2) for each fixed 0<=eta<(13-5sqrt6)/3. The sharper dominant-annulus dependence and the small sector up to U^(1/5) for both original and exact redesigned cutoffs remain valid. An explicit mixed planar/log Fourier producer supplies the common envelope for fixed original local profiles; any preceding signed component/height aggregate still requires its own bound. Full C68, other branches, J40, signed Robin restoration and RH remain unresolved.
+claim: Repo-derived source-conditional applications to actual bare-J4 C68 columns give the original-W0 endpoint for all nonunit reduced frequencies and strict bounds on physical reduced frequencies with a small valuation-one good-prime product, retaining all sixth-power repetitions and one original coupled envelope. The powerful sector retains its U^(27/13+epsilon) raw bound; the parameterized extension has raw exponent E((1+eta)/2) for each fixed 0<=eta<(13-5sqrt6)/3. The sharper dominant-annulus dependence and the small sector up to U^(1/5) for both original and exact redesigned cutoffs remain valid. An explicit mixed planar/log Fourier producer supplies the common envelope for fixed original local profiles; any preceding signed component/height aggregate still requires its own bound. Full C68, other branches, J40 and signed Robin restoration remain unresolved.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -24,6 +24,8 @@ audit or Lean certification.
 The [actual mixed-sixth companion](liu2026quasirhmixedsixth.md) gives the
 complete-coefficient reductions and the quantified conditional
 neighborhood-moment interface to C93–C97.
+
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
 
 ## A small reduced-frequency sector of the actual C68 columns
 
@@ -307,7 +309,7 @@ for $b_A$ with $W_0$ and for the exact $b_U$ with $W_U$.
 
 **Scope beyond the small sector.** C84 alone supplies no full C68
 $W(1/12)$. For original $W_0$, C93–C97 below give a bare endpoint
-on every nonunit reduced-frequency annulus, including $q_r>U^{1/5}$;
+on every nonunit reduced-frequency annulus, including $q_r>U^{1/5}$.
 the exact redesigned $W_U$ application here remains restricted to
 this small sector. The $r=1$ frequencies are C58's
 exceptional sector: R46 already pays their specified redesigned
@@ -319,9 +321,8 @@ bad duals, generalized additional finite/angular factors and their
 full measure, physical-row restoration, and same-common-beta signed
 detector/$\rho$ recombination remain unpaid in their original places.
 A selected Poisson contribution has no positivity or monotonicity
-under physical-row selection. Full C68, J40, signed Robin restoration
-and RH remain open. This is a `repo-derived` paper application of
-C56–C68, C33–C38, R3–R9/R34–R46 and the explicit source premises;
+under physical-row selection. Full C68, J40 and signed Robin restoration remain open. This is a `repo-derived` paper application of
+C56–C68, C33–C38, R3–R9/R34–R46 and the explicit source premises.
 no new generic theorem, Lean certification, source-proof audit or
 literature-priority claim is made.
 
@@ -617,7 +618,7 @@ other source $C/\mathfrak b$, generalized finite/angular factors and
 their actual measure, bad duals, physical-row restoration and the
 original signed common-beta Mobius detector/$\rho$ aggregation remain
 unresolved. R46's redesigned exceptional payment is not transferred
-to W0. Full C68, J40, Robin and RH remain open. All conclusions here
+to W0. Full C68, J40 remain open. All conclusions here
 are source-conditional paper deductions, without source-proof audit,
 Lean certification or originality certification.
 
