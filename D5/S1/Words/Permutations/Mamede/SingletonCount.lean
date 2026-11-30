@@ -1,19 +1,18 @@
-/- GID: D5/S1/Words/Permutations/Mamede/EndpointRuns
+/- GID: D5/S1/Words/Permutations/Mamede/SingletonCount
    generality: G
-   mirror-B: D5/B/S1/Words/Permutations/Mamede/EndpointRuns
+   mirror-B: D5/B/S1/Words/Permutations/Mamede/SingletonCount
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: Extreme strands force runs in consecutive reduced adjacent-swap words. -/
+   digest: The finite singleton commutation-class count belongs to zero, one, two, and four. -/
 
-import D5.S1.Words.Permutations.MamedeCrossing
 import D5.S1.Words.Permutations.MamedeDeletionEquiv
 import D5.S1.Words.Permutations.Mamede.CommutationClasses
 import D5.S1.Words.Permutations.Mamede.ExcursionSpikes
 
-/-! Extreme-value strands constrain consecutive reduced words. -/
+/-! Extreme strands and excursion deletion determine the singleton commutation-class count. -/
 
-namespace D5.S1.Words.Permutations.Mamede.EndpointRuns
+namespace D5.S1.Words.Permutations.Mamede.SingletonCount
 
 open MamedeAdjacentWords MamedeCrossing MamedeGuardedWalk
 
@@ -61,6 +60,8 @@ private theorem upper_fixed (n M : Nat) (w : List Nat) (hw : validWord n w)
     omega
   · rw [position_val n (k + 1) ⟨by omega, by omega⟩] at hv
     omega
+
+/-! The extreme strands and shared generator bounds. -/
 
 private theorem leftOnly_avoids (t : Nat) (w : List Nat) (h : leftOnly t w)
     (he : traceEnd t w = t) :
@@ -122,7 +123,7 @@ private theorem upper_strand (n M : Nat) (w : List Nat) (hw : reducedWord n w)
 
 /-- The largest strand forces a descent from the first occurrence of the maximal
 generator, ending at the final position of that strand. -/
-theorem upper_endpoint_run (n M : Nat) (w : List Nat)
+private theorem upper_endpoint_run (n M : Nat) (w : List Nat)
     (hw : reducedWord n w) (hc : consecutive w)
     (hM : M ∈ w) (hbound : ∀ k ∈ w, k ≤ M) :
     ∃ i p q, 1 ≤ i ∧ i ≤ M ∧ w = p ++ descending M i ++ q ∧
@@ -257,7 +258,7 @@ private theorem reflect_descending (n hi lo : Nat) (h : lo ≤ hi ∧ hi ≤ n) 
 
 /-- The smallest strand forces an ascent from the first occurrence of the minimal
 generator to the generator immediately below the strand's final position. -/
-theorem lower_endpoint_run (n m : Nat) (w : List Nat)
+private theorem lower_endpoint_run (n m : Nat) (w : List Nat)
     (hw : reducedWord n w) (hc : consecutive w)
     (hm : m ∈ w) (hbound : ∀ k ∈ w, m ≤ k) :
     ∃ j p q, m ≤ j ∧ j ≤ n ∧ w = p ++ ascending m j ++ q ∧
@@ -350,7 +351,7 @@ private theorem reduced_suffix {n : Nat} {p q : List Nat} (hw : reducedWord n (p
 
 /-- A reduced consecutive word that starts at its smallest generator traverses
 its full generator interval before turning. -/
-theorem smallest_start_run (n m M : Nat) (w : List Nat)
+private theorem smallest_start_run (n m M : Nat) (w : List Nat)
     (hw : reducedWord n w) (hc : consecutive w) (hstart : w.head? = some m)
     (hM : M ∈ w) (hbound : ∀ k ∈ w, m ≤ k ∧ k ≤ M) :
     ∃ q, w = ascending m M ++ q ∧
@@ -381,7 +382,7 @@ theorem smallest_start_run (n m M : Nat) (w : List Nat)
 
 /-- A reduced consecutive word that starts at its largest generator traverses
 its full generator interval before turning. -/
-theorem largest_start_run (n m M : Nat) (w : List Nat)
+private theorem largest_start_run (n m M : Nat) (w : List Nat)
     (hw : reducedWord n w) (hc : consecutive w) (hstart : w.head? = some M)
     (hm : m ∈ w) (hbound : ∀ k ∈ w, m ≤ k ∧ k ≤ M) :
     ∃ q, w = descending M m ++ q ∧
@@ -462,7 +463,7 @@ private theorem lower_bound_of_same_product (n m : Nat) (u v : List Nat)
 
 /-- Reduced representatives of the same permutation have the same extreme
 generators. Bounds transfer even when one of the representatives is empty. -/
-theorem transfer_generator_bounds (n m M : Nat) (u v : List Nat)
+private theorem transfer_generator_bounds (n m M : Nat) (u v : List Nat)
     (hu : reducedWord n u) (hv : reducedWord n v)
     (he : wordProduct n u = wordProduct n v) (hb : ∀ k ∈ u, m ≤ k ∧ k ≤ M) :
     ∀ k ∈ v, m ≤ k ∧ k ≤ M := by
@@ -489,6 +490,8 @@ private theorem extremes_of_same_product (n m M : Nat) (u v : List Nat)
     have := (hu.1 M hM).1
     omega
 
+/-! Initial runs and uniqueness at an extreme starter. -/
+
 private theorem consecutive_suffix {p q : List Nat} (h : consecutive (p ++ q)) :
     consecutive q := by
   rw [consecutive_chain, List.isChain_append] at h
@@ -506,7 +509,7 @@ private theorem equal_length (n : Nat) (a b : List Nat)
 
 /-- At either extreme generator, the first letter determines the whole reduced
 consecutive word within its permutation fibre. -/
-theorem extreme_starter_unique (n : Nat) (a b : List Nat)
+private theorem extreme_starter_unique (n : Nat) (a b : List Nat)
     (ha : reducedWord n a) (hb : reducedWord n b)
     (hca : consecutive a) (hcb : consecutive b)
     (he : wordProduct n a = wordProduct n b)
@@ -664,6 +667,8 @@ private theorem first_marker {p q u v : List Nat} {k : Nat}
   rw [cut p q hp, cut u v hu] at he
   exact (List.cons.inj he).2
 
+/-! Removing a turn through both extreme generators. -/
+
 private theorem smallest_full_turn (n m M : Nat) (w : List Nat)
     (hw : reducedWord n w) (hc : consecutive w) (h : m < M)
     (hstart : w.head? = some m) (hM : M ∈ w)
@@ -799,7 +804,7 @@ private theorem inner_product_commutes (n m M : Nat) (w : List Nat)
 
 /-- Representatives starting at the two opposite generator extremes force
 the underlying permutation to be an involution. -/
-theorem two_extreme_starters_involution (n m M : Nat) (a b : List Nat)
+private theorem two_extreme_starters_involution (n m M : Nat) (a b : List Nat)
     (ha : reducedWord n a) (hb : reducedWord n b)
     (hca : consecutive a) (hcb : consecutive b)
     (he : wordProduct n a = wordProduct n b)
@@ -1030,7 +1035,7 @@ private theorem compare_before_extremes (w p q t v : List Nat) (m M : Nat)
 
 /-- If the permutation exchanges the extreme positions, every consecutive
 reduced representative has an extreme generator at one of its ends. -/
-theorem swapped_extremes_have_endpoint (n m M : Nat) (w : List Nat)
+private theorem swapped_extremes_have_endpoint (n m M : Nat) (w : List Nat)
     (hr : reducedWord n w) (hc : consecutive w) (hlt : m < M)
     (hm : m ∈ w) (hM : M ∈ w) (hbound : ∀ k ∈ w, m ≤ k ∧ k ≤ M)
     (hleft : wordProduct n w (position n m) = position n (M + 1))
@@ -1168,6 +1173,8 @@ private theorem same_right (n m M : Nat) {σ : Equiv.Perm (Fin (n + 1))}
   · simpa only [reverseEquiv, Equiv.coe_fn_mk, List.head?_reverse] using ha'
   · simpa only [reverseEquiv, Equiv.coe_fn_mk, List.head?_reverse] using hb'
 
+/-! Counting the four endpoint slots. -/
+
 private def occupies (m M : Nat) (w : List Nat) (s : Fin 4) : Prop :=
   if s.val = 0 then w.head? = some m else
   if s.val = 1 then w.head? = some M else
@@ -1257,7 +1264,7 @@ private theorem extreme_head_turn (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
 
 /-- On a nondegenerate support interval whose end positions are exchanged,
 the actual finite singleton-word fibre has at most four elements and never three. -/
-theorem exchanged_extremes_count (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
+private theorem exchanged_extremes_count (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
     (u : {w : List Nat // singletonWord n σ w}) (hmM : m < M)
     (hm : m ∈ u.val) (hM : M ∈ u.val) (hb : ∀ k ∈ u.val, m ≤ k ∧ k ≤ M)
     (hx : σ (position n m) = position n (M + 1))
@@ -1379,6 +1386,8 @@ theorem exchanged_extremes_count (n m M : Nat) (σ : Equiv.Perm (Fin (n + 1)))
   have hle := (Nat.card_le_card_of_injective first hinj').trans_eq (Nat.card_fin 2)
   change Nat.card (Words n σ) = 3 at hthree
   omega
+
+/-! The remaining first-orientation endpoint configurations. -/
 
 private theorem nonempty_head_form {w : List Nat} {k : Nat} (h : w.head? = some k) :
     w = k :: w.tail := by cases w <;> simp_all
@@ -1835,6 +1844,8 @@ private theorem disjoint_shape_unique (n m M i j : Nat) (σ : Equiv.Perm (Fin (n
   apply Subtype.ext
   rw [hap, hbp, hpre, hpost]
 
+/-! Induction on a reduced representative. -/
+
 private def allowed (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) : Prop :=
   Nat.card (Words n σ) ≤ 4 ∧ Nat.card (Words n σ) ≠ 3
 
@@ -1911,8 +1922,9 @@ private theorem allowed_from_word (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) (u :
       have he₂ := equal_length n b.val u.val b.property.1 u.property.1
         (b.property.2.2.trans u.property.2.2.symm)
       apply Subtype.ext
-      rw [List.eq_nil_of_length_eq_zero (by simpa [h0] using he₁),
-        List.eq_nil_of_length_eq_zero (by simpa [h0] using he₂)]⟩
+      have ea : a.val = [] := List.eq_nil_of_length_eq_zero (by simpa [h0] using he₁)
+      have eb : b.val = [] := List.eq_nil_of_length_eq_zero (by simpa [h0] using he₂)
+      exact ea.trans eb.symm⟩
     exact allowed_of_small n σ (Nat.card_of_subsingleton u).le
   let m := u.val.min h0
   let M := u.val.max h0
@@ -1933,7 +1945,7 @@ private theorem allowed_from_word (n : Nat) (σ : Equiv.Perm (Fin (n + 1))) (u :
         | nil => simp [hh] at hm'
         | cons k t =>
           have hk := hw k (by rw [hh]; simp)
-          simp [show k = m by omega]⟩
+          simp [show k = m by omega]
       exact same_left n m M a b (single a).2 m (Or.inl rfl) (single a).1 (single b).1⟩
     exact allowed_of_small n σ (Nat.card_of_subsingleton u).le
   have hlt : m < M := by have := (hb m hm).2; omega
@@ -1975,4 +1987,4 @@ theorem singleton_commutation_class_count (n : Nat) (_hn : 1 ≤ n)
 
 #print axioms singleton_commutation_class_count
 
-end D5.S1.Words.Permutations.Mamede.EndpointRuns
+end D5.S1.Words.Permutations.Mamede.SingletonCount

@@ -368,16 +368,22 @@ theorem shaped_word_nonoscillating (m M i j : Nat) (w p q : List Nat)
         have hci : c = M := by simpa [W, List.reverse_append] using he
         omega
       | cons k r =>
-        have hnon : (k :: r).reverse ≠ [] := by simp
         let z := (k :: r).getLast (by simp)
         have hrev : (k :: r).reverse = z :: ((k :: r).dropLast).reverse := by
           have h := congrArg List.reverse (List.dropLast_append_getLast (List.cons_ne_nil k r))
           simpa [z, List.reverse_append] using h.symm
         have he := congrArg (fun w : List Nat => w.tail.head?) (hcR2.symm.trans htwo)
         have hcz : c = z := by
-          simp only [W, List.reverse_append, List.reverse_cons, List.singleton_append,
-            List.append_assoc, hrev, List.tail_cons, List.head?_cons, Option.some.injEq] at he
-          exact he
+          have hzrev : r.reverse ++ [k] = z :: ((k :: r).dropLast).reverse := by
+            simpa only [List.reverse_cons] using hrev
+          simp only [W, List.reverse_append, List.reverse_cons, List.append_assoc,
+            List.reverse_nil, List.nil_append, List.cons_append, List.tail_cons,
+            List.head?_cons] at he
+          have hhead (s : List Nat) : (r.reverse ++ k :: s).head? = some z := by
+            rw [show r.reverse ++ k :: s = (r.reverse ++ [k]) ++ s by simp, hzrev]
+            rfl
+          rw [hhead] at he
+          exact Option.some.inj he
         have hz : z ∈ k :: r := List.getLast_mem _
         have hpair := hd2.pairwise
         have hlast := (List.pairwise_append.mp (List.pairwise_cons.mp hpair).2).2.2
