@@ -11,6 +11,14 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
+/-! # Mellin moment bound for weighted Robin kernel variation
+
+For `x > 1` and `0 < α < 1`, finite sums of the weighted absolute differences of consecutive
+clipped kernels have a pointwise bound proportional to `y ^ (-α - 1)` for `y > 0`.
+If `ρ` is measurable and `|ρ y| * y ^ (-α - 1)` is integrable on `Ioi 0`, the corresponding
+series for `genericP` is summable and its sum is at most `variationConstant x α * mellinMass ρ α`.
+-/
+
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.isDefEq.respectTransparency false
@@ -44,7 +52,6 @@ lemma scaleWeight_eq (s y : ℝ) : scaleWeight s y = s * weight (s * y) := by
   by_cases hl : Real.log (s * y) = 0
   · simp [hl]
   field_simp
-  <;> ring
 
 lemma hasDerivAt_scaleWeight {s y : ℝ} (hs : 0 < s) (hy : 0 < y)
     (hsy : 1 < s * y) : HasDerivAt (fun r => scaleWeight r y) (scaleDerivative s y) s := by
@@ -66,7 +73,7 @@ lemma hasDerivAt_scaleWeight {s y : ℝ} (hs : 0 < s) (hy : 0 < y)
   unfold scaleDerivative
   norm_num
   field_simp [hs.ne', hy.ne', hl.ne']
-  <;> ring
+  ring
 
 noncomputable def logDerivativeBound (x : ℝ) : ℝ :=
   (Real.log x)⁻¹ + 2 * (Real.log x)⁻¹ ^ 2 + 2 * (Real.log x)⁻¹ ^ 3
@@ -154,7 +161,7 @@ private lemma weighted_scale_drop {x y m α : ℝ} (hx : 1 < x) (hy : 0 < y) (hm
       rw [show α - 1 - 1 = α - 2 by ring, Real.rpow_sub hsp]
       simp only [Real.rpow_two]
       field_simp [hsp.ne', hy.ne', (sub_pos.mpr hα1).ne']
-      <;> ring
+      ring
     rw [heq] at hmul
     nlinarith
   have hmon := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc m (m + 1))
@@ -197,7 +204,7 @@ private lemma weighted_clipped_step {x y m α : ℝ} (hx : 1 < x) (hy : 0 < y) (
   · have ham1 : x / y < m + 1 := by linarith
     have hxm : x ≤ m * y := ((div_le_iff₀ hy).mp ham.le)
     have hdrop := scaleWeight_antitone (b := m + 1) hx hy hm (by linarith) hxm
-    simp only [if_pos ham, if_pos ham1]
+    rw [ite_eq_left ham, ite_eq_left ham1]
     rw [abs_of_nonneg (sub_nonneg.mpr hdrop)]
     simpa [chi, potential, not_le.mpr ham, not_le.mpr ham1,
       max_eq_left ham.le, max_eq_left ham1.le] using weighted_scale_drop hx hy hm hα hα1 hxm
@@ -219,13 +226,12 @@ private lemma weighted_clipped_step {x y m α : ℝ} (hx : 1 < x) (hy : 0 < y) (
         ring
       rw [heq] at hmul
       have hpot := potential_antitone ha hα1 (show m ≤ m + 1 by linarith)
-      simp only [if_neg ham, if_pos ham1, zero_sub, abs_neg, abs_of_nonneg hq]
-      simp only [chi, if_pos hma, if_neg (not_le.mpr ham1), sub_zero, mul_one]
+      simp only [ite_eq_right ham, ite_eq_left ham1, zero_sub, abs_neg, abs_of_nonneg hq]
+      simp only [chi, ite_eq_left hma, ite_eq_right (not_le.mpr ham1), sub_zero, mul_one]
       exact hmul.trans (le_add_of_nonneg_right
         (mul_nonneg hC (sub_nonneg.mpr hpot)))
     · have hm1a : m + 1 ≤ x / y := le_of_not_gt ham1
-      simp [if_neg ham, if_neg ham1, chi, hma, hm1a, potential,
-        max_eq_right hma, max_eq_right hm1a]
+      simp [ham, ham1, chi, hma, hm1a, potential]
 
 private lemma coefficient_identity {x y α : ℝ} (hx : 1 < x) (hy : 0 < y) (hα1 : α < 1) :
     (x / y) ^ (α + 1) * weight x +
@@ -247,7 +253,6 @@ private lemma coefficient_identity {x y α : ℝ} (hx : 1 < x) (hy : 0 < y) (hα
   unfold logDerivativeBound variationConstant weight
   rw [Real.div_rpow hxpos.le hy.le, Real.div_rpow hxpos.le hy.le, hxp, hyn, hyp]
   field_simp [hxpos.ne', hy.ne', hl.ne', hyp0, (sub_pos.mpr hα1).ne']
-  <;> ring
 
 theorem clipped_kernel_prefix_bound (N : ℕ) {x y α : ℝ}
     (hx : 1 < x) (hy : 0 < y) (hα : 0 < α) (hα1 : α < 1) :
@@ -265,12 +270,14 @@ theorem clipped_kernel_prefix_bound (N : ℕ) {x y α : ℝ}
       (show 0 < (j + 1 : ℝ) by positivity) hα hα1)
   have htelχ : (∑ j ∈ Finset.range N, (chi (x / y) (j + 1) - chi (x / y) (j + 2))) =
       chi (x / y) 1 - chi (x / y) (N + 1) := by
-    simpa only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_assoc, zero_add, one_add_one_eq_two] using
+    simpa only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_assoc, zero_add,
+      one_add_one_eq_two] using
       (Finset.sum_range_sub' (fun j : ℕ => chi (x / y) (j + 1)) N)
   have htelH : (∑ j ∈ Finset.range N,
       (potential (x / y) α (j + 1) - potential (x / y) α (j + 2))) =
         potential (x / y) α 1 - potential (x / y) α (N + 1) := by
-    simpa only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_assoc, zero_add, one_add_one_eq_two] using
+    simpa only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_assoc, zero_add,
+      one_add_one_eq_two] using
       (Finset.sum_range_sub' (fun j : ℕ => potential (x / y) α (j + 1)) N)
   have hχ : chi (x / y) 1 - chi (x / y) (N + 1) ≤ 1 := by
     unfold chi
@@ -321,7 +328,7 @@ private lemma clipped_kernel_majorant {x s y α : ℝ} (hx : 1 < x) (hs : 0 < s)
         (Real.log x)⁻¹ + (Real.log x)⁻¹ ^ 2 := by gcongr
     have hpow := Real.rpow_le_rpow_of_nonpos (div_pos hxpos hs) hcut.le
       (show α - 1 ≤ 0 by linarith)
-    simp only [clippedKernel, Set.indicator, Set.mem_Ioi, if_pos hcut]
+    simp only [clippedKernel, Set.indicator, Set.mem_Ioi, hcut]
     refine ⟨scaleWeight_nonneg hs hy hsy, ?_⟩
     calc
       scaleWeight s y =
@@ -341,7 +348,7 @@ private lemma clipped_kernel_majorant {x s y α : ℝ} (hx : 1 < x) (hs : 0 < s)
         apply mul_le_mul_of_nonneg_right _ (Real.rpow_nonneg hy.le _)
         apply mul_le_mul_of_nonneg_left hpow
         positivity
-  · simp only [clippedKernel, Set.indicator, Set.mem_Ioi, if_neg hcut]
+  · simp only [clippedKernel, Set.indicator, Set.mem_Ioi, hcut]
     exact ⟨le_rfl, by positivity⟩
 
 noncomputable def genericP (ρ : ℝ → ℝ) (x s : ℝ) : ℝ :=
