@@ -123,7 +123,8 @@ theorem g_has_deriv_at {t : ℝ} (ht : 1 < t) :
     ((hasDerivAt_id t).mul (Real.hasDerivAt_log ht0)) (mul_ne_zero ht0 hl0)
   exact h.congr_deriv (by
     dsimp [activationDensity]
-    field_simp [ht0, hl0] <;> ring)
+    field_simp [ht0, hl0]
+    ring)
 
 theorem density_integrable {s t : ℝ} (hs : 1 < s) (hst : s ≤ t) :
     IntervalIntegrable activationDensity MeasureTheory.volume s t := by
@@ -226,8 +227,7 @@ private theorem relative_integral {b A A' x : ℝ}
       rw [mul_sum]
       apply sum_congr rfl
       intro k _
-      by_cases hkt : (k : ℝ)*x < t <;>
-        simp [layerDensity, Set.indicator, Set.mem_Ioi, hkt] <;> ring
+      simp only [layerDensity, Set.indicator, mul_comm, Set.mem_Ioi, mul_ite, zero_mul, ite_mul]
 
 private theorem prefix_le {b x t : ℝ} (hx : 1 ≤ x) (ht : 1 < t) :
     activationPrefix b x t ≤ (t/x)*Real.log t := by
@@ -296,8 +296,7 @@ private theorem relative_size {a b A A' x : ℝ}
       rw [mul_sum]
       apply sum_congr rfl
       intro k _
-      by_cases hkt : (k : ℝ)*x < t <;>
-        simp [layerDensity, Set.indicator, Set.mem_Ioi, hkt] <;> ring
+      simp only [layerDensity, Set.indicator, mul_comm, Set.mem_Ioi, mul_ite, zero_mul, ite_mul]
     rw [heq]
     exact IntervalIntegrable.sum (Icc 2 ⌊b⌋₊) hterm
   have hq' : IntervalIntegrable q MeasureTheory.volume A' A :=
@@ -336,7 +335,7 @@ private theorem relative_size {a b A A' x : ℝ}
           mul_le_mul_of_nonneg_left (prefix_le hx ht1) hd
         _ = q t / x := by
           dsimp [q, activationDensity]
-          field_simp [ht0, hl0, ne_of_gt hx0] <;> ring
+          field_simp [ht0, hl0, ne_of_gt hx0]
     _ = (∫ t in A'..A, q t) / x := intervalIntegral.integral_div x q
     _ ≤ (∫ t in a..b, q t) / x := div_le_div_of_nonneg_right hint hx0.le
     _ = _ := by rw [hcompute]
@@ -387,7 +386,7 @@ private theorem harmonic_interval_le {n N : ℕ} (hn : 2 ≤ n) (hnN : n ≤ N) 
   have hn0 : n ≠ 0 := by omega
   have hN0 : N ≠ 0 := by omega
   have h := Real.strictAnti_eulerMascheroniSeq'.antitone hnN
-  simp only [Real.eulerMascheroniSeq', hn0, hN0, if_false] at h
+  simp only [Real.eulerMascheroniSeq', hn0, hN0, ite_false] at h
   have hnR : 2 ≤ (n : ℝ) := by exact_mod_cast hn
   have hinv : (n : ℝ)⁻¹ ≤ 1/2 := by
     simpa only [one_div] using one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 2) hnR
@@ -396,8 +395,8 @@ private theorem harmonic_interval_le {n N : ℕ} (hn : 2 ≤ n) (hnN : n ≤ N) 
   linarith
 
 private theorem shell_harmonic_le {s : Finset ℕ} {A A' x : ℝ}
-    (hA' : 0 < A') (horder : A' ≤ A) (hx : 0 < x)
-    (hmem : ∀ k ∈ s, 2 ≤ k ∧ A' ≤ (k : ℝ)*x ∧ (k : ℝ)*x ≤ A) :
+    (hA' : 0 < A') (horder : A' ≤ A) (_hx : 0 < x)
+    (hmem : ∀ k ∈ s, 2 ≤ k ∧ A' ≤ (k : ℝ) * x ∧ (k : ℝ) * x ≤ A) :
     (∑ k ∈ s, (k : ℝ)⁻¹) ≤ 1/2 + Real.log (A/A') := by
   by_cases hs : s.Nonempty
   · let n := s.min' hs
@@ -445,7 +444,7 @@ private theorem layer_right_deriv {A x : ℝ} {k : ℕ}
   have hk0 : 0 ≤ (k : ℝ) := by positivity
   have hp : 1 < (k : ℝ)*x := by nlinarith
   by_cases hpx : (k : ℝ)*x < A
-  · rw [if_pos hpx]
+  · rw [ite_eq_left hpx]
     have hd := ((g_has_deriv_at hp).comp x ((hasDerivAt_id x).const_mul (k : ℝ))).sub_const (g A)
     have hpos : 0 < g ((k : ℝ)*x)-g A := sub_pos.mpr (g_strict_decrease hp hpx)
     have hev : ∀ᶠ u in 𝓝 x, 0 < g ((k : ℝ)*u)-g A :=
@@ -456,7 +455,7 @@ private theorem layer_right_deriv {A x : ℝ} {k : ℕ}
       exact max_eq_left hu.le
     have h := hd.congr_of_eventuallyEq heq
     exact h.hasDerivWithinAt.congr_deriv (by ring)
-  · rw [if_neg hpx]
+  · rw [ite_eq_right hpx]
     have hAx : A ≤ (k : ℝ)*x := le_of_not_gt hpx
     have hz : max (g ((k : ℝ)*x)-g A) 0 = 0 :=
       max_eq_right (sub_nonpos.mpr (g_antitone hA hAx))
@@ -503,7 +502,7 @@ def variationBudget (a b : ℝ) : ℝ :=
   (1+1/Real.log a)*(Real.log (b/a)+1/2)
 
 private theorem active_term_le {a x : ℝ} {k : ℕ}
-    (ha : 1 < a) (hk : 2 ≤ k) (hx : 1 ≤ x) (hactive : a ≤ (k : ℝ)*x) :
+    (ha : 1 < a) (hk : 2 ≤ k) (hx : 1 ≤ x) (hactive : a ≤ (k : ℝ) * x) :
     Real.log (k : ℝ)*(k : ℝ)*activationDensity ((k : ℝ)*x) ≤
       ((1+1/Real.log a)/x^2)*(k : ℝ)⁻¹ := by
   have hkR : 2 ≤ (k : ℝ) := by exact_mod_cast hk
@@ -525,7 +524,7 @@ private theorem active_term_le {a x : ℝ} {k : ℕ}
       (Real.log (k : ℝ)/Real.log ((k : ℝ)*x)) *
         (1+1/Real.log ((k : ℝ)*x))*(k : ℝ)⁻¹/x^2 := by
     unfold activationDensity
-    field_simp [ne_of_gt hk0, ne_of_gt hx0, ne_of_gt hl0] <;> ring
+    field_simp [ne_of_gt hk0, ne_of_gt hx0, ne_of_gt hl0]
   rw [heq]
   calc
     _ ≤ (1*(1+1/Real.log a))*(k : ℝ)⁻¹/x^2 :=
@@ -544,7 +543,7 @@ private theorem shell_le {a b A A' x : ℝ}
   have hD : 0 ≤ (1+1/Real.log a)/x^2 := by
     have := Real.log_pos ha
     positivity
-  have hmem : ∀ k ∈ s, 2 ≤ k ∧ A' ≤ (k : ℝ)*x ∧ (k : ℝ)*x ≤ A := by
+  have hmem : ∀ k ∈ s, 2 ≤ k ∧ A' ≤ (k : ℝ) * x ∧ (k : ℝ) * x ≤ A := by
     intro k hk
     rcases mem_filter.mp hk with ⟨hk, hact⟩
     exact ⟨(mem_Icc.mp hk).1, hact.1, hact.2.le⟩
@@ -570,7 +569,7 @@ private theorem shell_le {a b A A' x : ℝ}
       mul_le_mul_of_nonneg_left (add_le_add le_rfl hlog) hD
     _ = variationBudget a b/x^2 := by unfold variationBudget; ring
 
-private theorem relative_continuous {A A' x y : ℝ} (hx : 1 ≤ x) (hxy : x ≤ y) :
+private theorem relative_continuous {A A' x y : ℝ} (hx : 1 ≤ x) (_hxy : x ≤ y) :
     ContinuousOn (fun u => W A u-W A' u) (Set.Icc x y) := by
   have hc : ∀ B : ℝ, ContinuousOn (fun u => W B u) (Set.Icc x y) := by
     intro B
@@ -713,7 +712,7 @@ private theorem cov_formula {m : ℕ} (f h : Fin m → ℝ) :
       rw [← Finset.mul_sum]
     rw [hr, hleft, hright]
     field_simp
-    <;> ring
+    ring
 
 private theorem cov_nonneg {m : ℕ} (f h : Fin m → ℝ) (hmono : Monovary f h) :
     0 ≤ centeredCovariance f h := by
@@ -813,7 +812,7 @@ private theorem cov_translate {m : ℕ} (f h : Fin m → ℝ) (c d : ℝ) :
   intro i _
   simp only [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp
-  <;> ring
+  ring
 
 private theorem finite_variance_le {m : ℕ} (f : Fin m → ℝ) {F : ℝ}
     (hf : ∀ i, 0 ≤ f i ∧ f i ≤ F) :
@@ -830,7 +829,6 @@ private theorem finite_variance_le {m : ℕ} (f : Fin m → ℝ) {F : ℝ}
       (m : ℝ)*(∑ i, f i*f i) - (∑ i, f i)^2 := by
     rw [cov_formula]
     field_simp
-    <;> ring
   have hsquare := sq_nonneg ((∑ i, f i)-(m : ℝ)*F/2)
   apply (mul_le_mul_iff_right₀ hmpos).mp
   nlinarith [heq]
@@ -879,7 +877,6 @@ private theorem gamma_size {m : ℕ} (A : Fin m → ℝ) {a b x y : ℝ}
   unfold Gamma
   convert h using 1
   field_simp
-  <;> ring
 
 private theorem actual_difference_range {a b B x y : ℝ}
     (ha : 1 < a) (haB : a ≤ B) (hBb : B ≤ b) (hx : 1 ≤ x) (hxy : x ≤ y) :
@@ -954,7 +951,8 @@ private theorem gamma_variation {m : ℕ} (A : Fin m → ℝ) {a b x y z : ℝ}
       add_le_add hfirst hsecond
     _ = _ := by
       dsimp [u, v]
-      field_simp [ne_of_gt hx0, ne_of_gt hy0, ne_of_gt hxz0, ne_of_gt hyz0] <;> ring
+      field_simp [ne_of_gt hx0, ne_of_gt hy0, ne_of_gt hxz0, ne_of_gt hyz0]
+      ring
 
 
 /-- The actual finite kernel's quantitative covariance envelope. Its range
