@@ -96,6 +96,10 @@ $$\neg (\forall (R: \operatorname{Type}) [\operatorname{Ring}\left(R\right)] (g:
 
 *Proof.* Machine-checked in Lean as `D5/S3/ArithUnits/RakicTheorem319RingExtension.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/rakic-2026-theorem-3-19-ring-extension` (refuted) by `D5/S3/ArithUnits/RakicTheorem319RingExtension.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"rakic-2026-theorem-3-19-ring-extension","declaration_gid":"D5/S3/ArithUnits/RakicTheorem319RingExtension.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Dragan S. Rakić (2026). *A square analogue of the diamond order and a unified approach to the plus order*. DOI: [10.48550/arXiv.2611.34245](https://doi.org/10.48550/arXiv.2611.34245). URL: <https://arxiv.org/pdf/2611.34245v1#page=11>.

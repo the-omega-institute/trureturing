@@ -86,7 +86,10 @@ internal sealed class RakicTheorem319RingExtensionDocument : IScribeDocumentDefi
                         + "A minus-order comparison of a to c would require aha = a and ha = hc. "
                         + "The first equation forces h11 = 1, while the second equates the (1,3) "
                         + "entries 0 and 1."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("rakic-2026-theorem-3-19-ring-extension"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Definition(string name, Heading title, Formula parameters,
         Formula application, Formula body, string prose) =>
