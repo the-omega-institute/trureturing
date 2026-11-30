@@ -109,6 +109,7 @@ jobs:
     timeout-minutes: 360
     outputs:
       hits: ${{ steps.omega_impact.outputs.hits }}
+      binding: ${{ steps.resolved_binding.outputs.binding }}
       source_status: ${{ steps.prefix.outputs.source_status }}
       continuation: ${{ steps.prefix.outputs.continuation }}
       judge_key: ${{ steps.judge_key.outputs.key }}
@@ -257,6 +258,24 @@ jobs:
           impact=$(python3 tools/scripts/workflow/ci_compute.py run python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")
           hits=$(jq -ce --argjson impact "$impact" '.["omega-consumer"] = $impact' <<< "$PATH_HITS")
           echo "hits=$hits" >> "$GITHUB_OUTPUT"
+      - name: Install Chrono CI for the refined selection
+        if: steps.omega_impact.outputs.hits != ''
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install_args: http:chrono-ci
+      - name: Bind the jobs selected after checking source impact
+        if: steps.omega_impact.outputs.hits != ''
+        id: resolved_binding
+        env:
+          INITIAL_BINDING: ${{ needs.detect.outputs.binding }}
+          CI_BASE: ${{ needs.detect.outputs.base }}
+          HITS: ${{ steps.omega_impact.outputs.hits }}
+        run: |
+          plan_run=$(jq -er .run <<< "$INITIAL_BINDING")
+          binding=$(chrono-ci bind-units Meta/ci-units.json "$RUNNER_TEMP/changed-paths" "$CI_BASE" "$GITHUB_SHA" "$plan_run" "$HITS")
+          echo "binding=$binding" >> "$GITHUB_OUTPUT"
       - id: remainder
         name: Carry the remaining current compute allowance
         if: ${{ !cancelled() && steps.compute_budget.outcome == 'success' }}
@@ -429,7 +448,7 @@ jobs:
       - name: Emit the selected unit receipt
         id: receipt
         env:
-          CHRONO_UNIT_BINDING: ${{ needs.detect.outputs.binding }}
+          CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
           EXECUTED: ${{ steps.checked.outputs.unit }}
         run: |
           receipt=$(chrono-ci record-unit "$EXECUTED" 0)
@@ -550,7 +569,7 @@ jobs:
           cache: false
       - name: Compare with the native FILEMAP job
         env:
-          CHRONO_UNIT_BINDING: ${{ needs.detect.outputs.binding }}
+          CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
           CI_BASE: ${{ needs.detect.outputs.base }}
           FILEMAP_HIT: ${{ toJSON(fromJSON(needs.detect.outputs.hits).filemap) }}
           FILEMAP_RESULT: ${{ needs.filemap.result }}
@@ -564,7 +583,7 @@ jobs:
         id: receipt
         if: fromJSON(needs.detect.outputs.hits).filemap
         env:
-          CHRONO_UNIT_BINDING: ${{ needs.detect.outputs.binding }}
+          CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
         run: |
           code=$(jq -er '.results.executed[0].receipt.process.exit_code' .chrono-harness/state/filemap/check.json)
           receipt=$(chrono-ci record-unit filemap "$code")
@@ -731,7 +750,7 @@ jobs:
       product-batches: ${{ needs.current.outputs.product-batches || '[]' }}
 
   omega-consumer:
-    needs: [detect, omega-plan, omega-wave0, omega-wave0-independent, omega-wave0-tail, omega-wave1, omega-wave2]
+    needs: [detect, source, omega-plan, omega-wave0, omega-wave0-independent, omega-wave0-tail, omega-wave1, omega-wave2]
     if: >-
       ${{ !cancelled() && needs.omega-plan.result == 'success'
       && contains(fromJSON('["success","skipped"]'), needs.omega-wave0.result)
@@ -786,7 +805,7 @@ jobs:
       - name: Emit the selected unit receipt
         id: receipt
         env:
-          CHRONO_UNIT_BINDING: ${{ needs.detect.outputs.binding }}
+          CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
           EXECUTED: ${{ steps.collect.outputs.unit }}
         run: |
           receipt=$(chrono-ci record-unit "$EXECUTED" 0)
@@ -856,8 +875,8 @@ jobs:
           install_args: http:chrono-ci
       - name: Verify the selected jobs' receipts
         env:
-          CHRONO_UNIT_BINDING: ${{ needs.detect.outputs.binding }}
-          CHRONO_UNIT_SELECTION: ${{ needs.detect.outputs.hits }}
+          CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
+          CHRONO_UNIT_SELECTION: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
           CHRONO_CI_NEEDS: ${{ toJSON(needs) }}
           COMPARISON_RESULT: ${{ needs.chrono-filemap.result }}
         run: |
