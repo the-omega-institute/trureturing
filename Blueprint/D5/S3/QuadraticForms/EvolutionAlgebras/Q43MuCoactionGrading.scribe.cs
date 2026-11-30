@@ -58,7 +58,7 @@ internal sealed class Q43MuCoactionGradingDocument : IScribeDocumentDefinition
                     + "grading agrees with rho as a K-algebra map. Both agree on each "
                     + "homogeneous summand."),
                 Statement("canonicalMap", "The coaction canonical map",
-                    "The map from T tensor_K T to T tensor_K H sends a tensor a tensor b to "
+                    "The map from T tensor_K T to T tensor_K H sends the pure tensor of a and b to "
                     + "(a tensor 1) rho(b).", DescribeRole.Definition),
                 Statement("scalar_of_invariant", "Scalar invariants from injectivity",
                     "Suppose T is nontrivial and the canonical map is injective. For an "
@@ -73,5 +73,29 @@ internal sealed class Q43MuCoactionGradingDocument : IScribeDocumentDefinition
                     + "K-algebra equivalence from AdjoinRoot (X^n - C s) to T. It sends "
                     + "the root to v, which has weight one and whose n-th power is the "
                     + "scalar image of s. For every i, weight i is the image of the "
-                    + "K-span of the i.val-th power of the adjoined root."))));
+                    + "K-span of the i.val-th power of the adjoined root."),
+                Statement("affine", "Affine schemes over the base field",
+                    "A commutative K-algebra gives its spectrum over Spec K.",
+                    DescribeRole.Definition),
+                Statement("IsAffineRightAction", "Right action in the affine presentation",
+                    "Let X = Spec T and G = Spec H over Spec K. A right action is a scheme "
+                    + "morphism X times G to X over Spec K satisfying the unit and associativity "
+                    + "diagrams. The diagrams use the affine tensor product comparisons, with "
+                    + "group operations induced by the counit and comultiplication of H.",
+                    DescribeRole.Definition),
+                Statement("actionPullback", "Pullback on coordinate rings",
+                    "Compose the product comparison from Spec (T tensor_K H) with the action "
+                    + "morphism. The fully faithful affine Spec functor gives the corresponding "
+                    + "K-algebra map from T to T tensor_K H.", DescribeRole.Definition),
+                Statement("exists_kummer_coordinate_of_affine_torsor",
+                    "Kummer coordinates for a presented affine fppf torsor",
+                    "For positive n, let X = Spec T carry a right action of G = Spec H. "
+                    + "Assume X to Spec K is a singleton cover in the fppf precoverage and "
+                    + "the comparison from X times G to X times X, given by projection and "
+                    + "action, is an isomorphism over Spec K. The cover gives a point of the "
+                    + "underlying spectrum of T. The action diagrams give the coaction identities "
+                    + "on coordinate rings, and the torsor comparison gives bijectivity of "
+                    + "the canonical map. The scalar invariants and the degree-one preimage "
+                    + "then give a Kummer presentation with the root, power and weight-space "
+                    + "identifications above for the action pullback."))));
 }

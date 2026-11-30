@@ -7,6 +7,8 @@
    digest: Cyclic gradings and Kummer coordinates from a group algebra coaction. -/
 
 import D5.S3.QuadraticForms.EvolutionAlgebras.Q43MuTorsorCoordinate
+import Mathlib.AlgebraicGeometry.Group.Affine
+import Mathlib.AlgebraicGeometry.Sites.Fpqc
 import Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra
 import Mathlib.RingTheory.TensorProduct.IncludeLeftSubRight
 
@@ -122,7 +124,8 @@ private theorem decompose_apply (rho : T →ₐ[K] T ⊗[K] H) (hCoact : IsCoact
   rfl
 
 @[instance_reducible]
-private def decomposition (rho : T →ₐ[K] T ⊗[K] H) (hCoact : IsCoaction rho) : DirectSum.Decomposition (weightSpace rho) :=
+private def decomposition (rho : T →ₐ[K] T ⊗[K] H) (hCoact : IsCoaction rho) :
+    DirectSum.Decomposition (weightSpace rho) :=
   DirectSum.Decomposition.ofLinearMap (weightSpace rho) (decompose rho hCoact)
     (by
       ext x : 1
@@ -144,8 +147,8 @@ private def decomposition (rho : T →ₐ[K] T ⊗[K] H) (hCoact : IsCoaction rh
       rw [(mem_weightSpace rho).mp y.property, coefficient_tmul_basisElt, DirectSum.lof_eq_of]
       by_cases h : i = j
       · subst j
-        rw [if_pos rfl, DirectSum.of_eq_same]
-      · rw [if_neg h, DirectSum.of_eq_of_ne _ _ _ (Ne.symm h)]
+        rw [ite_eq_left rfl, DirectSum.of_eq_same]
+      · rw [ite_eq_right h, DirectSum.of_eq_of_ne _ _ _ (Ne.symm h)]
         rfl)
 
 /-- The coaction gives an internal cyclic grading, with multiplication adding degrees. -/
@@ -174,6 +177,7 @@ theorem gradingCoaction_eq (rho : T →ₐ[K] T ⊗[K] H) (hCoact : IsCoaction r
 def canonicalMap (rho : T →ₐ[K] T ⊗[K] H) : T ⊗[K] T →ₐ[K] T ⊗[K] H :=
   Algebra.TensorProduct.lift Algebra.TensorProduct.includeLeft rho (fun _ _ => Commute.all _ _)
 
+omit [NeZero n] in
 /-- Injectivity of the canonical map identifies invariant elements with scalars. -/
 theorem scalar_of_invariant [Nontrivial T] (rho : T →ₐ[K] T ⊗[K] H)
     (hinj : Function.Injective (canonicalMap rho)) (x : T)
@@ -198,5 +202,168 @@ theorem exists_kummer_coordinate (rho : T →ₐ[K] T ⊗[K] H) [Nontrivial T] (
     (fun x hx => hscalar x ((mem_weightSpace_zero rho).mp hx))
   simpa only [Q43MuTorsorCoordinate.canonicalMap, gradingCoaction_eq rho hCoact, canonicalMap]
     using hcan
+
+
+section Affine
+
+open CategoryTheory Opposite MonoidalCategory CartesianMonoidalCategory AlgebraicGeometry
+
+variable (K)
+
+private abbrev coordinate (R : Type u) [CommRing R] [Algebra K R] :=
+  op (CommAlgCat.of K R)
+
+/-- The affine scheme over `Spec K` of a commutative `K`-algebra. -/
+abbrev affine (R : Type u) [CommRing R] [Algebra K R] :=
+  (algSpec (CommRingCat.of K)).obj (coordinate K R)
+
+variable {K}
+
+private abbrev opHom {R S : Type u} [CommRing R] [CommRing S] [Algebra K R] [Algebra K S]
+    (f : R →ₐ[K] S) : coordinate K S ⟶ coordinate K R :=
+  (CommAlgCat.ofHom f).op
+
+private abbrev affineMap {R S : Type u} [CommRing R] [CommRing S] [Algebra K R] [Algebra K S]
+    (f : R →ₐ[K] S) : affine K S ⟶ affine K R :=
+  (algSpec (CommRingCat.of K)).map (opHom f)
+
+private abbrev compare (R S : Type u) [CommRing R] [CommRing S] [Algebra K R] [Algebra K S] :
+    affine K (R ⊗[K] S) ⟶ affine K R ⊗ affine K S :=
+  prodComparison (algSpec (CommRingCat.of K)) (coordinate K R) (coordinate K S)
+
+private theorem compare_isIso (R S : Type u) [CommRing R] [CommRing S]
+    [Algebra K R] [Algebra K S] : IsIso (compare (K := K) R S) := by
+  let : Limits.PreservesLimitsOfSize.{0, 0} (algSpec (CommRingCat.of K)) :=
+    preservesLimitsOfSize_algSpec
+  exact isIso_prodComparison_of_preservesLimit_pair _ (coordinate K R) (coordinate K S)
+
+private abbrev unitMap :
+    T ⊗[K] H →ₐ[K] T :=
+  (Algebra.TensorProduct.rid K K T).toAlgHom.comp
+    (Algebra.TensorProduct.map (AlgHom.id K T) (counitAlgHom K H))
+
+private abbrev multiplicationMap :
+    T ⊗[K] H →ₐ[K] T ⊗[K] (H ⊗[K] H) :=
+  Algebra.TensorProduct.map (AlgHom.id K T) (comulAlgHom K H)
+
+/-- The right action on an affine scheme, written using the tensor presentations of
+the products over `Spec K`. The group operations are those of the group-like Hopf basis. -/
+structure IsAffineRightAction
+    (act : affine K T ⊗ affine K H ⟶ affine K T) : Prop where
+  unit :
+    affineMap (unitMap (K := K) (T := T) (n := n)) ≫ compare T H ≫ act = 𝟙 _
+  assoc :
+    affineMap (Algebra.TensorProduct.assoc K K K T H H).toAlgHom ≫
+      compare (T ⊗[K] H) H ≫ ((compare T H ≫ act) ⊗ₘ 𝟙 (affine K H)) ≫ act =
+    affineMap (multiplicationMap (K := K) (T := T) (n := n)) ≫ compare T H ≫ act
+
+/-- Pull the action back to the affine coordinate rings through the product isomorphism. -/
+def actionPullback (act : affine K T ⊗ affine K H ⟶ affine K T) :
+    T →ₐ[K] T ⊗[K] H :=
+  (algSpec.fullyFaithful.preimage (compare T H ≫ act)).unop.hom
+
+omit [NeZero n] in
+private theorem affineMap_actionPullback (act : affine K T ⊗ affine K H ⟶ affine K T) :
+    affineMap (actionPullback act) = compare T H ≫ act := by
+  exact algSpec.fullyFaithful.map_preimage _
+
+private theorem affineMap_injective {R S : Type u}
+    [CommRing R] [CommRing S] [Algebra K R] [Algebra K S] :
+    Function.Injective (affineMap (K := K) (R := R) (S := S)) := by
+  intro f g h
+  have h' := (algSpec.fullyFaithful (R := CommRingCat.of K)).map_injective h
+  exact congrArg (fun q : coordinate K S ⟶ coordinate K R => q.unop.hom) h'
+
+omit [NeZero n] in
+private theorem actionPullback_isCoaction (act : affine K T ⊗ affine K H ⟶ affine K T)
+    (hact : IsAffineRightAction act) : IsCoaction (actionPullback act) := by
+  have hprod :
+      affineMap (Algebra.TensorProduct.map (actionPullback act) (AlgHom.id K H)) ≫ compare T H =
+        compare (T ⊗[K] H) H ≫ ((compare T H ≫ act) ⊗ₘ 𝟙 (affine K H)) := by
+    have h := prodComparison_natural (algSpec (CommRingCat.of K)) (opHom (actionPullback act))
+      (𝟙 (coordinate K H))
+    change affineMap (Algebra.TensorProduct.map (actionPullback act) (AlgHom.id K H)) ≫
+      compare T H = compare (T ⊗[K] H) H ≫
+        (affineMap (actionPullback act) ⊗ₘ
+          (algSpec (CommRingCat.of K)).map (𝟙 (coordinate K H))) at h
+    simpa only [affineMap_actionPullback, CategoryTheory.Functor.map_id] using h
+  constructor
+  · apply affineMap_injective
+    change (algSpec (CommRingCat.of K)).map
+      (opHom (unitMap (K := K) (T := T) (n := n)) ≫ opHom (actionPullback act)) =
+      (algSpec (CommRingCat.of K)).map (𝟙 (coordinate K T))
+    rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id]
+    change affineMap (unitMap (K := K) (T := T) (n := n)) ≫ affineMap (actionPullback act) = 𝟙 _
+    rw [affineMap_actionPullback]
+    exact hact.unit
+  · apply affineMap_injective
+    change (algSpec (CommRingCat.of K)).map
+      (opHom (Algebra.TensorProduct.assoc K K K T H H).toAlgHom ≫
+        opHom (Algebra.TensorProduct.map (actionPullback act) (AlgHom.id K H)) ≫
+        opHom (actionPullback act)) =
+      (algSpec (CommRingCat.of K)).map (opHom (multiplicationMap (K := K) (T := T) (n := n)) ≫
+        opHom (actionPullback act))
+    simp only [CategoryTheory.Functor.map_comp]
+    change affineMap (Algebra.TensorProduct.assoc K K K T H H).toAlgHom ≫
+      affineMap (Algebra.TensorProduct.map (actionPullback act) (AlgHom.id K H)) ≫
+      affineMap (actionPullback act) =
+      affineMap (multiplicationMap (K := K) (T := T) (n := n)) ≫ affineMap (actionPullback act)
+    rw [affineMap_actionPullback]
+    rw [← Category.assoc (affineMap (Algebra.TensorProduct.map (actionPullback act)
+      (AlgHom.id K H))), hprod]
+    simpa only [Category.assoc] using hact.assoc
+
+omit [NeZero n] in
+private theorem actionPullback_canonical_bijective
+    (act : affine K T ⊗ affine K H ⟶ affine K T)
+    [IsIso (lift (fst (affine K T) (affine K H)) act)] :
+    Function.Bijective (canonicalMap (actionPullback act)) := by
+  let f := opHom (canonicalMap (actionPullback act))
+  have hf : (algSpec (CommRingCat.of K)).map f ≫ compare T T =
+      compare T H ≫ lift (fst (affine K T) (affine K H)) act := by
+    change affineMap (canonicalMap (actionPullback act)) ≫ compare T T = _
+    have hlift : f = lift (fst (coordinate K T) (coordinate K H))
+        (opHom (actionPullback act)) := by
+      apply Quiver.Hom.unop_inj
+      apply CommAlgCat.hom_ext
+      rfl
+    change (algSpec (CommRingCat.of K)).map f ≫ compare T T = _
+    rw [hlift]
+    apply CartesianMonoidalCategory.hom_ext
+    · simp [compare, ← CategoryTheory.Functor.map_comp]
+    · simpa [compare, ← CategoryTheory.Functor.map_comp] using affineMap_actionPullback act
+  have : IsIso (compare T H) :=
+    compare_isIso (K := K) T H
+  have : IsIso (compare T T) :=
+    compare_isIso (K := K) T T
+  have : IsIso ((algSpec (CommRingCat.of K)).map f ≫ compare T T) := by rw [hf]; infer_instance
+  have : IsIso ((algSpec (CommRingCat.of K)).map f) :=
+    IsIso.of_isIso_comp_right _ (compare T T)
+  let : (algSpec (CommRingCat.of K)).ReflectsIsomorphisms :=
+    algSpec.fullyFaithful.reflectsIsomorphisms
+  have : IsIso f := isIso_of_reflects_iso f (algSpec (CommRingCat.of K))
+  exact (CommAlgCat.algEquivOfIso (asIso f).unop).bijective
+
+/-- An affine fppf torsor in the cyclic group algebra presentation has Kummer coordinates.
+The weight spaces come from the pullback of the action. -/
+theorem exists_kummer_coordinate_of_affine_torsor
+    (act : affine K T ⊗ affine K H ⟶ affine K T) (hact : IsAffineRightAction act)
+    (hcover : CategoryTheory.Presieve.singleton (affine K T).hom ∈
+      Scheme.fppfPrecoverage (Spec (CommRingCat.of K)))
+    [IsIso (lift (fst (affine K T) (affine K H)) act)] :
+    ∃ (s : Kˣ) (v : Tˣ) (e : AdjoinRoot (X ^ n - C (s : K)) ≃ₐ[K] T),
+      (v : T) ∈ weightSpace (actionPullback act) 1 ∧
+      (v : T) ^ n = algebraMap K T (s : K) ∧ e (AdjoinRoot.root _) = (v : T) ∧
+      ∀ i, weightSpace (actionPullback act) i = (Submodule.span K
+        ({AdjoinRoot.root (X ^ n - C (s : K)) ^ i.val} : Set _)).map e.toLinearMap := by
+  have hsurj := ((Scheme.singleton_mem_precoverage_iff
+    (P := @Flat ⊓ @LocallyOfFinitePresentation) (affine K T).hom).mp hcover).1
+  obtain ⟨x, _⟩ := hsurj (Classical.choice (inferInstance : Nonempty (PrimeSpectrum K)))
+  have : Nontrivial T := PrimeSpectrum.nonempty_iff_nontrivial.mp ⟨x⟩
+  have hcan := actionPullback_canonical_bijective act
+  exact exists_kummer_coordinate _ (actionPullback_isCoaction act hact)
+    (scalar_of_invariant _ hcan.injective) (hcan.surjective _)
+
+end Affine
 
 end D5.S3.QuadraticForms.EvolutionAlgebras.Q43MuCoactionGrading
