@@ -358,7 +358,6 @@ private theorem petz_blocks (P Q S : Matrix n n ℂ) (t : ℝ)
       CFC.rpow_eq_cfc_real hS.posSemidef.nonneg, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
     rw [← Real.rpow_add ht, show (1 / 2 : ℝ) + (1 / 2) = 1 by norm_num,
       Real.rpow_one]
-    rfl
   · change mpow (Q - t • S) (1 / 2) *
       (mpow (marginal (referenceBlocks Q S t)) (-(1 / 2)) * P *
         mpow (marginal (referenceBlocks Q S t)) (-(1 / 2))) *
@@ -484,10 +483,12 @@ theorem physical_rare_flag_weights (d : MatchingData n) :
     let w := (partialTraceLeft (mat (gibbsState d).1) 0 0).re
     u = d.t * r ∧ w = d.t * g ∧ u - w = d.t * (r - g) := by
   dsimp only
+  let K := mpow (mat d.Q.1) (-(1 / 2 : ℝ))
   have hr := petz_rare_flag_weight (mat d.P.1) (mat d.Q.1) d.S d.t
     d.S_pos d.t_pos d.common_pos
   have hu : (partialTraceLeft (partialTracePetz (mat (referenceState d).1)
-      (partialTraceRight (mat (gibbsState d).1))) 0 0).re = _ := by
+      (partialTraceRight (mat (gibbsState d).1))) 0 0).re =
+      d.t * (mat d.P.1 * (K * d.S * K)).trace.re := by
     rw [(faithful_matched_states d).2.2.2]
     exact hr
   exact ⟨hu, gibbs_rare_flag_weight d, by rw [hu, gibbs_rare_flag_weight d, mul_sub]⟩
