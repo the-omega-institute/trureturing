@@ -30,6 +30,8 @@ inputs:
     description: Space-delimited project Lean modules whose imports are needed
   version:
     description: Immutable module Release to read during restore-published
+  index-sha256:
+    description: SHA-256 of the exact compiler index read by the verifier
   staged:
     description: Verify the specified immutable candidate before advancing its publication marker
     default: 'false'
@@ -51,6 +53,8 @@ outputs:
     description: Immutable Actions snapshot index key
   producer:
     description: Protected dev commit that produced the selected complete seed
+  index_sha256:
+    description: SHA-256 of the exact compiler index read during verification
   visible:
     description: Distinct material keys physically listed on the index owner ref during lookup
   available:

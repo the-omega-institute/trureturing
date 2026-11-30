@@ -679,11 +679,21 @@ async function runCompilerDispatch() {
 async function runModuleCache() {
   const temp = process.env.RUNNER_TEMP;
   const plan = join(temp, 'module-plan.json');
-  const tool = 'tools/scripts/worktree/lean_module_cache.py';
+  let tool = 'tools/scripts/worktree/lean_module_cache.py';
   const kind = process.env.INPUT_KIND || '';
   if (kind && !['compiler', 'report'].includes(kind)) throw new Error('invalid publication kind');
   let args;
-  if (operation === 'restore-published') {
+  if (operation === 'module-verify-compiler' || operation === 'module-promote-compiler') {
+    tool = join(actionPath, '../../scripts/verified-compiler-publication.py');
+    if (operation === 'module-verify-compiler') {
+      if (!targetsFile) throw new Error('exact compiler verification requires a targets file');
+      args = ['restore', '--version', process.env.INPUT_VERSION, '--targets-file', targetsFile];
+      if (process.env.INPUT_STAGED === 'true') args.push('--staged');
+    } else {
+      requirePublisher('compiler');
+      args = ['promote', '--version', process.env.INPUT_VERSION, '--index-sha256', process.env['INPUT_INDEX-SHA256'] || ''];
+    }
+  } else if (operation === 'restore-published') {
     if (targetsFile && !(await readFile(targetsFile, 'utf8')).trim()) return;
     args = ['restore'];
     if (kind) args.push('--kind', kind);
@@ -945,7 +955,8 @@ async function main() {
     return;
   }
   if (['compiler-coordinate-prepare', 'compiler-coordinate', 'compiler-assigned'].includes(operation)) return runCompilerDispatch();
-  if (['module-plan', 'module-worker', 'module-stage', 'module-promote', 'restore-published'].includes(operation)) return runModuleCache();
+  if (['module-plan', 'module-worker', 'module-stage', 'module-promote', 'restore-published',
+    'module-verify-compiler', 'module-promote-compiler'].includes(operation)) return runModuleCache();
   if (['compiler-cache-list', 'compiler-cache-put', 'compiler-cache-get'].includes(operation)) {
     return compilerCheckpoint(...process.argv.slice(3));
   }

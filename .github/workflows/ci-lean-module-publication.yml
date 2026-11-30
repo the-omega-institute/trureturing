@@ -179,7 +179,30 @@ jobs:
           ref: ${{ inputs.source }}
           persist-credentials: false
       - run: python3 .github/scripts/install-tools.py
-      - name: Advance the verified publication
+      - if: inputs.kind == 'compiler'
+        name: Check out the compiler publication action
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: publication-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/
+            /.github/scripts/report_backlog.py
+            /.github/scripts/verified-compiler-publication.py
+          persist-credentials: false
+      - if: inputs.kind == 'compiler'
+        name: Publish the verified compiler index
+        uses: ./publication-workflow/.github/actions/lean-cache-shards
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STRATALINT_CACHE_WRITES: 'true'
+        with:
+          operation: module-promote-compiler
+          version: ${{ format('lean-modules-{0}', inputs.source) }}
+          index-sha256: ${{ needs.verify.outputs.compiler_index_sha256 }}
+      - if: inputs.kind == 'report'
+        name: Advance the verified report publication
         env:
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'

@@ -18,6 +18,10 @@ on:
         description: Compiler or report publication to verify
         type: string
         default: ''
+    outputs:
+      compiler_index_sha256:
+        description: SHA-256 of the compiler index read by the exact verifier
+        value: ${{ jobs.recover.outputs.compiler_index_sha256 }}
 
 permissions: {}
 
@@ -28,6 +32,8 @@ jobs:
     permissions:
       contents: read
       actions: read
+    outputs:
+      compiler_index_sha256: ${{ steps.compiler-index.outputs.index_sha256 }}
     env:
       STRATALINT_CACHE_WRITES: 'false'
       CACHE_SCOPE: D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron
@@ -116,7 +122,29 @@ jobs:
               ;;
             *) exit 2 ;;
           esac
-      - if: inputs.exact
+      - if: inputs.exact && inputs.kind == 'compiler'
+        name: Check out the compiler verification action
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: publication-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-cache-shards/
+            /.github/scripts/verified-compiler-publication.py
+          persist-credentials: false
+      - if: inputs.exact && inputs.kind == 'compiler'
+        id: compiler-index
+        name: Restore and bind the exact compiler index
+        uses: ./publication-workflow/.github/actions/lean-cache-shards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          operation: module-verify-compiler
+          staged: ${{ inputs.staged }}
+          version: ${{ format('lean-modules-{0}', inputs.source) }}
+          targets-file: ${{ runner.temp }}/verification-compilers
+      - if: inputs.exact && inputs.kind == 'report'
         name: Restore compilers from the exact source
         uses: ./.github/actions/lean-cache-shards
         env:
@@ -124,7 +152,6 @@ jobs:
         with:
           operation: restore-published
           kind: compiler
-          staged: ${{ inputs.staged && inputs.kind == 'compiler' }}
           version: ${{ format('lean-modules-{0}', inputs.source) }}
           targets-file: ${{ runner.temp }}/verification-compilers
       - if: inputs.exact
