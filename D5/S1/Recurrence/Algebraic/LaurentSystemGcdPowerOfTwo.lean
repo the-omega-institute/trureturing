@@ -356,20 +356,18 @@ private def ySeven : Fin 36 → ZMod 7 :=
   ![1, 1, 3, 2, 5, 4, 2, 6, 5, 3, 5, 5, 4, 1, 6, 1, 5, 1,
     1, 6, 3, 5, 5, 3, 2, 1, 5, 4, 5, 2, 4, 6, 6, 6, 5, 6]
 
-/-- Check both equations and both unit conditions on each cyclic index. Addition in
-`Fin 36` includes the windows that cross the end of the displayed period. -/
-private theorem seven_cycle : ∀ i : Fin 36, xSeven i ≠ 0 ∧ ySeven i ≠ 0 ∧
-    xSeven i * ySeven (i + 3) =
-      4 * xSeven (i + 1) * ySeven (i + 2) + 2 * xSeven (i + 2) * ySeven (i + 1) ∧
-    ySeven i * xSeven (i + 3) =
-      4 * ySeven (i + 1) * xSeven (i + 2) + ySeven (i + 2) * xSeven (i + 1) := by
-  decide
-
 /-- Uniqueness of each update with unit divisors identifies any integral prefix
 with the periodic orbit, starting from the three source pairs. -/
 private theorem seven_prefix {N : ℕ} {x y : ℕ → ℚ} (hs : IsSourcePair x y)
     (hi : ∀ k ≤ N, (x k).den = 1 ∧ (y k).den = 1) :
     ∀ k ≤ N, red 7 x k ≠ 0 ∧ red 7 y k ≠ 0 := by
+  -- Addition in `Fin 36` includes the windows that cross the end of the period.
+  have hWindows : ∀ i : Fin 36, xSeven i ≠ 0 ∧ ySeven i ≠ 0 ∧
+      xSeven i * ySeven (i + 3) =
+        4 * xSeven (i + 1) * ySeven (i + 2) + 2 * xSeven (i + 2) * ySeven (i + 1) ∧
+      ySeven i * xSeven (i + 3) =
+        4 * ySeven (i + 1) * xSeven (i + 2) + ySeven (i + 2) * xSeven (i + 1) := by
+    decide
   let X (k : ℕ) := xSeven (Fin.ofNat 36 k)
   let Y (k : ℕ) := ySeven (Fin.ofNat 36 k)
   have hcycle (n : ℕ) : X n ≠ 0 ∧ Y n ≠ 0 ∧ FirstEq 4 2 X Y n ∧ FirstEq 4 1 Y X n := by
@@ -377,7 +375,7 @@ private theorem seven_prefix {N : ℕ} {x y : ℕ → ℚ} (hs : IsSourcePair x 
       apply Fin.ext
       simp [Fin.val_add, Fin.coe_ofNat_eq_mod, Nat.add_mod]
     simpa only [FirstEq, X, Y, hAdd, one_mul, show Fin.ofNat 36 1 = 1 from rfl,
-      show Fin.ofNat 36 2 = 2 from rfl, show Fin.ofNat 36 3 = 3 from rfl] using seven_cycle (Fin.ofNat 36 n)
+      show Fin.ofNat 36 2 = 2 from rfl, show Fin.ofNat 36 3 = 3 from rfl] using hWindows (Fin.ofNat 36 n)
   have he (k : ℕ) : k ≤ N → red 7 x k = X k ∧ red 7 y k = Y k := by
     obtain ⟨hy, hx⟩ := reduced_eqs hs hi (p := 7)
     obtain ⟨hx0, hx1, hx2, hy0, hy1, hy2, -⟩ := hs
