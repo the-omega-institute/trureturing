@@ -190,7 +190,7 @@ private theorem coth_half_sub_coth {x : ℝ} (hx : x ≠ 0) :
     _ = _ := by rw [Real.cosh_sq_sub_sinh_sq, hs]
 
 /-- The cosine transform of the upper weight from the actual lower mode integrals. -/
-private theorem integral_petzWeight_mul_cos (ω : ℝ) :
+theorem integral_petzWeight_mul_cos (ω : ℝ) :
     (∫ s : ℝ, petzWeight s * Real.cos (ω * s)) =
       if ω = 0 then 1 else (ω / 2) / Real.sinh (ω / 2) := by
   by_cases hω : ω = 0

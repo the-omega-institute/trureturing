@@ -15,7 +15,6 @@ set_option autoImplicit false
 namespace D5.S3.Combinatorics.Graph.MutualVisibility.AndrasfaiEnumeration
 
 open AndrasfaiLanguage AndrasfaiCounting
-open scoped Classical
 
 private theorem live_ne_reject (q : Fin 4) : liveState q ≠ 4 :=
   Fin.castSucc_ne_last q
@@ -65,8 +64,10 @@ noncomputable def periodicWordEquivClosedRun (N : ℕ) (hN : N % 3 ≠ 0) :
 /-- Every positive labelled period of length not divisible by three is counted
 by the original transfer trace, via the finite equivalence of closed lifts. -/
 theorem periodic_word_card_eq_trace (N : ℕ) (hpos : 0 < N) (hN : N % 3 ≠ 0) :
-    (Fintype.card {labels : Fin N → Bool // PeriodicAvoidance (List.ofFn labels)} : ℚ) =
+    (open scoped Classical in
+      Fintype.card {labels : Fin N → Bool // PeriodicAvoidance (List.ofFn labels)} : ℚ) =
       Matrix.trace (AndrasfaiTransfer.transfer ^ N) := by
+  classical
   rw [Fintype.card_congr (periodicWordEquivClosedRun N hN)]
   exact closed_run_card_eq_trace N hpos
 

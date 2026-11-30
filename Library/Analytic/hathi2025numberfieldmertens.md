@@ -71,9 +71,7 @@ $$
 $$
 
 It therefore contains the rational zeta response and an additional
-Dirichlet response. A use of the source's GRH premise for this field
-already assumes RH for the rational zeta factor. The recurrence and
-the two real embeddings do not supply that premise.
+Dirichlet response. For this quadratic field, [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) supplies the zero location for the rational zeta factor. The character factor uses the separate Dirichlet theorem `LFunction_eq_zero_re` in the same module.
 
 The [existing golden prime classification](../../Blueprint/D5/S3/PrimeForms/GoldenPrimeClassification.md)
 organizes rational primes by these split, inert and ramified classes.

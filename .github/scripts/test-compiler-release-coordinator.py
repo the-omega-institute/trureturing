@@ -228,6 +228,57 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual(left, [key(3), key(5)])
         self.assertEqual(schedule.take(2, 1), ("units", [key(4), key(6)]))
 
+    def test_narrow_joined_tail_stays_on_one_worker_until_a_shard_can_start(self):
+        deps = [[], [0], [0], [1, 2], [1], [3, 4], [4], [5, 6]]
+        plan, pending = example(deps, [[3], [7]])
+        github = Actions(plan)
+        with patch.object(controller.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
+            controller.coordinate(github, controller.Schedule(plan, pending, {}), None, 8, 1)
+        self.assertEqual(github.submitted[0], ("units", [key(n) for n in (0, 1, 2, 3)]))
+        self.assertEqual(github.submitted[1], ("shards", [0]))
+        self.assertEqual(github.submitted[-1], ("shards", [1]))
+        done = set()
+        for phase, group in github.submitted:
+            if phase == "units":
+                for k in group:
+                    self.assertTrue(done.issuperset(plan["compiler_dag"]["units"][k]["deps"]))
+                    done.add(k)
+        self.assertEqual(done, set(pending["units"]))
+
+    def test_narrow_tail_waits_for_active_units_and_keeps_parallel_batches(self):
+        deps = [[], [0], [0], [1, 2]] + [[3] for _ in range(6)] + [[i] for i in range(4, 10)]
+        plan, pending = example(deps + [[]], [])
+        schedule = controller.Schedule(plan, pending, {})
+        schedule.waiting.remove(key(16))  # Independent root on another worker.
+        self.assertEqual(schedule.take(16, 1), ("units", [key(0)]))
+
+        plan, pending = example(deps, [])
+        schedule = controller.Schedule(plan, pending, {})
+        phase, prefix = schedule.take(16, 1)
+        self.assertEqual(prefix, [key(n) for n in (0, 1, 2, 3)])
+        schedule.accept(phase, prefix, {k: receipt(plan, k) for k in prefix})
+        left, right = schedule.take(16, 1)[1], schedule.take(16, 1)[1]
+        self.assertTrue(set(left).isdisjoint(right))
+        self.assertEqual(set(left + right), set(pending["units"]) - set(prefix))
+
+    def test_partial_narrow_tail_failure_recovers_only_uncheckpointed_units(self):
+        plan, pending = example([[], [0], [0], [1, 2]], [[3]])
+        github = Actions(plan)
+        normal = github.runs
+        def runs(*args, **options):
+            rows = normal(*args, **options)
+            for row in rows:
+                if row["id"] == 1001:
+                    row["conclusion"] = "failure"
+            return rows
+        github.runs = runs
+        fresh = {key(n): receipt(plan, key(n)) for n in (0, 1, 2)}
+        with patch.object(controller.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
+            controller.coordinate(github, controller.Schedule(plan, pending, {}), None, 4, 1,
+                                  lambda phase: (fresh, None))
+        self.assertEqual(github.submitted, [("units", [key(n) for n in range(4)]),
+                                            ("units", [key(3)]), ("shards", [0])])
+
     def test_wide_batches_share_setup_across_more_than_64_children(self):
         plan, pending = example([[] for _ in range(600)], [])
         schedule = controller.Schedule(plan, pending, {})
