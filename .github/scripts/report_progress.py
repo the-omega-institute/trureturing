@@ -327,11 +327,9 @@ def wave_evidence(layout, targets, physical, remote, compiler_remote):
     keys = report_keys(targets)
     cached = cached_report_names(remote, keys)
     source = layout["source"]
-    marker = remote.current()
-    primary = remote if marker else compiler_remote
-    marker = marker or compiler_remote.current()
-    base_address = release_asset_address(primary, primary.version(marker), "index.json") if marker else None
-    identity = (source, layout["mathlib"], primary.kind, marker, base_address)
+    # The exclusive owner cannot promote a different report during this source phase.
+    # Live compiler receipts, report assets and module caches are still queried each wave.
+    identity = source, layout["mathlib"]
     if getattr(remote, "_report_base_identity", None) != identity:
         index, index_remote = published_report_index(layout["mathlib"], remote, compiler_remote)
         base_names = set()
