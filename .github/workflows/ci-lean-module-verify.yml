@@ -189,6 +189,14 @@ jobs:
           test -s "$report.trace"
           sha256sum --check "$RUNNER_TEMP/restored-compiler.sha256"
           sha256sum "$report" > "$RUNNER_TEMP/restored-report.sha256"
+      - name: Install the pinned Lean Inspector
+        if: inputs.exact && inputs.kind == 'report'
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
+          install_args: 'http:trureturing-lean-report'
+          cache: false
       - if: inputs.exact && inputs.kind == 'report'
         name: Reuse the restored report with Lake
         shell: bash
