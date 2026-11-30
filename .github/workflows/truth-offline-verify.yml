@@ -32,7 +32,23 @@ jobs:
           curl -fsSL "$base/$tag.tar.gz" -o "$tag.tar.gz"
           curl -fsSL "$base/truth-release-publication.v1.json" -o truth-release-publication.v1.json
           echo "7386ac639b7120697d51c84f33d3489739f96066e3df3689e0adcffd309a9560  $tag.tar.gz" | sha256sum -c -
-      - uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@838017d96a2d7a1c81e4390a9c01747ed77728c1
+      - id: verify
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
         with:
           assets: ${{ runner.temp }}/truth-assets
           digest: sha256:c83b8fc4631bb15a2e19f19b32d99837815b8ab4a8904f488de1591472b0f44b
+      - name: Check the hash returned from the archived publication
+        env:
+          VERIFIED_RECORD: ${{ steps.verify.outputs.record-sha256 }}
+        run: test "$VERIFIED_RECORD" = cd58941262850912a77dc4f16afd89d8837b7fc97ca7ae70e19392692903260e
+      - name: Check out the publication decision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-harness-scribe
+          ref: 0c150ba4c80d5575359ca0b10296114912941e6b
+          path: truth-publication-producer
+          persist-credentials: false
+      - name: Replay the protected publisher and rejected inputs using the historical record
+        run: |
+          rustup run 1.95.0 rustc --edition=2021 truth-publication-producer/verification/publication.rs -o "$RUNNER_TEMP/truth-admit"
+          python3 truth-publication-producer/tests/truth_publication.py "$RUNNER_TEMP/truth-admit" "$RUNNER_TEMP/truth-assets/truth-release-publication.v1.json"
