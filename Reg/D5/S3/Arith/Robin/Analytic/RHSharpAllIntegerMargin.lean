@@ -129,12 +129,11 @@ private theorem actual_dependence : ObservationalDependence signature actual := 
     rw [hz]
     exact ne_of_gt hT
 
-/- Applying `all_integer_sharp_margin` to `_root_.riemannHypothesis` from
-   `D5.S3.Zeros.GRH` gives the actual margin theorem with its original price
-   and predecessor witness. The literal audit keeps the RH binder and empty
-   anchors. `rejection_requires_rh` gives the implication from rejection to RH.
-   With RH supplied, rejection requires a family that fails the consequent.
-   Whole-family intervention, sensitivity, and enrolled-template source-selection
-   validation remain necessary for registration and validated status. -/
+/- Instantiating the actual law with the frozen `riemannHypothesis` from
+   `D5.S3.Zeros.GRH` gives the eventual lower bounds for `F` and `T`, the
+   arbitrarily late strict records approaching both endpoints, and the two
+   liminf identities. The RH binder is part of the source telescope.
+   The audit still needs a rejected whole family, sensitivity, and validation
+   of the enrolled-template source selection and current binding. -/
 
 end Reg.D5.S3.Arith.Robin.Analytic.RHSharpAllIntegerMargin

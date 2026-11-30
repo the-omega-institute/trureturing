@@ -44,13 +44,12 @@ private theorem actual_law : arena.Law actual := by
 private theorem source_bridge :
     (type_of% (@actual_B_lower_endpoint)) ↔ arena.Law actual := Iff.rfl
 
-/- Applying `actual_B_lower_endpoint` to `_root_.riemannHypothesis` from
-   `D5.S3.Zeros.GRH` gives the actual lower endpoint theorem. The literal audit
-   retains the RH binder and empty anchors. Rejection entails RH by vacuity
-   under its negation. With RH supplied, rejection requires a family that fails
-   the consequent. Registration still requires a lawful enrolled-template
-   readout, whole-family variation, sensitivity, actual observational dependence,
-   sourceSelection, and current binding evidence. -/
+/- The source telescope includes the RH binder. For the actual readout `B`,
+   the frozen `riemannHypothesis` from `D5.S3.Zeros.GRH` gives the eventual
+   bound on `|D x * B x + 2|`, the witnesses approaching the lower endpoint,
+   and the liminf identity for `D x * B x`. The audit of this law still needs
+   an enrolled-template readout, whole-family variation, sensitivity,
+   observational dependence, source selection and current binding evidence. -/
 
 namespace CenteredRoot
 abbrev signature : Signature :=

@@ -247,10 +247,14 @@ class ConsumerTests(unittest.TestCase):
 
     def test_required_unit_accounts_for_release_and_dag_on_both_events(self):
         contract, _ = load(consumer.ROOT)
-        for changed in sorted(consumer.RELEASE_INPUTS | consumer.SHARED):
+        cases = [(path,) for path in sorted(consumer.RELEASE_INPUTS | consumer.SHARED)]
+        cases.extend([("D5/Pure.lean", "Meta/omegamath-release.json"),
+                      ("D5/Pure.lean", ".github/workflows/ci-omega-batch.yml")])
+        for changed in cases:
             for purpose in ("pull-request", "push"):
-                with self.subTest(path=changed, purpose=purpose):
-                    hits = selection(contract, [changed], purpose)["hits"]
+                with self.subTest(paths=changed, purpose=purpose):
+                    self.assertFalse(consumer.needs_host_headers(contract, changed))
+                    hits = selection(contract, changed, purpose)["hits"]
                     self.assertTrue(hits["omega-consumer"])
                     self.assertNotIn("omega", hits)
                     needs = {"detect": {"result": "success"},
@@ -262,6 +266,25 @@ class ConsumerTests(unittest.TestCase):
                     needs["omega-consumer"]["result"] = "skipped"
                     with patch.dict(os.environ, {"NEEDS": json.dumps(needs), "HITS": json.dumps(hits)}), patch("builtins.print"):
                         self.assertEqual(ci_required.main(), 1)
+
+    def test_required_rejects_failed_source_after_host_only_hit_is_refined_away(self):
+        contract, _ = load(consumer.ROOT)
+        paths = ["D5/Pure.lean"]
+        for purpose in ("pull-request", "push"):
+            with self.subTest(purpose=purpose):
+                hits = selection(contract, paths, purpose)["hits"]
+                self.assertTrue(hits["omega-consumer"])
+                self.assertTrue(consumer.needs_host_headers(contract, paths))
+                hits["omega-consumer"] = False
+                needs = {"detect": {"result": "success"}, "omega-consumer": {"result": "skipped"},
+                         "source": {"result": "success", "outputs": {"source_status": "accepted", "continuation": "true"}},
+                         "current": {"result": "success", "outputs": {"unit": "current"}},
+                         "filemap": {"result": "success", "outputs": {"unit": "filemap"}}}
+                for source_status, result, required in (("accepted", "success", 0), ("judge-failed", "failure", 1)):
+                    needs["source"]["result"] = result
+                    needs["source"]["outputs"]["source_status"] = source_status
+                    with patch.dict(os.environ, {"NEEDS": json.dumps(needs), "HITS": json.dumps(hits)}), patch("builtins.print"):
+                        self.assertEqual(ci_required.main(), required)
 
     def test_receipt_only_scope_runs_just_the_release_verifier(self):
         with tempfile.TemporaryDirectory() as temporary, \

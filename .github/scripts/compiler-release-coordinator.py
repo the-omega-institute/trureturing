@@ -28,6 +28,7 @@ SHA = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 DISPATCH_INPUT_LIMIT = 65_535
 INLINE_RECEIPT_LIMIT = 64 * 1024 * 1024  # Matches the worker decompression limit.
+RUN_PAGE_CACHE_LIMIT = 4 * 1024 * 1024
 
 
 def read(path):
@@ -215,8 +216,15 @@ class GitHubAPI:
     def __init__(self, repo):
         self.repo = repo
 
-    def api(self, endpoint, *, payload=None, pages=False, deadline=None):
+    def api(self, endpoint, *, payload=None, pages=False, deadline=None, page_cache=None):
         command = ["gh", "api", "--allow-escape-sequences"]
+        saved = None
+        if page_cache is not None:
+            if pages or payload is not None:
+                raise ValueError("only single-page GETs can use conditional requests")
+            saved = page_cache.get(endpoint)
+            if saved is not None:
+                command.extend(["-H", "If-None-Match: " + saved[0]])
         if pages:
             command.extend(["--paginate", "--slurp"])
         # Paginated --slurp output must remain one JSON array.
@@ -249,7 +257,20 @@ class GitHubAPI:
                 for line in lines[1:]:
                     name, _, value = line.partition(":")
                     headers[name.lower()] = value.strip()
+            etag = headers.get("etag", "")
+            if status == "304":
+                # gh exits nonzero for a 304 even with a valid response header.
+                if saved is None:
+                    raise RuntimeError(f"unexpected HTTP 304 for GitHub {endpoint}")
+                if etag and etag.removeprefix("W/") != saved[0].removeprefix("W/"):
+                    page_cache.clear()
+                    return self.api(endpoint, deadline=deadline, page_cache=page_cache)
+                return saved[1]
             if not result.returncode:
+                if page_cache is not None:
+                    page_cache.clear()
+                    if status == "200" and re.fullmatch(r'(?:W/)?"[!#-~]*"', etag) and len(body) <= RUN_PAGE_CACHE_LIMIT:
+                        page_cache[endpoint] = (etag, body)
                 return body
             message = result.stderr.decode(errors="replace").strip()
             forbidden = status == "403" or "HTTP 403" in message
@@ -293,13 +314,14 @@ class GitHub(GitHubAPI):
         self.path = f"actions/workflows/{WORKFLOW}"
         self.workflow_id = self.json(self.path)["id"]
         self.last_dispatch = 0.0
+        self.run_page = {}
 
     def runs(self, created, *, all_pages=True):
         filters = {"event": "workflow_dispatch", "branch": "dev", "per_page": 100}
         if created:
             filters["created"] = ">=" + created
         endpoint = self.path + "/runs?" + urlencode(filters)
-        pages = self.json(endpoint, pages=True) if all_pages else [self.json(endpoint)]
+        pages = self.json(endpoint, pages=True) if all_pages else [self.json(endpoint, page_cache=self.run_page)]
         return [run for page in pages for run in page["workflow_runs"]]
 
     def title(self, batch, phase):

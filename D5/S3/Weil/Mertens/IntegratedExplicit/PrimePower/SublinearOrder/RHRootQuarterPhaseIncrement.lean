@@ -390,7 +390,7 @@ private theorem origin_cosine_bound {t : ℝ} (ht : 0 < t) (ht' : t ≤ 1 / 2) :
     (mul_nonneg ht.le hlog)
   nlinarith only [hR, hc, hquad, hextra, mul_nonneg ht.le (abs_nonneg c)]
 
-/-- The full forward root increment has a uniform leading upper bound under RH.
+/-- The full forward root increment has a uniform leading upper bound using classical RH.
 At the quarter phase, the same leading term is approached with positive sign arbitrarily late. -/
 theorem root_signal_quarter_phase_increment (hRH : RiemannHypothesis) {r : ℝ} (hr : 1 < r) :
     let s : ℝ := 1 / 2 - (2 * r)⁻¹

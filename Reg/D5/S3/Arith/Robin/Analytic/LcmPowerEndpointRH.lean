@@ -50,12 +50,12 @@ theorem variation_requires_rh :
   intro hRH
   exact False.elim (hn hRH)
 
-/- Applying `LcmPowerEndpointRH.result` to `_root_.riemannHypothesis` from
-`D5.S3.Zeros.GRH` gives the actual endpoint inequality. The RH binder and empty
-anchors are part of the literal audit contract. `variation_requires_rh` records
-that rejection entails RH by vacuity under its negation. With RH supplied, a
-rejected family must fail the eventual inequality. A lawful enrolled-template
-readout, whole-family variation, sensitivity, actual observational dependence,
-and current binding evidence are still required for registration. -/
+/- The RH binder reproduces the source telescope. Instantiating the actual law
+with the frozen `riemannHypothesis` from `D5.S3.Zeros.GRH` gives a cutoff
+`M₀ ≥ 3` such that the strict `sigmaKappa (3 / 2)` inequality on `Nat.lcmUpto m`
+holds for all `m ≥ M₀`. The implication `variation_requires_rh` records a property of
+the source law. The audit still needs a rejected whole family, sensitivity,
+observational dependence, an enrolled-template readout, source selection and
+current binding evidence. -/
 
 end Reg.D5.S3.Arith.Robin.Analytic.LcmPowerEndpointRH

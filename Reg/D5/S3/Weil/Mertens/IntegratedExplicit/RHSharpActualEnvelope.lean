@@ -45,13 +45,12 @@ private theorem actual_law : arena.Law actual := by
 private theorem source_bridge :
     (type_of% (@actual_G_control)) ↔ arena.Law actual := Iff.rfl
 
-/- `actual_G_control` can be applied to `_root_.riemannHypothesis` from
-   `D5.S3.Zeros.GRH`. The audit retains the literal RH binder and empty anchors.
-   Rejection entails RH by vacuity under its negation. With RH supplied, a
-   counterfamily must fail the consequent. Actual observational dependence is
-   proved below. Registration for this law still requires a lawful enrolled-template
-   readout, whole-family variation, sensitivity, sourceSelection, and current
-   binding evidence. -/
+/- Applying the actual law to the frozen `riemannHypothesis` from
+   `D5.S3.Zeros.GRH` gives the eventual upper bound for `|G y|` and the
+   arbitrarily late natural arguments at which `G` approaches `firstLiMass`.
+   The RH binder belongs to the source telescope. The audit of this law still
+   needs an enrolled-template readout, whole-family variation, sensitivity,
+   observational dependence, source selection and current binding evidence. -/
 
 private def residualScale (y : ℝ) : ℝ := exp (-y / 2)
 private def residualSize : ℝ := log (2 * π)
