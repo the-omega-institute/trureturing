@@ -160,6 +160,7 @@ omit [DecidableEq n] in
 private theorem kernel_inclusion_of_domination {R X : Matrix n n ℂ}
     (hR : R.PosSemidef) {B : ℝ} (hDom : R ≤ B • X) :
     ∀ v, X *ᵥ v = 0 → R *ᵥ v = 0 := by
+  classical
   intro v hv
   apply kernel_mono_of_le hR hDom
   rw [Matrix.smul_mulVec, hv, smul_zero]
