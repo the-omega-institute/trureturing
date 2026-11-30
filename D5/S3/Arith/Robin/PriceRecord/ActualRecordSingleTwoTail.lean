@@ -15,7 +15,7 @@ import Mathlib.Tactic
 
 /-! The full original 2-tail at the integer's own logarithmic clock.
 The strict profitable prefix excludes equality layers; the original tail includes
-them with zero loss. The prescribed full bank, Robin/5040 and RH remain open. -/
+them with zero loss. The prescribed full bank remains open in this route. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -137,7 +137,6 @@ internal sealed class CompleteMertensPeakDocument : IScribeDocumentDefinition
                         + "far_tail_small still pay the specified B=exp(4*(log(A)+20)^2). "
                         + "The new conclusion is conditional on the displayed literal arithmetic "
                         + "peak. The separate OriginalLocalA theorem supplies the actual off-critical-zero "
-                        + "implication via the new signed endpoint. Existence of such a zero and an "
-                        + "unconditional Robin counterexample remain open."))),
+                        + "implication via the new signed endpoint. The frozen RH excludes such a zero, and its effective Robin consequence excludes counterexamples above 5040."))),
                 DescribeRole.Theorem))));
 }

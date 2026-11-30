@@ -45,7 +45,7 @@ unbounded arithmetic existence theorem, not finite enumeration or a packaged
 instance. The ordinary source is fallible and sits in the mature support geometry
 of Erdos--Nicolas (1975); no historical novelty or six-exponentials supplier is
 asserted. No relation identifying the original denominator h with log(m/r) is
-proved. The full original bank, every fee, Robin/5040 and RH remain open.
+proved. The full original bank and its fees require separate estimates.
 -/
 
 set_option autoImplicit false

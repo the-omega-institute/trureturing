@@ -71,6 +71,6 @@ internal sealed class ActualLeastCrossingPriceRecordDocument : IScribeDocumentDe
                     + "Robin inequality or RH follows here. The conclusion compares "
                     + "predecessors only. It supplies neither global optimality of m, "
                     + "conditions on absent layers nor equality with the strict inventory. "
-                    + "The full RH goal and its signed-upper and unboundedness gaps remain open."))),
+                    + "The signed upper estimate and unboundedness are separate obligations of the crossing route. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis."))),
             DescribeRole.Theorem))));
 }

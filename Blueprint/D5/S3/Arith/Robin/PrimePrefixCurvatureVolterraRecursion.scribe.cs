@@ -63,8 +63,6 @@ internal sealed class PrimePrefixCurvatureVolterraRecursionDocument : IScribeDoc
                         + "continuous parameter integrals and strict positive "
                         + "interval integration. This is the actual-object "
                         + "recursive unit of theory section 463. Complete "
-                        + "factorial and logarithmic-moment convergence interfaces "
-                        + "are subsequent obligations; the same-source signed "
-                        + "arithmetic transport and RH endpoint remain open."))),
+                        + "factorial and logarithmic-moment convergence interfaces and the same-source signed arithmetic transport remain open in this route. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis."))),
                 DescribeRole.Theorem))));
 }

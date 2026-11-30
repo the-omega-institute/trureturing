@@ -96,7 +96,7 @@ With the same original m, its own c, the same full tail, and y=log(m/C), the res
 
 Deleting the full tail at mu gives its strict record budget and mu<c. At s the positive tail loss and c<=s rule out global optimality of m. Construct C by the greatest-feasible theorem and compare its objective with the deleted integer. The strict original record inequality at C gives the stronger budget after changing price. The identity U=c*h-J and full reward bound give the tail-length bound. Each omitted prime satisfies s*q*log(q)<1; c<=s and monotonicity of t*log(t) give q<T. Exponentiating the length bound and y<log(T) yields 2^r<4*T.
 
-These are necessary restrictions under the stated hypotheses. They do not establish the original eight bank modes 2,3,4,5,6,8,9,12 in both directions with prescribed b, delta and h, all fees and full payment. Those simultaneous bank obligations, Robin beyond 5040 and RH remain open. No Six Exponentials, Baker-Harman-Pintz, tie-cardinality or analytic endpoint supplier is assumed.
+These are necessary restrictions under the stated hypotheses. They do not establish the original eight bank modes 2,3,4,5,6,8,9,12 in both directions with prescribed b, delta and h, all fees and full payment. Those simultaneous bank obligations remain open. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040. No Six Exponentials, Baker-Harman-Pintz, tie-cardinality or analytic endpoint supplier is assumed.
 
 ## References
 

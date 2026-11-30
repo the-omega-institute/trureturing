@@ -94,6 +94,7 @@ import Mathlib.Data.Finset.Lattice.Basic
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Fintype.Defs
 import Mathlib.Data.List.Nodup
+import Mathlib.Data.List.Sort
 import Mathlib.Data.Matrix.Basic
 import Mathlib.Data.Matrix.Block
 import Mathlib.Data.Matrix.ColumnRowPartitioned
@@ -476,6 +477,57 @@ private theorem old_values (n : Fin 34) :
         rfl
   exact reconstruct n.val n.isLt
 
+private def classRepresentative : Fin 25 → Column :=
+  ![0, 1, 3, 4, 5, 9, 10, 11, 12, 14, 15, 16, 17, 28, 29, 30, 32, 33, 34, 38, 39, 41, 42, 46, 48]
+
+private theorem class_index_classRepresentative :
+    ∀ c, classIndex (classRepresentative c) = c := by
+  decide +kernel
+
+private theorem table_one_class (k : Fin 23) (p : Column) :
+    tableOne k p = tableOne k (classRepresentative (classIndex p)) := by
+  simp only [tableOne, class_index_classRepresentative]
+
+private def moveClasses (next : Column → List Column) (p : Column) : List (Fin 25) :=
+  ((next p).map classIndex).insertionSort (· ≤ ·)
+
+private theorem sum_by_class_of_eq (next : Column → List Column) (value : Column → ℤ)
+    (p q : Column) (sameClasses : moveClasses next p = moveClasses next q)
+    (constantOnClass : ∀ x, value x = value (classRepresentative (classIndex x))) :
+    ((next p).map value).sum = ((next q).map value).sum := by
+  have classSum (x : Column) :
+      ((next x).map value).sum =
+        ((moveClasses next x).map (value ∘ classRepresentative)).sum := by
+    have sameValues : (next x).map value =
+        ((next x).map classIndex).map (value ∘ classRepresentative) := by
+      rw [List.map_map]
+      apply List.map_congr_left
+      intro column _
+      exact constantOnClass column
+    rw [sameValues]
+    exact ((List.perm_insertionSort _ _).map _).sum_eq.symm
+  rw [classSum p, classSum q, sameClasses]
+
+private theorem moves_classes (p : Column) :
+    moveClasses moves p = moveClasses moves (classRepresentative (classIndex p)) := by
+  have checked : ∀ (block : Fin 27) (offset : Fin 9),
+      let q := finProdFinEquiv (block, offset)
+      moveClasses moves q = moveClasses moves (classRepresentative (classIndex q)) := by
+    intro block
+    fin_cases block <;> decide +kernel
+  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
+  exact checked block offset
+
+private theorem moves_one_classes (p : Column) :
+    moveClasses movesOne p = moveClasses movesOne (classRepresentative (classIndex p)) := by
+  have checked : ∀ (block : Fin 27) (offset : Fin 9),
+      let q := finProdFinEquiv (block, offset)
+      moveClasses movesOne q = moveClasses movesOne (classRepresentative (classIndex q)) := by
+    intro block
+    fin_cases block <;> decide +kernel
+  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
+  exact checked block offset
+
 private def seedTable₁ : Fin 23 → Fin 25 → ℤ := ![
   0,
   ![0, 263, 194, 148, 121, 137, 149, 77, 145, 120, 0, 72, 109, 140, 98, 140, 52, 44, 0, 52, 180, 164, 28, 0, 0],
@@ -507,13 +559,15 @@ private def seedImage₁ (k : Fin 23) (p : Column) : ℤ :=
 private theorem seed_image₁ (k : Fin 23) (p : Column) :
     oneDefect.mulVec (tableOne k) p = seedImage₁ k p := by
   rw [step_one]
-  have checked : ∀ (n : Fin 23) (block : Fin 27) (offset : Fin 9),
-      let col := finProdFinEquiv (block, offset)
-      ((movesOne col).map (tableOne n)).sum = seedImage₁ n col := by
-    intro n block
-    fin_cases n <;> fin_cases block <;> decide +kernel
-  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
-  exact checked k block offset
+  have checked : ∀ (n : Fin 23) (c : Fin 25),
+      ((movesOne (classRepresentative c)).map (tableOne n)).sum = seedTable₁ n c := by
+    intro n
+    fin_cases n <;> decide +kernel
+  rw [sum_by_class_of_eq movesOne (tableOne k) p _ (moves_one_classes p)]
+  · exact checked k (classIndex p)
+  · intro q
+    exact table_one_class k q
+
 
 private def twoAtWidthOne : Fin 25 → ℤ :=
   ![32, 28, 30, 32, 36, 28, 25, 24, 25, 25, 18, 24, 24, 22, 22, 22, 18, 18, 9, 18, 30, 30, 18, 0, 9]
@@ -644,14 +698,18 @@ private theorem table_step (k : Fin 33) (p : Column) :
     tableTwo k.succ p = T.mulVec (tableTwo k.castSucc) p +
       ∑ i : Fin 23, oldWeights k.castSucc i * topSeed i p := by
   rw [step_fast]
-  have checked : ∀ (n : Fin 33) (block : Fin 27) (offset : Fin 9),
-      let p := finProdFinEquiv (block, offset)
-      tableTwo n.succ p = ((moves p).map (tableTwo n.castSucc)).sum +
-        ∑ i : Fin 23, oldWeights n.castSucc i * topSeed i p := by
-    intro n block
-    fin_cases n <;> fin_cases block <;> decide +kernel
-  obtain ⟨⟨block, offset⟩, rfl⟩ := (finProdFinEquiv (m := 27) (n := 9)).surjective p
-  exact checked k block offset
+  have checked : ∀ (n : Fin 33) (c : Fin 25),
+      tableTwo n.succ (classRepresentative c) =
+        ((moves (classRepresentative c)).map (tableTwo n.castSucc)).sum +
+          ∑ i : Fin 23, oldWeights n.castSucc i * topSeed i (classRepresentative c) := by
+    intro n
+    fin_cases n <;> decide +kernel
+  rw [sum_by_class_of_eq moves (tableTwo k.castSucc) p _ (moves_classes p)]
+  · simpa only [tableTwo, topSeed, class_index_classRepresentative] using
+      checked k (classIndex p)
+  · intro q
+    simp only [tableTwo, class_index_classRepresentative]
+
 
 private theorem inherited_powers (n : ℕ) :
     (transfer ^ n).mulVec terminal ∘ Sum.inr =
@@ -692,7 +750,13 @@ def coefficients641 : Fin 30 → ℤ := ![-46656, 279936, 186624, -4611168, 7359
 private theorem new_polynomial : ∀ p : Column,
     tableTwo (Fin.last 33) p = ∑ k : Fin 30, coefficients641 k *
       tableTwo ((Fin.natAdd 3 k).castSucc) p := by
-  decide +kernel
+  have checked : ∀ c : Fin 25,
+      tableTwo (Fin.last 33) (classRepresentative c) =
+        ∑ k : Fin 30, coefficients641 k *
+          tableTwo ((Fin.natAdd 3 k).castSucc) (classRepresentative c) := by
+    decide +kernel
+  intro p
+  simpa only [tableTwo, class_index_classRepresentative] using checked (classIndex p)
 
 private theorem inherited_polynomial (p : Column ⊕ Column) :
     ((HardinA229538Strip.transfer ^ 33).mulVec HardinA229538Strip.terminal) p =

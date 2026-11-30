@@ -66,7 +66,7 @@ Use the standard Mathlib Chebyshev.psi, the sum of von Mangoldt values through f
 
 At every clock t>=5040 there is a finite anchor. A prime p<=5040 must be at most 5039, since 5040 is composite, so its first layer is active. Every higher reference prime power through 5040 is active as well. Thus lcmUpto(5040) divides every positive optimizer N at lambda(t). In particular 5040=2^4*3^2*5*7 divides N and log(N)>=psi(5040), including the clock t=5040. This does not identify 5040 itself as an optimizer at lambda(5040).
 
-These are applications of the existing count and optimizer results with the stated Mathlib logarithm, LCM and Chebyshev identities; they introduce no independent mathematical declarations. A pointwise inventory lower bound does not establish the centered signed-von-Mangoldt estimate on an actual selected source, a bound for the least Robin counterexample, or the Robin inequality for all integers above 5040. RH remains open.
+These are applications of the existing count and optimizer results with the stated Mathlib logarithm, LCM and Chebyshev identities; they introduce no independent mathematical declarations. A pointwise inventory lower bound does not establish the centered signed-von-Mangoldt estimate on an actual selected source, a bound for the least Robin counterexample, or the Robin inequality for all integers above 5040. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 ## References
 

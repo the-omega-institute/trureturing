@@ -13,6 +13,8 @@ triage: anchor
 
 # Verified zero height and the complete heat loss
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Published suppliers and the additional application
 
 Platt--Trudgian, *The Riemann hypothesis is true up to
@@ -29,7 +31,7 @@ nontrivial zeta zero with $|\Im\rho|\le T$, including the height
 boundary, lies on $\Re\rho=1/2$. The source supplies this premise at
 $T_0=3\cdot10^{12}$; it does not supply unbounded verified heights.
 
-The [existing actual-source account](suzuki2026screw.md#a-finite-verified-zero-height-controls-the-entire-actual-negative-allowance),
+The [existing actual-source account](suzuki2026screwfoldedfirstmodemodel.md#a-finite-verified-zero-height-controls-the-entire-actual-negative-allowance),
 W359 and W365--W371, supplies the exact full-form identification,
 weighted profile bounds and entire signed zero tail. Its allowance is
 $O(M(F)(\log T)^{-1/3})$. These results are reused unchanged.
@@ -813,8 +815,7 @@ VHP9--VHP10 do not improve VHR1's allowance for the remaining
 positive-multiplier case. They supply the lower-multiplier premise
 needed by such a case's future estimates, up to the displayed height
 tail. They neither establish higher-log regularity nor remove the
-negative allowance in the original complete form. Full RH and strict
-Robin for every integer $n>5040$ remain unproved.
+negative allowance in the original complete form.
 
 ## Bootstrap the actual minimizing source before paying its moment loss
 
@@ -1018,8 +1019,7 @@ error still costs $C_s\delta^{-1}L^{-s}$. Inserting it into the
 heat-branch supporting equation only yields a negative allowance
 of order $L^{-s}$ for $s<4$. It does NOT improve the already owned
 VHR1 exponent $4$. An estimate beyond the critical logarithmic tail, or a new signed
-joint estimate, is still required. Full RH and strict Robin for every
-integer $n>5040$ remain unproved.
+joint estimate, is still required.
 
 ### Use the verified height to reach a conditional boundary endpoint
 
@@ -1295,9 +1295,7 @@ VHB11--VHB15 do not change VHB3's inverse/interpolation cost.
 In particular a small $Q_\lambda(F_v)$ does not itself bound
 $\lambda M(F_v)$ without paying the complete debit and the
 original-source error. The final general negative allowance remains
-VHR1's $CL^{-4}$. Full RH and strict Robin for every integer
-$n>5040$ remain unproved.
-
+VHR1's $CL^{-4}$.
 
 ## Retain each error's own moment at a positive supporting multiplier
 
@@ -1457,8 +1455,7 @@ finite-height weak fifth-order tail is not a global strong fifth
 moment with which to restart the iteration. No limit in $j$ or
 $\eta\downarrow0$ with controlled constants is supplied. Thus the
 positive-multiplier regularity and branch rates in VHB20--VHB21
-remain distinct from a uniform improvement of VHR1. Full RH and
-strict Robin for every integer $n>5040$ remain unproved.
+remain distinct from a uniform improvement of VHR1.
 
 ## Obtain positive Sobolev order from the same global null equation
 
@@ -1678,8 +1675,7 @@ $$
 
 Its resulting exponent $1/\kappa<4$ does not improve VHR1's
 existing $(\log T)^{-4}$ allowance. The positive-order estimate
-and the uniform signed allowance are different conclusions. Full
-RH and strict Robin for every integer $n>5040$ remain unproved.
+and the uniform signed allowance are different conclusions.
 
 ## Control the complete finite physical dilation on that same minimizer
 
@@ -1851,8 +1847,7 @@ norm; the corresponding norm has Hölder exponent $\rho/2$.
 The original moment error costs an additional
 $\lambda^{-1}$ in VHD7. The exponent remains below one, so this
 does not justify differentiating the physical dilation or asserting
-$Q_\lambda(D_aF)=o(a)$. The exponential cost in VHS10 persists;
-full RH and strict Robin for every integer $n>5040$ remain unproved.
+$Q_\lambda(D_aF)=o(a)$. The exponential cost in VHS10 persists.
 
 ## Recover the physical moment coordinate before estimating the source error
 
@@ -2029,8 +2024,7 @@ remains; neither estimate uniformly dominates the other as
 $\lambda\downarrow0$ and $a\downarrow0$ jointly.
 Since $2s<1$, VHM8 still supplies neither $o(a)$ nor a physical
 dilation derivative or favorable sign. It does not improve VHR1's
-uniform $(\log T)^{-4}$ allowance. Full RH and strict Robin for
-every integer $n>5040$ remain unproved.
+uniform $(\log T)^{-4}$ allowance.
 
 ## A critical signed quadratic defect on a fixed actual source
 
@@ -2552,8 +2546,7 @@ critical absorption argument for the hypothetical negative minimizer
 requires additional information specific to that restricted class;
 its SAME global null equation is one possible source.
 This method boundary leaves VHR1's uniform $(\log T)^{-4}$
-allowance unchanged. Full RH and strict Robin for every integer
-$n>5040$ remain unproved.
+allowance unchanged.
 
 The [fixed-source Gamma-payment obstruction](hernandezsantamaria2025optimal.md#a-fixed-actual-source-excludes-a-universal-gamma-only-critical-payment)
 strengthens this generic method boundary: its signed defect is quadratic
@@ -2879,9 +2872,7 @@ proving moment finiteness cannot remove that example. Quantitative
 null relations could impose additional cancellation, but none is
 proved here. No dilation derivative, critical signed absorption,
 improved VHR1 allowance or sign of the completed minimum is obtained.
-The existing uniform $(\log T)^{-4}$ allowance is unchanged. Full RH
-and strict Robin for every integer $n>5040$ remain unproved.
-
+The existing uniform $(\log T)^{-4}$ allowance is unchanged.
 
 The [matched-multiplier selection](hernandezsantamaria2025optimal.md#select-an-attained-negative-representative-with-exactly-matched-multipliers)
 uses the excess quotient of the SAME complete physical form. Conditional

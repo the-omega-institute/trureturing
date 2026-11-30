@@ -154,7 +154,7 @@ Natural division and finite exchange give E=A+sum(mu(d)*K(d))/L. The public Actu
 
 Let S(d)=sum(b(m)*centered(d,m)). The exact integer mean gives Q(d)=A*(d-1)/(2*d)+S(d). The original-owner centered_pair_variation_bound gives abs(S(d))<=d*V with both jumps and no moment hypotheses. Writing P=sum(1<=k<=q,M(k)*D(k)), the exact low identity is A+(P-2*K(h))/L=C+[sum(1<=d<=q,mu(d)*log(N/d)*S(d))-(M(q)+2)*u*S(h)]/L. The truncated pole payment is literally -2*K(h)/L. The centered remainder costs at most h*(3*q/2+2)*V, using sum(1<=d<=q,d)=q*(q+1)/2 and abs(M(q)+2)<=q+2.
 
-The remaining high error is exactly sum(h<=k<N,(M(k)-F(k))*D(k))/L. The shared original-owner prefix_error_bound bounds it by ((e+c/h)/L)*W. At q=0, R=U=M(0)=0, h=1 and u=L, so C=A exactly. At q=N-2 the high range contains only k=N-1. Zero coefficients, variation or error constants require no division by them. Full residues, a signed infinite account, strict Robin above 5040 and RH remain open.
+The remaining high error is exactly sum(h<=k<N,(M(k)-F(k))*D(k))/L. The shared original-owner prefix_error_bound bounds it by ((e+c/h)/L)*W. At q=0, R=U=M(0)=0, h=1 and u=L, so C=A exactly. At q=N-2 the high range contains only k=N-1. Zero coefficients, variation or error constants require no division by them. Full residues and a signed infinite account remain open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 **Theorem 1.13 (Sharp finite full-positive transfer).**
 
@@ -170,7 +170,7 @@ Under exactly the same full-positive hypotheses, define B(N,q,b)=0 if q=0, and B
 
 The original-owner centered_pair_variation_sharp_bound supplies abs(S(d))<=d*V/16. Shared private centered-log and low-error sums consume this estimate with V/16, using all actual Mobius indices and the literal +2. At q=0 the low error is exactly zero because centered(1,m)=0; the mean remains C(N,0,b)=A(N,b) for N>1. Neither the high error nor the mean is discarded. Both public transfers call the same exact decomposition and final error assembly, retaining PLUS replacement, the literal -2*K(h)/L, the full first moment and the high nonnegativity requirement. No sign is assumed for Abel differences.
 
-For actual partial cells take b(m)=log(N)*omega(a,b,m), N<=a<=b<=2*N. OriginalResidualPartialCellWeights supplies nonnegativity, A=log(N)*(g(a)-g(b)) and V<=2*log(N)*activationDensity(a) through its original private mass and variation proofs. These are applications of the finite theorem, with no vanishing first moment. The primitive estimate also covers N=1; the logarithmic transfer keeps N>=3. Signed MAIN, strict Robin above 5040, cofinal/global transport and RH remain open.
+For actual partial cells take b(m)=log(N)*omega(a,b,m), N<=a<=b<=2*N. OriginalResidualPartialCellWeights supplies nonnegativity, A=log(N)*(g(a)-g(b)) and V<=2*log(N)*activationDensity(a) through its original private mass and variation proofs. These are applications of the finite theorem, with no vanishing first moment. The primitive estimate also covers N=1; the logarithmic transfer keeps N>=3. Signed MAIN and cofinal transport remain open in this route. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 ## References
 

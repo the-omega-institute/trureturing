@@ -19,7 +19,7 @@ even satisfy C<=qA. This is separate from N4's ratio-free argument. No bound
 on every edge, shrinking rate, nonzero core increment, or favorable signed
 Lambda estimate is obtained.
 
-The original goal remains **ACTIVE AND UNPROVED**:
+The signed-response route seeks an independent derivation of the inequality
 
     for EVERY actual integer n>5040,
     I_psi(log n)+R(log n)+d_(log n)(n)>0.
@@ -29,6 +29,8 @@ Lean/kernel, official, consensus, sterile-context or RH acceptance is claimed.
 No role wrapper, new optimizer module or theorem assuming the missing sign
 was created. Assertion dispositions are in correction-register.json; exact
 quantifiers are recorded in quantifier-register.json and expanded below.
+
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
 
 ## 1. Complete intake and exact same-family source reuse
 
@@ -677,13 +679,13 @@ integers are identified. Finite weighted variants must retain finite
 nonnegative weights, nonzero total weight, original-family support and
 tail starts; none of their favorable inequalities is proved.
 
-Cofinal moderate geometry is now paid, even at each fixed ratio q>1;
+Cofinal moderate geometry is now paid, even at each fixed ratio q>1.
 the answer's blanket statement that cofinal C<=2A is unpaid is superseded
 by §8. Cofinal Z>N, positive core increments, every-edge ratio convergence,
 shrinking-rate coverage, balanced-left placement and the favorable sign
 remain unpaid. No least-counterexample or least-global-maximizer finite
 bound pays an UNKNOWN analytic start. No zero is computed, no full RH
-criterion weakened, and the full original goal remains ACTIVE/unproved.
+criterion weakened, and the signed-response route still needs its complementary estimate.
 
 ## 10. Executed meaningful controls and artifact scope
 
@@ -718,7 +720,7 @@ clone, build, tool/judge/config/auth change, Terminal/osascript action, Pro,
 subagent, live geometry82344, other review seat, actualW77605, or ongoing
 native job was inspected or operated. All foreign and own log_ref pointers
 remain opaque. This audit iteration preserves substantive ordinary proof
-progress while the full original RH research goal stays ACTIVE and unproved.
+progress on this signed-response route.
 
 ## Project application: two legal directions at the same source
 
