@@ -16,6 +16,8 @@ triage: anchor
 
 # An Alon–Tarsi analogue of Ohba's theorem
 
+## Verified locator
+
 [Question 9.2 of arXiv:2611.37757v1](https://arxiv.org/html/2611.37757v1#S9.Thmtheorem2)
 asks whether $|f(G)-\max_\pi(\operatorname{AT}(M_\pi)-\chi)|$ is bounded by a
 function of $\chi$. The input is a nonempty finite simple graph, with
