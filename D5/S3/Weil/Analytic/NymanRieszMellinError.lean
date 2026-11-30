@@ -9,7 +9,6 @@
 import D5.S3.Weil.Analytic.NymanDampedMobiusRiesz
 import D5.S3.Weil.Analytic.NymanZetaReflectionBound
 import D5.S3.Weil.ZetaPntBounds.MobiusBoundaryClusterExclusion
-import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-! Squared Mellin error of the first-order Riesz-weighted Möbius sum. -/
 
@@ -19,6 +18,8 @@ set_option relaxedAutoImplicit false
 noncomputable section
 
 open Complex MeasureTheory
+open D5.S3.Weil.ZetaPntBounds.MobiusBoundaryClusterExclusion
+  (norm_riemannZeta_le_rpow_on_boundary_disks)
 
 namespace D5.S3.Weil.Analytic.NymanRieszMellinError
 
@@ -40,8 +41,8 @@ private theorem norm_zeta_right_line
     ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ,
       ‖riemannZeta (linePoint σ t)‖ ≤ C * (1 + |t|) ^ a := by
   obtain ⟨r, C, T, hr, hC, _, hlarge⟩ :=
-    D5.S3.Weil.ZetaPntBounds.MobiusBoundaryClusterExclusion.norm_riemannZeta_le_rpow_on_boundary_disks
-      hσ₀ hσ₁ ha (fun z hz hz1 => hzero z (hσ₀.trans hz) hz1)
+    norm_riemannZeta_le_rpow_on_boundary_disks hσ₀ hσ₁ ha
+      (fun z hz hz1 => hzero z (hσ₀.trans hz) hz1)
   have hcont : Continuous (fun t : ℝ => ‖riemannZeta (linePoint σ t)‖) := by
     rw [continuous_iff_continuousAt]
     intro t
@@ -54,7 +55,8 @@ private theorem norm_zeta_right_line
     Real.one_le_rpow (by linarith [abs_nonneg t]) ha.le
   by_cases ht : T ≤ |t|
   · have h := hlarge t ht (linePoint σ t) (Metric.mem_closedBall_self hr.le)
-    exact h.trans (mul_le_mul (le_max_left _ _) (Real.rpow_le_rpow (abs_nonneg t) (by linarith) ha.le)
+    exact h.trans (mul_le_mul (le_max_left _ _)
+      (Real.rpow_le_rpow (abs_nonneg t) (by linarith) ha.le)
       (Real.rpow_nonneg (abs_nonneg t) _) (hC.le.trans (le_max_left _ _)))
   · have hm : ‖riemannZeta (linePoint σ t)‖ ≤ M :=
       hM (Set.mem_image_of_mem _ (abs_le.mp (lt_of_not_ge ht).le))
@@ -206,11 +208,11 @@ theorem riesz_mellin_error
     {e b : ℝ} (hemax : e ≤ 1 / 4) (hb : 0 < b) (hbe : b < e) :
     ∃ K : ℝ, 0 < K ∧ ∀ X : ℝ, 1 ≤ X →
       let sq := fun t : ℝ =>
-        let s₋ : ℂ := ((1 / 2 - e : ℝ) : ℂ) + (t : ℂ) * I
-        let s₊ : ℂ := ((1 / 2 + e : ℝ) : ℂ) + (t : ℂ) * I
-        let cutoff := ∑ n ∈ Finset.Icc 1 ⌊X⌋₊, ((μ n : ℂ) / (n : ℂ) ^ s₊) *
+        let sMinus : ℂ := ((1 / 2 - e : ℝ) : ℂ) + (t : ℂ) * I
+        let sPlus : ℂ := ((1 / 2 + e : ℝ) : ℂ) + (t : ℂ) * I
+        let cutoff := ∑ n ∈ Finset.Icc 1 ⌊X⌋₊, ((μ n : ℂ) / (n : ℂ) ^ sPlus) *
           (1 - (n : ℂ) / (X : ℂ))
-        ‖(riemannZeta s₋ / s₋) * (cutoff - (riemannZeta s₊)⁻¹)‖ ^ 2
+        ‖(riemannZeta sMinus / sMinus) * (cutoff - (riemannZeta sPlus)⁻¹)‖ ^ 2
       Integrable sq ∧ (∫ t : ℝ, sq t) ≤ K * X ^ (-2 * b) := by
   obtain ⟨C, hC, hcut⟩ :=
     D5.S3.Weil.Analytic.NymanDampedMobiusRiesz.weighted_mobius_error hzero
