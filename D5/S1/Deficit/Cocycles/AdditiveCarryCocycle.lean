@@ -5,7 +5,8 @@
    anchors: []
    digest: A set-theoretic section of an additive quotient has an associative carry defect. -/
 
-import Mathlib
+import Mathlib.Algebra.Group.Subgroup.Ker
+import Mathlib.Tactic.Abel
 
 namespace D5.S1.Deficit.Cocycles.AdditiveCarryCocycle
 
