@@ -51,14 +51,16 @@ internal sealed class CodyDetoreQuestion66Document : IScribeDocumentDefinition
                     + "empty coloring. Its clique number is zero and its least positive palette "
                     + "is one, so it satisfies the equality precisely when the zero palette "
                     + "is admitted.",
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem, new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("cody-detore-2026-question-66"), ResolutionKind.Proved))),
         []));
 
     private static DocumentBlock Node(string id, string title, string declaration,
-        Formula formula, string prose, DescribeRole role) =>
+        Formula formula, string prose, DescribeRole role,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration), H(title),
             StatementSource.FromAuthor(Disp(formula)), AssessedProvenance.FromRepo(Paper),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, openProblemResolutionClaim: resolution);
 
     private static Formula PerfectionDefinition()
     {
