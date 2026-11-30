@@ -8,7 +8,9 @@
 
 import D5.S3.Observer.Hilbert.NymanPowerPhase
 import D5.S3.Arith.FactorialRatio.GridAntidiagonalTrafficBound
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Function.Floor
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.GCongr
@@ -31,6 +33,193 @@ open D5.S3.Arith.FactorialRatio.GridAntidiagonalTrafficBound
 open D5.S3.Constants.InnerProducts.FractionalReciprocalInnerProduct
 open D5.S3.Observer.Hilbert.NymanPowerPhase D5.S3.Observer.Hilbert.NymanPowerSymbol
 open scoped BigOperators Interval Topology
+
+/-- On a normalized cell, the centered sawtooth pairs with the endpoint increment
+and a signed integral of the third derivative. -/
+private theorem centered_cell_identity (f d₁ d₂ d₃ : ℝ → ℝ)
+    (hd₁ : ∀ x ∈ Icc (0 : ℝ) 1, HasDerivAt f (d₁ x) x)
+    (hd₂ : ∀ x ∈ Icc (0 : ℝ) 1, HasDerivAt d₁ (d₂ x) x)
+    (hd₃ : ∀ x ∈ Icc (0 : ℝ) 1, HasDerivAt d₂ (d₃ x) x)
+    (hc₃ : ContinuousOn d₃ (Icc 0 1)) :
+    (∫ x : ℝ in 0..1, (x - 1/2) * f x) =
+      (f 1 - f 0) / 12 - (∫ x : ℝ in 0..1, x^2 * (1-x)^2 * d₃ x) / 24 := by
+  let P (x : ℝ) := (x^2 - x) / 2
+  let Q (x : ℝ) := x^2 * (1-x)^2 / 24
+  let Q' (x : ℝ) := x * (1-x) * (1-2*x) / 12
+  have h01 : (0 : ℝ) ≤ 1 := zero_le_one
+  have hP (x : ℝ) : HasDerivAt P (x - 1/2) x := by
+    convert (((hasDerivAt_id' x).pow 2).sub (hasDerivAt_id' x)).div_const 2 using 1
+    simp
+    ring
+  have hQ (x : ℝ) : HasDerivAt Q (Q' x) x := by
+    have hlinear : HasDerivAt (fun t : ℝ => 1-t) (-1) x := by
+      simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub (hasDerivAt_id' x)
+    convert (((hasDerivAt_id' x).pow 2).mul (hlinear.pow 2)).div_const 24 using 1
+    simp [Q']
+    ring
+  have hQ' (x : ℝ) : HasDerivAt Q' (P x + 1/12) x := by
+    have hlinear : HasDerivAt (fun t : ℝ => 1-t) (-1) x := by
+      simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub (hasDerivAt_id' x)
+    have hdouble : HasDerivAt (fun t : ℝ => 1-2*t) (-2) x := by
+      simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub ((hasDerivAt_id' x).const_mul 2)
+    convert (((hasDerivAt_id' x).mul hlinear).mul hdouble).div_const 12 using 1
+    simp [P]
+    ring
+  have hc : ContinuousOn f (Icc 0 1) := fun x hx => (hd₁ x hx).continuousAt.continuousWithinAt
+  have hc₁ : ContinuousOn d₁ (Icc 0 1) := fun x hx => (hd₂ x hx).continuousAt.continuousWithinAt
+  have hc₂ : ContinuousOn d₂ (Icc 0 1) := fun x hx => (hd₃ x hx).continuousAt.continuousWithinAt
+  have hi₁ : IntervalIntegrable d₁ volume 0 1 := hc₁.intervalIntegrable_of_Icc h01
+  have hi₂ : IntervalIntegrable d₂ volume 0 1 := hc₂.intervalIntegrable_of_Icc h01
+  have hi₃ : IntervalIntegrable d₃ volume 0 1 := hc₃.intervalIntegrable_of_Icc h01
+  have hcontinuousP : Continuous P := by dsimp [P]; fun_prop
+  have hcontinuousQ : Continuous Q := by dsimp [Q]; fun_prop
+  have hcontinuousQ' : Continuous Q' := by dsimp [Q']; fun_prop
+  have hp₀ : Continuous (fun x : ℝ => x - 1/2) := by fun_prop
+  have h₁ := intervalIntegral.integral_deriv_mul_eq_sub
+    (a := 0) (b := 1) (u := P) (u' := fun x : ℝ => x-1/2) (v := f) (v' := d₁)
+    (fun x _ => hP x) (by simpa only [uIcc_of_le h01] using hd₁)
+    (hp₀.intervalIntegrable _ _) hi₁
+  rw [intervalIntegral.integral_add (f := fun x => (x - 1/2) * f x) (g := fun x => P x * d₁ x)
+      (hp₀.continuousOn.mul hc |>.intervalIntegrable_of_Icc h01)
+      (hcontinuousP.continuousOn.mul hc₁ |>.intervalIntegrable_of_Icc h01)] at h₁
+  have h₂ := intervalIntegral.integral_deriv_mul_eq_sub
+    (a := 0) (b := 1) (u := Q') (u' := fun x => P x + 1/12) (v := d₁) (v' := d₂)
+    (fun x _ => hQ' x) (by simpa only [uIcc_of_le h01] using hd₂)
+    ((hcontinuousP.add continuous_const).intervalIntegrable _ _) hi₂
+  rw [intervalIntegral.integral_add (f := fun x => (P x + 1/12) * d₁ x)
+    (g := fun x => Q' x * d₂ x)
+    ((hcontinuousP.add continuous_const).continuousOn.mul hc₁ |>.intervalIntegrable_of_Icc h01)
+    (hcontinuousQ'.continuousOn.mul hc₂ |>.intervalIntegrable_of_Icc h01)] at h₂
+  simp_rw [add_mul] at h₂
+  rw [intervalIntegral.integral_add (f := fun x => P x * d₁ x) (g := fun x => (1/12) * d₁ x)
+    (hcontinuousP.continuousOn.mul hc₁ |>.intervalIntegrable_of_Icc h01) (hi₁.const_mul _),
+    intervalIntegral.integral_const_mul] at h₂
+  have h₃ := intervalIntegral.integral_deriv_mul_eq_sub
+    (a := 0) (b := 1) (u := Q) (u' := Q') (v := d₂) (v' := d₃)
+    (fun x _ => hQ x) (by simpa only [uIcc_of_le h01] using hd₃)
+    (hcontinuousQ'.intervalIntegrable _ _) hi₃
+  rw [intervalIntegral.integral_add (f := fun x => Q' x * d₂ x) (g := fun x => Q x * d₃ x)
+      (hcontinuousQ'.continuousOn.mul hc₂ |>.intervalIntegrable_of_Icc h01)
+      (hcontinuousQ.continuousOn.mul hc₃ |>.intervalIntegrable_of_Icc h01)] at h₃
+  have hf := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (a := 0) (b := 1) (f := f) (f' := d₁) (by simpa only [uIcc_of_le h01] using hd₁) hi₁
+  have hP₀ : P 0 = 0 := by norm_num [P]
+  have hP₁ : P 1 = 0 := by norm_num [P]
+  have hQ₀ : Q 0 = 0 := by norm_num [Q]
+  have hQ₁ : Q 1 = 0 := by norm_num [Q]
+  have hQ'₀ : Q' 0 = 0 := by norm_num [Q']
+  have hQ'₁ : Q' 1 = 0 := by norm_num [Q']
+  simp only [hP₀, hP₁, zero_mul, sub_self] at h₁
+  simp only [hQ'₀, hQ'₁, zero_mul, sub_self] at h₂
+  simp only [hQ₀, hQ₁, zero_mul, sub_self] at h₃
+  dsimp only [Q] at h₃
+  rw [show (fun x => x ^ 2 * (1 - x) ^ 2 / 24 * d₃ x) =
+      (fun x => (x ^ 2 * (1 - x) ^ 2 * d₃ x) / 24) by funext x; ring,
+      intervalIntegral.integral_div] at h₃
+  linarith only [h₁, h₂, h₃, hf]
+
+private theorem centered_fractional_cell_correction (q n : ℕ) (hq : 0 < q)
+    (w d₁ d₂ d₃ : ℝ → ℝ)
+    (h₁ : ∀ x ∈ Icc ((n : ℝ) / q) ((q : ℝ)⁻¹ + n / q), HasDerivAt w (d₁ x) x)
+    (h₂ : ∀ x ∈ Icc ((n : ℝ) / q) ((q : ℝ)⁻¹ + n / q), HasDerivAt d₁ (d₂ x) x)
+    (h₃ : ∀ x ∈ Icc ((n : ℝ) / q) ((q : ℝ)⁻¹ + n / q), HasDerivAt d₂ (d₃ x) x)
+    (hc : ContinuousOn d₃ (Icc ((n : ℝ) / q) ((q : ℝ)⁻¹ + n / q)))
+    (hn : ∀ x ∈ Icc ((n : ℝ) / q) ((q : ℝ)⁻¹ + n / q), 0 ≤ d₃ x) :
+    let a : ℝ := (n : ℝ) / q
+    let b : ℝ := (q : ℝ)⁻¹ + a
+    let err := (w b - w a) / (12 * q) -
+      (∫ x in a..b, (Int.fract ((q : ℝ) * x) - 1/2) * w x)
+    0 ≤ err ∧ err ≤ (d₂ b - d₂ a) / (384 * (q : ℝ)^3) := by
+  let a : ℝ := (n : ℝ) / q
+  let h : ℝ := (q : ℝ)⁻¹
+  let g (x : ℝ) := h * x + a
+  have hqR : (0 : ℝ) < q := by exact_mod_cast hq
+  have hh : 0 < h := inv_pos.mpr hqR
+  have hg₀ : g 0 = a := by simp [g]
+  have hg₁ : g 1 = h + a := by simp [g]
+  have hg : MapsTo g (Icc 0 1) (Icc a (h + a)) := by
+    intro x hx
+    dsimp [g]
+    exact ⟨by linarith [mul_nonneg hh.le hx.1],
+      by linarith [mul_le_mul_of_nonneg_left hx.2 hh.le]⟩
+  have hdg (x : ℝ) : HasDerivAt g h x := by
+    simpa [g] using ((hasDerivAt_id' x).const_mul h).add_const a
+  have hd₁ (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) :
+      HasDerivAt (w ∘ g) (h * d₁ (g x)) x := by
+    convert (h₁ (g x) (hg hx)).comp x (hdg x) using 1
+    ring
+  have hd₂ (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) :
+      HasDerivAt (fun y => h * d₁ (g y)) (h^2 * d₂ (g x)) x := by
+    convert ((h₂ (g x) (hg hx)).comp x (hdg x)).const_mul h using 1
+    · rfl
+    · ring
+  have hd₃ (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) :
+      HasDerivAt (fun y => h^2 * d₂ (g y)) (h^3 * d₃ (g x)) x := by
+    convert ((h₃ (g x) (hg hx)).comp x (hdg x)).const_mul (h^2) using 1
+    · rfl
+    · ring
+  have hc' : ContinuousOn (fun x => h^3 * d₃ (g x)) (Icc 0 1) :=
+    continuousOn_const.mul (hc.comp (by dsimp [g]; fun_prop) hg)
+  have hi := centered_cell_identity (w ∘ g) _ _ _ hd₁ hd₂ hd₃ hc'
+  have hthird : (∫ x : ℝ in 0..1, h^3 * d₃ (g x)) =
+      h^2 * d₂ (g 1) - h^2 * d₂ (g 0) :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (by simpa only [uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1)] using hd₃)
+      (hc'.intervalIntegrable_of_Icc zero_le_one)
+  let weight (x : ℝ) := x^2 * (1-x)^2
+  have hweight : Continuous weight := by dsimp [weight]; fun_prop
+  have hnonneg (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) : 0 ≤ h^3 * d₃ (g x) :=
+    mul_nonneg (pow_nonneg hh.le _) (hn (g x) (hg hx))
+  have hlo : 0 ≤ ∫ x : ℝ in 0..1, weight x * (h^3 * d₃ (g x)) := by
+    apply intervalIntegral.integral_nonneg zero_le_one
+    intro x hx
+    exact mul_nonneg (by dsimp [weight]; positivity) (hnonneg x hx)
+  have hhi : (∫ x : ℝ in 0..1, weight x * (h^3 * d₃ (g x))) ≤
+      (h^2 * d₂ (g 1) - h^2 * d₂ (g 0)) / 16 := by
+    rw [← hthird, div_eq_mul_inv, mul_comm, ← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_mono_on zero_le_one
+      ((hweight.continuousOn.mul hc').intervalIntegrable_of_Icc zero_le_one)
+      ((hc'.const_mul _).intervalIntegrable_of_Icc zero_le_one)
+    intro x hx
+    apply mul_le_mul_of_nonneg_right _ (hnonneg x hx)
+    have hl : 0 ≤ x * (1 - x) := mul_nonneg hx.1 (sub_nonneg.mpr hx.2)
+    have hu : x * (1 - x) ≤ 1/4 := by nlinarith [sq_nonneg (x-1/2)]
+    calc
+      weight x = (x * (1 - x))^2 := by dsimp [weight]; ring
+      _ ≤ (1/4 : ℝ)^2 := pow_le_pow_left₀ hl hu 2
+      _ = _ := by norm_num
+  let f (x : ℝ) := (Int.fract ((q : ℝ) * x) - 1/2) * w x
+  have hsub := intervalIntegral.smul_integral_comp_mul_add (a := 0) (b := 1) f h a
+  simp only [smul_eq_mul, mul_one, mul_zero, zero_add] at hsub
+  change h * (∫ x in 0..1, f (g x)) = (∫ x in a..(h+a), f x) at hsub
+  have hfract : (∫ x in 0..1, f (g x)) = ∫ x : ℝ in 0..1, (x-1/2) * (w ∘ g) x := by
+    apply intervalIntegral.integral_congr_Ioo_of_le zero_le_one
+    intro x hx
+    have hx' : (q : ℝ) * g x = (n : ℝ) + x := by
+      dsimp [g, h, a]
+      field_simp [hqR.ne']
+      ring
+    dsimp only [f, Function.comp_apply]
+    rw [hx', Int.fract_natCast_add, Int.fract_eq_self.mpr ⟨hx.1.le, hx.2⟩]
+  rw [hfract, hi] at hsub
+  simp only [Function.comp_apply, hg₀, hg₁] at hsub
+  change h * ((w (h+a) - w a) / 12 -
+    (∫ x : ℝ in 0..1, weight x * (h^3 * d₃ (g x))) / 24) = _ at hsub
+  rw [hg₀, hg₁] at hhi
+  change 0 ≤ (w (h+a) - w a) / (12 * (q : ℝ)) - (∫ x in a..(h+a), f x) ∧
+    (w (h+a) - w a) / (12 * (q : ℝ)) - (∫ x in a..(h+a), f x) ≤
+      (d₂ (h+a) - d₂ a) / (384 * (q : ℝ)^3)
+  rw [← hsub]
+  have hscale (c : ℝ) : c / (12 * (q : ℝ)) = h * (c / 12) := by
+    dsimp [h]
+    field_simp
+  have hscale' (c : ℝ) : c / (384 * (q : ℝ)^3) = h^3 * (c / 384) := by
+    dsimp [h]
+    field_simp
+  rw [hscale, hscale']
+  constructor
+  · nlinarith only [mul_nonneg hh.le hlo]
+  · nlinarith only [mul_le_mul_of_nonneg_left hhi hh.le]
 
 private theorem cellIntegral_const (a b c : ℝ) :
     (∫ u in a..b, (u - 1 / 2) * c) =
