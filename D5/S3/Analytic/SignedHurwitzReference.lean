@@ -35,7 +35,7 @@ theorem gram_scaling (w : V) : normSq (gramMap w) = 2*normSq w := by
   ring
 
 theorem chamber_bound (a b c d g : ℝ) (ha : 0 ≤ a) (hg : 0 ≤ g)
-    (hab : a+g ≤ b) (hbc : b+g ≤ c) (hcd : c+g ≤ d) :
+    (hab : a + g ≤ b) (hbc : b + g ≤ c) (hcd : c + g ≤ d) :
     14*g^2 ≤ a^2+b^2+c^2+d^2 := by
   have h₁ : g ≤ b := by linarith
   have h₂ : 2*g ≤ c := by linarith
@@ -44,7 +44,7 @@ theorem chamber_bound (a b c d g : ℝ) (ha : 0 ≤ a) (hg : 0 ≤ g)
     sq_le_sq' (by linarith : -c ≤ 2*g) h₂, sq_le_sq' (by linarith : -d ≤ 3*g) h₃]
 
 private theorem ordered_gap (a b g : ℝ) (h : |a| ≤ |b|)
-    (hp : g ≤ |b+a|) (hn : g ≤ |b-a|) : |a|+g ≤ |b| := by
+    (hp : g ≤ |b + a|) (hn : g ≤ |b - a|) : |a| + g ≤ |b| := by
   rcases le_total 0 a with ha | ha <;> rcases le_total 0 b with hb | hb
   · rw [abs_of_nonneg ha,abs_of_nonneg hb] at h ⊢
     rw [abs_of_nonneg (by linarith : 0 ≤ b-a)] at hn
@@ -85,11 +85,15 @@ theorem reference_norm (s : ℝ) : normSq (reference s) = 28*s^2 := by
 private theorem root_coeff (i j : Fin 4) (h : i ≠ j) :
     2 ≤ |gramMap (reference 1) i + gramMap (reference 1) j| ∧
     2 ≤ |gramMap (reference 1) i - gramMap (reference 1) j| := by
-  fin_cases i <;> fin_cases j <;> first | exact (h rfl).elim | norm_num [gramMap,reference,Matrix.cons_val_two,Matrix.cons_val_three,Matrix.vecHead,Matrix.vecTail]
+  fin_cases i <;> fin_cases j <;> first
+    | exact (h rfl).elim
+    | norm_num [gramMap, reference, Matrix.cons_val_two, Matrix.cons_val_three,
+        Matrix.vecHead, Matrix.vecTail]
 
 theorem reference_margin (s : ℝ) (hs : 0 ≤ s) : HasMargin (reference s) s := by
   have scale (i : Fin 4) : gramMap (reference s) i = gramMap (reference 1) i * s := by
-    fin_cases i <;> simp [gramMap,reference,Matrix.cons_val_two,Matrix.cons_val_three,Matrix.vecHead,Matrix.vecTail] <;> ring
+    fin_cases i <;> simp [gramMap, reference, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.vecHead, Matrix.vecTail] <;> ring
   intro i j hij
   rw [scale i,scale j,← add_mul,← sub_mul,abs_mul,abs_mul,abs_of_nonneg hs]
   exact ⟨mul_le_mul_of_nonneg_right (root_coeff i j hij).1 hs,
@@ -112,8 +116,8 @@ theorem unit_margin_le (w : V) (m : ℝ) (hm : 0 ≤ m) (hw : HasMargin w m)
   nlinarith [sq_nonneg (m - 1 / Real.sqrt 28)]
 
 theorem chamber_equality (a b c d g : ℝ) (ha : 0 ≤ a) (hg : 0 ≤ g)
-    (hab : a+g ≤ b) (hbc : b+g ≤ c) (hcd : c+g ≤ d)
-    (he : a^2+b^2+c^2+d^2 = 14*g^2) :
+    (hab : a + g ≤ b) (hbc : b + g ≤ c) (hcd : c + g ≤ d)
+    (he : a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 = 14 * g ^ 2) :
     a = 0 ∧ b = g ∧ c = 2*g ∧ d = 3*g := by
   have hb : g ≤ b := by linarith
   have hc : 2*g ≤ c := by linarith
@@ -184,7 +188,8 @@ private theorem pair_abs (w : V) (i j : Fin 4) (s t : Bool) :
       if t then |gramMap w i+gramMap w j| else |gramMap w i-gramMap w j| := by
   have hs : |(sign s : ℝ)| = 1 := by cases s <;> norm_num [sign]
   calc
-    _ = |2*overlap w (rootOutput i j s t)| := by rw [abs_mul,abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
+    _ = |2 * overlap w (rootOutput i j s t)| := by
+      rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
     _ = |(sign s : ℝ)| * |gramMap w i+(sign t : ℝ)*gramMap w j| := by rw [pair_reading,abs_mul]
     _ = _ := by rw [hs,one_mul]; cases t <;> simp [sign,sub_eq_add_neg]
 
@@ -211,7 +216,7 @@ theorem atlas_margin (w : V) (m : ℝ) : HasMargin w m ↔ ∀ k : Fin 24,
 
 /-- Any reading inside the open half-margin is uniquely closer to its generating sign. -/
 theorem decode_inside (w : V) (m z : ℝ) (hw : HasMargin w m) (k : Fin 24)
-    (hz : |z-K (overlap w (doubledOutput k))| < m/2) :
+    (hz : |z - K (overlap w (doubledOutput k))| < m / 2) :
     |z-K (overlap w (doubledOutput k))| < |z-K (-overlap w (doubledOutput k))| := by
   let d := overlap w (doubledOutput k)
   have h := (atlas_margin w m).mp hw k
