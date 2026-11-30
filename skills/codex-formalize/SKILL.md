@@ -411,6 +411,18 @@ Several machines drive this repository concurrently and `dev` advances roughly h
 - **A capacity or baseline red may be the baseline's fault, not yours**: a candidate diffed against an older base once made another driver's new file look like this lane's twelfth — the remedy was merging newer `dev` and re-pushing, not restructuring. Before treating a structural red as yours, re-sync and re-run.
 - **The remote branch may have been advanced by automation** (update-branch bots): if push is rejected, fetch the branch itself and follow the repository's merge-only synchronization policy. Never force-push. Checkpoint recoverable changes in their owning repositories, including before long checks and hand-off; publish only after Step 7's complete publication boundary, identified by its base, tip and cumulative diff.
 
+### Instance arguments during warning cleanup
+
+Read the declaration and its callers when Lean flags an instance missing from the statement.
+If only finiteness is needed in the proof, a `Finite` assumption can replace a `Fintype`
+assumption on an unfrozen declaration. If the proof needs neither instance, remove the
+unused binder. Include any Reg module that registers the affected theorem in `LEAN_TARGETS`.
+When removing a binder changes the registered law's telescope, compare its `sourceSelection`
+coordinates, readout path, and state binder with the new binder order. In the scoped report,
+check the registration's validation state and confirm that the certificate still selects the
+same mathematical inputs and readout. Before publication, rebuild the callers and compare
+their declaration records, including any frozen statement pins.
+
 ### Process honesty
 
 - **Never claim a build result without its exit code.** A seat once reported `lake` green while the build failed; since then the dispatcher re-runs the build at collection and a false green is a terminal lane offense. Report the command and the exit code; quiet output and elapsed time are not evidence.

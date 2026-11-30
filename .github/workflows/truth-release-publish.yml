@@ -148,6 +148,11 @@ jobs:
           TRUTH_RELEASE_BASE: ${{ runner.temp }}/truth-base
           TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
         run: bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
+      - name: Verify the assembled Truth archive before upload
+        if: steps.reports.outputs.existing == ''
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@838017d96a2d7a1c81e4390a9c01747ed77728c1
+        with:
+          assets: ${{ runner.temp }}/truth-assets
       - name: Save the prepared Scribe resources
         if: steps.generate.outputs.scribe_cache_ready == 'true' && steps.scribe-cache.outputs.cache-hit != 'true'
         continue-on-error: true
