@@ -180,25 +180,6 @@ private theorem corank_one_full_spark [DecidableEq V] {A : Matrix V V (ZMod 2)}
 
 variable (G : SimpleGraph V)
 
-private theorem zero_mem_feasible_iff : 0 ∈ feasibleRanks G (ZMod 2) ↔ G = ⊥ := by
-  constructor
-  · rintro ⟨A, hA, _, hr⟩
-    rw [SimpleGraph.eq_bot_iff_forall_not_adj]
-    have hzero := Submodule.finrank_eq_zero.mp (A.rank_eq_finrank_span_cols.symm.trans hr)
-    intro i j hadj
-    have hm : A.col j ∈ Submodule.span (ZMod 2) (Set.range A.col) :=
-      Submodule.subset_span ⟨j, rfl⟩
-    rw [hzero, Submodule.mem_bot] at hm
-    exact ((hA i j hadj.ne).mpr hadj) (congrFun hm i)
-  · intro hg
-    refine ⟨0, ?_, ?_, Matrix.rank_zero⟩
-    · intro i j _
-      simp [hg]
-    · intro S hS
-      rw [Matrix.rank_zero, card_eq_zero] at hS
-      subst S
-      exact linearIndependent_empty_type
-
 private theorem laplacian_has_pattern [DecidableEq V] [DecidableRel G.Adj] :
     HasGraphPattern G (ZMod 2) (G.lapMatrix (ZMod 2)) := by
   intro i j hij
@@ -411,11 +392,12 @@ theorem binary_minimum_rank_eq :
     unfold binaryMinimumRankFormula
     by_cases hbot : G = ⊥
     · simp only [if_pos hbot]
-      exact ⟨(zero_mem_feasible_iff G).mpr hbot, fun _ _ => Nat.zero_le _⟩
+      exact ⟨(rank_eq_zero_iff_edgeless G (ZMod 2)).mpr hbot, fun _ _ => Nat.zero_le _⟩
     have hcard : 0 < Fintype.card V := by
       obtain ⟨v, _, _⟩ := SimpleGraph.ne_bot_iff_exists_adj.mp hbot
       exact Fintype.card_pos_iff.mpr ⟨v⟩
-    have hzero : 0 ∉ feasibleRanks G (ZMod 2) := fun h => hbot ((zero_mem_feasible_iff G).mp h)
+    have hzero : 0 ∉ feasibleRanks G (ZMod 2) := fun h =>
+      hbot ((rank_eq_zero_iff_edgeless G (ZMod 2)).mp h)
     simp only [if_neg hbot]
     by_cases htop : G = ⊤
     · simp only [if_pos htop]
