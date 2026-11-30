@@ -1,0 +1,42 @@
+---
+bibkey: sikora2026alon
+authors: Witold Sikora
+year: 2026
+title: An Alon–Tarsi Analogue Of Ohba's Theorem
+doi: null
+url: https://arxiv.org/html/2611.37757v1#S9.Thmtheorem2
+claim: Question 9.2 asks whether the clipped collapse predicts the Alon–Tarsi join threshold to within a bound depending only on the chromatic number.
+strata_touched:
+  - D5/S3/Combinatorics/Graph/Coloring/SikoraAlonTarsiGapRefutation
+license: citation-only
+triage: anchor
+---
+
+<!-- GID: D5/L/Algebra/sikora2026alon -->
+
+# An Alon–Tarsi analogue of Ohba's theorem
+
+[Question 9.2 of arXiv:2611.37757v1](https://arxiv.org/html/2611.37757v1#S9.Thmtheorem2)
+asks whether $|f(G)-\max_\pi(\operatorname{AT}(M_\pi)-\chi)|$ is bounded by a
+function of $\chi$. The input is a nonempty finite simple graph, with
+disconnected graphs allowed. Here $\chi=\chi(G)$ and $f(G)$ is the least
+$k\ge 0$ for which $\operatorname{AT}(G\vee K_k)=\chi+k$. Theorem 1.1
+guarantees that this least value exists.
+[Definition of $f$ and Theorem 1.1](https://arxiv.org/html/2611.37757v1#S1.Thmtheorem1)
+
+Each $\pi$ is a partition into exactly $\chi$ nonempty independent classes.
+For classes $V_i,V_j$, the multiplicity in Question 9.2 is
+$\max(1,e(V_i,V_j)-|V_i|-|V_j|+2)$. The Alon–Tarsi number is the least $d$
+for which the product of oriented edge differences has a nonzero coefficient
+with every exponent less than $d$. Reversing an edge multiplies the whole
+product by $-1$ and preserves its nonzero coefficients.
+[Formula (1.1)](https://arxiv.org/html/2611.37757v1#S1.E1) ·
+[Polynomial conventions](https://arxiv.org/html/2611.37757v1#S2)
+
+For $G=K_{m,m}\sqcup m^2K_1$ with $m\ge1$, every proper two-colouring puts
+all $m^2$ edges across its classes. Their sizes sum to $2m+m^2$, so the
+clipped multiplicity is one. The two-vertex collapse has
+$\operatorname{AT}(M_\pi)=2$ for every $\pi$. Theorem 1.4 gives the exact
+threshold $f(G)=\lfloor(m-1)^2/2\rfloor$. The complete bipartite component
+has circuit rank $m^2-2m+1$ and each isolated vertex has circuit rank zero.
+[Theorem 1.4](https://arxiv.org/html/2611.37757v1#S1.Thmtheorem4)
