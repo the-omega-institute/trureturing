@@ -24,11 +24,7 @@ open scoped Interval
 
 private theorem abs_sin_nat_mul_le (n : ℕ) (x : ℝ) :
     |Real.sin ((n : ℝ) * x)| ≤ n * |Real.sin x| := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Nat.cast_succ, add_mul, one_mul]
-    exact (Real.abs_sin_add_le _ _).trans (by rw [add_mul, one_mul]; exact add_le_add ih le_rfl)
+  simpa [nsmul_eq_mul] using Real.abs_sin_sum_le (Finset.range n) (fun _ => x)
 
 private theorem one_sub_cos_nat_mul_le (n : ℕ) (x : ℝ) :
     1 - Real.cos ((n : ℝ) * x) ≤ (n : ℝ)^2 * (1 - Real.cos x) := by
