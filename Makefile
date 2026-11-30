@@ -91,8 +91,12 @@ warm-donor: require-full-build
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
 
+lean-report-scoped: export LEAN_TARGETS
 lean-report-scoped:
-	@/bin/bash tools/scripts/report/lean-report-scoped.sh --targets "$(LEAN_TARGETS)"
+	@mise exec -- tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
+		trureturing-lean-report produce --repository . --targets "$$LEAN_TARGETS" \
+		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
+		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
 
 lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 	@python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
