@@ -49,21 +49,24 @@ private def blockChoices (C : I → Finset (Edges G)) : (I ⊕ (I × I)) → Fin
   | .inl j => singleChoices (C j)
   | .inr (j,k) => singleChoices (C j ∪ C k) ∪ allowedPairs (C j) (C k)
 
+omit [DecidableEq (Edges G)] in
 private theorem disconnected_mono {S T : Finset (Edges G)} (h : S ⊆ T) :
     DisconnectedAfter G S → DisconnectedAfter G T := by
   rintro ⟨U, hU, hUc, hcut⟩
   exact ⟨U, hU, hUc, fun x hx y hy e he => h (hcut x hx y hy e he)⟩
 
-private def part (S : Finset (Edges G)) (f : S ↪ I) (B : (I ⊕ (I × I))) : Finset (Edges G) :=
+private def part (S : Finset (Edges G)) (f : S ↪ I) (B : I ⊕ (I × I)) : Finset (Edges G) :=
   @Finset.filter _ (fun e => ∃ he : e ∈ S, f ⟨e,he⟩ ∈ blockIndices B)
     (fun _ => Classical.propDecidable _) S
 
+omit [DecidableEq (Edges G)] in
 private theorem mem_part {S : Finset (Edges G)} {f : S ↪ I} {B : (I ⊕ (I × I))} {e : Edges G} :
     e ∈ part S f B ↔ ∃ he : e ∈ S, f ⟨e,he⟩ ∈ blockIndices B := by
   simp only [part, mem_filter]
   exact ⟨fun h => h.2, fun h => ⟨h.choose, h⟩⟩
 
-private theorem part_card_le (S : Finset (Edges G)) (f : S ↪ I) (B : (I ⊕ (I × I))) :
+omit [DecidableEq (Edges G)] in
+private theorem part_card_le (S : Finset (Edges G)) (f : S ↪ I) (B : I ⊕ (I × I)) :
     (part S f B).card ≤ (blockIndices B).card := by
   let g (e : part S f B) : blockIndices B :=
     ⟨f ⟨e.1, (mem_part.mp e.2).choose⟩, (mem_part.mp e.2).choose_spec⟩
@@ -73,7 +76,7 @@ private theorem part_card_le (S : Finset (Edges G)) (f : S ↪ I) (B : (I ⊕ (I
   exact congrArg (fun e : S => e.1) (f.injective (congrArg Subtype.val h))
 
 private theorem part_allowed {C : I → Finset (Edges G)} {S : Finset (Edges G)} (f : S ↪ I)
-    (hf : ∀ e : S, e.1 ∈ C (f e)) (hS : ¬ DisconnectedAfter G S) (B : (I ⊕ (I × I))) :
+    (hf : ∀ e : S, e.1 ∈ C (f e)) (hS : ¬ DisconnectedAfter G S) (B : I ⊕ (I × I)) :
     part S f B ∈ blockChoices C B := by
   classical
   have hm {e} (he : e ∈ part S f B) :
@@ -165,7 +168,7 @@ private theorem mem_recover {P : List (Finset (Edges G))} {e : Edges G} :
       change e ∈ a ∪ recover P ↔ _
       simp [ih, or_and_right, exists_or, eq_comm]
 
-private theorem profile_weight (S : Finset (Edges G)) (f : S ↪ I) (L : List ((I ⊕ (I × I))))
+private theorem profile_weight (S : Finset (Edges G)) (f : S ↪ I) (L : List (I ⊕ (I × I)))
     (hL : L.Pairwise (fun A B => Disjoint (blockIndices A) (blockIndices B))) :
     weight Finset.card (L.map (part S f)) = (recover (L.map (part S f))).card := by
   induction L with
@@ -184,7 +187,7 @@ private theorem profile_weight (S : Finset (Edges G)) (f : S ↪ I) (L : List ((
     exact disjoint_left.mp (hL.1 D hD) hb hd
 
 private theorem profile_recovers (S : Finset (Edges G)) (f : S ↪ I) [Fintype I]
-    (L : List ((I ⊕ (I × I)))) (hCover : allBlockIndices L = univ) :
+    (L : List (I ⊕ (I × I))) (hCover : allBlockIndices L = univ) :
     recover (L.map (part S f)) = S := by
   ext e
   rw [mem_recover]
@@ -198,7 +201,7 @@ private theorem profile_recovers (S : Finset (Edges G)) (f : S ↪ I) [Fintype I
     exact ⟨_, List.mem_map_of_mem hB, mem_part.mpr ⟨he,hfB⟩⟩
 
 private theorem profile_admissible {C : I → Finset (Edges G)} {S : Finset (Edges G)} (f : S ↪ I)
-    (hf : ∀ e : S, e.1 ∈ C (f e)) (hS : ¬ DisconnectedAfter G S) (L : List ((I ⊕ (I × I)))) :
+    (hf : ∀ e : S, e.1 ∈ C (f e)) (hS : ¬ DisconnectedAfter G S) (L : List (I ⊕ (I × I))) :
     L.map (part S f) ∈ profiles (L.map (blockChoices C)) := by
   induction L with
   | nil => simp [profiles]
@@ -216,13 +219,13 @@ def connectedDeletions (G : Graph V E) [Fintype (Edges G)] (n : ℕ) :
 
 private theorem direct_deletion_bound [Fintype (Edges G)] [Fintype I]
     {C : I → Finset (Edges G)} (hC : IsBinaryCycleBasis C) (hG : G.toSimpleGraph.Connected)
-    (L : List ((I ⊕ (I × I))))
+    (L : List (I ⊕ (I × I)))
     (hDisj : L.Pairwise (fun A B => Disjoint (blockIndices A) (blockIndices B)))
     (hCover : allBlockIndices L = univ) (n : ℕ) :
     (connectedDeletions G n).card ≤
       ((L.map (fun B => countingPolynomial Finset.card (blockChoices C B))).prod).coeff n := by
   classical
-  letI : Nonempty (Vertices G) := hG.nonempty
+  let : Nonempty (Vertices G) := hG.nonempty
   have memD {S : Finset (Edges G)} (hS : S ∈ connectedDeletions G n) :
       S.card = n ∧ (spanningDeletion G S).toSimpleGraph.Connected := by
     simpa [connectedDeletions] using hS
@@ -301,7 +304,7 @@ private theorem compatible_card (A B : Finset α) :
       exact and_comm
     rw [eqF]
     by_cases h : b ∈ A ∧ a ∈ B
-    · simp [h, hsub.mpr h, hab, card_pair]
+    · simp [h, hsub.mpr h, hab]
     · simp [h, mt hsub.mp h]
   have hextra : ((compatible A B).filter fun S => S ⊆ T) = T.powersetCard 2 := by
     ext S
@@ -373,7 +376,8 @@ def cutFactor (C : I → Finset (Edges G)) (corrected : Bool) : (I ⊕ (I × I))
     1 + monomial 1 (A.card + B.card - t) +
       monomial 2 (A.card * B.card - t - t.choose 2 - cuts)
 
-private theorem corrected_factor_exact (C : I → Finset (Edges G)) (B : (I ⊕ (I × I))) :
+omit [DecidableEq I] in
+private theorem corrected_factor_exact (C : I → Finset (Edges G)) (B : I ⊕ (I × I)) :
     countingPolynomial Finset.card (blockChoices C B) = cutFactor C true B := by
   classical
   rcases B with j | ⟨j,k⟩
@@ -395,7 +399,7 @@ private theorem corrected_factor_exact (C : I → Finset (Edges G)) (B : (I ⊕ 
         rw [compatible_card_two hS.1]), sum_const, ← map_nsmul]
       simp
     have hunion := card_inter_add_card_union (C j) (C k)
-    simp only [blockChoices, cutFactor, if_true]
+    simp only [blockChoices, cutFactor, ite_true]
     change countingPolynomial Finset.card
       (singleChoices (C j ∪ C k) ∪ allowedPairs (C j) (C k)) = _
     rw [show countingPolynomial Finset.card
@@ -408,7 +412,7 @@ private theorem corrected_factor_exact (C : I → Finset (Edges G)) (B : (I ⊕ 
 
 private theorem exact_connected_deletion_bound [Fintype (Edges G)] [Fintype I]
     {C : I → Finset (Edges G)} (hC : IsBinaryCycleBasis C) (hG : G.toSimpleGraph.Connected)
-    (L : List ((I ⊕ (I × I))))
+    (L : List (I ⊕ (I × I)))
     (hDisj : L.Pairwise (fun A B => Disjoint (blockIndices A) (blockIndices B)))
     (hCover : allBlockIndices L = univ) (n : ℕ) :
     (connectedDeletions G n).card ≤ ((L.map (cutFactor C true)).prod).coeff n := by
@@ -419,7 +423,8 @@ def blockCuts (C : I → Finset (Edges G)) : (I ⊕ (I × I)) → ℕ
   | .inl _ => 0
   | .inr (j,k) => (excludedPairs (C j) (C k)).card
 
-private theorem cutFactor_add (C : I → Finset (Edges G)) (B : (I ⊕ (I × I))) :
+omit [DecidableEq I] in
+private theorem cutFactor_add (C : I → Finset (Edges G)) (B : I ⊕ (I × I)) :
     cutFactor C false B = cutFactor C true B + monomial 2 (blockCuts C B) := by
   classical
   rcases B with j | ⟨j,k⟩
@@ -436,10 +441,11 @@ private theorem cutFactor_add (C : I → Finset (Edges G)) (B : (I ⊕ (I × I))
     rw [Nat.sub_zero, add_assoc (1 + monomial 1 _), ← map_add, Nat.sub_add_cancel hle]
 
 /-- The product of the single-block factors for a list of basis-index blocks. -/
-def cutProduct (C : I → Finset (Edges G)) (corrected : Bool) (L : List ((I ⊕ (I × I)))) :
+def cutProduct (C : I → Finset (Edges G)) (corrected : Bool) (L : List (I ⊕ (I × I))) :
     Polynomial ℕ := (L.map (cutFactor C corrected)).prod
 
-private theorem cutProduct_le (C : I → Finset (Edges G)) (L : List ((I ⊕ (I × I)))) (n : ℕ) :
+omit [DecidableEq I] in
+private theorem cutProduct_le (C : I → Finset (Edges G)) (L : List (I ⊕ (I × I))) (n : ℕ) :
     (cutProduct C true L).coeff n ≤ (cutProduct C false L).coeff n := by
   induction L generalizing n with
   | nil => rfl
@@ -452,7 +458,8 @@ private theorem cutProduct_le (C : I → Finset (Edges G)) (L : List ((I ⊕ (I 
       exact Nat.le_add_right _ _
     · exact ih
 
-private theorem cutProduct_const (C : I → Finset (Edges G)) (h : Bool) (L : List ((I ⊕ (I × I)))) :
+omit [DecidableEq I] in
+private theorem cutProduct_const (C : I → Finset (Edges G)) (h : Bool) (L : List (I ⊕ (I × I))) :
     (cutProduct C h L).coeff 0 = 1 := by
   induction L with
   | nil => simp [cutProduct]
@@ -461,11 +468,12 @@ private theorem cutProduct_const (C : I → Finset (Edges G)) (h : Bool) (L : Li
     rw [mul_coeff_zero, ih, mul_one]
     rcases B with j | ⟨j,k⟩ <;> simp [cutFactor, coeff_add, coeff_monomial]
 
-private theorem cutProduct_strict_at_two (C : I → Finset (Edges G)) (L : List ((I ⊕ (I × I))))
+omit [DecidableEq I] in
+private theorem cutProduct_strict_at_two (C : I → Finset (Edges G)) (L : List (I ⊕ (I × I)))
     (hex : ∃ B ∈ L, 0 < blockCuts C B) :
     (cutProduct C true L).coeff 2 < (cutProduct C false L).coeff 2 := by
   induction L with
-  | nil => simpa using hex
+  | nil => simp at hex
   | cons B L ih =>
     change (cutFactor C true B * cutProduct C true L).coeff 2 <
       (cutFactor C false B * cutProduct C false L).coeff 2
@@ -498,7 +506,7 @@ private def capacity : (I ⊕ (I × I)) → ℕ
   | .inl _ => 1
   | .inr _ => 2
 
-private theorem capacity_sum (L : List ((I ⊕ (I × I))))
+private theorem capacity_sum (L : List (I ⊕ (I × I)))
     (hL : ∀ j k, Sum.inr (j,k) ∈ L → j ≠ k)
     (hDisj : L.Pairwise (fun A B => Disjoint (blockIndices A) (blockIndices B))) :
     (L.map capacity).sum = (allBlockIndices L).card := by
@@ -518,17 +526,19 @@ private theorem capacity_sum (L : List ((I ⊕ (I × I))))
     simp only [List.map_cons, List.sum_cons, allBlockIndices]
     rw [card_union_of_disjoint hdis, hcap, ih (fun j k hm => hL j k (List.mem_cons_of_mem _ hm)) hd]
 
-private theorem cutFactor_degree_le (C : I → Finset (Edges G)) (h : Bool) (B : (I ⊕ (I × I))) :
+omit [DecidableEq I] in
+private theorem cutFactor_degree_le (C : I → Finset (Edges G)) (h : Bool) (B : I ⊕ (I × I)) :
     (cutFactor C h B).natDegree ≤ capacity B := by
   apply natDegree_le_iff_coeff_eq_zero.mpr
   intro n hn
   rcases B with j | ⟨j,k⟩ <;>
     simp only [capacity] at hn <;>
     simp [cutFactor, coeff_add, coeff_monomial, coeff_one, show n ≠ 0 by omega,
-      show 1 ≠ n by omega, show n ≠ 1 by omega,
-      show (if n = 2 then 0 else 0 : ℕ) = 0 by simp] <;> split <;> omega
+      show 1 ≠ n by omega]
+  split <;> omega
 
-private theorem cutProduct_top (C : I → Finset (Edges G)) (h : Bool) (L : List ((I ⊕ (I × I)))) :
+omit [DecidableEq I] in
+private theorem cutProduct_top (C : I → Finset (Edges G)) (h : Bool) (L : List (I ⊕ (I × I))) :
     (cutProduct C h L).natDegree ≤ (L.map capacity).sum ∧
     (cutProduct C h L).coeff (L.map capacity).sum =
       (L.map fun B => (cutFactor C h B).coeff (capacity B)).prod := by
@@ -547,7 +557,7 @@ private theorem product_strict_of_positive {α : Type*} (L : List α) (p q : α 
     (hle : ∀ a ∈ L, p a ≤ q a) (hpos : ∀ a ∈ L, 0 < q a)
     (hlt : ∃ a ∈ L, p a < q a) : (L.map p).prod < (L.map q).prod := by
   induction L with
-  | nil => simpa using hlt
+  | nil => simp at hlt
   | cons a L ih =>
     change p a * (L.map p).prod < q a * (L.map q).prod
     obtain ⟨b,hb,hbp⟩ := hlt
@@ -568,14 +578,14 @@ private theorem product_strict_of_positive {α : Type*} (L : List α) (p q : α 
 
 private theorem cutProduct_strict_at_rank [Fintype (Edges G)] [Fintype (Vertices G)] [Fintype I]
     {C : I → Finset (Edges G)} (hC : IsBinaryCycleBasis C) (hG : G.toSimpleGraph.Connected)
-    (L : List ((I ⊕ (I × I))))
+    (L : List (I ⊕ (I × I)))
     (hL : ∀ j k, Sum.inr (j,k) ∈ L → j ≠ k)
     (hDisj : L.Pairwise (fun A B => Disjoint (blockIndices A) (blockIndices B)))
     (hCover : allBlockIndices L = univ) (hex : ∃ B ∈ L, 0 < blockCuts C B) :
     (cutProduct C true L).coeff (Fintype.card (Edges G) + 1 - Fintype.card (Vertices G)) <
       (cutProduct C false L).coeff (Fintype.card (Edges G) + 1 - Fintype.card (Vertices G)) := by
   classical
-  letI : Nonempty (Vertices G) := hG.nonempty
+  let : Nonempty (Vertices G) := hG.nonempty
   let r := Fintype.card (Edges G) + 1 - Fintype.card (Vertices G)
   change (cutProduct C true L).coeff r < (cutProduct C false L).coeff r
   have hr : (L.map capacity).sum = r := by
@@ -617,14 +627,14 @@ private theorem spanningDeletion_tree_iff [Fintype (Edges G)] [Fintype (Vertices
         S.card = Fintype.card (Edges G) + 1 - Fintype.card (Vertices G) := by
   classical
   let H := spanningDeletion G S
-  letI : Fintype (Vertices H) := ‹Fintype (Vertices G)›
+  let : Fintype (Vertices H) := ‹Fintype (Vertices G)›
   change IsLabelledTree H ↔ H.toSimpleGraph.Connected ∧ _
   let surviving : Edges H ≃ {e : Edges G // e ∉ S} :=
     { toFun := fun e => ⟨⟨e.1, e.2.1⟩, fun he => e.2.2 ⟨⟨e.1, e.2.1⟩, he, rfl⟩⟩
       invFun := fun e => ⟨e.1.1, e.1.2, by simpa [H, spanningDeletion] using e.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  letI : Finite (Edges H) := Finite.of_equiv _ surviving.symm
+  let : Finite (Edges H) := Finite.of_equiv _ surviving.symm
   have hsurv : Nat.card (Edges H) = Fintype.card (Edges G) - S.card := by
     rw [Nat.card_congr surviving, Nat.card_eq_fintype_card, Fintype.card_subtype_compl,
       Fintype.card_coe]
@@ -644,9 +654,9 @@ private theorem spanningDeletion_tree_iff [Fintype (Edges G)] [Fintype (Vertices
     have hinj : Function.Injective lift := by
       intro a b hab
       exact Subtype.ext ((hEnds a).symm.trans ((congrArg edgeEnds hab).trans (hEnds b)))
-    letI : Finite H.toSimpleGraph.edgeSet := Finite.of_injective lift hinj
-    letI : Fintype H.toSimpleGraph.edgeSet := Fintype.ofFinite _
-    letI : Fintype (Edges H) := Fintype.ofFinite _
+    let : Finite H.toSimpleGraph.edgeSet := Finite.of_injective lift hinj
+    let : Fintype H.toSimpleGraph.edgeSet := Fintype.ofFinite _
+    let : Fintype (Edges H) := Fintype.ofFinite _
     have hlower := hconn.card_vert_le_card_edgeSet_add_one
     have hupper := card_simple_edgeSet_le H
     change Nat.card (Vertices H) ≤ Nat.card H.toSimpleGraph.edgeSet + 1 at hlower
@@ -676,7 +686,7 @@ private theorem spanningTrees_card [Fintype (Edges G)] [Fintype (Vertices G)]
   · intro K hK
     simp only [mem_coe, spanningTrees, mem_filter] at hK
     obtain ⟨hc, hs⟩ := (spanningDeletion_tree_iff hG Kᶜ).mp hK.2
-    simpa [connectedDeletions, hc, hs]
+    simp [connectedDeletions, hc, hs]
   · intro S hS
     simp only [mem_coe, connectedDeletions, mem_filter, mem_powersetCard] at hS
     simp only [mem_coe, spanningTrees, mem_filter, mem_powerset, subset_univ, true_and]
@@ -692,7 +702,7 @@ At cycle rank the deletion count equals the labelled spanning-tree count.
 A compatible two-edge cut makes the coefficient bound strict in degree two and at cycle rank. -/
 theorem connected_deletions_and_spanning_trees_le_cut_product [Fintype (Edges G)] [Fintype (Vertices G)] [Fintype I]
     {C : I → Finset (Edges G)} (hC : IsBinaryCycleBasis C) (hG : G.toSimpleGraph.Connected)
-    (L : List ((I ⊕ (I × I))))
+    (L : List (I ⊕ (I × I)))
     (hPairs : ∀ j k, Sum.inr (j,k) ∈ L → j ≠ k)
     (hDisj : L.Pairwise (fun A B => Disjoint (blockIndices A) (blockIndices B)))
     (hCover : allBlockIndices L = univ) :

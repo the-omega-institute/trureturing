@@ -55,7 +55,7 @@ $
 
 Consequently any nonempty paired overlap makes the degree-one upper bound strictly smaller. The defect compares the two upper bounds.
 
-## Second question in §4
+### Second question in §4
 
 > How can the lengths of the basis cycles and the cutset structure of the graph be used together to improve estimates for the numbers of deletable edge sets and spanning trees?
 
