@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scope: ${{ fromJSON(inputs.smoke && '[218]' || '[218,219,373]') }}
+        scope: [218, 219, 373]
         repeat: ${{ fromJSON(inputs.smoke && '[0]' || '[0,1,2,3,4]') }}
     env:
       GH_TOKEN: ${{ github.token }}
@@ -60,7 +60,7 @@ jobs:
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
         run: |
           if [[ "$REQUEST_CGROUP" == true ]]; then
-            [[ "$REQUESTED_SHA" == f74cd2c08d30b9e90e665aaeba1035db38e2c3fc ]]
+            [[ "$REQUESTED_SHA" == 8df9caa5e507f571660fa5312ac7c649ace07277 ]]
           elif [[ -n "$REQUESTED_SHA" && "$REQUESTED_SHA" != 4f11a022a4a644e7e7dc744709b1a22d97f6eb94 ]]; then
             echo 'Unknown scoped-report candidate commit' >&2
             exit 1
@@ -237,7 +237,15 @@ jobs:
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: |
           python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          python3 tools/scripts/worktree/lean_module_cache.py --repository "$PWD" restore --lake-seed --targets-file "$RUNNER_TEMP/bench/targets"
+          python3 tools/scripts/worktree/lean_module_cache.py --repository "$PWD" restore --lake-seed --targets-file "$RUNNER_TEMP/bench/targets" | tee "$RUNNER_TEMP/bench/compiler-restore.log"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          area = Path(os.environ["RUNNER_TEMP"]) / "bench"
+          rows = [json.loads(line) for line in (area / "compiler-restore.log").read_text().splitlines() if line.startswith('{') and '"compiler_seeded"' in line]
+          assert len(rows) == 1 and rows[0]["source"] and rows[0]["compiler_seeded"] + rows[0]["compiler_restored"] > 0, rows
+          (area / "compiler-restore.json").write_text(json.dumps(rows[0], sort_keys=True))
+          PY
       - name: Prepare shared compiler inputs and time the candidate report additions
         run: |
           bash tools/scripts/worktree/lean-cache-run.sh python3 -B tools/benchmarks/scoped_report.py prepare --area "$RUNNER_TEMP/bench"
@@ -261,7 +269,7 @@ jobs:
           compression-level: 0
           retention-days: 1
       - name: 验证报告内容核验后的实际并发
-        if: inputs.smoke && inputs.request_cgroup
+        if: inputs.smoke && inputs.request_cgroup && matrix.scope == 218
         run: |
           python3 -B - <<'PY'
           import json
@@ -315,7 +323,7 @@ jobs:
           print(json.dumps(observations, sort_keys=True))
           PY
       - uses: actions/upload-artifact@v6
-        if: inputs.smoke && inputs.request_cgroup
+        if: inputs.smoke && inputs.request_cgroup && matrix.scope == 218
         with:
           name: production-auto-218
           path: ${{ runner.temp }}/bench/production-auto.json
@@ -400,6 +408,9 @@ jobs:
         with:
           path: |
             ${{ runner.temp }}/bench/comparison.json
+            ${{ runner.temp }}/bench/compiler-restore.json
+            ${{ runner.temp }}/bench/compiled.json
+            ${{ runner.temp }}/bench/reference.json
             ${{ runner.temp }}/bench/build-server-*.json
           name: comparison-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
           if-no-files-found: warn

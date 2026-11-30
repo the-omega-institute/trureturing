@@ -191,7 +191,8 @@ def smoke_trial(driver_path, area, cgroup_parent):
     import runpy
     sys.path.insert(0, str(driver_path.parent))
     bench = runpy.run_path(str(driver_path))
-    bench['pinned'](218)
+    scope = int(os.environ['SCOPE'])
+    bench['pinned'](scope)
     if platform.machine() != 'aarch64' or os.environ['RUNNER_ARCH'] != 'ARM64':
         raise ValueError('smoke requires the fixed ARM host')
     evidence = Path(os.environ['RUNNER_TEMP']) / 'results'
@@ -200,14 +201,16 @@ def smoke_trial(driver_path, area, cgroup_parent):
         launcher = Path(temp) / 'cgroup-launch'
         subprocess.run(['cc', '-O2', '-Wall', '-Werror', driver_path.with_name('cgroup_launch.c'),
                         '-o', launcher], check=True)
-        drivers = [('historical', 1)] if bench['historical']() else bench['CONFIGS']
-        for driver, workers in drivers:
-            bench['trial'](area, 218, 0, 'local', driver, workers, evidence, cgroup_parent, launcher)
+        cases = [('local', 'historical', 1)] if bench['historical']() else [
+            (scenario, 'direct', 'auto') for scenario in bench['SCENARIOS']]
+        for scenario, driver, workers in cases:
+            bench['trial'](area, scope, 0, scenario, driver, workers, evidence, cgroup_parent, launcher)
     if bench['historical']():
         import request_cgroup
         rows = [json.loads(path.read_bytes()) for path in evidence.glob('*.json')]
-        if {(row['driver'], row['workers']) for row in rows} != {('historical', 1), *bench['CONFIGS']} or len(rows) != 4:
-            raise ValueError('incomplete four-path smoke')
+        expected = {('local', 'historical', 1)} | {(s, 'direct', 'auto') for s in bench['SCENARIOS']}
+        if {(r['scenario'], r['driver'], r['workers']) for r in rows} != expected or len(rows) != len(expected):
+            raise ValueError('incomplete original and production auto requests')
         request_cgroup.validate_set(rows)
         for key in ('consumers', 'verdicts', 'snapshot', 'run', 'integration', 'image', 'input_scope_hash',
                     'compiled_sha256', 'semantic_origins_sha256', 'source_inputs_sha256'):
@@ -219,7 +222,7 @@ def smoke_trial(driver_path, area, cgroup_parent):
         direct = [row for row in rows if row['driver'] != 'historical']
         if any(row['outputs'] != direct[0]['outputs'] for row in direct):
             raise ValueError('candidate report provenance differs between drivers')
-        print('Four local requests validated under the same delegated service', flush=True)
+        print('Four production auto scenarios matched their original reference', flush=True)
 
 
 def main():
@@ -257,7 +260,7 @@ def main():
         elif mode == 'measure':
             driver = Path(sys.argv[2]).resolve(strict=True)
             if os.environ.get('SMOKE') == 'true':
-                if os.environ['SCOPE'] != '218' or os.environ['REPEAT'] != '0':
+                if os.environ['SCOPE'] not in ('218', '219', '373') or os.environ['REPEAT'] != '0':
                     raise ValueError('unexpected historical snapshot or round for smoke')
                 area = Path(sys.argv[sys.argv.index('--area') + 1])
                 command = [sys.executable, '-B', str(Path(__file__).resolve()), 'smoke', str(driver), str(area)]
