@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {chmod, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
-import {get, put} from './run.mjs';
+import {get, put, compilerUnit} from './run.mjs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {zstdCompressSync} from 'node:zlib';
+import {mkdir} from 'node:fs/promises';
 
 const repo = 'the-omega-institute/trureturing';
 const protectedRef = 'refs/heads/dev';
@@ -108,12 +112,20 @@ test('only the protected report workflow can reserve, upload and finalize single
   const existing = hash('existing');
   const finalized = [];
   const uploads = [];
+  let throttledUpload = false;
+  let reservations = 0;
+  let finalizeAttempts = 0;
   environment(t, async (url, options) => {
     if (url.host === 'blob.test') {
       assert.equal(options.method, 'PUT');
       assert.equal(options.headers['x-ms-blob-type'], 'BlockBlob');
       assert.equal(options.headers['Content-Length'], String(payload.length));
       assert.equal(options.headers.Authorization, undefined);
+      if (!throttledUpload) {
+        throttledUpload = true;
+        assert.deepEqual(Buffer.from(await new Response(options.body).arrayBuffer()), payload);
+        return new Response(null, {status: 429, headers: {'retry-after': '0'}});
+      }
       uploads.push(Buffer.from(await new Response(options.body).arrayBuffer()));
       return new Response(null, {status: 201});
     }
@@ -123,23 +135,101 @@ test('only the protected report workflow can reserve, upload and finalize single
     switch (rpcMethod(url)) {
       case 'GetCacheEntryDownloadURL':
         return request.key === key(existing) ? json({ok: true, matched_key: key(existing)}) : json({ok: false});
-      case 'CreateCacheEntry': return json({ok: true, signed_upload_url: 'https://blob.test/upload'});
+      case 'CreateCacheEntry':
+        reservations++;
+        return json({ok: true, signed_upload_url: 'https://blob.test/upload'});
       case 'FinalizeCacheEntryUpload':
+        if (++finalizeAttempts === 1) return new Response(null, {status: 429, headers: {'retry-after': '0'}});
         finalized.push(request);
         return json({ok: true});
       default: throw Error('unexpected RPC');
     }
   });
+  process.env.INPUT_OPERATION = 'publish';
+  let tick = 0;
+  t.mock.method(performance, 'now', () => (tick += 31000));
+  const logged = t.mock.method(console, 'log', () => {});
   const output = await directory(t);
   const path = join(output, 'test.tar.gz');
   await writeFile(path, payload);
   const row = {id, sha256: hash(payload), source, bytes: payload.length, path};
   const receipt = join(output, 'confirmed.json');
   await put([{...row, id: hash('bad'), path: join(output, 'absent')}, {...row, id: existing}, row], receipt);
+  assert.equal(throttledUpload, true);
+  assert.equal(reservations, 1);
+  assert.equal(finalizeAttempts, 2);
   assert.deepEqual(JSON.parse(await readFile(receipt)), [existing, id].sort());
   assert.deepEqual(uploads, [payload]);
+  const lines = logged.mock.calls.map(call => call.arguments[0]);
+  const updates = lines.filter(line => line.startsWith('Report Actions Cache upload progress '));
+  assert.equal(updates.length, 3);
+  const totals = JSON.parse(updates.at(-1).slice(updates.at(-1).indexOf('{')));
+  assert.deepEqual(totals, {requested: 3, saved: 1, existing: 1, unavailable: 1});
   assert.deepEqual(finalized, [{key: key(id), version, size_bytes: String(payload.length)}]);
   process.env.GITHUB_REF = 'refs/pull/1/merge';
   await assert.rejects(put([row]), /protected report publisher/);
   assert.equal(uploads.length, 1);
+});
+
+test('read the compiler SDK envelope without a compiler write or filesystem extraction', async t => {
+  const root = await directory(t);
+  const member = 'build/lean-cache/shards/compiler-checkpoints/unit';
+  const id = hash('unit-id'), sha = hash(payload), size = String(payload.length);
+  const key = ['lean-compiler-unit-v1', id, sha, size].join('-');
+  const destination = join(root, 'verified');
+  await mkdir(join(root, 'build/lean-cache/shards/compiler-checkpoints'), {recursive: true});
+  await writeFile(join(root, member), payload);
+  let archive = zstdCompressSync(Buffer.concat([
+    execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}), Buffer.alloc(1024 * 1024)
+  ]));
+  let downloads = 0;
+  environment(t, async (url, options) => {
+    if (url.host === 'blob.test') {
+      if (++downloads === 1) {
+        const broken = new ReadableStream({start(controller) {
+          controller.enqueue(archive.subarray(0, 8));
+          controller.error(Object.assign(new Error('Premature close'), {code: 'ERR_STREAM_PREMATURE_CLOSE'}));
+        }});
+        return new Response(broken);
+      }
+      return new Response(archive);
+    }
+    const request = JSON.parse(options.body);
+    assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
+    assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key});
+    return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
+  });
+  assert.equal(await compilerUnit(id, sha, size, destination), true);
+  assert.equal(downloads, 2);
+  assert.deepEqual(await readFile(destination), payload);
+  await writeFile(join(root, member), Buffer.from('broken'));
+  archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
+  await assert.rejects(compilerUnit(id, sha, size, destination), /digest or size/);
+  assert.equal(downloads, 3);
+  assert.deepEqual(await readFile(destination), payload);
+  process.env.GITHUB_REF = 'refs/pull/1/merge';
+  await assert.rejects(compilerUnit(id, sha, size, destination), /protected report publisher/);
+});
+
+test('report action rechecks the owner of bounded work and keeps the historical compiler check', async t => {
+  environment(t, () => { throw Error('unexpected network access'); });
+  const dir = await directory(t);
+  const python = join(dir, 'python3');
+  const calls = join(dir, 'calls');
+  await writeFile(python, '#!/bin/sh\n' +
+    'test "$ACTIONS_RUNTIME_TOKEN" = test-runtime && test -n "$LEAN_REPORT_CACHE_BRIDGE" || exit 1\n' +
+    'printf "%s %s\\n" "\${2##*/}" "$3" >> "$LOG"\n');
+  await chmod(python, 0o755);
+  const script = fileURLToPath(new URL('./run.mjs', import.meta.url));
+  const env = {...process.env, PATH: dir + ':' + process.env.PATH, RUNNER_TEMP: dir, PARENT_RUN: '57',
+    PARENT_ATTEMPT: '2', LANE: '0', LOG: calls};
+  for (const [op, owner, expected] of [
+    ['coordinate', '', 'report_coordinator.py coordinate'],
+    ['publish', '41', 'report_coordinator.py verify\nreport_progress.py work'],
+    ['publish', '', 'report_schedule.py --verify-compiler-parent\nreport_progress.py work']
+  ]) {
+    await writeFile(calls, '');
+    execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner}});
+    assert.equal((await readFile(calls, 'utf8')).trim(), expected);
+  }
 });

@@ -55,7 +55,7 @@ private theorem cell_affine (N : ℕ) (c : EuclideanSpace ℂ (Fin N))
 private theorem cell_subset_pos (m : ℕ) : cell m ⊆ Ioi (0 : ℝ) :=
   fun _ hu => lt_of_le_of_lt (Nat.cast_nonneg m) hu.1
 
-private theorem reciprocal_energy (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
+theorem reciprocal_energy (N : ℕ) (c : EuclideanSpace ℂ (Fin N)) :
     IntegrableOn (energy N c) (Ioi (0 : ℝ)) ∧
       (∫ u in Ioi (0 : ℝ), energy N c u) = ‖synthesis N c‖ ^ 2 := by
   let r : ℝ → ℂ := fun x =>

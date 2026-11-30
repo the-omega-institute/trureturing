@@ -61,8 +61,6 @@ internal sealed class PrimePrefixCurvatureVolterraFactorialDocument : IScribeDoc
                         + "retain PrimePrefixCurvatureVolterraRecursion provenance. "
                         + "Mathlib supplies interval comparison, compact "
                         + "uniform convergence and factorial limits. Complete "
-                        + "logarithmic-moment convergence, the same-source signed "
-                        + "Robin transport and the RH endpoint remain separate "
-                        + "open obligations."))),
+                        + "logarithmic-moment convergence and the same-source signed Robin transport remain open in this route. The classical RH is proved by the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis."))),
                 DescribeRole.Theorem))));
 }

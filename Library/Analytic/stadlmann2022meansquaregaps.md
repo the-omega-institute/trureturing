@@ -32,6 +32,8 @@ available in all later literature. The following is an application
 to the project's existing actual CA path, not a theorem stated by
 Stadlmann, an originality claim, or Lean certification.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Transport the existing gap moment to the actual price clock
 
 Use the [existing full CA optimizer](../Arith/caveney2012sacaga.md#transport-one-selected-source-into-an-actual-ca-price-interval)
@@ -139,7 +141,7 @@ bound is supplied. The unconditional input (R2) controls
 residence lengths; the existing persistence supplies amplitude
 only when a selected excess source already exists. Neither
 controls how often actual CA states exceed the threshold.
-The complete original Robin tail and RH remain unproved.
+The complete original Robin tail remains unproved.
 
 
 ## The existing uniform prime count gives a stronger source-specific count

@@ -23,6 +23,8 @@ The main theorem statements also occur in v1; updating the cited version
 does not assert a strengthened theorem. This is a primary-source scope
 check, not an independent complete proof audit or Lean verification.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## The quantities and exact precision
 
 $$
@@ -428,7 +430,7 @@ the literal claims tested here replace those quantities. This source
 does not obtain an unconditional signed estimate from the quoted hypotheses
 or (8b) for
 $T_A I_\psi(A)$ at the selected Robin source $A=\log N$. The original
-unbounded signed target and RH remain unproved; no new Mertens bound,
+unbounded signed target remains unproved; no new Mertens bound,
 mathematical originality or Lean certification is claimed.
 
 

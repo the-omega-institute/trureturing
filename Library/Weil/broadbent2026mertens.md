@@ -15,6 +15,8 @@ triage: anchor
 
 This is a paper-level application of classical weighted Mertens asymptotics and existing effective estimates. It is not a new prime-distribution theorem, a priority claim, or a compiled Lean result. The Mertens and prime-counting statements and their indicated constants were inspected on 1 October 2026; neither preprint's complete proofs or table-generating computations were independently rerun.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Exact source and error moment
 
 [Broadbent–Fiori–Kadiri–Ng–Wilk, arXiv:2608.01498v1](https://arxiv.org/pdf/2608.01498v1), printed pp.1–2, equations (2) and (6), identify
@@ -565,7 +567,7 @@ The first-175-zero exponent fits in the source are reported observations,
 not a uniform $n^{-1/2}$ bound over all heights and all zeros. None of
 the two corrected obstruction interfaces above supplies a lower bound
 for $\sqrt A\log A\,I_\psi(A)$ at the selected integer. The original
-signed estimate and RH remain unproved. This is a paper-level source
+signed estimate remains unproved. This is a paper-level source
 scope assessment and elementary counterestimate, not an originality
 claim or a new Hilbert–Pólya criterion.
 

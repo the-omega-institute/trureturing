@@ -87,7 +87,7 @@ internal sealed class ActualReservePrimeMaskDocument : IScribeDocumentDefinition
                         + "using the actual candidate integer 2520 only to lower-bound M; it does not assert an optimizer. "
                         + "Deleting d globally would therefore lose a necessary contribution. "
                         + "A faithful same-source signed estimate retaining d for all n>5040 remains unpaid. "
-                        + "The full RH/Robin/5040 goal is active and unproved. The later Chebyshev/dyadic "
+                        + "The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040. The later Chebyshev/dyadic "
                         + "budget and unbounded PNT formalization are separate from this finite step."))), DescribeRole.Theorem))));
 
     private static Formula Hypotheses() => Seq(F.Id("x"), Gt, Sp, D(1), Land, Sp,

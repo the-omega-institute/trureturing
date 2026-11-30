@@ -39,7 +39,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 def forwardProfile {A B : Matrix n n ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) (s : ℝ) : ℝ :=
   rtrace (hermPosPart (hA.sub (hB.smul (IsSelfAdjoint.all s))))
 
-private theorem hermPosPart_eq_cfc {X : Matrix n n ℂ} (hX : X.IsHermitian) :
+theorem hermPosPart_eq_cfc {X : Matrix n n ℂ} (hX : X.IsHermitian) :
     hermPosPart hX = X⁺ := by
   rw [CFC.posPart_def, cfcₙ_eq_cfc (hf0 := by simp), hX.cfc_eq]
   rfl
@@ -54,7 +54,7 @@ private theorem rtrace_real_smul (c : ℝ) (X : Matrix n n ℂ) :
     rtrace (c • X) = c * rtrace X := by
   simp [rtrace, Matrix.trace_smul, Complex.real_smul]
 
-private theorem continuous_forwardProfile {A B : Matrix n n ℂ}
+theorem continuous_forwardProfile {A B : Matrix n n ℂ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) : Continuous (forwardProfile hA hB) := by
   let X (s : ℝ) := A - s • B
   have hX (s : ℝ) : (X s).IsHermitian := hA.sub (hB.smul (IsSelfAdjoint.all s))
