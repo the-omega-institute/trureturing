@@ -1,0 +1,36 @@
+name: Dev planning issue
+
+on:
+  pull_request:
+    branches: [dev, 'integration-ci-dev-issue*-tests']
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: dev-issue-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dev-issue:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/dev-issue.py
+            /.github/scripts/test-dev-issue.py
+            /.github/ISSUE_TEMPLATE/dev-change.md
+          persist-credentials: false
+      - run: python3 -B .github/scripts/test-dev-issue.py
+      - name: Verify the linked planning issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 -B .github/scripts/dev-issue.py "$GITHUB_REPOSITORY" "$PR_NUMBER" "$PR_HEAD"

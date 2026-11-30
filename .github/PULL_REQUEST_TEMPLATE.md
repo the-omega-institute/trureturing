@@ -15,7 +15,7 @@ Remove sections that do not apply. -->
 
 ## Related issues
 
-<!-- Use `Closes #123` for a full resolution or `Refs #123` for a related or partial change. Use `owner/repo#123` for another repository. Omit this section if no Issue applies. -->
+<!-- Every PR to dev needs a planning issue in this repository. Put Refs #NUMBER (partial delivery) or Closes #NUMBER (full delivery) on its own line. Additional background links can go in prose. -->
 
 ## Proof shape and admission
 

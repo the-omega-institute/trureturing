@@ -87,17 +87,30 @@ cases, and complete the applicable mathematical or freeze fields. Check the
 statement about previously closed results only when it holds.
 [PR template](../.github/PULL_REQUEST_TEMPLATE.md)
 
-If an Issue applies, link it in the PR body. Use `Refs #123` for a related or
-partial change and `Closes #123` for a full resolution. The `Closes` keyword
-takes effect at merge when the PR targets the base repository's default branch
-(`dev` here). For an Issue in another repository, use `Refs owner/repo#123` or
-`Closes owner/repo#123`.
+Every change headed for `dev` starts with a planning issue in this repository.
+This includes documentation, hotfixes, automated PRs and changes returning from
+an integration branch. Before implementation, open an issue or complete a matching
+one using the four fields in the [dev change template](../.github/ISSUE_TEMPLATE/dev-change.md).
+Describe the existing problem, implementation plan and verifiable acceptance
+criteria. Draw the affected architecture or workflow in a fenced text block
+with ASCII connectors (for example, `A --> B`). Write in any language. When
+translating headings, keep the four hidden field markers on their heading lines.
+
+Put `Refs #123` (partial delivery) or `Closes #123` (full resolution) on its own
+line in the final PR body. Use ordinary links in prose for additional background
+issues, PRs and cross-repository references. The `dev-issue` check reads each
+designated issue through GitHub and verifies it predates the PR. For an issue
+created after an existing PR, open a replacement PR against the same branch
+after closing the original. Editing the PR body runs the check again. After
+fixing only the issue, rerun the check. The result records the issue body digest
+observed for the PR head. Reviewers verify that the diagram and criteria describe
+the delivered change. The repository ruleset for `dev` requires a PR and the
+GitHub Actions check with no bypass actors. [Ruleset configuration](../Meta/dev-issue-ruleset.json)
 
 ### Issues
 
-Search existing Issues and PRs before filing. Continue a matching active Issue
-and use its related PR when one already covers the change. Use the common Issue
-template for reports, proposals and questions.
+Search existing issues and PRs first. Use the dev change template for planned
+delivery. The general template remains available for questions and reports.
 [Issue chooser](https://github.com/the-omega-institute/trureturing/issues/new/choose)
 
 File tools implementation work in the tools repository and consumer integration

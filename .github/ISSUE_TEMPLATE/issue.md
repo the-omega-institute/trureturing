@@ -4,7 +4,7 @@ about: Report a reproducible problem, propose a change or ask a focused question
 ---
 
 <!-- Write a title in the form `bug(scope): symptom`, `proposal(scope): outcome`, or `question(scope): question`.
-Search existing Issues and PRs and continue a matching active Issue.
+Search existing Issues and PRs and continue a matching active Issue. For a change headed for dev, use the dev-change template or add its four marked sections to the existing Issue.
 File tools implementation in trureturing-tools, consumer changes here, and theory intake or coverage in trureturing-source-theories.
 For `Preregister: <exact target>` or `Research unit: <exact target>`, use the relevant research workflow's fields.
 See https://github.com/the-omega-institute/trureturing/blob/dev/docs/CONTRIBUTING.md#issues for the repository links and research workflow.
