@@ -135,10 +135,31 @@ $\lceil(t+1)/2\rceil-1=\lfloor t/2\rfloor$. A connected graph with
 one vertex has both thresholds zero after subtracting the chromatic
 number on the collapse side. [Theorem 1.4](https://arxiv.org/html/2611.37757v1#S1.Thmtheorem4)
 
-**Open here.** The corresponding bound for connected graphs of
-higher chromatic number remains unresolved here. Question 9.3 has a
-separate written proof under independent source review and lies
-outside the scope of this Lean result.
+**Connected graphs of higher chromatic number.** Fix $s\ge 1$ and
+a proposed bound $B\in\mathbb N$. By Theorem 1.4, choose
+$G=K_{m,m}\sqcup m^2K_1$ with $f(G)>B+s$. Set $H=G\vee K_s$.
+The added universal vertices make $H$ connected and give
+$\chi(H)=s+2$. Each added vertex forms a singleton class in every
+optimal colouring of $H$. The two remaining classes give an optimal
+two-colouring of $G$, so their clipped multiplicity is still one.
+A singleton and an old class $V_i$ have exactly $|V_i|$ edges between
+them, giving clipped multiplicity one. Two singleton classes also
+have multiplicity one. [Theorem 1.4](https://arxiv.org/html/2611.37757v1#S1.Thmtheorem4)
+
+Every collapse is therefore $K_{s+2}$. Its Vandermonde polynomial
+has a nonzero term with exponents $0,1,\ldots,s+1$, so the chromatic
+lower bound gives $\operatorname{AT}(K_{s+2})=s+2$. The collapse
+correction is zero. [Polynomial conventions](https://arxiv.org/html/2611.37757v1#S2)
+
+By join associativity, $H\vee K_k\cong G\vee K_{s+k}$, with target
+chromatic number $2+s+k$. Since $f(G)>s$, the first successful $k$
+for $H$ is $f(G)-s$, so $f(H)=f(G)-s>B$. This written deduction
+gives an unbounded gap among connected graphs at each fixed
+chromatic number at least three. The Lean theorem covers the
+chromatic-number-two family.
+
+Question 9.3 has a separate written proof under independent source
+review and lies outside the scope of this Lean result.
 [Question 9.3 review, issue #36411](https://github.com/the-omega-institute/trureturing/issues/36411)
 
 ## ASSUMED-UNVERIFIED
