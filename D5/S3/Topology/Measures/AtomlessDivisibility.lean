@@ -25,6 +25,7 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open Set MeasureTheory
+open scoped ENNReal
 
 namespace D5.S3.Topology.Measures.AtomlessDivisibility
 
@@ -101,9 +102,9 @@ theorem exists_measurable_subset_measure_eq {X : Type u} [MeasurableSpace X]
     refine ⟨t ∪ v, ⟨ht.1.union hv, union_subset ht.2.1 (hvt.trans sdiff_subset), ?_⟩,
       subset_union_left, ?_⟩
     · rw [hadd]
-      exact (add_le_add_left hmass _).trans (add_tsub_cancel_of_le ht.2.2).le
+      exact (add_le_add le_rfl hmass).trans (add_tsub_cancel_of_le ht.2.2).le
     · rw [hadd]
-      exact add_le_add_left hhalf _
+      exact add_le_add le_rfl hhalf
   let T : ℕ → {t : Set X // P t} := fun n =>
     Nat.rec ⟨∅, MeasurableSet.empty, empty_subset _, by simp⟩
       (fun _ t => ⟨(hstep t.1 t.2).choose, (hstep t.1 t.2).choose_spec.1⟩) n
@@ -138,11 +139,15 @@ theorem exists_measurable_subset_measure_eq {X : Type u} [MeasurableSpace X]
     · exact hwmass.trans (tsub_le_tsub_left (measure_mono (subset_iUnion _ n)) a)
   have hbound : ∀ n, μ (T n).1 + μ w / 2 ≤ μ t := by
     intro n
-    exact (add_le_add_left (div_le_div_right (hwq n)) _).trans
-      ((hTstep n).2.trans (measure_mono (subset_iUnion _ (n + 1))))
+    have hh : μ w / 2 ≤ q (T n).1 / 2 := by
+      exact ENNReal.div_le_div_right (hwq n) 2
+    exact (add_le_add le_rfl hh).trans
+      ((hTstep n).2.trans (measure_mono (subset_iUnion (fun k => (T k).1) (n + 1))))
   have hcontra : μ t + μ w / 2 ≤ μ t := by
-    rw [hμt, ENNReal.iSup_add]
-    exact iSup_le hbound
+    calc
+      μ t + μ w / 2 = ⨆ n, μ (T n).1 + μ w / 2 := by
+        rw [← ENNReal.iSup_add, ← hμt]
+      _ ≤ μ t := iSup_le hbound
   exact (not_le_of_gt (ENNReal.lt_add_right htfin (ne_of_gt (ENNReal.half_pos hwpos.ne')))) hcontra
 
 #print axioms exists_measurable_subset_measure_eq
