@@ -460,6 +460,58 @@ jobs:
           DOTNET_CLI_UI_LANGUAGE: en-US
         run: python3 tools/scripts/workflow/ci_checks.py unit filemap
 
+  chrono-filemap:
+    name: Compare Chrono FILEMAP receipts
+    needs: [detect, source, filemap]
+    if: >-
+      ${{ !cancelled() && needs.detect.result == 'success' &&
+      (!fromJSON(needs.detect.outputs.hits).current || needs.source.outputs.continuation == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install pinned Chrono releases
+        shell: bash
+        run: |
+          set -eu
+          bin="$RUNNER_TEMP/chrono-bin"
+          mkdir -p "$bin"
+          while read -r repository tag program sha; do
+            curl --fail --silent --show-error --location \
+              "https://github.com/chrono-harness/chrono-harness-$repository/releases/download/$tag/$program-linux-x86_64" -o "$bin/$program"
+            echo "$sha  $bin/$program" | sha256sum --check --status
+            chmod 700 "$bin/$program"
+          done <<'PINS'
+          runner v0.1.29 chrono-harness 37d3161911a95cc8b59ac07f9fe4440e1452d97a60383bab96b532c318fda550
+          judge-routes v0.1.10 chrono-judge-routes c9a93dc7ffcf976ef3ea4f8dfbc9dcaca264dc66706b7546eb836384fa78542e
+          judge-projects v0.1.14 chrono-judge-projects b547426e1bfdcbd4789ab4556ea4e32e577141b6189b276b538084ec6204641b
+          PINS
+          echo "$bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-dotnet@v5
+        if: fromJSON(needs.detect.outputs.hits).filemap
+        with:
+          global-json-file: global.json
+          cache: false
+      - name: Compare with the native FILEMAP job
+        env:
+          CI_BASE: ${{ needs.detect.outputs.base }}
+          FILEMAP_HIT: ${{ toJSON(fromJSON(needs.detect.outputs.hits).filemap) }}
+          FILEMAP_RESULT: ${{ needs.filemap.result }}
+        run: bash .github/scripts/compare-chrono-filemap.sh
+      - name: Retain this run's plan and original operation receipts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: chrono-filemap-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .chrono-harness/state/filemap/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 1
+
   omega-plan:
     needs: [detect, source]
     if: ${{ !cancelled() && needs.detect.result == 'success' && (!fromJSON(needs.detect.outputs.hits || '{}').current || needs.source.outputs.continuation == 'true') && fromJSON(needs.detect.outputs.hits || '{}')['omega-consumer'] }}
