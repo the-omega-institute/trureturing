@@ -18,6 +18,14 @@ repository's adopted Mathlib revision contains equivalent quantified contracts.
 
 import D5.S3.Weil.PrimeNumberTheorem.PntSmoothing
 
+/-! # Tail estimates for smoothed Chebyshev sums
+
+`I1Bound` bounds the norm of the lower vertical tail by `C * X * log X / (ε * T)`
+for `X, T > 3` and `0 < ε < 1`, given the smoothing assumptions in the theorem.
+`I2Bound` bounds the norm of the lower horizontal integral by `C * X / (ε * T)`
+under its smoothing and logarithmic derivative assumptions.
+-/
+
 set_option lang.lemmaCmd true
 
 open Set Function Filter Complex Real MeasureTheory ComplexConjugate
@@ -77,10 +85,13 @@ def LogDerivZetaIsHoloSmall (σ₂ : ℝ) : Prop :=
     HolomorphicOn (fun (s : ℂ) ↦ ζ' s / (ζ s))
     (((uIcc σ₂ 2)  ×ℂ (uIcc (-3) 3)) \ {1})
 
+-- Simplifying the zeta bound and elaborating the resulting terms exceed the default
+-- heartbeat limit of this proof.
 set_option maxHeartbeats 800000 in
 theorem I1Bound
     {SmoothingF : ℝ → ℝ}
-    (suppSmoothingF : Function.support SmoothingF ⊆ Icc (1 / 2) 2) (ContDiffSmoothingF : ContDiff ℝ 1 SmoothingF)
+    (suppSmoothingF : Function.support SmoothingF ⊆ Icc (1 / 2) 2)
+    (ContDiffSmoothingF : ContDiff ℝ 1 SmoothingF)
     (SmoothingFnonneg : ∀ x > 0, 0 ≤ SmoothingF x)
     (mass_one : ∫ x in Ioi 0, SmoothingF x / x = 1) :
     ∃ C > 0, ∀(ε : ℝ) (_ : 0 < ε)
@@ -206,21 +217,22 @@ theorem I1Bound
       rw [inv_le_inv₀ U1 U0]
       exact (T00 x t)
 
-    have T1 : (fun (t : ℝ) ↦ (‖x + t * I‖^2)⁻¹) ≤ᶠ[ae (volume.restrict (Iic (-T)))] (fun (t : ℝ) ↦ (t^2)⁻¹) := by
+    have T1 : (fun (t : ℝ) ↦ (‖x + t * I‖^2)⁻¹) ≤ᶠ[ae (volume.restrict (Iic (-T)))]
+        (fun (t : ℝ) ↦ (t^2)⁻¹) := by
       unfold Filter.EventuallyLE
       unfold Filter.Eventually
       simp_all only [ne_eq, measurableSet_Iic, ae_restrict_eq]
       refine mem_inf_of_left ?_
       · refine Filter.mem_sets.mp ?_
         · have U :  {x_1 : ℝ | x_1 ≠ 0} ⊆ {x_1 : ℝ | (‖x + x_1 * I‖ ^ 2)⁻¹ ≤ (x_1 ^ 2)⁻¹}  := by
-            rw [Set.setOf_subset_setOf]
+            rw [Set.ofPred_subset_ofPred]
             intro t hyp_t
             exact T0 x t hyp_t
           have U1 : {x_1 : ℝ | x_1 ≠ 0} = (univ \ {0}) := by
             apply Set.ext
             intro x
-            simp_all only [ne_eq, setOf_subset_setOf, not_false_eq_true, implies_true,
-              mem_setOf_eq, Set.mem_sdiff, mem_univ, mem_singleton_iff, true_and]
+            simp_all only [ne_eq, ofPred_subset_ofPred, not_false_eq_true, implies_true,
+              mem_ofPred_eq, Set.mem_sdiff, mem_univ, mem_singleton_iff, true_and]
 
           rw [U1] at U
           exact ae_volume_of_contains_compl_singleton_zero _ U
@@ -234,7 +246,8 @@ theorem I1Bound
           (by
             refine EReal.coe_ennreal_ne_coe_ennreal_iff.mp ?_
             simp_all only [ne_eq, measurableSet_Iic, ae_restrict_eq, measure_singleton,
-              EReal.coe_ennreal_zero, EReal.coe_ennreal_top, EReal.zero_ne_top, not_false_eq_true])).mpr D3
+              EReal.coe_ennreal_zero, EReal.coe_ennreal_top,
+              EReal.zero_ne_top, not_false_eq_true])).mpr D3
       simp_all only [ne_eq, measurableSet_Iic, ae_restrict_eq]
       unfold IntegrableOn at D4
       have eq_fun : (fun (x : ℝ) ↦ ((-x)^2)⁻¹) = fun x ↦ (x^2)⁻¹ := by
@@ -301,7 +314,8 @@ theorem I1Bound
       · rw [Asymptotics.isBigO_iff]
         use 1
         filter_upwards [eventually_mem_nhdsWithin] with x hx
-        simp only [norm_real, norm_eq_abs, neg_zero, rpow_zero, one_mem, CStarRing.norm_of_mem_unitary,
+        simp only [norm_real, norm_eq_abs, neg_zero, rpow_zero, one_mem,
+          CStarRing.norm_of_mem_unitary,
           mul_one]
         rw [_root_.abs_of_nonneg <| Smooth1Nonneg Ψnonneg hx hε.1]
         exact Smooth1LeOne Ψnonneg mass_one hε.1 hx
@@ -351,8 +365,11 @@ theorem I1Bound
       · filter_upwards [] with t
         calc
           _≤ c / ε * 1 / (σ^2 + t^2) := by
-            convert hc (σ / 2) (by linarith) (σ + t * I) (by simp only [add_re, ofReal_re, mul_re,
-              I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self, add_zero, half_le_self_iff]; linarith)
+            convert hc (σ / 2) (by linarith) (σ + t * I)
+              (by
+                simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im,
+                  mul_one, sub_self, add_zero, half_le_self_iff]
+                linarith)
               (by simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
                 sub_self, add_zero]; linarith) ε εpos  ε_lt_one using 1
             simp only [mul_one, Complex.sq_norm, normSq_apply, add_re, ofReal_re, mul_re, I_re,
@@ -441,7 +458,8 @@ theorem I1Bound
   obtain ⟨M, ⟨M_is_pos, M_bounds_mellin_hard⟩⟩ :=
     MellinOfSmooth1b ContDiffSmoothingF suppSmoothingF
 
-  have G0 : ∃K > 0, ∀(t σ : ℝ), 1 < σ → σ < 2 → ‖ζ' (σ + t * I) / ζ (σ + t * I)‖ ≤ K * (σ - 1)⁻¹ := by
+  have G0 : ∃K > 0, ∀(t σ : ℝ), 1 < σ → σ < 2 →
+      ‖ζ' (σ + t * I) / ζ (σ + t * I)‖ ≤ K * (σ - 1)⁻¹ := by
     let ⟨K', ⟨K'_pos, K'_bounds_zeta⟩⟩ := triv_bound_zeta
     use (2 * (K' + 1))
     use (by positivity)
@@ -451,7 +469,8 @@ theorem I1Bound
     have T1 : 1 ≤ (σ - 1)⁻¹ := by
       have U : σ - 1 ≤ 1 := by linarith
       have U1 := (inv_le_inv₀ (by positivity) (by exact sub_pos.mpr cond)).mpr U
-      simp_all only [one_div, support_subset_iff, ne_eq, mem_Icc, mul_inv_rev, ge_iff_le, Complex.norm_div,
+      simp_all only [one_div, support_subset_iff, ne_eq, mem_Icc, mul_inv_rev, ge_iff_le,
+        Complex.norm_div,
         norm_neg, tsub_le_iff_right, inv_one]
 
     have T : (K' + 1) * 1 ≤ (K' + 1) * (σ - 1)⁻¹ :=
@@ -670,15 +689,20 @@ theorem I1Bound
   have Z :=
     by
       calc
-        ‖∫ (t : ℝ) in Iic (-T), f t‖ ≤ ∫ (t : ℝ) in Iic (-T), ‖f t‖ := MeasureTheory.norm_integral_le_integral_norm f
+        ‖∫ (t : ℝ) in Iic (-T), f t‖ ≤ ∫ (t : ℝ) in Iic (-T), ‖f t‖ :=
+          MeasureTheory.norm_integral_le_integral_norm f
         _ ≤ ∫ (t : ℝ) in Iic (-T), (K * M) * Real.log X * (eps * ‖pts t‖ ^ 2)⁻¹ * X ^ pts_re := by
             refine integral_mono ?_ ?_ (fun t ↦ G t)
             · refine Integrable.norm ?_
               · unfold f
                 exact MeasureTheory.Integrable.restrict f_integrable
-            · have equ : ∀(t : ℝ), (K * M) * Real.log X * (eps * ‖pts t‖ ^ 2)⁻¹ * X ^ pts_re = (K * M) * Real.log X * eps⁻¹ * X ^ pts_re * (‖pts t‖^2)⁻¹ := by
+            · have equ : ∀(t : ℝ), (K * M) * Real.log X * (eps * ‖pts t‖ ^ 2)⁻¹ * X ^ pts_re
+                = (K * M) * Real.log X * eps⁻¹ * X ^ pts_re * (‖pts t‖^2)⁻¹ := by
                    intro t; ring_nf
-              have fun_equ : (fun (t : ℝ) ↦ ((K * M) * Real.log X * (eps * ‖pts t‖ ^ 2)⁻¹ * X ^ pts_re)) = (fun (t : ℝ) ↦ ((K * M) * Real.log X * eps⁻¹ * X ^ pts_re * (‖pts t‖^2)⁻¹)) := by
+              have fun_equ :
+                  (fun (t : ℝ) ↦ ((K * M) * Real.log X * (eps * ‖pts t‖ ^ 2)⁻¹ * X ^ pts_re))
+                = (fun (t : ℝ) ↦ ((K * M) * Real.log X * eps⁻¹ * X ^ pts_re *
+                    (‖pts t‖^2)⁻¹)) := by
                    funext t
                    exact equ t
 
@@ -757,9 +781,11 @@ lemma I2Bound {SmoothingF : ℝ → ℝ}
     (_ : ε < 1) {T : ℝ} (_ : 3 < T),
     let σ₁ : ℝ := 1 - A / (Real.log T) ^ 9
     ‖I₂ SmoothingF ε T X σ₁‖ ≤ C * X / (ε * T) := by
-  have IBound_aux1 (X₀ : ℝ) (X₀pos : X₀ > 0) (k : ℕ) : ∃ C ≥ 1, ∀ X ≥ X₀, Real.log X ^ k ≤ C * X := by
+  have IBound_aux1 (X₀ : ℝ) (X₀pos : X₀ > 0) (k : ℕ) :
+      ∃ C ≥ 1, ∀ X ≥ X₀, Real.log X ^ k ≤ C * X := by
     -- When X is large, the ratio goes to 0.
-    have ⟨M, hM⟩ := Filter.eventually_atTop.mp (isLittleO_log_rpow_rpow_atTop k zero_lt_one).eventuallyLE
+    have ⟨M, hM⟩ :=
+      Filter.eventually_atTop.mp (isLittleO_log_rpow_rpow_atTop k zero_lt_one).eventuallyLE
     -- When X is small, use the extreme value theorem.
     let f := fun X ↦ Real.log X ^ k / X
     let I := Icc X₀ M
@@ -815,7 +841,6 @@ lemma I2Bound {SmoothingF : ℝ → ℝ}
   have ⟨C₁, C₁pos, Mbd⟩ := MellinOfSmooth1b ContDiffSmoothingF suppSmoothingF
   have := (IBound_aux1 3 (by norm_num) 9)
   obtain ⟨C₃, ⟨C₃_gt, hC₃⟩⟩ := this
-
   let C' : ℝ := C₁ * C₂ * C₃ * rexp 1
   have : C' > 0 := by positivity
   use ‖1/(2*π*I)‖ * (2 * C'), by
@@ -881,7 +906,8 @@ lemma I2Bound {SmoothingF : ℝ → ℝ}
   unfold SmoothedChebyshevIntegrand
   have log_deriv_zeta_bound : ‖ζ' (σ - T * I) / ζ (σ - T * I)‖ ≤ C₂ * (C₃ * T) := by
     calc
-      ‖ζ' (σ - (T : ℝ) * I) / ζ (σ - (T : ℝ) * I)‖ = ‖ζ' (σ + (-T : ℝ) * I) / ζ (σ + (-T : ℝ) * I)‖ := by
+      ‖ζ' (σ - (T : ℝ) * I) / ζ (σ - (T : ℝ) * I)‖
+          = ‖ζ' (σ + (-T : ℝ) * I) / ζ (σ + (-T : ℝ) * I)‖ := by
         have Z : σ - (T : ℝ) * I = σ + (- T : ℝ) * I := by simp; ring_nf
         simp [Z]
       _ ≤ C₂ * Real.log |-T| ^ 9 := has_bound σ (-T)
@@ -890,7 +916,6 @@ lemma I2Bound {SmoothingF : ℝ → ℝ}
             tsub_le_iff_right] at hσ ⊢; replace hσ := hσ.1; linarith)
       _ ≤ C₂ * Real.log T ^ 9 := by simp
       _ ≤ C₂ * (C₃ * T) := by gcongr; exact hC₃ T (by linarith)
-
   -- Then estimate the remaining factors.
   calc
     ‖-ζ' (σ - T * I) / ζ (σ - T * I) * 𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ))
@@ -911,9 +936,11 @@ lemma I2Bound {SmoothingF : ℝ → ℝ}
           linarith[one_add_inv_log.le]
       · rw[cpow_def_of_ne_zero]
         · rw[norm_exp,← ofReal_log, re_ofReal_mul]
-          · simp only [sub_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
+          · simp only [sub_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
+              sub_self,
               sub_zero]
-            rw [← le_log_iff_exp_le, Real.log_mul (exp_ne_zero 1), Real.log_exp, ← le_div_iff₀', add_comm, add_div, div_self, one_div]
+            rw [← le_log_iff_exp_le, Real.log_mul (exp_ne_zero 1), Real.log_exp,
+                ← le_div_iff₀', add_comm, add_div, div_self, one_div]
             · exact hσ.2
             · refine (Real.log_pos ?_).ne.symm
               linarith

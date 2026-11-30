@@ -18,6 +18,14 @@ repository's adopted Mathlib revision contains equivalent quantified contracts.
 
 import D5.S3.Weil.PrimeNumberTheorem.PntTail
 
+/-! # Lower vertical segment for smoothed Chebyshev sums
+
+`I3Bound` bounds the norm of the contour integral from height `-T` to `-3`
+on the line with real part `1 - A / log T ^ 9`. Under its smoothing and
+logarithmic derivative assumptions, the upper bound is
+`C * X * X ^ (-A / log T ^ 9) / ε` for `X, T > 3` and `0 < ε < 1`.
+-/
+
 set_option lang.lemmaCmd true
 
 open Set Function Filter Complex Real MeasureTheory ComplexConjugate
@@ -29,7 +37,6 @@ local notation "Λ" => vonMangoldt
 local notation "ζ" => riemannZeta
 local notation "ζ'" => deriv ζ
 
-set_option maxHeartbeats 400000 in
 theorem I3Bound {SmoothingF : ℝ → ℝ}
     (suppSmoothingF : Function.support SmoothingF ⊆ Icc (1 / 2) 2)
     (ContDiffSmoothingF : ContDiff ℝ 1 SmoothingF)
@@ -61,7 +68,8 @@ theorem I3Bound {SmoothingF : ℝ → ℝ}
         have integral := integral_zpow h1
         ring_nf at integral
 
-        have swap_int_kind : ∫ (x : ℝ) in (3 : ℝ)..(T : ℝ), 1 / x ^ 2 = ∫ (x : ℝ) in Ioo 3 T, 1 / x ^ 2 := by
+        have swap_int_kind : ∫ (x : ℝ) in (3 : ℝ)..(T : ℝ), 1 / x ^ 2
+            = ∫ (x : ℝ) in Ioo 3 T, 1 / x ^ 2 := by
           rw [intervalIntegral.integral_of_le (by linarith)]
           exact MeasureTheory.integral_Ioc_eq_integral_Ioo
         rw [← swap_int_kind]
@@ -207,7 +215,8 @@ theorem I3Bound {SmoothingF : ℝ → ℝ}
         have int_v': IntervalIntegrable v' MeasureTheory.volume 3 T := by
           exact ContinuousOn.intervalIntegrable cont_v'
 
-        have IBP := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt cont_u cont_v deriv_u deriv_v int_u' int_v'
+        have IBP := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt
+          cont_u cont_v deriv_u deriv_v int_u' int_v'
 
         unfold u u' v v' at IBP
 
@@ -260,7 +269,8 @@ theorem I3Bound {SmoothingF : ℝ → ℝ}
         let S := Real.log T * Real.log T ^ d * T⁻¹
         have : (-(Real.log T * Real.log T ^ d * T⁻¹) + Real.log 3 * Real.log 3 ^ d * (1 / 3) +
                   ↑d * ∫ (x : ℝ) in Ioo 3 T, Real.log x ^ d * x⁻¹ ^ 2) +
-                ∫ (x : ℝ) in Ioo 3 T, Real.log x ^ d * x⁻¹ ^ 2 = (-S + Real.log 3 * Real.log 3 ^ d * (1 / 3) +
+                ∫ (x : ℝ) in Ioo 3 T, Real.log x ^ d * x⁻¹ ^ 2
+                  = (-S + Real.log 3 * Real.log 3 ^ d * (1 / 3) +
                   ↑d * ∫ (x : ℝ) in Ioo 3 T, Real.log x ^ d * x⁻¹ ^ 2) +
                 ∫ (x : ℝ) in Ioo 3 T, Real.log x ^ d * x⁻¹ ^ 2 := by
           unfold S
@@ -395,7 +405,8 @@ theorem I3Bound {SmoothingF : ℝ → ℝ}
     intro t
     refine CMhyp σ₁ σ₁pos _ ?_ ?_ _ εgt0 εlt1 <;> simp [σ₁lt1.le.trans one_le_two]
 
-  have logzetabnd : ∀ t : ℝ, 3 < |t| ∧ |t| < T → ‖ζ' (↑σ₁ + ↑t * I) / ζ (↑σ₁ + ↑t * I)‖ ≤ Cζ * Real.log (|t| : ℝ) ^ 9 := by
+  have logzetabnd : ∀ t : ℝ, 3 < |t| ∧ |t| < T →
+      ‖ζ' (↑σ₁ + ↑t * I) / ζ (↑σ₁ + ↑t * I)‖ ≤ Cζ * Real.log (|t| : ℝ) ^ 9 := by
     intro t tbounds
     apply hCζ
     · exact tbounds.1
@@ -450,7 +461,8 @@ theorem I3Bound {SmoothingF : ℝ → ℝ}
   apply (norm_mul_le _ _).trans
   rw [Complex.norm_mul, Complex.norm_I, one_mul]
 
-  have : ‖1 / (2 * ↑π * I)‖ * ‖∫ (t : ℝ) in (-T)..(-3), f ↑t‖ ≤ ‖∫ (t : ℝ) in (-T)..(-3), f ↑t‖ := by
+  have : ‖1 / (2 * ↑π * I)‖ * ‖∫ (t : ℝ) in (-T)..(-3), f ↑t‖
+      ≤ ‖∫ (t : ℝ) in (-T)..(-3), f ↑t‖ := by
     apply mul_le_of_le_one_left
     · apply norm_nonneg
     · simp only [one_div, norm_inv]
@@ -505,7 +517,8 @@ theorem I3Bound {SmoothingF : ℝ → ℝ}
 
   rw[this]
 
-  have Bound_of_log_int: ∫ (t : ℝ) in (-T)..(-3), Real.log |t| ^ 9 / (ε * ‖↑σ₁ + ↑t * I‖ ^ 2) ≤ Cint / ε := by
+  have Bound_of_log_int:
+      ∫ (t : ℝ) in (-T)..(-3), Real.log |t| ^ 9 / (ε * ‖↑σ₁ + ↑t * I‖ ^ 2) ≤ Cint / ε := by
     have : ∫ (t : ℝ) in (-T)..(-3), Real.log |t| ^ 9 / (ε * ‖↑σ₁ + ↑t * I‖ ^ 2)
         = (1 / ε) * ∫ t in (-T)..(-3), Real.log |t| ^ 9 / ‖↑σ₁ + ↑t * I‖ ^ 2 := by
       rw [← intervalIntegral.integral_const_mul]
@@ -519,7 +532,8 @@ theorem I3Bound {SmoothingF : ℝ → ℝ}
       have : ∫ t in (-T)..(-3), Real.log |t| ^ 9 / (σ₁ ^ 2 + t ^ 2)
             ≤ ∫ t in (-T)..(-3), Real.log |t| ^ 9 /  t ^ 2 := by
         refine intervalIntegral.integral_mono_on_of_le_Ioo Tgt3'.le ?_ ?_ ?_
-        · have cont : ContinuousOn (fun t ↦ Real.log |t| ^ 9 / (σ₁ ^ 2 + t ^ 2)) (Set.uIcc (-T) (-3)) := by
+        · have cont : ContinuousOn (fun t ↦ Real.log |t| ^ 9 / (σ₁ ^ 2 + t ^ 2))
+            (Set.uIcc (-T) (-3)) := by
             refine ContinuousOn.div cont1 ?_ ?_
             · refine ContinuousOn.add ?_ ?_
               · exact continuousOn_const
@@ -550,8 +564,10 @@ theorem I3Bound {SmoothingF : ℝ → ℝ}
     exact (div_le_div_iff_of_pos_right εgt0).mpr bound
 
   have factor_out_constants :
-  ∫ (t : ℝ) in (-T)..(-3), Cζ * CM * Real.log |t| ^ 9 / (ε * ‖↑σ₁ + ↑t * I‖ ^ 2) * (X * X ^ (-A / Real.log T ^ 9))
-  = Cζ * CM * (X * X ^ (-A / Real.log T ^ 9)) * ∫ (t : ℝ) in (-T)..(-3), Real.log |t| ^ 9 / (ε * ‖↑σ₁ + ↑t * I‖ ^ 2) := by
+  ∫ (t : ℝ) in (-T)..(-3), Cζ * CM * Real.log |t| ^ 9 / (ε * ‖↑σ₁ + ↑t * I‖ ^ 2)
+      * (X * X ^ (-A / Real.log T ^ 9))
+  = Cζ * CM * (X * X ^ (-A / Real.log T ^ 9))
+      * ∫ (t : ℝ) in (-T)..(-3), Real.log |t| ^ 9 / (ε * ‖↑σ₁ + ↑t * I‖ ^ 2) := by
      rw [mul_assoc, ← mul_assoc (Cζ * CM), ← mul_assoc]
      field_simp
      simp only [log_abs]
@@ -562,7 +578,8 @@ theorem I3Bound {SmoothingF : ℝ → ℝ}
 
   rw [factor_out_constants]
 
-  have : Cζ * CM * (X * X ^ (-A / Real.log T ^ 9)) * ∫ (t : ℝ) in (-T)..(-3), Real.log |t| ^ 9 / (ε * ‖↑σ₁ + ↑t * I‖ ^ 2)
+  have : Cζ * CM * (X * X ^ (-A / Real.log T ^ 9))
+      * ∫ (t : ℝ) in (-T)..(-3), Real.log |t| ^ 9 / (ε * ‖↑σ₁ + ↑t * I‖ ^ 2)
         ≤ Cζ * CM * ((X : ℝ) * X ^ (-A / Real.log T ^ 9)) * (Cint / ε) := by
     apply mul_le_mul_of_nonneg_left
     · exact Bound_of_log_int
