@@ -9,7 +9,7 @@
 module
 
 public import D5.S3.ArithUnits.RakicTheorem213RingExtension
-import Mathlib.Data.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.Tactic.FinCases
@@ -50,7 +50,8 @@ variable {R : Type*} [Ring R]
 /-- The necessity implication of Theorem 3.19, with principal ideals defining the space preorder. -/
 @[expose] def claim : Prop :=
   ∀ (R : Type) [Ring R] (g : R → Option R),
-    ReflexiveSelection g → Transitive (Plus g) →
+    ReflexiveSelection g →
+    (∀ ⦃x y z⦄, Plus g x y → Plus g y z → Plus g x z) →
     ∀ a b, Supported g a → Supported g b →
       Plus g a b → (∃ z, z ≠ b ∧ Plus g b z) → StrongPlus g a b
 
@@ -188,8 +189,9 @@ private theorem selected_cases {x u : Upper} (h : selection x = some u) :
   by_cases hu : IsUnit x
   · have hinv := Option.some.inj ((select_unit hu).symm.trans h)
     subst u
-    rw [← hu.unit_spec]
-    exact Or.inr (Or.inr (Or.inr ⟨Units.inv_mul _, Units.mul_inv _⟩))
+    right; right; right
+    exact ⟨by simpa only [hu.unit_spec] using (Units.inv_mul hu.unit),
+      by simpa only [hu.unit_spec] using (Units.mul_inv hu.unit)⟩
   · by_cases hx : x = 0
     · subst x
       exact Or.inl ⟨rfl, Option.some.inj (h.symm.trans select_zero)⟩
@@ -217,7 +219,7 @@ private theorem b_not_space_a : ¬ SpaceLE b a := by
   rintro ⟨⟨r, hr⟩, _⟩
   have h := congrArg (fun x : Upper => x.val 1 1) hr
   change (1 : ZMod 2) = (a.val * r.val) 1 1 at h
-  simpa [a, upper, Matrix.mul_apply, Fin.sum_univ_three] using h
+  simp [a, upper, Matrix.mul_apply, Fin.sum_univ_three] at h
 
 private theorem unit_successor {x u y : Upper} (hu : u * x = 1) (hx : x * u = 1)
     (h : u * y * u = u) : y = x := by
@@ -231,15 +233,16 @@ private theorem sandwich_a {z : Upper} (hz : c * z * c = c) : a * z * a = a := b
   change ((c.val * z.val) * c.val) 0 0 = 1 at h
   have hz20 : z.val 2 0 = 0 := z.property (by decide : (0 : Fin 3) < 2)
   have hz00 : z.val 0 0 = 1 := by
-    simpa [c, upper, Matrix.mul_apply, Fin.sum_univ_three, hz20] using h
+    simpa [c, upper, Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three, hz20]
+      using h
   apply Subtype.ext
   apply Matrix.ext
   intro i j
   fin_cases i <;> fin_cases j <;>
-    simp [a, upper, Matrix.mul_apply, Fin.sum_univ_three, hz00]
+    simp [a, upper, Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three, hz00]
 
-private theorem selection_transitive : Transitive (Plus selection) := by
-  intro x y z hxy hyz
+private theorem selection_transitive ⦃x y z : Upper⦄ (hxy : Plus selection x y)
+    (hyz : Plus selection y z) : Plus selection x z := by
   obtain ⟨hxySpace, u, hu, hs⟩ := hxy
   obtain ⟨hyzSpace, v, hv, ht⟩ := hyz
   have hxzSpace := space_trans hxySpace hyzSpace
@@ -257,7 +260,8 @@ private theorem selection_transitive : Transitive (Plus selection) := by
     · exact ⟨hyzSpace, c, hv, ht⟩
     · rw [unit_successor hvy hyv ht]
       exact ⟨hxySpace, c, hu, hs⟩
-  · rw [unit_successor hux hxu hs]
+  · have hy := unit_successor hux hxu hs
+    subst y
     exact ⟨hyzSpace, v, hv, ht⟩
 
 private theorem a_plus_b : Plus selection a b :=
@@ -274,7 +278,7 @@ private theorem a_not_minus_c : ¬ MinusOrder a c := by
   have h00 := congrArg (fun x : Upper => x.val 0 0) hInner
   change ((a.val * h.val) * a.val) 0 0 = 1 at h00
   have hh00 : h.val 0 0 = 1 := by
-    simpa [a, upper, Matrix.mul_apply, Fin.sum_univ_three] using h00
+    simpa [a, upper, Matrix.mul_apply, Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three] using h00
   have h02 := congrArg (fun x : Upper => x.val 0 2) hLeft
   change (h.val * a.val) 0 2 = (h.val * c.val) 0 2 at h02
   simp [a, c, upper, Matrix.mul_apply, Fin.sum_univ_three, hh00] at h02
