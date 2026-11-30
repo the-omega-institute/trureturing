@@ -1,5 +1,6 @@
 """Recover a protected report worker's exact assignment before preparing compiler dependencies."""
 
+from contextlib import ExitStack
 from itertools import batched
 import os
 from pathlib import Path
@@ -50,18 +51,23 @@ def worker_inputs(root, execution, compiler, source, parent, lane, reports):
                                              compiler_key=compiler_key)):
             raise ValueError("report physical owner differs from the protected assignment")
         assigned.update(members)
+    cached = execution["reuse"]["cached"]
+    selected = names.intersection(cached)
+    # Earlier owners supplied module names without their protected cache addresses.
+    if isinstance(cached, dict):
+        selected = {n: cached[n] for n in selected}
     return (scope, modules, targets, dict(kind="report", version=tag, mathlib=mathlib, source_only=True, shards=shards),
-            names.intersection(execution["reuse"]["cached"]))
+            selected)
 
 
-def reuse_reports(root, scope, modules, targets, plan, reports, compiler, bridge, *, cached=frozenset()):
+def reuse_reports(root, scope, modules, targets, plan, reports, compiler, bridge, *, cached=frozenset(), checkpoint=None):
     names = set(scope["modules"])
     members = {g: set(row["members"]) for g, row in plan["shards"].items()}
     confirmed, restored, published = set(), set(), set()
-    def get_cache(wanted):
+    def get_cache(wanted, *, addresses=None):
         if wanted:
             try:
-                hits = restore_actions(root, plan["mathlib"], modules, targets, wanted, bridge)
+                hits = restore_actions(root, plan["mathlib"], modules, targets, wanted, bridge, addresses=addresses)
                 confirmed.update(hits)
                 restored.update(hits)
             except progress.REPORT_READ_ERRORS as error:
@@ -70,13 +76,27 @@ def reuse_reports(root, scope, modules, targets, plan, reports, compiler, bridge
     previous = names.intersection(scope["previous"])
     legacy = names.intersection(scope["legacy"])
     base = None
-    with progress.report_cache_batch(plan, targets) as cache:
+    def save_local_hits():
+        if not restored or (names <= confirmed and published == members.keys()):
+            return
+        pending = checkpoint.with_suffix(".tmp")
+        progress.write(pending, {"version": plan["version"], "modules": {
+            name: {"key": targets[name]["key"], "confirmed": name in confirmed,
+                   "files": progress.local_report_hashes(root, name)} for name in sorted(restored)
+        }})
+        pending.replace(checkpoint)
+
+    with ExitStack() as resources:
+        if checkpoint is not None:
+            resources.callback(save_local_hits)
+        cache = resources.enter_context(progress.report_cache_batch(plan, targets))
         def existing(group, archive, row, installed):
             if missing := installed - confirmed:
                 confirmed.update(cache(group, archive, row, missing))
             published.add(group)
 
-        get_cache(cached)
+        assigned = cached if isinstance(cached, dict) else None
+        get_cache(cached, addresses=assigned)
         if members:
             restored.update(verified_reports(root, reports, plan, modules, members,
                                              root / progress.PROJECT_BUILD, verified_shard=existing))
@@ -88,7 +108,7 @@ def reuse_reports(root, scope, modules, targets, plan, reports, compiler, bridge
                                                  cache_confirmed=confirmed, reuse_only=True)
                 published.update(copied)
         pending = names - confirmed - restored
-        get_cache(pending - cached)
+        get_cache(pending if assigned is not None else pending - cached)
         if legacy - restored - confirmed:
             layout = reports.publication_layout(plan["version"], progress.LAYOUT)
             if layout:
@@ -130,7 +150,8 @@ def main():
         else:
             try:
                 complete = reuse_reports(root, scope, modules, targets, plan, reports, compiler_remote,
-                                         os.environ["LEAN_REPORT_CACHE_BRIDGE"], cached=cached)
+                                         os.environ["LEAN_REPORT_CACHE_BRIDGE"], cached=cached,
+                                         checkpoint=Path(os.environ["RUNNER_TEMP"]) / progress.REUSE_CHECKPOINT)
             except progress.REPORT_READ_ERRORS as error:
                 print(f"Report reuse incomplete; continuing with source-pinned setup: {error}", flush=True)
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:

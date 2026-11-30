@@ -216,8 +216,8 @@ There is also a logical boundary relevant to the source's
 Remark 9.4. For one fixed $c>0$, the assumption
 $\mathcal M_{4,c}(N)\ll_{c,\delta}N^\delta$ for every $\delta>0$
 already gives the classical Mertens criterion for RH by this
-point-evaluation bound. Conversely, the source's Abel identity (12)
-gives under RH
+point-evaluation bound. For the converse, combine the source's Abel identity
+(12) with the Mertens bound from the Riemann Hypothesis to obtain
 $|S_N(t)|\ll_\delta N^{1/2+\delta}(1+N|t|)$ and hence exactly
 that subpolynomial fourth-moment condition on $|t|\le c/N$.
 The use of unbounded moment orders belongs to the source's particular

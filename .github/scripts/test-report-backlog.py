@@ -125,6 +125,9 @@ class GitHub:
             run, _, rest = path.removeprefix("actions/runs/").partition("/")
             if rest == "artifacts?per_page=100" and pages:
                 return [{"artifacts": self.artifacts[int(run)]}]
+            if rest == f"attempts/{self.runs[int(run)]['run_attempt']}/jobs?per_page=100" and pages:
+                job = dict(name="pin", run_id=int(run), run_attempt=self.runs[int(run)]["run_attempt"], runner_id=1)
+                return [{"jobs": self.runs[int(run)].get("jobs", [job])}]
             if rest == "jobs?filter=all&per_page=100" and pages:
                 return [{"jobs": self.runs[int(run)].get("jobs", [])}]
             if not rest and not pages:
@@ -304,7 +307,7 @@ class SelectorTests(unittest.TestCase):
 
     def test_compiler_retry_with_lost_pin_still_fails_before_stale_skip(self):
         run = self.remote.run(7, None, head=B, status="completed", conclusion="cancelled")
-        run["jobs"] = [dict(name="pin", conclusion="success")]
+        run["jobs"] = [dict(name="writer / pin", conclusion="success")]
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory, "outputs")
             env = dict(RUNNER_TEMP=directory, GITHUB_OUTPUT=str(output), GITHUB_RUN_ATTEMPT="2",
@@ -416,6 +419,16 @@ class SelectorTests(unittest.TestCase):
         self.assertEqual(backlog.select_backlog()["source"], A)
         for skipped in (B, SIDE, BASE):
             self.assertNotIn("releases/tags/" + tag(skipped, report=True), remote.calls)
+
+    def test_waiting_retry_with_an_older_pin_does_not_claim_the_writer(self):
+        self.remote.run(10, A)
+        waiter = self.remote.run(11, A, attempt=2)
+        waiter["jobs"] = [dict(name="writer / pin", run_id=11, run_attempt=1, runner_id=1),
+                          dict(name="writer / publish / plan", run_id=11, run_attempt=2, runner_id=0)]
+        self.assertEqual(backlog.matching_parent(A, 11)["id"], 10)
+        self.assertFalse(backlog.compiler_writer_started(waiter))
+        waiter["jobs"].append(dict(name="writer / publish / coordinate", run_id=11, run_attempt=2, runner_id=1))
+        self.assertTrue(backlog.compiler_writer_started(waiter))
 
     def test_initial_report_accepts_current_compiler_and_ignores_overflow_only(self):
         remote = self.remote

@@ -10,7 +10,7 @@ $$\forall (V : Type), [\operatorname{Fintype}\left(V\right)] [\operatorname{Deci
 
 *Formalization.* `D5/S3/Combinatorics/Graph/CliquePolynomial/FaalNonStable.C_B` (`✓ std3`).
 
-*Citation.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. URL: <https://arxiv.org/abs/2602.24151v1>.
+*Citation.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. DOI: [10.48550/arXiv.2602.24151](https://doi.org/10.48550/arXiv.2602.24151). URL: <https://arxiv.org/abs/2602.24151v1>.
 
 *Commentary.*
 
@@ -22,7 +22,7 @@ $$\forall (f : \mathbb{C} \to \left(\mathbb{C} \to \mathbb{C}\right)), (\operato
 
 *Formalization.* `D5/S3/Combinatorics/Graph/CliquePolynomial/FaalNonStable.RealStable` (`✓ std3`).
 
-*Citation.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. URL: <https://arxiv.org/abs/2602.24151v1>.
+*Citation.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. DOI: [10.48550/arXiv.2602.24151](https://doi.org/10.48550/arXiv.2602.24151). URL: <https://arxiv.org/abs/2602.24151v1>.
 
 *Commentary.*
 
@@ -34,7 +34,7 @@ $$\forall (V : Type), [\operatorname{Fintype}\left(V\right)] \forall (G : \opera
 
 *Formalization.* `D5/S3/Combinatorics/Graph/CliquePolynomial/FaalNonStable.RConnected` (`✓ std3`).
 
-*Citation.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. URL: <https://arxiv.org/abs/2602.24151v1>.
+*Citation.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. DOI: [10.48550/arXiv.2602.24151](https://doi.org/10.48550/arXiv.2602.24151). URL: <https://arxiv.org/abs/2602.24151v1>.
 
 *Commentary.*
 
@@ -48,7 +48,7 @@ $$\forall (V : Type), \forall (G : \operatorname{SimpleGraph}\left(V\right)), \f
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. URL: <https://arxiv.org/abs/2602.24151v1>.
+*Acknowledgement.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. DOI: [10.48550/arXiv.2602.24151](https://doi.org/10.48550/arXiv.2602.24151). URL: <https://arxiv.org/abs/2602.24151v1>.
 
 *Commentary.*
 
@@ -60,7 +60,7 @@ $$\forall (V : Type), \forall (G : \operatorname{SimpleGraph}\left(V\right)), (\
 
 *Formalization.* `D5/S3/Combinatorics/Graph/CliquePolynomial/FaalNonStable.Chordal` (`✓ std3`).
 
-*Citation.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. URL: <https://arxiv.org/abs/2602.24151v1>.
+*Citation.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. DOI: [10.48550/arXiv.2602.24151](https://doi.org/10.48550/arXiv.2602.24151). URL: <https://arxiv.org/abs/2602.24151v1>.
 
 *Commentary.*
 
@@ -72,7 +72,7 @@ $$(claim) \Leftrightarrow (\forall (r : \mathbb{N}), (1 \le r) \Rightarrow (\exi
 
 *Formalization.* `D5/S3/Combinatorics/Graph/CliquePolynomial/FaalNonStable.claim` (`✓ std3`).
 
-*Citation.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. URL: <https://arxiv.org/abs/2602.24151v1>.
+*Citation.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. DOI: [10.48550/arXiv.2602.24151](https://doi.org/10.48550/arXiv.2602.24151). URL: <https://arxiv.org/abs/2602.24151v1>.
 
 *Commentary.*
 
@@ -90,7 +90,7 @@ $$claim$$
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. URL: <https://arxiv.org/abs/2602.24151v1>.
+*Acknowledgement.* H. Teimoori Faal (2026). *A Bivariate B-Restricted Clique Polynomial: From Local Neighborhoods to Global Expansion*. DOI: [10.48550/arXiv.2602.24151](https://doi.org/10.48550/arXiv.2602.24151). URL: <https://arxiv.org/abs/2602.24151v1>.
 
 *Commentary.*
 
