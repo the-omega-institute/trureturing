@@ -83,3 +83,17 @@ jobs:
       kind: compiler
       source: ${{ needs.pin.outputs.source }}
       shard_mib: ${{ inputs.shard_mib || fromJSON(vars.LEAN_MODULE_SHARD_MIB || '256') }}
+
+  deployment:
+    needs: [pin, publish]
+    if: >-
+      always() && github.repository == 'the-omega-institute/trureturing' &&
+      needs.pin.outputs.source != '' && needs.pin.outputs.superseded != 'true'
+    permissions:
+      actions: read
+      contents: read
+      deployments: write
+    uses: ./.github/workflows/release-deployment.yml
+    with:
+      source: ${{ needs.pin.outputs.source }}
+      jobs: ${{ toJSON(needs) }}
