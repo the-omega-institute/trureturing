@@ -43,9 +43,11 @@ def worker_inputs(root, execution, compiler, source, parent, lane, reports):
     assigned = set()
     for group, row in shards.items():
         members = set(row["members"])
-        if (not progress.NAME.fullmatch(group) or not members or not members <= names or assigned & members
+        compiler_key = row["key"].removesuffix("-report")
+        accepted_keys = (f"{version}-{group}.tar.gz", f"{mathlib}-{group}.tar.gz", f"{mathlib}-{group}")
+        if (compiler_key not in accepted_keys or not progress.NAME.fullmatch(group) or not members or not members <= names or assigned & members
                 or row != progress.shard_row(mathlib, version, targets, group, members, kind="report",
-                                             compiler_key=f"{version}-{group}.tar.gz")):
+                                             compiler_key=compiler_key)):
             raise ValueError("report physical owner differs from the protected assignment")
         assigned.update(members)
     return (scope, modules, targets, dict(kind="report", version=tag, mathlib=mathlib, source_only=True, shards=shards),

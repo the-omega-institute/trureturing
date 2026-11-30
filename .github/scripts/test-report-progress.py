@@ -90,6 +90,10 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual(targets[name]["key"], self.targets[name]["key"])
         self.assertEqual(modules[name].report_utility, metadata[2])
         self.assertEqual(plan["shards"][name], row)
+        for key in (f"{self.mathlib}-{name}.tar.gz", f"{self.mathlib}-{name}"):
+            row["asset"] = row["key"] = key + "-report"
+            with self.subTest(key=key):
+                reuse.worker_inputs(self.root, batch, self.compiler, self.source, parent, 0, self.remote)
         row["fingerprint"] = "f" * 64
         with self.assertRaisesRegex(ValueError, "physical owner"):
             reuse.worker_inputs(self.root, batch, self.compiler, self.source, parent, 0, self.remote)
