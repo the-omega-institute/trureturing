@@ -17,13 +17,13 @@ open _root_.D5.S3.Observer.Hilbert.NymanAutocorrelationEnclosure
 open _root_.D5.S3.Observer.Hilbert.NymanPowerSymbol
 open LeanInformationAudit Real Set
 
-private abbrev signature : Signature :=
+abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => ℝ)
 
-private def actual : Realization signature :=
+def actual : Realization signature :=
   realize signature (fun _ _ x => autocorrelation x) (fun e => nomatch e)
 
-private def rejected : Realization signature :=
+def rejected : Realization signature :=
   realize signature (fun _ _ _ => -1) (fun e => nomatch e)
 
 private def arena : Arena where
@@ -41,7 +41,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hp := log_nonneg (show 1 ≤ 2 * π by linarith only [pi_gt_three])
   linarith only [hbad, eulerMascheroniConstant_lt_two_thirds, hp]
 
-private theorem dependence : ObservationalDependence signature actual := by
+theorem dependence : ObservationalDependence signature actual := by
   intro _
   refine ⟨(), 1, (256 : ℝ)⁻¹, ?_⟩
   change autocorrelation 1 ≠ autocorrelation (256 : ℝ)⁻¹

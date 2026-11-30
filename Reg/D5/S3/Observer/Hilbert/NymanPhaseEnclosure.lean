@@ -17,7 +17,7 @@ open _root_.D5.S3.Observer.Hilbert.NymanPhaseEnclosure
 open _root_.D5.S3.Observer.Hilbert.NymanPowerSymbol
 open LeanInformationAudit Real Set
 
-private theorem phase_readout_variation : symbol 4 Real.pi ≠ symbol 16384 Real.pi := by
+theorem phase_readout_variation : symbol 4 Real.pi ≠ symbol 16384 Real.pi := by
   let B := Real.log (2 * Real.pi) - Real.eulerMascheroniConstant
   have hlog2 := Real.one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 2)
   norm_num at hlog2

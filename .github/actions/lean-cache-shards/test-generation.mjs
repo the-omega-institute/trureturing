@@ -638,10 +638,20 @@ test('truth publication follows the completed release on protected dev and keeps
   const marker = join(root, 'marker.json');
   const ref = 'refs/heads/lean-modules-published-report';
   const outputs = join(root, 'outputs');
+  const version = 'lean-modules-' + pinned + '-report';
+  const report = JSON.stringify({ schema: 'lean-module-shards-v1', version, source: pinned,
+    kind: 'report', compiler_version: 'lean-modules-' + pinned });
+  await writeFile(join(root, 'index.json'), report);
+  await writeFile(join(root, 'release.json'), JSON.stringify({ tag_name: version, draft: false, prerelease: false,
+    assets: [{ id: 123, state: 'uploaded', name: 'index.json', size: Buffer.byteLength(report),
+      digest: 'sha256:' + createHash('sha256').update(report).digest('hex') }] }));
   await writeFile(join(root, 'bin/gh'), `#!/bin/sh
 case "$*" in
   *actions/runs/7/artifacts*) cat artifacts.json ;;
   *git/matching-refs/heads/lean-modules-published-report) cat marker.json ;;
+  *git/matching-refs/tags/lean-modules-*) cat tag-refs.json ;;
+  *releases/tags/lean-modules-*) cat release.json ;;
+  *releases/assets/123) cat index.json ;;
   *branches/dev*) echo '{"protected":true,"commit":{"sha":"${pinned}"}}' ;;
   'run download 7 '*) echo '${pinned}' > pin/source ;;
   *) exit 2 ;;
@@ -653,11 +663,14 @@ esac
       GITHUB_RUN_ID: '7', GITHUB_RUN_ATTEMPT: attempt, GITHUB_OUTPUT: outputs },
   });
   await writeFile(join(root, 'artifacts.json'), '{"artifacts":[]}');
+  await writeFile(join(root, 'tag-refs.json'), '[]');
   await writeFile(marker, JSON.stringify([{ ref: ref + '-old', object: { sha: pinned } }]));
   const absent = invoke('schedule');
   assert.equal(absent.status, 0, absent.stderr);
   assert.equal(await readFile(outputs, 'utf8'), 'source=\nupload=false\n');
   await rm(outputs);
+  await writeFile(join(root, 'tag-refs.json'), JSON.stringify([{ ref: 'refs/tags/' + version,
+    object: { type: 'commit', sha: pinned } }]));
   await writeFile(marker, JSON.stringify([{ ref, object: { sha: pinned } }]));
   for (const name of ['schedule', 'workflow_run', 'workflow_dispatch']) {
     const result = invoke(name);
