@@ -8,7 +8,7 @@ internal sealed class KumarSharmaCentredEnergyDocument : IScribeDocumentDefiniti
 {
     private const string Prefix = "D5/S3/Combinatorics/SpectralGraph/KumarSharmaCentredEnergy.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/kumarsharma2026localenergy");
+        LibraryNoteRef.Create("D5/L/SpectralGraph/kumarsharma2026localenergy");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Total centred deletion energy on regular connected graphs.",
