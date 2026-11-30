@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Graph/Domination/CyclicCubicFactor
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Domination/CyclicCubicFactor
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
@@ -7,6 +7,7 @@
    digest: A connected nine-vertex graph realizes a cubic factor with cyclic Galois group. -/
 
 import D5.S3.Combinatorics.Graph.Domination.LeafSupportJoin
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.RingTheory.Polynomial.RationalRoot
 import Mathlib.FieldTheory.PolynomialGaloisGroup
@@ -15,11 +16,13 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.ITauto
 
 /-! # A cyclic cubic factor of a domination polynomial
 
-The graph has vertex set `Fin 9`. Partitioning its dominating sets by cardinality gives
-the coefficients of its domination polynomial. Over the rationals the polynomial is
+The graph has vertex set `Fin 9`. Partition its dominating sets by membership of
+the leaf supports 7 and 8. Forced vertices and independent subset choices give
+four generating functions in `X` and `1 + X`. Over the rationals their sum is
 divisible by `X ^ 3 + 5 * X ^ 2 + 6 * X + 1`. The rational-root test gives irreducibility.
 Adjoining one root splits this cubic, so its splitting field has degree three.
 -/
@@ -181,53 +184,219 @@ private theorem witness_connected : witness.Connected := by
   · exact r7
   · exact r8
 
-private abbrev Dominates (s : Finset (Fin 9)) : Prop :=
-  ∀ v : Fin 9, v ∈ s ∨ ∃ w : Fin 9, w ∈ s ∧ witness.Adj v w
+private theorem hits_insert {V : Type*} [DecidableEq V] (s A : Finset V) (a : V) :
+    (s ∩ insert a A).Nonempty ↔ a ∈ s ∨ (s ∩ A).Nonempty := by
+  simp only [Finset.Nonempty, mem_inter, mem_insert, and_or_left, exists_or,
+    exists_eq_right]
 
-private def dominatingSets : Finset (Finset (Fin 9)) :=
-  univ.powerset.filter Dominates
+private theorem hits_singleton {V : Type*} [DecidableEq V] (s : Finset V) (a : V) :
+    (s ∩ {a}).Nonempty ↔ a ∈ s := by
+  simp only [Finset.Nonempty, mem_inter, mem_singleton, exists_eq_right]
 
-private theorem dominatingSets_eq : dominatingSets = domSets witness := by
-  ext s
-  simp only [dominatingSets, mem_filter, mem_powerset, subset_univ, true_and, mem_domSets]
+private def closedNeighbors (v : Fin 9) : Finset (Fin 9) :=
+  match v.val with
+  | 0 => {0, 5, 6, 7}
+  | 1 => {1, 6, 7, 8}
+  | 2 => {2, 7}
+  | 3 => {3, 8}
+  | 4 => {4, 8}
+  | 5 => {0, 5, 7, 8}
+  | 6 => {0, 1, 6, 8}
+  | 7 => {0, 1, 2, 5, 7}
+  | _ => {1, 3, 4, 5, 6, 8}
+
+-- The finite check concerns only incidences of pairs of vertices.
+private theorem mem_closedNeighbors (v w : Fin 9) :
+    w ∈ closedNeighbors v ↔ w = v ∨ witness.Adj v w := by
+  decide +revert
+
+private theorem forall_fin9 (P : Fin 9 → Prop) :
+    (∀ v, P v) ↔ P 0 ∧ P 1 ∧ P 2 ∧ P 3 ∧ P 4 ∧ P 5 ∧ P 6 ∧ P 7 ∧ P 8 := by
+  simp only [Fin.forall_fin_succ, Fin.forall_fin_zero, and_true]
   rfl
 
-private def count (k : ℕ) : ℕ :=
-  (dominatingSets.filter (fun s => s.card = k)).card
+private theorem dominates_iff_hits_neighbors (s : Finset (Fin 9)) :
+    s ∈ domSets witness ↔ ∀ v, (s ∩ closedNeighbors v).Nonempty := by
+  rw [mem_domSets]
+  change (∀ v : Fin 9, v ∈ s ∨ ∃ w : Fin 9, w ∈ s ∧ witness.Adj v w) ↔ _
+  simp only [Finset.Nonempty, mem_inter, mem_closedNeighbors, and_or_left, exists_or,
+    exists_eq_right]
 
-private def counts : List ℕ := [0, 0, 1, 10, 36, 67, 64, 33, 9, 1]
+-- The support constraints follow from the leaf constraints.
+private theorem mem_domSets_witness (s : Finset (Fin 9)) :
+    s ∈ domSets witness ↔
+      (2 ∈ s ∨ 7 ∈ s) ∧ (3 ∈ s ∨ 8 ∈ s) ∧ (4 ∈ s ∨ 8 ∈ s) ∧
+      (0 ∈ s ∨ 5 ∈ s ∨ 6 ∈ s ∨ 7 ∈ s) ∧ (1 ∈ s ∨ 6 ∈ s ∨ 7 ∈ s ∨ 8 ∈ s) ∧
+      (0 ∈ s ∨ 5 ∈ s ∨ 7 ∈ s ∨ 8 ∈ s) ∧ (0 ∈ s ∨ 1 ∈ s ∨ 6 ∈ s ∨ 8 ∈ s) := by
+  refine (dominates_iff_hits_neighbors s).trans ((forall_fin9 _).trans ?_)
+  change ((s ∩ {0, 5, 6, 7}).Nonempty ∧ (s ∩ {1, 6, 7, 8}).Nonempty ∧
+    (s ∩ {2, 7}).Nonempty ∧ (s ∩ {3, 8}).Nonempty ∧ (s ∩ {4, 8}).Nonempty ∧
+    (s ∩ {0, 5, 7, 8}).Nonempty ∧ (s ∩ {0, 1, 6, 8}).Nonempty ∧
+    (s ∩ {0, 1, 2, 5, 7}).Nonempty ∧ (s ∩ {1, 3, 4, 5, 6, 8}).Nonempty) ↔ _
+  simp only [hits_insert, hits_singleton]
+  constructor
+  · rintro ⟨h0, h1, h2, h3, h4, h5, h6, _, _⟩
+    exact ⟨h2, h3, h4, h0, h1, h5, h6⟩
+  · rintro ⟨h2, h3, h4, h0, h1, h5, h6⟩
+    refine ⟨h0, h1, h2, h3, h4, h5, h6, ?_, ?_⟩
+    · exact h2.elim (fun h => Or.inr (Or.inr (Or.inl h)))
+        (fun h => Or.inr (Or.inr (Or.inr (Or.inr h))))
+    · exact h3.elim (fun h => Or.inr (Or.inl h))
+        (fun h => Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 3000000 in
-private theorem count_table (k : Fin 10) : count k = counts[k] := by
-  decide +revert +kernel
+private def weight {V : Type*} (family : Finset (Finset V)) : ℚ[X] :=
+  ∑ s ∈ family, X ^ s.card
+
+private theorem weight_powerset {V : Type*} (A : Finset V) :
+    weight A.powerset = (1 + X) ^ A.card := by
+  simpa [weight, add_comm] using Finset.sum_pow_mul_eq_add_pow (X : ℚ[X]) 1 A
+
+private theorem weight_nonempty_subsets {V : Type*} (A : Finset V) [DecidableEq V] :
+    weight (A.powerset.erase ∅) = (1 + X) ^ A.card - 1 := by
+  unfold weight
+  apply eq_sub_of_add_eq
+  simpa only [card_empty, pow_zero] using
+    (sum_erase_add A.powerset (fun s => (X : ℚ[X]) ^ s.card)
+      (empty_mem_powerset A)).trans (weight_powerset A)
+
+private def selections {V : Type*} [DecidableEq V] (F A B : Finset V)
+    (choicesA choicesB : Finset (Finset V)) : Finset (Finset V) :=
+  (F ∪ A ∪ B).powerset.filter
+    (fun s => F ⊆ s ∧ s ∩ A ∈ choicesA ∧ s ∩ B ∈ choicesB)
+
+private theorem mem_selections {V : Type*} [DecidableEq V] {F A B s : Finset V}
+    {choicesA choicesB : Finset (Finset V)} :
+    s ∈ selections F A B choicesA choicesB ↔
+      s ⊆ F ∪ A ∪ B ∧ F ⊆ s ∧ s ∩ A ∈ choicesA ∧ s ∩ B ∈ choicesB := by
+  simp [selections]
+
+private theorem recover_inter {V : Type*} [DecidableEq V] {F A B a b : Finset V}
+    (hFA : Disjoint F A) (hAB : Disjoint A B) (ha : a ⊆ A) (hb : b ⊆ B) :
+    (F ∪ a ∪ b) ∩ A = a := by
+  rw [union_inter_distrib_right, union_inter_distrib_right,
+    disjoint_iff_inter_eq_empty.mp hFA, inter_eq_left.mpr ha,
+    disjoint_iff_inter_eq_empty.mp (hAB.mono_right hb).symm, empty_union, union_empty]
+
+-- Restriction and union give inverse maps and add cardinalities on the disjoint blocks.
+private theorem weight_selections {V : Type*} [DecidableEq V] {F A B : Finset V}
+    {choicesA choicesB : Finset (Finset V)}
+    (hFA : Disjoint F A) (hFB : Disjoint F B) (hAB : Disjoint A B)
+    (hA : ∀ a ∈ choicesA, a ⊆ A) (hB : ∀ b ∈ choicesB, b ⊆ B) :
+    weight (selections F A B choicesA choicesB) =
+      X ^ F.card * weight choicesA * weight choicesB := by
+  have hparts (ab : Finset V × Finset V) (hab : ab ∈ choicesA ×ˢ choicesB) :
+      (F ∪ ab.1 ∪ ab.2) ∩ A = ab.1 ∧ (F ∪ ab.1 ∪ ab.2) ∩ B = ab.2 := by
+    obtain ⟨ha, hb⟩ := mem_product.mp hab
+    exact ⟨recover_inter hFA hAB (hA _ ha) (hB _ hb),
+      (by rw [union_right_comm]; exact recover_inter hFB hAB.symm (hB _ hb) (hA _ ha))⟩
+  have hsplit (s : Finset V) (hs : s ∈ selections F A B choicesA choicesB) :
+      F ∪ (s ∩ A) ∪ (s ∩ B) = s := by
+    obtain ⟨hbound, hF, _, _⟩ := mem_selections.mp hs
+    ext v
+    have hallowed (hv : v ∈ s) := hbound hv
+    have hforced (hv : v ∈ F) := hF hv
+    simp only [mem_union, mem_inter] at *
+    itauto
+  unfold weight
+  have hproduct :
+      (∑ a ∈ choicesA, (X : ℚ[X]) ^ a.card) * (∑ b ∈ choicesB, X ^ b.card) =
+      ∑ ab ∈ choicesA ×ˢ choicesB, X ^ ab.1.card * X ^ ab.2.card := by
+    rw [sum_product, sum_mul_sum]
+  rw [mul_assoc, hproduct, mul_sum]
+  refine sum_nbij' (fun s => (s ∩ A, s ∩ B)) (fun ab => F ∪ ab.1 ∪ ab.2) ?_ ?_ ?_ ?_ ?_
+  · intro s hs
+    obtain ⟨_, _, ha, hb⟩ := mem_selections.mp hs
+    exact mem_product.mpr ⟨ha, hb⟩
+  · intro ab hab
+    obtain ⟨ha, hb⟩ := mem_product.mp hab
+    obtain ⟨hleft, hright⟩ := hparts ab hab
+    exact mem_selections.mpr ⟨union_subset_union (union_subset_union Subset.rfl (hA _ ha))
+      (hB _ hb), subset_union_left.trans subset_union_left,
+      (by rw [hleft]; exact ha), (by rw [hright]; exact hb)⟩
+  · exact hsplit
+  · intro ab hab
+    obtain ⟨ha, hb⟩ := hparts ab hab
+    exact Prod.ext ha hb
+  · intro s hs
+    have hFA' : Disjoint F (s ∩ A) := hFA.mono_right inter_subset_right
+    have hFB' : Disjoint (F ∪ (s ∩ A)) (s ∩ B) :=
+      disjoint_union_left.mpr ⟨hFB.mono_right inter_subset_right,
+        hAB.mono inter_subset_right inter_subset_right⟩
+    conv_lhs => rw [← hsplit s hs, card_union_of_disjoint hFB', card_union_of_disjoint hFA']
+    simp [pow_add, mul_assoc]
+
+private theorem mem_nonempty_subsets {V : Type*} [DecidableEq V] {A s : Finset V} :
+    s ∈ A.powerset.erase ∅ ↔ s ⊆ A ∧ s.Nonempty := by
+  rw [mem_erase, mem_powerset, nonempty_iff_ne_empty, and_comm]
+
+private theorem witness_domination_polynomial :
+    let t : ℚ[X] := 1 + X
+    (domPoly witness).map (algebraMap ℤ ℚ) =
+      X^2 * t^7 + X^3 * t^2 * (t^3 - 1) + X^2 * t^3 * (t^3 - 1) + X^3 * (t^2 - 1)^2 := by
+  classical
+  let t : ℚ[X] := 1 + X
+  change _ =
+    X^2 * t^7 + X^3 * t^2 * (t^3 - 1) + X^2 * t^3 * (t^3 - 1) + X^3 * (t^2 - 1)^2
+  let both := selections {7, 8} {0, 1, 2, 3, 4, 5, 6} ∅
+    (powerset {0, 1, 2, 3, 4, 5, 6}) (powerset (∅ : Finset (Fin 9)))
+  let only7 := selections {7, 3, 4} {2, 5} {0, 1, 6}
+    (powerset ({2, 5} : Finset (Fin 9))) ((powerset {0, 1, 6}).erase ∅)
+  let only8 := selections {8, 2} {1, 3, 4} {0, 5, 6}
+    (powerset ({1, 3, 4} : Finset (Fin 9))) ((powerset {0, 5, 6}).erase ∅)
+  let neither := selections {2, 3, 4} {0, 5} {1, 6}
+    ((powerset ({0, 5} : Finset (Fin 9))).erase ∅) ((powerset {1, 6}).erase ∅)
+  have coverBoth : ({7, 8} ∪ {0, 1, 2, 3, 4, 5, 6} ∪ ∅ : Finset (Fin 9)) = univ := by decide
+  have coverOnly7 : ({7, 3, 4} ∪ {2, 5} ∪ {0, 1, 6} : Finset (Fin 9)) = univ.erase 8 := by decide
+  have coverOnly8 : ({8, 2} ∪ {1, 3, 4} ∪ {0, 5, 6} : Finset (Fin 9)) = univ.erase 7 := by decide
+  have coverNeither : ({2, 3, 4} ∪ {0, 5} ∪ {1, 6} : Finset (Fin 9)) =
+      (univ.erase 7).erase 8 := by decide
+  have cases :
+      ((domSets witness).filter (7 ∈ ·)).filter (8 ∈ ·) = both ∧
+      ((domSets witness).filter (7 ∈ ·)).filter (8 ∉ ·) = only7 ∧
+      ((domSets witness).filter (7 ∉ ·)).filter (8 ∈ ·) = only8 ∧
+      ((domSets witness).filter (7 ∉ ·)).filter (8 ∉ ·) = neither := by
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> ext s <;>
+      simp only [both, only7, only8, neither, mem_filter, mem_domSets_witness, mem_selections,
+        coverBoth, coverOnly7, coverOnly8, coverNeither, subset_erase, subset_univ,
+        insert_subset_iff, singleton_subset_iff, mem_powerset, mem_nonempty_subsets,
+        inter_subset_right, hits_insert, hits_singleton, true_and, and_true] <;> itauto
+  obtain ⟨hboth, honly7, honly8, hneither⟩ := cases
+  have wBoth : weight both = X^2 * t^7 := by
+    dsimp only [both]
+    rw [weight_selections (by decide) (by decide) (by decide)
+      (fun _ h => mem_powerset.mp h) (fun _ h => mem_powerset.mp h)]
+    simp only [weight_powerset]
+    norm_num [t, Finset.card_insert_of_notMem, Finset.card_singleton]
+  have wOnly7 : weight only7 = X^3 * t^2 * (t^3 - 1) := by
+    dsimp only [only7]
+    rw [weight_selections (by decide) (by decide) (by decide)
+      (fun _ h => mem_powerset.mp h) (fun _ h => (mem_nonempty_subsets.mp h).1)]
+    norm_num [t, weight_powerset, weight_nonempty_subsets, Finset.card_insert_of_notMem,
+      Finset.card_singleton]
+  have wOnly8 : weight only8 = X^2 * t^3 * (t^3 - 1) := by
+    dsimp only [only8]
+    rw [weight_selections (by decide) (by decide) (by decide)
+      (fun _ h => mem_powerset.mp h) (fun _ h => (mem_nonempty_subsets.mp h).1)]
+    norm_num [t, weight_powerset, weight_nonempty_subsets, Finset.card_insert_of_notMem,
+      Finset.card_singleton]
+  have wNeither : weight neither = X^3 * (t^2 - 1)^2 := by
+    dsimp only [neither]
+    rw [weight_selections (by decide) (by decide) (by decide)
+      (fun _ h => (mem_nonempty_subsets.mp h).1) (fun _ h => (mem_nonempty_subsets.mp h).1)]
+    norm_num [t, weight_nonempty_subsets, Finset.card_insert_of_notMem, Finset.card_singleton,
+      pow_two, mul_assoc]
+  have hpartition (family : Finset (Finset (Fin 9))) (v : Fin 9) :
+      weight family = weight (family.filter (v ∈ ·)) + weight (family.filter (v ∉ ·)) :=
+    (sum_filter_add_sum_filter_not family (v ∈ ·) (fun s => (X : ℚ[X]) ^ s.card)).symm
+  rw [domPoly, Polynomial.map_sum]
+  simp only [Polynomial.map_pow, Polynomial.map_X]
+  change weight (domSets witness) = _
+  rw [hpartition _ 7, hpartition ((domSets witness).filter (7 ∈ ·)) 8,
+    hpartition ((domSets witness).filter (7 ∉ ·)) 8, hboth, honly7, honly8, hneither,
+    wBoth, wOnly7, wOnly8, wNeither, ← add_assoc]
 
 private noncomputable def quotient : ℚ[X] :=
   X^2 + 4*X^3 + 7*X^4 + 4*X^5 + X^6
-
-private theorem witness_domination_polynomial :
-    (domPoly witness).map (algebraMap ℤ ℚ) =
-      X^2 + 10*X^3 + 36*X^4 + 67*X^5 + 64*X^6 + 33*X^7 + 9*X^8 + X^9 := by
-  rw [domPoly, ← dominatingSets_eq, Polynomial.map_sum]
-  simp only [Polynomial.map_pow, Polynomial.map_X]
-  have hbound (s : Finset (Fin 9)) (_ : s ∈ dominatingSets) : s.card ∈ range 10 := by
-    rw [mem_range]
-    exact Nat.lt_succ_of_le (by simpa using s.card_le_univ)
-  rw [← sum_fiberwise_of_maps_to (g := Finset.card) hbound]
-  have hor (k : ℕ) :
-      (∑ s ∈ dominatingSets.filter (fun s => s.card = k), (X : ℚ[X]) ^ s.card) =
-        (count k : ℚ[X]) * X^k := by
-    calc
-      _ = ∑ _s ∈ dominatingSets.filter (fun s => s.card = k), (X : ℚ[X]) ^ k := by
-        apply sum_congr rfl
-        intro s hs
-        rw [(mem_filter.mp hs).2]
-      _ = _ := by simp [count, nsmul_eq_mul]
-  simp_rw [hor]
-  rw [sum_range fun k => (count k : ℚ[X]) * X ^ k]
-  simp_rw [count_table]
-  norm_num [Fin.sum_univ_succ, counts]
-  ring
 
 private theorem witness_factorization :
     (domPoly witness).map (algebraMap ℤ ℚ) = g * quotient := by
