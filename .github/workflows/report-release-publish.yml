@@ -156,6 +156,9 @@ jobs:
           path: report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/actions/lean-report-cache/
             /.github/scripts/compiler-release-coordinator.py
@@ -226,6 +229,9 @@ jobs:
         run: |
           python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
           lake -d tools/lean-inspector-reg --no-cache build @omegamath/{OmegaBuild,OmegaInit,OmegaMathlib,OmegaMath}
+      - name: Install the report owner's release transport
+        if: hashFiles('report-workflow/.github/scripts/install-release-tools.sh') != ''
+        run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - name: Reverify the report owner and generate its assigned reports
         uses: ./report-workflow/.github/actions/lean-report-cache
         env:

@@ -29,13 +29,24 @@ jobs:
       actions: read
     outputs:
       matrix: ${{ steps.shards.outputs.matrix }}
-      has_work: ${{ steps.shards.outputs.has_work }}
+      has_work: ${{ steps.staged.outputs.staged_complete == 'true' && 'false' || steps.shards.outputs.has_work }}
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+            /.github/scripts/check-staged-compiler.py
+          persist-credentials: false
+      - run: bash release-workflow/.github/scripts/install-release-tools.sh
       - id: keys
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - name: Restore the pinned Lean toolchain
@@ -67,6 +78,12 @@ jobs:
           path: ${{ runner.temp }}/module-plan.json
           if-no-files-found: error
           overwrite: true
+      - if: inputs.kind == 'compiler' && steps.shards.outputs.has_work == 'true'
+        id: staged
+        name: Check the staged compiler index against the saved plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B release-workflow/.github/scripts/check-staged-compiler.py --plan "$RUNNER_TEMP/module-plan.json"
 
   compile:
     needs: plan
@@ -93,7 +110,17 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+          persist-credentials: false
+      - run: bash release-workflow/.github/scripts/install-release-tools.sh
       - uses: actions/download-artifact@v8
         with:
           name: module-plan-${{ github.run_id }}
@@ -120,6 +147,8 @@ jobs:
           operation: compiler-coordinate
 
   stage:
+    outputs:
+      report_sha256: ${{ steps.report_index.outputs.sha256 }}
     needs: [plan, compile, coordinate]
     if: >-
       !cancelled() && needs.plan.result == 'success' &&
@@ -135,7 +164,17 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+          persist-credentials: false
+      - run: bash release-workflow/.github/scripts/install-release-tools.sh
       - uses: actions/download-artifact@v8
         with:
           name: module-plan-${{ inputs.kind == 'report' && inputs.source || github.run_id }}
@@ -149,10 +188,26 @@ jobs:
         with:
           kind: ${{ inputs.kind }}
           operation: module-stage
+      - name: Record the staged report index digest
+        if: inputs.kind == 'report'
+        id: report_index
+        env:
+          PYTHONPATH: tools/scripts/worktree
+        run: |
+          python3 - "$RUNNER_TEMP/module-index.json" >> "$GITHUB_OUTPUT" <<'PYTHON'
+          import json
+          import sys
+          from lean_generation_plan import digest
+
+          with open(sys.argv[1]) as index:
+              print("sha256=" + digest(json.load(index)))
+          PYTHON
 
   verify:
     needs: stage
-    if: ${{ !cancelled() && (needs.stage.result == 'success' || (inputs.already_published && needs.stage.result == 'skipped')) }}
+    if: >-
+      !cancelled() && inputs.kind == 'compiler' &&
+      (needs.stage.result == 'success' || (inputs.already_published && needs.stage.result == 'skipped'))
     permissions:
       contents: read
       actions: read
@@ -164,8 +219,11 @@ jobs:
       staged: ${{ !inputs.already_published }}
 
   promote:
-    needs: verify
-    if: ${{ !cancelled() && needs.verify.result == 'success' && !inputs.already_published }}
+    needs: [stage, verify]
+    if: >-
+      !cancelled() && !inputs.already_published && needs.stage.result == 'success' &&
+      ((inputs.kind == 'report' && needs.stage.outputs.report_sha256 != '') ||
+       (inputs.kind == 'compiler' && needs.verify.result == 'success'))
     runs-on: ubuntu-24.04-arm
     environment:
       name: ${{ inputs.kind == 'compiler' && 'cache-release' || 'report-release' }}
@@ -178,9 +236,21 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      - run: python3 .github/scripts/install-tools.py
-      - name: Advance the verified publication
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+          persist-credentials: false
+      - run: bash release-workflow/.github/scripts/install-release-tools.sh
+      - name: Publish the verified index
         env:
+          LEAN_REPORT_VERIFIED_INDEX_SHA256: ${{ needs.stage.outputs.report_sha256 }}
+          LEAN_COMPILER_VERIFIED_INDEX_SHA256: ${{ needs.verify.outputs.candidate_sha256 }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
         uses: ./.github/actions/lean-cache-shards
